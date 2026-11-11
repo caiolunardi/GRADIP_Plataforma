@@ -1,0 +1,170 @@
+import { modulos, byId, formIds, pessoasDemo, processosDemo, disciplinasDemo, secoesMenu } from "../modules/catalog.js";
+import { icon } from "../ui/icons.js";
+
+export const esc=value=>String(value??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]));
+const link=(id)=>'#/'+id;
+const button=(label,action="demo",type="secondary",extra="")=>'<button type="button" class="btn btn-'+type+'" data-action="'+action+'" '+extra+'>'+label+'</button>';
+const note=(text,kind="info")=>'<div class="notice notice-'+kind+'">'+text+'</div>';
+const panel=(title,subtitle,body,actions="")=>'<section class="panel"><header class="panel-head"><div><h2>'+title+'</h2>'+(subtitle?'<p>'+subtitle+'</p>':"")+'</div>'+actions+'</header>'+body+'</section>';
+const tag=(status)=>{
+ const s=String(status).toLocaleLowerCase("pt-BR");
+ const t=s.includes("conclu")||s.includes("ativ")?"ok":s.includes("pendente")||s.includes("aguard")?"warning":"info";
+ return '<span class="state state-'+t+'">'+esc(status)+'</span>';
+};
+const metrics=(values)=>'<div class="metrics">'+values.map(v=>'<div class="metric"><span>'+esc(v[0])+'</span><strong>'+esc(v[1])+'</strong><small>'+esc(v[2])+'</small></div>').join("")+'</div>';
+const tabbar=(items,current)=>'<div class="tabs" role="tablist" aria-label="Seções do gerenciador">'+items.map(item=>'<button type="button" role="tab" aria-selected="'+(current===item.id)+'" data-tab="'+esc(item.id)+'">'+esc(item.label)+'</button>').join("")+'</div>';
+const table=(columns,rows)=>'<div class="table-scroll"><table><thead><tr>'+columns.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+
+export function renderShell(state,body){
+ const m=byId[state.view]||byId.inicio;
+ const side=secoesMenu.map(group=>'<div class="nav-group"><p class="nav-group-label">'+esc(group.title)+'</p>'+group.ids.map(id=>{
+  const item=byId[id]; if(!item) return "";
+  return '<a class="nav-item '+(state.view===id?"active":"")+'" href="'+link(id)+'" '+(state.view===id?'aria-current="page"':"")+'><span class="nav-icon">'+icon(item.icon,19)+'</span><span>'+esc(item.short)+'</span></a>';
+ }).join("")+'</div>').join("");
+ return '<a href="#main-content" class="skip-link">Pular para o conteúdo</a>'+
+ '<div class="app-shell" data-nav-mode="'+esc(state.navMode)+'">'+
+ '<aside class="sidebar" aria-label="Navegação principal"><a href="#/inicio" class="platform-brand"><span class="platform-mark">G</span><span><strong>GRADIP</strong><small>Plataforma integrada · beta</small></span></a><nav class="sidebar-nav">'+side+'</nav><div class="side-foot"><span class="status-dot"></span> Protótipo visual<br><small>Sem conexão com a produção</small></div></aside>'+
+ '<div class="app-main"><header class="topbar"><div class="institution">'+
+ '<span class="institution-logo"><img class="logo-light" src="/assets/ipusp-azul.svg" alt="Instituto de Psicologia da USP"><img class="logo-dark" src="/assets/ipusp-branco.svg" alt="Instituto de Psicologia da USP"></span>'+
+ '<div class="institution-title"><strong>Serviço de Graduação · IPUSP</strong><small>GRADIP · Ambiente demonstrativo</small></div></div>'+
+ '<div class="top-actions"><span class="chip chip-test">Dados fictícios</span>'+
+ '<label class="theme-label">Aparência <select id="theme-control" aria-label="Aparência"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>'+
+ '<button type="button" class="btn btn-outline btn-compact" data-action="toggle-layout" aria-label="Alternar entre sidebar e abas">'+icon("menu",17)+' <span class="hide-small">'+(state.navMode==="sidebar"?"Abas":"Menu")+'</span></button>'+
+ '<button type="button" class="btn btn-outline btn-compact" data-action="open-help" aria-label="Ajuda">'+icon("circle-help",17)+' <span class="hide-small">Ajuda</span></button></div></header>'+
+ '<div class="institution-bar" aria-hidden="true"></div>'+
+ '<main id="main-content" class="content" tabindex="-1">'+
+ '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(m.type==="form"?"FORMULÁRIOS":"GERENCIADORES")+'</div><h1>'+esc(m.title)+'</h1><p>'+esc(m.subtitle)+'</p></div><span class="beta-label">PRÉVIA VISUAL</span></div>'+
+ '<div class="content-body">'+body+'</div></main>'+
+ '<footer class="footer">GRADIP · Laboratório V1.2 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
+ (state.modal?renderModal(state.modal):"")+
+ '<div id="toast" role="status" aria-live="polite" class="toast" hidden></div>';
+}
+function modulesGrid(ids){
+ return '<div class="module-grid">'+ids.map(id=>{
+ const m=byId[id];
+ return '<a class="module-tile" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">Abrir prévia '+icon("arrow-right",16)+'</span></a>';
+ }).join("")+'</div>';
+}
+function renderHome(){
+ return metrics([["Telas disponíveis","14","Um shell visual compartilhado"],["Formulários de alunos","05","Fluxos de prévia sem envio"],["Banco e integrações","00","Reservados às próximas fases"]])+
+ panel("Central de gerenciadores","Explore as telas adaptadas dos Apps Script existentes.",modulesGrid(["pessoas","diplomas","gerenciador-habilitacoes","estrutura","grade","painel-servidores"]))+
+ panel("Formulários de atendimento","Mesmos componentes de campos, avisos e ajuda utilizados em todas as páginas.",modulesGrid(formIds))+
+ note("<strong>V1.2:</strong> esta versão demonstra a identidade visual e os fluxos. Não acessa e-mails, planilhas, Drive, banco D1 nem Google Apps Script.");
+}
+function renderRequests(){
+ return metrics([["Formulários na prévia","05","Sem envio de solicitações"],["Atendimento","Simulado","Nenhuma solicitação real"],["Navegação","Centralizada","Componentes reutilizados"]])+
+ panel("Formulários para estudantes","Escolha um procedimento para visualizar o formulário.",modulesGrid(formIds))+
+ note("Os prazos, regras e disponibilidade dos formulários reais não são reproduzidos nesta demonstração.","warning");
+}
+function renderField(field,scope,index) {
+ const id="campo-"+scope+"-"+index;
+ const label=esc(field.label);
+ const hint=field.hint?'<small class="field-hint">'+esc(field.hint)+'</small>':"";
+ if(field.type==="checkbox") return '<label class="check-field"><input type="checkbox" name="'+id+'" /> <span>'+label+hint+'</span></label>';
+ const before='<div class="field"><label for="'+id+'">'+label+'</label>';
+ if(field.type==="select") return before+'<select id="'+id+'"><option value="">Selecione uma opção</option>'+field.options.map(x=>'<option>'+esc(x)+'</option>').join("")+'</select>'+hint+'</div>';
+ if(field.type==="textarea") return before+'<textarea id="'+id+'" rows="3" placeholder="'+esc(field.placeholder||"")+'"></textarea>'+hint+'</div>';
+ if(field.type==="file") return before+'<input id="'+id+'" type="file" />'+hint+'</div>';
+ const type=["text","email","number","tel"].includes(field.type)?field.type:"text";
+ return before+'<input id="'+id+'" type="'+type+'" placeholder="'+(type==="email"?"nome@usp.br":type==="number"?"Ex.: 2024":"Preenchimento demonstrativo")+'" />'+hint+'</div>';
+}
+function renderForm(m){
+ return '<div class="form-layout"><div class="form-main">'+
+ note("<strong>Formulário demonstrativo.</strong> Campos inspirados no sistema original. Não use para pedidos reais.","warning")+
+ '<div class="form-progress" aria-label="Etapas do formulário">'+m.sections.map((s,i)=>'<a href="#sec-'+i+'"><span>'+(i+1)+'</span>'+esc(s.title.replace(/^\d+\.\s*/,""))+'</a>').join("")+'</div>'+
+ '<form id="demo-form" novalidate>'+m.sections.map((s,i)=>'<section id="sec-'+i+'" class="panel form-section"><h2>'+esc(s.title)+'</h2>'+
+ (s.text?'<p class="section-description">'+esc(s.text)+'</p>':"")+
+ (s.fields?'<div class="field-grid">'+s.fields.map((f,j)=>renderField(f,m.id+"-"+i,j)).join("")+'</div>':"")+
+ (s.repeatable?'<div class="repeatable-controls" data-repeat-target="'+m.id+'"><div class="repeatable-rows" id="repeat-rows-'+m.id+'"></div>'+button(icon("plus",17)+" Adicionar disciplina","add-discipline","secondary",'data-target="'+m.id+'"')+'</div>':"")+
+ '</section>').join("")+
+ '<div class="form-footer">'+button("Limpar prévia","reset-form","secondary")+button(icon("check",17)+" Simular envio","demo-submit","primary")+'</div></form></div>'+
+ '<aside class="context-sidebar"><div class="panel context-card"><h3>Sobre esta prévia</h3><p>As etapas e os principais campos foram adaptados do formulário existente. O fluxo de validação e o envio verdadeiro continuam exclusivamente no sistema legado.</p><button type="button" class="text-action" data-action="open-help">'+icon("circle-help",16)+' Ajuda contextual</button></div><div class="panel context-card"><h3>Componentes compartilhados</h3><p>Inputs, selects, declaração de ciência, upload ilustrativo, avisos, botões e ajuda usam a mesma folha de estilos em todos os módulos.</p></div></aside></div>';
+}
+function renderPeople(){
+ const rows=pessoasDemo.map(p=>'<tr data-searchable="'+esc([p.nome,p.usp,p.vinculo,p.email].join(" ").toLocaleLowerCase("pt-BR"))+'"><td><button class="text-action" type="button" data-action="person" data-id="'+p.id+'">'+esc(p.nome)+'</button><small class="muted-block">'+esc(p.email)+'</small></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.vinculo)+'</td><td>'+esc(p.ingresso)+'</td><td>'+tag(p.situacao)+'</td><td><button class="btn btn-outline btn-compact" type="button" data-action="person" data-id="'+p.id+'">Ficha</button></td></tr>').join("");
+ return panel("Comunidade IPUSP","Pesquisa unificada de pessoas, alunos, docentes e servidores.",'<div class="filters"><label class="field"><span>Buscar pessoa</span><input data-filter type="search" placeholder="Nome, nº USP ou vínculo..."></label><label class="field"><span>Vínculo</span><select data-filter-select><option value="">Todos os vínculos</option><option>Aluna</option><option>Docente</option><option>Servidora</option><option>Egresso</option></select></label></div>'+table(["Pessoa","Número USP","Vínculo","Ingresso","Situação","Ficha"],rows)+
+ '<p class="no-filter-results" id="no-filter-results" hidden>Nenhuma pessoa fictícia encontrada.</p>',
+ button(icon("plus",17)+" Nova pessoa","demo","primary"))+
+ note("Os registros são inventados para este laboratório. O futuro cadastro central só será implementado na fase do banco relacional.");
+}
+function renderManager(m,state){
+ const tabs=[{id:"pendentes",label:"Pendentes"},{id:"concluidos",label:"Concluídos"},{id:"relatorios",label:"Relatórios"}];
+ const tab= tabs.some(t=>t.id===state.tab)?state.tab:"pendentes";
+ const title=m.id==="gerenciador-habilitacoes"?"Abertura de Habilitação":"Trancamento Total";
+ const base=processosDemo.filter(p=>p.tipo===title);
+ if(m.id==="gerenciador-trancamento") base.push({protocolo:"DEMO-005",pessoa:"Elisa Modelo",tipo:title,situacao:"Pendente",data:"11/11/2026"});
+ if(tab==="relatorios") return tabbar(tabs,tab)+metrics([["Pendentes","01","Valores fictícios"],["Concluídos","01","Valores fictícios"],["Aguardando","00","Valores fictícios"]])+panel("Resumo da operação","Exemplo de indicadores sem dados de produção.",note("A geração de relatórios permanece no Apps Script legado. Esta tela só avalia a apresentação."));
+ const rows=base.filter(p=>tab==="pendentes"?p.situacao!=="Concluído":p.situacao==="Concluído");
+ if(!rows.length) rows.push({protocolo:"DEMO-006",pessoa:"Ana Exemplo",situacao:tab==="pendentes"?"Pendente":"Concluído",tipo:title,data:"10/11/2026"});
+ return tabbar(tabs,tab)+panel("Pedidos "+tab,"Atendimento e histórico com operações simuladas.",'<div class="filters"><label class="field"><span>Buscar por nome ou Número USP</span><input data-filter type="search" placeholder="Pesquisar pedido fictício"></label>'+button(icon("refresh-cw",17)+" Atualizar","demo","secondary")+'</div>'+
+ table(["Protocolo","Pessoa","Tipo","Data","Situação","Ações"],rows.map(p=>'<tr data-searchable="'+esc([p.pessoa,p.protocolo,p.tipo].join(" ").toLocaleLowerCase("pt-BR"))+'"><td class="mono">'+esc(p.protocolo)+'</td><td>'+esc(p.pessoa)+'</td><td>'+esc(p.tipo)+'</td><td>'+esc(p.data)+'</td><td>'+tag(p.situacao)+'</td><td>'+button("Ver pedido","demo-detail","secondary")+'</td></tr>').join("")))+
+ note("Ações administrativas, permissões, notificações e gravações não foram migradas.");
+}
+function renderDiplomas(state){
+ const tabs=[{id:"dados",label:"1. Dados Pessoais"},{id:"historico",label:"2. Histórico Escolar"},{id:"colacao",label:"3. Colação de Grau"},{id:"emissao",label:"4. Emissão de Diploma"}];
+ const tab=tabs.some(t=>t.id===state.tab)?state.tab:"dados";
+ const rows=pessoasDemo.filter(p=>["Aluna","Egresso"].includes(p.vinculo)).map(p=>'<tr><td><button type="button" class="text-action" data-action="person" data-id="'+p.id+'">'+esc(p.nome)+'</button></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.situacao)+'</td><td>'+button("Abrir ficha","person","secondary",'data-id="'+p.id+'"')+'</td></tr>').join("");
+ let detail="";
+ if(tab==="dados")detail='<h3>Dados do aluno (demonstração)</h3><div class="field-grid">'+[
+ {label:"Nome completo",type:"text"},{label:"Nº USP",type:"text"},{label:"Gênero (concordância)",type:"select",options:["Feminino","Masculino","Outro"]},{label:"E-mail",type:"email"},{label:"Nº RG",type:"text"},{label:"Habilitações",type:"select",options:["Formação de Psicólogo(a)","Bacharelado","Licenciatura"]}
+ ].map((f,i)=>renderField(f,"diplomas",i)).join("")+'</div>';
+ if(tab==="historico")detail='<h3>Histórico Escolar — Análises Registradas</h3>'+note("Prévia do espaço de análises. Nenhum histórico real é consultado.")+button("Ver última análise","demo","secondary");
+ if(tab==="colacao")detail='<h3>Colação de Grau</h3>'+note("Prévia das ações de envio de e-mail e emissão de certificados. Nada é enviado.")+button("Simular emissão de certificado","demo","secondary");
+ if(tab==="emissao")detail='<h3>Emissão de Diploma</h3>'+note("Prévia do fluxo de emissão documental. Nenhum documento é produzido.")+button("Simular emissão","demo","secondary");
+ return panel("Selecione a colação de grau","Gerenciador de emissão com navegação por etapas.",'<div class="filters"><label class="field"><span>Colação de Grau</span><select><option>Colação fictícia — 2026/2</option></select></label>'+button(icon("plus",17)+" Adicionar colação","demo","secondary")+'</div>')+
+ panel("Alunos","Lista de alunos de exemplo.",table(["Aluno","Número USP","Situação","Ficha"],rows),button(icon("plus",17)+" Adicionar aluno","demo","primary"))+
+ tabbar(tabs,tab)+panel("Etapa do processo","Conteúdo demonstrativo da etapa selecionada.",detail)+
+ note("O sistema atual ainda possui lógica complexa de documentos, anexos, análise de histórico e permissões. Só a organização visual foi adaptada.");
+}
+function renderCurriculum(state){
+ const tabs=[{id:"disciplinas",label:"Disciplinas"},{id:"curriculos",label:"Currículos"},{id:"importacoes",label:"Importações"},{id:"preparacao",label:"Preparação da Grade"},{id:"auditoria",label:"Auditoria da grade"}];
+ const tab=tabs.some(t=>t.id===state.tab)?state.tab:"disciplinas";
+ let body="";
+ if(tab==="disciplinas")body='<div class="filters"><label class="field"><span>Buscar por código ou nome</span><input data-filter type="search" placeholder="Código ou disciplina..."></label><label class="field"><span>Habilitação</span><select><option>Todas</option><option>Bacharelado</option><option>Licenciatura</option></select></label><label class="field"><span>Obrigatoriedade</span><select><option>Todas</option><option>Obrigatória</option><option>Optativa</option></select></label></div>'+
+ table(["Código","Disciplina","Período ideal","Créditos-aula","Natureza"],disciplinasDemo.map(d=>'<tr data-searchable="'+esc((d.codigo+" "+d.nome).toLocaleLowerCase("pt-BR"))+'"><td class="mono">'+esc(d.codigo)+'</td><td>'+esc(d.nome)+'</td><td>'+d.periodo+'</td><td>'+d.creditos+'</td><td>'+tag(d.natureza)+'</td></tr>').join(""));
+ if(tab==="curriculos")body=modulesGrid(["estrutura"])+note("Estruturas anteriores, requisitos, créditos e histórico entram na migração funcional posterior.");
+ if(tab==="importacoes")body=note("Prévia da área de importação. Leitores CSV/PDF, parser e validações permanecem no Apps Script.")+button("Selecionar arquivo fictício","demo","secondary");
+ if(tab==="preparacao")body='<div class="stepper"><span>1. Estrutura curricular</span><span>2. Disciplinas para outros cursos</span><span>3. Lista para a grade horária</span><span>4. Prévia da grade horária</span></div>'+note("A preparação e as auditorias não são executadas neste protótipo.")+button("Prévia da Grade Horária","navigate","secondary",'data-target-view="grade"');
+ if(tab==="auditoria")body=note("A auditoria de grade poderá continuar como rotina assíncrona no Apps Script. Esta tela é apenas visual.")+button("Simular auditoria","demo","secondary");
+ return tabbar(tabs,tab)+panel("Estrutura Curricular","Consultas e etapas compartilhando o mesmo layout da plataforma.",body);
+}
+function renderGrade(){
+ const days=["Segunda","Terça","Quarta","Quinta","Sexta"];
+ const events=[
+ {d:0,time:"08:00",nome:"Introdução à Psicologia",dep:"PSA",sala:"Sala ilustrativa"},
+ {d:1,time:"10:00",nome:"Processos Cognitivos",dep:"PSC",sala:"Sala ilustrativa"},
+ {d:2,time:"14:00",nome:"Psicologia e Educação",dep:"PSE",sala:"Sala ilustrativa"},
+ {d:3,time:"08:00",nome:"Práticas Profissionais",dep:"PST",sala:"Sala ilustrativa"},
+ {d:4,time:"16:00",nome:"Seminário de Pesquisa",dep:"Interdepartamental",sala:"Sala ilustrativa"}
+ ];
+ return panel("Grade Horária Visual","Apresentação semanal inspirada na grade do sistema atual.",'<div class="filters"><label class="field"><span>Período</span><select><option>2026 — 2º semestre (fictício)</option></select></label>'+button("Exportar PDF (simulação)","demo","secondary")+'</div><div class="week-grid">'+days.map((day,d)=>'<section class="weekday"><h3>'+day+'</h3>'+events.filter(x=>x.d===d).map(e=>'<div class="class-slot"><small>'+esc(e.time)+' · '+esc(e.dep)+'</small><strong>'+esc(e.nome)+'</strong><span>'+esc(e.sala)+'</span></div>').join("")+'</section>').join("")+'</div>')+
+ note("A grade real, os conflitos de horários e a exportação de PDF ainda são responsabilidade dos sistemas atuais.");
+}
+function renderServers(){
+ return panel("Sistemas do Serviço de Graduação","Portal de gerenciadores com navegação centralizada.",'<div class="filters"><label class="field"><span>Buscar sistema</span><input data-filter type="search" placeholder="Nome de um gerenciador"></label></div><div class="module-grid">'+["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","estrutura","grade"].map(id=>{
+  const m=byId[id];return '<a class="module-tile" data-searchable="'+esc(m.title.toLocaleLowerCase("pt-BR"))+'" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">Explorar '+icon("arrow-right",16)+'</span></a>';
+ }).join("")+'</div>')+panel("Configurações","Seções que hoje fazem parte do Painel dos Servidores.",'<div class="action-grid">'+["Formulários","Regras Curriculares","Auditoria"].map(s=>button(esc(s),"demo","secondary")).join("")+'</div>');
+}
+export function renderPage(state){
+ const m=byId[state.view]||byId.inicio;
+ switch(m.type){
+  case "home":return renderHome();
+  case "requests":return renderRequests();
+  case "form":return renderForm(m);
+  case "people":return renderPeople();
+  case "manager":return renderManager(m,state);
+  case "diplomas":return renderDiplomas(state);
+  case "curriculum":return renderCurriculum(state);
+  case "timetable":return renderGrade();
+  case "servers":return renderServers();
+  default:return note("Módulo não disponível.");
+ }
+}
+function renderModal(modal){
+ if(modal.kind==="person") {
+  const p=pessoasDemo.find(x=>x.id===modal.id)||pessoasDemo[0];
+  return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Ficha de pessoa"><header><div><small>FICHA DEMONSTRATIVA</small><h2>'+esc(p.nome)+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body"><dl class="detail-list"><div><dt>Número USP fictício</dt><dd>'+esc(p.usp)+'</dd></div><div><dt>E-mail fictício</dt><dd>'+esc(p.email)+'</dd></div><div><dt>Vínculo</dt><dd>'+esc(p.vinculo)+'</dd></div><div><dt>Situação</dt><dd>'+esc(p.situacao)+'</dd></div></dl></div><footer>'+button("Fechar","close-modal","secondary")+'</footer></section></div>';
+ }
+ const help=modal.kind==="help";
+ return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header><div><small>'+ (help?"CENTRAL DE AJUDA":"DEMONSTRAÇÃO")+'</small><h2 id="modal-title">'+(help?"Ajuda GRADIP":"Prévia sem operação")+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body">'+(help?'<p>Este laboratório reúne visualmente os formulários e gerenciadores do Serviço de Graduação. Não há conexão com sistemas reais.</p><div class="help-items"><h3>Como navegar?</h3><p>Escolha um módulo no menu lateral ou nos cards da página inicial. Também é possível alternar entre menu lateral e abas e selecionar Sistema, Claro ou Escuro.</p><h3>Posso enviar um pedido?</h3><p>Não. Os formulários são apenas prévias, e os botões mostram feedback demonstrativo.</p><h3>Os dados são reais?</h3><p>Não. Todos os nomes, protocolos, números e conteúdos foram inventados para avaliação visual.</p></div>':'<p>Este botão representa uma ação do sistema original. No laboratório beta nenhuma solicitação, e-mail, documento ou alteração de dados é executada.</p>')+'</div><footer>'+button("Entendi","close-modal","primary")+'</footer></section></div>';
+}
