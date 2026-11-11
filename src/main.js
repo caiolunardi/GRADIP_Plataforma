@@ -36,16 +36,16 @@ function pageTitle() {
 
 function shell() {
   const [heading, subtitle] = pageTitle();
-  root.innerHTML = \`
+  root.innerHTML = `
     <div class="layout">
       <aside class="sidebar" aria-label="Navegação principal">
         <div class="brand"><div class="brand-mark">G</div><div><strong>GRADIP</strong><small>Plataforma beta</small></div></div>
         <div class="sidebar-label">GERENCIADORES</div>
         <nav class="nav">
-          \${rotas.map((item) => \`
-            <button class="nav-item \${state.view === item.id ? "active" : ""}" data-view="\${item.id}" \${state.view === item.id ? 'aria-current="page"' : ""}>
-              <span class="nav-icon" aria-hidden="true">\${item.icon}</span>\${item.label}
-            </button>\`).join("")}
+          ${rotas.map((item) => `
+            <button class="nav-item ${state.view === item.id ? "active" : ""}" data-view="${item.id}" ${state.view === item.id ? 'aria-current="page"' : ""}>
+              <span class="nav-icon" aria-hidden="true">${item.icon}</span>${item.label}
+            </button>`).join("")}
         </nav>
         <div class="side-foot"><span class="status-dot"></span> Laboratório visual<br /><small>Sem conexão com produção</small></div>
       </aside>
@@ -54,21 +54,21 @@ function shell() {
           <div class="eyebrow">SERVIÇO DE GRADUAÇÃO • IPUSP</div>
           <div class="top-actions">
             <span class="chip">Dados fictícios</span>
-            <button class="theme-button" type="button" id="toggle-theme" aria-label="Alternar tema">\${state.dark ? "☀ Claro" : "☾ Escuro"}</button>
+            <button class="theme-button" type="button" id="toggle-theme" aria-label="Alternar tema">${state.dark ? "☀ Claro" : "☾ Escuro"}</button>
           </div>
         </header>
         <div class="content">
-          <div class="page-heading"><div><h1>\${heading}</h1><p>\${subtitle}</p></div><span class="beta">DEMONSTRAÇÃO</span></div>
-          \${state.view === "painel" ? painel() : state.view === "pessoas" ? paginaPessoas() : paginaDiplomas()}
+          <div class="page-heading"><div><h1>${heading}</h1><p>${subtitle}</p></div><span class="beta">DEMONSTRAÇÃO</span></div>
+          ${state.view === "painel" ? painel() : state.view === "pessoas" ? paginaPessoas() : paginaDiplomas()}
         </div>
         <footer>GRADIP • Protótipo sem autenticação, banco de dados ou registros reais.</footer>
       </main>
-    </div>\`;
+    </div>`;
   document.documentElement.dataset.theme = state.dark ? "dark" : "light";
 }
 
 function painel() {
-  return \`
+  return `
     <div class="metrics">
       <section class="metric"><span>Pessoas (amostra)</span><strong>04</strong><small>Cadastro simulado</small></section>
       <section class="metric"><span>Diplomas (amostra)</span><strong>03</strong><small>Registros simulados</small></section>
@@ -83,38 +83,38 @@ function painel() {
       </div>
     </section>
     <div class="notice"><strong>Objetivo da V1:</strong> avaliar cores, tipografia, sidebar, tabelas, responsividade e fluidez. O banco D1 será tratado em etapa posterior.</div>
-  \`;
+  `;
 }
 
 function rowsPessoas() {
   const termo = state.search.toLocaleLowerCase("pt-BR");
   const dados = pessoas.filter((p) => [p.nome, p.usp, p.perfil].some((v) => v.toLocaleLowerCase("pt-BR").includes(termo)));
   if (!dados.length) return '<tr><td colspan="4" class="empty">Nenhuma pessoa fictícia encontrada.</td></tr>';
-  return dados.map((p) => \`<tr><td><strong>\${safe(p.nome)}</strong><small>\${safe(p.id)}</small></td><td class="mono">\${safe(p.usp)}</td><td>\${safe(p.perfil)}</td><td><span class="state-label \${p.situacao === "Ativo" ? "ok" : ""}">\${safe(p.situacao)}</span></td></tr>\`).join("");
+  return dados.map((p) => `<tr><td><strong>${safe(p.nome)}</strong><small>${safe(p.id)}</small></td><td class="mono">${safe(p.usp)}</td><td>${safe(p.perfil)}</td><td><span class="state-label ${p.situacao === "Ativo" ? "ok" : ""}">${safe(p.situacao)}</span></td></tr>`).join("");
 }
 
 function paginaPessoas() {
-  return \`
+  return `
     <section class="panel">
       <div class="panel-heading"><div><h2>Cadastro central</h2><p>Futuramente, outros módulos referenciarão a PK da pessoa.</p></div><button class="primary" id="demo-action">+ Nova pessoa</button></div>
       <label class="search-label" for="person-search">Pesquisar pessoas fictícias</label>
-      <input id="person-search" class="search" type="search" placeholder="Nome, Número USP ou vínculo..." value="\${safe(state.search)}" autocomplete="off" />
-      <div class="table-scroll"><table><thead><tr><th>Pessoa</th><th>Nº USP</th><th>Vínculo ilustrativo</th><th>Situação</th></tr></thead><tbody id="people-rows">\${rowsPessoas()}</tbody></table></div>
+      <input id="person-search" class="search" type="search" placeholder="Nome, Número USP ou vínculo..." value="${safe(state.search)}" autocomplete="off" />
+      <div class="table-scroll"><table><thead><tr><th>Pessoa</th><th>Nº USP</th><th>Vínculo ilustrativo</th><th>Situação</th></tr></thead><tbody id="people-rows">${rowsPessoas()}</tbody></table></div>
     </section>
     <div class="notice">Esta tabela não grava dados. Os Números USP acima são inteiramente fictícios.</div>
-  \`;
+  `;
 }
 
 function paginaDiplomas() {
-  return \`
+  return `
     <section class="panel">
       <div class="panel-heading"><div><h2>Acompanhamento de diplomas</h2><p>Protótipo visual para testar consultas e leitura de status.</p></div><button class="primary" id="demo-action">+ Novo processo</button></div>
       <div class="table-scroll"><table><thead><tr><th>Protocolo</th><th>Pessoa</th><th>Curso</th><th>Situação</th></tr></thead><tbody>
-        \${diplomas.map((d) => \`<tr><td class="mono">\${safe(d.protocolo)}</td><td><strong>\${safe(d.pessoa)}</strong></td><td>\${safe(d.curso)}</td><td><span class="state-label \${d.situacao === "Concluído" ? "ok" : ""}">\${safe(d.situacao)}</span></td></tr>\`).join("")}
+        ${diplomas.map((d) => `<tr><td class="mono">${safe(d.protocolo)}</td><td><strong>${safe(d.pessoa)}</strong></td><td>${safe(d.curso)}</td><td><span class="state-label ${d.situacao === "Concluído" ? "ok" : ""}">${safe(d.situacao)}</span></td></tr>`).join("")}
       </tbody></table></div>
     </section>
     <div class="notice">Nenhuma operação de emissão, documento, planilha ou Google Drive está conectada neste beta.</div>
-  \`;
+  `;
 }
 
 document.addEventListener("click", (event) => {
