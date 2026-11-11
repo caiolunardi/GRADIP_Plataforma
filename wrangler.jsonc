@@ -1,0 +1,11 @@
+{
+  // Laboratório estático: não há Worker com API nem ligação com banco.
+  // Conferir a conta Cloudflare antes de publicar.
+  "name": "gradip-plataforma-beta",
+  "compatibility_date": "2026-11-11",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": true
+}
