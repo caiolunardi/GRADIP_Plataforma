@@ -1,0 +1,95 @@
+// Dados de demonstração derivados dos rótulos e fluxos visuais do legado GRADIP.
+// NÃO são formulários operacionais. Nenhuma gravação, envio ou consulta real.
+const campo=(label,type="text",extra={})=>({label,type,...extra});
+const texto=label=>campo(label,"textarea",{placeholder:"Escreva uma observação fictícia..."});
+const select=(label,options)=>campo(label,"select",{options});
+const ciencia=label=>campo(label,"checkbox",{hint:"Demonstração sem valor de declaração."});
+const arquivo=label=>campo(label,"file",{hint:"O arquivo não será enviado nem armazenado."});
+
+export const pessoasDemo=[
+ {id:"P-001",nome:"Ana Exemplo",usp:"00000001",email:"ana.exemplo@exemplo.invalid",vinculo:"Aluna",situacao:"Ativa",ingresso:"2023"},
+ {id:"P-002",nome:"Bruno Teste",usp:"00000002",email:"bruno.teste@exemplo.invalid",vinculo:"Docente",situacao:"Ativo",ingresso:"—"},
+ {id:"P-003",nome:"Carla Demonstração",usp:"00000003",email:"carla.demo@exemplo.invalid",vinculo:"Servidora",situacao:"Ativa",ingresso:"—"},
+ {id:"P-004",nome:"Daniel Fictício",usp:"00000004",email:"daniel@exemplo.invalid",vinculo:"Egresso",situacao:"Inativo",ingresso:"2020"},
+ {id:"P-005",nome:"Elisa Modelo",usp:"00000005",email:"elisa@exemplo.invalid",vinculo:"Aluna",situacao:"Ativa",ingresso:"2024"},
+];
+export const processosDemo=[
+ {protocolo:"DEMO-001",pessoa:"Ana Exemplo",tipo:"Abertura de Habilitação",situacao:"Pendente",data:"11/11/2026"},
+ {protocolo:"DEMO-002",pessoa:"Daniel Fictício",tipo:"Colação de Grau",situacao:"Concluído",data:"10/11/2026"},
+ {protocolo:"DEMO-003",pessoa:"Elisa Modelo",tipo:"Exclusão de Disciplinas",situacao:"Em análise",data:"09/11/2026"},
+ {protocolo:"DEMO-004",pessoa:"Ana Exemplo",tipo:"Trancamento Parcial",situacao:"Pendente",data:"08/11/2026"}
+];
+export const disciplinasDemo=[
+ {codigo:"PSA0001",nome:"Introdução à Psicologia (fictícia)",periodo:"1º",creditos:"4",natureza:"Obrigatória"},
+ {codigo:"PSC0002",nome:"Processos Cognitivos (fictícia)",periodo:"3º",creditos:"4",natureza:"Obrigatória"},
+ {codigo:"PSE0003",nome:"Psicologia e Educação (fictícia)",periodo:"5º",creditos:"4",natureza:"Optativa"},
+ {codigo:"PST0004",nome:"Prática e Estágio (fictícia)",periodo:"7º",creditos:"6",natureza:"Obrigatória"}
+];
+const identificacao=[
+ campo("Nome completo *"),
+ campo("Número USP *"),
+ campo("E-mail USP","email"),
+ campo("Ano de ingresso *","number")
+];
+const disciplinas=[
+ campo("Código da disciplina *"),
+ campo("Turma *"),
+ campo("Nome da disciplina")
+];
+export const secoesMenu=[
+ {title:"Início",ids:["inicio","painel-solicitacoes"]},
+ {title:"Formulários dos alunos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
+ {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","painel-servidores"]},
+ {title:"Planejamento acadêmico",ids:["estrutura","grade"]}
+];
+export const modulos=[
+ {id:"inicio",title:"Painel GRADIP",short:"Início",icon:"layout-dashboard",type:"home",subtitle:"Uma única plataforma, com navegação e identidade visual compartilhadas.",source:"Painel dos Servidores / Painel de Solicitações"},
+ {id:"painel-solicitacoes",title:"Painel de Solicitações",short:"Solicitações",icon:"clipboard-list",type:"requests",subtitle:"Porta de entrada para os formulários acadêmicos.",source:"sistemas/painel-solicitacoes/src/Painel.html"},
+ {id:"abertura-form",title:"Pedido de Abertura de Habilitação",short:"Abertura de Habilitação",icon:"book-open",type:"form",subtitle:"Prévia do formulário do estudante.",source:"sistemas/abertura-habilitacoes/formulario/src/HabilitacaoFormApp.html",sections:[
+  {title:"1. Sobre a solicitação",text:"Apresentação do procedimento e das condições para o pedido."},
+  {title:"2. Declaração de Ciência",fields:[ciencia("Declaro estar ciente das orientações do pedido *")]},
+  {title:"3. Identificação",fields:identificacao},
+  {title:"4. Pedido de Abertura de Habilitação",fields:[
+   select("Habilitação desejada *",["Bacharelado em Psicologia","Licenciatura em Psicologia"]),
+   texto("Observações (opcional)")
+  ]},
+  {title:"5. Considerações Finais",fields:[ciencia("Sei que já tenho um pedido pendente e quero enviar um novo mesmo assim.")]}
+ ]},
+ {id:"exclusao-form",title:"Exclusão de Disciplinas",short:"Exclusão de Disciplinas",icon:"list-x",type:"form",subtitle:"Formulário de solicitação de exclusão.",source:"sistemas/exclusao-disciplinas/formulario/src/ExclusaoApp.html",sections:[
+  {title:"1. Sobre a solicitação",text:"Orientações sobre a solicitação e o período de atendimento."},
+  {title:"2. Identificação",fields:identificacao},
+  {title:"3. Curso",fields:[select("Curso / Habilitação",["Formação de Psicólogo(a)","Bacharelado","Licenciatura"])]},
+  {title:"4. Declaração de ciência",fields:[ciencia("Ciente das condições *")]},
+  {title:"5. Disciplinas para exclusão",fields:disciplinas,repeatable:true},
+  {title:"6. Observações",fields:[texto("Observações (opcional)")]}
+ ]},
+ {id:"trancamento-parcial",title:"Pedido de Trancamento Parcial de Matrícula",short:"Trancamento Parcial",icon:"calendar-minus",type:"form",subtitle:"Solicitação de trancamento de disciplinas.",source:"sistemas/trancamento-parcial/formulario/src/TrancamentoParcialApp.html",sections:[
+  {title:"1. Sobre a solicitação",text:"Orientações sobre trancamento parcial."},
+  {title:"2. Declaração de ciência",fields:[ciencia("Ciente das condições *")]},
+  {title:"3. Identificação",fields:identificacao},
+  {title:"4. Situação atual da matrícula",fields:[campo("Número de créditos-aula em que está matriculado(a) *","number")]},
+  {title:"5. Trancamento",fields:disciplinas,repeatable:true},
+  {title:"6. Justificativa",fields:[texto("Justificativa (opcional)")]}
+ ]},
+ {id:"trancamento-total",title:"Pedido de Trancamento Total de Matrícula",short:"Trancamento Total",icon:"calendar-x",type:"form",subtitle:"Requerimento de trancamento total.",source:"sistemas/trancamento-total/formulario/src/TrancamentoFormApp.html",sections:[
+  {title:"1. Sobre a solicitação",text:"Condições para solicitar o trancamento total."},
+  {title:"2. Identificação",fields:identificacao},
+  {title:"3. Justificativa",fields:[texto("Justificativa (opcional)")]},
+  {title:"4. Confirmação",fields:[ciencia("Confirmo que li as informações sobre o pedido."),ciencia("Sei que já tenho um pedido pendente e quero enviar um novo mesmo assim.")]}
+ ]},
+ {id:"colacao-form",title:"Pedido de Colação de Grau",short:"Pedido de Colação",icon:"graduation-cap",type:"form",subtitle:"Prévia da solicitação do formando.",source:"sistemas/pedido-colacao-grau/src/ColacaoApp.html",sections:[
+  {title:"Dados do Aluno",fields:identificacao},
+  {title:"Documentos",fields:[campo("Nº RG/CIN *"),arquivo("CIN / RG *"),arquivo("Certidão de Nascimento *")]},
+  {title:"Curso Concluído",fields:[select("Habilitação concluída",["Formação de Psicólogo(a)","Bacharelado em Psicologia","Licenciatura em Psicologia"])]},
+  {title:"Dados Complementares",fields:[campo("Telefone celular *","tel"),select("No próximo semestre você permanecerá matriculado no IPUSP?",["Sim","Não"])]}
+ ]},
+ {id:"pessoas",title:"Comunidade IPUSP — Gerenciador de Pessoas",short:"Pessoas",icon:"users",type:"people",subtitle:"Pesquisa, vínculos e fichas em uma única interface.",source:"sistemas/busca-alunos/src/BuscaAlunosApp.html"},
+ {id:"gerenciador-habilitacoes",title:"Gerenciador de Abertura de Habilitações",short:"Gerenc. Habilitações",icon:"clipboard-check",type:"manager",subtitle:"Pendentes, concluídos, histórico e atendimento.",source:"sistemas/abertura-habilitacoes/gerenciador/src/GerenciadorApp.html"},
+ {id:"gerenciador-trancamento",title:"Gerenciador de Trancamento Total",short:"Gerenc. Trancamento",icon:"file-check-2",type:"manager",subtitle:"Acompanhamento e tratamento das solicitações.",source:"sistemas/trancamento-total/gerenciador/src/TrancamentoApp.html"},
+ {id:"diplomas",title:"Gerenciador de Emissão de Diplomas",short:"Diplomas",icon:"award",type:"diplomas",subtitle:"Colações, formandos, histórico e emissão documental.",source:"sistemas/emissao-diplomas/src/DiplomasApp.html"},
+ {id:"painel-servidores",title:"Painel dos Servidores",short:"Servidores",icon:"briefcase-business",type:"servers",subtitle:"Acesso aos gerenciadores e às configurações.",source:"sistemas/painel-servidores/src/Painel.html"},
+ {id:"estrutura",title:"Estrutura Curricular",short:"Estrutura Curricular",icon:"network",type:"curriculum",subtitle:"Disciplinas, currículos, preparação e auditoria.",source:"sistemas/estrutura-curricular/src/Painel.html"},
+ {id:"grade",title:"Grade Horária Visual",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta visual de horários por dia e período.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"}
+];
+export const byId=Object.fromEntries(modulos.map(m=>[m.id,m]));
+export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
