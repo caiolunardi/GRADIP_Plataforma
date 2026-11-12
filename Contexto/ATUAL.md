@@ -43,3 +43,15 @@ Rodar localmente (`npm install && npm run dev`) e experimentar os 14 módulos, s
 - Abas com indicador azul inferior, tabelas e cards alinhados à paleta e aos tokens do GRADIP.
 - Os dois painéis continuam separados. Nenhum banco, autenticação ou integração.
 - Validar visualmente em modo claro/escuro e desktop/celular; não afirmar paridade visual perfeita nesta etapa.
+
+## Primeiro deploy de homologação — 12/11/2026
+
+- A versão visual V1.4 foi compilada localmente no computador do trabalho em `D:\Projetos\GRADIP_Plataforma`: `npm run build` concluído, Vite 7.3.8, 11 módulos transformados.
+- Wrangler 4.160.1 autenticado na conta institucional `gradip@usp.br`, devidamente verificada com `npx wrangler whoami`.
+- Subdomínio da conta Cloudflare registrado como `gradip-usp.workers.dev`.
+- Primeiro deploy do Worker de assets estáticos `gradip-plataforma-beta` concluído com sucesso.
+- URL de homologação: https://gradip-plataforma-beta.gradip-usp.workers.dev
+- Version ID informado no terminal: `35f5cc84-33c9-481b-a42e-cb31e64dda8f`.
+- Foram enviados sete arquivos novos/modificados. A Cloudflare informou leitura de oito arquivos no diretório de assets; diferença é normal com arquivo já existente/sem alteração.
+- **Ainda não há confirmação de navegação real pelo navegador externo**, acessibilidade, UX mobile ou Google Sites. Não há D1, OAuth ou dados reais.
+- O projeto permanece no GitHub pessoal privado, mas a publicação usa a conta Cloudflare institucional.

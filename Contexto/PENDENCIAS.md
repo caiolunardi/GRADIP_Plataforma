@@ -7,8 +7,8 @@
 - [ ] Comparar com os sistemas atuais: tipografia, logos, cabeçalho, menu lateral, botões, abas, filtros, cards, modais e formulários.
 - [ ] Ajustar a fidelidade dos módulos que o responsável considerar prioritários.
 - [ ] Verificar a apresentação em celular e tela menor.
-- [ ] Executar `npm run build` localmente; corrigir eventual erro.
-- [ ] Decidir o primeiro deploy experimental Cloudflare, sem dados reais.
+- [x] Executar `npm run build` localmente (Vite 7.3.8; concluído em 12/11/2026).
+- [x] Primeiro deploy experimental Cloudflare concluído em 12/11/2026, no Worker `gradip-plataforma-beta`.
 - [ ] Avaliar Google Sites como portal mais adiante, sem pressupor iframe autenticado.
 
 ## Componentes legados não adaptados funcionalmente
@@ -39,3 +39,10 @@
 - [ ] Conferir logotipo USP no canto direito nos dois temas, sem overflow em celular.
 - [ ] Comparar cores, sidebar, abas, ícones e cards com os aplicativos Apps Script existentes.
 - [ ] Avaliar se a aparência da sidebar deve continuar lateral em todas as telas ou imitar o seletor de abas dos gerenciadores.
+
+## Pós-deploy da homologação Cloudflare
+- [ ] Abrir e testar https://gradip-plataforma-beta.gradip-usp.workers.dev em desktop e celular.
+- [ ] Conferir painéis separados, menus, logos, imagens, ícones, temas e navegação com hash.
+- [ ] Confirmar caching/atualização da versão na Cloudflare depois de novos deploys.
+- [ ] Avaliar incorporação no Google Sites e problemas de iframe apenas após teste direto.
+- [ ] Antes da ativação funcional, implementar autenticação/autorização; a demonstração `workers.dev` é pública.
