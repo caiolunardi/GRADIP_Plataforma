@@ -1,0 +1,56 @@
+-- =====================================================================
+-- PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO
+-- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
+-- Módulo trt (Trancamento total de matrícula) · camada DOMINIO
+-- Estado: PROPOSTO. Futura migration: 0022_trt_trancamento_total.sql
+-- Subtipo de sol_solicitacoes. O Registro ID do legado vira o id do
+-- pedido; "Data de Conclusão" vira encerrado_em de sol_solicitacoes
+-- (com o histórico em sol_eventos); "E-mail Enviado" e a reserva
+-- "ENVIANDO…" viram sol_notificacoes + int_mensagens.
+-- =====================================================================
+
+INSERT INTO sol_tipos (codigo, nome, modulo_codigo, servico_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
+  ('TRT', 'Trancamento total de matrícula', 'trt', NULL, NULL, 1, 'Pedido de trancamento total de matrícula a partir do semestre vigente. Pedido pendente anterior exige confirmação explícita (TRT-R01).', 1);
+
+INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, requer_acao_equipe, inicial, ordem, descricao, ativo) VALUES
+  ('TRT', 'PENDENTE', 'Pendente', 'Pendente', 'ABERTA', 1, 1, 1, 'Recebido e aguardando a equipe.', 1),
+  ('TRT', 'CONCLUIDO', 'Concluído', 'Concluído', 'ENCERRADA', 0, 0, 2, 'Concluído pela equipe. Pode ser reaberto; reabrir apaga a data de conclusão atual, e o histórico guarda a anterior (TRT-R02).', 1);
+
+-- @tabela trt_pedidos
+-- @dominio Matrículas e Trancamentos
+-- @modulo trt
+-- @finalidade Dados próprios do pedido de trancamento total (subtipo de sol_solicitacoes).
+-- @classe N2
+-- @retencao A mesma do pedido (DP-11).
+-- @origem Aba única de TRANCAMENTO_TOTAL_MATRICULA, colunas pelo título: "Ano de Ingresso", "E-mail para contato", a pergunta de confirmação (SIM) e a confirmação de pedido pendente (PEDIDO_PENDENTE). Nome, Nº USP e e-mail de login vão para sol_solicitacoes; justificativa para sol_textos_restritos.
+-- @consumidores Gerenciador do trancamento total.
+-- @alteracao Só na criação (TRT.PEDIDO.ENVIAR).
+-- @exclusao Não.
+CREATE TABLE trt_pedidos (
+  solicitacao_id TEXT NOT NULL PRIMARY KEY, -- N1 | Pedido (Registro ID do legado, quando houver).
+  tipo_codigo TEXT NOT NULL DEFAULT 'TRT' CHECK (tipo_codigo = 'TRT'), -- N0 | Fixo (chave composta).
+  ingresso_ano_informado INTEGER NULL CHECK (ingresso_ano_informado IS NULL OR (typeof(ingresso_ano_informado) = 'integer' AND ingresso_ano_informado BETWEEN 1900 AND 2200)), -- N2 | Ano de ingresso declarado (o formulário aceita de 2000 ao ano atual, TRT-R04).
+  email_contato TEXT NULL CHECK (email_contato IS NULL OR (length(email_contato) BETWEEN 6 AND 254 AND email_contato GLOB '?*@?*.?*')), -- N2 | "E-mail para contato".
+  confirmou_trancamento INTEGER NOT NULL CHECK (confirmou_trancamento = 1), -- N1 | Resposta SIM à pergunta de ciência e confirmação (TRT-R05); o pedido não existe sem ela.
+  ciente_pedido_pendente INTEGER NOT NULL DEFAULT 0 CHECK (ciente_pedido_pendente IN (0, 1)), -- N1 | 1 = havia pedido pendente e o aluno confirmou que quer enviar outro (TRT-R01).
+  FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)
+);
+
+-- @seed operações e perfis do módulo trt.
+INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo) VALUES
+  ('trt', 'LEITOR', 'Leitor do trancamento total', 'Consulta os pedidos de trancamento total.', 1),
+  ('trt', 'ADMINISTRADOR', 'Equipe do trancamento total', 'Conclui, reabre e avisa o aluno. No legado, o gerenciador em uso (1.0) não tem autorização no servidor: achado crítico registrado no repositório legado.', 1);
+
+INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, le_dado_restrito, descricao, desde, ativa) VALUES
+  ('TRT.PEDIDO.ENVIAR', 'trt', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Recebe o pedido; havendo pedido pendente da mesma conta, exige a confirmação explícita, conferida na mesma transação.', '0.1.0', 1),
+  ('TRT.PEDIDOS.LISTAR', 'trt', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Fila de pedidos pendentes e concluídos.', '0.1.0', 1),
+  ('TRT.PEDIDO.ABRIR', 'trt', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Abre um pedido, inclusive a justificativa.', '0.1.0', 1),
+  ('TRT.PEDIDO.CONCLUIR', 'trt', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Conclui o pedido conferindo a versão (TRT-R03).', '0.1.0', 1),
+  ('TRT.PEDIDO.REABRIR', 'trt', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Reabre o pedido concluído; a data de conclusão atual é apagada e a anterior fica no histórico.', '0.1.0', 1),
+  ('TRT.ALUNO.AVISAR', 'trt', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Cria a mensagem de aviso e a tarefa de envio; aviso já enviado ou incerto exige confirmação (TRT-R07).', '0.1.0', 1),
+  ('TRT.NOTA.ACRESCENTAR', 'trt', 'ALTERACAO', 'PERFIL', 'BAIXA', 0, 'Acrescenta nota da equipe.', '0.1.0', 1);
+
+INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
+  SELECT 'trt', 'ADMINISTRADOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'trt' AND exige = 'PERFIL';
+INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
+  SELECT 'trt', 'LEITOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'trt' AND exige = 'PERFIL' AND natureza = 'LEITURA';

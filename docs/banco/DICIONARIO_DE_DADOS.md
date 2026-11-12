@@ -1,0 +1,5165 @@
+# Dicionário de dados — proposta da rodada 1
+
+> **Estado: PROPOSTO, não aplicado em nenhum banco.** Arquivo gerado por `node --no-warnings docs/banco/ferramentas/ddl.mjs dicionario` a partir das anotações de `docs/banco/ddl/proposta/*.sql` e do esquema que o SQLite monta com elas. Não edite à mão: mude o DDL e gere de novo. `ddl.mjs dicionario --conferir` acusa dicionário desatualizado (GOVERNANCA.md, seção 5).
+
+Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.md), seção 2. Classes de dados N0 a N4: [PRINCIPIOS.md](PRINCIPIOS.md), seção 4. Regras citadas (XXX-Rnn): [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md). Cardinalidade das chaves estrangeiras: lado da tabela descrita → tabela referenciada; "0..1" quando a coluna aceita NULL; "1:1" quando a coluna também é única.
+
+## Resumo por arquivo
+
+| Arquivo | Futura migration | Tabelas | Visões | Gatilhos |
+|---|---|---|---|---|
+| [01_sis.sql](ddl/proposta/01_sis.sql) | 0001_sis_registro.sql | 3 | 0 | 0 |
+| [02_ins.sql](ddl/proposta/02_ins.sql) | 0002_ins_estrutura_institucional.sql | 7 | 0 | 0 |
+| [03_pes.sql](ddl/proposta/03_pes.sql) | 0003_pes_cadastro_unico.sql | 6 | 0 | 0 |
+| [04_ace.sql](ddl/proposta/04_ace.sql) | 0004_ace_identidade_e_permissoes.sql | 6 | 0 | 0 |
+| [05_int.sql](ddl/proposta/05_int.sql) | 0005_int_fila_de_tarefas.sql | 8 | 0 | 0 |
+| [06_aud.sql](ddl/proposta/06_aud.sql) | 0006_aud_auditoria.sql | 5 | 0 | 6 |
+| [07_doc.sql](ddl/proposta/07_doc.sql) | 0007_doc_documentos.sql | 6 | 0 | 0 |
+| [08_sol.sql](ddl/proposta/08_sol.sql) | 0008_sol_nucleo_solicitacoes.sql | 12 | 1 | 0 |
+| [10_ec.sql](ddl/proposta/10_ec.sql) | 0010_ec_estrutura_curricular.sql | 10 | 1 | 0 |
+| [11_rc.sql](ddl/proposta/11_rc.sql) | 0011_rc_regras_curriculares.sql | 6 | 0 | 0 |
+| [20_exc.sql](ddl/proposta/20_exc.sql) | 0020_exc_exclusao_disciplinas.sql | 3 | 0 | 0 |
+| [21_trp.sql](ddl/proposta/21_trp.sql) | 0021_trp_trancamento_parcial.sql | 2 | 0 | 0 |
+| [22_trt.sql](ddl/proposta/22_trt.sql) | 0022_trt_trancamento_total.sql | 1 | 0 | 0 |
+| [23_hab.sql](ddl/proposta/23_hab.sql) | 0023_hab_abertura_habilitacoes.sql | 3 | 0 | 0 |
+| [24_col.sql](ddl/proposta/24_col.sql) | 0024_col_pedido_colacao.sql | 4 | 0 | 0 |
+| [25_dip.sql](ddl/proposta/25_dip.sql) | 0025_dip_processos_diploma.sql | 10 | 0 | 0 |
+| [30_gh.sql](ddl/proposta/30_gh.sql) | 0030_gh_grade_horaria.sql | 6 | 0 | 0 |
+| [40_mig.sql](ddl/proposta/40_mig.sql) | 0040_mig_migracao_legado.sql | 5 | 0 | 2 |
+
+Total: 103 tabelas, 188 índices criados explicitamente, 2 visões e 8 gatilhos.
+
+## 01_sis.sql
+
+Futura migration: `0001_sis_registro.sql`. Linhas de referência semeadas: sis_modulos (18).
+
+### sis_modulos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Sistema |
+| Módulo | sis |
+| Finalidade | Registro dos módulos da plataforma: prefixo de tabelas, camada, estado e documentação. Torna o banco autodescritivo e permite conferir que toda tabela pertence a um módulo registrado. |
+| Classe | N0 |
+| Retenção | Permanente (metadado técnico, sem dado pessoal). |
+| Origem | Novo. Equivale ao catálogo de sistemas (docs/SISTEMAS.md e chave SISTEMAS do ID_INDEX do legado), sem copiar IDs. |
+| Consumidores | Todos os módulos (consulta), conferência de divergência entre esquema e documentação. |
+| Atualização | Só por migration. Estado e versão do contrato mudam junto com a documentação do módulo. |
+| Exclusão | Nunca. Módulo encerrado passa a DESCONTINUADO. |
+| Migration | 0001_sis_registro.sql (proposta) |
+| Referenciada por | ace_operacoes (modulo_codigo), ace_perfis (modulo_codigo), aud_navegacao (modulo_codigo), doc_finalidades_pasta (modulo_codigo), ins_servicos (modulo_codigo), int_divergencias (modulo_codigo), int_mensagens (modulo_codigo), int_tarefas (modulo_codigo), mig_fontes (modulo_destino_codigo), sis_migracoes_registro (modulo_codigo), sol_tipos (modulo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Prefixo do módulo, em minúsculas (ex.: pes, sol, exc). Toda tabela do módulo começa por "<codigo>_". |
+| `nome` | TEXT | não |  |  | N0 | Nome do módulo por extenso. |
+| `dominio` | TEXT | não |  |  | N0 | Domínio de negócio a que o módulo pertence (ARQUITETURA.md, seção 3). |
+| `camada` | TEXT | não |  |  | N0 | NUCLEO: identidade e dados institucionais; TRANSVERSAL: infraestrutura comum; DOMINIO: processo de negócio. |
+| `descricao` | TEXT | não |  |  | N0 | O que o módulo faz e o que não faz. |
+| `estado` | TEXT | não |  |  | N0 | Ciclo de vida do módulo na plataforma. |
+| `versao_contrato` | TEXT | não |  |  | N0 | Versão semântica do contrato de dados do módulo (contratos/README.md). |
+| `documentacao` | TEXT | não |  |  | N0 | Caminho da documentação do módulo no repositório. |
+| `registrado_em` | TEXT | não |  |  | N0 | Instante do registro (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 2 AND 4 AND codigo NOT GLOB '*[^a-z]*'`
+- `nome`: `length(nome) BETWEEN 3 AND 120`
+- `dominio`: `length(dominio) BETWEEN 3 AND 120`
+- `camada`: `camada IN ('NUCLEO', 'TRANSVERSAL', 'DOMINIO')`
+- `descricao`: `length(descricao) BETWEEN 10 AND 1000`
+- `estado`: `estado IN ('PLANEJADO', 'EM_DESENVOLVIMENTO', 'EM_HOMOLOGACAO', 'EM_PRODUCAO', 'DESCONTINUADO')`
+- `versao_contrato`: `versao_contrato GLOB '[0-9]*.[0-9]*.[0-9]*'`
+- `documentacao`: `documentacao GLOB 'docs/*'`
+- `registrado_em`: `registrado_em GLOB '????-??-??T??:??:??.???Z'`
+
+### sis_execucoes_em_curso
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Sistema |
+| Módulo | sis |
+| Finalidade | Marca da unidade de trabalho em curso. A primeira instrução do batch insere a marca só se a pré-condição vale e se a execução ainda não aconteceu; as demais instruções só agem se a marca existe; a última a apaga. Fora de um batch a tabela fica vazia. Sem ela, repetir uma execução já concluída (mesmo execucao_id) reaplicaria as instruções guardadas (INTEGRIDADE_E_CONCORRENCIA.md, seção 3). |
+| Classe | N1 |
+| Retenção | Nenhuma: a linha só existe dentro do batch. |
+| Origem | Novo. No legado, a trava do LockService e a releitura antes de gravar fazem esse papel. |
+| Consumidores | Todas as operações de alteração do Worker. |
+| Atualização | Inclusão na primeira instrução do batch. |
+| Exclusão | Pela última instrução do mesmo batch. Marca que sobrar indica batch interrompido sem desfazer e é alerta do portão G-D1-01. |
+| Migration | 0001_sis_registro.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `execucao_id` | TEXT | não |  | PK; única | N1 | UUID da execução, o mesmo gravado em aud_eventos. |
+| `operacao_codigo` | TEXT | não |  |  | N0 | Operação em curso (diagnóstico de marca que sobrar). |
+| `iniciada_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*'`
+- `operacao_codigo`: `length(operacao_codigo) BETWEEN 5 AND 80`
+- `iniciada_em`: `iniciada_em GLOB '????-??-??T??:??:??.???Z'`
+
+### sis_migracoes_registro
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Sistema |
+| Módulo | sis |
+| Finalidade | Metadados de governança de cada migration aplicada: módulo, natureza da mudança, reversibilidade e ADR. Complementa a tabela d1_migrations do Wrangler, que guarda só nome e data. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Novo (MIGRACOES.md, seção 3). |
+| Consumidores | Revisão de mudanças, auditoria do esquema, conferência de divergência. |
+| Atualização | Só inserção, pela última instrução de cada migration. |
+| Exclusão | Nunca. |
+| Migration | 0001_sis_registro.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `nome` | TEXT | não |  | PK; única | N0 | Nome do arquivo da migration, igual ao registrado em d1_migrations. |
+| `modulo_codigo` | TEXT | não |  | FK → sis_modulos.codigo | N0 | Módulo dono das tabelas alteradas. |
+| `natureza` | TEXT | não |  |  | N0 | Classe da mudança (MIGRACOES.md, seção 4). CONTRACAO e RECONSTRUCAO seguem o procedimento de mudança destrutiva. |
+| `reversivel` | INTEGER | não |  |  | N0 | 1 quando existe migration compensatória testada; 0 exige restauração por Time Travel ou cópia. |
+| `descricao` | TEXT | não |  |  | N0 | O que muda e por quê. |
+| `adr` | TEXT | sim |  |  | N0 | ADR que justifica a mudança, quando houver. |
+| `regras` | TEXT | sim |  |  | N0 | IDs das regras atendidas, separados por vírgula (REGRAS_DE_NEGOCIO.md). |
+| `aplicada_em` | TEXT | não |  |  | N0 | Instante da aplicação (UTC), informado pela própria migration. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `nome`: `nome GLOB '[0-9][0-9][0-9][0-9]_*.sql'`
+- `natureza`: `natureza IN ('CRIACAO', 'EXPANSAO', 'CONTRACAO', 'RECONSTRUCAO', 'DADOS_REFERENCIA', 'TRANSFORMACAO_DADOS')`
+- `reversivel`: `reversivel IN (0, 1)`
+- `descricao`: `length(descricao) BETWEEN 10 AND 2000`
+- `adr`: `adr IS NULL OR adr GLOB 'ADR-B[0-9][0-9][0-9]*'`
+- `regras`: `regras IS NULL OR length(regras) <= 500`
+- `aplicada_em`: `aplicada_em GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (modulo_codigo) | sis_modulos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `sis_migracoes_registro_modulo` | não | modulo_codigo | — | Histórico de mudanças por módulo. |
+
+## 02_ins.sql
+
+Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência semeadas: nenhuma.
+
+### ins_tipos_unidade
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Institucional |
+| Módulo | ins |
+| Finalidade | Tipos de unidade organizacional (por exemplo departamento, serviço, órgão colegiado, órgão externo). Domínio aberto: novo tipo entra por linha, sem mudar o esquema. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Novo. O legado não tem cadastro de unidades; as siglas aparecem soltas (abas PSA/PSC/PSE/PST da planilha das secretarias, coluna departamento de DISCIPLINAS, Setor de SERVIDORES, órgãos dos ofícios). |
+| Consumidores | ins_unidades. |
+| Atualização | Inclusão e desativação pela operação INS.TIPO_UNIDADE.SALVAR. |
+| Exclusão | Nunca; tipo em desuso fica com ativo = 0. |
+| Migration | 0002_ins_estrutura_institucional.sql (proposta) |
+| Referenciada por | ins_unidades (tipo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código estável do tipo, em maiúsculas. |
+| `nome` | TEXT | não |  |  | N0 | Nome do tipo. |
+| `descricao` | TEXT | sim |  |  | N0 | Quando usar o tipo. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não aceita novas unidades deste tipo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 2 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `nome`: `length(nome) BETWEEN 2 AND 120`
+- `descricao`: `descricao IS NULL OR length(descricao) <= 500`
+- `ativo`: `ativo IN (0, 1)`
+
+### ins_unidades
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Institucional |
+| Módulo | ins |
+| Finalidade | Unidades organizacionais: departamentos e serviços do IPUSP, outras unidades da USP e órgãos externos que aparecem como destino ou origem. Substitui siglas digitadas em vários lugares por uma referência. |
+| Classe | N0 |
+| Retenção | Permanente; unidade extinta recebe encerrada_em. |
+| Origem | Novo. Siglas do legado: PSA, PSC, PSE, PST (abas da planilha das secretarias), unidade_sigla e departamento de DISCIPLINAS, Setor de SERVIDORES. Nome por extenso nem sempre existe no legado (nome NULL até ser completado). |
+| Consumidores | pes_vinculos, ace_identidades (contas de setor), ace_atribuicoes, ec_disciplinas, gh_grupos, módulos futuros (ofícios). |
+| Atualização | Operação INS.UNIDADE.SALVAR, auditada. Mudança de sigla é alteração da mesma linha (o id não muda). |
+| Exclusão | Nunca; encerramento por encerrada_em. |
+| Migration | 0002_ins_estrutura_institucional.sql (proposta) |
+| Referenciada por | ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (unidade_atendida_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), gh_grupos (departamento_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID v4). |
+| `sigla` | TEXT | não |  |  | N0 | Sigla usada nos sistemas (ex.: PSA). |
+| `nome` | TEXT | sim |  |  | N0 | Nome por extenso; NULL enquanto não confirmado. |
+| `ambito` | TEXT | não |  |  | N0 | IPUSP: unidade do Instituto; USP: outra unidade da USP; EXTERNO: órgão fora da USP. |
+| `tipo_codigo` | TEXT | não |  | FK → ins_tipos_unidade.codigo | N0 | Tipo da unidade. |
+| `unidade_superior_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Unidade a que esta pertence (ex.: departamento → Instituto). |
+| `encerrada_em` | TEXT | sim |  |  | N0 | Data de extinção ou de fim do uso. |
+| `criada_em` | TEXT | não |  |  | N0 | Instante do cadastro (UTC). |
+| `atualizada_em` | TEXT | não |  |  | N0 | Instante da última alteração (UTC). |
+| `versao` | INTEGER | não | 1 |  | N0 | Controle de concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `sigla`: `length(sigla) BETWEEN 1 AND 40 AND sigla = trim(sigla)`
+- `nome`: `nome IS NULL OR length(nome) BETWEEN 2 AND 200`
+- `ambito`: `ambito IN ('IPUSP', 'USP', 'EXTERNO')`
+- `unidade_superior_id`: `unidade_superior_id IS NULL OR unidade_superior_id <> id`
+- `encerrada_em`: `encerrada_em IS NULL OR encerrada_em GLOB '????-??-??'`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+- `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (unidade_superior_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (tipo_codigo) | ins_tipos_unidade (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ins_unidades_sigla` | sim | ambito, sigla | — | Uma sigla por âmbito; impede duas grafias da mesma unidade. |
+| `ins_unidades_superior` | não | unidade_superior_id | — | Chave estrangeira; hierarquia. |
+| `ins_unidades_tipo` | não | tipo_codigo | — | Chave estrangeira. |
+
+### ins_cursos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Institucional |
+| Módulo | ins |
+| Finalidade | Cursos de graduação atendidos pelo Serviço de Graduação. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | REGRAS_CURRICULARES (curso_codigo), Estrutura Curricular (aba Currículos, coluna Curso; código do currículo começa pelos 5 dígitos do curso). |
+| Consumidores | ins_habilitacoes, pes_vinculos_aluno, ec_curriculos, rc_conjuntos. |
+| Atualização | Operação INS.CURSO.SALVAR, auditada. |
+| Exclusão | Nunca. |
+| Migration | 0002_ins_estrutura_institucional.sql (proposta) |
+| Referenciada por | ec_curriculos (curso_id), ins_habilitacoes (curso_id), pes_vinculos_aluno (curso_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID v4). |
+| `codigo_jupiter` | TEXT | sim |  | única | N0 | Código do curso no Júpiter (5 dígitos no código de currículo da Estrutura). |
+| `nome` | TEXT | não |  |  | N0 | Nome do curso. |
+| `unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Unidade responsável pelo curso. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = curso sem novos ingressos nem pedidos. |
+| `criado_em` | TEXT | não |  |  | N0 | Instante do cadastro (UTC). |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `codigo_jupiter`: `codigo_jupiter IS NULL OR (length(codigo_jupiter) BETWEEN 1 AND 10 AND codigo_jupiter NOT GLOB '*[^0-9]*')`
+- `nome`: `length(nome) BETWEEN 2 AND 200`
+- `ativo`: `ativo IN (0, 1)`
+- `criado_em`: `criado_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (unidade_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ins_cursos_unidade` | não | unidade_id | — | Chave estrangeira. |
+
+### ins_habilitacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Institucional |
+| Módulo | ins |
+| Finalidade | Habilitações de cada curso (Formação de Psicólogo(a), Bacharelado, Licenciatura). Referência única para pedidos, diplomas, regras curriculares e grade. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | HistoricoConfig.gs do Gerenciador de Diplomas (códigos "0", "100", "200"), Estrutura Curricular (código de habilitação de 4 dígitos dentro do currículo, ex.: 0100), aba Diplomas (grupos de colunas por habilitação), formulário de abertura de habilitação (Bacharelado em Psicologia, Licenciatura em Psicologia). Divergência de formato do código registrada em RISCOS_E_LACUNAS.md (L-07). |
+| Consumidores | pes (curso do aluno, indiretamente), exc, hab, col, dip, ec, rc, gh. |
+| Atualização | Operação INS.HABILITACAO.SALVAR, auditada. |
+| Exclusão | Nunca. |
+| Migration | 0002_ins_estrutura_institucional.sql (proposta) |
+| Referenciada por | col_versao_habilitacoes (habilitacao_id), dip_analises_historico (habilitacao_id), dip_habilitacoes (habilitacao_id), ec_curriculos (habilitacao_id), exc_pedido_habilitacoes (habilitacao_id), hab_habilitacoes_ofertadas (habilitacao_id), rc_conjuntos (habilitacao_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID v4). |
+| `curso_id` | TEXT | não |  | FK → ins_cursos.id | N0 | Curso a que a habilitação pertence. |
+| `codigo_jupiter` | TEXT | sim |  |  | N0 | Código da habilitação no Júpiter, normalizado com 4 dígitos (decisão pendente DP-07). |
+| `nome` | TEXT | não |  |  | N0 | Nome oficial (ex.: Bacharelado em Psicologia). |
+| `nome_curto` | TEXT | não |  |  | N0 | Rótulo curto usado nas telas e documentos (ex.: Bacharelado). |
+| `ordem_principal` | INTEGER | sim |  |  | N0 | Precedência para "tipo e semestre ideal principais" da disciplina: 1 = Psicólogo(a), 2 = Bacharelado, 3 = Licenciatura (regra EC-R06). |
+| `ativa` | INTEGER | não | 1 |  | N0 | 0 = não aceita novos pedidos. |
+| `criada_em` | TEXT | não |  |  | N0 | Instante do cadastro (UTC). |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `codigo_jupiter`: `codigo_jupiter IS NULL OR (length(codigo_jupiter) BETWEEN 1 AND 4 AND codigo_jupiter NOT GLOB '*[^0-9]*')`
+- `nome`: `length(nome) BETWEEN 2 AND 200`
+- `nome_curto`: `length(nome_curto) BETWEEN 2 AND 60`
+- `ordem_principal`: `ordem_principal IS NULL OR (typeof(ordem_principal) = 'integer' AND ordem_principal >= 1)`
+- `ativa`: `ativa IN (0, 1)`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (curso_id) | ins_cursos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ins_habilitacoes_codigo` | sim | curso_id, codigo_jupiter | codigo_jupiter IS NOT NULL | Um código por curso. Índice parcial: suporte no D1 a confirmar no pacote P1 (alternativa em MODELO_LOGICO.md, seção 2.6). |
+| `ins_habilitacoes_ordem` | sim | curso_id, ordem_principal | ordem_principal IS NOT NULL | A precedência não pode empatar. |
+
+Regras citadas: EC-R06. Decisões pendentes e lacunas citadas: DP-07, L-07.
+
+### ins_periodos_letivos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Institucional |
+| Módulo | ins |
+| Finalidade | Semestres letivos, usados como referência por janelas de serviço, colações, grades e pedidos. O identificador é o próprio semestre no formato AAAAS, que o legado já usa (Colação (AAAAS), PCG-AAAAS-NNNNN). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | PERIODOS (colunas M e N–Q), aba Diplomas (Colação AAAAS), nome do arquivo da planilha das secretarias, índice de grades anteriores (Semestre AAAA/S). |
+| Consumidores | ins_janelas, sol_solicitacoes, col_pedidos, dip_processos, gh_grades. |
+| Atualização | Inclusão pela operação INS.PERIODO.SALVAR; as datas de retificação podem ser corrigidas. |
+| Exclusão | Nunca. |
+| Migration | 0002_ins_estrutura_institucional.sql (proposta) |
+| Referenciada por | col_pedidos (colacao_periodo_id), dip_processos (colacao_periodo_id), gh_envios (periodo_letivo_id), gh_grades (periodo_letivo_id), ins_janelas (periodo_letivo_id), sol_solicitacoes (periodo_letivo_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Semestre no formato AAAAS (ex.: 20262 = 2º semestre de 2026). |
+| `ano` | INTEGER | não |  |  | N0 | Ano do semestre. |
+| `semestre` | INTEGER | não |  |  | N0 | 1 ou 2. |
+| `retificacao_inicio` | TEXT | sim |  |  | N0 | Início do período de retificação de matrícula (PERIODOS, colunas N/P da linha da Exclusão). |
+| `retificacao_fim` | TEXT | sim |  |  | N0 | Fim do período de retificação (PERIODOS, colunas O/Q). |
+| `criado_em` | TEXT | não |  |  | N0 | Instante do cadastro (UTC). |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 5 AND id NOT GLOB '*[^0-9]*' AND substr(id, 5, 1) IN ('1', '2')`
+- `ano`: `typeof(ano) = 'integer' AND ano BETWEEN 1900 AND 2200`
+- `semestre`: `semestre IN (1, 2)`
+- `retificacao_inicio`: `retificacao_inicio IS NULL OR retificacao_inicio GLOB '????-??-??'`
+- `retificacao_fim`: `retificacao_fim IS NULL OR retificacao_fim GLOB '????-??-??'`
+- `criado_em`: `criado_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (id = CAST(ano AS TEXT) \|\| CAST(semestre AS TEXT))`
+- tabela: `CHECK (retificacao_inicio IS NULL OR retificacao_fim IS NULL OR retificacao_inicio <= retificacao_fim)`
+
+### ins_servicos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Institucional |
+| Módulo | ins |
+| Finalidade | Serviços oferecidos a alunos com período de abertura (cada linha da planilha PERIODOS): regime sazonal ou contínuo, módulo que atende e, enquanto o serviço não estiver na plataforma, o endereço externo. |
+| Classe | N0 |
+| Retenção | Permanente; serviço encerrado fica com ativo = 0. |
+| Origem | PERIODOS, colunas A (Indicador), B (Link) e C (Tipo). O indicador textual do legado vira nome_legado, usado só para a migração. |
+| Consumidores | ins_janelas, sol_tipos, painel do aluno (cards), painel da equipe. |
+| Atualização | Operação INS.SERVICO.SALVAR, auditada. |
+| Exclusão | Nunca. |
+| Migration | 0002_ins_estrutura_institucional.sql (proposta) |
+| Referenciada por | ins_janelas (servico_codigo), sol_tipos (servico_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código estável do serviço. |
+| `nome` | TEXT | não |  |  | N0 | Nome mostrado ao aluno. |
+| `nome_legado` | TEXT | sim |  | única | N0 | Texto da coluna Indicador de PERIODOS (chave de correspondência na migração). |
+| `regime` | TEXT | não |  |  | N0 | SAZONAL: só dentro de uma janela; CONTINUO: aberto enquanto ativo. |
+| `modulo_codigo` | TEXT | sim |  | FK → sis_modulos.codigo | N0 | Módulo da plataforma que atende o serviço; NULL enquanto atendido fora dela. |
+| `endereco_externo` | TEXT | sim |  |  | N0 | Endereço do formulário ainda fora da plataforma (dado operacional; nunca no Git). |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = card oculto e pedidos recusados. |
+| `criado_em` | TEXT | não |  |  | N0 | Instante do cadastro (UTC). |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 2 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `nome`: `length(nome) BETWEEN 3 AND 200`
+- `nome_legado`: `nome_legado IS NULL OR length(nome_legado) BETWEEN 3 AND 200`
+- `regime`: `regime IN ('SAZONAL', 'CONTINUO')`
+- `endereco_externo`: `endereco_externo IS NULL OR (endereco_externo GLOB 'https://*' AND length(endereco_externo) <= 500)`
+- `ativo`: `ativo IN (0, 1)`
+- `criado_em`: `criado_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (modulo_codigo IS NULL OR endereco_externo IS NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (modulo_codigo) | sis_modulos (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ins_servicos_modulo` | não | modulo_codigo | — | Chave estrangeira. |
+
+### ins_janelas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Institucional |
+| Módulo | ins |
+| Finalidade | Janelas de abertura de um serviço sazonal em um semestre. Uma linha por serviço e semestre, preservando o histórico que a planilha PERIODOS perde ao ser regravada. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | PERIODOS, colunas D–K (data e hora de abertura e fechamento por semestre) e M (semestre da colação). Comparação inclusiva nas duas pontas no legado (agora >= abertura e agora <= fechamento), regra INS-R02. |
+| Consumidores | sol_solicitacoes (prazo conferido no recebimento), painel do aluno, painel da equipe. |
+| Atualização | Operação INS.JANELA.SALVAR (perfil ADMINISTRADOR de ins), auditada com antes e depois. |
+| Exclusão | Permitida só antes de qualquer pedido referenciar a janela (a chave estrangeira impede depois). |
+| Migration | 0002_ins_estrutura_institucional.sql (proposta) |
+| Referenciada por | sol_solicitacoes (janela_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID v4). |
+| `servico_codigo` | TEXT | não |  | FK → ins_servicos.codigo | N0 | Serviço aberto. |
+| `periodo_letivo_id` | TEXT | não |  | FK → ins_periodos_letivos.id | N0 | Semestre de referência (na colação, o semestre da colação, que pode diferir do semestre em que a janela abre). |
+| `abre_em` | TEXT | não |  |  | N0 | Abertura (UTC); vale a partir deste instante, inclusive. |
+| `fecha_em` | TEXT | não |  |  | N0 | Fechamento (UTC); vale até este instante, inclusive. |
+| `criada_em` | TEXT | não |  |  | N0 | Instante do cadastro (UTC). |
+| `atualizada_em` | TEXT | não |  |  | N0 | Instante da última alteração (UTC). |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `abre_em`: `abre_em GLOB '????-??-??T??:??:??.???Z'`
+- `fecha_em`: `fecha_em GLOB '????-??-??T??:??:??.???Z'`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+- `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (abre_em < fecha_em)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (periodo_letivo_id) | ins_periodos_letivos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (servico_codigo) | ins_servicos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ins_janelas_servico_periodo` | sim | servico_codigo, periodo_letivo_id | — | Uma janela por serviço e semestre (invariante INS-R03). |
+| `ins_janelas_periodo` | não | periodo_letivo_id | — | Chave estrangeira. |
+
+Regras citadas: INS-R02. Decisões pendentes e lacunas citadas: —.
+
+## 03_pes.sql
+
+Futura migration: `0003_pes_cadastro_unico.sql`. Linhas de referência semeadas: pes_generos_gramaticais (2), pes_tipos_vinculo (3).
+
+### pes_tipos_vinculo
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Gestão de Pessoas |
+| Módulo | pes |
+| Finalidade | Tipos de vínculo de uma pessoa com o Instituto. Domínio aberto: um vínculo novo (por exemplo, monitor ou estagiário) entra por linha. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Os três cadastros do legado (alunos, docentes, servidores). |
+| Consumidores | pes_vinculos, ace (decisão de quem pode receber perfil), módulos de domínio. |
+| Atualização | Só por migration de dados de referência (natureza DADOS_REFERENCIA). |
+| Exclusão | Nunca. |
+| Migration | 0003_pes_cadastro_unico.sql (proposta) |
+| Referenciada por | pes_vinculos (tipo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código estável do vínculo. |
+| `nome` | TEXT | não |  |  | N0 | Nome do vínculo. |
+| `descricao` | TEXT | sim |  |  | N0 | O que o vínculo significa. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não aceita novos vínculos deste tipo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 2 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `nome`: `length(nome) BETWEEN 2 AND 120`
+- `descricao`: `descricao IS NULL OR length(descricao) <= 500`
+- `ativo`: `ativo IN (0, 1)`
+
+### pes_generos_gramaticais
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Gestão de Pessoas |
+| Módulo | pes |
+| Finalidade | Formas de concordância de gênero usadas nos documentos gerados (ofício, certificado). Tabela de referência para que a decisão DP-04 (forma neutra) entre por linha nova, sem reconstruir pes_pessoas. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Coluna M / F de PLANILHA_DOCENTES e da aba Diplomas; gênero do(a) Secretário(a) Geral na aba INFOS. |
+| Consumidores | pes_pessoas, dip_signatarios, geração de documentos. |
+| Atualização | Migration de dados de referência, junto com o código que gera o texto na forma nova. |
+| Exclusão | Nunca; forma em desuso fica com ativo = 0. |
+| Migration | 0003_pes_cadastro_unico.sql (proposta) |
+| Referenciada por | dip_signatarios (genero_gramatical), pes_pessoas (genero_gramatical) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código (M, F). |
+| `descricao` | TEXT | não |  |  | N0 | Como a concordância sai no texto. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não é atribuído a registro novo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 1 AND 10 AND codigo NOT GLOB '*[^A-Z]*'`
+- `descricao`: `length(descricao) BETWEEN 3 AND 200`
+- `ativo`: `ativo IN (0, 1)`
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
+
+### pes_pessoas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Gestão de Pessoas |
+| Módulo | pes |
+| Finalidade | Cadastro único de pessoas físicas (alunos, docentes, servidores). Todo módulo que precisa de uma pessoa guarda pessoa_id; nenhum módulo guarda nome, Nº USP ou e-mail como chave. |
+| Classe | N2 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). Registro de pessoa referenciado por processo acadêmico não é apagado; incorporação de duplicidade preserva a linha. |
+| Origem | PLANILHA_ALUNOS (Número USP, Nome do Aluno), PLANILHA_DOCENTES (N. USP, NOME, M / F), SERVIDORES (N.USP, NOME, linhas TIPO = SERVIDOR). "Mesma pessoa" no legado: Nº USP + nome (alunos), nome + e-mail (docentes) — vira conferência de duplicidade na migração, não chave. |
+| Consumidores | Todos os módulos (por pessoa_id). |
+| Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
+| Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
+| Migration | 0003_pes_cadastro_unico.sql (proposta) |
+| Referenciada por | ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (concluida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_emails (pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4); sozinho não identifica ninguém. |
+| `nome` | TEXT | não |  |  | N2 | Nome civil completo, como no cadastro. Limite de 500 caracteres do Gerenciador de Pessoas (PES-R05). |
+| `nome_normalizado` | TEXT | não |  |  | N2 | Nome em minúsculas e sem acentos, mantido pela API, para busca e para conferência de duplicidade. |
+| `numero_usp` | TEXT | sim |  | única | N2 | Nº USP, só dígitos, até 15 (PES-R01). Único entre pessoas; NULL quando a pessoa não tem. |
+| `genero_gramatical` | TEXT | sim |  | FK → pes_generos_gramaticais.codigo | N2 | Concordância de gênero em documentos (coluna M/F do legado). Forma neutra: decisão pendente DP-04. |
+| `origem` | TEXT | não |  |  | N1 | Como o registro nasceu. |
+| `incorporada_por_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Preenchido quando a linha era duplicata: aponta para o registro que permanece. |
+| `incorporada_em` | TEXT | sim |  |  | N1 | Instante da incorporação (UTC). |
+| `criada_em` | TEXT | não |  |  | N1 | Instante do cadastro (UTC). |
+| `atualizada_em` | TEXT | não |  |  | N1 | Instante da última alteração (UTC). |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `nome`: `length(trim(nome)) >= 1 AND length(nome) <= 500`
+- `nome_normalizado`: `length(nome_normalizado) <= 500 AND nome_normalizado = lower(nome_normalizado)`
+- `numero_usp`: `numero_usp IS NULL OR (length(numero_usp) BETWEEN 1 AND 15 AND numero_usp NOT GLOB '*[^0-9]*')`
+- `origem`: `origem IN ('MIGRACAO', 'EQUIPE', 'DECISAO_IDENTIFICACAO')`
+- `incorporada_por_id`: `incorporada_por_id IS NULL OR incorporada_por_id <> id`
+- `incorporada_em`: `incorporada_em IS NULL OR incorporada_em GLOB '????-??-??T??:??:??.???Z'`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+- `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK ((incorporada_por_id IS NULL) = (incorporada_em IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (incorporada_por_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (genero_gramatical) | pes_generos_gramaticais (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `pes_pessoas_nome` | não | nome_normalizado | — | Busca por prefixo do nome e conferência de duplicidade. Busca por trecho varre a tabela (ver MODELO_LOGICO.md, seção 6). |
+| `pes_pessoas_incorporada` | não | incorporada_por_id | incorporada_por_id IS NOT NULL | Chave estrangeira; localizar duplicatas incorporadas. |
+| `pes_pessoas_genero` | não | genero_gramatical | genero_gramatical IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: PES-R01, PES-R04, PES-R05, PES-R08. Decisões pendentes e lacunas citadas: DP-04, DP-11.
+
+### pes_emails
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Gestão de Pessoas |
+| Módulo | pes |
+| Finalidade | Endereços de e-mail de cada pessoa. Um endereço pertence a uma única pessoa, o que elimina o caso "e-mail repetido no cadastro" do legado e permite vincular o login Google à pessoa. |
+| Classe | N2 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). |
+| Origem | PLANILHA_ALUNOS (eMail, eMail Secundario), PLANILHA_DOCENTES (E-mail, eMail Secundario), SERVIDORES (E-MAIL, eMail Secundario). O legado procura o login também no e-mail secundário (formulários de trancamento e exclusão). |
+| Consumidores | ace (vinculação automática da identidade Google), int (destinatário de avisos), módulos de domínio. |
+| Atualização | Operações PES.EMAIL.SALVAR e PES.EMAIL.REMOVER, auditadas; a troca de e-mail na decisão de identificação (D7 do plano da colação) também passa por aqui. |
+| Exclusão | Permitida pela operação PES.EMAIL.REMOVER; o valor anterior fica na auditoria. |
+| Migration | 0003_pes_cadastro_unico.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `endereco` | TEXT | não |  | PK; única | N2 | Endereço normalizado (minúsculas, sem espaços). Chave: o mesmo endereço não pode estar em duas pessoas. |
+| `pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Pessoa dona do endereço. |
+| `tipo` | TEXT | não |  |  | N1 | INSTITUCIONAL: domínio da USP (definido na configuração da API); OUTRO: qualquer outro. |
+| `principal` | INTEGER | não | 0 |  | N1 | 1 = endereço usado por padrão nos avisos (o "eMail" do legado). |
+| `verificado_em` | TEXT | sim |  |  | N1 | Primeiro login Google com este endereço (prova de posse). |
+| `origem` | TEXT | não |  |  | N1 | Como o endereço entrou. |
+| `registrado_em` | TEXT | não |  |  | N1 | Instante do registro (UTC). |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `endereco`: `length(endereco) BETWEEN 6 AND 254 AND endereco = lower(trim(endereco)) AND endereco GLOB '?*@?*.?*' AND endereco NOT GLOB '* *'`
+- `tipo`: `tipo IN ('INSTITUCIONAL', 'OUTRO')`
+- `principal`: `principal IN (0, 1)`
+- `verificado_em`: `verificado_em IS NULL OR verificado_em GLOB '????-??-??T??:??:??.???Z'`
+- `origem`: `origem IN ('MIGRACAO', 'EQUIPE', 'LOGIN_GOOGLE', 'DECISAO_IDENTIFICACAO')`
+- `registrado_em`: `registrado_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `pes_emails_pessoa` | não | pessoa_id | — | Chave estrangeira; e-mails de uma pessoa. |
+| `pes_emails_principal` | sim | pessoa_id | principal = 1 | No máximo um endereço principal por pessoa. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
+
+### pes_vinculos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Gestão de Pessoas |
+| Módulo | pes |
+| Finalidade | Vínculos de uma pessoa com o Instituto ao longo do tempo (aluno, docente, servidor), com unidade e período. Uma pessoa pode ter mais de um vínculo (por exemplo, servidor que também é aluno). |
+| Classe | N2 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). Vínculo encerrado não é apagado. |
+| Origem | Pertencer a PLANILHA_ALUNOS, PLANILHA_DOCENTES ou SERVIDORES; coluna Setor de SERVIDORES (unidade). O legado não registra início nem fim de vínculo (NULL na migração). |
+| Consumidores | ace (quem pode receber perfil), sol (conferência do solicitante), gh (docentes da grade), módulos de domínio. |
+| Atualização | Operações PES.VINCULO.SALVAR e PES.VINCULO.ENCERRAR, auditadas. |
+| Exclusão | Não; encerramento por encerrado_em. |
+| Migration | 0003_pes_cadastro_unico.sql (proposta) |
+| Referenciada por | pes_vinculos_aluno (vinculo_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4). |
+| `pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Pessoa vinculada. |
+| `tipo_codigo` | TEXT | não |  | FK → pes_tipos_vinculo.codigo | N1 | Tipo do vínculo. |
+| `unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N1 | Departamento ou setor (Setor de SERVIDORES); NULL quando não se aplica ou não é conhecido. |
+| `inicio` | TEXT | sim |  |  | N2 | Início do vínculo, quando conhecido. |
+| `encerrado_em` | TEXT | sim |  |  | N2 | Fim do vínculo; NULL = ativo. |
+| `motivo_encerramento` | TEXT | sim |  |  | N2 | Motivo informado pela equipe. |
+| `origem` | TEXT | não |  |  | N1 | Como o vínculo nasceu. |
+| `registrado_em` | TEXT | não |  |  | N1 | Instante do registro (UTC). |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `inicio`: `inicio IS NULL OR inicio GLOB '????-??-??'`
+- `encerrado_em`: `encerrado_em IS NULL OR encerrado_em GLOB '????-??-??'`
+- `motivo_encerramento`: `motivo_encerramento IS NULL OR length(motivo_encerramento) <= 300`
+- `origem`: `origem IN ('MIGRACAO', 'EQUIPE', 'DECISAO_IDENTIFICACAO')`
+- `registrado_em`: `registrado_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (inicio IS NULL OR encerrado_em IS NULL OR inicio <= encerrado_em)`
+- tabela: `CHECK ((encerrado_em IS NULL) OR (motivo_encerramento IS NOT NULL) OR (origem = 'MIGRACAO'))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (unidade_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (tipo_codigo) | pes_tipos_vinculo (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `pes_vinculos_pessoa` | não | pessoa_id | — | Chave estrangeira; vínculos de uma pessoa. |
+| `pes_vinculos_unidade` | não | unidade_id | unidade_id IS NOT NULL | Chave estrangeira; pessoas de uma unidade. |
+| `pes_vinculos_ativo` | sim | pessoa_id, tipo_codigo | encerrado_em IS NULL | Um vínculo ativo por pessoa e tipo (o legado guarda um ingresso por aluno). Decisão pendente DP-22. |
+| `pes_vinculos_tipo` | não | tipo_codigo | — | Chave estrangeira; contagens por tipo. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
+
+### pes_vinculos_aluno
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Gestão de Pessoas |
+| Módulo | pes |
+| Finalidade | Dados próprios do vínculo de aluno (subtipo de pes_vinculos): curso e ingresso. |
+| Classe | N2 |
+| Retenção | A mesma do vínculo. |
+| Origem | PLANILHA_ALUNOS, coluna Ingresso (AAAA/1 ou AAAA/2). No autocadastro do legado, ingresso vazio virava "ano/1" (lacuna L-17): a migração não trata o semestre desses casos como confirmado. |
+| Consumidores | sol (dados declarados x cadastro), exc, trt, hab, col, dip, rc (contagem de créditos). |
+| Atualização | Junto com o vínculo (PES.VINCULO.SALVAR). |
+| Exclusão | Junto com o vínculo (nunca, na prática). |
+| Migration | 0003_pes_cadastro_unico.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `vinculo_id` | TEXT | não |  | PK; FK → pes_vinculos.id; única | N1 | Vínculo de aluno (subtipo). |
+| `curso_id` | TEXT | sim |  | FK → ins_cursos.id | N2 | Curso do aluno; NULL quando o legado não informa (o legado presume o curso de Psicologia). |
+| `ingresso_ano` | INTEGER | sim |  |  | N2 | Ano de ingresso. Os limites de cada formulário (1950, 2000, ano atual) ficam na API. |
+| `ingresso_semestre` | INTEGER | sim |  |  | N2 | Semestre de ingresso (PES-R06). |
+| `ingresso_semestre_confirmado` | INTEGER | não | 1 |  | N1 | 0 = semestre herdado de autocadastro do legado, possivelmente presumido (L-17). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `ingresso_ano`: `ingresso_ano IS NULL OR (typeof(ingresso_ano) = 'integer' AND ingresso_ano BETWEEN 1900 AND 2200)`
+- `ingresso_semestre`: `ingresso_semestre IS NULL OR ingresso_semestre IN (1, 2)`
+- `ingresso_semestre_confirmado`: `ingresso_semestre_confirmado IN (0, 1)`
+- tabela: `CHECK (ingresso_semestre IS NULL OR ingresso_ano IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (curso_id) | ins_cursos (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (vinculo_id) | pes_vinculos (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `pes_vinculos_aluno_curso` | não | curso_id | curso_id IS NOT NULL | Chave estrangeira; alunos por curso. |
+
+Regras citadas: PES-R06. Decisões pendentes e lacunas citadas: L-17.
+
+## 04_ace.sql
+
+Futura migration: `0004_ace_identidade_e_permissoes.sql`. Linhas de referência semeadas: ace_operacoes (26), ace_perfil_operacoes (25), ace_perfis (6).
+
+### ace_identidades
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Acesso |
+| Módulo | ace |
+| Finalidade | Contas Google que já entraram na plataforma, identificadas pelo sujeito do token (claim sub), com o vínculo a uma pessoa ou, no caso das contas de setor, a uma unidade. |
+| Classe | N2 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). Identidade referenciada pela auditoria não é apagada. |
+| Origem | Novo. No legado a identidade é Session.getActiveUser().getEmail(); as contas de setor são as linhas TIPO = SETOR de SERVIDORES. |
+| Consumidores | ace_sessoes, aud_eventos (ator), sol_solicitacoes (quem enviou). |
+| Atualização | Criada no primeiro login (ACE.SESSAO.INICIAR); vínculo manual e bloqueio pelas operações ACE.IDENTIDADE.VINCULAR e ACE.IDENTIDADE.BLOQUEAR. |
+| Exclusão | Não. |
+| Migration | 0004_ace_identidade_e_permissoes.sql (proposta) |
+| Referenciada por | ace_sessoes (identidade_id), aud_eventos (ator_identidade_id), col_versoes (identidade_id), sol_solicitacoes (identidade_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador interno (UUID v4). |
+| `provedor` | TEXT | não |  |  | N0 | Provedor de identidade. Só Google nesta proposta (decisão D-013 da plataforma). |
+| `sujeito` | TEXT | não |  |  | N2 | Claim sub do token: identificador estável da conta, que não muda se o e-mail mudar. |
+| `email_login` | TEXT | não |  |  | N2 | E-mail verificado do último login. |
+| `dominio_hospedado` | TEXT | sim |  |  | N1 | Claim hd (domínio Google Workspace) do último login. |
+| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa dona da conta. |
+| `unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N1 | Unidade dona da conta de setor (não é pessoa). |
+| `vinculacao` | TEXT | não |  |  | N1 | PENDENTE: sem pessoa nem unidade; AUTOMATICA: e-mail verificado igual a um único pes_emails; MANUAL: decidido pela equipe. |
+| `primeiro_acesso_em` | TEXT | não |  |  | N1 | Primeiro login (UTC). |
+| `ultimo_acesso_em` | TEXT | não |  |  | N1 | Último login (UTC); gravado no login, não a cada requisição. |
+| `bloqueada_em` | TEXT | sim |  |  | N1 | Bloqueio da conta na plataforma (não afeta a conta Google). |
+| `bloqueio_motivo` | TEXT | sim |  |  | N1 | Motivo do bloqueio. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `provedor`: `provedor IN ('GOOGLE')`
+- `sujeito`: `length(sujeito) BETWEEN 1 AND 255`
+- `email_login`: `length(email_login) BETWEEN 6 AND 254 AND email_login = lower(email_login)`
+- `dominio_hospedado`: `dominio_hospedado IS NULL OR length(dominio_hospedado) <= 253`
+- `vinculacao`: `vinculacao IN ('PENDENTE', 'AUTOMATICA', 'MANUAL')`
+- `primeiro_acesso_em`: `primeiro_acesso_em GLOB '????-??-??T??:??:??.???Z'`
+- `ultimo_acesso_em`: `ultimo_acesso_em GLOB '????-??-??T??:??:??.???Z'`
+- `bloqueada_em`: `bloqueada_em IS NULL OR bloqueada_em GLOB '????-??-??T??:??:??.???Z'`
+- `bloqueio_motivo`: `bloqueio_motivo IS NULL OR length(bloqueio_motivo) <= 300`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (pessoa_id IS NULL OR unidade_id IS NULL)`
+- tabela: `CHECK ((vinculacao = 'PENDENTE') = (pessoa_id IS NULL AND unidade_id IS NULL))`
+- tabela: `CHECK ((bloqueada_em IS NULL) = (bloqueio_motivo IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (unidade_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ace_identidades_sujeito` | sim | provedor, sujeito | — | Uma linha por conta Google. |
+| `ace_identidades_pessoa` | não | pessoa_id | pessoa_id IS NOT NULL | Chave estrangeira; contas de uma pessoa. |
+| `ace_identidades_unidade` | não | unidade_id | unidade_id IS NOT NULL | Chave estrangeira. |
+| `ace_identidades_email` | não | email_login | — | Localizar a conta pelo e-mail (atendimento, revogação). |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
+
+### ace_sessoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Acesso |
+| Módulo | ace |
+| Finalidade | Sessões abertas pelo Worker depois de validar o token Google. O navegador guarda só um token aleatório em cookie HttpOnly; o banco guarda o resumo SHA-256 dele. |
+| Classe | N4 |
+| Retenção | Técnica: sessões encerradas ou expiradas podem ser apagadas depois do prazo de guarda (A VALIDAR INSTITUCIONALMENTE, DP-11); a auditoria guarda o essencial. |
+| Origem | Novo (no Apps Script a sessão é do Google). |
+| Consumidores | Worker (toda requisição autenticada), aud_eventos (sessão do evento). |
+| Atualização | Criada no login; encerrada na saída, na expiração, na revogação de perfil ou no bloqueio da identidade. |
+| Exclusão | Permitida pela rotina de limpeza, só para sessões encerradas há mais do que o prazo de guarda e não referenciadas pela auditoria. |
+| Migration | 0004_ace_identidade_e_permissoes.sql (proposta) |
+| Referenciada por | aud_eventos (sessao_id), aud_navegacao (sessao_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador da sessão (UUID v4), citado na auditoria. |
+| `identidade_id` | TEXT | não |  | FK → ace_identidades.id | N1 | Conta dona da sessão. |
+| `token_hash` | TEXT | não |  | única | N4 | SHA-256 do token do cookie. O token nunca é gravado. |
+| `criada_em` | TEXT | não |  |  | N1 | Abertura (UTC). |
+| `expira_em` | TEXT | não |  |  | N1 | Expiração absoluta (UTC). |
+| `ultimo_uso_em` | TEXT | não |  |  | N1 | Último uso, gravado no máximo uma vez a cada poucos minutos para poupar escritas. |
+| `encerrada_em` | TEXT | sim |  |  | N1 | Encerramento (UTC); NULL = ativa até expirar. |
+| `motivo_encerramento` | TEXT | sim |  |  | N1 | Por que acabou. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `token_hash`: `length(token_hash) = 64 AND token_hash NOT GLOB '*[^0-9a-f]*'`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+- `expira_em`: `expira_em GLOB '????-??-??T??:??:??.???Z'`
+- `ultimo_uso_em`: `ultimo_uso_em GLOB '????-??-??T??:??:??.???Z'`
+- `encerrada_em`: `encerrada_em IS NULL OR encerrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `motivo_encerramento`: `motivo_encerramento IS NULL OR motivo_encerramento IN ('SAIDA', 'EXPIRACAO', 'REVOGACAO', 'BLOQUEIO')`
+- tabela: `CHECK (criada_em < expira_em)`
+- tabela: `CHECK ((encerrada_em IS NULL) = (motivo_encerramento IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (identidade_id) | ace_identidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ace_sessoes_identidade` | não | identidade_id | — | Chave estrangeira; encerrar todas as sessões de uma conta. |
+| `ace_sessoes_expira` | não | expira_em | encerrada_em IS NULL | Limpeza de sessões vencidas. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
+
+### ace_operacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Acesso |
+| Módulo | ace |
+| Finalidade | Catálogo das operações da API (MODULO.OBJETO.ACAO). Cada operação diz o que exige (público, conta institucional, perfil ou sistema), a natureza e a criticidade. O mesmo código identifica o evento na auditoria. |
+| Classe | N0 |
+| Retenção | Permanente; operação descontinuada fica com ativa = 0 e nunca tem o código reaproveitado (regra AUD-R08, herdada do legado). |
+| Origem | Códigos OBJETO.ACAO do dicionário da auditoria do legado (docs/auditoria/MODELO.md, seção 4), acrescidos do prefixo do módulo. |
+| Consumidores | Worker (autorização), aud_eventos, ace_perfil_operacoes, documentação dos módulos. |
+| Atualização | Só por migration, junto com o código que implementa a operação. |
+| Exclusão | Nunca. |
+| Migration | 0004_ace_identidade_e_permissoes.sql (proposta) |
+| Referenciada por | ace_perfil_operacoes (operacao_codigo), aud_eventos (operacao_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | MODULO.OBJETO.ACAO, em maiúsculas. |
+| `modulo_codigo` | TEXT | não |  | FK → sis_modulos.codigo | N0 | Módulo dono da operação. |
+| `natureza` | TEXT | não |  |  | N0 | Classe da operação (a auditoria do legado separa Acesso, Leitura, Alteração e Manutenção). |
+| `exige` | TEXT | não |  |  | N0 | PUBLICO: sem login; CONTA_INSTITUCIONAL: qualquer conta do domínio, sobre os próprios dados; PERFIL: atribuição ativa com a operação; SISTEMA: só rotinas internas e o adaptador. |
+| `criticidade` | TEXT | não |  |  | N0 | Como no legado: alteração e recusa de acesso são altas. |
+| `le_dado_restrito` | INTEGER | não | 0 |  | N0 | 1 = a leitura mostra dado N2/N3 de outra pessoa e sempre gera evento de auditoria. |
+| `descricao` | TEXT | não |  |  | N0 | O que a operação faz. |
+| `desde` | TEXT | não |  |  | N0 | Versão do contrato do módulo em que surgiu. |
+| `ativa` | INTEGER | não | 1 |  | N0 | 0 = descontinuada (o código continua reservado). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 5 AND 80 AND codigo GLOB '?*.?*.?*' AND codigo NOT GLOB '*[^A-Z0-9_.]*'`
+- `natureza`: `natureza IN ('LEITURA', 'ALTERACAO', 'ACESSO', 'MANUTENCAO', 'INTEGRACAO')`
+- `exige`: `exige IN ('PUBLICO', 'CONTA_INSTITUCIONAL', 'PERFIL', 'SISTEMA')`
+- `criticidade`: `criticidade IN ('BAIXA', 'MEDIA', 'ALTA')`
+- `le_dado_restrito`: `le_dado_restrito IN (0, 1)`
+- `descricao`: `length(descricao) BETWEEN 10 AND 500`
+- `desde`: `desde GLOB '[0-9]*.[0-9]*.[0-9]*'`
+- `ativa`: `ativa IN (0, 1)`
+- tabela: `CHECK (codigo GLOB upper(modulo_codigo) \|\| '.*')`
+- tabela: `CHECK (exige <> 'PUBLICO' OR natureza IN ('LEITURA', 'ACESSO'))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (modulo_codigo) | sis_modulos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ace_operacoes_modulo` | não | modulo_codigo | — | Chave estrangeira; operações de um módulo. |
+
+Regras citadas: AUD-R08. Decisões pendentes e lacunas citadas: —.
+
+### ace_perfis
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Acesso |
+| Módulo | ace |
+| Finalidade | Perfis de acesso de cada módulo. Mantém o par LEITOR/ADMINISTRADOR do legado e permite perfis próprios de um módulo. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Abas de permissão do legado (PERMISSOES_DE_ACESSO: PESSOAS_IPUSP, GERENCIADOR_HABILITACOES, EMISSAO_DIPLOMAS, ESTRUTURA_CURRICULAR; PAINEL_SERVIDORES), coluna Perfil (LEITOR ou ADMINISTRADOR). |
+| Consumidores | ace_perfil_operacoes, ace_atribuicoes. |
+| Atualização | Só por migration (natureza DADOS_REFERENCIA). |
+| Exclusão | Nunca; perfil em desuso fica com ativo = 0. |
+| Migration | 0004_ace_identidade_e_permissoes.sql (proposta) |
+| Referenciada por | ace_atribuicoes (modulo_codigo, perfil_codigo), ace_perfil_operacoes (modulo_codigo, perfil_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `modulo_codigo` | TEXT | não |  | PK; FK → sis_modulos.codigo | N0 | Módulo a que o perfil pertence. |
+| `codigo` | TEXT | não |  | PK | N0 | Código do perfil (ex.: LEITOR, ADMINISTRADOR). |
+| `nome` | TEXT | não |  |  | N0 | Nome do perfil. |
+| `descricao` | TEXT | não |  |  | N0 | O que o perfil permite. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não aceita novas atribuições. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `nome`: `length(nome) BETWEEN 3 AND 120`
+- `descricao`: `length(descricao) BETWEEN 10 AND 500`
+- `ativo`: `ativo IN (0, 1)`
+- tabela: `PRIMARY KEY (modulo_codigo, codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (modulo_codigo) | sis_modulos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+### ace_perfil_operacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Acesso |
+| Módulo | ace |
+| Finalidade | Operações permitidas a cada perfil. Um perfil pode incluir operação de outro módulo quando a tela de um módulo executa operação de outro (ex.: fila de identificação do módulo Pessoas, que decide solicitações). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Novo; no legado a regra está no código (LEITOR vê, ADMINISTRADOR grava). |
+| Consumidores | Worker (autorização). |
+| Atualização | Só por migration. |
+| Exclusão | Por migration, quando o perfil deixa de ter a operação (fica na auditoria do esquema). |
+| Migration | 0004_ace_identidade_e_permissoes.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `modulo_codigo` | TEXT | não |  | PK; FK → ace_perfis.modulo_codigo | N0 | Módulo do perfil. |
+| `perfil_codigo` | TEXT | não |  | PK; FK → ace_perfis.codigo | N0 | Perfil. |
+| `operacao_codigo` | TEXT | não |  | PK; FK → ace_operacoes.codigo | N0 | Operação permitida. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- tabela: `PRIMARY KEY (modulo_codigo, perfil_codigo, operacao_codigo)`
+- tabela: `FOREIGN KEY (modulo_codigo, perfil_codigo) REFERENCES ace_perfis (modulo_codigo, codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (modulo_codigo, perfil_codigo) | ace_perfis (modulo_codigo, codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (operacao_codigo) | ace_operacoes (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ace_perfil_operacoes_operacao` | não | operacao_codigo | — | Chave estrangeira; quem pode executar uma operação. |
+
+### ace_atribuicoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Acesso |
+| Módulo | ace |
+| Finalidade | Quem tem qual perfil em qual módulo, desde quando e até quando. Atribuição é dada a uma pessoa (nunca a um e-mail solto) ou, se a decisão DP-02 permitir, a uma conta de setor. |
+| Classe | N2 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). Atribuição revogada não é apagada: é a prova de quem podia fazer o quê. |
+| Origem | Abas de permissão do legado: N. USP, Nome, e-mail, Observação, Perfil. No legado, e-mail repetido fica com o menor perfil e coringa ou grupo não dá acesso (regras ACE-R03 e ACE-R04). |
+| Consumidores | Worker (autorização), saudação da equipe (observação), auditoria. |
+| Atualização | ACE.ATRIBUICAO.CONCEDER e ACE.ATRIBUICAO.REVOGAR, auditadas. A revogação encerra as sessões da pessoa na mesma transação (ACE-R06). |
+| Exclusão | Não. |
+| Migration | 0004_ace_identidade_e_permissoes.sql (proposta) |
+| Referenciada por | gh_escopos_edicao (atribuicao_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4). |
+| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa que recebe o perfil. |
+| `unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N1 | Conta de setor que recebe o perfil (só se DP-02 permitir). |
+| `modulo_codigo` | TEXT | não |  | FK → ace_perfis.modulo_codigo | N0 | Módulo. |
+| `perfil_codigo` | TEXT | não |  | FK → ace_perfis.codigo | N0 | Perfil no módulo. |
+| `observacao` | TEXT | sim |  |  | N1 | Função ou cargo exibido na saudação (coluna Observação do legado). |
+| `inicio_em` | TEXT | não |  |  | N1 | Início da validade (UTC). |
+| `fim_em` | TEXT | sim |  |  | N1 | Fim planejado (UTC); NULL = sem prazo. |
+| `concedida_em` | TEXT | não |  |  | N1 | Instante da concessão (UTC). |
+| `concedida_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem concedeu; NULL apenas na migração. |
+| `revogada_em` | TEXT | sim |  |  | N1 | Revogação (UTC); NULL = vigente. |
+| `revogada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem revogou. |
+| `motivo_revogacao` | TEXT | sim |  |  | N1 | Motivo da revogação. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `observacao`: `observacao IS NULL OR length(observacao) <= 200`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `fim_em`: `fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'`
+- `concedida_em`: `concedida_em GLOB '????-??-??T??:??:??.???Z'`
+- `revogada_em`: `revogada_em IS NULL OR revogada_em GLOB '????-??-??T??:??:??.???Z'`
+- `motivo_revogacao`: `motivo_revogacao IS NULL OR length(motivo_revogacao) <= 300`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `FOREIGN KEY (modulo_codigo, perfil_codigo) REFERENCES ace_perfis (modulo_codigo, codigo)`
+- tabela: `CHECK ((pessoa_id IS NULL) <> (unidade_id IS NULL))`
+- tabela: `CHECK (fim_em IS NULL OR inicio_em < fim_em)`
+- tabela: `CHECK ((revogada_em IS NULL) = (revogada_por_pessoa_id IS NULL))`
+- tabela: `CHECK (revogada_em IS NULL OR motivo_revogacao IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (modulo_codigo, perfil_codigo) | ace_perfis (modulo_codigo, codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (revogada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (concedida_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ace_atribuicoes_vigente_pessoa` | sim | pessoa_id, modulo_codigo | revogada_em IS NULL AND pessoa_id IS NOT NULL | Um perfil vigente por pessoa e módulo: acaba com a repetição que o legado resolvia pelo menor perfil. |
+| `ace_atribuicoes_vigente_unidade` | sim | unidade_id, modulo_codigo | revogada_em IS NULL AND unidade_id IS NOT NULL | Idem para conta de setor. |
+| `ace_atribuicoes_perfil` | não | modulo_codigo, perfil_codigo | — | Chave estrangeira; quem tem um perfil. |
+| `ace_atribuicoes_concedida_por` | não | concedida_por_pessoa_id | concedida_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `ace_atribuicoes_revogada_por` | não | revogada_por_pessoa_id | revogada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: ACE-R03, ACE-R04, ACE-R06. Decisões pendentes e lacunas citadas: DP-02, DP-11.
+
+## 05_int.sql
+
+Futura migration: `0005_int_fila_de_tarefas.sql`. Linhas de referência semeadas: ace_operacoes (7), ace_perfil_operacoes (5), ace_perfis (2), int_tipos_tarefa (6).
+
+### int_clientes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Integrações |
+| Módulo | int |
+| Finalidade | Clientes autorizados a buscar e concluir tarefas (o adaptador Apps Script de cada ambiente). A conta de execução esperada é conferida no token de identidade que o adaptador apresenta. |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Novo. |
+| Consumidores | Worker (autenticação do adaptador), int_tarefas, int_tentativas. |
+| Atualização | Só por migration ou operação INT.CLIENTE.SALVAR; o valor real da conta nunca vai para o Git. |
+| Exclusão | Nunca; cliente retirado fica com ativo = 0. |
+| Migration | 0005_int_fila_de_tarefas.sql (proposta) |
+| Referenciada por | int_cliente_tipos (cliente_codigo), int_tarefas (reservada_por), int_tentativas (cliente_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do cliente (ex.: ADAPTADOR_WORKSPACE). |
+| `descricao` | TEXT | não |  |  | N0 | O que o cliente é. |
+| `conta_execucao` | TEXT | sim |  |  | N1 | E-mail da conta institucional que executa o adaptador; preenchido na configuração do ambiente. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = recusado. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `descricao`: `length(descricao) BETWEEN 10 AND 300`
+- `conta_execucao`: `conta_execucao IS NULL OR (length(conta_execucao) BETWEEN 6 AND 254 AND conta_execucao = lower(conta_execucao))`
+- `ativo`: `ativo IN (0, 1)`
+
+### int_tipos_tarefa
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Integrações |
+| Módulo | int |
+| Finalidade | Tipos de tarefa que o adaptador sabe executar, com limites de tentativa e de reserva e a forma de garantir que repetir a tarefa não duplica o efeito. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Novo. Operações hoje feitas direto pelo Apps Script: criar pasta, salvar arquivo, mover arquivo (moveTo), enviar e-mail, gerar documento por modelo. |
+| Consumidores | int_tarefas, adaptador. |
+| Atualização | Só por migration (natureza DADOS_REFERENCIA), junto com a versão do adaptador. |
+| Exclusão | Nunca. |
+| Migration | 0005_int_fila_de_tarefas.sql (proposta) |
+| Referenciada por | int_cliente_tipos (tipo_codigo), int_tarefas (tipo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | SERVICO.OBJETO.ACAO (ex.: DRIVE.ARQUIVO.MOVER). |
+| `descricao` | TEXT | não |  |  | N0 | O que a tarefa faz. |
+| `idempotencia` | TEXT | não |  |  | N0 | Como o adaptador evita efeito duplicado ao repetir a tarefa. |
+| `max_tentativas` | INTEGER | não |  |  | N0 | Tentativas antes de FALHA_DEFINITIVA. |
+| `reserva_segundos` | INTEGER | não |  |  | N0 | Tempo da reserva; vencida, a tarefa volta para a fila. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não aceita tarefa nova. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 5 AND 60 AND codigo GLOB '?*.?*.?*' AND codigo NOT GLOB '*[^A-Z0-9_.]*'`
+- `descricao`: `length(descricao) BETWEEN 10 AND 500`
+- `idempotencia`: `length(idempotencia) BETWEEN 10 AND 500`
+- `max_tentativas`: `typeof(max_tentativas) = 'integer' AND max_tentativas BETWEEN 1 AND 20`
+- `reserva_segundos`: `typeof(reserva_segundos) = 'integer' AND reserva_segundos BETWEEN 30 AND 3600`
+- `ativo`: `ativo IN (0, 1)`
+
+### int_cliente_tipos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Integrações |
+| Módulo | int |
+| Finalidade | Quais tipos de tarefa cada cliente pode executar (menor privilégio também para o adaptador). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Novo. |
+| Consumidores | Worker (reserva de tarefas). |
+| Atualização | Só por migration. |
+| Exclusão | Por migration. |
+| Migration | 0005_int_fila_de_tarefas.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `cliente_codigo` | TEXT | não |  | PK; FK → int_clientes.codigo | N0 | Cliente. |
+| `tipo_codigo` | TEXT | não |  | PK; FK → int_tipos_tarefa.codigo | N0 | Tipo de tarefa permitido. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- tabela: `PRIMARY KEY (cliente_codigo, tipo_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (tipo_codigo) | int_tipos_tarefa (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (cliente_codigo) | int_clientes (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `int_cliente_tipos_tipo` | não | tipo_codigo | — | Chave estrangeira. |
+
+### int_tarefas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Integrações |
+| Módulo | int |
+| Finalidade | Caixa de saída transacional para o Google Workspace. A tarefa nasce no mesmo batch do fato que a exige; o adaptador reserva, executa e conclui. A referência à entidade de origem é polimórfica por ser infraestrutura (exceção registrada em MODELO_LOGICO.md, seção 2.9). |
+| Classe | N1 |
+| Retenção | Técnica: tarefas concluídas podem ter payload_json apagado depois do prazo de guarda (A VALIDAR INSTITUCIONALMENTE, DP-11); a linha fica. |
+| Origem | Novo. Substitui as gravações diretas e fracionadas do Apps Script (lições A2, A3a e A3b do Gerenciador de Diplomas). |
+| Consumidores | Adaptador Apps Script, módulos que acompanham o resultado (doc, sol, col, dip), painel técnico. |
+| Atualização | Só o módulo int, pelas operações INT.TAREFA.RESERVAR, INT.TAREFA.CONCLUIR, INT.TAREFA.REPROCESSAR e INT.TAREFA.CANCELAR. Os módulos criam tarefas chamando o serviço de int. |
+| Exclusão | Não. |
+| Migration | 0005_int_fila_de_tarefas.sql (proposta) |
+| Referenciada por | aud_ancoras (tarefa_id), int_mensagens (tarefa_id), int_tentativas (tarefa_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4); enviado ao adaptador como chave de idempotência. |
+| `tipo_codigo` | TEXT | não |  | FK → int_tipos_tarefa.codigo | N0 | O que fazer. |
+| `modulo_codigo` | TEXT | não |  | FK → sis_modulos.codigo | N0 | Módulo que pediu. |
+| `entidade_tabela` | TEXT | não |  |  | N0 | Tabela da entidade que originou a tarefa. |
+| `entidade_id` | TEXT | não |  |  | N1 | Chave da entidade na tabela de origem. |
+| `chave_deduplicacao` | TEXT | não |  | única | N1 | Mesma intenção = mesma chave (ex.: tipo + documento + destino); impede tarefa duplicada. |
+| `estado` | TEXT | não |  |  | N1 | Ciclo da tarefa (INTEGRACOES_GOOGLE.md, seção 3). |
+| `payload_json` | TEXT | sim |  |  | N2 | Parâmetros da tarefa (IDs de Drive, nomes de arquivo). Sem segredo; pode conter dado pessoal (nome do arquivo). |
+| `resultado_json` | TEXT | sim |  |  | N1 | Resultado devolvido (ex.: ID do arquivo criado). |
+| `tentativas` | INTEGER | não | 0 |  | N1 | Tentativas já feitas. |
+| `disponivel_em` | TEXT | não |  |  | N1 | A partir de quando pode ser reservada (espera crescente entre tentativas). |
+| `reservada_por` | TEXT | sim |  | FK → int_clientes.codigo | N1 | Cliente que reservou. |
+| `reservada_ate` | TEXT | sim |  |  | N1 | Fim da reserva; vencida, outro ciclo pode reservar. |
+| `erro_codigo` | TEXT | sim |  |  | N1 | Código do último erro. |
+| `erro_mensagem` | TEXT | sim |  |  | N1 | Mensagem do último erro, sem dado pessoal nem ID completo. |
+| `criada_em` | TEXT | não |  |  | N1 | Criação (UTC). |
+| `concluida_em` | TEXT | sim |  |  | N1 | Fim (UTC), em CONCLUIDA, FALHA_DEFINITIVA ou CANCELADA. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista (reserva e conclusão). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `entidade_tabela`: `length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela GLOB '[a-z]*_*' AND entidade_tabela NOT GLOB '*[^a-z0-9_]*'`
+- `entidade_id`: `length(entidade_id) BETWEEN 1 AND 64`
+- `chave_deduplicacao`: `length(chave_deduplicacao) BETWEEN 8 AND 200`
+- `estado`: `estado IN ('PENDENTE', 'EM_EXECUCAO', 'CONCLUIDA', 'FALHA_REPROCESSAVEL', 'FALHA_DEFINITIVA', 'CANCELADA')`
+- `payload_json`: `payload_json IS NULL OR (json_valid(payload_json) AND length(payload_json) <= 20000)`
+- `resultado_json`: `resultado_json IS NULL OR (json_valid(resultado_json) AND length(resultado_json) <= 4000)`
+- `tentativas`: `typeof(tentativas) = 'integer' AND tentativas >= 0`
+- `disponivel_em`: `disponivel_em GLOB '????-??-??T??:??:??.???Z'`
+- `reservada_ate`: `reservada_ate IS NULL OR reservada_ate GLOB '????-??-??T??:??:??.???Z'`
+- `erro_codigo`: `erro_codigo IS NULL OR (length(erro_codigo) <= 60 AND erro_codigo NOT GLOB '*[^A-Z0-9_]*')`
+- `erro_mensagem`: `erro_mensagem IS NULL OR length(erro_mensagem) <= 500`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+- `concluida_em`: `concluida_em IS NULL OR concluida_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK ((estado = 'EM_EXECUCAO') = (reservada_por IS NOT NULL AND reservada_ate IS NOT NULL))`
+- tabela: `CHECK ((estado IN ('CONCLUIDA', 'FALHA_DEFINITIVA', 'CANCELADA')) = (concluida_em IS NOT NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (reservada_por) | int_clientes (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (modulo_codigo) | sis_modulos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (tipo_codigo) | int_tipos_tarefa (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `int_tarefas_fila` | não | estado, disponivel_em | — | Reserva: próximas tarefas pendentes ou reprocessáveis. |
+| `int_tarefas_entidade` | não | entidade_tabela, entidade_id | — | Tarefas de uma entidade (acompanhamento). |
+| `int_tarefas_tipo` | não | tipo_codigo | — | Chave estrangeira. |
+| `int_tarefas_modulo` | não | modulo_codigo | — | Chave estrangeira. |
+| `int_tarefas_cliente` | não | reservada_por | reservada_por IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
+
+### int_tentativas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Integrações |
+| Módulo | int |
+| Finalidade | Histórico de cada tentativa de execução de uma tarefa, para diagnóstico e reconciliação. |
+| Classe | N1 |
+| Retenção | Técnica, A VALIDAR INSTITUCIONALMENTE (DP-11). |
+| Origem | Novo. |
+| Consumidores | Painel técnico, reconciliação. |
+| Atualização | Inserção ao reservar; atualização única ao terminar. |
+| Exclusão | Pela rotina de limpeza, depois do prazo de guarda. |
+| Migration | 0005_int_fila_de_tarefas.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N1 | Sequencial. |
+| `tarefa_id` | TEXT | não |  | FK → int_tarefas.id | N1 | Tarefa. |
+| `numero` | INTEGER | não |  |  | N1 | Número da tentativa. |
+| `cliente_codigo` | TEXT | não |  | FK → int_clientes.codigo | N1 | Quem executou. |
+| `iniciada_em` | TEXT | não |  |  | N1 | Reserva (UTC). |
+| `terminada_em` | TEXT | sim |  |  | N1 | Resposta do adaptador (UTC). |
+| `resultado` | TEXT | sim |  |  | N1 | Desfecho; NULL enquanto em execução. |
+| `erro_codigo` | TEXT | sim |  |  | N1 | Código do erro. |
+| `erro_mensagem` | TEXT | sim |  |  | N1 | Mensagem, sem dado pessoal. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `numero`: `typeof(numero) = 'integer' AND numero >= 1`
+- `iniciada_em`: `iniciada_em GLOB '????-??-??T??:??:??.???Z'`
+- `terminada_em`: `terminada_em IS NULL OR terminada_em GLOB '????-??-??T??:??:??.???Z'`
+- `resultado`: `resultado IS NULL OR resultado IN ('SUCESSO', 'FALHA_REPROCESSAVEL', 'FALHA_DEFINITIVA', 'RESERVA_VENCIDA')`
+- `erro_codigo`: `erro_codigo IS NULL OR (length(erro_codigo) <= 60 AND erro_codigo NOT GLOB '*[^A-Z0-9_]*')`
+- `erro_mensagem`: `erro_mensagem IS NULL OR length(erro_mensagem) <= 500`
+- tabela: `CHECK ((terminada_em IS NULL) = (resultado IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (cliente_codigo) | int_clientes (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (tarefa_id) | int_tarefas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `int_tentativas_tarefa` | sim | tarefa_id, numero | — | Uma linha por tentativa; chave estrangeira. |
+| `int_tentativas_cliente` | não | cliente_codigo | — | Chave estrangeira. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
+
+### int_mensagens
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Integrações |
+| Módulo | int |
+| Finalidade | Mensagens de e-mail a enviar pelo Gmail institucional (recibos, avisos de conclusão e de rejeição). O envio é uma tarefa GMAIL.MENSAGEM.ENVIAR; esta tabela guarda o conteúdo e o estado que os módulos mostram. |
+| Classe | N2 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). Recomendação: apagar corpo e assunto depois do prazo de guarda e manter a linha. |
+| Origem | Envios diretos do legado (MailApp/GmailApp): recibo da colação 2.0, avisos dos gerenciadores de trancamento total e de habilitações (coluna E-mail Enviado e reserva "ENVIANDO…"). |
+| Consumidores | sol_notificacoes, dip_comunicacoes, adaptador. |
+| Atualização | Só o módulo int. RASCUNHO e PRONTA podem ser editadas pelo módulo dono antes do envio; depois só o estado muda. |
+| Exclusão | Não. |
+| Migration | 0005_int_fila_de_tarefas.sql (proposta) |
+| Referenciada por | dip_comunicacoes (mensagem_id), int_mensagem_destinatarios (mensagem_id), sol_notificacoes (mensagem_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4). |
+| `modulo_codigo` | TEXT | não |  | FK → sis_modulos.codigo | N0 | Módulo que pediu a mensagem. |
+| `finalidade` | TEXT | não |  |  | N0 | Código da finalidade (ex.: COL.RECIBO, TRT.AVISO_CONCLUSAO). |
+| `estado` | TEXT | não |  |  | N1 | ENVIO_INCERTO: o adaptador começou o envio e não confirmou; só a equipe decide reenviar (INT-R05). |
+| `assunto` | TEXT | sim |  |  | N2 | Assunto; NULL depois do expurgo. |
+| `corpo_texto` | TEXT | sim |  |  | N2 | Corpo em texto; NULL depois do expurgo. |
+| `corpo_html` | TEXT | sim |  |  | N2 | Corpo em HTML (opcional). |
+| `responder_para` | TEXT | sim |  |  | N1 | Endereço de resposta; NULL = mensagem "não responder" (INT-R02). |
+| `tarefa_id` | TEXT | sim |  | FK → int_tarefas.id; única | N1 | Tarefa de envio. |
+| `gmail_mensagem_id` | TEXT | sim |  |  | N1 | Identificador devolvido pelo Gmail, quando houver. |
+| `criada_em` | TEXT | não |  |  | N1 | Criação (UTC). |
+| `enviada_em` | TEXT | sim |  |  | N1 | Confirmação do envio (UTC). |
+| `expurgada_em` | TEXT | sim |  |  | N1 | Quando o conteúdo foi apagado pelo prazo de guarda. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `finalidade`: `length(finalidade) BETWEEN 5 AND 80 AND finalidade NOT GLOB '*[^A-Z0-9_.]*'`
+- `estado`: `estado IN ('RASCUNHO', 'PRONTA', 'ENVIADA', 'FALHOU', 'ENVIO_INCERTO', 'CANCELADA')`
+- `assunto`: `assunto IS NULL OR length(assunto) <= 300`
+- `corpo_texto`: `corpo_texto IS NULL OR length(corpo_texto) <= 20000`
+- `corpo_html`: `corpo_html IS NULL OR length(corpo_html) <= 60000`
+- `responder_para`: `responder_para IS NULL OR length(responder_para) <= 254`
+- `gmail_mensagem_id`: `gmail_mensagem_id IS NULL OR length(gmail_mensagem_id) <= 200`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+- `enviada_em`: `enviada_em IS NULL OR enviada_em GLOB '????-??-??T??:??:??.???Z'`
+- `expurgada_em`: `expurgada_em IS NULL OR expurgada_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK ((estado = 'ENVIADA') = (enviada_em IS NOT NULL))`
+- tabela: `CHECK (expurgada_em IS NULL OR (assunto IS NULL AND corpo_texto IS NULL AND corpo_html IS NULL))`
+- tabela: `CHECK (estado IN ('RASCUNHO', 'CANCELADA') OR expurgada_em IS NOT NULL OR (assunto IS NOT NULL AND corpo_texto IS NOT NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (tarefa_id) | int_tarefas (id) | 1:1, 0..1 | NO ACTION / NO ACTION |
+| (modulo_codigo) | sis_modulos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `int_mensagens_modulo` | não | modulo_codigo, estado | — | Chave estrangeira; mensagens por estado. |
+
+Regras citadas: INT-R02, INT-R05. Decisões pendentes e lacunas citadas: DP-11.
+
+### int_mensagem_destinatarios
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Integrações |
+| Módulo | int |
+| Finalidade | Destinatários de cada mensagem, com o papel (PARA, CC, CCO) e, quando conhecida, a pessoa. |
+| Classe | N2 |
+| Retenção | A mesma da mensagem. |
+| Origem | Novo. |
+| Consumidores | Adaptador (montagem do e-mail), atendimento ("o recibo foi para qual endereço?"). |
+| Atualização | Só antes do envio. |
+| Exclusão | Junto com o expurgo da mensagem, se a decisão DP-11 assim definir. |
+| Migration | 0005_int_fila_de_tarefas.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `mensagem_id` | TEXT | não |  | PK; FK → int_mensagens.id | N1 | Mensagem. |
+| `endereco` | TEXT | não |  | PK | N2 | Endereço do destinatário. |
+| `papel` | TEXT | não |  | PK | N1 | Papel no envio. |
+| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa destinatária, quando conhecida. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `endereco`: `length(endereco) BETWEEN 6 AND 254 AND endereco = lower(endereco)`
+- `papel`: `papel IN ('PARA', 'CC', 'CCO')`
+- tabela: `PRIMARY KEY (mensagem_id, endereco, papel)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (mensagem_id) | int_mensagens (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `int_mensagem_destinatarios_pessoa` | não | pessoa_id | pessoa_id IS NOT NULL | Chave estrangeira; mensagens enviadas a uma pessoa. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
+
+### int_divergencias
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Integrações |
+| Módulo | int |
+| Finalidade | Divergências encontradas pela reconciliação entre o banco e o Google (arquivo registrado que sumiu do Drive, pasta movida à mão, e-mail com envio incerto). Não corrige nada sozinha. |
+| Classe | N1 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). |
+| Origem | Novo; generaliza o diagnóstico do legado (pedidos parados há mais de 15 minutos, conferência depois de gravar). |
+| Consumidores | Painel técnico, equipe responsável pelo módulo. |
+| Atualização | Inserção pela reconciliação; resolução pela operação INT.DIVERGENCIA.RESOLVER. |
+| Exclusão | Não. |
+| Migration | 0005_int_fila_de_tarefas.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4). |
+| `codigo` | TEXT | não |  |  | N0 | Tipo de divergência (ex.: ARQUIVO_AUSENTE, PASTA_FORA_DO_LUGAR). |
+| `modulo_codigo` | TEXT | não |  | FK → sis_modulos.codigo | N0 | Módulo afetado. |
+| `entidade_tabela` | TEXT | não |  |  | N0 | Tabela da entidade afetada. |
+| `entidade_id` | TEXT | não |  |  | N1 | Chave da entidade. |
+| `descricao` | TEXT | não |  |  | N1 | O que foi encontrado, sem dado pessoal. |
+| `detectada_em` | TEXT | não |  |  | N1 | Detecção (UTC). |
+| `estado` | TEXT | não |  |  | N1 | Situação. |
+| `resolvida_em` | TEXT | sim |  |  | N1 | Resolução (UTC). |
+| `resolvida_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem resolveu. |
+| `resolucao` | TEXT | sim |  |  | N1 | O que foi feito. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `codigo`: `length(codigo) BETWEEN 3 AND 60 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `entidade_tabela`: `length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela NOT GLOB '*[^a-z0-9_]*'`
+- `entidade_id`: `length(entidade_id) BETWEEN 1 AND 64`
+- `descricao`: `length(descricao) BETWEEN 10 AND 1000`
+- `detectada_em`: `detectada_em GLOB '????-??-??T??:??:??.???Z'`
+- `estado`: `estado IN ('ABERTA', 'RESOLVIDA', 'IGNORADA')`
+- `resolvida_em`: `resolvida_em IS NULL OR resolvida_em GLOB '????-??-??T??:??:??.???Z'`
+- `resolucao`: `resolucao IS NULL OR length(resolucao) <= 1000`
+- tabela: `CHECK ((estado = 'ABERTA') = (resolvida_em IS NULL))`
+- tabela: `CHECK (estado = 'ABERTA' OR (resolvida_por_pessoa_id IS NOT NULL AND resolucao IS NOT NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (resolvida_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (modulo_codigo) | sis_modulos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `int_divergencias_abertas` | não | modulo_codigo, estado | — | Fila de divergências; chave estrangeira. |
+| `int_divergencias_entidade` | não | entidade_tabela, entidade_id | — | Divergências de uma entidade. |
+| `int_divergencias_resolvida_por` | não | resolvida_por_pessoa_id | resolvida_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
+
+## 06_aud.sql
+
+Futura migration: `0006_aud_auditoria.sql`. Linhas de referência semeadas: ace_operacoes (7), ace_perfil_operacoes (4), ace_perfis (2).
+
+### aud_eventos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Auditoria |
+| Módulo | aud |
+| Finalidade | Quem fez o quê, quando, por qual canal e com que resultado: toda operação de alteração, toda recusa de acesso, toda leitura de dado restrito de outra pessoa e toda manutenção. Uma linha por execução de operação. |
+| Classe | N1 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). Nada é apagado automaticamente (AUD-R07). O evento não guarda nome, Nº USP nem e-mail de aluno: o id leva ao registro (AUD-R04). |
+| Origem | Abas EVENTOS_<ANO> das planilhas de auditoria do legado (AUDITORIA_PAINEL_SERVIDORES, AUDITORIA_ABERTURA_HABILITACOES). As planilhas antigas ficam arquivadas no Drive (recomendação de DP-12). |
+| Consumidores | Leitores com perfil de aud, conferência do selo, módulos (linha do tempo de uma entidade). |
+| Atualização | Só inserção, sempre pelo Worker, no mesmo batch da operação (AUD-R01, AUD-R02). Nenhuma atualização. |
+| Exclusão | Nunca (gatilho aud_eventos_sem_exclusao). |
+| Migration | 0006_aud_auditoria.sql (proposta) |
+| Referenciada por | aud_alteracoes (evento_seq), aud_selos (evento_seq), dip_encaminhamentos (execucao_id), gh_envios (execucao_id), rc_revisoes (execucao_id), sol_eventos (execucao_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `seq` | INTEGER | não |  | PK | N1 | Número sequencial do evento (base do selo encadeado). |
+| `execucao_id` | TEXT | não |  | única | N1 | UUID da execução, gerado pelo Worker; liga as linhas do batch e torna a execução idempotente. |
+| `ocorrido_em` | TEXT | não |  |  | N1 | Instante da operação no servidor (UTC). |
+| `operacao_codigo` | TEXT | não |  | FK → ace_operacoes.codigo | N0 | Operação executada (MODULO.OBJETO.ACAO). |
+| `resultado` | TEXT | não |  |  | N1 | Como no legado: RECUSADO (validação), CONFLITO (alguém mudou antes), NEGADO (sem permissão); FALHA = erro do sistema. |
+| `motivo_codigo` | TEXT | sim |  |  | N1 | Código do motivo de recusa ou falha (ex.: VERSAO_DESATUALIZADA, PRAZO_ENCERRADO). |
+| `ator_identidade_id` | TEXT | sim |  | FK → ace_identidades.id | N1 | Conta que agiu; NULL = rotina do sistema ou migração. |
+| `ator_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa por trás da conta no momento do evento. |
+| `perfil_codigo` | TEXT | sim |  |  | N1 | Perfil usado (o legado registra o perfil em cada linha). |
+| `sessao_id` | TEXT | sim |  | FK → ace_sessoes.id | N1 | Sessão da requisição. |
+| `canal` | TEXT | não |  |  | N1 | Por onde veio. MANUTENCAO = intervenção registrada pelo procedimento de manutenção direta (GOVERNANCA.md, seção 6). |
+| `entidade_tabela` | TEXT | sim |  |  | N0 | Tabela da entidade principal afetada ou lida. |
+| `entidade_id` | TEXT | sim |  |  | N1 | Chave da entidade. |
+| `detalhe_json` | TEXT | sim |  |  | N1 | Detalhes estruturados sem dado pessoal (contagens, códigos, versão anterior). Termos de busca só se a decisão DP-10 confirmar. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*'`
+- `ocorrido_em`: `ocorrido_em GLOB '????-??-??T??:??:??.???Z'`
+- `resultado`: `resultado IN ('SUCESSO', 'RECUSADO', 'CONFLITO', 'NEGADO', 'FALHA')`
+- `motivo_codigo`: `motivo_codigo IS NULL OR (length(motivo_codigo) <= 60 AND motivo_codigo NOT GLOB '*[^A-Z0-9_]*')`
+- `perfil_codigo`: `perfil_codigo IS NULL OR length(perfil_codigo) <= 40`
+- `canal`: `canal IN ('API', 'ADAPTADOR', 'ROTINA_AGENDADA', 'MIGRACAO', 'MANUTENCAO')`
+- `entidade_tabela`: `entidade_tabela IS NULL OR (length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela NOT GLOB '*[^a-z0-9_]*')`
+- `entidade_id`: `entidade_id IS NULL OR length(entidade_id) BETWEEN 1 AND 64`
+- `detalhe_json`: `detalhe_json IS NULL OR (json_valid(detalhe_json) AND length(detalhe_json) <= 4000)`
+- tabela: `CHECK ((entidade_tabela IS NULL) = (entidade_id IS NULL))`
+- tabela: `CHECK (ator_identidade_id IS NOT NULL OR canal IN ('ROTINA_AGENDADA', 'MIGRACAO', 'MANUTENCAO', 'ADAPTADOR'))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (sessao_id) | ace_sessoes (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (ator_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (ator_identidade_id) | ace_identidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (operacao_codigo) | ace_operacoes (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `aud_eventos_entidade` | não | entidade_tabela, entidade_id | — | Linha do tempo de um registro. |
+| `aud_eventos_ator` | não | ator_pessoa_id, ocorrido_em | — | O que uma pessoa fez; chave estrangeira. |
+| `aud_eventos_ocorrido` | não | ocorrido_em | — | Consulta por período e consolidação diária. |
+| `aud_eventos_operacao` | não | operacao_codigo, ocorrido_em | — | Chave estrangeira; relatórios por operação (ex.: leituras de dado restrito). |
+| `aud_eventos_identidade` | não | ator_identidade_id, seq | ator_identidade_id IS NOT NULL | Chave estrangeira; o que uma conta fez (investigação de conta comprometida). |
+| `aud_eventos_sessao` | não | sessao_id | sessao_id IS NOT NULL | Chave estrangeira; eventos de uma sessão. |
+
+Regras citadas: AUD-R01, AUD-R02, AUD-R04, AUD-R07. Decisões pendentes e lacunas citadas: DP-10, DP-11, DP-12.
+
+### aud_alteracoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Auditoria |
+| Módulo | aud |
+| Finalidade | Antes e depois de cada campo alterado por um evento. Valor de campo N3 nunca é copiado; dado de identificação de aluno (nome, Nº USP, e-mail) também não, como no legado: fica só a marca de que mudou. |
+| Classe | N2 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). O expurgo apaga os valores e preenche expurgado_em; a linha e o evento ficam. |
+| Origem | Abas ALTERACOES_<ANO> do legado (antes e depois de cada campo). Texto de observações antes e depois é gravado por decisão de 22/10/2026 para Habilitações (AUD-R05); a extensão aos demais módulos é a decisão DP-21. |
+| Consumidores | Leitores com perfil de aud; histórico de revisões dos módulos. |
+| Atualização | Só inserção no mesmo batch do evento; a única atualização permitida é o expurgo de valores. |
+| Exclusão | Nunca. |
+| Migration | 0006_aud_auditoria.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N1 | Sequencial. |
+| `evento_seq` | INTEGER | não |  | FK → aud_eventos.seq | N1 | Evento a que a alteração pertence. |
+| `tabela` | TEXT | não |  |  | N0 | Tabela alterada. |
+| `registro_id` | TEXT | não |  |  | N1 | Chave do registro (chave composta serializada com "\|"). |
+| `campo` | TEXT | não |  |  | N0 | Coluna alterada. |
+| `operacao_registro` | TEXT | não |  |  | N0 | O que aconteceu com o registro. |
+| `valor_anterior` | TEXT | sim |  |  | N2 | Valor antes (texto); NULL em inclusão, omitido ou expurgado. |
+| `valor_novo` | TEXT | sim |  |  | N2 | Valor depois (texto); NULL em exclusão, omitido ou expurgado. |
+| `valor_omitido` | INTEGER | não | 0 |  | N0 | 1 = campo N3 ou de identificação de aluno: só a marca de alteração. |
+| `expurgado_em` | TEXT | sim |  |  | N1 | Quando os valores foram apagados pelo prazo de guarda. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tabela`: `length(tabela) BETWEEN 4 AND 64 AND tabela NOT GLOB '*[^a-z0-9_]*'`
+- `registro_id`: `length(registro_id) BETWEEN 1 AND 120`
+- `campo`: `length(campo) BETWEEN 1 AND 64 AND campo NOT GLOB '*[^a-z0-9_]*'`
+- `operacao_registro`: `operacao_registro IN ('INCLUSAO', 'ALTERACAO', 'EXCLUSAO')`
+- `valor_anterior`: `valor_anterior IS NULL OR length(valor_anterior) <= 4000`
+- `valor_novo`: `valor_novo IS NULL OR length(valor_novo) <= 4000`
+- `valor_omitido`: `valor_omitido IN (0, 1)`
+- `expurgado_em`: `expurgado_em IS NULL OR expurgado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `CHECK (valor_omitido = 0 OR (valor_anterior IS NULL AND valor_novo IS NULL))`
+- tabela: `CHECK (expurgado_em IS NULL OR (valor_anterior IS NULL AND valor_novo IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (evento_seq) | aud_eventos (seq) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `aud_alteracoes_evento` | não | evento_seq | — | Chave estrangeira; alterações de um evento. |
+| `aud_alteracoes_registro` | não | tabela, registro_id | — | Histórico de um registro. |
+
+Regras citadas: AUD-R05. Decisões pendentes e lacunas citadas: DP-11, DP-21.
+
+### aud_selos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Auditoria |
+| Módulo | aud |
+| Finalidade | Selo encadeado dos eventos: hash SHA-256 de cada evento (com o resumo das suas alterações) somado ao hash do anterior. Calculado por rotina agendada no Worker, em ordem de seq, para não depender de função criptográfica dentro do SQL. |
+| Classe | N1 |
+| Retenção | Permanente enquanto existir o evento. |
+| Origem | Colunas seq, hash e hash_alteracoes das abas EVENTOS do legado; verificarIntegridadeAuditoria refaz a corrente (AUD-R03). |
+| Consumidores | AUD.SELO.CONFERIR, exportação de âncoras. |
+| Atualização | Só inserção, pela operação AUD.SELO.GERAR. |
+| Exclusão | Nunca. |
+| Migration | 0006_aud_auditoria.sql (proposta) |
+| Referenciada por | aud_ancoras (evento_seq) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `evento_seq` | INTEGER | não |  | PK; FK → aud_eventos.seq | N1 | Evento selado. |
+| `hash_anterior` | TEXT | não |  |  | N1 | Hash do evento anterior; 64 zeros no primeiro. |
+| `hash_alteracoes` | TEXT | não |  |  | N1 | Resumo das linhas de aud_alteracoes do evento, calculado antes de qualquer expurgo. |
+| `hash` | TEXT | não |  | única | N1 | SHA-256(formato canônico do evento + hash_alteracoes + hash_anterior). |
+| `formato` | TEXT | não |  |  | N0 | Versão do formato canônico (aud-selo/1 nesta proposta; INTEGRIDADE_E_CONCORRENCIA.md, seção 7). Formato novo não exige reconstruir a tabela. |
+| `selado_em` | TEXT | não |  |  | N1 | Instante do cálculo (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `hash_anterior`: `length(hash_anterior) = 64 AND hash_anterior NOT GLOB '*[^0-9a-f]*'`
+- `hash_alteracoes`: `length(hash_alteracoes) = 64 AND hash_alteracoes NOT GLOB '*[^0-9a-f]*'`
+- `hash`: `length(hash) = 64 AND hash NOT GLOB '*[^0-9a-f]*'`
+- `formato`: `formato GLOB 'aud-selo/[0-9]*' AND length(formato) <= 20`
+- `selado_em`: `selado_em GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (evento_seq) | aud_eventos (seq) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: AUD-R03. Decisões pendentes e lacunas citadas: —.
+
+### aud_ancoras
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Auditoria |
+| Módulo | aud |
+| Finalidade | Registro das âncoras: o hash do último evento selado copiado periodicamente para fora do banco, de modo que uma restauração do banco ou uma edição direta não consiga reescrever a corrente sem deixar rastro. Adoção depende de DP-09. |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Novo. |
+| Consumidores | AUD.SELO.CONFERIR. |
+| Atualização | Inserção ao criar a tarefa de exportação; conclusão pela tarefa. |
+| Exclusão | Nunca. |
+| Migration | 0006_aud_auditoria.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N1 | Sequencial. |
+| `evento_seq` | INTEGER | não |  | FK → aud_selos.evento_seq; única | N1 | Evento cujo hash foi exportado. |
+| `hash` | TEXT | não |  |  | N1 | Cópia do hash exportado. |
+| `tarefa_id` | TEXT | não |  | FK → int_tarefas.id; única | N1 | Tarefa AUD.ANCORA.EXPORTAR. |
+| `criada_em` | TEXT | não |  |  | N1 | Criação (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `hash`: `length(hash) = 64 AND hash NOT GLOB '*[^0-9a-f]*'`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (tarefa_id) | int_tarefas (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+| (evento_seq) | aud_selos (evento_seq) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-09.
+
+### aud_navegacao
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Auditoria |
+| Módulo | aud |
+| Finalidade | Eventos de uso enviados pela página (tela aberta, ajuda consultada, aparência), separados da auditoria administrativa: sem selo, com prazo de guarda próprio. Só existe se a decisão DP-10 mantiver na plataforma o "tudo é registrado" do legado. |
+| Classe | N1 |
+| Retenção | Curta, A VALIDAR INSTITUCIONALMENTE (DP-10, DP-11). |
+| Origem | Eventos de origem "navegador" do legado (Navegação, Ajuda, Sistemas), enviados em lotes de até 50. |
+| Consumidores | Consolidação de uso, melhoria da interface. |
+| Atualização | Só inserção, pela operação AUD.NAVEGACAO.REGISTRAR. A identidade vem da sessão, nunca da página (AUD-R09). |
+| Exclusão | Pela rotina de limpeza, depois do prazo. |
+| Migration | 0006_aud_auditoria.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N1 | Sequencial. |
+| `recebido_em` | TEXT | não |  |  | N1 | Chegada ao servidor (UTC). |
+| `ocorrido_em` | TEXT | sim |  |  | N1 | Hora informada pela página (informativa). |
+| `sessao_id` | TEXT | não |  | FK → ace_sessoes.id | N1 | Sessão do envio. |
+| `modulo_codigo` | TEXT | não |  | FK → sis_modulos.codigo | N0 | Módulo da tela. |
+| `codigo` | TEXT | não |  |  | N0 | Código do evento de página (ex.: TELA.ABRIR, AJUDA.FAQ). |
+| `tela` | TEXT | sim |  |  | N0 | Tela ou seção. |
+| `detalhe_json` | TEXT | sim |  |  | N1 | Detalhes sem dado pessoal (largura da tela, aparência). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `recebido_em`: `recebido_em GLOB '????-??-??T??:??:??.???Z'`
+- `ocorrido_em`: `ocorrido_em IS NULL OR ocorrido_em GLOB '????-??-??T??:??:??.???Z'`
+- `codigo`: `length(codigo) BETWEEN 3 AND 60 AND codigo NOT GLOB '*[^A-Z0-9_.]*'`
+- `tela`: `tela IS NULL OR length(tela) <= 80`
+- `detalhe_json`: `detalhe_json IS NULL OR (json_valid(detalhe_json) AND length(detalhe_json) <= 1000)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (modulo_codigo) | sis_modulos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (sessao_id) | ace_sessoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `aud_navegacao_sessao` | não | sessao_id | — | Chave estrangeira; eventos de uma sessão. |
+| `aud_navegacao_recebido` | não | recebido_em | — | Consolidação e limpeza por data. |
+| `aud_navegacao_modulo` | não | modulo_codigo | — | Chave estrangeira. |
+
+Regras citadas: AUD-R09. Decisões pendentes e lacunas citadas: DP-10, DP-11.
+
+### Gatilho aud_eventos_sem_alteracao
+
+BEFORE UPDATE em `aud_eventos`. Imutabilidade (a confirmar no D1, pacote P1). Sem suporte a gatilhos, a garantia fica no Worker (único escritor) e na conferência do selo.
+
+### Gatilho aud_eventos_sem_exclusao
+
+BEFORE DELETE em `aud_eventos`. Imutabilidade (a confirmar no D1, pacote P1). Sem suporte a gatilhos, a garantia fica no Worker (único escritor) e na conferência do selo.
+
+### Gatilho aud_selos_sem_alteracao
+
+BEFORE UPDATE em `aud_selos`. Imutabilidade (a confirmar no D1, pacote P1). Sem suporte a gatilhos, a garantia fica no Worker (único escritor) e na conferência do selo.
+
+### Gatilho aud_selos_sem_exclusao
+
+BEFORE DELETE em `aud_selos`. Imutabilidade (a confirmar no D1, pacote P1). Sem suporte a gatilhos, a garantia fica no Worker (único escritor) e na conferência do selo.
+
+### Gatilho aud_alteracoes_so_expurgo
+
+BEFORE UPDATE em `aud_alteracoes`. Imutabilidade (a confirmar no D1, pacote P1). Sem suporte a gatilhos, a garantia fica no Worker (único escritor) e na conferência do selo.
+
+### Gatilho aud_alteracoes_sem_exclusao
+
+BEFORE DELETE em `aud_alteracoes`. Imutabilidade (a confirmar no D1, pacote P1). Sem suporte a gatilhos, a garantia fica no Worker (único escritor) e na conferência do selo.
+
+## 07_doc.sql
+
+Futura migration: `0007_doc_documentos.sql`. Linhas de referência semeadas: ace_operacoes (3), ace_perfil_operacoes (1), ace_perfis (1), doc_finalidades_pasta (3), doc_formatos (4), doc_tipo_formatos (7), doc_tipos (3).
+
+### doc_formatos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Documentos |
+| Módulo | doc |
+| Finalidade | Formatos de arquivo que a plataforma reconhece, conferidos pelo conteúdo (assinatura do arquivo), não pela extensão. Tabela de referência: módulo novo que precise de outro formato acrescenta uma linha, sem reconstruir doc_documentos. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Colação 2.0 (PDF, JPEG ou PNG conferidos pelo conteúdo); documentos gerados no Google Docs pelo Gerenciador de Diplomas. |
+| Consumidores | doc_tipo_formatos, doc_documentos, conferência do envio. |
+| Atualização | Migration de dados de referência, junto com o código que confere o formato novo. |
+| Exclusão | Nunca; formato em desuso fica com ativo = 0. |
+| Migration | 0007_doc_documentos.sql (proposta) |
+| Referenciada por | doc_documentos (formato), doc_tipo_formatos (formato_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do formato. |
+| `tipo_mime` | TEXT | não |  |  | N0 | Tipo MIME. |
+| `descricao` | TEXT | não |  |  | N0 | Descrição. |
+| `nativo_google` | INTEGER | não | 0 |  | N0 | 1 = arquivo nativo do Google, só gerado pela plataforma (nunca recebido por envio). |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não aceito em registro novo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 2 AND 10 AND codigo NOT GLOB '*[^A-Z0-9]*'`
+- `tipo_mime`: `length(tipo_mime) BETWEEN 3 AND 100 AND tipo_mime GLOB '?*/?*'`
+- `descricao`: `length(descricao) BETWEEN 3 AND 200`
+- `nativo_google`: `nativo_google IN (0, 1)`
+- `ativo`: `ativo IN (0, 1)`
+
+### doc_tipos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Documentos |
+| Módulo | doc |
+| Finalidade | Tipos de documento aceitos e tamanho máximo (os formatos de cada tipo ficam em doc_tipo_formatos). Domínio aberto: novo tipo entra por linha. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Colação 2.0 (Tipo RG \| CERTIDAO; PDF, JPEG ou PNG pelo conteúdo, 10 MB cada); aba INFOS do Gerenciador de Diplomas, coluna A (tipos de arquivo, valores não vistos: lacuna L-04). |
+| Consumidores | doc_documentos, telas de envio, adaptador (nome do arquivo). |
+| Atualização | Operação DOC.TIPO.SALVAR, auditada. |
+| Exclusão | Nunca; tipo em desuso fica com ativo = 0. |
+| Migration | 0007_doc_documentos.sql (proposta) |
+| Referenciada por | col_documentos (tipo_codigo), doc_documentos (tipo_codigo), doc_tipo_formatos (tipo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do tipo. |
+| `nome` | TEXT | não |  |  | N0 | Nome mostrado e usado no nome do arquivo. |
+| `tamanho_maximo_bytes` | INTEGER | sim |  |  | N0 | Limite por arquivo; NULL = limite geral da API. |
+| `classe_conteudo` | TEXT | não |  |  | N0 | Classe do conteúdo do arquivo (documento digitalizado é N3 pela classificação do legado). |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não aceita envio novo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 2 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `nome`: `length(nome) BETWEEN 2 AND 120`
+- `tamanho_maximo_bytes`: `tamanho_maximo_bytes IS NULL OR (typeof(tamanho_maximo_bytes) = 'integer' AND tamanho_maximo_bytes BETWEEN 1 AND 104857600)`
+- `classe_conteudo`: `classe_conteudo IN ('N1', 'N2', 'N3')`
+- `ativo`: `ativo IN (0, 1)`
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: L-04.
+
+### doc_tipo_formatos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Documentos |
+| Módulo | doc |
+| Finalidade | Formatos aceitos para cada tipo de documento (no legado, a lista "PDF, JPEG ou PNG" do formulário da colação). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Colação 2.0 (DOC-R01). |
+| Consumidores | Conferência do envio (DOC.ARQUIVO.RECEBER). |
+| Atualização | DOC.TIPO.SALVAR. |
+| Exclusão | Sim, ao deixar de aceitar o formato para o tipo (documentos já registrados não mudam). |
+| Migration | 0007_doc_documentos.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `tipo_codigo` | TEXT | não |  | PK; FK → doc_tipos.codigo | N0 | Tipo de documento. |
+| `formato_codigo` | TEXT | não |  | PK; FK → doc_formatos.codigo | N0 | Formato aceito. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- tabela: `PRIMARY KEY (tipo_codigo, formato_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (formato_codigo) | doc_formatos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (tipo_codigo) | doc_tipos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `doc_tipo_formatos_formato` | não | formato_codigo | — | Chave estrangeira. |
+
+Regras citadas: DOC-R01. Decisões pendentes e lacunas citadas: —.
+
+### doc_finalidades_pasta
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Documentos |
+| Módulo | doc |
+| Finalidade | Para que serve cada pasta registrada. Tabela de referência: um módulo novo com estrutura própria de pastas (por exemplo, ofícios por órgão e ano) acrescenta a sua finalidade por linha. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Pastas do legado: pasta da pessoa ("ID da Pasta" dos cadastros), pasta provisória do pedido de colação, pastas raiz do ID_INDEX. |
+| Consumidores | doc_pastas. |
+| Atualização | Migration de dados de referência do módulo dono. |
+| Exclusão | Nunca; finalidade em desuso fica com ativo = 0. |
+| Migration | 0007_doc_documentos.sql (proposta) |
+| Referenciada por | doc_pastas (finalidade) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código da finalidade. |
+| `descricao` | TEXT | não |  |  | N0 | Para que serve. |
+| `modulo_codigo` | TEXT | sim |  | FK → sis_modulos.codigo | N0 | Módulo dono das pastas desta finalidade; NULL = uso comum. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não recebe pasta nova. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `descricao`: `length(descricao) BETWEEN 10 AND 300`
+- `ativo`: `ativo IN (0, 1)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (modulo_codigo) | sis_modulos (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `doc_finalidades_pasta_modulo` | não | modulo_codigo | modulo_codigo IS NOT NULL | Chave estrangeira. |
+
+### doc_pastas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Documentos |
+| Módulo | doc |
+| Finalidade | Pastas do Drive conhecidas pela plataforma: a pasta de cada pessoa (o "ID da Pasta" dos cadastros do legado) e as pastas provisórias por pedido. O ID real do Drive é dado operacional (N1), nunca vai ao Git nem ao navegador. |
+| Classe | N1 |
+| Retenção | A mesma dos documentos que contém. |
+| Origem | Coluna "ID da Pasta" de PLANILHA_ALUNOS (preenchida pelo Gerenciador de Diplomas), PLANILHA_DOCENTES e SERVIDORES; subpasta do protocolo da colação 2.0 em PASTA_PROVISORIOS_COLACAO ("<protocolo> · <8 primeiros do Protocolo ID>", decisão de 11/11/2026). |
+| Consumidores | doc_documentos, col_pedidos, adaptador (destino das tarefas). |
+| Atualização | Criada pelo serviço de doc junto com a tarefa DRIVE.PASTA.CRIAR; o ID do Drive chega na conclusão da tarefa. |
+| Exclusão | Não. A plataforma nunca apaga pasta (regra DOC-R04, herdada da 4.0.1 do Gerenciador de Diplomas). |
+| Migration | 0007_doc_documentos.sql (proposta) |
+| Referenciada por | col_pedidos (pasta_id), doc_documentos (pasta_id), doc_pastas (pasta_superior_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4). |
+| `finalidade` | TEXT | não |  | FK → doc_finalidades_pasta.codigo | N1 | PESSOA: pasta da pessoa; PROVISORIA_PEDIDO: pasta de um pedido ainda sem pessoa confirmada; RAIZ: pasta configurada do ambiente; outras, do módulo dono. |
+| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Dona da pasta, quando finalidade = PESSOA. |
+| `pasta_superior_id` | TEXT | sim |  | FK → doc_pastas.id | N1 | Pasta onde esta fica. |
+| `nome` | TEXT | não |  |  | N2 | Nome da pasta no Drive (pode conter nome e Nº USP, como no legado). |
+| `drive_pasta_id` | TEXT | sim |  | única | N1 | ID da pasta no Drive; NULL até a tarefa de criação concluir. |
+| `estado` | TEXT | não |  |  | N1 | INDISPONIVEL: a reconciliação não achou a pasta. |
+| `criada_em` | TEXT | não |  |  | N1 | Registro (UTC). |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `pasta_superior_id`: `pasta_superior_id IS NULL OR pasta_superior_id <> id`
+- `nome`: `length(nome) BETWEEN 1 AND 200`
+- `drive_pasta_id`: `drive_pasta_id IS NULL OR length(drive_pasta_id) BETWEEN 10 AND 200`
+- `estado`: `estado IN ('AGUARDANDO_CRIACAO', 'NO_DRIVE', 'INDISPONIVEL')`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK ((finalidade = 'PESSOA') = (pessoa_id IS NOT NULL))`
+- tabela: `CHECK ((estado = 'AGUARDANDO_CRIACAO') = (drive_pasta_id IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (pasta_superior_id) | doc_pastas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (finalidade) | doc_finalidades_pasta (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `doc_pastas_pessoa` | sim | pessoa_id | finalidade = 'PESSOA' | Uma pasta por pessoa, compartilhada entre colações (DIP-R03). |
+| `doc_pastas_superior` | não | pasta_superior_id | — | Chave estrangeira. |
+| `doc_pastas_finalidade` | não | finalidade | — | Chave estrangeira. |
+
+Regras citadas: DOC-R04. Decisões pendentes e lacunas citadas: —.
+
+### doc_documentos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Documentos |
+| Módulo | doc |
+| Finalidade | Registro de cada arquivo recebido ou gerado: tipo, dono, formato, tamanho, SHA-256, onde está no Drive e em que estado de transferência. Arquivo nunca é sobrescrito, renomeado nem enviado à lixeira pela plataforma; substituição cria registro novo que aponta para o anterior. |
+| Classe | N2 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11), inclusive a custódia de documentos civis. |
+| Origem | Aba DOCUMENTOS de PEDIDOS_COLACAO (Documento ID, Tipo, ID do arquivo, Origem, Documento de origem, SHA-256, Tamanho, Formato, Situação, Registrado em); arquivos da pasta do aluno usados pelo Gerenciador de Diplomas. |
+| Consumidores | col_documentos, dip_processo_documentos, dip_analises_historico, adaptador. |
+| Atualização | Só o módulo doc: registro no envio, conclusão da transferência, conferência pela equipe, mudança de pasta (tarefa DRIVE.ARQUIVO.MOVER). |
+| Exclusão | Não (DOC-R04 e INT-R06). |
+| Migration | 0007_doc_documentos.sql (proposta) |
+| Referenciada por | col_documentos (documento_id), dip_analises_historico (documento_id), dip_processo_documentos (documento_id), doc_documentos (substitui_documento_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4). |
+| `tipo_codigo` | TEXT | não |  | FK → doc_tipos.codigo | N0 | Tipo do documento. |
+| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Titular; NULL enquanto o pedido de origem não tem pessoa confirmada. |
+| `origem` | TEXT | não |  |  | N1 | Quem trouxe o arquivo. |
+| `nome_arquivo` | TEXT | não |  |  | N2 | Nome do arquivo no Drive (padrão do módulo; pode conter nome do titular). |
+| `formato` | TEXT | não |  | FK → doc_formatos.codigo | N0 | Formato conferido pelo conteúdo (GDOC = documento gerado no Google Docs). |
+| `tamanho_bytes` | INTEGER | sim |  |  | N1 | Tamanho; NULL em documento gerado. |
+| `sha256` | TEXT | sim |  |  | N1 | Resumo do conteúdo recebido; NULL em documento gerado. |
+| `estado` | TEXT | não |  |  | N1 | INDISPONIVEL: a reconciliação não achou o arquivo (nunca apagado pela plataforma). |
+| `armazenamento_temporario_ref` | TEXT | sim |  |  | N1 | Onde o arquivo espera a transferência (depende de DP-08); NULL depois da transferência. |
+| `drive_arquivo_id` | TEXT | sim |  | única | N1 | ID do arquivo no Drive; o mesmo ID acompanha o arquivo quando ele é movido (moveTo). |
+| `pasta_id` | TEXT | sim |  | FK → doc_pastas.id | N1 | Pasta atual (provisória do pedido ou da pessoa). |
+| `substitui_documento_id` | TEXT | sim |  | FK → doc_documentos.id | N1 | Documento anterior do mesmo tipo que este substitui (o anterior continua registrado). |
+| `recebido_em` | TEXT | não |  |  | N1 | Registro (UTC). |
+| `transferido_em` | TEXT | sim |  |  | N1 | Chegada ao Drive (UTC). |
+| `conferido_em` | TEXT | sim |  |  | N1 | Conferência pela equipe (UTC). |
+| `conferido_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem conferiu. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `origem`: `origem IN ('ENVIO_TITULAR', 'ENVIO_EQUIPE', 'GERADO', 'MIGRACAO')`
+- `nome_arquivo`: `length(nome_arquivo) BETWEEN 1 AND 255`
+- `tamanho_bytes`: `tamanho_bytes IS NULL OR (typeof(tamanho_bytes) = 'integer' AND tamanho_bytes > 0)`
+- `sha256`: `sha256 IS NULL OR (length(sha256) = 64 AND sha256 NOT GLOB '*[^0-9a-f]*')`
+- `estado`: `estado IN ('AGUARDANDO_TRANSFERENCIA', 'NO_DRIVE', 'FALHA_TRANSFERENCIA', 'INDISPONIVEL')`
+- `armazenamento_temporario_ref`: `armazenamento_temporario_ref IS NULL OR length(armazenamento_temporario_ref) <= 300`
+- `drive_arquivo_id`: `drive_arquivo_id IS NULL OR length(drive_arquivo_id) BETWEEN 10 AND 200`
+- `substitui_documento_id`: `substitui_documento_id IS NULL OR substitui_documento_id <> id`
+- `recebido_em`: `recebido_em GLOB '????-??-??T??:??:??.???Z'`
+- `transferido_em`: `transferido_em IS NULL OR transferido_em GLOB '????-??-??T??:??:??.???Z'`
+- `conferido_em`: `conferido_em IS NULL OR conferido_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK ((estado = 'NO_DRIVE') = (drive_arquivo_id IS NOT NULL AND transferido_em IS NOT NULL) OR estado = 'INDISPONIVEL')`
+- tabela: `CHECK (estado <> 'AGUARDANDO_TRANSFERENCIA' OR armazenamento_temporario_ref IS NOT NULL OR origem IN ('GERADO', 'MIGRACAO'))`
+- tabela: `CHECK ((conferido_em IS NULL) = (conferido_por_pessoa_id IS NULL))`
+- tabela: `CHECK (origem NOT IN ('ENVIO_TITULAR', 'ENVIO_EQUIPE') OR (sha256 IS NOT NULL AND tamanho_bytes IS NOT NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (conferido_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (substitui_documento_id) | doc_documentos (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (pasta_id) | doc_pastas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (formato) | doc_formatos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (tipo_codigo) | doc_tipos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `doc_documentos_pessoa` | não | pessoa_id, tipo_codigo | — | Documentos de uma pessoa por tipo; chave estrangeira. |
+| `doc_documentos_tipo` | não | tipo_codigo | — | Chave estrangeira. |
+| `doc_documentos_formato` | não | formato | — | Chave estrangeira. |
+| `doc_documentos_pasta` | não | pasta_id | — | Chave estrangeira; conteúdo de uma pasta. |
+| `doc_documentos_estado` | não | estado | estado <> 'NO_DRIVE' | Fila de transferência e reconciliação. |
+| `doc_documentos_substitui` | não | substitui_documento_id | substitui_documento_id IS NOT NULL | Chave estrangeira; cadeia de substituições. |
+| `doc_documentos_conferido_por` | não | conferido_por_pessoa_id | conferido_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `doc_documentos_sha256` | não | sha256 | sha256 IS NOT NULL | Mesmo conteúdo enviado de novo (reaproveitamento dentro do pedido). |
+
+Regras citadas: DOC-R04, INT-R06. Decisões pendentes e lacunas citadas: DP-08, DP-11.
+
+## 08_sol.sql
+
+Futura migration: `0008_sol_nucleo_solicitacoes.sql`. Linhas de referência semeadas: ace_operacoes (5), ace_perfil_operacoes (4), ace_perfis (1), sol_campos_texto (3), sol_motivos_identificacao (9), sol_tipos_evento (12).
+
+### sol_tipos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Solicitações |
+| Módulo | sol |
+| Finalidade | Tipos de solicitação, cada um de um módulo de domínio, com o serviço (janela) a que obedece e as escolhas que variam por tipo: prefixo de protocolo e se aceita pedido com identificação pendente. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Formulários do legado (um por tipo). O único protocolo existente é o da colação (PCG). |
+| Consumidores | sol_solicitacoes, sol_estados, sol_sequencias_protocolo, painel do aluno, painel da equipe. |
+| Atualização | Só por migration do módulo dono do tipo; servico_codigo é preenchido pela migração de dados de referência. |
+| Exclusão | Nunca. |
+| Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
+| Referenciada por | sol_estados (tipo_codigo), sol_sequencias_protocolo (tipo_codigo), sol_solicitacoes (tipo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do tipo (ex.: EXC, COL). |
+| `nome` | TEXT | não |  |  | N0 | Nome do tipo. |
+| `modulo_codigo` | TEXT | não |  | FK → sis_modulos.codigo | N0 | Módulo dono do subtipo e das transições. |
+| `servico_codigo` | TEXT | sim |  | FK → ins_servicos.codigo | N0 | Serviço cujas janelas valem para o tipo. |
+| `prefixo_protocolo` | TEXT | sim |  | única | N0 | Prefixo do número de protocolo; NULL = tipo sem protocolo (decisão DP-05). |
+| `aceita_identificacao_pendente` | INTEGER | não |  |  | N0 | 1 = o pedido é protocolado mesmo sem cadastro confirmado (SOL-R02; para os tipos além da colação, decisão DP-06). |
+| `descricao` | TEXT | não |  |  | N0 | O que o tipo de pedido é. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não aceita pedido novo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 2 AND 10 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `nome`: `length(nome) BETWEEN 3 AND 120`
+- `prefixo_protocolo`: `prefixo_protocolo IS NULL OR (length(prefixo_protocolo) = 3 AND prefixo_protocolo NOT GLOB '*[^A-Z]*')`
+- `aceita_identificacao_pendente`: `aceita_identificacao_pendente IN (0, 1)`
+- `descricao`: `length(descricao) BETWEEN 10 AND 1000`
+- `ativo`: `ativo IN (0, 1)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (servico_codigo) | ins_servicos (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (modulo_codigo) | sis_modulos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `sol_tipos_modulo` | não | modulo_codigo | — | Chave estrangeira. |
+| `sol_tipos_servico` | não | servico_codigo | — | Chave estrangeira. |
+
+Regras citadas: SOL-R02. Decisões pendentes e lacunas citadas: DP-05, DP-06.
+
+### sol_estados
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Solicitações |
+| Módulo | sol |
+| Finalidade | Estados possíveis de cada tipo de solicitação, com rótulo para a equipe, rótulo para o aluno, classe (aberta ou encerrada) e se o estado pede ação da equipe. A coluna requer_acao_equipe é o critério único de pendência (SOL-R07, DP-14), no lugar dos contadores por posição do legado. |
+| Classe | N0 |
+| Retenção | Permanente; estado em desuso fica com ativo = 0. |
+| Origem | Coluna Situação de cada planilha do legado ("pendente", "Concluído", "concluído") e estados da colação 2.0 (Recebimento, Cadastro, Encaminhamento). |
+| Consumidores | sol_solicitacoes, sol_eventos, telas, contadores de pendência. |
+| Atualização | Só por migration do módulo dono do tipo. |
+| Exclusão | Nunca. |
+| Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
+| Referenciada por | sol_eventos (tipo_codigo, estado_novo_codigo), sol_eventos (tipo_codigo, estado_anterior_codigo), sol_solicitacoes (tipo_codigo, estado_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `tipo_codigo` | TEXT | não |  | PK; FK → sol_tipos.codigo | N0 | Tipo de solicitação. |
+| `codigo` | TEXT | não |  | PK | N0 | Código do estado. |
+| `rotulo` | TEXT | não |  |  | N0 | Rótulo para a equipe. |
+| `rotulo_publico` | TEXT | não |  |  | N0 | Rótulo para o aluno (o formulário da colação nunca diz "deferido"; SOL-R01). |
+| `classe` | TEXT | não |  |  | N0 | ABERTA: pedido ativo; ENCERRADA: ciclo terminado (pode ser reaberto se o módulo permitir). |
+| `requer_acao_equipe` | INTEGER | não |  |  | N0 | 1 = conta como pendência da equipe. |
+| `inicial` | INTEGER | não | 0 |  | N0 | 1 = estado de um pedido recém-recebido com identificação confirmada. |
+| `ordem` | INTEGER | não |  |  | N0 | Ordem de exibição. |
+| `descricao` | TEXT | não |  |  | N0 | Quando o pedido está neste estado. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não é mais atribuído (pode existir em pedido antigo). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 2 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `rotulo`: `length(rotulo) BETWEEN 2 AND 80`
+- `rotulo_publico`: `length(rotulo_publico) BETWEEN 2 AND 120`
+- `classe`: `classe IN ('ABERTA', 'ENCERRADA')`
+- `requer_acao_equipe`: `requer_acao_equipe IN (0, 1)`
+- `inicial`: `inicial IN (0, 1)`
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 1`
+- `descricao`: `length(descricao) BETWEEN 10 AND 500`
+- `ativo`: `ativo IN (0, 1)`
+- tabela: `PRIMARY KEY (tipo_codigo, codigo)`
+- tabela: `CHECK (classe = 'ABERTA' OR inicial = 0)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (tipo_codigo) | sol_tipos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `sol_estados_inicial` | sim | tipo_codigo | inicial = 1 | Um estado inicial por tipo. |
+
+Regras citadas: SOL-R01, SOL-R07. Decisões pendentes e lacunas citadas: DP-14.
+
+### sol_tipos_evento
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Solicitações |
+| Módulo | sol |
+| Finalidade | Tipos de evento da linha do tempo de uma solicitação. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba EVENTOS de PEDIDOS_COLACAO (PROTOCOLO_CRIADO, CORRECAO_INICIADA, RECEBIDO, CORRECAO_RECEBIDA, RECIBO_ENVIADO, RECIBO_FALHOU) e ações dos gerenciadores (concluir, reabrir, avisar). |
+| Consumidores | sol_eventos. |
+| Atualização | Só por migration. |
+| Exclusão | Nunca. |
+| Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
+| Referenciada por | sol_eventos (tipo_evento_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do evento. |
+| `descricao` | TEXT | não |  |  | N0 | O que aconteceu. |
+| `visivel_titular_padrao` | INTEGER | não |  |  | N0 | 1 = aparece em "Meus pedidos" salvo indicação em contrário. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `descricao`: `length(descricao) BETWEEN 10 AND 300`
+- `visivel_titular_padrao`: `visivel_titular_padrao IN (0, 1)`
+
+### sol_motivos_identificacao
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Solicitações |
+| Módulo | sol |
+| Finalidade | Motivos de um pedido entrar com identificação pendente. O motivo nunca vai para a página nem para o recibo (SOL-R06). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Coluna "Motivo do cadastro" de PROTOCOLOS (colação 2.0). Motivos que o cadastro único torna impossíveis ficam com ativo = 0, só para pedidos migrados. |
+| Consumidores | sol_solicitacoes, fila de identificação (módulo Pessoas). |
+| Atualização | Só por migration. |
+| Exclusão | Nunca. |
+| Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
+| Referenciada por | sol_solicitacoes (identificacao_motivo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do motivo. |
+| `descricao` | TEXT | não |  |  | N0 | O que a equipe precisa conferir. |
+| `ativo` | INTEGER | não |  |  | N0 | 0 = só aparece em pedido migrado do legado. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `descricao`: `length(descricao) BETWEEN 10 AND 300`
+- `ativo`: `ativo IN (0, 1)`
+
+Regras citadas: SOL-R06. Decisões pendentes e lacunas citadas: —.
+
+### sol_sequencias_protocolo
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Solicitações |
+| Módulo | sol |
+| Finalidade | Último número de protocolo usado por tipo e semestre. Gera PCG-AAAAS-NNNNN sem depender de RETURNING: o batch incrementa o contador e insere o pedido lendo o contador (INTEGRIDADE_E_CONCORRENCIA.md, seção 5). Número nunca é reaproveitado. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Protocolo da colação 2.0 (COL-R01). |
+| Consumidores | Serviço de sol (criação de pedido). |
+| Atualização | Só incremento, no mesmo batch da criação do pedido. |
+| Exclusão | Nunca. |
+| Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `tipo_codigo` | TEXT | não |  | PK; FK → sol_tipos.codigo | N0 | Tipo. |
+| `periodo_chave` | TEXT | não |  | PK | N0 | Semestre AAAAS do protocolo (na colação, o semestre da colação). |
+| `ultimo_numero` | INTEGER | não |  |  | N0 | Último número emitido; o próximo é este + 1. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `periodo_chave`: `length(periodo_chave) = 5 AND periodo_chave NOT GLOB '*[^0-9]*'`
+- `ultimo_numero`: `typeof(ultimo_numero) = 'integer' AND ultimo_numero BETWEEN 0 AND 99999`
+- tabela: `PRIMARY KEY (tipo_codigo, periodo_chave)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (tipo_codigo) | sol_tipos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: COL-R01. Decisões pendentes e lacunas citadas: —.
+
+### sol_solicitacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Solicitações |
+| Módulo | sol |
+| Finalidade | Supertipo de todo pedido: protocolo, chave de envio (idempotência), conta que enviou, pessoa solicitante quando confirmada, dados declarados enquanto a identificação está pendente, semestre, janela, instante de recebimento (usado no prazo) e estado atual. |
+| Classe | N2 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). |
+| Origem | Uma linha por pedido de cada planilha de respostas do legado (Exclusão: uma linha por disciplina com o mesmo Pedido ID, agrupadas na migração); PROTOCOLOS da colação 2.0. |
+| Consumidores | Subtipos dos módulos, Meus pedidos, filas da equipe, contadores de pendência, fila de identificação (Pessoas). |
+| Atualização | Criação pelo serviço de sol a pedido do módulo; estado mudado só pelo módulo dono do tipo, por operação auditada, com evento em sol_eventos no mesmo batch. |
+| Exclusão | Não. |
+| Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
+| Referenciada por | col_pedidos (solicitacao_id, tipo_codigo), exc_pedidos (solicitacao_id, tipo_codigo), hab_pedidos (solicitacao_id, tipo_codigo), sol_decisoes_identificacao (solicitacao_id), sol_eventos (solicitacao_id, tipo_codigo), sol_notas (solicitacao_id), sol_notificacoes (solicitacao_id), sol_textos_restritos (solicitacao_id), trp_pedidos (solicitacao_id, tipo_codigo), trt_pedidos (solicitacao_id, tipo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4). Nos tipos com Registro ID no legado, é o próprio Registro ID. |
+| `tipo_codigo` | TEXT | não |  | FK → sol_estados.tipo_codigo, sol_tipos.codigo | N0 | Tipo do pedido. |
+| `protocolo` | TEXT | sim |  | única | N2 | Número mostrado ao aluno (PCG-AAAAS-NNNNN); NULL nos tipos sem protocolo. |
+| `chave_envio` | TEXT | não |  | única | N1 | Chave sorteada pela página para o envio; a mesma chave devolve o mesmo pedido (SOL-R03). Pedido migrado recebe chave derivada da linha de origem. |
+| `origem` | TEXT | não |  |  | N1 | PORTAL: enviado na plataforma; MIGRACAO: veio de planilha do legado. |
+| `identidade_id` | TEXT | sim |  | FK → ace_identidades.id | N1 | Conta que enviou; NULL só em pedido migrado. |
+| `email_envio` | TEXT | não |  |  | N2 | E-mail da sessão no envio (o "Endereço de e-mail" do legado). |
+| `solicitante_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa solicitante; NULL enquanto a identificação está pendente. |
+| `identificacao_estado` | TEXT | não |  |  | N1 | Situação da identificação (o "Cadastro" da colação 2.0). |
+| `identificacao_motivo_codigo` | TEXT | sim |  | FK → sol_motivos_identificacao.codigo | N1 | Por que está pendente; nunca exibido ao aluno. |
+| `pessoa_provavel_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa a que a conta está vinculada quando o pedido fica pendente por DIVERGENCIA_APONTADA ou CADASTRO_INCOMPLETO. Nunca vale como solicitante nem é mostrada a outra conta. |
+| `nome_informado` | TEXT | sim |  |  | N2 | Nome digitado quando não há cadastro confirmado. |
+| `numero_usp_informado` | TEXT | sim |  |  | N2 | Nº USP digitado ou declarado. |
+| `periodo_letivo_id` | TEXT | sim |  | FK → ins_periodos_letivos.id | N0 | Semestre de referência do pedido. |
+| `janela_id` | TEXT | sim |  | FK → ins_janelas.id | N0 | Janela em que o pedido foi aceito; NULL em serviço contínuo e em pedido migrado sem janela conhecida. |
+| `recebido_em` | TEXT | não |  |  | N1 | Instante do servidor no recebimento (prazo conferido uma vez com ele, SOL-R04); nunca reescrito. |
+| `estado_codigo` | TEXT | não |  | FK → sol_estados.codigo | N1 | Estado atual (chave composta com o tipo). |
+| `estado_alterado_em` | TEXT | não |  |  | N1 | Última mudança de estado (UTC). |
+| `encerrado_em` | TEXT | sim |  |  | N1 | Último encerramento; NULL enquanto aberto. O histórico de encerramentos fica em sol_eventos. |
+| `declaracao_versao` | TEXT | sim |  |  | N0 | Versão do texto de ciência aceito (o texto muda por semestre no trancamento parcial). |
+| `declaracao_aceita_em` | TEXT | sim |  |  | N1 | Aceite da declaração (UTC). |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `protocolo`: `protocolo IS NULL OR (length(protocolo) = 15 AND protocolo GLOB '???-?????-?????' AND protocolo NOT GLOB '*[^A-Z0-9-]*')`
+- `chave_envio`: `length(chave_envio) BETWEEN 8 AND 64`
+- `origem`: `origem IN ('PORTAL', 'MIGRACAO')`
+- `email_envio`: `length(email_envio) BETWEEN 6 AND 254 AND email_envio = lower(email_envio)`
+- `identificacao_estado`: `identificacao_estado IN ('CONFIRMADA', 'PENDENTE', 'REJEITADA')`
+- `nome_informado`: `nome_informado IS NULL OR length(nome_informado) BETWEEN 1 AND 500`
+- `numero_usp_informado`: `numero_usp_informado IS NULL OR (length(numero_usp_informado) BETWEEN 1 AND 15 AND numero_usp_informado NOT GLOB '*[^0-9]*')`
+- `recebido_em`: `recebido_em GLOB '????-??-??T??:??:??.???Z'`
+- `estado_alterado_em`: `estado_alterado_em GLOB '????-??-??T??:??:??.???Z'`
+- `encerrado_em`: `encerrado_em IS NULL OR encerrado_em GLOB '????-??-??T??:??:??.???Z'`
+- `declaracao_versao`: `declaracao_versao IS NULL OR length(declaracao_versao) BETWEEN 3 AND 60`
+- `declaracao_aceita_em`: `declaracao_aceita_em IS NULL OR declaracao_aceita_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `UNIQUE (id, tipo_codigo)`
+- tabela: `FOREIGN KEY (tipo_codigo, estado_codigo) REFERENCES sol_estados (tipo_codigo, codigo)`
+- tabela: `CHECK ((identificacao_estado = 'CONFIRMADA') = (solicitante_pessoa_id IS NOT NULL) OR identificacao_estado = 'REJEITADA')`
+- tabela: `CHECK ((identificacao_estado = 'PENDENTE') = (identificacao_motivo_codigo IS NOT NULL))`
+- tabela: `CHECK (pessoa_provavel_id IS NULL OR identificacao_estado = 'PENDENTE')`
+- tabela: `CHECK (identificacao_estado = 'CONFIRMADA' OR nome_informado IS NOT NULL OR pessoa_provavel_id IS NOT NULL OR origem = 'MIGRACAO')`
+- tabela: `CHECK ((declaracao_versao IS NULL) = (declaracao_aceita_em IS NULL))`
+- tabela: `CHECK (origem = 'MIGRACAO' OR identidade_id IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (tipo_codigo, estado_codigo) | sol_estados (tipo_codigo, codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (janela_id) | ins_janelas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (periodo_letivo_id) | ins_periodos_letivos (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (pessoa_provavel_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (identificacao_motivo_codigo) | sol_motivos_identificacao (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (solicitante_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (identidade_id) | ace_identidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (tipo_codigo) | sol_tipos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `sol_solicitacoes_fila` | não | tipo_codigo, estado_codigo, recebido_em | — | Filas da equipe por tipo e estado, em ordem de chegada; chave estrangeira composta. |
+| `sol_solicitacoes_solicitante` | não | solicitante_pessoa_id, tipo_codigo | — | Pedidos de uma pessoa; chave estrangeira. |
+| `sol_solicitacoes_identidade` | não | identidade_id, tipo_codigo | — | Meus pedidos (pela conta, inclusive pendentes); chave estrangeira. |
+| `sol_solicitacoes_identificacao` | não | identificacao_estado, recebido_em | identificacao_estado = 'PENDENTE' | Fila de identificação do módulo Pessoas. |
+| `sol_solicitacoes_periodo` | não | periodo_letivo_id | — | Chave estrangeira; pedidos de um semestre. |
+| `sol_solicitacoes_janela` | não | janela_id | janela_id IS NOT NULL | Chave estrangeira. |
+| `sol_solicitacoes_motivo` | não | identificacao_motivo_codigo | identificacao_motivo_codigo IS NOT NULL | Chave estrangeira. |
+| `sol_solicitacoes_pessoa_provavel` | não | pessoa_provavel_id | pessoa_provavel_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: SOL-R03, SOL-R04. Decisões pendentes e lacunas citadas: DP-11.
+
+### sol_eventos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Solicitações |
+| Módulo | sol |
+| Finalidade | Linha do tempo de negócio de cada pedido (recebido, corrigido, identificado, concluído, reaberto, aviso enviado). Diferente da auditoria: é lida pela equipe e, no que for visível, pelo aluno; a auditoria é restrita. Liga-se ao evento de auditoria pelo execucao_id. |
+| Classe | N1 |
+| Retenção | A mesma do pedido. |
+| Origem | Aba EVENTOS de PEDIDOS_COLACAO; colunas Data de Conclusão e E-mail Enviado dos demais tipos (que guardam só o último valor). |
+| Consumidores | Meus pedidos, tela do pedido na equipe, relatórios. |
+| Atualização | Só inserção, no mesmo batch da mudança. |
+| Exclusão | Nunca. |
+| Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (tipo_codigo, estado_anterior_codigo), (tipo_codigo, estado_novo_codigo): sol_estados é tabela de referência cujas linhas nunca são apagadas e nenhuma consulta filtra a linha do tempo por estado; o índice só custaria uma escrita a mais em cada evento. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N1 | Sequencial. |
+| `solicitacao_id` | TEXT | não |  | FK → sol_solicitacoes.id | N1 | Pedido. |
+| `tipo_codigo` | TEXT | não |  | FK → sol_estados.tipo_codigo, sol_solicitacoes.tipo_codigo | N0 | Tipo do pedido (repetido para a chave estrangeira composta dos estados). |
+| `tipo_evento_codigo` | TEXT | não |  | FK → sol_tipos_evento.codigo | N0 | O que aconteceu. |
+| `ocorrido_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+| `estado_anterior_codigo` | TEXT | sim |  | FK → sol_estados.codigo | N1 | Estado antes, quando o evento muda o estado. |
+| `estado_novo_codigo` | TEXT | sim |  | FK → sol_estados.codigo | N1 | Estado depois. |
+| `versao_solicitacao` | INTEGER | não |  |  | N1 | Versão do pedido depois do evento. |
+| `ator_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem agiu (NULL = o próprio solicitante sem cadastro, rotina ou migração). |
+| `execucao_id` | TEXT | sim |  | FK → aud_eventos.execucao_id | N1 | Evento de auditoria da mesma operação; NULL em histórico migrado. |
+| `visivel_titular` | INTEGER | não |  |  | N0 | 1 = aparece em Meus pedidos. |
+| `detalhe` | TEXT | sim |  |  | N1 | Complemento sem dado pessoal (ex.: nomes dos campos corrigidos, como no legado). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `ocorrido_em`: `ocorrido_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao_solicitacao`: `typeof(versao_solicitacao) = 'integer' AND versao_solicitacao >= 1`
+- `visivel_titular`: `visivel_titular IN (0, 1)`
+- `detalhe`: `detalhe IS NULL OR length(detalhe) <= 500`
+- tabela: `FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)`
+- tabela: `FOREIGN KEY (tipo_codigo, estado_anterior_codigo) REFERENCES sol_estados (tipo_codigo, codigo)`
+- tabela: `FOREIGN KEY (tipo_codigo, estado_novo_codigo) REFERENCES sol_estados (tipo_codigo, codigo)`
+- tabela: `CHECK (estado_anterior_codigo IS NULL OR estado_novo_codigo IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (tipo_codigo, estado_novo_codigo) | sol_estados (tipo_codigo, codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (tipo_codigo, estado_anterior_codigo) | sol_estados (tipo_codigo, codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (solicitacao_id, tipo_codigo) | sol_solicitacoes (id, tipo_codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (execucao_id) | aud_eventos (execucao_id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (ator_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (tipo_evento_codigo) | sol_tipos_evento (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `sol_eventos_solicitacao` | não | solicitacao_id, tipo_codigo, id | — | Chave estrangeira composta; linha do tempo de um pedido (a consulta informa o tipo, que o serviço sempre conhece). |
+| `sol_eventos_tipo_evento` | não | tipo_evento_codigo | — | Chave estrangeira. |
+| `sol_eventos_ator` | não | ator_pessoa_id | ator_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `sol_eventos_execucao` | não | execucao_id | execucao_id IS NOT NULL | Chave estrangeira. |
+
+### sol_decisoes_identificacao
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Solicitações |
+| Módulo | sol |
+| Finalidade | Decisões da equipe sobre pedidos com identificação pendente: vincular a pessoa existente (com ou sem troca de e-mail), criar a pessoa, rejeitar com motivo ou marcar duplicidade. Mantém o histórico de decisões; a situação atual fica em sol_solicitacoes. |
+| Classe | N2 |
+| Retenção | A mesma do pedido. |
+| Origem | Aba DECISOES_CADASTRO de PEDIDOS_COLACAO (Decisão APROVADO/REJEITADO/DUPLICIDADE e Ação VINCULADO/CRIADO/REJEITADO, Motivo, Quem), gravada pelo Gerenciador de Pessoas 1.5. |
+| Consumidores | Encaminhamento da colação, Meus pedidos (motivo da rejeição, COL-R13), aviso de rejeição. |
+| Atualização | Só inserção, pela operação SOL.IDENTIFICACAO.DECIDIR, conferindo a versão do pedido mostrada à equipe. |
+| Exclusão | Nunca. |
+| Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4). |
+| `solicitacao_id` | TEXT | não |  | FK → sol_solicitacoes.id | N1 | Pedido decidido. |
+| `decisao` | TEXT | não |  |  | N1 | VINCULADA = APROVADO + VINCULADO no legado; PESSOA_CRIADA = APROVADO + CRIADO. |
+| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa vinculada ou criada; na duplicidade, a pessoa que já tinha o pedido. |
+| `email_anterior` | TEXT | sim |  |  | N2 | E-mail principal anterior, quando a decisão troca o e-mail (D7 do plano da colação). |
+| `email_novo` | TEXT | sim |  |  | N2 | E-mail principal novo. |
+| `motivo` | TEXT | sim |  |  | N2 | Motivo escrito pela equipe; obrigatório na rejeição e mostrado ao aluno. |
+| `versao_solicitacao` | INTEGER | não |  |  | N1 | Versão do pedido que a equipe viu. |
+| `origem` | TEXT | não |  |  | N1 | MIGRACAO = linha de DECISOES_CADASTRO do legado. |
+| `decidida_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+| `decidida_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem decidiu. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `decisao`: `decisao IN ('VINCULADA', 'PESSOA_CRIADA', 'REJEITADA', 'DUPLICIDADE')`
+- `email_anterior`: `email_anterior IS NULL OR length(email_anterior) <= 254`
+- `email_novo`: `email_novo IS NULL OR length(email_novo) <= 254`
+- `motivo`: `motivo IS NULL OR length(motivo) BETWEEN 3 AND 300`
+- `versao_solicitacao`: `typeof(versao_solicitacao) = 'integer' AND versao_solicitacao >= 1`
+- `origem`: `origem IN ('EQUIPE', 'MIGRACAO')`
+- `decidida_em`: `decidida_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `CHECK (decisao = 'REJEITADA' OR pessoa_id IS NOT NULL)`
+- tabela: `CHECK (decisao <> 'REJEITADA' OR motivo IS NOT NULL)`
+- tabela: `CHECK ((email_anterior IS NULL) = (email_novo IS NULL))`
+- tabela: `CHECK (origem = 'MIGRACAO' OR decidida_por_pessoa_id IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (decidida_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (solicitacao_id) | sol_solicitacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `sol_decisoes_identificacao_solicitacao` | não | solicitacao_id, decidida_em | — | Chave estrangeira; última decisão de um pedido. |
+| `sol_decisoes_identificacao_pessoa` | não | pessoa_id | pessoa_id IS NOT NULL | Chave estrangeira. |
+| `sol_decisoes_identificacao_autor` | não | decidida_por_pessoa_id | decidida_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: COL-R13. Decisões pendentes e lacunas citadas: —.
+
+### sol_campos_texto
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Solicitações |
+| Módulo | sol |
+| Finalidade | Quais textos livres do aluno ficam em sol_textos_restritos. Tabela de referência para que um tipo de pedido novo acrescente o seu campo por linha, sem reconstruir a tabela dos textos. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Campos de texto livre dos formulários do legado (justificativa, observações, divergência apontada). |
+| Consumidores | sol_textos_restritos, telas dos módulos. |
+| Atualização | Migration de dados de referência do módulo que precisa do campo. |
+| Exclusão | Nunca; campo em desuso fica com ativo = 0. |
+| Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
+| Referenciada por | sol_textos_restritos (campo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do campo. |
+| `descricao` | TEXT | não |  |  | N0 | O que o aluno escreve nele. |
+| `classe` | TEXT | não |  |  | N0 | Classe do conteúdo (texto que pode trazer saúde é N3). |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não recebe texto novo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `descricao`: `length(descricao) BETWEEN 10 AND 300`
+- `classe`: `classe IN ('N2', 'N3')`
+- `ativo`: `ativo IN (0, 1)`
+
+### sol_textos_restritos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Solicitações |
+| Módulo | sol |
+| Finalidade | Textos livres escritos pelo aluno (justificativa, observações, divergência apontada), separados do resto do pedido porque podem conter dado sensível (saúde). Cada correção cria nova revisão; a anterior fica. |
+| Classe | N3 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). |
+| Origem | Justificativa (trancamentos), Observações (exclusão, coluna P; habilitação, coluna J; colação, Observações do Aluno), divergência apontada (colação 2.0). Até 4.000 caracteres; texto maior é recusado, não cortado (SOL-R09). |
+| Consumidores | Tela do pedido na equipe (leitura sempre auditada), Meus pedidos (o próprio aluno). |
+| Atualização | Só inserção de nova revisão, no envio ou na correção do aluno. |
+| Exclusão | Pelo expurgo aprovado em DP-11. |
+| Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id | N1 | Pedido. |
+| `campo` | TEXT | não |  | PK; FK → sol_campos_texto.codigo | N0 | Qual texto. |
+| `revisao` | INTEGER | não |  | PK | N1 | 1 no envio; cresce a cada correção. |
+| `texto` | TEXT | não |  |  | N3 | Texto do aluno. |
+| `registrado_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `revisao`: `typeof(revisao) = 'integer' AND revisao >= 1`
+- `texto`: `length(texto) BETWEEN 1 AND 4000`
+- `registrado_em`: `registrado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `PRIMARY KEY (solicitacao_id, campo, revisao)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (campo) | sol_campos_texto (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (solicitacao_id) | sol_solicitacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `sol_textos_restritos_campo` | não | campo | — | Chave estrangeira. |
+
+Regras citadas: SOL-R09. Decisões pendentes e lacunas citadas: DP-11.
+
+### sol_notas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Solicitações |
+| Módulo | sol |
+| Finalidade | Notas da equipe sobre um pedido, só acrescentadas, com autor. Separa o que hoje divide a mesma célula com o aluno (coluna J da Abertura de Habilitações, HAB-R07). |
+| Classe | N2 |
+| Retenção | A mesma do pedido. |
+| Origem | Coluna J da Abertura de Habilitações (texto do aluno e da equipe juntos: na migração vira uma nota de origem MIGRACAO, sem tentar separar autores). |
+| Consumidores | Tela do pedido na equipe; Meus pedidos, só notas marcadas como visíveis. |
+| Atualização | Só inserção (operação de cada módulo, ex.: HAB.NOTA.ACRESCENTAR). |
+| Exclusão | Nunca. |
+| Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N1 | Sequencial. |
+| `solicitacao_id` | TEXT | não |  | FK → sol_solicitacoes.id | N1 | Pedido. |
+| `texto` | TEXT | não |  |  | N2 | Texto da nota. |
+| `autor_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem escreveu; NULL só em nota migrada. |
+| `origem` | TEXT | não |  |  | N1 | MIGRACAO = texto de célula do legado. |
+| `visivel_titular` | INTEGER | não | 0 |  | N0 | 1 = o aluno vê em Meus pedidos. |
+| `registrada_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `texto`: `length(texto) BETWEEN 1 AND 4000`
+- `origem`: `origem IN ('EQUIPE', 'MIGRACAO')`
+- `visivel_titular`: `visivel_titular IN (0, 1)`
+- `registrada_em`: `registrada_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `CHECK (origem = 'MIGRACAO' OR autor_pessoa_id IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (autor_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (solicitacao_id) | sol_solicitacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `sol_notas_solicitacao` | não | solicitacao_id, id | — | Chave estrangeira; notas de um pedido. |
+| `sol_notas_autor` | não | autor_pessoa_id | autor_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: HAB-R07. Decisões pendentes e lacunas citadas: —.
+
+### sol_notificacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Solicitações |
+| Módulo | sol |
+| Finalidade | Ligação entre um pedido e as mensagens enviadas sobre ele (recibo, aviso de conclusão, aviso de rejeição), com a finalidade de negócio. Substitui a coluna "E-mail Enviado" e a reserva "ENVIANDO…" do legado. |
+| Classe | N1 |
+| Retenção | A mesma do pedido. |
+| Origem | Coluna E-mail Enviado (Trancamento Total, Abertura de Habilitações); recibo da colação 2.0. |
+| Consumidores | Tela do pedido (já avisado?), regra de confirmação antes de avisar de novo (HAB-R06, TRT-R07), reenvio de recibo (INT-R04). |
+| Atualização | Só inserção, junto com a criação da mensagem. |
+| Exclusão | Nunca. |
+| Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id | N1 | Pedido. |
+| `mensagem_id` | TEXT | não |  | PK; FK → int_mensagens.id; única | N1 | Mensagem (pertence a um único pedido). |
+| `finalidade` | TEXT | não |  |  | N0 | Para que serviu. |
+| `criada_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `finalidade`: `finalidade IN ('RECIBO', 'AVISO_CONCLUSAO', 'AVISO_REJEICAO', 'AVISO')`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `PRIMARY KEY (solicitacao_id, mensagem_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (mensagem_id) | int_mensagens (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+| (solicitacao_id) | sol_solicitacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: HAB-R06, INT-R04, TRT-R07. Decisões pendentes e lacunas citadas: —.
+
+### Visão sol_vw_pendencias
+
+Pendências da equipe por tipo e estado: o critério único (DP-14). Visões: suporte no D1 a confirmar no pacote P1 (sem suporte, a mesma consulta fica no repositório do módulo sol).
+
+## 10_ec.sql
+
+Futura migration: `0010_ec_estrutura_curricular.sql`. Linhas de referência semeadas: ace_operacoes (9), ace_perfil_operacoes (10), ace_perfis (2).
+
+### ec_disciplinas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Registro único de disciplinas (do IP, do IP para outros cursos, de outras unidades para o IP e externas). Todo módulo que cita disciplina guarda disciplina_id, não o código (EC-R01). |
+| Classe | N0 (observacao_interna é N1) |
+| Retenção | Permanente; disciplina nunca é apagada (Excluída e Substituída são situações). |
+| Origem | Aba DISCIPLINAS da planilha DISCIPLINAS (Estrutura 1.12.0, decisões de 15/10/2026), que consolida as abas Disciplinas e "Disciplinas para outros cursos" da ESTRUTURA_CURRICULAR. O id "disc_" + UUID é preservado. |
+| Consumidores | exc_itens, trp_itens, rc_disciplinas_regra, gh_linhas, ec_ofertas, ec_requisitos, formulários (busca por código). |
+| Atualização | Importação do Júpiter (EC.IMPORTACAO.APLICAR) para os campos do Júpiter; EC.DISCIPLINA.SALVAR para os campos próprios da base; troca de código por EC.DISCIPLINA.TROCAR_CODIGO (EC-R03). |
+| Exclusão | Nunca. |
+| Migration | 0010_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | ec_ajustes_disciplina (disciplina_id), ec_alteracoes_importacao (disciplina_id), ec_codigos_anteriores (disciplina_id), ec_disciplinas (substituida_por_id), ec_ofertas (disciplina_id), ec_requisitos (requisito_disciplina_id), ec_requisitos (disciplina_id), exc_itens (disciplina_id), gh_linhas (disciplina_id), rc_disciplinas_regra (disciplina_id), trp_itens (disciplina_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | "disc_" + UUID, gerado uma vez, nunca muda nem é reaproveitado (EC-R01). |
+| `codigo` | TEXT | não |  |  | N0 | Código em uso no Júpiter (ex.: PSA0101). Único entre as não substituídas (EC-R02). |
+| `versao_jupiter` | INTEGER | sim |  |  | N0 | Versão da disciplina no Júpiter (número entre parênteses no PDF). |
+| `nome` | TEXT | não |  |  | N0 | Nome no Júpiter. |
+| `universo` | TEXT | não |  |  | N0 | Relação da disciplina com o IP (DICIONARIO da base). |
+| `uso_grade` | INTEGER (gerada) | sim |  |  | N0 | Calculado pelo universo: só EXTERNA fica fora da grade horária (EC-R04). |
+| `unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Unidade da USP que oferece a disciplina (unidade_sigla do legado); NULL = não informada. |
+| `departamento_tipo` | TEXT | sim |  |  | N0 | Coluna departamento do legado: PSA/PSC/PSE/PST (DEPARTAMENTO), Interdepartamental ou Outra unidade. |
+| `departamento_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Departamento, quando departamento_tipo = DEPARTAMENTO. |
+| `prefixo` | TEXT | sim |  |  | N0 | Prefixo do código, como veio do Júpiter. |
+| `creditos_aula` | INTEGER | sim |  |  | N0 | Créditos-aula; NULL = não informado (zero não é vazio, EC-R13). |
+| `creditos_trabalho` | INTEGER | sim |  |  | N0 | Créditos-trabalho. |
+| `creditos_total` | INTEGER | sim |  |  | N0 | Total de créditos, como veio do Júpiter. |
+| `ch_total` | INTEGER | sim |  |  | N0 | Horas no semestre (15 h por crédito-aula + 30 h por crédito-trabalho, EC-R05), como veio ou calculado na inclusão. |
+| `ce_estagio` | INTEGER | sim |  |  | N0 | Carga de estágio (horas presumidas, L-14). |
+| `cp_praticas` | INTEGER | sim |  |  | N0 | Carga de práticas (horas presumidas, L-14). |
+| `ext_extensao` | INTEGER | sim |  |  | N0 | Carga de extensão (horas presumidas, L-14). |
+| `atpa` | INTEGER | sim |  |  | N0 | ATPA (horas presumidas, L-14). |
+| `semestre_oferecimento` | TEXT | sim |  |  | N0 | Semestre do ano pelo período ideal (EC-R07), calculado na importação. |
+| `na_estrutura_atual` | INTEGER | não | 0 |  | N0 | 1 = veio na última importação do Júpiter. |
+| `selecionada_para_grade` | INTEGER | não | 0 |  | N0 | "Adicionada à grade horária" (antes "Selecionada para a grade"). |
+| `unidade_atendida_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Só IP_PARA_OUTRAS: unidade para a qual é ministrada. |
+| `curso_atendido` | TEXT | sim |  |  | N0 | Só IP_PARA_OUTRAS: curso da outra unidade (texto; cursos de outras unidades não são cadastrados). |
+| `modalidade` | TEXT | sim |  |  | N0 | Teórica ou Prática (coluna Modalidade da grade); NULL = não informada. |
+| `observacao_grade` | TEXT | sim |  |  | N0 | Vai para a grade das secretarias junto do nome. |
+| `observacao_interna` | TEXT | sim |  |  | N1 | Só para a equipe; nunca vai a secretarias nem alunos (EC-R08). |
+| `situacao` | TEXT | não |  |  | N0 | Situação na base (DICIONARIO do legado). |
+| `substituida_por_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina que substituiu esta (troca de código tratada como disciplina nova). |
+| `ativacao_jupiter` | TEXT | sim |  |  | N0 | Ativação no Júpiter, no formato de origem (L-18). |
+| `desativacao_jupiter` | TEXT | sim |  |  | N0 | Desativação no Júpiter, no formato de origem (L-18). |
+| `link_jupiter` | TEXT | sim |  |  | N0 | Página pública da disciplina no Júpiter. |
+| `origem_registro` | TEXT | sim |  |  | N0 | De onde a disciplina veio (ex.: Lista de disciplinas por unidade (Júpiter), Cadastro manual); domínio a levantar (L-13). |
+| `criada_em` | TEXT | não |  |  | N0 | Criação (UTC). |
+| `criada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem criou; NULL na importação automática e na migração. |
+| `atualizada_em` | TEXT | não |  |  | N0 | Última alteração (UTC). |
+| `atualizada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem alterou por último. |
+| `versao` | INTEGER | não | 1 |  | N0 | A "revisao" do legado: um app que vai gravar confere se ainda é a que leu. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 41 AND id GLOB 'disc_*' AND substr(id, 6) NOT GLOB '*[^0-9a-f-]*'`
+- `codigo`: `length(codigo) BETWEEN 3 AND 12 AND codigo NOT GLOB '*[^A-Z0-9]*'`
+- `versao_jupiter`: `versao_jupiter IS NULL OR (typeof(versao_jupiter) = 'integer' AND versao_jupiter >= 0)`
+- `nome`: `length(nome) BETWEEN 2 AND 300`
+- `universo`: `universo IN ('IP', 'IP_PARA_OUTRAS', 'OUTRA_PARA_IP', 'EXTERNA')`
+- `departamento_tipo`: `departamento_tipo IS NULL OR departamento_tipo IN ('DEPARTAMENTO', 'INTERDEPARTAMENTAL', 'OUTRA_UNIDADE')`
+- `prefixo`: `prefixo IS NULL OR length(prefixo) BETWEEN 1 AND 10`
+- `creditos_aula`: `creditos_aula IS NULL OR (typeof(creditos_aula) = 'integer' AND creditos_aula >= 0)`
+- `creditos_trabalho`: `creditos_trabalho IS NULL OR (typeof(creditos_trabalho) = 'integer' AND creditos_trabalho >= 0)`
+- `creditos_total`: `creditos_total IS NULL OR (typeof(creditos_total) = 'integer' AND creditos_total >= 0)`
+- `ch_total`: `ch_total IS NULL OR (typeof(ch_total) = 'integer' AND ch_total >= 0)`
+- `ce_estagio`: `ce_estagio IS NULL OR (typeof(ce_estagio) = 'integer' AND ce_estagio >= 0)`
+- `cp_praticas`: `cp_praticas IS NULL OR (typeof(cp_praticas) = 'integer' AND cp_praticas >= 0)`
+- `ext_extensao`: `ext_extensao IS NULL OR (typeof(ext_extensao) = 'integer' AND ext_extensao >= 0)`
+- `atpa`: `atpa IS NULL OR (typeof(atpa) = 'integer' AND atpa >= 0)`
+- `semestre_oferecimento`: `semestre_oferecimento IS NULL OR semestre_oferecimento IN ('PRIMEIRO', 'SEGUNDO', 'AMBOS')`
+- `na_estrutura_atual`: `na_estrutura_atual IN (0, 1)`
+- `selecionada_para_grade`: `selecionada_para_grade IN (0, 1)`
+- `curso_atendido`: `curso_atendido IS NULL OR length(curso_atendido) <= 200`
+- `modalidade`: `modalidade IS NULL OR modalidade IN ('TEORICA', 'PRATICA')`
+- `observacao_grade`: `observacao_grade IS NULL OR length(observacao_grade) <= 2000`
+- `observacao_interna`: `observacao_interna IS NULL OR length(observacao_interna) <= 2000`
+- `situacao`: `situacao IN ('ATIVA', 'FORA_DA_ESTRUTURA_ATUAL', 'EXCLUIDA', 'SUBSTITUIDA')`
+- `substituida_por_id`: `substituida_por_id IS NULL OR substituida_por_id <> id`
+- `ativacao_jupiter`: `ativacao_jupiter IS NULL OR length(ativacao_jupiter) <= 20`
+- `desativacao_jupiter`: `desativacao_jupiter IS NULL OR length(desativacao_jupiter) <= 20`
+- `link_jupiter`: `link_jupiter IS NULL OR (link_jupiter GLOB 'https://*' AND length(link_jupiter) <= 500)`
+- `origem_registro`: `origem_registro IS NULL OR length(origem_registro) <= 120`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+- `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK ((situacao = 'SUBSTITUIDA') = (substituida_por_id IS NOT NULL))`
+- tabela: `CHECK (departamento_tipo = 'DEPARTAMENTO' OR departamento_id IS NULL)`
+- tabela: `CHECK (universo = 'IP_PARA_OUTRAS' OR (unidade_atendida_id IS NULL AND curso_atendido IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (atualizada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (criada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (substituida_por_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (unidade_atendida_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (departamento_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_disciplinas_codigo` | sim | codigo | situacao <> 'SUBSTITUIDA' | Código único entre as não substituídas (EC-R02). |
+| `ec_disciplinas_codigo_todos` | não | codigo | — | Busca pelo código, inclusive de substituídas. |
+| `ec_disciplinas_substituida` | não | substituida_por_id | substituida_por_id IS NOT NULL | Chave estrangeira; cadeia de substituições. |
+| `ec_disciplinas_departamento` | não | departamento_id | departamento_id IS NOT NULL | Chave estrangeira; disciplinas de um departamento (grade). |
+| `ec_disciplinas_unidade` | não | unidade_id | unidade_id IS NOT NULL | Chave estrangeira. |
+| `ec_disciplinas_unidade_atendida` | não | unidade_atendida_id | unidade_atendida_id IS NOT NULL | Chave estrangeira. |
+| `ec_disciplinas_criada_por` | não | criada_por_pessoa_id | criada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `ec_disciplinas_atualizada_por` | não | atualizada_por_pessoa_id | atualizada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: EC-R01, EC-R02, EC-R03, EC-R04, EC-R05, EC-R07, EC-R08, EC-R13. Decisões pendentes e lacunas citadas: L-13, L-14, L-18.
+
+### ec_codigos_anteriores
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Códigos que a mesma disciplina já teve. Permite que os formulários aceitem o código antigo e o transformem no atual (EXC-R04). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Coluna codigos_anteriores de DISCIPLINAS (lista separada por vírgula, normalizada em linhas). |
+| Consumidores | Formulários (troca de código antigo pelo atual), análise de histórico. |
+| Atualização | EC.DISCIPLINA.TROCAR_CODIGO, quando a troca é "mesma disciplina". |
+| Exclusão | Nunca. |
+| Migration | 0010_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `disciplina_id` | TEXT | não |  | PK; FK → ec_disciplinas.id | N0 | Disciplina. |
+| `codigo` | TEXT | não |  | PK | N0 | Código antigo. |
+| `registrado_em` | TEXT | não |  |  | N0 | Quando passou a ser antigo (na migração, o instante da migração). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 12 AND codigo NOT GLOB '*[^A-Z0-9]*'`
+- `registrado_em`: `registrado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `PRIMARY KEY (disciplina_id, codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (disciplina_id) | ec_disciplinas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_codigos_anteriores_codigo` | não | codigo | — | Busca do código antigo; não é único (o mesmo código em duas disciplinas não é resolvido sozinho). |
+
+Regras citadas: EXC-R04. Decisões pendentes e lacunas citadas: —.
+
+### ec_curriculos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Currículos (estruturas curriculares) importados do Júpiter, um por habilitação e cadastro, com as cargas exigidas. |
+| Classe | N0 |
+| Retenção | Permanente; currículo substituído fica com vigente = 0. |
+| Origem | Aba Currículos da ESTRUTURA_CURRICULAR (código de 12 dígitos = curso 5 + habilitação 4 + ano e semestre de cadastro 3, EC-R12). |
+| Consumidores | ec_ofertas, ec_requisitos, rc_conjuntos, análise de histórico, contagem de créditos. |
+| Atualização | Só pela importação (EC.IMPORTACAO.APLICAR). |
+| Exclusão | Nunca. |
+| Migration | 0010_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | ec_alteracoes_importacao (curriculo_codigo), ec_importacao_curriculos (curriculo_codigo), ec_ofertas (curriculo_codigo), ec_requisitos (curriculo_codigo), rc_conjuntos (curriculo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do currículo no Júpiter (12 dígitos). |
+| `curso_id` | TEXT | não |  | FK → ins_cursos.id | N0 | Curso (5 primeiros dígitos). |
+| `habilitacao_id` | TEXT | não |  | FK → ins_habilitacoes.id | N0 | Habilitação (dígitos 6 a 9). |
+| `cadastro_codigo` | TEXT (gerada) | sim |  |  | N0 | Ano e semestre de cadastro (3 últimos dígitos, "Cadastrado em"). |
+| `situacao_jupiter` | TEXT | sim |  |  | N0 | Situação no Júpiter, como veio. |
+| `vigente` | INTEGER | não |  |  | N0 | "Na base atual": 1 = currículo em uso; 0 = substituído por estrutura mais nova da mesma habilitação. |
+| `aac_horas` | INTEGER | sim |  |  | N0 | Atividades Acadêmicas Complementares exigidas (h). |
+| `aac_percentual` | REAL | sim |  |  | N0 | Percentual informado ao lado da AAC. |
+| `ativacao` | TEXT | sim |  |  | N0 | Ativação, no formato de origem. |
+| `desativacao` | TEXT | sim |  |  | N0 | Desativação, no formato de origem. |
+| `duracao_ideal` | INTEGER | sim |  |  | N0 | Duração ideal (semestres). |
+| `duracao_minima` | INTEGER | sim |  |  | N0 | Duração mínima (semestres). |
+| `duracao_maxima` | INTEGER | sim |  |  | N0 | Duração máxima (semestres). |
+| `ch_aula_obrigatoria` | INTEGER | sim |  |  | N0 | Obrigatórias – aula (h). |
+| `ch_trabalho_obrigatoria` | INTEGER | sim |  |  | N0 | Obrigatórias – trabalho (h). |
+| `ch_obrigatoria` | INTEGER | sim |  |  | N0 | Obrigatórias – total (h). |
+| `ch_aula_eletiva` | INTEGER | sim |  |  | N0 | Eletivas – aula (h). |
+| `ch_trabalho_eletiva` | INTEGER | sim |  |  | N0 | Eletivas – trabalho (h). |
+| `ch_eletiva` | INTEGER | sim |  |  | N0 | Eletivas – total (h). |
+| `ch_aula_livre` | INTEGER | sim |  |  | N0 | Livres – aula (h). |
+| `ch_trabalho_livre` | INTEGER | sim |  |  | N0 | Livres – trabalho (h). |
+| `ch_livre` | INTEGER | sim |  |  | N0 | Livres – total (h). |
+| `ch_disciplinas` | INTEGER | sim |  |  | N0 | CH em disciplinas (h). |
+| `estagio_horas` | INTEGER | sim |  |  | N0 | Estágio (h). |
+| `aex_apolo_horas` | INTEGER | sim |  |  | N0 | Atividades extensionistas registradas no Apolo (h). |
+| `extensao_optativas_horas` | INTEGER | sim |  |  | N0 | Extensão em optativas (h). |
+| `ch_disciplinas_mais_aac` | INTEGER | sim |  |  | N0 | CH disciplinas + AAC (h). |
+| `extensao_total_horas` | INTEGER | sim |  |  | N0 | Extensão exigida (h). |
+| `extensao_percentual` | REAL | sim |  |  | N0 | Extensão exigida (%). |
+| `total_geral_horas` | INTEGER | sim |  |  | N0 | Total geral (h). |
+| `informacoes_especificas` | TEXT | sim |  |  | N0 | Texto descritivo da habilitação, do relatório em PDF. |
+| `atualizado_em` | TEXT | não |  |  | N0 | Última importação que mexeu no currículo (UTC). |
+| `info_pdf_em` | TEXT | sim |  |  | N0 | Quando as informações do PDF foram lidas (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) = 12 AND codigo NOT GLOB '*[^0-9]*'`
+- `situacao_jupiter`: `situacao_jupiter IS NULL OR length(situacao_jupiter) <= 60`
+- `vigente`: `vigente IN (0, 1)`
+- `aac_horas`: `aac_horas IS NULL OR (typeof(aac_horas) = 'integer' AND aac_horas >= 0)`
+- `aac_percentual`: `aac_percentual IS NULL OR aac_percentual >= 0`
+- `ativacao`: `ativacao IS NULL OR length(ativacao) <= 20`
+- `desativacao`: `desativacao IS NULL OR length(desativacao) <= 20`
+- `duracao_ideal`: `duracao_ideal IS NULL OR (typeof(duracao_ideal) = 'integer' AND duracao_ideal >= 1)`
+- `duracao_minima`: `duracao_minima IS NULL OR (typeof(duracao_minima) = 'integer' AND duracao_minima >= 1)`
+- `duracao_maxima`: `duracao_maxima IS NULL OR (typeof(duracao_maxima) = 'integer' AND duracao_maxima >= 1)`
+- `ch_aula_obrigatoria`: `ch_aula_obrigatoria IS NULL OR ch_aula_obrigatoria >= 0`
+- `ch_trabalho_obrigatoria`: `ch_trabalho_obrigatoria IS NULL OR ch_trabalho_obrigatoria >= 0`
+- `ch_obrigatoria`: `ch_obrigatoria IS NULL OR ch_obrigatoria >= 0`
+- `ch_aula_eletiva`: `ch_aula_eletiva IS NULL OR ch_aula_eletiva >= 0`
+- `ch_trabalho_eletiva`: `ch_trabalho_eletiva IS NULL OR ch_trabalho_eletiva >= 0`
+- `ch_eletiva`: `ch_eletiva IS NULL OR ch_eletiva >= 0`
+- `ch_aula_livre`: `ch_aula_livre IS NULL OR ch_aula_livre >= 0`
+- `ch_trabalho_livre`: `ch_trabalho_livre IS NULL OR ch_trabalho_livre >= 0`
+- `ch_livre`: `ch_livre IS NULL OR ch_livre >= 0`
+- `ch_disciplinas`: `ch_disciplinas IS NULL OR ch_disciplinas >= 0`
+- `estagio_horas`: `estagio_horas IS NULL OR estagio_horas >= 0`
+- `aex_apolo_horas`: `aex_apolo_horas IS NULL OR aex_apolo_horas >= 0`
+- `extensao_optativas_horas`: `extensao_optativas_horas IS NULL OR extensao_optativas_horas >= 0`
+- `ch_disciplinas_mais_aac`: `ch_disciplinas_mais_aac IS NULL OR ch_disciplinas_mais_aac >= 0`
+- `extensao_total_horas`: `extensao_total_horas IS NULL OR extensao_total_horas >= 0`
+- `extensao_percentual`: `extensao_percentual IS NULL OR extensao_percentual >= 0`
+- `total_geral_horas`: `total_geral_horas IS NULL OR total_geral_horas >= 0`
+- `informacoes_especificas`: `informacoes_especificas IS NULL OR length(informacoes_especificas) <= 20000`
+- `atualizado_em`: `atualizado_em GLOB '????-??-??T??:??:??.???Z'`
+- `info_pdf_em`: `info_pdf_em IS NULL OR info_pdf_em GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (habilitacao_id) | ins_habilitacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (curso_id) | ins_cursos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_curriculos_habilitacao` | não | habilitacao_id, vigente | — | Chave estrangeira; currículo vigente de uma habilitação. |
+| `ec_curriculos_curso` | não | curso_id | — | Chave estrangeira. |
+
+Regras citadas: EC-R12. Decisões pendentes e lacunas citadas: —.
+
+### ec_ofertas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Disciplina em um currículo: tipo (obrigatória, eletiva, livre) e período ideal naquela habilitação. |
+| Classe | N0 |
+| Retenção | Permanente (histórico do currículo). |
+| Origem | Aba "Disciplinas por habilitação" da ESTRUTURA_CURRICULAR e OFERTA_HABILITACAO da base DISCIPLINAS. |
+| Consumidores | Grade (tipo e semestre ideal principais, EC-R06), análise de histórico, formulários. |
+| Atualização | Só pela importação; correção manual fica em ec_ajustes_oferta. |
+| Exclusão | Pela importação, quando o Júpiter tira a disciplina do currículo (registrada em ec_alteracoes_importacao). |
+| Migration | 0010_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | ec_ajustes_oferta (curriculo_codigo, disciplina_id), ec_requisitos (curriculo_codigo, disciplina_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `curriculo_codigo` | TEXT | não |  | PK; FK → ec_curriculos.codigo | N0 | Currículo. |
+| `disciplina_id` | TEXT | não |  | PK; FK → ec_disciplinas.id | N0 | Disciplina. |
+| `tipo` | TEXT | não |  |  | N0 | Obrigatória, Optativa eletiva ou Optativa livre nesta habilitação. |
+| `periodo_ideal` | INTEGER | sim |  |  | N0 | Semestre do curso em que deve ser cursada. |
+| `semestre_oferecimento` | INTEGER (gerada) | sim |  |  | N0 | Pelo período ideal: ímpar = 1º semestre, par = 2º (EC-R07). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tipo`: `tipo IN ('OBRIGATORIA', 'ELETIVA', 'LIVRE')`
+- `periodo_ideal`: `periodo_ideal IS NULL OR (typeof(periodo_ideal) = 'integer' AND periodo_ideal BETWEEN 1 AND 20)`
+- tabela: `PRIMARY KEY (curriculo_codigo, disciplina_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (disciplina_id) | ec_disciplinas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (curriculo_codigo) | ec_curriculos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_ofertas_disciplina` | não | disciplina_id | — | Chave estrangeira; currículos em que a disciplina aparece. |
+
+Regras citadas: EC-R06, EC-R07. Decisões pendentes e lacunas citadas: —.
+
+### ec_ajustes_oferta
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Correções feitas pela equipe sobre a oferta do Júpiter (tipo e período), que sobrevivem às importações. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Coluna "Oferta ajustada" da aba "Ajustes manuais" (formato interno do legado, normalizado por currículo). |
+| Consumidores | ec_vw_ofertas_efetivas, grade. |
+| Atualização | EC.OFERTA.AJUSTAR, auditada. |
+| Exclusão | Por EC.OFERTA.AJUSTAR (voltar ao valor do Júpiter); o antes fica na auditoria. |
+| Migration | 0010_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `curriculo_codigo` | TEXT | não |  | PK; FK → ec_ofertas.curriculo_codigo | N0 | Currículo. |
+| `disciplina_id` | TEXT | não |  | PK; FK → ec_ofertas.disciplina_id | N0 | Disciplina. |
+| `tipo` | TEXT | sim |  |  | N0 | Tipo corrigido; NULL = vale o do Júpiter. |
+| `periodo_ideal` | INTEGER | sim |  |  | N0 | Período corrigido; NULL = vale o do Júpiter. |
+| `alterado_em` | TEXT | não |  |  | N0 | Instante (UTC). |
+| `alterado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem ajustou; NULL na migração. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tipo`: `tipo IS NULL OR tipo IN ('OBRIGATORIA', 'ELETIVA', 'LIVRE')`
+- `periodo_ideal`: `periodo_ideal IS NULL OR (typeof(periodo_ideal) = 'integer' AND periodo_ideal BETWEEN 1 AND 20)`
+- `alterado_em`: `alterado_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `PRIMARY KEY (curriculo_codigo, disciplina_id)`
+- tabela: `FOREIGN KEY (curriculo_codigo, disciplina_id) REFERENCES ec_ofertas (curriculo_codigo, disciplina_id)`
+- tabela: `CHECK (tipo IS NOT NULL OR periodo_ideal IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (curriculo_codigo, disciplina_id) | ec_ofertas (curriculo_codigo, disciplina_id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+| (alterado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_ajustes_oferta_autor` | não | alterado_por_pessoa_id | alterado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+### ec_ajustes_disciplina
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Correções da equipe sobre os campos do Júpiter de uma disciplina. Campo NULL = vale o do Júpiter (EC-R09). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba "Ajustes manuais" da ESTRUTURA_CURRICULAR (código ajustado, nome, departamento, créditos, cargas, versão, semestre de oferecimento). "Excluída" e "Adicionada à grade horária" viram situacao e selecionada_para_grade de ec_disciplinas. |
+| Consumidores | ec_vw_disciplinas_efetivas, grade, formulários. |
+| Atualização | EC.DISCIPLINA.AJUSTAR, auditada. |
+| Exclusão | Por EC.DISCIPLINA.AJUSTAR (voltar aos valores do Júpiter). |
+| Migration | 0010_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `disciplina_id` | TEXT | não |  | PK; FK → ec_disciplinas.id; única | N0 | Disciplina ajustada. |
+| `nome` | TEXT | sim |  |  | N0 | Nome ajustado. |
+| `departamento_tipo` | TEXT | sim |  |  | N0 | Departamento ajustado (tipo). |
+| `departamento_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Departamento ajustado. |
+| `creditos_aula` | INTEGER | sim |  |  | N0 | Créditos-aula ajustados. |
+| `creditos_trabalho` | INTEGER | sim |  |  | N0 | Créditos-trabalho ajustados. |
+| `ch_total` | INTEGER | sim |  |  | N0 | CH total ajustada (h). |
+| `ce_estagio` | INTEGER | sim |  |  | N0 | Estágio ajustado. |
+| `cp_praticas` | INTEGER | sim |  |  | N0 | Práticas ajustadas. |
+| `ext_extensao` | INTEGER | sim |  |  | N0 | Extensão ajustada. |
+| `atpa` | INTEGER | sim |  |  | N0 | ATPA ajustada. |
+| `versao_jupiter` | INTEGER | sim |  |  | N0 | Versão ajustada. |
+| `semestre_oferecimento` | TEXT | sim |  |  | N0 | Semestre de oferecimento escolhido no painel. |
+| `alterado_em` | TEXT | não |  |  | N0 | Instante (UTC). |
+| `alterado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem ajustou; NULL na migração. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `nome`: `nome IS NULL OR length(nome) BETWEEN 2 AND 300`
+- `departamento_tipo`: `departamento_tipo IS NULL OR departamento_tipo IN ('DEPARTAMENTO', 'INTERDEPARTAMENTAL', 'OUTRA_UNIDADE')`
+- `creditos_aula`: `creditos_aula IS NULL OR creditos_aula >= 0`
+- `creditos_trabalho`: `creditos_trabalho IS NULL OR creditos_trabalho >= 0`
+- `ch_total`: `ch_total IS NULL OR ch_total >= 0`
+- `ce_estagio`: `ce_estagio IS NULL OR ce_estagio >= 0`
+- `cp_praticas`: `cp_praticas IS NULL OR cp_praticas >= 0`
+- `ext_extensao`: `ext_extensao IS NULL OR ext_extensao >= 0`
+- `atpa`: `atpa IS NULL OR atpa >= 0`
+- `versao_jupiter`: `versao_jupiter IS NULL OR versao_jupiter >= 0`
+- `semestre_oferecimento`: `semestre_oferecimento IS NULL OR semestre_oferecimento IN ('PRIMEIRO', 'SEGUNDO', 'AMBOS')`
+- `alterado_em`: `alterado_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (departamento_tipo = 'DEPARTAMENTO' OR departamento_id IS NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (alterado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (departamento_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (disciplina_id) | ec_disciplinas (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_ajustes_disciplina_departamento` | não | departamento_id | departamento_id IS NOT NULL | Chave estrangeira. |
+| `ec_ajustes_disciplina_autor` | não | alterado_por_pessoa_id | alterado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: EC-R09. Decisões pendentes e lacunas citadas: —.
+
+### ec_requisitos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Requisitos de cada disciplina em cada currículo. Requisitos com o mesmo grupo são alternativos ("ou"); grupos diferentes valem todos ("e") (EC-R11). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba Requisitos da ESTRUTURA_CURRICULAR. |
+| Consumidores | Fichas de disciplina, formulários futuros. |
+| Atualização | Só pela importação. |
+| Exclusão | Pela importação. |
+| Migration | 0010_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
+| `curriculo_codigo` | TEXT | não |  | FK → ec_ofertas.curriculo_codigo, ec_curriculos.codigo | N0 | Currículo. |
+| `disciplina_id` | TEXT | não |  | FK → ec_ofertas.disciplina_id, ec_disciplinas.id | N0 | Disciplina que tem o requisito. |
+| `requisito_codigo` | TEXT | não |  |  | N0 | Código do requisito como veio do Júpiter. |
+| `requisito_disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina requisito, quando está na base ("Requisito na estrutura?" = Sim). |
+| `tipo_requisito` | TEXT | não |  |  | N0 | Como o Júpiter chama o vínculo (ex.: Requisito, Requisito fraco). |
+| `versao_requisito` | INTEGER | sim |  |  | N0 | Versão do requisito. |
+| `grupo` | INTEGER | sim |  |  | N0 | Grupo de alternativas; NULL = o arquivo não informou. |
+| `relacao` | TEXT | não |  |  | N0 | Único; "ou"; "e"; não informado (só CSV importado). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `requisito_codigo`: `length(requisito_codigo) BETWEEN 3 AND 12 AND requisito_codigo NOT GLOB '*[^A-Z0-9]*'`
+- `tipo_requisito`: `length(tipo_requisito) BETWEEN 3 AND 60`
+- `versao_requisito`: `versao_requisito IS NULL OR versao_requisito >= 0`
+- `grupo`: `grupo IS NULL OR (typeof(grupo) = 'integer' AND grupo >= 0)`
+- `relacao`: `relacao IN ('UNICO', 'OU', 'E', 'NAO_INFORMADO')`
+- tabela: `FOREIGN KEY (curriculo_codigo, disciplina_id) REFERENCES ec_ofertas (curriculo_codigo, disciplina_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (curriculo_codigo, disciplina_id) | ec_ofertas (curriculo_codigo, disciplina_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (requisito_disciplina_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (disciplina_id) | ec_disciplinas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (curriculo_codigo) | ec_curriculos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_requisitos_oferta` | não | curriculo_codigo, disciplina_id | — | Chave estrangeira; requisitos de uma oferta. |
+| `ec_requisitos_disciplina` | não | disciplina_id | — | Chave estrangeira. |
+| `ec_requisitos_requisito` | não | requisito_disciplina_id | requisito_disciplina_id IS NOT NULL | Chave estrangeira; de quem esta disciplina é requisito. |
+
+Regras citadas: EC-R11. Decisões pendentes e lacunas citadas: —.
+
+### ec_importacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Cada importação de arquivo do Júpiter (CSV ou PDF), com o resumo e a assinatura da prévia confirmada (EC-R10). |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Aba Importações da ESTRUTURA_CURRICULAR (id, data e hora, quem importou, arquivo, formato, leitura, modo, currículos, contagens, resumo). |
+| Consumidores | Histórico da estrutura, auditoria. |
+| Atualização | Inserção na confirmação da prévia; aplicação muda o estado. |
+| Exclusão | Nunca. |
+| Migration | 0010_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | ec_alteracoes_importacao (importacao_id), ec_importacao_curriculos (importacao_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID na plataforma; o do legado é preservado na migração). |
+| `realizada_em` | TEXT | não |  |  | N0 | Instante (UTC). |
+| `realizada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem importou; NULL só na migração se o e-mail do legado não for de nenhuma pessoa. |
+| `arquivo_nome` | TEXT | não |  |  | N0 | Nome do arquivo lido. |
+| `formato` | TEXT | não |  |  | N0 | Formato. |
+| `leitura` | TEXT | sim |  |  | N0 | Como o arquivo foi lido (coluna Leitura do legado). |
+| `modo` | TEXT | não |  |  | N0 | Completa: o arquivo definiu a estrutura; Complemento: o PDF só acrescentou o que o CSV não tem. |
+| `previa_assinatura` | TEXT | não |  |  | N0 | SHA-256 da prévia confirmada; aplicar exige a mesma prévia. |
+| `estado` | TEXT | não |  |  | N0 | Situação. |
+| `disciplinas` | INTEGER | não | 0 |  | N0 | Contagens do resumo. |
+| `novas` | INTEGER | não | 0 |  | N0 | Disciplinas novas. |
+| `alteradas` | INTEGER | não | 0 |  | N0 | Alteradas. |
+| `sairam` | INTEGER | não | 0 |  | N0 | Saíram da estrutura. |
+| `voltaram` | INTEGER | não | 0 |  | N0 | Voltaram. |
+| `ofertas_alteradas` | INTEGER | não | 0 |  | N0 | Ofertas alteradas. |
+| `requisitos` | INTEGER | não | 0 |  | N0 | Requisitos lidos. |
+| `avisos` | INTEGER | não | 0 |  | N0 | Avisos da leitura. |
+| `resumo` | TEXT | sim |  |  | N0 | Resumo legível. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) BETWEEN 8 AND 64`
+- `realizada_em`: `realizada_em GLOB '????-??-??T??:??:??.???Z'`
+- `arquivo_nome`: `length(arquivo_nome) BETWEEN 1 AND 255`
+- `formato`: `formato IN ('CSV', 'PDF')`
+- `leitura`: `leitura IS NULL OR length(leitura) <= 60`
+- `modo`: `modo IN ('COMPLETA', 'COMPLEMENTO')`
+- `previa_assinatura`: `length(previa_assinatura) = 64 AND previa_assinatura NOT GLOB '*[^0-9a-f]*'`
+- `estado`: `estado IN ('PREVIA_CONFIRMADA', 'APLICADA', 'DESCARTADA')`
+- `disciplinas`: `disciplinas >= 0`
+- `novas`: `novas >= 0`
+- `alteradas`: `alteradas >= 0`
+- `sairam`: `sairam >= 0`
+- `voltaram`: `voltaram >= 0`
+- `ofertas_alteradas`: `ofertas_alteradas >= 0`
+- `requisitos`: `requisitos >= 0`
+- `avisos`: `avisos >= 0`
+- `resumo`: `resumo IS NULL OR length(resumo) <= 4000`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (realizada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_importacoes_autor` | não | realizada_por_pessoa_id | realizada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: EC-R10. Decisões pendentes e lacunas citadas: —.
+
+### ec_importacao_curriculos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Currículos cobertos por uma importação (a coluna Currículos do legado, normalizada). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba Importações, coluna Currículos. |
+| Consumidores | Histórico da estrutura. |
+| Atualização | Só inserção. |
+| Exclusão | Nunca. |
+| Migration | 0010_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `importacao_id` | TEXT | não |  | PK; FK → ec_importacoes.id | N0 | Importação. |
+| `curriculo_codigo` | TEXT | não |  | PK; FK → ec_curriculos.codigo | N0 | Currículo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- tabela: `PRIMARY KEY (importacao_id, curriculo_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (curriculo_codigo) | ec_curriculos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (importacao_id) | ec_importacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_importacao_curriculos_curriculo` | não | curriculo_codigo | — | Chave estrangeira. |
+
+### ec_alteracoes_importacao
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | O que cada importação mudou, campo a campo. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba Alterações da ESTRUTURA_CURRICULAR (importação, data e hora, código, nome, o que mudou, habilitação, campo, antes, depois). |
+| Consumidores | Histórico da estrutura, conferência. |
+| Atualização | Só inserção, na aplicação da importação. |
+| Exclusão | Nunca. |
+| Migration | 0010_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
+| `importacao_id` | TEXT | não |  | FK → ec_importacoes.id | N0 | Importação. |
+| `disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina afetada (NULL em mudança só de currículo). |
+| `curriculo_codigo` | TEXT | sim |  | FK → ec_curriculos.codigo | N0 | Currículo afetado, quando a mudança é de oferta. |
+| `tipo` | TEXT | não |  |  | N0 | O que mudou (nova, alterada, saiu, voltou, oferta alterada). |
+| `campo` | TEXT | sim |  |  | N0 | Campo alterado. |
+| `antes` | TEXT | sim |  |  | N0 | Valor anterior. |
+| `depois` | TEXT | sim |  |  | N0 | Valor novo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tipo`: `length(tipo) BETWEEN 3 AND 60`
+- `campo`: `campo IS NULL OR length(campo) <= 60`
+- `antes`: `antes IS NULL OR length(antes) <= 2000`
+- `depois`: `depois IS NULL OR length(depois) <= 2000`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (curriculo_codigo) | ec_curriculos (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (disciplina_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (importacao_id) | ec_importacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_alteracoes_importacao_importacao` | não | importacao_id | — | Chave estrangeira. |
+| `ec_alteracoes_importacao_disciplina` | não | disciplina_id | disciplina_id IS NOT NULL | Chave estrangeira; histórico de uma disciplina. |
+| `ec_alteracoes_importacao_curriculo` | não | curriculo_codigo | curriculo_codigo IS NOT NULL | Chave estrangeira. |
+
+### Visão ec_vw_disciplinas_efetivas
+
+Disciplina como a equipe a vê: Júpiter + ajustes (EC-R09) e tipo e semestre ideal principais pela precedência das habilitações (EC-R06). Visões: suporte no D1 a confirmar no pacote P1.
+
+## 11_rc.sql
+
+Futura migration: `0011_rc_regras_curriculares.sql`. Linhas de referência semeadas: ace_operacoes (5), ace_perfil_operacoes (5), ace_perfis (2).
+
+### rc_campos_parser
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular — Regras |
+| Módulo | rc |
+| Finalidade | Campos que o leitor de histórico extrai do PDF e que os requisitos numéricos e grupos podem usar (por exemplo, créditos de obrigatórias). Domínio aberto, ligado à versão do leitor. |
+| Classe | N0 |
+| Retenção | Permanente; campo em desuso fica com ativo = 0. |
+| Origem | Aba DICIONARIO de REGRAS_CURRICULARES (domínio do campo_parser) e HistoricoConfig.gs do Gerenciador de Diplomas. |
+| Consumidores | rc_requisitos_numericos, rc_grupos, leitor de histórico. |
+| Atualização | Só por migration, junto com a versão do leitor que produz o campo. |
+| Exclusão | Nunca. |
+| Migration | 0011_rc_regras_curriculares.sql (proposta) |
+| Referenciada por | rc_requisitos_numericos (campo_parser_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Nome do campo como o leitor devolve (formato preservado do legado). |
+| `rotulo` | TEXT | não |  |  | N0 | Rótulo para a equipe. |
+| `descricao` | TEXT | sim |  |  | N0 | O que o campo mede. |
+| `desde_leitor` | TEXT | sim |  |  | N0 | Versão do leitor que passou a produzir o campo. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não pode ser usado em regra nova. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 2 AND 60 AND codigo NOT GLOB '*[^a-zA-Z0-9_]*'`
+- `rotulo`: `length(rotulo) BETWEEN 2 AND 120`
+- `descricao`: `descricao IS NULL OR length(descricao) <= 500`
+- `desde_leitor`: `desde_leitor IS NULL OR length(desde_leitor) <= 20`
+- `ativo`: `ativo IN (0, 1)`
+
+### rc_conjuntos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular — Regras |
+| Módulo | rc |
+| Finalidade | Conjunto de regras de integralização de uma habilitação em um currículo, com estado (RASCUNHO, ATIVO, INATIVO), vigência e critério de seleção automática. |
+| Classe | N0 |
+| Retenção | Permanente; conjunto nunca é apagado. |
+| Origem | Aba CURRICULOS de REGRAS_CURRICULARES (ruleset_id e demais colunas). O ruleset_id do legado é preservado como id (formato a confirmar, L-12). |
+| Consumidores | Contagem de créditos do aluno (só ATIVO, RC-R01), análise de histórico (DIP-R06), Painel da equipe (edição). |
+| Atualização | RC.CONJUNTO.SALVAR, RC.CONJUNTO.ATIVAR e RC.CONJUNTO.INATIVAR, auditadas; correção de conjunto ATIVO grava revisão com cópia antes e depois (RC-R06). |
+| Exclusão | Nunca. |
+| Migration | 0011_rc_regras_curriculares.sql (proposta) |
+| Referenciada por | dip_analises_historico (conjunto_id), rc_disciplinas_regra (conjunto_id), rc_grupos (conjunto_id), rc_requisitos_numericos (conjunto_id), rc_revisoes (conjunto_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | ruleset_id do legado (preservado) ou UUID para conjunto novo. |
+| `habilitacao_id` | TEXT | não |  | FK → ins_habilitacoes.id | N0 | Habilitação (curso_codigo e habilitacao_codigo do legado). |
+| `curriculo_codigo` | TEXT | sim |  | FK → ec_curriculos.codigo | N0 | Currículo (estrutura_curricular do legado; a migração confere que é o código de 12 dígitos, L-12). |
+| `versao_regras` | TEXT | sim |  |  | N0 | Coluna versao do legado (versão do conjunto, texto livre). |
+| `vigencia_inicio` | TEXT | sim |  |  | N0 | Início da vigência. |
+| `vigencia_fim` | TEXT | sim |  |  | N0 | Fim da vigência. |
+| `estado` | TEXT | não |  |  | N0 | status do legado. |
+| `selecao_automatica` | INTEGER | não |  |  | N0 | SIM/NAO do legado. |
+| `criterio_selecao` | TEXT | sim |  |  | N0 | Critério de seleção, como no legado. |
+| `semestres_minimos` | INTEGER | sim |  |  | N0 | Semestres mínimos. |
+| `semestres_maximos` | INTEGER | sim |  |  | N0 | Semestres máximos. |
+| `excedente_eletivas_compensa_livres` | INTEGER | sim |  |  | N0 | SIM/NAO/vazio do legado: eletivas excedentes viram livres (RC-R03). |
+| `observacao` | TEXT | sim |  |  | N0 | Observação. |
+| `revisao` | INTEGER | não | 1 |  | N0 | Revisão do conjunto (sobe a cada correção; base do histórico de revisões). |
+| `ultima_revisao_em` | TEXT | não |  |  | N0 | Última revisão (UTC). |
+| `ultima_revisao_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem revisou; NULL na migração se o e-mail do legado não for de nenhuma pessoa. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) BETWEEN 1 AND 80 AND id = trim(id)`
+- `versao_regras`: `versao_regras IS NULL OR length(versao_regras) <= 40`
+- `vigencia_inicio`: `vigencia_inicio IS NULL OR vigencia_inicio GLOB '????-??-??'`
+- `vigencia_fim`: `vigencia_fim IS NULL OR vigencia_fim GLOB '????-??-??'`
+- `estado`: `estado IN ('RASCUNHO', 'ATIVO', 'INATIVO')`
+- `selecao_automatica`: `selecao_automatica IN (0, 1)`
+- `criterio_selecao`: `criterio_selecao IS NULL OR length(criterio_selecao) <= 500`
+- `semestres_minimos`: `semestres_minimos IS NULL OR semestres_minimos >= 1`
+- `semestres_maximos`: `semestres_maximos IS NULL OR semestres_maximos >= 1`
+- `excedente_eletivas_compensa_livres`: `excedente_eletivas_compensa_livres IS NULL OR excedente_eletivas_compensa_livres IN (0, 1)`
+- `observacao`: `observacao IS NULL OR length(observacao) <= 2000`
+- `revisao`: `typeof(revisao) = 'integer' AND revisao >= 1`
+- `ultima_revisao_em`: `ultima_revisao_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `CHECK (vigencia_inicio IS NULL OR vigencia_fim IS NULL OR vigencia_inicio <= vigencia_fim)`
+- tabela: `CHECK (semestres_minimos IS NULL OR semestres_maximos IS NULL OR semestres_minimos <= semestres_maximos)`
+- tabela: `UNIQUE (id, habilitacao_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (ultima_revisao_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (curriculo_codigo) | ec_curriculos (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (habilitacao_id) | ins_habilitacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `rc_conjuntos_habilitacao` | não | habilitacao_id, estado | — | Chave estrangeira; conjuntos ATIVO de uma habilitação (mais de um ATIVO: decisão DP-20). |
+| `rc_conjuntos_curriculo` | não | curriculo_codigo | curriculo_codigo IS NOT NULL | Chave estrangeira. |
+| `rc_conjuntos_revisor` | não | ultima_revisao_por_pessoa_id | ultima_revisao_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: DIP-R06, RC-R01, RC-R03, RC-R06. Decisões pendentes e lacunas citadas: L-12.
+
+### rc_requisitos_numericos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular — Regras |
+| Módulo | rc |
+| Finalidade | Exigências numéricas de um conjunto (por exemplo, mínimo de créditos de um tipo), comparando um campo do leitor com um valor. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba REQUISITOS_NUMERICOS de REGRAS_CURRICULARES. |
+| Consumidores | Contagem de créditos, análise de histórico. |
+| Atualização | RC.CONJUNTO.SALVAR (revisão do conjunto). |
+| Exclusão | Não; requisito retirado fica com ativo = 0. |
+| Migration | 0011_rc_regras_curriculares.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | requisito_id do legado ou UUID. |
+| `conjunto_id` | TEXT | não |  | FK → rc_conjuntos.id | N0 | Conjunto. |
+| `criterio` | TEXT | não |  |  | N0 | Nome do critério. |
+| `campo_parser_codigo` | TEXT | não |  | FK → rc_campos_parser.codigo | N0 | Campo comparado. |
+| `operador` | TEXT | não |  |  | N0 | Comparação. |
+| `valor` | REAL | não |  |  | N0 | Valor exigido. |
+| `unidade` | TEXT | sim |  |  | N0 | Unidade do valor (domínio do legado a levantar, L-13). |
+| `obrigatorio` | INTEGER | não |  |  | N0 | SIM/NAO. |
+| `descricao` | TEXT | sim |  |  | N0 | Descrição. |
+| `ordem` | INTEGER | não | 1 |  | N0 | Ordem de exibição. |
+| `ativo` | INTEGER | não | 1 |  | N0 | SIM/NAO. |
+| `observacao` | TEXT | sim |  |  | N0 | Observação. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) BETWEEN 1 AND 80`
+- `criterio`: `length(criterio) BETWEEN 1 AND 200`
+- `operador`: `operador IN ('>=', '>', '=', '<=', '<')`
+- `unidade`: `unidade IS NULL OR length(unidade) <= 30`
+- `obrigatorio`: `obrigatorio IN (0, 1)`
+- `descricao`: `descricao IS NULL OR length(descricao) <= 500`
+- `ordem`: `ordem >= 0`
+- `ativo`: `ativo IN (0, 1)`
+- `observacao`: `observacao IS NULL OR length(observacao) <= 1000`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (campo_parser_codigo) | rc_campos_parser (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (conjunto_id) | rc_conjuntos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `rc_requisitos_numericos_conjunto` | não | conjunto_id | — | Chave estrangeira. |
+| `rc_requisitos_numericos_campo` | não | campo_parser_codigo | — | Chave estrangeira. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: L-13.
+
+### rc_grupos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular — Regras |
+| Módulo | rc |
+| Finalidade | Grupos de disciplinas de um conjunto: uma entre várias (ONE_OF), número mínimo (MIN_COUNT) ou créditos mínimos (MIN_CREDITS). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba GRUPOS_REGRAS de REGRAS_CURRICULARES. |
+| Consumidores | rc_disciplinas_regra, contagem de créditos, análise de histórico. |
+| Atualização | RC.CONJUNTO.SALVAR. |
+| Exclusão | Não; grupo retirado fica com ativo = 0. |
+| Migration | 0011_rc_regras_curriculares.sql (proposta) |
+| Referenciada por | rc_disciplinas_regra (grupo_id, conjunto_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | grupo_id do legado ou UUID. |
+| `conjunto_id` | TEXT | não |  | FK → rc_conjuntos.id | N0 | Conjunto. |
+| `nome` | TEXT | não |  |  | N0 | nome_grupo. |
+| `tipo_regra` | TEXT | não |  |  | N0 | Tipo de regra do grupo. |
+| `valor_minimo` | REAL | sim |  |  | N0 | Mínimo exigido (quantidade ou créditos). |
+| `unidade` | TEXT | sim |  |  | N0 | Unidade do mínimo. |
+| `campo_soma` | TEXT | sim |  |  | N0 | Campo somado (créditos-aula, créditos-trabalho...), como no legado. |
+| `ativo` | INTEGER | não | 1 |  | N0 | SIM/NAO. |
+| `observacao` | TEXT | sim |  |  | N0 | Observação. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) BETWEEN 1 AND 80`
+- `nome`: `length(nome) BETWEEN 1 AND 200`
+- `tipo_regra`: `tipo_regra IN ('ONE_OF', 'MIN_COUNT', 'MIN_CREDITS')`
+- `valor_minimo`: `valor_minimo IS NULL OR valor_minimo >= 0`
+- `unidade`: `unidade IS NULL OR length(unidade) <= 30`
+- `campo_soma`: `campo_soma IS NULL OR length(campo_soma) <= 60`
+- `ativo`: `ativo IN (0, 1)`
+- `observacao`: `observacao IS NULL OR length(observacao) <= 1000`
+- tabela: `UNIQUE (id, conjunto_id)`
+- tabela: `CHECK (tipo_regra = 'ONE_OF' OR valor_minimo IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (conjunto_id) | rc_conjuntos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `rc_grupos_conjunto` | não | conjunto_id | — | Chave estrangeira. |
+
+### rc_disciplinas_regra
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular — Regras |
+| Módulo | rc |
+| Finalidade | Disciplinas citadas por um conjunto: obrigatória exata ou membro de um grupo. Guarda o código como escrito na regra (o histórico em PDF traz códigos) e, quando a disciplina está na base, o disciplina_id. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba DISCIPLINAS de REGRAS_CURRICULARES (regra_disciplina_id, sigla, nome, tipo_regra, grupo_id, status_aceitos, ativo, ordem, observacao). |
+| Consumidores | Contagem de créditos, análise de histórico. |
+| Atualização | RC.CONJUNTO.SALVAR. |
+| Exclusão | Não; regra retirada fica com ativo = 0. |
+| Migration | 0011_rc_regras_curriculares.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | regra_disciplina_id do legado ou UUID. |
+| `conjunto_id` | TEXT | não |  | FK → rc_grupos.conjunto_id, rc_conjuntos.id | N0 | Conjunto. |
+| `codigo` | TEXT | não |  |  | N0 | Código como escrito na regra (sigla do legado). |
+| `disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina na base, quando existe; NULL = a regra cita disciplina fora da base. |
+| `nome_informado` | TEXT | sim |  |  | N0 | Nome escrito na regra (só quando disciplina_id é NULL). |
+| `tipo_regra` | TEXT | não |  |  | N0 | Obrigatória exata ou parte de grupo. |
+| `grupo_id` | TEXT | sim |  | FK → rc_grupos.id | N0 | Grupo, quando tipo_regra = GRUPO (do mesmo conjunto: chave estrangeira composta). |
+| `status_aceitos` | TEXT | sim |  |  | N0 | Situações do histórico aceitas para cumprir a regra, como no legado (formato a levantar, L-13). |
+| `ativo` | INTEGER | não | 1 |  | N0 | SIM/NAO. |
+| `ordem` | INTEGER | não | 1 |  | N0 | Ordem de exibição. |
+| `observacao` | TEXT | sim |  |  | N0 | Observação. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) BETWEEN 1 AND 80`
+- `codigo`: `length(codigo) BETWEEN 3 AND 12 AND codigo NOT GLOB '*[^A-Z0-9]*'`
+- `nome_informado`: `nome_informado IS NULL OR length(nome_informado) <= 300`
+- `tipo_regra`: `tipo_regra IN ('OBRIGATORIA', 'GRUPO')`
+- `status_aceitos`: `status_aceitos IS NULL OR length(status_aceitos) <= 100`
+- `ativo`: `ativo IN (0, 1)`
+- `ordem`: `ordem >= 0`
+- `observacao`: `observacao IS NULL OR length(observacao) <= 1000`
+- tabela: `FOREIGN KEY (grupo_id, conjunto_id) REFERENCES rc_grupos (id, conjunto_id)`
+- tabela: `CHECK ((tipo_regra = 'GRUPO') = (grupo_id IS NOT NULL))`
+- tabela: `CHECK (disciplina_id IS NULL OR nome_informado IS NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (grupo_id, conjunto_id) | rc_grupos (id, conjunto_id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (disciplina_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (conjunto_id) | rc_conjuntos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `rc_disciplinas_regra_conjunto` | não | conjunto_id | — | Chave estrangeira. |
+| `rc_disciplinas_regra_grupo` | não | grupo_id, conjunto_id | grupo_id IS NOT NULL | Chave estrangeira composta. |
+| `rc_disciplinas_regra_disciplina` | não | disciplina_id | disciplina_id IS NOT NULL | Chave estrangeira; regras que citam a disciplina. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: L-13.
+
+### rc_revisoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular — Regras |
+| Módulo | rc |
+| Finalidade | Cópia do conjunto inteiro antes e depois de cada correção de conjunto ATIVO, para o histórico de revisões (decisão 4 da auditoria do legado, RC-R06). Cópia em JSON porque é foto imutável de várias tabelas, não dado consultado por campo. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba AUDITORIA_REGRAS_CURRICULARES (snapshot_antes_json, snapshot_depois_json, revisão anterior e nova, motivo, evento_id). |
+| Consumidores | Tela de histórico de revisões. |
+| Atualização | Só inserção, no mesmo batch da correção. |
+| Exclusão | Nunca. |
+| Migration | 0011_rc_regras_curriculares.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `conjunto_id` | TEXT | não |  | PK; FK → rc_conjuntos.id | N0 | Conjunto. |
+| `revisao` | INTEGER | não |  | PK | N0 | Revisão nova. |
+| `revisao_anterior` | INTEGER | sim |  |  | N0 | Revisão anterior. |
+| `registrada_em` | TEXT | não |  |  | N0 | Instante (UTC). |
+| `registrada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem corrigiu. |
+| `motivo` | TEXT | não |  |  | N0 | Motivo da correção. |
+| `entidade_tipo` | TEXT | não |  |  | N0 | O que foi corrigido (conjunto, requisito, grupo, disciplina). |
+| `entidade_id` | TEXT | não |  |  | N0 | Chave do item corrigido. |
+| `copia_antes_json` | TEXT | sim |  |  | N0 | Conjunto antes. |
+| `copia_depois_json` | TEXT | não |  |  | N0 | Conjunto depois. |
+| `execucao_id` | TEXT | sim |  | FK → aud_eventos.execucao_id | N0 | Evento de auditoria da correção (o evento_id do legado); NULL em revisão migrada. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `revisao`: `typeof(revisao) = 'integer' AND revisao >= 1`
+- `revisao_anterior`: `revisao_anterior IS NULL OR revisao_anterior >= 1`
+- `registrada_em`: `registrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `motivo`: `length(motivo) BETWEEN 3 AND 1000`
+- `entidade_tipo`: `length(entidade_tipo) BETWEEN 3 AND 40`
+- `entidade_id`: `length(entidade_id) BETWEEN 1 AND 80`
+- `copia_antes_json`: `copia_antes_json IS NULL OR (json_valid(copia_antes_json) AND length(copia_antes_json) <= 200000)`
+- `copia_depois_json`: `json_valid(copia_depois_json) AND length(copia_depois_json) <= 200000`
+- tabela: `PRIMARY KEY (conjunto_id, revisao)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (execucao_id) | aud_eventos (execucao_id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (registrada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (conjunto_id) | rc_conjuntos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `rc_revisoes_autor` | não | registrada_por_pessoa_id | registrada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `rc_revisoes_execucao` | não | execucao_id | execucao_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: RC-R06. Decisões pendentes e lacunas citadas: —.
+
+## 20_exc.sql
+
+Futura migration: `0020_exc_exclusao_disciplinas.sql`. Linhas de referência semeadas: ace_operacoes (5), ace_perfil_operacoes (6), ace_perfis (2), sol_estados (2), sol_tipos (1).
+
+### exc_pedidos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Matrículas e Trancamentos |
+| Módulo | exc |
+| Finalidade | Dados próprios do pedido de exclusão (subtipo de sol_solicitacoes). |
+| Classe | N2 |
+| Retenção | A mesma do pedido (DP-11). |
+| Origem | Aba "Respostas ao formulário 1" de EXCLUSAO_DISCIPLINAS: F (ano de ingresso), H (concluirá o curso), I (ciente → declaração em sol_solicitacoes), P (observações → sol_textos_restritos), L (Pedido ID → id do pedido). |
+| Consumidores | exc_itens, gerenciador da exclusão (fila da equipe). |
+| Atualização | Só na criação (EXC.PEDIDO.ENVIAR). |
+| Exclusão | Não. |
+| Migration | 0020_exc_exclusao_disciplinas.sql (proposta) |
+| Referenciada por | exc_itens (solicitacao_id), exc_pedido_habilitacoes (solicitacao_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id; única | N1 | Pedido (o Pedido ID do legado, quando houver). |
+| `tipo_codigo` | TEXT | não | 'EXC' | FK → sol_solicitacoes.tipo_codigo | N0 | Fixo: garante, pela chave composta, que o pedido é de exclusão. |
+| `ingresso_ano_informado` | INTEGER | sim |  |  | N2 | Ano de ingresso declarado (o formulário aceita de 1950 ao ano atual, EXC-R10). |
+| `concluira_curso_no_semestre` | INTEGER | sim |  |  | N2 | "Concluirá o curso neste semestre?" (Sim/Não). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tipo_codigo`: `tipo_codigo = 'EXC'`
+- `ingresso_ano_informado`: `ingresso_ano_informado IS NULL OR (typeof(ingresso_ano_informado) = 'integer' AND ingresso_ano_informado BETWEEN 1900 AND 2200)`
+- `concluira_curso_no_semestre`: `concluira_curso_no_semestre IS NULL OR concluira_curso_no_semestre IN (0, 1)`
+- tabela: `FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (solicitacao_id, tipo_codigo) | sol_solicitacoes (id, tipo_codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: EXC-R10. Decisões pendentes e lacunas citadas: DP-11.
+
+### exc_pedido_habilitacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Matrículas e Trancamentos |
+| Módulo | exc |
+| Finalidade | Curso e habilitações declarados no pedido (a coluna G do legado guarda as opções numa célula, separadas por " + "). |
+| Classe | N2 |
+| Retenção | A mesma do pedido. |
+| Origem | Coluna G de EXCLUSAO_DISCIPLINAS. |
+| Consumidores | Gerenciador da exclusão. |
+| Atualização | Só na criação. |
+| Exclusão | Não. |
+| Migration | 0020_exc_exclusao_disciplinas.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → exc_pedidos.solicitacao_id | N1 | Pedido. |
+| `habilitacao_id` | TEXT | não |  | PK; FK → ins_habilitacoes.id | N0 | Habilitação declarada. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- tabela: `PRIMARY KEY (solicitacao_id, habilitacao_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (habilitacao_id) | ins_habilitacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (solicitacao_id) | exc_pedidos (solicitacao_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `exc_pedido_habilitacoes_habilitacao` | não | habilitacao_id | — | Chave estrangeira. |
+
+### exc_itens
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Matrículas e Trancamentos |
+| Módulo | exc |
+| Finalidade | Cada disciplina pedida, com turma e situação própria. O código e o nome são os do envio (código antigo já trocado pelo atual; nome do cadastro quando o código existe, senão o digitado, EXC-R04). |
+| Classe | N2 |
+| Retenção | A mesma do pedido. |
+| Origem | Colunas J ("CÓDIGO - Nome"), K (turma) e T (Situação) de cada linha do legado; linhas com o mesmo Pedido ID formam um pedido; linhas antigas sem Pedido ID são um pedido cada. |
+| Consumidores | Gerenciador da exclusão, Meus pedidos, aviso de disciplina já pedida (EXC-R06). |
+| Atualização | Criação no envio; conclusão por EXC.ITEM.CONCLUIR. Quando o último item é concluído, o mesmo batch passa o pedido a CONCLUIDO (EXC-R05). |
+| Exclusão | Não. |
+| Migration | 0020_exc_exclusao_disciplinas.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → exc_pedidos.solicitacao_id | N1 | Pedido. |
+| `ordem` | INTEGER | não |  | PK | N1 | Posição no pedido (o limite de 6 disciplinas, EXC-R02, fica na API). |
+| `disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina da base; NULL quando o código não estava no cadastro. |
+| `codigo_no_envio` | TEXT | não |  |  | N1 | Código como ficou no envio. |
+| `nome_no_envio` | TEXT | não |  |  | N1 | Nome como ficou no envio. |
+| `turma` | TEXT | sim |  |  | N1 | Turma (texto até 20, EXC-R09). |
+| `situacao` | TEXT | não |  |  | N1 | Coluna T do legado ("concluído" = resolvido). |
+| `concluida_em` | TEXT | sim |  |  | N1 | Conclusão (UTC). |
+| `concluida_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem concluiu; NULL em item migrado. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 1`
+- `codigo_no_envio`: `length(codigo_no_envio) BETWEEN 3 AND 12 AND codigo_no_envio NOT GLOB '*[^A-Z0-9]*'`
+- `nome_no_envio`: `length(nome_no_envio) BETWEEN 1 AND 300`
+- `turma`: `turma IS NULL OR length(turma) <= 20`
+- `situacao`: `situacao IN ('PENDENTE', 'CONCLUIDA')`
+- `concluida_em`: `concluida_em IS NULL OR concluida_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `PRIMARY KEY (solicitacao_id, ordem)`
+- tabela: `CHECK ((situacao = 'CONCLUIDA') = (concluida_em IS NOT NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (concluida_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (disciplina_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (solicitacao_id) | exc_pedidos (solicitacao_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `exc_itens_codigo` | sim | solicitacao_id, codigo_no_envio | — | Disciplina repetida no mesmo pedido é recusada (EXC-R03). |
+| `exc_itens_disciplina` | não | disciplina_id, situacao | disciplina_id IS NOT NULL | Chave estrangeira; aviso de disciplina em pedido pendente. |
+| `exc_itens_autor` | não | concluida_por_pessoa_id | concluida_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: EXC-R02, EXC-R04, EXC-R05, EXC-R06, EXC-R09. Decisões pendentes e lacunas citadas: —.
+
+## 21_trp.sql
+
+Futura migration: `0021_trp_trancamento_parcial.sql`. Linhas de referência semeadas: ace_operacoes (3), ace_perfil_operacoes (2), ace_perfis (1), sol_estados (1), sol_tipos (1).
+
+### trp_pedidos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Matrículas e Trancamentos |
+| Módulo | trp |
+| Finalidade | Dados próprios do pedido de trancamento parcial (subtipo de sol_solicitacoes). |
+| Classe | N2 |
+| Retenção | A mesma do pedido (DP-11). |
+| Origem | Primeira aba de TRANCAMENTO_PARCIAL_MATRICULA, colunas pelo título: "Número de créditos-aula em que está matriculado(a)", "Após o trancamento, você ficará com menos de 12 créditos-aula?", "Você concluirá o curso neste semestre?". Justificativa vai para sol_textos_restritos; declaração "Declaro estar ciente..." para sol_solicitacoes. |
+| Consumidores | trp_itens, gerenciador do trancamento parcial. |
+| Atualização | Só na criação (TRP.PEDIDO.ENVIAR). |
+| Exclusão | Não. |
+| Migration | 0021_trp_trancamento_parcial.sql (proposta) |
+| Referenciada por | trp_itens (solicitacao_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id; única | N1 | Pedido. |
+| `tipo_codigo` | TEXT | não | 'TRP' | FK → sol_solicitacoes.tipo_codigo | N0 | Fixo (chave composta). |
+| `creditos_matriculados` | INTEGER | não |  |  | N2 | Créditos-aula em que está matriculado (1 a 99, TRP-R02). |
+| `ficara_abaixo_minimo_creditos` | INTEGER | não |  |  | N2 | Resposta à pergunta do formulário sobre ficar com menos de 12 créditos-aula (o número é texto da pergunta, não regra do banco). |
+| `concluira_curso_no_semestre` | INTEGER | não |  |  | N2 | "Você concluirá o curso neste semestre?". |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tipo_codigo`: `tipo_codigo = 'TRP'`
+- `creditos_matriculados`: `typeof(creditos_matriculados) = 'integer' AND creditos_matriculados BETWEEN 1 AND 99`
+- `ficara_abaixo_minimo_creditos`: `ficara_abaixo_minimo_creditos IN (0, 1)`
+- `concluira_curso_no_semestre`: `concluira_curso_no_semestre IN (0, 1)`
+- tabela: `FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (solicitacao_id, tipo_codigo) | sol_solicitacoes (id, tipo_codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: TRP-R02. Decisões pendentes e lacunas citadas: DP-11.
+
+### trp_itens
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Matrículas e Trancamentos |
+| Módulo | trp |
+| Finalidade | Disciplinas pedidas, em ordem de preferência. O legado guarda em colunas repetidas (Disciplina 1 a 6, "CÓDIGO - Nome"); aqui é uma linha por disciplina, sem limite estrutural. |
+| Classe | N2 |
+| Retenção | A mesma do pedido. |
+| Origem | Colunas "Disciplina 1" a "Disciplina 6" de TRANCAMENTO_PARCIAL_MATRICULA. |
+| Consumidores | Gerenciador do trancamento parcial. |
+| Atualização | Só na criação. |
+| Exclusão | Não. |
+| Migration | 0021_trp_trancamento_parcial.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → trp_pedidos.solicitacao_id | N1 | Pedido. |
+| `ordem` | INTEGER | não |  | PK | N1 | Ordem de preferência (o limite de 6, TRP-R01, fica na API). |
+| `disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina da base; NULL quando o código não estava no cadastro. |
+| `codigo_no_envio` | TEXT | não |  |  | N1 | Código como ficou no envio. |
+| `nome_no_envio` | TEXT | não |  |  | N1 | Nome como ficou no envio. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 1`
+- `codigo_no_envio`: `length(codigo_no_envio) BETWEEN 3 AND 12 AND codigo_no_envio NOT GLOB '*[^A-Z0-9]*'`
+- `nome_no_envio`: `length(nome_no_envio) BETWEEN 1 AND 300`
+- tabela: `PRIMARY KEY (solicitacao_id, ordem)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (disciplina_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (solicitacao_id) | trp_pedidos (solicitacao_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `trp_itens_codigo` | sim | solicitacao_id, codigo_no_envio | — | A mesma disciplina não aparece duas vezes no pedido. |
+| `trp_itens_disciplina` | não | disciplina_id | disciplina_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: TRP-R01. Decisões pendentes e lacunas citadas: —.
+
+## 22_trt.sql
+
+Futura migration: `0022_trt_trancamento_total.sql`. Linhas de referência semeadas: ace_operacoes (7), ace_perfil_operacoes (8), ace_perfis (2), sol_estados (2), sol_tipos (1).
+
+### trt_pedidos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Matrículas e Trancamentos |
+| Módulo | trt |
+| Finalidade | Dados próprios do pedido de trancamento total (subtipo de sol_solicitacoes). |
+| Classe | N2 |
+| Retenção | A mesma do pedido (DP-11). |
+| Origem | Aba única de TRANCAMENTO_TOTAL_MATRICULA, colunas pelo título: "Ano de Ingresso", "E-mail para contato", a pergunta de confirmação (SIM) e a confirmação de pedido pendente (PEDIDO_PENDENTE). Nome, Nº USP e e-mail de login vão para sol_solicitacoes; justificativa para sol_textos_restritos. |
+| Consumidores | Gerenciador do trancamento total. |
+| Atualização | Só na criação (TRT.PEDIDO.ENVIAR). |
+| Exclusão | Não. |
+| Migration | 0022_trt_trancamento_total.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id; única | N1 | Pedido (Registro ID do legado, quando houver). |
+| `tipo_codigo` | TEXT | não | 'TRT' | FK → sol_solicitacoes.tipo_codigo | N0 | Fixo (chave composta). |
+| `ingresso_ano_informado` | INTEGER | sim |  |  | N2 | Ano de ingresso declarado (o formulário aceita de 2000 ao ano atual, TRT-R04). |
+| `email_contato` | TEXT | sim |  |  | N2 | "E-mail para contato". |
+| `confirmou_trancamento` | INTEGER | não |  |  | N1 | Resposta SIM à pergunta de ciência e confirmação (TRT-R05); o pedido não existe sem ela. |
+| `ciente_pedido_pendente` | INTEGER | não | 0 |  | N1 | 1 = havia pedido pendente e o aluno confirmou que quer enviar outro (TRT-R01). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tipo_codigo`: `tipo_codigo = 'TRT'`
+- `ingresso_ano_informado`: `ingresso_ano_informado IS NULL OR (typeof(ingresso_ano_informado) = 'integer' AND ingresso_ano_informado BETWEEN 1900 AND 2200)`
+- `email_contato`: `email_contato IS NULL OR (length(email_contato) BETWEEN 6 AND 254 AND email_contato GLOB '?*@?*.?*')`
+- `confirmou_trancamento`: `confirmou_trancamento = 1`
+- `ciente_pedido_pendente`: `ciente_pedido_pendente IN (0, 1)`
+- tabela: `FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (solicitacao_id, tipo_codigo) | sol_solicitacoes (id, tipo_codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: TRT-R01, TRT-R04, TRT-R05. Decisões pendentes e lacunas citadas: DP-11.
+
+## 23_hab.sql
+
+Futura migration: `0023_hab_abertura_habilitacoes.sql`. Linhas de referência semeadas: ace_operacoes (10), ace_perfil_operacoes (13), ace_perfis (2), sol_estados (2), sol_tipos (1).
+
+### hab_habilitacoes_ofertadas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Habilitações |
+| Módulo | hab |
+| Finalidade | Habilitações que o aluno pode pedir e a ordem em que aparecem (Bacharelado antes de Licenciatura, HAB-R04). Hoje as opções estão escritas no formulário. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Formulário 2.0 (opções da pergunta "Deseja solicitar a abertura de qual programa?"). |
+| Consumidores | Formulário, hab_pedido_habilitacoes, relatórios. |
+| Atualização | HAB.OFERTA.SALVAR. |
+| Exclusão | Nunca; opção retirada fica com ativa = 0. |
+| Migration | 0023_hab_abertura_habilitacoes.sql (proposta) |
+| Referenciada por | hab_pedido_habilitacoes (habilitacao_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `habilitacao_id` | TEXT | não |  | PK; FK → ins_habilitacoes.id; única | N0 | Habilitação oferecida. |
+| `ordem` | INTEGER | não |  | única | N0 | Ordem de exibição e de gravação. |
+| `ativa` | INTEGER | não | 1 |  | N0 | 0 = não aparece mais no formulário. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 1`
+- `ativa`: `ativa IN (0, 1)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (habilitacao_id) | ins_habilitacoes (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: HAB-R04. Decisões pendentes e lacunas citadas: —.
+
+### hab_pedidos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Habilitações |
+| Módulo | hab |
+| Finalidade | Dados próprios do pedido de abertura de habilitação (subtipo de sol_solicitacoes). |
+| Classe | N2 |
+| Retenção | A mesma do pedido (DP-11). |
+| Origem | Aba "Respostas ao formulário 2" de ABERTURA_HABILITACOES: F ("E-mail USP", destino do aviso), G ("Ano de ingresso"), H ("Realizou trancamento total de matrícula em algum semestre?"). L (Registro ID) vira o id do pedido; M (Versão) a versão; K (Situação) o estado; O (Data de Conclusão) encerrado_em; N (E-mail Enviado) sol_notificacoes. Aba "2021 - 2022" entra só para leitura (HAB-R08, títulos reais não vistos: L-03). |
+| Consumidores | Gerenciador de Abertura de Habilitações, relatórios. |
+| Atualização | Só na criação (HAB.PEDIDO.ENVIAR). |
+| Exclusão | Não. |
+| Migration | 0023_hab_abertura_habilitacoes.sql (proposta) |
+| Referenciada por | hab_pedido_habilitacoes (solicitacao_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id; única | N1 | Pedido (Registro ID do legado). |
+| `tipo_codigo` | TEXT | não | 'HAB' | FK → sol_solicitacoes.tipo_codigo | N0 | Fixo (chave composta). |
+| `email_aviso` | TEXT | sim |  |  | N2 | "E-mail USP" informado, destino do aviso. |
+| `ingresso_ano_informado` | INTEGER | sim |  |  | N2 | Ano de ingresso declarado. |
+| `realizou_trancamento_total` | INTEGER | sim |  |  | N2 | Resposta Sim/Não. |
+| `origem_aba` | TEXT | não | 'ATUAL' |  | N1 | HISTORICO_2021_2022 = pedido migrado da aba histórica, só leitura. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tipo_codigo`: `tipo_codigo = 'HAB'`
+- `email_aviso`: `email_aviso IS NULL OR (length(email_aviso) BETWEEN 6 AND 254 AND email_aviso = lower(email_aviso))`
+- `ingresso_ano_informado`: `ingresso_ano_informado IS NULL OR (typeof(ingresso_ano_informado) = 'integer' AND ingresso_ano_informado BETWEEN 1900 AND 2200)`
+- `realizou_trancamento_total`: `realizou_trancamento_total IS NULL OR realizou_trancamento_total IN (0, 1)`
+- `origem_aba`: `origem_aba IN ('ATUAL', 'HISTORICO_2021_2022')`
+- tabela: `FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (solicitacao_id, tipo_codigo) | sol_solicitacoes (id, tipo_codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: HAB-R08. Decisões pendentes e lacunas citadas: DP-11, L-03.
+
+### hab_pedido_habilitacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Habilitações |
+| Módulo | hab |
+| Finalidade | Habilitações pedidas (a coluna I do legado guarda as duas na mesma célula, separadas por ", "). |
+| Classe | N2 |
+| Retenção | A mesma do pedido. |
+| Origem | Coluna I de ABERTURA_HABILITACOES. |
+| Consumidores | Gerenciador, relatórios (contagem por habilitação), conferência de pedido repetido do mesmo programa (HAB-R03). |
+| Atualização | Só na criação. |
+| Exclusão | Não. |
+| Migration | 0023_hab_abertura_habilitacoes.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → hab_pedidos.solicitacao_id | N1 | Pedido. |
+| `habilitacao_id` | TEXT | não |  | PK; FK → hab_habilitacoes_ofertadas.habilitacao_id | N0 | Habilitação pedida. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- tabela: `PRIMARY KEY (solicitacao_id, habilitacao_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (habilitacao_id) | hab_habilitacoes_ofertadas (habilitacao_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (solicitacao_id) | hab_pedidos (solicitacao_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `hab_pedido_habilitacoes_habilitacao` | não | habilitacao_id | — | Chave estrangeira; relatório por habilitação. |
+
+Regras citadas: HAB-R03. Decisões pendentes e lacunas citadas: —.
+
+## 24_col.sql
+
+Futura migration: `0024_col_pedido_colacao.sql`. Linhas de referência semeadas: ace_operacoes (5), sol_estados (6), sol_tipos (1).
+
+### col_pedidos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Colação de Grau |
+| Módulo | col |
+| Finalidade | Dados próprios do pedido de colação (subtipo de sol_solicitacoes): a colação pedida e a pasta provisória dos documentos. |
+| Classe | N2 |
+| Retenção | A mesma do pedido (DP-11). |
+| Origem | Aba PROTOCOLOS de PEDIDOS_COLACAO (Colação, Pasta do protocolo); Protocolo ID vira o id do pedido. |
+| Consumidores | col_versoes, dip_encaminhamentos, dip_processos. |
+| Atualização | Criação no envio; versao_conteudo_atual sobe a cada correção aceita. |
+| Exclusão | Não. |
+| Migration | 0024_col_pedido_colacao.sql (proposta) |
+| Referenciada por | col_versoes (solicitacao_id), dip_processos (solicitacao_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id; única | N1 | Pedido (Protocolo ID do legado). |
+| `tipo_codigo` | TEXT | não | 'COL' | FK → sol_solicitacoes.tipo_codigo | N0 | Fixo (chave composta). |
+| `colacao_periodo_id` | TEXT | não |  | FK → ins_periodos_letivos.id | N0 | Colação pedida (semestre AAAAS). |
+| `pasta_id` | TEXT | sim |  | FK → doc_pastas.id | N1 | Pasta provisória do pedido ("<protocolo> · <8 primeiros do id>", decisão de 11/11/2026). |
+| `versao_conteudo_atual` | INTEGER | não | 1 |  | N1 | Última versão do conteúdo enviada pelo aluno. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tipo_codigo`: `tipo_codigo = 'COL'`
+- `versao_conteudo_atual`: `typeof(versao_conteudo_atual) = 'integer' AND versao_conteudo_atual >= 1`
+- tabela: `FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (solicitacao_id, tipo_codigo) | sol_solicitacoes (id, tipo_codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (pasta_id) | doc_pastas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (colacao_periodo_id) | ins_periodos_letivos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `col_pedidos_colacao` | não | colacao_periodo_id | — | Chave estrangeira; pedidos de uma colação. Um pedido ativo por conta e colação (COL-R04) é conferido por inserção guardada (INTEGRIDADE_E_CONCORRENCIA.md, seção 4). |
+| `col_pedidos_pasta` | não | pasta_id | pasta_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
+
+### col_versoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Colação de Grau |
+| Módulo | col |
+| Finalidade | Cada versão do conteúdo do pedido (envio e correções), com os dados declarados em colunas próprias. Correção sem nenhuma mudança é recusada (COL-R03); correção só com prazo aberto e conferência ainda não iniciada (D3, COL-R02). |
+| Classe | N2 |
+| Retenção | A mesma do pedido (DP-11). |
+| Origem | Aba VERSOES de PEDIDOS_COLACAO (Protocolo ID, Versão, Chave de envio, E-mail da sessão, Enviada em, Dados do pedido em JSON com as chaves do legado) e os campos do formulário que o legado leva à aba Diplomas. |
+| Consumidores | dip_encaminhamentos (versão encaminhada), Meus pedidos, fila de identificação. |
+| Atualização | Só inserção (COL.PEDIDO.ENVIAR e COL.PEDIDO.CORRIGIR). |
+| Exclusão | Nunca. |
+| Migration | 0024_col_pedido_colacao.sql (proposta) |
+| Referenciada por | col_documentos (solicitacao_id, versao), col_versao_habilitacoes (solicitacao_id, versao), dip_encaminhamentos (solicitacao_id, versao) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → col_pedidos.solicitacao_id | N1 | Pedido. |
+| `versao` | INTEGER | não |  | PK | N1 | 1 no envio; +1 a cada correção. |
+| `chave_envio` | TEXT | não |  | única | N1 | Chave da página para esta versão (a mesma chave devolve a mesma versão). |
+| `enviada_em` | TEXT | não |  |  | N1 | Instante do servidor (UTC). |
+| `identidade_id` | TEXT | sim |  | FK → ace_identidades.id | N1 | Conta que enviou; NULL só em versão migrada. |
+| `email_sessao` | TEXT | não |  |  | N2 | E-mail da sessão. |
+| `nome_informado` | TEXT | sim |  |  | N2 | Nome digitado (sem cadastro confirmado). |
+| `numero_usp_informado` | TEXT | sim |  |  | N2 | Nº USP digitado. |
+| `ingresso_ano_informado` | INTEGER | sim |  |  | N2 | Ano de ingresso (o formulário aceita 1950 até o ano seguinte, COL-R08). |
+| `rg_numero` | TEXT | sim |  |  | N2 | Nº do RG ou CIN. Nunca vai no recibo (COL-R12). |
+| `telefone_celular` | TEXT | sim |  |  | N2 | Telefone celular (obrigatório na API, COL-R07). |
+| `email_alternativo` | TEXT | sim |  |  | N2 | E-mail alternativo (obrigatório na API, COL-R07). |
+| `por_procuracao` | INTEGER | não | 0 |  | N2 | "Colação por Procuração?". |
+| `procurador_nome` | TEXT | sim |  |  | N2 | Nome do procurador. |
+| `procurador_documento` | TEXT | sim |  |  | N2 | RG/CIN do procurador. |
+| `colacao_antecipada` | INTEGER | não | 0 |  | N2 | "Colação Antecipada?". |
+| `permanecera_matriculado` | INTEGER | sim |  |  | N2 | "Permanecerá Matriculado?". |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `chave_envio`: `length(chave_envio) BETWEEN 8 AND 64`
+- `enviada_em`: `enviada_em GLOB '????-??-??T??:??:??.???Z'`
+- `email_sessao`: `length(email_sessao) BETWEEN 6 AND 254 AND email_sessao = lower(email_sessao)`
+- `nome_informado`: `nome_informado IS NULL OR length(nome_informado) BETWEEN 1 AND 500`
+- `numero_usp_informado`: `numero_usp_informado IS NULL OR (length(numero_usp_informado) BETWEEN 1 AND 15 AND numero_usp_informado NOT GLOB '*[^0-9]*')`
+- `ingresso_ano_informado`: `ingresso_ano_informado IS NULL OR (typeof(ingresso_ano_informado) = 'integer' AND ingresso_ano_informado BETWEEN 1900 AND 2200)`
+- `rg_numero`: `rg_numero IS NULL OR length(rg_numero) BETWEEN 1 AND 30`
+- `telefone_celular`: `telefone_celular IS NULL OR length(telefone_celular) BETWEEN 8 AND 30`
+- `email_alternativo`: `email_alternativo IS NULL OR (length(email_alternativo) BETWEEN 6 AND 254 AND email_alternativo GLOB '?*@?*.?*')`
+- `por_procuracao`: `por_procuracao IN (0, 1)`
+- `procurador_nome`: `procurador_nome IS NULL OR length(procurador_nome) BETWEEN 1 AND 500`
+- `procurador_documento`: `procurador_documento IS NULL OR length(procurador_documento) BETWEEN 1 AND 30`
+- `colacao_antecipada`: `colacao_antecipada IN (0, 1)`
+- `permanecera_matriculado`: `permanecera_matriculado IS NULL OR permanecera_matriculado IN (0, 1)`
+- tabela: `PRIMARY KEY (solicitacao_id, versao)`
+- tabela: `CHECK (por_procuracao = 0 OR (procurador_nome IS NOT NULL AND procurador_documento IS NOT NULL))`
+- tabela: `CHECK (por_procuracao = 1 OR (procurador_nome IS NULL AND procurador_documento IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (identidade_id) | ace_identidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (solicitacao_id) | col_pedidos (solicitacao_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `col_versoes_identidade` | não | identidade_id | identidade_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: COL-R02, COL-R03, COL-R07, COL-R08, COL-R12. Decisões pendentes e lacunas citadas: DP-11.
+
+### col_versao_habilitacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Colação de Grau |
+| Módulo | col |
+| Finalidade | Situação declarada de cada habilitação numa versão do pedido: concluída (com ano) ou pendente. A chave impede declarar a mesma habilitação como concluída e pendente (COL-R05). |
+| Classe | N2 |
+| Retenção | A mesma do pedido. |
+| Origem | Campos do formulário levados à aba Diplomas: "Habilitação(ões) solicitada(s)", "{Bacharelado \| Licenciatura \| Formação de Psicólogo(a)} — concluiu?/ano", "Habilitação(ões) Pendente(s)" (texto separado por vírgula). A equivalência "solicitada = concluída" é conferida na migração. |
+| Consumidores | dip_habilitacoes (cópia no encaminhamento), conferência da equipe. |
+| Atualização | Só inserção, com a versão. |
+| Exclusão | Nunca. |
+| Migration | 0024_col_pedido_colacao.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → col_versoes.solicitacao_id | N1 | Pedido. |
+| `versao` | INTEGER | não |  | PK; FK → col_versoes.versao | N1 | Versão. |
+| `habilitacao_id` | TEXT | não |  | PK; FK → ins_habilitacoes.id | N0 | Habilitação. |
+| `situacao_declarada` | TEXT | não |  |  | N2 | O que o aluno declarou. |
+| `ano_conclusao` | INTEGER | sim |  |  | N2 | Ano de conclusão declarado. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `situacao_declarada`: `situacao_declarada IN ('CONCLUIDA', 'PENDENTE')`
+- `ano_conclusao`: `ano_conclusao IS NULL OR (typeof(ano_conclusao) = 'integer' AND ano_conclusao BETWEEN 1900 AND 2200)`
+- tabela: `PRIMARY KEY (solicitacao_id, versao, habilitacao_id)`
+- tabela: `FOREIGN KEY (solicitacao_id, versao) REFERENCES col_versoes (solicitacao_id, versao)`
+- tabela: `CHECK (situacao_declarada = 'CONCLUIDA' OR ano_conclusao IS NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (solicitacao_id, versao) | col_versoes (solicitacao_id, versao) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (habilitacao_id) | ins_habilitacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `col_versao_habilitacoes_habilitacao` | não | habilitacao_id | — | Chave estrangeira. |
+
+Regras citadas: COL-R05. Decisões pendentes e lacunas citadas: —.
+
+### col_documentos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Colação de Grau |
+| Módulo | col |
+| Finalidade | Documentos de cada versão do pedido. Documento não trocado numa correção é mantido (origem REUTILIZADO, apontando para o mesmo documento, DOC-R02). |
+| Classe | N2 |
+| Retenção | A mesma do pedido. |
+| Origem | Aba DOCUMENTOS de PEDIDOS_COLACAO (Protocolo ID, Versão, Tipo, Origem ENVIADO\|REUTILIZADO, Documento de origem). |
+| Consumidores | Encaminhamento (mover para a pasta da pessoa), conferência da equipe. |
+| Atualização | Só inserção, com a versão. |
+| Exclusão | Nunca. |
+| Migration | 0024_col_pedido_colacao.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → col_versoes.solicitacao_id | N1 | Pedido. |
+| `versao` | INTEGER | não |  | PK; FK → col_versoes.versao | N1 | Versão. |
+| `tipo_codigo` | TEXT | não |  | PK; FK → doc_tipos.codigo | N0 | Tipo (RG, CERTIDAO). |
+| `ordem` | INTEGER | não | 1 | PK | N1 | Ordem dentro do tipo (até 5 arquivos por envio, DOC-R01, na API). |
+| `documento_id` | TEXT | não |  | FK → doc_documentos.id | N1 | Documento. |
+| `origem` | TEXT | não |  |  | N1 | ENVIADO nesta versão ou REUTILIZADO da versão anterior do mesmo pedido. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 1`
+- `origem`: `origem IN ('ENVIADO', 'REUTILIZADO')`
+- tabela: `PRIMARY KEY (solicitacao_id, versao, tipo_codigo, ordem)`
+- tabela: `FOREIGN KEY (solicitacao_id, versao) REFERENCES col_versoes (solicitacao_id, versao)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (solicitacao_id, versao) | col_versoes (solicitacao_id, versao) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (documento_id) | doc_documentos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (tipo_codigo) | doc_tipos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `col_documentos_documento` | não | documento_id | — | Chave estrangeira; em que pedidos o documento aparece. |
+| `col_documentos_tipo` | não | tipo_codigo | — | Chave estrangeira. |
+
+Regras citadas: DOC-R01, DOC-R02. Decisões pendentes e lacunas citadas: —.
+
+## 25_dip.sql
+
+Futura migration: `0025_dip_processos_diploma.sql`. Linhas de referência semeadas: ace_operacoes (17), ace_perfil_operacoes (24), ace_perfis (2), dip_etapas (3), doc_tipo_formatos (2), doc_tipos (2).
+
+### dip_etapas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Diplomas |
+| Módulo | dip |
+| Finalidade | Etapas do processo de diploma, em ordem. A etapa atual é a primeira ainda não OK (DIP-R01). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Colunas "Status — Dados Pessoais", "Status — Histórico Escolar" e "Status — Colação e Encerramento" da aba Diplomas. |
+| Consumidores | dip_processo_etapas, telas, Meus pedidos (andamento). |
+| Atualização | Só por migration. |
+| Exclusão | Nunca. |
+| Migration | 0025_dip_processos_diploma.sql (proposta) |
+| Referenciada por | dip_processo_etapas (etapa_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código da etapa. |
+| `nome` | TEXT | não |  |  | N0 | Nome para a equipe. |
+| `rotulo_publico` | TEXT | não |  |  | N0 | Andamento mostrado ao aluno (a validar, L-19). |
+| `ordem` | INTEGER | não |  | única | N0 | Ordem das etapas. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `nome`: `length(nome) BETWEEN 3 AND 120`
+- `rotulo_publico`: `length(rotulo_publico) BETWEEN 3 AND 120`
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 1`
+
+Regras citadas: DIP-R01. Decisões pendentes e lacunas citadas: L-19.
+
+### dip_processos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Diplomas |
+| Módulo | dip |
+| Finalidade | Processo de conferência, colação e emissão de uma pessoa numa colação, com os dados de trabalho conferidos pela equipe (RG, contatos, procuração, antecipação, matrícula) e as marcas de documentos gerados e diploma expedido. |
+| Classe | N2 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). |
+| Origem | Aba Diplomas de EMISSAO_DIPLOMAS (Registro ID, Versão, Nome completo e Nº USP → pessoa, Colação (AAAAS), M/F → pes_pessoas, Nº RG, Telefone Celular, E-mail Alternativo, procuração, antecipada, Permanecerá Matriculado?, Ofício gerado?, Certificado gerado?, Diploma Expedido). O Registro ID é preservado como id. Nome do registro = o do cadastro (COL-R10): não há coluna de nome aqui. |
+| Consumidores | Gerenciador de Diplomas, encaminhamento da colação, Meus pedidos (andamento), geração de documentos. |
+| Atualização | Só o módulo dip: DIP.PROCESSO.ADICIONAR, encaminhamento (DIP.ENCAMINHAMENTO.EXECUTAR), DIP.PROCESSO.SALVAR, DIP.PROCESSO.CANCELAR. |
+| Exclusão | Não; cancelamento por cancelado_em (a exclusão do legado não apagava a pasta, DIP-R03). |
+| Migration | 0025_dip_processos_diploma.sql (proposta) |
+| Referenciada por | dip_analises_historico (processo_id), dip_comunicacoes (processo_id), dip_encaminhamentos (processo_id), dip_habilitacoes (processo_id), dip_notas (processo_id), dip_processo_documentos (processo_id), dip_processo_etapas (processo_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Registro ID (UUID), preservado do legado. |
+| `pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Formando. |
+| `colacao_periodo_id` | TEXT | não |  | FK → ins_periodos_letivos.id | N0 | Colação (AAAAS). |
+| `solicitacao_id` | TEXT | sim |  | FK → col_pedidos.solicitacao_id; única | N1 | Pedido de colação que originou o processo; NULL quando a equipe incluiu sem pedido. |
+| `origem` | TEXT | não |  |  | N1 | Como o processo nasceu. |
+| `rg_numero` | TEXT | sim |  |  | N2 | Nº RG conferido. |
+| `telefone_celular` | TEXT | sim |  |  | N2 | Telefone. |
+| `email_alternativo` | TEXT | sim |  |  | N2 | E-mail alternativo. |
+| `por_procuracao` | INTEGER | não | 0 |  | N2 | Colação por procuração. |
+| `procurador_nome` | TEXT | sim |  |  | N2 | Procurador(a) — Nome. |
+| `procurador_documento` | TEXT | sim |  |  | N2 | Procurador(a) — RG/CIN. |
+| `colacao_antecipada` | INTEGER | não | 0 |  | N2 | Colação antecipada. |
+| `permanecera_matriculado` | INTEGER | sim |  |  | N2 | Permanecerá matriculado. |
+| `oficio_gerado` | INTEGER | não | 0 |  | N1 | "Ofício gerado?". |
+| `certificado_gerado` | INTEGER | não | 0 |  | N1 | "Certificado gerado?". |
+| `diploma_expedido` | INTEGER | não | 0 |  | N1 | "Diploma Expedido". |
+| `diploma_expedido_em` | TEXT | sim |  |  | N1 | Data da expedição, quando registrada (formato da coluna do legado a conferir, L-20). |
+| `cancelado_em` | TEXT | sim |  |  | N1 | Cancelamento (no legado, exclusão da linha). |
+| `motivo_cancelamento` | TEXT | sim |  |  | N1 | Motivo. |
+| `criado_em` | TEXT | não |  |  | N1 | Criação (UTC). |
+| `criado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem incluiu; NULL no encaminhamento automático e na migração. |
+| `atualizado_em` | TEXT | não |  |  | N1 | Última alteração (UTC). |
+| `versao` | INTEGER | não | 1 |  | N1 | Versão do legado (Versão); concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `origem`: `origem IN ('ENCAMINHAMENTO', 'EQUIPE', 'MIGRACAO')`
+- `rg_numero`: `rg_numero IS NULL OR length(rg_numero) BETWEEN 1 AND 30`
+- `telefone_celular`: `telefone_celular IS NULL OR length(telefone_celular) BETWEEN 8 AND 30`
+- `email_alternativo`: `email_alternativo IS NULL OR length(email_alternativo) BETWEEN 6 AND 254`
+- `por_procuracao`: `por_procuracao IN (0, 1)`
+- `procurador_nome`: `procurador_nome IS NULL OR length(procurador_nome) BETWEEN 1 AND 500`
+- `procurador_documento`: `procurador_documento IS NULL OR length(procurador_documento) BETWEEN 1 AND 30`
+- `colacao_antecipada`: `colacao_antecipada IN (0, 1)`
+- `permanecera_matriculado`: `permanecera_matriculado IS NULL OR permanecera_matriculado IN (0, 1)`
+- `oficio_gerado`: `oficio_gerado IN (0, 1)`
+- `certificado_gerado`: `certificado_gerado IN (0, 1)`
+- `diploma_expedido`: `diploma_expedido IN (0, 1)`
+- `diploma_expedido_em`: `diploma_expedido_em IS NULL OR diploma_expedido_em GLOB '????-??-??'`
+- `cancelado_em`: `cancelado_em IS NULL OR cancelado_em GLOB '????-??-??T??:??:??.???Z'`
+- `motivo_cancelamento`: `motivo_cancelamento IS NULL OR length(motivo_cancelamento) BETWEEN 3 AND 300`
+- `criado_em`: `criado_em GLOB '????-??-??T??:??:??.???Z'`
+- `atualizado_em`: `atualizado_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (por_procuracao = 0 OR (procurador_nome IS NOT NULL AND procurador_documento IS NOT NULL))`
+- tabela: `CHECK (diploma_expedido_em IS NULL OR diploma_expedido = 1)`
+- tabela: `CHECK ((cancelado_em IS NULL) = (motivo_cancelamento IS NULL))`
+- tabela: `CHECK (origem <> 'ENCAMINHAMENTO' OR solicitacao_id IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (criado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (solicitacao_id) | col_pedidos (solicitacao_id) | 1:1, 0..1 | NO ACTION / NO ACTION |
+| (colacao_periodo_id) | ins_periodos_letivos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `dip_processos_pessoa_colacao` | sim | pessoa_id, colacao_periodo_id | cancelado_em IS NULL | Um processo vigente por pessoa e colação (COL-R11, imposto na 4.0.1 do legado). |
+| `dip_processos_colacao` | não | colacao_periodo_id | — | Chave estrangeira; processos de uma colação. |
+| `dip_processos_criado_por` | não | criado_por_pessoa_id | criado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: COL-R10, DIP-R03. Decisões pendentes e lacunas citadas: DP-11, L-20.
+
+### dip_processo_etapas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Diplomas |
+| Módulo | dip |
+| Finalidade | Situação de cada etapa de um processo. Etapa sem linha = não começou. Qualquer linha da etapa DADOS_PESSOAIS significa que a equipe começou a conferência e impede a correção do aluno (D3, DIP-R02). |
+| Classe | N1 |
+| Retenção | A mesma do processo. |
+| Origem | Colunas de status da aba Diplomas: "OK" vira OK; outro texto vira EM_ANDAMENTO com o texto em observacao; vazio, nenhuma linha. |
+| Consumidores | Etapa atual (primeira não OK), Meus pedidos, conferência de correção do aluno. |
+| Atualização | DIP.ETAPA.SALVAR, auditada. |
+| Exclusão | Não; desfazer volta a situação para EM_ANDAMENTO. |
+| Migration | 0025_dip_processos_diploma.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `processo_id` | TEXT | não |  | PK; FK → dip_processos.id | N1 | Processo. |
+| `etapa_codigo` | TEXT | não |  | PK; FK → dip_etapas.codigo | N0 | Etapa. |
+| `situacao` | TEXT | não |  |  | N1 | OK = etapa concluída. |
+| `observacao` | TEXT | sim |  |  | N2 | Anotação da equipe sobre a etapa (o texto livre das colunas de status do legado). |
+| `iniciada_em` | TEXT | não |  |  | N1 | Primeira gravação (UTC). |
+| `concluida_em` | TEXT | sim |  |  | N1 | Quando ficou OK (UTC). |
+| `atualizada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem gravou por último; NULL na migração. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `situacao`: `situacao IN ('EM_ANDAMENTO', 'OK')`
+- `observacao`: `observacao IS NULL OR length(observacao) <= 1000`
+- `iniciada_em`: `iniciada_em GLOB '????-??-??T??:??:??.???Z'`
+- `concluida_em`: `concluida_em IS NULL OR concluida_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `PRIMARY KEY (processo_id, etapa_codigo)`
+- tabela: `CHECK ((situacao = 'OK') = (concluida_em IS NOT NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (atualizada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (etapa_codigo) | dip_etapas (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (processo_id) | dip_processos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `dip_processo_etapas_etapa` | não | etapa_codigo, situacao | — | Chave estrangeira; filas por etapa. |
+| `dip_processo_etapas_autor` | não | atualizada_por_pessoa_id | atualizada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: DIP-R02. Decisões pendentes e lacunas citadas: —.
+
+### dip_habilitacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Diplomas |
+| Módulo | dip |
+| Finalidade | Situação de cada habilitação no processo. Substitui o grupo de colunas repetido por habilitação da aba Diplomas (concluiu?, ano, cumpre requisitos, colação realizada, diploma emitido). |
+| Classe | N2 |
+| Retenção | A mesma do processo. |
+| Origem | Colunas "{Bacharelado \| Licenciatura \| Formação de Psicólogo(a)} — concluiu?/ano", "— Cumpre Requisitos", "Colação {…} Realizada", "Diploma {…} Emitido", "Habilitação(ões) solicitada(s)" e "Habilitação(ões) Pendente(s)". |
+| Consumidores | Gerenciador, documentos gerados, análise de histórico. |
+| Atualização | Cópia da versão no encaminhamento; DIP.HABILITACAO.SALVAR pela equipe. |
+| Exclusão | Não. |
+| Migration | 0025_dip_processos_diploma.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `processo_id` | TEXT | não |  | PK; FK → dip_processos.id | N1 | Processo. |
+| `habilitacao_id` | TEXT | não |  | PK; FK → ins_habilitacoes.id | N0 | Habilitação. |
+| `situacao_declarada` | TEXT | não |  |  | N2 | O que o pedido declarou (ou a equipe registrou). |
+| `ano_conclusao` | INTEGER | sim |  |  | N2 | Ano de conclusão. |
+| `cumpre_requisitos` | TEXT | sim |  |  | N2 | Conclusão da conferência de requisitos (resultado da análise confirmado pela equipe). |
+| `colacao_realizada` | INTEGER | não | 0 |  | N2 | "Colação {…} Realizada". |
+| `diploma_emitido` | INTEGER | não | 0 |  | N2 | "Diploma {…} Emitido". |
+| `atualizada_em` | TEXT | não |  |  | N1 | Última alteração (UTC). |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `situacao_declarada`: `situacao_declarada IN ('CONCLUIDA', 'PENDENTE')`
+- `ano_conclusao`: `ano_conclusao IS NULL OR (typeof(ano_conclusao) = 'integer' AND ano_conclusao BETWEEN 1900 AND 2200)`
+- `cumpre_requisitos`: `cumpre_requisitos IS NULL OR cumpre_requisitos IN ('APTO', 'NAO_APTO', 'CONFERIR')`
+- `colacao_realizada`: `colacao_realizada IN (0, 1)`
+- `diploma_emitido`: `diploma_emitido IN (0, 1)`
+- `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `PRIMARY KEY (processo_id, habilitacao_id)`
+- tabela: `CHECK (situacao_declarada = 'CONCLUIDA' OR (colacao_realizada = 0 AND diploma_emitido = 0))`
+- tabela: `CHECK (diploma_emitido = 0 OR colacao_realizada = 1)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (habilitacao_id) | ins_habilitacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (processo_id) | dip_processos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `dip_habilitacoes_habilitacao` | não | habilitacao_id | — | Chave estrangeira. |
+
+### dip_encaminhamentos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Diplomas |
+| Módulo | dip |
+| Finalidade | Registro de cada tentativa de levar um pedido de colação (uma versão) ao processo de diploma: encaminhado, correção aplicada, correção retida ou bloqueado, com motivo. Bloqueio repetido com o mesmo motivo não gera linha nova. |
+| Classe | N1 |
+| Retenção | A mesma do processo. |
+| Origem | Aba ENCAMINHAMENTOS de PEDIDOS_COLACAO (Gerenciador de Diplomas 4.1.0: Resultado, Motivo, Registro ID, Origem). Vários motivos de bloqueio do legado deixam de existir com chaves estrangeiras e unicidade (INTEGRIDADE_E_CONCORRENCIA.md, seção 8). |
+| Consumidores | Meus pedidos ("Correção em conferência"), fila da equipe. |
+| Atualização | Só inserção. |
+| Exclusão | Nunca. |
+| Migration | 0025_dip_processos_diploma.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N1 | Sequencial. |
+| `solicitacao_id` | TEXT | não |  | FK → col_versoes.solicitacao_id | N1 | Pedido de colação. |
+| `versao` | INTEGER | não |  | FK → col_versoes.versao | N1 | Versão do pedido tratada. |
+| `resultado` | TEXT | não |  |  | N1 | Resultado. |
+| `motivo_codigo` | TEXT | sim |  |  | N1 | Motivo (STATUS_PREENCHIDO, DIVERGENCIA_APONTADA, PROCESSO_SEM_PEDIDO_EXISTENTE...). |
+| `processo_id` | TEXT | sim |  | FK → dip_processos.id | N1 | Processo criado ou corrigido. |
+| `origem` | TEXT | não |  |  | N1 | AUTOMATICO = na transação da identificação (DP-19); ADMINISTRADOR = ao abrir a página (D15). |
+| `ocorrido_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+| `execucao_id` | TEXT | sim |  | FK → aud_eventos.execucao_id | N1 | Evento de auditoria; NULL em linha migrada. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `resultado`: `resultado IN ('ENCAMINHADO', 'CORRECAO_APLICADA', 'CORRECAO_RETIDA', 'BLOQUEADO')`
+- `motivo_codigo`: `motivo_codigo IS NULL OR (length(motivo_codigo) <= 60 AND motivo_codigo NOT GLOB '*[^A-Z0-9_]*')`
+- `origem`: `origem IN ('AUTOMATICO', 'ADMINISTRADOR', 'MIGRACAO')`
+- `ocorrido_em`: `ocorrido_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `FOREIGN KEY (solicitacao_id, versao) REFERENCES col_versoes (solicitacao_id, versao)`
+- tabela: `CHECK (resultado IN ('ENCAMINHADO', 'CORRECAO_APLICADA') OR motivo_codigo IS NOT NULL)`
+- tabela: `CHECK (resultado = 'BLOQUEADO' OR processo_id IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (solicitacao_id, versao) | col_versoes (solicitacao_id, versao) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (execucao_id) | aud_eventos (execucao_id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (processo_id) | dip_processos (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `dip_encaminhamentos_solicitacao` | não | solicitacao_id, versao | — | Chave estrangeira; histórico de um pedido. |
+| `dip_encaminhamentos_processo` | não | processo_id | processo_id IS NOT NULL | Chave estrangeira. |
+| `dip_encaminhamentos_execucao` | não | execucao_id | execucao_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-19.
+
+### dip_processo_documentos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Diplomas |
+| Módulo | dip |
+| Finalidade | Documentos do processo: os do pedido (levados à pasta da pessoa), os enviados pela equipe e os gerados (ofício, certificado). Upload da equipe nunca substitui arquivo existente (DIP-R08). |
+| Classe | N2 |
+| Retenção | A mesma do processo. |
+| Origem | Pasta da pessoa no Drive; tipos da aba INFOS; arquivos "<tipo> - <nome> - <AAAAS>.<ext>" do legado. |
+| Consumidores | Gerenciador, análise de histórico, geração de documentos. |
+| Atualização | Inserção no encaminhamento, no envio pela equipe e na geração; desvinculação por DIP.DOCUMENTO.DESVINCULAR (o documento continua registrado e no Drive). |
+| Exclusão | Só a ligação, pela desvinculação auditada. |
+| Migration | 0025_dip_processos_diploma.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `processo_id` | TEXT | não |  | PK; FK → dip_processos.id | N1 | Processo. |
+| `documento_id` | TEXT | não |  | PK; FK → doc_documentos.id | N1 | Documento. |
+| `origem` | TEXT | não |  |  | N1 | De onde veio. |
+| `vinculado_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+| `vinculado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem vinculou; NULL no encaminhamento automático e na migração. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `origem`: `origem IN ('PEDIDO', 'EQUIPE', 'GERADO', 'MIGRACAO')`
+- `vinculado_em`: `vinculado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `PRIMARY KEY (processo_id, documento_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (vinculado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (documento_id) | doc_documentos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (processo_id) | dip_processos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `dip_processo_documentos_documento` | não | documento_id | — | Chave estrangeira; impede tratar como livre um documento usado por outro processo. |
+| `dip_processo_documentos_autor` | não | vinculado_por_pessoa_id | vinculado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: DIP-R08. Decisões pendentes e lacunas citadas: —.
+
+### dip_analises_historico
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Diplomas |
+| Módulo | dip |
+| Finalidade | Resultado da análise automática do histórico escolar, uma linha por habilitação e execução, só acrescentada; a confirmação da equipe é manual (DIP-R05 a DIP-R07). Motivos e dados extraídos ficam em JSON porque são a saída congelada do leitor, não dado consultado por campo. |
+| Classe | N3 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11); conjunto extenso de histórico acadêmico é alto impacto pela classificação do legado. |
+| Origem | Aba ANALISE_HISTORICO de REGRAS_CURRICULARES (execucao_id, analisado_em, registro_id, versao_registro, habilitacao_codigo, ruleset_id, parser_version, arquivo_id, arquivo_nome, arquivo_modificado_em, hash_sha256, status_reconciliacao, resultado, motivos_json, dados_extraidos_json, confirmado, confirmado_em, confirmado_por, observacao, ruleset_revisao, sessao_analise_id). nusp e nome não são copiados: vêm da pessoa do processo. |
+| Consumidores | Gerenciador de Diplomas (conferência de requisitos). |
+| Atualização | Inserção por DIP.HISTORICO.ANALISAR; confirmação única por DIP.HISTORICO.CONFIRMAR. |
+| Exclusão | Nunca. |
+| Migration | 0025_dip_processos_diploma.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N1 | Sequencial. |
+| `execucao_analise_id` | TEXT | não |  |  | N1 | Execução da análise (agrupa as habilitações de uma mesma leitura); execucao_id do legado. |
+| `sessao_analise_id` | TEXT | sim |  |  | N1 | Sessão de análise ligada ao id e à versão do processo (sem preenchimento retroativo no legado). |
+| `processo_id` | TEXT | não |  | FK → dip_processos.id | N1 | Processo (registro_id do legado). |
+| `versao_processo` | INTEGER | não |  |  | N1 | Versão do processo analisada. |
+| `habilitacao_id` | TEXT | não |  | FK → ins_habilitacoes.id | N0 | Habilitação analisada. |
+| `conjunto_id` | TEXT | sim |  | FK → rc_conjuntos.id | N0 | Conjunto de regras usado; NULL quando nenhum ou mais de um ATIVO (sem decisão automática, DIP-R06). |
+| `conjunto_revisao` | INTEGER | sim |  |  | N0 | Revisão do conjunto usada. |
+| `leitor_versao` | TEXT | não |  |  | N0 | Versão do leitor de PDF (parser_version). |
+| `documento_id` | TEXT | sim |  | FK → doc_documentos.id | N1 | Histórico lido (arquivo_id do legado). |
+| `arquivo_modificado_em` | TEXT | sim |  |  | N1 | Modificação do arquivo no Drive no momento da leitura. |
+| `sha256` | TEXT | sim |  |  | N1 | Resumo do arquivo lido. |
+| `reconciliacao` | TEXT | não |  |  | N1 | status_reconciliacao. |
+| `resultado` | TEXT | não |  |  | N2 | Resultado; valor ausente nunca vira zero nem cumprido (DIP-R05). |
+| `motivos_json` | TEXT | sim |  |  | N2 | Motivos do resultado. |
+| `dados_extraidos_json` | TEXT | sim |  |  | N3 | Dados extraídos do histórico. |
+| `analisado_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+| `confirmado` | INTEGER | não | 0 |  | N1 | Confirmação manual da equipe. |
+| `confirmado_em` | TEXT | sim |  |  | N1 | Instante da confirmação. |
+| `confirmado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem confirmou. |
+| `observacao` | TEXT | sim |  |  | N2 | Observação da confirmação. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `execucao_analise_id`: `length(execucao_analise_id) BETWEEN 8 AND 64`
+- `sessao_analise_id`: `sessao_analise_id IS NULL OR length(sessao_analise_id) <= 64`
+- `versao_processo`: `typeof(versao_processo) = 'integer' AND versao_processo >= 1`
+- `conjunto_revisao`: `conjunto_revisao IS NULL OR conjunto_revisao >= 1`
+- `leitor_versao`: `length(leitor_versao) BETWEEN 1 AND 20`
+- `arquivo_modificado_em`: `arquivo_modificado_em IS NULL OR arquivo_modificado_em GLOB '????-??-??T??:??:??.???Z'`
+- `sha256`: `sha256 IS NULL OR (length(sha256) = 64 AND sha256 NOT GLOB '*[^0-9a-f]*')`
+- `reconciliacao`: `reconciliacao IN ('OK', 'ERRO_ASSOCIACAO_DOCUMENTO', 'HABILITACAO_FALTANDO', 'EXTRACAO_INCOMPLETA')`
+- `resultado`: `resultado IN ('APTO', 'NAO_APTO', 'CONFERIR')`
+- `motivos_json`: `motivos_json IS NULL OR (json_valid(motivos_json) AND length(motivos_json) <= 100000)`
+- `dados_extraidos_json`: `dados_extraidos_json IS NULL OR (json_valid(dados_extraidos_json) AND length(dados_extraidos_json) <= 500000)`
+- `analisado_em`: `analisado_em GLOB '????-??-??T??:??:??.???Z'`
+- `confirmado`: `confirmado IN (0, 1)`
+- `confirmado_em`: `confirmado_em IS NULL OR confirmado_em GLOB '????-??-??T??:??:??.???Z'`
+- `observacao`: `observacao IS NULL OR length(observacao) <= 2000`
+- tabela: `CHECK ((confirmado = 1) = (confirmado_em IS NOT NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (confirmado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (documento_id) | doc_documentos (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (conjunto_id) | rc_conjuntos (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (habilitacao_id) | ins_habilitacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (processo_id) | dip_processos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `dip_analises_historico_execucao` | sim | execucao_analise_id, habilitacao_id | — | Uma linha por habilitação e execução. |
+| `dip_analises_historico_processo` | não | processo_id, habilitacao_id | — | Chave estrangeira; análises de um processo. |
+| `dip_analises_historico_conjunto` | não | conjunto_id | conjunto_id IS NOT NULL | Chave estrangeira. |
+| `dip_analises_historico_documento` | não | documento_id | documento_id IS NOT NULL | Chave estrangeira. |
+| `dip_analises_historico_confirmador` | não | confirmado_por_pessoa_id | confirmado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `dip_analises_historico_habilitacao` | não | habilitacao_id | — | Chave estrangeira. |
+
+Regras citadas: DIP-R05, DIP-R06, DIP-R07. Decisões pendentes e lacunas citadas: DP-11.
+
+### dip_comunicacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Diplomas |
+| Módulo | dip |
+| Finalidade | E-mails enviados ao formando sobre o processo (colação, diploma). Substitui as colunas "E-mail Colação Enviado" e "E-mail Diploma Enviado". |
+| Classe | N1 |
+| Retenção | A mesma do processo. |
+| Origem | Colunas de e-mail enviado da aba Diplomas. |
+| Consumidores | Gerenciador (já avisado?). |
+| Atualização | Só inserção, com a mensagem; marcação migrada fica sem mensagem. |
+| Exclusão | Nunca. |
+| Migration | 0025_dip_processos_diploma.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N1 | Sequencial. |
+| `processo_id` | TEXT | não |  | FK → dip_processos.id | N1 | Processo. |
+| `finalidade` | TEXT | não |  |  | N1 | Assunto da comunicação. |
+| `mensagem_id` | TEXT | sim |  | FK → int_mensagens.id; única | N1 | Mensagem; NULL só em marcação migrada do legado. |
+| `registrada_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+| `origem` | TEXT | não |  |  | N1 | Origem. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `finalidade`: `finalidade IN ('COLACAO', 'DIPLOMA', 'OUTRA')`
+- `registrada_em`: `registrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `origem`: `origem IN ('EQUIPE', 'MIGRACAO')`
+- tabela: `CHECK (origem = 'MIGRACAO' OR mensagem_id IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (mensagem_id) | int_mensagens (id) | 1:1, 0..1 | NO ACTION / NO ACTION |
+| (processo_id) | dip_processos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `dip_comunicacoes_processo` | não | processo_id, finalidade | — | Chave estrangeira. |
+
+### dip_notas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Diplomas |
+| Módulo | dip |
+| Finalidade | Notas da equipe sobre o processo, só acrescentadas. |
+| Classe | N2 |
+| Retenção | A mesma do processo. |
+| Origem | Novo (no legado, anotações vão para as colunas de status). |
+| Consumidores | Gerenciador. |
+| Atualização | Só inserção (DIP.NOTA.ACRESCENTAR). |
+| Exclusão | Nunca. |
+| Migration | 0025_dip_processos_diploma.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N1 | Sequencial. |
+| `processo_id` | TEXT | não |  | FK → dip_processos.id | N1 | Processo. |
+| `texto` | TEXT | não |  |  | N2 | Texto. |
+| `autor_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Autor. |
+| `registrada_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `texto`: `length(texto) BETWEEN 1 AND 4000`
+- `registrada_em`: `registrada_em GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (autor_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (processo_id) | dip_processos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `dip_notas_processo` | não | processo_id, id | — | Chave estrangeira. |
+| `dip_notas_autor` | não | autor_pessoa_id | — | Chave estrangeira. |
+
+### dip_signatarios
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Diplomas |
+| Módulo | dip |
+| Finalidade | Quem assina os documentos gerados (hoje, o(a) Secretário(a) Geral), com gênero para a concordância e período, preservando quem assinava antes. |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Aba INFOS de EMISSAO_DIPLOMAS, linha 2, colunas C e D (nome e gênero do(a) Secretário(a) Geral; o legado guarda só o atual). |
+| Consumidores | Geração de ofício e certificado. |
+| Atualização | DIP.SIGNATARIO.SALVAR: encerra o atual e cria o novo no mesmo batch. |
+| Exclusão | Nunca. |
+| Migration | 0025_dip_processos_diploma.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4). |
+| `cargo` | TEXT | não |  |  | N0 | Cargo que assina. |
+| `nome` | TEXT | não |  |  | N1 | Nome como sai no documento (autoridade pública, não necessariamente cadastrada em pes). |
+| `genero_gramatical` | TEXT | não |  | FK → pes_generos_gramaticais.codigo | N1 | Concordância do cargo no documento. |
+| `inicio_em` | TEXT | não |  |  | N1 | Desde quando vale (UTC). |
+| `fim_em` | TEXT | sim |  |  | N1 | Até quando valeu; NULL = atual. |
+| `registrado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem registrou. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `cargo`: `cargo IN ('SECRETARIO_GERAL')`
+- `nome`: `length(nome) BETWEEN 3 AND 300`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `fim_em`: `fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `CHECK (fim_em IS NULL OR inicio_em < fim_em)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (registrado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (genero_gramatical) | pes_generos_gramaticais (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `dip_signatarios_atual` | sim | cargo | fim_em IS NULL | Um signatário atual por cargo. |
+| `dip_signatarios_autor` | não | registrado_por_pessoa_id | registrado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `dip_signatarios_genero` | não | genero_gramatical | — | Chave estrangeira. |
+
+## 30_gh.sql
+
+Futura migration: `0030_gh_grade_horaria.sql`. Linhas de referência semeadas: ace_operacoes (6), ace_perfil_operacoes (11), ace_perfis (3), gh_grupos (6).
+
+### gh_grupos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Grade Horária |
+| Módulo | gh |
+| Finalidade | As 6 abas da grade (PSA, PSC, PSE, PST, Interdepartamentais, Outras Unidades) e a regra que põe cada disciplina numa delas: os 3 primeiros caracteres do código (GH-R10). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | ENVIO_GRADE.ABAS e grupoDaGrade_ (EnvioGrade.gs do Estrutura Curricular, no main do legado). |
+| Consumidores | gh_linhas, gh_escopos_edicao, envio da grade, grade pública. |
+| Atualização | Só por migration de dados de referência (aba nova é decisão do Serviço de Graduação). |
+| Exclusão | Nunca; grupo retirado fica com ativo = 0. |
+| Migration | 0030_gh_grade_horaria.sql (proposta) |
+| Referenciada por | gh_escopos_edicao (grupo_codigo), gh_linhas (grupo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do grupo (o mesmo do legado: PSA, PSC, PSE, PST, INTER, OUTRAS). |
+| `nome_aba` | TEXT | não |  | única | N0 | Nome exibido (o nome da aba na planilha das secretarias). |
+| `prefixo_codigo` | TEXT | sim |  | única | N0 | Três primeiros caracteres do código da disciplina que levam a este grupo; NULL no grupo padrão. |
+| `padrao` | INTEGER | não | 0 |  | N0 | 1 = recebe as disciplinas cujo prefixo não está em nenhum outro grupo (Outras Unidades). |
+| `departamento_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Departamento correspondente (PSA, PSC, PSE, PST); NULL nos grupos sem departamento. |
+| `ordem` | INTEGER | não |  | única | N0 | Ordem das abas no envio e na grade. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não recebe disciplinas em envios novos. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 2 AND 20 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `nome_aba`: `length(nome_aba) BETWEEN 2 AND 60`
+- `prefixo_codigo`: `prefixo_codigo IS NULL OR (length(prefixo_codigo) = 3 AND prefixo_codigo NOT GLOB '*[^A-Z0-9]*')`
+- `padrao`: `padrao IN (0, 1)`
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 1`
+- `ativo`: `ativo IN (0, 1)`
+- tabela: `CHECK ((padrao = 1) = (prefixo_codigo IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (departamento_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `gh_grupos_padrao` | sim | padrao | padrao = 1 | Um único grupo padrão. |
+| `gh_grupos_departamento` | não | departamento_id | departamento_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: GH-R10. Decisões pendentes e lacunas citadas: —.
+
+### gh_grades
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Grade Horária |
+| Módulo | gh |
+| Finalidade | Uma grade por semestre. ATUAL = a que as secretarias preenchem e a página pública abre (no legado, a planilha da chave GRADE_HORARIA_PREENCHIMENTO); ENCERRADA = semestres anteriores (no legado, as cópias listadas no índice). |
+| Classe | N0 (as referências ao Drive são N1) |
+| Retenção | Permanente. |
+| Origem | Nome do arquivo da planilha das secretarias ("Grade Horária - 1º semestre de 2027") e linhas do índice das grades anteriores (Semestre AAAA/S, ID da cópia, Auditoria_ID). Grades anteriores só entram se a decisão DP-13 mandar importar. |
+| Consumidores | Grade pública, gh_linhas, envio da grade. |
+| Atualização | GH.ENVIO.APLICAR (abre a grade do semestre e encerra a anterior no mesmo batch); migração. |
+| Exclusão | Nunca. |
+| Migration | 0030_gh_grade_horaria.sql (proposta) |
+| Referenciada por | gh_envios (precarga_periodo_letivo_id), gh_linhas (periodo_letivo_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `periodo_letivo_id` | TEXT | não |  | PK; FK → ins_periodos_letivos.id; única | N0 | Semestre da grade (AAAAS). |
+| `situacao` | TEXT | não |  |  | N0 | Só uma grade é ATUAL por vez. |
+| `origem` | TEXT | não |  |  | N0 | ENVIO = aberta pela plataforma; MIGRACAO = veio da planilha ou do índice do legado. |
+| `aberta_em` | TEXT | sim |  |  | N0 | Primeiro envio do semestre (UTC); NULL em grade migrada sem essa informação. |
+| `encerrada_em` | TEXT | sim |  |  | N0 | Quando outra grade passou a ser a atual (no legado, "Grade encerrada" na auditoria do semestre anterior). |
+| `copia_legado_drive_id` | TEXT | sim |  | única | N1 | ID da cópia de segurança no Drive (coluna B do índice), só em grade migrada. |
+| `auditoria_legado_drive_id` | TEXT | sim |  | única | N1 | ID da planilha de auditoria do semestre no Drive (coluna C do índice), arquivada conforme DP-12. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `situacao`: `situacao IN ('ATUAL', 'ENCERRADA')`
+- `origem`: `origem IN ('ENVIO', 'MIGRACAO')`
+- `aberta_em`: `aberta_em IS NULL OR aberta_em GLOB '????-??-??T??:??:??.???Z'`
+- `encerrada_em`: `encerrada_em IS NULL OR encerrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `copia_legado_drive_id`: `copia_legado_drive_id IS NULL OR length(copia_legado_drive_id) BETWEEN 10 AND 200`
+- `auditoria_legado_drive_id`: `auditoria_legado_drive_id IS NULL OR length(auditoria_legado_drive_id) BETWEEN 10 AND 200`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (situacao = 'ENCERRADA' OR encerrada_em IS NULL)`
+- tabela: `CHECK (situacao = 'ATUAL' OR encerrada_em IS NOT NULL OR origem = 'MIGRACAO')`
+- tabela: `CHECK (origem = 'MIGRACAO' OR aberta_em IS NOT NULL)`
+- tabela: `CHECK (origem = 'MIGRACAO' OR (copia_legado_drive_id IS NULL AND auditoria_legado_drive_id IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (periodo_letivo_id) | ins_periodos_letivos (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `gh_grades_atual` | sim | situacao | situacao = 'ATUAL' | Uma única grade atual. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-12, DP-13.
+
+### gh_envios
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Grade Horária |
+| Módulo | gh |
+| Finalidade | Cada envio aplicado da estrutura curricular para a grade de um semestre. A prévia não é guardada: ela é recalculada sob a mesma leitura no momento de aplicar, e a assinatura tem de ser igual à que a pessoa conferiu (GH-R06; PREVIA_INVALIDA e PREVIA_DESATUALIZADA do legado). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | enviarGradeParaPreenchimento (EnvioGrade.gs): formato "grade-horaria-envio/1", SHA-256 do conteúdo canônico, contagens por aba. As etapas de arquivo (cópia, índice, fórmulas, renomeação) deixam de existir; o envio inteiro é um batch (sem ENVIO_INCOMPLETO). |
+| Consumidores | gh_linhas, auditoria, tela de envio do Estrutura Curricular. |
+| Atualização | Só inclusão (GH.ENVIO.APLICAR). |
+| Exclusão | Não. |
+| Migration | 0030_gh_grade_horaria.sql (proposta) |
+| Referenciada por | gh_linhas (retirada_por_envio_id), gh_linhas (envio_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID v4). |
+| `periodo_letivo_id` | TEXT | não |  | FK → ins_periodos_letivos.id | N0 | Semestre de destino. |
+| `modo` | TEXT | não |  |  | N0 | ABERTURA = primeiro envio do semestre (encerra a grade atual anterior); REENVIO = novo envio para a grade já aberta (efeito sobre o que as secretarias preencheram: decisão DP-24). |
+| `formato` | TEXT | não |  |  | N0 | Versão do formato canônico da prévia. |
+| `previa_assinatura` | TEXT | não |  |  | N0 | SHA-256 do conteúdo canônico conferido e aplicado. |
+| `linhas_total` | INTEGER | não |  |  | N0 | Disciplinas enviadas (as contagens por grupo ficam no detalhe do evento de auditoria). |
+| `precarga_periodo_letivo_id` | TEXT | sim |  | FK → gh_grades.periodo_letivo_id | N0 | Grade anterior usada na pré-carga (GH-R11: decisão de 15/10/2026, não implementada no legado). |
+| `aplicado_em` | TEXT | não |  |  | N0 | Instante (UTC). |
+| `aplicado_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem enviou. |
+| `execucao_id` | TEXT | não |  | FK → aud_eventos.execucao_id; única | N1 | Evento de auditoria do batch do envio. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `modo`: `modo IN ('ABERTURA', 'REENVIO')`
+- `formato`: `formato GLOB 'grade-horaria-envio/[0-9]*' AND length(formato) <= 40`
+- `previa_assinatura`: `length(previa_assinatura) = 64 AND previa_assinatura NOT GLOB '*[^0-9a-f]*'`
+- `linhas_total`: `typeof(linhas_total) = 'integer' AND linhas_total >= 0`
+- `aplicado_em`: `aplicado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `CHECK (precarga_periodo_letivo_id IS NULL OR precarga_periodo_letivo_id <> periodo_letivo_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (execucao_id) | aud_eventos (execucao_id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+| (aplicado_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (precarga_periodo_letivo_id) | gh_grades (periodo_letivo_id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (periodo_letivo_id) | ins_periodos_letivos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `gh_envios_periodo` | não | periodo_letivo_id, aplicado_em | — | Chave estrangeira; envios de um semestre em ordem. |
+| `gh_envios_precarga` | não | precarga_periodo_letivo_id | precarga_periodo_letivo_id IS NOT NULL | Chave estrangeira. |
+| `gh_envios_aplicado_por` | não | aplicado_por_pessoa_id | — | Chave estrangeira. |
+
+Regras citadas: GH-R06, GH-R11. Decisões pendentes e lacunas citadas: DP-24.
+
+### gh_linhas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Grade Horária |
+| Módulo | gh |
+| Finalidade | Uma disciplina na grade de um semestre: o que o envio gravou (foto, que não muda quando a estrutura muda depois) e o que a secretaria preenche. |
+| Classe | N0 (observacoes é N1) |
+| Retenção | Permanente (a grade de cada semestre é histórico público). |
+| Origem | Colunas B a S das 6 abas da planilha das secretarias, linhas 4 a 999: C, D, E, I e J vêm do envio; B, F, G, H, K, L, N a S, da secretaria; M (fim) é calculada. Colunas T em diante não entram (L-21). Notas de conflito da coluna K não são dados e não são migradas. |
+| Consumidores | Grade pública (GH.GRADE.CONSULTAR), telas das secretarias e da equipe, conferência de conflito (GH-R02). |
+| Atualização | GH.LINHA.SALVAR (campos da secretaria, só em grade ATUAL, conferindo a versão e o grupo do escopo); GH.ENVIO.APLICAR (campos do envio e retirada). |
+| Exclusão | Nunca; linha que sai num reenvio fica com retirada_em. |
+| Migration | 0030_gh_grade_horaria.sql (proposta) |
+| Referenciada por | gh_linha_docentes (linha_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID v4). |
+| `periodo_letivo_id` | TEXT | não |  | FK → gh_grades.periodo_letivo_id | N0 | Grade. |
+| `grupo_codigo` | TEXT | não |  | FK → gh_grupos.codigo | N0 | Aba (pelo prefixo do código no momento do envio, GH-R10). |
+| `ordem` | INTEGER | não |  |  | N0 | Posição no grupo (envio: Obrigatórias, Eletivas, Livres, sem tipo; depois semestre ideal e código, GH-R13). |
+| `origem` | TEXT | não |  |  | N0 | De onde a linha veio. |
+| `envio_id` | TEXT | sim |  | FK → gh_envios.id | N0 | Último envio que gravou os campos do envio. |
+| `disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina da base; NULL só em linha migrada cujo código não está na base (vira divergência da migração). |
+| `codigo_no_envio` | TEXT | não |  |  | N0 | Coluna C. |
+| `nome_no_envio` | TEXT | não |  |  | N0 | Coluna D: nome e, se houver, " – " + observação da grade. |
+| `tipo_no_envio` | TEXT | sim |  |  | N0 | Coluna E, da habilitação principal (GH-R13); NULL = disciplina do IP para outros cursos ou sem tipo. |
+| `semestre_ideal_no_envio` | INTEGER | sim |  |  | N0 | Coluna I; NULL = do IP para outros cursos. |
+| `creditos_aula` | INTEGER | sim |  |  | N0 | Coluna J; zero não é vazio. |
+| `cadastro_marcado` | INTEGER | não | 0 |  | N0 | Coluna B (caixa "Cadastro" da secretaria; significado operacional não documentado, L-21). |
+| `modalidade` | TEXT | sim |  |  | N0 | Coluna F. PRATICA leva a Horário Variável sem início (GH-R01, conferido no servidor). |
+| `sera_oferecida` | INTEGER | sim |  |  | N0 | Coluna G (SIM/NÃO); NULL = não preenchida. |
+| `dia` | TEXT | sim |  |  | N0 | Coluna K. |
+| `inicio` | TEXT | sim |  |  | N0 | Coluna L (HH:MM); NULL = vazio, "-- : --" ou "Não será oferecida". Os horários aceitos (GH-R05) ficam na API. |
+| `fim` | TEXT | sim |  |  | N0 | Coluna M: início + créditos-aula em horas (GH-R04), calculado pelo serviço. |
+| `vagas_ip` | INTEGER | sim |  |  | N0 | Coluna N (alunos do IP). |
+| `vagas_livres_usp` | INTEGER | sim |  |  | N0 | Coluna O (livres USP). |
+| `vagas_intercambistas` | INTEGER | sim |  |  | N0 | Coluna P. |
+| `vagas_60_mais` | INTEGER | sim |  |  | N0 | Coluna Q (programa 60+). |
+| `observacoes` | TEXT | sim |  |  | N1 | Coluna R, texto livre da secretaria; não vai à página pública (a ficha pública do legado não mostra). |
+| `sala` | TEXT | sim |  |  | N0 | Coluna S, informativa; a página pública mostra "A definir" quando vazia. |
+| `retirada_em` | TEXT | sim |  |  | N0 | A disciplina saiu da grade num reenvio (UTC). |
+| `retirada_por_envio_id` | TEXT | sim |  | FK → gh_envios.id | N0 | Reenvio que a retirou. |
+| `atualizada_em` | TEXT | não |  |  | N0 | Última gravação (UTC). |
+| `atualizada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem gravou por último; NULL em linha migrada. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista: duas secretarias na mesma linha não se sobrescrevem. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 1`
+- `origem`: `origem IN ('ENVIO', 'MIGRACAO')`
+- `codigo_no_envio`: `length(codigo_no_envio) BETWEEN 3 AND 12 AND codigo_no_envio NOT GLOB '*[^A-Z0-9]*'`
+- `nome_no_envio`: `length(nome_no_envio) BETWEEN 2 AND 600`
+- `tipo_no_envio`: `tipo_no_envio IS NULL OR tipo_no_envio IN ('OBRIGATORIA', 'ELETIVA', 'LIVRE')`
+- `semestre_ideal_no_envio`: `semestre_ideal_no_envio IS NULL OR (typeof(semestre_ideal_no_envio) = 'integer' AND semestre_ideal_no_envio BETWEEN 1 AND 10)`
+- `creditos_aula`: `creditos_aula IS NULL OR (typeof(creditos_aula) = 'integer' AND creditos_aula >= 0)`
+- `cadastro_marcado`: `cadastro_marcado IN (0, 1)`
+- `modalidade`: `modalidade IS NULL OR modalidade IN ('TEORICA', 'PRATICA')`
+- `sera_oferecida`: `sera_oferecida IS NULL OR sera_oferecida IN (0, 1)`
+- `dia`: `dia IS NULL OR dia IN ('SEG', 'TER', 'QUA', 'QUI', 'SEX', 'HORARIO_VARIAVEL', 'NAO_OFERECIDA')`
+- `inicio`: `inicio IS NULL OR (length(inicio) = 5 AND inicio GLOB '[0-2][0-9]:[0-5][0-9]')`
+- `fim`: `fim IS NULL OR (length(fim) = 5 AND fim GLOB '[0-2][0-9]:[0-5][0-9]')`
+- `vagas_ip`: `vagas_ip IS NULL OR (typeof(vagas_ip) = 'integer' AND vagas_ip >= 0)`
+- `vagas_livres_usp`: `vagas_livres_usp IS NULL OR (typeof(vagas_livres_usp) = 'integer' AND vagas_livres_usp >= 0)`
+- `vagas_intercambistas`: `vagas_intercambistas IS NULL OR (typeof(vagas_intercambistas) = 'integer' AND vagas_intercambistas >= 0)`
+- `vagas_60_mais`: `vagas_60_mais IS NULL OR (typeof(vagas_60_mais) = 'integer' AND vagas_60_mais >= 0)`
+- `observacoes`: `observacoes IS NULL OR length(observacoes) <= 2000`
+- `sala`: `sala IS NULL OR length(sala) <= 100`
+- `retirada_em`: `retirada_em IS NULL OR retirada_em GLOB '????-??-??T??:??:??.???Z'`
+- `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (origem <> 'ENVIO' OR (envio_id IS NOT NULL AND disciplina_id IS NOT NULL))`
+- tabela: `CHECK (inicio IS NULL OR dia IN ('SEG', 'TER', 'QUA', 'QUI', 'SEX'))`
+- tabela: `CHECK ((inicio IS NULL) = (fim IS NULL))`
+- tabela: `CHECK (fim IS NULL OR fim > inicio)`
+- tabela: `CHECK ((retirada_em IS NULL) = (retirada_por_envio_id IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (atualizada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (retirada_por_envio_id) | gh_envios (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (disciplina_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (envio_id) | gh_envios (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (grupo_codigo) | gh_grupos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (periodo_letivo_id) | gh_grades (periodo_letivo_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `gh_linhas_grade` | não | periodo_letivo_id, grupo_codigo, ordem | — | Chave estrangeira; uma aba da grade em ordem. |
+| `gh_linhas_disciplina_envio` | sim | periodo_letivo_id, disciplina_id | retirada_em IS NULL AND origem = 'ENVIO' | Uma linha por disciplina enviada na grade (GH-R13); revisar se L-21 mostrar mais de uma linha por disciplina. |
+| `gh_linhas_grupo` | não | grupo_codigo | — | Chave estrangeira. |
+| `gh_linhas_disciplina` | não | disciplina_id | disciplina_id IS NOT NULL | Chave estrangeira; em que grades a disciplina apareceu. |
+| `gh_linhas_envio` | não | envio_id | envio_id IS NOT NULL | Chave estrangeira. |
+| `gh_linhas_retirada` | não | retirada_por_envio_id | retirada_por_envio_id IS NOT NULL | Chave estrangeira. |
+| `gh_linhas_atualizada_por` | não | atualizada_por_pessoa_id | atualizada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: GH-R01, GH-R02, GH-R04, GH-R05, GH-R10, GH-R13. Decisões pendentes e lacunas citadas: L-21.
+
+### gh_linha_docentes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Grade Horária |
+| Módulo | gh |
+| Finalidade | Docentes que ministram a disciplina naquela linha, em ordem (coluna H, lista vinda do cadastro de docentes). |
+| Classe | N1 (o nome do docente sai de pes_pessoas e é divulgado pela grade pública, como no legado: "Pessoal (função pública docente)") |
+| Retenção | Permanente, junto da grade. |
+| Origem | Coluna H ("Docente(s) ministrante(s)") e aba oculta DataBase (IMPORTRANGE da planilha de docentes). Nome que não corresponde a nenhuma pessoa vira divergência da migração. |
+| Consumidores | Grade pública, telas das secretarias. |
+| Atualização | GH.LINHA.SALVAR. |
+| Exclusão | Sim, quando a secretaria tira o docente da linha (o histórico fica em aud_alteracoes). |
+| Migration | 0030_gh_grade_horaria.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `linha_id` | TEXT | não |  | PK; FK → gh_linhas.id | N0 | Linha da grade. |
+| `ordem` | INTEGER | não |  | PK | N0 | Ordem de exibição. |
+| `pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Docente (pessoa com vínculo DOCENTE vigente, conferido pelo serviço). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `ordem`: `typeof(ordem) = 'integer' AND ordem BETWEEN 1 AND 20`
+- tabela: `PRIMARY KEY (linha_id, ordem)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (linha_id) | gh_linhas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `gh_linha_docentes_pessoa` | sim | linha_id, pessoa_id | — | O mesmo docente não aparece duas vezes na linha. |
+| `gh_linha_docentes_por_pessoa` | não | pessoa_id | — | Chave estrangeira; disciplinas de um docente. |
+
+### gh_escopos_edicao
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Grade Horária |
+| Módulo | gh |
+| Finalidade | Grupos (abas) que cada atribuição do perfil SECRETARIA pode preencher (GH-R07). É a permissão por recurso: o perfil dá a operação, o escopo diz em quais abas. |
+| Classe | N1 |
+| Retenção | A da atribuição. |
+| Origem | Aba Acesso da planilha das secretarias (uma linha por aba com os e-mails autorizados), aplicada pelo Protecao.gs de hora em hora. |
+| Consumidores | Autorização de GH.LINHA.SALVAR. |
+| Atualização | GH.ESCOPO.SALVAR. |
+| Exclusão | Sim, ao tirar a aba do escopo (fica o evento de auditoria); a atribuição revogada já não vale, com ou sem escopo. |
+| Migration | 0030_gh_grade_horaria.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `atribuicao_id` | TEXT | não |  | PK; FK → ace_atribuicoes.id | N1 | Atribuição do perfil SECRETARIA no módulo gh. |
+| `grupo_codigo` | TEXT | não |  | PK; FK → gh_grupos.codigo | N0 | Aba que pode ser preenchida. |
+| `definido_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+| `definido_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem definiu; NULL só na migração. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `definido_em`: `definido_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `PRIMARY KEY (atribuicao_id, grupo_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (definido_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (grupo_codigo) | gh_grupos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (atribuicao_id) | ace_atribuicoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `gh_escopos_edicao_grupo` | não | grupo_codigo | — | Chave estrangeira; quem preenche uma aba. |
+| `gh_escopos_edicao_definido_por` | não | definido_por_pessoa_id | definido_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: GH-R07. Decisões pendentes e lacunas citadas: —.
+
+## 40_mig.sql
+
+Futura migration: `0040_mig_migracao_legado.sql`. Linhas de referência semeadas: ace_operacoes (5), ace_perfil_operacoes (6), ace_perfis (2).
+
+### mig_fontes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Migração |
+| Módulo | mig |
+| Finalidade | Catálogo das fontes do legado que podem ser migradas: planilha (pela chave lógica do ID_INDEX) e aba, como as colunas são lidas e o módulo de destino. |
+| Classe | N0 |
+| Retenção | Permanente (documenta de onde vieram os dados). |
+| Origem | INVENTARIO_LEGADO.md (chaves do ID_INDEX e abas). Os IDs reais das planilhas não ficam aqui nem no Git: o adaptador os resolve pelo ID_INDEX. |
+| Consumidores | mig_lotes, relatórios de migração. |
+| Atualização | MIG.FONTE.SALVAR. |
+| Exclusão | Nunca; fonte que não será migrada fica com ativa = 0. |
+| Migration | 0040_mig_migracao_legado.sql (proposta) |
+| Referenciada por | mig_lotes (fonte_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código da fonte (ex.: ABERTURA_HABILITACOES_RESPOSTAS_2). |
+| `chave_id_index` | TEXT | não |  |  | N0 | Chave lógica no ID_INDEX do legado (ex.: ABERTURA_HABILITACOES). |
+| `tipo_recurso` | TEXT | não |  |  | N0 | Tipo do recurso no Drive. |
+| `aba` | TEXT | sim |  |  | N0 | Título da aba lida; NULL quando a fonte é a pasta ou o arquivo inteiro. |
+| `leitura_colunas` | TEXT | sim |  |  | N0 | Como o legado lê as colunas: pelo título ou pela posição (posição é risco, L-06). |
+| `modulo_destino_codigo` | TEXT | não |  | FK → sis_modulos.codigo | N0 | Módulo que recebe os dados. |
+| `descricao` | TEXT | não |  |  | N0 | O que a fonte contém. |
+| `ativa` | INTEGER | não | 1 |  | N0 | 0 = não será migrada (arquivada ou só indexada). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 80 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `chave_id_index`: `length(chave_id_index) BETWEEN 3 AND 80 AND chave_id_index NOT GLOB '*[^A-Z0-9_]*'`
+- `tipo_recurso`: `tipo_recurso IN ('PLANILHA', 'PASTA', 'DOCUMENTO')`
+- `aba`: `aba IS NULL OR length(aba) BETWEEN 1 AND 100`
+- `leitura_colunas`: `leitura_colunas IS NULL OR leitura_colunas IN ('TITULO', 'POSICAO')`
+- `descricao`: `length(descricao) BETWEEN 10 AND 500`
+- `ativa`: `ativa IN (0, 1)`
+- tabela: `UNIQUE (chave_id_index, aba)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (modulo_destino_codigo) | sis_modulos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `mig_fontes_modulo` | não | modulo_destino_codigo | — | Chave estrangeira. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: L-06.
+
+### mig_lotes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Migração |
+| Módulo | mig |
+| Finalidade | Cada passada de migração sobre uma fonte: diagnóstico (só lê e conta), ensaio (grava num banco de ensaio) ou execução (grava no banco de destino), com o resumo do instantâneo lido. |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Padrão do legado para migrações (diagnóstico, simulação e execução explícita: migração do Registro ID das habilitações, migrarDisciplinasParaBaseUnica). |
+| Consumidores | mig_origens, mig_divergencias, relatório de aceite da migração. |
+| Atualização | MIG.LOTE.EXECUTAR (inclui e encerra o lote). |
+| Exclusão | Não. |
+| Migration | 0040_mig_migracao_legado.sql (proposta) |
+| Referenciada por | mig_divergencias (lote_id), mig_lotes (substitui_lote_id), mig_origens (lote_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4). |
+| `fonte_codigo` | TEXT | não |  | FK → mig_fontes.codigo | N0 | Fonte lida. |
+| `modo` | TEXT | não |  |  | N0 | DIAGNOSTICO não grava dados de domínio; ENSAIO só no banco de ensaio (DP-18); EXECUCAO no banco de destino. |
+| `fonte_sha256` | TEXT | não |  |  | N1 | SHA-256 do arquivo exportado da fonte que o lote leu (identifica o instantâneo sem guardá-lo). |
+| `fonte_exportada_em` | TEXT | não |  |  | N1 | Instante da exportação lida (UTC). |
+| `regras` | TEXT | sim |  |  | N0 | Regras aplicadas na transformação (ex.: MIG-R01, MIG-R05, PES-R03). |
+| `substitui_lote_id` | TEXT | sim |  | FK → mig_lotes.id | N1 | Lote anterior da mesma fonte que este refaz. |
+| `estado` | TEXT | não |  |  | N1 | Situação. |
+| `linhas_lidas` | INTEGER | não | 0 |  | N1 | Linhas da fonte lidas. |
+| `linhas_gravadas` | INTEGER | não | 0 |  | N1 | Linhas que viraram registros. |
+| `linhas_ignoradas` | INTEGER | não | 0 |  | N1 | Linhas que não são registro pela regra do legado (ex.: sem Nome, HAB-R02). |
+| `divergencias` | INTEGER | não | 0 |  | N1 | Divergências abertas pelo lote. |
+| `iniciado_em` | TEXT | não |  |  | N1 | Início (UTC). |
+| `concluido_em` | TEXT | sim |  |  | N1 | Fim (UTC). |
+| `executado_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem rodou o lote. |
+| `observacao` | TEXT | sim |  |  | N1 | Notas do lote, sem dado pessoal. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `modo`: `modo IN ('DIAGNOSTICO', 'ENSAIO', 'EXECUCAO')`
+- `fonte_sha256`: `length(fonte_sha256) = 64 AND fonte_sha256 NOT GLOB '*[^0-9a-f]*'`
+- `fonte_exportada_em`: `fonte_exportada_em GLOB '????-??-??T??:??:??.???Z'`
+- `regras`: `regras IS NULL OR length(regras) <= 500`
+- `substitui_lote_id`: `substitui_lote_id IS NULL OR substitui_lote_id <> id`
+- `estado`: `estado IN ('EM_ANDAMENTO', 'CONCLUIDO', 'INTERROMPIDO', 'FALHOU')`
+- `linhas_lidas`: `typeof(linhas_lidas) = 'integer' AND linhas_lidas >= 0`
+- `linhas_gravadas`: `typeof(linhas_gravadas) = 'integer' AND linhas_gravadas >= 0`
+- `linhas_ignoradas`: `typeof(linhas_ignoradas) = 'integer' AND linhas_ignoradas >= 0`
+- `divergencias`: `typeof(divergencias) = 'integer' AND divergencias >= 0`
+- `iniciado_em`: `iniciado_em GLOB '????-??-??T??:??:??.???Z'`
+- `concluido_em`: `concluido_em IS NULL OR concluido_em GLOB '????-??-??T??:??:??.???Z'`
+- `observacao`: `observacao IS NULL OR length(observacao) <= 1000`
+- tabela: `CHECK ((estado = 'EM_ANDAMENTO') = (concluido_em IS NULL))`
+- tabela: `CHECK (modo <> 'DIAGNOSTICO' OR linhas_gravadas = 0)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (executado_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (substitui_lote_id) | mig_lotes (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (fonte_codigo) | mig_fontes (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `mig_lotes_fonte` | não | fonte_codigo, iniciado_em | — | Chave estrangeira; lotes de uma fonte em ordem. |
+| `mig_lotes_substitui` | não | substitui_lote_id | substitui_lote_id IS NOT NULL | Chave estrangeira. |
+| `mig_lotes_executado_por` | não | executado_por_pessoa_id | — | Chave estrangeira. |
+
+Regras citadas: HAB-R02, MIG-R01, MIG-R05, PES-R03. Decisões pendentes e lacunas citadas: DP-18.
+
+### mig_origens
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Migração |
+| Módulo | mig |
+| Finalidade | Linhagem: cada registro migrado aponta o lote e a linha da fonte de onde veio (MIG-R03). Um registro pode vir de várias linhas (ex.: um pedido da Exclusão com uma linha por disciplina) e uma linha pode gerar vários registros. |
+| Classe | N1 |
+| Retenção | Permanente (enquanto o registro existir; prazos de DP-11). |
+| Origem | Gerada pelo próprio lote. |
+| Consumidores | Conferência e aceite da migração, investigação de divergências. |
+| Atualização | Só inclusão. |
+| Exclusão | Não. |
+| Migration | 0040_mig_migracao_legado.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N1 | Número sequencial. |
+| `lote_id` | TEXT | não |  | FK → mig_lotes.id | N1 | Lote que gravou o registro. |
+| `tabela_destino` | TEXT | não |  |  | N0 | Tabela do registro gravado (referência polimórfica de infraestrutura, MODELO_LOGICO.md §2.9). |
+| `registro_id` | TEXT | não |  |  | N1 | Chave do registro gravado. |
+| `linha_origem` | INTEGER | sim |  |  | N1 | Número da linha na aba de origem; NULL quando o registro foi derivado de várias linhas sem uma principal. |
+| `chave_origem` | TEXT | sim |  |  | N1 | Identificador do registro na fonte (Registro ID, Pedido ID, protocolo). Nunca Nº USP, e-mail ou nome. |
+| `gravado_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tabela_destino`: `length(tabela_destino) BETWEEN 4 AND 64 AND tabela_destino NOT GLOB '*[^a-z0-9_]*'`
+- `registro_id`: `length(registro_id) BETWEEN 1 AND 64`
+- `linha_origem`: `linha_origem IS NULL OR (typeof(linha_origem) = 'integer' AND linha_origem >= 1)`
+- `chave_origem`: `chave_origem IS NULL OR length(chave_origem) BETWEEN 1 AND 100`
+- `gravado_em`: `gravado_em GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (lote_id) | mig_lotes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `mig_origens_registro` | não | tabela_destino, registro_id | — | De onde veio um registro. |
+| `mig_origens_lote` | não | lote_id, linha_origem | — | Chave estrangeira; o que um lote gravou. |
+
+Regras citadas: MIG-R03. Decisões pendentes e lacunas citadas: DP-11.
+
+### mig_divergencias
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Migração |
+| Módulo | mig |
+| Finalidade | Problemas que a migração não resolve sozinha (MIG-R04): código de disciplina desconhecido, pessoa não encontrada ou ambígua, valor fora do domínio, duplicidade, conflito entre fontes. Cada uma exige decisão registrada (MIG-R01). |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Gerada pelo lote. Não copia o valor da célula: aponta fonte, linha e coluna, e a equipe consulta a planilha arquivada (minimização). |
+| Consumidores | Equipe da migração, relatório de aceite. |
+| Atualização | MIG.DIVERGENCIA.RESOLVER. |
+| Exclusão | Não. |
+| Migration | 0040_mig_migracao_legado.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID v4). |
+| `lote_id` | TEXT | não |  | FK → mig_lotes.id | N1 | Lote que encontrou. |
+| `linha_origem` | INTEGER | sim |  |  | N1 | Linha na aba de origem. |
+| `coluna_origem` | TEXT | sim |  |  | N0 | Título (ou letra) da coluna. |
+| `chave_origem` | TEXT | sim |  |  | N1 | Identificador do registro na fonte, quando houver. |
+| `codigo` | TEXT | não |  |  | N0 | Tipo (ex.: DISCIPLINA_DESCONHECIDA, PESSOA_NAO_ENCONTRADA, PESSOA_AMBIGUA, VALOR_FORA_DO_DOMINIO, DUPLICIDADE, CONFLITO_ENTRE_FONTES). |
+| `regra_codigo` | TEXT | sim |  |  | N0 | Regra envolvida (ex.: PES-R03). |
+| `descricao` | TEXT | não |  |  | N1 | O que foi encontrado, sem dado pessoal. |
+| `estado` | TEXT | não |  |  | N1 | RESOLVIDA = corrigida com decisão registrada; ACEITA = segue como está, com justificativa. |
+| `resolucao` | TEXT | sim |  |  | N1 | Decisão tomada, sem dado pessoal. |
+| `resolvida_em` | TEXT | sim |  |  | N1 | Instante (UTC). |
+| `resolvida_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem decidiu. |
+| `tabela_destino` | TEXT | sim |  |  | N0 | Tabela do registro afetado pela decisão, se houver. |
+| `registro_id` | TEXT | sim |  |  | N1 | Registro afetado. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `linha_origem`: `linha_origem IS NULL OR (typeof(linha_origem) = 'integer' AND linha_origem >= 1)`
+- `coluna_origem`: `coluna_origem IS NULL OR length(coluna_origem) BETWEEN 1 AND 120`
+- `chave_origem`: `chave_origem IS NULL OR length(chave_origem) BETWEEN 1 AND 100`
+- `codigo`: `length(codigo) BETWEEN 3 AND 60 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
+- `regra_codigo`: `regra_codigo IS NULL OR (length(regra_codigo) BETWEEN 6 AND 12 AND regra_codigo GLOB '[A-Z]*-R[0-9]*')`
+- `descricao`: `length(descricao) BETWEEN 10 AND 1000`
+- `estado`: `estado IN ('ABERTA', 'RESOLVIDA', 'ACEITA')`
+- `resolucao`: `resolucao IS NULL OR length(resolucao) <= 1000`
+- `resolvida_em`: `resolvida_em IS NULL OR resolvida_em GLOB '????-??-??T??:??:??.???Z'`
+- `tabela_destino`: `tabela_destino IS NULL OR (length(tabela_destino) BETWEEN 4 AND 64 AND tabela_destino NOT GLOB '*[^a-z0-9_]*')`
+- `registro_id`: `registro_id IS NULL OR length(registro_id) BETWEEN 1 AND 64`
+- tabela: `CHECK ((estado = 'ABERTA') = (resolvida_em IS NULL))`
+- tabela: `CHECK (estado = 'ABERTA' OR (resolvida_por_pessoa_id IS NOT NULL AND resolucao IS NOT NULL))`
+- tabela: `CHECK ((tabela_destino IS NULL) = (registro_id IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (resolvida_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (lote_id) | mig_lotes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `mig_divergencias_lote` | não | lote_id, estado | — | Chave estrangeira; abertas de um lote. |
+| `mig_divergencias_abertas` | não | codigo | estado = 'ABERTA' | Fila de decisões por tipo. |
+| `mig_divergencias_resolvida_por` | não | resolvida_por_pessoa_id | resolvida_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: MIG-R01, MIG-R04, PES-R03. Decisões pendentes e lacunas citadas: —.
+
+### mig_equivalencias
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Migração |
+| Módulo | mig |
+| Finalidade | Tabela de equivalência de valores de texto do legado para códigos e chaves da plataforma (ex.: "Bacharelado em Psicologia" → habilitação; "Concluído" → CONCLUIDO; "Segunda-Feira" → SEG). Só para domínios sem dado pessoal: pessoas são encontradas pelas regras de PES-R03 no ensaio, nunca por tabela de nomes. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Levantamento dos valores distintos de cada coluna no diagnóstico. |
+| Consumidores | Lotes de migração. |
+| Atualização | MIG.EQUIVALENCIA.SALVAR. |
+| Exclusão | Não; equivalência errada é corrigida e o lote refeito (substitui_lote_id). |
+| Migration | 0040_mig_migracao_legado.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `dominio` | TEXT | não |  | PK | N0 | Domínio (ex.: HABILITACAO_TEXTO, SITUACAO_HAB, DIA_SEMANA). |
+| `valor_legado_normalizado` | TEXT | não |  | PK | N0 | Valor do legado normalizado (minúsculas, sem espaço nas pontas). |
+| `valor_legado_exemplo` | TEXT | não |  |  | N0 | O valor como apareceu. |
+| `valor_plataforma` | TEXT | não |  |  | N0 | Código ou chave na plataforma. |
+| `observacao` | TEXT | sim |  |  | N0 | Justificativa. |
+| `definida_em` | TEXT | não |  |  | N0 | Instante (UTC). |
+| `definida_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem definiu. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `dominio`: `length(dominio) BETWEEN 3 AND 60 AND dominio NOT GLOB '*[^A-Z0-9_]*'`
+- `valor_legado_normalizado`: `length(valor_legado_normalizado) BETWEEN 1 AND 500 AND valor_legado_normalizado = lower(trim(valor_legado_normalizado))`
+- `valor_legado_exemplo`: `length(valor_legado_exemplo) BETWEEN 1 AND 500`
+- `valor_plataforma`: `length(valor_plataforma) BETWEEN 1 AND 64`
+- `observacao`: `observacao IS NULL OR length(observacao) <= 500`
+- `definida_em`: `definida_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `PRIMARY KEY (dominio, valor_legado_normalizado)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (definida_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `mig_equivalencias_definida_por` | não | definida_por_pessoa_id | — | Chave estrangeira. |
+
+Regras citadas: PES-R03. Decisões pendentes e lacunas citadas: —.
+
+### Gatilho mig_origens_sem_alteracao
+
+BEFORE UPDATE em `mig_origens`. 
+
+### Gatilho mig_origens_sem_exclusao
+
+BEFORE DELETE em `mig_origens`. 

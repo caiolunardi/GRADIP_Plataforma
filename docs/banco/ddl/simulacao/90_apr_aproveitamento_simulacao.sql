@@ -1,0 +1,210 @@
+-- =====================================================================
+-- SIMULAÇÃO — TESTE DE EXTENSIBILIDADE (mandato, seção 15)
+-- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
+-- NÃO É PROPOSTA DE MÓDULO E NÃO DEVE SER EXECUTADA EM NENHUM BANCO.
+-- Serviço hipotético "Aproveitamento de estudos" (apr), escolhido por
+-- não existir no legado. Estados, regras e campos abaixo são
+-- ILUSTRATIVOS, escritos só para exercitar o modelo: não descrevem norma
+-- do IPUSP nem da USP e não podem ser citados como regra.
+-- O que o teste verifica: um serviço novo, com tabelas, estados,
+-- documentos, parecer de docente e relação com Pessoas, Unidades e
+-- Disciplinas, entra SEM nenhum ALTER TABLE, CREATE TRIGGER ou
+-- reconstrução de tabela existente: só tabelas novas com o prefixo do
+-- módulo e linhas novas em tabelas de referência do núcleo.
+-- Resultado e atritos encontrados: EXTENSIBILIDADE.md, seção 6.
+-- =====================================================================
+
+-- 1. Registro do módulo e do serviço (linhas em tabelas de referência).
+INSERT INTO sis_modulos (codigo, nome, dominio, camada, descricao, estado, versao_contrato, documentacao, registrado_em) VALUES
+  ('apr', 'Aproveitamento de estudos (simulação)', 'Matrículas e Trancamentos', 'DOMINIO', 'Módulo hipotético do teste de extensibilidade. Não existe no legado nem é proposto.', 'PLANEJADO', '0.1.0', 'docs/banco/EXTENSIBILIDADE.md', '2026-11-12T00:00:00.000Z');
+
+INSERT INTO ins_servicos (codigo, nome, nome_legado, regime, modulo_codigo, endereco_externo, ativo, criado_em, versao) VALUES
+  ('APROVEITAMENTO_ESTUDOS', 'Aproveitamento de estudos (simulação)', NULL, 'SAZONAL', 'apr', NULL, 0, '2026-11-12T00:00:00.000Z', 1);
+
+-- 2. Tipo de solicitação e estados (ilustrativos). As transições ficam
+-- no código do módulo, como em todos os tipos (ARQUITETURA.md, seção 5).
+INSERT INTO sol_tipos (codigo, nome, modulo_codigo, servico_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
+  ('APR', 'Aproveitamento de estudos (simulação)', 'apr', 'APROVEITAMENTO_ESTUDOS', 'APR', 0, 'Tipo hipotético do teste de extensibilidade: pedido de aproveitamento de estudos feitos fora do IP, com parecer por disciplina.', 0);
+
+INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, requer_acao_equipe, inicial, ordem, descricao, ativo) VALUES
+  ('APR', 'RECEBIDO', 'Recebido', 'Recebido', 'ABERTA', 1, 1, 1, 'Ilustrativo: a equipe confere e designa pareceristas.', 1),
+  ('APR', 'EM_PARECER', 'Em parecer', 'Em análise', 'ABERTA', 0, 0, 2, 'Ilustrativo: aguarda parecer dos docentes designados (não é pendência da equipe).', 1),
+  ('APR', 'PARECERES_EMITIDOS', 'Pareceres emitidos', 'Em análise', 'ABERTA', 1, 0, 3, 'Ilustrativo: todos os pareceres chegaram; a equipe registra a decisão.', 1),
+  ('APR', 'DECIDIDO', 'Decidido', 'Concluído', 'ENCERRADA', 0, 0, 4, 'Ilustrativo: decisão registrada para cada disciplina pedida.', 1);
+
+-- 3. Pontos de extensão do núcleo usados por linha (sem mudar tabela):
+-- campo de texto restrito novo, tipos de documento novos.
+INSERT INTO sol_campos_texto (codigo, descricao, classe, ativo) VALUES
+  ('CONTEXTO_ESTUDOS', 'Contexto que o aluno informa sobre os estudos anteriores (simulação).', 'N2', 1);
+
+INSERT INTO doc_tipos (codigo, nome, tamanho_maximo_bytes, classe_conteudo, ativo) VALUES
+  ('HISTORICO_ORIGEM', 'Histórico da instituição de origem', 10485760, 'N2', 1),
+  ('PROGRAMA_DISCIPLINA', 'Programa da disciplina cursada', 10485760, 'N1', 1);
+INSERT INTO doc_tipo_formatos (tipo_codigo, formato_codigo) VALUES
+  ('HISTORICO_ORIGEM', 'PDF'),
+  ('PROGRAMA_DISCIPLINA', 'PDF');
+
+-- @tabela apr_pedidos
+-- @dominio Matrículas e Trancamentos
+-- @modulo apr
+-- @finalidade SIMULAÇÃO. Dados próprios do pedido (subtipo de sol_solicitacoes): de onde vêm os estudos.
+-- @classe N2
+-- @retencao A mesma do pedido (DP-11).
+-- @origem Nenhuma (serviço hipotético).
+-- @consumidores apr_estudos, telas do módulo.
+-- @alteracao Só na criação (APR.PEDIDO.ENVIAR).
+-- @exclusao Não.
+CREATE TABLE apr_pedidos (
+  solicitacao_id TEXT NOT NULL PRIMARY KEY, -- N1 | Pedido.
+  tipo_codigo TEXT NOT NULL DEFAULT 'APR' CHECK (tipo_codigo = 'APR'), -- N0 | Fixo (chave composta).
+  instituicao_id TEXT NULL REFERENCES ins_unidades (id), -- N0 | Instituição de origem, quando cadastrada (ins_unidades com âmbito EXTERNO ou USP).
+  instituicao_informada TEXT NULL CHECK (instituicao_informada IS NULL OR length(instituicao_informada) BETWEEN 2 AND 300), -- N2 | Nome digitado quando a instituição não está cadastrada.
+  curso_origem TEXT NOT NULL CHECK (length(curso_origem) BETWEEN 2 AND 300), -- N2 | Curso de origem, como informado.
+  FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo),
+  CHECK (instituicao_id IS NOT NULL OR instituicao_informada IS NOT NULL)
+);
+CREATE INDEX apr_pedidos_instituicao ON apr_pedidos (instituicao_id) WHERE instituicao_id IS NOT NULL; -- Chave estrangeira.
+
+-- @tabela apr_estudos
+-- @dominio Matrículas e Trancamentos
+-- @modulo apr
+-- @finalidade SIMULAÇÃO. Cada disciplina cursada fora que o aluno quer aproveitar.
+-- @classe N2
+-- @retencao A mesma do pedido.
+-- @origem Nenhuma (serviço hipotético).
+-- @consumidores apr_correspondencias, pareceristas.
+-- @alteracao Só na criação.
+-- @exclusao Não.
+CREATE TABLE apr_estudos (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4).
+  solicitacao_id TEXT NOT NULL REFERENCES apr_pedidos (solicitacao_id), -- N1 | Pedido.
+  ordem INTEGER NOT NULL CHECK (typeof(ordem) = 'integer' AND ordem >= 1), -- N1 | Ordem no pedido.
+  nome_disciplina TEXT NOT NULL CHECK (length(nome_disciplina) BETWEEN 2 AND 300), -- N2 | Nome da disciplina cursada.
+  carga_horaria_horas INTEGER NULL CHECK (carga_horaria_horas IS NULL OR (typeof(carga_horaria_horas) = 'integer' AND carga_horaria_horas > 0)), -- N2 | Carga horária declarada.
+  resultado_obtido TEXT NULL CHECK (resultado_obtido IS NULL OR length(resultado_obtido) <= 40), -- N2 | Nota ou conceito, como no histórico de origem.
+  ano_conclusao INTEGER NULL CHECK (ano_conclusao IS NULL OR (typeof(ano_conclusao) = 'integer' AND ano_conclusao BETWEEN 1900 AND 2200)), -- N2 | Ano em que cursou.
+  programa_documento_id TEXT NULL REFERENCES doc_documentos (id), -- N1 | Programa da disciplina enviado (doc_documentos, tipo PROGRAMA_DISCIPLINA).
+  UNIQUE (solicitacao_id, ordem)
+);
+CREATE INDEX apr_estudos_programa ON apr_estudos (programa_documento_id) WHERE programa_documento_id IS NOT NULL; -- Chave estrangeira.
+
+-- @tabela apr_correspondencias
+-- @dominio Matrículas e Trancamentos
+-- @modulo apr
+-- @finalidade SIMULAÇÃO. Relação N:N entre o que foi cursado e as disciplinas do IP pedidas (uma cursada pode valer por duas do IP e duas cursadas por uma do IP).
+-- @classe N2
+-- @retencao A mesma do pedido.
+-- @origem Nenhuma (serviço hipotético).
+-- @consumidores apr_pareceres, relatórios por disciplina.
+-- @alteracao Só na criação.
+-- @exclusao Não.
+CREATE TABLE apr_correspondencias (
+  estudo_id TEXT NOT NULL REFERENCES apr_estudos (id), -- N1 | Disciplina cursada.
+  disciplina_id TEXT NOT NULL REFERENCES ec_disciplinas (id), -- N0 | Disciplina do IP pedida (registro único de disciplinas, EC-R01).
+  PRIMARY KEY (estudo_id, disciplina_id)
+);
+CREATE INDEX apr_correspondencias_disciplina ON apr_correspondencias (disciplina_id); -- Chave estrangeira; pedidos que citam a disciplina.
+
+-- @tabela apr_pareceres
+-- @dominio Matrículas e Trancamentos
+-- @modulo apr
+-- @finalidade SIMULAÇÃO. Parecer de um docente sobre uma disciplina do IP pedida. Nova designação para a mesma disciplina substitui a anterior, que fica registrada.
+-- @classe N2
+-- @retencao A mesma do pedido.
+-- @origem Nenhuma (serviço hipotético).
+-- @consumidores apr_decisoes, tela do parecerista (só os pareceres designados a ele).
+-- @alteracao APR.PARECERISTA.DESIGNAR (equipe); APR.PARECER.EMITIR (só o docente designado, conferido pelo serviço).
+-- @exclusao Não.
+CREATE TABLE apr_pareceres (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4).
+  solicitacao_id TEXT NOT NULL REFERENCES apr_pedidos (solicitacao_id), -- N1 | Pedido.
+  disciplina_id TEXT NOT NULL REFERENCES ec_disciplinas (id), -- N0 | Disciplina do IP em análise.
+  departamento_id TEXT NULL REFERENCES ins_unidades (id), -- N0 | Departamento que indicou o parecerista (foto no momento da designação).
+  parecerista_pessoa_id TEXT NOT NULL REFERENCES pes_pessoas (id), -- N1 | Docente designado (vínculo DOCENTE vigente, conferido pelo serviço).
+  designado_em TEXT NOT NULL CHECK (designado_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Instante (UTC).
+  designado_por_pessoa_id TEXT NOT NULL REFERENCES pes_pessoas (id), -- N1 | Quem designou.
+  resultado TEXT NULL CHECK (resultado IS NULL OR resultado IN ('FAVORAVEL', 'DESFAVORAVEL')), -- N2 | NULL até o parecer ser emitido.
+  texto TEXT NULL CHECK (texto IS NULL OR length(texto) BETWEEN 1 AND 4000), -- N2 | Fundamentação do parecer.
+  emitido_em TEXT NULL CHECK (emitido_em IS NULL OR emitido_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Instante (UTC).
+  substituido_em TEXT NULL CHECK (substituido_em IS NULL OR substituido_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Designação substituída por outra (UTC).
+  versao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao) = 'integer' AND versao >= 1), -- N1 | Concorrência otimista.
+  CHECK ((resultado IS NULL) = (emitido_em IS NULL)),
+  CHECK (resultado IS NULL OR texto IS NOT NULL),
+  CHECK (substituido_em IS NULL OR emitido_em IS NULL)
+);
+CREATE UNIQUE INDEX apr_pareceres_vigente ON apr_pareceres (solicitacao_id, disciplina_id) WHERE substituido_em IS NULL; -- Uma designação vigente por disciplina do pedido.
+CREATE INDEX apr_pareceres_disciplina ON apr_pareceres (disciplina_id); -- Chave estrangeira.
+CREATE INDEX apr_pareceres_departamento ON apr_pareceres (departamento_id) WHERE departamento_id IS NOT NULL; -- Chave estrangeira.
+CREATE INDEX apr_pareceres_parecerista ON apr_pareceres (parecerista_pessoa_id, emitido_em); -- Chave estrangeira; fila do docente (emitido_em NULL = a fazer).
+CREATE INDEX apr_pareceres_designado_por ON apr_pareceres (designado_por_pessoa_id); -- Chave estrangeira.
+
+-- @tabela apr_decisoes
+-- @dominio Matrículas e Trancamentos
+-- @modulo apr
+-- @finalidade SIMULAÇÃO. Decisão registrada pela equipe para cada disciplina do IP pedida, com o parecer em que se baseou.
+-- @classe N2
+-- @retencao A mesma do pedido.
+-- @origem Nenhuma (serviço hipotético).
+-- @consumidores Aviso ao aluno, relatórios.
+-- @alteracao APR.DECISAO.REGISTRAR, que muda o estado do pedido no mesmo batch.
+-- @exclusao Não.
+CREATE TABLE apr_decisoes (
+  solicitacao_id TEXT NOT NULL REFERENCES apr_pedidos (solicitacao_id), -- N1 | Pedido.
+  disciplina_id TEXT NOT NULL REFERENCES ec_disciplinas (id), -- N0 | Disciplina do IP.
+  resultado TEXT NOT NULL CHECK (resultado IN ('APROVEITADA', 'NAO_APROVEITADA')), -- N2 | Decisão.
+  parecer_id TEXT NOT NULL REFERENCES apr_pareceres (id), -- N1 | Parecer emitido em que a decisão se baseia (o serviço confere que é o vigente e que foi emitido).
+  decidido_em TEXT NOT NULL CHECK (decidido_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Instante (UTC).
+  decidido_por_pessoa_id TEXT NOT NULL REFERENCES pes_pessoas (id), -- N1 | Quem registrou.
+  PRIMARY KEY (solicitacao_id, disciplina_id)
+);
+CREATE INDEX apr_decisoes_disciplina ON apr_decisoes (disciplina_id); -- Chave estrangeira.
+CREATE UNIQUE INDEX apr_decisoes_parecer ON apr_decisoes (parecer_id); -- Chave estrangeira; um parecer sustenta uma decisão.
+CREATE INDEX apr_decisoes_decidido_por ON apr_decisoes (decidido_por_pessoa_id); -- Chave estrangeira.
+
+-- @tabela apr_documentos
+-- @dominio Matrículas e Trancamentos
+-- @modulo apr
+-- @finalidade SIMULAÇÃO. Documentos do pedido (histórico de origem), ligados ao registro único de documentos.
+-- @classe N1
+-- @retencao A mesma do pedido.
+-- @origem Nenhuma (serviço hipotético).
+-- @consumidores Equipe, pareceristas.
+-- @alteracao Só na criação.
+-- @exclusao Não.
+CREATE TABLE apr_documentos (
+  solicitacao_id TEXT NOT NULL REFERENCES apr_pedidos (solicitacao_id), -- N1 | Pedido.
+  documento_id TEXT NOT NULL REFERENCES doc_documentos (id), -- N1 | Documento.
+  PRIMARY KEY (solicitacao_id, documento_id)
+);
+CREATE INDEX apr_documentos_documento ON apr_documentos (documento_id); -- Chave estrangeira.
+
+-- 4. Perfis e operações. PARECERISTA é permissão por linha: o perfil dá
+-- a operação; o serviço só aceita parecer cujo parecerista é a pessoa da
+-- sessão (o mesmo padrão do escopo das secretarias na grade horária).
+INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo) VALUES
+  ('apr', 'LEITOR', 'Leitor do aproveitamento (simulação)', 'Consulta pedidos, pareceres e decisões.', 1),
+  ('apr', 'PARECERISTA', 'Parecerista (simulação)', 'Vê e emite só os pareceres designados a ele.', 1),
+  ('apr', 'ADMINISTRADOR', 'Equipe do aproveitamento (simulação)', 'Designa pareceristas, registra decisões e avisa o aluno.', 1);
+
+INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, le_dado_restrito, descricao, desde, ativa) VALUES
+  ('APR.PEDIDO.ENVIAR', 'apr', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Simulação: recebe o pedido com estudos, correspondências e documentos num batch.', '0.1.0', 0),
+  ('APR.PEDIDOS.LISTAR', 'apr', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Simulação: fila de pedidos.', '0.1.0', 0),
+  ('APR.PEDIDO.ABRIR', 'apr', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Simulação: abre um pedido completo.', '0.1.0', 0),
+  ('APR.PARECERISTA.DESIGNAR', 'apr', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Simulação: designa docente para uma disciplina do pedido.', '0.1.0', 0),
+  ('APR.PARECERES.LISTAR', 'apr', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Simulação: pareceres designados ao docente da sessão.', '0.1.0', 0),
+  ('APR.PARECER.EMITIR', 'apr', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Simulação: o docente designado emite o parecer.', '0.1.0', 0),
+  ('APR.DECISAO.REGISTRAR', 'apr', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Simulação: registra a decisão por disciplina e muda o estado.', '0.1.0', 0),
+  ('APR.ALUNO.AVISAR', 'apr', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Simulação: cria o aviso ao aluno (sol_notificacoes e int_mensagens).', '0.1.0', 0);
+
+INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
+  SELECT 'apr', 'ADMINISTRADOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'apr' AND exige = 'PERFIL' AND codigo NOT IN ('APR.PARECER.EMITIR', 'APR.PARECERES.LISTAR');
+INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
+  SELECT 'apr', 'LEITOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'apr' AND exige = 'PERFIL' AND natureza = 'LEITURA' AND codigo <> 'APR.PARECERES.LISTAR';
+INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo) VALUES
+  ('apr', 'PARECERISTA', 'APR.PARECERES.LISTAR'),
+  ('apr', 'PARECERISTA', 'APR.PARECER.EMITIR');
+
+-- 5. Tipo de tarefa e mensagens: nenhum novo. O aviso ao docente usa
+-- int_mensagens (finalidade é texto livre em código) e a tarefa
+-- GMAIL.MENSAGEM.ENVIAR já existente; o aviso ao aluno usa
+-- sol_notificacoes com finalidade AVISO.
