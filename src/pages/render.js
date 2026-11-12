@@ -160,7 +160,7 @@ export function renderPage(state){
   default:return note("Módulo não disponível.");
  }
 }
-function renderModal(modal){
+export function renderModal(modal){
  if(modal.kind==="person") {
   const p=pessoasDemo.find(x=>x.id===modal.id)||pessoasDemo[0];
   return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Ficha de pessoa"><header><div><small>FICHA DEMONSTRATIVA</small><h2>'+esc(p.nome)+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body"><dl class="detail-list"><div><dt>Número USP fictício</dt><dd>'+esc(p.usp)+'</dd></div><div><dt>E-mail fictício</dt><dd>'+esc(p.email)+'</dd></div><div><dt>Vínculo</dt><dd>'+esc(p.vinculo)+'</dd></div><div><dt>Situação</dt><dd>'+esc(p.situacao)+'</dd></div></dl></div><footer>'+button("Fechar","close-modal","secondary")+'</footer></section></div>';
