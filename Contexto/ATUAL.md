@@ -110,3 +110,13 @@ Saída do PowerShell fornecida pelo responsável:
 - Concentração **não significa conflito confirmado**; os indicadores de preenchimento e de edição não foram simulados.
 - Implementação inteiramente demonstrativa, com dados sintéticos e sem backend. Publicação Cloudflare manual pendente.
 - Documento de contrato e limites: `docs/GRADE_HORARIA_PREVIA.md`.
+
+## V1.9 — Grade 2027/1 baseada na planilha e modal temático (12/11/2026)
+
+- Fonte recebida do responsável: XLSX `Grade Horária - 1º semestre de 2027 (1).xlsx`. Leitura de campos acadêmicos de PSA, PSC, PSE, PST, Outras Unidades e Interdepartamentais, ignorando integralmente `Outros Cursos` e as abas auxiliares.
+- Snapshot estático em `src/modules/grade-2027-1-snapshot.js`: **52 disciplinas (29 obrigatórias, 9 eletivas, 14 livres)** com oferta SIM e horário válido, sem dados internos e sem integração em tempo real.
+- Fonte de docentes exclusivamente H; sala exclusivamente S. Campos ausentes não são preenchidos com controles auxiliares. Nenhuma observação administrativa foi levada ao frontend.
+- `src/modules/grade-preview.js` usa o snapshot no cenário 2027/1; cenário 2026/2 permanece fictício. Semana, Agenda, Mapa de calor e abas continuam.
+- Card e modal têm identidade própria por natureza, efeitos hover/active, faixa/hero, dados acadêmicos e suporte a redução de movimentos via `src/design/grade-preview.css`.
+- Ajuda e selo do cabeçalho esclarecem que 2027/1 é prévia derivada do arquivo, **não oficial**; outros formulários continuam inteiramente fictícios.
+- Apenas teaser frontend, sujeito a auditoria posterior pelo Claude. Sem backend, D1, APIs, Apps Script ou deploy Cloudflare nesta rodada. O estudo do banco está em execução separadamente e não foi alterado.

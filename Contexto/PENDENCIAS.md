@@ -78,3 +78,12 @@
 - [ ] Testar em navegador real desktop/celular (principalmente tabela do mapa em tela estreita).
 - [ ] Publicar dois Workers via Wrangler após sincronizar main.
 - [ ] Futuro: incorporar auditoria de preenchimento/edições por departamento somente com dados de backend válidos, perfis adequados e contratos próprios.
+
+## Grade Horária — V1.9 / snapshot e visual
+- [x] Extrair para consulta estática os campos acadêmicos selecionados do XLSX 2027/1, excluindo Outros Cursos e dados administrativos.
+- [x] Evitar atribuição indevida de docentes e salas por colunas auxiliares.
+- [x] Tematizar cards, hover/active, modal e feedback visual por tipo (verde/azul/rosa), respeitando redução de movimento.
+- [ ] Executar os builds reais em máquina com dependências instaladas: `npm run build` e `npm run build:servidores`.
+- [ ] Fazer teste visual real em navegador, em desktop e celular, incluindo grade semanal densa (5º/7º semestre), filtros, modais e mapa de calor.
+- [ ] Executar deploy manual dos Workers após `git pull` caso a prévia estática possa ser exposta no beta institucional.
+- [ ] Submeter snapshot, regras de seleção e UI à auditoria do Claude; antes da produção, definir divulgação autorizada, grade oficial e backend.

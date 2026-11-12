@@ -115,3 +115,9 @@ A Grade Horária v2.1 do legado foi analisada; a nova demonstração usa o mesmo
 - Celular inicia no modo Agenda. PDF, edição por secretaria e integração com Sheets ou banco não fazem parte desta prévia.
 
 Mais detalhes: `docs/GRADE_HORARIA_PREVIA.md`.
+
+## V1.9 — Teaser de 2027/1 a partir do XLSX fornecido
+
+O cenário `2027/1` da Grade Horária usa um **snapshot estático, não oficial** de 52 disciplinas selecionadas do arquivo de preenchimento de 2027/1 entregue pelo responsável. A aba `Outros Cursos` e os campos de controle e observações foram excluídos. Os campos vazios não são preenchidos com dados inventados. `2026/2` permanece explicitamente fictício.
+
+Cards e fichas foram aprimorados por natureza: **Obrigatória/verde, Eletiva/azul, Livre/rosa**, com microinterações, glow, modal responsivo e suporte a redução de movimento. Nenhuma operação ou conexão com produção foi adicionada. Consulte `docs/GRADE_HORARIA_PREVIA.md`.
