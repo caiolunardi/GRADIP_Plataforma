@@ -1,6 +1,6 @@
 # Estado atual — GRADIP Plataforma
 
-**Data:** 2026-11-11 · **Fase:** V1.3 — centralização visual beta, ainda sem deploy remoto verificado.
+**Data:** 2026-11-12 · **Fase:** V1.5 — dois builds de portais, implantação institucional ainda pendente.
 
 ## Entrega implementada na main
 
@@ -55,3 +55,14 @@ Rodar localmente (`npm install && npm run dev`) e experimentar os 14 módulos, s
 - Foram enviados sete arquivos novos/modificados. A Cloudflare informou leitura de oito arquivos no diretório de assets; diferença é normal com arquivo já existente/sem alteração.
 - **Ainda não há confirmação de navegação real pelo navegador externo**, acessibilidade, UX mobile ou Google Sites. Não há D1, OAuth ou dados reais.
 - O projeto permanece no GitHub pessoal privado, mas a publicação usa a conta Cloudflare institucional.
+
+## V1.5 — dois endereços para públicos distintos (12/11/2026)
+
+O responsável solicitou dois sites separados para divulgação dos serviços, mantendo código centralizado.
+- Um único repositório `GRADIP_Plataforma`, com design system compartilhado.
+- Três builds/Workers: laboratório `gradip-plataforma-beta` preservado; Aluno `gradip-alunos-beta`; Servidores `gradip-servidores-beta`.
+- Vite utiliza modos `aluno` e `servidores` para fixar o perfil em cada bundle, sem seleção de público ou botão para alternar.
+- Configurações Cloudflare independentes `wrangler.aluno.jsonc` e `wrangler.servidores.jsonc`; `npm run deploy:aluno` e `npm run deploy:servidores` executam build correto antes do deploy.
+- Menus/rotas de outro público são redirecionados à página inicial do portal fixo; isso **não** configura barreira de segurança.
+- Conta de deploy prevista `gradip@usp.br`, subdomínio `gradip-usp.workers.dev`. Nenhum Worker novo publicado por este commit.
+- Nenhum dado real, autenticação, API, D1 ou alteração nos Apps Scripts.

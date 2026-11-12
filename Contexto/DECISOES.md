@@ -32,3 +32,6 @@ Manter dois painéis, com menus distintos para cada público. Compartilhar exclu
 
 ## D-011 — Fidelidade ao design system GAS (11/11/2026)
 A plataforma centralizada deve parecer uma evolução dos aplicativos Apps Script, e não um produto visual desconectado. Priorizar as marcas originais IPUSP/USP, cores e tokens `#00509D`, navegação com superfícies claras/escuras, tipografia sóbria e Lucide do repositório original. Usar uma única camada de CSS de adaptação e biblioteca central de ícones, sem voltar a duplicar assets por formulário.
+
+## D-012 — Dois portais publicados separadamente (12/11/2026)
+Fornecer URLs públicas distintas para Aluno e Servidores sem replicar repositórios ou CSS. Usar dois Workers de assets estáticos e builds Vite independentes por modo, com o laboratório existente preservado. Uma única `main`, ações `deploy:aluno` e `deploy:servidores`. O modo de exibição não é autorização: login Google, identificação de vínculo e permissões por recurso/ação no backend são pré-requisitos para operações com dados institucionais.

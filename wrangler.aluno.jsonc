@@ -1,0 +1,12 @@
+{
+  // Portal do Aluno — prévia visual, dados fictícios.
+  // Mesmo repositório e design system; build específico via Vite --mode.
+  // NUNCA usar como mecanismo de autenticação/autorização.
+  "name": "gradip-alunos-beta",
+  "compatibility_date": "2026-11-12",
+  "assets": {
+    "directory": "./dist/aluno",
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": true
+}

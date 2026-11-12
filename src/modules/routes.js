@@ -1,0 +1,21 @@
+// Roteamento por perfil de apresentação, sem autenticação e SEM finalidade
+// de segurança. Permissões de produção serão verificadas no backend.
+import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./catalog.js";
+
+export function resolveRoute(hash, fixedAudience=null){
+ const perfilFixo=Object.hasOwn(perfisDemo,fixedAudience)?fixedAudience:null;
+ const fallback=perfilFixo?{
+  view:perfisDemo[perfilFixo].inicial,
+  audience:perfilFixo,
+  canonical:rotaModulo(perfisDemo[perfilFixo].inicial)
+ }:{view:"inicio",audience:null,canonical:"#/inicio"};
+ let path;
+ try{path=decodeURIComponent(String(hash||"").replace(/^#\//,"").split(/[?]/)[0]);}
+ catch{return fallback;}
+ if(!path||path==="inicio"||path==="escolher")return fallback;
+ const [audience,view,...rest]=path.split("/");
+ if(rest.length||!Object.hasOwn(perfisDemo,audience))return fallback;
+ if(perfilFixo&&audience!==perfilFixo)return fallback;
+ const id=byId[view]&&podeVisualizar(audience,view)?view:perfisDemo[audience].inicial;
+ return {view:id,audience,canonical:rotaModulo(id)};
+}

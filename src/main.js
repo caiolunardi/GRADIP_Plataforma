@@ -3,6 +3,7 @@ import "./design/legacy-theme.css";
 import "./styles.css";
 import "./design/legacy-look.css";
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
+import { resolveRoute } from "./modules/routes.js";
 import { renderPage, renderShell, renderModal } from "./pages/render.js";
 
 const root=document.getElementById("app");
@@ -10,18 +11,12 @@ const storeKey="gradip-beta-nav-mode";
 function loadMode(){
  try{return localStorage.getItem(storeKey)==="tabs"?"tabs":"sidebar";}catch{return "sidebar";}
 }
-const state={view:"inicio",audience:null,tab:"",modal:null,navMode:loadMode(),rows:0};
+// Os builds --mode aluno/servidores fixam a experiência ao perfil de destino.
+const fixedAudience=import.meta.env.MODE==="aluno"?"aluno":import.meta.env.MODE==="servidores"?"servidor":null;
+const state={view:"inicio",audience:null,fixedAudience,tab:"",modal:null,navMode:loadMode(),rows:0};
+document.title=fixedAudience==="aluno"?"GRADIP — Portal do Aluno":fixedAudience==="servidor"?"GRADIP — Portal dos Servidores":"GRADIP — Laboratório Beta";
 let lastModalFocus=null;
-function route(){
- let text;
- try{text=decodeURIComponent(location.hash.replace(/^#\//,"").split(/[?]/)[0]);}
- catch{return {view:"inicio",audience:null,canonical:"#/inicio"};}
- if(!text||text==="inicio"||text==="escolher")return {view:"inicio",audience:null,canonical:"#/inicio"};
- const [audience,view,...rest]=text.split("/");
- if(!perfisDemo[audience]||rest.length)return {view:"inicio",audience:null,canonical:"#/inicio"};
- const id=byId[view]&&podeVisualizar(audience,view)?view:perfisDemo[audience].inicial;
- return {view:id,audience,canonical:rotaModulo(id)};
-}
+function route(){return resolveRoute(location.hash,fixedAudience);}
 function initShell(){
  root.innerHTML=renderShell(state,renderPage(state));
  const select=document.getElementById("theme-control");
@@ -64,7 +59,7 @@ function closeModal(){
 function openModal(kind,id){
  closeModal();
  lastModalFocus=document.activeElement;
- state.modal={kind,id};
+ state.modal={kind,id,audience:state.audience};
  root.insertAdjacentHTML("beforeend",renderModal(state.modal));
  document.querySelector(".modal-dialog .icon-btn")?.focus();
 }

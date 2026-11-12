@@ -1,0 +1,12 @@
+{
+  // Portal dos Servidores — prévia visual, dados fictícios.
+  // Mesmo repositório e design system; build específico via Vite --mode.
+  // NUNCA usar como mecanismo de autenticação/autorização.
+  "name": "gradip-servidores-beta",
+  "compatibility_date": "2026-11-12",
+  "assets": {
+    "directory": "./dist/servidores",
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": true
+}

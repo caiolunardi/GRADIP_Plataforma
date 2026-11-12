@@ -46,3 +46,12 @@
 - [ ] Confirmar caching/atualização da versão na Cloudflare depois de novos deploys.
 - [ ] Avaliar incorporação no Google Sites e problemas de iframe apenas após teste direto.
 - [ ] Antes da ativação funcional, implementar autenticação/autorização; a demonstração `workers.dev` é pública.
+
+## Publicação de portais separados — V1.5
+- [x] Adicionar builds separados, rotas fixas por público e dois arquivos Wrangler.
+- [x] Manter a versão laboratorial existente sem mudança automática.
+- [ ] Rodar `npm run deploy:aluno` no computador do trabalho, confirmando `gradip@usp.br` no Wrangler.
+- [ ] Rodar `npm run deploy:servidores` e conferir que o Worker institucional é distinto.
+- [ ] Testar os dois domínios em computador e celular, sem seletor de público.
+- [ ] Testar URL cruzada: `#/servidor/diplomas` no Portal do Aluno e `#/aluno/colacao-form` no Portal dos Servidores devem retornar ao painel permitido.
+- [ ] Adicionar login Google e autorização real antes de conectar bancos, operações ou divulgar formulários aos estudantes.
