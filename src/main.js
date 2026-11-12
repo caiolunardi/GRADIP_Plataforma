@@ -1,145 +1,133 @@
+import "./design/legacy-theme.js";
+import "./design/legacy-theme.css";
 import "./styles.css";
+import { byId } from "./modules/catalog.js";
+import { renderPage, renderShell } from "./pages/render.js";
 
-// Somente dados e interações fictícios. Nenhuma conexão externa ou persistência.
-const pessoas = [
-  { id: "P-001", nome: "Ana Exemplo", usp: "00000001", perfil: "Aluna", situacao: "Ativo" },
-  { id: "P-002", nome: "Bruno Teste", usp: "00000002", perfil: "Docente", situacao: "Ativo" },
-  { id: "P-003", nome: "Carla Demonstração", usp: "00000003", perfil: "Servidora", situacao: "Ativo" },
-  { id: "P-004", nome: "Daniel Fictício", usp: "00000004", perfil: "Egresso", situacao: "Inativo" }
-];
-
-const diplomas = [
-  { protocolo: "DEMO-001", pessoa: "Ana Exemplo", curso: "Psicologia", situacao: "Em conferência" },
-  { protocolo: "DEMO-002", pessoa: "Daniel Fictício", curso: "Psicologia", situacao: "Concluído" },
-  { protocolo: "DEMO-003", pessoa: "Carla Demonstração", curso: "Psicologia", situacao: "Aguardando" }
-];
-
-const rotas = [
-  { id: "painel", icon: "▦", label: "Painel" },
-  { id: "pessoas", icon: "♙", label: "Pessoas" },
-  { id: "diplomas", icon: "▤", label: "Diplomas" }
-];
-const state = { view: "painel", search: "", dark: false };
-const root = document.querySelector("#app");
-
-const safe = (s) => String(s).replace(/[&<>"']/g, (ch) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-}[ch]));
-
-function pageTitle() {
-  return {
-    painel: ["Painel GRADIP", "Visão inicial dos módulos e das atividades da plataforma."],
-    pessoas: ["Gerenciador de Pessoas", "Demonstração do futuro cadastro centralizado."],
-    diplomas: ["Gerenciador de Diplomas", "Protótipo da consulta e acompanhamento de processos."]
-  }[state.view];
+const root=document.getElementById("app");
+const storeKey="gradip-beta-nav-mode";
+function loadMode(){
+ try{return localStorage.getItem(storeKey)==="tabs"?"tabs":"sidebar";}catch{return "sidebar";}
 }
+const state={view:"inicio",tab:"",modal:null,navMode:loadMode(),rows:0};
 
-function shell() {
-  const [heading, subtitle] = pageTitle();
-  root.innerHTML = `
-    <div class="layout">
-      <aside class="sidebar" aria-label="Navegação principal">
-        <div class="brand"><div class="brand-mark">G</div><div><strong>GRADIP</strong><small>Plataforma beta</small></div></div>
-        <div class="sidebar-label">GERENCIADORES</div>
-        <nav class="nav">
-          ${rotas.map((item) => `
-            <button class="nav-item ${state.view === item.id ? "active" : ""}" data-view="${item.id}" ${state.view === item.id ? 'aria-current="page"' : ""}>
-              <span class="nav-icon" aria-hidden="true">${item.icon}</span>${item.label}
-            </button>`).join("")}
-        </nav>
-        <div class="side-foot"><span class="status-dot"></span> Laboratório visual<br /><small>Sem conexão com produção</small></div>
-      </aside>
-      <main class="main">
-        <header class="topbar">
-          <div class="eyebrow">SERVIÇO DE GRADUAÇÃO • IPUSP</div>
-          <div class="top-actions">
-            <span class="chip">Dados fictícios</span>
-            <button class="theme-button" type="button" id="toggle-theme" aria-label="Alternar tema">${state.dark ? "☀ Claro" : "☾ Escuro"}</button>
-          </div>
-        </header>
-        <div class="content">
-          <div class="page-heading"><div><h1>${heading}</h1><p>${subtitle}</p></div><span class="beta">DEMONSTRAÇÃO</span></div>
-          ${state.view === "painel" ? painel() : state.view === "pessoas" ? paginaPessoas() : paginaDiplomas()}
-        </div>
-        <footer>GRADIP • Protótipo sem autenticação, banco de dados ou registros reais.</footer>
-      </main>
-    </div>`;
-  document.documentElement.dataset.theme = state.dark ? "dark" : "light";
+function route(){
+ const value=decodeURIComponent(location.hash.replace(/^#\//,"").split(/[?]/)[0]);
+ return byId[value]?value:"inicio";
 }
-
-function painel() {
-  return `
-    <div class="metrics">
-      <section class="metric"><span>Pessoas (amostra)</span><strong>04</strong><small>Cadastro simulado</small></section>
-      <section class="metric"><span>Diplomas (amostra)</span><strong>03</strong><small>Registros simulados</small></section>
-      <section class="metric"><span>Módulos em demonstração</span><strong>03</strong><small>Somente interface</small></section>
-    </div>
-    <section class="panel">
-      <div class="panel-heading"><div><h2>Central de gerenciadores</h2><p>Experimente a navegação sem modificar nenhum sistema atual.</p></div></div>
-      <div class="module-grid">
-        <button class="module-card" data-view="pessoas"><span class="module-icon">♙</span><strong>Pessoas</strong><small>Cadastro compartilhado e vínculos</small><span class="module-action">Explorar →</span></button>
-        <button class="module-card" data-view="diplomas"><span class="module-icon">▤</span><strong>Diplomas</strong><small>Processos e acompanhamento</small><span class="module-action">Explorar →</span></button>
-        <div class="module-card is-future"><span class="module-icon">▥</span><strong>Outros módulos</strong><small>Grade, Colação e Habilitações: futuros</small><span class="module-action">Planejado</span></div>
-      </div>
-    </section>
-    <div class="notice"><strong>Objetivo da V1:</strong> avaliar cores, tipografia, sidebar, tabelas, responsividade e fluidez. O banco D1 será tratado em etapa posterior.</div>
-  `;
+function render(){
+ root.innerHTML=renderShell(state,renderPage(state));
+ const select=document.getElementById("theme-control");
+ if(select && window.GradipTheme) select.value=window.GradipTheme.getPreference();
 }
-
-function rowsPessoas() {
-  const termo = state.search.toLocaleLowerCase("pt-BR");
-  const dados = pessoas.filter((p) => [p.nome, p.usp, p.perfil].some((v) => v.toLocaleLowerCase("pt-BR").includes(termo)));
-  if (!dados.length) return '<tr><td colspan="4" class="empty">Nenhuma pessoa fictícia encontrada.</td></tr>';
-  return dados.map((p) => `<tr><td><strong>${safe(p.nome)}</strong><small>${safe(p.id)}</small></td><td class="mono">${safe(p.usp)}</td><td>${safe(p.perfil)}</td><td><span class="state-label ${p.situacao === "Ativo" ? "ok" : ""}">${safe(p.situacao)}</span></td></tr>`).join("");
+function navigate(){
+ const next=route();
+ if(state.view!==next){state.view=next;state.tab="";state.modal=null;state.rows=0;}
+ render();
+ window.scrollTo({top:0,left:0,behavior:"instant"});
 }
-
-function paginaPessoas() {
-  return `
-    <section class="panel">
-      <div class="panel-heading"><div><h2>Cadastro central</h2><p>Futuramente, outros módulos referenciarão a PK da pessoa.</p></div><button class="primary" id="demo-action">+ Nova pessoa</button></div>
-      <label class="search-label" for="person-search">Pesquisar pessoas fictícias</label>
-      <input id="person-search" class="search" type="search" placeholder="Nome, Número USP ou vínculo..." value="${safe(state.search)}" autocomplete="off" />
-      <div class="table-scroll"><table><thead><tr><th>Pessoa</th><th>Nº USP</th><th>Vínculo ilustrativo</th><th>Situação</th></tr></thead><tbody id="people-rows">${rowsPessoas()}</tbody></table></div>
-    </section>
-    <div class="notice">Esta tabela não grava dados. Os Números USP acima são inteiramente fictícios.</div>
-  `;
+function closeModal(){state.modal=null;render();}
+function openModal(kind,id){state.modal={kind,id};render();document.querySelector(".modal-dialog .icon-btn")?.focus();}
+function toast(message){
+ const el=document.getElementById("toast"); if(!el)return;
+ el.textContent=message;
+ el.hidden=false;
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>{if(el.isConnected)el.hidden=true;},4500);
 }
-
-function paginaDiplomas() {
-  return `
-    <section class="panel">
-      <div class="panel-heading"><div><h2>Acompanhamento de diplomas</h2><p>Protótipo visual para testar consultas e leitura de status.</p></div><button class="primary" id="demo-action">+ Novo processo</button></div>
-      <div class="table-scroll"><table><thead><tr><th>Protocolo</th><th>Pessoa</th><th>Curso</th><th>Situação</th></tr></thead><tbody>
-        ${diplomas.map((d) => `<tr><td class="mono">${safe(d.protocolo)}</td><td><strong>${safe(d.pessoa)}</strong></td><td>${safe(d.curso)}</td><td><span class="state-label ${d.situacao === "Concluído" ? "ok" : ""}">${safe(d.situacao)}</span></td></tr>`).join("")}
-      </tbody></table></div>
-    </section>
-    <div class="notice">Nenhuma operação de emissão, documento, planilha ou Google Drive está conectada neste beta.</div>
-  `;
+function filterCurrentPage(){
+ const input=document.querySelector("[data-filter]");
+ const choose=document.querySelector("[data-filter-select]");
+ const term=(input?.value||"").trim().toLocaleLowerCase("pt-BR");
+ const choice=(choose?.value||"").trim().toLocaleLowerCase("pt-BR");
+ let visible=0;
+ document.querySelectorAll("[data-searchable]").forEach(el=>{
+  const hay=el.dataset.searchable||"";
+  const ok=hay.includes(term)&&hay.includes(choice);
+  el.hidden=!ok;
+  if(ok)visible++;
+ });
+ const no=document.getElementById("no-filter-results");
+ if(no) no.hidden=visible>0;
 }
-
-document.addEventListener("click", (event) => {
-  const btnNav = event.target.closest("[data-view]");
-  if (btnNav) {
-    state.view = btnNav.dataset.view;
-    state.search = "";
-    shell();
-    return;
-  }
-  if (event.target.closest("#toggle-theme")) {
-    state.dark = !state.dark;
-    shell();
-    return;
-  }
-  if (event.target.closest("#demo-action")) {
-    window.alert("Demonstração visual: esta ação ainda não salva ou envia dados.");
-  }
+function addDemoDiscipline(){
+ const container=document.querySelector("#repeat-rows-"+state.view);
+ if(!container)return;
+ const next=++state.rows;
+ const row=document.createElement("div");
+ row.className="repeatable-row";
+ const label=document.createElement("label");
+ label.textContent="Disciplina "+next+" (fictícia)";
+ const input=document.createElement("input");
+ input.type="text";
+ input.placeholder="Código ou nome fictício";
+ input.setAttribute("aria-label","Disciplina "+next);
+ label.appendChild(input);
+ const remove=document.createElement("button");
+ remove.type="button";remove.className="btn btn-outline";
+ remove.textContent="Remover";remove.dataset.action="remove-row";
+ row.append(label,remove);
+ container.appendChild(row);
+ input.focus();
+}
+document.addEventListener("click",event=>{
+ const backdrop=event.target.closest("[data-dismiss='modal']");
+ if(backdrop && event.target===backdrop){closeModal();return;}
+ const action=event.target.closest("[data-action]");
+ if(!action)return;
+ event.preventDefault();
+ const name=action.dataset.action;
+ if(name==="toggle-layout"){
+  state.navMode=state.navMode==="sidebar"?"tabs":"sidebar";
+  try{localStorage.setItem(storeKey,state.navMode);}catch{}
+  render();return;
+ }
+ if(name==="open-help"){openModal("help");return;}
+ if(name==="close-modal"){closeModal();return;}
+ if(name==="person"){openModal("person",action.dataset.id);return;}
+ if(name==="demo"||name==="demo-detail"){openModal("demo");return;}
+ if(name==="demo-submit"){toast("Prévia concluída: nenhum pedido foi enviado ou registrado.");return;}
+ if(name==="reset-form"){
+  document.getElementById("demo-form")?.reset();
+  const rows=document.getElementById("repeat-rows-"+state.view);
+  if(rows)rows.replaceChildren();
+  state.rows=0;toast("Campos demonstrativos limpos.");return;
+ }
+ if(name==="add-discipline"){addDemoDiscipline();return;}
+ if(name==="remove-row"){action.closest(".repeatable-row")?.remove();return;}
+ if(name==="navigate"){
+  const to=action.dataset.targetView;
+  if(byId[to])location.hash="#/"+to;
+  return;
+ }
+ if(name==="scroll-section"){
+  const el=document.getElementById(action.dataset.section);
+  el?.scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
 });
-
-document.addEventListener("input", (event) => {
-  if (event.target.id === "person-search") {
-    state.search = event.target.value;
-    document.querySelector("#people-rows").innerHTML = rowsPessoas();
-  }
+document.addEventListener("click",event=>{
+ const tab=event.target.closest("[data-tab]");
+ if(!tab)return;
+ state.tab=tab.dataset.tab;
+ render();
 });
-
-shell();
+document.addEventListener("input",event=>{
+ if(event.target.matches("[data-filter]"))filterCurrentPage();
+});
+document.addEventListener("change",event=>{
+ if(event.target.matches("[data-filter-select]"))filterCurrentPage();
+ if(event.target.id==="theme-control"&&window.GradipTheme){
+  window.GradipTheme.setPreference(event.target.value);
+ }
+});
+document.addEventListener("submit",event=>{
+ if(event.target.id==="demo-form"){event.preventDefault();toast("Este formulário não envia dados. É apenas uma prévia visual.");}
+});
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&state.modal){closeModal();}
+});
+window.addEventListener("hashchange",navigate);
+if(!location.hash.startsWith("#/"))history.replaceState(null,"","#/inicio");
+state.view=route();
+render();
