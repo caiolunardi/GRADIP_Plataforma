@@ -33,3 +33,13 @@ Rodar localmente (`npm install && npm run dev`) e experimentar os 14 módulos, s
 - Link `Trocar visualização beta` permite explorar ambos em ambiente fictício.
 - **Não é autenticação nem autorização.** Futuro backend deve controlar acesso de verdade.
 - Sem deploy e sem alterações nos Apps Scripts.
+
+## V1.4 — fidelidade visual ao Apps Script (11/11/2026)
+- Feedback: usuário solicitou aproximar paleta, logos, ícones e componentes da identidade já presente nos apps GAS.
+- Nova camada única `src/design/legacy-look.css`, carregada uma vez após `styles.css`, sem duplicação por módulo.
+- Sidebar redesenhada com superfícies e tokens institucionais do design system (sem gradiente azul); navegação ativa semelhante às abas/menus dos aplicativos originais.
+- Cabeçalho com marca IPUSP oficial (azul/branca conforme tema), título do painel e logotipo USP (preto/branco conforme tema); corrigida proporção de exibição do SVG quadrado IPUSP.
+- 31 formas vetoriais Lucide reaproveitadas diretamente das coleções de ícones do repositório de Apps Script, com licença registrada; fallback local para demais ícones.
+- Abas com indicador azul inferior, tabelas e cards alinhados à paleta e aos tokens do GRADIP.
+- Os dois painéis continuam separados. Nenhum banco, autenticação ou integração.
+- Validar visualmente em modo claro/escuro e desktop/celular; não afirmar paridade visual perfeita nesta etapa.

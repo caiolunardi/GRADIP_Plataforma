@@ -1,6 +1,7 @@
 import "./design/legacy-theme.js";
 import "./design/legacy-theme.css";
 import "./styles.css";
+import "./design/legacy-look.css";
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import { renderPage, renderShell, renderModal } from "./pages/render.js";
 

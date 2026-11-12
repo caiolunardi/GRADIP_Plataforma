@@ -33,3 +33,9 @@
 - [ ] Escolher visualização servidor; menu não pode conter formulários de alunos.
 - [ ] Validar URLs `#/aluno/diplomas` e `#/servidor/colacao-form`: devem redirecionar às respectivas páginas iniciais.
 - [ ] Antes de dados reais, implementar autorização verdadeira no backend.
+
+## Conferência V1.4 — identidade institucional
+- [ ] Conferir marca IPUSP azul no modo claro e branca no modo escuro, sem corte ou distorção.
+- [ ] Conferir logotipo USP no canto direito nos dois temas, sem overflow em celular.
+- [ ] Comparar cores, sidebar, abas, ícones e cards com os aplicativos Apps Script existentes.
+- [ ] Avaliar se a aparência da sidebar deve continuar lateral em todas as telas ou imitar o seletor de abas dos gerenciadores.

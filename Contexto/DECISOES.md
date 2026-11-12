@@ -29,3 +29,6 @@ Adaptar visualmente entradas principais dos formulários e gerenciadores, com da
 
 ## D-010 — Separação de alunos e servidores (11/11/2026)
 Manter dois painéis, com menus distintos para cada público. Compartilhar exclusivamente infraestrutura visual e componentes. A seleção do beta não confere permissão: o futuro Worker deverá validar papel e operação no servidor.
+
+## D-011 — Fidelidade ao design system GAS (11/11/2026)
+A plataforma centralizada deve parecer uma evolução dos aplicativos Apps Script, e não um produto visual desconectado. Priorizar as marcas originais IPUSP/USP, cores e tokens `#00509D`, navegação com superfícies claras/escuras, tipografia sóbria e Lucide do repositório original. Usar uma única camada de CSS de adaptação e biblioteca central de ícones, sem voltar a duplicar assets por formulário.

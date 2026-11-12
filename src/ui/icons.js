@@ -1,3 +1,4 @@
+import { legacyIcons } from "./legacy-icons.js";
 // SVGs simples de interface, alinhados ao vocabulário de ícones Lucide usado no legado.
 const p={
  "layout-dashboard":'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
@@ -31,6 +32,10 @@ const p={
  "moon":'<path d="M20.5 15a8.5 8.5 0 0 1-11.5-11.5A9 9 0 1 0 20.5 15z"/>',
  "refresh-cw":'<path d="M20 7v5h-5M4 17v-5h5m-4.4-3A8 8 0 0 1 19 7m.4 8A8 8 0 0 1 5 17"/>'
 };
+const alias={"users":"users-round","briefcase-business":"layout-grid","file-check-2":"circle-check","award":"graduation-cap"};
 export function icon(name,size=19) {
- return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(p[name]||p.info)+'</svg>';
+ const key=alias[name]||name;
+ const original=legacyIcons[key];
+ const shape=original||p[key]||p.info;
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(original?2:1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+shape+'</svg>';
 }

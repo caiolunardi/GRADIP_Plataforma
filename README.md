@@ -2,7 +2,7 @@
 
 Nova interface integrada dos sistemas do Serviço de Graduação do Instituto de Psicologia da USP.
 
-**Estado:** V1.3 — **14 prévias navegáveis de módulos**, inspiradas nos frontends do [repositório Apps Script](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript). Dados inteiramente fictícios. Nenhum módulo foi migrado funcionalmente e nenhum sistema de produção foi modificado.
+**Estado:** V1.4 — **14 prévias navegáveis de módulos**, inspiradas nos frontends do [repositório Apps Script](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript). Dados inteiramente fictícios. Nenhum módulo foi migrado funcionalmente e nenhum sistema de produção foi modificado.
 
 ## Rodar localmente
 
@@ -74,3 +74,9 @@ A ideia é **um shell, uma folha de estilos e um sistema de tema**. Os módulos 
 5. Validar segurança, homologação e migração gradual, sem tocar nos sistemas atuais até decisão específica.
 
 **Referências:** [inventário dos frontends](docs/INVENTARIO_FRONTENDS.md) · [estado atual](Contexto/ATUAL.md) · [decisões](Contexto/DECISOES.md).
+
+## Identidade visual V1.4
+
+A nova camada `src/design/legacy-look.css` aproxima a apresentação do design system oficial dos Apps Scripts: sidebar clara/escura sem gradiente, ícones Lucide do legado, logotipos IPUSP/USP oficiais e abas com barra azul. Esse CSS e os ícones são compartilhados por todas as telas. A diferença entre público Aluno/Servidor continua apenas no menu e nos módulos, nunca na duplicação da infraestrutura.
+
+Créditos/termos dos ícones: `docs/LICENCA_ICONES.txt`.
