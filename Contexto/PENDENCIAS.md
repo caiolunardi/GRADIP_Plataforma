@@ -2,12 +2,12 @@
 
 ## V1.2 — Feedback e refinamento imediato
 
-- [ ] Executar \`npm install && npm run dev\` e verificar o funcionamento visual em navegador.
+- [ ] Executar `npm install && npm run dev` e verificar o funcionamento visual em navegador.
 - [ ] Navegar por todas as 14 telas e testar pesquisa, abertura de fichas, abas, modal de ajuda e tema Sistema/Claro/Escuro.
 - [ ] Comparar com os sistemas atuais: tipografia, logos, cabeçalho, menu lateral, botões, abas, filtros, cards, modais e formulários.
 - [ ] Ajustar a fidelidade dos módulos que o responsável considerar prioritários.
 - [ ] Verificar a apresentação em celular e tela menor.
-- [ ] Executar \`npm run build\` localmente; corrigir eventual erro.
+- [ ] Executar `npm run build` localmente; corrigir eventual erro.
 - [ ] Decidir o primeiro deploy experimental Cloudflare, sem dados reais.
 - [ ] Avaliar Google Sites como portal mais adiante, sem pressupor iframe autenticado.
 

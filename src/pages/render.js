@@ -21,7 +21,7 @@ export function renderShell(state,body){
   const item=byId[id]; if(!item) return "";
   return '<a class="nav-item '+(state.view===id?"active":"")+'" href="'+link(id)+'" '+(state.view===id?'aria-current="page"':"")+'><span class="nav-icon">'+icon(item.icon,19)+'</span><span>'+esc(item.short)+'</span></a>';
  }).join("")+'</div>').join("");
- return '<a href="#main-content" class="skip-link">Pular para o conteúdo</a>'+
+ return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
  '<div class="app-shell" data-nav-mode="'+esc(state.navMode)+'">'+
  '<aside class="sidebar" aria-label="Navegação principal"><a href="#/inicio" class="platform-brand"><span class="platform-mark">G</span><span><strong>GRADIP</strong><small>Plataforma integrada · beta</small></span></a><nav class="sidebar-nav">'+side+'</nav><div class="side-foot"><span class="status-dot"></span> Protótipo visual<br><small>Sem conexão com a produção</small></div></aside>'+
  '<div class="app-main"><header class="topbar"><div class="institution">'+

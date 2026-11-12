@@ -8,12 +8,12 @@ Nova interface integrada dos sistemas do Serviço de Graduação do Instituto de
 
 Requisitos: Node.js compatível com Vite 7 e npm.
 
-\`\`\`powershell
+```powershell
 npm install
 npm run dev
-\`\`\`
+```
 
-Abra o endereço local mostrado no terminal. O build está configurado com \`npm run build\`. A publicação não é automática.
+Abra o endereço local mostrado no terminal. O build está configurado com `npm run build`. A publicação não é automática.
 
 ## O que dá para experimentar
 
@@ -31,7 +31,7 @@ Os botões ilustrativos não enviam pedidos, e-mails, arquivos, nem produzem doc
 
 ## Arquitetura visual
 
-\`\`\`text
+```text
 src/
 ├── main.js                     # Inicialização, rotas e interações globais
 ├── styles.css                  # Layout e componentes de uso comum
@@ -50,15 +50,15 @@ Contexto/
 ├── DECISOES.md
 ├── PENDENCIAS.md
 └── rodadas/
-\`\`\`
+```
 
 A ideia é **um shell, uma folha de estilos e um sistema de tema**. Os módulos alteram somente o conteúdo. Não existem múltiplos HTMLs independentes, nem duplicação do mesmo tema para cada formulário.
 
 ## Método leve, por decisão do responsável
 
-- Desenvolvimento diretamente na \`main\`, sem PR obrigatório.
+- Desenvolvimento diretamente na `main`, sem PR obrigatório.
 - Sem GitHub Actions, CI ou suíte de testes obrigatória neste beta.
-- **Contexto curto, porém atualizado** em \`Contexto/\` após mudanças relevantes.
+- **Contexto curto, porém atualizado** em `Contexto/` após mudanças relevantes.
 - Mudanças no banco de dados, autenticação, integrações ou tratamento de dados reais exigem planejamento próprio.
 
 ## Futuro — ainda não implementado

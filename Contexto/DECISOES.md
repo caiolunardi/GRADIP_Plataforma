@@ -10,7 +10,7 @@ Sem PR, CI, suíte obrigatória ou gates pesados. Apenas registros de contexto �
 Primeiro validar identidade visual e UX; depois planejar núcleo relacional beta com dados fictícios.
 
 ## D-004 — Apps Script pode permanecer auxiliar (11/11/2026)
-E-mail, documentos, emissão e auditorias dependentes do Workspace são candidatos a tarefas assíncronas no Google. O navegador da Cloudflare não chama \`google.script.run\` diretamente.
+E-mail, documentos, emissão e auditorias dependentes do Workspace são candidatos a tarefas assíncronas no Google. O navegador da Cloudflare não chama `google.script.run` diretamente.
 
 ## D-005 — Google Sites como portal candidato (11/11/2026)
 Não supor que iframe com login funciona. Link externo é alternativa. Nenhum Google Sites criado nesta rodada.
@@ -22,7 +22,7 @@ Vite + JavaScript e CSS puros, sem framework ou CI. Reavaliar TypeScript/React q
 Tema, logos, menus, cabeçalhos, ajuda e componentes comuns são carregados uma vez e reutilizados em todas as telas. Não copiar HTML independente por módulo.
 
 ## D-008 — Reutilizar fontes do design system legado (11/11/2026)
-Preferência de tema e tokens originais de \`shared/GradipTema.html\`, SVGs de \`assets/\`, e conceitos da diretriz UX. Permitir adaptar layout, mas preservar geometria das marcas e semântica dos estados.
+Preferência de tema e tokens originais de `shared/GradipTema.html`, SVGs de `assets/`, e conceitos da diretriz UX. Permitir adaptar layout, mas preservar geometria das marcas e semântica dos estados.
 
 ## D-009 — Prévia abrangente, sem equivalência funcional (11/11/2026)
 Adaptar visualmente entradas principais dos formulários e gerenciadores, com dados fictícios; não portar algoritmos, validadores, scripts de servidor ou rotinas de Drive nesta rodada.

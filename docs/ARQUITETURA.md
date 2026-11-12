@@ -10,10 +10,10 @@ Unificar os formulários e gerenciadores existentes em uma experiência visual c
 
 - Uma aplicação Vite, HTML/CSS/JS, com navegação por hash entre 14 telas.
 - Shell institucional e menu central, com apresentação em sidebar ou abas.
-- Os tokens e a preferência Light/Dark/Sistema do design system oficial GRADIP, divididos em \`src/design/legacy-theme.css\` e \`.js\`.
-- SVGs institucionais da pasta \`assets/\` do legado, armazenados uma vez em \`public/assets/\`.
-- Catálogo declarativo de módulos e formulários em \`src/modules/catalog.js\`, páginas em \`src/pages/render.js\`.
-- Um único \`src/styles.css\` para componentes comuns: cards, filtros, campos, modais, tabelas, estados, grade semanal e formulários.
+- Os tokens e a preferência Light/Dark/Sistema do design system oficial GRADIP, divididos em `src/design/legacy-theme.css` e `.js`.
+- SVGs institucionais da pasta `assets/` do legado, armazenados uma vez em `public/assets/`.
+- Catálogo declarativo de módulos e formulários em `src/modules/catalog.js`, páginas em `src/pages/render.js`.
+- Um único `src/styles.css` para componentes comuns: cards, filtros, campos, modais, tabelas, estados, grade semanal e formulários.
 - Dados fictícios em memória, botões com interação demonstrativa e sem envio.
 
 A navegação interna é do tipo SPA: o aplicativo não solicita outra página HTML nem recarrega tema, cabeçalho e sidebar a cada mudança de módulo. Quando houver backend, o carregamento de dados será separado.
@@ -32,7 +32,7 @@ A navegação interna é do tipo SPA: o aplicativo não solicita outra página H
 
 ## Princípios para o futuro
 
-- Nenhuma migração automática das rotinas \`.gs\`.
+- Nenhuma migração automática das rotinas `.gs`.
 - Manter no Worker as operações rápidas necessárias à UX; admitir Apps Script como executor assíncrono para tarefas internas.
 - Um só cadastro de pessoas e vínculos, sem duplicação entre módulos.
 - Integridade SQL, autorização real no servidor e backup testado **antes** de qualquer dado real.

@@ -10,7 +10,7 @@ Analisar os frontends atuais e adaptar o que for viável para uma única platafo
 
 ## Resultado
 
-- Inventário de 140 arquivos \`.html\` de \`sistemas/**/src\`, com 12 cópias de cada um dos quatro fragmentos visuais principais.
+- Inventário de 140 arquivos `.html` de `sistemas/**/src`, com 12 cópias de cada um dos quatro fragmentos visuais principais.
 - Consulta aos frontends principais de 13 fluxos existentes mais referências de tema/navegação e documentação UX.
 - Criação de catálogo com 14 telas (incluindo o painel inicial unificado).
 - Novas páginas demonstrativas de formulários e gerenciadores, usando um shell compartilhado.
@@ -24,8 +24,8 @@ Checagem sintática JS dos principais módulos e invocação das 14 funções de
 
 ## Não realizado
 
-Portação integral de todos os HTMLs, ajuda, regras, chamadas \`google.script.run\`, importação, emissão, auditoria, autenticação ou banco.
+Portação integral de todos os HTMLs, ajuda, regras, chamadas `google.script.run`, importação, emissão, auditoria, autenticação ou banco.
 
 ## Continuidade
 
-Feedback visual do responsável e testes locais; V1.3 para fidelidade e refinamento. Seguir desenvolvendo direto na main e atualizar \`Contexto/ATUAL.md\`.
+Feedback visual do responsável e testes locais; V1.3 para fidelidade e refinamento. Seguir desenvolvendo direto na main e atualizar `Contexto/ATUAL.md`.

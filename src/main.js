@@ -77,6 +77,7 @@ document.addEventListener("click",event=>{
  if(!action)return;
  event.preventDefault();
  const name=action.dataset.action;
+ if(name==="skip-main"){document.getElementById("main-content")?.focus();return;}
  if(name==="toggle-layout"){
   state.navMode=state.navMode==="sidebar"?"tabs":"sidebar";
   try{localStorage.setItem(storeKey,state.navMode);}catch{}
