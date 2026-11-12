@@ -4,15 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode aluno",
     "dev:aluno": "vite --mode aluno",
     "dev:servidores": "vite --mode servidores",
-    "build": "vite build",
+    "build": "vite build --mode aluno --outDir dist/aluno",
     "build:aluno": "vite build --mode aluno --outDir dist/aluno",
     "build:servidores": "vite build --mode servidores --outDir dist/servidores",
     "preview": "vite preview",
-    "deploy:aluno": "npm run build:aluno && wrangler deploy --config wrangler.aluno.jsonc",
-    "deploy:servidores": "npm run build:servidores && wrangler deploy --config wrangler.servidores.jsonc"
+    "deploy:aluno": "npm run build && wrangler deploy",
+    "deploy:servidores": "npm run build:servidores && wrangler deploy --config wrangler.servidores.jsonc",
+    "dev:laboratorio": "vite",
+    "build:laboratorio": "vite build --outDir dist/laboratorio"
   },
   "devDependencies": {
     "vite": "^7.1.0",

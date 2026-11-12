@@ -48,10 +48,16 @@
 - [ ] Antes da ativação funcional, implementar autenticação/autorização; a demonstração `workers.dev` é pública.
 
 ## Publicação de portais separados — V1.5
-- [x] Adicionar builds separados, rotas fixas por público e dois arquivos Wrangler.
-- [x] Manter a versão laboratorial existente sem mudança automática.
-- [ ] Rodar `npm run deploy:aluno` no computador do trabalho, confirmando `gradip@usp.br` no Wrangler.
-- [ ] Rodar `npm run deploy:servidores` e conferir que o Worker institucional é distinto.
+- [x] Adicionar builds separados e rotas fixas por público; V1.6 definiu `wrangler.jsonc` para aluno e `wrangler.servidores.jsonc` para servidores.
+- [x] Não modificar automaticamente o Worker existente; a próxima publicação manual o converterá em Portal do Aluno.
+- [ ] Rodar `npm run deploy:aluno` no computador do trabalho (substitui seletor pelo Portal do Aluno em `gradip-plataforma-beta`), confirmando `gradip@usp.br` no Wrangler.
+- [ ] Rodar `npm run deploy:servidores` e conferir o **novo** Worker `gradip-servidores-beta`, independente do link dos alunos.
 - [ ] Testar os dois domínios em computador e celular, sem seletor de público.
 - [ ] Testar URL cruzada: `#/servidor/diplomas` no Portal do Aluno e `#/aluno/colacao-form` no Portal dos Servidores devem retornar ao painel permitido.
 - [ ] Antes de habilitar dados e operações reais, aplicar a decisão D-013: login Google com verificação no backend, e-mails permitidos no D1 e autorização por perfil/recurso/operação.
+
+## V1.6 — verificações da destinação final
+- [ ] Validar `npm run build` e `npm run build:servidores` no computador do trabalho.
+- [ ] Em `https://gradip-plataforma-beta.gradip-usp.workers.dev`, abrir direto o Painel do Aluno (sem escolha de público).
+- [ ] Em `https://gradip-servidores-beta.gradip-usp.workers.dev`, abrir direto o Painel dos Servidores.
+- [ ] Confirmar que o servidor foi publicado na mesma conta Cloudflare institucional e que não surgiu `gradip-alunos-beta`.

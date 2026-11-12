@@ -1,10 +1,11 @@
 {
-  // Laboratório estático: não há Worker com API nem ligação com banco.
-  // Conferir a conta Cloudflare antes de publicar.
+  // Worker existente reaproveitado como Portal do Aluno do GRADIP.
+  // A publicação usa o build com --mode aluno. Nenhum backend/dado real.
+  // O Portal dos Servidores possui configuração independente.
   "name": "gradip-plataforma-beta",
-  "compatibility_date": "2026-11-11",
+  "compatibility_date": "2026-11-12",
   "assets": {
-    "directory": "./dist",
+    "directory": "./dist/aluno",
     "not_found_handling": "single-page-application"
   },
   "workers_dev": true

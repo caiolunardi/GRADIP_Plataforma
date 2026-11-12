@@ -2,62 +2,46 @@
 
 Nova interface integrada dos sistemas do Serviço de Graduação do Instituto de Psicologia da USP.
 
-**Estado:** V1.5 — **14 prévias navegáveis de módulos**, inspiradas nos frontends do [repositório Apps Script](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript). Dados inteiramente fictícios. Nenhum módulo foi migrado funcionalmente e nenhum sistema de produção foi modificado.
+**Estado:** V1.6 — **14 prévias navegáveis de módulos**, inspiradas nos frontends do [repositório Apps Script](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript). Dados inteiramente fictícios. Nenhum módulo foi migrado funcionalmente e nenhum sistema de produção foi modificado.
 
-## Rodar localmente
+## Dois portais GRADIP — URLs distintas
 
-Requisitos: Node.js compatível com Vite 7 e npm.
+**A distribuição acordada é de apenas dois sites; o antigo laboratório foi destinado ao Portal do Aluno.**
 
-```powershell
-npm install
-npm run dev
-```
+| Portal | Worker Cloudflare | Endereço |
+| --- | --- | --- |
+| Aluno | `gradip-plataforma-beta` | https://gradip-plataforma-beta.gradip-usp.workers.dev |
+| Servidores | `gradip-servidores-beta` | https://gradip-servidores-beta.gradip-usp.workers.dev (pendente de deploy) |
 
-Abra o endereço local mostrado no terminal. O build está configurado com `npm run build`. A publicação não é automática.
+**Mesmo código-fonte:** `src/`, estilos, identidade IPUSP/USP e componentes são compartilhados. O build Vite por modo fixa o público:
+- `npm run build` / `npm run build:aluno` → `dist/aluno` → `wrangler.jsonc` (Worker existente).
+- `npm run build:servidores` → `dist/servidores` → `wrangler.servidores.jsonc` (novo Worker).
 
-## Dois painéis distintos
+Não usamos mais o Worker `gradip-alunos-beta` previsto anteriormente. O arquivo redundante `wrangler.aluno.jsonc` foi retirado; `wrangler.jsonc` agora é a configuração canônica do **Portal do Aluno**. Assim `npm run build` seguido de `npx wrangler deploy` publica o aluno, não o seletor antigo.
 
-A página de entrada `#/inicio` permite simular **Aluno** ou **Servidor**. Estudantes visualizam apenas solicitações e formulários; servidores visualizam somente gerenciadores e ferramentas internas. **Não é login ou autorização:** o backend futuro terá de validar o perfil e as operações.
+### Publicar no computador do trabalho
 
-## Publicação em três Workers (mesmo repositório)
-
-A divisão entre públicos é feita em **builds próprios**, mantendo um único código-fonte, tema, logotipos e componentes.
-
-| Instância | Build Vite | Worker / configuração | Situação |
-| --- | --- | --- | --- |
-| Laboratório com seletor de público | `npm run build` | `wrangler.jsonc`, `gradip-plataforma-beta` | Já publicado na Cloudflare |
-| Portal do Aluno | `npm run build:aluno` | `wrangler.aluno.jsonc`, `gradip-alunos-beta` | A publicar |
-| Portal dos Servidores | `npm run build:servidores` | `wrangler.servidores.jsonc`, `gradip-servidores-beta` | A publicar |
-
-O modo de build fixa a área exibida. Não há seletor ou botão para trocar de público nos Workers dedicados; URLs com rotas do outro perfil retornam à página inicial do perfil fixo. Isso é apenas navegação, não autorização.
-
-### Publicar pelo computador do trabalho
-
-Confirme `npx wrangler whoami`: deve ser a conta `gradip@usp.br`. Depois, nesta ordem:
+Verifique `npx wrangler whoami`: conta `gradip@usp.br`.
 
 ```powershell
 cd D:\Projetos\GRADIP_Plataforma
 git pull origin main
-npm install
 npm run deploy:aluno
 npm run deploy:servidores
 ```
 
-Os novos Workers deverão fornecer os endereços (somente após publicação bem-sucedida):
-- `https://gradip-alunos-beta.gradip-usp.workers.dev`
-- `https://gradip-servidores-beta.gradip-usp.workers.dev`
-
-A URL laboratorial existente `https://gradip-plataforma-beta.gradip-usp.workers.dev` não é alterada por esses comandos.
-
-**Não divulgar aos alunos como portal funcional ainda:** formulários e dados são fictícios, sem envio real. Antes de habilitar serviços verdadeiros, implantar autenticação, autorização por operação e homologação. O portal dos servidores não pode proteger informações simplesmente escondendo menus.
+O primeiro comando de deploy atualiza o endereço que já existe para abrir **diretamente no Portal do Aluno**. O segundo cria/publica **um novo endereço para os servidores**, sem alterar o primeiro.
 
 ### Testar localmente
 
 ```powershell
-npm run dev:aluno
-# ou, em outra sessão
-npm run dev:servidores
+npm install
+npm run dev               # Aluno (padrão)
+npm run dev:servidores    # Servidores
+npm run dev:laboratorio   # Seleção de público, apenas diagnóstico local
 ```
+
+Os builds dedicados ocultam a troca de público e redirecionam URLs incompatíveis para o início do painel correspondente. Esta divisão da interface não implementa autenticação. Não há dados nem funções reais até esta fase.
 
 ## O que dá para experimentar
 
@@ -115,7 +99,7 @@ A ideia é **um shell, uma folha de estilos e um sistema de tema**. Os módulos 
 
 **Referências:** [inventário dos frontends](docs/INVENTARIO_FRONTENDS.md) · [estado atual](Contexto/ATUAL.md) · [decisões](Contexto/DECISOES.md).
 
-## Identidade visual V1.5
+## Identidade visual V1.6
 
 A nova camada `src/design/legacy-look.css` aproxima a apresentação do design system oficial dos Apps Scripts: sidebar clara/escura sem gradiente, ícones Lucide do legado, logotipos IPUSP/USP oficiais e abas com barra azul. Esse CSS e os ícones são compartilhados por todas as telas. A diferença entre público Aluno/Servidor continua apenas no menu e nos módulos, nunca na duplicação da infraestrutura.
 

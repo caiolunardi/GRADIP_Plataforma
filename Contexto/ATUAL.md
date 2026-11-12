@@ -1,6 +1,6 @@
 # Estado atual — GRADIP Plataforma
 
-**Data:** 2026-11-12 · **Fase:** V1.5 — dois builds de portais, implantação institucional ainda pendente.
+**Data:** 2026-11-12 · **Fase:** V1.6 — reaproveitamento do Worker existente para o aluno; Worker dos servidores a publicar.
 
 ## Entrega implementada na main
 
@@ -71,3 +71,15 @@ O responsável solicitou dois sites separados para divulgação dos serviços, m
 - O responsável definiu que a implementação do login fica **para quando houver funcionalidades reais a proteger**, não para a demonstração estática.
 - Plano futuro: login Google, identidade verificada no backend, e-mails autorizados no D1 e checagem de permissões do servidor.
 - No momento continuam só prévias com dados fictícios, sem leitura nem escrita em produção.
+
+## V1.6 — destinação definitiva dos endereços (12/11/2026)
+
+**Decisão posterior que substitui a distribuição de Workers da V1.5:**
+- **Portal do Aluno**: reaproveitar `gradip-plataforma-beta` no endereço já ativado `https://gradip-plataforma-beta.gradip-usp.workers.dev`. O novo deploy trocará a tela inicial de escolha pela apresentação exclusiva dos alunos.
+- **Portal dos Servidores**: criar `gradip-servidores-beta` no endereço esperado `https://gradip-servidores-beta.gradip-usp.workers.dev`; endereço só estará disponível depois do deploy bem-sucedido.
+- Não criar `gradip-alunos-beta`. O arquivo redundante `wrangler.aluno.jsonc` foi excluído.
+- `wrangler.jsonc` tornou-se configuração canônica do Portal do Aluno, com `assets.directory="./dist/aluno"`. `npm run build` usa `--mode aluno` e `npm run deploy:aluno` faz build e `wrangler deploy`.
+- O Portal dos Servidores usa `wrangler.servidores.jsonc`, build `dist/servidores` e `npm run deploy:servidores`.
+- Local: `npm run dev` abre Aluno; `dev:servidores` abre Servidores; `dev:laboratorio` conserva o seletor só como ferramenta de desenvolvimento.
+- O site existente ainda serve a versão anterior até o responsável executar `npm run deploy:aluno` no trabalho. **Nenhum deploy foi executado neste commit.**
+- Tudo continua demonstrativo, com dados fictícios, sem autenticação e sem backend.
