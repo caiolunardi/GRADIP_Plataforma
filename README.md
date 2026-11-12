@@ -1,50 +1,72 @@
-# GRADIP Plataforma
+# GRADIP Plataforma — Laboratório visual beta
 
-**Laboratório beta da futura plataforma integrada do Serviço de Graduação do IPUSP.**
+Nova interface integrada dos sistemas do Serviço de Graduação do Instituto de Psicologia da USP.
 
-Este repositório é independente dos aplicativos Google Apps Script em uso. Seu propósito imediato é experimentar **identidade visual, navegação e componentes de interface**, com dados **100% fictícios**, antes de decidir o esquema relacional e as integrações.
+**Estado:** V1.2 — **14 prévias navegáveis de módulos**, inspiradas nos frontends do [repositório Apps Script](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript). Dados inteiramente fictícios. Nenhum módulo foi migrado funcionalmente e nenhum sistema de produção foi modificado.
 
-## Estado atual
+## Rodar localmente
 
-- **V1 — Visual:** estrutura e demonstrações de Painel, Pessoas e Diplomas.
-- **Não há** banco D1, login, OAuth, acesso a planilhas, documentos ou aplicativos em produção.
-- **Não há** publicação institucional nem compromisso de migração.
-- Google Sites é uma possibilidade para o portal de entrada, não uma dependência do frontend.
+Requisitos: Node.js compatível com Vite 7 e npm.
 
-## Executar localmente
-
-Requer Node.js e npm.
-
-```bash
+\`\`\`powershell
 npm install
 npm run dev
-```
+\`\`\`
 
-Abra o endereço local informado pelo Vite. Para conferir o build: `npm run build`.
+Abra o endereço local mostrado no terminal. O build está configurado com \`npm run build\`. A publicação não é automática.
 
-### Publicação experimental (futura)
+## O que dá para experimentar
 
-Há um `wrangler.jsonc` para servir os arquivos estáticos compilados na Cloudflare Workers. **Não execute deploy sem antes configurar a conta de teste desejada.** O comando, quando apropriado, será:
+- Navegação entre 14 telas sem recarregar todo o aplicativo.
+- Modo **Menu lateral / Abas**, inclusive em telas pequenas.
+- Tema **Sistema / Claro / Escuro** com a implementação de preferência reaproveitada do legado GRADIP.
+- Logos IPUSP oficiais em SVG, com variante específica para cada tema.
+- Catálogo central de módulos, cards, campos, tabelas, badges, botões, abas e modais.
+- Cinco formulários estudantis com etapas e campos adaptados.
+- Gerenciadores de Pessoas, Habilitações, Trancamento, Diplomas, Estrutura Curricular e Grade Horária.
+- Busca por nome e vínculo, ficha fictícia, abas de processos e ações **simuladas**.
+- Ajuda geral compartilhada.
 
-```bash
-npm run build
-npx wrangler deploy
-```
+Os botões ilustrativos não enviam pedidos, e-mails, arquivos, nem produzem documentos. **Não há login ou autorização real:** ninguém deve usar esta demonstração para atender alunos.
 
-O deploy não é automático e não há GitHub Actions.
+## Arquitetura visual
 
-## Organização
+\`\`\`text
+src/
+├── main.js                     # Inicialização, rotas e interações globais
+├── styles.css                  # Layout e componentes de uso comum
+├── design/
+│   ├── legacy-theme.js         # Mecanismo de tema adaptado do Apps Script
+│   └── legacy-theme.css        # Tokens originais GRADIP
+├── modules/catalog.js         # Módulos, rotas e formulários de exemplo
+├── pages/render.js            # Páginas usando os componentes comuns
+└── ui/icons.js                # Ícones de interface comuns
+public/assets/                  # Logos SVG oficiais IPUSP/USP
+docs/
+├── ARQUITETURA.md
+└── INVENTARIO_FRONTENDS.md    # Fontes consultadas e cobertura
+Contexto/
+├── ATUAL.md
+├── DECISOES.md
+├── PENDENCIAS.md
+└── rodadas/
+\`\`\`
 
-- `src/` — interface experimental HTML/CSS/JavaScript, sem framework e sem dados reais;
-- `docs/ARQUITETURA.md` — proposta, alternativas e limites conhecidos;
-- `Contexto/` — decisões, estado atual, pendências e registros concisos das rodadas;
-- `wrangler.jsonc` — configuração inicial de publicação de arquivos estáticos.
+A ideia é **um shell, uma folha de estilos e um sistema de tema**. Os módulos alteram somente o conteúdo. Não existem múltiplos HTMLs independentes, nem duplicação do mesmo tema para cada formulário.
 
-## Fluxo leve de desenvolvimento
+## Método leve, por decisão do responsável
 
-1. Trabalhar **diretamente na `main`**, sem PR ou CI obrigatórios neste beta.
-2. Verificar visualmente a interface após mudanças.
-3. Registrar em `Contexto/ATUAL.md` o que está implementado; em `DECISOES.md` o motivo de escolhas importantes; em `PENDENCIAS.md` a próxima ação.
-4. Não levar dados reais, identificadores, segredos ou credenciais institucionais para a demonstração.
+- Desenvolvimento diretamente na \`main\`, sem PR obrigatório.
+- Sem GitHub Actions, CI ou suíte de testes obrigatória neste beta.
+- **Contexto curto, porém atualizado** em \`Contexto/\` após mudanças relevantes.
+- Mudanças no banco de dados, autenticação, integrações ou tratamento de dados reais exigem planejamento próprio.
 
-**Fontes de referência:** [sistemas Apps Script atuais](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript) e [contexto histórico GRADIP](https://github.com/caiolunardi/Context/tree/main/gradip). Nenhum deles é modificado por este laboratório.
+## Futuro — ainda não implementado
+
+1. Refinar identidade visual após navegar por todas as prévias.
+2. Modelar banco relacional beta com dados fictícios (D1).
+3. Integrar Worker e serviços Apps Script auxiliares para e-mail, documentos e auditorias.
+4. Avaliar Google Sites como portal institucional de entrada.
+5. Validar segurança, homologação e migração gradual, sem tocar nos sistemas atuais até decisão específica.
+
+**Referências:** [inventário dos frontends](docs/INVENTARIO_FRONTENDS.md) · [estado atual](Contexto/ATUAL.md) · [decisões](Contexto/DECISOES.md).

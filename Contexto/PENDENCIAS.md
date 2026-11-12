@@ -1,24 +1,29 @@
 # Pendências — GRADIP Plataforma
 
-## Agora — V1 visual
+## V1.2 — Feedback e refinamento imediato
 
-- [ ] Abrir o protótipo em desktop e celular; registrar impressões.
-- [ ] Comparar sidebar, cores, tipografia e modais com os componentes reais do GRADIP e do legado Apps Script.
-- [ ] Escolher quais telas devem ser refinadas primeiro e se a stack inicial será mantida.
-- [ ] Decidir quando e em qual conta fazer o primeiro deploy experimental.
-- [ ] Criar ou testar Google Sites posteriormente; não é requisito para visualizar localmente.
+- [ ] Executar \`npm install && npm run dev\` e verificar o funcionamento visual em navegador.
+- [ ] Navegar por todas as 14 telas e testar pesquisa, abertura de fichas, abas, modal de ajuda e tema Sistema/Claro/Escuro.
+- [ ] Comparar com os sistemas atuais: tipografia, logos, cabeçalho, menu lateral, botões, abas, filtros, cards, modais e formulários.
+- [ ] Ajustar a fidelidade dos módulos que o responsável considerar prioritários.
+- [ ] Verificar a apresentação em celular e tela menor.
+- [ ] Executar \`npm run build\` localmente; corrigir eventual erro.
+- [ ] Decidir o primeiro deploy experimental Cloudflare, sem dados reais.
+- [ ] Avaliar Google Sites como portal mais adiante, sem pressupor iframe autenticado.
 
-## Depois — V2 beta relacional
+## Componentes legados não adaptados funcionalmente
 
-- [ ] Inventariar entidades e contratos de dados reais sem copiar registros pessoais.
-- [ ] Propor núcleo normalizado (pessoas, e-mails, vínculos, atribuições) e relacionamentos por FK.
-- [ ] Escolher D1/SQLite para prova e preparar dados 100% fictícios.
-- [ ] Construir APIs e telas integradas progressivamente.
+- [ ] Histórico Escolar (análise e parser).
+- [ ] Importação e preparação avançadas da Estrutura Curricular.
+- [ ] Regras e configurações dos formulários no Painel de Servidores.
+- [ ] Contagem e atendimento no Painel de Solicitações.
+- [ ] Conteúdo completo das centrais de ajuda por sistema, se for útil.
 
-## Depois — V3 integração híbrida
+## V2 / V3 — Não começar automaticamente
 
-- [ ] Projetar fila e adaptadores Apps Script para e-mail, Drive e auditorias.
-- [ ] Avaliar autenticação Google institucional e restrições de Google Sites/iframe.
-- [ ] Definir backup, restauração e critérios de segurança antes de dados reais.
+- [ ] Levantar entidades e contratos de dados, sem copiar dados reais.
+- [ ] Modelar banco SQL beta de pessoas, e-mails, vínculos e atribuições.
+- [ ] Estudar login Google validado e integração híbrida com Apps Script.
+- [ ] Planejar backups e migração gradual somente após validação.
 
-**Sem PR/CI obrigatórios.** Atualizar esta lista à medida que as decisões forem tomadas.
+**Fluxo:** commits diretos na main, sem CI nem PR obrigatório. Contexto curto e fiel ao que realmente foi implementado.

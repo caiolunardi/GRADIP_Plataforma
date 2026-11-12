@@ -1,19 +1,28 @@
 # Decisões — GRADIP Plataforma
 
 ## D-001 — Repositório independente e privado (11/11/2026)
-Evitar misturar um laboratório Cloudflare com os aplicativos Apps Script atualmente em produção.
+Evitar misturar este laboratório com aplicativos Apps Script de produção.
 
-## D-002 — Fluxo deliberadamente leve (11/11/2026)
-Trabalhar diretamente na main; sem PR obrigatório, CI e suíte extensa no beta. Registrar apenas decisões, estado, pendências e rodadas úteis. Isto não é uma autorização para usar dados reais ou segredos no protótipo.
+## D-002 — Fluxo leve na main (11/11/2026)
+Sem PR, CI, suíte obrigatória ou gates pesados. Apenas registros de contexto úteis. Sem dados reais, credenciais ou gravações institucionais neste beta.
 
 ## D-003 — Interface antes do banco (11/11/2026)
-Primeiro experimentar a identidade visual e as páginas com dados fictícios. Depois avaliar modelagem beta de banco relacional compartilhado. Não antecipar migrations ou OAuth.
+Primeiro validar identidade visual e UX; depois planejar núcleo relacional beta com dados fictícios.
 
-## D-004 — Apps Script pode permanecer como auxiliar (11/11/2026)
-Rotinas como emissão de e-mail, documentos e auditorias dependentes do Workspace não precisam ser reescritas sem ganho claro. Futuramente estudar comunicação segura por API/fila; não usar google.script.run diretamente na Cloudflare.
+## D-004 — Apps Script pode permanecer auxiliar (11/11/2026)
+E-mail, documentos, emissão e auditorias dependentes do Workspace são candidatos a tarefas assíncronas no Google. O navegador da Cloudflare não chama \`google.script.run\` diretamente.
 
-## D-005 — Google Sites como porta de entrada candidata (11/11/2026)
-Buscar endereço institucional, mas não assumir que iframe com login funciona. Link em guia própria é alternativa válida. Sem alterações no Sites nesta etapa.
+## D-005 — Google Sites como portal candidato (11/11/2026)
+Não supor que iframe com login funciona. Link externo é alternativa. Nenhum Google Sites criado nesta rodada.
 
-## D-006 — Stack provisória de baixo atrito (11/11/2026)
-Para testar a aparência, usar Vite + JavaScript e CSS puros, sem framework e sem CI. Reavaliar antes da integração funcional se React/TypeScript trouxerem ganho efetivo.
+## D-006 — Stack visual provisória (11/11/2026)
+Vite + JavaScript e CSS puros, sem framework ou CI. Reavaliar TypeScript/React quando a complexidade funcional justificar.
+
+## D-007 — Centralizar a casca visual (11/11/2026)
+Tema, logos, menus, cabeçalhos, ajuda e componentes comuns são carregados uma vez e reutilizados em todas as telas. Não copiar HTML independente por módulo.
+
+## D-008 — Reutilizar fontes do design system legado (11/11/2026)
+Preferência de tema e tokens originais de \`shared/GradipTema.html\`, SVGs de \`assets/\`, e conceitos da diretriz UX. Permitir adaptar layout, mas preservar geometria das marcas e semântica dos estados.
+
+## D-009 — Prévia abrangente, sem equivalência funcional (11/11/2026)
+Adaptar visualmente entradas principais dos formulários e gerenciadores, com dados fictícios; não portar algoritmos, validadores, scripts de servidor ou rotinas de Drive nesta rodada.

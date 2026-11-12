@@ -1,30 +1,26 @@
 # Estado atual — GRADIP Plataforma
 
-**Data:** 2026-11-11  
-**Estado:** V1 visual, laboratório privado. Sem publicação remota verificada.
+**Data:** 2026-11-11 · **Fase:** V1.2 — centralização visual beta, ainda sem deploy remoto verificado.
 
-## Implementado
+## Entrega implementada na main
 
-- Repositório isolado de Sistemas_IPUSP_GoogleScript.
-- Site inicial com sidebar, painel, tabela de pessoas e tabela de diplomas.
-- Navegação entre telas, busca local por pessoas e alternância visual claro/escuro.
-- Dados explicitamente fictícios e sem persistência.
-- Projeto Vite simples e Wrangler preparado para futuro teste estático.
-- Contexto de continuidade registrado neste repositório.
+- 14 telas principais adaptadas visualmente dos frontends Apps Script (ver \`docs/INVENTARIO_FRONTENDS.md\`).
+- Shell único: sidebar ou abas, cabeçalho institucional, rodapé, temas Sistema/Claro/Escuro, ajuda geral.
+- Tokens do design system original GRADIP reaproveitados diretamente.
+- Marcas IPUSP/USP em SVG copiadas do repositório institucional de códigos.
+- Cinco formulários de alunos com etapas e campos ilustrativos.
+- Telas administrativas demonstrativas com tabelas, abas, modais, pesquisa e grade semanal fictícia.
+- Navegação SPA por hash e feedback visual para ações não conectadas.
+- Apenas dados fictícios em memória; sem autenticação, banco, API, Drive ou Apps Script.
+- Fluxo de trabalho leve: alterações direto na main, sem workflows de CI.
 
-## Não implementado
+## Verificação feita nesta rodada
 
-- D1, migrations, API Worker e autenticação Google.
-- Google Sites e incorporação.
-- Comunicação com Apps Script/Drive, documentos e e-mail.
-- Deploy, homologação institucional e migração de qualquer dado real.
+- Sintaxe JavaScript checada para os cinco arquivos fonte principais.
+- Renderização por função das 14 telas e shell: nenhuma exceção no teste de lógica.
+- **Não** foi executado \`npm run build\` nem teste em navegador automatizado; pedir ao responsável que execute localmente e reporte problemas.
+- Nenhuma publicação Cloudflare/Google Sites e nenhuma alteração no repositório legado.
 
-## Próxima ação sugerida
+## Próxima ação
 
-Avaliar visualmente o protótipo em desktop e celular; escolher o padrão de identidade visual a consolidar. Somente depois planejar V2 (núcleo relacional beta).
-
-## Operação
-
-- \`npm install && npm run dev\` para abrir localmente.
-- \`npm run build\` para validar o empacotamento se desejado.
-- Sem deploy automático, CI ou proteção especial de branch solicitados.
+Rodar localmente (\`npm install && npm run dev\`) e experimentar os 14 módulos, sidebar/abas, pesquisa, modais, formulários, tema claro/escuro e responsividade. Registrar preferências visuais e diferenças em relação aos sistemas atuais; fazer V1.3 com refinamento de fidelidade. Banco D1 permanece futuro.
