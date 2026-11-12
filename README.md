@@ -104,3 +104,14 @@ A ideia é **um shell, uma folha de estilos e um sistema de tema**. Os módulos 
 A nova camada `src/design/legacy-look.css` aproxima a apresentação do design system oficial dos Apps Scripts: sidebar clara/escura sem gradiente, ícones Lucide do legado, logotipos IPUSP/USP oficiais e abas com barra azul. Esse CSS e os ícones são compartilhados por todas as telas. A diferença entre público Aluno/Servidor continua apenas no menu e nos módulos, nunca na duplicação da infraestrutura.
 
 Créditos/termos dos ícones: `docs/LICENCA_ICONES.txt`.
+
+## V1.7 — Prévia da Grade Horária web (12/11/2026)
+
+A Grade Horária v2.1 do legado foi analisada; a nova demonstração usa o mesmo contrato conceitual de disciplina, mas **somente registros fictícios**. O componente `src/modules/grade-preview.js` e a folha `src/design/grade-preview.css` são compartilhados.
+
+- Aluno: `#/aluno/grade-aluno`, item **Consultas acadêmicas** e card no painel de solicitações.
+- Servidor: `#/servidor/grade`, preservando o módulo de consulta existente.
+- Semestre de referência, semestre ideal, natureza, dia, modos Semana/Agenda, conflitos visuais e ficha da disciplina.
+- Celular inicia no modo Agenda. PDF, edição por secretaria e integração com Sheets ou banco não fazem parte desta prévia.
+
+Mais detalhes: `docs/GRADE_HORARIA_PREVIA.md`.

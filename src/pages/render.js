@@ -1,5 +1,6 @@
 import { modulos, byId, formIds, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo } from "../modules/catalog.js";
 import { icon } from "../ui/icons.js";
+import { renderGradePreview, renderGradeModal } from "../modules/grade-preview.js";
 
 export const esc=value=>String(value??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]));
 const link=rotaModulo;
@@ -37,7 +38,7 @@ export function renderShell(state,body){
  '<main id="main-content" class="content" tabindex="-1">'+
  '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL")+'</div><h1>'+(perfil&&state.view===perfil.inicial?esc(perfil.titulo):esc(m.title))+'</h1><p>'+esc(m.subtitle)+'</p></div><span class="beta-label">PRÉVIA VISUAL</span></div>'+
  '<div class="content-body">'+body+'</div></main>'+
- '<footer class="footer">GRADIP · Laboratório V1.5 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
+ '<footer class="footer">GRADIP · Laboratório V1.7 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
  (state.modal?renderModal(state.modal):"")+
  '<div id="toast" role="status" aria-live="polite" class="toast" hidden></div>';
 }
@@ -57,6 +58,7 @@ function renderHome(){
 function renderRequests(){
  return metrics([["Formulários na prévia","05","Sem envio de solicitações"],["Atendimento","Simulado","Nenhuma solicitação real"],["Navegação","Centralizada","Componentes reutilizados"]])+
  panel("Formulários para estudantes","Escolha um procedimento para visualizar o formulário.",modulesGrid(formIds))+
+ panel("Consultas acadêmicas","Grade horária em formato web, com visualização semanal e agenda responsiva.",modulesGrid(["grade-aluno"]))+
  note("Os prazos, regras e disponibilidade dos formulários reais não são reproduzidos nesta demonstração.","warning");
 }
 function renderField(field,scope,index) {
@@ -131,18 +133,7 @@ function renderCurriculum(state){
  if(tab==="auditoria")body=note("A auditoria de grade poderá continuar como rotina assíncrona no Apps Script. Esta tela é apenas visual.")+button("Simular auditoria","demo","secondary");
  return tabbar(tabs,tab)+panel("Estrutura Curricular","Consultas e etapas compartilhando o mesmo layout da plataforma.",body);
 }
-function renderGrade(){
- const days=["Segunda","Terça","Quarta","Quinta","Sexta"];
- const events=[
- {d:0,time:"08:00",nome:"Introdução à Psicologia",dep:"PSA",sala:"Sala ilustrativa"},
- {d:1,time:"10:00",nome:"Processos Cognitivos",dep:"PSC",sala:"Sala ilustrativa"},
- {d:2,time:"14:00",nome:"Psicologia e Educação",dep:"PSE",sala:"Sala ilustrativa"},
- {d:3,time:"08:00",nome:"Práticas Profissionais",dep:"PST",sala:"Sala ilustrativa"},
- {d:4,time:"16:00",nome:"Seminário de Pesquisa",dep:"Interdepartamental",sala:"Sala ilustrativa"}
- ];
- return panel("Grade Horária Visual","Apresentação semanal inspirada na grade do sistema atual.",'<div class="filters"><label class="field"><span>Período</span><select><option>2026 — 2º semestre (fictício)</option></select></label>'+button("Exportar PDF (simulação)","demo","secondary")+'</div><div class="week-grid">'+days.map((day,d)=>'<section class="weekday"><h3>'+day+'</h3>'+events.filter(x=>x.d===d).map(e=>'<div class="class-slot"><small>'+esc(e.time)+' · '+esc(e.dep)+'</small><strong>'+esc(e.nome)+'</strong><span>'+esc(e.sala)+'</span></div>').join("")+'</section>').join("")+'</div>')+
- note("A grade real, os conflitos de horários e a exportação de PDF ainda são responsabilidade dos sistemas atuais.");
-}
+function renderGrade(state){return renderGradePreview(state);}
 function renderServers(){
  return panel("Sistemas do Serviço de Graduação","Portal de gerenciadores com navegação centralizada.",'<div class="filters"><label class="field"><span>Buscar sistema</span><input data-filter type="search" placeholder="Nome de um gerenciador"></label></div><div class="module-grid">'+["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","estrutura","grade"].map(id=>{
   const m=byId[id];return '<a class="module-tile" data-searchable="'+esc(m.title.toLocaleLowerCase("pt-BR"))+'" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">Explorar '+icon("arrow-right",16)+'</span></a>';
@@ -158,12 +149,13 @@ export function renderPage(state){
   case "manager":return renderManager(m,state);
   case "diplomas":return renderDiplomas(state);
   case "curriculum":return renderCurriculum(state);
-  case "timetable":return renderGrade();
+  case "timetable":return renderGrade(state);
   case "servers":return renderServers();
   default:return note("Módulo não disponível.");
  }
 }
 export function renderModal(modal){
+ if(modal.kind==="grade")return renderGradeModal(modal);
  if(modal.kind==="person") {
   const p=pessoasDemo.find(x=>x.id===modal.id)||pessoasDemo[0];
   return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Ficha de pessoa"><header><div><small>FICHA DEMONSTRATIVA</small><h2>'+esc(p.nome)+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body"><dl class="detail-list"><div><dt>Número USP fictício</dt><dd>'+esc(p.usp)+'</dd></div><div><dt>E-mail fictício</dt><dd>'+esc(p.email)+'</dd></div><div><dt>Vínculo</dt><dd>'+esc(p.vinculo)+'</dd></div><div><dt>Situação</dt><dd>'+esc(p.situacao)+'</dd></div></dl></div><footer>'+button("Fechar","close-modal","secondary")+'</footer></section></div>';

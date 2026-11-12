@@ -89,7 +89,8 @@ export const modulos=[
  {id:"diplomas",title:"Gerenciador de Emissão de Diplomas",short:"Diplomas",icon:"award",type:"diplomas",subtitle:"Colações, formandos, histórico e emissão documental.",source:"sistemas/emissao-diplomas/src/DiplomasApp.html"},
  {id:"painel-servidores",title:"Painel dos Servidores",short:"Servidores",icon:"briefcase-business",type:"servers",subtitle:"Acesso aos gerenciadores e às configurações.",source:"sistemas/painel-servidores/src/Painel.html"},
  {id:"estrutura",title:"Estrutura Curricular",short:"Estrutura Curricular",icon:"network",type:"curriculum",subtitle:"Disciplinas, currículos, preparação e auditoria.",source:"sistemas/estrutura-curricular/src/Painel.html"},
- {id:"grade",title:"Grade Horária Visual",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta visual de horários por dia e período.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"}
+ {id:"grade",title:"Grade Horária Visual",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta demonstrativa; edição e publicação ficam para a fase funcional.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
+ {id:"grade-aluno",title:"Grade Horária",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta semanal e agenda responsiva com disciplinas fictícias.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"}
 ];
 export const byId=Object.fromEntries(modulos.map(m=>[m.id,m]));
 export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
@@ -99,7 +100,8 @@ export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
 export const perfisDemo={
  aluno:{titulo:"Painel do Aluno",inicial:"painel-solicitacoes",menus:[
   {title:"Área do aluno",ids:["painel-solicitacoes"]},
-  {title:"Formulários acadêmicos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]}]},
+  {title:"Formulários acadêmicos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
+  {title:"Consultas acadêmicas",ids:["grade-aluno"]}]},
  servidor:{titulo:"Painel dos Servidores",inicial:"painel-servidores",menus:[
   {title:"Área dos servidores",ids:["painel-servidores"]},
   {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas"]},

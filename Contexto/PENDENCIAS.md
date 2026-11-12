@@ -61,3 +61,12 @@
 - [ ] Em `https://gradip-plataforma-beta.gradip-usp.workers.dev`, abrir direto o Painel do Aluno (sem escolha de público).
 - [ ] Em `https://gradip-servidores-beta.gradip-usp.workers.dev`, abrir direto o Painel dos Servidores.
 - [ ] Confirmar que o servidor foi publicado na mesma conta Cloudflare institucional e que não surgiu `gradip-alunos-beta`.
+
+## Grade Horária web — V1.7
+- [x] Implementar prévia interativa de consulta com dados fictícios.
+- [x] Incluir a grade no Portal do Aluno e preservar consulta no Portal dos Servidores.
+- [x] Manter estilos e componente compartilhados, sem modificar Apps Script.
+- [ ] Compilar ambos os modos em máquina com dependências instaladas.
+- [ ] Executar `npm run deploy:aluno` e `npm run deploy:servidores` no computador do trabalho.
+- [ ] Conferir temas, filtros, navegação, modal e responsividade em navegador real.
+- [ ] Após a arquitetura do banco, projetar editor web das secretarias, controle de versões, validação de conflitos e publicação.

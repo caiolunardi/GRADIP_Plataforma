@@ -2,8 +2,10 @@ import "./design/legacy-theme.js";
 import "./design/legacy-theme.css";
 import "./styles.css";
 import "./design/legacy-look.css";
+import "./design/grade-preview.css";
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import { resolveRoute } from "./modules/routes.js";
+import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";
 import { renderPage, renderShell, renderModal } from "./pages/render.js";
 
 const root=document.getElementById("app");
@@ -13,7 +15,7 @@ function loadMode(){
 }
 // Os builds --mode aluno/servidores fixam a experiência ao perfil de destino.
 const fixedAudience=import.meta.env.MODE==="aluno"?"aluno":import.meta.env.MODE==="servidores"?"servidor":null;
-const state={view:"inicio",audience:null,fixedAudience,tab:"",modal:null,navMode:loadMode(),rows:0};
+const state={view:"inicio",audience:null,fixedAudience,tab:"",modal:null,navMode:loadMode(),rows:0,grade:gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches)};
 document.title=fixedAudience==="aluno"?"GRADIP — Portal do Aluno":fixedAudience==="servidor"?"GRADIP — Portal dos Servidores":"GRADIP — Laboratório Beta";
 let lastModalFocus=null;
 function route(){return resolveRoute(location.hash,fixedAudience);}
@@ -59,7 +61,7 @@ function closeModal(){
 function openModal(kind,id){
  closeModal();
  lastModalFocus=document.activeElement;
- state.modal={kind,id,audience:state.audience};
+ state.modal={kind,id,audience:state.audience,gradeRef:state.grade.ref};
  root.insertAdjacentHTML("beforeend",renderModal(state.modal));
  document.querySelector(".modal-dialog .icon-btn")?.focus();
 }
@@ -108,6 +110,14 @@ function addDemoDiscipline(){
 document.addEventListener("click",event=>{
  const backdrop=event.target.closest("[data-dismiss='modal']");
  if(backdrop&&event.target===backdrop){closeModal();return;}
+ const gradeDay=event.target.closest("[data-grade-day]");
+ if(gradeDay&&["grade","grade-aluno"].includes(state.view)){
+  event.preventDefault();state.grade.dia=gradeDay.dataset.gradeDay;paintPage();return;
+ }
+ const gradeView=event.target.closest("[data-grade-view]");
+ if(gradeView&&["grade","grade-aluno"].includes(state.view)){
+  event.preventDefault();state.grade.visual=gradeView.dataset.gradeView;paintPage();return;
+ }
  const action=event.target.closest("[data-action]");
  if(!action)return;
  event.preventDefault();
@@ -124,6 +134,7 @@ document.addEventListener("click",event=>{
  if(name==="open-help"){openModal("help");return;}
  if(name==="close-modal"){closeModal();return;}
  if(name==="person"){openModal("person",action.dataset.id);return;}
+ if(name==="grade-detail"){openModal("grade",action.dataset.id);return;}
  if(name==="demo"||name==="demo-detail"){openModal("demo");return;}
  if(name==="demo-submit"){toast("Prévia concluída: nenhum pedido foi enviado ou registrado.");return;}
  if(name==="reset-form"){
@@ -154,6 +165,18 @@ document.addEventListener("input",event=>{
  if(event.target.matches("[data-filter]"))filterCurrentPage();
 });
 document.addEventListener("change",event=>{
+ if(event.target.matches("[data-grade-filter]")&&["grade","grade-aluno"].includes(state.view)){
+  const key=event.target.dataset.gradeFilter;
+  if(["ref","semestre","tipo"].includes(key)){
+   state.grade[key]=event.target.value;
+   if(key==="ref"){
+    state.grade.semestre=String(semestreIdeais(state.grade.ref)[0]);
+    state.grade.dia="todos";
+   }
+   paintPage();
+  }
+  return;
+ }
  if(event.target.matches("[data-filter-select]"))filterCurrentPage();
  if(event.target.id==="theme-control"&&window.GradipTheme)window.GradipTheme.setPreference(event.target.value);
 });

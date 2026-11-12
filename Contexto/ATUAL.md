@@ -92,3 +92,13 @@ Saída do PowerShell fornecida pelo responsável:
 - Portal do Aluno: `npm run deploy:aluno` executou Vite `--mode aluno` e atualizou o Worker existente `gradip-plataforma-beta` em https://gradip-plataforma-beta.gradip-usp.workers.dev. Version ID: `fe07b3e5-d79f-44b2-9149-31c5bbcaf9a5`.
 - **Ambos os deploys confirmados pelos logs do Wrangler 4.160.1.** Ainda falta inspeção funcional manual dos dois links em navegador; não confundir publicação com homologação final.
 - Só foram publicados arquivos demonstrativos, sem operações reais, banco ou dados institucionais.
+
+## V1.7 — Prévia web da Grade Horária (12/11/2026)
+
+- Consulta demonstrativa agora disponível nas rotas `#/aluno/grade-aluno` e `#/servidor/grade`.
+- Visualização semanal, modo Agenda, seleção do cenário (fictício), semestre ideal, natureza, dia e modal de detalhes.
+- Fonte: regras e campos conferidos em `Codigo.gs` e `GradeGrid.html` do aplicativo legado, com documentação em `docs/GRADE_HORARIA_PREVIA.md`.
+- Apenas dados sintéticos; sem consultar a planilha, sem D1, sem edição, sem PDF e sem envio de dados.
+- CSS e lógica isolados em `src/design/grade-preview.css` e `src/modules/grade-preview.js`.
+- O estudo da arquitetura do banco pelo Claude não foi modificado.
+- Deploy no Cloudflare depende de execução manual dos comandos existentes no computador do trabalho.
