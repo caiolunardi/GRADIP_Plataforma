@@ -112,7 +112,25 @@ document.addEventListener("click",event=>{
  if(backdrop&&event.target===backdrop){closeModal();return;}
  const gradeDay=event.target.closest("[data-grade-day]");
  if(gradeDay&&["grade","grade-aluno"].includes(state.view)){
-  event.preventDefault();state.grade.dia=gradeDay.dataset.gradeDay;paintPage();return;
+  event.preventDefault();state.grade.dia=gradeDay.dataset.gradeDay;state.grade.heatSlot=null;paintPage();return;
+ }
+ const semesterButton=event.target.closest("[data-grade-semester]");
+ if(semesterButton&&["grade","grade-aluno"].includes(state.view)){
+  event.preventDefault();
+  state.grade.semestre=semesterButton.dataset.gradeSemester;
+  state.grade.heatSlot=null;
+  paintPage();return;
+ }
+ const heatCell=event.target.closest("[data-grade-heat]");
+ if(heatCell&&["grade","grade-aluno"].includes(state.view)){
+  event.preventDefault();
+  const key=heatCell.dataset.gradeHeat;
+  state.grade.heatSlot=state.grade.heatSlot===key?null:key;
+  paintPage();
+  document.querySelectorAll("[data-grade-heat]").forEach(button=>{
+   if(button.dataset.gradeHeat===key)button.focus({preventScroll:true});
+  });
+  return;
  }
  const gradeView=event.target.closest("[data-grade-view]");
  if(gradeView&&["grade","grade-aluno"].includes(state.view)){
@@ -169,6 +187,7 @@ document.addEventListener("change",event=>{
   const key=event.target.dataset.gradeFilter;
   if(["ref","semestre","tipo"].includes(key)){
    state.grade[key]=event.target.value;
+   state.grade.heatSlot=null;
    if(key==="ref"){
     state.grade.semestre=String(semestreIdeais(state.grade.ref)[0]);
     state.grade.dia="todos";

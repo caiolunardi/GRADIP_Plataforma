@@ -43,7 +43,7 @@ export function semestreIdeais(ref){
  const base=String(ref).endsWith("/1")?[1,3,5,7,9]:[2,4,6,8,10];
  return [...new Set([...base,...(gradesDemo[ref]||[]).map(d=>d.semestre)])].sort((a,b)=>a-b);
 }
-export function gradeDefaults(mobile=false){return {ref:"2027/1",semestre:"1",tipo:"todos",dia:"todos",visual:mobile?"agenda":"semana"};}
+export function gradeDefaults(mobile=false){return {ref:"2027/1",semestre:"1",tipo:"todos",dia:"todos",visual:mobile?"agenda":"semana",heatSlot:null};}
 export function normalizarGradeState(input){
  const v={...gradeDefaults(),...input};
  if(!gradesDemo[v.ref])v.ref="2027/1";
@@ -51,7 +51,7 @@ export function normalizarGradeState(input){
  if(v.semestre!=="todos"&&!permitidos.includes(v.semestre))v.semestre=permitidos[0];
  if(v.tipo!=="todos"&&!TIPOS.includes(v.tipo))v.tipo="todos";
  if(v.dia!=="todos"&&!DIAS.includes(v.dia))v.dia="todos";
- if(!["semana","agenda"].includes(v.visual))v.visual="semana";
+ if(!["semana","agenda","calor"].includes(v.visual))v.visual="semana";
  return v;
 }
 export function gradeFiltrada(input){
@@ -100,13 +100,57 @@ function agenda(lista,dias){
  return '<section class="gp-agenda-dia"><header><h3>'+esc(d)+'-feira</h3><span>'+itens.length+' '+(itens.length===1?"aula":"aulas")+'</span></header>'+ (itens.length?itens.map(x=>aula(x)).join(""):'<p class="gp-sem-aula">Nenhuma disciplina neste dia.</p>')+'</section>';
  }).join("")+'</div>';
 }
+
+/** Réplica conceitual do mapaSemana() da auditoria 1.11.3: cada célula conta aulas
+ * que cruzam o intervalo [hora cheia, hora seguinte). Isso não é detecção de conflito.
+ * Usa somente as disciplinas já filtradas pelo usuário na prévia fictícia.
+ */
+export function calcularMapaCalor(lista, dias=DIAS){
+ const horas=Array.from({length:10},(_,i)=>i+8);
+ const celulas={},diasTotais=Object.fromEntries(dias.map(d=>[d,0]));
+ let max=0,pico=null,celulasAtivas=0;
+ for(const dia of dias){
+  const aulas=lista.filter(a=>a.dia===dia);
+  diasTotais[dia]=aulas.length;
+  for(const hora of horas){
+   const itens=aulas.filter(a=>minutos(a.inicio)<(hora+1)*60 && minutos(a.fim)>hora*60);
+   const key=dia+"|"+hora;
+   celulas[key]=itens;
+   if(itens.length)celulasAtivas++;
+   if(itens.length>max){max=itens.length;pico={dia,hora,quantidade:max};}
+  }
+ }
+ return {horas,dias,celulas,diasTotais,celulasAtivas,max,pico};
+}
+function mapaCalor(lista,dias,selecionada){
+ const m=calcularMapaCalor(lista,dias);
+ const table='<div class="gp-mapa-scroll" role="region" tabindex="0" aria-label="Mapa de concentração de disciplinas por dia e hora, role horizontalmente se necessário"><table class="gp-mapa"><caption>Concentração de disciplinas por dia da semana e hora</caption><thead><tr><th scope="col">Horário</th>'+dias.map(d=>'<th scope="col">'+esc(d)+'-feira</th>').join("")+'</tr></thead><tbody>'+m.horas.map(h=>{
+  return '<tr><th scope="row">'+String(h).padStart(2,"0")+':00</th>'+dias.map(d=>{
+   const key=d+"|"+h,items=m.celulas[key],n=items.length;
+   if(!n)return '<td><span class="gp-calor-vazio" aria-label="'+esc(d)+' às '+h+' horas: nenhuma disciplina">·</span></td>';
+   const nivel=Math.min(4,Math.max(1,Math.ceil(n/m.max*4)));
+   return '<td><button type="button" class="gp-calor-celula gp-calor-n'+nivel+'" data-grade-heat="'+esc(key)+'" aria-pressed="'+(selecionada===key)+'" aria-label="'+esc(d)+' às '+h+' horas: '+n+' '+(n===1?"disciplina":"disciplinas")+'">'+n+'</button></td>';
+  }).join("")+'</tr>';
+ }).join("")+'</tbody></table></div>';
+ const selecionadas=m.celulas[selecionada]||[];
+ const detalhe=selecionadas.length?'<section class="gp-calor-detalhe" aria-label="Disciplinas no horário selecionado" id="gp-calor-detalhe"><h4>'+esc(selecionada.split("|")[0])+'-feira, '+String(selecionada.split("|")[1]).padStart(2,"0")+'h · '+selecionadas.length+' '+(selecionadas.length===1?"disciplina":"disciplinas")+'</h4><ul>'+selecionadas.map(d=>'<li><strong>'+esc(d.nome)+'</strong><span>'+esc(d.codigo)+' · '+esc(d.inicio)+'–'+esc(d.fim)+' · '+esc(d.aba)+' · '+esc(d.semestre)+'º semestre ideal</span></li>').join("")+'</ul></section>':"";
+ const resumo=m.pico?'<strong>Pico: '+esc(m.pico.dia)+'-feira às '+m.pico.hora+'h</strong> · '+m.max+' '+(m.max===1?"disciplina":"disciplinas")+' simultâneas':"Nenhuma aula neste filtro.";
+ const barras='<div class="gp-ocupacao-dias" aria-label="Disciplinas por dia">'+dias.map(d=>{
+  const n=m.diasTotais[d];
+  const width=Math.round(n/Math.max(1,...Object.values(m.diasTotais))*100);
+  return '<div class="gp-ocupacao-dia"><span>'+esc(d)+'</span><div class="gp-ocupacao-trilho" aria-hidden="true"><span style="width:'+width+'%"></span></div><strong>'+n+'</strong></div>';
+ }).join("")+'</div>';
+ return '<div class="gp-calor"><div class="gp-calor-cabecalho"><div><h3>Concentração de aulas por dia e horário</h3><p>Quantidade de disciplinas que ocupam cada hora. Quanto mais intenso o azul, maior a concentração. Clique numa célula para ver as aulas.</p></div><span class="gp-calor-pico">'+resumo+'</span></div>'+
+ '<div class="gp-calor-layout"><div>'+table+'<p class="gp-calor-ajuda">Cada número representa disciplinas simultâneas naquele intervalo, não um conflito confirmado de grade.</p></div><aside class="gp-calor-aside"><h4>Disciplinas por dia</h4><p>Contagem de disciplinas no filtro atual.</p>'+barras+'</aside></div>'+detalhe+'</div>';
+}
+
 const opcao=(value,label,selected)=>'<option value="'+esc(value)+'"'+(String(value)===selected?" selected":"")+'>'+esc(label)+'</option>';
 export function renderGradePreview(state){
  const v=normalizarGradeState(state.grade);
  const lista=gradeFiltrada(v);
  const dias=v.dia==="todos"?DIAS:[v.dia];
  const refOptions=gradeReferences.map(r=>opcao(r,"Cenário "+r+" (fictício)",v.ref)).join("");
- const semOptions=opcao("todos","Todos os semestres ideais",v.semestre)+semestreIdeais(v.ref).map(s=>opcao(s,s+"º semestre ideal",v.semestre)).join("");
+ const semesterTabs=[{id:"todos",label:"Todos"},...semestreIdeais(v.ref).map(s=>({id:String(s),label:s+"º"}))].map(t=>'<button type="button" class="gp-semestre-tab" data-grade-semester="'+esc(t.id)+'" aria-pressed="'+(v.semestre===t.id)+'">'+esc(t.label)+'</button>').join("");
  const tipoOptions=opcao("todos","Todas as naturezas",v.tipo)+TIPOS.map(t=>opcao(t,t,v.tipo)).join("");
  const dayButtons=[{id:"todos",label:"Todos"},...DIAS.map(d=>({id:d,label:d.slice(0,3)}))].map(x=>'<button type="button" class="gp-dia-botao" data-grade-day="'+esc(x.id)+'" aria-pressed="'+(v.dia===x.id)+'">'+esc(x.label)+'</button>').join("");
  const legend=TIPOS.map(t=>'<span class="gp-legend-chip gp-'+tipoCss(t)+'">'+esc(t)+'</span>').join("");
@@ -114,10 +158,10 @@ export function renderGradePreview(state){
  return '<section class="gp-preview" aria-label="Prévia interativa da grade horária" data-visual="'+esc(v.visual)+'">'+
  '<div class="gp-alerta"><strong>Prévia demonstrativa.</strong> Os cursos, códigos, docentes, salas e horários abaixo são fictícios. Nenhuma planilha ou grade real foi consultada.</div>'+
  '<div class="gp-intro"><div><span class="gp-eyebrow">GRADIP / CONSULTA ACADÊMICA</span><h2>Minha grade horária</h2><p>Explore a semana de aulas, selecione um semestre e visualize os detalhes de cada disciplina.</p></div><span class="gp-selo">CENÁRIO FICTÍCIO</span></div>'+
- '<div class="gp-filtros"><label>Semestre de referência<select data-grade-filter="ref">'+refOptions+'</select></label><label>Semestre ideal<select data-grade-filter="semestre">'+semOptions+'</select></label><label>Natureza da disciplina<select data-grade-filter="tipo">'+tipoOptions+'</select></label></div>'+
- '<div class="gp-painel-linha"><div class="gp-dias" aria-label="Filtrar dia da semana">'+dayButtons+'</div><div class="gp-visual" role="group" aria-label="Modo de visualização"><button type="button" data-grade-view="semana" aria-pressed="'+(v.visual==="semana")+'">Semana</button><button type="button" data-grade-view="agenda" aria-pressed="'+(v.visual==="agenda")+'">Agenda</button></div></div>'+
+ '<div class="gp-filtros"><label>Semestre de referência<select data-grade-filter="ref">'+refOptions+'</select></label><label>Natureza da disciplina<select data-grade-filter="tipo">'+tipoOptions+'</select></label></div><div class="gp-semestre-grupo"><div class="gp-semestre-titulo"><strong>Semestre ideal</strong><span>Selecione o período do curso ou visualize todos</span></div><div class="gp-semestre-tabs" role="group" aria-label="Escolher semestre ideal">'+semesterTabs+'</div></div>'+
+ '<div class="gp-painel-linha"><div class="gp-dias" aria-label="Filtrar dia da semana">'+dayButtons+'</div><div class="gp-visual" role="group" aria-label="Modo de visualização"><button type="button" data-grade-view="semana" aria-pressed="'+(v.visual==="semana")+'">Semana</button><button type="button" data-grade-view="agenda" aria-pressed="'+(v.visual==="agenda")+'">Agenda</button><button type="button" data-grade-view="calor" aria-pressed="'+(v.visual==="calor")+'">Mapa de calor</button></div></div>'+
  '<div class="gp-resumo"><strong>'+lista.length+' '+(lista.length===1?"disciplina":"disciplinas")+'</strong><span>'+(v.semestre==="todos"?"Todos os semestres ideais":esc(v.semestre)+"º semestre ideal")+' · '+esc(v.ref)+' · Dados fictícios</span></div><div class="gp-legenda">'+legend+'</div>'+
- (lista.length?'<div class="gp-semanal">'+semanal(lista,dias)+'</div><div class="gp-agenda-conteudo">'+agenda(lista,dias)+'</div>':'<p class="gp-vazio">Não há disciplinas fictícias para esses filtros.</p>')+
+ (lista.length?'<div class="gp-semanal">'+semanal(lista,dias)+'</div><div class="gp-agenda-conteudo">'+agenda(lista,dias)+'</div><div class="gp-calor-conteudo">'+mapaCalor(lista,dias,v.heatSlot)+'</div>':'<p class="gp-vazio">Não há disciplinas fictícias para esses filtros.</p>')+
  '<div class="gp-rodape"><span>Toque em uma disciplina para ver código, docente, horário, sala e departamento.</span><span>PDF e acesso à grade real: indisponíveis nesta prévia.</span></div>'+staff+'</section>';
 }
 export function renderGradeModal(modal){

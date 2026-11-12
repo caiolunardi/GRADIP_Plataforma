@@ -38,3 +38,17 @@ O quadro original utiliza 08:00–12:00 e 13:30–18:00, cores Obrigatória/Elet
 - Testar filtros por semestre, natureza e dia.
 - Testar modos Semana/Agenda, mobile, teclado e tema escuro.
 - Deploy Cloudflare **não realizado automaticamente**.
+
+## V1.8 — Abas de semestre e mapa de concentração (12/11/2026)
+
+Fonte técnica: `sistemas/estrutura-curricular/src/PainelAuditoria.html`, panorama implementado na versão 1.11.3 do código documentado. A função `mapaSemana` agrupa aulas por dia × hora, conta a presença de cada disciplina no intervalo e oferece detalhes da célula escolhida. **Essa concentração não constitui, por si só, conflito acadêmico.** O código legado também calcula ritmo de edições, progresso por departamento e disciplinas sem movimento, mas a prévia não simula esses indicadores porque exigiriam eventos e campos de andamento que ainda não existem nos dados demonstrativos.
+
+Alterações na demonstração:
+- Seleção do **semestre ideal** deixou de ser dropdown e virou barra de abas/botões: Todos, 1º/3º/5º/7º/9º (ou pares), incluindo semestres extras que tenham disciplinas. Comportamento segue a lógica da Grade Horária Visual original.
+- O **semestre de referência** (ano/período, por exemplo 2027/1 e 2026/2) permanece em seletor próprio, por representar outra dimensão e poder envolver histórico longo.
+- Terceira visualização **Mapa de calor**, além de Semana e Agenda.
+- A concentração considera disciplinas que cruzam o intervalo horário, agrupadas por dia e hora, respeitando os filtros ativos de semestre ideal, natureza e dia. Cada célula interativa abre uma relação das disciplinas naquele intervalo.
+- Azul com quatro intensidades relativas ao pico de concentração **do filtro atual**, nunca escala absoluta comparável entre grades; áreas vazias são neutras.
+- Gráfico complementar de quantidade de disciplinas por dia e indicação do horário de maior concentração.
+- Nenhuma informação do histórico de auditoria (edições, responsáveis, justificativas) foi inventada.
+- Dados fictícios, sem D1, Sheets, gatilhos, edições, PDF ou operações reais.

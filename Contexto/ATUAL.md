@@ -102,3 +102,11 @@ Saída do PowerShell fornecida pelo responsável:
 - CSS e lógica isolados em `src/design/grade-preview.css` e `src/modules/grade-preview.js`.
 - O estudo da arquitetura do banco pelo Claude não foi modificado.
 - Deploy no Cloudflare depende de execução manual dos comandos existentes no computador do trabalho.
+
+## V1.8 — Abas por semestre ideal e mapa de calor (12/11/2026)
+- Realizado estudo do panorama da auditoria da Estrutura Curricular: `sistemas/estrutura-curricular/src/PainelAuditoria.html`, `mapaSemana` (v1.11.3).
+- Alterada a navegação do **semestre ideal** para botões de aba, com opção Todos, mantendo seletor de semestre de referência.
+- Adicionado modo `calor` com matriz dia × hora, contagem de disciplinas simultâneas, escala azul relativa ao pico, detalhe clicável e minigráfico de disciplinas por dia.
+- Concentração **não significa conflito confirmado**; os indicadores de preenchimento e de edição não foram simulados.
+- Implementação inteiramente demonstrativa, com dados sintéticos e sem backend. Publicação Cloudflare manual pendente.
+- Documento de contrato e limites: `docs/GRADE_HORARIA_PREVIA.md`.

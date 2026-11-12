@@ -70,3 +70,11 @@
 - [ ] Executar `npm run deploy:aluno` e `npm run deploy:servidores` no computador do trabalho.
 - [ ] Conferir temas, filtros, navegação, modal e responsividade em navegador real.
 - [ ] Após a arquitetura do banco, projetar editor web das secretarias, controle de versões, validação de conflitos e publicação.
+
+## Grade Horária web — V1.8
+- [x] Substituir seletor do semestre ideal por abas horizontais com Todos e semestres válidos.
+- [x] Implementar mapa demonstrativo de concentração dia × hora inspirado na auditoria, com detalhe clicável.
+- [x] Preservar Semana/Agenda e navegação própria do semestre de referência.
+- [ ] Testar em navegador real desktop/celular (principalmente tabela do mapa em tela estreita).
+- [ ] Publicar dois Workers via Wrangler após sincronizar main.
+- [ ] Futuro: incorporar auditoria de preenchimento/edições por departamento somente com dados de backend válidos, perfis adequados e contratos próprios.
