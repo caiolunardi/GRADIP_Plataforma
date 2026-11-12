@@ -8,7 +8,7 @@ const note=(text,kind="info")=>'<div class="notice notice-'+kind+'">'+text+'</di
 const panel=(title,subtitle,body,actions="")=>'<section class="panel"><header class="panel-head"><div><h2>'+title+'</h2>'+(subtitle?'<p>'+subtitle+'</p>':"")+'</div>'+actions+'</header>'+body+'</section>';
 const tag=(status)=>{
  const s=String(status).toLocaleLowerCase("pt-BR");
- const t=s.includes("conclu")||s.includes("ativ")?"ok":s.includes("pendente")||s.includes("aguard")?"warning":"info";
+ const t=s.includes("conclu")||s==="ativo"||s==="ativa"?"ok":s.includes("pendente")||s.includes("aguard")||s.includes("inativo")?"warning":"info";
  return '<span class="state state-'+t+'">'+esc(status)+'</span>';
 };
 const metrics=(values)=>'<div class="metrics">'+values.map(v=>'<div class="metric"><span>'+esc(v[0])+'</span><strong>'+esc(v[1])+'</strong><small>'+esc(v[2])+'</small></div>').join("")+'</div>';
@@ -71,7 +71,7 @@ function renderField(field,scope,index) {
 function renderForm(m){
  return '<div class="form-layout"><div class="form-main">'+
  note("<strong>Formulário demonstrativo.</strong> Campos inspirados no sistema original. Não use para pedidos reais.","warning")+
- '<div class="form-progress" aria-label="Etapas do formulário">'+m.sections.map((s,i)=>'<a href="#sec-'+i+'"><span>'+(i+1)+'</span>'+esc(s.title.replace(/^\d+\.\s*/,""))+'</a>').join("")+'</div>'+
+ '<div class="form-progress" aria-label="Etapas do formulário">'+m.sections.map((s,i)=>'<button type="button" data-action="scroll-section" data-section="sec-'+i+'"><span>'+(i+1)+'</span>'+esc(s.title.replace(/^\d+\.\s*/,""))+'</button>').join("")+'</div>'+
  '<form id="demo-form" novalidate>'+m.sections.map((s,i)=>'<section id="sec-'+i+'" class="panel form-section"><h2>'+esc(s.title)+'</h2>'+
  (s.text?'<p class="section-description">'+esc(s.text)+'</p>':"")+
  (s.fields?'<div class="field-grid">'+s.fields.map((f,j)=>renderField(f,m.id+"-"+i,j)).join("")+'</div>':"")+
