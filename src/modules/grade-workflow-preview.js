@@ -4,7 +4,7 @@
 export const fluxoViews=["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"];
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const typeCss=t=>t==="Obrigatória"?"obrigatoria":t==="Eletiva"?"eletiva":"livre";
-const D=(id,nome,tipo,semestre,dia,inicio,fim,creditos,docente,estado,grupo="teoricas",vagas=70,sala="")=>({id,nome,tipo,semestre,dia,inicio,fim,creditos,docente,estado,grupo,vagas,sala,oferta:"sim",comentario:""});
+const D=(id,nome,tipo,semestre,dia,inicio,fim,creditos,docente,estado,grupo="teoricas",vagas=70,sala="")=>({id,nome,tipo,semestre,dia,inicio,fim,creditos,docente,estado,grupo,vagas,sala,vagasLivres:10,vagasIntercambio:5,oferta:"sim",comentario:""});
 const fixtures=[
  D("PSA1200","Psicologia da Aprendizagem","Obrigatória",1,"Terça-feira","14:30","17:30",3,"Docente Exemplo A","pendente"),
  D("PSA1301","Psicologia do Desenvolvimento I","Obrigatória",3,"Terça-feira","10:00","12:00",2,"Docente Exemplo B","enviado"),
@@ -16,10 +16,10 @@ const fixtures=[
  D("PSA2411","Prática de Pesquisa em Psicologia I","Obrigatória",5,"Quarta-feira","10:00","12:00",2,"Docente Exemplo H","enviado","praticas",8)
 ];
 const deptData=[
- {id:"PSA",nome:"Psicologia da Aprendizagem",estado:"recebida",qtd:8,praticas:2},
- {id:"PSC",nome:"Psicologia Clínica",estado:"aguardando",qtd:0,praticas:0},
- {id:"PSE",nome:"Psicologia Escolar",estado:"pendencias",qtd:6,praticas:1},
- {id:"PST",nome:"Psicologia Social e do Trabalho",estado:"pronta",qtd:9,praticas:3}
+ {id:"PSA",nome:"Departamento PSA (exemplo)",estado:"recebida",qtd:8,praticas:2},
+ {id:"PSC",nome:"Departamento PSC (exemplo)",estado:"aguardando",qtd:0,praticas:0},
+ {id:"PSE",nome:"Departamento PSE (exemplo)",estado:"pendencias",qtd:6,praticas:1},
+ {id:"PST",nome:"Departamento PST (exemplo)",estado:"pronta",qtd:9,praticas:3}
 ];
 export function makeGradeFlowState(){
  return {selected:"PSA1200",review:"PSA2811",department:"PSA",group:"teoricas",
@@ -88,7 +88,7 @@ function input(name,label,value,type="text",extra=""){
 }
 function docente(s){
  const d=find(s,s.selected)||s.disciplines[0],days=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira"];
- const list=s.disciplines.filter(x=>x.id!=="PSA1302").slice(0,5);
+ const list=["PSA1200","PSA2811","PSA2411"].map(id=>find(s,id));
  const items=list.map(x=>button(x.id+" · "+x.nome,"select-course",'data-id="'+x.id+'" class="wf-course wf-'+typeCss(x.tipo)+'" aria-pressed="'+(d.id===x.id)+'"')+'<div class="wf-course-meta">'+tag(x)+chipState(x.estado)+'</div>').join("");
  const mini=miniGrade([d]);
  return '<div class="wf-summary">'+stat("Disciplinas atribuídas",list.length,"Perfis simulados","green")+stat("Pendentes",list.filter(x=>["pendente","rascunho","ajustes"].includes(x.estado)).length,"Aguardando finalização","yellow")+stat("Em revisão",list.filter(x=>["enviado","em_conferencia"].includes(x.estado)).length,"Secretaria departamental","blue")+'</div>'+
@@ -102,6 +102,8 @@ function docente(s){
  input("fim","Término",d.fim,"time")+
  input("docente","Docente(s) ministrante(s)",d.docente)+
  input("vagas","Vagas (alunos do IP)",d.vagas,"number",'min="0" max="2000" step="1"')+
+ input("vagasLivres","Vagas livres USP / outras unidades",d.vagasLivres,"number",'min="0" max="2000" step="1"')+
+ input("vagasIntercambio","Vagas para intercambistas",d.vagasIntercambio,"number",'min="0" max="2000" step="1"')+
  input("sala","Sala / observação de alocação",d.sala)+
  '<label class="wf-field wf-field-wide"><span>Observação acadêmica (fictícia)</span><textarea name="comentario" rows="3" maxlength="300" placeholder="Detalhes relevantes para conferência, sem dados pessoais">'+escapeHtml(d.comentario)+'</textarea></label>'+
  '</div><div class="wf-actions">'+button("Salvar rascunho (simular)","save-draft",'data-id="'+d.id+'"',"secondary")+button("Enviar à secretaria (simular)","submit-teacher",'data-id="'+d.id+'"',"primary")+'</div></form>')+
@@ -109,7 +111,7 @@ function docente(s){
 }
 function review(s){
  const d=find(s,s.review)||s.disciplines[0];
- const options=s.disciplines.filter(x=>x.grupo==="teoricas").map(x=>button(x.id+" — "+x.nome,"select-review",'data-id="'+x.id+'" class="wf-review-pick" aria-pressed="'+(x.id===d.id)+'"')+'<div class="wf-review-meta">'+chipState(x.estado)+'</div>').join("");
+ const options=s.disciplines.map(x=>button(x.id+" — "+x.nome,"select-review",'data-id="'+x.id+'" class="wf-review-pick" aria-pressed="'+(x.id===d.id)+'"')+'<div class="wf-review-meta">'+chipState(x.estado)+'</div>').join("");
  const warnings=[
  {good:Boolean(d.docente.trim()),text:"Docente informado"},
  {good:d.oferta==="nao"||Boolean(d.dia&&d.inicio&&d.fim&&d.fim>d.inicio),text:"Dia e horário preenchidos"},
@@ -119,7 +121,7 @@ function review(s){
  return '<div class="wf-summary">'+stat("Propostas da amostra",s.disciplines.length,"Todas as situações simuladas","green")+stat("Em conferência",s.disciplines.filter(x=>["enviado","em_conferencia"].includes(x.estado)).length,"Aguardando revisão","blue")+stat("Ajustes solicitados",s.disciplines.filter(x=>x.estado==="ajustes").length,"Devolvidas ao docente","yellow")+stat("Conferidas",s.disciplines.filter(x=>["conferida","ratificada"].includes(x.estado)).length,"Não equivalem à ratificação do departamento","green")+'</div>'+
  '<div class="wf-columns wf-review-layout"><aside class="wf-sidecol">'+card("Submissões / disciplinas",'<div class="wf-review-list">'+options+'</div>')+'</aside>'+
  '<div class="wf-maincol">'+card("Conferência e ratificação",'<div class="wf-course-head wf-'+typeCss(d.tipo)+'"><strong>'+d.id+' · '+escapeHtml(d.nome)+'</strong>'+tag(d)+'<span>'+d.semestre+'º semestre ideal · '+chipState(d.estado)+'</span></div><div class="wf-review-details">'+
- [['Docente',d.docente],["Dia",d.dia],["Horário",d.inicio+"–"+d.fim],["Créditos-aula",String(d.creditos)],["Vagas IP",String(d.vagas)],["Sala",d.sala||"Não informada"]].map(([k,v])=>'<div><span>'+escapeHtml(k)+'</span><strong>'+escapeHtml(v)+'</strong></div>').join("")+'</div>'+
+ [['Docente',d.docente],["Dia",d.dia],["Horário",d.inicio+"–"+d.fim],["Créditos-aula",String(d.creditos)],["Vagas IP",String(d.vagas)],["Vagas livres USP",String(d.vagasLivres)],["Vagas intercambistas",String(d.vagasIntercambio)],["Sala",d.sala||"Não informada"]].map(([k,v])=>'<div><span>'+escapeHtml(k)+'</span><strong>'+escapeHtml(v)+'</strong></div>').join("")+'</div>'+
  '<div class="wf-checks"><h4>Checklist preliminar</h4>'+warnings.map(w=>'<p class="'+(w.good?"ok":"pending")+'">'+(w.good?"✓":"!")+' '+escapeHtml(w.text)+'</p>').join("")+'</div>'+
  '<p class="wf-small">Ratificação departamental é um ato distinto da conferência técnica. Exigências de aprovação e registro serão definidas administrativamente.</p>'+
  '<div class="wf-actions">'+button("Solicitar ajuste (simular)","request-changes",'data-id="'+d.id+'"')+button("Marcar conferida (simular)","mark-reviewed",'data-id="'+d.id+'"',"primary")+link("fluxo-grade-consolidacao","Ver consolidação →")+'</div>')+'</div>'+
@@ -163,10 +165,10 @@ export function runGradeFlowAction(s,action,id,form){
   const oferta=String(data.get("oferta")||"sim"),dia=String(data.get("dia")||""),
        inicio=String(data.get("inicio")||""),fim=String(data.get("fim")||""),
        docente=String(data.get("docente")||"").trim(),sala=String(data.get("sala")||"").trim(),
-       vagas=Number(data.get("vagas")),comentario=String(data.get("comentario")||"").trim();
-  if(!Number.isSafeInteger(vagas)||vagas<0||vagas>2000)return {message:"Informe uma quantidade válida de vagas (0 a 2000)."};
+       vagas=Number(data.get("vagas")),vagasLivres=Number(data.get("vagasLivres")),vagasIntercambio=Number(data.get("vagasIntercambio")),comentario=String(data.get("comentario")||"").trim();
+  if(![vagas,vagasLivres,vagasIntercambio].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2000))return {message:"Informe quantidades válidas de vagas (0 a 2000 em cada categoria)."};
   if(oferta==="sim"&&(!dia||!inicio||!fim||fim<=inicio||!docente))return {message:"Preencha docente, dia e horário válido antes de concluir a simulação."};
-  Object.assign(d,{oferta,dia,inicio,fim,docente,sala,vagas,comentario});
+  Object.assign(d,{oferta,dia,inicio,fim,docente,sala,vagas,vagasLivres,vagasIntercambio,comentario});
   d.estado=action==="save-draft"?"rascunho":"enviado";
   if(action==="submit-teacher")s.review=d.id;
   return {refresh:true,message:action==="save-draft"?"Rascunho apenas nesta sessão de demonstração — sem gravação.":"Encaminhamento simulado em memória — nenhuma secretaria foi notificada."};
