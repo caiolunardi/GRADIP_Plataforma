@@ -2,7 +2,7 @@ import "./design/legacy-theme.js";
 import "./design/legacy-theme.css";
 import "./styles.css";
 import { byId } from "./modules/catalog.js";
-import { renderPage, renderShell } from "./pages/render.js";
+import { renderPage, renderShell, renderModal } from "./pages/render.js";
 
 const root=document.getElementById("app");
 const storeKey="gradip-beta-nav-mode";
@@ -10,26 +10,57 @@ function loadMode(){
  try{return localStorage.getItem(storeKey)==="tabs"?"tabs":"sidebar";}catch{return "sidebar";}
 }
 const state={view:"inicio",tab:"",modal:null,navMode:loadMode(),rows:0};
-
+let lastModalFocus=null;
 function route(){
  const value=decodeURIComponent(location.hash.replace(/^#\//,"").split(/[?]/)[0]);
  return byId[value]?value:"inicio";
 }
-function render(){
+function initShell(){
+ // A casca institucional é montada APENAS UMA VEZ nesta sessão.
  root.innerHTML=renderShell(state,renderPage(state));
  const select=document.getElementById("theme-control");
- if(select && window.GradipTheme) select.value=window.GradipTheme.getPreference();
+ if(select && window.GradipTheme)select.value=window.GradipTheme.getPreference();
+}
+function paintPage(){
+ // Troca apenas o módulo. Tema, sidebar, cabeçalho, CSS e listeners permanecem.
+ const m=byId[state.view]||byId.inicio;
+ const content=document.querySelector(".content-body");
+ if(content)content.innerHTML=renderPage(state);
+ const heading=document.querySelector(".page-heading");
+ if(heading){
+  heading.querySelector("h1").textContent=m.title;
+  heading.querySelector("p").textContent=m.subtitle;
+  heading.querySelector(".eyebrow").textContent="SERVIÇO DE GRADUAÇÃO / "+(m.type==="form"?"FORMULÁRIOS":"GERENCIADORES");
+ }
+ document.querySelectorAll(".nav-item").forEach(a=>{
+  const active=a.getAttribute("href")==="#/"+state.view;
+  a.classList.toggle("active",active);
+  if(active)a.setAttribute("aria-current","page");
+  else a.removeAttribute("aria-current");
+ });
 }
 function navigate(){
  const next=route();
- if(state.view!==next){state.view=next;state.tab="";state.modal=null;state.rows=0;}
- render();
+ if(state.view!==next){state.view=next;state.tab="";state.rows=0;closeModal();}
+ paintPage();
  window.scrollTo({top:0,left:0,behavior:"instant"});
 }
-function closeModal(){state.modal=null;render();}
-function openModal(kind,id){state.modal={kind,id};render();document.querySelector(".modal-dialog .icon-btn")?.focus();}
+function closeModal(){
+ const overlay=document.querySelector(".modal-backdrop");
+ if(overlay)overlay.remove();
+ state.modal=null;
+ if(lastModalFocus?.isConnected)lastModalFocus.focus();
+ lastModalFocus=null;
+}
+function openModal(kind,id){
+ closeModal();
+ lastModalFocus=document.activeElement;
+ state.modal={kind,id};
+ root.insertAdjacentHTML("beforeend",renderModal(state.modal));
+ document.querySelector(".modal-dialog .icon-btn")?.focus();
+}
 function toast(message){
- const el=document.getElementById("toast"); if(!el)return;
+ const el=document.getElementById("toast");if(!el)return;
  el.textContent=message;
  el.hidden=false;
  clearTimeout(toast.timer);
@@ -41,14 +72,14 @@ function filterCurrentPage(){
  const term=(input?.value||"").trim().toLocaleLowerCase("pt-BR");
  const choice=(choose?.value||"").trim().toLocaleLowerCase("pt-BR");
  let visible=0;
- document.querySelectorAll("[data-searchable]").forEach(el=>{
+ document.querySelectorAll(".content-body [data-searchable]").forEach(el=>{
   const hay=el.dataset.searchable||"";
   const ok=hay.includes(term)&&hay.includes(choice);
   el.hidden=!ok;
   if(ok)visible++;
  });
  const no=document.getElementById("no-filter-results");
- if(no) no.hidden=visible>0;
+ if(no)no.hidden=visible>0;
 }
 function addDemoDiscipline(){
  const container=document.querySelector("#repeat-rows-"+state.view);
@@ -72,7 +103,7 @@ function addDemoDiscipline(){
 }
 document.addEventListener("click",event=>{
  const backdrop=event.target.closest("[data-dismiss='modal']");
- if(backdrop && event.target===backdrop){closeModal();return;}
+ if(backdrop&&event.target===backdrop){closeModal();return;}
  const action=event.target.closest("[data-action]");
  if(!action)return;
  event.preventDefault();
@@ -81,7 +112,10 @@ document.addEventListener("click",event=>{
  if(name==="toggle-layout"){
   state.navMode=state.navMode==="sidebar"?"tabs":"sidebar";
   try{localStorage.setItem(storeKey,state.navMode);}catch{}
-  render();return;
+  document.querySelector(".app-shell").dataset.navMode=state.navMode;
+  const label=action.querySelector(".hide-small");
+  if(label)label.textContent=state.navMode==="sidebar"?"Abas":"Menu";
+  return;
  }
  if(name==="open-help"){openModal("help");return;}
  if(name==="close-modal"){closeModal();return;}
@@ -102,8 +136,7 @@ document.addEventListener("click",event=>{
   return;
  }
  if(name==="scroll-section"){
-  const el=document.getElementById(action.dataset.section);
-  el?.scrollIntoView({behavior:"smooth",block:"start"});
+  document.getElementById(action.dataset.section)?.scrollIntoView({behavior:"smooth",block:"start"});
   return;
  }
 });
@@ -111,24 +144,22 @@ document.addEventListener("click",event=>{
  const tab=event.target.closest("[data-tab]");
  if(!tab)return;
  state.tab=tab.dataset.tab;
- render();
+ paintPage();
 });
 document.addEventListener("input",event=>{
  if(event.target.matches("[data-filter]"))filterCurrentPage();
 });
 document.addEventListener("change",event=>{
  if(event.target.matches("[data-filter-select]"))filterCurrentPage();
- if(event.target.id==="theme-control"&&window.GradipTheme){
-  window.GradipTheme.setPreference(event.target.value);
- }
+ if(event.target.id==="theme-control"&&window.GradipTheme)window.GradipTheme.setPreference(event.target.value);
 });
 document.addEventListener("submit",event=>{
  if(event.target.id==="demo-form"){event.preventDefault();toast("Este formulário não envia dados. É apenas uma prévia visual.");}
 });
 document.addEventListener("keydown",event=>{
- if(event.key==="Escape"&&state.modal){closeModal();}
+ if(event.key==="Escape"&&state.modal)closeModal();
 });
 window.addEventListener("hashchange",navigate);
 if(!location.hash.startsWith("#/"))history.replaceState(null,"","#/inicio");
 state.view=route();
-render();
+initShell();
