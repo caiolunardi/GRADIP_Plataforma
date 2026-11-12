@@ -1,6 +1,7 @@
 import { modulos, byId, formIds, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo } from "../modules/catalog.js";
 import { icon } from "../ui/icons.js";
 import { renderGradePreview, renderGradeModal } from "../modules/grade-preview.js";
+import { renderGradeFlowPreview } from "../modules/grade-workflow-preview.js";
 
 export const esc=value=>String(value??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]));
 const link=rotaModulo;
@@ -38,7 +39,7 @@ export function renderShell(state,body){
  '<main id="main-content" class="content" tabindex="-1">'+
  '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL")+'</div><h1>'+(perfil&&state.view===perfil.inicial?esc(perfil.titulo):esc(m.title))+'</h1><p>'+esc(m.subtitle)+'</p></div><span class="beta-label">PRÉVIA VISUAL</span></div>'+
  '<div class="content-body">'+body+'</div></main>'+
- '<footer class="footer">GRADIP · Laboratório V1.7 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
+ '<footer class="footer">GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
  (state.modal?renderModal(state.modal):"")+
  '<div id="toast" role="status" aria-live="polite" class="toast" hidden></div>';
 }
@@ -137,7 +138,7 @@ function renderGrade(state){return renderGradePreview(state);}
 function renderServers(){
  return panel("Sistemas do Serviço de Graduação","Portal de gerenciadores com navegação centralizada.",'<div class="filters"><label class="field"><span>Buscar sistema</span><input data-filter type="search" placeholder="Nome de um gerenciador"></label></div><div class="module-grid">'+["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","estrutura","grade"].map(id=>{
   const m=byId[id];return '<a class="module-tile" data-searchable="'+esc(m.title.toLocaleLowerCase("pt-BR"))+'" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">Explorar '+icon("arrow-right",16)+'</span></a>';
- }).join("")+'</div>')+panel("Configurações","Seções que hoje fazem parte do Painel dos Servidores.",'<div class="action-grid">'+["Formulários","Regras Curriculares","Auditoria"].map(s=>button(esc(s),"demo","secondary")).join("")+'</div>');
+ }).join("")+'</div>')+panel("Configurações","Seções que hoje fazem parte do Painel dos Servidores.",'<div class="action-grid">'+["Formulários","Regras Curriculares","Auditoria"].map(s=>button(esc(s),"demo","secondary")).join("")+'</div>')+panel("Visão de futuro · Elaboração colaborativa da Grade Horária","Quatro telas conceituais para demonstrar como docentes, secretarias e Graduação poderiam compartilhar o mesmo processo. Nenhuma operação real.",modulesGrid(["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]));
 }
 export function renderPage(state){
  const m=byId[state.view]||byId.inicio;
@@ -150,6 +151,7 @@ export function renderPage(state){
   case "diplomas":return renderDiplomas(state);
   case "curriculum":return renderCurriculum(state);
   case "timetable":return renderGrade(state);
+  case "grade-workflow":return renderGradeFlowPreview(state.view,state.workflow);
   case "servers":return renderServers();
   default:return note("Módulo não disponível.");
  }

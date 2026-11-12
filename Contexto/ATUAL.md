@@ -120,3 +120,10 @@ Saída do PowerShell fornecida pelo responsável:
 - Card e modal têm identidade própria por natureza, efeitos hover/active, faixa/hero, dados acadêmicos e suporte a redução de movimentos via `src/design/grade-preview.css`.
 - Ajuda e selo do cabeçalho esclarecem que 2027/1 é prévia derivada do arquivo, **não oficial**; outros formulários continuam inteiramente fictícios.
 - Apenas teaser frontend, sujeito a auditoria posterior pelo Claude. Sem backend, D1, APIs, Apps Script ou deploy Cloudflare nesta rodada. O estudo do banco está em execução separadamente e não foi alterado.
+
+## V2.0 — Protótipo do fluxo colaborativo da Grade Horária (12/11/2026)
+- Criadas quatro rotas exclusivas do **Portal dos Servidores**: `fluxo-grade`, `fluxo-grade-docente`, `fluxo-grade-revisao` e `fluxo-grade-consolidacao`.
+- Painel da secretaria, ficha do docente, conferência e panorama consolidado; incluem visão semanal ilustrativa, estados fictícios e mapa de concentração.
+- Todos os dados e estados são sintetizados em memória. Ações de salvar/enviar/devolver/conferir/prontidão para Júpiter são **simuladas** e não deixam rastros externos.
+- Documentação específica `docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`; estilos isolados. Sem modificação dos Apps Scripts, do Portal do Aluno, do banco ou do trabalho arquitetural do Claude.
+- Publicação ainda depende do comando `npm run deploy:servidores` no computador de trabalho; não confundir commit com site atualizado.

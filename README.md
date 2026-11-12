@@ -121,3 +121,11 @@ Mais detalhes: `docs/GRADE_HORARIA_PREVIA.md`.
 O cenário `2027/1` da Grade Horária usa um **snapshot estático, não oficial** de 52 disciplinas selecionadas do arquivo de preenchimento de 2027/1 entregue pelo responsável. A aba `Outros Cursos` e os campos de controle e observações foram excluídos. Os campos vazios não são preenchidos com dados inventados. `2026/2` permanece explicitamente fictício.
 
 Cards e fichas foram aprimorados por natureza: **Obrigatória/verde, Eletiva/azul, Livre/rosa**, com microinterações, glow, modal responsivo e suporte a redução de movimento. Nenhuma operação ou conexão com produção foi adicionada. Consulte `docs/GRADE_HORARIA_PREVIA.md`.
+
+## V2.0 — Teaser do fluxo colaborativo da Grade Horária
+
+Quatro novas telas demonstrativas no **Portal dos Servidores**, com seleção livre de perspectivas (Docente → Secretaria → Ratificação → Graduação) e ações simuladas apenas em memória. O protótipo ilustra como abandonar a circulação de cópias de planilhas entre departamentos. Todos os registros e status dessa área são fictícios; não há banco, credenciais, Júpiter, autorização ou envio.
+
+Detalhes, limitações e pendências: `docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`. O código está isolado em `src/modules/grade-workflow-preview.js` e `src/design/grade-workflow-preview.css`.
+
+Como publicar o **Portal dos Servidores** após verificação local: `npm run deploy:servidores`. Nenhum deploy é realizado ao comitar.

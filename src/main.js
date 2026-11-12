@@ -3,9 +3,11 @@ import "./design/legacy-theme.css";
 import "./styles.css";
 import "./design/legacy-look.css";
 import "./design/grade-preview.css";
+import "./design/grade-workflow-preview.css";
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import { resolveRoute } from "./modules/routes.js";
 import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";
+import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
 import { renderPage, renderShell, renderModal } from "./pages/render.js";
 
 const root=document.getElementById("app");
@@ -15,7 +17,7 @@ function loadMode(){
 }
 // Os builds --mode aluno/servidores fixam a experiência ao perfil de destino.
 const fixedAudience=import.meta.env.MODE==="aluno"?"aluno":import.meta.env.MODE==="servidores"?"servidor":null;
-const state={view:"inicio",audience:null,fixedAudience,tab:"",modal:null,navMode:loadMode(),rows:0,grade:gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches)};
+const state={view:"inicio",audience:null,fixedAudience,tab:"",modal:null,navMode:loadMode(),rows:0,grade:gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches),workflow:makeGradeFlowState()};
 document.title=fixedAudience==="aluno"?"GRADIP — Portal do Aluno":fixedAudience==="servidor"?"GRADIP — Portal dos Servidores":"GRADIP — Laboratório Beta";
 let lastModalFocus=null;
 function route(){return resolveRoute(location.hash,fixedAudience);}
@@ -136,6 +138,14 @@ document.addEventListener("click",event=>{
  if(gradeView&&["grade","grade-aluno"].includes(state.view)){
   event.preventDefault();state.grade.visual=gradeView.dataset.gradeView;paintPage();return;
  }
+ const workflowButton=event.target.closest("[data-wf-action]");
+ if(workflowButton&&state.audience==="servidor"&&fluxoViews.includes(state.view)){
+  event.preventDefault();
+  const result=runGradeFlowAction(state.workflow,workflowButton.dataset.wfAction,workflowButton.dataset.id,document.querySelector("#wf-docente-form"));
+  if(result?.refresh)paintPage();
+  if(result?.message)toast(result.message);
+  return;
+ }
  const action=event.target.closest("[data-action]");
  if(!action)return;
  event.preventDefault();
@@ -180,6 +190,11 @@ document.addEventListener("click",event=>{
  paintPage();
 });
 document.addEventListener("input",event=>{
+ if(event.target.matches("[data-wf-search]")&&state.audience==="servidor"&&state.view==="fluxo-grade"){
+  const query=event.target.value.toLocaleLowerCase("pt-BR").trim();
+  document.querySelectorAll(".wf-page [data-wf-searchable]").forEach(el=>{el.hidden=!el.dataset.wfSearchable.includes(query)});
+  return;
+ }
  if(event.target.matches("[data-filter]"))filterCurrentPage();
 });
 document.addEventListener("change",event=>{

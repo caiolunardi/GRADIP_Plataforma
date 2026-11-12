@@ -87,3 +87,12 @@
 - [ ] Fazer teste visual real em navegador, em desktop e celular, incluindo grade semanal densa (5º/7º semestre), filtros, modais e mapa de calor.
 - [ ] Executar deploy manual dos Workers após `git pull` caso a prévia estática possa ser exposta no beta institucional.
 - [ ] Submeter snapshot, regras de seleção e UI à auditoria do Claude; antes da produção, definir divulgação autorizada, grade oficial e backend.
+
+## V2.0 — Fluxo colaborativo / Secretarias (protótipo)
+- [x] Criar quatro telas de prévia, incluindo perfis simulados de docente/secretaria/Graduação.
+- [x] Integrar ao menu e painel do Portal dos Servidores, mantendo o Portal do Aluno inalterado.
+- [x] Simular preenchimento, rascunho, envio, revisão, devolução e consolidação apenas em memória.
+- [ ] Executar build Vite do modo servidores e fazer revisão visual em desktop/celular.
+- [ ] Publicar o Worker servidores manualmente (não alterar Worker dos alunos).
+- [ ] Confirmar autoridade de ratificação e regras de negócio antes de avançar à implementação funcional.
+- [ ] Reconciliar o fluxo proposto com a auditoria da arquitetura de dados do Claude.
