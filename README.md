@@ -11,7 +11,7 @@ Nova interface integrada dos sistemas do Serviço de Graduação do Instituto de
 | Portal | Worker Cloudflare | Endereço |
 | --- | --- | --- |
 | Aluno | `gradip-plataforma-beta` | https://gradip-plataforma-beta.gradip-usp.workers.dev |
-| Servidores | `gradip-servidores-beta` | https://gradip-servidores-beta.gradip-usp.workers.dev (pendente de deploy) |
+| Servidores | `gradip-servidores-beta` | https://gradip-servidores-beta.gradip-usp.workers.dev (publicado em 12/11/2026) |
 
 **Mesmo código-fonte:** `src/`, estilos, identidade IPUSP/USP e componentes são compartilhados. O build Vite por modo fixa o público:
 - `npm run build` / `npm run build:aluno` → `dist/aluno` → `wrangler.jsonc` (Worker existente).

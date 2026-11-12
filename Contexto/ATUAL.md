@@ -83,3 +83,12 @@ O responsável solicitou dois sites separados para divulgação dos serviços, m
 - Local: `npm run dev` abre Aluno; `dev:servidores` abre Servidores; `dev:laboratorio` conserva o seletor só como ferramenta de desenvolvimento.
 - O site existente ainda serve a versão anterior até o responsável executar `npm run deploy:aluno` no trabalho. **Nenhum deploy foi executado neste commit.**
 - Tudo continua demonstrativo, com dados fictícios, sem autenticação e sem backend.
+
+
+## Confirmação de publicação — dois portais (12/11/2026)
+Saída do PowerShell fornecida pelo responsável:
+- `git pull origin main` atualizado até `f331760` (V1.6).
+- Portal dos Servidores: `npm run deploy:servidores` executou Vite `--mode servidores` e publicou com sucesso o Worker `gradip-servidores-beta` em https://gradip-servidores-beta.gradip-usp.workers.dev. Version ID: `69751aab-1cd1-4f28-91be-9da8c0fdf614`.
+- Portal do Aluno: `npm run deploy:aluno` executou Vite `--mode aluno` e atualizou o Worker existente `gradip-plataforma-beta` em https://gradip-plataforma-beta.gradip-usp.workers.dev. Version ID: `fe07b3e5-d79f-44b2-9149-31c5bbcaf9a5`.
+- **Ambos os deploys confirmados pelos logs do Wrangler 4.160.1.** Ainda falta inspeção funcional manual dos dois links em navegador; não confundir publicação com homologação final.
+- Só foram publicados arquivos demonstrativos, sem operações reais, banco ou dados institucionais.
