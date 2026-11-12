@@ -55,3 +55,16 @@ Antes dessas quatro etapas, contextualizar: **as aplicações Apps Script existe
 **Como passar de automações úteis e independentes a uma infraestrutura institucional documentada, integrada e capaz de crescer com os serviços de graduação?**
 
 Este roadmap deve ser revisto em data próxima à reunião, à luz da auditoria arquitetural do Claude e do status real das funcionalidades.
+
+## Teaser navegável do fluxo da Grade Horária — V2.0 (12/11/2026)
+
+Quatro telas de **prévia visual**, disponibilizadas no Portal dos Servidores após deploy:
+
+1. [Secretaria Departamental](https://gradip-servidores-beta.gradip-usp.workers.dev/#/servidor/fluxo-grade) — acompanhamento das disciplinas e pendências.
+2. [Preenchimento pelo Docente](https://gradip-servidores-beta.gradip-usp.workers.dev/#/servidor/fluxo-grade-docente) — proposta com horários, docentes, vagas e rascunho simulado.
+3. [Conferência e Ratificação](https://gradip-servidores-beta.gradip-usp.workers.dev/#/servidor/fluxo-grade-revisao) — validações e devolução ilustrativa.
+4. [Consolidação pelo Serviço de Graduação](https://gradip-servidores-beta.gradip-usp.workers.dev/#/servidor/fluxo-grade-consolidacao) — visibilidade institucional e preparo para lançamento manual no Júpiter.
+
+**Atenção para a fala na Congregação:** os dados, os perfis, as aprovações e os processos são **fictícios**. Os botões atuam apenas em memória, e não existe autenticação nem vínculo com planilhas reais. Esta visualização demonstra uma direção de UX, **não um sistema funcional homologado ou compromisso de implantação**. Não usar números da prévia como indicadores institucionais.
+
+Antes de 30/11, conferir se o Worker de servidores foi atualizado e se os quatro links estão apresentáveis em navegador; manter plano B com capturas.
