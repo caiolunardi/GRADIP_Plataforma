@@ -32,7 +32,7 @@ const statusStyle=e=>e==="conferida"||e==="ratificada"||e==="pronta"?"ok":e==="p
 const chip=(t,kind="neutral")=>'<span class="wf-chip wf-chip-'+kind+'">'+escapeHtml(t)+'</span>';
 const chipState=e=>chip(states[e]||deptStates[e]||e,statusStyle(e));
 const tag=d=>'<span class="wf-type wf-'+typeCss(d.tipo)+'">'+escapeHtml(d.tipo)+'</span>';
-const button=(label,action,extra="",cls="secondary")=>'<button type="button" class="wf-button wf-button-'+cls+'" data-wf-action="'+escapeHtml(action)+'" '+extra+'>'+escapeHtml(label)+'</button>';
+const button=(label,action,extra="",cls="secondary")=>{const found=extra.match(/\sclass="([^"]+)"/);const attrs=found?extra.replace(found[0],""):extra;return '<button type="button" class="wf-button wf-button-'+cls+(found?" "+found[1]:"")+'" data-wf-action="'+escapeHtml(action)+'" '+attrs+'>'+escapeHtml(label)+'</button>';};
 const card=(title,body,extra="")=>'<section class="wf-card '+extra+'"><h3>'+title+'</h3>'+body+'</section>';
 const stat=(name,value,desc,tone)=>'<div class="wf-stat wf-tone-'+tone+'"><span>'+escapeHtml(name)+'</span><strong>'+escapeHtml(value)+'</strong><small>'+escapeHtml(desc||"")+'</small></div>';
 const link=(id,text)=>'<a href="#/servidor/'+id+'" class="wf-step-link">'+escapeHtml(text)+'</a>';
