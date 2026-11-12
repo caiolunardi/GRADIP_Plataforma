@@ -66,3 +66,8 @@ O responsável solicitou dois sites separados para divulgação dos serviços, m
 - Menus/rotas de outro público são redirecionados à página inicial do portal fixo; isso **não** configura barreira de segurança.
 - Conta de deploy prevista `gradip@usp.br`, subdomínio `gradip-usp.workers.dev`. Nenhum Worker novo publicado por este commit.
 - Nenhum dado real, autenticação, API, D1 ou alteração nos Apps Scripts.
+
+## Diretriz de autenticação postergada — 12/11/2026
+- O responsável definiu que a implementação do login fica **para quando houver funcionalidades reais a proteger**, não para a demonstração estática.
+- Plano futuro: login Google, identidade verificada no backend, e-mails autorizados no D1 e checagem de permissões do servidor.
+- No momento continuam só prévias com dados fictícios, sem leitura nem escrita em produção.

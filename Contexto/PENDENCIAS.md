@@ -54,4 +54,4 @@
 - [ ] Rodar `npm run deploy:servidores` e conferir que o Worker institucional é distinto.
 - [ ] Testar os dois domínios em computador e celular, sem seletor de público.
 - [ ] Testar URL cruzada: `#/servidor/diplomas` no Portal do Aluno e `#/aluno/colacao-form` no Portal dos Servidores devem retornar ao painel permitido.
-- [ ] Adicionar login Google e autorização real antes de conectar bancos, operações ou divulgar formulários aos estudantes.
+- [ ] Antes de habilitar dados e operações reais, aplicar a decisão D-013: login Google com verificação no backend, e-mails permitidos no D1 e autorização por perfil/recurso/operação.

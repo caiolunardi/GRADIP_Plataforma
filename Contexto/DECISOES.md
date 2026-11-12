@@ -35,3 +35,6 @@ A plataforma centralizada deve parecer uma evolução dos aplicativos Apps Scrip
 
 ## D-012 — Dois portais publicados separadamente (12/11/2026)
 Fornecer URLs públicas distintas para Aluno e Servidores sem replicar repositórios ou CSS. Usar dois Workers de assets estáticos e builds Vite independentes por modo, com o laboratório existente preservado. Uma única `main`, ações `deploy:aluno` e `deploy:servidores`. O modo de exibição não é autorização: login Google, identificação de vínculo e permissões por recurso/ação no backend são pré-requisitos para operações com dados institucionais.
+
+## D-013 — Autenticação futura: Google + lista de acesso no D1 (12/11/2026)
+Decisão do responsável: não implementar autenticação na etapa atual de protótipo sem operações reais. Quando o Portal dos Servidores passar a oferecer funcionalidades com dados institucionais, usar login Google (OAuth/OIDC), com validação da identidade no backend e consulta a cadastros de e-mails autorizados no banco D1. Permissões devem ser verificadas pelo backend por perfil/recurso/operação, não apenas pela apresentação do menu. Sem senhas próprias. A plataforma deve prever revogação de acesso e conferência de identidade validada, sem confiar em um e-mail recebido do navegador. Esta decisão não autoriza dados reais no beta público e não altera sistemas produtivos.
