@@ -93,3 +93,18 @@ export const modulos=[
 ];
 export const byId=Object.fromEntries(modulos.map(m=>[m.id,m]));
 export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
+
+
+// Segmentação visual de demonstração, sem qualquer função de segurança.
+export const perfisDemo={
+ aluno:{titulo:"Painel do Aluno",inicial:"painel-solicitacoes",menus:[
+  {title:"Área do aluno",ids:["painel-solicitacoes"]},
+  {title:"Formulários acadêmicos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]}]},
+ servidor:{titulo:"Painel dos Servidores",inicial:"painel-servidores",menus:[
+  {title:"Área dos servidores",ids:["painel-servidores"]},
+  {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas"]},
+  {title:"Planejamento acadêmico",ids:["estrutura","grade"]}]}
+};
+export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id)))||null;
+export const podeVisualizar=(perfil,id)=>perfilDoModulo(id)===perfil;
+export const rotaModulo=id=>{const perfil=perfilDoModulo(id);return perfil?"#/"+perfil+"/"+id:"#/inicio";};

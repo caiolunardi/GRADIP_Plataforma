@@ -1,7 +1,7 @@
 import "./design/legacy-theme.js";
 import "./design/legacy-theme.css";
 import "./styles.css";
-import { byId } from "./modules/catalog.js";
+import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import { renderPage, renderShell, renderModal } from "./pages/render.js";
 
 const root=document.getElementById("app");
@@ -9,31 +9,36 @@ const storeKey="gradip-beta-nav-mode";
 function loadMode(){
  try{return localStorage.getItem(storeKey)==="tabs"?"tabs":"sidebar";}catch{return "sidebar";}
 }
-const state={view:"inicio",tab:"",modal:null,navMode:loadMode(),rows:0};
+const state={view:"inicio",audience:null,tab:"",modal:null,navMode:loadMode(),rows:0};
 let lastModalFocus=null;
 function route(){
- const value=decodeURIComponent(location.hash.replace(/^#\//,"").split(/[?]/)[0]);
- return byId[value]?value:"inicio";
+ let text;
+ try{text=decodeURIComponent(location.hash.replace(/^#\//,"").split(/[?]/)[0]);}
+ catch{return {view:"inicio",audience:null,canonical:"#/inicio"};}
+ if(!text||text==="inicio"||text==="escolher")return {view:"inicio",audience:null,canonical:"#/inicio"};
+ const [audience,view,...rest]=text.split("/");
+ if(!perfisDemo[audience]||rest.length)return {view:"inicio",audience:null,canonical:"#/inicio"};
+ const id=byId[view]&&podeVisualizar(audience,view)?view:perfisDemo[audience].inicial;
+ return {view:id,audience,canonical:rotaModulo(id)};
 }
 function initShell(){
- // A casca institucional é montada APENAS UMA VEZ nesta sessão.
  root.innerHTML=renderShell(state,renderPage(state));
  const select=document.getElementById("theme-control");
- if(select && window.GradipTheme)select.value=window.GradipTheme.getPreference();
+ if(select&&window.GradipTheme)select.value=window.GradipTheme.getPreference();
 }
 function paintPage(){
- // Troca apenas o módulo. Tema, sidebar, cabeçalho, CSS e listeners permanecem.
  const m=byId[state.view]||byId.inicio;
  const content=document.querySelector(".content-body");
  if(content)content.innerHTML=renderPage(state);
  const heading=document.querySelector(".page-heading");
  if(heading){
-  heading.querySelector("h1").textContent=m.title;
+  const perfil=perfisDemo[state.audience];
+  heading.querySelector("h1").textContent=perfil&&state.view===perfil.inicial?perfil.titulo:m.title;
   heading.querySelector("p").textContent=m.subtitle;
-  heading.querySelector(".eyebrow").textContent="SERVIÇO DE GRADUAÇÃO / "+(m.type==="form"?"FORMULÁRIOS":"GERENCIADORES");
+  heading.querySelector(".eyebrow").textContent="SERVIÇO DE GRADUAÇÃO / "+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL");
  }
  document.querySelectorAll(".nav-item").forEach(a=>{
-  const active=a.getAttribute("href")==="#/"+state.view;
+  const active=a.getAttribute("href")===rotaModulo(state.view);
   a.classList.toggle("active",active);
   if(active)a.setAttribute("aria-current","page");
   else a.removeAttribute("aria-current");
@@ -41,8 +46,11 @@ function paintPage(){
 }
 function navigate(){
  const next=route();
- if(state.view!==next){state.view=next;state.tab="";state.rows=0;closeModal();}
- paintPage();
+ if(location.hash!==next.canonical)history.replaceState(null,"",next.canonical);
+ const changed=state.audience!==next.audience;
+ if(changed||state.view!==next.view){closeModal();state.tab="";state.rows=0;}
+ state.audience=next.audience;state.view=next.view;
+ if(changed)initShell();else paintPage();
  window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 function closeModal(){
@@ -132,7 +140,7 @@ document.addEventListener("click",event=>{
  if(name==="remove-row"){action.closest(".repeatable-row")?.remove();return;}
  if(name==="navigate"){
   const to=action.dataset.targetView;
-  if(byId[to])location.hash="#/"+to;
+  if(byId[to]&&podeVisualizar(state.audience,to))location.hash=rotaModulo(to);
   return;
  }
  if(name==="scroll-section"){
@@ -160,6 +168,8 @@ document.addEventListener("keydown",event=>{
  if(event.key==="Escape"&&state.modal)closeModal();
 });
 window.addEventListener("hashchange",navigate);
-if(!location.hash.startsWith("#/"))history.replaceState(null,"","#/inicio");
-state.view=route();
+const initial=route();
+if(location.hash!==initial.canonical)history.replaceState(null,"",initial.canonical);
+state.view=initial.view;
+state.audience=initial.audience;
 initShell();

@@ -1,6 +1,6 @@
 # Pendências — GRADIP Plataforma
 
-## V1.2 — Feedback e refinamento imediato
+## V1.3 — Feedback e refinamento imediato
 
 - [ ] Executar `npm install && npm run dev` e verificar o funcionamento visual em navegador.
 - [ ] Navegar por todas as 14 telas e testar pesquisa, abertura de fichas, abas, modal de ajuda e tema Sistema/Claro/Escuro.
@@ -27,3 +27,9 @@
 - [ ] Planejar backups e migração gradual somente após validação.
 
 **Fluxo:** commits diretos na main, sem CI nem PR obrigatório. Contexto curto e fiel ao que realmente foi implementado.
+
+## Conferir divisão de públicos
+- [ ] Acessar entrada `#/inicio` e escolher visualização aluno; deve mostrar somente formulários/solicitações.
+- [ ] Escolher visualização servidor; menu não pode conter formulários de alunos.
+- [ ] Validar URLs `#/aluno/diplomas` e `#/servidor/colacao-form`: devem redirecionar às respectivas páginas iniciais.
+- [ ] Antes de dados reais, implementar autorização verdadeira no backend.

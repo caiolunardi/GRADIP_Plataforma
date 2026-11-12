@@ -1,8 +1,8 @@
-import { modulos, byId, formIds, pessoasDemo, processosDemo, disciplinasDemo, secoesMenu } from "../modules/catalog.js";
+import { modulos, byId, formIds, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo } from "../modules/catalog.js";
 import { icon } from "../ui/icons.js";
 
 export const esc=value=>String(value??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]));
-const link=(id)=>'#/'+id;
+const link=rotaModulo;
 const button=(label,action="demo",type="secondary",extra="")=>'<button type="button" class="btn btn-'+type+'" data-action="'+action+'" '+extra+'>'+label+'</button>';
 const note=(text,kind="info")=>'<div class="notice notice-'+kind+'">'+text+'</div>';
 const panel=(title,subtitle,body,actions="")=>'<section class="panel"><header class="panel-head"><div><h2>'+title+'</h2>'+(subtitle?'<p>'+subtitle+'</p>':"")+'</div>'+actions+'</header>'+body+'</section>';
@@ -17,25 +17,26 @@ const table=(columns,rows)=>'<div class="table-scroll"><table><thead><tr>'+colum
 
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
- const side=secoesMenu.map(group=>'<div class="nav-group"><p class="nav-group-label">'+esc(group.title)+'</p>'+group.ids.map(id=>{
+ const perfil=perfisDemo[state.audience];
+ const side=(perfil?.menus||[]).map(group=>'<div class="nav-group"><p class="nav-group-label">'+esc(group.title)+'</p>'+group.ids.map(id=>{
   const item=byId[id]; if(!item) return "";
   return '<a class="nav-item '+(state.view===id?"active":"")+'" href="'+link(id)+'" '+(state.view===id?'aria-current="page"':"")+'><span class="nav-icon">'+icon(item.icon,19)+'</span><span>'+esc(item.short)+'</span></a>';
  }).join("")+'</div>').join("");
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
- '<div class="app-shell" data-nav-mode="'+esc(state.navMode)+'">'+
- '<aside class="sidebar" aria-label="Navegação principal"><a href="#/inicio" class="platform-brand"><span class="platform-mark">G</span><span><strong>GRADIP</strong><small>Plataforma integrada · beta</small></span></a><nav class="sidebar-nav">'+side+'</nav><div class="side-foot"><span class="status-dot"></span> Protótipo visual<br><small>Sem conexão com a produção</small></div></aside>'+
+ '<div class="app-shell" data-nav-mode="'+esc(state.navMode)+'" data-audience="'+esc(state.audience||"escolha")+'">'+
+ '<aside class="sidebar" aria-label="Navegação principal"><a href="'+(perfil?link(perfil.inicial):"#/inicio")+'" class="platform-brand"><span class="platform-mark">G</span><span><strong>GRADIP</strong><small>Plataforma integrada · beta</small></span></a><nav class="sidebar-nav">'+side+'</nav><div class="side-foot"><span class="status-dot"></span> Protótipo visual<br><small>Sem conexão com a produção</small></div></aside>'+
  '<div class="app-main"><header class="topbar"><div class="institution">'+
  '<span class="institution-logo"><img class="logo-light" src="/assets/ipusp-azul.svg" alt="Instituto de Psicologia da USP"><img class="logo-dark" src="/assets/ipusp-branco.svg" alt="Instituto de Psicologia da USP"></span>'+
- '<div class="institution-title"><strong>Serviço de Graduação · IPUSP</strong><small>GRADIP · Ambiente demonstrativo</small></div></div>'+
- '<div class="top-actions"><span class="chip chip-test">Dados fictícios</span>'+
+ '<div class="institution-title"><strong>Serviço de Graduação · IPUSP</strong><small>'+(perfil?esc(perfil.titulo):"GRADIP")+' · Ambiente demonstrativo</small></div></div>'+
+ '<div class="top-actions"><span class="chip chip-test">Dados fictícios</span>'+(perfil?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
  '<label class="theme-label">Aparência <select id="theme-control" aria-label="Aparência"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>'+
- '<button type="button" class="btn btn-outline btn-compact" data-action="toggle-layout" aria-label="Alternar entre sidebar e abas">'+icon("menu",17)+' <span class="hide-small">'+(state.navMode==="sidebar"?"Abas":"Menu")+'</span></button>'+
+ (perfil?'<button type="button" class="btn btn-outline btn-compact" data-action="toggle-layout" aria-label="Alternar entre sidebar e abas">'+icon("menu",17)+' <span class="hide-small">'+(state.navMode==="sidebar"?"Abas":"Menu")+'</span></button>':"")+
  '<button type="button" class="btn btn-outline btn-compact" data-action="open-help" aria-label="Ajuda">'+icon("circle-help",17)+' <span class="hide-small">Ajuda</span></button></div></header>'+
  '<div class="institution-bar" aria-hidden="true"></div>'+
  '<main id="main-content" class="content" tabindex="-1">'+
- '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(m.type==="form"?"FORMULÁRIOS":"GERENCIADORES")+'</div><h1>'+esc(m.title)+'</h1><p>'+esc(m.subtitle)+'</p></div><span class="beta-label">PRÉVIA VISUAL</span></div>'+
+ '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL")+'</div><h1>'+(perfil&&state.view===perfil.inicial?esc(perfil.titulo):esc(m.title))+'</h1><p>'+esc(m.subtitle)+'</p></div><span class="beta-label">PRÉVIA VISUAL</span></div>'+
  '<div class="content-body">'+body+'</div></main>'+
- '<footer class="footer">GRADIP · Laboratório V1.2 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
+ '<footer class="footer">GRADIP · Laboratório V1.3 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
  (state.modal?renderModal(state.modal):"")+
  '<div id="toast" role="status" aria-live="polite" class="toast" hidden></div>';
 }
@@ -46,10 +47,11 @@ function modulesGrid(ids){
  }).join("")+'</div>';
 }
 function renderHome(){
- return metrics([["Telas disponíveis","14","Um shell visual compartilhado"],["Formulários de alunos","05","Fluxos de prévia sem envio"],["Banco e integrações","00","Reservados às próximas fases"]])+
- panel("Central de gerenciadores","Explore as telas adaptadas dos Apps Script existentes.",modulesGrid(["pessoas","diplomas","gerenciador-habilitacoes","estrutura","grade","painel-servidores"]))+
- panel("Formulários de atendimento","Mesmos componentes de campos, avisos e ajuda utilizados em todas as páginas.",modulesGrid(formIds))+
- note("<strong>V1.2:</strong> esta versão demonstra a identidade visual e os fluxos. Não acessa e-mails, planilhas, Drive, banco D1 nem Google Apps Script.");
+ return '<section class="audience-intro"><h2>Qual painel você quer experimentar?</h2><p>Os formulários de alunos e os gerenciadores dos servidores são áreas separadas, como nos aplicativos atuais.</p></section>'+
+ '<div class="audience-grid">'+
+ '<a class="audience-card" href="'+link("painel-solicitacoes")+'"><span class="audience-icon">'+icon("graduation-cap",30)+'</span><span class="audience-name">Painel do Aluno</span><span>Solicitações acadêmicas e formulários de estudantes.</span><strong>Visualizar como aluno '+icon("arrow-right",18)+'</strong></a>'+
+ '<a class="audience-card" href="'+link("painel-servidores")+'"><span class="audience-icon">'+icon("briefcase-business",30)+'</span><span class="audience-name">Painel dos Servidores</span><span>Gerenciadores, pessoas, diplomas, estrutura e grade horária.</span><strong>Visualizar como servidor '+icon("arrow-right",18)+'</strong></a>'+
+ '</div>'+note("<strong>Perfis simulados.</strong> A escolha não é login nem controle de acesso. Na versão funcional, as permissões serão conferidas no backend.");
 }
 function renderRequests(){
  return metrics([["Formulários na prévia","05","Sem envio de solicitações"],["Atendimento","Simulado","Nenhuma solicitação real"],["Navegação","Centralizada","Componentes reutilizados"]])+

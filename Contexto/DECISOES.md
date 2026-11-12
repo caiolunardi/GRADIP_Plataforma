@@ -26,3 +26,6 @@ Preferência de tema e tokens originais de `shared/GradipTema.html`, SVGs de `as
 
 ## D-009 — Prévia abrangente, sem equivalência funcional (11/11/2026)
 Adaptar visualmente entradas principais dos formulários e gerenciadores, com dados fictícios; não portar algoritmos, validadores, scripts de servidor ou rotinas de Drive nesta rodada.
+
+## D-010 — Separação de alunos e servidores (11/11/2026)
+Manter dois painéis, com menus distintos para cada público. Compartilhar exclusivamente infraestrutura visual e componentes. A seleção do beta não confere permissão: o futuro Worker deverá validar papel e operação no servidor.

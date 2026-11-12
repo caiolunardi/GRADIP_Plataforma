@@ -2,7 +2,7 @@
 
 Nova interface integrada dos sistemas do Serviço de Graduação do Instituto de Psicologia da USP.
 
-**Estado:** V1.2 — **14 prévias navegáveis de módulos**, inspiradas nos frontends do [repositório Apps Script](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript). Dados inteiramente fictícios. Nenhum módulo foi migrado funcionalmente e nenhum sistema de produção foi modificado.
+**Estado:** V1.3 — **14 prévias navegáveis de módulos**, inspiradas nos frontends do [repositório Apps Script](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript). Dados inteiramente fictícios. Nenhum módulo foi migrado funcionalmente e nenhum sistema de produção foi modificado.
 
 ## Rodar localmente
 
@@ -14,6 +14,10 @@ npm run dev
 ```
 
 Abra o endereço local mostrado no terminal. O build está configurado com `npm run build`. A publicação não é automática.
+
+## Dois painéis distintos
+
+A página de entrada `#/inicio` permite simular **Aluno** ou **Servidor**. Estudantes visualizam apenas solicitações e formulários; servidores visualizam somente gerenciadores e ferramentas internas. **Não é login ou autorização:** o backend futuro terá de validar o perfil e as operações.
 
 ## O que dá para experimentar
 
