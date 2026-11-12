@@ -264,7 +264,7 @@ CREATE INDEX dip_notas_autor ON dip_notas (autor_pessoa_id); -- Chave estrangeir
 -- @alteracao DIP.SIGNATARIO.SALVAR: encerra o atual e cria o novo no mesmo batch.
 -- @exclusao Nunca.
 CREATE TABLE dip_signatarios (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
   cargo TEXT NOT NULL CHECK (cargo IN ('SECRETARIO_GERAL')), -- N0 | Cargo que assina.
   nome TEXT NOT NULL CHECK (length(nome) BETWEEN 3 AND 300), -- N1 | Nome como sai no documento (autoridade pública, não necessariamente cadastrada em pes).
   genero_gramatical TEXT NOT NULL REFERENCES pes_generos_gramaticais (codigo), -- N1 | Concordância do cargo no documento.

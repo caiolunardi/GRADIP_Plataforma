@@ -121,7 +121,7 @@ CREATE TABLE sol_sequencias_protocolo (
 -- @alteracao Criação pelo serviço de sol a pedido do módulo; estado mudado só pelo módulo dono do tipo, por operação auditada, com evento em sol_eventos no mesmo batch.
 -- @exclusao Não.
 CREATE TABLE sol_solicitacoes (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4). Nos tipos com Registro ID no legado, é o próprio Registro ID.
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID). Nos tipos com Registro ID no legado, é o próprio Registro ID.
   tipo_codigo TEXT NOT NULL REFERENCES sol_tipos (codigo), -- N0 | Tipo do pedido.
   protocolo TEXT NULL UNIQUE CHECK (protocolo IS NULL OR (length(protocolo) = 15 AND protocolo GLOB '???-?????-?????' AND protocolo NOT GLOB '*[^A-Z0-9-]*')), -- N2 | Número mostrado ao aluno (PCG-AAAAS-NNNNN); NULL nos tipos sem protocolo.
   chave_envio TEXT NOT NULL UNIQUE CHECK (length(chave_envio) BETWEEN 8 AND 64), -- N1 | Chave sorteada pela página para o envio; a mesma chave devolve o mesmo pedido (SOL-R03). Pedido migrado recebe chave derivada da linha de origem.
@@ -198,18 +198,18 @@ CREATE INDEX sol_eventos_execucao ON sol_eventos (execucao_id) WHERE execucao_id
 -- @tabela sol_decisoes_identificacao
 -- @dominio Transversal — Solicitações
 -- @modulo sol
--- @finalidade Decisões da equipe sobre pedidos com identificação pendente: vincular a pessoa existente (com ou sem troca de e-mail), criar a pessoa, rejeitar com motivo ou marcar duplicidade. Mantém o histórico de decisões; a situação atual fica em sol_solicitacoes.
+-- @finalidade Decisões da equipe sobre pedidos com identificação pendente: vincular a pessoa existente (com ou sem troca de e-mail), criar a pessoa ou rejeitar com motivo. Mantém o histórico de decisões; a situação atual fica em sol_solicitacoes. No legado, DUPLICIDADE não é escolha da equipe: é a marcação que o Gerenciador de Pessoas grava quando, ao criar o cadastro, a releitura acha o Nº USP repetido, e o pedido volta à fila. No cadastro único essa corrida não existe (criar pessoa com Nº USP já cadastrado é recusado, PES-R01, e nada é gravado), e DUPLICIDADE só aparece em decisão migrada.
 -- @classe N2
 -- @retencao A mesma do pedido.
--- @origem Aba DECISOES_CADASTRO de PEDIDOS_COLACAO (Decisão APROVADO/REJEITADO/DUPLICIDADE e Ação VINCULADO/CRIADO/REJEITADO, Motivo, Quem), gravada pelo Gerenciador de Pessoas 1.5.
+-- @origem Aba DECISOES_CADASTRO de PEDIDOS_COLACAO (Decisão APROVADO/REJEITADO/DUPLICIDADE e Ação VINCULADO/CRIADO/REJEITADO, Motivo, Quem), gravada pelo Gerenciador de Pessoas 1.5 (FILA_CADASTRO.md do legado, seções 3 a 5).
 -- @consumidores Encaminhamento da colação, Meus pedidos (motivo da rejeição, COL-R13), aviso de rejeição.
 -- @alteracao Só inserção, pela operação SOL.IDENTIFICACAO.DECIDIR, conferindo a versão do pedido mostrada à equipe.
 -- @exclusao Nunca.
 CREATE TABLE sol_decisoes_identificacao (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
   solicitacao_id TEXT NOT NULL REFERENCES sol_solicitacoes (id), -- N1 | Pedido decidido.
-  decisao TEXT NOT NULL CHECK (decisao IN ('VINCULADA', 'PESSOA_CRIADA', 'REJEITADA', 'DUPLICIDADE')), -- N1 | VINCULADA = APROVADO + VINCULADO no legado; PESSOA_CRIADA = APROVADO + CRIADO.
-  pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Pessoa vinculada ou criada; na duplicidade, a pessoa que já tinha o pedido.
+  decisao TEXT NOT NULL CHECK (decisao IN ('VINCULADA', 'PESSOA_CRIADA', 'REJEITADA', 'DUPLICIDADE')), -- N1 | VINCULADA = APROVADO + VINCULADO no legado; PESSOA_CRIADA = APROVADO + CRIADO; DUPLICIDADE só em linha migrada (marcação do sistema, com o pedido de volta à fila).
+  pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Pessoa vinculada ou criada; NULL na rejeição e na duplicidade migrada.
   email_anterior TEXT NULL CHECK (email_anterior IS NULL OR length(email_anterior) <= 254), -- N2 | E-mail principal anterior, quando a decisão troca o e-mail (D7 do plano da colação).
   email_novo TEXT NULL CHECK (email_novo IS NULL OR length(email_novo) <= 254), -- N2 | E-mail principal novo.
   motivo TEXT NULL CHECK (motivo IS NULL OR length(motivo) BETWEEN 3 AND 300), -- N2 | Motivo escrito pela equipe; obrigatório na rejeição e mostrado ao aluno.
@@ -217,8 +217,9 @@ CREATE TABLE sol_decisoes_identificacao (
   origem TEXT NOT NULL CHECK (origem IN ('EQUIPE', 'MIGRACAO')), -- N1 | MIGRACAO = linha de DECISOES_CADASTRO do legado.
   decidida_em TEXT NOT NULL CHECK (decidida_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Instante (UTC).
   decidida_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem decidiu.
-  CHECK (decisao = 'REJEITADA' OR pessoa_id IS NOT NULL),
+  CHECK (decisao IN ('REJEITADA', 'DUPLICIDADE') OR pessoa_id IS NOT NULL),
   CHECK (decisao <> 'REJEITADA' OR motivo IS NOT NULL),
+  CHECK (decisao <> 'DUPLICIDADE' OR origem = 'MIGRACAO'),
   CHECK ((email_anterior IS NULL) = (email_novo IS NULL)),
   CHECK (origem = 'MIGRACAO' OR decidida_por_pessoa_id IS NOT NULL)
 );
@@ -342,7 +343,7 @@ INSERT INTO sol_motivos_identificacao (codigo, descricao, ativo) VALUES
   ('CADASTRO_INCOMPLETO', 'A pessoa vinculada não tem Nº USP no cadastro.', 1),
   ('EMAIL_REPETIDO', 'Legado: o e-mail aparecia em mais de uma linha da planilha central. Impossível no cadastro único.', 0),
   ('NUSP_REPETIDO', 'Legado: o Nº USP aparecia em mais de uma linha da planilha central. Impossível no cadastro único.', 0),
-  ('NUSP_VAZIO', 'Legado: a linha da planilha central não tinha Nº USP.', 0),
+  ('NUSP_VAZIO', 'Legado: a linha da planilha central não tinha Nº USP. Na plataforma, o mesmo caso é CADASTRO_INCOMPLETO.', 0),
   ('NOME_VAZIO', 'Legado: a linha da planilha central não tinha nome.', 0),
   ('CADASTRO_INDISPONIVEL', 'Legado: a planilha central não abriu no envio. Impossível com o cadastro no mesmo banco.', 0);
 
@@ -355,7 +356,7 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('SOL.RECIBO.REENVIAR', 'sol', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'BAIXA', 0, 'Reenvia o recibo de um pedido da própria conta ao e-mail da sessão, no máximo uma vez a cada 2 minutos (INT-R04).', '0.1.0', 1),
   ('SOL.PENDENCIAS.CONSULTAR', 'sol', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Contagem de pendências por tipo e estado.', '0.1.0', 1),
   ('SOL.IDENTIFICACAO.FILA_CONSULTAR', 'sol', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Fila de pedidos com identificação pendente, com o motivo e os dados declarados.', '0.1.0', 1),
-  ('SOL.IDENTIFICACAO.DECIDIR', 'sol', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Vincula, cria pessoa, rejeita com motivo ou marca duplicidade; confere a versão mostrada.', '0.1.0', 1);
+  ('SOL.IDENTIFICACAO.DECIDIR', 'sol', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Vincula a pessoa existente (com ou sem troca de e-mail), cria a pessoa ou rejeita com motivo; confere a versão mostrada.', '0.1.0', 1);
 
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo) VALUES
   ('sol', 'LEITOR', 'SOL.PENDENCIAS.CONSULTAR'),

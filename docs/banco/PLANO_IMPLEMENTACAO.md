@@ -1,0 +1,256 @@
+# Plano de implementação em pacotes
+
+> **Estado: PROPOSTO (rodada 1, 12/11/2026).** Entregável 19 do mandato e seção G do relatório final. Nenhum pacote foi iniciado: não existe banco D1, migration, API, adaptador nem login. A implementação só começa depois da auditoria independente e da aprovação expressa do responsável, que são o pacote P0 (mandato, seção 17), e a produção é a última etapa (princípio P16).
+
+## 1. Como ler
+
+- **Pacote** é uma unidade de trabalho com entradas, entregáveis e critérios de aceite verificáveis. Um pacote só começa depois do aceite do anterior, registrado como ok do responsável no PR ou no relatório do pacote. Nos outros documentos, "pacote P*n*" é deste plano e "princípio P*n*" é do [PRINCIPIOS.md](PRINCIPIOS.md).
+- **Aprovar não é autorizar.** Aprovar o plano no pacote P0 não autoriza criar banco, aplicar migration, ler planilha real, criar cliente OAuth nem publicar. Cada um desses passos tem autorização própria, pedida no pacote em que acontece e listada em "Autorizações próprias". É a mesma separação do legado entre ok de merge e ok de publicação.
+- **Sem datas.** O ritmo depende de decisões e autorizações que não são do projeto. A única estimativa existente é a do segundo parecer (11/11/2026): as fases A e B em 4 a 8 semanas, sem medição. Este plano não a refaz.
+- **Decisões, lacunas e riscos** são citados pelo número do [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md), cuja coluna "Bloqueia" diz em que pacote cada um precisa estar resolvido.
+
+## 2. Visão geral
+
+```mermaid
+flowchart LR
+  P0[P0<br/>auditoria e aprovação] --> P1[P1<br/>prova técnica do D1]
+  P1 --> P2[P2<br/>migrations do núcleo<br/>e homologação]
+  P2 --> P3[P3<br/>acesso e adaptador]
+  P3 --> P4[P4<br/>um módulo por vez<br/>com dados fictícios]
+  P4 --> P5[P5<br/>migração do módulo:<br/>diagnóstico e ensaio]
+  P5 --> P6[P6<br/>produção:<br/>virada do módulo]
+  P6 -. próximo módulo .-> P4
+  G0{{G0}} -.-> P1
+  G1{{G1}} -.-> P5
+  G2{{G2}} -.-> P6
+```
+
+P0 a P3 acontecem uma vez. P4, P5 e P6 se repetem para cada módulo; a primeira passagem pelo P6 inclui a preparação da produção (seção 9.1). G0, G1 e G2 são os portões do segundo parecer, explicados na seção 11.
+
+| Pacote | Objetivo | Entra quando | Sai com | Seção 14 do mandato | Segundo parecer |
+|---|---|---|---|---|---|
+| P0 | Auditoria independente e aprovação desta proposta | PR desta rodada aberto | parecer da auditoria; ADRs e princípios com estado decidido; DP-01 decidida | Etapa 1, itens 5 e 6 | antes da fase A |
+| P1 | Responder o que o SQLite local não prova | P0 aceito | portões G-D1-01 a G-D1-03 com resultado; medições; DDL ajustado | Etapa 1, item 9 (parte) | fase A (local) e começo da fase B (D1 descartável) |
+| P2 | Migrations do núcleo, unidade de trabalho e banco de homologação | P1 aceito; DP-07, DP-22, DP-23 | migrations 0001 a 0008 aplicadas na homologação; operações do núcleo testadas | Etapa 1, itens 7, 8, 9 e 10; Etapa 2, item 3 (parte) | fase B |
+| P3 | Login Google, autorização no servidor e adaptador mínimo | P2 aceito; DP-02, DP-09, DP-10, DP-21 | itens da seção 8 do [AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md) ensaiados; tarefas idempotentes no Google de teste | Etapa 2, itens 1, 2 e 6 | fase B |
+| P4 | Um módulo funcional por vez, com páginas, só com dados fictícios | P3 aceito; DP-14; decisões e lacunas do módulo | módulo homologado pela equipe; contrato publicado | Etapa 2, itens 3, 4, 5, 6, 7 e 8 | prepara as fases C e D |
+| P5 | Migração de um módulo: diagnóstico, ensaio e aceite | módulo aceito no P4; G1; DP-18 | relatório do ensaio aceito; plano de virada | Etapa 3, itens 1 a 7 | fases C e D |
+| P6 | Produção: preparação única e virada de um módulo por vez | P5 aceito para o módulo; na primeira vez, DP-11, DP-16, DP-17 e DP-25 | módulo em produção; escrita do legado do módulo encerrada | Etapa 3, itens 8 e 9; Etapa 4 | fases C e D |
+
+O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato (auditoria do legado, levantamento das regras, arquitetura extensível, modelagem conceitual e lógica), na forma de documentação.
+
+## 3. Pacote P0: auditoria independente e aprovação
+
+**Objetivo.** Uma leitura crítica da proposta por quem não a escreveu, e as decisões do responsável que liberam o pacote P1.
+
+**Entradas.** O PR desta rodada, com a ferramenta sem erro (`ddl.mjs conferir` e `ddl.mjs dicionario --conferir`).
+
+**Trabalho do revisor independente** (outra sessão ou outro agente, como no legado):
+
+1. Rodar a ferramenta na branch do PR e conferir que a saída é a do PR.
+2. Conferir cada critério de reprovação da seção 15 do mandato contra a evidência indicada no [PARECER_RODADA_1.md](PARECER_RODADA_1.md), seção H.
+3. Sortear dez regras do [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) e conferir fonte, classe e confiança no repositório legado, na versão citada na seção 2 do registro.
+4. Ler as fichas DP-01 a DP-25 e dizer, para cada uma, se a recomendação se sustenta e se falta alternativa.
+5. Repetir o teste de extensibilidade no papel com outro serviço (por exemplo, os ofícios, que são processo interno sem solicitante) e apontar o que o núcleo não comporta.
+6. Procurar no PR ID real do Google, e-mail, Nº USP, nome de pessoa real ou segredo. Achado aqui é bloqueante.
+
+**Entregáveis.** Parecer registrado no PR, com achados classificados (bloqueante, a corrigir, observação); correções feitas no mesmo PR ou numa rodada 2; decisão do responsável sobre os ADR-B001 a B008 ([adr/README.md](adr/README.md)), os princípios, a DP-01 e a ordem dos módulos do pacote P4 (seção 7.1).
+
+**Critérios de aceite.**
+
+1. Parecer registrado por quem não escreveu a proposta.
+2. Todo achado bloqueante corrigido, e a ferramenta sem erro depois da correção.
+3. Ok expresso do responsável no PR. Parecer de IA não é aprovação humana (RI-12).
+4. DP-01 decidida e, se aprovada, registrada como decisão D-*nnn* em `Contexto/DECISOES.md`, emendando a D-002.
+5. Estado de cada ADR atualizado (APROVADO, REJEITADO ou mantido PROPOSTO com motivo).
+
+**Não faz.** Nada fora da documentação.
+
+**Se reprovar.** Rodada 2 de documentação, no mesmo fluxo. A proposta não vira implementação "com ressalvas".
+
+## 4. Pacote P1: prova técnica do D1
+
+**Objetivo.** Responder, antes de escrever qualquer migration real, o que o SQLite local não prova ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 12).
+
+**Entradas.** P0 aceito. Para a parte remota: autorização expressa do responsável para criar um D1 descartável na conta institucional da Cloudflare, só com dados fictícios, e o G0 do segundo parecer, se ainda não estiver cumprido. A parte local não usa conta.
+
+**Autorizações próprias.** Criar e depois apagar o D1 descartável.
+
+| Item | Pergunta | Como | Aceite | Se falhar |
+|---|---|---|---|---|
+| G-D1-01 | Um batch com uma instrução que falha desfaz as anteriores? | o cenário C2 e a unidade de trabalho do C1, no D1 local do Wrangler e no D1 descartável | nenhum efeito da primeira instrução nos dois | a unidade de trabalho é refeita e registrada em ADR antes do pacote P2 |
+| G-D1-02 | Migration que falha no meio deixa o banco como estava? `PRAGMA defer_foreign_keys` vale até o fim da migration? | uma migration que falha na última instrução; o procedimento de reconstrução do cenário C8d aplicado como migration | banco igual ao de antes da falha; reconstrução preserva as referências | uma instrução de DDL por migration e reconstrução de tabela referenciada proibida ([MIGRACOES.md](MIGRACOES.md), seção 6, cuidado 5) |
+| G-D1-03 | O D1 aceita índice parcial, coluna gerada, visão, gatilho, `ON CONFLICT`, `typeof`, `GLOB` e `json_valid`? | o DDL da proposta inteiro aplicado como uma migration, nos dois bancos, e os cenários C1 a C10 repetidos contra eles | todos os objetos criados; cenários com o mesmo resultado do SQLite local | alternativas da [MODELO_LOGICO.md](MODELO_LOGICO.md), seção 2.12, escolhidas uma a uma e registradas |
+| Ordem de aplicação | O Wrangler aplica uma migration ainda não aplicada cujo número é menor que o da última aplicada? | duas migrations aplicadas fora da ordem numérica no banco descartável | aplicada e registrada em `d1_migrations` | as migrations de domínio passam a ser numeradas quando entram, a partir de 0041 (seção 10) |
+| Medições | latência de um batch típico; linhas lidas das 13 consultas frequentes (`meta.rows_read`); tamanho em 10 anos com o DDL real, pelo método do segundo parecer; tempo da exportação; restauração pelo Time Travel | script com dados fictícios, no banco descartável | volume de 10 anos abaixo de metade do limite do plano (MODELO_LOGICO, seção 7); pico estimado de linhas lidas abaixo de metade do limite diário (DP-16) | a decisão volta ao responsável antes do pacote P2 |
+| Limites | os limites da [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 10, ainda são os mesmos? | leitura das páginas oficiais | tabela atualizada, com data | o desenho afetado é revisto |
+
+**Entregáveis.** Relatório do pacote em `docs/banco/ensaios/P1.md`, com data, versão do Wrangler, resultado de cada item e evidência sem dado pessoal; DDL anotado e documentos corrigidos onde um portão falhou; registro de que o banco descartável foi apagado.
+
+**Critérios de aceite.** Todo item da tabela com resultado; nenhum portão sem decisão sobre a alternativa; ferramenta sem erro depois dos ajustes; nenhum recurso remoto sobrando.
+
+**Não faz.** Pasta `migrations/`, banco de homologação, API, adaptador.
+
+## 5. Pacote P2: migrations do núcleo, unidade de trabalho e homologação
+
+**Objetivo.** O núcleo e a camada transversal existindo de verdade num D1 de homologação, com a unidade de trabalho testada.
+
+**Entradas.** P1 aceito; DP-07, DP-22 e DP-23 decididas.
+
+**Autorizações próprias.** Criar o D1 de homologação (persistente, só dados fictícios) e aplicar migrations nele.
+
+**Entregáveis.**
+
+1. `migrations/0001_sis_registro.sql` a `migrations/0008_sol_nucleo_solicitacoes.sql`, escritas a partir do DDL anotado, cada uma terminando com a sua linha em `sis_migracoes_registro`. O DDL anotado continua sendo a fonte e muda no mesmo commit ([GOVERNANCA.md](GOVERNANCA.md), seção 2).
+2. Na ferramenta, as duas conferências que hoje estão como propostas na [GOVERNANCA.md](GOVERNANCA.md), seção 5: o esquema montado pelas migrations é igual ao montado pelo DDL anotado; o esquema da homologação (`sqlite_master`, lido por uma consulta só de leitura) é igual ao das migrations.
+3. No Worker: um repositório de acesso a dados por módulo (`sis`, `ins`, `pes`, `ace`, `int`, `aud`, `doc`, `sol`); a unidade de trabalho (marca, guarda, batch único e retirada da marca, [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3); concorrência por `versao`; idempotência por `execucao_id` e `chave_envio`; o catálogo `ace_operacoes` conferido em toda chamada.
+4. Testes: um por regra cuja coluna "Testes" diz P2, com o ID da regra no nome; os cenários C1 a C10 reescritos como testes contra o D1 local. Os testes do núcleo usam um tipo de pedido fictício registrado só no banco local de teste, como a simulação `apr`, e nunca por migration.
+5. Script de dados fictícios para a homologação, escrito à mão, sem nenhuma linha derivada de dado real.
+6. Linhas lidas e escritas por operação, medidas na homologação, para a DP-16.
+
+**Critérios de aceite.** Testes passando no local e na homologação; as duas conferências novas da ferramenta sem diferença; `d1_migrations` e `sis_migracoes_registro` com os mesmos nomes; nenhuma escrita fora de uma unidade de trabalho; operação de módulo não habilitado no ambiente recusada ([ADR-B009](adr/ADR-B009-habilitacao-de-modulos-por-ambiente.md)).
+
+**Não faz.** Login. A identidade dos testes é injetada só no ambiente local de teste, e um teste confere que a configuração publicada na homologação não tem esse caminho.
+
+## 6. Pacote P3: acesso e adaptador
+
+**Objetivo.** Quem chama a API é conferido no servidor, e o Google executa tarefas da fila sem duplicar efeito.
+
+**Entradas.** P2 aceito; DP-02, DP-09, DP-10 e DP-21 decididas.
+
+**Autorizações próprias.** Criar o cliente OAuth do tipo interno no Workspace institucional (por quem administra o Workspace); criar o projeto do adaptador numa conta Google de teste, com pastas de teste, como no segundo parecer; segredos do Worker, se a alternativa por HMAC for usada (RI-15).
+
+**Entregáveis.**
+
+1. Os itens da seção 8 do [AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md): token do Google conferido no Worker, sessão por cookie com só o resumo guardado, proteção contra requisição forjada, prazos de sessão, revogação.
+2. Autorização por operação, por perfil e por recurso (ACE-R05), com um teste de recusa para cada operação do núcleo.
+3. Adaptador mínimo com os tipos de tarefa de `int_tipos_tarefa`, cada um com a sua forma de idempotência ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 4); o ensaio da opção (c) da DP-08 com arquivos fictícios; e-mail só para endereços de teste; cotas medidas na conta de execução ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 9).
+4. Selo encadeado e âncora (DP-09), registro de navegação (DP-10) e valores na auditoria de alterações (DP-21), conforme decididos.
+5. Reconciliação diária ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 8).
+
+**Critérios de aceite.** Token de outro cliente, de outro domínio ou vencido é recusado; sessão revogada não opera; conta de setor não altera nada, se a DP-02 for aprovada; cada tipo de tarefa repetido produz um efeito só; mensagem em ENVIO_INCERTO nunca é reenviada sozinha; o Worker não guarda credencial do Google e o adaptador não guarda credencial da Cloudflare (ou a alternativa por HMAC tem o risco registrado em ADR); a reconciliação acha um arquivo movido à mão no Drive de teste.
+
+**Não faz.** Módulo funcional, página ligada a dado, conta institucional real como conta de execução.
+
+## 7. Pacote P4: um módulo funcional por vez
+
+**Objetivo.** O módulo inteiro funcionando na homologação, com dados fictícios: tabelas, operações, regras, páginas do portal e tarefas no Google.
+
+**Entradas (por módulo).** P3 aceito; na primeira vez, DP-14; as decisões e lacunas do módulo (seção 7.1); o levantamento do processo com o responsável, quando a lacuna pedir (por exemplo, L-01).
+
+**Trabalho.** O [GUIA_NOVO_MODULO.md](GUIA_NOVO_MODULO.md), passos 1 a 12, inclusive para os módulos já modelados nesta rodada: os passos 1 a 3 são refeitos com o levantamento, e o que mudar entra no DDL anotado antes da migration. A migration de criação do módulo entra com tudo desligado (módulo PLANEJADO; tipo, serviço e operações inativos); uma migration de dados de referência liga o catálogo do módulo (EM_HOMOLOGACAO), e a configuração do Worker de homologação o habilita só lá ([ARQUITETURA.md](ARQUITETURA.md), seção 7; [EXTENSIBILIDADE.md](EXTENSIBILIDADE.md), seção 4, item 10). As telas são as do protótipo já publicado (`docs/INVENTARIO_FRONTENDS.md`), ligadas à API.
+
+**Critérios de aceite (por módulo).**
+
+1. Toda regra do módulo cuja coluna "Testes" diz P2 ou P4 tem teste passando, com o ID no nome.
+2. Toda operação do módulo tem teste de recusa sem perfil; operação com `le_dado_restrito = 1` tem teste de que o evento de auditoria foi gravado.
+3. Ferramenta sem erro, inclusive migrations contra DDL e homologação contra migrations.
+4. Contrato do módulo publicado em `contratos/` com versão ([contratos/README.md](contratos/README.md)); README do domínio atualizado.
+5. Roteiro de homologação executado pela equipe com dados fictícios e aceito pelo responsável. Quando o comportamento muda em relação ao legado (DP-14, DP-15, DP-24), ok do setor envolvido registrado.
+6. Linhas lidas e escritas pelas operações do módulo medidas e dentro do critério da DP-16.
+
+### 7.1 Módulos, decisões e lacunas
+
+A ordem abaixo é a do segundo parecer (primeiro o que só lê dado público, depois o primeiro tipo de pedido) e é uma recomendação: a escolha é do responsável no pacote P0. A coluna "Precisa antes" diz o que já precisa ter passado pelo pacote P4.
+
+| Ordem sugerida | Módulo | Migrations | Precisa antes | Decisões | Lacunas |
+|---|---|---|---|---|---|
+| 1 | Grade horária: consulta pública | 0010 (`ec`), 0030 (`gh`) | núcleo | — (GH-R08: divulgação dos nomes dos docentes ainda a confirmar) | — |
+| 2 | Exclusão de disciplinas | 0020 | `ec` | DP-05, DP-06 | L-01, L-19 |
+| 3 | Trancamento total | 0022 | núcleo | DP-05, DP-06 | L-19 |
+| 4 | Abertura de habilitações | 0023 | núcleo | DP-05, DP-06, DP-15 | L-19 |
+| 5 | Trancamento parcial | 0021 | `ec` | DP-05, DP-06 | L-01 (o DDL é incompleto de propósito) |
+| 6 | Pedido de colação e processo de diploma | 0024 (`col`), 0011 (`rc`), 0025 (`dip`) | `ec` | DP-04, DP-08, DP-19, DP-20 | L-11, L-19 |
+| 7 | Estrutura curricular completa e regras curriculares | — (já criadas) | `ec`, `rc` | DP-20 | L-14, L-18 |
+| 8 | Grade horária: preenchimento pelas secretarias e envio | — (já criada) | `ec`, `gh` | DP-24 | L-21 |
+| 9 | Telas da equipe para Pessoas, Institucional e pendências | — (núcleo) | núcleo | DP-03, DP-14 | L-06 |
+
+## 8. Pacote P5: migração de um módulo
+
+**Objetivo.** O programa de migração do módulo ensaiado com as planilhas reais, fora da homologação, e aceito antes da virada.
+
+**Entradas.** Módulo aceito no P4; na primeira vez, o G1 e a DP-12; DP-18 decidida e o ambiente de ensaio criado (se for um D1, na mesma jurisdição da produção, o que puxa a DP-17); DP-13 para a grade; as lacunas do módulo que bloqueiam o pacote P5 (L-02 a L-04, L-08 a L-10, L-12, L-13, L-15 a L-17 e L-20, conforme o módulo).
+
+**Autorizações próprias.** Exportar e ler as planilhas reais do módulo, pela conta institucional, em ambiente institucional; criar e depois apagar o banco de ensaio.
+
+**Entregáveis.** Na primeira vez, a migration 0040 (`mig`). Para o módulo: as fontes em `mig_fontes`; os arquivos sintéticos e os testes da [ESTRATEGIA_MIGRACAO_LEGADO.md](ESTRATEGIA_MIGRACAO_LEGADO.md), seção 11; o lote de diagnóstico das fontes reais; as equivalências; o programa de migração; o ensaio rodado duas vezes; o relatório da seção 10 da estratégia; o formato da cópia de transição para cada leitor do legado ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 11); o plano de virada e de reversão, registrado no README do domínio.
+
+**Critérios de aceite.** Os sete itens da [ESTRATEGIA_MIGRACAO_LEGADO.md](ESTRATEGIA_MIGRACAO_LEGADO.md), seção 10, e o ok do responsável no relatório do ensaio. Nada é gravado no banco de produção, que pode ainda nem existir.
+
+## 9. Pacote P6: produção
+
+### 9.1 Preparação, uma vez, antes da primeira virada
+
+Itens 1, 2, 3 e 6 da Etapa 4 do mandato:
+
+1. **Revisão de segurança independente:** autorização no servidor de toda operação, sessões, proteção contra requisição forjada, segredos, tratamento das classes N2 a N4, logs sem dado pessoal.
+2. **Decisões institucionais:** DP-11 (ao menos os prazos do dado N3), DP-16, DP-17 e DP-25.
+3. **Ambiente:** D1 de produção criado na jurisdição decidida e adaptador de produção na conta institucional, cada um com autorização própria.
+4. **Cópia e recuperação:** cópia diária fora da Cloudflare funcionando (DP-25) e uma restauração ensaiada num banco de homologação ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 11).
+5. **Monitoramento:** linhas lidas e escritas por dia contra o limite do plano (RI-04), idade da tarefa mais antiga da fila, mensagens em ENVIO_INCERTO, divergências abertas, marcas da unidade de trabalho sobrando, selo e âncora conferidos.
+6. **Homologação integrada:** os módulos aceitos no P4 rodando juntos na homologação, com o fluxo de ponta a ponta do [MODELO_CONCEITUAL.md](MODELO_CONCEITUAL.md), seção 4.
+
+### 9.2 Virada de um módulo
+
+Itens 8 e 9 da Etapa 3 e itens 4, 5, 7 e 8 da Etapa 4, repetidos para cada módulo, na ordem da [ESTRATEGIA_MIGRACAO_LEGADO.md](ESTRATEGIA_MIGRACAO_LEGADO.md), seção 9 (o primeiro módulo leva o núcleo e os cadastros de que depende):
+
+1. Data decidida pelo responsável e autorizações próprias: fechar ou trocar o formulário do legado, mudar o link do serviço na PERIODOS, fazer a exportação final.
+2. Escrita do legado fechada, exportação final, lote EXECUCAO no banco de produção, reconciliação e aceite.
+3. Habilitação do módulo na configuração do Worker de produção, com autorização de publicação, e migration de dados de referência que registra o estado EM_PRODUCAO; abertura da primeira janela pela tela (`INS.JANELA.SALVAR`).
+4. Cópia de transição ligada para os leitores do legado que restarem, com data de fim.
+5. Desligamento controlado do legado do módulo, com autorização: planilha arquivada só para leitura, leitores retirados um a um.
+6. Documentação final: README do domínio (estado EM_PRODUCAO, data da virada, cópias de transição), contrato, `Contexto/`.
+
+**Critérios de aceite da virada.** Os itens 1, 2, 3, 5 e 6 da [ESTRATEGIA_MIGRACAO_LEGADO.md](ESTRATEGIA_MIGRACAO_LEGADO.md), seção 10, sobre o lote EXECUCAO; o G2 (paridade com os contadores do legado, com as diferenças de critério explicadas, e reversão ensaiada); monitoramento sem divergência bloqueante pelo período que o responsável definir.
+
+## 10. Sequência das migrations
+
+Cada arquivo da proposta vira uma migration ([MIGRACOES.md](MIGRACOES.md), seção 2). Toda dependência aponta para um número menor, então qualquer subconjunto aplicado em ordem numérica é válido.
+
+| Migration | Arquivo da proposta | Módulo | Pacote | Depende de |
+|---|---|---|---|---|
+| 0001_sis_registro | [01_sis.sql](ddl/proposta/01_sis.sql) | `sis` | P2 | — |
+| 0002_ins_estrutura_institucional | [02_ins.sql](ddl/proposta/02_ins.sql) | `ins` | P2 | 0001 |
+| 0003_pes_cadastro_unico | [03_pes.sql](ddl/proposta/03_pes.sql) | `pes` | P2 | 0002 |
+| 0004_ace_identidade_e_permissoes | [04_ace.sql](ddl/proposta/04_ace.sql) | `ace` | P2 | 0001, 0002, 0003 |
+| 0005_int_fila_de_tarefas | [05_int.sql](ddl/proposta/05_int.sql) | `int` | P2 | 0001, 0003 |
+| 0006_aud_auditoria | [06_aud.sql](ddl/proposta/06_aud.sql) | `aud` | P2 | 0001, 0003, 0004, 0005 |
+| 0007_doc_documentos | [07_doc.sql](ddl/proposta/07_doc.sql) | `doc` | P2 | 0001, 0003 |
+| 0008_sol_nucleo_solicitacoes | [08_sol.sql](ddl/proposta/08_sol.sql) | `sol` | P2 | 0001 a 0006 |
+| 0010_ec_estrutura_curricular | [10_ec.sql](ddl/proposta/10_ec.sql) | `ec` | P4, com o primeiro módulo que usa disciplinas | 0002, 0003 |
+| 0011_rc_regras_curriculares | [11_rc.sql](ddl/proposta/11_rc.sql) | `rc` | P4 | 0002, 0003, 0006, 0010 |
+| 0020_exc_exclusao_disciplinas | [20_exc.sql](ddl/proposta/20_exc.sql) | `exc` | P4 | 0002, 0003, 0008, 0010 |
+| 0021 (nome a definir) | [21_trp.sql](ddl/proposta/21_trp.sql) | `trp` | P4, depois da L-01 | 0008, 0010 |
+| 0022_trt_trancamento_total | [22_trt.sql](ddl/proposta/22_trt.sql) | `trt` | P4 | 0008 |
+| 0023_hab_abertura_habilitacoes | [23_hab.sql](ddl/proposta/23_hab.sql) | `hab` | P4 | 0002, 0008 |
+| 0024_col_pedido_colacao | [24_col.sql](ddl/proposta/24_col.sql) | `col` | P4 | 0002, 0004, 0007, 0008 |
+| 0025_dip_processos_diploma | [25_dip.sql](ddl/proposta/25_dip.sql) | `dip` | P4 | 0002, 0003, 0005, 0006, 0007, 0011, 0024 |
+| 0030_gh_grade_horaria | [30_gh.sql](ddl/proposta/30_gh.sql) | `gh` | P4 | 0002, 0003, 0004, 0006, 0010 |
+| 0040_mig_migracao_legado | [40_mig.sql](ddl/proposta/40_mig.sql) | `mig` | P5, na primeira vez | 0001, 0003 |
+| 0041 em diante | — | qualquer | quando a mudança entrar | as anteriores |
+
+As migrations de domínio entram com o seu módulo, no pacote P4, e não todas no P2. O motivo é o levantamento: vários módulos têm lacunas que podem mudar as tabelas (L-01, L-11, L-14, L-18, L-21), e uma migration aplicada na homologação nunca é editada ([MIGRACOES.md](MIGRACOES.md), seção 2). Se o pacote P1 mostrar que o Wrangler não aplica uma migration de número menor que a última aplicada, as migrations de domínio passam a receber o próximo número livre quando entrarem, e só o cabeçalho "Futura migration" do arquivo da proposta muda.
+
+Mudanças já previstas para depois da criação: o índice único de um conjunto ATIVO por habilitação e currículo (DP-20, no P4 de Regras), o nome social (DP-03, quando houver regra de uso) e as migrations de dados de referência que ligam cada módulo na homologação e na produção.
+
+## 11. Correspondência com o segundo parecer
+
+O segundo parecer (11/11/2026) propôs as fases A a D e os portões G0 a G2. Este plano é o detalhamento delas para o banco:
+
+| Segundo parecer | Neste plano |
+|---|---|
+| Fase A: local, sem conta, com módulos fictícios | pacote P1, parte local |
+| G0: ciência da chefia e regras da conta | antes do primeiro recurso remoto (D1 descartável do pacote P1) |
+| Fase B: conta institucional, adaptador numa conta Google de teste, cópia e medições | pacote P1, parte remota, e pacotes P2 e P3 |
+| G1: decisão institucional, prova aprovada e ADR-002 de plataforma | antes do primeiro pacote P5, porque é quando dado real é lido pela primeira vez. O pacote P4 usa só dado fictício e pode correr enquanto o G1 é buscado; o responsável decide se espera |
+| Fase C: primeiro a grade horária pública, depois a Exclusão, com cópia na planilha A–T | primeiros ciclos P4, P5 e P6 (seção 7.1, ordens 1 e 2) |
+| G2: paridade e reversão | critério de aceite de cada virada (seção 9.2) |
+| Fase D: um módulo por vez | ciclos seguintes |
+
+## 12. O que faz um pacote voltar
+
+- Portão do pacote P1 que falha sem alternativa aceitável: o desenho volta ao pacote P0 como rodada 2.
+- Volume ou consumo medido acima do critério da DP-16: a decisão volta ao responsável antes do pacote P2.
+- Regra que o levantamento do pacote P4 contradiz: a regra muda no registro, com histórico, antes do código, e a análise de impacto do [MAPA_DE_DEPENDENCIAS.md](MAPA_DE_DEPENDENCIAS.md), seção 4, é refeita.
+- Divergência de migração que exige decisão administrativa: o pacote P5 do módulo espera a decisão; não há "migrar e corrigir depois".
+- Incidente em produção: correção por operação auditada ou pelo procedimento de manutenção registrada ([GOVERNANCA.md](GOVERNANCA.md), seção 6); restauração do banco só para desastre, porque volta todos os módulos (RI-09).

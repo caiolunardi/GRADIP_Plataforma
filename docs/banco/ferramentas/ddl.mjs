@@ -8,18 +8,22 @@
 //   node --no-warnings docs/banco/ferramentas/ddl.mjs conferir
 //       compila o DDL, confere as convenções do MODELO_LOGICO.md §2,
 //       roda os cenários de integridade e o teste de extensibilidade.
+//       Também confere as dependências entre módulos (só para baixo,
+//       sem ciclo) e a documentação: toda regra, decisão pendente e
+//       lacuna citada existe no registro, todo link relativo existe.
 //   node --no-warnings docs/banco/ferramentas/ddl.mjs dicionario
-//       gera docs/banco/DICIONARIO_DE_DADOS.md a partir das anotações.
+//       gera docs/banco/DICIONARIO_DE_DADOS.md e docs/banco/diagramas/
+//       a partir das anotações e do esquema.
 //   node --no-warnings docs/banco/ferramentas/ddl.mjs dicionario --conferir
-//       só compara: sai com erro se o dicionário no Git estiver
-//       desatualizado em relação ao DDL (detecção de divergência).
+//       só compara: sai com erro se o dicionário ou um diagrama no Git
+//       estiver desatualizado em relação ao DDL (detecção de divergência).
 //
 // O SQLite local NÃO é o D1. O que só o D1 responde (atomicidade do
 // batch, migrations, gatilhos, visões, índices parciais) fica para os
 // portões do pacote P1 (PLANO_IMPLEMENTACAO.md).
 // =====================================================================
-import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const emitirAviso = process.emitWarning;
@@ -37,6 +41,9 @@ const DICIONARIO = join(BANCO, 'DICIONARIO_DE_DADOS.md');
 const TAGS_OBRIGATORIAS = ['dominio', 'modulo', 'finalidade', 'classe', 'retencao', 'origem', 'consumidores', 'alteracao', 'exclusao'];
 const LIMITE_COLUNAS_D1 = 100;
 const LIMITE_PADRAO_GLOB_D1 = 50;
+// Únicas colunas admitidas com nome de tabela (referência polimórfica de
+// infraestrutura, MODELO_LOGICO.md, seção 2.9). Qualquer outra é recusada.
+const COLUNAS_POLIMORFICAS = ['aud_eventos.entidade_tabela', 'aud_alteracoes.tabela', 'int_tarefas.entidade_tabela', 'int_divergencias.entidade_tabela', 'mig_origens.tabela_destino', 'mig_divergencias.tabela_destino'];
 
 // ---------------------------------------------------------------------
 // Leitura e análise das anotações
@@ -162,6 +169,7 @@ function conferirConvencoes(db, analises, modulos) {
     if (cols.length > LIMITE_COLUNAS_D1) erros.push(`${tabela}: ${cols.length} colunas, acima do limite do D1 (${LIMITE_COLUNAS_D1})`);
     const anotadasCols = new Set(t.colunas.map((c) => c.nome));
     for (const c of cols) if (!anotadasCols.has(c.name)) erros.push(`${tabela}.${c.name}: coluna sem anotação`);
+    for (const c of cols) if (/(^|_)tabela(_|$)/.test(c.name) && !COLUNAS_POLIMORFICAS.includes(`${tabela}.${c.name}`)) erros.push(`${tabela}.${c.name}: referência polimórfica fora das seis colunas admitidas (MODELO_LOGICO.md, seção 2.9)`);
     const indices = indicesDaTabela(db, tabela);
     const pk = cols.filter((c) => c.pk > 0).sort((a, b) => a.pk - b.pk).map((c) => c.name);
     const cobertas = [pk, ...indices.map((i) => i.colunas)];
@@ -350,6 +358,9 @@ function cenarios(proposta, simulacao) {
     const linhas90 = contagens(db);
     const referencia = [...linhas90.keys()].filter((t) => !t.startsWith('apr_') && linhas90.get(t) !== linhasAntes.get(t)).map((t) => `${t} +${linhas90.get(t) - linhasAntes.get(t)}`);
     espera(referencia.length > 0, `C8b: o que muda fora do módulo são só linhas de referência: ${referencia.join(', ')}`, r);
+    const modulos90 = new Set(db.prepare('SELECT codigo FROM sis_modulos').all().map((x) => x.codigo));
+    const conv90 = conferirConvencoes(db, [...proposta, s90].map(analisar), modulos90).erros.filter((e) => e.includes('apr_') || e.startsWith(s90.nome));
+    espera(conv90.length === 0, `C8e: as tabelas do serviço hipotético passam pelas mesmas convenções da proposta (anotações, prefixo, módulo registrado, índice das chaves, NO ACTION)${conv90.length ? ' — ' + conv90.slice(0, 3).join('; ') : ''}`, r);
     erro = null; try { db.exec(s91.sql); } catch (e) { erro = e.message; }
     const depois91 = esquema(db);
     const alt91 = [...depois90.keys()].filter((k) => depois91.get(k) !== depois90.get(k));
@@ -360,6 +371,17 @@ function cenarios(proposta, simulacao) {
     const semColuna = !colunasDaTabela(db, 'gh_grupos').some((c) => c.name === 'departamento_id');
     const filhosDepois = db.prepare('SELECT (SELECT count(*) FROM gh_linhas) + (SELECT count(*) FROM gh_escopos_edicao) AS n').get().n;
     espera(erro === null && fk.length === 0 && semColuna && filhos === filhosDepois && filhos > 0, `C8d: reconstrução de tabela referenciada (cópia auxiliar, mesmo nome, reinserção) preserva as referências${erro ? ' — ' + erro : ''}`, r);
+  }
+  // C10. Migração reproduzível: a mesma execução não roda duas vezes.
+  {
+    const db = novoBanco(proposta); dadosFicticios(db);
+    const lote = (n, modo, estado, sha) => `INSERT INTO mig_lotes (id, fonte_codigo, modo, fonte_sha256, fonte_exportada_em, estado, iniciado_em, concluido_em, executado_por_pessoa_id) VALUES ('${uuid(n)}', 'FONTE_FICTICIA', '${modo}', '${sha.repeat(64)}', '${AGORA}', '${estado}', '${AGORA}', ${estado === 'EM_ANDAMENTO' ? 'NULL' : `'${AGORA}'`}, '${P_EQUIPE}')`;
+    db.exec(`INSERT INTO mig_fontes (codigo, chave_id_index, tipo_recurso, aba, leitura_colunas, modulo_destino_codigo, descricao) VALUES ('FONTE_FICTICIA', 'FONTE_FICTICIA', 'PLANILHA', 'Aba', 'TITULO', 'trt', 'Fonte fictícia do cenário C10.');
+      ${lote(301, 'EXECUCAO', 'CONCLUIDO', 'a')}; ${lote(302, 'ENSAIO', 'CONCLUIDO', 'a')}`);
+    espera(/UNIQUE/.test(falha(db, lote(303, 'EXECUCAO', 'CONCLUIDO', 'a')) || '') && falha(db, lote(304, 'EXECUCAO', 'CONCLUIDO', 'b')) === null,
+      'C10a: a execução do mesmo instantâneo da fonte é recusada na segunda vez; instantâneo novo é aceito', r);
+    db.exec(lote(305, 'ENSAIO', 'EM_ANDAMENTO', 'c'));
+    espera(/UNIQUE/.test(falha(db, lote(306, 'DIAGNOSTICO', 'EM_ANDAMENTO', 'c')) || ''), 'C10b: dois lotes em andamento na mesma fonte são recusados', r);
   }
   // C9. Controle negativo: a receita comum de reconstrução falha com chaves ligadas.
   {
@@ -423,6 +445,13 @@ function gerarDicionario(proposta, analises) {
   L.push('## Resumo por arquivo', '', '| Arquivo | Futura migration | Tabelas | Visões | Gatilhos |', '|---|---|---|---|---|');
   for (const a of analises) L.push(`| [${a.nome}](ddl/proposta/${a.nome}) | ${a.migration || '—'} | ${a.tabelas.length} | ${a.visoes.length} | ${a.gatilhos.length} |`);
   L.push('', `Total: ${analises.reduce((s, a) => s + a.tabelas.length, 0)} tabelas, ${tabelasDe(db).reduce((s, t) => s + indicesDaTabela(db, t).filter((i) => i.origem === 'c').length, 0)} índices criados explicitamente, ${analises.reduce((s, a) => s + a.visoes.length, 0)} visões e ${analises.reduce((s, a) => s + a.gatilhos.length, 0)} gatilhos.`, '');
+  const camadas = camadasDosModulos(db);
+  L.push('## Dependências entre módulos', '', 'Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo. A regra R1 de [ARQUITETURA.md](ARQUITETURA.md), seção 4, só admite dependência para a mesma camada ou para baixo (DOMINIO → TRANSVERSAL → NUCLEO), com a exceção de `sis_modulos`, que todo módulo pode citar. `ddl.mjs conferir` recusa dependência para cima e ciclo entre módulos. Diagramas: [diagramas/](diagramas/README.md).', '', '| De | Para | Chaves estrangeiras |', '|---|---|---|');
+  for (const [k, lista] of [...dependenciasEntreModulos(db)].sort((x, y) => x[0].localeCompare(y[0]))) {
+    const [a, b] = k.split('>');
+    L.push(`| ${a} (${camadas.get(a)}) | ${b} (${camadas.get(b)}) | ${esc(lista.join('; '))} |`);
+  }
+  L.push('');
   for (const a of analises) {
     L.push(`## ${a.nome}`, '');
     L.push(`Futura migration: \`${a.migration || '—'}\`. Linhas de referência semeadas: ${semeadas.get(a.nome).length ? semeadas.get(a.nome).join(', ') : 'nenhuma'}.`, '');
@@ -473,6 +502,251 @@ function gerarDicionario(proposta, analises) {
 }
 
 // ---------------------------------------------------------------------
+// Dependências entre módulos e diagramas (gerados do esquema)
+// ---------------------------------------------------------------------
+const moduloDe = (tabela) => tabela.split('_')[0];
+const ORDEM_CAMADA = { NUCLEO: 0, TRANSVERSAL: 1, DOMINIO: 2 };
+function camadasDosModulos(db) { return new Map(db.prepare('SELECT codigo, camada FROM sis_modulos').all().map((m) => [m.codigo, m.camada])); }
+function dependenciasEntreModulos(db) {
+  const arestas = new Map();
+  for (const t of tabelasDe(db)) for (const fk of chavesEstrangeiras(db, t)) {
+    const a = moduloDe(t); const b = moduloDe(fk.tabela);
+    if (a === b) continue;
+    const k = `${a}>${b}`;
+    if (!arestas.has(k)) arestas.set(k, []);
+    arestas.get(k).push(`${t} (${fk.de.join(', ')}) → ${fk.tabela}`);
+  }
+  return arestas;
+}
+function conferirDependencias(db) {
+  const erros = []; const camadas = camadasDosModulos(db); const grafo = new Map();
+  for (const k of dependenciasEntreModulos(db).keys()) {
+    const [a, b] = k.split('>');
+    if (b === 'sis') continue;
+    if (ORDEM_CAMADA[camadas.get(a)] < ORDEM_CAMADA[camadas.get(b)]) erros.push(`${a} (${camadas.get(a)}) depende de ${b} (${camadas.get(b)}): dependência para cima (ARQUITETURA.md, seção 4, R1)`);
+    if (!grafo.has(a)) grafo.set(a, []);
+    grafo.get(a).push(b);
+  }
+  const estado = new Map();
+  const visitar = (m, caminho) => {
+    if (estado.get(m) === 2) return;
+    if (estado.get(m) === 1) { erros.push(`ciclo entre módulos: ${[...caminho, m].join(' → ')}`); return; }
+    estado.set(m, 1);
+    for (const n of grafo.get(m) || []) visitar(n, [...caminho, m]);
+    estado.set(m, 2);
+  };
+  for (const m of grafo.keys()) visitar(m, []);
+  return erros;
+}
+
+const DIAGRAMAS = join(BANCO, 'diagramas');
+const GRUPOS_DIAGRAMA = [
+  { arquivo: 'nucleo.md', titulo: 'Núcleo: instituição, pessoas e acesso', modulos: ['ins', 'pes', 'ace'] },
+  { arquivo: 'transversal.md', titulo: 'Camada transversal: sistema, auditoria, integrações, documentos e migração', modulos: ['sis', 'aud', 'int', 'doc', 'mig'] },
+  { arquivo: 'solicitacoes.md', titulo: 'Solicitações: núcleo sol_ e pedidos de matrícula e habilitação', modulos: ['sol', 'exc', 'trp', 'trt', 'hab'] },
+  { arquivo: 'colacao-e-diplomas.md', titulo: 'Pedido de colação e processo de diploma', modulos: ['col', 'dip'] },
+  { arquivo: 'curriculos.md', titulo: 'Estrutura curricular e regras curriculares', modulos: ['ec', 'rc'] },
+  { arquivo: 'grade-horaria.md', titulo: 'Grade horária', modulos: ['gh'] },
+];
+const AVISO_GERADO = '> Arquivo gerado por `node --no-warnings docs/banco/ferramentas/ddl.mjs dicionario` a partir do esquema que o SQLite monta com `ddl/proposta/*.sql`. Não edite à mão. **Estado: PROPOSTO, não aplicado em nenhum banco.**';
+function gerarDiagramas(proposta) {
+  const db = novoBanco(proposta); const saida = new Map(); const camadas = camadasDosModulos(db);
+  const tabelas = tabelasDe(db);
+  for (const g of GRUPOS_DIAGRAMA) {
+    const internas = tabelas.filter((t) => g.modulos.includes(moduloDe(t)));
+    const L = [`# ${g.titulo}`, '', AVISO_GERADO, '', `Módulos: ${g.modulos.map((m) => `\`${m}\``).join(', ')}. Entidades com atributos são do grupo; as demais aparecem só pela relação. Atributos mostrados: chave primária (PK), chaves estrangeiras (FK) e colunas únicas (UK). As chaves para \`aud_eventos\` (coluna \`execucao_id\`) aparecem só no diagrama da camada transversal. Lista completa de colunas e restrições: [DICIONARIO_DE_DADOS.md](../DICIONARIO_DE_DADOS.md).`, '', '```mermaid', 'erDiagram'];
+    for (const t of internas) {
+      const cols = colunasDaTabela(db, t); const fks = chavesEstrangeiras(db, t);
+      const unicas = new Set(indicesDaTabela(db, t).filter((i) => i.unico && !i.parcial && i.colunas.length === 1).map((i) => i.colunas[0]));
+      const emFk = new Set(fks.flatMap((f) => f.de));
+      const atributos = cols.filter((c) => c.pk || emFk.has(c.name) || unicas.has(c.name)).map((c) => {
+        const chaves = [c.pk ? 'PK' : '', emFk.has(c.name) ? 'FK' : '', unicas.has(c.name) && !c.pk ? 'UK' : ''].filter(Boolean).join(', ');
+        return `    ${(c.type || 'ANY').split(' ')[0]} ${c.name} ${chaves}`;
+      });
+      L.push(`  ${t} {`, ...atributos, '  }');
+    }
+    for (const t of internas) {
+      const cols = colunasDaTabela(db, t);
+      const indices = indicesDaTabela(db, t);
+      for (const fk of chavesEstrangeiras(db, t)) {
+        if (fk.tabela === 'aud_eventos' && g.arquivo !== 'transversal.md') continue;
+        const opcional = fk.de.some((c) => !cols.find((x) => x.name === c).notnull);
+        const pk = cols.filter((x) => x.pk).map((x) => x.name);
+        const unica = indices.some((i) => i.unico && !i.parcial && i.colunas.length === fk.de.length && fk.de.every((c) => i.colunas.includes(c))) || (pk.length === fk.de.length && fk.de.every((c) => pk.includes(c)));
+        L.push(`  ${fk.tabela} ${opcional ? '|o' : '||'}--${unica ? 'o|' : 'o{'} ${t} : "${fk.de.join(', ')}"`);
+      }
+    }
+    L.push('```', '');
+    saida.set(g.arquivo, L.join('\n'));
+  }
+  const deps = dependenciasEntreModulos(db);
+  const M = ['# Dependências entre módulos', '', AVISO_GERADO, '', 'Cada seta vai do módulo que guarda a chave estrangeira para o módulo dono da tabela referenciada; o número é a quantidade de chaves. As setas para `sis` (registro de módulos) e para `aud` (coluna `execucao_id`) estão omitidas para não esconder o resto; a lista completa, com cada chave, está na seção "Dependências entre módulos" do [DICIONARIO_DE_DADOS.md](../DICIONARIO_DE_DADOS.md).', '', '```mermaid', 'flowchart BT'];
+  for (const camada of ['DOMINIO', 'TRANSVERSAL', 'NUCLEO']) {
+    M.push(`  subgraph ${camada}`);
+    for (const [m, c] of camadas) if (c === camada) M.push(`    ${m}`);
+    M.push('  end');
+  }
+  for (const [k, lista] of [...deps].sort((x, y) => x[0].localeCompare(y[0]))) {
+    const [a, b] = k.split('>');
+    if (b === 'sis' || b === 'aud') continue;
+    M.push(`  ${a} -->|${lista.length}| ${b}`);
+  }
+  M.push('```', '');
+  saida.set('modulos.md', M.join('\n'));
+  const R = ['# Diagramas do modelo', '', AVISO_GERADO, '', 'Diagramas entidade-relacionamento em Mermaid, gerados do DDL para não divergirem dele. O modelo conceitual, escrito à mão e sem colunas, está em [MODELO_CONCEITUAL.md](../MODELO_CONCEITUAL.md).', '', '| Diagrama | Módulos |', '|---|---|', '| [Dependências entre módulos](modulos.md) | todos |'];
+  for (const g of GRUPOS_DIAGRAMA) R.push(`| [${g.titulo}](${g.arquivo}) | ${g.modulos.join(', ')} |`);
+  R.push('');
+  saida.set('README.md', R.join('\n'));
+  return saida;
+}
+
+// ---------------------------------------------------------------------
+// Conferência entre DDL e documentação
+// ---------------------------------------------------------------------
+function arquivosMd(pasta) {
+  const saida = [];
+  for (const e of readdirSync(pasta, { withFileTypes: true })) {
+    const caminho = join(pasta, e.name);
+    if (e.isDirectory()) saida.push(...arquivosMd(caminho));
+    else if (e.name.endsWith('.md')) saida.push(caminho);
+  }
+  return saida;
+}
+function conferirDocumentacao(db, todosSql) {
+  const erros = [];
+  const ler = (rel) => (existsSync(join(BANCO, rel)) ? readFileSync(join(BANCO, rel), 'utf8') : null);
+  const regras = ler('REGRAS_DE_NEGOCIO.md'); const riscos = ler('RISCOS_E_LACUNAS.md');
+  const mds = arquivosMd(BANCO);
+  const textos = [...todosSql.map((a) => ({ nome: `ddl/${a.nome}`, texto: a.sql })), ...mds.map((c) => ({ nome: relative(BANCO, c), texto: readFileSync(c, 'utf8') }))];
+  const definida = (doc, id) => new RegExp(`^\\| ${id} \\||^#{2,4} ${id}\\b`, 'm').test(doc);
+  const citadas = new Map();
+  for (const { nome, texto } of textos) for (const id of texto.match(/\b([A-Z]{2,4}-R[0-9]{2}|DP-[0-9]{2}|L-[0-9]{2})\b/g) || []) {
+    if (!citadas.has(id)) citadas.set(id, nome);
+  }
+  for (const [id, onde] of [...citadas].sort()) {
+    const doc = /^(DP|L)-/.test(id) ? riscos : regras;
+    const nomeDoc = /^(DP|L)-/.test(id) ? 'RISCOS_E_LACUNAS.md' : 'REGRAS_DE_NEGOCIO.md';
+    if (!doc) { erros.push(`${nomeDoc} não existe (${id} é citado em ${onde})`); continue; }
+    if (!definida(doc, id)) erros.push(`${id}: citado em ${onde} e não definido em ${nomeDoc}`);
+  }
+  const raiz = join(BANCO, '..', '..');
+  for (const m of db.prepare('SELECT codigo, documentacao FROM sis_modulos').all()) {
+    if (!existsSync(join(raiz, m.documentacao))) erros.push(`sis_modulos.documentacao de ${m.codigo} aponta para ${m.documentacao}, que não existe`);
+  }
+  for (const c of mds) {
+    const texto = readFileSync(c, 'utf8');
+    for (const l of texto.matchAll(/\]\(([^)\s]+)\)/g)) {
+      const alvo = l[1];
+      if (/^(https?:|mailto:|#)/.test(alvo)) continue;
+      const caminho = join(dirname(c), decodeURI(alvo.split('#')[0]));
+      if (!existsSync(caminho)) erros.push(`${relative(BANCO, c)}: link para ${alvo}, que não existe`);
+    }
+  }
+  return erros;
+}
+
+// ---------------------------------------------------------------------
+// Análise de impacto: MÓDULO → REGRA → OPERAÇÃO → TABELA →
+// RELACIONAMENTO → CONSUMIDOR (MAPA_DE_DEPENDENCIAS.md, seção 4).
+// Só lê o DDL, o registro de regras e a documentação; não decide nada.
+// ---------------------------------------------------------------------
+const ID_REGRA = /\b[A-Z]{2,4}-R[0-9]{2}\b/g;
+function registroDeRegras() {
+  const regras = new Map();
+  const caminho = join(BANCO, 'REGRAS_DE_NEGOCIO.md');
+  if (!existsSync(caminho)) return regras;
+  for (const linha of readFileSync(caminho, 'utf8').split('\n')) {
+    const m = linha.match(/^\| ([A-Z]{2,4}-R[0-9]{2}) \| (.*) \|\s*$/);
+    if (!m) continue;
+    const c = m[2].split(' | ').map((x) => x.trim());
+    if (c.length !== 8) continue;
+    regras.set(m[1], {
+      id: m[1], texto: c[0], classe: c[2], estado: c[4], testes: c[7],
+      operacoes: c[5].match(/[A-Z*][A-Z_*]*(?:\.[A-Z_*]+)+/g) || [],
+      tabelas: c[6].match(/\b[a-z]{2,4}_[a-z0-9_]+\b/g) || [],
+    });
+  }
+  return regras;
+}
+const casaOperacao = (padrao, codigo) => new RegExp(`^${padrao.replace(/\./g, '\\.').replace(/\*/g, '[A-Z_.]+')}$`).test(codigo);
+function citacoes(alvo, sqls) {
+  const re = new RegExp(`(^|[^A-Za-z0-9_.])${alvo.replace(/[.*]/g, '\\$&')}(?![A-Za-z0-9_])`, 'm');
+  const mds = arquivosMd(BANCO).filter((c) => c !== DICIONARIO && !c.startsWith(DIAGRAMAS + '/'));
+  return [...mds.filter((c) => re.test(readFileSync(c, 'utf8'))).map((c) => relative(BANCO, c)),
+    ...sqls.filter((a) => re.test(a.sql)).map((a) => relative(BANCO, a.caminho))].sort();
+}
+function impacto(db, analises, sqls, alvo) {
+  const L = []; const item = (titulo, v) => L.push(`  ${titulo}: ${Array.isArray(v) ? (v.length ? v.join('; ') : 'nenhum') : v}`);
+  const tabelas = new Set(tabelasDe(db));
+  const anotadas = new Map(analises.flatMap((a) => a.tabelas.map((t) => [t.nome, t])));
+  const regras = registroDeRegras();
+  const modulos = new Map(db.prepare('SELECT codigo, camada, dominio, estado, versao_contrato, documentacao FROM sis_modulos').all().map((m) => [m.codigo, m]));
+  const operacoes = new Map(db.prepare('SELECT codigo, modulo_codigo, natureza, exige, criticidade, le_dado_restrito, ativa, descricao FROM ace_operacoes').all().map((o) => [o.codigo, o]));
+  const perfisCom = (op) => db.prepare("SELECT modulo_codigo || '.' || perfil_codigo AS p FROM ace_perfil_operacoes WHERE operacao_codigo = ? ORDER BY 1").all(op).map((x) => x.p);
+  const opsDasRegras = (lista) => [...new Set(lista.flatMap((r) => [...operacoes.keys()].filter((c) => r.operacoes.some((p) => casaOperacao(p, c)))))].sort();
+  const quemUsa = (op) => { const o = operacoes.get(op); const p = perfisCom(op); return o.exige === 'PERFIL' ? (p.join(', ') || 'nenhum perfil') : o.exige; };
+  const chegam = (t) => [...tabelas].flatMap((o) => chavesEstrangeiras(db, o).filter((fk) => fk.tabela === t && o !== t).map((fk) => `${o} (${fk.de.join(', ')}) [${moduloDe(o)}]`));
+  const saem = (t) => chavesEstrangeiras(db, t).filter((fk) => fk.tabela !== t).map((fk) => `(${fk.de.join(', ')}) → ${fk.tabela} [${moduloDe(fk.tabela)}]`);
+  const objetos = db.prepare("SELECT type, name, sql FROM sqlite_master WHERE type IN ('view', 'trigger')").all();
+  const deTabela = (t) => {
+    const a = anotadas.get(t); const m = modulos.get(moduloDe(t));
+    L.push(`Tabela ${t} — módulo ${m.codigo} (${m.camada}); ddl/proposta/${a.arquivo}; futura migration ${a.migration || 'não declarada'}`);
+    item('Finalidade', a.tags.finalidade);
+    item('Quem altera (@alteracao)', a.tags.alteracao);
+    item('Consumidores declarados (@consumidores)', a.tags.consumidores);
+    const doRegistro = [...regras.values()].filter((r) => r.tabelas.includes(t));
+    item('Regras do registro que citam a tabela', doRegistro.map((r) => r.id));
+    item('Regras citadas nas anotações', [...new Set(JSON.stringify(a).match(ID_REGRA) || [])].sort());
+    const ops = new Set(opsDasRegras(doRegistro));
+    for (const c of operacoes.keys()) if (new RegExp(`(^|[^A-Z_.])${c.replace(/\./g, '\\.')}(?![A-Z_])`).test(a.tags.alteracao || '')) ops.add(c);
+    item('Operações (pelas regras e por @alteracao), com quem pode executá-las', [...ops].sort().map((c) => `${c} [${quemUsa(c)}]`));
+    item('Chaves que saem', saem(t));
+    item('Chaves que chegam (quem quebra se a chave mudar)', chegam(t));
+    item('Visões e gatilhos', objetos.filter((o) => new RegExp(`\\b${t}\\b`).test(o.sql)).map((o) => `${o.type === 'view' ? 'visão' : 'gatilho'} ${o.name}`));
+    item('Referências polimórficas que podem guardar o nome dela', COLUNAS_POLIMORFICAS.join(', '));
+    item('Documentos que citam', citacoes(t, sqls));
+  };
+  if (tabelas.has(alvo)) {
+    deTabela(alvo);
+  } else if (modulos.has(alvo)) {
+    const m = modulos.get(alvo); const deps = dependenciasEntreModulos(db);
+    const conta = (lado) => [...deps].filter(([k]) => k.split('>')[lado === 'sai' ? 0 : 1] === alvo).map(([k, v]) => `${k.split('>')[lado === 'sai' ? 1 : 0]} (${v.length})`);
+    L.push(`Módulo ${alvo} — ${m.camada}, ${m.dominio}; contrato ${m.versao_contrato}; estado ${m.estado}; documentação ${m.documentacao}`);
+    item('Tabelas', [...tabelas].filter((t) => moduloDe(t) === alvo));
+    item('Operações', [...operacoes.values()].filter((o) => o.modulo_codigo === alvo).map((o) => `${o.codigo} [${o.exige}${o.ativa ? '' : ', inativa'}]`));
+    item('Perfis', db.prepare('SELECT codigo FROM ace_perfis WHERE modulo_codigo = ? ORDER BY 1').all(alvo).map((x) => x.codigo));
+    item('Depende de (módulo e número de chaves)', conta('sai'));
+    item('Dependem dele (afetados por mudança de contrato)', conta('chega'));
+    const cruz = db.prepare("SELECT po.modulo_codigo || '.' || po.perfil_codigo AS perfil, po.operacao_codigo AS op, o.modulo_codigo AS dono FROM ace_perfil_operacoes po JOIN ace_operacoes o ON o.codigo = po.operacao_codigo WHERE o.modulo_codigo <> po.modulo_codigo AND (o.modulo_codigo = ? OR po.modulo_codigo = ?) ORDER BY 1, 2").all(alvo, alvo);
+    item('Permissões entre módulos', cruz.map((x) => `${x.perfil} → ${x.op}`));
+    item('Regras do módulo', [...regras.keys()].filter((id) => id.startsWith(alvo.toUpperCase() + '-')));
+  } else if (regras.has(alvo)) {
+    const r = regras.get(alvo);
+    L.push(`Regra ${alvo} — ${r.texto}`);
+    item('Classe e estado', `${r.classe}; ${r.estado}`);
+    item('Testes', r.testes);
+    item('Operações', opsDasRegras([r]).map((c) => `${c} [${quemUsa(c)}]`));
+    for (const t of r.tabelas.filter((x) => tabelas.has(x))) item(`Tabela ${t}: consumidores declarados`, anotadas.get(t).tags.consumidores);
+    for (const t of r.tabelas.filter((x) => tabelas.has(x))) item(`Tabela ${t}: chaves que chegam`, chegam(t));
+    item('Documentos e DDL que citam a regra', citacoes(alvo, sqls));
+  } else if (operacoes.has(alvo)) {
+    const o = operacoes.get(alvo);
+    L.push(`Operação ${alvo} — ${o.descricao}`);
+    item('Módulo, natureza, exigência e criticidade', `${o.modulo_codigo}; ${o.natureza}; ${o.exige}; ${o.criticidade}${o.le_dado_restrito ? '; lê dado restrito (sempre auditada)' : ''}${o.ativa ? '' : '; inativa'}`);
+    item('Perfis que a incluem', perfisCom(alvo));
+    const rs = [...regras.values()].filter((r) => r.operacoes.some((p) => casaOperacao(p, alvo)));
+    item('Regras que a citam', rs.map((r) => r.id));
+    const ts = new Set(rs.flatMap((r) => r.tabelas.filter((x) => tabelas.has(x))));
+    for (const [nome, a] of anotadas) if (new RegExp(`(^|[^A-Z_.])${alvo.replace(/\./g, '\\.')}(?![A-Z_])`).test(a.tags.alteracao || '')) ts.add(nome);
+    item('Tabelas (pelas regras e por @alteracao)', [...ts].sort());
+    item('Documentos e DDL que citam a operação', citacoes(alvo, sqls));
+  } else {
+    return `"${alvo}" não é tabela, módulo, regra (XXX-Rnn) nem operação (MODULO.OBJETO.ACAO) da proposta.`;
+  }
+  return L.join('\n');
+}
+
+// ---------------------------------------------------------------------
 // Linha de comando
 // ---------------------------------------------------------------------
 const [comando = 'conferir', opcao] = process.argv.slice(2);
@@ -481,12 +755,20 @@ const simulacao = existsSync(SIMULACAO) ? arquivosSql(SIMULACAO) : [];
 const analises = proposta.map(analisar);
 
 if (comando === 'dicionario') {
-  const texto = gerarDicionario(proposta, analises);
+  const gerados = new Map([[DICIONARIO, gerarDicionario(proposta, analises)]]);
+  for (const [nome, texto] of gerarDiagramas(proposta)) gerados.set(join(DIAGRAMAS, nome), texto);
   if (opcao === '--conferir') {
-    const atual = existsSync(DICIONARIO) ? readFileSync(DICIONARIO, 'utf8') : '';
-    if (atual !== texto) { console.error('DIVERGÊNCIA: DICIONARIO_DE_DADOS.md não corresponde ao DDL. Gere de novo com "ddl.mjs dicionario".'); process.exit(1); }
-    console.log('Dicionário de acordo com o DDL.');
-  } else { writeFileSync(DICIONARIO, texto); console.log(`Gerado ${DICIONARIO} (${texto.length} caracteres).`); }
+    const divergentes = [...gerados].filter(([caminho, texto]) => (existsSync(caminho) ? readFileSync(caminho, 'utf8') : '') !== texto).map(([caminho]) => relative(BANCO, caminho));
+    const sobrando = existsSync(DIAGRAMAS) ? readdirSync(DIAGRAMAS).filter((n) => !gerados.has(join(DIAGRAMAS, n))).map((n) => `diagramas/${n}`) : [];
+    if (divergentes.length || sobrando.length) {
+      console.error(`DIVERGÊNCIA: ${[...divergentes, ...sobrando.map((n) => n + ' (não gerado pela ferramenta)')].join(', ')} não corresponde ao DDL. Gere de novo com "ddl.mjs dicionario".`);
+      process.exit(1);
+    }
+    console.log(`Dicionário e ${gerados.size - 1} diagramas de acordo com o DDL.`);
+  } else {
+    mkdirSync(DIAGRAMAS, { recursive: true });
+    for (const [caminho, texto] of gerados) { writeFileSync(caminho, texto); console.log(`Gerado ${relative(BANCO, caminho)} (${texto.length} caracteres).`); }
+  }
 } else if (comando === 'conferir') {
   let falhou = false;
   const db = novoBanco(proposta);
@@ -504,10 +786,22 @@ if (comando === 'dicionario') {
   for (const e of conv.erros) console.log('  ERRO ' + e);
   for (const a of conv.avisos) console.log('  aviso ' + a);
   if (conv.erros.length) falhou = true;
+  const deps = conferirDependencias(db);
+  console.log(`\nDependências entre módulos: ${deps.length ? deps.length + ' problema(s)' : 'só para a mesma camada ou para baixo, sem ciclo'}`);
+  for (const e of deps) console.log('  ERRO ' + e);
+  if (deps.length) falhou = true;
+  const docs = conferirDocumentacao(db, [...proposta, ...simulacao]);
+  console.log(`\nDocumentação: ${docs.length ? docs.length + ' problema(s)' : 'regras, decisões, lacunas, links e documentação dos módulos conferem'}`);
+  for (const e of docs) console.log('  ERRO ' + e);
+  if (docs.length) falhou = true;
   console.log('\nCenários com dados fictícios:');
   for (const c of cenarios(proposta, simulacao)) { console.log(`  ${c.ok ? 'ok  ' : 'FALHA'} ${c.texto}`); if (!c.ok) falhou = true; }
   console.log('\nPlanos de consulta (EXPLAIN QUERY PLAN):');
   for (const p of planos(proposta)) { console.log(`  ${p.varre ? 'VARRE' : 'índice'}  ${p.nome}: ${p.passos.join(' | ')}`); if (p.varre) falhou = true; }
   console.log(falhou ? '\nRESULTADO: há problemas.' : '\nRESULTADO: tudo conferido.');
   process.exit(falhou ? 1 : 0);
-} else { console.error('Uso: ddl.mjs conferir | dicionario [--conferir]'); process.exit(2); }
+} else if (comando === 'impacto' && opcao) {
+  const texto = impacto(novoBanco(proposta), analises, [...proposta, ...simulacao], opcao);
+  console.log(texto);
+  if (texto.startsWith('"')) process.exit(2);
+} else { console.error('Uso: ddl.mjs conferir | dicionario [--conferir] | impacto <tabela | módulo | regra | operação>'); process.exit(2); }

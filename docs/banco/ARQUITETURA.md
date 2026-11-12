@@ -51,14 +51,14 @@ flowchart LR
 
 ## 3. Domínios, camadas e módulos
 
-O banco tem três camadas. A camada diz de quem um módulo pode depender (seção 4). O domínio é o nome de negócio do mandato, gravado em `sis_modulos.dominio`.
+O banco tem três camadas. A camada diz de quem um módulo pode depender (seção 4). O domínio é o nome de negócio da lista da seção 4.2 do mandato, gravado em `sis_modulos.dominio`; os módulos do núcleo usam "Núcleo".
 
-| Camada | Módulo | Prefixo | Domínio (mandato, seção 4.2) | Tabelas | O que guarda |
+| Camada | Módulo | Prefixo | Domínio (`sis_modulos.dominio`) | Tabelas | O que guarda |
 |---|---|---|---|---|---|
-| Núcleo | Institucional | `ins_` | Núcleo; Configurações Administrativas | 7 | unidades, cursos, habilitações, semestres, serviços e janelas de abertura |
-| Núcleo | Pessoas | `pes_` | Gestão de Pessoas | 6 | pessoa, e-mails, vínculos (aluno, docente, servidor), gênero gramatical |
-| Núcleo | Acesso | `ace_` | Gestão de Pessoas | 6 | contas Google, sessões, operações, perfis, atribuições |
-| Transversal | Sistema | `sis_` | Configurações Administrativas | 3 | registro de módulos e de migrations, marca da unidade de trabalho |
+| Núcleo | Institucional | `ins_` | Núcleo | 7 | unidades, cursos, habilitações, semestres, serviços e janelas de abertura |
+| Núcleo | Pessoas | `pes_` | Núcleo — Gestão de Pessoas | 6 | pessoa, e-mails, vínculos (aluno, docente, servidor), gênero gramatical |
+| Núcleo | Acesso | `ace_` | Núcleo | 6 | contas Google, sessões, operações, perfis, atribuições |
+| Transversal | Sistema | `sis_` | Transversal | 3 | registro de módulos e de migrations, marca da unidade de trabalho |
 | Transversal | Auditoria | `aud_` | Auditoria e Integrações | 5 | eventos, alterações, selo, âncoras, navegação |
 | Transversal | Integrações | `int_` | Auditoria e Integrações | 8 | fila de tarefas do adaptador, mensagens, divergências |
 | Transversal | Documentos | `doc_` | Auditoria e Integrações | 6 | registro de arquivos e pastas do Drive, formatos e tipos |
@@ -74,9 +74,9 @@ O banco tem três camadas. A camada diz de quem um módulo pode depender (seçã
 | Domínio | Colação e diplomas | `dip_` | Diplomas | 10 | processo por pessoa e colação, etapas, habilitações, encaminhamentos, documentos, análise de histórico, comunicações, signatários |
 | Domínio | Grade horária | `gh_` | Planejamento e Grade Horária | 6 | grade por semestre, grupos (abas), envios, linhas, docentes e escopo das secretarias |
 
-Total da proposta: 103 tabelas, 188 índices, 2 visões e 8 gatilhos, conferidos pela ferramenta em 12/11/2026. A contagem por tabela e a lista de colunas estão no [DICIONARIO_DE_DADOS.md](DICIONARIO_DE_DADOS.md), gerado do DDL.
+Total da proposta: 103 tabelas, 190 índices, 2 visões e 8 gatilhos, conferidos pela ferramenta em 12/11/2026. A contagem por tabela e a lista de colunas estão no [DICIONARIO_DE_DADOS.md](DICIONARIO_DE_DADOS.md), gerado do DDL.
 
-"Configurações Administrativas" não virou módulo próprio. Cada configuração tem dono: janelas e serviços são de `ins`, tipos e estados de pedido são de `sol` e do módulo do tipo, operações e perfis são de `ace`. Um módulo genérico de "configurações" seria uma tabela chave-valor sem tipo nem chave estrangeira, que o mandato pede para evitar (seção 1.4 do mandato; [EXTENSIBILIDADE.md](EXTENSIBILIDADE.md), seção 2).
+"Configurações Administrativas" não virou módulo próprio. Cada configuração tem dono: janelas e serviços são de `ins`, tipos e estados de pedido são de `sol` e do módulo do tipo, operações e perfis são de `ace`. Um módulo genérico de "configurações" seria uma tabela chave-valor sem tipo nem chave estrangeira, que o mandato pede para evitar (seção 1.2 do mandato; [EXTENSIBILIDADE.md](EXTENSIBILIDADE.md), seção 2).
 
 ### 3.1 Por que cada candidato está ou não no núcleo
 
@@ -95,38 +95,17 @@ O mandato (seção 4.1) lista candidatos e pede justificativa de cada um. O crit
 | Cursos e habilitações | Núcleo (`ins_cursos`, `ins_habilitacoes`) | São a referência comum de pedidos, diplomas, regras curriculares e grade. O formato do código de habilitação diverge no legado (`0`, `100`, `200` contra `0100`; DP-07, L-07). |
 | Semestres letivos | Núcleo (`ins_periodos_letivos`) | Chave de janelas, colações, grades e pedidos. O identificador é o próprio semestre no formato AAAAS (INS-R01). |
 | Configurações institucionais | Núcleo só para serviços e janelas (`ins_servicos`, `ins_janelas`) | É o que a planilha PERIODOS faz hoje para todos os formulários. As demais configurações pertencem a um módulo (ver o parágrafo acima da tabela). |
-| Disciplinas | Domínio `ec`, com contrato de cadastro compartilhado | É cadastro compartilhado (exclusão, trancamento parcial, grade, regras curriculares e o serviço simulado usam), mas o ciclo de vida é governado pela importação do Júpiter e pelas decisões da Estrutura Curricular (EC-R01 a EC-R13). Fica no domínio dono, e os outros módulos guardam `disciplina_id` (P2). |
+| Disciplinas | Domínio `ec`, com contrato de cadastro compartilhado | É cadastro compartilhado (exclusão, trancamento parcial, grade, regras curriculares e o serviço simulado usam), mas o ciclo de vida é governado pela importação do Júpiter e pelas decisões da Estrutura Curricular (EC-R01 a EC-R13). Fica no domínio dono, e os outros módulos guardam `disciplina_id` (princípio P2). |
 
-### 3.2 Inventário de dependências
+### 3.2 Dependências entre os módulos
 
-A lista de chaves estrangeiras entre módulos, gerada do DDL, está no dicionário (seção "Dependências entre módulos"). O resumo por camada:
+O grafo de dependências é gerado do DDL em [diagramas/modulos.md](diagramas/modulos.md), e a lista de cada chave estrangeira entre módulos está na seção "Dependências entre módulos" do [DICIONARIO_DE_DADOS.md](DICIONARIO_DE_DADOS.md). A ferramenta recusa dependência para cima e ciclo (seção 4, R1 e R2). Em 12/11/2026 o grafo tem estas características:
 
-```mermaid
-flowchart TB
-  subgraph Domínio
-    ec --- rc
-    exc & trp --> ec
-    gh --> ec
-    rc --> ec
-    dip --> col
-    dip --> rc
-    exc & trp & trt & hab & col --> sol
-  end
-  subgraph Transversal
-    sol --> doc
-    sol --> int
-    sol --> aud
-    doc --> int
-    mig
-  end
-  subgraph Núcleo
-    ace --> pes
-    pes --> ins
-  end
-  Domínio --> Transversal
-  Transversal --> Núcleo
-  Domínio --> Núcleo
-```
+- Todo módulo depende de `pes` (quem fez, quem é a pessoa) e quase todos de `ins` (semestre, habilitação, unidade).
+- Os tipos de pedido (`exc`, `trp`, `trt`, `hab`, `col`) dependem de `sol` só pela chave composta do subtipo. `sol` não depende de nenhum tipo.
+- As dependências entre domínios são seis: `exc → ec`, `trp → ec`, `gh → ec` e `rc → ec` (disciplinas e currículos), `dip → rc` (conjunto de regras usado na análise de histórico) e `dip → col` (o processo nasce do pedido de colação e o encaminhamento aponta a versão encaminhada).
+- `gh → ace` é a permissão por recurso (`gh_escopos_edicao` aponta uma atribuição) e `col → ace` guarda a conta que enviou cada versão.
+- As chaves para `aud_eventos.execucao_id` ligam a linha do tempo, os envios da grade, as revisões de regras e os encaminhamentos ao evento de auditoria da mesma operação.
 
 ## 4. Regras de dependência entre módulos
 
@@ -134,7 +113,7 @@ flowchart TB
 
 **R2. Dependência entre domínios é declarada e sem ciclo.** Hoje existem: `dip → col` (o processo de diploma nasce de um pedido de colação), `dip → rc` (a análise de histórico usa um conjunto de regras), `rc → ec`, `exc → ec`, `trp → ec` e `gh → ec` (disciplinas). Uma dependência nova entre domínios exige registro no contrato do módulo ([contratos/README.md](contratos/README.md)) e análise de impacto ([GUIA_NOVO_MODULO.md](GUIA_NOVO_MODULO.md), passo 5).
 
-**R3. Ler é livre por contrato; escrever é só do dono.** Um módulo lê tabelas de outro módulo apenas pelo que o contrato do dono publica (colunas e visões estáveis). Escrever numa tabela de outro módulo é proibido: a operação chama o repositório do módulo dono, que gera as instruções, e o batch pode compor instruções de vários donos (P4).
+**R3. Ler é livre por contrato; escrever é só do dono.** Um módulo lê tabelas de outro módulo apenas pelo que o contrato do dono publica (colunas e visões estáveis). Escrever numa tabela de outro módulo é proibido: a operação chama o repositório do módulo dono, que gera as instruções, e o batch pode compor instruções de vários donos (princípio P4).
 
 **R4. Regra de promoção.** Uma entidade de domínio sobe para o núcleo quando dois ou mais módulos passam a precisar dela com o mesmo significado e o processo que a governava deixa de ser o único a criá-la. A promoção é uma mudança de contrato, feita por expansão e contração ([MIGRACOES.md](MIGRACOES.md), seção 5), nunca por cópia.
 
@@ -154,11 +133,11 @@ flowchart TB
 
 ### 4.2 Exceção: referências polimórficas
 
-Auditoria, fila de tarefas, divergências de reconciliação e linhagem de migração precisam apontar para qualquer tabela (`entidade_tabela`, `entidade_id`). Uma chave estrangeira por tabela-alvo tornaria a infraestrutura dependente de todos os domínios, o que inverte a regra R1. A exceção está delimitada a essas cinco tabelas e tem três salvaguardas: o nome da tabela é conferido por CHECK de formato; a escrita é sempre do Worker, que conhece a tabela; e a reconciliação compara essas referências com as tabelas reais ([MODELO_LOGICO.md](MODELO_LOGICO.md), seção 2.9).
+Auditoria, fila de tarefas, divergências de reconciliação e linhagem de migração precisam apontar para qualquer tabela (`entidade_tabela`, `entidade_id`). Uma chave estrangeira por tabela-alvo tornaria a infraestrutura dependente de todos os domínios, o que inverte a regra R1. A exceção está delimitada a seis tabelas (`aud_eventos`, `aud_alteracoes`, `int_tarefas`, `int_divergencias`, `mig_origens`, `mig_divergencias`) e tem três salvaguardas: o nome da tabela é conferido por CHECK de formato; a escrita é sempre do Worker, que conhece a tabela; e a reconciliação compara essas referências com as tabelas reais ([MODELO_LOGICO.md](MODELO_LOGICO.md), seção 2.9).
 
 ## 5. Processos administrativos: alternativa A, B ou híbrida
 
-O mandato pede comparar processos especializados (A) com um núcleo compartilhado de processos (B). A tabela resume a avaliação feita sobre os seis tipos de pedido reais (exclusão, trancamento parcial, trancamento total, abertura de habilitação, colação) e os dois processos internos (diploma, grade).
+O mandato pede comparar processos especializados (A) com um núcleo compartilhado de processos (B). A tabela resume a avaliação feita sobre os cinco tipos de pedido reais (exclusão, trancamento parcial, trancamento total, abertura de habilitação, colação) e os dois processos internos (diploma, grade).
 
 | Critério | A. Tabelas próprias por domínio | B. Núcleo de processos com tabelas especializadas | Escolha |
 |---|---|---|---|
@@ -208,7 +187,9 @@ Uma operação de alteração é um único batch do D1 com: a marca da execuçã
 | Preparação da migração | D1 separado ou local (DP-18) | cópias das planilhas, só no ensaio | depende de DP-18 e DP-11 |
 | Produção | D1 próprio, jurisdição a decidir (DP-17) | reais | última etapa; não antecipada |
 
-A escolha do plano da Cloudflare (DP-16) e da jurisdição (DP-17) é institucional (P17). A conta, a região e o plano não são decididos por esta proposta.
+A escolha do plano da Cloudflare (DP-16) e da jurisdição (DP-17) é institucional (princípio P17). A conta, a região e o plano não são decididos por esta proposta.
+
+**Catálogo global, habilitação por ambiente.** As mesmas migrations são aplicadas em todos os ambientes ([MIGRACOES.md](MIGRACOES.md), seção 9), então nada que dependa do ambiente é decidido por migration. O catálogo é global: `ace_operacoes.ativa` e `sol_tipos.ativo` dizem se a operação ou o tipo de pedido existe e vale, e `sis_modulos.estado` registra a etapa do módulo no projeto. Serviços e janelas (`ins_servicos`, `ins_janelas`) são dados de cada ambiente, mantidos pela tela com operação auditada ([MIGRACOES.md](MIGRACOES.md), seção 8). Quais módulos funcionam em cada ambiente é configuração do Worker daquele ambiente: uma lista de códigos de módulo, sem segredo, versionada com o resto da configuração. O Worker recusa, antes de conferir o perfil, a operação de um módulo que não está habilitado no ambiente, e a recusa é auditada como as outras. Assim um módulo ligado na homologação não aparece ligado na produção quando o banco de produção recebe as mesmas migrations; ligá-lo na produção é uma mudança de configuração com PR e autorização de publicação.
 
 ## 8. O que esta arquitetura não decide
 

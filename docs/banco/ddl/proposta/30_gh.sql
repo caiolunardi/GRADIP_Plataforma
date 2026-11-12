@@ -83,7 +83,7 @@ CREATE UNIQUE INDEX gh_grades_atual ON gh_grades (situacao) WHERE situacao = 'AT
 -- @alteracao Só inclusão (GH.ENVIO.APLICAR).
 -- @exclusao Não.
 CREATE TABLE gh_envios (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N0 | Identificador (UUID v4).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N0 | Identificador (UUID).
   periodo_letivo_id TEXT NOT NULL REFERENCES ins_periodos_letivos (id), -- N0 | Semestre de destino.
   modo TEXT NOT NULL CHECK (modo IN ('ABERTURA', 'REENVIO')), -- N0 | ABERTURA = primeiro envio do semestre (encerra a grade atual anterior); REENVIO = novo envio para a grade já aberta (efeito sobre o que as secretarias preencheram: decisão DP-24).
   formato TEXT NOT NULL CHECK (formato GLOB 'grade-horaria-envio/[0-9]*' AND length(formato) <= 40), -- N0 | Versão do formato canônico da prévia.
@@ -110,7 +110,7 @@ CREATE INDEX gh_envios_aplicado_por ON gh_envios (aplicado_por_pessoa_id); -- Ch
 -- @alteracao GH.LINHA.SALVAR (campos da secretaria, só em grade ATUAL, conferindo a versão e o grupo do escopo); GH.ENVIO.APLICAR (campos do envio e retirada).
 -- @exclusao Nunca; linha que sai num reenvio fica com retirada_em.
 CREATE TABLE gh_linhas (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N0 | Identificador (UUID v4).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N0 | Identificador (UUID).
   periodo_letivo_id TEXT NOT NULL REFERENCES gh_grades (periodo_letivo_id), -- N0 | Grade.
   grupo_codigo TEXT NOT NULL REFERENCES gh_grupos (codigo), -- N0 | Aba (pelo prefixo do código no momento do envio, GH-R10).
   ordem INTEGER NOT NULL CHECK (typeof(ordem) = 'integer' AND ordem >= 1), -- N0 | Posição no grupo (envio: Obrigatórias, Eletivas, Livres, sem tipo; depois semestre ideal e código, GH-R13).

@@ -75,7 +75,7 @@ CREATE INDEX int_cliente_tipos_tipo ON int_cliente_tipos (tipo_codigo); -- Chave
 -- @alteracao Só o módulo int, pelas operações INT.TAREFA.RESERVAR, INT.TAREFA.CONCLUIR, INT.TAREFA.REPROCESSAR e INT.TAREFA.CANCELAR. Os módulos criam tarefas chamando o serviço de int.
 -- @exclusao Não.
 CREATE TABLE int_tarefas (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4); enviado ao adaptador como chave de idempotência.
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID); enviado ao adaptador como chave de idempotência.
   tipo_codigo TEXT NOT NULL REFERENCES int_tipos_tarefa (codigo), -- N0 | O que fazer.
   modulo_codigo TEXT NOT NULL REFERENCES sis_modulos (codigo), -- N0 | Módulo que pediu.
   entidade_tabela TEXT NOT NULL CHECK (length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela GLOB '[a-z]*_*' AND entidade_tabela NOT GLOB '*[^a-z0-9_]*'), -- N0 | Tabela da entidade que originou a tarefa.
@@ -138,7 +138,7 @@ CREATE INDEX int_tentativas_cliente ON int_tentativas (cliente_codigo); -- Chave
 -- @alteracao Só o módulo int. RASCUNHO e PRONTA podem ser editadas pelo módulo dono antes do envio; depois só o estado muda.
 -- @exclusao Não.
 CREATE TABLE int_mensagens (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
   modulo_codigo TEXT NOT NULL REFERENCES sis_modulos (codigo), -- N0 | Módulo que pediu a mensagem.
   finalidade TEXT NOT NULL CHECK (length(finalidade) BETWEEN 5 AND 80 AND finalidade NOT GLOB '*[^A-Z0-9_.]*'), -- N0 | Código da finalidade (ex.: COL.RECIBO, TRT.AVISO_CONCLUSAO).
   estado TEXT NOT NULL CHECK (estado IN ('RASCUNHO', 'PRONTA', 'ENVIADA', 'FALHOU', 'ENVIO_INCERTO', 'CANCELADA')), -- N1 | ENVIO_INCERTO: o adaptador começou o envio e não confirmou; só a equipe decide reenviar (INT-R05).
@@ -188,7 +188,7 @@ CREATE INDEX int_mensagem_destinatarios_pessoa ON int_mensagem_destinatarios (pe
 -- @alteracao Inserção pela reconciliação; resolução pela operação INT.DIVERGENCIA.RESOLVER.
 -- @exclusao Não.
 CREATE TABLE int_divergencias (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
   codigo TEXT NOT NULL CHECK (length(codigo) BETWEEN 3 AND 60 AND codigo NOT GLOB '*[^A-Z0-9_]*'), -- N0 | Tipo de divergência (ex.: ARQUIVO_AUSENTE, PASTA_FORA_DO_LUGAR).
   modulo_codigo TEXT NOT NULL REFERENCES sis_modulos (codigo), -- N0 | Módulo afetado.
   entidade_tabela TEXT NOT NULL CHECK (length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela NOT GLOB '*[^a-z0-9_]*'), -- N0 | Tabela da entidade afetada.
@@ -206,14 +206,16 @@ CREATE INDEX int_divergencias_abertas ON int_divergencias (modulo_codigo, estado
 CREATE INDEX int_divergencias_entidade ON int_divergencias (entidade_tabela, entidade_id); -- Divergências de uma entidade.
 CREATE INDEX int_divergencias_resolvida_por ON int_divergencias (resolvida_por_pessoa_id) WHERE resolvida_por_pessoa_id IS NOT NULL; -- Chave estrangeira.
 
--- @seed int_tipos_tarefa: operações que o legado já faz no Google.
+-- @seed int_tipos_tarefa: operações que o legado já faz no Google, mais a
+-- conferência da reconciliação (INTEGRACOES_GOOGLE.md, seção 8).
 INSERT INTO int_tipos_tarefa (codigo, descricao, idempotencia, max_tentativas, reserva_segundos, ativo) VALUES
   ('DRIVE.PASTA.CRIAR', 'Cria uma pasta no Drive dentro de uma pasta conhecida.', 'Antes de criar, procura na pasta de destino uma pasta com a propriedade gradipTarefa igual ao id da tarefa e devolve a existente.', 5, 120, 1),
   ('DRIVE.ARQUIVO.ENVIAR', 'Copia um arquivo da área temporária para uma pasta do Drive.', 'Arquivo criado com a propriedade gradipTarefa = id da tarefa; repetição devolve o arquivo já criado. SHA-256 conferido depois de gravar.', 5, 300, 1),
   ('DRIVE.ARQUIVO.MOVER', 'Move um arquivo para outra pasta (moveTo), mantendo o mesmo ID.', 'Se o arquivo já está na pasta de destino, conclui sem mover de novo.', 5, 120, 1),
   ('GMAIL.MENSAGEM.ENVIAR', 'Envia uma mensagem de int_mensagens pela conta institucional.', 'Registro ENVIANDO/ENVIADA por id de mensagem nas propriedades do adaptador antes e depois do envio; reserva vencida sem confirmação vira ENVIO_INCERTO, nunca reenvio automático.', 3, 300, 1),
   ('DOCS.DOCUMENTO.GERAR', 'Gera documento a partir de modelo do Google Docs (ofício, certificado, lista de formandos) e salva na pasta indicada.', 'Documento gerado com a propriedade gradipTarefa = id da tarefa; repetição devolve o existente.', 3, 300, 1),
-  ('AUD.ANCORA.EXPORTAR', 'Grava fora do banco (planilha ou arquivo da conta institucional) o hash mais recente da corrente da auditoria.', 'Uma linha por âncora, com o número do evento; repetição não acrescenta linha nova para o mesmo número.', 5, 120, 1);
+  ('AUD.ANCORA.EXPORTAR', 'Grava fora do banco (planilha ou arquivo da conta institucional) o hash mais recente da corrente da auditoria.', 'Uma linha por âncora, com o número do evento; repetição não acrescenta linha nova para o mesmo número.', 5, 120, 1),
+  ('DRIVE.CONFERENCIA.EXECUTAR', 'Confere no Drive uma página de pastas e arquivos registrados (existe, fora da lixeira, na pasta esperada) e devolve as diferenças para a reconciliação.', 'Só lê o Drive; repetir a mesma página devolve o mesmo resultado, e a reconciliação não registra de novo uma divergência já aberta para a mesma entidade.', 3, 300, 1);
 
 -- @seed operações do módulo int.
 INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo) VALUES
@@ -225,7 +227,7 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('INT.TAREFA.CONCLUIR', 'int', 'INTEGRACAO', 'SISTEMA', 'MEDIA', 0, 'O adaptador devolve o resultado de uma tarefa reservada.', '0.1.0', 1),
   ('INT.TAREFAS.CONSULTAR', 'int', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Lista tarefas, tentativas, mensagens e divergências.', '0.1.0', 1),
   ('INT.TAREFA.REPROCESSAR', 'int', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Devolve à fila uma tarefa em falha ou confirma o reenvio de mensagem com envio incerto.', '0.1.0', 1),
-  ('INT.TAREFA.CANCELAR', 'int', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cancela tarefa pendente.', '0.1.0', 1),
+  ('INT.TAREFA.CANCELAR', 'int', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cancela tarefa que ainda não concluiu (pendente ou em falha reprocessável).', '0.1.0', 1),
   ('INT.DIVERGENCIA.RESOLVER', 'int', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Registra a resolução de uma divergência de reconciliação.', '0.1.0', 1),
   ('INT.RECONCILIACAO.EXECUTAR', 'int', 'MANUTENCAO', 'SISTEMA', 'MEDIA', 0, 'Rotina agendada que compara o banco com o Google e registra divergências.', '0.1.0', 1);
 

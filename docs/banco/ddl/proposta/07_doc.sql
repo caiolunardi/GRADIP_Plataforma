@@ -102,7 +102,7 @@ INSERT INTO doc_finalidades_pasta (codigo, descricao, modulo_codigo, ativo) VALU
 -- @alteracao Criada pelo serviço de doc junto com a tarefa DRIVE.PASTA.CRIAR; o ID do Drive chega na conclusão da tarefa.
 -- @exclusao Não. A plataforma nunca apaga pasta (regra DOC-R04, herdada da 4.0.1 do Gerenciador de Diplomas).
 CREATE TABLE doc_pastas (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
   finalidade TEXT NOT NULL REFERENCES doc_finalidades_pasta (codigo), -- N1 | PESSOA: pasta da pessoa; PROVISORIA_PEDIDO: pasta de um pedido ainda sem pessoa confirmada; RAIZ: pasta configurada do ambiente; outras, do módulo dono.
   pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Dona da pasta, quando finalidade = PESSOA.
   pasta_superior_id TEXT NULL REFERENCES doc_pastas (id) CHECK (pasta_superior_id IS NULL OR pasta_superior_id <> id), -- N1 | Pasta onde esta fica.
@@ -129,7 +129,7 @@ CREATE INDEX doc_pastas_finalidade ON doc_pastas (finalidade); -- Chave estrange
 -- @alteracao Só o módulo doc: registro no envio, conclusão da transferência, conferência pela equipe, mudança de pasta (tarefa DRIVE.ARQUIVO.MOVER).
 -- @exclusao Não (DOC-R04 e INT-R06).
 CREATE TABLE doc_documentos (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
   tipo_codigo TEXT NOT NULL REFERENCES doc_tipos (codigo), -- N0 | Tipo do documento.
   pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Titular; NULL enquanto o pedido de origem não tem pessoa confirmada.
   origem TEXT NOT NULL CHECK (origem IN ('ENVIO_TITULAR', 'ENVIO_EQUIPE', 'GERADO', 'MIGRACAO')), -- N1 | Quem trouxe o arquivo.

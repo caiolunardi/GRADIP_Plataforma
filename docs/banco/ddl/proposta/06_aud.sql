@@ -24,7 +24,7 @@
 -- @exclusao Nunca (gatilho aud_eventos_sem_exclusao).
 CREATE TABLE aud_eventos (
   seq INTEGER PRIMARY KEY, -- N1 | Número sequencial do evento (base do selo encadeado).
-  execucao_id TEXT NOT NULL UNIQUE CHECK (length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*'), -- N1 | UUID da execução, gerado pelo Worker; liga as linhas do batch e torna a execução idempotente.
+  execucao_id TEXT NOT NULL UNIQUE CHECK (length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*'), -- N1 | UUID da execução: a chave de repetição enviada pela página e conferida pelo Worker, ou gerada por ele; liga as linhas do batch e torna a execução idempotente (INTEGRIDADE_E_CONCORRENCIA.md, seção 3).
   ocorrido_em TEXT NOT NULL CHECK (ocorrido_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Instante da operação no servidor (UTC).
   operacao_codigo TEXT NOT NULL REFERENCES ace_operacoes (codigo), -- N0 | Operação executada (MODULO.OBJETO.ACAO).
   resultado TEXT NOT NULL CHECK (resultado IN ('SUCESSO', 'RECUSADO', 'CONFLITO', 'NEGADO', 'FALHA')), -- N1 | Como no legado: RECUSADO (validação), CONFLITO (alguém mudou antes), NEGADO (sem permissão); FALHA = erro do sistema.

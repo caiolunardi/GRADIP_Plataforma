@@ -19,8 +19,7 @@ INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, re
   ('COL', 'AGUARDANDO_IDENTIFICACAO', 'Aguardando identificação', 'Cadastro em conferência', 'ABERTA', 1, 0, 2, 'Protocolado com identificação pendente; está na fila do módulo Pessoas.', 1),
   ('COL', 'ENCAMINHADO', 'Encaminhado ao Gerenciador de Diplomas', 'Em análise pela equipe', 'ABERTA', 0, 0, 3, 'Ligado a um processo de diploma; o andamento passa a ser o do processo.', 1),
   ('COL', 'BLOQUEADO', 'Encaminhamento bloqueado', 'Em conferência', 'ABERTA', 1, 0, 4, 'Não pôde ser encaminhado sozinho (por exemplo, já existe processo da pessoa nesta colação sem pedido); a equipe resolve.', 1),
-  ('COL', 'REJEITADO_IDENTIFICACAO', 'Identificação rejeitada', 'Encerrado: você pode enviar um novo pedido', 'ENCERRADA', 0, 0, 5, 'A equipe rejeitou a identificação com motivo, mostrado ao aluno (decisão de 11/11/2026, COL-R13).', 1),
-  ('COL', 'DUPLICIDADE', 'Duplicidade', 'Encerrado', 'ENCERRADA', 0, 0, 6, 'A equipe marcou o pedido como duplicidade de outro (rótulo público a validar, L-19).', 1);
+  ('COL', 'REJEITADO_IDENTIFICACAO', 'Identificação rejeitada', 'Encerrado: você pode enviar um novo pedido', 'ENCERRADA', 0, 0, 5, 'A equipe rejeitou a identificação com motivo, mostrado ao aluno (decisão de 11/11/2026, COL-R13).', 1);
 
 -- @tabela col_pedidos
 -- @dominio Colação de Grau

@@ -29,6 +29,65 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 
 Total: 103 tabelas, 188 índices criados explicitamente, 2 visões e 8 gatilhos.
 
+## Dependências entre módulos
+
+Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo. A regra R1 de [ARQUITETURA.md](ARQUITETURA.md), seção 4, só admite dependência para a mesma camada ou para baixo (DOMINIO → TRANSVERSAL → NUCLEO), com a exceção de `sis_modulos`, que todo módulo pode citar. `ddl.mjs conferir` recusa dependência para cima e ciclo entre módulos. Diagramas: [diagramas/](diagramas/README.md).
+
+| De | Para | Chaves estrangeiras |
+|---|---|---|
+| ace (NUCLEO) | ins (NUCLEO) | ace_atribuicoes (unidade_id) → ins_unidades; ace_identidades (unidade_id) → ins_unidades |
+| ace (NUCLEO) | pes (NUCLEO) | ace_atribuicoes (revogada_por_pessoa_id) → pes_pessoas; ace_atribuicoes (concedida_por_pessoa_id) → pes_pessoas; ace_atribuicoes (pessoa_id) → pes_pessoas; ace_identidades (pessoa_id) → pes_pessoas |
+| ace (NUCLEO) | sis (TRANSVERSAL) | ace_operacoes (modulo_codigo) → sis_modulos; ace_perfis (modulo_codigo) → sis_modulos |
+| aud (TRANSVERSAL) | ace (NUCLEO) | aud_eventos (sessao_id) → ace_sessoes; aud_eventos (ator_identidade_id) → ace_identidades; aud_eventos (operacao_codigo) → ace_operacoes; aud_navegacao (sessao_id) → ace_sessoes |
+| aud (TRANSVERSAL) | int (TRANSVERSAL) | aud_ancoras (tarefa_id) → int_tarefas |
+| aud (TRANSVERSAL) | pes (NUCLEO) | aud_eventos (ator_pessoa_id) → pes_pessoas |
+| aud (TRANSVERSAL) | sis (TRANSVERSAL) | aud_navegacao (modulo_codigo) → sis_modulos |
+| col (DOMINIO) | ace (NUCLEO) | col_versoes (identidade_id) → ace_identidades |
+| col (DOMINIO) | doc (TRANSVERSAL) | col_documentos (documento_id) → doc_documentos; col_documentos (tipo_codigo) → doc_tipos; col_pedidos (pasta_id) → doc_pastas |
+| col (DOMINIO) | ins (NUCLEO) | col_pedidos (colacao_periodo_id) → ins_periodos_letivos; col_versao_habilitacoes (habilitacao_id) → ins_habilitacoes |
+| col (DOMINIO) | sol (TRANSVERSAL) | col_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
+| dip (DOMINIO) | aud (TRANSVERSAL) | dip_encaminhamentos (execucao_id) → aud_eventos |
+| dip (DOMINIO) | col (DOMINIO) | dip_encaminhamentos (solicitacao_id, versao) → col_versoes; dip_processos (solicitacao_id) → col_pedidos |
+| dip (DOMINIO) | doc (TRANSVERSAL) | dip_analises_historico (documento_id) → doc_documentos; dip_processo_documentos (documento_id) → doc_documentos |
+| dip (DOMINIO) | ins (NUCLEO) | dip_analises_historico (habilitacao_id) → ins_habilitacoes; dip_habilitacoes (habilitacao_id) → ins_habilitacoes; dip_processos (colacao_periodo_id) → ins_periodos_letivos |
+| dip (DOMINIO) | int (TRANSVERSAL) | dip_comunicacoes (mensagem_id) → int_mensagens |
+| dip (DOMINIO) | pes (NUCLEO) | dip_analises_historico (confirmado_por_pessoa_id) → pes_pessoas; dip_notas (autor_pessoa_id) → pes_pessoas; dip_processo_documentos (vinculado_por_pessoa_id) → pes_pessoas; dip_processo_etapas (atualizada_por_pessoa_id) → pes_pessoas; dip_processos (criado_por_pessoa_id) → pes_pessoas; dip_processos (pessoa_id) → pes_pessoas; dip_signatarios (registrado_por_pessoa_id) → pes_pessoas; dip_signatarios (genero_gramatical) → pes_generos_gramaticais |
+| dip (DOMINIO) | rc (DOMINIO) | dip_analises_historico (conjunto_id) → rc_conjuntos |
+| doc (TRANSVERSAL) | pes (NUCLEO) | doc_documentos (conferido_por_pessoa_id) → pes_pessoas; doc_documentos (pessoa_id) → pes_pessoas; doc_pastas (pessoa_id) → pes_pessoas |
+| doc (TRANSVERSAL) | sis (TRANSVERSAL) | doc_finalidades_pasta (modulo_codigo) → sis_modulos |
+| ec (DOMINIO) | ins (NUCLEO) | ec_ajustes_disciplina (departamento_id) → ins_unidades; ec_curriculos (habilitacao_id) → ins_habilitacoes; ec_curriculos (curso_id) → ins_cursos; ec_disciplinas (unidade_atendida_id) → ins_unidades; ec_disciplinas (departamento_id) → ins_unidades; ec_disciplinas (unidade_id) → ins_unidades |
+| ec (DOMINIO) | pes (NUCLEO) | ec_ajustes_disciplina (alterado_por_pessoa_id) → pes_pessoas; ec_ajustes_oferta (alterado_por_pessoa_id) → pes_pessoas; ec_disciplinas (atualizada_por_pessoa_id) → pes_pessoas; ec_disciplinas (criada_por_pessoa_id) → pes_pessoas; ec_importacoes (realizada_por_pessoa_id) → pes_pessoas |
+| exc (DOMINIO) | ec (DOMINIO) | exc_itens (disciplina_id) → ec_disciplinas |
+| exc (DOMINIO) | ins (NUCLEO) | exc_pedido_habilitacoes (habilitacao_id) → ins_habilitacoes |
+| exc (DOMINIO) | pes (NUCLEO) | exc_itens (concluida_por_pessoa_id) → pes_pessoas |
+| exc (DOMINIO) | sol (TRANSVERSAL) | exc_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
+| gh (DOMINIO) | ace (NUCLEO) | gh_escopos_edicao (atribuicao_id) → ace_atribuicoes |
+| gh (DOMINIO) | aud (TRANSVERSAL) | gh_envios (execucao_id) → aud_eventos |
+| gh (DOMINIO) | ec (DOMINIO) | gh_linhas (disciplina_id) → ec_disciplinas |
+| gh (DOMINIO) | ins (NUCLEO) | gh_envios (periodo_letivo_id) → ins_periodos_letivos; gh_grades (periodo_letivo_id) → ins_periodos_letivos; gh_grupos (departamento_id) → ins_unidades |
+| gh (DOMINIO) | pes (NUCLEO) | gh_envios (aplicado_por_pessoa_id) → pes_pessoas; gh_escopos_edicao (definido_por_pessoa_id) → pes_pessoas; gh_linha_docentes (pessoa_id) → pes_pessoas; gh_linhas (atualizada_por_pessoa_id) → pes_pessoas |
+| hab (DOMINIO) | ins (NUCLEO) | hab_habilitacoes_ofertadas (habilitacao_id) → ins_habilitacoes |
+| hab (DOMINIO) | sol (TRANSVERSAL) | hab_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
+| ins (NUCLEO) | sis (TRANSVERSAL) | ins_servicos (modulo_codigo) → sis_modulos |
+| int (TRANSVERSAL) | pes (NUCLEO) | int_divergencias (resolvida_por_pessoa_id) → pes_pessoas; int_mensagem_destinatarios (pessoa_id) → pes_pessoas |
+| int (TRANSVERSAL) | sis (TRANSVERSAL) | int_divergencias (modulo_codigo) → sis_modulos; int_mensagens (modulo_codigo) → sis_modulos; int_tarefas (modulo_codigo) → sis_modulos |
+| mig (TRANSVERSAL) | pes (NUCLEO) | mig_divergencias (resolvida_por_pessoa_id) → pes_pessoas; mig_equivalencias (definida_por_pessoa_id) → pes_pessoas; mig_lotes (executado_por_pessoa_id) → pes_pessoas |
+| mig (TRANSVERSAL) | sis (TRANSVERSAL) | mig_fontes (modulo_destino_codigo) → sis_modulos |
+| pes (NUCLEO) | ins (NUCLEO) | pes_vinculos (unidade_id) → ins_unidades; pes_vinculos_aluno (curso_id) → ins_cursos |
+| rc (DOMINIO) | aud (TRANSVERSAL) | rc_revisoes (execucao_id) → aud_eventos |
+| rc (DOMINIO) | ec (DOMINIO) | rc_conjuntos (curriculo_codigo) → ec_curriculos; rc_disciplinas_regra (disciplina_id) → ec_disciplinas |
+| rc (DOMINIO) | ins (NUCLEO) | rc_conjuntos (habilitacao_id) → ins_habilitacoes |
+| rc (DOMINIO) | pes (NUCLEO) | rc_conjuntos (ultima_revisao_por_pessoa_id) → pes_pessoas; rc_revisoes (registrada_por_pessoa_id) → pes_pessoas |
+| sol (TRANSVERSAL) | ace (NUCLEO) | sol_solicitacoes (identidade_id) → ace_identidades |
+| sol (TRANSVERSAL) | aud (TRANSVERSAL) | sol_eventos (execucao_id) → aud_eventos |
+| sol (TRANSVERSAL) | ins (NUCLEO) | sol_solicitacoes (janela_id) → ins_janelas; sol_solicitacoes (periodo_letivo_id) → ins_periodos_letivos; sol_tipos (servico_codigo) → ins_servicos |
+| sol (TRANSVERSAL) | int (TRANSVERSAL) | sol_notificacoes (mensagem_id) → int_mensagens |
+| sol (TRANSVERSAL) | pes (NUCLEO) | sol_decisoes_identificacao (decidida_por_pessoa_id) → pes_pessoas; sol_decisoes_identificacao (pessoa_id) → pes_pessoas; sol_eventos (ator_pessoa_id) → pes_pessoas; sol_notas (autor_pessoa_id) → pes_pessoas; sol_solicitacoes (pessoa_provavel_id) → pes_pessoas; sol_solicitacoes (solicitante_pessoa_id) → pes_pessoas |
+| sol (TRANSVERSAL) | sis (TRANSVERSAL) | sol_tipos (modulo_codigo) → sis_modulos |
+| trp (DOMINIO) | ec (DOMINIO) | trp_itens (disciplina_id) → ec_disciplinas |
+| trp (DOMINIO) | sol (TRANSVERSAL) | trp_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
+| trt (DOMINIO) | sol (TRANSVERSAL) | trt_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
+
 ## 01_sis.sql
 
 Futura migration: `0001_sis_registro.sql`. Linhas de referência semeadas: sis_modulos (18).
@@ -1441,7 +1500,7 @@ Futura migration: `0006_aud_auditoria.sql`. Linhas de referência semeadas: ace_
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
 | `seq` | INTEGER | não |  | PK | N1 | Número sequencial do evento (base do selo encadeado). |
-| `execucao_id` | TEXT | não |  | única | N1 | UUID da execução, gerado pelo Worker; liga as linhas do batch e torna a execução idempotente. |
+| `execucao_id` | TEXT | não |  | única | N1 | UUID da execução: a chave de repetição enviada pela página e conferida pelo Worker, ou gerada por ele; liga as linhas do batch e torna a execução idempotente (INTEGRIDADE_E_CONCORRENCIA.md, seção 3). |
 | `ocorrido_em` | TEXT | não |  |  | N1 | Instante da operação no servidor (UTC). |
 | `operacao_codigo` | TEXT | não |  | FK → ace_operacoes.codigo | N0 | Operação executada (MODULO.OBJETO.ACAO). |
 | `resultado` | TEXT | não |  |  | N1 | Como no legado: RECUSADO (validação), CONFLITO (alguém mudou antes), NEGADO (sem permissão); FALHA = erro do sistema. |

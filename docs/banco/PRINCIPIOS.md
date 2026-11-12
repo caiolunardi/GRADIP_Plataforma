@@ -4,6 +4,8 @@
 
 O objetivo do mandato é uma infraestrutura institucional permanentemente extensível, com **estabilidade do núcleo, extensibilidade dos domínios e evolução controlada do esquema**. Os princípios abaixo traduzem isso em regras verificáveis. Cada um diz de onde veio: do mandato, de uma prática já adotada no legado ou de um limite técnico conferido.
 
+Nos outros documentos, um princípio é citado como "princípio P*n*" e um pacote do [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md) como "pacote P*n*". A palavra só é omitida no campo ou na coluna "Testes" do [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) e nas colunas "Bloqueia" e "Onde" do [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md), que só contêm pacotes.
+
 ## 1. Estrutura
 
 **P1. Núcleo estável, domínios extensíveis.** O núcleo (instituição, pessoas, acesso) e a camada transversal (auditoria, integrações, documentos, solicitações) mudam pouco e só por expansão compatível. Um serviço novo entra como módulo novo, com tabelas próprias e linhas novas em tabelas de referência, sem alterar tabela existente. O teste de extensibilidade ([EXTENSIBILIDADE.md](EXTENSIBILIDADE.md)) comprova isso no SQLite local. *Fonte: mandato, seções 1 e 15.*

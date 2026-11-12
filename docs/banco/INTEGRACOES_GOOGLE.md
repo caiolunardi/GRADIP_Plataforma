@@ -1,0 +1,162 @@
+# Integrações com o Google Workspace
+
+> **Estado: PROPOSTO (rodada 1, 12/11/2026).** Nada aqui está implementado: não existe adaptador, fila nem projeto Apps Script novo. Este documento atende à seção 9 do mandato (entregável 13) e descreve o módulo `int` ([05_int.sql](ddl/proposta/05_int.sql)) e o módulo `doc` ([07_doc.sql](ddl/proposta/07_doc.sql)).
+
+## 1. Fronteira
+
+| Fica no D1 | Fica no Google | Por quê |
+|---|---|---|
+| registro de cada arquivo e pasta: tipo, dono, SHA-256, estado, ID do Drive | o arquivo e a pasta | o Drive institucional é onde os documentos já estão e onde a custódia está resolvida (princípio P17) |
+| a mensagem a enviar, os destinatários, o estado do envio | o envio pelo Gmail institucional | o e-mail sai da conta do Serviço, como hoje |
+| o pedido de geração do documento e o seu resultado | os modelos do Google Docs e o documento gerado | os modelos (ofício, certificado, lista de formandos) existem no Drive |
+| a fila de tarefas e cada tentativa | a execução | só o Apps Script, com a conta institucional, age no Workspace |
+| nada | cópias para planilhas durante a transição | algumas ferramentas do legado continuam lendo planilhas até a sua virada (seção 11) |
+
+Regra que atravessa o documento (INT-R01): **nenhuma operação no Google é presumida feita junto com a transação SQL.** O fato de negócio e a tarefa que ele exige nascem no mesmo batch; a execução no Google vem depois, pode falhar e pode ser repetida, e o banco registra cada passo.
+
+## 2. O adaptador
+
+O adaptador é um projeto Apps Script por ambiente (homologação e produção), executado pela conta institucional do ambiente. Ele não tem regra de negócio: recebe tarefas, executa e devolve o resultado.
+
+```mermaid
+sequenceDiagram
+  participant P as Página
+  participant W as Worker
+  participant D as D1
+  participant A as Adaptador (Apps Script)
+  participant G as Drive / Gmail / Docs
+  P->>W: operação (ex.: COL.PEDIDO.ENVIAR)
+  W->>D: batch: fato + evento de auditoria + tarefas
+  W-->>P: resposta (protocolo)
+  loop gatilho de tempo
+    A->>W: INT.TAREFA.RESERVAR (token de identidade)
+    W->>D: reserva tarefas permitidas ao cliente
+    W-->>A: tarefas com id e parâmetros
+    A->>G: executa (idempotente pelo id da tarefa)
+    A->>W: INT.TAREFA.CONCLUIR (resultado)
+    W->>D: batch: tarefa + efeito no módulo + evento
+  end
+```
+
+- **Quem chama quem.** O adaptador chama o Worker; o Worker nunca chama o Google. Assim a Cloudflare não guarda credencial do Google, e o adaptador não guarda credencial da Cloudflare (a exceção possível é a cópia de segurança, DP-25).
+- **Identidade do adaptador.** O adaptador apresenta um token de identidade da conta de execução (no Apps Script, `ScriptApp.getIdentityToken`). O Worker confere a assinatura com as chaves públicas do Google, o emissor, o público esperado e o e-mail da conta, que tem de ser o de `int_clientes.conta_execucao` e estar verificado. A alternativa, se o ensaio do pacote P3 mostrar que o token não serve, é uma assinatura HMAC com segredo guardado nas propriedades do script e nos segredos do Worker (RI-15).
+- **Menor privilégio.** Cada cliente só reserva os tipos de tarefa listados em `int_cliente_tipos`.
+- **Frequência.** Gatilho de tempo do Apps Script, com intervalo a medir (seção 9).
+
+## 3. Ciclo de uma tarefa
+
+```mermaid
+stateDiagram-v2
+  [*] --> PENDENTE: criada no batch do fato
+  PENDENTE --> EM_EXECUCAO: reservada
+  EM_EXECUCAO --> CONCLUIDA: sucesso
+  EM_EXECUCAO --> FALHA_REPROCESSAVEL: erro temporário
+  EM_EXECUCAO --> FALHA_DEFINITIVA: erro permanente ou tentativas esgotadas
+  EM_EXECUCAO --> PENDENTE: reserva vencida sem resposta
+  FALHA_REPROCESSAVEL --> EM_EXECUCAO: reservada de novo após a espera
+  FALHA_DEFINITIVA --> PENDENTE: INT.TAREFA.REPROCESSAR (equipe)
+  PENDENTE --> CANCELADA: INT.TAREFA.CANCELAR (equipe)
+  FALHA_REPROCESSAVEL --> CANCELADA: INT.TAREFA.CANCELAR (equipe)
+  CONCLUIDA --> [*]
+  CANCELADA --> [*]
+```
+
+| Estado | Significado | Quem muda |
+|---|---|---|
+| PENDENTE | pode ser reservada a partir de `disponivel_em` | criação; reserva vencida; reprocessamento |
+| EM_EXECUCAO | reservada por um cliente até `reservada_ate` | `INT.TAREFA.RESERVAR` |
+| CONCLUIDA | efeito feito e resultado gravado | `INT.TAREFA.CONCLUIR` |
+| FALHA_REPROCESSAVEL | erro temporário; volta à fila depois de uma espera que cresce a cada tentativa | `INT.TAREFA.CONCLUIR` |
+| FALHA_DEFINITIVA | erro que repetir não resolve, ou `max_tentativas` atingido; aparece no painel técnico | `INT.TAREFA.CONCLUIR` ou a reserva vencida da última tentativa |
+| CANCELADA | a equipe desistiu da tarefa | `INT.TAREFA.CANCELAR` |
+
+**Reserva sem disputa.** A reserva é um batch em que cada tarefa candidata recebe um `UPDATE … WHERE id = ? AND versao = ? AND estado IN ('PENDENTE', 'FALHA_REPROCESSAVEL') AND disponivel_em <= ?`, mais a linha da tentativa em `int_tentativas`. Uma tarefa que outro ciclo reservou antes não muda (0 linhas), e o Worker não a devolve. Com reserva vencida (`reservada_ate` no passado e estado EM_EXECUCAO), a tentativa fica com resultado RESERVA_VENCIDA e a tarefa volta a PENDENTE, exceto no envio de e-mail (seção 7).
+
+**Conclusão idempotente.** `INT.TAREFA.CONCLUIR` só vale para a tarefa em EM_EXECUCAO com a versão da reserva. Uma resposta atrasada de uma reserva vencida é recusada, e o efeito no Google é conferido pela próxima tentativa, que acha o resultado já feito (seção 4).
+
+**O efeito no módulo vem na conclusão.** Quando a tarefa conclui, o mesmo batch grava o resultado no módulo dono: o ID do arquivo em `doc_documentos`, o ID da pasta em `doc_pastas`, `ENVIADA` em `int_mensagens`. Assim a tela nunca mostra "arquivo no Drive" antes de o adaptador confirmar.
+
+## 4. Tipos de tarefa e idempotência
+
+Cada tipo declara em `int_tipos_tarefa.idempotencia` como o adaptador evita repetir o efeito. A chave é sempre o `id` da tarefa, que o adaptador grava no próprio objeto do Google quando o Google permite.
+
+| Tipo | O que faz | Como repetir não duplica | Tentativas |
+|---|---|---|---|
+| `DRIVE.PASTA.CRIAR` | cria pasta dentro de pasta conhecida | antes de criar, procura na pasta de destino uma pasta com a propriedade `gradipTarefa` igual ao id da tarefa | 5 |
+| `DRIVE.ARQUIVO.ENVIAR` | copia arquivo da área temporária para o Drive | arquivo criado com `gradipTarefa`; repetição devolve o existente; SHA-256 conferido depois de gravar | 5 |
+| `DRIVE.ARQUIVO.MOVER` | move arquivo (moveTo), mantendo o ID | se já está na pasta de destino, conclui sem mover | 5 |
+| `GMAIL.MENSAGEM.ENVIAR` | envia uma mensagem de `int_mensagens` | o Gmail não aceita chave de idempotência: o adaptador marca ENVIANDO e ENVIADA nas propriedades do script, por id de mensagem, antes e depois do envio; sem confirmação, vira ENVIO_INCERTO e só a equipe decide reenviar (INT-R05) | 3 |
+| `DOCS.DOCUMENTO.GERAR` | gera documento a partir de modelo | documento criado com `gradipTarefa`; repetição devolve o existente | 3 |
+| `AUD.ANCORA.EXPORTAR` | grava fora do banco o hash mais recente da auditoria | uma linha por número de evento; repetição não acrescenta | 5 |
+| `DRIVE.CONFERENCIA.EXECUTAR` | confere uma página de pastas e arquivos registrados | só lê | 3 |
+
+Além disso, `int_tarefas.chave_deduplicacao` é única: a mesma intenção (por exemplo, mover o documento X para a pasta Y) não gera duas tarefas, mesmo que a operação de negócio seja repetida.
+
+Um tipo novo entra por linha, numa migration de dados de referência, junto com a versão do adaptador que sabe executá-lo ([EXTENSIBILIDADE.md](EXTENSIBILIDADE.md), seção 3).
+
+## 5. Referências estáveis a arquivos e pastas
+
+- O ID do Drive (`doc_documentos.drive_arquivo_id`, `doc_pastas.drive_pasta_id`) é a referência estável: não muda quando o arquivo é movido com moveTo, que é como o legado já leva os documentos da colação à pasta do aluno. É dado operacional N1: nunca vai ao Git nem ao navegador.
+- A plataforma nunca renomeia, sobrescreve nem manda arquivo à lixeira (INT-R06, DOC-R04). Substituir um documento é registrar outro que aponta o anterior (`substitui_documento_id`).
+- Pastas: uma por pessoa, compartilhada entre colações (DIP-R03, índice `doc_pastas_pessoa`), e uma provisória por pedido enquanto a pessoa não está confirmada (finalidade PROVISORIA_PEDIDO). As pastas raiz do ambiente são registradas com finalidade RAIZ; os seus IDs reais ficam na configuração do ambiente, como hoje ficam no ID_INDEX, e não no repositório.
+- Os nomes seguem os padrões do legado, que podem conter nome e Nº USP (N2): a subpasta do protocolo da colação "`<protocolo> · <8 primeiros do Protocolo ID>`" (decisão de 11/11/2026) e os arquivos "`<Tipo> - <nome> - <AAAAS> - <protocolo> - v<n>.<ext>`".
+
+## 6. Arquivos enviados pela página
+
+O aluno envia RG e certidão (N3); a equipe envia histórico e outros documentos. O Worker confere formato pelo conteúdo, tamanho e quantidade e calcula o SHA-256 (DOC-R01); quem grava no Drive é o adaptador. O intervalo entre um e outro é a decisão DP-08.
+
+| Opção | Caminho do arquivo | Prós | Contras |
+|---|---|---|---|
+| (a) R2 com expiração curta | página → Worker → R2 → adaptador → Drive | simples; o Worker confere tudo antes de aceitar | documento N3 fica algumas horas na Cloudflare (entra em DP-17) |
+| (b) partes no D1 | página → Worker → linhas do D1 → adaptador → Drive | nenhum produto novo | 2 MB por linha; o Time Travel guarda por 7 ou 30 dias o que foi apagado; aumenta escrita e tamanho |
+| (c) direto ao adaptador | página → adaptador → Drive, com bilhete de uso único emitido pelo Worker | documento nunca fica na Cloudflare | depende de o Apps Script aceitar o envio (tamanho, tempo, CORS); a conferência de conteúdo passa para o adaptador, com o SHA-256 devolvido ao Worker |
+
+Recomendação (DP-08): (c), com ensaio no pacote P3 usando arquivos fictícios; (a) se o ensaio reprovar; (b) não. Em qualquer opção, o registro passa por `AGUARDANDO_TRANSFERENCIA` → `NO_DRIVE` (ou `FALHA_TRANSFERENCIA`), e `armazenamento_temporario_ref` guarda a referência da área ou do bilhete. Na opção (c), o tipo `DRIVE.ARQUIVO.ENVIAR` muda de descrição numa migration de dados de referência, porque o arquivo não vem de área temporária.
+
+## 7. E-mail
+
+- Cada mensagem é uma linha de `int_mensagens` com os destinatários em `int_mensagem_destinatarios`; o módulo que pediu liga a mensagem ao seu registro (`sol_notificacoes` para pedidos, `dip_comunicacoes` para o processo de diploma). Isso substitui as colunas "E-mail Enviado" e a reserva "ENVIANDO…" do legado.
+- E-mail ao aluno sai como "não responder", e nenhum e-mail automático vai à caixa do Serviço (INT-R02).
+- Falha no recibo não cancela o protocolo: vira evento (INT-R03). O aluno pode pedir reenvio no máximo a cada 2 minutos, ao e-mail da sessão (INT-R04).
+- Envio sem confirmação (reserva vencida durante o envio) vira ENVIO_INCERTO. Nunca há reenvio automático de e-mail: um e-mail em dobro ao aluno é pior do que um atraso, e só a equipe decide reenviar (INT-R05).
+- O corpo e o assunto podem ser apagados depois do prazo de guarda, mantendo a linha (DP-11).
+
+## 8. Reconciliação
+
+Rotina agendada no Worker (`INT.RECONCILIACAO.EXECUTAR`), uma vez por dia, fora do horário de uso:
+
+1. Cria tarefas `DRIVE.CONFERENCIA.EXECUTAR` com páginas de pastas e documentos registrados como `NO_DRIVE`, priorizando os recentes e os de processos em andamento.
+2. O adaptador confere cada item (existe, fora da lixeira, na pasta esperada) e devolve as diferenças.
+3. O Worker registra cada diferença em `int_divergencias` (por exemplo ARQUIVO_AUSENTE, PASTA_FORA_DO_LUGAR) e muda o registro para `INDISPONIVEL`, sem apagar nada. Divergência já aberta para a mesma entidade não é registrada de novo.
+4. Também viram divergência: mensagem em ENVIO_INCERTO há mais de um dia, tarefa em FALHA_DEFINITIVA, marca da unidade de trabalho que sobrou (`sis_execucoes_em_curso` com mais de alguns minutos) e referência polimórfica (`entidade_tabela`, `entidade_id`) que não aponta para registro existente ([MODELO_LOGICO.md](MODELO_LOGICO.md), seção 2.9).
+5. A equipe resolve pela tela (`INT.DIVERGENCIA.RESOLVER`), com registro do que foi feito.
+
+A reconciliação não corrige nada sozinha. Ela generaliza o diagnóstico do legado (pedidos parados há mais de 15 minutos, conferência depois de gravar).
+
+## 9. Limites e cotas do Apps Script
+
+O Google publica cotas por tipo de conta. As que importam para o adaptador, como registradas no legado: tempo total diário de execução por gatilhos de 90 minutos em conta de consumidor e de 6 horas em conta Workspace; a política da conta institucional que vai executar o adaptador **não foi confirmada**. Também há limite de tempo por execução e cota diária de destinatários de e-mail, que precisam ser conferidos na documentação vigente do Google no pacote P3.
+
+Consequência para o desenho: um gatilho a cada minuto que gaste 3 segundos por execução consome 72 minutos por dia, perto do limite de uma conta de consumidor. Por isso a frequência é parâmetro do adaptador, medido no pacote P3 com a conta real de execução; as alternativas são intervalo maior quando a fila está vazia e intervalo curto só no horário de trabalho. Se a cota acabar, as tarefas esperam, nada se perde, e o painel técnico mostra a fila crescendo (RI-10).
+
+## 10. Segurança das integrações
+
+- O Worker não guarda credencial do Google; o adaptador não guarda credencial da Cloudflare (seção 2).
+- `payload_json` não leva segredo; leva IDs do Drive e nomes de arquivo, que podem conter dado pessoal, e por isso tem prazo de guarda (DP-11).
+- `erro_mensagem` não leva dado pessoal nem ID completo; a pilha do erro fica no log do Worker ou do Apps Script, fora do banco (separação da [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 7.2).
+- A conta de execução de cada ambiente é configuração do ambiente (`int_clientes.conta_execucao`), nunca valor no Git.
+- Homologação e produção têm adaptadores, contas e pastas diferentes; o adaptador de homologação nunca recebe tarefa de produção, porque cada Worker só conhece o seu banco.
+
+## 11. Planilhas durante a transição
+
+Enquanto um módulo não vira de vez, ferramentas do legado podem continuar lendo a planilha dele (por exemplo, o Painel dos servidores e o gerenciador da Exclusão leem a planilha A–T por posição). Nesse período, o módulo pode pedir ao adaptador uma cópia de cada registro novo na planilha, sempre só de escrita da plataforma para a planilha, nunca de volta. O tipo de tarefa dessa cópia (acrescentar linha com a chave do registro numa coluna, para que repetir não duplique) é definido no pacote P5, módulo a módulo, porque o formato de cada planilha é diferente ([ESTRATEGIA_MIGRACAO_LEGADO.md](ESTRATEGIA_MIGRACAO_LEGADO.md), seção 6).
+
+## 12. Recuperação
+
+| Situação | O que acontece | O que fazer |
+|---|---|---|
+| Adaptador parado | tarefas ficam PENDENTE; nada se perde | corrigir e religar; a fila anda sozinha |
+| Worker fora do ar | o adaptador não consegue reservar nem concluir | o adaptador tenta no próximo ciclo; a reserva vencida devolve a tarefa à fila |
+| Efeito feito, conclusão perdida | a reserva vence; a próxima tentativa acha o efeito pelo id da tarefa e conclui | nada, exceto e-mail, que fica ENVIO_INCERTO para a equipe |
+| Arquivo apagado ou movido à mão no Drive | a reconciliação registra divergência e marca INDISPONIVEL | a equipe decide: recuperar da lixeira do Drive, pedir novo envio ou registrar a perda |
+| Banco restaurado pelo Time Travel | o Drive não volta junto: pode haver arquivo ou pasta criado depois do ponto restaurado, sem registro no banco | a propriedade `gradipTarefa` do objeto leva à tarefa; a reconciliação das pastas provisórias lista o que não tem registro, e a equipe decide caso a caso (RI-09) |

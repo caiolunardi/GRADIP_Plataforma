@@ -1,0 +1,304 @@
+# Riscos, lacunas e decisões pendentes
+
+> **Estado: PROPOSTO (rodada 1, 12/11/2026).** Este documento atende ao entregável 18 do mandato (riscos, dependências e decisões pendentes) e à seção F do relatório final. A numeração é estável: DP-*nn* e L-*nn* são citados no DDL e nos outros documentos, e a ferramenta de conferência recusa um número citado que não esteja definido aqui. Número retirado nunca é reaproveitado.
+
+## 1. Como ler
+
+| Prefixo | O que é | Quem resolve |
+|---|---|---|
+| DP | Decisão pendente: a proposta tem uma recomendação, mas a escolha muda regra, custódia, custo ou o que o aluno vê, e por isso não é do arquiteto | o responsável; quando indicado, a instituição |
+| L | Lacuna: informação que o levantamento não conseguiu obter (código fora do repositório, valor real nunca visto) | levantamento com o responsável ou leitura da fonte |
+| RI | Risco técnico ou de projeto, com a mitigação proposta | a equipe do projeto, nos pacotes do [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md) |
+
+"Bloqueia" diz até quando a decisão precisa sair. Uma decisão que bloqueia o pacote P1 precisa sair antes da primeira migration; uma que bloqueia o pacote P6 pode esperar até a preparação da produção. Nenhuma decisão foi tomada por esta proposta: onde o DDL já segue a recomendação, isso está dito, e mudar de ideia custa o que o item "Se não" da ficha descreve.
+
+## 2. Decisões pendentes
+
+### 2.1 Resumo
+
+| ID | Decisão | Recomendação | Quem decide | Bloqueia |
+|---|---|---|---|---|
+| DP-01 | Como mudanças do banco entram no repositório | PR com revisão independente para `docs/banco/` e `migrations/` | responsável | P1 |
+| DP-02 | Contas de setor podem ter perfil? | só LEITOR; alteração só com conta pessoal | responsável | P3 |
+| DP-03 | Nome social | incluir por expansão quando a regra de uso existir | responsável e instituição | P4 (Pessoas) |
+| DP-04 | Forma neutra de concordância nos documentos | decidir com quem assina os documentos; o banco já aceita | responsável e instituição | P4 (Diplomas) |
+| DP-05 | Prefixos de protocolo dos outros tipos | definir antes de cada tipo entrar | responsável | P4 de cada tipo |
+| DP-06 | Pedido com identificação pendente nos outros tipos | aceitar, como na colação | responsável | P4 de cada tipo |
+| DP-07 | Forma canônica do código de habilitação | 4 dígitos do Júpiter | responsável | P2 |
+| DP-08 | Onde o arquivo espera antes de chegar ao Drive | envio direto ao adaptador; R2 se o ensaio reprovar | responsável e instituição | P4 (Colação) |
+| DP-09 | Selo encadeado e âncora externa da auditoria | adotar os dois | responsável | P3 |
+| DP-10 | Registro de navegação e de termos de busca | navegação curta e sem termos de busca | responsável e instituição | P3 |
+| DP-11 | Base legal e prazos de guarda | levantar com a instituição; nada é apagado até lá | instituição | P6 |
+| DP-12 | Planilhas de auditoria do legado | arquivar no Drive, sem importar | responsável | P5 |
+| DP-13 | Grades de semestres anteriores | indexar; importar só se a página pública precisar | responsável | P5 (Grade) |
+| DP-14 | Critério único de pendência | adotar `requer_acao_equipe` | responsável | P4 |
+| DP-15 | Data de conclusão depois de reabrir | mostrar a conclusão vigente e guardar todas | responsável e Serviço de Graduação | P4 (Habilitações) |
+| DP-16 | Plano Free ou Paid da Cloudflare | decidir pelas medições dos pacotes P1 e P2 | responsável e instituição | P6 |
+| DP-17 | Jurisdição e local dos dados | validar com a instituição antes de criar o banco de produção | instituição | P6 |
+| DP-18 | Banco separado para ensaiar a migração | sim, separado da homologação | responsável e instituição | P5 |
+| DP-19 | Encaminhar a colação na mesma transação da identificação | sim | responsável | P4 (Colação) |
+| DP-20 | Mais de um conjunto ATIVO por habilitação e currículo | não | responsável | P4 (Regras) |
+| DP-21 | Valores pessoais na auditoria de alterações | nunca N3 nem identificação do aluno; demais N2 com prazo próprio | responsável e instituição | P3 |
+| DP-22 | Um vínculo ativo por pessoa e tipo | manter a unicidade | responsável | P2 |
+| DP-23 | E-mail repetido entre pessoas e troca de e-mail | um endereço, uma pessoa; repetição vira divergência da migração | responsável | P2 |
+| DP-24 | Reenviar a grade para um semestre em preenchimento | manter o preenchimento das disciplinas que continuam | responsável e secretarias | P4 (Grade) |
+| DP-25 | Cópia de segurança fora da Cloudflare | diária, no Drive institucional, gerada pelo Worker e entregue ao adaptador | responsável e instituição | P6 |
+
+### 2.2 Fichas
+
+#### DP-01 Governança das mudanças do banco
+
+- **Contexto.** A decisão D-002 do repositório da plataforma permite código direto na main, sem PR obrigatório. Isso serviu ao protótipo visual, que não guarda dados. Um erro de migration, ao contrário, pode corromper dado real e só se desfaz com restauração do banco inteiro (risco RI-09).
+- **Recomendação.** Emenda à D-002: tudo o que muda `docs/banco/` ou `migrations/` entra por PR, com revisão independente (outra sessão ou outro agente, como no legado) e ok explícito do responsável antes do merge. O resto do repositório segue a D-002. Detalhes em [GOVERNANCA.md](GOVERNANCA.md) e [ADR-B008](adr/ADR-B008-governanca-por-pr-para-o-banco.md).
+- **Se aprovada.** Cada mudança do banco tem uma segunda leitura e um registro; o custo é um dia a mais por mudança.
+- **Se não.** O fluxo fica mais rápido, mas a auditoria independente do mandato vale só para esta rodada, e uma migration pode chegar à homologação sem que ninguém além do autor a leia.
+- **Observação.** Parecer de IA não é aprovação humana. Com um único mantenedor, a trava humana é o ok do responsável no PR (risco RI-12).
+
+#### DP-02 Contas de setor
+
+- **Contexto.** A planilha SERVIDORES do legado tem linhas com TIPO = SETOR: contas institucionais de um setor, não de uma pessoa. A proposta permite que `ace_identidades` aponte uma unidade em vez de uma pessoa, e que `ace_atribuicoes` dê perfil a essa unidade.
+- **Recomendação.** Conta de setor pode, no máximo, ter perfil LEITOR. Toda alteração exige conta pessoal, para que a auditoria diga quem agiu.
+- **Se aprovada.** O serviço do Worker recusa operação de alteração vinda de identidade de unidade (teste no pacote P3). O esquema não muda.
+- **Se não.** A auditoria registra a conta do setor como autora, e descobrir a pessoa passa a depender de informação fora do sistema.
+
+#### DP-03 Nome social
+
+- **Contexto.** O legado não tem nome social. A simulação [91_pes_nome_social_simulacao.sql](ddl/simulacao/91_pes_nome_social_simulacao.sql) mostra que ele entra como coluna opcional de `pes_pessoas`, por expansão, sem reconstruir tabela (cenário C8c).
+- **Recomendação.** Não incluir agora. Incluir quando houver a regra de uso: em quais telas, avisos e documentos o nome social substitui ou acompanha o nome civil, e quem pode ver o nome civil. A regra é administrativa e não pode ser inventada (princípio P11).
+- **Se aprovada.** A inclusão custa uma migration de expansão e a revisão dos documentos gerados.
+- **Se incluir já, sem regra.** Fica uma coluna que nenhum processo sabe usar, e o primeiro uso real exige a mesma decisão de qualquer forma.
+
+#### DP-04 Forma neutra de concordância
+
+- **Contexto.** O legado guarda M ou F (coluna M / F dos docentes e da aba Diplomas) para concordar ofícios e certificados, inclusive o cargo de quem assina (DIP-R09). A proposta já usa a tabela de referência `pes_generos_gramaticais`, de modo que uma forma neutra entra por linha nova.
+- **Recomendação.** Decidir com quem responde pelos documentos oficiais se existe forma neutra aceita nos modelos. O banco não precisa mudar.
+- **Se aprovada.** Uma linha nova e a revisão dos modelos de documento no Google Docs.
+- **Se não.** Fica como no legado.
+
+#### DP-05 Prefixos de protocolo
+
+- **Contexto.** Só a colação tem número de protocolo (PCG-AAAAS-NNNNN, COL-R01). Os demais tipos são identificados no legado pela linha da planilha ou por um Registro ID. Na proposta, `sol_tipos.prefixo_protocolo` NULL significa tipo sem número legível, identificado só pelo UUID.
+- **Recomendação.** Definir, antes de cada tipo entrar na plataforma, se ele terá protocolo e qual prefixo de três letras. Um número legível ajuda o atendimento por e-mail e por telefone.
+- **Se aprovada.** Uma linha em `sol_tipos` e nenhuma mudança de tabela; o número segue a [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 5.
+- **Se não.** O aluno recebe um código longo e o atendimento depende do e-mail.
+
+#### DP-06 Identificação pendente nos outros tipos
+
+- **Contexto.** Na colação 2.0 a falta de cadastro não impede protocolar no prazo (PCG-DEC-007, SOL-R02). Os formulários de exclusão, trancamentos e habilitação aceitam qualquer conta @usp.br sem conferir o cadastro, e a equipe confere no Júpiter. O seed da proposta marca `aceita_identificacao_pendente = 1` em todos os tipos, que é o comportamento atual do legado.
+- **Recomendação.** Aceitar com identificação pendente em todos os tipos, para que um problema de cadastro nunca faça o aluno perder o prazo. A fila de identificação do módulo Pessoas resolve depois, como na colação.
+- **Se aprovada.** Os outros tipos herdam a fila e as decisões de `sol_decisoes_identificacao` sem tabela nova.
+- **Se não.** O tipo que recusar exige cadastro confirmado antes do prazo, e o Serviço precisa de um caminho de exceção para quem não estiver cadastrado.
+
+#### DP-07 Código de habilitação
+
+- **Contexto.** A análise de histórico do Gerenciador de Diplomas usa `0`, `100` e `200`; a Estrutura Curricular usa o código de 4 dígitos do Júpiter, dentro do código de currículo de 12 dígitos (EC-R12). A proposta guarda `ins_habilitacoes.codigo_jupiter` normalizado com 4 dígitos (L-07).
+- **Recomendação.** Adotar os 4 dígitos como forma canônica e registrar as outras formas em `mig_equivalencias` para a migração e para a leitura dos PDFs de histórico.
+- **Se aprovada.** Nada muda no DDL.
+- **Se não.** A coluna passa a aceitar as duas formas, e toda comparação precisa normalizar, o que é a fonte do erro que se quer evitar.
+
+#### DP-08 Área temporária dos arquivos enviados
+
+- **Contexto.** O aluno envia RG e certidão (N3) pela página. O Worker confere formato pelo conteúdo, tamanho e SHA-256 (DOC-R01), mas quem grava no Drive é o adaptador. Entre um e outro o arquivo precisa esperar em algum lugar. Opções: (a) bucket R2 da Cloudflare com expiração curta; (b) partes do arquivo em linhas do D1 (limite de 2 MB por linha); (c) a página envia o arquivo direto ao adaptador com um bilhete de uso único emitido pelo Worker, e o adaptador devolve o SHA-256 ao Worker.
+- **Recomendação.** (c), porque o documento civil nunca fica guardado na Cloudflare, que é a mesma fronteira de custódia do legado. (b) não é recomendada: o Time Travel guarda por 7 ou 30 dias o que foi apagado, e o volume de escrita cresce. (a) fica como alternativa se o ensaio mostrar que o Apps Script não aguenta o envio direto (tamanho, tempo de execução, CORS). O ensaio é do pacote P3, com arquivos fictícios.
+- **Se aprovada.** `doc_documentos.armazenamento_temporario_ref` guarda o bilhete; o tipo de tarefa `DRIVE.ARQUIVO.ENVIAR` muda de descrição numa migration de dados de referência ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 6).
+- **Se (a).** A custódia temporária na Cloudflare entra na decisão DP-17.
+
+#### DP-09 Selo encadeado e âncora externa
+
+- **Contexto.** O legado sela a auditoria do Painel dos servidores e das Habilitações com SHA-256 encadeado (AUD-R03). No D1, quem tem acesso à conta pode editar o banco ou restaurá-lo a um minuto anterior; a corrente do selo, sozinha, não denuncia uma reescrita completa.
+- **Recomendação.** Adotar o selo (rotina agendada no Worker) e a âncora: uma vez por dia o hash mais recente é copiado para uma planilha da conta institucional (tarefa `AUD.ANCORA.EXPORTAR`).
+- **Se aprovada.** Uma rotina agendada e uma tarefa por dia. A âncora não impede a reescrita, mas a torna detectável.
+- **Se não.** As tabelas `aud_selos` e `aud_ancoras` não são criadas, e a integridade da auditoria depende só do controle de acesso à conta da Cloudflare.
+
+#### DP-10 Navegação e termos de busca
+
+- **Contexto.** A auditoria do legado registra navegação e termos de busca ("tudo é registrado", AUD-R06). Termo de busca pode conter nome ou Nº USP de outra pessoa.
+- **Recomendação.** Registrar navegação em `aud_navegacao`, sem selo e com prazo curto, e não guardar o texto da busca: o evento de `PES.PESSOA.BUSCAR` registra que houve busca e quantos resultados vieram. A abertura da ficha já é auditada (`le_dado_restrito = 1`).
+- **Se aprovada.** Menos dado pessoal guardado, com a mesma capacidade de saber quem abriu qual ficha.
+- **Se mantiver o legado.** `detalhe_json` passa a guardar o termo, e o prazo de guarda desse campo entra em DP-11.
+
+#### DP-11 Base legal e prazos de guarda
+
+- **Contexto.** Nenhuma fonte institucional sobre base legal ou temporalidade foi encontrada no legado, que marca tudo como "A VALIDAR INSTITUCIONALMENTE" (L-05). A proposta não inventa prazo (princípio P13): toda tabela tem `@retencao`, e as que dependem de prazo dizem isso.
+- **Recomendação.** Levantar com a instituição a tabela de temporalidade aplicável aos documentos e registros de graduação e ao dado pessoal de cada classe. Até a resposta, nada é apagado automaticamente (AUD-R07), e as operações de expurgo ficam desativadas (`AUD.EXPURGO.EXECUTAR` com `ativa = 0`).
+- **Se aprovada.** Os prazos entram como dados de referência e as rotinas de expurgo são ligadas por migration.
+- **Sem resposta.** O banco cresce sem expurgo. O volume não é problema (MODELO_LOGICO, seção 7), mas a guarda indefinida de dado pessoal é, e a produção não deveria começar sem ao menos os prazos do dado N3.
+
+#### DP-12 Planilhas de auditoria do legado
+
+- **Contexto.** AUDITORIA_PAINEL_SERVIDORES, AUDITORIA_ABERTURA_HABILITACOES e as auditorias das grades por semestre têm modelo próprio e selo encadeado próprio.
+- **Recomendação.** Arquivar as planilhas no Drive como estão, só leitura, com o SHA-256 da exportação registrado num lote de diagnóstico (`mig_lotes`). Não importar para `aud_eventos`: o modelo é outro, e a importação quebraria a conferência da corrente original.
+- **Se aprovada.** A plataforma começa uma corrente nova; `gh_grades.auditoria_legado_drive_id` aponta a planilha do semestre arquivado.
+- **Se importar.** É preciso mapear dois modelos de evento e aceitar que o selo importado não confere com o original.
+
+#### DP-13 Grades de semestres anteriores
+
+- **Contexto.** As grades encerradas são cópias da planilha das secretarias, listadas no índice INDEX_GRADE_HORARIA_VERSOES_ANTERIORES e abertas pela página pública.
+- **Recomendação.** Indexar: `gh_grades` com situação ENCERRADA e a referência da cópia arquivada, sem importar as linhas. Importar só se a página pública da plataforma precisar mostrar grades antigas pelo banco.
+- **Se aprovada.** A migração da grade fica pequena; o semestre corrente é o único carregado linha a linha.
+- **Se importar.** Cada grade antiga passa pelo ensaio e pela reconciliação, com o risco de cabeçalhos que mudaram ao longo dos anos.
+
+#### DP-14 Critério único de pendência
+
+- **Contexto.** O Painel dos servidores conta pendências lendo sete planilhas por posição, com critérios próprios que divergem dos formulários (achado de 21/10/2026 do legado; L-06; HAB-R01).
+- **Recomendação.** Pendência é estado com `requer_acao_equipe = 1` (SOL-R07), igual para todos os tipos, calculada pela visão `sol_vw_pendencias`.
+- **Se aprovada.** Os números do painel novo podem diferir dos do painel antigo durante a transição. A diferença é esperada e precisa ser explicada à equipe.
+- **Se não.** Cada tipo precisa do seu critério em código, e a divergência do legado continua.
+
+#### DP-15 Data de conclusão depois de reabrir
+
+- **Contexto.** No Trancamento total, reabrir apaga a Data de Conclusão (TRT-R02). Nas Habilitações 2.0, concluir de novo mantém a data e reabrir também (DH-3 e DH-4 do legado, HAB-R05). Na plataforma, a linha do tempo (`sol_eventos`) guarda todas as conclusões, então a pergunta é só qual data a tela mostra.
+- **Recomendação.** Mostrar a data da conclusão vigente (a última) e guardar todas na linha do tempo, nos dois tipos.
+- **Se aprovada.** O Trancamento total fica como no legado; as Habilitações mudam de comportamento, e isso precisa do ok do Serviço de Graduação.
+- **Se não.** Cada tipo mantém a regra do legado, implementada no código do módulo.
+
+#### DP-16 Plano da Cloudflare
+
+- **Contexto.** O volume estimado cabe no plano gratuito (183 MB em 10 anos na medição de 11/11/2026, contra 500 MB por banco no Free). O limite que preocupa é outro: no Free, 5 milhões de linhas lidas e 100 mil escritas por dia, e acima disso as consultas falham até 00:00 UTC (21h em Brasília). O Time Travel é de 7 dias no Free e de 30 no Paid. O parecer de 11/11/2026 registrou que o plano pago não é exigido pelo volume.
+- **Recomendação.** Homologação no Free. Para a produção, decidir pelas medições dos pacotes P1 e P2 (linhas lidas por dia no cenário esperado e no de pico); critério proposto: o pico precisa ficar abaixo da metade do limite diário do plano escolhido.
+- **Se Free.** Custo zero e o risco de bloqueio diário, mitigado por índices e paginação (RI-04).
+- **Se Paid.** Custo mensal e Time Travel de 30 dias, que melhora a recuperação de erro lógico percebido tarde.
+
+#### DP-17 Jurisdição e local dos dados
+
+- **Contexto.** A jurisdição do D1 (eu, fedramp ou us) só pode ser escolhida na criação do banco e não muda depois. A documentação conferida em 12/11/2026 diz que o D1 não roda na América do Sul. O parecer de 11/11/2026 levantou a referência normativa sobre transferência internacional, que precisa de validação de quem responde pela proteção de dados na instituição.
+- **Recomendação.** Decidir com a instituição antes de criar o banco de produção. Os bancos de ensaio e de homologação usam só dados fictícios e não dependem dessa decisão.
+- **Consequência.** Errar aqui obriga a criar outro banco e migrar tudo de novo. O Workspace não é certificação de conformidade, e esta proposta não afirma conformidade de nenhuma opção.
+
+#### DP-18 Banco do ensaio da migração
+
+- **Contexto.** O ensaio da migração lê cópias das planilhas reais (MIG-R03). A homologação só recebe dado fictício.
+- **Recomendação.** Um D1 separado, criado só para o ensaio, com a mesma jurisdição da produção e apagado depois do aceite, ou um SQLite local numa máquina institucional. Nunca o banco de homologação.
+- **Se aprovada.** `mig_lotes.modo = 'ENSAIO'` grava só nesse banco. A autorização para ler as planilhas reais é pedida no pacote P5.
+- **Se não.** O ensaio teria de rodar no banco de produção, sem volta fácil.
+
+#### DP-19 Encaminhamento da colação na mesma transação
+
+- **Contexto.** No Gerenciador de Diplomas 4.1.0 o encaminhamento roda quando um administrador abre a página, sem gatilho (D15 do plano da colação, 10/11/2026), porque o Apps Script não tem transação entre planilhas. No D1, a decisão de identificação e o encaminhamento cabem no mesmo batch ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 8).
+- **Recomendação.** Encaminhar no mesmo batch da confirmação da identificação (origem AUTOMATICO), mantendo `DIP.ENCAMINHAMENTO.EXECUTAR` para reprocessar os bloqueados.
+- **Se aprovada.** O estado COL RECEBIDO dura zero tempo para quem já tem cadastro, e não existe pedido identificado esperando alguém abrir a página.
+- **Se não.** Mantém-se a D15: a origem fica ADMINISTRADOR, e a equipe precisa abrir a página para que os pedidos cheguem.
+
+#### DP-20 Mais de um conjunto ATIVO
+
+- **Contexto.** A análise de histórico escolhe o conjunto de regras pelo curso, pela habilitação e pelo estado ATIVO; com nenhum ou mais de um ATIVO, não há decisão automática (DIP-R06). A proposta não impede dois ATIVO (índice `rc_conjuntos_habilitacao` não é único).
+- **Recomendação.** No máximo um ATIVO por habilitação e currículo, imposto por índice único parcial numa migration do pacote P4 (Regras), depois de conferir na migração que os dados atuais respeitam isso.
+- **Se aprovada.** A análise nunca fica sem decisão por ambiguidade de cadastro.
+- **Se não.** Fica como no legado, e o caso "mais de um ATIVO" continua sendo tratado como CONFERIR.
+
+#### DP-21 Valores pessoais na auditoria de alterações
+
+- **Contexto.** O legado nunca copia para a auditoria o nome, o Nº USP e o e-mail do aluno (AUD-R04), e grava antes e depois do texto de observação nas Habilitações (AUD-R05, decisão de 22/10/2026).
+- **Recomendação.** Manter as duas regras; valor N3 nunca é copiado (`valor_omitido = 1`); os demais valores N2 são copiados, com o prazo de guarda que DP-11 definir para a auditoria.
+- **Se aprovada.** A auditoria responde "o que mudou" na maior parte dos campos, sem copiar identificação nem dado sensível.
+- **Se mais restrita.** Mais campos ficam só com a marca de que mudaram, e a reconstrução do histórico passa a depender da linha do tempo do módulo.
+
+#### DP-22 Um vínculo ativo por pessoa e tipo
+
+- **Contexto.** O legado guarda um ingresso por aluno. A proposta tem o índice único parcial `pes_vinculos_ativo`.
+- **Recomendação.** Manter. Retirar um índice único depois é uma migration simples; acrescentá-lo depois exige limpar os dados que o violarem.
+- **Se aprovada.** Um caso real de dois vínculos de aluno simultâneos, se aparecer, volta como decisão.
+- **Se não.** O índice deixa de ser único, e as consultas do vínculo vigente passam a precisar de critério de desempate.
+
+#### DP-23 E-mail repetido e troca de e-mail
+
+- **Contexto.** No legado há e-mail principal e secundário em colunas e repetição entre linhas. A fila de cadastro da colação permite vincular e trocar o e-mail (D7). Na proposta, o endereço é chave de `pes_emails` (PES-R02).
+- **Recomendação.** Um endereço pertence a uma pessoa. A repetição encontrada na migração vira divergência para decisão humana (MIG-R04). Na troca de e-mail, o endereço anterior continua registrado como não principal, e a decisão guarda `email_anterior`.
+- **Se aprovada.** O login Google chega a uma pessoa sem ambiguidade (ACE-R07).
+- **Se não.** O vínculo automático da conta Google à pessoa deixa de ser possível nos endereços repetidos, que passam todos por vinculação manual.
+
+#### DP-24 Reenvio da grade em preenchimento
+
+- **Contexto.** No legado, um novo envio da Estrutura para a planilha das secretarias apaga o que elas preencheram, depois de fazer cópia (GH-R06).
+- **Recomendação.** No reenvio, manter o preenchimento das linhas cuja disciplina continua (mesmo `disciplina_id`), retirar com data as que saíram e acrescentar as novas. Nada é apagado, então a cópia deixa de ser necessária.
+- **Se aprovada.** As secretarias não refazem trabalho; o comportamento muda e precisa ser combinado com elas.
+- **Se não.** O reenvio encerra as linhas e recomeça, como no legado.
+
+#### DP-25 Cópia de segurança fora da Cloudflare
+
+- **Contexto.** O Time Travel e a exportação ficam dentro da mesma conta da Cloudflare. Um problema na conta (bloqueio, exclusão, erro de quem administra) não é coberto por eles ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 11). O parecer de 11/11/2026 sugeriu um projeto Apps Script à parte para a cópia noturna.
+- **Recomendação.** Cópia diária no Drive institucional, gerada pelo Worker em páginas e entregue ao adaptador como tarefa, de modo que nenhum token da Cloudflare fique guardado no Google. Alternativa: o projeto à parte chama a API de exportação com um token da Cloudflare guardado nas propriedades do script.
+- **Se aprovada.** Perda máxima de 24 horas em desastre de conta; ensaio trimestral de restauração em banco de homologação.
+- **Se a alternativa.** Menos código no Worker, mas um token com poder de leitura do banco inteiro fica guardado fora da Cloudflare.
+
+## 3. Lacunas
+
+| ID | Lacuna | Onde aparece | Efeito no modelo | Como resolver | Bloqueia |
+|---|---|---|---|---|---|
+| L-01 | Gerenciadores fora do repositório: Exclusão, Trancamento parcial, BUSP e Intercambistas (os formulários de BUSP e Intercambistas também) | `20_exc.sql`, `21_trp.sql` | Estados depois de "pendente" e regras do gerenciador desconhecidos; EXC e TRP têm estados mínimos; BUSP e Intercambistas não têm módulo e ficam como serviços com endereço externo (`ins_servicos.endereco_externo`) | levantar com o responsável o código ou o procedimento real antes do pacote P4 de cada tipo | P4 (EXC, TRP) |
+| L-02 | Formulário de colação legado fora do Git (só arquivos entregues) | `24_col.sql` | O formato antigo da aba Diplomas é conhecido pelos documentos, não pelo código | a migração lê a aba Diplomas, que está documentada; conferir no diagnóstico do pacote P5 | P5 |
+| L-03 | Títulos reais das colunas da aba "2021 - 2022" das Habilitações | `23_hab.sql` | A migração não tem o mapeamento dessa aba | diagnóstico do pacote P5 (só leitura) | P5 |
+| L-04 | Valores reais dos tipos de arquivo da aba INFOS do Gerenciador de Diplomas | `07_doc.sql` | `doc_tipos` só tem os tipos vistos no código (RG, CERTIDAO, HISTORICO_ESCOLAR) | ler a aba no diagnóstico e acrescentar por linha | P5 |
+| L-05 | Base legal e prazos de guarda sem fonte institucional | todo `@retencao` | Ver DP-11 | DP-11 | P6 |
+| L-06 | Contadores de pendência do Painel por posição e com critérios próprios | `40_mig.sql`, `08_sol.sql` | Os números do legado não são reproduzíveis por um critério único | DP-14 | P4 |
+| L-07 | Formatos divergentes do código de habilitação (`0`, `100`, `200` contra `0100`) | `02_ins.sql` | Ver DP-07 | DP-07 | P2 |
+| L-08 | O Painel dos servidores 1.4 (no main) abre a planilha da Exclusão pela chave EXCLUSAO_DISCIPLINAS, mas a documentação do legado ainda descreve um ID próprio no código, e não se sabe qual versão está publicada | inventário | Até a conferência, não há garantia de que o Painel e o formulário leem a mesma planilha, nem de que a contagem de pendências da Exclusão vem da planilha que será migrada | conferir a versão publicada e o ID_INDEX no diagnóstico do pacote P5 | P5 |
+| L-09 | O PERIODOS.csv fictício do legado chama a coluna B de "Observação"; o código a lê como link | inventário | Nenhum no esquema; risco de mapeamento errado na migração | conferir na planilha real no pacote P5 | P5 |
+| L-10 | Auditoria completa do Gerenciador de Diplomas no modelo comum não confirmada | `25_dip.sql` | Não se sabe se há eventos do Diplomas para arquivar além da ANALISE_HISTORICO | conferir no repositório legado e com o responsável | P5 |
+| L-11 | Documentação da linha de base 3.x do Diplomas (PR #29 do legado) não incorporada | inventário | O contrato do módulo de histórico foi lido do código, não de documento revisado | ler o PR no levantamento do pacote P4 (Diplomas) | P4 (Diplomas) |
+| L-12 | Formatos de `ruleset_id` e `estrutura_curricular` nas Regras Curriculares | `11_rc.sql` | `rc_conjuntos.id` preserva o texto do legado; `curriculo_codigo` é conferido na migração | diagnóstico do pacote P5 | P5 |
+| L-13 | Domínios de `origem_registro`, `status_aceitos` e `unidade` nas Regras e na base DISCIPLINAS | `10_ec.sql`, `11_rc.sql` | Colunas com CHECK aberto até os valores reais serem conhecidos | diagnóstico do pacote P5; fechar por tabela de referência se necessário | P5 |
+| L-14 | Unidade das cargas de estágio, práticas, extensão e ATPA (horas presumidas) | `10_ec.sql` | As colunas dizem "horas", sem confirmação | conferir com o Júpiter ou com o responsável | P4 (Estrutura) |
+| L-15 | O Formulário Google original da habilitação talvez ainda esteja ligado | inventário | Pode haver respostas gravadas por fora do formulário 2.0 | conferir no Google antes do pacote P5 | P5 |
+| L-16 | O semestre da grade é lido do nome do arquivo | `30_gh.sql` | Na plataforma o semestre é chave (GH-R09); a migração precisa ler o nome uma vez e conferir | diagnóstico do pacote P5 | P5 |
+| L-17 | O autocadastro da colação legada presume o semestre de ingresso "/1" | `03_pes.sql` | Ingressos migrados com "/1" podem estar errados | divergência na migração quando a origem for o autocadastro | P5 |
+| L-18 | Formato das datas de ativação e desativação no Júpiter | `10_ec.sql` | Colunas como texto até o formato ser conhecido | conferir num arquivo de importação real, sem gravar | P4 (Estrutura) |
+| L-19 | Validade dos rótulos que o aluno vê para cada estado | `24_col.sql` | `sol_estados.rotulo_publico` reproduz o legado ("Em análise pela equipe", "Correção em conferência") | confirmar com o Serviço de Graduação | P4 |
+| L-20 | Formato das colunas de marcação da aba Diplomas (Sim ou data) | `25_dip.sql` | A migração precisa de equivalência para cada formato encontrado | diagnóstico do pacote P5 | P5 |
+| L-21 | Uso real da planilha pelas secretarias: caixa Cadastro (B), colunas T em diante, mais de uma linha por disciplina | `30_gh.sql` | `gh_linhas` tem uma linha por disciplina e colunas conhecidas; uso diferente pode exigir tabela filha | conversar com as secretarias antes do pacote P4 (Grade) | P4 (Grade) |
+
+## 4. Riscos
+
+| ID | Risco | Probabilidade | Impacto | Mitigação | Onde |
+|---|---|---|---|---|---|
+| RI-01 | O `batch()` do D1 não desfaz as instruções anteriores quando uma falha | baixa (a documentação diz que é transação, com redação ambígua) | alto: quebra AUD-R01 e a unidade de trabalho | portão G-D1-01 antes de qualquer migration | P1 |
+| RI-02 | O D1 não aceita algum recurso de SQLite que a proposta usa (índice parcial, coluna gerada, visão, gatilho, `ON CONFLICT`) | média (a página de SQL não lista esses recursos) | médio: cada um tem alternativa | portão G-D1-03; alternativas em [MODELO_LOGICO.md](MODELO_LOGICO.md), seção 2.12 | P1 |
+| RI-03 | Migration que falha no meio deixa o banco pela metade | desconhecida (não documentada) | alto | portão G-D1-02; bookmark do Time Travel antes de cada migration; uma mudança destrutiva por migration | P1 |
+| RI-04 | Uma consulta sem índice esgota as linhas lidas do dia no plano Free e a plataforma para até 21h | média sem controle; baixa com o controle | alto: tudo para, não só o módulo | planos de consulta conferidos pela ferramenta; paginação por chave; medição com `meta.rows_read`; alerta de consumo; DP-16 | P1, P2, P6 |
+| RI-05 | Legado e plataforma gravando o mesmo processo ao mesmo tempo durante a transição | alta se não houver regra | alto: duas fontes de verdade | um escritor por recurso também na transição: o módulo só recebe pedidos novos depois da virada, e a cópia para a planilha é só leitura ([ESTRATEGIA_MIGRACAO_LEGADO.md](ESTRATEGIA_MIGRACAO_LEGADO.md)) | P5 |
+| RI-06 | Qualidade dos dados do legado (e-mail e Nº USP repetidos, cabeçalhos com grafias diferentes, linhas sem Registro ID) gera muitas divergências | alta | médio: atraso, não perda | diagnóstico cedo, equivalências revisadas, decisão humana por divergência (MIG-R04) | P5 |
+| RI-07 | Regras dos gerenciadores fora do repositório modeladas errado | média | médio | estados mínimos e levantamento antes de cada tipo (L-01) | P4 |
+| RI-08 | Documento N3 guardado em infraestrutura não aprovada | baixa se DP-08 e DP-17 forem seguidas | alto | DP-08 (envio direto ao adaptador) e DP-17 | P3, P6 |
+| RI-09 | Restauração do Time Travel volta o banco inteiro, de todos os módulos | certa, por desenho do D1 | alto: corrigir um módulo desfaz o trabalho de todos | erro de um módulo se corrige por operação compensatória auditada; restauração só para desastre, com aviso à equipe; bookmark guardado | P6 |
+| RI-10 | O adaptador Apps Script fica parado ou atinge cota (tempo de execução diário, envio de e-mail) | média | médio: tarefas atrasam, nada se perde | fila com estados e reserva; painel técnico; reconciliação; cotas da conta institucional a confirmar no pacote P3 ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 9) | P3 |
+| RI-11 | Documentação e esquema divergem com o tempo | alta sem ferramenta | médio: agentes passam a decidir com base errada | `ddl.mjs conferir` e `dicionario --conferir`; checagem do esquema real contra o DDL depois de cada migration ([GOVERNANCA.md](GOVERNANCA.md), seção 5) | P1 em diante |
+| RI-12 | Mantenedor único: a aprovação humana depende de uma pessoa | certa | médio | DP-01; registro de contexto no repositório; um segundo responsável quando a instituição permitir | P0 |
+| RI-13 | Exportação do D1 bloqueia o banco enquanto roda | certa, por desenho do D1 | baixo se fora do horário de uso | cópia noturna; tempo medido no pacote P1 | P6 |
+| RI-14 | Inteiro maior que 2^53 perde precisão no JavaScript | baixa | baixo | chaves INTEGER só em sequências de log, muito abaixo do limite; o resto é TEXT | P1 |
+| RI-15 | Identidade do adaptador perante o Worker (token de identidade da conta institucional) não funciona como esperado | média | médio | ensaio no pacote P3; alternativa por HMAC com segredo nas propriedades do script, registrada no parecer de 11/11/2026 | P3 |
+| RI-16 | Agentes diferentes interpretam a mesma regra de modos diferentes | média | médio | registro de regras com ID e ficha; testes que citam o ID; guia de novo módulo | P2 em diante |
+
+## 5. Problemas do legado que a proposta trata
+
+Estes não são riscos da plataforma, mas limitações do legado que o modelo precisa resolver, e por isso entram aqui como diagnóstico (entregável 1 do mandato). As fontes estão no [INVENTARIO_LEGADO.md](INVENTARIO_LEGADO.md).
+
+| Problema no legado | Como a proposta trata |
+|---|---|
+| Sistemas conversam pelas planilhas, várias vezes por posição de coluna | chave estrangeira e contrato do módulo dono (princípios P3 e P4) |
+| Auditoria recusada antes de gravar, mas o registro final pode falhar depois (não atômico) | auditoria no mesmo batch da alteração (AUD-R01) |
+| Gravação fracionada sem desfazer (colação legada, inclusão no Diplomas, lições A2, A3a e A3b da revisão 4.0.1) | unidade de trabalho atômica e fila de tarefas para o Google |
+| Mesma pessoa em três planilhas e em cópias dentro dos pedidos | cadastro único `pes_pessoas` |
+| Pessoas IPUSP envia o cadastro inteiro ao navegador para a busca | busca no servidor (`PES.PESSOA.BUSCAR`), com auditoria de leitura restrita |
+| Leitura sem autorização no servidor na Comunidade IPUSP (hoje parte do Gerenciador de Pessoas, que ganhou autorização no servidor na 1.4, ainda não implantada) e no Gerenciador de Trancamento Total (`docs/governanca/DIAGNOSTICO_2026-10-20.md`, achado S1 e item 2; seguem restritos a "somente eu") | autorização no Worker em toda operação (ACE-R05) |
+| Upload com o mesmo nome manda o arquivo antigo à lixeira | arquivo nunca sobrescrito (princípio P10, DIP-R08) |
+| Contagem de pendências com critério diferente dos formulários | critério único (DP-14) |
+| Semestre lido do nome do arquivo | semestre como chave (GH-R09) |
+| Observação do aluno e da equipe na mesma célula | texto do aluno em `sol_textos_restritos`, nota da equipe em `sol_notas` (HAB-R07) |
+
+## 6. Pendências herdadas do legado
+
+Decisões que o legado já tinha registrado como pendentes e que tocam o modelo. As demais (texto de e-mail, aparência) não afetam o banco.
+
+| Pendência no legado | Fonte | Na proposta |
+|---|---|---|
+| Perfis do gerenciador de habilitações (decisão 1) | `docs/sistemas/abertura-habilitacoes/VERSOES_E_DECISOES.md` | perfis LEITOR e ADMINISTRADOR por linha em `ace_perfis`; outros perfis entram sem mudar tabela |
+| Reabrir limpa a data? Concluir de novo troca a data? (decisões 3 e 4) | idem | DP-15 |
+| Migração e gatilho do Registro ID (decisão 5) | idem | o ID nasce no envio (HAB-R09); a migração gera ID para linhas antigas, com linhagem |
+| Unificar o critério de pendência (decisão 6) | idem | DP-14 |
+| Critérios de relatório (decisão 9) | idem | consultas sobre `hab_pedido_habilitacoes`, sem contar texto (o relatório antigo soma mais do que o total) |
+| Base legal e retenção (decisão 10) | idem | DP-11 |
+| Títulos reais da aba "2021 - 2022" (decisão 11) | idem | L-03 |
+| Proteger colunas (decisão 12) | idem | deixa de existir: ninguém edita o banco por fora da API |
+| Reutilização de documentos de outra colação com escolha do aluno (PCG-DEC-002 e 003, PR 6 não feito) | `docs/sistemas/pedido-colacao-grau/DECISOES.md` | DOC-R03: documento reaproveitado é registro novo que aponta o anterior |
+| Divulgação dos nomes dos docentes na grade pública (o legado pede confirmar com o responsável funcional) | `docs/sistemas/grade-horaria-visual/DADOS_E_SEGURANCA.md` | GH-R08 mantém o comportamento atual; a confirmação continua pendente |
+| Etapa 2 da busca de Pessoas no servidor | `docs/sistemas/busca-alunos/` | já é o desenho da plataforma |

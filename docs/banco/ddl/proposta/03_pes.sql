@@ -53,7 +53,7 @@ CREATE TABLE pes_generos_gramaticais (
 -- @alteracao Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes.
 -- @exclusao Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04.
 CREATE TABLE pes_pessoas (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4); sozinho não identifica ninguém.
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID); sozinho não identifica ninguém.
   nome TEXT NOT NULL CHECK (length(trim(nome)) >= 1 AND length(nome) <= 500), -- N2 | Nome civil completo, como no cadastro. Limite de 500 caracteres do Gerenciador de Pessoas (PES-R05).
   nome_normalizado TEXT NOT NULL CHECK (length(nome_normalizado) <= 500 AND nome_normalizado = lower(nome_normalizado)), -- N2 | Nome em minúsculas e sem acentos, mantido pela API, para busca e para conferência de duplicidade.
   numero_usp TEXT NULL UNIQUE CHECK (numero_usp IS NULL OR (length(numero_usp) BETWEEN 1 AND 15 AND numero_usp NOT GLOB '*[^0-9]*')), -- N2 | Nº USP, só dígitos, até 15 (PES-R01). Único entre pessoas; NULL quando a pessoa não tem.
@@ -104,7 +104,7 @@ CREATE UNIQUE INDEX pes_emails_principal ON pes_emails (pessoa_id) WHERE princip
 -- @alteracao Operações PES.VINCULO.SALVAR e PES.VINCULO.ENCERRAR, auditadas.
 -- @exclusao Não; encerramento por encerrado_em.
 CREATE TABLE pes_vinculos (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
   pessoa_id TEXT NOT NULL REFERENCES pes_pessoas (id), -- N1 | Pessoa vinculada.
   tipo_codigo TEXT NOT NULL REFERENCES pes_tipos_vinculo (codigo), -- N1 | Tipo do vínculo.
   unidade_id TEXT NULL REFERENCES ins_unidades (id), -- N1 | Departamento ou setor (Setor de SERVIDORES); NULL quando não se aplica ou não é conhecido.
