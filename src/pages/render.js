@@ -7,6 +7,7 @@ import { esc } from "../ui/escape.js";
 import { renderTabs } from "../ui/tabs.js";
 import { renderDemoField } from "../ui/fields.js";
 import { renderTable } from "../ui/table.js";
+import { renderEmptyState } from "../ui/empty-state.js";
 export { esc };
 
 const link=rotaModulo;
@@ -95,7 +96,7 @@ function renderForm(m){
 function renderPeople(){
  const rows=pessoasDemo.map(p=>'<tr data-searchable="'+esc([p.nome,p.usp,p.vinculo,p.email].join(" ").toLocaleLowerCase("pt-BR"))+'"><td><button class="text-action" type="button" data-action="person" data-id="'+esc(p.id)+'">'+esc(p.nome)+'</button><small class="muted-block">'+esc(p.email)+'</small></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.vinculo)+'</td><td>'+esc(p.ingresso)+'</td><td>'+tag(p.situacao)+'</td><td><button class="btn btn-outline btn-compact" type="button" data-action="person" data-id="'+esc(p.id)+'">Ficha</button></td></tr>').join("");
  return panel("Comunidade IPUSP","Pesquisa unificada de pessoas, alunos, docentes e servidores.",'<div class="filters"><label class="field"><span>Buscar pessoa</span><input data-filter type="search" placeholder="Nome, nº USP ou vínculo..."></label><label class="field"><span>Vínculo</span><select data-filter-select><option value="">Todos os vínculos</option><option>Aluna</option><option>Docente</option><option>Servidora</option><option>Egresso</option></select></label></div>'+table(["Pessoa","Número USP","Vínculo","Ingresso","Situação","Ficha"],rows,"Pessoas da comunidade IPUSP")+
- '<p class="no-filter-results" id="no-filter-results" role="status" aria-live="polite" hidden>Nenhuma pessoa fictícia encontrada.</p>',
+ '<div class="no-filter-results" id="no-filter-results" aria-live="polite" hidden>'+renderEmptyState("no-results","Nenhuma pessoa fictícia encontrada.")+'</div>',
  button(icon("plus",17)+" Nova pessoa","demo","primary"))+
  note("Os registros são inventados para este laboratório. O futuro cadastro central só será implementado na fase do banco relacional.");
 }
@@ -107,7 +108,7 @@ function renderManager(m,state){
  if(m.id==="gerenciador-trancamento") base.push({protocolo:"DEMO-005",pessoa:"Elisa Modelo",tipo:title,situacao:"Pendente",data:"11/11/2026"});
  if(tab==="relatorios") return renderTabs(tabs,tab,m.id,metrics([["Pendentes","01","Valores fictícios"],["Concluídos","01","Valores fictícios"],["Aguardando","00","Valores fictícios"]])+panel("Resumo da operação","Exemplo de indicadores sem dados de produção.",note("A geração de relatórios permanece no Apps Script legado. Esta tela só avalia a apresentação.")));
  const rows=base.filter(p=>tab==="pendentes"?p.situacao!=="Concluído":p.situacao==="Concluído");
- if(!rows.length) rows.push({protocolo:"DEMO-006",pessoa:"Ana Exemplo",situacao:tab==="pendentes"?"Pendente":"Concluído",tipo:title,data:"10/11/2026"});
+ // Não criar linha fictícia extra para mascarar uma consulta sem registros.
  return renderTabs(tabs,tab,m.id,panel("Pedidos "+tab,"Atendimento e histórico com operações simuladas.",'<div class="filters"><label class="field"><span>Buscar por nome ou Número USP</span><input data-filter type="search" placeholder="Pesquisar pedido fictício"></label>'+button(icon("refresh-cw",17)+" Atualizar","demo","secondary")+'</div>'+
  table(["Protocolo","Pessoa","Tipo","Data","Situação","Ações"],rows.map(p=>'<tr data-searchable="'+esc([p.pessoa,p.protocolo,p.tipo].join(" ").toLocaleLowerCase("pt-BR"))+'"><td class="mono">'+esc(p.protocolo)+'</td><td>'+esc(p.pessoa)+'</td><td>'+esc(p.tipo)+'</td><td>'+esc(p.data)+'</td><td>'+tag(p.situacao)+'</td><td>'+button("Ver pedido","demo-detail","secondary")+'</td></tr>').join("")))+
  note("Ações administrativas, permissões, notificações e gravações não foram migradas."));
