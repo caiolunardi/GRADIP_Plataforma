@@ -41,3 +41,12 @@ Decisão do responsável: não implementar autenticação na etapa atual de prot
 
 ## D-014 — Reaproveitar URL existente para alunos (12/11/2026)
 **Substitui parcialmente D-012** quanto à quantidade e aos nomes dos Workers publicados: não criar terceiro Worker. Usar `gradip-plataforma-beta` (URL já publicada e testada) como Portal do Aluno, com build `--mode aluno`, e criar somente `gradip-servidores-beta` para o Portal dos Servidores, com build `--mode servidores`. Configuração canônica do aluno em `wrangler.jsonc`; do servidor em `wrangler.servidores.jsonc`. Manter único repositório/código e menu de público fixo em cada publicação. A autenticação continua diferida conforme D-013.
+
+## D-015 — Estratégia Git por risco (13/11/2026)
+**Confirmada pelo responsável:** prévias visuais e frontend estático seguem com commits diretos na `main`, verificações proporcionais e deploy manual. Banco, migrations, autenticação, autorização, APIs, integrações e dados reais exigem branch/PR, auditoria e aceite humano antes de integrar. Acesso técnico não é autorização para operação remota.
+
+## D-016 — D1 Free como referência de arquitetura, não homologação (13/11/2026)
+**Manifestação do responsável ao Claude:** concluir proposta em D1 Free e registrar comparativo Supabase/PostgreSQL. Risco Workers Free 10 ms CPU, cotas e transações a **medir no P1**. Livre/gratuito versus pago permanece **DP-16**, sem contratação, criação de banco ou migração autorizadas. Revisão independente P0 obrigatória antes de infraestrutura.
+
+## D-017 — Adoção metodológica da Norma Frontend/UX (13/11/2026)
+**Ratificação expressa** da norma [LUX no Lunaris DEV](https://github.com/caiolunardi/Context/blob/main/lunaris-dev/v1/FRONTEND_UX_STANDARD.md), DEC-003. Ordem deliberada: regras de construção e contratos → auditoria de componentes reutilizáveis → auditoria das páginas → auditoria das jornadas. Sem implantação obrigatória de framework, sem reescrita imediata nem certificação retroativa do frontend GRADIP.

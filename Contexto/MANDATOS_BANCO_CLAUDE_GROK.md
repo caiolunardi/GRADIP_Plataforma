@@ -1,0 +1,69 @@
+# Mandatos em andamento — Claude e Grok: arquitetura de banco GRADIP
+
+**Corte documental:** 13/11/2026. Registro de instruções e acompanhamento, **não** um parecer técnico. **Fonte autoritativa do que foi efetivamente produzido:** GitHub em cada branch, seus checkpoints, DDL e provas.
+
+## A. Diretrizes idênticas aplicáveis aos dois agentes
+
+- Investigar profundamente o legado operacional em `caiolunardi/Sistemas_IPUSP_GoogleScript` e a arquitetura de destino em `caiolunardi/GRADIP_Plataforma`.
+- Fazer engenharia reversa de **11 diretórios GAS** e de seus gerenciadores complementares, documentação e pastas compartilhadas; identificar o que está fora do Git como **lacuna**, não inventar código.
+- Inventariar planilhas/abas/colunas/ID_INDEX, papéis de leitura/escrita, vínculos, estados, regras, documentos, Drive/Docs/Gmail, Júpiter e auditoria da Grade Horária. Modelar entidades/invariantes, não copiar planilhas mecanicamente.
+- Entregar arquitetura **extensível**, novas aplicações sem remodelar núcleo, nomes canônicos, PK/FK/UNIQUE/CHECK, índices, contratos por domínio, autenticação Google validada em backend, autorização por perfil/recurso/operação, separação pessoa/vínculo/conta, integração por adaptadores/filas, migração rastreável/retomável.
+- Auditoria transversal confiável: quem, quando, quê, resultado, antes/depois minimizado, correlação, retenção/integridade, autorização de leitura e gravação atômica com mudanças de negócio. Comparar com auditoria GAS existente; não pressupor que cadeia de hash ou D1 já estejam operando.
+- DDL SQL **propositivo**, dicionário, diagramas, ADRs, testes negativos e de extensão, resultados reproduzíveis. Teste SQLite local ≠ prova do Worker D1 remoto.
+- Foco na infraestrutura Cloudflare **Workers + D1 Free** por restrição financeira, com PostgreSQL/Supabase como comparador rigoroso; CPU Workers Free, consultas, storage, backups, localização/transferência internacional, custos e limites devem ser **verificados e medidos**, não presumidos. Não escolher serviço pago automaticamente.
+- **Nenhum dado real, planilha real, deploy, migration remota, OAuth novo, publicação de app ou alteração de main** sem autorização humana específica.
+- Trabalhar em branch independente e entregar documentação completa, verificações, decisões pendentes e PR **sem merge**, com contexto recuperável.
+
+## B. Mandato Claude — arquitetura D1 atual
+
+**Branch:** `claude/arquitetura-banco-rodada-1`  
+**SHA observado em 13/11:** `4b9227bc394eac094479c0696edaebf8b7c06702`.  
+**Pasta de trabalho:** `docs/banco/` na branch.
+
+O Claude foi encarregado de construir um **plano de arquitetura relacional D1** do GRADIP completo e auditável. Documentou propostas de princípios, invenção de entidades e regras, relações, DDL por família, decisão de escritor único, uso de batch atômico, auditoria de só acréscimo, extensão por novos módulos, migrações e integração Google. Sua documentação contém decisões numeradas DP, riscos RI e lacunas L.
+
+**Instruções humanas mais recentes, transmitidas ao Claude no chat externo conforme relato do responsável:**
+- **“Fica o D1, no plano Free: termino a rodada nele e registro no parecer a comparação com o Supabase e o limite de 10 ms de CPU como risco a medir no P1.”**
+- **“Free ou Paid continua em aberto na DP-16, para decidir pelas medições.”**
+- Concluir relatório final, índice de documentação/banco e conferência da ferramenta; comparar com prévias recentes da `main` (grades anteriores, Grade pública ao vivo/publicada e fluxo departamental como **extensão**, evitando afirmar que preview está funcional).
+- Não converter proposta em implantação. O próprio `docs/banco/PLANO_IMPLEMENTACAO.md` coloca **P0 auditoria/aceite → P1 prova técnica D1 → P2 migrations núcleo → P3 acesso/adaptador → P4 módulo com fictícios → P5 migração ensaiada → P6 virada de produção**. Cada pacote tem autorizações separadas.
+
+**Estado reconhecido:** limite de uso atingido no Claude; screenshot mostrou retomada prevista **domingo 15/11/2026 09:00**, sem prova de que retomou. Em 13/11, no GitHub, havia branch/proposta, mas **nenhum PR aberto**, nem parecer final independente/auditoria de aceitação.
+
+**Nota de proveniência:** isto reconstrói o pedido/escopo de conversas e documentos existentes; **não é transcrição literal integral** do mandato original do Claude. Quando retomar, seguir documentos da própria branch e a mensagem original do agente quando disponível.
+
+## C. Mandato Grok Bot — segunda opinião e proposta independente
+
+**Branch:** `grok/arquitetura-banco-independente`  
+**SHA observado em 13/11:** `6cc7ba7c118a052fef8d2d0adab92759aa5ac53e`.  
+**Pasta de trabalho:** `docs/banco-grok/`.
+
+**Pedido transmitido ao Grok:** trabalhar em **nível máximo de esforço**, investigar tudo o que se sabe do funcionamento dos GAS/planilhas/documentação, desenvolver arquitetura independente de D1/SQLite e comparar Supabase/PostgreSQL; não economizar esforço nem saltar processos. **Primeiro construir projeto próprio sem ler a proposta Claude**, gravar checkpoint e SHA; **somente depois** ler a branch do Claude, produzir confronto adversarial com provas e recomendações.
+
+**Fases determinadas ao Grok:**
+1. Reconhecimento de repos, docs, módulos e estados.
+2. Engenharia reversa de 11 apps, integrações, planilhas, IDs e leituras/escritas.
+3. Catálogo rastreável de regras de negócio, com fonte e grau de certeza.
+4. Modelagem independente e princípios, com extensibilidade não artificial.
+5. Modelagem física DDL/dicionário/diagramas/contratos.
+6. Testes sintéticos de integridade, rollback, idempotência, concorrência e adição de novo módulo.
+7. Segurança, auditoria, contratos de integração Workspace, migração e governança.
+8. **Comparação adversarial com a proposta Claude só após registrar baseline própria**.
+9. Parecer final, bloqueadores, decisões pendentes e plano de implementação.
+10. Entrega organizada por commit e **PR de revisão, sem merge**.
+
+**Entregáveis A–N exigidos:** inventário; regras; arquitetura; modelos conceitual/lógico; dicionário; DDL; verificações; segurança/auditoria; integração/migração; extensibilidade; comparação independente; riscos/decisões; plano; relatório executivo.
+
+**Restrições:** nunca tocar em main, branch Claude, cloud remota, Apps Script de produção ou dados reais; criar apenas branch e testes sintéticos/SQL propositivo.
+
+**Estado em GitHub observado em 13/11:** `docs/banco-grok/CHECKPOINTS.md` relata fases 1–7 e baseline independente registrado em SHA `fa92f92317bd5841fc1d6f5b05430e2ebf8ca7ea`. `G_VERIFICACOES.md` reporta 51/51 testes SQLite local e verificações Miniflare D1 local. **São relatórios do autor, não auditoria independente.** Nenhum PR aberto identificado na consulta. Verificar existência e aceite dos arquivos de fases 8–10 e resultados de testes completos antes de considerar encerrado.
+
+## D. Quando ambos entregarem
+
+1. Congelar SHA de cada proposta e verificar se os arquivos finais e testes estão presentes.
+2. Auditar **independentemente** os fatos do legado, regras administrativas, invariantes, esquema/DDL, migração, privacidade e permissões, auditoria atômica, integrações, estimativas de limite D1/CPU/custo, documentação e extensibilidade.
+3. Avaliar lacunas de código/planilhas **não acessíveis** sem inferir dados reais; registrar bloqueios.
+4. Confrontar divergências com tabelas de decisão e provas, sem aceitar autoridade de um agente por nome.
+5. Responsável aprova arquitetura e decisões pendentes no **P0**; P1 de testes reais somente após autorização específica. Nada do SQL em produção na presente rodada.
+
+**Referências na própria plataforma:** [handoff](HANDOFF_2026-11-13.md), [ATUAL](ATUAL.md), [DECISOES](DECISOES.md), [PENDENCIAS](PENDENCIAS.md).

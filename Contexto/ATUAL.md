@@ -1,8 +1,27 @@
 # Estado atual — GRADIP Plataforma
 
-**Data:** 2026-11-12 · **Fase:** V1.6 — reaproveitamento do Worker existente para o aluno; Worker dos servidores a publicar.
+**Corte vigente:** 2026-11-13, America/Sao_Paulo · **Fase:** dois portais beta visuais publicados; backend e banco inexistentes; duas arquiteturas D1 em revisão paralela. Os registros de V1.6 e deploy abaixo são históricos e podem estar superados por eventos posteriores.
 
-## Entrega implementada na main
+
+## Ponto de entrada obrigatório — corte 13/11/2026
+
+**Retomada sem chat:** [HANDOFF_2026-11-13.md](HANDOFF_2026-11-13.md) → [MANDATOS_BANCO_CLAUDE_GROK.md](MANDATOS_BANCO_CLAUDE_GROK.md) → decisões/pendências → Git atual.
+
+- Usuário conferiu no navegador o deploy da sidebar de **cinco categorias recolhíveis** do Portal dos Servidores; os dois portais seguem **beta visual com dados fictícios** e sem funcionalidade institucional. Os trechos históricos abaixo que dizem "servidor a publicar" não são o estado atual.
+- **Banco não aprovado:** Claude em `claude/arquitetura-banco-rodada-1` (SHA visto `4b9227bc`), Grok em `grok/arquitetura-banco-independente` (SHA visto `6cc7ba7c`), nenhum PR aberto ao consultar em 13/11. O Claude teve limite de contexto; Grok avançou até checkpoint próprio e verificações locais, mas **ambos aguardam entregas finais/pareceres para auditoria**. Nenhuma migration autorizada.
+- Decisão de referência: **Cloudflare D1 Free** como alvo provisório da rodada, comparação Supabase/PostgreSQL, 10 ms de CPU e leituras/escritas como riscos para medição no P1; Free/Paid continua **DP-16** pendente. Não colocar D1 em produção.
+- **Norma Frontend/UX ratificada:** `Context/lunaris-dev/v1/FRONTEND_UX_STANDARD.md` por DEC-003 em 13/11, commit `1bf1b6b9`. Nova linha de trabalho: receitas de construção → auditoria dos **componentes** → das **páginas** → das **jornadas**, sem reescrita automática e sem afirmar conformidade.
+- Estratégia Git: visual e demonstrativo direto na main com verificação proporcional; banco, segurança, API, dados reais e migrations somente branch/PR/auditoria/aceite humano. Deploy sempre manual e separado da gravação no GitHub.
+- **30/11/2026:** apresentação na Congregação IPUSP (15 min), separar Apps Scripts funcionais da **prévia** GRADIP; `apresentação/README.md`.
+
+### Próximos passos priorizados
+
+1. Derivar **regras de construção** frontend da norma LUX; ainda não auditar nem refatorar os componentes.
+2. Aguardar a entrega final **em GitHub** dos relatórios de Claude e Grok; depois reauditar desde as evidências sem confundir testes próprios com independentes.
+3. Atualizar o estado após cada retorno de agente, PR, teste ou deploy: registrar SHA e as diferenças em relação a este corte.
+
+---
+## Histórico de entregas na main (por data; consultar seção vigente acima)
 
 - 14 telas principais adaptadas visualmente dos frontends Apps Script (ver `docs/INVENTARIO_FRONTENDS.md`).
 - Shell único: sidebar ou abas, cabeçalho institucional, rodapé, temas Sistema/Claro/Escuro, ajuda geral.

@@ -1,5 +1,17 @@
 # Pendências — GRADIP Plataforma
 
+## Próximas ações vigentes — corte 13/11/2026
+
+- [ ] Elaborar **receitas de construção de software frontend**, contratos e critérios de aceite derivados da norma LUX ratificada no método; sem auditar/corrigir componentes ainda.
+- [ ] Em seguida inventariar e auditar **componentes compartilhados**, depois **páginas**, depois **jornadas**. Registrar provas/achados conforme risco.
+- [ ] Aguardar relatório completo **Claude** na branch `claude/arquitetura-banco-rodada-1`; revisar comparação D1 Free × Supabase, DP-16 e risco de CPU Workers Free, reconciliando prévias visuais mais recentes da main.
+- [ ] Aguardar fases finais **Grok** na branch `grok/arquitetura-banco-independente`: confronto independente com Claude, parecer e PR sem merge. Conferir os CHECKPOINTS e alegações de 51 testes antes de aceitar.
+- [ ] Quando ambos terminarem: **auditoria comparativa adversarial**, decisões pendentes numeradas e aprovação P0. **Não** executar migrações/infraestrutura sem mandato específico.
+- [ ] Confirmar em navegador desktop/móvel acessibilidade, tema, foco, menus e fluxos fictícios; a captura humana de 13/11 comprova apenas o menu recolhível novo publicado em servidores.
+- [ ] Preparar apresentação Congregação de 30/11/2026 (15 minutos), distinguindo Apps Scripts produtivos de GRADIP beta.
+
+> Registros de deploy e pendências das versões V1.3–V2.0 abaixo são **históricos**; conferir se foram superados por evidência do novo corte antes de tratá-los como tarefas atuais. Ponto de entrada [HANDOFF_2026-11-13.md](HANDOFF_2026-11-13.md).
+
 ## V1.3 — Feedback e refinamento imediato
 
 - [ ] Executar `npm install && npm run dev` e verificar o funcionamento visual em navegador.
