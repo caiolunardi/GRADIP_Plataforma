@@ -1,5 +1,21 @@
 # Pendências — GRADIP Plataforma
 
+## P2 — Pendências prioritárias de UX (13/11/2026)
+
+- [x] Confirmar versões dos dois Workers da P1 a partir da saída Wrangler enviada pelo responsável; P2 **não publicada**.
+- [x] Implementar Dialog/Tabs/ToggleGroup/Field/TableScroll/Toast/EmptyState/DirtyGuard, com contratos compartilhados e sem framework novo.
+- [x] Corrigir fallback incorreto de pessoa, seleção docente sem ID, label de Menu/Abas, badges e contraste do heatmap nível 3.
+- [x] Adicionar 24 testes P2 (36 declarados com P1) e documentação de rastreabilidade CFUX/LUX, validação, roteiro manual.
+- [x] Executar provas P2 em V8 isolado: 24/24 funções, 20/20 rotas; **não equivalem a Node/browser**.
+- [ ] Rodar **npm test** em checkout P2: expectativa 36 testes, 0 falhas.
+- [ ] Rodar builds **aluno, servidores e laboratório** da P2.
+- [ ] Confirmar Dialog/Tabs/Form/Docente/DirtyGuard/Toast/Grade/Auditoria em navegador; teclado/axe/zoom 200/400 e temas.
+- [ ] Reexecutar teste de origem 2027/1 em mobile; conferir cabeçalho e fluxo de portais.
+- [ ] Revisar e aprovar PR P2; **sem merge ou deploy até autorização humana**.
+- [ ] Governança de lockfile, headers CSP, manifesto SHA e cobertura WCAG maior continuam abertas.
+- [ ] A frente banco/Claude/Grok continua independente e nenhuma migration foi executada nesta P2.
+
+
 ## Pendências atuais da P1 de Frontend/UX — branch sem merge (13/11/2026)
 
 - [x] Registrar implementação P1 em branch própria, sem alterar Cloudflare/Apps Script/D1.

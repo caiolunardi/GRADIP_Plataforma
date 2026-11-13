@@ -4,6 +4,10 @@ import { icon } from "../ui/icons.js";
 import { renderGradePreview, renderGradeModal } from "../modules/grade-preview.js";
 import { renderGradeFlowPreview } from "../modules/grade-workflow-preview.js";
 import { esc } from "../ui/escape.js";
+import { renderTabs } from "../ui/tabs.js";
+import { renderDemoField } from "../ui/fields.js";
+import { renderTable } from "../ui/table.js";
+import { renderEmptyState } from "../ui/empty-state.js";
 export { esc };
 
 const link=rotaModulo;
@@ -16,8 +20,7 @@ const tag=(status)=>{
  return '<span class="state state-'+t+'">'+esc(status)+'</span>';
 };
 const metrics=(values)=>'<div class="metrics">'+values.map(v=>'<div class="metric"><span>'+esc(v[0])+'</span><strong>'+esc(v[1])+'</strong><small>'+esc(v[2])+'</small></div>').join("")+'</div>';
-const tabbar=(items,current)=>'<div class="tabs" role="tablist" aria-label="Seções do gerenciador">'+items.map(item=>'<button type="button" role="tab" aria-selected="'+(current===item.id)+'" data-tab="'+esc(item.id)+'">'+esc(item.label)+'</button>').join("")+'</div>';
-const table=(columns,rows)=>'<div class="table-scroll"><table><thead><tr>'+columns.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+const table=renderTable;
 
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
@@ -45,9 +48,9 @@ export function renderShell(state,body){
  '<div class="app-main"><header class="topbar"><div class="institution">'+
  '<span class="institution-logo"><img class="logo-light" src="/assets/ipusp-azul.svg" alt="Instituto de Psicologia da USP"><img class="logo-dark" src="/assets/ipusp-branco.svg" alt="Instituto de Psicologia da USP"></span>'+
  '<div class="institution-title"><strong>'+(perfil?esc(perfil.titulo):"GRADIP · Plataforma integrada")+'</strong><small>Serviço de Graduação — Instituto de Psicologia</small></div></div>'+
- '<div class="top-actions"><span class="chip chip-test">'+((["grade","grade-aluno"].includes(state.view)&&state.grade?.ref==="2027/1")?"Prévia 2027/1":"Dados fictícios")+'</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
+ '<div class="top-actions"><span class="chip chip-test">'+((["grade","grade-aluno"].includes(state.view)&&state.grade?.ref==="2027/1")?"Prévia 2027/1 — não oficial":"Dados fictícios")+'</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
  '<label class="theme-label">Aparência <select id="theme-control" aria-label="Aparência"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>'+
- (perfil?'<button type="button" class="btn btn-outline btn-compact" data-action="toggle-layout" aria-label="Alternar entre sidebar e abas">'+icon("menu",17)+' <span class="hide-small">'+(state.navMode==="sidebar"?"Abas":"Menu")+'</span></button>':"")+
+ (perfil?'<button type="button" class="btn btn-outline btn-compact" data-action="toggle-layout" aria-label="'+(state.navMode==="sidebar"?"Abas — ativar navegação em abas":"Menu — ativar menu lateral")+'" aria-pressed="'+(state.navMode==="tabs")+'">'+icon("menu",17)+' <span class="hide-small">'+(state.navMode==="sidebar"?"Abas":"Menu")+'</span></button>':"")+
  '<button type="button" class="btn btn-outline btn-compact" data-action="open-help" aria-label="Ajuda">'+icon("circle-help",17)+' <span class="hide-small">Ajuda</span></button>'+
  '<span class="usp-brand"><img class="logo-light" src="/assets/usp-preto.svg" alt="Universidade de São Paulo"><img class="logo-dark" src="/assets/usp-branco.svg" alt="Universidade de São Paulo"></span></div></header>'+
  '<div class="institution-bar" aria-hidden="true"></div>'+
@@ -56,7 +59,7 @@ export function renderShell(state,body){
  '<div class="content-body">'+body+'</div></main>'+
  '<footer class="footer">GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
  (state.modal?renderModal(state.modal):"")+
- '<div id="toast" role="status" aria-live="polite" class="toast" hidden></div>';
+ '<div id="toast" role="status" aria-live="polite" aria-atomic="true" class="toast" data-empty="true"></div>';
 }
 function modulesGrid(ids){
  return '<div class="module-grid">'+ids.map(id=>{
@@ -77,23 +80,12 @@ function renderRequests(){
  panel("Consultas acadêmicas","Grade horária em formato web, com visualização semanal e agenda responsiva.",modulesGrid(["grade-aluno"]))+
  note("Os prazos, regras e disponibilidade dos formulários reais não são reproduzidos nesta demonstração.","warning");
 }
-function renderField(field,scope,index) {
- const id="campo-"+scope+"-"+index;
- const label=esc(field.label);
- const hint=field.hint?'<small class="field-hint">'+esc(field.hint)+'</small>':"";
- if(field.type==="checkbox") return '<label class="check-field"><input type="checkbox" name="'+id+'" /> <span>'+label+hint+'</span></label>';
- const before='<div class="field"><label for="'+id+'">'+label+'</label>';
- if(field.type==="select") return before+'<select id="'+id+'"><option value="">Selecione uma opção</option>'+field.options.map(x=>'<option>'+esc(x)+'</option>').join("")+'</select>'+hint+'</div>';
- if(field.type==="textarea") return before+'<textarea id="'+id+'" rows="3" placeholder="'+esc(field.placeholder||"")+'"></textarea>'+hint+'</div>';
- if(field.type==="file") return before+'<input id="'+id+'" type="file" />'+hint+'</div>';
- const type=["text","email","number","tel"].includes(field.type)?field.type:"text";
- return before+'<input id="'+id+'" type="'+type+'" placeholder="'+(type==="email"?"nome@usp.br":type==="number"?"Ex.: 2024":"Preenchimento demonstrativo")+'" />'+hint+'</div>';
-}
+const renderField=renderDemoField;
 function renderForm(m){
  return '<div class="form-layout"><div class="form-main">'+
  note("<strong>Formulário demonstrativo.</strong> Campos inspirados no sistema original. Não use para pedidos reais.","warning")+
  '<div class="form-progress" aria-label="Etapas do formulário">'+m.sections.map((s,i)=>'<button type="button" data-action="scroll-section" data-section="sec-'+i+'"><span>'+(i+1)+'</span>'+esc(s.title.replace(/^\d+\.\s*/,""))+'</button>').join("")+'</div>'+
- '<form id="demo-form" novalidate>'+m.sections.map((s,i)=>'<section id="sec-'+i+'" class="panel form-section"><h2>'+esc(s.title)+'</h2>'+
+ '<form id="demo-form" novalidate><div id="demo-errors" class="notice notice-warning" role="alert" hidden></div>'+m.sections.map((s,i)=>'<section id="sec-'+i+'" class="panel form-section"><h2>'+esc(s.title)+'</h2>'+
  (s.text?'<p class="section-description">'+esc(s.text)+'</p>':"")+
  (s.fields?'<div class="field-grid">'+s.fields.map((f,j)=>renderField(f,m.id+"-"+i,j)).join("")+'</div>':"")+
  (s.repeatable?'<div class="repeatable-controls" data-repeat-target="'+m.id+'"><div class="repeatable-rows" id="repeat-rows-'+m.id+'"></div>'+button(icon("plus",17)+" Adicionar disciplina","add-discipline","secondary",'data-target="'+m.id+'"')+'</div>':"")+
@@ -103,8 +95,8 @@ function renderForm(m){
 }
 function renderPeople(){
  const rows=pessoasDemo.map(p=>'<tr data-searchable="'+esc([p.nome,p.usp,p.vinculo,p.email].join(" ").toLocaleLowerCase("pt-BR"))+'"><td><button class="text-action" type="button" data-action="person" data-id="'+esc(p.id)+'">'+esc(p.nome)+'</button><small class="muted-block">'+esc(p.email)+'</small></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.vinculo)+'</td><td>'+esc(p.ingresso)+'</td><td>'+tag(p.situacao)+'</td><td><button class="btn btn-outline btn-compact" type="button" data-action="person" data-id="'+esc(p.id)+'">Ficha</button></td></tr>').join("");
- return panel("Comunidade IPUSP","Pesquisa unificada de pessoas, alunos, docentes e servidores.",'<div class="filters"><label class="field"><span>Buscar pessoa</span><input data-filter type="search" placeholder="Nome, nº USP ou vínculo..."></label><label class="field"><span>Vínculo</span><select data-filter-select><option value="">Todos os vínculos</option><option>Aluna</option><option>Docente</option><option>Servidora</option><option>Egresso</option></select></label></div>'+table(["Pessoa","Número USP","Vínculo","Ingresso","Situação","Ficha"],rows)+
- '<p class="no-filter-results" id="no-filter-results" hidden>Nenhuma pessoa fictícia encontrada.</p>',
+ return panel("Comunidade IPUSP","Pesquisa unificada de pessoas, alunos, docentes e servidores.",'<div class="filters"><label class="field"><span>Buscar pessoa</span><input data-filter type="search" placeholder="Nome, nº USP ou vínculo..."></label><label class="field"><span>Vínculo</span><select data-filter-select><option value="">Todos os vínculos</option><option>Aluna</option><option>Docente</option><option>Servidora</option><option>Egresso</option></select></label></div>'+table(["Pessoa","Número USP","Vínculo","Ingresso","Situação","Ficha"],rows,"Pessoas da comunidade IPUSP")+
+ '<div class="no-filter-results" id="no-filter-results" aria-live="polite" hidden>'+renderEmptyState("no-results","Nenhuma pessoa fictícia encontrada.")+'</div>',
  button(icon("plus",17)+" Nova pessoa","demo","primary"))+
  note("Os registros são inventados para este laboratório. O futuro cadastro central só será implementado na fase do banco relacional.");
 }
@@ -114,12 +106,12 @@ function renderManager(m,state){
  const title=m.id==="gerenciador-habilitacoes"?"Abertura de Habilitação":"Trancamento Total";
  const base=processosDemo.filter(p=>p.tipo===title);
  if(m.id==="gerenciador-trancamento") base.push({protocolo:"DEMO-005",pessoa:"Elisa Modelo",tipo:title,situacao:"Pendente",data:"11/11/2026"});
- if(tab==="relatorios") return tabbar(tabs,tab)+metrics([["Pendentes","01","Valores fictícios"],["Concluídos","01","Valores fictícios"],["Aguardando","00","Valores fictícios"]])+panel("Resumo da operação","Exemplo de indicadores sem dados de produção.",note("A geração de relatórios permanece no Apps Script legado. Esta tela só avalia a apresentação."));
+ if(tab==="relatorios") return renderTabs(tabs,tab,m.id,metrics([["Pendentes","01","Valores fictícios"],["Concluídos","01","Valores fictícios"],["Aguardando","00","Valores fictícios"]])+panel("Resumo da operação","Exemplo de indicadores sem dados de produção.",note("A geração de relatórios permanece no Apps Script legado. Esta tela só avalia a apresentação.")));
  const rows=base.filter(p=>tab==="pendentes"?p.situacao!=="Concluído":p.situacao==="Concluído");
- if(!rows.length) rows.push({protocolo:"DEMO-006",pessoa:"Ana Exemplo",situacao:tab==="pendentes"?"Pendente":"Concluído",tipo:title,data:"10/11/2026"});
- return tabbar(tabs,tab)+panel("Pedidos "+tab,"Atendimento e histórico com operações simuladas.",'<div class="filters"><label class="field"><span>Buscar por nome ou Número USP</span><input data-filter type="search" placeholder="Pesquisar pedido fictício"></label>'+button(icon("refresh-cw",17)+" Atualizar","demo","secondary")+'</div>'+
+ // Não criar linha fictícia extra para mascarar uma consulta sem registros.
+ return renderTabs(tabs,tab,m.id,panel("Pedidos "+tab,"Atendimento e histórico com operações simuladas.",'<div class="filters"><label class="field"><span>Buscar por nome ou Número USP</span><input data-filter type="search" placeholder="Pesquisar pedido fictício"></label>'+button(icon("refresh-cw",17)+" Atualizar","demo","secondary")+'</div>'+
  table(["Protocolo","Pessoa","Tipo","Data","Situação","Ações"],rows.map(p=>'<tr data-searchable="'+esc([p.pessoa,p.protocolo,p.tipo].join(" ").toLocaleLowerCase("pt-BR"))+'"><td class="mono">'+esc(p.protocolo)+'</td><td>'+esc(p.pessoa)+'</td><td>'+esc(p.tipo)+'</td><td>'+esc(p.data)+'</td><td>'+tag(p.situacao)+'</td><td>'+button("Ver pedido","demo-detail","secondary")+'</td></tr>').join("")))+
- note("Ações administrativas, permissões, notificações e gravações não foram migradas.");
+ note("Ações administrativas, permissões, notificações e gravações não foram migradas."));
 }
 function renderDiplomas(state){
  const tabs=[{id:"dados",label:"1. Dados Pessoais"},{id:"historico",label:"2. Histórico Escolar"},{id:"colacao",label:"3. Colação de Grau"},{id:"emissao",label:"4. Emissão de Diploma"}];
@@ -133,8 +125,8 @@ function renderDiplomas(state){
  if(tab==="colacao")detail='<h3>Colação de Grau</h3>'+note("Prévia das ações de envio de e-mail e emissão de certificados. Nada é enviado.")+button("Simular emissão de certificado","demo","secondary");
  if(tab==="emissao")detail='<h3>Emissão de Diploma</h3>'+note("Prévia do fluxo de emissão documental. Nenhum documento é produzido.")+button("Simular emissão","demo","secondary");
  return panel("Selecione a colação de grau","Gerenciador de emissão com navegação por etapas.",'<div class="filters"><label class="field"><span>Colação de Grau</span><select><option>Colação fictícia — 2026/2</option></select></label>'+button(icon("plus",17)+" Adicionar colação","demo","secondary")+'</div>')+
- panel("Alunos","Lista de alunos de exemplo.",table(["Aluno","Número USP","Situação","Ficha"],rows),button(icon("plus",17)+" Adicionar aluno","demo","primary"))+
- tabbar(tabs,tab)+panel("Etapa do processo","Conteúdo demonstrativo da etapa selecionada.",detail)+
+ panel("Alunos","Lista de alunos de exemplo.",table(["Aluno","Número USP","Situação","Ficha"],rows,"Alunos da colação demonstrativa"),button(icon("plus",17)+" Adicionar aluno","demo","primary"))+
+ renderTabs(tabs,tab,"diplomas",panel("Etapa do processo","Conteúdo demonstrativo da etapa selecionada.",detail))+
  note("O sistema atual ainda possui lógica complexa de documentos, anexos, análise de histórico e permissões. Só a organização visual foi adaptada.");
 }
 function renderCurriculum(state){
@@ -147,7 +139,7 @@ function renderCurriculum(state){
  if(tab==="importacoes")body=note("Prévia da área de importação. Leitores CSV/PDF, parser e validações permanecem no Apps Script.")+button("Selecionar arquivo fictício","demo","secondary");
  if(tab==="preparacao")body='<div class="stepper"><span>1. Estrutura curricular</span><span>2. Disciplinas para outros cursos</span><span>3. Lista para a grade horária</span><span>4. Prévia da grade horária</span></div>'+note("A preparação e as auditorias não são executadas neste protótipo.")+button("Prévia da Grade Horária","navigate","secondary",'data-target-view="grade"');
  if(tab==="auditoria")body=note("A auditoria de grade poderá continuar como rotina assíncrona no Apps Script. Esta tela é apenas visual.")+button("Simular auditoria","demo","secondary");
- return tabbar(tabs,tab)+panel("Estrutura Curricular","Consultas e etapas compartilhando o mesmo layout da plataforma.",body);
+ return renderTabs(tabs,tab,"estrutura",panel("Estrutura Curricular","Consultas e etapas compartilhando o mesmo layout da plataforma.",body));
 }
 function renderGrade(state){return renderGradePreview(state);}
 function renderServers(){
@@ -175,7 +167,8 @@ export function renderPage(state){
 export function renderModal(modal){
  if(modal.kind==="grade")return renderGradeModal(modal);
  if(modal.kind==="person") {
-  const p=pessoasDemo.find(x=>x.id===modal.id)||pessoasDemo[0];
+  const p=pessoasDemo.find(x=>x.id===modal.id);
+   if(!p)return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Pessoa não encontrada"><header><h2>Pessoa não encontrada nesta prévia</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Fechar">×</button></header><div class="modal-body"><p>O registro demonstrativo solicitado não está disponível.</p></div></section></div>';
   return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Ficha de pessoa"><header><div><small>FICHA DEMONSTRATIVA</small><h2>'+esc(p.nome)+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body"><dl class="detail-list"><div><dt>Número USP fictício</dt><dd>'+esc(p.usp)+'</dd></div><div><dt>E-mail fictício</dt><dd>'+esc(p.email)+'</dd></div><div><dt>Vínculo</dt><dd>'+esc(p.vinculo)+'</dd></div><div><dt>Situação</dt><dd>'+esc(p.situacao)+'</dd></div></dl></div><footer>'+button("Fechar","close-modal","secondary")+'</footer></section></div>';
  }
  const help=modal.kind==="help";
