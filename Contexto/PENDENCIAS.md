@@ -1,5 +1,17 @@
 # Pendências — GRADIP Plataforma
 
+## P4 — Reteste corretivo da Auditoria 320px (13/11/2026)
+
+- [x] `npm test`: **85/85 PASS** no PowerShell do responsável em `1d12d2a`.
+- [x] `test:p4:fix`: 4/5 PASS no Chromium; F01/F02/F03/F05 aprovados.
+- [ ] **F04 Auditoria mobile ainda falhou**: overflow global 317px em 320px/light, limite 2px.
+- [x] Corrigir hipótese de causa raiz: grid legado `.aud-columns` usava `1fr` com mínimo intrínseco; CSS P4 novo aplica `minmax(0,1fr)` no breakpoint até 1150px, com `.aud-side` até 650px.
+- [x] Ampliar F04 para 320px/light e 480px/dark e anexar diagnóstico de elementos excedentes se ainda falhar.
+- [x] Rodar checagens isoladas RN01–RN05: **5/5 PASS no V8 com mocks**, sem reivindicar homologação.
+- [ ] Rodar novo `npm test` (85), builds 3/3, `npm run test:p4:fix` (5/5) e depois 285 Playwright/axe na branch atualizada; revisão manual P4 ainda exigida.
+- [ ] Não fazer merge/deploy P4 ou alterar conta Cloudflare antes de aprovação expressa.
+
+
 ## P4 — Homologação UX/a11y do frontend demonstrativo (13/11/2026)
 
 - [x] Mandato e escopo P4 definidos com base na P0 F4 e norma LUX ratificada, sem alterar produção.

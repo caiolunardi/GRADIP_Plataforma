@@ -1,5 +1,26 @@
 # P4 — Reprodução local no Windows PowerShell 5.1
 
+## Reteste focal F04 — revisão de largura intrínseca do grid (13/11/2026)
+
+Último log recebido: **85/85 Node PASS**, **4/5 @fix Playwright**; apenas `P4-F04` Auditoria 320px/light apresentou **317px** de overflow global. Nova correção foi aplicada na branch após essa execução e não foi homologada em browser.
+
+```powershell
+cd D:\Projetos\GRADIP_Plataforma
+git status
+git fetch origin
+git switch feat/p4-homologacao-ux-a11y-20261113
+git merge --ff-only origin/feat/p4-homologacao-ux-a11y-20261113
+npm test
+npm run build:aluno
+npm run build:servidores
+npm run build:laboratorio
+npm run test:p4:fix
+```
+
+Se F04 ainda falhar, consultar o anexo `auditoria-overflow-320-light.json` (dentro de `reports/p4/artifacts/`) junto ao relatório de erro e informar as classes que ultrapassaram a viewport; não publicar a trace com dados sem revisão. Se 5/5 passarem, executar `npm run test:p4:all` e `npm run test:p4:report` (285 casos). Não executar Wrangler.
+
+---
+
 ## Reteste direcionado após 67 achados na primeira matriz
 
 Na primeira execução, houve **80/80 Node, 3/3 builds, 13/13 smoke e 213/280 na bateria completa**. Não repetir instalação do Chromium se já estiver presente. O PR #9 agora contém correções da Grade, Auditoria e Fluxo, **cinco testes Node adicionais (total 85)** e cinco cenários de regressão `@fix` (**285 browser no total**). Não executar Wrangler ou deploy.

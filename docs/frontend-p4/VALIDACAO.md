@@ -1,5 +1,14 @@
 # P4 — Evidências de execução e limites
 
+## P4 — Segundo reteste: 85/85 Node, 4/5 fix; Auditoria ainda com overflow (13/11/2026)
+
+**Evidência do PowerShell enviada pelo responsável:** `git merge --ff-only origin/feat/p4-homologacao-ux-a11y-20261113` avançou de `fb3db34` para `1d12d2a` após falha transitória do `git pull` por conexão `github.com:443`. `npm install --package-lock=false` terminou; `npm test` confirmou **85/85 PASS**. O `npm run test:p4:fix` executou 5 testes Playwright: **4 PASS (F01 Agenda/dark, F02 Semana/modal, F03 Calor/dark, F05 Fluxo/light), 1 FAIL (F04 Auditoria 320px/light)**. Medição F04: `Math.max(documentWidth,bodyWidth)-viewportWidth = 317px`, limite permitido 2px. Logo, **P4 continua não homologada**, ainda que as outras quatro correções tenham evidência no Chromium. Os três builds executados antes da atualização pertencem ao checkout anterior; devem ser refeitos na revisão corretiva.
+
+**Correção incremental, ainda pendente de Chromium real:** novo CSS escopado `@media(max-width:1150px)` força `.aud-columns {grid-template-columns:minmax(0,1fr)}` em vez de `1fr` legado, eliminando o mínimo intrínseco que pode preservar a largura da tabela de 670px. Em 650px, `.aud-side` também usa `minmax(0,1fr)`. Preserva as duas colunas desktop, scroll interno `.aud-table-wrap`, sem `overflow-x:hidden` no body. `P4-F04` agora verifica 320px/light e 480px/dark e anexa diagnóstico dos elementos que ultrapassam a viewport caso falhe. Regressão Node RN03 expandida: **5/5 V8 isolado com mocks**; não é prova Node nem browser desta revisão.
+
+**Gates atualizados:** `npm test` (85 previstos), 3 builds, `npm run test:p4:fix` (5 previstos); somente após sucesso, `npm run test:p4:all` (285), `npm run test:p4:report`. Nada mergeado ou publicado; Cloudflare mantém versões V3 anteriores no domínio institucional.
+
+
 ## Atualização: primeira execução real e remediação dirigida (13/11/2026)
 
 O responsável forneceu o **log completo do PowerShell**: `npm install --package-lock=false` com 0 vulnerabilidades reportadas; Chromium Playwright instalado; `npm test` **80/80 PASS**; três builds Vite (**3/3 PASS**); `test:p4:smoke` **13/13 PASS**; e `test:p4:all` **280 executados, 213 PASS e 67 FAIL**. `test:p4:report` gerou `reports/p4/RESUMO.md` (280/213/67). Não há falha de build, backend ou Cloudflare nesses logs.
