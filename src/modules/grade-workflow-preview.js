@@ -1,4 +1,5 @@
 import { esc as escapeHtml } from "../ui/escape.js";
+import { renderEmptyState } from "../ui/empty-state.js";
 // Fluxo de elaboração da grade — protótipo visual em memória.
 // Não autentica, não persiste, não comunica com Júpiter, D1, Sheets ou e-mail.
 // Todos os nomes, números, responsáveis e estados são exemplos inventados.
@@ -81,20 +82,21 @@ function secretaria(s){
  '<aside class="wf-sidecol">'+card("Etapas do fluxo",flowSteps())+card("Prévia departamental (em elaboração)",miniGrade(s.disciplines))+'</aside></div>';
 }
 function select(name,label,value,options){
- return '<label class="wf-field"><span>'+label+'</span><select name="'+name+'">'+options.map(([v,l])=>'<option value="'+escapeHtml(v)+'" '+(String(v)===String(value)?"selected":"")+'>'+escapeHtml(l)+'</option>').join("")+'</select></label>';
+ return '<label class="wf-field"><span>'+escapeHtml(label)+'</span><select name="'+escapeHtml(name)+'" aria-describedby="wf-error-'+escapeHtml(name)+'">'+options.map(([v,l])=>'<option value="'+escapeHtml(v)+'" '+(String(v)===String(value)?"selected":"")+'>'+escapeHtml(l)+'</option>').join("")+'</select><small class="field-error" id="wf-error-'+escapeHtml(name)+'" hidden>Confira este campo.</small></label>';
 }
 function input(name,label,value,type="text",extra=""){
- return '<label class="wf-field"><span>'+label+'</span><input name="'+name+'" type="'+type+'" value="'+escapeHtml(value)+'" '+extra+'></label>';
+ return '<label class="wf-field"><span>'+escapeHtml(label)+'</span><input name="'+escapeHtml(name)+'" aria-describedby="wf-error-'+escapeHtml(name)+'" type="'+type+'" value="'+escapeHtml(value)+'" '+extra+'><small class="field-error" id="wf-error-'+escapeHtml(name)+'" hidden>Confira este campo.</small></label>';
 }
 function docente(s){
  const d=find(s,s.selected)||s.disciplines[0],days=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira"];
- const list=["PSA1200","PSA2811","PSA2411"].map(id=>find(s,id));
+ const list=["PSA1200","PSA2811","PSA2411"].map(id=>find(s,id)).filter(Boolean);
+ if(!d)return renderEmptyState("no-data","Não há disciplinas atribuídas neste cenário.");
  const items=list.map(x=>button(x.id+" · "+x.nome,"select-course",'data-id="'+escapeHtml(x.id)+'" class="wf-course wf-'+typeCss(x.tipo)+'" aria-pressed="'+(d.id===x.id)+'"')+'<div class="wf-course-meta">'+tag(x)+chipState(x.estado)+'</div>').join("");
  const mini=miniGrade([d]);
  return '<div class="wf-summary">'+stat("Disciplinas atribuídas",list.length,"Perfis simulados","green")+stat("Pendentes",list.filter(x=>["pendente","rascunho","ajustes"].includes(x.estado)).length,"Aguardando finalização","yellow")+stat("Em revisão",list.filter(x=>["enviado","em_conferencia"].includes(x.estado)).length,"Secretaria departamental","blue")+'</div>'+
  '<div class="wf-columns wf-doc-layout"><aside class="wf-sidecol">'+card("Minhas disciplinas",'<div class="wf-course-list">'+items+'</div><p class="wf-small">O professor acessaria somente suas atribuições reais. Aqui os perfis são simulados.</p>')+'</aside>'+
  '<div class="wf-maincol">'+card("Ficha de preenchimento da disciplina",'<div class="wf-course-head wf-'+typeCss(d.tipo)+'"><strong>'+escapeHtml(d.id)+' · '+escapeHtml(d.nome)+'</strong>'+tag(d)+'<span>'+escapeHtml(d.semestre)+'º semestre ideal · '+escapeHtml(d.creditos)+' créditos-aula (dados curriculares fixos)</span></div>'+
- '<form id="wf-docente-form" class="wf-form" data-course-id="'+escapeHtml(d.id)+'" novalidate>'+
+ '<form id="wf-docente-form" class="wf-form" data-course-id="'+escapeHtml(d.id)+'" novalidate><p id="wf-errors" class="notice notice-warning" role="alert" hidden></p>'+
  '<div class="wf-fields">'+
  select("oferta","Será oferecida?",d.oferta,[["sim","Sim"],["nao","Não"]])+
  select("dia","Dia da semana",d.dia,days.map(v=>[v,v]))+
@@ -166,8 +168,8 @@ export function runGradeFlowAction(s,action,id,form){
        inicio=String(data.get("inicio")||""),fim=String(data.get("fim")||""),
        docente=String(data.get("docente")||"").trim(),sala=String(data.get("sala")||"").trim(),
        vagas=Number(data.get("vagas")),vagasLivres=Number(data.get("vagasLivres")),vagasIntercambio=Number(data.get("vagasIntercambio")),comentario=String(data.get("comentario")||"").trim();
-  if(![vagas,vagasLivres,vagasIntercambio].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2000))return {message:"Informe quantidades válidas de vagas (0 a 2000 em cada categoria)."};
-  if(oferta==="sim"&&(!dia||!inicio||!fim||fim<=inicio||!docente))return {message:"Preencha docente, dia e horário válido antes de concluir a simulação."};
+  if(![vagas,vagasLivres,vagasIntercambio].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2000))return {message:"Informe quantidades válidas de vagas (0 a 2000 em cada categoria).",invalidFields:["vagas","vagasLivres","vagasIntercambio"]};
+  if(oferta==="sim"&&(!dia||!inicio||!fim||fim<=inicio||!docente))return {message:"Preencha docente, dia e horário válido antes de concluir a simulação.",invalidFields:[!dia&&"dia",!inicio&&"inicio",(!fim||fim<=inicio)&&"fim",!docente&&"docente"].filter(Boolean)};
   Object.assign(d,{oferta,dia,inicio,fim,docente,sala,vagas,vagasLivres,vagasIntercambio,comentario});
   d.estado=action==="save-draft"?"rascunho":"enviado";
   if(action==="submit-teacher")s.review=d.id;

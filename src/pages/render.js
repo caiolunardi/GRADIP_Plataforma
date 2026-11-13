@@ -48,9 +48,9 @@ export function renderShell(state,body){
  '<div class="app-main"><header class="topbar"><div class="institution">'+
  '<span class="institution-logo"><img class="logo-light" src="/assets/ipusp-azul.svg" alt="Instituto de Psicologia da USP"><img class="logo-dark" src="/assets/ipusp-branco.svg" alt="Instituto de Psicologia da USP"></span>'+
  '<div class="institution-title"><strong>'+(perfil?esc(perfil.titulo):"GRADIP · Plataforma integrada")+'</strong><small>Serviço de Graduação — Instituto de Psicologia</small></div></div>'+
- '<div class="top-actions"><span class="chip chip-test">'+((["grade","grade-aluno"].includes(state.view)&&state.grade?.ref==="2027/1")?"Prévia 2027/1":"Dados fictícios")+'</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
+ '<div class="top-actions"><span class="chip chip-test">'+((["grade","grade-aluno"].includes(state.view)&&state.grade?.ref==="2027/1")?"Prévia 2027/1 — não oficial":"Dados fictícios")+'</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
  '<label class="theme-label">Aparência <select id="theme-control" aria-label="Aparência"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>'+
- (perfil?'<button type="button" class="btn btn-outline btn-compact" data-action="toggle-layout" aria-label="Alternar entre sidebar e abas">'+icon("menu",17)+' <span class="hide-small">'+(state.navMode==="sidebar"?"Abas":"Menu")+'</span></button>':"")+
+ (perfil?'<button type="button" class="btn btn-outline btn-compact" data-action="toggle-layout" aria-label="'+(state.navMode==="sidebar"?"Abas — ativar navegação em abas":"Menu — ativar menu lateral")+'" aria-pressed="'+(state.navMode==="tabs")+'">'+icon("menu",17)+' <span class="hide-small">'+(state.navMode==="sidebar"?"Abas":"Menu")+'</span></button>':"")+
  '<button type="button" class="btn btn-outline btn-compact" data-action="open-help" aria-label="Ajuda">'+icon("circle-help",17)+' <span class="hide-small">Ajuda</span></button>'+
  '<span class="usp-brand"><img class="logo-light" src="/assets/usp-preto.svg" alt="Universidade de São Paulo"><img class="logo-dark" src="/assets/usp-branco.svg" alt="Universidade de São Paulo"></span></div></header>'+
  '<div class="institution-bar" aria-hidden="true"></div>'+
@@ -167,7 +167,8 @@ export function renderPage(state){
 export function renderModal(modal){
  if(modal.kind==="grade")return renderGradeModal(modal);
  if(modal.kind==="person") {
-  const p=pessoasDemo.find(x=>x.id===modal.id)||pessoasDemo[0];
+  const p=pessoasDemo.find(x=>x.id===modal.id);
+   if(!p)return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Pessoa não encontrada"><header><h2>Pessoa não encontrada nesta prévia</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Fechar">×</button></header><div class="modal-body"><p>O registro demonstrativo solicitado não está disponível.</p></div></section></div>';
   return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Ficha de pessoa"><header><div><small>FICHA DEMONSTRATIVA</small><h2>'+esc(p.nome)+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body"><dl class="detail-list"><div><dt>Número USP fictício</dt><dd>'+esc(p.usp)+'</dd></div><div><dt>E-mail fictício</dt><dd>'+esc(p.email)+'</dd></div><div><dt>Vínculo</dt><dd>'+esc(p.vinculo)+'</dd></div><div><dt>Situação</dt><dd>'+esc(p.situacao)+'</dd></div></dl></div><footer>'+button("Fechar","close-modal","secondary")+'</footer></section></div>';
  }
  const help=modal.kind==="help";

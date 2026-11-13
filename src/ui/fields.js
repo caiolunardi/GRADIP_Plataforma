@@ -68,3 +68,33 @@ export function resetDemoFormValidation(form) {
  form.querySelectorAll('[aria-invalid="true"]').forEach(input=>setFieldError(input,false));
  const summary=form.querySelector("#demo-errors");if(summary)summary.hidden=true;
 }
+
+/** Associa falhas de negócio do formulário docente aos campos, sem alterar sua regra de validação. */
+export function showWorkflowFormErrors(form,names,message) {
+ if(!form)return;
+ const invalid=new Set(names||[]);
+ let first=null;
+ form.querySelectorAll("input,select,textarea").forEach(field=>{
+  const bad=invalid.has(field.name);
+  const error=field.closest(".wf-field")?.querySelector(".field-error");
+  if(bad){
+   field.setAttribute("aria-invalid","true");
+   if(error){error.textContent="Verifique este valor na prévia.";error.hidden=false;}
+   if(!first)first=field;
+  } else {
+   field.removeAttribute("aria-invalid");
+   if(error)error.hidden=true;
+  }
+ });
+ const summary=form.querySelector("#wf-errors");
+ if(summary){summary.textContent=message||"Confira os campos destacados.";summary.hidden=invalid.size===0;}
+ first?.focus({preventScroll:false});
+}
+export function clearWorkflowFieldError(input) {
+ if(!input?.closest?.("#wf-docente-form"))return;
+ input.removeAttribute("aria-invalid");
+ const error=input.closest(".wf-field")?.querySelector(".field-error");
+ if(error)error.hidden=true;
+ const form=input.closest("form"),summary=form?.querySelector("#wf-errors");
+ if(summary&&form.querySelectorAll('[aria-invalid="true"]').length===0)summary.hidden=true;
+}
