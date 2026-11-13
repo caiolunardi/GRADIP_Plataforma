@@ -1,5 +1,29 @@
 # P4 — Registro de achados e remediações
 
+## Atualização: primeira execução real e remediação dirigida (13/11/2026)
+
+O responsável forneceu o **log completo do PowerShell**: `npm install --package-lock=false` com 0 vulnerabilidades reportadas; Chromium Playwright instalado; `npm test` **80/80 PASS**; três builds Vite (**3/3 PASS**); `test:p4:smoke` **13/13 PASS**; e `test:p4:all` **280 executados, 213 PASS e 67 FAIL**. `test:p4:report` gerou `reports/p4/RESUMO.md` (280/213/67). Não há falha de build, backend ou Cloudflare nesses logs.
+
+**As 67 falhas se agrupam em quatro causas/regras:**
+- **28 Grade** (14 Aluno + 14 Servidor): `label-content-name-mismatch` no botão da disciplina (todos os temas e larguras), com `color-contrast` adicional em 14 casos escuros.
+- **11 Auditoria:** overflow global em 320–480px nos dois temas (8) e contraste do status `aud-deny` no tema claro em 768/1024/1440px (3).
+- **28 fluxo colaborativo** (4 rotas × 7 larguras): `color-contrast` nas miniaturas `wf-mini-lesson` do tema claro.
+
+**Correção proposta no PR #9, ainda sem prova de browser pós-correção:** remover `aria-label` conflitante dos botões `gp-aula`, preservando nome por texto visível; adicionar folha `src/design/a11y-p4.css` após a V3 com contraste específico por tema e grid minmax/scroll interno da Auditoria. Sem tocar tokens globais, algoritmos, dados do snapshot, backend, Worker ou produção. Cinco novos testes Node de regressão **5/5 PASS no V8 isolado** e cinco novos testes Playwright `@fix` **não executados**. Nova expectativa: **85 testes Node** e **285 casos Playwright** (266 matriz + 13 jornadas + 1 microbenchmark + 5 fixes). O reporter foi ajustado para o novo total. **P4 permanece NÃO HOMOLOGADA; retestar no Windows e triar qualquer achado residual.**
+
+
+## Achados confirmados pela 1ª execução Playwright/axe
+
+| ID | Categoria | Cenários falhos | Evidência | Remediação em branch, ainda não homologada |
+|---|---|---:|---|---|
+| P4-007 | Grade — nome acessível | 28 de 28 (Aluno/Servidores, 7 larguras × 2 temas) | `label-content-name-mismatch` sério: `aria-label` não incluía código/aba visíveis | Nome derivado do conteúdo real do botão `gp-aula` |
+| P4-008 | Grade — contraste escuro | 14 (já incluídos nos 28 acima) | `color-contrast` em `.gp-aula-natureza` | Foreground específico por natureza no dark, sem alterar token institucional |
+| P4-009 | Auditoria — reflow + status | 11: overflow 8 + status 3 | 320–480 px documentWidth acima do viewport; `.aud-deny` sem contraste no light | Grid `minmax(0,1fr)`, tabela com scroll local e texto âmbar mais escuro |
+| P4-010 | Fluxo Grade — contraste miniatura | 28 (4 telas × 7 larguras no light) | `color-contrast` em `.wf-mini-lesson` | Primeiro plano escurecido por categoria apenas no tema claro |
+
+**Contagem:** 67 testes falhos = 28 Grade + 11 Auditoria + 28 Fluxo. Falhas de contraste na Grade escura coexistem com falha de nome acessível nesses 14 testes: não somar duas vezes. Os anexos/screenshot/trace detalhados ficam em `reports/p4/` local e **não são versionados**. O log compartilhado fornece as regras e os seletores, mas não fornece valores de CSS computados; o contraste definitivo será confirmado no novo axe.
+
+
 Não inventar violações WCAG sem medição, nem interpretar a aprovação estética da V3 como prova de acessibilidade integral.
 
 | ID | Achado | Evidência de código | Classificação | Correção | Prova faltante |
@@ -11,7 +35,7 @@ Não inventar violações WCAG sem medição, nem interpretar a aprovação est�
 | P4-005 | Falta de lockfile impede build totalmente determinístico | `package.json` possuía dependências com intervalos e não há lockfile produzido por npm real | Média, CFUX-018 | Versões diretas do harness fixadas; lockfile REAL permanece pendente | `npm ci` só após gerar e revisar lockfile legítimo |
 | P4-006 | Dados do snapshot 2027/1 podem conter nomes docentes em beta acessível publicamente | P0 CFUX-015 confirmou fonte de publicação datada; P4 não fez nova extração/sanitização | Alta de governança, não autoriza divulgação | Nenhuma alteração nesta P4; revisão institucional separada | decisão formal de autoridade competente |
 
-**Cuidado:** P4-001/002/003 foram identificados em revisão estática, não em reprodução com leitor de tela. Os contratos unitários foram exercitados em V8 isolado (12/12), ainda não em `npm test` sobre checkout real. Os resultados das futuras execuções Playwright devem acrescentar linhas com sintoma/rota/tema/largura/SHA e evidência, **não** substituir estes achados.
+**Cuidado:** P4-001/002/003 foram identificados em revisão estática, não em reprodução com leitor de tela. Os 12 contratos iniciais também foram aprovados no `npm test` do responsável (80/80 geral). Cinco novos contratos de remediação passaram em V8 isolado, aguardando `npm test` atualizado. Os resultados das futuras execuções Playwright devem acrescentar linhas com sintoma/rota/tema/largura/SHA e evidência, **não** substituir estes achados.
 
 ## Não declarados como achado
 

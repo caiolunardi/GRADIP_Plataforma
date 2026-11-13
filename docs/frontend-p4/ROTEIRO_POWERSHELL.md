@@ -1,5 +1,36 @@
 # P4 — Reprodução local no Windows PowerShell 5.1
 
+## Reteste direcionado após 67 achados na primeira matriz
+
+Na primeira execução, houve **80/80 Node, 3/3 builds, 13/13 smoke e 213/280 na bateria completa**. Não repetir instalação do Chromium se já estiver presente. O PR #9 agora contém correções da Grade, Auditoria e Fluxo, **cinco testes Node adicionais (total 85)** e cinco cenários de regressão `@fix` (**285 browser no total**). Não executar Wrangler ou deploy.
+
+```powershell
+cd D:\Projetos\GRADIP_Plataforma
+git status
+git fetch origin
+git switch feat/p4-homologacao-ux-a11y-20261113
+git pull --ff-only
+
+# Primeiro: confirmar contratos e recompilar após a correção
+npm test
+npm run build:aluno
+npm run build:servidores
+npm run build:laboratorio
+
+# Segundo: 5 verificações específicas das correções (Chromium + axe)
+npm run test:p4:fix
+
+# Terceiro: somente após analisar correções locais, rodada completa
+npm run test:p4:all
+npm run test:p4:report
+
+# Relatório: D:\Projetos\GRADIP_Plataforma\reports\p4\RESUMO.md
+```
+
+Se `test:p4:fix` falhar, envie o caso P4-Fxx e o resumo do erro antes de rodar tudo. O `test:p4:all` **sobrescreve os resultados locais da primeira rodada**, portanto o resumo anterior deve ser preservado fora da pasta `reports/p4` caso queira guardar comparativo. Os traces/screenshot podem conter nomes do snapshot 2027/1 e não devem ir ao repositório ou ser enviados sem sanitização.
+
+---
+
 ## Pré-requisito seguro
 
 O repositório privado já está clonado. Execute na pasta real; use `git status` primeiro para não perder alterações. **Não executar Wrangler/deploy:** P4 ainda está em branch de homologação. Os testes usam localhost e não fazem operações reais.
@@ -18,7 +49,7 @@ npm install --package-lock=false
 # Primeiro uso: instala o Chromium compatível com o Playwright fixado.
 npx playwright install chromium
 
-# Unidade/contrato: esperado 80 casos P1–P4
+# Unidade/contrato: esperado 85 casos P1–P4 após a correção
 npm test
 
 # Builds de prevenção de regressão para os três modos
@@ -37,7 +68,7 @@ Os dois servidores Vite de teste são iniciados e encerrados pelo Playwright nas
 Quando as jornadas `@smoke` estiverem analisadas, execute:
 
 ```powershell
-# P4 completa: 266 matriz/axe + 13 smoke + 1 perf = 280 testes
+# P4 completa: 266 matriz/axe + 13 smoke + 1 perf + 5 fixes = 285 testes
 npm run test:p4:all
 
 # Gera RESUMO.md local com SHA, número real de testes e falhas

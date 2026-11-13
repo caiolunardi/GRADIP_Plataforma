@@ -1,8 +1,20 @@
 # GRADIP — P4 | Homologação da experiência demonstrativa
 
+## Atualização: primeira execução real e remediação dirigida (13/11/2026)
+
+O responsável forneceu o **log completo do PowerShell**: `npm install --package-lock=false` com 0 vulnerabilidades reportadas; Chromium Playwright instalado; `npm test` **80/80 PASS**; três builds Vite (**3/3 PASS**); `test:p4:smoke` **13/13 PASS**; e `test:p4:all` **280 executados, 213 PASS e 67 FAIL**. `test:p4:report` gerou `reports/p4/RESUMO.md` (280/213/67). Não há falha de build, backend ou Cloudflare nesses logs.
+
+**As 67 falhas se agrupam em quatro causas/regras:**
+- **28 Grade** (14 Aluno + 14 Servidor): `label-content-name-mismatch` no botão da disciplina (todos os temas e larguras), com `color-contrast` adicional em 14 casos escuros.
+- **11 Auditoria:** overflow global em 320–480px nos dois temas (8) e contraste do status `aud-deny` no tema claro em 768/1024/1440px (3).
+- **28 fluxo colaborativo** (4 rotas × 7 larguras): `color-contrast` nas miniaturas `wf-mini-lesson` do tema claro.
+
+**Correção proposta no PR #9, ainda sem prova de browser pós-correção:** remover `aria-label` conflitante dos botões `gp-aula`, preservando nome por texto visível; adicionar folha `src/design/a11y-p4.css` após a V3 com contraste específico por tema e grid minmax/scroll interno da Auditoria. Sem tocar tokens globais, algoritmos, dados do snapshot, backend, Worker ou produção. Cinco novos testes Node de regressão **5/5 PASS no V8 isolado** e cinco novos testes Playwright `@fix` **não executados**. Nova expectativa: **85 testes Node** e **285 casos Playwright** (266 matriz + 13 jornadas + 1 microbenchmark + 5 fixes). O reporter foi ajustado para o novo total. **P4 permanece NÃO HOMOLOGADA; retestar no Windows e triar qualquer achado residual.**
+
+
 **PR de validação:** [#9 — P4 UX e acessibilidade](https://github.com/caiolunardi/GRADIP_Plataforma/pull/9), **draft, sem merge/deploy**.
 
-**Status:** IMPLEMENTAÇÃO DE INFRAESTRUTURA DE QA + CORREÇÕES DE REGRESSÃO, **AGUARDANDO EXECUÇÃO NO BROWSER**. Não é um parecer de conformidade WCAG nem autorização de publicação. Data: 13/11/2026.
+**Status da fase inicial:** IMPLEMENTAÇÃO DE INFRAESTRUTURA DE QA + CORREÇÕES DE REGRESSÃO. A primeira execução no browser já ocorreu e encontrou 67 falhas; a rodada corretiva acima aguarda novo teste. Não é um parecer de conformidade WCAG nem autorização de publicação. Data: 13/11/2026.
 
 ## 1. Mandato
 

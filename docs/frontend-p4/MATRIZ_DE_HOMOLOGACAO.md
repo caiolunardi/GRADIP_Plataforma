@@ -1,5 +1,17 @@
 # Matriz de homologação P4 — cobertura e critérios observáveis
 
+## Atualização: primeira execução real e remediação dirigida (13/11/2026)
+
+O responsável forneceu o **log completo do PowerShell**: `npm install --package-lock=false` com 0 vulnerabilidades reportadas; Chromium Playwright instalado; `npm test` **80/80 PASS**; três builds Vite (**3/3 PASS**); `test:p4:smoke` **13/13 PASS**; e `test:p4:all` **280 executados, 213 PASS e 67 FAIL**. `test:p4:report` gerou `reports/p4/RESUMO.md` (280/213/67). Não há falha de build, backend ou Cloudflare nesses logs.
+
+**As 67 falhas se agrupam em quatro causas/regras:**
+- **28 Grade** (14 Aluno + 14 Servidor): `label-content-name-mismatch` no botão da disciplina (todos os temas e larguras), com `color-contrast` adicional em 14 casos escuros.
+- **11 Auditoria:** overflow global em 320–480px nos dois temas (8) e contraste do status `aud-deny` no tema claro em 768/1024/1440px (3).
+- **28 fluxo colaborativo** (4 rotas × 7 larguras): `color-contrast` nas miniaturas `wf-mini-lesson` do tema claro.
+
+**Correção proposta no PR #9, ainda sem prova de browser pós-correção:** remover `aria-label` conflitante dos botões `gp-aula`, preservando nome por texto visível; adicionar folha `src/design/a11y-p4.css` após a V3 com contraste específico por tema e grid minmax/scroll interno da Auditoria. Sem tocar tokens globais, algoritmos, dados do snapshot, backend, Worker ou produção. Cinco novos testes Node de regressão **5/5 PASS no V8 isolado** e cinco novos testes Playwright `@fix` **não executados**. Nova expectativa: **85 testes Node** e **285 casos Playwright** (266 matriz + 13 jornadas + 1 microbenchmark + 5 fixes). O reporter foi ajustado para o novo total. **P4 permanece NÃO HOMOLOGADA; retestar no Windows e triar qualquer achado residual.**
+
+
 **Fonte:** backlog F4 da P0 (branch `chatgpt/p0-parecer-consolidado-frontend-ux-20261113`), LUX ratificada, WCAG 2.2 AA/eMAG. Nenhuma linha abaixo indica PASS sem resultado executado. [P4-Snn] = jornada em `tests/p4/journeys.spec.mjs`; [P4-M] = `tests/p4/matrix.spec.mjs`.
 
 ## 1. Cobertura automática planejada
@@ -7,11 +19,13 @@
 | Camada | Total esperado | Implementação | Tipo de prova | Estado |
 |---|---:|---|---|---|
 | Contratos Node P1–P3.5 | 68 | `tests/frontend/*.test.mjs` anteriores | unidade estática/isolada | aprovado anteriormente por relato humano |
-| Contratos Node P4 | 12 | `p4-contracts.test.mjs` | regressão de arquétipo e foco | 12/12 V8 isolado, Node real pendente |
-| Browser: matriz | **266** | 19 rotas × 7 larguras × 2 temas | h1/rotas/V3/Tab+skip-link+Enter/foco principal/reflow estreito/overflow/axe/JS exceptions | NÃO EXECUTADO nesta rodada |
-| Browser: jornadas | **13** | P4-S01–S13 | teclado/form/rotas/recovery/multiaba/Grade/Auditoria/modal | NÃO EXECUTADO nesta rodada |
-| Browser: perf | **1** | P4-P01 | microbenchmark genérico sintético, 52/500/5000 | NÃO EXECUTADO nesta rodada |
-| **Browser completo** | **280** | `npm run test:p4:all` | Chrome Chromium local | NÃO EXECUTADO nesta rodada |
+| Contratos Node P4 iniciais | 12 | `p4-contracts.test.mjs` | regressão de arquétipo e foco | **12/12 PASS em npm test da primeira rodada** |
+| Contratos Node P4 corretivos | **5** | `p4-a11y-regressions.test.mjs` | rótulos Grade, CSS/contraste, scroll Auditoria | **5/5 V8 isolado; Node real pendente** |
+| Browser: matriz | **266** | 19 rotas × 7 larguras × 2 temas | h1/rotas/V3/Tab+skip-link+Enter/foco principal/reflow estreito/overflow/axe/JS exceptions | **1ª execução realizada: 67 FAIL, reteste pendente** |
+| Browser: jornadas | **13** | P4-S01–S13 | teclado/form/rotas/recovery/multiaba/Grade/Auditoria/modal | **13/13 PASS na 1ª execução** |
+| Browser: perf | **1** | P4-P01 | microbenchmark genérico sintético, 52/500/5000 | **1/1 PASS na 1ª execução; não mede Grade real** |
+| Browser: regressões corretivas | **5** | P4-F01–F05 | Agenda, Semana+modal, Calor, Audit mobile, Fluxo miniatura | **NÃO EXECUTADO** |
+| **Browser completo da nova rodada** | **285** | `npm run test:p4:all` | Chrome Chromium local | **PENDENTE DE RETESTE** |
 
 **Matriz de rota (19):** 7 Aluno (Painel, 5 formulários, Grade) + 12 Servidor (Painel, Pessoas, Habilitações, Trancamento, Diplomas, Estrutura, Grade, Auditoria, 4 etapas colaborativas). A tela `inicio` do laboratório é a 20ª rota do catálogo e **não** entra no total das 19 rotas de público fixo. O showroom `design-lab.html` também não substitui os portais.
 
