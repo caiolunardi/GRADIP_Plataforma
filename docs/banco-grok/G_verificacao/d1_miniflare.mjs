@@ -39,6 +39,18 @@ await caso("D1-05", "transição real em 1 batch", async () => {
   if (s.estado_codigo !== "CONCLUIDO" || s.versao !== 2) throw new Error(JSON.stringify(s));
   return `estado=${s.estado_codigo} versao=${s.versao} rows_read=${rd} rows_written=${w}`;
 });
+await caso("D1-11", "executor: reservar + concluir job (batches reais) — custo em linhas", async () => {
+  const soma = (r, k) => r.reduce((a, x) => a + (x.meta?.[k] ?? 0), 0);
+  const r1 = await db.batch(prep(plano.job_reservar)); const r2 = await db.batch(prep(plano.job_concluir));
+  const e = await db.prepare("SELECT estado FROM int_job WHERE tipo = 'EMAIL_RECIBO' AND entidade_id = ?").bind(plano.sid).first();
+  if (e.estado !== "CONCLUIDO") throw new Error(JSON.stringify(e));
+  return `reservar rows_read=${soma(r1, "rows_read")} rows_written=${soma(r1, "rows_written")}; concluir rows_read=${soma(r2, "rows_read")} rows_written=${soma(r2, "rows_written")}`;
+});
+await caso("D1-12", "consultas típicas: fila de 50 pendentes por tipo e visão de pendências — rows_read", async () => {
+  const a = await db.prepare("SELECT id, protocolo FROM sol_solicitacao WHERE tipo_codigo = 'EXCLUSAO_DISCIPLINAS' AND estado_codigo = 'PENDENTE' ORDER BY submetida_em LIMIT 50").run();
+  const b = await db.prepare("SELECT * FROM sol_pendencias_por_tipo").run();
+  return `fila rows_read=${a.meta.rows_read}; pendências rows_read=${b.meta.rows_read} (base com 1 pedido; cresce com o nº de pedidos pendentes)`;
+});
 await caso("D1-06", "batch com asserção falha (versão obsoleta) aborta tudo e propaga a mensagem CONFLITO_VERSAO", async () => {
   const antes = [await conta("aud_evento"), await conta("sys_idempotencia"), await conta("sol_historico_estado")];
   const m = await esperaErro("CONFLITO_VERSAO", () => db.batch(prep(plano.conflito)));

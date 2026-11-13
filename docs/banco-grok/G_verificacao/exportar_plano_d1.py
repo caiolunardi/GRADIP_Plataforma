@@ -31,6 +31,11 @@ r = S.submeter(c, ids["alunos"][0], "EXCLUSAO_DISCIPLINAS", "2027-1", {"obs": "s
                itens=[{"disciplina_id": ids["disciplinas"][0], "turma": "T1"}],
                detalhe=("sol_det_exclusao", {"ano_ingresso": 2024, "concluira_no_semestre": 0, "observacoes": None}))
 S.transicionar(c, ids["operador"], r["id"], "CONCLUIDO", 1, "k-d1-000000000002")
+# executor: reservar e concluir o job de recibo (batches reais)
+n_antes = len(capturados)
+jid = S.reservar_jobs(c, "exec-d1", maximo=1)[0]
+S.concluir_job(c, "exec-d1", jid, {"ok": True}, ids["executor"])
+job_batches = capturados[n_antes:]
 # batch que deve falhar no conflito de versão (versão 1 já não existe) — capturado sem executar
 falha = []
 S.batch = lambda c, cmds: falha.append([[s, list(p)] for s, p in cmds])
@@ -39,7 +44,7 @@ try:
 except TypeError:
     pass  # captura sem execução: a resposta não existe (esperado)
 plano = {"ddl": ddl, "semente": capturados[0], "submissao": capturados[1], "transicao": capturados[2],
-         "conflito": falha[0], "sid": r["id"], "aluno": ids["alunos"][0]}
+         "conflito": falha[0], "job_reservar": job_batches[0], "job_concluir": job_batches[1], "sid": r["id"], "aluno": ids["alunos"][0]}
 destino = sys.argv[1] if len(sys.argv) > 1 else "/tmp/d1local/plano.json"
 json.dump(plano, open(destino, "w", encoding="utf-8"), ensure_ascii=False)
 print(f"instrucoes_ddl={len(ddl)} semente={len(plano['semente'])} submissao={len(plano['submissao'])} transicao={len(plano['transicao'])} -> {destino}")

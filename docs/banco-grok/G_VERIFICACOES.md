@@ -40,7 +40,7 @@ MINIFLARE=/tmp/d1mf4/node_modules/miniflare/dist/src/index.js node d1_miniflare.
 | migração | 1 | 1/1 | CSV fictício de Habilitações: 12 linhas, 11 importáveis, 1 divergência `VALOR_DESCONHECIDO` (situação sem mapeamento aprovado) → aplicar o lote **bloqueado** |
 | desempenho | 1 | 1/1 | ver §4 |
 
-**D1 local (Miniflare 4.20260730.0/workerd): 10/10 PASS** — DDL de 471 instruções aplicado (76 tabelas, 156 gatilhos, 5 visões, 27 índices); `PRAGMA foreign_keys` = 1; submissão e transição reais em um `batch()`; asserção com mensagem `CONFLITO_VERSAO` propagada e **sem resíduo**; atomicidade com FK violada na 2ª instrução; gatilhos append-only/DELETE/versão; `json_each` em gatilho; transição inválida.
+**D1 local (Miniflare 4.20260730.0/workerd): 12/12 PASS** (execução de 13/11/2026 09:39 BRT; rodadas anteriores: 6/10 e 10/10, ver §3) — DDL de 471 instruções aplicado (76 tabelas, 156 gatilhos, 5 visões, 27 índices); `PRAGMA foreign_keys` = 1; submissão e transição reais em um `batch()`; asserção com mensagem `CONFLITO_VERSAO` propagada e **sem resíduo**; atomicidade com FK violada na 2ª instrução; gatilhos append-only/DELETE/versão; `json_each` em gatilho; transição inválida; D1-11 reservar + concluir job do executor (batches reais); D1-12 `rows_read` de consultas típicas (fila e visão de pendências).
 
 ## 3. Falhas encontradas e corrigidas durante a fase (registro honesto)
 
@@ -61,6 +61,11 @@ MINIFLARE=/tmp/d1mf4/node_modules/miniflare/dist/src/index.js node d1_miniflare.
 | Linhas inseridas por transição | 5 (+1 UPDATE) | — |
 | `rows_written` por transição | — | **20** |
 | `rows_read` por transição | — | 21 |
+| `rows_written` / `rows_read` reservar job (executor) | — | 5 / 5 |
+| `rows_written` / `rows_read` concluir job (executor) | — | 11 / 12 |
+| `rows_read` fila (até 50 pendentes, índice) | — | 0 (nenhum pendente no momento; consulta usa índice) |
+| `rows_read` visão de pendências (base com 1 pedido) | — | 35 (cresce com o nº de pedidos pendentes) |
+| `rows_written` da semente sintética | — | 416 |
 | Tempo médio / p95 por submissão | 0,48 ms / 0,66 ms | — (simulador; latência de rede do D1 real não medida) |
 | Tempo médio / p95 por transição | 0,35 ms / 0,45 ms | — |
 | Consulta de pendências | 0,34 ms; fila usa `ix_sol_solicitacao_fila` | — |
