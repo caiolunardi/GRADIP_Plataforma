@@ -114,7 +114,7 @@ test("V3: tabelas preservam scroll em região focável e cabeçalhos",()=>{
 test("V3: arquivo de laboratório não adiciona endpoint de coleta",()=>{
  const s=html();
  assert.match(s,/LABORATÓRIO VISUAL/);
- assert.match(s,/sem envio de solicitações/i);
+ assert.match(s,/(sem envio|nem envio) de solicitações/i);
  assert.ok(!/\b(fetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon)\b/.test(s));
  assert.ok(!/<form[^>]+action=/.test(s));
  assert.match(s,/addEventListener\("submit"/);
