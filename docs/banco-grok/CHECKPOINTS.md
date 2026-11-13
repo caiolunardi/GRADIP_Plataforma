@@ -23,3 +23,13 @@ Branch: `grok/arquitetura-banco-independente` (criada a partir de `main` @ `5827
 - **Testes executados:** nenhum novo (baseline do CP-01 continua válido: 20/20).
 - **Riscos conhecidos:** 7 lacunas de código (LAC-01..07); exclusões físicas sem auditoria (Diplomas, Regras); gerenciador de Trancamento Total sem autorização no servidor; auditoria legada não atômica.
 - **Próxima ação exata:** Fase 3 — `B_CATALOGO_REGRAS.md` com regras rastreáveis e classificadas.
+
+## CP-03 — Fase 3: Catálogo de regras (13/11/2026)
+
+- **Commits analisados:** legado `a08959c`; alvo `5827c1a` (inalterados).
+- **Arquivos produzidos:** `B_CATALOGO_REGRAS.md` — 95 regras em 8 domínios (ACE, PES, PER, SOL, COL, ACA/REG, GRD, AUD/INT), classes DOC/APR/COD/DEF/PROP/PEND, evidência por arquivo e tratamento.
+- **Decisões tomadas:** comportamento legado = evidência (`COD`), nunca norma; defeitos (`DEF`, 19) não serão reproduzidos e geram testes negativos; perfil desconhecido proposto como negação (fail closed).
+- **Decisões pendentes:** P-01..P-14 (lista em B §9, detalhe em L).
+- **Testes executados:** nenhum (fase documental).
+- **Riscos conhecidos:** 15 regras dependem de decisão do responsável; estados de 4 tipos sem código.
+- **Próxima ação exata:** Fase 4 — `D_MODELO_CONCEITUAL_LOGICO.md` (entidades, relacionamentos, invariantes, ciclo de vida).
