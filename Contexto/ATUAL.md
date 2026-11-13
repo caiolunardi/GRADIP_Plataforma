@@ -1,5 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
+## PR #7 P3 aberto em rascunho — 13/11/2026
+
+- **Pull request:** https://github.com/caiolunardi/GRADIP_Plataforma/pull/7, branch `feat/p3-paginas-ux-20261113` → `main`.
+- **Estado:** draft, não mergeado, não publicado, 23 arquivos de frontend, testes e documentação. Base imutável da rodada: `main@a60c0b0dbbc8ee9a0f5bb22e2d7063c101c20ee8`.
+- **Aceite local pendente:** Node `npm test` (52 testes declarados), três builds Vite, roteiro de navegador/zoom e aceite humano. P2 Cloudflare segue inalterada pela P3.
+
+
 ## P3 — Revisão seletiva de páginas (13/11/2026)
 
 - **Pedido do responsável:** autorização de iniciar P3 após publicação P2; não foi autorização expressa de merge/deploy P3.

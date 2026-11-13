@@ -11,6 +11,7 @@
 - [ ] Executar os três builds Vite: Aluno, Servidores e Laboratório.
 - [ ] Validar pesquisa facetada/zero, Grade em resize, chip de fonte, header, ícones e fallback de rota no browser.
 - [ ] Regressão de P1/P2: modal/teclado/abas/form/dirty guard/toast e 320/390/zoom 200/400.
+- [x] Abrir PR #7 da P3 em rascunho, sem merge ou deploy.
 - [ ] Revisar PR P3 e obter **autorização explícita** para merge e publicação. Nenhum deploy nesta rodada.
 - [ ] Manter decisões CFUX-027, CFUX-017/033, headers CSP e testes P4 fora de escopo sem provas específicas.
 

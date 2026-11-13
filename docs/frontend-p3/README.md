@@ -1,6 +1,6 @@
 # GRADIP — P3 · Adequação seletiva das páginas
 
-**Rodada:** P3-20261113-017. **Situação:** implementada na branch feat/p3-paginas-ux-20261113; não mergeada nem publicada. **Base:** main a60c0b0dbbc8ee9a0f5bb22e2d7063c101c20ee8 (P2 publicada e documentada).
+**PR:** [#7 — Adequação de páginas](https://github.com/caiolunardi/GRADIP_Plataforma/pull/7), rascunho. **Rodada:** P3-20261113-017. **Situação:** implementada na branch feat/p3-paginas-ux-20261113; não mergeada nem publicada. **Base:** main a60c0b0dbbc8ee9a0f5bb22e2d7063c101c20ee8 (P2 publicada e documentada).
 
 **Referências:** P0 (PR #4, backlog F3 e matriz CFUX) e norma Lunaris DEV LUX em Context@1bf1b6b9. Não houve edição dos repositórios Context, GAS ou banco.
 
