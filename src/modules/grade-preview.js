@@ -1,4 +1,5 @@
 import { grade2027 } from "./grade-2027-1-snapshot.js";
+import { esc } from "../ui/escape.js";
 // V1.7: prévia pública da Grade Horária. Apenas dados sintéticos, sem serviços externos.
 // Campos inspirados no contrato de Codigo.gs do Apps Script legado.
 const D=(codigo,nome,tipo,semestre,dia,inicio,fim,sala,aba,docentes,creditos=4)=>({codigo,nome,tipo,semestre,dia,inicio,fim,sala,aba,docentes,creditos});
@@ -41,7 +42,6 @@ export function gradeFiltrada(input){
  const v=normalizarGradeState(input);
  return gradesDemo[v.ref].filter(a=>(v.semestre==="todos"||a.semestre===Number(v.semestre))&&(v.tipo==="todos"||a.tipo===v.tipo)&&(v.dia==="todos"||a.dia===v.dia));
 }
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chave=d=>[d.codigo,d.dia,d.inicio].join("|");
 export function localizarDisciplina(ref,id){return gradesDemo[ref]?.find(d=>chave(d)===id)||null;}
 const minutos=t=>{const [h,m]=t.split(":").map(Number);return h*60+m};

@@ -12,6 +12,10 @@ import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";
 import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
 import { makeAuditPreviewState, acaoAuditoriaDemo } from "./modules/auditoria-preview.js";
 import { renderPage, renderShell, renderModal } from "./pages/render.js";
+import { captureFocus, restoreFocus, focusPageMain } from "./ui/focus.js";
+import { applyRouteLifecycle } from "./ui/route-lifecycle.js";
+import { makePreviewUiState } from "./ui/view-state.js";
+import { renderSafely, renderFailureMarkup } from "./ui/render-guard.js";
 
 const root=document.getElementById("app");
 const storeKey="gradip-beta-nav-mode";
@@ -20,23 +24,48 @@ function loadMode(){
 }
 // Os builds --mode aluno/servidores fixam a experiência ao perfil de destino.
 const fixedAudience=import.meta.env.MODE==="aluno"?"aluno":import.meta.env.MODE==="servidores"?"servidor":null;
-const state={view:"inicio",audience:null,fixedAudience,tab:"",modal:null,navMode:loadMode(),rows:0,grade:gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches),workflow:makeGradeFlowState(),audit:makeAuditPreviewState()};
-document.title=fixedAudience==="aluno"?"GRADIP — Portal do Aluno":fixedAudience==="servidor"?"GRADIP — Portal dos Servidores":"GRADIP — Laboratório Beta";
+const state=makePreviewUiState({
+ fixedAudience,navMode:loadMode(),
+ grade:gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches),
+ workflow:makeGradeFlowState(),audit:makeAuditPreviewState()
+});
 let lastModalFocus=null;
 function route(){return resolveRoute(location.hash,fixedAudience);}
+function pageTitle(){
+ const m=byId[state.view]||byId.inicio;
+ const perfil=perfisDemo[state.audience];
+ return perfil&&state.view===perfil.inicial?perfil.titulo:m.title;
+}
+function safePage(){
+ return renderSafely(()=>renderPage(state),()=>{
+  console.warn("GRADIP: falha de apresentação da prévia (detalhes omitidos).");
+ });
+}
 function initShell(){
- root.innerHTML=renderShell(state,renderPage(state));
+ const view=safePage();
+ try{root.innerHTML=renderShell(state,view.html);}
+ catch{
+  // Falha no shell: manter um destino acessível sem expor detalhes internos.
+  root.innerHTML='<main id="main-content" tabindex="-1">'+renderFailureMarkup+'</main>';
+ }
  const select=document.getElementById("theme-control");
  if(select&&window.GradipTheme)select.value=window.GradipTheme.getPreference();
+ applyRouteLifecycle(document,pageTitle(),state.audience);
 }
 function paintPage(){
  const m=byId[state.view]||byId.inicio;
  const content=document.querySelector(".content-body");
- if(content)content.innerHTML=renderPage(state);
+ if(content){
+  const previousFocus=captureFocus(content);
+  const view=safePage();
+  content.innerHTML=view.html;
+  if(view.ok)restoreFocus(content,previousFocus);
+  else focusPageMain(document);
+ }
  const heading=document.querySelector(".page-heading");
  if(heading){
   const perfil=perfisDemo[state.audience];
-  heading.querySelector("h1").textContent=perfil&&state.view===perfil.inicial?perfil.titulo:m.title;
+  heading.querySelector("h1").textContent=pageTitle();
   heading.querySelector("p").textContent=m.subtitle;
   heading.querySelector(".eyebrow").textContent="SERVIÇO DE GRADUAÇÃO / "+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL");
  }
@@ -57,9 +86,11 @@ function navigate(){
  const next=route();
  if(location.hash!==next.canonical)history.replaceState(null,"",next.canonical);
  const changed=state.audience!==next.audience;
- if(changed||state.view!==next.view){closeModal();state.tab="";state.rows=0;}
+ const routeChanged=changed||state.view!==next.view;
+ if(routeChanged){closeModal();state.tab="";state.rows=0;}
  state.audience=next.audience;state.view=next.view;
  if(changed)initShell();else paintPage();
+ applyRouteLifecycle(document,pageTitle(),state.audience,{moveFocus:routeChanged});
  window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 function closeModal(){
@@ -172,6 +203,7 @@ document.addEventListener("click",event=>{
  event.preventDefault();
  const name=action.dataset.action;
  if(name==="skip-main"){document.getElementById("main-content")?.focus();return;}
+ if(name==="retry-render"){paintPage();return;}
  if(name==="toggle-layout"){
   state.navMode=state.navMode==="sidebar"?"tabs":"sidebar";
   try{localStorage.setItem(storeKey,state.navMode);}catch{}
@@ -251,6 +283,10 @@ document.addEventListener("submit",event=>{
 });
 document.addEventListener("keydown",event=>{
  if(event.key==="Escape"&&state.modal)closeModal();
+});
+document.addEventListener("gradipthemechange",event=>{
+ const select=document.getElementById("theme-control");
+ if(select&&event.detail?.preference)select.value=event.detail.preference;
 });
 window.addEventListener("hashchange",navigate);
 const initial=route();

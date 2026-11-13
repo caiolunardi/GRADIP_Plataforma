@@ -1,5 +1,5 @@
+import { esc } from "../ui/escape.js";
 // Central de Auditoria — protótipo, nunca conecta nem coleta dados reais.
-const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ev=(id,quando,origem,sistema,autor,perfil,codigo,tipo,resultado,alvo,mudancas=[],nota="")=>({id,quando,origem,sistema,autor,perfil,codigo,tipo,resultado,alvo,mudancas,nota});
 export const eventosAuditoriaDemo=[
  ev("D-014","12/11 16:42","servidor","Gerenciador de Habilitações","Servidora Exemplo B","Administração","PEDIDO.SALVAR","Alteração","Concluído","HAB-DEMO-014",[["Situação","Pendente","Concluído"],["Data de conclusão","—","12/11/2026"]],"Duas alterações ligadas a um evento."),
