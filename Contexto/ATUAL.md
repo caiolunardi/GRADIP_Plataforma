@@ -1,5 +1,19 @@
 # Estado atual — GRADIP Plataforma
 
+## P4 EM ANDAMENTO — homologação de UX e acessibilidade, não publicada (13/11/2026)
+
+- **Mandato:** após aprovação visual da P3.5 e publicação dos dois portais institucionais, responsável autorizou iniciar P4. O foco é medição/homologação e correções de regressão comprováveis, **não** novo redesign.
+- **Branch:** `feat/p4-homologacao-ux-a11y-20261113` derivada de `main@64ebe48558df3863e79a09dc87bac2cfc708ca95`. Não integrar ou publicar automaticamente.
+- **Fonte:** backlog da P0, onda F4, disponível na branch histórica `chatgpt/p0-parecer-consolidado-frontend-ux-20261113` (não integra a main); LUX ratificada em `Context/lunaris-dev/v1/FRONTEND_UX_STANDARD.md`.
+- **Remediações de código P4:** `data-page-kind` sincronizado a cada navegação SPA na mesma audiência, recuperação do foco ao remover linhas repetíveis, foco no H2 ao navegar entre seções de formulário com respeito a `prefers-reduced-motion`.
+- **Harness P4:** `playwright.p4.config.mjs` + `tests/p4/` com **19 rotas × 7 larguras × 2 temas = 266 scans Playwright/axe**, **13 jornadas sintéticas** e **1 microbenchmark de DOM fictício**, total **280 testes navegador declarados**. `tests/frontend/p4-contracts.test.mjs` adiciona **12 testes Node**, esperado `npm test` **80 casos**.
+- **Prova nesta sessão:** 12/12 contratos P4 executados em V8 isolado com mocks; sintaxe e script gerador de relatório verificados isoladamente. **Nenhum npm test/Vite/Playwright/axe/AT executado em browser real nesta rodada**. Sem homologação WCAG ou aceite P4.
+- **Documentação:** `docs/frontend-p4/README.md`, `ROTEIRO_POWERSHELL.md`, `MATRIZ_DE_HOMOLOGACAO.md`, `REGISTRO_DE_ACHADOS.md`, `VALIDACAO.md`, `RISCO_DADOS_E_PUBLICACAO.md`.
+- **Próximo gate:** executar checkout P4 com `npm install --package-lock=false`, `npx playwright install chromium`, `npm test` (80), 3 builds Vite, `npm run test:p4:smoke`, `npm run test:p4:all` (280) e `npm run test:p4:report`; corrigir achados reais antes de aceitar PR. QA manual: zoom 200/400, NVDA/Firefox, VoiceOver/Safari quando disponível.
+- **Produção Cloudflare continua V3 sem atualização P4:** Aluno `4d07ceee-f550-4865-8e2c-a1a1dc64e7cf`; Servidores `3223561d-b114-43ac-bf82-78ccd931852c`, domínio `gradip-usp.workers.dev`. Preservar contrato de conta institucional.
+- **Risco permanente:** CFUX-015 — dados docentes do snapshot 2027/1 no beta público dependem de avaliação/decisão institucional de divulgação. Não incorporar novos dados reais, não versionar relatórios/screenshot que possam expor PII.
+
+
 ## Smoke visual pós-deploy — portais institucionais em desktop (13/11/2026)
 
 **Evidência:** responsável enviou duas capturas de tela do navegador (uma do Portal do Aluno e outra do Portal dos Servidores), com URLs `gradip-plataforma-beta.gradip-usp.workers.dev` e `gradip-servidores-beta.gradip-usp.workers.dev`.

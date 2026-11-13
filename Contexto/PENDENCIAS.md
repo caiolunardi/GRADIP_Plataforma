@@ -1,5 +1,26 @@
 # Pendências — GRADIP Plataforma
 
+## P4 — Homologação UX/a11y do frontend demonstrativo (13/11/2026)
+
+- [x] Mandato e escopo P4 definidos com base na P0 F4 e norma LUX ratificada, sem alterar produção.
+- [x] Criar branch P4 sobre a `main` contendo V3 institucional; sem merge/deploy.
+- [x] Corrigir na branch sincronização de `data-page-kind` em SPA e foco após remover linha/navegar para seção.
+- [x] Versionar 12 novos testes Node; 12/12 em V8 isolado com mocks.
+- [x] Implementar Playwright 1.65.0 e axe 4.14.0 locais com 266 combinações e 13 jornadas + 1 microbenchmark sintético.
+- [x] Criar saída local HTML/JSON + resumo por SHA (`reports/p4/`, ignorado no Git).
+- [x] Documentar rastreabilidade, critérios, casos e limites da prévia sem backend.
+- [ ] Abrir PR **draft** P4 contra `main`, sem integração até os gates.
+- [ ] Executar `npm test` real na branch P4: **80 casos declarados**, nenhum FAIL inesperado.
+- [ ] Build `aluno`, `servidores`, `laboratorio` no checkout da branch.
+- [ ] `npx playwright install chromium`, `npm run test:p4:smoke` (13) e `npm run test:p4:all` (280), `npm run test:p4:report` com log e SHA.
+- [ ] Triar axe/reflow/foco/erros JS em todos os 266 cenários; sem ignorar violações.
+- [ ] Validar teclado manual, zoom real 200/400, textos longos, alvos, NVDA/Firefox e VoiceOver/Safari (se disponível).
+- [ ] Medir desempenho da **Grade real** em 52/500/5000 fixtures sintéticas; o benchmark DOM atual NÃO substitui essa prova.
+- [ ] Resolver a questão institucional de divulgação de dados 2027/1 (CFUX-015), antes de tratar o beta como sistema operacional.
+- [ ] Decidir eventuais correções em PR e repetir provas; obter aceite humano para merge/deploy quando P4 estiver apta.
+- [ ] Manter lançamento V3 atual nos dois Workers institucionais inalterado; não usar conta Lunaris.
+
+
 ## Gate vigente — deploy V3 institucional confirmado (13/11/2026)
 
 - [x] Conta Cloudflare correta autenticada: `gradip@usp.br` / Account ID `80fa192357019bda58d1f7812ca2d8d9` via `wrangler whoami`.
