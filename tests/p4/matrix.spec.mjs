@@ -8,6 +8,7 @@ import { PUBLIC_ROUTES,WIDTHS,THEMES,WCAG_AA_TAGS,openRoute,useTheme,horizontalO
  * Executar via npm run test:p4:matrix no PC, sem tocar em Cloudflare.
  */
 test.describe("@matrix @axe — GRADIP V3 em todos os modos",()=>{
+ test.describe.configure({mode:"parallel"});
  for(const route of PUBLIC_ROUTES){
   for(const width of WIDTHS){
    for(const theme of THEMES){
@@ -22,12 +23,8 @@ test.describe("@matrix @axe — GRADIP V3 em todos os modos",()=>{
      await expect(page.locator(".chip-test")).toBeVisible();
      await expect(page.locator(".beta-label")).toContainText(/PRÉVIA/i);
      const {documentWidth,viewportWidth,bodyWidth}=await horizontalOverflow(page);
-     expect({width,documentWidth,viewportWidth,bodyWidth},
-      "Horizontal scroll global indica conteúdo perdido fora da tela").toEqual(
-      expect.objectContaining({
-       documentWidth:expect.any(Number),viewportWidth:expect.any(Number),bodyWidth:expect.any(Number)
-      })
-     );
+     expect(Number.isFinite(documentWidth)&&Number.isFinite(viewportWidth)&&Number.isFinite(bodyWidth),
+      "As larguras medidas devem ser números finitos").toBe(true);
      expect(Math.max(documentWidth,bodyWidth)-viewportWidth,
       `Overflow global em ${route.id} ${theme} ${width}px`).toBeLessThanOrEqual(2);
      const result=await new AxeBuilder({page}).withTags([...WCAG_AA_TAGS]).analyze();
@@ -36,7 +33,7 @@ test.describe("@matrix @axe — GRADIP V3 em todos os modos",()=>{
        id:v.id,impact:v.impact,description:v.description,
        targets:v.nodes.map(n=>n.target)
       }));
-      await testInfo.attach("axe-graduip-p4.json",{
+      await testInfo.attach("axe-gradip-p4.json",{
        body:JSON.stringify({route,width,theme,violations:compact},null,2),
        contentType:"application/json"
       });
