@@ -1,0 +1,23 @@
+/* P2 — componentes sem alterar a identidade visual GRADIP nem tokens globais. */
+.visually-hidden{
+ position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
+ margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
+ white-space:nowrap!important;border:0!important;
+}
+.tab-panels>.tab-panel[hidden]{display:none!important}
+.tab-panels>.tab-panel{min-width:0}
+.tabs [role="tab"][tabindex="-1"]{outline-offset:3px}
+.field-error{color:var(--gradip-danger);font-weight:700;line-height:1.45}
+.field [aria-invalid="true"]{border-color:var(--gradip-danger)!important;box-shadow:0 0 0 1px var(--gradip-danger)}
+.field-check{gap:6px}
+.table-scroll:focus-visible,.wf-table-scroll:focus-visible,.aud-table-wrap:focus-visible{
+ outline:3px solid var(--gradip-focus);outline-offset:2px;
+}
+.table-scroll table{min-width:100%}
+[role="tabpanel"]:focus-visible{outline:3px solid var(--gradip-focus);outline-offset:-2px}
+.modal-dialog:focus-visible{outline:3px solid var(--gradip-focus);outline-offset:-2px}
+.modal-backdrop{overscroll-behavior:contain}
+.gp-calor-n3{background:#2563eb;color:#fff} /* contraste > 4.5:1 para texto pequeno */
+[data-theme="dark"] .gp-calor-n3{background:#286db4;color:#fff}
+/* Mantém ocultação nativa de estados, mesmo onde CSS legado define display. */
+[hidden]{display:none!important}
