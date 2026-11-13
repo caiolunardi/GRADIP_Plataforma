@@ -251,7 +251,9 @@ test("Grade e Auditoria usam ToggleGroup e estado sem resultados",()=>{
 });
 
 test("gerenciadores não fabricam linha DEMO-006 quando fixture é vazia",()=>{
- const html=renderPage(state("gerenciador-habilitacoes"));
+ const screen=state("gerenciador-habilitacoes");
+ screen.tab="concluidos";
+ const html=renderPage(screen);
  assert.ok(!html.includes("DEMO-006"));
  assert.match(html,/Nenhum registro disponível nesta prévia/);
 });
