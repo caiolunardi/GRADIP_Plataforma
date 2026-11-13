@@ -1,0 +1,52 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { PUBLIC_ROUTES,WIDTHS,THEMES,WCAG_AA_TAGS,openRoute,useTheme,horizontalOverflow } from "./helpers.mjs";
+
+/**
+ * 19 rotas de público fixo × 7 larguras × 2 temas = 266 verificações.
+ * Zero exclusões de regras axe e zero violações toleradas silenciosamente.
+ * Executar via npm run test:p4:matrix no PC, sem tocar em Cloudflare.
+ */
+test.describe("@matrix @axe — GRADIP V3 em todos os modos",()=>{
+ for(const route of PUBLIC_ROUTES){
+  for(const width of WIDTHS){
+   for(const theme of THEMES){
+    test(`[P4-M] ${route.audience}/${route.id} ${width}px ${theme}`,async ({page},testInfo)=>{
+     const runtimeErrors=[];
+     page.on("pageerror",error=>runtimeErrors.push(error.message));
+     await page.setViewportSize({width,height:900});
+     await openRoute(page,route.audience,route.id);
+     await useTheme(page,theme);
+     await expect(page.locator(".app-shell")).toHaveAttribute("data-page-kind",route.type);
+     await expect(page.locator("#main-content h1")).toHaveCount(1);
+     await expect(page.locator(".chip-test")).toBeVisible();
+     await expect(page.locator(".beta-label")).toContainText(/PRÉVIA/i);
+     const {documentWidth,viewportWidth,bodyWidth}=await horizontalOverflow(page);
+     expect({width,documentWidth,viewportWidth,bodyWidth},
+      "Horizontal scroll global indica conteúdo perdido fora da tela").toEqual(
+      expect.objectContaining({
+       documentWidth:expect.any(Number),viewportWidth:expect.any(Number),bodyWidth:expect.any(Number)
+      })
+     );
+     expect(Math.max(documentWidth,bodyWidth)-viewportWidth,
+      `Overflow global em ${route.id} ${theme} ${width}px`).toBeLessThanOrEqual(2);
+     const result=await new AxeBuilder({page}).withTags([...WCAG_AA_TAGS]).analyze();
+     if(result.violations.length){
+      const compact=result.violations.map(v=>({
+       id:v.id,impact:v.impact,description:v.description,
+       targets:v.nodes.map(n=>n.target)
+      }));
+      await testInfo.attach("axe-graduip-p4.json",{
+       body:JSON.stringify({route,width,theme,violations:compact},null,2),
+       contentType:"application/json"
+      });
+     }
+     expect(result.violations.map(v=>({id:v.id,impact:v.impact,
+      targets:v.nodes.map(n=>n.target)})),
+      "Regras WCAG A/AA detectáveis automaticamente").toEqual([]);
+     expect(runtimeErrors,"Exceções JS não tratadas na rota").toEqual([]);
+    });
+   }
+  }
+ }
+});
