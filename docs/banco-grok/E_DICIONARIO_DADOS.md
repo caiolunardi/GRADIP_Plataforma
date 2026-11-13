@@ -1052,7 +1052,7 @@ Domínio: Períodos e solicitações.
 | `tipo_codigo` | TEXT | não |  | sol_tipo.codigo |  | 0 |  |
 | `solicitante_id` | TEXT | não |  | pes_pessoa.id |  | 2 |  |
 | `semestre_id` | TEXT | não |  | aca_semestre.id |  | 0 |  |
-| `protocolo` | TEXT | não |  |  |  | 2 |  |
+| `protocolo` | TEXT | não |  |  |  | 2 | PREFIXO-AAAAS-NNNNN; padrões GLOB <= 50 bytes (limite do D1) |
 | `estado_codigo` | TEXT | não |  | sol_estado.codigo |  | 0 |  |
 | `versao_conteudo` | INTEGER | não |  |  | 1 | 0 |  |
 | `submetida_em` | TEXT | não |  |  |  | 0 |  |

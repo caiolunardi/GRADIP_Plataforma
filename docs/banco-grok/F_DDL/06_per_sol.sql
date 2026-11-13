@@ -83,7 +83,10 @@ CREATE TABLE sol_solicitacao (
   tipo_codigo      TEXT NOT NULL REFERENCES sol_tipo(codigo),
   solicitante_id   TEXT NOT NULL REFERENCES pes_pessoa(id),
   semestre_id      TEXT NOT NULL REFERENCES aca_semestre(id),
-  protocolo        TEXT NOT NULL UNIQUE CHECK (protocolo GLOB '[A-Z]*-[0-9][0-9][0-9][0-9][12]-[0-9][0-9][0-9][0-9][0-9]'),
+  protocolo        TEXT NOT NULL UNIQUE CHECK (                        -- PREFIXO-AAAAS-NNNNN; padrões GLOB <= 50 bytes (limite do D1)
+                     protocolo GLOB '[A-Z]*-[12][0-9][0-9][0-9][12]-*'
+                     AND length(protocolo) = instr(protocolo, '-') + 11
+                     AND substr(protocolo, -5) NOT GLOB '*[^0-9]*'),
   estado_codigo    TEXT NOT NULL,
   versao_conteudo  INTEGER NOT NULL DEFAULT 1 CHECK (versao_conteudo >= 1),
   submetida_em     TEXT NOT NULL CHECK (submetida_em GLOB '????-??-??T??:??:??*Z'),

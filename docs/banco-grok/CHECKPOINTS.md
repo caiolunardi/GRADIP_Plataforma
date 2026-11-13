@@ -54,3 +54,13 @@ Branch: `grok/arquitetura-banco-independente` (criada a partir de `main` @ `5827
 - **Testes executados:** apenas carga do DDL (verificações completas na Fase 6).
 - **Riscos conhecidos:** gatilhos com subconsulta a cada UPDATE (custo a medir na Fase 6); suporte D1 a `json_each` em gatilho, `randomblob` e visões com `INSTEAD OF` a confirmar em documentação/Miniflare.
 - **Próxima ação exata:** Fase 6 — `G_verificacao/` com dados sintéticos: integridade, relações, negativos, rollback, idempotência, concorrência, extensibilidade (módulo fictício), saídas reais commitadas.
+
+## CP-06 — Fase 6: Verificação local com dados sintéticos (13/11/2026)
+
+- **Commits analisados:** legado `a08959c` (CSV fictício de Habilitações lido em tempo de execução); alvo `5827c1a`.
+- **Arquivos produzidos:** `G_VERIFICACOES.md`; `G_verificacao/` (`lib.py`, `servico.py`, `dados_sinteticos.py`, `verificar.py`, `exportar_plano_d1.py`, `d1_miniflare.mjs`, saídas reais `saida_verificacao.txt`, `resultado.json`, `saida_d1_miniflare.txt`); `J_EXTENSIBILIDADE.md` + `J_modulo_ficticio/reserva_sala_estudo.sql`. DDL ajustado (CHECK do protocolo) e dicionário regenerado.
+- **Testes executados:** SQLite 3.46.1 — **51/51 PASS** (integridade 9, relacionamentos 4, negativos 15, rollback 4, idempotência 4, segurança 6, auditoria 3, concorrência 3, extensibilidade 1, migração 1, desempenho 1). D1 local Miniflare 4.20260730.0 — **10/10 PASS** (1ª execução 6/10, ver G §3). Custos: 31 `rows_written`/21 `rows_read` por submissão; 20/21 por transição.
+- **Decisões tomadas:** asserção de versão sempre primeiro; limite LIKE/GLOB de 50 bytes emulado localmente; nenhum padrão > 50 bytes.
+- **Decisões pendentes:** P-01..P-15 (inalteradas).
+- **Riscos conhecidos:** latência/vazão do D1 real não medidas (exige ambiente autorizado); Worker real precisa reproduzir a ordem dos batches; Postgres não executado.
+- **Próxima ação exata:** Fase 7 — `H_SEGURANCA_AUDITORIA.md`, `I_INTEGRACOES_MIGRACAO.md` (incl. comparativo D1 Free / D1 Workers Paid / Supabase Free / Supabase Pro com documentação oficial consultada em 13/11/2026); commit da proposta independente e registro do SHA antes de abrir a branch do Claude.

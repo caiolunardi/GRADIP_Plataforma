@@ -1,0 +1,12 @@
+D1 local (Miniflare 4.20260730.0/workerd) — sqlite_version(): bloqueada pelo D1 (D1_ERROR: not authorized to use function: sqlite_version at ) — 2026-11-13T12:38:00.610Z
+[PASS] D1-01 DDL completo (471 instruções) aplicado no D1 local — [{"type":"index","n":27},{"type":"table","n":76},{"type":"trigger","n":156},{"type":"view","n":5}]
+[PASS] D1-02 PRAGMA foreign_keys no D1 local — foreign_keys={"foreign_keys":1}
+[PASS] D1-03 semente sintética via batch() — instruções=131 rows_written=416
+[PASS] D1-04 submissão real do serviço (asserções + upsert de protocolo + gatilhos + auditoria + job + idempotência) em 1 batch — protocolo=EXC-20271-00001 historico=1 rows_read=21 rows_written=31
+[PASS] D1-05 transição real em 1 batch — estado=CONCLUIDO versao=2 rows_read=21 rows_written=20
+[PASS] D1-06 batch com asserção falha (versão obsoleta) aborta tudo e propaga a mensagem CONFLITO_VERSAO — msg="D1_ERROR: CONFLITO_VERSAO: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)" contagens inalteradas [2,2,2]
+[PASS] D1-07 batch: 1ª instrução válida + 2ª violando FK -> 1ª desfeita (atomicidade) — org_contato 0->0
+[PASS] D1-08 gatilhos append-only, proibição de DELETE e versão funcionam no D1 — APPEND_ONLY, EXCLUSAO_FISICA_PROIBIDA, VERSAO_NAO_INCREMENTADA
+[PASS] D1-09 gatilho com json_each (tipo de documento) funciona no D1 — mime proibido recusado; PDF aceito
+[PASS] D1-10 transição não cadastrada recusada por gatilho no D1 — D1_ERROR: TRANSICAO_INVALIDA: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+TOTAL: 10/10 PASS
