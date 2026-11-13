@@ -1,5 +1,10 @@
 # Gates de verificação e reversão — GRADIP P1
 
+## Validação de navegador relatada em 13/11/2026
+
+O responsável confirmou execução local do Portal dos Servidores e do Portal do Aluno com resultado “perfeito, sem bugs”, após os dois comandos `npm run dev:servidores` e `npm run dev:aluno` sugeridos na conversa. Isso **fecha a conferência exploratória manual relatada**, não equivale a teste automatizado Playwright/axe, auditoria WCAG ou cobertura integral de cada cenário previsto. O PR #5 pode ser apresentado para **decisão de merge com ressalvas explícitas**, mas permanecerá draft e sem deploy até aprovação humana.
+
+
 ## Status após execução local em 13/11/2026
 
 **Comprovado pela saída compartilhada do PowerShell do responsável (não executado pelo agente):** `npm test` **12/12 PASS**, `npm run build:aluno`, `npm run build:servidores` e `npm run build:laboratorio` **3/3 PASS**, Vite 7.3.8. `npm install --package-lock=false` concluiu sem vulnerabilidades reportadas e com avisos não bloqueantes de `allow-scripts` (`esbuild`/`workerd`). Consultar `VALIDACAO.md` para tamanhos e limites de evidência.

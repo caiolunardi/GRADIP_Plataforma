@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Validação manual P1 — ambos os portais, 13/11/2026
+
+- O responsável relatou que o **Portal dos Servidores** executou sem problemas (“rodou perfeito”) e que o **Portal do Aluno** também funcionou sem bugs (“perfeito, sem bugs”), após orientações para iniciá-los localmente via Vite.
+- Complementa logs locais anteriores: Node **12/12 PASS** e três builds Vite **3/3 PASS**. Não se presume teste acessível completo nem cobertura formal de todos os roteiros.
+- Revisão de diff: PR #5 limpo para merge em GitHub, branch 8 commits à frente de `main`, sem divergência na base, 25 arquivos restritos a frontend/testes/documentação/contexto; nenhum CSS, snapshot, Worker, infraestrutura ou Apps Script alterado.
+- **Recomendação:** P1 pronta para decisão humana sobre merge **com ressalvas** de automação browser/axe, teclado formal, zoom e build determinístico. PR #5 permanece rascunho e sem deploy. Nenhuma autorização de merge/deploy ou P2 foi inferida desta aprovação manual.
+
+
 ## P1 — Resultado dos testes locais compartilhados em 13/11/2026
 
 - Na pasta `D:\\Projetos\\GRADIP_Plataforma`, o responsável fez `fetch`, `switch` e `pull --ff-only` da branch P1. O checkout foi informado como atualizado.

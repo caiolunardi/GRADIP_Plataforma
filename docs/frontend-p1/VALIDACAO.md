@@ -1,5 +1,17 @@
 # Evidência técnica e limitações — P1
 
+## Conferência manual dos dois portais — relato do responsável (13/11/2026)
+
+**Fonte:** confirmação direta do responsável nesta conversa, não sessão gravada ou inspeção independente pelo agente.
+
+- **Portal dos Servidores:** após executar `npm run dev:servidores`, o responsável informou “rodou perfeito”.
+- **Portal do Aluno:** após orientação para executar `npm run dev:aluno` e conferir navegação, formulários, Grade, tema e modais, informou “perfeito, sem bugs”.
+- **Resultado da verificação manual informada:** **nenhum bug observado nos dois portais**; não houve descrição individual de cada caso, sistema operacional/navegador, medidas de contraste, evidências de tecnologia assistiva ou snapshots.
+- **Verificações complementares ainda abertas:** Playwright/axe pós-P1, percurso por teclado com script e resultados registrados, inspeção mobile/zoom, comparação visual formal e lockfile de build determinístico. Não afirmar conformidade WCAG 2.2 AA nem homologação integral.
+
+**Status para governança:** os testes Node e três builds estão confirmados pelos logs PowerShell compartilhados; ambos os portais passaram na experiência manual relatada. A branch P1 está **apta a submissão à decisão humana de merge com ressalvas de automação/a11y**, e o PR #5 permanece em rascunho até autorização explícita. Merge/deploy não executados.
+
+
 ## Atualização — Validação local feita pelo responsável em 13/11/2026
 
 **Origem da evidência:** saída do Windows PowerShell 5.1 fornecida pelo responsável nesta conversa, após `git fetch`, checkout de `feat/p1-fundacao-frontend-ux-20261113` e `git pull --ff-only` (“Already up to date”). **Não executado pelo agente.** O log demonstra êxito no ambiente local, sem auditoria de sistema de arquivos ou captura independente de artefatos.

@@ -10,7 +10,9 @@
 - [x] Executar **`npm run build:aluno`**, **`npm run build:servidores`**, **`npm run build:laboratorio`**: 3/3 PASS em Vite 7.3.8 conforme log compartilhado.
 - [ ] Reexecutar Playwright/axe e teclado das rotas prioritárias contra a branch P1, comparar baseline e observar regressão visual nos dois temas.
 - [ ] Definir instalação determinística e lockfile real, sem inventar hashes, se aprovado no gate de merge.
-- [ ] Revisar PR P1 em rascunho e registrar aceite humano; **não fazer merge ou deploy automaticamente**.
+- [x] Revisão preliminar do diff PR #5: 25 arquivos no escopo; GitHub indica `mergeable_state=clean`, 8 commits à frente e 0 atrás da main (13/11/2026).
+- [x] Conferência exploratória local relatada pelo responsável para ambos os portais: “rodou perfeito” / “perfeito, sem bugs”; sem prova formal de foco, axe ou screenshots.
+- [ ] Obter **aceite humano expresso para merge** após avaliação das ressalvas; **não fazer merge ou deploy automaticamente**.
 - [ ] P2 após autorização separada: Dialog, Tabs/ToggleGroup, Field, TableScroll, Toast, EmptyState e contraste.
 - [ ] Backend, APIs, OAuth e arquitetura D1 pertencem à frente independente de dados.
 
