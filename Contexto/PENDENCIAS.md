@@ -5,7 +5,8 @@
 - [x] PR #7 (P3) merged na main: `ffa92d26`.
 - [x] PR #8 (P3.5) merged na main: `c2637c70`.
 - [x] Responsável aprovou visualmente o pacote V3 e autorizou consolidação no GitHub.
-- [ ] `npm test` REAL sobre a `main` final: 68 casos declarados e zero falhas.
+- [x] Responsável **informou** aprovação de todos os testes no PowerShell, após consolidação P3/P3.5. Não foi enviado log; 68 casos são a expectativa da suíte, não contagem comprovada.
+- [ ] Anexar/registrar contagem e SHA exatos do `npm test` se necessário para gate formal.
 - [ ] Build Vite 3/3 sobre `main` final: aluno, servidores e laboratório.
 - [ ] Smoke de usuário em `main` após integração: Aluno/Servidores, laboratório, temas, responsividade, campos, abas, modal, Grade e Auditoria.
 - [ ] Homologação P4 ainda aberta: teclado, zoom 200/400, axe e tecnologia assistiva quando disponível.

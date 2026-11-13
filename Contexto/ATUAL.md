@@ -1,5 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
+## Atualização de validação declarada — 13/11/2026
+
+- **Relato direto do responsável:** “todos os testes passaram no PowerShell”, após instruções para executar a suíte `npm test` na `main` consolidada P3/P3.5. Registrar **PASS informado pelo usuário**; o número de casos executados (68 esperados), SHA exato do checkout e saída formal do Node **não foram anexados**.
+- **Builds Vite:** o relato menciona testes, não confirma separadamente o resultado de `build:aluno`, `build:servidores` e `build:laboratorio`. Não marcar os três builds como executados sem evidência.
+- **Aceite visual:** o usuário já havia informado satisfação com P3.5 e responsividade nos dois portais locais. A homologação P4 (axe, teclado, leitor de tela, zoom) segue aberta.
+- **Publicação:** **não realizada** nesta interação; versões Cloudflare comprovadas continuam sendo P2 até a nova saída Wrangler.
+- **Próximo passo operacional:** conferir builds do checkout `main` atualizado, verificar os portais localmente (ou reutilizar validação sobre o mesmo commit quando comprovada), publicar ambos os Workers com comandos aprovados e guardar `Current Version ID` de cada um.
+
+
 ## Situação consolidada — P3 e P3.5 integradas à main (13/11/2026)
 
 **Prevalece sobre os registros históricos abaixo.** O responsável aprovou visualmente a P3.5, relatou suavidade/responsividade em testes locais e pediu expressamente: “bora consolidar”. As etapas foram integradas **na ordem P3 → P3.5**, sem publicar novo Worker.

@@ -1,5 +1,8 @@
 # P3.5 — Gates de qualidade, teste visual, integração e rollback
 
+**Novidade 13/11/2026:** responsável informou que **todos os testes passaram no PowerShell** após a consolidação. Este é aceite do resultado relatado, não log de 68 casos/Node com SHA. Três builds Vite e publicação Cloudflare **não estão confirmados** nessa mensagem. Gate formal de acessibilidade P4 continua pendente.
+
+
 **Status atualizado em 13/11/2026:** integração de P3 (#7) e P3.5 (#8) à `main` confirmada, após aprovação visual. Gate G3 de integração GitHub concluído; **gate G1 (68 Node + 3 builds), gate G2 (QA completo) e publicação Cloudflare ainda não comprovados/executados**. Os passos abaixo sobre branch e merge são históricos; para a próxima prova usar `git switch main` e `git pull --ff-only origin main`.
 
 
