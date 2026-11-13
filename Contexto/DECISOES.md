@@ -98,3 +98,9 @@ O mandato autoriza **merge**, não deploy. O V3 está **versionado na main mas n
 O responsável determinou expressamente a permanência de **`gradip-usp.workers.dev`** como subdomínio institucional dos dois Workers GRADIP. `lunarisgestaodetrafego.workers.dev` não é aceitável como URL institucional da plataforma, embora os deploys V3 nessa conta tenham sido tecnicamente bem-sucedidos.
 
 A correção é **operacional de conta Cloudflare**, não rollback de código P3/P3.5 nem renomeação de Worker. Os JSONC não incluem `account_id`; confirmar a conta correta no Wrangler e dashboard, publicar os dois builds nela, preservar os endereços anteriores e registrar novos Version IDs. Proibir alteração global do subdomínio de outra conta ou exclusão de Workers sem autorização explícita. A possível limpeza da conta de destino incorreto é etapa posterior, separada.
+
+## D-028 — GRADIP V3 entregue nos dois Workers institucionais (13/11/2026)
+
+Decisão D-027 atendida operacionalmente após o responsável trocar a autenticação Wrangler para `gradip@usp.br` e selecionar explicitamente `CLOUDFLARE_ACCOUNT_ID=80fa192357019bda58d1f7812ca2d8d9` no PowerShell. V3 Aluno `4d07ceee-f550-4865-8e2c-a1a1dc64e7cf` e Servidores `3223561d-b114-43ac-bf82-78ccd931852c`, ambos em `*.gradip-usp.workers.dev` segundo logs Wrangler 4.162.0. O Aluno teve duas publicações sucessivas; a segunda é vigente. Variável de sessão removida ao final.
+
+Esta decisão encerra **o problema de seleção da conta e endereço de deploy**, mas não certifica smoke público ou WCAG. A existência de Workers duplicados na conta Lunaris será tratada depois, mediante autorização. Proteger futuros deploys contra troca de conta permanece melhoria recomendada.

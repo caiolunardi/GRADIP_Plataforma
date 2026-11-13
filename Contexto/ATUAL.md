@@ -1,5 +1,20 @@
 # Estado atual — GRADIP Plataforma
 
+## ✅ GRADIP V3 publicada na conta institucional — 13/11/2026
+
+**Estado vigente; substitui as anotações anteriores de incidente de subdomínio.** O responsável compartilhou `wrangler whoami` com OAuth da conta **`gradip@usp.br`** (Account ID `80fa192357019bda58d1f7812ca2d8d9`) e o log de `git pull --ff-only` da `main@bfdc59a59197f85bd5bb02be79c0dc5f6b308ef0`. Definiu na sessão `$env:CLOUDFLARE_ACCOUNT_ID` para a conta institucional, publicou os dois Workers com Wrangler 4.162.0 e removeu a variável ao final.
+
+| Portal | URL institucional **confirmada no output Wrangler** | Current Version ID **vigente pelo log** | Evidência |
+|---|---|---|---|
+| Aluno | https://gradip-plataforma-beta.gradip-usp.workers.dev/ | `4d07ceee-f550-4865-8e2c-a1a1dc64e7cf` | Vite 7.3.8, 42 módulos, build em 229 ms, deploy bem-sucedido; substitui o primeiro deploy institucional `d9b029c0-34f6-4108-b7fa-bef75fb299e0` |
+| Servidores | https://gradip-servidores-beta.gradip-usp.workers.dev/ | `3223561d-b114-43ac-bf82-78ccd931852c` | Vite 7.3.8, 42 módulos, build em 235 ms, deploy bem-sucedido |
+
+- **Incidente de destino:** resolvido para o objetivo da publicação institucional. Os hosts errados `*.lunarisgestaodetrafego.workers.dev` não são os endereços oficiais. Trabalhadores duplicados nessa outra conta podem continuar existindo; eventual exclusão requer análise e autorização separadas.
+- **Conferência de código:** builds publicados a partir de `main@bfdc59a`; os commits documentais desta atualização não mudam assets ou código frontend. Arquivos Wrangler não possuem `account_id` fixado.
+- **Resultado de testes:** o responsável havia informado que todos os testes no PowerShell passaram; não há transcript com contagem de 68. Os builds Aluno e Servidores estão agora comprovados em log.
+- **Ainda aberto:** smoke HTTP/navegador dos dois endereços institucionais, acessibilidade P4 (zoom, teclado, axe/AT), build do laboratório se necessário e proteção preventiva para não repetir confusão de conta. **Não afirmar homologação final do produto só pelo deploy.**
+
+
 ## DECISÃO DE DESTINO INSTITUCIONAL — URGENTE (13/11/2026)
 
 O responsável **rejeitou expressamente** a publicação de referência em `*.lunarisgestaodetrafego.workers.dev` e determinou que os dois portais GRADIP continuem nos endereços `*.gradip-usp.workers.dev`, já usados na P2. Os deploys V3 feitos na conta/subdomínio Lunaris foram tecnicamente concluídos, mas **NÃO constituem cumprimento da publicação institucional solicitada**.

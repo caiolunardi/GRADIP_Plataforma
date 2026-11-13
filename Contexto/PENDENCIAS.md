@@ -1,14 +1,16 @@
 # Pendências — GRADIP Plataforma
 
-## Pendência bloqueadora — devolver o deploy V3 ao endereço institucional (13/11/2026)
+## Gate vigente — deploy V3 institucional confirmado (13/11/2026)
 
-- [x] Responsável definiu endereço institucional obrigatório: `gradip-plataforma-beta.gradip-usp.workers.dev` e `gradip-servidores-beta.gradip-usp.workers.dev`.
-- [x] Rejeitado o host `lunarisgestaodetrafego.workers.dev` como destino institucional GRADIP.
-- [ ] **Não executar novas publicações nem apagar Workers** antes de identificar as contas.
-- [ ] Conferir `npx wrangler whoami` e a conta do subdomínio `gradip-usp.workers.dev` no dashboard Cloudflare.
-- [ ] Selecionar account ID correto (variável de sessão `CLOUDFLARE_ACCOUNT_ID`) e publicar os dois Workers GRADIP V3 na conta institucional.
-- [ ] Registrar **dois novos Current Version ID** em `*.gradip-usp.workers.dev`, smoke dos dois portais, confirmar P3/P3.5.
-- [ ] Somente depois, avaliar remoção dos Workers homônimos na conta Lunaris mediante autorização expressa.
+- [x] Conta Cloudflare correta autenticada: `gradip@usp.br` / Account ID `80fa192357019bda58d1f7812ca2d8d9` via `wrangler whoami`.
+- [x] Seleção da conta por `CLOUDFLARE_ACCOUNT_ID` em sessão PowerShell e limpeza da variável após deploy.
+- [x] Aluno publicado em `gradip-plataforma-beta.gradip-usp.workers.dev`: **`4d07ceee-f550-4865-8e2c-a1a1dc64e7cf`** (segundo e último deploy).
+- [x] Servidores publicado em `gradip-servidores-beta.gradip-usp.workers.dev`: **`3223561d-b114-43ac-bf82-78ccd931852c`**.
+- [x] Dois builds Vite 7.3.8, 42 módulos cada, sem falhas; Wrangler 4.162.0 confirmou ambos os deploys.
+- [ ] Smoke em navegador dos **dois portais institucionais** após deploy; verificar versão visual V3, links, navegação, temas e responsividade.
+- [ ] Implementar/validar proteção de conta de destino antes de futuras publicações (sem credenciais versionadas).
+- [ ] Investigar os Workers duplicados na conta Lunaris e limpar **somente com autorização específica**; não são a URL institucional.
+- [ ] Homologação aprofundada P4 e build do laboratório continuam independentes.
 
 
 ## Gate vigente de publicação V3 após consolidação (13/11/2026)
@@ -23,7 +25,7 @@
 - [ ] Smoke de usuário em `main` após integração: Aluno/Servidores, laboratório, temas, responsividade, campos, abas, modal, Grade e Auditoria.
 - [ ] Homologação P4 ainda aberta: teclado, zoom 200/400, axe e tecnologia assistiva quando disponível.
 - [x] **Publicação V3 de dois Workers confirmada nos logs Wrangler 4.162.0:** Aluno `b9b10bec-b933-4c56-ae14-b29840c7956a`; Servidores `16bc5cd8-98c6-4cd8-84b8-8903e9056476`. **Destino informado: `lunarisgestaodetrafego.workers.dev`, diferente de `gradip-usp.workers.dev` (P2).**
-- [ ] **BLOQUEADOR DE ENCERRAMENTO: confirmar conta Cloudflare de destino com `npx wrangler whoami`** e comparar os quatro URLs antigos/novos; sem `account_id` nos JSONC. Não afirmar que a publicação atualizou `gradip-usp.workers.dev`.
+- [x] Bloqueador de conta resolvido: `wrangler whoami` identificou `gradip@usp.br` e o log mostrou deploy nos dois hosts `gradip-usp.workers.dev`.
 - [ ] Registrar resultado de smoke dos dois novos URLs; validar também se os antigos continuam online e com qual versão.
 - [x] Registrar versões dos dois deploys V3 e hosts retornados por Wrangler.
 - [ ] Confirmar substituição do destino institucional pretendido; versões P2 de `gradip-usp.workers.dev` permanecem últimas comprovadas para aquele host.

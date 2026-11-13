@@ -1,5 +1,8 @@
 # P3.5 — Gates de qualidade, teste visual, integração e rollback
 
+**Atualização de release institucional (13/11/2026):** o Wrangler 4.162.0 publicou os builds Vite 7.3.8 (42 módulos cada) na conta `gradip@usp.br`, com seleção explícita do Account ID `80fa192357019bda58d1f7812ca2d8d9`. **Aluno** `gradip-plataforma-beta.gradip-usp.workers.dev`, Current Version ID `4d07ceee-f550-4865-8e2c-a1a1dc64e7cf` (segundo deploy e último); **Servidores** `gradip-servidores-beta.gradip-usp.workers.dev`, ID `3223561d-b114-43ac-bf82-78ccd931852c`. O incidente de destino incorreto foi resolvido **no deploy**. As ressalvas antigas de URL Lunaris abaixo representam etapas anteriores. **Não há evidência ainda de smoke/browser, axe/AT/zoom e QA P4.** A conta Lunaris pode conter duplicatas, remoção exige autorização separada.
+
+
 **Deploy V3 em 13/11/2026 — confirmado por logs do usuário, destino requer verificação.** `main@f1637511`, Vite 7.3.8: Aluno/Servidores **42 módulos compilados cada, PASS**; Wrangler 4.162.0 `Deployed` ambos. Version IDs: Aluno `b9b10bec-b933-4c56-ae14-b29840c7956a`, Servidores `16bc5cd8-98c6-4cd8-84b8-8903e9056476`. **Os novos hosts são `*.lunarisgestaodetrafego.workers.dev`, enquanto a P2 foi publicada em `*.gradip-usp.workers.dev`.** Os configs não fixam `account_id`. Não encerrar gate de release sem verificar conta/URLs, smoke público e eventuais sites anteriores. Build laboratório e homologação P4 ainda pendentes.
 
 
