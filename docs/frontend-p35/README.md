@@ -1,5 +1,7 @@
 # GRADIP Design System V3 — Clareza Institucional
 
+**PR:** [#8 — P3.5 Design System V3](https://github.com/caiolunardi/GRADIP_Plataforma/pull/8), **draft empilhado sobre o PR #7 da P3**.
+
 **Versão:** V3.0.0-rc1 · **Rodada:** P3.5 / 13-11-2026 · **Estado:** PROPOSTA IMPLEMENTADA EM BRANCH PARA AVALIAÇÃO; NÃO HOMOLOGADA OU PUBLICADA.
 
 ## Objetivo de produto

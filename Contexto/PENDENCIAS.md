@@ -9,7 +9,7 @@
 - [x] Criar laboratório V3 isolado e interativo no Vite, com dados 100% fictícios.
 - [x] Criar 16 testes V3; 16/16 verificações isoladas PASS (não Node real); 20/20 rotas renderizadas em V8.
 - [x] Documentar tokens, contrastes calculados, componentes, 20 rotas, ADR e rollback.
-- [ ] Registrar PR P3.5 em draft **baseado na branch P3**, não na main enquanto P3 estiver draft.
+- [x] PR #8 P3.5 criado em draft, base `feat/p3-paginas-ux-20261113`; diff exclusivo de frontend visual, teste e docs.
 - [ ] `npm test` no checkout V3: **68 testes declarados**, 0 falhas.
 - [ ] Builds Vite Aluno, Servidores e Laboratório, com comparação de bundles.
 - [ ] Abrir `/design-lab.html`, avaliar claro/escuro/Sistema, desktop e mobile, verificar resposta de controles.

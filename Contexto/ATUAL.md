@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## PR #8 — Design System V3 aberto em draft (13/11/2026)
+
+- **PR de revisão:** https://github.com/caiolunardi/GRADIP_Plataforma/pull/8.
+- **Base:** branch da P3 (PR #7), não a main. Head original do PR #8 `a406afeb8b9ad0a9f257ba998087eebb3a31e028`; a branch pode receber commits exclusivamente documentais de continuidade.
+- **Diff observado:** 21 arquivos e 11 commits à frente da P3, zero atrás. Sem alterações em schema, Workers, algoritmo curricular, pacote npm, autenticação ou fonte da paleta. Draft, não mergeado, sem deploy.
+- **Decisão pendente:** aprovação estética do responsável após showroom e teste dos portais; só depois integrar P3 → revisar/retargetear PR #8 → autorizar merge/deploy V3.
+
+
 ## Estado VIGENTE nesta branch — P3.5 Design System V3 (13/11/2026)
 
 - **Mandato humano:** após testar a P3 em localhost nos dois portais, responsável autorizou iniciar P3.5 com exigência de reformulação visual cuidadosa. Essa autorização permite implementação em branch, **não implica merge ou deploy**.
