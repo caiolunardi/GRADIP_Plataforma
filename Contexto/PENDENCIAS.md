@@ -7,7 +7,8 @@
 - [x] Aluno publicado em `gradip-plataforma-beta.gradip-usp.workers.dev`: **`4d07ceee-f550-4865-8e2c-a1a1dc64e7cf`** (segundo e último deploy).
 - [x] Servidores publicado em `gradip-servidores-beta.gradip-usp.workers.dev`: **`3223561d-b114-43ac-bf82-78ccd931852c`**.
 - [x] Dois builds Vite 7.3.8, 42 módulos cada, sem falhas; Wrangler 4.162.0 confirmou ambos os deploys.
-- [ ] Smoke em navegador dos **dois portais institucionais** após deploy; verificar versão visual V3, links, navegação, temas e responsividade.
+- [x] Smoke **visual desktop das páginas iniciais** dos dois portais institucionais, por screenshots enviados pelo responsável: URLs corretas, tema Sistema escuro, V3 (sidebar, headers, cards) reconhecível. Evidência limitada ao render inicial.
+- [ ] Smoke **funcional completo**: links, navegação entre rotas, temas Claro/Escuro explícitos, mobile, zoom, modal, formulários e responsividade; P4 ainda aberta.
 - [ ] Implementar/validar proteção de conta de destino antes de futuras publicações (sem credenciais versionadas).
 - [ ] Investigar os Workers duplicados na conta Lunaris e limpar **somente com autorização específica**; não são a URL institucional.
 - [ ] Homologação aprofundada P4 e build do laboratório continuam independentes.

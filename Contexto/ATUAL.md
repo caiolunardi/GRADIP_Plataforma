@@ -1,5 +1,17 @@
 # Estado atual — GRADIP Plataforma
 
+## Smoke visual pós-deploy — portais institucionais em desktop (13/11/2026)
+
+**Evidência:** responsável enviou duas capturas de tela do navegador (uma do Portal do Aluno e outra do Portal dos Servidores), com URLs `gradip-plataforma-beta.gradip-usp.workers.dev` e `gradip-servidores-beta.gradip-usp.workers.dev`.
+
+**Avaliação visual — PASS limitado às telas iniciais:**
+- Aluno: `#/aluno/painel-solicitacoes`, modo Sistema visualmente escuro, sidebar, logos USP/IPUSP, banner de página com acento azul, métricas com topo azul e cartões de formulário V3; texto "Dados fictícios" visível.
+- Servidores: `#/servidor/painel-servidores`, modo Sistema visualmente escuro, sidebar em categorias `details`, banner de página V3, busca de sistemas com contador "7 de 7 resultados demonstrativos", cards de gerenciadores e marcas institucionais.
+- Conferência de source em `main@a02f4ee` confirma seletores de V3 (`data-design-system="v3"`, borda lateral do `page-heading`, `metric:before`, `module-tile`, `nav-section[open]`) que correspondem às telas observadas.
+- As capturas comprovam que **as duas páginas iniciais são visualmente compatíveis com a P3.5 e respondem nos endereços institucionais**, não provam por si só o Version ID; os IDs vêm dos logs Wrangler registrados anteriormente.
+- **Ainda não comprovado:** navegação para outras páginas, mobile/320–790px, teclado/foco, zoom, claro manual, modal, formulários e a homologação P4. Não marcar smoke funcional ou responsivo completo como concluído.
+
+
 ## ✅ GRADIP V3 publicada na conta institucional — 13/11/2026
 
 **Estado vigente; substitui as anotações anteriores de incidente de subdomínio.** O responsável compartilhou `wrangler whoami` com OAuth da conta **`gradip@usp.br`** (Account ID `80fa192357019bda58d1f7812ca2d8d9`) e o log de `git pull --ff-only` da `main@bfdc59a59197f85bd5bb02be79c0dc5f6b308ef0`. Definiu na sessão `$env:CLOUDFLARE_ACCOUNT_ID` para a conta institucional, publicou os dois Workers com Wrangler 4.162.0 e removeu a variável ao final.
