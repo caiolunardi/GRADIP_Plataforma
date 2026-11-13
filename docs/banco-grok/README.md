@@ -4,4 +4,5 @@ Pasta de trabalho da proposta independente produzida pelo Grok Bot sob o "MANDAT
 
 | Entregável | Arquivo | Estado |
 |---|---|---|
-| A — Inventário do legado | [A_INVENTARIO_LEGADO.md](A_INVENTARIO_LEGADO.md) | Fase 1 em andamento |
+| A — Inventário do legado | [A_INVENTARIO_LEGADO.md](A_INVENTARIO_LEGADO.md) | Fase 2 concluída |
+| A1 — Fichas das planilhas (15 itens) | [A1_FICHAS_PLANILHAS.md](A1_FICHAS_PLANILHAS.md) | Fase 2 concluída |

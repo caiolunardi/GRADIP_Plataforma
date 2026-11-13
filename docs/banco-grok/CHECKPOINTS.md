@@ -12,3 +12,14 @@ Branch: `grok/arquitetura-banco-independente` (criada a partir de `main` @ `5827
 - **Testes executados:** 20 suítes de backend do legado (cópia em `/tmp`), 20/20 com saída 0 (contagens em `A_INVENTARIO_LEGADO.md` §3.4). Varredura de segredos nos `.gs`: nenhum ID literal; URLs `/exec` públicas no Painel de Solicitações (não copiadas).
 - **Riscos conhecidos:** sistemas com código fora do Git (gerenciadores de Exclusão, Trancamento Parcial, BUSP, Intercambistas; Colação legado; Habilitação form v1.0; Trancamento Total ger. v1.0); snapshot real de 2027/1 versionado no alvo.
 - **Próxima ação exata:** Fase 2 — engenharia reversa por sistema (endpoints, estados, gravações, travas) e fichas de 15 itens das planilhas em `A1_FICHAS_PLANILHAS.md`; registrar lacunas formais.
+
+## CP-02 — Fase 2: Engenharia reversa e fichas (13/11/2026)
+
+- **Commits analisados:** legado `a08959c557bce551907e75f1db3e1183c5647064`; alvo `5827c1a9d553a5427a1792c416febc5351c85a06` (sem mudança).
+- **Sistemas examinados:** os 11 sistemas (§4.1–4.11), geradores/integrações/módulos compartilhados (§4.12).
+- **Arquivos produzidos:** `A_INVENTARIO_LEGADO.md` §4 (engenharia reversa), §5 (contratos escritor × leitor), §6 (lacunas LAC-01..LAC-13); `A1_FICHAS_PLANILHAS.md` (23 fichas de 15 itens: 21 planilhas/famílias + `SISTEMAS` + recursos Drive).
+- **Decisões tomadas:** fichas feitas só por código/documentação (nenhuma planilha real aberta); destinos das planilhas apontados para os prefixos `sys_ pes_ org_ ace_ aca_ reg_ per_ sol_ doc_ col_ grd_ aud_ int_ ntf_ mig_`.
+- **Decisões pendentes (para o catálogo B):** semântica de perfil desconhecido (leitor × sem acesso); estados de Exclusão/Parcial/BUSP/Intercambistas (gerenciadores ausentes); separação comentário do aluno × observação da equipe; data de conclusão ao reabrir.
+- **Testes executados:** nenhum novo (baseline do CP-01 continua válido: 20/20).
+- **Riscos conhecidos:** 7 lacunas de código (LAC-01..07); exclusões físicas sem auditoria (Diplomas, Regras); gerenciador de Trancamento Total sem autorização no servidor; auditoria legada não atômica.
+- **Próxima ação exata:** Fase 3 — `B_CATALOGO_REGRAS.md` com regras rastreáveis e classificadas.
