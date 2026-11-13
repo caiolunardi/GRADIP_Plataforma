@@ -1,5 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
+## Integração P1 à main — 13/11/2026
+
+- **Autorização expressa:** responsável autorizou merge e deploy dos portais beta nesta conversa.
+- **PR #5 integrado:** `https://github.com/caiolunardi/GRADIP_Plataforma/pull/5`; merge commit `eb9b2e375a3bcb2a1f26c2e20aa9224b49995cad`, GitHub confirmou `merged=true`; `main` foi verificada nesse SHA após a operação.
+- **Evidência pré-merge:** `npm test` 12/12; três builds Vite 3/3; responsável relatou ambos os portais locais funcionando sem bugs observados. Playwright/axe formal, auditoria WCAG e CI continuam pendentes.
+- **Deploy:** autorizado, **não executado pelo agente**: não há integração de publicação na conta Cloudflare disponível nesta conversa. Os Workers permanecem separados: `gradip-plataforma-beta` (Aluno) e `gradip-servidores-beta` (Servidores). Executar `git switch main; git pull --ff-only origin main; npm run deploy:aluno; npm run deploy:servidores` em checkout local autenticado por Wrangler; recolher saída real de cada deploy e realizar smoke público.
+- **Não confundir:** merge de GitHub não publica automaticamente Workers. Nenhuma mudança de backend/D1/OAuth; P2 requer autorização separada.
+
+
 ## Validação manual P1 — ambos os portais, 13/11/2026
 
 - O responsável relatou que o **Portal dos Servidores** executou sem problemas (“rodou perfeito”) e que o **Portal do Aluno** também funcionou sem bugs (“perfeito, sem bugs”), após orientações para iniciá-los localmente via Vite.

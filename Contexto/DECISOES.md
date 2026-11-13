@@ -58,3 +58,7 @@ Após a entrega do parecer consolidado P0 (PR #4, em rascunho), o responsável a
 ## D-019 — Manutenção dos dados docentes da prévia durante P1 (13/11/2026)
 
 O responsável informou que os dados de docentes presentes na Grade 2027/1 já são públicos na internet e não considera necessária a remoção, aprovando continuidade de P1 sem alterações nesse conteúdo. O repositório privado do GitHub e os endereços públicos dos Workers são superfícies distintas. **Nenhum arquivo de snapshot da Grade foi alterado nesta P1.** A natureza não oficial do cenário de 2027/1 continua explicitada no frontend e na documentação.
+
+## D-020 — Merge P1 e autorização de deploy dos dois portais beta (13/11/2026)
+
+O responsável autorizou expressamente o merge da P1 e o deploy dos sites. O PR #5 foi integrado à `main`, commit de merge `eb9b2e375a3bcb2a1f26c2e20aa9224b49995cad`, confirmado pelo GitHub (`merged=true`). **Deploy ainda não executado** pelo agente, que não dispõe de acesso à conta Cloudflare. Publicação deverá ocorrer pela máquina autenticada com Wrangler nos dois Workers existentes: `gradip-plataforma-beta` (Aluno) e `gradip-servidores-beta` (Servidores). O responsável deve conferir ambos os URLs e compartilhar as saídas para registrar estado final. Não autoriza banco, API, migração de tecnologia ou P2 automaticamente.

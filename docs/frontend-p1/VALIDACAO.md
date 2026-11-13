@@ -1,5 +1,13 @@
 # Evidência técnica e limitações — P1
 
+## Registro pós-merge e deploy separado — 13/11/2026
+
+- PR #5 **integrado com autorização humana**, merge commit `eb9b2e375a3bcb2a1f26c2e20aa9224b49995cad`.
+- Os gates de unidade/compilação e avaliação manual registrados abaixo ocorreram **antes do merge**; o merge não modificou os arquivos de código funcional.
+- O **deploy foi autorizado**, mas **não executado** nesta sessão, pois a integração Cloudflare/Wrangler com a conta do responsável não está disponível ao agente.
+- Próximo passo operacional: `git switch main`, `git pull --ff-only origin main`, `npm run deploy:aluno`, `npm run deploy:servidores`, verificar respostas dos Workers; guardar os logs e SHA ativo. Não declarar publicação concluída sem confirmação.
+
+
 ## Conferência manual dos dois portais — relato do responsável (13/11/2026)
 
 **Fonte:** confirmação direta do responsável nesta conversa, não sessão gravada ou inspeção independente pelo agente.

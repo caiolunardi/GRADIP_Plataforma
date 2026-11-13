@@ -12,7 +12,9 @@
 - [ ] Definir instalação determinística e lockfile real, sem inventar hashes, se aprovado no gate de merge.
 - [x] Revisão preliminar do diff PR #5: 25 arquivos no escopo; GitHub indica `mergeable_state=clean`, 8 commits à frente e 0 atrás da main (13/11/2026).
 - [x] Conferência exploratória local relatada pelo responsável para ambos os portais: “rodou perfeito” / “perfeito, sem bugs”; sem prova formal de foco, axe ou screenshots.
-- [ ] Obter **aceite humano expresso para merge** após avaliação das ressalvas; **não fazer merge ou deploy automaticamente**.
+- [x] **Merge autorizado e confirmado:** PR #5 → `main@eb9b2e375a3bcb2a1f26c2e20aa9224b49995cad` (13/11/2026).
+- [ ] **Deploy autorizado e pendente de execução na conta Cloudflare:** publicar os dois Workers separadamente com `npm run deploy:aluno` / `npm run deploy:servidores`; guardar as duas saídas de Wrangler e conferir os URLs públicos.
+- [ ] Executar smoke pós-deploy dos dois Workers e registrar versão publicada antes de encerrar operação.
 - [ ] P2 após autorização separada: Dialog, Tabs/ToggleGroup, Field, TableScroll, Toast, EmptyState e contraste.
 - [ ] Backend, APIs, OAuth e arquitetura D1 pertencem à frente independente de dados.
 
