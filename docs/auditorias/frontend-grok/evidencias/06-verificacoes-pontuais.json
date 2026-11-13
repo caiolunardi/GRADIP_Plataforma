@@ -55,5 +55,73 @@
    769
   ],
   "comportamento": "animado (scrollY muda ao longo do tempo)"
+ },
+ "coresComputadas": {
+  "light": {
+   "calor": {
+    "n1": {
+     "cor": "rgb(23, 55, 94)",
+     "fundo": "rgb(219, 234, 254)",
+     "fonte": "13px/800",
+     "celulas": 17
+    },
+    "n2": {
+     "cor": "rgb(23, 55, 94)",
+     "fundo": "rgb(147, 197, 253)",
+     "fonte": "13px/800",
+     "celulas": 12
+    },
+    "n3": {
+     "cor": "rgb(255, 255, 255)",
+     "fundo": "rgb(59, 130, 246)",
+     "fonte": "13px/800",
+     "celulas": 7
+    },
+    "n4": {
+     "cor": "rgb(255, 255, 255)",
+     "fundo": "rgb(29, 78, 216)",
+     "fonte": "13px/800",
+     "celulas": 7
+    }
+   },
+   "hero": {
+    "fundo": "linear-gradient(120deg, rgb(0, 80, 157), rgb(9, 123, 145))",
+    "corTexto": "rgb(255, 255, 255)",
+    "fonte": "13px"
+   }
+  },
+  "dark": {
+   "calor": {
+    "n1": {
+     "cor": "rgb(219, 234, 254)",
+     "fundo": "rgb(24, 59, 100)",
+     "fonte": "13px/800",
+     "celulas": 17
+    },
+    "n2": {
+     "cor": "rgb(245, 251, 255)",
+     "fundo": "rgb(36, 87, 134)",
+     "fonte": "13px/800",
+     "celulas": 12
+    },
+    "n3": {
+     "cor": "rgb(255, 255, 255)",
+     "fundo": "rgb(40, 109, 180)",
+     "fonte": "13px/800",
+     "celulas": 7
+    },
+    "n4": {
+     "cor": "rgb(7, 22, 41)",
+     "fundo": "rgb(72, 143, 223)",
+     "fonte": "13px/800",
+     "celulas": 7
+    }
+   },
+   "hero": {
+    "fundo": "linear-gradient(120deg, rgb(45, 138, 209), rgb(9, 123, 145))",
+    "corTexto": "rgb(255, 255, 255)",
+    "fonte": "13px"
+   }
+  }
  }
 }

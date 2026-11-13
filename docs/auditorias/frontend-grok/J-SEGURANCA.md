@@ -5,8 +5,8 @@ Escopo: renderização, armazenamento local, dados no bundle, cabeçalhos HTTP d
 | # | Verificação | Método | Resultado | Achado |
 |---|---|---|---|---|
 | S1 | Sinks `innerHTML`/`insertAdjacentHTML` | Leitura de código | 3 sinks centrais (initShell, paintPage, openModal) recebem HTML concatenado | — (arquitetura) |
-| S2 | Escape de entradas digitadas pelo usuário | U04 com payload `<img src=x onerror>` | ✅ 0 elementos ativos | — |
-| S3 | Escape de dados de fontes (ids, nomes, períodos, títulos) | U03, U05 com dados sintéticos em memória | ❌ 13 ocorrências em 5 telas | GUX-013 |
+| S2 | Escape de entradas digitadas pelo usuário | U04 com payload `<img src=x onerror>` | ✅ 0 ocorrências no markup gerado | — |
+| S3 | Escape de dados de fontes (ids, nomes, períodos, títulos) | U03, U05 com dados sintéticos em memória | ❌ 13 ocorrências de `<img onerror>` no markup gerado, em 5 telas | GUX-013 |
 | S4 | Auditoria e Grade | U06, U07 | ✅ escapados | — |
 | S5 | Coerência das funções de escape | U01, U08 | ✅ cada cópia correta; ❌ 4 cópias e contratos divergentes | GUX-014 |
 | S6 | Conteúdo HTML vindo de rota/hash | K20, U02 | ✅ rota não é refletida no DOM; hostis canonicalizam | GUX-023 (UX) |

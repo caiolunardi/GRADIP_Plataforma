@@ -30,6 +30,14 @@ const S = "http://localhost:4174/", A = "http://localhost:4173/"; const out = {}
   const btn = p.locator("[data-action=scroll-section]").last(); await btn.click();
   const y = []; for (let i = 0; i < 6; i++) { y.push(await p.evaluate(() => Math.round(scrollY))); await p.waitForTimeout(60); }
   out.reducedMotionScroll = { amostrasScrollY_60ms: y, comportamento: (y[0] === y[5] && y[0] > 0) ? "instantâneo" : "animado (scrollY muda ao longo do tempo)" };
+  // 5. cores computadas do mapa de calor (Todos os semestres) e do hero da Auditoria, claro e escuro
+  out.coresComputadas = {};
+  for (const tema of ["light", "dark"]) { const c = await b.newContext({ viewport: { width: 1440, height: 900 } }); await c.addInitScript(t => localStorage.setItem("gradip-theme", t), tema); const q = await c.newPage();
+    await q.goto(S + "#/servidor/grade"); await q.waitForSelector(".gp-preview"); await q.click("[data-grade-semester=todos]"); await q.click("[data-grade-view=calor]");
+    const calor = await q.evaluate(() => Object.fromEntries([1, 2, 3, 4].map(n => { const e = document.querySelector(".gp-calor-n" + n); if (!e) return ["n" + n, null]; const s = getComputedStyle(e); return ["n" + n, { cor: s.color, fundo: s.backgroundColor, fonte: s.fontSize + "/" + s.fontWeight, celulas: document.querySelectorAll(".gp-calor-n" + n).length }]; })));
+    await q.evaluate(() => location.hash = "#/servidor/auditoria"); await q.waitForSelector(".aud-head");
+    const hero = await q.evaluate(() => { const s = getComputedStyle(document.querySelector(".aud-head")); const t = getComputedStyle(document.querySelector(".aud-head p")); return { fundo: s.backgroundImage, corTexto: t.color, fonte: t.fontSize }; });
+    out.coresComputadas[tema] = { calor, hero }; await c.close(); }
   await b.close();
   fs.writeFileSync(path.join(__dirname, "../evidencias/06-verificacoes-pontuais.json"), JSON.stringify(out, null, 1)); console.log(JSON.stringify(out, null, 1));
 })();
