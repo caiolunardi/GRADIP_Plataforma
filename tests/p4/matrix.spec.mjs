@@ -17,6 +17,12 @@ test.describe("@matrix @axe — GRADIP V3 em todos os modos",()=>{
      page.on("pageerror",error=>runtimeErrors.push(error.message));
      await page.setViewportSize({width,height:900});
      await openRoute(page,route.audience,route.id);
+     // Teclado em TODAS as 266 combinações: skip-link deve ser operável.
+     await page.keyboard.press("Tab");
+     await expect(page.locator(".skip-link")).toBeFocused();
+     await expect(page.locator(".skip-link")).toBeVisible();
+     await page.keyboard.press("Enter");
+     await expect(page.locator("#main-content")).toBeFocused();
      await useTheme(page,theme);
      await expect(page.locator(".app-shell")).toHaveAttribute("data-page-kind",route.type);
      await expect(page.locator("#main-content h1")).toHaveCount(1);
