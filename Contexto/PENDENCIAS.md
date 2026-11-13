@@ -1,5 +1,16 @@
 # Pendências — GRADIP Plataforma
 
+## Pendência bloqueadora — devolver o deploy V3 ao endereço institucional (13/11/2026)
+
+- [x] Responsável definiu endereço institucional obrigatório: `gradip-plataforma-beta.gradip-usp.workers.dev` e `gradip-servidores-beta.gradip-usp.workers.dev`.
+- [x] Rejeitado o host `lunarisgestaodetrafego.workers.dev` como destino institucional GRADIP.
+- [ ] **Não executar novas publicações nem apagar Workers** antes de identificar as contas.
+- [ ] Conferir `npx wrangler whoami` e a conta do subdomínio `gradip-usp.workers.dev` no dashboard Cloudflare.
+- [ ] Selecionar account ID correto (variável de sessão `CLOUDFLARE_ACCOUNT_ID`) e publicar os dois Workers GRADIP V3 na conta institucional.
+- [ ] Registrar **dois novos Current Version ID** em `*.gradip-usp.workers.dev`, smoke dos dois portais, confirmar P3/P3.5.
+- [ ] Somente depois, avaliar remoção dos Workers homônimos na conta Lunaris mediante autorização expressa.
+
+
 ## Gate vigente de publicação V3 após consolidação (13/11/2026)
 
 - [x] PR #7 (P3) merged na main: `ffa92d26`.

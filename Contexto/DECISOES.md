@@ -92,3 +92,9 @@ O responsável autorizou prosseguir para a P3 após a P2 ter sido publicada nos 
 O responsável aprovou expressamente a consolidação após relatar êxito visual e responsivo do GRADIP V3 em localhost. A integração ocorreu em ordem: PR #7 P3 → `main@ffa92d26eaf142c3833f9412894afd082ab16942` e depois PR #8 P3.5 (retargeteado para a main) → `main@c2637c7028b90c4244a99cf9a4c7d866de4c6347`, ambos confirmados pelo GitHub como `merged=true`.
 
 O mandato autoriza **merge**, não deploy. O V3 está **versionado na main mas não foi publicado**. O aceite estético do responsável não substitui a execução de `npm test` (68 declarados), três builds, avaliação P4, captura de versões Cloudflare e smoke pós-deploy. A P2 continua última versão pública documentada. Preservar histórico dos dois PRs, contratos de P1/P2, algoritmos da Grade e independência do projeto do banco.
+
+## D-027 — Subdomínio GRADIP institucional obrigatório (13/11/2026)
+
+O responsável determinou expressamente a permanência de **`gradip-usp.workers.dev`** como subdomínio institucional dos dois Workers GRADIP. `lunarisgestaodetrafego.workers.dev` não é aceitável como URL institucional da plataforma, embora os deploys V3 nessa conta tenham sido tecnicamente bem-sucedidos.
+
+A correção é **operacional de conta Cloudflare**, não rollback de código P3/P3.5 nem renomeação de Worker. Os JSONC não incluem `account_id`; confirmar a conta correta no Wrangler e dashboard, publicar os dois builds nela, preservar os endereços anteriores e registrar novos Version IDs. Proibir alteração global do subdomínio de outra conta ou exclusão de Workers sem autorização explícita. A possível limpeza da conta de destino incorreto é etapa posterior, separada.

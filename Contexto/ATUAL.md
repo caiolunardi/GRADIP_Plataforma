@@ -1,5 +1,22 @@
 # Estado atual — GRADIP Plataforma
 
+## DECISÃO DE DESTINO INSTITUCIONAL — URGENTE (13/11/2026)
+
+O responsável **rejeitou expressamente** a publicação de referência em `*.lunarisgestaodetrafego.workers.dev` e determinou que os dois portais GRADIP continuem nos endereços `*.gradip-usp.workers.dev`, já usados na P2. Os deploys V3 feitos na conta/subdomínio Lunaris foram tecnicamente concluídos, mas **NÃO constituem cumprimento da publicação institucional solicitada**.
+
+**Endereços autorizados como destino pretendido:**
+- Aluno: https://gradip-plataforma-beta.gradip-usp.workers.dev/
+- Servidores: https://gradip-servidores-beta.gradip-usp.workers.dev/
+
+**Endereços rejeitados como URL institucional:**
+- https://gradip-plataforma-beta.lunarisgestaodetrafego.workers.dev/
+- https://gradip-servidores-beta.lunarisgestaodetrafego.workers.dev/
+
+**Remediação sem risco:** não reverter PR #7/#8, não mudar nome do Worker, não modificar subdomínio Workers da conta inteira e não apagar Workers sem confirmar. Identificar por `npx wrangler whoami` a(s) conta(s) e o ID da conta que possui `gradip-usp.workers.dev`. Selecionar a conta correta via `CLOUDFLARE_ACCOUNT_ID` no PowerShell **somente depois de conferir o vínculo do ID com o subdomínio no dashboard Cloudflare**. Reexecutar `npm run deploy:aluno` e `npm run deploy:servidores` na conta correta, obter dois novos IDs de versão e validar os endereços institucionais. Depois, decidir explicitamente sobre limpeza dos Workers duplicados na conta Lunaris, sem pressa de apagar.
+
+**Causa mais provável:** Wrangler sem `account_id` nos dois JSONC usou a conta Cloudflare selecionada/autenticada no computador. A identidade exata da conta de destino ainda não foi comprovada por `whoami` nem pelo dashboard. Não fixar um ID arbitrário no Git. O destino público atual na conta antiga e sua versão exigem verificação do navegador.
+
+
 ## V3 — Builds e deploy Cloudflare confirmados pelo PowerShell (13/11/2026)
 
 O responsável executou `git switch main` + `git pull --ff-only origin main` em `D:\Projetos\GRADIP_Plataforma`, atualizando de `00451b0` para `main@f1637511d75cf4eccf3f1f2291aaed4f8e587cd4`. Compartilhou logs completos de `npm run deploy:aluno` e `npm run deploy:servidores`, com **ambos os builds Vite concluídos e os dois deploys Wrangler 4.162.0 finalizados sem erros**.
