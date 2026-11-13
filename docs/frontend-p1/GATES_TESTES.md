@@ -1,5 +1,12 @@
 # Gates de verificação e reversão — GRADIP P1
 
+## Status após execução local em 13/11/2026
+
+**Comprovado pela saída compartilhada do PowerShell do responsável (não executado pelo agente):** `npm test` **12/12 PASS**, `npm run build:aluno`, `npm run build:servidores` e `npm run build:laboratorio` **3/3 PASS**, Vite 7.3.8. `npm install --package-lock=false` concluiu sem vulnerabilidades reportadas e com avisos não bloqueantes de `allow-scripts` (`esbuild`/`workerd`). Consultar `VALIDACAO.md` para tamanhos e limites de evidência.
+
+**Pendente para recomendação de merge:** testes reais de comportamento no browser, comparação visual, teclado e axe. Sem autorização para merge, `wrangler deploy` ou P2. Os comandos abaixo permanecem como receita de repetição do gate, não como tarefas ainda não cumpridas.
+
+
 **Atenção:** scripts versionados ainda não equivalem a testes executados no checkout real, e build/Playwright não foram executados neste ambiente. Esta etapa **não autoriza merge nem deploy**. P0 (PR #4) continua referência documental em rascunho.
 
 ## 1. Contratos rodáveis sem dependências extras

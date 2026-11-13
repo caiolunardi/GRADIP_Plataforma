@@ -1,5 +1,22 @@
 # Evidência técnica e limitações — P1
 
+## Atualização — Validação local feita pelo responsável em 13/11/2026
+
+**Origem da evidência:** saída do Windows PowerShell 5.1 fornecida pelo responsável nesta conversa, após `git fetch`, checkout de `feat/p1-fundacao-frontend-ux-20261113` e `git pull --ff-only` (“Already up to date”). **Não executado pelo agente.** O log demonstra êxito no ambiente local, sem auditoria de sistema de arquivos ou captura independente de artefatos.
+
+| Comando reportado | Resultado observado |
+|---|---|
+| `npm install --package-lock=false` | sucesso; 6 pacotes alterados, 47 auditados; 0 vulnerabilidades reportadas; aviso `allow-scripts` para `esbuild@0.28.2` e `workerd@1.20261110.1` |
+| `npm test` | **12 testes, 12 pass, 0 fail**, 0 skipped/cancelled, duração ~217 ms |
+| `npm run build:aluno` | **PASS**, Vite v7.3.8, 25 módulos, JS 105,30 kB (gzip 33,84 kB), CSS 66,64 kB |
+| `npm run build:servidores` | **PASS**, Vite v7.3.8, 25 módulos, JS 105,30 kB (gzip 33,84 kB), CSS 66,64 kB |
+| `npm run build:laboratorio` | **PASS**, Vite v7.3.8, 25 módulos, JS 105,29 kB (gzip 33,84 kB), CSS 66,64 kB |
+
+**Gate unitário e de compilação:** atendido conforme log compartilhado. **Gate de UX/browser:** permanece aberto — é necessário validar foco, modal, navegação por hash, filtros, tema, acessibilidade e regressão visual no navegador. Os avisos `allow-scripts` não implicam que os scripts tenham sido executados, nem requerem aprovação indiscriminada. Instalação foi realizada sem lockfile gerado e não é reprodução determinística. Teste real de CWV/INP, WCAG e integração com backend continua inexistente.
+
+As seções históricas abaixo descrevem o estado **anterior** ao envio do log; esta atualização substitui, para `npm test` e builds Vite, a classificação “não executado” daquele corte.
+
+
 ## 1. Fonte e estado
 
 - `main` inicial: `4ed21cf52095328140bd15440bcf4f613a2c1de6` (13/11/2026).

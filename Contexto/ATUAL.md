@@ -1,5 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
+## P1 — Resultado dos testes locais compartilhados em 13/11/2026
+
+- Na pasta `D:\\Projetos\\GRADIP_Plataforma`, o responsável fez `fetch`, `switch` e `pull --ff-only` da branch P1. O checkout foi informado como atualizado.
+- `npm test`: **12/12 PASS**; `build:aluno`, `build:servidores` e `build:laboratorio`: **3/3 PASS**, Vite 7.3.8, 25 módulos transformados por build.
+- `npm install --package-lock=false`: sucesso; 0 vulnerabilidades reportadas; avisos `allow-scripts` para esbuild/workerd, sem falha de compilação.
+- **Proveniência:** log transcrito pelo responsável no chat, não execução direta do agente. Ver `docs/frontend-p1/VALIDACAO.md`.
+- **P1 continua não homologada para merge**: testes em Chromium/Playwright/axe, acessibilidade de teclado, regressão visual e verificação dos dois portais ainda não evidenciados. PR #5 rascunho, nenhum merge/deploy.
+
+
 ## Corte complementar P1 — Engenharia Frontend/UX (13/11/2026)
 
 - **Autorização humana:** prosseguir com P1 após auditorias independentes e parecer consolidado. **P1 não autoriza P2, merge ou deploy.**
