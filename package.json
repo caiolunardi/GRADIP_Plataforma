@@ -14,7 +14,9 @@
     "deploy:aluno": "npm run build && wrangler deploy",
     "deploy:servidores": "npm run build:servidores && wrangler deploy --config wrangler.servidores.jsonc",
     "dev:laboratorio": "vite",
-    "build:laboratorio": "vite build --outDir dist/laboratorio"
+    "build:laboratorio": "vite build --outDir dist/laboratorio",
+    "test": "node --test tests/frontend/*.test.mjs",
+    "test:frontend": "node --test tests/frontend/*.test.mjs"
   },
   "devDependencies": {
     "vite": "^7.1.0",
