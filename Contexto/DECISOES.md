@@ -68,3 +68,7 @@ O responsável autorizou expressamente o merge da P1 e o deploy dos sites. O PR 
 Depois do merge do PR #5 o responsável executou os comandos de deploy e apresentou logs PowerShell de sucesso. Versões Cloudflare informadas: gradip-plataforma-beta 3945cf72-4a1f-4ae7-bd97-1144044096f4 (Aluno), gradip-servidores-beta 3c1188a5-8af6-48b7-8ddb-ea9c411dcd50 (Servidores).
 
 Na mensagem seguinte, o responsável autorizou “podemos ir para P2”, permitindo implementar e revisar os componentes UX de acordo com P0/LUX. A P2 é limitada a frontend, teste e documentação, em branch/PR próprios. **Não autoriza automaticamente merge ou publicação de P2**, arquitetura de banco, migrações, reforma da metodologia Context ou mudança do snapshot acadêmico.
+
+## D-022 — Merge P2 aprovado e deploy dos Workers autorizado (13/11/2026)
+
+O responsável informou que seus testes da P2 estavam “tudo perfeito” e **autorizou merge e deploy**. PR #6 foi efetivamente integrado à `main` com SHA `80018b64e2d86b6b44f14e40468ddbe25b426da7`, confirmação GitHub `merged=true`. **A publicação dos Workers ainda não ocorreu nesta sessão**, pois a conta Cloudflare está acessível somente pela estação autenticada com Wrangler, não por ferramenta conectada nesta conversa. Registrar os dois deploys separadamente após execução humana. Essa autorização não abrange P3, schema de banco, autenticação nem Apps Script.

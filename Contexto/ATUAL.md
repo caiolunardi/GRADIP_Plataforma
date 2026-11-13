@@ -1,5 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
+## Fechamento técnico do PR #6 — P2 integrada, deploy pendente de execução (13/11/2026)
+
+- **Autorização:** responsável afirmou “tudo perfeito, pode fazer merge e deploy” em 13/11/2026. Essa confirmação é relato humano sobre a verificação local; não há log de execução `npm test`/Vite P2 anexado nesta conversa.
+- **Merge concluído e confirmado pelo GitHub:** PR #6 integrado à `main`, commit `80018b64e2d86b6b44f14e40468ddbe25b426da7`; 23 arquivos exclusivos de frontend, testes e contexto. P2 implementada em código na main.
+- **Cloudflare:** o deploy foi autorizado **mas NÃO executado diretamente pelo agente** (nenhuma integração Cloudflare/Wrangler autenticada disponível). Os dois Workers estão na última versão P1 comprovada: `gradip-plataforma-beta` (Aluno, `3945cf72-4a1f-4ae7-bd97-1144044096f4`) e `gradip-servidores-beta` (Servidores, `3c1188a5-8af6-48b7-8ddb-ea9c411dcd50`), até evidência de novos deploys.
+- **Comandos autorizados para a máquina do responsável:** `git switch main`, `git pull --ff-only origin main`, `npm run deploy:aluno`, `npm run deploy:servidores`; guardar IDs Cloudflare de ambas as versões para encerramento do release.
+- **Gate residual:** teste browser e usuário reportados positivos; resultados formais de Node/Vite P2, axe/Playwright/WCAG e testes com tecnologia assistiva não foram fornecidos e não devem ser dados como certificados. Não misturar P2 com a frente independente do banco ou com P3.
+
+
 ## Corte P1 publicado / P2 em branch — 13/11/2026
 
 - **P1 integrada:** PR #5 mergeado; baseline main desta P2 fde99e4b96e0e72405c27901908c7c8f98f19011.

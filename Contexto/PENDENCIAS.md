@@ -11,7 +11,9 @@
 - [ ] Rodar builds **aluno, servidores e laboratório** da P2.
 - [ ] Confirmar Dialog/Tabs/Form/Docente/DirtyGuard/Toast/Grade/Auditoria em navegador; teclado/axe/zoom 200/400 e temas.
 - [ ] Reexecutar teste de origem 2027/1 em mobile; conferir cabeçalho e fluxo de portais.
-- [ ] Revisar e aprovar PR P2; **sem merge ou deploy até autorização humana**.
+- [x] **PR #6 integrado à main após aprovação expressa:** commit `80018b64e2d86b6b44f14e40468ddbe25b426da7` (13/11/2026).
+- [ ] **Publicar P2 nos dois Workers Cloudflare** na estação autenticada com Wrangler: `npm run deploy:aluno` e `npm run deploy:servidores`. Deploy autorizado, mas não feito nesta sessão pelo agente.
+- [ ] Registrar URLs, IDs de versão Cloudflare e smoke pós-deploy; ainda não afirmar P2 publicada.
 - [ ] Governança de lockfile, headers CSP, manifesto SHA e cobertura WCAG maior continuam abertas.
 - [ ] A frente banco/Claude/Grok continua independente e nenhuma migration foi executada nesta P2.
 
