@@ -1,5 +1,8 @@
 import { modulos, byId, formIds, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo } from "../modules/catalog.js";
+import { renderAuditPreview } from "../modules/auditoria-preview.js";
 import { icon } from "../ui/icons.js";
+import { renderGradePreview, renderGradeModal } from "../modules/grade-preview.js";
+import { renderGradeFlowPreview } from "../modules/grade-workflow-preview.js";
 
 export const esc=value=>String(value??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]));
 const link=rotaModulo;
@@ -18,17 +21,30 @@ const table=(columns,rows)=>'<div class="table-scroll"><table><thead><tr>'+colum
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
- const side=(perfil?.menus||[]).map(group=>'<div class="nav-group"><p class="nav-group-label">'+esc(group.title)+'</p>'+group.ids.map(id=>{
-  const item=byId[id]; if(!item) return "";
-  return '<a class="nav-item '+(state.view===id?"active":"")+'" href="'+link(id)+'" '+(state.view===id?'aria-current="page"':"")+'><span class="nav-icon">'+icon(item.icon,19)+'</span><span>'+esc(item.short)+'</span></a>';
- }).join("")+'</div>').join("");
+ // A navegação dos alunos permanece como antes. Nos servidores, cada
+ // categoria é um accordion nativo, com a rota atual aberta por padrão.
+ const side=(perfil?.menus||[]).map(group=>{
+  const entries=group.ids.map(id=>{
+   const item=byId[id];if(!item)return "";
+   return '<a class="nav-item '+(state.view===id?"active":"")+'" href="'+link(id)+'" '+(state.view===id?'aria-current="page"':"")+'><span class="nav-icon">'+icon(item.icon,19)+'</span><span>'+esc(item.short)+'</span></a>';
+  }).join("");
+  if(state.audience!=="servidor")
+   return '<div class="nav-group"><p class="nav-group-label">'+esc(group.title)+'</p>'+entries+'</div>';
+  const current=group.ids.includes(state.view);
+  return '<details class="nav-section'+(current?' nav-section--active':'')+'" name="gradip-servidor-menu" data-nav-section="'+esc(group.id)+'"'+(current?' open':'')+'>'+
+   '<summary class="nav-section-trigger"><span class="nav-section-symbol">'+icon(group.icon||"layers",19)+'</span>'+
+   '<span class="nav-section-label">'+esc(group.title)+'</span>'+
+   '<span class="nav-section-total" aria-label="'+group.ids.length+' módulos">'+group.ids.length+'</span>'+
+   '<span class="nav-section-chevron">'+icon("chevron-down",16)+'</span></summary>'+
+   '<div class="nav-section-items">'+entries+'</div></details>';
+ }).join("");
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
  '<div class="app-shell" data-nav-mode="'+esc(state.navMode)+'" data-audience="'+esc(state.audience||"escolha")+'">'+
  '<aside class="sidebar" aria-label="Navegação principal"><a href="'+(perfil?link(perfil.inicial):"#/inicio")+'" class="platform-brand"><span class="platform-mark">'+icon("layout-grid",21)+'</span><span><strong>GRADIP</strong><small>Serviço de Graduação</small></span></a><nav class="sidebar-nav">'+side+'</nav><div class="side-foot"><span class="status-dot"></span> Protótipo visual<br><small>Sem conexão com a produção</small></div></aside>'+
  '<div class="app-main"><header class="topbar"><div class="institution">'+
  '<span class="institution-logo"><img class="logo-light" src="/assets/ipusp-azul.svg" alt="Instituto de Psicologia da USP"><img class="logo-dark" src="/assets/ipusp-branco.svg" alt="Instituto de Psicologia da USP"></span>'+
  '<div class="institution-title"><strong>'+(perfil?esc(perfil.titulo):"GRADIP · Plataforma integrada")+'</strong><small>Serviço de Graduação — Instituto de Psicologia</small></div></div>'+
- '<div class="top-actions"><span class="chip chip-test">Dados fictícios</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
+ '<div class="top-actions"><span class="chip chip-test">'+((["grade","grade-aluno"].includes(state.view)&&state.grade?.ref==="2027/1")?"Prévia 2027/1":"Dados fictícios")+'</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
  '<label class="theme-label">Aparência <select id="theme-control" aria-label="Aparência"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>'+
  (perfil?'<button type="button" class="btn btn-outline btn-compact" data-action="toggle-layout" aria-label="Alternar entre sidebar e abas">'+icon("menu",17)+' <span class="hide-small">'+(state.navMode==="sidebar"?"Abas":"Menu")+'</span></button>':"")+
  '<button type="button" class="btn btn-outline btn-compact" data-action="open-help" aria-label="Ajuda">'+icon("circle-help",17)+' <span class="hide-small">Ajuda</span></button>'+
@@ -37,7 +53,7 @@ export function renderShell(state,body){
  '<main id="main-content" class="content" tabindex="-1">'+
  '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL")+'</div><h1>'+(perfil&&state.view===perfil.inicial?esc(perfil.titulo):esc(m.title))+'</h1><p>'+esc(m.subtitle)+'</p></div><span class="beta-label">PRÉVIA VISUAL</span></div>'+
  '<div class="content-body">'+body+'</div></main>'+
- '<footer class="footer">GRADIP · Laboratório V1.5 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
+ '<footer class="footer">GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
  (state.modal?renderModal(state.modal):"")+
  '<div id="toast" role="status" aria-live="polite" class="toast" hidden></div>';
 }
@@ -57,6 +73,7 @@ function renderHome(){
 function renderRequests(){
  return metrics([["Formulários na prévia","05","Sem envio de solicitações"],["Atendimento","Simulado","Nenhuma solicitação real"],["Navegação","Centralizada","Componentes reutilizados"]])+
  panel("Formulários para estudantes","Escolha um procedimento para visualizar o formulário.",modulesGrid(formIds))+
+ panel("Consultas acadêmicas","Grade horária em formato web, com visualização semanal e agenda responsiva.",modulesGrid(["grade-aluno"]))+
  note("Os prazos, regras e disponibilidade dos formulários reais não são reproduzidos nesta demonstração.","warning");
 }
 function renderField(field,scope,index) {
@@ -131,22 +148,11 @@ function renderCurriculum(state){
  if(tab==="auditoria")body=note("A auditoria de grade poderá continuar como rotina assíncrona no Apps Script. Esta tela é apenas visual.")+button("Simular auditoria","demo","secondary");
  return tabbar(tabs,tab)+panel("Estrutura Curricular","Consultas e etapas compartilhando o mesmo layout da plataforma.",body);
 }
-function renderGrade(){
- const days=["Segunda","Terça","Quarta","Quinta","Sexta"];
- const events=[
- {d:0,time:"08:00",nome:"Introdução à Psicologia",dep:"PSA",sala:"Sala ilustrativa"},
- {d:1,time:"10:00",nome:"Processos Cognitivos",dep:"PSC",sala:"Sala ilustrativa"},
- {d:2,time:"14:00",nome:"Psicologia e Educação",dep:"PSE",sala:"Sala ilustrativa"},
- {d:3,time:"08:00",nome:"Práticas Profissionais",dep:"PST",sala:"Sala ilustrativa"},
- {d:4,time:"16:00",nome:"Seminário de Pesquisa",dep:"Interdepartamental",sala:"Sala ilustrativa"}
- ];
- return panel("Grade Horária Visual","Apresentação semanal inspirada na grade do sistema atual.",'<div class="filters"><label class="field"><span>Período</span><select><option>2026 — 2º semestre (fictício)</option></select></label>'+button("Exportar PDF (simulação)","demo","secondary")+'</div><div class="week-grid">'+days.map((day,d)=>'<section class="weekday"><h3>'+day+'</h3>'+events.filter(x=>x.d===d).map(e=>'<div class="class-slot"><small>'+esc(e.time)+' · '+esc(e.dep)+'</small><strong>'+esc(e.nome)+'</strong><span>'+esc(e.sala)+'</span></div>').join("")+'</section>').join("")+'</div>')+
- note("A grade real, os conflitos de horários e a exportação de PDF ainda são responsabilidade dos sistemas atuais.");
-}
+function renderGrade(state){return renderGradePreview(state);}
 function renderServers(){
- return panel("Sistemas do Serviço de Graduação","Portal de gerenciadores com navegação centralizada.",'<div class="filters"><label class="field"><span>Buscar sistema</span><input data-filter type="search" placeholder="Nome de um gerenciador"></label></div><div class="module-grid">'+["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","estrutura","grade"].map(id=>{
+ return panel("Sistemas do Serviço de Graduação","Portal de gerenciadores com navegação centralizada.",'<div class="filters"><label class="field"><span>Buscar sistema</span><input data-filter type="search" placeholder="Nome de um gerenciador"></label></div><div class="module-grid">'+["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","estrutura","grade","auditoria"].map(id=>{
   const m=byId[id];return '<a class="module-tile" data-searchable="'+esc(m.title.toLocaleLowerCase("pt-BR"))+'" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">Explorar '+icon("arrow-right",16)+'</span></a>';
- }).join("")+'</div>')+panel("Configurações","Seções que hoje fazem parte do Painel dos Servidores.",'<div class="action-grid">'+["Formulários","Regras Curriculares","Auditoria"].map(s=>button(esc(s),"demo","secondary")).join("")+'</div>');
+ }).join("")+'</div>')+panel("Configurações","Seções que hoje fazem parte do Painel dos Servidores.",'<div class="action-grid">'+["Formulários","Regras Curriculares"].map(s=>button(esc(s),"demo","secondary")).join("")+'<a class="btn btn-primary" href="'+link("auditoria")+'">Central de Auditoria</a>'+'</div>')+panel("Visão de futuro · Elaboração colaborativa da Grade Horária","Quatro telas conceituais para demonstrar como docentes, secretarias e Graduação poderiam compartilhar o mesmo processo. Nenhuma operação real.",modulesGrid(["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]));
 }
 export function renderPage(state){
  const m=byId[state.view]||byId.inicio;
@@ -158,12 +164,15 @@ export function renderPage(state){
   case "manager":return renderManager(m,state);
   case "diplomas":return renderDiplomas(state);
   case "curriculum":return renderCurriculum(state);
-  case "timetable":return renderGrade();
+  case "timetable":return renderGrade(state);
+  case "grade-workflow":return renderGradeFlowPreview(state.view,state.workflow);
+  case "audit-preview":return renderAuditPreview(state.audit);
   case "servers":return renderServers();
   default:return note("Módulo não disponível.");
  }
 }
 export function renderModal(modal){
+ if(modal.kind==="grade")return renderGradeModal(modal);
  if(modal.kind==="person") {
   const p=pessoasDemo.find(x=>x.id===modal.id)||pessoasDemo[0];
   return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Ficha de pessoa"><header><div><small>FICHA DEMONSTRATIVA</small><h2>'+esc(p.nome)+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body"><dl class="detail-list"><div><dt>Número USP fictício</dt><dd>'+esc(p.usp)+'</dd></div><div><dt>E-mail fictício</dt><dd>'+esc(p.email)+'</dd></div><div><dt>Vínculo</dt><dd>'+esc(p.vinculo)+'</dd></div><div><dt>Situação</dt><dd>'+esc(p.situacao)+'</dd></div></dl></div><footer>'+button("Fechar","close-modal","secondary")+'</footer></section></div>';
@@ -171,5 +180,5 @@ export function renderModal(modal){
  const help=modal.kind==="help";
  const textoAjuda=modal.audience==="aluno"?"Esta é uma prévia do Portal do Aluno. Aqui você encontra os formulários acadêmicos, mas nenhum pedido é enviado.":modal.audience==="servidor"?"Esta é uma prévia do Portal dos Servidores, sem acesso a dados acadêmicos reais.": "Este laboratório permite experimentar os dois portais do Serviço de Graduação.";
  const navegacaoAjuda=modal.audience?"Escolha um módulo no menu lateral ou nos cards do painel. Você também pode usar o modo abas e selecionar Sistema, Claro ou Escuro.":"Escolha um dos dois painéis para navegar no ambiente demonstrativo.";
- return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header><div><small>'+ (help?"CENTRAL DE AJUDA":"DEMONSTRAÇÃO")+'</small><h2 id="modal-title">'+(help?"Ajuda GRADIP":"Prévia sem operação")+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body">'+(help?'<p>'+textoAjuda+'</p><div class="help-items"><h3>Como navegar?</h3><p>'+navegacaoAjuda+'</p><h3>Posso enviar um pedido?</h3><p>Não. Os formulários são apenas prévias, e os botões mostram feedback demonstrativo.</p><h3>Os dados são reais?</h3><p>Não. Todos os nomes, protocolos, números e conteúdos foram inventados para avaliação visual.</p></div>':'<p>Este botão representa uma ação do sistema original. No laboratório beta nenhuma solicitação, e-mail, documento ou alteração de dados é executada.</p>')+'</div><footer>'+button("Entendi","close-modal","primary")+'</footer></section></div>';
+ return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header><div><small>'+ (help?"CENTRAL DE AJUDA":"DEMONSTRAÇÃO")+'</small><h2 id="modal-title">'+(help?"Ajuda GRADIP":"Prévia sem operação")+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body">'+(help?'<p>'+textoAjuda+'</p><div class="help-items"><h3>Como navegar?</h3><p>'+navegacaoAjuda+'</p><h3>Posso enviar um pedido?</h3><p>Não. Os formulários são apenas prévias, e os botões mostram feedback demonstrativo.</p><h3>Os dados são reais?</h3><p>Os demais módulos utilizam dados fictícios. Na Grade Horária 2027/1, a prévia usa somente campos acadêmicos selecionados da planilha fornecida, sem conexão com a produção e sem caráter oficial.</p></div>':'<p>Este botão representa uma ação do sistema original. No laboratório beta nenhuma solicitação, e-mail, documento ou alteração de dados é executada.</p>')+'</div><footer>'+button("Entendi","close-modal","primary")+'</footer></section></div>';
 }

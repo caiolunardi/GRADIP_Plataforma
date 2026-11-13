@@ -65,3 +65,7 @@ Foram também lidas as implementações representativas de navegação da Estrut
 4. Não afirmar que uma chamada `google.script.run` funciona fora do HTML Service.
 5. Não migrar códigos com IDs institucionais reais, credenciais ou dados pessoais.
 6. Contexto atualizado na main, sem CI obrigatório.
+
+## Atualização V1.7 (12/11/2026)
+
+O módulo Grade Horária Visual passou a usar prévia web responsiva com filtros, agenda e ficha modal, compartilhada entre alunos e servidores. Nenhum dado real ou API legada foi consumido. Consulte `docs/GRADE_HORARIA_PREVIA.md`.

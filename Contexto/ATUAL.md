@@ -92,3 +92,52 @@ Saída do PowerShell fornecida pelo responsável:
 - Portal do Aluno: `npm run deploy:aluno` executou Vite `--mode aluno` e atualizou o Worker existente `gradip-plataforma-beta` em https://gradip-plataforma-beta.gradip-usp.workers.dev. Version ID: `fe07b3e5-d79f-44b2-9149-31c5bbcaf9a5`.
 - **Ambos os deploys confirmados pelos logs do Wrangler 4.160.1.** Ainda falta inspeção funcional manual dos dois links em navegador; não confundir publicação com homologação final.
 - Só foram publicados arquivos demonstrativos, sem operações reais, banco ou dados institucionais.
+
+## V1.7 — Prévia web da Grade Horária (12/11/2026)
+
+- Consulta demonstrativa agora disponível nas rotas `#/aluno/grade-aluno` e `#/servidor/grade`.
+- Visualização semanal, modo Agenda, seleção do cenário (fictício), semestre ideal, natureza, dia e modal de detalhes.
+- Fonte: regras e campos conferidos em `Codigo.gs` e `GradeGrid.html` do aplicativo legado, com documentação em `docs/GRADE_HORARIA_PREVIA.md`.
+- Apenas dados sintéticos; sem consultar a planilha, sem D1, sem edição, sem PDF e sem envio de dados.
+- CSS e lógica isolados em `src/design/grade-preview.css` e `src/modules/grade-preview.js`.
+- O estudo da arquitetura do banco pelo Claude não foi modificado.
+- Deploy no Cloudflare depende de execução manual dos comandos existentes no computador do trabalho.
+
+## V1.8 — Abas por semestre ideal e mapa de calor (12/11/2026)
+- Realizado estudo do panorama da auditoria da Estrutura Curricular: `sistemas/estrutura-curricular/src/PainelAuditoria.html`, `mapaSemana` (v1.11.3).
+- Alterada a navegação do **semestre ideal** para botões de aba, com opção Todos, mantendo seletor de semestre de referência.
+- Adicionado modo `calor` com matriz dia × hora, contagem de disciplinas simultâneas, escala azul relativa ao pico, detalhe clicável e minigráfico de disciplinas por dia.
+- Concentração **não significa conflito confirmado**; os indicadores de preenchimento e de edição não foram simulados.
+- Implementação inteiramente demonstrativa, com dados sintéticos e sem backend. Publicação Cloudflare manual pendente.
+- Documento de contrato e limites: `docs/GRADE_HORARIA_PREVIA.md`.
+
+## V1.9 — Grade 2027/1 baseada na planilha e modal temático (12/11/2026)
+
+- Fonte recebida do responsável: XLSX `Grade Horária - 1º semestre de 2027 (1).xlsx`. Leitura de campos acadêmicos de PSA, PSC, PSE, PST, Outras Unidades e Interdepartamentais, ignorando integralmente `Outros Cursos` e as abas auxiliares.
+- Snapshot estático em `src/modules/grade-2027-1-snapshot.js`: **52 disciplinas (29 obrigatórias, 9 eletivas, 14 livres)** com oferta SIM e horário válido, sem dados internos e sem integração em tempo real.
+- Fonte de docentes exclusivamente H; sala exclusivamente S. Campos ausentes não são preenchidos com controles auxiliares. Nenhuma observação administrativa foi levada ao frontend.
+- `src/modules/grade-preview.js` usa o snapshot no cenário 2027/1; cenário 2026/2 permanece fictício. Semana, Agenda, Mapa de calor e abas continuam.
+- Card e modal têm identidade própria por natureza, efeitos hover/active, faixa/hero, dados acadêmicos e suporte a redução de movimentos via `src/design/grade-preview.css`.
+- Ajuda e selo do cabeçalho esclarecem que 2027/1 é prévia derivada do arquivo, **não oficial**; outros formulários continuam inteiramente fictícios.
+- Apenas teaser frontend, sujeito a auditoria posterior pelo Claude. Sem backend, D1, APIs, Apps Script ou deploy Cloudflare nesta rodada. O estudo do banco está em execução separadamente e não foi alterado.
+
+## V2.0 — Protótipo do fluxo colaborativo da Grade Horária (12/11/2026)
+- Criadas quatro rotas exclusivas do **Portal dos Servidores**: `fluxo-grade`, `fluxo-grade-docente`, `fluxo-grade-revisao` e `fluxo-grade-consolidacao`.
+- Painel da secretaria, ficha do docente, conferência e panorama consolidado; incluem visão semanal ilustrativa, estados fictícios e mapa de concentração.
+- Todos os dados e estados são sintetizados em memória. Ações de salvar/enviar/devolver/conferir/prontidão para Júpiter são **simuladas** e não deixam rastros externos.
+- Documentação específica `docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`; estilos isolados. Sem modificação dos Apps Scripts, do Portal do Aluno, do banco ou do trabalho arquitetural do Claude.
+- Publicação ainda depende do comando `npm run deploy:servidores` no computador de trabalho; não confundir commit com site atualizado.
+
+
+## Central de Auditoria — Etapa 1 · 12/11/2026
+- Lido o legado de auditoria de Grade Horária e o núcleo compartilhado para Painel de Servidores e Habilitações.
+- Implementada prévia centralizada `#/servidor/auditoria` com 14 exemplos fictícios de ações dos alunos/gerenciadores, filtros, detalhe, antes/depois não sensível e panorama por módulo.
+- Exclusivo da navegação visual do Portal dos Servidores, sem segurança real, API, autenticação, banco, hash verdadeiro ou captura de atividade. Nenhum deploy nem alteração de Apps Script.
+- Contratos funcionais deverão ser revisados com o DDL do Claude antes da implementação real. Documentação: `docs/AUDITORIA_GRADIP_PREVIA.md`.
+
+
+## Navegação por categorias — Portal dos Servidores (13/11/2026)
+- Cinco categorias recolhíveis substituem a lista extensa de links da sidebar; a seção da rota atual abre automaticamente.
+- Adaptação da navegação categorizada no Painel de Solicitações GAS, preservando links internos de cada seção.
+- Todos os 12 links e os modos Menu e Abas continuam; portal dos alunos e Apps Scripts não foram alterados.
+- Código publicado na main, sem deploy ou backend. Ver docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md e rodada 013.

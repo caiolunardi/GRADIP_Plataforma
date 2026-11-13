@@ -61,3 +61,54 @@
 - [ ] Em `https://gradip-plataforma-beta.gradip-usp.workers.dev`, abrir direto o Painel do Aluno (sem escolha de público).
 - [ ] Em `https://gradip-servidores-beta.gradip-usp.workers.dev`, abrir direto o Painel dos Servidores.
 - [ ] Confirmar que o servidor foi publicado na mesma conta Cloudflare institucional e que não surgiu `gradip-alunos-beta`.
+
+## Grade Horária web — V1.7
+- [x] Implementar prévia interativa de consulta com dados fictícios.
+- [x] Incluir a grade no Portal do Aluno e preservar consulta no Portal dos Servidores.
+- [x] Manter estilos e componente compartilhados, sem modificar Apps Script.
+- [ ] Compilar ambos os modos em máquina com dependências instaladas.
+- [ ] Executar `npm run deploy:aluno` e `npm run deploy:servidores` no computador do trabalho.
+- [ ] Conferir temas, filtros, navegação, modal e responsividade em navegador real.
+- [ ] Após a arquitetura do banco, projetar editor web das secretarias, controle de versões, validação de conflitos e publicação.
+
+## Grade Horária web — V1.8
+- [x] Substituir seletor do semestre ideal por abas horizontais com Todos e semestres válidos.
+- [x] Implementar mapa demonstrativo de concentração dia × hora inspirado na auditoria, com detalhe clicável.
+- [x] Preservar Semana/Agenda e navegação própria do semestre de referência.
+- [ ] Testar em navegador real desktop/celular (principalmente tabela do mapa em tela estreita).
+- [ ] Publicar dois Workers via Wrangler após sincronizar main.
+- [ ] Futuro: incorporar auditoria de preenchimento/edições por departamento somente com dados de backend válidos, perfis adequados e contratos próprios.
+
+## Grade Horária — V1.9 / snapshot e visual
+- [x] Extrair para consulta estática os campos acadêmicos selecionados do XLSX 2027/1, excluindo Outros Cursos e dados administrativos.
+- [x] Evitar atribuição indevida de docentes e salas por colunas auxiliares.
+- [x] Tematizar cards, hover/active, modal e feedback visual por tipo (verde/azul/rosa), respeitando redução de movimento.
+- [ ] Executar os builds reais em máquina com dependências instaladas: `npm run build` e `npm run build:servidores`.
+- [ ] Fazer teste visual real em navegador, em desktop e celular, incluindo grade semanal densa (5º/7º semestre), filtros, modais e mapa de calor.
+- [ ] Executar deploy manual dos Workers após `git pull` caso a prévia estática possa ser exposta no beta institucional.
+- [ ] Submeter snapshot, regras de seleção e UI à auditoria do Claude; antes da produção, definir divulgação autorizada, grade oficial e backend.
+
+## V2.0 — Fluxo colaborativo / Secretarias (protótipo)
+- [x] Criar quatro telas de prévia, incluindo perfis simulados de docente/secretaria/Graduação.
+- [x] Integrar ao menu e painel do Portal dos Servidores, mantendo o Portal do Aluno inalterado.
+- [x] Simular preenchimento, rascunho, envio, revisão, devolução e consolidação apenas em memória.
+- [ ] Executar build Vite do modo servidores e fazer revisão visual em desktop/celular.
+- [ ] Publicar o Worker servidores manualmente (não alterar Worker dos alunos).
+- [ ] Confirmar autoridade de ratificação e regras de negócio antes de avançar à implementação funcional.
+- [ ] Reconciliar o fluxo proposto com a auditoria da arquitetura de dados do Claude.
+
+
+## Central de Auditoria — Etapa 1
+- [x] Estudar Grade Horária e núcleo compartilhado de auditoria no repositório legado.
+- [x] Criar rota e prévia central de auditoria no Portal dos Servidores, com dados demonstrativos e filtros funcionais.
+- [ ] Build Vite de servidores e conferência em navegador de desktop e celular.
+- [ ] Publicação manual apenas do Worker servidores, após revisão.
+- [ ] Etapa 2: histórico por registro, período, correlação entre operação de negócio, autor e efeito, além de papéis diferentes para leitura.
+- [ ] Etapa 3: definir transações de auditoria, controle de acesso por operação/recurso, retenção e testes negativos com o banco D1 homologado.
+
+
+## Sidebar categorizada dos Servidores
+- [x] Reorganizar os 12 links em cinco categorias recolhíveis sem mudar rotas.
+- [x] Abrir o grupo da página atual automaticamente; preservar modo Abas e Portal do Aluno.
+- [ ] Testar Vite build e navegador Chrome/Brave (desktop/celular, temas, teclado e troca de seções).
+- [ ] Publicar manualmente somente Worker servidores após revisão.

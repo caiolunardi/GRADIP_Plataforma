@@ -89,7 +89,13 @@ export const modulos=[
  {id:"diplomas",title:"Gerenciador de Emissão de Diplomas",short:"Diplomas",icon:"award",type:"diplomas",subtitle:"Colações, formandos, histórico e emissão documental.",source:"sistemas/emissao-diplomas/src/DiplomasApp.html"},
  {id:"painel-servidores",title:"Painel dos Servidores",short:"Servidores",icon:"briefcase-business",type:"servers",subtitle:"Acesso aos gerenciadores e às configurações.",source:"sistemas/painel-servidores/src/Painel.html"},
  {id:"estrutura",title:"Estrutura Curricular",short:"Estrutura Curricular",icon:"network",type:"curriculum",subtitle:"Disciplinas, currículos, preparação e auditoria.",source:"sistemas/estrutura-curricular/src/Painel.html"},
- {id:"grade",title:"Grade Horária Visual",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta visual de horários por dia e período.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"}
+ {id:"grade",title:"Grade Horária Visual",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta demonstrativa; edição e publicação ficam para a fase funcional.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
+ {id:"grade-aluno",title:"Grade Horária",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta semanal e agenda responsiva com disciplinas fictícias.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
+ {id:"auditoria",title:"Central de Auditoria",short:"Auditoria",icon:"shield-check",type:"audit-preview",subtitle:"Ações dos formulários e gerenciadores, responsáveis e alterações — demonstração sem registros reais.",source:"Auditoria da Grade Horária e modelo compartilhado do legado"},
+ {id:"fluxo-grade",title:"Painel da Secretaria Departamental",short:"Secretaria Dept.",icon:"building-2",type:"grade-workflow",subtitle:"Prévia do acompanhamento da elaboração departamental da grade.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
+ {id:"fluxo-grade-docente",title:"Preenchimento pelo Docente",short:"Visão Docente",icon:"book-user",type:"grade-workflow",subtitle:"Prévia da proposta de oferta de disciplinas pelo docente.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
+ {id:"fluxo-grade-revisao",title:"Conferência e Ratificação",short:"Conferência",icon:"clipboard-check",type:"grade-workflow",subtitle:"Prévia da revisão e ratificação no departamento.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
+ {id:"fluxo-grade-consolidacao",title:"Consolidação da Grade Horária",short:"Consolidação",icon:"layers-3",type:"grade-workflow",subtitle:"Prévia de recebimento e consolidação pelo Serviço de Graduação.",source:"Protótipo conceitual — fluxo de elaboração da grade"}
 ];
 export const byId=Object.fromEntries(modulos.map(m=>[m.id,m]));
 export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
@@ -99,11 +105,14 @@ export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
 export const perfisDemo={
  aluno:{titulo:"Painel do Aluno",inicial:"painel-solicitacoes",menus:[
   {title:"Área do aluno",ids:["painel-solicitacoes"]},
-  {title:"Formulários acadêmicos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]}]},
+  {title:"Formulários acadêmicos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
+  {title:"Consultas acadêmicas",ids:["grade-aluno"]}]},
  servidor:{titulo:"Painel dos Servidores",inicial:"painel-servidores",menus:[
-  {title:"Área dos servidores",ids:["painel-servidores"]},
-  {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas"]},
-  {title:"Planejamento acadêmico",ids:["estrutura","grade"]}]}
+  {id:"painel-controle",title:"Painel e auditoria",icon:"layout-dashboard",ids:["painel-servidores","auditoria"]},
+  {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["pessoas","gerenciador-trancamento"]},
+  {id:"formacao",title:"Formação e conclusão",icon:"graduation-cap",ids:["gerenciador-habilitacoes","diplomas"]},
+  {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["estrutura","grade"]},
+  {id:"grade-colaborativa",title:"Grade colaborativa · prévia",icon:"clipboard-list",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]}]}
 };
 export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id)))||null;
 export const podeVisualizar=(perfil,id)=>perfilDoModulo(id)===perfil;

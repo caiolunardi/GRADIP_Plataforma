@@ -104,3 +104,36 @@ A ideia é **um shell, uma folha de estilos e um sistema de tema**. Os módulos 
 A nova camada `src/design/legacy-look.css` aproxima a apresentação do design system oficial dos Apps Scripts: sidebar clara/escura sem gradiente, ícones Lucide do legado, logotipos IPUSP/USP oficiais e abas com barra azul. Esse CSS e os ícones são compartilhados por todas as telas. A diferença entre público Aluno/Servidor continua apenas no menu e nos módulos, nunca na duplicação da infraestrutura.
 
 Créditos/termos dos ícones: `docs/LICENCA_ICONES.txt`.
+
+## V1.7 — Prévia da Grade Horária web (12/11/2026)
+
+A Grade Horária v2.1 do legado foi analisada; a nova demonstração usa o mesmo contrato conceitual de disciplina, mas **somente registros fictícios**. O componente `src/modules/grade-preview.js` e a folha `src/design/grade-preview.css` são compartilhados.
+
+- Aluno: `#/aluno/grade-aluno`, item **Consultas acadêmicas** e card no painel de solicitações.
+- Servidor: `#/servidor/grade`, preservando o módulo de consulta existente.
+- Semestre de referência, semestre ideal, natureza, dia, modos Semana/Agenda, conflitos visuais e ficha da disciplina.
+- Celular inicia no modo Agenda. PDF, edição por secretaria e integração com Sheets ou banco não fazem parte desta prévia.
+
+Mais detalhes: `docs/GRADE_HORARIA_PREVIA.md`.
+
+## V1.9 — Teaser de 2027/1 a partir do XLSX fornecido
+
+O cenário `2027/1` da Grade Horária usa um **snapshot estático, não oficial** de 52 disciplinas selecionadas do arquivo de preenchimento de 2027/1 entregue pelo responsável. A aba `Outros Cursos` e os campos de controle e observações foram excluídos. Os campos vazios não são preenchidos com dados inventados. `2026/2` permanece explicitamente fictício.
+
+Cards e fichas foram aprimorados por natureza: **Obrigatória/verde, Eletiva/azul, Livre/rosa**, com microinterações, glow, modal responsivo e suporte a redução de movimento. Nenhuma operação ou conexão com produção foi adicionada. Consulte `docs/GRADE_HORARIA_PREVIA.md`.
+
+## V2.0 — Teaser do fluxo colaborativo da Grade Horária
+
+Quatro novas telas demonstrativas no **Portal dos Servidores**, com seleção livre de perspectivas (Docente → Secretaria → Ratificação → Graduação) e ações simuladas apenas em memória. O protótipo ilustra como abandonar a circulação de cópias de planilhas entre departamentos. Todos os registros e status dessa área são fictícios; não há banco, credenciais, Júpiter, autorização ou envio.
+
+Detalhes, limitações e pendências: `docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`. O código está isolado em `src/modules/grade-workflow-preview.js` e `src/design/grade-workflow-preview.css`.
+
+Como publicar o **Portal dos Servidores** após verificação local: `npm run deploy:servidores`. Nenhum deploy é realizado ao comitar.
+
+
+## Prévia da Central de Auditoria
+No Portal dos Servidores, rota `#/servidor/auditoria`: eventos sintéticos de formulários dos alunos e gerenciadores, com filtros, antes/depois e panorama. Nada é coletado ou persistido; ver `docs/AUDITORIA_GRADIP_PREVIA.md`. Não altera o Portal do Aluno, Apps Scripts nem o banco em projeto.
+
+
+## Navegação categorizada — Portal dos Servidores
+A sidebar dos servidores possui cinco seções recolhíveis: Painel e auditoria; Atendimento e solicitações; Formação e conclusão; Planejamento acadêmico; Grade colaborativa (prévia). A seção da página atual abre automaticamente. Nenhuma rota mudou, e os modos Menu/Abas foram preservados. O Portal do Aluno continua inalterado. Documentação: docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md.
