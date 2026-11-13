@@ -1,5 +1,18 @@
 # Estado atual — GRADIP Plataforma
 
+## P4 — Evidência PowerShell e remediação de 67 falhas Playwright/axe (13/11/2026)
+
+**Relato de execução (log completo enviado pelo responsável, não execução do agente):** `npm test` 80/80 PASS; builds Vite Aluno/Servidores/Laboratório 3/3 PASS (44 módulos cada); `test:p4:smoke` 13/13 PASS; `test:p4:all` **280 executados, 213 PASS, 67 FAIL**; `test:p4:report` gerou `reports/p4/RESUMO.md` local com os mesmos totais. Chrome for Testing/Playwright instalado. Não houve deploy da P4.
+
+**Quatro categorias técnicas, 67 testes afetados:** Grade Aluno/Servidor 28 `label-content-name-mismatch` (14 também têm `color-contrast` no dark); Auditoria 8 overflow global 320–480px e 3 contraste `aud-deny` light; Fluxo de Grade 4 telas × 7 larguras = 28 contraste `wf-mini-lesson` no light. Não são 67 bugs autônomos. **P4 não homologada**.
+
+**Correções já na branch do PR #9, aguardando Chromium real:** `src/modules/grade-preview.js` remove `aria-label` de botões de aula que suprimia texto visível do nome acessível (mantém código/horário/natureza/unidade); `src/design/a11y-p4.css` importada após V3 aplica cores pontuais de contraste por tema e grid de Auditoria com minmax(0,1fr)/scroll apenas interno. Sem alteração de grade acadêmica, status, snapshot, backend, domínio ou paleta institucional global.
+
+**Novos gates declarados:** **85 Node** (80 originais +5 contratos de a11y); **285 Chromium/axe** (266 matriz, 13 jornadas, 1 benchmark, 5 `@fix`), sem resultado de browser após as correções. Os 5 contratos novos foram executados em V8 isolado com mocks e passaram 5/5; não equivalem a `npm test` nem Playwright reais. Reporter agora exige **todos 285 passarem**, inclusive 5 provas novas. Roteiro `docs/frontend-p4/ROTEIRO_POWERSHELL.md`: atualizar a branch, npm test + 3 builds, `npm run test:p4:fix`, depois `npm run test:p4:all` e `npm run test:p4:report`.
+
+**Produção permanece V3:** Aluno `4d07ceee-f550-4865-8e2c-a1a1dc64e7cf`, Servidores `3223561d-b114-43ac-bf82-78ccd931852c`, `*.gradip-usp.workers.dev`. PR #9 continua draft; nada mergeado/publicado. CFUX-015 (divulgação 2027/1) e QA manual zoom/AT permanecem abertas.
+
+
 ## PR #9 — P4 para homologação, aberto em rascunho (13/11/2026)
 
 - **PR:** https://github.com/caiolunardi/GRADIP_Plataforma/pull/9, `feat/p4-homologacao-ux-a11y-20261113` → `main`. Status: draft/open, **não mergeado e não publicado**.

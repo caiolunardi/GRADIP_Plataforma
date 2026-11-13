@@ -10,10 +10,18 @@
 - [x] Criar saída local HTML/JSON + resumo por SHA (`reports/p4/`, ignorado no Git).
 - [x] Documentar rastreabilidade, critérios, casos e limites da prévia sem backend.
 - [x] Abrir PR #9 **draft** P4 contra `main`, sem integração até os gates. URL: https://github.com/caiolunardi/GRADIP_Plataforma/pull/9.
-- [ ] Executar `npm test` real na branch P4: **80 casos declarados**, nenhum FAIL inesperado.
-- [ ] Build `aluno`, `servidores`, `laboratorio` no checkout da branch.
-- [ ] `npx playwright install chromium`, `npm run test:p4:smoke` (13) e `npm run test:p4:all` (280), `npm run test:p4:report` com log e SHA.
-- [ ] Triar axe/reflow/foco/erros JS em todos os 266 cenários; sem ignorar violações.
+- [x] **1ª rodada real** PowerShell: `npm test` **80/80 PASS** (sem os 5 contratos corretivos).
+- [x] **1ª rodada real** builds `aluno`, `servidores`, `laboratorio`: **3/3 PASS**, 44 módulos Vite por público.
+- [x] Chromium Playwright instalado; `test:p4:smoke` **13/13 PASS**.
+- [x] `test:p4:all` **280 executados: 213 PASS / 67 FAIL**; relatório `reports/p4/RESUMO.md` gerado (local, não versionado).
+- [x] Triar as 67 falhas em 4 grupos: 28 Grade, 11 Auditoria, 28 fluxo colaborativo; 2 regras axe + overflow global. Ver `docs/frontend-p4/REGISTRO_DE_ACHADOS.md`.
+- [x] Criar correções pontuais em `src/modules/grade-preview.js` e `src/design/a11y-p4.css` sem alterar visual global/algoritmos.
+- [x] Adicionar **5 novos contratos Node** (5/5 V8 isolado) e **5 novas provas navegador @fix** (não executadas).
+- [ ] Executar `npm test` da branch corrigida: **85 esperados**, 0 FAIL.
+- [ ] Recompilar três modos com a nova folha CSS: **3/3 esperados**.
+- [ ] `npm run test:p4:fix`: **5 provas direcionadas** de Grade Agenda/Semana/Calor, Auditoria 320px, Fluxo 320px.
+- [ ] `npm run test:p4:all`: **285 esperados** (266 matriz + 13 smoke + 1 perf + 5 fix), `npm run test:p4:report`; sem supressão das regras axe.
+- [ ] Se houver regressão, triagem adicional em novo commit na branch; só considerar aceite após logs verdes e revisão manual.
 - [ ] Validar teclado manual, zoom real 200/400, textos longos, alvos, NVDA/Firefox e VoiceOver/Safari (se disponível).
 - [ ] Medir desempenho da **Grade real** em 52/500/5000 fixtures sintéticas; o benchmark DOM atual NÃO substitui essa prova.
 - [ ] Resolver a questão institucional de divulgação de dados 2027/1 (CFUX-015), antes de tratar o beta como sistema operacional.

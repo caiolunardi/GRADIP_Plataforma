@@ -12,7 +12,7 @@ O responsável forneceu o **log completo do PowerShell**: `npm install --package
 **Correção proposta no PR #9, ainda sem prova de browser pós-correção:** remover `aria-label` conflitante dos botões `gp-aula`, preservando nome por texto visível; adicionar folha `src/design/a11y-p4.css` após a V3 com contraste específico por tema e grid minmax/scroll interno da Auditoria. Sem tocar tokens globais, algoritmos, dados do snapshot, backend, Worker ou produção. Cinco novos testes Node de regressão **5/5 PASS no V8 isolado** e cinco novos testes Playwright `@fix` **não executados**. Nova expectativa: **85 testes Node** e **285 casos Playwright** (266 matriz + 13 jornadas + 1 microbenchmark + 5 fixes). O reporter foi ajustado para o novo total. **P4 permanece NÃO HOMOLOGADA; retestar no Windows e triar qualquer achado residual.**
 
 
-**Fonte:** backlog F4 da P0 (branch `chatgpt/p0-parecer-consolidado-frontend-ux-20261113`), LUX ratificada, WCAG 2.2 AA/eMAG. Nenhuma linha abaixo indica PASS sem resultado executado. [P4-Snn] = jornada em `tests/p4/journeys.spec.mjs`; [P4-M] = `tests/p4/matrix.spec.mjs`.
+**Fonte:** backlog F4 da P0 (branch `chatgpt/p0-parecer-consolidado-frontend-ux-20261113`), LUX ratificada, WCAG 2.2 AA/eMAG. O quadro atualizado distingue a primeira execução efetiva (80 Node, 280 browser) da bateria corretiva ainda pendente (85 Node, 285 browser). [P4-Snn] = jornada em `tests/p4/journeys.spec.mjs`; [P4-M] = `tests/p4/matrix.spec.mjs`.
 
 ## 1. Cobertura automática planejada
 

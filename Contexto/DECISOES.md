@@ -112,3 +112,9 @@ Esta decisão encerra **o problema de seleção da conta e endereço de deploy**
 **Estratégia:** branch/PR P4 com correções de regressão concretas e harness Playwright + axe para 19 rotas × 7 viewports × 2 temas, com jornadas/benchmark sintético em localhost. Versionar ferramentas de teste como devDependencies fixas, nunca dependência de runtime. Não criar GitHub Actions neste momento devido à gestão de cota; não introduzir CI/merge/deploy automático.
 
 **Fronteiras e aceite:** os 12 testes isolados V8 não bastam para dar PASS no browser. A P4 só poderá ser declarada homologada após execução no checkout real, triagem de violações WCAG 2.2 A/AA detectáveis, roteiro manual e aceite humano, com limitações registradas. Sem mudança acadêmica, backend/DB, snapshot 2027/1, domínio `gradip-usp.workers.dev` ou norma LUX. CFUX-015 requer decisão de divulgação institucional independente. Não antecipar P5.
+
+## D-030 — P4: corrigir causas raiz sem suprimir axe ou refazer V3 (13/11/2026)
+
+Após executar **280 testes Playwright**, responsável compartilhou logs comprovando **213 PASS / 67 FAIL**, além de **80/80 Node, 3/3 Vite, 13/13 smoke PASS**. As falhas concentram-se em quatro padrões, relacionados à Grade, Auditoria e workflow colaborativo, classificados como acessibilidade/reflow, sem erro de backend.
+
+**Decisão de engenharia:** tratar causas raiz em CSS de correção escopada pós-V3 e markup sem nome acessível que contradiz texto visível, preservar paleta/tokens/algoritmos/dados originais. **Proibido desativar regras axe, marcar violações como exceção ou alterar o teste para forçar PASS.** Adicionar regressão específica `@fix` e 5 contratos Node. Novos totais esperados 85 Node e 285 browser. Sem merge, release ou Cloudflare até reteste e aceite humano. A prova parcial automatizada não encerra zoom 200/400, leitores de tela nem CFUX-015.

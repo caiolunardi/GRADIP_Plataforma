@@ -34,7 +34,7 @@ A P4 tem dois compromissos distintos: **(a) criar provas executáveis em navegad
 
 1. **Correção de contrato:** o `data-page-kind` do Design System V3 atualiza sempre que a SPA troca de rota sem recarregar o shell; fonte de tipo unificada em `src/ui/page-kind.js`, usada por render inicial e repaint. Motivo: havia risco de conservar estilo do arquétipo anterior.
 2. **Recuperação de foco:** remover linha repetível restaura foco para próximo campo, anterior ou botão Adicionar; navegar pela barra de etapas coloca foco no título H2 da seção, inclusive com `prefers-reduced-motion`. Código em `src/ui/interaction-recovery.js`.
-3. **Testes Node de contrato:** 12 casos em `tests/frontend/p4-contracts.test.mjs`. Total esperado: **80 Node** (68 anteriores + 12 P4).
+3. **Testes Node de contrato:** 12 casos em `tests/frontend/p4-contracts.test.mjs`. Total esperado após rodada corretiva: **85 Node** (68 anteriores + 12 iniciais P4 + 5 testes de acessibilidade P4).
 4. **Infraestrutura Playwright+axe:** `playwright.p4.config.mjs` inicia automaticamente dois servidores Vite isolados, Aluno em `127.0.0.1:5187`, Servidores em `127.0.0.1:5188`. O uso de `reuseExistingServer:false` impede testar acidentalmente outro checkout.
 5. **Matriz navegador:** 19 rotas × 7 larguras × 2 temas = **266 testes automatizados**. Em cada cenário há render, h1, fonte, V3, reflow global, axe WCAG A/AA e exceções JS não tratadas. **Nenhuma regra axe é suprimida.**
 6. **Jornadas sintéticas:** 13 testes para perfis, navegação SPA, modais, abas, validação, remoção, foco de seção, filtros, tema entre abas, Grade mobile, Auditoria e proteção contra perda de dados.

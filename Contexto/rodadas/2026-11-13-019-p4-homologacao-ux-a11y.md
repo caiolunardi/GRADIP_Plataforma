@@ -23,3 +23,12 @@ Conferir HEAD e PR P4, abrir checkout da branch, executar `npm install --package
 - https://github.com/caiolunardi/GRADIP_Plataforma/pull/9 (draft, base main).
 - Matriz ampliada com teclado: Tab foca skip-link e Enter foca main, em 266 cenários antes de aplicar tema e axe. Sem resultados Playwright executados ainda.
 - Produção Cloudflare V3 institucional não alterada.
+
+## Continuação: primeira execução no PowerShell e ciclo corretivo
+
+- Log de 13/11/2026 do responsável: 80/80 `npm test`, 3/3 builds Vite com 44 módulos cada, 13/13 smoke Playwright.
+- Matriz inicial de 280 casos: **213 PASS / 67 FAIL**, relatório local produzido.
+- Categorias: Grade 28 falhas de nome acessível (com contraste dark em 14); Auditoria 8 overflow +3 status light; fluxo colaborativo 28 falhas de contraste miniaturas light.
+- Corrigidos na branch PR #9: remoção de `aria-label` conflitante de botões `gp-aula`, novo CSS `a11y-p4.css` para contraste/scroll escopado após V3.
+- 5 contratos Node a11y novos passaram **5/5 V8 isolado**; 5 browser `@fix` e novo total 285 aguardam execução no PC. Reporter atualizado.
+- Sem merge/deploy, sem alteração acadêmica. Produção V3 institucional preservada.
