@@ -8,6 +8,7 @@ import { renderTabs } from "../ui/tabs.js";
 import { renderDemoField } from "../ui/fields.js";
 import { renderTable } from "../ui/table.js";
 import { renderEmptyState } from "../ui/empty-state.js";
+import { sourceLabel } from "../ui/source-label.js";
 export { esc };
 
 const link=rotaModulo;
@@ -48,7 +49,7 @@ export function renderShell(state,body){
  '<div class="app-main"><header class="topbar"><div class="institution">'+
  '<span class="institution-logo"><img class="logo-light" src="/assets/ipusp-azul.svg" alt="Instituto de Psicologia da USP"><img class="logo-dark" src="/assets/ipusp-branco.svg" alt="Instituto de Psicologia da USP"></span>'+
  '<div class="institution-title"><strong>'+(perfil?esc(perfil.titulo):"GRADIP · Plataforma integrada")+'</strong><small>Serviço de Graduação — Instituto de Psicologia</small></div></div>'+
- '<div class="top-actions"><span class="chip chip-test">'+((["grade","grade-aluno"].includes(state.view)&&state.grade?.ref==="2027/1")?"Prévia 2027/1 — não oficial":"Dados fictícios")+'</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
+ '<div class="top-actions"><span class="chip chip-test">'+esc(sourceLabel(state))+'</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
  '<label class="theme-label">Aparência <select id="theme-control" aria-label="Aparência"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>'+
  (perfil?'<button type="button" class="btn btn-outline btn-compact" data-action="toggle-layout" aria-label="'+(state.navMode==="sidebar"?"Abas — ativar navegação em abas":"Menu — ativar menu lateral")+'" aria-pressed="'+(state.navMode==="tabs")+'">'+icon("menu",17)+' <span class="hide-small">'+(state.navMode==="sidebar"?"Abas":"Menu")+'</span></button>':"")+
  '<button type="button" class="btn btn-outline btn-compact" data-action="open-help" aria-label="Ajuda">'+icon("circle-help",17)+' <span class="hide-small">Ajuda</span></button>'+
@@ -94,24 +95,35 @@ function renderForm(m){
  '<aside class="context-sidebar"><div class="panel context-card"><h3>Sobre esta prévia</h3><p>As etapas e os principais campos foram adaptados do formulário existente. O fluxo de validação e o envio verdadeiro continuam exclusivamente no sistema legado.</p><button type="button" class="text-action" data-action="open-help">'+icon("circle-help",16)+' Ajuda contextual</button></div><div class="panel context-card"><h3>Componentes compartilhados</h3><p>Inputs, selects, declaração de ciência, upload ilustrativo, avisos, botões e ajuda usam a mesma folha de estilos em todos os módulos.</p></div></aside></div>';
 }
 function renderPeople(){
- const rows=pessoasDemo.map(p=>'<tr data-searchable="'+esc([p.nome,p.usp,p.vinculo,p.email].join(" ").toLocaleLowerCase("pt-BR"))+'"><td><button class="text-action" type="button" data-action="person" data-id="'+esc(p.id)+'">'+esc(p.nome)+'</button><small class="muted-block">'+esc(p.email)+'</small></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.vinculo)+'</td><td>'+esc(p.ingresso)+'</td><td>'+tag(p.situacao)+'</td><td><button class="btn btn-outline btn-compact" type="button" data-action="person" data-id="'+esc(p.id)+'">Ficha</button></td></tr>').join("");
- return panel("Comunidade IPUSP","Pesquisa unificada de pessoas, alunos, docentes e servidores.",'<div class="filters"><label class="field"><span>Buscar pessoa</span><input data-filter type="search" placeholder="Nome, nº USP ou vínculo..."></label><label class="field"><span>Vínculo</span><select data-filter-select><option value="">Todos os vínculos</option><option>Aluna</option><option>Docente</option><option>Servidora</option><option>Egresso</option></select></label></div>'+table(["Pessoa","Número USP","Vínculo","Ingresso","Situação","Ficha"],rows,"Pessoas da comunidade IPUSP")+
- '<div class="no-filter-results" id="no-filter-results" aria-live="polite" hidden>'+renderEmptyState("no-results","Nenhuma pessoa fictícia encontrada.")+'</div>',
+ const rows=pessoasDemo.map(p=>'<tr data-filter-item data-filter-vinculo="'+esc(p.vinculo)+'" data-searchable="'+esc([p.nome,p.usp,p.vinculo,p.email].join(" "))+'"><td><button class="text-action" type="button" data-action="person" data-id="'+esc(p.id)+'">'+esc(p.nome)+'</button><small class="muted-block">'+esc(p.email)+'</small></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.vinculo)+'</td><td>'+esc(p.ingresso)+'</td><td>'+tag(p.situacao)+'</td><td><button class="btn btn-outline btn-compact" type="button" data-action="person" data-id="'+esc(p.id)+'">Ficha de '+esc(p.nome)+'</button></td></tr>').join("");
+ return panel("Comunidade IPUSP","Pesquisa unificada de pessoas, alunos, docentes e servidores.",
+ '<div class="filter-scope" data-filter-scope>'+
+ '<div class="filters"><label class="field"><span>Buscar pessoa</span><input data-filter-text type="search" placeholder="Nome, nº USP ou vínculo..."></label>'+
+ '<label class="field"><span>Vínculo</span><select data-filter-facet="vinculo"><option value="">Todos os vínculos</option><option>Aluna</option><option>Docente</option><option>Servidora</option><option>Egresso</option></select></label></div>'+
+ '<p class="filter-status" role="status" aria-live="polite" data-filter-count>'+pessoasDemo.length+' de '+pessoasDemo.length+' resultado(s) demonstrativo(s)</p>'+
+ table(["Pessoa","Número USP","Vínculo","Ingresso","Situação","Ficha"],rows,"Pessoas da comunidade IPUSP")+
+ '<div class="filter-empty" data-filter-empty hidden>'+renderEmptyState("no-results","Nenhuma pessoa fictícia corresponde à pesquisa.")+'</div></div>',
  button(icon("plus",17)+" Nova pessoa","demo","primary"))+
  note("Os registros são inventados para este laboratório. O futuro cadastro central só será implementado na fase do banco relacional.");
 }
 function renderManager(m,state){
  const tabs=[{id:"pendentes",label:"Pendentes"},{id:"concluidos",label:"Concluídos"},{id:"relatorios",label:"Relatórios"}];
- const tab= tabs.some(t=>t.id===state.tab)?state.tab:"pendentes";
+ const tab=tabs.some(t=>t.id===state.tab)?state.tab:"pendentes";
  const title=m.id==="gerenciador-habilitacoes"?"Abertura de Habilitação":"Trancamento Total";
  const base=processosDemo.filter(p=>p.tipo===title);
- if(m.id==="gerenciador-trancamento") base.push({protocolo:"DEMO-005",pessoa:"Elisa Modelo",tipo:title,situacao:"Pendente",data:"11/11/2026"});
- if(tab==="relatorios") return renderTabs(tabs,tab,m.id,metrics([["Pendentes","01","Valores fictícios"],["Concluídos","01","Valores fictícios"],["Aguardando","00","Valores fictícios"]])+panel("Resumo da operação","Exemplo de indicadores sem dados de produção.",note("A geração de relatórios permanece no Apps Script legado. Esta tela só avalia a apresentação.")));
+ if(m.id==="gerenciador-trancamento")base.push({protocolo:"DEMO-005",pessoa:"Elisa Modelo",tipo:title,situacao:"Pendente",data:"11/11/2026"});
+ if(tab==="relatorios")return renderTabs(tabs,tab,m.id,metrics([["Pendentes","01","Valores fictícios"],["Concluídos","01","Valores fictícios"],["Aguardando","00","Valores fictícios"]])+panel("Resumo da operação","Exemplo de indicadores sem dados de produção.",note("A geração de relatórios permanece no Apps Script legado. Esta tela só avalia a apresentação.")));
  const rows=base.filter(p=>tab==="pendentes"?p.situacao!=="Concluído":p.situacao==="Concluído");
- // Não criar linha fictícia extra para mascarar uma consulta sem registros.
- return renderTabs(tabs,tab,m.id,panel("Pedidos "+tab,"Atendimento e histórico com operações simuladas.",'<div class="filters"><label class="field"><span>Buscar por nome ou Número USP</span><input data-filter type="search" placeholder="Pesquisar pedido fictício"></label>'+button(icon("refresh-cw",17)+" Atualizar","demo","secondary")+'</div>'+
- table(["Protocolo","Pessoa","Tipo","Data","Situação","Ações"],rows.map(p=>'<tr data-searchable="'+esc([p.pessoa,p.protocolo,p.tipo].join(" ").toLocaleLowerCase("pt-BR"))+'"><td class="mono">'+esc(p.protocolo)+'</td><td>'+esc(p.pessoa)+'</td><td>'+esc(p.tipo)+'</td><td>'+esc(p.data)+'</td><td>'+tag(p.situacao)+'</td><td>'+button("Ver pedido","demo-detail","secondary")+'</td></tr>').join("")))+
- note("Ações administrativas, permissões, notificações e gravações não foram migradas."));
+ const content='<div class="filter-scope" data-filter-scope>'+
+  '<div class="filters"><label class="field"><span>Buscar pedido fictício</span><input data-filter-text type="search" placeholder="Nome, protocolo ou tipo"></label>'+
+  button(icon("refresh-cw",17)+" Atualizar (simulação)","demo","secondary")+'</div>'+
+  '<p class="filter-status" role="status" aria-live="polite" data-filter-count>'+rows.length+' de '+rows.length+' resultado(s) demonstrativo(s)</p>'+
+  table(["Protocolo","Pessoa","Tipo","Data","Situação","Ações"],rows.map(p=>
+   '<tr data-filter-item data-searchable="'+esc([p.pessoa,p.protocolo,p.tipo].join(" "))+'"><td class="mono">'+esc(p.protocolo)+'</td><td>'+esc(p.pessoa)+'</td><td>'+esc(p.tipo)+'</td><td>'+esc(p.data)+'</td><td>'+tag(p.situacao)+'</td><td>'+button("Ver "+esc(p.protocolo),"demo-detail","secondary")+'</td></tr>'
+  ).join(""),"Pedidos fictícios — "+tab)+
+  '<div class="filter-empty" data-filter-empty hidden>'+renderEmptyState("no-results","Nenhum pedido fictício corresponde à pesquisa.")+'</div></div>';
+ return renderTabs(tabs,tab,m.id,panel("Pedidos "+(tab==="pendentes"?"pendentes":"concluídos"),"Atendimento e histórico com operações simuladas.",content)+
+  note("Ações administrativas, permissões, notificações e gravações não foram migradas."));
 }
 function renderDiplomas(state){
  const tabs=[{id:"dados",label:"1. Dados Pessoais"},{id:"historico",label:"2. Histórico Escolar"},{id:"colacao",label:"3. Colação de Grau"},{id:"emissao",label:"4. Emissão de Diploma"}];
@@ -133,19 +145,40 @@ function renderCurriculum(state){
  const tabs=[{id:"disciplinas",label:"Disciplinas"},{id:"curriculos",label:"Currículos"},{id:"importacoes",label:"Importações"},{id:"preparacao",label:"Preparação da Grade"},{id:"auditoria",label:"Auditoria da grade"}];
  const tab=tabs.some(t=>t.id===state.tab)?state.tab:"disciplinas";
  let body="";
- if(tab==="disciplinas")body='<div class="filters"><label class="field"><span>Buscar por código ou nome</span><input data-filter type="search" placeholder="Código ou disciplina..."></label><label class="field"><span>Habilitação</span><select><option>Todas</option><option>Bacharelado</option><option>Licenciatura</option></select></label><label class="field"><span>Obrigatoriedade</span><select><option>Todas</option><option>Obrigatória</option><option>Optativa</option></select></label></div>'+
- table(["Código","Disciplina","Período ideal","Créditos-aula","Natureza"],disciplinasDemo.map(d=>'<tr data-searchable="'+esc((d.codigo+" "+d.nome).toLocaleLowerCase("pt-BR"))+'"><td class="mono">'+esc(d.codigo)+'</td><td>'+esc(d.nome)+'</td><td>'+esc(d.periodo)+'</td><td>'+esc(d.creditos)+'</td><td>'+tag(d.natureza)+'</td></tr>').join(""));
- if(tab==="curriculos")body=modulesGrid(["estrutura"])+note("Estruturas anteriores, requisitos, créditos e histórico entram na migração funcional posterior.");
+ if(tab==="disciplinas"){
+  const rows=disciplinasDemo.map(d=>'<tr data-filter-item data-filter-natureza="'+esc(d.natureza)+'" data-searchable="'+esc(d.codigo+" "+d.nome)+'"><td class="mono">'+esc(d.codigo)+'</td><td>'+esc(d.nome)+'</td><td>'+esc(d.periodo)+'</td><td>'+esc(d.creditos)+'</td><td>'+tag(d.natureza)+'</td></tr>').join("");
+  body='<div class="filter-scope" data-filter-scope>'+
+   '<div class="filters"><label class="field"><span>Buscar por código ou nome</span><input data-filter-text type="search" placeholder="Código ou disciplina..."></label>'+
+   '<label class="field"><span>Obrigatoriedade</span><select data-filter-facet="natureza"><option value="">Todas as naturezas</option><option value="Obrigatória">Obrigatória</option><option value="Optativa">Optativa</option></select></label></div>'+
+   '<p class="filter-hint">A amostra não identifica a habilitação de cada disciplina. Por isso, não há filtro de habilitação nesta prévia.</p>'+
+   '<p class="filter-status" data-filter-count role="status" aria-live="polite">'+disciplinasDemo.length+' de '+disciplinasDemo.length+' resultado(s) demonstrativo(s)</p>'+
+   table(["Código","Disciplina","Período ideal","Créditos-aula","Natureza"],rows,"Disciplinas fictícias da estrutura")+
+   '<div class="filter-empty" data-filter-empty hidden>'+renderEmptyState("no-results","Nenhuma disciplina corresponde aos filtros.")+'</div></div>';
+ }
+ if(tab==="curriculos")body=note("A amostra não contém currículos históricos ou vínculos de habilitação. A consulta real será integrada em fase funcional posterior.");
  if(tab==="importacoes")body=note("Prévia da área de importação. Leitores CSV/PDF, parser e validações permanecem no Apps Script.")+button("Selecionar arquivo fictício","demo","secondary");
  if(tab==="preparacao")body='<div class="stepper"><span>1. Estrutura curricular</span><span>2. Disciplinas para outros cursos</span><span>3. Lista para a grade horária</span><span>4. Prévia da grade horária</span></div>'+note("A preparação e as auditorias não são executadas neste protótipo.")+button("Prévia da Grade Horária","navigate","secondary",'data-target-view="grade"');
- if(tab==="auditoria")body=note("A auditoria de grade poderá continuar como rotina assíncrona no Apps Script. Esta tela é apenas visual.")+button("Simular auditoria","demo","secondary");
- return renderTabs(tabs,tab,"estrutura",panel("Estrutura Curricular","Consultas e etapas compartilhando o mesmo layout da plataforma.",body));
+ if(tab==="auditoria")body=note("A auditoria da grade poderá continuar como rotina assíncrona no Apps Script. Esta tela é apenas visual.")+button("Simular auditoria","demo","secondary");
+ return renderTabs(tabs,tab,"estrutura",panel("Consulta e preparação curricular","Consultas e etapas compartilhando o mesmo layout da plataforma.",body));
 }
 function renderGrade(state){return renderGradePreview(state);}
 function renderServers(){
- return panel("Sistemas do Serviço de Graduação","Portal de gerenciadores com navegação centralizada.",'<div class="filters"><label class="field"><span>Buscar sistema</span><input data-filter type="search" placeholder="Nome de um gerenciador"></label></div><div class="module-grid">'+["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","estrutura","grade","auditoria"].map(id=>{
-  const m=byId[id];return '<a class="module-tile" data-searchable="'+esc(m.title.toLocaleLowerCase("pt-BR"))+'" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">Explorar '+icon("arrow-right",16)+'</span></a>';
- }).join("")+'</div>')+panel("Configurações","Seções que hoje fazem parte do Painel dos Servidores.",'<div class="action-grid">'+["Formulários","Regras Curriculares"].map(s=>button(esc(s),"demo","secondary")).join("")+'<a class="btn btn-primary" href="'+link("auditoria")+'">Central de Auditoria</a>'+'</div>')+panel("Visão de futuro · Elaboração colaborativa da Grade Horária","Quatro telas conceituais para demonstrar como docentes, secretarias e Graduação poderiam compartilhar o mesmo processo. Nenhuma operação real.",modulesGrid(["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]));
+ const ids=["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","estrutura","grade","auditoria"];
+ const cards=ids.map(id=>{
+  const m=byId[id];
+  return '<a class="module-tile" data-filter-item data-searchable="'+esc([m.title,m.short,m.subtitle].join(" "))+'" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">Explorar '+icon("arrow-right",16)+'</span></a>';
+ }).join("");
+ return panel("Sistemas do Serviço de Graduação","Portal de gerenciadores com navegação centralizada.",
+  '<div class="filter-scope" data-filter-scope>'+
+  '<div class="filters"><label class="field"><span>Buscar sistema</span><input data-filter-text type="search" placeholder="Nome ou atividade do gerenciador"></label></div>'+
+  '<p class="filter-status" role="status" aria-live="polite" data-filter-count>'+ids.length+' de '+ids.length+' resultado(s) demonstrativo(s)</p>'+
+  '<div class="module-grid">'+cards+'</div>'+
+  '<div class="filter-empty" data-filter-empty hidden>'+renderEmptyState("no-results","Nenhum sistema corresponde à pesquisa.")+'</div></div>')+
+  panel("Configurações","Seções que hoje fazem parte do Painel dos Servidores.",
+  '<div class="action-grid">'+["Formulários","Regras Curriculares"].map(v=>button(esc(v),"demo","secondary")).join("")+'<a class="btn btn-primary" href="'+link("auditoria")+'">Central de Auditoria</a></div>')+
+  panel("Visão de futuro · Elaboração colaborativa da Grade Horária",
+  "Quatro telas conceituais para demonstrar como docentes, secretarias e Graduação poderiam compartilhar o mesmo processo. Nenhuma operação real.",
+  modulesGrid(["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]));
 }
 export function renderPage(state){
  const m=byId[state.view]||byId.inicio;

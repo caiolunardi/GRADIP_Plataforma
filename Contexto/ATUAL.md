@@ -1,5 +1,24 @@
 # Estado atual — GRADIP Plataforma
 
+## PR #7 P3 aberto em rascunho — 13/11/2026
+
+- **Pull request:** https://github.com/caiolunardi/GRADIP_Plataforma/pull/7, branch `feat/p3-paginas-ux-20261113` → `main`.
+- **Estado:** draft, não mergeado, não publicado, 23 arquivos de frontend, testes e documentação. Base imutável da rodada: `main@a60c0b0dbbc8ee9a0f5bb22e2d7063c101c20ee8`.
+- **Aceite local pendente:** Node `npm test` (52 testes declarados), três builds Vite, roteiro de navegador/zoom e aceite humano. P2 Cloudflare segue inalterada pela P3.
+
+
+## P3 — Revisão seletiva de páginas (13/11/2026)
+
+- **Pedido do responsável:** autorização de iniciar P3 após publicação P2; não foi autorização expressa de merge/deploy P3.
+- **Base:** `main@a60c0b0dbbc8ee9a0f5bb22e2d7063c101c20ee8` (P2 integrada/publicada segundo saída Wrangler), branch `feat/p3-paginas-ux-20261113`.
+- **Implementado na branch:** filtros com busca por escopo em Pessoas, Gerenciadores, Estrutura e Painel dos Servidores; contagem/vazio de pesquisa da Secretaria; títulos internos contextuais em Grade/Auditoria/Fluxo; correção do modo visual da Grade em resize sem atropelar escolha do usuário; leitura integral de código/departamento na Agenda; ícones específicos e favicon; fallback de URL inválida com mensagem; chip de origem sincronizado à referência visível.
+- **Sem mudança:** dados/snapshot 2027/1, regras acadêmicas, backend, banco, OAuth, autenticação, contratos de Workers, GAS, metodologia LUX e design system global.
+- **Auditoria de código:** 20/20 rotas recompostas sem exceção em executor V8 isolado; 15/15 casos de função da nova suíte P3 executados isoladamente; arquivo favicon/CSS conferido separadamente. 16 novos testes Node declarados, total `npm test` esperado 52 (P1=12, P2=24, P3=16). **Não executar/afirmar build Node/Vite, axe ou WCAG sem logs reais.**
+- **Documentação:** `docs/frontend-p3/README.md`, `MATRIZ_ROTAS.md`, `RASTREABILIDADE.md`, `VALIDACAO.md`, `ROTEIRO_NAVEGADOR.md`.
+- **Pendente:** PR rascunho P3, testes locais 52/52 e builds 3/3, teclado/zoom/mobile; review e aprovação de merge. Sem novo deploy. P2 segue disponível nos URLs Cloudflare e versões registradas anteriormente.
+- **Decisões deferidas:** CFUX-027 (estilo glow/gradientes), CFUX-017/033 (otimização sem benchmark), segurança de headers, acessibilidade formal P4.
+
+
 ## P2 publicada nos dois Workers — confirmação Wrangler de 13/11/2026
 
 O responsável compartilhou a saída do Windows PowerShell 5.1, após atualizar seu checkout em `D:\Projetos\GRADIP_Plataforma` para `main@2a290e59066e50762836663ae1c67fee4c5385e0`. **A evidência é o log informado pelo responsável, não consulta autenticada à Cloudflare pelo agente.**

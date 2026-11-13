@@ -30,7 +30,11 @@ const p={
  "filter":'<path d="M4 5h16L14 12v7l-4 2v-9z"/>',
  "layers":'<path d="m12 2 10 6-10 6L2 8zm-10 11 10 6 10-6M2 18l10 5 10-5"/>',
  "moon":'<path d="M20.5 15a8.5 8.5 0 0 1-11.5-11.5A9 9 0 1 0 20.5 15z"/>',
- "refresh-cw":'<path d="M20 7v5h-5M4 17v-5h5m-4.4-3A8 8 0 0 1 19 7m.4 8A8 8 0 0 1 5 17"/>'
+ "refresh-cw":'<path d="M20 7v5h-5M4 17v-5h5m-4.4-3A8 8 0 0 1 19 7m.4 8A8 8 0 0 1 5 17"/>',
+ "shield-check":'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+ "building-2":'<rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-5h6v5M8 6h2M14 6h2M8 10h2M14 10h2M8 14h2M14 14h2"/>',
+ "book-user":'<path d="M4 19V5a2 2 0 0 1 2-2h15v18H6a2 2 0 0 1-2-2zm0-1a2 2 0 0 1 2-2h15"/><circle cx="12.5" cy="8" r="2"/><path d="M8.5 14a4 4 0 0 1 8 0"/>',
+ "layers-3":'<path d="m12 2 9 5-9 5-9-5 9-5zm-9 10 9 5 9-5m-18 5 9 5 9-5"/>'
 };
 const alias={"users":"users-round","briefcase-business":"layout-grid","file-check-2":"circle-check","award":"graduation-cap"};
 export function icon(name,size=19) {
