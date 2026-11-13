@@ -79,3 +79,13 @@ Branch: `grok/arquitetura-banco-independente` (criada a partir de `main` @ `5827
 
 - **Commit da proposta independente (Fases 1–7, sem qualquer leitura da branch do Claude):** `fa92f92317bd5841fc1d6f5b05430e2ebf8ca7ea` (enviado a `origin/grok/arquitetura-banco-independente` em 13/11/2026).
 - Até este commit, nenhum `fetch`, `checkout`, `diff` ou leitura de `claude/arquitetura-banco-rodada-1` foi feito. Única exposição prévia: menções na `main` (`AUDITORIA_GRADIP_PREVIA.md`, `FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`) a prefixos "proposta do Claude" (`aud_`, `ace_`, `sol_`, `doc_`) — declarada em K.
+
+## CP-08 — Fase 8: Comparativo adversarial com a proposta do Claude (13/11/2026)
+
+- **Commits analisados:** Claude `4b9227b` (somente leitura, extraído com `git archive` para `/tmp`); Grok `f0f6331`; legado `a08959c`; alvo `5827c1a`.
+- **Arquivos produzidos:** `K_COMPARATIVO_CLAUDE.md`; `G_verificacao/comparativo_claude_exportar.py`, `comparativo_claude_d1.mjs`, `saida_comparativo_claude_d1.txt` (o DDL do Claude **não** foi copiado; é lido da extração temporária).
+- **Testes executados (reais):** ferramenta do Claude `ddl.mjs conferir` → saída 1: 30/30 cenários ok, 13 erros de documentação; `dicionario --conferir` → divergência em 4 arquivos. DDL do Claude no D1 local → **8/8 PASS** na 4ª execução (as 3 primeiras falharam por erros do meu teste, corrigidos: comentário após `;` no divisor; CHECKs de revogação). Medido: unidade de trabalho do Claude = 20 `rows_written`/12 `rows_read`; atribuição revogada não impede o batch dele (K-D1-03).
+- **Decisões tomadas:** base recomendada = núcleo transacional Grok + módulos de domínio, isolamento N3/expurgo, procedimento de reconstrução, jurisdição e cópia externa do Claude.
+- **Decisões pendentes:** P-01..P-16 + novas **P-17** (jurisdição D1) e **P-18** (cópia fora da Cloudflare), vindas da comparação.
+- **Riscos conhecidos:** exposição prévia a prefixos do Claude via `main` (declarada); comparação de abrangência é qualitativa.
+- **Próxima ação exata:** Fase 9 — `L_RISCOS_PENDENCIAS.md`, `M_PLANO_IMPLEMENTACAO.md`, parecer final.
