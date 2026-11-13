@@ -91,6 +91,7 @@ export const modulos=[
  {id:"estrutura",title:"Estrutura Curricular",short:"Estrutura Curricular",icon:"network",type:"curriculum",subtitle:"Disciplinas, currículos, preparação e auditoria.",source:"sistemas/estrutura-curricular/src/Painel.html"},
  {id:"grade",title:"Grade Horária Visual",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta demonstrativa; edição e publicação ficam para a fase funcional.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
  {id:"grade-aluno",title:"Grade Horária",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta semanal e agenda responsiva com disciplinas fictícias.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
+ {id:"auditoria",title:"Central de Auditoria",short:"Auditoria",icon:"shield-check",type:"audit-preview",subtitle:"Ações dos formulários e gerenciadores, responsáveis e alterações — demonstração sem registros reais.",source:"Auditoria da Grade Horária e modelo compartilhado do legado"},
  {id:"fluxo-grade",title:"Painel da Secretaria Departamental",short:"Secretaria Dept.",icon:"building-2",type:"grade-workflow",subtitle:"Prévia do acompanhamento da elaboração departamental da grade.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
  {id:"fluxo-grade-docente",title:"Preenchimento pelo Docente",short:"Visão Docente",icon:"book-user",type:"grade-workflow",subtitle:"Prévia da proposta de oferta de disciplinas pelo docente.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
  {id:"fluxo-grade-revisao",title:"Conferência e Ratificação",short:"Conferência",icon:"clipboard-check",type:"grade-workflow",subtitle:"Prévia da revisão e ratificação no departamento.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
@@ -107,7 +108,7 @@ export const perfisDemo={
   {title:"Formulários acadêmicos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
   {title:"Consultas acadêmicas",ids:["grade-aluno"]}]},
  servidor:{titulo:"Painel dos Servidores",inicial:"painel-servidores",menus:[
-  {title:"Área dos servidores",ids:["painel-servidores"]},
+  {title:"Área dos servidores",ids:["painel-servidores","auditoria"]},
   {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas"]},
   {title:"Planejamento acadêmico",ids:["estrutura","grade"]},
   {title:"Fluxo da Grade · teaser",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]}]}

@@ -4,10 +4,12 @@ import "./styles.css";
 import "./design/legacy-look.css";
 import "./design/grade-preview.css";
 import "./design/grade-workflow-preview.css";
+import "./design/auditoria-preview.css";
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import { resolveRoute } from "./modules/routes.js";
 import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";
 import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
+import { makeAuditPreviewState, acaoAuditoriaDemo } from "./modules/auditoria-preview.js";
 import { renderPage, renderShell, renderModal } from "./pages/render.js";
 
 const root=document.getElementById("app");
@@ -17,7 +19,7 @@ function loadMode(){
 }
 // Os builds --mode aluno/servidores fixam a experiência ao perfil de destino.
 const fixedAudience=import.meta.env.MODE==="aluno"?"aluno":import.meta.env.MODE==="servidores"?"servidor":null;
-const state={view:"inicio",audience:null,fixedAudience,tab:"",modal:null,navMode:loadMode(),rows:0,grade:gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches),workflow:makeGradeFlowState()};
+const state={view:"inicio",audience:null,fixedAudience,tab:"",modal:null,navMode:loadMode(),rows:0,grade:gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches),workflow:makeGradeFlowState(),audit:makeAuditPreviewState()};
 document.title=fixedAudience==="aluno"?"GRADIP — Portal do Aluno":fixedAudience==="servidor"?"GRADIP — Portal dos Servidores":"GRADIP — Laboratório Beta";
 let lastModalFocus=null;
 function route(){return resolveRoute(location.hash,fixedAudience);}
@@ -138,6 +140,18 @@ document.addEventListener("click",event=>{
  if(gradeView&&["grade","grade-aluno"].includes(state.view)){
   event.preventDefault();state.grade.visual=gradeView.dataset.gradeView;paintPage();return;
  }
+ const origemAuditoria=event.target.closest("[data-audit-origin]");
+ if(origemAuditoria&&state.view==="auditoria"&&state.audience==="servidor"){
+  event.preventDefault();if(acaoAuditoriaDemo(state.audit,"origem",origemAuditoria.dataset.auditOrigin))paintPage();return;
+ }
+ const selecionarAuditoria=event.target.closest("[data-audit-pick]");
+ if(selecionarAuditoria&&state.view==="auditoria"&&state.audience==="servidor"){
+  event.preventDefault();if(acaoAuditoriaDemo(state.audit,"selecionar",selecionarAuditoria.dataset.auditPick))paintPage();return;
+ }
+ const acaoAuditoria=event.target.closest("[data-audit-action]");
+ if(acaoAuditoria&&state.view==="auditoria"&&state.audience==="servidor"){
+  event.preventDefault();if(acaoAuditoriaDemo(state.audit,acaoAuditoria.dataset.auditAction))paintPage();return;
+ }
  const workflowButton=event.target.closest("[data-wf-action]");
  if(workflowButton&&state.audience==="servidor"&&fluxoViews.includes(state.view)){
   event.preventDefault();
@@ -190,6 +204,12 @@ document.addEventListener("click",event=>{
  paintPage();
 });
 document.addEventListener("input",event=>{
+ if(event.target.matches("[data-audit-filter='busca']")&&state.view==="auditoria"&&state.audience==="servidor"){
+  const pos=event.target.selectionStart;acaoAuditoriaDemo(state.audit,"filtro",{key:"busca",value:event.target.value});
+  paintPage();const input=document.querySelector("#aud-busca");
+  if(input){input.focus({preventScroll:true});if(Number.isInteger(pos))input.setSelectionRange(pos,pos);}
+  return;
+ }
  if(event.target.matches("[data-wf-search]")&&state.audience==="servidor"&&state.view==="fluxo-grade"){
   const query=event.target.value.toLocaleLowerCase("pt-BR").trim();
   document.querySelectorAll(".wf-page [data-wf-searchable]").forEach(el=>{el.hidden=!el.dataset.wfSearchable.includes(query)});
@@ -198,6 +218,11 @@ document.addEventListener("input",event=>{
  if(event.target.matches("[data-filter]"))filterCurrentPage();
 });
 document.addEventListener("change",event=>{
+ if(event.target.matches("[data-audit-filter]")&&state.view==="auditoria"&&state.audience==="servidor"){
+  const key=event.target.dataset.auditFilter;
+  if(key!=="busca"&&acaoAuditoriaDemo(state.audit,"filtro",{key,value:event.target.value}))paintPage();
+  return;
+ }
  if(event.target.matches("[data-grade-filter]")&&["grade","grade-aluno"].includes(state.view)){
   const key=event.target.dataset.gradeFilter;
   if(["ref","semestre","tipo"].includes(key)){

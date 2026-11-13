@@ -96,3 +96,12 @@
 - [ ] Publicar o Worker servidores manualmente (não alterar Worker dos alunos).
 - [ ] Confirmar autoridade de ratificação e regras de negócio antes de avançar à implementação funcional.
 - [ ] Reconciliar o fluxo proposto com a auditoria da arquitetura de dados do Claude.
+
+
+## Central de Auditoria — Etapa 1
+- [x] Estudar Grade Horária e núcleo compartilhado de auditoria no repositório legado.
+- [x] Criar rota e prévia central de auditoria no Portal dos Servidores, com dados demonstrativos e filtros funcionais.
+- [ ] Build Vite de servidores e conferência em navegador de desktop e celular.
+- [ ] Publicação manual apenas do Worker servidores, após revisão.
+- [ ] Etapa 2: histórico por registro, período, correlação entre operação de negócio, autor e efeito, além de papéis diferentes para leitura.
+- [ ] Etapa 3: definir transações de auditoria, controle de acesso por operação/recurso, retenção e testes negativos com o banco D1 homologado.

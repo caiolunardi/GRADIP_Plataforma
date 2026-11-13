@@ -1,4 +1,5 @@
 import { modulos, byId, formIds, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo } from "../modules/catalog.js";
+import { renderAuditPreview } from "../modules/auditoria-preview.js";
 import { icon } from "../ui/icons.js";
 import { renderGradePreview, renderGradeModal } from "../modules/grade-preview.js";
 import { renderGradeFlowPreview } from "../modules/grade-workflow-preview.js";
@@ -136,9 +137,9 @@ function renderCurriculum(state){
 }
 function renderGrade(state){return renderGradePreview(state);}
 function renderServers(){
- return panel("Sistemas do Serviço de Graduação","Portal de gerenciadores com navegação centralizada.",'<div class="filters"><label class="field"><span>Buscar sistema</span><input data-filter type="search" placeholder="Nome de um gerenciador"></label></div><div class="module-grid">'+["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","estrutura","grade"].map(id=>{
+ return panel("Sistemas do Serviço de Graduação","Portal de gerenciadores com navegação centralizada.",'<div class="filters"><label class="field"><span>Buscar sistema</span><input data-filter type="search" placeholder="Nome de um gerenciador"></label></div><div class="module-grid">'+["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","estrutura","grade","auditoria"].map(id=>{
   const m=byId[id];return '<a class="module-tile" data-searchable="'+esc(m.title.toLocaleLowerCase("pt-BR"))+'" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">Explorar '+icon("arrow-right",16)+'</span></a>';
- }).join("")+'</div>')+panel("Configurações","Seções que hoje fazem parte do Painel dos Servidores.",'<div class="action-grid">'+["Formulários","Regras Curriculares","Auditoria"].map(s=>button(esc(s),"demo","secondary")).join("")+'</div>')+panel("Visão de futuro · Elaboração colaborativa da Grade Horária","Quatro telas conceituais para demonstrar como docentes, secretarias e Graduação poderiam compartilhar o mesmo processo. Nenhuma operação real.",modulesGrid(["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]));
+ }).join("")+'</div>')+panel("Configurações","Seções que hoje fazem parte do Painel dos Servidores.",'<div class="action-grid">'+["Formulários","Regras Curriculares"].map(s=>button(esc(s),"demo","secondary")).join("")+'<a class="btn btn-primary" href="'+link("auditoria")+'">Central de Auditoria</a>'+'</div>')+panel("Visão de futuro · Elaboração colaborativa da Grade Horária","Quatro telas conceituais para demonstrar como docentes, secretarias e Graduação poderiam compartilhar o mesmo processo. Nenhuma operação real.",modulesGrid(["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]));
 }
 export function renderPage(state){
  const m=byId[state.view]||byId.inicio;
@@ -152,6 +153,7 @@ export function renderPage(state){
   case "curriculum":return renderCurriculum(state);
   case "timetable":return renderGrade(state);
   case "grade-workflow":return renderGradeFlowPreview(state.view,state.workflow);
+  case "audit-preview":return renderAuditPreview(state.audit);
   case "servers":return renderServers();
   default:return note("Módulo não disponível.");
  }

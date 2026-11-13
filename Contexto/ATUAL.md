@@ -127,3 +127,10 @@ Saída do PowerShell fornecida pelo responsável:
 - Todos os dados e estados são sintetizados em memória. Ações de salvar/enviar/devolver/conferir/prontidão para Júpiter são **simuladas** e não deixam rastros externos.
 - Documentação específica `docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`; estilos isolados. Sem modificação dos Apps Scripts, do Portal do Aluno, do banco ou do trabalho arquitetural do Claude.
 - Publicação ainda depende do comando `npm run deploy:servidores` no computador de trabalho; não confundir commit com site atualizado.
+
+
+## Central de Auditoria — Etapa 1 · 12/11/2026
+- Lido o legado de auditoria de Grade Horária e o núcleo compartilhado para Painel de Servidores e Habilitações.
+- Implementada prévia centralizada `#/servidor/auditoria` com 14 exemplos fictícios de ações dos alunos/gerenciadores, filtros, detalhe, antes/depois não sensível e panorama por módulo.
+- Exclusivo da navegação visual do Portal dos Servidores, sem segurança real, API, autenticação, banco, hash verdadeiro ou captura de atividade. Nenhum deploy nem alteração de Apps Script.
+- Contratos funcionais deverão ser revisados com o DDL do Claude antes da implementação real. Documentação: `docs/AUDITORIA_GRADIP_PREVIA.md`.
