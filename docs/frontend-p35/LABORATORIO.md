@@ -13,7 +13,7 @@ npm install --package-lock=false
 npm run dev:servidores
 ```
 
-Abra **http://localhost:5173/design-lab.html** no navegador. O controle de Aparência alterna `Sistema / Claro / Escuro` apenas nesse laboratório. **Não** modifica o tema salvo do portal nem grava estado em `localStorage`.
+Abra **http://localhost:5173/design-lab.html** no navegador. Os controles **Aparência** e **Comparar** permitem alternar `Sistema / Claro / Escuro` e `Design V3 / Base anterior` apenas nesse laboratório. Comparar desativa/reaplica o opt-in da camada CSS V3; é uma comparação **ilustrativa de estilo**, não screenshot certificada da produção P2/P3. **Não** modifica o tema salvo do portal nem grava estado em `localStorage`.
 
 Depois de inspecionar o showroom, abra o portal P3.5 real em **http://localhost:5173/**. Navegue pelas áreas de Servidores. Para experimentar o Aluno, encerre o servidor com Ctrl+C e execute `npm run dev:aluno`.
 

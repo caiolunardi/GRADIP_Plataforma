@@ -63,13 +63,14 @@
  </div>
  <div class="top-actions">
   <span class="chip chip-test">PROTÓTIPO LOCAL · V3</span>
+  <label class="theme-label">Comparar <select id="lab-design" aria-label="Comparação visual do laboratório"><option value="v3">Design V3</option><option value="legacy">Base anterior</option></select></label>
   <label class="theme-label">Aparência <select id="lab-theme" aria-label="Aparência do laboratório"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
   <span class="usp-brand"><img class="logo-light" src="/assets/usp-preto.svg" alt="Universidade de São Paulo"><img class="logo-dark" src="/assets/usp-branco.svg" alt="Universidade de São Paulo"></span>
  </div>
 </header>
 <div class="institution-bar" aria-hidden="true"></div>
 <main id="main-content" tabindex="-1" class="content">
- <header id="inicio" class="page-heading"><div><div class="eyebrow">GRADIP / Clareza Institucional / P3.5</div><h1>Uma plataforma, uma linguagem visual</h1><p>Hierarquia previsível, leitura confortável, fluxos sem distrações e identidade institucional preservada. Exemplos ilustrativos — não são registros do sistema.</p></div><span class="beta-label">V3 · ESTUDO</span></header>
+ <header id="inicio" class="page-heading"><div><div class="eyebrow">GRADIP / Clareza Institucional / P3.5</div><h1>Uma plataforma, uma linguagem visual</h1><p>Hierarquia previsível, leitura confortável, fluxos sem distrações e identidade institucional preservada. Use o seletor “Comparar” para alternar a camada V3 e a aparência anterior neste laboratório ilustrativo. Nenhum exemplo é registro do sistema.</p></div><span class="beta-label">V3 · ESTUDO</span></header>
  <div class="lab-canvas-stack">
   <section aria-labelledby="indicadores" class="panel">
    <header class="panel-head"><div><h2 id="indicadores">Ritmo visual · Visão de trabalho</h2><p>Indicadores que destacam informações essenciais, sem mascarar o caráter demonstrativo.</p></div></header>
@@ -162,6 +163,12 @@
 /* Interações locais e autocontidas somente para inspeção do laboratório visual. */
 (()=>{
  const theme=document.getElementById("lab-theme");
+ const comparison=document.getElementById("lab-design");
+ const app=document.querySelector(".app-shell");
+ comparison.addEventListener("change",()=>{
+  if(comparison.value==="v3")app.setAttribute("data-design-system","v3");
+  else app.removeAttribute("data-design-system");
+ });
  const media=window.matchMedia("(prefers-color-scheme: dark)");
  const apply=()=>{const mode=theme.value;document.documentElement.dataset.theme=mode==="system"?(media.matches?"dark":"light"):mode;};
  theme.addEventListener("change",apply);

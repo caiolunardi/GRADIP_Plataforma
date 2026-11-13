@@ -126,6 +126,10 @@ test("V3: laboratório permite claro/escuro e sistema, sem mexer no armazenament
  assert.match(s,/<option value="system">Sistema<\/option>/);
  assert.match(s,/<option value="light">Claro<\/option>/);
  assert.match(s,/<option value="dark">Escuro<\/option>/);
+ assert.match(s,/id="lab-design"/);
+ assert.match(s,/<option value="legacy">Base anterior<\/option>/);
+ assert.match(s,/removeAttribute\("data-design-system"\)/);
+
  assert.match(s,/prefers-color-scheme: dark/);
  assert.ok(!s.includes("localStorage"));
  assert.ok(!s.includes("sessionStorage"));
