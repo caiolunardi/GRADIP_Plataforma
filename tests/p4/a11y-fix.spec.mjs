@@ -1,0 +1,55 @@
+import { test,expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { openRoute,useTheme,WCAG_AA_TAGS,horizontalOverflow } from "./helpers.mjs";
+
+async function assertAxe(page){
+ const r=await new AxeBuilder({page}).withTags([...WCAG_AA_TAGS]).analyze();
+ expect(r.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)}))).toEqual([]);
+}
+test.describe("@fix — regressões dos achados reais na P4",()=>{
+ test("P4-F01 Aluno Agenda/dark: nome acessível inclui código visível",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await openRoute(page,"aluno","grade-aluno");await useTheme(page,"dark");
+  await expect(page.locator(".gp-preview")).toHaveAttribute("data-visual","agenda");
+  const card=page.locator(".gp-agenda-dia .gp-aula").first();
+  const code=(await card.locator(".gp-aula-codigo").innerText()).trim();
+  await expect(card).toHaveAccessibleName(new RegExp(code));
+  expect(await card.getAttribute("aria-label")).toBeNull();
+  await assertAxe(page);
+ });
+ test("P4-F02 Servidor Semana/light: abre ficha modal acessível e recupera foco",async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await openRoute(page,"servidor","grade");await useTheme(page,"light");
+  await expect(page.locator(".gp-preview")).toHaveAttribute("data-visual","semana");
+  const card=page.locator(".gp-coluna .gp-aula").first();
+  await card.click();await expect(page.locator('[role="dialog"]')).toBeVisible();
+  await assertAxe(page);
+  await page.keyboard.press("Escape");await expect(card).toBeFocused();
+ });
+ test("P4-F03 Grade no mapa de calor 390px/dark: regras axe",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await openRoute(page,"aluno","grade-aluno");await useTheme(page,"dark");
+  await page.locator('[data-grade-view="calor"]').click();
+  await expect(page.locator(".gp-preview")).toHaveAttribute("data-visual","calor");
+  await expect(page.locator(".gp-mapa-scroll")).toBeVisible();
+  await assertAxe(page);
+ });
+ test("P4-F04 Auditoria light 320px: rolagem pertence à tabela",async({page})=>{
+  await page.setViewportSize({width:320,height:860});
+  await openRoute(page,"servidor","auditoria");await useTheme(page,"light");
+  const d=await horizontalOverflow(page);
+  expect(Math.max(d.documentWidth,d.bodyWidth)-d.viewportWidth).toBeLessThanOrEqual(2);
+  const scroll=page.locator(".aud-table-wrap");
+  const dim=await scroll.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
+  expect(dim.scroll).toBeGreaterThan(dim.width);
+  await scroll.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+  expect(await scroll.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+  await assertAxe(page);
+ });
+ test("P4-F05 Fluxo colaborativo 320px/light: miniaturas legíveis no axe",async({page})=>{
+  await page.setViewportSize({width:320,height:860});
+  await openRoute(page,"servidor","fluxo-grade");await useTheme(page,"light");
+  await expect(page.locator(".wf-mini-lesson").first()).toBeVisible();
+  await assertAxe(page);
+ });
+});
