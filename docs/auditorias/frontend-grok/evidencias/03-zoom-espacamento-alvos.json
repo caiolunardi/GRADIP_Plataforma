@@ -1,0 +1,734 @@
+{
+ "zoom": [
+  {
+   "portal": "aluno",
+   "id": "painel-solicitacoes",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "painel-solicitacoes",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "abertura-form",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "abertura-form",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "exclusao-form",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "exclusao-form",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "trancamento-parcial",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "trancamento-parcial",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "trancamento-total",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "trancamento-total",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "colacao-form",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "colacao-form",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "grade-aluno",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "aluno",
+   "id": "grade-aluno",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "painel-servidores",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "painel-servidores",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "auditoria",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "auditoria",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "pessoas",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "pessoas",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "gerenciador-trancamento",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "gerenciador-trancamento",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "gerenciador-habilitacoes",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "gerenciador-habilitacoes",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "diplomas",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "diplomas",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "estrutura",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "estrutura",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "grade",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "grade",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade-docente",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade-docente",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade-revisao",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade-revisao",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade-consolidacao",
+   "zoom": "200% de 1280px",
+   "vw": 640,
+   "sw": 640,
+   "pageOverflow": false,
+   "ofensores": []
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade-consolidacao",
+   "zoom": "400% de 1280px",
+   "vw": 320,
+   "sw": 320,
+   "pageOverflow": false,
+   "ofensores": []
+  }
+ ],
+ "espacamento": [
+  {
+   "portal": "aluno",
+   "id": "painel-solicitacoes",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "aluno",
+   "id": "abertura-form",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "aluno",
+   "id": "exclusao-form",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "aluno",
+   "id": "trancamento-parcial",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "aluno",
+   "id": "trancamento-total",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "aluno",
+   "id": "colacao-form",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "aluno",
+   "id": "grade-aluno",
+   "cortadosAntes": {
+    "STRONG": 2,
+    "gp-aula-codigo": 1,
+    "gp-aula-aba": 1
+   },
+   "cortadosDepois": {
+    "STRONG": 2,
+    "gp-aula-codigo": 2,
+    "gp-aula-aba": 2
+   },
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "servidor",
+   "id": "painel-servidores",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "servidor",
+   "id": "auditoria",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "servidor",
+   "id": "pessoas",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "servidor",
+   "id": "gerenciador-trancamento",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "servidor",
+   "id": "gerenciador-habilitacoes",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "servidor",
+   "id": "diplomas",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "servidor",
+   "id": "estrutura",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "servidor",
+   "id": "grade",
+   "cortadosAntes": {
+    "STRONG": 2,
+    "gp-aula-codigo": 1,
+    "gp-aula-aba": 1
+   },
+   "cortadosDepois": {
+    "STRONG": 2,
+    "gp-aula-codigo": 2,
+    "gp-aula-aba": 2
+   },
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade-docente",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade-revisao",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade-consolidacao",
+   "cortadosAntes": {},
+   "cortadosDepois": {},
+   "overflow": {
+    "vw": 1280,
+    "sw": 1280,
+    "pageOverflow": false,
+    "ofensores": []
+   }
+  }
+ ],
+ "alvos": [
+  {
+   "portal": "aluno",
+   "id": "painel-solicitacoes",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "aluno",
+   "id": "abertura-form",
+   "largura": 390,
+   "abaixoDe24px": {
+    "INPUT 19×19": 2
+   }
+  },
+  {
+   "portal": "aluno",
+   "id": "exclusao-form",
+   "largura": 390,
+   "abaixoDe24px": {
+    "INPUT 19×19": 1
+   }
+  },
+  {
+   "portal": "aluno",
+   "id": "trancamento-parcial",
+   "largura": 390,
+   "abaixoDe24px": {
+    "INPUT 19×19": 1
+   }
+  },
+  {
+   "portal": "aluno",
+   "id": "trancamento-total",
+   "largura": 390,
+   "abaixoDe24px": {
+    "INPUT 19×19": 2
+   }
+  },
+  {
+   "portal": "aluno",
+   "id": "colacao-form",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "aluno",
+   "id": "grade-aluno",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "servidor",
+   "id": "painel-servidores",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "servidor",
+   "id": "auditoria",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "servidor",
+   "id": "pessoas",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "servidor",
+   "id": "gerenciador-trancamento",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "servidor",
+   "id": "gerenciador-habilitacoes",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "servidor",
+   "id": "diplomas",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "servidor",
+   "id": "estrutura",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "servidor",
+   "id": "grade",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade-docente",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade-revisao",
+   "largura": 390,
+   "abaixoDe24px": {}
+  },
+  {
+   "portal": "servidor",
+   "id": "fluxo-grade-consolidacao",
+   "largura": 390,
+   "abaixoDe24px": {}
+  }
+ ],
+ "capturas": [
+  "aluno-painel-solicitacoes-390-light.jpg",
+  "aluno-abertura-form-390-light.jpg",
+  "aluno-abertura-form-1440-dark.jpg",
+  "aluno-grade-aluno-390-light-estado.jpg",
+  "aluno-grade-aluno-1440-dark-estado.jpg",
+  "servidor-painel-servidores-1440-light.jpg",
+  "servidor-painel-servidores-390-light.jpg",
+  "servidor-painel-servidores-1440-dark-estado.jpg",
+  "servidor-pessoas-320-light.jpg",
+  "servidor-auditoria-1440-light.jpg",
+  "servidor-auditoria-390-dark.jpg",
+  "servidor-fluxo-grade-revisao-1024-light.jpg",
+  "servidor-fluxo-grade-docente-390-light.jpg",
+  "servidor-grade-1440-light-estado.jpg",
+  "servidor-diplomas-1440-light.jpg",
+  "aluno-abertura-form-390-light-estado.jpg"
+ ]
+}

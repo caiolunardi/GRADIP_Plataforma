@@ -1,0 +1,216 @@
+{
+ "meta": {
+  "data": "2026-11-13T13:17:36.037Z",
+  "node": "v24.22.1"
+ },
+ "testes": [
+  {
+   "id": "U01",
+   "desc": "esc() escapa os 5 caracteres de contexto HTML e trata null/undefined",
+   "observado": [
+    [
+     "<",
+     "&lt;"
+    ],
+    [
+     ">",
+     "&gt;"
+    ],
+    [
+     "&",
+     "&amp;"
+    ],
+    [
+     "\"",
+     "&quot;"
+    ],
+    [
+     "'",
+     "&#39;"
+    ],
+    [
+     "null",
+     ""
+    ],
+    [
+     "undefined",
+     ""
+    ],
+    [
+     "0",
+     "0"
+    ],
+    [
+     "\"><img src=x onerror=alert(1)>",
+     "&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"
+    ]
+   ],
+   "veredito": "OK"
+  },
+  {
+   "id": "U02",
+   "desc": "resolveRoute(): entradas válidas, cruzadas, malformadas e nomes de protótipo",
+   "observado": {
+    "": {
+     "view": "inicio",
+     "audience": null,
+     "canonical": "#/inicio"
+    },
+    "#/": {
+     "view": "inicio",
+     "audience": null,
+     "canonical": "#/inicio"
+    },
+    "#/aluno/abertura-form": {
+     "view": "abertura-form",
+     "audience": "aluno",
+     "canonical": "#/aluno/abertura-form"
+    },
+    "#/aluno/pessoas": {
+     "view": "painel-solicitacoes",
+     "audience": "aluno",
+     "canonical": "#/aluno/painel-solicitacoes"
+    },
+    "#/servidor/pessoas [fixo=aluno]": {
+     "view": "painel-solicitacoes",
+     "audience": "aluno",
+     "canonical": "#/aluno/painel-solicitacoes"
+    },
+    "#/aluno/%ZZ": {
+     "view": "inicio",
+     "audience": null,
+     "canonical": "#/inicio"
+    },
+    "#/aluno/hasOwnProperty": {
+     "view": "painel-solicitacoes",
+     "audience": "aluno",
+     "canonical": "#/aluno/painel-solicitacoes"
+    },
+    "#/aluno/__proto__": {
+     "view": "painel-solicitacoes",
+     "audience": "aluno",
+     "canonical": "#/aluno/painel-solicitacoes"
+    },
+    "#/servidor/auditoria?x=1 [fixo=servidor]": {
+     "view": "auditoria",
+     "audience": "servidor",
+     "canonical": "#/servidor/auditoria"
+    }
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "U03a",
+   "desc": "Fluxo docente: renderização com uma disciplina cujo id difere da lista fixa ['PSA1200','PSA2811','PSA2411']",
+   "observado": {
+    "excecao": "TypeError: Cannot read properties of undefined (reading 'id')"
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "U03",
+   "desc": "Fluxo da grade: id/semestre com HTML sintético chegam crus ao markup? (ocorrências de <img onerror> por tela)",
+   "observado": {
+    "fluxo-grade": 2,
+    "fluxo-grade-docente": 0,
+    "fluxo-grade-revisao": 5,
+    "fluxo-grade-consolidacao": 0
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "U04",
+   "desc": "Fluxo da grade: campos digitáveis (docente, sala, comentário, horários, dia) com HTML sintético",
+   "observado": {
+    "fluxo-grade": 0,
+    "fluxo-grade-docente": 0,
+    "fluxo-grade-revisao": 0,
+    "fluxo-grade-consolidacao": 0
+   },
+   "veredito": "OK"
+  },
+  {
+   "id": "U05",
+   "desc": "render.js: id/nome de pessoa e período/créditos de disciplina com HTML sintético",
+   "observado": {
+    "pessoas": 2,
+    "diplomas": 2,
+    "estrutura": 2,
+    "modalPessoa": 0
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "U06",
+   "desc": "Central de Auditoria: id/autor/nota/mudanças com HTML sintético",
+   "observado": {
+    "ocorrencias": 0
+   },
+   "veredito": "OK"
+  },
+  {
+   "id": "U07",
+   "desc": "Grade: nome/docentes/sala/aba com HTML sintético no quadro, mapa e ficha",
+   "observado": {
+    "quadro": 0,
+    "ficha": 0
+   },
+   "veredito": "OK"
+  },
+  {
+   "id": "U08",
+   "desc": "Implementações de escape independentes (render.js esc, grade-preview esc, workflow escapeHtml, auditoria esc)",
+   "observado": {
+    "observacao": "4 cópias com a mesma regex; ver arquivo B. Apenas render.esc é exportada."
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "U09",
+   "desc": "Mapa de calor: contagem por hora cheia (08h, 09h, 13h, 10h)",
+   "observado": {
+    "10": 0,
+    "13": 1,
+    "08": 1,
+    "09": 2,
+    "pico": {
+     "dia": "Segunda",
+     "hora": 9,
+     "quantidade": 2
+    }
+   },
+   "veredito": "OK"
+  },
+  {
+   "id": "U10",
+   "desc": "Fluxo docente: validações de vagas, horário, dia e ação desconhecida",
+   "observado": {
+    "vagasNegativas": {
+     "message": "Informe quantidades válidas de vagas (0 a 2000 em cada categoria)."
+    },
+    "vagasFracionarias": {
+     "message": "Informe quantidades válidas de vagas (0 a 2000 em cada categoria)."
+    },
+    "vagasVazias": {
+     "refresh": true,
+     "message": "Encaminhamento simulado em memória — nenhuma secretaria foi notificada."
+    },
+    "fimAntesInicio": {
+     "message": "Preencha docente, dia e horário válido antes de concluir a simulação."
+    },
+    "diaForaDaLista": {
+     "refresh": true,
+     "message": "Encaminhamento simulado em memória — nenhuma secretaria foi notificada."
+    },
+    "formularioDeOutraDisciplina": {
+     "message": "Selecione uma disciplina para simular."
+    },
+    "acaoDesconhecida": {
+     "message": "Departamento ilustrativo não encontrado."
+    },
+    "estadoAposDiaForaDaLista": "Domingo"
+   },
+   "veredito": "OBS"
+  }
+ ]
+}

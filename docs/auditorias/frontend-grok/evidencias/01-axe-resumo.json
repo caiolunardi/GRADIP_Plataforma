@@ -1,0 +1,161 @@
+{
+ "meta": {
+  "data": "2026-11-13T13:08:00.873Z",
+  "tags": [
+   "wcag2a",
+   "wcag2aa",
+   "wcag21a",
+   "wcag21aa",
+   "wcag22a",
+   "wcag22aa",
+   "best-practice"
+  ],
+  "axe": "4.14.0",
+  "playwright": "1.65.0",
+  "chromium": "158.0.8127.18"
+ },
+ "execucoesRotas": 266,
+ "execucoesEstados": 60,
+ "errosEstados": [],
+ "regras": {
+  "label-content-name-mismatch": {
+   "impact": "serious",
+   "tags": [
+    "wcag21a",
+    "wcag253"
+   ],
+   "execucoes": 42,
+   "nodes": 338,
+   "rotas": [
+    "aluno/grade-aluno [2026/2 fictício, modo Semana, Todos] dark",
+    "aluno/grade-aluno [2026/2 fictício, modo Semana, Todos] light",
+    "aluno/grade-aluno [modal da disciplina] dark",
+    "aluno/grade-aluno [modal da disciplina] light",
+    "aluno/grade-aluno dark",
+    "aluno/grade-aluno light",
+    "servidor/grade [modo Agenda] dark",
+    "servidor/grade [modo Agenda] light",
+    "servidor/grade dark",
+    "servidor/grade light",
+    "servidor/painel-servidores [modo Abas] dark",
+    "servidor/painel-servidores [modo Abas] light"
+   ]
+  },
+  "color-contrast": {
+   "impact": "serious",
+   "tags": [
+    "wcag2aa",
+    "wcag143"
+   ],
+   "execucoes": 53,
+   "nodes": 567,
+   "rotas": [
+    "aluno/grade-aluno [2026/2 fictício, modo Semana, Todos] dark",
+    "aluno/grade-aluno [2026/2 fictício, modo Semana, Todos] light",
+    "aluno/grade-aluno [modal da disciplina] dark",
+    "aluno/grade-aluno dark",
+    "servidor/auditoria light",
+    "servidor/fluxo-grade light",
+    "servidor/fluxo-grade-consolidacao light",
+    "servidor/fluxo-grade-docente light",
+    "servidor/fluxo-grade-revisao light",
+    "servidor/grade [modo Agenda] dark",
+    "servidor/grade dark"
+   ]
+  },
+  "empty-table-header": {
+   "impact": "minor",
+   "tags": [
+    "best-practice"
+   ],
+   "execucoes": 18,
+   "nodes": 18,
+   "rotas": [
+    "servidor/auditoria [filtro sem resultado] dark",
+    "servidor/auditoria [filtro sem resultado] light",
+    "servidor/auditoria dark",
+    "servidor/auditoria light"
+   ]
+  },
+  "scrollable-region-focusable": {
+   "impact": "serious",
+   "tags": [
+    "wcag2a",
+    "wcag211",
+    "wcag213"
+   ],
+   "execucoes": 28,
+   "nodes": 28,
+   "rotas": [
+    "aluno/grade-aluno [modal da disciplina] dark",
+    "aluno/grade-aluno [modal da disciplina] light",
+    "servidor/auditoria [filtro sem resultado] dark",
+    "servidor/auditoria [filtro sem resultado] light",
+    "servidor/estrutura dark",
+    "servidor/estrutura light",
+    "servidor/fluxo-grade dark",
+    "servidor/fluxo-grade light",
+    "servidor/pessoas [filtro sem resultado] dark",
+    "servidor/pessoas [filtro sem resultado] light"
+   ]
+  },
+  "landmark-unique": {
+   "impact": "moderate",
+   "tags": [
+    "best-practice"
+   ],
+   "execucoes": 30,
+   "nodes": 46,
+   "rotas": [
+    "aluno/abertura-form [modal de Ajuda] dark",
+    "aluno/abertura-form [modal de Ajuda] light",
+    "aluno/grade-aluno [modal da disciplina] dark",
+    "aluno/grade-aluno [modal da disciplina] light",
+    "servidor/fluxo-grade-revisao dark",
+    "servidor/fluxo-grade-revisao light",
+    "servidor/painel-servidores [modal Demonstração] dark",
+    "servidor/painel-servidores [modal Demonstração] light",
+    "servidor/pessoas [modal Ficha de pessoa] dark",
+    "servidor/pessoas [modal Ficha de pessoa] light"
+   ]
+  },
+  "landmark-no-duplicate-banner": {
+   "impact": "moderate",
+   "tags": [
+    "best-practice"
+   ],
+   "execucoes": 16,
+   "nodes": 16,
+   "rotas": [
+    "aluno/abertura-form [modal de Ajuda] dark",
+    "aluno/abertura-form [modal de Ajuda] light",
+    "aluno/grade-aluno [modal da disciplina] dark",
+    "aluno/grade-aluno [modal da disciplina] light",
+    "servidor/painel-servidores [modal Demonstração] dark",
+    "servidor/painel-servidores [modal Demonstração] light",
+    "servidor/pessoas [modal Ficha de pessoa] dark",
+    "servidor/pessoas [modal Ficha de pessoa] light"
+   ]
+  },
+  "landmark-no-duplicate-contentinfo": {
+   "impact": "moderate",
+   "tags": [
+    "best-practice"
+   ],
+   "execucoes": 16,
+   "nodes": 16,
+   "rotas": [
+    "aluno/abertura-form [modal de Ajuda] dark",
+    "aluno/abertura-form [modal de Ajuda] light",
+    "aluno/grade-aluno [modal da disciplina] dark",
+    "aluno/grade-aluno [modal da disciplina] light",
+    "servidor/painel-servidores [modal Demonstração] dark",
+    "servidor/painel-servidores [modal Demonstração] light",
+    "servidor/pessoas [modal Ficha de pessoa] dark",
+    "servidor/pessoas [modal Ficha de pessoa] light"
+   ]
+  }
+ },
+ "overflowPagina": [],
+ "consoleErros": []
+}

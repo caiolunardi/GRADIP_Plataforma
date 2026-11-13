@@ -1,0 +1,836 @@
+{
+ "meta": {
+  "data": "2026-11-13T13:16:39.016Z",
+  "chromium": "playwright 1.65.0"
+ },
+ "testes": [
+  {
+   "id": "K01",
+   "desc": "Primeiro Tab alcança o skip link e Enter leva o foco ao <main>",
+   "observado": {
+    "primeiro": {
+     "tag": "BUTTON",
+     "id": null,
+     "cls": "skip-link",
+     "texto": "Pular para o conteúdo",
+     "dentroModal": false,
+     "conectado": true
+    },
+    "aposEnter": {
+     "tag": "MAIN",
+     "id": "main-content",
+     "cls": "content",
+     "texto": "SERVIÇO DE GRADUAÇÃO / ÁREA DO ALUNOPainel do Alun",
+     "dentroModal": false,
+     "conectado": true
+    }
+   },
+   "veredito": "OK"
+  },
+  {
+   "id": "K02-aluno-abertura-form",
+   "desc": "45 paradas de Tab com indicador de foco calculado (outline≥2px ou box-shadow)",
+   "observado": {
+    "semIndicador": 1,
+    "amostra": [
+     "BUTTON:Pular para o conteúdo",
+     "A:GRADIPServiço de Graduação",
+     "A:Solicitações",
+     "A:Abertura de Habilitação",
+     "A:Exclusão de Disciplinas",
+     "A:Trancamento Parcial",
+     "A:Trancamento Total",
+     "A:Pedido de Colação",
+     "A:Grade Horária",
+     "SELECT:Aparência",
+     "BUTTON:Alternar entre sidebar e abas",
+     "BUTTON:Ajuda",
+     "BUTTON:1Sobre a solicitação",
+     "BUTTON:2Declaração de Ciência",
+     "BUTTON:3Identificação",
+     "BUTTON:4Pedido de Abertura de Habilitação",
+     "BUTTON:5Considerações Finais",
+     "INPUT:",
+     "INPUT:",
+     "INPUT:",
+     "INPUT:",
+     "INPUT:",
+     "SELECT:Selecione uma opçãoBacharelado em PsicologiaLicenc",
+     "TEXTAREA:",
+     "INPUT:",
+     "BUTTON:Limpar prévia",
+     "BUTTON:Simular envio",
+     "BUTTON:Ajuda contextual",
+     "BODY:Pular para o conteúdo   GRADIPServiço de Graduação [SEM INDICADOR]",
+     "BUTTON:Pular para o conteúdo",
+     "A:GRADIPServiço de Graduação",
+     "A:Solicitações",
+     "A:Abertura de Habilitação",
+     "A:Exclusão de Disciplinas",
+     "A:Trancamento Parcial",
+     "A:Trancamento Total",
+     "A:Pedido de Colação",
+     "A:Grade Horária",
+     "SELECT:Aparência",
+     "BUTTON:Alternar entre sidebar e abas",
+     "BUTTON:Ajuda",
+     "BUTTON:1Sobre a solicitação",
+     "BUTTON:2Declaração de Ciência",
+     "BUTTON:3Identificação",
+     "BUTTON:4Pedido de Abertura de Habilitação"
+    ]
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K02-servidor-fluxo-grade-docente",
+   "desc": "45 paradas de Tab com indicador de foco calculado (outline≥2px ou box-shadow)",
+   "observado": {
+    "semIndicador": 3,
+    "amostra": [
+     "BUTTON:Pular para o conteúdo",
+     "A:GRADIPServiço de Graduação",
+     "SUMMARY:Painel e auditoria2",
+     "SUMMARY:Atendimento e solicitações2",
+     "SUMMARY:Formação e conclusão2",
+     "SUMMARY:Planejamento acadêmico2",
+     "SUMMARY:Grade colaborativa · prévia4",
+     "A:Secretaria Dept.",
+     "A:Visão Docente",
+     "A:Conferência",
+     "A:Consolidação",
+     "SELECT:Aparência",
+     "BUTTON:Alternar entre sidebar e abas",
+     "BUTTON:Ajuda",
+     "A:1. Secretaria",
+     "A:2. Docente",
+     "A:3. Ratificação",
+     "A:4. Graduação",
+     "BUTTON:PSA1200 · Psicologia da Aprendizagem",
+     "BUTTON:PSA2811 · Psicologia Escolar e Práticas Institucio",
+     "BUTTON:PSA2411 · Prática de Pesquisa em Psicologia I",
+     "SELECT:SimNão",
+     "SELECT:Segunda-feiraTerça-feiraQuarta-feiraQuinta-feiraSe",
+     "INPUT:",
+     "INPUT:",
+     "INPUT:",
+     "INPUT: [SEM INDICADOR]",
+     "INPUT:",
+     "INPUT:",
+     "INPUT:",
+     "INPUT: [SEM INDICADOR]",
+     "INPUT:",
+     "INPUT:",
+     "INPUT:",
+     "INPUT:",
+     "INPUT:",
+     "TEXTAREA:",
+     "BUTTON:Salvar rascunho (simular)",
+     "BUTTON:Enviar à secretaria (simular)",
+     "BODY:Pular para o conteúdo   GRADIPServiço de Graduação [SEM INDICADOR]",
+     "BUTTON:Pular para o conteúdo",
+     "A:GRADIPServiço de Graduação",
+     "SUMMARY:Painel e auditoria2",
+     "SUMMARY:Atendimento e solicitações2",
+     "SUMMARY:Formação e conclusão2"
+    ]
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K02-servidor-auditoria",
+   "desc": "45 paradas de Tab com indicador de foco calculado (outline≥2px ou box-shadow)",
+   "observado": {
+    "semIndicador": 1,
+    "amostra": [
+     "BUTTON:Pular para o conteúdo",
+     "A:GRADIPServiço de Graduação",
+     "SUMMARY:Painel e auditoria2",
+     "A:Servidores",
+     "A:Auditoria",
+     "SUMMARY:Atendimento e solicitações2",
+     "SUMMARY:Formação e conclusão2",
+     "SUMMARY:Planejamento acadêmico2",
+     "SUMMARY:Grade colaborativa · prévia4",
+     "SELECT:Aparência",
+     "BUTTON:Alternar entre sidebar e abas",
+     "BUTTON:Ajuda",
+     "BUTTON:Todas as atividades",
+     "BUTTON:Formulários dos alunos",
+     "BUTTON:Gerenciadores dos servidores",
+     "INPUT:",
+     "SELECT:TodosAbertura de HabilitaçãoEstrutura CurricularEx",
+     "SELECT:TodasAluna Exemplo EAluno Exemplo AAluno Exemplo F",
+     "SELECT:TodasAcessoAlteraçãoLeituraRecusaSolicitação",
+     "BUTTON:Limpar filtros",
+     "BUTTON:Detalhar",
+     "BUTTON:Detalhar",
+     "BUTTON:Detalhar",
+     "BUTTON:Detalhar",
+     "BUTTON:Detalhar",
+     "BUTTON:Detalhar",
+     "BUTTON:Detalhar",
+     "BUTTON:Detalhar",
+     "BUTTON:Mostrar mais (6 restantes)",
+     "BODY:Pular para o conteúdo   GRADIPServiço de Graduação [SEM INDICADOR]",
+     "BUTTON:Pular para o conteúdo",
+     "A:GRADIPServiço de Graduação",
+     "SUMMARY:Painel e auditoria2",
+     "A:Servidores",
+     "A:Auditoria",
+     "SUMMARY:Atendimento e solicitações2",
+     "SUMMARY:Formação e conclusão2",
+     "SUMMARY:Planejamento acadêmico2",
+     "SUMMARY:Grade colaborativa · prévia4",
+     "SELECT:Aparência",
+     "BUTTON:Alternar entre sidebar e abas",
+     "BUTTON:Ajuda",
+     "BUTTON:Todas as atividades",
+     "BUTTON:Formulários dos alunos",
+     "BUTTON:Gerenciadores dos servidores"
+    ]
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K02-aluno-grade-aluno",
+   "desc": "45 paradas de Tab com indicador de foco calculado (outline≥2px ou box-shadow)",
+   "observado": {
+    "semIndicador": 1,
+    "amostra": [
+     "BUTTON:Pular para o conteúdo",
+     "A:GRADIPServiço de Graduação",
+     "A:Solicitações",
+     "A:Abertura de Habilitação",
+     "A:Exclusão de Disciplinas",
+     "A:Trancamento Parcial",
+     "A:Trancamento Total",
+     "A:Pedido de Colação",
+     "A:Grade Horária",
+     "SELECT:Aparência",
+     "BUTTON:Alternar entre sidebar e abas",
+     "BUTTON:Ajuda",
+     "SELECT:2027/1 · Prévia da planilha2026/2 · Cenário fictíc",
+     "SELECT:Todas as naturezasObrigatóriaEletivaLivre",
+     "BUTTON:Todos",
+     "BUTTON:1º",
+     "BUTTON:2º",
+     "BUTTON:3º",
+     "BUTTON:5º",
+     "BUTTON:6º",
+     "BUTTON:7º",
+     "BUTTON:8º",
+     "BUTTON:9º",
+     "BUTTON:10º",
+     "BUTTON:Todos",
+     "BUTTON:Seg",
+     "BUTTON:Ter",
+     "BUTTON:Qua",
+     "BUTTON:Qui",
+     "BUTTON:Sex",
+     "BUTTON:Semana",
+     "BUTTON:Agenda",
+     "BUTTON:Mapa de calor",
+     "DIV:Grade semanal; deslize horizontalmente se necessár",
+     "BUTTON:Etologia, Obrigatória, Segunda-feira, 08:00–12:00",
+     "BUTTON:Noções de Estatística, Obrigatória, Terça-feira, 0",
+     "BUTTON:Psicologia da Aprendizagem, Obrigatória, Terça-fei",
+     "BUTTON:Introdução à Psicologia Clínica: História e Fundam",
+     "BUTTON:Sociologia da Saúde, Obrigatória, Quarta-feira, 14",
+     "BUTTON:Genética Humana, Obrigatória, Quinta-feira, 08:30–",
+     "BUTTON:Evolução Humana, Obrigatória, Quinta-feira, 13:30–",
+     "BUTTON:História e Filosofia da Psicologia, Obrigatória, S",
+     "BODY:Pular para o conteúdo   GRADIPServiço de Graduação [SEM INDICADOR]",
+     "BUTTON:Pular para o conteúdo",
+     "A:GRADIPServiço de Graduação"
+    ]
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K03",
+   "desc": "Ativar card de módulo (conteúdo) por teclado: foco após navegação SPA e title",
+   "observado": {
+    "foco": {
+     "tag": "BODY",
+     "id": null,
+     "cls": null,
+     "texto": "Pular para o conteúdo   GRADIPServiço de Graduação",
+     "dentroModal": false,
+     "conectado": true
+    },
+    "h1": "Pedido de Abertura de Habilitação",
+    "titleAntes": "GRADIP — Portal do Aluno",
+    "titleDepois": "GRADIP — Portal do Aluno",
+    "hash": "#/aluno/abertura-form"
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "K03b",
+   "desc": "Tab seguinte após navegação por card",
+   "observado": {
+    "foco": {
+     "tag": "BUTTON",
+     "id": null,
+     "cls": null,
+     "texto": "1Sobre a solicitação",
+     "dentroModal": false,
+     "conectado": true
+    }
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "K04",
+   "desc": "Ativar link da sidebar: foco permanece no link? h1 e title",
+   "observado": {
+    "foco": {
+     "tag": "A",
+     "id": null,
+     "cls": "nav-item active",
+     "texto": "Pessoas",
+     "dentroModal": false,
+     "conectado": true
+    },
+    "h1": "Comunidade IPUSP — Gerenciador de Pessoas",
+    "title": "GRADIP — Portal dos Servidores"
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "K05",
+   "desc": "Abas: foco após Enter numa aba; setas; roving tabindex; tabpanel",
+   "observado": {
+    "focoAposEnter": {
+     "tag": "BODY",
+     "id": null,
+     "cls": null,
+     "texto": "Pular para o conteúdo   GRADIPServiço de Graduação",
+     "dentroModal": false,
+     "conectado": true
+    },
+    "aposSetaDireita": {
+     "selecionada": "Concluídos",
+     "foco": "Concluídos",
+     "tabindex": [
+      null,
+      null,
+      null
+     ],
+     "controls": [
+      null,
+      null,
+      null
+     ],
+     "tabpanels": 0
+    }
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K06",
+   "desc": "Grade: foco após Enter em semestre/dia/modo/célula e após change no select",
+   "observado": {
+    "[data-grade-semester='3']": {
+     "tag": "BODY",
+     "id": null,
+     "cls": null,
+     "texto": "Pular para o conteúdo   GRADIPServiço de Graduação",
+     "dentroModal": false,
+     "conectado": true
+    },
+    "[data-grade-day='Terça']": {
+     "tag": "BODY",
+     "id": null,
+     "cls": null,
+     "texto": "Pular para o conteúdo   GRADIPServiço de Graduação",
+     "dentroModal": false,
+     "conectado": true
+    },
+    "[data-grade-view='agenda']": {
+     "tag": "BODY",
+     "id": null,
+     "cls": null,
+     "texto": "Pular para o conteúdo   GRADIPServiço de Graduação",
+     "dentroModal": false,
+     "conectado": true
+    },
+    "[data-grade-view='calor']": {
+     "tag": "BODY",
+     "id": null,
+     "cls": null,
+     "texto": "Pular para o conteúdo   GRADIPServiço de Graduação",
+     "dentroModal": false,
+     "conectado": true
+    },
+    "[data-grade-heat]": {
+     "tag": "BUTTON",
+     "id": null,
+     "cls": "gp-calor-celula gp-calor-n4",
+     "texto": "Terça às 10 horas: 1 disciplina",
+     "dentroModal": false,
+     "conectado": true
+    },
+    "select natureza (change)": {
+     "tag": "BODY",
+     "id": null,
+     "cls": null,
+     "texto": "Pular para o conteúdo   GRADIPServiço de Graduação",
+     "dentroModal": false,
+     "conectado": true
+    }
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K07",
+   "desc": "Modal de Ajuda: foco inicial, 8 Tabs (contenção), bloqueio de rolagem/inert, ESC e retorno do foco",
+   "observado": {
+    "focoInicial": {
+     "tag": "BUTTON",
+     "id": null,
+     "cls": "icon-btn",
+     "texto": "Fechar",
+     "dentroModal": true,
+     "conectado": true
+    },
+    "tabs": [
+     "dentro",
+     "FORA:BODY:Pular para o conteúdo   GRADIPServiço de Graduação",
+     "FORA:BUTTON:Pular para o conteúdo",
+     "FORA:A:GRADIPServiço de Graduação",
+     "FORA:A:Solicitações",
+     "FORA:A:Abertura de Habilitação",
+     "FORA:A:Exclusão de Disciplinas",
+     "FORA:A:Trancamento Parcial"
+    ],
+    "bloqueio": {
+     "bodyOverflow": "visible",
+     "htmlOverflow": "visible",
+     "shellInert": false,
+     "shellAriaHidden": null
+    },
+    "aposEsc": {
+     "aberto": false,
+     "foco": {
+      "tag": "BUTTON",
+      "id": null,
+      "cls": "btn btn-outline btn-compact",
+      "texto": "Ajuda",
+      "dentroModal": false,
+      "conectado": true
+     }
+    }
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K08",
+   "desc": "Modal da disciplina: foco inicial, nome acessível e retorno após ESC",
+   "observado": {
+    "focoInicial": {
+     "tag": "BUTTON",
+     "id": null,
+     "cls": "icon-btn gp-modal-close",
+     "texto": "Fechar ficha",
+     "dentroModal": true,
+     "conectado": true
+    },
+    "nomeDialog": "Introdução à Pesquisa",
+    "retorno": {
+     "tag": "BUTTON",
+     "id": null,
+     "cls": "gp-aula gp-obrigatoria",
+     "texto": "Introdução à Pesquisa, Obrigatória, Segunda-feira,",
+     "dentroModal": false,
+     "conectado": true
+    }
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "K09",
+   "desc": "Clique no backdrop (5,5) fecha o modal",
+   "observado": {
+    "aberto": false
+   },
+   "veredito": "OK"
+  },
+  {
+   "id": "K10",
+   "desc": "Formulário Abertura: marcação de obrigatórios, associação de dicas e envio simulado com campos vazios",
+   "observado": {
+    "required": 0,
+    "ariaRequired": 0,
+    "describedby": 0,
+    "rotulosComAsterisco": 5,
+    "legendaAsterisco": false,
+    "novalidate": true,
+    "autocomplete": 0,
+    "toastComCamposVazios": "Prévia concluída: nenhum pedido foi enviado ou registrado.",
+    "invalidos": 0
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K11",
+   "desc": "Preencher Nome (fictício), navegar para outro formulário e voltar (Voltar do navegador)",
+   "observado": {
+    "valorAposVoltar": "",
+    "checkboxAposVoltar": false,
+    "avisoAntesDeSair": false
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K12",
+   "desc": "Limpar prévia com dado digitado: confirmação/desfazer",
+   "observado": {
+    "valor": "",
+    "toast": "Campos demonstrativos limpos.",
+    "dialogoConfirmacao": false
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "K13",
+   "desc": "Linhas repetíveis: adicionar 2, remover a 1ª por teclado, adicionar outra",
+   "observado": {
+    "focoAposRemover": {
+     "tag": "BODY",
+     "id": null,
+     "cls": null,
+     "texto": "Pular para o conteúdo   GRADIPServiço de Graduação",
+     "dentroModal": false,
+     "conectado": true
+    },
+    "linhas": [
+     {
+      "rotuloVisivel": "Disciplina 2 (fictícia)",
+      "nomeAcessivel": "Disciplina 2"
+     },
+     {
+      "rotuloVisivel": "Disciplina 3 (fictícia)",
+      "nomeAcessivel": "Disciplina 3"
+     }
+    ]
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K14",
+   "desc": "Indicador de etapas: Enter na 4ª etapa rola até a seção; foco e etapa atual",
+   "observado": {
+    "foco": {
+     "tag": "BUTTON",
+     "id": null,
+     "cls": null,
+     "texto": "4Situação atual da matrícula",
+     "dentroModal": false,
+     "conectado": true
+    },
+    "topoSecao": 18,
+    "ariaCurrent": 0
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "K15",
+   "desc": "Filtro textual sem correspondência: mensagem de estado vazio por página",
+   "observado": {
+    "servidor/pessoas": {
+     "mensagemVazia": "Nenhuma pessoa fictícia encontrada.",
+     "linhasVisiveis": 0
+    },
+    "servidor/painel-servidores": {
+     "mensagemVazia": null,
+     "linhasVisiveis": 4
+    },
+    "servidor/gerenciador-trancamento": {
+     "mensagemVazia": null,
+     "linhasVisiveis": 0
+    },
+    "servidor/estrutura": {
+     "mensagemVazia": null,
+     "linhasVisiveis": 0
+    },
+    "servidor/fluxo-grade": {
+     "mensagemVazia": null,
+     "linhasVisiveis": 0
+    },
+    "servidor/auditoria": {
+     "mensagemVazia": "Nenhum evento para os filtros selecionados.",
+     "linhasVisiveis": 0
+    }
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K16",
+   "desc": "Estrutura Curricular: select 'Obrigatoriedade = Optativa' altera a tabela?",
+   "observado": {
+    "linhasAntes": 4,
+    "linhasDepois": 4
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K17",
+   "desc": "Auditoria: digitação rápida na busca (valor/foco) e foco após 'Detalhar'",
+   "observado": {
+    "busca": {
+     "valor": "PEDIDO.SALVAR",
+     "foco": {
+      "tag": "INPUT",
+      "id": "aud-busca",
+      "cls": null,
+      "texto": "",
+      "dentroModal": false,
+      "conectado": true
+     },
+     "linhas": 2
+    },
+    "focoAposDetalhar": {
+     "tag": "BODY",
+     "id": null,
+     "cls": null,
+     "texto": "Pular para o conteúdo   GRADIPServiço de Graduação",
+     "dentroModal": false,
+     "conectado": true
+    }
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K17b",
+   "desc": "Auditoria: botões 'Detalhar' têm nome distinto? painel de detalhe anuncia mudança?",
+   "observado": {
+    "live": 0,
+    "nomeBotoes": [
+     "Detalhar"
+    ]
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K18",
+   "desc": "Ficha docente fictícia: vagas=-5 (erro), depois válida + envio duplo",
+   "observado": {
+    "invalido": {
+     "toast": "Informe quantidades válidas de vagas (0 a 2000 em cada categoria).",
+     "campoInvalidoMarcado": 0,
+     "valorPreservado": "-5"
+    },
+    "valido": {
+     "toast": "Encaminhamento simulado em memória — nenhuma secretaria foi notificada.",
+     "foco": {
+      "tag": "BODY",
+      "id": null,
+      "cls": null,
+      "texto": "Pular para o conteúdo   GRADIPServiço de Graduação",
+      "dentroModal": false,
+      "conectado": true
+     },
+     "estado": "ObrigatóriaEnviada à secretaria"
+    }
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K19",
+   "desc": "Entrada sintética com HTML no campo Docente: executa? (verificação também na revisão)",
+   "observado": {
+    "xss": 0,
+    "imgInjetadas": 0
+   },
+   "veredito": "OK"
+  },
+  {
+   "id": "K20",
+   "desc": "Rotas inválidas/hostis no Portal do Aluno: destino, mensagem e execução de script",
+   "observado": {
+    "r": {
+     "#/xyz": {
+      "hashFinal": "#/aluno/painel-solicitacoes",
+      "h1": "Painel do Aluno",
+      "mensagem404": false
+     },
+     "#/aluno/inexistente": {
+      "hashFinal": "#/aluno/painel-solicitacoes",
+      "h1": "Painel do Aluno",
+      "mensagem404": false
+     },
+     "#/servidor/pessoas": {
+      "hashFinal": "#/aluno/painel-solicitacoes",
+      "h1": "Painel do Aluno",
+      "mensagem404": false
+     },
+     "#/aluno/painel-solicitacoes/extra": {
+      "hashFinal": "#/aluno/painel-solicitacoes",
+      "h1": "Painel do Aluno",
+      "mensagem404": false
+     },
+     "#/%E0%A4%A": {
+      "hashFinal": "#/aluno/painel-solicitacoes",
+      "h1": "Painel do Aluno",
+      "mensagem404": false
+     },
+     "#/aluno/<img src=x onerror=alert(1)>": {
+      "hashFinal": "#/aluno/painel-solicitacoes",
+      "h1": "Painel do Aluno",
+      "mensagem404": false
+     },
+     "#/aluno/grade-aluno?x=1": {
+      "hashFinal": "#/aluno/grade-aluno",
+      "h1": "Grade Horária",
+      "mensagem404": false
+     },
+     "#/aluno/__proto__": {
+      "hashFinal": "#/aluno/painel-solicitacoes",
+      "h1": "Painel do Aluno",
+      "mensagem404": false
+     },
+     "#/aluno/constructor": {
+      "hashFinal": "#/aluno/painel-solicitacoes",
+      "h1": "Painel do Aluno",
+      "mensagem404": false
+     }
+    },
+    "dialogs": 0
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "K21",
+   "desc": "Tema: Escuro persiste; Sistema acompanha SO; alteração em outra aba sincroniza o controle?",
+   "observado": {
+    "escuro": [
+     "dark",
+     "dark"
+    ],
+    "aposReload": [
+     "dark",
+     "dark"
+    ],
+    "sistemaComSOEscuro": [
+     "dark",
+     "system"
+    ],
+    "outraAbaMudouParaClaro": {
+     "temaAplicado": "light",
+     "preferencia": "light",
+     "valorDoControle": "system"
+    }
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K22",
+   "desc": "Alternar Sidebar/Abas: persiste após reload; botão expõe estado (aria-pressed)?",
+   "observado": {
+    "modo": "tabs",
+    "ariaPressed": null,
+    "nomeAcessivel": "Alternar entre sidebar e abas",
+    "textoVisivel": "Menu"
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "K23",
+   "desc": "Categoria recolhível: Espaço abre via teclado; outras categorias fecham (name exclusivo)",
+   "observado": [
+    "painel-controle:fechada",
+    "atendimento:aberta",
+    "formacao:fechada",
+    "planejamento:fechada",
+    "grade-colaborativa:fechada"
+   ],
+   "veredito": "OBS"
+  },
+  {
+   "id": "K23b",
+   "desc": "Após abrir outra categoria, o item ativo (Pessoas) continua visível na navegação?",
+   "observado": {
+    "ativoVisivel": false,
+    "abertas": [
+     "formacao"
+    ]
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K24",
+   "desc": "prefers-reduced-motion: transições/animações neutralizadas",
+   "observado": {
+    "htmlScrollBehavior": "auto",
+    "gpAulaTransition": "0s",
+    "modalAnimation": "none"
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "K25",
+   "desc": "document.title muda com a rota (WCAG 2.4.2)?",
+   "observado": {
+    "titulosDistintos": [
+     "GRADIP — Portal dos Servidores"
+    ]
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K26",
+   "desc": "Toast: região viva oculta (hidden) antes de receber texto; duração fixa 4,5 s",
+   "observado": {
+    "role": "status",
+    "live": "polite",
+    "hiddenAntes": true,
+    "textoAntes": "",
+    "hiddenDepois": false,
+    "hiddenApos47s": true
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "K27",
+   "desc": "Rolagem do fundo com modal aberto (roda do mouse sobre backdrop)",
+   "observado": {
+    "scrollY": 538
+   },
+   "veredito": "FALHA"
+  },
+  {
+   "id": "K28",
+   "desc": "Diplomas: foco após selecionar etapa 3; rolagem preservada?",
+   "observado": {
+    "foco": {
+     "tag": "BODY",
+     "id": null,
+     "cls": null,
+     "texto": "Pular para o conteúdo   GRADIPServiço de Graduação",
+     "dentroModal": false,
+     "conectado": true
+    },
+    "scrollY": 0
+   },
+   "veredito": "OBS"
+  },
+  {
+   "id": "K29",
+   "desc": "Grade: filtros preservados entre rotas (memória) e após reload (URL)?",
+   "observado": {
+    "aposIrEVoltar": {
+     "semestre": "5",
+     "visual": "agenda"
+    },
+    "aposReload": {
+     "semestre": "1",
+     "visual": "semana",
+     "hash": "#/servidor/grade"
+    }
+   },
+   "veredito": "OBS"
+  }
+ ]
+}

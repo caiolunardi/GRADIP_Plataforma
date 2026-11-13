@@ -1,0 +1,254 @@
+{
+ "meta": {
+  "data": "2026-11-13T13:22:39.475Z",
+  "chromium": "158.0.8127.18",
+  "nota": "Laboratório, servidor local; CPU sem e com redução 4x via CDP. Não substitui INP de campo."
+ },
+ "rotas": [
+  {
+   "portal": "servidor",
+   "rota": "#/servidor/grade",
+   "nos": {
+    "total": 635,
+    "conteudo": 401,
+    "profundidade": 17
+   }
+  },
+  {
+   "portal": "servidor",
+   "rota": "#/servidor/gerenciador-trancamento",
+   "nos": {
+    "total": 274,
+    "conteudo": 40,
+    "profundidade": 13
+   }
+  },
+  {
+   "portal": "servidor",
+   "rota": "#/servidor/auditoria",
+   "nos": {
+    "total": 535,
+    "conteudo": 301,
+    "profundidade": 16
+   }
+  },
+  {
+   "portal": "servidor",
+   "rota": "#/servidor/fluxo-grade",
+   "nos": {
+    "total": 451,
+    "conteudo": 217,
+    "profundidade": 16
+   }
+  },
+  {
+   "portal": "aluno",
+   "rota": "#/aluno/exclusao-form",
+   "nos": {
+    "total": 222,
+    "conteudo": 93,
+    "profundidade": 14
+   }
+  }
+ ],
+ "interacoes": [
+  {
+   "cpu": 1,
+   "rota": "#/servidor/grade",
+   "nome": "Semestre 'todos'",
+   "maxDuracaoEvento": 24,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 1251
+  },
+  {
+   "cpu": 1,
+   "rota": "#/servidor/grade",
+   "nome": "Dia sexta",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 587
+  },
+  {
+   "cpu": 1,
+   "rota": "#/servidor/grade",
+   "nome": "Visão mapa de calor",
+   "maxDuracaoEvento": 24,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 587
+  },
+  {
+   "cpu": 1,
+   "rota": "#/servidor/grade",
+   "nome": "Célula do mapa",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 605
+  },
+  {
+   "cpu": 1,
+   "rota": "#/servidor/gerenciador-trancamento",
+   "nome": "Aba 2",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 12,
+   "nosApos": 274
+  },
+  {
+   "cpu": 1,
+   "rota": "#/servidor/gerenciador-trancamento",
+   "nome": "Aba 3",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 12,
+   "nosApos": 257
+  },
+  {
+   "cpu": 1,
+   "rota": "#/servidor/auditoria",
+   "nome": "Origem 2",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 472
+  },
+  {
+   "cpu": 1,
+   "rota": "#/servidor/auditoria",
+   "nome": "Detalhar 1º",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 472
+  },
+  {
+   "cpu": 1,
+   "rota": "#/servidor/fluxo-grade",
+   "nome": "Ação 1ª do fluxo",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 451
+  },
+  {
+   "cpu": 1,
+   "rota": "#/aluno/exclusao-form",
+   "nome": "Adicionar linha",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 1,
+   "nosApos": 226
+  },
+  {
+   "cpu": 1,
+   "rota": "#/aluno/exclusao-form",
+   "nome": "Ajuda (modal)",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 1,
+   "nosApos": 246
+  },
+  {
+   "cpu": 4,
+   "rota": "#/servidor/grade",
+   "nome": "Semestre 'todos'",
+   "maxDuracaoEvento": 72,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 1251
+  },
+  {
+   "cpu": 4,
+   "rota": "#/servidor/grade",
+   "nome": "Dia sexta",
+   "maxDuracaoEvento": 32,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 587
+  },
+  {
+   "cpu": 4,
+   "rota": "#/servidor/grade",
+   "nome": "Visão mapa de calor",
+   "maxDuracaoEvento": 40,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 587
+  },
+  {
+   "cpu": 4,
+   "rota": "#/servidor/grade",
+   "nome": "Célula do mapa",
+   "maxDuracaoEvento": 32,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 605
+  },
+  {
+   "cpu": 4,
+   "rota": "#/servidor/gerenciador-trancamento",
+   "nome": "Aba 2",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 12,
+   "nosApos": 274
+  },
+  {
+   "cpu": 4,
+   "rota": "#/servidor/gerenciador-trancamento",
+   "nome": "Aba 3",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 12,
+   "nosApos": 257
+  },
+  {
+   "cpu": 4,
+   "rota": "#/servidor/auditoria",
+   "nome": "Origem 2",
+   "maxDuracaoEvento": 32,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 472
+  },
+  {
+   "cpu": 4,
+   "rota": "#/servidor/auditoria",
+   "nome": "Detalhar 1º",
+   "maxDuracaoEvento": 24,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 472
+  },
+  {
+   "cpu": 4,
+   "rota": "#/servidor/fluxo-grade",
+   "nome": "Ação 1ª do fluxo",
+   "maxDuracaoEvento": 40,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 8,
+   "nosApos": 451
+  },
+  {
+   "cpu": 4,
+   "rota": "#/aluno/exclusao-form",
+   "nome": "Adicionar linha",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 1,
+   "nosApos": 226
+  },
+  {
+   "cpu": 4,
+   "rota": "#/aluno/exclusao-form",
+   "nome": "Ajuda (modal)",
+   "maxDuracaoEvento": 16,
+   "eventos": 3,
+   "nosAdicionadosRemovidos": 1,
+   "nosApos": 246
+  }
+ ]
+}
