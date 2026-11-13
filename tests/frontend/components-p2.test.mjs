@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderTabs,nextTabId } from "../../src/ui/tabs.js";
-import { renderDemoField,validateDemoForm,clearDemoFieldError,resetDemoFormValidation } from "../../src/ui/fields.js";
+import { renderDemoField,validateDemoForm,clearDemoFieldError,resetDemoFormValidation,showWorkflowFormErrors,clearWorkflowFieldError } from "../../src/ui/fields.js";
+import { createDirtyGuard } from "../../src/ui/dirty-guard.js";
 import { renderTable } from "../../src/ui/table.js";
 import { renderToggleGroup } from "../../src/ui/toggle-group.js";
 import { renderEmptyState } from "../../src/ui/empty-state.js";
@@ -10,7 +11,7 @@ import { createToastController } from "../../src/ui/toast.js";
 import { makeGradeFlowState } from "../../src/modules/grade-workflow-preview.js";
 import { gradeDefaults } from "../../src/modules/grade-preview.js";
 import { makeAuditPreviewState } from "../../src/modules/auditoria-preview.js";
-import { renderPage,renderModal } from "../../src/pages/render.js";
+import { renderPage,renderModal,renderShell } from "../../src/pages/render.js";
 
 const ITEMS=[{id:"a",label:"Pendente"},{id:"b",label:"Concluído"},{id:"c",label:"Relatório"}];
 const state=view=>({
@@ -256,4 +257,74 @@ test("gerenciadores não fabricam linha DEMO-006 quando fixture é vazia",()=>{
  const html=renderPage(screen);
  assert.ok(!html.includes("DEMO-006"));
  assert.match(html,/Nenhum registro disponível nesta prévia/);
+});
+
+test("dirty guard exige confirmação para descartar campos alterados",()=>{
+ let allowed=false,consulted=0;
+ const guard=createDirtyGuard(()=>{consulted++;return allowed;});
+ assert.equal(guard.confirmLeave(),true);
+ guard.mark();
+ assert.equal(guard.hasChanges(),true);
+ assert.equal(guard.confirmLeave(),false);
+ assert.equal(consulted,1);
+ assert.equal(guard.hasChanges(),true);
+ allowed=true;
+ assert.equal(guard.confirmLeave(),true);
+ assert.equal(guard.hasChanges(),false);
+});
+
+test("ID de pessoa inexistente nunca exibe a ficha de outro exemplo",()=>{
+ const html=renderModal({kind:"person",id:"P-404"});
+ assert.match(html,/Pessoa não encontrada nesta prévia/);
+ assert.ok(!html.includes("Ana Exemplo"));
+ assert.match(html,/aria-modal="true"/);
+});
+
+test("falta de catálogo no docente gera estado vazio sem exceção",()=>{
+ const s=makeGradeFlowState();
+ s.disciplines=[];
+ const html=renderPage({...state("fluxo-grade-docente"),workflow:s});
+ assert.match(html,/Ainda não há registros nesta prévia|Não há disciplinas atribuídas/);
+});
+
+test("falha docente associa erro a controles e foco",()=>{
+ const err={textContent:"",hidden:true},summary={textContent:"",hidden:true};
+ let focused=null;
+ const makeField=name=>({
+  name,attrs:{},setAttribute(k,v){this.attrs[k]=v;},
+  removeAttribute(k){delete this.attrs[k];},
+  focus(){focused=this;},
+  closest(sel){
+   if(sel===".wf-field")return {querySelector:()=>err};
+   if(sel==="#wf-docente-form"||sel==="form")return form;
+   return null;
+  }
+ });
+ const doc=makeField("docente"),room=makeField("sala");
+ const form={
+  querySelectorAll(sel){
+   if(sel==="input,select,textarea")return [doc,room];
+   if(sel==='[aria-invalid="true"]')return [doc,room].filter(x=>x.attrs["aria-invalid"]);
+   return [];
+  },
+  querySelector:sel=>sel==="#wf-errors"?summary:null
+ };
+ showWorkflowFormErrors(form,["docente"],"Docente inválido");
+ assert.strictEqual(focused,doc);
+ assert.equal(doc.attrs["aria-invalid"],"true");
+ assert.equal(summary.hidden,false);
+ clearWorkflowFieldError(doc);
+ assert.equal(summary.hidden,true);
+});
+
+test("chip de fonte é coerente e o alternador tem nome acessível",()=>{
+ const s=state("grade");
+ const html=renderShell(s,renderPage(s));
+ assert.match(html,/Prévia 2027\/1 — não oficial/);
+ assert.match(html,/aria-label="Abas — ativar navegação em abas"/);
+ assert.match(html,/aria-pressed="false"/);
+ s.navMode="tabs";s.grade.ref="2026/2";
+ const other=renderShell(s,renderPage(s));
+ assert.match(other,/Dados fictícios/);
+ assert.match(other,/aria-label="Menu — ativar menu lateral"/);
 });
