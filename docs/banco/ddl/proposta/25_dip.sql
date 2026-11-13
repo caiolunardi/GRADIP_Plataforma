@@ -18,7 +18,7 @@
 -- @classe N0
 -- @retencao Permanente.
 -- @origem Colunas "Status — Dados Pessoais", "Status — Histórico Escolar" e "Status — Colação e Encerramento" da aba Diplomas.
--- @consumidores dip_processo_etapas, telas, Meus pedidos (andamento).
+-- @consumidores dip_processo_etapas, telas do Gerenciador de Diplomas.
 -- @alteracao Só por migration.
 -- @exclusao Nunca.
 CREATE TABLE dip_etapas (
@@ -35,8 +35,8 @@ CREATE TABLE dip_etapas (
 -- @classe N2
 -- @retencao A VALIDAR INSTITUCIONALMENTE (DP-11).
 -- @origem Aba Diplomas de EMISSAO_DIPLOMAS (Registro ID, Versão, Nome completo e Nº USP → pessoa, Colação (AAAAS), M/F → pes_pessoas, Nº RG, Telefone Celular, E-mail Alternativo, procuração, antecipada, Permanecerá Matriculado?, Ofício gerado?, Certificado gerado?, Diploma Expedido). O Registro ID é preservado como id. Nome do registro = o do cadastro (COL-R10): não há coluna de nome aqui.
--- @consumidores Gerenciador de Diplomas, encaminhamento da colação, Meus pedidos (andamento), geração de documentos.
--- @alteracao Só o módulo dip: DIP.PROCESSO.ADICIONAR, encaminhamento (DIP.ENCAMINHAMENTO.EXECUTAR), DIP.PROCESSO.SALVAR, DIP.PROCESSO.CANCELAR.
+-- @consumidores Gerenciador de Diplomas, encaminhamento da colação, geração de documentos. O aluno não lê o processo: "Meus pedidos" mostra o estado do pedido e a linha do tempo em sol (ARQUITETURA.md, seção 4, R5).
+-- @alteracao Só o módulo dip: DIP.PROCESSO.ADICIONAR, encaminhamento (DIP.ENCAMINHAMENTO.EXECUTAR e DIP.ENCAMINHAMENTO.AUTOMATICO), DIP.PROCESSO.SALVAR, DIP.PROCESSO.CANCELAR.
 -- @exclusao Não; cancelamento por cancelado_em (a exclusão do legado não apagava a pasta, DIP-R03).
 CREATE TABLE dip_processos (
   id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Registro ID (UUID), preservado do legado.
@@ -74,12 +74,12 @@ CREATE INDEX dip_processos_criado_por ON dip_processos (criado_por_pessoa_id) WH
 -- @tabela dip_processo_etapas
 -- @dominio Diplomas
 -- @modulo dip
--- @finalidade Situação de cada etapa de um processo. Etapa sem linha = não começou. Qualquer linha da etapa DADOS_PESSOAIS significa que a equipe começou a conferência e impede a correção do aluno (D3, DIP-R02).
+-- @finalidade Situação de cada etapa de um processo. Etapa sem linha = não começou. Qualquer linha da etapa DADOS_PESSOAIS significa que a equipe começou a conferência (D3, DIP-R02): o batch que grava a primeira marca col_pedidos.conferencia_iniciada_em, que fecha a correção do aluno, e o encaminhamento retém a correção que chegar depois (COL-R14).
 -- @classe N1
 -- @retencao A mesma do processo.
 -- @origem Colunas de status da aba Diplomas: "OK" vira OK; outro texto vira EM_ANDAMENTO com o texto em observacao; vazio, nenhuma linha.
--- @consumidores Etapa atual (primeira não OK), Meus pedidos, conferência de correção do aluno.
--- @alteracao DIP.ETAPA.SALVAR, auditada.
+-- @consumidores Etapa atual (primeira não OK), filas do Gerenciador, encaminhamento (correção retida, COL-R14).
+-- @alteracao DIP.ETAPA.SALVAR, auditada; a primeira linha de DADOS_PESSOAIS marca o pedido de colação ligado, no mesmo batch, pelo repositório de col.
 -- @exclusao Não; desfazer volta a situação para EM_ANDAMENTO.
 CREATE TABLE dip_processo_etapas (
   processo_id TEXT NOT NULL REFERENCES dip_processos (id), -- N1 | Processo.
@@ -129,7 +129,7 @@ CREATE INDEX dip_habilitacoes_habilitacao ON dip_habilitacoes (habilitacao_id); 
 -- @classe N1
 -- @retencao A mesma do processo.
 -- @origem Aba ENCAMINHAMENTOS de PEDIDOS_COLACAO (Gerenciador de Diplomas 4.1.0: Resultado, Motivo, Registro ID, Origem). Vários motivos de bloqueio do legado deixam de existir com chaves estrangeiras e unicidade (INTEGRIDADE_E_CONCORRENCIA.md, seção 8).
--- @consumidores Meus pedidos ("Correção em conferência"), fila da equipe.
+-- @consumidores Fila da equipe. O aluno vê o resultado pelo estado do pedido e pelo evento CORRECAO_RETIDA que o encaminhamento grava em sol_eventos, não por esta tabela (R5).
 -- @alteracao Só inserção.
 -- @exclusao Nunca.
 CREATE TABLE dip_encaminhamentos (
@@ -139,7 +139,7 @@ CREATE TABLE dip_encaminhamentos (
   resultado TEXT NOT NULL CHECK (resultado IN ('ENCAMINHADO', 'CORRECAO_APLICADA', 'CORRECAO_RETIDA', 'BLOQUEADO')), -- N1 | Resultado.
   motivo_codigo TEXT NULL CHECK (motivo_codigo IS NULL OR (length(motivo_codigo) <= 60 AND motivo_codigo NOT GLOB '*[^A-Z0-9_]*')), -- N1 | Motivo (STATUS_PREENCHIDO, DIVERGENCIA_APONTADA, PROCESSO_SEM_PEDIDO_EXISTENTE...).
   processo_id TEXT NULL REFERENCES dip_processos (id), -- N1 | Processo criado ou corrigido.
-  origem TEXT NOT NULL CHECK (origem IN ('AUTOMATICO', 'ADMINISTRADOR', 'MIGRACAO')), -- N1 | AUTOMATICO = na transação da identificação (DP-19); ADMINISTRADOR = ao abrir a página (D15).
+  origem TEXT NOT NULL CHECK (origem IN ('AUTOMATICO', 'ADMINISTRADOR', 'MIGRACAO')), -- N1 | AUTOMATICO = reação ao envio, à correção ou à confirmação da identificação (DP-19, DIP.ENCAMINHAMENTO.AUTOMATICO); ADMINISTRADOR = ao abrir a página (D15).
   ocorrido_em TEXT NOT NULL CHECK (ocorrido_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Instante (UTC).
   execucao_id TEXT NULL REFERENCES aud_eventos (execucao_id), -- N1 | Evento de auditoria; NULL em linha migrada.
   FOREIGN KEY (solicitacao_id, versao) REFERENCES col_versoes (solicitacao_id, versao),
@@ -301,7 +301,7 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('DIP.PROCESSO.ADICIONAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Inclui processo sem pedido (adicionarAluno do legado), recusando duplicidade de pessoa e colação.', '0.1.0', 1),
   ('DIP.PROCESSO.SALVAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Corrige dados de trabalho do processo conferindo a versão.', '0.1.0', 1),
   ('DIP.PROCESSO.CANCELAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cancela o processo com motivo; nada é apagado no Drive.', '0.1.0', 1),
-  ('DIP.ETAPA.SALVAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Grava a situação de uma etapa.', '0.1.0', 1),
+  ('DIP.ETAPA.SALVAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Grava a situação de uma etapa; a primeira linha de DADOS_PESSOAIS marca no mesmo batch, pelo repositório de col, o início da conferência no pedido de colação ligado (COL-R02, R5).', '0.1.0', 1),
   ('DIP.HABILITACAO.SALVAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Grava conclusão, requisitos, colação realizada e diploma emitido de uma habilitação.', '0.1.0', 1),
   ('DIP.DOCUMENTO.ENVIAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Equipe envia documento; nunca substitui o existente: cria registro novo que aponta para o anterior.', '0.1.0', 1),
   ('DIP.DOCUMENTO.DESVINCULAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Retira a ligação de um documento com o processo; o arquivo fica no Drive.', '0.1.0', 1),
@@ -309,7 +309,8 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('DIP.ALUNO.AVISAR', 'dip', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Cria o e-mail de colação ou de diploma e a tarefa de envio.', '0.1.0', 1),
   ('DIP.HISTORICO.ANALISAR', 'dip', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Lê o histórico em PDF e grava o resultado por habilitação.', '0.1.0', 1),
   ('DIP.HISTORICO.CONFIRMAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Confirma o resultado de uma análise.', '0.1.0', 1),
-  ('DIP.ENCAMINHAMENTO.EXECUTAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Leva ao processo os pedidos de colação elegíveis (identificação confirmada ou aprovada, maior versão recebida).', '0.1.0', 1),
+  ('DIP.ENCAMINHAMENTO.EXECUTAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Leva ao processo os pedidos de colação elegíveis (identificação confirmada ou aprovada, maior versão recebida). Com a DP-19, reprocessa o que a reação automática não fez.', '0.1.0', 1),
+  ('DIP.ENCAMINHAMENTO.AUTOMATICO', 'dip', 'ALTERACAO', 'SISTEMA', 'ALTA', 0, 'Reação de dip, depois do batch, a col.VERSAO_RECEBIDA e a sol.IDENTIFICACAO_CONFIRMADA: encaminha a versão elegível daquele pedido numa unidade de trabalho própria, no canal REACAO (DP-19, R5).', '0.1.0', 1),
   ('DIP.SIGNATARIO.SALVAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Troca o signatário dos documentos gerados.', '0.1.0', 1),
   ('DIP.NOTA.ACRESCENTAR', 'dip', 'ALTERACAO', 'PERFIL', 'BAIXA', 0, 'Acrescenta nota ao processo.', '0.1.0', 1);
 

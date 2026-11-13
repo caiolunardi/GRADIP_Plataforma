@@ -19,7 +19,7 @@
 -- @retencao Permanente.
 -- @origem Novo.
 -- @consumidores Worker (autenticação do adaptador), int_tarefas, int_tentativas.
--- @alteracao Só por migration ou operação INT.CLIENTE.SALVAR; o valor real da conta nunca vai para o Git.
+-- @alteracao O cliente (código e descrição) entra por migration; a conta de execução de cada ambiente é preenchida pela operação INT.CLIENTE.SALVAR, auditada, porque o valor real nunca vai para o Git (como serviços e janelas, ADR-B009).
 -- @exclusao Nunca; cliente retirado fica com ativo = 0.
 CREATE TABLE int_clientes (
   codigo TEXT NOT NULL PRIMARY KEY CHECK (length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'), -- N0 | Código do cliente (ex.: ADAPTADOR_WORKSPACE).
@@ -77,7 +77,7 @@ CREATE INDEX int_cliente_tipos_tipo ON int_cliente_tipos (tipo_codigo); -- Chave
 CREATE TABLE int_tarefas (
   id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID); enviado ao adaptador como chave de idempotência.
   tipo_codigo TEXT NOT NULL REFERENCES int_tipos_tarefa (codigo), -- N0 | O que fazer.
-  modulo_codigo TEXT NOT NULL REFERENCES sis_modulos (codigo), -- N0 | Módulo que pediu.
+  modulo_codigo TEXT NOT NULL REFERENCES sis_modulos (codigo), -- N0 | Módulo que pediu; a reação dele grava o efeito da conclusão no mesmo batch (ARQUITETURA.md, seção 4, R5).
   entidade_tabela TEXT NOT NULL CHECK (length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela GLOB '[a-z]*_*' AND entidade_tabela NOT GLOB '*[^a-z0-9_]*'), -- N0 | Tabela da entidade que originou a tarefa.
   entidade_id TEXT NOT NULL CHECK (length(entidade_id) BETWEEN 1 AND 64), -- N1 | Chave da entidade na tabela de origem.
   chave_deduplicacao TEXT NOT NULL UNIQUE CHECK (length(chave_deduplicacao) BETWEEN 8 AND 200), -- N1 | Mesma intenção = mesma chave (ex.: tipo + documento + destino); impede tarefa duplicada.
@@ -133,7 +133,7 @@ CREATE INDEX int_tentativas_cliente ON int_tentativas (cliente_codigo); -- Chave
 -- @finalidade Mensagens de e-mail a enviar pelo Gmail institucional (recibos, avisos de conclusão e de rejeição). O envio é uma tarefa GMAIL.MENSAGEM.ENVIAR; esta tabela guarda o conteúdo e o estado que os módulos mostram.
 -- @classe N2
 -- @retencao A VALIDAR INSTITUCIONALMENTE (DP-11). Recomendação: apagar corpo e assunto depois do prazo de guarda e manter a linha.
--- @origem Envios diretos do legado (MailApp/GmailApp): recibo da colação 2.0, avisos dos gerenciadores de trancamento total e de habilitações (coluna E-mail Enviado e reserva "ENVIANDO…").
+-- @origem Envios diretos do legado (MailApp/GmailApp): recibos dos formulários da exclusão, dos trancamentos, da habilitação e da colação 2.0; avisos dos gerenciadores de trancamento total e de habilitações (coluna E-mail Enviado e reserva "ENVIANDO…"). Texto N3 do aluno não entra no corpo (DP-28).
 -- @consumidores sol_notificacoes, dip_comunicacoes, adaptador.
 -- @alteracao Só o módulo int. RASCUNHO e PRONTA podem ser editadas pelo módulo dono antes do envio; depois só o estado muda.
 -- @exclusao Não.
@@ -145,7 +145,7 @@ CREATE TABLE int_mensagens (
   assunto TEXT NULL CHECK (assunto IS NULL OR length(assunto) <= 300), -- N2 | Assunto; NULL depois do expurgo.
   corpo_texto TEXT NULL CHECK (corpo_texto IS NULL OR length(corpo_texto) <= 20000), -- N2 | Corpo em texto; NULL depois do expurgo.
   corpo_html TEXT NULL CHECK (corpo_html IS NULL OR length(corpo_html) <= 60000), -- N2 | Corpo em HTML (opcional).
-  responder_para TEXT NULL CHECK (responder_para IS NULL OR length(responder_para) <= 254), -- N1 | Endereço de resposta; NULL = mensagem "não responder" (INT-R02).
+  responder_para TEXT NULL CHECK (responder_para IS NULL OR length(responder_para) <= 254), -- N1 | Endereço de resposta: NULL nos recibos, que saem como "não responder" (INT-R02); nos avisos da equipe, o endereço institucional do Serviço (INT-R07).
   tarefa_id TEXT NULL UNIQUE REFERENCES int_tarefas (id), -- N1 | Tarefa de envio.
   gmail_mensagem_id TEXT NULL CHECK (gmail_mensagem_id IS NULL OR length(gmail_mensagem_id) <= 200), -- N1 | Identificador devolvido pelo Gmail, quando houver.
   criada_em TEXT NOT NULL CHECK (criada_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Criação (UTC).
@@ -224,11 +224,12 @@ INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo) VALUES
 
 INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, le_dado_restrito, descricao, desde, ativa) VALUES
   ('INT.TAREFA.RESERVAR', 'int', 'INTEGRACAO', 'SISTEMA', 'MEDIA', 0, 'O adaptador reserva as próximas tarefas que pode executar.', '0.1.0', 1),
-  ('INT.TAREFA.CONCLUIR', 'int', 'INTEGRACAO', 'SISTEMA', 'MEDIA', 0, 'O adaptador devolve o resultado de uma tarefa reservada.', '0.1.0', 1),
+  ('INT.TAREFA.CONCLUIR', 'int', 'INTEGRACAO', 'SISTEMA', 'MEDIA', 0, 'O adaptador devolve o resultado de uma tarefa reservada; no mesmo batch, a reação do módulo que pediu a tarefa grava o efeito nele (fato int.TAREFA_CONCLUIDA, R5).', '0.1.0', 1),
   ('INT.TAREFAS.CONSULTAR', 'int', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Lista tarefas, tentativas, mensagens e divergências.', '0.1.0', 1),
   ('INT.TAREFA.REPROCESSAR', 'int', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Devolve à fila uma tarefa em falha ou confirma o reenvio de mensagem com envio incerto.', '0.1.0', 1),
   ('INT.TAREFA.CANCELAR', 'int', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cancela tarefa que ainda não concluiu (pendente ou em falha reprocessável).', '0.1.0', 1),
   ('INT.DIVERGENCIA.RESOLVER', 'int', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Registra a resolução de uma divergência de reconciliação.', '0.1.0', 1),
+  ('INT.CLIENTE.SALVAR', 'int', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Preenche ou troca a conta de execução de um cliente no ambiente (o adaptador) e o ativa ou desativa; o valor real nunca vai para o Git.', '0.1.0', 1),
   ('INT.RECONCILIACAO.EXECUTAR', 'int', 'MANUTENCAO', 'SISTEMA', 'MEDIA', 0, 'Rotina agendada que compara o banco com o Google e registra divergências.', '0.1.0', 1);
 
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)

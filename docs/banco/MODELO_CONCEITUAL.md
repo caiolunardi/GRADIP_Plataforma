@@ -95,7 +95,7 @@ O pedido de colação percorre quase todos os conceitos e serve de exemplo:
 
 1. O aluno entra com a conta Google; a conta é vinculada à pessoa pelo e-mail ou fica pendente.
 2. Com a janela do serviço aberta, ele envia o pedido: nasce a solicitação (protocolo PCG-AAAAS-NNNNN), a primeira versão, as habilitações declaradas, o registro dos documentos e as tarefas para levar os arquivos ao Drive e enviar o recibo, tudo no mesmo batch, com o evento de auditoria.
-3. Se a identificação ficou pendente, a equipe decide na fila de Pessoas: vincular, criar a pessoa, rejeitar ou marcar duplicidade.
+3. Se a identificação ficou pendente, a equipe decide na fila de Pessoas: vincular a pessoa existente, criar a pessoa ou rejeitar com motivo.
 4. Com a identificação confirmada, o pedido é encaminhado ao processo de diploma da pessoa naquela colação (DP-19), e os documentos são movidos para a pasta da pessoa.
 5. A equipe conduz as etapas (dados pessoais, histórico escolar, colação e encerramento, emissão), com a análise de histórico apoiada pelo conjunto de regras ATIVO; documentos gerados e e-mails viram tarefas no Google.
 6. Cada passo fica na linha do tempo do pedido, nas etapas do processo e na auditoria.

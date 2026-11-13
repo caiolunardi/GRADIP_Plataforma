@@ -33,12 +33,14 @@ CREATE TABLE aud_eventos (
   ator_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Pessoa por trás da conta no momento do evento.
   perfil_codigo TEXT NULL CHECK (perfil_codigo IS NULL OR length(perfil_codigo) <= 40), -- N1 | Perfil usado (o legado registra o perfil em cada linha).
   sessao_id TEXT NULL REFERENCES ace_sessoes (id), -- N1 | Sessão da requisição.
-  canal TEXT NOT NULL CHECK (canal IN ('API', 'ADAPTADOR', 'ROTINA_AGENDADA', 'MIGRACAO', 'MANUTENCAO')), -- N1 | Por onde veio. MANUTENCAO = intervenção registrada pelo procedimento de manutenção direta (GOVERNANCA.md, seção 6).
+  canal TEXT NOT NULL CHECK (canal IN ('API', 'ADAPTADOR', 'ROTINA_AGENDADA', 'MIGRACAO', 'MANUTENCAO', 'REACAO')), -- N1 | Por onde veio. MANUTENCAO = intervenção registrada pelo procedimento de manutenção direta (GOVERNANCA.md, seção 6). REACAO = reação depois do batch de um fato de outro módulo (ARQUITETURA.md, seção 4, R5).
+  causa_execucao_id TEXT NULL REFERENCES aud_eventos (execucao_id), -- N1 | Execução do fato que provocou esta reação; só no canal REACAO (INTEGRIDADE_E_CONCORRENCIA.md, seção 3.1).
   entidade_tabela TEXT NULL CHECK (entidade_tabela IS NULL OR (length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela NOT GLOB '*[^a-z0-9_]*')), -- N0 | Tabela da entidade principal afetada ou lida.
   entidade_id TEXT NULL CHECK (entidade_id IS NULL OR length(entidade_id) BETWEEN 1 AND 64), -- N1 | Chave da entidade.
   detalhe_json TEXT NULL CHECK (detalhe_json IS NULL OR (json_valid(detalhe_json) AND length(detalhe_json) <= 4000)), -- N1 | Detalhes estruturados sem dado pessoal (contagens, códigos, versão anterior). Termos de busca só se a decisão DP-10 confirmar.
   CHECK ((entidade_tabela IS NULL) = (entidade_id IS NULL)),
-  CHECK (ator_identidade_id IS NOT NULL OR canal IN ('ROTINA_AGENDADA', 'MIGRACAO', 'MANUTENCAO', 'ADAPTADOR'))
+  CHECK (ator_identidade_id IS NOT NULL OR canal IN ('ROTINA_AGENDADA', 'MIGRACAO', 'MANUTENCAO', 'ADAPTADOR', 'REACAO')),
+  CHECK ((canal = 'REACAO') = (causa_execucao_id IS NOT NULL))
 );
 CREATE INDEX aud_eventos_entidade ON aud_eventos (entidade_tabela, entidade_id); -- Linha do tempo de um registro.
 CREATE INDEX aud_eventos_ator ON aud_eventos (ator_pessoa_id, ocorrido_em); -- O que uma pessoa fez; chave estrangeira.
@@ -46,6 +48,7 @@ CREATE INDEX aud_eventos_ocorrido ON aud_eventos (ocorrido_em); -- Consulta por 
 CREATE INDEX aud_eventos_operacao ON aud_eventos (operacao_codigo, ocorrido_em); -- Chave estrangeira; relatórios por operação (ex.: leituras de dado restrito).
 CREATE INDEX aud_eventos_identidade ON aud_eventos (ator_identidade_id, seq) WHERE ator_identidade_id IS NOT NULL; -- Chave estrangeira; o que uma conta fez (investigação de conta comprometida).
 CREATE INDEX aud_eventos_sessao ON aud_eventos (sessao_id) WHERE sessao_id IS NOT NULL; -- Chave estrangeira; eventos de uma sessão.
+CREATE INDEX aud_eventos_causa ON aud_eventos (causa_execucao_id) WHERE causa_execucao_id IS NOT NULL; -- Chave estrangeira; reações provocadas por uma execução.
 
 -- @tabela aud_alteracoes
 -- @dominio Transversal — Auditoria

@@ -9,14 +9,19 @@
 //       compila o DDL, confere as convenções do MODELO_LOGICO.md §2,
 //       roda os cenários de integridade e o teste de extensibilidade.
 //       Também confere as dependências entre módulos (só para baixo,
-//       sem ciclo) e a documentação: toda regra, decisão pendente e
-//       lacuna citada existe no registro, todo link relativo existe.
+//       sem ciclo) e a documentação: toda regra, decisão pendente,
+//       lacuna, operação e tipo de tarefa citado existe no registro ou
+//       no catálogo, todo link relativo existe.
 //   node --no-warnings docs/banco/ferramentas/ddl.mjs dicionario
 //       gera docs/banco/DICIONARIO_DE_DADOS.md e docs/banco/diagramas/
 //       a partir das anotações e do esquema.
 //   node --no-warnings docs/banco/ferramentas/ddl.mjs dicionario --conferir
 //       só compara: sai com erro se o dicionário ou um diagrama no Git
 //       estiver desatualizado em relação ao DDL (detecção de divergência).
+//   node --no-warnings docs/banco/ferramentas/ddl.mjs impacto <alvo>
+//       análise de impacto de uma tabela, módulo, regra ou operação:
+//       quem referencia, quem escreve, quais regras e cenários citam.
+//       Alvo desconhecido sai com código 2. Uso em ferramentas/README.md.
 //
 // O SQLite local NÃO é o D1. O que só o D1 responde (atomicidade do
 // batch, migrations, gatilhos, visões, índices parciais) fica para os
@@ -288,7 +293,7 @@ function cenarios(proposta, simulacao) {
   {
     const db = novoBanco(proposta); dadosFicticios(db);
     const x = emTransacao(db, [
-      [`INSERT INTO sol_notas (solicitacao_id, texto, autor_pessoa_id, origem, registrada_em) VALUES ('${PEDIDO_TRT}', 'nota ficticia', '${P_EQUIPE}', 'EQUIPE', '${AGORA}')`],
+      [`INSERT INTO sol_notas (solicitacao_id, texto, autor_pessoa_id, registrada_em) VALUES ('${PEDIDO_TRT}', 'nota ficticia', '${P_EQUIPE}', '${AGORA}')`],
       [`UPDATE sol_solicitacoes SET estado_codigo = 'INEXISTENTE' WHERE id = '${PEDIDO_TRT}'`],
     ]);
     const notas = db.prepare('SELECT count(*) AS n FROM sol_notas').get().n;
@@ -322,6 +327,10 @@ function cenarios(proposta, simulacao) {
     espera(/UNIQUE/.test(falha(db, `INSERT INTO ace_atribuicoes (id, pessoa_id, modulo_codigo, perfil_codigo, inicio_em, concedida_em) VALUES ('${uuid(33)}', '${P_EQUIPE}', 'trt', 'LEITOR', '${AGORA}', '${AGORA}')`) || ''), 'C5b: segundo perfil vigente da mesma pessoa no mesmo módulo é recusado', r);
     db.exec(`UPDATE ace_atribuicoes SET revogada_em = '${AGORA}', revogada_por_pessoa_id = '${P_EQUIPE}', motivo_revogacao = 'troca de perfil (teste)' WHERE id = '${ATRIB_TRT}'`);
     espera(falha(db, `INSERT INTO ace_atribuicoes (id, pessoa_id, modulo_codigo, perfil_codigo, inicio_em, concedida_em) VALUES ('${uuid(33)}', '${P_EQUIPE}', 'trt', 'LEITOR', '${AGORA}', '${AGORA}')`) === null, 'C5c: depois de revogar, o novo perfil é aceito e a atribuição antiga continua registrada', r);
+    const servico = (codigo, modulo, endereco) => `INSERT INTO ins_servicos (codigo, nome, regime, modulo_codigo, endereco_externo, ativo, criado_em) VALUES ('${codigo}', 'Servico ficticio', 'SAZONAL', ${modulo ? `'${modulo}'` : 'NULL'}, ${endereco ? `'${endereco}'` : 'NULL'}, 0, '${AGORA}')`;
+    db.exec(servico('SERVICO_FICTICIO_A', 'trt', null));
+    espera(/UNIQUE/.test(falha(db, servico('SERVICO_FICTICIO_B', 'trt', null)) || '') && falha(db, servico('SERVICO_FICTICIO_C', null, 'https://exemplo.invalid/formulario')) === null,
+      'C5d: segundo serviço do mesmo módulo é recusado e serviço ainda fora da plataforma, sem módulo, é aceito (INS-R06)', r);
   }
   // C6. Subtipo preso ao tipo pela chave composta.
   {
@@ -382,6 +391,24 @@ function cenarios(proposta, simulacao) {
       'C10a: a execução do mesmo instantâneo da fonte é recusada na segunda vez; instantâneo novo é aceito', r);
     db.exec(lote(305, 'ENSAIO', 'EM_ANDAMENTO', 'c'));
     espera(/UNIQUE/.test(falha(db, lote(306, 'DIAGNOSTICO', 'EM_ANDAMENTO', 'c')) || ''), 'C10b: dois lotes em andamento na mesma fonte são recusados', r);
+  }
+  // C11. Direção das dependências em execução (ARQUITETURA.md, seção 4, R5).
+  {
+    const db = novoBanco(proposta); dadosFicticios(db); emTransacao(db, concluirPedido(uuid(101), 1));
+    const reacao = (n, canal, causa) => `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, canal, causa_execucao_id) VALUES ('${uuid(n)}', '${AGORA}', 'DIP.ENCAMINHAMENTO.AUTOMATICO', 'SUCESSO', '${canal}', ${causa ? `'${causa}'` : 'NULL'})`;
+    espera(/CHECK/.test(falha(db, reacao(111, 'REACAO', null)) || '') && /CHECK/.test(falha(db, reacao(112, 'ROTINA_AGENDADA', uuid(101))) || '') && falha(db, reacao(113, 'REACAO', uuid(101))) === null,
+      'C11a: evento de reação exige a execução que o provocou (e só ele a tem); com a causa, é aceito sem conta', r);
+    const estado = (codigo, classe) => `INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, requer_acao_equipe, identificacao_rejeitada, ordem, descricao) VALUES ('COL', '${codigo}', 'Ficticio', 'Ficticio', '${classe}', 0, 1, 9, 'Estado fictício do cenário C11.')`;
+    espera(/UNIQUE/.test(falha(db, estado('OUTRO_REJEITADO', 'ENCERRADA')) || '') && /CHECK/.test(falha(db, estado('ABERTO_REJEITADO', 'ABERTA')) || ''),
+      'C11b: cada tipo tem no máximo um estado de identificação rejeitada, e ele é encerrado: o serviço de sol escolhe pelo papel, não pelo código', r);
+    emTransacao(db, receberColacao(PEDIDO_COL_A, 'chave-ficticia-col-a'));
+    db.exec(`INSERT INTO col_pedidos (solicitacao_id, colacao_periodo_id) VALUES ('${PEDIDO_COL_A}', '20271')`);
+    const guarda = (n) => db.prepare(`INSERT INTO sis_execucoes_em_curso (execucao_id, operacao_codigo, iniciada_em)
+      SELECT '${uuid(n)}', 'COL.PEDIDO.CORRIGIR', '${AGORA}' WHERE EXISTS (SELECT 1 FROM col_pedidos WHERE solicitacao_id = '${PEDIDO_COL_A}' AND conferencia_iniciada_em IS NULL)`).run().changes;
+    const antes = guarda(121); db.exec('DELETE FROM sis_execucoes_em_curso');
+    db.exec(`UPDATE col_pedidos SET conferencia_iniciada_em = '${AGORA}' WHERE solicitacao_id = '${PEDIDO_COL_A}' AND conferencia_iniciada_em IS NULL`);
+    const depois = guarda(122);
+    espera(antes === 1 && depois === 0, 'C11c: a correção do aluno entra antes da marca de conferência iniciada e é barrada depois dela, lendo só col_pedidos (COL-R02)', r);
   }
   // C9. Controle negativo: a receita comum de reconstrução falha com chaves ligadas.
   {
@@ -628,6 +655,15 @@ function conferirDocumentacao(db, todosSql) {
     const nomeDoc = /^(DP|L)-/.test(id) ? 'RISCOS_E_LACUNAS.md' : 'REGRAS_DE_NEGOCIO.md';
     if (!doc) { erros.push(`${nomeDoc} não existe (${id} é citado em ${onde})`); continue; }
     if (!definida(doc, id)) erros.push(`${id}: citado em ${onde} e não definido em ${nomeDoc}`);
+  }
+  // Toda operação ou tipo de tarefa citado existe no catálogo (proposta ou simulação).
+  const catalogo = new Set();
+  for (const { sql } of todosSql) for (const m of sql.matchAll(/^\s*\('([A-Z]{2,5}(?:\.[A-Z_]+){2,})',/gm)) catalogo.add(m[1]);
+  const semCatalogo = new Set();
+  for (const { nome, texto } of textos) for (const m of texto.matchAll(/(?<![A-Za-z0-9_.])([A-Z]{2,5}(?:\.[A-Z_]+){2,})(?![A-Za-z0-9_*])/g)) {
+    if (catalogo.has(m[1]) || semCatalogo.has(m[1])) continue;
+    semCatalogo.add(m[1]);
+    erros.push(`${m[1]}: citado em ${nome} e não está no catálogo (ace_operacoes ou int_tipos_tarefa)`);
   }
   const raiz = join(BANCO, '..', '..');
   for (const m of db.prepare('SELECT codigo, documentacao FROM sis_modulos').all()) {

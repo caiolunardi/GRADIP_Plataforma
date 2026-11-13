@@ -90,7 +90,7 @@ Critério de escolha: se uma decisão administrativa ou um módulo novo puder ac
 
 ### 2.6 Unicidade condicional e índices parciais
 
-Invariantes do tipo "no máximo um vigente" são índices únicos parciais. A proposta tem 16:
+Invariantes do tipo "no máximo um vigente" são índices únicos parciais. A proposta tem 17:
 
 | Índice | Invariante |
 |---|---|
@@ -104,10 +104,11 @@ Invariantes do tipo "no máximo um vigente" são índices únicos parciais. A pr
 | `dip_signatarios_atual` | um signatário atual por cargo |
 | `sol_estados_inicial`, `gh_grupos_padrao` | um estado inicial por tipo; um grupo padrão na grade |
 | `ins_habilitacoes_codigo`, `ins_habilitacoes_ordem` | código do Júpiter e ordem de precedência únicos por curso, quando informados |
+| `ins_servicos_modulo` | um serviço por módulo da plataforma; o envio de um pedido acha a janela por ele (INS-R06) |
 | `gh_linhas_disciplina_envio` | uma linha por disciplina enviada na grade (GH-R13) |
 | `mig_lotes_execucao_unica`, `mig_lotes_em_andamento` | uma execução concluída por instantâneo da fonte; um lote em andamento por fonte (MIG-R06) |
 
-Os outros 71 índices parciais não são únicos: indexam só as linhas em que a coluna está preenchida (`WHERE coluna IS NOT NULL`), para não gastar uma linha escrita a mais em cada gravação de linha sem valor (na cobrança do D1, cada índice acrescenta uma linha escrita).
+Os outros 70 índices parciais não são únicos: indexam só as linhas em que a coluna está preenchida (`WHERE coluna IS NOT NULL`), para não gastar uma linha escrita a mais em cada gravação de linha sem valor (na cobrança do D1, cada índice acrescenta uma linha escrita).
 
 A documentação do D1 não declara índice parcial. A proposta conta com ele, mas tem alternativa para o caso de o pacote P1 mostrar o contrário:
 
@@ -119,7 +120,7 @@ A documentação do D1 não declara índice parcial. A proposta conta com ele, m
 
 ### 2.7 Chaves estrangeiras e índices
 
-- **Toda relação é chave estrangeira** (princípio P3), com a exceção da seção 2.9. A proposta tem 203.
+- **Toda relação é chave estrangeira** (princípio P3), com a exceção da seção 2.9. A proposta tem 202.
 - **Ação NO ACTION** na exclusão e na atualização, sem `CASCADE` nem `RESTRICT`. Nada de negócio é apagado (princípio P9), e `CASCADE` apagaria histórico sem aviso. `RESTRICT` dá erro imediato mesmo com `defer_foreign_keys`, o que impede migrations que reconstroem tabela (documentação de chaves estrangeiras do D1). O D1 aplica chaves estrangeiras por padrão e não permite desligá-las.
 - **Toda chave estrangeira tem índice que comece pelas suas colunas**, ou é prefixo de uma chave primária ou única. Sem índice, conferir a chave ao alterar o pai varre a tabela filha, e no D1 cada linha varrida é cobrada como lida. A ferramenta confere. Exceção só declarada no DDL, com motivo: `-- @fk_sem_indice (colunas): motivo`. Hoje há uma, em `sol_eventos` (as chaves de estado anterior e novo para `sol_estados`, tabela de referência que nunca tem linha apagada).
 - **Subtipo:** o supertipo tem `UNIQUE (id, tipo_codigo)` e o subtipo referencia o par, com o tipo fixo por CHECK. Assim um `exc_pedidos` nunca aponta um pedido de outro tipo.
@@ -265,7 +266,7 @@ As cardinalidades de todas as chaves estrangeiras estão no dicionário. As que 
 
 ## 7. Volumes e capacidade
 
-A medição de bancada do segundo parecer (11/11/2026, SQLite com dados sintéticos e um esquema mais simples) deu 183 MB em 10 anos, 37% do limite de 500 MB do plano Free, e 1,85 GB no cenário de dez vezes o volume. Esta proposta tem mais índices (190) e mais tabelas de histórico, então a medição precisa ser refeita com o DDL real no pacote P1, com o mesmo método. Critério de aceite proposto: o volume de 10 anos no cenário esperado fica abaixo de metade do limite do plano escolhido (DP-16); se passar, a decisão volta ao responsável antes do pacote P2.
+A medição de bancada do segundo parecer (11/11/2026, SQLite com dados sintéticos e um esquema mais simples) deu 183 MB em 10 anos, 37% do limite de 500 MB do plano Free, e 1,85 GB no cenário de dez vezes o volume. Esta proposta tem mais índices (189) e mais tabelas de histórico, então a medição precisa ser refeita com o DDL real no pacote P1, com o mesmo método. Critério de aceite proposto: o volume de 10 anos no cenário esperado fica abaixo de metade do limite do plano escolhido (DP-16); se passar, a decisão volta ao responsável antes do pacote P2.
 
 O que mais pesa, pela ordem esperada:
 

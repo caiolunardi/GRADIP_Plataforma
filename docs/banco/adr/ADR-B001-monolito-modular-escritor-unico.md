@@ -27,7 +27,7 @@ Alternativa B. Um Worker é o único escritor do D1; toda alteração é uma ope
 
 ## 5. Justificativa
 
-- A proposta tem 203 chaves estrangeiras, muitas entre módulos ([contratos/README.md](../contratos/README.md), seção 6.1); a mais referenciada, `pes_pessoas (id)`, é usada por onze módulos. Separar os bancos transformaria essas chaves em texto, que é o problema do legado (princípio P3).
+- A proposta tem 202 chaves estrangeiras, muitas entre módulos ([contratos/README.md](../contratos/README.md), seção 6.1); a mais referenciada, `pes_pessoas (id)`, é usada por onze módulos. Separar os bancos transformaria essas chaves em texto, que é o problema do legado (princípio P3).
 - Um batch num banco só pode compor instruções de vários módulos donos (princípio P4), o que dá atomicidade sem distribuir o sistema ([INTEGRIDADE_E_CONCORRENCIA.md](../INTEGRIDADE_E_CONCORRENCIA.md), seção 8).
 - Um escritor só concentra autorização (ACE-R05), auditoria (AUD-R01) e idempotência num lugar, com teste.
 

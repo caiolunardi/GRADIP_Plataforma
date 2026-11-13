@@ -118,7 +118,7 @@ Antes de toda migration em produção: `wrangler d1 time-travel info` para regis
 
 ## 8. Dados de referência
 
-Tipos, estados, operações, perfis, formatos e semelhantes entram por migration de DADOS_REFERENCIA, nunca pela tela, exceto onde a tabela tem operação própria e auditada (por exemplo, `INS.SERVICO.SALVAR`, `DOC.TIPO.SALVAR`). Os perfis LEITOR e ADMINISTRADOR de cada módulo nascem na migration de criação do módulo. Código usado nunca é apagado nem reaproveitado; é desativado.
+Tipos, estados, operações, perfis, formatos e semelhantes entram por migration de DADOS_REFERENCIA, nunca pela tela, exceto onde a tabela tem operação própria e auditada (por exemplo, `DOC.TIPO.SALVAR`). Serviços e janelas (`ins_servicos`, `ins_janelas`) não entram por migration: são dados de cada ambiente, mantidos pela tela (`INS.SERVICO.SALVAR`, `INS.JANELA.SALVAR`) e, na produção, criados primeiro pela migração do legado a partir da PERIODOS ([ADR-B009](adr/ADR-B009-habilitacao-de-modulos-por-ambiente.md), INS-R06). Os perfis LEITOR e ADMINISTRADOR de cada módulo nascem na migration de criação do módulo. Código usado nunca é apagado nem reaproveitado; é desativado.
 
 ## 9. Ensaio e ambientes
 

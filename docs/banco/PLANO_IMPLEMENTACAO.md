@@ -31,7 +31,7 @@ P0 a P3 acontecem uma vez. P4, P5 e P6 se repetem para cada módulo; a primeira 
 |---|---|---|---|---|---|
 | P0 | Auditoria independente e aprovação desta proposta | PR desta rodada aberto | parecer da auditoria; ADRs e princípios com estado decidido; DP-01 decidida | Etapa 1, itens 5 e 6 | antes da fase A |
 | P1 | Responder o que o SQLite local não prova | P0 aceito | portões G-D1-01 a G-D1-03 com resultado; medições; DDL ajustado | Etapa 1, item 9 (parte) | fase A (local) e começo da fase B (D1 descartável) |
-| P2 | Migrations do núcleo, unidade de trabalho e banco de homologação | P1 aceito; DP-07, DP-22, DP-23 | migrations 0001 a 0008 aplicadas na homologação; operações do núcleo testadas | Etapa 1, itens 7, 8, 9 e 10; Etapa 2, item 3 (parte) | fase B |
+| P2 | Migrations do núcleo, unidade de trabalho e banco de homologação | P1 aceito; DP-07, DP-22, DP-23, DP-26 | migrations 0001 a 0008 aplicadas na homologação; operações do núcleo testadas | Etapa 1, itens 7, 8, 9 e 10; Etapa 2, item 3 (parte) | fase B |
 | P3 | Login Google, autorização no servidor e adaptador mínimo | P2 aceito; DP-02, DP-09, DP-10, DP-21 | itens da seção 8 do [AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md) ensaiados; tarefas idempotentes no Google de teste | Etapa 2, itens 1, 2 e 6 | fase B |
 | P4 | Um módulo funcional por vez, com páginas, só com dados fictícios | P3 aceito; DP-14; decisões e lacunas do módulo | módulo homologado pela equipe; contrato publicado | Etapa 2, itens 3, 4, 5, 6, 7 e 8 | prepara as fases C e D |
 | P5 | Migração de um módulo: diagnóstico, ensaio e aceite | módulo aceito no P4; G1; DP-18 | relatório do ensaio aceito; plano de virada | Etapa 3, itens 1 a 7 | fases C e D |
@@ -50,7 +50,7 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 1. Rodar a ferramenta na branch do PR e conferir que a saída é a do PR.
 2. Conferir cada critério de reprovação da seção 15 do mandato contra a evidência indicada no [PARECER_RODADA_1.md](PARECER_RODADA_1.md), seção H.
 3. Sortear dez regras do [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) e conferir fonte, classe e confiança no repositório legado, na versão citada na seção 2 do registro.
-4. Ler as fichas DP-01 a DP-25 e dizer, para cada uma, se a recomendação se sustenta e se falta alternativa.
+4. Ler as fichas DP-01 a DP-28 e dizer, para cada uma, se a recomendação se sustenta e se falta alternativa.
 5. Repetir o teste de extensibilidade no papel com outro serviço (por exemplo, os ofícios, que são processo interno sem solicitante) e apontar o que o núcleo não comporta.
 6. Procurar no PR ID real do Google, e-mail, Nº USP, nome de pessoa real ou segredo. Achado aqui é bloqueante.
 
@@ -95,7 +95,7 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 
 **Objetivo.** O núcleo e a camada transversal existindo de verdade num D1 de homologação, com a unidade de trabalho testada.
 
-**Entradas.** P1 aceito; DP-07, DP-22 e DP-23 decididas.
+**Entradas.** P1 aceito; DP-07, DP-22, DP-23 e DP-26 decididas.
 
 **Autorizações próprias.** Criar o D1 de homologação (persistente, só dados fictícios) e aplicar migrations nele.
 
@@ -156,14 +156,14 @@ A ordem abaixo é a do segundo parecer (primeiro o que só lê dado público, de
 | Ordem sugerida | Módulo | Migrations | Precisa antes | Decisões | Lacunas |
 |---|---|---|---|---|---|
 | 1 | Grade horária: consulta pública | 0010 (`ec`), 0030 (`gh`) | núcleo | — (GH-R08: divulgação dos nomes dos docentes ainda a confirmar) | — |
-| 2 | Exclusão de disciplinas | 0020 | `ec` | DP-05, DP-06 | L-01, L-19 |
-| 3 | Trancamento total | 0022 | núcleo | DP-05, DP-06 | L-19 |
-| 4 | Abertura de habilitações | 0023 | núcleo | DP-05, DP-06, DP-15 | L-19 |
-| 5 | Trancamento parcial | 0021 | `ec` | DP-05, DP-06 | L-01 (o DDL é incompleto de propósito) |
-| 6 | Pedido de colação e processo de diploma | 0024 (`col`), 0011 (`rc`), 0025 (`dip`) | `ec` | DP-04, DP-08, DP-19, DP-20 | L-11, L-19 |
+| 2 | Exclusão de disciplinas | 0020 | `ec` | DP-05, DP-06, DP-28 | L-01, L-19 |
+| 3 | Trancamento total | 0022 | núcleo | DP-05, DP-06, DP-28 | L-19 |
+| 4 | Abertura de habilitações | 0023 | núcleo | DP-05, DP-06, DP-15, DP-28 | L-19 |
+| 5 | Trancamento parcial | 0021 | `ec` | DP-05, DP-06, DP-28 | L-01 (o DDL é incompleto de propósito) |
+| 6 | Pedido de colação e processo de diploma | 0024 (`col`), 0011 (`rc`), 0025 (`dip`) | `ec` | DP-04, DP-08, DP-19, DP-20, DP-27 | L-11, L-19 |
 | 7 | Estrutura curricular completa e regras curriculares | — (já criadas) | `ec`, `rc` | DP-20 | L-14, L-18 |
 | 8 | Grade horária: preenchimento pelas secretarias e envio | — (já criada) | `ec`, `gh` | DP-24 | L-21 |
-| 9 | Telas da equipe para Pessoas, Institucional e pendências | — (núcleo) | núcleo | DP-03, DP-14 | L-06 |
+| 9 | Telas da equipe para Pessoas, Institucional e pendências | — (núcleo) | núcleo | DP-03, DP-14 | L-06, L-22 |
 
 ## 8. Pacote P5: migração de um módulo
 
@@ -220,7 +220,7 @@ Cada arquivo da proposta vira uma migration ([MIGRACOES.md](MIGRACOES.md), seç�
 | 0010_ec_estrutura_curricular | [10_ec.sql](ddl/proposta/10_ec.sql) | `ec` | P4, com o primeiro módulo que usa disciplinas | 0002, 0003 |
 | 0011_rc_regras_curriculares | [11_rc.sql](ddl/proposta/11_rc.sql) | `rc` | P4 | 0002, 0003, 0006, 0010 |
 | 0020_exc_exclusao_disciplinas | [20_exc.sql](ddl/proposta/20_exc.sql) | `exc` | P4 | 0002, 0003, 0008, 0010 |
-| 0021 (nome a definir) | [21_trp.sql](ddl/proposta/21_trp.sql) | `trp` | P4, depois da L-01 | 0008, 0010 |
+| 0021_trp_trancamento_parcial | [21_trp.sql](ddl/proposta/21_trp.sql) | `trp` | P4, depois da L-01 | 0008, 0010 |
 | 0022_trt_trancamento_total | [22_trt.sql](ddl/proposta/22_trt.sql) | `trt` | P4 | 0008 |
 | 0023_hab_abertura_habilitacoes | [23_hab.sql](ddl/proposta/23_hab.sql) | `hab` | P4 | 0002, 0008 |
 | 0024_col_pedido_colacao | [24_col.sql](ddl/proposta/24_col.sql) | `col` | P4 | 0002, 0004, 0007, 0008 |

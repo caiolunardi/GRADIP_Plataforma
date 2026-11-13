@@ -15,8 +15,10 @@ O contrato é a única parte de um módulo da qual outro módulo, uma página ou
 | Permissões entre módulos | perfis de outro módulo que executam operações deste | `dip.LEITOR` executa `COL.PEDIDO.ABRIR` |
 | Tarefas para o Google | tipos de tarefa que o módulo cria e os campos do `payload_json` | `DRIVE.ARQUIVO.MOVER`, criada pelo encaminhamento da colação |
 | Eventos | códigos de evento que o módulo grava na linha do tempo e na auditoria | `ENCAMINHADA` em `sol_tipos_evento` |
+| Fatos publicados | o que o módulo anuncia para que módulos de cima reajam, sem saber quem reage | `col.VERSAO_RECEBIDA`, publicado por `COL.PEDIDO.ENVIAR` e `COL.PEDIDO.CORRIGIR` |
+| Reações | fatos de módulos de baixo aos quais este módulo reage, com o modo (no mesmo batch ou depois dele) e o reprocessamento | `dip` reage a `col.VERSAO_RECEBIDA` depois do batch (DP-19) |
 
-A regra R3 da [ARQUITETURA.md](../ARQUITETURA.md), seção 4, diz o resto: ler é livre pelo que o contrato publica; escrever numa tabela de outro módulo é sempre pelo repositório do módulo dono.
+As regras R3 e R5 da [ARQUITETURA.md](../ARQUITETURA.md), seção 4, dizem o resto: ler é livre pelo que o contrato publica; escrever numa tabela de outro módulo é sempre pelo repositório do módulo dono; leitura e composição seguem a direção das dependências, e o sentido contrário só existe como marca no módulo de baixo ou como reação declarada.
 
 ## 2. Formato de `contratos/<módulo>.md`
 
@@ -48,6 +50,12 @@ Estado: PROPOSTO | VIGENTE NA HOMOLOGAÇÃO | VIGENTE NA PRODUÇÃO
 ## Eventos
 | Código | Quando | Visível ao titular |
 
+## Fatos publicados
+| Fato | Publicado por | Dados | Desde |
+
+## Reações
+| Fato (módulo dono) | Modo | O que este módulo faz | Reprocessamento | Desde |
+
 ## Dependências deste módulo
 | Módulo | O que usa | Versão mínima |
 
@@ -72,7 +80,9 @@ A versão segue a [GOVERNANCA.md](../GOVERNANCA.md), seção 4, e fica em `sis_m
 | campo novo e opcional na entrada ou na saída de uma operação | menor |
 | campo novo e obrigatório na entrada de uma operação ou no `payload_json` de uma tarefa | maior, salvo se feito em duas etapas: primeiro o consumidor aceita o campo, depois o dono passa a exigi-lo |
 | permissão nova entre módulos | menor, nos dois contratos |
-| retirar coluna, visão, operação, estado ou permissão entre módulos | maior, só depois da contração |
+| fato novo publicado; reação nova a um fato existente | menor, nos dois contratos |
+| mudar o modo de uma reação (do mesmo batch para depois dele, ou o contrário) | maior para quem reage, porque muda o que acontece quando ela falha |
+| retirar coluna, visão, operação, estado, permissão entre módulos ou fato publicado | maior, só depois da contração |
 | mudar o significado de qualquer item publicado | não existe: é item novo, transição e retirada do antigo ([MIGRACOES.md](../MIGRACOES.md), seção 5) |
 
 ## 4. Política de compatibilidade
@@ -143,8 +153,7 @@ As seis dependências declaradas pela regra R2 da [ARQUITETURA.md](../ARQUITETUR
 
 | Perfil | Operações de outro módulo | Motivo |
 |---|---|---|
-| `pes.ADMINISTRADOR` | `SOL.IDENTIFICACAO.FILA_CONSULTAR`, `SOL.IDENTIFICACAO.DECIDIR` | a fila de identificação dos pedidos é trabalho da equipe de Pessoas, como a fila de cadastro da colação no legado |
-| `pes.LEITOR` | `SOL.IDENTIFICACAO.FILA_CONSULTAR` | consulta da mesma fila |
+| `pes.ADMINISTRADOR` | `SOL.IDENTIFICACAO.FILA_CONSULTAR`, `SOL.IDENTIFICACAO.DECIDIR` | a fila de identificação dos pedidos é trabalho da equipe de Pessoas, como a fila de cadastro da colação no legado; o LEITOR de Pessoas não vê a fila, como no legado |
 | `dip.ADMINISTRADOR`, `dip.LEITOR` | `COL.PEDIDOS.LISTAR`, `COL.PEDIDO.ABRIR` | o acesso ao Gerenciador de Diplomas inclui a leitura dos pedidos de colação ([AUTENTICACAO_E_PERMISSOES.md](../AUTENTICACAO_E_PERMISSOES.md), seção 7) |
 | `ec.ADMINISTRADOR` | `GH.ENVIO.PREVIA`, `GH.ENVIO.APLICAR` | no legado, o envio da grade sai da Estrutura Curricular |
 
@@ -153,3 +162,25 @@ Uma quarta permissão entre módulos segue o item 7 da seção 4.
 ### 6.5 Tarefas para o Google
 
 Os sete tipos de `int_tipos_tarefa` são do contrato de `int` com o adaptador ([INTEGRACOES_GOOGLE.md](../INTEGRACOES_GOOGLE.md), seção 4). Os campos de `payload_json` de cada tipo ainda não estão definidos: são escritos no contrato de `int` no pacote P3, junto com a primeira versão do adaptador.
+
+### 6.6 Marcas e reações (regra R5)
+
+O grafo das chaves estrangeiras não mostra o que o código lê nem o que um batch compõe. A regra R5 da [ARQUITETURA.md](../ARQUITETURA.md), seção 4, leva a direção também para isso, e a proposta tem uma marca e quatro reações. Cada uma entra nos dois contratos quando o módulo for escrito.
+
+**Marca no módulo de baixo**
+
+| Coluna (dono) | Quem grava | Quando | Quem lê |
+|---|---|---|---|
+| `col_pedidos.conferencia_iniciada_em` (`col`) | `dip`, pelo repositório de `col` | batch de `DIP.ETAPA.SALVAR` que grava a primeira linha da etapa DADOS_PESSOAIS; na migração, o programa de `dip` | `COL.FORMULARIO.ABRIR` e `COL.PEDIDO.CORRIGIR` (COL-R02) |
+
+**Reações**
+
+| Fato (dono) | Publicado por | Quem reage | Modo | O que faz | Reprocessamento |
+|---|---|---|---|---|---|
+| `int.TAREFA_CONCLUIDA` (`int`) | `INT.TAREFA.CONCLUIR` | o módulo que pediu a tarefa (`int_tarefas.modulo_codigo`) | no mesmo batch | grava o efeito no módulo: `doc` registra o ID do arquivo e da pasta; `sol` registra RECIBO_ENVIADO ou RECIBO_FALHOU; `dip` atualiza a comunicação e liga o documento gerado ([INTEGRACOES_GOOGLE.md](../INTEGRACOES_GOOGLE.md), seção 3) | a tarefa volta à fila se o batch falhar |
+| `pes.PESSOA_INCORPORADA` (`pes`) | `PES.PESSOA.INCORPORAR` | cada módulo com referência de estado atual à pessoa (`ace`, `sol`, `doc`, `dip`, `gh` na proposta) | no mesmo batch | reaponta as referências de estado atual; o histórico fica no registro incorporado (DP-26) | não há: uma recusa recusa a incorporação, com o conflito na tela |
+| `col.VERSAO_RECEBIDA` (`col`) | `COL.PEDIDO.ENVIAR`, `COL.PEDIDO.CORRIGIR` | `dip` | depois do batch | `DIP.ENCAMINHAMENTO.AUTOMATICO` encaminha a versão, se elegível (COL-R09), ou retém a correção (COL-R14) | `DIP.ENCAMINHAMENTO.EXECUTAR` |
+| `sol.IDENTIFICACAO_CONFIRMADA` (`sol`) | `SOL.IDENTIFICACAO.DECIDIR` | `dip`, só para pedidos do tipo COL | depois do batch | o mesmo encaminhamento | `DIP.ENCAMINHAMENTO.EXECUTAR` |
+
+As duas últimas existem só se a DP-19 for aprovada. Sem ela, os dois fatos continuam publicados, ninguém reage, e o encaminhamento é o do administrador (D15 do legado). Um fato publicado sem reação não custa nada.
+

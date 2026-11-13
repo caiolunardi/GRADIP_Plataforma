@@ -74,7 +74,7 @@ stateDiagram-v2
 
 **Conclusão idempotente.** `INT.TAREFA.CONCLUIR` só vale para a tarefa em EM_EXECUCAO com a versão da reserva. Uma resposta atrasada de uma reserva vencida é recusada, e o efeito no Google é conferido pela próxima tentativa, que acha o resultado já feito (seção 4).
 
-**O efeito no módulo vem na conclusão.** Quando a tarefa conclui, o mesmo batch grava o resultado no módulo dono: o ID do arquivo em `doc_documentos`, o ID da pasta em `doc_pastas`, `ENVIADA` em `int_mensagens`. Assim a tela nunca mostra "arquivo no Drive" antes de o adaptador confirmar.
+**O efeito no módulo vem na conclusão.** Quando a tarefa conclui, o mesmo batch grava o resultado no módulo que a pediu (`int_tarefas.modulo_codigo`): o ID do arquivo em `doc_documentos`, o ID da pasta em `doc_pastas`, `ENVIADA` em `int_mensagens` e, no recibo, o evento RECIBO_ENVIADO na linha do tempo do pedido. Como `int` fica abaixo dos módulos que pedem tarefas, ele não grava nas tabelas deles: publica o fato `int.TAREFA_CONCLUIDA`, e a reação do módulo que pediu entra no mesmo batch (regra R5 da [ARQUITETURA.md](ARQUITETURA.md), seção 4; [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3.1). Se a reação falhar, a conclusão inteira falha e a tarefa volta à fila; o adaptador, ao repetir, acha o efeito já feito no Google. Assim a tela nunca mostra "arquivo no Drive" antes de o adaptador confirmar.
 
 ## 4. Tipos de tarefa e idempotência
 
@@ -116,10 +116,11 @@ Recomendação (DP-08): (c), com ensaio no pacote P3 usando arquivos fictícios;
 ## 7. E-mail
 
 - Cada mensagem é uma linha de `int_mensagens` com os destinatários em `int_mensagem_destinatarios`; o módulo que pediu liga a mensagem ao seu registro (`sol_notificacoes` para pedidos, `dip_comunicacoes` para o processo de diploma). Isso substitui as colunas "E-mail Enviado" e a reserva "ENVIANDO…" do legado.
-- E-mail ao aluno sai como "não responder", e nenhum e-mail automático vai à caixa do Serviço (INT-R02).
+- Recibo ao aluno sai como "não responder", e nenhum e-mail automático vai à caixa do Serviço (INT-R02). O aviso que a equipe manda (conclusão do trancamento, da habilitação, comunicações do diploma) aceita resposta no endereço institucional do Serviço, como nos gerenciadores do legado (INT-R07); o endereço é configuração do Worker de cada ambiente, para que a homologação não responda para a caixa real.
 - Falha no recibo não cancela o protocolo: vira evento (INT-R03). O aluno pode pedir reenvio no máximo a cada 2 minutos, ao e-mail da sessão (INT-R04).
 - Envio sem confirmação (reserva vencida durante o envio) vira ENVIO_INCERTO. Nunca há reenvio automático de e-mail: um e-mail em dobro ao aluno é pior do que um atraso, e só a equipe decide reenviar (INT-R05).
 - O corpo e o assunto podem ser apagados depois do prazo de guarda, mantendo a linha (DP-11).
+- O corpo é classe N2. Texto N3 do aluno (observações, justificativa) não entra no corpo: os recibos dos formulários do legado o repetem, o da colação 2.0 não, e a proposta segue a colação (DP-28).
 
 ## 8. Reconciliação
 

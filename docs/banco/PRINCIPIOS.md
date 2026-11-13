@@ -14,7 +14,7 @@ Nos outros documentos, um princípio é citado como "princípio P*n*" e um pacot
 
 **P3. Relação relevante é chave estrangeira.** Nenhuma relação existe só como texto, nome, e-mail ou posição de coluna. Exceção única e delimitada: referências polimórficas de infraestrutura (auditoria, fila de tarefas, divergências, linhagem), que apontam para qualquer tabela ([MODELO_LOGICO.md](MODELO_LOGICO.md), seção 2.9). *Fonte: mandato, seção 4.*
 
-**P4. Um escritor por recurso.** Cada tabela tem um módulo dono, e só o código desse módulo gera escritas nela. Uma operação pode compor, no mesmo batch, instruções de vários módulos donos (por exemplo, a colação encaminhada ao processo de diploma), mas cada instrução vem do repositório do módulo dono. *Fonte: PCG-DEC-008 do legado (D1–D15 do plano do formulário de colação), generalizado.*
+**P4. Um escritor por recurso.** Cada tabela tem um módulo dono, e só o código desse módulo gera escritas nela. Uma operação pode compor, no mesmo batch, instruções de vários módulos donos (por exemplo, a colação encaminhada ao processo de diploma), mas cada instrução vem do repositório do módulo dono, e a composição segue a direção das dependências: o módulo de baixo nunca chama o de cima pelo nome (regra R5 da [ARQUITETURA.md](ARQUITETURA.md), seção 4). *Fonte: PCG-DEC-008 do legado (D1–D15 do plano do formulário de colação), generalizado.*
 
 **P5. Sem motor genérico de workflow.** Estados de cada tipo de solicitação são linhas de referência (`sol_estados`); as transições ficam no código do módulo, com testes. Um motor configurável só seria aceito se dois ou mais processos reais precisassem da mesma configuração em tempo de execução, o que não acontece hoje ([ARQUITETURA.md](ARQUITETURA.md), seção 5). *Fonte: mandato, seção 5.*
 

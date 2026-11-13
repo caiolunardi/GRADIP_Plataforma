@@ -124,22 +124,22 @@ CREATE TABLE ins_periodos_letivos (
 -- @classe N0
 -- @retencao Permanente; serviço encerrado fica com ativo = 0.
 -- @origem PERIODOS, colunas A (Indicador), B (Link) e C (Tipo). O indicador textual do legado vira nome_legado, usado só para a migração.
--- @consumidores ins_janelas, sol_tipos, painel do aluno (cards), painel da equipe.
--- @alteracao Operação INS.SERVICO.SALVAR, auditada.
+-- @consumidores ins_janelas, envio de pedidos (o tipo acha o serviço pelo seu módulo, INS-R06), painel do aluno (cards), painel da equipe.
+-- @alteracao Operação INS.SERVICO.SALVAR, auditada. Dado de cada ambiente: nenhuma migration do esquema grava serviço (ADR-B009); na produção, a migração do legado os cria a partir da PERIODOS. A virada de um serviço para a plataforma é trocar o endereço externo pelo módulo.
 -- @exclusao Nunca.
 CREATE TABLE ins_servicos (
   codigo TEXT NOT NULL PRIMARY KEY CHECK (length(codigo) BETWEEN 2 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'), -- N0 | Código estável do serviço.
   nome TEXT NOT NULL CHECK (length(nome) BETWEEN 3 AND 200), -- N0 | Nome mostrado ao aluno.
   nome_legado TEXT NULL UNIQUE CHECK (nome_legado IS NULL OR length(nome_legado) BETWEEN 3 AND 200), -- N0 | Texto da coluna Indicador de PERIODOS (chave de correspondência na migração).
   regime TEXT NOT NULL CHECK (regime IN ('SAZONAL', 'CONTINUO')), -- N0 | SAZONAL: só dentro de uma janela; CONTINUO: aberto enquanto ativo.
-  modulo_codigo TEXT NULL REFERENCES sis_modulos (codigo), -- N0 | Módulo da plataforma que atende o serviço; NULL enquanto atendido fora dela.
+  modulo_codigo TEXT NULL REFERENCES sis_modulos (codigo), -- N0 | Módulo da plataforma que atende o serviço (no máximo um serviço por módulo); NULL enquanto atendido fora dela.
   endereco_externo TEXT NULL CHECK (endereco_externo IS NULL OR (endereco_externo GLOB 'https://*' AND length(endereco_externo) <= 500)), -- N0 | Endereço do formulário ainda fora da plataforma (dado operacional; nunca no Git).
   ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)), -- N0 | 0 = card oculto e pedidos recusados.
   criado_em TEXT NOT NULL CHECK (criado_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Instante do cadastro (UTC).
   versao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao) = 'integer' AND versao >= 1), -- N0 | Concorrência otimista.
   CHECK (modulo_codigo IS NULL OR endereco_externo IS NULL)
 );
-CREATE INDEX ins_servicos_modulo ON ins_servicos (modulo_codigo); -- Chave estrangeira.
+CREATE UNIQUE INDEX ins_servicos_modulo ON ins_servicos (modulo_codigo) WHERE modulo_codigo IS NOT NULL; -- Um serviço por módulo: é por ele que o envio de um pedido acha a janela do tipo (INS-R06).
 
 -- @tabela ins_janelas
 -- @dominio Núcleo — Institucional

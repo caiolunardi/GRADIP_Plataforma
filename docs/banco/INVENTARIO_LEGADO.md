@@ -141,7 +141,7 @@ Propriedades do script que guardam estado ou segredo (F01, F09, F11): `ID_INDEX_
 | Operações | formulário acrescenta; gerenciador muda T; o Painel dos servidores lê B, J e T por posição: a 1.4 (no main) abre a planilha pela chave EXCLUSAO_DISCIPLINAS, mas a documentação do legado ainda descreve um ID próprio no código, e a versão publicada não foi conferida (L-08) |
 | Regras | 1 a 6 disciplinas; disciplina repetida recusada; nome do cadastro; código antigo vira o atual; aviso sem bloqueio se já pendente; pendente enquanto alguma linha não tem "conclu" em T (EXC-R01 a EXC-R11) |
 | Histórico | nenhum além das linhas |
-| Integrações | nenhuma |
+| Integrações | Gmail: recibo "não responder" ao e-mail do login; se falhar, o pedido continua gravado |
 | Segurança | N2; observações podem ser sensíveis; qualquer conta @usp.br envia |
 | Evidência | F06 |
 | Confiança | Confirmado no formulário; Desconhecido no gerenciador (L-01) |
@@ -157,7 +157,7 @@ Propriedades do script que guardam estado ou segredo (F01, F09, F11): `ID_INDEX_
 | Operações | formulário acrescenta e grava "pendente"; gerenciador desconhecido |
 | Regras | TRP-R01 a TRP-R07; o formulário nunca cria coluna |
 | Histórico | nenhum |
-| Integrações | nenhuma |
+| Integrações | Gmail: recibo "não responder" ao e-mail do login (TRP-R07) |
 | Segurança | N2; justificativa pode citar saúde (N3) |
 | Evidência | F07 |
 | Confiança | Confirmado no formulário; Desconhecido no gerenciador |
@@ -173,7 +173,7 @@ Propriedades do script que guardam estado ou segredo (F01, F09, F11): `ID_INDEX_
 | Operações | formulário acrescenta; gerenciador conclui, reabre e avisa; migração automática do Registro ID |
 | Regras | TRT-R01 a TRT-R07: pedido pendente exige confirmação; reabrir limpa a data; reserva "ENVIANDO…" com data; mais de 10 minutos pede confirmação; "Erro de integridade" com Registro ID repetido |
 | Histórico | nenhum além da linha |
-| Integrações | Gmail (aviso) |
+| Integrações | Gmail: recibo do formulário (desde a 1.2), com cópia para o e-mail de contato quando for outro; aviso do gerenciador |
 | Segurança | N2/N3; o gerenciador em uso não confere acesso no servidor (`docs/governanca/DIAGNOSTICO_2026-10-20.md`) |
 | Evidência | F08 |
 | Confiança | Confirmado |
@@ -189,7 +189,7 @@ Propriedades do script que guardam estado ou segredo (F01, F09, F11): `ID_INDEX_
 | Operações | formulário acrescenta (fora da trava do gerenciador, porque são projetos diferentes); gerenciador conclui, reabre, avisa; Painel conta "pendente" |
 | Regras | HAB-R01 a HAB-R09; concluído = K contém "conclu"; o Painel conta só "pendente" exato (divergência registrada no legado) |
 | Histórico | auditoria completa no modelo comum (AUDITORIA_ABERTURA_HABILITACOES) |
-| Integrações | Gmail |
+| Integrações | Gmail: recibo do formulário 2.0 e aviso do gerenciador |
 | Segurança | N2; lista GERENCIADOR_HABILITACOES; Web App do domínio com autorização no servidor |
 | Evidência | F09 |
 | Confiança | Confirmado; "Nenhum documento normativo sobre o processo foi fornecido": as regras são comportamento implementado; títulos da aba antiga desconhecidos (L-03) |

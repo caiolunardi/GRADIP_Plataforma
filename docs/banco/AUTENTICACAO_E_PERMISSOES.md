@@ -49,10 +49,10 @@ Toda chamada da API declara a sua operação. Antes de tudo, o Worker confere qu
 |---|---|---|---|
 | PUBLICO | 2 | qualquer um, sem sessão; só leitura ou acesso | `GH.GRADE.CONSULTAR` (grade pública), `ACE.SESSAO.INICIAR` |
 | CONTA_INSTITUCIONAL | 16 | qualquer sessão válida, inclusive de conta ainda sem pessoa vinculada; a operação só alcança os dados da própria conta ou pessoa | `COL.PEDIDO.ENVIAR`, `SOL.PROPRIAS.CONSULTAR`, `PES.PROPRIO.CONSULTAR` |
-| PERFIL | 94 | pessoa com atribuição vigente cujo perfil inclui a operação | `TRT.PEDIDO.CONCLUIR`, `PES.PESSOA.BUSCAR` |
+| PERFIL | 96 | pessoa com atribuição vigente cujo perfil inclui a operação | `TRT.PEDIDO.CONCLUIR`, `PES.PESSOA.BUSCAR` |
 | SISTEMA | 8 | só rotinas agendadas do Worker e o adaptador autenticado | `INT.TAREFA.RESERVAR`, `AUD.SELO.GERAR` |
 
-Contagens da proposta conferidas em 12/11/2026: 120 operações em 17 módulos, 30 perfis, 124 permissões de perfil.
+Contagens da proposta conferidas em 12/11/2026: 122 operações em 17 módulos, 30 perfis, 127 permissões de perfil.
 
 A conferência de PERFIL é uma consulta, coberta pelo índice `ace_atribuicoes_vigente_pessoa`:
 
@@ -72,7 +72,7 @@ LIMIT 1;
 
 - **Perfil de um módulo pode incluir operação de outro**, quando a tela de um módulo executa operação de outro. Na proposta há três casos: o administrador de Pessoas decide a fila de identificação de `sol`; os perfis de Diplomas abrem os pedidos de colação; o administrador da Estrutura Curricular envia a estrutura para a grade.
 - **Recusa é auditada.** Sessão inválida, conta sem atribuição ou perfil sem a operação geram `ACE.ACESSO.NEGAR` com a operação pedida, sem dado pessoal além do ator (AUD-R01, INTEGRIDADE, seção 7.1).
-- **Leitura de dado de outra pessoa é auditada.** Operação com `le_dado_restrito = 1` (19 na proposta) sempre grava evento, mesmo sendo leitura.
+- **Leitura de dado de outra pessoa é auditada.** Operação com `le_dado_restrito = 1` (20 na proposta) sempre grava evento, mesmo sendo leitura.
 - **Sem cache longo.** O legado guarda as permissões em cache por 60 segundos. Na plataforma, a consulta acima custa poucas linhas lidas; a recomendação é não usar cache no começo e medir no pacote P3. Revogação encerra as sessões no mesmo batch, então nenhum cache sobrevive a ela de qualquer forma.
 
 ## 4. Permissão por recurso

@@ -101,21 +101,21 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | Campo | Conteúdo |
 |---|---|
 | Objetivo | o aluno corrige o próprio pedido enquanto a equipe ainda não começou a conferir; depois disso, a correção não pode mudar o que a equipe já conferiu |
-| Domínio | `col` (com leitura de `dip`) |
+| Domínio | `col`; a marca de conferência iniciada é gravada por `dip` (DIP-R02) |
 | Fonte | F10 (decisão D3 do plano v2 da colação) e F11 (encaminhador 4.1.0); classe DR, confiança Confirmado |
 | Condições | pedido ativo da conta na colação, com janela aberta |
-| Entradas | pedido, janela do serviço, etapa DADOS_PESSOAIS do processo de diploma |
-| Validações | instante do servidor dentro da janela; nenhuma linha da etapa DADOS_PESSOAIS no processo (DIP-R02); a correção muda pelo menos um campo (COL-R03) |
+| Entradas | pedido, com a marca `conferencia_iniciada_em`; janela do serviço |
+| Validações | instante do servidor dentro da janela; `col_pedidos.conferencia_iniciada_em` vazia, porque a primeira linha da etapa DADOS_PESSOAIS do processo de diploma a preenche no mesmo batch (DIP-R02; [ARQUITETURA.md](ARQUITETURA.md), seção 4, R5); a correção muda pelo menos um campo (COL-R03) |
 | Resultado | nova versão em `col_versoes`; o pedido continua com o mesmo protocolo |
-| Efeitos colaterais | linha do tempo CORRIGIDA; documentos não trocados ficam como REUTILIZADO (DOC-R02); se o pedido já foi encaminhado, novo encaminhamento (COL-R09) |
-| Estados | não muda o estado; se a conferência começou depois do encaminhamento, a correção fica retida (COL-R14) |
+| Efeitos colaterais | linha do tempo CORRIGIDA; documentos não trocados ficam como REUTILIZADO (DOC-R02); publica o fato `col.VERSAO_RECEBIDA`, e o novo encaminhamento (COL-R09) é a reação de `dip` (DP-19) ou a operação do administrador |
+| Estados | não muda o estado; se a conferência começou entre a correção e o encaminhamento, a correção fica retida (COL-R14) |
 | Exceções | nenhuma |
 | Mensagens | `PRAZO_ENCERRADO`, `CONFERENCIA_INICIADA`, `SEM_ALTERACAO` (propostas; o legado mostra mensagens de texto) |
-| Entidades | `col_versoes`, `col_versao_habilitacoes`, `col_documentos`, `sol_eventos`, `dip_processo_etapas` (leitura) |
-| Operações | `COL.PEDIDO.CORRIGIR` |
-| Testes | P2 |
+| Entidades | `col_pedidos` (marca), `col_versoes`, `col_versao_habilitacoes`, `col_documentos`, `sol_eventos` |
+| Operações | `COL.PEDIDO.CORRIGIR`; a marca vem de `DIP.ETAPA.SALVAR` |
+| Testes | C11c (a guarda lê só `col_pedidos`); P2 |
 | Estado | vigente no legado (colação 2.0 e encaminhador 4.1.0, no main desde 11/11/2026, não implantados) |
-| Histórico | 12/11/2026: registrada |
+| Histórico | 12/11/2026: registrada; na revisão da mesma rodada, a conferência passou a ser lida da marca em `col_pedidos`, gravada por `dip`, em vez de `col` ler a tabela de etapas de `dip` (o ciclo `col → dip → col` contrariava as regras R2 e R5) |
 
 ### COL-R11 — um processo de diploma por pessoa e colação
 
@@ -212,6 +212,7 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | INS-R03 | Uma janela por serviço e semestre | PLAT | IP | Proposto | proposta | INS.JANELA.SALVAR | ins_janelas (índice único) | DDL |
 | INS-R04 | Serviço CONTINUO fica aberto enquanto ativo; SAZONAL só aceita pedido dentro de uma janela | F02 | CI | Documentado | vigente | INS.SERVICOS.CONSULTAR, *.PEDIDO.ENVIAR | ins_servicos, ins_janelas | P2 |
 | INS-R05 | Falha ao ler as janelas fecha o serviço (o Painel do aluno do legado abre) | F17 | IP | Proposto | proposta | INS.SERVICOS.CONSULTAR | ins_janelas | P2 |
+| INS-R06 | Um módulo da plataforma atende no máximo um serviço, e o envio de um pedido acha a janela pelo serviço do módulo do tipo, como cada formulário do legado acha a sua linha da PERIODOS pelo texto; sem serviço ativo cadastrado no ambiente, o tipo não recebe pedido | F01, F02, PLAT | IP | Proposto | proposta | INS.SERVICO.SALVAR, *.PEDIDO.ENVIAR | ins_servicos (índice único parcial) | C5d |
 
 ### 5.2 Pessoas (`pes`)
 
@@ -259,11 +260,12 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
 |---|---|---|---|---|---|---|---|---|
 | INT-R01 | Toda tarefa no Google nasce no mesmo batch do fato, é idempotente e nunca é presumida feita junto com a transação | PLAT | IP | Proposto | proposta | INT.TAREFA.RESERVAR, INT.TAREFA.CONCLUIR | int_tarefas, int_tipos_tarefa | P4 |
-| INT-R02 | E-mail ao aluno sai como "não responder"; nenhum e-mail automático vai à caixa do Serviço | F07 | DR | Confirmado | vigente (trancamento parcial 1.1) | *.ALUNO.AVISAR, recibos | int_mensagens | P4 |
-| INT-R03 | Falha no envio do recibo não cancela o protocolo; vira evento | F10 | CI | Confirmado | vigente | COL.PEDIDO.ENVIAR | sol_eventos, int_mensagens | P4 |
+| INT-R02 | Recibo ao aluno sai como "não responder", e nenhum e-mail automático vai à caixa do Serviço | F06, F07, F08, F09, F10 | DR | Confirmado | vigente (recibos dos formulários) | *.PEDIDO.ENVIAR, SOL.RECIBO.REENVIAR | int_mensagens (responder_para vazio) | P4 |
+| INT-R03 | Falha no envio do recibo não cancela o pedido nem o protocolo; vira evento | F06, F07, F08, F09, F10 | CI | Confirmado | vigente | *.PEDIDO.ENVIAR | sol_eventos, int_mensagens | P4 |
 | INT-R04 | Reenvio de recibo no máximo a cada 2 minutos, ao e-mail da sessão | F10 | CI | Confirmado | vigente | SOL.RECIBO.REENVIAR | sol_notificacoes, int_mensagens | P2 |
 | INT-R05 | Envio com reserva; reserva parada há mais de 10 minutos pede confirmação; na plataforma, ENVIO_INCERTO e só a equipe decide reenviar | F08, F09 | CI | Confirmado | vigente | INT.TAREFA.REPROCESSAR | int_mensagens | P4 |
 | INT-R06 | A plataforma nunca manda arquivo à lixeira nem renomeia arquivo existente; move preservando o ID | F10, F11 | DR | Confirmado | vigente (colação 2.0) | DOC.*, DIP.DOCUMENTO.* | doc_documentos | P4 |
+| INT-R07 | O aviso que a equipe manda ao aluno aceita resposta, no endereço institucional do Serviço | F08, F09, F11 | CI | Confirmado | vigente (gerenciadores do trancamento total e das habilitações, Gerenciador de Diplomas) | *.ALUNO.AVISAR | int_mensagens (responder_para) | P4 |
 
 ### 5.6 Documentos (`doc`)
 
@@ -328,6 +330,8 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | TRT-R05 | Resposta SIM à pergunta de ciência e confirmação é obrigatória | F08 | CI | Confirmado | vigente | TRT.PEDIDO.ENVIAR | trt_pedidos | DDL |
 | TRT-R06 | As regras mostradas ao aluno reproduzem a Resolução CoG 3761/1990 e alterações | F08 | RA | Documentado (texto normativo não conferido nesta rodada) | vigente | TRT.PEDIDO.ENVIAR (página) | sol_solicitacoes (declaracao_versao) | P4 |
 | TRT-R07 | Aviso por e-mail com reserva; aviso já enviado ou incerto exige confirmação | F08 | CI | Confirmado | vigente | TRT.ALUNO.AVISAR | sol_notificacoes, int_mensagens | P4 |
+| TRT-R08 | E-mail para contato obrigatório, com até 200 caracteres e formato de e-mail | F08 | CI | Confirmado | vigente | TRT.PEDIDO.ENVIAR | trt_pedidos | P2 |
+| TRT-R09 | O recibo vai ao e-mail do login, com cópia para o e-mail de contato quando for outro | F08 | CI | Confirmado | vigente (formulário 1.2 em diante) | TRT.PEDIDO.ENVIAR | int_mensagem_destinatarios | P4 |
 
 ### 5.11 Abertura de habilitações (`hab`)
 
@@ -339,7 +343,7 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | HAB-R04 | Bacharelado aparece antes de Licenciatura; no legado as duas vão na mesma célula, separadas por ", " | F09 | CI | Confirmado | vigente | HAB.OFERTA.SALVAR | hab_habilitacoes_ofertadas | P2 |
 | HAB-R05 | O que acontece com a data de conclusão ao reabrir e ao concluir de novo (DH-3 e DH-4 do legado) | F09 | DH | Documentado | pendente (DP-15) | HAB.PEDIDO.CONCLUIR, HAB.PEDIDO.REABRIR | sol_solicitacoes, sol_eventos | — |
 | HAB-R06 | Aviso por e-mail independe de concluir; já avisado exige confirmação; reserva com menos de 10 minutos bloqueia | F09 | CI | Confirmado | vigente | HAB.ALUNO.AVISAR | sol_notificacoes, int_mensagens | P4 |
-| HAB-R07 | No legado, a coluna J é dividida entre aluno e equipe; a plataforma separa o texto do aluno da nota da equipe | F09 | IP | Proposto | proposta | HAB.NOTA.ACRESCENTAR | sol_textos_restritos, sol_notas | P5 |
+| HAB-R07 | No legado, a coluna J é dividida entre aluno e equipe; a plataforma separa o texto do aluno da nota da equipe, e na migração a célula inteira vai para o texto restrito, sem separar autores | F09 | IP | Proposto | proposta | HAB.NOTA.ACRESCENTAR | sol_textos_restritos, sol_notas | P5 |
 | HAB-R08 | A aba "2021 - 2022" é histórica e só leitura | F09 | DR | Confirmado | vigente | HAB.HISTORICO.BUSCAR, MIG.LOTE.EXECUTAR | sol_solicitacoes (origem MIGRACAO) | P5 |
 | HAB-R09 | Abrir a página não atribui Registro ID; na plataforma o ID nasce no envio | F09 | CI | Confirmado | vigente | HAB.PEDIDO.ENVIAR | sol_solicitacoes | P2 |
 
@@ -355,19 +359,19 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | COL-R06 | Colação por procuração exige nome e RG do procurador | F10 | CI | Confirmado | vigente | COL.PEDIDO.ENVIAR | col_versoes | DDL |
 | COL-R07 | Telefone celular e e-mail alternativo obrigatórios (no legado, conferidos só no navegador) | F10 | CI | Confirmado | vigente; conferência no servidor proposta | COL.PEDIDO.ENVIAR | col_versoes | P2 |
 | COL-R08 | Ano de ingresso de 1950 até o ano seguinte | F10 | CI | Confirmado | vigente | COL.PEDIDO.ENVIAR | col_versoes | P2 |
-| COL-R09 | Elegível para encaminhar: recebido, identificação confirmada (ou decisão aprovada) e a maior versão recebida ainda não encaminhada nem retida | F11 | CI | Confirmado | no main, não implantada | DIP.ENCAMINHAMENTO.EXECUTAR | dip_encaminhamentos, col_versoes | P2 |
+| COL-R09 | Elegível para encaminhar: recebido, identificação confirmada (ou decisão aprovada) e a maior versão recebida ainda não encaminhada nem retida | F11 | CI | Confirmado | no main, não implantada | DIP.ENCAMINHAMENTO.EXECUTAR, DIP.ENCAMINHAMENTO.AUTOMATICO | dip_encaminhamentos, col_versoes | P2 |
 | COL-R10 | O nome no processo é o do cadastro central, não o digitado (decisão de 11/11/2026) | F11 | DR | Confirmado | no main, não implantada | DIP.ENCAMINHAMENTO.EXECUTAR | dip_processos | P2 |
 | COL-R11 | Um processo por pessoa e colação (ficha na seção 4) | F11 | DR | Confirmado | no main, não implantada | DIP.PROCESSO.ADICIONAR, DIP.ENCAMINHAMENTO.EXECUTAR | dip_processos | DDL |
 | COL-R12 | O recibo não leva RG nem anexos | F10 | CI | Confirmado | no main, não implantada | COL.PEDIDO.ENVIAR | int_mensagens | P4 |
-| COL-R13 | Identificação rejeitada: aviso com protocolo e motivo; novo pedido permitido (decisão de 11/11/2026) | F10, F03 | DR | Confirmado | no main, não implantada | SOL.IDENTIFICACAO.DECIDIR | sol_decisoes_identificacao, sol_estados | P2 |
-| COL-R14 | Correção retida quando a equipe já começou a conferir (STATUS_PREENCHIDO) ou o aluno apontou divergência (DIVERGENCIA_APONTADA, 10/11/2026) | F11 | DR | Confirmado | no main, não implantada | DIP.ENCAMINHAMENTO.EXECUTAR | dip_encaminhamentos | P2 |
+| COL-R13 | Identificação rejeitada: aviso com protocolo e motivo; novo pedido permitido (decisão de 11/11/2026) | F10, F03 | DR | Confirmado | no main, não implantada | SOL.IDENTIFICACAO.DECIDIR | sol_decisoes_identificacao, sol_estados (identificacao_rejeitada) | C11b, P2 |
+| COL-R14 | Correção retida quando a equipe já começou a conferir (STATUS_PREENCHIDO) ou o aluno apontou divergência (DIVERGENCIA_APONTADA, 10/11/2026) | F11 | DR | Confirmado | no main, não implantada | DIP.ENCAMINHAMENTO.EXECUTAR, DIP.ENCAMINHAMENTO.AUTOMATICO | dip_encaminhamentos, sol_eventos (CORRECAO_RETIDA) | P2 |
 
 ### 5.13 Colação e diplomas (`dip`)
 
 | ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
 |---|---|---|---|---|---|---|---|---|
 | DIP-R01 | A etapa atual é a primeira ainda não OK: Dados Pessoais, Histórico Escolar, Colação e Encerramento, emissão | F11 | CI | Confirmado | vigente (4.0.0) | DIP.ETAPA.SALVAR, DIP.PROCESSOS.LISTAR | dip_etapas, dip_processo_etapas | P2 |
-| DIP-R02 | Qualquer valor em "Status — Dados Pessoais" significa que a equipe começou e bloqueia a correção do aluno | F11, F10 | DR | Confirmado | vigente | DIP.ETAPA.SALVAR, COL.PEDIDO.CORRIGIR | dip_processo_etapas | P2 |
+| DIP-R02 | Qualquer valor em "Status — Dados Pessoais" significa que a equipe começou e bloqueia a correção do aluno; na plataforma, a primeira linha da etapa marca o pedido de colação no mesmo batch | F11, F10 | DR | Confirmado | vigente | DIP.ETAPA.SALVAR, COL.PEDIDO.CORRIGIR | dip_processo_etapas, col_pedidos (conferencia_iniciada_em) | C11c, P2 |
 | DIP-R03 | Pasta por pessoa, compartilhada entre colações; cancelar processo não apaga a pasta | F11 (4.0.1) | DR | Confirmado | no main, não implantada | DIP.PROCESSO.CANCELAR | doc_pastas | DDL, P4 |
 | DIP-R04 | LEITOR vê; ADMINISTRADOR grava, gera, envia e exclui (decisão de 05/11/2026) | F11 | DR | Confirmado | vigente | DIP.* | ace_perfis, ace_perfil_operacoes | P3 |
 | DIP-R05 | Resultado da análise: APTO, NAO_APTO ou CONFERIR; valor ausente nunca vira zero nem cumprido | F11 | CI | Confirmado | vigente | DIP.HISTORICO.ANALISAR | dip_analises_historico | P2 |
@@ -442,3 +446,8 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | Data | Mudança |
 |---|---|
 | 12/11/2026 | Criação do registro na rodada 1: 149 regras em 17 domínios, 6 fichas completas |
+| 12/11/2026 | Revisão na mesma rodada: fontes de INT-R02 e INT-R03 ampliadas, porque os formulários da exclusão, dos trancamentos e da habilitação também enviam recibo "não responder" e mantêm o pedido quando o recibo falha |
+| 12/11/2026 | Revisão na mesma rodada: INS-R06 registrada. O tipo de pedido deixou de apontar um serviço no catálogo, porque o serviço é dado de cada ambiente (ADR-B009); o vínculo passou a ser o módulo |
+| 12/11/2026 | Revisão na mesma rodada: TRT-R08 e TRT-R09 registradas, lidas no formulário 1.3 do trancamento total |
+| 12/11/2026 | Revisão na mesma rodada: INT-R02 restrita aos recibos e INT-R07 registrada, porque os avisos dos gerenciadores aceitam resposta no endereço do Serviço (153 regras) |
+| 12/11/2026 | Revisão na mesma rodada: COL-R02, COL-R09, COL-R13, COL-R14 e DIP-R02 ajustadas à regra R5 da [ARQUITETURA.md](ARQUITETURA.md), seção 4 (leitura e composição na direção das dependências): a conferência iniciada passou a ser uma marca em `col_pedidos`, gravada por `dip`; o encaminhamento automático, uma reação de `dip`; a rejeição da identificação, um papel em `sol_estados`. Nenhuma regra nova |

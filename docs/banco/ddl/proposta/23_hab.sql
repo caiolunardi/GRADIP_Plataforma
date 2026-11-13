@@ -10,8 +10,8 @@
 -- equipe (sol_notas).
 -- =====================================================================
 
-INSERT INTO sol_tipos (codigo, nome, modulo_codigo, servico_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
-  ('HAB', 'Abertura de habilitação', 'hab', NULL, NULL, 1, 'Pedido de abertura de habilitação (Bacharelado em Psicologia, Licenciatura em Psicologia).', 1);
+INSERT INTO sol_tipos (codigo, nome, modulo_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
+  ('HAB', 'Abertura de habilitação', 'hab', NULL, 1, 'Pedido de abertura de habilitação (Bacharelado em Psicologia, Licenciatura em Psicologia).', 1);
 
 INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, requer_acao_equipe, inicial, ordem, descricao, ativo) VALUES
   ('HAB', 'PENDENTE', 'Pendente', 'Pendente', 'ABERTA', 1, 1, 1, 'Recebido e não concluído. No legado, qualquer situação que não contém "conclu" é pendente para o gerenciador (HAB-R01).', 1),
@@ -46,7 +46,7 @@ CREATE TABLE hab_habilitacoes_ofertadas (
 CREATE TABLE hab_pedidos (
   solicitacao_id TEXT NOT NULL PRIMARY KEY, -- N1 | Pedido (Registro ID do legado).
   tipo_codigo TEXT NOT NULL DEFAULT 'HAB' CHECK (tipo_codigo = 'HAB'), -- N0 | Fixo (chave composta).
-  email_aviso TEXT NULL CHECK (email_aviso IS NULL OR (length(email_aviso) BETWEEN 6 AND 254 AND email_aviso = lower(email_aviso))), -- N2 | "E-mail USP" informado, destino do aviso.
+  email_aviso TEXT NULL CHECK (email_aviso IS NULL OR (length(email_aviso) BETWEEN 6 AND 254 AND email_aviso = lower(email_aviso))), -- N2 | Coluna F ("E-mail USP"), destino do aviso no legado; o formulário 2.0 grava nela o e-mail do login. Preenchido só em pedido migrado: no pedido novo, o aviso vai ao e-mail do pedido (sol_solicitacoes.email_envio).
   ingresso_ano_informado INTEGER NULL CHECK (ingresso_ano_informado IS NULL OR (typeof(ingresso_ano_informado) = 'integer' AND ingresso_ano_informado BETWEEN 1900 AND 2200)), -- N2 | Ano de ingresso declarado.
   realizou_trancamento_total INTEGER NULL CHECK (realizou_trancamento_total IS NULL OR realizou_trancamento_total IN (0, 1)), -- N2 | Resposta Sim/Não.
   origem_aba TEXT NOT NULL DEFAULT 'ATUAL' CHECK (origem_aba IN ('ATUAL', 'HISTORICO_2021_2022')), -- N1 | HISTORICO_2021_2022 = pedido migrado da aba histórica, só leitura.

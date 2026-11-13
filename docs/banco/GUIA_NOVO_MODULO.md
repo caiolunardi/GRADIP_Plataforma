@@ -59,12 +59,15 @@ Siga o procedimento do [MAPA_DE_DEPENDENCIAS.md](MAPA_DE_DEPENDENCIAS.md), seç�
 
 **Pare se** aparecer alteração em objeto de outro módulo. Ela sai deste PR e vira mudança própria do módulo dono, com a sua análise. Dependência nova entre domínios ou permissão nova entre módulos é registrada no contrato dos dois lados ([contratos/README.md](contratos/README.md), seção 4, item 7).
 
+**Confira também a direção do que o código lê e compõe** (regra R5 da [ARQUITETURA.md](ARQUITETURA.md), seção 4). O módulo novo lê e escreve, pelo repositório do dono, só módulos de que depende. Se ele precisa que um módulo de baixo saiba de algo que acontece nele, grava uma marca no módulo de baixo; se precisa reagir a um fato de um módulo de baixo, declara a reação, com o modo e o reprocessamento ([contratos/README.md](contratos/README.md), seção 6.6). Se o módulo de baixo teria de chamar o novo pelo nome, o desenho está invertido: pare e revise.
+
 ### Passo 6. Definir contratos de dados e operações
 
 - **Operações** em `ace_operacoes`: código `MODULO.OBJETO.ACAO` nunca reaproveitado, natureza, exigência, criticidade, `le_dado_restrito` e `desde`.
 - **Perfis** em `ace_perfis` (no mínimo LEITOR e ADMINISTRADOR) e as permissões em `ace_perfil_operacoes`. Permissão por registro (como o parecerista da simulação ou o escopo das secretarias na grade) é conferida pelo serviço, além do perfil.
 - **Tipo de pedido**, se for o caso: linha em `sol_tipos` (prefixo de protocolo, DP-05; identificação pendente, DP-06) e os estados em `sol_estados`, com rótulo público e `requer_acao_equipe` (DP-14). As transições ficam no código do módulo (princípio P5).
 - **Tarefas para o Google**, se o módulo precisar de um efeito que os tipos existentes não fazem: tipo novo em `int_tipos_tarefa`, com a forma de idempotência, junto com a versão do adaptador que o executa.
+- **Reações**, se for o caso. Todo módulo que guarda referência de estado atual a uma pessoa (o titular, o docente designado, o dono de uma pasta) reage a `pes.PESSOA_INCORPORADA` no mesmo batch e reaponta essas referências (DP-26); quem pede tarefas ao Google reage a `int.TAREFA_CONCLUIDA` para gravar o efeito.
 - **Contrato** em `contratos/<módulo>.md`, no formato do [contratos/README.md](contratos/README.md), seção 2, versão 0.1.0.
 
 ### Passo 7. Planejar migrations e compatibilidade

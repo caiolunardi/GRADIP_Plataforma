@@ -11,8 +11,8 @@
 -- análise (RISCOS_E_LACUNAS.md).
 -- =====================================================================
 
-INSERT INTO sol_tipos (codigo, nome, modulo_codigo, servico_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
-  ('TRP', 'Trancamento parcial de matrícula', 'trp', NULL, NULL, 1, 'Pedido de trancamento de matrícula em até 6 disciplinas, em ordem de preferência. O legado lê o cadastro só para preencher a página e aceita aluno não cadastrado (DP-06).', 1);
+INSERT INTO sol_tipos (codigo, nome, modulo_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
+  ('TRP', 'Trancamento parcial de matrícula', 'trp', NULL, 1, 'Pedido de trancamento de matrícula em até 6 disciplinas, em ordem de preferência. O legado lê o cadastro só para preencher a página e aceita aluno não cadastrado (DP-06).', 1);
 
 INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, requer_acao_equipe, inicial, ordem, descricao, ativo) VALUES
   ('TRP', 'PENDENTE', 'Pendente', 'Pendente', 'ABERTA', 1, 1, 1, 'Recebido e aguardando a equipe (o formulário grava "pendente" em "Situação do Pedido"). Estados seguintes: lacuna L-01.', 1);

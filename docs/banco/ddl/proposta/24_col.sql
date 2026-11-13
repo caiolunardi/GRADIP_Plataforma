@@ -11,25 +11,25 @@
 -- diploma são do módulo dip (um escritor por recurso, PCG-DEC-008).
 -- =====================================================================
 
-INSERT INTO sol_tipos (codigo, nome, modulo_codigo, servico_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
-  ('COL', 'Pedido de colação de grau', 'col', NULL, 'PCG', 1, 'Pedido de colação de grau de uma colação (semestre AAAAS), com documentos. A falta de cadastro não impede protocolar no prazo (PCG-DEC-007).', 1);
+INSERT INTO sol_tipos (codigo, nome, modulo_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
+  ('COL', 'Pedido de colação de grau', 'col', 'PCG', 1, 'Pedido de colação de grau de uma colação (semestre AAAAS), com documentos. A falta de cadastro não impede protocolar no prazo (PCG-DEC-007).', 1);
 
-INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, requer_acao_equipe, inicial, ordem, descricao, ativo) VALUES
-  ('COL', 'RECEBIDO', 'Recebido', 'Recebido', 'ABERTA', 0, 1, 1, 'Protocolado com identificação confirmada, ainda não levado ao Gerenciador de Diplomas. Dura zero tempo se a decisão DP-19 for aprovada (encaminhamento na mesma transação).', 1),
-  ('COL', 'AGUARDANDO_IDENTIFICACAO', 'Aguardando identificação', 'Cadastro em conferência', 'ABERTA', 1, 0, 2, 'Protocolado com identificação pendente; está na fila do módulo Pessoas.', 1),
-  ('COL', 'ENCAMINHADO', 'Encaminhado ao Gerenciador de Diplomas', 'Em análise pela equipe', 'ABERTA', 0, 0, 3, 'Ligado a um processo de diploma; o andamento passa a ser o do processo.', 1),
-  ('COL', 'BLOQUEADO', 'Encaminhamento bloqueado', 'Em conferência', 'ABERTA', 1, 0, 4, 'Não pôde ser encaminhado sozinho (por exemplo, já existe processo da pessoa nesta colação sem pedido); a equipe resolve.', 1),
-  ('COL', 'REJEITADO_IDENTIFICACAO', 'Identificação rejeitada', 'Encerrado: você pode enviar um novo pedido', 'ENCERRADA', 0, 0, 5, 'A equipe rejeitou a identificação com motivo, mostrado ao aluno (decisão de 11/11/2026, COL-R13).', 1);
+INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, requer_acao_equipe, inicial, identificacao_rejeitada, ordem, descricao, ativo) VALUES
+  ('COL', 'RECEBIDO', 'Recebido', 'Recebido', 'ABERTA', 0, 1, 0, 1, 'Protocolado com identificação confirmada, ainda não levado ao Gerenciador de Diplomas. Com a DP-19 aprovada, dura até a reação do encaminhamento, logo depois do batch do fato (R5); pedido que fica aqui com a identificação confirmada é reação que falhou, retomada por DIP.ENCAMINHAMENTO.EXECUTAR.', 1),
+  ('COL', 'AGUARDANDO_IDENTIFICACAO', 'Aguardando identificação', 'Cadastro em conferência', 'ABERTA', 1, 0, 0, 2, 'Protocolado com identificação pendente; está na fila do módulo Pessoas.', 1),
+  ('COL', 'ENCAMINHADO', 'Encaminhado ao Gerenciador de Diplomas', 'Em análise pela equipe', 'ABERTA', 0, 0, 0, 3, 'Ligado a um processo de diploma; o andamento passa a ser o do processo.', 1),
+  ('COL', 'BLOQUEADO', 'Encaminhamento bloqueado', 'Em conferência', 'ABERTA', 1, 0, 0, 4, 'Não pôde ser encaminhado sozinho (por exemplo, já existe processo da pessoa nesta colação sem pedido); a equipe resolve.', 1),
+  ('COL', 'REJEITADO_IDENTIFICACAO', 'Identificação rejeitada', 'Encerrado: você pode enviar um novo pedido', 'ENCERRADA', 0, 0, 1, 5, 'A equipe rejeitou a identificação com motivo, mostrado ao aluno (decisão de 11/11/2026, COL-R13).', 1);
 
 -- @tabela col_pedidos
 -- @dominio Colação de Grau
 -- @modulo col
--- @finalidade Dados próprios do pedido de colação (subtipo de sol_solicitacoes): a colação pedida e a pasta provisória dos documentos.
+-- @finalidade Dados próprios do pedido de colação (subtipo de sol_solicitacoes): a colação pedida, a pasta provisória dos documentos e a marca de que a equipe começou a conferência, que fecha a correção do aluno (COL-R02).
 -- @classe N2
 -- @retencao A mesma do pedido (DP-11).
--- @origem Aba PROTOCOLOS de PEDIDOS_COLACAO (Colação, Pasta do protocolo); Protocolo ID vira o id do pedido.
--- @consumidores col_versoes, dip_encaminhamentos, dip_processos.
--- @alteracao Criação no envio; versao_conteudo_atual sobe a cada correção aceita.
+-- @origem Aba PROTOCOLOS de PEDIDOS_COLACAO (Colação, Pasta do protocolo); Protocolo ID vira o id do pedido. conferencia_iniciada_em: na migração, gravada pelo programa de dip junto com a etapa DADOS_PESSOAIS, quando "Status — Dados Pessoais" está preenchido na linha do Registro ID.
+-- @consumidores col_versoes, dip_encaminhamentos, dip_processos; COL.FORMULARIO.ABRIR e COL.PEDIDO.CORRIGIR (correção ainda possível).
+-- @alteracao Criação no envio; versao_conteudo_atual sobe a cada correção aceita. conferencia_iniciada_em é preenchida uma vez, pelo módulo dip através do repositório de col, no batch que grava a primeira linha da etapa DADOS_PESSOAIS do processo ligado (ARQUITETURA.md, seção 4, R5), e não volta (L-23).
 -- @exclusao Não.
 CREATE TABLE col_pedidos (
   solicitacao_id TEXT NOT NULL PRIMARY KEY, -- N1 | Pedido (Protocolo ID do legado).
@@ -37,6 +37,7 @@ CREATE TABLE col_pedidos (
   colacao_periodo_id TEXT NOT NULL REFERENCES ins_periodos_letivos (id), -- N0 | Colação pedida (semestre AAAAS).
   pasta_id TEXT NULL REFERENCES doc_pastas (id), -- N1 | Pasta provisória do pedido ("<protocolo> · <8 primeiros do id>", decisão de 11/11/2026).
   versao_conteudo_atual INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao_conteudo_atual) = 'integer' AND versao_conteudo_atual >= 1), -- N1 | Última versão do conteúdo enviada pelo aluno.
+  conferencia_iniciada_em TEXT NULL CHECK (conferencia_iniciada_em IS NULL OR conferencia_iniciada_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Primeira gravação da etapa DADOS_PESSOAIS no processo de diploma (DIP-R02), escrita por dip; preenchida, a correção do aluno é recusada (COL-R02).
   FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)
 );
 CREATE INDEX col_pedidos_colacao ON col_pedidos (colacao_periodo_id); -- Chave estrangeira; pedidos de uma colação. Um pedido ativo por conta e colação (COL-R04) é conferido por inserção guardada (INTEGRIDADE_E_CONCORRENCIA.md, seção 4).
@@ -49,7 +50,7 @@ CREATE INDEX col_pedidos_pasta ON col_pedidos (pasta_id) WHERE pasta_id IS NOT N
 -- @classe N2
 -- @retencao A mesma do pedido (DP-11).
 -- @origem Aba VERSOES de PEDIDOS_COLACAO (Protocolo ID, Versão, Chave de envio, E-mail da sessão, Enviada em, Dados do pedido em JSON com as chaves do legado) e os campos do formulário que o legado leva à aba Diplomas.
--- @consumidores dip_encaminhamentos (versão encaminhada), Meus pedidos, fila de identificação.
+-- @consumidores dip_encaminhamentos (versão encaminhada), COL.FORMULARIO.ABRIR (pedido ativo), COL.PEDIDO.ABRIR (equipe). A fila de identificação e Meus pedidos não leem esta tabela: os dados da identificação pendente ficam em sol_solicitacoes (R5).
 -- @alteracao Só inserção (COL.PEDIDO.ENVIAR e COL.PEDIDO.CORRIGIR).
 -- @exclusao Nunca.
 CREATE TABLE col_versoes (
@@ -124,8 +125,8 @@ CREATE INDEX col_documentos_tipo ON col_documentos (tipo_codigo); -- Chave estra
 -- @seed operações do módulo col. A equipe da colação é a do Gerenciador
 -- de Diplomas: os perfis de dip recebem estas operações (25_dip.sql).
 INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, le_dado_restrito, descricao, desde, ativa) VALUES
-  ('COL.FORMULARIO.ABRIR', 'col', 'LEITURA', 'CONTA_INSTITUCIONAL', 'BAIXA', 0, 'Dados iniciais da página: colação aberta, identidade (sem motivo), pedido ativo desta colação e aviso de pedido rejeitado.', '0.1.0', 1),
-  ('COL.PEDIDO.ENVIAR', 'col', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Protocola o pedido: prazo conferido uma vez com o instante do servidor, identificação, documentos e recibo; mesma chave devolve o mesmo protocolo.', '0.1.0', 1),
-  ('COL.PEDIDO.CORRIGIR', 'col', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Nova versão do pedido ativo da conta nesta colação, só com prazo aberto e conferência não iniciada; correção sem mudança é recusada.', '0.1.0', 1),
+  ('COL.FORMULARIO.ABRIR', 'col', 'LEITURA', 'CONTA_INSTITUCIONAL', 'BAIXA', 0, 'Dados iniciais da página: colação aberta, identidade (sem motivo), pedido ativo desta colação, se a correção ainda é possível (conferencia_iniciada_em) e aviso de pedido rejeitado.', '0.1.0', 1),
+  ('COL.PEDIDO.ENVIAR', 'col', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Protocola o pedido: prazo conferido uma vez com o instante do servidor, identificação, documentos e recibo; mesma chave devolve o mesmo protocolo. Publica o fato col.VERSAO_RECEBIDA (R5).', '0.1.0', 1),
+  ('COL.PEDIDO.CORRIGIR', 'col', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Nova versão do pedido ativo da conta nesta colação, só com prazo aberto e conferência não iniciada (col_pedidos.conferencia_iniciada_em vazia); correção sem mudança é recusada. Publica o fato col.VERSAO_RECEBIDA (R5).', '0.1.0', 1),
   ('COL.PEDIDOS.LISTAR', 'col', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Lista os pedidos de colação para a equipe.', '0.1.0', 1),
   ('COL.PEDIDO.ABRIR', 'col', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Abre um pedido com versões, documentos e eventos.', '0.1.0', 1);

@@ -36,13 +36,16 @@
 | DP-16 | Plano Free ou Paid da Cloudflare | decidir pelas medições dos pacotes P1 e P2 | responsável e instituição | P6 |
 | DP-17 | Jurisdição e local dos dados | validar com a instituição antes de criar o banco de produção | instituição | P6 |
 | DP-18 | Banco separado para ensaiar a migração | sim, separado da homologação | responsável e instituição | P5 |
-| DP-19 | Encaminhar a colação na mesma transação da identificação | sim | responsável | P4 (Colação) |
+| DP-19 | Encaminhar a colação logo depois do envio, da correção e da confirmação da identificação | sim, por reação depois do batch (R5), com o reprocessamento do administrador | responsável | P4 (Colação) |
 | DP-20 | Mais de um conjunto ATIVO por habilitação e currículo | não | responsável | P4 (Regras) |
 | DP-21 | Valores pessoais na auditoria de alterações | nunca N3 nem identificação do aluno; demais N2 com prazo próprio | responsável e instituição | P3 |
 | DP-22 | Um vínculo ativo por pessoa e tipo | manter a unicidade | responsável | P2 |
 | DP-23 | E-mail repetido entre pessoas e troca de e-mail | um endereço, uma pessoa; repetição vira divergência da migração | responsável | P2 |
 | DP-24 | Reenviar a grade para um semestre em preenchimento | manter o preenchimento das disciplinas que continuam | responsável e secretarias | P4 (Grade) |
 | DP-25 | Cópia de segurança fora da Cloudflare | diária, no Drive institucional, gerada pelo Worker e entregue ao adaptador | responsável e instituição | P6 |
+| DP-26 | O que acontece com as referências a uma pessoa incorporada | reapontar no mesmo batch, por reação de cada módulo (R5), as referências de estado atual; o histórico continua no registro incorporado | responsável | P2 |
+| DP-27 | Como termina um pedido de colação que não pode seguir | permitir que a equipe o encerre com motivo, por estado e operação próprios | responsável e Serviço de Graduação | P4 (Colação) |
+| DP-28 | O recibo repete o texto livre do aluno? | não repetir: o recibo segue o da colação 2.0 e diz só se o texto foi informado | responsável e Serviço de Graduação | P4 de cada tipo |
 
 ### 2.2 Fichas
 
@@ -86,7 +89,7 @@
 
 - **Contexto.** Na colação 2.0 a falta de cadastro não impede protocolar no prazo (PCG-DEC-007, SOL-R02). Os formulários de exclusão, trancamentos e habilitação aceitam qualquer conta @usp.br sem conferir o cadastro, e a equipe confere no Júpiter. O seed da proposta marca `aceita_identificacao_pendente = 1` em todos os tipos, que é o comportamento atual do legado.
 - **Recomendação.** Aceitar com identificação pendente em todos os tipos, para que um problema de cadastro nunca faça o aluno perder o prazo. A fila de identificação do módulo Pessoas resolve depois, como na colação.
-- **Se aprovada.** Os outros tipos herdam a fila e as decisões de `sol_decisoes_identificacao` sem tabela nova.
+- **Se aprovada.** Os outros tipos herdam a fila e as decisões de `sol_decisoes_identificacao` sem tabela nova. Falta decidir, tipo a tipo, o que a rejeição da identificação faz com o pedido: a colação o encerra (COL-R13), e cada tipo que fizer o mesmo marca um estado encerrado com `identificacao_rejeitada = 1`. Enquanto o tipo não tiver esse estado, a proposta recusa a decisão REJEITADA para ele, em vez de deixar um pedido aberto com a identificação rejeitada.
 - **Se não.** O tipo que recusar exige cadastro confirmado antes do prazo, e o Serviço precisa de um caminho de exceção para quem não estiver cadastrado.
 
 #### DP-07 Código de habilitação
@@ -172,12 +175,12 @@
 - **Se aprovada.** `mig_lotes.modo = 'ENSAIO'` grava só nesse banco. A autorização para ler as planilhas reais é pedida no pacote P5.
 - **Se não.** O ensaio teria de rodar no banco de produção, sem volta fácil.
 
-#### DP-19 Encaminhamento da colação na mesma transação
+#### DP-19 Encaminhamento da colação logo depois do fato
 
-- **Contexto.** No Gerenciador de Diplomas 4.1.0 o encaminhamento roda quando um administrador abre a página, sem gatilho (D15 do plano da colação, 10/11/2026), porque o Apps Script não tem transação entre planilhas. No D1, a decisão de identificação e o encaminhamento cabem no mesmo batch ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 8).
-- **Recomendação.** Encaminhar no mesmo batch da confirmação da identificação (origem AUTOMATICO), mantendo `DIP.ENCAMINHAMENTO.EXECUTAR` para reprocessar os bloqueados.
-- **Se aprovada.** O estado COL RECEBIDO dura zero tempo para quem já tem cadastro, e não existe pedido identificado esperando alguém abrir a página.
-- **Se não.** Mantém-se a D15: a origem fica ADMINISTRADOR, e a equipe precisa abrir a página para que os pedidos cheguem.
+- **Contexto.** No Gerenciador de Diplomas 4.1.0 o encaminhamento roda quando um administrador abre a página, sem gatilho (D15 do plano da colação, 10/11/2026). Uma versão fica elegível em três momentos: o envio com a identificação confirmada, a correção e a confirmação da identificação pela equipe de Pessoas ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 8). Os três são operações de módulos de baixo (`col` e `sol`), e o encaminhamento é de `dip`. A primeira versão desta ficha recomendava o mesmo batch; a revisão da rodada mostrou que isso faria `col` e `sol` comporem instruções de `dip`, contra as regras R1 e R5 da [ARQUITETURA.md](ARQUITETURA.md), seção 4, e que um defeito do encaminhamento recusaria o pedido do aluno.
+- **Recomendação.** Reação de `dip` depois do batch do fato (`DIP.ENCAMINHAMENTO.AUTOMATICO`, canal REACAO, origem AUTOMATICO), numa unidade de trabalho própria ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3.1), mantendo `DIP.ENCAMINHAMENTO.EXECUTAR` ao abrir a página para reprocessar o que a reação não fez e os bloqueados.
+- **Se aprovada.** O estado COL RECEBIDO dura só até a reação para quem já tem cadastro; um pedido que fica nele com a identificação confirmada é uma reação que falhou, e a próxima abertura da página o encaminha. O aluno e a equipe de Pessoas nunca recebem recusa por causa do encaminhamento.
+- **Se não.** Mantém-se a D15: a origem fica ADMINISTRADOR, a reação não é registrada, e a equipe precisa abrir a página para que os pedidos e as correções cheguem ao processo.
 
 #### DP-20 Mais de um conjunto ATIVO
 
@@ -221,6 +224,27 @@
 - **Se aprovada.** Perda máxima de 24 horas em desastre de conta; ensaio trimestral de restauração em banco de homologação.
 - **Se a alternativa.** Menos código no Worker, mas um token com poder de leitura do banco inteiro fica guardado fora da Cloudflare.
 
+#### DP-26 Referências à pessoa incorporada
+
+- **Contexto.** Cadastro duplicado é incorporado ao que fica, nunca apagado (PES-R04): `PES.PESSOA.INCORPORAR` marca `incorporada_por_id` e transfere e-mails e vínculos. Onze outros módulos guardam `pessoa_id` ([contratos/README.md](contratos/README.md), seção 6.1), e a proposta não dizia o que acontece com essas referências. Elas são de dois tipos: as de estado atual (solicitante do pedido, processo de diploma, conta Google, atribuição de perfil, pasta da pessoa, docente na grade) e as de histórico (quem fez, nos eventos de auditoria, na linha do tempo, nas decisões e na linhagem), que só aceitam inclusão. Lacuna encontrada ao escrever o README do domínio, nesta rodada.
+- **Recomendação.** A incorporação é um batch só: `pes` publica o fato `pes.PESSOA_INCORPORADA`, e cada módulo que guarda referência de estado atual à pessoa reage no mesmo batch, com instruções do próprio repositório (regra R5 da [ARQUITETURA.md](ARQUITETURA.md), seção 4; [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3.1). `pes` não nomeia os módulos que reagem, e um módulo novo acrescenta a sua reação sem mudar `pes`. As referências de estado atual passam para o registro que fica; as de histórico continuam apontando o registro incorporado, que nunca é apagado e diz para onde foi. Se o reapontamento violar uma unicidade (dois processos vigentes na mesma colação, COL-R11; duas pastas da pessoa, DIP-R03; dois vínculos ativos do mesmo tipo, DP-22; duas atribuições vigentes no mesmo módulo), o batch inteiro é recusado; a reação confere o conflito antes, por leitura, e a tela diz qual conflito a equipe resolve.
+- **Se aprovada.** As unicidades continuam protegendo a pessoa real e as consultas não precisam seguir `incorporada_por_id`. Cada módulo que referencia `pes_pessoas` passa a declarar no contrato como reaponta as suas referências de estado atual, e um módulo novo faz o mesmo no passo 6 do [GUIA_NOVO_MODULO.md](GUIA_NOVO_MODULO.md).
+- **Se não.** As referências ficam no registro incorporado e toda leitura segue `incorporada_por_id` até o registro que ficou. As unicidades por pessoa deixam de valer para a pessoa real, e o conflito (dois processos da mesma pessoa na mesma colação, por exemplo) passa a ser conferido pelo código de cada módulo.
+
+#### DP-27 Pedido de colação que não pode seguir
+
+- **Contexto.** No legado, o pedido de colação só se encerra pela rejeição da identificação (COL-R13). Um pedido bloqueado no encaminhamento espera a causa ser resolvida, e a próxima execução tenta de novo (encaminhador 4.1, F11); um pedido encaminhado mostra "Em análise pela equipe" ao aluno mesmo que o processo seja cancelado depois. Há causas que não se resolvem: um segundo pedido da mesma pessoa, enviado por outra conta, fica bloqueado porque o processo daquela colação já existe (COL-R11). Na proposta, BLOQUEADO conta como pendência da equipe (`requer_acao_equipe = 1`), e esse pedido ficaria pendente para sempre. A versão anterior desta proposta tinha um estado DUPLICIDADE para isso, sem fonte no legado; ele foi retirado na revisão desta rodada (o DUPLICIDADE do legado é outra coisa, a marcação da fila de cadastro descrita em [dominios/solicitacoes/README.md](dominios/solicitacoes/README.md), seção 4).
+- **Recomendação.** Permitir que a equipe encerre um pedido de colação com motivo, por um estado encerrado e uma operação próprios do módulo `col`, acrescentados por migration de dados de referência no pacote P4 (Colação), com o rótulo para o aluno validado junto com os demais (L-19). Cancelar o processo de diploma continua sem mudar o pedido; a equipe decide encerrá-lo na mesma tela.
+- **Se aprovada.** Nenhum pedido fica pendente sem ter o que fazer, e o aluno vê que o pedido terminou.
+- **Se não.** Como no legado: o pedido continua bloqueado ou encaminhado, e a contagem de pendências da colação inclui os que não têm solução.
+
+#### DP-28 Texto livre do aluno no recibo
+
+- **Contexto.** Os formulários da exclusão, dos dois trancamentos e da habilitação repetem no recibo "não responder" o texto livre que o aluno escreveu (observações ou justificativa), além do nome e do Nº USP (F06 a F09). O Formulário de Colação 2.0 decidiu o contrário: o recibo leva protocolo, colação, data e situação, "sem RG, sem anexos, sem dados de cadastro" (F10). Na proposta, esses textos são classe N3 (`sol_campos_texto`), guardados só em `sol_textos_restritos`, e o corpo de cada mensagem fica em `int_mensagens.corpo_texto`, classe N2, até o expurgo do prazo de guarda (DP-11). Repetir o texto no recibo poria um dado N3 numa segunda tabela, com proteção de N2, e na fila do adaptador.
+- **Recomendação.** Os recibos de todos os tipos seguem o da colação 2.0: tipo do pedido, data e hora do recebimento, protocolo quando houver (DP-05), as disciplinas pedidas quando o tipo as tem, e a informação de que o texto foi recebido e pode ser lido em "Meus pedidos", sem repeti-lo. A decisão vale tipo a tipo, no pacote P4 de cada um, porque muda o que o aluno recebe.
+- **Se aprovada.** O texto N3 continua num lugar só, e `int_mensagens` continua N2.
+- **Se não.** O recibo do tipo repete o texto, e o corpo dessas mensagens passa a ser N3: a classe da mensagem precisa entrar no esquema (por exemplo, pela finalidade), com expurgo e acesso de N3, decididos antes do pacote P4 do tipo.
+
 ## 3. Lacunas
 
 | ID | Lacuna | Onde aparece | Efeito no modelo | Como resolver | Bloqueia |
@@ -246,6 +270,8 @@
 | L-19 | Validade dos rótulos que o aluno vê para cada estado | `24_col.sql` | `sol_estados.rotulo_publico` reproduz o legado ("Em análise pela equipe", "Correção em conferência") | confirmar com o Serviço de Graduação | P4 |
 | L-20 | Formato das colunas de marcação da aba Diplomas (Sim ou data) | `25_dip.sql` | A migração precisa de equivalência para cada formato encontrado | diagnóstico do pacote P5 | P5 |
 | L-21 | Uso real da planilha pelas secretarias: caixa Cadastro (B), colunas T em diante, mais de uma linha por disciplina | `30_gh.sql` | `gh_linhas` tem uma linha por disciplina e colunas conhecidas; uso diferente pode exigir tabela filha | conversar com as secretarias antes do pacote P4 (Grade) | P4 (Grade) |
+| L-22 | O Gerenciador de Pessoas 1.4 deixa o LEITOR exportar a lista em PDF (`gerarPdfListaAlunos`); não se sabe se a exportação é usada, por quem e com que conteúdo | `03_pes.sql` | Nenhuma operação de exportação na proposta; se continuar, entra como operação de leitura com `le_dado_restrito = 1` | perguntar ao responsável no levantamento do pacote P4 (Pessoas), lembrando que a exportação tira o cadastro da plataforma | P4 (Pessoas) |
+| L-23 | Reabrir a correção do aluno depois que a conferência começou | `24_col.sql`, `25_dip.sql` | No legado, apagar o texto de "Status — Dados Pessoais" reabre a correção, porque o formulário só confere se a célula está vazia (`ColacaoPedidos.gs`). Na proposta, a linha da etapa não é apagada (desfazer volta a EM_ANDAMENTO) e `col_pedidos.conferencia_iniciada_em` não volta: a correção fica fechada | perguntar ao Serviço de Graduação se o apagamento é usado para reabrir a correção; se for, a reabertura entra como operação de `dip` que limpa a marca pelo repositório de `col`, auditada | P4 (Colação) |
 
 ## 4. Riscos
 

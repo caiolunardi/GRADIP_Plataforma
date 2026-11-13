@@ -91,6 +91,25 @@ Depois do batch, o Worker lê quantas linhas a instrução 1 inseriu:
 
 **Recusa por validação ou permissão** (RECUSADO, NEGADO) não chega ao batch de alteração: o Worker grava só o evento de auditoria, num batch próprio, com o motivo (`motivo_codigo`).
 
+### 3.1 Reações a fatos de outro módulo
+
+A regra R5 da [ARQUITETURA.md](ARQUITETURA.md), seção 4, deixa um fato de um módulo de baixo ter efeito num módulo de cima sem que o de baixo o nomeie. O Worker monta na inicialização a lista fixa das reações (fato, módulo que reage, modo), tirada do código dos módulos; um teste do pacote P2 confere a lista contra os contratos. Os dois modos têm semânticas diferentes:
+
+| | No mesmo batch | Depois do batch |
+|---|---|---|
+| Quando | o fato não pode valer sem o efeito | o fato vale sozinho |
+| Instruções | entram no batch do fato, depois das do módulo de baixo, guardadas pela mesma marca | batch próprio, com marca própria |
+| Auditoria | o evento do fato; as alterações da reação entram em `aud_alteracoes` do mesmo evento | evento próprio, no canal `REACAO`, sem conta, com `causa_execucao_id` apontando a execução do fato |
+| Chave de repetição | a do fato | UUID calculado da execução do fato e do nome da reação: repetir a reação devolve o resultado registrado, como na tabela acima |
+| Falha | recusa o fato inteiro, com o motivo da reação | o fato continua valendo; a falha vira evento FALHA, e o que não foi feito fica para o reprocessamento do módulo que reage |
+| Na proposta | efeito da conclusão de uma tarefa no módulo que a pediu ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 3); reapontamento na incorporação de pessoa (DP-26) | encaminhamento da colação ao processo de diploma (seção 8, DP-19) |
+
+Três limites:
+
+1. **Uma reação no mesmo batch não pode recusar o fato por acidente.** Cada instrução dela leva a própria condição (`INSERT … WHERE NOT EXISTS`, `UPDATE … WHERE`) para não violar restrição quando não se aplica. A recusa deliberada, como o conflito de unicidade na incorporação de pessoa, é conferida antes, por leitura, para a tela dizer qual é o conflito; a restrição do esquema continua como última barreira.
+2. **Uma reação depois do batch tem caminho de reprocessamento.** O módulo que reage tem uma operação que faz o mesmo trabalho sob demanda (no encaminhamento, `DIP.ENCAMINHAMENTO.EXECUTAR`), e o contrato diz qual é. A reação roda na mesma requisição, depois de confirmado o batch do fato, e a resposta do fato não depende dela; se ela roda antes ou depois de a resposta sair (por exemplo, com `ctx.waitUntil`) é decidido e medido no pacote P2.
+3. **Uma reação não publica fato novo.** Uma cadeia de reações seria um fluxo escondido no código, o que a seção 5 do mandato pede para não criar. Se um caso real precisar de uma sequência, ela é desenhada como operação do módulo de cima.
+
 ## 4. Inserção guardada: unicidade entre tabelas
 
 Quando o invariante envolve duas tabelas, o índice único não alcança. Exemplo: um pedido de colação ativo por conta e colação (COL-R04). O estado está em `sol_solicitacoes` e a colação em `col_pedidos`. A instrução 1 da unidade de trabalho leva a condição:
@@ -194,7 +213,9 @@ Na plataforma, o pedido aponta para a pessoa por chave, a unicidade de pessoa e 
 | muda o estado do pedido para ENCAMINHADO e grava a linha do tempo | `col` (pelo serviço de `sol`) |
 | registra o resultado em `dip_encaminhamentos` | `dip` |
 
-Se a equipe já começou a conferência (qualquer linha da etapa DADOS_PESSOAIS, DIP-R02) ou o aluno apontou divergência, a correção é retida (COL-R14) e só o registro do encaminhamento é gravado. Fazer o encaminhamento na mesma transação em que a identificação é decidida, em vez de por rotina ao abrir a página (D15 do legado), é a decisão DP-19.
+Se a equipe já começou a conferência (a etapa DADOS_PESSOAIS tem linha, DIP-R02) ou o aluno apontou divergência, a correção é retida (COL-R14): o batch grava o registro do encaminhamento e o evento CORRECAO_RETIDA na linha do tempo do pedido, que é o que o aluno vê em "Meus pedidos". Na maior parte dos casos a correção nem é aceita: a primeira gravação da etapa marca `col_pedidos.conferencia_iniciada_em` no mesmo batch, pelo repositório de `col` (regra R5, marca no módulo de baixo), e `COL.PEDIDO.CORRIGIR` é recusada daí em diante (COL-R02). A retenção cobre a correção aceita antes da marca e encaminhada depois, a mesma segunda barreira do legado.
+
+Quando o encaminhamento roda é a decisão DP-19. No legado, ele roda quando um administrador abre a página (D15). A recomendação é uma reação de `dip` depois do batch do fato que torna a versão elegível (envio com identificação confirmada, correção, confirmação da identificação), pela operação de sistema `DIP.ENCAMINHAMENTO.AUTOMATICO`; a operação do administrador continua, para reprocessar o que a reação não fez. A reação não entra no batch do fato para que o pedido do aluno e a decisão da equipe de Pessoas nunca sejam recusados por causa do encaminhamento (seção 3.1).
 
 ## 9. Idempotência por operação
 

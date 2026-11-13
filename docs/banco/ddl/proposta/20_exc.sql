@@ -10,8 +10,8 @@
 -- concluído não são conhecidos e não foram inventados.
 -- =====================================================================
 
-INSERT INTO sol_tipos (codigo, nome, modulo_codigo, servico_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
-  ('EXC', 'Exclusão de disciplinas', 'exc', NULL, NULL, 1, 'Pedido de exclusão de matrícula em uma ou mais disciplinas do semestre. No legado qualquer conta @usp.br envia, sem conferência de vínculo (DP-06).', 1);
+INSERT INTO sol_tipos (codigo, nome, modulo_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
+  ('EXC', 'Exclusão de disciplinas', 'exc', NULL, 1, 'Pedido de exclusão de matrícula em uma ou mais disciplinas do semestre. No legado qualquer conta @usp.br envia, sem conferência de vínculo (DP-06).', 1);
 
 INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, requer_acao_equipe, inicial, ordem, descricao, ativo) VALUES
   ('EXC', 'PENDENTE', 'Pendente', 'Pendente', 'ABERTA', 1, 1, 1, 'Alguma disciplina do pedido ainda não foi concluída pela equipe (EXC-R05).', 1),

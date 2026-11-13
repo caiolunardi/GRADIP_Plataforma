@@ -4,7 +4,7 @@
 -- Módulo sol (Núcleo de solicitações) · camada TRANSVERSAL
 -- Estado: PROPOSTO. Futura migration: 0008_sol_nucleo_solicitacoes.sql
 -- Supertipo enxuto dos pedidos feitos por pessoas (modelo híbrido,
--- ADR-B003): o que todo pedido tem (protocolo, chave de envio, quem
+-- ADR-B002): o que todo pedido tem (protocolo, chave de envio, quem
 -- enviou, identificação, prazo, estado, histórico, textos restritos,
 -- notas e avisos) fica aqui; o que cada tipo tem fica no subtipo do
 -- módulo (exc_pedidos, hab_pedidos, col_pedidos...), ligado por chave
@@ -15,25 +15,23 @@
 -- @tabela sol_tipos
 -- @dominio Transversal — Solicitações
 -- @modulo sol
--- @finalidade Tipos de solicitação, cada um de um módulo de domínio, com o serviço (janela) a que obedece e as escolhas que variam por tipo: prefixo de protocolo e se aceita pedido com identificação pendente.
+-- @finalidade Tipos de solicitação, cada um de um módulo de domínio, com as escolhas que variam por tipo: prefixo de protocolo e se aceita pedido com identificação pendente. O prazo do tipo é o do serviço do seu módulo (ins_servicos.modulo_codigo, INS-R06), que é dado de cada ambiente e por isso não é coluna deste catálogo (ADR-B009).
 -- @classe N0
 -- @retencao Permanente.
 -- @origem Formulários do legado (um por tipo). O único protocolo existente é o da colação (PCG).
 -- @consumidores sol_solicitacoes, sol_estados, sol_sequencias_protocolo, painel do aluno, painel da equipe.
--- @alteracao Só por migration do módulo dono do tipo; servico_codigo é preenchido pela migração de dados de referência.
+-- @alteracao Só por migration do módulo dono do tipo.
 -- @exclusao Nunca.
 CREATE TABLE sol_tipos (
   codigo TEXT NOT NULL PRIMARY KEY CHECK (length(codigo) BETWEEN 2 AND 10 AND codigo NOT GLOB '*[^A-Z0-9_]*'), -- N0 | Código do tipo (ex.: EXC, COL).
   nome TEXT NOT NULL CHECK (length(nome) BETWEEN 3 AND 120), -- N0 | Nome do tipo.
   modulo_codigo TEXT NOT NULL REFERENCES sis_modulos (codigo), -- N0 | Módulo dono do subtipo e das transições.
-  servico_codigo TEXT NULL REFERENCES ins_servicos (codigo), -- N0 | Serviço cujas janelas valem para o tipo.
   prefixo_protocolo TEXT NULL UNIQUE CHECK (prefixo_protocolo IS NULL OR (length(prefixo_protocolo) = 3 AND prefixo_protocolo NOT GLOB '*[^A-Z]*')), -- N0 | Prefixo do número de protocolo; NULL = tipo sem protocolo (decisão DP-05).
   aceita_identificacao_pendente INTEGER NOT NULL CHECK (aceita_identificacao_pendente IN (0, 1)), -- N0 | 1 = o pedido é protocolado mesmo sem cadastro confirmado (SOL-R02; para os tipos além da colação, decisão DP-06).
   descricao TEXT NOT NULL CHECK (length(descricao) BETWEEN 10 AND 1000), -- N0 | O que o tipo de pedido é.
   ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)) -- N0 | 0 = não aceita pedido novo.
 );
 CREATE INDEX sol_tipos_modulo ON sol_tipos (modulo_codigo); -- Chave estrangeira.
-CREATE INDEX sol_tipos_servico ON sol_tipos (servico_codigo); -- Chave estrangeira.
 
 -- @tabela sol_estados
 -- @dominio Transversal — Solicitações
@@ -52,14 +50,17 @@ CREATE TABLE sol_estados (
   rotulo_publico TEXT NOT NULL CHECK (length(rotulo_publico) BETWEEN 2 AND 120), -- N0 | Rótulo para o aluno (o formulário da colação nunca diz "deferido"; SOL-R01).
   classe TEXT NOT NULL CHECK (classe IN ('ABERTA', 'ENCERRADA')), -- N0 | ABERTA: pedido ativo; ENCERRADA: ciclo terminado (pode ser reaberto se o módulo permitir).
   requer_acao_equipe INTEGER NOT NULL CHECK (requer_acao_equipe IN (0, 1)), -- N0 | 1 = conta como pendência da equipe.
-  inicial INTEGER NOT NULL DEFAULT 0 CHECK (inicial IN (0, 1)), -- N0 | 1 = estado de um pedido recém-recebido com identificação confirmada.
+  inicial INTEGER NOT NULL DEFAULT 0 CHECK (inicial IN (0, 1)), -- N0 | 1 = estado de um pedido recém-recebido com identificação confirmada; é também o estado para onde a confirmação da identificação leva o pedido.
+  identificacao_rejeitada INTEGER NOT NULL DEFAULT 0 CHECK (identificacao_rejeitada IN (0, 1)), -- N0 | 1 = estado para onde a rejeição da identificação leva o pedido. O serviço de sol escolhe pelo papel, nunca pelo código (ARQUITETURA.md, seção 4, R5); tipo sem esse estado não aceita a rejeição enquanto a DP-06 não decidir.
   ordem INTEGER NOT NULL CHECK (typeof(ordem) = 'integer' AND ordem >= 1), -- N0 | Ordem de exibição.
   descricao TEXT NOT NULL CHECK (length(descricao) BETWEEN 10 AND 500), -- N0 | Quando o pedido está neste estado.
   ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)), -- N0 | 0 = não é mais atribuído (pode existir em pedido antigo).
   PRIMARY KEY (tipo_codigo, codigo),
-  CHECK (classe = 'ABERTA' OR inicial = 0)
+  CHECK (classe = 'ABERTA' OR inicial = 0),
+  CHECK (classe = 'ENCERRADA' OR identificacao_rejeitada = 0)
 );
 CREATE UNIQUE INDEX sol_estados_inicial ON sol_estados (tipo_codigo) WHERE inicial = 1; -- Um estado inicial por tipo.
+CREATE UNIQUE INDEX sol_estados_identificacao_rejeitada ON sol_estados (tipo_codigo) WHERE identificacao_rejeitada = 1; -- No máximo um estado de identificação rejeitada por tipo.
 
 -- @tabela sol_tipos_evento
 -- @dominio Transversal — Solicitações
@@ -118,7 +119,7 @@ CREATE TABLE sol_sequencias_protocolo (
 -- @retencao A VALIDAR INSTITUCIONALMENTE (DP-11).
 -- @origem Uma linha por pedido de cada planilha de respostas do legado (Exclusão: uma linha por disciplina com o mesmo Pedido ID, agrupadas na migração); PROTOCOLOS da colação 2.0.
 -- @consumidores Subtipos dos módulos, Meus pedidos, filas da equipe, contadores de pendência, fila de identificação (Pessoas).
--- @alteracao Criação pelo serviço de sol a pedido do módulo; estado mudado só pelo módulo dono do tipo, por operação auditada, com evento em sol_eventos no mesmo batch.
+-- @alteracao Criação pelo serviço de sol a pedido do módulo; estado mudado só pelo módulo dono do tipo, por operação auditada, com evento em sol_eventos no mesmo batch. Enquanto a identificação está pendente, a correção do módulo do tipo atualiza os dados informados (nome, Nº USP, ano de ingresso) pelo serviço de sol, e a versão sobe.
 -- @exclusao Não.
 CREATE TABLE sol_solicitacoes (
   id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID). Nos tipos com Registro ID no legado, é o próprio Registro ID.
@@ -134,6 +135,7 @@ CREATE TABLE sol_solicitacoes (
   pessoa_provavel_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Pessoa a que a conta está vinculada quando o pedido fica pendente por DIVERGENCIA_APONTADA ou CADASTRO_INCOMPLETO. Nunca vale como solicitante nem é mostrada a outra conta.
   nome_informado TEXT NULL CHECK (nome_informado IS NULL OR length(nome_informado) BETWEEN 1 AND 500), -- N2 | Nome digitado quando não há cadastro confirmado.
   numero_usp_informado TEXT NULL CHECK (numero_usp_informado IS NULL OR (length(numero_usp_informado) BETWEEN 1 AND 15 AND numero_usp_informado NOT GLOB '*[^0-9]*')), -- N2 | Nº USP digitado ou declarado.
+  ingresso_ano_informado INTEGER NULL CHECK (ingresso_ano_informado IS NULL OR (typeof(ingresso_ano_informado) = 'integer' AND ingresso_ano_informado BETWEEN 1900 AND 2200)), -- N2 | Ano de ingresso declarado, quando o tipo pergunta (hoje só a colação, COL-R08). É dado da identificação: a fila do módulo Pessoas o lê daqui, sem ler o módulo do tipo (ARQUITETURA.md, seção 4, R5).
   periodo_letivo_id TEXT NULL REFERENCES ins_periodos_letivos (id), -- N0 | Semestre de referência do pedido.
   janela_id TEXT NULL REFERENCES ins_janelas (id), -- N0 | Janela em que o pedido foi aceito; NULL em serviço contínuo e em pedido migrado sem janela conhecida.
   recebido_em TEXT NOT NULL CHECK (recebido_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Instante do servidor no recebimento (prazo conferido uma vez com ele, SOL-R04); nunca reescrito.
@@ -255,7 +257,7 @@ INSERT INTO sol_campos_texto (codigo, descricao, classe, ativo) VALUES
 -- @finalidade Textos livres escritos pelo aluno (justificativa, observações, divergência apontada), separados do resto do pedido porque podem conter dado sensível (saúde). Cada correção cria nova revisão; a anterior fica.
 -- @classe N3
 -- @retencao A VALIDAR INSTITUCIONALMENTE (DP-11).
--- @origem Justificativa (trancamentos), Observações (exclusão, coluna P; habilitação, coluna J; colação, Observações do Aluno), divergência apontada (colação 2.0). Até 4.000 caracteres; texto maior é recusado, não cortado (SOL-R09).
+-- @origem Justificativa (trancamentos), Observações (exclusão, coluna P; habilitação, coluna J inteira, que também traz texto da equipe e por isso migra sem separar autores; colação, Observações do Aluno), divergência apontada (colação 2.0). Até 4.000 caracteres; texto maior é recusado, não cortado (SOL-R09).
 -- @consumidores Tela do pedido na equipe (leitura sempre auditada), Meus pedidos (o próprio aluno).
 -- @alteracao Só inserção de nova revisão, no envio ou na correção do aluno.
 -- @exclusao Pelo expurgo aprovado em DP-11.
@@ -275,7 +277,7 @@ CREATE INDEX sol_textos_restritos_campo ON sol_textos_restritos (campo); -- Chav
 -- @finalidade Notas da equipe sobre um pedido, só acrescentadas, com autor. Separa o que hoje divide a mesma célula com o aluno (coluna J da Abertura de Habilitações, HAB-R07).
 -- @classe N2
 -- @retencao A mesma do pedido.
--- @origem Coluna J da Abertura de Habilitações (texto do aluno e da equipe juntos: na migração vira uma nota de origem MIGRACAO, sem tentar separar autores).
+-- @origem Novo. A coluna J da Abertura de Habilitações, que mistura o texto do aluno e o da equipe, não vira nota: migra inteira para sol_textos_restritos (campo OBSERVACOES), a guarda mais protegida, sem tentar separar autores (HAB-R07).
 -- @consumidores Tela do pedido na equipe; Meus pedidos, só notas marcadas como visíveis.
 -- @alteracao Só inserção (operação de cada módulo, ex.: HAB.NOTA.ACRESCENTAR).
 -- @exclusao Nunca.
@@ -283,14 +285,12 @@ CREATE TABLE sol_notas (
   id INTEGER PRIMARY KEY, -- N1 | Sequencial.
   solicitacao_id TEXT NOT NULL REFERENCES sol_solicitacoes (id), -- N1 | Pedido.
   texto TEXT NOT NULL CHECK (length(texto) BETWEEN 1 AND 4000), -- N2 | Texto da nota.
-  autor_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem escreveu; NULL só em nota migrada.
-  origem TEXT NOT NULL CHECK (origem IN ('EQUIPE', 'MIGRACAO')), -- N1 | MIGRACAO = texto de célula do legado.
+  autor_pessoa_id TEXT NOT NULL REFERENCES pes_pessoas (id), -- N1 | Quem escreveu.
   visivel_titular INTEGER NOT NULL DEFAULT 0 CHECK (visivel_titular IN (0, 1)), -- N0 | 1 = o aluno vê em Meus pedidos.
-  registrada_em TEXT NOT NULL CHECK (registrada_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Instante (UTC).
-  CHECK (origem = 'MIGRACAO' OR autor_pessoa_id IS NOT NULL)
+  registrada_em TEXT NOT NULL CHECK (registrada_em GLOB '????-??-??T??:??:??.???Z') -- N1 | Instante (UTC).
 );
 CREATE INDEX sol_notas_solicitacao ON sol_notas (solicitacao_id, id); -- Chave estrangeira; notas de um pedido.
-CREATE INDEX sol_notas_autor ON sol_notas (autor_pessoa_id) WHERE autor_pessoa_id IS NOT NULL; -- Chave estrangeira.
+CREATE INDEX sol_notas_autor ON sol_notas (autor_pessoa_id); -- Chave estrangeira.
 
 -- @tabela sol_notificacoes
 -- @dominio Transversal — Solicitações
@@ -356,12 +356,13 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('SOL.RECIBO.REENVIAR', 'sol', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'BAIXA', 0, 'Reenvia o recibo de um pedido da própria conta ao e-mail da sessão, no máximo uma vez a cada 2 minutos (INT-R04).', '0.1.0', 1),
   ('SOL.PENDENCIAS.CONSULTAR', 'sol', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Contagem de pendências por tipo e estado.', '0.1.0', 1),
   ('SOL.IDENTIFICACAO.FILA_CONSULTAR', 'sol', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Fila de pedidos com identificação pendente, com o motivo e os dados declarados.', '0.1.0', 1),
-  ('SOL.IDENTIFICACAO.DECIDIR', 'sol', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Vincula a pessoa existente (com ou sem troca de e-mail), cria a pessoa ou rejeita com motivo; confere a versão mostrada.', '0.1.0', 1);
+  ('SOL.IDENTIFICACAO.DECIDIR', 'sol', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Vincula a pessoa existente (com ou sem troca de e-mail), cria a pessoa ou rejeita com motivo; confere a versão mostrada. O estado novo é o marcado inicial ou identificacao_rejeitada do tipo, e a confirmação publica o fato sol.IDENTIFICACAO_CONFIRMADA (R5).', '0.1.0', 1);
 
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo) VALUES
   ('sol', 'LEITOR', 'SOL.PENDENCIAS.CONSULTAR'),
   -- A fila de identificação é uma tela do módulo Pessoas que executa
-  -- operações do núcleo de solicitações.
+  -- operações do núcleo de solicitações. Só o ADMINISTRADOR de Pessoas a
+  -- vê: no legado, para o LEITOR a fila não existe, nem como contador
+  -- (FILA_CADASTRO.md do Gerenciador de Pessoas 1.5, seção 2).
   ('pes', 'ADMINISTRADOR', 'SOL.IDENTIFICACAO.FILA_CONSULTAR'),
-  ('pes', 'ADMINISTRADOR', 'SOL.IDENTIFICACAO.DECIDIR'),
-  ('pes', 'LEITOR', 'SOL.IDENTIFICACAO.FILA_CONSULTAR');
+  ('pes', 'ADMINISTRADOR', 'SOL.IDENTIFICACAO.DECIDIR');

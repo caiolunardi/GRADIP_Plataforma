@@ -106,6 +106,7 @@ O grafo de dependências é gerado do DDL em [diagramas/modulos.md](diagramas/mo
 - As dependências entre domínios são seis: `exc → ec`, `trp → ec`, `gh → ec` e `rc → ec` (disciplinas e currículos), `dip → rc` (conjunto de regras usado na análise de histórico) e `dip → col` (o processo nasce do pedido de colação e o encaminhamento aponta a versão encaminhada).
 - `gh → ace` é a permissão por recurso (`gh_escopos_edicao` aponta uma atribuição) e `col → ace` guarda a conta que enviou cada versão.
 - As chaves para `aud_eventos.execucao_id` ligam a linha do tempo, os envios da grade, as revisões de regras e os encaminhamentos ao evento de auditoria da mesma operação.
+- O grafo das chaves estrangeiras não mostra o que o código lê nem o que um batch compõe. Essa direção é a regra R5 da seção 4: na proposta, ela levou a uma marca (`col_pedidos.conferencia_iniciada_em`, gravada por `dip`) e a quatro reações declaradas ([contratos/README.md](contratos/README.md), seção 6.6).
 
 ## 4. Regras de dependência entre módulos
 
@@ -113,9 +114,18 @@ O grafo de dependências é gerado do DDL em [diagramas/modulos.md](diagramas/mo
 
 **R2. Dependência entre domínios é declarada e sem ciclo.** Hoje existem: `dip → col` (o processo de diploma nasce de um pedido de colação), `dip → rc` (a análise de histórico usa um conjunto de regras), `rc → ec`, `exc → ec`, `trp → ec` e `gh → ec` (disciplinas). Uma dependência nova entre domínios exige registro no contrato do módulo ([contratos/README.md](contratos/README.md)) e análise de impacto ([GUIA_NOVO_MODULO.md](GUIA_NOVO_MODULO.md), passo 5).
 
-**R3. Ler é livre por contrato; escrever é só do dono.** Um módulo lê tabelas de outro módulo apenas pelo que o contrato do dono publica (colunas e visões estáveis). Escrever numa tabela de outro módulo é proibido: a operação chama o repositório do módulo dono, que gera as instruções, e o batch pode compor instruções de vários donos (princípio P4).
+**R3. Ler é livre por contrato; escrever é só do dono.** Um módulo lê tabelas de outro módulo apenas pelo que o contrato do dono publica (colunas e visões estáveis). Escrever numa tabela de outro módulo é proibido: a operação chama o repositório do módulo dono, que gera as instruções, e o batch pode compor instruções de vários donos, na direção da regra R5 (princípio P4).
 
 **R4. Regra de promoção.** Uma entidade de domínio sobe para o núcleo quando dois ou mais módulos passam a precisar dela com o mesmo significado e o processo que a governava deixa de ser o único a criá-la. A promoção é uma mudança de contrato, feita por expansão e contração ([MIGRACOES.md](MIGRACOES.md), seção 5), nunca por cópia.
+
+**R5. Leitura e composição seguem a mesma direção.** R1 e R2 valem também para o que o código lê e para o que um batch compõe, não só para as chaves estrangeiras. A operação de um módulo lê e gera instruções só do próprio módulo e dos módulos de que ele depende, e um módulo de baixo nunca decide pelo código de um item do módulo de cima: o serviço de `sol` escolhe o estado pelo papel marcado na linha de `sol_estados` (`inicial`, `identificacao_rejeitada`), não pelo código do estado. Quando um fato precisa atravessar no sentido contrário, há duas formas, e em nenhuma o módulo de baixo nomeia o de cima:
+
+1. **Marca no módulo de baixo.** O módulo de baixo precisa saber de um fato que acontece no de cima: o módulo de cima grava o fato numa coluna do módulo de baixo, pelo repositório do dono, no batch em que o fato acontece. Hoje há uma: a primeira gravação da etapa DADOS_PESSOAIS (`DIP.ETAPA.SALVAR`) preenche `col_pedidos.conferencia_iniciada_em`, e `COL.PEDIDO.CORRIGIR` lê só `col` (COL-R02).
+2. **Reação declarada.** Um fato do módulo de baixo precisa de efeito no de cima: o módulo de baixo publica o fato no seu contrato, e o módulo de cima declara a reação no próprio contrato e a registra no próprio código. A reação tem um de dois modos, escolhido e justificado no contrato de quem reage ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3.1):
+   - **no mesmo batch**, quando o fato não pode valer sem o efeito. Uma recusa da reação recusa o fato. Exemplos: o efeito da conclusão de uma tarefa no módulo que a pediu ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 3) e o reapontamento das referências de estado atual na incorporação de pessoa (DP-26);
+   - **depois do batch**, quando o fato vale sozinho. O Worker executa a reação logo em seguida, numa unidade de trabalho própria, e o que falhar fica para o reprocessamento do módulo de cima. Exemplo: o encaminhamento da colação ao processo de diploma depois do envio, da correção ou da confirmação da identificação (DP-19), porque o pedido do aluno e a decisão da equipe de Pessoas não podem ser recusados por causa do Gerenciador de Diplomas.
+
+As reações são código, numa lista fixa montada na inicialização do Worker e coberta por testes, e cada uma está no contrato dos dois módulos ([contratos/README.md](contratos/README.md), seção 6.6). Não há tabela de regras, fila nem estado próprio da reação: não é um motor de workflow (mandato, seção 5; [ADR-B002](adr/ADR-B002-modelo-hibrido-de-solicitacoes.md)). A decisão está no [ADR-B010](adr/ADR-B010-direcao-das-dependencias-em-execucao.md).
 
 ### 4.1 Critérios de relacionamento (mandato, seção 4.4)
 
@@ -127,7 +137,7 @@ O grafo de dependências é gerado do DDL em [diagramas/modulos.md](diagramas/mo
 | Associação N:N | Tabela associativa com chave composta e índice reverso | `col_versao_habilitacoes`, `gh_linha_docentes`, `doc_tipo_formatos` |
 | Dependência opcional | Coluna NULL com regra explícita de quando pode faltar, e CHECK que amarra a nulidade ao estado | `sol_solicitacoes.solicitante_pessoa_id` só falta com identificação pendente ou rejeitada |
 | Subtipo | Chave estrangeira composta (id, tipo) para o supertipo, com o tipo fixo por CHECK | `exc_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes (id, tipo_codigo)` com `tipo_codigo = 'EXC'` |
-| Integridade transacional | As instruções de vários módulos vão no mesmo batch, cada uma gerada pelo dono | encaminhamento da colação ao processo de diploma ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 8) |
+| Integridade transacional | As instruções de vários módulos vão no mesmo batch, cada uma gerada pelo dono, na direção das dependências; no sentido contrário, por reação declarada (R5) | encaminhamento da colação ao processo de diploma ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 8) |
 | Referência externa | ID do Google guardado em coluna própria, classe N1, com unicidade, nunca no Git | `doc_documentos.drive_arquivo_id` |
 | Consulta agregada entre domínios | Pelo supertipo `sol_` ou por visão publicada no contrato, sem UNION entre tabelas de módulos | "Meus pedidos" e contagem de pendências usam só `sol_solicitacoes` e `sol_estados` |
 

@@ -14,17 +14,16 @@
 -- Resultado e atritos encontrados: EXTENSIBILIDADE.md, seção 6.
 -- =====================================================================
 
--- 1. Registro do módulo e do serviço (linhas em tabelas de referência).
+-- 1. Registro do módulo (linha em tabela de referência). O serviço e as
+-- janelas não entram aqui: são dados de cada ambiente, que a equipe
+-- cadastra pela tela apontando o módulo apr (INS-R06, ADR-B009).
 INSERT INTO sis_modulos (codigo, nome, dominio, camada, descricao, estado, versao_contrato, documentacao, registrado_em) VALUES
   ('apr', 'Aproveitamento de estudos (simulação)', 'Matrículas e Trancamentos', 'DOMINIO', 'Módulo hipotético do teste de extensibilidade. Não existe no legado nem é proposto.', 'PLANEJADO', '0.1.0', 'docs/banco/EXTENSIBILIDADE.md', '2026-11-12T00:00:00.000Z');
 
-INSERT INTO ins_servicos (codigo, nome, nome_legado, regime, modulo_codigo, endereco_externo, ativo, criado_em, versao) VALUES
-  ('APROVEITAMENTO_ESTUDOS', 'Aproveitamento de estudos (simulação)', NULL, 'SAZONAL', 'apr', NULL, 0, '2026-11-12T00:00:00.000Z', 1);
-
 -- 2. Tipo de solicitação e estados (ilustrativos). As transições ficam
 -- no código do módulo, como em todos os tipos (ARQUITETURA.md, seção 5).
-INSERT INTO sol_tipos (codigo, nome, modulo_codigo, servico_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
-  ('APR', 'Aproveitamento de estudos (simulação)', 'apr', 'APROVEITAMENTO_ESTUDOS', 'APR', 0, 'Tipo hipotético do teste de extensibilidade: pedido de aproveitamento de estudos feitos fora do IP, com parecer por disciplina.', 0);
+INSERT INTO sol_tipos (codigo, nome, modulo_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
+  ('APR', 'Aproveitamento de estudos (simulação)', 'apr', 'APR', 0, 'Tipo hipotético do teste de extensibilidade: pedido de aproveitamento de estudos feitos fora do IP, com parecer por disciplina.', 0);
 
 INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, requer_acao_equipe, inicial, ordem, descricao, ativo) VALUES
   ('APR', 'RECEBIDO', 'Recebido', 'Recebido', 'ABERTA', 1, 1, 1, 'Ilustrativo: a equipe confere e designa pareceristas.', 1),

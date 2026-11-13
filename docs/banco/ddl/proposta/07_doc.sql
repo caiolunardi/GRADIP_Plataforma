@@ -178,8 +178,9 @@ INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo) VALUES
 
 INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, le_dado_restrito, descricao, desde, ativa) VALUES
   ('DOC.ARQUIVO.RECEBER', 'doc', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Recebe um arquivo do titular na área temporária, confere formato pelo conteúdo, tamanho e quantidade, e calcula o SHA-256 (DOC-R01).', '0.1.0', 1),
-  ('DOC.TIPO.SALVAR', 'doc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cria ou altera tipo de documento.', '0.1.0', 1),
-  ('DOC.TRANSFERENCIA.CONCLUIR', 'doc', 'INTEGRACAO', 'SISTEMA', 'MEDIA', 0, 'Registra a chegada do arquivo ao Drive, com o ID devolvido pelo adaptador.', '0.1.0', 1);
+  ('DOC.TIPO.SALVAR', 'doc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cria ou altera tipo de documento.', '0.1.0', 1);
+-- A chegada do arquivo ao Drive não é operação própria: é a reação de doc, no mesmo batch,
+-- à conclusão das tarefas DRIVE.* que ele pediu (fato int.TAREFA_CONCLUIDA; ARQUITETURA.md, seção 4, R5).
 
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'doc', 'ADMINISTRADOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'doc' AND exige = 'PERFIL';

@@ -44,18 +44,18 @@ Três padrões saem desta tabela e orientam a transição: o Painel dos servidor
 
 ### 2.2 Na plataforma
 
-Cada tabela tem um módulo dono, que é o único que gera escrita nela (princípio P4). Outro módulo pode pedir uma escrita, mas pela operação ou pelo repositório do dono, no mesmo batch (ARQUITETURA, seção 4, R3). A anotação `@alteracao` de cada tabela diz quais operações escrevem; `@consumidores` diz quem lê. Os dois aparecem no [DICIONARIO_DE_DADOS.md](DICIONARIO_DE_DADOS.md) e na saída de `ddl.mjs impacto` (seção 4).
+Cada tabela tem um módulo dono, que é o único que gera escrita nela (princípio P4). Outro módulo pode pedir uma escrita, mas pela operação ou pelo repositório do dono, no mesmo batch (ARQUITETURA, seção 4, R3), e só na direção das dependências; no sentido contrário, por marca no módulo de baixo ou por reação declarada (R5; lista em [contratos/README.md](contratos/README.md), seção 6.6). A anotação `@alteracao` de cada tabela diz quais operações escrevem; `@consumidores` diz quem lê. Os dois aparecem no [DICIONARIO_DE_DADOS.md](DICIONARIO_DE_DADOS.md) e na saída de `ddl.mjs impacto` (seção 4).
 
 | Entidade | Dono | Quem escreve | Quem lê |
 |---|---|---|---|
 | Unidades, cursos, habilitações, semestres (`ins_unidades`, `ins_cursos`, `ins_habilitacoes`, `ins_periodos_letivos`) | `ins` | `INS.*.SALVAR` (perfil ADMINISTRADOR de `ins`); migração | todos os módulos de domínio e `pes` por chave estrangeira; páginas por `INS.CADASTROS.CONSULTAR` |
-| Serviços e janelas (`ins_servicos`, `ins_janelas`) | `ins` | `INS.SERVICO.SALVAR`, `INS.JANELA.SALVAR` | `sol_tipos` (serviço de cada tipo); `sol_solicitacoes.janela_id` (prazo, SOL-R04); Portal do Aluno (`INS.SERVICOS.CONSULTAR`) |
+| Serviços e janelas (`ins_servicos`, `ins_janelas`) | `ins` | `INS.SERVICO.SALVAR`, `INS.JANELA.SALVAR` | envio dos pedidos (o tipo acha o serviço pelo seu módulo, INS-R06); `sol_solicitacoes.janela_id` (prazo, SOL-R04); Portal do Aluno (`INS.SERVICOS.CONSULTAR`) |
 | Pessoas, e-mails e vínculos (`pes_*`) | `pes` | `PES.*`; a decisão de identificação (`SOL.IDENTIFICACAO.DECIDIR`) cria pessoa ou troca e-mail chamando o serviço de `pes`; migração | todos os módulos por `pessoa_id`; `ace` (vinculação da conta pelo e-mail, ACE-R07); `int` (destinatários) |
 | Contas, sessões e atribuições (`ace_identidades`, `ace_sessoes`, `ace_atribuicoes`) | `ace` | `ACE.SESSAO.*`, `ACE.IDENTIDADE.*`, `ACE.ATRIBUICAO.*` | Worker (autorização em toda operação); `aud` (ator e sessão); `sol` e `col` (conta que enviou); `gh` (escopo da secretaria) |
 | Catálogo de operações e perfis (`ace_operacoes`, `ace_perfis`, `ace_perfil_operacoes`) | `ace` | migration de DADOS_REFERENCIA de cada módulo ([MIGRACOES.md](MIGRACOES.md), seção 8) | Worker; `aud_eventos` (código da operação); documentação |
 | Auditoria (`aud_eventos`, `aud_alteracoes`, `aud_selos`, `aud_ancoras`, `aud_navegacao`) | `aud` | o Worker, no mesmo batch de toda operação de alteração (AUD-R01); `AUD.SELO.GERAR`, `AUD.ANCORA.CRIAR` | perfis de `aud`; linha do tempo de uma entidade; `sol_eventos`, `gh_envios`, `rc_revisoes` e `dip_encaminhamentos` apontam o evento pela execução |
 | Tarefas, mensagens e divergências (`int_*`) | `int` | os módulos pedem tarefa e mensagem ao serviço de `int` no batch do fato; o adaptador reserva e conclui (`INT.TAREFA.*`) | adaptador Apps Script; `doc` (fim da transferência), `sol_notificacoes`, `dip_comunicacoes`; painel técnico |
-| Documentos e pastas (`doc_*`) | `doc` | `DOC.ARQUIVO.RECEBER`, `DOC.TRANSFERENCIA.CONCLUIR`; os módulos registram documentos pelo serviço de `doc` | `col_documentos`, `dip_processo_documentos`, `dip_analises_historico`; adaptador (destino das tarefas) |
+| Documentos e pastas (`doc_*`) | `doc` | `DOC.ARQUIVO.RECEBER`; a reação de `doc` à conclusão das tarefas de Drive que ele pediu, no mesmo batch de `INT.TAREFA.CONCLUIR` (ARQUITETURA, seção 4, R5); os módulos registram documentos pelo serviço de `doc` | `col_documentos`, `dip_processo_documentos`, `dip_analises_historico`; adaptador (destino das tarefas) |
 | Solicitações (`sol_*`) | `sol` (supertipo) e o módulo do tipo (subtipo e estado) | a operação `*.PEDIDO.ENVIAR` de cada tipo compõe supertipo e subtipo no mesmo batch; o estado só muda pela operação do módulo dono do tipo | Portal do Aluno (`SOL.PROPRIAS.CONSULTAR`); contadores (`SOL.PENDENCIAS.CONSULTAR`, visão `sol_vw_pendencias`); fila de identificação (`pes`); `dip` (pedidos de colação) |
 | Subtipos de pedido (`exc_*`, `trp_*`, `trt_pedidos`, `hab_*`, `col_*`) | o módulo do tipo | as operações do módulo | o próprio módulo; `dip` lê `col_pedidos` e `col_versoes` no encaminhamento |
 | Disciplinas, currículos e ofertas (`ec_*`) | `ec` | `EC.IMPORTACAO.APLICAR` (campos do Júpiter), `EC.DISCIPLINA.*`, `EC.OFERTA.AJUSTAR` | `exc_itens`, `trp_itens`, `gh_linhas`, `rc_*` por chave; formulários (`EC.CATALOGO.CONSULTAR`); visão `ec_vw_disciplinas_efetivas` |
@@ -73,7 +73,7 @@ Contagem de chaves estrangeiras entre módulos em 12/11/2026, gerada do DDL. "De
 
 | Módulo | Camada | Dependem dele (número de chaves) | Depende de |
 |---|---|---|---|
-| `ins` | núcleo | `ec` (6), `sol` (3), `dip` (3), `gh` (3), `pes` (2), `ace` (2), `col` (2), `rc` (1), `exc` (1), `hab` (1) | `sis` |
+| `ins` | núcleo | `ec` (6), `dip` (3), `gh` (3), `pes` (2), `ace` (2), `sol` (2), `col` (2), `rc` (1), `exc` (1), `hab` (1) | `sis` |
 | `pes` | núcleo | `dip` (8), `sol` (6), `ec` (5), `ace` (4), `gh` (4), `doc` (3), `mig` (3), `int` (2), `rc` (2), `aud` (1), `exc` (1) | `ins` |
 | `ace` | núcleo | `aud` (4), `sol` (1), `col` (1), `gh` (1) | `ins`, `pes`, `sis` |
 | `sis` | transversal | `int` (3), `ace` (2), `ins`, `aud`, `doc`, `sol`, `mig` (1 cada) | nenhum |
@@ -91,7 +91,7 @@ Leitura rápida:
 
 - `pes` e `ins` são o que todo o resto usa. Mudança de contrato neles é a mais cara e segue sempre expansão e contração ([MIGRACOES.md](MIGRACOES.md), seção 5).
 - `sol` é usado pelos cinco tipos de pedido só pela chave composta do subtipo. Acrescentar um tipo não muda `sol` (cenário C8a); mudar uma coluna do supertipo afeta os cinco.
-- `ec` é o único domínio usado por outros domínios (disciplina e currículo). Por isso o cadastro de disciplinas tem contrato publicado e o identificador permanente (EC-R01).
+- `ec` é o domínio de que mais domínios dependem (`rc`, `exc`, `trp` e `gh`, pela disciplina e pelo currículo); `col` e `rc` só são usados por `dip`. Por isso o cadastro de disciplinas tem contrato publicado e o identificador permanente (EC-R01).
 - `exc`, `trp`, `trt`, `hab`, `dip` e `gh` são folhas: nada depende deles. Mudar um deles só afeta o próprio módulo, a página dele e, se for o caso, a cópia de transição para a planilha (seção 2.1).
 - `mig` também é folha: nenhum módulo depende da linhagem da migração. Ela continua no banco como prova de origem de cada registro migrado ([ESTRATEGIA_MIGRACAO_LEGADO.md](ESTRATEGIA_MIGRACAO_LEGADO.md), seção 8).
 
