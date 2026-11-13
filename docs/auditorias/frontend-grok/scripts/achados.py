@@ -296,8 +296,8 @@ f(id="GUX-032", t="Indicador de progresso do formulário com ARIA inválido e se
 
 f(id="GUX-033", t="Linhas repetíveis renumeram rótulos e contador não decrementa", cam="Componente", sev="baixa", lux="LUX-004, LUX-091",
   arq="src/main.js L101–120 (addDemoDiscipline), L196 (remove-row)", comp="Exclusão de disciplinas, Trancamento parcial.",
-  obs="Após remover uma linha, as seguintes continuam numeradas pelo contador global (\"Disciplina 2/3\" após remoção); rótulo visível \"Disciplina N (fictícia)\" difere do aria-label \"Disciplina N\"; foco vai a BODY.", esp="Numeração coerente e foco na linha seguinte/botão Adicionar.",
-  evid="02 K13.", usu="Confusão ao revisar o pedido.", tec="Local.", causa="Contador incremental. Confiança: alta.", rec="Renumerar após remoção; foco gerenciado.", alt="Sem numeração.", aceite="Rótulos 1..n contíguos; foco ≠ BODY.", teste="E2E.", est="CONFIRMADO")
+  obs="Adicionar move o foco para o novo campo (correto). Após remover a 2ª de 3 linhas restam \"Disciplina 1\" e \"Disciplina 3\" (contador global não decrementa; a próxima seria 4); rótulo visível \"Disciplina N (fictícia)\" difere do aria-label \"Disciplina N\"; após remover, o foco vai a BODY.", esp="Numeração coerente e foco na linha seguinte/botão Adicionar.",
+  evid="02 K13; 08-jornadas.json J-A2.", usu="Confusão ao revisar o pedido.", tec="Local.", causa="Contador incremental. Confiança: alta.", rec="Renumerar após remoção; foco gerenciado.", alt="Sem numeração.", aceite="Rótulos 1..n contíguos; foco ≠ BODY.", teste="E2E.", est="CONFIRMADO")
 
 f(id="GUX-034", t="Central de Auditoria: ações com nome genérico, cabeçalho vazio e legenda oculta", cam="Página / Componente", sev="média", lux="LUX-091, LUX-031; WCAG 2.4.6, 1.3.1",
   arq="src/modules/auditoria-preview.js L48, L52", comp="Tabela de eventos de auditoria.", obs="14 botões com o mesmo nome \"Detalhar\"; <th> vazio (axe empty-table-header); caption oculta com font-size 0; ao Detalhar o foco vai a BODY e nada é anunciado.",
@@ -328,6 +328,14 @@ f(id="GUX-039", t="Rolagem suave por script ignora prefers-reduced-motion", cam=
   obs="Com reducedMotion=reduce, scrollY amostrado a cada 60 ms: 0, 27, 315, 561, 701, 769 — animado.", esp="behavior 'auto' quando matchMedia('(prefers-reduced-motion: reduce)').",
   evid="06-verificacoes-pontuais.json (reducedMotionScroll).", usu="Desconforto para pessoas sensíveis a movimento.", tec="Local.", causa="Regra só em CSS. Confiança: alta.", rec="Condicionar behavior à preferência.", alt="—",
   aceite="Com reduce, rolagem instantânea.", teste="E2E.", est="CONFIRMADO")
+
+f(id="GUX-040", t="Decisões administrativas simuladas (devolver, marcar pronto, ação da Auditoria) sem confirmação nem desfazer", cam="Jornada", sev="baixa", lux="LUX-053, LUX-004",
+  arq="src/modules/grade-workflow-preview.js L177–185; src/modules/auditoria-preview.js (ação demonstrativa); src/main.js L121–206", comp="Consolidação, Conferência, Central de Auditoria.",
+  obs="Ativar \"Devolver\", \"Marcar pronto\" ou a ação demonstrativa da Auditoria aplica a mudança imediatamente, sem diálogo de confirmação e sem desfazer; o foco vai a BODY. As mensagens deixam claro que nada foi gravado (correto para o protótipo).",
+  esp="Para o sistema operacional: confirmação ou desfazer proporcional ao risco da decisão administrativa.", evid="08-jornadas.json J-S3, J-S4.",
+  usu="Nenhum hoje (simulado); no sistema real, risco de decisão acidental.", tec="Requisito futuro; definir com o fluxo real.", causa="Protótipo de demonstração. Confiança: alta.",
+  rec="Registrar como requisito da primitiva Dialog (confirmação) e de Toast com desfazer; não implementar antes do backend.", alt="Desfazer em vez de confirmar (menos atrito).",
+  aceite="Decisões irreversíveis exigem confirmação explícita ou oferecem desfazer.", teste="E2E (futuro).", est="CONFIRMADO")
 
 campos = [("Título","t"),("Camada","cam"),("Severidade (LUX-112)","sev"),("Requisito LUX","lux"),("Arquivo e linha","arq"),("Componente e páginas afetadas","comp"),
  ("Comportamento observado","obs"),("Comportamento esperado","esp"),("Evidência ou reprodução","evid"),("Impacto para o usuário","usu"),("Impacto técnico","tec"),

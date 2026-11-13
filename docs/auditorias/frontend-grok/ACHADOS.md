@@ -2,7 +2,7 @@
 
 SHA auditado: `4ed21cf52095328140bd15440bcf4f613a2c1de6`. Gerado por `scripts/achados.py` (fonte única).
 
-Total: 39 achados — crítica: 0, alta: 8, média: 15, baixa: 16. Estados: CONFIRMADO: 38, PROVÁVEL: 1.
+Total: 40 achados — crítica: 0, alta: 8, média: 15, baixa: 17. Estados: CONFIRMADO: 39, PROVÁVEL: 1.
 
 Nenhum achado é declarado como defeito de funcionalidade de backend adiada; esses pontos aparecem como requisito futuro/risco no próprio achado.
 
@@ -47,6 +47,7 @@ Nenhum achado é declarado como defeito de funcionalidade de backend adiada; ess
 | GUX-037 | média | CONFIRMADO | Beta público do aluno defasado em relação a main |
 | GUX-038 | baixa | CONFIRMADO | Código não utilizado (secoesMenu) |
 | GUX-039 | baixa | CONFIRMADO | Rolagem suave por script ignora prefers-reduced-motion |
+| GUX-040 | baixa | CONFIRMADO | Decisões administrativas simuladas (devolver, marcar pronto, ação da Auditoria) sem confirmação nem desfazer |
 
 ## GUX-001 — Foco perdido para <body> após re-renderização de conteúdo
 
@@ -729,9 +730,9 @@ Nenhum achado é declarado como defeito de funcionalidade de backend adiada; ess
 - **Requisito LUX:** LUX-004, LUX-091
 - **Arquivo e linha:** src/main.js L101–120 (addDemoDiscipline), L196 (remove-row)
 - **Componente e páginas afetadas:** Exclusão de disciplinas, Trancamento parcial.
-- **Comportamento observado:** Após remover uma linha, as seguintes continuam numeradas pelo contador global ("Disciplina 2/3" após remoção); rótulo visível "Disciplina N (fictícia)" difere do aria-label "Disciplina N"; foco vai a BODY.
+- **Comportamento observado:** Adicionar move o foco para o novo campo (correto). Após remover a 2ª de 3 linhas restam "Disciplina 1" e "Disciplina 3" (contador global não decrementa; a próxima seria 4); rótulo visível "Disciplina N (fictícia)" difere do aria-label "Disciplina N"; após remover, o foco vai a BODY.
 - **Comportamento esperado:** Numeração coerente e foco na linha seguinte/botão Adicionar.
-- **Evidência ou reprodução:** 02 K13.
+- **Evidência ou reprodução:** 02 K13; 08-jornadas.json J-A2.
 - **Impacto para o usuário:** Confusão ao revisar o pedido.
 - **Impacto técnico:** Local.
 - **Causa provável e confiança:** Contador incremental. Confiança: alta.
@@ -865,4 +866,25 @@ Nenhum achado é declarado como defeito de funcionalidade de backend adiada; ess
 - **Alternativas consideradas:** —
 - **Critério de aceite:** Com reduce, rolagem instantânea.
 - **Tipo de teste necessário:** E2E.
+- **Estado:** CONFIRMADO
+
+## GUX-040 — Decisões administrativas simuladas (devolver, marcar pronto, ação da Auditoria) sem confirmação nem desfazer
+
+- **ID:** GUX-040
+- **Título:** Decisões administrativas simuladas (devolver, marcar pronto, ação da Auditoria) sem confirmação nem desfazer
+- **Camada:** Jornada
+- **Severidade (LUX-112):** baixa
+- **Requisito LUX:** LUX-053, LUX-004
+- **Arquivo e linha:** src/modules/grade-workflow-preview.js L177–185; src/modules/auditoria-preview.js (ação demonstrativa); src/main.js L121–206
+- **Componente e páginas afetadas:** Consolidação, Conferência, Central de Auditoria.
+- **Comportamento observado:** Ativar "Devolver", "Marcar pronto" ou a ação demonstrativa da Auditoria aplica a mudança imediatamente, sem diálogo de confirmação e sem desfazer; o foco vai a BODY. As mensagens deixam claro que nada foi gravado (correto para o protótipo).
+- **Comportamento esperado:** Para o sistema operacional: confirmação ou desfazer proporcional ao risco da decisão administrativa.
+- **Evidência ou reprodução:** 08-jornadas.json J-S3, J-S4.
+- **Impacto para o usuário:** Nenhum hoje (simulado); no sistema real, risco de decisão acidental.
+- **Impacto técnico:** Requisito futuro; definir com o fluxo real.
+- **Causa provável e confiança:** Protótipo de demonstração. Confiança: alta.
+- **Correção recomendada:** Registrar como requisito da primitiva Dialog (confirmação) e de Toast com desfazer; não implementar antes do backend.
+- **Alternativas consideradas:** Desfazer em vez de confirmar (menos atrito).
+- **Critério de aceite:** Decisões irreversíveis exigem confirmação explícita ou oferecem desfazer.
+- **Tipo de teste necessário:** E2E (futuro).
 - **Estado:** CONFIRMADO

@@ -1,0 +1,243 @@
+[
+ {
+  "id": "J-A1",
+  "desc": "Aluno: abrir pedido de habilitação, ler ajuda, preencher, simular envio (teclado)",
+  "largura": 1440,
+  "concluida": true,
+  "passos": [
+   {
+    "passo": "Ir ao link Abertura de Habilitação",
+    "tabs": 4,
+    "h1": "Pedido de Abertura de Habilitação",
+    "titulo": "GRADIP — Portal do Aluno",
+    "falhou": false,
+    "foco": "A.nav-item «Abertura de Habilitação»",
+    "toast": null
+   },
+   {
+    "passo": "Abrir Ajuda",
+    "tabs": 8,
+    "modal": true,
+    "foco": "BUTTON.icon-btn «Fechar»",
+    "toast": null
+   },
+   {
+    "passo": "Fechar Ajuda com Escape",
+    "modal": false,
+    "foco": "BUTTON.btn «Ajuda»",
+    "toast": null
+   },
+   {
+    "passo": "Preencher 1º campo de texto",
+    "tabs": 7,
+    "foco": "INPUT «Nome Fictício»",
+    "toast": null
+   },
+   {
+    "passo": "Simular envio",
+    "tabs": 8,
+    "erroVisivel": false,
+    "foco": "BUTTON.btn «Simular envio»",
+    "toast": "Prévia concluída: nenhum pedido foi enviado ou registrado."
+   }
+  ]
+ },
+ {
+  "id": "J-A2",
+  "desc": "Aluno: adicionar 3 disciplinas, remover a 2ª, limpar (teclado)",
+  "largura": 1440,
+  "concluida": true,
+  "passos": [
+   {
+    "passo": "Adicionar ×3",
+    "tabs": 28,
+    "focoAposCadaAdicao": [
+     "INPUT «Disciplina 1»",
+     "INPUT «Disciplina 2»",
+     "INPUT «Disciplina 3»"
+    ],
+    "rotulos": [
+     "Disciplina 1 (fictícia)",
+     "Disciplina 2 (fictícia)",
+     "Disciplina 3 (fictícia)"
+    ],
+    "foco": "INPUT «Disciplina 3»",
+    "toast": null
+   },
+   {
+    "passo": "Remover a 2ª",
+    "rotulos": [
+     "Disciplina 1 (fictícia)",
+     "Disciplina 3 (fictícia)"
+    ],
+    "foco": "BODY «Pular para o conteúdo   GRADIPServiço de»",
+    "toast": null
+   },
+   {
+    "passo": "Limpar prévia",
+    "tabs": 5,
+    "confirmacao": false,
+    "linhas": 0,
+    "foco": "BUTTON.btn «Limpar prévia»",
+    "toast": "Campos demonstrativos limpos."
+   }
+  ]
+ },
+ {
+  "id": "J-A3",
+  "desc": "Aluno (390 px): consultar grade, escolher cenário fictício, abrir ficha e voltar (teclado)",
+  "largura": 390,
+  "concluida": true,
+  "passos": [
+   {
+    "passo": "Selecionar 2026/2 (fictício)",
+    "tabs": 13,
+    "foco": "BODY «Pular para o conteúdo   GRADIPServiço de»",
+    "toast": null
+   },
+   {
+    "passo": "Alcançar 1º card de aula",
+    "tabs": 18,
+    "falhou": false,
+    "foco": "BUTTON.gp-aula «Introdução à Pesquisa, Obrigatória, Segu»",
+    "toast": null
+   },
+   {
+    "passo": "Abrir ficha",
+    "modal": true,
+    "foco": "BUTTON.icon-btn «Fechar ficha»",
+    "toast": null
+   },
+   {
+    "passo": "Fechar ficha (Escape)",
+    "modal": false,
+    "foco": "BUTTON.gp-aula «Introdução à Pesquisa, Obrigatória, Segu»",
+    "toast": null
+   }
+  ]
+ },
+ {
+  "id": "J-S1",
+  "desc": "Servidor: abrir categoria, ir a Pessoas, buscar, abrir ficha (teclado)",
+  "largura": 1440,
+  "concluida": true,
+  "passos": [
+   {
+    "passo": "Abrir categoria que contém Pessoas e entrar",
+    "categoria": "Atendimento e solicitações2",
+    "categoriaJaAberta": false,
+    "tabsAteCategoria": 6,
+    "tabsAteLink": 1,
+    "h1": "Comunidade IPUSP — Gerenciador de Pessoas",
+    "foco": "A.nav-item «Pessoas»",
+    "toast": null
+   },
+   {
+    "passo": "Buscar",
+    "tabs": 9,
+    "visiveis": 5,
+    "foco": "INPUT «a»",
+    "toast": null
+   },
+   {
+    "passo": "Abrir 1ª ficha",
+    "tabs": 2,
+    "modal": true,
+    "foco": "BUTTON.icon-btn «Fechar»",
+    "toast": null
+   },
+   {
+    "passo": "Fechar (Escape)",
+    "foco": "BUTTON.text-action «Ana Exemplo»",
+    "toast": null
+   }
+  ]
+ },
+ {
+  "id": "J-S3",
+  "desc": "Servidor: fluxo da grade — docente salva rascunho, envia; conferência pede ajustes/marca revisado; consolidação devolve e marca pronto",
+  "largura": 1440,
+  "concluida": true,
+  "passos": [
+   {
+    "passo": "Salvar rascunho",
+    "foco": "BODY «Pular para o conteúdo   GRADIPServiço de»",
+    "toast": "Rascunho apenas nesta sessão de demonstração — sem gravação."
+   },
+   {
+    "passo": "Enviar",
+    "hash": "#/servidor/fluxo-grade-docente",
+    "foco": "BODY «Pular para o conteúdo   GRADIPServiço de»",
+    "toast": "Encaminhamento simulado em memória — nenhuma secretaria foi notificada."
+   },
+   {
+    "passo": "Ir à conferência",
+    "acoes": [
+     "select-review",
+     "request-changes",
+     "mark-reviewed"
+    ],
+    "foco": "BODY «Pular para o conteúdo   GRADIPServiço de»",
+    "toast": "Encaminhamento simulado em memória — nenhuma secretaria foi notificada."
+   },
+   {
+    "passo": "Pedir ajustes",
+    "foco": "BODY «Pular para o conteúdo   GRADIPServiço de»",
+    "toast": "Pedido de ajustes simulado. Nenhuma mensagem foi enviada."
+   },
+   {
+    "passo": "Marcar revisado",
+    "foco": "BODY «Pular para o conteúdo   GRADIPServiço de»",
+    "toast": "Conferência demonstrativa concluída, sem ratificação institucional."
+   },
+   {
+    "passo": "Ir à consolidação",
+    "acoes": [
+     "select-dept",
+     "return-dept",
+     "ready-dept"
+    ],
+    "foco": "BODY «Pular para o conteúdo   GRADIPServiço de»",
+    "toast": "Conferência demonstrativa concluída, sem ratificação institucional."
+   },
+   {
+    "passo": "Devolver departamento",
+    "confirmacao": false,
+    "foco": "BODY «Pular para o conteúdo   GRADIPServiço de»",
+    "toast": "Devolução simulada em memória; nenhum departamento foi notificado."
+   },
+   {
+    "passo": "Marcar pronto",
+    "confirmacao": false,
+    "foco": "BODY «Pular para o conteúdo   GRADIPServiço de»",
+    "toast": "Marcado como pronto apenas no protótipo. Nada foi lançado no Júpiter."
+   }
+  ]
+ },
+ {
+  "id": "J-S4",
+  "desc": "Servidor: auditoria — buscar, detalhar, executar ação demonstrativa (teclado)",
+  "largura": 1440,
+  "concluida": true,
+  "passos": [
+   {
+    "passo": "Busca",
+    "tabs": 16,
+    "foco": "INPUT «a»",
+    "toast": null
+   },
+   {
+    "passo": "Detalhar 1º",
+    "tabs": 5,
+    "foco": "BODY «Pular para o conteúdo   GRADIPServiço de»",
+    "toast": null
+   },
+   {
+    "passo": "Ação demonstrativa",
+    "confirmacao": false,
+    "foco": "BODY «Pular para o conteúdo   GRADIPServiço de»",
+    "toast": null
+   }
+  ]
+ }
+]

@@ -37,7 +37,7 @@ Resultado: CONFORME · PARCIAL · NÃO CONFORME · INDETERMINADO. "Conforme" val
 | 050 | OBR | TESTADO | NÃO CONFORME | GUX-005 |
 | 051 | OBR | TESTADO | NÃO CONFORME | GUX-005, GUX-007 |
 | 052 | OBR | TESTADO | NÃO CONFORME | GUX-006 (rascunho persistente depende de política — requisito futuro) |
-| 053 | COND | TESTADO (parcial) | PARCIAL | Limpar sem confirmação; decisões de ratificação do fluxo não exercitadas em profundidade — GUX-006 |
+| 053 | COND | TESTADO (parcial) | PARCIAL | Limpar sem confirmação; decisões administrativas simuladas sem confirmação/desfazer — GUX-006, GUX-040 |
 | 054 | OBR | TESTADO | PARCIAL | Mensagens honestas ("nenhum pedido foi enviado"); indicador de natureza dos dados errado — GUX-017 |
 | 055 | COND | TESTADO | NÃO CONFORME (UI) | Duplo envio aceito no fluxo — GUX-007. Idempotência de backend: N/A (sem backend) |
 | 060 | OBR | TESTADO | CONFORME (amostra) | 0 overflow de página em 266 execuções (19 rotas × 7 larguras × 2 temas) |

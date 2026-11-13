@@ -1,0 +1,16 @@
+## https://gradip-plataforma-beta.gradip-usp.workers.dev/ (2026-11-13 10:35 -03)
+HTTP/2 200 
+date: Fri, 13 Nov 2026 13:35:45 GMT
+content-type: text/html
+cf-cache-status: HIT
+cache-control: public, max-age=0, must-revalidate
+server: cloudflare
+
+## https://gradip-servidores-beta.gradip-usp.workers.dev/ (2026-11-13 10:35 -03)
+HTTP/2 200 
+date: Fri, 13 Nov 2026 13:35:45 GMT
+content-type: text/html
+cf-cache-status: HIT
+cache-control: public, max-age=0, must-revalidate
+server: cloudflare
+

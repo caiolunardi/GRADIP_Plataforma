@@ -43,6 +43,7 @@ Ordem: severidade (LUX-112), depois alcance (quantas páginas/jornadas), depois 
 | 37 | GUX-036 | baixa | 3 — acabamento | Estado de filtros e visões da grade não persiste na URL | Recarregar mantém visão. |
 | 38 | GUX-038 | baixa | 3 — acabamento | Código não utilizado (secoesMenu) | Sem exports mortos. |
 | 39 | GUX-039 | baixa | 3 — acabamento | Rolagem suave por script ignora prefers-reduced-motion | Com reduce, rolagem instantânea. |
+| 40 | GUX-040 | baixa | 3 — acabamento | Decisões administrativas simuladas (devolver, marcar pronto, ação da Auditoria) sem confirmação nem desfazer | Decisões irreversíveis exigem confirmação explícita ou oferecem desfazer. |
 
 ## Dependências
 
