@@ -51,7 +51,7 @@ Essa árvore é **fronteira de responsabilidades**, não instrução para criar 
 
 | Contrato | Responsabilidade e invariantes | Origem CFUX |
 |---|---|---|
-| `routeLifecycle` | canonicalizar URL; atualizar título/h1; transição/foco/anúncio, back/forward/scroll, erro coerente com destino | 001, 002, 023, 035 |
+| `routeLifecycle` | canonicalizar URL; atualizar título/h1; transição/foco/anúncio, back/forward/scroll, erro coerente com destino | 001, 003, 022, 035 |
 | `domUpdate` | preservar estado, foco, seleção, scroll em repaint; evitar atualizar formulário sujo sem contrato | 001, 007, 033 |
 | `Dialog` | open/close(reason), id/aria-label, foco inicial e retorno, Tab contido, fundo inerte, scroll lock, sem landmarks duplicados | 002 |
 | `Tabs` | tablist/tab/tabpanel/aria-controls, roving Tab, setas/Home/End, seleção consistente | 004 |

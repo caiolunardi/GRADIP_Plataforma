@@ -17,7 +17,7 @@ Os 36 grupos CFUX estão na [MATRIZ_CRUZADA_CFUX.md](MATRIZ_CRUZADA_CFUX.md). Pr
 | F1-01 | CFUX-013 | catálogo e contrato de primitivas, convenção semântica/atributos | contrato para botão, campo, Dialog, Tabs, ToggleGroup, Toast, TableScroll, EmptyState; exemplos de estados | pelo menos todas as rotas consumidoras C-XX/CMP-XX |
 | F1-02 | CFUX-012 | escape por contexto/entrada segura para templates | fixture com aspas, tags, URL e atributos: nenhum elemento executável criado; não interpolar campos externos crus | Pessoas, Diplomas, Estrutura, Fluxo, Auditoria, Grade |
 | F1-03 | CFUX-001, CFUX-003 | contrato de foco em repaint e navegação SPA | Tab depois de filtros/abas não reinicia no skip link; título e foco mudam por rota; browser Back coerente | Grade, Auditoria, gerenciadores, quatro etapas |
-| F1-04 | CFUX-035, CFUX-019 | error boundary/instalação determinística e rastreabilidade de build | erro induzido mostra estado coerente; build repetível via lockfile, SHA por portal | shell, dois builds |
+| F1-04 | CFUX-035, CFUX-018 | error boundary/instalação determinística e rastreabilidade de build | erro induzido mostra estado coerente; build repetível via lockfile, SHA por portal | shell, dois builds |
 | F1-05 | CFUX-013 | testes automatizados mínimos + execução em PR | unit/DOM, teclado/axe por primitive, regressão de fontes e CI com falha real | todo frontend |
 | F1-06 | CFUX-015, CFUX-014 | normas de promoção de dados e cabeçalhos HTTP | política aprovada; CSP/headers medidos de forma compatível com assets estáticos e novos APIs quando existirem | beta aluno/servidor; nenhum OAuth/D1 criado |
 
