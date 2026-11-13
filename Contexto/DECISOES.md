@@ -50,3 +50,11 @@ Decisão do responsável: não implementar autenticação na etapa atual de prot
 
 ## D-017 — Adoção metodológica da Norma Frontend/UX (13/11/2026)
 **Ratificação expressa** da norma [LUX no Lunaris DEV](https://github.com/caiolunardi/Context/blob/main/lunaris-dev/v1/FRONTEND_UX_STANDARD.md), DEC-003. Ordem deliberada: regras de construção e contratos → auditoria de componentes reutilizáveis → auditoria das páginas → auditoria das jornadas. Sem implantação obrigatória de framework, sem reescrita imediata nem certificação retroativa do frontend GRADIP.
+
+## D-018 — Autorização humana para P1 Frontend/UX (13/11/2026)
+
+Após a entrega do parecer consolidado P0 (PR #4, em rascunho), o responsável afirmou: “Podemos prosseguir para P1”. Escopo aprovado: **fundação da arquitetura frontend** com Vite/JS/CSS preservados, contratos de componentes, renderização segura, foco, estado, navegação, tratamentos de UI, testes e governança. Usar branch/PR próprios, preservar os dois portais e não iniciar P2/P3, backend, banco, migrar framework ou alterar a norma ratificada sem nova decisão. **Permissão para trabalhar não é autorização para merge/deploy.** 
+
+## D-019 — Manutenção dos dados docentes da prévia durante P1 (13/11/2026)
+
+O responsável informou que os dados de docentes presentes na Grade 2027/1 já são públicos na internet e não considera necessária a remoção, aprovando continuidade de P1 sem alterações nesse conteúdo. O repositório privado do GitHub e os endereços públicos dos Workers são superfícies distintas. **Nenhum arquivo de snapshot da Grade foi alterado nesta P1.** A natureza não oficial do cenário de 2027/1 continua explicitada no frontend e na documentação.

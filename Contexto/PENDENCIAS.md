@@ -1,5 +1,22 @@
 # Pendências — GRADIP Plataforma
 
+## Pendências atuais da P1 de Frontend/UX — branch sem merge (13/11/2026)
+
+- [x] Registrar implementação P1 em branch própria, sem alterar Cloudflare/Apps Script/D1.
+- [x] Formalizar contratos de estado/rota/foco/render seguro/feedback e limites de CSS (docs/frontend-p1).
+- [x] Criar suíte Node de contratos e smoke (12 casos) e scripts em package.json, sem alterar dependências.
+- [x] Executar smoke de funções em JS isolado: 20/20 rotas, escape sintético em Pessoas/Workflow, título/estado/guard.
+- [ ] Executar **`npm test` em checkout real** e guardar log + versão Node.
+- [ ] Executar **`npm run build:aluno`**, **`npm run build:servidores`**, **`npm run build:laboratorio`** e guardar logs.
+- [ ] Reexecutar Playwright/axe e teclado das rotas prioritárias contra a branch P1, comparar baseline e observar regressão visual nos dois temas.
+- [ ] Definir instalação determinística e lockfile real, sem inventar hashes, se aprovado no gate de merge.
+- [ ] Revisar PR P1 em rascunho e registrar aceite humano; **não fazer merge ou deploy automaticamente**.
+- [ ] P2 após autorização separada: Dialog, Tabs/ToggleGroup, Field, TableScroll, Toast, EmptyState e contraste.
+- [ ] Backend, APIs, OAuth e arquitetura D1 pertencem à frente independente de dados.
+
+> Os itens históricos abaixo não se tornam automaticamente tarefas P1, mesmo quando descrevem priorizações antigas de UX ou banco.
+
+
 ## Próximas ações vigentes — corte 13/11/2026
 
 - [ ] Elaborar **receitas de construção de software frontend**, contratos e critérios de aceite derivados da norma LUX ratificada no método; sem auditar/corrigir componentes ainda.
