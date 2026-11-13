@@ -76,3 +76,13 @@ O responsável informou que seus testes da P2 estavam “tudo perfeito” e **au
 ## D-024 — Mandato de adequação das páginas P3 (13/11/2026)
 
 O responsável autorizou prosseguir para a P3 após a P2 ter sido publicada nos dois Workers. P3 é uma revisão de hierarquia/conteúdo, buscas em datasets demonstrativos e responsividade, em branch/PR separados, sem reescrever arquitetura ou dados acadêmicos. A P3 não deve alterar algoritmos, banco, Cloudflare, Apps Scripts, norma universal do Context, nem fazer merge/deploy sem nova aprovação. A identidade visual atual (glow/gradientes da Grade/Auditoria) permanece intacta até decisão específica, e nenhuma otimização de bundles/repaint será feita sem benchmark.
+
+## D-025 — Implementação proposta do Design System V3 na P3.5 (13/11/2026)
+
+**Origem da autoridade:** responsável autorizou P3.5 após relatar a P3 testada em localhost nos dois portais, exigindo reforma visual caprichada. Este é o mandato para implementar proposta e colher prova/aceite, não para merge/deploy.
+
+**Direção:** GRADIP V3 "Clareza Institucional" como **design system local**, preservando logos USP/IPUSP, `--gradip-*`, temas Sistema/Claro/Escuro e contratos JS de P1–P3. Quatro folhas V3 aditivas e um atributo opt-in no shell, com arquétipos por tarefa e laboratório isolado para revisão humana; sem nova dependência.
+
+**Trade-off:** evita uma reescrita simultânea da cascata histórica; oferece rollback visual simples, mas não encerra a dívida de CSS sem screenshot e prova. Efeitos decorativos mais fortes são reduzidos na proposta V3 nos módulos administrativos; categorias semânticas da Grade permanecem.
+
+**Governança:** PR P3.5 deve iniciar sobre a branch P3 (#7), ainda não mergeada. P3 → P3.5 exige ordem explícita e autorizações de integração/publicação. Sem edição do método LUX no Context, de backend ou do banco. Ver `docs/frontend-p35/ADR_V3.md` e `GATES_QA_E_ROLLBACK.md`.

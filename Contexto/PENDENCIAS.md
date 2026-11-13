@@ -1,5 +1,25 @@
 # Pendências — GRADIP Plataforma
 
+## P3.5 — Gate de decisão da reformulação visual V3 (13/11/2026)
+
+- [x] Conferir norma LUX ratificada e design system legado antes de desenhar.
+- [x] Criar branch P3.5 **empilhada na P3**, sem alteração na main/Workers.
+- [x] Definir tese estética "Clareza Institucional", tokens, contrato de componentes e arquétipos para as 20 rotas.
+- [x] Implementar 4 folhas V3 e opt-in no shell; preservar JS de negócio, temas e marcas.
+- [x] Criar laboratório V3 isolado e interativo no Vite, com dados 100% fictícios.
+- [x] Criar 16 testes V3; 16/16 verificações isoladas PASS (não Node real); 20/20 rotas renderizadas em V8.
+- [x] Documentar tokens, contrastes calculados, componentes, 20 rotas, ADR e rollback.
+- [ ] Registrar PR P3.5 em draft **baseado na branch P3**, não na main enquanto P3 estiver draft.
+- [ ] `npm test` no checkout V3: **68 testes declarados**, 0 falhas.
+- [ ] Builds Vite Aluno, Servidores e Laboratório, com comparação de bundles.
+- [ ] Abrir `/design-lab.html`, avaliar claro/escuro/Sistema, desktop e mobile, verificar resposta de controles.
+- [ ] Conferir os dois portais reais em 320/360/390/480/768/1024/1440, zoom 200/400 e conteúdo longo.
+- [ ] Regressão funcional das etapas anteriores: navegação, Dialog, Tabs, formulário/DirtyGuard, filtros, Grade e Auditoria.
+- [ ] Medir CSS computado, foco, contraste e testar com axe/leitor de tela quando disponíveis; sem alegar WCAG homologada.
+- [ ] **Não fazer merge/deploy P3.5 antes do aceite humano e da integração coordenada do PR #7 da P3.**
+- [ ] CFUX-036 (higiene da cascata), CFUX-017/033 (performance), CSP e backend permanecem em rodadas separadas.
+
+
 ## P3 — Gates para avaliação (13/11/2026)
 
 - [x] Criar branch P3 sobre a `main` após P2, sem mexer em produção.
