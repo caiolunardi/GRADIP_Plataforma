@@ -28,6 +28,23 @@
  overflow-x:auto;
  overscroll-behavior-x:contain;
 }
+/* P4-F04 (320px): a regra legada em <=1150px usa "1fr" no grid
+ * .aud-columns. Em CSS Grid, 1fr mantém mínimo automático (min-content);
+ * a tabela de 670px reabre o track, apesar do overflow no wrapper.
+ * minmax(0,1fr) permite que a coluna encolha e delega o scroll à tabela.
+ * A versão desktop continua com suas duas colunas originais. */
+@media (max-width:1150px){
+ .app-shell[data-design-system="v3"] .aud-columns{
+  grid-template-columns:minmax(0,1fr);
+ }
+}
+/* O painel lateral torna-se uma coluna no breakpoint menor. Não permitir
+ * que textos/descrições elevem novamente o mínimo intrínseco do track. */
+@media (max-width:650px){
+ .app-shell[data-design-system="v3"] .aud-side{
+  grid-template-columns:minmax(0,1fr);
+ }
+}
 
 /* Auditoria: o status de restrição perde contraste AA no tema claro.
  * Mantemos a cor contextual (âmbar), mas escurecemos só o texto. */

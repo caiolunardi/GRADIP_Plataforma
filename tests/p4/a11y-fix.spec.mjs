@@ -34,17 +34,35 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
   await expect(page.locator(".gp-mapa-scroll")).toBeVisible();
   await assertAxe(page);
  });
- test("P4-F04 Auditoria light 320px: rolagem pertence à tabela",async({page})=>{
-  await page.setViewportSize({width:320,height:860});
-  await openRoute(page,"servidor","auditoria");await useTheme(page,"light");
-  const d=await horizontalOverflow(page);
-  expect(Math.max(d.documentWidth,d.bodyWidth)-d.viewportWidth).toBeLessThanOrEqual(2);
-  const scroll=page.locator(".aud-table-wrap");
-  const dim=await scroll.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
-  expect(dim.scroll).toBeGreaterThan(dim.width);
-  await scroll.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
-  expect(await scroll.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
-  await assertAxe(page);
+ test("P4-F04 Auditoria 320px/light e 480px/dark: scroll interno, não global",async({page},testInfo)=>{
+  for(const {width,theme} of [{width:320,theme:"light"},{width:480,theme:"dark"}]){
+   await page.setViewportSize({width,height:860});
+   await openRoute(page,"servidor","auditoria");await useTheme(page,theme);
+   const d=await horizontalOverflow(page);
+   const excess=Math.max(d.documentWidth,d.bodyWidth)-d.viewportWidth;
+   if(excess>2){
+    // Diagnóstico informativo, sem suprimir ou flexibilizar o gate.
+    const offenders=await page.evaluate(()=>[...document.querySelectorAll("body *")]
+     .filter(el=>el.getClientRects().length&&getComputedStyle(el).position!=="fixed")
+     .map(el=>({el,rect:el.getBoundingClientRect()}))
+     .filter(({rect})=>rect.right>document.documentElement.clientWidth+2)
+     .sort((a,b)=>b.rect.right-a.rect.right).slice(0,16)
+     .map(({el,rect})=>({tag:el.tagName,classes:String(el.className||"").slice(0,120),
+      right:Math.round(rect.right),width:Math.round(rect.width),
+      scrollWidth:el.scrollWidth,clientWidth:el.clientWidth})));
+    await testInfo.attach(`auditoria-overflow-${width}-${theme}.json`,{
+     body:JSON.stringify({d,excess,offenders},null,2),
+     contentType:"application/json"
+    });
+   }
+   expect(excess,`Overflow da Auditoria em ${width}px / ${theme}`).toBeLessThanOrEqual(2);
+   const scroll=page.locator(".aud-table-wrap");
+   const dim=await scroll.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
+   expect(dim.scroll,`Tabela precisa de scroll local em ${width}px`).toBeGreaterThan(dim.width);
+   await scroll.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+   expect(await scroll.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+   await assertAxe(page);
+  }
  });
  test("P4-F05 Fluxo colaborativo 320px/light: miniaturas legíveis no axe",async({page})=>{
   await page.setViewportSize({width:320,height:860});

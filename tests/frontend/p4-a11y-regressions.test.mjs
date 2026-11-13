@@ -35,6 +35,10 @@ test("P4-RN03 Auditoria: grid minmax(0,1fr) e tabela com overflow interno",()=>{
  assert.match(s,/\.aud-screen\{\s*min-width:0;\s*grid-template-columns:minmax\(0,1fr\)/);
  assert.match(s,/\.aud-main\{\s*min-width:0;\s*grid-template-columns:minmax\(0,1fr\)/);
  assert.match(s,/\.aud-table-wrap\{[\s\S]*?width:100%;[\s\S]*?overflow-x:auto/);
+ // Confirmar que o breakpoint inferior não reintroduz o mínimo automático
+ // de grid-template-columns:1fr do CSS legado.
+ assert.match(s,/@media\s*\(max-width:1150px\)\{[\s\S]*?\.aud-columns\{\s*grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(s,/@media\s*\(max-width:650px\)\{[\s\S]*?\.aud-side\{\s*grid-template-columns:minmax\(0,1fr\)/);
 });
 test("P4-RN04 correções de contraste são específicas aos temas",()=>{
  const s=css();
