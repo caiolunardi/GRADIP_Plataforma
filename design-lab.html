@@ -109,8 +109,8 @@
    <div class="notice notice-warning"><strong>Exemplo exclusivamente visual.</strong> Não digite informações pessoais reais. Nenhum dado é transmitido.</div>
    <form id="lab-form" novalidate>
     <div class="field-grid">
-     <div class="field"><label for="lab-name">Nome fictício *</label><input id="lab-name" name="name" type="text" autocomplete="off" placeholder="Ex.: Pessoa Exemplo" required aria-describedby="lab-name-hint"><small class="field-hint" id="lab-name-hint">Use apenas valores inventados.</small></div>
-     <div class="field"><label for="lab-kind">Tipo de solicitação *</label><select id="lab-kind" required><option value="">Selecione o tipo</option><option>Consulta demonstrativa</option><option>Pedido fictício</option></select><small class="field-hint">Exemplo sem efeito acadêmico.</small></div>
+     <div class="field"><label for="lab-name">Nome fictício *</label><input id="lab-name" name="name" type="text" autocomplete="off" placeholder="Ex.: Pessoa Exemplo"  required aria-describedby="lab-name-hint lab-name-error"><small class="field-hint" id="lab-name-hint">Use apenas valores inventados.</small><small class="field-error" role="alert" id="lab-name-error" hidden>Preencha um nome fictício.</small></div>
+     <div class="field"><label for="lab-kind">Tipo de solicitação *</label><select id="lab-kind" required aria-describedby="lab-kind-hint lab-kind-error"><option value="">Selecione o tipo</option><option>Consulta demonstrativa</option><option>Pedido fictício</option></select><small id="lab-kind-hint" class="field-hint">Exemplo sem efeito acadêmico.</small><small class="field-error" role="alert" id="lab-kind-error" hidden>Selecione um procedimento de exemplo.</small></div>
      <div class="field" style="grid-column:1/-1"><label for="lab-note">Observações ilustrativas</label><textarea id="lab-note" placeholder="Exemplo de texto que cabe em várias linhas"></textarea></div>
     </div>
     <div class="form-footer" style="margin-top:20px">
@@ -187,14 +187,39 @@
   const feedback=document.getElementById("lab-form-feedback");
   const name=document.getElementById("lab-name"),kind=document.getElementById("lab-kind");
   const invalid=[name,kind].filter(el=>!el.checkValidity());
-  for(const el of [name,kind]){if(invalid.includes(el))el.setAttribute("aria-invalid","true");else el.removeAttribute("aria-invalid");}
+  for(const el of [name,kind]){
+   const bad=invalid.includes(el),error=document.getElementById(el.id+"-error");
+   if(bad)el.setAttribute("aria-invalid","true");else el.removeAttribute("aria-invalid");
+   if(error)error.hidden=!bad;
+  }
   feedback.hidden=false;
   feedback.textContent=invalid.length?"Preencha os campos de exemplo destacados. Nenhum dado é enviado.":"Aparência validada neste laboratório. Nenhum pedido foi enviado.";
   invalid[0]?.focus();
  });
+ for(const id of ["lab-name","lab-kind"]){
+  const field=document.getElementById(id);
+  const clearError=()=>{
+   if(!field.checkValidity())return;
+   field.removeAttribute("aria-invalid");
+   document.getElementById(id+"-error").hidden=true;
+  };
+  field.addEventListener("input",clearError);
+  field.addEventListener("change",clearError);
+ }
+ for(const link of document.querySelectorAll('.sidebar-nav a[href^="#"]')){
+  link.addEventListener("click",()=>{
+   for(const item of document.querySelectorAll('.sidebar-nav a[aria-current="page"]')){
+    item.removeAttribute("aria-current");
+    item.classList.remove("active");
+   }
+   link.setAttribute("aria-current","page");
+   link.classList.add("active");
+  });
+ }
  document.getElementById("lab-form").addEventListener("reset",()=>{
   const feedback=document.getElementById("lab-form-feedback");feedback.hidden=true;
   for(const el of document.querySelectorAll("#lab-form [aria-invalid]"))el.removeAttribute("aria-invalid");
+  for(const error of document.querySelectorAll("#lab-form .field-error"))error.hidden=true;
  });
 })();
 </script>
