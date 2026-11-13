@@ -72,3 +72,7 @@ Na mensagem seguinte, o responsável autorizou “podemos ir para P2”, permiti
 ## D-022 — Merge P2 aprovado e deploy dos Workers autorizado (13/11/2026)
 
 O responsável informou que seus testes da P2 estavam “tudo perfeito” e **autorizou merge e deploy**. PR #6 foi efetivamente integrado à `main` com SHA `80018b64e2d86b6b44f14e40468ddbe25b426da7`, confirmação GitHub `merged=true`. **A publicação dos Workers ainda não ocorreu nesta sessão**, pois a conta Cloudflare está acessível somente pela estação autenticada com Wrangler, não por ferramenta conectada nesta conversa. Registrar os dois deploys separadamente após execução humana. Essa autorização não abrange P3, schema de banco, autenticação nem Apps Script.
+
+## D-024 — Mandato de adequação das páginas P3 (13/11/2026)
+
+O responsável autorizou prosseguir para a P3 após a P2 ter sido publicada nos dois Workers. P3 é uma revisão de hierarquia/conteúdo, buscas em datasets demonstrativos e responsividade, em branch/PR separados, sem reescrever arquitetura ou dados acadêmicos. A P3 não deve alterar algoritmos, banco, Cloudflare, Apps Scripts, norma universal do Context, nem fazer merge/deploy sem nova aprovação. A identidade visual atual (glow/gradientes da Grade/Auditoria) permanece intacta até decisão específica, e nenhuma otimização de bundles/repaint será feita sem benchmark.

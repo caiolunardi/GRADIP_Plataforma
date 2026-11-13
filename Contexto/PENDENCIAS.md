@@ -1,5 +1,20 @@
 # Pendências — GRADIP Plataforma
 
+## P3 — Gates para avaliação (13/11/2026)
+
+- [x] Criar branch P3 sobre a `main` após P2, sem mexer em produção.
+- [x] Reabrir as 20 rotas em inventário e documentar o escopo por público.
+- [x] Implantar filtros locais de Pessoas, Gerenciadores, Estrutura e Painel dos Servidores; zero resultados explícitos.
+- [x] Adequar títulos, Grade/Agenda, responsividade padrão, fonte dinâmica, URL inválida, ícones e favicon.
+- [x] Versionar 16 testes P3 e documentação CFUX/LUX; prova V8 de 15/15 testes de função e 20/20 rotas; asset conferido separadamente.
+- [ ] Executar `npm test` real no PC em branch P3: **52 testes declarados**, zero falhas.
+- [ ] Executar os três builds Vite: Aluno, Servidores e Laboratório.
+- [ ] Validar pesquisa facetada/zero, Grade em resize, chip de fonte, header, ícones e fallback de rota no browser.
+- [ ] Regressão de P1/P2: modal/teclado/abas/form/dirty guard/toast e 320/390/zoom 200/400.
+- [ ] Revisar PR P3 e obter **autorização explícita** para merge e publicação. Nenhum deploy nesta rodada.
+- [ ] Manter decisões CFUX-027, CFUX-017/033, headers CSP e testes P4 fora de escopo sem provas específicas.
+
+
 ## P2 — Pendências prioritárias de UX (13/11/2026)
 
 - [x] Confirmar versões dos dois Workers da P1 a partir da saída Wrangler enviada pelo responsável; P2 **não publicada**.
