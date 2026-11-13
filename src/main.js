@@ -13,6 +13,8 @@ import "./design/v3-tokens.css";
 import "./design/v3-shell.css";
 import "./design/v3-components.css";
 import "./design/v3-pages.css";
+// P4 — correções de acessibilidade rastreáveis, sem alterar a paleta da V3.
+import "./design/a11y-p4.css";
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import { resolveRoute } from "./modules/routes.js";
 import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";

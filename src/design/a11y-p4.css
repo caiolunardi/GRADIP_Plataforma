@@ -1,0 +1,48 @@
+/*
+ * GRADIP P4 — remediação pontual por evidência Playwright + axe.
+ * Versão inicial de teste: 80/80 Node, 3/3 Vite, 13/13 smoke;
+ * 67 FAIL em 280 scans por quatro padrões (grade, auditoria, workflow).
+ *
+ * Não altera tokens institucionais globais, dados acadêmicos ou algoritmos.
+ * A integração depende de 280 testes de navegador no checkout P4.
+ */
+
+/* Auditoria: o grid implícito auto dimensionava a página pelo min-width da
+ * tabela (670px) em viewports 320–480px. O scroll deve pertencer à tabela,
+ * nunca ao body da SPA. */
+.app-shell[data-design-system="v3"] .aud-screen{
+ min-width:0;
+ grid-template-columns:minmax(0,1fr);
+}
+.app-shell[data-design-system="v3"] .aud-columns{
+ min-width:0;
+}
+.app-shell[data-design-system="v3"] .aud-main{
+ min-width:0;
+ grid-template-columns:minmax(0,1fr);
+}
+.app-shell[data-design-system="v3"] .aud-table-wrap{
+ min-width:0;
+ max-width:100%;
+ width:100%;
+ overflow-x:auto;
+ overscroll-behavior-x:contain;
+}
+
+/* Auditoria: o status de restrição perde contraste AA no tema claro.
+ * Mantemos a cor contextual (âmbar), mas escurecemos só o texto. */
+:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .aud-status.aud-deny{
+ color:#704000;
+}
+
+/* Grade: rótulos da natureza e unidade muito escuros sobre o badge/papel
+ * escuro; preserva bordas, cores de categoria e fundo da V3. */
+:root[data-theme="dark"] .app-shell[data-design-system="v3"] .gp-aula.gp-obrigatoria :is(.gp-aula-natureza,.gp-aula-aba){color:#9ce9bf}
+:root[data-theme="dark"] .app-shell[data-design-system="v3"] .gp-aula.gp-eletiva :is(.gp-aula-natureza,.gp-aula-aba){color:#a6cfff}
+:root[data-theme="dark"] .app-shell[data-design-system="v3"] .gp-aula.gp-livre :is(.gp-aula-natureza,.gp-aula-aba){color:#ffd1ea}
+
+/* Fluxo da Grade: miniaturas 8–9px em fundo claro precisam de contraste
+ * 4.5:1; corrige apenas o texto, sem alterar status, cor de borda ou fundo. */
+:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-mini-lesson.wf-obrigatoria{color:#095f3a}
+:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-mini-lesson.wf-eletiva{color:#185799}
+:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-mini-lesson.wf-livre{color:#8e276b}
