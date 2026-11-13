@@ -33,6 +33,7 @@ if(data){
  const matrix=rows.filter(r=>r.title.includes("[P4-M]"));
  const smoke=rows.filter(r=>/^P4-S\d+/.test(r.title));
  const perf=rows.filter(r=>/^P4-P\d+/.test(r.title));
+ const fix=rows.filter(r=>/^P4-F\d+/.test(r.title));
  const tally=status=>rows.filter(r=>r.status===status).length;
  const failed=rows.filter(r=>r.status!=="passed");
  const lines=[
@@ -50,7 +51,8 @@ if(data){
  "| Matriz 19 rotas × 7 larguras × 2 temas (+ axe) | "+matrix.length+" | 266 |",
  "| Jornadas sintéticas | "+smoke.length+" | >= 13 |",
  "| Benchmark DOM sintético | "+perf.length+" | 1 |",
- "| Total | "+rows.length+" | >= 280 |",
+ "| Regressões direcionadas P4-F01–F05 | "+fix.length+" | 5 |",
+ "| Total | "+rows.length+" | 285 |",
  "",
  "## Resultados",
  "",
@@ -75,7 +77,7 @@ if(data){
  "",
  "## Parecer automático",
  "",
- matrix.length===266&&failed.length===0&&rows.length>=280?
+ matrix.length===266&&smoke.length===13&&perf.length===1&&fix.length===5&&failed.length===0&&rows.length===285?
  "**BATERIA AUTOMÁTICA CONCLUÍDA SEM FALHAS NO ARQUIVO LOCAL**. Não equivale a homologação P4 integral.":
  "**BATERIA INCOMPLETA OU COM FALHAS. Não homologar P4; analisar anexos/screenshot locais e corrigir em PR.**",
  ""
