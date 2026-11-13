@@ -1,5 +1,8 @@
 # GRADIP Design System V3 — Clareza Institucional
 
+**Atualização de consolidação (13/11/2026):** P3 via PR #7 e P3.5 via PR #8 foram integradas em sequência à `main` após aceite humano. Merge commits `ffa92d26` (P3) e `c2637c70` (P3.5). **V3 ainda não publicada na Cloudflare**. As referências abaixo a draft/branch são históricas. Testes Node (68) e builds Vite 3/3 sobre a `main` final continuam pendentes de log real; não declarar conformidade WCAG.
+
+
 **PR:** [#8 — P3.5 Design System V3](https://github.com/caiolunardi/GRADIP_Plataforma/pull/8), **draft empilhado sobre o PR #7 da P3**.
 
 **Versão:** V3.0.0-rc1 · **Rodada:** P3.5 / 13-11-2026 · **Estado:** PROPOSTA IMPLEMENTADA EM BRANCH PARA AVALIAÇÃO; NÃO HOMOLOGADA OU PUBLICADA.

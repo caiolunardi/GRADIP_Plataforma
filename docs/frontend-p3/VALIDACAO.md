@@ -1,5 +1,8 @@
 # P3 — Evidências, limites e aceite
 
+**Atualização 13/11/2026:** PR #7 da P3 foi mergeado (`ffa92d26`), seguido pela P3.5 PR #8 (`c2637c70`), com autorização do responsável para consolidação. A prova humana da P3 em Aluno/Servidores no localhost foi relatada. Os apontamentos anteriores de PR aberto refletem um estágio anterior; `npm test`, builds finais e homologação de acessibilidade continuam sem log formal. Nenhum deploy da P3/V3 ocorreu nesta operação.
+
+
 ## Evidência realizada nesta sessão
 
 1. HEAD da baseline confirmado em main: a60c0b0dbbc8ee9a0f5bb22e2d7063c101c20ee8.

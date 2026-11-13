@@ -1,5 +1,19 @@
 # Pendências — GRADIP Plataforma
 
+## Gate vigente de publicação V3 após consolidação (13/11/2026)
+
+- [x] PR #7 (P3) merged na main: `ffa92d26`.
+- [x] PR #8 (P3.5) merged na main: `c2637c70`.
+- [x] Responsável aprovou visualmente o pacote V3 e autorizou consolidação no GitHub.
+- [ ] `npm test` REAL sobre a `main` final: 68 casos declarados e zero falhas.
+- [ ] Build Vite 3/3 sobre `main` final: aluno, servidores e laboratório.
+- [ ] Smoke de usuário em `main` após integração: Aluno/Servidores, laboratório, temas, responsividade, campos, abas, modal, Grade e Auditoria.
+- [ ] Homologação P4 ainda aberta: teclado, zoom 200/400, axe e tecnologia assistiva quando disponível.
+- [ ] Publicação V3 **não realizada**: autorizar/confirmar operação Cloudflare separada e coletar IDs dos dois Workers.
+- [ ] Registrar versões e teste pós-deploy dos dois portais; manter versão P2 até lá.
+- [ ] Não alterar arquitetura de banco, Apps Script, schema ou norma LUX ao encerrar esta rodada.
+
+
 ## P3.5 — Gate de decisão da reformulação visual V3 (13/11/2026)
 
 - [x] Conferir norma LUX ratificada e design system legado antes de desenhar.
@@ -16,7 +30,7 @@
 - [ ] Conferir os dois portais reais em 320/360/390/480/768/1024/1440, zoom 200/400 e conteúdo longo.
 - [ ] Regressão funcional das etapas anteriores: navegação, Dialog, Tabs, formulário/DirtyGuard, filtros, Grade e Auditoria.
 - [ ] Medir CSS computado, foco, contraste e testar com axe/leitor de tela quando disponíveis; sem alegar WCAG homologada.
-- [ ] **Não fazer merge/deploy P3.5 antes do aceite humano e da integração coordenada do PR #7 da P3.**
+- [x] **P3 e P3.5 consolidadas na main com aceite humano:** PR #7 `ffa92d26`; PR #8 `c2637c70`. **Não publicada V3 na Cloudflare.**
 - [ ] CFUX-036 (higiene da cascata), CFUX-017/033 (performance), CSP e backend permanecem em rodadas separadas.
 
 
@@ -32,7 +46,7 @@
 - [ ] Validar pesquisa facetada/zero, Grade em resize, chip de fonte, header, ícones e fallback de rota no browser.
 - [ ] Regressão de P1/P2: modal/teclado/abas/form/dirty guard/toast e 320/390/zoom 200/400.
 - [x] Abrir PR #7 da P3 em rascunho, sem merge ou deploy.
-- [ ] Revisar PR P3 e obter **autorização explícita** para merge e publicação. Nenhum deploy nesta rodada.
+- [x] **PR #7 mergeado após autorização do responsável:** `ffa92d26` (13/11/2026). Publicação não executada.
 - [ ] Manter decisões CFUX-027, CFUX-017/033, headers CSP e testes P4 fora de escopo sem provas específicas.
 
 

@@ -1,5 +1,18 @@
 # Estado atual — GRADIP Plataforma
 
+## Situação consolidada — P3 e P3.5 integradas à main (13/11/2026)
+
+**Prevalece sobre os registros históricos abaixo.** O responsável aprovou visualmente a P3.5, relatou suavidade/responsividade em testes locais e pediu expressamente: “bora consolidar”. As etapas foram integradas **na ordem P3 → P3.5**, sem publicar novo Worker.
+
+- **P3:** PR #7 merged=true, merge commit `ffa92d26eaf142c3833f9412894afd082ab16942`, 13/11/2026.
+- **P3.5 / Design System V3 “Clareza Institucional”:** PR #8 retargeteado da branch P3 para a main após o PR #7; merged=true, merge commit `c2637c7028b90c4244a99cf9a4c7d866de4c6347`.
+- **Fonte de verdade:** agora `main` contém P3 + P3.5; PR #7 e #8 estão fechados por merge, não são mais drafts. O pacote visual inclui tokens, shell, componentes e arquétipos da V3, laboratório em `design-lab.html` e testes versionados.
+- **Evidências:** comparação GitHub sem conflitos, 20/20 rotas recompostas em ensaio isolado; 16/16 contratos V3 no V8 isolado; relato humano positivo de uso em localhost. **Ainda SEM LOG dos 68 testes em Node, dos três builds Vite após merge, de axe/Playwright ou de testes assistivos. Não declarar homologação automática ou certificação WCAG.**
+- **Cloudflare:** nenhum deploy efetuado nesta consolidação. Últimas versões comprovadas são **P2**: Portal do Aluno `ea77deca-cba5-4e72-b7aa-c1ed70f2d5df`; Portal dos Servidores `0ff61684-8eeb-4c52-892b-791c5050db59`, informadas por log Wrangler anterior.
+- **Próximo gate de release:** checkout `main`; executar `npm test` (68 declarados), `npm run build:aluno`, `npm run build:servidores`, `npm run build:laboratorio`; validar os dois portais e o laboratório em navegador. Publicar cada Worker somente após conferência/anuência operacional. Não tocar dados acadêmicos, backend, normas Context/LUX ou Apps Script.
+- **Notas de proveniência:** a autorização foi de **consolidação no GitHub**, não de deploy ou de encerramento do gate P4; o usuário não enviou resultados de Node/Vite no presente turno.
+
+
 ## PR #8 — Design System V3 aberto em draft (13/11/2026)
 
 - **PR de revisão:** https://github.com/caiolunardi/GRADIP_Plataforma/pull/8.

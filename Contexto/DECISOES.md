@@ -86,3 +86,9 @@ O responsável autorizou prosseguir para a P3 após a P2 ter sido publicada nos 
 **Trade-off:** evita uma reescrita simultânea da cascata histórica; oferece rollback visual simples, mas não encerra a dívida de CSS sem screenshot e prova. Efeitos decorativos mais fortes são reduzidos na proposta V3 nos módulos administrativos; categorias semânticas da Grade permanecem.
 
 **Governança:** PR P3.5 deve iniciar sobre a branch P3 (#7), ainda não mergeada. P3 → P3.5 exige ordem explícita e autorizações de integração/publicação. Sem edição do método LUX no Context, de backend ou do banco. Ver `docs/frontend-p35/ADR_V3.md` e `GATES_QA_E_ROLLBACK.md`.
+
+## D-026 — Consolidação aprovada da P3 e P3.5 na main, sem deploy (13/11/2026)
+
+O responsável aprovou expressamente a consolidação após relatar êxito visual e responsivo do GRADIP V3 em localhost. A integração ocorreu em ordem: PR #7 P3 → `main@ffa92d26eaf142c3833f9412894afd082ab16942` e depois PR #8 P3.5 (retargeteado para a main) → `main@c2637c7028b90c4244a99cf9a4c7d866de4c6347`, ambos confirmados pelo GitHub como `merged=true`.
+
+O mandato autoriza **merge**, não deploy. O V3 está **versionado na main mas não foi publicado**. O aceite estético do responsável não substitui a execução de `npm test` (68 declarados), três builds, avaliação P4, captura de versões Cloudflare e smoke pós-deploy. A P2 continua última versão pública documentada. Preservar histórico dos dois PRs, contratos de P1/P2, algoritmos da Grade e independência do projeto do banco.

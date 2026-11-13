@@ -1,5 +1,8 @@
 # P3.5 — Gates de qualidade, teste visual, integração e rollback
 
+**Status atualizado em 13/11/2026:** integração de P3 (#7) e P3.5 (#8) à `main` confirmada, após aprovação visual. Gate G3 de integração GitHub concluído; **gate G1 (68 Node + 3 builds), gate G2 (QA completo) e publicação Cloudflare ainda não comprovados/executados**. Os passos abaixo sobre branch e merge são históricos; para a próxima prova usar `git switch main` e `git pull --ff-only origin main`.
+
+
 **Situação:** não homologada. Implementação visual em branch empilhada na P3. Os Workers públicos continuam com P2, a menos que novo log demonstre atualização posterior.
 
 ## Gate G0 — escopo, base e segurança
