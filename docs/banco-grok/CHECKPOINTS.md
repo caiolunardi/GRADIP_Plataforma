@@ -33,3 +33,13 @@ Branch: `grok/arquitetura-banco-independente` (criada a partir de `main` @ `5827
 - **Testes executados:** nenhum (fase documental).
 - **Riscos conhecidos:** 15 regras dependem de decisão do responsável; estados de 4 tipos sem código.
 - **Próxima ação exata:** Fase 4 — `D_MODELO_CONCEITUAL_LOGICO.md` (entidades, relacionamentos, invariantes, ciclo de vida).
+
+## CP-04 — Fase 4: Modelo conceitual/lógico e arquitetura (13/11/2026)
+
+- **Commits analisados:** legado `a08959c`; alvo `5827c1a`.
+- **Arquivos produzidos:** `D_MODELO_CONCEITUAL_LOGICO.md` (14 domínios, entidades, ER mermaid do núcleo, 14 invariantes, ciclos de vida); `C_ARQUITETURA.md` (camadas do Worker, unidade atômica, padrão de escrita com asserção, auditoria síncrona + selagem assíncrona, ambientes, portabilidade).
+- **Decisões tomadas:** UUID gerado no Worker; UTC ISO 8601; máquina de estados como dado; nenhuma exclusão física; outbox para Workspace; hash encadeado assíncrono; negação por padrão.
+- **Decisões pendentes:** P-01..P-14 (inalteradas); P-03 provedor.
+- **Testes executados:** nenhum (o mecanismo `sys_assercao` será provado na Fase 6).
+- **Riscos conhecidos:** a atomicidade depende de `batch()` do D1 ser transacional — a confirmar em documentação oficial (Fase 7) e simular localmente (Fase 6).
+- **Próxima ação exata:** Fase 5 — DDL por domínio em `F_DDL/`, dicionário E gerado do DDL, diagramas por domínio, contratos de API.
