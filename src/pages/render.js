@@ -3,8 +3,9 @@ import { renderAuditPreview } from "../modules/auditoria-preview.js";
 import { icon } from "../ui/icons.js";
 import { renderGradePreview, renderGradeModal } from "../modules/grade-preview.js";
 import { renderGradeFlowPreview } from "../modules/grade-workflow-preview.js";
+import { esc } from "../ui/escape.js";
+export { esc };
 
-export const esc=value=>String(value??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]));
 const link=rotaModulo;
 const button=(label,action="demo",type="secondary",extra="")=>'<button type="button" class="btn btn-'+type+'" data-action="'+action+'" '+extra+'>'+label+'</button>';
 const note=(text,kind="info")=>'<div class="notice notice-'+kind+'">'+text+'</div>';
@@ -101,7 +102,7 @@ function renderForm(m){
  '<aside class="context-sidebar"><div class="panel context-card"><h3>Sobre esta prévia</h3><p>As etapas e os principais campos foram adaptados do formulário existente. O fluxo de validação e o envio verdadeiro continuam exclusivamente no sistema legado.</p><button type="button" class="text-action" data-action="open-help">'+icon("circle-help",16)+' Ajuda contextual</button></div><div class="panel context-card"><h3>Componentes compartilhados</h3><p>Inputs, selects, declaração de ciência, upload ilustrativo, avisos, botões e ajuda usam a mesma folha de estilos em todos os módulos.</p></div></aside></div>';
 }
 function renderPeople(){
- const rows=pessoasDemo.map(p=>'<tr data-searchable="'+esc([p.nome,p.usp,p.vinculo,p.email].join(" ").toLocaleLowerCase("pt-BR"))+'"><td><button class="text-action" type="button" data-action="person" data-id="'+p.id+'">'+esc(p.nome)+'</button><small class="muted-block">'+esc(p.email)+'</small></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.vinculo)+'</td><td>'+esc(p.ingresso)+'</td><td>'+tag(p.situacao)+'</td><td><button class="btn btn-outline btn-compact" type="button" data-action="person" data-id="'+p.id+'">Ficha</button></td></tr>').join("");
+ const rows=pessoasDemo.map(p=>'<tr data-searchable="'+esc([p.nome,p.usp,p.vinculo,p.email].join(" ").toLocaleLowerCase("pt-BR"))+'"><td><button class="text-action" type="button" data-action="person" data-id="'+esc(p.id)+'">'+esc(p.nome)+'</button><small class="muted-block">'+esc(p.email)+'</small></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.vinculo)+'</td><td>'+esc(p.ingresso)+'</td><td>'+tag(p.situacao)+'</td><td><button class="btn btn-outline btn-compact" type="button" data-action="person" data-id="'+esc(p.id)+'">Ficha</button></td></tr>').join("");
  return panel("Comunidade IPUSP","Pesquisa unificada de pessoas, alunos, docentes e servidores.",'<div class="filters"><label class="field"><span>Buscar pessoa</span><input data-filter type="search" placeholder="Nome, nº USP ou vínculo..."></label><label class="field"><span>Vínculo</span><select data-filter-select><option value="">Todos os vínculos</option><option>Aluna</option><option>Docente</option><option>Servidora</option><option>Egresso</option></select></label></div>'+table(["Pessoa","Número USP","Vínculo","Ingresso","Situação","Ficha"],rows)+
  '<p class="no-filter-results" id="no-filter-results" hidden>Nenhuma pessoa fictícia encontrada.</p>',
  button(icon("plus",17)+" Nova pessoa","demo","primary"))+
@@ -123,7 +124,7 @@ function renderManager(m,state){
 function renderDiplomas(state){
  const tabs=[{id:"dados",label:"1. Dados Pessoais"},{id:"historico",label:"2. Histórico Escolar"},{id:"colacao",label:"3. Colação de Grau"},{id:"emissao",label:"4. Emissão de Diploma"}];
  const tab=tabs.some(t=>t.id===state.tab)?state.tab:"dados";
- const rows=pessoasDemo.filter(p=>["Aluna","Egresso"].includes(p.vinculo)).map(p=>'<tr><td><button type="button" class="text-action" data-action="person" data-id="'+p.id+'">'+esc(p.nome)+'</button></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.situacao)+'</td><td>'+button("Abrir ficha","person","secondary",'data-id="'+p.id+'"')+'</td></tr>').join("");
+ const rows=pessoasDemo.filter(p=>["Aluna","Egresso"].includes(p.vinculo)).map(p=>'<tr><td><button type="button" class="text-action" data-action="person" data-id="'+esc(p.id)+'">'+esc(p.nome)+'</button></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.situacao)+'</td><td>'+button("Abrir ficha","person","secondary",'data-id="'+esc(p.id)+'"')+'</td></tr>').join("");
  let detail="";
  if(tab==="dados")detail='<h3>Dados do aluno (demonstração)</h3><div class="field-grid">'+[
  {label:"Nome completo",type:"text"},{label:"Nº USP",type:"text"},{label:"Gênero (concordância)",type:"select",options:["Feminino","Masculino","Outro"]},{label:"E-mail",type:"email"},{label:"Nº RG",type:"text"},{label:"Habilitações",type:"select",options:["Formação de Psicólogo(a)","Bacharelado","Licenciatura"]}
@@ -141,7 +142,7 @@ function renderCurriculum(state){
  const tab=tabs.some(t=>t.id===state.tab)?state.tab:"disciplinas";
  let body="";
  if(tab==="disciplinas")body='<div class="filters"><label class="field"><span>Buscar por código ou nome</span><input data-filter type="search" placeholder="Código ou disciplina..."></label><label class="field"><span>Habilitação</span><select><option>Todas</option><option>Bacharelado</option><option>Licenciatura</option></select></label><label class="field"><span>Obrigatoriedade</span><select><option>Todas</option><option>Obrigatória</option><option>Optativa</option></select></label></div>'+
- table(["Código","Disciplina","Período ideal","Créditos-aula","Natureza"],disciplinasDemo.map(d=>'<tr data-searchable="'+esc((d.codigo+" "+d.nome).toLocaleLowerCase("pt-BR"))+'"><td class="mono">'+esc(d.codigo)+'</td><td>'+esc(d.nome)+'</td><td>'+d.periodo+'</td><td>'+d.creditos+'</td><td>'+tag(d.natureza)+'</td></tr>').join(""));
+ table(["Código","Disciplina","Período ideal","Créditos-aula","Natureza"],disciplinasDemo.map(d=>'<tr data-searchable="'+esc((d.codigo+" "+d.nome).toLocaleLowerCase("pt-BR"))+'"><td class="mono">'+esc(d.codigo)+'</td><td>'+esc(d.nome)+'</td><td>'+esc(d.periodo)+'</td><td>'+esc(d.creditos)+'</td><td>'+tag(d.natureza)+'</td></tr>').join(""));
  if(tab==="curriculos")body=modulesGrid(["estrutura"])+note("Estruturas anteriores, requisitos, créditos e histórico entram na migração funcional posterior.");
  if(tab==="importacoes")body=note("Prévia da área de importação. Leitores CSV/PDF, parser e validações permanecem no Apps Script.")+button("Selecionar arquivo fictício","demo","secondary");
  if(tab==="preparacao")body='<div class="stepper"><span>1. Estrutura curricular</span><span>2. Disciplinas para outros cursos</span><span>3. Lista para a grade horária</span><span>4. Prévia da grade horária</span></div>'+note("A preparação e as auditorias não são executadas neste protótipo.")+button("Prévia da Grade Horária","navigate","secondary",'data-target-view="grade"');

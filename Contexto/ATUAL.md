@@ -1,5 +1,33 @@
 # Estado atual — GRADIP Plataforma
 
+## Validação manual P1 — ambos os portais, 13/11/2026
+
+- O responsável relatou que o **Portal dos Servidores** executou sem problemas (“rodou perfeito”) e que o **Portal do Aluno** também funcionou sem bugs (“perfeito, sem bugs”), após orientações para iniciá-los localmente via Vite.
+- Complementa logs locais anteriores: Node **12/12 PASS** e três builds Vite **3/3 PASS**. Não se presume teste acessível completo nem cobertura formal de todos os roteiros.
+- Revisão de diff: PR #5 limpo para merge em GitHub, branch 8 commits à frente de `main`, sem divergência na base, 25 arquivos restritos a frontend/testes/documentação/contexto; nenhum CSS, snapshot, Worker, infraestrutura ou Apps Script alterado.
+- **Recomendação:** P1 pronta para decisão humana sobre merge **com ressalvas** de automação browser/axe, teclado formal, zoom e build determinístico. PR #5 permanece rascunho e sem deploy. Nenhuma autorização de merge/deploy ou P2 foi inferida desta aprovação manual.
+
+
+## P1 — Resultado dos testes locais compartilhados em 13/11/2026
+
+- Na pasta `D:\\Projetos\\GRADIP_Plataforma`, o responsável fez `fetch`, `switch` e `pull --ff-only` da branch P1. O checkout foi informado como atualizado.
+- `npm test`: **12/12 PASS**; `build:aluno`, `build:servidores` e `build:laboratorio`: **3/3 PASS**, Vite 7.3.8, 25 módulos transformados por build.
+- `npm install --package-lock=false`: sucesso; 0 vulnerabilidades reportadas; avisos `allow-scripts` para esbuild/workerd, sem falha de compilação.
+- **Proveniência:** log transcrito pelo responsável no chat, não execução direta do agente. Ver `docs/frontend-p1/VALIDACAO.md`.
+- **P1 continua não homologada para merge**: testes em Chromium/Playwright/axe, acessibilidade de teclado, regressão visual e verificação dos dois portais ainda não evidenciados. PR #5 rascunho, nenhum merge/deploy.
+
+
+## Corte complementar P1 — Engenharia Frontend/UX (13/11/2026)
+
+- **Autorização humana:** prosseguir com P1 após auditorias independentes e parecer consolidado. **P1 não autoriza P2, merge ou deploy.**
+- **P0:** relatórios ChatGPT PR #2, Grok PR #3 e parecer consolidado PR #4, todos rascunho e sem merge. Baseline da `main`: `4ed21cf52095328140bd15440bcf4f613a2c1de6` (conferida antes da implementação).
+- **P1 em branch exclusiva:** `feat/p1-fundacao-frontend-ux-20261113` a partir da main; código/contratos/testes/docs em `docs/frontend-p1/`; PR em rascunho sujeito a revisão. Módulos de foco, ciclo de rotas, estado efêmero, escape central, guard de render e feedback.
+- **Provas na sessão:** sintaxe por JS isolado, 20/20 entradas renderizadas por função, ensaios sintéticos de escape; **Node `npm test`, Vite build, Playwright/axe e navegador real ainda NÃO EXECUTADOS** nesta branch. Sem alegação WCAG/homologação.
+- **Evolução de stack:** Vite/JavaScript/CSS preservados; nenhum framework, backend, D1, autenticação ou dependência runtime adicionado; CSS, logos, snapshot acadêmico e Worker não alterados.
+- **Dados 2027/1:** o responsável informou que os nomes de docentes consultados são publicamente disponíveis e optou por manter o snapshot; esta P1 não altera os dados. Repositório GitHub privado não implica acesso restrito aos Workers beta públicos.
+- **Próximo gate:** executar os testes Node e os três builds, validar foco no navegador, conferir diff e revisar PR antes de qualquer merge. Dialog/Tabs/Field/contraste ficam para P2 autorizada separadamente.
+
+
 **Corte vigente:** 2026-11-13, America/Sao_Paulo · **Fase:** dois portais beta visuais publicados; backend e banco inexistentes; duas arquiteturas D1 em revisão paralela. Os registros de V1.6 e deploy abaixo são históricos e podem estar superados por eventos posteriores.
 
 
