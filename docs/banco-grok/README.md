@@ -9,3 +9,5 @@ Pasta de trabalho da proposta independente produzida pelo Grok Bot sob o "MANDAT
 | B — Catálogo de regras | [B_CATALOGO_REGRAS.md](B_CATALOGO_REGRAS.md) | Fase 3 concluída |
 | C — Arquitetura | [C_ARQUITETURA.md](C_ARQUITETURA.md) | Fase 4 |
 | D — Modelo conceitual e lógico | [D_MODELO_CONCEITUAL_LOGICO.md](D_MODELO_CONCEITUAL_LOGICO.md) | Fase 4 concluída |
+| E — Dicionário de dados (gerado) | [E_DICIONARIO_DADOS.md](E_DICIONARIO_DADOS.md) | Fase 5 concluída |
+| F — DDL por domínio, diagramas, contratos | [F_DDL/README.md](F_DDL/README.md) | Fase 5 concluída |

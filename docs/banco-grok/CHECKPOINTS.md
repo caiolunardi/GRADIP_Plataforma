@@ -43,3 +43,14 @@ Branch: `grok/arquitetura-banco-independente` (criada a partir de `main` @ `5827
 - **Testes executados:** nenhum (o mecanismo `sys_assercao` será provado na Fase 6).
 - **Riscos conhecidos:** a atomicidade depende de `batch()` do D1 ser transacional — a confirmar em documentação oficial (Fase 7) e simular localmente (Fase 6).
 - **Próxima ação exata:** Fase 5 — DDL por domínio em `F_DDL/`, dicionário E gerado do DDL, diagramas por domínio, contratos de API.
+
+## CP-05 — Fase 5: DDL físico, dicionário, diagramas, contratos (13/11/2026)
+
+- **Commits analisados:** legado `a08959c`; alvo `5827c1a`.
+- **Arquivos produzidos:** `F_DDL/00…12_*.sql` (13 arquivos por domínio), `F_DDL/20_protecoes.sql` e `30_catalogo_base.sql` (gerados por `gerar_protecoes.py` e `gerar_catalogo.py`), `F_DDL/gerar_dicionario.py` → `E_DICIONARIO_DADOS.md` + `F_DDL/DIAGRAMAS.md`, `F_DDL/README.md`, `F_DDL/CONTRATOS_API.md`.
+- **Medidas reais:** carga completa em SQLite 3.46.1 (Python `sqlite3`) sem erro; `PRAGMA foreign_key_check` vazio; 76 tabelas, 614 colunas, 156 gatilhos, 5 visões, 27 índices explícitos; catálogo base com 207 INSERTs.
+- **Decisões tomadas:** histórico de estado por gatilho; transições como dado validadas por gatilho; append-only e proibição de DELETE gerados; `versao` com incremento obrigatório; sem CASCADE; sem STRICT (portabilidade a confirmar).
+- **Decisões pendentes:** P-01..P-14; nova P-15 (credencial do executor Apps Script — nenhuma criada).
+- **Testes executados:** apenas carga do DDL (verificações completas na Fase 6).
+- **Riscos conhecidos:** gatilhos com subconsulta a cada UPDATE (custo a medir na Fase 6); suporte D1 a `json_each` em gatilho, `randomblob` e visões com `INSTEAD OF` a confirmar em documentação/Miniflare.
+- **Próxima ação exata:** Fase 6 — `G_verificacao/` com dados sintéticos: integridade, relações, negativos, rollback, idempotência, concorrência, extensibilidade (módulo fictício), saídas reais commitadas.
