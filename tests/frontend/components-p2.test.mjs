@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { renderTabs,nextTabId } from "../../src/ui/tabs.js";
 import { renderDemoField,validateDemoForm,clearDemoFieldError,resetDemoFormValidation } from "../../src/ui/fields.js";
 import { renderTable } from "../../src/ui/table.js";
+import { renderToggleGroup } from "../../src/ui/toggle-group.js";
+import { renderEmptyState } from "../../src/ui/empty-state.js";
 import { tabDestination,createDialogController } from "../../src/ui/dialog.js";
 import { createToastController } from "../../src/ui/toast.js";
 import { makeGradeFlowState } from "../../src/modules/grade-workflow-preview.js";
@@ -215,4 +217,41 @@ test("visual de mapa tem contraste textual mínimo calculado",()=>{
  const contrast=(a,b)=>{const A=luma(a),B=luma(b);return (Math.max(A,B)+.05)/(Math.min(A,B)+.05);};
  assert.ok(contrast("#2563eb","#ffffff")>=4.5);
  assert.ok(contrast("#286db4","#ffffff")>=4.5);
+});
+
+test("ToggleGroup expõe seleção aria-pressed e atributo da ação",()=>{
+ const html=renderToggleGroup([{id:"todos",label:"Todos"},{id:"1",label:"1º semestre"}],"1",{
+  className:"gp-semestre-tabs",buttonClass:"gp-semestre-tab",dataAttribute:"data-grade-semester",label:"Semestre ideal"
+ });
+ assert.match(html,/role="group" aria-label="Semestre ideal"/);
+ assert.equal((html.match(/aria-pressed="true"/g)||[]).length,1);
+ assert.match(html,/data-grade-semester="1" aria-pressed="true"/);
+ assert.throws(()=>renderToggleGroup([{id:"x",label:"x"}],"x",{dataAttribute:"onclick"}),TypeError);
+});
+
+test("EmptyState diferencia erro, permissão e filtro sem inventar registros",()=>{
+ const empty=renderEmptyState("no-results","Nenhuma disciplina <script>");
+ const error=renderEmptyState("error");
+ const deny=renderEmptyState("permission");
+ assert.match(empty,/role="status"/);
+ assert.ok(!empty.includes("<script>"));
+ assert.match(error,/role="alert"/);
+ assert.match(deny,/Acesso a estes registros não autorizado/);
+ assert.throws(()=>renderEmptyState("unknown"),TypeError);
+});
+
+test("Grade e Auditoria usam ToggleGroup e estado sem resultados",()=>{
+ const g=renderPage(state("grade"));
+ const a=renderPage(state("auditoria"));
+ assert.match(g,/role="group" aria-label="Escolher semestre ideal"/);
+ assert.match(g,/role="group" aria-label="Filtrar dia da semana"/);
+ assert.match(g,/role="group" aria-label="Modo de visualização"/);
+ assert.match(a,/role="group" aria-label="Origem dos eventos"/);
+ assert.match(g,/data-grade-view="semana"/);
+});
+
+test("gerenciadores não fabricam linha DEMO-006 quando fixture é vazia",()=>{
+ const html=renderPage(state("gerenciador-habilitacoes"));
+ assert.ok(!html.includes("DEMO-006"));
+ assert.match(html,/Nenhum registro disponível nesta prévia/);
 });
