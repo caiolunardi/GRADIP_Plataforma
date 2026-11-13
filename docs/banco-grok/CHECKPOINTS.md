@@ -74,3 +74,8 @@ Branch: `grok/arquitetura-banco-independente` (criada a partir de `main` @ `5827
 - **Decisões pendentes:** P-01..P-15; P-03 (provedor) com recomendação; nova **P-16** (âncora externa do selo de auditoria).
 - **Riscos conhecidos:** volume real de pico desconhecido (LAC-13); CPU de validação OIDC no Worker Free não medida; carga de migração pode exigir vários dias de cota Free; custo de selagem estimado, não medido.
 - **Próxima ação exata:** registrar o SHA deste commit como "commit da proposta independente" e só então iniciar a Fase 8 (leitura somente da branch `claude/arquitetura-banco-rodada-1`).
+
+## Registro de isolamento — commit da proposta independente
+
+- **Commit da proposta independente (Fases 1–7, sem qualquer leitura da branch do Claude):** `fa92f92317bd5841fc1d6f5b05430e2ebf8ca7ea` (enviado a `origin/grok/arquitetura-banco-independente` em 13/11/2026).
+- Até este commit, nenhum `fetch`, `checkout`, `diff` ou leitura de `claude/arquitetura-banco-rodada-1` foi feito. Única exposição prévia: menções na `main` (`AUDITORIA_GRADIP_PREVIA.md`, `FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`) a prefixos "proposta do Claude" (`aud_`, `ace_`, `sol_`, `doc_`) — declarada em K.
