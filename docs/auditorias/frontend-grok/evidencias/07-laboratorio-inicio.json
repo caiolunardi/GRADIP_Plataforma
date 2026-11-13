@@ -1,0 +1,34 @@
+[
+ {
+  "tema": "light",
+  "w": 390,
+  "titulo": "GRADIP — Laboratório Beta",
+  "h1": "Painel GRADIP",
+  "overflow": false,
+  "violacoes": []
+ },
+ {
+  "tema": "light",
+  "w": 1440,
+  "titulo": "GRADIP — Laboratório Beta",
+  "h1": "Painel GRADIP",
+  "overflow": false,
+  "violacoes": []
+ },
+ {
+  "tema": "dark",
+  "w": 390,
+  "titulo": "GRADIP — Laboratório Beta",
+  "h1": "Painel GRADIP",
+  "overflow": false,
+  "violacoes": []
+ },
+ {
+  "tema": "dark",
+  "w": 1440,
+  "titulo": "GRADIP — Laboratório Beta",
+  "h1": "Painel GRADIP",
+  "overflow": false,
+  "violacoes": []
+ }
+]

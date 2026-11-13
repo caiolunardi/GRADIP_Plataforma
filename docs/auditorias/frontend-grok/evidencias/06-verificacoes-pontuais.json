@@ -1,0 +1,59 @@
+{
+ "chip": {
+  "pessoasInicial": "Dados fictícios",
+  "gradeAposNavegar": {
+   "chip": "Dados fictícios",
+   "alerta": "Prévia da planilha 2027/1 — não oficial."
+  },
+  "gradeCarregadaDireto": "Prévia 2027/1",
+  "aposSelecionar2026_2": {
+   "chip": "Prévia 2027/1",
+   "alerta": "Cenário fictício."
+  },
+  "chipVisivelEm390": false
+ },
+ "titulos": {
+  "auditoria": [
+   "H1: Central de Auditoria",
+   "H2: Central de Auditoria"
+  ],
+  "fluxo-grade": [
+   "H1: Painel da Secretaria Departamental",
+   "H2: Painel da Secretaria Departamental"
+  ],
+  "fluxo-grade-revisao": [
+   "H1: Conferência e Ratificação",
+   "H2: Conferência e Ratificação"
+  ],
+  "grade": [
+   "H1: Grade Horária Visual",
+   "H2: Minha grade horária"
+  ],
+  "pessoas": [
+   "H1: Comunidade IPUSP — Gerenciador de Pessoas",
+   "H2: Comunidade IPUSP"
+  ]
+ },
+ "icones": {
+  "itens": 12,
+  "svgDistintos": 8,
+  "maiorGrupoIgual": 4,
+  "rotulosDoMaiorGrupo": [
+   "Auditoria",
+   "Secretaria Dept.",
+   "Visão Docente",
+   "Consolidação"
+  ]
+ },
+ "reducedMotionScroll": {
+  "amostrasScrollY_60ms": [
+   0,
+   27,
+   315,
+   561,
+   701,
+   769
+  ],
+  "comportamento": "animado (scrollY muda ao longo do tempo)"
+ }
+}
