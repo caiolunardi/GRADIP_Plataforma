@@ -251,9 +251,9 @@
  }
 }
 @media print{
- .app-shell[data-design-system="v3"] .sidebar,
+  .app-shell[data-design-system="v3"] .sidebar,
  .app-shell[data-design-system="v3"] .top-actions,
- .app-shell[data-design-system="v3"] .footer{display:none!important}
+ .app-shell[data-design-system="v3"] .footer{display:none}
  .app-shell[data-design-system="v3"]{display:block}
  .app-shell[data-design-system="v3"] .content{max-width:none;padding:0}
  .app-shell[data-design-system="v3"] .panel,
