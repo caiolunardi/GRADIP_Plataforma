@@ -1,0 +1,47 @@
+# Evidência técnica e limitações — P1
+
+## 1. Fonte e estado
+
+- `main` inicial: `4ed21cf52095328140bd15440bcf4f613a2c1de6` (13/11/2026).
+- Branch de implementação: `feat/p1-fundacao-frontend-ux-20261113`, sem merge/deploy.
+- Norma: LUX ratificada em `Context@1bf1b6b9c1e4c44f50dd2ee90133caa8e1a2be7c`.
+- Dados da Grade 2027/1, componentes visuais e algoritmos acadêmicos não alterados.
+- Migração de arquitetura: nenhuma framework, nenhum serviço institucional ou dependência runtime adicionado.
+
+## 2. Testes efetivamente executados na sessão
+
+As verificações abaixo ocorreram em **V8 isolado com módulos ESM recompostos para funções**, usando conteúdo retornado pelo conector GitHub. Isso exercita funções de renderização e escapes reais, mas não é Node `node --test` em checkout completo nem browser.
+
+| ID | Verificação | Resultado |
+|---|---|---|
+| V8-01 | Sintaxe de `main.js` após substituir `import.meta.env.MODE` apenas para parse em `Function` | PASS |
+| V8-02 | Sintaxe dos quatro renderizadores editados em funções | PASS |
+| V8-03 | Escape central `& < > ' "` | PASS |
+| V8-04 | Factory de estado inicial `sidebar` | PASS |
+| V8-05 | Título de rota com público `servidor` | PASS |
+| V8-06 | Render guard sob exceção criada e resposta sem detalhes | PASS |
+| V8-07 | Renderizar todas as **20 entradas** de `catalog.modulos` com estado demonstrativo | PASS (20/20 retornaram HTML) |
+| V8-08 | ID sintético hostil na ficha/lista de Pessoas | PASS (HTML hostil escapado) |
+| V8-09 | ID sintético hostil no fluxo da Grade | PASS (HTML hostil escapado) |
+| V8-10 | Sintaxe da suíte Node adicionada | PASS |
+
+**Nota importante:** `new Function` remove a sintaxe de imports/exports para execução do corpo e não valida a pipeline Vite. As provas de 20/20 não são navegação por teclado/Playwright nem substituem build. Uma execução anterior do verificador falhou ao encontrar `import.meta` em contexto não módulo; a ferramenta de prova foi ajustada sem modificar o produto. O segundo ensaio de sintaxe passou.
+
+## 3. Ainda NÃO EXECUTADO
+
+| Teste | Razão | Efeito |
+|---|---|---|
+| `npm test` com import ESM nativo em checkout | arquivos privados só disponíveis pelo conector GitHub; sem checkout montado no executor | 12 casos versionados aguardam execução independente |
+| `vite build` aluno, servidores e laboratório | sem dependências instaladas ou repositório montado na sessão | não é legítimo afirmar build aprovado |
+| Playwright/axe/Chromium na branch P1 | não há checkout local dessa branch nesta sessão | foco real e semântica pós-implementação ainda precisam de prova |
+| Lighthouse/CWV p75 | nenhum ambiente local dessa branch ou RUM | não declarar melhoria de INP/LCP/CLS |
+| Teclado humano, leitor de tela, dispositivos, zoom/contraste | não executado nesta P1 | conformidade WCAG 2.2 AA não homologada |
+| CI GitHub Actions | não configurado/disparado, evitando dependência de cota | gates serão manuais até aprovação |
+
+## 4. Inspeção adversarial de escopo
+
+A verificação final do PR deverá conferir que apenas os módulos de base, `main.js`, os quatro renderizadores tocados, `package.json` (scripts), testes, `docs/frontend-p1/` e `Contexto/` sofreram alterações. Verificar que `src/modules/grade-2027-1-snapshot.js` e CSS permanecem byte a byte idênticos à main. Qualquer outro arquivo modificado é impedimento que exige explicação ou reversão.
+
+## 5. Veredito restrito da P1
+
+**Fundação implementada em branch com provas isoladas, pronta para revisão técnica; NÃO HOMOLOGADA DINAMICAMENTE.** Aceite humano, Node real, builds e testes de browser continuam necessários antes de merge. As falhas P2 de diálogo, abas, formulários e contraste não foram declaradas corrigidas.
