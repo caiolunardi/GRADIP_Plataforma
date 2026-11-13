@@ -6,6 +6,7 @@ import "./design/grade-preview.css";
 import "./design/grade-workflow-preview.css";
 import "./design/auditoria-preview.css";
 import "./design/sidebar-categorias.css";
+import "./design/components-p2.css";
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import { resolveRoute } from "./modules/routes.js";
 import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";
@@ -16,6 +17,10 @@ import { captureFocus, restoreFocus, focusPageMain } from "./ui/focus.js";
 import { applyRouteLifecycle } from "./ui/route-lifecycle.js";
 import { makePreviewUiState } from "./ui/view-state.js";
 import { renderSafely, renderFailureMarkup } from "./ui/render-guard.js";
+import { createDialogController } from "./ui/dialog.js";
+import { nextTabId } from "./ui/tabs.js";
+import { validateDemoForm,clearDemoFieldError,resetDemoFormValidation } from "./ui/fields.js";
+import { createToastController } from "./ui/toast.js";
 
 const root=document.getElementById("app");
 const storeKey="gradip-beta-nav-mode";
@@ -29,7 +34,8 @@ const state=makePreviewUiState({
  grade:gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches),
  workflow:makeGradeFlowState(),audit:makeAuditPreviewState()
 });
-let lastModalFocus=null;
+const dialogController=createDialogController(root,document,()=>closeModal());
+const toastController=createToastController(()=>document.getElementById("toast"));
 function route(){return resolveRoute(location.hash,fixedAudience);}
 function pageTitle(){
  const m=byId[state.view]||byId.inicio;
@@ -86,32 +92,23 @@ function navigate(){
  if(location.hash!==next.canonical)history.replaceState(null,"",next.canonical);
  const changed=state.audience!==next.audience;
  const routeChanged=changed||state.view!==next.view;
- if(routeChanged){closeModal();state.tab="";state.rows=0;}
+ if(routeChanged){closeModal({restoreFocus:false});state.tab="";state.rows=0;}
  state.audience=next.audience;state.view=next.view;
  if(changed)initShell();else paintPage();
  applyRouteLifecycle(document,pageTitle(),state.audience,{moveFocus:routeChanged});
  window.scrollTo({top:0,left:0,behavior:"instant"});
 }
-function closeModal(){
- const overlay=document.querySelector(".modal-backdrop");
- if(overlay)overlay.remove();
+function closeModal({restoreFocus=true}={}){
+ dialogController.close({restoreFocus});
  state.modal=null;
- if(lastModalFocus?.isConnected)lastModalFocus.focus();
- lastModalFocus=null;
 }
 function openModal(kind,id){
- closeModal();
- lastModalFocus=document.activeElement;
+ closeModal({restoreFocus:false});
  state.modal={kind,id,audience:state.audience,gradeRef:state.grade.ref};
- root.insertAdjacentHTML("beforeend",renderModal(state.modal));
- document.querySelector(".modal-dialog .icon-btn")?.focus();
+ if(!dialogController.open(renderModal(state.modal)))state.modal=null;
 }
-function toast(message){
- const el=document.getElementById("toast");if(!el)return;
- el.textContent=message;
- el.hidden=false;
- clearTimeout(toast.timer);
- toast.timer=setTimeout(()=>{if(el.isConnected)el.hidden=true;},4500);
+function toast(message,kind="status"){
+ toastController.show(message,{kind});
 }
 function filterCurrentPage(){
  const input=document.querySelector("[data-filter]");
@@ -216,9 +213,15 @@ document.addEventListener("click",event=>{
  if(name==="person"){openModal("person",action.dataset.id);return;}
  if(name==="grade-detail"){openModal("grade",action.dataset.id);return;}
  if(name==="demo"||name==="demo-detail"){openModal("demo");return;}
- if(name==="demo-submit"){toast("Prévia concluída: nenhum pedido foi enviado ou registrado.");return;}
+ if(name==="demo-submit"){
+  const form=document.getElementById("demo-form");
+  if(validateDemoForm(form))toast("Validação da prévia concluída. Nenhum pedido foi enviado ou registrado.");
+  return;
+ }
  if(name==="reset-form"){
-  document.getElementById("demo-form")?.reset();
+  const form=document.getElementById("demo-form");
+  form?.reset();
+  resetDemoFormValidation(form);
   const rows=document.getElementById("repeat-rows-"+state.view);
   if(rows)rows.replaceChildren();
   state.rows=0;toast("Campos demonstrativos limpos.");return;
@@ -231,7 +234,8 @@ document.addEventListener("click",event=>{
   return;
  }
  if(name==="scroll-section"){
-  document.getElementById(action.dataset.section)?.scrollIntoView({behavior:"smooth",block:"start"});
+  const reduce=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  document.getElementById(action.dataset.section)?.scrollIntoView({behavior:reduce?"instant":"smooth",block:"start"});
   return;
  }
 });
@@ -242,6 +246,7 @@ document.addEventListener("click",event=>{
  paintPage();
 });
 document.addEventListener("input",event=>{
+ if(event.target.closest?.("#demo-form"))clearDemoFieldError(event.target);
  if(event.target.matches("[data-audit-filter='busca']")&&state.view==="auditoria"&&state.audience==="servidor"){
   const pos=event.target.selectionStart;acaoAuditoriaDemo(state.audit,"filtro",{key:"busca",value:event.target.value});
   paintPage();const input=document.querySelector("#aud-busca");
@@ -256,6 +261,7 @@ document.addEventListener("input",event=>{
  if(event.target.matches("[data-filter]"))filterCurrentPage();
 });
 document.addEventListener("change",event=>{
+ if(event.target.closest?.("#demo-form"))clearDemoFieldError(event.target);
  if(event.target.matches("[data-audit-filter]")&&state.view==="auditoria"&&state.audience==="servidor"){
   const key=event.target.dataset.auditFilter;
   if(key!=="busca"&&acaoAuditoriaDemo(state.audit,"filtro",{key,value:event.target.value}))paintPage();
@@ -278,10 +284,23 @@ document.addEventListener("change",event=>{
  if(event.target.id==="theme-control"&&window.GradipTheme)window.GradipTheme.setPreference(event.target.value);
 });
 document.addEventListener("submit",event=>{
- if(event.target.id==="demo-form"){event.preventDefault();toast("Este formulário não envia dados. É apenas uma prévia visual.");}
+ if(event.target.id==="demo-form"){
+  event.preventDefault();
+  if(validateDemoForm(event.target))toast("Validação da prévia concluída. Nenhum pedido foi enviado ou registrado.");
+ }
 });
 document.addEventListener("keydown",event=>{
- if(event.key==="Escape"&&state.modal)closeModal();
+ const tab=event.target.closest?.('[role="tab"][data-tab]');
+ if(!tab)return;
+ const all=Array.from(tab.parentElement.querySelectorAll('[role="tab"][data-tab]'))
+  .map(el=>({id:el.dataset.tab,disabled:el.disabled}));
+ const next=nextTabId(all,tab.dataset.tab,event.key);
+ if(!next)return;
+ event.preventDefault();
+ state.tab=next;
+ paintPage();
+ Array.from(document.querySelectorAll('[role="tab"][data-tab]'))
+  .find(el=>el.dataset.tab===next)?.focus({preventScroll:true});
 });
 document.addEventListener("gradipthemechange",event=>{
  const select=document.getElementById("theme-control");
