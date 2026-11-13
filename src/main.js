@@ -8,6 +8,11 @@ import "./design/auditoria-preview.css";
 import "./design/sidebar-categorias.css";
 import "./design/components-p2.css";
 import "./design/pages-p3.css";
+// V3 — folhas aditivas, sem mudança dos contratos JS/UI da P1–P3.
+import "./design/v3-tokens.css";
+import "./design/v3-shell.css";
+import "./design/v3-components.css";
+import "./design/v3-pages.css";
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import { resolveRoute } from "./modules/routes.js";
 import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";

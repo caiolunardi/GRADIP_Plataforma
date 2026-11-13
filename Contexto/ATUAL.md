@@ -1,5 +1,27 @@
 # Estado atual — GRADIP Plataforma
 
+## PR #8 — Design System V3 aberto em draft (13/11/2026)
+
+- **PR de revisão:** https://github.com/caiolunardi/GRADIP_Plataforma/pull/8.
+- **Base:** branch da P3 (PR #7), não a main. Head original do PR #8 `a406afeb8b9ad0a9f257ba998087eebb3a31e028`; a branch pode receber commits exclusivamente documentais de continuidade.
+- **Diff observado:** 21 arquivos e 11 commits à frente da P3, zero atrás. Sem alterações em schema, Workers, algoritmo curricular, pacote npm, autenticação ou fonte da paleta. Draft, não mergeado, sem deploy.
+- **Decisão pendente:** aprovação estética do responsável após showroom e teste dos portais; só depois integrar P3 → revisar/retargetear PR #8 → autorizar merge/deploy V3.
+
+
+## Estado VIGENTE nesta branch — P3.5 Design System V3 (13/11/2026)
+
+- **Mandato humano:** após testar a P3 em localhost nos dois portais, responsável autorizou iniciar P3.5 com exigência de reformulação visual cuidadosa. Essa autorização permite implementação em branch, **não implica merge ou deploy**.
+- **Base empilhada:** `feat/p35-design-system-v3-20261113` nasce de `feat/p3-paginas-ux-20261113@3db990ae061c244032a3f0c9192cbda94b470bef`; P3 está no PR #7 (draft) e **não está na main**. V3 deve ser revisada contra P3 antes de eventual retarget para main após integração autorizada da P3.
+- **Identidade V3.0.0-rc1:** "Clareza Institucional", mantidos logos USP/IPUSP e tokens legados. Folhas: `src/design/v3-{tokens,shell,components,pages}.css`; opt-in `data-design-system="v3"` e `data-page-kind` em `renderShell`; imports no final de `main.js`. V3 muda apresentação, **não** regras acadêmicas, APIs, banco, Cloudflare, Apps Script ou método LUX.
+- **Laboratório local:** `design-lab.html` (abrir `http://localhost:5173/design-lab.html` no Vite), com Sistema/Claro/Escuro, gestão, form, tabela e Grade fictícios, sem requisições ou dados reais.
+- **Documentos:** `docs/frontend-p35/README.md`, `DIRECAO_VISUAL.md`, `TOKENS_E_CONTRASTE.md`, `CATALOGO_E_CONTRATOS.md`, `ARQUETIPOS_ROTAS.md`, `GATES_QA_E_ROLLBACK.md`, `LABORATORIO.md` e `ADR_V3.md`.
+- **Evidência limitada nesta sessão:** 16/16 contratos V3 em V8 isolado com mocks, 20/20 rotas recompostas em V8 isolado, 4 folhas CSS com chaves/comentários/strings equilibrados, sem bibliotecas externas. Pares centrais dos tokens de tema calculados acima de 4,5:1. **Não executados:** npm test real (68 esperados), builds 3/3 Vite, browser/axe/zoom/tecnologia assistiva, screenshots.
+- **Publicação vigente:** P2 continua a última atualização comprovada por Wrangler do responsável, Aluno versão `ea77deca-cba5-4e72-b7aa-c1ed70f2d5df`; Servidores `0ff61684-8eeb-4c52-892b-791c5050db59`. O usuário relatou P3 em localhost, **não deploy P3**.
+- **Próximos gates:** PR P3.5 em draft → Node 68 testes/3 builds → laboratório e dois portais em Claro/Escuro/Sistema, 320–1440, zoom 200/400, teclado e leitor de tela/axe quando possível → aprovação humana da identidade V3. Merge/deploy de P3 e P3.5 exigem autorizações específicas.
+
+> As seções históricas abaixo documentam cortes anteriores e não substituem este estado vigente.
+
+
 ## PR #7 P3 aberto em rascunho — 13/11/2026
 
 - **Pull request:** https://github.com/caiolunardi/GRADIP_Plataforma/pull/7, branch `feat/p3-paginas-ux-20261113` → `main`.

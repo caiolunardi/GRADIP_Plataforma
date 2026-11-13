@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>GRADIP · Laboratório visual V3 (não operacional)</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/design/legacy-theme.css">
+<link rel="stylesheet" href="/src/styles.css">
+<link rel="stylesheet" href="/src/design/legacy-look.css">
+<link rel="stylesheet" href="/src/design/grade-preview.css">
+<link rel="stylesheet" href="/src/design/grade-workflow-preview.css">
+<link rel="stylesheet" href="/src/design/auditoria-preview.css">
+<link rel="stylesheet" href="/src/design/sidebar-categorias.css">
+<link rel="stylesheet" href="/src/design/components-p2.css">
+<link rel="stylesheet" href="/src/design/pages-p3.css">
+<link rel="stylesheet" href="/src/design/v3-tokens.css">
+<link rel="stylesheet" href="/src/design/v3-shell.css">
+<link rel="stylesheet" href="/src/design/v3-components.css">
+<link rel="stylesheet" href="/src/design/v3-pages.css">
+<style>
+.lab-rail-label{font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--v3-ink-secondary);margin:15px 12px 6px}
+.lab-canvas-stack{display:grid;gap:24px}
+.lab-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lab-banner{padding:12px 16px;background:var(--gradip-warning-bg);color:var(--v3-ink);border-bottom:1px solid var(--gradip-warning-border);font:13px/1.5 var(--v3-font);text-align:center}
+.lab-flag{font-size:11px;font-weight:780;letter-spacing:.07em;text-transform:uppercase;color:var(--gradip-link);margin-bottom:10px}
+.lab-note{font-size:12px;line-height:1.6;color:var(--v3-ink-secondary);margin-top:12px}
+.lab-group{border:1px solid var(--v3-outline);padding:18px;border-radius:var(--v3-r-lg);background:var(--v3-paper)}
+.lab-group h3{margin:0 0 14px}
+.lab-swatch{height:32px;border:1px solid var(--v3-outline);border-radius:6px;margin-bottom:6px}
+.lab-token-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+.lab-sample-legend{font-size:11px;font-weight:700;display:block;overflow-wrap:anywhere}
+.lab-response{padding:12px;border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm);background:var(--v3-paper-muted);margin-top:12px}
+.lab-response[hidden]{display:none}
+.lab-mini-agenda{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(max-width:850px){.lab-compare,.lab-token-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.lab-compare{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Pular para o conteúdo</a>
+<div class="lab-banner"><strong>LABORATÓRIO VISUAL · V3</strong> — Dados integralmente fictícios. Não há autenticação, consultas nem envio de solicitações.</div>
+<div class="app-shell" data-design-system="v3" data-page-kind="servers" data-audience="servidor" data-nav-mode="sidebar">
+<aside class="sidebar" aria-label="Navegação do laboratório">
+ <a href="#inicio" class="platform-brand"><span class="platform-mark" aria-hidden="true">▦</span><span><strong>GRADIP</strong><small>Design System V3</small></span></a>
+ <nav class="sidebar-nav" aria-label="Telas do laboratório">
+  <div class="nav-group"><p class="nav-group-label">INSPEÇÃO VISUAL</p>
+   <a class="nav-item active" href="#inicio" aria-current="page"><span class="nav-icon" aria-hidden="true">▧</span>Visão geral</a>
+   <a class="nav-item" href="#tokens"><span class="nav-icon" aria-hidden="true">◧</span>Tokens e componentes</a>
+   <a class="nav-item" href="#formularios"><span class="nav-icon" aria-hidden="true">▤</span>Formulários</a>
+   <a class="nav-item" href="#dados"><span class="nav-icon" aria-hidden="true">▥</span>Tabelas e gestão</a>
+   <a class="nav-item" href="#grade"><span class="nav-icon" aria-hidden="true">▦</span>Grade e Auditoria</a>
+  </div>
+ </nav>
+ <div class="side-foot"><span class="status-dot" aria-hidden="true"></span>Prévia local e reversível<small>Sem conexão com dados reais</small></div>
+</aside>
+<div class="app-main">
+<header class="topbar">
+ <div class="institution">
+  <span class="institution-logo"><img class="logo-light" src="/assets/ipusp-azul.svg" alt="Instituto de Psicologia da USP"><img class="logo-dark" src="/assets/ipusp-branco.svg" alt="Instituto de Psicologia da USP"></span>
+  <div class="institution-title"><strong>Laboratório do Design System V3</strong><small>Serviço de Graduação — Instituto de Psicologia</small></div>
+ </div>
+ <div class="top-actions">
+  <span class="chip chip-test">PROTÓTIPO LOCAL · V3</span>
+  <label class="theme-label">Comparar <select id="lab-design" aria-label="Comparação visual do laboratório"><option value="v3">Design V3</option><option value="legacy">Base anterior</option></select></label>
+  <label class="theme-label">Aparência <select id="lab-theme" aria-label="Aparência do laboratório"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+  <span class="usp-brand"><img class="logo-light" src="/assets/usp-preto.svg" alt="Universidade de São Paulo"><img class="logo-dark" src="/assets/usp-branco.svg" alt="Universidade de São Paulo"></span>
+ </div>
+</header>
+<div class="institution-bar" aria-hidden="true"></div>
+<main id="main-content" tabindex="-1" class="content">
+ <header id="inicio" class="page-heading"><div><div class="eyebrow">GRADIP / Clareza Institucional / P3.5</div><h1>Uma plataforma, uma linguagem visual</h1><p>Hierarquia previsível, leitura confortável, fluxos sem distrações e identidade institucional preservada. Use o seletor “Comparar” para alternar a camada V3 e a aparência anterior neste laboratório ilustrativo. Nenhum exemplo é registro do sistema.</p></div><span class="beta-label">V3 · ESTUDO</span></header>
+ <div class="lab-canvas-stack">
+  <section aria-labelledby="indicadores" class="panel">
+   <header class="panel-head"><div><h2 id="indicadores">Ritmo visual · Visão de trabalho</h2><p>Indicadores que destacam informações essenciais, sem mascarar o caráter demonstrativo.</p></div></header>
+   <div class="metrics">
+    <div class="metric"><span>Pedidos ilustrativos</span><strong>12</strong><small>Somente exemplo de interface</small></div>
+    <div class="metric"><span>Em análise</span><strong>04</strong><small>Não são solicitações reais</small></div>
+    <div class="metric"><span>Concluídos</span><strong>08</strong><small>Status não persistidos</small></div>
+   </div>
+   <div class="module-grid">
+    <a href="#dados" class="module-tile"><span class="tile-icon" aria-hidden="true">▥</span><strong>Gestão de solicitações</strong><small>Buscar, interpretar estados e identificar a próxima ação.</small><span class="go">Inspecionar tabela →</span></a>
+    <a href="#formularios" class="module-tile"><span class="tile-icon" aria-hidden="true">▤</span><strong>Formulários acadêmicos</strong><small>Instrução clara, campos associados e erros recuperáveis.</small><span class="go">Inspecionar campos →</span></a>
+    <a href="#grade" class="module-tile"><span class="tile-icon" aria-hidden="true">▦</span><strong>Planejamento da grade</strong><small>Informações temporais visualizadas com densidade proporcional.</small><span class="go">Inspecionar exemplo →</span></a>
+   </div>
+  </section>
+  <section id="tokens" class="panel" aria-labelledby="titulo-tokens">
+   <header class="panel-head"><div><h2 id="titulo-tokens">Tokens semânticos · Padrões compartilhados</h2><p>Valores herdados do tema institucional. Os componentes não dependem de cores numéricas espalhadas pelas telas.</p></div></header>
+   <div class="lab-token-grid">
+    <div><div class="lab-swatch" style="background:var(--v3-canvas)"></div><span class="lab-sample-legend">Página</span></div>
+    <div><div class="lab-swatch" style="background:var(--v3-paper)"></div><span class="lab-sample-legend">Superfície</span></div>
+    <div><div class="lab-swatch" style="background:var(--v3-accent)"></div><span class="lab-sample-legend">Primário</span></div>
+    <div><div class="lab-swatch" style="background:var(--v3-accent-soft)"></div><span class="lab-sample-legend">Destaque sutil</span></div>
+    <div><div class="lab-swatch" style="background:var(--v3-outline-control)"></div><span class="lab-sample-legend">Borda de controle</span></div>
+   </div>
+   <div class="lab-group" style="margin-top:18px">
+    <h3>Variações de ação e estado</h3>
+    <div class="action-grid">
+     <button type="button" class="btn btn-primary" id="lab-demo">Ação principal de exemplo</button>
+     <button type="button" class="btn btn-secondary" id="lab-secondary">Ação secundária</button>
+     <button type="button" class="btn btn-outline" disabled>Ação indisponível</button>
+     <span class="state state-ok">Concluído</span><span class="state state-warning">Pendente</span><span class="state">Em análise</span>
+    </div>
+    <p class="lab-response" id="lab-response" role="status" aria-live="polite" hidden></p>
+   </div>
+  </section>
+  <section id="formularios" class="panel" aria-labelledby="titulo-form">
+   <header class="panel-head"><div><h2 id="titulo-form">Formulários · Clareza antes da submissão</h2><p>Sem depender de placeholder como rótulo e sem prometer protocolo de um serviço que não está conectado.</p></div></header>
+   <div class="notice notice-warning"><strong>Exemplo exclusivamente visual.</strong> Não digite informações pessoais reais. Nenhum dado é transmitido.</div>
+   <form id="lab-form" novalidate>
+    <div class="field-grid">
+     <div class="field"><label for="lab-name">Nome fictício *</label><input id="lab-name" name="name" type="text" autocomplete="off" placeholder="Ex.: Pessoa Exemplo"  required aria-describedby="lab-name-hint lab-name-error"><small class="field-hint" id="lab-name-hint">Use apenas valores inventados.</small><small class="field-error" role="alert" id="lab-name-error" hidden>Preencha um nome fictício.</small></div>
+     <div class="field"><label for="lab-kind">Tipo de solicitação *</label><select id="lab-kind" required aria-describedby="lab-kind-hint lab-kind-error"><option value="">Selecione o tipo</option><option>Consulta demonstrativa</option><option>Pedido fictício</option></select><small id="lab-kind-hint" class="field-hint">Exemplo sem efeito acadêmico.</small><small class="field-error" role="alert" id="lab-kind-error" hidden>Selecione um procedimento de exemplo.</small></div>
+     <div class="field" style="grid-column:1/-1"><label for="lab-note">Observações ilustrativas</label><textarea id="lab-note" placeholder="Exemplo de texto que cabe em várias linhas"></textarea></div>
+    </div>
+    <div class="form-footer" style="margin-top:20px">
+     <button type="reset" class="btn btn-secondary">Limpar exemplo</button>
+     <button type="submit" class="btn btn-primary">Validar aparência</button>
+    </div>
+    <div id="lab-form-feedback" class="lab-response" role="status" aria-live="polite" hidden></div>
+   </form>
+  </section>
+  <section id="dados" class="panel" aria-labelledby="titulo-dados">
+   <header class="panel-head"><div><h2 id="titulo-dados">Gestão · Dados legíveis e pesquisáveis</h2><p>Filtros próximos aos resultados e estados com texto, não só cor.</p></div></header>
+   <div class="filters"><label class="field"><span>Localizar registro fictício</span><input type="search" id="lab-search" placeholder="Nome ou protocolo"></label></div>
+   <p class="filter-status" id="lab-counter" role="status" aria-live="polite">3 registros demonstrativos</p>
+   <div class="table-scroll" role="region" tabindex="0" aria-label="Registros fictícios do laboratório">
+    <table><caption class="visually-hidden">Registros fictícios para inspeção do design</caption>
+     <thead><tr><th scope="col">Protocolo</th><th scope="col">Pessoa</th><th scope="col">Procedimento</th><th scope="col">Situação</th></tr></thead>
+     <tbody>
+      <tr data-lab-row="demo-001 ana exemplo abertura"><td class="mono">DEMO-001</td><td>Ana Exemplo</td><td>Abertura de habilitação</td><td><span class="state state-warning">Pendente</span></td></tr>
+      <tr data-lab-row="demo-002 bruno teste colação"><td class="mono">DEMO-002</td><td>Bruno Teste</td><td>Colação de grau</td><td><span class="state state-ok">Concluído</span></td></tr>
+      <tr data-lab-row="demo-003 carla demonstração exclusão"><td class="mono">DEMO-003</td><td>Carla Demonstração</td><td>Exclusão de disciplinas</td><td><span class="state">Em análise</span></td></tr>
+     </tbody>
+    </table>
+   </div>
+   <p class="lab-response" id="lab-search-empty" role="status" hidden>Nenhum registro ilustrativo corresponde à busca.</p>
+  </section>
+  <section id="grade" aria-labelledby="titulo-grade">
+   <div class="gp-preview">
+    <div class="gp-intro"><div><span class="gp-eyebrow">GRADIP / PADRÃO ESPECIALIZADO</span><h2 id="titulo-grade">Grade e Auditoria com a mesma identidade</h2><p>Os módulos especializados mantêm a capacidade de leitura, mas usam o mesmo ritmo de superfícies, tipografia e controles.</p></div><span class="gp-selo">EXEMPLO VISUAL</span></div>
+    <div class="lab-compare">
+     <div class="lab-group"><h3>Agenda · Item de exemplo</h3><div class="lab-mini-agenda"><div class="gp-agenda-dia"><button type="button" class="gp-aula gp-obrigatoria" id="lab-class">
+       <span class="gp-aula-head"><span class="gp-aula-hora">09:00–11:00</span><span class="gp-aula-natureza">Obrigatória</span></span>
+       <strong>Psicologia Experimental — disciplina fictícia</strong>
+       <span class="gp-aula-codigo">PSA-EXEMPLO</span><span class="gp-aula-aba">Unidade demonstrativa</span>
+     </button></div></div><p class="lab-note">Cartão de demonstração; não representa oferta acadêmica.</p></div>
+     <div class="lab-group"><h3>Auditoria · Exemplo contextual</h3>
+      <div class="aud-detail"><span class="aud-kicker">EVENTO ILUSTRATIVO</span><h3>Alteração simulada de estado</h3><p>Identifique responsável, operação e resultado sem depender de um gráfico decorativo.</p>
+       <div class="aud-info">Nenhuma atividade foi registrada. O laboratório não tem banco de dados.</div>
+       <span class="state state-ok">Ação ilustrativa concluída</span>
+      </div></div>
+    </div>
+   </div>
+  </section>
+ </div>
+</main>
+<footer class="footer">GRADIP · Laboratório visual P3.5 · Não publicado, sem operações reais</footer>
+</div>
+</div>
+<script>
+/* Interações locais e autocontidas somente para inspeção do laboratório visual. */
+(()=>{
+ const theme=document.getElementById("lab-theme");
+ const comparison=document.getElementById("lab-design");
+ const app=document.querySelector(".app-shell");
+ comparison.addEventListener("change",()=>{
+  if(comparison.value==="v3")app.setAttribute("data-design-system","v3");
+  else app.removeAttribute("data-design-system");
+ });
+ const media=window.matchMedia("(prefers-color-scheme: dark)");
+ const apply=()=>{const mode=theme.value;document.documentElement.dataset.theme=mode==="system"?(media.matches?"dark":"light"):mode;};
+ theme.addEventListener("change",apply);
+ media.addEventListener?.("change",()=>{if(theme.value==="system")apply();});
+ apply();
+ const label=document.getElementById("lab-response");
+ for(const id of ["lab-demo","lab-secondary","lab-class"]){
+  document.getElementById(id)?.addEventListener("click",()=>{
+   label.textContent="Interação ilustrativa: nenhuma operação acadêmica ou administrativa executada.";
+   label.hidden=false;
+  });
+ }
+ const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR").trim();
+ const search=document.getElementById("lab-search"),rows=[...document.querySelectorAll("[data-lab-row]")];
+ search.addEventListener("input",()=>{
+  const q=norm(search.value);let n=0;
+  rows.forEach(row=>{const yes=norm(row.dataset.labRow).includes(q);row.hidden=!yes;if(yes)n++;});
+  document.getElementById("lab-counter").textContent=n+" de "+rows.length+" registro(s) ilustrativo(s)";
+  document.getElementById("lab-search-empty").hidden=n>0;
+ });
+ document.getElementById("lab-form").addEventListener("submit",event=>{
+  event.preventDefault();
+  const feedback=document.getElementById("lab-form-feedback");
+  const name=document.getElementById("lab-name"),kind=document.getElementById("lab-kind");
+  const invalid=[name,kind].filter(el=>!el.checkValidity());
+  for(const el of [name,kind]){
+   const bad=invalid.includes(el),error=document.getElementById(el.id+"-error");
+   if(bad)el.setAttribute("aria-invalid","true");else el.removeAttribute("aria-invalid");
+   if(error)error.hidden=!bad;
+  }
+  feedback.hidden=false;
+  feedback.textContent=invalid.length?"Preencha os campos de exemplo destacados. Nenhum dado é enviado.":"Aparência validada neste laboratório. Nenhum pedido foi enviado.";
+  invalid[0]?.focus();
+ });
+ for(const id of ["lab-name","lab-kind"]){
+  const field=document.getElementById(id);
+  const clearError=()=>{
+   if(!field.checkValidity())return;
+   field.removeAttribute("aria-invalid");
+   document.getElementById(id+"-error").hidden=true;
+  };
+  field.addEventListener("input",clearError);
+  field.addEventListener("change",clearError);
+ }
+ for(const link of document.querySelectorAll('.sidebar-nav a[href^="#"]')){
+  link.addEventListener("click",()=>{
+   for(const item of document.querySelectorAll('.sidebar-nav a[aria-current="page"]')){
+    item.removeAttribute("aria-current");
+    item.classList.remove("active");
+   }
+   link.setAttribute("aria-current","page");
+   link.classList.add("active");
+  });
+ }
+ document.getElementById("lab-form").addEventListener("reset",()=>{
+  const feedback=document.getElementById("lab-form-feedback");feedback.hidden=true;
+  for(const el of document.querySelectorAll("#lab-form [aria-invalid]"))el.removeAttribute("aria-invalid");
+  for(const error of document.querySelectorAll("#lab-form .field-error"))error.hidden=true;
+ });
+})();
+</script>
+</body>
+</html>
