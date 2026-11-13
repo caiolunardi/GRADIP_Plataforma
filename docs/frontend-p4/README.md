@@ -1,5 +1,7 @@
 # GRADIP — P4 | Homologação da experiência demonstrativa
 
+**PR de validação:** [#9 — P4 UX e acessibilidade](https://github.com/caiolunardi/GRADIP_Plataforma/pull/9), **draft, sem merge/deploy**.
+
 **Status:** IMPLEMENTAÇÃO DE INFRAESTRUTURA DE QA + CORREÇÕES DE REGRESSÃO, **AGUARDANDO EXECUÇÃO NO BROWSER**. Não é um parecer de conformidade WCAG nem autorização de publicação. Data: 13/11/2026.
 
 ## 1. Mandato

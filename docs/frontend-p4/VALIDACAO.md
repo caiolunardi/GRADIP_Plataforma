@@ -33,3 +33,10 @@ O ambiente desta atuação não disponibiliza o checkout privado com Vite/Playwr
 ## Nota de proveniência e cuidado
 
 O usuário aprovou a estética V3 e compartilhou screenshots desktop dos dois portais no host correto; isso não é evidência desta P4. O método Lunaris DEV não é alterado automaticamente. O resultado de P4 só pertence à homologação do **frontend demonstrativo**, não ao banco nem ao futuro sistema transacional.
+
+## Abertura do PR
+
+- PR #9: https://github.com/caiolunardi/GRADIP_Plataforma/pull/9.
+- Branch: `feat/p4-homologacao-ux-a11y-20261113`.
+- Base: `main@64ebe48558df3863e79a09dc87bac2cfc708ca95`.
+- Status: draft/open, sem merge ou deploy. A matriz browser agora testa também Tab/Enter no skip-link e foco no conteúdo principal em cada uma das 266 combinações.

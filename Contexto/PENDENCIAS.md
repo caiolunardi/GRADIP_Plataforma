@@ -9,7 +9,7 @@
 - [x] Implementar Playwright 1.65.0 e axe 4.14.0 locais com 266 combinações e 13 jornadas + 1 microbenchmark sintético.
 - [x] Criar saída local HTML/JSON + resumo por SHA (`reports/p4/`, ignorado no Git).
 - [x] Documentar rastreabilidade, critérios, casos e limites da prévia sem backend.
-- [ ] Abrir PR **draft** P4 contra `main`, sem integração até os gates.
+- [x] Abrir PR #9 **draft** P4 contra `main`, sem integração até os gates. URL: https://github.com/caiolunardi/GRADIP_Plataforma/pull/9.
 - [ ] Executar `npm test` real na branch P4: **80 casos declarados**, nenhum FAIL inesperado.
 - [ ] Build `aluno`, `servidores`, `laboratorio` no checkout da branch.
 - [ ] `npx playwright install chromium`, `npm run test:p4:smoke` (13) e `npm run test:p4:all` (280), `npm run test:p4:report` com log e SHA.

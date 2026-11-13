@@ -8,7 +8,7 @@
 |---|---:|---|---|---|
 | Contratos Node P1–P3.5 | 68 | `tests/frontend/*.test.mjs` anteriores | unidade estática/isolada | aprovado anteriormente por relato humano |
 | Contratos Node P4 | 12 | `p4-contracts.test.mjs` | regressão de arquétipo e foco | 12/12 V8 isolado, Node real pendente |
-| Browser: matriz | **266** | 19 rotas × 7 larguras × 2 temas | h1/rotas/V3/zoom-equivalente estreito/overflow/axe/JS exceptions | NÃO EXECUTADO nesta rodada |
+| Browser: matriz | **266** | 19 rotas × 7 larguras × 2 temas | h1/rotas/V3/Tab+skip-link+Enter/foco principal/reflow estreito/overflow/axe/JS exceptions | NÃO EXECUTADO nesta rodada |
 | Browser: jornadas | **13** | P4-S01–S13 | teclado/form/rotas/recovery/multiaba/Grade/Auditoria/modal | NÃO EXECUTADO nesta rodada |
 | Browser: perf | **1** | P4-P01 | microbenchmark genérico sintético, 52/500/5000 | NÃO EXECUTADO nesta rodada |
 | **Browser completo** | **280** | `npm run test:p4:all` | Chrome Chromium local | NÃO EXECUTADO nesta rodada |

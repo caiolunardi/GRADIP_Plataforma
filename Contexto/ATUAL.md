@@ -1,5 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
+## PR #9 — P4 para homologação, aberto em rascunho (13/11/2026)
+
+- **PR:** https://github.com/caiolunardi/GRADIP_Plataforma/pull/9, `feat/p4-homologacao-ux-a11y-20261113` → `main`. Status: draft/open, **não mergeado e não publicado**.
+- **Baseline preservada:** `main@64ebe48558df3863e79a09dc87bac2cfc708ca95`, dois Workers V3 institucionais inalterados.
+- **Teste de teclado ampliado:** a matriz de 266 combinações inclui agora Tab para o skip-link, visibilidade do foco e Enter levando o foco ao conteúdo principal, antes do axe em cada cenário.
+- **Escopo:** 24 arquivos, alterações apenas em JS de apresentação, infraestrutura de teste, devDependencies, documentação e Contexto; sem alteração de dados, algoritmos de Grade, Workers, CSS V3 ou backend.
+- **Gates:** Node 80, builds 3/3 e browser 280 são resultados esperados a executar no PC. V8 12/12 contratos passou isoladamente. P4 ainda não homologada.
+
+
 ## P4 EM ANDAMENTO — homologação de UX e acessibilidade, não publicada (13/11/2026)
 
 - **Mandato:** após aprovação visual da P3.5 e publicação dos dois portais institucionais, responsável autorizou iniciar P4. O foco é medição/homologação e correções de regressão comprováveis, **não** novo redesign.

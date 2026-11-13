@@ -17,3 +17,9 @@
 
 ## Retomada
 Conferir HEAD e PR P4, abrir checkout da branch, executar `npm install --package-lock=false`, `npx playwright install chromium`, `npm test`, builds e `npm run test:p4:smoke`; só depois `npm run test:p4:all` e relatório. Resolver falhas em commits revisáveis e manter produção V3 intacta.
+
+## PR para homologação (13/11/2026)
+
+- https://github.com/caiolunardi/GRADIP_Plataforma/pull/9 (draft, base main).
+- Matriz ampliada com teclado: Tab foca skip-link e Enter foca main, em 266 cenários antes de aplicar tema e axe. Sem resultados Playwright executados ainda.
+- Produção Cloudflare V3 institucional não alterada.
