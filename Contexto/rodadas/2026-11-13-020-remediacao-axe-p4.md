@@ -24,3 +24,7 @@ O responsável executou todos os comandos da P4 e entregou log PowerShell comple
 No PowerShell, a revisão `1d12d2a` passou **85/85 Node** e **4/5 `@fix` Chromium**. F04 Auditoria em 320px/light mostrou 317px de overflow horizontal. As quatro regressões restantes (Grade Agenda/Semana/Calor e Fluxo) passaram no navegador real. Revisão dos CSS de Auditoria apontou `@media(max-width:1150px){.aud-columns{grid-template-columns:1fr}}`, cujo mínimo automático pode transmitir a largura da tabela 670px aos ancestrais, apesar do scroll interno.
 
 Nova correção em `a11y-p4.css`: override específico de `.aud-columns` no breakpoint para `minmax(0,1fr)`, e `.aud-side` em 650px. `F04` cobre agora 320px/light e 480px/dark e inclui anexos JSON de ofensores caso persista. Node RN03 valida estrutura do CSS. **5/5 RN isolados V8**, sem reteste Node/Chromium após este commit. QA P4 permanece bloqueada; Workers V3 institucionais não foram alterados.
+
+## Quarto corte — a hipótese de grid 1fr falhou no Chromium
+
+Revisão `4452c63` executada por PowerShell do responsável: 85/85 Node PASS; Playwright `test:p4:fix` 4/5 PASS. F04 320px/light repetiu **317px overflow** mesmo com os overrides do grid na folha P4. Portanto o ajuste anterior não resolveu o defeito real. F04 gera um diagnóstico `auditoria-overflow-320-light*.json` com retângulos/classes dos elementos excedentes, mas só o resumo do terminal foi recebido. **Ação: analisar o JSON local antes de outra hipótese.** Não executar a bateria 285 até F04 verde, não tocar em produção.

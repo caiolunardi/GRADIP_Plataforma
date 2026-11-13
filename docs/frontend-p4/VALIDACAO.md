@@ -1,5 +1,12 @@
 # P4 — Evidências de execução e limites
 
+## P4 — Reteste 4452c63 mantém F04 pendente (13/11/2026)
+
+**Log PowerShell comprovado:** branch atualizada `1d12d2a → 4452c63`; `npm test` **85 PASS / 0 FAIL**; `npm run test:p4:fix` **4 PASS / 1 FAIL**. Passaram F01 (Grade agenda/dark), F02 (Grade semana/modal/light), F03 (Calor/dark) e F05 (Fluxo colaborativo/light). **F04 (Auditoria 320px/light) continua com overflow global de 317 CSS px** (limite 2px). A alteração em `.aud-columns` com `minmax(0,1fr)` e `.aud-side` não resolveu o caso; **hipótese de causa anterior não confirmada**, não repetir tentativa sem diagnóstico. F04 agora gera anexo Playwright `auditoria-overflow-320-light*.json` com os elementos que ultrapassam a viewport, em `reports/p4/artifacts/` no PC do responsável. Esse arquivo **ainda não foi enviado/analisado**.
+
+**Próxima ação sem deploy:** pedir somente o JSON do último teste, com `Get-ChildItem .\reports\p4\artifacts -Recurse -File -Filter '*auditoria-overflow-320-light*.json' | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 }`. Analisar `right,width,classes,scrollWidth,clientWidth` dos elementos excedentes, seus ancestrais e tamanho do contêiner; então propor a correção mínima. **Não executar os 285 testes completos enquanto F04 não passar.** Produção Cloudflare V3 permanece intacta; PR #9 continua draft.
+
+
 ## P4 — Segundo reteste: 85/85 Node, 4/5 fix; Auditoria ainda com overflow (13/11/2026)
 
 **Evidência do PowerShell enviada pelo responsável:** `git merge --ff-only origin/feat/p4-homologacao-ux-a11y-20261113` avançou de `fb3db34` para `1d12d2a` após falha transitória do `git pull` por conexão `github.com:443`. `npm install --package-lock=false` terminou; `npm test` confirmou **85/85 PASS**. O `npm run test:p4:fix` executou 5 testes Playwright: **4 PASS (F01 Agenda/dark, F02 Semana/modal, F03 Calor/dark, F05 Fluxo/light), 1 FAIL (F04 Auditoria 320px/light)**. Medição F04: `Math.max(documentWidth,bodyWidth)-viewportWidth = 317px`, limite permitido 2px. Logo, **P4 continua não homologada**, ainda que as outras quatro correções tenham evidência no Chromium. Os três builds executados antes da atualização pertencem ao checkout anterior; devem ser refeitos na revisão corretiva.

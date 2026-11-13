@@ -1,5 +1,14 @@
 # Pendências — GRADIP Plataforma
 
+## Gate corrente — identificar overflow real antes da terceira correção (13/11/2026)
+
+- [x] Reteste atualizado para `4452c63`: 85/85 Node; 4/5 Playwright direcionados.
+- [ ] F04 Auditoria 320px/light: **317px** overflow permanece, mesmo após tentativa de ajuste de grid. Não alegar resolução.
+- [ ] Receber `auditoria-overflow-320-light*.json` do Playwright gerado por F04 e identificar elemento causador, sem novo CSS especulativo.
+- [ ] Corrigir seletor/layout real com teste de reflow e retestar 5/5.
+- [ ] Somente então repetir builds e `test:p4:all` 285 + relatório; P4 permanece draft, sem merge/deploy.
+
+
 ## P4 — Reteste corretivo da Auditoria 320px (13/11/2026)
 
 - [x] `npm test`: **85/85 PASS** no PowerShell do responsável em `1d12d2a`.
