@@ -1,5 +1,21 @@
 # Estado atual — GRADIP Plataforma
 
+## P2 publicada nos dois Workers — confirmação Wrangler de 13/11/2026
+
+O responsável compartilhou a saída do Windows PowerShell 5.1, após atualizar seu checkout em `D:\Projetos\GRADIP_Plataforma` para `main@2a290e59066e50762836663ae1c67fee4c5385e0`. **A evidência é o log informado pelo responsável, não consulta autenticada à Cloudflare pelo agente.**
+
+| Portal | Comandos executados pelo responsável | Build Vite 7.3.8 | Worker / confirmação | Current Version ID |
+|---|---|---|---|---|
+| Aluno | `npm run build:aluno`; `npx wrangler deploy --config wrangler.jsonc` | PASS, 34 módulos, JS 115,29 kB, CSS 68,21 kB | `gradip-plataforma-beta`, “Deployed” | `ea77deca-cba5-4e72-b7aa-c1ed70f2d5df` |
+| Servidores | `npm run build:servidores`; `npx wrangler deploy --config wrangler.servidores.jsonc` | PASS, 34 módulos, JS 115,30 kB, CSS 68,21 kB | `gradip-servidores-beta`, “Deployed” | `0ff61684-8eeb-4c52-892b-791c5050db59` |
+
+- URLs: https://gradip-plataforma-beta.gradip-usp.workers.dev/ e https://gradip-servidores-beta.gradip-usp.workers.dev/.
+- **Situação:** P2 integrada e publicada segundo logs, sem falha de build ou Wrangler. `build:laboratorio`, `npm test` (36 declarados), axe/Playwright, teste de tecnologia assistiva e smoke dos URLs pós-deploy não estão comprovados pelos logs desta mensagem.
+- **Fluxo de continuidade:** o assistente altera/commita via GitHub, não escreve no disco dos computadores do usuário. Cada estação de trabalho tem clone Git independente; `git pull` sincroniza mudanças remotas, `git push` envia commits locais. Para publicar de casa, a estação precisa de clone, Node/npm, acesso GitHub privado e Wrangler autenticado na mesma conta Cloudflare. Nunca versionar token/segredo.
+- **Próxima frente:** P3 (auditoria de páginas) ainda depende de autorização/mandato separado; banco Claude/Grok continua independente.
+
+
+
 ## Fechamento técnico do PR #6 — P2 integrada, deploy pendente de execução (13/11/2026)
 
 - **Autorização:** responsável afirmou “tudo perfeito, pode fazer merge e deploy” em 13/11/2026. Essa confirmação é relato humano sobre a verificação local; não há log de execução `npm test`/Vite P2 anexado nesta conversa.

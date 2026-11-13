@@ -1,5 +1,16 @@
 # Validação e gate de integração — P2
 
+## Evidência de publicação efetiva — 13/11/2026 (atualização posterior)
+
+O responsável enviou logs da estação Windows após `git switch main` e `git pull --ff-only origin main`; checkout `2a290e59066e50762836663ae1c67fee4c5385e0`.
+
+- **Aluno:** `npm run build:aluno` PASS (Vite 7.3.8; 34 módulos; 115,29 kB JS e 68,21 kB CSS); `npx wrangler deploy --config wrangler.jsonc`: upload de 3 arquivos e deploy `gradip-plataforma-beta` confirmado, versão `ea77deca-cba5-4e72-b7aa-c1ed70f2d5df`.
+- **Servidores:** `npm run build:servidores` PASS (Vite 7.3.8; 34 módulos; 115,30 kB JS e 68,21 kB CSS); `npx wrangler deploy --config wrangler.servidores.jsonc`: upload de 3 arquivos e deploy `gradip-servidores-beta` confirmado, versão `0ff61684-8eeb-4c52-892b-791c5050db59`.
+- **Estado:** P2 **mergeada e publicada** nos dois Workers conforme logs. Não inferir `npm test` 36/36 nem teste laboratório, axe, navegador público/AT pós-deploy: tais resultados não aparecem nesta evidência.
+
+Os trechos históricos abaixo que declaram publicação “pendente” representam um **corte anterior** e estão superados exclusivamente quanto aos dois deploys confirmados acima.
+
+
 ## Atualização após aceite (13/11/2026)
 
 - Responsável informou “tudo perfeito, pode fazer merge e deploy” após receber instruções de testes da P2. Não foi fornecida saída detalhada de `npm test`, builds ou axe desta P2: não atribuir resultados numéricos sem logs.

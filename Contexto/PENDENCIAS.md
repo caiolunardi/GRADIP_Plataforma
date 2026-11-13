@@ -8,12 +8,14 @@
 - [x] Adicionar 24 testes P2 (36 declarados com P1) e documentação de rastreabilidade CFUX/LUX, validação, roteiro manual.
 - [x] Executar provas P2 em V8 isolado: 24/24 funções, 20/20 rotas; **não equivalem a Node/browser**.
 - [ ] Rodar **npm test** em checkout P2: expectativa 36 testes, 0 falhas.
-- [ ] Rodar builds **aluno, servidores e laboratório** da P2.
+- [x] Rodar builds **aluno e servidores** da P2: 34 módulos, PASS conforme logs.
+- [ ] Rodar build **laboratório** da P2, caso ainda relevante.
 - [ ] Confirmar Dialog/Tabs/Form/Docente/DirtyGuard/Toast/Grade/Auditoria em navegador; teclado/axe/zoom 200/400 e temas.
 - [ ] Reexecutar teste de origem 2027/1 em mobile; conferir cabeçalho e fluxo de portais.
 - [x] **PR #6 integrado à main após aprovação expressa:** commit `80018b64e2d86b6b44f14e40468ddbe25b426da7` (13/11/2026).
-- [ ] **Publicar P2 nos dois Workers Cloudflare** na estação autenticada com Wrangler: `npm run deploy:aluno` e `npm run deploy:servidores`. Deploy autorizado, mas não feito nesta sessão pelo agente.
-- [ ] Registrar URLs, IDs de versão Cloudflare e smoke pós-deploy; ainda não afirmar P2 publicada.
+- [x] **P2 publicada nos dois Workers:** Aluno `ea77deca-cba5-4e72-b7aa-c1ed70f2d5df`; Servidores `0ff61684-8eeb-4c52-892b-791c5050db59` (Wrangler 4.161.0, log do responsável, 13/11/2026).
+- [x] Registrar URLs e IDs de versão Cloudflare a partir de Wrangler.
+- [ ] Executar smoke nos **dois sites públicos** após deploy e registrar resultado. O log só comprova publicação.
 - [ ] Governança de lockfile, headers CSP, manifesto SHA e cobertura WCAG maior continuam abertas.
 - [ ] A frente banco/Claude/Grok continua independente e nenhuma migration foi executada nesta P2.
 
