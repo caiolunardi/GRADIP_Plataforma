@@ -37,7 +37,7 @@ CREATE TABLE rc_campos_parser (
 -- @retencao Permanente; conjunto nunca é apagado.
 -- @origem Aba CURRICULOS de REGRAS_CURRICULARES (ruleset_id e demais colunas). O ruleset_id do legado é preservado como id (formato a confirmar, L-12).
 -- @consumidores Contagem de créditos do aluno (só ATIVO, RC-R01), análise de histórico (DIP-R06), Painel da equipe (edição).
--- @alteracao RC.CONJUNTO.SALVAR, RC.CONJUNTO.ATIVAR e RC.CONJUNTO.INATIVAR, auditadas; correção de conjunto ATIVO grava revisão com cópia antes e depois (RC-R06).
+-- @alteracao RC.CONJUNTO.SALVAR (rascunho; conjunto ATIVO só por correção com motivo, RC-R09), RC.CONJUNTO.COPIAR, RC.CONJUNTO.ATIVAR (inativa o ATIVO do mesmo currículo, RC-R08) e RC.CONJUNTO.INATIVAR, auditadas; correção de conjunto ATIVO grava revisão com cópia antes e depois (RC-R06).
 -- @exclusao Nunca.
 CREATE TABLE rc_conjuntos (
   id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 80 AND id = trim(id)), -- N0 | ruleset_id do legado (preservado) ou UUID para conjunto novo.
@@ -56,11 +56,14 @@ CREATE TABLE rc_conjuntos (
   revisao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(revisao) = 'integer' AND revisao >= 1), -- N0 | Revisão do conjunto (sobe a cada correção; base do histórico de revisões).
   ultima_revisao_em TEXT NOT NULL CHECK (ultima_revisao_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Última revisão (UTC).
   ultima_revisao_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem revisou; NULL na migração se o e-mail do legado não for de nenhuma pessoa.
+  versao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao) = 'integer' AND versao >= 1), -- N0 | Concorrência otimista do conjunto inteiro: sobe a cada gravação no conjunto ou nos seus requisitos, grupos e disciplinas, e quem grava confere a que leu (o legado confere uma impressão de cada linha). A revisão (acima) só sobe na correção de conjunto ATIVO.
+  CHECK (estado <> 'ATIVO' OR curriculo_codigo IS NOT NULL),
   CHECK (vigencia_inicio IS NULL OR vigencia_fim IS NULL OR vigencia_inicio <= vigencia_fim),
   CHECK (semestres_minimos IS NULL OR semestres_maximos IS NULL OR semestres_minimos <= semestres_maximos),
   UNIQUE (id, habilitacao_id)
 );
-CREATE INDEX rc_conjuntos_habilitacao ON rc_conjuntos (habilitacao_id, estado); -- Chave estrangeira; conjuntos ATIVO de uma habilitação (mais de um ATIVO: decisão DP-20).
+CREATE INDEX rc_conjuntos_habilitacao ON rc_conjuntos (habilitacao_id, estado); -- Chave estrangeira; conjuntos de uma habilitação por estado (contagem de créditos e análise de histórico).
+CREATE UNIQUE INDEX rc_conjuntos_ativo ON rc_conjuntos (habilitacao_id, curriculo_codigo) WHERE estado = 'ATIVO'; -- Um ATIVO por habilitação e currículo: ativar outro inativa este no mesmo batch (RC-R08). Currículos diferentes podem ter ATIVO ao mesmo tempo.
 CREATE INDEX rc_conjuntos_curriculo ON rc_conjuntos (curriculo_codigo) WHERE curriculo_codigo IS NOT NULL; -- Chave estrangeira.
 CREATE INDEX rc_conjuntos_revisor ON rc_conjuntos (ultima_revisao_por_pessoa_id) WHERE ultima_revisao_por_pessoa_id IS NOT NULL; -- Chave estrangeira.
 
@@ -90,6 +93,7 @@ CREATE TABLE rc_requisitos_numericos (
 );
 CREATE INDEX rc_requisitos_numericos_conjunto ON rc_requisitos_numericos (conjunto_id); -- Chave estrangeira.
 CREATE INDEX rc_requisitos_numericos_campo ON rc_requisitos_numericos (campo_parser_codigo); -- Chave estrangeira.
+CREATE UNIQUE INDEX rc_requisitos_numericos_criterio ON rc_requisitos_numericos (conjunto_id, criterio) WHERE ativo = 1; -- No máximo um requisito ativo por critério no conjunto (RC-R10).
 
 -- @tabela rc_grupos
 -- @dominio Estrutura Curricular — Regras
@@ -180,10 +184,12 @@ INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo) VALUES
 
 INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, le_dado_restrito, descricao, desde, ativa) VALUES
   ('RC.CONJUNTOS.CONSULTAR', 'rc', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Lista conjuntos, requisitos, grupos e revisões.', '0.1.0', 1),
+  ('RC.CONJUNTO.VALIDAR', 'rc', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Confere se o conjunto pode ser ativado e devolve a lista de erros, sem gravar; a ativação confere de novo (RC-R08).', '0.1.0', 1),
   ('RC.CONTAGEM.CONSULTAR', 'rc', 'LEITURA', 'CONTA_INSTITUCIONAL', 'BAIXA', 0, 'Entrega ao navegador do aluno os conjuntos ATIVO para a contagem de créditos, feita no navegador; nada do aluno vai ao servidor (RC-R07).', '0.1.0', 1),
-  ('RC.CONJUNTO.SALVAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cria ou corrige conjunto, requisitos, grupos e disciplinas de regra; em conjunto ATIVO grava revisão.', '0.1.0', 1),
-  ('RC.CONJUNTO.ATIVAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Passa um conjunto a ATIVO.', '0.1.0', 1),
-  ('RC.CONJUNTO.INATIVAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Passa um conjunto a INATIVO.', '0.1.0', 1);
+  ('RC.CONJUNTO.SALVAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cria ou altera conjunto em RASCUNHO, com requisitos, grupos e disciplinas de regra; em conjunto ATIVO, só correção com motivo, sem mudar currículo, seleção automática nem critério, e com revisão (RC-R06, RC-R09).', '0.1.0', 1),
+  ('RC.CONJUNTO.COPIAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cria um conjunto em RASCUNHO copiando outro, como nova versão ou para outro currículo, com identificadores novos e seleção automática desligada; o de origem não muda (RC-R09).', '0.1.0', 1),
+  ('RC.CONJUNTO.ATIVAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Passa a ATIVO um RASCUNHO válido e com currículo, e inativa no mesmo batch o ATIVO da mesma habilitação e do mesmo currículo (RC-R08).', '0.1.0', 1),
+  ('RC.CONJUNTO.INATIVAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Passa um conjunto ATIVO a INATIVO; conjunto INATIVO não volta nem se edita (RC-R09).', '0.1.0', 1);
 
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'rc', 'ADMINISTRADOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'rc' AND exige = 'PERFIL';

@@ -9,7 +9,7 @@ O contrato é a única parte de um módulo da qual outro módulo, uma página ou
 | Parte | O que é | Exemplo na proposta |
 |---|---|---|
 | Chaves referenciadas | colunas que outros módulos usam em chave estrangeira; o significado nunca muda e o valor nunca é reaproveitado | `pes_pessoas.id`, `sol_solicitacoes (id, tipo_codigo)` |
-| Leituras publicadas | colunas e visões que outros módulos podem ler, com significado fixo | `sol_vw_pendencias`, `ec_vw_disciplinas_efetivas` |
+| Leituras publicadas | colunas, visões e funções de leitura do repositório que outros módulos podem usar, com significado fixo | `sol_vw_pendencias`, `ec_vw_disciplinas_efetivas`, serviço da oferta efetiva de `ec` |
 | Estados (tipos de pedido) | os estados do tipo, com rótulo público, classe e `requer_acao_equipe` | os seis estados da colação em [24_col.sql](../ddl/proposta/24_col.sql) |
 | Operações | os códigos `MODULO.OBJETO.ACAO` do catálogo, com entrada, saída, recusas e idempotência | `COL.PEDIDO.ENVIAR` |
 | Permissões entre módulos | perfis de outro módulo que executam operações deste | `dip.LEITOR` executa `COL.PEDIDO.ABRIR` |
@@ -139,9 +139,11 @@ Além delas, as seis referências polimórficas ([MODELO_LOGICO.md](../MODELO_LO
 |---|---|---|---|
 | `sol` | visão `sol_vw_pendencias` | Painel da equipe (`SOL.PENDENCIAS.CONSULTAR`) | critério único de pendência (DP-14) |
 | `sol` | supertipo `sol_solicitacoes` com `sol_estados` | "Meus pedidos" (`SOL.PROPRIAS.CONSULTAR`) e qualquer consulta transversal | nunca UNION entre tabelas de tipos ([ARQUITETURA.md](../ARQUITETURA.md), seção 4.1) |
-| `ec` | visão `ec_vw_disciplinas_efetivas` | telas da estrutura e prévia do envio da grade | dado do Júpiter combinado com os ajustes (EC-R09) |
+| `ec` | visão `ec_vw_disciplinas_efetivas` | telas da estrutura e prévia do envio da grade | dado do Júpiter combinado com os ajustes da ficha (EC-R09) |
+| `ec` | serviço da oferta efetiva (função do repositório de `ec`, sem tabela própria) | telas da estrutura e prévia do envio da grade (`GH.ENVIO.PREVIA`) | oferta do Júpiter ou lista ajustada, com a sucessão de currículos; tipo, semestre ideal e semestre de oferecimento (EC-R06, EC-R07, EC-R14) |
 | `ec` | `EC.CATALOGO.CONSULTAR` | formulários dos alunos (exclusão, trancamento parcial) | sem observação interna |
 | `ins` | `INS.SERVICOS.CONSULTAR` | cards do Portal do Aluno | serviço e janela aberta |
+| `aud` | eventos, alterações e navegação de um módulo (função do repositório de `aud`, filtrada pelo módulo que pede) | painel de auditoria da grade (`GH.AUDITORIA.CONSULTAR`) | só eventos das operações do próprio módulo; valor omitido continua omitido (AUD-R04) |
 | `rc` | `RC.CONTAGEM.CONSULTAR` | contagem de créditos no navegador do aluno | nada do aluno vai ao servidor (RC-R07) |
 | `gh` | `GH.GRADE.CONSULTAR` | página pública da grade | sem IDs de arquivo (GH-R08, GH-R12) |
 

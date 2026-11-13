@@ -41,7 +41,7 @@ Toda operação de alteração é um único `batch()` no molde da [INTEGRIDADE_E
 ## 7. Riscos
 
 - **O batch do D1 não desfazer as instruções anteriores quando uma falha (RI-01).** É o portão G-D1-01 do pacote P1, no D1 local e num D1 remoto descartável. Se falhar, esta decisão é refeita antes de qualquer migration.
-- **Batch acima de 30 segundos.** Operações em lote (importação do Júpiter, envio da grade, migração) são divididas em vários batches, cada um uma unidade de trabalho.
+- **Batch acima de 30 segundos ou do limite de CPU do Worker (RI-17).** A importação do Júpiter e o envio da grade continuam num batch só, que grava só o que mudou, porque o legado garante que a base nunca fica pela metade (a troca do manifesto é a ativação única). O pacote P1 mede o caso de tamanho máximo. Se não couber, a alternativa é gravar em área de preparo, em vários batches, e ativar tudo num batch final curto, o que pede tabelas de preparo e ADR. A migração vai em lotes, cada um uma unidade de trabalho.
 - **Marca sobrando** depois de uma falha do D1 entre instruções: a reconciliação a registra como divergência ([INTEGRACOES_GOOGLE.md](../INTEGRACOES_GOOGLE.md), seção 8).
 
 ## 8. Data e estado de aprovação
@@ -52,3 +52,4 @@ Proposto em 12/11/2026, na rodada 1 da arquitetura de dados. Aguarda a auditoria
 
 - O portão G-D1-01 falhar ou o comportamento do batch mudar na documentação do D1.
 - O D1 passar a oferecer transação interativa ou `RETURNING` documentado, o que simplificaria o molde.
+- A medição do pacote P1 mostrar que a importação do Júpiter ou o envio da grade no tamanho máximo não cabem num batch, no tempo ou na CPU do plano escolhido (RI-17, DP-16).

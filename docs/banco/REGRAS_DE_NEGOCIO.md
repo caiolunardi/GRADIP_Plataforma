@@ -23,7 +23,7 @@ Toda regra tem uma linha no registro por domínio (seção 5). Regras críticas,
 | Mensagens de erro | códigos de recusa (os do legado, quando existem) |
 | Entidades afetadas | tabelas |
 | Operações | `MODULO.OBJETO.ACAO` |
-| Testes | cenário da ferramenta (C1 a C10), restrição do DDL ou pacote em que o teste será escrito |
+| Testes | cenário da ferramenta (C1 a C11), restrição do DDL ou pacote em que o teste será escrito |
 | Estado de aprovação | vigente no legado, decidida e não implementada, proposta ou pendente |
 | Histórico | mudanças da regra, com data |
 
@@ -50,15 +50,15 @@ Repositório legado `Sistemas_IPUSP_GoogleScript`, main `a08959c` (11/11/2026), 
 | F09 | `docs/sistemas/abertura-habilitacoes/` (REGRAS_E_CONTRATOS, INVENTARIO_LEGADO, VERSOES_E_DECISOES, AUDITORIA, MODELO_DE_DADOS) e `sistemas/abertura-habilitacoes/` |
 | F10 | `docs/sistemas/pedido-colacao-grau/` (FLUXOS_E_REGRAS, DECISOES, MODELO_DE_DADOS, RECEBIMENTO_2_0, CONTRATO_INTEGRACAO) e `sistemas/pedido-colacao-grau/src/` |
 | F11 | `docs/sistemas/emissao-diplomas/` (README, ENCAMINHADOR_COLACAO, REVISAO_4.0.1) e `sistemas/emissao-diplomas/src/` (DiplomasEncaminhador.gs, HistoricoConfig.gs, HistoricoMotor.gs) |
-| F12 | `docs/sistemas/estrutura-curricular/` (BASE_DISCIPLINAS, CONTRATOS_E_FLUXOS, MODELO_DE_DADOS) e `sistemas/estrutura-curricular/src/` (EnvioGrade.gs, BaseDisciplinas.gs, Importacao.gs) |
-| F13 | `sistemas/painel-servidores/src/ConfigRegrasCurricularesRepository.gs`, `docs/sistemas/painel-solicitacoes/CONTAGEM_DE_CREDITOS.md` |
+| F12 | `docs/sistemas/estrutura-curricular/` (BASE_DISCIPLINAS, CONTRATOS_E_FLUXOS, MODELO_DE_DADOS, REGRAS, ARQUITETURA, README) e `sistemas/estrutura-curricular/src/` (EnvioGrade.gs, BaseDisciplinas.gs, Importacao.gs, Gravacao.gs, Preparacao.gs, Acesso.gs, AuditoriaGrade.gs, PainelAuditoria.html) |
+| F13 | `sistemas/painel-servidores/src/ConfigRegrasCurriculares.gs`, `ConfigRegrasCurricularesValidacao.gs`, `ConfigRegrasCurricularesRepository.gs`, `docs/sistemas/painel-solicitacoes/CONTAGEM_DE_CREDITOS.md` |
 | F14 | `docs/sistemas/planilha-grade-secretarias/README.md`, `sistemas/estrutura-curricular/planilha-grade/Validacoes.gs`, `Protecao.gs` |
 | F15 | `docs/sistemas/grade-horaria-visual/README.md`, `DADOS_E_SEGURANCA.md` |
 | F16 | `docs/arquitetura/GUIA_DE_MIGRACAO_TECNOLOGICA.md` |
 | F17 | `docs/sistemas/painel-servidores/README.md`, `docs/sistemas/painel-solicitacoes/README.md` |
 | PLAT | repositório GRADIP_Plataforma: `Contexto/DECISOES.md` (D-013) e o mandato de arquitetura de dados de 12/11/2026 |
 
-**Testes.** C1 a C10: cenários da ferramenta (`ddl.mjs conferir`), já executados com dados fictícios. DDL: restrição do esquema, carregada e conferida pela ferramenta. P2 a P5: pacote do [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md) em que o teste será escrito (P2, operações e unidade de trabalho; P3, acesso e adaptador; P4, módulo e páginas; P5, migração); ainda não existe.
+**Testes.** C1 a C11: cenários da ferramenta (`ddl.mjs conferir`), já executados com dados fictícios. DDL: restrição do esquema, carregada e conferida pela ferramenta. P2 a P5: pacote do [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md) em que o teste será escrito (P2, operações e unidade de trabalho; P3, acesso e adaptador; P4, módulo e páginas; P5, migração); ainda não existe.
 
 ## 3. Rastreabilidade
 
@@ -386,18 +386,22 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
 |---|---|---|---|---|---|---|---|---|
 | EC-R01 | `disciplina_id` = "disc_" + UUID, nunca editado nem reaproveitado; os outros módulos guardam o ID, não o código (decisão de 15/10/2026) | F12 | DR | Confirmado | decidida; formulários do legado ainda gravam texto | EC.* | ec_disciplinas | DDL |
-| EC-R02 | Código único entre as disciplinas não substituídas | F12 | CI | Confirmado | vigente | EC.DISCIPLINA.SALVAR, EC.DISCIPLINA.TROCAR_CODIGO | ec_disciplinas | DDL |
+| EC-R02 | Código único entre as disciplinas não substituídas | F12 | CI | Confirmado | vigente | EC.DISCIPLINA.SALVAR, EC.DISCIPLINA.TROCAR_CODIGO, EC.LISTA_UNIDADE.INCLUIR, EC.IMPORTACAO.APLICAR | ec_disciplinas | DDL |
 | EC-R03 | Troca de código como "mesma disciplina" (mantém o ID, guarda o código antigo) ou "disciplina nova" (a antiga fica Substituída e aponta a nova) | F12 | DR | Confirmado | decidida (15/10/2026) | EC.DISCIPLINA.TROCAR_CODIGO | ec_disciplinas, ec_codigos_anteriores | P2 |
 | EC-R04 | `uso_grade` calculado pelo universo: só EXTERNA fica fora da grade | F12 | CI | Confirmado | vigente | — | ec_disciplinas | C7a |
 | EC-R05 | Carga horária = 15 h por crédito-aula + 30 h por crédito-trabalho | F12 | CI | Documentado | vigente | EC.IMPORTACAO.APLICAR | ec_disciplinas | P2 |
-| EC-R06 | Tipo e semestre ideal "principais" pela precedência Formação de Psicólogo(a), Bacharelado, Licenciatura | F12 | CI | Confirmado | vigente | GH.ENVIO.PREVIA | ins_habilitacoes, ec_vw_disciplinas_efetivas | C7c |
-| EC-R07 | Semestre de oferecimento pelo período ideal: ímpar = 1º, par = 2º; nos dois quando a disciplina aparece nos dois; ajuste da equipe prevalece | F12 | CI | Confirmado | vigente | EC.IMPORTACAO.APLICAR | ec_ofertas, ec_disciplinas | DDL |
+| EC-R06 | Tipo e semestre ideal "principais", tirados da oferta efetiva, pela precedência Formação de Psicólogo(a), Bacharelado, Licenciatura | F12 | CI | Confirmado | vigente | GH.ENVIO.PREVIA, EC.DISCIPLINAS.CONSULTAR | ins_habilitacoes, ec_ofertas, ec_ajustes_oferta | P4 |
+| EC-R07 | Semestre de oferecimento pelo período ideal da oferta efetiva: ímpar = 1º, par = 2º; nos dois quando a disciplina aparece nos dois; o escolhido na ficha prevalece; a disciplina do IP para outros cursos, que não tem oferta, usa o informado no cadastro | F12 | CI | Confirmado | vigente | EC.DISCIPLINAS.CONSULTAR, GH.ENVIO.PREVIA | ec_ofertas, ec_ajustes_disciplina, ec_disciplinas | DDL, P4 |
 | EC-R08 | Observação interna nunca vai a secretarias nem a alunos | F12 | CI | Confirmado | vigente | EC.CATALOGO.CONSULTAR, GH.GRADE.CONSULTAR | ec_disciplinas | P2 |
-| EC-R09 | Dado do Júpiter nunca é sobrescrito por ajuste; o ajuste fica em camada própria | F12 | CI | Confirmado | vigente | EC.DISCIPLINA.AJUSTAR, EC.OFERTA.AJUSTAR | ec_ajustes_disciplina, ec_ajustes_oferta | C7c |
+| EC-R09 | Dado do Júpiter nunca é sobrescrito por ajuste; o ajuste fica em camada própria | F12 | CI | Confirmado | vigente | EC.DISCIPLINA.SALVAR, EC.IMPORTACAO.APLICAR | ec_ajustes_disciplina, ec_ajustes_oferta, ec_vw_disciplinas_efetivas | C7c |
 | EC-R10 | Importação em três passos: prévia validada no servidor, confirmação da mesma prévia (assinatura), aplicação | F12 | CI | Confirmado | vigente | EC.IMPORTACAO.PREVIA, EC.IMPORTACAO.APLICAR | ec_importacoes | P2 |
 | EC-R11 | Requisitos do mesmo grupo são alternativos ("ou"); grupos diferentes valem todos ("e") | F12 | CI | Confirmado | vigente | EC.IMPORTACAO.APLICAR | ec_requisitos | P2 |
 | EC-R12 | Código de currículo com 12 dígitos: curso (5), habilitação (4), ano e semestre de cadastro (3) | F12 | CI | Documentado | vigente | EC.IMPORTACAO.APLICAR | ec_curriculos | DDL |
 | EC-R13 | Zero não é vazio: número ausente fica NULL | F12 | CI | Confirmado | vigente | EC.IMPORTACAO.APLICAR | ec_disciplinas | DDL |
+| EC-R14 | Oferta ajustada é uma lista de vínculos (currículo, tipo, período) que substitui a oferta do Júpiter inteira; lista vazia retira a disciplina de todas as habilitações. A lista guardada não é reescrita: o vínculo de currículo substituído segue a cadeia de sucessão, do mesmo curso e da mesma habilitação, até o currículo em uso. Vínculo sem sucessor, de outro curso ou habilitação, em cadeia circular ou em conflito com outro fica a revisar e não conta; disciplina só com vínculos a revisar fica sem oferta efetiva, sem voltar sozinha ao Júpiter; voltar ao Júpiter é ação explícita da ficha | F12 | CI | Confirmado | vigente (1.8.9 e 1.8.10) | EC.DISCIPLINA.SALVAR, EC.DISCIPLINAS.CONSULTAR, GH.ENVIO.PREVIA | ec_ajustes_oferta, ec_ajustes_disciplina, ec_curriculos | P4 |
+| EC-R15 | Valores que só o PDF traz, lidos por OCR (EXT, versões, informações dos currículos), só são gravados depois que quem importa confirma ter conferido a lista inteira, com a página ao lado de cada valor; acima de 7.000 valores a prévia é bloqueada, nunca cortada; número sem coerência aritmética conferida não é gravado | F12 | CI | Confirmado | vigente | EC.IMPORTACAO.PREVIA, EC.IMPORTACAO.APLICAR | ec_importacoes | P4 |
+| EC-R16 | Lista de disciplinas por unidade: só CSV; a prévia mostra só códigos ainda não usados na base (inclusive excluídas e fora da estrutura) e as linhas ignoradas, com o motivo; a inclusão confere a assinatura da prévia e grava num batch as escolhidas, fora da grade | F12 | CI | Confirmado | vigente (1.8.1 a 1.8.3) | EC.LISTA_UNIDADE.PREVIA, EC.LISTA_UNIDADE.INCLUIR | ec_disciplinas | P4 |
+| EC-R17 | Excluir uma disciplina não apaga nada: marca a situação Excluída e a tira da lista e da grade em preparação; restaurar desfaz; leitores não veem as excluídas | F12 | CI | Confirmado | vigente | EC.DISCIPLINA.SALVAR, EC.DISCIPLINAS.MARCAR, EC.DISCIPLINAS.CONSULTAR | ec_disciplinas | P4 |
 
 ### 5.15 Regras curriculares (`rc`)
 
@@ -410,6 +414,9 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | RC-R05 | Colunas novas só no fim, nunca reordenadas (precedente de expandir e contrair) | F13 | CI | Confirmado | vigente | — | — | revisão |
 | RC-R06 | Correção de conjunto ATIVO guarda cópia antes e depois (decisão 4 da auditoria do legado) | F13 | DR | Confirmado | vigente | RC.CONJUNTO.SALVAR | rc_revisoes | P2 |
 | RC-R07 | Na contagem de créditos, nada do aluno vai ao servidor | F13 | DR | Confirmado | vigente | RC.CONTAGEM.CONSULTAR | — | P4 |
+| RC-R08 | Ativar exige conjunto em RASCUNHO, válido e com currículo, e inativa no mesmo passo o ATIVO da mesma habilitação e do mesmo currículo; currículos diferentes da mesma habilitação podem ter ATIVO ao mesmo tempo | F13 | CI | Confirmado | vigente | RC.CONJUNTO.ATIVAR, RC.CONJUNTO.VALIDAR | rc_conjuntos | DDL, P4 |
+| RC-R09 | Só conjunto em RASCUNHO é editado; o ATIVO, só por correção com motivo, sem mudar currículo, seleção automática nem critério de seleção; o INATIVO, nunca. Mudar um conjunto que não é rascunho é criar outro por cópia (nova versão ou outro currículo), com identificadores novos e seleção automática desligada, sem tocar no de origem | F13 | CI | Confirmado | vigente | RC.CONJUNTO.SALVAR, RC.CONJUNTO.COPIAR, RC.CONJUNTO.INATIVAR | rc_conjuntos, rc_revisoes | P4 |
+| RC-R10 | No máximo um requisito numérico ativo por critério no mesmo conjunto | F13 | CI | Confirmado | vigente | RC.CONJUNTO.SALVAR | rc_requisitos_numericos | DDL |
 
 ### 5.16 Grade horária (`gh`)
 
@@ -428,6 +435,7 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | GH-R11 | A pré-carga a partir de grade anterior copia modalidade, se será oferecida, docentes, dia, início, vagas, observações e colunas de práticas, mas não a sala (decisão de 15/10/2026) | F12 | DR | Documentado | decidida, não implementada | GH.ENVIO.APLICAR | gh_envios | P2 |
 | GH-R12 | O quadro público mostra só linhas que serão oferecidas, não Práticas, com semestre ideal de 1 a 10, de segunda a sexta e com fim depois do início; quadro de 08:00 a 12:00 e de 13:30 a 18:00; sala vazia aparece como "A definir" | F15 | CI | Confirmado | vigente | GH.GRADE.CONSULTAR | gh_linhas | P4 |
 | GH-R13 | Envio: uma linha por disciplina; tipo e semestre ideal da habilitação de menor código (0, 100, 200); disciplinas para outros cursos sem tipo e sem semestre; nome seguido da observação da grade; ordem Obrigatórias, Eletivas, Livres, sem tipo, depois semestre ideal e código | F12 | CI | Confirmado | vigente | GH.ENVIO.PREVIA, GH.ENVIO.APLICAR | gh_linhas | DDL, P2 |
+| GH-R14 | A auditoria da grade (edições com o valor anterior e o novo, histórico de cada disciplina, aberturas da planilha das secretarias) é só leitura e fica aberta a administradores e leitores da Estrutura (Comissão de Graduação); as aberturas dependem do registro de navegação (DP-10) | F12 | CI | Confirmado | vigente (1.7.0 a 1.11.3) | GH.AUDITORIA.CONSULTAR | aud_eventos, aud_alteracoes, aud_navegacao | P4 |
 
 ### 5.17 Migração do legado (`mig`)
 
@@ -451,3 +459,5 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | 12/11/2026 | Revisão na mesma rodada: TRT-R08 e TRT-R09 registradas, lidas no formulário 1.3 do trancamento total |
 | 12/11/2026 | Revisão na mesma rodada: INT-R02 restrita aos recibos e INT-R07 registrada, porque os avisos dos gerenciadores aceitam resposta no endereço do Serviço (153 regras) |
 | 12/11/2026 | Revisão na mesma rodada: COL-R02, COL-R09, COL-R13, COL-R14 e DIP-R02 ajustadas à regra R5 da [ARQUITETURA.md](ARQUITETURA.md), seção 4 (leitura e composição na direção das dependências): a conferência iniciada passou a ser uma marca em `col_pedidos`, gravada por `dip`; o encaminhamento automático, uma reação de `dip`; a rejeição da identificação, um papel em `sol_estados`. Nenhuma regra nova |
+| 13/11/2026 | Revisão na mesma rodada, ao escrever o README de currículos contra o código do legado: EC-R14 a EC-R17 e RC-R08 a RC-R10 registradas (oferta ajustada e sucessão de currículos; conferência dos valores lidos por OCR; lista de disciplinas por unidade; exclusão; ativação, edição e cópia de conjuntos; um requisito ativo por critério). EC-R06, EC-R07 e EC-R09 passaram a apontar o serviço da oferta efetiva e a ficha gravada numa operação só; fontes F12 e F13 ampliadas (160 regras) |
+| 13/11/2026 | Revisão na mesma rodada, ao escrever o README da grade horária contra o código do legado: GH-R14 registrada (auditoria da grade aberta a leitores e administradores da Estrutura), com a operação `GH.AUDITORIA.CONSULTAR`; fonte F12 ampliada (161 regras) |

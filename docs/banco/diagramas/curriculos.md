@@ -12,8 +12,8 @@ erDiagram
     TEXT alterado_por_pessoa_id FK
   }
   ec_ajustes_oferta {
-    TEXT curriculo_codigo PK, FK
     TEXT disciplina_id PK, FK
+    TEXT curriculo_codigo PK, FK
     TEXT alterado_por_pessoa_id FK
   }
   ec_alteracoes_importacao {
@@ -30,6 +30,7 @@ erDiagram
     TEXT codigo PK
     TEXT curso_id FK
     TEXT habilitacao_id FK
+    TEXT substituido_por_codigo FK
   }
   ec_disciplinas {
     TEXT id PK
@@ -47,6 +48,7 @@ erDiagram
   ec_importacoes {
     TEXT id PK
     TEXT realizada_por_pessoa_id FK
+    TEXT previa_assinatura UK
   }
   ec_ofertas {
     TEXT curriculo_codigo PK, FK
@@ -91,12 +93,14 @@ erDiagram
   pes_pessoas |o--o{ ec_ajustes_disciplina : "alterado_por_pessoa_id"
   ins_unidades |o--o{ ec_ajustes_disciplina : "departamento_id"
   ec_disciplinas ||--o| ec_ajustes_disciplina : "disciplina_id"
-  ec_ofertas ||--o| ec_ajustes_oferta : "curriculo_codigo, disciplina_id"
   pes_pessoas |o--o{ ec_ajustes_oferta : "alterado_por_pessoa_id"
+  ec_curriculos ||--o{ ec_ajustes_oferta : "curriculo_codigo"
+  ec_disciplinas ||--o{ ec_ajustes_oferta : "disciplina_id"
   ec_curriculos |o--o{ ec_alteracoes_importacao : "curriculo_codigo"
   ec_disciplinas |o--o{ ec_alteracoes_importacao : "disciplina_id"
   ec_importacoes ||--o{ ec_alteracoes_importacao : "importacao_id"
   ec_disciplinas ||--o{ ec_codigos_anteriores : "disciplina_id"
+  ec_curriculos |o--o{ ec_curriculos : "substituido_por_codigo"
   ins_habilitacoes ||--o{ ec_curriculos : "habilitacao_id"
   ins_cursos ||--o{ ec_curriculos : "curso_id"
   pes_pessoas |o--o{ ec_disciplinas : "atualizada_por_pessoa_id"

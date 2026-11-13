@@ -106,7 +106,7 @@ CREATE INDEX gh_envios_aplicado_por ON gh_envios (aplicado_por_pessoa_id); -- Ch
 -- @classe N0 (observacoes é N1)
 -- @retencao Permanente (a grade de cada semestre é histórico público).
 -- @origem Colunas B a S das 6 abas da planilha das secretarias, linhas 4 a 999: C, D, E, I e J vêm do envio; B, F, G, H, K, L, N a S, da secretaria; M (fim) é calculada. Colunas T em diante não entram (L-21). Notas de conflito da coluna K não são dados e não são migradas.
--- @consumidores Grade pública (GH.GRADE.CONSULTAR), telas das secretarias e da equipe, conferência de conflito (GH-R02).
+-- @consumidores Grade pública (GH.GRADE.CONSULTAR), telas das secretarias e da equipe, painel de auditoria da grade (preenchimento e não oferecidas, GH-R14), conferência de conflito (GH-R02).
 -- @alteracao GH.LINHA.SALVAR (campos da secretaria, só em grade ATUAL, conferindo a versão e o grupo do escopo); GH.ENVIO.APLICAR (campos do envio e retirada).
 -- @exclusao Nunca; linha que sai num reenvio fica com retirada_em.
 CREATE TABLE gh_linhas (
@@ -194,7 +194,7 @@ CREATE INDEX gh_escopos_edicao_definido_por ON gh_escopos_edicao (definido_por_p
 
 -- @seed operações e perfis do módulo gh.
 INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo) VALUES
-  ('gh', 'LEITOR', 'Leitor da grade horária', 'Consulta a grade completa de qualquer semestre, com observações e vagas.', 1),
+  ('gh', 'LEITOR', 'Leitor da grade horária', 'Consulta a grade completa de qualquer semestre, com observações e vagas, e a auditoria da grade (Comissão de Graduação no legado, GH-R14).', 1),
   ('gh', 'SECRETARIA', 'Secretaria de departamento', 'Preenche as linhas das abas do seu escopo na grade atual (gh_escopos_edicao).', 1),
   ('gh', 'ADMINISTRADOR', 'Administrador da grade horária', 'Envia a grade, define os escopos das secretarias e preenche qualquer aba.', 1);
 
@@ -204,12 +204,13 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('GH.LINHA.SALVAR', 'gh', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Grava os campos da secretaria numa linha da grade atual, conferindo versão, escopo (GH-R07), Prática (GH-R01) e conflito com obrigatória (GH-R02).', '0.1.0', 1),
   ('GH.ENVIO.PREVIA', 'gh', 'LEITURA', 'PERFIL', 'MEDIA', 0, 'Monta a prévia do envio a partir da estrutura curricular (formato grade-horaria-envio/1) e devolve a assinatura, sem gravar.', '0.1.0', 1),
   ('GH.ENVIO.APLICAR', 'gh', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Aplica o envio com a mesma assinatura num único batch: abre a grade do semestre e encerra a anterior, ou reenvia (DP-24).', '0.1.0', 1),
-  ('GH.ESCOPO.SALVAR', 'gh', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Define as abas que cada secretaria preenche (aba Acesso do legado).', '0.1.0', 1);
+  ('GH.ESCOPO.SALVAR', 'gh', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Define as abas que cada secretaria preenche (aba Acesso do legado).', '0.1.0', 1),
+  ('GH.AUDITORIA.CONSULTAR', 'gh', 'LEITURA', 'PERFIL', 'BAIXA', 1, 'Auditoria da grade de um semestre, só leitura: edições com o valor anterior e o novo, histórico de cada disciplina e, se a DP-10 mantiver o registro de navegação, as aberturas da tela das secretarias; só eventos de operações de gh, pela leitura publicada de aud (GH-R14).', '0.1.0', 1);
 
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'gh', 'ADMINISTRADOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'gh' AND exige = 'PERFIL';
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
-  SELECT 'gh', 'LEITOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'gh' AND exige = 'PERFIL' AND natureza = 'LEITURA';
+  SELECT 'gh', 'LEITOR', codigo FROM ace_operacoes WHERE codigo IN ('GH.LINHAS.CONSULTAR', 'GH.AUDITORIA.CONSULTAR'); -- A prévia do envio é de quem envia, como no legado.
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo) VALUES
   ('gh', 'SECRETARIA', 'GH.LINHAS.CONSULTAR'),
   ('gh', 'SECRETARIA', 'GH.LINHA.SALVAR'),

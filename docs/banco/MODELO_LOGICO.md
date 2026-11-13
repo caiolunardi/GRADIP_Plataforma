@@ -90,7 +90,7 @@ Critério de escolha: se uma decisão administrativa ou um módulo novo puder ac
 
 ### 2.6 Unicidade condicional e índices parciais
 
-Invariantes do tipo "no máximo um vigente" são índices únicos parciais. A proposta tem 17:
+Invariantes do tipo "no máximo um vigente" são índices únicos parciais. A proposta tem 20:
 
 | Índice | Invariante |
 |---|---|
@@ -102,13 +102,15 @@ Invariantes do tipo "no máximo um vigente" são índices únicos parciais. A pr
 | `dip_processos_pessoa_colacao` | um processo vigente por pessoa e colação (COL-R11) |
 | `doc_pastas_pessoa` | uma pasta por pessoa |
 | `dip_signatarios_atual` | um signatário atual por cargo |
-| `sol_estados_inicial`, `gh_grupos_padrao` | um estado inicial por tipo; um grupo padrão na grade |
+| `sol_estados_inicial`, `sol_estados_identificacao_rejeitada`, `gh_grupos_padrao` | um estado inicial e um de identificação rejeitada por tipo (COL-R13); um grupo padrão na grade |
 | `ins_habilitacoes_codigo`, `ins_habilitacoes_ordem` | código do Júpiter e ordem de precedência únicos por curso, quando informados |
 | `ins_servicos_modulo` | um serviço por módulo da plataforma; o envio de um pedido acha a janela por ele (INS-R06) |
 | `gh_linhas_disciplina_envio` | uma linha por disciplina enviada na grade (GH-R13) |
 | `mig_lotes_execucao_unica`, `mig_lotes_em_andamento` | uma execução concluída por instantâneo da fonte; um lote em andamento por fonte (MIG-R06) |
+| `rc_conjuntos_ativo` | um conjunto de regras ATIVO por habilitação e currículo; currículos diferentes podem ter um ATIVO cada (RC-R08) |
+| `rc_requisitos_numericos_criterio` | um requisito numérico ativo por critério no conjunto (RC-R10) |
 
-Os outros 70 índices parciais não são únicos: indexam só as linhas em que a coluna está preenchida (`WHERE coluna IS NOT NULL`), para não gastar uma linha escrita a mais em cada gravação de linha sem valor (na cobrança do D1, cada índice acrescenta uma linha escrita).
+Os outros 72 índices parciais não são únicos. Em 68 deles a condição é `WHERE coluna IS NOT NULL`: o índice só guarda as linhas em que a coluna está preenchida, para não gastar uma linha escrita a mais em cada gravação de linha sem valor (na cobrança do D1, cada índice acrescenta uma linha escrita). Os outros quatro guardam só as linhas de uma fila de trabalho: sessões não encerradas (`ace_sessoes_expira`), documentos ainda fora do Drive (`doc_documentos_estado`), divergências de migração abertas (`mig_divergencias_abertas`) e pedidos com identificação pendente (`sol_solicitacoes_identificacao`).
 
 A documentação do D1 não declara índice parcial. A proposta conta com ele, mas tem alternativa para o caso de o pacote P1 mostrar o contrário:
 
@@ -120,7 +122,7 @@ A documentação do D1 não declara índice parcial. A proposta conta com ele, m
 
 ### 2.7 Chaves estrangeiras e índices
 
-- **Toda relação é chave estrangeira** (princípio P3), com a exceção da seção 2.9. A proposta tem 202.
+- **Toda relação é chave estrangeira** (princípio P3), com a exceção da seção 2.9. A proposta tem 205.
 - **Ação NO ACTION** na exclusão e na atualização, sem `CASCADE` nem `RESTRICT`. Nada de negócio é apagado (princípio P9), e `CASCADE` apagaria histórico sem aviso. `RESTRICT` dá erro imediato mesmo com `defer_foreign_keys`, o que impede migrations que reconstroem tabela (documentação de chaves estrangeiras do D1). O D1 aplica chaves estrangeiras por padrão e não permite desligá-las.
 - **Toda chave estrangeira tem índice que comece pelas suas colunas**, ou é prefixo de uma chave primária ou única. Sem índice, conferir a chave ao alterar o pai varre a tabela filha, e no D1 cada linha varrida é cobrada como lida. A ferramenta confere. Exceção só declarada no DDL, com motivo: `-- @fk_sem_indice (colunas): motivo`. Hoje há uma, em `sol_eventos` (as chaves de estado anterior e novo para `sol_estados`, tabela de referência que nunca tem linha apagada).
 - **Subtipo:** o supertipo tem `UNIQUE (id, tipo_codigo)` e o subtipo referencia o par, com o tipo fixo por CHECK. Assim um `exc_pedidos` nunca aponta um pedido de outro tipo.
@@ -201,7 +203,7 @@ A página de SQL do D1 diz que ele é compatível com a maior parte das convenç
 
 | Recurso | Onde a proposta usa | Alternativa se o D1 não aceitar |
 |---|---|---|
-| Índice parcial | 87 índices | seção 2.6 |
+| Índice parcial | 92 índices (20 deles únicos) | seção 2.6 |
 | Coluna gerada | `ec_disciplinas.uso_grade`, `ec_ofertas.semestre_oferecimento`, `ec_curriculos.cadastro_codigo` | coluna comum calculada pela API, com CHECK de coerência |
 | Visão | `sol_vw_pendencias`, `ec_vw_disciplinas_efetivas` | a mesma consulta no repositório do módulo |
 | Gatilho | 8, todos de proteção de tabelas só acrescentadas | operação única de escrita no Worker e conferência pelo selo (a proteção fica mais fraca: registrar em ADR) |
@@ -217,7 +219,7 @@ A página de SQL do D1 diz que ele é compatível com a maior parte das convenç
 | Supertipo e subtipo | o comum em `sol_solicitacoes`; o específico na tabela do tipo, com chave composta | `exc_pedidos`, `trp_pedidos`, `trt_pedidos`, `hab_pedidos`, `col_pedidos` |
 | Grupo repetido normalizado | colunas repetidas do legado viram linhas | "Disciplina 1 a 6" → `trp_itens`; colunas por habilitação da aba Diplomas → `dip_habilitacoes`; habilitações numa célula → `hab_pedido_habilitacoes`, `exc_pedido_habilitacoes` |
 | Foto do momento | o valor da época fica gravado ao lado da chave | `gh_linhas.codigo_no_envio`, `nome_no_envio`; `exc_itens.codigo_no_envio` |
-| Camada de ajuste | o dado importado nunca é sobrescrito; o ajuste da equipe fica em tabela própria e a visão combina os dois | `ec_ajustes_disciplina`, `ec_ajustes_oferta`, `ec_vw_disciplinas_efetivas` (EC-R09) |
+| Camada de ajuste | o dado importado nunca é sobrescrito; o ajuste da equipe fica em tabela própria e a visão combina os dois; a oferta ajustada, que é uma lista inteira no lugar da oferta do Júpiter, é combinada em código pelo serviço da oferta efetiva | `ec_ajustes_disciplina`, `ec_ajustes_oferta`, `ec_vw_disciplinas_efetivas` (EC-R09), serviço da oferta efetiva (EC-R14) |
 | Versão de conteúdo | cada envio ou correção é uma versão numerada | `col_versoes` |
 | Linha do tempo separada da auditoria | o que a equipe e o aluno leem fica em `sol_eventos`; o que a auditoria precisa fica em `aud_eventos`; os dois se ligam por `execucao_id` | `sol_eventos.execucao_id` |
 | Texto restrito separado | texto livre que pode citar saúde fica fora do registro principal, com classe própria | `sol_textos_restritos` |

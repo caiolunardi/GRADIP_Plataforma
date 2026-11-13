@@ -121,7 +121,7 @@ CREATE TABLE aud_ancoras (
 -- @classe N1
 -- @retencao Curta, A VALIDAR INSTITUCIONALMENTE (DP-10, DP-11).
 -- @origem Eventos de origem "navegador" do legado (Navegação, Ajuda, Sistemas), enviados em lotes de até 50.
--- @consumidores Consolidação de uso, melhoria da interface.
+-- @consumidores Consolidação de uso, melhoria da interface, aberturas da tela das secretarias no painel de auditoria da grade (GH.AUDITORIA.CONSULTAR, GH-R14).
 -- @alteracao Só inserção, pela operação AUD.NAVEGACAO.REGISTRAR. A identidade vem da sessão, nunca da página (AUD-R09).
 -- @exclusao Pela rotina de limpeza, depois do prazo.
 CREATE TABLE aud_navegacao (

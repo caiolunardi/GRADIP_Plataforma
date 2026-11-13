@@ -66,7 +66,7 @@ O mandato pede avaliar mecanismos de detecção de divergência entre documenta�
 | Convenções do esquema | `ddl.mjs conferir` | tabela ou coluna sem anotação; nome fora do prefixo; módulo não registrado; mais de 100 colunas; padrão GLOB acima de 50 bytes; chave estrangeira sem índice ou com ação diferente de NO ACTION; coluna com nome de tabela fora das seis referências polimórficas admitidas | existe |
 | Dependências entre módulos | `ddl.mjs conferir` | dependência para camada de cima; ciclo entre módulos | existe |
 | Documentação | `ddl.mjs conferir` | regra (`XXX-Rnn`), decisão (`DP-nn`) ou lacuna (`L-nn`) citada e não definida; caminho de `sis_modulos.documentacao` inexistente; link relativo quebrado em qualquer `.md` de `docs/banco/` | existe |
-| Cenários de integridade | `ddl.mjs conferir` | falha de qualquer cenário C1 a C10 com dados fictícios | existe |
+| Cenários de integridade | `ddl.mjs conferir` | falha de qualquer cenário C1 a C11 com dados fictícios | existe |
 | Análise de impacto | `ddl.mjs impacto <alvo>` | nada: lista, para uma tabela, módulo, regra ou operação, o que a seção 4 do [MAPA_DE_DEPENDENCIAS.md](MAPA_DE_DEPENDENCIAS.md) manda conferir | existe |
 | Dicionário e diagramas | `ddl.mjs dicionario --conferir` | dicionário ou diagrama diferente do que o DDL gera; arquivo sobrando em `diagramas/` | existe |
 | Migrations contra o DDL | a escrever no pacote P2 | esquema montado pelas migrations diferente do esquema montado pelo DDL anotado | proposto |

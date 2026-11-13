@@ -80,9 +80,9 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 |---|---|---|---|---|
 | G-D1-01 | Um batch com uma instrução que falha desfaz as anteriores? | o cenário C2 e a unidade de trabalho do C1, no D1 local do Wrangler e no D1 descartável | nenhum efeito da primeira instrução nos dois | a unidade de trabalho é refeita e registrada em ADR antes do pacote P2 |
 | G-D1-02 | Migration que falha no meio deixa o banco como estava? `PRAGMA defer_foreign_keys` vale até o fim da migration? | uma migration que falha na última instrução; o procedimento de reconstrução do cenário C8d aplicado como migration | banco igual ao de antes da falha; reconstrução preserva as referências | uma instrução de DDL por migration e reconstrução de tabela referenciada proibida ([MIGRACOES.md](MIGRACOES.md), seção 6, cuidado 5) |
-| G-D1-03 | O D1 aceita índice parcial, coluna gerada, visão, gatilho, `ON CONFLICT`, `typeof`, `GLOB` e `json_valid`? | o DDL da proposta inteiro aplicado como uma migration, nos dois bancos, e os cenários C1 a C10 repetidos contra eles | todos os objetos criados; cenários com o mesmo resultado do SQLite local | alternativas da [MODELO_LOGICO.md](MODELO_LOGICO.md), seção 2.12, escolhidas uma a uma e registradas |
+| G-D1-03 | O D1 aceita índice parcial, coluna gerada, visão, gatilho, `ON CONFLICT`, `typeof`, `GLOB` e `json_valid`? | o DDL da proposta inteiro aplicado como uma migration, nos dois bancos, e os cenários C1 a C11 repetidos contra eles | todos os objetos criados; cenários com o mesmo resultado do SQLite local | alternativas da [MODELO_LOGICO.md](MODELO_LOGICO.md), seção 2.12, escolhidas uma a uma e registradas |
 | Ordem de aplicação | O Wrangler aplica uma migration ainda não aplicada cujo número é menor que o da última aplicada? | duas migrations aplicadas fora da ordem numérica no banco descartável | aplicada e registrada em `d1_migrations` | as migrations de domínio passam a ser numeradas quando entram, a partir de 0041 (seção 10) |
-| Medições | latência de um batch típico; linhas lidas das 13 consultas frequentes (`meta.rows_read`); tamanho em 10 anos com o DDL real, pelo método do segundo parecer; tempo da exportação; restauração pelo Time Travel | script com dados fictícios, no banco descartável | volume de 10 anos abaixo de metade do limite do plano (MODELO_LOGICO, seção 7); pico estimado de linhas lidas abaixo de metade do limite diário (DP-16) | a decisão volta ao responsável antes do pacote P2 |
+| Medições | latência de um batch típico; linhas lidas das 13 consultas frequentes (`meta.rows_read`); tamanho em 10 anos com o DDL real, pelo método do segundo parecer; tempo da exportação; restauração pelo Time Travel; CPU e duração da importação do Júpiter no tamanho máximo (3.000 disciplinas e 30 currículos), do envio da grade, de um lote da migração e do selo (RI-17) | script com dados fictícios, no banco descartável | volume de 10 anos abaixo de metade do limite do plano (MODELO_LOGICO, seção 7); pico estimado de linhas lidas abaixo de metade do limite diário; cada operação pesada dentro do limite de CPU do plano, com folga, ou dividida em etapas (DP-16) | a decisão volta ao responsável antes do pacote P2 |
 | Limites | os limites da [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 10, ainda são os mesmos? | leitura das páginas oficiais | tabela atualizada, com data | o desenho afetado é revisto |
 
 **Entregáveis.** Relatório do pacote em `docs/banco/ensaios/P1.md`, com data, versão do Wrangler, resultado de cada item e evidência sem dado pessoal; DDL anotado e documentos corrigidos onde um portão falhou; registro de que o banco descartável foi apagado.
@@ -104,7 +104,7 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 1. `migrations/0001_sis_registro.sql` a `migrations/0008_sol_nucleo_solicitacoes.sql`, escritas a partir do DDL anotado, cada uma terminando com a sua linha em `sis_migracoes_registro`. O DDL anotado continua sendo a fonte e muda no mesmo commit ([GOVERNANCA.md](GOVERNANCA.md), seção 2).
 2. Na ferramenta, as duas conferências que hoje estão como propostas na [GOVERNANCA.md](GOVERNANCA.md), seção 5: o esquema montado pelas migrations é igual ao montado pelo DDL anotado; o esquema da homologação (`sqlite_master`, lido por uma consulta só de leitura) é igual ao das migrations.
 3. No Worker: um repositório de acesso a dados por módulo (`sis`, `ins`, `pes`, `ace`, `int`, `aud`, `doc`, `sol`); a unidade de trabalho (marca, guarda, batch único e retirada da marca, [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3); concorrência por `versao`; idempotência por `execucao_id` e `chave_envio`; o catálogo `ace_operacoes` conferido em toda chamada.
-4. Testes: um por regra cuja coluna "Testes" diz P2, com o ID da regra no nome; os cenários C1 a C10 reescritos como testes contra o D1 local. Os testes do núcleo usam um tipo de pedido fictício registrado só no banco local de teste, como a simulação `apr`, e nunca por migration.
+4. Testes: um por regra cuja coluna "Testes" diz P2, com o ID da regra no nome; os cenários C1 a C11 reescritos como testes contra o D1 local. Os testes do núcleo usam um tipo de pedido fictício registrado só no banco local de teste, como a simulação `apr`, e nunca por migration.
 5. Script de dados fictícios para a homologação, escrito à mão, sem nenhuma linha derivada de dado real.
 6. Linhas lidas e escritas por operação, medidas na homologação, para a DP-16.
 
@@ -160,8 +160,8 @@ A ordem abaixo é a do segundo parecer (primeiro o que só lê dado público, de
 | 3 | Trancamento total | 0022 | núcleo | DP-05, DP-06, DP-28 | L-19 |
 | 4 | Abertura de habilitações | 0023 | núcleo | DP-05, DP-06, DP-15, DP-28 | L-19 |
 | 5 | Trancamento parcial | 0021 | `ec` | DP-05, DP-06, DP-28 | L-01 (o DDL é incompleto de propósito) |
-| 6 | Pedido de colação e processo de diploma | 0024 (`col`), 0011 (`rc`), 0025 (`dip`) | `ec` | DP-04, DP-08, DP-19, DP-20, DP-27 | L-11, L-19 |
-| 7 | Estrutura curricular completa e regras curriculares | — (já criadas) | `ec`, `rc` | DP-20 | L-14, L-18 |
+| 6 | Pedido de colação e processo de diploma | 0024 (`col`), 0011 (`rc`), 0025 (`dip`) | `ec` | DP-04, DP-08, DP-19, DP-20, DP-27 | L-11, L-19, L-23 |
+| 7 | Estrutura curricular completa e regras curriculares | — (já criadas) | `ec`, `rc` | — | L-14, L-18, L-24 |
 | 8 | Grade horária: preenchimento pelas secretarias e envio | — (já criada) | `ec`, `gh` | DP-24 | L-21 |
 | 9 | Telas da equipe para Pessoas, Institucional e pendências | — (núcleo) | núcleo | DP-03, DP-14 | L-06, L-22 |
 
@@ -231,7 +231,7 @@ Cada arquivo da proposta vira uma migration ([MIGRACOES.md](MIGRACOES.md), seç�
 
 As migrations de domínio entram com o seu módulo, no pacote P4, e não todas no P2. O motivo é o levantamento: vários módulos têm lacunas que podem mudar as tabelas (L-01, L-11, L-14, L-18, L-21), e uma migration aplicada na homologação nunca é editada ([MIGRACOES.md](MIGRACOES.md), seção 2). Se o pacote P1 mostrar que o Wrangler não aplica uma migration de número menor que a última aplicada, as migrations de domínio passam a receber o próximo número livre quando entrarem, e só o cabeçalho "Futura migration" do arquivo da proposta muda.
 
-Mudanças já previstas para depois da criação: o índice único de um conjunto ATIVO por habilitação e currículo (DP-20, no P4 de Regras), o nome social (DP-03, quando houver regra de uso) e as migrations de dados de referência que ligam cada módulo na homologação e na produção.
+Mudanças já previstas para depois da criação: o nome social (DP-03, quando houver regra de uso) e as migrations de dados de referência que ligam cada módulo na homologação e na produção.
 
 ## 11. Correspondência com o segundo parecer
 

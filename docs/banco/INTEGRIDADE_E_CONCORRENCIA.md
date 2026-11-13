@@ -230,9 +230,9 @@ Quando o encaminhamento roda é a decisão DP-19. No legado, ele roda quando um 
 | Importação do Júpiter, envio da grade | assinatura SHA-256 da prévia conferida | aplicar a mesma prévia duas vezes não muda nada; prévia diferente é recusada (EC-R10, GH-R06) |
 | Lote de migração | `mig_lotes.fonte_sha256` + linhagem | ensaio repetido gera o mesmo resultado; execução repetida é recusada ([ESTRATEGIA_MIGRACAO_LEGADO.md](ESTRATEGIA_MIGRACAO_LEGADO.md)) |
 
-## 10. Limites do D1 e paginação
+## 10. Limites do D1 e do Worker, e paginação
 
-Limites das páginas oficiais conferidas em 12/11/2026 (Limits, Pricing, Worker API, Import/export, Data location, Read replication, Time Travel). Valores mudam: conferir de novo no pacote P1.
+Limites das páginas oficiais do D1 conferidas em 12/11/2026 (Limits, Pricing, Worker API, Import/export, Data location, Read replication, Time Travel) e da página Limits dos Workers conferida em 13/11/2026. Valores mudam: conferir de novo no pacote P1.
 
 | Limite | Free | Paid | Consequência no desenho |
 |---|---|---|---|
@@ -240,14 +240,17 @@ Limites das páginas oficiais conferidas em 12/11/2026 (Limits, Pricing, Worker 
 | Consultas por invocação do Worker | 50 | 1.000 | um batch conta como uma; a unidade de trabalho usa uma ou duas |
 | Parâmetros por consulta | 100 | 100 | inserção em lote dividida em instruções |
 | Tamanho de linha ou texto | 2 MB | 2 MB | arquivo nunca no banco; texto livre até 4.000 caracteres (SOL-R09) |
-| Tamanho de instrução SQL | 100 KB | 100 KB | importação do Júpiter em vários batches por currículo |
+| Tamanho de instrução SQL | 100 KB | 100 KB | cada instrução fica bem abaixo; a importação do Júpiter é um batch de muitas instruções pequenas |
 | Colunas por tabela | 100 | 100 | conferido pela ferramenta; a maior tabela tem menos de 40 |
-| Duração de consulta (vale para o batch) | 30 s | 30 s | batch curto; importação e migração em lotes |
+| Duração de consulta (vale para o batch) | 30 s | 30 s | a importação do Júpiter e o envio da grade são um batch só, que grava só o que mudou, como a ativação única do legado (EC-R10, GH-R06); o caso de tamanho máximo é medido no pacote P1 (RI-17); a migração vai em lotes |
 | Padrão de LIKE ou GLOB | 50 bytes | 50 bytes | conferido pela ferramenta |
 | Linhas lidas por dia | 5 milhões | por uso | acima do limite as consultas falham até 00:00 UTC; índices obrigatórios |
 | Linhas escritas por dia | 100 mil | por uso | cada índice soma uma linha escrita; índices parciais |
 | Time Travel | 7 dias | 30 dias | seção 11 |
 | Local dos dados | jurisdição `eu`, `fedramp` ou `us`, só na criação; sem América do Sul | — | DP-17 |
+| Tempo de CPU por requisição do Worker | 10 ms | 30 s por padrão, até 5 min | o tempo esperando o D1 não conta; a importação no tamanho máximo, o envio da grade, um lote da migração e o selo são medidos no pacote P1 (RI-17, DP-16); passar do limite dá o erro 1102 |
+| Memória do Worker | 128 MB | 128 MB | o arquivo do Júpiter e os PDFs são lidos no navegador; o Worker recebe só os dados extraídos |
+| `waitUntil` depois da resposta | 30 s | 30 s | prazo de uma reação depois do batch que rode depois da resposta (seção 3.1, item 2) |
 
 **Paginação:** sempre por chave, nunca por `OFFSET` (que lê e descarta as linhas puladas, e cada uma conta como lida): `WHERE (recebido_em, id) > (?, ?) ORDER BY recebido_em, id LIMIT ?`. As listas da equipe têm limite de página fixado na API.
 

@@ -22,6 +22,7 @@ erDiagram
     TEXT ator_identidade_id FK
     TEXT ator_pessoa_id FK
     TEXT sessao_id FK
+    TEXT causa_execucao_id FK
   }
   aud_navegacao {
     INTEGER id PK
@@ -138,6 +139,7 @@ erDiagram
   aud_eventos ||--o{ aud_alteracoes : "evento_seq"
   int_tarefas ||--o| aud_ancoras : "tarefa_id"
   aud_selos ||--o| aud_ancoras : "evento_seq"
+  aud_eventos |o--o{ aud_eventos : "causa_execucao_id"
   ace_sessoes |o--o{ aud_eventos : "sessao_id"
   pes_pessoas |o--o{ aud_eventos : "ator_pessoa_id"
   ace_identidades |o--o{ aud_eventos : "ator_identidade_id"

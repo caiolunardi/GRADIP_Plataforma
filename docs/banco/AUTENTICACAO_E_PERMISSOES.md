@@ -49,10 +49,10 @@ Toda chamada da API declara a sua operação. Antes de tudo, o Worker confere qu
 |---|---|---|---|
 | PUBLICO | 2 | qualquer um, sem sessão; só leitura ou acesso | `GH.GRADE.CONSULTAR` (grade pública), `ACE.SESSAO.INICIAR` |
 | CONTA_INSTITUCIONAL | 16 | qualquer sessão válida, inclusive de conta ainda sem pessoa vinculada; a operação só alcança os dados da própria conta ou pessoa | `COL.PEDIDO.ENVIAR`, `SOL.PROPRIAS.CONSULTAR`, `PES.PROPRIO.CONSULTAR` |
-| PERFIL | 96 | pessoa com atribuição vigente cujo perfil inclui a operação | `TRT.PEDIDO.CONCLUIR`, `PES.PESSOA.BUSCAR` |
+| PERFIL | 100 | pessoa com atribuição vigente cujo perfil inclui a operação | `TRT.PEDIDO.CONCLUIR`, `PES.PESSOA.BUSCAR` |
 | SISTEMA | 8 | só rotinas agendadas do Worker e o adaptador autenticado | `INT.TAREFA.RESERVAR`, `AUD.SELO.GERAR` |
 
-Contagens da proposta conferidas em 12/11/2026: 122 operações em 17 módulos, 30 perfis, 127 permissões de perfil.
+Contagens da proposta conferidas em 13/11/2026: 126 operações (125 ativas) em 17 módulos, 30 perfis, 131 permissões de perfil.
 
 A conferência de PERFIL é uma consulta, coberta pelo índice `ace_atribuicoes_vigente_pessoa`:
 
@@ -72,7 +72,7 @@ LIMIT 1;
 
 - **Perfil de um módulo pode incluir operação de outro**, quando a tela de um módulo executa operação de outro. Na proposta há três casos: o administrador de Pessoas decide a fila de identificação de `sol`; os perfis de Diplomas abrem os pedidos de colação; o administrador da Estrutura Curricular envia a estrutura para a grade.
 - **Recusa é auditada.** Sessão inválida, conta sem atribuição ou perfil sem a operação geram `ACE.ACESSO.NEGAR` com a operação pedida, sem dado pessoal além do ator (AUD-R01, INTEGRIDADE, seção 7.1).
-- **Leitura de dado de outra pessoa é auditada.** Operação com `le_dado_restrito = 1` (20 na proposta) sempre grava evento, mesmo sendo leitura.
+- **Leitura de dado de outra pessoa é auditada.** Operação com `le_dado_restrito = 1` (21 na proposta) sempre grava evento, mesmo sendo leitura.
 - **Sem cache longo.** O legado guarda as permissões em cache por 60 segundos. Na plataforma, a consulta acima custa poucas linhas lidas; a recomendação é não usar cache no começo e medir no pacote P3. Revogação encerra as sessões no mesmo batch, então nenhum cache sobrevive a ela de qualquer forma.
 
 ## 4. Permissão por recurso
@@ -107,8 +107,9 @@ As listas de acesso do legado são abas da planilha PERMISSOES_DE_ACESSO (e a ab
 | PESSOAS_IPUSP | `pes` |
 | GERENCIADOR_HABILITACOES | `hab` |
 | EMISSAO_DIPLOMAS | `dip` (que inclui a leitura dos pedidos de colação) |
-| ESTRUTURA_CURRICULAR | `ec` e, se o responsável confirmar, `rc` e `gh` |
-| PAINEL_SERVIDORES | `ins` (janelas dos serviços) e `sol` (pendências) |
+| ESTRUTURA_CURRICULAR | `ec`, com o mesmo perfil, e `gh.LEITOR` para os dois perfis, porque no legado a mesma lista abre a auditoria da grade a leitores e administradores (GH-R14); o envio da grade vem da permissão de `ec.ADMINISTRADOR` sobre `GH.ENVIO.*` |
+| PAINEL_SERVIDORES | `ins` (janelas dos serviços), `sol` (pendências) e `rc` (a tela de regras curriculares fica no Painel dos servidores), com o mesmo perfil |
+| aba Acesso da planilha das secretarias (fora de PERMISSOES_DE_ACESSO) | `gh.SECRETARIA`, com as abas de cada e-mail em `gh_escopos_edicao`; `gh.ADMINISTRADOR` equivale ao dono da planilha, não tem lista no legado e é atribuído pelo responsável |
 | demais abas de cards do Painel (trancamentos, exclusão, BUSP, intercambistas) | o módulo correspondente, quando ele entrar; BUSP e intercambistas não têm módulo (L-01) |
 
 Regras da migração: cada linha vira atribuição de uma pessoa encontrada pelo e-mail em `pes_emails`, com `concedida_por_pessoa_id` NULL (só a migração pode deixar NULL) e linhagem em `mig_origens`; e-mail repetido na mesma aba fica com o menor perfil, como no legado (ACE-R04), e vira divergência para confirmação; coringa, grupo, valor que não é e-mail ou perfil inválido não dão acesso (ACE-R03) e viram divergência; e-mail que não pertence a nenhuma pessoa vira divergência, nunca pessoa criada pela migração da lista de acesso. A coluna Observação vira `ace_atribuicoes.observacao` (saudação da equipe).

@@ -19,7 +19,7 @@
 -- @retencao Permanente; disciplina nunca é apagada (Excluída e Substituída são situações).
 -- @origem Aba DISCIPLINAS da planilha DISCIPLINAS (Estrutura 1.12.0, decisões de 15/10/2026), que consolida as abas Disciplinas e "Disciplinas para outros cursos" da ESTRUTURA_CURRICULAR. O id "disc_" + UUID é preservado.
 -- @consumidores exc_itens, trp_itens, rc_disciplinas_regra, gh_linhas, ec_ofertas, ec_requisitos, formulários (busca por código).
--- @alteracao Importação do Júpiter (EC.IMPORTACAO.APLICAR) para os campos do Júpiter; EC.DISCIPLINA.SALVAR para os campos próprios da base; troca de código por EC.DISCIPLINA.TROCAR_CODIGO (EC-R03).
+-- @alteracao Importação do Júpiter (EC.IMPORTACAO.APLICAR) para os campos do Júpiter; EC.DISCIPLINA.SALVAR (ficha e cadastro manual), EC.DISCIPLINAS.MARCAR (exclusão, restauração e marca da grade, em lote) e EC.LISTA_UNIDADE.INCLUIR para os campos próprios da base; troca de código por EC.DISCIPLINA.TROCAR_CODIGO (EC-R03).
 -- @exclusao Nunca.
 CREATE TABLE ec_disciplinas (
   id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 41 AND id GLOB 'disc_*' AND substr(id, 6) NOT GLOB '*[^0-9a-f-]*'), -- N0 | "disc_" + UUID, gerado uma vez, nunca muda nem é reaproveitado (EC-R01).
@@ -40,15 +40,15 @@ CREATE TABLE ec_disciplinas (
   cp_praticas INTEGER NULL CHECK (cp_praticas IS NULL OR (typeof(cp_praticas) = 'integer' AND cp_praticas >= 0)), -- N0 | Carga de práticas (horas presumidas, L-14).
   ext_extensao INTEGER NULL CHECK (ext_extensao IS NULL OR (typeof(ext_extensao) = 'integer' AND ext_extensao >= 0)), -- N0 | Carga de extensão (horas presumidas, L-14).
   atpa INTEGER NULL CHECK (atpa IS NULL OR (typeof(atpa) = 'integer' AND atpa >= 0)), -- N0 | ATPA (horas presumidas, L-14).
-  semestre_oferecimento TEXT NULL CHECK (semestre_oferecimento IS NULL OR semestre_oferecimento IN ('PRIMEIRO', 'SEGUNDO', 'AMBOS')), -- N0 | Semestre do ano pelo período ideal (EC-R07), calculado na importação.
+  semestre_oferecimento TEXT NULL CHECK (semestre_oferecimento IS NULL OR semestre_oferecimento IN ('PRIMEIRO', 'SEGUNDO', 'AMBOS')), -- N0 | Só na disciplina do IP para outros cursos, que não tem oferta: semestre do ano informado no cadastro ("disciplina de semestre"). Na disciplina da estrutura, o semestre sai da oferta efetiva pelo período ideal, ou do ajuste da ficha (EC-R07, EC-R14).
   na_estrutura_atual INTEGER NOT NULL DEFAULT 0 CHECK (na_estrutura_atual IN (0, 1)), -- N0 | 1 = veio na última importação do Júpiter.
-  selecionada_para_grade INTEGER NOT NULL DEFAULT 0 CHECK (selecionada_para_grade IN (0, 1)), -- N0 | "Adicionada à grade horária" (antes "Selecionada para a grade").
+  selecionada_para_grade INTEGER NOT NULL DEFAULT 0 CHECK (selecionada_para_grade IN (0, 1)), -- N0 | "Adicionada à grade horária" (antes "Selecionada para a grade"). Só entra com semestre de oferecimento em vigor; excluir tira a marca (EC-R17).
   unidade_atendida_id TEXT NULL REFERENCES ins_unidades (id), -- N0 | Só IP_PARA_OUTRAS: unidade para a qual é ministrada.
   curso_atendido TEXT NULL CHECK (curso_atendido IS NULL OR length(curso_atendido) <= 200), -- N0 | Só IP_PARA_OUTRAS: curso da outra unidade (texto; cursos de outras unidades não são cadastrados).
   modalidade TEXT NULL CHECK (modalidade IS NULL OR modalidade IN ('TEORICA', 'PRATICA')), -- N0 | Teórica ou Prática (coluna Modalidade da grade); NULL = não informada.
   observacao_grade TEXT NULL CHECK (observacao_grade IS NULL OR length(observacao_grade) <= 2000), -- N0 | Vai para a grade das secretarias junto do nome.
   observacao_interna TEXT NULL CHECK (observacao_interna IS NULL OR length(observacao_interna) <= 2000), -- N1 | Só para a equipe; nunca vai a secretarias nem alunos (EC-R08).
-  situacao TEXT NOT NULL CHECK (situacao IN ('ATIVA', 'FORA_DA_ESTRUTURA_ATUAL', 'EXCLUIDA', 'SUBSTITUIDA')), -- N0 | Situação na base (DICIONARIO do legado).
+  situacao TEXT NOT NULL CHECK (situacao IN ('ATIVA', 'FORA_DA_ESTRUTURA_ATUAL', 'EXCLUIDA', 'SUBSTITUIDA')), -- N0 | Situação na base (DICIONARIO do legado). EXCLUIDA não apaga nada: tira a disciplina da grade em preparação e da consulta dos leitores (EC-R17).
   substituida_por_id TEXT NULL REFERENCES ec_disciplinas (id) CHECK (substituida_por_id IS NULL OR substituida_por_id <> id), -- N0 | Disciplina que substituiu esta (troca de código tratada como disciplina nova).
   ativacao_jupiter TEXT NULL CHECK (ativacao_jupiter IS NULL OR length(ativacao_jupiter) <= 20), -- N0 | Ativação no Júpiter, no formato de origem (L-18).
   desativacao_jupiter TEXT NULL CHECK (desativacao_jupiter IS NULL OR length(desativacao_jupiter) <= 20), -- N0 | Desativação no Júpiter, no formato de origem (L-18).
@@ -58,10 +58,11 @@ CREATE TABLE ec_disciplinas (
   criada_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem criou; NULL na importação automática e na migração.
   atualizada_em TEXT NOT NULL CHECK (atualizada_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Última alteração (UTC).
   atualizada_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem alterou por último.
-  versao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao) = 'integer' AND versao >= 1), -- N0 | A "revisao" do legado: um app que vai gravar confere se ainda é a que leu.
+  versao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao) = 'integer' AND versao >= 1), -- N0 | A "revisao" do legado: quem vai gravar confere se ainda é a que leu. A ficha grava junto os ajustes e a oferta ajustada, e a importação também sobe a versão.
   CHECK ((situacao = 'SUBSTITUIDA') = (substituida_por_id IS NOT NULL)),
   CHECK (departamento_tipo = 'DEPARTAMENTO' OR departamento_id IS NULL),
-  CHECK (universo = 'IP_PARA_OUTRAS' OR (unidade_atendida_id IS NULL AND curso_atendido IS NULL))
+  CHECK (universo = 'IP_PARA_OUTRAS' OR (unidade_atendida_id IS NULL AND curso_atendido IS NULL)),
+  CHECK (universo = 'IP_PARA_OUTRAS' OR semestre_oferecimento IS NULL)
 );
 CREATE UNIQUE INDEX ec_disciplinas_codigo ON ec_disciplinas (codigo) WHERE situacao <> 'SUBSTITUIDA'; -- Código único entre as não substituídas (EC-R02).
 CREATE INDEX ec_disciplinas_codigo_todos ON ec_disciplinas (codigo); -- Busca pelo código, inclusive de substituídas.
@@ -79,7 +80,7 @@ CREATE INDEX ec_disciplinas_atualizada_por ON ec_disciplinas (atualizada_por_pes
 -- @classe N0
 -- @retencao Permanente.
 -- @origem Coluna codigos_anteriores de DISCIPLINAS (lista separada por vírgula, normalizada em linhas).
--- @consumidores Formulários (troca de código antigo pelo atual), análise de histórico.
+-- @consumidores Formulários (troca de código antigo pelo atual).
 -- @alteracao EC.DISCIPLINA.TROCAR_CODIGO, quando a troca é "mesma disciplina".
 -- @exclusao Nunca.
 CREATE TABLE ec_codigos_anteriores (
@@ -93,11 +94,11 @@ CREATE INDEX ec_codigos_anteriores_codigo ON ec_codigos_anteriores (codigo); -- 
 -- @tabela ec_curriculos
 -- @dominio Estrutura Curricular
 -- @modulo ec
--- @finalidade Currículos (estruturas curriculares) importados do Júpiter, um por habilitação e cadastro, com as cargas exigidas.
+-- @finalidade Currículos (estruturas curriculares) importados do Júpiter, um por habilitação e cadastro, com as cargas exigidas e a sucessão: o currículo substituído aponta o que o substituiu.
 -- @classe N0
 -- @retencao Permanente; currículo substituído fica com vigente = 0.
--- @origem Aba Currículos da ESTRUTURA_CURRICULAR (código de 12 dígitos = curso 5 + habilitação 4 + ano e semestre de cadastro 3, EC-R12).
--- @consumidores ec_ofertas, ec_requisitos, rc_conjuntos, análise de histórico, contagem de créditos.
+-- @origem Aba Currículos da ESTRUTURA_CURRICULAR (código de 12 dígitos = curso 5 + habilitação 4 + ano e semestre de cadastro 3, EC-R12). A coluna "Na base atual" ("Sim", ou "Não — substituído por <novo> em <data>", texto livre no legado) vira vigente, substituido_por_codigo e substituido_em.
+-- @consumidores ec_ofertas, ec_requisitos, ec_ajustes_oferta (cadeia de sucessão, EC-R14), rc_conjuntos, contagem de créditos (por rc).
 -- @alteracao Só pela importação (EC.IMPORTACAO.APLICAR).
 -- @exclusao Nunca.
 CREATE TABLE ec_curriculos (
@@ -106,7 +107,9 @@ CREATE TABLE ec_curriculos (
   habilitacao_id TEXT NOT NULL REFERENCES ins_habilitacoes (id), -- N0 | Habilitação (dígitos 6 a 9).
   cadastro_codigo TEXT GENERATED ALWAYS AS (substr(codigo, 10, 3)) VIRTUAL, -- N0 | Ano e semestre de cadastro (3 últimos dígitos, "Cadastrado em").
   situacao_jupiter TEXT NULL CHECK (situacao_jupiter IS NULL OR length(situacao_jupiter) <= 60), -- N0 | Situação no Júpiter, como veio.
-  vigente INTEGER NOT NULL CHECK (vigente IN (0, 1)), -- N0 | "Na base atual": 1 = currículo em uso; 0 = substituído por estrutura mais nova da mesma habilitação.
+  vigente INTEGER NOT NULL CHECK (vigente IN (0, 1)), -- N0 | "Na base atual": 1 = currículo em uso; 0 = fora de uso, substituído ou não.
+  substituido_por_codigo TEXT NULL REFERENCES ec_curriculos (codigo), -- N0 | Currículo mais novo, do mesmo curso e da mesma habilitação (conferido pela importação), que substituiu este; a oferta ajustada segue esta cadeia (EC-R14). NULL = em uso, ou fora de uso sem sucessor registrado.
+  substituido_em TEXT NULL CHECK (substituido_em IS NULL OR substituido_em GLOB '????-??-??'), -- N0 | Data da substituição.
   aac_horas INTEGER NULL CHECK (aac_horas IS NULL OR (typeof(aac_horas) = 'integer' AND aac_horas >= 0)), -- N0 | Atividades Acadêmicas Complementares exigidas (h).
   aac_percentual REAL NULL CHECK (aac_percentual IS NULL OR aac_percentual >= 0), -- N0 | Percentual informado ao lado da AAC.
   ativacao TEXT NULL CHECK (ativacao IS NULL OR length(ativacao) <= 20), -- N0 | Ativação, no formato de origem.
@@ -133,10 +136,14 @@ CREATE TABLE ec_curriculos (
   total_geral_horas INTEGER NULL CHECK (total_geral_horas IS NULL OR total_geral_horas >= 0), -- N0 | Total geral (h).
   informacoes_especificas TEXT NULL CHECK (informacoes_especificas IS NULL OR length(informacoes_especificas) <= 20000), -- N0 | Texto descritivo da habilitação, do relatório em PDF.
   atualizado_em TEXT NOT NULL CHECK (atualizado_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Última importação que mexeu no currículo (UTC).
-  info_pdf_em TEXT NULL CHECK (info_pdf_em IS NULL OR info_pdf_em GLOB '????-??-??T??:??:??.???Z') -- N0 | Quando as informações do PDF foram lidas (UTC).
+  info_pdf_em TEXT NULL CHECK (info_pdf_em IS NULL OR info_pdf_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Quando as informações do PDF foram lidas (UTC).
+  CHECK (vigente = 0 OR substituido_por_codigo IS NULL),
+  CHECK (substituido_por_codigo IS NULL OR substituido_por_codigo <> codigo),
+  CHECK ((substituido_por_codigo IS NULL) = (substituido_em IS NULL))
 );
 CREATE INDEX ec_curriculos_habilitacao ON ec_curriculos (habilitacao_id, vigente); -- Chave estrangeira; currículo vigente de uma habilitação.
 CREATE INDEX ec_curriculos_curso ON ec_curriculos (curso_id); -- Chave estrangeira.
+CREATE INDEX ec_curriculos_substituido ON ec_curriculos (substituido_por_codigo) WHERE substituido_por_codigo IS NOT NULL; -- Chave estrangeira; cadeia de sucessão (EC-R14).
 
 -- @tabela ec_ofertas
 -- @dominio Estrutura Curricular
@@ -145,7 +152,7 @@ CREATE INDEX ec_curriculos_curso ON ec_curriculos (curso_id); -- Chave estrangei
 -- @classe N0
 -- @retencao Permanente (histórico do currículo).
 -- @origem Aba "Disciplinas por habilitação" da ESTRUTURA_CURRICULAR e OFERTA_HABILITACAO da base DISCIPLINAS.
--- @consumidores Grade (tipo e semestre ideal principais, EC-R06), análise de histórico, formulários.
+-- @consumidores Serviço da oferta efetiva de ec (tipo e semestre ideal principais, EC-R06; semestre de oferecimento, EC-R07; EC-R14), formulários.
 -- @alteracao Só pela importação; correção manual fica em ec_ajustes_oferta.
 -- @exclusao Pela importação, quando o Júpiter tira a disciplina do currículo (registrada em ec_alteracoes_importacao).
 CREATE TABLE ec_ofertas (
@@ -161,37 +168,35 @@ CREATE INDEX ec_ofertas_disciplina ON ec_ofertas (disciplina_id); -- Chave estra
 -- @tabela ec_ajustes_oferta
 -- @dominio Estrutura Curricular
 -- @modulo ec
--- @finalidade Correções feitas pela equipe sobre a oferta do Júpiter (tipo e período), que sobrevivem às importações.
+-- @finalidade Oferta ajustada pela equipe: os vínculos currículo, tipo e período que valem no lugar da oferta do Júpiter inteira, quando ec_ajustes_disciplina.oferta_ajustada = 1 (EC-R14). A lista guardada não é reescrita pela importação: o vínculo de currículo substituído é associado ao sucessor na leitura, pelo serviço da oferta efetiva.
 -- @classe N0
 -- @retencao Permanente.
--- @origem Coluna "Oferta ajustada" da aba "Ajustes manuais" (formato interno do legado, normalizado por currículo).
--- @consumidores ec_vw_ofertas_efetivas, grade.
--- @alteracao EC.OFERTA.AJUSTAR, auditada.
--- @exclusao Por EC.OFERTA.AJUSTAR (voltar ao valor do Júpiter); o antes fica na auditoria.
+-- @origem Coluna oferta_ajustada de OFERTA_HABILITACAO (base DISCIPLINAS) e coluna "Oferta ajustada" da aba "Ajustes manuais" (lista de vínculos currículo · tipo · período, no formato interno do legado), uma linha por vínculo.
+-- @consumidores Serviço da oferta efetiva de ec (ficha, filtros, semestre de oferecimento, lista para a grade, envio da grade).
+-- @alteracao EC.DISCIPLINA.SALVAR, auditada, que grava a lista inteira junto com a marca oferta_ajustada, no mesmo batch.
+-- @exclusao Por EC.DISCIPLINA.SALVAR, quando a lista muda ou volta à oferta do Júpiter; o antes fica na auditoria.
 CREATE TABLE ec_ajustes_oferta (
-  curriculo_codigo TEXT NOT NULL, -- N0 | Currículo.
-  disciplina_id TEXT NOT NULL, -- N0 | Disciplina.
-  tipo TEXT NULL CHECK (tipo IS NULL OR tipo IN ('OBRIGATORIA', 'ELETIVA', 'LIVRE')), -- N0 | Tipo corrigido; NULL = vale o do Júpiter.
-  periodo_ideal INTEGER NULL CHECK (periodo_ideal IS NULL OR (typeof(periodo_ideal) = 'integer' AND periodo_ideal BETWEEN 1 AND 20)), -- N0 | Período corrigido; NULL = vale o do Júpiter.
+  disciplina_id TEXT NOT NULL REFERENCES ec_disciplinas (id), -- N0 | Disciplina.
+  curriculo_codigo TEXT NOT NULL REFERENCES ec_curriculos (codigo), -- N0 | Currículo do vínculo, como foi gravado; pode já ter sido substituído (EC-R14). Não depende de o Júpiter listar a disciplina nesse currículo.
+  tipo TEXT NOT NULL CHECK (tipo IN ('OBRIGATORIA', 'ELETIVA', 'LIVRE')), -- N0 | Tipo nesta habilitação.
+  periodo_ideal INTEGER NULL CHECK (periodo_ideal IS NULL OR (typeof(periodo_ideal) = 'integer' AND periodo_ideal BETWEEN 1 AND 20)), -- N0 | Semestre do curso; NULL = sem período.
   alterado_em TEXT NOT NULL CHECK (alterado_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Instante (UTC).
-  alterado_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem ajustou; NULL na migração.
-  versao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao) = 'integer' AND versao >= 1), -- N0 | Concorrência otimista.
-  PRIMARY KEY (curriculo_codigo, disciplina_id),
-  FOREIGN KEY (curriculo_codigo, disciplina_id) REFERENCES ec_ofertas (curriculo_codigo, disciplina_id),
-  CHECK (tipo IS NOT NULL OR periodo_ideal IS NOT NULL)
+  alterado_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem gravou; NULL na migração.
+  PRIMARY KEY (disciplina_id, curriculo_codigo)
 );
+CREATE INDEX ec_ajustes_oferta_curriculo ON ec_ajustes_oferta (curriculo_codigo); -- Chave estrangeira; vínculos de um currículo.
 CREATE INDEX ec_ajustes_oferta_autor ON ec_ajustes_oferta (alterado_por_pessoa_id) WHERE alterado_por_pessoa_id IS NOT NULL; -- Chave estrangeira.
 
 -- @tabela ec_ajustes_disciplina
 -- @dominio Estrutura Curricular
 -- @modulo ec
--- @finalidade Correções da equipe sobre os campos do Júpiter de uma disciplina. Campo NULL = vale o do Júpiter (EC-R09).
+-- @finalidade Correções da equipe sobre os campos do Júpiter de uma disciplina (campo NULL = vale o do Júpiter, EC-R09), o semestre de oferecimento escolhido na ficha e a marca de oferta ajustada (EC-R14).
 -- @classe N0
 -- @retencao Permanente.
--- @origem Aba "Ajustes manuais" da ESTRUTURA_CURRICULAR (código ajustado, nome, departamento, créditos, cargas, versão, semestre de oferecimento). "Excluída" e "Adicionada à grade horária" viram situacao e selecionada_para_grade de ec_disciplinas.
--- @consumidores ec_vw_disciplinas_efetivas, grade, formulários.
--- @alteracao EC.DISCIPLINA.AJUSTAR, auditada.
--- @exclusao Por EC.DISCIPLINA.AJUSTAR (voltar aos valores do Júpiter).
+-- @origem Aba "Ajustes manuais" da ESTRUTURA_CURRICULAR, pela base DISCIPLINAS (nome, departamento, créditos, cargas, versão, semestre de oferecimento, oferta ajustada). O código ajustado vira o código da disciplina, como na migração 1.12.0 (EC-R03); "Excluída" e "Adicionada à grade horária" viram situacao e selecionada_para_grade de ec_disciplinas.
+-- @consumidores ec_vw_disciplinas_efetivas, serviço da oferta efetiva, formulários.
+-- @alteracao EC.DISCIPLINA.SALVAR, auditada.
+-- @exclusao Por EC.DISCIPLINA.SALVAR, quando não resta ajuste (voltar aos valores do Júpiter); o antes fica na auditoria.
 CREATE TABLE ec_ajustes_disciplina (
   disciplina_id TEXT NOT NULL PRIMARY KEY REFERENCES ec_disciplinas (id), -- N0 | Disciplina ajustada.
   nome TEXT NULL CHECK (nome IS NULL OR length(nome) BETWEEN 2 AND 300), -- N0 | Nome ajustado.
@@ -205,10 +210,10 @@ CREATE TABLE ec_ajustes_disciplina (
   ext_extensao INTEGER NULL CHECK (ext_extensao IS NULL OR ext_extensao >= 0), -- N0 | Extensão ajustada.
   atpa INTEGER NULL CHECK (atpa IS NULL OR atpa >= 0), -- N0 | ATPA ajustada.
   versao_jupiter INTEGER NULL CHECK (versao_jupiter IS NULL OR versao_jupiter >= 0), -- N0 | Versão ajustada.
-  semestre_oferecimento TEXT NULL CHECK (semestre_oferecimento IS NULL OR semestre_oferecimento IN ('PRIMEIRO', 'SEGUNDO', 'AMBOS')), -- N0 | Semestre de oferecimento escolhido no painel.
+  semestre_oferecimento TEXT NULL CHECK (semestre_oferecimento IS NULL OR semestre_oferecimento IN ('PRIMEIRO', 'SEGUNDO', 'AMBOS')), -- N0 | Semestre escolhido na ficha; prevalece sobre o calculado pela oferta (EC-R07).
+  oferta_ajustada INTEGER NOT NULL DEFAULT 0 CHECK (oferta_ajustada IN (0, 1)), -- N0 | 1 = vale a lista de ec_ajustes_oferta no lugar da oferta do Júpiter inteira; lista vazia = retirada intencional de todas as habilitações (EC-R14).
   alterado_em TEXT NOT NULL CHECK (alterado_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Instante (UTC).
   alterado_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem ajustou; NULL na migração.
-  versao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao) = 'integer' AND versao >= 1), -- N0 | Concorrência otimista.
   CHECK (departamento_tipo = 'DEPARTAMENTO' OR departamento_id IS NULL)
 );
 CREATE INDEX ec_ajustes_disciplina_departamento ON ec_ajustes_disciplina (departamento_id) WHERE departamento_id IS NOT NULL; -- Chave estrangeira.
@@ -243,12 +248,12 @@ CREATE INDEX ec_requisitos_requisito ON ec_requisitos (requisito_disciplina_id) 
 -- @tabela ec_importacoes
 -- @dominio Estrutura Curricular
 -- @modulo ec
--- @finalidade Cada importação de arquivo do Júpiter (CSV ou PDF), com o resumo e a assinatura da prévia confirmada (EC-R10).
+-- @finalidade Cada importação aplicada de arquivo do Júpiter (CSV ou PDF), com o resumo e a assinatura da prévia confirmada (EC-R10). O arquivo é lido no navegador de quem importa e nunca chega ao servidor: o Worker recebe só os dados extraídos.
 -- @classe N1
 -- @retencao Permanente.
 -- @origem Aba Importações da ESTRUTURA_CURRICULAR (id, data e hora, quem importou, arquivo, formato, leitura, modo, currículos, contagens, resumo).
 -- @consumidores Histórico da estrutura, auditoria.
--- @alteracao Inserção na confirmação da prévia; aplicação muda o estado.
+-- @alteracao Só inserção, no batch da aplicação (EC.IMPORTACAO.APLICAR), junto com os dados.
 -- @exclusao Nunca.
 CREATE TABLE ec_importacoes (
   id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 8 AND 64), -- N0 | Identificador (UUID na plataforma; o do legado é preservado na migração).
@@ -259,7 +264,7 @@ CREATE TABLE ec_importacoes (
   leitura TEXT NULL CHECK (leitura IS NULL OR length(leitura) <= 60), -- N0 | Como o arquivo foi lido (coluna Leitura do legado).
   modo TEXT NOT NULL CHECK (modo IN ('COMPLETA', 'COMPLEMENTO')), -- N0 | Completa: o arquivo definiu a estrutura; Complemento: o PDF só acrescentou o que o CSV não tem.
   previa_assinatura TEXT NOT NULL CHECK (length(previa_assinatura) = 64 AND previa_assinatura NOT GLOB '*[^0-9a-f]*'), -- N0 | SHA-256 da prévia confirmada; aplicar exige a mesma prévia.
-  estado TEXT NOT NULL CHECK (estado IN ('PREVIA_CONFIRMADA', 'APLICADA', 'DESCARTADA')), -- N0 | Situação.
+  valores_revisados INTEGER NOT NULL DEFAULT 0 CHECK (valores_revisados >= 0), -- N0 | Valores que só o PDF traz, lidos por OCR, que quem importou confirmou ter conferido (EC-R15); 0 em CSV e em PDF com texto.
   disciplinas INTEGER NOT NULL DEFAULT 0 CHECK (disciplinas >= 0), -- N0 | Contagens do resumo.
   novas INTEGER NOT NULL DEFAULT 0 CHECK (novas >= 0), -- N0 | Disciplinas novas.
   alteradas INTEGER NOT NULL DEFAULT 0 CHECK (alteradas >= 0), -- N0 | Alteradas.
@@ -271,6 +276,7 @@ CREATE TABLE ec_importacoes (
   resumo TEXT NULL CHECK (resumo IS NULL OR length(resumo) <= 4000) -- N0 | Resumo legível.
 );
 CREATE INDEX ec_importacoes_autor ON ec_importacoes (realizada_por_pessoa_id) WHERE realizada_por_pessoa_id IS NOT NULL; -- Chave estrangeira.
+CREATE UNIQUE INDEX ec_importacoes_assinatura ON ec_importacoes (previa_assinatura); -- A mesma prévia não é aplicada duas vezes (EC-R10); a assinatura cobre o estado da base comparado, então reimportar o mesmo arquivo dá outra.
 
 -- @tabela ec_importacao_curriculos
 -- @dominio Estrutura Curricular
@@ -313,8 +319,12 @@ CREATE INDEX ec_alteracoes_importacao_importacao ON ec_alteracoes_importacao (im
 CREATE INDEX ec_alteracoes_importacao_disciplina ON ec_alteracoes_importacao (disciplina_id) WHERE disciplina_id IS NOT NULL; -- Chave estrangeira; histórico de uma disciplina.
 CREATE INDEX ec_alteracoes_importacao_curriculo ON ec_alteracoes_importacao (curriculo_codigo) WHERE curriculo_codigo IS NOT NULL; -- Chave estrangeira.
 
--- Disciplina como a equipe a vê: Júpiter + ajustes (EC-R09) e tipo e
--- semestre ideal principais pela precedência das habilitações (EC-R06).
+-- Campos de cada disciplina como a equipe os vê: Júpiter + ajustes (EC-R09).
+-- A oferta, o tipo e o semestre ideal principais (EC-R06) e o semestre de
+-- oferecimento (EC-R07) não estão aqui: dependem da oferta efetiva, que
+-- segue a cadeia de sucessão dos currículos e marca vínculos a revisar
+-- (EC-R14). Ela é calculada pelo serviço de ec, coberto por teste, como no
+-- legado (calculada a cada leitura, sem reescrever a lista guardada).
 -- Visões: suporte no D1 a confirmar no pacote P1.
 CREATE VIEW ec_vw_disciplinas_efetivas AS
 SELECT
@@ -325,23 +335,13 @@ SELECT
   coalesce(a.creditos_aula, d.creditos_aula) AS creditos_aula,
   coalesce(a.creditos_trabalho, d.creditos_trabalho) AS creditos_trabalho,
   coalesce(a.ch_total, d.ch_total) AS ch_total,
+  coalesce(a.ce_estagio, d.ce_estagio) AS ce_estagio,
+  coalesce(a.cp_praticas, d.cp_praticas) AS cp_praticas,
+  coalesce(a.ext_extensao, d.ext_extensao) AS ext_extensao,
+  coalesce(a.atpa, d.atpa) AS atpa,
   coalesce(a.versao_jupiter, d.versao_jupiter) AS versao_jupiter,
-  coalesce(a.semestre_oferecimento, d.semestre_oferecimento) AS semestre_oferecimento,
-  d.modalidade, d.observacao_grade,
-  (SELECT coalesce(ao.tipo, o.tipo)
-     FROM ec_ofertas AS o
-     JOIN ec_curriculos AS c ON c.codigo = o.curriculo_codigo AND c.vigente = 1
-     JOIN ins_habilitacoes AS h ON h.id = c.habilitacao_id
-     LEFT JOIN ec_ajustes_oferta AS ao ON ao.curriculo_codigo = o.curriculo_codigo AND ao.disciplina_id = o.disciplina_id
-    WHERE o.disciplina_id = d.id AND h.ordem_principal IS NOT NULL
-    ORDER BY h.ordem_principal LIMIT 1) AS tipo_principal,
-  (SELECT coalesce(ao.periodo_ideal, o.periodo_ideal)
-     FROM ec_ofertas AS o
-     JOIN ec_curriculos AS c ON c.codigo = o.curriculo_codigo AND c.vigente = 1
-     JOIN ins_habilitacoes AS h ON h.id = c.habilitacao_id
-     LEFT JOIN ec_ajustes_oferta AS ao ON ao.curriculo_codigo = o.curriculo_codigo AND ao.disciplina_id = o.disciplina_id
-    WHERE o.disciplina_id = d.id AND h.ordem_principal IS NOT NULL
-    ORDER BY h.ordem_principal LIMIT 1) AS semestre_ideal_principal
+  coalesce(a.oferta_ajustada, 0) AS oferta_ajustada,
+  d.modalidade, d.observacao_grade
 FROM ec_disciplinas AS d
 LEFT JOIN ec_ajustes_disciplina AS a ON a.disciplina_id = d.id;
 
@@ -351,17 +351,17 @@ INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo) VALUES
   ('ec', 'ADMINISTRADOR', 'Administrador da estrutura curricular', 'Importa do Júpiter, ajusta disciplinas e ofertas e seleciona disciplinas para a grade (aba ESTRUTURA_CURRICULAR de PERMISSOES_DE_ACESSO no legado).', 1);
 
 INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, le_dado_restrito, descricao, desde, ativa) VALUES
-  ('EC.DISCIPLINAS.CONSULTAR', 'ec', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Lista e abre disciplinas, ofertas, requisitos e currículos (com observação interna).', '0.1.0', 1),
+  ('EC.DISCIPLINAS.CONSULTAR', 'ec', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Lista e abre disciplinas com a oferta efetiva, requisitos, currículos e importações (com observação interna); o leitor não vê as excluídas (EC-R17).', '0.1.0', 1),
   ('EC.CATALOGO.CONSULTAR', 'ec', 'LEITURA', 'CONTA_INSTITUCIONAL', 'BAIXA', 0, 'Catálogo reduzido para os formulários dos alunos: código, nome e créditos-aula (sem observação interna).', '0.1.0', 1),
-  ('EC.IMPORTACAO.PREVIA', 'ec', 'LEITURA', 'PERFIL', 'MEDIA', 0, 'Lê o arquivo do Júpiter e devolve a prévia assinada, sem gravar.', '0.1.0', 1),
-  ('EC.IMPORTACAO.APLICAR', 'ec', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Aplica a prévia confirmada (mesma assinatura) num único batch.', '0.1.0', 1),
-  ('EC.DISCIPLINA.SALVAR', 'ec', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cria disciplina fora da estrutura ou altera campos próprios da base (universo, modalidade, observações, situação).', '0.1.0', 1),
-  ('EC.DISCIPLINA.AJUSTAR', 'ec', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Grava ou desfaz ajuste manual sobre campos do Júpiter.', '0.1.0', 1),
-  ('EC.OFERTA.AJUSTAR', 'ec', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Grava ou desfaz ajuste de tipo ou período de uma oferta.', '0.1.0', 1),
+  ('EC.IMPORTACAO.PREVIA', 'ec', 'LEITURA', 'PERFIL', 'MEDIA', 0, 'Revalida os dados extraídos no navegador do arquivo do Júpiter, compara com a base e devolve a prévia assinada, com a lista dos valores lidos por OCR a conferir; não grava (EC-R10, EC-R15).', '0.1.0', 1),
+  ('EC.IMPORTACAO.APLICAR', 'ec', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Aplica a prévia confirmada num único batch, gravando só o que mudou; recusa se a assinatura recalculada mudou (PREVIA_DESATUALIZADA) ou se a conferência dos valores lidos por OCR não foi confirmada (EC-R10, EC-R15).', '0.1.0', 1),
+  ('EC.LISTA_UNIDADE.PREVIA', 'ec', 'LEITURA', 'PERFIL', 'MEDIA', 0, 'Revalida a Lista de disciplinas por unidade do Júpiter (CSV decodificado no navegador) e devolve a prévia assinada: disciplinas ainda não cadastradas e linhas ignoradas com o motivo; não grava (EC-R16).', '0.1.0', 1),
+  ('EC.LISTA_UNIDADE.INCLUIR', 'ec', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Inclui num batch as disciplinas escolhidas da prévia confirmada, como do IP para outros cursos e fora da grade; PREVIA_DESATUALIZADA se a base mudou (EC-R16).', '0.1.0', 1),
+  ('EC.DISCIPLINA.SALVAR', 'ec', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Grava numa operação o que a ficha mudou: campos próprios, ajuste sobre os campos do Júpiter, oferta ajustada e marca da grade; voltar ao Júpiter é gravar o ajuste vazio (EC-R09, EC-R14). Também cria disciplina fora da estrutura.', '0.1.0', 1),
   ('EC.DISCIPLINA.TROCAR_CODIGO', 'ec', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Troca de código como mesma disciplina (código antigo guardado) ou como disciplina nova (antiga Substituída).', '0.1.0', 1),
-  ('EC.GRADE.SELECIONAR', 'ec', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Marca ou desmarca disciplinas como adicionadas à grade horária, em lote.', '0.1.0', 1);
+  ('EC.DISCIPLINAS.MARCAR', 'ec', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Ação em lote sobre as disciplinas escolhidas: excluir, restaurar, adicionar à grade ou remover da grade, num batch, item por item conferido (EC-R17).', '0.1.0', 1);
 
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'ec', 'ADMINISTRADOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'ec' AND exige = 'PERFIL';
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
-  SELECT 'ec', 'LEITOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'ec' AND exige = 'PERFIL' AND natureza = 'LEITURA';
+  SELECT 'ec', 'LEITOR', codigo FROM ace_operacoes WHERE codigo = 'EC.DISCIPLINAS.CONSULTAR'; -- As prévias são de quem importa, como no legado.

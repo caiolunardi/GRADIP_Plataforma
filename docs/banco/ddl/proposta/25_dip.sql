@@ -24,7 +24,6 @@
 CREATE TABLE dip_etapas (
   codigo TEXT NOT NULL PRIMARY KEY CHECK (length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z0-9_]*'), -- N0 | Código da etapa.
   nome TEXT NOT NULL CHECK (length(nome) BETWEEN 3 AND 120), -- N0 | Nome para a equipe.
-  rotulo_publico TEXT NOT NULL CHECK (length(rotulo_publico) BETWEEN 3 AND 120), -- N0 | Andamento mostrado ao aluno (a validar, L-19).
   ordem INTEGER NOT NULL UNIQUE CHECK (typeof(ordem) = 'integer' AND ordem >= 1) -- N0 | Ordem das etapas.
 );
 
@@ -278,10 +277,10 @@ CREATE INDEX dip_signatarios_autor ON dip_signatarios (registrado_por_pessoa_id)
 CREATE INDEX dip_signatarios_genero ON dip_signatarios (genero_gramatical); -- Chave estrangeira.
 
 -- @seed etapas, tipos de documento gerado, perfis e operações de dip.
-INSERT INTO dip_etapas (codigo, nome, rotulo_publico, ordem) VALUES
-  ('DADOS_PESSOAIS', 'Dados pessoais', 'Conferência dos dados pessoais', 1),
-  ('HISTORICO_ESCOLAR', 'Histórico escolar', 'Conferência do histórico escolar', 2),
-  ('COLACAO_ENCERRAMENTO', 'Colação e encerramento', 'Colação e encerramento', 3);
+INSERT INTO dip_etapas (codigo, nome, ordem) VALUES
+  ('DADOS_PESSOAIS', 'Dados pessoais', 1),
+  ('HISTORICO_ESCOLAR', 'Histórico escolar', 2),
+  ('COLACAO_ENCERRAMENTO', 'Colação e encerramento', 3);
 
 INSERT INTO doc_tipos (codigo, nome, tamanho_maximo_bytes, classe_conteudo, ativo) VALUES
   ('OFICIO_COLACAO', 'Ofício', NULL, 'N2', 1),

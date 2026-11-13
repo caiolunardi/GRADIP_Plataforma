@@ -92,7 +92,6 @@ erDiagram
   sol_tipos {
     TEXT codigo PK
     TEXT modulo_codigo FK
-    TEXT servico_codigo FK
     TEXT prefixo_protocolo UK
   }
   sol_tipos_evento {
@@ -130,7 +129,7 @@ erDiagram
   sol_solicitacoes ||--o{ sol_eventos : "solicitacao_id, tipo_codigo"
   pes_pessoas |o--o{ sol_eventos : "ator_pessoa_id"
   sol_tipos_evento ||--o{ sol_eventos : "tipo_evento_codigo"
-  pes_pessoas |o--o{ sol_notas : "autor_pessoa_id"
+  pes_pessoas ||--o{ sol_notas : "autor_pessoa_id"
   sol_solicitacoes ||--o{ sol_notas : "solicitacao_id"
   int_mensagens ||--o| sol_notificacoes : "mensagem_id"
   sol_solicitacoes ||--o{ sol_notificacoes : "solicitacao_id"
@@ -145,7 +144,6 @@ erDiagram
   sol_tipos ||--o{ sol_solicitacoes : "tipo_codigo"
   sol_campos_texto ||--o{ sol_textos_restritos : "campo"
   sol_solicitacoes ||--o{ sol_textos_restritos : "solicitacao_id"
-  ins_servicos |o--o{ sol_tipos : "servico_codigo"
   sis_modulos ||--o{ sol_tipos : "modulo_codigo"
   ec_disciplinas |o--o{ trp_itens : "disciplina_id"
   trp_pedidos ||--o{ trp_itens : "solicitacao_id"

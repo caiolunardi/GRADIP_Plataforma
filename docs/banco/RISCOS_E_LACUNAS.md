@@ -37,7 +37,7 @@
 | DP-17 | Jurisdição e local dos dados | validar com a instituição antes de criar o banco de produção | instituição | P6 |
 | DP-18 | Banco separado para ensaiar a migração | sim, separado da homologação | responsável e instituição | P5 |
 | DP-19 | Encaminhar a colação logo depois do envio, da correção e da confirmação da identificação | sim, por reação depois do batch (R5), com o reprocessamento do administrador | responsável | P4 (Colação) |
-| DP-20 | Mais de um conjunto ATIVO por habilitação e currículo | não | responsável | P4 (Regras) |
+| DP-20 | Análise de histórico quando a habilitação tem conjunto ATIVO em mais de um currículo | CONFERIR, como no legado; escolher pelo currículo do aluno só se o histórico trouxer o código | responsável | P4 (Diplomas) |
 | DP-21 | Valores pessoais na auditoria de alterações | nunca N3 nem identificação do aluno; demais N2 com prazo próprio | responsável e instituição | P3 |
 | DP-22 | Um vínculo ativo por pessoa e tipo | manter a unicidade | responsável | P2 |
 | DP-23 | E-mail repetido entre pessoas e troca de e-mail | um endereço, uma pessoa; repetição vira divergência da migração | responsável | P2 |
@@ -157,10 +157,10 @@
 
 #### DP-16 Plano da Cloudflare
 
-- **Contexto.** O volume estimado cabe no plano gratuito (183 MB em 10 anos na medição de 11/11/2026, contra 500 MB por banco no Free). O limite que preocupa é outro: no Free, 5 milhões de linhas lidas e 100 mil escritas por dia, e acima disso as consultas falham até 00:00 UTC (21h em Brasília). O Time Travel é de 7 dias no Free e de 30 no Paid. O parecer de 11/11/2026 registrou que o plano pago não é exigido pelo volume.
-- **Recomendação.** Homologação no Free. Para a produção, decidir pelas medições dos pacotes P1 e P2 (linhas lidas por dia no cenário esperado e no de pico); critério proposto: o pico precisa ficar abaixo da metade do limite diário do plano escolhido.
-- **Se Free.** Custo zero e o risco de bloqueio diário, mitigado por índices e paginação (RI-04).
-- **Se Paid.** Custo mensal e Time Travel de 30 dias, que melhora a recuperação de erro lógico percebido tarde.
+- **Contexto.** O volume estimado cabe no plano gratuito (183 MB em 10 anos na medição de 11/11/2026, contra 500 MB por banco no Free). Os limites que preocupam são outros. No D1 Free, 5 milhões de linhas lidas e 100 mil escritas por dia, e acima disso as consultas falham até 00:00 UTC (21h em Brasília). No Worker Free, 10 ms de CPU por requisição, contra 30 s por padrão no Paid (conferido em 13/11/2026): o tempo esperando o D1 não conta, mas a importação do Júpiter no tamanho máximo, o envio da grade e um lote da migração podem passar disso (RI-17). O Time Travel é de 7 dias no Free e de 30 no Paid. O parecer de 11/11/2026 registrou que o plano pago não é exigido pelo volume. Em 12/11/2026 o responsável comparou o D1 com um PostgreSQL gerenciado na região de São Paulo e manteve o D1 nesta rodada; a comparação está no [PARECER_RODADA_1.md](PARECER_RODADA_1.md), seção B.
+- **Recomendação.** Homologação no Free. Para a produção, decidir pelas medições dos pacotes P1 e P2: linhas lidas por dia no cenário esperado e no de pico, e CPU das operações pesadas. Critério proposto: o pico de linhas lidas precisa ficar abaixo da metade do limite diário do plano escolhido, e cada operação pesada precisa caber no limite de CPU dele com folga ou ser dividida em etapas (RI-17).
+- **Se Free.** Custo zero, com o risco de bloqueio diário, mitigado por índices e paginação (RI-04), e com as operações pesadas divididas em etapas puxadas pela página se a medição pedir.
+- **Se Paid.** Custo mensal (a partir de US$ 5), Time Travel de 30 dias, que melhora a recuperação de erro lógico percebido tarde, e CPU suficiente para a importação e o envio num batch só.
 
 #### DP-17 Jurisdição e local dos dados
 
@@ -182,12 +182,12 @@
 - **Se aprovada.** O estado COL RECEBIDO dura só até a reação para quem já tem cadastro; um pedido que fica nele com a identificação confirmada é uma reação que falhou, e a próxima abertura da página o encaminha. O aluno e a equipe de Pessoas nunca recebem recusa por causa do encaminhamento.
 - **Se não.** Mantém-se a D15: a origem fica ADMINISTRADOR, a reação não é registrada, e a equipe precisa abrir a página para que os pedidos e as correções cheguem ao processo.
 
-#### DP-20 Mais de um conjunto ATIVO
+#### DP-20 Análise de histórico com conjunto ATIVO em mais de um currículo
 
-- **Contexto.** A análise de histórico escolhe o conjunto de regras pelo curso, pela habilitação e pelo estado ATIVO; com nenhum ou mais de um ATIVO, não há decisão automática (DIP-R06). A proposta não impede dois ATIVO (índice `rc_conjuntos_habilitacao` não é único).
-- **Recomendação.** No máximo um ATIVO por habilitação e currículo, imposto por índice único parcial numa migration do pacote P4 (Regras), depois de conferir na migração que os dados atuais respeitam isso.
-- **Se aprovada.** A análise nunca fica sem decisão por ambiguidade de cadastro.
-- **Se não.** Fica como no legado, e o caso "mais de um ATIVO" continua sendo tratado como CONFERIR.
+- **Contexto.** Ativar um conjunto inativa só o ATIVO da mesma habilitação e do mesmo currículo (RC-R08, imposto pelo índice único parcial `rc_conjuntos_ativo`). Numa troca de currículo, a mesma habilitação pode ter um conjunto ATIVO para o currículo antigo e outro para o novo, como no legado. A análise de histórico escolhe o conjunto pelo curso do PDF, pela habilitação e pelo estado ATIVO, e trata mais de um candidato como ambíguo, sem decisão automática (DIP-R06; `historicoResolverRulesetAtivoEmLista_` no Gerenciador de Diplomas). O leitor do PDF tira do cabeçalho o curso, o código e o nome da habilitação ("Curso: nnnnn / nnn"), e não o código de 12 dígitos do currículo; não foi conferido se o histórico traz o currículo em outro lugar. A primeira versão desta ficha propunha o índice único, que entrou no DDL porque o legado já faz o mesmo na ativação.
+- **Recomendação.** Manter como no legado: com mais de um ATIVO para a habilitação, o resultado é CONFERIR, e o motivo lista os candidatos. Escolher pelo currículo do aluno só depois de conferir, num histórico real, que o PDF traz o código do currículo; nesse caso a mudança é do leitor (com versão nova) e da análise, com teste.
+- **Se aprovada.** Nada muda nas regras; nos períodos de troca de currículo, as análises da habilitação vão para a conferência manual.
+- **Se não.** A análise fica automática nesses períodos, mas depende de o PDF trazer o currículo; sem ele, o resultado continua CONFERIR.
 
 #### DP-21 Valores pessoais na auditoria de alterações
 
@@ -272,6 +272,7 @@
 | L-21 | Uso real da planilha pelas secretarias: caixa Cadastro (B), colunas T em diante, mais de uma linha por disciplina | `30_gh.sql` | `gh_linhas` tem uma linha por disciplina e colunas conhecidas; uso diferente pode exigir tabela filha | conversar com as secretarias antes do pacote P4 (Grade) | P4 (Grade) |
 | L-22 | O Gerenciador de Pessoas 1.4 deixa o LEITOR exportar a lista em PDF (`gerarPdfListaAlunos`); não se sabe se a exportação é usada, por quem e com que conteúdo | `03_pes.sql` | Nenhuma operação de exportação na proposta; se continuar, entra como operação de leitura com `le_dado_restrito = 1` | perguntar ao responsável no levantamento do pacote P4 (Pessoas), lembrando que a exportação tira o cadastro da plataforma | P4 (Pessoas) |
 | L-23 | Reabrir a correção do aluno depois que a conferência começou | `24_col.sql`, `25_dip.sql` | No legado, apagar o texto de "Status — Dados Pessoais" reabre a correção, porque o formulário só confere se a célula está vazia (`ColacaoPedidos.gs`). Na proposta, a linha da etapa não é apagada (desfazer volta a EM_ANDAMENTO) e `col_pedidos.conferencia_iniciada_em` não volta: a correção fica fechada | perguntar ao Serviço de Graduação se o apagamento é usado para reabrir a correção; se for, a reabertura entra como operação de `dip` que limpa a marca pelo repositório de `col`, auditada | P4 (Colação) |
+| L-24 | Uso real de "Cadastrar nova grade" na Estrutura Curricular | `10_ec.sql` | No legado (desde a 1.4.0), a ação apaga a planilha-base inteira (estrutura importada, histórico de importações e alterações, ajustes e observações, disciplinas para outros cursos e grade em preparação), sem cópia de segurança, por decisão do Serviço de Graduação, e pede a palavra APAGAR (`cadastrarNovaGrade`, `Preparacao.gs`). A proposta não tem equivalente: as disciplinas são referenciadas por outros módulos e a auditoria só acrescenta. A ajuda do próprio legado diz que não é preciso recomeçar para trocar de semestre nem de estrutura | perguntar ao Serviço de Graduação quando e para que a ação é usada. Se for para descartar uma importação errada, o equivalente é importar de novo o arquivo certo, que grava só o que mudou; se for para começar uma grade, é desmarcar a grade (`EC.DISCIPLINAS.MARCAR`) e enviar o semestre novo | P4 (Estrutura) |
 
 ## 4. Riscos
 
@@ -293,6 +294,7 @@
 | RI-14 | Inteiro maior que 2^53 perde precisão no JavaScript | baixa | baixo | chaves INTEGER só em sequências de log, muito abaixo do limite; o resto é TEXT | P1 |
 | RI-15 | Identidade do adaptador perante o Worker (token de identidade da conta institucional) não funciona como esperado | média | médio | ensaio no pacote P3; alternativa por HMAC com segredo nas propriedades do script, registrada no parecer de 11/11/2026 | P3 |
 | RI-16 | Agentes diferentes interpretam a mesma regra de modos diferentes | média | médio | registro de regras com ID e ficha; testes que citam o ID; guia de novo módulo | P2 em diante |
+| RI-17 | Uma operação pesada passa do limite de CPU do Worker: 10 ms por requisição no Free, 30 s por padrão no Paid (conferido em 13/11/2026) | média no Free, baixa no Paid | médio: a requisição cai com o erro 1102; ou nada foi gravado, ou o batch foi confirmado e a página ficou sem resposta | o tempo esperando o D1 não conta; o arquivo do Júpiter e os PDFs são lidos no navegador; medir no pacote P1 a importação no tamanho máximo (3.000 disciplinas e 30 currículos), o envio da grade, um lote da migração e o selo; repetir com o mesmo `execucao_id` devolve o que foi gravado ([ADR-B004](adr/ADR-B004-unidade-de-trabalho-em-um-batch.md)); se não couber, etapas puxadas pela página ou o plano pago (DP-16) | P1 |
 
 ## 5. Problemas do legado que a proposta trata
 
