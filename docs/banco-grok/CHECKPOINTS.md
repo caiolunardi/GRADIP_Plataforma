@@ -89,3 +89,13 @@ Branch: `grok/arquitetura-banco-independente` (criada a partir de `main` @ `5827
 - **Decisões pendentes:** P-01..P-16 + novas **P-17** (jurisdição D1) e **P-18** (cópia fora da Cloudflare), vindas da comparação.
 - **Riscos conhecidos:** exposição prévia a prefixos do Claude via `main` (declarada); comparação de abrangência é qualitativa.
 - **Próxima ação exata:** Fase 9 — `L_RISCOS_PENDENCIAS.md`, `M_PLANO_IMPLEMENTACAO.md`, parecer final.
+
+## CP-09 — Fase 9: Riscos, pendências, plano e parecer (13/11/2026)
+
+- **Commits analisados:** Grok `938feb3`; Claude `4b9227b` (somente leitura); legado `a08959c`; alvo `5827c1a`.
+- **Arquivos produzidos:** `L_RISCOS_PENDENCIAS.md` (P-01..P-18 com recomendação, quem decide e etapa bloqueada; LAC-01..LAC-15; riscos R-01..R-11); `M_PLANO_IMPLEMENTACAO.md` (etapas M-0..M-6 e parecer final). Correções de consistência em B e A (nomes de colunas que não existiam no DDL: limite de disciplinas = `sol_tipo.max_itens_disciplina`; escopo = `ace_atribuicao.escopo_tipo`; coluna de retenção não incluída até P-14).
+- **Decisões tomadas:** parecer — viável no D1; cota Free não é bloqueio demonstrado; sem base para produção ainda; aprovar M-0 e M-1 primeiro.
+- **Decisões pendentes:** P-01..P-18.
+- **Testes executados:** nenhum novo (fase documental); resultados vigentes: SQLite 51/51, D1 local 12/12, comparativo D1 local 8/8.
+- **Riscos conhecidos:** R-01 (cota em pico), R-02 (jurisdição), R-03 (divergência Worker × batches validados).
+- **Próxima ação exata:** Fase 10 — `N_RELATORIO_EXECUTIVO.md`, índice A–N no README, CP-10, PR em rascunho para `main` (sem merge).

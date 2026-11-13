@@ -31,7 +31,7 @@ Uma regra pode combinar classes (ex.: `COD+PEND`: o código faz assim, mas é at
 | ACE-10 | Gerenciador de Trancamento Total sem autorização no servidor | DEF | `docs/sistemas/trancamento-total/DADOS_E_SEGURANCA_GERENCIADOR.md` | toda operação do tipo exige `solicitacao.tratar` no escopo do tipo |
 | ACE-11 | Comunidade IPUSP v1.3 entregava o cadastro inteiro ao navegador sem autorização de leitura | DEF | `busca-alunos` v1.3 (corrigido em PR v1.4) | leitura paginada, filtrada no servidor, auditada (`PESSOA.LER`) |
 | ACE-12 | Aluno só vê os próprios pedidos | COD | `ColacaoPedidos.gs` `listarMeusPedidos` | consulta sempre filtrada por `pessoa_id` da sessão |
-| ACE-13 | Escopo departamental (secretaria vê só o seu departamento) | DOC+PEND | `docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md` | `ace_atribuicao.escopo_unidade_id`; P-08 |
+| ACE-13 | Escopo departamental (secretaria vê só o seu departamento) | DOC+PEND | `docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md` | `ace_atribuicao.escopo_tipo = 'UNIDADE'`; P-08 |
 | ACE-14 | A lista de acesso é alterada sem auditoria | DEF | planilha `PERMISSOES_DE_ACESSO` (manual) | toda mudança em `ace_*` gera `aud_evento` na mesma unidade atômica |
 
 ## 2. Pessoas e cadastro (`PES`)
@@ -77,7 +77,7 @@ Uma regra pode combinar classes (ex.: `COD+PEND`: o código faz assim, mas é at
 | SOL-09 | Reabrir pedido mantém (Habilitações) ou limpa (Trancamento Total) a data de conclusão | COD+PEND | §4.4 × §4.7 | `sol_historico_estado` guarda todas as datas; `concluido_em` reflete último estado — P-09 |
 | SOL-10 | Comentário do aluno e observação da equipe na mesma célula | DEF | Habilitações col. J | `sol_comentario(autor_tipo ALUNO/EQUIPE, visibilidade)` |
 | SOL-11 | Linhas de pedido nunca apagadas | COD (Colação) → PROP geral | `pedido-colacao-grau/MODELO_DE_DADOS.md` | sem DELETE em `sol_*` (trigger); cancelamento é estado |
-| SOL-12 | Disciplinas de um pedido: 1–6, sem repetição | COD+PEND | Exclusão, Parcial | `sol_item_disciplina` UNIQUE `(solicitacao, disciplina)`; limite em `sol_tipo_atributo` (P-10) |
+| SOL-12 | Disciplinas de um pedido: 1–6, sem repetição | COD+PEND | Exclusão, Parcial | `sol_item_disciplina` UNIQUE `(solicitacao, disciplina)`; limite em `sol_tipo.max_itens_disciplina`, conferido por gatilho (P-10) |
 | SOL-13 | Código de disciplina fora do cadastro aceito com nome digitado | COD+PEND | Exclusão | `sol_item_disciplina.disciplina_id` NULL permitido + `codigo_informado`/`nome_informado` |
 | SOL-14 | Exclusão grava uma linha por disciplina com `Pedido ID` repetido | COD | Exclusão l. 38–90 | normalizado: 1 solicitação × n itens |
 | SOL-15 | Textos começando com `= + - @` neutralizados | COD | Exclusão l. 29 | desnecessário no banco (sem fórmula); manter na **exportação** para planilha |
@@ -144,7 +144,7 @@ Uma regra pode combinar classes (ex.: `COD+PEND`: o código faz assim, mas é at
 | AUD-03 | Encadeamento SHA-256 dos eventos | COD | `Auditoria.gs` | selagem assíncrona (`aud_selo`) para não serializar escritas — PROP |
 | AUD-04 | Códigos de evento `OBJETO.ACAO` nunca reaproveitados | COD | `docs/auditoria/MODELO.md` | `aud_dicionario_evento` sem DELETE |
 | AUD-05 | Leituras/telemetria não bloqueiam páginas | DOC | alvo | eventos de leitura fora da transação crítica |
-| AUD-06 | Retenção "A VALIDAR INSTITUCIONALMENTE" | DOC+PEND | LAC-11 | `retencao_ate` + P-14 |
+| AUD-06 | Retenção "A VALIDAR INSTITUCIONALMENTE" | DOC+PEND | LAC-11 | coluna de retenção não incluída no DDL até a decisão P-14 |
 | AUD-07 | Não coletar justificativas, dados civis, arquivos, tokens em auditoria | DOC | alvo | `aud_alteracao` registra só campos ≤ nível 2; nível 3 mascarado (hash) |
 | INT-01 | Navegador não chama Apps Script; Apps Script é executor auxiliar assíncrono | APR | D-004 | fila `int_job` + endpoint autenticado |
 | INT-02 | E-mail com reserva `ENVIANDO…` e confirmação posterior | COD | `Pedidos.gs` l. 21 | `int_job` com `lease_ate`, estados e chave idempotente |

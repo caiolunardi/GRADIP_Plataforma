@@ -234,6 +234,6 @@ Convenções: **L** = lê, **G** = grava; "endpoint" = função pública chamada
 | LAC-08 | **Painel dos servidores 1.3** em produção tem IDs literais fora do Git | — | não afeta o modelo |
 | LAC-09 | **Gerenciador de Ofícios e Modelos**: só ideia | — | não modelar como sistema; prever extensão |
 | LAC-10 | Análise de histórico da **Licenciatura** "não implementada" | regra ausente | `reg_ruleset` aceita a habilitação; motor marca `CONFERIR` |
-| LAC-11 | Retenção, base legal e acesso aos dados de auditoria marcados "A VALIDAR INSTITUCIONALMENTE" | política de retenção indefinida | campo `retencao_ate` + decisão pendente |
+| LAC-11 | Retenção, base legal e acesso aos dados de auditoria marcados "A VALIDAR INSTITUCIONALMENTE" | política de retenção indefinida | coluna de retenção só após a decisão P-14 (não incluída no DDL) |
 | LAC-12 | Valores reais distintos das colunas de situação nunca levantados (proibido ler planilhas reais nesta rodada) | mapeamento de estados legados incompleto | tabela de mapeamento `mig_mapa_valor` preenchida na migração, com aprovação |
 | LAC-13 | Volumes reais (linhas por planilha) desconhecidos | dimensionamento | medição com dados sintéticos e parâmetros (ver I) |
