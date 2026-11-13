@@ -1,5 +1,8 @@
 # P3.5 — Gates de qualidade, teste visual, integração e rollback
 
+**Deploy V3 em 13/11/2026 — confirmado por logs do usuário, destino requer verificação.** `main@f1637511`, Vite 7.3.8: Aluno/Servidores **42 módulos compilados cada, PASS**; Wrangler 4.162.0 `Deployed` ambos. Version IDs: Aluno `b9b10bec-b933-4c56-ae14-b29840c7956a`, Servidores `16bc5cd8-98c6-4cd8-84b8-8903e9056476`. **Os novos hosts são `*.lunarisgestaodetrafego.workers.dev`, enquanto a P2 foi publicada em `*.gradip-usp.workers.dev`.** Os configs não fixam `account_id`. Não encerrar gate de release sem verificar conta/URLs, smoke público e eventuais sites anteriores. Build laboratório e homologação P4 ainda pendentes.
+
+
 **Novidade 13/11/2026:** responsável informou que **todos os testes passaram no PowerShell** após a consolidação. Este é aceite do resultado relatado, não log de 68 casos/Node com SHA. Três builds Vite e publicação Cloudflare **não estão confirmados** nessa mensagem. Gate formal de acessibilidade P4 continua pendente.
 
 

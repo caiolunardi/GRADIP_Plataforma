@@ -1,5 +1,21 @@
 # Estado atual — GRADIP Plataforma
 
+## V3 — Builds e deploy Cloudflare confirmados pelo PowerShell (13/11/2026)
+
+O responsável executou `git switch main` + `git pull --ff-only origin main` em `D:\Projetos\GRADIP_Plataforma`, atualizando de `00451b0` para `main@f1637511d75cf4eccf3f1f2291aaed4f8e587cd4`. Compartilhou logs completos de `npm run deploy:aluno` e `npm run deploy:servidores`, com **ambos os builds Vite concluídos e os dois deploys Wrangler 4.162.0 finalizados sem erros**.
+
+| Destino da publicação (segundo log Wrangler) | Build Vite 7.3.8 | Worker | Version ID |
+|---|---|---|---|
+| https://gradip-plataforma-beta.lunarisgestaodetrafego.workers.dev/ | modo aluno, 42 módulos, 223ms, CSS 96.07 kB/16.88 kB gzip, JS 119.34 kB/38.04 kB gzip | `gradip-plataforma-beta` | `b9b10bec-b933-4c56-ae14-b29840c7956a` |
+| https://gradip-servidores-beta.lunarisgestaodetrafego.workers.dev/ | modo servidores, 42 módulos, 224ms, CSS 96.07 kB/16.88 kB gzip, JS 119.35 kB/38.04 kB gzip | `gradip-servidores-beta` | `16bc5cd8-98c6-4cd8-84b8-8903e9056476` |
+
+**ALERTA DE DESTINO — não encerrar como substituição confirmada dos sites anteriores:** as URLs publicadas mudaram de `*.gradip-usp.workers.dev` (P2, 13/11) para `*.lunarisgestaodetrafego.workers.dev` (V3). Os arquivos `wrangler.jsonc` e `wrangler.servidores.jsonc` fixam nomes de Workers e diretórios, mas **não fixam `account_id`**. A mudança pode refletir outra conta Cloudflare autenticada (ou alteração do subdomínio da conta). Não foi confirmado se os endereços antigos mudaram, continuam P2 ou redirecionam; consulta direta a URLs via ferramenta web falhou por indisponibilidade da captura, não por HTTP. **É obrigatório verificar `npx wrangler whoami`, identificar a conta pretendida e inspecionar manualmente URLs novas e anteriores.** Não mudar configurações/account_id nem publicar novamente antes da confirmação da conta correta.
+
+- O log não mostra erros no upload/deploy de 8 assets por Worker, e confirma os dois novos Version IDs acima.
+- O laboratório (`npm run build:laboratorio`) não está documentado nesse log. Os 68 testes Node passaram **segundo relato humano anterior**, sem log de contagem anexo.
+- **Faltam:** smoke das duas URLs V3, verificação da conta de destino/host, P4 (teclado, reflow, axe/AT). Não alegar conclusão de QA ou que V3 substituiu P2 no domínio antigo.
+
+
 ## Atualização de validação declarada — 13/11/2026
 
 - **Relato direto do responsável:** “todos os testes passaram no PowerShell”, após instruções para executar a suíte `npm test` na `main` consolidada P3/P3.5. Registrar **PASS informado pelo usuário**; o número de casos executados (68 esperados), SHA exato do checkout e saída formal do Node **não foram anexados**.

@@ -7,11 +7,15 @@
 - [x] Responsável aprovou visualmente o pacote V3 e autorizou consolidação no GitHub.
 - [x] Responsável **informou** aprovação de todos os testes no PowerShell, após consolidação P3/P3.5. Não foi enviado log; 68 casos são a expectativa da suíte, não contagem comprovada.
 - [ ] Anexar/registrar contagem e SHA exatos do `npm test` se necessário para gate formal.
-- [ ] Build Vite 3/3 sobre `main` final: aluno, servidores e laboratório.
+- [x] **Build Vite Aluno e Servidores** na main `f1637511`: 42 módulos transformados cada, compilação sem erros segundo logs.
+- [ ] **Build Vite Laboratório** em `main`: ainda sem log (`npm run build:laboratorio`).
 - [ ] Smoke de usuário em `main` após integração: Aluno/Servidores, laboratório, temas, responsividade, campos, abas, modal, Grade e Auditoria.
 - [ ] Homologação P4 ainda aberta: teclado, zoom 200/400, axe e tecnologia assistiva quando disponível.
-- [ ] Publicação V3 **não realizada**: autorizar/confirmar operação Cloudflare separada e coletar IDs dos dois Workers.
-- [ ] Registrar versões e teste pós-deploy dos dois portais; manter versão P2 até lá.
+- [x] **Publicação V3 de dois Workers confirmada nos logs Wrangler 4.162.0:** Aluno `b9b10bec-b933-4c56-ae14-b29840c7956a`; Servidores `16bc5cd8-98c6-4cd8-84b8-8903e9056476`. **Destino informado: `lunarisgestaodetrafego.workers.dev`, diferente de `gradip-usp.workers.dev` (P2).**
+- [ ] **BLOQUEADOR DE ENCERRAMENTO: confirmar conta Cloudflare de destino com `npx wrangler whoami`** e comparar os quatro URLs antigos/novos; sem `account_id` nos JSONC. Não afirmar que a publicação atualizou `gradip-usp.workers.dev`.
+- [ ] Registrar resultado de smoke dos dois novos URLs; validar também se os antigos continuam online e com qual versão.
+- [x] Registrar versões dos dois deploys V3 e hosts retornados por Wrangler.
+- [ ] Confirmar substituição do destino institucional pretendido; versões P2 de `gradip-usp.workers.dev` permanecem últimas comprovadas para aquele host.
 - [ ] Não alterar arquitetura de banco, Apps Script, schema ou norma LUX ao encerrar esta rodada.
 
 
