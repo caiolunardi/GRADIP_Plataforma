@@ -9,3 +9,13 @@ export function esc(value) {
  const entities = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
  return String(value ?? "").replace(/[&<>"']/g, char => entities[char]);
 }
+
+/**
+ * Tagged template para conteúdo dinâmico novo: toda interpolação é texto
+ * (escape inclusive em atributo entre aspas). Nunca interpolar atributos
+ * inteiros, URLs, CSS ou JavaScript; essas posições exigem API própria.
+ * Ícones/markup confiável devem ser compostos fora das interpolações.
+ */
+export function safeHtml(strings, ...values) {
+ return strings.reduce((out,part,i)=>out+part+(i<values.length?esc(values[i]):""),"");
+}

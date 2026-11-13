@@ -64,7 +64,6 @@ function paintPage(){
  }
  const heading=document.querySelector(".page-heading");
  if(heading){
-  const perfil=perfisDemo[state.audience];
   heading.querySelector("h1").textContent=pageTitle();
   heading.querySelector("p").textContent=m.subtitle;
   heading.querySelector(".eyebrow").textContent="SERVIÇO DE GRADUAÇÃO / "+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL");

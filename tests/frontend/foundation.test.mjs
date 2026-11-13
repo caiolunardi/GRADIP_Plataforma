@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { esc } from "../../src/ui/escape.js";
+import { esc, safeHtml } from "../../src/ui/escape.js";
+import { renderViewFeedback } from "../../src/ui/feedback.js";
 import { captureFocus, restoreFocus, focusPageMain } from "../../src/ui/focus.js";
 import { routeTitle, applyRouteLifecycle } from "../../src/ui/route-lifecycle.js";
 import { makePreviewUiState } from "../../src/ui/view-state.js";
@@ -127,4 +128,22 @@ test("navegação pode mover foco para main sem depender de framework",()=>{
  assert.match(doc.title,/Pessoas/);
  assert.strictEqual(doc.activeElement,main);
  assert.equal(focusPageMain(doc),true);
+});
+
+test("safeHtml interpola somente texto e não ativa markup arbitrário",()=>{
+ const payload='<img src=x onerror=alert(1)>';
+ const html=safeHtml`<span data-id="${payload}">${payload}</span>`;
+ assert.ok(!html.includes('<img src=x'));
+ assert.equal((html.match(/&lt;img/g)||[]).length,2);
+});
+
+test("estados de UI são semânticos, contextuais e escapam mensagens",()=>{
+ const message='<script>alert(1)</script>';
+ for(const kind of ["empty","loading","error","success"]){
+  const html=renderViewFeedback(kind,message);
+  assert.ok(!html.includes("<script"));
+  assert.match(html,/&lt;script&gt;/);
+  assert.match(html,kind==="error"?/role="alert"/:/role="status"/);
+ }
+ assert.throws(()=>renderViewFeedback("outro"),TypeError);
 });
