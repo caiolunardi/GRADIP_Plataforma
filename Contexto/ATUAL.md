@@ -1,5 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
+## Corte P1 publicado / P2 em branch — 13/11/2026
+
+- **P1 integrada:** PR #5 mergeado; baseline main desta P2 fde99e4b96e0e72405c27901908c7c8f98f19011.
+- **Deploy P1 realizado pelo responsável no PowerShell** em 13/11/2026: Aluno Worker gradip-plataforma-beta versão **3945cf72-4a1f-4ae7-bd97-1144044096f4** e Servidores gradip-servidores-beta versão **3c1188a5-8af6-48b7-8ddb-ea9c411dcd50**, ambos com upload/Deployed confirmados pelo Wrangler 4.161.0. São provas trazidas pelo responsável, não verificadas por conexão Cloudflare do agente.
+- **Autorização P2:** após confirmar “foi, podemos ir para P2”, o responsável autorizou implementar os componentes UX. Branch isolada: feat/p2-componentes-ux-20261113. Não é autorização para merge/deploy P2.
+- **Implementado P2:** Dialog, Tabs, ToggleGroup, Fields/erros, TableScroll, Toast, EmptyState, DirtyGuard, resiliência de pessoa/docente, nome acessível Menu/Abas e fonte 2027/1; estilos restritos em components-p2.css. Sem alterações de backend, banco, Apps Scripts, Grade/snapshot ou norma LUX.
+- **Evidência P2:** 24/24 provas de funções em V8 isolado, 20/20 rotas renderizadas e sintaxe de controlador conferida. Testes Node reais, builds Vite e navegador/axe **ainda pendentes** nesta branch; não afirmar homologação WCAG.
+- **Documentação:** docs/frontend-p2/{README,MATRIZ_CFUX,VALIDACAO,ROTEIRO}.md, 24 testes Node novos em tests/frontend/components-p2.test.mjs.
+- **Próxima etapa:** PR P2 em rascunho, sem merge/deploy, para Node 36 testes, builds 3/3, testes em navegador/teclado/axe, revisão e aceite humano. O backend Claude/Grok permanece independente.
+
+
 ## Integração P1 à main — 13/11/2026
 
 - **Autorização expressa:** responsável autorizou merge e deploy dos portais beta nesta conversa.

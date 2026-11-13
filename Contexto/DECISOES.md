@@ -62,3 +62,9 @@ O responsável informou que os dados de docentes presentes na Grade 2027/1 já s
 ## D-020 — Merge P1 e autorização de deploy dos dois portais beta (13/11/2026)
 
 O responsável autorizou expressamente o merge da P1 e o deploy dos sites. O PR #5 foi integrado à `main`, commit de merge `eb9b2e375a3bcb2a1f26c2e20aa9224b49995cad`, confirmado pelo GitHub (`merged=true`). **Deploy ainda não executado** pelo agente, que não dispõe de acesso à conta Cloudflare. Publicação deverá ocorrer pela máquina autenticada com Wrangler nos dois Workers existentes: `gradip-plataforma-beta` (Aluno) e `gradip-servidores-beta` (Servidores). O responsável deve conferir ambos os URLs e compartilhar as saídas para registrar estado final. Não autoriza banco, API, migração de tecnologia ou P2 automaticamente.
+
+## D-021 — Publicação confirmada da P1 e autorização de implementar P2 (13/11/2026)
+
+Depois do merge do PR #5 o responsável executou os comandos de deploy e apresentou logs PowerShell de sucesso. Versões Cloudflare informadas: gradip-plataforma-beta 3945cf72-4a1f-4ae7-bd97-1144044096f4 (Aluno), gradip-servidores-beta 3c1188a5-8af6-48b7-8ddb-ea9c411dcd50 (Servidores).
+
+Na mensagem seguinte, o responsável autorizou “podemos ir para P2”, permitindo implementar e revisar os componentes UX de acordo com P0/LUX. A P2 é limitada a frontend, teste e documentação, em branch/PR próprios. **Não autoriza automaticamente merge ou publicação de P2**, arquitetura de banco, migrações, reforma da metodologia Context ou mudança do snapshot acadêmico.
