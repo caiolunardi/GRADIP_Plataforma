@@ -59,7 +59,7 @@ export function renderShell(state,body){
  '<div class="content-body">'+body+'</div></main>'+
  '<footer class="footer">GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
  (state.modal?renderModal(state.modal):"")+
- '<div id="toast" role="status" aria-live="polite" class="toast" hidden></div>';
+ '<div id="toast" role="status" aria-live="polite" aria-atomic="true" class="toast" data-empty="true"></div>';
 }
 function modulesGrid(ids){
  return '<div class="module-grid">'+ids.map(id=>{

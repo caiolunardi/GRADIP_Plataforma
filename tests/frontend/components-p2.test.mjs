@@ -174,7 +174,7 @@ test("diálogo: inércia do fundo, scroll lock, Escape e retorno de foco",()=>{
 test("toast: mensagem textual sem markup e papel semântico apropriado",()=>{
  let task;
  const timers={setTimeout(fn){task=fn;return 1;},clearTimeout(){}};
- const el={hidden:true,isConnected:true,textContent:"",attrs:{},
+ const el={isConnected:true,textContent:"",dataset:{empty:"true"},attrs:{},
   setAttribute(k,v){this.attrs[k]=v;}
  };
  const toast=createToastController(()=>el,timers);
@@ -182,14 +182,14 @@ test("toast: mensagem textual sem markup e papel semântico apropriado",()=>{
  assert.equal(el.textContent,"<img src=x>");
  assert.equal(el.attrs.role,"status");
  assert.equal(el.attrs["aria-live"],"polite");
- assert.equal(el.hidden,false);
+ assert.equal(el.dataset.empty,"false");
  task();
- assert.equal(el.hidden,true);
+ assert.equal(el.dataset.empty,"true");
  toast.show("Falha",{kind:"alert",duration:0});
  assert.equal(el.attrs.role,"alert");
- assert.equal(el.hidden,false);
+ assert.equal(el.dataset.empty,"false");
  toast.clear();
- assert.equal(el.hidden,true);
+ assert.equal(el.dataset.empty,"true");
 });
 
 test("modal de ajuda e ficha de aluno preservam nome acessível",()=>{

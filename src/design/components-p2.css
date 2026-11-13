@@ -30,3 +30,9 @@
 .wf-field .field-error{display:block}
 .wf-field .field-error[hidden]{display:none!important}
 .empty-state{margin:0;line-height:1.55;color:var(--gradip-text)}
+
+/* Live region sempre montada: vazia fica fora da tela, não display:none. */
+.toast[data-empty="true"]{
+ position:absolute;left:-9999px;bottom:auto;top:auto;width:1px;height:1px;
+ margin:0;padding:0;border:0;box-shadow:none;overflow:hidden;transform:none;pointer-events:none;
+}
