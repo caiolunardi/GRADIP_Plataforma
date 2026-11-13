@@ -105,3 +105,10 @@
 - [ ] Publicação manual apenas do Worker servidores, após revisão.
 - [ ] Etapa 2: histórico por registro, período, correlação entre operação de negócio, autor e efeito, além de papéis diferentes para leitura.
 - [ ] Etapa 3: definir transações de auditoria, controle de acesso por operação/recurso, retenção e testes negativos com o banco D1 homologado.
+
+
+## Sidebar categorizada dos Servidores
+- [x] Reorganizar os 12 links em cinco categorias recolhíveis sem mudar rotas.
+- [x] Abrir o grupo da página atual automaticamente; preservar modo Abas e Portal do Aluno.
+- [ ] Testar Vite build e navegador Chrome/Brave (desktop/celular, temas, teclado e troca de seções).
+- [ ] Publicar manualmente somente Worker servidores após revisão.

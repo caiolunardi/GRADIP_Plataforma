@@ -134,3 +134,10 @@ Saída do PowerShell fornecida pelo responsável:
 - Implementada prévia centralizada `#/servidor/auditoria` com 14 exemplos fictícios de ações dos alunos/gerenciadores, filtros, detalhe, antes/depois não sensível e panorama por módulo.
 - Exclusivo da navegação visual do Portal dos Servidores, sem segurança real, API, autenticação, banco, hash verdadeiro ou captura de atividade. Nenhum deploy nem alteração de Apps Script.
 - Contratos funcionais deverão ser revisados com o DDL do Claude antes da implementação real. Documentação: `docs/AUDITORIA_GRADIP_PREVIA.md`.
+
+
+## Navegação por categorias — Portal dos Servidores (13/11/2026)
+- Cinco categorias recolhíveis substituem a lista extensa de links da sidebar; a seção da rota atual abre automaticamente.
+- Adaptação da navegação categorizada no Painel de Solicitações GAS, preservando links internos de cada seção.
+- Todos os 12 links e os modos Menu e Abas continuam; portal dos alunos e Apps Scripts não foram alterados.
+- Código publicado na main, sem deploy ou backend. Ver docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md e rodada 013.

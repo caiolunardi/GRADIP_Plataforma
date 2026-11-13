@@ -133,3 +133,7 @@ Como publicar o **Portal dos Servidores** após verificação local: `npm run de
 
 ## Prévia da Central de Auditoria
 No Portal dos Servidores, rota `#/servidor/auditoria`: eventos sintéticos de formulários dos alunos e gerenciadores, com filtros, antes/depois e panorama. Nada é coletado ou persistido; ver `docs/AUDITORIA_GRADIP_PREVIA.md`. Não altera o Portal do Aluno, Apps Scripts nem o banco em projeto.
+
+
+## Navegação categorizada — Portal dos Servidores
+A sidebar dos servidores possui cinco seções recolhíveis: Painel e auditoria; Atendimento e solicitações; Formação e conclusão; Planejamento acadêmico; Grade colaborativa (prévia). A seção da página atual abre automaticamente. Nenhuma rota mudou, e os modos Menu/Abas foram preservados. O Portal do Aluno continua inalterado. Documentação: docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md.
