@@ -231,8 +231,8 @@ f(id="GUX-021", t="Fluxo docente depende de IDs fixos e quebra se o catálogo mu
 f(id="GUX-022", t="Filtros sem estado de \"nenhum resultado\" e controles que não produzem efeito", cam="Página / Componente", sev="média",
   lux="LUX-093, LUX-004, LUX-091", arq="src/main.js L86–100 (filterCurrentPage usa #no-filter-results se existir); src/pages/render.js L143–144 (Habilitação/Obrigatoriedade), L123–138 (Colação), L152–156 (Servidores)",
   comp="Busca do painel de servidores, gerenciadores, estrutura, fluxo da grade; selects de Estrutura e Diplomas.",
-  obs="Pessoas e Auditoria exibem estado vazio; painel-servidores, gerenciador, estrutura e fluxo-grade não. Select Obrigatoriedade de Estrutura: 4 → 4 linhas; selects Habilitação e Colação sem efeito.",
-  esp="Estado vazio explícito e anunciado; controles sem função removidos ou rotulados como demonstrativos.", evid="02-teclado-foco-estado.json K15, K16.",
+  obs="Pessoas e Auditoria exibem estado vazio; painel-servidores, gerenciador, estrutura e fluxo-grade não. Select Obrigatoriedade de Estrutura: 4 → 4 linhas; selects Habilitação e Colação sem efeito. Na Grade do aluno, a combinação último semestre + natureza Livre mostra apenas \"0 disciplinas\" e um quadro vazio, sem orientação para ampliar o filtro. Em Pessoas o estado vazio existe, mas fica fora de região viva (não é anunciado a leitores de tela).",
+  esp="Estado vazio explícito e anunciado; controles sem função removidos ou rotulados como demonstrativos.", evid="02-teclado-foco-estado.json K15, K16; 10-jornadas-secao9.json JA-08, JS-04.",
   usu="Tela vazia sem explicação; controles \"quebrados\" minam confiança.", tec="Componente de filtro sem contrato de estado vazio.", causa="Implementação ad hoc por página. Confiança: alta.",
   rec="Componente FilterableList com estado vazio obrigatório; desabilitar ou ligar os selects.", alt="—", aceite="Filtro sem resultado mostra mensagem em todas as páginas; cada select altera a lista ou não existe.", teste="E2E.", est="CONFIRMADO")
 
@@ -274,8 +274,8 @@ f(id="GUX-028", t="Grade e Auditoria usam brilho, escala e gradientes contra o d
 
 f(id="GUX-029", t="Títulos h1 e h2 duplicados e rótulo de aluno no portal de servidores", cam="Página", sev="baixa", lux="LUX-101, LUX-090; WCAG 2.4.6",
   arq="src/main.js L32–55 (h1 do shell); auditoria-preview.js e grade-workflow-preview.js (h2 internos); grade-preview.js L134–153", comp="Auditoria, Fluxo (painel e conferência), Pessoas, Grade.",
-  obs="H1 \"Central de Auditoria\" seguido de H2 idêntico; idem \"Painel da Secretaria Departamental\" e \"Conferência e Ratificação\". Grade de servidores mostra H2 \"Minha grade horária\".", esp="Hierarquia sem repetição; linguagem do público.",
-  evid="06-verificacoes-pontuais.json (titulos).", usu="Navegação por títulos redundante; \"Minha\" confunde servidor.", tec="Módulos geram cabeçalho próprio além do shell.", causa="Composição sem contrato de página. Confiança: alta.",
+  obs="H1 \"Central de Auditoria\" seguido de H2 idêntico; idem \"Painel da Secretaria Departamental\" e \"Conferência e Ratificação\". Grade de servidores mostra H2 \"Minha grade horária\". O rodapé do portal do aluno diz \"GRADIP · Laboratório V2.0 · Navegação simulada\" — termo interno de projeto exposto ao aluno.", esp="Hierarquia sem repetição; linguagem do público.",
+  evid="06-verificacoes-pontuais.json (titulos); 10-jornadas-secao9.json JA-06, JS-07, JS-11.", usu="Navegação por títulos redundante; \"Minha\" confunde servidor; \"Laboratório\" confunde aluno.", tec="Módulos geram cabeçalho próprio além do shell.", causa="Composição sem contrato de página. Confiança: alta.",
   rec="Contrato de página: shell define h1; módulos começam em h2 diferente ou omitem cabeçalho.", alt="—", aceite="Nenhum h2 igual ao h1.", teste="Unidade/E2E.", est="CONFIRMADO")
 
 f(id="GUX-030", t="Grade renderiza as três visões ao mesmo tempo e esconde duas por CSS", cam="Desempenho / Componente", sev="baixa", lux="LUX-071",
@@ -291,7 +291,7 @@ f(id="GUX-031", t="Espaçamento de texto (1.4.12) trunca código e departamento 
 f(id="GUX-032", t="Indicador de progresso do formulário com ARIA inválido e sem posição atual", cam="Componente", sev="baixa", lux="LUX-031, LUX-041",
   arq="src/pages/render.js L91–102 (.form-progress com aria-label em div genérica); src/main.js L203 (scroll-section)", comp="Formulários do aluno.",
   obs="aria-label em div sem papel (aria-prohibited-attr — axe 'incomplete' em 138 nós); etapas sem aria-current; clicar a etapa rola, mas o foco permanece no botão.", esp="nav com rótulo, aria-current na etapa visível, foco movido ao título da seção.",
-  evid="02 K14; 01-axe-responsivo.json (incomplete aria-prohibited-attr).", usu="Leitor de tela ignora o rótulo; teclado não acompanha a rolagem.", tec="Local.", causa="Markup ad hoc. Confiança: alta.",
+  evid="02 K14; 10-jornadas-secao9.json JA-03 (aria-current ausente nas 5 etapas; Tab após a etapa 3 vai para o botão da etapa 4, não para a seção); 01-axe-responsivo.json (incomplete aria-prohibited-attr).", usu="Leitor de tela ignora o rótulo; teclado não acompanha a rolagem.", tec="Local.", causa="Markup ad hoc. Confiança: alta.",
   rec="<nav aria-label> + aria-current + foco na seção.", alt="Remover o progresso.", aceite="axe sem aria-prohibited-attr; foco na seção após clicar.", teste="axe + E2E.", est="CONFIRMADO")
 
 f(id="GUX-033", t="Linhas repetíveis renumeram rótulos e contador não decrementa", cam="Componente", sev="baixa", lux="LUX-004, LUX-091",
@@ -310,8 +310,8 @@ f(id="GUX-035", t="Ausência de favicon", cam="Página", sev="baixa", lux="LUX-1
   evid="04-lighthouse.json (errors-in-console); curl.", usu="Aba sem identidade.", tec="Ruído em logs.", causa="Omissão. Confiança: alta.", rec="Adicionar ícone em rodada autorizada.", alt="—",
   aceite="Sem 404/HTML para favicon.", teste="HTTP.", est="CONFIRMADO")
 
-f(id="GUX-036", t="Estado de filtros e visões da grade não persiste na URL", cam="Jornada", sev="baixa", lux="LUX-004, LUX-005", arq="src/main.js L23 (state.grade em memória), L56–64",
-  comp="Grade.", obs="Filtros preservados na sessão, perdidos ao recarregar; não é possível compartilhar uma visão.", esp="Parâmetros na URL (sem dados pessoais).", evid="02 K29.",
+f(id="GUX-036", t="Estado de filtros e visões da grade não persiste na URL e a rolagem não é restaurada ao voltar", cam="Jornada", sev="baixa", lux="LUX-004, LUX-005", arq="src/main.js L23 (state.grade em memória), L56–64",
+  comp="Grade.", obs="Filtros preservados na sessão, perdidos ao recarregar; não é possível compartilhar uma visão. Ao usar Voltar do navegador, a rota anterior é restaurada (histórico funciona), mas a posição de rolagem não: 250 px antes, 183 px depois (Pessoas).", esp="Parâmetros na URL (sem dados pessoais); rolagem restaurada ao voltar.", evid="02 K29; 11-arquitetura-secao5.json (rolagemEHistorico).",
   usu="Refazer filtros após recarregar.", tec="Baixo.", causa="Estado só em memória. Confiança: alta.", rec="Serializar filtros no hash.", alt="localStorage.", aceite="Recarregar mantém visão.", teste="E2E.", est="CONFIRMADO")
 
 f(id="GUX-037", t="Beta público do aluno defasado em relação a main", cam="Arquitetura / Proveniência", sev="média", lux="LUX-103, LUX-110",
@@ -337,6 +337,39 @@ f(id="GUX-040", t="Decisões administrativas simuladas (devolver, marcar pronto,
   rec="Registrar como requisito da primitiva Dialog (confirmação) e de Toast com desfazer; não implementar antes do backend.", alt="Desfazer em vez de confirmar (menos atrito).",
   aceite="Decisões irreversíveis exigem confirmação explícita ou oferecem desfazer.", teste="E2E (futuro).", est="CONFIRMADO")
 
+f(id="GUX-041", t="Erro de execução na renderização deixa a tela anterior com a URL nova, sem mensagem", cam="Arquitetura", sev="média", lux="LUX-004, LUX-093, LUX-083",
+  arq="src/main.js L32–64 (paintPage/navigate sem try/catch); ausência de window.onerror/unhandledrejection em src/ (busca por try/catch: apenas storage em main.js L19/L177, legacy-theme.js e decodeURIComponent em routes.js L13–14)",
+  comp="Todas as rotas (qualquer exceção em renderPage).", obs="Com o bundle interceptado apenas na sessão de teste (lista fixa de IDs do fluxo docente alterada, simulando mudança de catálogo), abrir #/servidor/fluxo-grade-docente lança \"Cannot read properties of undefined (reading 'id')\": a URL muda, mas o h1 e o conteúdo continuam os do Painel dos Servidores, sem alerta nem mensagem. Navegar para outra rota recupera a aplicação.",
+  esp="Falha de renderização mostra estado de erro na região de conteúdo (com h1 coerente e opção de voltar), registra o erro e não deixa a UI inconsistente com a URL.",
+  evid="evidencias/11-arquitetura-secao5.json (erroInduzido). Nenhum arquivo do repositório foi alterado; a interceptação ocorre só na resposta servida ao navegador de teste.",
+  usu="Usuário vê página errada para o endereço e não sabe que algo falhou.", tec="Sem limite de erro, qualquer dado inesperado do futuro backend produz o mesmo efeito.", causa="Ciclo de renderização sem tratamento de exceção. Confiança: alta.",
+  rec="Envolver renderPage em limite de erro que renderiza estado de erro acessível (role=alert, foco no título) e registra a falha; combinar com GUX-021.", alt="Somente window.onerror global (não restaura a UI).",
+  aceite="Exceção induzida em qualquer renderizador exibe estado de erro coerente com a rota; teste automatizado com renderizador que lança.", teste="Unidade + E2E com falha induzida.", est="CONFIRMADO")
+
+f(id="GUX-042", t="No modo Abas, o painel de categoria não fecha com Escape nem com clique fora e continua aberto após navegar", cam="Componente", sev="baixa", lux="LUX-042, LUX-044, LUX-032; APG Disclosure Navigation Menu",
+  arq="src/pages/render.js L21–59 (details name em barra horizontal); src/design/legacy-look.css (.app-shell[data-nav-mode=\"tabs\"]); src/main.js L32–55 (paintPage força a categoria ativa aberta)", comp="Navegação do portal de servidores em modo Abas.",
+  obs="Categoria aberta por teclado no modo Abas: Escape não fecha; clique na área de conteúdo não fecha; após escolher Pessoas o painel suspenso permanece aberto sobre a faixa de navegação (não cobre o h1 a 1440 px).",
+  esp="Painel suspenso fecha com Escape (foco volta ao gatilho), com clique fora e ao navegar.", evid="10-jornadas-secao9.json JS-03; capturas servidor-modo-abas-categoria-aberta-1440-light.jpg e servidor-modo-abas-apos-navegar-1440-light.jpg.",
+  usu="Painel residual atrapalha a leitura no modo Abas; usuário de teclado não tem como fechar sem voltar ao gatilho.", tec="O mesmo <details> serve a dois padrões (acordeão vertical e menu suspenso horizontal) sem comportamento específico.",
+  causa="Reaproveitamento de details/summary sem a lógica de menu suspenso. Confiança: alta.", rec="No modo Abas, tratar como disclosure de navegação: Escape, clique fora e fechamento após navegar.", alt="Manter acordeão só no modo sidebar e usar lista plana no modo Abas.",
+  aceite="Nos três casos o painel fecha; foco volta ao gatilho no Escape.", teste="E2E teclado/ponteiro.", est="CONFIRMADO")
+
+f(id="GUX-043", t="Visão padrão da grade não se adapta a mudança de viewport após o carregamento", cam="Componente", sev="baixa", lux="LUX-060, LUX-062",
+  arq="src/main.js L23 (gradeDefaults(matchMedia('(max-width: 780px)') avaliado uma vez)); src/modules/grade-preview.js L29", comp="Grade, Grade do aluno.",
+  obs="Carregada em 1440 px a grade abre em Semana; ao reduzir para 390 px continua em Semana (quadro com rolagem interna, sem overflow de página). Carregada direto em 390 px abre em Agenda.",
+  esp="Escolha padrão reavaliada ao cruzar o ponto de quebra enquanto o usuário não escolheu explicitamente uma visão.", evid="11-arquitetura-secao5.json (viewport).",
+  usu="Girar o tablet/redimensionar mantém a visão menos adequada; o usuário pode trocar manualmente.", tec="Local.", causa="Padrão calculado só na inicialização. Confiança: alta.",
+  rec="Ouvir change do matchMedia e ajustar enquanto não houver escolha explícita.", alt="Manter (impacto baixo).", aceite="Redimensionar de 1440 para 390 sem escolha prévia muda para Agenda.", teste="E2E.", est="CONFIRMADO")
+
+f(id="GUX-044", t="CSS organizado por sobrescrita: seletores redefinidos entre arquivos, !important, especificidade crescente e cores literais", cam="Arquitetura", sev="média", lux="LUX-021, LUX-011, LUX-014",
+  arq="src/styles.css, src/design/legacy-look.css, legacy-theme.css, sidebar-categorias.css, grade-preview.css, grade-workflow-preview.css, auditoria-preview.css (ordem de import em main.js L1–8)", comp="Todos (camada visual).",
+  obs="42 seletores definidos em mais de um arquivo (38 entre legacy-look.css e styles.css; 4 entre legacy-theme.css e styles.css); 22 declarações !important; especificidade máxima (0,6,0) em sidebar-categorias.css e (0,4,0) em legacy-look.css e grade-preview.css; 82 declarações com cor literal fora de tokens (33 no fluxo, 21 em styles.css, 17 na grade, 9 na auditoria); nenhum seletor com ID; auditoria-preview.css é uma única linha minificada de 5.506 caracteres versionada como fonte.",
+  esp="Camadas explícitas (ex.: @layer base, tema, componentes, módulos), um único lugar por seletor, cores apenas por tokens semânticos, fontes legíveis.",
+  evid="evidencias/11-arquitetura-secao5.json (css, seletoresEmMaisDeUmArquivo) — análise com postcss 8 e specificity 1.", usu="Indireto: pares de cor não revisados (GUX-009, GUX-010).",
+  tec="Mudança visual exige conhecer a ordem de import; risco de regressão ao adicionar módulos; tema escuro precisa de ajustes manuais por módulo.", causa="Camada legacy-look aplicada sobre styles.css para reproduzir o visual legado. Confiança: alta.",
+  rec="Consolidar styles.css + legacy-look.css; adotar @layer; mover cores literais para tokens; versionar CSS legível.", alt="Manter e documentar a ordem (paliativo).",
+  aceite="0 seletores duplicados entre arquivos de base; !important só em utilitários documentados; 0 cores literais fora de tokens nos módulos.", teste="Lint de CSS (stylelint) em CI + regressão visual.", est="CONFIRMADO")
+
 campos = [("Título","t"),("Camada","cam"),("Severidade (LUX-112)","sev"),("Requisito LUX","lux"),("Arquivo e linha","arq"),("Componente e páginas afetadas","comp"),
  ("Comportamento observado","obs"),("Comportamento esperado","esp"),("Evidência ou reprodução","evid"),("Impacto para o usuário","usu"),("Impacto técnico","tec"),
  ("Causa provável e confiança","causa"),("Correção recomendada","rec"),("Alternativas consideradas","alt"),("Critério de aceite","aceite"),("Tipo de teste necessário","teste"),("Estado","est")]
@@ -350,7 +383,7 @@ for a in A:
     out += [f"## {a['id']} — {a['t']}", "", f"- **ID:** {a['id']}"] + [f"- **{n}:** {a[k]}" for n, k in campos] + [""]
 open(os.path.join(D, "ACHADOS.md"), "w").write("\n".join(out))
 ordem = {"crítica": 0, "alta": 1, "média": 2, "baixa": 3}
-onda = lambda a: "1 — contratos base" if a["id"] in ("GUX-001","GUX-002","GUX-003","GUX-013","GUX-014","GUX-020","GUX-019") else ("2 — componentes" if ordem[a["sev"]] <= 2 else "3 — acabamento")
+onda = lambda a: "1 — contratos base" if a["id"] in ("GUX-001","GUX-002","GUX-003","GUX-013","GUX-014","GUX-020","GUX-019","GUX-041") else ("2 — componentes" if ordem[a["sev"]] <= 2 else "3 — acabamento")
 bl = ["# L — Backlog priorizado", "", "Ordem: severidade (LUX-112), depois alcance (quantas páginas/jornadas), depois dependência estrutural. As ondas agrupam itens que compartilham a mesma correção de raiz. Nenhum item foi implementado nesta auditoria.", "",
   "| Prioridade | ID | Severidade | Onda | Título | Critério de aceite |", "|---|---|---|---|---|---|"]
 for i, a in enumerate(sorted(A, key=lambda a: (ordem[a["sev"]], a["id"])), 1):

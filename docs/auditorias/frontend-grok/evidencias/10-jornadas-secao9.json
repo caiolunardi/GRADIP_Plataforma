@@ -1,0 +1,1104 @@
+[
+ {
+  "id": "JA-01",
+  "jornada": "Identificar um serviço",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 1,
+  "passos": [
+   {
+    "passo": "Serviços listados no conteúdo (1440 px)",
+    "servicosNoConteudo": [
+     "Abertura de HabilitaçãoPrévia do formulá",
+     "Exclusão de DisciplinasFormulário de sol",
+     "Trancamento ParcialSolicitação de tranca",
+     "Trancamento TotalRequerimento de trancam",
+     "Pedido de ColaçãoPrévia da solicitação d",
+     "Grade HoráriaConsulta semanal e agenda r"
+    ],
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de GraduaçãoÁr»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Painel do Aluno",
+    "hash": "#/aluno/painel-solicitacoes",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Tab até o primeiro serviço do conteúdo",
+    "tabs": 13,
+    "alvo": "Abertura de HabilitaçãoPrévia do formulá",
+    "foco": "A «Abertura de HabilitaçãoPrévia do formulário do est»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Painel do Aluno",
+    "hash": "#/aluno/painel-solicitacoes",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JA-01m",
+  "jornada": "Identificar um serviço (390 px)",
+  "largura": 390,
+  "concluida": true,
+  "perdasDeFoco": 1,
+  "passos": [
+   {
+    "passo": "Primeira dobra",
+    "h1VisivelNaDobra": true,
+    "topoDoH1": 318,
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de GraduaçãoÁr»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Painel do Aluno",
+    "hash": "#/aluno/painel-solicitacoes",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JA-02",
+  "jornada": "Encontrar o formulário desejado (Trancamento Parcial) pelo conteúdo",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 2,
+  "passos": [
+   {
+    "passo": "Tab até o card/serviço de trancamento parcial",
+    "tabs": 15,
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de GraduaçãoÁr»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Pedido de Trancamento Parcial de Matrícula",
+    "hash": "#/aluno/trancamento-parcial",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Se não achou, pela sidebar",
+    "jaNoFormulario": true,
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de GraduaçãoÁr»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Pedido de Trancamento Parcial de Matrícula",
+    "hash": "#/aluno/trancamento-parcial",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JA-03",
+  "jornada": "Navegar entre etapas do formulário",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 0,
+  "passos": [
+   {
+    "passo": "Tab até a etapa 3 do indicador",
+    "tabs": 15,
+    "etapaAtualMarcada": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "foco": "BUTTON «3Identificação»",
+    "focoEmBody": false,
+    "scrollY": 622,
+    "h1": "Pedido de Abertura de Habilitação",
+    "hash": "#/aluno/abertura-form",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Tab seguinte (vai para a seção 3?)",
+    "focoDentroDaSecaoAlvo": false,
+    "foco": "BUTTON «4Pedido de Abertura de Habilitação»",
+    "focoEmBody": false,
+    "scrollY": 593,
+    "h1": "Pedido de Abertura de Habilitação",
+    "hash": "#/aluno/abertura-form",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JA-04",
+  "jornada": "Preencher e corrigir informações",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 0,
+  "passos": [
+   {
+    "passo": "Digitar valor errado no 1º campo de texto",
+    "tabs": 19,
+    "foco": "INPUT «Nome Errado»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Pedido de Abertura de Habilitação",
+    "hash": "#/aluno/abertura-form",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Corrigir (selecionar tudo e redigitar)",
+    "valor": "Nome Fictício Corrigido",
+    "foco": "INPUT «Nome Fictício Corrigido»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Pedido de Abertura de Habilitação",
+    "hash": "#/aluno/abertura-form",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Campo de e-mail com valor inválido e sair do campo",
+    "ariaInvalid": null,
+    "validoNativo": false,
+    "mensagemVisivel": false,
+    "foco": "INPUT «»",
+    "focoEmBody": false,
+    "scrollY": 11,
+    "h1": "Pedido de Abertura de Habilitação",
+    "hash": "#/aluno/abertura-form",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Simular envio",
+    "foco": "BUTTON «Simular envio»",
+    "focoEmBody": false,
+    "scrollY": 397,
+    "h1": "Pedido de Abertura de Habilitação",
+    "hash": "#/aluno/abertura-form",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": "Prévia concluída: nenhum pedido foi enviado ou registrado.",
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JA-05",
+  "jornada": "Compreender campos obrigatórios",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 1,
+  "passos": [
+   {
+    "passo": "Inspecionar campos",
+    "campos": 7,
+    "comAsterisco": 3,
+    "required": 0,
+    "legendaDoAsterisco": false,
+    "palavraObrigatorio": 0,
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de GraduaçãoÁr»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Pedido de Trancamento Total de Matrícula",
+    "hash": "#/aluno/trancamento-total",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JA-06",
+  "jornada": "Entender o comportamento demonstrativo do envio",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 1,
+  "passos": [
+   {
+    "passo": "Avisos antes de enviar",
+    "chip": "Dados fictícios",
+    "avisos": [
+     "Formulário demonstrativo. Campos inspirados no sistema original. Não use para pe"
+    ],
+    "rodape": "GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de GraduaçãoÁr»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Pedido de Colação de Grau",
+    "hash": "#/aluno/colacao-form",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Simular envio vazio",
+    "foco": "BUTTON «Simular envio»",
+    "focoEmBody": false,
+    "scrollY": 427,
+    "h1": "Pedido de Colação de Grau",
+    "hash": "#/aluno/colacao-form",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": "Prévia concluída: nenhum pedido foi enviado ou registrado.",
+    "modal": false
+   },
+   {
+    "passo": "Toast após 5 s",
+    "foco": "BUTTON «Simular envio»",
+    "focoEmBody": false,
+    "scrollY": 596,
+    "h1": "Pedido de Colação de Grau",
+    "hash": "#/aluno/colacao-form",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JA-07",
+  "jornada": "Consultar Grade Horária",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 0,
+  "passos": [
+   {
+    "passo": "Sidebar → Grade Horária",
+    "tabs": 9,
+    "foco": "A «Grade Horária»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Grade Horária",
+    "hash": "#/aluno/grade-aluno",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Alerta de natureza dos dados",
+    "alerta": "Prévia da planilha 2027/1 — não oficial. Dados selecionados da cópia fornecida para avaliação visual. A grade não está publicada nem atualizada automaticamente; horários e ofertas podem mudar.",
+    "chip": "Dados fictícios",
+    "foco": "A «Grade Horária»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Grade Horária",
+    "hash": "#/aluno/grade-aluno",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JA-08",
+  "jornada": "Filtrar semestres e disciplinas",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 4,
+  "passos": [
+   {
+    "passo": "Cenário fictício 2026/2",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de GraduaçãoÁr»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Grade Horária",
+    "hash": "#/aluno/grade-aluno",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Natureza: obrigatória",
+    "opcoes": [
+     "todos",
+     "Obrigatória",
+     "Eletiva",
+     "Livre"
+    ],
+    "contagem": "4 disciplinas",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de GraduaçãoÁr»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Grade Horária",
+    "hash": "#/aluno/grade-aluno",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Semestre ideal (2º botão) por teclado",
+    "contagem": "4 disciplinas",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de GraduaçãoÁr»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Grade Horária",
+    "hash": "#/aluno/grade-aluno",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Combinação sem resultados (último semestre + natureza livre)",
+    "contagem": "0 disciplinas",
+    "mensagemVazio": null,
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de GraduaçãoÁr»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Grade Horária",
+    "hash": "#/aluno/grade-aluno",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JA-09",
+  "jornada": "Consultar detalhes de uma aula",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 1,
+  "passos": [
+   {
+    "passo": "Cenário fictício",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de GraduaçãoÁr»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Grade Horária",
+    "hash": "#/aluno/grade-aluno",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Focar 1º card e abrir",
+    "nomeDoDialogo": "Introdução à Pesquisa",
+    "foco": "BUTTON «Fechar ficha»",
+    "focoEmBody": false,
+    "scrollY": 66,
+    "h1": "Grade Horária",
+    "hash": "#/aluno/grade-aluno",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": true
+   },
+   {
+    "passo": "Tab ×3 dentro do diálogo",
+    "focoAindaNoDialogo": false,
+    "foco": "BUTTON «Pular para o conteúdo»",
+    "focoEmBody": false,
+    "scrollY": 66,
+    "h1": "Grade Horária",
+    "hash": "#/aluno/grade-aluno",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": true
+   },
+   {
+    "passo": "Escape",
+    "foco": "BUTTON «Introdução à Pesquisa, Obrigatória, Segunda-feira,»",
+    "focoEmBody": false,
+    "scrollY": 66,
+    "h1": "Grade Horária",
+    "hash": "#/aluno/grade-aluno",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JA-10",
+  "jornada": "Retornar à navegação principal",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 0,
+  "passos": [
+   {
+    "passo": "Shift+Tab a partir do conteúdo até a sidebar",
+    "shiftTabs": 26,
+    "foco": "A «Grade Horária»",
+    "focoEmBody": false,
+    "scrollY": 152,
+    "h1": "Grade Horária",
+    "hash": "#/aluno/grade-aluno",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Voltar do navegador (histórico)",
+    "foco": "A «Grade Horária»",
+    "focoEmBody": false,
+    "scrollY": 143,
+    "h1": "Grade Horária",
+    "hash": "#/aluno/grade-aluno",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Link para o início (marca GRADIP / Solicitações)",
+    "tabs": 37,
+    "foco": "A «Solicitações»",
+    "focoEmBody": false,
+    "scrollY": 2,
+    "h1": "Painel do Aluno",
+    "hash": "#/aluno/painel-solicitacoes",
+    "titulo": "GRADIP — Portal do Aluno",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JS-01",
+  "jornada": "Localizar um gerenciador pela sidebar (Trancamentos)",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 1,
+  "passos": [
+   {
+    "passo": "Inventário da sidebar",
+    "categorias": [
+     "Painel e auditoria2",
+     "Atendimento e solicitações2",
+     "Formação e conclusão2",
+     "Planejamento acadêmico2",
+     "Grade colaborativa · prévia4"
+    ],
+    "abertas": 1,
+    "linksVisiveis": 2,
+    "linksTotais": 12,
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Painel dos Servidores",
+    "hash": "#/servidor/painel-servidores",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Tab por categorias até achar o gerenciador",
+    "tabs": 8,
+    "aberturasDeCategoria": 1,
+    "foco": "A «Gerenc. Trancamento»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Gerenciador de Trancamento Total",
+    "hash": "#/servidor/gerenciador-trancamento",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JS-02",
+  "jornada": "Expandir e recolher categorias",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 0,
+  "passos": [
+   {
+    "passo": "Tab até a 1ª categoria fechada e Espaço",
+    "tabs": 6,
+    "estado": true,
+    "ariaExpanded": null,
+    "foco": "SUMMARY «Atendimento e solicitações2»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Painel dos Servidores",
+    "hash": "#/servidor/painel-servidores",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Espaço de novo (recolher)",
+    "aberta": false,
+    "foco": "SUMMARY «Atendimento e solicitações2»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Painel dos Servidores",
+    "hash": "#/servidor/painel-servidores",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Abrir duas categorias seguidas",
+    "abertasAgora": 1,
+    "foco": "SUMMARY «Formação e conclusão2»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Painel dos Servidores",
+    "hash": "#/servidor/painel-servidores",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JS-03",
+  "jornada": "Alternar entre sidebar e abas",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 0,
+  "passos": [
+   {
+    "passo": "Botão Abas",
+    "modo": "tabs",
+    "ariaPressed": null,
+    "textoVisivel": "Menu",
+    "foco": "BUTTON «Alternar entre sidebar e abas»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Painel dos Servidores",
+    "hash": "#/servidor/painel-servidores",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Abrir a categoria de Pessoas no modo abas (teclado)",
+    "tabs": 23,
+    "falhou": false,
+    "linksVisiveis": [
+     "Pessoas",
+     "Gerenc. Trancamento"
+    ],
+    "foco": "SUMMARY «Atendimento e solicitações2»",
+    "focoEmBody": false,
+    "scrollY": 285,
+    "h1": "Painel dos Servidores",
+    "hash": "#/servidor/painel-servidores",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Escape fecha o painel aberto?",
+    "categoriaAindaAberta": true,
+    "foco": "SUMMARY «Atendimento e solicitações2»",
+    "focoEmBody": false,
+    "scrollY": 695,
+    "h1": "Painel dos Servidores",
+    "hash": "#/servidor/painel-servidores",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Clique fora fecha o painel?",
+    "categoriaAindaAberta": true,
+    "foco": "MAIN «SERVIÇO DE GRADUAÇÃO / ÁREA DOS SERVIDORESPainel d»",
+    "focoEmBody": false,
+    "scrollY": 950,
+    "h1": "Painel dos Servidores",
+    "hash": "#/servidor/painel-servidores",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Ir a Pessoas",
+    "painelFechouAposNavegar": false,
+    "painelSobrepoeH1": false,
+    "foco": "A «Pessoas»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Comunidade IPUSP — Gerenciador de Pessoas",
+    "hash": "#/servidor/pessoas",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Voltar ao modo sidebar",
+    "modo": "sidebar",
+    "foco": "BUTTON «Alternar entre sidebar e abas»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Comunidade IPUSP — Gerenciador de Pessoas",
+    "hash": "#/servidor/pessoas",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JS-04",
+  "jornada": "Consultar e filtrar uma tabela (Pessoas)",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 1,
+  "passos": [
+   {
+    "passo": "Linhas iniciais e filtros",
+    "linhas": 5,
+    "cabecalhos": [
+     "Pessoa",
+     "Número USP",
+     "Vínculo",
+     "Ingresso",
+     "Situação",
+     "Ficha"
+    ],
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Comunidade IPUSP — Gerenciador de Pessoas",
+    "hash": "#/servidor/pessoas",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Digitar 'Exemplo'",
+    "visiveis": 5,
+    "foco": "INPUT «Exemplo»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Comunidade IPUSP — Gerenciador de Pessoas",
+    "hash": "#/servidor/pessoas",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Digitar termo inexistente",
+    "visiveis": 0,
+    "mensagemVazio": "Nenhuma pessoa fictícia encontrada.",
+    "anunciado": false,
+    "foco": "INPUT «zzzz»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Comunidade IPUSP — Gerenciador de Pessoas",
+    "hash": "#/servidor/pessoas",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Limpar busca",
+    "visiveis": 5,
+    "foco": "INPUT «»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Comunidade IPUSP — Gerenciador de Pessoas",
+    "hash": "#/servidor/pessoas",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JS-05",
+  "jornada": "Abrir e fechar um modal (Ficha de pessoa)",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 0,
+  "passos": [
+   {
+    "passo": "Abrir por teclado",
+    "nome": "Ficha de pessoa",
+    "ariaModal": "true",
+    "foco": "BUTTON «Fechar»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Comunidade IPUSP — Gerenciador de Pessoas",
+    "hash": "#/servidor/pessoas",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": true
+   },
+   {
+    "passo": "Tab ×4",
+    "focoNoDialogo": false,
+    "foco": "A «GRADIPServiço de Graduação»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Comunidade IPUSP — Gerenciador de Pessoas",
+    "hash": "#/servidor/pessoas",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": true
+   },
+   {
+    "passo": "Fechar pelo botão Fechar",
+    "foco": "BUTTON «Ana Exemplo»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Comunidade IPUSP — Gerenciador de Pessoas",
+    "hash": "#/servidor/pessoas",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JS-06",
+  "jornada": "Alterar o tema (teclado)",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 1,
+  "passos": [
+   {
+    "passo": "Focar Aparência e escolher Escuro com setas",
+    "tabs": 10,
+    "temaAntes": "light",
+    "temaDepois": "light",
+    "valorSelect": "light",
+    "opcoes": [
+     "Sistema",
+     "Claro",
+     "Escuro"
+    ],
+    "foco": "SELECT «Aparência»",
+    "focoEmBody": false,
+    "scrollY": 0,
+    "h1": "Painel dos Servidores",
+    "hash": "#/servidor/painel-servidores",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Recarregar (persistência)",
+    "tema": "light",
+    "armazenado": "light",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Painel dos Servidores",
+    "hash": "#/servidor/painel-servidores",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JS-07",
+  "jornada": "Consultar a Grade Horária (servidores)",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 3,
+  "passos": [
+   {
+    "passo": "Estado inicial",
+    "alerta": "Prévia da planilha 2027/1 — não oficial. Dados selecionados da cópia fornecida para avaliação visual. A grade não está publicada nem atualizada automaticamente; horários e ofertas podem mudar.",
+    "chip": "Prévia 2027/1",
+    "h2": "Minha grade horária",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Grade Horária Visual",
+    "hash": "#/servidor/grade",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Trocar dia (teclado)",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Grade Horária Visual",
+    "hash": "#/servidor/grade",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Agenda",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Grade Horária Visual",
+    "hash": "#/servidor/grade",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JS-08",
+  "jornada": "Usar o mapa de calor",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 1,
+  "passos": [
+   {
+    "passo": "Visão mapa de calor",
+    "caption": "Concentração de disciplinas por dia da semana e hora",
+    "celulasAtivaveis": 28,
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Grade Horária Visual",
+    "hash": "#/servidor/grade",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Ativar 1ª célula",
+    "detalhe": "Segunda-feira, 08h · 1 disciplina",
+    "nomeCelula": "Segunda às 8 horas: 1 disciplina",
+    "foco": "BUTTON «Segunda às 8 horas: 1 disciplina»",
+    "focoEmBody": false,
+    "scrollY": 421,
+    "h1": "Grade Horária Visual",
+    "hash": "#/servidor/grade",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Legenda textual dos níveis de cor",
+    "legenda": "mais intenso o azul, maior a concentração",
+    "foco": "BUTTON «Segunda às 8 horas: 1 disciplina»",
+    "focoEmBody": false,
+    "scrollY": 500,
+    "h1": "Grade Horária Visual",
+    "hash": "#/servidor/grade",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JS-09",
+  "jornada": "Navegar pelas quatro etapas da grade colaborativa",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 4,
+  "passos": [
+   {
+    "passo": "Etapas existentes",
+    "etapas": [
+     "1. Secretaria [atual]",
+     "2. Docente",
+     "3. Ratificação",
+     "4. Graduação"
+    ],
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Painel da Secretaria Departamental",
+    "hash": "#/servidor/fluxo-grade",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Etapa 2 por teclado",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Preenchimento pelo Docente",
+    "hash": "#/servidor/fluxo-grade-docente",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Etapa 3",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Conferência e Ratificação",
+    "hash": "#/servidor/fluxo-grade-revisao",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Etapa 4",
+    "etapas": [
+     "1. Secretaria",
+     "2. Docente",
+     "3. Ratificação",
+     "4. Graduação [atual]"
+    ],
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Consolidação da Grade Horária",
+    "hash": "#/servidor/fluxo-grade-consolidacao",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JS-10",
+  "jornada": "Preencher uma ficha fictícia de docente",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 2,
+  "passos": [
+   {
+    "passo": "Campos da ficha",
+    "campos": [
+     "Será oferecida?SimNão",
+     "Dia da semanaSegunda-feiraTerç",
+     "Início",
+     "Término",
+     "Docente(s) ministrante(s)",
+     "Vagas (alunos do IP)",
+     "Vagas livres USP / outras unid",
+     "Vagas para intercambistas",
+     "Sala / observação de alocação",
+     "Observação acadêmica (fictícia"
+    ],
+    "semRotulo": 0,
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Preenchimento pelo Docente",
+    "hash": "#/servidor/fluxo-grade-docente",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Preencher docente e vagas inválidas (-5) e enviar",
+    "ariaInvalid": 0,
+    "valorVagas": "-5",
+    "docentePreservado": "Docente Fictício",
+    "foco": "BUTTON «Enviar à secretaria (simular)»",
+    "focoEmBody": false,
+    "scrollY": 431,
+    "h1": "Preenchimento pelo Docente",
+    "hash": "#/servidor/fluxo-grade-docente",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": "Informe quantidades válidas de vagas (0 a 2000 em cada categoria).",
+    "modal": false
+   },
+   {
+    "passo": "Corrigir vagas (10) e enviar",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 756,
+    "h1": "Preenchimento pelo Docente",
+    "hash": "#/servidor/fluxo-grade-docente",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": "Encaminhamento simulado em memória — nenhuma secretaria foi notificada.",
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JS-11",
+  "jornada": "Consultar a Central de Auditoria",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 1,
+  "passos": [
+   {
+    "passo": "Estrutura",
+    "h1": "Central de Auditoria",
+    "h2": "Central de Auditoria",
+    "origens": [
+     "Todas as atividades [ativo]",
+     "Formulários dos alunos",
+     "Gerenciadores dos servidores"
+    ],
+    "filtros": [
+     "busca",
+     "sistema",
+     "autor",
+     "tipo"
+    ],
+    "linhas": 8,
+    "avisoNaoOficial": true,
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "hash": "#/servidor/auditoria",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ },
+ {
+  "id": "JS-12",
+  "jornada": "Filtrar eventos e abrir detalhes",
+  "largura": 1440,
+  "concluida": true,
+  "perdasDeFoco": 3,
+  "passos": [
+   {
+    "passo": "Origem 2 (teclado)",
+    "linhas": 6,
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 0,
+    "h1": "Central de Auditoria",
+    "hash": "#/servidor/auditoria",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Filtro tipo: 2ª opção",
+    "linhas": 1,
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 151,
+    "h1": "Central de Auditoria",
+    "hash": "#/servidor/auditoria",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Busca 'zzzz' (sem resultado)",
+    "linhas": 0,
+    "mensagem": "nenhuma ação é registrada.",
+    "foco": "INPUT «zzzz»",
+    "focoEmBody": false,
+    "scrollY": 397,
+    "h1": "Central de Auditoria",
+    "hash": "#/servidor/auditoria",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   },
+   {
+    "passo": "Limpar busca e Detalhar 1º",
+    "painelDetalhe": "INSPEÇÃO DE EVENTOFORMULARIO.ABRIRTrancamento TotalIdentific",
+    "foco": "BODY «Pular para o conteúdo GRADIPServiço de Graduação P»",
+    "focoEmBody": true,
+    "scrollY": 479,
+    "h1": "Central de Auditoria",
+    "hash": "#/servidor/auditoria",
+    "titulo": "GRADIP — Portal dos Servidores",
+    "toast": null,
+    "modal": false
+   }
+  ]
+ }
+]

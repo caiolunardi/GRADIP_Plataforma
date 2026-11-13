@@ -1,0 +1,437 @@
+{
+ "arquivos": [
+  {
+   "arquivo": "src/pages/render.js",
+   "bytes": 24636,
+   "linhas": 185,
+   "maiorLinha": 1147,
+   "funcoes": 47,
+   "exports": 4,
+   "importsDe": [
+    "../modules/catalog.js",
+    "../modules/auditoria-preview.js",
+    "../ui/icons.js",
+    "../modules/grade-preview.js",
+    "../modules/grade-workflow-preview.js"
+   ],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/modules/grade-workflow-preview.js",
+   "bytes": 22137,
+   "linhas": 187,
+   "maiorLinha": 567,
+   "funcoes": 71,
+   "exports": 4,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/styles.css",
+   "bytes": 19352,
+   "linhas": 234,
+   "maiorLinha": 306,
+   "funcoes": 0,
+   "exports": 0,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/design/grade-preview.css",
+   "bytes": 18796,
+   "linhas": 223,
+   "maiorLinha": 622,
+   "funcoes": 0,
+   "exports": 0,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/modules/grade-preview.js",
+   "bytes": 17608,
+   "linhas": 167,
+   "maiorLinha": 549,
+   "funcoes": 57,
+   "exports": 9,
+   "importsDe": [
+    "./grade-2027-1-snapshot.js"
+   ],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/design/grade-workflow-preview.css",
+   "bytes": 14129,
+   "linhas": 125,
+   "maiorLinha": 682,
+   "funcoes": 0,
+   "exports": 0,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/modules/catalog.js",
+   "bytes": 12201,
+   "linhas": 120,
+   "maiorLinha": 287,
+   "funcoes": 13,
+   "exports": 11,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/main.js",
+   "bytes": 12162,
+   "linhas": 261,
+   "maiorLinha": 232,
+   "funcoes": 22,
+   "exports": 0,
+   "importsDe": [
+    "./design/legacy-theme.js",
+    "./design/legacy-theme.css",
+    "./styles.css",
+    "./design/legacy-look.css",
+    "./design/grade-preview.css",
+    "./design/grade-workflow-preview.css",
+    "./design/auditoria-preview.css",
+    "./design/sidebar-categorias.css",
+    "./modules/catalog.js",
+    "./modules/routes.js",
+    "./modules/grade-preview.js",
+    "./modules/grade-workflow-preview.js",
+    "./modules/auditoria-preview.js",
+    "./pages/render.js"
+   ],
+   "innerHTML": 2,
+   "insertAdjacentHTML": 1
+  },
+  {
+   "arquivo": "src/modules/auditoria-preview.js",
+   "bytes": 11198,
+   "linhas": 57,
+   "maiorLinha": 1050,
+   "funcoes": 31,
+   "exports": 5,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/modules/grade-2027-1-snapshot.js",
+   "bytes": 7816,
+   "linhas": 67,
+   "maiorLinha": 234,
+   "funcoes": 1,
+   "exports": 2,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/ui/legacy-icons.js",
+   "bytes": 6315,
+   "linhas": 38,
+   "maiorLinha": 398,
+   "funcoes": 0,
+   "exports": 1,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/design/legacy-look.css",
+   "bytes": 5770,
+   "linhas": 184,
+   "maiorLinha": 112,
+   "funcoes": 0,
+   "exports": 0,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/design/auditoria-preview.css",
+   "bytes": 5506,
+   "linhas": 1,
+   "maiorLinha": 5506,
+   "funcoes": 0,
+   "exports": 0,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/design/legacy-theme.css",
+   "bytes": 4119,
+   "linhas": 158,
+   "maiorLinha": 96,
+   "funcoes": 0,
+   "exports": 0,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/design/sidebar-categorias.css",
+   "bytes": 3851,
+   "linhas": 31,
+   "maiorLinha": 299,
+   "funcoes": 0,
+   "exports": 0,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/ui/icons.js",
+   "bytes": 3478,
+   "linhas": 42,
+   "maiorLinha": 240,
+   "funcoes": 1,
+   "exports": 1,
+   "importsDe": [
+    "./legacy-icons.js"
+   ],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/design/legacy-theme.js",
+   "bytes": 3164,
+   "linhas": 115,
+   "maiorLinha": 92,
+   "funcoes": 13,
+   "exports": 0,
+   "importsDe": [],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  },
+  {
+   "arquivo": "src/modules/routes.js",
+   "bytes": 1066,
+   "linhas": 22,
+   "maiorLinha": 86,
+   "funcoes": 1,
+   "exports": 1,
+   "importsDe": [
+    "./catalog.js"
+   ],
+   "innerHTML": 0,
+   "insertAdjacentHTML": 0
+  }
+ ],
+ "css": [
+  {
+   "arquivo": "src/design/auditoria-preview.css",
+   "regras": 70,
+   "important": 0,
+   "coresLiteraisForaDeToken": 9,
+   "usosDeVar": 37,
+   "maiorEspecificidade": "0,2,1",
+   "seletor": ".aud-tabs button[aria-pressed=true]",
+   "seletoresComId": 0,
+   "seletoresB3ouMais": 0,
+   "totalSeletores": 80
+  },
+  {
+   "arquivo": "src/design/grade-preview.css",
+   "regras": 188,
+   "important": 2,
+   "coresLiteraisForaDeToken": 17,
+   "usosDeVar": 131,
+   "maiorEspecificidade": "0,4,0",
+   "seletor": ".gp-preview .gp-aula[data-compact=\"true\"] .gp-aula-natureza",
+   "seletoresComId": 0,
+   "seletoresB3ouMais": 12,
+   "totalSeletores": 203
+  },
+  {
+   "arquivo": "src/design/grade-workflow-preview.css",
+   "regras": 146,
+   "important": 5,
+   "coresLiteraisForaDeToken": 33,
+   "usosDeVar": 88,
+   "maiorEspecificidade": "0,3,2",
+   "seletor": ".wf-table tr.wf-obrigatoria td:first-child",
+   "seletoresComId": 0,
+   "seletoresB3ouMais": 10,
+   "totalSeletores": 163
+  },
+  {
+   "arquivo": "src/design/legacy-look.css",
+   "regras": 62,
+   "important": 3,
+   "coresLiteraisForaDeToken": 2,
+   "usosDeVar": 33,
+   "maiorEspecificidade": "0,4,0",
+   "seletor": ".app-shell[data-nav-mode=\"tabs\"] .nav-item.active",
+   "seletoresComId": 0,
+   "seletoresB3ouMais": 8,
+   "totalSeletores": 70
+  },
+  {
+   "arquivo": "src/design/legacy-theme.css",
+   "regras": 11,
+   "important": 7,
+   "coresLiteraisForaDeToken": 0,
+   "usosDeVar": 6,
+   "maiorEspecificidade": "0,3,0",
+   "seletor": ":root[data-theme=\"dark\"] .gradip-logo-light",
+   "seletoresComId": 0,
+   "seletoresB3ouMais": 2,
+   "totalSeletores": 13
+  },
+  {
+   "arquivo": "src/design/sidebar-categorias.css",
+   "regras": 26,
+   "important": 0,
+   "coresLiteraisForaDeToken": 0,
+   "usosDeVar": 16,
+   "maiorEspecificidade": "0,6,0",
+   "seletor": ".app-shell[data-audience=\"servidor\"] .nav-section[open]>.nav-section-trigger .na",
+   "seletoresComId": 0,
+   "seletoresB3ouMais": 29,
+   "totalSeletores": 29
+  },
+  {
+   "arquivo": "src/styles.css",
+   "regras": 220,
+   "important": 5,
+   "coresLiteraisForaDeToken": 21,
+   "usosDeVar": 122,
+   "maiorEspecificidade": "0,3,0",
+   "seletor": ".nav-item.active .nav-icon",
+   "seletoresComId": 0,
+   "seletoresB3ouMais": 14,
+   "totalSeletores": 250
+  }
+ ],
+ "seletoresEmMaisDeUmArquivo": {
+  "total": 42,
+  "porPar": {
+   "src/design/legacy-look.css + src/styles.css": 38,
+   "src/design/legacy-theme.css + src/styles.css": 4
+  },
+  "exemplos": [
+   ".sidebar ⇒ src/design/legacy-look.css, src/styles.css",
+   ".platform-brand ⇒ src/design/legacy-look.css, src/styles.css",
+   ".platform-brand small ⇒ src/design/legacy-look.css, src/styles.css",
+   ".platform-mark ⇒ src/design/legacy-look.css, src/styles.css",
+   ".nav-group ⇒ src/design/legacy-look.css, src/styles.css",
+   ".nav-group-label ⇒ src/design/legacy-look.css, src/styles.css",
+   ".nav-item ⇒ src/design/legacy-look.css, src/styles.css",
+   ".nav-item:hover ⇒ src/design/legacy-look.css, src/styles.css"
+  ]
+ },
+ "listeners": {
+  "antes": {
+   "document": 6,
+   "window": 15,
+   "elementosComListener": 0
+  },
+  "depoisDe20NavegacoesE2TrocasDeLayout": {
+   "document": 6,
+   "window": 15,
+   "elementosComListener": 0
+  },
+  "nos": 384
+ },
+ "rolagemEHistorico": {
+  "gradeBotaoDia": {
+   "antes": 400,
+   "depois": 400
+  },
+  "abaGerenciador": {
+   "antes": 92,
+   "depois": 92
+  },
+  "voltarParaPessoas": {
+   "antes": 250,
+   "aposVoltar": 183,
+   "hash": "#/servidor/pessoas",
+   "h1": "Comunidade IPUSP — Gerenciador de Pessoas"
+  },
+  "historicoVoltar": [
+   "#/aluno/grade-aluno",
+   "#/aluno/abertura-form",
+   "#/aluno/painel-solicitacoes"
+  ]
+ },
+ "viewport": {
+  "visaoEm1440": "Semana",
+  "visaoAposRedimensionarPara390": "Semana",
+  "overflowPagina": false,
+  "visaoAoCarregarEm390": "Agenda"
+ },
+ "erroInduzido": {
+  "ocorrenciasDoId": 4,
+  "listaFixaAlterada": true,
+  "h1Inicial": "Painel dos Servidores",
+  "aposAbrirFluxoDocente": {
+   "h1": "Painel dos Servidores",
+   "conteudoChars": 1342,
+   "hash": "#/servidor/fluxo-grade-docente",
+   "alerta": false
+  },
+  "erros": [
+   "Cannot read properties of undefined (reading 'id')"
+  ],
+  "recuperaAoNavegar": {
+   "h1": "Comunidade IPUSP — Gerenciador de Pessoas",
+   "conteudoChars": 688
+  }
+ },
+ "portais": {
+  "aluno": {
+   "landmarks": [
+    "aside[Navegação principal]",
+    "nav",
+    "header",
+    "main",
+    "header",
+    "header",
+    "footer"
+   ],
+   "controlesCabecalho": [
+    "Aparência",
+    "Alternar entre sidebar e abas",
+    "Ajuda"
+   ],
+   "itensNav": 7,
+   "categorias": 0,
+   "titulo": "GRADIP — Portal do Aluno"
+  },
+  "servidores": {
+   "landmarks": [
+    "aside[Navegação principal]",
+    "nav",
+    "header",
+    "main",
+    "header",
+    "header",
+    "header",
+    "footer"
+   ],
+   "controlesCabecalho": [
+    "Aparência",
+    "Alternar entre sidebar e abas",
+    "Ajuda"
+   ],
+   "itensNav": 12,
+   "categorias": 5,
+   "titulo": "GRADIP — Portal dos Servidores"
+  }
+ },
+ "interacaoModulos": {
+  "eventosAuditoriaAntes": 8,
+  "eventosAuditoriaDepoisDeEnviarFicha": 8,
+  "revisaoMostraFichaEnviada_textoAproximado": true,
+  "nota": "A verificação por texto 'Enviad' é aproximada (o rótulo de estado existe estaticamente); não usada como evidência."
+ }
+}

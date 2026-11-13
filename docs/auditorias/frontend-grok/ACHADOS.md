@@ -2,7 +2,7 @@
 
 SHA auditado: `4ed21cf52095328140bd15440bcf4f613a2c1de6`. Gerado por `scripts/achados.py` (fonte única).
 
-Total: 40 achados — crítica: 0, alta: 8, média: 15, baixa: 17. Estados: CONFIRMADO: 39, PROVÁVEL: 1.
+Total: 44 achados — crítica: 0, alta: 8, média: 17, baixa: 19. Estados: CONFIRMADO: 43, PROVÁVEL: 1.
 
 Nenhum achado é declarado como defeito de funcionalidade de backend adiada; esses pontos aparecem como requisito futuro/risco no próprio achado.
 
@@ -43,11 +43,15 @@ Nenhum achado é declarado como defeito de funcionalidade de backend adiada; ess
 | GUX-033 | baixa | CONFIRMADO | Linhas repetíveis renumeram rótulos e contador não decrementa |
 | GUX-034 | média | CONFIRMADO | Central de Auditoria: ações com nome genérico, cabeçalho vazio e legenda oculta |
 | GUX-035 | baixa | CONFIRMADO | Ausência de favicon |
-| GUX-036 | baixa | CONFIRMADO | Estado de filtros e visões da grade não persiste na URL |
+| GUX-036 | baixa | CONFIRMADO | Estado de filtros e visões da grade não persiste na URL e a rolagem não é restaurada ao voltar |
 | GUX-037 | média | CONFIRMADO | Beta público do aluno defasado em relação a main |
 | GUX-038 | baixa | CONFIRMADO | Código não utilizado (secoesMenu) |
 | GUX-039 | baixa | CONFIRMADO | Rolagem suave por script ignora prefers-reduced-motion |
 | GUX-040 | baixa | CONFIRMADO | Decisões administrativas simuladas (devolver, marcar pronto, ação da Auditoria) sem confirmação nem desfazer |
+| GUX-041 | média | CONFIRMADO | Erro de execução na renderização deixa a tela anterior com a URL nova, sem mensagem |
+| GUX-042 | baixa | CONFIRMADO | No modo Abas, o painel de categoria não fecha com Escape nem com clique fora e continua aberto após navegar |
+| GUX-043 | baixa | CONFIRMADO | Visão padrão da grade não se adapta a mudança de viewport após o carregamento |
+| GUX-044 | média | CONFIRMADO | CSS organizado por sobrescrita: seletores redefinidos entre arquivos, !important, especificidade crescente e cores literais |
 
 ## GUX-001 — Foco perdido para <body> após re-renderização de conteúdo
 
@@ -499,9 +503,9 @@ Nenhum achado é declarado como defeito de funcionalidade de backend adiada; ess
 - **Requisito LUX:** LUX-093, LUX-004, LUX-091
 - **Arquivo e linha:** src/main.js L86–100 (filterCurrentPage usa #no-filter-results se existir); src/pages/render.js L143–144 (Habilitação/Obrigatoriedade), L123–138 (Colação), L152–156 (Servidores)
 - **Componente e páginas afetadas:** Busca do painel de servidores, gerenciadores, estrutura, fluxo da grade; selects de Estrutura e Diplomas.
-- **Comportamento observado:** Pessoas e Auditoria exibem estado vazio; painel-servidores, gerenciador, estrutura e fluxo-grade não. Select Obrigatoriedade de Estrutura: 4 → 4 linhas; selects Habilitação e Colação sem efeito.
+- **Comportamento observado:** Pessoas e Auditoria exibem estado vazio; painel-servidores, gerenciador, estrutura e fluxo-grade não. Select Obrigatoriedade de Estrutura: 4 → 4 linhas; selects Habilitação e Colação sem efeito. Na Grade do aluno, a combinação último semestre + natureza Livre mostra apenas "0 disciplinas" e um quadro vazio, sem orientação para ampliar o filtro. Em Pessoas o estado vazio existe, mas fica fora de região viva (não é anunciado a leitores de tela).
 - **Comportamento esperado:** Estado vazio explícito e anunciado; controles sem função removidos ou rotulados como demonstrativos.
-- **Evidência ou reprodução:** 02-teclado-foco-estado.json K15, K16.
+- **Evidência ou reprodução:** 02-teclado-foco-estado.json K15, K16; 10-jornadas-secao9.json JA-08, JS-04.
 - **Impacto para o usuário:** Tela vazia sem explicação; controles "quebrados" minam confiança.
 - **Impacto técnico:** Componente de filtro sem contrato de estado vazio.
 - **Causa provável e confiança:** Implementação ad hoc por página. Confiança: alta.
@@ -646,10 +650,10 @@ Nenhum achado é declarado como defeito de funcionalidade de backend adiada; ess
 - **Requisito LUX:** LUX-101, LUX-090; WCAG 2.4.6
 - **Arquivo e linha:** src/main.js L32–55 (h1 do shell); auditoria-preview.js e grade-workflow-preview.js (h2 internos); grade-preview.js L134–153
 - **Componente e páginas afetadas:** Auditoria, Fluxo (painel e conferência), Pessoas, Grade.
-- **Comportamento observado:** H1 "Central de Auditoria" seguido de H2 idêntico; idem "Painel da Secretaria Departamental" e "Conferência e Ratificação". Grade de servidores mostra H2 "Minha grade horária".
+- **Comportamento observado:** H1 "Central de Auditoria" seguido de H2 idêntico; idem "Painel da Secretaria Departamental" e "Conferência e Ratificação". Grade de servidores mostra H2 "Minha grade horária". O rodapé do portal do aluno diz "GRADIP · Laboratório V2.0 · Navegação simulada" — termo interno de projeto exposto ao aluno.
 - **Comportamento esperado:** Hierarquia sem repetição; linguagem do público.
-- **Evidência ou reprodução:** 06-verificacoes-pontuais.json (titulos).
-- **Impacto para o usuário:** Navegação por títulos redundante; "Minha" confunde servidor.
+- **Evidência ou reprodução:** 06-verificacoes-pontuais.json (titulos); 10-jornadas-secao9.json JA-06, JS-07, JS-11.
+- **Impacto para o usuário:** Navegação por títulos redundante; "Minha" confunde servidor; "Laboratório" confunde aluno.
 - **Impacto técnico:** Módulos geram cabeçalho próprio além do shell.
 - **Causa provável e confiança:** Composição sem contrato de página. Confiança: alta.
 - **Correção recomendada:** Contrato de página: shell define h1; módulos começam em h2 diferente ou omitem cabeçalho.
@@ -711,7 +715,7 @@ Nenhum achado é declarado como defeito de funcionalidade de backend adiada; ess
 - **Componente e páginas afetadas:** Formulários do aluno.
 - **Comportamento observado:** aria-label em div sem papel (aria-prohibited-attr — axe 'incomplete' em 138 nós); etapas sem aria-current; clicar a etapa rola, mas o foco permanece no botão.
 - **Comportamento esperado:** nav com rótulo, aria-current na etapa visível, foco movido ao título da seção.
-- **Evidência ou reprodução:** 02 K14; 01-axe-responsivo.json (incomplete aria-prohibited-attr).
+- **Evidência ou reprodução:** 02 K14; 10-jornadas-secao9.json JA-03 (aria-current ausente nas 5 etapas; Tab após a etapa 3 vai para o botão da etapa 4, não para a seção); 01-axe-responsivo.json (incomplete aria-prohibited-attr).
 - **Impacto para o usuário:** Leitor de tela ignora o rótulo; teclado não acompanha a rolagem.
 - **Impacto técnico:** Local.
 - **Causa provável e confiança:** Markup ad hoc. Confiança: alta.
@@ -784,18 +788,18 @@ Nenhum achado é declarado como defeito de funcionalidade de backend adiada; ess
 - **Tipo de teste necessário:** HTTP.
 - **Estado:** CONFIRMADO
 
-## GUX-036 — Estado de filtros e visões da grade não persiste na URL
+## GUX-036 — Estado de filtros e visões da grade não persiste na URL e a rolagem não é restaurada ao voltar
 
 - **ID:** GUX-036
-- **Título:** Estado de filtros e visões da grade não persiste na URL
+- **Título:** Estado de filtros e visões da grade não persiste na URL e a rolagem não é restaurada ao voltar
 - **Camada:** Jornada
 - **Severidade (LUX-112):** baixa
 - **Requisito LUX:** LUX-004, LUX-005
 - **Arquivo e linha:** src/main.js L23 (state.grade em memória), L56–64
 - **Componente e páginas afetadas:** Grade.
-- **Comportamento observado:** Filtros preservados na sessão, perdidos ao recarregar; não é possível compartilhar uma visão.
-- **Comportamento esperado:** Parâmetros na URL (sem dados pessoais).
-- **Evidência ou reprodução:** 02 K29.
+- **Comportamento observado:** Filtros preservados na sessão, perdidos ao recarregar; não é possível compartilhar uma visão. Ao usar Voltar do navegador, a rota anterior é restaurada (histórico funciona), mas a posição de rolagem não: 250 px antes, 183 px depois (Pessoas).
+- **Comportamento esperado:** Parâmetros na URL (sem dados pessoais); rolagem restaurada ao voltar.
+- **Evidência ou reprodução:** 02 K29; 11-arquitetura-secao5.json (rolagemEHistorico).
 - **Impacto para o usuário:** Refazer filtros após recarregar.
 - **Impacto técnico:** Baixo.
 - **Causa provável e confiança:** Estado só em memória. Confiança: alta.
@@ -887,4 +891,88 @@ Nenhum achado é declarado como defeito de funcionalidade de backend adiada; ess
 - **Alternativas consideradas:** Desfazer em vez de confirmar (menos atrito).
 - **Critério de aceite:** Decisões irreversíveis exigem confirmação explícita ou oferecem desfazer.
 - **Tipo de teste necessário:** E2E (futuro).
+- **Estado:** CONFIRMADO
+
+## GUX-041 — Erro de execução na renderização deixa a tela anterior com a URL nova, sem mensagem
+
+- **ID:** GUX-041
+- **Título:** Erro de execução na renderização deixa a tela anterior com a URL nova, sem mensagem
+- **Camada:** Arquitetura
+- **Severidade (LUX-112):** média
+- **Requisito LUX:** LUX-004, LUX-093, LUX-083
+- **Arquivo e linha:** src/main.js L32–64 (paintPage/navigate sem try/catch); ausência de window.onerror/unhandledrejection em src/ (busca por try/catch: apenas storage em main.js L19/L177, legacy-theme.js e decodeURIComponent em routes.js L13–14)
+- **Componente e páginas afetadas:** Todas as rotas (qualquer exceção em renderPage).
+- **Comportamento observado:** Com o bundle interceptado apenas na sessão de teste (lista fixa de IDs do fluxo docente alterada, simulando mudança de catálogo), abrir #/servidor/fluxo-grade-docente lança "Cannot read properties of undefined (reading 'id')": a URL muda, mas o h1 e o conteúdo continuam os do Painel dos Servidores, sem alerta nem mensagem. Navegar para outra rota recupera a aplicação.
+- **Comportamento esperado:** Falha de renderização mostra estado de erro na região de conteúdo (com h1 coerente e opção de voltar), registra o erro e não deixa a UI inconsistente com a URL.
+- **Evidência ou reprodução:** evidencias/11-arquitetura-secao5.json (erroInduzido). Nenhum arquivo do repositório foi alterado; a interceptação ocorre só na resposta servida ao navegador de teste.
+- **Impacto para o usuário:** Usuário vê página errada para o endereço e não sabe que algo falhou.
+- **Impacto técnico:** Sem limite de erro, qualquer dado inesperado do futuro backend produz o mesmo efeito.
+- **Causa provável e confiança:** Ciclo de renderização sem tratamento de exceção. Confiança: alta.
+- **Correção recomendada:** Envolver renderPage em limite de erro que renderiza estado de erro acessível (role=alert, foco no título) e registra a falha; combinar com GUX-021.
+- **Alternativas consideradas:** Somente window.onerror global (não restaura a UI).
+- **Critério de aceite:** Exceção induzida em qualquer renderizador exibe estado de erro coerente com a rota; teste automatizado com renderizador que lança.
+- **Tipo de teste necessário:** Unidade + E2E com falha induzida.
+- **Estado:** CONFIRMADO
+
+## GUX-042 — No modo Abas, o painel de categoria não fecha com Escape nem com clique fora e continua aberto após navegar
+
+- **ID:** GUX-042
+- **Título:** No modo Abas, o painel de categoria não fecha com Escape nem com clique fora e continua aberto após navegar
+- **Camada:** Componente
+- **Severidade (LUX-112):** baixa
+- **Requisito LUX:** LUX-042, LUX-044, LUX-032; APG Disclosure Navigation Menu
+- **Arquivo e linha:** src/pages/render.js L21–59 (details name em barra horizontal); src/design/legacy-look.css (.app-shell[data-nav-mode="tabs"]); src/main.js L32–55 (paintPage força a categoria ativa aberta)
+- **Componente e páginas afetadas:** Navegação do portal de servidores em modo Abas.
+- **Comportamento observado:** Categoria aberta por teclado no modo Abas: Escape não fecha; clique na área de conteúdo não fecha; após escolher Pessoas o painel suspenso permanece aberto sobre a faixa de navegação (não cobre o h1 a 1440 px).
+- **Comportamento esperado:** Painel suspenso fecha com Escape (foco volta ao gatilho), com clique fora e ao navegar.
+- **Evidência ou reprodução:** 10-jornadas-secao9.json JS-03; capturas servidor-modo-abas-categoria-aberta-1440-light.jpg e servidor-modo-abas-apos-navegar-1440-light.jpg.
+- **Impacto para o usuário:** Painel residual atrapalha a leitura no modo Abas; usuário de teclado não tem como fechar sem voltar ao gatilho.
+- **Impacto técnico:** O mesmo <details> serve a dois padrões (acordeão vertical e menu suspenso horizontal) sem comportamento específico.
+- **Causa provável e confiança:** Reaproveitamento de details/summary sem a lógica de menu suspenso. Confiança: alta.
+- **Correção recomendada:** No modo Abas, tratar como disclosure de navegação: Escape, clique fora e fechamento após navegar.
+- **Alternativas consideradas:** Manter acordeão só no modo sidebar e usar lista plana no modo Abas.
+- **Critério de aceite:** Nos três casos o painel fecha; foco volta ao gatilho no Escape.
+- **Tipo de teste necessário:** E2E teclado/ponteiro.
+- **Estado:** CONFIRMADO
+
+## GUX-043 — Visão padrão da grade não se adapta a mudança de viewport após o carregamento
+
+- **ID:** GUX-043
+- **Título:** Visão padrão da grade não se adapta a mudança de viewport após o carregamento
+- **Camada:** Componente
+- **Severidade (LUX-112):** baixa
+- **Requisito LUX:** LUX-060, LUX-062
+- **Arquivo e linha:** src/main.js L23 (gradeDefaults(matchMedia('(max-width: 780px)') avaliado uma vez)); src/modules/grade-preview.js L29
+- **Componente e páginas afetadas:** Grade, Grade do aluno.
+- **Comportamento observado:** Carregada em 1440 px a grade abre em Semana; ao reduzir para 390 px continua em Semana (quadro com rolagem interna, sem overflow de página). Carregada direto em 390 px abre em Agenda.
+- **Comportamento esperado:** Escolha padrão reavaliada ao cruzar o ponto de quebra enquanto o usuário não escolheu explicitamente uma visão.
+- **Evidência ou reprodução:** 11-arquitetura-secao5.json (viewport).
+- **Impacto para o usuário:** Girar o tablet/redimensionar mantém a visão menos adequada; o usuário pode trocar manualmente.
+- **Impacto técnico:** Local.
+- **Causa provável e confiança:** Padrão calculado só na inicialização. Confiança: alta.
+- **Correção recomendada:** Ouvir change do matchMedia e ajustar enquanto não houver escolha explícita.
+- **Alternativas consideradas:** Manter (impacto baixo).
+- **Critério de aceite:** Redimensionar de 1440 para 390 sem escolha prévia muda para Agenda.
+- **Tipo de teste necessário:** E2E.
+- **Estado:** CONFIRMADO
+
+## GUX-044 — CSS organizado por sobrescrita: seletores redefinidos entre arquivos, !important, especificidade crescente e cores literais
+
+- **ID:** GUX-044
+- **Título:** CSS organizado por sobrescrita: seletores redefinidos entre arquivos, !important, especificidade crescente e cores literais
+- **Camada:** Arquitetura
+- **Severidade (LUX-112):** média
+- **Requisito LUX:** LUX-021, LUX-011, LUX-014
+- **Arquivo e linha:** src/styles.css, src/design/legacy-look.css, legacy-theme.css, sidebar-categorias.css, grade-preview.css, grade-workflow-preview.css, auditoria-preview.css (ordem de import em main.js L1–8)
+- **Componente e páginas afetadas:** Todos (camada visual).
+- **Comportamento observado:** 42 seletores definidos em mais de um arquivo (38 entre legacy-look.css e styles.css; 4 entre legacy-theme.css e styles.css); 22 declarações !important; especificidade máxima (0,6,0) em sidebar-categorias.css e (0,4,0) em legacy-look.css e grade-preview.css; 82 declarações com cor literal fora de tokens (33 no fluxo, 21 em styles.css, 17 na grade, 9 na auditoria); nenhum seletor com ID; auditoria-preview.css é uma única linha minificada de 5.506 caracteres versionada como fonte.
+- **Comportamento esperado:** Camadas explícitas (ex.: @layer base, tema, componentes, módulos), um único lugar por seletor, cores apenas por tokens semânticos, fontes legíveis.
+- **Evidência ou reprodução:** evidencias/11-arquitetura-secao5.json (css, seletoresEmMaisDeUmArquivo) — análise com postcss 8 e specificity 1.
+- **Impacto para o usuário:** Indireto: pares de cor não revisados (GUX-009, GUX-010).
+- **Impacto técnico:** Mudança visual exige conhecer a ordem de import; risco de regressão ao adicionar módulos; tema escuro precisa de ajustes manuais por módulo.
+- **Causa provável e confiança:** Camada legacy-look aplicada sobre styles.css para reproduzir o visual legado. Confiança: alta.
+- **Correção recomendada:** Consolidar styles.css + legacy-look.css; adotar @layer; mover cores literais para tokens; versionar CSS legível.
+- **Alternativas consideradas:** Manter e documentar a ordem (paliativo).
+- **Critério de aceite:** 0 seletores duplicados entre arquivos de base; !important só em utilitários documentados; 0 cores literais fora de tokens nos módulos.
+- **Tipo de teste necessário:** Lint de CSS (stylelint) em CI + regressão visual.
 - **Estado:** CONFIRMADO

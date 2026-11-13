@@ -9,12 +9,12 @@ SHA auditado: `4ed21cf52095328140bd15440bcf4f613a2c1de6` (main) · Norma: Lunari
 
 O GRADIP é um protótipo visual **bem construído no que se vê**: tema claro/escuro fiel ao design system, layout que se adapta de 320 a 1440 px sem quebrar, zoom de 400% sem perda, carregamento rápido (≈ 1,1 s em celular simulado) e mensagens honestas de que nada é gravado. **O que falta é o "comportamento por baixo"**: quem usa teclado ou leitor de tela perde o lugar a cada clique, o modal não prende o foco, a página não muda de título, alguns textos têm pouco contraste, e os formulários não dizem o que é obrigatório nem mostram erros. Esses problemas vêm de **poucas causas comuns** — faltam peças compartilhadas (diálogo, abas, mensagens, tabela, campo) e uma regra única de renderização segura — e não da tecnologia escolhida.
 
-**Caminho preferido: evoluir a arquitetura atual (alternativa B), sem trocar de framework.** Criar uma pequena camada de componentes com contrato e testes, corrigir na causa e migrar tela a tela.
+**Caminho preferido: A — evolução incremental (Vite, JavaScript e CSS), com dois elementos de B adotados por gatilho (tipagem gradual por JSDoc desde já; reorganização maior/biblioteca leve só se medido necessário), sem migrar de framework (C).** Criar uma pequena camada de componentes com contrato e testes, corrigir na causa e migrar tela a tela.
 
 ## Números
 
-- **40 achados** (GUX-001 a GUX-040): 0 críticos · 8 altos · 15 médios · 17 baixos. **39 CONFIRMADOS**, 1 PROVÁVEL (anúncio do toast; depende de leitor de tela).
-- **520 verificações automatizadas** registradas (326 execuções axe por rota/estado, 35 de teclado, 76 de zoom/espaçamento/alvos, 14 Lighthouse, 22 de interação, 11 de contrato, 27 passos de jornada e 9 pontuais).
+- **44 achados** (GUX-001 a GUX-044): 0 críticos · 8 altos · 17 médios · 19 baixos. **43 CONFIRMADOS**, 1 PROVÁVEL (anúncio do toast; depende de leitor de tela).
+- **594 verificações automatizadas** registradas (326 execuções axe por rota/estado, 35 de teclado, 76 de zoom/espaçamento/alvos, 14 Lighthouse, 22 de interação, 11 de contrato, 27 + 66 passos de jornada, 9 pontuais e 8 de arquitetura). As 22 jornadas literais da seção 9 foram todas exercitadas.
 - Matriz LUX (60 requisitos): 24 não conformes, 21 parciais, 6 conformes na amostra, 2 indeterminados, 2 não aplicáveis, 5 aplicados ao método.
 
 ## Os achados principais
@@ -42,25 +42,25 @@ Diálogo (CMP-07), Abas/alternadores (CMP-12/21/25), Toast (CMP-06), Tabela rol�
 
 ## Estrutural × local
 
-- **Estruturais** (uma correção resolve vários): foco pós-render e pós-rota (GUX-001/003), primitivas compartilhadas (GUX-002/004/008/012/022), renderização com escape por padrão (GUX-013/014), testes e CI (GUX-020), lockfile (GUX-019).
+- **Estruturais** (uma correção resolve vários): foco pós-render e pós-rota (GUX-001/003), primitivas compartilhadas (GUX-002/004/008/012/022), renderização com escape por padrão (GUX-013/014), limite de erro no render (GUX-041), CSS por camadas e tokens (GUX-044), testes e CI (GUX-020), lockfile (GUX-019).
 - **Locais**: contraste (GUX-009/010), nomes acessíveis (GUX-011), títulos (GUX-029), ícones (GUX-027), favicon (GUX-035), movimento reduzido em script (GUX-039), linhas repetíveis (GUX-033), seletor de tema (GUX-024).
 
 ## Recomendações com e sem evidência
 
-- **Com evidência executada:** todas as correções de GUX-001 a GUX-040 têm reprodução registrada (N, scripts).
-- **Sem prova ainda (hipóteses de projeto):** que a alternativa B custa menos que C (estimativa qualitativa, sem protótipo); que GUX-008 afeta leitores de tela reais; o impacto de UX de GUX-026/029 (sem teste com usuários); que o desempenho continuará bom com dados reais (sem medição de campo).
+- **Com evidência executada:** todas as correções de GUX-001 a GUX-044 têm reprodução registrada (N, scripts).
+- **Sem prova ainda (hipóteses de projeto):** que o caminho A custa menos que B/C (estimativa qualitativa, sem protótipo); que GUX-008 afeta leitores de tela reais; o impacto de UX de GUX-026/029 (sem teste com usuários); que o desempenho continuará bom com dados reais (sem medição de campo).
 
 ## O que espera o backend (requisitos, não defeitos)
 
 Autorização por perfil no servidor (GUX-018), idempotência e trava de envio (LUX-055, GUX-007), rascunhos persistentes com política de privacidade (GUX-006), confirmação/desfazer de decisões reais (GUX-040), estados de carregamento e erro de rede (LUX-072), validação autoritativa.
 
-## Por que o caminho B
+## Por que o caminho A
 
-Nenhum achado é causado pela falta de framework; desempenho está folgado; o código tem 1.250 linhas de JS; o design system já é seguido nos tokens. B ataca as causas com dependências zero, PRs pequenos e reversíveis, e prepara as primitivas para o backend. C custaria uma reescrita para resolver de graça só o escape de HTML. A (correções locais) faria cada tela nova repetir os mesmos defeitos. Ver K para os 12 critérios.
+Nenhum achado é causado pela falta de framework; desempenho está folgado; o código tem 1.250 linhas de JS; o design system já é seguido nos tokens. A ataca as causas com dependências zero, PRs pequenos e reversíveis, e prepara as primitivas para o backend. Correções pontuais sem contratos são insuficientes: o próprio código já tem restauração de foco em dois lugares e quatro cópias corretas de escape, e mesmo assim restam 16 perdas de foco nas jornadas e 13 interpolações sem escape. B acrescenta tipagem (adotada cedo, por JSDoc) e reorganização/biblioteca leve (só por gatilho medido). C custaria uma reescrita para resolver de graça apenas escape e reconciliação, que A resolve com `html` e a etapa pós-render. Ver K para os 12 critérios da seção 13.
 
 ## Próxima sequência sugerida (para decisão humana)
 
 1. Decidir GUX-016 (dados reais no beta) e GUX-028 (estilo da grade).
-2. Onda 1: `html`/`esc` únicos + etapa pós-render/pós-rota + harness em CI + lockfile.
+2. Onda 1: `html`/`esc` únicos + etapa pós-render/pós-rota + limite de erro + harness em CI + lockfile + `@ts-check` nos contratos.
 3. Onda 2: primitivas Dialog, Tabs/ToggleGroup, Toast, TableScroll, Field, FilterableList; migrar telas.
 4. Onda 3: acabamento local; reauditar com leitores de tela e usuários.

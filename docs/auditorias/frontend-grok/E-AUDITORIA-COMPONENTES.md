@@ -5,7 +5,7 @@ Critérios por componente: semântica, teclado/foco, estados (LUX-022), contrast
 | Componente | Semântica | Teclado/foco | Estados | Contraste/tema | Responsivo | Render seguro | Contrato/teste | Achados |
 |---|---|---|---|---|---|---|---|---|
 | CMP-01 Shell | ⚠️ aside antes do header; landmarks ok fora do modal | ✅ skip link; ❌ foco pós-rota | — | ✅ | ⚠️ cabeçalho alto no mobile | ✅ | ❌ | GUX-003, GUX-026 |
-| CMP-02 Navegação | ✅ aria-current | ⚠️ item ativo oculto ao abrir outra categoria | ✅ ativo | ⚠️ status-dot | ⚠️ rolagem horizontal sem affordance | ✅ | ❌ | GUX-026, GUX-027, GUX-010 |
+| CMP-02 Navegação | ✅ aria-current | ⚠️ item ativo oculto ao abrir outra categoria | ✅ ativo | ⚠️ status-dot | ⚠️ rolagem horizontal sem affordance | ✅ | ❌ | GUX-026, GUX-027, GUX-010, GUX-042 |
 | CMP-03 Chip de dados | ✅ | — | ❌ desatualizado | ✅ | ❌ oculto ≤ 790 px | ✅ | ❌ | GUX-017 |
 | CMP-04 Tema | ✅ label + select nativo | ✅ | ⚠️ não sincroniza o controle | ✅ claro/escuro/sistema testados | ✅ | ✅ | ⚠️ | GUX-024 |
 | CMP-05 Alternador layout | ❌ sem aria-pressed | ✅ | ⚠️ | ✅ | ✅ | ✅ | ❌ | GUX-011, GUX-025 |
@@ -20,7 +20,7 @@ Critérios por componente: semântica, teclado/foco, estados (LUX-022), contrast
 | CMP-17 Linhas repetíveis | ✅ | ❌ foco após remover | ⚠️ numeração | ✅ | ✅ | ✅ DOM API | ❌ | GUX-033 |
 | CMP-18 Filtro | ✅ label | ✅ | ❌ vazio ausente em 4 páginas | ✅ | ✅ | ✅ | ❌ | GUX-022 |
 | CMP-19 Card de aula | ❌ nome ≠ rótulo | ✅ foco retorna após modal | ✅ | ❌ natureza/livre | ⚠️ truncamento com espaçamento | ✅ | ❌ | GUX-011, GUX-009, GUX-031, GUX-028 |
-| CMP-20 Grade/agenda/calor | ✅ região rolável nomeada; tabela com caption | ⚠️ célula ok; demais controles perdem foco | ✅ | ❌ n3 claro 3,68:1 | ✅ agenda no mobile | ✅ | ⚠️ | GUX-009, GUX-030, GUX-036 |
+| CMP-20 Grade/agenda/calor | ✅ região rolável nomeada; tabela com caption | ⚠️ célula ok; demais controles perdem foco | ✅ | ❌ n3 claro 3,68:1 | ✅ agenda no mobile | ✅ | ⚠️ | GUX-009, GUX-030, GUX-036, GUX-043 |
 | CMP-21 Grupos de alternância | ✅ aria-pressed | ❌ foco perdido | ✅ | ✅ | ⚠️ rolagem interna no mobile | ✅ | ❌ | GUX-001, GUX-004 |
 | CMP-23 Fluxo (cards/etapas) | ⚠️ h2 duplica h1; `wf-sidecol` landmark repetido | ❌ foco perdido | ⚠️ erros só em toast | ❌ 4,01–4,33:1 | ✅ | ❌ id/semestre/título crus | ❌ | GUX-007, GUX-009, GUX-013, GUX-021, GUX-029 |
 | CMP-24 Formulário docente | ⚠️ sem aria-invalid | ❌ foco após enviar | ❌ duplo envio | ✅ | ✅ | ✅ campos digitáveis escapados | ❌ | GUX-007 |

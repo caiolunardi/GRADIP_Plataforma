@@ -6,17 +6,20 @@
 
 | LUX | Achados |
 |---|---|
-| 002, 011, 012, 023 | GUX-004, GUX-012, GUX-014, GUX-021 |
+| 002, 011, 012, 023 | GUX-004, GUX-012, GUX-014, GUX-021, GUX-044 |
+| 004, 093 (erro de execução) | GUX-041 |
+| 021 (tokens/CSS) | GUX-044 |
 | 020, 100, 104 | GUX-020 |
 | 030–033 | GUX-001, 002, 003, 004, 009, 010, 011, 012, 032, 034 |
-| 041, 042, 043 | GUX-003, 004, 026 |
+| 041, 042, 043, 044 | GUX-003, 004, 026, 042 |
+| 060, 062 (mudança de viewport) | GUX-043 |
 | 050–055 | GUX-005, 006, 007, 040 |
 | 062 | GUX-017 |
 | 080, 082 | GUX-013, GUX-016 |
 | 091, 093 | GUX-011, 022, 023, 034 |
 | 103, 110, 111 | GUX-017, 028, 037 |
 
-Total: 40 achados, todos tipo A por definição.
+Total: 44 achados, todos tipo A por definição.
 
 ## Tipo B — receitas de construção que faltam
 
@@ -26,6 +29,8 @@ Total: 40 achados, todos tipo A por definição.
 | NB-02 | Renderização segura por padrão | LUX-080 proíbe interpolar HTML não confiável, mas não define o mecanismo | OWASP DOM-based XSS Prevention Cheat Sheet; Trusted Types (W3C) | GUX-013, GUX-014 | Projetos sem framework | Alto | "Interpolação em templates de HTML escapa por padrão; HTML confiável só entra por API explícita e revisável; existe teste de contrato com payloads para cada fonte de dados." |
 | NB-03 | Primitivas de interação mínimas | LUX-031/020 citam APG e contratos; faltam receitas para Dialog, Tabs, ToggleGroup, Toast, TableScroll | APG Dialog (Modal), Tabs; WCAG 4.1.3 | GUX-002, 004, 008, 012 | Todos os produtos | Alto | "Antes de criar diálogo, abas, mensagens de status ou tabela rolável, usar a receita da primitiva (semântica, teclado, foco, estados, testes)." |
 | NB-04 | Indicador de natureza dos dados | LUX-110 diferencia protótipo × operacional, mas não por tela/dado | — (prática de governança) | GUX-016, GUX-017 | Protótipos com dados mistos | Médio | "Cada tela que mostre dados indica se são fictícios, reais não oficiais ou oficiais; o indicador é calculado com os dados exibidos e visível em todas as larguras." |
+| NB-06 | Limite de erro na renderização | LUX-093 distingue estado de erro, mas não há receita para exceções do próprio frontend | MDN `window.onerror`/`unhandledrejection`; padrão "error boundary" | GUX-041 (tela anterior com URL nova após exceção) | Todos | Médio | "Cada ciclo de renderização tem limite de erro que exibe estado de falha acessível e coerente com a rota e registra o erro, sem expor detalhes internos (LUX-083)." |
+| NB-07 | Organização de CSS em camadas | LUX-021 exige tokens e regras coerentes, sem receita de cascata | MDN `@layer`; stylelint | GUX-044 (42 seletores redefinidos, 22 `!important`, 82 cores literais) | Produtos com vários módulos | Médio | "CSS em camadas declaradas (base, tema, componentes, módulos); um seletor por arquivo de origem; cores apenas por tokens; lint em CI." |
 | NB-05 | Harness mínimo de teste de frontend | LUX-100/104 exigem testes por risco, sem patamar mínimo | axe-core; Playwright | GUX-020 | Produtos com UI pública | Médio | "Produto com interface pública mantém, em CI: axe nas rotas principais e estados de modal, um teste de teclado por primitiva e testes de contrato de renderização." |
 
 ## Tipo C — lacunas da norma

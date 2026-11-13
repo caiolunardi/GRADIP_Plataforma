@@ -43,6 +43,18 @@ Trailers de commit usados: `GRADIP-Round` e `GRADIP-Agent`. O produto não defin
 - **Commit:** registrado no PR (o SHA do próprio commit não pode constar dentro dele).
 - **Próxima ação:** abrir PR em rascunho para `main`; aguardar auditoria independente. Sem merge.
 
+## CP-05 — Reconciliação com as listas literais das seções 5, 9 e 13 (~10:50 UTC-3)
+
+- **Base:** CP-04 `ab88a24`. Comparação com o texto literal do mandato.
+- **Seção 5:** B §3 reescrito com os 20 pontos literais, um por linha, com avaliação, evidência e achados, mais quando `innerHTML`/`insertAdjacentHTML` é seguro ou não. Script novo `11-arquitetura-secao5.cjs` cobre tamanho e importações, CSS (seletores redefinidos, `!important`, especificidade, cores literais), listeners após 20 navegações, rolagem e histórico, mudança de viewport, erro de execução induzido (bundle interceptado só na sessão de teste), consistência entre portais e interação entre módulos. A contagem de reutilização está em N §2b.
+- **Seção 9:** G reescrito com as 22 jornadas literais (10 aluno, 12 servidores). Cada uma registra passos, resultado, obstáculos, perdas de contexto, mensagens confusas e dificuldades de navegação. Script novo `10-jornadas-secao9.cjs` (23 execuções com a variante 390 px, 66 passos). As 22 foram concluídas; houve 16 perdas de foco após ativação. As 6 jornadas de 08 ficam como complementares.
+- **Seção 13:** K reescrito com as definições literais. **Rótulos mudaram:** o caminho recomendado antes chamado "B" corresponde ao **A** literal (evolução incremental em Vite/JS/CSS). Recomendação: A, com tipagem gradual e reorganização/biblioteca leve de B por gatilho; C não recomendado. Os 12 critérios literais × A/B/C foram avaliados, com a justificativa de por que correções pontuais são insuficientes.
+- **Achados novos:** GUX-041 (média, erro de render silencioso), GUX-042 (baixa, painel do modo abas não fecha), GUX-043 (baixa, visão da grade não se readapta), GUX-044 (média, CSS por sobrescrita). **Editados:** GUX-022, 029, 032, 036. Total 44 (8 altos, 17 médios, 19 baixos; 43 CONFIRMADOS, 1 PROVÁVEL).
+- **Arquivos:** A, B, D (LUX-004/010/021/042/044/060/093/102; contagem TESTADO 36 · INSPEÇÃO 18), E, G, K, L e ACHADOS (regenerados), M (NB-06, NB-07), N (scripts 10/11, §2b, total 594), README, CHECKPOINTS; `evidencias/10-*.json`, `11-*.json` e 3 capturas do modo abas.
+- **Verificações:** `git diff main -- src public package.json` vazio; varredura de nomes reais = 0. Ferramentas novas (postcss, specificity) só em `../tools`, fora do repositório.
+- **NAO_EXECUTADO (inalterado):** leitores de tela, Firefox/Safari, dispositivos reais, CWV de campo, usuários, autofill, forced-colors.
+- **Próxima ação:** aguardar auditoria independente. O PR segue em rascunho, sem merge.
+
 ## Ponto de retomada
 
 Se outra sessão continuar: a branch `grok/auditoria-frontend-ux` contém tudo. Para regenerar evidências, siga N §7. Pendências conhecidas: itens NAO_EXECUTADO de N §5 (leitores de tela, outros navegadores, dispositivos, campo, usuários).
