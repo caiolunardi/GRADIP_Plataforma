@@ -108,10 +108,11 @@ export const perfisDemo={
   {title:"Formulários acadêmicos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
   {title:"Consultas acadêmicas",ids:["grade-aluno"]}]},
  servidor:{titulo:"Painel dos Servidores",inicial:"painel-servidores",menus:[
-  {title:"Área dos servidores",ids:["painel-servidores","auditoria"]},
-  {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas"]},
-  {title:"Planejamento acadêmico",ids:["estrutura","grade"]},
-  {title:"Fluxo da Grade · teaser",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]}]}
+  {id:"painel-controle",title:"Painel e auditoria",icon:"layout-dashboard",ids:["painel-servidores","auditoria"]},
+  {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["pessoas","gerenciador-trancamento"]},
+  {id:"formacao",title:"Formação e conclusão",icon:"graduation-cap",ids:["gerenciador-habilitacoes","diplomas"]},
+  {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["estrutura","grade"]},
+  {id:"grade-colaborativa",title:"Grade colaborativa · prévia",icon:"clipboard-list",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]}]}
 };
 export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id)))||null;
 export const podeVisualizar=(perfil,id)=>perfilDoModulo(id)===perfil;

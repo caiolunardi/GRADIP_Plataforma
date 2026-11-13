@@ -21,10 +21,23 @@ const table=(columns,rows)=>'<div class="table-scroll"><table><thead><tr>'+colum
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
- const side=(perfil?.menus||[]).map(group=>'<div class="nav-group"><p class="nav-group-label">'+esc(group.title)+'</p>'+group.ids.map(id=>{
-  const item=byId[id]; if(!item) return "";
-  return '<a class="nav-item '+(state.view===id?"active":"")+'" href="'+link(id)+'" '+(state.view===id?'aria-current="page"':"")+'><span class="nav-icon">'+icon(item.icon,19)+'</span><span>'+esc(item.short)+'</span></a>';
- }).join("")+'</div>').join("");
+ // A navegação dos alunos permanece como antes. Nos servidores, cada
+ // categoria é um accordion nativo, com a rota atual aberta por padrão.
+ const side=(perfil?.menus||[]).map(group=>{
+  const entries=group.ids.map(id=>{
+   const item=byId[id];if(!item)return "";
+   return '<a class="nav-item '+(state.view===id?"active":"")+'" href="'+link(id)+'" '+(state.view===id?'aria-current="page"':"")+'><span class="nav-icon">'+icon(item.icon,19)+'</span><span>'+esc(item.short)+'</span></a>';
+  }).join("");
+  if(state.audience!=="servidor")
+   return '<div class="nav-group"><p class="nav-group-label">'+esc(group.title)+'</p>'+entries+'</div>';
+  const current=group.ids.includes(state.view);
+  return '<details class="nav-section'+(current?' nav-section--active':'')+'" name="gradip-servidor-menu" data-nav-section="'+esc(group.id)+'"'+(current?' open':'')+'>'+
+   '<summary class="nav-section-trigger"><span class="nav-section-symbol">'+icon(group.icon||"layers",19)+'</span>'+
+   '<span class="nav-section-label">'+esc(group.title)+'</span>'+
+   '<span class="nav-section-total" aria-label="'+group.ids.length+' módulos">'+group.ids.length+'</span>'+
+   '<span class="nav-section-chevron">'+icon("chevron-down",16)+'</span></summary>'+
+   '<div class="nav-section-items">'+entries+'</div></details>';
+ }).join("");
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
  '<div class="app-shell" data-nav-mode="'+esc(state.navMode)+'" data-audience="'+esc(state.audience||"escolha")+'">'+
  '<aside class="sidebar" aria-label="Navegação principal"><a href="'+(perfil?link(perfil.inicial):"#/inicio")+'" class="platform-brand"><span class="platform-mark">'+icon("layout-grid",21)+'</span><span><strong>GRADIP</strong><small>Serviço de Graduação</small></span></a><nav class="sidebar-nav">'+side+'</nav><div class="side-foot"><span class="status-dot"></span> Protótipo visual<br><small>Sem conexão com a produção</small></div></aside>'+

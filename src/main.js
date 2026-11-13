@@ -5,6 +5,7 @@ import "./design/legacy-look.css";
 import "./design/grade-preview.css";
 import "./design/grade-workflow-preview.css";
 import "./design/auditoria-preview.css";
+import "./design/sidebar-categorias.css";
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import { resolveRoute } from "./modules/routes.js";
 import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";
@@ -44,6 +45,12 @@ function paintPage(){
   a.classList.toggle("active",active);
   if(active)a.setAttribute("aria-current","page");
   else a.removeAttribute("aria-current");
+ });
+ // Ao navegar por cards, links diretos ou URL, revelar automaticamente o grupo.
+ document.querySelectorAll(".nav-section").forEach(group=>{
+  const current=!!group.querySelector(".nav-item.active");
+  group.classList.toggle("nav-section--active",current);
+  if(current&&!group.open)group.open=true;
  });
 }
 function navigate(){
