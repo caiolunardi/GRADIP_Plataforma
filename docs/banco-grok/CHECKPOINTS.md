@@ -99,3 +99,13 @@ Branch: `grok/arquitetura-banco-independente` (criada a partir de `main` @ `5827
 - **Testes executados:** nenhum novo (fase documental); resultados vigentes: SQLite 51/51, D1 local 12/12, comparativo D1 local 8/8.
 - **Riscos conhecidos:** R-01 (cota em pico), R-02 (jurisdição), R-03 (divergência Worker × batches validados).
 - **Próxima ação exata:** Fase 10 — `N_RELATORIO_EXECUTIVO.md`, índice A–N no README, CP-10, PR em rascunho para `main` (sem merge).
+
+## CP-10 — Fase 10: Entregáveis A–N, índice e PR em rascunho (13/11/2026)
+
+- **Commits analisados:** Grok `9afae11`; Claude `4b9227b` (somente leitura); legado `a08959c`; alvo `5827c1a`.
+- **Arquivos produzidos:** `N_RELATORIO_EXECUTIVO.md`; `README.md` com índice A–N e reprodução; `G_VERIFICACOES.md` com instruções do comparativo.
+- **Decisões tomadas:** nenhuma nova; PR aberto **em rascunho**, sem merge.
+- **Decisões pendentes:** P-01..P-18 (L §1).
+- **Testes executados:** resultados vigentes — SQLite 51/51; D1 local 12/12; DDL do Claude no D1 local 8/8; varredura de segredos/IDs no diretório antes do commit final (nenhum token, ID de planilha/script ou e-mail pessoal; única ocorrência de `@usp.br` é a regra de domínio de login).
+- **Riscos conhecidos:** ver L §3.
+- **Próxima ação exata:** responsável revisar o PR em rascunho e decidir P-03/P-17 e a autorização de M-0/M-1.

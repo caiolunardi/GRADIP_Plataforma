@@ -11,6 +11,10 @@ python3 verificar.py                       # 51 casos -> saida_verificacao.txt, 
 (mkdir -p /tmp/d1mf4 && cd /tmp/d1mf4 && npm init -y && npm i miniflare@4)   # se o npm bloquear o postinstall do workerd: npm install-scripts approve workerd && npm rebuild workerd
 python3 exportar_plano_d1.py /tmp/plano.json
 MINIFLARE=/tmp/d1mf4/node_modules/miniflare/dist/src/index.js node d1_miniflare.mjs /tmp/plano.json
+# Comparativo (Fase 8; lê a branch do Claude sem alterá-la):
+# git archive origin/claude/arquitetura-banco-rodada-1 docs/banco | tar -x -C /tmp/claude
+# python3 comparativo_claude_exportar.py /tmp/claude/docs/banco/ddl/proposta /tmp/plano_claude.json
+# MINIFLARE=... node comparativo_claude_d1.mjs /tmp/plano_claude.json   # 8 casos -> saida_comparativo_claude_d1.txt
 ```
 
 | Arquivo | Papel |
@@ -20,6 +24,7 @@ MINIFLARE=/tmp/d1mf4/node_modules/miniflare/dist/src/index.js node d1_miniflare.
 | `dados_sinteticos.py` | gerador determinístico (semente 20261113): 4 unidades, 3 semestres, 3 habilitações, 20 disciplinas, 6 servidores com papéis, N alunos |
 | `verificar.py` | 51 casos em 11 categorias |
 | `exportar_plano_d1.py` + `d1_miniflare.mjs` | reexecuta DDL e **batches reais gerados pelo serviço** no D1 local |
+| `comparativo_claude_exportar.py` + `comparativo_claude_d1.mjs` | Fase 8: carrega o DDL do Claude (extração temporária, não versionada aqui) e o padrão de unidade de trabalho dele no D1 local (ver K) |
 | `saida_verificacao.txt`, `resultado.json`, `saida_d1_miniflare.txt` | **saídas reais** da última execução, commitadas |
 
 ## 2. Resultado (execução de 13/11/2026, ~09:38 BRT)
