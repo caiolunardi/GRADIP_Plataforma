@@ -20,7 +20,9 @@
     "test:p4:smoke": "playwright test -c playwright.p4.config.mjs --grep @smoke",
     "test:p4:matrix": "playwright test -c playwright.p4.config.mjs --grep @matrix",
     "test:p4:axe": "playwright test -c playwright.p4.config.mjs --grep @axe",
-    "test:p4:perf": "playwright test -c playwright.p4.config.mjs --grep @perf"
+    "test:p4:perf": "playwright test -c playwright.p4.config.mjs --grep @perf",
+    "test:p4:all": "playwright test -c playwright.p4.config.mjs",
+    "test:p4:report": "node scripts/p4-report.mjs"
   },
   "devDependencies": {
     "vite": "^7.1.0",
