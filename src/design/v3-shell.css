@@ -1,0 +1,214 @@
+/*
+ * P3.5 · Design System V3 — shell institucional
+ * Atributo opt-in: data-design-system=v3. Não substitui roteamento/nav/tema.
+ * O efeito é removível sem migrar DOM ou alterar tokens --gradip-*.
+ */
+.app-shell[data-design-system="v3"]{
+ background:var(--v3-canvas);
+ color:var(--v3-ink);
+ font:var(--v3-font-md)/1.58 var(--v3-font);
+ font-synthesis:none;
+ --v3-layout-pad:clamp(18px,3.1vw,46px);
+ grid-template-columns:var(--v3-rail-width) minmax(0,1fr);
+}
+.app-shell[data-design-system="v3"] :is(h1,h2,h3){
+ font-family:var(--v3-font);
+ letter-spacing:-.025em;
+ color:var(--v3-ink);
+}
+.app-shell[data-design-system="v3"] h1{
+ font-size:clamp(26px,2.45vw,36px);font-weight:760;line-height:1.19;
+ letter-spacing:-.035em;margin:0 0 var(--v3-s2);
+}
+.app-shell[data-design-system="v3"] h2{font-size:19px;font-weight:730;line-height:1.3}
+.app-shell[data-design-system="v3"] h3{font-size:16px;font-weight:720}
+.app-shell[data-design-system="v3"] :is(button,input,select,textarea){
+ font-family:inherit;
+}
+.app-shell[data-design-system="v3"] :is(a,button,input,select,textarea,summary):focus-visible{
+ outline:3px solid var(--v3-focus);outline-offset:3px;
+}
+.app-shell[data-design-system="v3"] .sidebar{
+ position:sticky;top:0;max-height:100dvh;min-height:100vh;
+ background:var(--v3-paper);border-right:1px solid var(--v3-outline);
+ padding:var(--v3-s5) var(--v3-s3) var(--v3-s3);
+ box-shadow:none;
+}
+.app-shell[data-design-system="v3"] .platform-brand{
+ margin:0 var(--v3-s2) var(--v3-s5);padding:var(--v3-s2) var(--v3-s1) var(--v3-s5);
+ display:flex;align-items:center;gap:var(--v3-s3);
+ border-bottom:1px solid var(--v3-outline);border-radius:0;color:var(--v3-ink);
+}
+.app-shell[data-design-system="v3"] .platform-brand strong{
+ letter-spacing:.1em;font-size:18px;font-weight:820;line-height:1.3
+}
+.app-shell[data-design-system="v3"] .platform-brand small{font-size:11px;letter-spacing:.015em}
+.app-shell[data-design-system="v3"] .platform-mark{
+ width:44px;height:44px;flex-basis:44px;border-radius:var(--v3-r-md);
+ background:var(--v3-accent-soft);border:1px solid var(--v3-accent-outline);
+ color:var(--gradip-link)
+}
+.app-shell[data-design-system="v3"] .sidebar-nav{gap:var(--v3-s3)}
+.app-shell[data-design-system="v3"] .nav-group-label{
+ color:var(--v3-ink-secondary);font-size:11px;letter-spacing:.055em;
+ font-weight:760;margin-bottom:var(--v3-s2)
+}
+.app-shell[data-design-system="v3"] .nav-item{
+ min-height:44px;padding:8px 11px;font-size:13px;line-height:1.38;
+ border:1px solid transparent;border-radius:var(--v3-r-sm);
+ font-weight:590;color:var(--v3-ink);
+ transition:background-color var(--v3-dur-fast) ease,border-color var(--v3-dur-fast) ease;
+ transform:none;box-shadow:none;
+}
+.app-shell[data-design-system="v3"] .nav-item:hover{
+ transform:none;box-shadow:none;background:var(--v3-paper-muted);
+ border-color:var(--v3-outline);color:var(--v3-ink);
+}
+.app-shell[data-design-system="v3"] .nav-item.active{
+ background:var(--v3-accent-soft);color:var(--gradip-link);
+ border-color:var(--v3-accent-outline);font-weight:760;box-shadow:none;
+}
+.app-shell[data-design-system="v3"] .nav-icon{
+ border:none;background:transparent;color:var(--v3-ink-secondary);
+ flex:0 0 26px;width:26px;height:26px;
+}
+.app-shell[data-design-system="v3"] .nav-item.active .nav-icon{
+ background:transparent;color:var(--gradip-link)
+}
+.app-shell[data-design-system="v3"] .side-foot{
+ margin-top:auto;padding:var(--v3-s4) var(--v3-s2) var(--v3-s2);
+ border-top:1px solid var(--v3-outline);line-height:1.6;
+}
+.app-shell[data-design-system="v3"] .topbar{
+ background:var(--gradip-header-bg);border-bottom:1px solid var(--v3-outline);
+ min-height:82px;padding:var(--v3-s3) var(--v3-layout-pad);
+ gap:var(--v3-s4);box-shadow:none;
+}
+.app-shell[data-design-system="v3"] .institution{gap:var(--v3-s4)}
+.app-shell[data-design-system="v3"] .institution-logo{flex-basis:58px;width:58px}
+.app-shell[data-design-system="v3"] .institution-logo img{width:56px;height:56px}
+.app-shell[data-design-system="v3"] .institution-title{
+ padding-left:var(--v3-s4);gap:3px;
+ border-left:1px solid var(--v3-outline)
+}
+.app-shell[data-design-system="v3"] .institution-title strong{
+ font-size:14px;letter-spacing:-.012em;font-weight:750
+}
+.app-shell[data-design-system="v3"] .institution-title small{font-size:12px}
+.app-shell[data-design-system="v3"] .top-actions{gap:var(--v3-s2)}
+.app-shell[data-design-system="v3"] .institution-bar{
+ height:3px;background:var(--gradip-header-accent)
+}
+.app-shell[data-design-system="v3"] .content{
+ max-width:var(--v3-max-content);padding:var(--v3-s7) var(--v3-layout-pad) var(--v3-s9);
+}
+.app-shell[data-design-system="v3"] .page-heading{
+ margin-bottom:var(--v3-s7);align-items:flex-start;
+ padding:0 0 var(--v3-s5);border-bottom:1px solid var(--v3-outline);
+ gap:var(--v3-s3);
+}
+.app-shell[data-design-system="v3"] .page-heading>div{min-width:0}
+.app-shell[data-design-system="v3"] .page-heading p{
+ font-size:14px;line-height:1.6;max-width:72ch;color:var(--v3-ink-secondary)
+}
+.app-shell[data-design-system="v3"] .eyebrow{
+ color:var(--gradip-link);font-size:11px;letter-spacing:.095em;
+ font-weight:790;margin-bottom:var(--v3-s3)
+}
+.app-shell[data-design-system="v3"] .beta-label{
+ font-size:10px;font-weight:790;letter-spacing:.05em;
+ border-radius:var(--v3-r-sm);padding:7px 9px;
+ background:var(--v3-paper-muted);color:var(--v3-ink-secondary);
+ border:1px solid var(--v3-outline);white-space:normal;text-align:center
+}
+.app-shell[data-design-system="v3"] .chip-test{
+ background:var(--v3-accent-soft);border-color:var(--v3-accent-outline);
+ color:var(--gradip-link);font-weight:720;
+ padding:7px 12px;border-radius:var(--v3-r-sm);white-space:normal
+}
+.app-shell[data-design-system="v3"] .theme-label{
+ font-size:12px;gap:var(--v3-s2);color:var(--v3-ink-secondary);
+}
+.app-shell[data-design-system="v3"] .theme-label select{
+ min-height:var(--v3-control-height);border-radius:var(--v3-r-sm);
+ border:1px solid var(--v3-outline-control);padding:0 24px 0 12px
+}
+.app-shell[data-design-system="v3"] .footer{
+ padding:var(--v3-s5) var(--v3-layout-pad);font-size:12px;
+ background:var(--v3-paper);border-top:1px solid var(--v3-outline)
+}
+.app-shell[data-design-system="v3"][data-nav-mode="tabs"]{
+ grid-template-columns:minmax(0,1fr);
+}
+.app-shell[data-design-system="v3"][data-nav-mode="tabs"] .sidebar{
+ position:relative;max-height:none;min-height:0;
+ display:flex;flex-direction:row;align-items:flex-start;
+ padding:var(--v3-s3) var(--v3-layout-pad);
+ border-right:0;border-bottom:1px solid var(--v3-outline)
+}
+.app-shell[data-design-system="v3"][data-nav-mode="tabs"] .platform-brand{
+ margin:0;flex-shrink:0;border:0;padding:0 12px 0 0
+}
+.app-shell[data-design-system="v3"][data-nav-mode="tabs"] .sidebar-nav{flex-direction:row;gap:8px}
+.app-shell[data-design-system="v3"][data-audience="servidor"] .nav-section{
+ border-radius:var(--v3-r-md);
+}
+.app-shell[data-design-system="v3"][data-audience="servidor"] .nav-section[open]{
+ background:var(--v3-paper-muted);border-color:var(--v3-outline);
+}
+.app-shell[data-design-system="v3"][data-audience="servidor"] .nav-section-trigger{
+ min-height:48px;font-size:13px;padding:9px 11px;
+ border-radius:var(--v3-r-sm);font-weight:750
+}
+.app-shell[data-design-system="v3"][data-audience="servidor"] .nav-section-trigger:hover{
+ background:var(--v3-accent-soft);border-color:var(--v3-accent-outline)
+}
+.app-shell[data-design-system="v3"][data-audience="servidor"] .nav-section-symbol{
+ background:transparent;border:0;width:27px;flex-basis:27px
+}
+.app-shell[data-design-system="v3"][data-audience="servidor"] .nav-section-items{
+ margin:0 0 4px 24px;padding-left:10px;border-left:2px solid var(--v3-outline)
+}
+.app-shell[data-design-system="v3"][data-audience="servidor"] .nav-section-total{
+ background:var(--v3-paper);border-color:var(--v3-outline)
+}
+@media(max-width:1170px){
+ .app-shell[data-design-system="v3"]{--v3-rail-width:232px;--v3-layout-pad:clamp(16px,2.5vw,32px)}
+ .app-shell[data-design-system="v3"] .institution-title strong{font-size:13px}
+}
+@media(max-width:790px){
+ .app-shell[data-design-system="v3"]{grid-template-columns:minmax(0,1fr);--v3-layout-pad:clamp(14px,3vw,22px)}
+ .app-shell[data-design-system="v3"] .sidebar,
+ .app-shell[data-design-system="v3"][data-nav-mode="tabs"] .sidebar{
+  position:relative;min-height:0;max-height:none;
+  border-right:0;border-bottom:1px solid var(--v3-outline);
+  display:block;padding:var(--v3-s3) var(--v3-layout-pad);
+ }
+ .app-shell[data-design-system="v3"] .platform-brand,
+ .app-shell[data-design-system="v3"][data-nav-mode="tabs"] .platform-brand{
+  margin:0 0 9px;padding:0 0 9px;border:0
+ }
+ .app-shell[data-design-system="v3"] .sidebar-nav{gap:8px}
+ .app-shell[data-design-system="v3"][data-audience="servidor"] .nav-section{width:214px;flex:0 0 214px}
+ .app-shell[data-design-system="v3"] .topbar{padding:12px var(--v3-layout-pad)}
+ .app-shell[data-design-system="v3"] .content{padding:var(--v3-s6) var(--v3-layout-pad) var(--v3-s8)}
+ .app-shell[data-design-system="v3"] .page-heading{margin-bottom:var(--v3-s6)}
+ .app-shell[data-design-system="v3"] .beta-label{max-width:140px}
+ .app-shell[data-design-system="v3"] .top-actions{flex-wrap:wrap}
+}
+@media(max-width:530px){
+ .app-shell[data-design-system="v3"]{--v3-layout-pad:16px}
+ .app-shell[data-design-system="v3"] .topbar{gap:9px}
+ .app-shell[data-design-system="v3"] .institution-title{display:block}
+ .app-shell[data-design-system="v3"] .institution-title strong{font-size:12px}
+ .app-shell[data-design-system="v3"] .institution-title small{display:none}
+ .app-shell[data-design-system="v3"] .top-actions{width:100%;justify-content:flex-start;gap:8px}
+ .app-shell[data-design-system="v3"] .usp-brand{margin-left:auto;order:2}
+ .app-shell[data-design-system="v3"] .chip-test{order:0;max-width:100%}
+ .app-shell[data-design-system="v3"] .theme-label{order:1}
+ .app-shell[data-design-system="v3"] .content{padding-top:var(--v3-s5)}
+ .app-shell[data-design-system="v3"] .page-heading{flex-direction:column;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-shell[data-design-system="v3"] .nav-item{transition:none}
+}
