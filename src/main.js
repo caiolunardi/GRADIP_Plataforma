@@ -19,8 +19,9 @@ import { makePreviewUiState } from "./ui/view-state.js";
 import { renderSafely, renderFailureMarkup } from "./ui/render-guard.js";
 import { createDialogController } from "./ui/dialog.js";
 import { nextTabId } from "./ui/tabs.js";
-import { validateDemoForm,clearDemoFieldError,resetDemoFormValidation } from "./ui/fields.js";
+import { validateDemoForm,clearDemoFieldError,resetDemoFormValidation,showWorkflowFormErrors,clearWorkflowFieldError } from "./ui/fields.js";
 import { createToastController } from "./ui/toast.js";
+import { createDirtyGuard } from "./ui/dirty-guard.js";
 
 const root=document.getElementById("app");
 const storeKey="gradip-beta-nav-mode";
@@ -36,6 +37,7 @@ const state=makePreviewUiState({
 });
 const dialogController=createDialogController(root,document,()=>closeModal());
 const toastController=createToastController(()=>document.getElementById("toast"));
+const demoDirty=createDirtyGuard(()=>window.confirm("Você preencheu campos desta demonstração. Deseja descartá-los e sair?"));
 function route(){return resolveRoute(location.hash,fixedAudience);}
 function pageTitle(){
  const m=byId[state.view]||byId.inicio;
@@ -89,9 +91,13 @@ function paintPage(){
 }
 function navigate(){
  const next=route();
- if(location.hash!==next.canonical)history.replaceState(null,"",next.canonical);
  const changed=state.audience!==next.audience;
  const routeChanged=changed||state.view!==next.view;
+ if(routeChanged&&!demoDirty.confirmLeave()){
+  history.replaceState(null,"",rotaModulo(state.view));
+  return;
+ }
+ if(location.hash!==next.canonical)history.replaceState(null,"",next.canonical);
  if(routeChanged){closeModal({restoreFocus:false});state.tab="";state.rows=0;}
  state.audience=next.audience;state.view=next.view;
  if(changed)initShell();else paintPage();
@@ -143,6 +149,7 @@ function addDemoDiscipline(){
  remove.textContent="Remover";remove.dataset.action="remove-row";
  row.append(label,remove);
  container.appendChild(row);
+ demoDirty.mark();
  input.focus();
 }
 document.addEventListener("click",event=>{
@@ -191,7 +198,8 @@ document.addEventListener("click",event=>{
   event.preventDefault();
   const result=runGradeFlowAction(state.workflow,workflowButton.dataset.wfAction,workflowButton.dataset.id,document.querySelector("#wf-docente-form"));
   if(result?.refresh)paintPage();
-  if(result?.message)toast(result.message);
+  if(result?.invalidFields)showWorkflowFormErrors(document.querySelector("#wf-docente-form"),result.invalidFields,result.message);
+  if(result?.message)toast(result.message,result.invalidFields?"alert":"status");
   return;
  }
  const action=event.target.closest("[data-action]");
@@ -204,6 +212,8 @@ document.addEventListener("click",event=>{
   state.navMode=state.navMode==="sidebar"?"tabs":"sidebar";
   try{localStorage.setItem(storeKey,state.navMode);}catch{}
   document.querySelector(".app-shell").dataset.navMode=state.navMode;
+  action.setAttribute("aria-pressed",String(state.navMode==="tabs"));
+  action.setAttribute("aria-label",state.navMode==="sidebar"?"Abas — ativar navegação em abas":"Menu — ativar menu lateral");
   const label=action.querySelector(".hide-small");
   if(label)label.textContent=state.navMode==="sidebar"?"Abas":"Menu";
   return;
@@ -219,6 +229,7 @@ document.addEventListener("click",event=>{
   return;
  }
  if(name==="reset-form"){
+  if(!demoDirty.confirmLeave())return;
   const form=document.getElementById("demo-form");
   form?.reset();
   resetDemoFormValidation(form);
@@ -227,7 +238,10 @@ document.addEventListener("click",event=>{
   state.rows=0;toast("Campos demonstrativos limpos.");return;
  }
  if(name==="add-discipline"){addDemoDiscipline();return;}
- if(name==="remove-row"){action.closest(".repeatable-row")?.remove();return;}
+ if(name==="remove-row"){
+  if(action.closest(".repeatable-row")){action.closest(".repeatable-row").remove();demoDirty.mark();}
+  return;
+ }
  if(name==="navigate"){
   const to=action.dataset.targetView;
   if(byId[to]&&podeVisualizar(state.audience,to))location.hash=rotaModulo(to);
@@ -246,7 +260,8 @@ document.addEventListener("click",event=>{
  paintPage();
 });
 document.addEventListener("input",event=>{
- if(event.target.closest?.("#demo-form"))clearDemoFieldError(event.target);
+ if(event.target.closest?.("#demo-form")){demoDirty.mark();clearDemoFieldError(event.target);}
+ if(event.target.closest?.("#wf-docente-form"))clearWorkflowFieldError(event.target);
  if(event.target.matches("[data-audit-filter='busca']")&&state.view==="auditoria"&&state.audience==="servidor"){
   const pos=event.target.selectionStart;acaoAuditoriaDemo(state.audit,"filtro",{key:"busca",value:event.target.value});
   paintPage();const input=document.querySelector("#aud-busca");
@@ -261,7 +276,8 @@ document.addEventListener("input",event=>{
  if(event.target.matches("[data-filter]"))filterCurrentPage();
 });
 document.addEventListener("change",event=>{
- if(event.target.closest?.("#demo-form"))clearDemoFieldError(event.target);
+ if(event.target.closest?.("#demo-form")){demoDirty.mark();clearDemoFieldError(event.target);}
+ if(event.target.closest?.("#wf-docente-form"))clearWorkflowFieldError(event.target);
  if(event.target.matches("[data-audit-filter]")&&state.view==="auditoria"&&state.audience==="servidor"){
   const key=event.target.dataset.auditFilter;
   if(key!=="busca"&&acaoAuditoriaDemo(state.audit,"filtro",{key,value:event.target.value}))paintPage();
@@ -307,6 +323,9 @@ document.addEventListener("gradipthemechange",event=>{
  if(select&&event.detail?.preference)select.value=event.detail.preference;
 });
 window.addEventListener("hashchange",navigate);
+window.addEventListener("beforeunload",event=>{
+ if(demoDirty.hasChanges()){event.preventDefault();event.returnValue="";}
+});
 const initial=route();
 if(location.hash!==initial.canonical)history.replaceState(null,"",initial.canonical);
 state.view=initial.view;
