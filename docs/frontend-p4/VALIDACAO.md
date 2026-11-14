@@ -1,5 +1,13 @@
 # P4 — Evidências de execução e limites
 
+## STATUS MAIS RECENTE — F04 PASS no Chromium institucionalmente isolado (13/11/2026)
+
+**Prova enviada pelo responsável, executada localmente em `feat/p4-homologacao-ux-a11y-20261113@6ed253e`:** `git fetch` + `git merge --ff-only` avançaram corretamente para `6ed253e`; `npm test` terminou **85/85 PASS, 0 FAIL**; `npx playwright test -c playwright.p4.config.mjs --grep P4-F04 --reporter=list` terminou **1/1 PASS** em Chromium. O F04 percorre internamente **320px/light** e **480px/dark**, medindo largura global, rolagem real de `window.scrollX`, scroll interno da tabela e axe WCAG A/AA. A correção `contain:layout paint` em `.aud-table-wrap` foi confirmada por essa prova direcionada. Não há novo build nem bateria completa nesta evidência.
+
+**Situação da P4:** o bloqueio F04 está resolvido **no cenário dirigido**, porém **não homologar ainda a P4 completa**. Próximos gates: `npm run test:p4:fix` (5/5), três builds Vite, `npm run test:p4:all` (285 casos esperados: 266 matriz/axe + 13 jornadas + 1 benchmark sintético + 5 fixes) e `npm run test:p4:report` (gerar `reports/p4/RESUMO.md` após a execução final). Falhas eventuais exigem triagem, não supressão. Depois, revisão manual de zoom 200/400, teclado e NVDA/VoiceOver quando disponíveis, e governança CFUX-015. PR #9 permanece **draft**, **sem merge/deploy**. Workers V3 da conta institucional não foram alterados.
+
+
+
 ## P4/F04 — evidência de isolamento diferencia tabela de navegação (13/11/2026 local, 14/11 UTC)
 
 **Novo log Playwright do responsável na revisão `8da8656`:** 320px/light, `html.scrollWidth=637`, `documentElement.clientWidth=320`, `body.scrollWidth=320`. O isolamento seletivo mostrou **redução de 317 px (637→320)** ao ocultar `.content-body`, `.aud-screen`, `.aud-table-wrap` ou `.aud-table`; **redução zero** ao ocultar `.sidebar-nav`, `.nav-section`, `.sidebar`, `.topbar`, `.aud-side`, `#toast`, `.skip-link` ou `.footer`. Portanto, **a tabela/contêiner é a origem causal medida do scrollWidth global**, enquanto os itens do menu encontrados pelo simples `right>viewport` eram falsos candidatos (rolagem própria de menu).

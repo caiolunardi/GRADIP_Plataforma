@@ -1,5 +1,23 @@
 # P4 — Reprodução local no Windows PowerShell 5.1
 
+## Gate após aprovação do F04 no Chromium (13/11/2026)
+
+Já confirmado em `6ed253e`: `npm test` **85/85 PASS**, `P4-F04` **1/1 PASS** em 320px/light e 480px/dark. **Não repetir F04 isolado** sem motivo. Próxima bateria na MESMA revisão:
+
+```powershell
+cd D:\Projetos\GRADIP_Plataforma
+npm run test:p4:fix
+npm run build:aluno
+npm run build:servidores
+npm run build:laboratorio
+npm run test:p4:all
+npm run test:p4:report
+```
+
+Esperados: cinco fixes, 3 builds, **285 casos completos** no browser. `test:p4:report` deve ser executado **após** `test:p4:all` para refletir a execução completa; a saída fica em `reports/p4/RESUMO.md`, ignorada pelo Git. Se algum teste falhar, registrar seu identificador/resultado e a síntese do relatório sem divulgar dados acadêmicos. Playwright inicia os dois servidores em localhost e não publica nada na Cloudflare.
+
+
+
 ## Reteste focal F04 — revisão de largura intrínseca do grid (13/11/2026)
 
 Último log recebido: **85/85 Node PASS**, **4/5 @fix Playwright**; apenas `P4-F04` Auditoria 320px/light apresentou **317px** de overflow global. Nova correção foi aplicada na branch após essa execução e não foi homologada em browser.

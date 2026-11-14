@@ -1,5 +1,19 @@
 # Pendências — GRADIP Plataforma
 
+## P4 — F04 aprovado, bateria geral ainda pendente (13/11/2026)
+
+- [x] Reteste `6ed253e`: atualização fast-forward confirmada.
+- [x] `npm test`: **85 PASS / 0 FAIL**.
+- [x] `P4-F04`: **1 PASS / 0 FAIL** em Chromium; o caso inclui 320px/light e 480px/dark e valida scroll global/local + axe.
+- [x] Correção localizada `contain:layout paint` em `.aud-table-wrap` comprovada no F04 após prova diferencial de scroll.
+- [ ] Repetir **cinco** testes `npm run test:p4:fix` na revisão corrigida: 5/5 esperado (os quatro outros já passaram em revisão anterior).
+- [ ] Repetir builds `aluno`, `servidores`, `laboratorio` na revisão final: 3/3 esperado.
+- [ ] Executar `npm run test:p4:all`: 285 casos esperados, sem supressão de axe, seguido de `npm run test:p4:report`.
+- [ ] Validar zoom real, teclado, leitores de tela, governança CFUX-015; registrar decisão de gate antes de merge.
+- [ ] Manter PR #9 draft e Workers institucionais V3 intactos até autorização explícita.
+
+
+
 ## P4/F04 — evidência de isolamento diferencia tabela de navegação (13/11/2026 local, 14/11 UTC)
 
 **Novo log Playwright do responsável na revisão `8da8656`:** 320px/light, `html.scrollWidth=637`, `documentElement.clientWidth=320`, `body.scrollWidth=320`. O isolamento seletivo mostrou **redução de 317 px (637→320)** ao ocultar `.content-body`, `.aud-screen`, `.aud-table-wrap` ou `.aud-table`; **redução zero** ao ocultar `.sidebar-nav`, `.nav-section`, `.sidebar`, `.topbar`, `.aud-side`, `#toast`, `.skip-link` ou `.footer`. Portanto, **a tabela/contêiner é a origem causal medida do scrollWidth global**, enquanto os itens do menu encontrados pelo simples `right>viewport` eram falsos candidatos (rolagem própria de menu).
