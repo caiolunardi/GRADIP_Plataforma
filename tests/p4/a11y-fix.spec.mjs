@@ -50,8 +50,31 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
      .map(({el,rect})=>({tag:el.tagName,classes:String(el.className||"").slice(0,120),
       right:Math.round(rect.right),width:Math.round(rect.width),
       scrollWidth:el.scrollWidth,clientWidth:el.clientWidth})));
+    // O reporter Playwright pode armazenar os anexos com nomes hash e
+    // não expor o nome original em reports/p4/artifacts. Imprimir diagnóstico
+    // diretamente no terminal evita depender de localização de anexos.
+    // Seletores/dimensões vêm exclusivamente do DOM local de demonstração.
+    const layout=await page.evaluate(()=>{
+     const keys=["html","body",".app-shell",".app-main",".content",".content-body",
+      ".aud-screen",".aud-columns",".aud-main",".aud-panel",".aud-table-wrap",
+      ".aud-table",".aud-side",".topbar",".sidebar"];
+     const pick=selector=>{
+      const el=document.querySelector(selector);
+      if(!el)return {selector,missing:true};
+      const r=el.getBoundingClientRect(),cs=getComputedStyle(el);
+      return {selector,left:Math.round(r.left),right:Math.round(r.right),
+       width:Math.round(r.width),scrollWidth:el.scrollWidth,
+       clientWidth:el.clientWidth,overflowX:cs.overflowX,
+       minWidth:cs.minWidth,gridTemplateColumns:cs.gridTemplateColumns};
+     };
+     return keys.map(pick);
+    });
+    const diagnostic={viewport:`${width}px/${theme}`,measurements:d,
+     excess,layout,offenders};
+    console.error("P4-F04 DIAGNOSTICO DOM (copiar este bloco):\n"
+     +JSON.stringify(diagnostic,null,2));
     await testInfo.attach(`auditoria-overflow-${width}-${theme}.json`,{
-     body:JSON.stringify({d,excess,offenders},null,2),
+     body:JSON.stringify(diagnostic,null,2),
      contentType:"application/json"
     });
    }
