@@ -7,9 +7,9 @@
  * A integração depende de 280 testes de navegador no checkout P4.
  */
 
-/* Auditoria: o grid implícito auto dimensionava a página pelo min-width da
- * tabela (670px) em viewports 320–480px. O scroll deve pertencer à tabela,
- * nunca ao body da SPA. */
+/* Auditoria: F04 confirmou tabela 670px como contribuinte do scrollWidth
+ * global em 320px. Wrapper rolável e grids mantêm sua largura de 250–288px;
+ * o limite de pintura/layout pertence exclusivamente à região da tabela. */
 .app-shell[data-design-system="v3"] .aud-screen{
  min-width:0;
  grid-template-columns:minmax(0,1fr);
@@ -27,12 +27,14 @@
  width:100%;
  overflow-x:auto;
  overscroll-behavior-x:contain;
+ /* P4-F04: html.scrollWidth crescera de 320 para 637px por causa do
+    conteúdo .aud-table (670px), confirmado por isolamento DOM; o
+    scroller deve conter layout/paint e reter a rolagem interna. */
+ contain:layout paint;
 }
-/* P4-F04 (320px): a regra legada em <=1150px usa "1fr" no grid
- * .aud-columns. Em CSS Grid, 1fr mantém mínimo automático (min-content);
- * a tabela de 670px reabre o track, apesar do overflow no wrapper.
- * minmax(0,1fr) permite que a coluna encolha e delega o scroll à tabela.
- * A versão desktop continua com suas duas colunas originais. */
+/* Defesa adicional de reflow: 1fr legado é minmax(auto,1fr).
+ * Apesar da hipótese de min-content do grid não explicar os 317px medidos,
+ * estes overrides mantêm as colunas mobile contra futuras regressões. */
 @media (max-width:1150px){
  .app-shell[data-design-system="v3"] .aud-columns{
   grid-template-columns:minmax(0,1fr);

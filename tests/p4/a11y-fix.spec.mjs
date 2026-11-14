@@ -39,6 +39,14 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
    await page.setViewportSize({width,height:860});
    await openRoute(page,"servidor","auditoria");await useTheme(page,theme);
    const d=await horizontalOverflow(page);
+   // Além de scrollWidth, medir rolagem real do viewport; preserva posição.
+   const windowScroll=await page.evaluate(()=>{
+    const originalX=window.scrollX,originalY=window.scrollY;
+    try{
+     window.scrollTo(10000,originalY);
+     return {maxX:window.scrollX};
+    }finally{window.scrollTo(originalX,originalY);}
+   });
    const excess=Math.max(d.documentWidth,d.bodyWidth)-d.viewportWidth;
    if(excess>2){
     // Diagnóstico informativo, sem suprimir ou flexibilizar o gate.
@@ -95,7 +103,7 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
      return {baseline,restoredRootWidth:root.scrollWidth,probes};
     });
     const diagnostic={viewport:`${width}px/${theme}`,measurements:d,
-     excess,layout,isolation,offenders};
+     excess,windowScroll,layout,isolation,offenders};
     console.error("P4-F04 DIAGNOSTICO DOM (copiar este bloco):\n"
      +JSON.stringify(diagnostic,null,2));
     await testInfo.attach(`auditoria-overflow-${width}-${theme}.json`,{
@@ -104,6 +112,7 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
     });
    }
    expect(excess,`Overflow da Auditoria em ${width}px / ${theme}`).toBeLessThanOrEqual(2);
+   expect(windowScroll.maxX,`Janela não pode rolar lateralmente em ${width}px / ${theme}`).toBeLessThanOrEqual(2);
    const scroll=page.locator(".aud-table-wrap");
    const dim=await scroll.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
    expect(dim.scroll,`Tabela precisa de scroll local em ${width}px`).toBeGreaterThan(dim.width);
