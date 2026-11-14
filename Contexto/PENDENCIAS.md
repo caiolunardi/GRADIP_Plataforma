@@ -1,5 +1,24 @@
 # Pendências — GRADIP Plataforma
 
+## Estado vigente de P4 — gate automatizado verde; apenas gates manuais/governança (14/11/2026)
+
+**IMPORTANTE:** os checklists mais abaixo são históricos de rodadas anteriores e contêm `[ ]` que já foram resolvidos. Para o corte corrente vale **somente este bloco**. Histórico detalhado: `Contexto/rodadas/2026-11-14-023-gate-automatizado-p4-aprovado.md`.
+
+- [x] Repositório sincronizado na versão `d5465e3`, sem merge na `main`.
+- [x] `npm test` **86/86 PASS**.
+- [x] Build Vite Aluno/Servidores/Laboratório **3/3 PASS**, 45 módulos em cada.
+- [x] `P4-F06` **1/1 PASS** nas oito verificações internas das quatro telas do fluxo.
+- [x] `test:p4:fix` **6/6 PASS**.
+- [x] `test:p4:all` **286/286 PASS** (266 matriz/axe +13 jornadas +6 regressões +1 benchmark sintético).
+- [x] `test:p4:report` gerou `reports/p4/RESUMO.md` com 286 PASS, 0 pendências automatizadas.
+- [ ] Testes manuais documentados: zoom real 200/400%, reflow, espaçamento de texto, teclado físico, modal/foco, dispositivo de toque.
+- [ ] Teste assistivo representativo (NVDA com Firefox, VoiceOver/Safari quando disponível), documentar limites se ausente.
+- [ ] Revisão institucional **CFUX-015**: avaliar se o snapshot de docentes de 2027/1 pode permanecer em beta exposta publicamente.
+- [ ] Aprovar ou recusar integração PR #9 e rollout V3 P4 com plano de reversão; **não executar merge/deploy sem autorização expressa**.
+- [ ] Avaliar gaps não cobertos: desempenho real da Grade, semântica acadêmica e backend não são homologados por esta suíte.
+
+
+
 ## P4 — terceiro relatório Playwright, ciclo de contraste P4-011
 
 - [x] Relato comprovado em PowerShell: **85/85 Node**, **5/5 @fix**, **3/3 builds** de 45 módulos, **258 PASS / 27 FAIL em 285 Chromium**.

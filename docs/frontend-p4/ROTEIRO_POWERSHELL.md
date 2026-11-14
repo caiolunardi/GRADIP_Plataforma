@@ -1,5 +1,13 @@
 # P4 — Reprodução local no Windows PowerShell 5.1
 
+## Etapa atual — testes automatizados concluídos (14/11/2026)
+
+Todos os comandos previstos foram executados pelo responsável na revisão `d5465e3`: **86/86 Node, 3/3 builds, 6/6 @fix e 286/286 Playwright/axe**; relatório `reports/p4/RESUMO.md` com 0 falhas. **Não há necessidade de repetir a matriz** sem alterações de código ou nova evidência de regressão.
+
+Próxima fase: `docs/frontend-p4/CHECKLIST_MANUAL_PRE_RELEASE.md` e decisão independente de divulgação CFUX-015. Se for realizado outro commit de código antes de promoção, repetir os gates adequados no novo SHA. Nenhum comando Wrangler ou merge está autorizado neste estágio.
+
+
+
 ## Reteste direcionado P4-011 após a matriz 258/285 (13/11/2026)
 
 As 27 falhas atuais são apenas `axe color-contrast` nos tipos/chips do Fluxo em **tema claro**. A correção deste PR acrescenta **P4-RN06** (Node) e **P4-F06** (Playwright). Não há motivo para repetir instalação de Chromium.
