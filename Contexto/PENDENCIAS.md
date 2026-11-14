@@ -1,5 +1,19 @@
 # Pendências — GRADIP Plataforma
 
+## P4 — encerramento corrente (13/11/2026 23h08, São Paulo)
+
+- [x] 86/86 Node, 286/286 Playwright/axe e 3/3 builds na base P4 testada.
+- [x] Rodadas 1 e 2 aceitas expressamente pelo responsável; resultado de zoom destacado. Ressalva: sem evidência individual detalhada de leitores de tela.
+- [x] M10/CFUX-015: autorização do snapshot acadêmico 2027/1 declarada pelo responsável; formalização externa não verificada.
+- [x] M11: PR #9 **MERGED NA MAIN** em `32edc2eac8bf694c66e8229514f9e2ee7d3dadc7` (merge commit, histórico preservado).
+- [x] Contexto de conclusão P4 registrado em `Contexto/rodadas/2026-11-13-025-integracao-p4-main.md`.
+- [ ] **Deploy Cloudflare institucional NÃO autorizado e NÃO executado**; decidir separadamente se/quando publicar.
+- [ ] Planejar P5 de maneira independente, não inferir homologação de backend ou processos acadêmicos.
+- [ ] Se exigida comprovação formal institucional do snapshot ou testes assistivos individuais, obter antes de alegar conformidade específica.
+
+**Este é o estado vigente. Os blocos posteriores são histórico, não pendências atuais.**
+
+
 ## P4 — aceites e promoção Git autorizada; publicação pendente (13/11/2026)
 
 - [x] 86/86 Node, 286/286 Playwright/axe, 3/3 builds em `d5465e3`.

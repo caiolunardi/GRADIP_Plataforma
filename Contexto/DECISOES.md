@@ -152,3 +152,9 @@ O responsável executou os comandos de verificação na branch PR #9 `d5465e3`: 
 O responsável aprovou expressamente as Rodadas 1 e 2 de QA manual, destacou zoom/reflow sem estouros, declarou autorizado o snapshot 2027/1 e solicitou textualmente “pode intetgtrar PR #9 à main”. Registra-se aceite humano agrupado (sem invenção de execução individual de NVDA/VoiceOver ou aparelhos específicos), autorização declarada do snapshot em CFUX-015 (sem comprovante institucional externo) e **autorização inequívoca para merge do PR #9 à `main`**.
 
 **Decisão:** P4 aprovada como entrega técnica do frontend demonstrativo, com ressalva documental para protocolos assistivos não individualizados. Integrar via PR com histórico preservado, após checar diff/mergeabilidade. **Não há autorização de deploy Cloudflare ou alteração acadêmica/DB.** A integração do repositório não altera os Workers institucionais existentes; publicar exigirá decisão separada. Resultados automatizados 86/86 Node, 286/286 Chromium/axe, 3/3 builds pertencem ao SHA de código `d5465e3`.
+
+## D-038 — PR #9 integrado à main; P4 técnica encerrada, sem deploy (13/11/2026 23h08 BRT)
+
+Após autorização expressa do responsável, PR #9 foi marcado pronto para revisão e integrado por **merge commit** `32edc2eac8bf694c66e8229514f9e2ee7d3dadc7`, confirmado como HEAD da `main`. GitHub relata `merged=true`, `state=closed`; comparação posterior da branch de P4 com `main` não encontrou diferenças de arquivos. Preservaram-se commits/decisões originais da P4. Este registro é apenas documental.
+
+**Decisão:** considerar a **P4 técnica finalizada e integrada**. Manter explícitas as limitações de rastreabilidade do QA manual e da autorização externa do snapshot. **Não executar deploy Cloudflare**, Worker, banco, login ou operação acadêmica sob esta autorização; publicação requer decisão e plano de reversão próprios. P5 só inicia em rodada específica.
