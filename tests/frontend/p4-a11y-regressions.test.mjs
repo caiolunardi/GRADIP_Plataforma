@@ -55,7 +55,32 @@ test("P4-RN05 cores corretivas têm contraste de texto >= 4.5 nos fundos represe
  },0);
  const ratio=(a,b)=>{const x=luma(a),y=luma(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
  const matches=[...css().matchAll(/\bcolor:(#[a-f0-9]{6})/gi)].map(m=>m[1]);
- assert.equal(matches.length,7);
- for(const c of matches.slice(1,4))assert.ok(ratio(c,"#101e28")>=4.5,c);
- for(const c of [matches[0],...matches.slice(4)])assert.ok(ratio(c,"#f8fafc")>=4.5,c);
+ assert.equal(matches.length,11);
+ const original=matches.slice(0,7);
+ for(const c of original.slice(1,4))assert.ok(ratio(c,"#101e28")>=4.5,c);
+ for(const c of [original[0],...original.slice(4)])assert.ok(ratio(c,"#f8fafc")>=4.5,c);
+});
+test("P4-RN06 fluxo colaborativo: tipos e chip informativo no claro têm contraste AA",()=>{
+ const cssText=css();
+ const expected=[
+  [".wf-type.wf-obrigatoria","#095f3a","#1f9c61",0.13],
+  [".wf-type.wf-eletiva","#185799","#347ed5",0.13],
+  [".wf-type.wf-livre","#8e276b","#cf4d9b",0.13],
+  [".wf-chip.wf-chip-info","#184f87","#2574d2",0.10]
+ ];
+ const luma=hex=>[0.2126,0.7152,0.0722].reduce((sum,k,i)=>{
+  const v=parseInt(hex.slice(1+2*i,3+2*i),16)/255;
+  return sum+k*(v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+ },0);
+ const contrast=(a,b)=>(Math.max(luma(a),luma(b))+0.05)/(Math.min(luma(a),luma(b))+0.05);
+ const blend=(a,b,alpha)=>"#"+[1,3,5].map(i=>
+  Math.round(parseInt(a.slice(i,i+2),16)*alpha+parseInt(b.slice(i,i+2),16)*(1-alpha))
+   .toString(16).padStart(2,"0")).join("");
+ for(const [selector,color,paint,alpha] of expected){
+  const declaration=new RegExp(selector.replaceAll(".","\\.")+"\\{color:"+color+";\\}");
+  assert.match(cssText,declaration);
+  const background=blend(paint,blend(paint,"#ffffff",alpha),alpha);
+  assert.ok(contrast(color,background)>=4.5,selector+" não alcança 4.5:1");
+ }
+ assert.match(cssText,/:root:not\(\[data-theme="dark"\]\) \.app-shell\[data-design-system="v3"\] \.wf-page/);
 });

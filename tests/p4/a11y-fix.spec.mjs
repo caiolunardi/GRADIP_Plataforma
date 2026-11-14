@@ -127,4 +127,15 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
   await expect(page.locator(".wf-mini-lesson").first()).toBeVisible();
   await assertAxe(page);
  });
+ test("P4-F06 Fluxo colaborativo light: contrastes em 4 etapas, 360/1440px",async({page})=>{
+  for(const id of ["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]){
+   for(const width of [360,1440]){
+    await page.setViewportSize({width,height:900});
+    await openRoute(page,"servidor",id);
+    await useTheme(page,"light");
+    await expect(page.locator(".wf-page")).toBeVisible();
+    await assertAxe(page);
+   }
+  }
+ });
 });

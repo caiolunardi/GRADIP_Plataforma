@@ -51,8 +51,8 @@ if(data){
  "| Matriz 19 rotas × 7 larguras × 2 temas (+ axe) | "+matrix.length+" | 266 |",
  "| Jornadas sintéticas | "+smoke.length+" | >= 13 |",
  "| Benchmark DOM sintético | "+perf.length+" | 1 |",
- "| Regressões direcionadas P4-F01–F05 | "+fix.length+" | 5 |",
- "| Total | "+rows.length+" | 285 |",
+ "| Regressões direcionadas P4-F01–F06 | "+fix.length+" | 6 |",
+ "| Total | "+rows.length+" | 286 |",
  "",
  "## Resultados",
  "",
@@ -77,7 +77,7 @@ if(data){
  "",
  "## Parecer automático",
  "",
- matrix.length===266&&smoke.length===13&&perf.length===1&&fix.length===5&&failed.length===0&&rows.length===285?
+ matrix.length===266&&smoke.length===13&&perf.length===1&&fix.length===6&&failed.length===0&&rows.length===286?
  "**BATERIA AUTOMÁTICA CONCLUÍDA SEM FALHAS NO ARQUIVO LOCAL**. Não equivale a homologação P4 integral.":
  "**BATERIA INCOMPLETA OU COM FALHAS. Não homologar P4; analisar anexos/screenshot locais e corrigir em PR.**",
  ""

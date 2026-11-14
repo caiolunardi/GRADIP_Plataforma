@@ -4,7 +4,7 @@
  * 67 FAIL em 280 scans por quatro padrões (grade, auditoria, workflow).
  *
  * Não altera tokens institucionais globais, dados acadêmicos ou algoritmos.
- * A integração depende de 280 testes de navegador no checkout P4.
+ * A integração depende dos gates reais de navegador e de avaliação manual da P4.
  */
 
 /* Auditoria: F04 confirmou tabela 670px como contribuinte do scrollWidth
@@ -65,3 +65,14 @@
 :root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-mini-lesson.wf-obrigatoria{color:#095f3a}
 :root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-mini-lesson.wf-eletiva{color:#185799}
 :root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-mini-lesson.wf-livre{color:#8e276b}
+
+/* P4-011 — Contraste WCAG 1.4.3 no fluxo colaborativo (tema claro).
+ * A matriz real de 285 casos passou em 258 e identificou 27 falhas exclusivamente
+ * em .wf-type e .wf-chip-info. A correção anterior cobria apenas
+ * .wf-mini-lesson; a modalidade é o mesmo tipo semântico, mas outro elemento.
+ * Primeiro plano mais escuro sobre badges translúcidos existentes:
+ * não mudam fundos, bordas, ações, tokens institucionais nem tema escuro. */
+:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-obrigatoria{color:#095f3a}
+:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-eletiva{color:#185799}
+:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-livre{color:#8e276b}
+:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-chip.wf-chip-info{color:#184f87}
