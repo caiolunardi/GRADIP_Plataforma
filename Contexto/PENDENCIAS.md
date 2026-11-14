@@ -1,5 +1,15 @@
 # Pendências — GRADIP Plataforma
 
+## F04 — etapa atual: isolamento diferencial (14/11/2026)
+
+- [x] Recebida inspeção 320px/light: HTML 637/320, body 320, tabela 670 dentro de wrapper rolável de 250.
+- [x] Abandonada a premissa de que a tabela ou o grid da Auditoria causam necessariamente o overflow global.
+- [x] F04 agora calcula diferenças de `html.scrollWidth` ao ocultar temporariamente regiões em DOM e restaura o layout.
+- [ ] Executar **somente F04** após atualizar branch; comparar `isolation.probes[].reduction` (nenhuma supressão de falha).
+- [ ] Identificar região causal e aplicar correção local com prova de Chromium; manter 5/5 fix + 285 browser como gate posterior.
+- [ ] Não fazer merge/deploy P4; V3 institucional preservada.
+
+
 ## F04 — Diagnóstico direto no terminal (13/11/2026)
 
 - [x] Confirmar que a busca por nome de anexo em `reports/p4/artifacts/` retornou zero linhas (caminho/nome não encontrado).
