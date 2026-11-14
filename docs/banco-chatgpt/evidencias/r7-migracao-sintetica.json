@@ -1,0 +1,21 @@
+{
+  "engine": "JavaScript V8",
+  "sample": {
+    "lines": 11,
+    "ready": 4,
+    "rejected": 1,
+    "conflict": 6,
+    "duplicates": 1,
+    "mappedRequests": 2
+  },
+  "sourceDigest": "efe3b8c058b90691c0d0a06dd716954eafa16f3373457e1534f8cc64d752c054",
+  "checks": [
+    "MIG-01A deterministic replay",
+    "MIG-01B totals and duplicates reconciled",
+    "MIG-01C same request with separate item states",
+    "MIG-01D ambiguous identity, inconsistent group, class and status quarantined",
+    "MIG-01E source lineage",
+    "MIG-01F delta changes hash and correct item"
+  ],
+  "execution": "As funções do pipeline e seis asserções foram executadas em V8 sem dependências de arquivo; SHA-256 conferido por valor de referência do SQL 001. O runner Node publicado usa crypto nativo para reprodução."
+}
