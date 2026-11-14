@@ -1,6 +1,6 @@
 # Pendências — GRADIP Plataforma
 
-## F04 — etapa atual: isolamento diferencial (14/11/2026)
+## F04 — etapa atual: isolamento diferencial (13/11/2026, America/Sao_Paulo)
 
 - [x] Recebida inspeção 320px/light: HTML 637/320, body 320, tabela 670 dentro de wrapper rolável de 250.
 - [x] Abandonada a premissa de que a tabela ou o grid da Auditoria causam necessariamente o overflow global.

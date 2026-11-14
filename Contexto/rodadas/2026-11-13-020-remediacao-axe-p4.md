@@ -38,7 +38,7 @@ Para eliminar dependência da estrutura interna dos anexos Playwright, o própri
 Próximo comando após `git fetch origin` e `git merge --ff-only origin/feat/p4-homologacao-ux-a11y-20261113`: `npx playwright test -c playwright.p4.config.mjs --grep P4-F04 --reporter=list`. Copiar o bloco `P4-F04 DIAGNOSTICO DOM` do terminal. P4/PR #9 permanecem sem merge/deploy; não executar 285 antes de correção fundamentada.
 
 
-## F04 — inspeção real do DOM e teste de isolamento (14/11/2026, log 01:03)
+## F04 — inspeção real do DOM e teste de isolamento (13/11/2026, horário local de São Paulo; anexo 14/11 01:03 UTC)
 
 **Novo log do responsável:** no viewport **320px/light**, `html.scrollWidth=637`, `html.clientWidth=320`, `body.scrollWidth=320`; excesso global **317px**. Porém `.app-shell` e `.app-main` medem 320px, `.content-body` e `.aud-screen` medem 288px, `.aud-columns` e `.aud-main` têm track computado de 288px. A `.aud-table-wrap` mede 250px, tem `scrollWidth=670` e `overflow-x:auto`; a tabela (670px) está dentro dessa região rolável. **Isto refuta a tabela/grid como fonte comprovada do problema global.**
 
