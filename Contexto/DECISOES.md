@@ -126,3 +126,7 @@ O reteste no Chromium comprovou **85/85 Node** e **4/5 regressões direcionadas*
 ## D-032 — P4 F04: exigir diagnóstico de DOM antes de nova alteração CSS (13/11/2026)
 
 O usuário executou `npm test` na revisão `4452c63`: 85/85 PASS, e `npm run test:p4:fix`: **F01/F02/F03/F05 PASS, F04 FAIL**, com 317px de overflow no viewport de 320px/light. A substituição de `1fr` por `minmax(0,1fr)` **não alterou o resultado**, portanto a hipótese CSS anterior não ficou comprovada. **Decisão:** não acrescentar outra correção por inferência; obter primeiro o anexo JSON gerado pelo próprio F04 (`auditoria-overflow-320-light*.json`) e fundamentar o seletor responsável em medições reais de DOM. Manter as demais remediações e o V3 intactos; não mergear/deployar.
+
+## D-033 — P4-F04: isolar a tabela como região de layout/pintura após evidência diferencial (13/11/2026)
+
+A prova diferencial do Chromium confirmou que ocultar `.aud-table-wrap` ou a `.aud-table` reduz `html.scrollWidth` de 637px para 320px; ocultar o menu horizontal ou outros componentes tem efeito zero. Portanto, a origem do excesso é a contribuição da tabela ao scrollWidth global, mesmo com wrapper de `overflow-x:auto`. **Decisão:** adicionar `contain:layout paint` ao próprio wrapper V3, preservando a leitura horizontal interna e sem usar `overflow-x:hidden` no documento. Estender F04 para testar também `window.scrollX` e manter assertivas de largura do documento, scroll interno e axe. O resultado do navegador após a alteração ainda é pendente, portanto não homologar a P4 nem fazer merge/deploy.

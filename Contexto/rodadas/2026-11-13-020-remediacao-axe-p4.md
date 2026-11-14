@@ -46,3 +46,12 @@ A listagem de elementos por `getBoundingClientRect().right` destacou `DETAILS.na
 
 **Instrumentação incremental no F04 (branch PR #9, sem alterar CSS):** `tests/p4/a11y-fix.spec.mjs` mede o `root.scrollWidth` após ocultar temporariamente, um a um, `.sidebar-nav`, `.nav-section`, `.sidebar`, `.topbar`, `.content-body`, `.aud-screen`, `.aud-table-wrap`, `.aud-table`, `.aud-side`, `.skip-link`, `#toast` e `.footer`; restaura `style.cssText` em `finally`. O terminal inclui `isolation.probes[].reduction` e `rootWidthWithout` no `P4-F04 DIAGNOSTICO DOM` se o excesso persistir. Aguardando resultado real. Retestar apenas F04, sem merge/deploy ou matriz completa.
 
+
+## P4/F04 — evidência de isolamento diferencia tabela de navegação (13/11/2026 local, 14/11 UTC)
+
+**Novo log Playwright do responsável na revisão `8da8656`:** 320px/light, `html.scrollWidth=637`, `documentElement.clientWidth=320`, `body.scrollWidth=320`. O isolamento seletivo mostrou **redução de 317 px (637→320)** ao ocultar `.content-body`, `.aud-screen`, `.aud-table-wrap` ou `.aud-table`; **redução zero** ao ocultar `.sidebar-nav`, `.nav-section`, `.sidebar`, `.topbar`, `.aud-side`, `#toast`, `.skip-link` ou `.footer`. Portanto, **a tabela/contêiner é a origem causal medida do scrollWidth global**, enquanto os itens do menu encontrados pelo simples `right>viewport` eram falsos candidatos (rolagem própria de menu).
+
+**Correção candidata em branch P4, sem prova Chromium pós-alteração:** `src/design/a11y-p4.css` adiciona `contain:layout paint` **somente** a `.aud-table-wrap` com `overflow-x:auto` preservado; destina-se a impedir que conteúdo interno de largura 670px contribua ao scroll do documento, sem ocultar overflow global nem cortar a tabela. `P4-F04` também mede `window.scrollX` após tentar rolar horizontalmente, restaura a posição, mantém asserções de `scrollWidth`, rolagem interna e axe, e registra diagnóstico em erro. `RN03` reforçado para exigir containment local. **Candidato técnico sujeito a 85 Node / F04 / 5 fixes / 285 browser reais; não afirmar PASS antes de execução.**
+
+**Reteste mínimo:** atualizar branch, `npm test`, `npx playwright test -c playwright.p4.config.mjs --grep P4-F04 --reporter=list`; se verde, `npm run test:p4:fix`, três builds, `npm run test:p4:all` + `npm run test:p4:report`. PR #9 continua draft e Cloudflare V3 institucional intocada.
+
