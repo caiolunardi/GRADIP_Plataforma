@@ -1,5 +1,145 @@
 # Pendências — GRADIP Plataforma
 
+## P4 — aceites e promoção Git autorizada; publicação pendente (13/11/2026)
+
+- [x] 86/86 Node, 286/286 Playwright/axe, 3/3 builds em `d5465e3`.
+- [x] Rodada manual 1: **aceite agrupado** do responsável, com evidência qualitativa expressa de zoom sem estouro visual.
+- [x] Rodada manual 2: **aceite agrupado** do responsável; testes individuais NVDA/VoiceOver/teclado/toque não descritos, logo não reivindicar prova granular.
+- [x] M10/CFUX-015: **snapshot 2027/1 autorizado conforme declaração do responsável**; documento institucional externo não fornecido.
+- [x] M11: **merge do PR #9 na main autorizado explicitamente** pelo responsável; processar preservando commits e verificando SHA.
+- [ ] Registrar resultado real e SHA do merge em `main`.
+- [ ] **Deploy institucional não autorizado**; requer decisão separada e rollback planejado, usando conta Cloudflare IPUSP correta.
+- [ ] Se exigidos por políticas externas, obter comprovante institucional de divulgação/leituras assistivas por ambiente antes de alegar certificação.
+
+**Histórico abaixo** contém estados intermediários antigos e não representa o gate corrente.
+
+
+
+## Estado vigente de P4 — gate automatizado verde; apenas gates manuais/governança (14/11/2026)
+
+**IMPORTANTE:** os checklists mais abaixo são históricos de rodadas anteriores e contêm `[ ]` que já foram resolvidos. Para o corte corrente vale **somente este bloco**. Histórico detalhado: `Contexto/rodadas/2026-11-14-023-gate-automatizado-p4-aprovado.md`.
+
+- [x] Repositório sincronizado na versão `d5465e3`, sem merge na `main`.
+- [x] `npm test` **86/86 PASS**.
+- [x] Build Vite Aluno/Servidores/Laboratório **3/3 PASS**, 45 módulos em cada.
+- [x] `P4-F06` **1/1 PASS** nas oito verificações internas das quatro telas do fluxo.
+- [x] `test:p4:fix` **6/6 PASS**.
+- [x] `test:p4:all` **286/286 PASS** (266 matriz/axe +13 jornadas +6 regressões +1 benchmark sintético).
+- [x] `test:p4:report` gerou `reports/p4/RESUMO.md` com 286 PASS, 0 pendências automatizadas.
+- [ ] Testes manuais documentados: zoom real 200/400%, reflow, espaçamento de texto, teclado físico, modal/foco, dispositivo de toque.
+- [ ] Teste assistivo representativo (NVDA com Firefox, VoiceOver/Safari quando disponível), documentar limites se ausente.
+- [ ] Revisão institucional **CFUX-015**: avaliar se o snapshot de docentes de 2027/1 pode permanecer em beta exposta publicamente.
+- [ ] Aprovar ou recusar integração PR #9 e rollout V3 P4 com plano de reversão; **não executar merge/deploy sem autorização expressa**.
+- [ ] Avaliar gaps não cobertos: desempenho real da Grade, semântica acadêmica e backend não são homologados por esta suíte.
+
+
+
+## P4 — terceiro relatório Playwright, ciclo de contraste P4-011
+
+- [x] Relato comprovado em PowerShell: **85/85 Node**, **5/5 @fix**, **3/3 builds** de 45 módulos, **258 PASS / 27 FAIL em 285 Chromium**.
+- [x] Os **27 FAIL** são somente `color-contrast` tema claro nas quatro etapas do fluxo (6 + 7 + 7 + 7).
+- [x] Isolar seletores `.wf-type` e `.wf-chip-info` (diferentes de `.wf-mini-lesson` já aprovada).
+- [x] Correção CSS escopada V3/light sem alterar fundos, algoritmos, dados ou tema escuro.
+- [x] Adicionar P4-RN06 Node, P4-F06 Chromium (quatro rotas × dois viewports) e exigir **86 Node / 286 Browser** no reporter. RN01–RN06 **6/6 V8 isolado**, ainda não Node real.
+- [ ] Testar a correção em Chromium `P4-F06`, total `test:p4:fix` 6/6, `npm test` 86/86, 3 builds.
+- [ ] Matriz final `test:p4:all` **286/286** sem violações axe e `test:p4:report` atualizado.
+- [ ] Homologação manual (zoom 200/400, tecnologia assistiva, teclado), CFUX-015 e aceite humano para merge/deploy.
+- [ ] PR #9 continua draft, produção Cloudflare institucional V3 intacta.
+
+
+
+## P4 — F04 aprovado, bateria geral ainda pendente (13/11/2026)
+
+- [x] Reteste `6ed253e`: atualização fast-forward confirmada.
+- [x] `npm test`: **85 PASS / 0 FAIL**.
+- [x] `P4-F04`: **1 PASS / 0 FAIL** em Chromium; o caso inclui 320px/light e 480px/dark e valida scroll global/local + axe.
+- [x] Correção localizada `contain:layout paint` em `.aud-table-wrap` comprovada no F04 após prova diferencial de scroll.
+- [ ] Repetir **cinco** testes `npm run test:p4:fix` na revisão corrigida: 5/5 esperado (os quatro outros já passaram em revisão anterior).
+- [ ] Repetir builds `aluno`, `servidores`, `laboratorio` na revisão final: 3/3 esperado.
+- [ ] Executar `npm run test:p4:all`: 285 casos esperados, sem supressão de axe, seguido de `npm run test:p4:report`.
+- [ ] Validar zoom real, teclado, leitores de tela, governança CFUX-015; registrar decisão de gate antes de merge.
+- [ ] Manter PR #9 draft e Workers institucionais V3 intactos até autorização explícita.
+
+
+
+## P4/F04 — evidência de isolamento diferencia tabela de navegação (13/11/2026 local, 14/11 UTC)
+
+**Novo log Playwright do responsável na revisão `8da8656`:** 320px/light, `html.scrollWidth=637`, `documentElement.clientWidth=320`, `body.scrollWidth=320`. O isolamento seletivo mostrou **redução de 317 px (637→320)** ao ocultar `.content-body`, `.aud-screen`, `.aud-table-wrap` ou `.aud-table`; **redução zero** ao ocultar `.sidebar-nav`, `.nav-section`, `.sidebar`, `.topbar`, `.aud-side`, `#toast`, `.skip-link` ou `.footer`. Portanto, **a tabela/contêiner é a origem causal medida do scrollWidth global**, enquanto os itens do menu encontrados pelo simples `right>viewport` eram falsos candidatos (rolagem própria de menu).
+
+**Correção candidata em branch P4, sem prova Chromium pós-alteração:** `src/design/a11y-p4.css` adiciona `contain:layout paint` **somente** a `.aud-table-wrap` com `overflow-x:auto` preservado; destina-se a impedir que conteúdo interno de largura 670px contribua ao scroll do documento, sem ocultar overflow global nem cortar a tabela. `P4-F04` também mede `window.scrollX` após tentar rolar horizontalmente, restaura a posição, mantém asserções de `scrollWidth`, rolagem interna e axe, e registra diagnóstico em erro. `RN03` reforçado para exigir containment local. **Candidato técnico sujeito a 85 Node / F04 / 5 fixes / 285 browser reais; não afirmar PASS antes de execução.**
+
+**Reteste mínimo:** atualizar branch, `npm test`, `npx playwright test -c playwright.p4.config.mjs --grep P4-F04 --reporter=list`; se verde, `npm run test:p4:fix`, três builds, `npm run test:p4:all` + `npm run test:p4:report`. PR #9 continua draft e Cloudflare V3 institucional intocada.
+
+
+## F04 — etapa atual: isolamento diferencial (13/11/2026, America/Sao_Paulo)
+
+- [x] Recebida inspeção 320px/light: HTML 637/320, body 320, tabela 670 dentro de wrapper rolável de 250.
+- [x] Abandonada a premissa de que a tabela ou o grid da Auditoria causam necessariamente o overflow global.
+- [x] F04 agora calcula diferenças de `html.scrollWidth` ao ocultar temporariamente regiões em DOM e restaura o layout.
+- [ ] Executar **somente F04** após atualizar branch; comparar `isolation.probes[].reduction` (nenhuma supressão de falha).
+- [ ] Identificar região causal e aplicar correção local com prova de Chromium; manter 5/5 fix + 285 browser como gate posterior.
+- [ ] Não fazer merge/deploy P4; V3 institucional preservada.
+
+
+## F04 — Diagnóstico direto no terminal (13/11/2026)
+
+- [x] Confirmar que a busca por nome de anexo em `reports/p4/artifacts/` retornou zero linhas (caminho/nome não encontrado).
+- [x] Instrumentar teste F04 para imprimir diagnóstico do DOM em `console.error` quando `excess>2`, sem novo CSS especulativo.
+- [ ] Reexecutar somente F04 com `--grep P4-F04 --reporter=list` após atualizar a branch, copiar bloco `P4-F04 DIAGNOSTICO DOM`.
+- [ ] Analisar larguras e `gridTemplateColumns` reais antes de corrigir o elemento responsável pelo overflow.
+- [ ] Revalidar 5/5 fix e 285 casos do browser; P4 draft e Workers institucionais V3 preservados.
+
+
+## Gate corrente — identificar overflow real antes da terceira correção (13/11/2026)
+
+- [x] Reteste atualizado para `4452c63`: 85/85 Node; 4/5 Playwright direcionados.
+- [ ] F04 Auditoria 320px/light: **317px** overflow permanece, mesmo após tentativa de ajuste de grid. Não alegar resolução.
+- [ ] Receber `auditoria-overflow-320-light*.json` do Playwright gerado por F04 e identificar elemento causador, sem novo CSS especulativo.
+- [ ] Corrigir seletor/layout real com teste de reflow e retestar 5/5.
+- [ ] Somente então repetir builds e `test:p4:all` 285 + relatório; P4 permanece draft, sem merge/deploy.
+
+
+## P4 — Reteste corretivo da Auditoria 320px (13/11/2026)
+
+- [x] `npm test`: **85/85 PASS** no PowerShell do responsável em `1d12d2a`.
+- [x] `test:p4:fix`: 4/5 PASS no Chromium; F01/F02/F03/F05 aprovados.
+- [ ] **F04 Auditoria mobile ainda falhou**: overflow global 317px em 320px/light, limite 2px.
+- [x] Corrigir hipótese de causa raiz: grid legado `.aud-columns` usava `1fr` com mínimo intrínseco; CSS P4 novo aplica `minmax(0,1fr)` no breakpoint até 1150px, com `.aud-side` até 650px.
+- [x] Ampliar F04 para 320px/light e 480px/dark e anexar diagnóstico de elementos excedentes se ainda falhar.
+- [x] Rodar checagens isoladas RN01–RN05: **5/5 PASS no V8 com mocks**, sem reivindicar homologação.
+- [ ] Rodar novo `npm test` (85), builds 3/3, `npm run test:p4:fix` (5/5) e depois 285 Playwright/axe na branch atualizada; revisão manual P4 ainda exigida.
+- [ ] Não fazer merge/deploy P4 ou alterar conta Cloudflare antes de aprovação expressa.
+
+
+## P4 — Homologação UX/a11y do frontend demonstrativo (13/11/2026)
+
+- [x] Mandato e escopo P4 definidos com base na P0 F4 e norma LUX ratificada, sem alterar produção.
+- [x] Criar branch P4 sobre a `main` contendo V3 institucional; sem merge/deploy.
+- [x] Corrigir na branch sincronização de `data-page-kind` em SPA e foco após remover linha/navegar para seção.
+- [x] Versionar 12 novos testes Node; 12/12 em V8 isolado com mocks.
+- [x] Implementar Playwright 1.65.0 e axe 4.14.0 locais com 266 combinações e 13 jornadas + 1 microbenchmark sintético.
+- [x] Criar saída local HTML/JSON + resumo por SHA (`reports/p4/`, ignorado no Git).
+- [x] Documentar rastreabilidade, critérios, casos e limites da prévia sem backend.
+- [x] Abrir PR #9 **draft** P4 contra `main`, sem integração até os gates. URL: https://github.com/caiolunardi/GRADIP_Plataforma/pull/9.
+- [x] **1ª rodada real** PowerShell: `npm test` **80/80 PASS** (sem os 5 contratos corretivos).
+- [x] **1ª rodada real** builds `aluno`, `servidores`, `laboratorio`: **3/3 PASS**, 44 módulos Vite por público.
+- [x] Chromium Playwright instalado; `test:p4:smoke` **13/13 PASS**.
+- [x] `test:p4:all` **280 executados: 213 PASS / 67 FAIL**; relatório `reports/p4/RESUMO.md` gerado (local, não versionado).
+- [x] Triar as 67 falhas em 4 grupos: 28 Grade, 11 Auditoria, 28 fluxo colaborativo; 2 regras axe + overflow global. Ver `docs/frontend-p4/REGISTRO_DE_ACHADOS.md`.
+- [x] Criar correções pontuais em `src/modules/grade-preview.js` e `src/design/a11y-p4.css` sem alterar visual global/algoritmos.
+- [x] Adicionar **5 novos contratos Node** (5/5 V8 isolado) e **5 novas provas navegador @fix** (não executadas).
+- [ ] Executar `npm test` da branch corrigida: **85 esperados**, 0 FAIL.
+- [ ] Recompilar três modos com a nova folha CSS: **3/3 esperados**.
+- [ ] `npm run test:p4:fix`: **5 provas direcionadas** de Grade Agenda/Semana/Calor, Auditoria 320px, Fluxo 320px.
+- [ ] `npm run test:p4:all`: **285 esperados** (266 matriz + 13 smoke + 1 perf + 5 fix), `npm run test:p4:report`; sem supressão das regras axe.
+- [ ] Se houver regressão, triagem adicional em novo commit na branch; só considerar aceite após logs verdes e revisão manual.
+- [ ] Validar teclado manual, zoom real 200/400, textos longos, alvos, NVDA/Firefox e VoiceOver/Safari (se disponível).
+- [ ] Medir desempenho da **Grade real** em 52/500/5000 fixtures sintéticas; o benchmark DOM atual NÃO substitui essa prova.
+- [ ] Resolver a questão institucional de divulgação de dados 2027/1 (CFUX-015), antes de tratar o beta como sistema operacional.
+- [ ] Decidir eventuais correções em PR e repetir provas; obter aceite humano para merge/deploy quando P4 estiver apta.
+- [ ] Manter lançamento V3 atual nos dois Workers institucionais inalterado; não usar conta Lunaris.
+
+
 ## Gate vigente — deploy V3 institucional confirmado (13/11/2026)
 
 - [x] Conta Cloudflare correta autenticada: `gradip@usp.br` / Account ID `80fa192357019bda58d1f7812ca2d8d9` via `wrangler whoami`.

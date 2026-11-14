@@ -104,3 +104,51 @@ A correção é **operacional de conta Cloudflare**, não rollback de código P3
 Decisão D-027 atendida operacionalmente após o responsável trocar a autenticação Wrangler para `gradip@usp.br` e selecionar explicitamente `CLOUDFLARE_ACCOUNT_ID=80fa192357019bda58d1f7812ca2d8d9` no PowerShell. V3 Aluno `4d07ceee-f550-4865-8e2c-a1a1dc64e7cf` e Servidores `3223561d-b114-43ac-bf82-78ccd931852c`, ambos em `*.gradip-usp.workers.dev` segundo logs Wrangler 4.162.0. O Aluno teve duas publicações sucessivas; a segunda é vigente. Variável de sessão removida ao final.
 
 Esta decisão encerra **o problema de seleção da conta e endereço de deploy**, mas não certifica smoke público ou WCAG. A existência de Workers duplicados na conta Lunaris será tratada depois, mediante autorização. Proteger futuros deploys contra troca de conta permanece melhoria recomendada.
+
+## D-029 — P4 separa infraestrutura de provas de homologação efetiva (13/11/2026)
+
+**Mandato humano:** “Pode prosseguir para P4”, após V3 validada visualmente nos dois portais de domínio institucional.
+
+**Estratégia:** branch/PR P4 com correções de regressão concretas e harness Playwright + axe para 19 rotas × 7 viewports × 2 temas, com jornadas/benchmark sintético em localhost. Versionar ferramentas de teste como devDependencies fixas, nunca dependência de runtime. Não criar GitHub Actions neste momento devido à gestão de cota; não introduzir CI/merge/deploy automático.
+
+**Fronteiras e aceite:** os 12 testes isolados V8 não bastam para dar PASS no browser. A P4 só poderá ser declarada homologada após execução no checkout real, triagem de violações WCAG 2.2 A/AA detectáveis, roteiro manual e aceite humano, com limitações registradas. Sem mudança acadêmica, backend/DB, snapshot 2027/1, domínio `gradip-usp.workers.dev` ou norma LUX. CFUX-015 requer decisão de divulgação institucional independente. Não antecipar P5.
+
+## D-030 — P4: corrigir causas raiz sem suprimir axe ou refazer V3 (13/11/2026)
+
+Após executar **280 testes Playwright**, responsável compartilhou logs comprovando **213 PASS / 67 FAIL**, além de **80/80 Node, 3/3 Vite, 13/13 smoke PASS**. As falhas concentram-se em quatro padrões, relacionados à Grade, Auditoria e workflow colaborativo, classificados como acessibilidade/reflow, sem erro de backend.
+
+**Decisão de engenharia:** tratar causas raiz em CSS de correção escopada pós-V3 e markup sem nome acessível que contradiz texto visível, preservar paleta/tokens/algoritmos/dados originais. **Proibido desativar regras axe, marcar violações como exceção ou alterar o teste para forçar PASS.** Adicionar regressão específica `@fix` e 5 contratos Node. Novos totais esperados 85 Node e 285 browser. Sem merge, release ou Cloudflare até reteste e aceite humano. A prova parcial automatizada não encerra zoom 200/400, leitores de tela nem CFUX-015.
+
+## D-031 — P4: corrigir largura intrínseca do grid, não esconder overflow (13/11/2026)
+
+O reteste no Chromium comprovou **85/85 Node** e **4/5 regressões direcionadas**, com falha persistente da Auditoria: 317px de overflow global a 320px/light. Decisão: preservar a tabela `min-width:670px` para leitura bidimensional; alterar `grid-template-columns:1fr` do layout de coluna única para `minmax(0,1fr)` no escopo da Auditoria/tema V3, garantindo que a rolagem continue **dentro de `.aud-table-wrap`**. Nunca resolver por `overflow:hidden` no documento, corte de coluna ou supressão do teste axe. Ampliar F04 para dois estados de viewport/tema e incluir anexo de diagnóstico quando falhar. Alteração CSS estritamente local, sem Worker, backend, dados ou regra acadêmica. Ainda depende de reteste humano e não autoriza merge.
+
+## D-032 — P4 F04: exigir diagnóstico de DOM antes de nova alteração CSS (13/11/2026)
+
+O usuário executou `npm test` na revisão `4452c63`: 85/85 PASS, e `npm run test:p4:fix`: **F01/F02/F03/F05 PASS, F04 FAIL**, com 317px de overflow no viewport de 320px/light. A substituição de `1fr` por `minmax(0,1fr)` **não alterou o resultado**, portanto a hipótese CSS anterior não ficou comprovada. **Decisão:** não acrescentar outra correção por inferência; obter primeiro o anexo JSON gerado pelo próprio F04 (`auditoria-overflow-320-light*.json`) e fundamentar o seletor responsável em medições reais de DOM. Manter as demais remediações e o V3 intactos; não mergear/deployar.
+
+## D-033 — P4-F04: isolar a tabela como região de layout/pintura após evidência diferencial (13/11/2026)
+
+A prova diferencial do Chromium confirmou que ocultar `.aud-table-wrap` ou a `.aud-table` reduz `html.scrollWidth` de 637px para 320px; ocultar o menu horizontal ou outros componentes tem efeito zero. Portanto, a origem do excesso é a contribuição da tabela ao scrollWidth global, mesmo com wrapper de `overflow-x:auto`. **Decisão:** adicionar `contain:layout paint` ao próprio wrapper V3, preservando a leitura horizontal interna e sem usar `overflow-x:hidden` no documento. Estender F04 para testar também `window.scrollX` e manter assertivas de largura do documento, scroll interno e axe. O resultado do navegador após a alteração ainda é pendente, portanto não homologar a P4 nem fazer merge/deploy.
+
+## D-034 — F04 corrigido e aprovado no Chromium; P4 global permanece aberta (13/11/2026)
+
+A prova diferencial localizara o excesso de `html.scrollWidth` na tabela da Auditoria, não na barra de navegação. Após aplicar `contain:layout paint` somente em `.aud-table-wrap` preservando `overflow-x:auto`, responsável atualizou para `6ed253e` e executou `npm test` (**85/85 PASS**) e o Playwright F04 (**1/1 PASS** para verificações de 320px/light e 480px/dark, scroll global/local e axe). **Decisão:** aceitar a remediação F04 no escopo testado, sem antecipar aceite P4 ou publicação. Rodar 5 fixes, três builds e 285 testes completos e relatório; manter revisão assistiva manual e governança institucional independentes. Nenhum merge/deploy autorizado.
+
+## D-035 — P4: correção restrita a texto de tipos e chips no fluxo colaborativo (13/11/2026)
+
+O responsável executou a bateria completa `test:p4:all` na revisão `6ed253e`, com 285 cenários: **258 PASS, 27 FAIL**; os demais gates `npm test` 85/85, builds 3/3 e `test:p4:fix` 5/5 passaram. Os 27 FAIL são todos `color-contrast` do axe, exclusivamente em **tema claro** das quatro telas do fluxo (`wf-type` em Obrigatória/Eletiva/Livre e `wf-chip-info`). A solução anterior cobria apenas `wf-mini-lesson` e não tratava essas classes.
+
+**Decisão:** corrigir o primeiro plano dessas classes com seletores opt-in do Design System V3 e somente tema claro, sem modificar tokens globais, lógica acadêmica, backgrounds, bordas ou suprimir regras axe. Adicionar contrato P4-RN06 e regressão P4-F06 que executa oito cenários nas quatro telas a 360/1440px. Elevar gate automatizado esperado de **85/285 para 86/286**, mantendo matrizes de 266 combinações. Testes de browser ainda não executados sobre a nova alteração. PR draft sem merge/deploy e gates manuais preservados.
+
+## D-036 — P4: gate automático aprovado 286/286, aceite manual separado (14/11/2026)
+
+O responsável executou os comandos de verificação na branch PR #9 `d5465e3`: **86/86 Node**, **3/3 builds Vite (45 módulos cada)**, **F06 1/1**, **6/6 regressões `@fix`**, **286/286 Chromium/axe** e gerou resumo local `reports/p4/RESUMO.md` com 0 pendências. A matriz completa incluiu 266 combinações das 19 rotas em sete larguras e dois temas, mais 13 jornadas, seis verificações corretivas e um benchmark sintético. O contraste do fluxo light, overflow da Auditoria e nomes acessíveis da Grade estão aprovados na prova automatizada.
+
+**Decisão:** classificar a P4 como **AUTOMATIZADA APROVADA / INTEGRAL CONDICIONADA**, sem confundir axe sem falhas com certificação WCAG. Manter obrigatórios zoom real 200/400, leitura por tecnologia assistiva, navegação por teclado físico, QA visual e governança CFUX-015. PR #9 continua draft; não integrar ou publicar na Cloudflare institucional antes do aceite explícito. Não alterar os sistemas Apps Script de produção nem backend acadêmico. Preservar histórico no repositório e registrar relatório real, com SHA, sem versionar artefatos que possam conter informações acadêmicas.
+
+## D-037 — Aceites manuais P4, snapshot 2027/1 e autorização de merge do PR #9 (13/11/2026)
+
+O responsável aprovou expressamente as Rodadas 1 e 2 de QA manual, destacou zoom/reflow sem estouros, declarou autorizado o snapshot 2027/1 e solicitou textualmente “pode intetgtrar PR #9 à main”. Registra-se aceite humano agrupado (sem invenção de execução individual de NVDA/VoiceOver ou aparelhos específicos), autorização declarada do snapshot em CFUX-015 (sem comprovante institucional externo) e **autorização inequívoca para merge do PR #9 à `main`**.
+
+**Decisão:** P4 aprovada como entrega técnica do frontend demonstrativo, com ressalva documental para protocolos assistivos não individualizados. Integrar via PR com histórico preservado, após checar diff/mergeabilidade. **Não há autorização de deploy Cloudflare ou alteração acadêmica/DB.** A integração do repositório não altera os Workers institucionais existentes; publicar exigirá decisão separada. Resultados automatizados 86/86 Node, 286/286 Chromium/axe, 3/3 builds pertencem ao SHA de código `d5465e3`.

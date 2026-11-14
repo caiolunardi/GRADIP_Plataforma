@@ -71,7 +71,9 @@ const horas=d=>d.inicio+"–"+d.fim;
 const real=d=>d.fonte==="planilha-fornecida";
 function aula(d,pos=null){
  const style=pos?' style="top:'+altura(d.inicio).toFixed(1)+'px;height:'+(altura(d.fim)-altura(d.inicio)-3).toFixed(1)+'px;left:'+(100*pos.lane/pos.cols).toFixed(3)+'%;width:'+(100/pos.cols).toFixed(3)+'%"':"";
- return '<button type="button" class="gp-aula gp-'+tipoCss(d.tipo)+'" data-compact="'+Boolean(pos&&pos.cols>=3)+'" data-action="grade-detail" data-id="'+esc(chave(d))+'" aria-label="'+esc(d.nome+', '+d.tipo+', '+d.dia+'-feira, '+horas(d))+'"'+style+'>'+
+ // P4/axe WCAG 2.5.3: o nome do botão vem dos textos visíveis (horário, tipo,
+ // disciplina, código e departamento), sem aria-label que omita partes do rótulo.
+ return '<button type="button" class="gp-aula gp-'+tipoCss(d.tipo)+'" data-compact="'+Boolean(pos&&pos.cols>=3)+'" data-action="grade-detail" data-id="'+esc(chave(d))+'"'+style+'>'+
  '<span class="gp-aula-head"><span class="gp-aula-hora">'+esc(horas(d))+'</span><span class="gp-aula-natureza">'+esc(d.tipo)+'</span></span>'+
  '<strong>'+esc(d.nome)+'</strong><span class="gp-aula-codigo">'+esc(d.codigo)+'</span><span class="gp-aula-aba">'+esc(d.aba)+'</span></button>';
 }

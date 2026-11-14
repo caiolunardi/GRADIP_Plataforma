@@ -13,6 +13,8 @@ import "./design/v3-tokens.css";
 import "./design/v3-shell.css";
 import "./design/v3-components.css";
 import "./design/v3-pages.css";
+// P4 — correções de acessibilidade rastreáveis, sem alterar a paleta da V3.
+import "./design/a11y-p4.css";
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import { resolveRoute } from "./modules/routes.js";
 import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";
@@ -31,6 +33,8 @@ import { createDirtyGuard } from "./ui/dirty-guard.js";
 import { applyPageFilters,normalizeQuery } from "./ui/page-filters.js";
 import { sourceLabel } from "./ui/source-label.js";
 import { chooseGradeVisual } from "./ui/responsive-grade.js";
+import { pageKindFor } from "./ui/page-kind.js";
+import { focusFormSection, focusAfterRemovingRow } from "./ui/interaction-recovery.js";
 
 const root=document.getElementById("app");
 const storeKey="gradip-beta-nav-mode";
@@ -80,6 +84,9 @@ function paintPage(){
   if(view.ok)restoreFocus(content,previousFocus);
   else focusPageMain(document);
  }
+ // P4: atualizar arquétipo também na navegação SPA sem recarga.
+ const shell=document.querySelector(".app-shell");
+ if(shell)shell.dataset.pageKind=pageKindFor(state.view,byId);
  const sourceChip=document.querySelector(".chip-test");
  if(sourceChip)sourceChip.textContent=sourceLabel(state);
  const heading=document.querySelector(".page-heading");
@@ -241,7 +248,7 @@ document.addEventListener("click",event=>{
  }
  if(name==="add-discipline"){addDemoDiscipline();return;}
  if(name==="remove-row"){
-  if(action.closest(".repeatable-row")){action.closest(".repeatable-row").remove();demoDirty.mark();}
+  if(focusAfterRemovingRow(action.closest(".repeatable-row")))demoDirty.mark();
   return;
  }
  if(name==="navigate"){
@@ -251,7 +258,7 @@ document.addEventListener("click",event=>{
  }
  if(name==="scroll-section"){
   const reduce=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  document.getElementById(action.dataset.section)?.scrollIntoView({behavior:reduce?"instant":"smooth",block:"start"});
+  focusFormSection(document,action.dataset.section,Boolean(reduce));
   return;
  }
 });
