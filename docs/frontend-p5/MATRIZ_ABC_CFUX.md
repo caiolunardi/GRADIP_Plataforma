@@ -13,7 +13,7 @@
 | 007 | Edição suja sem confirmação | A+B | 052 | RC-05 | P2/13 jornadas sintéticas |
 | 008 | Live region/toast AT | A+B | 022/036 | RC-06 | P0 `PROVÁVEL`; NVDA não comprovado |
 | 009 | Contrastes | A+B | 033 | RC-10/12 | P4 axe corrigiu casos da matriz |
-| 010 | Nome acessível do botão | A+B | 031/091 | RC-03/12 | P4-F01 nome de card, não universal |
+| 010 | Nome acessível do botão | A+B | 031/091 | RC-12 + contrato de botões do produto | P4-F01 nome de card, não universal |
 | 011 | Rolagem de tabela por teclado | A+B | 032/063 | RC-07 | P4-F04 scroll da Auditoria |
 | 012 | HTML/atributos não escapados | A+B | 080 | RC-01 | Sinks condicionalmente hostis; sem exploração externa comprovada |
 | 013 | Primitivos duplicados sem contrato | A+B | 011/020/023/100 | RC-04/12 | P1/P2 criaram contratos específicos |
@@ -22,7 +22,7 @@
 | 016 | Selo de fonte desatualizado | A+B | 054/110 | RC-11 | Contratos P2/P3; conferir por rota |
 | 017 | Bundle compartilhado/sem uso | A+B | 071 | RC-09/12 | Sem degradação medida; otimização condicionada |
 | 018 | Lockfile/versão publicada | A+B | 014/103 | RC-09 | P4 registrou lockfile ausente; não declarar resolvido |
-| 019 | IDs fixos no catálogo docente | A+B | 010/011 | RC-01/08 | Teste de ausência; cenário condicional |
+| 019 | IDs fixos no catálogo docente | A+B | 010/011 | RC-08 + validação local de catálogo | Teste de ausência; cenário condicional |
 | 020 | Filtro/no-op/linhas inventadas | A+B | 004/093 | RC-08 | P2/P3 testes sintéticos |
 | 021 | Pessoa inexistente mostra outra | A+B | 004/093 | RC-08 | P2 valida ID ausente |
 | 022 | URLs inválidas e histórico | A+B | 041/044 | RC-02 | Decisão de filtros persistidos continua local |

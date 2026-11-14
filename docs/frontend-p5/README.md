@@ -7,7 +7,7 @@
 - **A — Reclassificação de problemas locais:** 36 CFUX da auditoria P0 em [MATRIZ_ABC_CFUX.md](MATRIZ_ABC_CFUX.md), sem inventar que todos foram corrigidos pela P4.
 - **B — Receitas de engenharia:** 12 RC com contrato, exemplo, antipadrão e teste positivo/negativo, mantidas em **proposta na biblioteca Context**, [RECEITAS.md](https://github.com/caiolunardi/Context/blob/proposal/p5-lux-receitas-20261113/lunaris-dev/v1/proposals/p5-lux-20261113/RECEITAS.md).
 - **C — Lacunas da norma:** [C01 HTTP e C02 compatibilidade](https://github.com/caiolunardi/Context/blob/proposal/p5-lux-receitas-20261113/lunaris-dev/v1/proposals/p5-lux-20261113/CANDIDATAS_NORMATIVAS.md), com análise de aplicabilidade e retrocompatibilidade; **não são alterações aprovadas à norma**.
-- **D — Prova e transferência:** [CONFRONTO_DE_PROVAS.md](CONFRONTO_DE_PROVAS.md), [ANALISE_ADVERSARIAL.md](ANALISE_ADVERSARIAL.md), [GATES_E_DECISOES.md](GATES_E_DECISOES.md) e [VALIDACAO.md](VALIDACAO.md).
+- **D — Prova e transferência:** [CONFRONTO_DE_PROVAS.md](CONFRONTO_DE_PROVAS.md), [ANALISE_ADVERSARIAL.md](ANALISE_ADVERSARIAL.md), [GATES_E_DECISOES.md](GATES_E_DECISOES.md) e [VALIDACAO.md](VALIDACAO.md). Exemplos adaptáveis na [biblioteca proposta](https://github.com/caiolunardi/Context/blob/proposal/p5-lux-receitas-20261113/lunaris-dev/v1/proposals/p5-lux-20261113/EXEMPLOS_DE_PROVAS.md).
 
 ## Baseline e fronteiras
 
@@ -15,7 +15,7 @@
 |---|---|---|
 | Produto P4 | `GRADIP_Plataforma/main@c337c65` (integração PR #9 em `32edc2e`) | Fechada, 86 Node/286 browser/3 builds atestados; **P4 não publicada por esse merge** |
 | Norma LUX | `Context/lunaris-dev/v1/FRONTEND_UX_STANDARD.md@1bf1b6b` | **RATIFICADA DEC-003**, permanece intacta |
-| Proposta P5 central | `Context@659a9603920d1aafbb78d9adb1079bdc419a92ee`, branch `proposal/p5-lux-receitas-20261113` | Rascunho; sem merge, sem ratificação |
+| Proposta P5 central | `Context@f47a6c372808fb2e41d14458f6cb364b7a699a9e`, branch `proposal/p5-lux-receitas-20261113` | Rascunho; sem merge, sem ratificação |
 | Produto P5 | branch `feat/p5-maturacao-lux-20261113`, baseada em `main@c337c65` | Documentos de análise, sem alteração do runtime |
 | Design system IPUSP | `Sistemas_IPUSP_GoogleScript/docs/UX_DESIGN_SYSTEM.md` e `UX_COMPONENT_RECIPES.md` | Fonte específica do produto, não substituída pelas receitas LUX |
 
