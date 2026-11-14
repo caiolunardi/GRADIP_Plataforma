@@ -1,5 +1,19 @@
 # Pendências — GRADIP Plataforma
 
+## P4 — terceiro relatório Playwright, ciclo de contraste P4-011
+
+- [x] Relato comprovado em PowerShell: **85/85 Node**, **5/5 @fix**, **3/3 builds** de 45 módulos, **258 PASS / 27 FAIL em 285 Chromium**.
+- [x] Os **27 FAIL** são somente `color-contrast` tema claro nas quatro etapas do fluxo (6 + 7 + 7 + 7).
+- [x] Isolar seletores `.wf-type` e `.wf-chip-info` (diferentes de `.wf-mini-lesson` já aprovada).
+- [x] Correção CSS escopada V3/light sem alterar fundos, algoritmos, dados ou tema escuro.
+- [x] Adicionar P4-RN06 Node, P4-F06 Chromium (quatro rotas × dois viewports) e exigir **86 Node / 286 Browser** no reporter. RN01–RN06 **6/6 V8 isolado**, ainda não Node real.
+- [ ] Testar a correção em Chromium `P4-F06`, total `test:p4:fix` 6/6, `npm test` 86/86, 3 builds.
+- [ ] Matriz final `test:p4:all` **286/286** sem violações axe e `test:p4:report` atualizado.
+- [ ] Homologação manual (zoom 200/400, tecnologia assistiva, teclado), CFUX-015 e aceite humano para merge/deploy.
+- [ ] PR #9 continua draft, produção Cloudflare institucional V3 intacta.
+
+
+
 ## P4 — F04 aprovado, bateria geral ainda pendente (13/11/2026)
 
 - [x] Reteste `6ed253e`: atualização fast-forward confirmada.

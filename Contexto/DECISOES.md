@@ -134,3 +134,9 @@ A prova diferencial do Chromium confirmou que ocultar `.aud-table-wrap` ou a `.a
 ## D-034 — F04 corrigido e aprovado no Chromium; P4 global permanece aberta (13/11/2026)
 
 A prova diferencial localizara o excesso de `html.scrollWidth` na tabela da Auditoria, não na barra de navegação. Após aplicar `contain:layout paint` somente em `.aud-table-wrap` preservando `overflow-x:auto`, responsável atualizou para `6ed253e` e executou `npm test` (**85/85 PASS**) e o Playwright F04 (**1/1 PASS** para verificações de 320px/light e 480px/dark, scroll global/local e axe). **Decisão:** aceitar a remediação F04 no escopo testado, sem antecipar aceite P4 ou publicação. Rodar 5 fixes, três builds e 285 testes completos e relatório; manter revisão assistiva manual e governança institucional independentes. Nenhum merge/deploy autorizado.
+
+## D-035 — P4: correção restrita a texto de tipos e chips no fluxo colaborativo (13/11/2026)
+
+O responsável executou a bateria completa `test:p4:all` na revisão `6ed253e`, com 285 cenários: **258 PASS, 27 FAIL**; os demais gates `npm test` 85/85, builds 3/3 e `test:p4:fix` 5/5 passaram. Os 27 FAIL são todos `color-contrast` do axe, exclusivamente em **tema claro** das quatro telas do fluxo (`wf-type` em Obrigatória/Eletiva/Livre e `wf-chip-info`). A solução anterior cobria apenas `wf-mini-lesson` e não tratava essas classes.
+
+**Decisão:** corrigir o primeiro plano dessas classes com seletores opt-in do Design System V3 e somente tema claro, sem modificar tokens globais, lógica acadêmica, backgrounds, bordas ou suprimir regras axe. Adicionar contrato P4-RN06 e regressão P4-F06 que executa oito cenários nas quatro telas a 360/1440px. Elevar gate automatizado esperado de **85/285 para 86/286**, mantendo matrizes de 266 combinações. Testes de browser ainda não executados sobre a nova alteração. PR draft sem merge/deploy e gates manuais preservados.

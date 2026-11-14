@@ -1,5 +1,35 @@
 # P4 — Reprodução local no Windows PowerShell 5.1
 
+## Reteste direcionado P4-011 após a matriz 258/285 (13/11/2026)
+
+As 27 falhas atuais são apenas `axe color-contrast` nos tipos/chips do Fluxo em **tema claro**. A correção deste PR acrescenta **P4-RN06** (Node) e **P4-F06** (Playwright). Não há motivo para repetir instalação de Chromium.
+
+```powershell
+cd D:\Projetos\GRADIP_Plataforma
+git status
+git fetch origin
+git merge --ff-only origin/feat/p4-homologacao-ux-a11y-20261113
+
+npm test
+npm run build:aluno
+npm run build:servidores
+npm run build:laboratorio
+
+# Primeiro: somente regressão nas 4 etapas em 360 e 1440px/light
+npx playwright test -c playwright.p4.config.mjs --grep P4-F06 --reporter=list
+
+# Segundo: as 6 regressões dirigidas
+npm run test:p4:fix
+
+# Terceiro: somente com tudo verde, a matriz final
+npm run test:p4:all
+npm run test:p4:report
+```
+
+Metas: `npm test` **86**, builds **3**, `F06` **1** (8 scans axe internos), `@fix` **6**, `test:p4:all` **286**. O reporter substitui resultados em `reports/p4`; copiar a síntese anterior se quiser manter a comparação 258/285. **Falha de contraste não pode ser suprimida para obter verde.** Não executar Wrangler nem publicar anexos com nomes acadêmicos sem inspeção.
+
+
+
 ## Gate após aprovação do F04 no Chromium (13/11/2026)
 
 Já confirmado em `6ed253e`: `npm test` **85/85 PASS**, `P4-F04` **1/1 PASS** em 320px/light e 480px/dark. **Não repetir F04 isolado** sem motivo. Próxima bateria na MESMA revisão:
