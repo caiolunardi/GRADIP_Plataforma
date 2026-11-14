@@ -12,7 +12,7 @@
 | P5-G04 — normativa | C01/C02 analisadas sem editar `FRONTEND_UX_STANDARD.md` | DOCUMENTADO, NÃO RATIFICADO | Context `CANDIDATAS_NORMATIVAS.md` |
 | P5-G05 — proporção | matriz componente→página→jornada/release e níveis de risco | DOCUMENTADO | Context `MATRIZ_TESTES_POR_RISCO.md` |
 | P5-G06 — autocrítica | casos adversariais e limites reais | DOCUMENTADO | `ANALISE_ADVERSARIAL.md` |
-| P5-G07 — integridade | comparar arquivos alterados, links, IDs, referências e escopo | A VERIFICAR POR CHECK ESTÁTICO | `VALIDACAO.md` |
+| P5-G07 — integridade | comparar arquivos alterados, links, IDs, referências e escopo | **PASS NO CHECK ESTÁTICO DOCUMENTAL**; não é review independente | `VALIDACAO.md` |
 | P5-G08 — revisão independente | revisor examina sobreposição LUX, segurança, exemplos e testes negativos | **PENDENTE** | Parecer de revisão com achados |
 | P5-G09 — piloto de portabilidade | RC-01 e RC-07 em outro ambiente sintético, ou dispensa explicitada | **PENDENTE/DISPENSÁVEL POR DECISÃO** | Evidência e racional |
 | P5-G10 — decisão humana | aprovar/adotar ou rejeitar as receitas; decidir C01, C02 e escopo | **PENDENTE** | Decisão versionada no `Context` |

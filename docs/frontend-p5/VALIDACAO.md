@@ -13,6 +13,26 @@
 7. **Negativos:** as 12 receitas cobrem explicitamente pelo menos um caso negativo realista; não tornar condições genéricas em veto universal.
 8. **Risco cruzado:** testar incompatibilidades de C01 com embed e roteamento, C02 com ausência de biblioteca distribuída; proposta condicional por contexto.
 
+## Check estático documental concluído (13/11/2026; ferramenta GitHub conectada + JS V8)
+
+**Escopo da checagem:** `Context@proposal/p5-lux-receitas-20261113` e `GRADIP@feat/p5-maturacao-lux-20261113` comparados com suas ``main` no momento da inspeção. **Não** foi execução de Node, Playwright, browser ou leitor de tela em P5 (nenhum código runtime mudou).
+
+| Controle | Observado |
+|---|---|
+| Context proposta | **9 documentos**, todos dentro de `lunaris-dev/v1/proposals/p5-lux-20261113/`, branch 5 commits à frente/0 atrás naquele corte |
+| GRADIP dossiê | **7 documentos**, todos dentro de `docs/frontend-p5/`, branch 3 commits à frente/0 atrás naquele corte |
+| Cobertura RC | **12/12**, IDs 01–12 sem lacunas |
+| Negativos RC | **12/12** descritos |
+| Cobertura CFUX | **36/36**, IDs 001–036 sem lacunas |
+| Candidatas | C01 e C02 presentes, estados não ratificados |
+| Links internos relativos | **0 quebrados** na coleção de arquivos P5 |
+| Cercas Markdown | **0 arquivos com bloco de código aberto** |
+| Marcadores de escrita ``` | **0 remanescentes** |
+| Escopo Git | **0 alterações runtime/Worker/banco/metodologia ratificada** |
+| Context: `FRONTEND_UX_STANDARD.md` e `release.json` | Comparados byte-a-byte contra `main`: **iguais** |
+
+**Limites:** validação sintática/editorial de arquivos; não comprova eficácia de uma receita em segundo produto, conformidade WCAG, nem aprovação normativa. As contagens de commits são **fotografia anterior às atualizações finais de contexto** e podem crescer documentalmente sem mudar escopo. Para revisão, inspecionar [ROTEIRO_REVISOR](ROTEIRO_REVISOR.md) e PRs vinculados. **Revisão independente: NAO_EXECUTADA.**
+
 ## Resultado de revisão e teste
 
 - **Análise editorial:** prevista em `ANALISE_ADVERSARIAL.md` (autorrevisão, não independência).

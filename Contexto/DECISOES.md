@@ -158,3 +158,13 @@ O responsável aprovou expressamente as Rodadas 1 e 2 de QA manual, destacou zoo
 Após autorização expressa do responsável, PR #9 foi marcado pronto para revisão e integrado por **merge commit** `32edc2eac8bf694c66e8229514f9e2ee7d3dadc7`, confirmado como HEAD da `main`. GitHub relata `merged=true`, `state=closed`; comparação posterior da branch de P4 com `main` não encontrou diferenças de arquivos. Preservaram-se commits/decisões originais da P4. Este registro é apenas documental.
 
 **Decisão:** considerar a **P4 técnica finalizada e integrada**. Manter explícitas as limitações de rastreabilidade do QA manual e da autorização externa do snapshot. **Não executar deploy Cloudflare**, Worker, banco, login ou operação acadêmica sob esta autorização; publicação requer decisão e plano de reversão próprios. P5 só inicia em rodada específica.
+
+## D-039 — Autorizar execução da P5 documental, não ratificação automática (13/11/2026)
+
+O responsável solicitou explicitamente dedicação integral à P5 (“faça da melhor forma possível e não economize esforço”), deixando a frente de banco e o parecer de terceiro fora do escopo. A execução autorizada é **produzir e revisar propostas metodológicas Frontend/UX**. Não equivale a autorização para editar a norma LUX ratificada, o `release.json`, fazer merge dos PRs P5, adotar receitas automaticamente em produtos ou publicar na Cloudflare.
+
+**Execução:** GRADIP [PR #10](https://github.com/caiolunardi/GRADIP_Plataforma/pull/10) e Context [PR #2](https://github.com/caiolunardi/Context/pull/2), ambos em draft, sem alteração de produto. Parecer técnico propõe RC-01–12 como receitas informativas e C01 como possível cláusula condicional; recomenda **adiar C02** por falta de evidência interproduto. São recomendações **do executor**, não deliberação humana normativa.
+
+## D-040 — P5: não converter defeitos de produto em regras universais (13/11/2026)
+
+Matriz `MATRIZ_ABC_CFUX.md` preserva os 36 grupos diagnósticos da P0 e suas limitações, vinculando-os à LUX existente. RC-01–12 têm exemplos de aplicação, falha/anti-exemplo e prova, **sem impor classes, tokens e marca IPUSP** a outros sistemas. São proibidas inferências: “286/286 = conformidade WCAG”, “snapshot GRADIP autorizado = autorização interproduto”, “`contain:layout paint` obrigatório em qualquer tabela”, “P4 mergeada = Worker publicado”, “autorrevisão = revisão independente”. C01/C02 não alteram ``LUX-*` enquanto não houver decisão humana versionada.

@@ -1,5 +1,22 @@
 # Pendências — GRADIP Plataforma
 
+## P5 — pendências vigentes de metodologia (13/11/2026)
+
+- [x] Pedido humano de executar a P5, sem envolver banco.
+- [x] P5-G01–G06: fontes, **36/36 CFUX**, **12/12 receitas**, C01/C02 propostas, matriz proporcional e autorrevisão adversarial de 15 pontos.
+- [x] P5-G07: check estrutural de **9 docs Context + 7 docs GRADIP**: sem links relativos quebrados, sem code fence aberto, sem marcadores, branches estritamente documentais, LUX e `release.json` inalterados.
+- [x] [GRADIP PR #10](https://github.com/caiolunardi/GRADIP_Plataforma/pull/10) e [Context PR #2](https://github.com/caiolunardi/Context/pull/2) criados em **DRAFT**, separados.
+- [ ] **P5-G08: revisão independente** da proposta por segundo agente com fontes pinadas (não substituir por autochecagem).
+- [ ] **P5-G09: piloto sintético/segunda arquitetura**, ou dispensa humana fundamentada; não afirmar portabilidade antes.
+- [ ] **P5-G10: decisão do responsável** sobre incorporar RC-01–12 como orientações, examinar C01 e adiar/promover C02.
+- [ ] **P5-G11: merge editorial** de cada PR, condicionado a revisão e aceite separados; não autorizado nesta rodada.
+- [ ] **P5-G12: mudança normativa** à LUX ratificada, se houver, somente novo PR e decisão explícita; não autorizada.
+- [ ] **Publicação P4** nos Workers é ato separado e não foi feita por esta P5.
+
+**Fora do mandato:** dados, backend, arquitetura de banco, parecer Claude e operações acadêmicas reais. **Histórico anterior abaixo não é gate atual.**
+
+
+
 ## P4 — encerramento corrente (13/11/2026 23h08, São Paulo)
 
 - [x] 86/86 Node, 286/286 Playwright/axe e 3/3 builds na base P4 testada.

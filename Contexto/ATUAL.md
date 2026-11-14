@@ -1,5 +1,19 @@
 # Estado atual — GRADIP Plataforma
 
+## Estado vigente — P5 Frontend/UX em revisão editorial (13/11/2026, São Paulo)
+
+**Mandato humano:** “Esquece o banco de dados... Foque na P5. faça da melhor forma possível e não economize esforço”. **Escopo executado:** exclusivamente maturação metodológica LUX (sem tocar a frente de dados/parecer de outro agente).
+
+**Entregas versionadas, sem merge:** [GRADIP PR #10](https://github.com/caiolunardi/GRADIP_Plataforma/pull/10) (branch `feat/p5-maturacao-lux-20261113`) contém [dossiê P5](../docs/frontend-p5/README.md), **36/36 CFUX mapeados**, confrontos P0–P4, autorrevisão de **15 riscos**, gates e revisão independente a solicitar. [Context PR #2](https://github.com/caiolunardi/Context/pull/2) (branch `proposal/p5-lux-receitas-20261113`) contém **12/12 receitas RC-01–12** com casos positivos/negativos, exemplos adaptáveis, matriz de testes proporcionais, ficha de componente e análise C01/C02. Estas propostas **não** substituem a LUX 1.0 ratificada DEC-003.
+
+**Recomendação técnica P5 (não é decisão humana de ratificação):** aceitar RC-01–12 como biblioteca informativa após revisão; C01 (segurança HTTP) pode justificar regra condicional **somente após compatibilidade interproduto**; C02 (biblioteca distribuída) **adiar** até evidência de múltiplos consumidores. Não alegar que 36 achados foram todos corrigidos, nem que P4 286/286 certifica WCAG.
+
+**Check estático documental realizado:** Context 9 arquivos e GRADIP 7 arquivos P5; 12/12 RC, 36/36 CFUX, 12/12 cenários negativos; 0 links internos quebrados, 0 cercas Markdown abertas, 0 arquivos fora de escopo, 0 diffs em `Context/FRONTEND_UX_STANDARD.md` ou `release.json`; **revisão independente, piloto e aceite ainda NÃO EXECUTADOS**. Resultado está em [VALIDACAO](../docs/frontend-p5/VALIDACAO.md) e [Rodada 026](rodadas/2026-11-13-026-maturacao-lux-p5.md).
+
+**Guardrails:** PRs permanecem draft, ambas as `main` sem modificações por P5, P4 já integrada e não publicada por este ato; nenhum deploy/banco/Worker/Apps Script/identidade visual alterado. Integração editorial, alteração de norma, adoção em produtos e publicação exigem decisões separadas. Seções históricas abaixo não prevalecem sobre este checkpoint.
+
+
+
 ## P4 — CONCLUÍDA E INTEGRADA À MAIN (13/11/2026 23h08, São Paulo)
 
 **Estado real confirmado no GitHub:** PR [#9](https://github.com/caiolunardi/GRADIP_Plataforma/pull/9) foi integrado com método **merge** e histórico preservado. Commit Git `32edc2eac8bf694c66e8229514f9e2ee7d3dadc7` (14/11/2026 02:08:12 UTC), após autorização explícita do responsável. A branch `main` recebeu integralmente o PR e seu histórico; o diff do código P4 contra `main` está zerado. Este fechamento posterior é **apenas documental**, sem alterar o código/testes auditados.
