@@ -1,4 +1,6 @@
 // Exemplo de transformação e reconciliação. Entrada rotulada como fixture de exclusão.
+import { sql } from "./service.mjs";
+
 const statusMap=new Map([["","PENDING"],["pendente","PENDING"],["concluido","COMPLETED"]]);
 const norm=v=>String(v??"").trim();
 const compareStatus=v=>norm(v).normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase();
@@ -68,4 +70,18 @@ export function reconcileFixture(snapshot,identities,fingerprint) {
   }
   if(totals.ready+totals.rejected+totals.conflict!==totals.lines) throw new Error("LINEAGE_NOT_RECONCILED");
   return {source:snapshot.source,hash,totals,requests,lineage:Array.from(lineages.values())};
+}
+
+export async function stageExclusionFixture(db, result) {
+  const id="fixture:exclusion:"+result.hash;
+  const record=sql(
+    "INSERT INTO migration_batch(id,source_key,source_snapshot_sha256,state) VALUES(?,?,?,'STAGED') ON CONFLICT(id) DO NOTHING",
+    id,result.source,result.hash
+  );
+  const lineage=result.lineage.map(row=>sql(
+    "INSERT INTO migration_lineage(batch_id,source_tab,source_row_key,source_row_digest,destination_table,destination_id,outcome,reason) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(batch_id,source_tab,source_row_key) DO NOTHING",
+    id,row.sourceTab,row.sourceRowKey,row.sourceRowDigest,row.destinationId ? "request_item" : null,row.destinationId,row.outcome,row.reason
+  ));
+  await db.batch([record,...lineage]);
+  return id;
 }

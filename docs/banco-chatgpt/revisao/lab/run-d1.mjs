@@ -23,6 +23,7 @@ const migrations=process.argv[2];
 if (!migrations) throw new Error("Usage: node run-d1.mjs MIGRATION_PLAN_JSON | --smoke");
 const smoke=migrations==="--smoke";
 const plan=smoke ? [] : JSON.parse(readFileSync(migrations,"utf8"));
+const migrationFixture=smoke ? null : JSON.parse(source("fixtures/exclusion.json"));
 const temporary=mkdtempSync(join(tmpdir(),"gradip-d1-"));
 const disk=join(temporary,"d1");
 mkdirSync(disk);
@@ -35,7 +36,7 @@ const asModule=(name,esModule)=>({name,esModule});
 const binding=(name,id)=>({name,wrapped:{moduleName:"cloudflare-internal:d1-api",innerBindings:[
   {name:"fetcher",service:{name:entryName,props:{json:JSON.stringify({MINIFLARE_NAMESPACE:id})}}}
 ]}});
-const localModules=["service.mjs","fixtures.mjs","suite.mjs","routes.mjs"];
+const localModules=["service.mjs","fixtures.mjs","suite.mjs","routes.mjs","migration.mjs"];
 const config={extensions:[{modules:[
   asModule("miniflare:shared",dependency("shared","index.worker.js")),
   asModule("miniflare:zod",dependency("shared","zod.worker.js"))
@@ -61,11 +62,12 @@ const config={extensions:[{modules:[
       import { verifyArchitecture,verifyFresh } from "./suite.mjs";
       import { workerFixture } from "./routes.mjs";
       const plan=${JSON.stringify(plan)};
+      const migrationFixture=${JSON.stringify(migrationFixture)};
       export default {
         fetch:workerFixture,
         async test(_controller,env) {
           await verifyFresh(d1Adapter(env.FRESH),plan);
-          await verifyArchitecture(d1Adapter(env.DB),plan,{ fetch:request=>workerFixture(request,env) });
+          await verifyArchitecture(d1Adapter(env.DB),plan,migrationFixture,{ d1:true,fetch:request=>workerFixture(request,env) });
         }
       };
     `),...localModules.map(name=>asModule(name,source(name)))]

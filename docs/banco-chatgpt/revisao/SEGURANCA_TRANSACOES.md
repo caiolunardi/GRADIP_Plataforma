@@ -8,7 +8,7 @@ O laboratório recebe uma identidade sintética por adaptador de teste. Não usa
 
 Cada organização pode ter colaboradores de departamento, unidade, setor ou equipe com direitos diferentes. O modelo usa vínculo ativo da classe proposta e concessão por operação/unidade. Não dá competência a docente para publicação só pelo vínculo, nem concede acesso de rotina a dados de saúde. Afinamento por tipo de solicitação, designação delegada e acesso de contas de setor/egressos dependem de decisão e casos específicos. Middleware de autenticação, abertura da página e precedência de rotas não substituem a guarda por objeto.
 
-| Perfil / contexto | Ação / recurso | Esperado | Evidência alvo |
+| Perfil / contexto | Ação / recurso | Resultado no laboratório | Evidência |
 | --- | --- | --- | --- |
 | Aluno titular vigente | GET pedido próprio | Projeção pública do titular | S01 / W01 |
 | Aluno vigente diferente | GET pedido alheio | 404 uniforme, sem campo adicional | S01 / W01 |
@@ -20,6 +20,8 @@ Cada organização pode ter colaboradores de departamento, unidade, setor ou equ
 | Sem grant, expirado, revogado após leitura, unidade diversa, identidade inexistente | Escrever ou recuperar resultado idempotente | Negação antes de exibir versão/resultado, sem mutação | S02/W01 |
 | Gestor autorizado com versão antiga | Transição com CAS | 409, sem job, evento ou incremento novo | T01/T03/W01 |
 | Pessoa autenticada sem vínculo acadêmico ou egresso | Recurso institucional ou petição de ingresso | Negação padrão para pedido comum. Petição/fluxo provisório pendente | L03/L05 |
+
+S01/S02 passaram em SQLite e D1. W01 confirmou os códigos HTTP em Request/Response dentro do workerd, a projeção de campos da leitura comum e o acesso restrito com concessão ativa. O mesmo cenário confirmou uma transição autorizada, a recusa após revogação e o conflito por versão antiga. A identidade foi fornecida pelo adaptador de teste. [Evidência do Worker](../evidencias/r5-d1-worker-linux.log).
 
 ### Classificação e campos
 

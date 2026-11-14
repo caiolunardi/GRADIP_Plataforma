@@ -1,6 +1,6 @@
 # GRADIP — terceira arquitetura de banco de dados
 
-**Estado da revisão: INCOMPLETA.** Pacote original integralmente publicado, matriz do legado e candidato SQL revisado disponíveis. A execução completa em SQLite, D1 e Worker depende da retomada do ambiente. Consulte o [parecer técnico](PARECER_REVISAO.md).
+**Estado da revisão: APTA_PARA_AUDITORIA_COMPARATIVA, com ressalvas de domínio.** Pacote original integralmente publicado, 21 cenários em SQLite e 22 em D1 local, incluindo Worker com identidade sintética. O [parecer](PARECER_REVISAO.md) registra as lacunas de equivalência e os gates.
 
 | Período | Entrada |
 | --- | --- |
@@ -36,7 +36,7 @@ python -X utf8 prepare.py plan.json
 node run-unit.mjs
 node run-migration.mjs
 node run-sqlite.mjs plan.json
-npm install --no-package-lock
+npm ci
 node run-d1.mjs --smoke
 node run-d1.mjs plan.json
 ~~~

@@ -1,5 +1,6 @@
-import { sql,submitRequest,transitionRequest,requestDetail,decideExclusionItem,advanceDegree,publishGrade,claimJob,finishJob,validateSubmission } from "./service.mjs";
+import { sql,submitRequest,transitionRequest,requestDetail,decideExclusionItem,advanceDegree,publishGrade,claimJob,finishJob } from "./service.mjs";
 import { baseFixtures,domainFixtures,submission } from "./fixtures.mjs";
+import { reconcileFixture,stageExclusionFixture } from "./migration.mjs";
 import { testKey } from "./routes.mjs";
 
 function equal(actual,expected) {
@@ -45,7 +46,7 @@ export async function verifyFresh(db,plan) {
   console.log(JSON.stringify({id:"M00",requirement:"EV-01",input:"empty database",expected:"48 declared application tables and 7 ledger entries",actual:"PASS"}));
 }
 
-export async function verifyArchitecture(db,plan,{fetch}={}) {
+export async function verifyArchitecture(db,plan,migrationFixture,{fetch,d1=false}={}) {
   const tests=[], metrics={};
   const one=(statement,...params)=>db.first(sql(statement,...params));
   const run=(statement,...params)=>db.batch([sql(statement,...params)]);
@@ -76,7 +77,14 @@ export async function verifyArchitecture(db,plan,{fetch}={}) {
     await rejects(()=>run("UPDATE discipline SET classroom_credits='not-a-number' WHERE id='d1'"),/datatype|INTEGER/i);
   });
   await test("M02","EV-01","001 populada → 002, 004, 005, 006; e-mail, regras e notas preservados",async()=>{
-    for(const id of ["002","004","005","006"]) await migrate(db,lookup(plan,id));
+    for(const id of ["002","004","005"]) await migrate(db,lookup(plan,id));
+    await run("INSERT INTO request_item(id,request_id,position,raw_discipline_code,label) VALUES('unmapped','historical',1,'FX9997','Item sintético sem subtipo')");
+    await rejects(()=>migrate(db,lookup(plan,"006")),/RECONCILE_005_BEFORE_006/);
+    equal(await count("SELECT count(*) n FROM schema_migrations WHERE version='006'"),0);
+    equal(await count("SELECT count(*) n FROM sqlite_schema WHERE name='command_guard'"),0);
+    equal(await count("SELECT count(*) n FROM request_item WHERE id='unmapped'"),1);
+    await run("DELETE FROM request_item WHERE id='unmapped'");
+    await migrate(db,lookup(plan,"006"));
     equal(await one("SELECT person_id,is_primary FROM person_email WHERE id='mail1'"),{person_id:"p1",is_primary:0});
     equal((await one("SELECT display_label FROM academic_term WHERE id='t1'")).display_label,"2025/1");
     equal(await one("SELECT version,public_note,admin_note FROM academic_request WHERE id='historical'"),{version:1,public_note:null,admin_note:null});
@@ -96,11 +104,17 @@ export async function verifyArchitecture(db,plan,{fetch}={}) {
   await test("M04","EV-02","Retry 007, 008, conferência dos dados, gatilhos, índice e ledger",async()=>{
     await migrate(db,lookup(plan,"007"));
     await migrate(db,lookup(plan,"008"));
-    equal(await count("SELECT count(*) n FROM grade_slot s JOIN grade_room r ON r.id=s.room_id WHERE r.id='room'"),3);
+    equal(await rows("SELECT s.id,s.offer_id,s.room_id,s.weekday,s.start_minute,s.end_minute FROM grade_slot s JOIN grade_room r ON r.id=s.room_id WHERE r.id='room' ORDER BY s.id"),[
+      {id:"practice-slot",offer_id:"practice",room_id:"room",weekday:3,start_minute:600,end_minute:660},
+      {id:"slot1",offer_id:"offer",room_id:"room",weekday:2,start_minute:600,end_minute:660},
+      {id:"slot2",offer_id:"offer",room_id:"room",weekday:4,start_minute:660,end_minute:720}
+    ]);
     equal((await one("SELECT capacity FROM grade_room WHERE id='room'")).capacity,null);
     equal(await count("SELECT count(*) n FROM sqlite_schema WHERE name IN ('grade_slot_room_idx','grade_slot_snapshot_insert','grade_slot_room_update','degree_analysis')"),4);
+    equal((await rows("PRAGMA foreign_key_list('grade_slot')")).some(fk=>fk.table==="grade_room"&&fk.from==="room_id"&&fk.to==="id"),true);
     equal(await rows("PRAGMA foreign_key_check"),[]);
-    equal((await rows("PRAGMA integrity_check")).map(x=>Object.values(x)[0]),["ok"]);
+    const physicalCheck=d1 ? "PRAGMA quick_check" : "PRAGMA integrity_check";
+    equal((await rows(physicalCheck)).map(x=>Object.values(x)[0]),["ok"]);
     equal(await migrate(db,lookup(plan,"007")),false);
     await rejects(()=>migrate(db,{...lookup(plan,"007"),sha256:"changed"}),/MIGRATION_CHECKSUM/);
   });
@@ -281,6 +295,35 @@ export async function verifyArchitecture(db,plan,{fetch}={}) {
     equal(await one("SELECT state,reconciliation_required FROM integration_job WHERE id=?",job.id),{state:"RETRY",reconciliation_required:1});
     await rejects(()=>claimJob(db,"staff",{...job,token:"again"}),/VERSION_CONFLICT/);
   });
+  await test("MIG02","MIG-01/EX-02","Carga de staging, rollback e replay da linhagem por snapshot",async()=>{
+    const encode=new TextEncoder();
+    const strings=[
+      JSON.stringify([migrationFixture.source,migrationFixture.tab,migrationFixture.layout,migrationFixture.rows]),
+      ...migrationFixture.rows.map(row=>JSON.stringify(row))
+    ];
+    const digests=new Map(await Promise.all(strings.map(async value=>{
+      const bytes=await crypto.subtle.digest("SHA-256",encode.encode(value));
+      return [value,Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,"0")).join("")];
+    })));
+    const result=reconcileFixture(migrationFixture,new Map([["004001","p1"],["004002","p2"]]),value=>digests.get(value));
+    equal(result.requests.map(request=>request.items.map(item=>item.decision)),[["COMPLETED","PENDING"],["PENDING"]]);
+    const before=await count("SELECT count(*) n FROM academic_request");
+    await run("CREATE TRIGGER lab_fail_lineage BEFORE INSERT ON migration_lineage WHEN NEW.source_row_key='r11' BEGIN SELECT RAISE(ABORT,'FIXTURE_LINEAGE_ERROR'); END");
+    try {
+      await rejects(()=>stageExclusionFixture(db,result),/FIXTURE_LINEAGE_ERROR/);
+      equal(await count("SELECT count(*) n FROM migration_batch"),0);
+      equal(await count("SELECT count(*) n FROM migration_lineage"),0);
+    } finally { await run("DROP TRIGGER lab_fail_lineage"); }
+    const batch=await stageExclusionFixture(db,result);
+    equal(await stageExclusionFixture(db,result),batch);
+    equal(await count("SELECT count(*) n FROM migration_batch"),1);
+    equal(await one("SELECT state,source_snapshot_sha256 FROM migration_batch WHERE id=?",batch),{state:"STAGED",source_snapshot_sha256:result.hash});
+    equal(await rows("SELECT outcome,count(*) n FROM migration_lineage WHERE batch_id=? GROUP BY outcome ORDER BY outcome",batch),
+      [{outcome:"CONFLICT",n:6},{outcome:"READY",n:4},{outcome:"REJECTED",n:1}]);
+    equal(await rows("SELECT destination_id,reason FROM migration_lineage WHERE batch_id=? AND source_row_key IN ('r03','r04') ORDER BY source_row_key",batch),
+      [{destination_id:"AX-2:FX0001",reason:"MAPPED"},{destination_id:"AX-2:FX0001",reason:"SAME_ITEM_REUSED"}]);
+    equal(await count("SELECT count(*) n FROM academic_request"),before);
+  });
   await test("E01","EXT-01","Aplicar 003 histórico e preservar o núcleo",async()=>{
     const before=await count("SELECT count(*) n FROM academic_request");
     await migrate(db,lookup(plan,"003"));
@@ -299,8 +342,15 @@ export async function verifyArchitecture(db,plan,{fetch}={}) {
     for (const [token,status] of [["fx-alice",200],["fx-bob",404],["fx-outside",404],["fx-unlinked",404],["fx-disabled",401],["invalid",401]]) {
       equal((await call("GET","/requests/exclusion",token)).status,status);
     }
+    const regular=await call("GET","/requests/exclusion","fx-staff");
+    equal(regular.status,200);
+    equal(Object.keys(await regular.json()).sort(),["id","kind","protocol","status","version"]);
     equal((await call("GET","/requests/exclusion/restricted","fx-staff")).status,404);
     equal((await call("GET","/requests/exclusion/restricted","fx-reviewer")).status,404);
+    await run("INSERT INTO auth_grant(id,account_id,unit_id,capability,issued_at) VALUES('restricted-restored','reviewer','ip','request.read_restricted','2000-01-01')");
+    const restricted=await call("GET","/requests/exclusion/restricted","fx-reviewer");
+    equal(restricted.status,200);
+    equal((await restricted.json()).body,"Nota nova");
     equal((await call("POST","/requests","fx-alice",{acknowledged:true})).status,422);
     const data=submission("EXCLUSION",{id:"worker"});
     equal((await call("POST","/requests","fx-alice",data)).status,201);
@@ -312,6 +362,10 @@ export async function verifyArchitecture(db,plan,{fetch}={}) {
     equal((await call("POST","/requests/worker","fx-outside",{...update,grant:"manage-other",key:"outside"})).status,403);
     equal((await call("POST","/requests/worker","fx-staff",{...update,grant:"manage-revoked",key:"revoked"})).status,403);
     equal((await call("POST","/requests/worker","fx-staff",{...update,version:2,grant:"manage",key:"stale"})).status,409);
+    const changed=await call("POST","/requests/worker","fx-staff",{...update,grant:"manage",key:"authorized"});
+    equal(changed.status,200);
+    equal((await changed.json()).replay,false);
+    equal((await (await call("GET","/requests/worker","fx-alice")).json()).status,"COMPLETED");
   });
   const summary={passed:tests.filter(x=>x.actual==="PASS").length,failed:tests.filter(x=>x.actual==="FAIL").length};
   console.log(JSON.stringify({tests,summary,metrics}));

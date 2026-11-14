@@ -1,0 +1,69 @@
+{
+  "engine": "V8; validation in service.mjs with fixtures.mjs; no database or Worker",
+  "summary": {
+    "passed": 12,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "id": "J01",
+      "scenario": "base-exclusion",
+      "status": "PASS"
+    },
+    {
+      "id": "J02",
+      "scenario": "base-partial",
+      "status": "PASS"
+    },
+    {
+      "id": "J03",
+      "scenario": "base-total",
+      "status": "PASS"
+    },
+    {
+      "id": "J04",
+      "scenario": "base-habilitation",
+      "status": "PASS"
+    },
+    {
+      "id": "J05",
+      "scenario": "base-degree",
+      "status": "PASS"
+    },
+    {
+      "id": "J06",
+      "scenario": "missing-science",
+      "status": "PASS"
+    },
+    {
+      "id": "J07",
+      "scenario": "missing-window",
+      "status": "PASS"
+    },
+    {
+      "id": "J08",
+      "scenario": "missing-class-exclusion",
+      "status": "PASS"
+    },
+    {
+      "id": "J09",
+      "scenario": "duplicate-discipline",
+      "status": "PASS"
+    },
+    {
+      "id": "J10",
+      "scenario": "invalid-credits",
+      "status": "PASS"
+    },
+    {
+      "id": "J11",
+      "scenario": "missing-prior-total",
+      "status": "PASS"
+    },
+    {
+      "id": "J12",
+      "scenario": "missing-session",
+      "status": "PASS"
+    }
+  ]
+}

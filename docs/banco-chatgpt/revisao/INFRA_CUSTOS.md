@@ -17,8 +17,18 @@ Fontes primárias consultadas: [D1 pricing](https://developers.cloudflare.com/d1
 
 ## Medições e projeções
 
-A sonda feita no runtime D1 local criou uma tabela STRICT, inseriu um registro e fez uma leitura no mesmo D1Database.batch(). Os resultados próprios desse lote de sonda foram 3 instruções, 3 linhas lidas, 3 escritas e size_after de 8.192 bytes. Metadados se referem ao banco de sonda mínimo. A execução da suíte da arquitetura e a medição por operação ficaram bloqueadas pela perda do ambiente de execução. Usar a sonda apenas como prova do caminho técnico.
+O D1 local forneceu `rows_read`, `rows_written` e `size_after`. O teste soma as leituras e escritas de cada instrução no lote, incluindo os efeitos que o runtime contabiliza para índices e gatilhos. `size_after` foi 655.360 bytes após cada lote desta amostra. É o tamanho do banco sintético no ponto do teste. [Log com metadados por instrução](../evidencias/r5-d1-worker-linux.log).
 
-Para a futura medição, calcular R(dia) = Σ frequência(operação) × linhas_lidas(operação) + consultas de suporte e W(dia) = Σ frequência(operação) × linhas_escritas(operação) + jobs, retentativas, mudanças de índices e administração contabilizados uma vez. Persistir breakdown por batch, carregar conjunto representativo e medir p50/p95/p99 de tempo e dispersão de rows. Para Free, comparar totais e pico com as cotas e os demais serviços que compartilham conta. Para Paid, além da mensalidade Workers somar max(R(mês)−25 bilhões,0)/1 milhão × 0,001, max(W(mês)−50 milhões,0)/1 milhão × 1 e storage excedente × 0,75, mais demais cobranças. Comparar Supabase pela configuração real de compute, discos, conexões, egress e backups. Nenhuma projeção sintética determina capacidade diária institucional. Considerar métricas e logs de falha, latência de término, filas de espera, isolamento e recuperação.
+| Lote medido | Instruções | Linhas lidas | Linhas escritas |
+| --- | ---: | ---: | ---: |
+| Submeter exclusão com 2 itens | 9 | 30 | 33 |
+| Transicionar com nota e aviso | 6 | 26 | 20 |
+| Publicar grade com 2 horários | 8 | 61 | 21 |
+| Reservar job de recibo | 5 | 18 | 13 |
+| Encerrar tentativa com resultado incerto | 6 | 20 | 12 |
+
+O exemplo sintético com submissão, transição, reserva de recibo e conclusão incerta soma 26 instruções, 94 leituras e 78 escritas nos quatro lotes medidos. A amostra exclui o lote de consulta de idempotência anterior à gravação, leituras HTTP, retentativas, execução Workspace e reconciliação posterior. O teste de publicação de grade é uma operação independente.
+
+Para projetar consumo com medições representativas, usar R(dia) = Σ frequência(operação) × linhas_lidas(operação) + leituras de suporte e W(dia) = Σ frequência(operação) × linhas_escritas(operação) + escritas de suporte. Contabilizar jobs, retentativas e o efeito de índices uma única vez. Medir p50, p95 e p99 de duração e dispersão de linhas. Para Free, comparar totais e picos com as cotas e o restante da conta. Para Paid, além da mensalidade Workers, somar max(R(mês)−25 bilhões,0)/1 milhão × US$ 0,001, max(W(mês)−50 milhões,0)/1 milhão × US$ 1, storage excedente × US$ 0,75 e demais cobranças. Comparar Supabase pela configuração de compute, disco, conexões, egress e backups. Capacidade diária, latência e uso de CPU institucionais continuam sem medição.
 
 O órgão responsável deve validar transferências, contratos, local de processamento, privacidade, retenção e escopo institucional. Escolher uma região de hospedagem é um item técnico desse exame. [ANPD — Assuntos Internacionais](https://www.gov.br/anpd/pt-br/assuntos/assuntos-internacionais).

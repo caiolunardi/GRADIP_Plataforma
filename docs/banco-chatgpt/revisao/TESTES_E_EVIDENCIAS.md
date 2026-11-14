@@ -2,25 +2,25 @@
 
 | Prova | Ambiente | Resultado efetivo | Reprodução | Evidência |
 | --- | --- | --- | --- | --- |
-| Suíte original 001–004 | Python 3.12.0 / SQLite 3.42.0 | 36/36 asserções, mais fechamento da conexão na cópia para limpar Windows. Execução literal encerrou com erro de limpeza após passar as asserções | python -X utf8 ferramentas/verify_original.py --sqlite | [R0](../evidencias/r0-reexecucao.json) |
-| Complemento histórico 005 | Python 3.12.0 / SQLite 3.42.0 | 10/10, saída 0 | mesmo comando | [R0](../evidencias/r0-reexecucao.json) |
-| Sonda de runtime D1 | workerd 2026-11-13 / D1 Miniflare 5.20261113.0-beta | PASS, binding real batch com DDL STRICT, INSERT e SELECT, metadados de custo; somente tabela t | node run-d1.mjs --smoke, equivalente à sonda manual; o runner publicado precisa da sua própria reexecução | [Log local](../evidencias/r5-sonda-workerd.txt) |
-| J01–J12, submissão tipada | JavaScript V8 | 12/12, funções do serviço avaliadas sem banco | node run-unit.mjs | [Validação](../evidencias/r4-validacao-v8.json) |
-| MIG-01A…F | JavaScript V8 | 6/6 controles de transformação e reconciliação, 11 linhas e 2 pedidos; sem carga SQL | node run-migration.mjs | [Fixture e saída](../evidencias/r7-migracao-sintetica.json) |
-| Revisão 006–008 | node:sqlite e D1 local | BLOQUEADO_POR_AMBIENTE. O computador foi desconectado antes de executar a suíte completa | comandos abaixo | Sem log de execução |
-| Worker Request/Response da proposta | workerd test | NAO_EXECUTADO. Modo de autenticação sintética sem DNS/HTTP externo | parte do run-d1.mjs | Sem log de execução |
-| Custos da proposta | D1 metadata | NAO_EXECUTADO. Apenas sonda mínima mediu linhas e tamanho | parte do run-d1.mjs | [Custos](INFRA_CUSTOS.md) |
+| Suíte original 001–004 | Python 3.12.14 / SQLite 3.53.1, Linux | 36/36. Reexecução Windows anterior precisou fechar a conexão na cópia para limpar | `python -X utf8 ferramentas/verify_original.py --sqlite` | [Linux](../evidencias/r0-sqlite-historico-linux.log), [Windows](../evidencias/r0-reexecucao.json) |
+| Complemento histórico 005 | Mesmo ambiente | 10/10, saída 0 | Mesmo comando | [Linux](../evidencias/r0-sqlite-historico-linux.log) |
+| J01–J12, submissão tipada | Node v24.22.1 | 12/12, validação de entrada | `node run-unit.mjs` | [Validação](../evidencias/r4-validacao-v8.json) |
+| MIG-01A…F | Node v24.22.1 | 6/6 de transformação e reconciliação, 11 linhas e 2 pedidos. O cenário MIG02 demonstra staging nos bancos | `node run-migration.mjs` | [Fixture e saída](../evidencias/r7-migracao-sintetica.json) |
+| Revisão 006–008 e extensão 003 | node:sqlite 3.53.4, Linux | 21/21, incluindo M00 antes do resumo de 20 cenários | `node run-sqlite.mjs plan.json` | [Log SQLite](../evidencias/r4-sqlite-revisao-linux.log) |
+| Revisão 006–008, extensão 003 e W01 | Miniflare 5.20261113.0-beta e workerd 2026-11-13, Linux | 22/22, incluindo M00 e o cenário Worker W01. O JSON de resumo lista 21 casos após M00 | `node run-d1.mjs plan.json` | [Log D1 e Worker](../evidencias/r5-d1-worker-linux.log) |
+| Sonda de runtime D1 | Mesmo runtime D1 | PASS nas três instruções de sonda | `node run-d1.mjs --smoke` | [Linux](../evidencias/r5-sonda-workerd-linux.log), [Windows](../evidencias/r5-sonda-workerd.txt) |
+| Custos da proposta | Metadados de D1 local | Cinco operações medidas com instruções, leituras, escritas e tamanho | Parte de `node run-d1.mjs plan.json` | [Custos](INFRA_CUSTOS.md) |
 
 ## Matriz da suíte de arquitetura
 
-As fixtures declaram a entrada, os scripts definem a pré-condição em cada etapa e cada caso usa asserções explícitas. Para todos os casos abaixo, situação e resultado efetivo são **NAO_EXECUTADO — BLOQUEADO_POR_AMBIENTE** nesta rodada. M00–E01 destinam-se ao SQLite e D1 local. W01 roda só no Worker test de workerd com D1 real. O log JSON emitido pela suíte, com ambiente e status de saída, deve ir para a pasta evidencias após a execução. O comando atual não regrava os artefatos históricos.
+As fixtures declaram a entrada, os scripts definem as pré-condições e os logs mostram o resultado por ID. Os cenários de banco passaram em SQLite e D1 local. W01 passou em workerd com D1 local e exercitou Request/Response com identidade fictícia. Os comandos preservam os artefatos históricos.
 
 | Caso | Requisito | Entrada / pré-condição | Resultado esperado |
 | --- | --- | --- | --- |
 | M00/M01 | EV-01 | Banco vazio, baseline e schema final | FK habilitada, 36/48 tabelas declaradas e rejeições de PK/FK/CHECK/STRICT |
-| M02 | EV-01 | 001 com pedido e e-mail sintéticos antes dos upgrades | Notas segregadas, versão e e-mail íntegros, 002–006 aplicadas |
+| M02 | EV-01 | 001 com pedido e e-mail sintéticos, seguida de 005 com item incompatível herdado | 006 bloqueia o dado inválido e reverte schema e ledger. Após saneamento do fixture, notas segregadas, versão e e-mail íntegros |
 | M03 | EV-02 | Grade com salas e três slots, DROP direto, rebuild com inserção inválida no fim | Falha transacional, FK e dados antigos íntegros, ledger sem 007 |
-| M04 | EV-02 | Repetir 007 válida, aplicar 008 e repetir checksum | Preservar três FKs, índices/gatilhos, integridade ok, detectar checksum divergente |
+| M04 | EV-02 | Repetir 007 válida, aplicar 008 e repetir checksum | Três linhas com valores exatos, FK para o pai definitivo, índice e gatilhos, integridade e checksum |
 | I01/I02 | EX-01/TRP-01 | Pedido com itens e declaração, falso válido, vazio, sete itens e duplicata | Efeito completo no positivo, rejeições e sem escrita residual no negativo |
 | I03/I04 | HAB-01/TRT-01/HAB-02 | Mais de um programa/pedido, confirmação, janela nula, de outro tipo ou fechada | Semântica por domínio e índice parcial com NULL |
 | I05 | CUR-01 | Duas revisões, opção fora do escopo e vínculo de programa divergente | Recusa de cruzamento, histórico preservado depois de ativar nova versão |
@@ -31,8 +31,9 @@ As fixtures declaram a entrada, os scripts definem a pré-condição em cada eta
 | T04 | EX-02/COL-02/DIP-02 | Decisão por item, etapas de caso e emissão | Auditoria e job na passagem de fase; escopo e vínculo de documento validados |
 | T05 | GH-01/GH-02 | Rascunho, alterações e segunda publicação | Cópia por revisão, prática excluída e edição preserva versão publicada anterior |
 | T06 | JOB-01 | Claim concorrente, token incorreto e resultado incerto | Claim único, tentativa coerente e efeito incerto bloqueia reprocesso cego |
+| MIG02 | MIG-01/EX-02 | Fixture de exclusão com 11 linhas e falha na última escrita da linhagem | Rollback integral, retry sem duplicar staging, 4 prontas, 6 conflitos, 1 rejeitada, sem alterar pedidos |
 | E01 | EXT-01 | Extensão de salas histórica 003 aplicada ao schema revisado | Sem mudança no núcleo e sem sobreposição; trilha preservada |
-| W01 | SEC-01/SEC-02/TRX-02 | Request/Response no Worker local com tokens sintéticos | 401/404 isolados, 422 para inválido, 201/200 para replay, 403/409 para revogação e versão |
+| W01 | SEC-01/SEC-02/TRX-02 | Request/Response no Worker local com tokens sintéticos | 401/404 isolados, projeção de campos, 422 para inválido, 201/200 para replay e escrita autorizada, 403/409 para revogação e versão |
 
 ## Comandos
 
@@ -45,11 +46,13 @@ python -X utf8 prepare.py plan.json
 node run-unit.mjs
 node run-migration.mjs
 node run-sqlite.mjs plan.json
-npm install --no-package-lock
+npm ci
 node run-d1.mjs --smoke
 node run-d1.mjs plan.json
 ~~~
 
-Node 24 é o alvo do runner. O pacote local fixa a versão Miniflare 5.20261113.0-beta e workerd 1.20261113.1. A instalação é exclusiva da pasta lab. Quando disponíveis, GRADIP_MINIFLARE (pasta do pacote) e GRADIP_WORKERD (caminho do binário) reutilizam dependências instaladas. O runner gera configuração de workerd temporária com os módulos D1 do pacote, monta binding em storage descartável e executa test, sem socket de entrada nem endpoint da USP. O executável oficial é a dependência técnica. O importador cria um plano que mantém o SQL literal e seleciona cada instrução completa, com wrappers de transação adaptados aos dois motores. O setup testado para a sonda não certifica o runner completo; registre erro de inicialização como bloqueio.
+Node 24 é o alvo do runner. O pacote e seu lockfile fixam Miniflare 5.20261113.0-beta e workerd 1.20261113.1. A instalação é exclusiva da pasta lab. GRADIP_MINIFLARE (pasta do pacote) e GRADIP_WORKERD (caminho do binário) permitem reutilizar essas versões. O runner cria storage descartável, carrega o binding D1 do Miniflare e executa o Worker no workerd sem socket de entrada. O importador seleciona as instruções completas dos arquivos SQL e adapta os wrappers transacionais aos dois motores. Versões, hashes e comandos estão no [registro de execução](../evidencias/r11-execucao-linux.json).
 
-O limite deste modo é o isolamento do runtime local. Eventual PASS demonstra compilação, DDL, batches, regras e Request/Response para fixtures. DNS, HTTP/TLS real, limites regionais, autenticação do Google, CPU de borda e testes com recursos institucionais continuam separados. Cada caso D1 deve registrar versão do runtime, SHA das migrations, instruções, métricas e status de saída.
+Na primeira execução D1, M04 falhou com `SQLITE_AUTH` ao chamar `PRAGMA integrity_check`. O SQL 006–008 já havia sido aplicado. O teste mantém `integrity_check` no SQLite e usa `PRAGMA quick_check` no D1, com reconciliação de dados e verificação de chaves estrangeiras nos dois motores. [Log da primeira execução](../evidencias/r5-d1-primeira-execucao-linux.log) · [PRAGMAs do D1](https://developers.cloudflare.com/d1/sql-api/sql-statements/#pragma-quick_check).
+
+O resultado cobre DDL, batches, regras e Request/Response para as fixtures. Autenticação Google, DNS/HTTP/TLS externos, CPU de borda, latência, cotas remotas e Workspace real exigem outros ensaios.

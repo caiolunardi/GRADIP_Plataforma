@@ -6,6 +6,7 @@ import { verifyArchitecture,verifyFresh } from "./suite.mjs";
 const planFile=process.argv[2];
 if (!planFile) throw new Error("Usage: node run-sqlite.mjs MIGRATION_PLAN_JSON");
 const plan=JSON.parse(readFileSync(planFile,"utf8"));
+const migrationFixture=JSON.parse(readFileSync(new URL("./fixtures/exclusion.json",import.meta.url),"utf8"));
 const engine=new DatabaseSync(":memory:");
 const clean=new DatabaseSync(":memory:");
 function sqliteAdapter(connection) {
@@ -34,5 +35,5 @@ function sqliteAdapter(connection) {
 try {
   console.log(JSON.stringify({engine:"node:sqlite",sqlite:engine.prepare("SELECT sqlite_version() version").get().version,node:process.version}));
   await verifyFresh(sqliteAdapter(clean),plan);
-  await verifyArchitecture(sqliteAdapter(engine),plan);
+  await verifyArchitecture(sqliteAdapter(engine),plan,migrationFixture);
 } finally { clean.close(); engine.close(); }

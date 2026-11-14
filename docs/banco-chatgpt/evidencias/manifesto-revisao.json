@@ -2,7 +2,7 @@
   "format": "path SP sha256 LF, paths sorted, UTF-8",
   "hash_algorithm": "sha256",
   "scope": "tracked payload in docs/banco-chatgpt excluding this JSON",
-  "tree_digest": "cbfa0d89335b99940d5abac5c3803064db82975ac00c69684592a58236480f3e",
+  "tree_digest": "9a8a00e98ba64667c5ea48ebbb12a0ad6eefc8aca5d070cf63ea2ddbd2fe92df",
   "entries": [
     {
       "path": ".gitattributes",
@@ -16,18 +16,18 @@
     },
     {
       "path": "CHECKPOINTS.md",
-      "bytes": 2140,
-      "sha256": "263e3540dc7e90673b29a5d1719af7b2fdb8eed3001c01259542b094e922a124"
+      "bytes": 2355,
+      "sha256": "d03dc867a2a4334f0a488a42c72acdc46f0633f6371ec9b5aaa1cdc0b2465f0a"
     },
     {
       "path": "CORRECOES_POS_CONFRONTO.md",
-      "bytes": 2868,
-      "sha256": "f7289f6e74ca6a9f905fcb3955dd923621aeaf073794994eaf6a6e60f8872103"
+      "bytes": 2906,
+      "sha256": "4bc2c1c165e26d3ebe118e1662f05a986930e0bf6551e60df57067322719a056"
     },
     {
       "path": "LACUNAS_E_EXCECOES.md",
-      "bytes": 4864,
-      "sha256": "2a522b3a0fa1453e7795c99e7331e62a72ac23e9109ad8368a2445a999ebf87a"
+      "bytes": 4858,
+      "sha256": "34c6800b8d495103a2dd5c03fd99ab4943051b0498194cdf0d24a6d3981e7a4c"
     },
     {
       "path": "MANIFESTO_ARTEFATOS.md",
@@ -36,18 +36,18 @@
     },
     {
       "path": "MATRIZ_RASTREABILIDADE.md",
-      "bytes": 34216,
-      "sha256": "d0011d11ece449705fffe450798dbe2133f0f76c9958359dbcf9f832d83b49ec"
+      "bytes": 34689,
+      "sha256": "3331908dd9b9b34fda51081a8c077ecd1888ff7fa174ecc672cc354c77f199ed"
     },
     {
       "path": "PARECER_REVISAO.md",
-      "bytes": 8299,
-      "sha256": "510602cca47d312662a0107626fda54f4884e8e8203cb9698109b93fa470e99b"
+      "bytes": 8058,
+      "sha256": "c814e1e3e4b45754d36769f6fe67803efaaece4cfab7a1010a64dc622a46c9a0"
     },
     {
       "path": "README.md",
-      "bytes": 2722,
-      "sha256": "c332549d4695bbcc96d52386633a577849e14acd3ae63dfd7902f9f32467a6e2"
+      "bytes": 2728,
+      "sha256": "2995b4eba783cf330da05e3df03b5f0e293b3a11d6dd1cf3eb88deddf95027ca"
     },
     {
       "path": "RECUPERACAO_R0.md",
@@ -75,14 +75,49 @@
       "sha256": "3f1b53cb9f1ff51320d289a5504a71e7d6b21c1bd604ef185dd79ba38f15d564"
     },
     {
+      "path": "evidencias/r0-sqlite-historico-linux.log",
+      "bytes": 755,
+      "sha256": "d6b8490ea53f5c372fb21cc6b232df5a0cc36f6bb0e24e2e091d2c2c65c2e186"
+    },
+    {
       "path": "evidencias/r1-fontes.tsv",
       "bytes": 20764,
       "sha256": "7e31af23919d9ecdcfb0c2696fa9b82ef5cf7ff287581e64a3a2deb535ba30bb"
     },
     {
+      "path": "evidencias/r11-execucao-linux.json",
+      "bytes": 4975,
+      "sha256": "6338463c106ca48631bef0a285801b4f6ba30d959e2d57990293780d7e8639b5"
+    },
+    {
+      "path": "evidencias/r4-sqlite-revisao-linux.log",
+      "bytes": 2739,
+      "sha256": "4cc867266b0779dd3015b23823b94209a4bfa89a06ca6cd387022c59fd8af8d3"
+    },
+    {
+      "path": "evidencias/r4-validacao-linux.json",
+      "bytes": 1270,
+      "sha256": "04de6ff20ff218052bdbf839bf81c946a2954a4f62af729369064b7ae4f92232"
+    },
+    {
       "path": "evidencias/r4-validacao-v8.json",
       "bytes": 1421,
       "sha256": "214f42975859cd9bb5712ed41a843e2461f913a53096a695cb18c70a93303581"
+    },
+    {
+      "path": "evidencias/r5-d1-primeira-execucao-linux.log",
+      "bytes": 5879,
+      "sha256": "c28d0927ddb57245d34e311e93b12c85372166f7c891a9e5d38cbca761e27b3c"
+    },
+    {
+      "path": "evidencias/r5-d1-worker-linux.log",
+      "bytes": 5184,
+      "sha256": "deb87d81a1cdc8f237b0ff5c2be9cd74f174c8773a935840913345c97312da56"
+    },
+    {
+      "path": "evidencias/r5-sonda-workerd-linux.log",
+      "bytes": 1023,
+      "sha256": "ad8e0d2ea7fa04fd6f7a040a2354ba8112a4fd1065fd0fe0daa883f8c4f28161"
     },
     {
       "path": "evidencias/r5-sonda-workerd.txt",
@@ -93,6 +128,11 @@
       "path": "evidencias/r7-migracao-sintetica.json",
       "bytes": 805,
       "sha256": "3ee83dc57252b33ab86baa5c7054b9e79e26fd3d340f40312440eb6a8ebe3049"
+    },
+    {
+      "path": "evidencias/r7-migracao-stage-input-linux.json",
+      "bytes": 574,
+      "sha256": "835ed08ff0d73d24bbc830a97cafc7b74426dd1903e3149fc770b44e0738cdb1"
     },
     {
       "path": "ferramentas/verify_original.py",
@@ -291,18 +331,18 @@
     },
     {
       "path": "revisao/COMPARACAO_ATUALIZADA.md",
-      "bytes": 7829,
-      "sha256": "dc2cda08faee5cd2ddaa805b886c5192b7738f821a7706014efbeea72cb5d972"
+      "bytes": 7813,
+      "sha256": "807c4af885fd2424f2b149bb9f1c70c950d4855824e77d4b6d11f354957163f1"
     },
     {
       "path": "revisao/GOOGLE_MIGRACAO.md",
-      "bytes": 7977,
-      "sha256": "f659bbbd73cbb7661632de6be234ca82cbea0a38243fb17cb0841c45e88080e4"
+      "bytes": 8461,
+      "sha256": "83a3ef81bdc8997ff1b358e60118536c0029e8f443c7a21d32ed5dc43e557fcc"
     },
     {
       "path": "revisao/INFRA_CUSTOS.md",
-      "bytes": 6515,
-      "sha256": "d5027264c672c11364879809c027209f92f9423e0eadcf454cf936f533b76426"
+      "bytes": 7017,
+      "sha256": "1a91daf8447d962e2a505e435eb463d0535288b629c11554b2c035d58ae797d2"
     },
     {
       "path": "revisao/INVENTARIO_LEGADO.md",
@@ -311,18 +351,18 @@
     },
     {
       "path": "revisao/MODELO_REVISTO.md",
-      "bytes": 10961,
-      "sha256": "10a556ee47df1bb8d51e9101760f34eae554080a4c7a685d1fd5ff4862fdf5e0"
+      "bytes": 10801,
+      "sha256": "2677c76aa00c92769523f6a62adbeb45e0adeb556af8989fab8a7739371a422d"
     },
     {
       "path": "revisao/SEGURANCA_TRANSACOES.md",
-      "bytes": 8363,
-      "sha256": "c9ee15d300833e6028ef85d583dd54a3c5a31e29bdf1500131d3062872e50c26"
+      "bytes": 8790,
+      "sha256": "302eb6dd317f4c7b1f4e96661e8eaec6ce567a92d074ceff869a7777f7a076eb"
     },
     {
       "path": "revisao/TESTES_E_EVIDENCIAS.md",
-      "bytes": 6639,
-      "sha256": "66f3f795553b8b0504d5ac5e6be153a408ff66c431a217f4d9bf3709c6cbe246"
+      "bytes": 6938,
+      "sha256": "3a8156ac4dc10c2c8b35f6e21e97e5bbb4ee669d618aad840d7989b552c3f88f"
     },
     {
       "path": "revisao/lab/.gitignore",
@@ -346,8 +386,13 @@
     },
     {
       "path": "revisao/lab/migration.mjs",
-      "bytes": 3235,
-      "sha256": "c205db9cc57464b9429b9a6d7269028d6631fd328634b85a98f7df90f4d1176d"
+      "bytes": 4032,
+      "sha256": "e4401f42eeead7c2255096d26b3f813735a767c2246778fa69eeb8e012f8b01d"
+    },
+    {
+      "path": "revisao/lab/package-lock.json",
+      "bytes": 30588,
+      "sha256": "7b0a0f9433f98832f59c883dd17a9e5b136323721021d87d7d2d088825a0b153"
     },
     {
       "path": "revisao/lab/package.json",
@@ -366,8 +411,8 @@
     },
     {
       "path": "revisao/lab/run-d1.mjs",
-      "bytes": 4677,
-      "sha256": "2d419841c08bb23dc2d01887ba9811f5df64f1a53c95a91020582b955084c283"
+      "bytes": 4869,
+      "sha256": "c19985c29e3a1f759c4ca40b0817784228765d5d0eee0b44e7eb522285376507"
     },
     {
       "path": "revisao/lab/run-migration.mjs",
@@ -376,8 +421,8 @@
     },
     {
       "path": "revisao/lab/run-sqlite.mjs",
-      "bytes": 1463,
-      "sha256": "87bd2cae7c5d36a7cb07236a8d966101b4f0b506433a0bbfdcb37085c612bc4c"
+      "bytes": 1590,
+      "sha256": "fbb3d94b9b3f8f8250f1a1f20e245c1bad56621994a34da0e236da2967a09aa5"
     },
     {
       "path": "revisao/lab/run-unit.mjs",
@@ -396,8 +441,8 @@
     },
     {
       "path": "revisao/lab/suite.mjs",
-      "bytes": 25919,
-      "sha256": "23650ea288925779e4ea9bd4395df78707219edbb32b89dd52ca0bbdc18a0922"
+      "bytes": 30311,
+      "sha256": "6f6d911ba06026aadec4438b94d4125230be4fe7d338c3412512c401a0564d13"
     },
     {
       "path": "revisao/sql/006_integridade.sql",
