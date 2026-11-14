@@ -72,7 +72,7 @@
  * .wf-mini-lesson; a modalidade é o mesmo tipo semântico, mas outro elemento.
  * Primeiro plano mais escuro sobre badges translúcidos existentes:
  * não mudam fundos, bordas, ações, tokens institucionais nem tema escuro. */
-:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-obrigatoria{color:#095f3a}
-:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-eletiva{color:#185799}
-:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-livre{color:#8e276b}
-:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-chip.wf-chip-info{color:#184f87}
+:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-obrigatoria{color:#095f3a;}
+:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-eletiva{color:#185799;}
+:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-livre{color:#8e276b;}
+:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-chip.wf-chip-info{color:#184f87;}
