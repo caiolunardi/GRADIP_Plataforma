@@ -1,15 +1,44 @@
-# GRADIP — terceira arquitetura independente (14/11/2026)
+# GRADIP — terceira arquitetura de banco de dados
 
-**Status:** proposta documental e laboratório SQLite sintético. **Não implantada; não homologada; nenhum dado institucional, D1 remoto, Worker ou Google Workspace alterado.**
+**Estado da revisão: INCOMPLETA.** Pacote original integralmente publicado, matriz do legado e candidato SQL revisado disponíveis. A execução completa em SQLite, D1 e Worker depende da retomada do ambiente. Consulte o [parecer técnico](PARECER_REVISAO.md).
 
-**Fonte independente:** Sistemas_IPUSP_GoogleScript/main; GRADIP_Plataforma/main (HEAD-base `c337c65addbc0295c8cc09d0a6617023f114c6c7`); método Context/lunaris-dev. **Nenhum material Claude/Grok consultado antes deste checkpoint.**
+| Período | Entrada |
+| --- | --- |
+| Proposta e testes congelados | [Cópia literal do ZIP](historico/pacote-2026-11-14/README.md), [recuperação R0](RECUPERACAO_R0.md) |
+| Confronto original | [Síntese no Git da rodada anterior](R_COMPARATIVO.md), [documento integral](historico/pacote-2026-11-14/R_COMPARATIVO.md), [DDL 005](historico/pacote-2026-11-14/sql/005_hardening_post_comparison.sql) |
+| Revisão atual | [Mudanças pós-confronto](CORRECOES_POS_CONFRONTO.md), [checkpoints](CHECKPOINTS.md), [manifesto](MANIFESTO_ARTEFATOS.md) |
 
-**Desenho:** pessoa central com identificadores/vínculos temporalizados; OIDC verificado no Worker, autorização atual por operação/unidade; núcleo relacional de solicitações, currículos, grade, colação e documentos; auditoria transacional; integrações Drive/Docs/Mail por fila com reconciliação; migração por ondas com linhagem e rollback. Regras vigentes não podem ser inferidas das prévias frontend.
+## Índice A–V
 
-**Prova independente local:** 37 tabelas SQLite STRICT no baseline, 3 tabelas de extensão fictícia e 36/36 testes SQLite sintéticos; **não foi testado em D1**. O pacote local completo possui 28 arquivos A–Q, S–V, SQL, testes e evidências, registrados por SHA256 no manifesto de freeze.
+| Seções | Entrega |
+| --- | --- |
+| A–B — sistemas/planilhas | [Inventário](revisao/INVENTARIO_LEGADO.md) |
+| C — regras | [Matriz de rastreabilidade](MATRIZ_RASTREABILIDADE.md) |
+| D–H — arquitetura, diagramas, modelo físico e dicionário | [Modelo revisado](revisao/MODELO_REVISTO.md), [SQL](revisao/sql/) e [dicionário original](historico/pacote-2026-11-14/H_DICIONARIO.md) |
+| I–K — identidade, transações, auditoria | [Contratos de segurança e unidade de trabalho](revisao/SEGURANCA_TRANSACOES.md) |
+| L–M — Google e migração de dados | [Integração e migração](revisao/GOOGLE_MIGRACAO.md) |
+| N–O — migrations e extensão | [Modelo revisado e evolução](revisao/MODELO_REVISTO.md) |
+| P — opções de infraestrutura e custo | [Comparação e medição](revisao/INFRA_CUSTOS.md) |
+| Q — testes | [Matriz de testes e comandos](revisao/TESTES_E_EVIDENCIAS.md) |
+| R — confronto atual | [Comparativo pós-confronto](revisao/COMPARACAO_ATUALIZADA.md) |
+| S–V — riscos, plano, parecer e continuidade | [Lacunas](LACUNAS_E_EXCECOES.md), [parecer e gates](PARECER_REVISAO.md), [checkpoints](CHECKPOINTS.md) |
 
-**Árvore SHA-256 do pacote independente local congelado (28 arquivos, excluindo manifesto e comparação R):** `88939999cf6686b435404f5401ba4caf210fceeb030b896889c6d21459ede302`.
+## Reprodução
 
-Esta branch registra o checkpoint independente, mas os arquivos de laboratório locais adicionais **ainda não foram sincronizados integralmente com este repositório**. Não confundir checksum de pacote com prova de publicação Git de todos os seus arquivos. Consulte `ARQUITETURA_INDEPENDENTE.md` e `CHECKPOINTS.md` aqui; o pacote transferível é entregue no chat.
+Da raiz do repositório:
 
-**Bloqueadores:** LGPD e jurisdição, ausência de backend/auth real, D1 não executado, algoritmos acadêmicos não portados, fluxo documental externo não transacional, falta de gerenciadores fora do Git e de validação de regras pela USP. Sem autorização adicional não haverá implantação.
+~~~sh
+cd docs/banco-chatgpt
+python -X utf8 ferramentas/verify_original.py --sqlite
+python -X utf8 ferramentas/verify_revision.py
+cd revisao/lab
+python -X utf8 prepare.py plan.json
+node run-unit.mjs
+node run-migration.mjs
+node run-sqlite.mjs plan.json
+npm install --no-package-lock
+node run-d1.mjs --smoke
+node run-d1.mjs plan.json
+~~~
+
+Os testes originais rodam em cópia temporária. SQL da proposta só para ambiente local sintético. O runner D1 usa workerd, módulos oficiais e binding local. O pacote de laboratório é separado do produto. Detalhes de versões, flags e limites em [TESTES_E_EVIDENCIAS.md](revisao/TESTES_E_EVIDENCIAS.md).
