@@ -1,5 +1,14 @@
 # Pendências — GRADIP Plataforma
 
+## F04 — Diagnóstico direto no terminal (13/11/2026)
+
+- [x] Confirmar que a busca por nome de anexo em `reports/p4/artifacts/` retornou zero linhas (caminho/nome não encontrado).
+- [x] Instrumentar teste F04 para imprimir diagnóstico do DOM em `console.error` quando `excess>2`, sem novo CSS especulativo.
+- [ ] Reexecutar somente F04 com `--grep P4-F04 --reporter=list` após atualizar a branch, copiar bloco `P4-F04 DIAGNOSTICO DOM`.
+- [ ] Analisar larguras e `gridTemplateColumns` reais antes de corrigir o elemento responsável pelo overflow.
+- [ ] Revalidar 5/5 fix e 285 casos do browser; P4 draft e Workers institucionais V3 preservados.
+
+
 ## Gate corrente — identificar overflow real antes da terceira correção (13/11/2026)
 
 - [x] Reteste atualizado para `4452c63`: 85/85 Node; 4/5 Playwright direcionados.

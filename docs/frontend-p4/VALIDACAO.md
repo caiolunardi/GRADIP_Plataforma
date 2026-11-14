@@ -1,5 +1,14 @@
 # P4 — Evidências de execução e limites
 
+## Instrumentação F04 — diagnóstico diretamente no PowerShell (13/11/2026)
+
+O responsável executou o comando de busca `Get-ChildItem .\\reports\\p4\\artifacts -Recurse -File -Filter '*auditoria-overflow-320-light*.json'` e recebeu **nenhuma linha**: o caminho/padrão não localizou o anexo de `testInfo.attach`. Isso **não é evidência de inexistência de overflow**. O último teste F04 no Chromium continuou com **317px** de overflow (viewport 320px/light), enquanto RN 85/85 e F01/F02/F03/F05 passaram.
+
+Para eliminar dependência da estrutura interna dos anexos Playwright, o próprio `tests/p4/a11y-fix.spec.mjs` foi instrumentado para imprimir em `console.error` um JSON `P4-F04 DIAGNOSTICO DOM` se `excess>2`, contendo `html/body/app-shell/app-main/content/content-body/aud-screen/aud-columns/aud-main/aud-panel/aud-table-wrap/aud-table/aud-side/topbar/sidebar` com largura e CSS computado, além dos ofensores DOM. O anexo também permanece. **Nenhum CSS adicional foi alterado; o diagnóstico precisa rodar no Windows.**
+
+Próximo comando após `git fetch origin` e `git merge --ff-only origin/feat/p4-homologacao-ux-a11y-20261113`: `npx playwright test -c playwright.p4.config.mjs --grep P4-F04 --reporter=list`. Copiar o bloco `P4-F04 DIAGNOSTICO DOM` do terminal. P4/PR #9 permanecem sem merge/deploy; não executar 285 antes de correção fundamentada.
+
+
 ## P4 — Reteste 4452c63 mantém F04 pendente (13/11/2026)
 
 **Log PowerShell comprovado:** branch atualizada `1d12d2a → 4452c63`; `npm test` **85 PASS / 0 FAIL**; `npm run test:p4:fix` **4 PASS / 1 FAIL**. Passaram F01 (Grade agenda/dark), F02 (Grade semana/modal/light), F03 (Calor/dark) e F05 (Fluxo colaborativo/light). **F04 (Auditoria 320px/light) continua com overflow global de 317 CSS px** (limite 2px). A alteração em `.aud-columns` com `minmax(0,1fr)` e `.aud-side` não resolveu o caso; **hipótese de causa anterior não confirmada**, não repetir tentativa sem diagnóstico. F04 agora gera anexo Playwright `auditoria-overflow-320-light*.json` com os elementos que ultrapassam a viewport, em `reports/p4/artifacts/` no PC do responsável. Esse arquivo **ainda não foi enviado/analisado**.
