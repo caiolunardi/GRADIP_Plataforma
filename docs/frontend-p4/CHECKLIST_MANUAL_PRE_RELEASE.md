@@ -5,7 +5,8 @@
 ## Segurança de execução
 
 - Rodar preferencialmente os **portais locais** de demonstração a partir do checkout homologado, sem login real e sem publicar dados ou executar deploy.
-- Portal aluno: `npm run dev:aluno -- --host 127.0.0.1` (verificar scripts e porta antes de usar); portal servidores: `npm run dev:servidores -- --host 127.0.0.1` (verificar scripts e porta). Alternativamente, usar os portais V3 institucionais **somente para inspeção visual**, entendendo que ainda não contêm a correção P4 até novo deploy aprovado.
+- Abrir **dois PowerShell separados** no checkout P4. No primeiro: `npm run dev:aluno -- --host 127.0.0.1 --port 5187 --strictPort`. No segundo: `npm run dev:servidores -- --host 127.0.0.1 --port 5188 --strictPort`. Acessar respectivamente `http://127.0.0.1:5187` e `http://127.0.0.1:5188`. Scripts verificados em `package.json` da branch P4.
+- Alternativamente, comparar visualmente os portais V3 institucionais **apenas como versão anterior**, pois não contêm a correção P4 até um novo deploy aprovado.
 - Não compartilhar prints/traces com nomes de docentes ou dados acadêmicos sem sanitização. Não usar cadastros reais para testes.
 
 ## Gates manuais obrigatórios
