@@ -1,0 +1,157 @@
+{
+  "sqlite_version": "3.46.1",
+  "python_version": "3.13.5",
+  "baseline_sha256": "64cba553ee24f3ffc1cb2b4ac7b94b1e1b3eec42d5fec6b2ab67392884ba211e",
+  "tests": [
+    {
+      "test": "01 baseline DDL 37 tabelas",
+      "status": "PASS"
+    },
+    {
+      "test": "02 FK pessoa inexistente",
+      "status": "PASS"
+    },
+    {
+      "test": "03 UNIQUE número USP",
+      "status": "PASS"
+    },
+    {
+      "test": "04 CHECK semestre",
+      "status": "PASS"
+    },
+    {
+      "test": "05 bloqueio de inserção sem grant",
+      "status": "PASS"
+    },
+    {
+      "test": "06 gravação gera auditoria + histórico",
+      "status": "PASS"
+    },
+    {
+      "test": "07 controle de versão obrigatório",
+      "status": "PASS"
+    },
+    {
+      "test": "08 update indevido por outro grant",
+      "status": "PASS"
+    },
+    {
+      "test": "09 update autorizado audita status antes/depois",
+      "status": "PASS"
+    },
+    {
+      "test": "10 update stale version não grava",
+      "status": "PASS"
+    },
+    {
+      "test": "11 revogação TOCTOU no instante do UPDATE",
+      "status": "PASS"
+    },
+    {
+      "test": "12 auditoria sem evento em rejeição",
+      "status": "PASS"
+    },
+    {
+      "test": "13 auditoria append-only update",
+      "status": "PASS"
+    },
+    {
+      "test": "14 auditoria append-only delete",
+      "status": "PASS"
+    },
+    {
+      "test": "15 pedido não é apagado",
+      "status": "PASS"
+    },
+    {
+      "test": "16 rollback com trigger de auditoria falhando",
+      "status": "PASS"
+    },
+    {
+      "test": "17 idempotência UNIQUE",
+      "status": "PASS"
+    },
+    {
+      "test": "18 payload diferente detectável",
+      "status": "PASS"
+    },
+    {
+      "test": "19 pasta preservada e vinculada",
+      "status": "PASS"
+    },
+    {
+      "test": "20 fila com idempotência externa UNIQUE",
+      "status": "PASS"
+    },
+    {
+      "test": "21 leasing concorrente condicional",
+      "status": "PASS"
+    },
+    {
+      "test": "22 CHECK grade início < fim",
+      "status": "PASS"
+    },
+    {
+      "test": "23 schema expand dados preservados",
+      "status": "PASS"
+    },
+    {
+      "test": "24 FK existente após migration",
+      "status": "PASS"
+    },
+    {
+      "test": "25 extensão sem alteração das tabelas base",
+      "status": "PASS"
+    },
+    {
+      "test": "26 bloqueia sobreposição de reservas",
+      "status": "PASS"
+    },
+    {
+      "test": "27 auditoria módulo novo",
+      "status": "PASS"
+    },
+    {
+      "test": "28 extensão FK e CHECK",
+      "status": "PASS"
+    },
+    {
+      "test": "29 índices presentes",
+      "status": "PASS"
+    },
+    {
+      "test": "30 plano EXPLAIN sem varredura requests",
+      "status": "PASS"
+    },
+    {
+      "test": "31 transação explícita reverte job em falha",
+      "status": "PASS"
+    },
+    {
+      "test": "32 disputa por mesma versão entre conexões",
+      "status": "PASS"
+    },
+    {
+      "test": "33 migração detecta mesmo source key",
+      "status": "PASS"
+    },
+    {
+      "test": "34 rebuild tabela-folha preserva dados",
+      "status": "PASS"
+    },
+    {
+      "test": "35 integridade FK após rebuild",
+      "status": "PASS"
+    },
+    {
+      "test": "36 linhagem não afetada",
+      "status": "PASS"
+    }
+  ],
+  "summary": {
+    "passed": 36,
+    "failed": 0
+  },
+  "runtime": "SQLite local python sqlite3; NÃO D1 local/remoto",
+  "synthetic": true
+}
