@@ -1,5 +1,20 @@
 # Pendências — GRADIP Plataforma
 
+## P4 — aceites e promoção Git autorizada; publicação pendente (13/11/2026)
+
+- [x] 86/86 Node, 286/286 Playwright/axe, 3/3 builds em `d5465e3`.
+- [x] Rodada manual 1: **aceite agrupado** do responsável, com evidência qualitativa expressa de zoom sem estouro visual.
+- [x] Rodada manual 2: **aceite agrupado** do responsável; testes individuais NVDA/VoiceOver/teclado/toque não descritos, logo não reivindicar prova granular.
+- [x] M10/CFUX-015: **snapshot 2027/1 autorizado conforme declaração do responsável**; documento institucional externo não fornecido.
+- [x] M11: **merge do PR #9 na main autorizado explicitamente** pelo responsável; processar preservando commits e verificando SHA.
+- [ ] Registrar resultado real e SHA do merge em `main`.
+- [ ] **Deploy institucional não autorizado**; requer decisão separada e rollback planejado, usando conta Cloudflare IPUSP correta.
+- [ ] Se exigidos por políticas externas, obter comprovante institucional de divulgação/leituras assistivas por ambiente antes de alegar certificação.
+
+**Histórico abaixo** contém estados intermediários antigos e não representa o gate corrente.
+
+
+
 ## Estado vigente de P4 — gate automatizado verde; apenas gates manuais/governança (14/11/2026)
 
 **IMPORTANTE:** os checklists mais abaixo são históricos de rodadas anteriores e contêm `[ ]` que já foram resolvidos. Para o corte corrente vale **somente este bloco**. Histórico detalhado: `Contexto/rodadas/2026-11-14-023-gate-automatizado-p4-aprovado.md`.
