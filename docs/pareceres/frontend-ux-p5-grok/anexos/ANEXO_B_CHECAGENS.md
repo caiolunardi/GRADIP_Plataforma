@@ -1,0 +1,21 @@
+# Anexo B: checagens executadas pelo revisor
+
+Todas as checagens foram feitas em ambiente Linux isolado, com checkouts descartáveis (`git archive` dos SHAs pinados) e apenas dados sintéticos e inertes. Nenhuma tocou produção, Workers, Apps Script, banco ou dados institucionais. Ferramentas instaladas fora dos repositórios: playwright-core 1.65.0 com Chromium 158.0.8127.18, axe-core 4.11.0 e Node v24.22.1. Horários em UTC-3, em 14/11/2026.
+
+| # | Checagem | Comando / método | Resultado | Rótulo | Limite |
+|---|---|---|---|---|---|
+| 1 | Proveniência Git | `git merge-base`, `git diff --name-status`, `git diff --check`, `git ls-tree` nos dois PRs; API `pulls`, `commits`, `check-runs`, `check-suites`, `actions/runs/jobs`, `branches/protection` | §2.1 do parecer | EXECUTADO PELO REVISOR | A proteção de branch devolveu 403 |
+| 2 | Causa da falha de CI do Context | Anotações dos jobs 132303572392 e 131893833010; logs (404) | Job não iniciado por faturamento da conta | LOG OU ARTEFATO LIDO | Logs indisponíveis porque o job não rodou |
+| 3 | CI-equivalente do Context | Os 4 passos do workflow (`node --check`, `test-portable-context`, `test-templates`, `test-library-memory`) sobre exportação completa de `1bf1b6b` e `f47a6c3` | Os dois cortes deram 92/92 + 3/3 + 7/8 = **102/103**, com a mesma falha preexistente (STATUS e índice de rodada `LUNARIS-ROD-20261113-023`) | EXECUTADO PELO REVISOR | Node 24, enquanto o workflow usa 22 |
+| 4 | Testes Node do GRADIP | `node --test tests/frontend/*.test.mjs` em `git archive d5465e3` | **86/86 PASS**, 0 skip | EXECUTADO PELO REVISOR | Sem `npm install` (não foi necessário); suíte Playwright não executada |
+| 5 | Integridade documental (G07 refeito) | `integridade.py` (Anexo A) | 0 cercas abertas; 0 links relativos quebrados; **8 crases malformadas**; 2 espaços finais; 9 links para branch ou `main`; rodada 026 com linha inicial vazia | EXECUTADO PELO REVISOR | Heurística de crase por linha |
+| 6 | Mapeamento 44/17 | Conferência manual das colunas Grok e ChatGPT da `MATRIZ_CRUZADA_CFUX@61a0515` contra os índices das auditorias | 44/44 e 17/17 atribuídos, sem órfãos | INSPECIONADO | — |
+| 7 | CHK01: `esc`/`safeHtml` por contexto | `run-checks.mjs`, com `escape.js` copiado de `d5465e3` (sha256 conferido igual ao original) e renderizado no Chromium com marcador inerte | Texto e atributo entre aspas (duplas ou simples): sem injeção. Sem aspas: atributo injetado. `href`: `javascript:void(0)` preservado. Nome de atributo aceito. Aninhamento: escape duplo. Seletor CSS: `SyntaxError`, que `CSS.escape` resolve. | EXECUTADO PELO REVISOR | Não testa os sinks reais do produto; prova o contrato documentado |
+| 8 | CHK02: Exemplo B adaptado | Fixtures B1 (wrapper nomeado e focável), B2 (sem `tabindex`), B3 (última coluna cortada), B4 (RTL); axe `scrollable-region-focusable`; Tab e 5× ArrowRight | O Exemplo B passa em B1, B2 e B3 e **falha em B4**. A célula cortada passa despercebida em B3. O axe acusa B2, mas o Chromium 158 foca o scroller mesmo sem `tabindex`. Setas: +200 px (LTR) | EXECUTADO PELO REVISOR | Só Chromium; zoom não testado |
+| 9 | CHK03: Exemplo C adaptado | Diálogo ingênuo (sem trap nem inert) e `<dialog>.showModal()` nativo | O ingênuo **passa** no Exemplo C e Shift+Tab chega ao fundo. No nativo, Tab vai de d2 para a UI do navegador e volta a d1; o fundo nunca é alcançado; Escape fecha e o foco volta ao invocador | EXECUTADO PELO REVISOR | Só Chromium |
+| 10 | CHK04: região viva em contêiner `inert` | CDP `Accessibility.getFullAXTree`, antes e depois de `#app.inert = true` | `role=status` presente antes e **ausente** depois | EXECUTADO PELO REVISOR | Árvore AX, não anúncio de leitor de tela |
+| 11 | CHK05: `contain:layout paint` | Descendente `position:fixed` com e sem `contain` | Sem `contain`: topo a 10 px da viewport. Com `contain`: 210 px (relativo ao wrapper) | EXECUTADO PELO REVISOR | Ilustra o efeito colateral, não reproduz a Auditoria |
+
+Não executados (`NAO_EXECUTADO`): suíte Playwright P4 (286), builds Vite e Wrangler, leitor de tela, zoom real, HTTP contra os betas (fora de escopo) e piloto em segundo produto.
+
+Para reproduzir: instalar `playwright-core@1.65.0`, `axe-core@4.11.0` e o Chromium correspondente num diretório próprio, copiar `src/ui/escape.js` de `d5465e3` como `escape-d5465e3.mjs` e rodar `node run-checks.mjs`.

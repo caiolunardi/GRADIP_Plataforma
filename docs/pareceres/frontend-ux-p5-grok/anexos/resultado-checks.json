@@ -1,0 +1,177 @@
+{
+ "CHK01": {
+  "texto": {
+   "elementoComMarcador": false,
+   "atributoInjetado": false,
+   "href": null,
+   "textoVisivel": "<b data-m=\"MARCADOR-INERTE\">x</b>",
+   "filhosElemento": 0
+  },
+  "atrAspasDuplas": {
+   "elementoComMarcador": false,
+   "atributoInjetado": false,
+   "href": null,
+   "textoVisivel": "x",
+   "filhosElemento": 0
+  },
+  "atrAspasSimples": {
+   "elementoComMarcador": false,
+   "atributoInjetado": false,
+   "href": null,
+   "textoVisivel": "x",
+   "filhosElemento": 0
+  },
+  "atrSemAspas": {
+   "elementoComMarcador": false,
+   "atributoInjetado": true,
+   "href": null,
+   "textoVisivel": "x",
+   "filhosElemento": 0
+  },
+  "hrefEsquema": {
+   "elementoComMarcador": false,
+   "atributoInjetado": false,
+   "href": "javascript:void(0)",
+   "textoVisivel": "link",
+   "filhosElemento": 0
+  },
+  "nomeDeAtributo": {
+   "elementoComMarcador": false,
+   "atributoInjetado": true,
+   "href": null,
+   "textoVisivel": "x",
+   "filhosElemento": 0
+  },
+  "composicaoAninhada": {
+   "elementoComMarcador": false,
+   "atributoInjetado": false,
+   "href": null,
+   "textoVisivel": "<b>confiavel</b>",
+   "filhosElemento": 0
+  },
+  "nomeDeAtributoEsc": true,
+  "seletorCss": "SyntaxError: SyntaxError",
+  "seletorCssComCSSescape": true
+ },
+ "CHK02": {
+  "B1_wrapperNomeadoFocavel": {
+   "passaExemploB": true,
+   "scrollLeftApos": 366,
+   "d": {
+    "scroll": 670,
+    "client": 304
+   },
+   "o": {
+    "html": 320,
+    "body": 304,
+    "viewport": 320
+   },
+   "axe": [],
+   "ultimaCelulaCortada": false,
+   "teclado": {
+    "wrapperRecebeFoco": true,
+    "scrollLeftAposSetas": 200
+   }
+  },
+  "B3_ultimaColunaCortada": {
+   "passaExemploB": true,
+   "scrollLeftApos": 366,
+   "d": {
+    "scroll": 670,
+    "client": 304
+   },
+   "o": {
+    "html": 320,
+    "body": 304,
+    "viewport": 320
+   },
+   "axe": [],
+   "ultimaCelulaCortada": true,
+   "teclado": {
+    "wrapperRecebeFoco": true,
+    "scrollLeftAposSetas": 200
+   }
+  },
+  "B2_semFocoSemConteudoFocavel": {
+   "passaExemploB": true,
+   "scrollLeftApos": 366,
+   "d": {
+    "scroll": 670,
+    "client": 304
+   },
+   "o": {
+    "html": 320,
+    "body": 304,
+    "viewport": 320
+   },
+   "axe": [
+    "scrollable-region-focusable"
+   ],
+   "ultimaCelulaCortada": false,
+   "teclado": {
+    "wrapperRecebeFoco": true,
+    "scrollLeftAposSetas": 200
+   }
+  },
+  "B4_rtl": {
+   "passaExemploB": false,
+   "scrollLeftApos": 0,
+   "d": {
+    "scroll": 670,
+    "client": 304
+   },
+   "o": {
+    "html": 320,
+    "body": 304,
+    "viewport": 320
+   },
+   "axe": [],
+   "ultimaCelulaCortada": false,
+   "teclado": {
+    "wrapperRecebeFoco": true,
+    "scrollLeftAposSetas": 0
+   }
+  }
+ },
+ "CHK03": {
+  "naive_passaExemploC": true,
+  "naive_focoAposShiftTabNoPrimeiro": "fundo2",
+  "naive_fundoInerte": false,
+  "nativo_sequenciaShiftTab": [
+   "BODY",
+   "d2",
+   "d1"
+  ],
+  "nativo_fundoAlcancado": false,
+  "nativo_sequenciaTab": [
+   "d2",
+   "BODY",
+   "d1",
+   "d2"
+  ],
+  "nativo_fechouEsc": true,
+  "nativo_focoRetorno": "ajuda"
+ },
+ "CHK04": {
+  "antesInert": {
+   "presente": true,
+   "ignored": false
+  },
+  "comAppInert": {
+   "presente": false
+  }
+ },
+ "CHK05_contain_none": {
+  "tipTopViewport": 10,
+  "tipVisivelNoTopoDaViewport": true
+ },
+ "CHK05_contain_layout_paint": {
+  "tipTopViewport": 210,
+  "tipVisivelNoTopoDaViewport": false
+ },
+ "ambiente": {
+  "chromium": "158.0.8127.18",
+  "playwrightCore": "1.65.0",
+  "node": "v24.22.1"
+ }
+}

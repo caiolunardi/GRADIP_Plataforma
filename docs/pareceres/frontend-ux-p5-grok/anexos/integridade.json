@@ -1,0 +1,287 @@
+{
+"context:lunaris-dev/v1/proposals/p5-lux-20261113/CANDIDATAS_NORMATIVAS.md": {
+"linhas": 47,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"context:lunaris-dev/v1/proposals/p5-lux-20261113/DECISOES_E_ADOCAO.md": {
+"linhas": 45,
+"cercas": 0,
+"crasesMalformadas": [
+[
+24,
+"``LUX-*`"
+],
+[
+25,
+"``METHOD/RELEASE_GATES`"
+],
+[
+32,
+"``LUX-*`"
+]
+],
+"linhasCraseImpar": [
+24,
+25,
+32
+],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"context:lunaris-dev/v1/proposals/p5-lux-20261113/EXEMPLOS_DE_PROVAS.md": {
+"linhas": 87,
+"cercas": 8,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"context:lunaris-dev/v1/proposals/p5-lux-20261113/FICHA_COMPONENTE.md": {
+"linhas": 60,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"context:lunaris-dev/v1/proposals/p5-lux-20261113/FONTES_E_LIMITES.md": {
+"linhas": 38,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"context:lunaris-dev/v1/proposals/p5-lux-20261113/FRONTEIRAS_DESIGN_SYSTEM.md": {
+"linhas": 40,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"context:lunaris-dev/v1/proposals/p5-lux-20261113/MATRIZ_TESTES_POR_RISCO.md": {
+"linhas": 62,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"context:lunaris-dev/v1/proposals/p5-lux-20261113/README.md": {
+"linhas": 41,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 8,
+"relQuebrados": [],
+"linksBranch": 2,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"context:lunaris-dev/v1/proposals/p5-lux-20261113/RECEITAS.md": {
+"linhas": 198,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 1,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"gradip:Contexto/ATUAL.md": {
+"linhas": 502,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 5,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"gradip:Contexto/DECISOES.md": {
+"linhas": 171,
+"cercas": 0,
+"crasesMalformadas": [
+[
+170,
+"``LUX-*`"
+]
+],
+"linhasCraseImpar": [
+170
+],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 1,
+"espacoFinal": [
+56
+],
+"primeiraLinhaVazia": false
+},
+"gradip:Contexto/HANDOFF_2026-11-13.md": {
+"linhas": 196,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 4,
+"relQuebrados": [],
+"linksBranch": 1,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"gradip:Contexto/PENDENCIAS.md": {
+"linhas": 408,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 1,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"gradip:Contexto/rodadas/2026-11-13-026-maturacao-lux-p5.md": {
+"linhas": 32,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": true
+},
+"gradip:docs/frontend-p5/ANALISE_ADVERSARIAL.md": {
+"linhas": 46,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"gradip:docs/frontend-p5/CONFRONTO_DE_PROVAS.md": {
+"linhas": 40,
+"cercas": 0,
+"crasesMalformadas": [
+[
+22,
+"``main@32edc2e`"
+],
+[
+39,
+"``tests/p4`"
+]
+],
+"linhasCraseImpar": [
+22,
+39
+],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"gradip:docs/frontend-p5/GATES_E_DECISOES.md": {
+"linhas": 37,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"gradip:docs/frontend-p5/MATRIZ_ABC_CFUX.md": {
+"linhas": 57,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 1,
+"espacoFinal": [
+50
+],
+"primeiraLinhaVazia": false
+},
+"gradip:docs/frontend-p5/README.md": {
+"linhas": 35,
+"cercas": 0,
+"crasesMalformadas": [],
+"linhasCraseImpar": [],
+"linksRel": 5,
+"relQuebrados": [],
+"linksBranch": 3,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"gradip:docs/frontend-p5/ROTEIRO_REVISOR.md": {
+"linhas": 35,
+"cercas": 0,
+"crasesMalformadas": [
+[
+34,
+"``P5-G08 PENDENTE`"
+]
+],
+"linhasCraseImpar": [
+34
+],
+"linksRel": 0,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+},
+"gradip:docs/frontend-p5/VALIDACAO.md": {
+"linhas": 49,
+"cercas": 0,
+"crasesMalformadas": [
+[
+18,
+"``main`"
+]
+],
+"linhasCraseImpar": [
+18
+],
+"linksRel": 1,
+"relQuebrados": [],
+"linksBranch": 0,
+"espacoFinal": [],
+"primeiraLinhaVazia": false
+}
+}
