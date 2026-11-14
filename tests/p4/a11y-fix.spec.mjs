@@ -57,7 +57,8 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
     const layout=await page.evaluate(()=>{
      const keys=["html","body",".app-shell",".app-main",".content",".content-body",
       ".aud-screen",".aud-columns",".aud-main",".aud-panel",".aud-table-wrap",
-      ".aud-table",".aud-side",".topbar",".sidebar"];
+      ".aud-table",".aud-side",".topbar",".sidebar",".sidebar-nav",
+      ".nav-section",".skip-link","#toast"];
      const pick=selector=>{
       const el=document.querySelector(selector);
       if(!el)return {selector,missing:true};
@@ -69,8 +70,32 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
      };
      return keys.map(pick);
     });
+    // Diferencial: esconder temporariamente um subsistema de cada vez
+    // revela quem realmente contribui para html.scrollWidth. Os elementos
+    // continuam intactos após a medição (try/finally), sem relaxar o gate.
+    const isolation=await page.evaluate(()=>{
+     const root=document.documentElement,baseline=root.scrollWidth;
+     const selectors=[".sidebar-nav",".nav-section",".sidebar",".topbar",
+      ".content-body",".aud-screen",".aud-table-wrap",".aud-table",
+      ".aud-side",".skip-link","#toast",".footer"];
+     const probes=selectors.map(selector=>{
+      const nodes=[...document.querySelectorAll(selector)];
+      if(!nodes.length)return {selector,present:false};
+      const saved=nodes.map(el=>el.style.cssText);
+      let width;
+      try{
+       for(const el of nodes)el.style.setProperty("display","none","important");
+       width=root.scrollWidth;
+      }finally{
+       nodes.forEach((el,i)=>{el.style.cssText=saved[i];});
+      }
+      return {selector,count:nodes.length,rootWidthWithout:width,
+       reduction:baseline-width};
+     });
+     return {baseline,restoredRootWidth:root.scrollWidth,probes};
+    });
     const diagnostic={viewport:`${width}px/${theme}`,measurements:d,
-     excess,layout,offenders};
+     excess,layout,isolation,offenders};
     console.error("P4-F04 DIAGNOSTICO DOM (copiar este bloco):\n"
      +JSON.stringify(diagnostic,null,2));
     await testInfo.attach(`auditoria-overflow-${width}-${theme}.json`,{
