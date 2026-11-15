@@ -1,14 +1,14 @@
+@layer componentes{
 /* P2 — componentes sem alterar a identidade visual GRADIP nem tokens globais. */
 .visually-hidden{
  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
  margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
  white-space:nowrap!important;border:0!important;
 }
-.tab-panels>.tab-panel[hidden]{display:none!important}
 .tab-panels>.tab-panel{min-width:0}
 .tabs [role="tab"][tabindex="-1"]{outline-offset:3px}
 .field-error{color:var(--gradip-danger);font-weight:700;line-height:1.45}
-.field [aria-invalid="true"]{border-color:var(--gradip-danger)!important;box-shadow:0 0 0 1px var(--gradip-danger)}
+/* Borda de campo inválido: ver estados.css (precisa vencer as bordas da V3). */
 .field-check{gap:6px}
 .table-scroll:focus-visible,.wf-table-scroll:focus-visible,.aud-table-wrap:focus-visible{
  outline:3px solid var(--gradip-focus);outline-offset:2px;
@@ -19,20 +19,17 @@
 .modal-backdrop{overscroll-behavior:contain}
 .gp-calor-n3{background:#2563eb;color:#fff} /* contraste > 4.5:1 para texto pequeno */
 [data-theme="dark"] .gp-calor-n3{background:#286db4;color:#fff}
-/* Mantém ocultação nativa de estados, mesmo onde CSS legado define display. */
-[hidden]{display:none!important}
 
 /* Fonte de dados do beta: não ocultar o chip quando a barra cabe em duas linhas. */
 @media(max-width:790px){
  .top-actions .chip-test{display:inline-flex;flex:0 1 auto;white-space:normal;text-align:center}
 }
-.wf-field [aria-invalid="true"]{border:2px solid var(--gradip-danger)!important}
 .wf-field .field-error{display:block}
-.wf-field .field-error[hidden]{display:none!important}
 .empty-state{margin:0;line-height:1.55;color:var(--gradip-text)}
 
 /* Live region sempre montada: vazia fica fora da tela, não display:none. */
 .toast[data-empty="true"]{
  position:absolute;left:-9999px;bottom:auto;top:auto;width:1px;height:1px;
  margin:0;padding:0;border:0;box-shadow:none;overflow:hidden;transform:none;pointer-events:none;
+}
 }

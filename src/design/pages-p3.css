@@ -1,10 +1,10 @@
+@layer paginas{
 /* P3 — ajustes de páginas, sem mudar tokens globais ou algoritmo da Grade. */
 .filter-status{font-size:12px;color:var(--gradip-text-muted);margin:10px 0 0}
 .filter-hint{font-size:12px;line-height:1.5;color:var(--gradip-text-muted);margin:10px 0}
 .filter-disabled{opacity:.78}
 .filter-disabled select{cursor:not-allowed}
 .filter-empty{margin:12px 0 0}
-.filter-empty[hidden]{display:none!important}
 .filter-scope{min-width:0}
 /* Texto da agenda deve ser lido integralmente com espaçamento ampliado. */
 .gp-preview .gp-agenda-dia .gp-aula{height:auto;min-height:100px;overflow:visible}
@@ -27,4 +27,5 @@
 @media(max-width:530px){
  .gp-preview .gp-agenda-dia .gp-aula-head{flex-wrap:wrap}
  .gp-preview .gp-intro h2{overflow-wrap:anywhere}
+}
 }

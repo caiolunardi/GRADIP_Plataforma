@@ -1,3 +1,4 @@
+@layer ajustes{
 /*
  * P6 · Conteúdo e hierarquia (15/11/2026).
  * 1) Preferências de exibição num menu nativo (<details>) no cabeçalho.
@@ -97,4 +98,5 @@
 }
 @media(max-width:790px){
  .app-shell[data-design-system="v3"] :is(.gp-intro,.wf-head,.aud-head){padding:0 0 var(--v3-s1)}
+}
 }

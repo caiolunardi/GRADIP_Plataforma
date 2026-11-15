@@ -1,3 +1,4 @@
+@layer v3{
 /*
  * P3.5 · Arquétipos de tela. A linguagem é compartilhada,
  * mas grades, dados, formulários e auditoria seguem tarefas diferentes.
@@ -145,4 +146,5 @@
  .app-shell[data-design-system="v3"] :is(.gp-aula,.wf-button,.wf-steps a){
   animation:none;transition:none;transform:none
  }
+}
 }

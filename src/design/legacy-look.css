@@ -1,3 +1,4 @@
+@layer base{
 /* GRADIP V1.4 — aproximação visual dos Apps Script existentes.
    Base: docs/UX_DESIGN_SYSTEM.md + shared/GradipTema.html.
    Este arquivo é carregado UMA vez, depois de styles.css.
@@ -98,9 +99,6 @@
   height: 42px;
   object-fit: contain;
 }
-.logo-dark { display: none !important; }
-[data-theme="dark"] .logo-dark { display: block !important; }
-[data-theme="dark"] .logo-light { display: none !important; }
 .institution-bar { height: 6px; }
 
 /* Componentes: raios e abas semelhantes aos dos gerenciadores GAS */
@@ -180,4 +178,5 @@ th { background: var(--gradip-surface-2); }
 @media (prefers-reduced-motion: reduce) {
   .nav-item { transition: none; }
   .nav-item:hover { transform: none; }
+}
 }

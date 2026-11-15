@@ -1,3 +1,4 @@
+@layer ajustes{
 /*
  * GRADIP P4 — remediação pontual por evidência Playwright + axe.
  * Versão inicial de teste: 80/80 Node, 3/3 Vite, 13/13 smoke;
@@ -76,3 +77,4 @@
 :root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-eletiva{color:#185799;}
 :root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-livre{color:#8e276b;}
 :root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-chip.wf-chip-info{color:#184f87;}
+}

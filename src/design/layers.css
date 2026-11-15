@@ -1,0 +1,18 @@
+/*
+ * Ordem da cascata GRADIP (CFUX-036, 15/11/2026).
+ * Cada folha declara a sua camada; a ordem abaixo decide quem prevalece,
+ * independentemente da especificidade dos seletores. Camadas posteriores
+ * vencem as anteriores. Para !important a ordem se inverte (regra do CSS):
+ * por isso !important fica reservado a [hidden], texto só para leitor de tela
+ * (.visually-hidden), movimento reduzido e um caso de animação da Grade.
+ *
+ *  tema        legacy-theme.css — tokens --gradip-* claro/escuro
+ *  base        styles.css, legacy-look.css — layout e elementos comuns
+ *  modulos     grade, fluxo, auditoria, menu por categorias (prefixos gp-, wf-, aud-)
+ *  componentes components-p2.css — estados de foco, erro, abas, toast
+ *  paginas     pages-p3.css — filtros e leitura por página
+ *  v3          v3-tokens/shell/components/pages — Design System V3 (opt-in data-design-system="v3")
+ *  ajustes     v3-conteudo-p6.css, a11y-p4.css — correções pontuais rastreáveis
+ *  estados     estados.css — [hidden], logos por tema, tela de escolha
+ */
+@layer tema, base, modulos, componentes, paginas, v3, ajustes, estados;

@@ -1,3 +1,4 @@
+@layer modulos{
 /* Categorias recolhíveis do Portal dos Servidores; Portal do Aluno não é alterado. */
 .app-shell[data-audience="servidor"] .sidebar-nav{gap:9px}
 .app-shell[data-audience="servidor"] .nav-section{display:block;min-width:0;width:100%;border:1px solid transparent;border-radius:11px}
@@ -14,7 +15,7 @@
 .app-shell[data-audience="servidor"] .nav-section-chevron{display:grid;place-items:center;color:var(--gradip-text-muted);transform:rotate(-90deg);transition:transform .17s ease}
 .app-shell[data-audience="servidor"] .nav-section[open]>.nav-section-trigger .nav-section-chevron{transform:rotate(0deg)}
 .app-shell[data-audience="servidor"] .nav-section-items{display:grid;gap:3px;padding:0 6px 7px 12px;border-left:2px solid var(--gradip-border);margin:0 0 4px 23px}
-.app-shell[data-audience="servidor"] .nav-section-items .nav-item{min-height:40px;font-size:12px;padding:6px 8px;gap:8px}
+/* Itens do submenu: ver v3-shell.css (precisam vencer .nav-item da V3). */
 .app-shell[data-audience="servidor"] .nav-section-items .nav-icon,.app-shell[data-audience="servidor"] .nav-section-items .nav-item.active .nav-icon{flex:0 0 26px;width:26px;height:26px}
 .app-shell[data-audience="servidor"] .nav-section:not([open]) .nav-section-items{display:none}
 /* Em Abas: categorias na horizontal, links abaixo da escolhida; sem popup recortado. */
@@ -28,3 +29,4 @@
  .app-shell[data-audience="servidor"] .nav-section-items .nav-item{white-space:normal}
 }
 @media(prefers-reduced-motion:reduce){.app-shell[data-audience="servidor"] .nav-section-chevron{transition:none}}
+}

@@ -1,3 +1,4 @@
+@layer v3{
 /*
  * P3.5 · componentes e estados GRADIP V3.
  * Estilo separado da semântica e handlers P1–P3 (Dialog, Tabs, Field, Toast etc).
@@ -258,4 +259,5 @@
  .app-shell[data-design-system="v3"] .content{max-width:none;padding:0}
  .app-shell[data-design-system="v3"] .panel,
  .app-shell[data-design-system="v3"] .metric{box-shadow:none}
+}
 }

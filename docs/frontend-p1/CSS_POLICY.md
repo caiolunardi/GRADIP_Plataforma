@@ -1,5 +1,7 @@
 # Limites de CSS, tokens e identidade GRADIP na P1
 
+> **Atualização 15/11/2026 (P6b):** a ordem da cascata agora é explícita por `@layer` (`src/design/layers.css`). Ver [`docs/frontend-p6/CASCATA_CSS.md`](../frontend-p6/CASCATA_CSS.md). A lista de importação abaixo é histórica.
+
 O design system específico do produto é `Sistemas_IPUSP_GoogleScript/docs/UX_DESIGN_SYSTEM.md`; a norma LUX universal exige qualidade, não define a identidade estética da USP/IPUSP. A P1 **não alterou nenhuma folha CSS**. Reorganizar cascata sem baseline de screenshots introduziria risco desproporcional em 2 portais.
 
 ## Ordem atual de importação, mantida

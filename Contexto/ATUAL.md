@@ -4,6 +4,8 @@
 
 Branch `feat/p6-conteudo-hierarquia-20261115`, PR em rascunho, **sem merge e sem deploy**. Revisão da V3 contra a LUX: telas falando do protótipo em vez da tarefa, cabeçalho carregado e títulos concorrentes. Mudanças só de apresentação e texto, descritas em `docs/frontend-p6/README.md`. Gate desta rodada: Node, três builds e a bateria Playwright/axe (agora 290 casos, com 4 novos `@p6`), executados em contêiner Linux com Chromium local; o resultado fica na descrição do PR. Próximo passo combinado com o responsável: PR B de consolidação da cascata CSS (CFUX-036), sem mudança visual. Workers Cloudflare intocados.
 
+**P6b (PR B, empilhado sobre o PR da P6):** branch `feat/p6b-cascata-css-20261115`, cascata em 8 camadas `@layer`, `!important` de 37 para 16, estados globais em `estados.css`; sem mudança visual comprovada por comparação pixel a pixel e de estilos computados. Detalhes em `docs/frontend-p6/CASCATA_CSS.md`. Prefixo de opt-in da V3 mantido (decisão pendente do responsável).
+
 
 ## P4 — CONCLUÍDA E INTEGRADA À MAIN (13/11/2026 23h08, São Paulo)
 

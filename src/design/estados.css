@@ -1,0 +1,20 @@
+/*
+ * Estados globais, na última camada: vencem por ordem de camada, sem
+ * disputar especificidade. Antes estavam duplicados em styles.css,
+ * legacy-look.css, legacy-theme.css, components-p2.css e pages-p3.css.
+ */
+@layer estados{
+/* Ocultação nativa: !important é intencional (vale contra qualquer display
+ * declarado em componentes, como recomenda o HTML para [hidden]). */
+[hidden]{display:none!important}
+/* Logos oficiais: variante por tema, sem filtros de inversão. */
+.logo-dark{display:none}
+[data-theme="dark"] .logo-light{display:none}
+[data-theme="dark"] .logo-dark{display:block}
+/* Campo inválido: a borda de erro vence a borda de qualquer componente.
+ * Antes dependia de !important em components-p2.css. */
+.field [aria-invalid="true"]{border-color:var(--gradip-danger);box-shadow:0 0 0 1px var(--gradip-danger)}
+.wf-field [aria-invalid="true"]{border:2px solid var(--gradip-danger)}
+/* Tela de escolha de público (laboratório) não tem menu lateral. */
+.app-shell[data-audience="escolha"] .sidebar{display:none}
+}

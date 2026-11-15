@@ -1,3 +1,4 @@
+@layer v3{
 /*
  * P3.5 · Design System V3 — shell institucional
  * Atributo opt-in: data-design-system=v3. Não substitui roteamento/nav/tema.
@@ -172,6 +173,10 @@
 .app-shell[data-design-system="v3"][data-audience="servidor"] .nav-section-total{
  background:var(--v3-paper);border-color:var(--v3-outline)
 }
+/* Itens do submenu por categoria dos servidores: mais compactos que o
+ * .nav-item principal. Movido de sidebar-categorias.css (camada modulos) para
+ * cá porque, com @layer, só vence a regra da V3 se estiver nesta camada. */
+.app-shell[data-audience="servidor"] .nav-section-items .nav-item{min-height:40px;font-size:12px;padding:6px 8px;gap:8px}
 @media(max-width:1170px){
  .app-shell[data-design-system="v3"]{--v3-rail-width:232px;--v3-layout-pad:clamp(16px,2.5vw,32px)}
  .app-shell[data-design-system="v3"] .institution-title strong{font-size:13px}
@@ -211,4 +216,5 @@
 }
 @media(prefers-reduced-motion:reduce){
  .app-shell[data-design-system="v3"] .nav-item{transition:none}
+}
 }

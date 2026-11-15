@@ -1,3 +1,4 @@
+@layer tema{
 /* Fonte: Sistemas_IPUSP_GoogleScript/shared/GradipTema.html — tokens originais (tema comum). */
 
 :root {
@@ -132,18 +133,6 @@ a:hover {
   outline-color: var(--gradip-focus);
 }
 
-.gradip-logo-dark {
-  display: none !important;
-}
-
-:root[data-theme="dark"] .gradip-logo-light {
-  display: none !important;
-}
-
-:root[data-theme="dark"] .gradip-logo-dark {
-  display: block !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   :root *,
   :root *::before,
@@ -154,4 +143,4 @@ a:hover {
     animation-iteration-count: 1 !important;
   }
 }
-
+}

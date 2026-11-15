@@ -1,3 +1,4 @@
+@layer base{
 /* Shell e componentes visuais compartilhados da GRADIP Plataforma.
    Tokens e comportamento de tema: design/legacy-theme.css e .js (origem: legado).
    Nenhum estilo específico exige uma cópia de header, sidebar ou tema por gerenciador. */
@@ -8,7 +9,6 @@ button,input,select,textarea{font:inherit}
 button,a{touch-action:manipulation}
 button{cursor:pointer}
 a{color:var(--gradip-link)}
-[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--gradip-focus);outline-offset:3px}
 h1,h2,h3{line-height:1.3}
 h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;margin:0 0 6px}
@@ -40,9 +40,6 @@ small{font-size:12px}
 .institution{display:flex;align-items:center;gap:16px;min-width:0}
 .institution-logo{display:block;width:124px;flex:0 0 124px}
 .institution-logo img{width:100%;max-height:52px;object-fit:contain;object-position:left;display:block}
-.logo-dark{display:none!important}
-[data-theme="dark"] .logo-light{display:none!important}
-[data-theme="dark"] .logo-dark{display:block!important}
 .institution-title{border-left:1px solid var(--gradip-border);padding-left:15px;display:grid;gap:3px}
 .institution-title strong{font-size:12px;color:var(--gradip-text);letter-spacing:.035em}
 .institution-title small{font-size:11px;color:var(--gradip-text-muted)}
@@ -217,7 +214,6 @@ tr:hover td{background:var(--gradip-surface-2)}
 
 /* V1.3: públicos separados; componentes e tema únicos. */
 .app-shell[data-audience="escolha"]{grid-template-columns:minmax(0,1fr)}
-.app-shell[data-audience="escolha"] .sidebar{display:none!important}
 .role-switch{font-size:12px;color:var(--gradip-link);font-weight:700;text-decoration:none;padding:8px}
 .role-switch:hover{text-decoration:underline}
 .audience-intro{max-width:750px;margin:0 0 25px}
@@ -231,3 +227,4 @@ tr:hover td{background:var(--gradip-surface-2)}
 .audience-card>span:nth-last-child(2){font-size:14px;color:var(--gradip-text-muted)}
 .audience-card strong{display:flex;align-items:center;gap:8px;margin-top:auto;color:var(--gradip-link);font-size:13px}
 @media(max-width:700px){.audience-grid{grid-template-columns:1fr}.audience-card{min-height:200px}}
+}

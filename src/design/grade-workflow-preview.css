@@ -1,3 +1,4 @@
+@layer modulos{
 /* GRADIP — Fluxo da Grade / teaser departamental V2.0.
  * Estilos isolados, sem interferir nos gerenciadores ou na grade pública.
  * Compartilha tokens do tema institucional (claro/escuro).
@@ -110,7 +111,7 @@
 .wf-checks p.pending{color:#a76c0b;background:rgba(205,149,29,.08)}
 [data-theme="dark"] .wf-checks p.ok{color:#89e7b5}
 [data-theme="dark"] .wf-checks p.pending{color:#ffe09c}
-.wf-dept-selector{border:0!important;padding:4px 0!important;box-shadow:none!important;background:transparent!important;color:var(--gradip-link)!important;justify-content:flex-start;text-align:left;min-height:24px}
+.wf-dept-selector{border:0;padding:4px 0;box-shadow:none;background:transparent;color:var(--gradip-link);justify-content:flex-start;text-align:left;min-height:24px}
 .wf-chain{display:flex;gap:8px;align-items:center;justify-content:space-around;flex-wrap:wrap}
 .wf-chain span{border:1px solid var(--gradip-border-strong);background:var(--gradip-surface-2);border-radius:8px;padding:10px 13px;font-size:12px;font-weight:800}
 .wf-chain i{font-style:normal;color:var(--gradip-link);font-weight:900}
@@ -122,3 +123,4 @@
 @media(max-width:1020px){.wf-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.wf-columns,.wf-doc-layout,.wf-review-layout{grid-template-columns:1fr}.wf-review-layout>.wf-sidecol:last-child{grid-column:auto;grid-template-columns:1fr}.wf-doc-layout>.wf-sidecol{grid-row:1}.wf-sidecol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.wf-page{gap:13px}.wf-head{padding:16px}.wf-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wf-steps a{padding:10px}.wf-summary{gap:8px}.wf-stat{padding:12px}.wf-stat strong{font-size:24px}.wf-card{padding:13px}.wf-sidecol{grid-template-columns:1fr}.wf-fields,.wf-review-details,.wf-dept-detail{grid-template-columns:1fr}.wf-toolbar{display:grid}.wf-search-label input{width:100%}.wf-actions{display:grid;grid-template-columns:1fr}.wf-actions>*{width:100%}.wf-chain{gap:4px}.wf-chain span{font-size:10px;padding:8px}.wf-mini-grid{grid-template-columns:40px repeat(5,minmax(0,1fr))}.wf-mini-time{font-size:9px}.wf-mini-lesson{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.wf-page .wf-button,.wf-page .wf-step-link,.wf-page .wf-stat,.wf-page .wf-steps a{transition:none}.wf-page :is(.wf-button,.wf-step-link,.wf-stat,.wf-steps a):hover{transform:none}}
+}

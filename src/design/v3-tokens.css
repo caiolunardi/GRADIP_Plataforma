@@ -1,3 +1,4 @@
+@layer v3{
 /*
  * GRADIP Design System V3 — CLAREZA INSTITUCIONAL
  * Identidade visual local. Preserva --gradip-* provenientes do legado.
@@ -37,4 +38,5 @@
 :root[data-theme="dark"]{
  --v3-shadow-rest:0 0 0 1px rgba(255,255,255,.015);
  --v3-shadow-raised:0 12px 28px rgba(0,0,0,.18);
+}
 }
