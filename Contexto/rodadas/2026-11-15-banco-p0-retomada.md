@@ -1,0 +1,28 @@
+# Banco GRADIP — auditoria P0 e ponto de retomada
+
+**Data** · 15/11/2026  
+**Estado** · P0 em revisão. Arquitetura consolidada pendente de escolha.
+
+## Fluxo de trabalho
+
+O ChatGPT prepara o mandato com escopo, versão de partida, testes e critérios de aceite. O Claude implementa e entrega PR em rascunho com SHA, resultados e evidências. O ChatGPT audita o commit entregue e reexecuta os testes determinantes. O responsável decide as regras acadêmicas e dá o aceite de integração, conforme a D-015. Mudanças de código ou esquema escritas pelo auditor recebem revisão de outro revisor. [Decisões de governança](https://github.com/caiolunardi/GRADIP_Plataforma/blob/main/Contexto/DECISOES.md)
+
+Por solicitação do responsável, a atualização de `Contexto/` faz parte da entrega de cada etapa do banco. Use `ATUAL.md` para a situação vigente, `DECISOES.md` para decisões aceitas e `rodadas/` para histórico e evidências. Em cada etapa, registre:
+
+- O escopo executado, as decisões com justificativa e os pontos que ainda aguardam aceite.
+- O que mudou no esquema, nas migrations, nos contratos ou nas integrações, com links para PR e SHA.
+- Os testes que rodaram, o ambiente, os resultados e os links para as evidências do autor e da revisão independente.
+- As pendências, seu efeito na etapa seguinte e a próxima ação com responsável e commit de partida.
+
+## Estado desta rodada
+
+- A P0 avaliou a proposta Claude no commit `0bfa1b9b94eedaefad32e6d943ce6a7be37fd7b9`. O parecer independente está no PR #15, no commit `2cee1c858cc61d8bc0f52f6ab17bae88b6066114`. O veredito desta rodada foi **P0 não aprovado**. [Proposta #13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13) · [Parecer P0](https://github.com/caiolunardi/GRADIP_Plataforma/blob/2cee1c858cc61d8bc0f52f6ab17bae88b6066114/docs/auditorias/banco-claude-p0-20261115/PARECER_P0.md)
+- **B-01 · Claude.** Corrigir o contrato de escrita no PR #13 para validar a concessão vigente dentro da transação. Entregar teste sintético que confirme a recusa após revogação e a preservação do estado, do histórico e das tarefas de sucesso.
+- **B-02 · ChatGPT.** Reexecutar de forma independente `node --no-warnings docs/banco/ferramentas/ddl.mjs conferir` e `node --no-warnings docs/banco/ferramentas/ddl.mjs dicionario --conferir`, primeiro em `0bfa1b9` e depois no commit corrigido. Registrar versões, saídas e códigos de retorno. [Evidências da P0](https://github.com/caiolunardi/GRADIP_Plataforma/blob/2cee1c858cc61d8bc0f52f6ab17bae88b6066114/docs/auditorias/banco-claude-p0-20261115/EVIDENCIAS_P0.md)
+- Os comparativos anteriores do Grok e do GPT usaram o Claude parcial `4b9227b`. O Grok observou o mesmo problema de revogação no D1 local nessa versão. A condição SQL auditada permaneceu igual no commit final. Para decidir a base, confrontar os três commits de entrega com os mesmos casos, incluindo autorização, rollback, idempotência, evolução do esquema e fidelidade ao legado. [Grok #1](https://github.com/caiolunardi/GRADIP_Plataforma/pull/1) · [GPT #11](https://github.com/caiolunardi/GRADIP_Plataforma/pull/11)
+
+## Próxima ação
+
+Preparar o mandato de correção do B-01 para o Claude. Fazer a primeira reexecução do B-02 em paralelo, com dados sintéticos. Registrar a correção, a reauditoria e o confronto antes do aceite da arquitetura pelo responsável.
+
+O requisito do responsável é permitir novos apps com tabelas e relações próprias. O cronograma P0–P6, o ensaio de extensão com Ofícios e o Trancamento Total como piloto de escrita são referências de planejamento. A escolha do esquema, a ordem dos módulos e as datas continuam em decisão. [Plano de implementação](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0bfa1b9b94eedaefad32e6d943ce6a7be37fd7b9/docs/banco/PLANO_IMPLEMENTACAO.md)
