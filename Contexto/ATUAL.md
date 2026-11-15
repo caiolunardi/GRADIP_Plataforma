@@ -1,10 +1,10 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — reauditoria P0 da entrega do PR #13 (15/11/2026)
+## Banco — reauditoria da Rodada 028 (15/11/2026)
 
-**B-02 encerrado** para `0bfa1b9` e `a5e58d5`. Os dois comandos passaram em ambos os checkouts limpos, com 30 e 43 verificações. A guarda transacional de revogação foi confirmada em SQLite com dados fictícios.
+**B-01 e B-02 encerrados no PR #13, SHA `fb9d607`.** A guarda e a classificação passaram a usar o mesmo instante capturado no banco. A reexecução independente confirmou 51 verificações, 15 planos com índice e código `0` nos dois comandos, em SQLite em memória com dados fictícios.
 
-**P0 pendente de aceite.** O B-01 ainda exige que a vigência da atribuição e da sessão seja avaliada no instante da decisão de escrita. O [Mandato 02](rodadas/2026-11-15-banco-p0-mandato-02-vigencia.md) detalha o ajuste e os testes que o Claude deve entregar no PR #13. A arquitetura consolidada permanece em decisão. [Reauditoria](../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_P0.md) · [Retomada](rodadas/2026-11-15-banco-p0-retomada.md)
+**Próxima etapa da P0.** Confrontar Claude `fb9d607` (#13), Grok `1e6297b` (#1) e GPT `c0b6e15` (#11) antes da escolha da arquitetura-base. A prova em D1 integra o P1. [Reauditoria](../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_MANDATO_02.md) · [Retomada](rodadas/2026-11-15-banco-p0-retomada.md)
 
 ## P4 — CONCLUÍDA E INTEGRADA À MAIN (13/11/2026 23h08, São Paulo)
 

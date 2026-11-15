@@ -1,7 +1,7 @@
 # Banco GRADIP — auditoria P0 e ponto de retomada
 
 **Data** · 15/11/2026  
-**Estado** · B-02 encerrado para a base e a entrega. P0 pendente de aceite pelo requisito temporal do B-01.
+**Estado** · B-01 e B-02 encerrados na entrega Claude `fb9d607`. A P0 entra no confronto comparativo.
 
 ## Fluxo de trabalho
 
@@ -14,7 +14,12 @@ Por solicitação do responsável, a atualização de `Contexto/` faz parte da e
 - Os testes que rodaram, o ambiente, os resultados e os links para as evidências do autor e da revisão independente.
 - As pendências, seu efeito na etapa seguinte e a próxima ação com responsável e commit de partida.
 
-## Reauditoria da Rodada 027
+## Reauditoria da Rodada 028
+
+- **B-01 encerrado.** A hora do banco é capturada na unidade de trabalho e usada pela guarda, pela classificação e pela recusa. Os cenários de vigência, controle positivo e rollback passaram no checker. [Parecer técnico](../../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_MANDATO_02.md) · [Entrega do Claude](https://github.com/caiolunardi/GRADIP_Plataforma/blob/fb9d6077b6e125e7a6c6544e8e51586762b07a1e/Contexto/rodadas/2026-11-15-028-banco-p0-vigencia-relogio.md)
+- **B-02 encerrado em `fb9d607`.** Os dois comandos retornaram `0` no checkout verificado, com 51 verificações e 15 planos com índice. [Logs integrais](../../docs/auditorias/banco-claude-p0-20261115/REEXECUCAO_B02_fb9d607.md)
+
+## Histórico da reauditoria da Rodada 027
 
 - **B-02 concluído para os SHAs auditados.** Os dois comandos passaram em `0bfa1b9` e `a5e58d5`, com 30 e 43 verificações. [Logs integrais](../../docs/auditorias/banco-claude-p0-20261115/REEXECUCAO_B02.md)
 - **B-01.** A guarda já recusa a revogação confirmada antes da escrita. O fim da concessão e a expiração da sessão ainda usam a hora capturada antes do batch. A correção da vigência no instante da escrita é o bloqueante residual. [Reauditoria](../../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_P0.md) · [Entrega Claude](https://github.com/caiolunardi/GRADIP_Plataforma/blob/a5e58d5be18ac70da8ee4932db9111c616e8f7d8/Contexto/rodadas/2026-11-15-027-banco-p0-b01-corrigido.md)
@@ -28,6 +33,6 @@ Por solicitação do responsável, a atualização de `Contexto/` faz parte da e
 
 ## Próxima ação
 
-Encaminhar o [Mandato 02](./2026-11-15-banco-p0-mandato-02-vigencia.md) ao Claude para ajustar a vigência temporal no PR #13, a partir de `a5e58d5`. O auditor confere a correção e reexecuta a ferramenta no novo SHA. Os casos comuns das três propostas podem ser preparados enquanto esse ajuste segue. O confronto antecede a escolha da base e o aceite do responsável. [Critérios para o próximo aceite](../../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_P0.md#condições-para-o-próximo-aceite)
+Avaliar as três propostas com os mesmos casos de autorização, rollback, idempotência, evolução de esquema, extensão por módulo e fidelidade ao legado. Fixar Claude [#13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13) em `fb9d6077b6e125e7a6c6544e8e51586762b07a1e`, Grok [#1](https://github.com/caiolunardi/GRADIP_Plataforma/pull/1) em `1e6297bf4290071979ab0407c38d3e238af6b0c3` e GPT [#11](https://github.com/caiolunardi/GRADIP_Plataforma/pull/11) em `c0b6e15a73be93c2c6cd3917c0bea8ad70a1f374`. Levar a recomendação de arquitetura ao responsável antes do P1.
 
 O requisito do responsável é permitir novos apps com tabelas e relações próprias. O cronograma P0–P6, o ensaio de extensão com Ofícios e o Trancamento Total como piloto de escrita são referências de planejamento. A escolha do esquema, a ordem dos módulos e as datas continuam em decisão. [Plano de implementação](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0bfa1b9b94eedaefad32e6d943ce6a7be37fd7b9/docs/banco/PLANO_IMPLEMENTACAO.md)

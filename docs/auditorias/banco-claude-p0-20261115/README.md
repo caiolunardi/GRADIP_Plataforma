@@ -1,8 +1,13 @@
 # GRADIP — auditoria independente P0 do banco proposto por Claude
 
-**Estado após reauditoria de 15/11/2026.** B-02 encerrado para `0bfa1b9` e `a5e58d5`. A revogação transacional foi confirmada em SQLite sintético. A P0 aguarda o ajuste da vigência temporal da concessão e da sessão no momento da escrita. [PR #13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13)
+**Estado após o Mandato 02.** B-01 e B-02 encerrados para `fb9d607`. A proposta Claude está apta ao confronto comparativo em P0. [PR #13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13)
 
-## Reauditoria da Rodada 027
+## Reauditoria da Rodada 028
+
+- [REAUDITORIA_MANDATO_02.md](REAUDITORIA_MANDATO_02.md) registra o parecer técnico e o confronto que vem a seguir.
+- [REEXECUCAO_B02_fb9d607.md](REEXECUCAO_B02_fb9d607.md) registra os comandos, os hashes e as saídas integrais da verificação em `fb9d607`.
+
+## Histórico da reauditoria da Rodada 027
 
 - [REAUDITORIA_P0.md](REAUDITORIA_P0.md) registra o parecer, o achado residual e as condições do próximo aceite.
 - [REEXECUCAO_B02.md](REEXECUCAO_B02.md) contém os comandos, os SHAs, os hashes e os logs integrais dos dois checkouts.
