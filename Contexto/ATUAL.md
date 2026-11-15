@@ -4,7 +4,7 @@
 
 **B-01 e B-02 encerrados no PR #13, SHA `fb9d607`.** A guarda e a classificação passaram a usar o mesmo instante capturado no banco. A reexecução independente confirmou 51 verificações, 15 planos com índice e código `0` nos dois comandos, em SQLite em memória com dados fictícios.
 
-**Próxima etapa da P0.** Confrontar Claude `fb9d607` (#13), Grok `1e6297b` (#1) e GPT `c0b6e15` (#11) antes da escolha da arquitetura-base. A prova em D1 integra o P1. [Reauditoria](../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_MANDATO_02.md) · [Retomada](rodadas/2026-11-15-banco-p0-retomada.md)
+**Próxima etapa da P0.** Encaminhar o [Mandato 03](rodadas/2026-11-15-banco-p0-mandato-03-comparativo.md) ao Claude para confrontar `fb9d607` (#13), Grok `1e6297b` (#1) e GPT `c0b6e15` (#11). O parecer comparativo antecede a escolha da arquitetura-base. A prova em D1 integra o P1. [Reauditoria](../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_MANDATO_02.md) · [Retomada](rodadas/2026-11-15-banco-p0-retomada.md)
 
 ## P4 — CONCLUÍDA E INTEGRADA À MAIN (13/11/2026 23h08, São Paulo)
 
