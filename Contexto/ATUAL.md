@@ -1,5 +1,11 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — reauditoria P0 da entrega do PR #13 (15/11/2026)
+
+**B-02 encerrado** para `0bfa1b9` e `a5e58d5`. Os dois comandos passaram em ambos os checkouts limpos, com 30 e 43 verificações. A guarda transacional de revogação foi confirmada em SQLite com dados fictícios.
+
+**P0 pendente de aceite.** O B-01 ainda exige que a vigência da atribuição e da sessão seja avaliada no instante da decisão de escrita. Próxima ação do Claude no PR #13 é ajustar o relógio usado pela guarda e demonstrar a recusa quando a concessão ou sessão expira entre a checagem inicial e a gravação. A arquitetura consolidada permanece em decisão. [Reauditoria](../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_P0.md) · [Retomada](rodadas/2026-11-15-banco-p0-retomada.md)
+
 ## P4 — CONCLUÍDA E INTEGRADA À MAIN (13/11/2026 23h08, São Paulo)
 
 **Estado real confirmado no GitHub:** PR [#9](https://github.com/caiolunardi/GRADIP_Plataforma/pull/9) foi integrado com método **merge** e histórico preservado. Commit Git `32edc2eac8bf694c66e8229514f9e2ee7d3dadc7` (14/11/2026 02:08:12 UTC), após autorização explícita do responsável. A branch `main` recebeu integralmente o PR e seu histórico; o diff do código P4 contra `main` está zerado. Este fechamento posterior é **apenas documental**, sem alterar o código/testes auditados.

@@ -1,22 +1,16 @@
 # GRADIP — auditoria independente P0 do banco proposto por Claude
 
-**Alvo:** [PR #13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13), SHA `0bfa1b9b94eedaefad32e6d943ce6a7be37fd7b9`.
+**Estado após reauditoria de 15/11/2026.** B-02 encerrado para `0bfa1b9` e `a5e58d5`. A revogação transacional foi confirmada em SQLite sintético. A P0 aguarda o ajuste da vigência temporal da concessão e da sessão no momento da escrita. [PR #13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13)
 
-**Veredito:** **P0 NÃO APROVADO NESTA RODADA**, com um achado arquitetural bloqueante de autorização de escrita, um gate de reexecução independente pendente, e observações não bloqueantes. Parecer independente do PR auditado, sem alterações na arquitetura Claude.
+## Reauditoria da Rodada 027
 
-## Arquivos
+- [REAUDITORIA_P0.md](REAUDITORIA_P0.md) registra o parecer, o achado residual e as condições do próximo aceite.
+- [REEXECUCAO_B02.md](REEXECUCAO_B02.md) contém os comandos, os SHAs, os hashes e os logs integrais dos dois checkouts.
+- [Ponto de retomada](../../../Contexto/rodadas/2026-11-15-banco-p0-retomada.md) deixa a próxima ação registrada no `Contexto/`.
 
-- [PARECER_P0.md](PARECER_P0.md) — juízo, achados classificados, critérios de reprovação, amostra de dez regras e teste de extensibilidade no papel.
-- [MATRIZ_DECISOES_P0.md](MATRIZ_DECISOES_P0.md) — análise individual das 29 decisões DP, indicando alternativas e gates.
-- [EVIDENCIAS_P0.md](EVIDENCIAS_P0.md) — proveniência, contagem independente de DDL, rastreamento do legado, provas e limites da reexecução.
-- [repro_p0.py](repro_p0.py) — reproduções mínimas com SQLite em memória, usando exclusivamente valores fictícios, de falta de guarda de autorização na escrita e validação insuficiente de UUID.
+## Parecer inicial sobre `0bfa1b9`
 
-## Reprodutibilidade e limites
-
-A auditoria leu os arquivos da proposta e do legado diretamente no GitHub. A contagem estática de 18 arquivos SQL coincidiu com a do autor. Os testes mínimos em SQLite não representam o esquema completo; os comandos de `ddl.mjs` do PR #13 **não foram reexecutados por este auditor**, por falta de checkout executável do repositório privado no runtime. O gate está explicitamente pendente.
-
-```sh
-python docs/auditorias/banco-claude-p0-20261115/repro_p0.py
-```
-
-Esta branch contém **somente** documentação e teste sintético; não envolve banco institucional, Worker, D1 remoto, planilhas nem dados reais. **Nenhum merge autorizado.**
+- [PARECER_P0.md](PARECER_P0.md) registra o veredito original, os achados classificados, a amostra de dez regras e o ensaio de extensibilidade.
+- [MATRIZ_DECISOES_P0.md](MATRIZ_DECISOES_P0.md) cobre as 29 decisões DP.
+- [EVIDENCIAS_P0.md](EVIDENCIAS_P0.md) registra a proveniência, a contagem do DDL, o rastreamento do legado e as provas da primeira rodada.
+- [repro_p0.py](repro_p0.py) contém as reproduções mínimas da primeira rodada com SQLite em memória e dados fictícios.

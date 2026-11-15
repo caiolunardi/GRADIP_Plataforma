@@ -1,7 +1,7 @@
 # Banco GRADIP — auditoria P0 e ponto de retomada
 
 **Data** · 15/11/2026  
-**Estado** · P0 em revisão. Mandato de correção do B-01 preparado. Arquitetura consolidada pendente de escolha.
+**Estado** · B-02 encerrado para a base e a entrega. P0 pendente de aceite pelo requisito temporal do B-01.
 
 ## Fluxo de trabalho
 
@@ -14,7 +14,12 @@ Por solicitação do responsável, a atualização de `Contexto/` faz parte da e
 - Os testes que rodaram, o ambiente, os resultados e os links para as evidências do autor e da revisão independente.
 - As pendências, seu efeito na etapa seguinte e a próxima ação com responsável e commit de partida.
 
-## Estado desta rodada
+## Reauditoria da Rodada 027
+
+- **B-02 concluído para os SHAs auditados.** Os dois comandos passaram em `0bfa1b9` e `a5e58d5`, com 30 e 43 verificações. [Logs integrais](../../docs/auditorias/banco-claude-p0-20261115/REEXECUCAO_B02.md)
+- **B-01.** A guarda já recusa a revogação confirmada antes da escrita. O fim da concessão e a expiração da sessão ainda usam a hora capturada antes do batch. A correção da vigência no instante da escrita é o bloqueante residual. [Reauditoria](../../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_P0.md) · [Entrega Claude](https://github.com/caiolunardi/GRADIP_Plataforma/blob/a5e58d5be18ac70da8ee4932db9111c616e8f7d8/Contexto/rodadas/2026-11-15-027-banco-p0-b01-corrigido.md)
+
+## Histórico do parecer e do mandato original
 
 - A P0 avaliou a proposta Claude no commit `0bfa1b9b94eedaefad32e6d943ce6a7be37fd7b9`. O parecer independente está no PR #15, no commit `2cee1c858cc61d8bc0f52f6ab17bae88b6066114`. O veredito desta rodada foi **P0 não aprovado**. [Proposta #13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13) · [Parecer P0](https://github.com/caiolunardi/GRADIP_Plataforma/blob/2cee1c858cc61d8bc0f52f6ab17bae88b6066114/docs/auditorias/banco-claude-p0-20261115/PARECER_P0.md)
 - **B-01 · Claude.** Corrigir o contrato de escrita no PR #13 para validar a concessão vigente dentro da transação. Entregar teste sintético que confirme a recusa após revogação e a preservação do estado, do histórico e das tarefas de sucesso.
@@ -23,6 +28,6 @@ Por solicitação do responsável, a atualização de `Contexto/` faz parte da e
 
 ## Próxima ação
 
-Encaminhar ao Claude o [Mandato 01 de correção do B-01](2026-11-15-banco-p0-mandato-01-b01.md) para execução no PR #13. Fazer a primeira reexecução do B-02 em paralelo, com dados sintéticos. Registrar a correção, a reauditoria e o confronto antes do aceite da arquitetura pelo responsável.
+O Claude ajusta a vigência temporal no PR #13, partindo de `a5e58d5`. O auditor confere a correção e reexecuta a ferramenta no novo SHA. Os casos comuns das três propostas podem ser preparados enquanto esse ajuste segue. O confronto antecede a escolha da base e o aceite do responsável. [Critérios para o próximo aceite](../../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_P0.md#condições-para-o-próximo-aceite)
 
 O requisito do responsável é permitir novos apps com tabelas e relações próprias. O cronograma P0–P6, o ensaio de extensão com Ofícios e o Trancamento Total como piloto de escrita são referências de planejamento. A escolha do esquema, a ordem dos módulos e as datas continuam em decisão. [Plano de implementação](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0bfa1b9b94eedaefad32e6d943ce6a7be37fd7b9/docs/banco/PLANO_IMPLEMENTACAO.md)
