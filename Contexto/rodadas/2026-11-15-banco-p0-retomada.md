@@ -1,7 +1,7 @@
 # Banco GRADIP — auditoria P0 e ponto de retomada
 
 **Data** · 15/11/2026  
-**Estado** · P0 em revisão. Arquitetura consolidada pendente de escolha.
+**Estado** · P0 em revisão. Mandato de correção do B-01 preparado. Arquitetura consolidada pendente de escolha.
 
 ## Fluxo de trabalho
 
@@ -23,6 +23,6 @@ Por solicitação do responsável, a atualização de `Contexto/` faz parte da e
 
 ## Próxima ação
 
-Preparar o mandato de correção do B-01 para o Claude. Fazer a primeira reexecução do B-02 em paralelo, com dados sintéticos. Registrar a correção, a reauditoria e o confronto antes do aceite da arquitetura pelo responsável.
+Encaminhar ao Claude o [Mandato 01 de correção do B-01](2026-11-15-banco-p0-mandato-01-b01.md) para execução no PR #13. Fazer a primeira reexecução do B-02 em paralelo, com dados sintéticos. Registrar a correção, a reauditoria e o confronto antes do aceite da arquitetura pelo responsável.
 
 O requisito do responsável é permitir novos apps com tabelas e relações próprias. O cronograma P0–P6, o ensaio de extensão com Ofícios e o Trancamento Total como piloto de escrita são referências de planejamento. A escolha do esquema, a ordem dos módulos e as datas continuam em decisão. [Plano de implementação](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0bfa1b9b94eedaefad32e6d943ce6a7be37fd7b9/docs/banco/PLANO_IMPLEMENTACAO.md)
