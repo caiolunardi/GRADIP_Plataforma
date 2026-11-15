@@ -28,6 +28,6 @@ Por solicitação do responsável, a atualização de `Contexto/` faz parte da e
 
 ## Próxima ação
 
-O Claude ajusta a vigência temporal no PR #13, partindo de `a5e58d5`. O auditor confere a correção e reexecuta a ferramenta no novo SHA. Os casos comuns das três propostas podem ser preparados enquanto esse ajuste segue. O confronto antecede a escolha da base e o aceite do responsável. [Critérios para o próximo aceite](../../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_P0.md#condições-para-o-próximo-aceite)
+Encaminhar o [Mandato 02](./2026-11-15-banco-p0-mandato-02-vigencia.md) ao Claude para ajustar a vigência temporal no PR #13, a partir de `a5e58d5`. O auditor confere a correção e reexecuta a ferramenta no novo SHA. Os casos comuns das três propostas podem ser preparados enquanto esse ajuste segue. O confronto antecede a escolha da base e o aceite do responsável. [Critérios para o próximo aceite](../../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_P0.md#condições-para-o-próximo-aceite)
 
 O requisito do responsável é permitir novos apps com tabelas e relações próprias. O cronograma P0–P6, o ensaio de extensão com Ofícios e o Trancamento Total como piloto de escrita são referências de planejamento. A escolha do esquema, a ordem dos módulos e as datas continuam em decisão. [Plano de implementação](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0bfa1b9b94eedaefad32e6d943ce6a7be37fd7b9/docs/banco/PLANO_IMPLEMENTACAO.md)
