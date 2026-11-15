@@ -3,218 +3,218 @@
  * P3.5 · componentes e estados GRADIP V3.
  * Estilo separado da semântica e handlers P1–P3 (Dialog, Tabs, Field, Toast etc).
  */
-.app-shell[data-design-system="v3"] .metric,
-.app-shell[data-design-system="v3"] .panel,
-.app-shell[data-design-system="v3"] .module-tile{
+.app-shell .metric,
+.app-shell .panel,
+.app-shell .module-tile{
  background:var(--v3-paper);
  border:1px solid var(--v3-outline);
  border-radius:var(--v3-r-lg);
  box-shadow:var(--v3-shadow-rest);
 }
-.app-shell[data-design-system="v3"] .panel{
+.app-shell .panel{
  padding:clamp(18px,2.15vw,28px);margin-bottom:var(--v3-s6)
 }
-.app-shell[data-design-system="v3"] .panel-head{
+.app-shell .panel-head{
  display:flex;align-items:flex-start;gap:var(--v3-s4);
  margin-bottom:var(--v3-s5);
 }
-.app-shell[data-design-system="v3"] .panel-head h2{font-size:19px}
-.app-shell[data-design-system="v3"] .panel-head p{font-size:13px;line-height:1.6}
-.app-shell[data-design-system="v3"] .panel-head>div{min-width:0}
-.app-shell[data-design-system="v3"] .module-grid{
+.app-shell .panel-head h2{font-size:19px}
+.app-shell .panel-head p{font-size:13px;line-height:1.6}
+.app-shell .panel-head>div{min-width:0}
+.app-shell .module-grid{
  gap:var(--v3-s4);grid-template-columns:repeat(3,minmax(0,1fr));
 }
-.app-shell[data-design-system="v3"] .module-tile{
+.app-shell .module-tile{
  min-height:176px;padding:var(--v3-s5);gap:var(--v3-s3);
  color:var(--v3-ink);text-decoration:none;
  transition:border-color var(--v3-dur-normal) ease,background-color var(--v3-dur-normal) ease;
  transform:none;
 }
-.app-shell[data-design-system="v3"] .module-tile:hover{
+.app-shell .module-tile:hover{
  transform:none;box-shadow:var(--v3-shadow-rest);
  border-color:var(--v3-accent-outline);background:var(--v3-paper-muted)
 }
-.app-shell[data-design-system="v3"] .module-tile strong{
+.app-shell .module-tile strong{
  font-size:15px;line-height:1.4;font-weight:750;
 }
-.app-shell[data-design-system="v3"] .module-tile small{
+.app-shell .module-tile small{
  font-size:13px;line-height:1.48;color:var(--v3-ink-secondary)
 }
-.app-shell[data-design-system="v3"] .tile-icon{
+.app-shell .tile-icon{
  width:45px;height:45px;border-radius:var(--v3-r-md);
  background:var(--v3-accent-soft);border:1px solid var(--v3-accent-outline);
  color:var(--gradip-link)
 }
-.app-shell[data-design-system="v3"] .module-tile .go{
+.app-shell .module-tile .go{
  font-size:12px;font-weight:780;color:var(--gradip-link);
  margin-top:auto
 }
-.app-shell[data-design-system="v3"] .metrics{gap:var(--v3-s4);margin-bottom:var(--v3-s6)}
-.app-shell[data-design-system="v3"] .metric{
+.app-shell .metrics{gap:var(--v3-s4);margin-bottom:var(--v3-s6)}
+.app-shell .metric{
  min-width:0;min-height:124px;gap:8px;
  padding:var(--v3-s5);position:relative;overflow:hidden;
 }
-.app-shell[data-design-system="v3"] .metric:before{
+.app-shell .metric:before{
  content:"";height:3px;background:var(--v3-accent);
  position:absolute;top:0;left:0;right:0;
 }
-.app-shell[data-design-system="v3"] .metric>span{
+.app-shell .metric>span{
  font-size:12px;font-weight:680;color:var(--v3-ink-secondary)
 }
-.app-shell[data-design-system="v3"] .metric strong{
+.app-shell .metric strong{
  font-size:clamp(23px,2.1vw,32px);font-weight:780;
  letter-spacing:-.03em;color:var(--v3-ink);line-height:1.22
 }
-.app-shell[data-design-system="v3"] .metric small{
+.app-shell .metric small{
  font-size:12px;color:var(--v3-ink-secondary)
 }
-.app-shell[data-design-system="v3"] .btn{
+.app-shell .btn{
  min-height:var(--v3-control-height);
  font-size:13px;font-weight:720;line-height:1.38;
  border-radius:var(--v3-r-sm);padding:10px 16px;gap:8px;
  transition:background-color var(--v3-dur-fast),border-color var(--v3-dur-fast),color var(--v3-dur-fast);
 }
-.app-shell[data-design-system="v3"] .btn-compact{padding:8px 12px;min-height:40px}
-.app-shell[data-design-system="v3"] .btn-primary{
+.app-shell .btn-compact{padding:8px 12px;min-height:40px}
+.app-shell .btn-primary{
  background:var(--v3-accent);border-color:var(--v3-accent);color:var(--v3-accent-on)
 }
-.app-shell[data-design-system="v3"] .btn-primary:hover{
+.app-shell .btn-primary:hover{
  background:var(--gradip-primary-hover);border-color:var(--gradip-primary-hover)
 }
-.app-shell[data-design-system="v3"] .btn-secondary,
-.app-shell[data-design-system="v3"] .btn-outline{
+.app-shell .btn-secondary,
+.app-shell .btn-outline{
  background:var(--v3-paper);border-color:var(--v3-outline-control);color:var(--v3-ink)
 }
-.app-shell[data-design-system="v3"] .btn-secondary:hover,
-.app-shell[data-design-system="v3"] .btn-outline:hover{
- background:var(--v3-paper-muted);border-color:var(--gradip-link)
+.app-shell .btn-secondary:hover,
+.app-shell .btn-outline:hover{
+ border-color:var(--gradip-link)
 }
-.app-shell[data-design-system="v3"] :is(.btn,.wf-button,.icon-btn):disabled{
+.app-shell :is(.btn,.wf-button,.icon-btn):disabled{
  cursor:not-allowed;box-shadow:none;
  background:var(--gradip-disabled-bg);color:var(--gradip-disabled-text);
  border-color:var(--v3-outline);
 }
-.app-shell[data-design-system="v3"] .tabs{
+.app-shell .tabs{
  gap:4px;margin:0 0 var(--v3-s5);padding:0 0 1px;
  border-bottom:1px solid var(--v3-outline);scrollbar-width:thin
 }
-.app-shell[data-design-system="v3"] .tabs [role="tab"]{
+.app-shell .tabs [role="tab"]{
  font-size:13px;font-weight:700;min-height:46px;
  border:0;border-radius:var(--v3-r-sm) var(--v3-r-sm) 0 0;
  border-bottom:3px solid transparent;
  padding:10px 15px;background:transparent;color:var(--v3-ink-secondary)
 }
-.app-shell[data-design-system="v3"] .tabs [role="tab"]:hover{
+.app-shell .tabs [role="tab"]:hover{
  background:var(--v3-paper-muted);color:var(--v3-ink)
 }
-.app-shell[data-design-system="v3"] .tabs [role="tab"][aria-selected="true"]{
+.app-shell .tabs [role="tab"][aria-selected="true"]{
  color:var(--gradip-link);border-bottom-color:var(--gradip-header-accent);
  background:var(--v3-accent-soft);font-weight:790
 }
-.app-shell[data-design-system="v3"] .field{gap:7px;font-size:14px}
-.app-shell[data-design-system="v3"] .field>label,
-.app-shell[data-design-system="v3"] .field>span{
+.app-shell .field{gap:7px;font-size:14px}
+.app-shell .field>label,
+.app-shell .field>span{
  font-size:13px;font-weight:720;line-height:1.45
 }
-.app-shell[data-design-system="v3"] .field :is(input:not([type="checkbox"]),select,textarea),
-.app-shell[data-design-system="v3"] .filters :is(input,select){
+.app-shell .field :is(input:not([type="checkbox"]),select,textarea),
+.app-shell .filters :is(input,select){
  border-radius:var(--v3-r-sm);min-height:var(--v3-control-height);
  background:var(--gradip-input-bg);color:var(--gradip-input-text);
  border:1px solid var(--v3-outline-control);padding:10px 12px;
  font-size:14px;line-height:1.4;
 }
-.app-shell[data-design-system="v3"] .field :is(input,select,textarea):focus-visible{
+.app-shell .field :is(input,select,textarea):focus-visible{
  outline:3px solid var(--v3-focus);outline-offset:2px;
  border-color:var(--v3-focus);
 }
-.app-shell[data-design-system="v3"] .field textarea{min-height:110px}
-.app-shell[data-design-system="v3"] .field-hint{
+
+.app-shell .field-hint{
  font-size:12px;line-height:1.5;color:var(--v3-ink-secondary)
 }
-.app-shell[data-design-system="v3"] .field-check{gap:8px}
-.app-shell[data-design-system="v3"] .check-field{
- min-height:44px;font-size:14px;line-height:1.5
+.app-shell .field-check{gap:8px}
+.app-shell .check-field{
+ min-height:44px;line-height:1.5
 }
-.app-shell[data-design-system="v3"] .check-field input{min-width:20px;min-height:20px}
-.app-shell[data-design-system="v3"] .form-section{scroll-margin-top:20px}
-.app-shell[data-design-system="v3"] .form-section h2{
+.app-shell .check-field input{min-width:20px;min-height:20px}
+.app-shell .form-section{scroll-margin-top:20px}
+.app-shell .form-section h2{
  font-size:19px;padding:0 0 var(--v3-s4);margin-bottom:var(--v3-s5)
 }
-.app-shell[data-design-system="v3"] .form-progress{
+.app-shell .form-progress{
  display:flex;gap:8px;padding:8px 0 var(--v3-s5)
 }
-.app-shell[data-design-system="v3"] .form-progress button{
+.app-shell .form-progress button{
  min-height:44px;font-size:12px;font-weight:650;
  border-color:var(--v3-outline);background:var(--v3-paper);
  border-radius:var(--v3-r-sm);padding:10px;
 }
-.app-shell[data-design-system="v3"] .form-progress button:focus-visible{
+.app-shell .form-progress button:focus-visible{
  border-color:var(--v3-focus)
 }
-.app-shell[data-design-system="v3"] .form-progress button span{
+.app-shell .form-progress button span{
  background:var(--v3-accent-soft);color:var(--gradip-link);
  width:27px;height:27px;
 }
-.app-shell[data-design-system="v3"] .notice{
+.app-shell .notice{
  background:var(--v3-accent-soft);border:1px solid var(--v3-accent-outline);
  border-left:4px solid var(--gradip-link);
  color:var(--v3-ink);border-radius:var(--v3-r-md);
  font-size:14px;line-height:1.58;padding:var(--v3-s4) var(--v3-s5)
 }
-.app-shell[data-design-system="v3"] .notice-warning{
+.app-shell .notice-warning{
  background:var(--gradip-warning-bg);border-color:var(--gradip-warning-border);
  border-left-color:var(--gradip-warning)
 }
-.app-shell[data-design-system="v3"] .state{
+.app-shell .state{
  border-radius:var(--v3-r-sm);font-size:12px;font-weight:740;
  padding:5px 9px;white-space:normal;line-height:1.32
 }
-.app-shell[data-design-system="v3"] .table-scroll{
+.app-shell .table-scroll{
  border:1px solid var(--v3-outline);border-radius:var(--v3-r-md);
  max-width:100%;overscroll-behavior-x:contain;
 }
-.app-shell[data-design-system="v3"] .table-scroll th{
+.app-shell .table-scroll th{
  background:var(--v3-paper-muted);
  color:var(--v3-ink-secondary);font-size:12px;letter-spacing:.035em;
  font-weight:790;white-space:nowrap;padding:13px 15px
 }
-.app-shell[data-design-system="v3"] .table-scroll td{
+.app-shell .table-scroll td{
  font-size:13px;line-height:1.5;padding:14px 15px;
  background:var(--v3-paper);
 }
-.app-shell[data-design-system="v3"] .table-scroll tr:hover td{
+.app-shell .table-scroll tr:hover td{
  background:var(--v3-paper-muted)
 }
-.app-shell[data-design-system="v3"] .table-scroll tbody tr:last-child td{
+.app-shell .table-scroll tbody tr:last-child td{
  border-bottom:0
 }
-.app-shell[data-design-system="v3"] .filter-status{
+.app-shell .filter-status{
  font-size:12px;font-weight:690;margin:0 0 13px;color:var(--v3-ink-secondary)
 }
-.app-shell[data-design-system="v3"] .filter-empty{
+.app-shell .filter-empty{
  padding:16px;background:var(--v3-paper-muted);
  border:1px solid var(--v3-outline);border-radius:var(--v3-r-md)
 }
-.app-shell[data-design-system="v3"] .context-sidebar .panel{
+.app-shell .context-sidebar .panel{
  padding:var(--v3-s4);
 }
-.app-shell[data-design-system="v3"] .context-sidebar{
+.app-shell .context-sidebar{
  top:var(--v3-s5)
 }
-.app-shell[data-design-system="v3"] .context-card p{
+.app-shell .context-card p{
  font-size:13px;line-height:1.58
 }
-.app-shell[data-design-system="v3"] .text-action{
+.app-shell .text-action{
  font-size:13px;font-weight:750;min-height:36px
 }
-.app-shell[data-design-system="v3"] .stepper{
+.app-shell .stepper{
  gap:var(--v3-s3)
 }
-.app-shell[data-design-system="v3"] .stepper span{
+.app-shell .stepper span{
  border-radius:var(--v3-r-sm);padding:14px;background:var(--v3-paper-muted);
  line-height:1.45;
 }
-.app-shell[data-design-system="v3"] .toast{
+.app-shell .toast{
  font-size:14px;border-radius:var(--v3-r-md);
 }
 .modal-dialog{
@@ -229,35 +229,35 @@
  border:1px solid var(--v3-outline-control)
 }
 @media(max-width:1170px){
- .app-shell[data-design-system="v3"] .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app-shell .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:790px){
- .app-shell[data-design-system="v3"] .panel{padding:var(--v3-s5)}
- .app-shell[data-design-system="v3"] .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .app-shell[data-design-system="v3"] .metric{padding:var(--v3-s4)}
- .app-shell[data-design-system="v3"] .form-progress{overflow-x:auto}
+ .app-shell .panel{padding:var(--v3-s5)}
+ .app-shell .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app-shell .metric{padding:var(--v3-s4)}
+ .app-shell .form-progress{overflow-x:auto}
 }
 @media(max-width:530px){
- .app-shell[data-design-system="v3"] .panel{padding:var(--v3-s4)}
- .app-shell[data-design-system="v3"] .metrics,
- .app-shell[data-design-system="v3"] .module-grid{grid-template-columns:minmax(0,1fr)}
- .app-shell[data-design-system="v3"] .module-tile{min-height:152px}
- .app-shell[data-design-system="v3"] .form-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app-shell .panel{padding:var(--v3-s4)}
+ .app-shell .metrics,
+ .app-shell .module-grid{grid-template-columns:minmax(0,1fr)}
+ .app-shell .module-tile{min-height:152px}
+ .app-shell .form-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .modal-dialog>header{padding:var(--v3-s4)}
  .modal-dialog>.modal-body{padding:var(--v3-s4)}
 }
 @media(prefers-reduced-motion:reduce){
- .app-shell[data-design-system="v3"] :is(.nav-item,.module-tile,.btn){
+ .app-shell :is(.nav-item,.module-tile,.btn){
   animation:none;transition:none;transform:none;
  }
 }
 @media print{
-  .app-shell[data-design-system="v3"] .sidebar,
- .app-shell[data-design-system="v3"] .top-actions,
- .app-shell[data-design-system="v3"] .footer{display:none}
- .app-shell[data-design-system="v3"]{display:block}
- .app-shell[data-design-system="v3"] .content{max-width:none;padding:0}
- .app-shell[data-design-system="v3"] .panel,
- .app-shell[data-design-system="v3"] .metric{box-shadow:none}
+  .app-shell .sidebar,
+ .app-shell .top-actions,
+ .app-shell .footer{display:none}
+ .app-shell{display:block}
+ .app-shell .content{max-width:none;padding:0}
+ .app-shell .panel,
+ .app-shell .metric{box-shadow:none}
 }
 }

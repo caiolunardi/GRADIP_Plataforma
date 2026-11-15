@@ -2,30 +2,29 @@
 /* Categorias recolhíveis do Portal dos Servidores; Portal do Aluno não é alterado. */
 .app-shell[data-audience="servidor"] .sidebar-nav{gap:9px}
 .app-shell[data-audience="servidor"] .nav-section{display:block;min-width:0;width:100%;border:1px solid transparent;border-radius:11px}
-.app-shell[data-audience="servidor"] .nav-section[open]{background:var(--gradip-surface-2);border-color:var(--gradip-border)}
-.app-shell[data-audience="servidor"] .nav-section-trigger{list-style:none;display:flex;align-items:center;gap:9px;min-height:48px;padding:9px 10px;border:1px solid transparent;border-radius:10px;cursor:pointer;color:var(--gradip-text);font-size:12px;font-weight:750;line-height:1.3;user-select:none}
+
+.app-shell[data-audience="servidor"] .nav-section-trigger{list-style:none;display:flex;align-items:center;gap:9px;border:1px solid transparent;border-radius:10px;cursor:pointer;color:var(--gradip-text);line-height:1.3;user-select:none}
 .app-shell[data-audience="servidor"] .nav-section-trigger::-webkit-details-marker{display:none}
 .app-shell[data-audience="servidor"] .nav-section-trigger::marker{content:""}
 .app-shell[data-audience="servidor"] .nav-section-trigger:hover{background:var(--gradip-info-bg);border-color:var(--gradip-info-border);color:var(--gradip-link)}
 .app-shell[data-audience="servidor"] .nav-section-trigger:focus-visible{outline:3px solid var(--gradip-link);outline-offset:2px}
 .app-shell[data-audience="servidor"] .nav-section--active>.nav-section-trigger{color:var(--gradip-link)}
-.app-shell[data-audience="servidor"] .nav-section-symbol{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:8px;color:var(--gradip-link);background:var(--gradip-info-bg);border:1px solid var(--gradip-info-border)}
+.app-shell[data-audience="servidor"] .nav-section-symbol{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:8px;color:var(--gradip-link);background:var(--gradip-info-bg);}
 .app-shell[data-audience="servidor"] .nav-section-label{flex:1 1 auto;min-width:0}
-.app-shell[data-audience="servidor"] .nav-section-total{display:grid;place-items:center;flex:0 0 auto;min-width:19px;height:19px;padding:0 3px;border-radius:7px;font-size:10px;color:var(--gradip-text-muted);background:var(--gradip-surface);border:1px solid var(--gradip-border)}
+.app-shell[data-audience="servidor"] .nav-section-total{display:grid;place-items:center;flex:0 0 auto;min-width:19px;height:19px;padding:0 3px;border-radius:7px;font-size:10px;color:var(--gradip-text-muted);border:1px solid var(--gradip-border)}
 .app-shell[data-audience="servidor"] .nav-section-chevron{display:grid;place-items:center;color:var(--gradip-text-muted);transform:rotate(-90deg);transition:transform .17s ease}
 .app-shell[data-audience="servidor"] .nav-section[open]>.nav-section-trigger .nav-section-chevron{transform:rotate(0deg)}
-.app-shell[data-audience="servidor"] .nav-section-items{display:grid;gap:3px;padding:0 6px 7px 12px;border-left:2px solid var(--gradip-border);margin:0 0 4px 23px}
-/* Itens do submenu: ver v3-shell.css (precisam vencer .nav-item da V3). */
-.app-shell[data-audience="servidor"] .nav-section-items .nav-icon,.app-shell[data-audience="servidor"] .nav-section-items .nav-item.active .nav-icon{flex:0 0 26px;width:26px;height:26px}
+.app-shell[data-audience="servidor"] .nav-section-items{display:grid;gap:3px;padding:0 6px 7px 12px;}
+
 .app-shell[data-audience="servidor"] .nav-section:not([open]) .nav-section-items{display:none}
 /* Em Abas: categorias na horizontal, links abaixo da escolhida; sem popup recortado. */
 .app-shell[data-audience="servidor"][data-nav-mode="tabs"] .sidebar,.app-shell[data-audience="servidor"][data-nav-mode="tabs"] .sidebar-nav{align-items:flex-start}
-.app-shell[data-audience="servidor"][data-nav-mode="tabs"] .sidebar-nav{gap:8px;padding-bottom:5px}
+.app-shell[data-audience="servidor"][data-nav-mode="tabs"] .sidebar-nav{padding-bottom:5px}
 .app-shell[data-audience="servidor"][data-nav-mode="tabs"] .nav-section{flex:0 0 auto;width:205px}
-.app-shell[data-audience="servidor"][data-nav-mode="tabs"] .nav-section-items{margin-left:14px;padding-left:9px}
+
 @media(max-width:790px){
- .app-shell[data-audience="servidor"] .sidebar-nav{display:flex;flex-direction:row;gap:8px;align-items:flex-start;overflow-x:auto;padding-bottom:7px}
- .app-shell[data-audience="servidor"] .nav-section,.app-shell[data-audience="servidor"][data-nav-mode="tabs"] .nav-section{width:210px;flex:0 0 210px}
+ .app-shell[data-audience="servidor"] .sidebar-nav{display:flex;flex-direction:row;align-items:flex-start;overflow-x:auto;padding-bottom:7px}
+
  .app-shell[data-audience="servidor"] .nav-section-items .nav-item{white-space:normal}
 }
 @media(prefers-reduced-motion:reduce){.app-shell[data-audience="servidor"] .nav-section-chevron{transition:none}}

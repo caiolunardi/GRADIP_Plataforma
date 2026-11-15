@@ -20,7 +20,7 @@ export function routeUrl(audience,id){
 export async function openRoute(page,audience,id){
  await page.goto(routeUrl(audience,id));
  await expect(page.locator("#main-content h1")).toBeVisible();
- await expect(page.locator(".app-shell[data-design-system='v3']")).toBeVisible();
+ await expect(page.locator(".app-shell[data-page-kind]")).toBeVisible();
 }
 export async function useTheme(page,theme){
  // P6: a aparência fica no menu "Preferências" do cabeçalho (<details>).

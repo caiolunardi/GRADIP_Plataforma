@@ -11,18 +11,18 @@
 /* Auditoria: F04 confirmou tabela 670px como contribuinte do scrollWidth
  * global em 320px. Wrapper rolável e grids mantêm sua largura de 250–288px;
  * o limite de pintura/layout pertence exclusivamente à região da tabela. */
-.app-shell[data-design-system="v3"] .aud-screen{
+.app-shell .aud-screen{
  min-width:0;
  grid-template-columns:minmax(0,1fr);
 }
-.app-shell[data-design-system="v3"] .aud-columns{
+.app-shell .aud-columns{
  min-width:0;
 }
-.app-shell[data-design-system="v3"] .aud-main{
+.app-shell .aud-main{
  min-width:0;
  grid-template-columns:minmax(0,1fr);
 }
-.app-shell[data-design-system="v3"] .aud-table-wrap{
+.app-shell .aud-table-wrap{
  min-width:0;
  max-width:100%;
  width:100%;
@@ -37,35 +37,35 @@
  * Apesar da hipótese de min-content do grid não explicar os 317px medidos,
  * estes overrides mantêm as colunas mobile contra futuras regressões. */
 @media (max-width:1150px){
- .app-shell[data-design-system="v3"] .aud-columns{
+ .app-shell .aud-columns{
   grid-template-columns:minmax(0,1fr);
  }
 }
 /* O painel lateral torna-se uma coluna no breakpoint menor. Não permitir
  * que textos/descrições elevem novamente o mínimo intrínseco do track. */
 @media (max-width:650px){
- .app-shell[data-design-system="v3"] .aud-side{
+ .app-shell .aud-side{
   grid-template-columns:minmax(0,1fr);
  }
 }
 
 /* Auditoria: o status de restrição perde contraste AA no tema claro.
  * Mantemos a cor contextual (âmbar), mas escurecemos só o texto. */
-:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .aud-status.aud-deny{
+:root:not([data-theme="dark"]) .app-shell .aud-status.aud-deny{
  color:#704000;
 }
 
 /* Grade: rótulos da natureza e unidade muito escuros sobre o badge/papel
  * escuro; preserva bordas, cores de categoria e fundo da V3. */
-:root[data-theme="dark"] .app-shell[data-design-system="v3"] .gp-aula.gp-obrigatoria :is(.gp-aula-natureza,.gp-aula-aba){color:#9ce9bf}
-:root[data-theme="dark"] .app-shell[data-design-system="v3"] .gp-aula.gp-eletiva :is(.gp-aula-natureza,.gp-aula-aba){color:#a6cfff}
-:root[data-theme="dark"] .app-shell[data-design-system="v3"] .gp-aula.gp-livre :is(.gp-aula-natureza,.gp-aula-aba){color:#ffd1ea}
+:root[data-theme="dark"] .app-shell .gp-aula.gp-obrigatoria :is(.gp-aula-natureza,.gp-aula-aba){color:#9ce9bf}
+:root[data-theme="dark"] .app-shell .gp-aula.gp-eletiva :is(.gp-aula-natureza,.gp-aula-aba){color:#a6cfff}
+:root[data-theme="dark"] .app-shell .gp-aula.gp-livre :is(.gp-aula-natureza,.gp-aula-aba){color:#ffd1ea}
 
 /* Fluxo da Grade: miniaturas 8–9px em fundo claro precisam de contraste
  * 4.5:1; corrige apenas o texto, sem alterar status, cor de borda ou fundo. */
-:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-mini-lesson.wf-obrigatoria{color:#095f3a}
-:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-mini-lesson.wf-eletiva{color:#185799}
-:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-mini-lesson.wf-livre{color:#8e276b}
+:root:not([data-theme="dark"]) .app-shell .wf-mini-lesson.wf-obrigatoria{color:#095f3a}
+:root:not([data-theme="dark"]) .app-shell .wf-mini-lesson.wf-eletiva{color:#185799}
+:root:not([data-theme="dark"]) .app-shell .wf-mini-lesson.wf-livre{color:#8e276b}
 
 /* P4-011 — Contraste WCAG 1.4.3 no fluxo colaborativo (tema claro).
  * A matriz real de 285 casos passou em 258 e identificou 27 falhas exclusivamente
@@ -73,8 +73,8 @@
  * .wf-mini-lesson; a modalidade é o mesmo tipo semântico, mas outro elemento.
  * Primeiro plano mais escuro sobre badges translúcidos existentes:
  * não mudam fundos, bordas, ações, tokens institucionais nem tema escuro. */
-:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-obrigatoria{color:#095f3a;}
-:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-eletiva{color:#185799;}
-:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-type.wf-livre{color:#8e276b;}
-:root:not([data-theme="dark"]) .app-shell[data-design-system="v3"] .wf-page .wf-chip.wf-chip-info{color:#184f87;}
+:root:not([data-theme="dark"]) .app-shell .wf-page .wf-type.wf-obrigatoria{color:#095f3a;}
+:root:not([data-theme="dark"]) .app-shell .wf-page .wf-type.wf-eletiva{color:#185799;}
+:root:not([data-theme="dark"]) .app-shell .wf-page .wf-type.wf-livre{color:#8e276b;}
+:root:not([data-theme="dark"]) .app-shell .wf-page .wf-chip.wf-chip-info{color:#184f87;}
 }

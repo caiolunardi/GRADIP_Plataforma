@@ -82,5 +82,5 @@ test("P4-RN06 fluxo colaborativo: tipos e chip informativo no claro têm contras
   const background=blend(paint,blend(paint,"#ffffff",alpha),alpha);
   assert.ok(contrast(color,background)>=4.5,selector+" não alcança 4.5:1");
  }
- assert.match(cssText,/:root:not\(\[data-theme="dark"\]\) \.app-shell\[data-design-system="v3"\] \.wf-page/);
+ assert.match(cssText,/:root:not\(\[data-theme="dark"\]\) \.app-shell \.wf-page/);
 });

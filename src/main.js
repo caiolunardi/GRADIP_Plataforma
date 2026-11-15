@@ -3,7 +3,6 @@ import "./design/legacy-theme.js";
 import "./design/layers.css";
 import "./design/legacy-theme.css";
 import "./styles.css";
-import "./design/legacy-look.css";
 import "./design/grade-preview.css";
 import "./design/grade-workflow-preview.css";
 import "./design/auditoria-preview.css";

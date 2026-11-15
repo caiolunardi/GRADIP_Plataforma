@@ -6,21 +6,21 @@
  * 3) Etapas do formulário quebram linha em vez de rolar no desktop.
  * 4) Cabeçalhos internos (Grade, Fluxo, Auditoria) viram título de seção,
  *    sem segundo cartão com faixa lateral competindo com o H1 da página.
- * Escopo: somente sob data-design-system="v3"; sem alterar tokens.
+ * Escopo: .app-shell; sem alterar tokens.
  */
 
 /* 1 · Cabeçalho */
-.app-shell[data-design-system="v3"] .top-actions{flex-wrap:nowrap}
-.app-shell[data-design-system="v3"] .prefs-menu{position:relative}
-.app-shell[data-design-system="v3"] .prefs-menu>summary{
+.app-shell .top-actions{flex-wrap:nowrap}
+.app-shell .prefs-menu{position:relative}
+.app-shell .prefs-menu>summary{
  list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
  min-height:var(--v3-control-height)
 }
-.app-shell[data-design-system="v3"] .prefs-menu>summary::-webkit-details-marker{display:none}
-.app-shell[data-design-system="v3"] .prefs-menu[open]>summary{
+.app-shell .prefs-menu>summary::-webkit-details-marker{display:none}
+.app-shell .prefs-menu[open]>summary{
  background:var(--v3-accent-soft);border-color:var(--v3-accent-outline);color:var(--gradip-link)
 }
-.app-shell[data-design-system="v3"] .prefs-panel{
+.app-shell .prefs-panel{
  position:absolute;right:0;top:calc(100% + 6px);z-index:40;
  width:min(260px,calc(100vw - 32px));
  display:grid;gap:var(--v3-s2);padding:var(--v3-s4);
@@ -28,75 +28,75 @@
  border:1px solid var(--v3-outline-control);border-radius:var(--v3-r-md);
  box-shadow:var(--v3-shadow-raised)
 }
-.app-shell[data-design-system="v3"] .prefs-panel>*{order:0}
-.app-shell[data-design-system="v3"] .prefs-panel .theme-label{
+.app-shell .prefs-panel>*{order:0}
+.app-shell .prefs-panel .theme-label{
  font-size:13px;font-weight:700;color:var(--v3-ink)
 }
-.app-shell[data-design-system="v3"] .prefs-panel select{
+.app-shell .prefs-panel select{
  width:100%;min-height:var(--v3-control-height);border-radius:var(--v3-r-sm);
  border:1px solid var(--v3-outline-control);padding:0 12px;
  background:var(--gradip-input-bg);color:var(--gradip-input-text);font-size:14px
 }
-.app-shell[data-design-system="v3"] .prefs-panel .prefs-toggle{
+.app-shell .prefs-panel .prefs-toggle{
  justify-content:flex-start;width:100%;margin-top:var(--v3-s1)
 }
-.app-shell[data-design-system="v3"] .prefs-panel .prefs-toggle[aria-pressed="true"]{
+.app-shell .prefs-panel .prefs-toggle[aria-pressed="true"]{
  background:var(--v3-accent-soft);border-color:var(--v3-accent-outline);color:var(--gradip-link)
 }
-.app-shell[data-design-system="v3"] .prefs-panel .role-switch{
+.app-shell .prefs-panel .role-switch{
  display:flex;align-items:center;min-height:var(--v3-control-height);padding:0 4px;
  border-top:1px solid var(--v3-outline);margin-top:var(--v3-s1)
 }
 @media(max-width:530px){
- .app-shell[data-design-system="v3"] .top-actions{flex-wrap:wrap}
- .app-shell[data-design-system="v3"] .prefs-menu{order:1}
- .app-shell[data-design-system="v3"] .chip-test{order:0}
- .app-shell[data-design-system="v3"] .usp-brand{order:3}
+ .app-shell .top-actions{flex-wrap:wrap}
+ .app-shell .prefs-menu{order:1}
+ .app-shell .chip-test{order:0}
+ .app-shell .usp-brand{order:3}
  /* No celular o painel ocupa a largura útil do cabeçalho, abaixo dele. */
- .app-shell[data-design-system="v3"] .topbar{position:relative}
- .app-shell[data-design-system="v3"] .prefs-menu{position:static}
- .app-shell[data-design-system="v3"] .prefs-panel{
+ .app-shell .topbar{position:relative}
+ .app-shell .prefs-menu{position:static}
+ .app-shell .prefs-panel{
   left:var(--v3-layout-pad);right:var(--v3-layout-pad);width:auto;top:calc(100% - 4px)
  }
 }
 
 /* 2 · Conteúdo orientado à tarefa */
-.app-shell[data-design-system="v3"] .how-steps{
+.app-shell .how-steps{
  list-style:none;margin:0;padding:0;counter-reset:passo;
  display:grid;gap:var(--v3-s4);grid-template-columns:repeat(auto-fit,minmax(220px,1fr))
 }
-.app-shell[data-design-system="v3"] .how-steps li{
+.app-shell .how-steps li{
  counter-increment:passo;display:grid;gap:4px;
  padding:var(--v3-s4) var(--v3-s4) var(--v3-s4) 56px;position:relative;
  border:1px solid var(--v3-outline);border-radius:var(--v3-r-md);background:var(--v3-paper)
 }
-.app-shell[data-design-system="v3"] .how-steps li:before{
+.app-shell .how-steps li:before{
  content:counter(passo);position:absolute;left:var(--v3-s4);top:var(--v3-s4);
  width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
  background:var(--v3-accent-soft);color:var(--gradip-link);font-weight:800;font-size:14px
 }
-.app-shell[data-design-system="v3"] .how-steps strong{font-size:15px;color:var(--v3-ink)}
-.app-shell[data-design-system="v3"] .how-steps span{font-size:14px;line-height:1.55;color:var(--v3-ink-secondary)}
-.app-shell[data-design-system="v3"] .needs-list{
+.app-shell .how-steps strong{font-size:15px;color:var(--v3-ink)}
+.app-shell .how-steps span{font-size:14px;line-height:1.55;color:var(--v3-ink-secondary)}
+.app-shell .needs-list{
  margin:var(--v3-s2) 0 0;padding-left:1.2em;display:grid;gap:6px;
  font-size:14px;line-height:1.5;color:var(--v3-ink)
 }
 
 /* 3 · Etapas do formulário: quebra de linha em telas largas */
 @media(min-width:791px){
- .app-shell[data-design-system="v3"] .form-progress{flex-wrap:wrap;overflow-x:visible}
- .app-shell[data-design-system="v3"] .form-progress button{flex:0 1 auto}
+ .app-shell .form-progress{flex-wrap:wrap;overflow-x:visible}
+ .app-shell .form-progress button{flex:0 1 auto}
 }
 
 /* 4 · Cabeçalhos internos como título de seção */
-.app-shell[data-design-system="v3"] :is(.gp-intro,.wf-head,.aud-head){
+.app-shell :is(.gp-intro,.wf-head,.aud-head){
  background:transparent;border:0;border-radius:0;box-shadow:none;
  padding:0 0 var(--v3-s1)
 }
-.app-shell[data-design-system="v3"] :is(.gp-intro,.wf-head,.aud-head) h2{
+.app-shell :is(.gp-intro,.wf-head,.aud-head) h2{
  font-size:clamp(19px,1.6vw,22px);line-height:1.3
 }
 @media(max-width:790px){
- .app-shell[data-design-system="v3"] :is(.gp-intro,.wf-head,.aud-head){padding:0 0 var(--v3-s1)}
+ .app-shell :is(.gp-intro,.wf-head,.aud-head){padding:0 0 var(--v3-s1)}
 }
 }

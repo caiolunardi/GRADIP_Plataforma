@@ -1,6 +1,4 @@
 @layer paginas{
-/* P3 — ajustes de páginas, sem mudar tokens globais ou algoritmo da Grade. */
-.filter-status{font-size:12px;color:var(--gradip-text-muted);margin:10px 0 0}
 .filter-hint{font-size:12px;line-height:1.5;color:var(--gradip-text-muted);margin:10px 0}
 .filter-disabled{opacity:.78}
 .filter-disabled select{cursor:not-allowed}

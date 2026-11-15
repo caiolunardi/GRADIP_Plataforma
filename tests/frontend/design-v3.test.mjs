@@ -23,9 +23,9 @@ test("V3: quatro folhas especializadas carregadas por último na ordem contratua
   cursor=at;
  }
 });
-test("V3: opt-in explícito e identificação do arquétipo em Shell",()=>{
+test("V3: padrão sem opt-in (ADR-0036) e identificação do arquétipo em Shell",()=>{
  const out=shell();
- assert.match(out,/data-design-system="v3"/);
+ assert.doesNotMatch(out,/data-design-system/);
  assert.match(out,/data-page-kind="servers"/);
  assert.match(shell("abertura-form"),/data-page-kind="form"/);
  assert.match(shell("grade"),/data-page-kind="timetable"/);
@@ -126,9 +126,8 @@ test("V3: laboratório permite claro/escuro e sistema, sem mexer no armazenament
  assert.match(s,/<option value="system">Sistema<\/option>/);
  assert.match(s,/<option value="light">Claro<\/option>/);
  assert.match(s,/<option value="dark">Escuro<\/option>/);
- assert.match(s,/id="lab-design"/);
- assert.match(s,/<option value="legacy">Base anterior<\/option>/);
- assert.match(s,/removeAttribute\("data-design-system"\)/);
+ // ADR-0036: a comparação "Base anterior" foi aposentada.
+ assert.doesNotMatch(s,/id="lab-design"|Base anterior|data-design-system/);
 
  assert.match(s,/prefers-color-scheme: dark/);
  assert.ok(!s.includes("localStorage"));
@@ -156,12 +155,12 @@ test("V3: sem importação de bibliotecas visuais, fontes ou rastreadores remoto
  assert.ok(!/\b(google-fonts|fontawesome|bootstrap|tailwind)\b/i.test(styles));
  assert.ok(!/@font-face/.test(styles));
 });
-test("V3: CSS reversible com uma marca e folhas aditivas",()=>{
+test("V3: sem opt-in residual; reversão é por Git (ADR-0036)",()=>{
  const main=readFileSync("src/main.js","utf8");
  const render=readFileSync("src/pages/render.js","utf8");
- assert.equal((render.match(/data-design-system="v3"/g)||[]).length,1);
+ assert.doesNotMatch(render,/data-design-system/);
  assert.equal((main.match(/v3-[a-z-]+\.css/g)||[]).length,4);
  for(const p of ["v3-shell.css","v3-components.css","v3-pages.css"]){
-  assert.match(css(p),/data-design-system="v3"/);
+  assert.doesNotMatch(css(p).replace(/\/\*[\s\S]*?\*\//g,""),/data-design-system/);
  }
 });

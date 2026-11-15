@@ -7,11 +7,11 @@
  * (.visually-hidden), movimento reduzido e um caso de animação da Grade.
  *
  *  tema        legacy-theme.css — tokens --gradip-* claro/escuro
- *  base        styles.css, legacy-look.css — layout e elementos comuns
+ *  base        styles.css — layout e elementos comuns (absorveu legacy-look.css na P6c)
  *  modulos     grade, fluxo, auditoria, menu por categorias (prefixos gp-, wf-, aud-)
  *  componentes components-p2.css — estados de foco, erro, abas, toast
  *  paginas     pages-p3.css — filtros e leitura por página
- *  v3          v3-tokens/shell/components/pages — Design System V3 (opt-in data-design-system="v3")
+ *  v3          v3-tokens/shell/components/pages — Design System V3 (padrão; sem opt-in desde a P6c)
  *  ajustes     v3-conteudo-p6.css, a11y-p4.css — correções pontuais rastreáveis
  *  estados     estados.css — [hidden], logos por tema, tela de escolha
  */

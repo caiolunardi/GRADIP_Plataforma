@@ -8,7 +8,7 @@ const read=p=>readFileSync("src/"+p.replace(/^\.\//,""),"utf8");
 const imports=[...main.matchAll(/import "\.\/([^"]+\.css)";/g)].map(m=>m[1]);
 const semComentarios=s=>s.replace(/\/\*[\s\S]*?\*\//g,"").trim();
 const ORDEM=["tema","base","modulos","componentes","paginas","v3","ajustes","estados"];
-const CAMADA={"design/legacy-theme.css":"tema","styles.css":"base","design/legacy-look.css":"base",
+const CAMADA={"design/legacy-theme.css":"tema","styles.css":"base",
  "design/grade-preview.css":"modulos","design/grade-workflow-preview.css":"modulos",
  "design/auditoria-preview.css":"modulos","design/sidebar-categorias.css":"modulos",
  "design/components-p2.css":"componentes","design/pages-p3.css":"paginas",

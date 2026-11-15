@@ -1,5 +1,7 @@
 # GRADIP-UX-ADR-0035 — Camada visual V3 local e reversível
 
+> **Substituído em parte** pelo [ADR-0036](../frontend-p6/ADR_0036_V3_PADRAO.md) (15/11/2026): a V3 passa a ser a apresentação padrão, sem o atributo opt-in, e a reversão é por Git.
+
 **Data:** 13/11/2026. **Status:** implementada em branch para avaliação, sem aceite de merge/deploy. **Fonte da autorização:** responsável pediu uma P3.5 caprichada após testar a P3 em localhost.
 
 ## Problema
