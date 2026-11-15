@@ -4688,7 +4688,7 @@ Regras citadas: GH-R10. Decisões pendentes e lacunas citadas: —.
 | Finalidade | Uma grade por semestre. ATUAL = a que as secretarias preenchem e a página pública abre (no legado, a planilha da chave GRADE_HORARIA_PREENCHIMENTO); ENCERRADA = semestres anteriores (no legado, as cópias listadas no índice). |
 | Classe | N0 (as referências ao Drive são N1) |
 | Retenção | Permanente. |
-| Origem | Nome do arquivo da planilha das secretarias ("Grade Horária - 1º semestre de 2027") e linhas do índice das grades anteriores (Semestre AAAA/S, ID da cópia, Auditoria_ID). Grades anteriores só entram se a decisão DP-13 mandar importar. |
+| Origem | Nome do arquivo da planilha das secretarias ("Grade Horária - 1º semestre de 2027") e linhas do índice das grades anteriores (Semestre AAAA/S, ID da cópia, Auditoria_ID). As grades anteriores entram pelo índice, sem as linhas; as colunas públicas das linhas entram depois, se a decisão DP-13 for aprovada. |
 | Consumidores | Grade pública, gh_linhas, envio da grade. |
 | Atualização | GH.ENVIO.APLICAR (abre a grade do semestre e encerra a anterior no mesmo batch); migração. |
 | Exclusão | Nunca. |

@@ -1,6 +1,6 @@
 # Governança das mudanças do banco
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026).** O fluxo da seção 2 depende da decisão DP-01 ([RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md)), que emendaria a decisão D-002 do repositório. Até a decisão, vale a D-002 para o resto do repositório, e esta proposta só pode ser incorporada depois da auditoria independente e da aprovação expressa do responsável (mandato, seção 17).
+> **Estado: PROPOSTO (rodada 1, 12/11/2026).** O essencial da seção 2 já vale: a decisão D-015 do repositório (13/11/2026) exige branch e PR, auditoria e aceite humano para banco, migrations, autenticação, autorização, APIs, integrações e dados reais, e diz que acesso técnico não autoriza operação remota (DP-01, [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md)). O detalhe proposto aqui (saída da ferramenta e análise de impacto no PR, revisão por outra sessão ou outro agente, versões de contrato) só pode ser incorporado depois da auditoria independente e da aprovação expressa do responsável (mandato, seção 17).
 
 Este documento responde às seções 6.4 e 6.5 do mandato: como uma mudança do banco é feita, o que ela precisa atualizar, como se descobre que documentação e esquema divergiram e o que não vale a pena automatizar.
 

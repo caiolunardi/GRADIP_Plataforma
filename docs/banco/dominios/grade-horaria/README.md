@@ -64,7 +64,9 @@ Só a grade ATUAL aceita gravação. No legado, obrigatórias entre si, optativa
 
 `GH.GRADE.CONSULTAR` é a única leitura pública da proposta: sem login e sem IDs de arquivo, abre na grade atual durante o preenchimento e lista os semestres disponíveis (GH-R08). O quadro mostra só linhas que serão oferecidas, não Práticas, com semestre ideal de 1 a 10, de segunda a sexta e com fim depois do início, de 08:00 a 12:00 e de 13:30 a 18:00; sala vazia aparece como "A definir" (GH-R12). Os nomes dos docentes são divulgados, como no legado, que pede confirmar isso com o responsável funcional (GH-R08). As observações da secretaria (N1) não vão à página.
 
-As grades anteriores do legado entram como grades ENCERRADA com a referência da cópia arquivada, sem as linhas, pela recomendação da DP-13. Se a página pública da plataforma tiver de mostrá-las pelo banco, a DP-13 muda para importar as linhas.
+Enquanto o preenchimento seguir o do legado, a página mostra na hora o que a secretaria grava; mostrar só uma versão publicada é a DP-29, que o esquema aceita por expansão.
+
+As grades anteriores do legado entram primeiro como grades ENCERRADA com a referência da cópia arquivada, sem as linhas; antes de a página da plataforma substituir a do legado, entram as colunas públicas das linhas (DP-13). A exportação em PDF da 2.1 é feita no navegador (html2canvas e jsPDF), uma página por semestre ideal da grade que está na tela; não depende do banco, só de a consulta devolver a grade escolhida inteira.
 
 ### 3.5 Auditoria da grade
 
@@ -124,7 +126,7 @@ Nenhuma tarefa para o Google na proposta. O legado depende de três integraçõe
 
 ## 10. Compatibilidade com o legado
 
-- **Semestre.** A migração lê o semestre do nome do arquivo uma vez e confere (L-16); o índice das grades anteriores vira `gh_grades` ENCERRADA, com a última linha valendo quando o semestre se repete e sem as linhas da grade (DP-13).
+- **Semestre.** A migração lê o semestre do nome do arquivo uma vez e confere (L-16); o índice das grades anteriores vira `gh_grades` ENCERRADA, com a última linha valendo quando o semestre se repete; as colunas públicas das linhas entram depois, antes da troca da página pública (DP-13).
 - **Colunas.** B (caixa Cadastro), C a E (envio), F a S (secretaria) viram colunas de `gh_linhas`; o significado operacional da caixa Cadastro, as colunas T em diante (práticas) e o uso de mais de uma linha por disciplina são a lacuna L-21, que precisa de conversa com as secretarias antes do pacote P4.
 - **Docentes.** Nome que não corresponde a nenhuma pessoa com vínculo DOCENTE vira divergência da migração.
 - **Proteção por e-mail.** A aba Acesso vira `gh_escopos_edicao`; "aba sem e-mail = só o dono edita" vira aba sem escopo, que só o administrador preenche.
@@ -134,10 +136,12 @@ Nenhuma tarefa para o Google na proposta. O legado depende de três integraçõe
 
 ## 11. Decisões pendentes e lacunas
 
-DP-10, DP-12, DP-13, DP-24 e DP-26; lacunas L-16 e L-21; riscos RI-04 e RI-17. Fichas em [RISCOS_E_LACUNAS.md](../../RISCOS_E_LACUNAS.md).
+DP-10, DP-12, DP-13, DP-24, DP-26 e DP-29; lacunas L-16 e L-21; riscos RI-04 e RI-17. Fichas em [RISCOS_E_LACUNAS.md](../../RISCOS_E_LACUNAS.md).
 
 ## 12. Evoluções previstas
 
 - **Aba nova da grade** (outro departamento ou agrupamento): linha em `gh_grupos` por migration de dados de referência, decidida pelo Serviço de Graduação.
 - **Exportação para planilha**, se as secretarias ou a Comissão pedirem: tarefa do adaptador gerada a partir de `gh_linhas`, sem que a planilha volte a ser fonte.
 - **Justificativa das disciplinas não oferecidas**, que hoje chega à Comissão fora da planilha: se for trazida para a plataforma, é um campo ou um pedido novo, a desenhar com quem a recebe.
+- **Grade publicada** (DP-29): publicações e linhas publicadas em tabelas novas, copiadas no batch da publicação; a consulta pública passa a ler a última publicação.
+- **Fluxo colaborativo departamental**, hoje só protótipo visual com dados fictícios no main ([FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md](../../../FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md)), que o próprio documento diz não ser regra aprovada: proposta de cada departamento, autoria do docente, conferência e ratificação. Entraria como processo interno de `gh`, com tabelas próprias ligadas a `gh_linhas`, `pes_pessoas` e `ins_unidades`, estados em tabela de referência, versões de cada envio e o ato de ratificação, sem mudar as tabelas atuais. Antes de desenhar, faltam respostas administrativas: quem ratifica, se há deliberação ou documento, e o que muda depois da ratificação.

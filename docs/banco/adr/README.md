@@ -15,7 +15,7 @@ Um ADR registra uma escolha que afeta a evolução futura do banco, com os nove 
 | [ADR-B005](ADR-B005-auditoria-so-acrescimo-e-selo.md) | Auditoria no mesmo batch, só de acréscimo, separada da linha do tempo, com selo e âncora | PROPOSTO |
 | [ADR-B006](ADR-B006-google-por-adaptador-e-fila.md) | O Google é alcançado só por um adaptador Apps Script que busca tarefas numa fila | PROPOSTO |
 | [ADR-B007](ADR-B007-ddl-anotado-como-fonte.md) | O DDL anotado é a fonte; dicionário e diagramas são gerados e conferidos por ferramenta | PROPOSTO |
-| [ADR-B008](ADR-B008-governanca-por-pr-para-o-banco.md) | Mudanças do banco entram por PR com revisão independente (emenda à D-002) | PROPOSTO |
+| [ADR-B008](ADR-B008-governanca-por-pr-para-o-banco.md) | Mudanças do banco entram por PR com revisão independente (essencial adotado pela D-015 do repositório) | PROPOSTO |
 | [ADR-B009](ADR-B009-habilitacao-de-modulos-por-ambiente.md) | Catálogo global nas migrations; habilitação de cada módulo pela configuração do Worker do ambiente | PROPOSTO |
 | [ADR-B010](ADR-B010-direcao-das-dependencias-em-execucao.md) | Leitura e composição na direção das dependências; marca no módulo de baixo e reação declarada para o sentido contrário | PROPOSTO |
 

@@ -54,14 +54,14 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 5. Repetir o teste de extensibilidade no papel com outro serviço (por exemplo, os ofícios, que são processo interno sem solicitante) e apontar o que o núcleo não comporta.
 6. Procurar no PR ID real do Google, e-mail, Nº USP, nome de pessoa real ou segredo. Achado aqui é bloqueante.
 
-**Entregáveis.** Parecer registrado no PR, com achados classificados (bloqueante, a corrigir, observação); correções feitas no mesmo PR ou numa rodada 2; decisão do responsável sobre os ADR-B001 a B008 ([adr/README.md](adr/README.md)), os princípios, a DP-01 e a ordem dos módulos do pacote P4 (seção 7.1).
+**Entregáveis.** Parecer registrado no PR, com achados classificados (bloqueante, a corrigir, observação); correções feitas no mesmo PR ou numa rodada 2; decisão do responsável sobre os ADR-B001 a B010 ([adr/README.md](adr/README.md)), os princípios, a DP-01 e a ordem dos módulos do pacote P4 (seção 7.1).
 
 **Critérios de aceite.**
 
 1. Parecer registrado por quem não escreveu a proposta.
 2. Todo achado bloqueante corrigido, e a ferramenta sem erro depois da correção.
 3. Ok expresso do responsável no PR. Parecer de IA não é aprovação humana (RI-12).
-4. DP-01 decidida e, se aprovada, registrada como decisão D-*nnn* em `Contexto/DECISOES.md`, emendando a D-002.
+4. DP-01 fechada: o essencial já foi decidido pela D-015 do repositório (13/11/2026); falta aceitar ou ajustar os detalhes da [GOVERNANCA.md](GOVERNANCA.md), seção 2.
 5. Estado de cada ADR atualizado (APROVADO, REJEITADO ou mantido PROPOSTO com motivo).
 
 **Não faz.** Nada fora da documentação.
@@ -155,14 +155,14 @@ A ordem abaixo é a do segundo parecer (primeiro o que só lê dado público, de
 
 | Ordem sugerida | Módulo | Migrations | Precisa antes | Decisões | Lacunas |
 |---|---|---|---|---|---|
-| 1 | Grade horária: consulta pública | 0010 (`ec`), 0030 (`gh`) | núcleo | — (GH-R08: divulgação dos nomes dos docentes ainda a confirmar) | — |
+| 1 | Grade horária: consulta pública | 0010 (`ec`), 0030 (`gh`) | núcleo | — (GH-R08: o responsável considera públicos os nomes dos docentes da grade, D-019 do repositório; o legado pede confirmar com o responsável funcional) | — |
 | 2 | Exclusão de disciplinas | 0020 | `ec` | DP-05, DP-06, DP-28 | L-01, L-19 |
 | 3 | Trancamento total | 0022 | núcleo | DP-05, DP-06, DP-28 | L-19 |
 | 4 | Abertura de habilitações | 0023 | núcleo | DP-05, DP-06, DP-15, DP-28 | L-19 |
 | 5 | Trancamento parcial | 0021 | `ec` | DP-05, DP-06, DP-28 | L-01 (o DDL é incompleto de propósito) |
 | 6 | Pedido de colação e processo de diploma | 0024 (`col`), 0011 (`rc`), 0025 (`dip`) | `ec` | DP-04, DP-08, DP-19, DP-20, DP-27 | L-11, L-19, L-23 |
 | 7 | Estrutura curricular completa e regras curriculares | — (já criadas) | `ec`, `rc` | — | L-14, L-18, L-24 |
-| 8 | Grade horária: preenchimento pelas secretarias e envio | — (já criada) | `ec`, `gh` | DP-24 | L-21 |
+| 8 | Grade horária: preenchimento pelas secretarias e envio | — (já criada) | `ec`, `gh` | DP-24, DP-29 | L-21 |
 | 9 | Telas da equipe para Pessoas, Institucional e pendências | — (núcleo) | núcleo | DP-03, DP-14 | L-06, L-22 |
 
 ## 8. Pacote P5: migração de um módulo

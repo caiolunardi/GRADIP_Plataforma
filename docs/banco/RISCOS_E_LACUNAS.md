@@ -18,7 +18,7 @@
 
 | ID | Decisão | Recomendação | Quem decide | Bloqueia |
 |---|---|---|---|---|
-| DP-01 | Como mudanças do banco entram no repositório | PR com revisão independente para `docs/banco/` e `migrations/` | responsável | P1 |
+| DP-01 | Como mudanças do banco entram no repositório | PR com revisão independente para `docs/banco/` e `migrations/`; o essencial foi decidido pela D-015 do repositório em 13/11/2026 | responsável | P1 |
 | DP-02 | Contas de setor podem ter perfil? | só LEITOR; alteração só com conta pessoal | responsável | P3 |
 | DP-03 | Nome social | incluir por expansão quando a regra de uso existir | responsável e instituição | P4 (Pessoas) |
 | DP-04 | Forma neutra de concordância nos documentos | decidir com quem assina os documentos; o banco já aceita | responsável e instituição | P4 (Diplomas) |
@@ -30,7 +30,7 @@
 | DP-10 | Registro de navegação e de termos de busca | navegação curta e sem termos de busca | responsável e instituição | P3 |
 | DP-11 | Base legal e prazos de guarda | levantar com a instituição; nada é apagado até lá | instituição | P6 |
 | DP-12 | Planilhas de auditoria do legado | arquivar no Drive, sem importar | responsável | P5 |
-| DP-13 | Grades de semestres anteriores | indexar; importar só se a página pública precisar | responsável | P5 (Grade) |
+| DP-13 | Grades de semestres anteriores | indexar na migração do semestre corrente; importar as colunas públicas antes de a página da plataforma substituir a do legado | responsável | P5 (Grade) |
 | DP-14 | Critério único de pendência | adotar `requer_acao_equipe` | responsável | P4 |
 | DP-15 | Data de conclusão depois de reabrir | mostrar a conclusão vigente e guardar todas | responsável e Serviço de Graduação | P4 (Habilitações) |
 | DP-16 | Plano Free ou Paid da Cloudflare | decidir pelas medições dos pacotes P1 e P2 | responsável e instituição | P6 |
@@ -46,16 +46,18 @@
 | DP-26 | O que acontece com as referências a uma pessoa incorporada | reapontar no mesmo batch, por reação de cada módulo (R5), as referências de estado atual; o histórico continua no registro incorporado | responsável | P2 |
 | DP-27 | Como termina um pedido de colação que não pode seguir | permitir que a equipe o encerre com motivo, por estado e operação próprios | responsável e Serviço de Graduação | P4 (Colação) |
 | DP-28 | O recibo repete o texto livre do aluno? | não repetir: o recibo segue o da colação 2.0 e diz só se o texto foi informado | responsável e Serviço de Graduação | P4 de cada tipo |
+| DP-29 | A grade pública mostra o preenchimento na hora ou só a versão publicada? | na hora, como no legado, até decidir o fluxo departamental | responsável e Serviço de Graduação | P4 (Grade, preenchimento) |
 
 ### 2.2 Fichas
 
 #### DP-01 Governança das mudanças do banco
 
-- **Contexto.** A decisão D-002 do repositório da plataforma permite código direto na main, sem PR obrigatório. Isso serviu ao protótipo visual, que não guarda dados. Um erro de migration, ao contrário, pode corromper dado real e só se desfaz com restauração do banco inteiro (risco RI-09).
+- **Contexto.** A decisão D-002 do repositório da plataforma (11/11/2026) permitia código direto na main, sem PR obrigatório. Isso serviu ao protótipo visual, que não guarda dados. Um erro de migration, ao contrário, pode corromper dado real e só se desfaz com restauração do banco inteiro (risco RI-09).
 - **Recomendação.** Emenda à D-002: tudo o que muda `docs/banco/` ou `migrations/` entra por PR, com revisão independente (outra sessão ou outro agente, como no legado) e ok explícito do responsável antes do merge. O resto do repositório segue a D-002. Detalhes em [GOVERNANCA.md](GOVERNANCA.md) e [ADR-B008](adr/ADR-B008-governanca-por-pr-para-o-banco.md).
 - **Se aprovada.** Cada mudança do banco tem uma segunda leitura e um registro; o custo é um dia a mais por mudança.
 - **Se não.** O fluxo fica mais rápido, mas a auditoria independente do mandato vale só para esta rodada, e uma migration pode chegar à homologação sem que ninguém além do autor a leia.
 - **Observação.** Parecer de IA não é aprovação humana. Com um único mantenedor, a trava humana é o ok do responsável no PR (risco RI-12).
+- **Decisão (13/11/2026).** A D-015 do repositório, confirmada pelo responsável, separa o fluxo por risco: prévias visuais e frontend estático seguem direto na main; banco, migrations, autenticação, autorização, APIs, integrações e dados reais exigem branch e PR, auditoria e aceite humano antes de integrar, e acesso técnico não autoriza operação remota. É o essencial desta recomendação. O que a [GOVERNANCA.md](GOVERNANCA.md), seção 2, acrescenta (saída da ferramenta e análise de impacto no PR, revisão por outra sessão ou outro agente) continua proposto até o pacote P0.
 
 #### DP-02 Contas de setor
 
@@ -136,10 +138,11 @@
 
 #### DP-13 Grades de semestres anteriores
 
-- **Contexto.** As grades encerradas são cópias da planilha das secretarias, listadas no índice INDEX_GRADE_HORARIA_VERSOES_ANTERIORES e abertas pela página pública.
-- **Recomendação.** Indexar: `gh_grades` com situação ENCERRADA e a referência da cópia arquivada, sem importar as linhas. Importar só se a página pública da plataforma precisar mostrar grades antigas pelo banco.
-- **Se aprovada.** A migração da grade fica pequena; o semestre corrente é o único carregado linha a linha.
-- **Se importar.** Cada grade antiga passa pelo ensaio e pela reconciliação, com o risco de cabeçalhos que mudaram ao longo dos anos.
+- **Contexto.** As grades encerradas são cópias da planilha das secretarias, listadas no índice INDEX_GRADE_HORARIA_VERSOES_ANTERIORES. A página pública 2.1 abre qualquer uma delas e exporta em PDF, no navegador, a grade que está na tela. A prévia visual da consulta web, no main desde 12/11/2026 e sem backend, registra que a consulta às grades anteriores e a exportação em PDF devem ser preservadas quando houver backend ([GRADE_HORARIA_PREVIA.md](../GRADE_HORARIA_PREVIA.md)).
+- **Recomendação.** Em duas etapas. Na migração do semestre corrente, indexar: `gh_grades` com situação ENCERRADA e a referência da cópia arquivada, sem as linhas. Antes de a página pública da plataforma substituir a do legado, importar das grades anteriores só as colunas que a consulta pública mostra (GH-R12), uma grade por lote, com ensaio e reconciliação. Observações, colunas de práticas e a auditoria ficam na cópia arquivada (DP-12).
+- **Se aprovada.** A primeira migração da grade fica pequena, e a página da plataforma mostra as grades anteriores pelo mesmo caminho da atual, com o PDF gerado no navegador como hoje. O esquema já aceita a linha migrada (`gh_linhas.origem = 'MIGRACAO'`): código antigo que não está na base e docente antigo sem pessoa correspondente viram divergência da migração, decidida caso a caso.
+- **Se só indexar.** A consulta às grades anteriores continua na página do legado, que precisa seguir publicada, ou deixa de existir.
+- **Se importar todas as colunas.** Cada grade antiga passa pelo ensaio e pela reconciliação de colunas que a página não mostra, com o risco de cabeçalhos que mudaram ao longo dos anos.
 
 #### DP-14 Critério único de pendência
 
@@ -244,6 +247,13 @@
 - **Recomendação.** Os recibos de todos os tipos seguem o da colação 2.0: tipo do pedido, data e hora do recebimento, protocolo quando houver (DP-05), as disciplinas pedidas quando o tipo as tem, e a informação de que o texto foi recebido e pode ser lido em "Meus pedidos", sem repeti-lo. A decisão vale tipo a tipo, no pacote P4 de cada um, porque muda o que o aluno recebe.
 - **Se aprovada.** O texto N3 continua num lugar só, e `int_mensagens` continua N2.
 - **Se não.** O recibo do tipo repete o texto, e o corpo dessas mensagens passa a ser N3: a classe da mensagem precisa entrar no esquema (por exemplo, pela finalidade), com expurgo e acesso de N3, decididos antes do pacote P4 do tipo.
+
+#### DP-29 Grade pública durante o preenchimento
+
+- **Contexto.** A página pública do legado lê a planilha das secretarias a cada carregamento: o que uma secretaria grava aparece na hora para os alunos, inclusive um erro antes da correção (GH-R08; a 2.1 tirou o cache de 2 minutos para isso). A proposta segue o legado: `GH.GRADE.CONSULTAR` lê `gh_linhas` da grade ATUAL. Duas prévias visuais do main, sem backend, levantam a alternativa: a da consulta web pede decidir se as alterações das secretarias entram na grade pública na hora ou só depois de publicação aprovada ([GRADE_HORARIA_PREVIA.md](../GRADE_HORARIA_PREVIA.md)), e o protótipo do fluxo departamental parte de que a grade em edição não é a publicada, sem que isso seja regra aprovada ([FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md](../FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md)).
+- **Recomendação.** Manter a leitura na hora enquanto o preenchimento seguir o do legado, e decidir a publicação aprovada junto com o fluxo departamental, quando se souber quem confere e quem ratifica a grade. As duas opções cabem no esquema sem mudar tabela existente.
+- **Se aprovada.** Nada muda no DDL nem no contrato: a página mostra o que está gravado, e o erro de uma secretaria aparece até ser corrigido, como hoje.
+- **Se a página mostrar só a versão publicada.** Entram, por migration de expansão, uma tabela das publicações da grade (semestre, número, quem publicou e quando) e outra com as linhas publicadas, só com os campos públicos (GH-R12), copiadas de `gh_linhas` no batch da publicação; uma operação de publicar, com perfil próprio, entra em `ace_operacoes`. A consulta pública passa a ler a última publicação, o que é item novo do contrato com transição, não mudança de significado ([contratos/README.md](contratos/README.md), seção 3). Como a publicação não muda até a próxima, a resposta pública pode ficar em cache até lá, o que reduz as linhas lidas (RI-04); em troca, o Serviço ganha um passo a cada mudança que quiser mostrar. Se a decisão sair antes do pacote P4 da consulta pública, a página já nasce lendo a publicação.
 
 ## 3. Lacunas
 
