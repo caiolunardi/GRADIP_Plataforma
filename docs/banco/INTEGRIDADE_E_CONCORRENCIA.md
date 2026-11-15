@@ -132,7 +132,7 @@ Depois do batch, o Worker lê quantas linhas a instrução 1 inseriu e, se nenhu
 
 A autorização vem antes da repetição de propósito: quem perdeu a permissão não recebe nem o resultado já registrado da própria execução anterior (cenário C12e).
 
-**Motivo da recusa.** A ordem das condições escolhe o motivo. A causa vem antes da sessão, porque revogar e bloquear também encerram as sessões (ACE-R06).
+**Motivo da recusa.** A ordem das condições escolhe o motivo. A causa vem antes da sessão, porque revogar e bloquear também encerram as sessões (ACE-R06). Na classe PERFIL, as condições são as da tabela menos `operacao_ativa` e `titular`; na classe CONTA_INSTITUCIONAL, que não tem atribuição nem perfil, são `conta_ativa`, `operacao_ativa`, `titular` (só quando a operação altera um registro da própria conta) e `sessao_aberta`.
 
 | Condição | Motivo (`motivo_codigo`) | O que confere |
 |---|---|---|
@@ -142,6 +142,8 @@ A autorização vem antes da repetição de propósito: quem perdeu a permissão
 | `atribuicao_vigente` | ATRIBUICAO_FORA_DA_VIGENCIA | `inicio_em` ≤ `$agora` e, se houver `fim_em`, `$agora` < `fim_em` |
 | `perfil_com_operacao` | PERFIL_SEM_OPERACAO | o perfil está ativo e inclui a operação, e a operação está ativa |
 | `escopo` | FORA_DO_ESCOPO | o recurso está no escopo da atribuição, quando o contrato do módulo tem escopo (na grade, GH-R07) |
+| `operacao_ativa` | OPERACAO_INATIVA | a operação está ativa (na classe PERFIL, isso já está em `perfil_com_operacao`) |
+| `titular` | FORA_DO_ESCOPO | o registro alterado é da conta, como na correção da colação (`sol_solicitacoes.identidade_id = $conta`) |
 | `sessao_aberta` | SESSAO_INVALIDA | a sessão é da conta, não foi encerrada e não expirou em `$agora` |
 
 O evento de recusa leva o motivo e, no detalhe, a operação pedida, a chave pedida e as condições falsas, sem dado pessoal além do ator (AUD-R01). Se a chave pedida ainda não tem evento, a recusa fica nela, e uma repetição recebe a mesma recusa. Se já tem (repetição depois da revogação), a recusa vai numa chave nova, que aponta a pedida.
