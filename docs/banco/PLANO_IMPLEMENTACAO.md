@@ -50,7 +50,7 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 1. Rodar a ferramenta na branch do PR e conferir que a saída é a do PR.
 2. Conferir cada critério de reprovação da seção 15 do mandato contra a evidência indicada no [PARECER_RODADA_1.md](PARECER_RODADA_1.md), seção H.
 3. Sortear dez regras do [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) e conferir fonte, classe e confiança no repositório legado, na versão citada na seção 2 do registro.
-4. Ler as fichas DP-01 a DP-28 e dizer, para cada uma, se a recomendação se sustenta e se falta alternativa.
+4. Ler as fichas DP-01 a DP-29 e dizer, para cada uma, se a recomendação se sustenta e se falta alternativa.
 5. Repetir o teste de extensibilidade no papel com outro serviço (por exemplo, os ofícios, que são processo interno sem solicitante) e apontar o que o núcleo não comporta.
 6. Procurar no PR ID real do Google, e-mail, Nº USP, nome de pessoa real ou segredo. Achado aqui é bloqueante.
 

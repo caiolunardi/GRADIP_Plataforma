@@ -59,7 +59,7 @@ O mandato (seção 7) pede que a documentação separe o que está implementado,
 docs/banco/
 ├── README.md                       este índice
 ├── PARECER_RODADA_1.md             relatório final A–H e veredito
-├── PRINCIPIOS.md                   princípios P1 a P16
+├── PRINCIPIOS.md                   princípios P1 a P17
 ├── ARQUITETURA.md                  camadas, 18 módulos, regras de dependência R1 a R5
 ├── INVENTARIO_LEGADO.md            sistemas, planilhas, leituras e escritas do legado
 ├── MAPA_DE_DEPENDENCIAS.md         produtores e consumidores; análise de impacto

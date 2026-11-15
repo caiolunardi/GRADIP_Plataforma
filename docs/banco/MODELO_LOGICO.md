@@ -268,7 +268,7 @@ As cardinalidades de todas as chaves estrangeiras estão no dicionário. As que 
 
 ## 7. Volumes e capacidade
 
-A medição de bancada do segundo parecer (11/11/2026, SQLite com dados sintéticos e um esquema mais simples) deu 183 MB em 10 anos, 37% do limite de 500 MB do plano Free, e 1,85 GB no cenário de dez vezes o volume. Esta proposta tem mais índices (189) e mais tabelas de histórico, então a medição precisa ser refeita com o DDL real no pacote P1, com o mesmo método. Critério de aceite proposto: o volume de 10 anos no cenário esperado fica abaixo de metade do limite do plano escolhido (DP-16); se passar, a decisão volta ao responsável antes do pacote P2.
+A medição de bancada do segundo parecer (11/11/2026, SQLite com dados sintéticos e um esquema mais simples) deu 183 MB em 10 anos, 37% do limite de 500 MB do plano Free, e 1,85 GB no cenário de dez vezes o volume. Esta proposta tem mais índices (196) e mais tabelas de histórico, então a medição precisa ser refeita com o DDL real no pacote P1, com o mesmo método. Critério de aceite proposto: o volume de 10 anos no cenário esperado fica abaixo de metade do limite do plano escolhido (DP-16); se passar, a decisão volta ao responsável antes do pacote P2.
 
 O que mais pesa, pela ordem esperada:
 
