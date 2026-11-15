@@ -1,0 +1,40 @@
+/*
+ * GRADIP Design System V3 — CLAREZA INSTITUCIONAL
+ * Identidade visual local. Preserva --gradip-* provenientes do legado.
+ * 4px base, ritmo 8px, tokens semânticos e temas existentes (Sistema/Claro/Escuro).
+ * NUNCA carregar fontes externas, trocar brasões/logos ou representar dados reais.
+ */
+:root{
+ --v3-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+ --v3-canvas:var(--gradip-bg);
+ --v3-paper:var(--gradip-surface);
+ --v3-paper-raised:var(--gradip-surface-elevated);
+ --v3-paper-muted:var(--gradip-surface-2);
+ --v3-ink:var(--gradip-text);
+ --v3-ink-secondary:var(--gradip-text-muted);
+ --v3-outline:var(--gradip-border);
+ --v3-outline-control:var(--gradip-border-strong);
+ --v3-accent:var(--gradip-primary);
+ --v3-accent-strong:var(--gradip-link-hover);
+ --v3-accent-on:var(--gradip-on-primary);
+ --v3-accent-soft:var(--gradip-info-bg);
+ --v3-accent-outline:var(--gradip-info-border);
+ --v3-focus:var(--gradip-focus);
+ --v3-affirm:var(--gradip-success);
+ --v3-caution:var(--gradip-warning);
+ --v3-critical:var(--gradip-danger);
+ --v3-s1:4px;--v3-s2:8px;--v3-s3:12px;--v3-s4:16px;
+ --v3-s5:20px;--v3-s6:24px;--v3-s7:32px;--v3-s8:40px;--v3-s9:48px;
+ --v3-r-xs:6px;--v3-r-sm:9px;--v3-r-md:12px;--v3-r-lg:16px;--v3-r-xl:20px;
+ --v3-shadow-rest:0 2px 9px rgba(8,39,72,.045),0 12px 35px rgba(8,39,72,.035);
+ --v3-shadow-raised:0 8px 28px rgba(8,39,72,.085);
+ --v3-font-sm:13px;--v3-font-md:15px;--v3-font-lg:18px;
+ --v3-max-content:1376px;
+ --v3-control-height:44px;
+ --v3-rail-width:258px;
+ --v3-dur-fast:120ms;--v3-dur-normal:180ms;
+}
+:root[data-theme="dark"]{
+ --v3-shadow-rest:0 0 0 1px rgba(255,255,255,.015);
+ --v3-shadow-raised:0 12px 28px rgba(0,0,0,.18);
+}

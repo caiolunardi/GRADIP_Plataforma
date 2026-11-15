@@ -1,8 +1,9 @@
+import { esc as escapeHtml } from "../ui/escape.js";
+import { renderEmptyState } from "../ui/empty-state.js";
 // Fluxo de elaboração da grade — protótipo visual em memória.
 // Não autentica, não persiste, não comunica com Júpiter, D1, Sheets ou e-mail.
 // Todos os nomes, números, responsáveis e estados são exemplos inventados.
 export const fluxoViews=["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"];
-const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const typeCss=t=>t==="Obrigatória"?"obrigatoria":t==="Eletiva"?"eletiva":"livre";
 const D=(id,nome,tipo,semestre,dia,inicio,fim,creditos,docente,estado,grupo="teoricas",vagas=70,sala="")=>({id,nome,tipo,semestre,dia,inicio,fim,creditos,docente,estado,grupo,vagas,sala,vagasLivres:10,vagasIntercambio:5,oferta:"sim",comentario:""});
 const fixtures=[
@@ -38,7 +39,7 @@ const stat=(name,value,desc,tone)=>'<div class="wf-stat wf-tone-'+tone+'"><span>
 const link=(id,text)=>'<a href="#/servidor/'+id+'" class="wf-step-link">'+escapeHtml(text)+'</a>';
 const labels=[["fluxo-grade","1. Secretaria"],["fluxo-grade-docente","2. Docente"],["fluxo-grade-revisao","3. Ratificação"],["fluxo-grade-consolidacao","4. Graduação"]];
 function header(view,desc){
- return '<div class="wf-head"><span class="wf-kicker">GRADIP · FLUXO DE ELABORAÇÃO · 2027/1</span><div class="wf-head-main"><h2>'+escapeHtml(desc)+'</h2>'+chip("PRÉVIA CONCEITUAL","concept")+'</div><p>Simulação interativa com dados inventados. Sem login, persistência, envio, alterações acadêmicas ou integração com Júpiter.</p></div>'+
+ return '<div class="wf-head"><span class="wf-kicker">GRADIP · FLUXO DE ELABORAÇÃO · 2027/1</span><div class="wf-head-main"><h2>'+escapeHtml(({"fluxo-grade":"Ofertas sob acompanhamento","fluxo-grade-docente":"Propostas de oferta de disciplinas","fluxo-grade-revisao":"Verificações antes da ratificação","fluxo-grade-consolidacao":"Recebimento departamental"}[view])||desc)+'</h2>'+chip("PRÉVIA CONCEITUAL","concept")+'</div><p>Simulação interativa com dados inventados. Sem login, persistência, envio, alterações acadêmicas ou integração com Júpiter.</p></div>'+
  '<nav class="wf-steps" aria-label="Etapas da demonstração">'+labels.map(([id,label])=>'<a href="#/servidor/'+id+'" class="'+(view===id?"active":"")+'" '+(view===id?'aria-current="page"':"")+'>'+escapeHtml(label)+'</a>').join("")+'</nav>';
 }
 const getDay=d=>({"Segunda-feira":"Seg","Terça-feira":"Ter","Quarta-feira":"Qua","Quinta-feira":"Qui","Sexta-feira":"Sex"}[d]||"—");
@@ -69,32 +70,33 @@ function flowSteps(){
 function secretaria(s){
  const list=s.disciplines.filter(x=>x.grupo===s.group),pends=s.disciplines.filter(x=>["pendente","ajustes","rascunho"].includes(x.estado)).length;
  const approved=s.disciplines.filter(x=>["conferida","ratificada"].includes(x.estado)).length;
- const rows=list.map(d=>'<tr class="wf-'+typeCss(d.tipo)+'" data-wf-searchable="'+escapeHtml((d.id+" "+d.nome+" "+d.docente).toLowerCase())+'"><td><strong>'+d.id+'</strong></td><td>'+escapeHtml(d.nome)+'</td><td>'+tag(d)+'</td><td>'+d.semestre+'º</td><td>'+escapeHtml(d.docente)+'</td><td>'+getDay(d.dia)+'</td><td>'+escapeHtml(d.inicio)+'–'+escapeHtml(d.fim)+'</td><td>'+chipState(d.estado)+'</td></tr>').join("");
+ const rows=list.map(d=>'<tr class="wf-'+typeCss(d.tipo)+'" data-wf-searchable="'+escapeHtml((d.id+" "+d.nome+" "+d.docente).toLowerCase())+'"><td><strong>'+escapeHtml(d.id)+'</strong></td><td>'+escapeHtml(d.nome)+'</td><td>'+tag(d)+'</td><td>'+escapeHtml(d.semestre)+'º</td><td>'+escapeHtml(d.docente)+'</td><td>'+escapeHtml(getDay(d.dia))+'</td><td>'+escapeHtml(d.inicio)+'–'+escapeHtml(d.fim)+'</td><td>'+chipState(d.estado)+'</td></tr>').join("");
  return '<div class="wf-summary">'+
  stat("Disciplinas sob responsabilidade",s.disciplines.length,"Teóricas e práticas","green")+
  stat("Pendentes de atenção",pends,"Situações ilustrativas","yellow")+
  stat("Enviadas pela equipe docente",s.disciplines.filter(d=>["enviado","em_conferencia","conferida","ratificada"].includes(d.estado)).length,"Propostas recebidas","blue")+
  stat("Conferidas",approved,"Amostra de homologação visual","green")+'</div>'+
- '<div class="wf-columns"><div class="wf-maincol">'+card("Elaboração da Grade Horária",'<div class="wf-toolbar"><div class="wf-segments">'+button("Disciplinas teóricas","group",'data-id="teoricas" '+(s.group==="teoricas"?'aria-pressed="true"':'aria-pressed="false"'))+button("Turmas práticas","group",'data-id="praticas" '+(s.group==="praticas"?'aria-pressed="true"':'aria-pressed="false"'))+'</div><label class="wf-search-label">Buscar<input type="search" data-wf-search placeholder="Código, disciplina ou docente" aria-label="Pesquisar disciplinas"></label></div>'+
- '<div class="wf-table-scroll"><table class="wf-table"><thead><tr><th>Código</th><th>Disciplina</th><th>Tipo</th><th>Sem.</th><th>Docente</th><th>Dia</th><th>Horário</th><th>Situação</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="wf-small">Uma fonte de dados, sem cópia de planilhas por departamento. Status fictícios e não oficiais.</p>'+
+ '<div class="wf-columns"><div class="wf-maincol">'+card("Elaboração da Grade Horária",'<div class="wf-toolbar"><div class="wf-segments" role="group" aria-label="Grupo de disciplinas">'+button("Disciplinas teóricas","group",'data-id="teoricas" '+(s.group==="teoricas"?'aria-pressed="true"':'aria-pressed="false"'))+button("Turmas práticas","group",'data-id="praticas" '+(s.group==="praticas"?'aria-pressed="true"':'aria-pressed="false"'))+'</div><label class="wf-search-label">Buscar<input type="search" data-wf-search placeholder="Código, disciplina ou docente" aria-label="Pesquisar disciplinas"></label></div>'+
+ '<p class="wf-small" role="status" aria-live="polite" data-wf-count>'+list.length+' de '+list.length+' disciplina(s) demonstrativa(s)</p><div class="wf-table-scroll" role="region" tabindex="0" aria-label="Tabela do fluxo demonstrativo da Grade"><table class="wf-table"><thead><tr><th scope="col">Código</th><th scope="col">Disciplina</th><th scope="col">Tipo</th><th scope="col">Sem.</th><th scope="col">Docente</th><th scope="col">Dia</th><th scope="col">Horário</th><th scope="col">Situação</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="filter-empty" data-wf-empty role="status" hidden>Nenhuma disciplina corresponde à busca.</p><p class="wf-small">Uma fonte de dados, sem cópia de planilhas por departamento. Status fictícios e não oficiais.</p>'+
  '<div class="wf-actions">'+link("fluxo-grade-docente","Ver preenchimento docente →")+' '+link("fluxo-grade-revisao","Abrir conferência →")+'</div>')+'</div>'+
  '<aside class="wf-sidecol">'+card("Etapas do fluxo",flowSteps())+card("Prévia departamental (em elaboração)",miniGrade(s.disciplines))+'</aside></div>';
 }
 function select(name,label,value,options){
- return '<label class="wf-field"><span>'+label+'</span><select name="'+name+'">'+options.map(([v,l])=>'<option value="'+escapeHtml(v)+'" '+(String(v)===String(value)?"selected":"")+'>'+escapeHtml(l)+'</option>').join("")+'</select></label>';
+ return '<label class="wf-field"><span>'+escapeHtml(label)+'</span><select name="'+escapeHtml(name)+'" aria-describedby="wf-error-'+escapeHtml(name)+'">'+options.map(([v,l])=>'<option value="'+escapeHtml(v)+'" '+(String(v)===String(value)?"selected":"")+'>'+escapeHtml(l)+'</option>').join("")+'</select><small class="field-error" id="wf-error-'+escapeHtml(name)+'" hidden>Confira este campo.</small></label>';
 }
 function input(name,label,value,type="text",extra=""){
- return '<label class="wf-field"><span>'+label+'</span><input name="'+name+'" type="'+type+'" value="'+escapeHtml(value)+'" '+extra+'></label>';
+ return '<label class="wf-field"><span>'+escapeHtml(label)+'</span><input name="'+escapeHtml(name)+'" aria-describedby="wf-error-'+escapeHtml(name)+'" type="'+type+'" value="'+escapeHtml(value)+'" '+extra+'><small class="field-error" id="wf-error-'+escapeHtml(name)+'" hidden>Confira este campo.</small></label>';
 }
 function docente(s){
  const d=find(s,s.selected)||s.disciplines[0],days=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira"];
- const list=["PSA1200","PSA2811","PSA2411"].map(id=>find(s,id));
- const items=list.map(x=>button(x.id+" · "+x.nome,"select-course",'data-id="'+x.id+'" class="wf-course wf-'+typeCss(x.tipo)+'" aria-pressed="'+(d.id===x.id)+'"')+'<div class="wf-course-meta">'+tag(x)+chipState(x.estado)+'</div>').join("");
+ const list=["PSA1200","PSA2811","PSA2411"].map(id=>find(s,id)).filter(Boolean);
+ if(!d)return renderEmptyState("no-data","Não há disciplinas atribuídas neste cenário.");
+ const items=list.map(x=>button(x.id+" · "+x.nome,"select-course",'data-id="'+escapeHtml(x.id)+'" class="wf-course wf-'+typeCss(x.tipo)+'" aria-pressed="'+(d.id===x.id)+'"')+'<div class="wf-course-meta">'+tag(x)+chipState(x.estado)+'</div>').join("");
  const mini=miniGrade([d]);
  return '<div class="wf-summary">'+stat("Disciplinas atribuídas",list.length,"Perfis simulados","green")+stat("Pendentes",list.filter(x=>["pendente","rascunho","ajustes"].includes(x.estado)).length,"Aguardando finalização","yellow")+stat("Em revisão",list.filter(x=>["enviado","em_conferencia"].includes(x.estado)).length,"Secretaria departamental","blue")+'</div>'+
  '<div class="wf-columns wf-doc-layout"><aside class="wf-sidecol">'+card("Minhas disciplinas",'<div class="wf-course-list">'+items+'</div><p class="wf-small">O professor acessaria somente suas atribuições reais. Aqui os perfis são simulados.</p>')+'</aside>'+
- '<div class="wf-maincol">'+card("Ficha de preenchimento da disciplina",'<div class="wf-course-head wf-'+typeCss(d.tipo)+'"><strong>'+d.id+' · '+escapeHtml(d.nome)+'</strong>'+tag(d)+'<span>'+d.semestre+'º semestre ideal · '+d.creditos+' créditos-aula (dados curriculares fixos)</span></div>'+
- '<form id="wf-docente-form" class="wf-form" data-course-id="'+d.id+'" novalidate>'+
+ '<div class="wf-maincol">'+card("Ficha de preenchimento da disciplina",'<div class="wf-course-head wf-'+typeCss(d.tipo)+'"><strong>'+escapeHtml(d.id)+' · '+escapeHtml(d.nome)+'</strong>'+tag(d)+'<span>'+escapeHtml(d.semestre)+'º semestre ideal · '+escapeHtml(d.creditos)+' créditos-aula (dados curriculares fixos)</span></div>'+
+ '<form id="wf-docente-form" class="wf-form" data-course-id="'+escapeHtml(d.id)+'" novalidate><p id="wf-errors" class="notice notice-warning" role="alert" hidden></p>'+
  '<div class="wf-fields">'+
  select("oferta","Será oferecida?",d.oferta,[["sim","Sim"],["nao","Não"]])+
  select("dia","Dia da semana",d.dia,days.map(v=>[v,v]))+
@@ -106,12 +108,12 @@ function docente(s){
  input("vagasIntercambio","Vagas para intercambistas",d.vagasIntercambio,"number",'min="0" max="2000" step="1"')+
  input("sala","Sala / observação de alocação",d.sala)+
  '<label class="wf-field wf-field-wide"><span>Observação acadêmica (fictícia)</span><textarea name="comentario" rows="3" maxlength="300" placeholder="Detalhes relevantes para conferência, sem dados pessoais">'+escapeHtml(d.comentario)+'</textarea></label>'+
- '</div><div class="wf-actions">'+button("Salvar rascunho (simular)","save-draft",'data-id="'+d.id+'"',"secondary")+button("Enviar à secretaria (simular)","submit-teacher",'data-id="'+d.id+'"',"primary")+'</div></form>')+
+ '</div><div class="wf-actions">'+button("Salvar rascunho (simular)","save-draft",'data-id="'+escapeHtml(d.id)+'"',"secondary")+button("Enviar à secretaria (simular)","submit-teacher",'data-id="'+escapeHtml(d.id)+'"',"primary")+'</div></form>')+
  card("Prévia de horário da disciplina",mini)+'</div></div>';
 }
 function review(s){
  const d=find(s,s.review)||s.disciplines[0];
- const options=s.disciplines.map(x=>button(x.id+" — "+x.nome,"select-review",'data-id="'+x.id+'" class="wf-review-pick" aria-pressed="'+(x.id===d.id)+'"')+'<div class="wf-review-meta">'+chipState(x.estado)+'</div>').join("");
+ const options=s.disciplines.map(x=>button(x.id+" — "+x.nome,"select-review",'data-id="'+escapeHtml(x.id)+'" class="wf-review-pick" aria-pressed="'+(x.id===d.id)+'"')+'<div class="wf-review-meta">'+chipState(x.estado)+'</div>').join("");
  const warnings=[
  {good:Boolean(d.docente.trim()),text:"Docente informado"},
  {good:d.oferta==="nao"||Boolean(d.dia&&d.inicio&&d.fim&&d.fim>d.inicio),text:"Dia e horário preenchidos"},
@@ -120,11 +122,11 @@ function review(s){
  ];
  return '<div class="wf-summary">'+stat("Propostas da amostra",s.disciplines.length,"Todas as situações simuladas","green")+stat("Em conferência",s.disciplines.filter(x=>["enviado","em_conferencia"].includes(x.estado)).length,"Aguardando revisão","blue")+stat("Ajustes solicitados",s.disciplines.filter(x=>x.estado==="ajustes").length,"Devolvidas ao docente","yellow")+stat("Conferidas",s.disciplines.filter(x=>["conferida","ratificada"].includes(x.estado)).length,"Não equivalem à ratificação do departamento","green")+'</div>'+
  '<div class="wf-columns wf-review-layout"><aside class="wf-sidecol">'+card("Submissões / disciplinas",'<div class="wf-review-list">'+options+'</div>')+'</aside>'+
- '<div class="wf-maincol">'+card("Conferência e ratificação",'<div class="wf-course-head wf-'+typeCss(d.tipo)+'"><strong>'+d.id+' · '+escapeHtml(d.nome)+'</strong>'+tag(d)+'<span>'+d.semestre+'º semestre ideal · '+chipState(d.estado)+'</span></div><div class="wf-review-details">'+
+ '<div class="wf-maincol">'+card("Conferência e ratificação",'<div class="wf-course-head wf-'+typeCss(d.tipo)+'"><strong>'+escapeHtml(d.id)+' · '+escapeHtml(d.nome)+'</strong>'+tag(d)+'<span>'+escapeHtml(d.semestre)+'º semestre ideal · '+chipState(d.estado)+'</span></div><div class="wf-review-details">'+
  [['Docente',d.docente],["Dia",d.dia],["Horário",d.inicio+"–"+d.fim],["Créditos-aula",String(d.creditos)],["Vagas IP",String(d.vagas)],["Vagas livres USP",String(d.vagasLivres)],["Vagas intercambistas",String(d.vagasIntercambio)],["Sala",d.sala||"Não informada"]].map(([k,v])=>'<div><span>'+escapeHtml(k)+'</span><strong>'+escapeHtml(v)+'</strong></div>').join("")+'</div>'+
  '<div class="wf-checks"><h4>Checklist preliminar</h4>'+warnings.map(w=>'<p class="'+(w.good?"ok":"pending")+'">'+(w.good?"✓":"!")+' '+escapeHtml(w.text)+'</p>').join("")+'</div>'+
  '<p class="wf-small">Ratificação departamental é um ato distinto da conferência técnica. Exigências de aprovação e registro serão definidas administrativamente.</p>'+
- '<div class="wf-actions">'+button("Solicitar ajuste (simular)","request-changes",'data-id="'+d.id+'"')+button("Marcar conferida (simular)","mark-reviewed",'data-id="'+d.id+'"',"primary")+link("fluxo-grade-consolidacao","Ver consolidação →")+'</div>')+'</div>'+
+ '<div class="wf-actions">'+button("Solicitar ajuste (simular)","request-changes",'data-id="'+escapeHtml(d.id)+'"')+button("Marcar conferida (simular)","mark-reviewed",'data-id="'+escapeHtml(d.id)+'"',"primary")+link("fluxo-grade-consolidacao","Ver consolidação →")+'</div>')+'</div>'+
  '<aside class="wf-sidecol">'+card("Prévia da grade",miniGrade(s.disciplines))+card("Concentração de aulas",heatmap(s.disciplines))+'</aside></div>';
 }
 function consolidacao(s){
@@ -133,9 +135,9 @@ function consolidacao(s){
  const list=s.departments.map(item=>'<tr class="'+(d.id===item.id?"selected":"")+'"><td>'+button(item.id+" · "+item.nome,"select-dept",'data-id="'+item.id+'" class="wf-dept-selector"')+'</td><td>'+chipState(item.estado)+'</td><td>'+item.qtd+'</td><td>'+item.praticas+'</td></tr>').join("");
  return '<div class="wf-summary">'+stat("Departamentos da amostra",s.departments.length,"Apenas departamentos de ensino","green")+stat("Propostas recebidas",countReceived,"Fluxo visual fictício","blue")+stat("Com pendências",s.departments.filter(x=>x.estado==="pendencias").length,"Aguardando correção","yellow")+stat("Disciplinas consolidadas",s.departments.filter(x=>["recebida","pronta"].includes(x.estado)).reduce((a,x)=>a+x.qtd,0),"Totais ilustrativos","green")+'</div>'+
  card("Fluxo institucional",'<div class="wf-chain"><span>Docente</span><i>→</i><span>Secretaria</span><i>→</i><span>Ratificação</span><i>→</i><span>GRADIP</span><i>→</i><span>Júpiter (manual)</span></div>')+
- '<div class="wf-columns"><div class="wf-maincol">'+card("Submissões departamentais",'<div class="wf-table-scroll"><table class="wf-table"><thead><tr><th>Departamento</th><th>Situação</th><th>Disciplinas</th><th>Turmas práticas</th></tr></thead><tbody>'+list+'</tbody></table></div>')+
+ '<div class="wf-columns"><div class="wf-maincol">'+card("Submissões departamentais",'<div class="wf-table-scroll" role="region" tabindex="0" aria-label="Tabela do fluxo demonstrativo da Grade"><table class="wf-table"><thead><tr><th scope="col">Departamento</th><th scope="col">Situação</th><th scope="col">Disciplinas</th><th scope="col">Turmas práticas</th></tr></thead><tbody>'+list+'</tbody></table></div>')+
  card("Departamento selecionado: "+escapeHtml(d.id),'<div class="wf-dept-detail"><div><span>Unidade</span><strong>'+escapeHtml(d.nome)+'</strong></div><div><span>Estado da amostra</span>'+chipState(d.estado)+'</div><div><span>Disciplinas</span><strong>'+d.qtd+'</strong></div><div><span>Turmas práticas</span><strong>'+d.praticas+'</strong></div></div>'+
- '<p class="wf-small">O Júpiter continua exigindo lançamento pelo Serviço de Graduação. Nenhuma integração automática está sendo sugerida como funcional.</p><div class="wf-actions">'+button("Devolver (simular)","return-dept",'data-id="'+d.id+'"')+button("Marcar pronta p/ Júpiter (simular)","ready-dept",'data-id="'+d.id+'"',"primary")+'</div>')+
+ '<p class="wf-small">O Júpiter continua exigindo lançamento pelo Serviço de Graduação. Nenhuma integração automática está sendo sugerida como funcional.</p><div class="wf-actions">'+button("Devolver (simular)","return-dept",'data-id="'+escapeHtml(d.id)+'"')+button("Marcar pronta p/ Júpiter (simular)","ready-dept",'data-id="'+escapeHtml(d.id)+'"',"primary")+'</div>')+
  '</div><aside class="wf-sidecol">'+card("Grade consolidada — amostra",miniGrade(s.disciplines))+card("Mapa de concentração",heatmap(s.disciplines))+'</aside></div>';
 }
 export function renderGradeFlowPreview(view,s){
@@ -166,8 +168,8 @@ export function runGradeFlowAction(s,action,id,form){
        inicio=String(data.get("inicio")||""),fim=String(data.get("fim")||""),
        docente=String(data.get("docente")||"").trim(),sala=String(data.get("sala")||"").trim(),
        vagas=Number(data.get("vagas")),vagasLivres=Number(data.get("vagasLivres")),vagasIntercambio=Number(data.get("vagasIntercambio")),comentario=String(data.get("comentario")||"").trim();
-  if(![vagas,vagasLivres,vagasIntercambio].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2000))return {message:"Informe quantidades válidas de vagas (0 a 2000 em cada categoria)."};
-  if(oferta==="sim"&&(!dia||!inicio||!fim||fim<=inicio||!docente))return {message:"Preencha docente, dia e horário válido antes de concluir a simulação."};
+  if(![vagas,vagasLivres,vagasIntercambio].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2000))return {message:"Informe quantidades válidas de vagas (0 a 2000 em cada categoria).",invalidFields:["vagas","vagasLivres","vagasIntercambio"]};
+  if(oferta==="sim"&&(!dia||!inicio||!fim||fim<=inicio||!docente))return {message:"Preencha docente, dia e horário válido antes de concluir a simulação.",invalidFields:[!dia&&"dia",!inicio&&"inicio",(!fim||fim<=inicio)&&"fim",!docente&&"docente"].filter(Boolean)};
   Object.assign(d,{oferta,dia,inicio,fim,docente,sala,vagas,vagasLivres,vagasIntercambio,comentario});
   d.estado=action==="save-draft"?"rascunho":"enviado";
   if(action==="submit-teacher")s.review=d.id;

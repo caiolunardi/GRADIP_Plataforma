@@ -41,3 +41,120 @@ Decisão do responsável: não implementar autenticação na etapa atual de prot
 
 ## D-014 — Reaproveitar URL existente para alunos (12/11/2026)
 **Substitui parcialmente D-012** quanto à quantidade e aos nomes dos Workers publicados: não criar terceiro Worker. Usar `gradip-plataforma-beta` (URL já publicada e testada) como Portal do Aluno, com build `--mode aluno`, e criar somente `gradip-servidores-beta` para o Portal dos Servidores, com build `--mode servidores`. Configuração canônica do aluno em `wrangler.jsonc`; do servidor em `wrangler.servidores.jsonc`. Manter único repositório/código e menu de público fixo em cada publicação. A autenticação continua diferida conforme D-013.
+
+## D-015 — Estratégia Git por risco (13/11/2026)
+**Confirmada pelo responsável:** prévias visuais e frontend estático seguem com commits diretos na `main`, verificações proporcionais e deploy manual. Banco, migrations, autenticação, autorização, APIs, integrações e dados reais exigem branch/PR, auditoria e aceite humano antes de integrar. Acesso técnico não é autorização para operação remota.
+
+## D-016 — D1 Free como referência de arquitetura, não homologação (13/11/2026)
+**Manifestação do responsável ao Claude:** concluir proposta em D1 Free e registrar comparativo Supabase/PostgreSQL. Risco Workers Free 10 ms CPU, cotas e transações a **medir no P1**. Livre/gratuito versus pago permanece **DP-16**, sem contratação, criação de banco ou migração autorizadas. Revisão independente P0 obrigatória antes de infraestrutura.
+
+## D-017 — Adoção metodológica da Norma Frontend/UX (13/11/2026)
+**Ratificação expressa** da norma [LUX no Lunaris DEV](https://github.com/caiolunardi/Context/blob/main/lunaris-dev/v1/FRONTEND_UX_STANDARD.md), DEC-003. Ordem deliberada: regras de construção e contratos → auditoria de componentes reutilizáveis → auditoria das páginas → auditoria das jornadas. Sem implantação obrigatória de framework, sem reescrita imediata nem certificação retroativa do frontend GRADIP.
+
+## D-018 — Autorização humana para P1 Frontend/UX (13/11/2026)
+
+Após a entrega do parecer consolidado P0 (PR #4, em rascunho), o responsável afirmou: “Podemos prosseguir para P1”. Escopo aprovado: **fundação da arquitetura frontend** com Vite/JS/CSS preservados, contratos de componentes, renderização segura, foco, estado, navegação, tratamentos de UI, testes e governança. Usar branch/PR próprios, preservar os dois portais e não iniciar P2/P3, backend, banco, migrar framework ou alterar a norma ratificada sem nova decisão. **Permissão para trabalhar não é autorização para merge/deploy.** 
+
+## D-019 — Manutenção dos dados docentes da prévia durante P1 (13/11/2026)
+
+O responsável informou que os dados de docentes presentes na Grade 2027/1 já são públicos na internet e não considera necessária a remoção, aprovando continuidade de P1 sem alterações nesse conteúdo. O repositório privado do GitHub e os endereços públicos dos Workers são superfícies distintas. **Nenhum arquivo de snapshot da Grade foi alterado nesta P1.** A natureza não oficial do cenário de 2027/1 continua explicitada no frontend e na documentação.
+
+## D-020 — Merge P1 e autorização de deploy dos dois portais beta (13/11/2026)
+
+O responsável autorizou expressamente o merge da P1 e o deploy dos sites. O PR #5 foi integrado à `main`, commit de merge `eb9b2e375a3bcb2a1f26c2e20aa9224b49995cad`, confirmado pelo GitHub (`merged=true`). **Deploy ainda não executado** pelo agente, que não dispõe de acesso à conta Cloudflare. Publicação deverá ocorrer pela máquina autenticada com Wrangler nos dois Workers existentes: `gradip-plataforma-beta` (Aluno) e `gradip-servidores-beta` (Servidores). O responsável deve conferir ambos os URLs e compartilhar as saídas para registrar estado final. Não autoriza banco, API, migração de tecnologia ou P2 automaticamente.
+
+## D-021 — Publicação confirmada da P1 e autorização de implementar P2 (13/11/2026)
+
+Depois do merge do PR #5 o responsável executou os comandos de deploy e apresentou logs PowerShell de sucesso. Versões Cloudflare informadas: gradip-plataforma-beta 3945cf72-4a1f-4ae7-bd97-1144044096f4 (Aluno), gradip-servidores-beta 3c1188a5-8af6-48b7-8ddb-ea9c411dcd50 (Servidores).
+
+Na mensagem seguinte, o responsável autorizou “podemos ir para P2”, permitindo implementar e revisar os componentes UX de acordo com P0/LUX. A P2 é limitada a frontend, teste e documentação, em branch/PR próprios. **Não autoriza automaticamente merge ou publicação de P2**, arquitetura de banco, migrações, reforma da metodologia Context ou mudança do snapshot acadêmico.
+
+## D-022 — Merge P2 aprovado e deploy dos Workers autorizado (13/11/2026)
+
+O responsável informou que seus testes da P2 estavam “tudo perfeito” e **autorizou merge e deploy**. PR #6 foi efetivamente integrado à `main` com SHA `80018b64e2d86b6b44f14e40468ddbe25b426da7`, confirmação GitHub `merged=true`. **A publicação dos Workers ainda não ocorreu nesta sessão**, pois a conta Cloudflare está acessível somente pela estação autenticada com Wrangler, não por ferramenta conectada nesta conversa. Registrar os dois deploys separadamente após execução humana. Essa autorização não abrange P3, schema de banco, autenticação nem Apps Script.
+
+## D-024 — Mandato de adequação das páginas P3 (13/11/2026)
+
+O responsável autorizou prosseguir para a P3 após a P2 ter sido publicada nos dois Workers. P3 é uma revisão de hierarquia/conteúdo, buscas em datasets demonstrativos e responsividade, em branch/PR separados, sem reescrever arquitetura ou dados acadêmicos. A P3 não deve alterar algoritmos, banco, Cloudflare, Apps Scripts, norma universal do Context, nem fazer merge/deploy sem nova aprovação. A identidade visual atual (glow/gradientes da Grade/Auditoria) permanece intacta até decisão específica, e nenhuma otimização de bundles/repaint será feita sem benchmark.
+
+## D-025 — Implementação proposta do Design System V3 na P3.5 (13/11/2026)
+
+**Origem da autoridade:** responsável autorizou P3.5 após relatar a P3 testada em localhost nos dois portais, exigindo reforma visual caprichada. Este é o mandato para implementar proposta e colher prova/aceite, não para merge/deploy.
+
+**Direção:** GRADIP V3 "Clareza Institucional" como **design system local**, preservando logos USP/IPUSP, `--gradip-*`, temas Sistema/Claro/Escuro e contratos JS de P1–P3. Quatro folhas V3 aditivas e um atributo opt-in no shell, com arquétipos por tarefa e laboratório isolado para revisão humana; sem nova dependência.
+
+**Trade-off:** evita uma reescrita simultânea da cascata histórica; oferece rollback visual simples, mas não encerra a dívida de CSS sem screenshot e prova. Efeitos decorativos mais fortes são reduzidos na proposta V3 nos módulos administrativos; categorias semânticas da Grade permanecem.
+
+**Governança:** PR P3.5 deve iniciar sobre a branch P3 (#7), ainda não mergeada. P3 → P3.5 exige ordem explícita e autorizações de integração/publicação. Sem edição do método LUX no Context, de backend ou do banco. Ver `docs/frontend-p35/ADR_V3.md` e `GATES_QA_E_ROLLBACK.md`.
+
+## D-026 — Consolidação aprovada da P3 e P3.5 na main, sem deploy (13/11/2026)
+
+O responsável aprovou expressamente a consolidação após relatar êxito visual e responsivo do GRADIP V3 em localhost. A integração ocorreu em ordem: PR #7 P3 → `main@ffa92d26eaf142c3833f9412894afd082ab16942` e depois PR #8 P3.5 (retargeteado para a main) → `main@c2637c7028b90c4244a99cf9a4c7d866de4c6347`, ambos confirmados pelo GitHub como `merged=true`.
+
+O mandato autoriza **merge**, não deploy. O V3 está **versionado na main mas não foi publicado**. O aceite estético do responsável não substitui a execução de `npm test` (68 declarados), três builds, avaliação P4, captura de versões Cloudflare e smoke pós-deploy. A P2 continua última versão pública documentada. Preservar histórico dos dois PRs, contratos de P1/P2, algoritmos da Grade e independência do projeto do banco.
+
+## D-027 — Subdomínio GRADIP institucional obrigatório (13/11/2026)
+
+O responsável determinou expressamente a permanência de **`gradip-usp.workers.dev`** como subdomínio institucional dos dois Workers GRADIP. `lunarisgestaodetrafego.workers.dev` não é aceitável como URL institucional da plataforma, embora os deploys V3 nessa conta tenham sido tecnicamente bem-sucedidos.
+
+A correção é **operacional de conta Cloudflare**, não rollback de código P3/P3.5 nem renomeação de Worker. Os JSONC não incluem `account_id`; confirmar a conta correta no Wrangler e dashboard, publicar os dois builds nela, preservar os endereços anteriores e registrar novos Version IDs. Proibir alteração global do subdomínio de outra conta ou exclusão de Workers sem autorização explícita. A possível limpeza da conta de destino incorreto é etapa posterior, separada.
+
+## D-028 — GRADIP V3 entregue nos dois Workers institucionais (13/11/2026)
+
+Decisão D-027 atendida operacionalmente após o responsável trocar a autenticação Wrangler para `gradip@usp.br` e selecionar explicitamente `CLOUDFLARE_ACCOUNT_ID=80fa192357019bda58d1f7812ca2d8d9` no PowerShell. V3 Aluno `4d07ceee-f550-4865-8e2c-a1a1dc64e7cf` e Servidores `3223561d-b114-43ac-bf82-78ccd931852c`, ambos em `*.gradip-usp.workers.dev` segundo logs Wrangler 4.162.0. O Aluno teve duas publicações sucessivas; a segunda é vigente. Variável de sessão removida ao final.
+
+Esta decisão encerra **o problema de seleção da conta e endereço de deploy**, mas não certifica smoke público ou WCAG. A existência de Workers duplicados na conta Lunaris será tratada depois, mediante autorização. Proteger futuros deploys contra troca de conta permanece melhoria recomendada.
+
+## D-029 — P4 separa infraestrutura de provas de homologação efetiva (13/11/2026)
+
+**Mandato humano:** “Pode prosseguir para P4”, após V3 validada visualmente nos dois portais de domínio institucional.
+
+**Estratégia:** branch/PR P4 com correções de regressão concretas e harness Playwright + axe para 19 rotas × 7 viewports × 2 temas, com jornadas/benchmark sintético em localhost. Versionar ferramentas de teste como devDependencies fixas, nunca dependência de runtime. Não criar GitHub Actions neste momento devido à gestão de cota; não introduzir CI/merge/deploy automático.
+
+**Fronteiras e aceite:** os 12 testes isolados V8 não bastam para dar PASS no browser. A P4 só poderá ser declarada homologada após execução no checkout real, triagem de violações WCAG 2.2 A/AA detectáveis, roteiro manual e aceite humano, com limitações registradas. Sem mudança acadêmica, backend/DB, snapshot 2027/1, domínio `gradip-usp.workers.dev` ou norma LUX. CFUX-015 requer decisão de divulgação institucional independente. Não antecipar P5.
+
+## D-030 — P4: corrigir causas raiz sem suprimir axe ou refazer V3 (13/11/2026)
+
+Após executar **280 testes Playwright**, responsável compartilhou logs comprovando **213 PASS / 67 FAIL**, além de **80/80 Node, 3/3 Vite, 13/13 smoke PASS**. As falhas concentram-se em quatro padrões, relacionados à Grade, Auditoria e workflow colaborativo, classificados como acessibilidade/reflow, sem erro de backend.
+
+**Decisão de engenharia:** tratar causas raiz em CSS de correção escopada pós-V3 e markup sem nome acessível que contradiz texto visível, preservar paleta/tokens/algoritmos/dados originais. **Proibido desativar regras axe, marcar violações como exceção ou alterar o teste para forçar PASS.** Adicionar regressão específica `@fix` e 5 contratos Node. Novos totais esperados 85 Node e 285 browser. Sem merge, release ou Cloudflare até reteste e aceite humano. A prova parcial automatizada não encerra zoom 200/400, leitores de tela nem CFUX-015.
+
+## D-031 — P4: corrigir largura intrínseca do grid, não esconder overflow (13/11/2026)
+
+O reteste no Chromium comprovou **85/85 Node** e **4/5 regressões direcionadas**, com falha persistente da Auditoria: 317px de overflow global a 320px/light. Decisão: preservar a tabela `min-width:670px` para leitura bidimensional; alterar `grid-template-columns:1fr` do layout de coluna única para `minmax(0,1fr)` no escopo da Auditoria/tema V3, garantindo que a rolagem continue **dentro de `.aud-table-wrap`**. Nunca resolver por `overflow:hidden` no documento, corte de coluna ou supressão do teste axe. Ampliar F04 para dois estados de viewport/tema e incluir anexo de diagnóstico quando falhar. Alteração CSS estritamente local, sem Worker, backend, dados ou regra acadêmica. Ainda depende de reteste humano e não autoriza merge.
+
+## D-032 — P4 F04: exigir diagnóstico de DOM antes de nova alteração CSS (13/11/2026)
+
+O usuário executou `npm test` na revisão `4452c63`: 85/85 PASS, e `npm run test:p4:fix`: **F01/F02/F03/F05 PASS, F04 FAIL**, com 317px de overflow no viewport de 320px/light. A substituição de `1fr` por `minmax(0,1fr)` **não alterou o resultado**, portanto a hipótese CSS anterior não ficou comprovada. **Decisão:** não acrescentar outra correção por inferência; obter primeiro o anexo JSON gerado pelo próprio F04 (`auditoria-overflow-320-light*.json`) e fundamentar o seletor responsável em medições reais de DOM. Manter as demais remediações e o V3 intactos; não mergear/deployar.
+
+## D-033 — P4-F04: isolar a tabela como região de layout/pintura após evidência diferencial (13/11/2026)
+
+A prova diferencial do Chromium confirmou que ocultar `.aud-table-wrap` ou a `.aud-table` reduz `html.scrollWidth` de 637px para 320px; ocultar o menu horizontal ou outros componentes tem efeito zero. Portanto, a origem do excesso é a contribuição da tabela ao scrollWidth global, mesmo com wrapper de `overflow-x:auto`. **Decisão:** adicionar `contain:layout paint` ao próprio wrapper V3, preservando a leitura horizontal interna e sem usar `overflow-x:hidden` no documento. Estender F04 para testar também `window.scrollX` e manter assertivas de largura do documento, scroll interno e axe. O resultado do navegador após a alteração ainda é pendente, portanto não homologar a P4 nem fazer merge/deploy.
+
+## D-034 — F04 corrigido e aprovado no Chromium; P4 global permanece aberta (13/11/2026)
+
+A prova diferencial localizara o excesso de `html.scrollWidth` na tabela da Auditoria, não na barra de navegação. Após aplicar `contain:layout paint` somente em `.aud-table-wrap` preservando `overflow-x:auto`, responsável atualizou para `6ed253e` e executou `npm test` (**85/85 PASS**) e o Playwright F04 (**1/1 PASS** para verificações de 320px/light e 480px/dark, scroll global/local e axe). **Decisão:** aceitar a remediação F04 no escopo testado, sem antecipar aceite P4 ou publicação. Rodar 5 fixes, três builds e 285 testes completos e relatório; manter revisão assistiva manual e governança institucional independentes. Nenhum merge/deploy autorizado.
+
+## D-035 — P4: correção restrita a texto de tipos e chips no fluxo colaborativo (13/11/2026)
+
+O responsável executou a bateria completa `test:p4:all` na revisão `6ed253e`, com 285 cenários: **258 PASS, 27 FAIL**; os demais gates `npm test` 85/85, builds 3/3 e `test:p4:fix` 5/5 passaram. Os 27 FAIL são todos `color-contrast` do axe, exclusivamente em **tema claro** das quatro telas do fluxo (`wf-type` em Obrigatória/Eletiva/Livre e `wf-chip-info`). A solução anterior cobria apenas `wf-mini-lesson` e não tratava essas classes.
+
+**Decisão:** corrigir o primeiro plano dessas classes com seletores opt-in do Design System V3 e somente tema claro, sem modificar tokens globais, lógica acadêmica, backgrounds, bordas ou suprimir regras axe. Adicionar contrato P4-RN06 e regressão P4-F06 que executa oito cenários nas quatro telas a 360/1440px. Elevar gate automatizado esperado de **85/285 para 86/286**, mantendo matrizes de 266 combinações. Testes de browser ainda não executados sobre a nova alteração. PR draft sem merge/deploy e gates manuais preservados.
+
+## D-036 — P4: gate automático aprovado 286/286, aceite manual separado (14/11/2026)
+
+O responsável executou os comandos de verificação na branch PR #9 `d5465e3`: **86/86 Node**, **3/3 builds Vite (45 módulos cada)**, **F06 1/1**, **6/6 regressões `@fix`**, **286/286 Chromium/axe** e gerou resumo local `reports/p4/RESUMO.md` com 0 pendências. A matriz completa incluiu 266 combinações das 19 rotas em sete larguras e dois temas, mais 13 jornadas, seis verificações corretivas e um benchmark sintético. O contraste do fluxo light, overflow da Auditoria e nomes acessíveis da Grade estão aprovados na prova automatizada.
+
+**Decisão:** classificar a P4 como **AUTOMATIZADA APROVADA / INTEGRAL CONDICIONADA**, sem confundir axe sem falhas com certificação WCAG. Manter obrigatórios zoom real 200/400, leitura por tecnologia assistiva, navegação por teclado físico, QA visual e governança CFUX-015. PR #9 continua draft; não integrar ou publicar na Cloudflare institucional antes do aceite explícito. Não alterar os sistemas Apps Script de produção nem backend acadêmico. Preservar histórico no repositório e registrar relatório real, com SHA, sem versionar artefatos que possam conter informações acadêmicas.
+
+## D-037 — Aceites manuais P4, snapshot 2027/1 e autorização de merge do PR #9 (13/11/2026)
+
+O responsável aprovou expressamente as Rodadas 1 e 2 de QA manual, destacou zoom/reflow sem estouros, declarou autorizado o snapshot 2027/1 e solicitou textualmente “pode intetgtrar PR #9 à main”. Registra-se aceite humano agrupado (sem invenção de execução individual de NVDA/VoiceOver ou aparelhos específicos), autorização declarada do snapshot em CFUX-015 (sem comprovante institucional externo) e **autorização inequívoca para merge do PR #9 à `main`**.
+
+**Decisão:** P4 aprovada como entrega técnica do frontend demonstrativo, com ressalva documental para protocolos assistivos não individualizados. Integrar via PR com histórico preservado, após checar diff/mergeabilidade. **Não há autorização de deploy Cloudflare ou alteração acadêmica/DB.** A integração do repositório não altera os Workers institucionais existentes; publicar exigirá decisão separada. Resultados automatizados 86/86 Node, 286/286 Chromium/axe, 3/3 builds pertencem ao SHA de código `d5465e3`.
+
+## D-038 — PR #9 integrado à main; P4 técnica encerrada, sem deploy (13/11/2026 23h08 BRT)
+
+Após autorização expressa do responsável, PR #9 foi marcado pronto para revisão e integrado por **merge commit** `32edc2eac8bf694c66e8229514f9e2ee7d3dadc7`, confirmado como HEAD da `main`. GitHub relata `merged=true`, `state=closed`; comparação posterior da branch de P4 com `main` não encontrou diferenças de arquivos. Preservaram-se commits/decisões originais da P4. Este registro é apenas documental.
+
+**Decisão:** considerar a **P4 técnica finalizada e integrada**. Manter explícitas as limitações de rastreabilidade do QA manual e da autorização externa do snapshot. **Não executar deploy Cloudflare**, Worker, banco, login ou operação acadêmica sob esta autorização; publicação requer decisão e plano de reversão próprios. P5 só inicia em rodada específica.

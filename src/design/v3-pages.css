@@ -1,0 +1,148 @@
+/*
+ * P3.5 · Arquétipos de tela. A linguagem é compartilhada,
+ * mas grades, dados, formulários e auditoria seguem tarefas diferentes.
+ * O CSS não altera algoritmos, seletor de fontes nem status de workflow.
+ */
+.app-shell[data-design-system="v3"][data-page-kind="home"] .page-heading,
+.app-shell[data-design-system="v3"][data-page-kind="requests"] .page-heading,
+.app-shell[data-design-system="v3"][data-page-kind="servers"] .page-heading{
+ padding:var(--v3-s5) var(--v3-s6);
+ background:var(--v3-paper);border:1px solid var(--v3-outline);
+ border-left:4px solid var(--v3-accent);
+ border-radius:var(--v3-r-lg);
+}
+.app-shell[data-design-system="v3"][data-page-kind="form"] .page-heading{
+ margin-bottom:var(--v3-s5);
+}
+.app-shell[data-design-system="v3"][data-page-kind="form"] .form-main .notice-warning{
+ border-left-width:5px;
+}
+.app-shell[data-design-system="v3"][data-page-kind="manager"] .tab-panels .panel,
+.app-shell[data-design-system="v3"][data-page-kind="curriculum"] .tab-panels .panel{
+ border-top-left-radius:var(--v3-r-sm);border-top-right-radius:var(--v3-r-sm)
+}
+.app-shell[data-design-system="v3"][data-page-kind="timetable"] .page-heading{
+ border-bottom-color:var(--v3-accent-outline)
+}
+.app-shell[data-design-system="v3"] .gp-intro{
+ background:var(--v3-paper);border:1px solid var(--v3-outline);
+ border-left:4px solid var(--v3-accent);border-radius:var(--v3-r-lg);
+ padding:var(--v3-s6);box-shadow:var(--v3-shadow-rest);
+}
+.app-shell[data-design-system="v3"] .gp-intro h2{
+ font-size:clamp(21px,2vw,27px);line-height:1.22
+}
+.app-shell[data-design-system="v3"] .gp-intro p{font-size:14px;line-height:1.6}
+.app-shell[data-design-system="v3"] .gp-alerta{
+ border-radius:var(--v3-r-md);line-height:1.55
+}
+.app-shell[data-design-system="v3"] .gp-painel-linha{gap:var(--v3-s3)}
+.app-shell[data-design-system="v3"] .gp-semestre-grupo,
+.app-shell[data-design-system="v3"] .gp-resumo,
+.app-shell[data-design-system="v3"] .gp-quadro-scroll,
+.app-shell[data-design-system="v3"] .gp-mapa-scroll{
+ border-radius:var(--v3-r-md)
+}
+.app-shell[data-design-system="v3"] .gp-agenda-dia .gp-aula{
+ border-radius:var(--v3-r-md);
+}
+.app-shell[data-design-system="v3"] .gp-agenda-dia .gp-aula:hover{
+ transform:none;
+ box-shadow:0 0 0 1px var(--gp-color);
+}
+.app-shell[data-design-system="v3"] .gp-preview .gp-coluna>.gp-aula:hover{
+ transform:translateY(-1px);box-shadow:0 0 0 1px var(--gp-color)
+}
+.app-shell[data-design-system="v3"] .wf-page{
+ gap:var(--v3-s5);font-size:14px
+}
+.app-shell[data-design-system="v3"] .wf-head{
+ border:1px solid var(--v3-outline);border-left:4px solid var(--v3-accent);
+ background:var(--v3-paper);border-radius:var(--v3-r-lg);
+ padding:var(--v3-s6);box-shadow:var(--v3-shadow-rest)
+}
+.app-shell[data-design-system="v3"] .wf-head:before{display:none}
+.app-shell[data-design-system="v3"] .wf-head h2{
+ font-size:clamp(21px,2.1vw,27px)
+}
+.app-shell[data-design-system="v3"] .wf-head p{
+ font-size:13px;line-height:1.6
+}
+.app-shell[data-design-system="v3"] .wf-steps{
+ background:var(--v3-paper);border-radius:var(--v3-r-md);
+ border-color:var(--v3-outline);padding:var(--v3-s2)
+}
+.app-shell[data-design-system="v3"] .wf-steps a{
+ min-height:44px;border-radius:var(--v3-r-sm);
+ font-size:13px;font-weight:700;transform:none
+}
+.app-shell[data-design-system="v3"] .wf-steps a:hover{transform:none}
+.app-shell[data-design-system="v3"] .wf-card,
+.app-shell[data-design-system="v3"] .wf-stat{
+ border-radius:var(--v3-r-lg);box-shadow:var(--v3-shadow-rest);
+ background:var(--v3-paper);
+}
+.app-shell[data-design-system="v3"] .wf-stat:hover{transform:none}
+.app-shell[data-design-system="v3"] .wf-stat strong{font-size:clamp(22px,2vw,29px)}
+.app-shell[data-design-system="v3"] .wf-button{min-height:44px;border-radius:var(--v3-r-sm)}
+.app-shell[data-design-system="v3"] .wf-button:hover{transform:none}
+.app-shell[data-design-system="v3"] .aud-screen{gap:var(--v3-s5)}
+.app-shell[data-design-system="v3"] .aud-head{
+ background:var(--v3-paper);
+ color:var(--v3-ink);
+ border:1px solid var(--v3-outline);border-left:4px solid var(--v3-accent);
+ border-radius:var(--v3-r-lg);padding:var(--v3-s6);
+ box-shadow:var(--v3-shadow-rest)
+}
+.app-shell[data-design-system="v3"] .aud-head h2{
+ color:var(--v3-ink);font-size:clamp(21px,2.1vw,27px);
+ line-height:1.24
+}
+.app-shell[data-design-system="v3"] .aud-head p{
+ color:var(--v3-ink-secondary);font-size:13px;line-height:1.6;
+}
+.app-shell[data-design-system="v3"] .aud-kicker{
+ color:var(--gradip-link);font-size:11px
+}
+.app-shell[data-design-system="v3"] .aud-head>div>div span{
+ border:1px solid var(--v3-outline);background:var(--v3-paper-muted);
+ color:var(--v3-ink-secondary);font-size:11px;border-radius:var(--v3-r-sm);
+}
+.app-shell[data-design-system="v3"] .aud-panel,
+.app-shell[data-design-system="v3"] .aud-stat{
+ background:var(--v3-paper);border:1px solid var(--v3-outline);
+ border-radius:var(--v3-r-lg);box-shadow:var(--v3-shadow-rest)
+}
+.app-shell[data-design-system="v3"] .aud-stat strong{
+ color:var(--v3-ink);font-size:clamp(23px,2vw,30px)
+}
+.app-shell[data-design-system="v3"] .aud-tabs button{
+ min-height:44px;font-size:13px;
+}
+.app-shell[data-design-system="v3"] .aud-panel p,
+.app-shell[data-design-system="v3"] .aud-filters input,
+.app-shell[data-design-system="v3"] .aud-filters select{font-size:13px}
+.app-shell[data-design-system="v3"] .aud-table-wrap{
+ border-radius:var(--v3-r-md);border:1px solid var(--v3-outline)
+}
+.app-shell[data-design-system="v3"] .aud-table th{font-size:11px}
+.app-shell[data-design-system="v3"] .aud-table td{font-size:12px}
+.app-shell[data-design-system="v3"] .aud-table td small{font-size:11px}
+.app-shell[data-design-system="v3"] .aud-link{
+ min-height:32px;font-size:12px
+}
+@media(max-width:790px){
+ .app-shell[data-design-system="v3"][data-page-kind="home"] .page-heading,
+ .app-shell[data-design-system="v3"][data-page-kind="requests"] .page-heading,
+ .app-shell[data-design-system="v3"][data-page-kind="servers"] .page-heading{
+  padding:var(--v3-s4);
+ }
+ .app-shell[data-design-system="v3"] .gp-intro,
+ .app-shell[data-design-system="v3"] .wf-head,
+ .app-shell[data-design-system="v3"] .aud-head{padding:var(--v3-s5)}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-shell[data-design-system="v3"] :is(.gp-aula,.wf-button,.wf-steps a){
+  animation:none;transition:none;transform:none
+ }
+}

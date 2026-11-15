@@ -3,11 +3,13 @@
 Ponto de entrada para qualquer novo chat ou agente que vá continuar o laboratório.
 
 Leia, nesta ordem:
-1. [ATUAL.md](ATUAL.md) — estado efetivo, não o planejado;
-2. [DECISOES.md](DECISOES.md) — escolhas e razões;
-3. [PENDENCIAS.md](PENDENCIAS.md) — próximos passos;
-4. [rodadas/](rodadas/) — histórico breve por marco.
+1. [HANDOFF_2026-11-13.md](HANDOFF_2026-11-13.md) — retomada completa, produto, portais, UX, agentes e próximos passos;
+2. [ATUAL.md](ATUAL.md) — corte vigente, confrontado com Git e ambiente;
+3. [DECISOES.md](DECISOES.md) — decisões humanas e limites;
+4. [PENDENCIAS.md](PENDENCIAS.md) — prioridades ainda abertas;
+5. [MANDATOS_BANCO_CLAUDE_GROK.md](MANDATOS_BANCO_CLAUDE_GROK.md) — mandatos, referências das duas branches e condições para auditoria;
+6. [rodadas/](rodadas/) — história datada por marco.
 
-**Atenção:** usar o método Lunaris DEV apenas como inspiração para registrar contexto. Aqui não existem PRs obrigatórios, CI, gates formais nem auditorias extensas. O responsável prefere desenvolver direto na main e testar visualmente.
+**Política vigente por risco (D-015):** frontend demonstrativo/estático pode ser entregue direto na main com verificações proporcionais; banco, autenticação, autorização, integrações, APIs e dados reais requerem branch/PR, auditoria independente e aceite. A nova Norma Frontend/UX foi ratificada no Lunaris DEV (D-017). Handoff local é autossuficiente; norma universal não substitui contexto específico deste produto.
 
 Não confundir este laboratório com os apps atuais em produção. Nenhum dado institucional real ou token deve ser usado no beta visual.

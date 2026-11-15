@@ -9,3 +9,7 @@ dist/
 *.local
 .DS_Store
 Thumbs.db
+
+# P4 — artefatos de navegador (não versionar screenshots nem logs)
+reports/p4/
+test-results/

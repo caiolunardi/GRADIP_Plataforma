@@ -1,8 +1,352 @@
 # Estado atual — GRADIP Plataforma
 
-**Data:** 2026-11-12 · **Fase:** V1.6 — reaproveitamento do Worker existente para o aluno; Worker dos servidores a publicar.
+## P4 — CONCLUÍDA E INTEGRADA À MAIN (13/11/2026 23h08, São Paulo)
 
-## Entrega implementada na main
+**Estado real confirmado no GitHub:** PR [#9](https://github.com/caiolunardi/GRADIP_Plataforma/pull/9) foi integrado com método **merge** e histórico preservado. Commit Git `32edc2eac8bf694c66e8229514f9e2ee7d3dadc7` (14/11/2026 02:08:12 UTC), após autorização explícita do responsável. A branch `main` recebeu integralmente o PR e seu histórico; o diff do código P4 contra `main` está zerado. Este fechamento posterior é **apenas documental**, sem alterar o código/testes auditados.
+
+**Gates:** 86/86 Node, 286/286 Playwright/axe e 3/3 builds passaram no código `d5465e3`. Rodadas manuais 1 (visual/UX) e 2 (acessibilidade/interação) **aceitas em bloco** pelo responsável, com destaque para zoom impecável; não inventar evidências isoladas de NVDA/VoiceOver. M10/CFUX-015: snapshot 2027/1 autorizado conforme declaração do responsável, sem documento institucional externo anexado. M11/merge: **CONCLUÍDO**. A avaliação técnica P4 está **APROVADA E INTEGRADA**, com ressalvas de rastreabilidade da prova manual.
+
+**Não confundir integração Git e produção:** **nenhum deploy P4 foi realizado**, nenhum Worker ou conta Cloudflare institucional alterado nesta etapa. Publicação/rollback exigem autorização separada. Próxima fase de desenvolvimento é P5 em planejamento próprio; backend/BD e operações acadêmicas reais não foram homologados nesta entrega. Histórico operacional: `Contexto/rodadas/2026-11-13-025-integracao-p4-main.md`. As seções abaixo referem-se às etapas anteriores e podem conter status históricos “PENDENTE”.
+
+
+
+## Decisão final P4 — aceites manuais e autorização de merge (13/11/2026, São Paulo)
+
+**Declarações do responsável no chat:** “aprovo rodada 1 e 2 com louvor.. o que mais me impressionou foi o zoom, nenhum pixel estourou, parece imagem vetoria, ficou foda. sobre rodada 3, snapshot autorizado”; em seguida “pode intetgtrar PR #9 à main”. As Rodadas 1 (visual/usabilidade) e 2 (acessibilidade/interação) foram **aceitas expressamente em bloco**. A qualidade do zoom/reflow foi destacada sem estouro visual; não foram fornecidos logs individuais de NVDA/VoiceOver/teclado/toque/espaçamento, portanto não afirmar execução detalhada nem certificação WCAG. **CFUX-015:** snapshot 2027/1 autorizado **conforme declaração do responsável**; nenhuma comprovação institucional externa anexada (registrar se vier a ser exigida em publicação). **M11:** autorização **explícita para merge do PR #9 na main**, não para deploy.
+
+**Status:** homologação técnica da P4 **APROVADA PELO RESPONSÁVEL, COM RESSALVA DE GRANULARIDADE DAS EVIDÊNCIAS MANUAIS**; gate automático 86/86 Node, 286/286 Playwright/axe, 3/3 builds no SHA de código `d5465e3`. Documentação posterior sem mudança de código. **Merge PR #9 autorizado e em execução, publicação Cloudflare NÃO AUTORIZADA**. Os dois Workers V3 institucionais devem permanecer intocados; merge e deploy são gates separados. O histórico deve indicar o SHA de merge após a integração.
+
+
+
+## P4 — Gate automatizado APROVADO: 86/86 Node, 286/286 Playwright (14/11/2026, São Paulo)
+
+**Última evidência real do responsável (PowerShell, checkout de código `d5465e3`):** `git fetch` e `git merge --ff-only` avançaram `6ed253e→d5465e3`; `npm test` **86/86 PASS, 0 FAIL**; `P4-F06` específico **1/1 PASS**, cobrindo internamente 4 rotas de fluxo × 360/1440px/light; builds Vite `aluno`, `servidores`, `laboratorio` **3/3 PASS, 45 módulos cada**; `npm run test:p4:fix` **6/6 PASS**; `npm run test:p4:all` **286/286 PASS (6,4 minutos)**; `npm run test:p4:report` gerou `reports/p4/RESUMO.md` **286 casos, 286 PASS, 0 pendentes**.
+
+**Cobertura declarada:** matriz **266/266** (19 rotas × 7 larguras × 2 temas, Playwright + axe WCAG A/AA, foco/skip link, ausência de overflow global, erros JS); jornadas sintéticas **13/13**; regressões direcionadas **6/6**; benchmark DOM artificial **1/1**. **P4-007/008/009/010/011: regressões automatizadas resolvidas nas condições efetivamente testadas.** Não é certificação WCAG, nem prova da infraestrutura acadêmica real ou desempenho de Grade com milhares de disciplinas.
+
+**Status de governança:** homologação **automatizada APROVADA**; homologação **integral de UX ainda CONDICIONADA** a testes manuais de zoom real 200%/400%, teclado físico, leitores de tela (NVDA/Firefox; VoiceOver/Safari se disponível), espaçamento de texto, toque e revisão humana dos portais, além de decisão CFUX-015 sobre divulgação do snapshot 2027/1. Não publicar nem mergear sem autorização humana explícita; PR #9 permanece draft e Cloudflare institucional mantém a V3 anterior. O relatório Playwright e anexos são locais e ignorados pelo Git; o log foi transcrito nesta rodada sem screenshots nem dados acadêmicos.
+
+**Próximo documento operacional:** `docs/frontend-p4/CHECKLIST_MANUAL_PRE_RELEASE.md`. Evidência formal: `Contexto/rodadas/2026-11-14-023-gate-automatizado-p4-aprovado.md`. Os blocos antigos neste repositório registram estágios intermediários e não substituem este estado vigente.
+
+
+
+## P4 — terceira matriz real: 258/285 PASS, 27 contrastes pendentes no fluxo (13/11/2026, São Paulo)
+
+**Evidência humana, PowerShell na revisão de código `6ed253e`** (a atualização posterior `6559fe0` é apenas documental): `npm test` **85/85 PASS**; `npm run test:p4:fix` **5/5 PASS**; builds Vite Aluno, Servidores e Laboratório **3/3 PASS**, **45 módulos** cada; `npm run test:p4:all` **285 executados, 258 PASS, 27 FAIL**; `test:p4:report` gerou `reports/p4/RESUMO.md` local com os mesmos totais. As falhas não eram nos testes de roteamento, foco, Grade pública, reflow da Auditoria ou tema escuro.
+
+**Achado P4-011 confirmado:** somente `color-contrast` (axe, impacto `serious`) nos **quatro módulos do fluxo colaborativo**, exclusivamente no tema claro: `fluxo-grade` **6/7** viewports (360–1440px; 320px passou), `fluxo-grade-docente` **7/7**, `fluxo-grade-revisao` **7/7**, `fluxo-grade-consolidacao` **7/7**. Elementos apontados: `.wf-type.wf-obrigatoria/.wf-eletiva/.wf-livre` e `.wf-chip.wf-chip-info`. A correção de rótulos `.wf-mini-lesson` da rodada anterior não abrange essas classes; por isso o F05 de 320px passou, mas a matriz ampla falhou.
+
+**Correção candidata já na branch do PR #9, NÃO TESTADA EM CHROMIUM:** `src/design/a11y-p4.css` acrescenta estilos escopados apenas ao tema claro e ao Design System V3 para esses quatro rótulos, com texto `#095f3a/#185799/#8e276b/#184f87`, preservando fundo, bordas, tokens de marca, funções e dark. Acrescentado Node `P4-RN06` e browser `P4-F06` (oito verificações axe nas quatro rotas em 360/1440px). **RN01–RN06: 6/6 PASS apenas em V8 isolado com mocks**, não equivale a `npm test` real. Reporter ajustado para **86 casos Node esperados** e **286 casos Chromium esperados** (266 matriz + 13 jornadas + 1 benchmark sintético + 6 regressões).
+
+**Gate imediato:** atualizar branch; `npm test` (86), três builds, `npx playwright test -c playwright.p4.config.mjs --grep P4-F06 --reporter=list` (1 teste, 8 combinações axe) e `npm run test:p4:fix` (6). Só se verde, `npm run test:p4:all` (286) e `npm run test:p4:report`; sem suprimir axe. **P4 ainda NÃO HOMOLOGADA. PR #9 draft, nenhum merge/deploy; dois Workers V3 institucionais inalterados.** Continuam independentes testes manuais (zoom 200/400, teclado, NVDA/VoiceOver) e governança CFUX-015.
+
+
+
+## STATUS MAIS RECENTE — F04 PASS no Chromium institucionalmente isolado (13/11/2026)
+
+**Prova enviada pelo responsável, executada localmente em `feat/p4-homologacao-ux-a11y-20261113@6ed253e`:** `git fetch` + `git merge --ff-only` avançaram corretamente para `6ed253e`; `npm test` terminou **85/85 PASS, 0 FAIL**; `npx playwright test -c playwright.p4.config.mjs --grep P4-F04 --reporter=list` terminou **1/1 PASS** em Chromium. O F04 percorre internamente **320px/light** e **480px/dark**, medindo largura global, rolagem real de `window.scrollX`, scroll interno da tabela e axe WCAG A/AA. A correção `contain:layout paint` em `.aud-table-wrap` foi confirmada por essa prova direcionada. Não há novo build nem bateria completa nesta evidência.
+
+**Situação da P4:** o bloqueio F04 está resolvido **no cenário dirigido**, porém **não homologar ainda a P4 completa**. Próximos gates: `npm run test:p4:fix` (5/5), três builds Vite, `npm run test:p4:all` (285 casos esperados: 266 matriz/axe + 13 jornadas + 1 benchmark sintético + 5 fixes) e `npm run test:p4:report` (gerar `reports/p4/RESUMO.md` após a execução final). Falhas eventuais exigem triagem, não supressão. Depois, revisão manual de zoom 200/400, teclado e NVDA/VoiceOver quando disponíveis, e governança CFUX-015. PR #9 permanece **draft**, **sem merge/deploy**. Workers V3 da conta institucional não foram alterados.
+
+
+
+## P4/F04 — evidência de isolamento diferencia tabela de navegação (13/11/2026 local, 14/11 UTC)
+
+**Novo log Playwright do responsável na revisão `8da8656`:** 320px/light, `html.scrollWidth=637`, `documentElement.clientWidth=320`, `body.scrollWidth=320`. O isolamento seletivo mostrou **redução de 317 px (637→320)** ao ocultar `.content-body`, `.aud-screen`, `.aud-table-wrap` ou `.aud-table`; **redução zero** ao ocultar `.sidebar-nav`, `.nav-section`, `.sidebar`, `.topbar`, `.aud-side`, `#toast`, `.skip-link` ou `.footer`. Portanto, **a tabela/contêiner é a origem causal medida do scrollWidth global**, enquanto os itens do menu encontrados pelo simples `right>viewport` eram falsos candidatos (rolagem própria de menu).
+
+**Correção candidata em branch P4, sem prova Chromium pós-alteração:** `src/design/a11y-p4.css` adiciona `contain:layout paint` **somente** a `.aud-table-wrap` com `overflow-x:auto` preservado; destina-se a impedir que conteúdo interno de largura 670px contribua ao scroll do documento, sem ocultar overflow global nem cortar a tabela. `P4-F04` também mede `window.scrollX` após tentar rolar horizontalmente, restaura a posição, mantém asserções de `scrollWidth`, rolagem interna e axe, e registra diagnóstico em erro. `RN03` reforçado para exigir containment local. **Candidato técnico sujeito a 85 Node / F04 / 5 fixes / 285 browser reais; não afirmar PASS antes de execução.**
+
+**Reteste mínimo:** atualizar branch, `npm test`, `npx playwright test -c playwright.p4.config.mjs --grep P4-F04 --reporter=list`; se verde, `npm run test:p4:fix`, três builds, `npm run test:p4:all` + `npm run test:p4:report`. PR #9 continua draft e Cloudflare V3 institucional intocada.
+
+
+## F04 — inspeção real do DOM e teste de isolamento (13/11/2026, horário local de São Paulo; anexo 14/11 01:03 UTC)
+
+**Novo log do responsável:** no viewport **320px/light**, `html.scrollWidth=637`, `html.clientWidth=320`, `body.scrollWidth=320`; excesso global **317px**. Porém `.app-shell` e `.app-main` medem 320px, `.content-body` e `.aud-screen` medem 288px, `.aud-columns` e `.aud-main` têm track computado de 288px. A `.aud-table-wrap` mede 250px, tem `scrollWidth=670` e `overflow-x:auto`; a tabela (670px) está dentro dessa região rolável. **Isto refuta a tabela/grid como fonte comprovada do problema global.**
+
+A listagem de elementos por `getBoundingClientRect().right` destacou `DETAILS.nav-section` com `right=1118` e outros componentes da sidebar horizontal. **A posição offscreen de descendentes de uma lista rolável pode ser normal**; não demonstra sozinha que esse componente aumentou `html.scrollWidth`. Não confundir “offender por retângulo” com “causa de overflow do documento”.
+
+**Instrumentação incremental no F04 (branch PR #9, sem alterar CSS):** `tests/p4/a11y-fix.spec.mjs` mede o `root.scrollWidth` após ocultar temporariamente, um a um, `.sidebar-nav`, `.nav-section`, `.sidebar`, `.topbar`, `.content-body`, `.aud-screen`, `.aud-table-wrap`, `.aud-table`, `.aud-side`, `.skip-link`, `#toast` e `.footer`; restaura `style.cssText` em `finally`. O terminal inclui `isolation.probes[].reduction` e `rootWidthWithout` no `P4-F04 DIAGNOSTICO DOM` se o excesso persistir. Aguardando resultado real. Retestar apenas F04, sem merge/deploy ou matriz completa.
+
+
+## Instrumentação F04 — diagnóstico diretamente no PowerShell (13/11/2026)
+
+O responsável executou o comando de busca `Get-ChildItem .\\reports\\p4\\artifacts -Recurse -File -Filter '*auditoria-overflow-320-light*.json'` e recebeu **nenhuma linha**: o caminho/padrão não localizou o anexo de `testInfo.attach`. Isso **não é evidência de inexistência de overflow**. O último teste F04 no Chromium continuou com **317px** de overflow (viewport 320px/light), enquanto RN 85/85 e F01/F02/F03/F05 passaram.
+
+Para eliminar dependência da estrutura interna dos anexos Playwright, o próprio `tests/p4/a11y-fix.spec.mjs` foi instrumentado para imprimir em `console.error` um JSON `P4-F04 DIAGNOSTICO DOM` se `excess>2`, contendo `html/body/app-shell/app-main/content/content-body/aud-screen/aud-columns/aud-main/aud-panel/aud-table-wrap/aud-table/aud-side/topbar/sidebar` com largura e CSS computado, além dos ofensores DOM. O anexo também permanece. **Nenhum CSS adicional foi alterado; o diagnóstico precisa rodar no Windows.**
+
+Próximo comando após `git fetch origin` e `git merge --ff-only origin/feat/p4-homologacao-ux-a11y-20261113`: `npx playwright test -c playwright.p4.config.mjs --grep P4-F04 --reporter=list`. Copiar o bloco `P4-F04 DIAGNOSTICO DOM` do terminal. P4/PR #9 permanecem sem merge/deploy; não executar 285 antes de correção fundamentada.
+
+
+## P4 — Reteste 4452c63 mantém F04 pendente (13/11/2026)
+
+**Log PowerShell comprovado:** branch atualizada `1d12d2a → 4452c63`; `npm test` **85 PASS / 0 FAIL**; `npm run test:p4:fix` **4 PASS / 1 FAIL**. Passaram F01 (Grade agenda/dark), F02 (Grade semana/modal/light), F03 (Calor/dark) e F05 (Fluxo colaborativo/light). **F04 (Auditoria 320px/light) continua com overflow global de 317 CSS px** (limite 2px). A alteração em `.aud-columns` com `minmax(0,1fr)` e `.aud-side` não resolveu o caso; **hipótese de causa anterior não confirmada**, não repetir tentativa sem diagnóstico. F04 agora gera anexo Playwright `auditoria-overflow-320-light*.json` com os elementos que ultrapassam a viewport, em `reports/p4/artifacts/` no PC do responsável. Esse arquivo **ainda não foi enviado/analisado**.
+
+**Próxima ação sem deploy:** pedir somente o JSON do último teste, com `Get-ChildItem .\reports\p4\artifacts -Recurse -File -Filter '*auditoria-overflow-320-light*.json' | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 }`. Analisar `right,width,classes,scrollWidth,clientWidth` dos elementos excedentes, seus ancestrais e tamanho do contêiner; então propor a correção mínima. **Não executar os 285 testes completos enquanto F04 não passar.** Produção Cloudflare V3 permanece intacta; PR #9 continua draft.
+
+
+## P4 — Segundo reteste: 85/85 Node, 4/5 fix; Auditoria ainda com overflow (13/11/2026)
+
+**Evidência do PowerShell enviada pelo responsável:** `git merge --ff-only origin/feat/p4-homologacao-ux-a11y-20261113` avançou de `fb3db34` para `1d12d2a` após falha transitória do `git pull` por conexão `github.com:443`. `npm install --package-lock=false` terminou; `npm test` confirmou **85/85 PASS**. O `npm run test:p4:fix` executou 5 testes Playwright: **4 PASS (F01 Agenda/dark, F02 Semana/modal, F03 Calor/dark, F05 Fluxo/light), 1 FAIL (F04 Auditoria 320px/light)**. Medição F04: `Math.max(documentWidth,bodyWidth)-viewportWidth = 317px`, limite permitido 2px. Logo, **P4 continua não homologada**, ainda que as outras quatro correções tenham evidência no Chromium. Os três builds executados antes da atualização pertencem ao checkout anterior; devem ser refeitos na revisão corretiva.
+
+**Correção incremental, ainda pendente de Chromium real:** novo CSS escopado `@media(max-width:1150px)` força `.aud-columns {grid-template-columns:minmax(0,1fr)}` em vez de `1fr` legado, eliminando o mínimo intrínseco que pode preservar a largura da tabela de 670px. Em 650px, `.aud-side` também usa `minmax(0,1fr)`. Preserva as duas colunas desktop, scroll interno `.aud-table-wrap`, sem `overflow-x:hidden` no body. `P4-F04` agora verifica 320px/light e 480px/dark e anexa diagnóstico dos elementos que ultrapassam a viewport caso falhe. Regressão Node RN03 expandida: **5/5 V8 isolado com mocks**; não é prova Node nem browser desta revisão.
+
+**Gates atualizados:** `npm test` (85 previstos), 3 builds, `npm run test:p4:fix` (5 previstos); somente após sucesso, `npm run test:p4:all` (285), `npm run test:p4:report`. Nada mergeado ou publicado; Cloudflare mantém versões V3 anteriores no domínio institucional.
+
+
+## P4 — Evidência PowerShell e remediação de 67 falhas Playwright/axe (13/11/2026)
+
+**Relato de execução (log completo enviado pelo responsável, não execução do agente):** `npm test` 80/80 PASS; builds Vite Aluno/Servidores/Laboratório 3/3 PASS (44 módulos cada); `test:p4:smoke` 13/13 PASS; `test:p4:all` **280 executados, 213 PASS, 67 FAIL**; `test:p4:report` gerou `reports/p4/RESUMO.md` local com os mesmos totais. Chrome for Testing/Playwright instalado. Não houve deploy da P4.
+
+**Quatro categorias técnicas, 67 testes afetados:** Grade Aluno/Servidor 28 `label-content-name-mismatch` (14 também têm `color-contrast` no dark); Auditoria 8 overflow global 320–480px e 3 contraste `aud-deny` light; Fluxo de Grade 4 telas × 7 larguras = 28 contraste `wf-mini-lesson` no light. Não são 67 bugs autônomos. **P4 não homologada**.
+
+**Correções já na branch do PR #9, aguardando Chromium real:** `src/modules/grade-preview.js` remove `aria-label` de botões de aula que suprimia texto visível do nome acessível (mantém código/horário/natureza/unidade); `src/design/a11y-p4.css` importada após V3 aplica cores pontuais de contraste por tema e grid de Auditoria com minmax(0,1fr)/scroll apenas interno. Sem alteração de grade acadêmica, status, snapshot, backend, domínio ou paleta institucional global.
+
+**Novos gates declarados:** **85 Node** (80 originais +5 contratos de a11y); **285 Chromium/axe** (266 matriz, 13 jornadas, 1 benchmark, 5 `@fix`), sem resultado de browser após as correções. Os 5 contratos novos foram executados em V8 isolado com mocks e passaram 5/5; não equivalem a `npm test` nem Playwright reais. Reporter agora exige **todos 285 passarem**, inclusive 5 provas novas. Roteiro `docs/frontend-p4/ROTEIRO_POWERSHELL.md`: atualizar a branch, npm test + 3 builds, `npm run test:p4:fix`, depois `npm run test:p4:all` e `npm run test:p4:report`.
+
+**Produção permanece V3:** Aluno `4d07ceee-f550-4865-8e2c-a1a1dc64e7cf`, Servidores `3223561d-b114-43ac-bf82-78ccd931852c`, `*.gradip-usp.workers.dev`. PR #9 continua draft; nada mergeado/publicado. CFUX-015 (divulgação 2027/1) e QA manual zoom/AT permanecem abertas.
+
+
+## PR #9 — P4 para homologação, aberto em rascunho (13/11/2026)
+
+- **PR:** https://github.com/caiolunardi/GRADIP_Plataforma/pull/9, `feat/p4-homologacao-ux-a11y-20261113` → `main`. Status: draft/open, **não mergeado e não publicado**.
+- **Baseline preservada:** `main@64ebe48558df3863e79a09dc87bac2cfc708ca95`, dois Workers V3 institucionais inalterados.
+- **Teste de teclado ampliado:** a matriz de 266 combinações inclui agora Tab para o skip-link, visibilidade do foco e Enter levando o foco ao conteúdo principal, antes do axe em cada cenário.
+- **Escopo:** 24 arquivos, alterações apenas em JS de apresentação, infraestrutura de teste, devDependencies, documentação e Contexto; sem alteração de dados, algoritmos de Grade, Workers, CSS V3 ou backend.
+- **Gates:** Node 80, builds 3/3 e browser 280 são resultados esperados a executar no PC. V8 12/12 contratos passou isoladamente. P4 ainda não homologada.
+
+
+## P4 EM ANDAMENTO — homologação de UX e acessibilidade, não publicada (13/11/2026)
+
+- **Mandato:** após aprovação visual da P3.5 e publicação dos dois portais institucionais, responsável autorizou iniciar P4. O foco é medição/homologação e correções de regressão comprováveis, **não** novo redesign.
+- **Branch:** `feat/p4-homologacao-ux-a11y-20261113` derivada de `main@64ebe48558df3863e79a09dc87bac2cfc708ca95`. Não integrar ou publicar automaticamente.
+- **Fonte:** backlog da P0, onda F4, disponível na branch histórica `chatgpt/p0-parecer-consolidado-frontend-ux-20261113` (não integra a main); LUX ratificada em `Context/lunaris-dev/v1/FRONTEND_UX_STANDARD.md`.
+- **Remediações de código P4:** `data-page-kind` sincronizado a cada navegação SPA na mesma audiência, recuperação do foco ao remover linhas repetíveis, foco no H2 ao navegar entre seções de formulário com respeito a `prefers-reduced-motion`.
+- **Harness P4:** `playwright.p4.config.mjs` + `tests/p4/` com **19 rotas × 7 larguras × 2 temas = 266 scans Playwright/axe**, **13 jornadas sintéticas** e **1 microbenchmark de DOM fictício**, total **280 testes navegador declarados**. `tests/frontend/p4-contracts.test.mjs` adiciona **12 testes Node**, esperado `npm test` **80 casos**.
+- **Prova nesta sessão:** 12/12 contratos P4 executados em V8 isolado com mocks; sintaxe e script gerador de relatório verificados isoladamente. **Nenhum npm test/Vite/Playwright/axe/AT executado em browser real nesta rodada**. Sem homologação WCAG ou aceite P4.
+- **Documentação:** `docs/frontend-p4/README.md`, `ROTEIRO_POWERSHELL.md`, `MATRIZ_DE_HOMOLOGACAO.md`, `REGISTRO_DE_ACHADOS.md`, `VALIDACAO.md`, `RISCO_DADOS_E_PUBLICACAO.md`.
+- **Próximo gate:** executar checkout P4 com `npm install --package-lock=false`, `npx playwright install chromium`, `npm test` (80), 3 builds Vite, `npm run test:p4:smoke`, `npm run test:p4:all` (280) e `npm run test:p4:report`; corrigir achados reais antes de aceitar PR. QA manual: zoom 200/400, NVDA/Firefox, VoiceOver/Safari quando disponível.
+- **Produção Cloudflare continua V3 sem atualização P4:** Aluno `4d07ceee-f550-4865-8e2c-a1a1dc64e7cf`; Servidores `3223561d-b114-43ac-bf82-78ccd931852c`, domínio `gradip-usp.workers.dev`. Preservar contrato de conta institucional.
+- **Risco permanente:** CFUX-015 — dados docentes do snapshot 2027/1 no beta público dependem de avaliação/decisão institucional de divulgação. Não incorporar novos dados reais, não versionar relatórios/screenshot que possam expor PII.
+
+
+## Smoke visual pós-deploy — portais institucionais em desktop (13/11/2026)
+
+**Evidência:** responsável enviou duas capturas de tela do navegador (uma do Portal do Aluno e outra do Portal dos Servidores), com URLs `gradip-plataforma-beta.gradip-usp.workers.dev` e `gradip-servidores-beta.gradip-usp.workers.dev`.
+
+**Avaliação visual — PASS limitado às telas iniciais:**
+- Aluno: `#/aluno/painel-solicitacoes`, modo Sistema visualmente escuro, sidebar, logos USP/IPUSP, banner de página com acento azul, métricas com topo azul e cartões de formulário V3; texto "Dados fictícios" visível.
+- Servidores: `#/servidor/painel-servidores`, modo Sistema visualmente escuro, sidebar em categorias `details`, banner de página V3, busca de sistemas com contador "7 de 7 resultados demonstrativos", cards de gerenciadores e marcas institucionais.
+- Conferência de source em `main@a02f4ee` confirma seletores de V3 (`data-design-system="v3"`, borda lateral do `page-heading`, `metric:before`, `module-tile`, `nav-section[open]`) que correspondem às telas observadas.
+- As capturas comprovam que **as duas páginas iniciais são visualmente compatíveis com a P3.5 e respondem nos endereços institucionais**, não provam por si só o Version ID; os IDs vêm dos logs Wrangler registrados anteriormente.
+- **Ainda não comprovado:** navegação para outras páginas, mobile/320–790px, teclado/foco, zoom, claro manual, modal, formulários e a homologação P4. Não marcar smoke funcional ou responsivo completo como concluído.
+
+
+## ✅ GRADIP V3 publicada na conta institucional — 13/11/2026
+
+**Estado vigente; substitui as anotações anteriores de incidente de subdomínio.** O responsável compartilhou `wrangler whoami` com OAuth da conta **`gradip@usp.br`** (Account ID `80fa192357019bda58d1f7812ca2d8d9`) e o log de `git pull --ff-only` da `main@bfdc59a59197f85bd5bb02be79c0dc5f6b308ef0`. Definiu na sessão `$env:CLOUDFLARE_ACCOUNT_ID` para a conta institucional, publicou os dois Workers com Wrangler 4.162.0 e removeu a variável ao final.
+
+| Portal | URL institucional **confirmada no output Wrangler** | Current Version ID **vigente pelo log** | Evidência |
+|---|---|---|---|
+| Aluno | https://gradip-plataforma-beta.gradip-usp.workers.dev/ | `4d07ceee-f550-4865-8e2c-a1a1dc64e7cf` | Vite 7.3.8, 42 módulos, build em 229 ms, deploy bem-sucedido; substitui o primeiro deploy institucional `d9b029c0-34f6-4108-b7fa-bef75fb299e0` |
+| Servidores | https://gradip-servidores-beta.gradip-usp.workers.dev/ | `3223561d-b114-43ac-bf82-78ccd931852c` | Vite 7.3.8, 42 módulos, build em 235 ms, deploy bem-sucedido |
+
+- **Incidente de destino:** resolvido para o objetivo da publicação institucional. Os hosts errados `*.lunarisgestaodetrafego.workers.dev` não são os endereços oficiais. Trabalhadores duplicados nessa outra conta podem continuar existindo; eventual exclusão requer análise e autorização separadas.
+- **Conferência de código:** builds publicados a partir de `main@bfdc59a`; os commits documentais desta atualização não mudam assets ou código frontend. Arquivos Wrangler não possuem `account_id` fixado.
+- **Resultado de testes:** o responsável havia informado que todos os testes no PowerShell passaram; não há transcript com contagem de 68. Os builds Aluno e Servidores estão agora comprovados em log.
+- **Ainda aberto:** smoke HTTP/navegador dos dois endereços institucionais, acessibilidade P4 (zoom, teclado, axe/AT), build do laboratório se necessário e proteção preventiva para não repetir confusão de conta. **Não afirmar homologação final do produto só pelo deploy.**
+
+
+## DECISÃO DE DESTINO INSTITUCIONAL — URGENTE (13/11/2026)
+
+O responsável **rejeitou expressamente** a publicação de referência em `*.lunarisgestaodetrafego.workers.dev` e determinou que os dois portais GRADIP continuem nos endereços `*.gradip-usp.workers.dev`, já usados na P2. Os deploys V3 feitos na conta/subdomínio Lunaris foram tecnicamente concluídos, mas **NÃO constituem cumprimento da publicação institucional solicitada**.
+
+**Endereços autorizados como destino pretendido:**
+- Aluno: https://gradip-plataforma-beta.gradip-usp.workers.dev/
+- Servidores: https://gradip-servidores-beta.gradip-usp.workers.dev/
+
+**Endereços rejeitados como URL institucional:**
+- https://gradip-plataforma-beta.lunarisgestaodetrafego.workers.dev/
+- https://gradip-servidores-beta.lunarisgestaodetrafego.workers.dev/
+
+**Remediação sem risco:** não reverter PR #7/#8, não mudar nome do Worker, não modificar subdomínio Workers da conta inteira e não apagar Workers sem confirmar. Identificar por `npx wrangler whoami` a(s) conta(s) e o ID da conta que possui `gradip-usp.workers.dev`. Selecionar a conta correta via `CLOUDFLARE_ACCOUNT_ID` no PowerShell **somente depois de conferir o vínculo do ID com o subdomínio no dashboard Cloudflare**. Reexecutar `npm run deploy:aluno` e `npm run deploy:servidores` na conta correta, obter dois novos IDs de versão e validar os endereços institucionais. Depois, decidir explicitamente sobre limpeza dos Workers duplicados na conta Lunaris, sem pressa de apagar.
+
+**Causa mais provável:** Wrangler sem `account_id` nos dois JSONC usou a conta Cloudflare selecionada/autenticada no computador. A identidade exata da conta de destino ainda não foi comprovada por `whoami` nem pelo dashboard. Não fixar um ID arbitrário no Git. O destino público atual na conta antiga e sua versão exigem verificação do navegador.
+
+
+## V3 — Builds e deploy Cloudflare confirmados pelo PowerShell (13/11/2026)
+
+O responsável executou `git switch main` + `git pull --ff-only origin main` em `D:\Projetos\GRADIP_Plataforma`, atualizando de `00451b0` para `main@f1637511d75cf4eccf3f1f2291aaed4f8e587cd4`. Compartilhou logs completos de `npm run deploy:aluno` e `npm run deploy:servidores`, com **ambos os builds Vite concluídos e os dois deploys Wrangler 4.162.0 finalizados sem erros**.
+
+| Destino da publicação (segundo log Wrangler) | Build Vite 7.3.8 | Worker | Version ID |
+|---|---|---|---|
+| https://gradip-plataforma-beta.lunarisgestaodetrafego.workers.dev/ | modo aluno, 42 módulos, 223ms, CSS 96.07 kB/16.88 kB gzip, JS 119.34 kB/38.04 kB gzip | `gradip-plataforma-beta` | `b9b10bec-b933-4c56-ae14-b29840c7956a` |
+| https://gradip-servidores-beta.lunarisgestaodetrafego.workers.dev/ | modo servidores, 42 módulos, 224ms, CSS 96.07 kB/16.88 kB gzip, JS 119.35 kB/38.04 kB gzip | `gradip-servidores-beta` | `16bc5cd8-98c6-4cd8-84b8-8903e9056476` |
+
+**ALERTA DE DESTINO — não encerrar como substituição confirmada dos sites anteriores:** as URLs publicadas mudaram de `*.gradip-usp.workers.dev` (P2, 13/11) para `*.lunarisgestaodetrafego.workers.dev` (V3). Os arquivos `wrangler.jsonc` e `wrangler.servidores.jsonc` fixam nomes de Workers e diretórios, mas **não fixam `account_id`**. A mudança pode refletir outra conta Cloudflare autenticada (ou alteração do subdomínio da conta). Não foi confirmado se os endereços antigos mudaram, continuam P2 ou redirecionam; consulta direta a URLs via ferramenta web falhou por indisponibilidade da captura, não por HTTP. **É obrigatório verificar `npx wrangler whoami`, identificar a conta pretendida e inspecionar manualmente URLs novas e anteriores.** Não mudar configurações/account_id nem publicar novamente antes da confirmação da conta correta.
+
+- O log não mostra erros no upload/deploy de 8 assets por Worker, e confirma os dois novos Version IDs acima.
+- O laboratório (`npm run build:laboratorio`) não está documentado nesse log. Os 68 testes Node passaram **segundo relato humano anterior**, sem log de contagem anexo.
+- **Faltam:** smoke das duas URLs V3, verificação da conta de destino/host, P4 (teclado, reflow, axe/AT). Não alegar conclusão de QA ou que V3 substituiu P2 no domínio antigo.
+
+
+## Atualização de validação declarada — 13/11/2026
+
+- **Relato direto do responsável:** “todos os testes passaram no PowerShell”, após instruções para executar a suíte `npm test` na `main` consolidada P3/P3.5. Registrar **PASS informado pelo usuário**; o número de casos executados (68 esperados), SHA exato do checkout e saída formal do Node **não foram anexados**.
+- **Builds Vite:** o relato menciona testes, não confirma separadamente o resultado de `build:aluno`, `build:servidores` e `build:laboratorio`. Não marcar os três builds como executados sem evidência.
+- **Aceite visual:** o usuário já havia informado satisfação com P3.5 e responsividade nos dois portais locais. A homologação P4 (axe, teclado, leitor de tela, zoom) segue aberta.
+- **Publicação:** **não realizada** nesta interação; versões Cloudflare comprovadas continuam sendo P2 até a nova saída Wrangler.
+- **Próximo passo operacional:** conferir builds do checkout `main` atualizado, verificar os portais localmente (ou reutilizar validação sobre o mesmo commit quando comprovada), publicar ambos os Workers com comandos aprovados e guardar `Current Version ID` de cada um.
+
+
+## Situação consolidada — P3 e P3.5 integradas à main (13/11/2026)
+
+**Prevalece sobre os registros históricos abaixo.** O responsável aprovou visualmente a P3.5, relatou suavidade/responsividade em testes locais e pediu expressamente: “bora consolidar”. As etapas foram integradas **na ordem P3 → P3.5**, sem publicar novo Worker.
+
+- **P3:** PR #7 merged=true, merge commit `ffa92d26eaf142c3833f9412894afd082ab16942`, 13/11/2026.
+- **P3.5 / Design System V3 “Clareza Institucional”:** PR #8 retargeteado da branch P3 para a main após o PR #7; merged=true, merge commit `c2637c7028b90c4244a99cf9a4c7d866de4c6347`.
+- **Fonte de verdade:** agora `main` contém P3 + P3.5; PR #7 e #8 estão fechados por merge, não são mais drafts. O pacote visual inclui tokens, shell, componentes e arquétipos da V3, laboratório em `design-lab.html` e testes versionados.
+- **Evidências:** comparação GitHub sem conflitos, 20/20 rotas recompostas em ensaio isolado; 16/16 contratos V3 no V8 isolado; relato humano positivo de uso em localhost. **Ainda SEM LOG dos 68 testes em Node, dos três builds Vite após merge, de axe/Playwright ou de testes assistivos. Não declarar homologação automática ou certificação WCAG.**
+- **Cloudflare:** nenhum deploy efetuado nesta consolidação. Últimas versões comprovadas são **P2**: Portal do Aluno `ea77deca-cba5-4e72-b7aa-c1ed70f2d5df`; Portal dos Servidores `0ff61684-8eeb-4c52-892b-791c5050db59`, informadas por log Wrangler anterior.
+- **Próximo gate de release:** checkout `main`; executar `npm test` (68 declarados), `npm run build:aluno`, `npm run build:servidores`, `npm run build:laboratorio`; validar os dois portais e o laboratório em navegador. Publicar cada Worker somente após conferência/anuência operacional. Não tocar dados acadêmicos, backend, normas Context/LUX ou Apps Script.
+- **Notas de proveniência:** a autorização foi de **consolidação no GitHub**, não de deploy ou de encerramento do gate P4; o usuário não enviou resultados de Node/Vite no presente turno.
+
+
+## PR #8 — Design System V3 aberto em draft (13/11/2026)
+
+- **PR de revisão:** https://github.com/caiolunardi/GRADIP_Plataforma/pull/8.
+- **Base:** branch da P3 (PR #7), não a main. Head original do PR #8 `a406afeb8b9ad0a9f257ba998087eebb3a31e028`; a branch pode receber commits exclusivamente documentais de continuidade.
+- **Diff observado:** 21 arquivos e 11 commits à frente da P3, zero atrás. Sem alterações em schema, Workers, algoritmo curricular, pacote npm, autenticação ou fonte da paleta. Draft, não mergeado, sem deploy.
+- **Decisão pendente:** aprovação estética do responsável após showroom e teste dos portais; só depois integrar P3 → revisar/retargetear PR #8 → autorizar merge/deploy V3.
+
+
+## Estado VIGENTE nesta branch — P3.5 Design System V3 (13/11/2026)
+
+- **Mandato humano:** após testar a P3 em localhost nos dois portais, responsável autorizou iniciar P3.5 com exigência de reformulação visual cuidadosa. Essa autorização permite implementação em branch, **não implica merge ou deploy**.
+- **Base empilhada:** `feat/p35-design-system-v3-20261113` nasce de `feat/p3-paginas-ux-20261113@3db990ae061c244032a3f0c9192cbda94b470bef`; P3 está no PR #7 (draft) e **não está na main**. V3 deve ser revisada contra P3 antes de eventual retarget para main após integração autorizada da P3.
+- **Identidade V3.0.0-rc1:** "Clareza Institucional", mantidos logos USP/IPUSP e tokens legados. Folhas: `src/design/v3-{tokens,shell,components,pages}.css`; opt-in `data-design-system="v3"` e `data-page-kind` em `renderShell`; imports no final de `main.js`. V3 muda apresentação, **não** regras acadêmicas, APIs, banco, Cloudflare, Apps Script ou método LUX.
+- **Laboratório local:** `design-lab.html` (abrir `http://localhost:5173/design-lab.html` no Vite), com Sistema/Claro/Escuro, gestão, form, tabela e Grade fictícios, sem requisições ou dados reais.
+- **Documentos:** `docs/frontend-p35/README.md`, `DIRECAO_VISUAL.md`, `TOKENS_E_CONTRASTE.md`, `CATALOGO_E_CONTRATOS.md`, `ARQUETIPOS_ROTAS.md`, `GATES_QA_E_ROLLBACK.md`, `LABORATORIO.md` e `ADR_V3.md`.
+- **Evidência limitada nesta sessão:** 16/16 contratos V3 em V8 isolado com mocks, 20/20 rotas recompostas em V8 isolado, 4 folhas CSS com chaves/comentários/strings equilibrados, sem bibliotecas externas. Pares centrais dos tokens de tema calculados acima de 4,5:1. **Não executados:** npm test real (68 esperados), builds 3/3 Vite, browser/axe/zoom/tecnologia assistiva, screenshots.
+- **Publicação vigente:** P2 continua a última atualização comprovada por Wrangler do responsável, Aluno versão `ea77deca-cba5-4e72-b7aa-c1ed70f2d5df`; Servidores `0ff61684-8eeb-4c52-892b-791c5050db59`. O usuário relatou P3 em localhost, **não deploy P3**.
+- **Próximos gates:** PR P3.5 em draft → Node 68 testes/3 builds → laboratório e dois portais em Claro/Escuro/Sistema, 320–1440, zoom 200/400, teclado e leitor de tela/axe quando possível → aprovação humana da identidade V3. Merge/deploy de P3 e P3.5 exigem autorizações específicas.
+
+> As seções históricas abaixo documentam cortes anteriores e não substituem este estado vigente.
+
+
+## PR #7 P3 aberto em rascunho — 13/11/2026
+
+- **Pull request:** https://github.com/caiolunardi/GRADIP_Plataforma/pull/7, branch `feat/p3-paginas-ux-20261113` → `main`.
+- **Estado:** draft, não mergeado, não publicado, 23 arquivos de frontend, testes e documentação. Base imutável da rodada: `main@a60c0b0dbbc8ee9a0f5bb22e2d7063c101c20ee8`.
+- **Aceite local pendente:** Node `npm test` (52 testes declarados), três builds Vite, roteiro de navegador/zoom e aceite humano. P2 Cloudflare segue inalterada pela P3.
+
+
+## P3 — Revisão seletiva de páginas (13/11/2026)
+
+- **Pedido do responsável:** autorização de iniciar P3 após publicação P2; não foi autorização expressa de merge/deploy P3.
+- **Base:** `main@a60c0b0dbbc8ee9a0f5bb22e2d7063c101c20ee8` (P2 integrada/publicada segundo saída Wrangler), branch `feat/p3-paginas-ux-20261113`.
+- **Implementado na branch:** filtros com busca por escopo em Pessoas, Gerenciadores, Estrutura e Painel dos Servidores; contagem/vazio de pesquisa da Secretaria; títulos internos contextuais em Grade/Auditoria/Fluxo; correção do modo visual da Grade em resize sem atropelar escolha do usuário; leitura integral de código/departamento na Agenda; ícones específicos e favicon; fallback de URL inválida com mensagem; chip de origem sincronizado à referência visível.
+- **Sem mudança:** dados/snapshot 2027/1, regras acadêmicas, backend, banco, OAuth, autenticação, contratos de Workers, GAS, metodologia LUX e design system global.
+- **Auditoria de código:** 20/20 rotas recompostas sem exceção em executor V8 isolado; 15/15 casos de função da nova suíte P3 executados isoladamente; arquivo favicon/CSS conferido separadamente. 16 novos testes Node declarados, total `npm test` esperado 52 (P1=12, P2=24, P3=16). **Não executar/afirmar build Node/Vite, axe ou WCAG sem logs reais.**
+- **Documentação:** `docs/frontend-p3/README.md`, `MATRIZ_ROTAS.md`, `RASTREABILIDADE.md`, `VALIDACAO.md`, `ROTEIRO_NAVEGADOR.md`.
+- **Pendente:** PR rascunho P3, testes locais 52/52 e builds 3/3, teclado/zoom/mobile; review e aprovação de merge. Sem novo deploy. P2 segue disponível nos URLs Cloudflare e versões registradas anteriormente.
+- **Decisões deferidas:** CFUX-027 (estilo glow/gradientes), CFUX-017/033 (otimização sem benchmark), segurança de headers, acessibilidade formal P4.
+
+
+## P2 publicada nos dois Workers — confirmação Wrangler de 13/11/2026
+
+O responsável compartilhou a saída do Windows PowerShell 5.1, após atualizar seu checkout em `D:\Projetos\GRADIP_Plataforma` para `main@2a290e59066e50762836663ae1c67fee4c5385e0`. **A evidência é o log informado pelo responsável, não consulta autenticada à Cloudflare pelo agente.**
+
+| Portal | Comandos executados pelo responsável | Build Vite 7.3.8 | Worker / confirmação | Current Version ID |
+|---|---|---|---|---|
+| Aluno | `npm run build:aluno`; `npx wrangler deploy --config wrangler.jsonc` | PASS, 34 módulos, JS 115,29 kB, CSS 68,21 kB | `gradip-plataforma-beta`, “Deployed” | `ea77deca-cba5-4e72-b7aa-c1ed70f2d5df` |
+| Servidores | `npm run build:servidores`; `npx wrangler deploy --config wrangler.servidores.jsonc` | PASS, 34 módulos, JS 115,30 kB, CSS 68,21 kB | `gradip-servidores-beta`, “Deployed” | `0ff61684-8eeb-4c52-892b-791c5050db59` |
+
+- URLs: https://gradip-plataforma-beta.gradip-usp.workers.dev/ e https://gradip-servidores-beta.gradip-usp.workers.dev/.
+- **Situação:** P2 integrada e publicada segundo logs, sem falha de build ou Wrangler. `build:laboratorio`, `npm test` (36 declarados), axe/Playwright, teste de tecnologia assistiva e smoke dos URLs pós-deploy não estão comprovados pelos logs desta mensagem.
+- **Fluxo de continuidade:** o assistente altera/commita via GitHub, não escreve no disco dos computadores do usuário. Cada estação de trabalho tem clone Git independente; `git pull` sincroniza mudanças remotas, `git push` envia commits locais. Para publicar de casa, a estação precisa de clone, Node/npm, acesso GitHub privado e Wrangler autenticado na mesma conta Cloudflare. Nunca versionar token/segredo.
+- **Próxima frente:** P3 (auditoria de páginas) ainda depende de autorização/mandato separado; banco Claude/Grok continua independente.
+
+
+
+## Fechamento técnico do PR #6 — P2 integrada, deploy pendente de execução (13/11/2026)
+
+- **Autorização:** responsável afirmou “tudo perfeito, pode fazer merge e deploy” em 13/11/2026. Essa confirmação é relato humano sobre a verificação local; não há log de execução `npm test`/Vite P2 anexado nesta conversa.
+- **Merge concluído e confirmado pelo GitHub:** PR #6 integrado à `main`, commit `80018b64e2d86b6b44f14e40468ddbe25b426da7`; 23 arquivos exclusivos de frontend, testes e contexto. P2 implementada em código na main.
+- **Cloudflare:** o deploy foi autorizado **mas NÃO executado diretamente pelo agente** (nenhuma integração Cloudflare/Wrangler autenticada disponível). Os dois Workers estão na última versão P1 comprovada: `gradip-plataforma-beta` (Aluno, `3945cf72-4a1f-4ae7-bd97-1144044096f4`) e `gradip-servidores-beta` (Servidores, `3c1188a5-8af6-48b7-8ddb-ea9c411dcd50`), até evidência de novos deploys.
+- **Comandos autorizados para a máquina do responsável:** `git switch main`, `git pull --ff-only origin main`, `npm run deploy:aluno`, `npm run deploy:servidores`; guardar IDs Cloudflare de ambas as versões para encerramento do release.
+- **Gate residual:** teste browser e usuário reportados positivos; resultados formais de Node/Vite P2, axe/Playwright/WCAG e testes com tecnologia assistiva não foram fornecidos e não devem ser dados como certificados. Não misturar P2 com a frente independente do banco ou com P3.
+
+
+## Corte P1 publicado / P2 em branch — 13/11/2026
+
+- **P1 integrada:** PR #5 mergeado; baseline main desta P2 fde99e4b96e0e72405c27901908c7c8f98f19011.
+- **Deploy P1 realizado pelo responsável no PowerShell** em 13/11/2026: Aluno Worker gradip-plataforma-beta versão **3945cf72-4a1f-4ae7-bd97-1144044096f4** e Servidores gradip-servidores-beta versão **3c1188a5-8af6-48b7-8ddb-ea9c411dcd50**, ambos com upload/Deployed confirmados pelo Wrangler 4.161.0. São provas trazidas pelo responsável, não verificadas por conexão Cloudflare do agente.
+- **Autorização P2:** após confirmar “foi, podemos ir para P2”, o responsável autorizou implementar os componentes UX. Branch isolada: feat/p2-componentes-ux-20261113. Não é autorização para merge/deploy P2.
+- **Implementado P2:** Dialog, Tabs, ToggleGroup, Fields/erros, TableScroll, Toast, EmptyState, DirtyGuard, resiliência de pessoa/docente, nome acessível Menu/Abas e fonte 2027/1; estilos restritos em components-p2.css. Sem alterações de backend, banco, Apps Scripts, Grade/snapshot ou norma LUX.
+- **Evidência P2:** 24/24 provas de funções em V8 isolado, 20/20 rotas renderizadas e sintaxe de controlador conferida. Testes Node reais, builds Vite e navegador/axe **ainda pendentes** nesta branch; não afirmar homologação WCAG.
+- **Documentação:** docs/frontend-p2/{README,MATRIZ_CFUX,VALIDACAO,ROTEIRO}.md, 24 testes Node novos em tests/frontend/components-p2.test.mjs.
+- **Próxima etapa:** PR P2 em rascunho, sem merge/deploy, para Node 36 testes, builds 3/3, testes em navegador/teclado/axe, revisão e aceite humano. O backend Claude/Grok permanece independente.
+
+
+## Integração P1 à main — 13/11/2026
+
+- **Autorização expressa:** responsável autorizou merge e deploy dos portais beta nesta conversa.
+- **PR #5 integrado:** `https://github.com/caiolunardi/GRADIP_Plataforma/pull/5`; merge commit `eb9b2e375a3bcb2a1f26c2e20aa9224b49995cad`, GitHub confirmou `merged=true`; `main` foi verificada nesse SHA após a operação.
+- **Evidência pré-merge:** `npm test` 12/12; três builds Vite 3/3; responsável relatou ambos os portais locais funcionando sem bugs observados. Playwright/axe formal, auditoria WCAG e CI continuam pendentes.
+- **Deploy:** autorizado, **não executado pelo agente**: não há integração de publicação na conta Cloudflare disponível nesta conversa. Os Workers permanecem separados: `gradip-plataforma-beta` (Aluno) e `gradip-servidores-beta` (Servidores). Executar `git switch main; git pull --ff-only origin main; npm run deploy:aluno; npm run deploy:servidores` em checkout local autenticado por Wrangler; recolher saída real de cada deploy e realizar smoke público.
+- **Não confundir:** merge de GitHub não publica automaticamente Workers. Nenhuma mudança de backend/D1/OAuth; P2 requer autorização separada.
+
+
+## Validação manual P1 — ambos os portais, 13/11/2026
+
+- O responsável relatou que o **Portal dos Servidores** executou sem problemas (“rodou perfeito”) e que o **Portal do Aluno** também funcionou sem bugs (“perfeito, sem bugs”), após orientações para iniciá-los localmente via Vite.
+- Complementa logs locais anteriores: Node **12/12 PASS** e três builds Vite **3/3 PASS**. Não se presume teste acessível completo nem cobertura formal de todos os roteiros.
+- Revisão de diff: PR #5 limpo para merge em GitHub, branch 8 commits à frente de `main`, sem divergência na base, 25 arquivos restritos a frontend/testes/documentação/contexto; nenhum CSS, snapshot, Worker, infraestrutura ou Apps Script alterado.
+- **Recomendação:** P1 pronta para decisão humana sobre merge **com ressalvas** de automação browser/axe, teclado formal, zoom e build determinístico. PR #5 permanece rascunho e sem deploy. Nenhuma autorização de merge/deploy ou P2 foi inferida desta aprovação manual.
+
+
+## P1 — Resultado dos testes locais compartilhados em 13/11/2026
+
+- Na pasta `D:\\Projetos\\GRADIP_Plataforma`, o responsável fez `fetch`, `switch` e `pull --ff-only` da branch P1. O checkout foi informado como atualizado.
+- `npm test`: **12/12 PASS**; `build:aluno`, `build:servidores` e `build:laboratorio`: **3/3 PASS**, Vite 7.3.8, 25 módulos transformados por build.
+- `npm install --package-lock=false`: sucesso; 0 vulnerabilidades reportadas; avisos `allow-scripts` para esbuild/workerd, sem falha de compilação.
+- **Proveniência:** log transcrito pelo responsável no chat, não execução direta do agente. Ver `docs/frontend-p1/VALIDACAO.md`.
+- **P1 continua não homologada para merge**: testes em Chromium/Playwright/axe, acessibilidade de teclado, regressão visual e verificação dos dois portais ainda não evidenciados. PR #5 rascunho, nenhum merge/deploy.
+
+
+## Corte complementar P1 — Engenharia Frontend/UX (13/11/2026)
+
+- **Autorização humana:** prosseguir com P1 após auditorias independentes e parecer consolidado. **P1 não autoriza P2, merge ou deploy.**
+- **P0:** relatórios ChatGPT PR #2, Grok PR #3 e parecer consolidado PR #4, todos rascunho e sem merge. Baseline da `main`: `4ed21cf52095328140bd15440bcf4f613a2c1de6` (conferida antes da implementação).
+- **P1 em branch exclusiva:** `feat/p1-fundacao-frontend-ux-20261113` a partir da main; código/contratos/testes/docs em `docs/frontend-p1/`; PR em rascunho sujeito a revisão. Módulos de foco, ciclo de rotas, estado efêmero, escape central, guard de render e feedback.
+- **Provas na sessão:** sintaxe por JS isolado, 20/20 entradas renderizadas por função, ensaios sintéticos de escape; **Node `npm test`, Vite build, Playwright/axe e navegador real ainda NÃO EXECUTADOS** nesta branch. Sem alegação WCAG/homologação.
+- **Evolução de stack:** Vite/JavaScript/CSS preservados; nenhum framework, backend, D1, autenticação ou dependência runtime adicionado; CSS, logos, snapshot acadêmico e Worker não alterados.
+- **Dados 2027/1:** o responsável informou que os nomes de docentes consultados são publicamente disponíveis e optou por manter o snapshot; esta P1 não altera os dados. Repositório GitHub privado não implica acesso restrito aos Workers beta públicos.
+- **Próximo gate:** executar os testes Node e os três builds, validar foco no navegador, conferir diff e revisar PR antes de qualquer merge. Dialog/Tabs/Field/contraste ficam para P2 autorizada separadamente.
+
+
+**Corte vigente:** 2026-11-13, America/Sao_Paulo · **Fase:** dois portais beta visuais publicados; backend e banco inexistentes; duas arquiteturas D1 em revisão paralela. Os registros de V1.6 e deploy abaixo são históricos e podem estar superados por eventos posteriores.
+
+
+## Ponto de entrada obrigatório — corte 13/11/2026
+
+**Retomada sem chat:** [HANDOFF_2026-11-13.md](HANDOFF_2026-11-13.md) → [MANDATOS_BANCO_CLAUDE_GROK.md](MANDATOS_BANCO_CLAUDE_GROK.md) → decisões/pendências → Git atual.
+
+- Usuário conferiu no navegador o deploy da sidebar de **cinco categorias recolhíveis** do Portal dos Servidores; os dois portais seguem **beta visual com dados fictícios** e sem funcionalidade institucional. Os trechos históricos abaixo que dizem "servidor a publicar" não são o estado atual.
+- **Banco não aprovado:** Claude em `claude/arquitetura-banco-rodada-1` (SHA visto `4b9227bc`), Grok em `grok/arquitetura-banco-independente` (SHA visto `6cc7ba7c`), nenhum PR aberto ao consultar em 13/11. O Claude teve limite de contexto; Grok avançou até checkpoint próprio e verificações locais, mas **ambos aguardam entregas finais/pareceres para auditoria**. Nenhuma migration autorizada.
+- Decisão de referência: **Cloudflare D1 Free** como alvo provisório da rodada, comparação Supabase/PostgreSQL, 10 ms de CPU e leituras/escritas como riscos para medição no P1; Free/Paid continua **DP-16** pendente. Não colocar D1 em produção.
+- **Norma Frontend/UX ratificada:** `Context/lunaris-dev/v1/FRONTEND_UX_STANDARD.md` por DEC-003 em 13/11, commit `1bf1b6b9`. Nova linha de trabalho: receitas de construção → auditoria dos **componentes** → das **páginas** → das **jornadas**, sem reescrita automática e sem afirmar conformidade.
+- Estratégia Git: visual e demonstrativo direto na main com verificação proporcional; banco, segurança, API, dados reais e migrations somente branch/PR/auditoria/aceite humano. Deploy sempre manual e separado da gravação no GitHub.
+- **30/11/2026:** apresentação na Congregação IPUSP (15 min), separar Apps Scripts funcionais da **prévia** GRADIP; `apresentação/README.md`.
+
+### Próximos passos priorizados
+
+1. Derivar **regras de construção** frontend da norma LUX; ainda não auditar nem refatorar os componentes.
+2. Aguardar a entrega final **em GitHub** dos relatórios de Claude e Grok; depois reauditar desde as evidências sem confundir testes próprios com independentes.
+3. Atualizar o estado após cada retorno de agente, PR, teste ou deploy: registrar SHA e as diferenças em relação a este corte.
+
+---
+## Histórico de entregas na main (por data; consultar seção vigente acima)
 
 - 14 telas principais adaptadas visualmente dos frontends Apps Script (ver `docs/INVENTARIO_FRONTENDS.md`).
 - Shell único: sidebar ou abas, cabeçalho institucional, rodapé, temas Sistema/Claro/Escuro, ajuda geral.
