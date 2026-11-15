@@ -46,7 +46,7 @@
 
 **Por que este modelo.** Ele dá integridade transacional entre domínios (o mesmo batch compõe instruções de vários módulos) sem distribuir o sistema, e mantém a extensão barata: um módulo novo acrescenta tabelas e linhas de referência, sem mudar o que existe (seção D). As alternativas rejeitadas, com o motivo: um banco por domínio (as chaves entre módulos virariam texto, que é o problema do legado); tabela genérica de atributos ou JSON de negócio (o mandato pede evitar, e a consulta, a validação e a chave estrangeira se perdem: [EXTENSIBILIDADE.md](EXTENSIBILIDADE.md), seção 2); e motor de workflow configurável por tabela (princípio P5).
 
-**D1 ou PostgreSQL.** Em 12/11/2026 o responsável perguntou se o banco deveria ser PostgreSQL no Supabase ou SQLite no D1. A comparação, com os limites das páginas oficiais conferidas em 12 e 13/11/2026 ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 10, para o D1 e o Worker):
+**D1 ou PostgreSQL.** Em 12/11/2026 o responsável perguntou se o banco deveria ser PostgreSQL no Supabase ou SQLite no D1. A comparação usa os limites das páginas oficiais conferidas em 12/11/2026, antes da escolha: para o D1 e o Worker, as listadas no [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 10; para o Supabase, [Pricing](https://supabase.com/pricing), [Regions](https://supabase.com/docs/guides/platform/regions), [Backups](https://supabase.com/docs/guides/platform/backups), [Free project pausing](https://supabase.com/docs/guides/platform/free-project-pausing) e [Edge Functions limits](https://supabase.com/docs/guides/functions/limits).
 
 | Critério | D1 com Worker, Free | D1 com Worker, Paid | Supabase, Free | Supabase, Pro |
 |---|---|---|---|---|

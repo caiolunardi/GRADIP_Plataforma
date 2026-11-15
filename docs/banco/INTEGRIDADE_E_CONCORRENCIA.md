@@ -232,7 +232,7 @@ Quando o encaminhamento roda é a decisão DP-19. No legado, ele roda quando um 
 
 ## 10. Limites do D1 e do Worker, e paginação
 
-Limites das páginas oficiais do D1 conferidas em 12/11/2026 (Limits, Pricing, Worker API, Import/export, Data location, Read replication, Time Travel) e da página Limits dos Workers conferida em 13/11/2026. Valores mudam: conferir de novo no pacote P1.
+Limites das páginas oficiais do D1 e dos Workers, conferidas em 12/11/2026: D1 ([Limits](https://developers.cloudflare.com/d1/platform/limits/), [Pricing](https://developers.cloudflare.com/d1/platform/pricing/), [Worker API](https://developers.cloudflare.com/d1/worker-api/d1-database/), [Import/export](https://developers.cloudflare.com/d1/best-practices/import-export-data/), [Data location](https://developers.cloudflare.com/d1/configuration/data-location/), [Read replication](https://developers.cloudflare.com/d1/best-practices/read-replication/), [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)) e Workers ([Limits](https://developers.cloudflare.com/workers/platform/limits/)). Valores mudam: conferir de novo no pacote P1.
 
 | Limite | Free | Paid | Consequência no desenho |
 |---|---|---|---|

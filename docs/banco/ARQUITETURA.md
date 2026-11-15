@@ -74,7 +74,7 @@ O banco tem três camadas. A camada diz de quem um módulo pode depender (seçã
 | Domínio | Colação e diplomas | `dip_` | Diplomas | 10 | processo por pessoa e colação, etapas, habilitações, encaminhamentos, documentos, análise de histórico, comunicações, signatários |
 | Domínio | Grade horária | `gh_` | Planejamento e Grade Horária | 6 | grade por semestre, grupos (abas), envios, linhas, docentes e escopo das secretarias |
 
-Total da proposta: 103 tabelas, 196 índices, 2 visões e 8 gatilhos, conferidos pela ferramenta em 13/11/2026. A contagem por tabela e a lista de colunas estão no [DICIONARIO_DE_DADOS.md](DICIONARIO_DE_DADOS.md), gerado do DDL.
+Total da proposta: 103 tabelas, 196 índices, 2 visões e 8 gatilhos, conferidos pela ferramenta em 15/11/2026. A contagem por tabela e a lista de colunas estão no [DICIONARIO_DE_DADOS.md](DICIONARIO_DE_DADOS.md), gerado do DDL.
 
 "Configurações Administrativas" não virou módulo próprio. Cada configuração tem dono: janelas e serviços são de `ins`, tipos e estados de pedido são de `sol` e do módulo do tipo, operações e perfis são de `ace`. Um módulo genérico de "configurações" seria uma tabela chave-valor sem tipo nem chave estrangeira, que o mandato pede para evitar (seção 1.2 do mandato; [EXTENSIBILIDADE.md](EXTENSIBILIDADE.md), seção 2).
 

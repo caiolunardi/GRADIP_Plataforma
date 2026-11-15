@@ -52,7 +52,7 @@ Toda chamada da API declara a sua operação. Antes de tudo, o Worker confere qu
 | PERFIL | 100 | pessoa com atribuição vigente cujo perfil inclui a operação | `TRT.PEDIDO.CONCLUIR`, `PES.PESSOA.BUSCAR` |
 | SISTEMA | 8 | só rotinas agendadas do Worker e o adaptador autenticado | `INT.TAREFA.RESERVAR`, `AUD.SELO.GERAR` |
 
-Contagens da proposta conferidas em 13/11/2026: 126 operações (125 ativas) em 17 módulos, 30 perfis, 131 permissões de perfil.
+Contagens da proposta conferidas em 15/11/2026: 126 operações (125 ativas) em 17 módulos, 30 perfis, 131 permissões de perfil.
 
 A conferência de PERFIL é uma consulta, coberta pelo índice `ace_atribuicoes_vigente_pessoa`:
 
