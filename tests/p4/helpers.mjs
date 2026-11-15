@@ -23,8 +23,16 @@ export async function openRoute(page,audience,id){
  await expect(page.locator(".app-shell[data-design-system='v3']")).toBeVisible();
 }
 export async function useTheme(page,theme){
+ // P6: a aparência fica no menu "Preferências" do cabeçalho (<details>).
+ const menu=page.locator(".prefs-menu");
+ const wasOpen=await menu.evaluate(d=>d.open);
+ if(!wasOpen)await menu.locator("summary").click();
  await page.locator("#theme-control").selectOption(theme);
  await expect(page.locator("html")).toHaveAttribute("data-theme",theme);
+ if(!wasOpen){
+  await menu.locator("summary").click();
+  await expect(page.locator(".prefs-panel")).toBeHidden();
+ }
 }
 export async function horizontalOverflow(page){
  return page.evaluate(()=>({

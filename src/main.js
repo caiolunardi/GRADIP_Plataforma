@@ -13,6 +13,8 @@ import "./design/v3-tokens.css";
 import "./design/v3-shell.css";
 import "./design/v3-components.css";
 import "./design/v3-pages.css";
+// P6 — conteúdo e hierarquia (menu de preferências, passos, seções).
+import "./design/v3-conteudo-p6.css";
 // P4 — correções de acessibilidade rastreáveis, sem alterar a paleta da V3.
 import "./design/a11y-p4.css";
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
@@ -222,9 +224,6 @@ document.addEventListener("click",event=>{
   try{localStorage.setItem(storeKey,state.navMode);}catch{}
   document.querySelector(".app-shell").dataset.navMode=state.navMode;
   action.setAttribute("aria-pressed",String(state.navMode==="tabs"));
-  action.setAttribute("aria-label",state.navMode==="sidebar"?"Abas — ativar navegação em abas":"Menu — ativar menu lateral");
-  const label=action.querySelector(".hide-small");
-  if(label)label.textContent=state.navMode==="sidebar"?"Abas":"Menu";
   return;
  }
  if(name==="open-help"){openModal("help");return;}
@@ -319,6 +318,19 @@ document.addEventListener("submit",event=>{
   event.preventDefault();
   if(validateDemoForm(event.target))toast("Validação da prévia concluída. Nenhum pedido foi enviado ou registrado.");
  }
+});
+// Menu de preferências (<details> nativo): Escape fecha e devolve o foco ao
+// botão; clique fora fecha sem roubar o foco de quem clicou.
+document.addEventListener("keydown",event=>{
+ if(event.key!=="Escape")return;
+ const menu=document.querySelector(".prefs-menu[open]");
+ if(!menu||document.querySelector(".modal-backdrop"))return;
+ menu.open=false;
+ menu.querySelector("summary")?.focus();
+});
+document.addEventListener("click",event=>{
+ const menu=document.querySelector(".prefs-menu[open]");
+ if(menu&&!menu.contains(event.target))menu.open=false;
 });
 document.addEventListener("keydown",event=>{
  const tab=event.target.closest?.('[role="tab"][data-tab]');

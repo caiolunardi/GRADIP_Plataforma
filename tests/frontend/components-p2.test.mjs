@@ -321,10 +321,11 @@ test("chip de fonte é coerente e o alternador tem nome acessível",()=>{
  const s=state("grade");
  const html=renderShell(s,renderPage(s));
  assert.match(html,/Prévia 2027\/1 — não oficial/);
- assert.match(html,/aria-label="Abas — ativar navegação em abas"/);
- assert.match(html,/aria-pressed="false"/);
+ // P6: alternador com rótulo visível estável; o estado vem só de aria-pressed.
+ assert.match(html,/<summary[^>]*aria-label="Preferências de exibição"/);
+ assert.match(html,/data-action="toggle-layout" aria-pressed="false">[\s\S]*?Navegação em abas<\/button>/);
  s.navMode="tabs";s.grade.ref="2026/2";
  const other=renderShell(s,renderPage(s));
  assert.match(other,/Dados fictícios/);
- assert.match(other,/aria-label="Menu — ativar menu lateral"/);
+ assert.match(other,/data-action="toggle-layout" aria-pressed="true">[\s\S]*?Navegação em abas<\/button>/);
 });

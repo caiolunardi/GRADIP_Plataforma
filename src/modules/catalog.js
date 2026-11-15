@@ -103,11 +103,11 @@ export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
 
 // Segmentação visual de demonstração, sem qualquer função de segurança.
 export const perfisDemo={
- aluno:{titulo:"Painel do Aluno",inicial:"painel-solicitacoes",menus:[
+ aluno:{titulo:"Painel do Aluno",portal:"Portal do Aluno",inicial:"painel-solicitacoes",menus:[
   {title:"Área do aluno",ids:["painel-solicitacoes"]},
   {title:"Formulários acadêmicos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
   {title:"Consultas acadêmicas",ids:["grade-aluno"]}]},
- servidor:{titulo:"Painel dos Servidores",inicial:"painel-servidores",menus:[
+ servidor:{titulo:"Painel dos Servidores",portal:"Portal dos Servidores",inicial:"painel-servidores",menus:[
   {id:"painel-controle",title:"Painel e auditoria",icon:"layout-dashboard",ids:["painel-servidores","auditoria"]},
   {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["pessoas","gerenciador-trancamento"]},
   {id:"formacao",title:"Formação e conclusão",icon:"graduation-cap",ids:["gerenciador-habilitacoes","diplomas"]},

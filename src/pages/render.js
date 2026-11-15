@@ -49,17 +49,23 @@ export function renderShell(state,body){
  '<aside class="sidebar" aria-label="Navegação principal"><a href="'+(perfil?link(perfil.inicial):"#/inicio")+'" class="platform-brand"><span class="platform-mark">'+icon("layout-grid",21)+'</span><span><strong>GRADIP</strong><small>Serviço de Graduação</small></span></a><nav class="sidebar-nav">'+side+'</nav><div class="side-foot"><span class="status-dot"></span> Protótipo visual<br><small>Sem conexão com a produção</small></div></aside>'+
  '<div class="app-main"><header class="topbar"><div class="institution">'+
  '<span class="institution-logo"><img class="logo-light" src="/assets/ipusp-azul.svg" alt="Instituto de Psicologia da USP"><img class="logo-dark" src="/assets/ipusp-branco.svg" alt="Instituto de Psicologia da USP"></span>'+
- '<div class="institution-title"><strong>'+(perfil?esc(perfil.titulo):"GRADIP · Plataforma integrada")+'</strong><small>Serviço de Graduação — Instituto de Psicologia</small></div></div>'+
- '<div class="top-actions"><span class="chip chip-test">'+esc(sourceLabel(state))+'</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
- '<label class="theme-label">Aparência <select id="theme-control" aria-label="Aparência"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>'+
- (perfil?'<button type="button" class="btn btn-outline btn-compact" data-action="toggle-layout" aria-label="'+(state.navMode==="sidebar"?"Abas — ativar navegação em abas":"Menu — ativar menu lateral")+'" aria-pressed="'+(state.navMode==="tabs")+'">'+icon("menu",17)+' <span class="hide-small">'+(state.navMode==="sidebar"?"Abas":"Menu")+'</span></button>':"")+
+ '<div class="institution-title"><strong>'+(perfil?esc(perfil.portal):"GRADIP · Plataforma integrada")+'</strong><small>Serviço de Graduação — Instituto de Psicologia</small></div></div>'+
+ '<div class="top-actions"><span class="chip chip-test">'+esc(sourceLabel(state))+'</span>'+
  '<button type="button" class="btn btn-outline btn-compact" data-action="open-help" aria-label="Ajuda">'+icon("circle-help",17)+' <span class="hide-small">Ajuda</span></button>'+
+ // Preferências de exibição agrupadas num disclosure nativo: menos ruído no
+ // cabeçalho, sem perder o acesso a tema, modo de navegação e troca de público.
+ '<details class="prefs-menu"><summary class="btn btn-outline btn-compact" aria-label="Preferências de exibição">'+icon("sliders-horizontal",17)+' <span class="hide-small">Preferências</span></summary>'+
+ '<div class="prefs-panel">'+
+ '<label class="theme-label" for="theme-control">Aparência</label><select id="theme-control"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select>'+
+ (perfil?'<button type="button" class="btn btn-outline btn-compact prefs-toggle" data-action="toggle-layout" aria-pressed="'+(state.navMode==="tabs")+'">'+icon("menu",17)+' Navegação em abas</button>':"")+
+ (perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+
+ '</div></details>'+
  '<span class="usp-brand"><img class="logo-light" src="/assets/usp-preto.svg" alt="Universidade de São Paulo"><img class="logo-dark" src="/assets/usp-branco.svg" alt="Universidade de São Paulo"></span></div></header>'+
  '<div class="institution-bar" aria-hidden="true"></div>'+
  '<main id="main-content" class="content" tabindex="-1">'+
  '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL")+'</div><h1>'+(perfil&&state.view===perfil.inicial?esc(perfil.titulo):esc(m.title))+'</h1><p>'+esc(m.subtitle)+'</p></div><span class="beta-label">PRÉVIA VISUAL</span></div>'+
  '<div class="content-body">'+body+'</div></main>'+
- '<footer class="footer">GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
+ '<footer class="footer">GRADIP · Prévia visual · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
  (state.modal?renderModal(state.modal):"")+
  '<div id="toast" role="status" aria-live="polite" aria-atomic="true" class="toast" data-empty="true"></div>';
 }
@@ -77,12 +83,34 @@ function renderHome(){
  '</div>'+note("<strong>Perfis simulados.</strong> A escolha não é login nem controle de acesso. Na versão funcional, as permissões serão conferidas no backend.");
 }
 function renderRequests(){
- return metrics([["Formulários na prévia","05","Sem envio de solicitações"],["Atendimento","Simulado","Nenhuma solicitação real"],["Navegação","Centralizada","Componentes reutilizados"]])+
- panel("Formulários para estudantes","Escolha um procedimento para visualizar o formulário.",modulesGrid(formIds))+
+ return panel("Formulários para estudantes","Escolha o pedido que você quer fazer.",modulesGrid(formIds))+
+ panel("Como funciona um pedido","",'<ol class="how-steps">'+
+  '<li><strong>Escolha o formulário</strong><span>Cada pedido tem o seu formulário, com orientações no início.</span></li>'+
+  '<li><strong>Preencha os campos</strong><span>Os campos marcados com * são obrigatórios. Tenha em mãos seu número USP.</span></li>'+
+  '<li><strong>Revise e envie</strong><span>No sistema oficial, o recibo chega ao seu e-mail USP. Nesta prévia, nada é enviado.</span></li>'+
+ '</ol>')+
  panel("Consultas acadêmicas","Grade horária em formato web, com visualização semanal e agenda responsiva.",modulesGrid(["grade-aluno"]))+
  note("Os prazos, regras e disponibilidade dos formulários reais não são reproduzidos nesta demonstração.","warning");
 }
 const renderField=renderDemoField;
+// Lista o que o estudante precisa ter em mãos, derivada dos campos do próprio
+// formulário: obrigatórios (*), anexos e declarações de ciência.
+function renderNeeds(m){
+ const fields=(m.sections||[]).flatMap(s=>s.fields||[]);
+ const clean=l=>String(l).replace(/\s*\*\s*$/,"");
+ const required=[...new Set(fields.filter(f=>f.type!=="checkbox"&&f.type!=="file"&&String(f.label).includes("*")).map(f=>clean(f.label)))];
+ const files=[...new Set(fields.filter(f=>f.type==="file").map(f=>clean(f.label)))];
+ const declarations=fields.filter(f=>f.type==="checkbox"&&String(f.label).includes("*")).length;
+ const repeat=(m.sections||[]).some(s=>s.repeatable);
+ const items=[
+  ...required.map(l=>'<li>'+esc(l)+'</li>'),
+  ...(repeat?['<li>Código e turma de cada disciplina</li>']:[]),
+  ...files.map(l=>'<li>'+esc(l)+' (arquivo)</li>'),
+  ...(declarations?['<li>'+(declarations===1?"1 declaração de ciência":declarations+" declarações de ciência")+'</li>']:[])
+ ];
+ if(!items.length)return "";
+ return '<div class="panel context-card"><h3>O que você vai precisar</h3><ul class="needs-list">'+items.join("")+'</ul></div>';
+}
 function renderForm(m){
  return '<div class="form-layout"><div class="form-main">'+
  note("<strong>Formulário demonstrativo.</strong> Campos inspirados no sistema original. Não use para pedidos reais.","warning")+
@@ -93,10 +121,10 @@ function renderForm(m){
  (s.repeatable?'<div class="repeatable-controls" data-repeat-target="'+m.id+'"><div class="repeatable-rows" id="repeat-rows-'+m.id+'"></div>'+button(icon("plus",17)+" Adicionar disciplina","add-discipline","secondary",'data-target="'+m.id+'"')+'</div>':"")+
  '</section>').join("")+
  '<div class="form-footer">'+button("Limpar prévia","reset-form","secondary")+button(icon("check",17)+" Simular envio","demo-submit","primary")+'</div></form></div>'+
- '<aside class="context-sidebar"><div class="panel context-card"><h3>Sobre esta prévia</h3><p>As etapas e os principais campos foram adaptados do formulário existente. O fluxo de validação e o envio verdadeiro continuam exclusivamente no sistema legado.</p><button type="button" class="text-action" data-action="open-help">'+icon("circle-help",16)+' Ajuda contextual</button></div><div class="panel context-card"><h3>Componentes compartilhados</h3><p>Inputs, selects, declaração de ciência, upload ilustrativo, avisos, botões e ajuda usam a mesma folha de estilos em todos os módulos.</p></div></aside></div>';
+ '<aside class="context-sidebar"><div class="panel context-card"><h3>Sobre esta prévia</h3><p>Os campos seguem o formulário oficial. Para fazer um pedido de verdade, use o sistema atual do Serviço de Graduação.</p><button type="button" class="text-action" data-action="open-help">'+icon("circle-help",16)+' Ajuda contextual</button></div>'+renderNeeds(m)+'</aside></div>';
 }
 function renderPeople(){
- const rows=pessoasDemo.map(p=>'<tr data-filter-item data-filter-vinculo="'+esc(p.vinculo)+'" data-searchable="'+esc([p.nome,p.usp,p.vinculo,p.email].join(" "))+'"><td><button class="text-action" type="button" data-action="person" data-id="'+esc(p.id)+'">'+esc(p.nome)+'</button><small class="muted-block">'+esc(p.email)+'</small></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.vinculo)+'</td><td>'+esc(p.ingresso)+'</td><td>'+tag(p.situacao)+'</td><td><button class="btn btn-outline btn-compact" type="button" data-action="person" data-id="'+esc(p.id)+'">Ficha de '+esc(p.nome)+'</button></td></tr>').join("");
+ const rows=pessoasDemo.map(p=>'<tr data-filter-item data-filter-vinculo="'+esc(p.vinculo)+'" data-searchable="'+esc([p.nome,p.usp,p.vinculo,p.email].join(" "))+'"><td><button class="text-action" type="button" data-action="person" data-id="'+esc(p.id)+'">'+esc(p.nome)+'</button><small class="muted-block">'+esc(p.email)+'</small></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.vinculo)+'</td><td>'+esc(p.ingresso)+'</td><td>'+tag(p.situacao)+'</td><td><button class="btn btn-outline btn-compact" type="button" data-action="person" data-id="'+esc(p.id)+'" aria-label="Abrir ficha de '+esc(p.nome)+'">Abrir ficha</button></td></tr>').join("");
  return panel("Comunidade IPUSP","Pesquisa unificada de pessoas, alunos, docentes e servidores.",
  '<div class="filter-scope" data-filter-scope>'+
  '<div class="filters"><label class="field"><span>Buscar pessoa</span><input data-filter-text type="search" placeholder="Nome, nº USP ou vínculo..."></label>'+
@@ -129,7 +157,7 @@ function renderManager(m,state){
 function renderDiplomas(state){
  const tabs=[{id:"dados",label:"1. Dados Pessoais"},{id:"historico",label:"2. Histórico Escolar"},{id:"colacao",label:"3. Colação de Grau"},{id:"emissao",label:"4. Emissão de Diploma"}];
  const tab=tabs.some(t=>t.id===state.tab)?state.tab:"dados";
- const rows=pessoasDemo.filter(p=>["Aluna","Egresso"].includes(p.vinculo)).map(p=>'<tr><td><button type="button" class="text-action" data-action="person" data-id="'+esc(p.id)+'">'+esc(p.nome)+'</button></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.situacao)+'</td><td>'+button("Abrir ficha","person","secondary",'data-id="'+esc(p.id)+'"')+'</td></tr>').join("");
+ const rows=pessoasDemo.filter(p=>["Aluna","Egresso"].includes(p.vinculo)).map(p=>'<tr><td><button type="button" class="text-action" data-action="person" data-id="'+esc(p.id)+'">'+esc(p.nome)+'</button></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.situacao)+'</td><td>'+button("Abrir ficha","person","secondary",'data-id="'+esc(p.id)+'" aria-label="Abrir ficha de '+esc(p.nome)+'"')+'</td></tr>').join("");
  let detail="";
  if(tab==="dados")detail='<h3>Dados do aluno (demonstração)</h3><div class="field-grid">'+[
  {label:"Nome completo",type:"text"},{label:"Nº USP",type:"text"},{label:"Gênero (concordância)",type:"select",options:["Feminino","Masculino","Outro"]},{label:"E-mail",type:"email"},{label:"Nº RG",type:"text"},{label:"Habilitações",type:"select",options:["Formação de Psicólogo(a)","Bacharelado","Licenciatura"]}
@@ -160,7 +188,7 @@ function renderCurriculum(state){
  if(tab==="importacoes")body=note("Prévia da área de importação. Leitores CSV/PDF, parser e validações permanecem no Apps Script.")+button("Selecionar arquivo fictício","demo","secondary");
  if(tab==="preparacao")body='<div class="stepper"><span>1. Estrutura curricular</span><span>2. Disciplinas para outros cursos</span><span>3. Lista para a grade horária</span><span>4. Prévia da grade horária</span></div>'+note("A preparação e as auditorias não são executadas neste protótipo.")+button("Prévia da Grade Horária","navigate","secondary",'data-target-view="grade"');
  if(tab==="auditoria")body=note("A auditoria da grade poderá continuar como rotina assíncrona no Apps Script. Esta tela é apenas visual.")+button("Simular auditoria","demo","secondary");
- return renderTabs(tabs,tab,"estrutura",panel("Consulta e preparação curricular","Consultas e etapas compartilhando o mesmo layout da plataforma.",body));
+ return renderTabs(tabs,tab,"estrutura",panel("Consulta e preparação curricular","Consulte disciplinas e acompanhe as etapas de preparação da grade.",body));
 }
 function renderGrade(state){return renderGradePreview(state);}
 function renderServers(){
@@ -169,7 +197,7 @@ function renderServers(){
   const m=byId[id];
   return '<a class="module-tile" data-filter-item data-searchable="'+esc([m.title,m.short,m.subtitle].join(" "))+'" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">Explorar '+icon("arrow-right",16)+'</span></a>';
  }).join("");
- return panel("Sistemas do Serviço de Graduação","Portal de gerenciadores com navegação centralizada.",
+ return panel("Sistemas do Serviço de Graduação","Escolha o gerenciador da atividade que você vai realizar.",
   '<div class="filter-scope" data-filter-scope>'+
   '<div class="filters"><label class="field"><span>Buscar sistema</span><input data-filter-text type="search" placeholder="Nome ou atividade do gerenciador"></label></div>'+
   '<p class="filter-status" role="status" aria-live="polite" data-filter-count>'+ids.length+' de '+ids.length+' resultado(s) demonstrativo(s)</p>'+

@@ -80,7 +80,8 @@ test("P3: Pessoas têm faceta real, cinco itens e ação identificável",()=>{
  assert.match(html,/data-filter-facet="vinculo"/);
  assert.match(html,/data-filter-vinculo="Docente"/);
  assert.equal((html.match(/data-filter-item/g)||[]).length,5);
- assert.match(html,/Ficha de Ana Exemplo/);
+ // P6: rótulo visível curto ("Abrir ficha"); nome acessível inclui a pessoa e contém o rótulo visível.
+ assert.match(html,/aria-label="Abrir ficha de Ana Exemplo">Abrir ficha<\/button>/);
 });
 test("P3: gerenciadores filtram sem linha fabricada na aba concluídos",()=>{
  const html=renderPage(state("gerenciador-trancamento","concluidos"));

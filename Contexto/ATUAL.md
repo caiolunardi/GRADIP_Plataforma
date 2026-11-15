@@ -1,5 +1,10 @@
 # Estado atual — GRADIP Plataforma
 
+## P6 — conteúdo e hierarquia em PR rascunho (15/11/2026, São Paulo)
+
+Branch `feat/p6-conteudo-hierarquia-20261115`, PR em rascunho, **sem merge e sem deploy**. Revisão da V3 contra a LUX: telas falando do protótipo em vez da tarefa, cabeçalho carregado e títulos concorrentes. Mudanças só de apresentação e texto, descritas em `docs/frontend-p6/README.md`. Gate desta rodada: Node, três builds e a bateria Playwright/axe (agora 290 casos, com 4 novos `@p6`), executados em contêiner Linux com Chromium local; o resultado fica na descrição do PR. Próximo passo combinado com o responsável: PR B de consolidação da cascata CSS (CFUX-036), sem mudança visual. Workers Cloudflare intocados.
+
+
 ## P4 — CONCLUÍDA E INTEGRADA À MAIN (13/11/2026 23h08, São Paulo)
 
 **Estado real confirmado no GitHub:** PR [#9](https://github.com/caiolunardi/GRADIP_Plataforma/pull/9) foi integrado com método **merge** e histórico preservado. Commit Git `32edc2eac8bf694c66e8229514f9e2ee7d3dadc7` (14/11/2026 02:08:12 UTC), após autorização explícita do responsável. A branch `main` recebeu integralmente o PR e seu histórico; o diff do código P4 contra `main` está zerado. Este fechamento posterior é **apenas documental**, sem alterar o código/testes auditados.

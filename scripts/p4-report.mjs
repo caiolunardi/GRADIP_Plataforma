@@ -34,6 +34,7 @@ if(data){
  const smoke=rows.filter(r=>/^P4-S\d+/.test(r.title));
  const perf=rows.filter(r=>/^P4-P\d+/.test(r.title));
  const fix=rows.filter(r=>/^P4-F\d+/.test(r.title));
+ const p6=rows.filter(r=>/^P6-J\d+/.test(r.title));
  const tally=status=>rows.filter(r=>r.status===status).length;
  const failed=rows.filter(r=>r.status!=="passed");
  const lines=[
@@ -52,7 +53,8 @@ if(data){
  "| Jornadas sintéticas | "+smoke.length+" | >= 13 |",
  "| Benchmark DOM sintético | "+perf.length+" | 1 |",
  "| Regressões direcionadas P4-F01–F06 | "+fix.length+" | 6 |",
- "| Total | "+rows.length+" | 286 |",
+ "| Conteúdo e hierarquia P6-J01–J03 | "+p6.length+" | 4 |",
+ "| Total | "+rows.length+" | 290 |",
  "",
  "## Resultados",
  "",
@@ -77,7 +79,7 @@ if(data){
  "",
  "## Parecer automático",
  "",
- matrix.length===266&&smoke.length===13&&perf.length===1&&fix.length===6&&failed.length===0&&rows.length===286?
+ matrix.length===266&&smoke.length===13&&perf.length===1&&fix.length===6&&p6.length===4&&failed.length===0&&rows.length===290?
  "**BATERIA AUTOMÁTICA CONCLUÍDA SEM FALHAS NO ARQUIVO LOCAL**. Não equivale a homologação P4 integral.":
  "**BATERIA INCOMPLETA OU COM FALHAS. Não homologar P4; analisar anexos/screenshot locais e corrigir em PR.**",
  ""

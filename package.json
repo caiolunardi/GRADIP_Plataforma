@@ -23,7 +23,8 @@
     "test:p4:perf": "playwright test -c playwright.p4.config.mjs --grep @perf",
     "test:p4:all": "playwright test -c playwright.p4.config.mjs",
     "test:p4:report": "node scripts/p4-report.mjs",
-    "test:p4:fix": "playwright test -c playwright.p4.config.mjs --grep @fix"
+    "test:p4:fix": "playwright test -c playwright.p4.config.mjs --grep @fix",
+    "test:p6": "playwright test -c playwright.p4.config.mjs --grep @p6"
   },
   "devDependencies": {
     "vite": "^7.1.0",
