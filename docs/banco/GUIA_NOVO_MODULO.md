@@ -82,7 +82,7 @@ O que nunca pode ser violado fica no DDL (CHECK, chave, índice único); o que �
 |---|---|
 | um por regra, com o ID no nome | sempre |
 | recusa sem perfil, por operação | toda operação que exige PERFIL |
-| autorização perdida entre a checagem prévia e a escrita (atribuição revogada, conta bloqueada, sessão encerrada) é recusada dentro do batch, sem efeito (ACE-R09, como no cenário C12) | toda ALTERACAO |
+| autorização perdida entre a checagem prévia e a escrita (atribuição revogada, conta bloqueada, sessão encerrada) é recusada dentro do batch, sem efeito (ACE-R09, como no cenário C12); o mesmo quando a atribuição vence ou a sessão expira entre as duas, comparadas com o instante da decisão, do relógio do banco, inclusive no instante exato (como no cenário C13) | toda ALTERACAO |
 | evento de auditoria gravado | toda operação com `le_dado_restrito = 1` e toda ALTERACAO |
 | versão superada vira CONFLITO | todo registro que duas pessoas podem editar (princípio P8) |
 | repetição não reaplica | toda operação de envio (`chave_envio`) e toda ALTERACAO (`execucao_id`) |

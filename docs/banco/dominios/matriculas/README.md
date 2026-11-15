@@ -51,7 +51,7 @@ Depois do envio, a proposta só tem as leituras da equipe (`TRP.PEDIDOS.LISTAR`,
 
 O aluno informa o ano de ingresso (de 2000 ao ano atual, TRT-R04), o e-mail para contato (obrigatório, até 200 caracteres, TRT-R08), a justificativa (opcional, N3, até 4.000 caracteres) e responde SIM à pergunta de ciência e confirmação, sem a qual o pedido não existe (TRT-R05, CHECK em `trt_pedidos`). A página reproduz as regras da Resolução CoG 3761/1990 e alterações, com a versão do texto aceita no pedido (TRT-R06; o texto normativo não foi conferido nesta rodada).
 
-**Pedido pendente.** Se a mesma conta já tem um pedido de trancamento total pendente, o envio é recusado com a indicação de pedido pendente, e a página pede a confirmação explícita; com ela, o pedido entra com `ciente_pedido_pendente = 1` (TRT-R01). O legado confere de novo dentro da trava, porque outro envio pode ter acontecido depois de a página abrir; na plataforma, a condição vai na primeira instrução do batch, que o D1 executa um de cada vez ([INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md), seção 4).
+**Pedido pendente.** Se a mesma conta já tem um pedido de trancamento total pendente, o envio é recusado com a indicação de pedido pendente, e a página pede a confirmação explícita; com ela, o pedido entra com `ciente_pedido_pendente = 1` (TRT-R01). O legado confere de novo dentro da trava, porque outro envio pode ter acontecido depois de a página abrir; na plataforma, a condição vai na guarda do batch, que o D1 executa um de cada vez ([INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md), seção 4).
 
 **Recibo.** Vai ao e-mail do login, com cópia para o e-mail de contato quando for outro endereço (TRT-R09, papel CC em `int_mensagem_destinatarios`).
 
@@ -102,7 +102,7 @@ Os perfis da exclusão são propostos, porque o gerenciador do legado não está
 
 - **Envio.** Supertipo, subtipo, itens, textos, linha do tempo, auditoria, recibo e tarefa num batch só; a chave de envio devolve o mesmo pedido (SOL-R03).
 - **Conclusão de item (exclusão).** No mesmo batch: o item, com a versão lida; e, se não sobrou item pendente, o pedido, com o evento e a versão do pedido. As duas condições ficam nas instruções do batch, então duas conclusões simultâneas dos dois últimos itens não deixam o pedido pendente nem o concluem duas vezes: o D1 executa uma depois da outra, e a segunda encontra o primeiro item já concluído. Um item já concluído devolve `ITEM_JA_CONCLUIDO`.
-- **Trancamento total.** A confirmação de pedido pendente é conferida na primeira instrução do batch (TRT-R01). Concluir e reabrir levam a versão do pedido; versão superada vira CONFLITO (TRT-R03). O aviso não é reenviado sozinho: um envio incerto só é repetido por decisão da equipe (INT-R05).
+- **Trancamento total.** A confirmação de pedido pendente é conferida na guarda do batch (TRT-R01; [INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md), seção 3). Concluir e reabrir levam a versão do pedido; versão superada vira CONFLITO (TRT-R03). O aviso não é reenviado sozinho: um envio incerto só é repetido por decisão da equipe (INT-R05).
 
 ## 7. Integrações e falhas
 

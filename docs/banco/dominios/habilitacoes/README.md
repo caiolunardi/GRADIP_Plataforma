@@ -28,7 +28,7 @@ DDL: [23_hab.sql](../../ddl/proposta/23_hab.sql); migration futura `0023_hab_abe
 
 **Envio.** Segue o núcleo ([solicitações](../solicitacoes/README.md), seção 3.1), dentro da janela do serviço do módulo (INS-R06; no legado, a linha "Pedido de Abertura de Habilitação" da PERIODOS). O aluno declara ciência das normas e prazos, informa o ano de ingresso, se realizou trancamento total de matrícula em algum semestre, as observações (texto N3, até 2.000 caracteres, como no legado, SOL-R09) e escolhe uma ou as duas habilitações oferecidas. O catálogo da proposta aceita o pedido de quem ainda não tem cadastro confirmado, como o formulário do legado; confirmar isso é a DP-06.
 
-**Pedido repetido.** Se a mesma conta já tem um pedido pendente para alguma das habilitações escolhidas, o envio é recusado com a indicação de pedido pendente, e a página pede confirmação; pedido pendente de outra habilitação não pede nada (HAB-R03). O legado confere de novo dentro da trava; na plataforma, a condição vai na primeira instrução do batch ([INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md), seção 4).
+**Pedido repetido.** Se a mesma conta já tem um pedido pendente para alguma das habilitações escolhidas, o envio é recusado com a indicação de pedido pendente, e a página pede confirmação; pedido pendente de outra habilitação não pede nada (HAB-R03). O legado confere de novo dentro da trava; na plataforma, a condição vai na guarda do batch ([INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md), seção 4).
 
 **Recibo.** "Não responder", ao e-mail do login (INT-R02). O do legado repete as observações; a proposta recomenda não repetir (DP-28).
 
@@ -64,7 +64,7 @@ Os dois perfis são os da aba GERENCIADOR_HABILITACOES do legado, migrados pela 
 
 ## 6. Transações, idempotência e concorrência
 
-- **Envio.** Supertipo, subtipo, habilitações, texto, linha do tempo, auditoria, recibo e tarefa num batch; a chave de envio devolve o mesmo pedido (SOL-R03). A conferência de pedido repetido está na primeira instrução (HAB-R03).
+- **Envio.** Supertipo, subtipo, habilitações, texto, linha do tempo, auditoria, recibo e tarefa num batch; a chave de envio devolve o mesmo pedido (SOL-R03). A conferência de pedido repetido está na guarda do batch (HAB-R03; [INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md), seção 3).
 - **No legado, o formulário grava fora da trava do gerenciador**, porque são projetos diferentes, e a trava também não protege contra edição manual da planilha. Na plataforma, toda gravação passa pelo Worker, e o D1 executa um batch de cada vez.
 - **Concluir, reabrir e anotar** levam a versão do pedido; versão superada vira CONFLITO, como no contrato de versão do legado.
 - **Aviso.** A mensagem e a tarefa nascem no batch da operação; envio incerto só é repetido por decisão da equipe (INT-R05).

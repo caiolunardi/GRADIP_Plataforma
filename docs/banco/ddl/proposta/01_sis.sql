@@ -33,17 +33,18 @@ CREATE TABLE sis_modulos (
 -- @tabela sis_execucoes_em_curso
 -- @dominio Transversal — Sistema
 -- @modulo sis
--- @finalidade Marca da unidade de trabalho em curso. A primeira instrução do batch insere a marca só se a pré-condição vale e se a execução ainda não aconteceu; as demais instruções só agem se a marca existe; a última a apaga. Fora de um batch a tabela fica vazia. Sem ela, repetir uma execução já concluída (mesmo execucao_id) reaplicaria as instruções guardadas (INTEGRIDADE_E_CONCORRENCIA.md, seção 3).
+-- @finalidade Marca da unidade de trabalho em curso. A primeira instrução do batch insere a marca com o instante da decisão, lido do relógio do banco; a segunda (a guarda) a admite só se a autorização, a pré-condição de negócio e a execução nova valem nesse instante, no estado da transação; as escritas só agem com a marca admitida; a última instrução a apaga. Fora de um batch a tabela fica vazia. Sem ela, repetir uma execução já concluída (mesmo execucao_id) reaplicaria as instruções guardadas, e a classificação de uma recusa não teria o instante da decisão (INTEGRIDADE_E_CONCORRENCIA.md, seção 3).
 -- @classe N1
 -- @retencao Nenhuma: a linha só existe dentro do batch.
 -- @origem Novo. No legado, a trava do LockService e a releitura antes de gravar fazem esse papel.
 -- @consumidores Todas as operações de alteração do Worker.
--- @alteracao Inclusão na primeira instrução do batch.
--- @exclusao Pela última instrução do mesmo batch. Marca que sobrar indica batch interrompido sem desfazer e é alerta do portão G-D1-01.
+-- @alteracao Inclusão na primeira instrução do batch; admissão pela guarda, na segunda.
+-- @exclusao Pela última instrução do mesmo batch, admitida ou não; se uma instrução falha, o rollback a desfaz. Marca que sobrar indica batch interrompido sem desfazer e é alerta do portão G-D1-01.
 CREATE TABLE sis_execucoes_em_curso (
   execucao_id TEXT NOT NULL PRIMARY KEY CHECK (length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*'), -- N1 | UUID da execução, o mesmo gravado em aud_eventos.
   operacao_codigo TEXT NOT NULL CHECK (length(operacao_codigo) BETWEEN 5 AND 80), -- N0 | Operação em curso (diagnóstico de marca que sobrar).
-  iniciada_em TEXT NOT NULL CHECK (iniciada_em GLOB '????-??-??T??:??:??.???Z') -- N1 | Instante (UTC).
+  iniciada_em TEXT NOT NULL CHECK (iniciada_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Instante da decisão (UTC, milissegundos), lido do relógio do banco pela primeira instrução do batch; a guarda, a classificação e as datas que o batch grava usam este valor.
+  admitida INTEGER NOT NULL DEFAULT 0 CHECK (admitida IN (0, 1)) -- N0 | 1 quando a guarda admitiu a escrita no instante da decisão; as instruções de escrita só agem com 1.
 );
 
 -- @tabela sis_migracoes_registro

@@ -138,13 +138,13 @@ Futura migration: `0001_sis_registro.sql`. Linhas de referência semeadas: sis_m
 |---|---|
 | Domínio | Transversal — Sistema |
 | Módulo | sis |
-| Finalidade | Marca da unidade de trabalho em curso. A primeira instrução do batch insere a marca só se a pré-condição vale e se a execução ainda não aconteceu; as demais instruções só agem se a marca existe; a última a apaga. Fora de um batch a tabela fica vazia. Sem ela, repetir uma execução já concluída (mesmo execucao_id) reaplicaria as instruções guardadas (INTEGRIDADE_E_CONCORRENCIA.md, seção 3). |
+| Finalidade | Marca da unidade de trabalho em curso. A primeira instrução do batch insere a marca com o instante da decisão, lido do relógio do banco; a segunda (a guarda) a admite só se a autorização, a pré-condição de negócio e a execução nova valem nesse instante, no estado da transação; as escritas só agem com a marca admitida; a última instrução a apaga. Fora de um batch a tabela fica vazia. Sem ela, repetir uma execução já concluída (mesmo execucao_id) reaplicaria as instruções guardadas, e a classificação de uma recusa não teria o instante da decisão (INTEGRIDADE_E_CONCORRENCIA.md, seção 3). |
 | Classe | N1 |
 | Retenção | Nenhuma: a linha só existe dentro do batch. |
 | Origem | Novo. No legado, a trava do LockService e a releitura antes de gravar fazem esse papel. |
 | Consumidores | Todas as operações de alteração do Worker. |
-| Atualização | Inclusão na primeira instrução do batch. |
-| Exclusão | Pela última instrução do mesmo batch. Marca que sobrar indica batch interrompido sem desfazer e é alerta do portão G-D1-01. |
+| Atualização | Inclusão na primeira instrução do batch; admissão pela guarda, na segunda. |
+| Exclusão | Pela última instrução do mesmo batch, admitida ou não; se uma instrução falha, o rollback a desfaz. Marca que sobrar indica batch interrompido sem desfazer e é alerta do portão G-D1-01. |
 | Migration | 0001_sis_registro.sql (proposta) |
 | Referenciada por | — |
 
@@ -152,13 +152,15 @@ Futura migration: `0001_sis_registro.sql`. Linhas de referência semeadas: sis_m
 |---|---|---|---|---|---|---|
 | `execucao_id` | TEXT | não |  | PK; única | N1 | UUID da execução, o mesmo gravado em aud_eventos. |
 | `operacao_codigo` | TEXT | não |  |  | N0 | Operação em curso (diagnóstico de marca que sobrar). |
-| `iniciada_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+| `iniciada_em` | TEXT | não |  |  | N1 | Instante da decisão (UTC, milissegundos), lido do relógio do banco pela primeira instrução do batch; a guarda, a classificação e as datas que o batch grava usam este valor. |
+| `admitida` | INTEGER | não | 0 |  | N0 | 1 quando a guarda admitiu a escrita no instante da decisão; as instruções de escrita só agem com 1. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
 - `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*'`
 - `operacao_codigo`: `length(operacao_codigo) BETWEEN 5 AND 80`
 - `iniciada_em`: `iniciada_em GLOB '????-??-??T??:??:??.???Z'`
+- `admitida`: `admitida IN (0, 1)`
 
 ### sis_migracoes_registro
 

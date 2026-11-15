@@ -11,7 +11,7 @@ Um ADR registra uma escolha que afeta a evolução futura do banco, com os nove 
 | [ADR-B001](ADR-B001-monolito-modular-escritor-unico.md) | Monólito modular, um Worker como único escritor e um banco por ambiente | PROPOSTO |
 | [ADR-B002](ADR-B002-modelo-hibrido-de-solicitacoes.md) | Supertipo comum para pedidos de pessoas, tabelas próprias para processos internos, sem motor de workflow | PROPOSTO |
 | [ADR-B003](ADR-B003-chaves-e-referencias.md) | UUID em texto como chave das entidades, IDs estáveis na migração e referências polimórficas só em seis colunas | PROPOSTO |
-| [ADR-B004](ADR-B004-unidade-de-trabalho-em-um-batch.md) | Toda alteração num único batch, com marca de execução e pré-condição em SQL | PROPOSTO |
+| [ADR-B004](ADR-B004-unidade-de-trabalho-em-um-batch.md) | Toda alteração num único batch, com marca de execução, autorização e pré-condição em SQL | PROPOSTO |
 | [ADR-B005](ADR-B005-auditoria-so-acrescimo-e-selo.md) | Auditoria no mesmo batch, só de acréscimo, separada da linha do tempo, com selo e âncora | PROPOSTO |
 | [ADR-B006](ADR-B006-google-por-adaptador-e-fila.md) | O Google é alcançado só por um adaptador Apps Script que busca tarefas numa fila | PROPOSTO |
 | [ADR-B007](ADR-B007-ddl-anotado-como-fonte.md) | O DDL anotado é a fonte; dicionário e diagramas são gerados e conferidos por ferramenta | PROPOSTO |

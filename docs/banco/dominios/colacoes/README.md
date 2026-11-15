@@ -121,7 +121,7 @@ O acesso ao Gerenciador de Diplomas inclui a leitura dos pedidos de colação, p
 ## 6. Transações, idempotência e concorrência
 
 - **Envio.** Um batch: marca, auditoria, contador e protocolo, supertipo, subtipo, versão, habilitações, documentos, textos, linha do tempo, recibo e tarefas. A chave de repetição é a chave de envio (SOL-R03), e cada versão tem a sua (`col_versoes.chave_envio`).
-- **Correção.** A instrução 1 do batch exige o pedido ativo da conta, a janela aberta e a marca de conferência vazia; a versão do conteúdo sobe uma vez por execução. Correção repetida pela rede devolve a versão já criada.
+- **Correção.** A guarda do batch exige o pedido ativo da conta, a janela aberta e a marca de conferência vazia; a versão do conteúdo sobe uma vez por execução. Correção repetida pela rede devolve a versão já criada.
 - **Marca de conferência.** Escrita por `dip` no batch da etapa, com `WHERE conferencia_iniciada_em IS NULL`: gravar a etapa de novo não muda a marca.
 - **Encaminhamento.** Unidade de trabalho de `dip`, com chave própria; na reação, a chave é calculada da execução do fato, então repetir a reação não encaminha duas vezes ([INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md), seção 3.1).
 

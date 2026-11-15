@@ -212,7 +212,7 @@ const ATRIB_TRT = uuid(31); const ATRIB_GH = uuid(32);
 const DISC = 'disc_' + uuid(41); const DISC_PSC = 'disc_' + uuid(43);
 const S_ALUNO = uuid(51); const S_EQUIPE = uuid(52);
 
-function dadosFicticios(db) {
+function dadosFicticios(db, { relogioControlado = true } = {}) {
   db.exec(`
     INSERT INTO ins_periodos_letivos (id, ano, semestre, criado_em) VALUES ('20271', 2027, 1, '${AGORA}');
     INSERT INTO pes_pessoas (id, nome, nome_normalizado, origem, criada_em, atualizada_em) VALUES
@@ -235,7 +235,21 @@ function dadosFicticios(db) {
     INSERT INTO ec_disciplinas (id, codigo, nome, universo, situacao, criada_em, atualizada_em) VALUES
       ('${DISC}', 'PSA9901', 'Disciplina Ficticia', 'IP', 'ATIVA', '${AGORA}', '${AGORA}');
   `);
+  if (relogioControlado) relogioDeTeste(db);
 }
+// Relógio controlado, só no banco de teste. A instrução 1 da unidade de
+// trabalho lê o relógio do banco ('now'), como em produção; este gatilho
+// troca o instante que ela gravou na marca pelo de teste_relogio, para o
+// cenário fixar a hora da decisão. Nada mais do batch lê hora: a guarda,
+// a classificação e as escritas leem o instante da marca. O cenário C13g
+// roda sem o gatilho, com o relógio real do SQLite.
+function relogioDeTeste(db) {
+  db.exec(`CREATE TABLE teste_relogio (agora TEXT NOT NULL);
+    INSERT INTO teste_relogio (agora) VALUES ('${AGORA}');
+    CREATE TRIGGER teste_relogio_na_marca AFTER INSERT ON sis_execucoes_em_curso
+    BEGIN UPDATE sis_execucoes_em_curso SET iniciada_em = (SELECT agora FROM teste_relogio) WHERE execucao_id = NEW.execucao_id; END;`);
+}
+const acertarRelogio = (db, instante) => db.exec(`UPDATE teste_relogio SET agora = '${instante}'`);
 
 // Só os parâmetros que a instrução usa ($nome), conferidos antes do
 // BEGIN: parâmetro sem valor é erro da ferramenta, não batch recusado.
@@ -265,80 +279,99 @@ function emTransacao(db, instrucoes) {
 function espera(cond, texto, resultados) { resultados.push({ ok: !!cond, texto }); }
 function falha(db, sql) { try { db.exec(sql); return null; } catch (e) { return e.message; } }
 
-// Unidade de trabalho (INTEGRIDADE_E_CONCORRENCIA.md, seção 3). A marca
-// só entra se valem, no estado da transação, a autorização (A, ACE-R09),
-// a pré-condição de negócio (B) e a execução nova (C). A classificação
-// lê as mesmas condições, montadas da mesma lista, só para o Worker saber
-// depois por que a marca não entrou; ela não decide nenhuma instrução.
-const MARCA = 'EXISTS (SELECT 1 FROM sis_execucoes_em_curso WHERE execucao_id = $exec)';
+// Unidade de trabalho (INTEGRIDADE_E_CONCORRENCIA.md, seção 3).
+// Instrução 1: a marca entra com o instante da decisão, lido do relógio
+// do banco; é a única leitura de hora do batch. Instrução 2, a guarda: a
+// marca só é admitida se valem, nesse instante e no estado da transação,
+// a autorização (A, ACE-R09), a pré-condição de negócio (B) e a execução
+// nova (C). Instrução 3, a classificação: as mesmas condições, montadas da
+// mesma lista e com o mesmo instante, só para o Worker saber depois por
+// que a marca não foi admitida; ela não decide nenhuma instrução. As
+// escritas só agem com a marca admitida e gravam o mesmo instante.
+// No SQLite, 'now' é UTC, com milissegundos (%f), e tem o mesmo valor em
+// toda a instrução; o formato é o das datas do DDL. No D1, o portão
+// G-D1-01 confere o mesmo (PLANO_IMPLEMENTACAO.md, seção 4).
+const RELOGIO_DO_BANCO = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
+const INSTANTE = '(SELECT iniciada_em FROM sis_execucoes_em_curso WHERE execucao_id = $exec)';
+const MARCA = 'EXISTS (SELECT 1 FROM sis_execucoes_em_curso WHERE execucao_id = $exec AND admitida = 1)';
 const ATOR = '(SELECT pessoa_id FROM ace_identidades WHERE id = $conta)';
 const PERFIL_USADO = '(SELECT perfil_codigo FROM ace_atribuicoes WHERE id = $atribuicao)';
-const CONTA_ATIVA = ['conta_ativa', 'CONTA_BLOQUEADA', 'EXISTS (SELECT 1 FROM ace_identidades WHERE id = $conta AND bloqueada_em IS NULL)'];
-const SESSAO_ABERTA = ['sessao_aberta', 'SESSAO_INVALIDA', 'EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND identidade_id = $conta AND encerrada_em IS NULL AND expira_em > $agora)'];
-// [condição, motivo da recusa, SQL], na ordem em que o motivo é escolhido:
-// a causa (bloqueio, revogação, vigência) antes da sessão, porque revogar
-// e bloquear também encerram as sessões (ACE-R06).
+// [condição, motivo da recusa, SQL em função do instante t], na ordem em
+// que o motivo é escolhido: a causa (bloqueio, revogação, vigência) antes
+// da sessão, porque revogar e bloquear também encerram as sessões
+// (ACE-R06). Na guarda e na classificação, t é o instante da decisão; na
+// checagem prévia do Worker, a hora dele ($agora). Início inclusivo; fim
+// da atribuição e expiração da sessão exclusivos.
+const CONTA_ATIVA = ['conta_ativa', 'CONTA_BLOQUEADA', () => 'EXISTS (SELECT 1 FROM ace_identidades WHERE id = $conta AND bloqueada_em IS NULL)'];
+const SESSAO_ABERTA = ['sessao_aberta', 'SESSAO_INVALIDA', (t) => `EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND identidade_id = $conta AND encerrada_em IS NULL AND ${t} < expira_em)`];
 const autorizacaoPerfil = (operacao, escopo) => [
   CONTA_ATIVA,
-  ['atribuicao_da_conta', 'ATRIBUICAO_DE_OUTRA_CONTA', 'EXISTS (SELECT 1 FROM ace_atribuicoes AS a JOIN ace_identidades AS i ON i.id = $conta WHERE a.id = $atribuicao AND (a.pessoa_id = i.pessoa_id OR a.unidade_id = i.unidade_id))'],
-  ['atribuicao_nao_revogada', 'ATRIBUICAO_REVOGADA', 'EXISTS (SELECT 1 FROM ace_atribuicoes WHERE id = $atribuicao AND revogada_em IS NULL)'],
-  ['atribuicao_vigente', 'ATRIBUICAO_FORA_DA_VIGENCIA', 'EXISTS (SELECT 1 FROM ace_atribuicoes WHERE id = $atribuicao AND inicio_em <= $agora AND (fim_em IS NULL OR fim_em > $agora))'],
-  ['perfil_com_operacao', 'PERFIL_SEM_OPERACAO', `EXISTS (SELECT 1 FROM ace_atribuicoes AS a JOIN ace_perfis AS p ON p.modulo_codigo = a.modulo_codigo AND p.codigo = a.perfil_codigo AND p.ativo = 1 JOIN ace_perfil_operacoes AS po ON po.modulo_codigo = a.modulo_codigo AND po.perfil_codigo = a.perfil_codigo JOIN ace_operacoes AS o ON o.codigo = po.operacao_codigo AND o.ativa = 1 WHERE a.id = $atribuicao AND po.operacao_codigo = '${operacao}')`],
-  ...(escopo ? [['escopo', 'FORA_DO_ESCOPO', escopo]] : []),
+  ['atribuicao_da_conta', 'ATRIBUICAO_DE_OUTRA_CONTA', () => 'EXISTS (SELECT 1 FROM ace_atribuicoes AS a JOIN ace_identidades AS i ON i.id = $conta WHERE a.id = $atribuicao AND (a.pessoa_id = i.pessoa_id OR a.unidade_id = i.unidade_id))'],
+  ['atribuicao_nao_revogada', 'ATRIBUICAO_REVOGADA', () => 'EXISTS (SELECT 1 FROM ace_atribuicoes WHERE id = $atribuicao AND revogada_em IS NULL)'],
+  ['atribuicao_vigente', 'ATRIBUICAO_FORA_DA_VIGENCIA', (t) => `EXISTS (SELECT 1 FROM ace_atribuicoes WHERE id = $atribuicao AND inicio_em <= ${t} AND (fim_em IS NULL OR ${t} < fim_em))`],
+  ['perfil_com_operacao', 'PERFIL_SEM_OPERACAO', () => `EXISTS (SELECT 1 FROM ace_atribuicoes AS a JOIN ace_perfis AS p ON p.modulo_codigo = a.modulo_codigo AND p.codigo = a.perfil_codigo AND p.ativo = 1 JOIN ace_perfil_operacoes AS po ON po.modulo_codigo = a.modulo_codigo AND po.perfil_codigo = a.perfil_codigo JOIN ace_operacoes AS o ON o.codigo = po.operacao_codigo AND o.ativa = 1 WHERE a.id = $atribuicao AND po.operacao_codigo = '${operacao}')`],
+  ...(escopo ? [['escopo', 'FORA_DO_ESCOPO', () => escopo]] : []),
   SESSAO_ABERTA,
 ];
 const autorizacaoConta = (operacao, titular) => [
   CONTA_ATIVA,
-  ['operacao_ativa', 'OPERACAO_INATIVA', `EXISTS (SELECT 1 FROM ace_operacoes WHERE codigo = '${operacao}' AND ativa = 1)`],
-  ...(titular ? [['titular', 'FORA_DO_ESCOPO', titular]] : []),
+  ['operacao_ativa', 'OPERACAO_INATIVA', () => `EXISTS (SELECT 1 FROM ace_operacoes WHERE codigo = '${operacao}' AND ativa = 1)`],
+  ...(titular ? [['titular', 'FORA_DO_ESCOPO', () => titular]] : []),
   SESSAO_ABERTA,
 ];
 function unidadeDeTrabalho({ operacao, autorizacao, precondicao, entidade, p, escritas }) {
-  const guarda = [...autorizacao.map(([, , sql]) => sql), precondicao, 'NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec)'].join('\n        AND ');
-  const classificacao = `SELECT ${autorizacao.map(([nome, , sql]) => `${sql} AS ${nome}`).join(',\n        ')},
+  const condicoes = autorizacao.map(([nome, , sql]) => [nome, sql(INSTANTE)]);
+  const guarda = [...condicoes.map(([, sql]) => sql), precondicao, 'NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec)'].join('\n        AND ');
+  const classificacao = `SELECT m.admitida, m.iniciada_em AS instante,
+        ${condicoes.map(([nome, sql]) => `${sql} AS ${nome}`).join(',\n        ')},
         ${precondicao} AS precondicao,
         e.operacao_codigo AS anterior_operacao, e.resultado AS anterior_resultado, e.ator_identidade_id AS anterior_conta,
         json_extract(e.detalhe_json, '$.operacao') AS anterior_pedida
-      FROM (SELECT 1) AS uma_linha LEFT JOIN aud_eventos AS e ON e.execucao_id = $exec`;
+      FROM sis_execucoes_em_curso AS m LEFT JOIN aud_eventos AS e ON e.execucao_id = m.execucao_id
+      WHERE m.execucao_id = $exec`;
   return {
     operacao, autorizacao, entidade, p,
     instrucoes: [
-      [`INSERT INTO sis_execucoes_em_curso (execucao_id, operacao_codigo, iniciada_em)
-      SELECT $exec, '${operacao}', $agora
-      WHERE ${guarda}`, p],
+      [`INSERT INTO sis_execucoes_em_curso (execucao_id, operacao_codigo, iniciada_em) VALUES ($exec, '${operacao}', ${RELOGIO_DO_BANCO})`, p],
+      [`UPDATE sis_execucoes_em_curso SET admitida = 1
+      WHERE execucao_id = $exec
+        AND ${guarda}`, p],
       [classificacao, p],
       ...escritas.map((sql) => [sql, p]),
       ['DELETE FROM sis_execucoes_em_curso WHERE execucao_id = $exec', p],
     ],
   };
 }
-// O que o Worker responde, só com o resultado do batch (seção 3, tabela).
+// O que o Worker responde, só com o resultado do batch (seção 3, tabela):
+// a linha da classificação, que traz a admissão e o instante da decisão.
 function decidir(res, uw) {
   if (!res.ok) return { resposta: 'FALHA', motivo: res.erro };
-  if (res.mudancas[0] === 1) return { resposta: 'SUCESSO' };
   const c = res.leituras[0];
+  if (!c) return { resposta: 'FALHA', motivo: 'SEM_CLASSIFICACAO' };
+  const instante = c.instante;
+  if (c.admitida === 1) return { resposta: 'SUCESSO', instante };
   const falsas = uw.autorizacao.filter(([nome]) => c[nome] !== 1);
-  if (falsas.length) return { resposta: 'NEGADO', motivo: falsas[0][1], falsas: falsas.map(([nome]) => nome), chaveLivre: c.anterior_resultado === null };
+  if (falsas.length) return { resposta: 'NEGADO', motivo: falsas[0][1], falsas: falsas.map(([nome]) => nome), chaveLivre: c.anterior_resultado === null, instante };
   if (c.anterior_resultado !== null) {
     const mesmaConta = c.anterior_conta === (uw.p.conta ?? null);
     const mesmaOperacao = c.anterior_operacao === uw.operacao || (c.anterior_operacao === 'ACE.ACESSO.NEGAR' && c.anterior_pedida === uw.operacao);
-    return mesmaConta && mesmaOperacao ? { resposta: 'REPETICAO', registrado: c.anterior_resultado } : { resposta: 'RECUSADO', motivo: 'CHAVE_REAPROVEITADA' };
+    return mesmaConta && mesmaOperacao ? { resposta: 'REPETICAO', registrado: c.anterior_resultado, instante } : { resposta: 'RECUSADO', motivo: 'CHAVE_REAPROVEITADA', instante };
   }
-  if (c.precondicao !== 1) return { resposta: 'CONFLITO' };
-  return { resposta: 'FALHA', motivo: 'MARCA_NAO_ENTROU' };
+  if (c.precondicao !== 1) return { resposta: 'CONFLITO', instante };
+  return { resposta: 'FALHA', motivo: 'MARCA_NAO_ADMITIDA', instante };
 }
 function executar(db, uw) { const res = emTransacao(db, uw.instrucoes); return { ...res, decisao: decidir(res, uw) }; }
 // Recusa dentro da escrita: segundo batch, só o evento ACE.ACESSO.NEGAR,
-// sem dado pessoal além do ator. Se a chave já tem evento (repetição
-// depois da revogação), a recusa vai noutra chave e nada do que foi
-// registrado é devolvido.
+// sem dado pessoal além do ator, com o instante da decisão. Se a chave já
+// tem evento (repetição depois da revogação), a recusa vai noutra chave e
+// nada do que foi registrado é devolvido.
 function registrarRecusa(db, uw, decisao, outraChave) {
   const registro = decisao.chaveLivre ? uw.p.exec : outraChave;
   return emTransacao(db, [[`INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, motivo_codigo, ator_identidade_id, ator_pessoa_id, sessao_id, canal, entidade_tabela, entidade_id, detalhe_json)
-      SELECT $registro, $agora, 'ACE.ACESSO.NEGAR', 'NEGADO', $motivo, $conta, ${ATOR}, $sessao, 'API', $tabela, $entidade,
+      SELECT $registro, $instante, 'ACE.ACESSO.NEGAR', 'NEGADO', $motivo, $conta, ${ATOR}, $sessao, 'API', $tabela, $entidade,
              json_object('operacao', $operacao, 'execucao_pedida', $exec, 'condicoes_falsas', json($falsas))
       WHERE NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $registro)`,
-  { ...uw.p, registro, motivo: decisao.motivo, operacao: uw.operacao, tabela: uw.entidade[0], entidade: uw.entidade[1], falsas: JSON.stringify(decisao.falsas) }]]);
+  { ...uw.p, registro, instante: decisao.instante, motivo: decisao.motivo, operacao: uw.operacao, tabela: uw.entidade[0], entidade: uw.entidade[1], falsas: JSON.stringify(decisao.falsas) }]]);
 }
 
 // TRT.PEDIDO.CONCLUIR (PERFIL): o exemplo da seção 3.
@@ -346,14 +379,14 @@ function concluirPedido(exec, versao, { atribuicao = ATRIB_TRT, conta = I_EQUIPE
   return unidadeDeTrabalho({
     operacao: 'TRT.PEDIDO.CONCLUIR', autorizacao: autorizacaoPerfil('TRT.PEDIDO.CONCLUIR'), entidade: ['sol_solicitacoes', PEDIDO_TRT],
     precondicao: "EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id = $id AND tipo_codigo = 'TRT' AND versao = $versao AND estado_codigo = 'PENDENTE')",
-    p: { exec, agora: AGORA, conta, sessao, atribuicao, id: PEDIDO_TRT, versao },
+    p: { exec, conta, sessao, atribuicao, id: PEDIDO_TRT, versao },
     escritas: [
       `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, ator_identidade_id, ator_pessoa_id, perfil_codigo, sessao_id, canal, entidade_tabela, entidade_id)
-      SELECT $exec, $agora, 'TRT.PEDIDO.CONCLUIR', 'SUCESSO', $conta, ${ATOR}, ${PERFIL_USADO}, $sessao, 'API', 'sol_solicitacoes', $id WHERE ${MARCA}`,
-      `UPDATE sol_solicitacoes SET estado_codigo = 'CONCLUIDO', estado_alterado_em = $agora, encerrado_em = $agora, versao = versao + 1
+      SELECT $exec, ${INSTANTE}, 'TRT.PEDIDO.CONCLUIR', 'SUCESSO', $conta, ${ATOR}, ${PERFIL_USADO}, $sessao, 'API', 'sol_solicitacoes', $id WHERE ${MARCA}`,
+      `UPDATE sol_solicitacoes SET estado_codigo = 'CONCLUIDO', estado_alterado_em = ${INSTANTE}, encerrado_em = ${INSTANTE}, versao = versao + 1
       WHERE id = $id AND ${MARCA}`,
       `INSERT INTO sol_eventos (solicitacao_id, tipo_codigo, tipo_evento_codigo, ocorrido_em, estado_anterior_codigo, estado_novo_codigo, versao_solicitacao, ator_pessoa_id, execucao_id, visivel_titular)
-      SELECT $id, 'TRT', 'ESTADO_ALTERADO', $agora, 'PENDENTE', 'CONCLUIDO', $versao + 1, ${ATOR}, $exec, 1 WHERE ${MARCA}`,
+      SELECT $id, 'TRT', 'ESTADO_ALTERADO', ${INSTANTE}, 'PENDENTE', 'CONCLUIDO', $versao + 1, ${ATOR}, $exec, 1 WHERE ${MARCA}`,
       `INSERT INTO aud_alteracoes (evento_seq, tabela, registro_id, campo, operacao_registro, valor_anterior, valor_novo)
       SELECT seq, 'sol_solicitacoes', $id, 'estado_codigo', 'ALTERACAO', 'PENDENTE', 'CONCLUIDO' FROM aud_eventos WHERE execucao_id = $exec AND ${MARCA}`,
     ],
@@ -383,6 +416,26 @@ function concluirPedidoComoNaVersaoAuditada(execucao, versaoLida) {
   ];
 }
 
+// Controle do cenário C13h e nada mais: o molde da entrega a5e58d5, em que
+// a guarda e as datas usavam a hora capturada pelo Worker antes do batch
+// ($agora), e não o relógio do banco (resíduo do B-01 na reauditoria). As
+// escritas são as de concluirPedido, com $agora e a marca sem admissão.
+function concluirPedidoComoEmA5e58d5(exec, versao, agora) {
+  const uw = concluirPedido(exec, versao);
+  const marca = 'EXISTS (SELECT 1 FROM sis_execucoes_em_curso WHERE execucao_id = $exec)';
+  const guarda = [...uw.autorizacao.map(([, , f]) => f('$agora')),
+    "EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id = $id AND tipo_codigo = 'TRT' AND versao = $versao AND estado_codigo = 'PENDENTE')",
+    'NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec)'].join('\n        AND ');
+  const p = { ...uw.p, agora };
+  return [
+    [`INSERT INTO sis_execucoes_em_curso (execucao_id, operacao_codigo, iniciada_em)
+      SELECT $exec, 'TRT.PEDIDO.CONCLUIR', $agora
+      WHERE ${guarda}`, p],
+    ...uw.instrucoes.slice(3, -1).map(([sql]) => [sql.replaceAll(INSTANTE, '$agora').replaceAll(MARCA, marca), p]),
+    ['DELETE FROM sis_execucoes_em_curso WHERE execucao_id = $exec', p],
+  ];
+}
+
 // TRT.ALUNO.AVISAR (PERFIL): alteração que cria mensagem e tarefa no
 // mesmo batch. Pré-condição simplificada: a confirmação de aviso repetido
 // (TRT-R07) é do pacote P4.
@@ -390,17 +443,17 @@ function avisarAluno(exec, tarefa, mensagem) {
   return unidadeDeTrabalho({
     operacao: 'TRT.ALUNO.AVISAR', autorizacao: autorizacaoPerfil('TRT.ALUNO.AVISAR'), entidade: ['sol_solicitacoes', PEDIDO_TRT],
     precondicao: "EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id = $id AND tipo_codigo = 'TRT') AND NOT EXISTS (SELECT 1 FROM sol_notificacoes WHERE solicitacao_id = $id AND finalidade = 'AVISO')",
-    p: { exec, agora: AGORA, conta: I_EQUIPE, sessao: S_EQUIPE, atribuicao: ATRIB_TRT, id: PEDIDO_TRT, tarefa, mensagem },
+    p: { exec, conta: I_EQUIPE, sessao: S_EQUIPE, atribuicao: ATRIB_TRT, id: PEDIDO_TRT, tarefa, mensagem },
     escritas: [
       `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, ator_identidade_id, ator_pessoa_id, perfil_codigo, sessao_id, canal, entidade_tabela, entidade_id)
-      SELECT $exec, $agora, 'TRT.ALUNO.AVISAR', 'SUCESSO', $conta, ${ATOR}, ${PERFIL_USADO}, $sessao, 'API', 'sol_solicitacoes', $id WHERE ${MARCA}`,
+      SELECT $exec, ${INSTANTE}, 'TRT.ALUNO.AVISAR', 'SUCESSO', $conta, ${ATOR}, ${PERFIL_USADO}, $sessao, 'API', 'sol_solicitacoes', $id WHERE ${MARCA}`,
       `INSERT INTO int_tarefas (id, tipo_codigo, modulo_codigo, entidade_tabela, entidade_id, chave_deduplicacao, estado, disponivel_em, criada_em)
-      SELECT $tarefa, 'GMAIL.MENSAGEM.ENVIAR', 'trt', 'int_mensagens', $mensagem, 'aviso-' || $mensagem, 'PENDENTE', $agora, $agora WHERE ${MARCA}`,
+      SELECT $tarefa, 'GMAIL.MENSAGEM.ENVIAR', 'trt', 'int_mensagens', $mensagem, 'aviso-' || $mensagem, 'PENDENTE', ${INSTANTE}, ${INSTANTE} WHERE ${MARCA}`,
       `INSERT INTO int_mensagens (id, modulo_codigo, finalidade, estado, assunto, corpo_texto, tarefa_id, criada_em)
-      SELECT $mensagem, 'trt', 'TRT.AVISO', 'PRONTA', 'Aviso ficticio', 'Texto ficticio do aviso.', $tarefa, $agora WHERE ${MARCA}`,
+      SELECT $mensagem, 'trt', 'TRT.AVISO', 'PRONTA', 'Aviso ficticio', 'Texto ficticio do aviso.', $tarefa, ${INSTANTE} WHERE ${MARCA}`,
       `INSERT INTO int_mensagem_destinatarios (mensagem_id, endereco, papel, pessoa_id)
       SELECT $mensagem, 'um@exemplo.invalid', 'PARA', solicitante_pessoa_id FROM sol_solicitacoes WHERE id = $id AND ${MARCA}`,
-      `INSERT INTO sol_notificacoes (solicitacao_id, mensagem_id, finalidade, criada_em) SELECT $id, $mensagem, 'AVISO', $agora WHERE ${MARCA}`,
+      `INSERT INTO sol_notificacoes (solicitacao_id, mensagem_id, finalidade, criada_em) SELECT $id, $mensagem, 'AVISO', ${INSTANTE} WHERE ${MARCA}`,
     ],
   });
 }
@@ -412,13 +465,13 @@ function salvarLinha(exec, linha, sala, versao) {
   return unidadeDeTrabalho({
     operacao: 'GH.LINHA.SALVAR', autorizacao: autorizacaoPerfil('GH.LINHA.SALVAR', ESCOPO_GRADE), entidade: ['gh_linhas', linha],
     precondicao: "EXISTS (SELECT 1 FROM gh_linhas AS l JOIN gh_grades AS g ON g.periodo_letivo_id = l.periodo_letivo_id WHERE l.id = $linha AND l.versao = $versao AND l.retirada_em IS NULL AND g.situacao = 'ATUAL')",
-    p: { exec, agora: AGORA, conta: I_EQUIPE, sessao: S_EQUIPE, atribuicao: ATRIB_GH, linha, sala, versao },
+    p: { exec, conta: I_EQUIPE, sessao: S_EQUIPE, atribuicao: ATRIB_GH, linha, sala, versao },
     escritas: [
       `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, ator_identidade_id, ator_pessoa_id, perfil_codigo, sessao_id, canal, entidade_tabela, entidade_id)
-      SELECT $exec, $agora, 'GH.LINHA.SALVAR', 'SUCESSO', $conta, ${ATOR}, ${PERFIL_USADO}, $sessao, 'API', 'gh_linhas', $linha WHERE ${MARCA}`,
+      SELECT $exec, ${INSTANTE}, 'GH.LINHA.SALVAR', 'SUCESSO', $conta, ${ATOR}, ${PERFIL_USADO}, $sessao, 'API', 'gh_linhas', $linha WHERE ${MARCA}`,
       `INSERT INTO aud_alteracoes (evento_seq, tabela, registro_id, campo, operacao_registro, valor_anterior, valor_novo)
       SELECT e.seq, 'gh_linhas', $linha, 'sala', 'ALTERACAO', l.sala, $sala FROM aud_eventos AS e JOIN gh_linhas AS l ON l.id = $linha WHERE e.execucao_id = $exec AND ${MARCA}`,
-      `UPDATE gh_linhas SET sala = $sala, atualizada_em = $agora, atualizada_por_pessoa_id = ${ATOR}, versao = versao + 1 WHERE id = $linha AND ${MARCA}`,
+      `UPDATE gh_linhas SET sala = $sala, atualizada_em = ${INSTANTE}, atualizada_por_pessoa_id = ${ATOR}, versao = versao + 1 WHERE id = $linha AND ${MARCA}`,
     ],
   });
 }
@@ -428,14 +481,14 @@ function salvarLinha(exec, linha, sala, versao) {
 function receberColacao(id, chave, exec) {
   return unidadeDeTrabalho({
     operacao: 'COL.PEDIDO.ENVIAR', autorizacao: autorizacaoConta('COL.PEDIDO.ENVIAR'), entidade: ['sol_solicitacoes', id], precondicao: '1',
-    p: { exec, id, chave, agora: AGORA, conta: I_ALUNO, sessao: S_ALUNO },
+    p: { exec, id, chave, conta: I_ALUNO, sessao: S_ALUNO },
     escritas: [
       `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, ator_identidade_id, ator_pessoa_id, sessao_id, canal, entidade_tabela, entidade_id)
-      SELECT $exec, $agora, 'COL.PEDIDO.ENVIAR', 'SUCESSO', $conta, ${ATOR}, $sessao, 'API', 'sol_solicitacoes', $id WHERE ${MARCA}`,
+      SELECT $exec, ${INSTANTE}, 'COL.PEDIDO.ENVIAR', 'SUCESSO', $conta, ${ATOR}, $sessao, 'API', 'sol_solicitacoes', $id WHERE ${MARCA}`,
       `INSERT INTO sol_sequencias_protocolo (tipo_codigo, periodo_chave, ultimo_numero) SELECT 'COL', '20271', 0 WHERE ${MARCA} ON CONFLICT (tipo_codigo, periodo_chave) DO NOTHING`,
       `UPDATE sol_sequencias_protocolo SET ultimo_numero = ultimo_numero + 1 WHERE tipo_codigo = 'COL' AND periodo_chave = '20271' AND ${MARCA}`,
       `INSERT INTO sol_solicitacoes (id, tipo_codigo, protocolo, chave_envio, origem, identidade_id, email_envio, solicitante_pessoa_id, identificacao_estado, periodo_letivo_id, recebido_em, estado_codigo, estado_alterado_em)
-      SELECT $id, 'COL', t.prefixo_protocolo || '-' || s.periodo_chave || '-' || substr('00000' || s.ultimo_numero, -5), $chave, 'PORTAL', $conta, 'um@exemplo.invalid', ${ATOR}, 'CONFIRMADA', '20271', $agora, 'RECEBIDO', $agora
+      SELECT $id, 'COL', t.prefixo_protocolo || '-' || s.periodo_chave || '-' || substr('00000' || s.ultimo_numero, -5), $chave, 'PORTAL', $conta, 'um@exemplo.invalid', ${ATOR}, 'CONFIRMADA', '20271', ${INSTANTE}, 'RECEBIDO', ${INSTANTE}
       FROM sol_sequencias_protocolo AS s JOIN sol_tipos AS t ON t.codigo = s.tipo_codigo
       WHERE s.tipo_codigo = 'COL' AND s.periodo_chave = '20271' AND ${MARCA}`,
     ],
@@ -449,10 +502,10 @@ function corrigirColacao(exec) {
     operacao: 'COL.PEDIDO.CORRIGIR', entidade: ['sol_solicitacoes', PEDIDO_COL_A],
     autorizacao: autorizacaoConta('COL.PEDIDO.CORRIGIR', 'EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id = $id AND identidade_id = $conta)'),
     precondicao: 'EXISTS (SELECT 1 FROM col_pedidos WHERE solicitacao_id = $id AND conferencia_iniciada_em IS NULL)',
-    p: { exec, agora: AGORA, conta: I_ALUNO, sessao: S_ALUNO, id: PEDIDO_COL_A },
+    p: { exec, conta: I_ALUNO, sessao: S_ALUNO, id: PEDIDO_COL_A },
     escritas: [
       `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, ator_identidade_id, ator_pessoa_id, sessao_id, canal, entidade_tabela, entidade_id)
-      SELECT $exec, $agora, 'COL.PEDIDO.CORRIGIR', 'SUCESSO', $conta, ${ATOR}, $sessao, 'API', 'sol_solicitacoes', $id WHERE ${MARCA}`,
+      SELECT $exec, ${INSTANTE}, 'COL.PEDIDO.CORRIGIR', 'SUCESSO', $conta, ${ATOR}, $sessao, 'API', 'sol_solicitacoes', $id WHERE ${MARCA}`,
     ],
   });
 }
@@ -463,11 +516,11 @@ function cenarios(proposta, simulacao) {
   {
     const db = novoBanco(proposta); dadosFicticios(db);
     const a = executar(db, concluirPedido(uuid(101), 1));
-    espera(a.ok && a.mudancas.join() === '1,1,1,1,1,1' && a.decisao.resposta === 'SUCESSO', 'C1a: conclusão autorizada com a versão lida põe a marca, grava evento, estado, linha do tempo e alteração e tira a marca (1,1,1,1,1,1): SUCESSO', r);
+    espera(a.ok && a.mudancas.join() === '1,1,1,1,1,1,1' && a.decisao.resposta === 'SUCESSO', 'C1a: conclusão autorizada com a versão lida: a marca entra com o instante da decisão, a guarda a admite, o batch grava evento, estado, linha do tempo e alteração e tira a marca (1,1,1,1,1,1,1): SUCESSO', r);
     const b = executar(db, concluirPedido(uuid(102), 1));
-    espera(b.ok && b.mudancas.join() === '0,0,0,0,0,0' && b.decisao.resposta === 'CONFLITO', 'C1b: outra conclusão com a versão já superada não muda nada (0,…,0); a classificação do mesmo batch dá CONFLITO', r);
+    espera(b.ok && b.mudancas.join() === '1,0,0,0,0,0,1' && b.decisao.resposta === 'CONFLITO', 'C1b: outra conclusão com a versão já superada: a marca entra e sai sem ser admitida, e nada do negócio muda (1,0,0,0,0,0,1); a classificação do mesmo batch dá CONFLITO', r);
     const c = executar(db, concluirPedido(uuid(101), 2));
-    espera(c.ok && c.mudancas.join() === '0,0,0,0,0,0' && c.decisao.resposta === 'REPETICAO' && c.decisao.registrado === 'SUCESSO', 'C1c: repetir a mesma execução (mesmo execucao_id) não reaplica nada; a classificação dá REPETICAO, e o Worker devolve o resultado já registrado (SUCESSO)', r);
+    espera(c.ok && c.mudancas.join() === '1,0,0,0,0,0,1' && c.decisao.resposta === 'REPETICAO' && c.decisao.registrado === 'SUCESSO', 'C1c: repetir a mesma execução (mesmo execucao_id) não reaplica nada (1,0,0,0,0,0,1); a classificação dá REPETICAO, e o Worker devolve o resultado já registrado (SUCESSO)', r);
     const s = db.prepare(`SELECT estado_codigo, versao, (SELECT count(*) FROM aud_eventos) AS eventos, (SELECT count(*) FROM sol_eventos) AS linha_do_tempo, (SELECT count(*) FROM sis_execucoes_em_curso) AS marcas FROM sol_solicitacoes WHERE id = '${PEDIDO_TRT}'`).get();
     espera(s.estado_codigo === 'CONCLUIDO' && s.versao === 2 && s.eventos === 1 && s.linha_do_tempo === 1 && s.marcas === 0, 'C1d: estado final CONCLUIDO, versão 2, um evento de auditoria, um da linha do tempo e nenhuma marca sobrando', r);
   }
@@ -490,7 +543,8 @@ function cenarios(proposta, simulacao) {
     espera(a.decisao.resposta === 'SUCESSO' && b.decisao.resposta === 'SUCESSO' && ps.join() === 'PCG-20271-00001,PCG-20271-00002', 'C3a: dois recebimentos geram PCG-20271-00001 e PCG-20271-00002', r);
     const c = executar(db, receberColacao(uuid(24), 'chave-ficticia-col-a', uuid(163)));
     const seq = () => db.prepare("SELECT ultimo_numero FROM sol_sequencias_protocolo WHERE tipo_codigo = 'COL'").get().ultimo_numero;
-    espera(!c.ok && seq() === 2, 'C3b: reenvio com a mesma chave de envio é recusado e o número não é consumido (SOL-R03)', r);
+    const marcas = () => db.prepare('SELECT count(*) AS n FROM sis_execucoes_em_curso').get().n;
+    espera(!c.ok && seq() === 2 && marcas() === 0, 'C3b: reenvio com a mesma chave de envio é recusado e o número não é consumido (SOL-R03); a marca, que a instrução 1 já tinha gravado e a guarda admitido, sai com o rollback', r);
     db.exec(`UPDATE ace_sessoes SET encerrada_em = '${AGORA}', motivo_encerramento = 'SAIDA' WHERE id = '${S_ALUNO}'`);
     const d = executar(db, receberColacao(uuid(25), 'chave-ficticia-col-c', uuid(164)));
     const pedidos = db.prepare("SELECT count(*) AS n FROM sol_solicitacoes WHERE tipo_codigo = 'COL'").get().n;
@@ -618,9 +672,9 @@ function cenarios(proposta, simulacao) {
         (SELECT count(*) FROM int_mensagens) AS mensagens
       FROM sol_solicitacoes AS s WHERE s.id = '${PEDIDO_TRT}'`).get();
     const igual = (x, y) => JSON.stringify(x) === JSON.stringify(y);
-    const recusas = (db) => db.prepare("SELECT execucao_id, motivo_codigo AS motivo, json_extract(detalhe_json, '$.operacao') AS pedida, json_extract(detalhe_json, '$.execucao_pedida') AS execucao_pedida FROM aud_eventos WHERE operacao_codigo = 'ACE.ACESSO.NEGAR' ORDER BY seq").all();
+    const recusas = (db) => db.prepare("SELECT execucao_id, ocorrido_em, motivo_codigo AS motivo, json_extract(detalhe_json, '$.operacao') AS pedida, json_extract(detalhe_json, '$.execucao_pedida') AS execucao_pedida FROM aud_eventos WHERE operacao_codigo = 'ACE.ACESSO.NEGAR' ORDER BY seq").all();
     // Checagem prévia do Worker: as mesmas condições de autorização, lidas antes do batch.
-    const checagemPrevia = (db, uw) => { const sql = `SELECT ${uw.autorizacao.map(([, , c]) => c).join(' AND ')} AS autorizada`; return db.prepare(sql).get(parametros(sql, uw.p)).autorizada; };
+    const checagemPrevia = (db, uw, horaDoWorker = AGORA) => { const sql = `SELECT ${uw.autorizacao.map(([, , c]) => c('$agora')).join(' AND ')} AS autorizada`; return db.prepare(sql).get(parametros(sql, { ...uw.p, agora: horaDoWorker })).autorizada; };
     const novo = () => { const db = novoBanco(proposta); dadosFicticios(db); return db; };
     const revogarSo = (db, quando) => db.exec(`UPDATE ace_atribuicoes SET revogada_em = '${quando}', revogada_por_pessoa_id = '${P_GESTOR}', motivo_revogacao = 'revogacao ficticia (cenario C12)', versao = versao + 1 WHERE id = '${ATRIB_TRT}'`);
     // Executa, grava a recusa e confere que nada do negócio mudou.
@@ -661,7 +715,7 @@ function cenarios(proposta, simulacao) {
       const s = semEfeito(db, uw, 'ATRIBUICAO_REVOGADA', uuid(143));
       espera(previa === 1 && s.passou && s.decisao.falsas.join() === 'atribuicao_nao_revogada' && s.leituras[0].precondicao === 1
         && s.antes.estado === 'PENDENTE' && s.antes.versao === 1 && s.evento.execucao_id === uuid(133),
-      'C12c: caso controlado, só a atribuição revogada: sessão aberta, conta ativa, perfil com a operação e pedido PENDENTE na versão esperada, e a revogação com horário 5 s depois do $agora da escrita (relógio de outra instância adiantado). NEGADO (ATRIBUICAO_REVOGADA), única condição falsa, pela situação e não pelo horário; o pedido fica como estava', r);
+      'C12c: caso controlado, só a atribuição revogada: sessão aberta, conta ativa, perfil com a operação e pedido PENDENTE na versão esperada, e a revogação com horário 5 s depois do instante da decisão (relógio de outra instância adiantado). NEGADO (ATRIBUICAO_REVOGADA), única condição falsa, pela situação e não pelo horário; o pedido fica como estava', r);
     }
     {
       const db = novo(); revogarSo(db, '2027-03-01T12:00:05.000Z'); const antes = foto(db);
@@ -685,7 +739,7 @@ function cenarios(proposta, simulacao) {
       db.exec(`UPDATE ace_atribuicoes SET fim_em = NULL, inicio_em = '2027-03-02T00:00:00.000Z' WHERE id = '${ATRIB_TRT}'`);
       const futura = semEfeito(db, concluirPedido(uuid(137), 1), 'ATRIBUICAO_FORA_DA_VIGENCIA', uuid(147));
       espera(vencida.passou && vencida.decisao.falsas.join() === 'atribuicao_vigente' && futura.passou && futura.decisao.falsas.join() === 'atribuicao_vigente',
-        'C12f: atribuição vencida (fim_em antes do $agora) e atribuição que ainda não começou (inicio_em depois do $agora), sem nenhuma revogação: NEGADO (ATRIBUICAO_FORA_DA_VIGENCIA), e o pedido fica como estava', r);
+        'C12f: atribuição vencida (fim_em antes do instante da decisão) e atribuição que ainda não começou (inicio_em depois dele), sem nenhuma revogação: NEGADO (ATRIBUICAO_FORA_DA_VIGENCIA), e o pedido fica como estava', r);
     }
     {
       const a = novo(); a.exec(`UPDATE ace_sessoes SET encerrada_em = '${AGORA}', motivo_encerramento = 'SAIDA' WHERE id = '${S_EQUIPE}'`);
@@ -693,7 +747,7 @@ function cenarios(proposta, simulacao) {
       const b = novo(); b.exec(`UPDATE ace_sessoes SET expira_em = '2027-03-01T11:30:00.000Z' WHERE id = '${S_EQUIPE}'`);
       const expirada = semEfeito(b, concluirPedido(uuid(139), 1), 'SESSAO_INVALIDA', uuid(149));
       espera(encerrada.passou && encerrada.decisao.falsas.join() === 'sessao_aberta' && expirada.passou && expirada.decisao.falsas.join() === 'sessao_aberta',
-        'C12g: sessão encerrada pela pessoa (SAIDA) e sessão expirada (expira_em antes do $agora), com a atribuição vigente: NEGADO (SESSAO_INVALIDA), e o pedido fica como estava', r);
+        'C12g: sessão encerrada pela pessoa (SAIDA) e sessão expirada (expira_em antes do instante da decisão), com a atribuição vigente: NEGADO (SESSAO_INVALIDA), e o pedido fica como estava', r);
     }
     {
       const db = novo(); db.exec(`UPDATE ace_identidades SET bloqueada_em = '${AGORA}', bloqueio_motivo = 'bloqueio ficticio (cenario C12)' WHERE id = '${I_EQUIPE}'`);
@@ -743,6 +797,111 @@ function cenarios(proposta, simulacao) {
         && s.passou && s.antes.tarefas === 0 && s.antes.mensagens === 0,
       'C12k: alteração que cria tarefa (TRT.ALUNO.AVISAR): no controle, uma mensagem e uma tarefa de envio no mesmo batch; com a atribuição revogada, NEGADO, sem mensagem, sem tarefa e sem evento de sucesso', r);
     }
+    // C13. Vigência no instante da decisão, pelo relógio do banco (resíduo do
+    // B-01 na reauditoria da P0). A checagem prévia usa a hora do Worker; a
+    // guarda, o instante que a instrução 1 leu do relógio do banco, aqui
+    // controlado (teste_relogio). O prazo vence entre as duas.
+    const PRAZO = '2027-03-01T13:00:00.000Z';
+    const NA_CHECAGEM = '2027-03-01T12:59:59.000Z';
+    const NA_DECISAO = '2027-03-01T13:00:01.000Z';
+    const ULTIMO_MS = '2027-03-01T12:59:59.999Z';
+    const datasGravadas = (db) => db.prepare(`SELECT s.estado_alterado_em, s.encerrado_em,
+        (SELECT group_concat(ocorrido_em) FROM sol_eventos WHERE solicitacao_id = s.id) AS linha_do_tempo,
+        (SELECT group_concat(ocorrido_em) FROM aud_eventos WHERE entidade_id = s.id AND resultado = 'SUCESSO') AS sucessos
+      FROM sol_solicitacoes AS s WHERE s.id = '${PEDIDO_TRT}'`).get();
+    // Recusa no instante da decisão: só a condição esperada é falsa, a versão
+    // lida ainda vale, a guarda não admitiu a marca, e a classificação e o
+    // evento de recusa têm o mesmo instante.
+    const recusaNoInstante = (s, falsa, instante) => s.passou && s.decisao.falsas.join() === falsa && s.leituras[0].precondicao === 1
+      && s.mudancas[1] === 0 && s.leituras[0].admitida === 0 && s.decisao.instante === instante && s.leituras[0].instante === instante
+      && s.evento.ocorrido_em === instante && s.antes.estado === 'PENDENTE' && s.antes.versao === 1 && s.antes.marcas === 0;
+    {
+      const db = novo(); db.exec(`UPDATE ace_atribuicoes SET fim_em = '${PRAZO}' WHERE id = '${ATRIB_TRT}'`);
+      const uw = concluirPedido(uuid(190), 1);
+      const previa = checagemPrevia(db, uw, NA_CHECAGEM);
+      acertarRelogio(db, NA_DECISAO);
+      const s = semEfeito(db, uw, 'ATRIBUICAO_FORA_DA_VIGENCIA', uuid(191));
+      espera(previa === 1 && recusaNoInstante(s, 'atribuicao_vigente', NA_DECISAO),
+        'C13a: atribuição vigente na checagem prévia (12:59:59.000, hora do Worker), com fim às 13:00:00.000; a decisão de escrita vem às 13:00:01.000, pelo relógio do banco: NEGADO (ATRIBUICAO_FORA_DA_VIGENCIA), única condição falsa, com o pedido ainda na versão esperada; pedido, versão, linha do tempo, sucessos, alterações, marcas e tarefas iguais, e a classificação e a recusa com o instante da decisão', r);
+    }
+    {
+      const db = novo(); db.exec(`UPDATE ace_sessoes SET expira_em = '${PRAZO}' WHERE id = '${S_EQUIPE}'`);
+      const uw = concluirPedido(uuid(192), 1);
+      const previa = checagemPrevia(db, uw, NA_CHECAGEM);
+      acertarRelogio(db, NA_DECISAO);
+      const s = semEfeito(db, uw, 'SESSAO_INVALIDA', uuid(193));
+      const c = novo(); c.exec(`UPDATE ace_sessoes SET expira_em = '${PRAZO}' WHERE id = '${S_ALUNO}'`);
+      const envio = receberColacao(PEDIDO_COL_A, 'chave-ficticia-col-a', uuid(194));
+      const previaAluno = checagemPrevia(c, envio, NA_CHECAGEM);
+      acertarRelogio(c, NA_DECISAO);
+      const y = executar(c, envio); const regAluno = y.decisao.resposta === 'NEGADO' ? registrarRecusa(c, envio, y.decisao, uuid(195)) : { ok: false };
+      const aluno = c.prepare(`SELECT (SELECT count(*) FROM sol_solicitacoes WHERE tipo_codigo = 'COL') AS pedidos, (SELECT count(*) FROM sol_sequencias_protocolo) AS sequencias,
+          (SELECT count(*) FROM aud_eventos WHERE resultado = 'SUCESSO') AS sucessos, (SELECT count(*) FROM sis_execucoes_em_curso) AS marcas,
+          (SELECT ocorrido_em FROM aud_eventos WHERE operacao_codigo = 'ACE.ACESSO.NEGAR') AS recusa_em`).get();
+      espera(previa === 1 && recusaNoInstante(s, 'sessao_aberta', NA_DECISAO)
+        && previaAluno === 1 && y.decisao.resposta === 'NEGADO' && y.decisao.motivo === 'SESSAO_INVALIDA' && y.decisao.falsas.join() === 'sessao_aberta' && y.mudancas[1] === 0 && regAluno.ok
+        && aluno.pedidos === 0 && aluno.sequencias === 0 && aluno.sucessos === 0 && aluno.marcas === 0 && aluno.recusa_em === NA_DECISAO,
+        'C13b: atribuição vigente e sessão aberta na checagem prévia; a sessão expira às 13:00:00.000, entre a checagem e a decisão (13:00:01.000, relógio do banco): NEGADO (SESSAO_INVALIDA), única condição falsa, e nada do negócio muda; o mesmo no envio do aluno (COL.PEDIDO.ENVIAR, classe CONTA_INSTITUCIONAL): nenhum pedido, nenhum número de protocolo, nenhum evento de sucesso', r);
+    }
+    {
+      const a = novo(); a.exec(`UPDATE ace_sessoes SET expira_em = '${PRAZO}' WHERE id = '${S_EQUIPE}'`); acertarRelogio(a, PRAZO);
+      const sessao = semEfeito(a, concluirPedido(uuid(196), 1), 'SESSAO_INVALIDA', uuid(197));
+      const b = novo(); b.exec(`UPDATE ace_atribuicoes SET fim_em = '${PRAZO}' WHERE id = '${ATRIB_TRT}'`); acertarRelogio(b, PRAZO);
+      const atribuicao = semEfeito(b, concluirPedido(uuid(198), 1), 'ATRIBUICAO_FORA_DA_VIGENCIA', uuid(199));
+      espera(recusaNoInstante(sessao, 'sessao_aberta', PRAZO) && recusaNoInstante(atribuicao, 'atribuicao_vigente', PRAZO),
+        'C13c: no instante exato da expiração da sessão (expira_em igual ao instante da decisão) e no do fim da atribuição (fim_em igual a ele), a guarda recusa (SESSAO_INVALIDA; ATRIBUICAO_FORA_DA_VIGENCIA): fim e expiração são exclusivos, e nada do negócio muda', r);
+    }
+    {
+      const db = novo();
+      db.exec(`UPDATE ace_atribuicoes SET inicio_em = '${ULTIMO_MS}', fim_em = '${PRAZO}' WHERE id = '${ATRIB_TRT}';
+        UPDATE ace_sessoes SET expira_em = '${PRAZO}' WHERE id = '${S_EQUIPE}'`);
+      const uw = concluirPedido(uuid(200), 1);
+      const previa = checagemPrevia(db, uw, ULTIMO_MS);
+      acertarRelogio(db, ULTIMO_MS);
+      const antes = foto(db); const x = executar(db, uw); const depois = foto(db); const d = datasGravadas(db);
+      espera(previa === 1 && x.decisao.resposta === 'SUCESSO' && x.mudancas[1] === 1 && x.leituras[0].admitida === 1 && x.decisao.instante === ULTIMO_MS
+        && antes.estado === 'PENDENTE' && antes.versao === 1 && depois.estado === 'CONCLUIDO' && depois.versao === 2
+        && depois.linha_do_tempo === antes.linha_do_tempo + 1 && depois.sucessos === antes.sucessos + 1 && depois.alteracoes === antes.alteracoes + 1
+        && depois.marcas === 0 && depois.tarefas === antes.tarefas && recusas(db).length === 0
+        && d.estado_alterado_em === ULTIMO_MS && d.encerrado_em === ULTIMO_MS && d.linha_do_tempo === ULTIMO_MS && d.sucessos === ULTIMO_MS,
+        'C13d: controle positivo no limite: a atribuição começa no instante da decisão (início inclusivo), e ela e a sessão vencem 1 ms depois; a conclusão passa uma vez (PENDENTE v1 → CONCLUIDO v2), com um evento de sucesso, uma linha do tempo e uma alteração, sem recusa nem marca sobrando, e todas as datas gravadas são o instante da decisão', r);
+    }
+    {
+      const caminhos = [concluirPedido(uuid(101), 1), avisarAluno(uuid(180), uuid(181), uuid(182)), salvarLinha(uuid(205), uuid(203), 'Sala ficticia 1', 1),
+        receberColacao(PEDIDO_COL_A, 'chave-ficticia-col-a', uuid(161)), corrigirColacao(uuid(121))];
+      const temporais = (uw) => uw.autorizacao.filter(([nome]) => ['atribuicao_vigente', 'sessao_aberta'].includes(nome)).map(([, , f]) => f(INSTANTE));
+      const conforme = caminhos.every((uw) => {
+        const sqls = uw.instrucoes.map(([sql]) => sql);
+        return sqls[0].includes(RELOGIO_DO_BANCO) && sqls.slice(1).every((s) => !s.includes("'now'")) && sqls.every((s) => !s.includes('$agora'))
+          && temporais(uw).length >= 1 && temporais(uw).every((c) => sqls[1].includes(c) && sqls[2].includes(c));
+      });
+      espera(conforme, 'C13e: nos cinco caminhos de escrita da ferramenta que usam essas guardas (TRT.PEDIDO.CONCLUIR, TRT.ALUNO.AVISAR, GH.LINHA.SALVAR, COL.PEDIDO.ENVIAR e COL.PEDIDO.CORRIGIR), a hora só é lida na instrução 1, do relógio do banco; nenhuma instrução usa a hora do Worker ($agora), e a guarda e a classificação comparam a vigência e a sessão com o mesmo instante, o da marca', r);
+    }
+    {
+      const db = novo(); const uw = concluirPedido(uuid(210), 1);
+      uw.instrucoes.splice(-1, 0, [`UPDATE sol_solicitacoes SET estado_codigo = 'INEXISTENTE' WHERE id = $id AND ${MARCA}`, uw.p]);
+      const antes = foto(db); const x = executar(db, uw); const depois = foto(db);
+      espera(!x.ok && /FOREIGN KEY/.test(x.erro || '') && igual(antes, depois) && depois.marcas === 0 && recusas(db).length === 0,
+        'C13f: limpeza da marca: nos sucessos e nas recusas acima, ela sai no fim do batch; com uma escrita que falha depois de a guarda admitir (estado inexistente, recusado pela chave estrangeira composta), o rollback leva juntos a marca, o evento de sucesso e a mudança do pedido (também no reenvio do C3b)', r);
+    }
+    {
+      const db = novoBanco(proposta); dadosFicticios(db, { relogioControlado: false });
+      const iso = (ms) => new Date(ms).toISOString(); const t0 = Date.now();
+      db.exec(`UPDATE ace_atribuicoes SET inicio_em = '${iso(t0 - 3600e3)}' WHERE id = '${ATRIB_TRT}';
+        UPDATE ace_sessoes SET criada_em = '${iso(t0 - 3600e3)}', expira_em = '${iso(t0 + 3600e3)}' WHERE id = '${S_EQUIPE}'`);
+      const antes = new Date().toISOString(); const x = executar(db, concluirPedido(uuid(211), 1)); const depois = new Date().toISOString();
+      const d = datasGravadas(db); const instante = x.decisao.instante;
+      espera(x.decisao.resposta === 'SUCESSO' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$/.test(instante || '') && antes <= instante && instante <= depois
+        && d.estado_alterado_em === instante && d.linha_do_tempo === instante && d.sucessos === instante
+        && db.prepare('SELECT count(*) AS n FROM sis_execucoes_em_curso').get().n === 0,
+        'C13g: sem o relógio controlado, o instante da decisão vem do relógio do SQLite (UTC, com milissegundos), fica entre as horas lidas antes e depois do batch e é o mesmo na classificação e nas datas gravadas', r);
+    }
+    {
+      const db = novo(); db.exec(`UPDATE ace_atribuicoes SET fim_em = '${PRAZO}' WHERE id = '${ATRIB_TRT}'`); acertarRelogio(db, NA_DECISAO);
+      const antes = foto(db); const x = emTransacao(db, concluirPedidoComoEmA5e58d5(uuid(212), 1, NA_CHECAGEM)); const depois = foto(db);
+      espera(x.ok && x.mudancas[0] === 1 && antes.estado === 'PENDENTE' && antes.versao === 1 && depois.estado === 'CONCLUIDO' && depois.versao === 2 && depois.sucessos === antes.sucessos + 1,
+        'C13h: controle com o molde da entrega a5e58d5, no mesmo estado do C13a: com a hora que o Worker capturou na checagem prévia (12:59:59.000), a conclusão passa (PENDENTE v1 → CONCLUIDO v2, com evento de sucesso) depois do fim da atribuição. É o resíduo da reauditoria reproduzido; a guarda nova recusa o mesmo caso no C13a', r);
+    }
   }
   return r;
 }
@@ -763,7 +922,8 @@ const CONSULTAS = [
   ['Eventos de auditoria de um registro', `SELECT seq FROM aud_eventos WHERE entidade_tabela = 'sol_solicitacoes' AND entidade_id = '${PEDIDO_TRT}' ORDER BY seq`],
   ['Processos de diploma de uma colação', "SELECT id FROM dip_processos WHERE colacao_periodo_id = '20271' AND cancelado_em IS NULL"],
 ];
-// A guarda de duas escritas (cenário C12): toda condição lê por chave.
+// A guarda (instrução 2) de duas escritas (cenários C12 e C13): toda
+// condição lê por chave, inclusive o instante da decisão na marca.
 const GUARDAS = () => [
   ['Guarda da escrita TRT.PEDIDO.CONCLUIR (autorização, pré-condição, execução nova)', concluirPedido(uuid(101), 1)],
   ['Guarda da escrita GH.LINHA.SALVAR, com o escopo da secretaria', salvarLinha(uuid(205), uuid(203), 'Sala ficticia 1', 1)],
@@ -776,7 +936,7 @@ function planos(proposta) {
     return { nome, sql, passos, varre };
   };
   return [...CONSULTAS.map(([nome, sql]) => plano(nome, sql, {})),
-    ...GUARDAS().map(([nome, uw]) => plano(nome, uw.instrucoes[0][0], parametros(uw.instrucoes[0][0], uw.p)))];
+    ...GUARDAS().map(([nome, uw]) => plano(nome, uw.instrucoes[1][0], parametros(uw.instrucoes[1][0], uw.p)))];
 }
 
 // ---------------------------------------------------------------------

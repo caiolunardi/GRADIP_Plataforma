@@ -75,7 +75,7 @@ Se o pacote P1 mostrar que o D1 aceita `STRICT`, as tabelas podem passar a `STRI
 | Semestre letivo | `AAAAS` (S = 1 ou 2), por exemplo `20271` | cinco dígitos, o último 1 ou 2 (INS-R01) |
 | Horário de aula | `HH:MM` | `GLOB '[0-2][0-9]:[0-5][0-9]'` |
 
-O instante é gerado pelo Worker uma vez por operação e usado em todas as instruções do batch (`$agora`), em vez de `CURRENT_TIMESTAMP`: assim todas as linhas da mesma operação têm o mesmo instante, com milissegundos e fuso explícito. A tela converte para o horário de São Paulo. Datas e horas locais do legado (janelas da PERIODOS) são convertidas para UTC na migração com a base de fusos horários, nunca somando um deslocamento fixo.
+O instante de uma operação de alteração é lido do relógio do banco uma única vez, pela primeira instrução do batch, com `strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`, e gravado na marca da unidade de trabalho; as demais instruções leem esse valor, em vez de `CURRENT_TIMESTAMP` (que não tem milissegundos) ou de uma nova leitura do relógio. Assim todas as linhas da mesma operação têm o mesmo instante, com milissegundos e fuso explícito, e é o mesmo instante que decidiu a autorização ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3; mandato 02 da P0). A hora do Worker só serve à checagem prévia e às recusas decididas antes do batch. A tela converte para o horário de São Paulo. Datas e horas locais do legado (janelas da PERIODOS) são convertidas para UTC na migração com a base de fusos horários, nunca somando um deslocamento fixo.
 
 O legado escreve o semestre de várias formas (`AAAA/S`, `AAAAS`, nome do arquivo da grade). Todas são aceitas na leitura da migração (MIG-R05, princípio P12); o banco guarda só `AAAAS`.
 

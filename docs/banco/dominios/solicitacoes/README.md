@@ -103,7 +103,7 @@ Criar, concluir, reabrir, anotar e avisar são operações de cada módulo de pe
 
 - **Atomicidade.** O envio grava supertipo, subtipo, textos, linha do tempo, auditoria, mensagem e tarefas num batch só; o número de protocolo sai do mesmo batch, sem `RETURNING` ([INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md), seção 5).
 - **Idempotência.** Chave de envio da página e `execucao_id` ([INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md), seção 9).
-- **Unicidade entre tabelas.** Quando o tipo limita os pedidos ativos (na colação, um por conta e colação, COL-R04) ou pede confirmação diante de um pedido pendente (TRT-R01, HAB-R03), a condição vai na primeira instrução do batch ([INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md), seção 4). Como o D1 executa um batch de cada vez, dois envios simultâneos não passam juntos pela conferência.
+- **Unicidade entre tabelas.** Quando o tipo limita os pedidos ativos (na colação, um por conta e colação, COL-R04) ou pede confirmação diante de um pedido pendente (TRT-R01, HAB-R03), a condição vai na guarda do batch ([INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md), seção 4). Como o D1 executa um batch de cada vez, dois envios simultâneos não passam juntos pela conferência.
 - **Concorrência.** `sol_solicitacoes.versao` sobe a cada mudança; toda ação da equipe leva a versão lida, e a versão superada vira CONFLITO.
 - **Textos.** Cada correção do aluno acrescenta uma revisão em `sol_textos_restritos`; a anterior fica.
 
