@@ -186,7 +186,7 @@ Onde fica cada conceito da seção 5 do mandato:
 
 Toda chamada da API é uma operação `MODULO.OBJETO.ACAO` do catálogo `ace_operacoes`, com natureza (LEITURA, ALTERACAO, ACESSO, MANUTENCAO, INTEGRACAO), exigência (PUBLICO, CONTA_INSTITUCIONAL, PERFIL, SISTEMA), criticidade e a marca `le_dado_restrito`. O mesmo código identifica a operação na autorização e na auditoria, como o dicionário de eventos `OBJETO.ACAO` do legado (`docs/auditoria/MODELO.md`).
 
-Uma operação de alteração é um único batch do D1 com: a marca da execução, o evento de auditoria, as alterações, a linha do tempo, as tarefas para o Google e a retirada da marca. O padrão e o motivo da marca estão em [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3; o portão que confirma o comportamento do batch no D1 é o G-D1-01 do [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md).
+Uma operação de alteração é um único batch do D1 com: a marca da execução, que só entra se a autorização vale no estado da transação que grava (ACE-R09) e a pré-condição de negócio vale; o evento de auditoria, as alterações, a linha do tempo, as tarefas para o Google e a retirada da marca. A conferência que o Worker faz antes do batch responde logo, mas não admite escrita ([AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md), seção 3.1). O padrão e o motivo da marca estão em [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3; o portão que confirma o comportamento do batch no D1 é o G-D1-01 do [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md).
 
 ## 7. Ambientes
 

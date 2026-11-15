@@ -1,6 +1,6 @@
 # Autenticação e permissões
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026).** A autenticação não é implementada nesta rodada (mandato, seção 10). Este documento descreve o modelo que o banco prevê para o contrato já decidido pelo responsável (decisão D-013 do repositório: login Google, validação no backend, lista de acesso no D1) e as tabelas do módulo `ace` ([04_ace.sql](ddl/proposta/04_ace.sql)). Entregável 15 do mandato.
+> **Estado: PROPOSTO (rodada 1, 12/11/2026; seções 1, 3, 3.1, 5 e 8 revistas em 15/11/2026 pelo mandato 01 da P0, achado B-01).** A autenticação não é implementada nesta rodada (mandato, seção 10). Este documento descreve o modelo que o banco prevê para o contrato já decidido pelo responsável (decisão D-013 do repositório: login Google, validação no backend, lista de acesso no D1) e as tabelas do módulo `ace` ([04_ace.sql](ddl/proposta/04_ace.sql)). Entregável 15 do mandato.
 
 ## 1. Contrato
 
@@ -11,7 +11,7 @@
 | 3. Consulta a usuários e e-mails autorizados no D1 | `ace_identidades` liga a conta à pessoa; `pes_emails` diz de quem é cada endereço; `ace_atribuicoes` é a lista de acesso | ACE-R03, ACE-R07 |
 | 4. Perfis e permissões | `ace_perfis` por módulo e `ace_perfil_operacoes` | ACE-R03 |
 | 5. Autorização por módulo, recurso e operação | toda chamada é uma operação de `ace_operacoes`; o recurso é conferido pelo módulo (seção 4) | ACE-R05 |
-| 6. Revogação administrativa | `ACE.ATRIBUICAO.REVOGAR` e `ACE.IDENTIDADE.BLOQUEAR` encerram as sessões no mesmo batch | ACE-R06 |
+| 6. Revogação administrativa | `ACE.ATRIBUICAO.REVOGAR` e `ACE.IDENTIDADE.BLOQUEAR` encerram as sessões no mesmo batch; toda escrita confere a autorização de novo, dentro do próprio batch (seção 3.1) | ACE-R06, ACE-R09 |
 
 Proibido pelo mandato e pela proposta: sistema próprio de senhas, e esconder menu como mecanismo de segurança. O menu escondido é conveniência; quem decide é o Worker em cada operação.
 
@@ -54,7 +54,7 @@ Toda chamada da API declara a sua operação. Antes de tudo, o Worker confere qu
 
 Contagens da proposta conferidas em 15/11/2026: 126 operações (125 ativas) em 17 módulos, 30 perfis, 131 permissões de perfil.
 
-A conferência de PERFIL é uma consulta, coberta pelo índice `ace_atribuicoes_vigente_pessoa`:
+A checagem prévia de PERFIL é uma consulta, coberta pelo índice `ace_atribuicoes_vigente_pessoa`. Ela responde logo e acha a atribuição que a escrita vai usar, mas não autoriza a escrita: numa operação de alteração, as mesmas condições são conferidas de novo dentro do batch que grava (seção 3.1).
 
 ```sql
 SELECT 1
@@ -71,9 +71,46 @@ LIMIT 1;
 ```
 
 - **Perfil de um módulo pode incluir operação de outro**, quando a tela de um módulo executa operação de outro. Na proposta há três casos: o administrador de Pessoas decide a fila de identificação de `sol`; os perfis de Diplomas abrem os pedidos de colação; o administrador da Estrutura Curricular envia a estrutura para a grade.
-- **Recusa é auditada.** Sessão inválida, conta sem atribuição ou perfil sem a operação geram `ACE.ACESSO.NEGAR` com a operação pedida, sem dado pessoal além do ator (AUD-R01, INTEGRIDADE, seção 7.1).
+- **Recusa é auditada.** Sessão inválida, conta sem atribuição ou perfil sem a operação geram `ACE.ACESSO.NEGAR` com a operação pedida, sem dado pessoal além do ator (AUD-R01, INTEGRIDADE, seção 7.1). A recusa dentro do batch da escrita gera o mesmo evento, com o motivo da condição falsa (seção 3.1).
 - **Leitura de dado de outra pessoa é auditada.** Operação com `le_dado_restrito = 1` (21 na proposta) sempre grava evento, mesmo sendo leitura.
-- **Sem cache longo.** O legado guarda as permissões em cache por 60 segundos. Na plataforma, a consulta acima custa poucas linhas lidas; a recomendação é não usar cache no começo e medir no pacote P3. Revogação encerra as sessões no mesmo batch, então nenhum cache sobrevive a ela de qualquer forma.
+- **Sem cache longo.** O legado guarda as permissões em cache por 60 segundos. Na plataforma, a consulta acima custa poucas linhas lidas; a recomendação é não usar cache no começo e medir no pacote P3. Um cache, se um dia existir, só pode servir à checagem prévia: a escrita confere a autorização no estado da transação (seção 3.1), e por isso nenhum cache faz uma revogação confirmada ser ignorada numa escrita.
+
+### 3.1 Autorização dentro da escrita (ACE-R09)
+
+A checagem prévia acontece antes do batch e pode ficar velha: entre ela e o batch, outra requisição pode revogar a atribuição, encerrar a sessão ou bloquear a conta. Por isso, numa operação de alteração, a marca da unidade de trabalho só entra se a autorização vale **no estado da transação que grava** ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3). Sem a marca, nada do batch é gravado. A checagem prévia continua útil para responder logo, sem gastar escrita, e para achar a atribuição, mas nunca admite uma escrita.
+
+**O que a guarda confere, por classe de operação.**
+
+| `exige` | Na transação que grava | Recurso e titularidade |
+|---|---|---|
+| PERFIL | conta não bloqueada; atribuição da pessoa (ou unidade) dona da conta, não revogada e vigente em `$agora`; perfil ativo que inclui a operação; operação ativa; sessão da conta aberta e não expirada | o escopo do contrato do módulo, quando a operação tem (seção 4); na grade, `gh_escopos_edicao` para a SECRETARIA, e qualquer aba para o ADMINISTRADOR (GH-R07) |
+| CONTA_INSTITUCIONAL | conta não bloqueada; operação ativa; sessão da conta aberta e não expirada | criação: o registro nasce com `identidade_id = $conta`; alteração do próprio registro: o registro é da conta (`sol_solicitacoes.identidade_id = $conta`), como na correção da colação |
+| SISTEMA, adaptador | cliente ativo (`int_clientes.ativo = 1`) e com o tipo da tarefa em `int_cliente_tipos`; operação ativa | só a tarefa reservada por ele, na versão da reserva e antes de `reservada_ate` ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 3) |
+| SISTEMA, rotina agendada ou reação | operação ativa; na reação, a execução que a provocou existe (`causa_execucao_id`) | a pré-condição da própria rotina |
+| PUBLICO | não escreve: o catálogo só admite leitura ou acesso nessa classe (CHECK em `ace_operacoes`) | — |
+
+Ficam como pendência de negócio, sem mudar a guarda: o que a conta de setor pode fazer (DP-02; se aprovada como recomendado, ela só recebe perfil de leitura, e toda escrita dela falha em `perfil_com_operacao`) e os prazos de sessão da equipe e do aluno (pacote P3, seção 2).
+
+**Quando cada condição é avaliada.**
+
+| Condição | Tipo | Como é avaliada |
+|---|---|---|
+| revogação (`revogada_em`), bloqueio (`bloqueada_em`), sessão encerrada (`encerrada_em`), perfil e operação ativos, escopo | situação | pela existência do registro no estado da transação: uma revogação confirmada antes do batch recusa a escrita, qualquer que seja o horário gravado nela |
+| início e fim da atribuição (`inicio_em`, `fim_em`), expiração da sessão (`expira_em`) | instante | comparados com `$agora` |
+
+**Relógio.** `$agora` é lido uma vez por requisição, do relógio do Worker, e o mesmo valor vai para as datas que o batch grava (`ocorrido_em`, `estado_alterado_em`), para que a data comparada e a data gravada sejam a mesma. Uma diferença de relógio entre instâncias do Worker só desloca o início e o fim planejados por essa diferença; nunca faz valer de novo uma revogação ou um bloqueio, que são situação, não instante. O cenário C12c grava a revogação com horário 5 segundos depois do `$agora` da escrita, e a escrita é recusada do mesmo jeito.
+
+**Ordem entre a revogação e a escrita.** O D1 executa um batch de cada vez no mesmo banco ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 6). Se o batch da revogação foi confirmado antes do batch da escrita, a guarda lê a atribuição revogada e recusa. Se a escrita veio antes, ela era legítima naquele momento, e `aud_eventos.seq` mostra a ordem. O que conta é a confirmação do batch da revogação, não a tela de quem revogou. O portão G-D1-01 confere no D1 que a guarda e a classificação leem o estado do próprio batch. Réplicas de leitura, se um dia forem ligadas, só afetam a checagem prévia, porque toda escrita vai ao primário.
+
+**Fronteira entre o Worker e o banco.**
+
+| Conferido no Worker, antes de qualquer consulta | Conferido no banco, dentro do batch da escrita |
+|---|---|
+| token do Google (só na entrada); cookie e o resumo do token; origem da requisição e cabeçalho próprio contra requisição forjada (seção 8); módulo habilitado no ambiente ([ARQUITETURA.md](ARQUITETURA.md), seção 7); formato da chave de repetição; no adaptador, o token de identidade da conta de execução ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 2) | sessão, conta, atribuição, perfil, operação, escopo e titularidade; no adaptador, cliente, tipo de tarefa e reserva |
+
+**Limite.** Uma conta desativada no Google continua com a sessão da plataforma até `expira_em`, porque o Worker só confere o Google na entrada. O caminho imediato é `ACE.IDENTIDADE.BLOQUEAR`, que a guarda respeita na próxima escrita (C12h); o prazo da sessão da equipe é decisão do pacote P3.
+
+**Cenários.** A ferramenta confere com dados fictícios, no SQLite local: o controle positivo (C12a); a revogação confirmada pela operação, depois da checagem prévia, com o pedido ainda na versão esperada (C12b); o caso controlado só com a atribuição revogada (C12c) e o mesmo caso no molde da versão auditada, que concluía o pedido (C12d); a repetição depois da revogação, que não devolve o resultado registrado (C12e); vigência (C12f), sessão encerrada ou expirada (C12g), conta bloqueada (C12h), perfil sem a operação (C12i) e atribuição de outra pessoa (C12l); escopo da grade (C12j); tarefa e mensagem que não nascem numa escrita recusada (C12k); e o envio do aluno com a sessão encerrada (C3c).
 
 ## 4. Permissão por recurso
 
@@ -91,6 +128,7 @@ Algumas operações dependem de qual registro está em jogo, não só do perfil.
 - `ACE.ATRIBUICAO.REVOGAR` grava `revogada_em`, quem revogou e o motivo, e encerra as sessões da pessoa no mesmo batch (ACE-R06). A atribuição revogada não é apagada: é a prova de quem podia fazer o quê em cada data.
 - `fim_em` permite atribuição com prazo (um estagiário, uma comissão); vencida, deixa de valer sem nenhuma operação.
 - `ACE.IDENTIDADE.BLOQUEAR` bloqueia a conta na plataforma (não no Google) e encerra as sessões.
+- **Efeito nas escritas** (ACE-R09). A guarda de cada escrita lê a atribuição, a conta e a sessão no estado da transação. Depois de confirmada a revogação, nenhuma escrita com aquela atribuição passa, mesmo com a sessão aberta e a versão esperada (C12b, C12c), e a repetição de uma execução anterior não devolve o resultado registrado (C12e). Atribuição vencida, sessão encerrada ou expirada, conta bloqueada e perfil sem a operação têm o mesmo efeito (C12f a C12i).
 - Um perfil vigente por pessoa e módulo (índice único parcial, ACE-R04). Trocar de perfil é revogar um e conceder outro; o cenário C5c mostra que a atribuição antiga continua registrada.
 
 ## 6. Contas sem pessoa e contas de setor
@@ -119,5 +157,6 @@ Regras da migração: cada linha vira atribuição de uma pessoa encontrada pelo
 - Cliente OAuth do tipo interno no Workspace institucional (sugestão do parecer de 11/11/2026), com o domínio das contas de aluno e de servidor: a reivindicação `hd` precisa ser conferida para cada tipo de conta real.
 - Biblioteca de validação de token no Worker e cache das chaves públicas do Google.
 - Proteção contra requisição forjada entre sites: cookie SameSite, conferência da origem e cabeçalho próprio nas chamadas da API.
-- Prazos de sessão e o custo de escrita de `ultimo_uso_em`.
+- Prazos de sessão e o custo de escrita de `ultimo_uso_em`. O prazo da sessão da equipe é o que limita uma conta desativada no Google e ainda não bloqueada na plataforma (seção 3.1).
+- O cenário C12 repetido contra a homologação, com sessões e atribuições de teste.
 - Cloudflare Access como camada adicional opcional só para o portal da equipe (sugestão do parecer de 11/11/2026), sem substituir a autorização por operação.

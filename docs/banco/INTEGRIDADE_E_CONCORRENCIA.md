@@ -1,6 +1,6 @@
 # Integridade, concorrência, idempotência e auditoria
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026).** Os padrões abaixo foram conferidos num SQLite temporário em memória pela ferramenta ([ferramentas/README.md](ferramentas/README.md)), com dados fictícios. O SQLite local não é o D1: o que só o D1 responde está na seção 12 e nos portões do pacote P1 ([PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md)).
+> **Estado: PROPOSTO (rodada 1, 12/11/2026; seções 1, 3, 4, 5 e 12 revistas em 15/11/2026 pelo mandato 01 da P0, achado B-01).** Os padrões abaixo foram conferidos num SQLite temporário em memória pela ferramenta ([ferramentas/README.md](ferramentas/README.md)), com dados fictícios. O SQLite local não é o D1: o que só o D1 responde está na seção 12 e nos portões do pacote P1 ([PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md)).
 
 ## 1. Invariantes
 
@@ -18,6 +18,7 @@ Um invariante é o que nunca pode ser violado, em nenhum estado do banco (mandat
 | Um pedido de colação ativo por conta e colação | inserção guardada (seção 4) | COL-R04 | pacote P2 (teste da operação) |
 | Mesma chave de envio devolve o mesmo pedido; número de protocolo não é gasto em repetição | `UNIQUE (chave_envio)` e numeração na mesma transação | SOL-R03 | C3a, C3b |
 | Repetir uma execução não reaplica nada | marca da unidade de trabalho (seção 3) | princípio P7 | C1c |
+| Escrita só com a autorização valendo no estado da transação que grava: sessão, conta, atribuição, perfil, operação e escopo | marca da unidade de trabalho (seção 3) | ACE-R09 | C12, C3c |
 | Alteração não aceita versão superada | `UPDATE … WHERE versao = ?` dentro da pré-condição | princípio P8 | C1b |
 | Evento de auditoria nunca muda nem some | gatilhos | AUD-R02 | C4a, C4b |
 | Valor auditado só pode ser expurgado, nunca reescrito | gatilho `aud_alteracoes_so_expurgo` | AUD-R07, DP-11 | C4c, C4d |
@@ -40,22 +41,49 @@ Consequência para o desenho: **toda alteração é um único `batch()`**, monta
 
 ## 3. Unidade de trabalho
 
-Toda operação de alteração segue este molde. O exemplo é a conclusão de um pedido de trancamento total (`TRT.PEDIDO.CONCLUIR`), o mesmo que a ferramenta executa no cenário C1:
+Toda operação de alteração segue este molde. O exemplo é a conclusão de um pedido de trancamento total (`TRT.PEDIDO.CONCLUIR`), a mesma que a ferramenta executa nos cenários C1 e C12. A instrução 1 só cria a marca se três coisas valem no estado do banco dentro da transação que grava: **A**, a autorização (ACE-R09); **B**, a pré-condição de negócio; **C**, a execução ser nova.
 
 ```sql
--- 1. Marca: só entra se a pré-condição vale e se esta execução ainda não aconteceu.
+-- 1. Marca: só entra se A, B e C valem no estado da transação.
 INSERT INTO sis_execucoes_em_curso (execucao_id, operacao_codigo, iniciada_em)
   SELECT $exec, 'TRT.PEDIDO.CONCLUIR', $agora
-  WHERE EXISTS (SELECT 1 FROM sol_solicitacoes
-                WHERE id = $id AND tipo_codigo = 'TRT' AND versao = $versao AND estado_codigo = 'PENDENTE')
+  WHERE
+    -- A. Autorização: conta, atribuição, perfil, operação e sessão
+    --    (AUTENTICACAO_E_PERMISSOES.md, seção 3.1).
+        EXISTS (SELECT 1 FROM ace_identidades WHERE id = $conta AND bloqueada_em IS NULL)
+    AND EXISTS (SELECT 1 FROM ace_atribuicoes AS a JOIN ace_identidades AS i ON i.id = $conta
+                 WHERE a.id = $atribuicao AND (a.pessoa_id = i.pessoa_id OR a.unidade_id = i.unidade_id))
+    AND EXISTS (SELECT 1 FROM ace_atribuicoes WHERE id = $atribuicao AND revogada_em IS NULL)
+    AND EXISTS (SELECT 1 FROM ace_atribuicoes WHERE id = $atribuicao
+                 AND inicio_em <= $agora AND (fim_em IS NULL OR fim_em > $agora))
+    AND EXISTS (SELECT 1 FROM ace_atribuicoes AS a
+                  JOIN ace_perfis AS p ON p.modulo_codigo = a.modulo_codigo AND p.codigo = a.perfil_codigo AND p.ativo = 1
+                  JOIN ace_perfil_operacoes AS po ON po.modulo_codigo = a.modulo_codigo AND po.perfil_codigo = a.perfil_codigo
+                  JOIN ace_operacoes AS o ON o.codigo = po.operacao_codigo AND o.ativa = 1
+                 WHERE a.id = $atribuicao AND po.operacao_codigo = 'TRT.PEDIDO.CONCLUIR')
+    AND EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND identidade_id = $conta
+                 AND encerrada_em IS NULL AND expira_em > $agora)
+    -- B. Pré-condição de negócio: versão lida e estado esperado.
+    AND EXISTS (SELECT 1 FROM sol_solicitacoes
+                 WHERE id = $id AND tipo_codigo = 'TRT' AND versao = $versao AND estado_codigo = 'PENDENTE')
+    -- C. Execução nova.
     AND NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec);
 
--- 2. Auditoria, 3. alteração, 4. linha do tempo, 5. antes e depois:
---    cada instrução termina com a mesma condição.
+-- 2. Classificação: cada condição de A, e B, lidas no mesmo estado, e o evento
+--    anterior desta chave, se houver. Não decide nenhuma instrução do batch.
+SELECT <condição de A> AS conta_ativa, …, <condição de A> AS sessao_aberta, <B> AS precondicao,
+       e.operacao_codigo AS anterior_operacao, e.resultado AS anterior_resultado,
+       e.ator_identidade_id AS anterior_conta, json_extract(e.detalhe_json, '$.operacao') AS anterior_pedida
+  FROM (SELECT 1) AS uma_linha LEFT JOIN aud_eventos AS e ON e.execucao_id = $exec;
+
+-- 3. Auditoria, 4. alteração, 5. linha do tempo, 6. antes e depois (e as tarefas,
+--    quando a operação cria alguma): cada instrução termina com a mesma condição.
 INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, ator_identidade_id,
-                         ator_pessoa_id, perfil_codigo, canal, entidade_tabela, entidade_id)
-  SELECT $exec, $agora, 'TRT.PEDIDO.CONCLUIR', 'SUCESSO', $conta, $pessoa, 'ADMINISTRADOR', 'API',
-         'sol_solicitacoes', $id
+                         ator_pessoa_id, perfil_codigo, sessao_id, canal, entidade_tabela, entidade_id)
+  SELECT $exec, $agora, 'TRT.PEDIDO.CONCLUIR', 'SUCESSO', $conta,
+         (SELECT pessoa_id FROM ace_identidades WHERE id = $conta),
+         (SELECT perfil_codigo FROM ace_atribuicoes WHERE id = $atribuicao),
+         $sessao, 'API', 'sol_solicitacoes', $id
   WHERE EXISTS (SELECT 1 FROM sis_execucoes_em_curso WHERE execucao_id = $exec);
 
 UPDATE sol_solicitacoes
@@ -64,7 +92,8 @@ UPDATE sol_solicitacoes
 
 INSERT INTO sol_eventos (solicitacao_id, tipo_codigo, tipo_evento_codigo, ocorrido_em, estado_anterior_codigo,
                          estado_novo_codigo, versao_solicitacao, ator_pessoa_id, execucao_id, visivel_titular)
-  SELECT $id, 'TRT', 'ESTADO_ALTERADO', $agora, 'PENDENTE', 'CONCLUIDO', $versao + 1, $pessoa, $exec, 1
+  SELECT $id, 'TRT', 'ESTADO_ALTERADO', $agora, 'PENDENTE', 'CONCLUIDO', $versao + 1,
+         (SELECT pessoa_id FROM ace_identidades WHERE id = $conta), $exec, 1
   WHERE EXISTS (SELECT 1 FROM sis_execucoes_em_curso WHERE execucao_id = $exec);
 
 INSERT INTO aud_alteracoes (evento_seq, tabela, registro_id, campo, operacao_registro, valor_anterior, valor_novo)
@@ -72,24 +101,58 @@ INSERT INTO aud_alteracoes (evento_seq, tabela, registro_id, campo, operacao_reg
     FROM aud_eventos
    WHERE execucao_id = $exec AND EXISTS (SELECT 1 FROM sis_execucoes_em_curso WHERE execucao_id = $exec);
 
--- 6. Retira a marca. Fora de um batch, a tabela fica vazia.
+-- 7. Retira a marca. Fora de um batch, a tabela fica vazia.
 DELETE FROM sis_execucoes_em_curso WHERE execucao_id = $exec;
 ```
 
-Depois do batch, o Worker lê quantas linhas a instrução 1 inseriu:
+A ferramenta monta as instruções 1 e 2 da mesma lista de condições (função `unidadeDeTrabalho` do [ddl.mjs](ferramentas/ddl.mjs)), para que a guarda e a classificação nunca divirjam. A instrução 2 é uma leitura dentro do batch, mas nenhuma instrução depende dela (seção 2): todas dependem só da marca. Ela existe para o Worker saber, depois do batch, por que a marca não entrou, no mesmo estado que a guarda leu.
 
-| Instrução 1 inseriu | Situação | Resposta |
+**De onde vem cada parâmetro.**
+
+| Parâmetro | Origem |
+|---|---|
+| `$sessao` | a sessão achada pelo resumo do token do cookie, que o Worker confere ([AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md), seção 2) |
+| `$conta` | `ace_sessoes.identidade_id` dessa sessão; nunca vem da página |
+| `$atribuicao` | a atribuição que a checagem prévia achou para a conta e a operação |
+| `$agora` | o relógio do Worker, lido uma vez por requisição; o mesmo valor vai para as datas gravadas |
+| `$exec` | a chave de repetição (ver abaixo) |
+| `$id`, `$versao` | o registro e a versão que a tela leu |
+
+A pessoa (`ator_pessoa_id`) e o perfil (`perfil_codigo`) gravados não são parâmetros: o batch os lê da conta e da atribuição. A conta conferida pelo servidor é a origem da ligação entre o ator e a atribuição.
+
+Depois do batch, o Worker lê quantas linhas a instrução 1 inseriu e, se nenhuma, a linha da instrução 2. As linhas valem nesta ordem:
+
+| Instrução 1 | Instrução 2 | Situação | Resposta |
+|---|---|---|---|
+| 1 linha | — | executou agora | SUCESSO, com o estado novo |
+| 0 linhas | alguma condição de A é falsa | sem autorização no momento da escrita | NEGADO, com o motivo da primeira condição falsa (tabela seguinte); num segundo batch, o evento `ACE.ACESSO.NEGAR`; nada do registro é devolvido, nem o resultado de uma execução anterior com a mesma chave |
+| 0 linhas | A vale; existe evento com esta chave, da mesma conta e da mesma operação (ou a recusa dela) | repetição (por exemplo, a rede caiu e a página reenviou) | o resultado já registrado; nada é reaplicado |
+| 0 linhas | A vale; existe evento com esta chave, de outra conta ou operação | chave reaproveitada indevidamente | recusa sem revelar nada do outro evento |
+| 0 linhas | A vale; não existe evento; B é falsa | a pré-condição falhou (versão superada, estado mudou) | CONFLITO, gravado num segundo batch como evento com o mesmo `execucao_id` e resultado `CONFLITO`; uma repetição recebe a mesma resposta |
+
+A autorização vem antes da repetição de propósito: quem perdeu a permissão não recebe nem o resultado já registrado da própria execução anterior (cenário C12e).
+
+**Motivo da recusa.** A ordem das condições escolhe o motivo. A causa vem antes da sessão, porque revogar e bloquear também encerram as sessões (ACE-R06).
+
+| Condição | Motivo (`motivo_codigo`) | O que confere |
 |---|---|---|
-| 1 linha | executou agora | sucesso, com o estado novo |
-| 0 linhas e existe evento com este `execucao_id`, da mesma conta e operação | repetição (por exemplo, a rede caiu e a página reenviou) | o resultado já registrado; nada é reaplicado |
-| 0 linhas e existe evento com este `execucao_id` de outra conta ou operação | chave reaproveitada indevidamente | recusa sem revelar nada do outro evento |
-| 0 linhas e não existe evento | a pré-condição falhou (versão superada, estado mudou) | CONFLITO, gravado num segundo batch como evento com o mesmo `execucao_id` e resultado `CONFLITO`; uma repetição recebe a mesma resposta |
+| `conta_ativa` | CONTA_BLOQUEADA | a conta não está bloqueada na plataforma |
+| `atribuicao_da_conta` | ATRIBUICAO_DE_OUTRA_CONTA | a atribuição é da pessoa (ou da unidade) dona da conta; só falha por erro do Worker |
+| `atribuicao_nao_revogada` | ATRIBUICAO_REVOGADA | a atribuição não foi revogada |
+| `atribuicao_vigente` | ATRIBUICAO_FORA_DA_VIGENCIA | `inicio_em` ≤ `$agora` e, se houver `fim_em`, `$agora` < `fim_em` |
+| `perfil_com_operacao` | PERFIL_SEM_OPERACAO | o perfil está ativo e inclui a operação, e a operação está ativa |
+| `escopo` | FORA_DO_ESCOPO | o recurso está no escopo da atribuição, quando o contrato do módulo tem escopo (na grade, GH-R07) |
+| `sessao_aberta` | SESSAO_INVALIDA | a sessão é da conta, não foi encerrada e não expirou em `$agora` |
 
-**Por que a marca existe.** A primeira versão desta proposta usava o próprio evento de auditoria como marca: a instrução 1 gravava o evento só se a pré-condição valia, e as seguintes agiam se o evento com aquele `execucao_id` existia. O cenário C1c da ferramenta mostrou o defeito: numa repetição com o mesmo `execucao_id`, a instrução 1 não grava nada, mas as seguintes encontram o evento da primeira execução e reaplicam a alteração; o pedido chegou à versão 3, com a linha do tempo duplicada. A marca separa as duas perguntas ("a pré-condição vale?" e "esta execução já aconteceu?"), é respondida uma vez, na instrução 1, e só existe durante o batch. A ferramenta confere os quatro casos (C1a a C1d) e que nenhuma marca sobra.
+O evento de recusa leva o motivo e, no detalhe, a operação pedida, a chave pedida e as condições falsas, sem dado pessoal além do ator (AUD-R01). Se a chave pedida ainda não tem evento, a recusa fica nela, e uma repetição recebe a mesma recusa. Se já tem (repetição depois da revogação), a recusa vai numa chave nova, que aponta a pedida.
+
+**Por que a autorização entra na marca (achado B-01).** Na versão auditada (commit `0bfa1b9`), a marca só lia a pré-condição de negócio, e a permissão era conferida pelo Worker antes de montar o batch. Uma revogação confirmada entre essa conferência e o batch não impedia a escrita: o pedido ainda pendente, na versão esperada, era concluído (achado B-01 da auditoria independente do pacote P0, PR #15). Agora a autorização faz parte da pergunta da instrução 1, respondida no estado da transação que grava. A ferramenta reproduz o defeito com o molde antigo (C12d) e mostra o molde novo recusando no mesmo estado (C12c), com o controle positivo ao lado (C12a). Os casos de revogação confirmada pela operação, repetição, vigência, sessão, bloqueio, perfil, outra conta, escopo e tarefas são C12b e C12e a C12l; o do aluno, C3c.
+
+**Por que a marca existe.** A primeira versão desta proposta usava o próprio evento de auditoria como marca: a instrução 1 gravava o evento só se a pré-condição valia, e as seguintes agiam se o evento com aquele `execucao_id` existia. O cenário C1c da ferramenta mostrou o defeito: numa repetição com o mesmo `execucao_id`, a instrução 1 não grava nada, mas as seguintes encontram o evento da primeira execução e reaplicam a alteração; o pedido chegou à versão 3, com a linha do tempo duplicada. A marca separa a pergunta "esta execução já aconteceu?" das outras ("quem pede está autorizado agora?" e "a pré-condição vale?"); tudo é respondido uma vez, na instrução 1, e a marca só existe durante o batch. A ferramenta confere os quatro casos (C1a a C1d) e que nenhuma marca sobra.
 
 **De onde vem o `execucao_id`.** É um UUID por ação da pessoa. Quando a ação pode ser repetida pela rede (enviar pedido, concluir, salvar), a página sorteia a chave e a reenvia igual na repetição; o Worker confere o formato e o dono (tabela acima). Nas rotinas do sistema, o Worker gera a chave.
 
-**Recusa por validação ou permissão** (RECUSADO, NEGADO) não chega ao batch de alteração: o Worker grava só o evento de auditoria, num batch próprio, com o motivo (`motivo_codigo`).
+**Checagem prévia e recusa antes do batch.** O Worker continua conferindo a permissão antes de montar o batch, com as mesmas condições ([AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md), seção 3). Essa checagem prévia serve para responder logo, sem gastar escrita, e para achar a atribuição; ela não autoriza a escrita, que só a instrução 1 admite. Recusa por validação (RECUSADO) ou pela checagem prévia (NEGADO) não chega ao batch de alteração: o Worker grava só o evento de auditoria, num batch próprio, com o motivo (`motivo_codigo`). A recusa dentro do batch é registrada do mesmo jeito. O que o Worker confere e o que o banco confere, e quando cada condição vale, está na seção 3.1 do [AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md).
 
 ### 3.1 Reações a fatos de outro módulo
 
@@ -112,12 +175,16 @@ Três limites:
 
 ## 4. Inserção guardada: unicidade entre tabelas
 
-Quando o invariante envolve duas tabelas, o índice único não alcança. Exemplo: um pedido de colação ativo por conta e colação (COL-R04). O estado está em `sol_solicitacoes` e a colação em `col_pedidos`. A instrução 1 da unidade de trabalho leva a condição:
+Quando o invariante envolve duas tabelas, o índice único não alcança. Exemplo: um pedido de colação ativo por conta e colação (COL-R04). O estado está em `sol_solicitacoes` e a colação em `col_pedidos`. A instrução 1 da unidade de trabalho leva, além da autorização da classe CONTA_INSTITUCIONAL ([AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md), seção 3.1), a condição:
 
 ```sql
 INSERT INTO sis_execucoes_em_curso (execucao_id, operacao_codigo, iniciada_em)
   SELECT $exec, 'COL.PEDIDO.ENVIAR', $agora
-  WHERE NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec)
+  WHERE EXISTS (SELECT 1 FROM ace_identidades WHERE id = $conta AND bloqueada_em IS NULL)
+    AND EXISTS (SELECT 1 FROM ace_operacoes WHERE codigo = 'COL.PEDIDO.ENVIAR' AND ativa = 1)
+    AND EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND identidade_id = $conta
+                 AND encerrada_em IS NULL AND expira_em > $agora)
+    AND NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec)
     AND NOT EXISTS (
       SELECT 1 FROM sol_solicitacoes AS s
         JOIN col_pedidos AS c ON c.solicitacao_id = s.id
@@ -129,21 +196,25 @@ INSERT INTO sis_execucoes_em_curso (execucao_id, operacao_codigo, iniciada_em)
 
 ## 5. Número de protocolo sem RETURNING
 
-A documentação do D1 não declara `RETURNING`. O número é gerado dentro do batch, lendo o contador incrementado:
+A documentação do D1 não declara `RETURNING`. O número é gerado dentro do batch, depois da marca, lendo o contador incrementado; como todas as instruções da unidade de trabalho, cada uma depende da marca:
 
 ```sql
 INSERT INTO sol_sequencias_protocolo (tipo_codigo, periodo_chave, ultimo_numero)
-  VALUES ('COL', $colacao, 0) ON CONFLICT (tipo_codigo, periodo_chave) DO NOTHING;
+  SELECT 'COL', $colacao, 0
+   WHERE EXISTS (SELECT 1 FROM sis_execucoes_em_curso WHERE execucao_id = $exec)
+  ON CONFLICT (tipo_codigo, periodo_chave) DO NOTHING;
 UPDATE sol_sequencias_protocolo SET ultimo_numero = ultimo_numero + 1
- WHERE tipo_codigo = 'COL' AND periodo_chave = $colacao;
+ WHERE tipo_codigo = 'COL' AND periodo_chave = $colacao
+   AND EXISTS (SELECT 1 FROM sis_execucoes_em_curso WHERE execucao_id = $exec);
 INSERT INTO sol_solicitacoes (id, tipo_codigo, protocolo, chave_envio, …)
   SELECT $id, 'COL', t.prefixo_protocolo || '-' || s.periodo_chave || '-' || substr('00000' || s.ultimo_numero, -5),
          $chave_envio, …
     FROM sol_sequencias_protocolo AS s JOIN sol_tipos AS t ON t.codigo = s.tipo_codigo
-   WHERE s.tipo_codigo = 'COL' AND s.periodo_chave = $colacao;
+   WHERE s.tipo_codigo = 'COL' AND s.periodo_chave = $colacao
+     AND EXISTS (SELECT 1 FROM sis_execucoes_em_curso WHERE execucao_id = $exec);
 ```
 
-Depois do batch, o Worker lê o protocolo pelo `id` que ele mesmo gerou. A ferramenta confere (C3a) que dois recebimentos geram `PCG-20271-00001` e `PCG-20271-00002`, e (C3b) que reenviar com a mesma chave de envio é recusado sem consumir número, porque a unicidade de `chave_envio` desfaz o batch inteiro. No uso real, a repetição nem chega a esse ponto: a instrução de marca vê a execução anterior e o Worker devolve o protocolo já emitido (SOL-R03). Número nunca é reaproveitado. Só a colação tem prefixo hoje (`PCG`); os demais tipos dependem de DP-05.
+Depois do batch, o Worker lê o protocolo pelo `id` que ele mesmo gerou. A ferramenta confere (C3a) que dois recebimentos geram `PCG-20271-00001` e `PCG-20271-00002`; (C3b) que reenviar com a mesma chave de envio é recusado sem consumir número, porque a unicidade de `chave_envio` desfaz o batch inteiro; e (C3c) que um envio com a sessão do aluno já encerrada é recusado dentro do batch, sem pedido e sem número consumido. No uso real, a repetição nem chega a esse ponto: a instrução de marca vê a execução anterior e o Worker devolve o protocolo já emitido (SOL-R03). Número nunca é reaproveitado. Só a colação tem prefixo hoje (`PCG`); os demais tipos dependem de DP-05.
 
 ## 6. Concorrência e consistência de leitura
 
@@ -270,6 +341,7 @@ Proposta para validar: cópia diária fora da Cloudflare, no Drive institucional
 | Pergunta | Onde se responde |
 |---|---|
 | O batch do D1 desfaz tudo quando uma instrução falha | portão G-D1-01 (pacote P1) |
+| A guarda e a classificação leem o estado do próprio batch; o `SELECT` dentro do batch devolve a linha e o `INSERT … SELECT` da marca informa 0 ou 1 linha | portão G-D1-01 (pacote P1), com os cenários C1 e C12 |
 | Uma migration que falha no meio deixa o banco como estava; `defer_foreign_keys` vale dentro dela | portão G-D1-02 (pacote P1) |
 | O D1 aceita índice parcial, coluna gerada, visão, gatilho, `ON CONFLICT`, `typeof`, `json_valid` | ensaio do pacote P1 ([MODELO_LOGICO.md](MODELO_LOGICO.md), seção 2.12) |
 | Latência de um batch real e quantas linhas lidas cada consulta frequente custa | medição do pacote P1, com `meta.rows_read` |

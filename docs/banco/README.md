@@ -1,6 +1,8 @@
 # Banco de dados da GRADIP Plataforma
 
 > **Estado: PROPOSTO (rodada 1, de 12 a 15/11/2026).** Nada do banco está implementado. Não existe banco D1 criado, migration aplicada, Worker com acesso a dados, API nem login. O DDL de [ddl/proposta/](ddl/proposta/) nunca foi aplicado em banco nenhum: só foi carregado num SQLite temporário em memória pela [ferramenta de conferência](ferramentas/README.md), com dados fictícios. A proposta espera a auditoria independente e a aprovação expressa do responsável (pacote P0 do [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md); mandato, seção 17). O alvo é o Cloudflare D1 no plano Free, como referência de arquitetura e não como homologação (decisão D-016 do repositório); Free ou Paid é a DP-16.
+>
+> **Auditoria do P0 (15/11/2026).** A revisão independente (PR #15) não aprovou o P0 nesta rodada e apontou o achado bloqueante B-01: a concessão de acesso não entrava no predicado da escrita. O mandato 01 da P0 corrigiu o B-01 neste PR: a autorização passou a valer dentro da transação que grava (ACE-R09; [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3; [AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md), seção 3.1; cenário C12). A correção espera nova revisão independente e a decisão do responsável. O registro está em `Contexto/rodadas/2026-11-15-027-banco-p0-b01-corrigido.md`.
 
 Esta pasta responde ao mandato de arquitetura de dados de 12/11/2026. O ponto de partida para auditar é o [PARECER_RODADA_1.md](PARECER_RODADA_1.md), que traz o relatório final (seções A a H) e o veredito.
 
@@ -128,7 +130,7 @@ O que cada comando confere, e o que nenhum deles confere, está no [README da fe
 | pacote P0 a P6 | pacote de implementação do banco | [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md) |
 | G-D1-01 a G-D1-03 | portões técnicos do pacote P1 | [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md), seção 4 |
 | G0, G1, G2 | portões institucionais do segundo parecer | [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md), seção 11 |
-| C1 a C11 | cenários da ferramenta com dados fictícios | [ferramentas/README.md](ferramentas/README.md) |
+| C1 a C12 | cenários da ferramenta com dados fictícios | [ferramentas/README.md](ferramentas/README.md) |
 | `MODULO.OBJETO.ACAO` | operação ou tipo de tarefa do catálogo | `ace_operacoes` e `int_tipos_tarefa` do DDL |
 | D-*nnn* | decisão do responsável no repositório | `Contexto/DECISOES.md` |
 

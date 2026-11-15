@@ -2,6 +2,8 @@
 
 > **Estado: PROPOSTO (rodada 1, de 12 a 15/11/2026).** Relatório final pedido pela seção 17 do mandato de arquitetura de dados de 12/11/2026 (entregável 20). É o parecer de quem escreveu a proposta, não a auditoria independente: essa é o pacote P0 do [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md), e parecer de IA não é aprovação humana. Nada foi implementado: não existe banco D1, migration, Worker com acesso a dados, API, login nem dado real migrado. O DDL nunca foi aplicado em banco nenhum.
 
+> **Atualização de 15/11/2026, depois da auditoria independente do P0.** Este parecer descreve a versão `0bfa1b9`, que foi auditada no PR #15. A auditoria não aprovou o P0 nesta rodada e apontou o achado bloqueante B-01: a concessão de acesso não entrava no predicado da escrita. O mandato 01 da P0 corrigiu o B-01 no mesmo PR: a autorização passou a valer dentro da transação que grava (ACE-R09; [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3; cenário C12). Os números, a saída da ferramenta e o veredito abaixo continuam sendo os da versão auditada; depois da correção, são 162 regras e os cenários C1 a C12. O registro da correção está em `Contexto/rodadas/2026-11-15-027-banco-p0-b01-corrigido.md`.
+
 **Veredito: APTA COM RESSALVAS.** A arquitetura está pronta para a auditoria independente, mas **não está pronta para implementação**. Os motivos estão na seção H.
 
 ## Resumo

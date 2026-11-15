@@ -23,7 +23,7 @@ Toda regra tem uma linha no registro por domínio (seção 5). Regras críticas,
 | Mensagens de erro | códigos de recusa (os do legado, quando existem) |
 | Entidades afetadas | tabelas |
 | Operações | `MODULO.OBJETO.ACAO` |
-| Testes | cenário da ferramenta (C1 a C11), restrição do DDL ou pacote em que o teste será escrito |
+| Testes | cenário da ferramenta (C1 a C12), restrição do DDL ou pacote em que o teste será escrito |
 | Estado de aprovação | vigente no legado, decidida e não implementada, proposta ou pendente |
 | Histórico | mudanças da regra, com data |
 
@@ -56,9 +56,9 @@ Repositório legado `Sistemas_IPUSP_GoogleScript`, main `a08959c` (11/11/2026), 
 | F15 | `docs/sistemas/grade-horaria-visual/README.md`, `DADOS_E_SEGURANCA.md` |
 | F16 | `docs/arquitetura/GUIA_DE_MIGRACAO_TECNOLOGICA.md` |
 | F17 | `docs/sistemas/painel-servidores/README.md`, `docs/sistemas/painel-solicitacoes/README.md` |
-| PLAT | repositório GRADIP_Plataforma: `Contexto/DECISOES.md` (D-013) e o mandato de arquitetura de dados de 12/11/2026 |
+| PLAT | repositório GRADIP_Plataforma: `Contexto/DECISOES.md` (D-013), o mandato de arquitetura de dados de 12/11/2026 e o mandato 01 da P0 do banco (15/11/2026), que corrige o achado B-01 da auditoria independente |
 
-**Testes.** C1 a C11: cenários da ferramenta (`ddl.mjs conferir`), já executados com dados fictícios. DDL: restrição do esquema, carregada e conferida pela ferramenta. P2 a P5: pacote do [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md) em que o teste será escrito (P2, operações e unidade de trabalho; P3, acesso e adaptador; P4, módulo e páginas; P5, migração); ainda não existe.
+**Testes.** C1 a C12: cenários da ferramenta (`ddl.mjs conferir`), já executados com dados fictícios. DDL: restrição do esquema, carregada e conferida pela ferramenta. P2 a P5: pacote do [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md) em que o teste será escrito (P2, operações e unidade de trabalho; P3, acesso e adaptador; P4, módulo e páginas; P5, migração); ainda não existe.
 
 ## 3. Rastreabilidade
 
@@ -201,6 +201,27 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | Estado | vigente no legado de forma não atômica; proposta atômica |
 | Histórico | 12/11/2026: registrada |
 
+### ACE-R09 — autorização válida dentro da escrita
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | quem perdeu o acesso não altera mais nada, mesmo com a tela ainda aberta e mesmo que a conferência feita antes da revogação tenha passado |
+| Domínio | `ace`, aplicada pela unidade de trabalho (`sis`) |
+| Fonte | PLAT: achado B-01 da auditoria independente da P0 e mandato 01 da P0 (15/11/2026); classe IP, confiança Proposto |
+| Condições | toda operação de alteração das classes que escrevem (PERFIL, CONTA_INSTITUCIONAL, SISTEMA) |
+| Entradas | sessão e conta conferidas pelo Worker; atribuição achada pela checagem prévia; `$agora` do Worker; o recurso da operação |
+| Validações | conta não bloqueada; atribuição da pessoa (ou unidade) dona da conta, não revogada e vigente; perfil ativo com a operação; operação ativa; escopo do módulo; sessão aberta e não expirada; na conta institucional, a titularidade; no adaptador, cliente e reserva ([AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md), seção 3.1) |
+| Resultado | a marca da unidade de trabalho só entra com todas as condições verdadeiras no estado da transação que grava; sem a marca, nada do batch é gravado |
+| Efeitos colaterais | na recusa, um evento `ACE.ACESSO.NEGAR` com o motivo, a operação e a chave pedidas, num segundo batch; nenhuma alteração, linha do tempo, evento de sucesso, tarefa ou mensagem |
+| Estados | não muda estado de negócio |
+| Exceções | operação PUBLICO não escreve; a manutenção direta no banco, fora da API, segue o procedimento próprio, com o canal MANUTENCAO ([GOVERNANCA.md](GOVERNANCA.md), seção 6) |
+| Mensagens | NEGADO, com CONTA_BLOQUEADA, ATRIBUICAO_DE_OUTRA_CONTA, ATRIBUICAO_REVOGADA, ATRIBUICAO_FORA_DA_VIGENCIA, PERFIL_SEM_OPERACAO, FORA_DO_ESCOPO, OPERACAO_INATIVA ou SESSAO_INVALIDA (códigos propostos) |
+| Entidades | `sis_execucoes_em_curso`, `ace_sessoes`, `ace_identidades`, `ace_atribuicoes`, `ace_perfis`, `ace_perfil_operacoes`, `ace_operacoes`, `aud_eventos` |
+| Operações | todas as de alteração |
+| Testes | C12a a C12l e C3c, no SQLite local; portão G-D1-01 no D1; pacotes P2 e P3 |
+| Estado | proposta |
+| Histórico | 15/11/2026: registrada (mandato 01 da P0) |
+
 ## 5. Registro por domínio
 
 ### 5.1 Institucional (`ins`)
@@ -239,6 +260,7 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | ACE-R06 | Revogar perfil encerra as sessões da pessoa no mesmo batch | PLAT | IP | Proposto | proposta | ACE.ATRIBUICAO.REVOGAR | ace_atribuicoes, ace_sessoes | P3 |
 | ACE-R07 | Conta Google vinculada sozinha à pessoa só quando o e-mail verificado pertence a exatamente uma pessoa; senão, vinculação manual | PLAT | IP | Proposto | proposta | ACE.SESSAO.INICIAR, ACE.IDENTIDADE.VINCULAR | ace_identidades, pes_emails | P3 |
 | ACE-R08 | Sem senha própria | PLAT (mandato, seção 10; D-013) | DR | Confirmado | decidida | — | nenhuma coluna de senha | revisão |
+| ACE-R09 | A escrita só é admitida se a autorização (sessão, conta, atribuição, perfil, operação e escopo) vale no estado da transação que grava; a checagem prévia do Worker não basta | PLAT (achado B-01 da auditoria independente da P0) | IP | Proposto | proposta | todas as de alteração | sis_execucoes_em_curso, ace_sessoes, ace_identidades, ace_atribuicoes | C12, C3c |
 
 ### 5.4 Auditoria (`aud`)
 
@@ -462,3 +484,4 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | 13/11/2026 | Revisão na mesma rodada, ao escrever o README de currículos contra o código do legado: EC-R14 a EC-R17 e RC-R08 a RC-R10 registradas (oferta ajustada e sucessão de currículos; conferência dos valores lidos por OCR; lista de disciplinas por unidade; exclusão; ativação, edição e cópia de conjuntos; um requisito ativo por critério). EC-R06, EC-R07 e EC-R09 passaram a apontar o serviço da oferta efetiva e a ficha gravada numa operação só; fontes F12 e F13 ampliadas (160 regras) |
 | 13/11/2026 | Revisão na mesma rodada, ao escrever o README da grade horária contra o código do legado: GH-R14 registrada (auditoria da grade aberta a leitores e administradores da Estrutura), com a operação `GH.AUDITORIA.CONSULTAR`; fonte F12 ampliada (161 regras) |
 | 15/11/2026 | Revisão na mesma rodada, ao comparar a proposta com as prévias visuais do main: o estado de GH-R08 passou a citar a DP-29 (grade pública na hora ou só a versão publicada). Nenhuma regra nova (161 regras) |
+| 15/11/2026 | Mandato 01 da P0 do banco, depois do achado B-01 da auditoria independente: ACE-R09 registrada, com ficha (a autorização vale dentro da transação que grava, não só na checagem prévia do Worker); fonte PLAT ampliada; cenários C1 a C12 (162 regras, 7 fichas) |
