@@ -1,0 +1,182 @@
+[
+ {
+  "migration": "0001_sis_registro.sql",
+  "instrucoes_A": 5,
+  "instrucoes_B_sem_registro": 5,
+  "comentarios_movidos": 1,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "902f75f80189101888861d3a451f57ea7d60fa4036c1cfac3678727a008277b9",
+  "sha256_executavel_B_sem_registro": "902f75f80189101888861d3a451f57ea7d60fa4036c1cfac3678727a008277b9"
+ },
+ {
+  "migration": "0002_ins_estrutura_institucional.sql",
+  "instrucoes_A": 16,
+  "instrucoes_B_sem_registro": 16,
+  "comentarios_movidos": 9,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "290329bf02cacec3a9a60014330d0a8b5679f20e4a32c244edf787d1ede59887",
+  "sha256_executavel_B_sem_registro": "290329bf02cacec3a9a60014330d0a8b5679f20e4a32c244edf787d1ede59887"
+ },
+ {
+  "migration": "0003_pes_cadastro_unico.sql",
+  "instrucoes_A": 18,
+  "instrucoes_B_sem_registro": 18,
+  "comentarios_movidos": 10,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "ba4c5de6014fd172cd9b01ff57bd660e1a6e225a758e5f33f5c1bf7a90c9e941",
+  "sha256_executavel_B_sem_registro": "ba4c5de6014fd172cd9b01ff57bd660e1a6e225a758e5f33f5c1bf7a90c9e941"
+ },
+ {
+  "migration": "0004_ace_identidade_e_permissoes.sql",
+  "instrucoes_A": 23,
+  "instrucoes_B_sem_registro": 23,
+  "comentarios_movidos": 13,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "b3431a51a3437b7acfbb0cb338c2717dea94461a17d08863df75190aa11c1b85",
+  "sha256_executavel_B_sem_registro": "b3431a51a3437b7acfbb0cb338c2717dea94461a17d08863df75190aa11c1b85"
+ },
+ {
+  "migration": "0005_int_fila_de_tarefas.sql",
+  "instrucoes_A": 26,
+  "instrucoes_B_sem_registro": 26,
+  "comentarios_movidos": 13,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "0e6fa46f15e820f0b3ff630f4e89bc9549a0c13464aa5215e5acfdf439d9dff7",
+  "sha256_executavel_B_sem_registro": "0e6fa46f15e820f0b3ff630f4e89bc9549a0c13464aa5215e5acfdf439d9dff7"
+ },
+ {
+  "migration": "0006_aud_auditoria.sql",
+  "instrucoes_A": 27,
+  "instrucoes_B_sem_registro": 27,
+  "comentarios_movidos": 12,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "2d1429c778b5cbf153d3a1b81026fcee14a40dcdcf346070d9ef165dc0d280bc",
+  "sha256_executavel_B_sem_registro": "2d1429c778b5cbf153d3a1b81026fcee14a40dcdcf346070d9ef165dc0d280bc"
+ },
+ {
+  "migration": "0007_doc_documentos.sql",
+  "instrucoes_A": 26,
+  "instrucoes_B_sem_registro": 26,
+  "comentarios_movidos": 13,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "e82666229641675e5af66c5c464bcd7517bc91f2cd5b9bda8c623b8dabf9be03",
+  "sha256_executavel_B_sem_registro": "e82666229641675e5af66c5c464bcd7517bc91f2cd5b9bda8c623b8dabf9be03"
+ },
+ {
+  "migration": "0008_sol_nucleo_solicitacoes.sql",
+  "instrucoes_A": 40,
+  "instrucoes_B_sem_registro": 40,
+  "comentarios_movidos": 21,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "3444cb4cc04f44d428461e2496ee2597fe88cdea2670aba6999195cbabd78d40",
+  "sha256_executavel_B_sem_registro": "3444cb4cc04f44d428461e2496ee2597fe88cdea2670aba6999195cbabd78d40"
+ },
+ {
+  "migration": "0010_ec_estrutura_curricular.sql",
+  "instrucoes_A": 41,
+  "instrucoes_B_sem_registro": 41,
+  "comentarios_movidos": 27,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "a4cfc0a49baed34f8e4461619eb2be2112243d6dc1a64000243c0ec73d4e4e8a",
+  "sha256_executavel_B_sem_registro": "a4cfc0a49baed34f8e4461619eb2be2112243d6dc1a64000243c0ec73d4e4e8a"
+ },
+ {
+  "migration": "0011_rc_regras_curriculares.sql",
+  "instrucoes_A": 23,
+  "instrucoes_B_sem_registro": 23,
+  "comentarios_movidos": 13,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "789f028c56b3a6ca5a09edcde6bb9de7c623265b7fd3dd30a54d08ea1f5fc228",
+  "sha256_executavel_B_sem_registro": "789f028c56b3a6ca5a09edcde6bb9de7c623265b7fd3dd30a54d08ea1f5fc228"
+ },
+ {
+  "migration": "0020_exc_exclusao_disciplinas.sql",
+  "instrucoes_A": 13,
+  "instrucoes_B_sem_registro": 13,
+  "comentarios_movidos": 4,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "51e2142a2d526913e9e267b712d30e7b1b8ab19a5a6c20a567ab21963f5506b4",
+  "sha256_executavel_B_sem_registro": "51e2142a2d526913e9e267b712d30e7b1b8ab19a5a6c20a567ab21963f5506b4"
+ },
+ {
+  "migration": "0021_trp_trancamento_parcial.sql",
+  "instrucoes_A": 9,
+  "instrucoes_B_sem_registro": 9,
+  "comentarios_movidos": 2,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "8960c1b7741c69dea13f6867e10e2836b2dc175934d6690e749854592ff11c9c",
+  "sha256_executavel_B_sem_registro": "8960c1b7741c69dea13f6867e10e2836b2dc175934d6690e749854592ff11c9c"
+ },
+ {
+  "migration": "0022_trt_trancamento_total.sql",
+  "instrucoes_A": 7,
+  "instrucoes_B_sem_registro": 7,
+  "comentarios_movidos": 0,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "7efb77fa473c847c56d2b7fb101bb922919a86e239a0c38b37e4e34b4701d7f4",
+  "sha256_executavel_B_sem_registro": "7efb77fa473c847c56d2b7fb101bb922919a86e239a0c38b37e4e34b4701d7f4"
+ },
+ {
+  "migration": "0023_hab_abertura_habilitacoes.sql",
+  "instrucoes_A": 10,
+  "instrucoes_B_sem_registro": 10,
+  "comentarios_movidos": 1,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "a5aa75c891efc8b767a97f3682e7b213da3b45cc1bd94a97c2c9f62309be987e",
+  "sha256_executavel_B_sem_registro": "a5aa75c891efc8b767a97f3682e7b213da3b45cc1bd94a97c2c9f62309be987e"
+ },
+ {
+  "migration": "0024_col_pedido_colacao.sql",
+  "instrucoes_A": 13,
+  "instrucoes_B_sem_registro": 13,
+  "comentarios_movidos": 6,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "e05493c1ab0ceed0a9e45afcff1b13648923473c2a2c2196ca3d3ad210ae15e4",
+  "sha256_executavel_B_sem_registro": "e05493c1ab0ceed0a9e45afcff1b13648923473c2a2c2196ca3d3ad210ae15e4"
+ },
+ {
+  "migration": "0025_dip_processos_diploma.sql",
+  "instrucoes_A": 40,
+  "instrucoes_B_sem_registro": 40,
+  "comentarios_movidos": 23,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "58d746ba1254e612af9810762f087c823bd1905a637a0f5ecf42ff51f8c09bdf",
+  "sha256_executavel_B_sem_registro": "58d746ba1254e612af9810762f087c823bd1905a637a0f5ecf42ff51f8c09bdf"
+ },
+ {
+  "migration": "0030_gh_grade_horaria.sql",
+  "instrucoes_A": 29,
+  "instrucoes_B_sem_registro": 29,
+  "comentarios_movidos": 18,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "9dea71abb2f355d0b635c52032118857d651f02f10ede14cd66df02c54262620",
+  "sha256_executavel_B_sem_registro": "9dea71abb2f355d0b635c52032118857d651f02f10ede14cd66df02c54262620"
+ },
+ {
+  "migration": "0040_mig_migracao_legado.sql",
+  "instrucoes_A": 23,
+  "instrucoes_B_sem_registro": 23,
+  "comentarios_movidos": 12,
+  "sql_executavel_igual": true,
+  "ultima_de_B_e_o_registro": true,
+  "sha256_executavel_A": "f4382e66c2bf8c4dbcd3b5ea5b3f70593e0176ce37cfc74782bca97041418152",
+  "sha256_executavel_B_sem_registro": "f4382e66c2bf8c4dbcd3b5ea5b3f70593e0176ce37cfc74782bca97041418152"
+ }
+]
