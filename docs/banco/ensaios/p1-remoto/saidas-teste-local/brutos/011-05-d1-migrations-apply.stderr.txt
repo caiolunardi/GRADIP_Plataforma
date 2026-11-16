@@ -4,4 +4,4 @@
 ✘ [ERROR] To execute a transaction, please use the state.storage.transaction() or state.storage.transactionSync() APIs instead of the SQL BEGIN TRANSACTION or SAVEPOINT statements. The JavaScript API is safer because it will automatically roll back on exceptions, and because it interacts correctly with Durable Objects' automatic atomic write coalescing.
 
 
-🪵  Logs were written to "<trabalho>/logs-wrangler/wrangler-2026-11-16_16-22-37_201.log"
+🪵  Logs were written to "<trabalho>/logs-wrangler/wrangler-2026-11-16_17-21-38_940.log"

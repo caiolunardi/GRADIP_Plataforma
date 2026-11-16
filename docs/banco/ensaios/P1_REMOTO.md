@@ -1,10 +1,11 @@
 # Pacote P1, parte remota: o roteiro da prova no D1 descartável
 
-> **Estado: PREPARAÇÃO, 16/11/2026 (mandato 06).** Este documento entrega o roteiro, os insumos e a matriz de evidências da prova remota, testados só no modo local, sem conta. Nada rodou na Cloudflare: nenhum banco foi criado, nenhuma conta ou token foi usado, nenhum Worker foi publicado. Quem roda o modo remoto é o responsável, depois da auditoria, do registro do G0 e da autorização própria da parte remota (D-040). O resultado remoto é registrado depois, em outro documento e outra rodada.
+> **Estado: PREPARAÇÃO, 16/11/2026 (mandatos 06 e 07).** Este documento entrega o roteiro, os insumos e a matriz de evidências da prova remota, testados só no modo local, sem conta. Nada rodou na Cloudflare: nenhum banco foi criado, nenhuma conta ou token foi usado, nenhum Worker foi publicado. Quem roda o modo remoto é o responsável, depois da auditoria, do registro do G0 e da autorização própria da parte remota (D-040). O resultado remoto é registrado depois, em outro documento e outra rodada. O mandato 07 corrigiu a conferência da conta e do UUID, a reconfirmação do alvo e a prova do Time Travel, apontadas na auditoria da rodada 037 (seção 17).
 
 ## 1. Resultado
 
-- **O roteiro roda inteiro no modo local.** `prova_remota.ps1 -Modo Local` passou pelas dez etapas no PowerShell 7.7.0 (Linux), com o D1 local do Wrangler 4.162.0, e a matriz de evidências deu **48 de 48 itens** (seção 12). O modo local exercita os mesmos comandos, na mesma ordem, com `--local` no lugar de `--remote`. O que só existe no remoto (Time Travel, conta, CPU na Cloudflare, limite de consultas por invocação) aparece como item "só local" ou fica para a execução do responsável.
+- **Correções do mandato 07 (seção 17).** A conta, o nome e o UUID são comparados na saída original do Wrangler, em memória, e só o que é gravado sai sem identificadores, inclusive o UUID do `d1 create`. Antes de escrever, restaurar ou excluir, cada etapa reconfirma a conta, o nome e o UUID, também na retomada por `-Etapas`. A restauração só roda depois de uma consulta confirmar a mudança de controle, e a limpeza só passa com a exclusão confirmada e uma nova listagem válida. A matriz falha com saída vazia, registro obrigatório ausente ou alvo não reconfirmado. Os controles com um Wrangler falso, sem rede, passaram 32 de 32.
+- **O roteiro roda inteiro no modo local.** `prova_remota.ps1 -Modo Local` passou pelas dez etapas no PowerShell 7.7.0 (Linux), com o D1 local do Wrangler 4.162.0, e a matriz de evidências deu **55 de 55 itens** (seção 12). O modo local exercita os mesmos comandos, na mesma ordem, com `--local` no lugar de `--remote`. O que só existe no remoto (Time Travel, conta, CPU na Cloudflare, limite de consultas por invocação) aparece como item "só local" ou fica para a execução do responsável.
 - **As três correções pedidas na auditoria do mandato 05 estão feitas e testadas** (seção 3). A matriz termina com código 1 quando algum item falha. Os avisos do Node e do Wrangler ficam separados do erro de SQL, e o log bruto é preservado. O C9 é julgado pelo efeito esperado em cada motor. O controle de falha da matriz passou 10 de 10, com os códigos `[0,1,1,1,1,1,1,1,1,1]`.
 - **O G0 não está registrado no `Contexto/`.** O roteiro para na parada 0 sem o registro dele e sem a palavra de autorização (seção 4).
 - **Recursos remotos.** São três: R1, o D1 descartável; R2, a sessão remota do Wrangler, um Worker de proxy temporário que o próprio Wrangler cria e encerra nas etapas pelo binding; e R3, opcional, um Worker temporário de medição, para a CPU (RI-17) e o limite por invocação (H-P1-08). Cada um tem parada própria (seção 5).
@@ -16,12 +17,14 @@
 | Item | Valor |
 |---|---|
 | Ponto de partida | `e50aa5b3997189763cf2b1f539dc5dae7a4af356` (PR #19); a árvore de `docs/banco` usada nas provas continua sendo a de `743a406c311c65c085fc40d0fd51a9bc8f36ff15`, extraída por `git archive` |
-| SHA final | na descrição do PR e na rodada 036 do `Contexto/` |
+| SHA testado no mandato 07 | `10d3ab73b8de68b1a2bff601bfe51409863ab704` (correções em `0341563` e `10d3ab7`); o mandato 06 tinha testado `4c57bf3` |
+| SHA final | na descrição do PR e nas rodadas 036 e 038 do `Contexto/` |
 | Wrangler | 4.162.0, a mesma versão do mandato 05, com o Miniflare 5.20261113.0-beta e o workerd 1.20261113.1; o roteiro recusa outra versão |
 | Node.js | 22.13 ou mais novo; testado com v22.23.4 (linux-x64) |
-| PowerShell | testado no PowerShell 7.7.0 (pwsh, linux-x64). Foi escrito para o Windows PowerShell 5.1 também (sem `??`, sem operador ternário, sem `&&`; arquivo em UTF-8 com BOM), mas não foi testado nele nem no Windows |
+| PowerShell | testado no PowerShell 7.7.0 (pwsh, linux-x64). Foi escrito para o Windows PowerShell 5.1 também (sem `??`, sem operador ternário, sem `&&`; arquivo em UTF-8 com BOM), mas não foi testado nele nem no Windows. No PowerShell 7, a telemetria e a busca de atualização se desligam pelas variáveis oficiais `POWERSHELL_TELEMETRY_OPTOUT=1` e `POWERSHELL_UPDATECHECK=Off`, definidas antes de abrir o `pwsh`; foram usadas nos testes |
 | `ddl.mjs` | sha256 `4c4585b1f38d5c9ee64d5f05592f883ad1477bb25fd313e90a9c85bb3137e22c` |
 | Evidências do teste local | [`p1-remoto/saidas-teste-local/`](p1-remoto/saidas-teste-local/), com `matriz_remota.jsonl`, os brutos de cada chamada e `SHA256SUMS`, gravados pelo roteiro no SHA testado (`head_do_roteiro` em `00-preparar.jsonl`); `console-pwsh.txt` é a saída do console, com os caminhos trocados, fora do `SHA256SUMS` |
+| Evidências dos controles com o Wrangler falso | [`p1-remoto/saidas-controle-remoto/`](p1-remoto/saidas-controle-remoto/) (seção 17.6) |
 | Evidências do ensaio local refeito | [`p1-local/saidas/`](p1-local/saidas/), com `controle_matriz.jsonl`, `brutos/` e `SHA256SUMS` |
 
 ## 3. As três correções do ensaio local
@@ -89,9 +92,9 @@ O `reproduzir.sh` rodou num checkout limpo, com o resultado `{"itens":41,"ok":41
 
 **G0.** O PLANO_IMPLEMENTACAO, seção 11, pede o G0 (ciência da chefia e regras da conta) antes do primeiro recurso remoto. O `Contexto/` não tem esse registro: nem o ATUAL.md, nem as decisões, nem as rodadas até a 035. Por isso o modo remoto começa pela **parada 0**: o roteiro não roda sem `-G0 '<registro do G0>'`, que é o texto ou a referência do registro, e sem que o responsável digite `AUTORIZADO`. O roteiro não confere o conteúdo do G0. Ele só impede que a parte remota comece sem que alguém o informe.
 
-**Conta.** O Account ID entra por parâmetro (`-ContaEsperada`) e pela variável `CLOUDFLARE_ACCOUNT_ID` da sessão do responsável. Não fica no Git, e as saídas o trocam por `<conta>`. No preflight, o `wrangler whoami --json` mostra as contas visíveis só no console. O roteiro para se a conta esperada não aparecer, se houver mais de uma conta visível sem `CLOUDFLARE_ACCOUNT_ID` igual à esperada, ou se a variável apontar para outra conta. Depois, o responsável digita os seis últimos caracteres da conta.
+**Conta.** O Account ID entra por parâmetro (`-ContaEsperada`) e pela variável `CLOUDFLARE_ACCOUNT_ID` da sessão do responsável. Não fica no Git, e as saídas o trocam por `<conta>`. No preflight, o `wrangler whoami --json` mostra as contas visíveis só no console. O roteiro para se a conta esperada não aparecer, se houver mais de uma conta visível sem `CLOUDFLARE_ACCOUNT_ID` igual à esperada, ou se a variável apontar para outra conta. Depois, o responsável digita os seis últimos caracteres da conta. A comparação usa a saída original do `whoami`, em memória, e falha de comando ou saída sem JSON também param o roteiro (seção 17.2).
 
-**Banco proposto.** O nome padrão é `gradip-ensaio-p1-descartavel`, que pode ser trocado por `-NomeBanco`. A localização é a padrão da Cloudflare, ou a de `-Localizacao`. Ele recebe só dados fictícios e é excluído na etapa `limpeza`. O ID sai do `d1 create` e é conferido pelo `d1 info`. Ele fica só em `prova.json`, na pasta de trabalho, e as saídas o trocam por `<id-do-banco>`. Se já existir um banco com o nome proposto, o preflight para, e o responsável escolhe outro nome ou informa `-IdBanco` para usar o existente.
+**Banco proposto.** O nome padrão é `gradip-ensaio-p1-descartavel`, que pode ser trocado por `-NomeBanco`. A localização é a padrão da Cloudflare, ou a de `-Localizacao`. Ele recebe só dados fictícios e é excluído na etapa `limpeza`. O ID é lido da saída original do `d1 create` e conferido pelo `d1 list` e pelo `d1 info`. Daí em diante, conta, nome e ID formam o alvo da prova, reconfirmado antes de cada operação que escreve, restaura ou exclui (seção 17.3). Ele fica só em `prova.json`, na pasta de trabalho, e as saídas o trocam por `<id-do-banco>`. Se já existir um banco com o nome proposto, o preflight para, e o responsável escolhe outro nome ou informa `-IdBanco` para usar o existente.
 
 **Recursos remotos.**
 
@@ -121,6 +124,8 @@ Cada parada mostra o que vai acontecer e exige que o responsável digite um text
 
 A etapa também para sozinha, com código 3 e o motivo na última linha da saída, quando uma conferência não bate. Isso acontece, por exemplo, com outra versão do Wrangler, uma conta não visível, um ID que não confere, um `migrations apply` com falha ou uma exportação que não carrega. Nesse caso o roteiro não segue para a próxima etapa.
 
+**Reconfirmação do alvo.** Além das paradas, antes de cada operação que escreve, restaura ou exclui, a etapa confere de novo a conta, o nome e o UUID na Cloudflare, e para sem fazer a operação se algo não conferir (seção 17.3).
+
 ## 6. Etapas, CLI e binding
 
 O [`prova_remota.ps1`](p1-remoto/prova_remota.ps1) chama, para cada etapa, `node etapa.mjs <etapa> <prova.json>`. O [`etapa.mjs`](p1-remoto/etapa.mjs) chama o Wrangler por lista de argumentos, sem shell, e grava uma linha JSON por passo em `<saídas>/NN-<etapa>.jsonl`. O stdout e o stderr de cada chamada vão para `<saídas>/brutos/`. As provas separam duas rotas:
@@ -137,9 +142,9 @@ O [`prova_remota.ps1`](p1-remoto/prova_remota.ps1) chama, para cada etapa, `node
 | `binding` | binding (R2) | foto do banco; C1 a C13 e H-P1-04 (`cenarios_d1.mjs`), DN-2 e DN-3 (`recusa_no_lote.mjs`) e o relógio (`relogio.mjs`); volta do banco à foto; exportação | G-D1-01, G-D1-03, H-P1-01, H-P1-02, H-P1-04, DN-2, DN-3 | `04-binding.jsonl`, `04a`, `04b`, `04c` |
 | `controles` | CLI | carga dos dados fictícios; `0041`; os três controles da `0042`; a reconstrução da `0042`; a `0043` que falha na última instrução; reaplicação; `0050` antes de `0045`; execução manual de migration aplicada; arquivo alterado depois de aplicado | G-D1-02, H-P1-05, H-P1-06, ordem de aplicação | `05-controles.jsonl` |
 | `medicoes` | binding (R2) e CLI | latência, `rows_read` das 13 consultas e das 2 guardas, batch de 60 instruções, tamanho do banco, tempo da exportação e projeção de 10 anos | H-P1-07 | `06-medicoes.jsonl`, `06b-volume.jsonl` |
-| `recuperacao` | binding (selo) e CLI | selo de ensaio; exportação do ponto; cópia carregada num D1 local vazio; no remoto, bookmark, mudança, restauração ao ponto e conferências | H-P1-09, DP-25 | `07-recuperacao.jsonl` |
+| `recuperacao` | binding (selo) e CLI | selo de ensaio; exportação do ponto; cópia carregada num D1 local vazio; no remoto, bookmark, mudança conferida por consulta, reconfirmação do alvo, restauração ao ponto e conferências | H-P1-09, DP-25 | `07-recuperacao.jsonl` |
 | `worker` | Worker (R3) | operações pesadas, limite por invocação e CPU pelo `wrangler tail` | RI-17, H-P1-07, H-P1-08 | `09-worker.jsonl` |
-| `limpeza` | CLI | `d1 delete` e conferência no `d1 list` | encerramento | `08-limpeza.jsonl` |
+| `limpeza` | CLI | reconfirmação do alvo, `d1 delete` e uma nova `d1 list --json`, que tem de ser válida e sem o banco | encerramento | `08-limpeza.jsonl` |
 
 **Um banco só.** No ensaio local, cada cenário rodava numa cópia nova da pasta do banco. No remoto não há cópia de pasta, e recriar o banco a cada cenário gastaria a cota de escrita: cerca de 2 mil linhas escritas por recriação, vezes 71 cenários. Por isso, com `ENSAIO_BANCO_UNICO`, o [`d1_sincrono.mjs`](p1-local/d1_sincrono.mjs) usa um banco só e o devolve, entre um cenário e outro, ao retrato tirado depois das migrations. Ele reescreve só as tabelas que mudaram, com as linhas e o `rowid` originais, e derruba e recria os gatilhos. Quando um objeto do esquema muda, refaz o esquema inteiro na ordem de criação. Depois de cada volta, confere o retrato e, se sobrar diferença, refaz tudo. No modo local, com essa reinicialização, os C1 a C13 deram os mesmos 50 de 51 e as DN os mesmos 8 casos do ensaio por cópia, e o banco voltou igual à foto ao fim da etapa.
 
@@ -237,7 +242,7 @@ Na ordem da etapa `recuperacao`:
 1. **Selo de ensaio.** O [`selo.mjs`](p1-remoto/selo.mjs) grava, em `aud_selos`, o hash encadeado de cada evento de `aud_eventos` ainda sem selo, no formato `aud-selo/0`. O formato definitivo `aud-selo/1` depende da DP-09 e ainda não existe.
 2. **Ponto escolhido.** É a exportação do banco logo depois do selo (`wrangler d1 export`).
 3. **Cópia fora da Cloudflare (DP-25).** O arquivo exportado é carregado inteiro num D1 local vazio, numa pasta própria e com um ID fictício, pelo `d1 execute --local --file`. Depois é exportado de novo e comparado com o ponto pelo retrato. Se a carga do arquivo como sai falhar, o roteiro registra o erro e tenta de novo com as instruções reordenadas: o `PRAGMA`, todas as `CREATE TABLE`, os `INSERT` e `DELETE`, e por fim índices, gatilhos e visões, na ordem original de cada grupo.
-4. **Só no remoto:** `d1 time-travel info --json`, que dá o bookmark do ponto; uma mudança depois dele (uma tabela `ens_depois_do_ponto` com uma linha); `d1 time-travel restore --bookmark <ponto> --json`, que não pede confirmação com `--json` e devolve o bookmark de desfazer; a exportação depois da restauração, comparada com o ponto; e a conferência do selo.
+4. **Só no remoto:** `d1 time-travel info --json`, que dá o bookmark do ponto; uma mudança depois dele (uma tabela `ens_depois_do_ponto` com uma linha), conferida por `SELECT count(*)` antes da restauração, porque sem ela a etapa para sem restaurar; a reconfirmação do alvo; `d1 time-travel restore --bookmark <ponto> --json`, que não pede confirmação com `--json` e devolve o bookmark de desfazer; a exportação depois da restauração, comparada com o ponto; e a conferência do selo.
 
 **Alcance de cada conferência.** O binding recusa `integrity_check` (SQLITE_AUTH, P1.md, seção 6), então a integridade é conferida na cópia exportada:
 
@@ -254,7 +259,7 @@ Na ordem da etapa `recuperacao`:
 
 ## 10. Encerramento
 
-A prova de recuperação e a exclusão do banco são etapas separadas, e a `limpeza` não está entre as etapas padrão. O responsável a roda depois de copiar as evidências, com `-Etapas limpeza`. Ela pede `EXCLUIR <nome> <ID completo>`, roda `wrangler d1 delete --skip-confirmation` e confere que o banco não aparece mais no `d1 list`. O R2 some sozinho no fim de cada processo. O R3 é apagado no fim da própria etapa `worker`, mesmo em caso de falha, e o passo `worker-exclusao` registra o resultado. Se algum recurso sobrar, o critério do plano "nenhum recurso remoto sobrando" fica em aberto até o responsável o apagar no painel.
+A prova de recuperação e a exclusão do banco são etapas separadas, e a `limpeza` não está entre as etapas padrão. O responsável a roda depois de copiar as evidências, com `-Etapas limpeza`. Ela pede `EXCLUIR <nome> <ID completo>`, reconfirma a conta, o nome e o UUID, roda `wrangler d1 delete --skip-confirmation` e exige uma nova `d1 list --json` válida em que o banco não aparece. Exclusão com falha, listagem inválida ou banco ainda listado fazem a etapa parar com código 3. O R2 some sozinho no fim de cada processo. O R3 é apagado no fim da própria etapa `worker`, mesmo em caso de falha, e o passo `worker-exclusao` registra o resultado. Se algum recurso sobrar, o critério do plano "nenhum recurso remoto sobrando" fica em aberto até o responsável o apagar no painel.
 
 ## 11. Comandos para o responsável (PowerShell)
 
@@ -308,25 +313,30 @@ Rodar com a mesma `-Trabalho` reaproveita o `prova.json` (nome e ID do banco) e 
 | falha no `binding` (rede, sessão remota) | rode de novo `-Etapas binding,controles,medicoes,recuperacao`; a etapa fotografa o banco antes e o devolve à foto no fim; se ela tiver parado no meio, o banco pode ter ficado fora da foto, e o mais seguro é excluir e recomeçar |
 | cota diária (`D1_ERROR … limit`) | pare; a cota zera às 00:00 UTC (21h em Brasília); retome no dia seguinte a partir da etapa que falhou |
 | restauração do Time Travel com falha | o bookmark de desfazer está em `07-recuperacao.jsonl`; o banco é descartável, então basta excluí-lo |
+| `alvo não confirmado antes de …` | nada foi feito naquela operação; confira a `-ContaEsperada`, a `CLOUDFLARE_ACCOUNT_ID` e se a `-Trabalho` é a da criação (o `prova.json` guarda o alvo); não edite o ID à mão |
+| `a mudança de controle … nada foi restaurado` | o banco não foi restaurado; copie as saídas, rode `-Etapas limpeza` e registre o resultado |
+| `a exclusão não foi confirmada` ou `o banco ainda aparece` | confira no painel se o banco ainda existe; se a exclusão já tiver acontecido, rodar de novo a `limpeza` para na reconfirmação, porque o banco não aparece mais, e isso é esperado |
 | item da matriz com `ok: false` | não é motivo para repetir a prova: copie as saídas como estão, que o item é a evidência |
 
 **O que copiar de volta.** A pasta `-Saidas` inteira, que é `C:\ensaio\p1-remoto\saidas` por padrão: os `NN-<etapa>.jsonl`, `brutos/`, `matriz_remota.jsonl` e `SHA256SUMS`. As saídas não levam o ID do banco, o Account ID, e-mails nem caminhos locais, que saem como `<id-do-banco>`, `<conta>`, `<e-mail>`, `<trabalho>` e `<ferramentas>`. Mesmo assim, vale uma busca pelo ID e pela conta antes de publicar: `Select-String -Path C:\ensaio\p1-remoto\saidas\* -Pattern '<8 primeiros do ID>' -SimpleMatch`. **Não copie** o `prova.json` nem a `transcricao-*.txt` da pasta de trabalho, porque eles têm o ID e as contas visíveis. As exportações em `exportacoes/` têm só dados fictícios e não precisam voltar.
 
-## 12. Matriz de evidências (teste local de 16/11/2026)
+## 12. Matriz de evidências (teste local de 16/11/2026, mandato 07)
 
 Gerada pela [`matriz_remota.mjs`](p1-remoto/matriz_remota.mjs) a partir de [`saidas-teste-local/`](p1-remoto/saidas-teste-local/) (`matriz_remota.jsonl`), com todas as etapas, inclusive `worker` e `limpeza`.
 
 | Portão | Critério | Resultado | ok | Aceite | Fonte |
 |---|---|---|---|---|---|
-| Preparação | Wrangler 4.162.0, árvore de docs/banco no SHA de partida, docs/banco sem mudança local | wrangler 4.162.0; node v22.23.4; linux-x64; head 4c57bf3; sem mudança local: true | sim | — | `00-preparar.jsonl, versoes` |
+| Preparação | Wrangler 4.162.0 real, árvore de docs/banco no SHA de partida, docs/banco sem mudança local | wrangler 4.162.0; node v22.23.4; linux-x64; head 10d3ab7; sem mudança local: true | sim | — | `00-preparar.jsonl, versoes` |
 | Preflight | modo local, sem conta | modo local: sem conta, sem token; o banco é o D1 local do Wrangler, com ID fictício | sim | — | `01-preflight.jsonl, conta` |
 | Criação | D1 local iniciado | criado: true | sim | — | `02-criar.jsonl, banco` |
+| Alvo da prova | conta (só no remoto), nome e UUID reconfirmados na etapa migracoes, antes de escrever, restaurar ou excluir | aplicar as migrations: local, ID fictício | sim | — | `03-migracoes.jsonl, alvo-confirmado` |
 | CL-2 / H-P1-03 | os 18 arquivos da forma A aplicados por wrangler d1 migrations apply (local) | status 0; 18 aplicadas | sim | — | `03-migracoes.jsonl, aplicar` |
 | CL-2 / H-P1-03 | d1_migrations com os 18 nomes, na ordem dos arquivos | 18 linhas; em ordem: true | sim | — | `03-migracoes.jsonl, retrato` |
 | G-D1-03 | os mesmos objetos da ferramenta e do ensaio local (pela exportação) | {"index":196,"table":105,"trigger":8,"view":2}; igual à ferramenta: true; ao ensaio local: true | sim | — | `03-migracoes.jsonl` |
 | G-D1-03 | linhas de referência iguais às da ferramenta (valor e tipo) | true | sim | — | `03-migracoes.jsonl` |
 | G-D1-03 | integrity_check e foreign_key_check na cópia exportada | integrity_check ok; foreign_key_check 0 | sim | — | `03-migracoes.jsonl, retrato` |
 | Registro (forma do DDL) | efeito da forma aplicada no registro das migrations | forma A: 0 linhas em sis_migracoes_registro; a forma A não grava sis_migracoes_registro: as 18 ficam só em d1_migrations; o registro e o checksum valem a partir das 0041 | sim | — | `03-migracoes.jsonl, registro` |
+| Alvo da prova | conta (só no remoto), nome e UUID reconfirmados na etapa binding, antes de escrever, restaurar ou excluir | abrir a sessão pelo binding: local, ID fictício | sim | — | `04-binding.jsonl, alvo-confirmado` |
 | G-D1-03 / H-P1-04 | C1 a C13 pelo binding com o mesmo resultado do SQLite local (contagem por changes()) | 50 de 51; diferentes: C9 | sim | — | `04a-cenarios.jsonl, resumo_cenarios` |
 | G-D1-03 | C9 pelo efeito esperado em cada motor | SQLite {"recusada":true,"esquema_preservado":true,"violacoes_fk":0,"tabela_intermediaria":0}; D1 "internal error; reference = …" {"recusada":true,"esquema_preservado":true,"violacoes_fk":0,"tabela_intermediaria":0} | sim | — | `04a-cenarios.jsonl, C9-detalhe` |
 | H-P1-04 | a mesma sequência de escritas grava os mesmos valores com os mesmos tipos | 104 de 104 tabelas | sim | — | `04a-cenarios.jsonl, H-P1-04-gravados` |
@@ -334,13 +344,14 @@ Gerada pela [`matriz_remota.mjs`](p1-remoto/matriz_remota.mjs) a partir de [`sai
 | G-D1-01 | guarda, classificação e recusa no estado do batch e no instante da marca (C1, C12, C13) | 24 de 24 | sim | — | `04a-cenarios.jsonl` |
 | G-D1-01 | nenhuma marca sobrando ao fim de cada cenário | 71 reinícios; 0 com marca; 0 marcas | sim | — | `04a-cenarios.jsonl, marcas-sobrando` |
 | Diferença (CL-2), registro | prepare() com comentário depois do ";" no binding (no local: recusado) | linha: recusado (D1_ERROR: SQL code did not contain a statement.); bloco: recusado (D1_ERROR: SQL code did not contain a statement.) | sim (registro) | — | `04a-cenarios.jsonl, D1-limites-locais` |
-| Diferença, registro | o que o binding recusa (no local: BEGIN, SAVEPOINT, sqlite_version(), integrity_check) | begin: recusado (D1_ERROR: To execute a transaction, please use the state.sto); savepoint: recusado (D1_ERROR: To execute a transaction, please use the state.sto); sqlite_version: recusado (D1_ERROR: not authorized to use function: sqlite_version at ); inte… | sim (registro) | — | `04a-cenarios.jsonl, D1-limites-locais` |
+| Diferença, registro | o que o binding recusa (no local: BEGIN, SAVEPOINT, sqlite_version(), integrity_check) | begin: recusado (D1_ERROR: To execute a transaction, please use the state.sto); savepoint: recusado (D1_ERROR: To execute a transaction, please use the state.sto); sqlite_version: recusado (D1_ERROR: not authorized to use function: sqlite_version at ); integrity_check: recusado (D1_ERROR: not author… | sim (registro) | — | `04a-cenarios.jsonl, D1-limites-locais` |
 | DN-2 / DN-3 | NEGADO e CONFLITO registrados no mesmo batch, iguais ao SQLite, mesmo resultado em um e dois batches | 8 casos; ok: true; SQLite = D1: true; um = dois: true | sim | — | `04b-recusa_no_lote.jsonl` |
-| G-D1-01 / H-P1-01 | formato com milissegundos; valor igual dentro de uma instrução; muda entre instruções do batch | 2026-11-16T16:22:19.852Z; mesma instrução: 1/1/1; no batch: 49 ms | sim | — | `04c-relogio.jsonl` |
+| G-D1-01 / H-P1-01 | formato com milissegundos; valor igual dentro de uma instrução; muda entre instruções do batch | 2026-11-16T17:21:22.362Z; mesma instrução: 1/1/1; no batch: 42 ms | sim | — | `04c-relogio.jsonl` |
 | G-D1-01 / H-P1-01 | avanço entre batches e diferença para a hora do executor (processo Node local com o binding do getPlatformProxy (não é um Worker na Cloudflare)) | nunca recua: true; menor passo 5 ms; banco entre as horas do executor: true (4 a 9 ms) | sim | — | `04c-relogio.jsonl` |
-| G-D1-01 | C13g com o relógio real do banco: SUCESSO e o mesmo instante nas datas gravadas | SUCESSO 2026-11-16T16:22:20.607Z; datas iguais: true | sim | — | `04c-relogio.jsonl, C13g` |
+| G-D1-01 | C13g com o relógio real do banco: SUCESSO e o mesmo instante nas datas gravadas | SUCESSO 2026-11-16T17:21:23.076Z; datas iguais: true | sim | — | `04c-relogio.jsonl, C13g` |
 | Banco único | o banco volta ao estado das migrations ao fim da etapa (para os controles) | igual à foto: true | sim | — | `04-binding.jsonl, volta-a-foto` |
-| Custo da etapa | linhas lidas e escritas pelo binding (cota diária do Free: 5 milhões lidas, 100 mil escritas) | cenários {"chamadas":4226,"instrucoes":37703,"linhas_lidas":1109349,"linhas_escritas":12107,"duracao_sql_ms":2260}; DN {"chamadas":618,"instrucoes":8236,"linhas_lidas":148709,"linhas_escritas":1988,"duracao_sql_ms":465} | sim (registro) | — | `04-binding.jsonl` |
+| Custo da etapa | linhas lidas e escritas pelo binding (cota diária do Free: 5 milhões lidas, 100 mil escritas) | cenários {"chamadas":4226,"instrucoes":37703,"linhas_lidas":1109349,"linhas_escritas":12107,"duracao_sql_ms":2018}; DN {"chamadas":618,"instrucoes":8236,"linhas_lidas":148709,"linhas_escritas":1988,"duracao_sql_ms":442} | sim (registro) | — | `04-binding.jsonl` |
+| Alvo da prova | conta (só no remoto), nome e UUID reconfirmados na etapa controles, antes de escrever, restaurar ou excluir | rodar os controles: local, ID fictício | sim | — | `05-controles.jsonl, alvo-confirmado` |
 | G-D1-02 | migration que falha na última instrução deixa o banco como estava | status 1: CHECK constraint failed: natureza IN ('CRIACAO', 'EXPANSAO', 'CONTRACAO', 'RECONSTRUCAO', 'DADOS_REFERENCIA', 'TRANSFORMACAO_DADOS'): SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK); igual: true; pendente: 0043_ensaio_falha_tardia.sql | sim | — | `05-controles.jsonl, passo 4` |
 | G-D1-02 / H-P1-05 | reconstrução de gh_grupos como migration, com defer_foreign_keys: referências preservadas | status 0; fk 0; filhos iguais: true/true; sem departamento_id: true | sim | — | `05-controles.jsonl, 3c` |
 | G-D1-02 / H-P1-05 | controle 0042-com-begin: recusado e banco igual | status 1: To execute a transaction, please use the state.storage.transaction() or state.storage.transactionSync() APIs instead of the SQL BEGIN TRANSA (wrangler); igual: true | sim | — | `05-controles.jsonl, 3b` |
@@ -350,24 +361,28 @@ Gerada pela [`matriz_remota.mjs`](p1-remoto/matriz_remota.mjs) a partir de [`sai
 | H-P1-06 | reaplicar não faz nada | nada a aplicar: true; igual: true | sim | — | `05-controles.jsonl, passo 5` |
 | H-P1-06 | executar à mão uma migration já aplicada: o registro recusa | UNIQUE constraint failed: sis_migracoes_registro.nome: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_PRIMARYKEY); igual: true | sim | — | `05-controles.jsonl, passo 5` |
 | H-P1-06 | arquivo alterado depois de aplicado: o Wrangler não percebe; o checksum detecta | nada a aplicar: true; divergente: 0045_ensaio_ordem_a.sql; restaurado: true | sim | — | `05-controles.jsonl, passo 5` |
-| Medições / H-P1-07 | latência de um batch mínimo e de um batch típico (decorrido neste processo; tempo de SQL do D1) | mínimo: mediana 6 ms, p90 9; típico (8 instruções): mediana 59 ms, p90 66; SQL somado: mediana 1 ms; respostas {"SUCESSO":1,"CONFLITO":19} | sim | do responsável | `06-medicoes.jsonl` |
-| Medições / H-P1-07 | meta.rows_read das 13 consultas frequentes | Pedido pelo protocolo: 0; Pedidos de uma pessoa (Meus pedidos): 2; Fila de um tipo e estado: 0; Pessoa pelo Nº USP: 0; Pessoa pelo e-mail: 0; Conta pelo sujeito do Google: 1; Sessão pelo resumo do token: 1; Perfil vigente da pessoa no módulo: 1; Disciplina … | sim | do responsável | `06-medicoes.jsonl` |
+| Alvo da prova | conta (só no remoto), nome e UUID reconfirmados na etapa medicoes, antes de escrever, restaurar ou excluir | rodar as medições: local, ID fictício | sim | — | `06-medicoes.jsonl, alvo-confirmado` |
+| Medições / H-P1-07 | latência de um batch mínimo e de um batch típico (decorrido neste processo; tempo de SQL do D1) | mínimo: mediana 7 ms, p90 11; típico (8 instruções): mediana 55 ms, p90 60; SQL somado: mediana 1 ms; respostas {"SUCESSO":1,"CONFLITO":19} | sim | do responsável | `06-medicoes.jsonl` |
+| Medições / H-P1-07 | meta.rows_read das 13 consultas frequentes | Pedido pelo protocolo: 0; Pedidos de uma pessoa (Meus pedidos): 2; Fila de um tipo e estado: 0; Pessoa pelo Nº USP: 0; Pessoa pelo e-mail: 0; Conta pelo sujeito do Google: 1; Sessão pelo resumo do token: 1; Perfil vigente da pessoa no módulo: 1; Disciplina pelo código: 1; Uma aba da grade: 1; Próxim… | sim | do responsável | `06-medicoes.jsonl` |
 | Medições / H-P1-07 | meta.rows_read das guardas de escrita (instrução 2 da unidade de trabalho) | Guarda da escrita TRT.PEDIDO.CONCLUIR (a: guarda 14; total 33 lidas, 3 escritas; Guarda da escrita GH.LINHA.SALVAR, com o: guarda 7; total 29 lidas, 3 escritas | sim | do responsável | `06-medicoes.jsonl` |
 | Medições / H-P1-07 | tamanho do banco informado pelo D1 (calibração da projeção) | D1: —; arquivo local: 2674688; exportação 260878 bytes | sim | do responsável | `06-medicoes.jsonl` |
-| Medições | tempo da exportação do banco inteiro (wrangler d1 export, decorrido no cliente) | 1637 ms para 260878 bytes e 436 linhas | sim | do responsável | `06-medicoes.jsonl, calibracao-do-volume` |
+| Medições | tempo da exportação do banco inteiro (wrangler d1 export, decorrido no cliente) | 1834 ms para 260878 bytes e 436 linhas | sim | do responsável | `06-medicoes.jsonl, calibracao-do-volume` |
 | Medições / H-P1-07 | projeção de 10 anos com o DDL real (volumes de HIPÓTESE, a validar) | esperado 756.1 MB (páginas cheias: 529.3 MB); 10x 7561.1 MB; metade do Free 250 MB | sim | não (hipótese) | `06b-volume.jsonl` |
 | Medições / H-P1-07 | pico estimado de linhas lidas por dia (frequências de HIPÓTESE) | 143000 por dia; metade do limite 2500000 | sim | sim (hipótese) | `06b-volume.jsonl` |
 | H-P1-08 (fora do Worker) | um batch de 60 instruções numa chamada do binding | ok, 60 resultados | sim | do responsável | `06-medicoes.jsonl` |
+| Alvo da prova | conta (só no remoto), nome e UUID reconfirmados na etapa recuperacao, antes de escrever, restaurar ou excluir | selar e exportar o ponto: local, ID fictício | sim | — | `07-recuperacao.jsonl, alvo-confirmado` |
 | H-P1-09 | selo de ensaio (aud-selo/0) gravado antes do ponto escolhido | 2 eventos; selados agora 2 | sim | — | `07-recuperacao.jsonl, selo` |
 | H-P1-09 / DP-25 | a exportação, como sai, carregada num D1 local vazio (registro) | falhou: no such table: main.gh_grupos: SQLITE_ERROR | sim (registro) | — | `07-recuperacao.jsonl, copia-fora-da-cloudflare.como_sai` |
-| H-P1-09 / DP-25 | cópia exportada restaurada num D1 local vazio, fora da Cloudflare, igual ao ponto escolhido (como sai ou reordenada) | reordenada: tabelas, dados, depois índices, gatilhos e visões: igual ao ponto, integrity ok, fk 0, carga 3422 ms | sim | — | `07-recuperacao.jsonl, copia-fora-da-cloudflare` |
+| H-P1-09 / DP-25 | cópia exportada restaurada num D1 local vazio, fora da Cloudflare, igual ao ponto escolhido (como sai ou reordenada) | reordenada: tabelas, dados, depois índices, gatilhos e visões: igual ao ponto, integrity ok, fk 0, carga 3432 ms | sim | — | `07-recuperacao.jsonl, copia-fora-da-cloudflare` |
 | H-P1-09 (só local) | Time Travel: leitura das saídas de exemplo e do formato --json (o Time Travel não existe no D1 local) | 5 casos; ok: true | sim | — | `07-recuperacao.jsonl, leitura-das-amostras` |
 | H-P1-09 (só local) | cópia exportada: integrity_check, foreign_key_check e selo conferido | integrity ok; fk 0; selo ok: true | sim | — | `07-recuperacao.jsonl` |
+| Alvo da prova | conta (só no remoto), nome e UUID reconfirmados na etapa limpeza, antes de escrever, restaurar ou excluir | excluir o banco: local, ID fictício | sim | — | `08-limpeza.jsonl, alvo-confirmado` |
 | Encerramento | estado do D1 local apagado | apagado: true | sim | — | `08-limpeza.jsonl` |
-| RI-17 / H-P1-07 | operações pesadas no Worker de ensaio (sondas, importação 3.000 + 30 em lotes de 500 e de 3.000, selo de 2 mil e 20 mil eventos) | sondas: concluída (— ms pelo relógio do Worker, que só avança na E/S); importacao/500: concluída (132 ms pelo relógio do Worker, que só avança na E/S); importacao/3000: concluída (112 ms pelo relógio do Worker, que só avança na E/S); selo/2000: concluída (2… | sim | do responsável | `09-worker.jsonl` |
+| Alvo da prova | conta (só no remoto), nome e UUID reconfirmados na etapa worker, antes de escrever, restaurar ou excluir | publicar o Worker de medição: local, ID fictício | sim | — | `09-worker.jsonl, alvo-confirmado` |
+| RI-17 / H-P1-07 | operações pesadas no Worker de ensaio (sondas, importação 3.000 + 30 em lotes de 500 e de 3.000, selo de 2 mil e 20 mil eventos) | sondas: concluída (— ms pelo relógio do Worker, que só avança na E/S); importacao/500: concluída (152 ms pelo relógio do Worker, que só avança na E/S); importacao/3000: concluída (118 ms pelo relógio do Worker, que só avança na E/S); selo/2000: concluída (32 ms pelo relógio do Worker, que só avança … | sim | do responsável | `09-worker.jsonl` |
 | H-P1-08 | limite por invocação: 60 consultas avulsas numa invocação; as mesmas 60 num só batch, em outra | avulsas: 60 feitas; batch: ok, 60 resultados | sim | do responsável | `09-worker.jsonl` |
 
-Resumo: `{"resumo":{"modo":"local","itens":48,"ok":48,"falhos":[]}}`, com código 0. Com as etapas padrão (sem `worker` e `limpeza`), são 45 itens. No modo remoto, os itens "só local" dão lugar aos do Time Travel (três), e a etapa `worker` acrescenta a CPU pelo `tail` e a exclusão do Worker.
+Resumo: `{"resumo":{"modo":"local","itens":55,"ok":55,"falhos":[]}}`, com código 0. Os sete itens novos em relação ao mandato 06 são os de "Alvo da prova", um por etapa que escreve, restaura ou exclui. Com as etapas padrão (sem `worker` e `limpeza`), são 50 itens. No modo remoto, os dois itens "só local" dão lugar aos quatro do Time Travel (mudança de controle conferida antes, restauração, igual e sem a mudança, integridade), e a etapa `worker` acrescenta a CPU pelo `tail` e a exclusão do Worker.
 
 ## 13. Hipóteses H-P1-01 a H-P1-10
 
@@ -390,7 +405,7 @@ Medido no modo local, pela soma de `rows_read` e `rows_written` de cada resposta
 
 ## 15. Limites respeitados nesta rodada
 
-- Nada remoto: nenhum banco criado ou consultado, nenhuma conta ou token, nenhum Worker publicado. O modo remoto foi testado só até onde se testa sem conta: a sintaxe do PowerShell, as paradas e a leitura das saídas de exemplo da documentação (`amostras.mjs`). Os trechos só remotos ainda não rodaram nenhuma vez: a leitura do `whoami`, do `d1 create`, do `d1 info` e do Time Travel, o `getPlatformProxy` com `"remote": true` e a publicação do R3. Eles foram escritos a partir do código do Wrangler 4.162.0 e das páginas oficiais. Uma diferença de formato faz a etapa parar com código 3, sem seguir adiante, e o bruto da chamada fica em `brutos/`.
+- Nada remoto: nenhum banco criado ou consultado, nenhuma conta ou token, nenhum Worker publicado. O modo remoto foi testado só até onde se testa sem conta: a sintaxe do PowerShell, as paradas e a leitura das saídas de exemplo da documentação (`amostras.mjs`). Os trechos só remotos ainda não rodaram na Cloudflare: a leitura do `whoami`, do `d1 create`, do `d1 info` e do Time Travel, o `getPlatformProxy` com `"remote": true` e a publicação do R3. Eles foram escritos a partir do código do Wrangler 4.162.0 e das páginas oficiais. Uma diferença de formato faz a etapa parar com código 3, sem seguir adiante, e o bruto da chamada fica em `brutos/`. Desde o mandato 07, a lógica das conferências do `whoami`, do `d1 list`, do `create`, do `info`, do `delete` e do Time Travel roda contra o Wrangler falso (seção 17.6), o que não prova o formato real.
 - Nenhuma credencial, ID real, e-mail ou dado pessoal no Git. O Account ID é parâmetro. Os dados são fictícios, com e-mails em `.invalid` e UUIDs de teste.
 - A pasta `migrations/` do repositório não existe, e o `wrangler.jsonc` e o `package.json` da raiz não foram usados nem alterados. O Wrangler é instalado fora do repositório.
 - Nenhuma aplicação Apps Script, planilha, API ou autenticação foi tocada.
@@ -411,3 +426,106 @@ Medido no modo local, pela soma de `rows_read` e `rows_written` de cada resposta
 | [`p1-remoto/worker.mjs`](p1-remoto/worker.mjs), [`worker_medicao.js`](p1-remoto/worker_medicao.js) | o R3: publicação, chamadas, `tail` e exclusão |
 | [`p1-remoto/saidas-teste-local/`](p1-remoto/saidas-teste-local/) | as saídas do teste local, com `SHA256SUMS` |
 | [`p1-local/mensagens.mjs`](p1-local/mensagens.mjs), [`controle_matriz.mjs`](p1-local/controle_matriz.mjs) | as correções da seção 3 |
+| [`p1-remoto/controle_remoto.mjs`](p1-remoto/controle_remoto.mjs) | os controles com o Wrangler falso (seção 17.6) |
+| [`p1-remoto/controle/wrangler_falso.cjs`](p1-remoto/controle/wrangler_falso.cjs), [`controle/selo_falso.mjs`](p1-remoto/controle/selo_falso.mjs) | o Wrangler e o selo falsos, só para os controles |
+| [`p1-remoto/saidas-controle-remoto/`](p1-remoto/saidas-controle-remoto/) | o resultado dos controles, nas saídas novas e nas do mandato 06 |
+
+## 17. Mandato 07: conta, alvo e Time Travel provados com respostas fictícias
+
+O mandato 07 (rodada 037) pediu quatro correções, a partir da auditoria do roteiro do mandato 06. Elas foram feitas em `0341563` e `10d3ab7`, e as evidências desta seção e da seção 12 foram gravadas no `10d3ab7`. Como antes, nada rodou na Cloudflare.
+
+### 17.1 O que a auditoria achou e o que mudou
+
+| Achado da rodada 037 | Correção | Onde está a prova |
+|---|---|---|
+| O `limpar()` trocava os identificadores antes da comparação. Por isso o preflight e o `create`/`info` paravam com código 3 na conta certa, e o bruto do `create` guardava o UUID | a conta, o nome e o UUID são comparados na saída original, em memória; só o que é gravado (saídas e brutos) passa pela ocultação, depois de o UUID do `create` entrar na lista de trocas | casos 1 a 7 da seção 17.6 |
+| A limpeza não reconfirmava o alvo | antes de escrever, restaurar ou excluir, cada etapa reconfirma a conta, o nome e o UUID (seção 17.3); a limpeza só passa com a exclusão confirmada e uma nova listagem válida sem o banco | casos 8 a 16 |
+| A matriz do Time Travel passava com a mudança de controle falha, e um preflight vazio ainda dava 47 de 47 com código 0 | a mudança de controle é conferida por consulta antes da restauração, e a matriz exige o registro dela; saída vazia e registro obrigatório ausente viram itens falhos | casos 17 e 18 e os 14 da matriz |
+
+### 17.2 A conferência da identidade
+
+- **`wrangler whoami --json`.** Falha de comando, saída sem JSON ou sem a lista `accounts`, conta esperada ausente, mais de uma conta visível sem `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_ACCOUNT_ID` diferente da conta esperada: em qualquer desses casos, a conta não está verificada e a etapa para. As contas visíveis aparecem só no console. No bruto, a esperada sai como `<conta>`, e as outras, como `<outra conta>`.
+- **`wrangler d1 list --json`.** A saída tem de ser uma lista em que cada banco tenha `uuid` e `name` em texto. Na reconfirmação, tem de haver exatamente um banco com o nome da prova, e o UUID dele tem de ser o fixado na criação. No bruto, os outros bancos da conta saem como `<outro banco>`.
+- **`wrangler d1 create`.** O UUID é lido do `database_id` na saída original. Ele entra no `prova.json` e na lista de trocas, e só então o bruto é gravado. Depois, o `d1 list` tem de mostrar um só banco com o nome e esse UUID, e o `d1 info --json` tem de devolver o mesmo UUID e o mesmo nome.
+- **Ocultação do que é gravado.** O ID do banco vira `<id-do-banco>`, a conta, `<conta>`, e os caminhos, `<trabalho>`, `<ferramentas>` e `<repositorio>`. Outros UUIDs, com exceção dos fictícios `00000000-…`, viram `<uuid>`. Um hexadecimal isolado de 32 caracteres vira `<id-hex>`, e os bookmarks são preservados. E-mails viram `<e-mail>`.
+
+### 17.3 A reconfirmação do alvo
+
+A criação grava em `prova.json` o alvo `{conta, nome, id}`, depois de conferido pelo `whoami`, pelo `d1 list` e pelo `d1 info`. A cada operação que escreve, restaura ou exclui, a etapa confere:
+
+1. que o alvo existe e que a `-ContaEsperada`, o nome e o ID desta execução são os do alvo. Isso vale na retomada por `-Etapas`, em que outra `-ContaEsperada` ou um `prova.json` sem alvo fazem a etapa parar;
+2. a conta no `whoami`;
+3. no `d1 list`, um só banco com o nome, com o UUID do alvo;
+4. no `d1 info`, o mesmo UUID e o mesmo nome.
+
+Se uma conferência falhar, a etapa para com código 3 e a mensagem "alvo não confirmado antes de …: <motivo>. Nada foi feito nesta operação." O registro `alvo-confirmado` vai para a saída da etapa. Os pontos de reconfirmação são estes: aplicar as migrations, abrir a sessão pelo binding, rodar os controles, rodar as medições, selar e exportar o ponto, restaurar pelo Time Travel (logo antes do `restore`), publicar o Worker de medição e excluir o banco. O `whoami`, o `d1 info` e o `d1 delete` rodam sem o `wrangler.jsonc` da prova, porque a identidade não pode depender da configuração.
+
+No modo local, não há conta. A etapa confere que o banco é o D1 local com o ID fictício fixado na criação, e a matriz só aceita esse registro numa prova local.
+
+### 17.4 Time Travel e limpeza
+
+- **Mudança de controle.** Depois do bookmark do ponto, a etapa cria `ens_depois_do_ponto` com uma linha e a confere com `SELECT count(*) AS n FROM ens_depois_do_ponto`. O registro `mudanca-de-controle` guarda o status e se a mudança estava presente antes da restauração. Se o comando falhar, ou se a consulta não der 1, a etapa para sem restaurar. Depois da restauração, a matriz exige três coisas: a mudança presente antes, o banco igual ao ponto e a mudança ausente.
+- **Limpeza.** O alvo é reconfirmado, e só então roda o `d1 delete`. Depois vem uma nova `d1 list --json`. A etapa para com código 3 em três casos: a exclusão falhou, a listagem é inválida ou o banco ainda aparece. A matriz exige exclusão com código 0, listagem válida e banco ausente.
+
+### 17.5 A matriz
+
+Agora são itens falhos: uma saída de etapa vazia, a falta de um registro obrigatório (`versoes`, `conta`, `banco-proposto`, `banco`, `alvo-fixado`, `mudanca-de-controle`, `time-travel`, `limpeza` e os arquivos `04a`, `04b`, `04c` e `06b`), uma etapa sem `alvo-confirmado` e uma exceção na leitura de um bloco. A matriz também recusa as saídas geradas com o Wrangler falso (`wrangler_falso: true`).
+
+### 17.6 Controles com o Wrangler falso
+
+O [`controle_remoto.mjs`](p1-remoto/controle_remoto.mjs) monta uma pasta de ferramentas falsa com o [`controle/wrangler_falso.cjs`](p1-remoto/controle/wrangler_falso.cjs) no lugar do Wrangler 4.162.0. O `package.json` dessa pasta tem `"ensaio_falso": true`, e o [`controle/selo_falso.mjs`](p1-remoto/controle/selo_falso.mjs) entra no lugar do selo. O controle roda o `etapa.mjs` de verdade no modo remoto, contra respostas fictícias, sem rede. Os bancos fictícios são arquivos SQLite com as chaves estrangeiras ligadas. Conta, UUIDs e e-mail são fictícios. O UUID não começa com `00000000-`, para exercitar a ocultação. Depois, o controle roda a `matriz_remota.mjs` sobre cópias das saídas do teste local, com arquivos faltando, vazios ou adulterados. O `etapa.mjs` só troca o Wrangler pelo falso quando a pasta de ferramentas traz a marca, e a matriz recusa essas execuções.
+
+Resultado: `{"casos":32,"passaram":32,"falhos":[]}`, com código 0, em [`saidas-controle-remoto/controle_remoto.jsonl`](p1-remoto/saidas-controle-remoto/controle_remoto.jsonl). A coluna "Códigos" traz o esperado e o obtido de cada etapa. Os casos 1 a 18 conferem também as chamadas feitas, pelo registro do Wrangler falso: nenhum `create`, `apply`, `execute`, `restore` ou `delete` depois de uma parada, e a ordem `whoami > list > info > delete > list` na limpeza correta. O caso 1 confere ainda que nenhum identificador fictício aparece nas saídas e que o bruto do `create` traz `<id-do-banco>` no lugar do UUID.
+
+| # | Caso | Códigos (esperado/obtido) | Passou |
+|---|---|---|---|
+| 1 | conta e UUID corretos, com outra conta visível e `CLOUDFLARE_ACCOUNT_ID` fixando a esperada | preflight 0/0, criar 0/0 | sim |
+| 2 | conta errada: preflight e criar param, nenhum create | preflight 3/3, criar 3/3 | sim |
+| 3 | duas contas visíveis sem `CLOUDFLARE_ACCOUNT_ID`: preflight para | preflight 3/3 | sim |
+| 4 | identidade indisponível (whoami com falha): preflight e criar param, nenhum create | preflight 3/3, criar 3/3 | sim |
+| 5 | identidade indisponível (whoami sem JSON): preflight e criar param, nenhum create | preflight 3/3, criar 3/3 | sim |
+| 6 | identidade indisponível (d1 list sem JSON): preflight e criar param, nenhum create | preflight 3/3, criar 3/3 | sim |
+| 7 | identidade indisponível (d1 list com falha): preflight e criar param, nenhum create | preflight 3/3, criar 3/3 | sim |
+| 8 | nome igual com UUID diferente: migracoes, controles, recuperacao e limpeza param antes de agir | migracoes 3/3, controles 3/3, recuperacao 3/3, limpeza 3/3 | sim |
+| 9 | d1 info devolve outro UUID: limpeza para, nenhuma exclusão | limpeza 3/3 | sim |
+| 10 | retomada com outra `-ContaEsperada`: limpeza e recuperacao param, nenhuma exclusão ou restauração | limpeza 3/3, recuperacao 3/3 | sim |
+| 11 | retomada sem o alvo fixado na criação: migracoes e limpeza param | migracoes 3/3, limpeza 3/3 | sim |
+| 12 | limpeza com whoami indisponível: para, nenhuma exclusão | limpeza 3/3 | sim |
+| 13 | limpeza correta: whoami, list e info antes do delete, e list válida depois | limpeza 0/0 | sim |
+| 14 | limpeza com listagem depois da exclusão sem JSON: não passa | limpeza 3/3 | sim |
+| 15 | limpeza com listagem depois da exclusão com falha: não passa | limpeza 3/3 | sim |
+| 16 | limpeza com exclusão com falha: não passa | limpeza 3/3 | sim |
+| 17 | recuperação correta: mudança confirmada antes da restauração e ausente depois | recuperacao 0/0 | sim |
+| 18 | recuperação com a mudança de controle falha: para sem restaurar | recuperacao 3/3 | sim |
+| 19 | matriz: saídas intactas | matriz 0/0 | sim |
+| 20 | matriz: preflight vazio | matriz 1/1 | sim |
+| 21 | matriz: preflight sem o registro da conta | matriz 1/1 | sim |
+| 22 | matriz: 04a-cenarios ausente | matriz 1/1 | sim |
+| 23 | matriz: recuperação sem o alvo confirmado | matriz 1/1 | sim |
+| 24 | matriz: limpeza pedida e ausente | matriz 1/1 | sim |
+| 25 | matriz: alvo do modo local numa prova remota | matriz 1/1 | sim |
+| 26 | matriz: Wrangler falso nas versões | matriz 1/1 | sim |
+| 27 | matriz: Time Travel remoto correto (saída do caso 13) | matriz 0/0 | sim |
+| 28 | matriz: Time Travel remoto sem a mudança confirmada antes | matriz 1/1 | sim |
+| 29 | matriz: Time Travel remoto com a mudança ainda presente depois | matriz 1/1 | sim |
+| 30 | matriz: Time Travel remoto com a mudança falha (saída do caso 14) | matriz 1/1 | sim |
+| 31 | matriz: limpeza remota correta (saída do caso 11) | matriz 0/0 | sim |
+| 32 | matriz: limpeza remota com listagem inválida | matriz 1/1 | sim |
+
+O mesmo controle, rodado sobre as saídas do mandato 06, passa 29 de 32 e termina com código 1 ([`controle_remoto_com_evidencias_do_mandato_06.jsonl`](p1-remoto/saidas-controle-remoto/controle_remoto_com_evidencias_do_mandato_06.jsonl)). Os três casos que esperam código 0 da matriz falham, porque aquelas saídas não têm os registros `alvo-confirmado` nem o campo `wrangler_falso`.
+
+### 17.7 As reexecuções
+
+| O quê | Comando | Resultado |
+|---|---|---|
+| Ensaio local (41 itens e controle da matriz) | `bash docs/banco/ensaios/p1-local/reproduzir.sh <tmp> <saídas>` | `{"itens":41,"ok":41,"falhos":[]}`; controle `{"casos":10,"passaram":10,"codigos":[0,1,1,1,1,1,1,1,1,1]}`; código 0. Pelo `comparar.mjs`, 12 de 12 arquivos iguais às saídas registradas em `p1-local/saidas/`, que ficaram como estavam (o `p1-local/` não mudou) |
+| Roteiro, dez etapas | `pwsh -NoProfile -File docs/banco/ensaios/p1-remoto/prova_remota.ps1 -Modo Local -Trabalho <tmp> -Ferramentas <ferramentas> -Automatico -Etapas preparar,preflight,criar,migracoes,binding,controles,medicoes,recuperacao,worker,limpeza -AutorizarWorker` | código 0 nas dez etapas; matriz `{"modo":"local","itens":55,"ok":55,"falhos":[]}`; `head_do_roteiro` `10d3ab7` |
+| Controles com o Wrangler falso | `node --no-warnings docs/banco/ensaios/p1-remoto/controle_remoto.mjs <pasta vazia> <saídas do roteiro>` | 32 de 32, código 0 (seção 17.6) |
+
+Ferramentas: Node.js v22.23.4, Wrangler 4.162.0 (Miniflare 5.20261113.0-beta, workerd 1.20261113.1) e PowerShell 7.7.0 (linux-x64), com `POWERSHELL_TELEMETRY_OPTOUT=1` e `POWERSHELL_UPDATECHECK=Off`.
+
+### 17.8 O que continua sem prova
+
+- **O formato real das respostas da Cloudflare.** O Wrangler falso responde no formato que o código do Wrangler 4.162.0 e as páginas oficiais descrevem. Os controles provam a lógica das conferências, mas não esse formato. Se o real for diferente, a etapa para com código 3, e o bruto fica em `brutos/`.
+- **O `getPlatformProxy` com `"remote": true` (R2) e a publicação do R3.** Não rodaram, nem com o Wrangler falso.
+- **O Windows PowerShell 5.1 e o Windows.** O roteiro foi escrito para os dois e testado só no PowerShell 7.7.0 em Linux.
