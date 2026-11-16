@@ -1,5 +1,15 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco P1, mandato 06: roteiro da prova remota preparado e testado no local (16/11/2026, 13h26, São Paulo)
+
+**Entrega:** PR [#20](https://github.com/caiolunardi/GRADIP_Plataforma/pull/20), ensaio em rascunho e **sem merge**, da branch `claude/p1-prova-remota` para a do PR #19 (`claude/p1-ensaio-local-d1`), a partir de `e50aa5b`. Traz o relatório `docs/banco/ensaios/P1_REMOTO.md`, o roteiro PowerShell, as etapas e a matriz em `docs/banco/ensaios/p1-remoto/`, e as correções em `p1-local/` (`4c57bf3687e950a7d57b3826194468a9051241b3`). O registro está na [rodada 036](rodadas/2026-11-16-036-banco-p1-prova-remota-mandato-06.md), e o SHA final, na descrição do PR. O mandato é o da rodada 035, na branch `audit/chatgpt-p0-banco-claude-20261115` (`5186231`).
+
+**Resultado:** preparação sem conta, nada rodou na Cloudflare. As três correções da auditoria estão feitas: o código de saída da matriz, os avisos separados do erro de SQL com o log bruto, e o C9 pelo efeito em cada motor. O controle de falha da matriz deu 10 de 10, e o ensaio local refeito deu 41 de 41. O roteiro `prova_remota.ps1` rodou inteiro no modo local, com 48 de 48 itens na matriz. O G0 não está registrado, e o modo remoto para na parada 0. Os recursos remotos são o D1 descartável, a sessão remota do Wrangler e, opcional, um Worker temporário para a CPU e o H-P1-08. Dois achados vão para o responsável. A exportação do D1 só recarrega num D1 vazio depois de reordenada, quando houve reconstrução de tabela (DP-25). A projeção de volume com os volumes do segundo parecer fica acima do critério (756 MB em 10 anos), o que é preliminar e depende da calibração no remoto.
+
+**Próximo:** auditoria independente do roteiro. Depois, o registro do G0 e a autorização própria. Aí o responsável roda o modo remoto (D-040), e os resultados entram em outra rodada.
+
+
+
 ## Banco P1 local, mandato 05: o esquema aplicado como migrations no D1 local (16/11/2026, 09h21, São Paulo)
 
 **Entrega:** PR [#19](https://github.com/caiolunardi/GRADIP_Plataforma/pull/19), ensaio em rascunho e **sem merge**, da branch `claude/p1-ensaio-local-d1` para a do PR #13 (`claude/arquitetura-banco-rodada-1`), a partir de `743a406`: relatório em `docs/banco/ensaios/P1.md`, roteiro reproduzível e saídas em `docs/banco/ensaios/p1-local/` (`f98b04c`) e registro na [rodada 034](rodadas/2026-11-16-034-banco-p1-local-mandato-05.md); o SHA final está na descrição do PR. O mandato é o da [rodada 033](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0dcb73b734449c534a3a195c23ab50b3b198005f/Contexto/rodadas/2026-11-16-033-banco-p0-encerramento-e-mandato-05.md), no PR #15.
