@@ -211,7 +211,13 @@ const node = (script, args, env = {}) => {
   const r = spawnSync(process.execPath, ['--no-warnings', roteiro(script), ...args], { cwd: T, env: { ...AMBIENTE, ...env }, encoding: 'utf8', timeout: 3600000, maxBuffer: 256 * 1024 * 1024 });
   return { status: r.status, stdout: limpar(r.stdout || ''), stderr: limpar(r.stderr || '') };
 };
-const linhasJson = (t) => t.trim().split('\n').filter((l) => l.startsWith('{')).map((l) => JSON.parse(l));
+// O getPlatformProxy pode imprimir mensagens de sessão no stdout junto à evidência JSONL.
+const linhasJson = (t) => t.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.startsWith('{')).map((l) => JSON.parse(l));
+function relatoNode(r, acao) {
+  if (r.status !== 0) return null;
+  const linhas = linhasJson(r.stdout);
+  return linhas.length === 1 && linhas[0].acao === acao ? linhas[0] : null;
+}
 const ferramentaSqlite = async () => { const C = await import(pathToFileURL(LIB).href); return { C, retrato: retratoDe(C.novoBanco(C.arquivosSql(C.PROPOSTA))) }; };
 
 // DP-25: a cópia exportada restaurada fora da Cloudflare. Carrega o arquivo da exportação num D1 local novo,
@@ -379,14 +385,17 @@ const etapas = {
     const env = { ENSAIO_BANCO_UNICO: unico, ...(REMOTO ? { ENSAIO_D1_REMOTO: '1' } : {}) };
     const foto = join(T, 'foto-migrations.json');
     const f = node(join(AQUI, 'banco_unico.mjs'), ['foto', foto, F, CONFIG, unico], env);
-    if (f.status !== 0) parar('não consegui fotografar o banco pelo binding', { erro: f.stderr.slice(-600) });
-    emitir({ passo: 'foto-do-banco', ...JSON.parse(f.stdout) });
+    const fotografado = relatoNode(f, 'foto');
+    if (!fotografado) parar('não consegui ler a foto do banco pelo binding', { status: f.status, erro: f.stderr.slice(-600) });
+    emitir({ passo: 'foto-do-banco', ...fotografado });
     const rodar = (nome, script, args, arquivo, extra = {}) => {
       const t0 = Date.now(); const r = node(script, args, { ...env, ...extra }); const ms = Date.now() - t0;
-      writeFileSync(join(O, arquivo), r.stdout);
+      const linhas = linhasJson(r.stdout);
+      writeFileSync(join(O, arquivo), linhas.map((l) => JSON.stringify(l) + '\n').join(''));
       writeFileSync(join(BRUTOS, `${NUMERO[etapa]}-${nome}.stderr.txt`), r.stderr);
-      emitir({ passo: nome, status: r.status, ms, linhas: linhasJson(r.stdout).length, arquivo, custo: linhasJson(r.stdout).find((x) => x.id === 'custo-banco-unico') ?? null });
+      emitir({ passo: nome, status: r.status, ms, linhas: linhas.length, arquivo, custo: linhas.find((x) => x.id === 'custo-banco-unico') ?? null });
       if (r.status !== 0) parar(`${nome} falhou`, { erro: separar(r.stderr).mensagens.slice(-6) });
+      if (linhas.length === 0) parar(`${nome} não produziu evidência JSONL`, { arquivo });
     };
     rodar('cenarios', join(LOCAL, 'cenarios_d1.mjs'), [LIB, PROJ, join(T, 'cenarios'), F, CONFIG], '04a-cenarios.jsonl');
     rodar('recusa-no-lote', join(LOCAL, 'recusa_no_lote.mjs'), [LIB, PROJ, join(T, 'recusa'), F, CONFIG], '04b-recusa_no_lote.jsonl');
@@ -394,8 +403,9 @@ const etapas = {
     rodar('relogio', join(LOCAL, 'relogio.mjs'), [LIB, PROJ, join(GERADOS, 'dados_ensaio.sql'), join(T, 'relogio'), F], '04c-relogio.jsonl',
       { ENSAIO_RELOGIO_PROXY: CONFIG, ENSAIO_RELOGIO_LINHAS: String(P.linhas_relogio || 20000) });
     const v = node(join(AQUI, 'banco_unico.mjs'), ['restaurar', foto, F, CONFIG, unico], env);
-    if (v.status !== 0) parar('não consegui devolver o banco à foto das migrations', { erro: v.stderr.slice(-600) });
-    emitir({ passo: 'volta-a-foto', ...JSON.parse(v.stdout) });
+    const restaurado = relatoNode(v, 'restaurar');
+    if (!restaurado) parar('não consegui ler a volta à foto das migrations', { status: v.status, erro: v.stderr.slice(-600) });
+    emitir({ passo: 'volta-a-foto', ...restaurado });
     const e = exigirExport('depois-do-binding');
     emitir({ passo: 'estado-depois-do-binding', retrato: resumo(e.retrato), exportacao: e.exportacao });
   },
@@ -488,15 +498,19 @@ const etapas = {
     escreverConfiguracao();
     confirmarAlvo('selar e exportar o ponto');
     const selo = (acao) => node(join(AQUI, 'selo.mjs'), [acao, F, CONFIG, REMOTO ? 'remoto' : join(ESTADO, 'v3')], REMOTO ? { ENSAIO_D1_REMOTO: '1' } : {});
-    const s1 = selo('selar'); if (s1.status !== 0) parar('selo.mjs selar falhou', { erro: s1.stderr.slice(-400) });
-    const selado = JSON.parse(s1.stdout.trim().split('\n').at(-1));
+    const s1 = selo('selar');
+    const selado = relatoNode(s1, 'selar');
+    if (!selado) parar('não consegui ler o resultado de selo.mjs selar', { status: s1.status, erro: s1.stderr.slice(-400) });
     emitir({ passo: 'selo-de-ensaio', ...selado });
     const ponto = exigirExport('ponto-escolhido');
     emitir({ passo: 'copia-fora-da-cloudflare', ...reimportar(ponto) });
     if (!REMOTO) {
       emitir({ passo: 'time-travel', modo: 'local', rodado: false, motivo: 'o Time Travel só existe no D1 remoto; no modo local o roteiro confere só a exportação, as conferências da cópia e a leitura das saídas de exemplo da documentação (amostras.mjs)' });
       const a = node(join(AQUI, 'amostras.mjs'), []); for (const x of linhasJson(a.stdout)) emitir({ passo: 'leitura-das-amostras', ...x });
-      const conf = selo('conferir'); emitir({ passo: 'conferencia-do-selo', ...JSON.parse(conf.stdout.trim().split('\n').at(-1)) });
+      const conf = selo('conferir');
+      const conferido = relatoNode(conf, 'conferir');
+      if (!conferido) parar('não consegui ler o resultado de selo.mjs conferir', { status: conf.status, erro: conf.stderr.slice(-400) });
+      emitir({ passo: 'conferencia-do-selo', ...conferido });
       emitir({ passo: 'copia-exportada', retrato: resumo(ponto.retrato), exportacao: ponto.exportacao });
       return;
     }
@@ -521,7 +535,7 @@ const etapas = {
       restaurar: { status: r.status, ms: r.ms, bruto: r.bruto, restaurado_para_o_ponto: lido.restaurado_para === bm1, formato: lido.formato },
       bookmark_de_desfazer: desfazer, igual_ao_ponto: comparar(ponto.retrato, depois.retrato), sem_a_mudanca: !('table:ens_depois_do_ponto' in depois.retrato.esquema),
       copia_exportada: { integrity_check: depois.retrato.integrity_check, foreign_key_check: depois.retrato.foreign_key_check }, exportacao: depois.exportacao,
-      selo: jsonDe(conf.stdout.trim().split('\n').at(-1)) ?? { ok: false, erro: 'selo.mjs conferir sem saída' } });
+      selo: relatoNode(conf, 'conferir') ?? { ok: false, erro: 'selo.mjs conferir sem resultado', status: conf.status } });
   },
 
   // Encerramento: excluir o D1 descartável (separado da prova) e conferir que ele não aparece mais. Só passa com o
