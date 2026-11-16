@@ -6,7 +6,7 @@
 
 **Ressalva de evidência.** As guardas antes da restauração e da exclusão foram verificadas separadamente. A matriz aceita a recuperação com um dos dois registros de confirmação ausente e aceita registros locais de Time Travel ou limpeza em certos conjuntos remotos simulados. A correção da matriz e a conferência dos registros brutos estão delimitadas na rodada 039. [Rodada 037](rodadas/2026-11-16-037-banco-p1-auditoria-mandato-06-e-correcoes.md)
 
-**Binding remoto concluído.** As 18 migrations da forma A foram aplicadas no D1 descartável. Em [`2606eb3`](https://github.com/caiolunardi/GRADIP_Plataforma/commit/2606eb39bf0b27ee679fbea595b6b3529a1ae127), os processos de cenários, recusa no lote e relógio retornaram código 0. O roteiro voltou à foto original, com o mesmo esquema, `integrity_check` igual a `ok` e zero violações de chave estrangeira. A execução parou na confirmação antes de carregar os dados fictícios dos controles. Retomar com `-Etapas controles,medicoes,recuperacao` na mesma pasta do ensaio. A conferência da matriz remota e a limpeza vêm depois. [Rodada 041](rodadas/2026-11-16-041-banco-p1-catalogo-d1-retomada.md)
+**Prova remota executada, 51 de 53 itens.** O binding completou e devolveu o banco à foto. Os controles confirmaram rollback, e a recuperação pelo Time Travel e pela cópia reimportada conferiu. A matriz apontou dois itens do binding, equivalência dos cenários por `changes()` (G-D1-03 / H-P1-04) e guarda, classificação e recusa no batch (G-D1-01). O diagnóstico segue pelas linhas de `04a-cenarios.jsonl`. O aceite e a limpeza estão pendentes. [Rodada 042](rodadas/2026-11-16-042-banco-p1-resultado-remoto.md)
 
 ## Banco — revisão independente do confronto P0 (16/11/2026)
 
