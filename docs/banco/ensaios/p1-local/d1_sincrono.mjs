@@ -115,13 +115,14 @@ export function fabrica(ponte, modelo, raiz) {
 // O custo de cada reinício (linhas lidas e escritas, pelo meta do D1) fica em custoDoBancoUnico.
 // Ativado por ENSAIO_BANCO_UNICO=<pasta de estado> (D1 local) ou =remoto (com ENSAIO_D1_REMOTO=1).
 export const custoDoBancoUnico = { reinicios: 0, refeitos_por_inteiro: 0, linhas_lidas: 0, linhas_escritas: 0, instrucoes: 0, bancos_com_marca: 0, marcas: 0 };
-const SISTEMA = "name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name <> 'd1_migrations'";
+// O catálogo pode listar tabelas do provedor que o D1 não permite consultar.
+export const FILTRO_CATALOGO = "lower(name) NOT GLOB 'sqlite_*' AND lower(name) NOT GLOB '_cf_*' AND lower(name) <> 'd1_migrations'";
 const somar = (r) => { for (const x of r) { custoDoBancoUnico.linhas_lidas += x.meta.rows_read ?? 0; custoDoBancoUnico.linhas_escritas += x.meta.rows_written ?? 0; } };
 export function retratoUnico(db) {
   // Em ordem de nome, para comparar; "criacao" guarda a ordem de criação (rowid do sqlite_master), que o
   // reinício por inteiro reproduz: a exportação do D1 sai nessa ordem, com as linhas logo depois de cada tabela.
-  const objetos = db.valor(db.lote([{ sql: `SELECT type, name, tbl_name, sql FROM sqlite_master WHERE ${SISTEMA} ORDER BY type, name`, params: [] },
-    { sql: `SELECT type || ':' || name AS k FROM sqlite_master WHERE ${SISTEMA} ORDER BY rowid`, params: [] }]));
+  const objetos = db.valor(db.lote([{ sql: `SELECT type, name, tbl_name, sql FROM sqlite_master WHERE ${FILTRO_CATALOGO} ORDER BY type, name`, params: [] },
+    { sql: `SELECT type || ':' || name AS k FROM sqlite_master WHERE ${FILTRO_CATALOGO} ORDER BY rowid`, params: [] }]));
   somar(objetos);
   const lista = objetos[0].results; const criacao = objetos[1].results.map((x) => x.k);
   const tabelas = lista.filter((o) => o.type === 'table');

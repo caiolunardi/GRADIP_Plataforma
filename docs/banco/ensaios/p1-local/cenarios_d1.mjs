@@ -10,7 +10,7 @@
 import { pathToFileURL } from 'node:url';
 import { readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { abrirPonte, fabrica, adaptacoes, config, diferencasDeContagem, fabricaUnicaCompartilhada } from './d1_sincrono.mjs';
+import { abrirPonte, fabrica, adaptacoes, config, diferencasDeContagem, fabricaUnicaCompartilhada, FILTRO_CATALOGO } from './d1_sincrono.mjs';
 import { consultar } from './retrato.mjs';
 
 const [lib, modelo, raiz, ferramentas, configuracao] = process.argv.slice(2);
@@ -58,7 +58,7 @@ const sequencia = (db) => {
     .map((x) => x.decisao.resposta);
 };
 const despejo = (db) => {
-  const tabelas = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> 'd1_migrations' ORDER BY name").all().map((x) => x.name);
+  const tabelas = C.tabelasDe(db);
   const o = {};
   for (const t of tabelas) {
     const cols = db.prepare(`PRAGMA table_xinfo("${t}")`).all().filter((x) => x.hidden !== 1).map((x) => x.name);
@@ -89,7 +89,7 @@ const RECEITA_C9 = `BEGIN; PRAGMA defer_foreign_keys = ON;
       CREATE TABLE gh_grupos_nova AS SELECT * FROM gh_grupos; DROP TABLE gh_grupos; ALTER TABLE gh_grupos_nova RENAME TO gh_grupos; COMMIT;`;
 const c9 = (db) => {
   C.dadosFicticios(db); db.exec(`INSERT INTO gh_escopos_edicao (atribuicao_id, grupo_codigo, definido_em) VALUES ('${C.ATRIB_GH}', 'PSA', '${C.AGORA}')`);
-  const esquema = () => JSON.stringify(db.prepare("SELECT type, name, sql FROM sqlite_master WHERE name <> 'd1_migrations' ORDER BY type, name").all());
+  const esquema = () => JSON.stringify(db.prepare(`SELECT type, name, sql FROM sqlite_master WHERE ${FILTRO_CATALOGO} ORDER BY type, name`).all());
   const antes = esquema(); let erro = null; let causa;
   try { db.exec(RECEITA_C9); } catch (e) { erro = e.message; causa = e.causa; try { db.exec('ROLLBACK'); } catch { /* sem transação aberta */ } }
   return { erro, ...(causa ? { causa } : {}), tem_FOREIGN_KEY_na_mensagem: /FOREIGN KEY/.test(erro || ''), esquema_igual_depois: esquema() === antes,

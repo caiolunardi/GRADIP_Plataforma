@@ -218,6 +218,11 @@ function relatoNode(r, acao) {
   const linhas = linhasJson(r.stdout);
   return linhas.length === 1 && linhas[0].acao === acao ? linhas[0] : null;
 }
+function montarBiblioteca() {
+  const r = node(join(LOCAL, 'montar_lib.mjs'), [join(T, 'arvore', 'docs', 'banco', 'ferramentas', 'ddl.mjs'), DDL_SHA256, LIB]);
+  if (r.status !== 0) parar('montar_lib.mjs falhou', { erro: r.stderr.slice(0, 400) });
+  return JSON.parse(r.stdout);
+}
 const ferramentaSqlite = async () => { const C = await import(pathToFileURL(LIB).href); return { C, retrato: retratoDe(C.novoBanco(C.arquivosSql(C.PROPOSTA))) }; };
 
 // DP-25: a cópia exportada restaurada fora da Cloudflare. Carrega o arquivo da exportação num D1 local novo,
@@ -276,15 +281,14 @@ const etapas = {
     if (a.status !== 0) parar('git archive falhou', { erro: limpar(a.stderr) });
     const x = spawnSync('tar', ['-xf', tar, '-C', join(T, 'arvore')], { encoding: 'utf8' });
     if (x.status !== 0) parar('tar -xf falhou', { erro: limpar(x.stderr) });
-    const montar = node(join(LOCAL, 'montar_lib.mjs'), [join(T, 'arvore', 'docs', 'banco', 'ferramentas', 'ddl.mjs'), DDL_SHA256, LIB]);
-    if (montar.status !== 0) parar('montar_lib.mjs falhou', { erro: montar.stderr.slice(0, 400) });
+    const montar = montarBiblioteca();
     rmSync(GERADOS, { recursive: true, force: true });
     const gerar = node(join(LOCAL, 'gerar.mjs'), [LIB, GERADOS]);
     if (gerar.status !== 0) parar('gerar.mjs falhou', { erro: gerar.stderr.slice(0, 400) });
     const npm = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['--version'], { encoding: 'utf8', shell: process.platform === 'win32' }).stdout?.trim() || null;
     emitir({ passo: 'versoes', modo: P.modo, node: process.version, npm, wrangler: versaoDe('wrangler'), miniflare: versaoDe('miniflare'), workerd: versaoDe('workerd'),
       plataforma: `${process.platform}-${process.arch}`, wrangler_falso: FALSO, sha_partida: SHA_PARTIDA, head_do_roteiro: head, docs_banco_sem_mudanca_local: sujo === '' });
-    emitir({ passo: 'insumos', montar_lib: JSON.parse(montar.stdout), gerar: JSON.parse(gerar.stdout), forma_pedida: P.forma,
+    emitir({ passo: 'insumos', montar_lib: montar, gerar: JSON.parse(gerar.stdout), forma_pedida: P.forma,
       migrations_A: readdirSync(join(GERADOS, 'A')).length, migrations_B: readdirSync(join(GERADOS, 'B')).length, dados_ensaio_sha256: sha(readFileSync(join(GERADOS, 'dados_ensaio.sql'))) });
   },
 
@@ -381,13 +385,33 @@ const etapas = {
   async binding() {
     escreverConfiguracao();
     confirmarAlvo('abrir a sessão pelo binding');
+    emitir({ passo: 'biblioteca-do-binding', ...montarBiblioteca() });
     const unico = REMOTO ? 'remoto' : join(ESTADO, 'v3');
     const env = { ENSAIO_BANCO_UNICO: unico, ...(REMOTO ? { ENSAIO_D1_REMOTO: '1' } : {}) };
     const foto = join(T, 'foto-migrations.json');
-    const f = node(join(AQUI, 'banco_unico.mjs'), ['foto', foto, F, CONFIG, unico], env);
-    const fotografado = relatoNode(f, 'foto');
-    if (!fotografado) parar('não consegui ler a foto do banco pelo binding', { status: f.status, erro: f.stderr.slice(-600) });
-    emitir({ passo: 'foto-do-banco', ...fotografado });
+    const bancoUnico = (acao) => node(join(AQUI, 'banco_unico.mjs'), [acao, foto, F, CONFIG, unico], env);
+    function reporFoto(passo) {
+      const r = bancoUnico('restaurar');
+      const restaurado = relatoNode(r, 'restaurar');
+      if (restaurado?.igual_a_foto !== true) parar('não confirmei a volta à foto das migrations', { status: r.status, erro: r.stderr.slice(-600) });
+      emitir({ passo, ...restaurado });
+    }
+    if (REMOTO && existsSync(foto)) {
+      // Em uma retomada, a foto original vem de antes dos dados de cenário.
+      // O restaurador não altera d1_migrations, que deve estar no mesmo ponto.
+      const antes = exigirExport('antes-da-retomada-do-binding');
+      const registradas = antes.retrato.d1_migrations.map((m) => m.name);
+      const esperadas = readdirSync(join(GERADOS, P.forma || 'A')).sort();
+      if (JSON.stringify(registradas) !== JSON.stringify(esperadas)) {
+        parar('as migrations registradas divergem da partida do binding', { esperadas: esperadas.length, registradas: registradas.length });
+      }
+      reporFoto('foto-original-restaurada');
+    } else {
+      const f = bancoUnico('foto');
+      const fotografado = relatoNode(f, 'foto');
+      if (!fotografado) parar('não consegui ler a foto do banco pelo binding', { status: f.status, erro: f.stderr.slice(-600) });
+      emitir({ passo: 'foto-do-banco', ...fotografado });
+    }
     const rodar = (nome, script, args, arquivo, extra = {}) => {
       const t0 = Date.now(); const r = node(script, args, { ...env, ...extra }); const ms = Date.now() - t0;
       const linhas = linhasJson(r.stdout);
@@ -402,10 +426,7 @@ const etapas = {
     rmSync(join(T, 'relogio'), { recursive: true, force: true });
     rodar('relogio', join(LOCAL, 'relogio.mjs'), [LIB, PROJ, join(GERADOS, 'dados_ensaio.sql'), join(T, 'relogio'), F], '04c-relogio.jsonl',
       { ENSAIO_RELOGIO_PROXY: CONFIG, ENSAIO_RELOGIO_LINHAS: String(P.linhas_relogio || 20000) });
-    const v = node(join(AQUI, 'banco_unico.mjs'), ['restaurar', foto, F, CONFIG, unico], env);
-    const restaurado = relatoNode(v, 'restaurar');
-    if (!restaurado) parar('não consegui ler a volta à foto das migrations', { status: v.status, erro: v.stderr.slice(-600) });
-    emitir({ passo: 'volta-a-foto', ...restaurado });
+    reporFoto('volta-a-foto');
     const e = exigirExport('depois-do-binding');
     emitir({ passo: 'estado-depois-do-binding', retrato: resumo(e.retrato), exportacao: e.exportacao });
   },
