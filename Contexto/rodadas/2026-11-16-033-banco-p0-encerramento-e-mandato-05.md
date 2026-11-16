@@ -34,7 +34,7 @@ O B-01 e o B-02 continuam encerrados pela reauditoria de `fb9d607`. A referênci
 **Ponto de partida** · `743a406c311c65c085fc40d0fd51a9bc8f36ff15` do PR #13  
 **Entrega** · PR em rascunho com o roteiro reproduzível da P1 local, relatório em `docs/banco/ensaios/P1.md` e registros em `Contexto/`.
 
-Abra uma branch própria a partir do SHA acima, com o PR comparando contra a base do PR #13 para mostrar o diff do ensaio. Leia a seção 4 do plano e a seção 8 de `D1_E_MANUTENCAO.md`. Use ambiente local isolado do Wrangler, com dados fictícios. Coloque migrations de ensaio em pasta temporária, ou mantenha os arquivos usados para gerá-las com o roteiro de ensaio. A pasta de migrations de implementação faz parte do P2. [Plano P1](https://github.com/caiolunardi/GRADIP_Plataforma/blob/743a406c311c65c085fc40d0fd51a9bc8f36ff15/docs/banco/PLANO_IMPLEMENTACAO.md#4-pacote-p1-prova-técnica-do-d1) · [Hipóteses e portões](https://github.com/caiolunardi/GRADIP_Plataforma/blob/eef7ec788dac1b65f7ac1fd5e68c4308ab74f906/docs/banco-comparativo/D1_E_MANUTENCAO.md#8-hipóteses-que-o-p1-precisa-provar)
+Abra uma branch própria a partir do SHA acima. Use a branch `claude/arquitetura-banco-rodada-1` como destino do PR de ensaio para que o diff mostre a prova local. Leia a seção 4 do plano e a seção 8 de `D1_E_MANUTENCAO.md`. Use ambiente local isolado do Wrangler, com dados fictícios. Coloque migrations de ensaio em pasta temporária, ou mantenha os arquivos usados para gerá-las com o roteiro de ensaio. A pasta de migrations de implementação faz parte do P2. [Plano P1](https://github.com/caiolunardi/GRADIP_Plataforma/blob/743a406c311c65c085fc40d0fd51a9bc8f36ff15/docs/banco/PLANO_IMPLEMENTACAO.md#4-pacote-p1-prova-técnica-do-d1) · [Hipóteses e portões](https://github.com/caiolunardi/GRADIP_Plataforma/blob/eef7ec788dac1b65f7ac1fd5e68c4308ab74f906/docs/banco-comparativo/D1_E_MANUTENCAO.md#8-hipóteses-a-verificar-no-p1)
 
 ### Provas locais
 
@@ -45,7 +45,7 @@ Abra uma branch própria a partir do SHA acima, com o PR comparando contra a bas
 | G-D1-01 | Verifique rollback de um batch com falha, leitura do estado durante o batch e consistência do instante de decisão do banco na autorização e na classificação. Inclua os controles de vigência de sessão e atribuição, a medição do relógio prevista no plano e a limpeza dos registros transitórios. |
 | G-D1-02, H-P1-05 | Aplique uma migration descartável que falhe ao final e compare esquema, registros e histórico de migrations com o estado anterior. Faça a reconstrução da tabela referenciada do cenário C8d como migration e confira as referências. |
 | H-P1-06 | Confira a ordem de aplicação e os registros em `d1_migrations`. Teste uma reaplicação e o caso de uma migration de numeração menor introduzida depois. Faça a prova local do controle de versão e checksum com os insumos de ensaio, deixando a implementação definitiva de I-3 para o P2. |
-| DN-2 e DN-3 | Ensaie o registro de `NEGADO` e de `CONFLITO` no mesmo batch da tentativa. Confira o instante de decisão, o evento correspondente e o estado dos dados de negócio. Se a prova exigir um segundo batch, descreva o caso e a janela em que a trilha pode se perder. |
+| DN-2 e DN-3 | Ensaie o registro de `NEGADO` e de `CONFLITO` no mesmo batch da tentativa. Confira o instante de decisão, o evento correspondente e a preservação dos dados de negócio. Se a prova exigir um segundo batch, descreva o caso e a janela em que a trilha pode se perder. |
 
 ### Entrega e aceite da parte local
 
