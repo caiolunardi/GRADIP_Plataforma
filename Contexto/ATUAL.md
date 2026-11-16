@@ -1,5 +1,17 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco P0, mandato 03: confronto das três propostas entregue para revisão independente (16/11/2026, 00h40, São Paulo)
+
+**Entrega:** PR [#18](https://github.com/caiolunardi/GRADIP_Plataforma/pull/18), rascunho e **sem merge**, na branch `claude/p0-confronto-arquiteturas-banco` (da `main` `c337c65`). Parecer, matriz, fidelidade ao legado, extensão por Ofícios, D1 e manutenção, e evidências com roteiro único de reprodução em `docs/banco-comparativo/`. Versões comparadas: Claude #13 `fb9d607`, Grok #1 `1e6297b`, GPT #11 `c0b6e15`. Registro: `Contexto/rodadas/2026-11-16-029-banco-p0-confronto-arquiteturas.md`.
+
+**Recomendação, não aprovação:** base Claude `fb9d607`, com as correções CL-1 a CL-4 e os elementos I-1 a I-4 do GPT (I-5 do Grok, opcional). O Claude é autor do PR #13 e registrou o conflito de interesse. A aprovação da arquitetura-base cabe ao responsável depois da revisão independente; parecer de IA não é aprovação humana.
+
+**Bloqueantes demonstrados (reexecução):** Grok CC-A2 (vigência comparada com a hora do Worker) e CC-A3 (sessão não conferida no batch); GPT CC-A3 (sem sessão no banco). Claude sem bloqueante; a corrigir: CC-C2 (conteúdo divergente com a mesma chave), 198 instruções do DDL com comentário depois do `;` recusadas pelo D1 local, N-02 e N-01/C3.
+
+**Pendente:** revisão independente do PR #18; decisões do responsável (DN-0 a DN-5, DP-01, estados dos ADRs, ordem do P4, com o Trancamento Total recomendado como primeiro módulo de escrita); provas do P1, inclusive D1 remoto descartável, que exige autorização própria. Nada remoto foi feito: nenhum D1, migration, deploy ou alteração nos PRs #1, #11 e #13 ou no legado.
+
+
+
 ## P4 — CONCLUÍDA E INTEGRADA À MAIN (13/11/2026 23h08, São Paulo)
 
 **Estado real confirmado no GitHub:** PR [#9](https://github.com/caiolunardi/GRADIP_Plataforma/pull/9) foi integrado com método **merge** e histórico preservado. Commit Git `32edc2eac8bf694c66e8229514f9e2ee7d3dadc7` (14/11/2026 02:08:12 UTC), após autorização explícita do responsável. A branch `main` recebeu integralmente o PR e seu histórico; o diff do código P4 contra `main` está zerado. Este fechamento posterior é **apenas documental**, sem alterar o código/testes auditados.
