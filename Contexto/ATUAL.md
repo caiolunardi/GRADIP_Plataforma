@@ -1,10 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — revisão independente do confronto P0 (16/11/2026)
+
+**Base recomendada, escolha pendente do responsável.** A revisão do PR [#18](https://github.com/caiolunardi/GRADIP_Plataforma/pull/18) em `eef7ec7` recomenda Claude `fb9d607` com CL-1 a CL-4 e I-1 a I-4. Os seis roteiros de SQLite reproduziram os 58 vereditos publicados. Claude e Grok estenderam Ofícios com os objetos do núcleo preservados. A vigência da atribuição e da sessão na decisão do banco e os contratos reutilizáveis de extensão sustentam a escolha do Claude.
+
+**Próximo passo da P0.** Obter o aceite da base e das decisões da seção 7. O ajuste documental CL-4 cabe ao autor antes do encerramento da P0. A prova de D1 remoto, migrations, custo e recuperação integra P1. [Revisão independente](../docs/auditorias/banco-claude-p0-20261115/REVISAO_INDEPENDENTE_CONFRONTO.md) · [Rodada 030](rodadas/2026-11-16-030-banco-p0-revisao-independente-confronto.md)
+
 ## Banco — reauditoria da Rodada 028 (15/11/2026)
 
-**B-01 e B-02 encerrados no PR #13, SHA `fb9d607`.** A guarda e a classificação passaram a usar o mesmo instante capturado no banco. A reexecução independente confirmou 51 verificações, 15 planos com índice e código `0` nos dois comandos, em SQLite em memória com dados fictícios.
-
-**Próxima etapa da P0.** Encaminhar o [Mandato 03](rodadas/2026-11-15-banco-p0-mandato-03-comparativo.md) ao Claude para confrontar `fb9d607` (#13), Grok `1e6297b` (#1) e GPT `c0b6e15` (#11). O parecer comparativo antecede a escolha da arquitetura-base. A prova em D1 integra o P1. [Reauditoria](../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_MANDATO_02.md) · [Retomada](rodadas/2026-11-15-banco-p0-retomada.md)
+**B-01 e B-02 encerrados no PR #13, SHA `fb9d607`.** A guarda e a classificação passaram a usar o mesmo instante capturado no banco. A reexecução independente confirmou 51 verificações, 15 planos com índice e código `0` nos dois comandos, em SQLite em memória com dados fictícios. [Reauditoria](../docs/auditorias/banco-claude-p0-20261115/REAUDITORIA_MANDATO_02.md) · [Retomada](rodadas/2026-11-15-banco-p0-retomada.md)
 
 ## P4 — CONCLUÍDA E INTEGRADA À MAIN (13/11/2026 23h08, São Paulo)
 
