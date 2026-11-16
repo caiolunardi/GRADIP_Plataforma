@@ -1,0 +1,7 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✘ [ERROR] no such table: main.gh_grupos: SQLITE_ERROR
+
+
+🪵  Logs were written to "<trabalho>/logs-wrangler/wrangler-2026-11-16_16-23-43_072.log"

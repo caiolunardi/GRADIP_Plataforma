@@ -1,0 +1,1 @@
+{"passo":"banco","modo":"local","criado":true,"nome":"gradip-ensaio-p1-descartavel","id":"<id-do-banco>","comando":"wrangler d1 execute gradip-ensaio-p1-descartavel --command SELECT 1 AS um --json --yes --config <trabalho>/projeto/wrangler.jsonc --local --persist-to <trabalho>/projeto/.wrangler/state"}
