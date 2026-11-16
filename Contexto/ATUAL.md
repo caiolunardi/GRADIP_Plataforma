@@ -1,12 +1,10 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — base aprovada e fechamento documental da P0 (16/11/2026)
+## Banco — P0 encerrada e mandato da P1 local (16/11/2026)
 
-**Base escolhida pelo responsável.** Claude `fb9d607` no PR [#13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13), com CL-1 a CL-4 e I-1 a I-4. O aceite e os encaminhamentos estão na [D-039](DECISOES.md#d-039--base-do-banco-escolhida-na-p0-16112026). A vigência da atribuição e da sessão no instante de decisão do banco integra a base escolhida.
+**P0 aprovada.** A conferência independente do PR [#13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13) em `743a406` confirmou CL-4, o registro da D-039 e da D-040 e o escopo documental do diff. Os dois comandos retornaram 0. A saída de `conferir` traz 51 verificações e 15 planos com índice e coincide com a de `fb9d607`. [Entrega do Claude](https://github.com/caiolunardi/GRADIP_Plataforma/blob/743a406c311c65c085fc40d0fd51a9bc8f36ff15/Contexto/rodadas/2026-11-16-032-banco-p0-cl4-e-decisoes.md) · [Revisão e Mandato 05](rodadas/2026-11-16-033-banco-p0-encerramento-e-mandato-05.md)
 
-**Próximo trabalho.** O Claude aplica CL-4 nas regras `EXC-R07` e `AUD-R04`, registra as decisões de arquitetura e executa os dois comandos da ferramenta no PR #13. A revisão independente desse novo SHA fecha a etapa documental se a conferência passar. Em seguida vem P1 local com dados fictícios. [Rodada 031 e Mandato 04](rodadas/2026-11-16-031-banco-p0-aceite-e-mandato-04.md)
-
-**Fluxo de migrations confirmado.** O Claude escreve, o ChatGPT audita e testa em D1 local e o responsável executa o Wrangler no PowerShell para o banco remoto aprovado. [D-040](DECISOES.md#d-040--execução-das-migrations-d1-16112026)
+**Próximo trabalho.** Provar o DDL como migrations no D1 local via Wrangler e conferir os casos de integridade, autorização, recusa e conflito com dados fictícios. O Claude escreve os ensaios e eu os reviso e reexecuto. O responsável roda o Wrangler no PowerShell quando a etapa remota estiver aprovada. [D-040](DECISOES.md#d-040--execução-das-migrations-d1-16112026)
 
 ## Banco — revisão independente do confronto P0 (16/11/2026)
 
