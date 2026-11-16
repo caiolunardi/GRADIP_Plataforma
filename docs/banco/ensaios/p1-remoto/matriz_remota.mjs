@@ -45,8 +45,9 @@ const bloco = (rotulo, fonte, fn) => { try { fn(); } catch (e) { item(rotulo, 'a
 const alvo = (l, nome, fonte) => {
   if (!l) return;
   const a = l.filter((x) => x.passo === 'alvo-confirmado');
-  const ok = a.length > 0 && a.every((x) => x.nome === true && x.uuid === true && (x.modo === 'local' || x.conta === true));
-  item('Alvo da prova', `conta, nome e UUID reconfirmados na etapa ${nome}, antes de escrever, restaurar ou excluir`, a.length ? a.map((x) => `${x.antes_de}: ${x.modo === 'local' ? 'local, ID fictício' : `conta ${x.conta}, nome ${x.nome}, UUID ${x.uuid}`}`).join('; ') : 'sem registro', ok, `${fonte}, alvo-confirmado`);
+  // Registro do modo local só vale numa prova local; no remoto, a conta também tem de ter sido reconfirmada.
+  const ok = a.length > 0 && a.every((x) => x.nome === true && x.uuid === true && (x.modo === 'local' ? modo === 'local' : x.modo === 'remoto' && x.conta === true));
+  item('Alvo da prova', `conta (só no remoto), nome e UUID reconfirmados na etapa ${nome}, antes de escrever, restaurar ou excluir`, a.length ? a.map((x) => `${x.antes_de}: ${x.modo === 'local' ? 'local, ID fictício' : `conta ${x.conta}, nome ${x.nome}, UUID ${x.uuid}`}`).join('; ') : 'sem registro', ok, `${fonte}, alvo-confirmado`);
 };
 
 const pre = etapa('00-preparar.jsonl', 'preparar'); const v = exigir(pre, 'versoes', 'Preparação', '00-preparar.jsonl'); modo = v?.modo ?? null;

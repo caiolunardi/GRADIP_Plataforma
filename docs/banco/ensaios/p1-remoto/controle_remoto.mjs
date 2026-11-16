@@ -160,6 +160,7 @@ matriz('preflight sem o registro da conta', (d) => writeFileSync(join(d, '01-pre
 matriz('04a-cenarios ausente', (d) => rmSync(join(d, '04a-cenarios.jsonl')), OPC, 1, (x) => /04a-cenarios/.test(x.criterio));
 matriz('recuperação sem o alvo confirmado', (d) => writeFileSync(join(d, '07-recuperacao.jsonl'), readFileSync(join(d, '07-recuperacao.jsonl'), 'utf8').split('\n').filter((l) => !l.includes('"alvo-confirmado"')).join('\n')), OPC, 1, (x) => x.portao === 'Alvo da prova' && /recuperacao/.test(x.criterio));
 matriz('limpeza pedida e ausente', (d) => rmSync(join(d, '08-limpeza.jsonl')), OPC, 1, (x) => x.portao === 'Etapa limpeza');
+matriz('alvo do modo local numa prova remota', (d) => trocarLinha(join(d, '00-preparar.jsonl'), 'versoes', (x) => ({ ...x, modo: 'remoto' })), OPC, 1, (x) => x.portao === 'Alvo da prova' && /migracoes/.test(x.criterio));
 matriz('Wrangler falso nas versões', (d) => trocarLinha(join(d, '00-preparar.jsonl'), 'versoes', (x) => ({ ...x, wrangler_falso: true })), OPC, 1, (x) => x.portao === 'Preparação');
 if (recOk) {
   const rec = join(recOk.O, '07-recuperacao.jsonl');
