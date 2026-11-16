@@ -83,15 +83,23 @@ try {
 
   // C13g dentro do Worker: a unidade de trabalho do ddl.mjs, sem o relógio de teste.
   const uw = C.concluirPedido(C.uuid(211), 1);
-  const x = await pedir({ op: 'lote', instrucoes: uw.instrucoes.map(([sql, p]) => ordinal(sql, C.parametros(sql, p || {}))) });
-  const classificacao = x.ok ? x.resultados[2].results[0] : null;
+  // As sondas delimitam a unidade de trabalho no relógio do próprio D1.
+  // A janela do executor continua registrada para comparar os relógios.
+  const sondaHora = { sql: `SELECT ${C.RELOGIO_DO_BANCO} AS instante`, params: [] };
+  const instrucoes = uw.instrucoes.map(([sql, p]) => ordinal(sql, C.parametros(sql, p || {})));
+  const x = await pedir({ op: 'lote', instrucoes: [sondaHora, ...instrucoes, sondaHora] });
+  const bancoAntes = x.ok ? x.resultados[0].results[0].instante : null;
+  const bancoDepois = x.ok ? x.resultados.at(-1).results[0].instante : null;
+  const classificacao = x.ok ? x.resultados[3].results[0] : null;
   const decisao = C.decidir(x.ok ? { ok: true, leituras: [classificacao] } : { ok: false, erro: x.erro }, uw);
   const datas = (await pedir({ op: 'lote', instrucoes: [{ sql: `SELECT s.estado_alterado_em, s.encerrado_em, (SELECT group_concat(ocorrido_em) FROM sol_eventos WHERE solicitacao_id = s.id) AS linha_do_tempo,
       (SELECT group_concat(ocorrido_em) FROM aud_eventos WHERE entidade_id = s.id AND resultado = 'SUCESSO') AS sucessos, (SELECT count(*) FROM sis_execucoes_em_curso) AS marcas FROM sol_solicitacoes AS s WHERE s.id = ?1`, params: [C.PEDIDO_TRT] }] })).resultados[0].results[0];
   const i = decisao.instante;
-  emitir({ id: 'G-D1-01-C13g-no-worker', resposta: decisao.resposta, instante: i, formato_com_milissegundos: FORMATO.test(i || ''), mudancas: x.ok ? x.resultados.map((r) => r.changes) : null,
+  const intervaloD1 = [bancoAntes, i, bancoDepois].every((t) => FORMATO.test(t || '')) && bancoAntes <= i && i <= bancoDepois;
+  emitir({ id: 'G-D1-01-C13g-no-worker', resposta: decisao.resposta, instante: i, formato_com_milissegundos: FORMATO.test(i || ''), mudancas: x.ok ? x.resultados.slice(1, -1).map((r) => r.changes) : null,
+    banco_antes: bancoAntes, banco_depois: bancoDepois, instante_entre_as_horas_do_banco: intervaloD1,
     worker_antes: new Date(x.worker_antes).toISOString(), worker_depois: new Date(x.worker_depois).toISOString(),
     instante_entre_as_horas_do_worker: x.worker_antes <= ms(i) && ms(i) <= x.worker_depois,
     datas_gravadas_iguais_ao_instante: datas.estado_alterado_em === i && datas.encerrado_em === i && datas.linha_do_tempo === i && datas.sucessos === i, marcas_sobrando: datas.marcas,
-    ok: decisao.resposta === 'SUCESSO' && FORMATO.test(i || '') && datas.estado_alterado_em === i && datas.linha_do_tempo === i && datas.sucessos === i && datas.marcas === 0 });
+    ok: decisao.resposta === 'SUCESSO' && intervaloD1 && datas.estado_alterado_em === i && datas.encerrado_em === i && datas.linha_do_tempo === i && datas.sucessos === i && datas.marcas === 0 });
 } finally { if (mf) await mf.dispose(); if (proxy) await proxy.dispose(); }

@@ -74,17 +74,26 @@ if (rota) bloco('CL-2 / H-P1-03', '03-migracoes.jsonl', () => {
 const bd = etapa('04-binding.jsonl', 'binding'); alvo(bd, 'binding', '04-binding.jsonl');
 if (bd) bloco('Binding', '04-binding.jsonl e 04a a 04c', () => {
   const cen = lerObrig('04a-cenarios.jsonl', 'G-D1-03 / H-P1-04'); const r = cen.find((x) => x.resumo_cenarios).resumo_cenarios;
-  item('G-D1-03 / H-P1-04', 'C1 a C13 pelo binding com o mesmo resultado do SQLite local (contagem por changes())', `${r.d1_changes_ok} de ${r.total}; diferentes: ${r.divergentes_changes.join(', ') || 'nenhum'}`, r.d1_changes_ok === r.total - 1 && r.divergentes_changes.join() === 'C9', '04a-cenarios.jsonl, resumo_cenarios');
+  const casos = cen.filter((x) => /^C\d+[a-z]?$/.test(x.id || ''));
+  const ids = Object.fromEntries(casos.map((x) => [x.id, x.d1_changes]));
+  // C9 é julgado pelo efeito da recusa. C13g no remoto usa a prova dedicada
+  // do relógio, com o mesmo lote e o instante que o D1 gravou.
+  const comparados = casos.filter((x) => x.id !== 'C9' && (modo !== 'remoto' || x.id !== 'C13g'));
+  const cobertura = r.ids_iguais === true && casos.length === r.total && Object.keys(ids).length === casos.length
+    && typeof ids.C9 === 'boolean' && typeof ids.C13g === 'boolean';
+  const falhasDeParidade = comparados.filter((x) => x.sqlite !== true || x.d1_changes !== true);
+  item('G-D1-03 / H-P1-04', 'paridade dos cenários pelo binding com o SQLite (contagem por changes())',
+    `${comparados.length - falhasDeParidade.length} de ${comparados.length} comparados; falhas: ${falhasDeParidade.map((x) => x.id).join(', ') || 'nenhuma'}; suíte bruta: ${r.d1_changes_ok} de ${r.total}, diferentes: ${r.divergentes_changes.join(', ') || 'nenhum'}`,
+    cobertura && comparados.length > 0 && falhasDeParidade.length === 0, '04a-cenarios.jsonl, cenários e resumo_cenarios');
   const c9 = cen.find((x) => x.id === 'C9-detalhe');
   const ef = (m) => ({ recusada: typeof m?.erro === 'string' && m.erro.length > 0, esquema_preservado: m?.esquema_igual_depois === true, violacoes_fk: m?.foreign_key_check, tabela_intermediaria: m?.gh_grupos_nova });
   const okc = (e) => e.recusada && e.esquema_preservado && e.violacoes_fk === 0 && e.tabela_intermediaria === 0;
   item('G-D1-03', 'C9 pelo efeito esperado em cada motor', `SQLite ${JSON.stringify(ef(c9.sqlite))}; D1 "${String(c9.d1?.erro).replace(/reference = \S+/, 'reference = …')}" ${JSON.stringify(ef(c9.d1))}`, okc(ef(c9.sqlite)) && okc(ef(c9.d1)), '04a-cenarios.jsonl, C9-detalhe');
   const g = cen.find((x) => x.id === 'H-P1-04-gravados');
   item('H-P1-04', 'a mesma sequência de escritas grava os mesmos valores com os mesmos tipos', `${g.tabelas_iguais_em_valor_e_tipo} de ${g.tabelas} tabelas`, g.ok, '04a-cenarios.jsonl, H-P1-04-gravados');
-  const ids = Object.fromEntries(cen.filter((x) => /^C\d/.test(x.id || '') && x.id !== 'C9-detalhe').map((x) => [x.id, x.d1_changes]));
   item('G-D1-01 / H-P1-02', 'batch com instrução que falha desfaz as anteriores (C2, C3b, C13f)', ['C2', 'C3b', 'C13f'].map((k) => `${k} ${ids[k]}`).join('; '), ['C2', 'C3b', 'C13f'].every((k) => ids[k] === true), '04a-cenarios.jsonl');
-  const un = Object.keys(ids).filter((k) => /^C(1[a-d]|12|13)/.test(k));
-  item('G-D1-01', 'guarda, classificação e recusa no estado do batch e no instante da marca (C1, C12, C13)', `${un.filter((k) => ids[k]).length} de ${un.length}`, un.length > 0 && un.every((k) => ids[k]), '04a-cenarios.jsonl');
+  const un = comparados.filter((x) => /^C(1[a-d]|12|13)/.test(x.id));
+  item('G-D1-01', 'guarda, classificação e recusa no estado do batch e no instante da marca (C1, C12, C13)', `${un.filter((x) => x.d1_changes === true).length} de ${un.length}`, cobertura && un.length > 0 && un.every((x) => x.d1_changes === true), '04a-cenarios.jsonl');
   const m = cen.find((x) => x.id === 'marcas-sobrando');
   item('G-D1-01', 'nenhuma marca sobrando ao fim de cada cenário', `${m.bancos_d1} reinícios; ${m.bancos_com_marca} com marca; ${m.marcas} marcas`, m.marcas === 0, '04a-cenarios.jsonl, marcas-sobrando');
   const lim = cen.find((x) => x.id === 'D1-limites-locais'); const tx = Object.fromEntries(lim.textos.map((x) => [x.caso, x]));
@@ -96,7 +105,17 @@ if (bd) bloco('Binding', '04-binding.jsonl e 04a a 04c', () => {
   const rel = lerObrig('04c-relogio.jsonl', 'G-D1-01 / H-P1-01'); const rd = rel.find((x) => x.id === 'G-D1-01-relogio-d1-no-worker'); const g13 = rel.find((x) => x.id === 'G-D1-01-C13g-no-worker'); const ex = rel.find((x) => x.id === 'relogio-executor');
   item('G-D1-01 / H-P1-01', 'formato com milissegundos; valor igual dentro de uma instrução; muda entre instruções do batch', `${rd.exemplo}; mesma instrução: ${rd.agregacao_de_um_passo.distintos}/${rd.insert_select_de_um_passo.distintos}/${rd.instrucao_que_devolve_muitas_linhas.distintos}; no batch: ${rd.no_mesmo_batch.diferenca_ms} ms`, rd.formato_com_milissegundos && rd.agregacao_de_um_passo.distintos === 1 && rd.insert_select_de_um_passo.distintos === 1 && rd.instrucao_que_devolve_muitas_linhas.distintos === 1, '04c-relogio.jsonl');
   item('G-D1-01 / H-P1-01', `avanço entre batches e diferença para a hora do executor (${ex?.executor ?? 'Worker local'})`, `nunca recua: ${rd.entre_batches.nunca_recua}; menor passo ${rd.entre_batches.menor_passo_positivo_ms} ms; banco entre as horas do executor: ${rd.entre_batches.banco_entre_as_horas_do_worker} (${rd.entre_batches.menor_diferenca_ms} a ${rd.entre_batches.maior_diferenca_banco_menos_worker_antes_ms} ms)`, rd.entre_batches.nunca_recua, '04c-relogio.jsonl', { registro_da_diferenca: true });
-  item('G-D1-01', 'C13g com o relógio real do banco: SUCESSO e o mesmo instante nas datas gravadas', `${g13.resposta} ${g13.instante}; datas iguais: ${g13.datas_gravadas_iguais_ao_instante}`, g13.ok, '04c-relogio.jsonl, C13g');
+  const temIntervaloD1 = ['banco_antes', 'banco_depois', 'instante_entre_as_horas_do_banco'].some((k) => Object.hasOwn(g13, k));
+  const formato = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const intervaloD1 = temIntervaloD1 && g13.instante_entre_as_horas_do_banco === true
+    && formato.test(g13.banco_antes) && formato.test(g13.banco_depois)
+    && g13.banco_antes <= g13.instante && g13.instante <= g13.banco_depois;
+  const provaRelogio = g13.ok === true && g13.resposta === 'SUCESSO' && formato.test(g13.instante)
+    && g13.formato_com_milissegundos === true && g13.datas_gravadas_iguais_ao_instante === true && g13.marcas_sobrando === 0
+    && (modo !== 'remoto' || ex?.remoto === true) && (!temIntervaloD1 || intervaloD1);
+  item('G-D1-01', 'C13g com o relógio real do banco: SUCESSO e o mesmo instante nas datas gravadas',
+    `${g13.resposta} ${g13.instante}; datas iguais: ${g13.datas_gravadas_iguais_ao_instante}; marcas: ${g13.marcas_sobrando}; intervalo D1: ${temIntervaloD1 ? intervaloD1 : 'evidência anterior'}; janela do executor: ${g13.instante_entre_as_horas_do_worker}`,
+    provaRelogio, '04c-relogio.jsonl, C13g');
   const volta = passo(bd, 'volta-a-foto');
   item('Banco único', 'o banco volta ao estado das migrations ao fim da etapa (para os controles)', `igual à foto: ${volta?.igual_a_foto}`, volta?.igual_a_foto, '04-binding.jsonl, volta-a-foto');
   const custo = (n) => passo(bd, n)?.custo?.total_da_ponte;
