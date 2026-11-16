@@ -17,7 +17,7 @@
 -- @modulo aud
 -- @finalidade Quem fez o quê, quando, por qual canal e com que resultado: toda operação de alteração, toda recusa de acesso, toda leitura de dado restrito de outra pessoa e toda manutenção. Uma linha por execução de operação.
 -- @classe N1
--- @retencao A VALIDAR INSTITUCIONALMENTE (DP-11). Nada é apagado automaticamente (AUD-R07). O evento não guarda nome, Nº USP nem e-mail de aluno: o id leva ao registro (AUD-R04).
+-- @retencao A VALIDAR INSTITUCIONALMENTE (DP-11). Nada é apagado automaticamente (AUD-R07). O evento não guarda nome, Nº USP nem e-mail de aluno: o id leva ao registro (ADR-B005); termos de busca só se a DP-10 os mantiver.
 -- @origem Abas EVENTOS_<ANO> das planilhas de auditoria do legado (AUDITORIA_PAINEL_SERVIDORES, AUDITORIA_ABERTURA_HABILITACOES). As planilhas antigas ficam arquivadas no Drive (recomendação de DP-12).
 -- @consumidores Leitores com perfil de aud, conferência do selo, módulos (linha do tempo de uma entidade).
 -- @alteracao Só inserção, sempre pelo Worker, no mesmo batch da operação (AUD-R01, AUD-R02). Nenhuma atualização.
@@ -53,7 +53,7 @@ CREATE INDEX aud_eventos_causa ON aud_eventos (causa_execucao_id) WHERE causa_ex
 -- @tabela aud_alteracoes
 -- @dominio Transversal — Auditoria
 -- @modulo aud
--- @finalidade Antes e depois de cada campo alterado por um evento. Valor de campo N3 nunca é copiado; dado de identificação de aluno (nome, Nº USP, e-mail) também não, como no legado: fica só a marca de que mudou.
+-- @finalidade Antes e depois de cada campo alterado por um evento. Valor de campo N3 nunca é copiado; campo estruturado de identificação de aluno (nome, Nº USP, e-mail) também não, como no legado para esses campos (AUD-R04): fica só a marca de que mudou. Texto livre é a DP-21.
 -- @classe N2
 -- @retencao A VALIDAR INSTITUCIONALMENTE (DP-11). O expurgo apaga os valores e preenche expurgado_em; a linha e o evento ficam.
 -- @origem Abas ALTERACOES_<ANO> do legado (antes e depois de cada campo). Texto de observações antes e depois é gravado por decisão de 22/10/2026 para Habilitações (AUD-R05); a extensão aos demais módulos é a decisão DP-21.

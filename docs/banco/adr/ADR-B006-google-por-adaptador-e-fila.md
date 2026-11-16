@@ -2,7 +2,7 @@
 
 | Campo | Conteúdo |
 |---|---|
-| Data e estado | 12/11/2026; PROPOSTO |
+| Data e estado | 12/11/2026; APROVADO (16/11/2026, pelo responsável, decisão D-039 do repositório), com a condição de implementação I-4 |
 
 ## 1. Contexto
 
@@ -46,7 +46,7 @@ O fato de negócio e a tarefa que ele exige nascem no mesmo batch (`int_tarefas`
 
 ## 8. Data e estado de aprovação
 
-Proposto em 12/11/2026, na rodada 1 da arquitetura de dados. Aguarda a auditoria independente e a aprovação do responsável (pacote P0), e os ensaios do pacote P3.
+Proposto em 12/11/2026, na rodada 1 da arquitetura de dados. Aprovado em 16/11/2026 pelo responsável, que aceitou a recomendação do confronto das três propostas depois da revisão independente (decisão D-039 do repositório). A aprovação tem uma condição de implementação, a incorporação I-4 do confronto: a reserva leva um identificador por tentativa e um prazo pelo relógio do banco, e um desfecho incerto marca a tarefa para reconciliação, sem reenvio automático. Ela entra no pacote P3, com o adaptador mínimo e os ensaios já previstos ([PLANO_IMPLEMENTACAO.md](../PLANO_IMPLEMENTACAO.md), seção 6).
 
 ## 9. Critérios para revisão
 

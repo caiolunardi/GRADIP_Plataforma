@@ -1,6 +1,6 @@
 # Decisões de arquitetura do banco (ADR)
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026).** Todos os ADRs abaixo estão PROPOSTOS: nenhum foi aprovado. A aprovação é parte do pacote P0 do [PLANO_IMPLEMENTACAO.md](../PLANO_IMPLEMENTACAO.md), depois da auditoria independente e com o ok expresso do responsável.
+> **Estado: decidido no pacote P0 (16/11/2026).** Os ADRs foram propostos na rodada 1 (12/11/2026). Depois da revisão independente do confronto das três propostas, o responsável aceitou a recomendação, e a [decisão D-039](https://github.com/caiolunardi/GRADIP_Plataforma/blob/45263ac171efa0c523a98908f713f8d2ca216365/Contexto/DECISOES.md#d-039--base-do-banco-escolhida-na-p0-16112026) do repositório fixou o estado de cada um: oito aprovados, dois deles com uma condição de implementação, e dois mantidos PROPOSTOS até as provas do pacote P1 do [PLANO_IMPLEMENTACAO.md](../PLANO_IMPLEMENTACAO.md). Parecer de IA não aprovou nenhum deles: a aprovação é o ok do responsável registrado na D-039.
 
 Um ADR registra uma escolha que afeta a evolução futura do banco, com os nove campos da seção 6.4 do mandato. Ele não substitui as fichas de decisão pendente (DP-*nn*, em [RISCOS_E_LACUNAS.md](../RISCOS_E_LACUNAS.md)), que são escolhas administrativas ou institucionais, nem as decisões gerais do repositório (série D-*nnn*, em `Contexto/DECISOES.md`). A série `ADR-Bnnn` não colide com o ADR-001 do repositório legado, que registra por que o legado usa Sheets e Apps Script.
 
@@ -8,16 +8,16 @@ Um ADR registra uma escolha que afeta a evolução futura do banco, com os nove 
 
 | ADR | Decisão | Estado |
 |---|---|---|
-| [ADR-B001](ADR-B001-monolito-modular-escritor-unico.md) | Monólito modular, um Worker como único escritor e um banco por ambiente | PROPOSTO |
-| [ADR-B002](ADR-B002-modelo-hibrido-de-solicitacoes.md) | Supertipo comum para pedidos de pessoas, tabelas próprias para processos internos, sem motor de workflow | PROPOSTO |
-| [ADR-B003](ADR-B003-chaves-e-referencias.md) | UUID em texto como chave das entidades, IDs estáveis na migração e referências polimórficas só em seis colunas | PROPOSTO |
-| [ADR-B004](ADR-B004-unidade-de-trabalho-em-um-batch.md) | Toda alteração num único batch, com marca de execução, autorização e pré-condição em SQL | PROPOSTO |
-| [ADR-B005](ADR-B005-auditoria-so-acrescimo-e-selo.md) | Auditoria no mesmo batch, só de acréscimo, separada da linha do tempo, com selo e âncora | PROPOSTO |
-| [ADR-B006](ADR-B006-google-por-adaptador-e-fila.md) | O Google é alcançado só por um adaptador Apps Script que busca tarefas numa fila | PROPOSTO |
-| [ADR-B007](ADR-B007-ddl-anotado-como-fonte.md) | O DDL anotado é a fonte; dicionário e diagramas são gerados e conferidos por ferramenta | PROPOSTO |
-| [ADR-B008](ADR-B008-governanca-por-pr-para-o-banco.md) | Mudanças do banco entram por PR com revisão independente (essencial adotado pela D-015 do repositório) | PROPOSTO |
-| [ADR-B009](ADR-B009-habilitacao-de-modulos-por-ambiente.md) | Catálogo global nas migrations; habilitação de cada módulo pela configuração do Worker do ambiente | PROPOSTO |
-| [ADR-B010](ADR-B010-direcao-das-dependencias-em-execucao.md) | Leitura e composição na direção das dependências; marca no módulo de baixo e reação declarada para o sentido contrário | PROPOSTO |
+| [ADR-B001](ADR-B001-monolito-modular-escritor-unico.md) | Monólito modular, um Worker como único escritor e um banco por ambiente | APROVADO (16/11/2026, D-039) |
+| [ADR-B002](ADR-B002-modelo-hibrido-de-solicitacoes.md) | Supertipo comum para pedidos de pessoas, tabelas próprias para processos internos, sem motor de workflow | APROVADO (16/11/2026, D-039) |
+| [ADR-B003](ADR-B003-chaves-e-referencias.md) | UUID em texto como chave das entidades, IDs estáveis na migração e referências polimórficas só em seis colunas | APROVADO (16/11/2026, D-039), com a condição CL-3 no P2 |
+| [ADR-B004](ADR-B004-unidade-de-trabalho-em-um-batch.md) | Toda alteração num único batch, com marca de execução, autorização e pré-condição em SQL | PROPOSTO até as provas do P1 (D-039) |
+| [ADR-B005](ADR-B005-auditoria-so-acrescimo-e-selo.md) | Auditoria no mesmo batch, só de acréscimo, separada da linha do tempo, com selo e âncora | APROVADO (16/11/2026, D-039) |
+| [ADR-B006](ADR-B006-google-por-adaptador-e-fila.md) | O Google é alcançado só por um adaptador Apps Script que busca tarefas numa fila | APROVADO (16/11/2026, D-039), com a condição I-4 no P3 |
+| [ADR-B007](ADR-B007-ddl-anotado-como-fonte.md) | O DDL anotado é a fonte; dicionário e diagramas são gerados e conferidos por ferramenta | PROPOSTO até as provas do P1 (D-039) |
+| [ADR-B008](ADR-B008-governanca-por-pr-para-o-banco.md) | Mudanças do banco entram por PR com revisão independente (essencial adotado pela D-015 do repositório) | APROVADO (16/11/2026, D-039) |
+| [ADR-B009](ADR-B009-habilitacao-de-modulos-por-ambiente.md) | Catálogo global nas migrations; habilitação de cada módulo pela configuração do Worker do ambiente | APROVADO (16/11/2026, D-039) |
+| [ADR-B010](ADR-B010-direcao-das-dependencias-em-execucao.md) | Leitura e composição na direção das dependências; marca no módulo de baixo e reação declarada para o sentido contrário | APROVADO (16/11/2026, D-039) |
 
 ## Formato
 

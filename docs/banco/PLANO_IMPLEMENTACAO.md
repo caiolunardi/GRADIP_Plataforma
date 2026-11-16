@@ -1,6 +1,6 @@
 # Plano de implementação em pacotes
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026).** Entregável 19 do mandato e seção G do relatório final. Nenhum pacote foi iniciado: não existe banco D1, migration, API, adaptador nem login. A implementação só começa depois da auditoria independente e da aprovação expressa do responsável, que são o pacote P0 (mandato, seção 17), e a produção é a última etapa (princípio P16).
+> **Estado: PROPOSTO (rodada 1, 12/11/2026); decisões do pacote P0 registradas em 16/11/2026 (seção 3.1).** Entregável 19 do mandato e seção G do relatório final. Nenhum pacote de implementação foi iniciado: não existe banco D1, migration, API, adaptador nem login. A auditoria independente e a aprovação expressa do responsável, que são o pacote P0 (mandato, seção 17), aconteceram: a decisão D-039 do repositório escolheu esta proposta como base e fixou as decisões do P0, e o P0 termina com a conferência independente da entrega do mandato 04. A produção continua sendo a última etapa (princípio P16).
 
 ## 1. Como ler
 
@@ -68,6 +68,48 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 
 **Se reprovar.** Rodada 2 de documentação, no mesmo fluxo. A proposta não vira implementação "com ressalvas".
 
+### 3.1 Estado do P0 (16/11/2026)
+
+O confronto das três propostas de banco recomendou esta proposta como base ([parecer do confronto](https://github.com/caiolunardi/GRADIP_Plataforma/blob/eef7ec788dac1b65f7ac1fd5e68c4308ab74f906/docs/banco-comparativo/PARECER.md#7-decisões-para-fechar-o-p0), PR #18 @ `eef7ec7`, seção 7), e a [revisão independente](https://github.com/caiolunardi/GRADIP_Plataforma/blob/4097d233d1852800fbdc9ee9a31911afa2085392/docs/auditorias/banco-claude-p0-20261115/REVISAO_INDEPENDENTE_CONFRONTO.md) dele (PR #15 @ `4097d23`) foi favorável. O responsável aceitou a recomendação ("aceito a recomendação do claude, bora continuar"), e a [decisão D-039](https://github.com/caiolunardi/GRADIP_Plataforma/blob/45263ac171efa0c523a98908f713f8d2ca216365/Contexto/DECISOES.md#d-039--base-do-banco-escolhida-na-p0-16112026) do repositório registra a escolha: esta proposta, em `fb9d607`, com as correções CL-1 a CL-4 e as incorporações I-1 a I-4 nos pacotes da tabela abaixo. Os IDs CL-*n* e I-*n* são do parecer do confronto (seções 4 e 5).
+
+| Critério de aceite | Estado |
+|---|---|
+| 1. Parecer de quem não escreveu a proposta | cumprido: o parecer da P0, as reauditorias (PR #15) e a revisão independente do confronto |
+| 2. Achado bloqueante corrigido, ferramenta sem erro | cumprido: B-01 e B-02 encerrados em `fb9d607` pela reauditoria do mandato 02; a CL-4 (achado N-01 e condição C3 do parecer da P0) aplicada pelo mandato 04, com a ferramenta sem erro no SHA da entrega |
+| 3. Ok expresso do responsável | cumprido: D-039, de 16/11/2026 |
+| 4. DP-01 fechada | cumprido: a D-039 adota o fluxo da seção 2 da [GOVERNANCA.md](GOVERNANCA.md) e a conferência automatizada das migrations no PR a partir do P2 |
+| 5. Estado de cada ADR atualizado | cumprido: oito aprovados, o B003 com a condição CL-3 e o B006 com a I-4, e o B004 e o B007 mantidos PROPOSTOS até as provas do P1 ([adr/README.md](adr/README.md)) |
+
+Falta a conferência independente do diff e da ferramenta no SHA final da entrega do mandato 04 (D-039, "Estado da P0"). Depois dela vem a parte local do P1. A parte remota tem autorização própria.
+
+**Decisões do P0 (D-039).**
+
+| Item | Decisão | Onde está registrada |
+|---|---|---|
+| Base | esta proposta em `fb9d607`, com CL-1 a CL-4 e I-1 a I-4 | esta seção |
+| Princípios | adotados: orientam a implementação | [PRINCIPIOS.md](PRINCIPIOS.md) |
+| DN-1 | atribuição e sessão válidas no instante de decisão do banco, dentro da unidade de trabalho | ACE-R09 ([REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md), seção 4) e [ADR-B004](adr/ADR-B004-unidade-de-trabalho-em-um-batch.md), seção 8 |
+| DP-01 | fluxo da seção 2 da GOVERNANCA.md; conferência automatizada das migrations no PR a partir do P2 | [GOVERNANCA.md](GOVERNANCA.md) e ficha da DP-01 ([RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md)) |
+| ADRs | B001, B002, B005, B008, B009 e B010 aprovados; B003 aprovado com a CL-3 e B006 com a I-4, como condições de implementação; B004 e B007 PROPOSTOS até as provas do P1 | [adr/README.md](adr/README.md) e a seção 8 de cada ADR |
+| DN-2 e DN-3 | ensaiar no P1 o registro da recusa e do conflito de versão dentro do batch; se for preciso registrar em segundo batch, documentar a janela de perda da trilha e a evidência da prova | seção 4; [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3 |
+| DN-4 | a I-5 continua opcional; avaliar o custo da reconstrução antes de adotar proteções geradas e limitar uma adoção às proteções estruturais | [ADR-B007](adr/ADR-B007-ddl-anotado-como-fonte.md), seção 8 |
+| DN-5 | DP-10 e DP-21 decididas antes do P3, com a instituição | seção 6; fichas em [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md) |
+| Ordem do P4 | Trancamento Total como primeiro piloto de escrita; a consulta pública da Grade antes ou junto | seção 7.1 |
+
+**Correções e incorporações.** A implementação e as provas técnicas ficam nos pacotes indicados:
+
+| ID | O que muda | Pacote |
+|---|---|---|
+| CL-1 | a mesma `execucao_id` com outro conteúdo hoje devolve o resultado da primeira execução, e a mesma `chave_envio` com outro conteúdo dá uma falha genérica de unicidade (nenhum dos dois grava em dobro); com a I-1, os dois casos passam a ter recusa tipada | P2 |
+| CL-2 | 198 instruções do DDL terminam com comentário depois do `;`, e o `prepare()` do D1 recusa essas instruções; o gerador das migrations põe o comentário antes da instrução, e a ferramenta confere | prova no P1; gerador no P2 |
+| CL-3 | o CHECK das colunas UUID confere os grupos 8-4-4-4-12 (achado N-02 do parecer da P0), ou o limite fica documentado com um teste de entrada malformada | P2 |
+| CL-4 | `EXC-R07` com confiança Indiciária e `AUD-R04` com confiança Parcial e escopo delimitado | P0, aplicada pelo mandato 04 |
+| I-1 | impressão digital do conteúdo (HMAC-SHA-256 do conteúdo canônico) guardada com a execução e com a `chave_envio`; repetição só com a mesma impressão | P2 |
+| I-2 | validações do envio do Trancamento Total e conferência do pedido pendente dentro do batch, na pré-condição da guarda | P4, com os testes da seção 7 |
+| I-3 | checksum de cada migration no registro, conferido pela ferramenta | P2 |
+| I-4 | reserva de tarefa com identificador por tentativa e prazo pelo relógio do banco; desfecho incerto marca a tarefa para reconciliação, sem reenvio automático | P3 |
+| I-5 (opcional) | proteções estruturais geradas do DDL anotado | só depois de avaliar o custo da reconstrução (DN-4) |
+
 ## 4. Pacote P1: prova técnica do D1
 
 **Objetivo.** Responder, antes de escrever qualquer migration real, o que o SQLite local não prova ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 12).
@@ -75,6 +117,8 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 **Entradas.** P0 aceito. Para a parte remota: autorização expressa do responsável para criar um D1 descartável na conta institucional da Cloudflare, só com dados fictícios, e o G0 do segundo parecer, se ainda não estiver cumprido. A parte local não usa conta.
 
 **Autorizações próprias.** Criar e depois apagar o D1 descartável.
+
+**Marcos da D-039.** Primeiro, sem conta, a prova local do D1 pela rota real das migrations, com a CL-2, e o ensaio do registro da recusa e do conflito (DN-2 e DN-3), nas duas últimas linhas da tabela. Depois, a parte remota (D1 descartável, medições de custo e recuperação), que segue esta seção e só começa com a autorização específica do responsável. Pela [decisão D-040](https://github.com/caiolunardi/GRADIP_Plataforma/blob/19595db4d8785d8856b30ba67d26c70826021453/Contexto/DECISOES.md#d-040--execução-das-migrations-d1-16112026) do repositório, o autor prepara os arquivos, o revisor independente testa a aplicação num D1 local com dados fictícios e entrega o comando exato, e o responsável executa o Wrangler no banco remoto aprovado ([GOVERNANCA.md](GOVERNANCA.md), seção 2).
 
 | Item | Pergunta | Como | Aceite | Se falhar |
 |---|---|---|---|---|
@@ -84,6 +128,8 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 | Ordem de aplicação | O Wrangler aplica uma migration ainda não aplicada cujo número é menor que o da última aplicada? | duas migrations aplicadas fora da ordem numérica no banco descartável | aplicada e registrada em `d1_migrations` | as migrations de domínio passam a ser numeradas quando entram, a partir de 0041 (seção 10) |
 | Medições | latência de um batch típico; linhas lidas das 13 consultas frequentes e das guardas de escrita da ferramenta (`meta.rows_read`); tamanho em 10 anos com o DDL real, pelo método do segundo parecer; tempo da exportação; restauração pelo Time Travel; CPU e duração da importação do Júpiter no tamanho máximo (3.000 disciplinas e 30 currículos), do envio da grade, de um lote da migração e do selo (RI-17) | script com dados fictícios, no banco descartável | volume de 10 anos abaixo de metade do limite do plano (MODELO_LOGICO, seção 7); pico estimado de linhas lidas abaixo de metade do limite diário; cada operação pesada dentro do limite de CPU do plano, com folga, ou dividida em etapas (DP-16) | a decisão volta ao responsável antes do pacote P2 |
 | Limites | os limites da [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 10, ainda são os mesmos? | leitura das páginas oficiais | tabela atualizada, com data | o desenho afetado é revisto |
+| Rota das migrations (CL-2) | O DDL anotado entra no D1 pela rota real das migrations, e não só pelo `prepare()`? | `wrangler d1 migrations apply --local`, a partir de uma pasta temporária de ensaio (a pasta `migrations/` do repositório só nasce no P2), com o DDL sem comentário depois do `;`; os cenários C1 a C13 contra o banco resultante | todas as instruções aceitas e registradas em `d1_migrations`; os mesmos objetos que a ferramenta conta no SQLite local; cenários com o mesmo resultado | a forma de gerar as migrations muda no P2, e o ADR-B007 volta ao responsável |
+| Recusa e conflito no batch (DN-2, DN-3) | A recusa (NEGADO) e o CONFLITO de versão podem ser registrados no mesmo batch da tentativa? | uma instrução de registro condicionada à marca não admitida, nos cenários de recusa (C12 e C13) e de conflito de versão, no D1 local e no descartável | o evento da recusa ou do conflito gravado no mesmo batch, com o instante da decisão, e nenhum efeito de negócio | o segundo batch continua, e o relatório do P1 documenta a janela de perda da trilha e a evidência da prova (D-039) |
 
 **Entregáveis.** Relatório do pacote em `docs/banco/ensaios/P1.md`, com data, versão do Wrangler, resultado de cada item e evidência sem dado pessoal; DDL anotado e documentos corrigidos onde um portão falhou; registro de que o banco descartável foi apagado.
 
@@ -102,13 +148,14 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 **Entregáveis.**
 
 1. `migrations/0001_sis_registro.sql` a `migrations/0008_sol_nucleo_solicitacoes.sql`, escritas a partir do DDL anotado, cada uma terminando com a sua linha em `sis_migracoes_registro`. O DDL anotado continua sendo a fonte e muda no mesmo commit ([GOVERNANCA.md](GOVERNANCA.md), seção 2).
-2. Na ferramenta, as duas conferências que hoje estão como propostas na [GOVERNANCA.md](GOVERNANCA.md), seção 5: o esquema montado pelas migrations é igual ao montado pelo DDL anotado; o esquema da homologação (`sqlite_master`, lido por uma consulta só de leitura) é igual ao das migrations.
+2. Na ferramenta, as duas conferências que hoje estão como propostas na [GOVERNANCA.md](GOVERNANCA.md), seção 5: o esquema montado pelas migrations é igual ao montado pelo DDL anotado; o esquema da homologação (`sqlite_master`, lido por uma consulta só de leitura) é igual ao das migrations. A conferência das migrations passa a rodar automaticamente no PR (DP-01, decisão D-039).
 3. No Worker: um repositório de acesso a dados por módulo (`sis`, `ins`, `pes`, `ace`, `int`, `aud`, `doc`, `sol`); a unidade de trabalho (marca com o instante da decisão lido do relógio do banco, guarda com a autorização lida no estado da transação e nesse instante, classificação, batch único e retirada da marca, [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3; ACE-R09); concorrência por `versao`; idempotência por `execucao_id` e `chave_envio`; o catálogo `ace_operacoes` conferido em toda chamada.
 4. Testes: um por regra cuja coluna "Testes" diz P2, com o ID da regra no nome; os cenários C1 a C13 reescritos como testes contra o D1 local, com o relógio controlado só no banco de teste. Os testes do núcleo usam um tipo de pedido fictício registrado só no banco local de teste, como a simulação `apr`, e nunca por migration.
 5. Script de dados fictícios para a homologação, escrito à mão, sem nenhuma linha derivada de dado real.
 6. Linhas lidas e escritas por operação, medidas na homologação, para a DP-16.
+7. Os marcos da D-039 (seção 3.1): CL-1 e I-1 para os reenvios, com a impressão digital do conteúdo guardada com a execução e com a `chave_envio` e recusa tipada quando o conteúdo diverge; CL-3 para os UUIDs; I-3 para os checksums das migrations em `sis_migracoes_registro`; e, no gerador das migrations, a decisão tomada na CL-2, conferida pela ferramenta.
 
-**Critérios de aceite.** Testes passando no local e na homologação; as duas conferências novas da ferramenta sem diferença; `d1_migrations` e `sis_migracoes_registro` com os mesmos nomes; nenhuma escrita fora de uma unidade de trabalho; nenhuma escrita admitida sem a autorização conferida dentro do próprio batch (ACE-R09); operação de módulo não habilitado no ambiente recusada ([ADR-B009](adr/ADR-B009-habilitacao-de-modulos-por-ambiente.md)).
+**Critérios de aceite.** Testes passando no local e na homologação; as duas conferências novas da ferramenta sem diferença; `d1_migrations` e `sis_migracoes_registro` com os mesmos nomes; nenhuma escrita fora de uma unidade de trabalho; nenhuma escrita admitida sem a autorização conferida dentro do próprio batch (ACE-R09); operação de módulo não habilitado no ambiente recusada ([ADR-B009](adr/ADR-B009-habilitacao-de-modulos-por-ambiente.md)); conteúdo diferente com a mesma `execucao_id` ou a mesma `chave_envio` recusado com resposta tipada (CL-1, I-1); UUID malformado recusado (CL-3); migration alterada depois de aplicada detectada pelo checksum (I-3).
 
 **Não faz.** Login. A identidade dos testes é injetada só no ambiente local de teste, e um teste confere que a configuração publicada na homologação não tem esse caminho.
 
@@ -116,7 +163,7 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 
 **Objetivo.** Quem chama a API é conferido no servidor, e o Google executa tarefas da fila sem duplicar efeito.
 
-**Entradas.** P2 aceito; DP-02, DP-09, DP-10 e DP-21 decididas.
+**Entradas.** P2 aceito; DP-02, DP-09, DP-10 e DP-21 decididas. A DP-10 e a DP-21 são decididas com a instituição antes deste pacote (D-039, DN-5).
 
 **Autorizações próprias.** Criar o cliente OAuth do tipo interno no Workspace institucional (por quem administra o Workspace); criar o projeto do adaptador numa conta Google de teste, com pastas de teste, como no segundo parecer; segredos do Worker, se a alternativa por HMAC for usada (RI-15).
 
@@ -124,11 +171,11 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 
 1. Os itens da seção 8 do [AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md): token do Google conferido no Worker, sessão por cookie com só o resumo guardado, proteção contra requisição forjada, prazos de sessão, revogação.
 2. Autorização por operação, por perfil e por recurso (ACE-R05), com um teste de recusa para cada operação do núcleo.
-3. Adaptador mínimo com os tipos de tarefa de `int_tipos_tarefa`, cada um com a sua forma de idempotência ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 4); o ensaio da opção (c) da DP-08 com arquivos fictícios; e-mail só para endereços de teste; cotas medidas na conta de execução ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 9).
+3. Adaptador mínimo com os tipos de tarefa de `int_tipos_tarefa`, cada um com a sua forma de idempotência ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 4), e a reserva da I-4, condição do [ADR-B006](adr/ADR-B006-google-por-adaptador-e-fila.md): identificador por tentativa, prazo pelo relógio do banco e desfecho incerto que marca a tarefa para reconciliação, sem reenvio automático; o ensaio da opção (c) da DP-08 com arquivos fictícios; e-mail só para endereços de teste; cotas medidas na conta de execução ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 9).
 4. Selo encadeado e âncora (DP-09), registro de navegação (DP-10) e valores na auditoria de alterações (DP-21), conforme decididos.
 5. Reconciliação diária ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 8).
 
-**Critérios de aceite.** Token de outro cliente, de outro domínio ou vencido é recusado; atribuição revogada ou vencida, perfil sem a operação, conta bloqueada e sessão encerrada ou expirada não gravam nada, mesmo com a sessão aberta e a versão esperada quando for o caso, e a recusa grava só o evento `ACE.ACESSO.NEGAR`, com o instante da decisão; o mesmo quando a atribuição vence ou a sessão expira entre a checagem prévia e a escrita (C12 e C13 repetidos contra a homologação; ACE-R09); conta de setor não altera nada, se a DP-02 for aprovada; cada tipo de tarefa repetido produz um efeito só; mensagem em ENVIO_INCERTO nunca é reenviada sozinha; o Worker não guarda credencial do Google e o adaptador não guarda credencial da Cloudflare (ou a alternativa por HMAC tem o risco registrado em ADR); a reconciliação acha um arquivo movido à mão no Drive de teste.
+**Critérios de aceite.** Token de outro cliente, de outro domínio ou vencido é recusado; atribuição revogada ou vencida, perfil sem a operação, conta bloqueada e sessão encerrada ou expirada não gravam nada, mesmo com a sessão aberta e a versão esperada quando for o caso, e a recusa grava só o evento `ACE.ACESSO.NEGAR`, com o instante da decisão; o mesmo quando a atribuição vence ou a sessão expira entre a checagem prévia e a escrita (C12 e C13 repetidos contra a homologação; ACE-R09); conta de setor não altera nada, se a DP-02 for aprovada; cada tipo de tarefa repetido produz um efeito só; mensagem em ENVIO_INCERTO nunca é reenviada sozinha; o Worker não guarda credencial do Google e o adaptador não guarda credencial da Cloudflare (ou a alternativa por HMAC tem o risco registrado em ADR); a reconciliação acha um arquivo movido à mão no Drive de teste; duas reservas da mesma tarefa, uma reserva com identificador errado e um resultado incerto têm o desfecho da I-4.
 
 **Não faz.** Módulo funcional, página ligada a dado, conta institucional real como conta de execução.
 
@@ -149,15 +196,28 @@ O que esta rodada já entregou corresponde aos itens 1 a 4 da Etapa 1 do mandato
 5. Roteiro de homologação executado pela equipe com dados fictícios e aceito pelo responsável. Quando o comportamento muda em relação ao legado (DP-14, DP-15, DP-24), ok do setor envolvido registrado.
 6. Linhas lidas e escritas pelas operações do módulo medidas e dentro do critério da DP-16.
 
+**Piloto de escrita (D-039).** O primeiro módulo de escrita é o Trancamento Total (migration 0022), que só depende do núcleo. Ele entra com a I-2 (validações do envio e conferência do pedido pendente dentro do batch, na pré-condição da guarda) e com os testes das seis regras que o confronto encontrou só previstas, na distribuição do confronto ([FIDELIDADE_LEGADO.md, seção 6](https://github.com/caiolunardi/GRADIP_Plataforma/blob/eef7ec788dac1b65f7ac1fd5e68c4308ab74f906/docs/banco-comparativo/FIDELIDADE_LEGADO.md#6-o-que-a-base-recomendada-precisa-provar), PR #18 @ `eef7ec7`, citada no achado CL-5 do parecer):
+
+| Regra | Teste de aceite | Pacote |
+|---|---|---|
+| TRT-R01 | sem confirmação, recusa tipada; com confirmação, aceito; a condição é conferida dentro do batch do envio, como a trava do legado | P2 |
+| TRT-R04 | 1999 e o ano seguinte ao atual recusados, com o ano atual lido do relógio do banco; a migração registra divergência para a linha fora da faixa | P2 |
+| TRT-R08 | envio sem e-mail de contato recusado; linha migrada sem e-mail aceita só com `origem = 'MIGRACAO'` | P2 |
+| TRT-R02 | reabrir limpa a data de conclusão e grava o evento | P4 |
+| TRT-R09 | recibo na mesma unidade de trabalho do envio; falha da tarefa não desfaz o pedido | P4 |
+| TRT-R07 | segundo aviso só com confirmação; reserva interrompida exige confirmação | P4 |
+
+As decisões acadêmicas e de serviço do Trancamento Total que o confronto deixou em aberto (estados, reabertura, aviso, faixa do ano, e-mail de contato, janela e chave da duplicidade) precisam estar decididas antes do pacote indicado em cada uma ([FIDELIDADE_LEGADO.md, seção 4](https://github.com/caiolunardi/GRADIP_Plataforma/blob/eef7ec788dac1b65f7ac1fd5e68c4308ab74f906/docs/banco-comparativo/FIDELIDADE_LEGADO.md#4-decisões-acadêmicas-e-de-serviço-em-aberto), PR #18 @ `eef7ec7`).
+
 ### 7.1 Módulos, decisões e lacunas
 
-A ordem abaixo é a do segundo parecer (primeiro o que só lê dado público, depois o primeiro tipo de pedido) e é uma recomendação: a escolha é do responsável no pacote P0. A coluna "Precisa antes" diz o que já precisa ter passado pelo pacote P4.
+As duas primeiras posições foram decididas pelo responsável no pacote P0 (D-039, 16/11/2026): o Trancamento Total é o primeiro piloto de escrita, e a consulta pública da Grade, que só lê, vem antes ou junto. O segundo parecer punha a Exclusão como primeiro tipo de pedido; o confronto recomendou o Trancamento Total porque ele só depende do núcleo, tem dois estados e tem as regras do legado levantadas com citação. Da ordem 3 em diante, a sequência é a sugerida na rodada 1 e continua sendo escolha do responsável. A coluna "Precisa antes" diz o que já precisa ter passado pelo pacote P4.
 
-| Ordem sugerida | Módulo | Migrations | Precisa antes | Decisões | Lacunas |
+| Ordem | Módulo | Migrations | Precisa antes | Decisões | Lacunas |
 |---|---|---|---|---|---|
-| 1 | Grade horária: consulta pública | 0010 (`ec`), 0030 (`gh`) | núcleo | — (GH-R08: o responsável considera públicos os nomes dos docentes da grade, D-019 do repositório; o legado pede confirmar com o responsável funcional) | — |
-| 2 | Exclusão de disciplinas | 0020 | `ec` | DP-05, DP-06, DP-28 | L-01, L-19 |
-| 3 | Trancamento total | 0022 | núcleo | DP-05, DP-06, DP-28 | L-19 |
+| 1 (antes ou junto da 2; D-039) | Grade horária: consulta pública | 0010 (`ec`), 0030 (`gh`) | núcleo | — (GH-R08: o responsável considera públicos os nomes dos docentes da grade, D-019 do repositório; o legado pede confirmar com o responsável funcional) | — |
+| 2 (primeiro piloto de escrita; D-039) | Trancamento total | 0022 | núcleo | DP-05, DP-06, DP-28 e as decisões do TT da seção 7 | L-19 |
+| 3 | Exclusão de disciplinas | 0020 | `ec` | DP-05, DP-06, DP-28; confirmar `EXC-R07` com o Serviço de Graduação | L-01, L-19 |
 | 4 | Abertura de habilitações | 0023 | núcleo | DP-05, DP-06, DP-15, DP-28 | L-19 |
 | 5 | Trancamento parcial | 0021 | `ec` | DP-05, DP-06, DP-28 | L-01 (o DDL é incompleto de propósito) |
 | 6 | Pedido de colação e processo de diploma | 0024 (`col`), 0011 (`rc`), 0025 (`dip`) | `ec` | DP-04, DP-08, DP-19, DP-20, DP-27 | L-11, L-19, L-23 |
@@ -243,7 +303,7 @@ O segundo parecer (11/11/2026) propôs as fases A a D e os portões G0 a G2. Est
 | G0: ciência da chefia e regras da conta | antes do primeiro recurso remoto (D1 descartável do pacote P1) |
 | Fase B: conta institucional, adaptador numa conta Google de teste, cópia e medições | pacote P1, parte remota, e pacotes P2 e P3 |
 | G1: decisão institucional, prova aprovada e ADR-002 de plataforma | antes do primeiro pacote P5, porque é quando dado real é lido pela primeira vez. O pacote P4 usa só dado fictício e pode correr enquanto o G1 é buscado; o responsável decide se espera |
-| Fase C: primeiro a grade horária pública, depois a Exclusão, com cópia na planilha A–T | primeiros ciclos P4, P5 e P6 (seção 7.1, ordens 1 e 2) |
+| Fase C: primeiro a grade horária pública, depois a Exclusão, com cópia na planilha A–T | primeiros ciclos P4, P5 e P6 (seção 7.1). Pela D-039, o primeiro piloto de escrita é o Trancamento Total, e a Exclusão passa à ordem 3 |
 | G2: paridade e reversão | critério de aceite de cada virada (seção 9.2) |
 | Fase D: um módulo por vez | ciclos seguintes |
 

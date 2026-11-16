@@ -203,4 +203,4 @@ A escolha do plano da Cloudflare (DP-16) e da jurisdição (DP-17) é institucio
 
 ## 8. O que esta arquitetura não decide
 
-As decisões que dependem do responsável ou da instituição estão numeradas em [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md). As que mais afetam a arquitetura são: DP-01 (governança das mudanças do banco), DP-02 (contas de setor), DP-11 (base legal e prazos de guarda), DP-14 (critério único de pendência), DP-16 e DP-17 (plano e jurisdição) e DP-19 (encaminhamento da colação na mesma transação).
+As decisões que dependem do responsável ou da instituição estão numeradas em [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md). As que mais afetam a arquitetura são: DP-01 (governança das mudanças do banco, decidida pela D-039 em 16/11/2026), DP-02 (contas de setor), DP-11 (base legal e prazos de guarda), DP-14 (critério único de pendência), DP-16 e DP-17 (plano e jurisdição) e DP-19 (encaminhamento da colação na mesma transação).

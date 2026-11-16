@@ -25,7 +25,7 @@ As fichas das três fontes estão no [INVENTARIO_LEGADO.md](../../INVENTARIO_LEG
 | `trp` | `trp_pedidos` (subtipo), `trp_itens` | [21_trp.sql](../../ddl/proposta/21_trp.sql) | `0021_trp_trancamento_parcial`, só depois da L-01 | 0008, 0010 |
 | `trt` | `trt_pedidos` (subtipo) | [22_trt.sql](../../ddl/proposta/22_trt.sql) | `0022_trt_trancamento_total` | 0008 |
 
-Os três ficam no pacote P4. Na ordem sugerida ao responsável, a exclusão é o primeiro tipo de pedido, o trancamento total o segundo e o trancamento parcial vem depois das habilitações, porque espera a L-01 ([PLANO_IMPLEMENTACAO.md](../../PLANO_IMPLEMENTACAO.md), seção 7.1). Diagrama: [diagramas/solicitacoes.md](../../diagramas/solicitacoes.md).
+Os três ficam no pacote P4. Pela decisão D-039 do repositório (16/11/2026), o trancamento total é o primeiro piloto de escrita; na ordem sugerida para os demais, a exclusão vem em seguida e o trancamento parcial vem depois das habilitações, porque espera a L-01 ([PLANO_IMPLEMENTACAO.md](../../PLANO_IMPLEMENTACAO.md), seção 7.1). Diagrama: [diagramas/solicitacoes.md](../../diagramas/solicitacoes.md).
 
 ## 3. Fluxo
 
@@ -112,7 +112,7 @@ Recibos e avisos são mensagens enviadas pelo adaptador ([INTEGRACOES_GOOGLE.md]
 
 - Envio, conclusão de item, conclusão, reabertura, aviso e nota geram evento em `aud_eventos` apontando o pedido.
 - Abrir um pedido, listar a fila e buscar no histórico são leituras de dado de outra pessoa (`le_dado_restrito = 1`), sempre auditadas; o termo da busca não é registrado (DP-10).
-- Observações e justificativa (N3) nunca são copiadas para a auditoria, nem nome, Nº USP e e-mail do aluno (AUD-R04).
+- Observações e justificativa (N3) nunca são copiadas para a auditoria de alterações, nem os campos de nome, Nº USP e e-mail do aluno (AUD-R04).
 
 ## 9. Dependências
 

@@ -1,6 +1,8 @@
 # Registro de regras de negócio
 
 > **Estado: PROPOSTO (rodada 1, 12/11/2026).** Este registro reúne as regras que o banco e a futura API precisam respeitar, cada uma com ID estável, procedência e confiança. Nenhuma regra foi inventada (princípio P11): o que não tem fonte é lacuna ou decisão pendente, numerada em [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md). A ferramenta de conferência recusa um ID de regra citado no DDL ou na documentação que não esteja definido aqui.
+>
+> **Revisão de 16/11/2026 (mandato 04 da P0).** A decisão D-039 do repositório escolheu esta proposta como base da implementação, depois da revisão independente do confronto das três propostas; o estado de cada regra continua o da sua linha. A correção CL-4 do confronto mudou a confiança de `EXC-R07` para Indiciária (seção 5.8) e a de `AUD-R04` para Parcial, com o escopo delimitado (seção 5.4). A `ACE-R09` passou a decidida pela DN-1 da mesma decisão (seção 4).
 
 ## 1. Padrão de documentação
 
@@ -29,7 +31,7 @@ Toda regra tem uma linha no registro por domínio (seção 5). Regras críticas,
 
 **Classes.** RA: regra administrativa com fonte normativa. DR: decisão registrada do responsável, com data. CI: comportamento implementado no legado sem fonte normativa conhecida. DH: depende de decisão humana (vira DP-nn). IP: invariante da plataforma proposto nesta rodada. As classes PT (problema técnico) e RP (risco potencial) do legado não são regras: vão para [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md).
 
-**Confiança.** Confirmado: visto no código ou em decisão registrada. Documentado: escrito na documentação do legado, sem conferência no código nesta rodada. Relatado: dito pelo responsável, sem registro escrito. Proposto: criado nesta rodada e pendente de aprovação. Desconhecido: a regra existe, mas o conteúdo não é conhecido.
+**Confiança.** Confirmado: visto no código ou em decisão registrada. Documentado: escrito na documentação do legado, sem conferência no código nesta rodada. Relatado: dito pelo responsável, sem registro escrito. Proposto: criado nesta rodada e pendente de aprovação. Desconhecido: a regra existe, mas o conteúdo não é conhecido. Indiciária: o comportamento foi inferido da ausência de uma condição no código examinado, o que não prova que nenhuma outra camada o limite; o teste do pacote indicado e a confirmação com o setor fecham a regra. Parcial: a equivalência ao legado vale só no escopo escrito na linha; o que fica fora dele é diferença deliberada, ligada a uma decisão pendente e ao teste que confere a decisão tomada.
 
 Uma regra CI é o que o legado faz, não necessariamente o que deve ser feito. Ela só muda por decisão humana registrada (princípio P11).
 
@@ -56,7 +58,7 @@ Repositório legado `Sistemas_IPUSP_GoogleScript`, main `a08959c` (11/11/2026), 
 | F15 | `docs/sistemas/grade-horaria-visual/README.md`, `DADOS_E_SEGURANCA.md` |
 | F16 | `docs/arquitetura/GUIA_DE_MIGRACAO_TECNOLOGICA.md` |
 | F17 | `docs/sistemas/painel-servidores/README.md`, `docs/sistemas/painel-solicitacoes/README.md` |
-| PLAT | repositório GRADIP_Plataforma: `Contexto/DECISOES.md` (D-013), o mandato de arquitetura de dados de 12/11/2026, o mandato 01 da P0 do banco (15/11/2026), que corrige o achado B-01 da auditoria independente, e o mandato 02 da P0 (15/11/2026), que corrige o resíduo dele apontado pela reauditoria |
+| PLAT | repositório GRADIP_Plataforma: `Contexto/DECISOES.md` (D-013), o mandato de arquitetura de dados de 12/11/2026, o mandato 01 da P0 do banco (15/11/2026), que corrige o achado B-01 da auditoria independente, e o mandato 02 da P0 (15/11/2026), que corrige o resíduo dele apontado pela reauditoria; a decisão D-039 (16/11/2026), que escolhe a base e decide a DN-1, e o mandato 04 da P0 (16/11/2026), que aplica a correção CL-4 |
 
 **Testes.** C1 a C13: cenários da ferramenta (`ddl.mjs conferir`), já executados com dados fictícios. DDL: restrição do esquema, carregada e conferida pela ferramenta. P2 a P5: pacote do [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md) em que o teste será escrito (P2, operações e unidade de trabalho; P3, acesso e adaptador; P4, módulo e páginas; P5, migração); ainda não existe.
 
@@ -207,7 +209,7 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 |---|---|
 | Objetivo | quem perdeu o acesso não altera mais nada, mesmo com a tela ainda aberta e mesmo que a conferência feita antes da revogação tenha passado |
 | Domínio | `ace`, aplicada pela unidade de trabalho (`sis`) |
-| Fonte | PLAT: achado B-01 da auditoria independente da P0, mandato 01 da P0 e mandato 02 da P0, depois da reauditoria (15/11/2026); classe IP, confiança Proposto |
+| Fonte | PLAT: achado B-01 da auditoria independente da P0, mandato 01 da P0 e mandato 02 da P0, depois da reauditoria (15/11/2026); decidida pelo responsável na D-039 (16/11/2026, DN-1: atribuição e sessão válidas no instante de decisão do banco, dentro da unidade de trabalho); classe DR, confiança Confirmado |
 | Condições | toda operação de alteração das classes que escrevem (PERFIL, CONTA_INSTITUCIONAL, SISTEMA) |
 | Entradas | sessão e conta conferidas pelo Worker; atribuição achada pela checagem prévia; o instante da decisão, lido do relógio do banco pela primeira instrução do batch (a hora do Worker só serve à checagem prévia); o recurso da operação |
 | Validações | conta não bloqueada; atribuição da pessoa (ou unidade) dona da conta, não revogada e vigente no instante da decisão (início inclusivo, fim exclusivo); perfil ativo com a operação; operação ativa; escopo do módulo; sessão aberta e não expirada no instante da decisão (expiração exclusiva); na conta institucional, a titularidade; no adaptador, cliente e reserva ([AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md), seção 3.1) |
@@ -219,8 +221,8 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | Entidades | `sis_execucoes_em_curso`, `ace_sessoes`, `ace_identidades`, `ace_atribuicoes`, `ace_perfis`, `ace_perfil_operacoes`, `ace_operacoes`, `aud_eventos` |
 | Operações | todas as de alteração |
 | Testes | C12a a C12l, C13a a C13h e C3c, no SQLite local; portão G-D1-01 no D1; pacotes P2 e P3 |
-| Estado | proposta |
-| Histórico | 15/11/2026: registrada (mandato 01 da P0); revista no mesmo dia (mandato 02 da P0): vigência e sessão no instante da decisão, pelo relógio do banco |
+| Estado | decidida (D-039, DN-1), não implementada |
+| Histórico | 15/11/2026: registrada (mandato 01 da P0); revista no mesmo dia (mandato 02 da P0): vigência e sessão no instante da decisão, pelo relógio do banco; 16/11/2026: decidida pelo responsável (D-039, DN-1), sem mudança de conteúdo (mandato 04 da P0) |
 
 ## 5. Registro por domínio
 
@@ -260,7 +262,7 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | ACE-R06 | Revogar perfil encerra as sessões da pessoa no mesmo batch | PLAT | IP | Proposto | proposta | ACE.ATRIBUICAO.REVOGAR | ace_atribuicoes, ace_sessoes | P3 |
 | ACE-R07 | Conta Google vinculada sozinha à pessoa só quando o e-mail verificado pertence a exatamente uma pessoa; senão, vinculação manual | PLAT | IP | Proposto | proposta | ACE.SESSAO.INICIAR, ACE.IDENTIDADE.VINCULAR | ace_identidades, pes_emails | P3 |
 | ACE-R08 | Sem senha própria | PLAT (mandato, seção 10; D-013) | DR | Confirmado | decidida | — | nenhuma coluna de senha | revisão |
-| ACE-R09 | A escrita só é admitida se a autorização (sessão, conta, atribuição, perfil, operação e escopo) vale no estado da transação que grava e no instante da decisão, lido do relógio do banco; a checagem prévia do Worker não basta | PLAT (achado B-01 da auditoria independente da P0 e reauditoria) | IP | Proposto | proposta | todas as de alteração | sis_execucoes_em_curso, ace_sessoes, ace_identidades, ace_atribuicoes | C12, C13, C3c |
+| ACE-R09 | A escrita só é admitida se a autorização (sessão, conta, atribuição, perfil, operação e escopo) vale no estado da transação que grava e no instante da decisão, lido do relógio do banco; a checagem prévia do Worker não basta | PLAT (achado B-01 da auditoria independente da P0 e reauditoria; D-039, DN-1) | DR | Confirmado | decidida (D-039, DN-1, 16/11/2026), não implementada | todas as de alteração | sis_execucoes_em_curso, ace_sessoes, ace_identidades, ace_atribuicoes | C12, C13, C3c |
 
 ### 5.4 Auditoria (`aud`)
 
@@ -269,13 +271,24 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | AUD-R01 | Sem auditoria, sem alteração (ficha na seção 4) | F04 | DR | Confirmado | vigente, não atômica no legado | todas de alteração | aud_eventos | C1 |
 | AUD-R02 | A auditoria só aceita inclusão | F04 | CI | Confirmado | vigente | — | aud_eventos, aud_alteracoes, aud_selos | C4a, C4b |
 | AUD-R03 | Selo SHA-256 encadeado (sequência e hash), conferível de ponta a ponta | F04 | CI | Confirmado | vigente; adoção na plataforma é DP-09 | AUD.SELO.GERAR, AUD.SELO.CONFERIR | aud_selos, aud_ancoras | P2 |
-| AUD-R04 | Nome, Nº USP e e-mail do aluno não são copiados para a auditoria; valor N3 nunca | F04, F09 | CI | Confirmado | vigente | todas de alteração | aud_alteracoes (valor_omitido) | P2 |
+| AUD-R04 | Nome, Nº USP e e-mail do aluno, como campos estruturados de identificação, não são copiados para `aud_alteracoes`: fica só a marca de que o campo mudou (`valor_omitido = 1`); valor N3 nunca é copiado. A equivalência ao legado vale só para esses campos; termos de busca e navegação (DP-10) e texto livre (DP-21) são diferenças deliberadas, com decisão antes do P3 (nota abaixo da tabela) | F04, F09 | CI | Parcial | vigente para os campos estruturados; DP-10 e DP-21 pendentes, antes do P3 | todas de alteração | aud_alteracoes (valor_omitido) | P2; P3 para DP-10 e DP-21 |
 | AUD-R05 | Texto de observação gravado antes e depois (decisão de 22/10/2026, Habilitações) | F09 | DR | Confirmado | vigente em Habilitações; extensão é DP-21 | HAB.NOTA.ACRESCENTAR | aud_alteracoes | P2 |
 | AUD-R06 | Navegação e termos de busca registrados ("tudo é registrado" no legado) | F04 | DH | Documentado | pendente (DP-10) | AUD.NAVEGACAO.REGISTRAR | aud_navegacao | — |
 | AUD-R07 | Nada é apagado automaticamente; prazo de guarda a validar | F04, F05 | DR | Confirmado | vigente; prazo é DP-11 | AUD.EXPURGO.EXECUTAR (desligada) | aud_alteracoes | C4c, C4d |
 | AUD-R08 | Código de evento nunca é reaproveitado; operação descontinuada fica inativa | F04 | CI | Confirmado | vigente | — | ace_operacoes | revisão |
 | AUD-R09 | Evento de navegação tem a identidade tirada da sessão, nunca da página | F04 | CI | Confirmado | vigente | AUD.NAVEGACAO.REGISTRAR | aud_navegacao | P3 |
 | AUD-R10 | Só conta institucional com perfil abre a auditoria (decisão 5 do legado) | F04 | DR | Confirmado | vigente | AUD.EVENTOS.CONSULTAR | ace_perfis | P3 |
+
+**Escopo de `AUD-R04` (16/11/2026, mandato 04 da P0, correção CL-4).** A confiança passou de Confirmado para Parcial, como pedem o achado N-01 e a condição C3 do [parecer da P0](https://github.com/caiolunardi/GRADIP_Plataforma/blob/45263ac171efa0c523a98908f713f8d2ca216365/docs/auditorias/banco-claude-p0-20261115/PARECER_P0.md) e a [seção 5 do `FIDELIDADE_LEGADO.md`](https://github.com/caiolunardi/GRADIP_Plataforma/blob/eef7ec788dac1b65f7ac1fd5e68c4308ab74f906/docs/banco-comparativo/FIDELIDADE_LEGADO.md#5-força-da-evidência-e-escopo-exc-r07-e-aud-r04) do confronto das propostas (PR #18 @ `eef7ec7`). A fonte é `docs/sistemas/abertura-habilitacoes/AUDITORIA.md` @ `a08959c` (F09). Na L28, o pedido é identificado pelo Registro ID, e nome, Nº USP e e-mail do aluno não são copiados para a auditoria, com duas exceções confirmadas pelo responsável. Nas L55–64 estão as quatro escolhas confirmadas em 22/10/2026:
+
+| Escolha do legado | Na proposta | Decisão e teste |
+|---|---|---|
+| 1. Os termos de busca (histórico, filtro de pendentes, ajuda) são gravados e podem ser um nome ou um Nº USP | diferença deliberada: a recomendação é registrar que houve busca e quantos resultados vieram, sem o termo | DP-10, antes do P3; teste do P3 conforme a decisão |
+| 2. O texto das observações vai inteiro, antes e depois, para `ALTERACOES` | diferença deliberada no texto livre: o texto da observação vale nas Habilitações (`AUD-R05`); a extensão aos outros módulos e o tratamento de identificação escrita dentro do texto são da DP-21 | DP-21, antes do P3; teste do P3 conforme a decisão |
+| 3. Abrir as listas gera um evento por carregamento | diferença deliberada: navegação curta, em `aud_navegacao`, sem selo (`AUD-R06`) | DP-10, antes do P3; teste do P3 conforme a decisão |
+| 4. O e-mail do aluno avisado não é gravado | equivalente: o e-mail não vai para a auditoria, e o registro leva a ele | coberta por `AUD-R04`; teste do P2 |
+
+O evento (`aud_eventos`) também não guarda nome, Nº USP nem e-mail do aluno, mas isso é desenho da proposta ([ADR-B005](adr/ADR-B005-auditoria-so-acrescimo-e-selo.md)), não equivalência ao legado, e os termos de busca dependem da DP-10. Até as duas decisões, as escolhas 1 a 3 são diferença deliberada pendente de decisão (DN-5 da D-039: DP-10 e DP-21 decididas com a instituição antes do P3).
 
 ### 5.5 Integrações (`int`)
 
@@ -323,11 +336,13 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | EXC-R04 | Nome vem do cadastro; código antigo vira o atual; código fora do cadastro aceita o nome digitado | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens, ec_codigos_anteriores | P2 |
 | EXC-R05 | Pendente enquanto alguma disciplina não foi concluída (ficha na seção 4) | F06 | CI | Confirmado | vigente | EXC.ITEM.CONCLUIR | exc_itens, sol_solicitacoes | P2 |
 | EXC-R06 | Aviso, sem bloqueio, se a disciplina já está em pedido pendente | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens | P2 |
-| EXC-R07 | Sem limite de pedidos por aluno | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | — | P2 |
+| EXC-R07 | Sem limite de pedidos por aluno: o formulário mostra o histórico de vários pedidos do mesmo aluno e aceita novo envio, e nenhum trecho examinado impõe limite (evidência por ausência; nota abaixo da tabela) | F06 | CI | Indiciária | vigente no legado; confirmar com o Serviço de Graduação no P4 de Exclusão | EXC.PEDIDO.ENVIAR | — | P4 (Exclusão) |
 | EXC-R08 | Pedido processado não volta; atendimento em ordem de chegada | F06 | CI | Documentado | vigente | EXC.ITEM.CONCLUIR, EXC.PEDIDOS.LISTAR | sol_estados | P2 |
 | EXC-R09 | Turma é texto de até 20 caracteres | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens | DDL |
 | EXC-R10 | Ano de ingresso de 1950 até o ano atual | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_pedidos | P2 |
 | EXC-R11 | O aviso "Atenção" mostra a hora de encerramento com a data de fim da retificação (confirmado com o Serviço de Graduação na versão 1.0) | F06 | DR | Confirmado | vigente | EXC.PEDIDO.ENVIAR (página) | ins_periodos_letivos | P4 |
+
+**Confiança de `EXC-R07` (16/11/2026, mandato 04 da P0, correção CL-4).** A confiança passou de Confirmado para Indiciária, como pedem o achado N-01 e a condição C3 do [parecer da P0](https://github.com/caiolunardi/GRADIP_Plataforma/blob/45263ac171efa0c523a98908f713f8d2ca216365/docs/auditorias/banco-claude-p0-20261115/PARECER_P0.md) e a [seção 5 do `FIDELIDADE_LEGADO.md`](https://github.com/caiolunardi/GRADIP_Plataforma/blob/eef7ec788dac1b65f7ac1fd5e68c4308ab74f906/docs/banco-comparativo/FIDELIDADE_LEGADO.md#5-força-da-evidência-e-escopo-exc-r07-e-aud-r04) do confronto das propostas (PR #18 @ `eef7ec7`). O recorte examinado é `sistemas/exclusao-disciplinas/formulario/src/Codigo.gs` @ `a08959c` (F06): L567 (um pedido fica pendente enquanto alguma disciplina não foi concluída), L613–624 (agrupamento das linhas em pedidos), L632 (`buscarHistorico_`) e L698 (o histórico volta à página). O arquivo limita as disciplinas de cada pedido (L96 e L799, `EXC-R02`), mas nenhum trecho examinado proíbe um novo pedido nem conta os anteriores. É evidência por ausência de condição, não prova de que nenhuma outra camada limite os pedidos (uma orientação dada à equipe fora do código, por exemplo). No P4 de Exclusão, a confirmação com o Serviço de Graduação fica registrada no levantamento do módulo, e o teste com o ID da regra confere que a plataforma aceita mais de um pedido do mesmo aluno. Se o Serviço informar um limite, a regra muda no registro, com histórico, antes do código ([PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md), seção 12).
 
 ### 5.9 Trancamento parcial (`trp`)
 

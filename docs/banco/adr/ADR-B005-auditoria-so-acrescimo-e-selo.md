@@ -2,11 +2,11 @@
 
 | Campo | Conteúdo |
 |---|---|
-| Data e estado | 12/11/2026; PROPOSTO |
+| Data e estado | 12/11/2026; APROVADO (16/11/2026, pelo responsável, decisão D-039 do repositório) |
 
 ## 1. Contexto
 
-O legado tem um modelo comum de auditoria (`docs/auditoria/MODELO.md`), com dicionário de eventos `OBJETO.ACAO`, e sela a auditoria do Painel dos servidores e das Habilitações com SHA-256 encadeado (AUD-R03). Ele nunca copia nome, Nº USP e e-mail do aluno para a auditoria (AUD-R04). No D1, quem tem acesso à conta da Cloudflare pode editar o banco ou restaurá-lo a um minuto anterior. O mandato (seção 8.2) pede separar auditoria administrativa, diagnóstico técnico e informação sensível.
+O legado tem um modelo comum de auditoria (`docs/auditoria/MODELO.md`), com dicionário de eventos `OBJETO.ACAO`, e sela a auditoria do Painel dos servidores e das Habilitações com SHA-256 encadeado (AUD-R03). Nos campos de identificação, ele não copia nome, Nº USP e e-mail do aluno para a auditoria (AUD-R04), mas grava os termos de busca, que podem ser um nome ou um Nº USP, e o texto das observações antes e depois nas Habilitações (escolhas confirmadas em 22/10/2026); a proposta trata esses dois casos pelas DP-10 e DP-21. No D1, quem tem acesso à conta da Cloudflare pode editar o banco ou restaurá-lo a um minuto anterior. O mandato (seção 8.2) pede separar auditoria administrativa, diagnóstico técnico e informação sensível.
 
 ## 2. Problema
 
@@ -27,7 +27,7 @@ Como garantir que toda alteração tenha registro de quem fez o quê, que esse r
 2. Linha do tempo de negócio (`sol_eventos`) e auditoria são tabelas separadas, ligadas pelo `execucao_id`.
 3. As tabelas de auditoria e de linhagem só aceitam inclusão: gatilhos recusam alteração e exclusão (cenários C4a a C4c). O expurgo, quando houver prazo decidido (DP-11), apaga só os valores e marca a data (C4d).
 4. O código da operação (`ace_operacoes`) é o mesmo na autorização e na auditoria; código nunca é reaproveitado (AUD-R08).
-5. Valor de classe N3 nunca é copiado (`valor_omitido = 1`); identificação do aluno também não (AUD-R04, DP-21).
+5. Valor de classe N3 nunca é copiado (`valor_omitido = 1`); os campos estruturados de identificação do aluno também não (AUD-R04). Texto livre e termos de busca seguem as DP-21 e DP-10, decididas antes do pacote P3.
 6. Selo encadeado por rotina agendada e âncora diária do hash mais recente numa planilha da conta institucional (`AUD.ANCORA.EXPORTAR`), se a DP-09 for aprovada.
 7. Pilha de erro e tempos ficam nos logs do Worker, fora do banco.
 
@@ -52,7 +52,7 @@ Como garantir que toda alteração tenha registro de quem fez o quê, que esse r
 
 ## 8. Data e estado de aprovação
 
-Proposto em 12/11/2026, na rodada 1 da arquitetura de dados. Aguarda a auditoria independente e a aprovação do responsável (pacote P0); selo e âncora dependem da DP-09, e os valores copiados, da DP-21.
+Proposto em 12/11/2026, na rodada 1 da arquitetura de dados. Aprovado em 16/11/2026 pelo responsável, que aceitou a recomendação do confronto das três propostas depois da revisão independente (decisão D-039 do repositório). Selo e âncora continuam dependendo da DP-09, e os valores copiados, da DP-21. No mesmo dia, o mandato 04 da P0 delimitou o escopo de `AUD-R04` aos campos estruturados de identificação (decisão 5).
 
 ## 9. Critérios para revisão
 

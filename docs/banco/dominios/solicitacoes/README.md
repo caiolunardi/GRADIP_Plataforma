@@ -116,7 +116,7 @@ Criar, concluir, reabrir, anotar e avisar são operações de cada módulo de pe
 ## 8. Auditoria
 
 - Envio, decisão de identificação e cada mudança de estado geram evento em `aud_eventos`, apontando o pedido, ligado à linha do tempo pelo `execucao_id` ([ADR-B005](../../adr/ADR-B005-auditoria-so-acrescimo-e-selo.md)). A linha do tempo é de negócio e o aluno vê parte dela; a auditoria é restrita.
-- Nome, Nº USP e e-mail do aluno não são copiados para a auditoria (AUD-R04), nem texto N3 (justificativa, observações).
+- Os campos de nome, Nº USP e e-mail do aluno não são copiados para a auditoria de alterações (AUD-R04), nem texto N3 (justificativa, observações).
 - Ler os textos restritos de um pedido e abrir a fila de identificação são leituras de dado de outra pessoa, sempre auditadas.
 
 ## 9. Dependências

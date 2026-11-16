@@ -18,7 +18,7 @@
 
 | ID | Decisão | Recomendação | Quem decide | Bloqueia |
 |---|---|---|---|---|
-| DP-01 | Como mudanças do banco entram no repositório | PR com revisão independente para `docs/banco/` e `migrations/`; o essencial foi decidido pela D-015 do repositório em 13/11/2026 | responsável | P1 |
+| DP-01 | Como mudanças do banco entram no repositório | PR com revisão independente para `docs/banco/` e `migrations/`. **Decidida** pela D-039 do repositório em 16/11/2026: o fluxo da seção 2 da GOVERNANCA.md e, a partir do P2, a conferência automatizada das migrations no PR; o essencial já vinha da D-015, de 13/11/2026 | responsável | P1 (decidida) |
 | DP-02 | Contas de setor podem ter perfil? | só LEITOR; alteração só com conta pessoal | responsável | P3 |
 | DP-03 | Nome social | incluir por expansão quando a regra de uso existir | responsável e instituição | P4 (Pessoas) |
 | DP-04 | Forma neutra de concordância nos documentos | decidir com quem assina os documentos; o banco já aceita | responsável e instituição | P4 (Diplomas) |
@@ -57,7 +57,8 @@
 - **Se aprovada.** Cada mudança do banco tem uma segunda leitura e um registro; o custo é um dia a mais por mudança.
 - **Se não.** O fluxo fica mais rápido, mas a auditoria independente do mandato vale só para esta rodada, e uma migration pode chegar à homologação sem que ninguém além do autor a leia.
 - **Observação.** Parecer de IA não é aprovação humana. Com um único mantenedor, a trava humana é o ok do responsável no PR (risco RI-12).
-- **Decisão (13/11/2026).** A D-015 do repositório, confirmada pelo responsável, separa o fluxo por risco: prévias visuais e frontend estático seguem direto na main; banco, migrations, autenticação, autorização, APIs, integrações e dados reais exigem branch e PR, auditoria e aceite humano antes de integrar, e acesso técnico não autoriza operação remota. É o essencial desta recomendação. O que a [GOVERNANCA.md](GOVERNANCA.md), seção 2, acrescenta (saída da ferramenta e análise de impacto no PR, revisão por outra sessão ou outro agente) continua proposto até o pacote P0.
+- **Decisão (13/11/2026).** A D-015 do repositório, confirmada pelo responsável, separa o fluxo por risco: prévias visuais e frontend estático seguem direto na main; banco, migrations, autenticação, autorização, APIs, integrações e dados reais exigem branch e PR, auditoria e aceite humano antes de integrar, e acesso técnico não autoriza operação remota. É o essencial desta recomendação. O que a [GOVERNANCA.md](GOVERNANCA.md), seção 2, acrescenta (saída da ferramenta e análise de impacto no PR, revisão por outra sessão ou outro agente) ficou proposto até o pacote P0.
+- **Decisão (16/11/2026).** A D-039 do repositório, tomada pelo responsável depois da revisão independente do confronto das três propostas, adota o fluxo da seção 2 da [GOVERNANCA.md](GOVERNANCA.md) e a conferência automatizada das migrations no PR a partir do pacote P2 do banco. Até o P2, a ferramenta roda localmente e a saída vai no PR. A DP-01 está fechada; o número fica, como todo número deste documento.
 
 #### DP-02 Contas de setor
 
@@ -121,6 +122,8 @@
 - **Recomendação.** Registrar navegação em `aud_navegacao`, sem selo e com prazo curto, e não guardar o texto da busca: o evento de `PES.PESSOA.BUSCAR` registra que houve busca e quantos resultados vieram. A abertura da ficha já é auditada (`le_dado_restrito = 1`).
 - **Se aprovada.** Menos dado pessoal guardado, com a mesma capacidade de saber quem abriu qual ficha.
 - **Se mantiver o legado.** `detalhe_json` passa a guardar o termo, e o prazo de guarda desse campo entra em DP-11.
+- **Diferença deliberada (16/11/2026, mandato 04 da P0).** O legado grava os termos de busca, que podem ser um nome ou um Nº USP, e um evento por carregamento das listas: escolhas 1 e 3 confirmadas em 22/10/2026 (`docs/sistemas/abertura-habilitacoes/AUDITORIA.md` @ `a08959c`, L28 e L55–64). A recomendação muda esse comportamento. Por isso `AUD-R04` tem confiança Parcial e não cobre navegação nem busca ([REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md), seção 5.4).
+- **Prazo (D-039, DN-5).** Decidir com a instituição antes do pacote P3. O teste do P3 confere a decisão tomada.
 
 #### DP-11 Base legal e prazos de guarda
 
@@ -194,10 +197,12 @@
 
 #### DP-21 Valores pessoais na auditoria de alterações
 
-- **Contexto.** O legado nunca copia para a auditoria o nome, o Nº USP e o e-mail do aluno (AUD-R04), e grava antes e depois do texto de observação nas Habilitações (AUD-R05, decisão de 22/10/2026).
+- **Contexto.** Nos campos de identificação, o legado não copia para a auditoria o nome, o Nº USP e o e-mail do aluno (AUD-R04), e grava antes e depois do texto de observação nas Habilitações (AUD-R05, decisão de 22/10/2026). O texto livre pode conter um nome ou um Nº USP, e o legado o grava inteiro em `ALTERACOES` (escolha 2 de 22/10/2026, `docs/sistemas/abertura-habilitacoes/AUDITORIA.md` @ `a08959c`, L55–64).
 - **Recomendação.** Manter as duas regras; valor N3 nunca é copiado (`valor_omitido = 1`); os demais valores N2 são copiados, com o prazo de guarda que DP-11 definir para a auditoria.
 - **Se aprovada.** A auditoria responde "o que mudou" na maior parte dos campos, sem copiar identificação nem dado sensível.
 - **Se mais restrita.** Mais campos ficam só com a marca de que mudaram, e a reconstrução do histórico passa a depender da linha do tempo do módulo.
+- **Diferença deliberada (16/11/2026, mandato 04 da P0).** `AUD-R04` cobre só os campos estruturados de identificação em `aud_alteracoes` e tem confiança Parcial ([REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md), seção 5.4). O texto livre, inclusive um nome ou um Nº USP escrito dentro dele, é decidido aqui: se a `AUD-R05` se estende aos outros módulos, o que fazer com identificação escrita no texto e o prazo dos valores N2 copiados.
+- **Prazo (D-039, DN-5).** Decidir com a instituição antes do pacote P3. O teste do P3 confere a decisão tomada.
 
 #### DP-22 Um vínculo ativo por pessoa e tipo
 

@@ -2,7 +2,7 @@
 
 | Campo | Conteúdo |
 |---|---|
-| Data e estado | 12/11/2026; PROPOSTO |
+| Data e estado | 12/11/2026; APROVADO (16/11/2026, pelo responsável, decisão D-039 do repositório) |
 
 ## 1. Contexto
 
@@ -44,7 +44,7 @@ O catálogo é global e vem das migrations: `ace_operacoes.ativa` e `sol_tipos.a
 
 ## 8. Data e estado de aprovação
 
-Proposto em 12/11/2026, na rodada 1 da arquitetura de dados, como correção encontrada na revisão da própria rodada. Aguarda a auditoria independente e a aprovação do responsável (pacote P0).
+Proposto em 12/11/2026, na rodada 1 da arquitetura de dados, como correção encontrada na revisão da própria rodada. Aprovado em 16/11/2026 pelo responsável, que aceitou a recomendação do confronto das três propostas depois da revisão independente (decisão D-039 do repositório).
 
 ## 9. Critérios para revisão
 

@@ -1,6 +1,6 @@
 # Governança das mudanças do banco
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026).** O essencial da seção 2 já vale: a decisão D-015 do repositório (13/11/2026) exige branch e PR, auditoria e aceite humano para banco, migrations, autenticação, autorização, APIs, integrações e dados reais, e diz que acesso técnico não autoriza operação remota (DP-01, [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md)). O detalhe proposto aqui (saída da ferramenta e análise de impacto no PR, revisão por outra sessão ou outro agente, versões de contrato) só pode ser incorporado depois da auditoria independente e da aprovação expressa do responsável (mandato, seção 17).
+> **Estado: fluxo da seção 2 ADOTADO pela decisão D-039 do repositório (16/11/2026), que fecha a DP-01; o restante foi proposto na rodada 1 (12/11/2026), dentro da base escolhida pela mesma decisão.** A D-039 adota o fluxo da seção 2, com a saída da ferramenta e a análise de impacto no PR e a revisão por outra sessão ou outro agente, e a conferência automatizada das migrations no PR a partir do pacote P2 do banco (seção 5). O essencial já valia pela D-015 do repositório (13/11/2026): branch e PR, auditoria e aceite humano para banco, migrations, autenticação, autorização, APIs, integrações e dados reais, e acesso técnico não autoriza operação remota (DP-01, [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md)). A D-040 (16/11/2026) diz quem aplica as migrations (seções 1 e 2).
 
 Este documento responde às seções 6.4 e 6.5 do mandato: como uma mudança do banco é feita, o que ela precisa atualizar, como se descobre que documentação e esquema divergiram e o que não vale a pena automatizar.
 
@@ -8,10 +8,12 @@ Este documento responde às seções 6.4 e 6.5 do mandato: como uma mudança do 
 
 | Papel | Quem | Responsabilidade |
 |---|---|---|
-| Responsável | o responsável pelo projeto | aprova decisões (DP-*nn*), ADRs e cada merge que muda o banco; autoriza separadamente qualquer aplicação em banco compartilhado |
+| Responsável | o responsável pelo projeto | aprova decisões (DP-*nn*), ADRs e cada merge que muda o banco; autoriza separadamente qualquer aplicação em banco compartilhado e executa o comando do Wrangler no banco remoto aprovado, autenticado na conta institucional (D-040) |
 | Autor | a pessoa ou o agente que faz a mudança | segue o [GUIA_NOVO_MODULO.md](GUIA_NOVO_MODULO.md) ou a tarefa correspondente da seção 3; roda a ferramenta; abre o PR |
-| Revisor independente | outra sessão ou outro agente, que não escreveu a mudança | lê o PR contra os princípios, a ferramenta e o impacto; registra o parecer no PR. Parecer de IA não substitui o ok do responsável |
+| Revisor independente | outra sessão ou outro agente, que não escreveu a mudança | lê o PR contra os princípios, a ferramenta e o impacto; registra o parecer no PR; numa migration, testa a aplicação num D1 local com dados fictícios e entrega o comando exato para o banco e o ambiente aprovados (D-040). Parecer de IA não substitui o ok do responsável |
 | Instituição | quem responde por custódia, proteção de dados, contratos e temporalidade | decide DP-11, DP-16, DP-17 e o que mais a ficha indicar |
+
+Pela [decisão D-040](https://github.com/caiolunardi/GRADIP_Plataforma/blob/19595db4d8785d8856b30ba67d26c70826021453/Contexto/DECISOES.md#d-040--execução-das-migrations-d1-16112026) do repositório (16/11/2026), hoje o Claude prepara e versiona as migrations no Git, o ChatGPT as audita e testa num D1 local, e o responsável executa o Wrangler no PowerShell. A execução segue este documento e a D-015.
 
 ## 2. Fluxo de uma mudança
 
@@ -22,8 +24,8 @@ Este documento responde às seções 6.4 e 6.5 do mandato: como uma mudança do 
 5. **PR** com: o que muda, por quê (regra, decisão ou ADR), natureza da migration ([MIGRACOES.md](MIGRACOES.md), seção 4), análise de impacto pela cadeia `MÓDULO → REGRA → OPERAÇÃO → TABELA → RELACIONAMENTO → CONSUMIDOR` ([MAPA_DE_DEPENDENCIAS.md](MAPA_DE_DEPENDENCIAS.md), seção 4), e a saída da ferramenta.
 6. **Revisão independente** registrada no PR.
 7. **Ok do responsável e merge.** O merge não aplica nada em banco nenhum.
-8. **Aplicação na homologação** (`wrangler d1 migrations apply` com o banco de homologação), com autorização própria, e conferência da seção 5.
-9. **Aplicação na produção**, com autorização própria, depois de bookmark do Time Travel e, para mudança destrutiva, de exportação ([MIGRACOES.md](MIGRACOES.md), seção 7).
+8. **Aplicação na homologação** (`wrangler d1 migrations apply` com o banco de homologação), com autorização própria, pelo responsável, com o comando entregue pelo revisor (D-040), e conferência da seção 5. O registro da aplicação liga o resultado ao ambiente e ao commit das migrations.
+9. **Aplicação na produção**, com autorização própria e do mesmo modo que no passo 8, depois de bookmark do Time Travel e, para mudança destrutiva, de exportação ([MIGRACOES.md](MIGRACOES.md), seção 7).
 
 Para documentação sem efeito no esquema (corrigir um texto, acrescentar um exemplo), os passos 4 a 6 se reduzem a rodar a ferramenta, porque ela confere links e IDs.
 
@@ -71,7 +73,7 @@ O mandato pede avaliar mecanismos de detecção de divergência entre documenta�
 | Dicionário e diagramas | `ddl.mjs dicionario --conferir` | dicionário ou diagrama diferente do que o DDL gera; arquivo sobrando em `diagramas/` | existe |
 | Migrations contra o DDL | a escrever no pacote P2 | esquema montado pelas migrations diferente do esquema montado pelo DDL anotado | proposto |
 | Banco real contra as migrations | a escrever no pacote P2 | `sqlite_master` do banco de homologação ou de produção (lido por `wrangler d1 execute` com uma consulta de leitura) diferente do esquema montado pelas migrations; nome em `d1_migrations` sem linha em `sis_migracoes_registro` | proposto |
-| Integração contínua | — | as mesmas verificações rodando no PR | proposto, depende de DP-01 |
+| Integração contínua | a escrever no pacote P2 | as mesmas verificações rodando no PR, a começar pela das migrations contra o DDL | decidido pela D-039 (DP-01): a partir do P2 |
 
 A última verificação é a que pega o caso mais perigoso: alguém mudou o banco por fora de uma migration. Ela só lê o esquema, nunca dados.
 
@@ -97,7 +99,7 @@ O mandato pede não criar burocracia sem justificativa. Ficam de fora, de propó
 
 - **Revisão obrigatória para texto sem efeito no esquema.** A ferramenta já confere links e IDs; um erro de redação se corrige no próximo PR.
 - **Geração automática de documentos além do dicionário e dos diagramas.** Arquitetura, regras e fichas são escritas por quem entende o processo. Gerar texto a partir do esquema produziria documentação repetitiva, que o mandato rejeita.
-- **Bloqueio de merge por integração contínua antes de DP-01.** Até a decisão, a ferramenta roda localmente e a saída vai no PR.
+- **Integração contínua antes do pacote P2.** A D-039 (DP-01) põe a conferência automatizada das migrations no PR a partir do P2, quando as migrations passam a existir; até lá, a ferramenta roda localmente e a saída vai no PR.
 - **Aprovação automática.** Nenhum robô aprova nem faz merge.
 - **Migration gerada por comparação de esquemas.** Ferramentas que geram `ALTER` a partir de diferenças não conhecem o procedimento de reconstrução do D1 nem expandir e contrair; a migration é escrita à mão e testada.
 - **Gatilho de banco para regra de negócio.** Os gatilhos da proposta só protegem tabelas de acréscimo; regra administrativa fica no código do módulo, onde tem teste e ID.

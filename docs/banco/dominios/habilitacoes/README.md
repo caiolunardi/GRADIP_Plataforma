@@ -77,7 +77,7 @@ Só e-mail: recibo e aviso, pelo adaptador ([INTEGRACOES_GOOGLE.md](../../INTEGR
 
 - Envio, conclusão, reabertura, nota, aviso e mudança das habilitações oferecidas geram evento.
 - Listar, abrir e buscar são leituras de dado de outra pessoa, sempre auditadas; o termo da busca não é registrado (DP-10). O relatório só tem contagens e não é leitura restrita.
-- A nota da equipe vai para a auditoria de alterações, como decidido para as Habilitações em 22/10/2026 (AUD-R05); o texto do aluno, N3, nunca (AUD-R04). Estender essa regra aos outros módulos é a DP-21.
+- A nota da equipe vai para a auditoria de alterações, como decidido para as Habilitações em 22/10/2026 (AUD-R05); o texto do aluno, N3, nunca (AUD-R04). Estender essa regra aos outros módulos, e o que fazer com identificação escrita no texto da nota, é a DP-21, decidida antes do P3.
 - A planilha de auditoria do legado (AUDITORIA_ABERTURA_HABILITACOES) é arquivada no Drive, sem importação, se a DP-12 for aprovada.
 
 ## 9. Dependências

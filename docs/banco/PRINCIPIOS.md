@@ -1,6 +1,6 @@
 # Princípios do banco de dados da GRADIP Plataforma
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026).** Nada aqui está implementado. Os princípios valem como critério de revisão da proposta e, depois de aprovados, como regra para toda mudança futura ([GOVERNANCA.md](GOVERNANCA.md)).
+> **Estado: ADOTADOS pela decisão D-039 do repositório (16/11/2026); propostos na rodada 1 (12/11/2026).** Nada aqui está implementado. Depois da revisão independente do confronto das três propostas, o responsável aceitou a recomendação, e os princípios passaram a orientar a implementação e a valer como regra para toda mudança futura ([GOVERNANCA.md](GOVERNANCA.md)).
 
 O objetivo do mandato é uma infraestrutura institucional permanentemente extensível, com **estabilidade do núcleo, extensibilidade dos domínios e evolução controlada do esquema**. Os princípios abaixo traduzem isso em regras verificáveis. Cada um diz de onde veio: do mandato, de uma prática já adotada no legado ou de um limite técnico conferido.
 

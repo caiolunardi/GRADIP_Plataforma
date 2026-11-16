@@ -2,7 +2,7 @@
 
 | Campo | Conteúdo |
 |---|---|
-| Data e estado | 12/11/2026; PROPOSTO |
+| Data e estado | 12/11/2026; PROPOSTO até as provas do P1 (decisão D-039 do repositório, 16/11/2026) |
 
 ## 1. Contexto
 
@@ -45,7 +45,7 @@ O DDL anotado (`docs/banco/ddl/proposta/` até o pacote P2; depois, o DDL anotad
 
 ## 8. Data e estado de aprovação
 
-Proposto em 12/11/2026, na rodada 1 da arquitetura de dados. Aguarda a auditoria independente e a aprovação do responsável (pacote P0).
+Proposto em 12/11/2026, na rodada 1 da arquitetura de dados. Em 16/11/2026, a decisão D-039 do repositório, tomada pelo responsável depois da revisão independente do confronto das três propostas, manteve este ADR PROPOSTO até as provas do pacote P1: o DDL anotado aplicado ao D1 pela rota real das migrations, com a correção CL-2 (o `prepare()` do D1 recusa a instrução que termina com comentário depois do `;`, e o gerador das migrations precisa tratar isso; [PLANO_IMPLEMENTACAO.md](../PLANO_IMPLEMENTACAO.md), seção 4). As proteções estruturais geradas do DDL (I-5) continuam opcionais (DN-4): o custo da reconstrução é avaliado antes de adotá-las, e uma adoção fica limitada às proteções estruturais. O ADR volta ao responsável com o resultado do P1.
 
 ## 9. Critérios para revisão
 

@@ -1,6 +1,6 @@
 # Integridade, concorrência, idempotência e auditoria
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026; seções 1, 3, 4, 5 e 12 revistas em 15/11/2026 pelo mandato 01 da P0, achado B-01, e de novo, com a seção 7.1, pelo mandato 02 da P0: vigência no instante da decisão, pelo relógio do banco).** Os padrões abaixo foram conferidos num SQLite temporário em memória pela ferramenta ([ferramentas/README.md](ferramentas/README.md)), com dados fictícios. O SQLite local não é o D1: o que só o D1 responde está na seção 12 e nos portões do pacote P1 ([PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md)).
+> **Estado: PROPOSTO (rodada 1, 12/11/2026; seções 1, 3, 4, 5 e 12 revistas em 15/11/2026 pelo mandato 01 da P0, achado B-01, e de novo, com a seção 7.1, pelo mandato 02 da P0: vigência no instante da decisão, pelo relógio do banco; seções 3 e 7.2 revistas em 16/11/2026 pelo mandato 04 da P0, com as decisões DN-2, DN-3 e DN-5 da D-039 e o escopo de AUD-R04).** Os padrões abaixo foram conferidos num SQLite temporário em memória pela ferramenta ([ferramentas/README.md](ferramentas/README.md)), com dados fictícios. O SQLite local não é o D1: o que só o D1 responde está na seção 12 e nos portões do pacote P1 ([PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md)).
 
 ## 1. Invariantes
 
@@ -157,6 +157,8 @@ Depois do batch, o Worker lê a linha da classificação (instrução 3), que tr
 
 Se a guarda não admitiu e a classificação não mostra a causa, as duas divergiram, o que só um defeito explica: o Worker responde FALHA e não grava nada.
 
+**Registro da recusa e do conflito (D-039, DN-2 e DN-3).** O segundo batch das linhas NEGADO e CONFLITO deixa uma janela: uma queda entre os dois batches perde o registro da tentativa, nunca o negócio. A decisão D-039 do repositório (16/11/2026) manda ensaiar no pacote P1 o registro dos dois casos dentro do próprio batch, numa instrução condicionada à marca não admitida. Se o segundo batch continuar necessário, o relatório do P1 documenta a janela de perda da trilha e a evidência da prova ([PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md), seção 4).
+
 A autorização vem antes da repetição de propósito: quem perdeu a permissão não recebe nem o resultado já registrado da própria execução anterior (cenário C12e).
 
 **Motivo da recusa.** A ordem das condições escolhe o motivo. A causa vem antes da sessão, porque revogar e bloquear também encerram as sessões (ACE-R06). Na classe PERFIL, as condições são as da tabela menos `operacao_ativa` e `titular`; na classe CONTA_INSTITUCIONAL, que não tem atribuição nem perfil, são `conta_ativa`, `operacao_ativa`, `titular` (só quando a operação altera um registro da própria conta) e `sessao_aberta`.
@@ -281,7 +283,7 @@ São auditadas: toda operação de alteração, toda recusa de acesso (`ACE.ACES
 | Diagnóstico técnico (pilhas de erro, tempos) | logs do Worker, fora do banco | o do serviço de logs |
 | Informação sensível | em nenhum dos registros acima | — |
 
-Valor de campo N3 nunca é copiado para `aud_alteracoes`; nome, Nº USP e e-mail do aluno também não (`valor_omitido = 1`), como no legado (AUD-R04). Textos de observação são gravados antes e depois por decisão de 22/10/2026 para Habilitações (AUD-R05); estender aos outros módulos é a decisão DP-21.
+Valor de campo N3 nunca é copiado para `aud_alteracoes`; os campos estruturados de identificação do aluno (nome, Nº USP e e-mail) também não (`valor_omitido = 1`), como no legado para esses campos (AUD-R04, equivalência parcial). Textos de observação são gravados antes e depois por decisão de 22/10/2026 para Habilitações (AUD-R05); estender aos outros módulos, e o que fazer com identificação escrita no texto livre, é a decisão DP-21. Os termos de busca, que o legado grava, são a DP-10. As duas saem antes do pacote P3, com a instituição (D-039, DN-5).
 
 ### 7.3 Selo encadeado e âncora
 

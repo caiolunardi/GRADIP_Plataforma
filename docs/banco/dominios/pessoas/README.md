@@ -94,7 +94,7 @@ Nenhuma tarefa do Google pertence a `ins` ou `pes`. A pasta da pessoa no Drive (
 
 ## 8. Auditoria
 
-- Toda alteração gera evento em `aud_eventos` e o antes e depois de cada campo em `aud_alteracoes`. Nome, Nº USP e e-mail do aluno nunca são copiados para a auditoria: o campo fica com a marca de que mudou (AUD-R04); o tratamento dos demais valores pessoais é a DP-21.
+- Toda alteração gera evento em `aud_eventos` e o antes e depois de cada campo em `aud_alteracoes`. Nome, Nº USP e e-mail do aluno nunca são copiados para `aud_alteracoes`: o campo fica com a marca de que mudou (AUD-R04); o tratamento dos demais valores pessoais é a DP-21.
 - Buscar e abrir a ficha de outra pessoa gera evento de leitura de dado restrito ([ADR-B005](../../adr/ADR-B005-auditoria-so-acrescimo-e-selo.md)). Os termos digitados na busca não são registrados enquanto a DP-10 não decidir.
 
 ## 9. Dependências

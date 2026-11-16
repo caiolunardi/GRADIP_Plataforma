@@ -138,7 +138,7 @@ Nenhuma tarefa renomeia, sobrescreve ou manda arquivo à lixeira (INT-R06, DOC-R
 
 ## 8. Auditoria
 
-O envio e a correção são eventos da conta do aluno; o evento não guarda nome, Nº USP nem e-mail (AUD-R04), e o RG e os contatos não são copiados para a auditoria de alterações (DP-21). A lista e a abertura de pedidos pela equipe são leituras de dado de outra pessoa (`le_dado_restrito = 1`), sempre auditadas. Abrir um documento é `DIP.DOCUMENTO.ABRIR`, também auditada.
+O envio e a correção são eventos da conta do aluno; o evento não guarda nome, Nº USP nem e-mail (desenho de `aud_eventos`, [ADR-B005](../../adr/ADR-B005-auditoria-so-acrescimo-e-selo.md)), e o RG e os contatos não são copiados para a auditoria de alterações (DP-21). A lista e a abertura de pedidos pela equipe são leituras de dado de outra pessoa (`le_dado_restrito = 1`), sempre auditadas. Abrir um documento é `DIP.DOCUMENTO.ABRIR`, também auditada.
 
 ## 9. Dependências
 

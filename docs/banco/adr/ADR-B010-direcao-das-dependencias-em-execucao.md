@@ -2,7 +2,7 @@
 
 | Campo | Conteúdo |
 |---|---|
-| Data e estado | 12/11/2026; PROPOSTO |
+| Data e estado | 12/11/2026; APROVADO (16/11/2026, pelo responsável, decisão D-039 do repositório) |
 
 ## 1. Contexto
 
@@ -62,7 +62,7 @@ E duas correções que decorrem dela: `sol` escolhe o estado pelo papel marcado 
 
 ## 8. Data e estado de aprovação
 
-Proposto em 12/11/2026, na rodada 1 da arquitetura de dados, como correção encontrada na revisão da própria rodada. Aguarda a auditoria independente e a aprovação do responsável (pacote P0). As reações do encaminhamento dependem também da DP-19.
+Proposto em 12/11/2026, na rodada 1 da arquitetura de dados, como correção encontrada na revisão da própria rodada. Aprovado em 16/11/2026 pelo responsável, que aceitou a recomendação do confronto das três propostas depois da revisão independente (decisão D-039 do repositório). As reações do encaminhamento continuam dependendo da DP-19.
 
 ## 9. Critérios para revisão
 

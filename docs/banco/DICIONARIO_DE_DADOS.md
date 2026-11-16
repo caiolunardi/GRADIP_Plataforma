@@ -1493,7 +1493,7 @@ Futura migration: `0006_aud_auditoria.sql`. Linhas de referência semeadas: ace_
 | Módulo | aud |
 | Finalidade | Quem fez o quê, quando, por qual canal e com que resultado: toda operação de alteração, toda recusa de acesso, toda leitura de dado restrito de outra pessoa e toda manutenção. Uma linha por execução de operação. |
 | Classe | N1 |
-| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). Nada é apagado automaticamente (AUD-R07). O evento não guarda nome, Nº USP nem e-mail de aluno: o id leva ao registro (AUD-R04). |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). Nada é apagado automaticamente (AUD-R07). O evento não guarda nome, Nº USP nem e-mail de aluno: o id leva ao registro (ADR-B005); termos de busca só se a DP-10 os mantiver. |
 | Origem | Abas EVENTOS_<ANO> das planilhas de auditoria do legado (AUDITORIA_PAINEL_SERVIDORES, AUDITORIA_ABERTURA_HABILITACOES). As planilhas antigas ficam arquivadas no Drive (recomendação de DP-12). |
 | Consumidores | Leitores com perfil de aud, conferência do selo, módulos (linha do tempo de uma entidade). |
 | Atualização | Só inserção, sempre pelo Worker, no mesmo batch da operação (AUD-R01, AUD-R02). Nenhuma atualização. |
@@ -1552,7 +1552,7 @@ Futura migration: `0006_aud_auditoria.sql`. Linhas de referência semeadas: ace_
 | `aud_eventos_sessao` | não | sessao_id | sessao_id IS NOT NULL | Chave estrangeira; eventos de uma sessão. |
 | `aud_eventos_causa` | não | causa_execucao_id | causa_execucao_id IS NOT NULL | Chave estrangeira; reações provocadas por uma execução. |
 
-Regras citadas: AUD-R01, AUD-R02, AUD-R04, AUD-R07. Decisões pendentes e lacunas citadas: DP-10, DP-11, DP-12.
+Regras citadas: AUD-R01, AUD-R02, AUD-R07. Decisões pendentes e lacunas citadas: DP-10, DP-11, DP-12.
 
 ### aud_alteracoes
 
@@ -1560,7 +1560,7 @@ Regras citadas: AUD-R01, AUD-R02, AUD-R04, AUD-R07. Decisões pendentes e lacuna
 |---|---|
 | Domínio | Transversal — Auditoria |
 | Módulo | aud |
-| Finalidade | Antes e depois de cada campo alterado por um evento. Valor de campo N3 nunca é copiado; dado de identificação de aluno (nome, Nº USP, e-mail) também não, como no legado: fica só a marca de que mudou. |
+| Finalidade | Antes e depois de cada campo alterado por um evento. Valor de campo N3 nunca é copiado; campo estruturado de identificação de aluno (nome, Nº USP, e-mail) também não, como no legado para esses campos (AUD-R04): fica só a marca de que mudou. Texto livre é a DP-21. |
 | Classe | N2 |
 | Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). O expurgo apaga os valores e preenche expurgado_em; a linha e o evento ficam. |
 | Origem | Abas ALTERACOES_<ANO> do legado (antes e depois de cada campo). Texto de observações antes e depois é gravado por decisão de 22/10/2026 para Habilitações (AUD-R05); a extensão aos demais módulos é a decisão DP-21. |
@@ -1605,7 +1605,7 @@ Regras citadas: AUD-R01, AUD-R02, AUD-R04, AUD-R07. Decisões pendentes e lacuna
 | `aud_alteracoes_evento` | não | evento_seq | — | Chave estrangeira; alterações de um evento. |
 | `aud_alteracoes_registro` | não | tabela, registro_id | — | Histórico de um registro. |
 
-Regras citadas: AUD-R05. Decisões pendentes e lacunas citadas: DP-11, DP-21.
+Regras citadas: AUD-R04, AUD-R05. Decisões pendentes e lacunas citadas: DP-11, DP-21.
 
 ### aud_selos
 
