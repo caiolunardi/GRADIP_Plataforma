@@ -6,6 +6,8 @@
 
 **Próximo trabalho.** O Claude aplica CL-4 nas regras `EXC-R07` e `AUD-R04`, registra as decisões de arquitetura e executa os dois comandos da ferramenta no PR #13. A revisão independente desse novo SHA fecha a etapa documental se a conferência passar. Em seguida vem P1 local com dados fictícios. [Rodada 031 e Mandato 04](rodadas/2026-11-16-031-banco-p0-aceite-e-mandato-04.md)
 
+**Fluxo de migrations confirmado.** O Claude escreve, o ChatGPT audita e testa em D1 local e o responsável executa o Wrangler no PowerShell para o banco remoto aprovado. [D-040](DECISOES.md#d-040--execução-das-migrations-d1-16112026)
+
 ## Banco — revisão independente do confronto P0 (16/11/2026)
 
 A revisão do PR [#18](https://github.com/caiolunardi/GRADIP_Plataforma/pull/18) em `eef7ec7` reproduziu 58 vereditos em seis roteiros de SQLite. Claude e Grok estenderam Ofícios com os objetos do núcleo preservados. A vigência da autorização na decisão do banco e os contratos reutilizáveis de extensão sustentaram a recomendação do Claude. [Revisão independente](../docs/auditorias/banco-claude-p0-20261115/REVISAO_INDEPENDENTE_CONFRONTO.md) · [Rodada 030](rodadas/2026-11-16-030-banco-p0-revisao-independente-confronto.md)

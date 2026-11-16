@@ -176,3 +176,13 @@ Para encaminhar o trabalho, a recomendação aceita é aplicada assim.
 | Ordem do P4 do banco | Trancamento Total como primeiro piloto de escrita. Grade pública antes ou junto. |
 
 **Estado da P0.** O autor aplica CL-4 e registra as decisões na documentação do PR #13. O revisor confere o diff e a ferramenta no SHA final. A P1 local vem em seguida. O plano reserva o D1 remoto, as medições e a recuperação para os ensaios apropriados da P1, com autorização expressa para a parte remota. [Rodada 031 e Mandato 04](rodadas/2026-11-16-031-banco-p0-aceite-e-mandato-04.md)
+
+## D-040 — Execução das migrations D1 (16/11/2026)
+
+O responsável confirmou a divisão de trabalho para as migrations do GRADIP.
+
+- **Claude** prepara e versiona os arquivos SQL no Git.
+- **ChatGPT** audita as migrations, testa a aplicação em D1 local com dados fictícios e entrega o comando exato para o banco e o ambiente aprovados.
+- **Responsável** executa o comando do Wrangler no PowerShell, autenticado na conta institucional. O registro da aplicação vincula o resultado ao ambiente e ao commit das migrations.
+
+A execução segue o plano do banco e a D-015. [Aceite da arquitetura e Mandato 04](rodadas/2026-11-16-031-banco-p0-aceite-e-mandato-04.md)
