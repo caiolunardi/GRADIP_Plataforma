@@ -1,10 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — base aprovada e fechamento documental da P0 (16/11/2026)
+
+**Base escolhida pelo responsável.** Claude `fb9d607` no PR [#13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13), com CL-1 a CL-4 e I-1 a I-4. O aceite e os encaminhamentos estão na [D-039](DECISOES.md#d-039--base-do-banco-escolhida-na-p0-16112026). A vigência da atribuição e da sessão no instante de decisão do banco integra a base escolhida.
+
+**Próximo trabalho.** O Claude aplica CL-4 nas regras `EXC-R07` e `AUD-R04`, registra as decisões de arquitetura e executa os dois comandos da ferramenta no PR #13. A revisão independente desse novo SHA fecha a etapa documental se a conferência passar. Em seguida vem P1 local com dados fictícios. [Rodada 031 e Mandato 04](rodadas/2026-11-16-031-banco-p0-aceite-e-mandato-04.md)
+
 ## Banco — revisão independente do confronto P0 (16/11/2026)
 
-**Base recomendada, escolha pendente do responsável.** A revisão do PR [#18](https://github.com/caiolunardi/GRADIP_Plataforma/pull/18) em `eef7ec7` recomenda Claude `fb9d607` com CL-1 a CL-4 e I-1 a I-4. Os seis roteiros de SQLite reproduziram os 58 vereditos publicados. Claude e Grok estenderam Ofícios com os objetos do núcleo preservados. A vigência da atribuição e da sessão na decisão do banco e os contratos reutilizáveis de extensão sustentam a escolha do Claude.
-
-**Próximo passo da P0.** Obter o aceite da base e das decisões da seção 7. O ajuste documental CL-4 cabe ao autor antes do encerramento da P0. A prova de D1 remoto, migrations, custo e recuperação integra P1. [Revisão independente](../docs/auditorias/banco-claude-p0-20261115/REVISAO_INDEPENDENTE_CONFRONTO.md) · [Rodada 030](rodadas/2026-11-16-030-banco-p0-revisao-independente-confronto.md)
+A revisão do PR [#18](https://github.com/caiolunardi/GRADIP_Plataforma/pull/18) em `eef7ec7` reproduziu 58 vereditos em seis roteiros de SQLite. Claude e Grok estenderam Ofícios com os objetos do núcleo preservados. A vigência da autorização na decisão do banco e os contratos reutilizáveis de extensão sustentaram a recomendação do Claude. [Revisão independente](../docs/auditorias/banco-claude-p0-20261115/REVISAO_INDEPENDENTE_CONFRONTO.md) · [Rodada 030](rodadas/2026-11-16-030-banco-p0-revisao-independente-confronto.md)
 
 ## Banco — reauditoria da Rodada 028 (15/11/2026)
 

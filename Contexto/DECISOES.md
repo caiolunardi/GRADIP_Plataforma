@@ -158,3 +158,21 @@ O responsável aprovou expressamente as Rodadas 1 e 2 de QA manual, destacou zoo
 Após autorização expressa do responsável, PR #9 foi marcado pronto para revisão e integrado por **merge commit** `32edc2eac8bf694c66e8229514f9e2ee7d3dadc7`, confirmado como HEAD da `main`. GitHub relata `merged=true`, `state=closed`; comparação posterior da branch de P4 com `main` não encontrou diferenças de arquivos. Preservaram-se commits/decisões originais da P4. Este registro é apenas documental.
 
 **Decisão:** considerar a **P4 técnica finalizada e integrada**. Manter explícitas as limitações de rastreabilidade do QA manual e da autorização externa do snapshot. **Não executar deploy Cloudflare**, Worker, banco, login ou operação acadêmica sob esta autorização; publicação requer decisão e plano de reversão próprios. P5 só inicia em rodada específica.
+
+## D-039 — Base do banco escolhida na P0 (16/11/2026)
+
+Após a revisão independente, o responsável declarou “aceito a recomendação do claude, bora continuar”. **A base escolhida é a proposta Claude do [PR #13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13), em `fb9d6077b6e125e7a6c6544e8e51586762b07a1e`**, com CL-1 a CL-4 e I-1 a I-4 nos pacotes indicados. A arquitetura modular e os princípios da proposta passam a orientar a implementação. [Recomendação da seção 7](https://github.com/caiolunardi/GRADIP_Plataforma/blob/eef7ec788dac1b65f7ac1fd5e68c4308ab74f906/docs/banco-comparativo/PARECER.md#7-decisões-para-fechar-o-p0) · [Revisão independente](https://github.com/caiolunardi/GRADIP_Plataforma/blob/4097d233d1852800fbdc9ee9a31911afa2085392/docs/auditorias/banco-claude-p0-20261115/REVISAO_INDEPENDENTE_CONFRONTO.md)
+
+Para encaminhar o trabalho, a recomendação aceita é aplicada assim.
+
+| Item | Encaminhamento |
+|---|---|
+| DN-1 | Atribuição e sessão válidas no instante de decisão do banco, dentro da unidade de trabalho. |
+| DP-01 | Adotar o fluxo da seção 2 de `GOVERNANCA.md` e a conferência automatizada de migrations no PR a partir do P2 do banco. |
+| ADRs | B001, B002, B005, B008, B009 e B010 aprovados. B003 aprovado com CL-3 e B006 com I-4 como condições de implementação. B004 e B007 ficam propostos até as provas correspondentes do P1. |
+| DN-2 e DN-3 | Ensaiar no P1 o registro de recusa e conflito de versão dentro do batch. Se for preciso registrar em segundo batch, documentar a janela de perda da trilha e a evidência da prova. |
+| DN-4 | I-5 continua opcional. Avaliar o custo da reconstrução antes de adotar proteções geradas e limitar eventual adoção às proteções estruturais. |
+| DN-5 | Decidir DP-10 e DP-21 antes do P3, com a instituição. |
+| Ordem do P4 do banco | Trancamento Total como primeiro piloto de escrita. Grade pública antes ou junto. |
+
+**Estado da P0.** O autor aplica CL-4 e registra as decisões na documentação do PR #13. O revisor confere o diff e a ferramenta no SHA final. A P1 local vem em seguida. O plano reserva o D1 remoto, as medições e a recuperação para os ensaios apropriados da P1, com autorização expressa para a parte remota. [Rodada 031 e Mandato 04](rodadas/2026-11-16-031-banco-p0-aceite-e-mandato-04.md)
