@@ -1,12 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — P1 local aprovada na auditoria independente (16/11/2026)
+## Banco — roteiro remoto P1 em correção após auditoria (16/11/2026)
 
-**P1 local comprovada.** Reexecução do PR [#19](https://github.com/caiolunardi/GRADIP_Plataforma/pull/19) em `e50aa5b`, com a mesma versão do Wrangler, confirmou 41 de 41 itens. A comparação confirmou 11 de 11 arquivos após separar um aviso de proxy do Node nas listas de erros. O esquema também foi aplicado em uma migration no D1 local com as 103 tabelas, referências e dados de referência conferidos. [Auditoria da P1 local](rodadas/2026-11-16-035-banco-p1-local-auditoria-e-mandato-06.md)
+**Provas locais confirmadas.** O PR [#20](https://github.com/caiolunardi/GRADIP_Plataforma/pull/20) em `2655abb` passou 41/41 itens, 10/10 controles e 48/48 itens no roteiro PowerShell. A cópia exportada após a reconstrução de `gh_grupos` voltou ao ponto no D1 local após reordenação. O volume de 756,1 MB em dez anos é preliminar e entra na decisão DP-16. [Rodada 037](rodadas/2026-11-16-037-banco-p1-auditoria-mandato-06-e-correcoes.md)
 
-**Próximo trabalho.** Preparar a prova remota e revisar o roteiro PowerShell. A execução na conta institucional depende da autorização específica e cabe ao responsável pela D-040. ADR-B004 e ADR-B007 seguem propostos até essa prova. [Mandato 06](rodadas/2026-11-16-035-banco-p1-local-auditoria-e-mandato-06.md#mandato-06--preparar-a-prova-remota-da-p1) · [D-040](DECISOES.md#d-040--execução-das-migrations-d1-16112026)
+**Correções antes da prova remota.** Comparar conta e UUID antes da ocultação nos logs, reconfirmar o alvo ao retomar etapas destrutivas e exigir os registros essenciais e a alteração de controle do Time Travel na matriz. G0 e autorização específica estão pendentes. A execução remota cabe ao responsável, conforme a D-040. [Mandato 07](rodadas/2026-11-16-037-banco-p1-auditoria-mandato-06-e-correcoes.md#mandato-07--corrigir-o-roteiro-remoto-e-provar-os-controles-localmente) · [D-040](DECISOES.md#d-040--execução-das-migrations-d1-16112026)
 
-**Referência da P0.** O PR [#13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13) em `743a406` passou a revisão da CL-4 e a reexecução de 51 verificações e 15 planos com índice. [Rodada 033 e Mandato 05](rodadas/2026-11-16-033-banco-p0-encerramento-e-mandato-05.md)
+**Referências anteriores.** P1 local do PR #19 em `e50aa5b` aprovada em auditoria. A P0 em `743a406` permanece base do esquema. ADR-B004 e ADR-B007 seguem propostos até a prova remota. [Rodada 035](rodadas/2026-11-16-035-banco-p1-local-auditoria-e-mandato-06.md) · [Rodada 033](rodadas/2026-11-16-033-banco-p0-encerramento-e-mandato-05.md)
 
 ## Banco — revisão independente do confronto P0 (16/11/2026)
 
