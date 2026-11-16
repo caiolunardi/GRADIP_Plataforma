@@ -1,10 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — início da P1 local (16/11/2026)
+## Banco — P1 local aprovada na auditoria independente (16/11/2026)
 
-**P0 aprovada.** A conferência independente do PR [#13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13) em `743a406` confirmou CL-4, o registro da D-039 e da D-040 e o escopo documental do diff. Os dois comandos retornaram 0. A saída de `conferir` traz 51 verificações e 15 planos com índice e coincide com a de `fb9d607`. [Entrega do Claude](https://github.com/caiolunardi/GRADIP_Plataforma/blob/743a406c311c65c085fc40d0fd51a9bc8f36ff15/Contexto/rodadas/2026-11-16-032-banco-p0-cl4-e-decisoes.md) · [Revisão e Mandato 05](rodadas/2026-11-16-033-banco-p0-encerramento-e-mandato-05.md)
+**P1 local comprovada.** Reexecução do PR [#19](https://github.com/caiolunardi/GRADIP_Plataforma/pull/19) em `e50aa5b`, com a mesma versão do Wrangler, confirmou 41 de 41 itens. A comparação confirmou 11 de 11 arquivos após separar um aviso de proxy do Node nas listas de erros. O esquema também foi aplicado em uma migration no D1 local com as 103 tabelas, referências e dados de referência conferidos. [Auditoria da P1 local](rodadas/2026-11-16-035-banco-p1-local-auditoria-e-mandato-06.md)
 
-**P1 local iniciada.** O Mandato 05 está pronto para execução pelo Claude a partir de `743a406`. A entrega será um PR de ensaio para auditoria independente. A prova local vai aplicar o DDL como migrations no D1 local via Wrangler e conferir os casos de integridade, autorização, recusa e conflito com dados fictícios. O Claude escreve os ensaios e o ChatGPT os revisa e reexecuta. O responsável roda o Wrangler no PowerShell quando a etapa remota estiver aprovada. [D-040](DECISOES.md#d-040--execução-das-migrations-d1-16112026)
+**Próximo trabalho.** Preparar a prova remota e revisar o roteiro PowerShell. A execução na conta institucional depende da autorização específica e cabe ao responsável pela D-040. ADR-B004 e ADR-B007 seguem propostos até essa prova. [Mandato 06](rodadas/2026-11-16-035-banco-p1-local-auditoria-e-mandato-06.md#mandato-06--preparar-a-prova-remota-da-p1) · [D-040](DECISOES.md#d-040--execução-das-migrations-d1-16112026)
+
+**Referência da P0.** O PR [#13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13) em `743a406` passou a revisão da CL-4 e a reexecução de 51 verificações e 15 planos com índice. [Rodada 033 e Mandato 05](rodadas/2026-11-16-033-banco-p0-encerramento-e-mandato-05.md)
 
 ## Banco — revisão independente do confronto P0 (16/11/2026)
 
