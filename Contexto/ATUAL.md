@@ -6,7 +6,7 @@
 
 **Ressalva de evidência.** As guardas antes da restauração e da exclusão foram verificadas separadamente. A matriz aceita a recuperação com um dos dois registros de confirmação ausente e aceita registros locais de Time Travel ou limpeza em certos conjuntos remotos simulados. A correção da matriz e a conferência dos registros brutos estão delimitadas na rodada 039. [Rodada 037](rodadas/2026-11-16-037-banco-p1-auditoria-mandato-06-e-correcoes.md)
 
-**Próximo passo.** G0 e autorização do responsável para o D1 descartável e a sessão remota do Wrangler. A execução cabe ao responsável, conforme D-040. A P1 segue aberta, com ADR-B004 e ADR-B007 propostos e a decisão de capacidade DP-16 pendente. [D-040](DECISOES.md#d-040--execução-das-migrations-d1-16112026)
+**Próximo passo.** Prova remota do P1 liberada para execução pelo responsável no PowerShell, conforme D-040. Usar o roteiro auditado em `e330bd6`, um D1 descartável com dados fictícios e a sessão remota temporária do Wrangler. A coleta das evidências precede a limpeza. A P1 segue aberta, com ADR-B004 e ADR-B007 propostos e a decisão de capacidade DP-16 pendente. [D-040](DECISOES.md#d-040--execução-das-migrations-d1-16112026)
 
 ## Banco — revisão independente do confronto P0 (16/11/2026)
 
