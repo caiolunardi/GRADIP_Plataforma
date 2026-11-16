@@ -24,12 +24,26 @@ const emitir = (o) => console.log(JSON.stringify(o));
 const ms = (iso) => Date.parse(iso);
 const FORMATO = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$/;
 
-cpSync(modelo, join(trabalho, 'estado'), { recursive: true });
 const require = createRequire(join(ferramentas, 'package.json'));
-const { Miniflare, convertV4MiniflareOptions } = require('miniflare');
-const mf = new Miniflare(convertV4MiniflareOptions({ modules: true, scriptPath: fileURLToPath(new URL('./relogio_worker.js', import.meta.url)), compatibilityDate: '2026-11-13',
-  resourcePersistencePath: join(trabalho, 'estado', 'v3'), d1Databases: { DB: '00000000-0000-4000-8000-0000000000d1' } }));
-const pedir = async (corpo) => (await mf.dispatchFetch('http://ensaio.invalid/', { method: 'POST', body: JSON.stringify(corpo), headers: { 'content-type': 'application/json' } })).json();
+// Prova remota (docs/banco/ensaios/P1_REMOTO.md): com ENSAIO_RELOGIO_PROXY=<wrangler.jsonc>, o mesmo
+// relogio_worker.js roda dentro deste processo Node, com o binding DB do getPlatformProxy (o D1 descartável
+// com ENSAIO_D1_REMOTO=1; um D1 local no teste do roteiro). A "hora do Worker" passa a ser a hora deste
+// processo, e ENSAIO_RELOGIO_LINHAS reduz o INSERT … SELECT das sondas (linhas escritas contam na cota).
+const PROXY = process.env.ENSAIO_RELOGIO_PROXY; const LINHAS = process.env.ENSAIO_RELOGIO_LINHAS ? Number(process.env.ENSAIO_RELOGIO_LINHAS) : undefined;
+let mf = null; let proxy = null; let pedir;
+if (PROXY) {
+  const wrangler = await import(pathToFileURL(require.resolve('wrangler')).href);
+  proxy = await wrangler.getPlatformProxy(process.env.ENSAIO_D1_REMOTO === '1' ? { configPath: PROXY, remoteBindings: true } : { configPath: PROXY, persist: { path: process.env.ENSAIO_BANCO_UNICO } });
+  const worker = (await import('./relogio_worker.js')).default;
+  pedir = async (corpo) => (await worker.fetch(new Request('http://ensaio.invalid/', { method: 'POST', body: JSON.stringify({ ...corpo, linhas: LINHAS }) }), { DB: proxy.env.DB })).json();
+} else {
+  cpSync(modelo, join(trabalho, 'estado'), { recursive: true });
+  const { Miniflare, convertV4MiniflareOptions } = require('miniflare');
+  mf = new Miniflare(convertV4MiniflareOptions({ modules: true, scriptPath: fileURLToPath(new URL('./relogio_worker.js', import.meta.url)), compatibilityDate: '2026-11-13',
+    resourcePersistencePath: join(trabalho, 'estado', 'v3'), d1Databases: { DB: '00000000-0000-4000-8000-0000000000d1' } }));
+  pedir = async (corpo) => (await mf.dispatchFetch('http://ensaio.invalid/', { method: 'POST', body: JSON.stringify(corpo), headers: { 'content-type': 'application/json' } })).json();
+}
+if (PROXY) emitir({ id: 'relogio-executor', executor: 'processo Node local com o binding do getPlatformProxy (não é um Worker na Cloudflare)', remoto: process.env.ENSAIO_D1_REMOTO === '1', linhas_do_insert_select: LINHAS ?? 200000 });
 try {
   // Carga: dados fictícios sem o relógio de teste; atribuição e sessão vigentes ao redor de agora (como o C13g).
   const carga = await pedir({ op: 'lote', instrucoes: dividirSql(readFileSync(dados, 'utf8')).map((sql) => ({ sql, params: [] })) });
@@ -80,4 +94,4 @@ try {
     instante_entre_as_horas_do_worker: x.worker_antes <= ms(i) && ms(i) <= x.worker_depois,
     datas_gravadas_iguais_ao_instante: datas.estado_alterado_em === i && datas.encerrado_em === i && datas.linha_do_tempo === i && datas.sucessos === i, marcas_sobrando: datas.marcas,
     ok: decisao.resposta === 'SUCESSO' && FORMATO.test(i || '') && datas.estado_alterado_em === i && datas.linha_do_tempo === i && datas.sucessos === i && datas.marcas === 0 });
-} finally { await mf.dispose(); }
+} finally { if (mf) await mf.dispose(); if (proxy) await proxy.dispose(); }

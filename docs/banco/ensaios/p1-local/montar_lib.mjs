@@ -38,7 +38,7 @@ export { arquivosSql, analisar, novoBanco, contagens, tabelasDe, esquema, confer
   parametros, emTransacao, falha, unidadeDeTrabalho, decidir, executar, registrarRecusa, concluirPedido, avisarAluno, salvarLinha,
   receberColacao, corrigirColacao, autorizacaoPerfil, autorizacaoConta, cenarios, RELOGIO_DO_BANCO, INSTANTE, MARCA, ATOR, PERFIL_USADO,
   PROPOSTA, SIMULACAO, AGORA, INICIO, uuid, P_ALUNO, P_EQUIPE, P_GESTOR, I_ALUNO, I_EQUIPE, I_GESTOR, PEDIDO_TRT, PEDIDO_COL_A, PEDIDO_COL_B,
-  ATRIB_TRT, ATRIB_GH, DISC, DISC_PSC, S_ALUNO, S_EQUIPE };
+  ATRIB_TRT, ATRIB_GH, DISC, DISC_PSC, S_ALUNO, S_EQUIPE, CONSULTAS, GUARDAS };
 `;
 writeFileSync(destino, lib);
 console.log(JSON.stringify({ origem_sha256: esperado, linhas_aproveitadas: corte - 1, desvios: 2, lib_sha256: sha(lib) }));

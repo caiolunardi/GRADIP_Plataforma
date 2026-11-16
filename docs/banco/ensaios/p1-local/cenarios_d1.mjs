@@ -10,7 +10,7 @@
 import { pathToFileURL } from 'node:url';
 import { readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { abrirPonte, fabrica, adaptacoes, config, diferencasDeContagem } from './d1_sincrono.mjs';
+import { abrirPonte, fabrica, adaptacoes, config, diferencasDeContagem, fabricaUnicaCompartilhada } from './d1_sincrono.mjs';
 import { consultar } from './retrato.mjs';
 
 const [lib, modelo, raiz, ferramentas, configuracao] = process.argv.slice(2);
@@ -144,6 +144,13 @@ fkD1.violacao_depois_do_off = loteD1(['PRAGMA foreign_keys = OFF', VIOLACAO]);
 sl.exec('PRAGMA foreign_keys = OFF');
 const fkS = { depois_do_off: sl.prepare('PRAGMA foreign_keys').get().foreign_keys, violacao_depois_do_off: noSqlite(() => ({ changes: sl.prepare(VIOLACAO).run().changes })) };
 emitir({ id: 'D1-limites-locais', textos, duas_escritas_num_prepare: duas, foreign_keys_off: { d1: fkD1, sqlite: fkS } });
+if (process.env.ENSAIO_BANCO_UNICO) {
+  // Banco único (prova remota): as marcas foram contadas antes de cada reinício; o fim devolve o banco à foto.
+  const fim = fabricaUnicaCompartilhada(p).encerrar(); const total = p.chamar({ op: 'custo' }).valor;
+  emitir({ id: 'marcas-sobrando', banco_unico: true, bancos_d1: fim.reinicios, bancos_com_marca: fim.bancos_com_marca, marcas: fim.marcas });
+  emitir({ id: 'custo-banco-unico', reinicios: fim.reinicios, refeitos_por_inteiro: fim.refeitos_por_inteiro, reinicio: { instrucoes: fim.instrucoes, linhas_lidas: fim.linhas_lidas, linhas_escritas: fim.linhas_escritas }, total_da_ponte: total });
+  await p.encerrar(); process.exit(0);
+}
 await p.encerrar();
 
 // Limpeza dos registros transitórios: nenhuma marca sobrando em nenhum banco D1 usado acima.

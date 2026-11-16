@@ -3,8 +3,10 @@
 // ignora o que muda de uma execução para outra: horários (instantes ISO,
 // nomes dos arquivos de registro do Wrangler), durações (chaves ms e *_ms,
 // ms_por_rodada, horas do Worker, "N ms" nos textos) e os identificadores
-// aleatórios do "internal error" (reference e wdErrId). Todo o resto tem de
-// ser igual. Uso:
+// aleatórios do "internal error" (reference e wdErrId), e os avisos do
+// ambiente de execução (avisos_runtime: dependem da versão do Node.js e das
+// variáveis de proxy, e ficam fora das mensagens do comando desde a separação
+// de mensagens.mjs). Todo o resto tem de ser igual. Uso:
 //   node comparar.mjs <saídas registradas> <saídas da reexecução>
 // Código de saída 0 se nada diferir, 1 se algo diferir.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -12,7 +14,7 @@ import { join } from 'node:path';
 
 const [registradas, novas] = process.argv.slice(2);
 const ISO = /[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z/g;
-const volatil = (k) => k === 'ms' || k.endsWith('_ms') || k === 'ms_por_rodada' || k === 'worker_antes' || k === 'worker_depois';
+const volatil = (k) => k === 'ms' || k.endsWith('_ms') || k === 'ms_por_rodada' || k === 'worker_antes' || k === 'worker_depois' || k === 'avisos_runtime';
 const texto = (s) => s.replace(ISO, '<instante>').replace(/reference = [0-9a-z]+/g, 'reference = <ref>').replace(/wdErrId = [0-9a-z]+/g, 'wdErrId = <id>')
   .replace(/wrangler-[0-9_-]+\.log/g, 'wrangler-<instante>.log').replace(/\b[0-9]+ a [0-9]+ ms\b/g, '<n> a <n> ms').replace(/\b[0-9]+ ms\b/g, '<n> ms');
 const normalizar = (v, k = '') => {

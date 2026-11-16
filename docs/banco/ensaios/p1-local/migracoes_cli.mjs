@@ -12,6 +12,7 @@ import { cpSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync, rea
 import { join, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { retratar, retratoDe, comparar, conferirRegistro, consultar, verificarPeloBinding } from './retrato.mjs';
+import { separar, erroSql } from './mensagens.mjs';
 
 const [lib, gerados, trabalho, ferramentas] = process.argv.slice(2);
 if (existsSync(trabalho) && readdirSync(trabalho).length) throw new Error(`pasta de trabalho não vazia: ${trabalho}`);
@@ -26,6 +27,8 @@ const emitir = (o) => console.log(limpar(JSON.stringify(o)));
 const AMBIENTE = { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_SEND_ERROR_REPORTS: 'false', DO_NOT_TRACK: '1', WRANGLER_LOG_PATH: join(trabalho, 'logs-wrangler') };
 for (const k of Object.keys(AMBIENTE)) if (/^CLOUDFLARE_/.test(k)) delete AMBIENTE[k];
 const tmp = join(trabalho, 'tmp'); mkdirSync(tmp);
+// Log bruto: stdout e stderr de cada chamada do Wrangler, inteiros, numerados na ordem.
+const brutos = join(trabalho, 'brutos'); mkdirSync(brutos); let chamada = 0;
 
 // Um projeto de ensaio: wrangler.jsonc próprio, pasta "palco" de migrations e pasta de estado.
 function projeto(nome, estadoInicial) {
@@ -37,8 +40,11 @@ function projeto(nome, estadoInicial) {
     const t0 = Date.now();
     const r = spawnSync(process.execPath, [WRANGLER, ...args, '--config', join(dir, 'wrangler.jsonc'), '--persist-to', join(dir, 'estado')], { cwd: dir, env: AMBIENTE, encoding: 'utf8', timeout: 600000 });
     const saida = limpar(r.stdout || ''); const erro = limpar(r.stderr || '');
-    const erros = erro.split('\n').map((l) => l.trim()).filter((l) => l && !/Proxy environment variables/.test(l)).slice(0, 12);
-    return { status: r.status, ms: Date.now() - t0, saida, erro, erros };
+    const bruto = `${String(++chamada).padStart(3, '0')}-${nome}-${args.slice(0, 3).join('-')}`;
+    writeFileSync(join(brutos, `${bruto}.stdout.txt`), saida); writeFileSync(join(brutos, `${bruto}.stderr.txt`), erro);
+    // erros: as mensagens do comando, sem os avisos do ambiente; erro_sql: a que explica a falha.
+    const { mensagens, avisos_runtime } = separar(erro);
+    return { status: r.status, ms: Date.now() - t0, saida, erro, erros: mensagens.slice(0, 12), avisos_runtime, ...(r.status ? erroSql(mensagens) : {}), bruto };
   };
   const tabelaDeStatus = (saida) => [...saida.matchAll(/│ ([0-9]{4}_[a-z0-9_]+\.sql)\s*│ (\S+)\s*│/g)].map((m) => [m[1], m[2] === '✅' ? 'aplicada' : m[2] === '❌' ? 'falhou' : 'pendente']);
   const p = {
@@ -47,13 +53,17 @@ function projeto(nome, estadoInicial) {
       const r = wr(['d1', 'migrations', 'apply', 'DB', '--local']);
       const status = tabelaDeStatus(r.saida); const finais = new Map(status);
       return { status: r.status, ms: r.ms, nada_a_aplicar: /No migrations to apply/.test(r.saida), resultado: Object.fromEntries(finais), erros: r.erros,
+        avisos_runtime: r.avisos_runtime, ...(r.status ? { erro_sql: r.erro_sql, erro_wrangler: r.erro_wrangler, origem_do_erro_sql: r.origem } : {}), bruto: r.bruto,
         comandos: [...r.saida.matchAll(/(\d+) commands? executed successfully/g)].map((m) => Number(m[1])) };
     },
     listar() {
       const r = wr(['d1', 'migrations', 'list', 'DB', '--local']);
       return { status: r.status, pendentes: [...r.saida.matchAll(/│ ([0-9]{4}_[a-z0-9_]+\.sql)\s*│/g)].map((m) => m[1]), nada_a_aplicar: /No migrations to apply/.test(r.saida) };
     },
-    executarArquivo(arquivo) { const r = wr(['d1', 'execute', 'DB', '--local', '--file', arquivo]); return { status: r.status, ms: r.ms, erros: r.erros, sucesso: /executed successfully/.test(r.saida) }; },
+    executarArquivo(arquivo) {
+      const r = wr(['d1', 'execute', 'DB', '--local', '--file', arquivo]);
+      return { status: r.status, ms: r.ms, erros: r.erros, avisos_runtime: r.avisos_runtime, ...(r.status ? { erro_sql: r.erro_sql, erro_wrangler: r.erro_wrangler, origem_do_erro_sql: r.origem } : {}), bruto: r.bruto, sucesso: /executed successfully/.test(r.saida) };
+    },
     copiar(origem, nome) { cpSync(join(origem, nome), join(dir, 'palco', nome)); },
     retirar(nome) { rmSync(join(dir, 'palco', nome)); },
     retrato() { return retratar(join(dir, 'estado'), tmp); },

@@ -12,7 +12,7 @@
 // o relógio de teste do ddl.mjs. Dados fictícios. Uso:
 //   node --no-warnings recusa_no_lote.mjs <ddl_lib_d1.mjs> <estado modelo> <pasta de trabalho> <ferramentas> <wrangler.jsonc>
 import { pathToFileURL } from 'node:url';
-import { abrirPonte, fabrica, config } from './d1_sincrono.mjs';
+import { abrirPonte, fabrica, config, fabricaUnicaCompartilhada } from './d1_sincrono.mjs';
 
 const [lib, modelo, raiz, ferramentas, configuracao] = process.argv.slice(2);
 const C = await import(pathToFileURL(lib).href);
@@ -174,4 +174,9 @@ for (const caso of CASOS) {
   resumo.push({ caso: caso[0], todos_ok: todosOk, iguais_entre_sqlite_e_d1: iguaisEntreMotores, mesmo_resultado_em_um_e_dois_batches: iguaisEntreCaminhos });
 }
 emitir({ resumo_dn2_dn3: { casos: resumo.length, todos_ok: resumo.every((x) => x.todos_ok), iguais_entre_sqlite_e_d1: resumo.every((x) => x.iguais_entre_sqlite_e_d1), mesmo_resultado_em_um_e_dois_batches: resumo.every((x) => x.mesmo_resultado_em_um_e_dois_batches) } });
+if (process.env.ENSAIO_BANCO_UNICO) {
+  // Banco único (prova remota): devolve o banco à foto e registra o custo dos reinícios.
+  const fim = fabricaUnicaCompartilhada(ponte).encerrar();
+  emitir({ id: 'custo-banco-unico', reinicios: fim.reinicios, refeitos_por_inteiro: fim.refeitos_por_inteiro, marcas_antes_do_reinicio: fim.marcas, reinicio: { instrucoes: fim.instrucoes, linhas_lidas: fim.linhas_lidas, linhas_escritas: fim.linhas_escritas }, total_da_ponte: ponte.chamar({ op: 'custo' }).valor });
+}
 await ponte.encerrar();

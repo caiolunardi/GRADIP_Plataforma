@@ -1,6 +1,9 @@
 // Ensaio local do pacote P1 (docs/banco/ensaios/P1.md): Worker de ensaio
 // do portão G-D1-01, rodado só no Miniflare local (relogio.mjs), com o
-// binding DB sobre a cópia de um banco D1 local. Não é publicado.
+// binding DB sobre a cópia de um banco D1 local. Não é publicado. Na prova
+// remota (P1_REMOTO.md), relogio.mjs chama o fetch() deste módulo dentro do
+// processo Node, com o binding do getPlatformProxy; "linhas" no corpo reduz
+// o INSERT … SELECT das sondas (padrão: 200 mil).
 //   POST {op: 'sondas'}  medições do relógio do banco e da hora do Worker;
 //   POST {op: 'lote', instrucoes: [{sql, params}]}  um DB.batch(), com a
 //        hora do Worker (Date.now()) lida antes e depois.
@@ -8,7 +11,7 @@ const R = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 const preparar = (db, { sql, params }) => (params && params.length ? db.prepare(sql).bind(...params) : db.prepare(sql));
 const SEQ = (n) => `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${n})`;
 
-async function sondas(db) {
+async function sondas(db, linhasInsert = 200000) {
   const o = {};
   o.formato = (await db.prepare(`SELECT ${R} AS v`).first()).v;
   o.tres_chamadas_numa_linha = await db.prepare(`SELECT ${R} AS a, ${R} AS b, (SELECT ${R}) AS c`).first();
@@ -19,7 +22,7 @@ async function sondas(db) {
   o.muitas_linhas = { linhas: linhas.length, distintos: new Set(linhas.map((l) => l.x)).size, primeiro: linhas[0].x, ultimo: linhas.at(-1).x };
   // INSERT … SELECT de muitas linhas numa instrução (um passo).
   await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS ens_relogio (i INTEGER NOT NULL, x TEXT NOT NULL)'), db.prepare('DELETE FROM ens_relogio')]);
-  await db.prepare(`INSERT INTO ens_relogio (i, x) ${SEQ(200000)} SELECT i, ${R} FROM n`).run();
+  await db.prepare(`INSERT INTO ens_relogio (i, x) ${SEQ(linhasInsert)} SELECT i, ${R} FROM n`).run();
   o.insert_select_um_passo = await db.prepare('SELECT count(DISTINCT x) AS distintos, count(*) AS linhas FROM ens_relogio').first();
   await db.prepare('DROP TABLE ens_relogio').run();
   // Três instruções num batch, a do meio pesada.
@@ -37,7 +40,7 @@ async function sondas(db) {
 export default {
   async fetch(request, env) {
     const corpo = await request.json();
-    if (corpo.op === 'sondas') return Response.json(await sondas(env.DB));
+    if (corpo.op === 'sondas') return Response.json(await sondas(env.DB, corpo.linhas ?? 200000));
     if (corpo.op === 'lote') {
       const antes = Date.now();
       try {

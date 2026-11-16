@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Ensaio local do pacote P1 (docs/banco/ensaios/P1.md). Refaz, num checkout
-# limpo, todas as provas locais do mandato 05, sem conta da Cloudflare, sem
+# limpo, todas as provas locais dos mandatos 05 e 06, sem conta da Cloudflare, sem
 # token e sem banco remoto: o Wrangler só roda com --local e --persist-to
 # numa pasta de trabalho temporária. Dados fictícios.
 #
@@ -59,10 +59,17 @@ node --no-warnings "$AQUI/recusa_no_lote.mjs" "$LIB" "$T/cli/rota-B/estado" "$T/
 # 7. G-D1-01: o relógio do banco medido de dentro de um Worker local.
 node --no-warnings "$AQUI/relogio.mjs" "$LIB" "$T/cli/rota-B/estado" "$T/gerados/dados_ensaio.sql" "$T/relogio" "$F" > "$O/relogio.jsonl"
 
-# 8. Saídas sem caminhos locais, matriz por portão e somas.
-for f in "$O"/*.json "$O"/*.jsonl; do
+# 8. Log bruto do Wrangler (stdout e stderr de cada chamada da rota das migrations), saídas sem
+#    caminhos locais, matriz por portão e somas. A matriz termina com código 1 se algum item
+#    falhar; as somas são gravadas mesmo assim, e o roteiro devolve o código da matriz.
+rm -rf "$O/brutos"; mkdir -p "$O/brutos"; cp "$T/cli/brutos/"* "$O/brutos/"
+for f in "$O"/*.json "$O"/*.jsonl "$O"/brutos/*; do
   sed -i -e "s#$T#<trabalho>#g" -e "s#$F#<ferramentas>#g" -e "s#$HOME#<home>#g" "$f"
 done
-node "$AQUI/matriz.mjs" "$O" > "$O/matriz.jsonl"
-(cd "$O" && sha256sum $(ls *.json *.jsonl | grep -v '^SHA256SUMS$') > SHA256SUMS)
-tail -1 "$O/matriz.jsonl"
+MATRIZ=0; node "$AQUI/matriz.mjs" "$O" > "$O/matriz.jsonl" || MATRIZ=$?
+
+# 9. Controle de falha da matriz: 0 nas saídas intactas e 1 em cada cópia estragada.
+CONTROLE=0; node "$AQUI/controle_matriz.mjs" "$O" "$T/controle-matriz" > "$O/controle_matriz.jsonl" || CONTROLE=$?
+(cd "$O" && sha256sum $(ls *.json *.jsonl brutos/* | grep -v '^SHA256SUMS$') > SHA256SUMS)
+tail -1 "$O/matriz.jsonl"; tail -1 "$O/controle_matriz.jsonl"
+[ "$MATRIZ" -eq 0 ] && [ "$CONTROLE" -eq 0 ]
