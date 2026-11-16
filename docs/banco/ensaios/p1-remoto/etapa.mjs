@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { retratoDe, comparar, conferirRegistro } from '../p1-local/retrato.mjs';
 import { separar, erroSql } from '../p1-local/mensagens.mjs';
@@ -48,11 +48,17 @@ const SAIDA = join(O, `${NUMERO[etapa]}-${etapa}.jsonl`);
 writeFileSync(SAIDA, ''); // rodar a etapa de novo substitui a saída dela (os brutos se acumulam, numerados)
 
 // ---- Saídas sem identificadores ----
-const trocas = () => [[P.id, '<id-do-banco>'], [P.conta_esperada, '<conta>'], [T, '<trabalho>'], [F, '<ferramentas>'], [P.repositorio, '<repositorio>']]
+// As comparações (conta, nome e UUID) usam sempre a saída ORIGINAL do Wrangler, em memória; só o que é gravado
+// (saídas, brutos) passa por limpar(). Além dos identificadores da prova, limpar() troca qualquer UUID que não seja
+// fictício (os do ensaio começam com 00000000-) por <uuid> e qualquer sequência isolada de 32 caracteres hexadecimais
+// (formato do Account ID) por <id-hex>; os bookmarks do Time Travel, que terminam em 32 hexadecimais depois de "-", ficam.
+const trocas = () => [[P.id, '<id-do-banco>'], [P.conta_esperada, '<conta>'], [P.alvo?.conta, '<conta>'], [P.alvo?.id, '<id-do-banco>'], [T, '<trabalho>'], [F, '<ferramentas>'], [P.repositorio, '<repositorio>']]
   .filter(([v]) => v && String(v).length >= 6).sort((a, b) => b[0].length - a[0].length);
 const limpar = (t) => {
   let s = String(t).replace(/\x1b\[[0-9;]*m/g, '');
   for (const [v, r] of trocas()) s = s.split(v).join(r).split(v.replaceAll('\\', '/')).join(r).split(v.replaceAll('\\', '\\\\')).join(r);
+  s = s.replace(/(?<![0-9a-fA-F-])(?!00000000-)[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![0-9a-fA-F-])/g, '<uuid>');
+  s = s.replace(/(?<![0-9a-fA-F-])[0-9a-fA-F]{32}(?![0-9a-fA-F-])/g, '<id-hex>');
   return s.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '<e-mail>');
 };
 const emitir = (o) => { const l = limpar(JSON.stringify(o)); appendFileSync(SAIDA, l + '\n'); console.log(l); };
@@ -71,7 +77,9 @@ const AMBIENTE = { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_SEND
 if (!REMOTO) for (const k of Object.keys(AMBIENTE)) if (/^CLOUDFLARE_/.test(k)) delete AMBIENTE[k];
 let chamada = existsSync(BRUTOS) ? readdirSync(BRUTOS).filter((n) => n.endsWith('.stdout.txt')).length : 0;
 // Uma chamada do Wrangler. alvo: acrescenta --remote, ou --local (com --persist-to quando o comando aceita).
-function wr(args, { alvo = true, persist = false, cwd = PROJ, config = true, rotulo = args.slice(0, 3).join('-') } = {}) {
+// Devolve a saída original em `original` (só em memória, para as comparações) e grava nos brutos a versão limpa;
+// `gravar` transforma a saída original antes de limpar (por exemplo, para tirar os nomes de outros bancos da conta).
+function wr(args, { alvo = true, persist = false, cwd = PROJ, config = true, rotulo = args.slice(0, 3).join('-'), gravar = (x) => x } = {}) {
   const extra = [];
   if (config) extra.push('--config', CONFIG);
   if (alvo) extra.push(REMOTO ? '--remote' : '--local');
@@ -79,14 +87,19 @@ function wr(args, { alvo = true, persist = false, cwd = PROJ, config = true, rot
   const t0 = Date.now();
   const r = spawnSync(process.execPath, [WRANGLER, ...args, ...extra], { cwd, env: AMBIENTE, encoding: 'utf8', timeout: 1800000, maxBuffer: 256 * 1024 * 1024 });
   const ms = Date.now() - t0;
-  const saida = limpar(r.stdout || ''); const erro = limpar(r.stderr || '');
+  const original = r.stdout || ''; const erroOriginal = r.stderr || '';
   const bruto = `${String(++chamada).padStart(3, '0')}-${NUMERO[etapa]}-${rotulo.replace(/[^a-z0-9-]+/gi, '-')}`;
-  writeFileSync(join(BRUTOS, `${bruto}.stdout.txt`), saida); writeFileSync(join(BRUTOS, `${bruto}.stderr.txt`), erro);
-  const { mensagens, avisos_runtime } = separar(erro);
-  return { status: r.status, ms, saida, erros: mensagens.slice(0, 12), avisos_runtime, ...(r.status ? erroSql(mensagens) : {}), bruto, comando: limpar(['wrangler', ...args, ...extra].join(' ')) };
+  const regravar = () => { writeFileSync(join(BRUTOS, `${bruto}.stdout.txt`), limpar(gravar(original))); writeFileSync(join(BRUTOS, `${bruto}.stderr.txt`), limpar(erroOriginal)); };
+  regravar();
+  const saida = limpar(original);
+  const { mensagens, avisos_runtime } = separar(limpar(erroOriginal));
+  const res = { status: r.status, ms, saida, erros: mensagens.slice(0, 12), avisos_runtime, ...(r.status ? erroSql(mensagens) : {}), bruto, comando: limpar(['wrangler', ...args, ...extra].join(' ')) };
+  Object.defineProperty(res, 'original', { value: original, enumerable: false }); // nunca entra num JSON emitido
+  Object.defineProperty(res, 'regravar', { value: regravar, enumerable: false });
+  return res;
 }
 const resumoWr = ({ saida, ...r }) => r;
-const jsonDe = (texto) => { const i = texto.search(/[[{]/); if (i < 0) return null; try { return JSON.parse(texto.slice(i)); } catch { return null; } };
+const jsonDe = (texto) => { const i = String(texto ?? '').search(/[[{]/); if (i < 0) return null; try { return JSON.parse(texto.slice(i)); } catch { return null; } };
 const tabelaDeStatus = (saida) => Object.fromEntries([...saida.matchAll(/│ ([0-9]{4}_[a-z0-9_]+\.sql)\s*│ (\S+)\s*│/g)].map((m) => [m[1], m[2] === '✅' ? 'aplicada' : m[2] === '❌' ? 'falhou' : 'pendente']));
 function aplicar() {
   const r = wr(['d1', 'migrations', 'apply', P.nome], { persist: true });
@@ -97,7 +110,66 @@ function listar() {
   return { status: r.status, pendentes: [...r.saida.matchAll(/│ ([0-9]{4}_[a-z0-9_]+\.sql)\s*│/g)].map((m) => m[1]), nada_a_aplicar: /No migrations to apply/.test(r.saida), bruto: r.bruto, ...(r.status ? { erro_sql: r.erro_sql } : {}) };
 }
 function executarArquivo(arquivo) { const r = wr(['d1', 'execute', P.nome, '--file', arquivo, '--yes'], { persist: true }); return { ...resumoWr(r), sucesso: /executed successfully|Executed \d+ (queries|commands)/i.test(r.saida) }; }
-function executarComando(sql, rotulo) { const r = wr(['d1', 'execute', P.nome, '--command', sql, '--json', '--yes'], { persist: true, rotulo }); return { ...resumoWr(r), json: jsonDe(r.saida) }; }
+function executarComando(sql, rotulo) { const r = wr(['d1', 'execute', P.nome, '--command', sql, '--json', '--yes'], { persist: true, rotulo }); return { ...resumoWr(r), json: jsonDe(r.original) }; }
+
+// ---- Identidade da conta e do banco (só no remoto), sempre pela saída original ----
+// Qualquer falha de comando, saída ausente ou JSON inválido é falha da verificação: devolve { ok: false, motivo }.
+// Os brutos gravados não levam os nomes de outras contas nem de outros bancos da conta.
+function lerConta() {
+  const gravar = (t) => { const j = jsonDe(t); if (!j || !Array.isArray(j.accounts)) return t; return JSON.stringify({ ...j, accounts: j.accounts.map((a) => (a.id === P.conta_esperada ? a : { ...a, name: '<outra conta>' })) }, null, 2); };
+  const r = wr(['whoami', '--json'], { alvo: false, config: false, cwd: T, gravar });
+  if (r.status !== 0) return { ok: false, motivo: `wrangler whoami falhou (código ${r.status})`, bruto: r.bruto };
+  const j = jsonDe(r.original);
+  if (!j || !Array.isArray(j.accounts)) return { ok: false, motivo: 'wrangler whoami sem JSON válido com a lista de contas', bruto: r.bruto };
+  const contas = j.accounts.filter((a) => a && typeof a.id === 'string').map((a) => ({ id: a.id, nome: a.name ?? null }));
+  const certa = contas.find((a) => a.id === P.conta_esperada);
+  const ambiente = { CLOUDFLARE_ACCOUNT_ID_definida: !!process.env.CLOUDFLARE_ACCOUNT_ID, igual_a_esperada: process.env.CLOUDFLARE_ACCOUNT_ID === P.conta_esperada, CLOUDFLARE_API_TOKEN_definido: !!process.env.CLOUDFLARE_API_TOKEN };
+  const base = { contas: contas.length, conta_esperada_visivel: !!certa, nome_da_conta: certa?.nome ?? null, ambiente, bruto: r.bruto, contas_no_console: contas };
+  if (!P.conta_esperada) return { ok: false, motivo: 'falta a conta esperada (-ContaEsperada)', ...base };
+  if (!certa) return { ok: false, motivo: 'a conta esperada não aparece no wrangler whoami', ...base };
+  if (contas.length > 1 && !ambiente.igual_a_esperada) return { ok: false, motivo: 'mais de uma conta visível e CLOUDFLARE_ACCOUNT_ID não fixa a esperada', ...base };
+  if (process.env.CLOUDFLARE_ACCOUNT_ID && !ambiente.igual_a_esperada) return { ok: false, motivo: 'CLOUDFLARE_ACCOUNT_ID diferente da conta esperada', ...base };
+  return { ok: true, ...base };
+}
+function listarBancos(rotulo = 'd1-list') {
+  const gravar = (t) => { const j = jsonDe(t); if (!Array.isArray(j)) return t; return JSON.stringify(j.map((b) => (b?.uuid === P.id || b?.name === P.nome ? b : { ...b, name: '<outro banco>', uuid: '<outro banco>' })), null, 2); };
+  const r = wr(['d1', 'list', '--json'], { alvo: false, config: false, cwd: T, rotulo, gravar });
+  if (r.status !== 0) return { ok: false, motivo: `wrangler d1 list falhou (código ${r.status})`, bruto: r.bruto };
+  const j = jsonDe(r.original);
+  if (!Array.isArray(j) || !j.every((b) => b && typeof b.uuid === 'string' && typeof b.name === 'string')) return { ok: false, motivo: 'wrangler d1 list sem JSON válido (lista de bancos com uuid e name)', bruto: r.bruto };
+  return { ok: true, bancos: j, bruto: r.bruto };
+}
+function infoBanco() {
+  const r = wr(['d1', 'info', P.nome, '--json'], { alvo: false, config: false, cwd: T });
+  if (r.status !== 0) return { ok: false, motivo: `wrangler d1 info falhou (código ${r.status})`, bruto: r.bruto };
+  const j = jsonDe(r.original);
+  if (!j || typeof j !== 'object' || Array.isArray(j) || typeof j.uuid !== 'string') return { ok: false, motivo: 'wrangler d1 info sem JSON válido com o uuid', bruto: r.bruto };
+  return { ok: true, info: j, bruto: r.bruto };
+}
+// Antes de escrever, restaurar ou excluir: a conta e o banco desta execução têm de ser os mesmos confirmados na
+// criação (P.alvo), e a Cloudflare tem de confirmar agora a conta, o nome e o UUID. Vale também na retomada por -Etapas.
+function confirmarAlvo(antes_de) {
+  if (!REMOTO) {
+    if (P.id !== ID_LOCAL || P.alvo?.id !== ID_LOCAL || P.alvo?.nome !== P.nome) parar('o banco local da prova não confere com o criado (rode a etapa criar)', { antes_de });
+    emitir({ passo: 'alvo-confirmado', modo: 'local', antes_de, conta: null, nome: true, uuid: true, observacao: 'modo local: sem conta; o ID é o fictício da prova' });
+    return;
+  }
+  const falha = (motivo, extra = {}) => parar(`alvo não confirmado antes de ${antes_de}: ${motivo}. Nada foi feito nesta operação.`, { antes_de, ...extra });
+  if (!P.alvo || !P.alvo.conta || !P.alvo.nome || !P.alvo.id) falha('a prova não tem o alvo confirmado na criação (rode preflight e criar)');
+  if (P.alvo.conta !== P.conta_esperada) falha('a -ContaEsperada desta execução é diferente da conta em que o banco foi criado');
+  if (P.alvo.nome !== P.nome) falha('o -NomeBanco desta execução é diferente do banco criado');
+  if (P.alvo.id !== P.id) falha('o ID desta execução é diferente do banco criado');
+  const c = lerConta(); if (!c.ok) falha(c.motivo, { bruto: c.bruto });
+  const l = listarBancos(); if (!l.ok) falha(l.motivo, { bruto: l.bruto });
+  const comNome = l.bancos.filter((b) => b.name === P.nome); const comId = l.bancos.filter((b) => b.uuid === P.id);
+  if (comNome.length !== 1) falha(`${comNome.length} bancos com o nome da prova na conta`, { bruto: l.bruto });
+  if (comNome[0].uuid !== P.id) falha('há um banco com o nome da prova, mas com outro UUID', { bruto: l.bruto });
+  if (comId.length !== 1 || comId[0].name !== P.nome) falha('o UUID da prova não corresponde a um banco com o nome da prova', { bruto: l.bruto });
+  const i = infoBanco(); if (!i.ok) falha(i.motivo, { bruto: i.bruto });
+  if (i.info.uuid !== P.id) falha('o d1 info devolveu outro UUID', { bruto: i.bruto });
+  if (i.info.name !== undefined && i.info.name !== P.nome) falha('o d1 info devolveu outro nome', { bruto: i.bruto });
+  emitir({ passo: 'alvo-confirmado', modo: 'remoto', antes_de, conta: true, nome: true, uuid: true, brutos: [c.bruto, l.bruto, i.bruto] });
+}
 
 // Retrato pela exportação: `wrangler d1 export` e a carga do arquivo num SQLite em memória (node:sqlite).
 // Daqui vêm o integrity_check e o foreign_key_check da cópia, que o binding não dá (integrity_check é
@@ -130,8 +202,13 @@ function escreverConfiguracao() {
   writeFileSync(CONFIG, JSON.stringify({ name: 'gradip-ensaio-p1-prova', compatibility_date: '2026-11-13',
     d1_databases: [{ binding: 'DB', database_name: P.nome, database_id: P.id, migrations_dir: 'palco', ...(REMOTO ? { remote: true } : {}) }] }, null, 2) + '\n');
 }
+// Controles com o Wrangler falso (controle_remoto.mjs): a instalação falsa tem "ensaio_falso": true no package.json
+// do wrangler, o que uma instalação do npm nunca tem. Só nesse caso, um script com o mesmo nome em <ferramentas>/falsos
+// substitui o do roteiro (o selo, que usa o binding). As saídas registram se o Wrangler era o falso, e a matriz recusa.
+const FALSO = (() => { try { return JSON.parse(readFileSync(join(F, 'node_modules', 'wrangler', 'package.json'), 'utf8')).ensaio_falso === true; } catch { return false; } })();
+const roteiro = (script) => { const f = join(F, 'falsos', basename(script)); return FALSO && existsSync(f) ? f : script; };
 const node = (script, args, env = {}) => {
-  const r = spawnSync(process.execPath, ['--no-warnings', script, ...args], { cwd: T, env: { ...AMBIENTE, ...env }, encoding: 'utf8', timeout: 3600000, maxBuffer: 256 * 1024 * 1024 });
+  const r = spawnSync(process.execPath, ['--no-warnings', roteiro(script), ...args], { cwd: T, env: { ...AMBIENTE, ...env }, encoding: 'utf8', timeout: 3600000, maxBuffer: 256 * 1024 * 1024 });
   return { status: r.status, stdout: limpar(r.stdout || ''), stderr: limpar(r.stderr || '') };
 };
 const linhasJson = (t) => t.trim().split('\n').filter((l) => l.startsWith('{')).map((l) => JSON.parse(l));
@@ -200,7 +277,7 @@ const etapas = {
     if (gerar.status !== 0) parar('gerar.mjs falhou', { erro: gerar.stderr.slice(0, 400) });
     const npm = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['--version'], { encoding: 'utf8', shell: process.platform === 'win32' }).stdout?.trim() || null;
     emitir({ passo: 'versoes', modo: P.modo, node: process.version, npm, wrangler: versaoDe('wrangler'), miniflare: versaoDe('miniflare'), workerd: versaoDe('workerd'),
-      plataforma: `${process.platform}-${process.arch}`, sha_partida: SHA_PARTIDA, head_do_roteiro: head, docs_banco_sem_mudanca_local: sujo === '' });
+      plataforma: `${process.platform}-${process.arch}`, wrangler_falso: FALSO, sha_partida: SHA_PARTIDA, head_do_roteiro: head, docs_banco_sem_mudanca_local: sujo === '' });
     emitir({ passo: 'insumos', montar_lib: JSON.parse(montar.stdout), gerar: JSON.parse(gerar.stdout), forma_pedida: P.forma,
       migrations_A: readdirSync(join(GERADOS, 'A')).length, migrations_B: readdirSync(join(GERADOS, 'B')).length, dados_ensaio_sha256: sha(readFileSync(join(GERADOS, 'dados_ensaio.sql'))) });
   },
@@ -208,65 +285,68 @@ const etapas = {
   // Identidade da conta e banco proposto. Nada é criado nem alterado.
   async preflight() {
     const v = spawnSync(process.execPath, [WRANGLER, '--version'], { env: AMBIENTE, encoding: 'utf8' });
-    const versao = (v.stdout.match(/\d+\.\d+\.\d+/) || [])[0];
-    if (versao !== WRANGLER_VERSAO) parar(`wrangler ${versao}; esperado ${WRANGLER_VERSAO}`);
+    const versao = ((v.stdout || '').match(/\d+\.\d+\.\d+/) || [])[0];
+    if (v.status !== 0 || versao !== WRANGLER_VERSAO) parar(`wrangler ${versao ?? '(sem versão)'}; esperado ${WRANGLER_VERSAO}`);
     if (!REMOTO) {
-      emitir({ passo: 'conta', modo: 'local', observacao: 'modo local: sem conta, sem token; o banco é o D1 local do Wrangler, com ID fictício', banco: { nome: P.nome, id: ID_LOCAL } });
+      emitir({ passo: 'conta', modo: 'local', wrangler_falso: FALSO, observacao: 'modo local: sem conta, sem token; o banco é o D1 local do Wrangler, com ID fictício', banco: { nome: P.nome, id: ID_LOCAL } });
       return;
     }
-    if (!P.conta_esperada) parar('falta a conta esperada (-ContaEsperada)');
-    const quem = wr(['whoami', '--json'], { alvo: false, config: false, cwd: T });
-    const j = jsonDe(quem.saida) || {};
-    const contas = (j.accounts || []).map((a) => ({ id: a.id, nome: a.name }));
-    const certa = contas.find((a) => a.id === P.conta_esperada);
-    avisar(`Contas visíveis: ${contas.map((a) => `${a.nome} (${a.id})`).join('; ') || 'nenhuma'}`);
-    const ambiente = { CLOUDFLARE_ACCOUNT_ID_definida: !!process.env.CLOUDFLARE_ACCOUNT_ID, igual_a_esperada: process.env.CLOUDFLARE_ACCOUNT_ID === P.conta_esperada, CLOUDFLARE_API_TOKEN_definido: !!process.env.CLOUDFLARE_API_TOKEN };
-    emitir({ passo: 'conta', modo: 'remoto', status: quem.status, autenticado: quem.status === 0 && contas.length > 0, contas: contas.length, conta_esperada_visivel: !!certa,
-      nome_da_conta: certa?.nome ?? null, ambiente, bruto: quem.bruto });
-    if (!certa) parar('a conta esperada não aparece no wrangler whoami');
-    if (contas.length > 1 && !ambiente.igual_a_esperada) parar('mais de uma conta visível e CLOUDFLARE_ACCOUNT_ID não fixa a esperada');
-    if (process.env.CLOUDFLARE_ACCOUNT_ID && !ambiente.igual_a_esperada) parar('CLOUDFLARE_ACCOUNT_ID diferente da conta esperada');
-    const lista = wr(['d1', 'list', '--json'], { alvo: false, config: false, cwd: T });
-    const bancos = jsonDe(lista.saida) || [];
-    const mesmo = bancos.find((b) => b.name === P.nome);
-    emitir({ passo: 'banco-proposto', nome: P.nome, bancos_na_conta: bancos.length, ja_existe: !!mesmo, id_informado: !!P.id, id_confere: mesmo && P.id ? mesmo.uuid === P.id : null, bruto: lista.bruto });
-    if (mesmo && !P.id) parar('já existe um banco com o nome proposto; informe -IdBanco para usá-lo ou escolha outro -NomeBanco');
-    if (P.id && (!mesmo || mesmo.uuid !== P.id)) parar('o -IdBanco informado não corresponde ao banco com esse nome');
+    const c = lerConta();
+    avisar(`Contas visíveis: ${(c.contas_no_console || []).map((a) => `${a.nome} (${a.id})`).join('; ') || 'nenhuma'}`);
+    emitir({ passo: 'conta', modo: 'remoto', wrangler_falso: FALSO, verificada: c.ok, autenticado: (c.contas ?? 0) > 0, contas: c.contas ?? 0, conta_esperada_visivel: !!c.conta_esperada_visivel, nome_da_conta: c.nome_da_conta ?? null, ambiente: c.ambiente ?? null, bruto: c.bruto, ...(c.ok ? {} : { motivo: c.motivo }) });
+    if (!c.ok) parar(c.motivo, { bruto: c.bruto });
+    const l = listarBancos();
+    if (!l.ok) parar(l.motivo, { bruto: l.bruto });
+    const comNome = l.bancos.filter((x) => x.name === P.nome); const comId = P.id ? l.bancos.filter((x) => x.uuid === P.id) : [];
+    emitir({ passo: 'banco-proposto', nome: P.nome, lista_valida: true, bancos_na_conta: l.bancos.length, ja_existe: comNome.length > 0, id_informado: !!P.id, id_confere: P.id ? comNome.length === 1 && comNome[0].uuid === P.id && comId.length === 1 : null, bruto: l.bruto });
+    if (comNome.length > 1) parar('mais de um banco com o nome proposto');
+    if (comNome.length && !P.id) parar('já existe um banco com o nome proposto; informe -IdBanco para usá-lo ou escolha outro -NomeBanco');
+    if (P.id && (comNome.length !== 1 || comNome[0].uuid !== P.id || comId.length !== 1)) parar('o -IdBanco informado não corresponde ao banco com esse nome');
   },
 
-  // Cria o D1 descartável (ou confere o informado) e grava a configuração do projeto de ensaio.
+  // Cria o D1 descartável (ou confere o informado), grava a configuração do projeto de ensaio e fixa o alvo da prova
+  // (conta, nome e UUID confirmados), que as etapas seguintes reconfirmam antes de escrever, restaurar ou excluir.
   async criar() {
     if (!REMOTO) {
-      P.id = ID_LOCAL; gravarProva(); escreverConfiguracao();
+      P.id = ID_LOCAL; P.alvo = { conta: null, nome: P.nome, id: ID_LOCAL }; gravarProva(); escreverConfiguracao();
       const r = executarComando('SELECT 1 AS um', 'criar-local');
       emitir({ passo: 'banco', modo: 'local', criado: r.status === 0, nome: P.nome, id: ID_LOCAL, comando: r.comando });
       if (r.status !== 0) parar('não consegui iniciar o D1 local', { erro_sql: r.erro_sql });
       return;
     }
+    const c = lerConta(); if (!c.ok) parar(`conta não confirmada antes de criar: ${c.motivo}`, { bruto: c.bruto });
     let criado = false; let saidaCriar = null;
     if (!P.id) {
+      const l = listarBancos(); if (!l.ok) parar(`${l.motivo}; nada foi criado`, { bruto: l.bruto });
+      if (l.bancos.some((x) => x.name === P.nome)) parar('já existe um banco com o nome proposto; nada foi criado');
       const pasta = join(T, 'criar'); mkdirSync(pasta, { recursive: true }); // sem wrangler.jsonc: o create não oferece mudar configuração
       const args = ['d1', 'create', P.nome, ...(P.localizacao ? ['--location', P.localizacao] : [])];
-      const r = spawnSync(process.execPath, [WRANGLER, ...args], { cwd: pasta, env: AMBIENTE, encoding: 'utf8', timeout: 600000 });
-      const bruto = `${String(++chamada).padStart(3, '0')}-02-d1-create`;
-      writeFileSync(join(BRUTOS, `${bruto}.stdout.txt`), limpar(r.stdout || '')); writeFileSync(join(BRUTOS, `${bruto}.stderr.txt`), limpar(r.stderr || ''));
-      const id = (r.stdout.match(/"database_id":\s*"([0-9a-f-]{36})"/) || r.stdout.match(/database_id\s*=\s*"([0-9a-f-]{36})"/) || [])[1];
-      saidaCriar = { status: r.status, bruto, ...(r.status ? erroSql(separar(limpar(r.stderr || '')).mensagens) : {}) };
+      const r = wr(args, { alvo: false, config: false, cwd: pasta, rotulo: 'd1-create' });
+      // O UUID sai da saída original; os brutos são regravados depois, já com o UUID na lista do que se oculta.
+      const id = (r.original.match(/"database_id":\s*"([0-9a-f-]{36})"/) || r.original.match(/database_id\s*=\s*"([0-9a-f-]{36})"/) || [])[1];
+      if (id) { P.id = id; r.regravar(); }
+      saidaCriar = { status: r.status, bruto: r.bruto, id_lido: !!id, ...(r.status ? { erro_sql: r.erro_sql, erro_wrangler: r.erro_wrangler } : {}) };
       if (r.status !== 0 || !id) parar('d1 create falhou ou não devolveu o ID', saidaCriar);
-      P.id = id; criado = true; gravarProva();
+      criado = true; gravarProva();
       avisar(`Banco criado: ${P.nome} (${P.id})`);
     }
     escreverConfiguracao();
-    const info = wr(['d1', 'info', P.nome, '--json'], { alvo: false });
-    const j = jsonDe(info.saida) || {};
-    emitir({ passo: 'banco', modo: 'remoto', criado, criar: saidaCriar, nome: P.nome, id_confere: j.uuid === P.id,
-      info: { versao: j.version ?? null, tabelas: j.num_tables ?? null, tamanho: j.database_size ?? j.file_size ?? null, regiao: j.running_in_region ?? j.created_in_region ?? null, lido: Object.keys(j) }, bruto: info.bruto });
-    if (j.uuid !== P.id) parar('d1 info não confirma o ID do banco');
+    const l = listarBancos(); if (!l.ok) parar(l.motivo, { bruto: l.bruto });
+    const comNome = l.bancos.filter((x) => x.name === P.nome);
+    if (comNome.length !== 1 || comNome[0].uuid !== P.id) parar('o d1 list não confirma um só banco com o nome e o UUID da prova', { bruto: l.bruto });
+    const i = infoBanco(); if (!i.ok) parar(i.motivo, { bruto: i.bruto });
+    const j = i.info;
+    emitir({ passo: 'banco', modo: 'remoto', criado, criar: saidaCriar, nome: P.nome, id_confere: j.uuid === P.id, nome_confere: j.name === undefined || j.name === P.nome, lista_confere: true,
+      info: { versao: j.version ?? null, tabelas: j.num_tables ?? null, tamanho: j.database_size ?? j.file_size ?? null, regiao: j.running_in_region ?? j.created_in_region ?? null, lido: Object.keys(j) }, bruto: i.bruto });
+    if (j.uuid !== P.id || (j.name !== undefined && j.name !== P.nome)) parar('d1 info não confirma o nome e o ID do banco');
+    P.alvo = { conta: P.conta_esperada, nome: P.nome, id: P.id, confirmado_em: new Date().toISOString() }; gravarProva();
+    emitir({ passo: 'alvo-fixado', conta: true, nome: true, uuid: true });
   },
 
   // CL-2 e H-P1-03 na rota remota: a forma pedida (A, como está; ou B, reposicionada), pelo migrations apply.
   async migracoes() {
     escreverConfiguracao();
+    confirmarAlvo('aplicar as migrations');
     const forma = P.forma || 'A';
     for (const n of readdirSync(PALCO)) rmSync(join(PALCO, n));
     for (const n of readdirSync(join(GERADOS, forma))) cpSync(join(GERADOS, forma, n), join(PALCO, n));
@@ -294,6 +374,7 @@ const etapas = {
   // o registro da recusa e do conflito no próprio batch e o relógio. Termina com o banco como as migrations o deixaram.
   async binding() {
     escreverConfiguracao();
+    confirmarAlvo('abrir a sessão pelo binding');
     const unico = REMOTO ? 'remoto' : join(ESTADO, 'v3');
     const env = { ENSAIO_BANCO_UNICO: unico, ...(REMOTO ? { ENSAIO_D1_REMOTO: '1' } : {}) };
     const foto = join(T, 'foto-migrations.json');
@@ -322,6 +403,7 @@ const etapas = {
   // G-D1-02, H-P1-05, H-P1-06 e a ordem de aplicação: os mesmos passos 3 a 5 do ensaio local, no banco da prova.
   async controles() {
     escreverConfiguracao();
+    confirmarAlvo('rodar os controles');
     const r0e = exigirExport('antes-da-carga');
     const carga = executarArquivo(join(GERADOS, 'dados_ensaio.sql'));
     const r0 = exigirExport('com-dados').retrato;
@@ -382,6 +464,7 @@ const etapas = {
   // processo, não CPU de Worker (a CPU fica para a etapa opcional "worker").
   async medicoes() {
     escreverConfiguracao();
+    confirmarAlvo('rodar as medições');
     const r = node(join(AQUI, 'medicoes.mjs'), [LIB, F, CONFIG, REMOTO ? 'remoto' : join(ESTADO, 'v3'), String(P.repeticoes || 20)], REMOTO ? { ENSAIO_D1_REMOTO: '1' } : {});
     writeFileSync(join(BRUTOS, `${NUMERO[etapa]}-medicoes.stderr.txt`), r.stderr);
     if (r.status !== 0) parar('medicoes.mjs falhou', { erro: separar(r.stderr).mensagens.slice(-6) });
@@ -403,6 +486,7 @@ const etapas = {
   // conferências na cópia exportada (integrity_check, foreign_key_check) e do selo de ensaio.
   async recuperacao() {
     escreverConfiguracao();
+    confirmarAlvo('selar e exportar o ponto');
     const selo = (acao) => node(join(AQUI, 'selo.mjs'), [acao, F, CONFIG, REMOTO ? 'remoto' : join(ESTADO, 'v3')], REMOTO ? { ENSAIO_D1_REMOTO: '1' } : {});
     const s1 = selo('selar'); if (s1.status !== 0) parar('selo.mjs selar falhou', { erro: s1.stderr.slice(-400) });
     const selado = JSON.parse(s1.stdout.trim().split('\n').at(-1));
@@ -416,36 +500,52 @@ const etapas = {
       emitir({ passo: 'copia-exportada', retrato: resumo(ponto.retrato), exportacao: ponto.exportacao });
       return;
     }
-    // Remoto: bookmark do ponto escolhido, uma mudança depois dele, restauração ao ponto e conferências.
+    // Remoto: bookmark do ponto escolhido; uma mudança de controle depois dele, confirmada por consulta; nova
+    // confirmação do alvo; restauração ao ponto; e conferências. Sem a mudança confirmada, nada é restaurado.
     const info1 = wr(['d1', 'time-travel', 'info', P.nome, '--json'], { alvo: false });
-    const bm1 = lerBookmark(info1.saida);
-    if (!bm1) parar('time-travel info não devolveu o bookmark', { bruto: info1.bruto });
+    const bm1 = info1.status === 0 ? lerBookmark(info1.original) : null;
+    if (!bm1) parar('time-travel info falhou ou não devolveu o bookmark; nada foi restaurado', { status: info1.status, bruto: info1.bruto });
     const mudanca = executarComando("CREATE TABLE ens_depois_do_ponto (id INTEGER NOT NULL PRIMARY KEY); INSERT INTO ens_depois_do_ponto (id) VALUES (1)", 'mudanca-depois-do-ponto');
+    const verif = executarComando('SELECT count(*) AS n FROM ens_depois_do_ponto', 'mudanca-conferida');
+    const linhas = Array.isArray(verif.json) ? verif.json.at(-1)?.results?.[0]?.n ?? null : null;
+    const controle = { status: mudanca.status, bruto: mudanca.bruto, ...(mudanca.status ? { erro_sql: mudanca.erro_sql } : {}), conferencia: { status: verif.status, bruto: verif.bruto, linhas }, presente_antes_de_restaurar: mudanca.status === 0 && verif.status === 0 && linhas === 1 };
+    emitir({ passo: 'mudanca-de-controle', bookmark_do_ponto: bm1, ...controle });
+    if (!controle.presente_antes_de_restaurar) parar('a mudança de controle depois do ponto não foi feita ou não foi confirmada; nada foi restaurado', { mudanca: controle });
+    confirmarAlvo('restaurar pelo Time Travel');
     const r = wr(['d1', 'time-travel', 'restore', P.nome, '--bookmark', bm1, '--json'], { alvo: false });
-    const lido = lerRestauracao(r.saida); const desfazer = lido.desfazer;
+    const lido = lerRestauracao(r.original); const desfazer = lido.desfazer;
+    if (r.status !== 0) parar('time-travel restore falhou', { status: r.status, bruto: r.bruto, erro_wrangler: r.erro_wrangler });
     const depois = exigirExport('depois-da-restauracao');
     const conf = selo('conferir');
-    emitir({ passo: 'time-travel', modo: 'remoto', bookmark_do_ponto: bm1, mudanca_depois_do_ponto: { status: mudanca.status }, restaurar: { status: r.status, ms: r.ms, bruto: r.bruto, restaurado_para_o_ponto: lido.restaurado_para === bm1, formato: lido.formato },
+    emitir({ passo: 'time-travel', modo: 'remoto', bookmark_do_ponto: bm1, mudanca_de_controle: { status: controle.status, presente_antes_de_restaurar: controle.presente_antes_de_restaurar, linhas_antes: linhas },
+      restaurar: { status: r.status, ms: r.ms, bruto: r.bruto, restaurado_para_o_ponto: lido.restaurado_para === bm1, formato: lido.formato },
       bookmark_de_desfazer: desfazer, igual_ao_ponto: comparar(ponto.retrato, depois.retrato), sem_a_mudanca: !('table:ens_depois_do_ponto' in depois.retrato.esquema),
       copia_exportada: { integrity_check: depois.retrato.integrity_check, foreign_key_check: depois.retrato.foreign_key_check }, exportacao: depois.exportacao,
-      selo: JSON.parse(conf.stdout.trim().split('\n').at(-1) || '{}') });
+      selo: jsonDe(conf.stdout.trim().split('\n').at(-1)) ?? { ok: false, erro: 'selo.mjs conferir sem saída' } });
   },
 
-  // Encerramento: excluir o D1 descartável (separado da prova) e conferir que ele não aparece mais.
+  // Encerramento: excluir o D1 descartável (separado da prova) e conferir que ele não aparece mais. Só passa com o
+  // alvo reconfirmado, a exclusão com código 0 e uma nova listagem válida sem o banco.
   async limpeza() {
+    confirmarAlvo('excluir o banco');
     if (!REMOTO) {
       rmSync(join(PROJ, '.wrangler'), { recursive: true, force: true });
       emitir({ passo: 'limpeza', modo: 'local', apagado: !existsSync(join(PROJ, '.wrangler')), observacao: 'modo local: apaga a pasta de estado do D1 local' });
       return;
     }
-    const r = wr(['d1', 'delete', P.nome, '--skip-confirmation'], { alvo: false });
-    const lista = wr(['d1', 'list', '--json'], { alvo: false, config: false, cwd: T });
-    const bancos = jsonDe(lista.saida) || [];
-    emitir({ passo: 'limpeza', modo: 'remoto', excluir: resumoWr(r), ainda_listado: bancos.some((b) => b.uuid === P.id || b.name === P.nome), bancos_na_conta: bancos.length });
+    const r = wr(['d1', 'delete', P.nome, '--skip-confirmation'], { alvo: false, config: false, cwd: T });
+    const l = listarBancos('d1-list-depois');
+    const ainda = l.ok ? l.bancos.some((b) => b.uuid === P.id || b.name === P.nome) : null;
+    emitir({ passo: 'limpeza', modo: 'remoto', excluir: resumoWr(r), lista_valida: l.ok, ...(l.ok ? {} : { motivo_lista: l.motivo }), ainda_listado: ainda, bancos_na_conta: l.ok ? l.bancos.length : null, bruto_lista: l.bruto });
+    if (r.status !== 0) parar('d1 delete falhou', { status: r.status });
+    if (!l.ok) parar(`a exclusão não foi confirmada: ${l.motivo}`);
+    if (ainda) parar('o banco continua no d1 list depois da exclusão');
+    P.alvo = { ...P.alvo, excluido_em: new Date().toISOString() }; gravarProva();
   },
 
   // Opcional, com autorização própria: Worker temporário para a CPU (RI-17) e a hora do Worker na Cloudflare.
   async worker() {
+    confirmarAlvo('publicar o Worker de medição');
     const w = node(join(AQUI, 'worker.mjs'), [F, CONFIG, REMOTO ? 'remoto' : 'local', LIB, join(T, 'worker')], AMBIENTE);
     writeFileSync(join(BRUTOS, `${NUMERO[etapa]}-worker.stderr.txt`), w.stderr);
     for (const x of linhasJson(w.stdout)) emitir(x);

@@ -166,12 +166,12 @@ foreach ($e in $Etapas) {
     'recuperacao' {
       $acao = 'selar os eventos de ensaio, exportar e conferir a cópia (o Time Travel não existe no modo local)'
       if ($Modo -eq 'Remoto') { $acao = 'selar, marcar o ponto, fazer uma mudança e RESTAURAR o banco ao ponto pelo Time Travel (destrutivo, no próprio banco)' }
-      Confirmar 'recuperação' @("Banco: $NomeBanco", "ID: $id", $acao) "RESTAURAR $NomeBanco $(Prefixo $id)"
+      Confirmar 'recuperação' @("Banco: $NomeBanco", "ID: $id", $acao, 'Antes de restaurar, a etapa confere que a mudança de controle existe e reconfirma a conta, o nome e o UUID; se algo não conferir, ela para sem restaurar.') "RESTAURAR $NomeBanco $(Prefixo $id)"
     }
     'worker' { Confirmar 'publicar o Worker temporário de medição (recurso adicional)' @('Nome aleatório gradip-ensaio-p1-medicao-xxxxxx em workers.dev, ligado só a este D1, com chave aleatória; apagado no fim da etapa.', "Banco: $NomeBanco ($(Prefixo $id)...)") 'WORKER' }
     'limpeza' {
       $o = 'apagar a pasta de estado do D1 local'; if ($Modo -eq 'Remoto') { $o = 'EXCLUIR o D1 descartável (wrangler d1 delete). Copie antes as evidências da pasta de saídas.' }
-      Confirmar 'limpeza' @("Banco: $NomeBanco", "ID: $id", $o) "EXCLUIR $NomeBanco $id"
+      Confirmar 'limpeza' @("Banco: $NomeBanco", "ID: $id", $o, 'Antes de excluir, a etapa reconfirma a conta, o nome e o UUID; depois, exige uma nova listagem válida sem o banco.') "EXCLUIR $NomeBanco $id"
     }
   }
   Escrever ''
