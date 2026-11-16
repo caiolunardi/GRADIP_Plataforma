@@ -1,12 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — roteiro remoto P1 em correção após auditoria (16/11/2026)
+## Banco — Mandato 07 verificado localmente (16/11/2026)
 
-**Provas locais confirmadas.** O PR [#20](https://github.com/caiolunardi/GRADIP_Plataforma/pull/20) em `2655abb` passou 41/41 itens, 10/10 controles e 48/48 itens no roteiro PowerShell. A cópia exportada após a reconstrução de `gh_grupos` voltou ao ponto no D1 local após reordenação. O volume de 756,1 MB em dez anos é preliminar e entra na decisão DP-16. [Rodada 037](rodadas/2026-11-16-037-banco-p1-auditoria-mandato-06-e-correcoes.md)
+**Roteiro do PR #20 em `e330bd6`.** Os controles fictícios passaram 32 de 32, o D1 local deu 41 de 41 e 10 de 10 controles, e o PowerShell 7 em Linux passou as dez etapas, com 55 de 55 itens. A recuperação local voltou ao ponto após reordenação da exportação. [Rodada 039](rodadas/2026-11-16-039-banco-p1-auditoria-mandato-07.md) · [PR #20](https://github.com/caiolunardi/GRADIP_Plataforma/pull/20)
 
-**Correções antes da prova remota.** Comparar conta e UUID antes da ocultação nos logs, reconfirmar o alvo ao retomar etapas destrutivas e exigir os registros essenciais e a alteração de controle do Time Travel na matriz. G0 e autorização específica estão pendentes. A execução remota cabe ao responsável, conforme a D-040. [Mandato 07](rodadas/2026-11-16-037-banco-p1-auditoria-mandato-06-e-correcoes.md#mandato-07--corrigir-o-roteiro-remoto-e-provar-os-controles-localmente) · [D-040](DECISOES.md#d-040--execução-das-migrations-d1-16112026)
+**Ressalva de evidência.** As guardas antes da restauração e da exclusão foram verificadas separadamente. A matriz aceita a recuperação com um dos dois registros de confirmação ausente e aceita registros locais de Time Travel ou limpeza em certos conjuntos remotos simulados. A correção da matriz e a conferência dos registros brutos estão delimitadas na rodada 039. [Rodada 037](rodadas/2026-11-16-037-banco-p1-auditoria-mandato-06-e-correcoes.md)
 
-**Referências anteriores.** P1 local do PR #19 em `e50aa5b` aprovada em auditoria. A P0 em `743a406` permanece base do esquema. ADR-B004 e ADR-B007 seguem propostos até a prova remota. [Rodada 035](rodadas/2026-11-16-035-banco-p1-local-auditoria-e-mandato-06.md) · [Rodada 033](rodadas/2026-11-16-033-banco-p0-encerramento-e-mandato-05.md)
+**Próximo passo.** G0 e autorização do responsável para o D1 descartável e a sessão remota do Wrangler. A execução cabe ao responsável, conforme D-040. A P1 segue aberta, com ADR-B004 e ADR-B007 propostos e a decisão de capacidade DP-16 pendente. [D-040](DECISOES.md#d-040--execução-das-migrations-d1-16112026)
 
 ## Banco — revisão independente do confronto P0 (16/11/2026)
 
