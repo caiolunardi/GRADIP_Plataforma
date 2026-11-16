@@ -6,7 +6,7 @@
 
 **Ressalva de evidência.** As guardas antes da restauração e da exclusão foram verificadas separadamente. A matriz aceita a recuperação com um dos dois registros de confirmação ausente e aceita registros locais de Time Travel ou limpeza em certos conjuntos remotos simulados. A correção da matriz e a conferência dos registros brutos estão delimitadas na rodada 039. [Rodada 037](rodadas/2026-11-16-037-banco-p1-auditoria-mandato-06-e-correcoes.md)
 
-**Prova remota executada, 51 de 53 itens.** O binding completou e devolveu o banco à foto. Os controles confirmaram rollback, e a recuperação pelo Time Travel e pela cópia reimportada conferiu. A matriz apontou dois itens do binding, equivalência dos cenários por `changes()` (G-D1-03 / H-P1-04) e guarda, classificação e recusa no batch (G-D1-01). O diagnóstico segue pelas linhas de `04a-cenarios.jsonl`. O aceite e a limpeza estão pendentes. [Rodada 042](rodadas/2026-11-16-042-banco-p1-resultado-remoto.md)
+**Primeira matriz remota, 51 de 53 itens.** Os controles e a recuperação conferiram. A divergência por `changes()` foi C13g, cuja prova dedicada confirmou sucesso, datas iguais e zero marcas. O instante do D1 ficou 4,2 s depois da janela do executor. C9 passou pelo efeito da recusa. O commit [`6828248`](https://github.com/caiolunardi/GRADIP_Plataforma/commit/6828248735233c107dff93ba45d333bcc582b018) corrige a matriz e a sonda. Reavaliar as saídas remotas salvas antes da limpeza. [Rodada 043](rodadas/2026-11-16-043-banco-p1-reavaliacao-do-relogio.md)
 
 ## Banco — revisão independente do confronto P0 (16/11/2026)
 
