@@ -6,7 +6,7 @@
 
 **Ressalva de evidência.** As guardas antes da restauração e da exclusão foram verificadas separadamente. A matriz aceita a recuperação com um dos dois registros de confirmação ausente e aceita registros locais de Time Travel ou limpeza em certos conjuntos remotos simulados. A correção da matriz e a conferência dos registros brutos estão delimitadas na rodada 039. [Rodada 037](rodadas/2026-11-16-037-banco-p1-auditoria-mandato-06-e-correcoes.md)
 
-**Prova remota iniciada.** O responsável aplicou as 18 migrations da forma A no D1 descartável, com esquema igual ao do ensaio local. O binding parou ao ler uma mensagem de status do Wrangler junto ao JSON da foto. A retomada usa o commit [`4a699d4`](https://github.com/caiolunardi/GRADIP_Plataforma/commit/4a699d47e948b3c88bd511e364241c4c6c129d12) e o mesmo banco, a partir do binding. Ainda faltam os resultados da retomada e da limpeza para o aceite. [Rodada 040](rodadas/2026-11-16-040-banco-p1-retomada-binding-remoto.md)
+**Prova remota iniciada.** As 18 migrations da forma A foram aplicadas no D1 descartável. A correção do JSON permitiu a foto inicial. A etapa parou em C8 com `SQLITE_AUTH` na contagem de tabelas. O commit [`2606eb3`](https://github.com/caiolunardi/GRADIP_Plataforma/commit/2606eb39bf0b27ee679fbea595b6b3529a1ae127) filtra o catálogo e repõe a foto original na retomada após conferir as migrations registradas. Passou 55 de 55 itens locais. A execução remota pelo responsável e a limpeza estão pendentes. [Rodada 041](rodadas/2026-11-16-041-banco-p1-catalogo-d1-retomada.md)
 
 ## Banco — revisão independente do confronto P0 (16/11/2026)
 
