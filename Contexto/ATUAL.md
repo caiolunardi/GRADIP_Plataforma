@@ -1,5 +1,15 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco P1, mandato 07: roteiro remoto corrigido e controles provados no local (16/11/2026, 14h26, São Paulo)
+
+**Entrega:** o mesmo PR [#20](https://github.com/caiolunardi/GRADIP_Plataforma/pull/20), ensaio em rascunho e **sem merge**, na branch `claude/p1-prova-remota`, a partir de `2655abb`. As correções estão em `0341563` e `10d3ab7`; o SHA testado é `10d3ab73b8de68b1a2bff601bfe51409863ab704`. O relatório é a seção 17 de `docs/banco/ensaios/P1_REMOTO.md`, e as evidências estão em `p1-remoto/saidas-teste-local/` e em `p1-remoto/saidas-controle-remoto/`. O registro está na [rodada 038](rodadas/2026-11-16-038-banco-p1-mandato-07-roteiro-remoto-corrigido.md), e o SHA final, na descrição do PR. O mandato é o da rodada 037, na branch `audit/chatgpt-p0-banco-claude-20261115` (`285def6`).
+
+**Resultado:** a correção foi feita sem conta e nada rodou na Cloudflare. A conta, o nome e o UUID passam a ser comparados na saída original do Wrangler, e só o que é gravado sai sem os identificadores. O alvo é reconfirmado antes de escrever, restaurar e excluir, também na retomada. A restauração só roda com a mudança de controle confirmada antes. A limpeza exige a exclusão confirmada e uma nova listagem válida. A matriz agora falha com saída vazia ou registro ausente. Os controles com respostas fictícias do Wrangler deram 32 de 32. O ensaio local deu 41 de 41, com controle 10 de 10, e o roteiro rodou as dez etapas com a matriz em 55 de 55.
+
+**Próximo:** auditoria independente da correção. Depois, o registro do G0 e a autorização própria. Aí o responsável roda o modo remoto (D-040).
+
+
+
 ## Banco P1, mandato 06: roteiro da prova remota preparado e testado no local (16/11/2026, 13h26, São Paulo)
 
 **Entrega:** PR [#20](https://github.com/caiolunardi/GRADIP_Plataforma/pull/20), ensaio em rascunho e **sem merge**, da branch `claude/p1-prova-remota` para a do PR #19 (`claude/p1-ensaio-local-d1`), a partir de `e50aa5b`. Traz o relatório `docs/banco/ensaios/P1_REMOTO.md`, o roteiro PowerShell, as etapas e a matriz em `docs/banco/ensaios/p1-remoto/`, e as correções em `p1-local/` (`4c57bf3687e950a7d57b3826194468a9051241b3`). O registro está na [rodada 036](rodadas/2026-11-16-036-banco-p1-prova-remota-mandato-06.md), e o SHA final, na descrição do PR. O mandato é o da rodada 035, na branch `audit/chatgpt-p0-banco-claude-20261115` (`5186231`).
