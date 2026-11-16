@@ -6,7 +6,7 @@
 
 **Ressalva de evidência.** As guardas antes da restauração e da exclusão foram verificadas separadamente. A matriz aceita a recuperação com um dos dois registros de confirmação ausente e aceita registros locais de Time Travel ou limpeza em certos conjuntos remotos simulados. A correção da matriz e a conferência dos registros brutos estão delimitadas na rodada 039. [Rodada 037](rodadas/2026-11-16-037-banco-p1-auditoria-mandato-06-e-correcoes.md)
 
-**Próximo passo.** Prova remota do P1 liberada para execução pelo responsável no PowerShell, conforme D-040. Usar o roteiro auditado em `e330bd6`, um D1 descartável com dados fictícios e a sessão remota temporária do Wrangler. A coleta das evidências precede a limpeza. A P1 segue aberta, com ADR-B004 e ADR-B007 propostos e a decisão de capacidade DP-16 pendente. [D-040](DECISOES.md#d-040--execução-das-migrations-d1-16112026)
+**Prova remota iniciada.** O responsável aplicou as 18 migrations da forma A no D1 descartável, com esquema igual ao do ensaio local. O binding parou ao ler uma mensagem de status do Wrangler junto ao JSON da foto. A retomada usa o commit [`4a699d4`](https://github.com/caiolunardi/GRADIP_Plataforma/commit/4a699d47e948b3c88bd511e364241c4c6c129d12) e o mesmo banco, a partir do binding. Ainda faltam os resultados da retomada e da limpeza para o aceite. [Rodada 040](rodadas/2026-11-16-040-banco-p1-retomada-binding-remoto.md)
 
 ## Banco — revisão independente do confronto P0 (16/11/2026)
 
