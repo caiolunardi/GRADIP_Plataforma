@@ -1,0 +1,316 @@
+diff -r claude/docs/banco/DICIONARIO_DE_DADOS.md claude-ofi/docs/banco/DICIONARIO_DE_DADOS.md
+28a29
+> | [50_ofi.sql](ddl/proposta/50_ofi.sql) | 0041_ofi_oficios.sql | 6 | 0 | 0 |
+30c31
+< Total: 103 tabelas, 196 índices criados explicitamente, 2 visões e 8 gatilhos.
+---
+> Total: 109 tabelas, 209 índices criados explicitamente, 2 visões e 8 gatilhos.
+75a77,82
+> | ofi (DOMINIO) | ace (NUCLEO) | ofi_escopos_emissao (atribuicao_id) → ace_atribuicoes |
+> | ofi (DOMINIO) | aud (TRANSVERSAL) | ofi_lotes (execucao_id) → aud_eventos; ofi_tramites (execucao_id) → aud_eventos |
+> | ofi (DOMINIO) | doc (TRANSVERSAL) | ofi_oficios (documento_id) → doc_documentos |
+> | ofi (DOMINIO) | ins (NUCLEO) | ofi_contadores (orgao_unidade_id) → ins_unidades; ofi_escopos_emissao (orgao_unidade_id) → ins_unidades; ofi_lotes (orgao_unidade_id) → ins_unidades; ofi_oficios (destino_unidade_id) → ins_unidades |
+> | ofi (DOMINIO) | int (TRANSVERSAL) | ofi_expedicoes (tarefa_id) → int_tarefas |
+> | ofi (DOMINIO) | pes (NUCLEO) | ofi_escopos_emissao (definido_por_pessoa_id) → pes_pessoas; ofi_lotes (emitido_por_pessoa_id) → pes_pessoas; ofi_oficios (destinatario_pessoa_id) → pes_pessoas; ofi_tramites (ator_pessoa_id) → pes_pessoas |
+258c265
+< | Referenciada por | ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (unidade_atendida_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), gh_grupos (departamento_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
+---
+> | Referenciada por | ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (unidade_atendida_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), gh_grupos (departamento_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), ofi_contadores (orgao_unidade_id), ofi_escopos_emissao (orgao_unidade_id), ofi_lotes (orgao_unidade_id), ofi_oficios (destino_unidade_id), pes_vinculos (unidade_id) |
+604c611
+< | Referenciada por | ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (concluida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_emails (pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id) |
+---
+> | Referenciada por | ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (concluida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), ofi_escopos_emissao (definido_por_pessoa_id), ofi_lotes (emitido_por_pessoa_id), ofi_oficios (destinatario_pessoa_id), ofi_tramites (ator_pessoa_id), pes_emails (pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id) |
+1047c1054
+< | Referenciada por | gh_escopos_edicao (atribuicao_id) |
+---
+> | Referenciada por | gh_escopos_edicao (atribuicao_id), ofi_escopos_emissao (atribuicao_id) |
+1216c1223
+< | Referenciada por | aud_ancoras (tarefa_id), int_mensagens (tarefa_id), int_tentativas (tarefa_id) |
+---
+> | Referenciada por | aud_ancoras (tarefa_id), int_mensagens (tarefa_id), int_tentativas (tarefa_id), ofi_expedicoes (tarefa_id) |
+1502c1509
+< | Referenciada por | aud_alteracoes (evento_seq), aud_eventos (causa_execucao_id), aud_selos (evento_seq), dip_encaminhamentos (execucao_id), gh_envios (execucao_id), rc_revisoes (execucao_id), sol_eventos (execucao_id) |
+---
+> | Referenciada por | aud_alteracoes (evento_seq), aud_eventos (causa_execucao_id), aud_selos (evento_seq), dip_encaminhamentos (execucao_id), gh_envios (execucao_id), ofi_lotes (execucao_id), ofi_tramites (execucao_id), rc_revisoes (execucao_id), sol_eventos (execucao_id) |
+1968c1975
+< | Referenciada por | col_documentos (documento_id), dip_analises_historico (documento_id), dip_processo_documentos (documento_id), doc_documentos (substitui_documento_id) |
+---
+> | Referenciada por | col_documentos (documento_id), dip_analises_historico (documento_id), dip_processo_documentos (documento_id), doc_documentos (substitui_documento_id), ofi_oficios (documento_id) |
+5250a5258,5523
+> 
+> ## 50_ofi.sql
+> 
+> Futura migration: `0041_ofi_oficios.sql`. Linhas de referência semeadas: ace_operacoes (2), ace_perfil_operacoes (3), ace_perfis (2), int_tipos_tarefa (1), sis_modulos (1).
+> 
+> ### ofi_contadores
+> 
+> | Atributo | Valor |
+> |---|---|
+> | Domínio | Ofícios (ensaio do confronto) |
+> | Módulo | ofi |
+> | Finalidade | Último número usado por órgão emissor e ano. O número do ofício sai daqui, e não da linha de uma planilha. |
+> | Classe | N0 |
+> | Retenção | Permanente. |
+> | Origem | Aba CONTADORES prevista na ideia do legado. |
+> | Consumidores | Emissão de lote. |
+> | Atualização | Só a emissão de lote, no mesmo batch dos ofícios. |
+> | Exclusão | Nunca. |
+> | Migration | 0041_ofi_oficios.sql (proposta) |
+> | Referenciada por | ofi_oficios (orgao_unidade_id, ano) |
+> 
+> | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+> |---|---|---|---|---|---|---|
+> | `orgao_unidade_id` | TEXT | não |  | PK; FK → ins_unidades.id | N0 | Órgão emissor (CG, SVGRAD e CoC são unidades). |
+> | `ano` | INTEGER | não |  | PK | N0 | Ano da numeração. |
+> | `ultimo_sequencial` | INTEGER | não |  |  | N0 | Último número reservado; nunca diminui. |
+> 
+> **Restrições (CHECK, UNIQUE e chaves compostas):**
+> 
+> - `ano`: `typeof(ano) = 'integer' AND ano BETWEEN 2000 AND 2200`
+> - `ultimo_sequencial`: `typeof(ultimo_sequencial) = 'integer' AND ultimo_sequencial >= 0`
+> - tabela: `PRIMARY KEY (orgao_unidade_id, ano)`
+> 
+> | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+> |---|---|---|---|
+> | (orgao_unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+> 
+> ### ofi_lotes
+> 
+> | Atributo | Valor |
+> |---|---|
+> | Domínio | Ofícios (ensaio do confronto) |
+> | Módulo | ofi |
+> | Finalidade | Emissão de um mesmo ofício para vários destinos: um número e um ofício por destino, ligados pelo lote. |
+> | Classe | N1 |
+> | Retenção | A VALIDAR INSTITUCIONALMENTE. |
+> | Origem | Coluna lote_id prevista na ideia do legado. |
+> | Consumidores | Tela de ofícios, auditoria. |
+> | Atualização | Só inclusão, na emissão. |
+> | Exclusão | Nunca. |
+> | Migration | 0041_ofi_oficios.sql (proposta) |
+> | Referenciada por | ofi_oficios (lote_id) |
+> 
+> | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+> |---|---|---|---|---|---|---|
+> | `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID). |
+> | `orgao_unidade_id` | TEXT | não |  | FK → ins_unidades.id | N0 | Órgão emissor. |
+> | `assunto` | TEXT | não |  |  | N1 | Assunto comum aos ofícios do lote. |
+> | `emitido_em` | TEXT | não |  |  | N1 | Instante da decisão (UTC). |
+> | `emitido_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem emitiu. |
+> | `execucao_id` | TEXT | não |  | FK → aud_eventos.execucao_id; única | N1 | Evento de auditoria da emissão. |
+> 
+> **Restrições (CHECK, UNIQUE e chaves compostas):**
+> 
+> - `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+> - `assunto`: `length(assunto) BETWEEN 3 AND 300`
+> - `emitido_em`: `emitido_em GLOB '????-??-??T??:??:??.???Z'`
+> 
+> | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+> |---|---|---|---|
+> | (execucao_id) | aud_eventos (execucao_id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+> | (emitido_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+> | (orgao_unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+> 
+> | Índice | Único | Colunas | Condição | Motivo |
+> |---|---|---|---|---|
+> | `ofi_lotes_orgao` | não | orgao_unidade_id | — | Chave estrangeira. |
+> | `ofi_lotes_pessoa` | não | emitido_por_pessoa_id | — | Chave estrangeira. |
+> 
+> ### ofi_oficios
+> 
+> | Atributo | Valor |
+> |---|---|
+> | Domínio | Ofícios (ensaio do confronto) |
+> | Módulo | ofi |
+> | Finalidade | Um ofício emitido: número no ano do órgão, número formal, destino, documento (quando houver) e situação. |
+> | Classe | N2 |
+> | Retenção | A VALIDAR INSTITUCIONALMENTE. |
+> | Origem | Aba OFICIOS prevista na ideia do legado. |
+> | Consumidores | Tela de ofícios, busca e alertas. |
+> | Atualização | Emissão (inclusão) e mudança de situação, com versão. |
+> | Exclusão | Nunca; número cancelado fica com o motivo. |
+> | Migration | 0041_ofi_oficios.sql (proposta) |
+> | Referenciada por | ofi_expedicoes (oficio_id), ofi_tramites (oficio_id) |
+> 
+> | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+> |---|---|---|---|---|---|---|
+> | `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID). |
+> | `lote_id` | TEXT | não |  | FK → ofi_lotes.id | N1 | Lote da emissão. |
+> | `orgao_unidade_id` | TEXT | não |  | FK → ofi_contadores.orgao_unidade_id | N0 | Órgão emissor; com o ano, aponta o contador. |
+> | `ano` | INTEGER | não |  | FK → ofi_contadores.ano | N0 | Ano da numeração. |
+> | `sequencial` | INTEGER | não |  |  | N0 | Número no ano, tirado do contador. |
+> | `numero_formal` | TEXT | não |  | única | N0 | Número formal montado pelo serviço. |
+> | `assunto` | TEXT | não |  |  | N1 | Assunto. |
+> | `destino_unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Órgão de destino, quando cadastrado. |
+> | `destinatario_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa destinatária, quando cadastrada. |
+> | `destinatario_email` | TEXT | não |  |  | N2 | Endereço do rascunho. |
+> | `documento_id` | TEXT | sim |  | FK → doc_documentos.id | N1 | Doc ou PDF do ofício; NULL até ser gerado ou anexado. |
+> | `situacao` | TEXT | não |  |  | N1 | Situação prevista na ideia do legado. |
+> | `cancelamento_motivo` | TEXT | sim |  |  | N1 | Motivo do cancelamento. |
+> | `situacao_alterada_em` | TEXT | não |  |  | N1 | Última mudança de situação (UTC). |
+> | `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+> 
+> **Restrições (CHECK, UNIQUE e chaves compostas):**
+> 
+> - `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+> - `sequencial`: `typeof(sequencial) = 'integer' AND sequencial >= 1`
+> - `numero_formal`: `length(numero_formal) BETWEEN 5 AND 60`
+> - `assunto`: `length(assunto) BETWEEN 3 AND 300`
+> - `destinatario_email`: `length(destinatario_email) BETWEEN 6 AND 254 AND destinatario_email = lower(destinatario_email)`
+> - `situacao`: `situacao IN ('RASCUNHO', 'ENVIADO', 'RESPONDIDO', 'CANCELADO')`
+> - `cancelamento_motivo`: `cancelamento_motivo IS NULL OR length(cancelamento_motivo) BETWEEN 5 AND 500`
+> - `situacao_alterada_em`: `situacao_alterada_em GLOB '????-??-??T??:??:??.???Z'`
+> - `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+> - tabela: `FOREIGN KEY (orgao_unidade_id, ano) REFERENCES ofi_contadores (orgao_unidade_id, ano)`
+> - tabela: `CHECK (destino_unidade_id IS NOT NULL OR destinatario_pessoa_id IS NOT NULL)`
+> - tabela: `CHECK ((situacao = 'CANCELADO') = (cancelamento_motivo IS NOT NULL))`
+> 
+> | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+> |---|---|---|---|
+> | (orgao_unidade_id, ano) | ofi_contadores (orgao_unidade_id, ano) | N:1, obrigatória | NO ACTION / NO ACTION |
+> | (documento_id) | doc_documentos (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+> | (destinatario_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+> | (destino_unidade_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+> | (lote_id) | ofi_lotes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+> 
+> | Índice | Único | Colunas | Condição | Motivo |
+> |---|---|---|---|---|
+> | `ofi_oficios_numero` | sim | orgao_unidade_id, ano, sequencial | — | Um número por órgão e ano; chave estrangeira do contador. |
+> | `ofi_oficios_lote` | não | lote_id | — | Chave estrangeira; ofícios do lote. |
+> | `ofi_oficios_destino` | não | destino_unidade_id | destino_unidade_id IS NOT NULL | Chave estrangeira. |
+> | `ofi_oficios_destinatario` | não | destinatario_pessoa_id | destinatario_pessoa_id IS NOT NULL | Chave estrangeira. |
+> | `ofi_oficios_documento` | não | documento_id | documento_id IS NOT NULL | Chave estrangeira. |
+> | `ofi_oficios_situacao` | não | situacao, situacao_alterada_em | — | Alerta de ofício parado em rascunho. |
+> 
+> ### ofi_expedicoes
+> 
+> | Atributo | Valor |
+> |---|---|
+> | Domínio | Ofícios (ensaio do confronto) |
+> | Módulo | ofi |
+> | Finalidade | Pedido de rascunho de e-mail de cada ofício e o desfecho que a fila devolveu. A tarefa fica em int; o significado dela fica aqui. |
+> | Classe | N1 |
+> | Retenção | A mesma do ofício. |
+> | Origem | Coluna rascunho_gmail_id prevista na ideia do legado. |
+> | Consumidores | Tela de ofícios, alertas. |
+> | Atualização | Inclusão na emissão; desfecho pela reação de ofi à conclusão da tarefa, no mesmo batch. |
+> | Exclusão | Nunca. |
+> | Migration | 0041_ofi_oficios.sql (proposta) |
+> | Referenciada por | — |
+> 
+> | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+> |---|---|---|---|---|---|---|
+> | `oficio_id` | TEXT | não |  | PK; FK → ofi_oficios.id; única | N1 | Ofício (um rascunho por ofício). |
+> | `tarefa_id` | TEXT | não |  | FK → int_tarefas.id; única | N1 | Tarefa de criação do rascunho. |
+> | `situacao` | TEXT | não |  |  | N1 | Desfecho visto pelo módulo. |
+> | `gmail_rascunho_id` | TEXT | sim |  |  | N1 | Identificador devolvido pelo Gmail. |
+> | `erro_codigo` | TEXT | sim |  |  | N1 | Erro devolvido, sem dado pessoal. |
+> | `atualizada_em` | TEXT | não |  |  | N1 | Última mudança (UTC). |
+> 
+> **Restrições (CHECK, UNIQUE e chaves compostas):**
+> 
+> - `situacao`: `situacao IN ('PEDIDA', 'RASCUNHO_CRIADO', 'FALHOU')`
+> - `gmail_rascunho_id`: `gmail_rascunho_id IS NULL OR length(gmail_rascunho_id) <= 200`
+> - `erro_codigo`: `erro_codigo IS NULL OR (length(erro_codigo) <= 60 AND erro_codigo NOT GLOB '*[^A-Z0-9_]*')`
+> - `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
+> - tabela: `CHECK ((situacao = 'RASCUNHO_CRIADO') = (gmail_rascunho_id IS NOT NULL))`
+> - tabela: `CHECK ((situacao = 'FALHOU') = (erro_codigo IS NOT NULL))`
+> 
+> | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+> |---|---|---|---|
+> | (tarefa_id) | int_tarefas (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+> | (oficio_id) | ofi_oficios (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+> 
+> ### ofi_tramites
+> 
+> | Atributo | Valor |
+> |---|---|
+> | Domínio | Ofícios (ensaio do confronto) |
+> | Módulo | ofi |
+> | Finalidade | Linha do tempo de cada ofício (emitido, rascunho criado, expedição falhou, enviado, cancelado), ligada ao evento de auditoria. |
+> | Classe | N1 |
+> | Retenção | A mesma do ofício. |
+> | Origem | Aba HISTORICO prevista na ideia do legado. |
+> | Consumidores | Tela de ofícios. |
+> | Atualização | Só inclusão. |
+> | Exclusão | Nunca. |
+> | Migration | 0041_ofi_oficios.sql (proposta) |
+> | Referenciada por | — |
+> 
+> | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+> |---|---|---|---|---|---|---|
+> | `id` | INTEGER | não |  | PK | N1 | Sequencial. |
+> | `oficio_id` | TEXT | não |  | FK → ofi_oficios.id | N1 | Ofício. |
+> | `ocorrido_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+> | `evento` | TEXT | não |  |  | N1 | O que aconteceu. |
+> | `situacao_nova` | TEXT | não |  |  | N1 | Situação depois do trâmite. |
+> | `ator_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem fez; NULL quando foi o adaptador. |
+> | `execucao_id` | TEXT | não |  | FK → aud_eventos.execucao_id | N1 | Evento de auditoria da mesma operação. |
+> 
+> **Restrições (CHECK, UNIQUE e chaves compostas):**
+> 
+> - `ocorrido_em`: `ocorrido_em GLOB '????-??-??T??:??:??.???Z'`
+> - `evento`: `evento IN ('EMITIDO', 'RASCUNHO_CRIADO', 'EXPEDICAO_FALHOU', 'ENVIADO', 'RESPONDIDO', 'CANCELADO')`
+> - `situacao_nova`: `situacao_nova IN ('RASCUNHO', 'ENVIADO', 'RESPONDIDO', 'CANCELADO')`
+> 
+> | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+> |---|---|---|---|
+> | (execucao_id) | aud_eventos (execucao_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+> | (ator_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+> | (oficio_id) | ofi_oficios (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+> 
+> | Índice | Único | Colunas | Condição | Motivo |
+> |---|---|---|---|---|
+> | `ofi_tramites_oficio` | não | oficio_id, ocorrido_em | — | Chave estrangeira; linha do tempo do ofício. |
+> | `ofi_tramites_ator` | não | ator_pessoa_id | ator_pessoa_id IS NOT NULL | Chave estrangeira. |
+> | `ofi_tramites_execucao` | não | execucao_id | — | Chave estrangeira; trâmites de uma execução. |
+> 
+> ### ofi_escopos_emissao
+> 
+> | Atributo | Valor |
+> |---|---|
+> | Domínio | Ofícios (ensaio do confronto) |
+> | Módulo | ofi |
+> | Finalidade | Órgãos emissores pelos quais cada atribuição do perfil ADMINISTRADOR do ofi pode emitir. É a permissão por recurso do módulo, no mesmo padrão de gh_escopos_edicao na grade. |
+> | Classe | N1 |
+> | Retenção | A da atribuição. |
+> | Origem | Novo (ensaio do confronto). |
+> | Consumidores | Autorização da emissão de lote. |
+> | Atualização | Operação de escopo própria do módulo, fora do ensaio. |
+> | Exclusão | Sim, ao tirar o órgão do escopo (fica o evento de auditoria). |
+> | Migration | 0041_ofi_oficios.sql (proposta) |
+> | Referenciada por | — |
+> 
+> | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+> |---|---|---|---|---|---|---|
+> | `atribuicao_id` | TEXT | não |  | PK; FK → ace_atribuicoes.id | N1 | Atribuição do perfil ADMINISTRADOR no ofi. |
+> | `orgao_unidade_id` | TEXT | não |  | PK; FK → ins_unidades.id | N0 | Órgão emissor permitido. |
+> | `definido_em` | TEXT | não |  |  | N1 | Instante (UTC). |
+> | `definido_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem definiu; NULL só na migração. |
+> 
+> **Restrições (CHECK, UNIQUE e chaves compostas):**
+> 
+> - `definido_em`: `definido_em GLOB '????-??-??T??:??:??.???Z'`
+> - tabela: `PRIMARY KEY (atribuicao_id, orgao_unidade_id)`
+> 
+> | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+> |---|---|---|---|
+> | (definido_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+> | (orgao_unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+> | (atribuicao_id) | ace_atribuicoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+> 
+> | Índice | Único | Colunas | Condição | Motivo |
+> |---|---|---|---|---|
+> | `ofi_escopos_emissao_orgao` | não | orgao_unidade_id | — | Chave estrangeira. |
+> | `ofi_escopos_emissao_definido_por` | não | definido_por_pessoa_id | definido_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+Only in claude-ofi/docs/banco/ddl/proposta: 50_ofi.sql
+diff -r claude/docs/banco/diagramas/modulos.md claude-ofi/docs/banco/diagramas/modulos.md
+18a19
+>     ofi
+62a64,68
+>   ofi -->|1| ace
+>   ofi -->|1| doc
+>   ofi -->|4| ins
+>   ofi -->|1| int
+>   ofi -->|4| pes
+Only in claude-ofi/docs/banco/dominios: oficios
