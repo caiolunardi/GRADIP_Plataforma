@@ -186,3 +186,20 @@ O responsável confirmou a divisão de trabalho para as migrations do GRADIP.
 - **Responsável** executa o comando do Wrangler no PowerShell, autenticado na conta institucional. O registro da aplicação vincula o resultado ao ambiente e ao commit das migrations.
 
 A execução segue o plano do banco e a D-015. [Aceite da arquitetura e Mandato 04](rodadas/2026-11-16-031-banco-p0-aceite-e-mandato-04.md)
+
+## D-041 — Aceite do P1 do banco e preparação local do P2 (17/11/2026)
+
+O responsável declarou “Aprovo essas decisões e autorizo a preparação local do P2”. O P1 foi aceito para iniciar o P2 local, após 55 de 55 verificações remotas e confirmação da exclusão do banco descartável. [Evidências](rodadas/2026-11-17-045-banco-p1-encerramento-ensaio-remoto.md)
+
+| Decisão | Encaminhamento aprovado |
+|---|---|
+| ADR-B004 e DN-2/DN-3 | Batch único por alteração, com autorização e pré-condição verificadas no estado da transação e no instante capturado pelo D1. Gravar alteração e auditoria juntas. Registrar recusa e conflito de versão no mesmo batch, com o mesmo instante. |
+| ADR-B007 e CL-2 | DDL anotado como fonte e corpo SQL das migrations na forma A, comprovada pela rota real do Wrangler. O P2 acrescenta registro e checksum ao final de cada migration e confere o esquema gerado contra o DDL. Tratar os comentários nas instruções isoladas preparadas pelo binding. |
+| DP-16 | Usar Workers Free na homologação com dados fictícios e Workers Paid como referência de capacidade para produção. Decidir contratação na preparação da produção, com as medições da homologação e aval institucional. |
+| RI-17 e ajuste do plano | Medir CPU das operações pesadas em homologação conforme cada rotina estiver implementada e antes de habilitá-la para uso real. Se a rotina ficar sem folga no plano escolhido, dividir em etapas retomáveis e medir novamente. |
+| DP-07 | Código de habilitação com quatro dígitos do Júpiter. Preservar zeros à esquerda e registrar equivalências dos formatos do legado na etapa de migração correspondente. |
+| DP-22 | Um vínculo ativo por pessoa e por tipo, com histórico preservado. |
+| DP-23 | Cada endereço pertence a uma pessoa. A troca conserva o endereço anterior como secundário e registra o anterior na decisão. Endereço repetido no legado vira divergência para tratamento humano. |
+| DP-26 | Reapontar referências de estado atual para a pessoa que fica, no mesmo batch, por reação declarada pelos módulos. Preservar o histórico no cadastro incorporado e recusar a unidade inteira se houver conflito de unicidade. |
+
+O mandato 08 autoriza preparar e validar localmente as migrations `0001` a `0008`, a unidade de trabalho e as verificações do P2, em branch própria com PR em rascunho. A aplicação em D1 de homologação segue a autorização operacional e a divisão de trabalho da D-040. [Rodada 046 e mandato 08](rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md)
