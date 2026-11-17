@@ -219,7 +219,7 @@ test('DOC-R01: formato pelo conteúdo, até 10 MB e o limite do tipo, até 5 por
 
 test('DOC-R04: nenhuma operação apaga pasta ou documento; a incorporação move, não apaga', comCenario(async (c) => {
   const doc = [...c.servico.catalogo.values()].filter((o) => o.modulo === 'doc').map((o) => o.codigo);
-  assert.deepEqual(doc, ['DOC.ARQUIVO.RECEBER']);
+  assert.deepEqual(doc, ['DOC.ARQUIVO.RECEBER', 'DOC.BILHETE.EMITIR', 'DOC.BILHETE.USAR', 'DOC.BILHETE.CONCLUIR']);
   assert.equal((await alterar(c, 'DOC.ARQUIVO.RECEBER', c.quem.dup, uuid(530), { arquivos: [{ id: uuid(610), tipo_codigo: 'RG', nome_arquivo: 'rg.pdf', conteudo_base64: pdf() }] })).resposta, 'SUCESSO');
   await alterar(c, 'PES.PESSOA.INCORPORAR', c.quem.equipe, uuid(531), { id: P.DUP, fica_id: P.ALUNO, versao: 1, versao_fica: 1 });
   assert.equal((await um(c.db, 'SELECT count(*) AS n FROM doc_documentos')).n, 1);

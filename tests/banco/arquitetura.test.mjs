@@ -1,7 +1,7 @@
-// Testes de arquitetura do pacote P2 (sem banco): quem escreve o quê
+// Testes de arquitetura dos pacotes P2 e P3 (sem banco): quem escreve o quê
 // (PES-R08), nada apaga documento (DOC-R04), nenhuma escrita sem a marca e
-// sem a hora do Worker no batch (ACE-R09), e a configuração publicada sem
-// injeção de identidade (o login é do pacote P3).
+// sem a hora do Worker no batch (ACE-R09), a configuração publicada sem
+// injeção de identidade e sem valor real, e quem emite cada identidade (P3).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -35,9 +35,9 @@ test('ADR-B004: fora dos módulos, só a unidade de trabalho escreve, e só a ma
   assert.deepEqual([...tabelas].sort(), ['unidade.mjs: DELETE FROM sis_execucoes_em_curso', 'unidade.mjs: INSERT INTO aud_eventos', 'unidade.mjs: INSERT INTO sis_execucoes_em_curso', 'unidade.mjs: UPDATE sis_execucoes_em_curso']);
 });
 
-test('DOC-R04 AUD-R07: nenhuma instrução do Worker apaga pasta, documento ou registro de negócio', () => {
-  const apagam = arquivos(WORKER).flatMap((f) => escritas(readFileSync(f, 'utf8')).filter((e) => e.verbo === 'DELETE FROM').map((e) => e.tabela));
-  assert.deepEqual([...new Set(apagam)], ['sis_execucoes_em_curso']);
+test('DOC-R04 AUD-R07: nenhuma instrução do Worker apaga pasta, documento ou registro de negócio; só a marca e a navegação vencida (DP-10)', () => {
+  const apagam = arquivos(WORKER).flatMap((f) => escritas(readFileSync(f, 'utf8')).filter((e) => e.verbo === 'DELETE FROM').map((e) => `${basename(f)}: ${e.tabela}`));
+  assert.deepEqual([...new Set(apagam)].sort(), ['aud.mjs: aud_navegacao', 'unidade.mjs: sis_execucoes_em_curso']);
 });
 
 test('DP-26: as reações à incorporação são declaradas pelos módulos (ace, doc, sol), cada uma com as próprias escritas presas à marca', () => {
@@ -82,10 +82,37 @@ test('P3 ACE-R01: a configuração publicada (local e homologação) não permit
   assert.equal(cfg.env.homologacao.d1_databases[0].migrations_dir, 'migrations');
 });
 
-test('P3: o ponto de entrada do Worker não tem rota no pacote P2', async () => {
-  const r = await worker.fetch(new Request('https://exemplo.invalid/qualquer', { method: 'POST' }));
-  assert.equal(r.status, 404);
-  assert.deepEqual(await r.json(), { erro: 'API_FORA_DO_P2' });
+test('P3: o ponto de entrada só responde em /api, e a página de outra origem (ou sem o cabeçalho) é recusada antes de qualquer leitura', async () => {
+  const env = { AMBIENTE: 'local', ORIGENS: 'https://equipe.exemplo.invalid=EQUIPE' };
+  const fora = await worker.fetch(new Request('https://banco.exemplo.invalid/qualquer', { method: 'POST' }), env);
+  assert.equal(fora.status, 404);
+  assert.deepEqual(await fora.json(), { erro: 'ROTA_DESCONHECIDA' });
+  const semOrigem = await worker.fetch(new Request('https://banco.exemplo.invalid/api/sessao', { method: 'POST', headers: { 'content-type': 'application/json', 'x-gradip-requisicao': '1' }, body: '{}' }), env);
+  assert.deepEqual([semOrigem.status, (await semOrigem.json()).erro], [403, 'ORIGEM_NAO_PERMITIDA']);
+  const semCabecalho = await worker.fetch(new Request('https://banco.exemplo.invalid/api/sessao', { method: 'POST', headers: { origin: 'https://equipe.exemplo.invalid', 'content-type': 'application/json' }, body: '{}' }), env);
+  assert.deepEqual([semCabecalho.status, (await semCabecalho.json()).erro], [403, 'CABECALHO_AUSENTE']);
+  const formulario = await worker.fetch(new Request('https://banco.exemplo.invalid/api/sessao', { method: 'POST', headers: { origin: 'https://equipe.exemplo.invalid', 'x-gradip-requisicao': '1', 'content-type': 'application/x-www-form-urlencoded' }, body: 'a=1' }), env);
+  assert.deepEqual([formulario.status, (await formulario.json()).erro], [403, 'TIPO_DE_CONTEUDO']);
+});
+
+test('P3 ACE-R01: só api.mjs emite as identidades de sessão, de entrada e do adaptador, e só rotinas.mjs a de rotina', () => {
+  const emissores = {};
+  for (const f of arquivos(WORKER).filter((x) => basename(x) !== 'identidade.mjs')) {
+    const t = readFileSync(f, 'utf8');
+    for (const fn of ['identidadeDaSessao', 'identidadeDeEntrada', 'identidadeDoAdaptador', 'identidadeDeRotina', 'identidadeDeTeste']) if (new RegExp(`\\b${fn}\\(`).test(t)) (emissores[fn] ??= []).push(basename(f));
+  }
+  assert.deepEqual(emissores, { identidadeDaSessao: ['api.mjs'], identidadeDeEntrada: ['api.mjs'], identidadeDoAdaptador: ['api.mjs'], identidadeDeRotina: ['rotinas.mjs'] });
+});
+
+test('P3: a configuração publicada tem as rotinas agendadas e os prazos propostos, e nenhum cliente, domínio ou origem real', async () => {
+  const { PRAZOS_PROPOSTOS } = await import('../../worker/banco/sessao.mjs');
+  const { CRON_FREQUENTE, CRON_DIARIO } = await import('../../worker/banco/rotinas.mjs');
+  const cfg = lerJsonc(readFileSync(join(RAIZ, 'wrangler.banco.jsonc'), 'utf8'));
+  for (const [nome, amb] of [['local', cfg], ['homologacao', cfg.env.homologacao]]) {
+    assert.deepEqual(amb.triggers.crons, [CRON_FREQUENTE, CRON_DIARIO], nome);
+    for (const segredo of ['GOOGLE_CLIENTES', 'DOMINIOS_PERMITIDOS', 'ORIGENS', 'ADAPTADOR_AUDIENCIAS']) assert.equal(segredo in amb.vars, false, `${nome}: ${segredo} vai pelo canal de configuração`);
+    assert.deepEqual([amb.vars.SESSAO_EQUIPE_MINUTOS, amb.vars.SESSAO_ALUNO_MINUTOS, amb.vars.SESSAO_ULTIMO_USO_MINUTOS].map(Number), [PRAZOS_PROPOSTOS.EQUIPE, PRAZOS_PROPOSTOS.ALUNO, PRAZOS_PROPOSTOS.ULTIMO_USO], nome);
+  }
 });
 
 test('dados fictícios: nada de teste nas migrations (tipo fictício, identidades, relógio)', () => {

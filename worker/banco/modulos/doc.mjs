@@ -85,7 +85,142 @@ export const operacoes = [
   },
 ];
 
+// ---- Ensaio da opção (c) da DP-08 (pacote P3): bilhete de uso único ----
+// A página registra o documento (o que ela declarou: formato, tamanho e
+// SHA-256) e recebe o bilhete; manda o arquivo com o bilhete direto ao
+// adaptador, que o apresenta (DOC.BILHETE.USAR), confere o conteúdo, grava no
+// Drive e devolve o ID e o SHA-256 que calculou (DOC.BILHETE.CONCLUIR). O
+// Worker nunca recebe o arquivo; o bilhete só vai à página, uma vez.
+const FORMATOS = new Set(['PDF', 'PNG', 'JPEG']);
+const HASH = /^[0-9a-f]{64}$/;
+const BILHETE_MINUTOS_PADRAO = 10;
+const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const novoBilhete = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
+export const resumoDoBilhete = async (b) => sha256Hex(new TextEncoder().encode(b));
+const ADAPTADOR_ENVIA = ['cliente_envia_arquivo', 'TIPO_NAO_PERMITIDO_AO_CLIENTE', () => "EXISTS (SELECT 1 FROM int_cliente_tipos WHERE cliente_codigo = $cliente AND tipo_codigo = 'DRIVE.ARQUIVO.ENVIAR')"];
+export async function bilhetePeloResumo(db, h) { return (await todas(db, 'SELECT id, documento_id FROM doc_bilhetes WHERE token_hash = $h', { h })).linhas[0] ?? null; }
+
+operacoes.push(
+  {
+    codigo: 'DOC.BILHETE.EMITIR', natureza: 'ALTERACAO', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', uuids: ['id', 'bilhete_id'], entidadeId: (d) => d.id,
+    validar(d) {
+      if (typeof d.tipo_codigo !== 'string' || !/^[A-Z0-9_]{2,40}$/.test(d.tipo_codigo)) return { motivo: 'CAMPO_INVALIDO', campo: 'tipo_codigo' };
+      if (typeof d.nome_arquivo !== 'string' || d.nome_arquivo.length < 1 || d.nome_arquivo.length > 255) return { motivo: 'CAMPO_INVALIDO', campo: 'nome_arquivo' };
+      if (!FORMATOS.has(d.formato)) return { motivo: 'FORMATO_NAO_ACEITO', campo: 'formato' };
+      if (!Number.isInteger(d.tamanho_bytes) || d.tamanho_bytes < 1 || d.tamanho_bytes > LIMITE_BYTES) return { motivo: 'ARQUIVO_GRANDE_DEMAIS', campo: 'tamanho_bytes' };
+      if (typeof d.sha256 !== 'string' || !HASH.test(d.sha256)) return { motivo: 'CAMPO_INVALIDO', campo: 'sha256' };
+      return null;
+    },
+    montar: async ({ dados, env }) => {
+      const bilhete = novoBilhete();
+      const minutos = Number(env?.BILHETE_MINUTOS ?? BILHETE_MINUTOS_PADRAO);
+      return {
+        params: { bilhete: dados.bilhete_id, tipo: dados.tipo_codigo, nome: dados.nome_arquivo, formato: dados.formato, tamanho: dados.tamanho_bytes, sha: dados.sha256, token_hash: await resumoDoBilhete(bilhete), minutos },
+        precondicao: [
+          ['documento_novo', 'DOCUMENTO_EXISTENTE', 'NOT EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade)'],
+          ['tipo_aceita_formato', 'FORMATO_NAO_ACEITO_PELO_TIPO', 'EXISTS (SELECT 1 FROM doc_tipos AS t JOIN doc_tipo_formatos AS tf ON tf.tipo_codigo = t.codigo JOIN doc_formatos AS f ON f.codigo = tf.formato_codigo AND f.ativo = 1 AND f.nativo_google = 0 WHERE t.codigo = $tipo AND t.ativo = 1 AND tf.formato_codigo = $formato)'],
+          ['tamanho_do_tipo', 'ARQUIVO_GRANDE_DEMAIS', 'EXISTS (SELECT 1 FROM doc_tipos WHERE codigo = $tipo AND (tamanho_maximo_bytes IS NULL OR $tamanho <= tamanho_maximo_bytes))'],
+        ],
+        escritas: [
+          `INSERT INTO doc_documentos (id, tipo_codigo, pessoa_id, origem, nome_arquivo, formato, tamanho_bytes, sha256, estado, armazenamento_temporario_ref, recebido_em)
+      SELECT $entidade, $tipo, ${ATOR}, 'ENVIO_TITULAR', $nome, $formato, $tamanho, $sha, 'AGUARDANDO_TRANSFERENCIA', 'bilhete:' || $bilhete, ${INSTANTE} WHERE ${MARCA}`,
+          alteracao({ tabela: 'doc_documentos', registro: '$entidade', campo: 'sha256', operacao: 'INCLUSAO', novo: '$sha' }),
+          `INSERT INTO doc_bilhetes (id, documento_id, token_hash, emitido_em, expira_em) SELECT $bilhete, $entidade, $token_hash, ${INSTANTE}, strftime('%Y-%m-%dT%H:%M:%fZ', ${INSTANTE}, '+' || $minutos || ' minutes') WHERE ${MARCA}`,
+        ],
+        devolver: { bilhete },
+      };
+    },
+    resultado: async (db, id) => (await todas(db, 'SELECT d.id, d.estado, b.id AS bilhete_id, b.expira_em FROM doc_documentos AS d JOIN doc_bilhetes AS b ON b.documento_id = d.id WHERE d.id = $id', { id })).linhas[0] ?? null,
+  },
+  {
+    // O bilhete vale uma vez e dentro do prazo (fim exclusivo, no instante da
+    // decisão). O bilhete não entra na impressão nem no evento: só o resumo.
+    codigo: 'DOC.BILHETE.USAR', natureza: 'INTEGRACAO', exige: 'SISTEMA', chamador: 'adaptador', entidade: 'doc_bilhetes', entidadeId: (d) => d.bilhete_id ?? null,
+    autorizacao: [ADAPTADOR_ENVIA],
+    conteudo: (d) => ({ token_hash: d.token_hash }),
+    validar: (d) => (typeof d.token_hash === 'string' && HASH.test(d.token_hash) ? null : { motivo: 'CAMPO_INVALIDO', campo: 'bilhete' }),
+    montar: ({ dados }) => ({
+      params: { token_hash: dados.token_hash },
+      precondicao: [
+        ['bilhete_existe', 'BILHETE_INEXISTENTE', 'EXISTS (SELECT 1 FROM doc_bilhetes WHERE token_hash = $token_hash AND id IS $entidade)'],
+        ['bilhete_nao_usado', 'BILHETE_USADO', 'NOT EXISTS (SELECT 1 FROM doc_bilhetes WHERE token_hash = $token_hash AND usado_em IS NOT NULL)'],
+        ['bilhete_vigente', 'BILHETE_VENCIDO', `EXISTS (SELECT 1 FROM doc_bilhetes WHERE token_hash = $token_hash AND ${INSTANTE} < expira_em)`],
+        ['documento_aguardando', 'DOCUMENTO_NAO_AGUARDA', "EXISTS (SELECT 1 FROM doc_bilhetes AS b JOIN doc_documentos AS d ON d.id = b.documento_id WHERE b.token_hash = $token_hash AND d.estado = 'AGUARDANDO_TRANSFERENCIA')"],
+      ],
+      escritas: [`UPDATE doc_bilhetes SET usado_em = ${INSTANTE} WHERE token_hash = $token_hash AND usado_em IS NULL AND ${MARCA}`],
+      leituras: [`SELECT json_object('documento_id', d.id, 'tipo_codigo', d.tipo_codigo, 'nome_arquivo', d.nome_arquivo, 'formato', d.formato, 'tamanho_bytes', d.tamanho_bytes, 'sha256', d.sha256) AS documento
+      FROM doc_bilhetes AS b JOIN doc_documentos AS d ON d.id = b.documento_id WHERE b.token_hash = $token_hash AND ${MARCA}`],
+    }),
+    resultado: async (db, id, leituras) => (leituras?.[0]?.documento ? JSON.parse(leituras[0].documento) : null),
+  },
+  {
+    codigo: 'DOC.BILHETE.CONCLUIR', natureza: 'INTEGRACAO', exige: 'SISTEMA', chamador: 'adaptador', entidade: 'doc_documentos', uuids: ['documento_id'], entidadeId: (d) => d.documento_id,
+    autorizacao: [ADAPTADOR_ENVIA],
+    validar(d) {
+      if (typeof d.sha256 !== 'string' || !HASH.test(d.sha256)) return { motivo: 'CAMPO_INVALIDO', campo: 'sha256' };
+      if (d.drive_arquivo_id !== null && !(typeof d.drive_arquivo_id === 'string' && d.drive_arquivo_id.length >= 10 && d.drive_arquivo_id.length <= 200)) return { motivo: 'CAMPO_INVALIDO', campo: 'drive_arquivo_id' };
+      return null;
+    },
+    montar: ({ dados }) => {
+      const confere = '(sha256 = $sha AND $drive IS NOT NULL)';
+      return {
+        params: { sha: dados.sha256, drive: dados.drive_arquivo_id },
+        precondicao: [
+          ['bilhete_usado', 'BILHETE_NAO_USADO', 'EXISTS (SELECT 1 FROM doc_bilhetes WHERE documento_id = $entidade AND usado_em IS NOT NULL AND concluido_em IS NULL)'],
+          ['documento_aguardando', 'DOCUMENTO_NAO_AGUARDA', "EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA')"],
+        ],
+        detalheSucesso: `json_object('sha256_confere', (SELECT sha256 = $sha FROM doc_documentos WHERE id = $entidade))`,
+        escritas: [
+          alteracao({ tabela: 'doc_documentos', registro: '$entidade', campo: 'estado', anterior: 'estado', novo: `CASE WHEN ${confere} THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END`, de: 'doc_documentos', condicao: 'id = $entidade' }),
+          `UPDATE doc_documentos SET estado = CASE WHEN ${confere} THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END,
+        drive_arquivo_id = CASE WHEN ${confere} THEN $drive END, transferido_em = CASE WHEN ${confere} THEN ${INSTANTE} END,
+        armazenamento_temporario_ref = CASE WHEN ${confere} THEN NULL ELSE armazenamento_temporario_ref END, versao = versao + 1
+      WHERE id = $entidade AND ${MARCA}`,
+          `UPDATE doc_bilhetes SET concluido_em = ${INSTANTE} WHERE documento_id = $entidade AND ${MARCA}`,
+        ],
+      };
+    },
+    resultado: async (db, id) => (await todas(db, 'SELECT id, estado, drive_arquivo_id IS NOT NULL AS no_drive, versao FROM doc_documentos WHERE id = $id', { id })).linhas[0] ?? null,
+  },
+);
+
+// Reações à conclusão das tarefas que doc pediu (fato int.TAREFA_CONCLUIDA,
+// R5): o efeito no Google só aparece aqui depois de o adaptador confirmar.
+// $entidade é a tarefa e $retorno o que o adaptador devolveu.
+const TAREFA = (tipo, estados = "'CONCLUIDA'") => `(SELECT entidade_id FROM int_tarefas WHERE id = $entidade AND tipo_codigo = '${tipo}' AND estado IN (${estados}))`;
+const reacaoConclusao = {
+  fato: 'int.TAREFA_CONCLUIDA',
+  conflitos: [],
+  instrucoes: () => [
+    // Pasta criada.
+    alteracao({ tabela: 'doc_pastas', registro: 'id', campo: 'estado', anterior: 'estado', novo: "'NO_DRIVE'", de: 'doc_pastas', condicao: `id = ${TAREFA('DRIVE.PASTA.CRIAR')} AND estado = 'AGUARDANDO_CRIACAO'` }),
+    `UPDATE doc_pastas SET drive_pasta_id = json_extract($retorno, '$.drive_pasta_id'), estado = 'NO_DRIVE', versao = versao + 1
+      WHERE id = ${TAREFA('DRIVE.PASTA.CRIAR')} AND estado = 'AGUARDANDO_CRIACAO' AND ${MARCA}`,
+    // Arquivo enviado ou documento gerado: NO_DRIVE só com o SHA-256 conferido (envio); falha definitiva, FALHA_TRANSFERENCIA.
+    alteracao({ tabela: 'doc_documentos', registro: 'id', campo: 'estado', anterior: 'estado', novo: "CASE WHEN sha256 IS NULL OR sha256 = json_extract($retorno, '$.sha256') THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END", de: 'doc_documentos',
+      condicao: `id IN (${TAREFA('DRIVE.ARQUIVO.ENVIAR')}, ${TAREFA('DOCS.DOCUMENTO.GERAR')}) AND estado = 'AGUARDANDO_TRANSFERENCIA'` }),
+    `UPDATE doc_documentos SET
+        estado = CASE WHEN sha256 IS NULL OR sha256 = json_extract($retorno, '$.sha256') THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END,
+        drive_arquivo_id = CASE WHEN sha256 IS NULL OR sha256 = json_extract($retorno, '$.sha256') THEN json_extract($retorno, '$.drive_arquivo_id') END,
+        transferido_em = CASE WHEN sha256 IS NULL OR sha256 = json_extract($retorno, '$.sha256') THEN ${INSTANTE} END,
+        armazenamento_temporario_ref = CASE WHEN sha256 IS NULL OR sha256 = json_extract($retorno, '$.sha256') THEN NULL ELSE armazenamento_temporario_ref END,
+        pasta_id = coalesce((SELECT json_extract(payload_json, '$.pasta_id') FROM int_tarefas WHERE id = $entidade), pasta_id), versao = versao + 1
+      WHERE id IN (${TAREFA('DRIVE.ARQUIVO.ENVIAR')}, ${TAREFA('DOCS.DOCUMENTO.GERAR')}) AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${MARCA}`,
+    `UPDATE doc_documentos SET estado = 'FALHA_TRANSFERENCIA', versao = versao + 1
+      WHERE id IN (${TAREFA('DRIVE.ARQUIVO.ENVIAR', "'FALHA_DEFINITIVA'")}, ${TAREFA('DOCS.DOCUMENTO.GERAR', "'FALHA_DEFINITIVA'")}) AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${MARCA}`,
+    // Arquivo movido (moveTo, o ID não muda): a pasta nova do payload.
+    alteracao({ tabela: 'doc_documentos', registro: 'id', campo: 'pasta_id', anterior: 'pasta_id', novo: "(SELECT json_extract(payload_json, '$.pasta_id') FROM int_tarefas WHERE id = $entidade)", de: 'doc_documentos', condicao: `id = ${TAREFA('DRIVE.ARQUIVO.MOVER')}` }),
+    `UPDATE doc_documentos SET pasta_id = (SELECT json_extract(payload_json, '$.pasta_id') FROM int_tarefas WHERE id = $entidade), versao = versao + 1 WHERE id = ${TAREFA('DRIVE.ARQUIVO.MOVER')} AND ${MARCA}`,
+    // Conferência da reconciliação: o que não foi achado (ou está na lixeira) fica INDISPONIVEL; nada é apagado.
+    `UPDATE doc_documentos SET estado = 'INDISPONIVEL', versao = versao + 1 WHERE estado = 'NO_DRIVE' AND id IN (SELECT json_extract(d.value, '$.id') FROM int_tarefas AS t, json_each(json_extract($retorno, '$.diferencas')) AS d
+        WHERE t.id = $entidade AND t.tipo_codigo = 'DRIVE.CONFERENCIA.EXECUTAR' AND t.estado = 'CONCLUIDA' AND json_extract(d.value, '$.tabela') = 'doc_documentos' AND json_extract(d.value, '$.codigo') IN ('ARQUIVO_AUSENTE', 'ARQUIVO_NA_LIXEIRA')) AND ${MARCA}`,
+    `UPDATE doc_pastas SET estado = 'INDISPONIVEL', versao = versao + 1 WHERE estado = 'NO_DRIVE' AND id IN (SELECT json_extract(d.value, '$.id') FROM int_tarefas AS t, json_each(json_extract($retorno, '$.diferencas')) AS d
+        WHERE t.id = $entidade AND t.tipo_codigo = 'DRIVE.CONFERENCIA.EXECUTAR' AND t.estado = 'CONCLUIDA' AND json_extract(d.value, '$.tabela') = 'doc_pastas' AND json_extract(d.value, '$.codigo') IN ('PASTA_AUSENTE', 'PASTA_NA_LIXEIRA')) AND ${MARCA}`,
+  ],
+};
+
 export const reacoes = [
+  reacaoConclusao,
   {
     fato: 'pes.PESSOA_INCORPORADA',
     conflitos: [['sem_pasta_de_pessoa_duplicada', 'PASTA_DA_PESSOA_DUPLICADA', "NOT (EXISTS (SELECT 1 FROM doc_pastas WHERE pessoa_id = $entidade AND finalidade = 'PESSOA') AND EXISTS (SELECT 1 FROM doc_pastas WHERE pessoa_id = $fica AND finalidade = 'PESSOA'))"]],

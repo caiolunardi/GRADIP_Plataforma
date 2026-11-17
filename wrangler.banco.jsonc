@@ -1,7 +1,16 @@
-// Banco da GRADIP Plataforma (pacote P2 do banco, mandato 08; D-041).
-// Só o banco e a camada de dados do Worker: nenhuma rota de API, nenhum
-// login (pacote P3). As migrations ficam em migrations/ e são as mesmas
-// em todos os ambientes (docs/banco/MIGRACOES.md, seção 9).
+// Banco da GRADIP Plataforma (pacote P2, mandato 08, D-041; pacote P3,
+// mandato 09, D-045). O Worker tem a camada de dados, a API com login
+// Google e sessão por cookie, as rotas do adaptador e as rotinas agendadas.
+// As migrations ficam em migrations/ e são as mesmas em todos os ambientes
+// (docs/banco/MIGRACOES.md, seção 9).
+//
+// Nenhum valor real fica aqui. Os clientes OAuth, os domínios, as origens
+// dos portais, o público do adaptador e a chave da impressão digital vão
+// pelo canal de configuração do Worker (`wrangler secret put`, pelo
+// responsável; docs/banco/ensaios/P3_HOMOLOGACAO.md): GOOGLE_CLIENTES,
+// DOMINIOS_PERMITIDOS, ORIGENS, ADAPTADOR_AUDIENCIAS e IMPRESSAO_CHAVE.
+// Os prazos de sessão abaixo são os propostos (equipe 8 h, aluno 12 h,
+// último uso a cada 5 min) e esperam a confirmação do responsável.
 //
 // Local (teste e revisão): `wrangler d1 migrations apply BANCO --local
 // --config wrangler.banco.jsonc --persist-to <pasta temporária>`. O
@@ -20,9 +29,14 @@
   "d1_databases": [
     { "binding": "BANCO", "database_name": "gradip-banco-local", "database_id": "00000000-0000-4000-8000-0000000000d2", "migrations_dir": "migrations" }
   ],
+  "triggers": { "crons": ["*/5 * * * *", "15 9 * * *"] },
   "vars": {
     "AMBIENTE": "local",
-    "MODULOS_HABILITADOS": "sis,ins,pes,ace,int,aud,doc,sol"
+    "MODULOS_HABILITADOS": "sis,ins,pes,ace,int,aud,doc,sol",
+    "SESSAO_EQUIPE_MINUTOS": "480",
+    "SESSAO_ALUNO_MINUTOS": "720",
+    "SESSAO_ULTIMO_USO_MINUTOS": "5",
+    "BILHETE_MINUTOS": "10"
   },
   "env": {
     "homologacao": {
@@ -31,9 +45,14 @@
       "d1_databases": [
         { "binding": "BANCO", "database_name": "gradip-homologacao", "database_id": "00000000-0000-4000-8000-0000000000d3", "migrations_dir": "migrations" }
       ],
+      "triggers": { "crons": ["*/5 * * * *", "15 9 * * *"] },
       "vars": {
         "AMBIENTE": "homologacao",
-        "MODULOS_HABILITADOS": "sis,ins,pes,ace,int,aud,doc,sol"
+        "MODULOS_HABILITADOS": "sis,ins,pes,ace,int,aud,doc,sol",
+        "SESSAO_EQUIPE_MINUTOS": "480",
+        "SESSAO_ALUNO_MINUTOS": "720",
+        "SESSAO_ULTIMO_USO_MINUTOS": "5",
+        "BILHETE_MINUTOS": "10"
       }
     }
   }

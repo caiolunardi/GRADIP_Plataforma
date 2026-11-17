@@ -18,6 +18,9 @@
 //   node --no-warnings docs/banco/ferramentas/ddl.mjs dicionario --conferir
 //       só compara: sai com erro se o dicionário ou um diagrama no Git
 //       estiver desatualizado em relação ao DDL (detecção de divergência).
+//   node --no-warnings docs/banco/ferramentas/ddl.mjs campos [--conferir]
+//       gera (ou só compara) worker/banco/campos.mjs, a classe de cópia de
+//       cada coluna na trilha de alterações (DP-21, D-045).
 //   node --no-warnings docs/banco/ferramentas/ddl.mjs impacto <alvo>
 //       análise de impacto de uma tabela, módulo, regra ou operação:
 //       quem referencia, quem escreve, quais regras e cenários citam.
@@ -76,7 +79,7 @@ function extrairCheck(definicao) {
 
 function analisar(arquivo) {
   const linhas = arquivo.sql.split('\n');
-  const r = { ...arquivo, migration: null, tabelas: [], indices: [], visoes: [], gatilhos: [], erros: [] };
+  const r = { ...arquivo, migration: null, tabelas: [], indices: [], visoes: [], gatilhos: [], acrescimos: [], erros: [] };
   const m = arquivo.sql.match(/(?:Futura migration|Migration):\s*(?:\n--\s*)?(?:migrations\/)?([0-9]{4}_[a-z0-9_]+\.sql)/);
   r.migration = m ? m[1] : null;
   let tags = {}; let ultimaTag = null; let comentarios = []; let tabela = null;
@@ -104,6 +107,15 @@ function analisar(arquivo) {
       continue;
     }
     ultimaTag = null;
+    // Coluna acrescida por migration posterior (pacote P3): uma linha, com a
+    // mesma anotação "-- Nx | descrição" das colunas do CREATE TABLE. A
+    // coluna entra na tabela anotada do arquivo de origem (juntarAcrescimos).
+    const ac = linha.match(/^ALTER TABLE ([a-z0-9_]+) ADD COLUMN ([a-z_][a-z0-9_]*) (.*?);\s*--\s*(N[0-4])([^|]*)\|\s*(.*)$/);
+    if (ac) {
+      r.acrescimos.push({ tabela: ac[1], linha: n + 1, coluna: { nome: ac[2], definicao: ac[3], classe: ac[4], nota: ac[5].trim(), descricao: ac[6].trim(), checks: extrairCheck(ac[3]) } });
+      comentarios = []; continue;
+    }
+    if (/^ALTER TABLE /.test(linha)) r.erros.push(`${arquivo.nome}:${n + 1}: ALTER TABLE fora do formato "ALTER TABLE t ADD COLUMN c ...; -- Nx | descrição"`);
     const ct = linha.match(/^CREATE TABLE ([a-z0-9_]+) \($/);
     if (ct) {
       if (tags.tabela !== ct[1]) r.erros.push(`${arquivo.nome}:${n + 1}: CREATE TABLE ${ct[1]} sem bloco "-- @tabela ${ct[1]}" logo antes`);
@@ -126,6 +138,19 @@ function analisar(arquivo) {
   }
   return r;
 }
+
+// As colunas acrescidas por ALTER TABLE entram na tabela anotada, com a
+// nota "acrescida em <migration>", para as convenções e o dicionário.
+function juntarAcrescimos(analises) {
+  const tabelas = new Map(analises.flatMap((a) => a.tabelas.map((t) => [t.nome, t])));
+  for (const a of analises) for (const x of a.acrescimos) {
+    const t = tabelas.get(x.tabela);
+    if (!t) { a.erros.push(`${a.nome}:${x.linha}: ALTER TABLE ${x.tabela} sem tabela anotada antes`); continue; }
+    t.colunas.push({ ...x.coluna, nota: [x.coluna.nota, `acrescida em ${a.migration ?? a.nome}`].filter(Boolean).join(' ') });
+  }
+  return analises;
+}
+const analisarTodos = (arquivos) => juntarAcrescimos(arquivos.map(analisar));
 
 // ---------------------------------------------------------------------
 // Banco temporário em memória
@@ -608,7 +633,7 @@ function cenarios(proposta, simulacao) {
     const referencia = [...linhas90.keys()].filter((t) => !t.startsWith('apr_') && linhas90.get(t) !== linhasAntes.get(t)).map((t) => `${t} +${linhas90.get(t) - linhasAntes.get(t)}`);
     espera(referencia.length > 0, `C8b: o que muda fora do módulo são só linhas de referência: ${referencia.join(', ')}`, r);
     const modulos90 = new Set(db.prepare('SELECT codigo FROM sis_modulos').all().map((x) => x.codigo));
-    const conv90 = conferirConvencoes(db, [...proposta, s90].map(analisar), modulos90).erros.filter((e) => e.includes('apr_') || e.startsWith(s90.nome));
+    const conv90 = conferirConvencoes(db, analisarTodos([...proposta, s90]), modulos90).erros.filter((e) => e.includes('apr_') || e.startsWith(s90.nome));
     espera(conv90.length === 0, `C8e: as tabelas do serviço hipotético passam pelas mesmas convenções da proposta (anotações, prefixo, módulo registrado, índice das chaves, NO ACTION)${conv90.length ? ' — ' + conv90.slice(0, 3).join('; ') : ''}`, r);
     erro = null; try { db.exec(s91.sql); } catch (e) { erro = e.message; }
     const depois91 = esquema(db);
@@ -1275,12 +1300,45 @@ function impacto(db, analises, sqls, alvo) {
 }
 
 // ---------------------------------------------------------------------
+// DP-21 (D-045): classe de cópia de cada coluna na trilha de alterações,
+// gerada do DDL anotado para o Worker (worker/banco/campos.mjs). Só as
+// tabelas que já têm migration (núcleo do P2 e mudanças posteriores).
+// COPIA: campo estruturado N0 ou N1, sem identificação do aluno e sem texto
+// livre; os demais ficam com valor_omitido = 1: identificação do aluno
+// (nome, Nº USP, e-mail, sujeito da conta; também o e-mail da conta de
+// execução do adaptador), N2 pessoal (até a lista e o
+// prazo da DP-11), N3, N4 e texto livre (observação, motivo, justificativa,
+// descrição, resolução, texto, assunto, corpo).
+// ---------------------------------------------------------------------
+const CAMPOS_GERADOS = join(BANCO, '..', '..', 'worker', 'banco', 'campos.mjs');
+const IDENTIFICACAO = new Set(['int_clientes.conta_execucao', 'pes_pessoas.nome', 'pes_pessoas.nome_normalizado', 'pes_pessoas.numero_usp', 'pes_emails.endereco', 'ace_identidades.email_login', 'ace_identidades.sujeito', 'sol_solicitacoes.email_envio', 'sol_solicitacoes.nome_informado', 'sol_solicitacoes.numero_usp_informado', 'int_mensagem_destinatarios.endereco']);
+const TEXTO_LIVRE = /(^|_)(observacao|observacoes|motivo|justificativa|texto|descricao|resolucao|assunto|corpo)(_|$)|^erro_mensagem$/;
+const noRecorteDasMigrations = (a) => { const n = Number((a.migration || '').slice(0, 4)); return (n >= 1 && n <= 8) || n >= 41; };
+function classeDeCopia(tabela, c) {
+  if (IDENTIFICACAO.has(`${tabela}.${c.nome}`)) return 'OMITE_IDENTIFICACAO';
+  if (c.classe === 'N2') return 'OMITE_N2';
+  if (c.classe === 'N3') return 'OMITE_N3';
+  if (c.classe === 'N4') return 'OMITE_N4';
+  if (TEXTO_LIVRE.test(c.nome) && !c.nome.endsWith('_codigo') && !/\bIN \(/.test(c.definicao)) return 'OMITE_TEXTO_LIVRE';
+  return 'COPIA';
+}
+function gerarCampos(analises) {
+  const linhas = analises.filter(noRecorteDasMigrations).flatMap((a) => a.tabelas.flatMap((t) => t.colunas.map((c) => [`${t.nome}.${c.nome}`, classeDeCopia(t.nome, c)]))).sort((x, y) => x[0].localeCompare(y[0]));
+  return ['// Arquivo gerado por `node --no-warnings docs/banco/ferramentas/ddl.mjs campos` a partir',
+    '// das anotações do DDL (classe N0 a N4 de cada coluna). Não edite à mão: mude o DDL e',
+    '// gere de novo; `ddl.mjs campos --conferir` acusa arquivo desatualizado. DP-21 (D-045):',
+    '// só COPIA grava antes e depois em aud_alteracoes; os demais ficam com valor_omitido = 1.',
+    'export const CAMPOS = Object.freeze({',
+    ...linhas.map(([k, v]) => `  '${k}': '${v}',`), '});', ''].join('\n');
+}
+
+// ---------------------------------------------------------------------
 // Linha de comando
 // ---------------------------------------------------------------------
 const [comando = 'conferir', opcao] = process.argv.slice(2);
 const proposta = arquivosSql(PROPOSTA);
 const simulacao = existsSync(SIMULACAO) ? arquivosSql(SIMULACAO) : [];
-const analises = proposta.map(analisar);
+const analises = analisarTodos(proposta);
 
 if (comando === 'dicionario') {
   const gerados = new Map([[DICIONARIO, gerarDicionario(proposta, analises)]]);
@@ -1328,8 +1386,14 @@ if (comando === 'dicionario') {
   for (const p of planos(proposta)) { console.log(`  ${p.varre ? 'VARRE' : 'índice'}  ${p.nome}: ${p.passos.join(' | ')}`); if (p.varre) falhou = true; }
   console.log(falhou ? '\nRESULTADO: há problemas.' : '\nRESULTADO: tudo conferido.');
   process.exit(falhou ? 1 : 0);
+} else if (comando === 'campos') {
+  const texto = gerarCampos(analises);
+  if (opcao === '--conferir') {
+    if ((existsSync(CAMPOS_GERADOS) ? readFileSync(CAMPOS_GERADOS, 'utf8') : '') !== texto) { console.error('DIVERGÊNCIA: worker/banco/campos.mjs não corresponde ao DDL. Gere de novo com "ddl.mjs campos".'); process.exit(1); }
+    console.log(`worker/banco/campos.mjs de acordo com o DDL (${texto.split('\n').length - 7} colunas).`);
+  } else { writeFileSync(CAMPOS_GERADOS, texto); console.log(`Gerado worker/banco/campos.mjs (${texto.split('\n').length - 7} colunas).`); }
 } else if (comando === 'impacto' && opcao) {
   const texto = impacto(novoBanco(proposta), analises, [...proposta, ...simulacao], opcao);
   console.log(texto);
   if (texto.startsWith('"')) process.exit(2);
-} else { console.error('Uso: ddl.mjs conferir | dicionario [--conferir] | impacto <tabela | módulo | regra | operação>'); process.exit(2); }
+} else { console.error('Uso: ddl.mjs conferir | dicionario [--conferir] | campos [--conferir] | impacto <tabela | módulo | regra | operação>'); process.exit(2); }

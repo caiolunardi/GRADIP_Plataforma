@@ -15,6 +15,9 @@ erDiagram
     TEXT concedida_por_pessoa_id FK
     TEXT revogada_por_pessoa_id FK
   }
+  ace_entradas_recusadas {
+    INTEGER id PK
+  }
   ace_identidades {
     TEXT id PK
     TEXT pessoa_id FK

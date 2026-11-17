@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 // =====================================================================
 // Migrations do núcleo do banco (pacote P2, mandato 08; D-041).
-// Gera e confere migrations/0001 a 0008 a partir do DDL anotado
-// (docs/banco/ddl/proposta/01 a 08), que continua sendo a fonte
+// Gera e confere migrations/0001 a 0008 (pacote P2) e 0041 em diante
+// (mudanças posteriores, a partir do pacote P3; PLANO_IMPLEMENTACAO.md,
+// seção 10) a partir do DDL anotado (docs/banco/ddl/proposta/01 a 08 e 41
+// em diante), que continua sendo a fonte
 // (ADR-B007). Não fala com a Cloudflare: as conferências rodam num SQLite
 // em memória (node:sqlite) ou leem o retrato de um banco que alguém
 // exportou com `wrangler d1 execute ... --json` (modo catalogo).
 //
 //   node --no-warnings docs/banco/ferramentas/migracoes.mjs gerar
-//       escreve migrations/0001..0008 (corpo do DDL na forma A, registro
+//       escreve as migrations do recorte (corpo do DDL na forma A, registro
 //       com checksum no fim).
 //   node --no-warnings docs/banco/ferramentas/migracoes.mjs conferir [pasta]
 //       confere a pasta de migrations (padrão: migrations/) contra o DDL:
@@ -41,10 +43,12 @@ const RAIZ = join(BANCO, '..', '..');
 const PROPOSTA = join(BANCO, 'ddl', 'proposta');
 export const PASTA_MIGRATIONS = join(RAIZ, 'migrations');
 
-// O recorte do núcleo: as migrations 0001 a 0008 (MIGRACOES.md, seção 2;
-// PLANO_IMPLEMENTACAO.md, seção 5). Nenhum outro arquivo do DDL vira
-// migration neste pacote.
-const PRIMEIRA = 1; const ULTIMA = 8;
+// O recorte: o núcleo do P2, migrations 0001 a 0008 (MIGRACOES.md, seção 2;
+// PLANO_IMPLEMENTACAO.md, seção 5), e as mudanças posteriores, a partir de
+// 0041 (seção 10 do plano; pacote P3 em diante). As migrations de domínio
+// (0010 a 0040) só entram com o módulo, no P4.
+const PRIMEIRA = 1; const ULTIMA = 8; const POSTERIORES = 41;
+const noRecorte = (n) => (n >= PRIMEIRA && n <= ULTIMA) || n >= POSTERIORES;
 const NOMES_DOS_MODULOS = { sis: 'Sistema', ins: 'Institucional', pes: 'Pessoas', ace: 'Acesso', int: 'Integrações', aud: 'Auditoria', doc: 'Documentos', sol: 'Núcleo de solicitações' };
 
 export const sha256 = (t) => createHash('sha256').update(t, 'utf8').digest('hex');
@@ -72,8 +76,14 @@ export function fontes() {
   return readdirSync(PROPOSTA).filter((n) => n.endsWith('.sql')).sort().map((nome) => {
     const sql = readFileSync(join(PROPOSTA, nome), 'utf8');
     const m = sql.match(/Migration: migrations\/([0-9]{4}_([a-z]+)_[a-z0-9_]+\.sql)/);
-    return { nome, caminho: join(PROPOSTA, nome), sql, migration: m ? m[1] : null, modulo: m ? m[2] : null, numero: m ? Number(m[1].slice(0, 4)) : null };
-  }).filter((f) => f.numero !== null && f.numero >= PRIMEIRA && f.numero <= ULTIMA);
+    // Mudança posterior: o cabeçalho do DDL diz a natureza, o pacote, o ADR,
+    // as regras e a descrição do registro (MIGRACOES.md, seções 3 e 4). Sem
+    // essas linhas, é uma migration de criação do P2.
+    const cab = sql.match(/^-- Natureza: ([A-Z_]+) · Pacote: (P[0-9]) · ADR: (ADR-B[0-9]{3}) · Regras: (.*)$/m);
+    const reg = sql.match(/^-- Registro: (.*)$/m);
+    return { nome, caminho: join(PROPOSTA, nome), sql, migration: m ? m[1] : null, modulo: m ? m[2] : null, numero: m ? Number(m[1].slice(0, 4)) : null,
+      natureza: cab ? cab[1] : 'CRIACAO', pacote: cab ? cab[2] : 'P2', adr: cab ? cab[3] : 'ADR-B007', regras: cab ? cab[4].trim() : null, descricao: reg ? reg[1].trim() : null };
+  }).filter((f) => f.numero !== null && noRecorte(f.numero));
 }
 
 // O corpo é o DDL anotado sem o bloco de cabeçalho (as linhas até o
@@ -88,12 +98,12 @@ export function corpoDe(sql) {
 }
 const literal = (s) => `'${s.replace(/'/g, "''")}'`;
 export function registroDe(f, valorChecksum) {
-  const descricao = `Cria o módulo ${f.modulo} (${NOMES_DOS_MODULOS[f.modulo]}) com as tabelas, índices, gatilhos, visões e dados de referência do DDL anotado docs/banco/ddl/proposta/${f.nome}, no recorte do núcleo do pacote P2 (D-041).`;
-  return `INSERT INTO sis_migracoes_registro ${COLUNAS_REGISTRO} VALUES (${literal(f.migration)}, ${literal(f.modulo)}, 'CRIACAO', 0, ${literal(descricao)}, 'ADR-B007', NULL, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), '${valorChecksum}');\n`;
+  const descricao = f.descricao ?? `Cria o módulo ${f.modulo} (${NOMES_DOS_MODULOS[f.modulo]}) com as tabelas, índices, gatilhos, visões e dados de referência do DDL anotado docs/banco/ddl/proposta/${f.nome}, no recorte do núcleo do pacote P2 (D-041).`;
+  return `INSERT INTO sis_migracoes_registro ${COLUNAS_REGISTRO} VALUES (${literal(f.migration)}, ${literal(f.modulo)}, ${literal(f.natureza ?? 'CRIACAO')}, 0, ${literal(descricao)}, ${literal(f.adr ?? 'ADR-B007')}, ${f.regras ? literal(f.regras) : 'NULL'}, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), '${valorChecksum}');\n`;
 }
 export function gerarTexto(f) {
   const cabecalho = `-- =====================================================================
--- MIGRATION ${f.migration} · GRADIP Plataforma · banco, pacote P2
+-- MIGRATION ${f.migration} · GRADIP Plataforma · banco, pacote ${f.pacote ?? 'P2'}
 -- Gerada por docs/banco/ferramentas/migracoes.mjs a partir do DDL anotado
 -- docs/banco/ddl/proposta/${f.nome} (sha256 ${sha256(normalizar(f.sql))}).
 -- Não edite à mão: mude o DDL anotado e gere de novo, no mesmo commit.
@@ -156,7 +166,11 @@ export function conferirPasta(pasta = PASTA_MIGRATIONS) {
   const item = (id, ok, detalhe = {}) => itens.push({ id, ok: !!ok, ...detalhe });
   const fs = fontes();
   const esperados = fs.map((f) => f.migration);
-  item('M-01 fontes do recorte', fs.length === ULTIMA - PRIMEIRA + 1 && fs.every((f, i) => f.numero === PRIMEIRA + i), { fontes: fs.map((f) => `${f.nome} -> ${f.migration}`) });
+  // O núcleo do P2 completo e contíguo (0001 a 0008); as posteriores, em
+  // ordem, sem repetição e a partir de 0041, também contíguas: um buraco
+  // indicaria arquivo do DDL sem a anotação da migration.
+  const nucleo = fs.filter((f) => f.numero <= ULTIMA); const posteriores = fs.filter((f) => f.numero >= POSTERIORES);
+  item('M-01 fontes do recorte', nucleo.length === ULTIMA - PRIMEIRA + 1 && nucleo.every((f, i) => f.numero === PRIMEIRA + i) && posteriores.every((f, i) => f.numero === POSTERIORES + i), { fontes: fs.map((f) => `${f.nome} -> ${f.migration}`) });
   const presentes = existsSync(pasta) ? readdirSync(pasta).sort() : [];
   item('M-02 arquivos da pasta = migrations do recorte, na ordem', JSON.stringify(presentes) === JSON.stringify(esperados), { esperados, presentes });
   for (const f of fs) {

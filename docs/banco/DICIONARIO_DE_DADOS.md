@@ -26,8 +26,12 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [25_dip.sql](ddl/proposta/25_dip.sql) | 0025_dip_processos_diploma.sql | 10 | 0 | 0 |
 | [30_gh.sql](ddl/proposta/30_gh.sql) | 0030_gh_grade_horaria.sql | 6 | 0 | 0 |
 | [40_mig.sql](ddl/proposta/40_mig.sql) | 0040_mig_migracao_legado.sql | 5 | 0 | 2 |
+| [41_ace.sql](ddl/proposta/41_ace.sql) | 0041_ace_sessoes_e_entradas.sql | 1 | 0 | 0 |
+| [42_int.sql](ddl/proposta/42_int.sql) | 0042_int_reserva_por_tentativa.sql | 0 | 0 | 0 |
+| [43_aud.sql](ddl/proposta/43_aud.sql) | 0043_aud_expurgo_da_navegacao.sql | 0 | 0 | 0 |
+| [44_doc.sql](ddl/proposta/44_doc.sql) | 0044_doc_bilhetes_de_envio.sql | 1 | 0 | 0 |
 
-Total: 103 tabelas, 196 índices criados explicitamente, 2 visões e 8 gatilhos.
+Total: 105 tabelas, 199 índices criados explicitamente, 2 visões e 8 gatilhos.
 
 ## Dependências entre módulos
 
@@ -887,6 +891,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 | `ultimo_uso_em` | TEXT | não |  |  | N1 | Último uso, gravado no máximo uma vez a cada poucos minutos para poupar escritas. |
 | `encerrada_em` | TEXT | sim |  |  | N1 | Encerramento (UTC); NULL = ativa até expirar. |
 | `motivo_encerramento` | TEXT | sim |  |  | N1 | Por que acabou. |
+| `portal` | TEXT | sim |  |  | N1 acrescida em 0041_ace_sessoes_e_entradas.sql | Portal da sessão; o Worker recusa a sessão apresentada no outro portal. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -897,6 +902,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 - `ultimo_uso_em`: `ultimo_uso_em GLOB '????-??-??T??:??:??.???Z'`
 - `encerrada_em`: `encerrada_em IS NULL OR encerrada_em GLOB '????-??-??T??:??:??.???Z'`
 - `motivo_encerramento`: `motivo_encerramento IS NULL OR motivo_encerramento IN ('SAIDA', 'EXPIRACAO', 'REVOGACAO', 'BLOQUEIO')`
+- `portal`: `portal IS NULL OR portal IN ('ALUNO', 'EQUIPE')`
 - tabela: `CHECK (criada_em < expira_em)`
 - tabela: `CHECK ((encerrada_em IS NULL) = (motivo_encerramento IS NULL))`
 
@@ -1239,6 +1245,7 @@ Futura migration: `0005_int_fila_de_tarefas.sql`. Linhas de referência semeadas
 | `criada_em` | TEXT | não |  |  | N1 | Criação (UTC). |
 | `concluida_em` | TEXT | sim |  |  | N1 | Fim (UTC), em CONCLUIDA, FALHA_DEFINITIVA ou CANCELADA. |
 | `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista (reserva e conclusão). |
+| `reserva_id` | TEXT | sim |  |  | N1 acrescida em 0042_int_reserva_por_tentativa.sql | Identificador (UUID) da reserva ativa, novo a cada tentativa (I-4); NULL fora de EM_EXECUCAO. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -1257,6 +1264,8 @@ Futura migration: `0005_int_fila_de_tarefas.sql`. Linhas de referência semeadas
 - `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
 - `concluida_em`: `concluida_em IS NULL OR concluida_em GLOB '????-??-??T??:??:??.???Z'`
 - `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `reserva_id`: `reserva_id IS NULL OR (length(reserva_id) = 36 AND reserva_id NOT GLOB '*[^0-9a-f-]*' AND substr(reserva_id, 9, 1) \|\| substr(reserva_id, 14, 1) \|\| substr(reserva_id, 19, 1) \|\| substr(reserva_id, 24, 1) = '----' AND length(replace(reserva_id, '-', '')) = 32)`
+- `reserva_id`: `(estado = 'EM_EXECUCAO') = (reserva_id IS NOT NULL)`
 - tabela: `CHECK ((estado = 'EM_EXECUCAO') = (reservada_por IS NOT NULL AND reservada_ate IS NOT NULL))`
 - tabela: `CHECK ((estado IN ('CONCLUIDA', 'FALHA_DEFINITIVA', 'CANCELADA')) = (concluida_em IS NOT NULL))`
 
@@ -1303,6 +1312,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 | `resultado` | TEXT | sim |  |  | N1 | Desfecho; NULL enquanto em execução. |
 | `erro_codigo` | TEXT | sim |  |  | N1 | Código do erro. |
 | `erro_mensagem` | TEXT | sim |  |  | N1 | Mensagem, sem dado pessoal. |
+| `reserva_id` | TEXT | sim |  |  | N1 acrescida em 0042_int_reserva_por_tentativa.sql | Identificador da reserva que abriu esta tentativa (I-4); NULL só em tentativa anterior à 0042. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -1312,6 +1322,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 - `resultado`: `resultado IS NULL OR resultado IN ('SUCESSO', 'FALHA_REPROCESSAVEL', 'FALHA_DEFINITIVA', 'RESERVA_VENCIDA')`
 - `erro_codigo`: `erro_codigo IS NULL OR (length(erro_codigo) <= 60 AND erro_codigo NOT GLOB '*[^A-Z0-9_]*')`
 - `erro_mensagem`: `erro_mensagem IS NULL OR length(erro_mensagem) <= 500`
+- `reserva_id`: `reserva_id IS NULL OR (length(reserva_id) = 36 AND reserva_id NOT GLOB '*[^0-9a-f-]*' AND substr(reserva_id, 9, 1) \|\| substr(reserva_id, 14, 1) \|\| substr(reserva_id, 19, 1) \|\| substr(reserva_id, 24, 1) = '----' AND length(replace(reserva_id, '-', '')) = 32)`
 - tabela: `CHECK ((terminada_em IS NULL) = (resultado IS NULL))`
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
@@ -1971,7 +1982,7 @@ Regras citadas: DOC-R04. Decisões pendentes e lacunas citadas: —.
 | Atualização | Só o módulo doc: registro no envio, conclusão da transferência, conferência pela equipe, mudança de pasta (tarefa DRIVE.ARQUIVO.MOVER). |
 | Exclusão | Não (DOC-R04 e INT-R06). |
 | Migration | 0007_doc_documentos.sql (proposta) |
-| Referenciada por | col_documentos (documento_id), dip_analises_historico (documento_id), dip_processo_documentos (documento_id), doc_documentos (substitui_documento_id) |
+| Referenciada por | col_documentos (documento_id), dip_analises_historico (documento_id), dip_processo_documentos (documento_id), doc_bilhetes (documento_id), doc_documentos (substitui_documento_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -5256,3 +5267,100 @@ BEFORE UPDATE em `mig_origens`.
 ### Gatilho mig_origens_sem_exclusao
 
 BEFORE DELETE em `mig_origens`. 
+
+## 41_ace.sql
+
+Futura migration: `0041_ace_sessoes_e_entradas.sql`. Linhas de referência semeadas: ace_operacoes (1).
+
+### ace_entradas_recusadas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Acesso |
+| Módulo | ace |
+| Finalidade | Login recusado antes de existir conta na plataforma: token do Google com assinatura válida, mas de outro cliente, vencido, com e-mail não verificado ou de domínio não permitido (ACE-R02). Não guarda e-mail nem sujeito: só o motivo, o portal e, na recusa por domínio, o domínio informado. Fica fora de aud_eventos porque o evento da trilha exige a conta que agiu no canal API; token malformado ou com assinatura inválida não é gravado (só o log do Worker, sem o token), para que tráfego forjado não gaste escrita. |
+| Classe | N1 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11); proposta: o prazo da navegação (30 dias, DP-10), por ser registro de uso sem conta. |
+| Origem | Novo (pacote P3). No legado, a conta fora do domínio nem chega ao Apps Script (publicação restrita ao domínio). |
+| Consumidores | Painel técnico (entradas recusadas por motivo), revisão de segurança. |
+| Atualização | Só inserção, pelo Worker, na recusa do token (ACE.SESSAO.INICIAR). |
+| Exclusão | Pela rotina de limpeza, depois do prazo que a DP-11 fixar. |
+| Migration | 0041_ace_sessoes_e_entradas.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N1 | Sequencial. |
+| `recebido_em` | TEXT | não |  |  | N1 | Chegada ao servidor (UTC), pelo relógio do banco. |
+| `portal` | TEXT | não |  |  | N1 | Portal da tentativa. |
+| `motivo_codigo` | TEXT | não |  |  | N1 | Por que o token foi recusado. |
+| `dominio_hospedado` | TEXT | sim |  |  | N1 | Claim hd informado, só na recusa por domínio (NULL = conta sem domínio Workspace). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `recebido_em`: `recebido_em GLOB '????-??-??T??:??:??.???Z'`
+- `portal`: `portal IN ('ALUNO', 'EQUIPE')`
+- `motivo_codigo`: `motivo_codigo IN ('EMISSOR_INCORRETO', 'CLIENTE_INCORRETO', 'TOKEN_EXPIRADO', 'EMAIL_NAO_VERIFICADO', 'DOMINIO_NAO_PERMITIDO')`
+- `dominio_hospedado`: `dominio_hospedado IS NULL OR length(dominio_hospedado) <= 253`
+- tabela: `CHECK (motivo_codigo = 'DOMINIO_NAO_PERMITIDO' OR dominio_hospedado IS NULL)`
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ace_entradas_recusadas_recebido` | não | recebido_em | — | Consulta por período e limpeza. |
+
+Regras citadas: ACE-R02. Decisões pendentes e lacunas citadas: DP-10, DP-11.
+
+## 42_int.sql
+
+Futura migration: `0042_int_reserva_por_tentativa.sql`. Linhas de referência semeadas: int_cliente_tipos (7), int_clientes (1).
+
+## 43_aud.sql
+
+Futura migration: `0043_aud_expurgo_da_navegacao.sql`. Linhas de referência semeadas: ace_operacoes (1).
+
+## 44_doc.sql
+
+Futura migration: `0044_doc_bilhetes_de_envio.sql`. Linhas de referência semeadas: ace_operacoes (3).
+
+### doc_bilhetes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Documentos |
+| Módulo | doc |
+| Finalidade | Bilhete de uso único que autoriza o adaptador a receber da página um arquivo já registrado em doc_documentos (opção (c) da DP-08). O bilhete vai só à página, uma vez; o banco guarda o SHA-256 dele. |
+| Classe | N4 |
+| Retenção | Técnica: o bilhete usado ou vencido não autoriza mais nada; prazo de guarda A VALIDAR INSTITUCIONALMENTE (DP-11). |
+| Origem | Novo (pacote P3, ensaio da DP-08). No legado, o arquivo vai do formulário ao Drive pelo próprio Apps Script. |
+| Consumidores | Adaptador (uso e conclusão), reconciliação (documento parado em AGUARDANDO_TRANSFERENCIA). |
+| Atualização | Inserção por DOC.BILHETE.EMITIR; usado_em por DOC.BILHETE.USAR; concluido_em por DOC.BILHETE.CONCLUIR. |
+| Exclusão | Não. |
+| Migration | 0044_doc_bilhetes_de_envio.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID). |
+| `documento_id` | TEXT | não |  | FK → doc_documentos.id; única | N1 | Documento que o bilhete deixa enviar; um bilhete por documento. |
+| `token_hash` | TEXT | não |  | única | N4 | SHA-256 do bilhete. O bilhete nunca é gravado. |
+| `emitido_em` | TEXT | não |  |  | N1 | Emissão (UTC), pelo relógio do banco. |
+| `expira_em` | TEXT | não |  |  | N1 | Fim da validade (UTC), exclusivo. |
+| `usado_em` | TEXT | sim |  |  | N1 | Uso pelo adaptador (UTC); usado, não vale de novo. |
+| `concluido_em` | TEXT | sim |  |  | N1 | Devolução do resultado pelo adaptador (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `token_hash`: `length(token_hash) = 64 AND token_hash NOT GLOB '*[^0-9a-f]*'`
+- `emitido_em`: `emitido_em GLOB '????-??-??T??:??:??.???Z'`
+- `expira_em`: `expira_em GLOB '????-??-??T??:??:??.???Z'`
+- `usado_em`: `usado_em IS NULL OR usado_em GLOB '????-??-??T??:??:??.???Z'`
+- `concluido_em`: `concluido_em IS NULL OR concluido_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `CHECK (emitido_em < expira_em)`
+- tabela: `CHECK (concluido_em IS NULL OR usado_em IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (documento_id) | doc_documentos (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-08, DP-11.

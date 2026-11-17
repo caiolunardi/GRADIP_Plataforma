@@ -222,7 +222,23 @@ export async function pedidoGravado(db, id) {
 
 // DP-26: os pedidos de estado atual passam ao cadastro que fica; as
 // decisões de identificação e a linha do tempo são histórico e ficam.
+// Reação à conclusão do envio de uma mensagem do pedido (fato
+// int.TAREFA_CONCLUIDA, pacote P3): a linha do tempo recebe RECIBO_ENVIADO
+// ou AVISO_ENVIADO só quando o Gmail confirmou; a falha definitiva, inclusive
+// o envio incerto, vira RECIBO_FALHOU ou AVISO_FALHOU, e o pedido continua
+// válido (INT-R03).
+const EVENTO_DO_ENVIO = "CASE WHEN n.finalidade = 'RECIBO' THEN CASE WHEN t.estado = 'CONCLUIDA' THEN 'RECIBO_ENVIADO' ELSE 'RECIBO_FALHOU' END ELSE CASE WHEN t.estado = 'CONCLUIDA' THEN 'AVISO_ENVIADO' ELSE 'AVISO_FALHOU' END END";
 export const reacoes = [
+  {
+    fato: 'int.TAREFA_CONCLUIDA',
+    conflitos: [],
+    instrucoes: () => [
+      `INSERT INTO sol_eventos (solicitacao_id, tipo_codigo, tipo_evento_codigo, ocorrido_em, versao_solicitacao, ator_pessoa_id, execucao_id, visivel_titular)
+      SELECT s.id, s.tipo_codigo, ${EVENTO_DO_ENVIO}, ${INSTANTE}, s.versao, NULL, $exec, (SELECT visivel_titular_padrao FROM sol_tipos_evento WHERE codigo = ${EVENTO_DO_ENVIO})
+      FROM int_tarefas AS t JOIN int_mensagens AS m ON m.tarefa_id = t.id JOIN sol_notificacoes AS n ON n.mensagem_id = m.id JOIN sol_solicitacoes AS s ON s.id = n.solicitacao_id
+      WHERE t.id = $entidade AND t.tipo_codigo = 'GMAIL.MENSAGEM.ENVIAR' AND t.estado IN ('CONCLUIDA', 'FALHA_DEFINITIVA') AND ${MARCA}`,
+    ],
+  },
   {
     fato: 'pes.PESSOA_INCORPORADA',
     conflitos: [],

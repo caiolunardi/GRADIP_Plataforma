@@ -33,6 +33,11 @@ erDiagram
     INTEGER evento_seq PK, FK
     TEXT hash UK
   }
+  doc_bilhetes {
+    TEXT id PK
+    TEXT documento_id FK, UK
+    TEXT token_hash UK
+  }
   doc_documentos {
     TEXT id PK
     TEXT tipo_codigo FK
@@ -147,6 +152,7 @@ erDiagram
   sis_modulos ||--o{ aud_navegacao : "modulo_codigo"
   ace_sessoes ||--o{ aud_navegacao : "sessao_id"
   aud_eventos ||--o| aud_selos : "evento_seq"
+  doc_documentos ||--o| doc_bilhetes : "documento_id"
   pes_pessoas |o--o{ doc_documentos : "conferido_por_pessoa_id"
   doc_documentos |o--o{ doc_documentos : "substitui_documento_id"
   doc_pastas |o--o{ doc_documentos : "pasta_id"

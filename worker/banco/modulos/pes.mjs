@@ -117,6 +117,8 @@ export const operacoes = [
       precondicao: [['vinculo_ativo_na_versao', 'VERSAO_SUPERADA', 'EXISTS (SELECT 1 FROM pes_vinculos WHERE id = $entidade AND versao = $versao AND encerrado_em IS NULL)']],
       escritas: [
         alteracao({ tabela: 'pes_vinculos', registro: '$entidade', campo: 'encerrado_em', novo: '$encerrado' }),
+        // Texto livre (DP-21): só a marca da mudança, nunca o motivo escrito.
+        alteracao({ tabela: 'pes_vinculos', registro: '$entidade', campo: 'motivo_encerramento', novo: '$motivo_texto' }),
         `UPDATE pes_vinculos SET encerrado_em = $encerrado, motivo_encerramento = $motivo_texto, versao = versao + 1 WHERE id = $entidade AND ${MARCA}`,
       ],
     }),
@@ -154,6 +156,56 @@ export const operacoes = [
     resultado: async (db, id) => (await todas(db, 'SELECT id, incorporada_por_id, versao FROM pes_pessoas WHERE id = $id', { id })).linhas[0] ?? null,
   },
 ];
+
+// Leituras auditadas (P3; DP-02 e DP-10 da D-045). A busca roda no servidor
+// e o evento guarda só a ocorrência e a contagem de resultados: o termo não
+// vai para o evento, para a impressão digital nem para o log. Abrir a ficha
+// é trilha administrativa (evento com o id técnico da pessoa). Conta de setor
+// só vê as pessoas com vínculo ativo na própria unidade.
+const UNIDADE_DA_ATRIBUICAO = '(SELECT unidade_id FROM ace_atribuicoes WHERE id = $atribuicao)';
+export const noEscopoDaUnidade = (pessoa) => `(${UNIDADE_DA_ATRIBUICAO} IS NULL OR EXISTS (SELECT 1 FROM pes_vinculos WHERE pessoa_id = ${pessoa} AND unidade_id = ${UNIDADE_DA_ATRIBUICAO} AND encerrado_em IS NULL))`;
+export const LIMITE_BUSCA = 50;
+const comoPadrao = (t) => `%${t.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+const ACHADAS = `SELECT p.id FROM pes_pessoas AS p WHERE p.incorporada_por_id IS NULL AND ${noEscopoDaUnidade('p.id')}
+        AND (($forma = 'NUMERO_USP' AND p.numero_usp = $termo) OR ($forma = 'EMAIL' AND EXISTS (SELECT 1 FROM pes_emails WHERE pessoa_id = p.id AND endereco = $termo))
+          OR ($forma = 'NOME' AND p.nome_normalizado LIKE $padrao ESCAPE '\\'))`;
+const formaDoTermo = (t) => (/^[0-9]{1,15}$/.test(t) ? 'NUMERO_USP' : t.includes('@') ? 'EMAIL' : 'NOME');
+
+operacoes.push(
+  {
+    codigo: 'PES.PESSOA.BUSCAR', natureza: 'LEITURA', exige: 'PERFIL', entidade: 'pes_pessoas', entidadeId: () => null,
+    conteudo: () => ({}),
+    validar(d) {
+      if (typeof d.termo !== 'string' || d.termo.trim().length < 3 || d.termo.length > 100) return { motivo: 'CAMPO_INVALIDO', campo: 'termo' };
+      return null;
+    },
+    montar: ({ dados }) => {
+      const forma = formaDoTermo(dados.termo.trim());
+      const termo = forma === 'NOME' ? normalizarNome(dados.termo) : normalizarEmail(dados.termo);
+      return {
+        params: { forma, termo, padrao: forma === 'NOME' ? comoPadrao(termo) : '' },
+        escritas: [],
+        detalheSucesso: `json_object('forma', $forma, 'resultados', (SELECT count(*) FROM (${ACHADAS})), 'limite', ${LIMITE_BUSCA})`,
+        leituras: [`SELECT (SELECT json_group_array(json_object('id', id, 'nome', nome, 'numero_usp', numero_usp)) FROM (SELECT p.id, p.nome, p.numero_usp FROM pes_pessoas AS p WHERE p.id IN (${ACHADAS}) ORDER BY p.nome_normalizado, p.id LIMIT ${LIMITE_BUSCA})) AS pessoas,
+            (SELECT count(*) FROM (${ACHADAS})) AS total WHERE ${MARCA}`],
+      };
+    },
+    resultado: async (_db, _id, leituras) => (leituras?.[0] ? { pessoas: JSON.parse(leituras[0].pessoas), total: leituras[0].total, limite: LIMITE_BUSCA } : null),
+  },
+  {
+    codigo: 'PES.PESSOA.ABRIR', natureza: 'LEITURA', exige: 'PERFIL', entidade: 'pes_pessoas', uuids: ['id'], entidadeId: (d) => d.id,
+    escopo: noEscopoDaUnidade('$entidade'),
+    montar: () => ({
+      precondicao: [['pessoa_existe', 'PESSOA_INEXISTENTE', 'EXISTS (SELECT 1 FROM pes_pessoas WHERE id = $entidade)']],
+      escritas: [],
+      leituras: [`SELECT json_object('id', p.id, 'nome', p.nome, 'numero_usp', p.numero_usp, 'genero_gramatical', p.genero_gramatical, 'incorporada_por_id', p.incorporada_por_id, 'versao', p.versao,
+            'emails', (SELECT json_group_array(json_object('endereco', endereco, 'tipo', tipo, 'principal', principal)) FROM pes_emails WHERE pessoa_id = p.id),
+            'vinculos', (SELECT json_group_array(json_object('id', id, 'tipo_codigo', tipo_codigo, 'unidade_id', unidade_id, 'inicio', inicio, 'encerrado_em', encerrado_em, 'versao', versao)) FROM pes_vinculos WHERE pessoa_id = p.id)) AS ficha
+          FROM pes_pessoas AS p WHERE p.id = $entidade AND ${MARCA}`],
+    }),
+    resultado: async (_db, _id, leituras) => (leituras?.[0] ? JSON.parse(leituras[0].ficha) : null),
+  },
+);
 
 export async function pessoa(db, id) {
   return (await todas(db, 'SELECT id, nome, numero_usp, incorporada_por_id, versao FROM pes_pessoas WHERE id = $id', { id })).linhas[0] ?? null;

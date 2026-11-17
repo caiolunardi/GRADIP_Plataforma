@@ -1,4 +1,10 @@
-// Módulo ace (Acesso). Concessão e revogação de perfis e bloqueio de conta.
+// Módulo ace (Acesso). Login, sessões, vínculo da conta, concessão e
+// revogação de perfis e bloqueio de conta. Pacote P3 (D-045, mandato 09):
+// ACE.SESSAO.INICIAR depois de o Worker conferir o token do Google (D-013),
+// com a conta resolvida por provedor e sujeito e vinculada sozinha só quando
+// o e-mail verificado é de exatamente uma pessoa (ACE-R07); a sessão guarda só
+// o SHA-256 do token do cookie; saída, expiração, revogação e bloqueio
+// encerram a sessão com o motivo.
 // Revogar e bloquear encerram, no mesmo batch, as sessões abertas da pessoa
 // ou da conta (ACE-R06). A autorização de cada escrita é conferida pela
 // guarda da unidade de trabalho (ACE-R09). O login e a vinculação da conta
@@ -7,7 +13,8 @@
 // que fica; as revogadas, que são histórico, ficam com o incorporado.
 import { MARCA, INSTANTE, ATOR } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
-import { todas } from '../d1.mjs';
+import { todas, primeira, lote } from '../d1.mjs';
+import { ehUuid } from '../uuid.mjs';
 
 export const MODULO = 'ace';
 const INSTANTE_ISO = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$/;
@@ -17,7 +24,95 @@ const MOTIVO = (m) => typeof m === 'string' && m.trim().length >= 3 && m.length 
 const encerrarSessoes = (contas, motivo) => `UPDATE ace_sessoes SET encerrada_em = ${INSTANTE}, motivo_encerramento = '${motivo}'
       WHERE encerrada_em IS NULL AND identidade_id IN (${contas}) AND ${MARCA}`;
 
+const CONTA_DO_SUJEITO = "(SELECT id FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito)";
+// ACE-R07: o endereço é de uma pessoa só (pes_emails, DP-23); a pessoa
+// incorporada não recebe conta nova.
+const PESSOA_DO_EMAIL = '(SELECT e.pessoa_id FROM pes_emails AS e JOIN pes_pessoas AS p ON p.id = e.pessoa_id AND p.incorporada_por_id IS NULL WHERE e.endereco = $email)';
+const PORTAIS = new Set(['ALUNO', 'EQUIPE']);
+const HASH = /^[0-9a-f]{64}$/;
+
 export const operacoes = [
+  {
+    // Login. A identidade de entrada só existe depois de o Worker conferir o
+    // token (google.mjs); o e-mail e o token não entram na impressão nem no
+    // evento: o evento cita a conta e a sessão.
+    codigo: 'ACE.SESSAO.INICIAR', natureza: 'ACESSO', exige: 'PUBLICO', entidade: 'ace_sessoes',
+    uuids: ['sessao', 'conta'], entidadeId: (d) => d.sessao,
+    conteudo: (d) => ({ portal: d.portal, sessao: d.sessao }),
+    validar(d) {
+      if (!PORTAIS.has(d.portal)) return { motivo: 'CAMPO_INVALIDO', campo: 'portal' };
+      if (!ehUuid(d.sessao) || !ehUuid(d.conta)) return { motivo: 'UUID_INVALIDO', campo: 'sessao' };
+      if (typeof d.token_hash !== 'string' || !HASH.test(d.token_hash)) return { motivo: 'CAMPO_INVALIDO', campo: 'token_hash' };
+      if (!Number.isInteger(d.minutos) || d.minutos < 5 || d.minutos > 1440) return { motivo: 'CAMPO_INVALIDO', campo: 'minutos' };
+      return null;
+    },
+    montar: ({ dados, identidade }) => ({
+      params: { sujeito: identidade.sujeito, email: identidade.email, dominio: identidade.dominio ?? null, portal: dados.portal, token_hash: dados.token_hash, minutos: dados.minutos, conta_nova: dados.conta, nova: identidade.conta ? 0 : 1 },
+      ator: CONTA_DO_SUJEITO,
+      sessao: '(SELECT id FROM ace_sessoes WHERE id = $entidade)',
+      // A conta e a sessão vêm antes do evento, que cita as duas.
+      antesDoEvento: [
+        `INSERT INTO ace_identidades (id, provedor, sujeito, email_login, dominio_hospedado, pessoa_id, vinculacao, primeiro_acesso_em, ultimo_acesso_em)
+      SELECT $conta_nova, 'GOOGLE', $sujeito, $email, $dominio, ${PESSOA_DO_EMAIL}, CASE WHEN ${PESSOA_DO_EMAIL} IS NULL THEN 'PENDENTE' ELSE 'AUTOMATICA' END, ${INSTANTE}, ${INSTANTE}
+      WHERE ${MARCA} AND NOT EXISTS (SELECT 1 FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito)`,
+        `INSERT INTO ace_sessoes (id, identidade_id, token_hash, criada_em, expira_em, ultimo_uso_em, portal)
+      SELECT $entidade, ${CONTA_DO_SUJEITO}, $token_hash, ${INSTANTE}, strftime('%Y-%m-%dT%H:%M:%fZ', ${INSTANTE}, '+' || $minutos || ' minutes'), ${INSTANTE}, $portal WHERE ${MARCA}`,
+      ],
+      escritas: [
+        alteracao({ tabela: 'ace_identidades', registro: '$conta_nova', campo: 'vinculacao', operacao: 'INCLUSAO', novo: 'vinculacao', de: 'ace_identidades', condicao: 'id = $conta_nova AND $nova = 1' }),
+        alteracao({ tabela: 'ace_identidades', registro: '$conta_nova', campo: 'pessoa_id', operacao: 'INCLUSAO', novo: 'pessoa_id', de: 'ace_identidades', condicao: 'id = $conta_nova AND $nova = 1 AND pessoa_id IS NOT NULL' }),
+        // Conta que já existia e continua pendente: vincula sozinha se agora o e-mail é de uma pessoa.
+        alteracao({ tabela: 'ace_identidades', registro: 'id', campo: 'pessoa_id', novo: PESSOA_DO_EMAIL, de: 'ace_identidades', condicao: `provedor = 'GOOGLE' AND sujeito = $sujeito AND $nova = 0 AND vinculacao = 'PENDENTE' AND ${PESSOA_DO_EMAIL} IS NOT NULL` }),
+        alteracao({ tabela: 'ace_identidades', registro: 'id', campo: 'email_login', de: 'ace_identidades', condicao: "provedor = 'GOOGLE' AND sujeito = $sujeito AND $nova = 0 AND email_login <> $email" }),
+        `UPDATE ace_identidades SET pessoa_id = CASE WHEN vinculacao = 'PENDENTE' THEN ${PESSOA_DO_EMAIL} ELSE pessoa_id END,
+        vinculacao = CASE WHEN vinculacao = 'PENDENTE' AND ${PESSOA_DO_EMAIL} IS NOT NULL THEN 'AUTOMATICA' ELSE vinculacao END,
+        email_login = $email, dominio_hospedado = $dominio, ultimo_acesso_em = ${INSTANTE}, versao = versao + 1
+      WHERE provedor = 'GOOGLE' AND sujeito = $sujeito AND $nova = 0 AND ${MARCA}`,
+      ],
+    }),
+    resultado: async (db, id) => (await todas(db, `SELECT s.id AS sessao, s.expira_em, s.portal, i.id AS conta, i.vinculacao, i.pessoa_id, i.unidade_id
+      FROM ace_sessoes AS s JOIN ace_identidades AS i ON i.id = s.identidade_id WHERE s.id = $id`, { id })).linhas[0] ?? null,
+  },
+  {
+    codigo: 'ACE.SESSAO.ENCERRAR', natureza: 'ACESSO', exige: 'CONTA_INSTITUCIONAL', entidade: 'ace_sessoes', uuids: ['sessao'], entidadeId: (d) => d.sessao,
+    titular: '$entidade = $sessao',
+    montar: () => ({ escritas: [`UPDATE ace_sessoes SET encerrada_em = ${INSTANTE}, motivo_encerramento = 'SAIDA' WHERE id = $sessao AND encerrada_em IS NULL AND ${MARCA}`] }),
+  },
+  {
+    // Rotina: a sessão vencida já é recusada pela guarda (instante); aqui ela
+    // fica encerrada com o motivo, para a contagem e a limpeza.
+    codigo: 'ACE.SESSOES.EXPIRAR', natureza: 'MANUTENCAO', exige: 'SISTEMA', chamador: 'rotina', entidade: null,
+    montar: () => ({
+      detalheSucesso: `json_object('expiradas', (SELECT count(*) FROM ace_sessoes WHERE encerrada_em IS NULL AND expira_em <= ${INSTANTE}))`,
+      escritas: [`UPDATE ace_sessoes SET encerrada_em = ${INSTANTE}, motivo_encerramento = 'EXPIRACAO' WHERE encerrada_em IS NULL AND expira_em <= ${INSTANTE} AND ${MARCA}`],
+    }),
+  },
+  {
+    // ACE-R07: vínculo manual pela equipe, a uma pessoa ou (DP-02) a uma
+    // unidade (conta de setor). Trocar um vínculo existente encerra as
+    // sessões da conta, como a revogação (ACE-R06).
+    codigo: 'ACE.IDENTIDADE.VINCULAR', natureza: 'ALTERACAO', exige: 'PERFIL', entidade: 'ace_identidades', uuids: ['id', 'pessoa_id', 'unidade_id'], entidadeId: (d) => d.id,
+    validar(d) {
+      if (!Number.isInteger(d.versao)) return { motivo: 'CAMPO_INVALIDO', campo: 'versao' };
+      if ((d.pessoa_id ? 1 : 0) + (d.unidade_id ? 1 : 0) !== 1) return { motivo: 'CAMPO_INVALIDO', campo: 'pessoa_id' };
+      return null;
+    },
+    montar: ({ dados }) => ({
+      params: { versao: dados.versao, pessoa: dados.pessoa_id ?? null, unidade: dados.unidade_id ?? null },
+      precondicao: [
+        ['conta_na_versao', 'VERSAO_SUPERADA', 'EXISTS (SELECT 1 FROM ace_identidades WHERE id = $entidade AND versao = $versao)'],
+        ['destino_existe', 'DESTINO_INEXISTENTE', '(($pessoa IS NOT NULL AND EXISTS (SELECT 1 FROM pes_pessoas WHERE id = $pessoa AND incorporada_por_id IS NULL)) OR ($unidade IS NOT NULL AND EXISTS (SELECT 1 FROM ins_unidades WHERE id = $unidade)))'],
+      ],
+      escritas: [
+        alteracao({ tabela: 'ace_identidades', registro: '$entidade', campo: 'pessoa_id', anterior: 'pessoa_id', novo: '$pessoa', de: 'ace_identidades', condicao: 'id = $entidade AND pessoa_id IS NOT $pessoa' }),
+        alteracao({ tabela: 'ace_identidades', registro: '$entidade', campo: 'unidade_id', anterior: 'unidade_id', novo: '$unidade', de: 'ace_identidades', condicao: 'id = $entidade AND unidade_id IS NOT $unidade' }),
+        alteracao({ tabela: 'ace_identidades', registro: '$entidade', campo: 'vinculacao', anterior: 'vinculacao', novo: "'MANUAL'", de: 'ace_identidades', condicao: "id = $entidade AND vinculacao <> 'MANUAL'" }),
+        encerrarSessoes("SELECT id FROM ace_identidades WHERE id = $entidade AND vinculacao <> 'PENDENTE' AND (pessoa_id IS NOT $pessoa OR unidade_id IS NOT $unidade)", 'REVOGACAO'),
+        `UPDATE ace_identidades SET pessoa_id = $pessoa, unidade_id = $unidade, vinculacao = 'MANUAL', versao = versao + 1 WHERE id = $entidade AND ${MARCA}`,
+      ],
+    }),
+    resultado: async (db, id) => (await todas(db, 'SELECT id, pessoa_id, unidade_id, vinculacao, versao FROM ace_identidades WHERE id = $id', { id })).linhas[0] ?? null,
+  },
   {
     codigo: 'ACE.ATRIBUICAO.CONCEDER', natureza: 'ALTERACAO', exige: 'PERFIL', entidade: 'ace_atribuicoes',
     uuids: ['id', 'pessoa_id'], entidadeId: (d) => d.id,
@@ -58,6 +153,8 @@ export const operacoes = [
       precondicao: [['vigente_na_versao', 'VERSAO_SUPERADA', 'EXISTS (SELECT 1 FROM ace_atribuicoes WHERE id = $entidade AND versao = $versao AND revogada_em IS NULL)']],
       escritas: [
         alteracao({ tabela: 'ace_atribuicoes', registro: '$entidade', campo: 'revogada_em', novo: INSTANTE }),
+        // Texto livre (DP-21): a marca da mudança, sem o texto.
+        alteracao({ tabela: 'ace_atribuicoes', registro: '$entidade', campo: 'motivo_revogacao', novo: '$motivo_texto' }),
         `UPDATE ace_atribuicoes SET revogada_em = ${INSTANTE}, revogada_por_pessoa_id = ${ATOR}, motivo_revogacao = $motivo_texto, versao = versao + 1 WHERE id = $entidade AND ${MARCA}`,
         // ACE-R06: as sessões das contas da pessoa (ou da conta de setor) que tinha o perfil.
         encerrarSessoes(`SELECT i.id FROM ace_identidades AS i JOIN ace_atribuicoes AS a ON a.id = $entidade
@@ -101,3 +198,28 @@ export const reacoes = [
     ],
   },
 ];
+
+// ---- Sessão (leituras e o último uso; sem evento) ----
+// A sessão pelo resumo do token do cookie, em qualquer situação: a checagem
+// prévia e a guarda decidem se ela vale (encerrada, expirada, conta bloqueada).
+export async function sessaoPeloToken(db, tokenHash) {
+  return (await primeira(db, `SELECT s.id AS sessao, s.identidade_id AS conta, s.portal, s.expira_em, s.encerrada_em, s.ultimo_uso_em, i.bloqueada_em, i.vinculacao, i.pessoa_id, i.unidade_id
+    FROM ace_sessoes AS s JOIN ace_identidades AS i ON i.id = s.identidade_id WHERE s.token_hash = $h`, { h: tokenHash })).linha;
+}
+export async function contaDoSujeito(db, sujeito) {
+  return (await primeira(db, `SELECT id, bloqueada_em FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito`, { sujeito })).linha;
+}
+// O último uso é gravado no máximo uma vez a cada `minutos` (parâmetro do
+// ambiente), com a hora do Worker: é informativo e não decide nada.
+export async function tocarSessao(db, sessao, agora, minutos) {
+  return lote(db, [[`UPDATE ace_sessoes SET ultimo_uso_em = $agora WHERE id = $sessao AND encerrada_em IS NULL AND ultimo_uso_em < strftime('%Y-%m-%dT%H:%M:%fZ', $agora, '-' || $minutos || ' minutes')`, { agora, sessao, minutos }]]);
+}
+// Login recusado antes de existir conta (token assinado pelo Google, mas
+// recusado): só o motivo, o portal e o domínio na recusa por domínio.
+export async function registrarEntradaRecusada(db, { portal, motivo, dominio }) {
+  return lote(db, [[`INSERT INTO ace_entradas_recusadas (recebido_em, portal, motivo_codigo, dominio_hospedado) VALUES (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), $portal, $motivo, $dominio)`,
+    { portal, motivo, dominio: motivo === 'DOMINIO_NAO_PERMITIDO' ? dominio ?? null : null }]]);
+}
+export async function haSessoesVencidas(db, agora) {
+  return (await primeira(db, 'SELECT EXISTS (SELECT 1 FROM ace_sessoes WHERE encerrada_em IS NULL AND expira_em <= $agora) AS ha', { agora })).linha.ha === 1;
+}
