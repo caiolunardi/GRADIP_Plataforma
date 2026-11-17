@@ -179,7 +179,15 @@ export function conferirPasta(pasta = PASTA_MIGRATIONS) {
   }
   // Esquemas: o DDL do recorte e as migrations, cada um num SQLite vazio.
   let ddl = null; let mig = null; let rotaPrepare = null;
-  try { ddl = bancoEmMemoria(); for (const f of fs) ddl.exec(f.sql); } catch (e) { item('M-08 DDL do recorte compila', false, { erro: e.message }); ddl = null; }
+  try {
+    ddl = bancoEmMemoria();
+    // O SQLite preserva as quebras de linha no sqlite_master. Use a mesma
+    // forma LF da geração das migrations, inclusive após exportar no Windows.
+    for (const f of fs) ddl.exec(normalizar(f.sql));
+  } catch (e) {
+    item('M-08 DDL do recorte compila', false, { erro: e.message });
+    ddl = null;
+  }
   try { mig = aplicarEmMemoria(pasta); } catch (e) { item('M-09 migrations aplicam em banco vazio', false, { erro: e.message }); mig = null; }
   // CL-2: a mesma pasta, instrução por instrução, sem comentários, como o prepare() do binding recebe.
   try { rotaPrepare = bancoEmMemoria(); for (const n of presentes) for (const s of instrucoesParaPrepare(readFileSync(join(pasta, n), 'utf8'))) rotaPrepare.prepare(s).run(); } catch (e) { item('M-10 rota do prepare() (CL-2)', false, { erro: e.message }); rotaPrepare = null; }
