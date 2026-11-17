@@ -1,14 +1,13 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — correções do P2 local (17/11/2026)
+## Banco — aceite do P2 local e homologação (17/11/2026)
 
-- [x] Claude entregou a implementação local no [PR #21](https://github.com/caiolunardi/GRADIP_Plataforma/pull/21).
-- [x] ChatGPT reproduziu a aplicação local e os 80 testes do PR e registrou os casos adicionais. [Rodada 048](rodadas/2026-11-17-048-banco-p2-auditoria-mandato-08.md)
-- [ ] Claude corrigir os quatro achados de comportamento e o conferidor R-05, com regressões no D1 local.
-- [ ] ChatGPT reauditar o novo SHA do PR #21 e repetir a prova local.
-- [ ] Reexecutar o job `banco` quando o GitHub Actions estiver habilitado para iniciar a CI.
-- [ ] Após a reauditoria, responsável decidir a autorização de criação do D1 de homologação e aplicação das migrations com dados fictícios, conforme D-040.
-- [ ] Medir consumo na homologação para a DP-16. Aferir CPU das rotinas pesadas à medida que forem implementadas, antes do uso real. Decidir a contratação para produção com aval institucional.
+- [x] Claude corrigiu os achados da rodada 048 no [PR #21](https://github.com/caiolunardi/GRADIP_Plataforma/pull/21).
+- [x] ChatGPT reexecutou as oito migrations, os 86 testes e os cinco controles em D1 local. Parecer favorável ao aceite local. [Rodada 050](rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
+- [ ] Responsável decidir o aceite local e a autorização para criação do D1 de homologação, aplicação das migrations e carga fictícia conforme D-040.
+- [ ] Executar e registrar a homologação, a conferência do catálogo remoto e as medições de consumo para a DP-16.
+- [ ] Reexecutar o job `banco` quando o GitHub Actions estiver habilitado para iniciar a CI. [Job banco](https://github.com/caiolunardi/GRADIP_Plataforma/actions/runs/44114352348/job/134148198188)
+- [ ] Aferir CPU das rotinas pesadas antes do uso real e decidir a contratação para produção com aval institucional.
 
 ## P4 — encerramento corrente (13/11/2026 23h08, São Paulo)
 
