@@ -1,11 +1,14 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — entrega local do P2 (17/11/2026)
+## Banco — correções do P2 local (17/11/2026)
 
-- [ ] Claude entregar o PR do P2 local conforme o [mandato 08](rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md).
-- [ ] ChatGPT auditar a entrega, aplicar as oito migrations em D1 local e verificar a unidade de trabalho, o esquema e os registros.
-- [ ] Após a revisão, responsável autorizar a criação do D1 de homologação e a aplicação das migrations com dados fictícios, conforme D-040.
-- [ ] Medir consumo na homologação para a DP-16. Aferir CPU das operações pesadas à medida que forem implementadas, antes do uso real. Decidir a contratação para produção com aval institucional.
+- [x] Claude entregou a implementação local no [PR #21](https://github.com/caiolunardi/GRADIP_Plataforma/pull/21).
+- [x] ChatGPT reproduziu a aplicação local e os 80 testes do PR e registrou os casos adicionais. [Rodada 048](rodadas/2026-11-17-048-banco-p2-auditoria-mandato-08.md)
+- [ ] Claude corrigir os quatro achados de comportamento e o conferidor R-05, com regressões no D1 local.
+- [ ] ChatGPT reauditar o novo SHA do PR #21 e repetir a prova local.
+- [ ] Reexecutar o job `banco` quando o GitHub Actions estiver habilitado para iniciar a CI.
+- [ ] Após a reauditoria, responsável decidir a autorização de criação do D1 de homologação e aplicação das migrations com dados fictícios, conforme D-040.
+- [ ] Medir consumo na homologação para a DP-16. Aferir CPU das rotinas pesadas à medida que forem implementadas, antes do uso real. Decidir a contratação para produção com aval institucional.
 
 ## P4 — encerramento corrente (13/11/2026 23h08, São Paulo)
 
