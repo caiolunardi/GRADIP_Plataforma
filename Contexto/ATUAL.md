@@ -1,6 +1,6 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Aceite técnico do P2 e decisões de entrada do P3 (17/11/2026)
+## Banco — P2 aceito e decisões de entrada do P3 aprovadas (17/11/2026)
 
 O responsável aceitou o P2 local auditado em `f0af323`. Os resultados e SHAs dos testes do banco passam a ser registrados no PR ou parecer após execução local, conforme D-042. O workflow `banco` foi retirado do PR #21 em `5f1f7a9`. [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026) · [Rodada 050](rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
 
@@ -9,7 +9,7 @@ O responsável criou e confirmou o D1 `gradip-homologacao` na conta instituciona
 O responsável executou o roteiro `b6f0b88` sob a D-043. A saída do D1 `gradip-homologacao` confirmou as oito migrations auditadas em `f0af323`, cinco de cinco conferências do catálogo, a carga de duas pessoas fictícias e zero violações de chave estrangeira. [D-043](DECISOES.md#d-043--aplicação-do-p2-em-homologação-17112026) · [Rodada 052](rodadas/2026-11-17-052-banco-p2-migrations-homologacao.md#resultado-em-homologação)
 
 O responsável executou a medição da DP-16 com o roteiro `0179512`. Os 19 cenários no D1 remoto coincidiram com o ensaio local e somaram 1.496 linhas lidas e 314 gravadas. A saída confirmou o catálogo em 5/5 e a exclusão do D1 temporário. Os testes em homologação que exigem identidade real estão previstos no P3. [Rodada 053](rodadas/2026-11-17-053-banco-p2-medicao-dp16.md#resultado-remoto)
-O aceite técnico do núcleo do P2 foi registrado para o PR #21 em `0179512`. A entrada do P3 está em alinhamento. DP-02 e DP-09 aguardam aprovação do responsável. DP-10 e DP-21 aguardam validação institucional conforme D-039. [D-044](DECISOES.md#d-044--aceite-técnico-do-p2-do-banco-17112026) · [Rodada 054](rodadas/2026-11-17-054-banco-aceite-p2-e-decisoes-p3.md)
+O aceite técnico do núcleo do P2 foi registrado para o PR #21 em `0179512`. A D-045 registra as aprovações da DP-02, DP-09, DP-10 e DP-21 pelo responsável, incluindo o aval dado na chefia do Serviço de Graduação para DP-10 e DP-21. O mandato 09 está pronto para a implementação local do P3 e a revisão independente. [D-044](DECISOES.md#d-044--aceite-técnico-do-p2-do-banco-17112026) · [D-045](DECISOES.md#d-045--aprovação-das-decisões-de-entrada-do-p3-do-banco-17112026) · [Rodada 055](rodadas/2026-11-17-055-banco-decisoes-p3-mandato-09.md)
 
 
 ## Banco — Mandato 07 verificado localmente (16/11/2026)
