@@ -1,12 +1,11 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — aceite do P2 local e homologação (17/11/2026)
+## Banco — P2 local aceito e criação do D1 (17/11/2026)
 
-- [x] Claude corrigiu os achados da rodada 048 no [PR #21](https://github.com/caiolunardi/GRADIP_Plataforma/pull/21).
-- [x] ChatGPT reexecutou as oito migrations, os 86 testes e os cinco controles em D1 local. Parecer favorável ao aceite local. [Rodada 050](rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
-- [ ] Responsável decidir o aceite local e a autorização para criação do D1 de homologação, aplicação das migrations e carga fictícia conforme D-040.
-- [ ] Executar e registrar a homologação, a conferência do catálogo remoto e as medições de consumo para a DP-16.
-- [ ] Reexecutar o job `banco` quando o GitHub Actions estiver habilitado para iniciar a CI. [Job banco](https://github.com/caiolunardi/GRADIP_Plataforma/actions/runs/44114352348/job/134148198188)
+- [x] Reauditoria e aceite do P2 local. [Rodada 050](rodadas/2026-11-17-050-banco-p2-reauditoria-local.md) · [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026)
+- [x] Workflow `banco` retirado do PR #21 e fluxo de validação local documentado.
+- [ ] Responsável executar o roteiro para criar e confirmar o D1 vazio `gradip-homologacao`. [Rodada 051](rodadas/2026-11-17-051-banco-p2-aceite-criacao-homologacao.md)
+- [ ] Após confirmar o alvo, tratar a autorização para aplicar as oito migrations e carregar dados fictícios. Em seguida, verificar o catálogo remoto e medir consumo para a DP-16.
 - [ ] Aferir CPU das rotinas pesadas antes do uso real e decidir a contratação para produção com aval institucional.
 
 ## P4 — encerramento corrente (13/11/2026 23h08, São Paulo)

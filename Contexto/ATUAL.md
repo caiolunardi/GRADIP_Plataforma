@@ -1,12 +1,10 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — parecer favorável ao aceite do P2 local (17/11/2026)
+## Banco — P2 local aceito e criação do D1 autorizada (17/11/2026)
 
-A reauditoria do PR #21 em `f0af323` aprovou os cinco controles da rodada 048. As oito migrations aplicaram em D1 local vazio e a segunda execução ficou sem pendências. A suíte passou 86/86, a pasta 47/47 e o catálogo 5/5. [Rodada 050](rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
+O responsável aceitou o P2 local auditado em `f0af323`. Os resultados e SHAs dos testes do banco passam a ser registrados no PR ou parecer após execução local, conforme D-042. O workflow `banco` foi retirado do PR #21 em `5f1f7a9`. [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026) · [Rodada 050](rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
 
-**Próximo passo.** O responsável decide o aceite local e a autorização operacional para o D1 de homologação conforme D-040. A CI do PR tem zero etapas registradas e aguarda reexecução. [PR #21](https://github.com/caiolunardi/GRADIP_Plataforma/pull/21) · [CI](https://github.com/caiolunardi/GRADIP_Plataforma/actions/runs/44114352348/job/134148198188)
-
-A D-041 registra o aceite do P1, o recorte local do P2, as regras de cadastro aprovadas e a estratégia de capacidade. [Aceite D-041](DECISOES.md#d-041--aceite-do-p1-do-banco-e-preparação-local-do-p2-17112026)
+**Próximo passo.** O responsável executa o roteiro no PowerShell para criar e confirmar o D1 vazio `gradip-homologacao` na conta institucional. [Rodada 051](rodadas/2026-11-17-051-banco-p2-aceite-criacao-homologacao.md)
 
 ## Banco — Mandato 07 verificado localmente (16/11/2026)
 
