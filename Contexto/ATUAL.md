@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco P3, mandato 09: acesso, adaptador e auditoria validados no D1 local (17/11/2026, São Paulo)
+
+**Entrega:** PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**, da branch `claude/p3-acesso-adaptador` para `claude/p2-migrations-nucleo`, a partir de `0179512`. Traz as migrations `0041` a `0044`, o login Google e a sessão por cookie, a autorização no servidor com a DP-02, a fila com a reserva da I-4, o adaptador Apps Script de teste em `adaptador/apps-script/`, as rotinas do selo, da âncora, da reconciliação e do expurgo, e a DP-10 e a DP-21. O relatório está em `docs/banco/ensaios/P3.md`, e o roteiro de homologação, em `docs/banco/ensaios/P3_HOMOLOGACAO.md`. O registro está na [rodada 056](rodadas/2026-11-17-056-banco-p3-local-mandato-09.md).
+
+**Resultado:** sem conta e sem nada na Cloudflare ou no Google, o roteiro local rodou com saída 0 em `86db1aa`: 128 de 128 testes (86 do P2 e 42 do P3), 46 casos na matriz, a pasta 67 de 67 e o catálogo 5 de 5. O HMAC não foi adotado, e o token de identidade do Apps Script atende ao contrato na suíte local.
+
+**Próximo:** revisão independente. Depois, o responsável prepara o Google de teste e os segredos e, com a autorização da D-040, aplica 0041 a 0044 na homologação e roda os cenários H-01 a H-40.
+
 ## Banco — P2 local aceito e criação do D1 autorizada (17/11/2026)
 
 O responsável aceitou o P2 local do PR #21 a partir da reauditoria em `f0af323`. A validação passa a ser executada localmente, com registro de SHA e resultados no PR ou parecer. [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026) · [Rodada 050](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f5b17407a20b85f312b28dfeb92ce71bfb60de33/Contexto/rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)

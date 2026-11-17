@@ -1,0 +1,77 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: ACE-R02: o login abre a sessão com cookie __Host-, HttpOnly, Secure e SameSite=Strict; o banco guarda só o SHA-256 do token
+ok 1 - ACE-R02: o login abre a sessão com cookie __Host-, HttpOnly, Secure e SameSite=Strict; o banco guarda só o SHA-256 do token
+  ---
+  duration_ms: 1174.276555
+  type: 'test'
+  ...
+# Subtest: ACE-R07: conta nova vincula sozinha só com e-mail de exatamente uma pessoa; sem isso fica PENDENTE e vincula no login seguinte
+ok 2 - ACE-R07: conta nova vincula sozinha só com e-mail de exatamente uma pessoa; sem isso fica PENDENTE e vincula no login seguinte
+  ---
+  duration_ms: 1465.402918
+  type: 'test'
+  ...
+# Subtest: ACE-R01: token de outro cliente, de outro domínio, vencido, sem e-mail verificado ou de outro emissor é recusado sem conta nem sessão; a recusa assinada fica em ace_entradas_recusadas
+ok 3 - ACE-R01: token de outro cliente, de outro domínio, vencido, sem e-mail verificado ou de outro emissor é recusado sem conta nem sessão; a recusa assinada fica em ace_entradas_recusadas
+  ---
+  duration_ms: 1033.786856
+  type: 'test'
+  ...
+# Subtest: ACE-R01: token forjado, de chave desconhecida, de algoritmo não aceito ou malformado não chega ao banco; o JWKS é buscado no máximo uma vez por minuto
+ok 4 - ACE-R01: token forjado, de chave desconhecida, de algoritmo não aceito ou malformado não chega ao banco; o JWKS é buscado no máximo uma vez por minuto
+  ---
+  duration_ms: 1009.629567
+  type: 'test'
+  ...
+# Subtest: ACE-R06: conta bloqueada não abre sessão; a recusa é registrada com a conta (ACE.ACESSO.NEGAR)
+ok 5 - ACE-R06: conta bloqueada não abre sessão; a recusa é registrada com a conta (ACE.ACESSO.NEGAR)
+  ---
+  duration_ms: 855.21311
+  type: 'test'
+  ...
+# Subtest: ACE-R02: a sessão vale só no portal em que foi aberta; requisição sem o cabeçalho, de outra origem ou sem cookie não chega ao serviço
+ok 6 - ACE-R02: a sessão vale só no portal em que foi aberta; requisição sem o cabeçalho, de outra origem ou sem cookie não chega ao serviço
+  ---
+  duration_ms: 870.882457
+  type: 'test'
+  ...
+# Subtest: ACE-R06: a saída encerra a sessão (SAIDA) e apaga o cookie; o cookie antigo é recusado e a recusa registrada
+ok 7 - ACE-R06: a saída encerra a sessão (SAIDA) e apaga o cookie; o cookie antigo é recusado e a recusa registrada
+  ---
+  duration_ms: 977.005638
+  type: 'test'
+  ...
+# Subtest: ACE-R02 com relógio controlado: a sessão da equipe vale até o fim exclusivo de 480 min; a rotina encerra a vencida com EXPIRACAO
+ok 8 - ACE-R02 com relógio controlado: a sessão da equipe vale até o fim exclusivo de 480 min; a rotina encerra a vencida com EXPIRACAO
+  ---
+  duration_ms: 1251.86632
+  type: 'test'
+  ...
+# Subtest: ACE-R02: o último uso é gravado no máximo a cada 5 min, com a hora do Worker, e não prolonga a sessão
+ok 9 - ACE-R02: o último uso é gravado no máximo a cada 5 min, com a hora do Worker, e não prolonga a sessão
+  ---
+  duration_ms: 874.762953
+  type: 'test'
+  ...
+# Subtest: ACE-R06: revogar a atribuição encerra a sessão aberta (REVOGACAO), e a próxima operação dela é negada e registrada
+ok 10 - ACE-R06: revogar a atribuição encerra a sessão aberta (REVOGACAO), e a próxima operação dela é negada e registrada
+  ---
+  duration_ms: 1039.029286
+  type: 'test'
+  ...
+# Subtest: prazos de sessão: parâmetros do ambiente, com os valores propostos quando faltam ou saem dos limites
+ok 11 - prazos de sessão: parâmetros do ambiente, com os valores propostos quando faltam ou saem dos limites
+  ---
+  duration_ms: 0.460192
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11777.89434

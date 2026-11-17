@@ -1,0 +1,46 @@
+{"suite":"auditoria","caso":"âncora divergente depois de evento alterado","esperado":"DIVERGE no seq 3","obtido":"primeiro_divergente 3"}
+{"suite":"auditoria","caso":"âncora que o banco restaurado não alcança","esperado":"CONFERE e INALCANCADA","obtido":"CONFERE e INALCANCADA"}
+{"suite":"auditoria","caso":"retenção da navegação (30 dias da recepção)","esperado":"fica em 30 d, sai em 30 d + 1 ms","obtido":"fica em 30 d, sai em 30 d + 1 ms"}
+{"suite":"auditoria","caso":"busca sem termo no evento; ficha com evento","esperado":"contagem sem termo","obtido":"contagem sem termo"}
+{"suite":"auditoria","caso":"DP-21 nome, e-mail, N2, texto livre e estado","esperado":"omitidos; estado com antes e depois","obtido":"omitidos; estado com antes e depois"}
+{"suite":"autorizacao","caso":"perfil sem a operação (LEITOR)","operacao":"PES.PESSOA.SALVAR","esperado":"PERFIL_SEM_OPERACAO","obtido":"PERFIL_SEM_OPERACAO","http":403,"evento":"PERFIL_SEM_OPERACAO","gravou_negocio":false}
+{"suite":"autorizacao","caso":"atribuição revogada","operacao":"PES.PESSOA.SALVAR","esperado":"PERFIL_SEM_OPERACAO","obtido":"PERFIL_SEM_OPERACAO","http":403,"evento":"PERFIL_SEM_OPERACAO","gravou_negocio":false}
+{"suite":"autorizacao","caso":"atribuição vencida","operacao":"PES.PESSOA.SALVAR","esperado":"ATRIBUICAO_FORA_DA_VIGENCIA","obtido":"ATRIBUICAO_FORA_DA_VIGENCIA","http":403,"evento":"ATRIBUICAO_FORA_DA_VIGENCIA","gravou_negocio":false}
+{"suite":"autorizacao","caso":"conta bloqueada, sessão ainda aberta","operacao":"PES.PESSOA.SALVAR","esperado":"CONTA_BLOQUEADA","obtido":"CONTA_BLOQUEADA","http":403,"evento":"CONTA_BLOQUEADA","gravou_negocio":false}
+{"suite":"autorizacao","caso":"sessão encerrada (saída)","operacao":"PES.PESSOA.SALVAR","esperado":"SESSAO_INVALIDA","obtido":"SESSAO_INVALIDA","http":403,"evento":"SESSAO_INVALIDA","gravou_negocio":false}
+{"suite":"autorizacao","caso":"sessão expirada (relógio no fim exclusivo dos 480 min)","operacao":"PES.PESSOA.SALVAR","esperado":"SESSAO_INVALIDA","obtido":"SESSAO_INVALIDA","http":403,"evento":"SESSAO_INVALIDA","gravou_negocio":false}
+{"suite":"autorizacao","caso":"DP-02 conta de setor com ADMINISTRADOR por engano","operacao":"INS.HABILITACAO.SALVAR","esperado":"CONTA_DE_SETOR","obtido":"CONTA_DE_SETOR","http":403,"evento":"CONTA_DE_SETOR","gravou_negocio":false}
+{"suite":"autorizacao","caso":"DP-02 escopo da unidade na ficha","operacao":"PES.PESSOA.ABRIR","esperado":"FORA_DO_ESCOPO","obtido":"FORA_DO_ESCOPO","http":403,"evento":"FORA_DO_ESCOPO","gravou_negocio":false}
+{"suite":"autorizacao","caso":"C12 revogação entre checagem prévia e batch (API)","operacao":"PES.PESSOA.SALVAR","esperado":"ATRIBUICAO_REVOGADA","obtido":"ATRIBUICAO_REVOGADA","http":403,"evento":"ATRIBUICAO_REVOGADA","gravou_negocio":false}
+{"suite":"autorizacao","caso":"C13 vencimento entre checagem prévia (Worker) e batch (banco), API","operacao":"PES.PESSOA.SALVAR","esperado":"ATRIBUICAO_FORA_DA_VIGENCIA e SESSAO_INVALIDA","obtido":"ATRIBUICAO_FORA_DA_VIGENCIA e SESSAO_INVALIDA","http":403,"evento":"ATRIBUICAO_FORA_DA_VIGENCIA","gravou_negocio":false}
+{"suite":"fila","caso":"idempotência DRIVE.PASTA.CRIAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"idempotência DRIVE.ARQUIVO.ENVIAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"idempotência DRIVE.ARQUIVO.MOVER","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"idempotência DOCS.DOCUMENTO.GERAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"idempotência AUD.ANCORA.EXPORTAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"idempotência DRIVE.CONFERENCIA.EXECUTAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"idempotência GMAIL.MENSAGEM.ENVIAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"disputa de reservas simultâneas","esperado":"cada tarefa reservada uma vez","obtido":"4 tarefas, 4 tentativas"}
+{"suite":"fila","caso":"reserva com identificador errado","esperado":"RESERVA_DIVERGENTE","obtido":"RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"conclusão depois do prazo","esperado":"RESERVA_VENCIDA","obtido":"RESERVA_VENCIDA"}
+{"suite":"fila","caso":"retomada com nova reserva","esperado":"SUCESSO","obtido":"SUCESSO"}
+{"suite":"fila","caso":"ENVIO_INCERTO sem reenvio automático; reprocessamento só confirmado","esperado":"REENVIO_NAO_CONFIRMADO, depois SUCESSO","obtido":"REENVIO_NAO_CONFIRMADO, depois SUCESSO"}
+{"suite":"fila","caso":"DP-08 c bilhete reusado","esperado":"BILHETE_USADO","obtido":"BILHETE_USADO"}
+{"suite":"fila","caso":"DP-08 c SHA-256 diferente","esperado":"FALHA_TRANSFERENCIA","obtido":"FALHA_TRANSFERENCIA"}
+{"suite":"fila","caso":"DP-08 c bilhete vencido","esperado":"BILHETE_VENCIDO","obtido":"BILHETE_VENCIDO"}
+{"suite":"login","caso":"token {\"aud\":\"cliente-de-outro-sistema.apps.googleusercontent.invalid\"}","esperado":"CLIENTE_INCORRETO","obtido":"CLIENTE_INCORRETO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"hd\":\"outro.invalid\",\"email\":\"x@outro.invalid\"}","esperado":"DOMINIO_NAO_PERMITIDO","obtido":"DOMINIO_NAO_PERMITIDO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"email\":\"pessoal@gmail.invalid\"}","esperado":"DOMINIO_NAO_PERMITIDO","obtido":"DOMINIO_NAO_PERMITIDO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"hd\":\"exemplo.invalid\",\"email\":\"x@outro.invalid\"}","esperado":"DOMINIO_NAO_PERMITIDO","obtido":"DOMINIO_NAO_PERMITIDO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"exp\":1803902339}","esperado":"TOKEN_EXPIRADO","obtido":"TOKEN_EXPIRADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"iat\":1803906000}","esperado":"TOKEN_EXPIRADO","obtido":"TOKEN_EXPIRADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"email_verified\":false}","esperado":"EMAIL_NAO_VERIFICADO","obtido":"EMAIL_NAO_VERIFICADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"iss\":\"https://emissor.invalid\"}","esperado":"EMISSOR_INCORRETO","obtido":"EMISSOR_INCORRETO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (ASSINATURA_INVALIDA)","esperado":"ASSINATURA_INVALIDA","obtido":"ASSINATURA_INVALIDA","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (CHAVE_DESCONHECIDA)","esperado":"CHAVE_DESCONHECIDA","obtido":"CHAVE_DESCONHECIDA","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (ALGORITMO_NAO_ACEITO)","esperado":"ALGORITMO_NAO_ACEITO","obtido":"ALGORITMO_NAO_ACEITO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (ALGORITMO_NAO_ACEITO)","esperado":"ALGORITMO_NAO_ACEITO","obtido":"ALGORITMO_NAO_ACEITO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (TOKEN_MALFORMADO)","esperado":"TOKEN_MALFORMADO","obtido":"TOKEN_MALFORMADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (TOKEN_MALFORMADO)","esperado":"TOKEN_MALFORMADO","obtido":"TOKEN_MALFORMADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (TOKEN_MALFORMADO)","esperado":"TOKEN_MALFORMADO","obtido":"TOKEN_MALFORMADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"conta bloqueada","esperado":"CONTA_BLOQUEADA","obtido":"CONTA_BLOQUEADA","http":403,"conta_ou_sessao_criada":false}

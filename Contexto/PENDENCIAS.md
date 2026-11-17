@@ -1,5 +1,14 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — entrega local do P3 (17/11/2026)
+
+- [x] Claude entregar o P3 local conforme o mandato 09 (rodada 055): PR rascunho da branch `claude/p3-acesso-adaptador` para `claude/p2-migrations-nucleo`, [rodada 056](rodadas/2026-11-17-056-banco-p3-local-mandato-09.md).
+- [ ] Revisão independente do PR do P3, com a aplicação local e a matriz de `docs/banco/ensaios/p3-local/`.
+- [ ] Responsável preparar o Google de teste (cliente OAuth interno, projeto, pastas, planilha das âncoras, destino de e-mail de teste) e provisionar os segredos do Worker, conforme `docs/banco/ensaios/P3_HOMOLOGACAO.md`, seção 1.
+- [ ] Depois da revisão e da autorização (D-040), aplicar 0041 a 0044 no D1 de homologação e executar os cenários H-01 a H-40 e os ensaios E-1 a E-7.
+- [ ] Decidir os prazos de sessão (equipe 480 min, aluno 720 min, último uso 5 min) e do bilhete (10 min) propostos.
+- [ ] Decidir HMAC no adaptador só se o ensaio E-6 justificar (proposta: não adotar).
+
 ## Banco — P2 local aceito e homologação (17/11/2026)
 
 - [x] Correções do P2 reavaliadas e aceite local registrado. [Rodada 050](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f5b17407a20b85f312b28dfeb92ce71bfb60de33/Contexto/rodadas/2026-11-17-050-banco-p2-reauditoria-local.md) · [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026)
