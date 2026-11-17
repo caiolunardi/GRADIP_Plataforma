@@ -221,3 +221,16 @@ O responsável respondeu “AUTORIZO COM LOUVOR” à aplicação das oito migra
 O responsável autorizou fechar o aceite após as evidências das rodadas 050, 052 e 053. Fica aceito o núcleo do P2 no PR #21 em `0179512bea7de832b0888031e8e1f505182f625a`, com as migrations `0001` a `0008` auditadas em `f0af3233a302e9132b16ca34ab0998e0d3ba85ba`. O aceite cobre a camada de dados, a unidade de trabalho, o esquema e a carga fictícia em homologação e a medição remota por operação para a DP-16.
 
 Os ensaios com identidade real seguem para o P3 conforme o plano. A medição de CPU e a contratação para produção seguem a D-041. A rodada registra as propostas da DP-02 e DP-09 para aprovação do responsável e da DP-10 e DP-21 para validação com a instituição, conforme D-039. [Rodada 054](rodadas/2026-11-17-054-banco-aceite-p2-e-decisoes-p3.md)
+
+## D-045 — Aprovação das decisões de entrada do P3 do banco (17/11/2026)
+
+Caio Lunardi, responsável pelo projeto e chefe do Serviço de Graduação, aprovou a DP-02, a DP-09, a DP-10 e a DP-21 conforme as propostas da rodada 054. O aval institucional da DP-10 e da DP-21 foi dado por ele nessa função, conforme D-039.
+
+| Decisão | Regra aprovada |
+|---|---|
+| DP-02 — Contas de setor | Perfil `LEITOR` limitado às operações concedidas no escopo da unidade. Alterações feitas por usuários exigem conta pessoal. O Worker recusa a escrita de uma identidade de setor mesmo se houver atribuição de escrita por engano. |
+| DP-09 — Selo e âncora | Selo SHA-256 encadeado, em ordem de evento, no formato versionado do projeto. Exportação diária da última sequência selada e do hash para planilha institucional com edição restrita, fora do D1. |
+| DP-10 — Navegação e buscas | Eventos de navegação selecionados por **30 dias**, com módulo, código e sessão interna. A busca registra ocorrência e quantidade de resultados. Termos, parâmetros da URL e tokens ficam omitidos nos eventos e logs. A abertura da ficha integra a trilha administrativa. |
+| DP-21 — Valores na trilha de alterações | Manter a identificação técnica do registro e do ator, o horário, o campo e a operação. Em identificação do aluno, dados N3 e texto livre, marcar `valor_omitido = 1`. Gravar antes e depois de campos estruturados habilitados. A cópia de valores pessoais N2 depende de lista de campos e prazo definidos na DP-11. |
+
+Estão atendidas as decisões de entrada do P3. A rodada 055 contém o mandato 09 para a implementação local em branch própria sobre o P2 aceito em `0179512`. [Rodada 055](rodadas/2026-11-17-055-banco-decisoes-p3-mandato-09.md)
