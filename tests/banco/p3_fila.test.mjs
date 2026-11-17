@@ -261,20 +261,22 @@ test('DP-08 (c) ensaio local: bilhete de uso único com prazo, conferência do S
   // O adaptador recebe o arquivo com o bilhete (doPost) e o usa uma vez.
   const usar = await adaptador(c, 'bilhetes/usar', { execucao_id: uuid(1603), bilhete });
   assert.deepEqual([usar.corpo.resposta, usar.corpo.resultado.documento_id, usar.corpo.resultado.sha256], ['SUCESSO', uuid(1601), sha(conteudo)]);
-  assert.equal((await adaptador(c, 'bilhetes/usar', { execucao_id: uuid(1604), bilhete })).corpo.motivo, 'BILHETE_USADO');
+  const transf = usar.corpo.resultado.transferencia_id;
+  // Enquanto a transferência vale, outra apresentação é recusada (P3-B-02).
+  assert.equal((await adaptador(c, 'bilhetes/usar', { execucao_id: uuid(1604), bilhete })).corpo.motivo, 'TRANSFERENCIA_EM_CURSO');
   assert.equal((await adaptador(c, 'bilhetes/usar', { execucao_id: uuid(1605), bilhete: 'b'.repeat(43) })).corpo.motivo, 'BILHETE_INEXISTENTE');
   // Conclusão com o SHA-256 calculado do que chegou.
-  const fim = await adaptador(c, 'bilhetes/concluir', { execucao_id: uuid(1606), documento_id: uuid(1601), sha256: sha(conteudo), drive_arquivo_id: 'arquivo-bilhete-ficticio' });
+  const fim = await adaptador(c, 'bilhetes/concluir', { execucao_id: uuid(1606), documento_id: uuid(1601), transferencia_id: transf, sha256: sha(conteudo), drive_arquivo_id: 'arquivo-bilhete-ficticio' });
   assert.equal(fim.corpo.resposta, 'SUCESSO', JSON.stringify(fim.corpo));
   assert.deepEqual(await um(c.db, 'SELECT estado, drive_arquivo_id FROM doc_documentos WHERE id = ?1', uuid(1601)), { estado: 'NO_DRIVE', drive_arquivo_id: 'arquivo-bilhete-ficticio' });
   // Arquivo diferente do declarado: FALHA_TRANSFERENCIA.
   const e2 = await emitir(uuid(1610), uuid(1611), uuid(1612));
-  await adaptador(c, 'bilhetes/usar', { execucao_id: uuid(1613), bilhete: e2.corpo.devolvido.bilhete });
-  await adaptador(c, 'bilhetes/concluir', { execucao_id: uuid(1614), documento_id: uuid(1611), sha256: sha('outro conteudo'), drive_arquivo_id: 'arquivo-bilhete-ficticio-2' });
+  const u2 = await adaptador(c, 'bilhetes/usar', { execucao_id: uuid(1613), bilhete: e2.corpo.devolvido.bilhete });
+  await adaptador(c, 'bilhetes/concluir', { execucao_id: uuid(1614), documento_id: uuid(1611), transferencia_id: u2.corpo.resultado.transferencia_id, sha256: sha('outro conteudo'), drive_arquivo_id: 'arquivo-bilhete-ficticio-2' });
   assert.equal((await um(c.db, 'SELECT estado FROM doc_documentos WHERE id = ?1', uuid(1611))).estado, 'FALHA_TRANSFERENCIA');
   // Bilhete vencido (10 min, fim exclusivo, pelo relógio do banco).
   const e3 = await emitir(uuid(1620), uuid(1621), uuid(1622));
   await c.mover(mais(AGORA, 10 * 60000));
   assert.equal((await adaptador(c, 'bilhetes/usar', { execucao_id: uuid(1623), bilhete: e3.corpo.devolvido.bilhete })).corpo.motivo, 'BILHETE_VENCIDO');
-  for (const [caso, esperado] of [['bilhete reusado', 'BILHETE_USADO'], ['SHA-256 diferente', 'FALHA_TRANSFERENCIA'], ['bilhete vencido', 'BILHETE_VENCIDO']]) registrar({ suite: 'fila', caso: `DP-08 c ${caso}`, esperado, obtido: esperado });
+  for (const [caso, esperado] of [['bilhete apresentado durante a transferência', 'TRANSFERENCIA_EM_CURSO'], ['SHA-256 diferente', 'FALHA_TRANSFERENCIA'], ['bilhete vencido', 'BILHETE_VENCIDO']]) registrar({ suite: 'fila', caso: `DP-08 c ${caso}`, esperado, obtido: esperado });
 }));

@@ -94,6 +94,8 @@ export const operacoes = [
 const FORMATOS = new Set(['PDF', 'PNG', 'JPEG']);
 const HASH = /^[0-9a-f]{64}$/;
 const BILHETE_MINUTOS_PADRAO = 10;
+const TRANSFERENCIA_SEGUNDOS_PADRAO = 120;
+export const LIMITE_TENTATIVAS_BILHETE = 5;
 const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export const novoBilhete = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
 export const resumoDoBilhete = async (b) => sha256Hex(new TextEncoder().encode(b));
@@ -133,28 +135,46 @@ operacoes.push(
     resultado: async (db, id) => (await todas(db, 'SELECT d.id, d.estado, b.id AS bilhete_id, b.expira_em FROM doc_documentos AS d JOIN doc_bilhetes AS b ON b.documento_id = d.id WHERE d.id = $id', { id })).linhas[0] ?? null,
   },
   {
-    // O bilhete vale uma vez e dentro do prazo (fim exclusivo, no instante da
-    // decisão). O bilhete não entra na impressão nem no evento: só o resumo.
+    // Apresentação do bilhete (P3-B-02, migration 0045). Dentro do prazo
+    // (fim exclusivo, no instante da decisão) e do limite de tentativas, abre
+    // uma transferência curta e exclusiva para o mesmo documento; a segunda
+    // apresentação enquanto ela vale é recusada (TRANSFERENCIA_EM_CURSO).
+    // Depois da conclusão, só confirma o que ficou. O bilhete não entra na
+    // impressão nem no evento: só o resumo.
     codigo: 'DOC.BILHETE.USAR', natureza: 'INTEGRACAO', exige: 'SISTEMA', chamador: 'adaptador', entidade: 'doc_bilhetes', entidadeId: (d) => d.bilhete_id ?? null,
     autorizacao: [ADAPTADOR_ENVIA],
     conteudo: (d) => ({ token_hash: d.token_hash }),
-    validar: (d) => (typeof d.token_hash === 'string' && HASH.test(d.token_hash) ? null : { motivo: 'CAMPO_INVALIDO', campo: 'bilhete' }),
-    montar: ({ dados }) => ({
-      params: { token_hash: dados.token_hash },
-      precondicao: [
-        ['bilhete_existe', 'BILHETE_INEXISTENTE', 'EXISTS (SELECT 1 FROM doc_bilhetes WHERE token_hash = $token_hash AND id IS $entidade)'],
-        ['bilhete_nao_usado', 'BILHETE_USADO', 'NOT EXISTS (SELECT 1 FROM doc_bilhetes WHERE token_hash = $token_hash AND usado_em IS NOT NULL)'],
-        ['bilhete_vigente', 'BILHETE_VENCIDO', `EXISTS (SELECT 1 FROM doc_bilhetes WHERE token_hash = $token_hash AND ${INSTANTE} < expira_em)`],
-        ['documento_aguardando', 'DOCUMENTO_NAO_AGUARDA', "EXISTS (SELECT 1 FROM doc_bilhetes AS b JOIN doc_documentos AS d ON d.id = b.documento_id WHERE b.token_hash = $token_hash AND d.estado = 'AGUARDANDO_TRANSFERENCIA')"],
-      ],
-      escritas: [`UPDATE doc_bilhetes SET usado_em = ${INSTANTE} WHERE token_hash = $token_hash AND usado_em IS NULL AND ${MARCA}`],
-      leituras: [`SELECT json_object('documento_id', d.id, 'tipo_codigo', d.tipo_codigo, 'nome_arquivo', d.nome_arquivo, 'formato', d.formato, 'tamanho_bytes', d.tamanho_bytes, 'sha256', d.sha256) AS documento
+    validar: (d) => (typeof d.token_hash === 'string' && HASH.test(d.token_hash) ? (ehUuid(d.transferencia) ? null : { motivo: 'UUID_INVALIDO', campo: 'transferencia' }) : { motivo: 'CAMPO_INVALIDO', campo: 'bilhete' }),
+    montar: ({ dados, env }) => {
+      const segundos = Number(env?.BILHETE_TRANSFERENCIA_SEGUNDOS ?? TRANSFERENCIA_SEGUNDOS_PADRAO);
+      const B = 'doc_bilhetes WHERE token_hash = $token_hash';
+      return {
+        params: { token_hash: dados.token_hash, transf: dados.transferencia, segundos: Number.isInteger(segundos) && segundos >= 30 && segundos <= 600 ? segundos : TRANSFERENCIA_SEGUNDOS_PADRAO, limite: LIMITE_TENTATIVAS_BILHETE },
+        precondicao: [
+          ['bilhete_existe', 'BILHETE_INEXISTENTE', `EXISTS (SELECT 1 FROM ${B} AND id IS $entidade)`],
+          ['bilhete_vigente', 'BILHETE_VENCIDO', `EXISTS (SELECT 1 FROM ${B} AND ${INSTANTE} < expira_em)`],
+          ['documento_aguardando', 'DOCUMENTO_NAO_AGUARDA', "EXISTS (SELECT 1 FROM doc_bilhetes AS b JOIN doc_documentos AS d ON d.id = b.documento_id WHERE b.token_hash = $token_hash AND (b.concluido_em IS NOT NULL OR d.estado = 'AGUARDANDO_TRANSFERENCIA'))"],
+          ['sem_transferencia_em_curso', 'TRANSFERENCIA_EM_CURSO', `NOT EXISTS (SELECT 1 FROM ${B} AND concluido_em IS NULL AND transferencia_ate IS NOT NULL AND ${INSTANTE} < transferencia_ate)`],
+          ['dentro_do_limite', 'BILHETE_TENTATIVAS_ESGOTADAS', `EXISTS (SELECT 1 FROM ${B} AND (concluido_em IS NOT NULL OR tentativas < $limite))`],
+        ],
+        detalheSucesso: `(SELECT json_object('tentativa', tentativas + CASE WHEN concluido_em IS NULL THEN 1 ELSE 0 END, 'concluido', concluido_em IS NOT NULL) FROM ${B})`,
+        escritas: [`UPDATE doc_bilhetes SET usado_em = coalesce(usado_em, ${INSTANTE}), tentativas = tentativas + 1, transferencia_id = $transf,
+        transferencia_ate = min(strftime('%Y-%m-%dT%H:%M:%fZ', ${INSTANTE}, '+' || $segundos || ' seconds'), expira_em)
+      WHERE token_hash = $token_hash AND concluido_em IS NULL AND ${MARCA}`],
+        leituras: [`SELECT json_object('documento_id', d.id, 'tipo_codigo', d.tipo_codigo, 'nome_arquivo', d.nome_arquivo, 'formato', d.formato, 'tamanho_bytes', d.tamanho_bytes, 'sha256', d.sha256,
+          'transferencia_id', CASE WHEN b.concluido_em IS NULL THEN b.transferencia_id END, 'transferencia_ate', CASE WHEN b.concluido_em IS NULL THEN b.transferencia_ate END,
+          'concluido', b.concluido_em IS NOT NULL, 'estado', d.estado) AS documento
       FROM doc_bilhetes AS b JOIN doc_documentos AS d ON d.id = b.documento_id WHERE b.token_hash = $token_hash AND ${MARCA}`],
-    }),
+      };
+    },
     resultado: async (db, id, leituras) => (leituras?.[0]?.documento ? JSON.parse(leituras[0].documento) : null),
   },
   {
-    codigo: 'DOC.BILHETE.CONCLUIR', natureza: 'INTEGRACAO', exige: 'SISTEMA', chamador: 'adaptador', entidade: 'doc_documentos', uuids: ['documento_id'], entidadeId: (d) => d.documento_id,
+    // Conclusão pela transferência ativa. Uma resposta atrasada de
+    // transferência vencida ou substituída é recusada; a repetição com a
+    // mesma transferência e o mesmo resultado, depois de concluída, só
+    // confirma (nada é gravado de novo além do evento).
+    codigo: 'DOC.BILHETE.CONCLUIR', natureza: 'INTEGRACAO', exige: 'SISTEMA', chamador: 'adaptador', entidade: 'doc_documentos', uuids: ['documento_id', 'transferencia_id'], entidadeId: (d) => d.documento_id,
     autorizacao: [ADAPTADOR_ENVIA],
     validar(d) {
       if (typeof d.sha256 !== 'string' || !HASH.test(d.sha256)) return { motivo: 'CAMPO_INVALIDO', campo: 'sha256' };
@@ -163,24 +183,47 @@ operacoes.push(
     },
     montar: ({ dados }) => {
       const confere = '(sha256 = $sha AND $drive IS NOT NULL)';
+      const aberta = "EXISTS (SELECT 1 FROM doc_bilhetes WHERE documento_id = $entidade AND transferencia_id = $transf AND concluido_em IS NULL)";
       return {
-        params: { sha: dados.sha256, drive: dados.drive_arquivo_id },
+        params: { sha: dados.sha256, drive: dados.drive_arquivo_id, transf: dados.transferencia_id },
         precondicao: [
-          ['bilhete_usado', 'BILHETE_NAO_USADO', 'EXISTS (SELECT 1 FROM doc_bilhetes WHERE documento_id = $entidade AND usado_em IS NOT NULL AND concluido_em IS NULL)'],
-          ['documento_aguardando', 'DOCUMENTO_NAO_AGUARDA', "EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA')"],
+          ['transferencia_do_documento', 'TRANSFERENCIA_DIVERGENTE', 'EXISTS (SELECT 1 FROM doc_bilhetes WHERE documento_id = $entidade AND transferencia_id = $transf)'],
+          ['transferencia_vigente', 'TRANSFERENCIA_VENCIDA', `EXISTS (SELECT 1 FROM doc_bilhetes WHERE documento_id = $entidade AND transferencia_id = $transf AND (concluido_em IS NOT NULL OR ${INSTANTE} < transferencia_ate))`],
+          ['documento_aguardando', 'DOCUMENTO_NAO_AGUARDA', `(NOT ${aberta} OR EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA'))`],
+          ['conclusao_compativel', 'CONCLUSAO_DIVERGENTE', `(${aberta} OR EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND ((estado = 'NO_DRIVE' AND ${confere} AND drive_arquivo_id = $drive) OR (estado = 'FALHA_TRANSFERENCIA' AND NOT ${confere}))))`],
         ],
-        detalheSucesso: `json_object('sha256_confere', (SELECT sha256 = $sha FROM doc_documentos WHERE id = $entidade))`,
+        detalheSucesso: `json_object('sha256_confere', (SELECT sha256 = $sha FROM doc_documentos WHERE id = $entidade), 'repeticao', NOT ${aberta})`,
         escritas: [
-          alteracao({ tabela: 'doc_documentos', registro: '$entidade', campo: 'estado', anterior: 'estado', novo: `CASE WHEN ${confere} THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END`, de: 'doc_documentos', condicao: 'id = $entidade' }),
+          alteracao({ tabela: 'doc_documentos', registro: '$entidade', campo: 'estado', anterior: 'estado', novo: `CASE WHEN ${confere} THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END`, de: 'doc_documentos', condicao: `id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${aberta}` }),
           `UPDATE doc_documentos SET estado = CASE WHEN ${confere} THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END,
         drive_arquivo_id = CASE WHEN ${confere} THEN $drive END, transferido_em = CASE WHEN ${confere} THEN ${INSTANTE} END,
         armazenamento_temporario_ref = CASE WHEN ${confere} THEN NULL ELSE armazenamento_temporario_ref END, versao = versao + 1
-      WHERE id = $entidade AND ${MARCA}`,
-          `UPDATE doc_bilhetes SET concluido_em = ${INSTANTE} WHERE documento_id = $entidade AND ${MARCA}`,
+      WHERE id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${aberta} AND ${MARCA}`,
+          `UPDATE doc_bilhetes SET concluido_em = ${INSTANTE} WHERE documento_id = $entidade AND transferencia_id = $transf AND concluido_em IS NULL AND ${MARCA}`,
         ],
       };
     },
     resultado: async (db, id) => (await todas(db, 'SELECT id, estado, drive_arquivo_id IS NOT NULL AS no_drive, versao FROM doc_documentos WHERE id = $id', { id })).linhas[0] ?? null,
+  },
+  {
+    // Destino das transferências que não podem mais ser retomadas (P3-B-02):
+    // bilhete vencido sem conclusão. O documento fica FALHA_TRANSFERENCIA,
+    // com a trilha; nada é apagado. Se o bilhete chegou a ser apresentado,
+    // o arquivo pode estar no Drive com a propriedade gradipDocumento: a
+    // reconciliação lista o caso para a equipe (TRANSFERENCIA_NAO_CONCLUIDA).
+    // O titular envia de novo com outro bilhete e outro documento.
+    codigo: 'DOC.BILHETES.ENCERRAR', natureza: 'MANUTENCAO', exige: 'SISTEMA', chamador: 'rotina', entidade: null,
+    montar: () => {
+      const vencidos = `SELECT b.documento_id FROM doc_bilhetes AS b WHERE b.concluido_em IS NULL AND b.expira_em <= ${INSTANTE}`;
+      return {
+        params: {},
+        detalheSucesso: `json_object('encerrados', (SELECT count(*) FROM doc_documentos WHERE estado = 'AGUARDANDO_TRANSFERENCIA' AND id IN (${vencidos})))`,
+        escritas: [
+          alteracao({ tabela: 'doc_documentos', registro: 'id', campo: 'estado', anterior: 'estado', novo: "'FALHA_TRANSFERENCIA'", de: 'doc_documentos', condicao: `estado = 'AGUARDANDO_TRANSFERENCIA' AND id IN (${vencidos})` }),
+          `UPDATE doc_documentos SET estado = 'FALHA_TRANSFERENCIA', versao = versao + 1 WHERE estado = 'AGUARDANDO_TRANSFERENCIA' AND id IN (${vencidos}) AND ${MARCA}`,
+        ],
+      };
+    },
   },
 );
 

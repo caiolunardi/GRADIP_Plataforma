@@ -59,17 +59,29 @@ var Nucleo = (function () {
       // ENVIANDO sem ENVIADA: o envio anterior pode ter saído. Só a equipe
       // decide reenviar (INT-R05); a autorização vem no payload.
       if (marca === 'ENVIANDO' && !(t.payload && t.payload.reenvio_autorizado)) return falha('INCERTO', 'ENVIO_INCERTO', 'Envio anterior sem confirmação.');
-      var destinos = (m.destinatarios || []).map(function (d) { return String(d.endereco).toLowerCase(); });
+      // Os papéis PARA, CC e CCO vão separados até a chamada do Gmail: o CCO
+      // nunca entra num campo visível (P3-B-04). Papel desconhecido e
+      // mensagem sem PARA são recusados antes de qualquer envio.
+      var papeis = { PARA: [], CC: [], CCO: [] };
+      var desconhecido = false;
+      (m.destinatarios || []).forEach(function (d) {
+        var e = String(d.endereco || '').trim().toLowerCase();
+        if (!papeis[d.papel] || !e) desconhecido = true; else if (papeis[d.papel].indexOf(e) < 0) papeis[d.papel].push(e);
+      });
+      if (desconhecido) return falha('FALHA_DEFINITIVA', 'PAPEL_NAO_SUPORTADO', 'Destinatário com papel ou endereço inválido.');
+      if (!papeis.PARA.length) return falha('FALHA_DEFINITIVA', 'SEM_DESTINATARIO_PARA', 'Mensagem sem destinatário PARA.');
+      var todos = papeis.PARA.concat(papeis.CC, papeis.CCO);
       var permitidos = lista(g.propriedades.ler('DESTINOS_PERMITIDOS'));
-      // Na homologação, só os destinos de teste (lista fechada nas propriedades).
+      // Na homologação, só os destinos de teste (lista fechada nas
+      // propriedades), conferida em PARA, CC e CCO.
       if (g.ambiente !== 'producao') {
-        var fora = destinos.filter(function (d) { return permitidos.indexOf(d) < 0; });
+        var fora = todos.filter(function (d) { return permitidos.indexOf(d) < 0; });
         if (!permitidos.length || fora.length) return falha('FALHA_DEFINITIVA', 'DESTINO_NAO_PERMITIDO', 'Destino fora da lista de teste.');
       }
       g.propriedades.gravar(chave, 'ENVIANDO');
       var id;
       try {
-        id = g.gmail.enviar({ para: destinos, assunto: m.assunto, texto: m.corpo_texto, html: m.corpo_html, responderPara: m.responder_para });
+        id = g.gmail.enviar({ para: papeis.PARA, cc: papeis.CC, cco: papeis.CCO, assunto: m.assunto, texto: m.corpo_texto, html: m.corpo_html, responderPara: m.responder_para });
       } catch (e) {
         // Exceção depois de entregar ao Gmail: desfecho incerto.
         return falha('INCERTO', 'ENVIO_INCERTO', 'O Gmail não confirmou o envio.');
@@ -77,12 +89,23 @@ var Nucleo = (function () {
       g.propriedades.gravar(chave, 'ENVIADA:' + id);
       return sucesso({ gmail_mensagem_id: id });
     },
+    // Geração em duas fases (P3-B-01): a cópia nasce marcada com
+    // gradipTarefa e gradipEstado = COPIA; só depois de preencher, salvar e
+    // conferir que nenhum marcador {{campo}} sobrou ela passa a PRONTO. A
+    // tentativa seguinte retoma a mesma cópia (a substituição é idempotente:
+    // o campo já trocado não tem mais o marcador) e só devolve SUCESSO com
+    // o documento PRONTO. Nenhuma cópia nova é feita na retomada.
     'DOCS.DOCUMENTO.GERAR': function (g, t) {
       var p = t.payload || {};
-      var existente = g.drive.acharPorPropriedade(p.pasta_drive_id, 'gradipTarefa', t.id, 'ARQUIVO');
-      if (existente) return sucesso({ drive_arquivo_id: existente, reaproveitado: true });
-      var id = g.docs.gerar(p.modelo, p.pasta_drive_id, p.nome || 'documento', p.campos || {}, { gradipTarefa: t.id });
-      return sucesso({ drive_arquivo_id: id });
+      var campos = p.campos || {};
+      var id = g.drive.acharPorPropriedade(p.pasta_drive_id, 'gradipTarefa', t.id, 'ARQUIVO');
+      var retomado = !!id;
+      if (id && (g.drive.propriedades(id) || {}).gradipEstado === 'PRONTO') return sucesso({ drive_arquivo_id: id, reaproveitado: true });
+      if (!id) id = g.docs.copiar(p.modelo, p.pasta_drive_id, p.nome || 'documento', { gradipTarefa: t.id, gradipEstado: 'COPIA' });
+      var pendentes = g.docs.preencher(id, campos);
+      if (pendentes.length) return falha('FALHA_REPROCESSAVEL', 'DOCUMENTO_INCOMPLETO', 'Campos sem preenchimento: ' + pendentes.length + '.');
+      g.drive.marcar(id, { gradipEstado: 'PRONTO' });
+      return sucesso({ drive_arquivo_id: id, retomado: retomado });
     },
     'AUD.ANCORA.EXPORTAR': function (g, t) {
       var p = t.payload || {};
@@ -149,12 +172,26 @@ var Nucleo = (function () {
   // único. O adaptador confere o formato pelos primeiros bytes, o tamanho e
   // o SHA-256, grava no Drive (idempotente pelo id do documento) e devolve
   // ao Worker o resumo do que chegou.
+  // Os bytes do Apps Script (Utilities.base64Decode) são Byte[] com sinal
+  // (-128 a 127); os do Node são sem sinal. A conferência normaliza cada
+  // byte (& 0xff) e exige a assinatura inteira (P3-NB-01).
+  var ASSINATURAS = [['PDF', [0x25, 0x50, 0x44, 0x46, 0x2d]], ['PNG', [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]], ['JPEG', [0xff, 0xd8, 0xff]]];
   function formatoPeloConteudo(b) {
-    if (b.length >= 5 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2d) return 'PDF';
-    if (b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'PNG';
-    if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'JPEG';
+    for (var i = 0; i < ASSINATURAS.length; i++) {
+      var a = ASSINATURAS[i][1];
+      if (b.length < a.length) continue;
+      var ok = true;
+      for (var j = 0; j < a.length && ok; j++) ok = (b[j] & 0xff) === a[j];
+      if (ok) return ASSINATURAS[i][0];
+    }
     return null;
   }
+  // Retomada (P3-B-02): o Worker abre uma transferência curta e exclusiva a
+  // cada apresentação do bilhete (DOC.BILHETE.USAR), dentro do prazo e até o
+  // limite de tentativas; a conclusão só vale para a transferência ativa. O
+  // arquivo é achado pela propriedade gradipDocumento antes de criar, e o
+  // SHA-256 enviado ao Worker é o do que está no Drive, não o da memória.
+  // Bilhete já concluído só confirma, sem gravar nada de novo.
   function receberArquivo(g, chamar, novoId, pedido) {
     if (!pedido || typeof pedido.bilhete !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(pedido.bilhete)) return { ok: false, erro: 'BILHETE_INVALIDO' };
     var bytes = g.deBase64(pedido.conteudo_base64 || '');
@@ -167,11 +204,19 @@ var Nucleo = (function () {
       var doc = u.resultado;
       var resumo = g.sha256(bytes);
       var confere = doc.formato === formato && doc.tamanho_bytes === bytes.length && doc.sha256 === resumo;
+      if (doc.concluido) return { ok: doc.estado === 'NO_DRIVE' && confere, erro: confere ? (doc.estado === 'NO_DRIVE' ? null : 'TRANSFERENCIA_FALHOU') : 'CONTEUDO_DIVERGENTE', documento_id: doc.documento_id, ja_concluido: true };
       var pasta = g.propriedades.ler('PASTA_RECEBIDOS_ID');
-      var id = null;
-      if (confere) id = g.drive.acharPorPropriedade(pasta, 'gradipDocumento', doc.documento_id, 'ARQUIVO') || g.drive.criarArquivo(pasta, doc.nome_arquivo, bytes, { gradipDocumento: doc.documento_id });
-      return depois(chamar('bilhetes/concluir', { execucao_id: novoId(), documento_id: doc.documento_id, sha256: resumo, drive_arquivo_id: id }), function (c) {
-        return { ok: confere && !!c && c.resposta === 'SUCESSO', erro: confere ? null : 'CONTEUDO_DIVERGENTE', documento_id: doc.documento_id };
+      var id = g.drive.acharPorPropriedade(pasta, 'gradipDocumento', doc.documento_id, 'ARQUIVO');
+      var gravado = null;
+      if (id) gravado = g.sha256(g.drive.bytes(id));
+      else if (confere) { id = g.drive.criarArquivo(pasta, doc.nome_arquivo, bytes, { gradipDocumento: doc.documento_id }); gravado = g.sha256(g.drive.bytes(id)); }
+      var final = gravado || resumo;
+      return depois(chamar('bilhetes/concluir', { execucao_id: novoId(), documento_id: doc.documento_id, transferencia_id: doc.transferencia_id, sha256: final, drive_arquivo_id: gravado === doc.sha256 ? id : null }), function (c) {
+        // Com o arquivo certo já no Drive (criado por uma tentativa anterior),
+        // a conclusão vale; quem mandou conteúdo diferente ouve CONTEUDO_DIVERGENTE.
+        var concluiu = !!c && c.resposta === 'SUCESSO';
+        var ok = concluiu && gravado === doc.sha256 && confere;
+        return { ok: ok, erro: ok ? null : (!concluiu ? ((c && c.motivo) || 'CONCLUSAO_RECUSADA') : 'CONTEUDO_DIVERGENTE'), documento_id: doc.documento_id };
       });
     });
   }

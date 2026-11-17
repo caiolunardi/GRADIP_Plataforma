@@ -36,7 +36,8 @@
     "SESSAO_EQUIPE_MINUTOS": "480",
     "SESSAO_ALUNO_MINUTOS": "720",
     "SESSAO_ULTIMO_USO_MINUTOS": "5",
-    "BILHETE_MINUTOS": "10"
+    "BILHETE_MINUTOS": "10",
+    "BILHETE_TRANSFERENCIA_SEGUNDOS": "120"
   },
   "env": {
     "homologacao": {
@@ -52,7 +53,8 @@
         "SESSAO_EQUIPE_MINUTOS": "480",
         "SESSAO_ALUNO_MINUTOS": "720",
         "SESSAO_ULTIMO_USO_MINUTOS": "5",
-        "BILHETE_MINUTOS": "10"
+        "BILHETE_MINUTOS": "10",
+        "BILHETE_TRANSFERENCIA_SEGUNDOS": "120"
       }
     }
   }

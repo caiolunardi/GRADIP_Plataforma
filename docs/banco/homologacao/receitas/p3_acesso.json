@@ -1,0 +1,19 @@
+{
+  "nome": "P3 acesso: H-20, H-21 e H-10 pela API, sem as telas do protótipo",
+  "contas": {
+    "gestor": "conta G-9 do responsável, com ace.ADMINISTRADOR (passo 2.4)",
+    "servidor": "conta G-9 de servidor, sem perfil em pes"
+  },
+  "valores": { "PESSOA_SERVIDOR": "UUID da pessoa fictícia da conta servidor (passo 2.4)" },
+  "passos": [
+    { "id": "E-1", "conta": "gestor", "acao": "entrar", "esperado": { "status": 200 } },
+    { "id": "E-2", "conta": "servidor", "acao": "entrar", "esperado": { "status": 200 } },
+    { "id": "H-20", "conta": "servidor", "acao": "operacao", "codigo": "PES.PESSOA.BUSCAR", "dados": { "termo": "Ficticia" }, "esperado": { "status": 403, "resposta": "NEGADO", "motivo": "PERFIL_SEM_OPERACAO" } },
+    { "id": "H-21a", "conta": "gestor", "acao": "operacao", "codigo": "ACE.ATRIBUICAO.CONCEDER", "dados": { "id": "{{uuid:atribuicao}}", "pessoa_id": "{{PESSOA_SERVIDOR}}", "modulo": "pes", "perfil": "LEITOR", "observacao": "Ensaio da homologação" }, "esperado": { "status": 200, "resposta": "SUCESSO" } },
+    { "id": "H-21b", "conta": "servidor", "acao": "operacao", "codigo": "PES.PESSOA.BUSCAR", "dados": { "termo": "Ficticia" }, "esperado": { "status": 200, "resposta": "SUCESSO" } },
+    { "id": "H-21c", "conta": "gestor", "acao": "operacao", "codigo": "ACE.ATRIBUICAO.REVOGAR", "dados": { "id": "{{uuid:atribuicao}}", "versao": 1, "motivo": "Fim do ensaio da homologação" }, "esperado": { "status": 200, "resposta": "SUCESSO" } },
+    { "id": "H-21d", "conta": "servidor", "acao": "operacao", "codigo": "PES.PESSOA.BUSCAR", "dados": { "termo": "Ficticia" }, "esperado": { "status": 403, "resposta": "NEGADO" } },
+    { "id": "H-10", "conta": "gestor", "acao": "sair", "esperado": { "status": 200 } },
+    { "id": "H-10b", "conta": "gestor", "acao": "operacao", "codigo": "PES.PESSOA.BUSCAR", "dados": { "termo": "Ficticia" }, "esperado": { "status": 401 } }
+  ]
+}

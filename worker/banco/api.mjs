@@ -62,9 +62,16 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
     return { sessao: s, aberta, identidade: identidadeDaSessao({ conta: s.conta, sessao: s.sessao, portal: s.portal }) };
   }
 
+  // O público do login dos portais (cliente "Aplicativo da Web") e o do
+  // adaptador (cliente OAuth do projeto do Apps Script) são clientes
+  // diferentes; o mesmo valor nas duas listas é erro de configuração e as
+  // duas entradas falham fechadas (P3-NB-03).
+  const publicosMisturados = [...lista(env.ADAPTADOR_AUDIENCIAS)].some((a) => lista(env.GOOGLE_CLIENTES).has(a));
+
   async function login(request, origem, portal) {
     const c = await corpo(request);
     if (c.erro) return erro(400, c.erro, cors(origem));
+    if (publicosMisturados) return erro(500, 'CONFIGURACAO_INVALIDA', cors(origem));
     const v = await google.verificar(c.valor.credencial, { audiencias: lista(env.GOOGLE_CLIENTES), dominios: lista(env.DOMINIOS_PERMITIDOS) });
     if (!v.ok) {
       // Só a recusa de um token assinado pelo Google é registrada; o forjado
@@ -120,6 +127,7 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
   async function adaptador(request, rota) {
     const auth = request.headers.get('authorization') ?? '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+    if (publicosMisturados) return erro(500, 'CONFIGURACAO_INVALIDA');
     const v = await google.verificar(token, { audiencias: lista(env.ADAPTADOR_AUDIENCIAS), dominios: null });
     if (!v.ok) return erro(401, v.motivo);
     const cliente = request.headers.get('x-gradip-cliente') ?? '';
@@ -144,11 +152,11 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
       if (typeof b.bilhete !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(b.bilhete)) return erro(400, 'BILHETE_INVALIDO');
       const h = await resumoDoBilhete(b.bilhete);
       const achado = await bilhetePeloResumo(db, h);
-      const r = await servico.alterar('DOC.BILHETE.USAR', { identidade, execucao_id: b.execucao_id, dados: { token_hash: h, bilhete_id: achado?.id ?? null } });
+      const r = await servico.alterar('DOC.BILHETE.USAR', { identidade, execucao_id: b.execucao_id, dados: { token_hash: h, bilhete_id: achado?.id ?? null, transferencia: novoUuid() } });
       return resposta(r);
     }
     if (rota === 'bilhetes/concluir') {
-      const r = await servico.alterar('DOC.BILHETE.CONCLUIR', { identidade, execucao_id: b.execucao_id, dados: { documento_id: b.documento_id, sha256: b.sha256, drive_arquivo_id: b.drive_arquivo_id ?? null } });
+      const r = await servico.alterar('DOC.BILHETE.CONCLUIR', { identidade, execucao_id: b.execucao_id, dados: { documento_id: b.documento_id, transferencia_id: b.transferencia_id, sha256: b.sha256, drive_arquivo_id: b.drive_arquivo_id ?? null } });
       return resposta(r);
     }
     return erro(404, 'ROTA_DESCONHECIDA');

@@ -30,8 +30,9 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [42_int.sql](ddl/proposta/42_int.sql) | 0042_int_reserva_por_tentativa.sql | 0 | 0 | 0 |
 | [43_aud.sql](ddl/proposta/43_aud.sql) | 0043_aud_expurgo_da_navegacao.sql | 0 | 0 | 0 |
 | [44_doc.sql](ddl/proposta/44_doc.sql) | 0044_doc_bilhetes_de_envio.sql | 1 | 0 | 0 |
+| [45_doc.sql](ddl/proposta/45_doc.sql) | 0045_doc_transferencia_do_bilhete.sql | 0 | 0 | 0 |
 
-Total: 105 tabelas, 199 índices criados explicitamente, 2 visões e 8 gatilhos.
+Total: 105 tabelas, 200 índices criados explicitamente, 2 visões e 8 gatilhos.
 
 ## Dependências entre módulos
 
@@ -5347,6 +5348,9 @@ Futura migration: `0044_doc_bilhetes_de_envio.sql`. Linhas de referência semead
 | `expira_em` | TEXT | não |  |  | N1 | Fim da validade (UTC), exclusivo. |
 | `usado_em` | TEXT | sim |  |  | N1 | Uso pelo adaptador (UTC); usado, não vale de novo. |
 | `concluido_em` | TEXT | sim |  |  | N1 | Devolução do resultado pelo adaptador (UTC). |
+| `transferencia_id` | TEXT | sim |  |  | N1 acrescida em 0045_doc_transferencia_do_bilhete.sql | Identificador (UUID) da transferência aberta pela última apresentação; NULL antes da primeira. |
+| `transferencia_ate` | TEXT | sim |  |  | N1 acrescida em 0045_doc_transferencia_do_bilhete.sql | Fim (UTC, exclusivo) da transferência aberta; enquanto vale, outra apresentação é recusada. |
+| `tentativas` | INTEGER | não | 0 |  | N1 acrescida em 0045_doc_transferencia_do_bilhete.sql | Apresentações que abriram transferência; o Worker recusa depois do limite. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -5356,6 +5360,9 @@ Futura migration: `0044_doc_bilhetes_de_envio.sql`. Linhas de referência semead
 - `expira_em`: `expira_em GLOB '????-??-??T??:??:??.???Z'`
 - `usado_em`: `usado_em IS NULL OR usado_em GLOB '????-??-??T??:??:??.???Z'`
 - `concluido_em`: `concluido_em IS NULL OR concluido_em GLOB '????-??-??T??:??:??.???Z'`
+- `transferencia_id`: `transferencia_id IS NULL OR (length(transferencia_id) = 36 AND transferencia_id NOT GLOB '*[^0-9a-f-]*' AND substr(transferencia_id, 9, 1) \|\| substr(transferencia_id, 14, 1) \|\| substr(transferencia_id, 19, 1) \|\| substr(transferencia_id, 24, 1) = '----' AND length(replace(transferencia_id, '-', '')) = 32)`
+- `transferencia_ate`: `transferencia_ate IS NULL OR transferencia_ate GLOB '????-??-??T??:??:??.???Z'`
+- `tentativas`: `tentativas >= 0`
 - tabela: `CHECK (emitido_em < expira_em)`
 - tabela: `CHECK (concluido_em IS NULL OR usado_em IS NOT NULL)`
 
@@ -5364,3 +5371,7 @@ Futura migration: `0044_doc_bilhetes_de_envio.sql`. Linhas de referência semead
 | (documento_id) | doc_documentos (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
 
 Regras citadas: —. Decisões pendentes e lacunas citadas: DP-08, DP-11.
+
+## 45_doc.sql
+
+Futura migration: `0045_doc_transferencia_do_bilhete.sql`. Linhas de referência semeadas: ace_operacoes (1).

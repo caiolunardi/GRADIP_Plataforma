@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validação local do pacote P3 (docs/banco/ensaios/P3.md, mandato 09). Num
+# Validação local do pacote P3 (docs/banco/ensaios/P3.md, mandatos 09 e 10). Num
 # checkout limpo, sem conta da Cloudflare, sem conta Google, sem token e sem
 # banco remoto: o Wrangler só roda com --local e --persist-to numa pasta
 # temporária, com dados fictícios. O "Google" dos testes é um par de chaves
@@ -31,7 +31,7 @@ else
   (cd "$F" && npm install --no-save --no-audit --no-fund --loglevel=error "wrangler@$WRANGLER_VERSAO" >/dev/null)
 fi
 export WRANGLER_FERRAMENTAS="$F" WRANGLER_BIN="$F/node_modules/wrangler/bin/wrangler.js"
-node -e 'const r=require("module").createRequire(process.argv[1]+"/package.json"); const v=(p)=>{try{return require(r.resolve(p+"/package.json")).version}catch{return null}}; const x=(c)=>require("child_process").execSync(c).toString().trim(); console.log(JSON.stringify({node:process.version, npm:x("npm --version"), wrangler:v("wrangler"), miniflare:v("miniflare"), workerd:v("workerd"), commit:x("git rev-parse HEAD"), arvore_limpa:x("git status --porcelain -- worker tests migrations docs/banco/ferramentas adaptador wrangler.banco.jsonc")==="", plataforma:process.platform+"-"+process.arch}))' "$F" > "$O/versoes.json"
+node -e 'const r=require("module").createRequire(process.argv[1]+"/package.json"); const v=(p)=>{try{return require(r.resolve(p+"/package.json")).version}catch{return null}}; const x=(c)=>require("child_process").execSync(c).toString().trim(); console.log(JSON.stringify({node:process.version, npm:x("npm --version"), wrangler:v("wrangler"), miniflare:v("miniflare"), workerd:v("workerd"), commit:x("git rev-parse HEAD"), arvore_limpa:x("git status --porcelain -- worker tests migrations docs/banco/ferramentas docs/banco/homologacao docs/banco/ensaios/p3-local/reproduzir.sh docs/banco/ensaios/p3-local/matriz.mjs adaptador wrangler.banco.jsonc")==="", plataforma:process.platform+"-"+process.arch}))' "$F" > "$O/versoes.json"
 W() { node "$WRANGLER_BIN" "$@"; }
 
 # 2. DDL anotado, dicionário, classes de cópia (DP-21) e migrations/ contra o DDL.
@@ -40,7 +40,7 @@ node --no-warnings docs/banco/ferramentas/ddl.mjs dicionario --conferir > "$O/di
 node --no-warnings docs/banco/ferramentas/ddl.mjs campos --conferir > "$O/campos_conferir.txt"
 node --no-warnings docs/banco/ferramentas/migracoes.mjs conferir > "$O/migracoes_conferir.jsonl"
 
-# 3. Aplicação limpa (0001 a 0008 e 0041 a 0044) e segunda aplicação, no D1 local vazio.
+# 3. Aplicação limpa (0001 a 0008 e 0041 a 0045) e segunda aplicação, no D1 local vazio.
 W d1 migrations apply BANCO --local --config wrangler.banco.jsonc --persist-to "$T/estado" > "$O/apply_1.txt" 2>&1
 W d1 migrations apply BANCO --local --config wrangler.banco.jsonc --persist-to "$T/estado" > "$O/apply_2.txt" 2>&1
 grep -q 'No migrations to apply' "$O/apply_2.txt"
@@ -48,10 +48,25 @@ W d1 execute BANCO --local --config wrangler.banco.jsonc --persist-to "$T/estado
 W d1 execute BANCO --local --config wrangler.banco.jsonc --persist-to "$T/estado" --json --command "PRAGMA foreign_key_check" > "$O/fk.json" 2>/dev/null
 node --no-warnings docs/banco/ferramentas/migracoes.mjs catalogo "$O/retrato.json" "$O/fk.json" > "$O/catalogo_local.jsonl"
 
-# 4. O ambiente de homologação da configuração, exercido no D1 local, com os
-# dados fictícios da homologação (docs/banco/homologacao/dados_ficticios.sql).
-W d1 migrations apply BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" > "$O/homologacao_apply.txt" 2>&1
+# 4. Expansão de um banco do P2 povoado no ambiente de homologação da
+# configuração (D1 local): 0001 a 0008 por uma configuração temporária que só
+# vê as migrations do P2, os dados fictícios da homologação
+# (docs/banco/homologacao/dados_ficticios.sql), o preflight da 0042
+# (P3-NB-02; sem tarefa EM_EXECUCAO, OK) e então 0041 a 0045, com o catálogo.
+# O caminho com reservas antigas (PARADA e TRATAR) está na suíte
+# p3_transicao_0042.
+mkdir -p "$T/migrations-p2"; cp migrations/000[1-8]_*.sql "$T/migrations-p2/"
+sed -e "s#\"main\": \"worker/banco/index.mjs\"#\"main\": \"$REPO/worker/banco/index.mjs\"#" -e "s#\"migrations_dir\": \"migrations\"#\"migrations_dir\": \"$T/migrations-p2\"#g" wrangler.banco.jsonc > "$T/wrangler.p2.jsonc"
+W d1 migrations apply BANCO --env homologacao --local --config "$T/wrangler.p2.jsonc" --persist-to "$T/homologacao" > "$O/homologacao_apply_p2.txt" 2>&1
 W d1 execute BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" --file docs/banco/homologacao/dados_ficticios.sql > "$O/homologacao_dados_ficticios.txt" 2>&1
+node --no-warnings docs/banco/homologacao/p3_preflight.mjs --local "$T/homologacao" --env homologacao > "$O/homologacao_preflight.json"
+W d1 migrations apply BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" > "$O/homologacao_apply.txt" 2>&1
+W d1 migrations apply BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" > "$O/homologacao_apply_2.txt" 2>&1
+grep -q 'No migrations to apply' "$O/homologacao_apply_2.txt"
+W d1 execute BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" --json --command "$(node --no-warnings docs/banco/ferramentas/migracoes.mjs consulta)" > "$O/homologacao_retrato.json" 2>/dev/null
+W d1 execute BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" --json --command "PRAGMA foreign_key_check" > "$O/homologacao_fk.json" 2>/dev/null
+node --no-warnings docs/banco/ferramentas/migracoes.mjs catalogo "$O/homologacao_retrato.json" "$O/homologacao_fk.json" > "$O/catalogo_homologacao.jsonl"
+W d1 execute BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" --json --command "SELECT (SELECT count(*) FROM pes_pessoas WHERE numero_usp IN ('990000001', '990000002')) AS pessoas_ficticias, (SELECT count(*) FROM aud_eventos WHERE operacao_codigo = 'AUD.MANUTENCAO.REGISTRAR') AS manutencoes, (SELECT count(*) FROM int_clientes WHERE codigo = 'ADAPTADOR_WORKSPACE') AS cliente_adaptador" > "$O/homologacao_dados_depois.json" 2>/dev/null
 
 # 5. Suítes do P2 e do P3 sobre cópias do estado migrado. Os testes do P3
 # acrescentam em casos.jsonl cada recusa e cada caso da matriz do mandato.

@@ -46,6 +46,12 @@ export async function reconciliar(servico) {
   return [resumo('INT.RECONCILIACAO.EXECUTAR', await servico.alterar('INT.RECONCILIACAO.EXECUTAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: { tarefa: servico.novoUuid() } }))];
 }
 
+// Destino das transferências do envio direto que não podem mais ser
+// retomadas (bilhete vencido sem conclusão; P3-B-02).
+export async function encerrarBilhetes(servico) {
+  return [resumo('DOC.BILHETES.ENCERRAR', await servico.alterar('DOC.BILHETES.ENCERRAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: {} }))];
+}
+
 export async function expurgarNavegacao(servico) {
   return [resumo('AUD.NAVEGACAO.EXPURGAR', await servico.alterar('AUD.NAVEGACAO.EXPURGAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: {} }))];
 }
@@ -55,7 +61,7 @@ export async function rotinaFrequente(servico, db) {
 }
 // A âncora vem depois do selo do dia, para ancorar o último evento selado.
 export async function rotinaDiaria(servico, db) {
-  return [...(await selar(servico, db)), ...(await ancorar(servico, db)), ...(await reconciliar(servico)), ...(await expurgarNavegacao(servico))];
+  return [...(await selar(servico, db)), ...(await ancorar(servico, db)), ...(await encerrarBilhetes(servico)), ...(await reconciliar(servico)), ...(await expurgarNavegacao(servico))];
 }
 
 export async function rodarAgendada(servico, db, cron) {

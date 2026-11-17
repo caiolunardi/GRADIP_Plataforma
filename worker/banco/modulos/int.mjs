@@ -257,10 +257,41 @@ export const operacoes = [
       WHERE ${MARCA} AND NOT EXISTS (SELECT 1 FROM int_divergencias AS d WHERE d.estado = 'ABERTA' AND d.codigo = '${codigo}' AND d.entidade_tabela = '${tabela}' AND d.entidade_id = x.ref)${condicao ? ` AND ${condicao}` : ''}`;
       const umDia = `strftime('%Y-%m-%dT%H:%M:%fZ', ${INSTANTE}, '-1 day')`;
       const dezMinutos = `strftime('%Y-%m-%dT%H:%M:%fZ', ${INSTANTE}, '-10 minutes')`;
-      const pagina = `(SELECT json_object('itens', json_group_array(json_object('tabela', i.tabela, 'id', i.id, 'drive_id', i.drive_id, 'pasta_drive_id', i.pasta_drive_id))) FROM (
-          SELECT 'doc_documentos' AS tabela, d.id, d.drive_arquivo_id AS drive_id, p.drive_pasta_id AS pasta_drive_id, d.transferido_em AS quando FROM doc_documentos AS d LEFT JOIN doc_pastas AS p ON p.id = d.pasta_id WHERE d.estado = 'NO_DRIVE'
-          UNION ALL SELECT 'doc_pastas', p.id, p.drive_pasta_id, s.drive_pasta_id, p.criada_em FROM doc_pastas AS p LEFT JOIN doc_pastas AS s ON s.id = p.pasta_superior_id WHERE p.estado = 'NO_DRIVE' AND p.finalidade <> 'RAIZ'
-          ORDER BY quando DESC LIMIT $itens) AS i)`;
+      // Rodízio persistido (P3-B-03): o universo (documentos e pastas
+      // NO_DRIVE) tem uma ordem estável, (quando, tabela, id); cada página
+      // começa depois do último item da página anterior concluída, guardado em
+      // payload.cobertura da última tarefa de conferência. A página que
+      // alcança o fim da ordem fecha o ciclo (cobertura.fim = 1), e a do dia
+      // seguinte recomeça do início, com o ciclo seguinte. O que entra
+      // durante o ciclo com data posterior ao ponteiro ainda é coberto nele;
+      // com data anterior, no ciclo seguinte. Cada dia confere no máximo
+      // $itens itens.
+      const universo = `SELECT 'doc_documentos' AS tabela, d.id, d.drive_arquivo_id AS drive_id, p.drive_pasta_id AS pasta_drive_id, coalesce(d.transferido_em, d.recebido_em, '') AS quando FROM doc_documentos AS d LEFT JOIN doc_pastas AS p ON p.id = d.pasta_id WHERE d.estado = 'NO_DRIVE'
+          UNION ALL SELECT 'doc_pastas', p.id, p.drive_pasta_id, s.drive_pasta_id, coalesce(p.criada_em, '') FROM doc_pastas AS p LEFT JOIN doc_pastas AS s ON s.id = p.pasta_superior_id WHERE p.estado = 'NO_DRIVE' AND p.finalidade <> 'RAIZ'`;
+      // A página só avança quando a anterior foi concluída (CONCLUIDA); se
+      // ela ainda não rodou ou falhou, a do dia repete o mesmo trecho
+      // (cobertura.desde), sem pular itens.
+      const anterior = "SELECT payload_json AS p, estado AS e FROM int_tarefas WHERE tipo_codigo = 'DRIVE.CONFERENCIA.EXECUTAR' AND modulo_codigo = 'int' AND entidade_tabela = 'int_tarefas' ORDER BY criada_em DESC, id DESC LIMIT 1";
+      const cob = (k) => `json_extract(a.p, '$.cobertura.${k}')`;
+      const fimAnterior = `coalesce(${cob('fim')}, 1)`;
+      const pagina = `(WITH u AS (${universo}),
+        c AS (SELECT CASE WHEN a.p IS NULL THEN 1 WHEN a.e = 'CONCLUIDA' THEN ${fimAnterior} ELSE ${cob('desde')} IS NULL END AS novo,
+          CASE WHEN a.p IS NULL THEN 1 WHEN a.e = 'CONCLUIDA' AND ${fimAnterior} = 1 THEN coalesce(${cob('ciclo')}, 0) + 1 ELSE coalesce(${cob('ciclo')}, 1) END AS ciclo,
+          CASE WHEN a.p IS NOT NULL AND a.e <> 'CONCLUIDA' THEN 1 ELSE 0 END AS repetida,
+          CASE WHEN a.e = 'CONCLUIDA' THEN ${cob('ate.quando')} ELSE ${cob('desde.quando')} END AS q,
+          CASE WHEN a.e = 'CONCLUIDA' THEN ${cob('ate.tabela')} ELSE ${cob('desde.tabela')} END AS t,
+          CASE WHEN a.e = 'CONCLUIDA' THEN ${cob('ate.id')} ELSE ${cob('desde.id')} END AS i
+          FROM (SELECT 1) LEFT JOIN (${anterior}) AS a ON 1 = 1),
+        s AS (SELECT u.* FROM u, c WHERE c.novo = 1 OR (u.quando, u.tabela, u.id) > (c.q, c.t, c.i) ORDER BY u.quando, u.tabela, u.id LIMIT $itens),
+        ult AS (SELECT quando, tabela, id FROM s ORDER BY quando DESC, tabela DESC, id DESC LIMIT 1)
+        SELECT json_object(
+          'itens', (SELECT json_group_array(json_object('tabela', o.tabela, 'id', o.id, 'drive_id', o.drive_id, 'pasta_drive_id', o.pasta_drive_id)) FROM (SELECT * FROM s ORDER BY quando, tabela, id) AS o),
+          'cobertura', json_object('ciclo', c.ciclo, 'inicio_do_ciclo', c.novo, 'repetida', c.repetida,
+            'desde', CASE WHEN c.novo = 1 THEN NULL ELSE json_object('quando', c.q, 'tabela', c.t, 'id', c.i) END,
+            'ate', CASE WHEN ult.id IS NULL THEN NULL ELSE json_object('quando', ult.quando, 'tabela', ult.tabela, 'id', ult.id) END,
+            'fim', CASE WHEN ult.id IS NULL OR NOT EXISTS (SELECT 1 FROM u WHERE (u.quando, u.tabela, u.id) > (ult.quando, ult.tabela, ult.id)) THEN 1 ELSE 0 END,
+            'universo', (SELECT count(*) FROM u)))
+        FROM c LEFT JOIN ult ON 1 = 1)`;
       return {
         params: { itens: dados.itens ?? 100, tarefa: dados.tarefa },
         antesDoEvento: [
@@ -272,6 +303,8 @@ export const operacoes = [
             "SELECT id AS ref, modulo_codigo AS modulo FROM int_tarefas WHERE estado = 'FALHA_DEFINITIVA' AND coalesce(erro_codigo, '') <> 'ENVIO_INCERTO'"),
           divergencia('RESERVA_PARADA', 'int_tarefas', 'x.ref', 'Tarefa reservada com a reserva vencida há mais de um dia (adaptador parado).',
             `SELECT id AS ref, modulo_codigo AS modulo FROM int_tarefas WHERE estado = 'EM_EXECUCAO' AND reservada_ate < ${umDia}`),
+          divergencia('TRANSFERENCIA_NAO_CONCLUIDA', 'doc_documentos', 'x.ref', 'Envio direto com bilhete apresentado e vencido sem conclusão; o arquivo pode estar no Drive com a propriedade gradipDocumento (P3-B-02).',
+            "SELECT d.id AS ref, 'doc' AS modulo FROM doc_documentos AS d JOIN doc_bilhetes AS b ON b.documento_id = d.id WHERE d.estado = 'FALHA_TRANSFERENCIA' AND b.usado_em IS NOT NULL AND b.concluido_em IS NULL"),
           divergencia('MARCA_SOBRANDO', 'sis_execucoes_em_curso', 'x.ref', 'Marca da unidade de trabalho que sobrou de um batch interrompido (portão G-D1-01).',
             `SELECT execucao_id AS ref, 'sis' AS modulo FROM sis_execucoes_em_curso WHERE execucao_id <> $exec AND iniciada_em < ${dezMinutos}`),
           divergencia('REFERENCIA_QUEBRADA', 'int_tarefas', 'x.ref', 'Tarefa que aponta registro inexistente na tabela de origem (MODELO_LOGICO.md, seção 2.9).',

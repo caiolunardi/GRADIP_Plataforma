@@ -1,0 +1,10 @@
+{
+  "nome": "P3 passo 2.5: conta de execução do adaptador (INT.CLIENTE.SALVAR)",
+  "contas": { "gestor": "conta G-9 do responsável, com int.ADMINISTRADOR" },
+  "valores": { "CONTA_EXECUCAO": "e-mail da conta G-5 (fica omitido na trilha, DP-21)" },
+  "passos": [
+    { "id": "E-1", "conta": "gestor", "acao": "entrar", "esperado": { "status": 200 } },
+    { "id": "2.5", "conta": "gestor", "acao": "operacao", "codigo": "INT.CLIENTE.SALVAR", "dados": { "codigo": "ADAPTADOR_WORKSPACE", "conta_execucao": "{{CONTA_EXECUCAO}}", "ativo": true }, "esperado": { "status": 200, "resposta": "SUCESSO" } },
+    { "id": "S-1", "conta": "gestor", "acao": "sair", "esperado": { "status": 200 } }
+  ]
+}

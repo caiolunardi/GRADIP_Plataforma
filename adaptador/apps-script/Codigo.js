@@ -29,6 +29,9 @@ function chamarWorker_(rota, corpo) {
   try { return JSON.parse(texto); } catch (e) { return { resposta: 'FALHA', motivo: 'HTTP_' + r.getResponseCode() }; }
 }
 
+// Marcador {{campo}} como expressão regular do replaceText/findText.
+function marcador_(k) { return '\\{\\{' + String(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\}\\}'; }
+
 function hex_(bytes) {
   return bytes.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
 }
@@ -64,13 +67,24 @@ function fachada_() {
         } catch (e) { return null; }
       },
       mover: function (id, destino) { DriveApp.getFileById(id).moveTo(DriveApp.getFolderById(destino)); },
+      propriedades: function (id) { return Drive.Files.get(id, { fields: 'appProperties', supportsAllDrives: true }).appProperties || {}; },
+      // Acrescenta ou troca as chaves dadas; as outras propriedades ficam.
+      marcar: function (id, props_) { Drive.Files.update({ appProperties: props_ }, id, null, { supportsAllDrives: true, fields: 'id' }); },
     },
     docs: {
-      gerar: function (modelo, pasta, nome, campos, props_) {
-        var copia = Drive.Files.copy({ name: nome, parents: [pasta], appProperties: props_ }, modelo, { supportsAllDrives: true, fields: 'id' });
-        var corpo = DocumentApp.openById(copia.id).getBody();
-        Object.keys(campos).forEach(function (k) { corpo.replaceText('\\{\\{' + k + '\\}\\}', String(campos[k])); });
-        return copia.id;
+      // Cópia do modelo, já marcada (gradipTarefa, gradipEstado = COPIA).
+      copiar: function (modelo, pasta, nome, props_) {
+        return Drive.Files.copy({ name: nome, parents: [pasta], appProperties: props_ }, modelo, { supportsAllDrives: true, fields: 'id' }).id;
+      },
+      // Troca cada {{campo}} que ainda estiver no corpo, salva e reabre para
+      // conferir; devolve os campos cujo marcador sobrou (P3-B-01).
+      preencher: function (id, campos) {
+        var doc = DocumentApp.openById(id);
+        var corpo = doc.getBody();
+        Object.keys(campos).forEach(function (k) { corpo.replaceText(marcador_(k), String(campos[k]).replace(/[\\$]/g, '\\$&')); });
+        doc.saveAndClose();
+        var conferido = DocumentApp.openById(id).getBody();
+        return Object.keys(campos).filter(function (k) { return conferido.findText(marcador_(k)) !== null; });
       },
     },
     gmail: {
@@ -78,7 +92,11 @@ function fachada_() {
         // Rascunho + envio devolve o id da mensagem (sendEmail não devolve).
         // A opção noReply só existe em sendEmail: qual dos dois caminhos fica
         // no recibo "não responder" (INT-R02) é medido na homologação.
-        var rascunho = GmailApp.createDraft(m.para.join(','), m.assunto, m.texto || '', { htmlBody: m.html || undefined, replyTo: m.responderPara || undefined });
+        // PARA no primeiro argumento; CC e CCO nas opções próprias (P3-B-04).
+        var opcoes = { htmlBody: m.html || undefined, replyTo: m.responderPara || undefined };
+        if (m.cc && m.cc.length) opcoes.cc = m.cc.join(',');
+        if (m.cco && m.cco.length) opcoes.bcc = m.cco.join(',');
+        var rascunho = GmailApp.createDraft(m.para.join(','), m.assunto, m.texto || '', opcoes);
         var enviada = rascunho.send();
         return enviada.getId();
       },
@@ -119,9 +137,29 @@ function ensaioConclusaoPerdida() {
 
 // Envio direto (DP-08 c): a página manda o arquivo com o bilhete, em
 // text/plain (sem preflight), para o Web App deste projeto.
+// Um envio por vez neste projeto (LockService); a exclusão que vale é a
+// transferência aberta pelo Worker (DOC.BILHETE.USAR), que recusa a segunda
+// apresentação simultânea com TRANSFERENCIA_EM_CURSO.
 function doPost(e) {
   var pedido;
   try { pedido = JSON.parse(e.postData.contents); } catch (x) { pedido = null; }
-  var r = Nucleo.receberArquivo(fachada_(), chamarWorker_, Utilities.getUuid, pedido);
+  var trava = LockService.getScriptLock();
+  var r;
+  if (!trava.tryLock(20000)) r = { ok: false, erro: 'ADAPTADOR_OCUPADO' };
+  else {
+    try { r = Nucleo.receberArquivo(fachada_(), chamarWorker_, Utilities.getUuid, pedido); }
+    catch (x) { r = { ok: false, erro: 'FALHA_TEMPORARIA' }; }
+    finally { trava.releaseLock(); }
+  }
   return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Só na homologação, executada à mão (P3_HOMOLOGACAO.md, seção 1.2): mostra
+// no log o público (aud), o emissor, a validade e se o e-mail é verificado,
+// para preencher ADAPTADOR_AUDIENCIAS. Nunca registra o token nem o e-mail.
+function diagnosticoIdentidade() {
+  if (propriedade_('AMBIENTE') !== 'homologacao') throw new Error('Diagnóstico só na homologação.');
+  var partes = ScriptApp.getIdentityToken().split('.');
+  var dados = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(partes[1])).getDataAsString());
+  console.log(JSON.stringify({ aud: dados.aud, iss: dados.iss, exp: dados.exp, email_verified: dados.email_verified, tem_hd: !!dados.hd }));
 }

@@ -44,8 +44,13 @@ function googleFalso({ ambiente = 'homologacao', destinos = 'um@exemplo.invalid'
       bytes: (id) => objetos.get(id).bytes,
       estado: (id) => { const o = objetos.get(id); return o ? { pai: o.pai, lixeira: o.lixeira } : null; },
       mover: (id, destino) => { objetos.get(id).pai = destino; conta.movidos = (conta.movidos ?? 0) + 1; },
+      propriedades: (id) => ({ ...(objetos.get(id)?.props ?? {}) }),
+      marcar: (id, p) => { const o = objetos.get(id); o.props = { ...o.props, ...p }; },
     },
-    docs: { gerar: (modelo, pasta, nome, campos, p) => { conta.criadas++; return novo({ tipo: 'ARQUIVO', pai: pasta, nome, props: p, modelo }); } },
+    docs: {
+      copiar: (modelo, pasta, nome, p) => { conta.criadas++; return novo({ tipo: 'ARQUIVO', pai: pasta, nome, props: { ...p }, modelo, campos: {} }); },
+      preencher: (id, campos) => { Object.assign(objetos.get(id).campos, campos); return []; },
+    },
     gmail: { enviar: (m) => { if (conta.falharGmail) throw new Error(conta.falharGmail); enviados.push(m); return `gmail-ficticio-${enviados.length}`; } },
     planilha: { linhas: () => linhas.map((l) => [...l]), acrescentar: (l) => { linhas.push(l); return linhas.length; } },
   };
@@ -82,7 +87,7 @@ test('adaptador: cada tipo repetido produz um efeito só no Google (pela proprie
 
 test('adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA é INCERTO e não reenvia; só com reenvio_autorizado; destino fora da lista de teste não sai', () => {
   const f = googleFalso();
-  const t = { id: 't-1', tipo_codigo: 'GMAIL.MENSAGEM.ENVIAR', payload: {}, mensagem: { id: 'm-9', assunto: 'A', corpo_texto: 'B', destinatarios: [{ endereco: 'um@exemplo.invalid' }] } };
+  const t = { id: 't-1', tipo_codigo: 'GMAIL.MENSAGEM.ENVIAR', payload: {}, mensagem: { id: 'm-9', assunto: 'A', corpo_texto: 'B', destinatarios: [{ endereco: 'um@exemplo.invalid', papel: 'PARA' }] } };
   f.conta.falharGmail = 'Service invoked too many times';
   igual(N.executar(f.g, t), { resultado: 'INCERTO', retorno: null, erro: { codigo: 'ENVIO_INCERTO', mensagem: 'O Gmail não confirmou o envio.' } });
   assert.equal(f.props.get('gradip_msg_m-9'), 'ENVIANDO');
@@ -91,7 +96,7 @@ test('adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA é INCERTO e não re
   assert.equal(f.enviados.length, 0);
   assert.equal(N.executar(f.g, { ...t, payload: { reenvio_autorizado: true } }).resultado, 'SUCESSO');
   assert.equal(f.enviados.length, 1);
-  const fora = N.executar(f.g, { ...t, mensagem: { ...t.mensagem, id: 'm-10', destinatarios: [{ endereco: 'real@outro.invalid' }] } });
+  const fora = N.executar(f.g, { ...t, mensagem: { ...t.mensagem, id: 'm-10', destinatarios: [{ endereco: 'real@outro.invalid', papel: 'PARA' }] } });
   assert.deepEqual([fora.resultado, fora.erro.codigo], ['FALHA_DEFINITIVA', 'DESTINO_NAO_PERMITIDO']);
   assert.equal(N.executar(googleFalso({ destinos: '' }).g, { ...t, mensagem: { ...t.mensagem, id: 'm-11' } }).erro.codigo, 'DESTINO_NAO_PERMITIDO', 'lista vazia: nada sai na homologação');
 });
@@ -165,7 +170,7 @@ test('adaptador de ponta a ponta com o Worker: um ciclo conclui pasta, envio, e-
   } finally { await c.fechar(); }
 });
 
-test('DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o bilhete vale uma vez', async () => {
+test('DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o efeito vale uma vez', async () => {
   const c = await cenarioP3();
   try {
     await ligarAdaptador(c.db);
@@ -181,7 +186,10 @@ test('DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o b
     const salvo = [...f.objetos.values()].find((o) => o.props?.gradipDocumento === uuid(3201));
     assert.deepEqual([salvo.pai, sha(salvo.bytes)], ['pasta-recebidos-ficticia', sha(pdf)]);
     assert.deepEqual(await um(c.db, 'SELECT estado, drive_arquivo_id FROM doc_documentos WHERE id = ?1', uuid(3201)), { estado: 'NO_DRIVE', drive_arquivo_id: salvo.id });
-    igual(await N.receberArquivo(f.g, chamar, () => uuid(++k), { bilhete: b1, conteudo_base64: pdf.toString('base64') }), { ok: false, erro: 'BILHETE_USADO' });
+    // Depois da conclusão, o mesmo bilhete só confirma: nada é gravado de novo (P3-B-02).
+    const criadasAntes = f.conta.criadas;
+    igual(await N.receberArquivo(f.g, chamar, () => uuid(++k), { bilhete: b1, conteudo_base64: pdf.toString('base64') }), { ok: true, erro: null, documento_id: uuid(3201), ja_concluido: true });
+    assert.equal(f.conta.criadas, criadasAntes);
     // Conteúdo que não é PDF: recusado antes de gastar o bilhete.
     const b2 = await emitir(3210);
     igual(await N.receberArquivo(f.g, chamar, () => uuid(++k), { bilhete: b2, conteudo_base64: Buffer.from('<html>nao e pdf</html>').toString('base64') }), { ok: false, erro: 'FORMATO_NAO_ACEITO' });
