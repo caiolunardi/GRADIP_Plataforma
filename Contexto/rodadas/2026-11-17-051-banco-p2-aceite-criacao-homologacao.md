@@ -56,3 +56,60 @@ A saída compartilhável é a última linha JSON. O estado `criado` significa qu
 Exercitei o roteiro com respostas simuladas em sete casos. Passaram a primeira criação, a conferência de banco existente e as paradas para conta divergente, UUID divergente, listagem inválida, falha de criação e retorno de outro banco pelo `d1 info`. A conferência do banco institucional será registrada após a execução do responsável.
 
 O próximo passo após a confirmação do alvo é a autorização operacional para aplicar `0001` a `0008` e carregar os dados fictícios.
+
+## Retomar com o perfil institucional do Wrangler
+
+Na primeira tentativa do responsável, o Git entregou o roteiro e o `whoami --json` do Wrangler não listou a conta institucional esperada. O roteiro parou antes da listagem ou criação de D1. A criação continua pendente sob a autorização D-042.
+
+No PC do ensaio, execute o bloco abaixo em qualquer pasta do PowerShell. Abra o link emitido no perfil do navegador com acesso à Cloudflare institucional e selecione a conta GRADIP se o login oferecer essa escolha. Depois da autenticação, o mesmo bloco retoma a criação. O perfil OAuth `gradip-institucional` fica disponível no Wrangler para as próximas operações. As variáveis de autenticação da sessão do PowerShell são restauradas ao final. Confirmei no Wrangler 4.162.0 a opção `auth create --browser=false` e a leitura de `CLOUDFLARE_AUTH_PROFILE` por `whoami --json`.
+
+```powershell
+& {
+  $ErrorActionPreference = 'Stop'
+  $p1 = Join-Path $env:LOCALAPPDATA 'GRADIP\P1-e330bd6\ensaio'
+  $trabalho = Join-Path $env:LOCALAPPDATA 'GRADIP\P2-homologacao'
+  $roteiro = Join-Path $trabalho 'criar_d1.mjs'
+  if (-not (Test-Path -LiteralPath $roteiro -PathType Leaf)) {
+    throw 'Rode no PC em que voce baixou o roteiro do P2.'
+  }
+
+  $conta = (Get-Content -LiteralPath (Join-Path $p1 'prova.json') -Raw -Encoding UTF8 |
+    ConvertFrom-Json).conta_esperada
+  if ($conta -notmatch '^[0-9a-f]{32}$') { throw 'Account ID institucional invalido.' }
+
+  $ferramentas = Join-Path $p1 'ferramentas'
+  $manifesto = Join-Path $ferramentas 'node_modules\wrangler\package.json'
+  if (-not (Test-Path -LiteralPath $manifesto) -or
+      (Get-Content -LiteralPath $manifesto -Raw | ConvertFrom-Json).version -ne '4.162.0') {
+    $ferramentas = Join-Path $trabalho 'ferramentas'
+  }
+  $wrangler = Join-Path $ferramentas 'node_modules\wrangler\bin\wrangler.js'
+
+  $variaveis = @(
+    'CLOUDFLARE_API_TOKEN', 'CF_API_TOKEN', 'CLOUDFLARE_API_KEY', 'CF_API_KEY',
+    'CLOUDFLARE_EMAIL', 'CF_EMAIL', 'CLOUDFLARE_AUTH_PROFILE', 'GRADIP_P2_CONTA_ESPERADA'
+  )
+  $anteriores = @{}
+  foreach ($nome in $variaveis) {
+    $anteriores[$nome] = [Environment]::GetEnvironmentVariable($nome, 'Process')
+  }
+  try {
+    foreach ($nome in $variaveis) {
+      [Environment]::SetEnvironmentVariable($nome, $null, 'Process')
+    }
+    node $wrangler --cwd $trabalho auth create gradip-institucional --browser=false
+    if ($LASTEXITCODE -ne 0) { throw 'Falha ao autenticar o perfil do GRADIP no Wrangler.' }
+
+    $env:CLOUDFLARE_AUTH_PROFILE = 'gradip-institucional'
+    $env:GRADIP_P2_CONTA_ESPERADA = $conta
+    node $roteiro $ferramentas $trabalho
+    if ($LASTEXITCODE -ne 0) { throw 'A criacao ou confirmacao do D1 ficou pendente.' }
+  } finally {
+    foreach ($nome in $variaveis) {
+      [Environment]::SetEnvironmentVariable($nome, $anteriores[$nome], 'Process')
+    }
+  }
+}
+```
+
+Compartilhe somente a última linha JSON do roteiro. O link de login e a prova local ficam com o operador.
