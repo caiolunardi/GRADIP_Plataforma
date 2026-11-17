@@ -1,0 +1,48 @@
+{"id":"M-01 fontes do recorte","ok":true,"fontes":["01_sis.sql -> 0001_sis_registro.sql","02_ins.sql -> 0002_ins_estrutura_institucional.sql","03_pes.sql -> 0003_pes_cadastro_unico.sql","04_ace.sql -> 0004_ace_identidade_e_permissoes.sql","05_int.sql -> 0005_int_fila_de_tarefas.sql","06_aud.sql -> 0006_aud_auditoria.sql","07_doc.sql -> 0007_doc_documentos.sql","08_sol.sql -> 0008_sol_nucleo_solicitacoes.sql"]}
+{"id":"M-02 arquivos da pasta = migrations do recorte, na ordem","ok":true,"esperados":["0001_sis_registro.sql","0002_ins_estrutura_institucional.sql","0003_pes_cadastro_unico.sql","0004_ace_identidade_e_permissoes.sql","0005_int_fila_de_tarefas.sql","0006_aud_auditoria.sql","0007_doc_documentos.sql","0008_sol_nucleo_solicitacoes.sql"],"presentes":["0001_sis_registro.sql","0002_ins_estrutura_institucional.sql","0003_pes_cadastro_unico.sql","0004_ace_identidade_e_permissoes.sql","0005_int_fila_de_tarefas.sql","0006_aud_auditoria.sql","0007_doc_documentos.sql","0008_sol_nucleo_solicitacoes.sql"]}
+{"id":"M-03 0001_sis_registro.sql: igual ao gerado do DDL","ok":true,"linhas_diferentes":0}
+{"id":"M-04 0001_sis_registro.sql: corpo = DDL na forma A","ok":true,"comentarios_depois_do_ponto_e_virgula":1}
+{"id":"M-05 0001_sis_registro.sql: última instrução é o próprio registro, único","ok":true,"nome_no_registro":"0001_sis_registro.sql","modulo_no_registro":"sis","registros":1}
+{"id":"M-06 0001_sis_registro.sql: checksum declarado = calculado","ok":true,"declarado":"2d139803b8cb277d571a77145622f271a7f321e3e5bd1d64bcf5abe15091cccf","calculado":"2d139803b8cb277d571a77145622f271a7f321e3e5bd1d64bcf5abe15091cccf"}
+{"id":"M-07 0001_sis_registro.sql: fins de linha LF no arquivo","ok":true}
+{"id":"M-03 0002_ins_estrutura_institucional.sql: igual ao gerado do DDL","ok":true,"linhas_diferentes":0}
+{"id":"M-04 0002_ins_estrutura_institucional.sql: corpo = DDL na forma A","ok":true,"comentarios_depois_do_ponto_e_virgula":9}
+{"id":"M-05 0002_ins_estrutura_institucional.sql: última instrução é o próprio registro, único","ok":true,"nome_no_registro":"0002_ins_estrutura_institucional.sql","modulo_no_registro":"ins","registros":1}
+{"id":"M-06 0002_ins_estrutura_institucional.sql: checksum declarado = calculado","ok":true,"declarado":"6f57284d60586aeea55aa06ffb32686a9fb2b599f3ecb73bacfcd6441e2f17e4","calculado":"6f57284d60586aeea55aa06ffb32686a9fb2b599f3ecb73bacfcd6441e2f17e4"}
+{"id":"M-07 0002_ins_estrutura_institucional.sql: fins de linha LF no arquivo","ok":true}
+{"id":"M-03 0003_pes_cadastro_unico.sql: igual ao gerado do DDL","ok":true,"linhas_diferentes":0}
+{"id":"M-04 0003_pes_cadastro_unico.sql: corpo = DDL na forma A","ok":true,"comentarios_depois_do_ponto_e_virgula":10}
+{"id":"M-05 0003_pes_cadastro_unico.sql: última instrução é o próprio registro, único","ok":true,"nome_no_registro":"0003_pes_cadastro_unico.sql","modulo_no_registro":"pes","registros":1}
+{"id":"M-06 0003_pes_cadastro_unico.sql: checksum declarado = calculado","ok":true,"declarado":"e84e023af0a9ed79cdc6f8183eacdb3c5a18fed82cd6f15ecc1375890d9bffc8","calculado":"e84e023af0a9ed79cdc6f8183eacdb3c5a18fed82cd6f15ecc1375890d9bffc8"}
+{"id":"M-07 0003_pes_cadastro_unico.sql: fins de linha LF no arquivo","ok":true}
+{"id":"M-03 0004_ace_identidade_e_permissoes.sql: igual ao gerado do DDL","ok":true,"linhas_diferentes":0}
+{"id":"M-04 0004_ace_identidade_e_permissoes.sql: corpo = DDL na forma A","ok":true,"comentarios_depois_do_ponto_e_virgula":13}
+{"id":"M-05 0004_ace_identidade_e_permissoes.sql: última instrução é o próprio registro, único","ok":true,"nome_no_registro":"0004_ace_identidade_e_permissoes.sql","modulo_no_registro":"ace","registros":1}
+{"id":"M-06 0004_ace_identidade_e_permissoes.sql: checksum declarado = calculado","ok":true,"declarado":"6536d06cedef46c4824530f65d542360ee4f6aa9980c2e7607559d458b597d46","calculado":"6536d06cedef46c4824530f65d542360ee4f6aa9980c2e7607559d458b597d46"}
+{"id":"M-07 0004_ace_identidade_e_permissoes.sql: fins de linha LF no arquivo","ok":true}
+{"id":"M-03 0005_int_fila_de_tarefas.sql: igual ao gerado do DDL","ok":true,"linhas_diferentes":0}
+{"id":"M-04 0005_int_fila_de_tarefas.sql: corpo = DDL na forma A","ok":true,"comentarios_depois_do_ponto_e_virgula":13}
+{"id":"M-05 0005_int_fila_de_tarefas.sql: última instrução é o próprio registro, único","ok":true,"nome_no_registro":"0005_int_fila_de_tarefas.sql","modulo_no_registro":"int","registros":1}
+{"id":"M-06 0005_int_fila_de_tarefas.sql: checksum declarado = calculado","ok":true,"declarado":"f0becfaee82481f9f897e8fcbda129942381a7b0945506f7d4ce66734a0cdc06","calculado":"f0becfaee82481f9f897e8fcbda129942381a7b0945506f7d4ce66734a0cdc06"}
+{"id":"M-07 0005_int_fila_de_tarefas.sql: fins de linha LF no arquivo","ok":true}
+{"id":"M-03 0006_aud_auditoria.sql: igual ao gerado do DDL","ok":true,"linhas_diferentes":0}
+{"id":"M-04 0006_aud_auditoria.sql: corpo = DDL na forma A","ok":true,"comentarios_depois_do_ponto_e_virgula":12}
+{"id":"M-05 0006_aud_auditoria.sql: última instrução é o próprio registro, único","ok":true,"nome_no_registro":"0006_aud_auditoria.sql","modulo_no_registro":"aud","registros":1}
+{"id":"M-06 0006_aud_auditoria.sql: checksum declarado = calculado","ok":true,"declarado":"c3639b52cc32714cedf6221fe435032621049f186fcf3efa4d06a817d4d0c01a","calculado":"c3639b52cc32714cedf6221fe435032621049f186fcf3efa4d06a817d4d0c01a"}
+{"id":"M-07 0006_aud_auditoria.sql: fins de linha LF no arquivo","ok":true}
+{"id":"M-03 0007_doc_documentos.sql: igual ao gerado do DDL","ok":true,"linhas_diferentes":0}
+{"id":"M-04 0007_doc_documentos.sql: corpo = DDL na forma A","ok":true,"comentarios_depois_do_ponto_e_virgula":13}
+{"id":"M-05 0007_doc_documentos.sql: última instrução é o próprio registro, único","ok":true,"nome_no_registro":"0007_doc_documentos.sql","modulo_no_registro":"doc","registros":1}
+{"id":"M-06 0007_doc_documentos.sql: checksum declarado = calculado","ok":true,"declarado":"dbc946aa930a1d4a64668e98095bd3bd018641054ff1f3f8fa5f1a4f66bfc40c","calculado":"dbc946aa930a1d4a64668e98095bd3bd018641054ff1f3f8fa5f1a4f66bfc40c"}
+{"id":"M-07 0007_doc_documentos.sql: fins de linha LF no arquivo","ok":true}
+{"id":"M-03 0008_sol_nucleo_solicitacoes.sql: igual ao gerado do DDL","ok":true,"linhas_diferentes":0}
+{"id":"M-04 0008_sol_nucleo_solicitacoes.sql: corpo = DDL na forma A","ok":true,"comentarios_depois_do_ponto_e_virgula":21}
+{"id":"M-05 0008_sol_nucleo_solicitacoes.sql: última instrução é o próprio registro, único","ok":true,"nome_no_registro":"0008_sol_nucleo_solicitacoes.sql","modulo_no_registro":"sol","registros":1}
+{"id":"M-06 0008_sol_nucleo_solicitacoes.sql: checksum declarado = calculado","ok":true,"declarado":"bbedfea53384593f634d3a06842c4d78997ffd9911f00e85b508a207bd240c58","calculado":"bbedfea53384593f634d3a06842c4d78997ffd9911f00e85b508a207bd240c58"}
+{"id":"M-07 0008_sol_nucleo_solicitacoes.sql: fins de linha LF no arquivo","ok":true}
+{"id":"M-08 esquema das migrations = esquema do mesmo recorte do DDL","ok":true,"objetos":152,"so_no_primeiro":[],"so_no_segundo":[],"sql_diferente":[]}
+{"id":"M-09 dados de referência iguais, em valor e tipo","ok":true,"linhas":170,"tabelas_com_diferenca":[]}
+{"id":"M-11 sis_migracoes_registro: uma linha por arquivo, com o checksum do arquivo","ok":true,"registros":8}
+{"id":"M-12 chaves estrangeiras conferem","ok":true}
+{"id":"M-10 rota do prepare() (CL-2): mesmo esquema e mesmos dados","ok":true,"instrucoes":189}
+{"resumo":{"itens":47,"ok":47,"falhos":[]}}
