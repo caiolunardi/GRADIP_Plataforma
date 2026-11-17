@@ -4,8 +4,9 @@
 
 - [x] Reauditoria e aceite do P2 local. [Rodada 050](rodadas/2026-11-17-050-banco-p2-reauditoria-local.md) · [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026)
 - [x] Workflow `banco` retirado do PR #21 e fluxo de validação local documentado.
-- [ ] Responsável executar o roteiro para criar e confirmar o D1 vazio `gradip-homologacao`. [Rodada 051](rodadas/2026-11-17-051-banco-p2-aceite-criacao-homologacao.md)
-- [ ] Após confirmar o alvo, tratar a autorização para aplicar as oito migrations e carregar dados fictícios. Em seguida, verificar o catálogo remoto e medir consumo para a DP-16.
+- [x] Responsável criou e confirmou o D1 vazio `gradip-homologacao` na conta institucional. [Rodada 051](rodadas/2026-11-17-051-banco-p2-aceite-criacao-homologacao.md#d1-de-homologação-confirmado)
+- [ ] Após autorização operacional, aplicar as oito migrations auditadas e carregar os dados fictícios no D1 de homologação.
+- [ ] Conferir o catálogo remoto e medir consumo para a DP-16.
 - [ ] Aferir CPU das rotinas pesadas antes do uso real e decidir a contratação para produção com aval institucional.
 
 ## P4 — encerramento corrente (13/11/2026 23h08, São Paulo)
