@@ -1,12 +1,10 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — ensaio remoto do P1 encerrado (17/11/2026)
+## Banco — P1 aceito e preparação local do P2 autorizada (17/11/2026)
 
-**55 de 55 itens, sem falhas.** A matriz em `6828248` confirmou as verificações da prova remota, incluindo a reconfirmação do alvo e a exclusão do D1 descartável. A nova listagem foi válida e o banco deixou de aparecer. [Rodada 045](rodadas/2026-11-17-045-banco-p1-encerramento-ensaio-remoto.md)
+O responsável aprovou ADR-B004, ADR-B007/CL-2 e o encaminhamento da DP-16, além das decisões de entrada DP-07, DP-22, DP-23 e DP-26. O ensaio remoto do P1 encerrou com 55 de 55 verificações e exclusão confirmada. A homologação planejada usa dados fictícios no Free. A CPU de cada rotina pesada será medida em homologação antes do uso real. [Aceite D-041](DECISOES.md#d-041--aceite-do-p1-do-banco-e-preparação-local-do-p2-17112026) · [Evidências da rodada 045](rodadas/2026-11-17-045-banco-p1-encerramento-ensaio-remoto.md)
 
-**Próximo passo.** Formalizar o aceite do P1 com ADR-B004, ADR-B007/CL-2 e DP-16. A projeção de dez anos ultrapassou a meta de capacidade do Free. A CPU das operações pesadas segue sem medição remota. As decisões de entrada do P2 estão na seção 5 do plano.
-
-A reavaliação da prova antes da limpeza deu 53 de 53. [Rodada 044](rodadas/2026-11-17-044-banco-p1-matriz-remota-validada.md)
+**Próximo passo.** Claude implementa o P2 local em branch própria, partindo de `6828248`, com as migrations `0001` a `0008`, a unidade de trabalho e as conferências automatizadas. O ChatGPT revisa o PR em rascunho e repete a aplicação no D1 local. A aplicação remota será executada pelo responsável com a autorização operacional da D-040. [Mandato 08](rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md)
 
 ## Banco — Mandato 07 verificado localmente (16/11/2026)
 
