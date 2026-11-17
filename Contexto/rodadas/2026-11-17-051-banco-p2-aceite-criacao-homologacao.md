@@ -53,13 +53,13 @@ O responsável executa o Wrangler autenticado com acesso à conta institucional,
 
 A saída compartilhável é a última linha JSON. O estado `criado` significa que o Wrangler criou e confirmou o D1. O estado `ja_existia` indica que o nome já estava listado na conta e foi conferido pelo UUID e por `d1 info`. O UUID e a conta ficam na prova local em `%LOCALAPPDATA%\GRADIP\P2-homologacao\prova.json`.
 
-Exercitei o roteiro com respostas simuladas em sete casos. Passaram a primeira criação, a conferência de banco existente e as paradas para conta divergente, UUID divergente, listagem inválida, falha de criação e retorno de outro banco pelo `d1 info`. A conferência do banco institucional será registrada após a execução do responsável.
+Exercitei o roteiro com respostas simuladas em sete casos. Passaram a primeira criação, a conferência de banco existente e as paradas para conta divergente, UUID divergente, listagem inválida, falha de criação e retorno de outro banco pelo `d1 info`. A confirmação operacional está ao final desta rodada.
 
 O próximo passo após a confirmação do alvo é a autorização operacional para aplicar `0001` a `0008` e carregar os dados fictícios.
 
 ## Retomar com o perfil institucional do Wrangler
 
-Na primeira tentativa do responsável, o Git entregou o roteiro e o `whoami --json` do Wrangler não listou a conta institucional esperada. O roteiro parou antes da listagem ou criação de D1. A criação continua pendente sob a autorização D-042.
+Na primeira tentativa do responsável, o Git entregou o roteiro e o `whoami --json` do Wrangler não listou a conta institucional esperada. O roteiro parou antes da listagem ou criação de D1. A criação ficou pendente nessa tentativa.
 
 No PC do ensaio, execute o bloco abaixo em qualquer pasta do PowerShell. Abra o link emitido no perfil do navegador com acesso à Cloudflare institucional e selecione a conta GRADIP se o login oferecer essa escolha. Depois da autenticação, o mesmo bloco retoma a criação. O perfil OAuth `gradip-institucional` fica disponível no Wrangler para as próximas operações. As variáveis de autenticação da sessão do PowerShell são restauradas ao final. Confirmei no Wrangler 4.162.0 a opção `auth create --browser=false` e a leitura de `CLOUDFLARE_AUTH_PROFILE` por `whoami --json`.
 
@@ -113,3 +113,15 @@ No PC do ensaio, execute o bloco abaixo em qualquer pasta do PowerShell. Abra o 
 ```
 
 Compartilhe somente a última linha JSON do roteiro. O link de login e a prova local ficam com o operador.
+
+## D1 de homologação confirmado
+
+Em 17/11/2026, o responsável concluiu a execução de `criar_d1.mjs` no PowerShell com o Wrangler 4.162.0 e o perfil `gradip-institucional`. O roteiro confirmou a conta institucional e criou o D1 vazio. A evidência é a última linha do terminal compartilhada pelo responsável.
+
+```json
+{"banco":"gradip-homologacao","estado":"criado","conta_confirmada":true,"tabelas":0}
+```
+
+A prova com o UUID do D1 e a conta fica em `%LOCALAPPDATA%\GRADIP\P2-homologacao\prova.json`, no PC do responsável. A criação autorizada pela D-042 está concluída.
+
+A próxima operação de homologação é aplicar as oito migrations auditadas em `f0af323` e carregar `docs/banco/homologacao/dados_ficticios.sql` no mesmo D1, com a autorização operacional correspondente. A leitura do esquema confere o catálogo, os dois registros das migrations, os checksums e as chaves estrangeiras. [Procedimento do P2](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5f1f7a9f976d67331912d0404d49b922accea28c/docs/banco/ensaios/P2.md#8-o-que-fica-para-a-homologação)
