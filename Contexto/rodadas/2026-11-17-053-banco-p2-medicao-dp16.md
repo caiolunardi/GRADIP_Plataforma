@@ -14,7 +14,7 @@ O resultado é uma referência por operação com dados fictícios. A estimativa
 
 O ensaio local com o Wrangler 4.162.0 passou pelas cinco conferências de catálogo e pelos 19 cenários. Repetição, conflito de versão, recibo recente e acesso revogado produziram as respostas esperadas. As três consultas retornaram zero linhas gravadas. A conferência final encontrou zero marcas e violações de chave estrangeira.
 
-Os controles com a API simulada verificaram a recusa de conta divergente antes da criação e a exclusão do D1 temporário após falha nas migrations ou no proxy. O fluxo completo com binding D1 local confirmou a exclusão e preservou os demais bancos da listagem simulada. A medição remota aguarda a execução pelo responsável.
+Os controles com a API simulada verificaram a recusa de conta divergente antes da criação e a exclusão do D1 temporário após falha nas migrations ou no proxy. O fluxo completo com binding D1 local confirmou a exclusão e preservou os demais bancos da listagem simulada.
 
 ## Executar no PowerShell
 
@@ -50,3 +50,33 @@ Cole o bloco no PC em que o D1 de homologação foi aplicado. Ele cria o D1 temp
 ```
 
 O resumo JSON da última linha traz as contagens por cenário e `temporario_excluido: true`. As evidências detalhadas ficam em `%LOCALAPPDATA%\GRADIP\P2-homologacao\execucoes\dp16-*`.
+
+## Resultado remoto
+
+Em 17/11/2026, o responsável executou o roteiro `0179512` no PowerShell com a revisão `f0af323` das migrations. A saída compartilhada confirmou o catálogo em 5/5, 19 cenários medidos e `temporario_excluido: true`. As 19 linhas do resumo remoto coincidiram com as do ensaio local, incluindo as respostas e os contadores.
+
+| Operação | Cenário | Resposta | Linhas lidas | Linhas gravadas |
+|---|---|---|---:|---:|
+| `PES.PESSOA.SALVAR` | criar | SUCESSO | 97 | 19 |
+| `PES.PESSOA.SALVAR` | repetir | REPETICAO | 88 | 3 |
+| `PES.PESSOA.SALVAR` | versão anterior | CONFLITO | 104 | 11 |
+| `PES.EMAIL.SALVAR` | trocar principal | SUCESSO | 112 | 23 |
+| `PES.VINCULO.SALVAR` | criar | SUCESSO | 100 | 20 |
+| `PES.VINCULO.ENCERRAR` | encerrar | SUCESSO | 96 | 16 |
+| `INS.HABILITACAO.SALVAR` | criar | SUCESSO | 98 | 18 |
+| `DOC.ARQUIVO.RECEBER` | receber PDF | SUCESSO | 57 | 24 |
+| `SOL.RECIBO.REENVIAR` | reenviar | SUCESSO | 62 | 29 |
+| `SOL.RECIBO.REENVIAR` | recibo recente | CONFLITO | 63 | 11 |
+| `SOL.IDENTIFICACAO.DECIDIR` | vincular | SUCESSO | 113 | 28 |
+| `PES.PESSOA.INCORPORAR` | incorporar com vínculos | SUCESSO | 165 | 49 |
+| `ACE.ATRIBUICAO.CONCEDER` | conceder | SUCESSO | 102 | 20 |
+| `ACE.IDENTIDADE.BLOQUEAR` | bloquear | SUCESSO | 107 | 17 |
+| `ACE.ATRIBUICAO.REVOGAR` | revogar e encerrar sessão | SUCESSO | 111 | 18 |
+| `PES.PESSOA.SALVAR` | após revogação | NEGADO | 9 | 8 |
+| `PES.PESSOA.ABRIR` | consulta do núcleo | OK | 1 | 0 |
+| `SOL.PROPRIAS.CONSULTAR` | consulta do núcleo | OK | 8 | 0 |
+| `AUD.EVENTOS.CONSULTAR` | consulta do núcleo | OK | 3 | 0 |
+
+A soma dos cenários foi de 1.496 linhas lidas e 314 gravadas. A incorporação de pessoa com vínculos teve o maior consumo, com 165 lidas e 49 gravadas. Esses números cobrem a preparação, o lote e as consultas de resultado das operações medidas. O custo de criar, migrar e abastecer o banco de ensaio fica fora da soma.
+
+Está concluída a medição por operação do núcleo para a DP-16 no P2. A estimativa diária usa os volumes por operação. A contratação para produção e as medições de CPU das rotinas pesadas seguem a D-041. Os testes em homologação com identidade real estão previstos no P3. [D-041](../DECISOES.md#d-041--aceite-do-p1-do-banco-e-preparação-local-do-p2-17112026)
