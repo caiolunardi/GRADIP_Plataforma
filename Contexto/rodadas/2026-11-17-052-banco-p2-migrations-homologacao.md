@@ -1,0 +1,47 @@
+# Rodada 052 — Aplicação do P2 em homologação
+
+Em 17/11/2026, o responsável autorizou aplicar as migrations `0001` a `0008` e carregar os dados fictícios no D1 `gradip-homologacao`. A execução cabe ao responsável no PowerShell, conforme D-040. A criação e a confirmação da conta estão na rodada 051. [D-043](../DECISOES.md#d-043--aplicação-do-p2-em-homologação-17112026) · [Rodada 051](2026-11-17-051-banco-p2-aceite-criacao-homologacao.md#d1-de-homologação-confirmado)
+
+## Roteiro conferido
+
+O commit `e2fae44` do PR #21 acrescenta `aplicar_p2.mjs`. O pacote de operação conserva as oito migrations de `f0af323` e o arquivo `dados_ficticios.sql`. O roteiro usa o Wrangler 4.162.0 com o perfil `gradip-institucional`. Ele valida a conta e o UUID contra a prova local, confere o histórico existente, aplica os arquivos pendentes e valida o catálogo com o verificador do P2. Antes do SQL da carga, grava um bookmark do Time Travel, conforme a seção 6 de `GOVERNANCA.md`. A carga registra o evento de manutenção e quatro alterações. Uma leitura final verifica as contagens e as chaves estrangeiras. [Roteiro](https://github.com/caiolunardi/GRADIP_Plataforma/blob/e2fae44aacf119f6b3ffa4f2a556b41d1a2fd271/docs/banco/homologacao/aplicar_p2.mjs)
+
+Reproduzi a execução com Node 22.23.4 e Wrangler 4.162.0, usando D1 local para as operações de esquema e carga, com respostas fictícias para conta, listagem e Time Travel. O ensaio inicial confirmou oito migrations, 47 verificações de pasta, cinco do catálogo, duas pessoas fictícias e zero violações de chave estrangeira. A segunda execução reconheceu a carga existente e só leu. Os controles cobriram conta e UUID divergentes, retomada após duas migrations aplicadas, bookmark inválido e interrupção durante a carga. A execução institucional está pendente da saída do responsável.
+
+## Executar no PowerShell
+
+Cole o bloco no computador em que o D1 foi criado. Se o clone estiver em outra pasta, ajuste `$repo`. O pacote é extraído de um commit fixo para uma pasta temporária. As evidências da aplicação ficam em `%LOCALAPPDATA%\GRADIP\P2-homologacao\execucoes`.
+
+```powershell
+& {
+  $ErrorActionPreference = 'Stop'
+  $repo = 'D:\Projetos\GRADIP_Plataforma'
+  $trabalho = Join-Path $env:LOCALAPPDATA 'GRADIP\P2-homologacao'
+  $pacote = Join-Path $env:TEMP ('gradip-p2-' + [guid]::NewGuid().ToString('N'))
+  $zip = Join-Path $pacote 'p2.zip'
+  $codigo = Join-Path $pacote 'codigo'
+
+  git -C $repo fetch origin refs/pull/21/head
+  if ($LASTEXITCODE -ne 0) { throw 'Falha ao buscar o PR #21.' }
+  New-Item -ItemType Directory -Path $pacote | Out-Null
+  try {
+    $arquivos = @(
+      'migrations', 'docs/banco/ddl/proposta', 'docs/banco/homologacao',
+      'docs/banco/ferramentas/migracoes.mjs', 'docs/banco/ensaios/p1-local/sql.mjs'
+    )
+    git -C $repo archive --format=zip "--output=$zip" 'e2fae44aacf119f6b3ffa4f2a556b41d1a2fd271' @arquivos
+    if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair a revisao do P2.' }
+    Expand-Archive -LiteralPath $zip -DestinationPath $codigo
+    node --no-warnings (Join-Path $codigo 'docs\banco\homologacao\aplicar_p2.mjs') $trabalho
+    if ($LASTEXITCODE -ne 0) { throw 'A aplicacao do P2 ficou pendente. Veja a mensagem acima.' }
+  } finally {
+    Remove-Item -LiteralPath $pacote -Recurse -Force
+  }
+}
+```
+
+O responsável compartilha a última linha JSON ou a mensagem de erro resumida. A confirmação remota será registrada a partir desse resultado.
+
+```json
+{"banco":"gradip-homologacao","revisao":"f0af323","migrations":8,"catalogo":"5/5","carga":"aplicada","pessoas_ficticias":2,"violacoes_fk":0}
+```
