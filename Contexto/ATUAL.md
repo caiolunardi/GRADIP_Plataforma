@@ -1,12 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — P2 local aceito e aplicação em homologação autorizada (17/11/2026)
+## Banco — Migrations e carga do P2 validadas em homologação (17/11/2026)
 
 O responsável aceitou o P2 local auditado em `f0af323`. Os resultados e SHAs dos testes do banco passam a ser registrados no PR ou parecer após execução local, conforme D-042. O workflow `banco` foi retirado do PR #21 em `5f1f7a9`. [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026) · [Rodada 050](rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
 
 O responsável criou e confirmou o D1 `gradip-homologacao` na conta institucional usando o Wrangler 4.162.0. A saída atestou zero tabelas ao fim da criação. [Rodada 051](rodadas/2026-11-17-051-banco-p2-aceite-criacao-homologacao.md#d1-de-homologação-confirmado)
 
-O responsável autorizou aplicar as migrations `0001` a `0008` e carregar os dados fictícios nesse D1. A primeira execução no PowerShell parou na comparação local dos esquemas por causa das quebras de linha do ZIP. O roteiro corrigido em `b6f0b88` passou na validação do ZIP com CRLF e no D1 local. A aplicação de homologação aguarda a reexecução do responsável. [D-043](DECISOES.md#d-043--aplicação-do-p2-em-homologação-17112026) · [Rodada 052](rodadas/2026-11-17-052-banco-p2-migrations-homologacao.md)
+O responsável executou o roteiro `b6f0b88` sob a D-043. A saída do D1 `gradip-homologacao` confirmou as oito migrations auditadas em `f0af323`, cinco de cinco conferências do catálogo, a carga de duas pessoas fictícias e zero violações de chave estrangeira. [D-043](DECISOES.md#d-043--aplicação-do-p2-em-homologação-17112026) · [Rodada 052](rodadas/2026-11-17-052-banco-p2-migrations-homologacao.md#resultado-em-homologação)
+
+Ficam pendentes as medições de linhas lidas e gravadas por operação para a DP-16. Os testes em homologação que exigem identidade real estão previstos no P3.
 
 ## Banco — Mandato 07 verificado localmente (16/11/2026)
 
