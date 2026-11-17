@@ -1,0 +1,30 @@
+# Rodada 054 — Aceite técnico do P2 e decisões de entrada do P3
+
+Em 17/11/2026, o responsável autorizou fechar o aceite do P2 e alinhar as decisões de acesso e auditoria do P3. O aceite técnico do núcleo está registrado na D-044. [D-044](../DECISOES.md#d-044--aceite-técnico-do-p2-do-banco-17112026)
+
+## Aceite do P2
+
+O aceite se refere ao [PR #21](https://github.com/caiolunardi/GRADIP_Plataforma/pull/21) em `0179512bea7de832b0888031e8e1f505182f625a`. A camada de dados e as migrations `0001` a `0008` correspondem à reauditoria em `f0af3233a302e9132b16ca34ab0998e0d3ba85ba`. O diff posterior abrange documentação, retirada do workflow do banco, conferidor e roteiros de homologação. [Comparação por SHA](https://github.com/caiolunardi/GRADIP_Plataforma/compare/f0af3233a302e9132b16ca34ab0998e0d3ba85ba...0179512bea7de832b0888031e8e1f505182f625a)
+
+| Evidência | Resultado |
+|---|---|
+| Reauditoria local e controles negativos | 86/86 testes, 47/47 verificações da pasta de migrations e 5/5 do catálogo. Titularidade da chave de envio, conformidade do catálogo de operações, escolha e revogação de atribuição, rejeição de identificação e validação de chaves estrangeiras conferidas. [Rodada 050](2026-11-17-050-banco-p2-reauditoria-local.md) |
+| Aplicação e carga no D1 institucional de homologação | Oito migrations aplicadas, cinco verificações do catálogo aprovadas e zero violações de chave estrangeira. O catálogo confirmou a ordem, os registros e os checksums. Foram carregadas duas pessoas fictícias. [Rodada 052](2026-11-17-052-banco-p2-migrations-homologacao.md#resultado-em-homologação) |
+| Medição por operação no D1 remoto para a DP-16 | 19 cenários compatíveis com a execução local. A soma foi de 1.496 linhas lidas e 314 gravadas. A saída confirmou a exclusão do D1 temporário. [Rodada 053](2026-11-17-053-banco-p2-medicao-dp16.md#resultado-remoto) |
+
+Os testes de homologação que usam identidade real, inclusive C12 e C13, entram no P3 conforme o plano e o ensaio do P2. O segredo `IMPRESSAO_CHAVE` será configurado na preparação do Worker de homologação. A CPU das rotinas pesadas e a decisão sobre a contratação para produção seguem a D-041. [Plano do P3](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0179512bea7de832b0888031e8e1f505182f625a/docs/banco/PLANO_IMPLEMENTACAO.md#6-pacote-p3-acesso-e-adaptador) · [Ensaio P2](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0179512bea7de832b0888031e8e1f505182f625a/docs/banco/ensaios/P2.md#8-o-que-fica-para-a-homologação)
+
+## Propostas para o P3
+
+| Decisão | Proposta para aprovação | Evidência no P3 | Aprovação |
+|---|---|---|---|
+| DP-02 — Contas de setor | Permitir perfil `LEITOR`, com as operações concedidas dentro do escopo da unidade. Alterações feitas por usuários exigem conta pessoal. O Worker aplica a regra mesmo se algum perfil de escrita for atribuído por engano a uma conta de setor. | Leitura permitida no escopo, leitura recusada fora dele e alteração recusada mesmo com atribuição de escrita, com o evento de recusa e sem alteração no registro. | Responsável |
+| DP-09 — Selo e âncora | Selar eventos em sequência com SHA-256, no formato versionado do projeto, por rotina agendada. Exportar diariamente a última sequência selada e seu hash para planilha institucional com edição restrita, fora do D1. | A repetição da exportação produz uma única âncora. A conferência compara a cadeia com a âncora externa e sinaliza divergência ao reconstituir um estado anterior ao ponto ancorado. | Responsável |
+| DP-10 — Navegação e buscas | Registrar eventos de navegação selecionados, como abertura de tela, por **30 dias propostos**, com módulo, código e sessão interna. A trilha administrativa guarda a ocorrência da busca e a contagem de resultados. A abertura de ficha segue como leitura de dado restrito auditada. Os eventos de navegação, de busca e os logs técnicos usam campos definidos, com omissão do termo, dos parâmetros da URL e dos tokens. | Buscar por nome e Nº USP fictícios e conferir que esses valores foram omitidos. Abrir uma ficha e conferir a trilha administrativa. Testar a expiração da navegação conforme o prazo aprovado. | Responsável e instituição |
+| DP-21 — Valores na trilha de alterações | Preservar ator, horário, campo, operação e registro afetado. Usar `valor_omitido = 1` para nome, Nº USP e e-mail do aluno, dados N3 e texto livre. Guardar antes e depois de campos estruturados habilitados, como estado e perfil. Para valores pessoais N2, habilitar cópia só com campos e prazo aprovados pela instituição na DP-11. | Uma alteração de estado guarda os valores aprovados. Alterações de identificação, N3 e de texto com nome ou Nº USP gravam o evento e a marca de omissão. | Responsável e instituição |
+
+A DP-21 proposta é mais restritiva que o legado de Habilitações de 22/10/2026, que registra antes e depois das observações. A validação institucional deve considerar se a trilha de mudança é suficiente ou se o processo exige consultar versões completas da observação dentro do módulo. O prazo proposto na DP-10 se refere à navegação. A retenção da trilha administrativa segue a DP-11. [Decisões pendentes e legado](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0179512bea7de832b0888031e8e1f505182f625a/docs/banco/RISCOS_E_LACUNAS.md) · [Práticas de registro de eventos](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+
+O login do P3 segue a D-013. O Worker valida a identidade do Google, incluindo o domínio hospedado, e consulta as permissões no D1 por operação e recurso. A integração começa por sessões e autorização, seguidas do adaptador Google de teste e dos ensaios de auditoria conforme as quatro decisões. [Autenticação e permissões](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0179512bea7de832b0888031e8e1f505182f625a/docs/banco/AUTENTICACAO_E_PERMISSOES.md) · [Validação de tokens do Google](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token)
+
+A confirmação do responsável para DP-02 e DP-09 e o aval institucional para DP-10 e DP-21 serão registrados antes da implementação do P3, conforme o plano e a D-039.
