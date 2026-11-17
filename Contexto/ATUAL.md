@@ -1,12 +1,18 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — matriz do P1 remoto validada (17/11/2026)
+
+**53 de 53 itens remotos confirmados.** O responsável reavaliou as saídas da prova com a matriz em `6828248`. A última linha saiu com `modo: remoto` e zero falhas. [Rodada 044](rodadas/2026-11-17-044-banco-p1-matriz-remota-validada.md)
+
+**Próxima etapa.** Preservar as saídas e executar `-Etapas limpeza` com o Wrangler na conta institucional, no ambiente original da prova. Confirmar a nova listagem sem o D1 descartável e registrar o resultado. O aceite formal do P1 ainda depende da consolidação do relatório e das decisões sobre as ADRs e capacidade.
+
 ## Banco — Mandato 07 verificado localmente (16/11/2026)
 
 **Roteiro do PR #20 em `e330bd6`.** Os controles fictícios passaram 32 de 32, o D1 local deu 41 de 41 e 10 de 10 controles, e o PowerShell 7 em Linux passou as dez etapas, com 55 de 55 itens. A recuperação local voltou ao ponto após reordenação da exportação. [Rodada 039](rodadas/2026-11-16-039-banco-p1-auditoria-mandato-07.md) · [PR #20](https://github.com/caiolunardi/GRADIP_Plataforma/pull/20)
 
 **Ressalva de evidência.** As guardas antes da restauração e da exclusão foram verificadas separadamente. A matriz aceita a recuperação com um dos dois registros de confirmação ausente e aceita registros locais de Time Travel ou limpeza em certos conjuntos remotos simulados. A correção da matriz e a conferência dos registros brutos estão delimitadas na rodada 039. [Rodada 037](rodadas/2026-11-16-037-banco-p1-auditoria-mandato-06-e-correcoes.md)
 
-**Primeira matriz remota, 51 de 53 itens.** Os controles e a recuperação conferiram. A divergência por `changes()` foi C13g, cuja prova dedicada confirmou sucesso, datas iguais e zero marcas. O instante do D1 ficou 4,2 s depois da janela do executor. C9 passou pelo efeito da recusa. O commit [`6828248`](https://github.com/caiolunardi/GRADIP_Plataforma/commit/6828248735233c107dff93ba45d333bcc582b018) corrige a matriz e a sonda. Reavaliar as saídas remotas salvas antes da limpeza. [Rodada 043](rodadas/2026-11-16-043-banco-p1-reavaliacao-do-relogio.md)
+**Primeira matriz remota, 51 de 53 itens.** Os controles e a recuperação conferiram. A divergência por `changes()` foi C13g, cuja prova dedicada confirmou sucesso, datas iguais e zero marcas. O instante do D1 ficou 4,2 s depois da janela do executor. C9 passou pelo efeito da recusa. O commit [`6828248`](https://github.com/caiolunardi/GRADIP_Plataforma/commit/6828248735233c107dff93ba45d333bcc582b018) corrige a matriz e a sonda. [Rodada 043](rodadas/2026-11-16-043-banco-p1-reavaliacao-do-relogio.md)
 
 ## Banco — revisão independente do confronto P0 (16/11/2026)
 
