@@ -8,7 +8,7 @@ O responsável criou e confirmou o D1 `gradip-homologacao` na conta instituciona
 
 O responsável executou o roteiro `b6f0b88` sob a D-043. A saída do D1 `gradip-homologacao` confirmou as oito migrations auditadas em `f0af323`, cinco de cinco conferências do catálogo, a carga de duas pessoas fictícias e zero violações de chave estrangeira. [D-043](DECISOES.md#d-043--aplicação-do-p2-em-homologação-17112026) · [Rodada 052](rodadas/2026-11-17-052-banco-p2-migrations-homologacao.md#resultado-em-homologação)
 
-Ficam pendentes as medições de linhas lidas e gravadas por operação para a DP-16. Os testes em homologação que exigem identidade real estão previstos no P3.
+O roteiro de medição da DP-16 em `0179512` passou nos 19 cenários locais. A execução pelo responsável aguarda o resultado do D1 remoto. Os testes em homologação que exigem identidade real estão previstos no P3. [Rodada 053](rodadas/2026-11-17-053-banco-p2-medicao-dp16.md)
 
 ## Banco — Mandato 07 verificado localmente (16/11/2026)
 
