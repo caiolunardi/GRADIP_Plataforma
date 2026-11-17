@@ -203,3 +203,11 @@ O responsável declarou “Aprovo essas decisões e autorizo a preparação loca
 | DP-26 | Reapontar referências de estado atual para a pessoa que fica, no mesmo batch, por reação declarada pelos módulos. Preservar o histórico no cadastro incorporado e recusar a unidade inteira se houver conflito de unicidade. |
 
 O mandato 08 autoriza preparar e validar localmente as migrations `0001` a `0008`, a unidade de trabalho e as verificações do P2, em branch própria com PR em rascunho. A aplicação em D1 de homologação segue a autorização operacional e a divisão de trabalho da D-040. [Rodada 046 e mandato 08](rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md)
+
+## D-042 — Aceite local do P2, validação local e criação do D1 de homologação (17/11/2026)
+
+O responsável aceitou o P2 local do banco no PR #21, com as migrations auditadas em `f0af3233a302e9132b16ca34ab0998e0d3ba85ba`. A reauditoria reproduziu a aplicação das oito migrations, a reaplicação sem pendências, 86 testes, 47 verificações da pasta e cinco do catálogo. [Rodada 050](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f5b17407a20b85f312b28dfeb92ce71bfb60de33/Contexto/rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
+
+O responsável decidiu trabalhar sem GitHub Actions. Na DP-01, a validação do PR passa a ser a execução local dos verificadores e dos testes, com SHA e resultados registrados no PR ou no parecer de revisão. O [roteiro do P2](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f0af3233a302e9132b16ca34ab0998e0d3ba85ba/docs/banco/ensaios/p2-local/reproduzir.sh) reproduz a conferência e os testes em D1 local. A revisão independente e o aceite do responsável seguem a governança da D-015.
+
+A autorização operacional desta rodada cobre a criação do D1 vazio `gradip-homologacao` na conta institucional da Cloudflare, para a futura homologação com dados fictícios. Pela D-040, o responsável executa o comando do Wrangler no PowerShell. A aplicação das migrations e a carga fictícia serão tratadas após conferir o banco criado.

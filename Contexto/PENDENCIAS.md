@@ -1,15 +1,13 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — entrega local do P2 (17/11/2026)
+## Banco — P2 local aceito e homologação (17/11/2026)
 
-- [x] Claude entregar o PR do P2 local conforme o [mandato 08](rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md): PR rascunho da branch `claude/p2-migrations-nucleo`, [rodada 047](rodadas/2026-11-17-047-banco-p2-local-mandato-08.md).
-- [x] ChatGPT auditar a entrega: [rodada 048](rodadas/2026-11-17-048-banco-p2-auditoria-mandato-08.md), correções pedidas (SOL-R03, ACE-R09, seleção da atribuição, SOL-R08, R-05).
-- [x] Claude corrigir no PR #21: [rodada 049](rodadas/2026-11-17-049-banco-p2-correcoes-rodada-048.md), `196d911`.
-- [ ] ChatGPT reauditar no D1 local os casos da rodada 048 e a aplicação das oito migrations.
-- [ ] Regularizar a cobrança do GitHub Actions e reexecutar o job `banco` do PR #21.
-- [ ] Após a revisão, responsável autorizar a criação do D1 de homologação e a aplicação das migrations com dados fictícios, conforme D-040.
-- [ ] Medir consumo na homologação para a DP-16. Aferir CPU das operações pesadas à medida que forem implementadas, antes do uso real. Decidir a contratação para produção com aval institucional.
-- [ ] DP-25 (exportação que só recarrega num D1 vazio depois de reordenada): continua aberta; não é tratada pelo mandato 08.
+- [x] Correções do P2 reavaliadas e aceite local registrado. [Rodada 050](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f5b17407a20b85f312b28dfeb92ce71bfb60de33/Contexto/rodadas/2026-11-17-050-banco-p2-reauditoria-local.md) · [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026)
+- [x] Fluxo do banco ajustado para executar a validação localmente e registrar SHA e resultados no PR.
+- [ ] Responsável criar e conferir o D1 vazio `gradip-homologacao` na conta institucional.
+- [ ] Após confirmar o alvo, tratar a autorização de aplicação das oito migrations e carga fictícia. Depois, verificar o catálogo remoto e medir consumo para a DP-16.
+- [ ] Aferir CPU das rotinas pesadas à medida que forem implementadas, antes do uso real.
+- [ ] Decidir o procedimento de exportação e restauração da DP-25.
 
 ## P4 — encerramento corrente (13/11/2026 23h08, São Paulo)
 

@@ -1,6 +1,6 @@
 # Governança das mudanças do banco
 
-> **Estado: fluxo da seção 2 ADOTADO pela decisão D-039 do repositório (16/11/2026), que fecha a DP-01; o restante foi proposto na rodada 1 (12/11/2026), dentro da base escolhida pela mesma decisão.** A D-039 adota o fluxo da seção 2, com a saída da ferramenta e a análise de impacto no PR e a revisão por outra sessão ou outro agente, e a conferência automatizada das migrations no PR a partir do pacote P2 do banco (seção 5). O essencial já valia pela D-015 do repositório (13/11/2026): branch e PR, auditoria e aceite humano para banco, migrations, autenticação, autorização, APIs, integrações e dados reais, e acesso técnico não autoriza operação remota (DP-01, [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md)). A D-040 (16/11/2026) diz quem aplica as migrations (seções 1 e 2).
+> **Estado vigente em 17/11/2026.** A D-039 adotou o fluxo da seção 2. A [D-042](../../Contexto/DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026) define a validação local com evidência no PR ou no parecer de revisão, conforme DP-01. A D-015 rege a revisão independente e o aceite do responsável. A D-040 define a execução das migrations pelo responsável na conta institucional.
 
 Este documento responde às seções 6.4 e 6.5 do mandato: como uma mudança do banco é feita, o que ela precisa atualizar, como se descobre que documentação e esquema divergiram e o que não vale a pena automatizar.
 
@@ -73,7 +73,7 @@ O mandato pede avaliar mecanismos de detecção de divergência entre documenta�
 | Dicionário e diagramas | `ddl.mjs dicionario --conferir` | dicionário ou diagrama diferente do que o DDL gera; arquivo sobrando em `diagramas/` | existe |
 | Migrations contra o DDL | `migracoes.mjs conferir` (P2, mandato 08) | arquivo a mais, a menos ou renomeado; corpo diferente do DDL na forma A; registro ausente, repetido ou fora do fim; checksum declarado diferente do calculado (I-3); fim de linha CRLF; rota do `prepare()` sem comentários (CL-2) com esquema ou dados diferentes; esquema montado pelas migrations diferente do esquema montado pelo mesmo recorte do DDL anotado; chave estrangeira violada | existe (P2) |
 | Banco real contra as migrations | `migracoes.mjs catalogo` e `homologacao/ler_esquema.mjs` (P2, mandato 08) | catálogo do banco (lido por `wrangler d1 execute` com uma consulta de leitura) diferente do esquema montado pelas migrations; `d1_migrations` diferente da pasta; nome em `d1_migrations` sem linha em `sis_migracoes_registro` ou o contrário; checksum gravado diferente do arquivo (alteração depois de aplicada); `PRAGMA foreign_key_check` com violação | existe (P2); exercido no D1 local, inclusive com o ambiente `homologacao`; no D1 de homologação, quem roda é o responsável (D-040) |
-| Integração contínua | `.github/workflows/banco.yml` (P2, mandato 08) | as verificações acima, os testes de `tests/banco/` no D1 local do Wrangler 4.162.0 e as medições locais, em todo PR que mexe no banco; sem conta nem segredo da Cloudflare | existe (P2); DP-01 decidida pela D-039 |
+| Validação local do PR | [Roteiro do P2](ensaios/p2-local/reproduzir.sh) | conferências do DDL e das migrations, testes em D1 local e medições locais, com os resultados ligados ao SHA avaliado | DP-01, atualizada pela D-042 |
 
 A última verificação é a que pega o caso mais perigoso: alguém mudou o banco por fora de uma migration. Ela só lê o esquema, nunca dados.
 
@@ -99,7 +99,7 @@ O mandato pede não criar burocracia sem justificativa. Ficam de fora, de propó
 
 - **Revisão obrigatória para texto sem efeito no esquema.** A ferramenta já confere links e IDs; um erro de redação se corrige no próximo PR.
 - **Geração automática de documentos além do dicionário e dos diagramas.** Arquitetura, regras e fichas são escritas por quem entende o processo. Gerar texto a partir do esquema produziria documentação repetitiva, que o mandato rejeita.
-- **Integração contínua antes do pacote P2.** A D-039 (DP-01) põe a conferência automatizada das migrations no PR a partir do P2, quando as migrations passam a existir; até lá, a ferramenta roda localmente e a saída vai no PR.
+- **Validação local dos PRs.** O autor executa o roteiro em D1 local e informa SHA e resultados no PR. A revisão confirma as evidências conforme a seção 2 e a D-042.
 - **Aprovação automática.** Nenhum robô aprova nem faz merge.
 - **Migration gerada por comparação de esquemas.** Ferramentas que geram `ALTER` a partir de diferenças não conhecem o procedimento de reconstrução do D1 nem expandir e contrair; a migration é escrita à mão e testada.
 - **Gatilho de banco para regra de negócio.** Os gatilhos da proposta só protegem tabelas de acréscimo; regra administrativa fica no código do módulo, onde tem teste e ID.

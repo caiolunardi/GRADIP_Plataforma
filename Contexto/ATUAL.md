@@ -1,5 +1,11 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — P2 local aceito e criação do D1 autorizada (17/11/2026)
+
+O responsável aceitou o P2 local do PR #21 a partir da reauditoria em `f0af323`. A validação passa a ser executada localmente, com registro de SHA e resultados no PR ou parecer. [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026) · [Rodada 050](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f5b17407a20b85f312b28dfeb92ce71bfb60de33/Contexto/rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
+
+O responsável autorizou criar o banco vazio `gradip-homologacao` na conta institucional. A execução é pelo Wrangler no PowerShell, conforme D-040. [Roteiro de criação](../docs/banco/homologacao/criar_d1.mjs)
+
 ## Banco P2: correções da auditoria da rodada 048 (17/11/2026, São Paulo)
 
 **Entrega:** o mesmo PR [#21](https://github.com/caiolunardi/GRADIP_Plataforma/pull/21), em rascunho e **sem merge**. As correções estão em `196d911`, que foi testado num clone limpo. O registro está na [rodada 049](rodadas/2026-11-17-049-banco-p2-correcoes-rodada-048.md), e o detalhe, na seção 10 de `docs/banco/ensaios/P2.md`. O pedido é a [rodada 048](rodadas/2026-11-17-048-banco-p2-auditoria-mandato-08.md).
@@ -13,7 +19,7 @@
 
 As seis regressões novas falham no código auditado e passam no corrigido. O roteiro completo, num clone limpo, deu 86 de 86.
 
-**Próximo:** reauditoria local. Depois, a decisão do responsável sobre o D1 de homologação (D-040). A CI do PR depende da cobrança do GitHub Actions.
+A reauditoria foi concluída na rodada 050. [Parecer](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f5b17407a20b85f312b28dfeb92ce71bfb60de33/Contexto/rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
 
 ## Banco P2, mandato 08: migrations do núcleo e unidade de trabalho validadas no D1 local (17/11/2026, São Paulo)
 

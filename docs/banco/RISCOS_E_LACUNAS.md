@@ -18,7 +18,7 @@
 
 | ID | Decisão | Recomendação | Quem decide | Bloqueia |
 |---|---|---|---|---|
-| DP-01 | Como mudanças do banco entram no repositório | PR com revisão independente para `docs/banco/` e `migrations/`. **Decidida** pela D-039 do repositório em 16/11/2026: o fluxo da seção 2 da GOVERNANCA.md e, a partir do P2, a conferência automatizada das migrations no PR; o essencial já vinha da D-015, de 13/11/2026 | responsável | P1 (decidida) |
+| DP-01 | Como mudanças do banco entram no repositório | PR com revisão independente conforme D-015 e D-039. Validação executada localmente, com SHA e resultados registrados no PR ou parecer, conforme D-042. | responsável | decidida |
 | DP-02 | Contas de setor podem ter perfil? | só LEITOR; alteração só com conta pessoal | responsável | P3 |
 | DP-03 | Nome social | incluir por expansão quando a regra de uso existir | responsável e instituição | P4 (Pessoas) |
 | DP-04 | Forma neutra de concordância nos documentos | decidir com quem assina os documentos; o banco já aceita | responsável e instituição | P4 (Diplomas) |
@@ -59,6 +59,7 @@
 - **Observação.** Parecer de IA não é aprovação humana. Com um único mantenedor, a trava humana é o ok do responsável no PR (risco RI-12).
 - **Decisão (13/11/2026).** A D-015 do repositório, confirmada pelo responsável, separa o fluxo por risco: prévias visuais e frontend estático seguem direto na main; banco, migrations, autenticação, autorização, APIs, integrações e dados reais exigem branch e PR, auditoria e aceite humano antes de integrar, e acesso técnico não autoriza operação remota. É o essencial desta recomendação. O que a [GOVERNANCA.md](GOVERNANCA.md), seção 2, acrescenta (saída da ferramenta e análise de impacto no PR, revisão por outra sessão ou outro agente) ficou proposto até o pacote P0.
 - **Decisão (16/11/2026).** A D-039 do repositório, tomada pelo responsável depois da revisão independente do confronto das três propostas, adota o fluxo da seção 2 da [GOVERNANCA.md](GOVERNANCA.md) e a conferência automatizada das migrations no PR a partir do pacote P2 do banco. Até o P2, a ferramenta roda localmente e a saída vai no PR. A DP-01 está fechada; o número fica, como todo número deste documento.
+- **Atualização (17/11/2026).** A [D-042](../../Contexto/DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026) estabelece a execução local da validação do PR. O parecer e o registro do PR identificam o SHA e os resultados verificados.
 
 #### DP-02 Contas de setor
 
