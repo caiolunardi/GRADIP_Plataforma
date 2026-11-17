@@ -1,10 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — matriz do P1 remoto validada (17/11/2026)
+## Banco — ensaio remoto do P1 encerrado (17/11/2026)
 
-**53 de 53 itens remotos confirmados.** O responsável reavaliou as saídas da prova com a matriz em `6828248`. A última linha saiu com `modo: remoto` e zero falhas. [Rodada 044](rodadas/2026-11-17-044-banco-p1-matriz-remota-validada.md)
+**55 de 55 itens, sem falhas.** A matriz em `6828248` confirmou as verificações da prova remota, incluindo a reconfirmação do alvo e a exclusão do D1 descartável. A nova listagem foi válida e o banco deixou de aparecer. [Rodada 045](rodadas/2026-11-17-045-banco-p1-encerramento-ensaio-remoto.md)
 
-**Próxima etapa.** Preservar as saídas e executar `-Etapas limpeza` com o Wrangler na conta institucional, no ambiente original da prova. Confirmar a nova listagem sem o D1 descartável e registrar o resultado. O aceite formal do P1 ainda depende da consolidação do relatório e das decisões sobre as ADRs e capacidade.
+**Próximo passo.** Formalizar o aceite do P1 com ADR-B004, ADR-B007/CL-2 e DP-16. A projeção de dez anos ultrapassou a meta de capacidade do Free. A CPU das operações pesadas segue sem medição remota. As decisões de entrada do P2 estão na seção 5 do plano.
+
+A reavaliação da prova antes da limpeza deu 53 de 53. [Rodada 044](rodadas/2026-11-17-044-banco-p1-matriz-remota-validada.md)
 
 ## Banco — Mandato 07 verificado localmente (16/11/2026)
 
