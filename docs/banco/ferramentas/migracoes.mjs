@@ -200,13 +200,23 @@ export function conferirPasta(pasta = PASTA_MIGRATIONS) {
 }
 
 // ---- Conferência de um retrato de D1 ----
-// Lê a saída de `wrangler d1 execute --json --command`: uma lista de
-// resultados, cada um com results[]. O retrato é a coluna "retrato".
+// Lê a saída de `wrangler d1 execute --json --command` com uma consulta só:
+// uma lista com um envelope, que precisa ter success: true e results[]. Sem
+// isso, a leitura falha: uma saída vazia, de erro ou com outro formato
+// nunca vale como "zero linhas" (R-05).
+export function lerEnvelope(texto) {
+  let v;
+  try { v = JSON.parse(String(texto ?? '').trim()); } catch { return { ok: false, erro: 'SAIDA_SEM_JSON' }; }
+  if (!Array.isArray(v)) return { ok: false, erro: v && typeof v === 'object' && 'error' in v ? 'SAIDA_DE_ERRO' : 'SAIDA_FORA_DO_FORMATO' };
+  if (v.length !== 1) return { ok: false, erro: v.length === 0 ? 'SAIDA_SEM_ENVELOPE' : 'SAIDA_COM_MAIS_DE_UM_ENVELOPE' };
+  if (v[0]?.success !== true) return { ok: false, erro: 'INSTRUCAO_SEM_SUCESSO' };
+  if (!Array.isArray(v[0].results)) return { ok: false, erro: 'ENVELOPE_SEM_RESULTS' };
+  return { ok: true, linhas: v[0].results };
+}
 export function lerSaidaWrangler(texto) {
-  const inicio = texto.indexOf('['); if (inicio < 0) throw new Error('saída sem JSON');
-  const v = JSON.parse(texto.slice(inicio));
-  const linhas = (Array.isArray(v) ? v : [v]).flatMap((r) => r.results ?? []);
-  return linhas;
+  const e = lerEnvelope(texto);
+  if (!e.ok) throw new Error(`saída do Wrangler recusada: ${e.erro}`);
+  return e.linhas;
 }
 export function conferirRetrato(retrato, fk, pasta = PASTA_MIGRATIONS) {
   const itens = [];
@@ -223,7 +233,8 @@ export function conferirRetrato(retrato, fk, pasta = PASTA_MIGRATIONS) {
   item('R-03 d1_migrations e sis_migracoes_registro com os mesmos nomes', JSON.stringify([...nomesD1].sort()) === JSON.stringify(nomesReg), { sem_registro: nomesD1.filter((n) => !nomesReg.includes(n)), registro_sem_d1: nomesReg.filter((n) => !nomesD1.includes(n)) });
   const divergentes = reg.filter((r) => !existsSync(join(pasta, r.nome)) || r.checksum_sha256 !== checksum(readFileSync(join(pasta, r.nome), 'utf8'))).map((r) => r.nome);
   item('R-04 checksum gravado = checksum do arquivo (I-3)', reg.length > 0 && divergentes.length === 0, { divergentes });
-  if (fk !== undefined) item('R-05 PRAGMA foreign_key_check sem violação', Array.isArray(fk) && fk.length === 0, { violacoes: Array.isArray(fk) ? fk.length : null });
+  // fk: as linhas lidas por lerSaidaWrangler, ou { erro } quando a leitura foi recusada.
+  if (fk !== undefined) item('R-05 PRAGMA foreign_key_check sem violação', Array.isArray(fk) && fk.length === 0, { violacoes: Array.isArray(fk) ? fk.length : null, ...(Array.isArray(fk) ? {} : { erro: fk?.erro ?? 'FK_SEM_LEITURA' }) });
   return itens;
 }
 
@@ -246,9 +257,12 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   } else if (comando === 'catalogo') {
     const [arquivo, arquivoFk, pasta] = args;
     if (!arquivo) { console.error('uso: migracoes.mjs catalogo <retrato.json> [fk.json] [pasta]'); process.exit(2); }
-    const linhas = lerSaidaWrangler(readFileSync(arquivo, 'utf8'));
+    const lido = lerEnvelope(readFileSync(arquivo, 'utf8'));
+    if (!lido.ok) { console.error(`retrato: saída do Wrangler recusada (${lido.erro})`); process.exit(2); }
+    const linhas = lido.linhas;
     if (linhas.length !== 1 || typeof linhas[0].retrato !== 'string') { console.error('retrato: esperada uma linha com a coluna "retrato"'); process.exit(2); }
-    const fk = arquivoFk ? lerSaidaWrangler(readFileSync(arquivoFk, 'utf8')) : undefined;
+    const envelope = arquivoFk ? lerEnvelope(readFileSync(arquivoFk, 'utf8')) : undefined;
+    const fk = envelope === undefined ? undefined : envelope.ok ? envelope.linhas : { erro: envelope.erro };
     process.exitCode = resumir(conferirRetrato(JSON.parse(linhas[0].retrato), fk, pasta || PASTA_MIGRATIONS));
   } else {
     console.error('uso: migracoes.mjs gerar | conferir [pasta] | consulta [fk] | catalogo <retrato.json> [fk.json] [pasta]'); process.exit(2);

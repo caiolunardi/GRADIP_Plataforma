@@ -1,7 +1,7 @@
 -- =====================================================================
 -- MIGRATION 0008_sol_nucleo_solicitacoes.sql · GRADIP Plataforma · banco, pacote P2
 -- Gerada por docs/banco/ferramentas/migracoes.mjs a partir do DDL anotado
--- docs/banco/ddl/proposta/08_sol.sql (sha256 3f8039a074221c4e50b3738d6bc639ccd7d0a08cbac0819cb52bf9515dbf0b43).
+-- docs/banco/ddl/proposta/08_sol.sql (sha256 76255da8db4eff59fdd03ff3e0480614846b9fd8e120cd9800c728a3d10f6cb5).
 -- Não edite à mão: mude o DDL anotado e gere de novo, no mesmo commit.
 -- Migration aplicada em banco compartilhado nunca é editada nem
 -- renumerada; correção é migration nova (MIGRACOES.md, seção 2).
@@ -149,7 +149,7 @@ CREATE TABLE sol_solicitacoes (
   CHECK ((identificacao_estado = 'CONFIRMADA') = (solicitante_pessoa_id IS NOT NULL) OR identificacao_estado = 'REJEITADA'),
   CHECK ((identificacao_estado = 'PENDENTE') = (identificacao_motivo_codigo IS NOT NULL)),
   CHECK (pessoa_provavel_id IS NULL OR identificacao_estado = 'PENDENTE'),
-  CHECK (identificacao_estado = 'CONFIRMADA' OR nome_informado IS NOT NULL OR pessoa_provavel_id IS NOT NULL OR origem = 'MIGRACAO'),
+  CHECK (identificacao_estado <> 'PENDENTE' OR nome_informado IS NOT NULL OR pessoa_provavel_id IS NOT NULL OR origem = 'MIGRACAO'),
   CHECK ((declaracao_versao IS NULL) = (declaracao_aceita_em IS NULL)),
   CHECK (origem = 'MIGRACAO' OR identidade_id IS NOT NULL)
 );
@@ -366,4 +366,4 @@ INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   ('pes', 'ADMINISTRADOR', 'SOL.IDENTIFICACAO.FILA_CONSULTAR'),
   ('pes', 'ADMINISTRADOR', 'SOL.IDENTIFICACAO.DECIDIR');
 -- ==== registro da migration (I-3): checksum_sha256 = SHA-256 deste arquivo, com fins de linha LF e este valor trocado por 64 zeros ====
-INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0008_sol_nucleo_solicitacoes.sql', 'sol', 'CRIACAO', 0, 'Cria o módulo sol (Núcleo de solicitações) com as tabelas, índices, gatilhos, visões e dados de referência do DDL anotado docs/banco/ddl/proposta/08_sol.sql, no recorte do núcleo do pacote P2 (D-041).', 'ADR-B007', NULL, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'bbedfea53384593f634d3a06842c4d78997ffd9911f00e85b508a207bd240c58');
+INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0008_sol_nucleo_solicitacoes.sql', 'sol', 'CRIACAO', 0, 'Cria o módulo sol (Núcleo de solicitações) com as tabelas, índices, gatilhos, visões e dados de referência do DDL anotado docs/banco/ddl/proposta/08_sol.sql, no recorte do núcleo do pacote P2 (D-041).', 'ADR-B007', NULL, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), '46573ad11c278e9a7d44c559fa9fa9a1aa1b0aceb7896265e595b32e199e0c1b');

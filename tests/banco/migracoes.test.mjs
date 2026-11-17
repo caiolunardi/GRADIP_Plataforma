@@ -5,9 +5,10 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, readFileSync, writeFileSync, readdirSync, renameSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { wranglerLocal, pastaTemporaria, modeloMigrado, novoBanco, abrirProxy, RAIZ } from './apoio/d1_local.mjs';
-import { conferirPasta, conferirRetrato, lerSaidaWrangler, CONSULTA_RETRATO, CONSULTA_FK, CONSULTA_ESQUEMA, PASTA_MIGRATIONS, checksum, instrucoesParaPrepare, instrucoesComComentarioFinal } from '../../docs/banco/ferramentas/migracoes.mjs';
+import { conferirPasta, conferirRetrato, lerSaidaWrangler, lerEnvelope, CONSULTA_RETRATO, CONSULTA_FK, CONSULTA_ESQUEMA, PASTA_MIGRATIONS, checksum, instrucoesParaPrepare, instrucoesComComentarioFinal } from '../../docs/banco/ferramentas/migracoes.mjs';
 import { preparar } from '../../worker/banco/d1.mjs';
 
 const ARQUIVOS = readdirSync(PASTA_MIGRATIONS).filter((x) => x.endsWith('.sql')).sort();
@@ -17,7 +18,7 @@ const lerRetrato = (estado) => {
   assert.equal(r.status, 0, r.saida);
   return JSON.parse(lerSaidaWrangler(r.stdout)[0].retrato);
 };
-const lerFk = (estado) => lerSaidaWrangler(wranglerLocal(['d1', 'execute', 'BANCO', '--json', '--command', CONSULTA_FK], { persistir: estado }).stdout);
+const lerFk = (estado) => { const r = wranglerLocal(['d1', 'execute', 'BANCO', '--json', '--command', CONSULTA_FK], { persistir: estado }); assert.equal(r.status, 0, r.saida); return lerSaidaWrangler(r.stdout); };
 const copiaDaPasta = () => { const d = pastaTemporaria('migrations'); cpSync(PASTA_MIGRATIONS, d, { recursive: true }); return d; };
 const editar = (pasta, arquivo, f) => writeFileSync(join(pasta, arquivo), f(readFileSync(join(pasta, arquivo), 'utf8')));
 
@@ -102,6 +103,42 @@ test('controles negativos do catálogo: índice a mais, SQL alterado, checksum e
     console.log(JSON.stringify({ evidencia: 'controle_negativo_catalogo', caso: nome, falhos: f }));
     assert.deepEqual(f, esperados, nome);
   }
+});
+
+test('R-05 rodada 048: zero linhas do foreign_key_check só valem num envelope de sucesso; saída vazia, de erro ou sem sucesso reprova o catálogo', () => {
+  const dir = pastaTemporaria('r05');
+  try {
+    const arquivoRetrato = join(dir, 'retrato.json');
+    writeFileSync(arquivoRetrato, JSON.stringify([{ results: [{ retrato: JSON.stringify(retrato) }], success: true, meta: {} }]));
+    const casos = {
+      sucesso: [JSON.stringify([{ results: [], success: true, meta: {} }]), 0, null],
+      sem_sucesso: [JSON.stringify([{ results: [], success: false, meta: {} }]), 1, 'INSTRUCAO_SEM_SUCESSO'],
+      vazia: ['', 1, 'SAIDA_SEM_JSON'],
+      erro: [JSON.stringify({ error: { text: 'D1_ERROR: falha fictícia [code: 7500]' } }), 1, 'SAIDA_DE_ERRO'],
+      lista_vazia: ['[]', 1, 'SAIDA_SEM_ENVELOPE'],
+      sem_results: [JSON.stringify([{ success: true, meta: {} }]), 1, 'ENVELOPE_SEM_RESULTS'],
+      dois_envelopes: [JSON.stringify([{ results: [], success: true }, { results: [], success: true }]), 1, 'SAIDA_COM_MAIS_DE_UM_ENVELOPE'],
+      violacao: [JSON.stringify([{ results: [{ table: 'sol_eventos', rowid: 1, parent: 'sol_solicitacoes', fkid: 0 }], success: true, meta: {} }]), 1, null],
+    };
+    const obtidos = {};
+    for (const [nome, [texto, saida, erro]] of Object.entries(casos)) {
+      const arquivoFk = join(dir, `fk_${nome}.json`);
+      writeFileSync(arquivoFk, texto);
+      const r = spawnSync(process.execPath, ['--no-warnings', join(RAIZ, 'docs', 'banco', 'ferramentas', 'migracoes.mjs'), 'catalogo', arquivoRetrato, arquivoFk], { encoding: 'utf8' });
+      const linhas = r.stdout.trim().split('\n').map((l) => JSON.parse(l));
+      const r05 = linhas.find((l) => l.id?.startsWith('R-05'));
+      obtidos[nome] = { saida: r.status, r05: r05.ok, erro: r05.erro ?? null };
+      assert.equal(r.status, saida, `${nome}: ${r.stdout}`);
+      assert.deepEqual(linhas.at(-1).resumo.falhos, saida ? [r05.id] : [], nome);
+      assert.equal(r05.erro ?? null, erro, nome);
+    }
+    // A leitura do retrato pede o mesmo envelope: saída de erro sai com 2.
+    writeFileSync(arquivoRetrato, JSON.stringify({ error: { text: 'falha fictícia' } }));
+    assert.equal(spawnSync(process.execPath, ['--no-warnings', join(RAIZ, 'docs', 'banco', 'ferramentas', 'migracoes.mjs'), 'catalogo', arquivoRetrato], { encoding: 'utf8' }).status, 2);
+    assert.throws(() => lerSaidaWrangler('Erro [code: 7500] {"x": 1}'), /SAIDA_SEM_JSON/);
+    assert.equal(lerEnvelope(casos.sucesso[0]).ok, true);
+    console.log(JSON.stringify({ evidencia: 'controles_negativos_r05', obtidos }));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('CL-2: o prepare() do D1 recusa o comentário depois do ";"; a rota sem comentários monta o mesmo catálogo do Wrangler', async () => {

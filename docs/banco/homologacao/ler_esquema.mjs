@@ -18,7 +18,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONSULTA_RETRATO, CONSULTA_FK, lerSaidaWrangler, conferirRetrato } from '../ferramentas/migracoes.mjs';
+import { CONSULTA_RETRATO, CONSULTA_FK, lerEnvelope, conferirRetrato } from '../ferramentas/migracoes.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const CONFIG = join(RAIZ, 'wrangler.banco.jsonc');
@@ -35,11 +35,15 @@ function ler(nome, consulta) {
   const r = spawnSync(process.execPath, [bin, 'd1', 'execute', 'BANCO', '--env', 'homologacao', '--config', CONFIG, ...alvo, '--json', '--command', consulta], { cwd: RAIZ, env: ambiente, encoding: 'utf8', timeout: 300000 });
   writeFileSync(join(saidas, `${nome}.json`), r.stdout ?? '');
   if (r.status !== 0) { console.error(`wrangler d1 execute (${nome}) saiu com ${r.status}:\n${r.stderr}`); process.exit(2); }
-  return lerSaidaWrangler(r.stdout);
+  return lerEnvelope(r.stdout);
 }
-const linhas = ler('retrato', CONSULTA_RETRATO);
-const fk = ler('fk', CONSULTA_FK);
-const itens = conferirRetrato(JSON.parse(linhas[0].retrato), fk);
+// O retrato precisa vir num envelope de sucesso com uma linha; o PRAGMA,
+// num envelope de sucesso (zero linhas só vale assim, R-05).
+const retrato = ler('retrato', CONSULTA_RETRATO);
+if (!retrato.ok || retrato.linhas.length !== 1 || typeof retrato.linhas[0].retrato !== 'string') { console.error(`retrato: saída do Wrangler recusada (${retrato.erro ?? 'sem a coluna retrato'})`); process.exit(2); }
+const lidoFk = ler('fk', CONSULTA_FK);
+const fk = lidoFk.ok ? lidoFk.linhas : { erro: lidoFk.erro };
+const itens = conferirRetrato(JSON.parse(retrato.linhas[0].retrato), fk);
 for (const i of itens) console.log(JSON.stringify(i));
 const falhos = itens.filter((i) => !i.ok).map((i) => i.id);
 console.log(JSON.stringify({ modo: modo.slice(2), ambiente: 'homologacao', resumo: { itens: itens.length, ok: itens.length - falhos.length, falhos } }));

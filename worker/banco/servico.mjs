@@ -7,7 +7,7 @@
 // por fim, o batch único da unidade de trabalho, que decide de novo no
 // estado da transação e no instante do banco (ACE-R09). As recusas antes do
 // batch são gravadas num batch próprio, com a hora do Worker.
-import { lote, primeira } from './d1.mjs';
+import { lote, primeira, todas } from './d1.mjs';
 import { ehUuid, primeiroUuidInvalido } from './uuid.mjs';
 import { impressao } from './impressao.mjs';
 import { unidadeDeTrabalho, decidir, recusaPrevia, autorizacaoPerfil, autorizacaoConta } from './unidade.mjs';
@@ -46,26 +46,43 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     base.impressao = await impressao(env.IMPRESSAO_CHAVE, codigo, def.conteudo ? await def.conteudo(dados) : dados);
     const p = { ...base };
     delete p.agora; delete p.exec_pedida;
-    let autorizacao;
+    const classe = { modulo: def.modulo, natureza: def.natureza };
+    let autorizacao; let candidatas = [];
     if (def.exige === 'PERFIL') {
-      autorizacao = autorizacaoPerfil(codigo, def.escopo);
-      p.atribuicao = opcoes.forcar?.atribuicao ?? (await primeira(db, `SELECT a.id FROM ace_atribuicoes AS a JOIN ace_identidades AS i ON i.id = $conta
+      autorizacao = autorizacaoPerfil(codigo, def.escopo, classe);
+      // Candidatas: as atribuições não revogadas da conta cujo perfil inclui a
+      // operação, de qualquer módulo, da mais recente para a mais antiga. A
+      // escolhida é a primeira que passa em todas as condições com a hora do
+      // Worker (vigência, perfil ativo, escopo do recurso); a guarda do batch
+      // a confere de novo no instante do banco.
+      candidatas = opcoes.forcar?.atribuicao ? [opcoes.forcar.atribuicao] : (await todas(db, `SELECT a.id FROM ace_atribuicoes AS a JOIN ace_identidades AS i ON i.id = $conta
           JOIN ace_perfil_operacoes AS po ON po.modulo_codigo = a.modulo_codigo AND po.perfil_codigo = a.perfil_codigo AND po.operacao_codigo = $operacao
-          WHERE (a.pessoa_id = i.pessoa_id OR a.unidade_id = i.unidade_id) AND a.revogada_em IS NULL ORDER BY a.inicio_em DESC LIMIT 1`, { conta: p.conta, operacao: codigo })).linha?.id ?? null;
-      if (!p.atribuicao) return registrarRecusa(def, base, 'NEGADO', 'PERFIL_SEM_OPERACAO', {});
+          WHERE (a.pessoa_id = i.pessoa_id OR a.unidade_id = i.unidade_id) AND a.revogada_em IS NULL ORDER BY a.inicio_em DESC, a.id`, { conta: p.conta, operacao: codigo })).linhas.map((l) => l.id);
+      if (!candidatas.length) return registrarRecusa(def, base, 'NEGADO', 'PERFIL_SEM_OPERACAO', {});
+      p.atribuicao = candidatas[0];
     } else if (def.exige === 'CONTA_INSTITUCIONAL') {
-      autorizacao = autorizacaoConta(codigo, def.titular);
+      autorizacao = autorizacaoConta(codigo, def.titular, classe);
     } else {
       return { resposta: 'FALHA', motivo: 'CLASSE_DE_OPERACAO_FORA_DO_P2' };
     }
     const montado = await def.montar({ dados, p, extras, db });
     Object.assign(p, montado.params ?? {});
     // Checagem prévia: as mesmas condições, com a hora do Worker. Serve para
-    // responder logo e achar a atribuição; nunca autoriza no lugar da guarda.
+    // responder logo e escolher a atribuição; nunca autoriza no lugar da guarda.
     const previaSql = `SELECT ${autorizacao.map(([nome, , f]) => `${f('$agora')} AS ${nome}`).join(', ')}`;
-    const previa = (await primeira(db, previaSql, { ...p, agora: horaDoWorker })).linha;
-    const falsa = autorizacao.find(([nome]) => previa[nome] !== 1);
-    if (falsa) return registrarRecusa(def, base, 'NEGADO', falsa[1], { checagem_previa: true, condicao: falsa[0] });
+    let primeiraFalsa = null;
+    for (const atribuicao of def.exige === 'PERFIL' ? candidatas : [undefined]) {
+      if (atribuicao !== undefined) p.atribuicao = atribuicao;
+      const previa = (await primeira(db, previaSql, { ...p, agora: horaDoWorker })).linha;
+      const falsa = autorizacao.find(([nome]) => previa[nome] !== 1);
+      if (!falsa) { primeiraFalsa = null; break; }
+      primeiraFalsa ??= { falsa, atribuicao };
+    }
+    if (primeiraFalsa) {
+      // Nenhuma candidata vale: a recusa aponta a condição falsa da mais recente.
+      if (primeiraFalsa.atribuicao !== undefined) p.atribuicao = primeiraFalsa.atribuicao;
+      return registrarRecusa(def, base, 'NEGADO', primeiraFalsa.falsa[1], { checagem_previa: true, condicao: primeiraFalsa.falsa[0], ...(candidatas.length > 1 ? { candidatas: candidatas.length } : {}) });
+    }
     const uw = unidadeDeTrabalho({ operacao: codigo, autorizacao, entidade: def.entidade, envio: !!def.envio, p, ...montado });
     return { plano: { def, uw, horaDoWorker } };
   }

@@ -91,10 +91,10 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | Efeitos colaterais | na primeira chegada, evento de auditoria, linha do tempo RECEBIDA, tarefa de recibo |
 | Estados | estado inicial do tipo (ou AGUARDANDO_IDENTIFICACAO na colação sem cadastro confirmado) |
 | Exceções | pedido migrado recebe chave derivada da linha de origem (nunca colide com chave da página) |
-| Mensagens | recusa para outra conta: `CHAVE_EM_USO` (proposta; o legado recusa sem código próprio) |
+| Mensagens | recusa para outra conta: RECUSADO `CHAVE_EM_USO`, com evento de auditoria e sem devolver pedido nem protocolo (P2, rodada 048; o legado recusa sem código próprio); a mesma conta com outro conteúdo: RECUSADO `CHAVE_ENVIO_DIVERGENTE` (I-1) |
 | Entidades | `sol_solicitacoes`, `sol_sequencias_protocolo`, `aud_eventos`, `sol_eventos`, `int_tarefas` |
 | Operações | `COL.PEDIDO.ENVIAR`, `EXC.PEDIDO.ENVIAR`, `TRP.PEDIDO.ENVIAR`, `TRT.PEDIDO.ENVIAR`, `HAB.PEDIDO.ENVIAR` |
-| Testes | C3b (reenvio recusado sem consumir número); P2: repetição da mesma conta devolve o mesmo protocolo; outra conta é recusada |
+| Testes | C3b (reenvio recusado sem consumir número); P2: repetição da mesma conta devolve o mesmo protocolo; outra conta é recusada (`SOL-R03 rodada 048`, em sequência e em corrida) |
 | Estado | vigente no legado (colação 2.0, não implantada); proposta para todos os tipos |
 | Histórico | 12/11/2026: registrada (rodada 1) |
 
@@ -217,7 +217,7 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | Efeitos colaterais | na recusa, um evento `ACE.ACESSO.NEGAR` com o motivo, a operação e a chave pedidas e o instante da decisão, num segundo batch; nenhuma alteração, linha do tempo, evento de sucesso, tarefa ou mensagem |
 | Estados | não muda estado de negócio |
 | Exceções | operação PUBLICO não escreve; a manutenção direta no banco, fora da API, segue o procedimento próprio, com o canal MANUTENCAO ([GOVERNANCA.md](GOVERNANCA.md), seção 6) |
-| Mensagens | NEGADO, com CONTA_BLOQUEADA, ATRIBUICAO_DE_OUTRA_CONTA, ATRIBUICAO_REVOGADA, ATRIBUICAO_FORA_DA_VIGENCIA, PERFIL_SEM_OPERACAO, FORA_DO_ESCOPO, OPERACAO_INATIVA ou SESSAO_INVALIDA (códigos propostos) |
+| Mensagens | NEGADO, com CONTA_BLOQUEADA, OPERACAO_DIVERGENTE_DO_CATALOGO (rodada 048), ATRIBUICAO_DE_OUTRA_CONTA, ATRIBUICAO_REVOGADA, ATRIBUICAO_FORA_DA_VIGENCIA, PERFIL_SEM_OPERACAO, FORA_DO_ESCOPO, OPERACAO_INATIVA ou SESSAO_INVALIDA (códigos propostos) |
 | Entidades | `sis_execucoes_em_curso`, `ace_sessoes`, `ace_identidades`, `ace_atribuicoes`, `ace_perfis`, `ace_perfil_operacoes`, `ace_operacoes`, `aud_eventos` |
 | Operações | todas as de alteração |
 | Testes | C12a a C12l, C13a a C13h e C3c, no SQLite local; portão G-D1-01 no D1; pacotes P2 e P3 |

@@ -352,3 +352,97 @@ test('catálogo do código: módulos fictícios ficam fora sem extras e são rec
   assert.equal((await s.preparar('PES.PESSOA.SALVAR', { identidade: { conta: I.EQUIPE, sessao: S.EQUIPE }, execucao_id: uuid(1), dados: {} })).motivo, 'IDENTIDADE_NAO_RESOLVIDA');
   assert.equal((await s.preparar('XYZ.NADA.FAZER', { execucao_id: uuid(1) })).motivo, 'OPERACAO_DESCONHECIDA');
 });
+
+// ---------------------------------------------------------------- rodada 048
+test('SOL-R03 rodada 048: a chave de envio de outra conta é RECUSADA (CHAVE_EM_USO), com evento e sem devolver pedido nem protocolo; a mesma conta repete', comPedido(async (c) => {
+  const antes = await retrato(c.db);
+  const mesma = await enviar(c, c.quem.aluno, uuid(1210));
+  assert.deepEqual([mesma.resposta, mesma.registrado, mesma.entidade, mesma.resultado.protocolo], ['REPETICAO', 'SUCESSO', PEDIDO, 'TST-20271-00001']);
+  // Outra conta, sessão válida, mesmo conteúdo (mesma impressão) e mesma chave.
+  const outra = await enviar(c, c.quem.dup, uuid(1211));
+  assert.deepEqual([outra.resposta, outra.motivo], ['RECUSADO', 'CHAVE_EM_USO']);
+  assert.equal(outra.entidade, undefined); assert.equal(outra.resultado, undefined);
+  assert.doesNotMatch(JSON.stringify(outra), /TST-20271|00000000-0000-4000-8000-000000000101/);
+  // Outra conta com outro conteúdo: a mesma recusa, nunca CHAVE_ENVIO_DIVERGENTE.
+  const outraDivergente = await enviar(c, c.quem.dup, uuid(1212), { textos: { OBSERVACOES: 'outro texto' } });
+  assert.deepEqual([outraDivergente.resposta, outraDivergente.motivo], ['RECUSADO', 'CHAVE_EM_USO']);
+  // A mesma conta com outro conteúdo continua CHAVE_ENVIO_DIVERGENTE.
+  const divergente = await enviar(c, c.quem.aluno, uuid(1213), { textos: { OBSERVACOES: 'outro texto' } });
+  assert.deepEqual([divergente.resposta, divergente.motivo], ['RECUSADO', 'CHAVE_ENVIO_DIVERGENTE']);
+  const depois = await retrato(c.db);
+  assert.deepEqual([depois.pedidos, depois.sequencias, depois.tarefas, depois.mensagens, depois.marcas], [antes.pedidos, antes.sequencias, antes.tarefas, antes.mensagens, 0]);
+  const eventos = await sql(c.db, "SELECT resultado, motivo_codigo, ator_identidade_id, entidade_id, json_extract(detalhe_json, '$.execucao_pedida') AS pedida FROM aud_eventos WHERE motivo_codigo IN ('CHAVE_EM_USO', 'CHAVE_ENVIO_DIVERGENTE') ORDER BY seq");
+  assert.deepEqual(eventos.map((e) => [e.resultado, e.motivo_codigo, e.ator_identidade_id, e.pedida]), [['RECUSADO', 'CHAVE_EM_USO', I.DUP, uuid(1211)], ['RECUSADO', 'CHAVE_EM_USO', I.DUP, uuid(1212)], ['RECUSADO', 'CHAVE_ENVIO_DIVERGENTE', I.ALUNO, uuid(1213)]]);
+  assert.equal(await evento(c.db, uuid(1211)), null, 'a recusa vai na chave nova, que aponta a pedida');
+}));
+
+test('SOL-R03 rodada 048 em corrida: a mesma chave por duas contas ao mesmo tempo dá um pedido e uma recusa CHAVE_EM_USO', comCenario(async (c) => {
+  const [a, b] = await Promise.all([enviar(c, c.quem.aluno, uuid(1220)), enviar(c, c.quem.dup, uuid(1221))]);
+  const respostas = [a, b].map((r) => `${r.resposta}${r.motivo ? `/${r.motivo}` : ''}`).sort();
+  assert.deepEqual(respostas, ['RECUSADO/CHAVE_EM_USO', 'SUCESSO']);
+  const r = await retrato(c.db);
+  assert.equal(r.pedidos, 1); assert.equal(JSON.parse(r.sequencias)[0].ultimo_numero, 1); assert.equal(r.marcas, 0);
+}));
+
+test('ACE-R09 rodada 048: a classe da operação em ace_operacoes diferente da do código recusa no batch, mesmo mudada depois da preparação', comCenario(async (c) => {
+  // Divergência já presente: recusada na checagem prévia, sem pedido.
+  await c.db.prepare("UPDATE ace_operacoes SET exige = 'PERFIL' WHERE codigo = 'TST.PEDIDO.ENVIAR'").run();
+  const previa = await enviar(c, c.quem.aluno, uuid(1230));
+  assert.deepEqual([previa.resposta, previa.motivo, previa.antesDoBatch], ['NEGADO', 'OPERACAO_DIVERGENTE_DO_CATALOGO', true]);
+  assert.equal((await retrato(c.db)).pedidos, 0);
+  // Divergência entre a preparação e o batch: o batch recusa, nada nasce.
+  await c.db.prepare("UPDATE ace_operacoes SET exige = 'CONTA_INSTITUCIONAL' WHERE codigo = 'TST.PEDIDO.ENVIAR'").run();
+  for (const [n, mudanca] of [[1231, "exige = 'PERFIL'"], [1232, "natureza = 'MANUTENCAO'"]]) {
+    const pl = await preparar(c, 'TST.PEDIDO.ENVIAR', c.quem.aluno, uuid(n), { id: PEDIDO, chave_envio: 'chave-ficticia-0001', periodo: '20271', textos: { OBSERVACOES: 'texto fictício' } });
+    assert.ok(pl.plano);
+    await c.db.prepare(`UPDATE ace_operacoes SET ${mudanca} WHERE codigo = 'TST.PEDIDO.ENVIAR'`).run();
+    const r = await c.servico.executar(pl.plano);
+    assert.deepEqual([r.resposta, r.motivo, r.falsas], ['NEGADO', 'OPERACAO_DIVERGENTE_DO_CATALOGO', ['operacao_conforme']], mudanca);
+    const depois = await retrato(c.db);
+    assert.deepEqual([depois.pedidos, depois.tarefas, depois.marcas], [0, 0, 0]);
+    assert.equal((await evento(c.db, uuid(n))).motivo_codigo, 'OPERACAO_DIVERGENTE_DO_CATALOGO');
+    await c.db.prepare("UPDATE ace_operacoes SET exige = 'CONTA_INSTITUCIONAL', natureza = 'ALTERACAO' WHERE codigo = 'TST.PEDIDO.ENVIAR'").run();
+  }
+  // Classe PERFIL: o módulo dono trocado no banco também recusa no batch.
+  assert.equal((await enviar(c, c.quem.aluno, uuid(1233))).resposta, 'SUCESSO');
+  const pl = await preparar(c, 'TST.PEDIDO.CONCLUIR', c.quem.equipe, uuid(1234), { id: PEDIDO, versao: 1 });
+  await c.db.prepare("UPDATE ace_operacoes SET exige = 'CONTA_INSTITUCIONAL' WHERE codigo = 'TST.PEDIDO.CONCLUIR'").run();
+  const r = await c.servico.executar(pl.plano);
+  assert.deepEqual([r.resposta, r.motivo], ['NEGADO', 'OPERACAO_DIVERGENTE_DO_CATALOGO']);
+  assert.equal((await pedido(c.db)).estado_codigo, 'RECEBIDO');
+}));
+
+test('ACE-R09 rodada 048: a preparação escolhe a atribuição válida quando convive com uma candidata futura ou fora do escopo; o batch revalida', comCenario(async (c) => {
+  // Candidata futura em outro módulo cujo perfil inclui a operação.
+  await enviar(c, c.quem.sem, uuid(1240), { id: uuid(1180), chave_envio: 'chave-ficticia-sel', nome_informado: 'Pessoa Ficticia Sete' });
+  await c.db.batch([
+    c.db.prepare("INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo) VALUES ('tst', 'ADMINISTRADOR', 'SOL.IDENTIFICACAO.DECIDIR'), ('pes', 'ADMINISTRADOR', 'TST.PEDIDO.CONCLUIR')"),
+    c.db.prepare(`UPDATE ace_atribuicoes SET inicio_em = '2027-06-01T00:00:00.000Z' WHERE id = '${A.TST}'`),
+  ]);
+  const d = await c.servico.alterar('SOL.IDENTIFICACAO.DECIDIR', { identidade: c.quem.equipe, execucao_id: uuid(1241), dados: { id: uuid(1181), solicitacao_id: uuid(1180), decisao: 'VINCULADA', pessoa_id: P.OUTRA, versao: 1 } });
+  assert.equal(d.resposta, 'SUCESSO', JSON.stringify(d));
+  assert.equal((await evento(c.db, uuid(1241))).perfil_codigo, 'ADMINISTRADOR');
+  assert.equal((await um(c.db, 'SELECT count(*) AS n FROM aud_eventos WHERE resultado = ?1', 'NEGADO')).n, 0);
+  // Candidata fora do escopo do recurso: A.TST (de volta vigente) não alcança o
+  // pedido RESERVADO; A.PES, com a observação RESERVADOS, alcança.
+  await c.db.batch([
+    c.db.prepare(`UPDATE ace_atribuicoes SET inicio_em = '2027-02-01T00:00:00.000Z' WHERE id = '${A.TST}'`),
+    c.db.prepare(`UPDATE ace_atribuicoes SET observacao = 'RESERVADOS' WHERE id = '${A.PES}'`),
+  ]);
+  await enviar(c, c.quem.aluno, uuid(1242), { detalhe: 'RESERVADO' });
+  const pl = await preparar(c, 'TST.PEDIDO.CONCLUIR', c.quem.equipe, uuid(1243), { id: PEDIDO, versao: 1 });
+  assert.equal(pl.plano?.uw.p.atribuicao, A.PES, JSON.stringify(pl));
+  // Revogada depois da preparação: o batch recusa (ACE-R09), sem efeito.
+  await c.db.prepare(`UPDATE ace_atribuicoes SET revogada_em = '${AGORA}', revogada_por_pessoa_id = '${P.GESTOR}', motivo_revogacao = 'Revogação fictícia' WHERE id = '${A.PES}'`).run();
+  const revogada = await c.servico.executar(pl.plano);
+  assert.deepEqual([revogada.resposta, revogada.motivo], ['NEGADO', 'ATRIBUICAO_REVOGADA']);
+  assert.equal((await pedido(c.db)).estado_codigo, 'RECEBIDO');
+  // Sem candidata válida: a recusa aponta a condição da mais recente.
+  const semValida = await concluir(c, uuid(1244));
+  assert.deepEqual([semValida.resposta, semValida.motivo], ['NEGADO', 'FORA_DO_ESCOPO']);
+  // Com a candidata válida de volta, a conclusão passa pela A.PES.
+  await c.db.prepare(`INSERT INTO ace_atribuicoes (id, pessoa_id, modulo_codigo, perfil_codigo, observacao, inicio_em, concedida_em, concedida_por_pessoa_id) VALUES ('${uuid(1190)}', '${P.EQUIPE}', 'pes', 'ADMINISTRADOR', 'RESERVADOS', '2027-02-01T00:00:00.000Z', '${AGORA}', '${P.GESTOR}')`).run();
+  const ok = await concluir(c, uuid(1245));
+  assert.equal(ok.resposta, 'SUCESSO', JSON.stringify(ok));
+  assert.equal((await pedido(c.db)).estado_codigo, 'CONCLUIDO');
+}));

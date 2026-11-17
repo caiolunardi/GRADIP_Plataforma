@@ -186,12 +186,17 @@ export const operacoes = [
         precondicao: [
           ['pendente_na_versao', 'VERSAO_SUPERADA', PENDENTE_NA_VERSAO],
           ['tipo_tem_estado_de_rejeicao', 'TIPO_SEM_ESTADO_DE_REJEICAO', `${rejeitado} IS NOT NULL`],
-          ['nome_informado', 'REJEICAO_SEM_NOME_INFORMADO', 'EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id = $entidade AND nome_informado IS NOT NULL)'],
         ],
+        // SOL-R08: toda pendência que o recebimento admite (sem cadastro, com
+        // o nome informado; divergência, com a pessoa provável) pode ser
+        // rejeitada. A pessoa provável sai do pedido, que deixa de estar
+        // pendente (CHECK do DDL), e o vínculo anterior fica em aud_alteracoes,
+        // que a consulta do aluno não lê.
         escritas: [
           decisao('NULL', 'NULL, NULL', '$motivo_texto'),
           evento(rejeitado),
           alteracao({ tabela: 'sol_solicitacoes', registro: '$entidade', campo: 'identificacao_estado', anterior: "'PENDENTE'", novo: "'REJEITADA'" }),
+          alteracao({ tabela: 'sol_solicitacoes', registro: 'id', campo: 'pessoa_provavel_id', anterior: 'pessoa_provavel_id', novo: 'NULL', de: 'sol_solicitacoes', condicao: 'id = $entidade AND pessoa_provavel_id IS NOT NULL' }),
           `UPDATE sol_solicitacoes SET identificacao_estado = 'REJEITADA', identificacao_motivo_codigo = NULL, pessoa_provavel_id = NULL,
         estado_codigo = ${rejeitado}, estado_alterado_em = ${INSTANTE}, encerrado_em = ${INSTANTE}, versao = versao + 1 WHERE id = $entidade AND ${MARCA}`,
         ],

@@ -27,6 +27,8 @@ export const PERFIL_USADO = '(SELECT perfil_codigo FROM ace_atribuicoes WHERE id
 export const SEQ_DO_EVENTO = '(SELECT seq FROM aud_eventos WHERE execucao_id = $exec)';
 const EXECUCAO_NOVA = 'NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec)';
 const CHAVE_LIVRE = 'NOT EXISTS (SELECT 1 FROM sol_solicitacoes WHERE chave_envio = $chave)';
+// SOL-R03: a chave de envio ocupada só devolve o pedido à conta que o enviou.
+const CHAVE_DA_CONTA = 'EXISTS (SELECT 1 FROM sol_solicitacoes WHERE chave_envio = $chave AND identidade_id IS $conta)';
 
 // [condição, motivo da recusa, SQL em função do instante t], na ordem em
 // que o motivo é escolhido: a causa (bloqueio, revogação, vigência) antes
@@ -34,8 +36,15 @@ const CHAVE_LIVRE = 'NOT EXISTS (SELECT 1 FROM sol_solicitacoes WHERE chave_envi
 // Início da atribuição inclusivo; fim e expiração da sessão exclusivos.
 export const CONTA_ATIVA = ['conta_ativa', 'CONTA_BLOQUEADA', () => 'EXISTS (SELECT 1 FROM ace_identidades WHERE id = $conta AND bloqueada_em IS NULL)'];
 export const SESSAO_ABERTA = ['sessao_aberta', 'SESSAO_INVALIDA', (t) => `EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND identidade_id = $conta AND encerrada_em IS NULL AND ${t} < expira_em)`];
-export const autorizacaoPerfil = (operacao, escopo) => [
+// A operação do código precisa estar em ace_operacoes no mesmo módulo, com a
+// mesma natureza e a mesma classe de autorização que o código usa (ACE-R09,
+// ADR-B009): uma divergência no catálogo do banco recusa a alteração no
+// próprio batch, mesmo que tenha surgido depois da preparação.
+const operacaoConforme = (operacao, exige, { modulo, natureza } = {}) => ['operacao_conforme', 'OPERACAO_DIVERGENTE_DO_CATALOGO',
+  () => `EXISTS (SELECT 1 FROM ace_operacoes WHERE codigo = '${operacao}' AND modulo_codigo = '${modulo ?? operacao.split('.')[0].toLowerCase()}' AND natureza = '${natureza ?? 'ALTERACAO'}' AND exige = '${exige}')`];
+export const autorizacaoPerfil = (operacao, escopo, classe) => [
   CONTA_ATIVA,
+  operacaoConforme(operacao, 'PERFIL', classe),
   ['atribuicao_da_conta', 'ATRIBUICAO_DE_OUTRA_CONTA', () => 'EXISTS (SELECT 1 FROM ace_atribuicoes AS a JOIN ace_identidades AS i ON i.id = $conta WHERE a.id = $atribuicao AND (a.pessoa_id = i.pessoa_id OR a.unidade_id = i.unidade_id))'],
   ['atribuicao_nao_revogada', 'ATRIBUICAO_REVOGADA', () => 'EXISTS (SELECT 1 FROM ace_atribuicoes WHERE id = $atribuicao AND revogada_em IS NULL)'],
   ['atribuicao_vigente', 'ATRIBUICAO_FORA_DA_VIGENCIA', (t) => `EXISTS (SELECT 1 FROM ace_atribuicoes WHERE id = $atribuicao AND inicio_em <= ${t} AND (fim_em IS NULL OR ${t} < fim_em))`],
@@ -43,8 +52,9 @@ export const autorizacaoPerfil = (operacao, escopo) => [
   ...(escopo ? [['escopo', 'FORA_DO_ESCOPO', () => escopo]] : []),
   SESSAO_ABERTA,
 ];
-export const autorizacaoConta = (operacao, titular) => [
+export const autorizacaoConta = (operacao, titular, classe) => [
   CONTA_ATIVA,
+  operacaoConforme(operacao, 'CONTA_INSTITUCIONAL', classe),
   ['operacao_ativa', 'OPERACAO_INATIVA', () => `EXISTS (SELECT 1 FROM ace_operacoes WHERE codigo = '${operacao}' AND ativa = 1)`],
   ...(titular ? [['titular', 'FORA_DO_ESCOPO', () => titular]] : []),
   SESSAO_ABERTA,
@@ -73,7 +83,7 @@ export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], ent
   const perfil = p.atribuicao !== undefined ? PERFIL_USADO : 'NULL';
   const classificacao = `SELECT m.admitida, m.iniciada_em AS instante, m.impressao AS impressao,
         ${[...auth, ...pre].map(([nome, , s]) => `${s} AS ${nome}`).join(',\n        ')},
-        ${envio ? `${CHAVE_LIVRE} AS chave_livre, (SELECT envio_impressao FROM sol_solicitacoes WHERE chave_envio = $chave) AS chave_impressao, (SELECT id FROM sol_solicitacoes WHERE chave_envio = $chave) AS chave_entidade,` : ''}
+        ${envio ? `${CHAVE_LIVRE} AS chave_livre, ${CHAVE_DA_CONTA} AS chave_da_conta, (SELECT envio_impressao FROM sol_solicitacoes WHERE chave_envio = $chave AND identidade_id IS $conta) AS chave_impressao, (SELECT id FROM sol_solicitacoes WHERE chave_envio = $chave AND identidade_id IS $conta) AS chave_entidade,` : ''}
         e.operacao_codigo AS anterior_operacao, e.resultado AS anterior_resultado, e.motivo_codigo AS anterior_motivo,
         e.ator_identidade_id AS anterior_conta, e.impressao_conteudo AS anterior_impressao, e.entidade_id AS anterior_entidade,
         json_extract(e.detalhe_json, '$.operacao') AS anterior_pedida
@@ -100,14 +110,15 @@ export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], ent
         AND NOT (${preValida})`;
   // RECUSADO: autorizado, mas a chave já tem evento de outra conta ou operação,
   // ou o mesmo pedido com outro conteúdo, ou a chave de envio já tem pedido
-  // com outro conteúdo (CL-1, I-1). Vai na chave nova, que aponta a pedida;
-  // nada do evento anterior é copiado.
+  // de outra conta (CHAVE_EM_USO, SOL-R03) ou com outro conteúdo (CL-1, I-1).
+  // Vai na chave nova, que aponta a pedida; nada do evento anterior nem do
+  // pedido da chave é copiado.
   const mesmaOrigem = `EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec AND ator_identidade_id IS $conta AND (operacao_codigo = '${operacao}' OR (operacao_codigo = 'ACE.ACESSO.NEGAR' AND json_extract(detalhe_json, '$.operacao') = '${operacao}')))`;
   const mesmoConteudo = `EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec AND impressao_conteudo IS ${IMPRESSAO})`;
-  const chaveDivergente = envio ? `(${EXECUCAO_NOVA} AND NOT ${CHAVE_LIVRE} AND NOT EXISTS (SELECT 1 FROM sol_solicitacoes WHERE chave_envio = $chave AND envio_impressao IS ${IMPRESSAO}))` : '0';
+  const chaveDivergente = envio ? `(${EXECUCAO_NOVA} AND NOT ${CHAVE_LIVRE} AND NOT EXISTS (SELECT 1 FROM sol_solicitacoes WHERE chave_envio = $chave AND identidade_id IS $conta AND envio_impressao IS ${IMPRESSAO}))` : '0';
   const recusado = `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, motivo_codigo, ator_identidade_id, ator_pessoa_id, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json)
       SELECT $outra, ${INSTANTE}, '${operacao}', 'RECUSADO',
-             CASE WHEN NOT ${EXECUCAO_NOVA} AND NOT ${mesmaOrigem} THEN 'CHAVE_REAPROVEITADA' WHEN NOT ${EXECUCAO_NOVA} THEN 'CONTEUDO_DIVERGENTE' ELSE 'CHAVE_ENVIO_DIVERGENTE' END,
+             CASE WHEN NOT ${EXECUCAO_NOVA} AND NOT ${mesmaOrigem} THEN 'CHAVE_REAPROVEITADA' WHEN NOT ${EXECUCAO_NOVA} THEN 'CONTEUDO_DIVERGENTE'${envio ? ` WHEN NOT ${CHAVE_DA_CONTA} THEN 'CHAVE_EM_USO'` : ''} ELSE 'CHAVE_ENVIO_DIVERGENTE' END,
              $conta, ${ATOR}, $sessao, 'API', '${entidade}', $entidade, ${IMPRESSAO}, json_object('operacao', '${operacao}', 'execucao_pedida', $exec)
       WHERE ${NAO_ADMITIDA} AND ${autorizada}
         AND ((NOT ${EXECUCAO_NOVA} AND NOT (${mesmaOrigem} AND ${mesmoConteudo})) OR ${chaveDivergente})
@@ -145,6 +156,7 @@ export function decidir(res, uw) {
     return { resposta: 'REPETICAO', registrado: c.anterior_resultado, motivo: c.anterior_motivo, entidade: c.anterior_entidade, instante };
   }
   if (uw.envio && c.chave_livre !== 1) {
+    if (c.chave_da_conta !== 1) return { resposta: 'RECUSADO', motivo: 'CHAVE_EM_USO', instante };
     if (c.chave_impressao !== null && c.chave_impressao === c.impressao) return { resposta: 'REPETICAO', registrado: 'SUCESSO', entidade: c.chave_entidade, instante };
     return { resposta: 'RECUSADO', motivo: 'CHAVE_ENVIO_DIVERGENTE', instante };
   }

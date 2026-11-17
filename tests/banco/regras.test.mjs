@@ -290,6 +290,30 @@ test('SOL-R08: a rejeição encerra o pedido, mostra o motivo ao aluno e permite
   assert.equal(fora.motivo, 'DECISAO_FORA_DO_P2');
 }));
 
+test('SOL-R08 rodada 048: a pendência por divergência (pessoa provável, sem nome informado) é rejeitada, mostra o motivo e permite novo pedido', comCenario(async (c) => {
+  const div = await enviar(c, c.quem.aluno, uuid(1580), { id: uuid(1110), chave_envio: 'chave-ficticia-r08', divergencia: true });
+  assert.equal(div.resposta, 'SUCESSO', JSON.stringify(div));
+  const antes = await pedido(c.db, uuid(1110));
+  assert.deepEqual([antes.identificacao_estado, antes.pessoa_provavel_id, antes.nome_informado, antes.identificacao_motivo_codigo], ['PENDENTE', P.ALUNO, null, 'DIVERGENCIA_APONTADA']);
+  const r = await alterar(c, 'SOL.IDENTIFICACAO.DECIDIR', c.quem.equipe, uuid(1581), { id: uuid(1186), solicitacao_id: uuid(1110), decisao: 'REJEITADA', motivo: 'Dados não conferem (fictício)', versao: 1 });
+  assert.equal(r.resposta, 'SUCESSO', JSON.stringify(r));
+  const depois = await pedido(c.db, uuid(1110));
+  assert.deepEqual([depois.identificacao_estado, depois.estado_codigo, depois.pessoa_provavel_id, depois.solicitante_pessoa_id, depois.encerrado_em, depois.versao], ['REJEITADA', 'IDENTIFICACAO_REJEITADA', null, null, AGORA, 2]);
+  // O vínculo anterior fica na trilha (aud_alteracoes); a decisão e a linha do tempo ficam.
+  const seq = (await evento(c.db, uuid(1581))).seq;
+  assert.deepEqual(await sql(c.db, 'SELECT campo, valor_anterior, valor_novo FROM aud_alteracoes WHERE evento_seq = ?1 ORDER BY campo', seq), [{ campo: 'identificacao_estado', valor_anterior: 'PENDENTE', valor_novo: 'REJEITADA' }, { campo: 'pessoa_provavel_id', valor_anterior: P.ALUNO, valor_novo: null }]);
+  assert.deepEqual(await um(c.db, 'SELECT decisao, pessoa_id, motivo FROM sol_decisoes_identificacao WHERE id = ?1', uuid(1186)), { decisao: 'REJEITADA', pessoa_id: null, motivo: 'Dados não conferem (fictício)' });
+  // O titular vê o motivo, e nada interno da identificação.
+  const meus = await propriosDaConta(c.db, I.ALUNO);
+  assert.deepEqual(meus.map((x) => [x.situacao, x.motivo_da_rejeicao]), [['Identificação não confirmada', 'Dados não conferem (fictício)']]);
+  assert.doesNotMatch(JSON.stringify(meus), /DIVERGENCIA|PENDENTE|pessoa_provavel|00000000-/);
+  // Novo pedido da mesma conta é aceito.
+  const novo = await enviar(c, c.quem.aluno, uuid(1582), { id: uuid(1111), chave_envio: 'chave-ficticia-r08b' });
+  assert.equal(novo.resposta, 'SUCESSO', JSON.stringify(novo));
+  // O CHECK do DDL continua exigindo nome ou pessoa provável enquanto pendente.
+  assert.match(await falha(c.db, `INSERT INTO sol_solicitacoes (id, tipo_codigo, chave_envio, origem, identidade_id, email_envio, identificacao_estado, identificacao_motivo_codigo, recebido_em, estado_codigo, estado_alterado_em) VALUES ('${uuid(1112)}', 'TST', 'chave-ficticia-r08c', 'PORTAL', '${I.ALUNO}', 'um@exemplo.invalid', 'PENDENTE', 'DIVERGENCIA_APONTADA', '${AGORA}', 'AGUARDANDO_IDENTIFICACAO', '${AGORA}')`), /CHECK constraint failed/);
+}));
+
 test('SOL-R09: texto acima do limite é recusado, nunca cortado (4.000; 2.000 nas observações do tipo)', comCenario(async (c) => {
   const a = await enviar(c, c.quem.aluno, uuid(590), { textos: { OBSERVACOES: 'x'.repeat(2001) } });
   assert.deepEqual([a.resposta, a.motivo], ['RECUSADO', 'TEXTO_LONGO_DEMAIS']);

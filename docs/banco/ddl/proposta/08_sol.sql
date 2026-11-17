@@ -151,7 +151,7 @@ CREATE TABLE sol_solicitacoes (
   CHECK ((identificacao_estado = 'CONFIRMADA') = (solicitante_pessoa_id IS NOT NULL) OR identificacao_estado = 'REJEITADA'),
   CHECK ((identificacao_estado = 'PENDENTE') = (identificacao_motivo_codigo IS NOT NULL)),
   CHECK (pessoa_provavel_id IS NULL OR identificacao_estado = 'PENDENTE'),
-  CHECK (identificacao_estado = 'CONFIRMADA' OR nome_informado IS NOT NULL OR pessoa_provavel_id IS NOT NULL OR origem = 'MIGRACAO'),
+  CHECK (identificacao_estado <> 'PENDENTE' OR nome_informado IS NOT NULL OR pessoa_provavel_id IS NOT NULL OR origem = 'MIGRACAO'),
   CHECK ((declaracao_versao IS NULL) = (declaracao_aceita_em IS NULL)),
   CHECK (origem = 'MIGRACAO' OR identidade_id IS NOT NULL)
 );

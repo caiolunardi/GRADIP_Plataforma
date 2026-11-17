@@ -21,8 +21,10 @@ const enviar = ({ codigo, tipo, modulo, estadoPendente, subtipo, limites }) => (
 });
 const mudar = (codigo, para) => ({
   codigo, natureza: 'ALTERACAO', exige: 'PERFIL', entidade: 'sol_solicitacoes', uuids: ['id'], entidadeId: (d) => d.id,
-  // Escopo fictício por recurso: pedido com detalhe RESERVADO fica fora (cenário C12j).
-  escopo: "NOT EXISTS (SELECT 1 FROM tst_pedidos WHERE solicitacao_id = $entidade AND detalhe = 'RESERVADO')",
+  // Escopo fictício por recurso e atribuição: pedido com detalhe RESERVADO
+  // fica fora (cenário C12j), salvo para a atribuição com a observação
+  // RESERVADOS (seleção da atribuição, rodada 048).
+  escopo: "(NOT EXISTS (SELECT 1 FROM tst_pedidos WHERE solicitacao_id = $entidade AND detalhe = 'RESERVADO') OR EXISTS (SELECT 1 FROM ace_atribuicoes WHERE id = $atribuicao AND observacao = 'RESERVADOS'))",
   validar: (d) => (d.id && Number.isInteger(d.versao) ? null : { motivo: 'CAMPO_INVALIDO', campo: 'versao' }),
   montar: ({ dados }) => { const m = mudancaDeEstado({ tipo: 'TST', de: ['RECEBIDO'], para }); m.params.versao = dados.versao; return m; },
   resultado: pedidoGravado,

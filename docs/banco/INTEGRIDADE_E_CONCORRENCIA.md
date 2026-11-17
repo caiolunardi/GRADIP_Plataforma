@@ -166,6 +166,7 @@ A autorização vem antes da repetição de propósito: quem perdeu a permissão
 | Condição | Motivo (`motivo_codigo`) | O que confere |
 |---|---|---|
 | `conta_ativa` | CONTA_BLOQUEADA | a conta não está bloqueada na plataforma |
+| `operacao_conforme` | OPERACAO_DIVERGENTE_DO_CATALOGO | a operação está em `ace_operacoes` no módulo, na natureza e na classe de autorização (`exige`) que o código usa; a divergência surgida depois da preparação também recusa no batch (ACE-R09, ADR-B009; rodada 048) |
 | `atribuicao_da_conta` | ATRIBUICAO_DE_OUTRA_CONTA | a atribuição é da pessoa (ou da unidade) dona da conta; só falha por erro do Worker |
 | `atribuicao_nao_revogada` | ATRIBUICAO_REVOGADA | a atribuição não foi revogada |
 | `atribuicao_vigente` | ATRIBUICAO_FORA_DA_VIGENCIA | `inicio_em` ≤ instante da decisão e, se houver `fim_em`, instante da decisão < `fim_em` |
