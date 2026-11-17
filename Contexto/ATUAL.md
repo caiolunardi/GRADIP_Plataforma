@@ -6,7 +6,7 @@ O responsável aceitou o P2 local auditado em `f0af323`. Os resultados e SHAs do
 
 O responsável criou e confirmou o D1 `gradip-homologacao` na conta institucional usando o Wrangler 4.162.0. A saída atestou zero tabelas ao fim da criação. [Rodada 051](rodadas/2026-11-17-051-banco-p2-aceite-criacao-homologacao.md#d1-de-homologação-confirmado)
 
-O responsável autorizou aplicar as migrations `0001` a `0008` e carregar os dados fictícios nesse D1. O roteiro de aplicação e conferência foi testado no D1 local e está pronto para o responsável executar no PowerShell. [D-043](DECISOES.md#d-043--aplicação-do-p2-em-homologação-17112026) · [Rodada 052](rodadas/2026-11-17-052-banco-p2-migrations-homologacao.md)
+O responsável autorizou aplicar as migrations `0001` a `0008` e carregar os dados fictícios nesse D1. A primeira execução no PowerShell parou na comparação local dos esquemas por causa das quebras de linha do ZIP. O roteiro corrigido em `b6f0b88` passou na validação do ZIP com CRLF e no D1 local. A aplicação de homologação aguarda a reexecução do responsável. [D-043](DECISOES.md#d-043--aplicação-do-p2-em-homologação-17112026) · [Rodada 052](rodadas/2026-11-17-052-banco-p2-migrations-homologacao.md)
 
 ## Banco — Mandato 07 verificado localmente (16/11/2026)
 
