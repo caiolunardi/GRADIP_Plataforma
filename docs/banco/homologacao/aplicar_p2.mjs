@@ -94,7 +94,9 @@ function executar(trabalho) {
   const wrangler = obterWrangler(trabalho);
   const pasta = conferirPasta();
   if (pasta.length !== 47 || pasta.some(item => !item.ok)) {
-    throw new Error('A conferência da pasta de migrations do P2 falhou.');
+    const falhas = pasta.filter(item => !item.ok).map(item => item.id);
+    const detalhe = falhas.length ? falhas.join(' | ') : `${pasta.length} de 47 verificações`;
+    throw new Error(`A conferência da pasta de migrations do P2 falhou (${detalhe}).`);
   }
   const esperado = readdirSync(PASTA_MIGRATIONS).sort().map(nome => ({
     nome, checksum: checksum(readFileSync(join(PASTA_MIGRATIONS, nome), 'utf8')),
