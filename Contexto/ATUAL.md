@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — P3 auditado, correções locais pendentes (17/11/2026)
+
+A auditoria independente do PR [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), HEAD `61707c9`, reexecutou o roteiro no HEAD original com árvore limpa: **128/128 testes, 46 casos, migrations 67/67 e catálogo 5/5**. A árvore integral foi conferida pelo hash Git. Quatro provas adicionais reproduziram falhas na retomada de Google Docs, na recuperação do envio por bilhete, na cobertura da reconciliação acima de 100 registros e na preservação de CCO no Gmail. O **P3 local precisa de correções antes do aceite e da homologação**. Os serviços Google foram simulados; só houve D1 local e dados fictícios.
+
+O P2 segue aceito (D-044). DP-02/09/10/21 seguem aprovadas pelo responsável na chefia do Serviço de Graduação (D-045). Os novos prazos de sessão e bilhete continuam como propostas. O próximo trabalho é o mandato 10 para correção local no PR #22, seguido de reauditoria. Roteiro remoto, bytes com sinal e precondição da migration 0042 também receberam ressalvas delimitadas.
+
+[Rodada 057](rodadas/2026-11-17-057-banco-p3-auditoria-mandato-09.md) · [Parecer](../docs/auditorias/banco-p3-20261117/PARECER.md) · [Reexecução](../docs/auditorias/banco-p3-20261117/REEXECUCAO.md) · [Mandato 10](../docs/auditorias/banco-p3-20261117/MANDATO_10.md)
+
 ## Banco — P2 aceito e decisões de entrada do P3 aprovadas (17/11/2026)
 
 O responsável aceitou o P2 local auditado em `f0af323`. Os resultados e SHAs dos testes do banco passam a ser registrados no PR ou parecer após execução local, conforme D-042. O workflow `banco` foi retirado do PR #21 em `5f1f7a9`. [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026) · [Rodada 050](rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)

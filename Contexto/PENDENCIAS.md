@@ -1,5 +1,15 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — Auditoria do P3 e mandato 10 (17/11/2026)
+
+- [x] Claude entregou o mandato 09 no PR #22, `61707c9`, em rascunho. [Rodada 056 do autor](https://github.com/caiolunardi/GRADIP_Plataforma/blob/61707c90f80066e8ff658eb9d600057336ba9508/Contexto/rodadas/2026-11-17-056-banco-p3-local-mandato-09.md)
+- [x] Reexecução independente no HEAD original, árvore limpa: 128/128 testes, migrations 67/67, catálogo 5/5, 46 casos. [Rodada 057](rodadas/2026-11-17-057-banco-p3-auditoria-mandato-09.md)
+- [x] Provas fictícias reproduziram os quatro bloqueantes P3-B-01 a P3-B-04. [Parecer](../docs/auditorias/banco-p3-20261117/PARECER.md)
+- [ ] Corrigir retomada do documento, recuperação do bilhete, cobertura da reconciliação e preservação de CCO; responder P3-NB-01 a P3-NB-03. [Mandato 10](../docs/auditorias/banco-p3-20261117/MANDATO_10.md)
+- [ ] Reauditoria das correções antes do aceite do P3 local.
+- [ ] Decidir prazos propostos: equipe 8 h, aluno 12 h, último uso a cada 5 min e bilhete 10 min com recuperação corrigida. Recomendações do auditor são favoráveis; aprovação do responsável ainda não registrada.
+- [ ] Preparar endpoint/cliente de ensaio, Google de teste e segredos para a homologação conforme D-040, após resolver os achados que afetam esses passos.
+
 ## Banco — Migrations e carga do P2 em homologação (17/11/2026)
 
 - [x] Reauditoria e aceite do P2 local. [Rodada 050](rodadas/2026-11-17-050-banco-p2-reauditoria-local.md) · [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026)
@@ -10,7 +20,7 @@
 - [x] Medição por operação do núcleo para a DP-16 registrada em D1 remoto. 19 cenários conferidos e D1 temporário excluído. [Rodada 053](rodadas/2026-11-17-053-banco-p2-medicao-dp16.md#resultado-remoto)
 - [x] Aceite técnico do núcleo do P2 no PR #21 em `0179512`. [D-044](DECISOES.md#d-044--aceite-técnico-do-p2-do-banco-17112026) · [Rodada 054](rodadas/2026-11-17-054-banco-aceite-p2-e-decisoes-p3.md)
 - [x] Aprovação de DP-02, DP-09, DP-10 e DP-21, com o aval dado na chefia do Serviço de Graduação para DP-10 e DP-21. [D-045](DECISOES.md#d-045--aprovação-das-decisões-de-entrada-do-p3-do-banco-17112026)
-- [ ] Implementar e validar localmente o P3 em PR próprio conforme o mandato 09. [Rodada 055](rodadas/2026-11-17-055-banco-decisoes-p3-mandato-09.md)
+- [x] Entrega local do mandato 09 no PR #22; auditoria executada. Correções pendentes no bloco vigente do P3 acima. [Rodada 057](rodadas/2026-11-17-057-banco-p3-auditoria-mandato-09.md)
 - [ ] Aferir CPU das rotinas pesadas antes do uso real e decidir a contratação para produção com aval institucional.
 
 ## P4 — encerramento corrente (13/11/2026 23h08, São Paulo)
