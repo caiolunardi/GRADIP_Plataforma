@@ -1,5 +1,12 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — entrega local do P2 (17/11/2026)
+
+- [ ] Claude entregar o PR do P2 local conforme o [mandato 08](rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md).
+- [ ] ChatGPT auditar a entrega, aplicar as oito migrations em D1 local e verificar a unidade de trabalho, o esquema e os registros.
+- [ ] Após a revisão, responsável autorizar a criação do D1 de homologação e a aplicação das migrations com dados fictícios, conforme D-040.
+- [ ] Medir consumo na homologação para a DP-16. Aferir CPU das operações pesadas à medida que forem implementadas, antes do uso real. Decidir a contratação para produção com aval institucional.
+
 ## P4 — encerramento corrente (13/11/2026 23h08, São Paulo)
 
 - [x] 86/86 Node, 286/286 Playwright/axe e 3/3 builds na base P4 testada.
