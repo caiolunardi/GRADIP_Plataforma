@@ -1,10 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — P2 local aceito e criação do D1 autorizada (17/11/2026)
+## Banco — P2 local aceito e D1 de homologação criado (17/11/2026)
 
 O responsável aceitou o P2 local auditado em `f0af323`. Os resultados e SHAs dos testes do banco passam a ser registrados no PR ou parecer após execução local, conforme D-042. O workflow `banco` foi retirado do PR #21 em `5f1f7a9`. [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026) · [Rodada 050](rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
 
-**Próximo passo.** O responsável executa o roteiro no PowerShell para criar e confirmar o D1 vazio `gradip-homologacao` na conta institucional. [Rodada 051](rodadas/2026-11-17-051-banco-p2-aceite-criacao-homologacao.md)
+O responsável criou e confirmou o D1 `gradip-homologacao` na conta institucional usando o Wrangler 4.162.0. A saída atestou zero tabelas ao fim da criação. [Rodada 051](rodadas/2026-11-17-051-banco-p2-aceite-criacao-homologacao.md#d1-de-homologação-confirmado)
+
+O próximo passo é a autorização operacional para aplicar as migrations `0001` a `0008` e carregar os dados fictícios nesse banco. Depois, o roteiro do P2 confere o esquema remoto.
 
 ## Banco — Mandato 07 verificado localmente (16/11/2026)
 
