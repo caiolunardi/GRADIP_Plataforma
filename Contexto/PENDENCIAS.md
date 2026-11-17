@@ -7,7 +7,7 @@
 - [x] Responsável criou e confirmou o D1 vazio `gradip-homologacao` na conta institucional. [Rodada 051](rodadas/2026-11-17-051-banco-p2-aceite-criacao-homologacao.md#d1-de-homologação-confirmado)
 - [x] Autorização para as oito migrations auditadas e a carga fictícia em homologação. [D-043](DECISOES.md#d-043--aplicação-do-p2-em-homologação-17112026)
 - [x] Aplicar as oito migrations auditadas, carregar duas pessoas fictícias e conferir o catálogo remoto (5/5, zero violações de chave estrangeira). [Rodada 052](rodadas/2026-11-17-052-banco-p2-migrations-homologacao.md#resultado-em-homologação)
-- [ ] Medir linhas lidas e gravadas por operação na homologação para a DP-16.
+- [ ] Responsável executar o roteiro da DP-16 e registrar as linhas lidas e gravadas no D1 remoto temporário da conta institucional. [Rodada 053](rodadas/2026-11-17-053-banco-p2-medicao-dp16.md)
 - [ ] Aferir CPU das rotinas pesadas antes do uso real e decidir a contratação para produção com aval institucional.
 
 ## P4 — encerramento corrente (13/11/2026 23h08, São Paulo)
