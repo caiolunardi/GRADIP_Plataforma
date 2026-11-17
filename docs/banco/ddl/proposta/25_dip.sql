@@ -38,7 +38,7 @@ CREATE TABLE dip_etapas (
 -- @alteracao Só o módulo dip: DIP.PROCESSO.ADICIONAR, encaminhamento (DIP.ENCAMINHAMENTO.EXECUTAR e DIP.ENCAMINHAMENTO.AUTOMATICO), DIP.PROCESSO.SALVAR, DIP.PROCESSO.CANCELAR.
 -- @exclusao Não; cancelamento por cancelado_em (a exclusão do legado não apagava a pasta, DIP-R03).
 CREATE TABLE dip_processos (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Registro ID (UUID), preservado do legado.
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Registro ID (UUID), preservado do legado.
   pessoa_id TEXT NOT NULL REFERENCES pes_pessoas (id), -- N1 | Formando.
   colacao_periodo_id TEXT NOT NULL REFERENCES ins_periodos_letivos (id), -- N0 | Colação (AAAAS).
   solicitacao_id TEXT NULL UNIQUE REFERENCES col_pedidos (solicitacao_id), -- N1 | Pedido de colação que originou o processo; NULL quando a equipe incluiu sem pedido.
@@ -263,7 +263,7 @@ CREATE INDEX dip_notas_autor ON dip_notas (autor_pessoa_id); -- Chave estrangeir
 -- @alteracao DIP.SIGNATARIO.SALVAR: encerra o atual e cria o novo no mesmo batch.
 -- @exclusao Nunca.
 CREATE TABLE dip_signatarios (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID).
   cargo TEXT NOT NULL CHECK (cargo IN ('SECRETARIO_GERAL')), -- N0 | Cargo que assina.
   nome TEXT NOT NULL CHECK (length(nome) BETWEEN 3 AND 300), -- N1 | Nome como sai no documento (autoridade pública, não necessariamente cadastrada em pes).
   genero_gramatical TEXT NOT NULL REFERENCES pes_generos_gramaticais (codigo), -- N1 | Concordância do cargo no documento.

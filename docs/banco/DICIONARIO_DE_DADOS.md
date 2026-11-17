@@ -154,13 +154,15 @@ Futura migration: `0001_sis_registro.sql`. Linhas de referência semeadas: sis_m
 | `operacao_codigo` | TEXT | não |  |  | N0 | Operação em curso (diagnóstico de marca que sobrar). |
 | `iniciada_em` | TEXT | não |  |  | N1 | Instante da decisão (UTC, milissegundos), lido do relógio do banco pela primeira instrução do batch; a guarda, a classificação e as datas que o batch grava usam este valor. |
 | `admitida` | INTEGER | não | 0 |  | N0 | 1 quando a guarda admitiu a escrita no instante da decisão; as instruções de escrita só agem com 1. |
+| `impressao` | TEXT | sim |  |  | N1 | Impressão digital do conteúdo pedido (HMAC-SHA-256 do conteúdo canônico, I-1), calculada pelo Worker; o evento de auditoria a guarda, e uma repetição com a mesma chave só devolve o resultado registrado se a impressão for a mesma (INTEGRIDADE_E_CONCORRENCIA.md, seção 3). |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
 - `operacao_codigo`: `length(operacao_codigo) BETWEEN 5 AND 80`
 - `iniciada_em`: `iniciada_em GLOB '????-??-??T??:??:??.???Z'`
 - `admitida`: `admitida IN (0, 1)`
+- `impressao`: `impressao IS NULL OR (length(impressao) = 64 AND impressao NOT GLOB '*[^0-9a-f]*')`
 
 ### sis_migracoes_registro
 
@@ -173,7 +175,7 @@ Futura migration: `0001_sis_registro.sql`. Linhas de referência semeadas: sis_m
 | Retenção | Permanente. |
 | Origem | Novo (MIGRACOES.md, seção 3). |
 | Consumidores | Revisão de mudanças, auditoria do esquema, conferência de divergência. |
-| Atualização | Só inserção, pela última instrução de cada migration. |
+| Atualização | Só inserção, pela última instrução de cada migration, com o checksum do próprio arquivo (I-3). |
 | Exclusão | Nunca. |
 | Migration | 0001_sis_registro.sql (proposta) |
 | Referenciada por | — |
@@ -188,6 +190,7 @@ Futura migration: `0001_sis_registro.sql`. Linhas de referência semeadas: sis_m
 | `adr` | TEXT | sim |  |  | N0 | ADR que justifica a mudança, quando houver. |
 | `regras` | TEXT | sim |  |  | N0 | IDs das regras atendidas, separados por vírgula (REGRAS_DE_NEGOCIO.md). |
 | `aplicada_em` | TEXT | não |  |  | N0 | Instante da aplicação (UTC), informado pela própria migration. |
+| `checksum_sha256` | TEXT | não |  |  | N0 | SHA-256 do arquivo da migration (I-3), com fins de linha normalizados para LF e este valor trocado por 64 zeros (MIGRACOES.md, seção 3.1). A ferramenta recalcula e compara: arquivo alterado depois de aplicado é detectado. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -198,6 +201,7 @@ Futura migration: `0001_sis_registro.sql`. Linhas de referência semeadas: sis_m
 - `adr`: `adr IS NULL OR adr GLOB 'ADR-B[0-9][0-9][0-9]*'`
 - `regras`: `regras IS NULL OR length(regras) <= 500`
 - `aplicada_em`: `aplicada_em GLOB '????-??-??T??:??:??.???Z'`
+- `checksum_sha256`: `length(checksum_sha256) = 64 AND checksum_sha256 NOT GLOB '*[^0-9a-f]*'`
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
 |---|---|---|---|
@@ -272,7 +276,7 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `sigla`: `length(sigla) BETWEEN 1 AND 40 AND sigla = trim(sigla)`
 - `nome`: `nome IS NULL OR length(nome) BETWEEN 2 AND 200`
 - `ambito`: `ambito IN ('IPUSP', 'USP', 'EXTERNO')`
@@ -321,7 +325,7 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `codigo_jupiter`: `codigo_jupiter IS NULL OR (length(codigo_jupiter) BETWEEN 1 AND 10 AND codigo_jupiter NOT GLOB '*[^0-9]*')`
 - `nome`: `length(nome) BETWEEN 2 AND 200`
 - `ativo`: `ativo IN (0, 1)`
@@ -356,7 +360,7 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 |---|---|---|---|---|---|---|
 | `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID). |
 | `curso_id` | TEXT | não |  | FK → ins_cursos.id | N0 | Curso a que a habilitação pertence. |
-| `codigo_jupiter` | TEXT | sim |  |  | N0 | Código da habilitação no Júpiter, normalizado com 4 dígitos (decisão pendente DP-07). |
+| `codigo_jupiter` | TEXT | sim |  |  | N0 | Código da habilitação no Júpiter, sempre com 4 dígitos e os zeros à esquerda (DP-07, decidida pela D-041). As formas do legado (0, 100, 200) entram como equivalência na migração de dados, nunca nesta coluna. |
 | `nome` | TEXT | não |  |  | N0 | Nome oficial (ex.: Bacharelado em Psicologia). |
 | `nome_curto` | TEXT | não |  |  | N0 | Rótulo curto usado nas telas e documentos (ex.: Bacharelado). |
 | `ordem_principal` | INTEGER | sim |  |  | N0 | Precedência para "tipo e semestre ideal principais" da disciplina: 1 = Psicólogo(a), 2 = Bacharelado, 3 = Licenciatura (regra EC-R06). |
@@ -366,8 +370,8 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
-- `codigo_jupiter`: `codigo_jupiter IS NULL OR (length(codigo_jupiter) BETWEEN 1 AND 4 AND codigo_jupiter NOT GLOB '*[^0-9]*')`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `codigo_jupiter`: `codigo_jupiter IS NULL OR (length(codigo_jupiter) = 4 AND codigo_jupiter NOT GLOB '*[^0-9]*')`
 - `nome`: `length(nome) BETWEEN 2 AND 200`
 - `nome_curto`: `length(nome_curto) BETWEEN 2 AND 60`
 - `ordem_principal`: `ordem_principal IS NULL OR (typeof(ordem_principal) = 'integer' AND ordem_principal >= 1)`
@@ -503,7 +507,7 @@ Regras citadas: INS-R06. Decisões pendentes e lacunas citadas: —.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `abre_em`: `abre_em GLOB '????-??-??T??:??:??.???Z'`
 - `fecha_em`: `fecha_em GLOB '????-??-??T??:??:??.???Z'`
 - `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
@@ -619,7 +623,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `nome`: `length(trim(nome)) >= 1 AND length(nome) <= 500`
 - `nome_normalizado`: `length(nome_normalizado) <= 500 AND nome_normalizado = lower(nome_normalizado)`
 - `numero_usp`: `numero_usp IS NULL OR (length(numero_usp) BETWEEN 1 AND 15 AND numero_usp NOT GLOB '*[^0-9]*')`
@@ -723,7 +727,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `inicio`: `inicio IS NULL OR inicio GLOB '????-??-??'`
 - `encerrado_em`: `encerrado_em IS NULL OR encerrado_em GLOB '????-??-??'`
 - `motivo_encerramento`: `motivo_encerramento IS NULL OR length(motivo_encerramento) <= 300`
@@ -743,7 +747,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 |---|---|---|---|---|
 | `pes_vinculos_pessoa` | não | pessoa_id | — | Chave estrangeira; vínculos de uma pessoa. |
 | `pes_vinculos_unidade` | não | unidade_id | unidade_id IS NOT NULL | Chave estrangeira; pessoas de uma unidade. |
-| `pes_vinculos_ativo` | sim | pessoa_id, tipo_codigo | encerrado_em IS NULL | Um vínculo ativo por pessoa e tipo (o legado guarda um ingresso por aluno). Decisão pendente DP-22. |
+| `pes_vinculos_ativo` | sim | pessoa_id, tipo_codigo | encerrado_em IS NULL | Um vínculo ativo por pessoa e tipo (o legado guarda um ingresso por aluno). Decidido pela D-041 (DP-22). |
 | `pes_vinculos_tipo` | não | tipo_codigo | — | Chave estrangeira; contagens por tipo. |
 
 Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
@@ -828,7 +832,7 @@ Futura migration: `0004_ace_identidade_e_permissoes.sql`. Linhas de referência 
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `provedor`: `provedor IN ('GOOGLE')`
 - `sujeito`: `length(sujeito) BETWEEN 1 AND 255`
 - `email_login`: `length(email_login) BETWEEN 6 AND 254 AND email_login = lower(email_login)`
@@ -886,7 +890,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `token_hash`: `length(token_hash) = 64 AND token_hash NOT GLOB '*[^0-9a-f]*'`
 - `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
 - `expira_em`: `expira_em GLOB '????-??-??T??:??:??.???Z'`
@@ -1065,7 +1069,7 @@ Regras citadas: AUD-R08. Decisões pendentes e lacunas citadas: —.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `observacao`: `observacao IS NULL OR length(observacao) <= 200`
 - `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
 - `fim_em`: `fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'`
@@ -1238,7 +1242,7 @@ Futura migration: `0005_int_fila_de_tarefas.sql`. Linhas de referência semeadas
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `entidade_tabela`: `length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela GLOB '[a-z]*_*' AND entidade_tabela NOT GLOB '*[^a-z0-9_]*'`
 - `entidade_id`: `length(entidade_id) BETWEEN 1 AND 64`
 - `chave_deduplicacao`: `length(chave_deduplicacao) BETWEEN 8 AND 200`
@@ -1357,7 +1361,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `finalidade`: `length(finalidade) BETWEEN 5 AND 80 AND finalidade NOT GLOB '*[^A-Z0-9_.]*'`
 - `estado`: `estado IN ('RASCUNHO', 'PRONTA', 'ENVIADA', 'FALHOU', 'ENVIO_INCERTO', 'CANCELADA')`
 - `assunto`: `assunto IS NULL OR length(assunto) <= 300`
@@ -1456,7 +1460,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `codigo`: `length(codigo) BETWEEN 3 AND 60 AND codigo NOT GLOB '*[^A-Z0-9_]*'`
 - `entidade_tabela`: `length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela NOT GLOB '*[^a-z0-9_]*'`
 - `entidade_id`: `length(entidade_id) BETWEEN 1 AND 64`
@@ -1517,11 +1521,12 @@ Futura migration: `0006_aud_auditoria.sql`. Linhas de referência semeadas: ace_
 | `causa_execucao_id` | TEXT | sim |  | FK → aud_eventos.execucao_id | N1 | Execução do fato que provocou esta reação; só no canal REACAO (INTEGRIDADE_E_CONCORRENCIA.md, seção 3.1). |
 | `entidade_tabela` | TEXT | sim |  |  | N0 | Tabela da entidade principal afetada ou lida. |
 | `entidade_id` | TEXT | sim |  |  | N1 | Chave da entidade. |
+| `impressao_conteudo` | TEXT | sim |  |  | N1 | Impressão digital do conteúdo pedido nesta execução (HMAC-SHA-256 do conteúdo canônico, I-1), copiada da marca. Repetir a execução com outra impressão é recusado (CONTEUDO_DIVERGENTE), sem devolver o resultado registrado. |
 | `detalhe_json` | TEXT | sim |  |  | N1 | Detalhes estruturados sem dado pessoal (contagens, códigos, versão anterior). Termos de busca só se a decisão DP-10 confirmar. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*'`
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
 - `ocorrido_em`: `ocorrido_em GLOB '????-??-??T??:??:??.???Z'`
 - `resultado`: `resultado IN ('SUCESSO', 'RECUSADO', 'CONFLITO', 'NEGADO', 'FALHA')`
 - `motivo_codigo`: `motivo_codigo IS NULL OR (length(motivo_codigo) <= 60 AND motivo_codigo NOT GLOB '*[^A-Z0-9_]*')`
@@ -1529,6 +1534,7 @@ Futura migration: `0006_aud_auditoria.sql`. Linhas de referência semeadas: ace_
 - `canal`: `canal IN ('API', 'ADAPTADOR', 'ROTINA_AGENDADA', 'MIGRACAO', 'MANUTENCAO', 'REACAO')`
 - `entidade_tabela`: `entidade_tabela IS NULL OR (length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela NOT GLOB '*[^a-z0-9_]*')`
 - `entidade_id`: `entidade_id IS NULL OR length(entidade_id) BETWEEN 1 AND 64`
+- `impressao_conteudo`: `impressao_conteudo IS NULL OR (length(impressao_conteudo) = 64 AND impressao_conteudo NOT GLOB '*[^0-9a-f]*')`
 - `detalhe_json`: `detalhe_json IS NULL OR (json_valid(detalhe_json) AND length(detalhe_json) <= 4000)`
 - tabela: `CHECK ((entidade_tabela IS NULL) = (entidade_id IS NULL))`
 - tabela: `CHECK (ator_identidade_id IS NOT NULL OR canal IN ('ROTINA_AGENDADA', 'MIGRACAO', 'MANUTENCAO', 'ADAPTADOR', 'REACAO'))`
@@ -1927,7 +1933,7 @@ Regras citadas: DOC-R01. Decisões pendentes e lacunas citadas: —.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `pasta_superior_id`: `pasta_superior_id IS NULL OR pasta_superior_id <> id`
 - `nome`: `length(nome) BETWEEN 1 AND 200`
 - `drive_pasta_id`: `drive_pasta_id IS NULL OR length(drive_pasta_id) BETWEEN 10 AND 200`
@@ -1990,7 +1996,7 @@ Regras citadas: DOC-R04. Decisões pendentes e lacunas citadas: —.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `origem`: `origem IN ('ENVIO_TITULAR', 'ENVIO_EQUIPE', 'GERADO', 'MIGRACAO')`
 - `nome_arquivo`: `length(nome_arquivo) BETWEEN 1 AND 255`
 - `tamanho_bytes`: `tamanho_bytes IS NULL OR (typeof(tamanho_bytes) = 'integer' AND tamanho_bytes > 0)`
@@ -2250,6 +2256,7 @@ Regras citadas: COL-R01. Decisões pendentes e lacunas citadas: —.
 | `tipo_codigo` | TEXT | não |  | FK → sol_estados.tipo_codigo, sol_tipos.codigo | N0 | Tipo do pedido. |
 | `protocolo` | TEXT | sim |  | única | N2 | Número mostrado ao aluno (PCG-AAAAS-NNNNN); NULL nos tipos sem protocolo. |
 | `chave_envio` | TEXT | não |  | única | N1 | Chave sorteada pela página para o envio; a mesma chave devolve o mesmo pedido (SOL-R03). Pedido migrado recebe chave derivada da linha de origem. |
+| `envio_impressao` | TEXT | sim |  |  | N1 | Impressão digital do conteúdo enviado com a chave de envio (HMAC-SHA-256, I-1). Reenvio com a mesma chave e a mesma impressão devolve o pedido registrado; com outra, é recusado (CHAVE_ENVIO_DIVERGENTE). NULL nos pedidos migrados do legado. |
 | `origem` | TEXT | não |  |  | N1 | PORTAL: enviado na plataforma; MIGRACAO: veio de planilha do legado. |
 | `identidade_id` | TEXT | sim |  | FK → ace_identidades.id | N1 | Conta que enviou; NULL só em pedido migrado. |
 | `email_envio` | TEXT | não |  |  | N2 | E-mail da sessão no envio (o "Endereço de e-mail" do legado). |
@@ -2272,9 +2279,10 @@ Regras citadas: COL-R01. Decisões pendentes e lacunas citadas: —.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `protocolo`: `protocolo IS NULL OR (length(protocolo) = 15 AND protocolo GLOB '???-?????-?????' AND protocolo NOT GLOB '*[^A-Z0-9-]*')`
 - `chave_envio`: `length(chave_envio) BETWEEN 8 AND 64`
+- `envio_impressao`: `envio_impressao IS NULL OR (length(envio_impressao) = 64 AND envio_impressao NOT GLOB '*[^0-9a-f]*')`
 - `origem`: `origem IN ('PORTAL', 'MIGRACAO')`
 - `email_envio`: `length(email_envio) BETWEEN 6 AND 254 AND email_envio = lower(email_envio)`
 - `identificacao_estado`: `identificacao_estado IN ('CONFIRMADA', 'PENDENTE', 'REJEITADA')`
@@ -2411,7 +2419,7 @@ Regras citadas: COL-R08, SOL-R03, SOL-R04. Decisões pendentes e lacunas citadas
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `decisao`: `decisao IN ('VINCULADA', 'PESSOA_CRIADA', 'REJEITADA', 'DUPLICIDADE')`
 - `email_anterior`: `email_anterior IS NULL OR length(email_anterior) <= 254`
 - `email_novo`: `email_novo IS NULL OR length(email_novo) <= 254`
@@ -4192,7 +4200,7 @@ Regras citadas: DIP-R01. Decisões pendentes e lacunas citadas: —.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `origem`: `origem IN ('ENCAMINHAMENTO', 'EQUIPE', 'MIGRACAO')`
 - `rg_numero`: `rg_numero IS NULL OR length(rg_numero) BETWEEN 1 AND 30`
 - `telefone_celular`: `telefone_celular IS NULL OR length(telefone_celular) BETWEEN 8 AND 30`
@@ -4612,7 +4620,7 @@ Regras citadas: DIP-R05, DIP-R06, DIP-R07. Decisões pendentes e lacunas citadas
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `cargo`: `cargo IN ('SECRETARIO_GERAL')`
 - `nome`: `length(nome) BETWEEN 3 AND 300`
 - `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
@@ -4763,7 +4771,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-12, DP-13.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `modo`: `modo IN ('ABERTURA', 'REENVIO')`
 - `formato`: `formato GLOB 'grade-horaria-envio/[0-9]*' AND length(formato) <= 40`
 - `previa_assinatura`: `length(previa_assinatura) = 64 AND previa_assinatura NOT GLOB '*[^0-9a-f]*'`
@@ -4836,7 +4844,7 @@ Regras citadas: GH-R06, GH-R11. Decisões pendentes e lacunas citadas: DP-24.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `ordem`: `typeof(ordem) = 'integer' AND ordem >= 1`
 - `origem`: `origem IN ('ENVIO', 'MIGRACAO')`
 - `codigo_no_envio`: `length(codigo_no_envio) BETWEEN 3 AND 12 AND codigo_no_envio NOT GLOB '*[^A-Z0-9]*'`
@@ -5053,7 +5061,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: L-06.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `modo`: `modo IN ('DIAGNOSTICO', 'ENSAIO', 'EXECUCAO')`
 - `fonte_sha256`: `length(fonte_sha256) = 64 AND fonte_sha256 NOT GLOB '*[^0-9a-f]*'`
 - `fonte_exportada_em`: `fonte_exportada_em GLOB '????-??-??T??:??:??.???Z'`
@@ -5166,7 +5174,7 @@ Regras citadas: MIG-R03. Decisões pendentes e lacunas citadas: DP-11.
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'`
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `linha_origem`: `linha_origem IS NULL OR (typeof(linha_origem) = 'integer' AND linha_origem >= 1)`
 - `coluna_origem`: `coluna_origem IS NULL OR length(coluna_origem) BETWEEN 1 AND 120`
 - `chave_origem`: `chave_origem IS NULL OR length(chave_origem) BETWEEN 1 AND 100`

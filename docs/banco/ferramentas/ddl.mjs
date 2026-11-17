@@ -77,7 +77,7 @@ function extrairCheck(definicao) {
 function analisar(arquivo) {
   const linhas = arquivo.sql.split('\n');
   const r = { ...arquivo, migration: null, tabelas: [], indices: [], visoes: [], gatilhos: [], erros: [] };
-  const m = arquivo.sql.match(/Futura migration:\s*(?:\n--\s*)?([0-9]{4}_[a-z0-9_]+\.sql)/);
+  const m = arquivo.sql.match(/(?:Futura migration|Migration):\s*(?:\n--\s*)?(?:migrations\/)?([0-9]{4}_[a-z0-9_]+\.sql)/);
   r.migration = m ? m[1] : null;
   let tags = {}; let ultimaTag = null; let comentarios = []; let tabela = null;
   for (let n = 0; n < linhas.length; n++) {

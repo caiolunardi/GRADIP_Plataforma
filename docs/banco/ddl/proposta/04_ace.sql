@@ -1,8 +1,8 @@
 -- =====================================================================
--- PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO
+-- DDL ANOTADO — FONTE DE MIGRATION (pacote P2; D-041, mandato 08)
 -- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
 -- Módulo ace (Acesso) · camada NUCLEO
--- Estado: PROPOSTO. Futura migration: 0004_ace_identidade_e_permissoes.sql
+-- Estado: PROPOSTO. Migration: migrations/0004_ace_identidade_e_permissoes.sql
 -- Login com conta Google validado pelo Worker; sem senha própria; perfis
 -- por módulo; operações nomeadas MODULO.OBJETO.ACAO servem ao mesmo
 -- tempo à autorização e à auditoria. AUTENTICACAO_E_PERMISSOES.md.
@@ -19,7 +19,7 @@
 -- @alteracao Criada no primeiro login (ACE.SESSAO.INICIAR); vínculo manual e bloqueio pelas operações ACE.IDENTIDADE.VINCULAR e ACE.IDENTIDADE.BLOQUEAR.
 -- @exclusao Não.
 CREATE TABLE ace_identidades (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador interno (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador interno (UUID).
   provedor TEXT NOT NULL CHECK (provedor IN ('GOOGLE')), -- N0 | Provedor de identidade. Só Google nesta proposta (decisão D-013 da plataforma).
   sujeito TEXT NOT NULL CHECK (length(sujeito) BETWEEN 1 AND 255), -- N2 | Claim sub do token: identificador estável da conta, que não muda se o e-mail mudar.
   email_login TEXT NOT NULL CHECK (length(email_login) BETWEEN 6 AND 254 AND email_login = lower(email_login)), -- N2 | E-mail verificado do último login.
@@ -52,7 +52,7 @@ CREATE INDEX ace_identidades_email ON ace_identidades (email_login); -- Localiza
 -- @alteracao Criada no login; encerrada na saída, na expiração, na revogação de perfil ou no bloqueio da identidade.
 -- @exclusao Permitida pela rotina de limpeza, só para sessões encerradas há mais do que o prazo de guarda e não referenciadas pela auditoria.
 CREATE TABLE ace_sessoes (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador da sessão (UUID), citado na auditoria.
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador da sessão (UUID), citado na auditoria.
   identidade_id TEXT NOT NULL REFERENCES ace_identidades (id), -- N1 | Conta dona da sessão.
   token_hash TEXT NOT NULL UNIQUE CHECK (length(token_hash) = 64 AND token_hash NOT GLOB '*[^0-9a-f]*'), -- N4 | SHA-256 do token do cookie. O token nunca é gravado.
   criada_em TEXT NOT NULL CHECK (criada_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Abertura (UTC).
@@ -140,7 +140,7 @@ CREATE INDEX ace_perfil_operacoes_operacao ON ace_perfil_operacoes (operacao_cod
 -- @alteracao ACE.ATRIBUICAO.CONCEDER e ACE.ATRIBUICAO.REVOGAR, auditadas. A revogação encerra as sessões da pessoa na mesma transação (ACE-R06).
 -- @exclusao Não.
 CREATE TABLE ace_atribuicoes (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID).
   pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Pessoa que recebe o perfil.
   unidade_id TEXT NULL REFERENCES ins_unidades (id), -- N1 | Conta de setor que recebe o perfil (só se DP-02 permitir).
   modulo_codigo TEXT NOT NULL, -- N0 | Módulo.

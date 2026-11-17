@@ -1,5 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco P2, mandato 08: migrations do núcleo e unidade de trabalho validadas no D1 local (17/11/2026, São Paulo)
+
+**Entrega:** PR rascunho, **sem merge**, da branch `claude/p2-migrations-nucleo` para `audit/p1-retomada-binding-20261116`, a partir de `6828248`. Traz `migrations/0001` a `0008`, a ferramenta `docs/banco/ferramentas/migracoes.mjs`, a camada de dados em `worker/banco/`, os testes em `tests/banco/`, a CI `.github/workflows/banco.yml`, o modo de leitura do esquema e os dados fictícios de homologação em `docs/banco/homologacao/`, e o relatório `docs/banco/ensaios/P2.md`, com as saídas em `p2-local/saidas/`. O registro está na [rodada 047](rodadas/2026-11-17-047-banco-p2-local-mandato-08.md). O mandato é o da [rodada 046](rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md), com a [D-041](DECISOES.md).
+
+**Resultado:** tudo foi feito sem conta, e nada rodou na Cloudflare. As oito migrations aplicam limpas num D1 local vazio, e a segunda aplicação não tem pendência. O catálogo, os dois registros, os checksums e as chaves estrangeiras conferem (5 de 5, e 47 de 47 na pasta). Os 80 testes passam no D1 local: as regras P2 do núcleo, C1 a C13 sobre o tipo fictício, os controles negativos e a arquitetura. ADR-B004 e ADR-B007 estão APROVADOS pela D-041. A DP-25 continua aberta, e a DP-16 foi ajustada pela D-041.
+
+**Próximo:** auditoria independente da entrega (ChatGPT, D-040). Depois, a autorização do responsável para criar o D1 de homologação, aplicar as migrations e carregar os dados fictícios, e as medições na homologação.
+
+
 ## Banco P1, mandato 07: roteiro remoto corrigido e controles provados no local (16/11/2026, 14h26, São Paulo)
 
 **Entrega:** o mesmo PR [#20](https://github.com/caiolunardi/GRADIP_Plataforma/pull/20), ensaio em rascunho e **sem merge**, na branch `claude/p1-prova-remota`, a partir de `2655abb`. As correções estão em `0341563` e `10d3ab7`; o SHA testado é `10d3ab73b8de68b1a2bff601bfe51409863ab704`. O relatório é a seção 17 de `docs/banco/ensaios/P1_REMOTO.md`, e as evidências estão em `p1-remoto/saidas-teste-local/` e em `p1-remoto/saidas-controle-remoto/`. O registro está na [rodada 038](rodadas/2026-11-16-038-banco-p1-mandato-07-roteiro-remoto-corrigido.md), e o SHA final, na descrição do PR. O mandato é o da rodada 037, na branch `audit/chatgpt-p0-banco-claude-20261115` (`285def6`).

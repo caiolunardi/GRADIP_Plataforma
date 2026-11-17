@@ -1,0 +1,51 @@
+// Catálogo das operações que o código do Worker implementa e das reações
+// declaradas pelos módulos (ARQUITETURA.md, seção 4, R5; INTEGRIDADE_E_CONCORRENCIA.md,
+// seção 3.1). O catálogo global do banco é ace_operacoes (ADR-B009): toda
+// operação do código precisa existir lá, no mesmo módulo, com a mesma
+// natureza e a mesma exigência, e a guarda confere em cada batch que ela
+// está ativa. A habilitação do módulo no ambiente vem da configuração do
+// Worker (MODULOS_HABILITADOS), nunca de migration.
+import { todas } from './d1.mjs';
+import * as sis from './modulos/sis.mjs';
+import * as ins from './modulos/ins.mjs';
+import * as pes from './modulos/pes.mjs';
+import * as ace from './modulos/ace.mjs';
+import * as int from './modulos/int.mjs';
+import * as aud from './modulos/aud.mjs';
+import * as doc from './modulos/doc.mjs';
+import * as sol from './modulos/sol.mjs';
+
+export const MODULOS_DO_NUCLEO = [sis, ins, pes, ace, int, aud, doc, sol];
+
+export function montarCatalogo(extras = []) {
+  const m = new Map();
+  for (const mod of [...MODULOS_DO_NUCLEO, ...extras]) for (const op of mod.operacoes ?? []) {
+    if (m.has(op.codigo)) throw new Error(`operação repetida no catálogo do código: ${op.codigo}`);
+    if (!op.codigo.startsWith(mod.MODULO.toUpperCase() + '.')) throw new Error(`${op.codigo} declarada fora do módulo ${mod.MODULO}`);
+    m.set(op.codigo, { ...op, modulo: mod.MODULO });
+  }
+  return m;
+}
+export function modulosHabilitados(env) {
+  return new Set(String(env?.MODULOS_HABILITADOS ?? '').split(',').map((s) => s.trim()).filter(Boolean));
+}
+// Reações a um fato, na ordem dos módulos. O módulo que publica o fato não
+// nomeia quem reage: cada módulo declara as suas em `reacoes`.
+export function reacoesDe(fato, extras = []) {
+  return [...MODULOS_DO_NUCLEO, ...extras].flatMap((mod) => (mod.reacoes ?? []).filter((r) => r.fato === fato).map((r) => ({ ...r, modulo: mod.MODULO })));
+}
+// Confere o catálogo do código contra ace_operacoes.
+export async function conferirCatalogo(db, catalogo) {
+  const { linhas } = await todas(db, 'SELECT codigo, modulo_codigo, natureza, exige, ativa FROM ace_operacoes');
+  const banco = new Map(linhas.map((l) => [l.codigo, l]));
+  const problemas = [];
+  for (const [codigo, op] of catalogo) {
+    const b = banco.get(codigo);
+    if (!b) { problemas.push(`${codigo}: não existe em ace_operacoes`); continue; }
+    if (b.modulo_codigo !== op.modulo) problemas.push(`${codigo}: módulo ${b.modulo_codigo} no banco, ${op.modulo} no código`);
+    if (b.natureza !== op.natureza) problemas.push(`${codigo}: natureza ${b.natureza} no banco, ${op.natureza} no código`);
+    if (b.exige !== op.exige) problemas.push(`${codigo}: exige ${b.exige} no banco, ${op.exige} no código`);
+    if (b.ativa !== 1) problemas.push(`${codigo}: inativa em ace_operacoes`);
+  }
+  return problemas;
+}

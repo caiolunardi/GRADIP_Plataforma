@@ -1,8 +1,8 @@
 -- =====================================================================
--- PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO
+-- DDL ANOTADO — FONTE DE MIGRATION (pacote P2; D-041, mandato 08)
 -- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
 -- Módulo sol (Núcleo de solicitações) · camada TRANSVERSAL
--- Estado: PROPOSTO. Futura migration: 0008_sol_nucleo_solicitacoes.sql
+-- Estado: PROPOSTO. Migration: migrations/0008_sol_nucleo_solicitacoes.sql
 -- Supertipo enxuto dos pedidos feitos por pessoas (modelo híbrido,
 -- ADR-B002): o que todo pedido tem (protocolo, chave de envio, quem
 -- enviou, identificação, prazo, estado, histórico, textos restritos,
@@ -122,10 +122,11 @@ CREATE TABLE sol_sequencias_protocolo (
 -- @alteracao Criação pelo serviço de sol a pedido do módulo; estado mudado só pelo módulo dono do tipo, por operação auditada, com evento em sol_eventos no mesmo batch. Enquanto a identificação está pendente, a correção do módulo do tipo atualiza os dados informados (nome, Nº USP, ano de ingresso) pelo serviço de sol, e a versão sobe.
 -- @exclusao Não.
 CREATE TABLE sol_solicitacoes (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID). Nos tipos com Registro ID no legado, é o próprio Registro ID.
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID). Nos tipos com Registro ID no legado, é o próprio Registro ID.
   tipo_codigo TEXT NOT NULL REFERENCES sol_tipos (codigo), -- N0 | Tipo do pedido.
   protocolo TEXT NULL UNIQUE CHECK (protocolo IS NULL OR (length(protocolo) = 15 AND protocolo GLOB '???-?????-?????' AND protocolo NOT GLOB '*[^A-Z0-9-]*')), -- N2 | Número mostrado ao aluno (PCG-AAAAS-NNNNN); NULL nos tipos sem protocolo.
   chave_envio TEXT NOT NULL UNIQUE CHECK (length(chave_envio) BETWEEN 8 AND 64), -- N1 | Chave sorteada pela página para o envio; a mesma chave devolve o mesmo pedido (SOL-R03). Pedido migrado recebe chave derivada da linha de origem.
+  envio_impressao TEXT NULL CHECK (envio_impressao IS NULL OR (length(envio_impressao) = 64 AND envio_impressao NOT GLOB '*[^0-9a-f]*')), -- N1 | Impressão digital do conteúdo enviado com a chave de envio (HMAC-SHA-256, I-1). Reenvio com a mesma chave e a mesma impressão devolve o pedido registrado; com outra, é recusado (CHAVE_ENVIO_DIVERGENTE). NULL nos pedidos migrados do legado.
   origem TEXT NOT NULL CHECK (origem IN ('PORTAL', 'MIGRACAO')), -- N1 | PORTAL: enviado na plataforma; MIGRACAO: veio de planilha do legado.
   identidade_id TEXT NULL REFERENCES ace_identidades (id), -- N1 | Conta que enviou; NULL só em pedido migrado.
   email_envio TEXT NOT NULL CHECK (length(email_envio) BETWEEN 6 AND 254 AND email_envio = lower(email_envio)), -- N2 | E-mail da sessão no envio (o "Endereço de e-mail" do legado).
@@ -208,7 +209,7 @@ CREATE INDEX sol_eventos_execucao ON sol_eventos (execucao_id) WHERE execucao_id
 -- @alteracao Só inserção, pela operação SOL.IDENTIFICACAO.DECIDIR, conferindo a versão do pedido mostrada à equipe.
 -- @exclusao Nunca.
 CREATE TABLE sol_decisoes_identificacao (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID).
   solicitacao_id TEXT NOT NULL REFERENCES sol_solicitacoes (id), -- N1 | Pedido decidido.
   decisao TEXT NOT NULL CHECK (decisao IN ('VINCULADA', 'PESSOA_CRIADA', 'REJEITADA', 'DUPLICIDADE')), -- N1 | VINCULADA = APROVADO + VINCULADO no legado; PESSOA_CRIADA = APROVADO + CRIADO; DUPLICIDADE só em linha migrada (marcação do sistema, com o pedido de volta à fila).
   pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Pessoa vinculada ou criada; NULL na rejeição e na duplicidade migrada.

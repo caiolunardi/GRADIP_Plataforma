@@ -1,8 +1,8 @@
 -- =====================================================================
--- PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO
+-- DDL ANOTADO — FONTE DE MIGRATION (pacote P2; D-041, mandato 08)
 -- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
 -- Módulo aud (Auditoria) · camada TRANSVERSAL
--- Estado: PROPOSTO. Futura migration: 0006_aud_auditoria.sql
+-- Estado: PROPOSTO. Migration: migrations/0006_aud_auditoria.sql
 -- Auditoria administrativa no mesmo banco, gravada no MESMO batch da
 -- alteração: a alteração e o evento acontecem juntos ou não acontecem
 -- (resolve o limite "não atômico" do legado, docs/auditoria/README.md
@@ -24,7 +24,7 @@
 -- @exclusao Nunca (gatilho aud_eventos_sem_exclusao).
 CREATE TABLE aud_eventos (
   seq INTEGER PRIMARY KEY, -- N1 | Número sequencial do evento (base do selo encadeado).
-  execucao_id TEXT NOT NULL UNIQUE CHECK (length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*'), -- N1 | UUID da execução: a chave de repetição enviada pela página e conferida pelo Worker, ou gerada por ele; liga as linhas do batch e torna a execução idempotente (INTEGRIDADE_E_CONCORRENCIA.md, seção 3).
+  execucao_id TEXT NOT NULL UNIQUE CHECK (length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) || substr(execucao_id, 14, 1) || substr(execucao_id, 19, 1) || substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32), -- N1 | UUID da execução: a chave de repetição enviada pela página e conferida pelo Worker, ou gerada por ele; liga as linhas do batch e torna a execução idempotente (INTEGRIDADE_E_CONCORRENCIA.md, seção 3).
   ocorrido_em TEXT NOT NULL CHECK (ocorrido_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Instante da operação no servidor (UTC).
   operacao_codigo TEXT NOT NULL REFERENCES ace_operacoes (codigo), -- N0 | Operação executada (MODULO.OBJETO.ACAO).
   resultado TEXT NOT NULL CHECK (resultado IN ('SUCESSO', 'RECUSADO', 'CONFLITO', 'NEGADO', 'FALHA')), -- N1 | Como no legado: RECUSADO (validação), CONFLITO (alguém mudou antes), NEGADO (sem permissão); FALHA = erro do sistema.
@@ -37,6 +37,7 @@ CREATE TABLE aud_eventos (
   causa_execucao_id TEXT NULL REFERENCES aud_eventos (execucao_id), -- N1 | Execução do fato que provocou esta reação; só no canal REACAO (INTEGRIDADE_E_CONCORRENCIA.md, seção 3.1).
   entidade_tabela TEXT NULL CHECK (entidade_tabela IS NULL OR (length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela NOT GLOB '*[^a-z0-9_]*')), -- N0 | Tabela da entidade principal afetada ou lida.
   entidade_id TEXT NULL CHECK (entidade_id IS NULL OR length(entidade_id) BETWEEN 1 AND 64), -- N1 | Chave da entidade.
+  impressao_conteudo TEXT NULL CHECK (impressao_conteudo IS NULL OR (length(impressao_conteudo) = 64 AND impressao_conteudo NOT GLOB '*[^0-9a-f]*')), -- N1 | Impressão digital do conteúdo pedido nesta execução (HMAC-SHA-256 do conteúdo canônico, I-1), copiada da marca. Repetir a execução com outra impressão é recusado (CONTEUDO_DIVERGENTE), sem devolver o resultado registrado.
   detalhe_json TEXT NULL CHECK (detalhe_json IS NULL OR (json_valid(detalhe_json) AND length(detalhe_json) <= 4000)), -- N1 | Detalhes estruturados sem dado pessoal (contagens, códigos, versão anterior). Termos de busca só se a decisão DP-10 confirmar.
   CHECK ((entidade_tabela IS NULL) = (entidade_id IS NULL)),
   CHECK (ator_identidade_id IS NOT NULL OR canal IN ('ROTINA_AGENDADA', 'MIGRACAO', 'MANUTENCAO', 'ADAPTADOR', 'REACAO')),

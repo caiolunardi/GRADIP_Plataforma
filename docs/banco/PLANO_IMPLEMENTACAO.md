@@ -101,7 +101,7 @@ Falta a conferência independente do diff e da ferramenta no SHA final da entreg
 | ID | O que muda | Pacote |
 |---|---|---|
 | CL-1 | a mesma `execucao_id` com outro conteúdo hoje devolve o resultado da primeira execução, e a mesma `chave_envio` com outro conteúdo dá uma falha genérica de unicidade (nenhum dos dois grava em dobro); com a I-1, os dois casos passam a ter recusa tipada | P2 |
-| CL-2 | 198 instruções do DDL terminam com comentário depois do `;`, e o `prepare()` do D1 recusa essas instruções; o gerador das migrations põe o comentário antes da instrução, e a ferramenta confere | prova no P1; gerador no P2 |
+| CL-2 | 198 instruções do DDL terminam com comentário depois do `;`, e o `prepare()` do D1 recusa essas instruções. O P1 provou que a rota real das migrations aceita o arquivo como está (forma A), e a D-041 decidiu: as migrations mantêm o corpo na forma A, e toda instrução preparada isolada pelo binding (testes, ferramentas, Worker) vai sem comentários, cortada do primeiro caractere útil até antes do `;`; a ferramenta confere que as duas rotas montam o mesmo esquema e os mesmos dados ([MIGRACOES.md](MIGRACOES.md), seção 3.1, item 7) | prova no P1; decisão D-041; feita no P2 (mandato 08) |
 | CL-3 | o CHECK das colunas UUID confere os grupos 8-4-4-4-12 (achado N-02 do parecer da P0), ou o limite fica documentado com um teste de entrada malformada | P2 |
 | CL-4 | `EXC-R07` com confiança Indiciária e `AUD-R04` com confiança Parcial e escopo delimitado | P0, aplicada pelo mandato 04 |
 | I-1 | impressão digital do conteúdo (HMAC-SHA-256 do conteúdo canônico) guardada com a execução e com a `chave_envio`; repetição só com a mesma impressão | P2 |
@@ -137,11 +137,15 @@ Falta a conferência independente do diff e da ferramenta no SHA final da entreg
 
 **Não faz.** Pasta `migrations/`, banco de homologação, API, adaptador.
 
+**Aceite (D-041, 17/11/2026).** O P1 foi aceito para iniciar o P2 local, depois de 55 de 55 verificações remotas e da confirmação de que o D1 descartável foi excluído ([P1_REMOTO.md](ensaios/P1_REMOTO.md)). A DP-16 foi ajustada pela mesma decisão: Workers Free na homologação, com dados fictícios, e Workers Paid como referência de capacidade para a produção, com a contratação decidida na preparação da produção, com as medições da homologação e o aval institucional. A RI-17 passou a ser medida na homologação, rotina pesada por rotina, à medida que cada uma é implementada e antes de habilitá-la para uso real. A DP-25 (exportação que só recarrega num D1 vazio depois de reordenada) não foi tratada pela D-041 e continua aberta.
+
 ## 5. Pacote P2: migrations do núcleo, unidade de trabalho e homologação
 
 **Objetivo.** O núcleo e a camada transversal existindo de verdade num D1 de homologação, com a unidade de trabalho testada.
 
-**Entradas.** P1 aceito; DP-07, DP-22, DP-23 e DP-26 decididas.
+**Entradas.** P1 aceito; DP-07, DP-22, DP-23 e DP-26 decididas. Todas atendidas pela D-041 (17/11/2026): código de habilitação com quatro dígitos do Júpiter, como texto; um vínculo ativo por pessoa e por tipo; um titular por endereço, com o anterior conservado como secundário; incorporação com reações declaradas pelos módulos no mesmo batch, histórico no incorporado e recusa inteira no conflito de unicidade.
+
+**Estado (mandato 08, 17/11/2026).** A parte local está feita, em PR rascunho: migrations, ferramentas, CI, a unidade de trabalho e os testes no D1 local ([ensaios/P2.md](ensaios/P2.md)). Ficam para a homologação, com a autorização da D-040: criar o D1, aplicar as migrations, carregar os dados fictícios, ler o esquema pelo modo de homologação, medir linhas lidas e escritas no D1 remoto e a CPU das rotinas pesadas.
 
 **Autorizações próprias.** Criar o D1 de homologação (persistente, só dados fictícios) e aplicar migrations nele.
 

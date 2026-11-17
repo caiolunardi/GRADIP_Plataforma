@@ -1,0 +1,40 @@
+// Banco da GRADIP Plataforma (pacote P2 do banco, mandato 08; D-041).
+// Só o banco e a camada de dados do Worker: nenhuma rota de API, nenhum
+// login (pacote P3). As migrations ficam em migrations/ e são as mesmas
+// em todos os ambientes (docs/banco/MIGRACOES.md, seção 9).
+//
+// Local (teste e revisão): `wrangler d1 migrations apply BANCO --local
+// --config wrangler.banco.jsonc --persist-to <pasta temporária>`. O
+// database_id abaixo é fictício e só serve ao modo local.
+//
+// Homologação: o responsável cria o D1 de homologação, troca o
+// database_id do ambiente "homologacao" pelo UUID dele e aplica com
+// `--env homologacao --remote`, depois da revisão e da autorização
+// operacional (D-040). Enquanto o UUID for o fictício, o comando remoto
+// falha sem tocar em nada.
+{
+  "name": "gradip-banco",
+  "main": "worker/banco/index.mjs",
+  "compatibility_date": "2026-11-13",
+  "workers_dev": false,
+  "d1_databases": [
+    { "binding": "BANCO", "database_name": "gradip-banco-local", "database_id": "00000000-0000-4000-8000-0000000000d2", "migrations_dir": "migrations" }
+  ],
+  "vars": {
+    "AMBIENTE": "local",
+    "MODULOS_HABILITADOS": "sis,ins,pes,ace,int,aud,doc,sol"
+  },
+  "env": {
+    "homologacao": {
+      "name": "gradip-banco-homologacao",
+      "workers_dev": false,
+      "d1_databases": [
+        { "binding": "BANCO", "database_name": "gradip-homologacao", "database_id": "00000000-0000-4000-8000-0000000000d3", "migrations_dir": "migrations" }
+      ],
+      "vars": {
+        "AMBIENTE": "homologacao",
+        "MODULOS_HABILITADOS": "sis,ins,pes,ace,int,aud,doc,sol"
+      }
+    }
+  }
+}

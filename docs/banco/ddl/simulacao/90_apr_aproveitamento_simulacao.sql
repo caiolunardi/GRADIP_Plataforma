@@ -75,7 +75,7 @@ CREATE INDEX apr_pedidos_instituicao ON apr_pedidos (instituicao_id) WHERE insti
 -- @alteracao Só na criação.
 -- @exclusao Não.
 CREATE TABLE apr_estudos (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID v4).
   solicitacao_id TEXT NOT NULL REFERENCES apr_pedidos (solicitacao_id), -- N1 | Pedido.
   ordem INTEGER NOT NULL CHECK (typeof(ordem) = 'integer' AND ordem >= 1), -- N1 | Ordem no pedido.
   nome_disciplina TEXT NOT NULL CHECK (length(nome_disciplina) BETWEEN 2 AND 300), -- N2 | Nome da disciplina cursada.
@@ -115,7 +115,7 @@ CREATE INDEX apr_correspondencias_disciplina ON apr_correspondencias (disciplina
 -- @alteracao APR.PARECERISTA.DESIGNAR (equipe); APR.PARECER.EMITIR (só o docente designado, conferido pelo serviço).
 -- @exclusao Não.
 CREATE TABLE apr_pareceres (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID v4).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID v4).
   solicitacao_id TEXT NOT NULL REFERENCES apr_pedidos (solicitacao_id), -- N1 | Pedido.
   disciplina_id TEXT NOT NULL REFERENCES ec_disciplinas (id), -- N0 | Disciplina do IP em análise.
   departamento_id TEXT NULL REFERENCES ins_unidades (id), -- N0 | Departamento que indicou o parecerista (foto no momento da designação).

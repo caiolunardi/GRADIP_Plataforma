@@ -2,7 +2,7 @@
 
 | Campo | Conteúdo |
 |---|---|
-| Data e estado | 12/11/2026; PROPOSTO. Revisto em 15/11/2026 (mandato 01 da P0, achado B-01) e de novo em 15/11/2026 (mandato 02 da P0, vigência no instante da decisão); continua PROPOSTO até as provas do P1 (decisão D-039 do repositório, 16/11/2026) |
+| Data e estado | 12/11/2026; PROPOSTO. Revisto em 15/11/2026 (mandato 01 da P0, achado B-01) e de novo em 15/11/2026 (mandato 02 da P0, vigência no instante da decisão); PROPOSTO até as provas do P1 (D-039, 16/11/2026); **APROVADO pela D-041 em 17/11/2026** |
 
 ## 1. Contexto
 
@@ -55,6 +55,8 @@ Toda operação de alteração é um único `batch()` no molde da [INTEGRIDADE_E
 ## 8. Data e estado de aprovação
 
 Proposto em 12/11/2026, na rodada 1 da arquitetura de dados. Revisto em 15/11/2026 pelo mandato 01 da P0, depois do achado B-01 da auditoria independente (PR #15): a autorização entrou na marca, com a classificação e a recusa dentro da escrita. Revisto de novo em 15/11/2026 pelo mandato 02 da P0, depois da reauditoria: a vigência da atribuição e a expiração da sessão passaram a ser comparadas com o instante da decisão, lido do relógio do banco, o mesmo na guarda, na classificação, nas datas gravadas e na recusa. Em 16/11/2026, a decisão D-039 do repositório, tomada pelo responsável depois da revisão independente do confronto das três propostas, decidiu o conteúdo da autorização na escrita (DN-1: atribuição e sessão válidas no instante de decisão do banco, dentro da unidade de trabalho) e manteve este ADR PROPOSTO até as provas do pacote P1: o portão G-D1-01 (atomicidade do batch, leitura do estado do próprio batch e relógio do banco no D1) e o ensaio do registro da recusa e do conflito de versão dentro do batch (DN-2 e DN-3; [PLANO_IMPLEMENTACAO.md](../PLANO_IMPLEMENTACAO.md), seção 4). O ADR volta ao responsável com o resultado do P1.
+
+Em 17/11/2026, a decisão D-041, depois das provas local e remota do P1 (55 de 55 verificações remotas e o banco descartável excluído; [P1_REMOTO.md](../ensaios/P1_REMOTO.md)), **aprovou este ADR**: batch único por alteração, autorização e pré-condição conferidas no estado da transação e no instante lido do D1, alteração e auditoria gravadas juntas, recusa e conflito de versão registrados no mesmo batch, com o mesmo instante (DN-2 e DN-3). A implementação é a do pacote P2 (mandato 08): `worker/banco/unidade.mjs` e `worker/banco/servico.mjs`, provada no D1 local por `tests/banco/unidade.test.mjs` ([P2.md](../ensaios/P2.md)).
 
 ## 9. Critérios para revisão
 

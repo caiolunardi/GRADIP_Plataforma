@@ -1,8 +1,8 @@
 -- =====================================================================
--- PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO
+-- DDL ANOTADO — FONTE DE MIGRATION (pacote P2; D-041, mandato 08)
 -- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
 -- Módulo int (Integrações) · camada TRANSVERSAL
--- Estado: PROPOSTO. Futura migration: 0005_int_fila_de_tarefas.sql
+-- Estado: PROPOSTO. Migration: migrations/0005_int_fila_de_tarefas.sql
 -- Fila de tarefas para o Google Workspace (Drive, Gmail, Docs, Sheets).
 -- O Worker grava a tarefa na mesma transação do fato de negócio; o
 -- adaptador em Apps Script busca, executa e devolve o resultado. Nada
@@ -75,7 +75,7 @@ CREATE INDEX int_cliente_tipos_tipo ON int_cliente_tipos (tipo_codigo); -- Chave
 -- @alteracao Só o módulo int, pelas operações INT.TAREFA.RESERVAR, INT.TAREFA.CONCLUIR, INT.TAREFA.REPROCESSAR e INT.TAREFA.CANCELAR. Os módulos criam tarefas chamando o serviço de int.
 -- @exclusao Não.
 CREATE TABLE int_tarefas (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID); enviado ao adaptador como chave de idempotência.
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID); enviado ao adaptador como chave de idempotência.
   tipo_codigo TEXT NOT NULL REFERENCES int_tipos_tarefa (codigo), -- N0 | O que fazer.
   modulo_codigo TEXT NOT NULL REFERENCES sis_modulos (codigo), -- N0 | Módulo que pediu; a reação dele grava o efeito da conclusão no mesmo batch (ARQUITETURA.md, seção 4, R5).
   entidade_tabela TEXT NOT NULL CHECK (length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela GLOB '[a-z]*_*' AND entidade_tabela NOT GLOB '*[^a-z0-9_]*'), -- N0 | Tabela da entidade que originou a tarefa.
@@ -138,7 +138,7 @@ CREATE INDEX int_tentativas_cliente ON int_tentativas (cliente_codigo); -- Chave
 -- @alteracao Só o módulo int. RASCUNHO e PRONTA podem ser editadas pelo módulo dono antes do envio; depois só o estado muda.
 -- @exclusao Não.
 CREATE TABLE int_mensagens (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID).
   modulo_codigo TEXT NOT NULL REFERENCES sis_modulos (codigo), -- N0 | Módulo que pediu a mensagem.
   finalidade TEXT NOT NULL CHECK (length(finalidade) BETWEEN 5 AND 80 AND finalidade NOT GLOB '*[^A-Z0-9_.]*'), -- N0 | Código da finalidade (ex.: COL.RECIBO, TRT.AVISO_CONCLUSAO).
   estado TEXT NOT NULL CHECK (estado IN ('RASCUNHO', 'PRONTA', 'ENVIADA', 'FALHOU', 'ENVIO_INCERTO', 'CANCELADA')), -- N1 | ENVIO_INCERTO: o adaptador começou o envio e não confirmou; só a equipe decide reenviar (INT-R05).
@@ -188,7 +188,7 @@ CREATE INDEX int_mensagem_destinatarios_pessoa ON int_mensagem_destinatarios (pe
 -- @alteracao Inserção pela reconciliação; resolução pela operação INT.DIVERGENCIA.RESOLVER.
 -- @exclusao Não.
 CREATE TABLE int_divergencias (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID).
   codigo TEXT NOT NULL CHECK (length(codigo) BETWEEN 3 AND 60 AND codigo NOT GLOB '*[^A-Z0-9_]*'), -- N0 | Tipo de divergência (ex.: ARQUIVO_AUSENTE, PASTA_FORA_DO_LUGAR).
   modulo_codigo TEXT NOT NULL REFERENCES sis_modulos (codigo), -- N0 | Módulo afetado.
   entidade_tabela TEXT NOT NULL CHECK (length(entidade_tabela) BETWEEN 4 AND 64 AND entidade_tabela NOT GLOB '*[^a-z0-9_]*'), -- N0 | Tabela da entidade afetada.

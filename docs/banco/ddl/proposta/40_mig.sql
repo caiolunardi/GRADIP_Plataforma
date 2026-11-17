@@ -45,7 +45,7 @@ CREATE INDEX mig_fontes_modulo ON mig_fontes (modulo_destino_codigo); -- Chave e
 -- @alteracao MIG.LOTE.EXECUTAR (inclui e encerra o lote).
 -- @exclusao Não.
 CREATE TABLE mig_lotes (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID).
   fonte_codigo TEXT NOT NULL REFERENCES mig_fontes (codigo), -- N0 | Fonte lida.
   modo TEXT NOT NULL CHECK (modo IN ('DIAGNOSTICO', 'ENSAIO', 'EXECUCAO')), -- N0 | DIAGNOSTICO não grava dados de domínio; ENSAIO só no banco de ensaio (DP-18); EXECUCAO no banco de destino.
   fonte_sha256 TEXT NOT NULL CHECK (length(fonte_sha256) = 64 AND fonte_sha256 NOT GLOB '*[^0-9a-f]*'), -- N1 | SHA-256 do arquivo exportado da fonte que o lote leu (identifica o instantâneo sem guardá-lo).
@@ -113,7 +113,7 @@ END;
 -- @alteracao MIG.DIVERGENCIA.RESOLVER.
 -- @exclusao Não.
 CREATE TABLE mig_divergencias (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID).
   lote_id TEXT NOT NULL REFERENCES mig_lotes (id), -- N1 | Lote que encontrou.
   linha_origem INTEGER NULL CHECK (linha_origem IS NULL OR (typeof(linha_origem) = 'integer' AND linha_origem >= 1)), -- N1 | Linha na aba de origem.
   coluna_origem TEXT NULL CHECK (coluna_origem IS NULL OR length(coluna_origem) BETWEEN 1 AND 120), -- N0 | Título (ou letra) da coluna.

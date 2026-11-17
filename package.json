@@ -17,6 +17,7 @@
     "build:laboratorio": "vite build --outDir dist/laboratorio",
     "test": "node --test tests/frontend/*.test.mjs",
     "test:frontend": "node --test tests/frontend/*.test.mjs",
+    "test:banco": "node --test tests/banco/*.test.mjs",
     "test:p4:smoke": "playwright test -c playwright.p4.config.mjs --grep @smoke",
     "test:p4:matrix": "playwright test -c playwright.p4.config.mjs --grep @matrix",
     "test:p4:axe": "playwright test -c playwright.p4.config.mjs --grep @axe",

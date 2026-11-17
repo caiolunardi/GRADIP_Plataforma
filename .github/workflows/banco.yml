@@ -1,0 +1,44 @@
+# Migrations e camada de dados do banco (pacote P2; DP-01, D-041). Roda em
+# todo PR que mexe no banco: confere o DDL anotado, o dicionário, a pasta
+# migrations/ e os testes no D1 local do Wrangler. Nada vai à Cloudflare:
+# não há segredo, token nem conta neste job.
+name: banco
+on:
+  pull_request:
+    paths:
+      - 'migrations/**'
+      - 'docs/banco/**'
+      - 'worker/banco/**'
+      - 'tests/banco/**'
+      - 'wrangler.banco.jsonc'
+      - '.github/workflows/banco.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  banco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Wrangler da versão de referência, fora do repositório
+        run: |
+          mkdir -p "$RUNNER_TEMP/ferramentas" && cd "$RUNNER_TEMP/ferramentas"
+          printf '{"name":"ferramentas","private":true}\n' > package.json
+          npm install --no-save --no-audit --no-fund --loglevel=error wrangler@4.162.0
+      - name: Validação local do P2 (DDL, dicionário, migrations, testes, medições)
+        env:
+          WRANGLER_FERRAMENTAS: ${{ runner.temp }}/ferramentas
+        run: bash docs/banco/ensaios/p2-local/reproduzir.sh "$RUNNER_TEMP/trabalho" "$RUNNER_TEMP/saidas"
+      - name: Saídas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: banco-p2-saidas
+          path: ${{ runner.temp }}/saidas

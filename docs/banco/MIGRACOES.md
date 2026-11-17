@@ -33,9 +33,22 @@ O Wrangler grava em `d1_migrations` só o nome e o instante. A proposta acrescen
 | `natureza` | classe da mudança (seção 4); CONTRACAO e RECONSTRUCAO seguem a seção 6 |
 | `reversivel` | 1 quando existe migration compensatória testada; 0 exige restauração (seção 7) |
 | `descricao`, `adr`, `regras` | por que a mudança existe e quais regras ela atende |
-| `aplicada_em` | instante informado pela migration |
+| `aplicada_em` | instante informado pela migration (no P2, o relógio do banco na aplicação) |
+| `checksum_sha256` | o checksum do próprio arquivo (I-3, seção 3.1) |
 
-Assim o banco responde, sozinho, que mudanças sofreu, de que tipo e com qual justificativa. A ferramenta de conferência poderá cruzar `sis_migracoes_registro` com a pasta `migrations/` quando ela existir ([GOVERNANCA.md](GOVERNANCA.md), seção 5).
+Assim o banco responde, sozinho, que mudanças sofreu, de que tipo e com qual justificativa. A ferramenta `docs/banco/ferramentas/migracoes.mjs` cruza `sis_migracoes_registro` com a pasta `migrations/` e com `d1_migrations` ([GOVERNANCA.md](GOVERNANCA.md), seção 5).
+
+### 3.1 Checksum, fins de linha e o campo que contém o próprio hash (I-3, pacote P2)
+
+Convenção das migrations `0001` a `0008` (mandato 08, D-041), conferida por `migracoes.mjs conferir` e `migracoes.mjs catalogo`:
+
+1. **O que entra no hash.** O arquivo inteiro, do primeiro ao último byte: o corpo (o DDL do recorte na forma A, com os comentários depois do `;`) e a instrução de registro. Nada fica de fora, para que qualquer alteração depois da aplicação mude o valor.
+2. **Fins de linha.** Antes do hash, todo `\r\n` e todo `\r` sozinho viram `\n`. O arquivo no repositório tem só LF (`.gitattributes`: `migrations/*.sql text eol=lf`), e a conferência recusa CRLF (item M-07), porque o `sqlite_master` guarda o texto como veio e o CR mudaria o esquema gravado.
+3. **O campo que contém o próprio hash.** A última instrução de cada migration é a linha dela em `sis_migracoes_registro`, e o último literal dessa instrução, `'<64 hexadecimais>');` no fim do arquivo, é o checksum. Para calcular, esse literal é trocado por 64 zeros; o resultado é o SHA-256 em hexadecimal minúsculo do texto UTF-8 assim obtido. Quem confere repete a troca e compara.
+4. **Comentário de marca.** A instrução de registro vem depois da linha `-- ==== registro da migration (I-3) ... ====`, que diz a convenção a quem lê o arquivo.
+5. **O que o Wrangler não faz.** O Wrangler grava em `d1_migrations` só o nome e não percebe arquivo alterado depois de aplicado (`wrangler d1 migrations list` continua sem pendência). A alteração aparece na conferência do banco: o checksum gravado deixa de bater com o do arquivo (item R-04; teste `I-3` em `tests/banco/migracoes.test.mjs`).
+6. **Correspondência dos nomes.** `d1_migrations.name`, `sis_migracoes_registro.nome` e o nome do arquivo são o mesmo texto (`NNNN_<modulo>_<assunto>.sql`); a conferência recusa nome sem registro, registro sem nome e ordem diferente da pasta (R-02, R-03).
+7. **Comentários e o `prepare()` (CL-2).** A rota das migrations aplica o arquivo como está. Quem prepara instruções isoladas pelo binding (testes, ferramentas, o Worker) recebe cada instrução cortada do primeiro caractere útil até antes do `;`, sem comentários, porque o `prepare()` do D1 recusa o comentário depois do `;`; a conferência prova que as duas rotas montam o mesmo esquema e os mesmos dados (M-10), e o Worker recusa SQL com comentário (`worker/banco/d1.mjs`).
 
 ## 4. Naturezas de mudança
 

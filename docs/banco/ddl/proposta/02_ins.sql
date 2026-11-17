@@ -1,8 +1,8 @@
 -- =====================================================================
--- PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO
+-- DDL ANOTADO — FONTE DE MIGRATION (pacote P2; D-041, mandato 08)
 -- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
 -- Módulo ins (Institucional) · camada NUCLEO
--- Estado: PROPOSTO. Futura migration: 0002_ins_estrutura_institucional.sql
+-- Estado: PROPOSTO. Migration: migrations/0002_ins_estrutura_institucional.sql
 -- Sem carga de dados institucionais: unidades, cursos, habilitações,
 -- serviços e janelas entram pela migração do legado (ESTRATEGIA_MIGRACAO_LEGADO.md).
 -- =====================================================================
@@ -35,7 +35,7 @@ CREATE TABLE ins_tipos_unidade (
 -- @alteracao Operação INS.UNIDADE.SALVAR, auditada. Mudança de sigla é alteração da mesma linha (o id não muda).
 -- @exclusao Nunca; encerramento por encerrada_em.
 CREATE TABLE ins_unidades (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N0 | Identificador (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N0 | Identificador (UUID).
   sigla TEXT NOT NULL CHECK (length(sigla) BETWEEN 1 AND 40 AND sigla = trim(sigla)), -- N0 | Sigla usada nos sistemas (ex.: PSA).
   nome TEXT NULL CHECK (nome IS NULL OR length(nome) BETWEEN 2 AND 200), -- N0 | Nome por extenso; NULL enquanto não confirmado.
   ambito TEXT NOT NULL CHECK (ambito IN ('IPUSP', 'USP', 'EXTERNO')), -- N0 | IPUSP: unidade do Instituto; USP: outra unidade da USP; EXTERNO: órgão fora da USP.
@@ -61,7 +61,7 @@ CREATE INDEX ins_unidades_tipo ON ins_unidades (tipo_codigo); -- Chave estrangei
 -- @alteracao Operação INS.CURSO.SALVAR, auditada.
 -- @exclusao Nunca.
 CREATE TABLE ins_cursos (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N0 | Identificador (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N0 | Identificador (UUID).
   codigo_jupiter TEXT NULL UNIQUE CHECK (codigo_jupiter IS NULL OR (length(codigo_jupiter) BETWEEN 1 AND 10 AND codigo_jupiter NOT GLOB '*[^0-9]*')), -- N0 | Código do curso no Júpiter (5 dígitos no código de currículo da Estrutura).
   nome TEXT NOT NULL CHECK (length(nome) BETWEEN 2 AND 200), -- N0 | Nome do curso.
   unidade_id TEXT NULL REFERENCES ins_unidades (id), -- N0 | Unidade responsável pelo curso.
@@ -82,9 +82,9 @@ CREATE INDEX ins_cursos_unidade ON ins_cursos (unidade_id); -- Chave estrangeira
 -- @alteracao Operação INS.HABILITACAO.SALVAR, auditada.
 -- @exclusao Nunca.
 CREATE TABLE ins_habilitacoes (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N0 | Identificador (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N0 | Identificador (UUID).
   curso_id TEXT NOT NULL REFERENCES ins_cursos (id), -- N0 | Curso a que a habilitação pertence.
-  codigo_jupiter TEXT NULL CHECK (codigo_jupiter IS NULL OR (length(codigo_jupiter) BETWEEN 1 AND 4 AND codigo_jupiter NOT GLOB '*[^0-9]*')), -- N0 | Código da habilitação no Júpiter, normalizado com 4 dígitos (decisão pendente DP-07).
+  codigo_jupiter TEXT NULL CHECK (codigo_jupiter IS NULL OR (length(codigo_jupiter) = 4 AND codigo_jupiter NOT GLOB '*[^0-9]*')), -- N0 | Código da habilitação no Júpiter, sempre com 4 dígitos e os zeros à esquerda (DP-07, decidida pela D-041). As formas do legado (0, 100, 200) entram como equivalência na migração de dados, nunca nesta coluna.
   nome TEXT NOT NULL CHECK (length(nome) BETWEEN 2 AND 200), -- N0 | Nome oficial (ex.: Bacharelado em Psicologia).
   nome_curto TEXT NOT NULL CHECK (length(nome_curto) BETWEEN 2 AND 60), -- N0 | Rótulo curto usado nas telas e documentos (ex.: Bacharelado).
   ordem_principal INTEGER NULL CHECK (ordem_principal IS NULL OR (typeof(ordem_principal) = 'integer' AND ordem_principal >= 1)), -- N0 | Precedência para "tipo e semestre ideal principais" da disciplina: 1 = Psicólogo(a), 2 = Bacharelado, 3 = Licenciatura (regra EC-R06).
@@ -152,7 +152,7 @@ CREATE UNIQUE INDEX ins_servicos_modulo ON ins_servicos (modulo_codigo) WHERE mo
 -- @alteracao Operação INS.JANELA.SALVAR (perfil ADMINISTRADOR de ins), auditada com antes e depois.
 -- @exclusao Permitida só antes de qualquer pedido referenciar a janela (a chave estrangeira impede depois).
 CREATE TABLE ins_janelas (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N0 | Identificador (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N0 | Identificador (UUID).
   servico_codigo TEXT NOT NULL REFERENCES ins_servicos (codigo), -- N0 | Serviço aberto.
   periodo_letivo_id TEXT NOT NULL REFERENCES ins_periodos_letivos (id), -- N0 | Semestre de referência (na colação, o semestre da colação, que pode diferir do semestre em que a janela abre).
   abre_em TEXT NOT NULL CHECK (abre_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Abertura (UTC); vale a partir deste instante, inclusive.

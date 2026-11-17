@@ -2,7 +2,7 @@
 
 | Campo | Conteúdo |
 |---|---|
-| Data e estado | 12/11/2026; PROPOSTO até as provas do P1 (decisão D-039 do repositório, 16/11/2026) |
+| Data e estado | 12/11/2026; PROPOSTO até as provas do P1 (D-039, 16/11/2026); **APROVADO pela D-041 em 17/11/2026** |
 
 ## 1. Contexto
 
@@ -46,6 +46,8 @@ O DDL anotado (`docs/banco/ddl/proposta/` até o pacote P2; depois, o DDL anotad
 ## 8. Data e estado de aprovação
 
 Proposto em 12/11/2026, na rodada 1 da arquitetura de dados. Em 16/11/2026, a decisão D-039 do repositório, tomada pelo responsável depois da revisão independente do confronto das três propostas, manteve este ADR PROPOSTO até as provas do pacote P1: o DDL anotado aplicado ao D1 pela rota real das migrations, com a correção CL-2 (o `prepare()` do D1 recusa a instrução que termina com comentário depois do `;`, e o gerador das migrations precisa tratar isso; [PLANO_IMPLEMENTACAO.md](../PLANO_IMPLEMENTACAO.md), seção 4). As proteções estruturais geradas do DDL (I-5) continuam opcionais (DN-4): o custo da reconstrução é avaliado antes de adotá-las, e uma adoção fica limitada às proteções estruturais. O ADR volta ao responsável com o resultado do P1.
+
+Em 17/11/2026, a decisão D-041 **aprovou este ADR**: o DDL anotado continua a fonte, e o corpo das migrations é o DDL na forma A (os comentários depois do `;` ficam), comprovada pela rota real do Wrangler no P1. O P2 (mandato 08) acrescentou ao fim de cada migration a linha de `sis_migracoes_registro` com o checksum I-3 ([MIGRACOES.md](../MIGRACOES.md), seção 3.1), confere o esquema das migrations contra o do mesmo recorte do DDL e trata a CL-2 à parte: o `prepare()` do binding recebe só instruções sem comentários (`docs/banco/ferramentas/migracoes.mjs`, `worker/banco/d1.mjs`).
 
 ## 9. Critérios para revisão
 

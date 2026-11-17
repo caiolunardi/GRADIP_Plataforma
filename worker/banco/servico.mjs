@@ -1,0 +1,91 @@
+// Serviço de alteração do Worker (pacote P2 do banco). Cada chamada passa,
+// nesta ordem, por: catálogo do código (a operação existe e é de um módulo
+// conhecido), identidade resolvida pelo servidor (ACE-R01; no P2, só a
+// injetada no teste local, identidade.mjs), UUIDs (CL-3), módulo habilitado
+// no ambiente (ADR-B009), validação da entrada, impressão digital do
+// conteúdo (I-1), checagem prévia da autorização com a hora do Worker e,
+// por fim, o batch único da unidade de trabalho, que decide de novo no
+// estado da transação e no instante do banco (ACE-R09). As recusas antes do
+// batch são gravadas num batch próprio, com a hora do Worker.
+import { lote, primeira } from './d1.mjs';
+import { ehUuid, primeiroUuidInvalido } from './uuid.mjs';
+import { impressao } from './impressao.mjs';
+import { unidadeDeTrabalho, decidir, recusaPrevia, autorizacaoPerfil, autorizacaoConta } from './unidade.mjs';
+import { montarCatalogo, modulosHabilitados } from './catalogo.mjs';
+import { identidadeValida } from './identidade.mjs';
+
+const TESTE_LOCAL = 'teste-local';
+
+export function criarServico({ env, db, extras = [], agora = () => new Date().toISOString(), novoUuid = () => crypto.randomUUID() }) {
+  if (extras.length && env.AMBIENTE !== TESTE_LOCAL) throw new Error('módulos extras só no ambiente de teste local');
+  const catalogo = montarCatalogo(extras);
+  const habilitados = modulosHabilitados(env, extras);
+
+  async function registrarRecusa(def, base, resultado, motivo, detalhe) {
+    const r = await lote(db, recusaPrevia({ operacao: def.codigo, resultado, motivo, entidade: def.entidade, p: base, detalhe }));
+    return { resposta: resultado, motivo, antesDoBatch: true, registrada: r.ok, instante: base.agora, custo: r.custo };
+  }
+
+  // Primeira fase: tudo o que o Worker confere antes do batch. Devolve o
+  // plano (a unidade de trabalho montada) ou a resposta de uma recusa.
+  async function preparar(codigo, { identidade, execucao_id, dados = {} }, opcoes = {}) {
+    const def = catalogo.get(codigo);
+    if (!def) return { resposta: 'FALHA', motivo: 'OPERACAO_DESCONHECIDA' };
+    if (!identidadeValida(env, identidade)) return { resposta: 'FALHA', motivo: 'IDENTIDADE_NAO_RESOLVIDA' };
+    if (opcoes.forcar && env.AMBIENTE !== TESTE_LOCAL) throw new Error('opções forçadas só no ambiente de teste local');
+    const horaDoWorker = opcoes.forcar?.agora ?? agora();
+    const outra = novoUuid();
+    const base = { exec: ehUuid(execucao_id) ? execucao_id : outra, exec_pedida: execucao_id ?? null, conta: identidade.conta, sessao: identidade.sessao, agora: horaDoWorker, outra: novoUuid(), impressao: null, entidade: null };
+    if (!ehUuid(execucao_id)) return registrarRecusa(def, base, 'RECUSADO', 'UUID_INVALIDO', { campo: 'execucao_id' });
+    const campo = primeiroUuidInvalido(dados, def.uuids ?? []);
+    if (campo) return registrarRecusa(def, base, 'RECUSADO', 'UUID_INVALIDO', { campo });
+    base.entidade = def.entidadeId ? def.entidadeId(dados) : null;
+    if (!habilitados.has(def.modulo)) return registrarRecusa(def, base, 'NEGADO', 'MODULO_NAO_HABILITADO', { modulo: def.modulo });
+    const invalido = def.validar ? await def.validar(dados) : null;
+    if (invalido) return registrarRecusa(def, base, 'RECUSADO', invalido.motivo, invalido.campo ? { campo: invalido.campo } : {});
+    base.impressao = await impressao(env.IMPRESSAO_CHAVE, codigo, def.conteudo ? await def.conteudo(dados) : dados);
+    const p = { ...base };
+    delete p.agora; delete p.exec_pedida;
+    let autorizacao;
+    if (def.exige === 'PERFIL') {
+      autorizacao = autorizacaoPerfil(codigo, def.escopo);
+      p.atribuicao = opcoes.forcar?.atribuicao ?? (await primeira(db, `SELECT a.id FROM ace_atribuicoes AS a JOIN ace_identidades AS i ON i.id = $conta
+          JOIN ace_perfil_operacoes AS po ON po.modulo_codigo = a.modulo_codigo AND po.perfil_codigo = a.perfil_codigo AND po.operacao_codigo = $operacao
+          WHERE (a.pessoa_id = i.pessoa_id OR a.unidade_id = i.unidade_id) AND a.revogada_em IS NULL ORDER BY a.inicio_em DESC LIMIT 1`, { conta: p.conta, operacao: codigo })).linha?.id ?? null;
+      if (!p.atribuicao) return registrarRecusa(def, base, 'NEGADO', 'PERFIL_SEM_OPERACAO', {});
+    } else if (def.exige === 'CONTA_INSTITUCIONAL') {
+      autorizacao = autorizacaoConta(codigo, def.titular);
+    } else {
+      return { resposta: 'FALHA', motivo: 'CLASSE_DE_OPERACAO_FORA_DO_P2' };
+    }
+    const montado = await def.montar({ dados, p, extras, db });
+    Object.assign(p, montado.params ?? {});
+    // Checagem prévia: as mesmas condições, com a hora do Worker. Serve para
+    // responder logo e achar a atribuição; nunca autoriza no lugar da guarda.
+    const previaSql = `SELECT ${autorizacao.map(([nome, , f]) => `${f('$agora')} AS ${nome}`).join(', ')}`;
+    const previa = (await primeira(db, previaSql, { ...p, agora: horaDoWorker })).linha;
+    const falsa = autorizacao.find(([nome]) => previa[nome] !== 1);
+    if (falsa) return registrarRecusa(def, base, 'NEGADO', falsa[1], { checagem_previa: true, condicao: falsa[0] });
+    const uw = unidadeDeTrabalho({ operacao: codigo, autorizacao, entidade: def.entidade, envio: !!def.envio, p, ...montado });
+    return { plano: { def, uw, horaDoWorker } };
+  }
+
+  // Segunda fase: o batch único, a decisão pela classificação e, num
+  // sucesso ou numa repetição, a releitura do que ficou gravado (SOL-R05).
+  async function executar(plano) {
+    const { def, uw } = plano;
+    const res = await lote(db, uw.instrucoes);
+    const d = decidir(res, uw);
+    const saida = { ...d, custo: res.custo ?? null };
+    if (def.resultado && (d.resposta === 'SUCESSO' || (d.resposta === 'REPETICAO' && d.registrado === 'SUCESSO'))) {
+      saida.resultado = await def.resultado(db, d.entidade ?? uw.p.entidade);
+    }
+    return saida;
+  }
+
+  async function alterar(codigo, pedido, opcoes) {
+    const r = await preparar(codigo, pedido, opcoes);
+    return r.plano ? executar(r.plano) : r;
+  }
+  return { preparar, executar, alterar, catalogo };
+}

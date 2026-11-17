@@ -1,8 +1,8 @@
 -- =====================================================================
--- PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO
+-- DDL ANOTADO — FONTE DE MIGRATION (pacote P2; D-041, mandato 08)
 -- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
 -- Módulo pes (Pessoas) · camada NUCLEO
--- Estado: PROPOSTO. Futura migration: 0003_pes_cadastro_unico.sql
+-- Estado: PROPOSTO. Migration: migrations/0003_pes_cadastro_unico.sql
 -- Substitui os três cadastros do legado (PLANILHA_ALUNOS,
 -- PLANILHA_DOCENTES, SERVIDORES) por um cadastro único de pessoas com
 -- vínculos. Linha de SERVIDORES com TIPO = SETOR não é pessoa: vira
@@ -53,7 +53,7 @@ CREATE TABLE pes_generos_gramaticais (
 -- @alteracao Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes.
 -- @exclusao Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04.
 CREATE TABLE pes_pessoas (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID); sozinho não identifica ninguém.
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID); sozinho não identifica ninguém.
   nome TEXT NOT NULL CHECK (length(trim(nome)) >= 1 AND length(nome) <= 500), -- N2 | Nome civil completo, como no cadastro. Limite de 500 caracteres do Gerenciador de Pessoas (PES-R05).
   nome_normalizado TEXT NOT NULL CHECK (length(nome_normalizado) <= 500 AND nome_normalizado = lower(nome_normalizado)), -- N2 | Nome em minúsculas e sem acentos, mantido pela API, para busca e para conferência de duplicidade.
   numero_usp TEXT NULL UNIQUE CHECK (numero_usp IS NULL OR (length(numero_usp) BETWEEN 1 AND 15 AND numero_usp NOT GLOB '*[^0-9]*')), -- N2 | Nº USP, só dígitos, até 15 (PES-R01). Único entre pessoas; NULL quando a pessoa não tem.
@@ -104,7 +104,7 @@ CREATE UNIQUE INDEX pes_emails_principal ON pes_emails (pessoa_id) WHERE princip
 -- @alteracao Operações PES.VINCULO.SALVAR e PES.VINCULO.ENCERRAR, auditadas.
 -- @exclusao Não; encerramento por encerrado_em.
 CREATE TABLE pes_vinculos (
-  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*'), -- N1 | Identificador (UUID).
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Identificador (UUID).
   pessoa_id TEXT NOT NULL REFERENCES pes_pessoas (id), -- N1 | Pessoa vinculada.
   tipo_codigo TEXT NOT NULL REFERENCES pes_tipos_vinculo (codigo), -- N1 | Tipo do vínculo.
   unidade_id TEXT NULL REFERENCES ins_unidades (id), -- N1 | Departamento ou setor (Setor de SERVIDORES); NULL quando não se aplica ou não é conhecido.
@@ -119,7 +119,7 @@ CREATE TABLE pes_vinculos (
 );
 CREATE INDEX pes_vinculos_pessoa ON pes_vinculos (pessoa_id); -- Chave estrangeira; vínculos de uma pessoa.
 CREATE INDEX pes_vinculos_unidade ON pes_vinculos (unidade_id) WHERE unidade_id IS NOT NULL; -- Chave estrangeira; pessoas de uma unidade.
-CREATE UNIQUE INDEX pes_vinculos_ativo ON pes_vinculos (pessoa_id, tipo_codigo) WHERE encerrado_em IS NULL; -- Um vínculo ativo por pessoa e tipo (o legado guarda um ingresso por aluno). Decisão pendente DP-22.
+CREATE UNIQUE INDEX pes_vinculos_ativo ON pes_vinculos (pessoa_id, tipo_codigo) WHERE encerrado_em IS NULL; -- Um vínculo ativo por pessoa e tipo (o legado guarda um ingresso por aluno). Decidido pela D-041 (DP-22).
 CREATE INDEX pes_vinculos_tipo ON pes_vinculos (tipo_codigo); -- Chave estrangeira; contagens por tipo.
 
 -- @tabela pes_vinculos_aluno

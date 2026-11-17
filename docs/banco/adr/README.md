@@ -11,10 +11,10 @@ Um ADR registra uma escolha que afeta a evolução futura do banco, com os nove 
 | [ADR-B001](ADR-B001-monolito-modular-escritor-unico.md) | Monólito modular, um Worker como único escritor e um banco por ambiente | APROVADO (16/11/2026, D-039) |
 | [ADR-B002](ADR-B002-modelo-hibrido-de-solicitacoes.md) | Supertipo comum para pedidos de pessoas, tabelas próprias para processos internos, sem motor de workflow | APROVADO (16/11/2026, D-039) |
 | [ADR-B003](ADR-B003-chaves-e-referencias.md) | UUID em texto como chave das entidades, IDs estáveis na migração e referências polimórficas só em seis colunas | APROVADO (16/11/2026, D-039), com a condição CL-3 no P2 |
-| [ADR-B004](ADR-B004-unidade-de-trabalho-em-um-batch.md) | Toda alteração num único batch, com marca de execução, autorização e pré-condição em SQL | PROPOSTO até as provas do P1 (D-039) |
+| [ADR-B004](ADR-B004-unidade-de-trabalho-em-um-batch.md) | Toda alteração num único batch, com marca de execução, autorização e pré-condição em SQL | APROVADO pela D-041 (17/11/2026), depois das provas do P1; implementado no P2 (mandato 08) |
 | [ADR-B005](ADR-B005-auditoria-so-acrescimo-e-selo.md) | Auditoria no mesmo batch, só de acréscimo, separada da linha do tempo, com selo e âncora | APROVADO (16/11/2026, D-039) |
 | [ADR-B006](ADR-B006-google-por-adaptador-e-fila.md) | O Google é alcançado só por um adaptador Apps Script que busca tarefas numa fila | APROVADO (16/11/2026, D-039), com a condição I-4 no P3 |
-| [ADR-B007](ADR-B007-ddl-anotado-como-fonte.md) | O DDL anotado é a fonte; dicionário e diagramas são gerados e conferidos por ferramenta | PROPOSTO até as provas do P1 (D-039) |
+| [ADR-B007](ADR-B007-ddl-anotado-como-fonte.md) | O DDL anotado é a fonte; dicionário e diagramas são gerados e conferidos por ferramenta | APROVADO pela D-041 (17/11/2026), com a CL-2 tratada no gerador do P2 (mandato 08) |
 | [ADR-B008](ADR-B008-governanca-por-pr-para-o-banco.md) | Mudanças do banco entram por PR com revisão independente (essencial adotado pela D-015 do repositório) | APROVADO (16/11/2026, D-039) |
 | [ADR-B009](ADR-B009-habilitacao-de-modulos-por-ambiente.md) | Catálogo global nas migrations; habilitação de cada módulo pela configuração do Worker do ambiente | APROVADO (16/11/2026, D-039) |
 | [ADR-B010](ADR-B010-direcao-das-dependencias-em-execucao.md) | Leitura e composição na direção das dependências; marca no módulo de baixo e reação declarada para o sentido contrário | APROVADO (16/11/2026, D-039) |

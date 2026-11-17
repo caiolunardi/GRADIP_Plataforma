@@ -39,7 +39,7 @@ INSERT INTO gh_grupos (codigo, nome_aba, prefixo_codigo, padrao, ordem, ativo)
 DROP TABLE gh_grupos_copia;
 CREATE UNIQUE INDEX gh_grupos_padrao ON gh_grupos (padrao) WHERE padrao = 1; -- Recriado: índices somem com a tabela.
 
-INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em) VALUES
-  ('0042_gh_grupos_sem_departamento.sql', 'gh', 'CONTRACAO', 0, 'Simulação: reconstrói gh_grupos sem departamento_id pelo procedimento de cópia auxiliar e reinserção.', NULL, NULL, '2026-11-12T00:00:00.000Z');
+INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES
+  ('0042_gh_grupos_sem_departamento.sql', 'gh', 'CONTRACAO', 0, 'Simulação: reconstrói gh_grupos sem departamento_id pelo procedimento de cópia auxiliar e reinserção.', NULL, NULL, '2026-11-12T00:00:00.000Z', '0000000000000000000000000000000000000000000000000000000000000000');
 
 COMMIT;

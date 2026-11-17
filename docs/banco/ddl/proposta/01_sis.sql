@@ -1,11 +1,12 @@
 -- =====================================================================
--- PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO
+-- DDL ANOTADO — FONTE DE MIGRATION (pacote P2; D-041, mandato 08)
 -- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
--- Estado: PROPOSTO. Depende de auditoria independente e de aprovação
--- expressa do responsável. Fica fora de migrations/ de propósito: não é
--- migration do Wrangler e não deve ser apontada por migrations_dir.
--- Convenções: docs/banco/MODELO_LOGICO.md, seção 2.
--- Futura migration: 0001_sis_registro.sql
+-- Estado: fonte da migration (D-041, 17/11/2026). Este arquivo não é
+-- aplicado: a migration é gerada dele, com o mesmo corpo e o registro no
+-- fim, por docs/banco/ferramentas/migracoes.mjs, e a ferramenta confere
+-- que as duas formas montam o mesmo esquema. Não aponte migrations_dir
+-- para esta pasta. Convenções: docs/banco/MODELO_LOGICO.md, seção 2.
+-- Migration: migrations/0001_sis_registro.sql
 -- =====================================================================
 
 -- @tabela sis_modulos
@@ -41,10 +42,11 @@ CREATE TABLE sis_modulos (
 -- @alteracao Inclusão na primeira instrução do batch; admissão pela guarda, na segunda.
 -- @exclusao Pela última instrução do mesmo batch, admitida ou não; se uma instrução falha, o rollback a desfaz. Marca que sobrar indica batch interrompido sem desfazer e é alerta do portão G-D1-01.
 CREATE TABLE sis_execucoes_em_curso (
-  execucao_id TEXT NOT NULL PRIMARY KEY CHECK (length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*'), -- N1 | UUID da execução, o mesmo gravado em aud_eventos.
+  execucao_id TEXT NOT NULL PRIMARY KEY CHECK (length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) || substr(execucao_id, 14, 1) || substr(execucao_id, 19, 1) || substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32), -- N1 | UUID da execução, o mesmo gravado em aud_eventos.
   operacao_codigo TEXT NOT NULL CHECK (length(operacao_codigo) BETWEEN 5 AND 80), -- N0 | Operação em curso (diagnóstico de marca que sobrar).
   iniciada_em TEXT NOT NULL CHECK (iniciada_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Instante da decisão (UTC, milissegundos), lido do relógio do banco pela primeira instrução do batch; a guarda, a classificação e as datas que o batch grava usam este valor.
-  admitida INTEGER NOT NULL DEFAULT 0 CHECK (admitida IN (0, 1)) -- N0 | 1 quando a guarda admitiu a escrita no instante da decisão; as instruções de escrita só agem com 1.
+  admitida INTEGER NOT NULL DEFAULT 0 CHECK (admitida IN (0, 1)), -- N0 | 1 quando a guarda admitiu a escrita no instante da decisão; as instruções de escrita só agem com 1.
+  impressao TEXT NULL CHECK (impressao IS NULL OR (length(impressao) = 64 AND impressao NOT GLOB '*[^0-9a-f]*')) -- N1 | Impressão digital do conteúdo pedido (HMAC-SHA-256 do conteúdo canônico, I-1), calculada pelo Worker; o evento de auditoria a guarda, e uma repetição com a mesma chave só devolve o resultado registrado se a impressão for a mesma (INTEGRIDADE_E_CONCORRENCIA.md, seção 3).
 );
 
 -- @tabela sis_migracoes_registro
@@ -55,7 +57,7 @@ CREATE TABLE sis_execucoes_em_curso (
 -- @retencao Permanente.
 -- @origem Novo (MIGRACOES.md, seção 3).
 -- @consumidores Revisão de mudanças, auditoria do esquema, conferência de divergência.
--- @alteracao Só inserção, pela última instrução de cada migration.
+-- @alteracao Só inserção, pela última instrução de cada migration, com o checksum do próprio arquivo (I-3).
 -- @exclusao Nunca.
 CREATE TABLE sis_migracoes_registro (
   nome TEXT NOT NULL PRIMARY KEY CHECK (nome GLOB '[0-9][0-9][0-9][0-9]_*.sql'), -- N0 | Nome do arquivo da migration, igual ao registrado em d1_migrations.
@@ -65,7 +67,8 @@ CREATE TABLE sis_migracoes_registro (
   descricao TEXT NOT NULL CHECK (length(descricao) BETWEEN 10 AND 2000), -- N0 | O que muda e por quê.
   adr TEXT NULL CHECK (adr IS NULL OR adr GLOB 'ADR-B[0-9][0-9][0-9]*'), -- N0 | ADR que justifica a mudança, quando houver.
   regras TEXT NULL CHECK (regras IS NULL OR length(regras) <= 500), -- N0 | IDs das regras atendidas, separados por vírgula (REGRAS_DE_NEGOCIO.md).
-  aplicada_em TEXT NOT NULL CHECK (aplicada_em GLOB '????-??-??T??:??:??.???Z') -- N0 | Instante da aplicação (UTC), informado pela própria migration.
+  aplicada_em TEXT NOT NULL CHECK (aplicada_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Instante da aplicação (UTC), informado pela própria migration.
+  checksum_sha256 TEXT NOT NULL CHECK (length(checksum_sha256) = 64 AND checksum_sha256 NOT GLOB '*[^0-9a-f]*') -- N0 | SHA-256 do arquivo da migration (I-3), com fins de linha normalizados para LF e este valor trocado por 64 zeros (MIGRACOES.md, seção 3.1). A ferramenta recalcula e compara: arquivo alterado depois de aplicado é detectado.
 );
 CREATE INDEX sis_migracoes_registro_modulo ON sis_migracoes_registro (modulo_codigo); -- Histórico de mudanças por módulo.
 

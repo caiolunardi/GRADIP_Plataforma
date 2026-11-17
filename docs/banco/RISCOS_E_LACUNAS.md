@@ -24,7 +24,7 @@
 | DP-04 | Forma neutra de concordância nos documentos | decidir com quem assina os documentos; o banco já aceita | responsável e instituição | P4 (Diplomas) |
 | DP-05 | Prefixos de protocolo dos outros tipos | definir antes de cada tipo entrar | responsável | P4 de cada tipo |
 | DP-06 | Pedido com identificação pendente nos outros tipos | aceitar, como na colação | responsável | P4 de cada tipo |
-| DP-07 | Forma canônica do código de habilitação | 4 dígitos do Júpiter | responsável | P2 |
+| DP-07 | Forma canônica do código de habilitação | 4 dígitos do Júpiter. **Decidida** pela D-041 em 17/11/2026: quatro dígitos, como texto, com os zeros à esquerda; as equivalências das formas do legado (0, 100, 200) ficam para a migração de dados correspondente. CHECK em `ins_habilitacoes` e validação no Worker (P2) | responsável | P2 |
 | DP-08 | Onde o arquivo espera antes de chegar ao Drive | envio direto ao adaptador; R2 se o ensaio reprovar | responsável e instituição | P4 (Colação) |
 | DP-09 | Selo encadeado e âncora externa da auditoria | adotar os dois | responsável | P3 |
 | DP-10 | Registro de navegação e de termos de busca | navegação curta e sem termos de busca | responsável e instituição | P3 |
@@ -33,17 +33,17 @@
 | DP-13 | Grades de semestres anteriores | indexar na migração do semestre corrente; importar as colunas públicas antes de a página da plataforma substituir a do legado | responsável | P5 (Grade) |
 | DP-14 | Critério único de pendência | adotar `requer_acao_equipe` | responsável | P4 |
 | DP-15 | Data de conclusão depois de reabrir | mostrar a conclusão vigente e guardar todas | responsável e Serviço de Graduação | P4 (Habilitações) |
-| DP-16 | Plano Free ou Paid da Cloudflare | decidir pelas medições dos pacotes P1 e P2 | responsável e instituição | P6 |
+| DP-16 | Plano Free ou Paid da Cloudflare | **Ajustada** pela D-041 em 17/11/2026: Workers Free na homologação, com dados fictícios; Workers Paid como referência de capacidade para a produção; contratação decidida na preparação da produção, com as medições da homologação e aval institucional | responsável e instituição | P6 |
 | DP-17 | Jurisdição e local dos dados | validar com a instituição antes de criar o banco de produção | instituição | P6 |
 | DP-18 | Banco separado para ensaiar a migração | sim, separado da homologação | responsável e instituição | P5 |
 | DP-19 | Encaminhar a colação logo depois do envio, da correção e da confirmação da identificação | sim, por reação depois do batch (R5), com o reprocessamento do administrador | responsável | P4 (Colação) |
 | DP-20 | Análise de histórico quando a habilitação tem conjunto ATIVO em mais de um currículo | CONFERIR, como no legado; escolher pelo currículo do aluno só se o histórico trouxer o código | responsável | P4 (Diplomas) |
 | DP-21 | Valores pessoais na auditoria de alterações | nunca N3 nem identificação do aluno; demais N2 com prazo próprio | responsável e instituição | P3 |
-| DP-22 | Um vínculo ativo por pessoa e tipo | manter a unicidade | responsável | P2 |
-| DP-23 | E-mail repetido entre pessoas e troca de e-mail | um endereço, uma pessoa; repetição vira divergência da migração | responsável | P2 |
+| DP-22 | Um vínculo ativo por pessoa e tipo | manter a unicidade. **Decidida** pela D-041 em 17/11/2026: um vínculo ativo por pessoa e por tipo, com o histórico preservado (índice `pes_vinculos_ativo` e pré-condição de `PES.VINCULO.SALVAR`, P2) | responsável | P2 |
+| DP-23 | E-mail repetido entre pessoas e troca de e-mail | um endereço, uma pessoa; repetição vira divergência da migração. **Decidida** pela D-041 em 17/11/2026: cada endereço pertence a uma pessoa; a troca conserva o anterior como secundário e o registra na decisão; endereço repetido no legado vira divergência para tratamento humano (P2: `PES.EMAIL.SALVAR` e `SOL.IDENTIFICACAO.DECIDIR`) | responsável | P2 |
 | DP-24 | Reenviar a grade para um semestre em preenchimento | manter o preenchimento das disciplinas que continuam | responsável e secretarias | P4 (Grade) |
-| DP-25 | Cópia de segurança fora da Cloudflare | diária, no Drive institucional, gerada pelo Worker e entregue ao adaptador | responsável e instituição | P6 |
-| DP-26 | O que acontece com as referências a uma pessoa incorporada | reapontar no mesmo batch, por reação de cada módulo (R5), as referências de estado atual; o histórico continua no registro incorporado | responsável | P2 |
+| DP-25 | Cópia de segurança fora da Cloudflare | diária, no Drive institucional, gerada pelo Worker e entregue ao adaptador. Achado do P1 remoto: a exportação só recarrega num D1 vazio depois de reordenada, quando houve reconstrução de tabela ([P1_REMOTO.md](ensaios/P1_REMOTO.md)); **continua aberta** (a D-041 não a tratou) | responsável e instituição | P6 |
+| DP-26 | O que acontece com as referências a uma pessoa incorporada | reapontar no mesmo batch, por reação de cada módulo (R5), as referências de estado atual; o histórico continua no registro incorporado. **Decidida** pela D-041 em 17/11/2026, com a recusa da unidade inteira se houver conflito de unicidade (P2: `PES.PESSOA.INCORPORAR` e as reações de ace, doc e sol) | responsável | P2 |
 | DP-27 | Como termina um pedido de colação que não pode seguir | permitir que a equipe o encerre com motivo, por estado e operação próprios | responsável e Serviço de Graduação | P4 (Colação) |
 | DP-28 | O recibo repete o texto livre do aluno? | não repetir: o recibo segue o da colação 2.0 e diz só se o texto foi informado | responsável e Serviço de Graduação | P4 de cada tipo |
 | DP-29 | A grade pública mostra o preenchimento na hora ou só a versão publicada? | na hora, como no legado, até decidir o fluxo departamental | responsável e Serviço de Graduação | P4 (Grade, preenchimento) |
