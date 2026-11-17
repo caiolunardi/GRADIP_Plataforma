@@ -1,10 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — P1 aceito e preparação local do P2 autorizada (17/11/2026)
+## Banco — P2 local auditado, correções pendentes (17/11/2026)
 
-O responsável aprovou ADR-B004, ADR-B007/CL-2 e o encaminhamento da DP-16, além das decisões de entrada DP-07, DP-22, DP-23 e DP-26. O ensaio remoto do P1 encerrou com 55 de 55 verificações e exclusão confirmada. A homologação planejada usa dados fictícios no Free. A CPU de cada rotina pesada será medida em homologação antes do uso real. [Aceite D-041](DECISOES.md#d-041--aceite-do-p1-do-banco-e-preparação-local-do-p2-17112026) · [Evidências da rodada 045](rodadas/2026-11-17-045-banco-p1-encerramento-ensaio-remoto.md)
+O PR #21 entregou as migrations do núcleo. A auditoria em `86f897c` reproduziu 80 de 80 testes e confirmou a aplicação das oito migrations em D1 local vazio. Os casos adicionais encontraram falhas de titularidade da chave de envio, exigência de perfil pelo catálogo, busca de atribuição válida e rejeição de identificação. O conferidor de FK também aprovou uma resposta sintética sem execução bem-sucedida. [Rodada 048](rodadas/2026-11-17-048-banco-p2-auditoria-mandato-08.md)
 
-**Próximo passo.** Claude implementa o P2 local em branch própria, partindo de `6828248`, com as migrations `0001` a `0008`, a unidade de trabalho e as conferências automatizadas. O ChatGPT revisa o PR em rascunho e repete a aplicação no D1 local. A aplicação remota será executada pelo responsável com a autorização operacional da D-040. [Mandato 08](rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md)
+**Próximo passo.** Corrigir o PR #21 e reexecutar os controles no D1 local. A decisão operacional sobre homologação segue após a reauditoria, pela D-040. O job `banco` da primeira CI falhou com zero passos executados. [PR #21](https://github.com/caiolunardi/GRADIP_Plataforma/pull/21) · [CI](https://github.com/caiolunardi/GRADIP_Plataforma/actions/runs/44108038275)
+
+A D-041 registra o aceite do P1, o recorte local do P2, as regras de cadastro aprovadas e a estratégia de capacidade. [Aceite D-041](DECISOES.md#d-041--aceite-do-p1-do-banco-e-preparação-local-do-p2-17112026)
 
 ## Banco — Mandato 07 verificado localmente (16/11/2026)
 
