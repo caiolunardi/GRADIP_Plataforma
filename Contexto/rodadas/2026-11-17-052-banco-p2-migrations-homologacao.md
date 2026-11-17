@@ -4,9 +4,17 @@ Em 17/11/2026, o responsável autorizou aplicar as migrations `0001` a `0008` e 
 
 ## Roteiro conferido
 
-O commit `e2fae44` do PR #21 acrescenta `aplicar_p2.mjs`. O pacote de operação conserva as oito migrations de `f0af323` e o arquivo `dados_ficticios.sql`. O roteiro usa o Wrangler 4.162.0 com o perfil `gradip-institucional`. Ele valida a conta e o UUID contra a prova local, confere o histórico existente, aplica os arquivos pendentes e valida o catálogo com o verificador do P2. Antes do SQL da carga, grava um bookmark do Time Travel, conforme a seção 6 de `GOVERNANCA.md`. A carga registra o evento de manutenção e quatro alterações. Uma leitura final verifica as contagens e as chaves estrangeiras. [Roteiro](https://github.com/caiolunardi/GRADIP_Plataforma/blob/e2fae44aacf119f6b3ffa4f2a556b41d1a2fd271/docs/banco/homologacao/aplicar_p2.mjs)
+O commit `e2fae44` do PR #21 acrescenta `aplicar_p2.mjs`. O pacote de operação conserva as oito migrations de `f0af323` e o arquivo `dados_ficticios.sql`. O roteiro usa o Wrangler 4.162.0 com o perfil `gradip-institucional`. Ele valida a conta e o UUID contra a prova local, confere o histórico existente, aplica os arquivos pendentes e valida o catálogo com o verificador do P2. Antes do SQL da carga, grava um bookmark do Time Travel, conforme a seção 6 de `GOVERNANCA.md`. A carga registra o evento de manutenção e quatro alterações. Uma leitura final verifica as contagens e as chaves estrangeiras. [Roteiro](https://github.com/caiolunardi/GRADIP_Plataforma/blob/b6f0b88a421a5689a1e224a51276cdb1472a092c/docs/banco/homologacao/aplicar_p2.mjs)
 
 Reproduzi a execução com Node 22.23.4 e Wrangler 4.162.0, usando D1 local para as operações de esquema e carga, com respostas fictícias para conta, listagem e Time Travel. O ensaio inicial confirmou oito migrations, 47 verificações de pasta, cinco do catálogo, duas pessoas fictícias e zero violações de chave estrangeira. A segunda execução reconheceu a carga existente e só leu. Os controles cobriram conta e UUID divergentes, retomada após duas migrations aplicadas, bookmark inválido e interrupção durante a carga. A execução institucional está pendente da saída do responsável.
+
+## Retomada no Windows em `b6f0b88`
+
+A primeira tentativa do responsável, com o pacote `e2fae44`, parou em “A conferência da pasta de migrations do P2 falhou”. Isso ocorreu na validação local dos arquivos, antes das chamadas ao D1.
+
+Reproduzi a parada com `git -c core.autocrlf=true archive --format=zip`: o export do DDL veio com CRLF e as migrations vieram com LF. O SQLite preservou as quebras no `sqlite_master`, e só a comparação M-08 reprovou. Em `b6f0b88`, o verificador executa o recorte do DDL com quebras LF na comparação e o roteiro informa o nome da checagem se houver falha. O commit altera dois arquivos JavaScript. O pacote usa os mesmos SQLs auditados em `f0af323`. [Correção](https://github.com/caiolunardi/GRADIP_Plataforma/compare/e2fae44aacf119f6b3ffa4f2a556b41d1a2fd271...b6f0b88a421a5689a1e224a51276cdb1472a092c)
+
+O ZIP com CRLF no DDL passou de 46/47 para 47/47. Os controles de alteração real no DDL (M-08) e de CRLF em um arquivo de migration (M-07) foram rejeitados. A execução com D1 local completou oito migrations, cinco conferências do catálogo, carga de duas pessoas fictícias e zero violações de FK. A reexecução reconheceu a carga existente. O ensaio local completo do P2 passou em 86/86 testes. A execução remota aguarda a saída do bloco abaixo.
 
 ## Executar no PowerShell
 
@@ -29,7 +37,7 @@ Cole o bloco no computador em que o D1 foi criado. Se o clone estiver em outra p
       'migrations', 'docs/banco/ddl/proposta', 'docs/banco/homologacao',
       'docs/banco/ferramentas/migracoes.mjs', 'docs/banco/ensaios/p1-local/sql.mjs'
     )
-    git -C $repo archive --format=zip "--output=$zip" 'e2fae44aacf119f6b3ffa4f2a556b41d1a2fd271' @arquivos
+    git -C $repo archive --format=zip "--output=$zip" 'b6f0b88a421a5689a1e224a51276cdb1472a092c' @arquivos
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair a revisao do P2.' }
     Expand-Archive -LiteralPath $zip -DestinationPath $codigo
     node --no-warnings (Join-Path $codigo 'docs\banco\homologacao\aplicar_p2.mjs') $trabalho
