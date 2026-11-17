@@ -215,3 +215,9 @@ A autorização operacional desta rodada cobre a criação do D1 vazio `gradip-h
 ## D-043 — Aplicação do P2 em homologação (17/11/2026)
 
 O responsável respondeu “AUTORIZO COM LOUVOR” à aplicação das oito migrations auditadas em `f0af323` e à carga de `dados_ficticios.sql` no D1 `gradip-homologacao`, confirmado na D-042. A operação inclui a verificação do catálogo, dos registros e checksums das migrations e das chaves estrangeiras. O responsável executa o roteiro no PowerShell com a conta institucional, conforme D-040. [Rodada 052](rodadas/2026-11-17-052-banco-p2-migrations-homologacao.md)
+
+## D-044 — Aceite técnico do P2 do banco (17/11/2026)
+
+O responsável autorizou fechar o aceite após as evidências das rodadas 050, 052 e 053. Fica aceito o núcleo do P2 no PR #21 em `0179512bea7de832b0888031e8e1f505182f625a`, com as migrations `0001` a `0008` auditadas em `f0af3233a302e9132b16ca34ab0998e0d3ba85ba`. O aceite cobre a camada de dados, a unidade de trabalho, o esquema e a carga fictícia em homologação e a medição remota por operação para a DP-16.
+
+Os ensaios com identidade real seguem para o P3 conforme o plano. A medição de CPU e a contratação para produção seguem a D-041. A rodada registra as propostas da DP-02 e DP-09 para aprovação do responsável e da DP-10 e DP-21 para validação com a instituição, conforme D-039. [Rodada 054](rodadas/2026-11-17-054-banco-aceite-p2-e-decisoes-p3.md)
