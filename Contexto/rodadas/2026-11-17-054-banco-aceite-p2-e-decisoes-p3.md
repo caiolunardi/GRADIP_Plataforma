@@ -27,4 +27,4 @@ A DP-21 proposta é mais restritiva que o legado de Habilitações de 22/10/2026
 
 O login do P3 segue a D-013. O Worker valida a identidade do Google, incluindo o domínio hospedado, e consulta as permissões no D1 por operação e recurso. A integração começa por sessões e autorização, seguidas do adaptador Google de teste e dos ensaios de auditoria conforme as quatro decisões. [Autenticação e permissões](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0179512bea7de832b0888031e8e1f505182f625a/docs/banco/AUTENTICACAO_E_PERMISSOES.md) · [Validação de tokens do Google](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token)
 
-A confirmação do responsável para DP-02 e DP-09 e o aval institucional para DP-10 e DP-21 serão registrados antes da implementação do P3, conforme o plano e a D-039.
+As quatro propostas foram aprovadas na D-045, com o aval do chefe do Serviço de Graduação para a DP-10 e a DP-21. [Rodada 055 e mandato 09](2026-11-17-055-banco-decisoes-p3-mandato-09.md)
