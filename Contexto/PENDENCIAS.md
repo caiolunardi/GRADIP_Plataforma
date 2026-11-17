@@ -8,6 +8,9 @@
 - [x] Autorização para as oito migrations auditadas e a carga fictícia em homologação. [D-043](DECISOES.md#d-043--aplicação-do-p2-em-homologação-17112026)
 - [x] Aplicar as oito migrations auditadas, carregar duas pessoas fictícias e conferir o catálogo remoto (5/5, zero violações de chave estrangeira). [Rodada 052](rodadas/2026-11-17-052-banco-p2-migrations-homologacao.md#resultado-em-homologação)
 - [x] Medição por operação do núcleo para a DP-16 registrada em D1 remoto. 19 cenários conferidos e D1 temporário excluído. [Rodada 053](rodadas/2026-11-17-053-banco-p2-medicao-dp16.md#resultado-remoto)
+- [x] Aceite técnico do núcleo do P2 no PR #21 em `0179512`. [D-044](DECISOES.md#d-044--aceite-técnico-do-p2-do-banco-17112026) · [Rodada 054](rodadas/2026-11-17-054-banco-aceite-p2-e-decisoes-p3.md)
+- [ ] Confirmar DP-02 (contas de setor) e DP-09 (selo e âncora) com o responsável. [Rodada 054](rodadas/2026-11-17-054-banco-aceite-p2-e-decisoes-p3.md)
+- [ ] Validar com a instituição DP-10 (navegação e buscas) e DP-21 (valores na auditoria). [Rodada 054](rodadas/2026-11-17-054-banco-aceite-p2-e-decisoes-p3.md)
 - [ ] Aferir CPU das rotinas pesadas antes do uso real e decidir a contratação para produção com aval institucional.
 
 ## P4 — encerramento corrente (13/11/2026 23h08, São Paulo)
