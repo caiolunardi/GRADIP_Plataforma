@@ -280,11 +280,23 @@ São auditadas: toda operação de alteração, toda recusa de acesso (`ACE.ACES
 |---|---|---|
 | Auditoria administrativa | `aud_eventos`, `aud_alteracoes` | A VALIDAR INSTITUCIONALMENTE (DP-11); nada é apagado automaticamente (AUD-R07) |
 | Linha do tempo de negócio | `sol_eventos` | a do pedido |
-| Registro de navegação (telas, ajuda, aparência) | `aud_navegacao`, sem selo | prazo próprio, só se DP-10 o mantiver |
+| Registro de navegação (telas, ajuda, aparência, ocorrência e contagem de buscas) | `aud_navegacao`, sem selo | 30 dias contados de `recebido_em`, a chegada ao servidor (DP-10, D-045); expurgo próprio, `AUD.NAVEGACAO.EXPURGAR` (migration 0043) |
 | Diagnóstico técnico (pilhas de erro, tempos) | logs do Worker, fora do banco | o do serviço de logs |
 | Informação sensível | em nenhum dos registros acima | — |
 
-Valor de campo N3 nunca é copiado para `aud_alteracoes`; os campos estruturados de identificação do aluno (nome, Nº USP e e-mail) também não (`valor_omitido = 1`), como no legado para esses campos (AUD-R04, equivalência parcial). Textos de observação são gravados antes e depois por decisão de 22/10/2026 para Habilitações (AUD-R05); estender aos outros módulos, e o que fazer com identificação escrita no texto livre, é a decisão DP-21. Os termos de busca, que o legado grava, são a DP-10. As duas saem antes do pacote P3, com a instituição (D-039, DN-5).
+**DP-21 (D-045).** `aud_alteracoes` guarda sempre a identificação técnica do registro e do ator, o horário, o campo e a operação. Antes e depois só são gravados para campo estruturado habilitado; os demais ficam com `valor_omitido = 1` e os valores NULL. A política de cada coluna é gerada do DDL anotado (`ddl.mjs campos`, arquivo `worker/banco/campos.mjs`, conferido pelo `ddl.mjs conferir`):
+
+| Política | Colunas | Antes e depois |
+|---|---|---|
+| `COPIA` | N0 e N1 estruturadas (estado, códigos, datas, ids técnicos, versão) | gravados |
+| `OMITE_IDENTIFICACAO` | nome, Nº USP e e-mail do aluno ou da pessoa, o sujeito e o e-mail do login, os destinatários e a conta de execução do adaptador | omitidos |
+| `OMITE_N2` | dado pessoal N2 | omitidos até a DP-11 fixar lista e prazo |
+| `OMITE_N3`, `OMITE_N4` | dado sensível e segredo | omitidos |
+| `OMITE_TEXTO_LIVRE` | observação, motivo, justificativa, descrição, texto, assunto, corpo | só a marca da alteração, inclusive nas observações de Habilitações (substitui a decisão de 22/10/2026, AUD-R05) |
+
+A unidade de trabalho recusa ao montar a alteração de coluna sem política e grava NULL no antes e no depois de toda coluna que não é `COPIA`, mesmo quando a instrução do módulo passa o valor. Os termos de busca nunca são gravados (DP-10): a busca registra a forma do termo (número USP, e-mail ou nome), a quantidade de resultados e o limite.
+
+**DP-10 (D-045), como o P3 implementou.** `POST /api/navegacao` aceita até 50 eventos por chamada, só com módulo, código, tela, instante da página e detalhe com chaves fechadas (`resultados`, `largura`, `aparencia`); o resto (termo, URL, parâmetros, token, e-mail) é descartado e contado na resposta. A sessão e a conta vêm do cookie e são conferidas na mesma instrução. A abertura da ficha (`PES.PESSOA.ABRIR`) e a busca (`PES.PESSOA.BUSCAR`) são operações de leitura com evento em `aud_eventos`, na trilha administrativa, com o id técnico da pessoa e sem termo. O expurgo, na rotina diária, apaga a navegação com `recebido_em` de mais de 30 dias (no instante exato dos 30 dias, a linha ainda fica) e grava só a quantidade apagada no evento.
 
 ### 7.3 Selo encadeado e âncora
 
@@ -292,7 +304,9 @@ O legado sela cada evento com `seq` e um hash SHA-256 encadeado. A proposta mant
 
 1. Uma rotina agendada (`AUD.SELO.GERAR`) sela em ordem os eventos ainda sem selo: `hash = SHA-256(formato canônico do evento + hash_alteracoes + hash_anterior)`, com `hash_anterior` de 64 zeros no primeiro. O resumo das alterações é calculado antes de qualquer expurgo, para que o expurgo não quebre a corrente. O formato canônico é versionado (`aud-selo/1`).
 2. Outra rotina (`AUD.ANCORA.CRIAR`) copia periodicamente o hash mais recente para fora do banco, por uma tarefa do adaptador (`aud_ancoras`). Uma restauração do banco ou uma edição direta que reescreva eventos fica visível ao conferir a corrente contra as âncoras (`AUD.SELO.CONFERIR`).
-3. Adotar o selo e a âncora é a decisão DP-09. Sem eles, a auditoria continua só acrescentada, mas a proteção contra quem tem acesso direto ao banco cai para a dos gatilhos.
+3. Adotar o selo e a âncora é a decisão DP-09, aprovada na D-045: selo SHA-256 encadeado em ordem de evento, formato versionado, e exportação diária da última sequência selada e do hash para planilha institucional de edição restrita, fora do D1.
+
+**Como o P3 implementou.** A rotina de 5 em 5 minutos sela até 20 lotes de eventos sem selo, em ordem de `seq`; duas rodadas ao mesmo tempo gravam uma corrente só (a outra é CONFLITO `SELO_CONCORRENTE`). A corrente é refeita fora do Worker no teste, pelo mesmo formato `aud-selo/1`, e confere. A rotina diária cria a âncora do último evento selado e a tarefa `AUD.ANCORA.EXPORTAR`; repetir no mesmo `seq` não cria outra âncora nem outra linha na planilha, e uma linha com outro hash no mesmo `seq` é `ANCORA_DIVERGENTE` no adaptador, sem sobrescrever. `AUD.SELO.CONFERIR` acusa o evento alterado depois do selo (o teste derruba o gatilho de só acréscimo para simular o acesso direto) e devolve `INALCANCADA` para a âncora que um banco restaurado de antes já não alcança, conferindo as anteriores. A restauração real pelo Time Travel e a planilha de teste ficam para o roteiro de homologação (H-35 a H-37).
 
 ### 7.4 O que muda em relação ao legado
 

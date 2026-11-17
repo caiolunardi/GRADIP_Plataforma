@@ -19,15 +19,15 @@
 | ID | Decisão | Recomendação | Quem decide | Bloqueia |
 |---|---|---|---|---|
 | DP-01 | Como mudanças do banco entram no repositório | PR com revisão independente conforme D-015 e D-039. Validação executada localmente, com SHA e resultados registrados no PR ou parecer, conforme D-042. | responsável | decidida |
-| DP-02 | Contas de setor podem ter perfil? | só LEITOR; alteração só com conta pessoal | responsável | P3 |
+| DP-02 | Contas de setor podem ter perfil? | só LEITOR; alteração só com conta pessoal. **Decidida** pela D-045 em 17/11/2026: LEITOR no escopo da unidade; o Worker recusa a escrita da conta de setor mesmo com atribuição de escrita por engano (P3: condição `conta_pessoal`, `CONTA_DE_SETOR`) | responsável | P3 |
 | DP-03 | Nome social | incluir por expansão quando a regra de uso existir | responsável e instituição | P4 (Pessoas) |
 | DP-04 | Forma neutra de concordância nos documentos | decidir com quem assina os documentos; o banco já aceita | responsável e instituição | P4 (Diplomas) |
 | DP-05 | Prefixos de protocolo dos outros tipos | definir antes de cada tipo entrar | responsável | P4 de cada tipo |
 | DP-06 | Pedido com identificação pendente nos outros tipos | aceitar, como na colação | responsável | P4 de cada tipo |
 | DP-07 | Forma canônica do código de habilitação | 4 dígitos do Júpiter. **Decidida** pela D-041 em 17/11/2026: quatro dígitos, como texto, com os zeros à esquerda; as equivalências das formas do legado (0, 100, 200) ficam para a migração de dados correspondente. CHECK em `ins_habilitacoes` e validação no Worker (P2) | responsável | P2 |
 | DP-08 | Onde o arquivo espera antes de chegar ao Drive | envio direto ao adaptador; R2 se o ensaio reprovar | responsável e instituição | P4 (Colação) |
-| DP-09 | Selo encadeado e âncora externa da auditoria | adotar os dois | responsável | P3 |
-| DP-10 | Registro de navegação e de termos de busca | navegação curta e sem termos de busca | responsável e instituição | P3 |
+| DP-09 | Selo encadeado e âncora externa da auditoria | adotar os dois. **Decidida** pela D-045 em 17/11/2026: selo SHA-256 encadeado `aud-selo/1` e exportação diária da última sequência e do hash para planilha restrita fora do D1 (P3: rotinas e `AUD.ANCORA.EXPORTAR`) | responsável | P3 |
+| DP-10 | Registro de navegação e de termos de busca | navegação curta e sem termos de busca. **Decidida** pela D-045 em 17/11/2026: 30 dias com módulo, código e sessão; a busca registra ocorrência e quantidade; termos, parâmetros e tokens omitidos; a abertura da ficha na trilha administrativa (P3: migration 0043) | responsável e instituição | P3 |
 | DP-11 | Base legal e prazos de guarda | levantar com a instituição; nada é apagado até lá | instituição | P6 |
 | DP-12 | Planilhas de auditoria do legado | arquivar no Drive, sem importar | responsável | P5 |
 | DP-13 | Grades de semestres anteriores | indexar na migração do semestre corrente; importar as colunas públicas antes de a página da plataforma substituir a do legado | responsável | P5 (Grade) |
@@ -38,7 +38,7 @@
 | DP-18 | Banco separado para ensaiar a migração | sim, separado da homologação | responsável e instituição | P5 |
 | DP-19 | Encaminhar a colação logo depois do envio, da correção e da confirmação da identificação | sim, por reação depois do batch (R5), com o reprocessamento do administrador | responsável | P4 (Colação) |
 | DP-20 | Análise de histórico quando a habilitação tem conjunto ATIVO em mais de um currículo | CONFERIR, como no legado; escolher pelo currículo do aluno só se o histórico trouxer o código | responsável | P4 (Diplomas) |
-| DP-21 | Valores pessoais na auditoria de alterações | nunca N3 nem identificação do aluno; demais N2 com prazo próprio | responsável e instituição | P3 |
+| DP-21 | Valores pessoais na auditoria de alterações | nunca N3 nem identificação do aluno; demais N2 com prazo próprio. **Decidida** pela D-045 em 17/11/2026: antes e depois só de campo estruturado habilitado; identificação, N3 e texto livre com `valor_omitido = 1`; N2 pessoal omitido até a DP-11 (P3: `worker/banco/campos.mjs`, gerado do DDL) | responsável e instituição | P3 |
 | DP-22 | Um vínculo ativo por pessoa e tipo | manter a unicidade. **Decidida** pela D-041 em 17/11/2026: um vínculo ativo por pessoa e por tipo, com o histórico preservado (índice `pes_vinculos_ativo` e pré-condição de `PES.VINCULO.SALVAR`, P2) | responsável | P2 |
 | DP-23 | E-mail repetido entre pessoas e troca de e-mail | um endereço, uma pessoa; repetição vira divergência da migração. **Decidida** pela D-041 em 17/11/2026: cada endereço pertence a uma pessoa; a troca conserva o anterior como secundário e o registra na decisão; endereço repetido no legado vira divergência para tratamento humano (P2: `PES.EMAIL.SALVAR` e `SOL.IDENTIFICACAO.DECIDIR`) | responsável | P2 |
 | DP-24 | Reenviar a grade para um semestre em preenchimento | manter o preenchimento das disciplinas que continuam | responsável e secretarias | P4 (Grade) |
@@ -67,6 +67,7 @@
 - **Recomendação.** Conta de setor pode, no máximo, ter perfil LEITOR. Toda alteração exige conta pessoal, para que a auditoria diga quem agiu.
 - **Se aprovada.** O serviço do Worker recusa operação de alteração vinda de identidade de unidade (teste no pacote P3). O esquema não muda.
 - **Se não.** A auditoria registra a conta do setor como autora, e descobrir a pessoa passa a depender de informação fora do sistema.
+- **Decisão (D-045, 17/11/2026).** Aprovada como recomendada. Implementada e testada no P3 local ([ensaios/P3.md](ensaios/P3.md)).
 
 #### DP-03 Nome social
 
@@ -116,6 +117,7 @@
 - **Recomendação.** Adotar o selo (rotina agendada no Worker) e a âncora: uma vez por dia o hash mais recente é copiado para uma planilha da conta institucional (tarefa `AUD.ANCORA.EXPORTAR`).
 - **Se aprovada.** Uma rotina agendada e uma tarefa por dia. A âncora não impede a reescrita, mas a torna detectável.
 - **Se não.** As tabelas `aud_selos` e `aud_ancoras` não são criadas, e a integridade da auditoria depende só do controle de acesso à conta da Cloudflare.
+- **Decisão (D-045, 17/11/2026).** Aprovada: selo em ordem de evento, formato versionado, exportação diária para planilha de edição restrita. Implementada no P3 local; a planilha de teste e a restauração real ficam para a homologação ([ensaios/P3_HOMOLOGACAO.md](ensaios/P3_HOMOLOGACAO.md)).
 
 #### DP-10 Navegação e termos de busca
 
@@ -124,7 +126,9 @@
 - **Se aprovada.** Menos dado pessoal guardado, com a mesma capacidade de saber quem abriu qual ficha.
 - **Se mantiver o legado.** `detalhe_json` passa a guardar o termo, e o prazo de guarda desse campo entra em DP-11.
 - **Diferença deliberada (16/11/2026, mandato 04 da P0).** O legado grava os termos de busca, que podem ser um nome ou um Nº USP, e um evento por carregamento das listas: escolhas 1 e 3 confirmadas em 22/10/2026 (`docs/sistemas/abertura-habilitacoes/AUDITORIA.md` @ `a08959c`, L28 e L55–64). A recomendação muda esse comportamento. Por isso `AUD-R04` tem confiança Parcial e não cobre navegação nem busca ([REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md), seção 5.4).
+- **Decisão (D-045, 17/11/2026).** Aprovada com prazo de 30 dias para a navegação, contado da chegada ao servidor. Implementada e testada no P3 local (migration 0043).
 - **Prazo (D-039, DN-5).** Decidir com a instituição antes do pacote P3. O teste do P3 confere a decisão tomada.
+- **Decisão (D-045, 17/11/2026).** Mais restrita que a recomendação: antes e depois só de campo estruturado habilitado; nome, Nº USP, e-mail, N3 e texto livre (inclusive as observações de Habilitações) ficam com `valor_omitido = 1`; a cópia de N2 pessoal espera lista e prazo da DP-11. Testada no P3 local.
 
 #### DP-11 Base legal e prazos de guarda
 

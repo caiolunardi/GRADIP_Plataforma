@@ -48,7 +48,8 @@ W d1 execute BANCO --local --config wrangler.banco.jsonc --persist-to "$T/estado
 W d1 execute BANCO --local --config wrangler.banco.jsonc --persist-to "$T/estado" --json --command "PRAGMA foreign_key_check" > "$O/fk.json" 2>/dev/null
 node --no-warnings docs/banco/ferramentas/migracoes.mjs catalogo "$O/retrato.json" "$O/fk.json" > "$O/catalogo_local.jsonl"
 
-# 4. P1 a P2 sobre o banco de homologação já existente: só 0041 a 0044 entram.
+# 4. O ambiente de homologação da configuração, exercido no D1 local, com os
+# dados fictícios da homologação (docs/banco/homologacao/dados_ficticios.sql).
 W d1 migrations apply BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" > "$O/homologacao_apply.txt" 2>&1
 W d1 execute BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" --file docs/banco/homologacao/dados_ficticios.sql > "$O/homologacao_dados_ficticios.txt" 2>&1
 
@@ -61,6 +62,10 @@ for t in tests/banco/*.test.mjs; do
   node --no-warnings --test --test-reporter=tap "$t" > "$O/$(basename "$t" .test.mjs).tap" 2>/dev/null || FALHOU=1
 done
 node docs/banco/ensaios/p3-local/matriz.mjs "$O" > "$O/matriz.jsonl"
+
+# 6. As saídas não guardam o caminho da pasta de trabalho desta máquina.
+TT="${T#/}"
+for f in "$O"/*; do sed -i "s#\(\.\./\)*/\{0,1\}$TT#<trabalho>#g" "$f"; done
 
 tail -n 1 "$O/matriz.jsonl"
 exit $FALHOU

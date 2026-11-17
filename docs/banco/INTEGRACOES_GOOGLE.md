@@ -1,6 +1,6 @@
 # Integrações com o Google Workspace
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026).** Nada aqui está implementado: não existe adaptador, fila nem projeto Apps Script novo. Este documento atende à seção 9 do mandato (entregável 13) e descreve o módulo `int` ([05_int.sql](ddl/proposta/05_int.sql)) e o módulo `doc` ([07_doc.sql](ddl/proposta/07_doc.sql)).
+> **Estado: PROPOSTO (rodada 1, 12/11/2026); seções 2, 3, 4, 6, 8, 9 e 12 atualizadas em 17/11/2026 pelo mandato 09 (pacote P3, D-045).** A fila, as rotas do adaptador no Worker e o adaptador Apps Script de teste (`adaptador/apps-script/`) estão implementados e testados no D1 local, com o Google simulado ([ensaios/P3.md](ensaios/P3.md)). Nenhum projeto Apps Script foi criado: a homologação com a conta Google de teste segue o [roteiro](ensaios/P3_HOMOLOGACAO.md). Este documento atende à seção 9 do mandato (entregável 13) e descreve o módulo `int` ([05_int.sql](ddl/proposta/05_int.sql)) e o módulo `doc` ([07_doc.sql](ddl/proposta/07_doc.sql)).
 
 ## 1. Fronteira
 
@@ -40,6 +40,8 @@ sequenceDiagram
 
 - **Quem chama quem.** O adaptador chama o Worker; o Worker nunca chama o Google. Assim a Cloudflare não guarda credencial do Google, e o adaptador não guarda credencial da Cloudflare (a exceção possível é a cópia de segurança, DP-25).
 - **Identidade do adaptador.** O adaptador apresenta um token de identidade da conta de execução (no Apps Script, `ScriptApp.getIdentityToken`). O Worker confere a assinatura com as chaves públicas do Google, o emissor, o público esperado e o e-mail da conta, que tem de ser o de `int_clientes.conta_execucao` e estar verificado. A alternativa, se o ensaio do pacote P3 mostrar que o token não serve, é uma assinatura HMAC com segredo guardado nas propriedades do script e nos segredos do Worker (RI-15).
+- **Como o P3 implementou.** O adaptador manda `Authorization: Bearer <ScriptApp.getIdentityToken()>` e `X-Gradip-Cliente: <código>` a `/api/adaptador/reservar`, `/concluir`, `/bilhetes/usar` e `/bilhetes/concluir`. O Worker confere o token como o do login (`worker/banco/google.mjs`), com o público em `ADAPTADOR_AUDIENCIAS` (o cliente OAuth do projeto do Google Cloud ligado ao script) e sem exigir domínio; a guarda do batch confere que o e-mail do token é o `int_clientes.conta_execucao` do cliente ativo (`CLIENTE_NAO_AUTORIZADO`). A migration 0042 registra o cliente `ADAPTADOR_WORKSPACE` com todos os tipos e a conta NULL: até a equipe preencher a conta do ambiente por `INT.CLIENTE.SALVAR`, toda reserva é recusada.
+- **HMAC.** Não adotado. A suíte local mostra que o token serve ao contrato (assinatura, público, conta e recusa de cada desvio); o que pode reprovar o token é latência ou indisponibilidade em produção, medidas na homologação (roteiro, E-6). Se o ensaio justificar, o segredo entra pelo canal de configuração do Worker e pelas propriedades do script, nunca no Git ([ADR-B006](adr/ADR-B006-google-por-adaptador-e-fila.md)).
 - **Menor privilégio.** Cada cliente só reserva os tipos de tarefa listados em `int_cliente_tipos`.
 - **Frequência.** Gatilho de tempo do Apps Script, com intervalo a medir (seção 9).
 
@@ -72,7 +74,9 @@ stateDiagram-v2
 
 **Reserva sem disputa.** A reserva é um batch em que cada tarefa candidata recebe um `UPDATE … WHERE id = ? AND versao = ? AND estado IN ('PENDENTE', 'FALHA_REPROCESSAVEL') AND disponivel_em <= INSTANTE`, mais a linha da tentativa em `int_tentativas`. `INSTANTE` é o instante da decisão, lido do relógio do banco pela primeira instrução do batch, como em toda unidade de trabalho ([INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3), e `reservada_ate` é esse instante mais `int_tipos_tarefa.reserva_segundos`, calculado no próprio batch. Uma tarefa que outro ciclo reservou antes não muda (0 linhas), e o Worker não a devolve. Com reserva vencida (estado EM_EXECUCAO e `reservada_ate` igual ou anterior ao instante da decisão), a tentativa fica com resultado RESERVA_VENCIDA e a tarefa volta a PENDENTE, exceto no envio de e-mail (seção 7).
 
-**Conclusão idempotente.** `INT.TAREFA.CONCLUIR` só vale para a tarefa em EM_EXECUCAO com a versão da reserva. A marca da conclusão também exige, no estado da transação, o cliente ativo (`int_clientes.ativo = 1`), com o tipo da tarefa em `int_cliente_tipos`, e a reserva feita por ele (`reservada_por`) e ainda não vencida no instante da decisão (`instante < reservada_ate`: o fim da reserva é exclusivo, como o da atribuição e o da sessão); a conta de execução é conferida pelo Worker no token, antes do batch (ACE-R09; [AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md), seção 3.1). Uma resposta atrasada de uma reserva vencida é recusada, e o efeito no Google é conferido pela próxima tentativa, que acha o resultado já feito (seção 4).
+**Reserva por tentativa (I-4, migration 0042).** Cada tarefa reservada recebe um `reserva_id` novo (UUID), gravado em `int_tarefas` e na linha da tentativa; a tarefa só tem `reserva_id` em EM_EXECUCAO (CHECK). O número da tentativa é o maior já usado mais um, também depois de um reprocessamento. Dois ciclos ao mesmo tempo reservam cada tarefa uma vez: a do segundo não muda (0 linhas) e não volta a ele. Uma resposta com a reserva vencida, substituída ou de outra tarefa é CONFLITO (`RESERVA_DIVERGENTE`, ou `RESERVA_VENCIDA` no instante exato do fim ou depois), com evento.
+
+**Conclusão idempotente.** `INT.TAREFA.CONCLUIR` só vale para a tarefa em EM_EXECUCAO com o `reserva_id` ativo e a versão da reserva. A marca da conclusão também exige, no estado da transação, o cliente ativo (`int_clientes.ativo = 1`), com o tipo da tarefa em `int_cliente_tipos`, e a reserva feita por ele (`reservada_por`) e ainda não vencida no instante da decisão (`instante < reservada_ate`: o fim da reserva é exclusivo, como o da atribuição e o da sessão); a conta de execução é conferida pelo Worker no token, antes do batch (ACE-R09; [AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md), seção 3.1). Uma resposta atrasada de uma reserva vencida é recusada, e o efeito no Google é conferido pela próxima tentativa, que acha o resultado já feito (seção 4).
 
 **O efeito no módulo vem na conclusão.** Quando a tarefa conclui, o mesmo batch grava o resultado no módulo que a pediu (`int_tarefas.modulo_codigo`): o ID do arquivo em `doc_documentos`, o ID da pasta em `doc_pastas`, `ENVIADA` em `int_mensagens` e, no recibo, o evento RECIBO_ENVIADO na linha do tempo do pedido. Como `int` fica abaixo dos módulos que pedem tarefas, ele não grava nas tabelas deles: publica o fato `int.TAREFA_CONCLUIDA`, e a reação do módulo que pediu entra no mesmo batch (regra R5 da [ARQUITETURA.md](ARQUITETURA.md), seção 4; [INTEGRIDADE_E_CONCORRENCIA.md](INTEGRIDADE_E_CONCORRENCIA.md), seção 3.1). Se a reação falhar, a conclusão inteira falha e a tarefa volta à fila; o adaptador, ao repetir, acha o efeito já feito no Google. Assim a tela nunca mostra "arquivo no Drive" antes de o adaptador confirmar.
 
@@ -89,6 +93,8 @@ Cada tipo declara em `int_tipos_tarefa.idempotencia` como o adaptador evita repe
 | `DOCS.DOCUMENTO.GERAR` | gera documento a partir de modelo | documento criado com `gradipTarefa`; repetição devolve o existente | 3 |
 | `AUD.ANCORA.EXPORTAR` | grava fora do banco o hash mais recente da auditoria | uma linha por número de evento; repetição não acrescenta | 5 |
 | `DRIVE.CONFERENCIA.EXECUTAR` | confere uma página de pastas e arquivos registrados | só lê | 3 |
+
+No adaptador de teste (`adaptador/apps-script/Nucleo.js`), a propriedade é uma propriedade de app do Drive (`appProperties`, serviço avançado Drive v3); a âncora é acrescentada só se a planilha não tem a linha do mesmo número de evento, e a linha com outro hash no mesmo número devolve `ANCORA_DIVERGENTE`, sem sobrescrever. Os testes `p3_adaptador` executam cada tipo duas vezes com o Google simulado e conferem que o efeito é um só. Cota e erro temporário voltam à fila com espera de 1, 2, 4… minutos (até 64), contada no relógio do banco; esgotadas as tentativas, a tarefa fica FALHA_DEFINITIVA e vira divergência.
 
 Além disso, `int_tarefas.chave_deduplicacao` é única: a mesma intenção (por exemplo, mover o documento X para a pasta Y) não gera duas tarefas, mesmo que a operação de negócio seja repetida.
 
@@ -111,7 +117,9 @@ O aluno envia RG e certidão (N3); a equipe envia histórico e outros documentos
 | (b) partes no D1 | página → Worker → linhas do D1 → adaptador → Drive | nenhum produto novo | 2 MB por linha; o Time Travel guarda por 7 ou 30 dias o que foi apagado; aumenta escrita e tamanho |
 | (c) direto ao adaptador | página → adaptador → Drive, com bilhete de uso único emitido pelo Worker | documento nunca fica na Cloudflare | depende de o Apps Script aceitar o envio (tamanho, tempo, CORS); a conferência de conteúdo passa para o adaptador, com o SHA-256 devolvido ao Worker |
 
-Recomendação (DP-08): (c), com ensaio no pacote P3 usando arquivos fictícios; (a) se o ensaio reprovar; (b) não. Em qualquer opção, o registro passa por `AGUARDANDO_TRANSFERENCIA` → `NO_DRIVE` (ou `FALHA_TRANSFERENCIA`), e `armazenamento_temporario_ref` guarda a referência da área ou do bilhete. Na opção (c), o tipo `DRIVE.ARQUIVO.ENVIAR` muda de descrição numa migration de dados de referência, porque o arquivo não vem de área temporária.
+Recomendação (DP-08): (c), com ensaio no pacote P3 usando arquivos fictícios; (a) se o ensaio reprovar; (b) não.
+
+**Ensaio local da opção (c) (P3, migration 0044).** `DOC.BILHETE.EMITIR` registra o documento que a página declara (tipo, nome, formato, tamanho e SHA-256 calculados no navegador) e devolve um bilhete aleatório de 32 bytes, uma vez; o banco guarda só o SHA-256 dele (`doc_bilhetes`), com prazo (`BILHETE_MINUTOS`, proposto 10). A página manda o arquivo e o bilhete ao Web App do adaptador em `text/plain` (sem preflight). O adaptador confere o formato pelos primeiros bytes, apresenta o bilhete (`DOC.BILHETE.USAR`, uso único, dentro do prazo), grava no Drive com a propriedade `gradipDocumento`, calcula o SHA-256 e devolve (`DOC.BILHETE.CONCLUIR`): o documento fica NO_DRIVE se o SHA-256 e o tamanho são os declarados, senão FALHA_TRANSFERENCIA. O documento que fica em AGUARDANDO_TRANSFERENCIA vira divergência na reconciliação. Ficam para a conta Google de teste: CORS do Web App, tamanho máximo, tempo e cota (roteiro, E-4). Adotar a opção (c) continua sendo a DP-08. Em qualquer opção, o registro passa por `AGUARDANDO_TRANSFERENCIA` → `NO_DRIVE` (ou `FALHA_TRANSFERENCIA`), e `armazenamento_temporario_ref` guarda a referência da área ou do bilhete. Na opção (c), o tipo `DRIVE.ARQUIVO.ENVIAR` muda de descrição numa migration de dados de referência, porque o arquivo não vem de área temporária.
 
 ## 7. E-mail
 
@@ -132,6 +140,8 @@ Rotina agendada no Worker (`INT.RECONCILIACAO.EXECUTAR`), uma vez por dia, fora 
 4. Também viram divergência: mensagem em ENVIO_INCERTO há mais de um dia, tarefa em FALHA_DEFINITIVA, marca da unidade de trabalho que sobrou (`sis_execucoes_em_curso` com mais de alguns minutos) e referência polimórfica (`entidade_tabela`, `entidade_id`) que não aponta para registro existente ([MODELO_LOGICO.md](MODELO_LOGICO.md), seção 2.9).
 5. A equipe resolve pela tela (`INT.DIVERGENCIA.RESOLVER`), com registro do que foi feito.
 
+No P3, a rotina diária (`15 9 * * *`, 06:15 em São Paulo) roda a reconciliação uma vez por dia (a chave da tarefa de conferência leva a data), e a divergência da mesma entidade e do mesmo tipo não se repete. A conferência devolve `ARQUIVO_AUSENTE`, `ARQUIVO_NA_LIXEIRA`, `ARQUIVO_FORA_DO_LUGAR` e os equivalentes de pasta; o arquivo movido à mão foi exercitado só com o Drive simulado, e a descoberta dele no Drive de teste é o ensaio E-3 do roteiro.
+
 A reconciliação não corrige nada sozinha. Ela generaliza o diagnóstico do legado (pedidos parados há mais de 15 minutos, conferência depois de gravar).
 
 ## 9. Limites e cotas do Apps Script
@@ -139,6 +149,8 @@ A reconciliação não corrige nada sozinha. Ela generaliza o diagnóstico do le
 O Google publica cotas por tipo de conta. As que importam para o adaptador, como registradas no legado: tempo total diário de execução por gatilhos de 90 minutos em conta de consumidor e de 6 horas em conta Workspace; a política da conta institucional que vai executar o adaptador **não foi confirmada**. Também há limite de tempo por execução e cota diária de destinatários de e-mail, que precisam ser conferidos na documentação vigente do Google no pacote P3.
 
 Consequência para o desenho: um gatilho a cada minuto que gaste 3 segundos por execução consome 72 minutos por dia, perto do limite de uma conta de consumidor. Por isso a frequência é parâmetro do adaptador, medido no pacote P3 com a conta real de execução; as alternativas são intervalo maior quando a fila está vazia e intervalo curto só no horário de trabalho. Se a cota acabar, as tarefas esperam, nada se perde, e o painel técnico mostra a fila crescendo (RI-10).
+
+O P3 não mediu nada disso: o adaptador de teste roda um ciclo por vez (`LockService`), e o intervalo, as cotas e o tempo por ciclo são os ensaios E-1 e E-2 do [roteiro de homologação](ensaios/P3_HOMOLOGACAO.md).
 
 ## 10. Segurança das integrações
 
@@ -158,6 +170,6 @@ Enquanto um módulo não vira de vez, ferramentas do legado podem continuar lend
 |---|---|---|
 | Adaptador parado | tarefas ficam PENDENTE; nada se perde | corrigir e religar; a fila anda sozinha |
 | Worker fora do ar | o adaptador não consegue reservar nem concluir | o adaptador tenta no próximo ciclo; a reserva vencida devolve a tarefa à fila |
-| Efeito feito, conclusão perdida | a reserva vence; a próxima tentativa acha o efeito pelo id da tarefa e conclui | nada, exceto e-mail, que fica ENVIO_INCERTO para a equipe |
+| Efeito feito, conclusão perdida | a reserva vence; a próxima tentativa acha o efeito pelo id da tarefa e conclui (teste `p3_adaptador`, de ponta a ponta) | nada, exceto e-mail, que fica ENVIO_INCERTO e FALHA_DEFINITIVA para a equipe; o reenvio só sai com `INT.TAREFA.REPROCESSAR` e `confirmar_reenvio` (INT-R05) |
 | Arquivo apagado ou movido à mão no Drive | a reconciliação registra divergência e marca INDISPONIVEL | a equipe decide: recuperar da lixeira do Drive, pedir novo envio ou registrar a perda |
 | Banco restaurado pelo Time Travel | o Drive não volta junto: pode haver arquivo ou pasta criado depois do ponto restaurado, sem registro no banco | a propriedade `gradipTarefa` do objeto leva à tarefa; a reconciliação das pastas provisórias lista o que não tem registro, e a equipe decide caso a caso (RI-09) |

@@ -101,6 +101,22 @@ function cicloDoAdaptador() {
   } finally { trava.releaseLock(); }
 }
 
+// Só na homologação, executada à mão pelo editor (P3_HOMOLOGACAO.md, H-32):
+// reserva e executa sem concluir, como se a resposta da conclusão se perdesse.
+// O ciclo seguinte, depois do fim da reserva, deve achar o efeito pelo id da
+// tarefa e não repeti-lo; o e-mail deve ficar ENVIO_INCERTO.
+function ensaioConclusaoPerdida() {
+  if (propriedade_('AMBIENTE') !== 'homologacao') throw new Error('Ensaio só na homologação.');
+  var trava = LockService.getScriptLock();
+  if (!trava.tryLock(1000)) return;
+  try {
+    var g = fachada_();
+    var r = chamarWorker_('reservar', { execucao_id: Utilities.getUuid() });
+    var feitas = ((r && r.tarefas) || []).map(function (t) { return { tipo: t.tipo_codigo, resultado: Nucleo.executar(g, t).resultado }; });
+    console.log(JSON.stringify({ ensaio: 'conclusao_perdida', tarefas: feitas }));
+  } finally { trava.releaseLock(); }
+}
+
 // Envio direto (DP-08 c): a página manda o arquivo com o bilhete, em
 // text/plain (sem preflight), para o Web App deste projeto.
 function doPost(e) {

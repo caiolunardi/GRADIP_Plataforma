@@ -183,6 +183,10 @@ Falta a conferência independente do diff e da ferramenta no SHA final da entreg
 
 **Não faz.** Módulo funcional, página ligada a dado, conta institucional real como conta de execução.
 
+### 6.1 Estado do P3 (17/11/2026)
+
+As entradas saíram na D-045 (DP-02, DP-09, DP-10 e DP-21). A parte local foi entregue pelo mandato 09 em PR rascunho para a branch do P2, com as migrations 0041 a 0044, o Worker (`api.mjs`, `sessao.mjs`, `google.mjs`, `rotinas.mjs`), o adaptador de teste (`adaptador/apps-script/`) e 42 testes novos no D1 local, com o Google simulado ([ensaios/P3.md](ensaios/P3.md)). Os critérios que dependem da conta Google de teste, do Workspace e do D1 de homologação (C12 e C13 com identidade real, arquivo movido à mão no Drive de teste, cotas, envio direto real) estão no [roteiro de homologação](ensaios/P3_HOMOLOGACAO.md), com os passos do responsável (D-040). O HMAC não foi adotado: o token de identidade atende ao contrato na suíte local, e a escolha final depende do ensaio E-6 do roteiro.
+
 ## 7. Pacote P4: um módulo funcional por vez
 
 **Objetivo.** O módulo inteiro funcionando na homologação, com dados fictícios: tabelas, operações, regras, páginas do portal e tarefas no Google.
@@ -291,9 +295,13 @@ Cada arquivo da proposta vira uma migration ([MIGRACOES.md](MIGRACOES.md), seç�
 | 0025_dip_processos_diploma | [25_dip.sql](ddl/proposta/25_dip.sql) | `dip` | P4 | 0002, 0003, 0005, 0006, 0007, 0011, 0024 |
 | 0030_gh_grade_horaria | [30_gh.sql](ddl/proposta/30_gh.sql) | `gh` | P4 | 0002, 0003, 0004, 0006, 0010 |
 | 0040_mig_migracao_legado | [40_mig.sql](ddl/proposta/40_mig.sql) | `mig` | P5, na primeira vez | 0001, 0003 |
-| 0041 em diante | — | qualquer | quando a mudança entrar | as anteriores |
+| 0041_ace_sessoes_e_entradas | [41_ace.sql](ddl/proposta/41_ace.sql) | `ace` | P3 | 0004 |
+| 0042_int_reserva_por_tentativa | [42_int.sql](ddl/proposta/42_int.sql) | `int` | P3 | 0005 |
+| 0043_aud_expurgo_da_navegacao | [43_aud.sql](ddl/proposta/43_aud.sql) | `aud` | P3 | 0004, 0006 |
+| 0044_doc_bilhetes_de_envio | [44_doc.sql](ddl/proposta/44_doc.sql) | `doc` | P3 | 0004, 0007 |
+| 0045 em diante | — | qualquer | quando a mudança entrar | as anteriores |
 
-As migrations de domínio entram com o seu módulo, no pacote P4, e não todas no P2. O motivo é o levantamento: vários módulos têm lacunas que podem mudar as tabelas (L-01, L-11, L-14, L-18, L-21), e uma migration aplicada na homologação nunca é editada ([MIGRACOES.md](MIGRACOES.md), seção 2). Se o pacote P1 mostrar que o Wrangler não aplica uma migration de número menor que a última aplicada, as migrations de domínio passam a receber o próximo número livre quando entrarem, e só o cabeçalho "Futura migration" do arquivo da proposta muda.
+As migrations de domínio entram com o seu módulo, no pacote P4, e não todas no P2. O motivo é o levantamento: vários módulos têm lacunas que podem mudar as tabelas (L-01, L-11, L-14, L-18, L-21), e uma migration aplicada na homologação nunca é editada ([MIGRACOES.md](MIGRACOES.md), seção 2). O pacote P1 mostrou que o Wrangler aplica e registra uma migration de número menor posta depois (H-P1-06): as de domínio (0010 a 0040) podem entrar depois das 0041 a 0044 do P3, e a conferência registra a ordem real.
 
 Mudanças já previstas para depois da criação: o nome social (DP-03, quando houver regra de uso) e as migrations de dados de referência que ligam cada módulo na homologação e na produção.
 

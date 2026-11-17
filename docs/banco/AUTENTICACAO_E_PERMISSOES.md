@@ -1,6 +1,6 @@
 # Autenticação e permissões
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026; seções 1, 3, 3.1, 5 e 8 revistas em 15/11/2026 pelo mandato 01 da P0, achado B-01, e de novo pelo mandato 02 da P0: vigência e sessão no instante da decisão, pelo relógio do banco).** A autenticação não é implementada nesta rodada (mandato, seção 10). Este documento descreve o modelo que o banco prevê para o contrato já decidido pelo responsável (decisão D-013 do repositório: login Google, validação no backend, lista de acesso no D1) e as tabelas do módulo `ace` ([04_ace.sql](ddl/proposta/04_ace.sql)). Entregável 15 do mandato.
+> **Estado: PROPOSTO (rodada 1, 12/11/2026; seções 1, 3, 3.1, 5 e 8 revistas em 15/11/2026 pelo mandato 01 da P0, achado B-01, e de novo pelo mandato 02 da P0: vigência e sessão no instante da decisão, pelo relógio do banco; seções 2, 3.1, 4, 6 e 8 atualizadas em 17/11/2026 pelo mandato 09, com a D-045 e a implementação local do P3).** O login, a sessão e a autorização por operação estão implementados e testados no D1 local (pacote P3, [ensaios/P3.md](ensaios/P3.md)); a homologação com identidade Google de teste segue o [roteiro](ensaios/P3_HOMOLOGACAO.md). Este documento descreve o modelo que o banco prevê para o contrato já decidido pelo responsável (decisão D-013 do repositório: login Google, validação no backend, lista de acesso no D1) e as tabelas do módulo `ace` ([04_ace.sql](ddl/proposta/04_ace.sql)). Entregável 15 do mandato.
 
 ## 1. Contrato
 
@@ -40,6 +40,22 @@ sequenceDiagram
 5. **Sair.** `ACE.SESSAO.ENCERRAR` encerra a sessão; expiração, revogação e bloqueio também encerram, com o motivo registrado.
 
 Os dois portais (aluno e servidores) são publicados em endereços separados (D-012, D-014); cada um tem o seu cookie, e o mesmo modelo de sessão serve aos dois.
+
+### 2.1 Como o P3 implementou (17/11/2026)
+
+| Item | Implementação | Onde |
+|---|---|---|
+| Conferência do token | RS256 pela WebCrypto do Worker, sem biblioteca; chaves públicas do Google em cache pelo `max-age` e buscadas de novo, no máximo uma vez por minuto, quando chega um `kid` desconhecido. Ordem: forma, assinatura, emissor, público (`GOOGLE_CLIENTES`), validade (margem de 60 s), `email_verified` e `hd` em `DOMINIOS_PERMITIDOS`, com o e-mail terminando no mesmo domínio | `worker/banco/google.mjs` |
+| Recusa da entrada | token assinado pelo Google e recusado (outro cliente, outro emissor, vencido, e-mail não verificado, outro domínio) vira uma linha em `ace_entradas_recusadas` (migration 0041), só com o motivo, o portal e o domínio; token forjado, malformado ou de chave desconhecida não chega ao banco. Conta existente e bloqueada é NEGADA com evento `ACE.ACESSO.NEGAR` | `api.mjs`, `modulos/ace.mjs` |
+| Identidade | `(provedor, sujeito)`; o e-mail do login é atualizado a cada entrada | `ACE.SESSAO.INICIAR` |
+| Vinculação (ACE-R07) | AUTOMATICA quando o e-mail verificado é de exatamente uma pessoa; senão PENDENTE, e o login seguinte tenta de novo; MANUAL pela equipe (`ACE.IDENTIDADE.VINCULAR`), à pessoa ou à unidade (conta de setor) | `modulos/ace.mjs` |
+| Cookie | `__Host-gradip_sessao`, `Path=/`, `HttpOnly`, `Secure`, `SameSite=Strict`, `Max-Age` igual ao prazo; token de 32 bytes aleatórios em base64url; o banco guarda o SHA-256 | `worker/banco/sessao.mjs` |
+| Requisição forjada | origem em `ORIGENS` (que também diz o portal), cabeçalho `X-Gradip-Requisicao: 1` e corpo `application/json`; CORS só para as origens configuradas | `sessao.mjs` |
+| Portal | `ace_sessoes.portal` (0041); a sessão apresentada no outro portal é recusada (`PORTAL_DIVERGENTE`) | `api.mjs` |
+| Prazos | por ambiente: `SESSAO_EQUIPE_MINUTOS`, `SESSAO_ALUNO_MINUTOS`, `SESSAO_ULTIMO_USO_MINUTOS`, de 5 a 1440. Propostos: equipe 480 min, aluno 720 min, último uso a cada 5 min, sem prolongar a sessão (expiração absoluta). Aguardam a decisão do responsável | `wrangler.banco.jsonc` |
+| Encerramento | saída (`SAIDA`), revogação e bloqueio (`REVOGACAO`, no mesmo batch) e a rotina de 5 em 5 minutos (`ACE.SESSOES.EXPIRAR`, motivo `EXPIRACAO`); a guarda já recusa a sessão vencida pelo instante, antes da rotina | `modulos/ace.mjs`, `rotinas.mjs` |
+
+O Cloudflare Access para o portal da equipe continua opcional e não foi implementado.
 
 ## 3. Autorizar cada operação
 
@@ -89,7 +105,7 @@ A checagem prévia acontece antes do batch e pode ficar velha: entre ela e o bat
 | SISTEMA, rotina agendada ou reação | operação ativa; na reação, a execução que a provocou existe (`causa_execucao_id`) | a pré-condição da própria rotina |
 | PUBLICO | não escreve: o catálogo só admite leitura ou acesso nessa classe (CHECK em `ace_operacoes`) | — |
 
-Ficam como pendência de negócio, sem mudar a guarda: o que a conta de setor pode fazer (DP-02; se aprovada como recomendado, ela só recebe perfil de leitura, e toda escrita dela falha em `perfil_com_operacao`) e os prazos de sessão da equipe e do aluno (pacote P3, seção 2).
+**Conta de setor (DP-02, D-045).** Toda operação de escrita das classes PERFIL e CONTA_INSTITUCIONAL tem na guarda a condição `conta_pessoal`: a conta vinculada a uma unidade (`ace_identidades.unidade_id`) é recusada com `CONTA_DE_SETOR`, mesmo com atribuição de escrita dada por engano, e a recusa fica em `aud_eventos`. A condição é conferida também no batch, e vale se a conta virar de setor depois da checagem prévia. A leitura dela fica no escopo da unidade (seção 4). Os prazos de sessão são parâmetros do ambiente (seção 2.1).
 
 **Quando cada condição é avaliada.**
 
@@ -121,7 +137,7 @@ Algumas operações dependem de qual registro está em jogo, não só do perfil.
 | Aluno vê e corrige só o que é seu | operações CONTA_INSTITUCIONAL | filtro pela conta da sessão (`sol_solicitacoes` guarda a identidade que enviou) e, quando houver, pela pessoa vinculada |
 | Secretaria preenche só as suas abas da grade | `gh_escopos_edicao` (perfil SECRETARIA) | a gravação de `gh_linhas` exige escopo da atribuição para o grupo da linha (GH-R07) |
 | Parecerista emite só o parecer designado a ele | simulação `apr_pareceres` ([EXTENSIBILIDADE.md](EXTENSIBILIDADE.md), seção 4) | o parecer só é aceito se o parecerista é a pessoa da sessão |
-| Conta de setor | `ace_atribuicoes.unidade_id` | se DP-02 for aprovada como recomendado, a conta de setor só recebe perfil de leitura, e operação de alteração vinda dela é recusada |
+| Conta de setor | `ace_atribuicoes.unidade_id` | DP-02 (D-045): perfil `LEITOR` no escopo da unidade; `PES.PESSOA.BUSCAR` e `PES.PESSOA.ABRIR` só alcançam pessoas com vínculo ativo na unidade da atribuição (`FORA_DO_ESCOPO`); escrita recusada com `CONTA_DE_SETOR` |
 
 ## 5. Revogação e bloqueio
 
@@ -134,7 +150,7 @@ Algumas operações dependem de qual registro está em jogo, não só do perfil.
 ## 6. Contas sem pessoa e contas de setor
 
 - **Conta ainda sem pessoa** (identidade PENDENTE) pode usar as operações CONTA_INSTITUCIONAL. É o que permite ao aluno sem cadastro confirmado protocolar no prazo (SOL-R02): o pedido entra com identificação pendente e guarda a identidade que o enviou.
-- **Conta de setor** é uma conta institucional de um setor, não de uma pessoa (linhas TIPO = SETOR da planilha SERVIDORES do legado). O modelo a vincula a `ins_unidades`. O que ela pode fazer é DP-02.
+- **Conta de setor** é uma conta institucional de um setor, não de uma pessoa (linhas TIPO = SETOR da planilha SERVIDORES do legado). O modelo a vincula a `ins_unidades`. Pela DP-02 (D-045), ela só lê, no escopo da unidade, e alterações exigem conta pessoal (seção 3.1).
 
 ## 7. Migração das listas de acesso do legado
 
@@ -153,6 +169,9 @@ As listas de acesso do legado são abas da planilha PERMISSOES_DE_ACESSO (e a ab
 Regras da migração: cada linha vira atribuição de uma pessoa encontrada pelo e-mail em `pes_emails`, com `concedida_por_pessoa_id` NULL (só a migração pode deixar NULL) e linhagem em `mig_origens`; e-mail repetido na mesma aba fica com o menor perfil, como no legado (ACE-R04), e vira divergência para confirmação; coringa, grupo, valor que não é e-mail ou perfil inválido não dão acesso (ACE-R03) e viram divergência; e-mail que não pertence a nenhuma pessoa vira divergência, nunca pessoa criada pela migração da lista de acesso. A coluna Observação vira `ace_atribuicoes.observacao` (saudação da equipe).
 
 ## 8. O que o pacote P3 precisa ensaiar
+
+No D1 local, com o Google fictício (chaves RSA geradas no teste), o P3 cobriu os itens abaixo, menos os que dependem da conta real ([ensaios/P3.md](ensaios/P3.md)). O que falta está no [roteiro de homologação](ensaios/P3_HOMOLOGACAO.md), seções 3 e 4: o `hd` real de cada tipo de conta, o cliente OAuth interno, o custo de `ultimo_uso_em` no D1 remoto e o C12 e o C13 com identidade Google de teste.
+
 
 - Cliente OAuth do tipo interno no Workspace institucional (sugestão do parecer de 11/11/2026), com o domínio das contas de aluno e de servidor: a reivindicação `hd` precisa ser conferida para cada tipo de conta real.
 - Biblioteca de validação de token no Worker e cache das chaves públicas do Google.
