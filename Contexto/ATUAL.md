@@ -1,5 +1,20 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco P2: correções da auditoria da rodada 048 (17/11/2026, São Paulo)
+
+**Entrega:** o mesmo PR [#21](https://github.com/caiolunardi/GRADIP_Plataforma/pull/21), em rascunho e **sem merge**. As correções estão em `196d911`, que foi testado num clone limpo. O registro está na [rodada 049](rodadas/2026-11-17-049-banco-p2-correcoes-rodada-048.md), e o detalhe, na seção 10 de `docs/banco/ensaios/P2.md`. O pedido é a [rodada 048](rodadas/2026-11-17-048-banco-p2-auditoria-mandato-08.md).
+
+**Resultado:** a correção foi feita sem conta, e nada rodou na Cloudflare. Ela cobre:
+- SOL-R03: outra conta com a mesma chave recebe a recusa `CHAVE_EM_USO`.
+- ACE-R09: a classe da operação no catálogo é conferida no batch.
+- A atribuição válida é escolhida entre as candidatas e revalidada no batch.
+- SOL-R08: a rejeição da pendência com pessoa provável passou a ser aceita. Isso mudou o CHECK no DDL 08 e na migration `0008`.
+- R-05: o conferidor exige o envelope de sucesso.
+
+As seis regressões novas falham no código auditado e passam no corrigido. O roteiro completo, num clone limpo, deu 86 de 86.
+
+**Próximo:** reauditoria local. Depois, a decisão do responsável sobre o D1 de homologação (D-040). A CI do PR depende da cobrança do GitHub Actions.
+
 ## Banco P2, mandato 08: migrations do núcleo e unidade de trabalho validadas no D1 local (17/11/2026, São Paulo)
 
 **Entrega:** PR rascunho, **sem merge**, da branch `claude/p2-migrations-nucleo` para `audit/p1-retomada-binding-20261116`, a partir de `6828248`. Traz `migrations/0001` a `0008`, a ferramenta `docs/banco/ferramentas/migracoes.mjs`, a camada de dados em `worker/banco/`, os testes em `tests/banco/`, a CI `.github/workflows/banco.yml`, o modo de leitura do esquema e os dados fictícios de homologação em `docs/banco/homologacao/`, e o relatório `docs/banco/ensaios/P2.md`, com as saídas em `p2-local/saidas/`. O registro está na [rodada 047](rodadas/2026-11-17-047-banco-p2-local-mandato-08.md). O mandato é o da [rodada 046](rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md), com a [D-041](DECISOES.md).

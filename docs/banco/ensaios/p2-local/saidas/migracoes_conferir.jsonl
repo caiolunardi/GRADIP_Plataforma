@@ -38,7 +38,7 @@
 {"id":"M-03 0008_sol_nucleo_solicitacoes.sql: igual ao gerado do DDL","ok":true,"linhas_diferentes":0}
 {"id":"M-04 0008_sol_nucleo_solicitacoes.sql: corpo = DDL na forma A","ok":true,"comentarios_depois_do_ponto_e_virgula":21}
 {"id":"M-05 0008_sol_nucleo_solicitacoes.sql: última instrução é o próprio registro, único","ok":true,"nome_no_registro":"0008_sol_nucleo_solicitacoes.sql","modulo_no_registro":"sol","registros":1}
-{"id":"M-06 0008_sol_nucleo_solicitacoes.sql: checksum declarado = calculado","ok":true,"declarado":"bbedfea53384593f634d3a06842c4d78997ffd9911f00e85b508a207bd240c58","calculado":"bbedfea53384593f634d3a06842c4d78997ffd9911f00e85b508a207bd240c58"}
+{"id":"M-06 0008_sol_nucleo_solicitacoes.sql: checksum declarado = calculado","ok":true,"declarado":"46573ad11c278e9a7d44c559fa9fa9a1aa1b0aceb7896265e595b32e199e0c1b","calculado":"46573ad11c278e9a7d44c559fa9fa9a1aa1b0aceb7896265e595b32e199e0c1b"}
 {"id":"M-07 0008_sol_nucleo_solicitacoes.sql: fins de linha LF no arquivo","ok":true}
 {"id":"M-08 esquema das migrations = esquema do mesmo recorte do DDL","ok":true,"objetos":152,"so_no_primeiro":[],"so_no_segundo":[],"sql_diferente":[]}
 {"id":"M-09 dados de referência iguais, em valor e tipo","ok":true,"linhas":170,"tabelas_com_diferenca":[]}

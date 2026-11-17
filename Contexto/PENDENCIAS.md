@@ -3,7 +3,10 @@
 ## Banco — entrega local do P2 (17/11/2026)
 
 - [x] Claude entregar o PR do P2 local conforme o [mandato 08](rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md): PR rascunho da branch `claude/p2-migrations-nucleo`, [rodada 047](rodadas/2026-11-17-047-banco-p2-local-mandato-08.md).
-- [ ] ChatGPT auditar a entrega, aplicar as oito migrations em D1 local e verificar a unidade de trabalho, o esquema e os registros.
+- [x] ChatGPT auditar a entrega: [rodada 048](rodadas/2026-11-17-048-banco-p2-auditoria-mandato-08.md), correções pedidas (SOL-R03, ACE-R09, seleção da atribuição, SOL-R08, R-05).
+- [x] Claude corrigir no PR #21: [rodada 049](rodadas/2026-11-17-049-banco-p2-correcoes-rodada-048.md), `196d911`.
+- [ ] ChatGPT reauditar no D1 local os casos da rodada 048 e a aplicação das oito migrations.
+- [ ] Regularizar a cobrança do GitHub Actions e reexecutar o job `banco` do PR #21.
 - [ ] Após a revisão, responsável autorizar a criação do D1 de homologação e a aplicação das migrations com dados fictícios, conforme D-040.
 - [ ] Medir consumo na homologação para a DP-16. Aferir CPU das operações pesadas à medida que forem implementadas, antes do uso real. Decidir a contratação para produção com aval institucional.
 - [ ] DP-25 (exportação que só recarrega num D1 vazio depois de reordenada): continua aberta; não é tratada pelo mandato 08.

@@ -7,54 +7,61 @@ TAP version 13
 # {"evidencia":"controle_negativo_catalogo","caso":"nome_sem_registro","falhos":["R-03"]}
 # {"evidencia":"controle_negativo_catalogo","caso":"d1_migrations_a_menos","falhos":["R-02","R-03"]}
 # {"evidencia":"controle_negativo_catalogo","caso":"fk_violada","falhos":["R-05"]}
+# {"evidencia":"controles_negativos_r05","obtidos":{"sucesso":{"saida":0,"r05":true,"erro":null},"sem_sucesso":{"saida":1,"r05":false,"erro":"INSTRUCAO_SEM_SUCESSO"},"vazia":{"saida":1,"r05":false,"erro":"SAIDA_SEM_JSON"},"erro":{"saida":1,"r05":false,"erro":"SAIDA_DE_ERRO"},"lista_vazia":{"saida":1,"r05":false,"erro":"SAIDA_SEM_ENVELOPE"},"sem_results":{"saida":1,"r05":false,"erro":"ENVELOPE_SEM_RESULTS"},"dois_envelopes":{"saida":1,"r05":false,"erro":"SAIDA_COM_MAIS_DE_UM_ENVELOPE"},"violacao":{"saida":1,"r05":false,"erro":null}}}
 # Subtest: MIGRACOES-9 ADR-B007: aplicação limpa das oito migrations e segunda aplicação sem pendência
 ok 1 - MIGRACOES-9 ADR-B007: aplicação limpa das oito migrations e segunda aplicação sem pendência
   ---
-  duration_ms: 13520.098438
+  duration_ms: 12727.108391
   type: 'test'
   ...
 # Subtest: R-01 a R-05: o catálogo do D1 é o esquema das migrations; d1_migrations e sis_migracoes_registro conferem; sem violação de FK
 ok 2 - R-01 a R-05: o catálogo do D1 é o esquema das migrations; d1_migrations e sis_migracoes_registro conferem; sem violação de FK
   ---
-  duration_ms: 1681.121675
+  duration_ms: 1938.28738
   type: 'test'
   ...
 # Subtest: M-01 a M-12: a pasta migrations/ confere com o DDL anotado (corpo, registro, checksum, LF, CL-2, esquema)
 ok 3 - M-01 a M-12: a pasta migrations/ confere com o DDL anotado (corpo, registro, checksum, LF, CL-2, esquema)
   ---
-  duration_ms: 79.623812
+  duration_ms: 77.942108
   type: 'test'
   ...
 # Subtest: I-3: alteração de uma migration depois de aplicada é detectada pelo checksum, que o Wrangler não confere
 ok 4 - I-3: alteração de uma migration depois de aplicada é detectada pelo checksum, que o Wrangler não confere
   ---
-  duration_ms: 3961.266054
+  duration_ms: 4474.553549
   type: 'test'
   ...
 # Subtest: controles negativos da pasta: corpo, registro e checksum alterados; arquivo a mais, a menos e renomeado; CRLF
 ok 5 - controles negativos da pasta: corpo, registro e checksum alterados; arquivo a mais, a menos e renomeado; CRLF
   ---
-  duration_ms: 444.426477
+  duration_ms: 500.094052
   type: 'test'
   ...
 # Subtest: controles negativos do catálogo: índice a mais, SQL alterado, checksum errado, nome sem registro, FK violada
 ok 6 - controles negativos do catálogo: índice a mais, SQL alterado, checksum errado, nome sem registro, FK violada
   ---
-  duration_ms: 70.32825
+  duration_ms: 96.561807
+  type: 'test'
+  ...
+# Subtest: R-05 rodada 048: zero linhas do foreign_key_check só valem num envelope de sucesso; saída vazia, de erro ou sem sucesso reprova o catálogo
+ok 7 - R-05 rodada 048: zero linhas do foreign_key_check só valem num envelope de sucesso; saída vazia, de erro ou sem sucesso reprova o catálogo
+  ---
+  duration_ms: 589.044619
   type: 'test'
   ...
 # Subtest: CL-2: o prepare() do D1 recusa o comentário depois do ";"; a rota sem comentários monta o mesmo catálogo do Wrangler
-ok 7 - CL-2: o prepare() do D1 recusa o comentário depois do ";"; a rota sem comentários monta o mesmo catálogo do Wrangler
+ok 8 - CL-2: o prepare() do D1 recusa o comentário depois do ";"; a rota sem comentários monta o mesmo catálogo do Wrangler
   ---
-  duration_ms: 3034.51302
+  duration_ms: 3286.856009
   type: 'test'
   ...
-1..7
-# tests 7
+1..8
+# tests 8
 # suites 0
-# pass 7
+# pass 8
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 26027.120925
+# duration_ms 26665.862547

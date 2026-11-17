@@ -13,6 +13,7 @@
 {"suite":"migracoes","teste":"I-3: alteração de uma migration depois de aplicada é detectada pelo checksum, que o Wrangler não confere","ids":["I-3"],"esperado":"passa","obtido":"passa"}
 {"suite":"migracoes","teste":"controles negativos da pasta: corpo, registro e checksum alterados; arquivo a mais, a menos e renomeado; CRLF","ids":[],"esperado":"passa","obtido":"passa"}
 {"suite":"migracoes","teste":"controles negativos do catálogo: índice a mais, SQL alterado, checksum errado, nome sem registro, FK violada","ids":[],"esperado":"passa","obtido":"passa"}
+{"suite":"migracoes","teste":"R-05 rodada 048: zero linhas do foreign_key_check só valem num envelope de sucesso; saída vazia, de erro ou sem sucesso reprova o catálogo","ids":["R-05"],"esperado":"passa","obtido":"passa"}
 {"suite":"migracoes","teste":"CL-2: o prepare() do D1 recusa o comentário depois do \";\"; a rota sem comentários monta o mesmo catálogo do Wrangler","ids":["CL-2"],"esperado":"passa","obtido":"passa"}
 {"suite":"regras","teste":"INS-R02: janela inclusiva nas duas pontas, no instante da decisão","ids":["INS-R02"],"esperado":"passa","obtido":"passa"}
 {"suite":"regras","teste":"INS-R04: serviço CONTINUO aberto enquanto ativo; SAZONAL só dentro de uma janela; inativo fecha","ids":["INS-R04"],"esperado":"passa","obtido":"passa"}
@@ -35,6 +36,7 @@
 {"suite":"regras","teste":"SOL-R05: o protocolo devolvido é o relido do banco depois do batch","ids":["SOL-R05"],"esperado":"passa","obtido":"passa"}
 {"suite":"regras","teste":"SOL-R06: o motivo da pendência nunca vai à consulta do aluno nem ao recibo","ids":["SOL-R06"],"esperado":"passa","obtido":"passa"}
 {"suite":"regras","teste":"SOL-R08: a rejeição encerra o pedido, mostra o motivo ao aluno e permite novo pedido; sem estado de rejeição no tipo, CONFLITO","ids":["SOL-R08"],"esperado":"passa","obtido":"passa"}
+{"suite":"regras","teste":"SOL-R08 rodada 048: a pendência por divergência (pessoa provável, sem nome informado) é rejeitada, mostra o motivo e permite novo pedido","ids":["SOL-R08"],"esperado":"passa","obtido":"passa"}
 {"suite":"regras","teste":"SOL-R09: texto acima do limite é recusado, nunca cortado (4.000; 2.000 nas observações do tipo)","ids":["SOL-R09"],"esperado":"passa","obtido":"passa"}
 {"suite":"regras","teste":"INT-R04 INT-R02: reenvio do recibo no máximo a cada 2 minutos, ao e-mail da sessão, só pelo titular","ids":["INT-R04","INT-R02"],"esperado":"passa","obtido":"passa"}
 {"suite":"regras","teste":"SOL-R07 C7b: a visão de pendências conta o pedido pelo critério requer_acao_equipe","ids":["SOL-R07","C7b"],"esperado":"passa","obtido":"passa"}
@@ -78,4 +80,8 @@
 {"suite":"unidade","teste":"C13g: sem o relógio controlado, o instante vem do relógio do banco, em UTC com milissegundos, igual na classificação e nas datas gravadas","ids":["C13g"],"esperado":"passa","obtido":"passa"}
 {"suite":"unidade","teste":"ACE-R01 P3: sem identidade emitida pelo teste local, o serviço não escreve nada","ids":["ACE-R01","P3"],"esperado":"passa","obtido":"passa"}
 {"suite":"unidade","teste":"catálogo do código: módulos fictícios ficam fora sem extras e são recusados fora do teste local","ids":[],"esperado":"passa","obtido":"passa"}
-{"resumo":{"testes":80,"passam":80,"falham":0}}
+{"suite":"unidade","teste":"SOL-R03 rodada 048: a chave de envio de outra conta é RECUSADA (CHAVE_EM_USO), com evento e sem devolver pedido nem protocolo; a mesma conta repete","ids":["SOL-R03"],"esperado":"passa","obtido":"passa"}
+{"suite":"unidade","teste":"SOL-R03 rodada 048 em corrida: a mesma chave por duas contas ao mesmo tempo dá um pedido e uma recusa CHAVE_EM_USO","ids":["SOL-R03"],"esperado":"passa","obtido":"passa"}
+{"suite":"unidade","teste":"ACE-R09 rodada 048: a classe da operação em ace_operacoes diferente da do código recusa no batch, mesmo mudada depois da preparação","ids":["ACE-R09"],"esperado":"passa","obtido":"passa"}
+{"suite":"unidade","teste":"ACE-R09 rodada 048: a preparação escolhe a atribuição válida quando convive com uma candidata futura ou fora do escopo; o batch revalida","ids":["ACE-R09"],"esperado":"passa","obtido":"passa"}
+{"resumo":{"testes":86,"passam":86,"falham":0}}
