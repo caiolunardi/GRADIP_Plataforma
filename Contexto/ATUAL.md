@@ -1,10 +1,10 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — P2 local auditado, correções pendentes (17/11/2026)
+## Banco — parecer favorável ao aceite do P2 local (17/11/2026)
 
-O PR #21 entregou as migrations do núcleo. A auditoria em `86f897c` reproduziu 80 de 80 testes e confirmou a aplicação das oito migrations em D1 local vazio. Os casos adicionais encontraram falhas de titularidade da chave de envio, exigência de perfil pelo catálogo, busca de atribuição válida e rejeição de identificação. O conferidor de FK também aprovou uma resposta sintética sem execução bem-sucedida. [Rodada 048](rodadas/2026-11-17-048-banco-p2-auditoria-mandato-08.md)
+A reauditoria do PR #21 em `f0af323` aprovou os cinco controles da rodada 048. As oito migrations aplicaram em D1 local vazio e a segunda execução ficou sem pendências. A suíte passou 86/86, a pasta 47/47 e o catálogo 5/5. [Rodada 050](rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
 
-**Próximo passo.** Corrigir o PR #21 e reexecutar os controles no D1 local. A decisão operacional sobre homologação segue após a reauditoria, pela D-040. O job `banco` da primeira CI falhou com zero passos executados. [PR #21](https://github.com/caiolunardi/GRADIP_Plataforma/pull/21) · [CI](https://github.com/caiolunardi/GRADIP_Plataforma/actions/runs/44108038275)
+**Próximo passo.** O responsável decide o aceite local e a autorização operacional para o D1 de homologação conforme D-040. A CI do PR tem zero etapas registradas e aguarda reexecução. [PR #21](https://github.com/caiolunardi/GRADIP_Plataforma/pull/21) · [CI](https://github.com/caiolunardi/GRADIP_Plataforma/actions/runs/44114352348/job/134148198188)
 
 A D-041 registra o aceite do P1, o recorte local do P2, as regras de cadastro aprovadas e a estratégia de capacidade. [Aceite D-041](DECISOES.md#d-041--aceite-do-p1-do-banco-e-preparação-local-do-p2-17112026)
 
