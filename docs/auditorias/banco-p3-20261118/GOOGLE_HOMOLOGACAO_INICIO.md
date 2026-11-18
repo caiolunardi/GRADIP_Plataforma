@@ -1,54 +1,52 @@
-# P3: início da configuração Google de homologação
+# P3: Google de homologação após a D-047
 
-**Estado:** migrations do P3 aplicadas pelo responsável no D1 de homologação, rodada 068. OAuth, Apps Script e recursos Google ainda não foram criados/confirmados nesta etapa.
+**Estado:** D1 de homologação com as 13 migrations do P3 (rodada 068). Projeto de login pessoal autorizado pelo responsável na D-047; criação, cliente OAuth e ensaios reais ainda não confirmados.
 
-O procedimento segue G-1 e G-2 do [roteiro auditado](https://github.com/caiolunardi/GRADIP_Plataforma/blob/2a904de5e6c2fe79e2bd1e6343dda56e241f8c39/docs/banco/ensaios/P3_HOMOLOGACAO.md). Quem cria e configura os recursos é o responsável, com a conta institucional, conforme D-040.
+## 1. Cliente do login: projeto pessoal
 
-## Acesso ao recurso pai — ocorrência da rodada 069
+Na conta pessoal do responsável, criar um projeto Google Cloud com **Sem organização**. Pode usar o nome **GRADIP - Homologacao** e manter o ID gerado pelo Google.
 
-O seletor da raiz institucional informou falta de `resourcemanager.projects.create`. O projeto ainda não foi criado/confirmado. Recurso pai é a organização ou uma pasta administrativa do Google Cloud, não uma pasta do Drive.
+Configurar **Google Auth Platform → Branding/Audience**:
 
-Primeiro procurar no seletor de projetos um projeto institucional de testes já existente que o responsável possa configurar. Um projeto adequado já disponível satisfaz G-1.
+- Aplicativo: GRADIP - Homologacao.
+- Público/tipo: **Externo**.
+- Estado inicial de publicação: **Teste**.
+- Suporte/contato: e-mails que o responsável acompanha e que estejam disponíveis nessa configuração.
+- Acesso solicitado: somente `openid`, `email` e `profile`, ou as formas equivalentes de informação básica do usuário. Esse cliente não solicita Drive/Gmail.
 
-Se for necessário criar outro, um administrador pode criá-lo e conceder os acessos de configuração, ou delegar **Project Creator** (`roles/resourcemanager.projectCreator`) em uma pasta institucional autorizada. A permissão deve existir no recurso pai escolhido. A falta de permissão na raiz não exclui a possibilidade de permissão numa pasta.
+Na próxima etapa, criar um cliente OAuth do tipo Aplicativo da Web e configurar as origens usadas no ensaio. O ID desse cliente irá para `GOOGLE_CLIENTES`, pelo canal privado de configuração do Worker.
 
-Texto sugerido para encaminhamento pelo próprio responsável:
+## 2. Restrição do portal
 
-> Solicito um projeto Google Cloud de homologação do GRADIP na organização institucional, com acesso para configurar OAuth, APIs e Apps Script. Alternativamente, solicito o papel Criador de projetos em uma pasta institucional autorizada para criar esse ambiente de testes.
+Externo é o público do cliente OAuth, não uma concessão de permissões no GRADIP. O Worker continua conferindo assinatura Google, `aud`, `iss`, `exp`, e-mail verificado e o `hd` institucional aceito. Depois, aplica as permissões e o escopo da plataforma.
 
-Nenhuma mensagem foi enviada pelo agente. As aprovações institucionais já dadas seguem válidas; o ponto pendente é a concessão técnica IAM ou a seleção de um projeto acessível. O roteiro não mudou para conta pessoal, projeto sem organização ou público Externo.
+A conta pessoal administra o projeto OAuth, mas não ganha acesso ao portal por ser dona desse projeto. Não incluir `gmail.com` em `DOMINIOS_PERMITIDOS` por causa desta decisão.
 
-Referências: [criação e recurso pai](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects), [criação em pastas](https://docs.cloud.google.com/resource-manager/docs/manage-projects-within-folder).
+A documentação Google prevê exceção à lista de usuários de teste para Sign in with Google/escopos básicos. Portanto, a lista não será usada como garantia de que apenas contas de teste conseguem obter tokens. O controle de acesso relevante permanece no Worker.
 
-## 1. Projeto de teste
+**H-04 atualizado:** obter um token de conta pessoal/externa e confirmar `DOMINIO_NAO_PERMITIDO` no Worker. A condição antiga de recusa antecipada no Google por cliente Interno não se aplica ao novo cliente Externo. Os demais testes de token/cliente/domínio permanecem necessários. A política do Workspace institucional continua podendo afetar a autorização de um cliente Externo; o ensaio com conta real confirmará o comportamento.
 
-No [Console do Google Cloud](https://console.cloud.google.com/projectcreate), com a conta institucional:
+## 3. Adaptador e arquivos: conta institucional
 
-- Nome sugerido do projeto: **GRADIP - Homologacao**.
-- Local/organização: a organização institucional da USP disponível para essa conta.
-- ID do projeto: pode manter o valor gerado pelo Google.
-- Concluir a criação e selecionar o novo projeto.
+O Apps Script, sua conta de execução, pastas Drive, planilha das âncoras e e-mails de teste continuam institucionais. A D-047 não autoriza colocá-los na conta pessoal.
 
-O projeto será o contexto de configuração do login e do Apps Script de teste. Os IDs reais ficam nos serviços/configurações privadas, não no Git.
+O plano original de um projeto padrão configurado manualmente na organização não é uma dependência do cliente pessoal de login. Para o adaptador, será avaliado o projeto automático do Apps Script institucional no ensaio: o Google documenta criação automática desse projeto e habilitação automática da API correspondente ao adicionar um serviço avançado. O manifesto auditado já inclui Drive v3, `openid` e `userinfo.email`.
 
-## 2. Consentimento OAuth
+Isso é uma alternativa operacional a validar, não um resultado real já obtido. Será necessário executar `diagnosticoIdentidade`, medir o `aud` efetivo, conferir emissor/e-mail verificado e configurar `ADAPTADOR_AUDIENCIAS`. O público do adaptador deve continuar diferente do público do login; o código recusa sobreposição. Os escopos amplos de Drive/Gmail pertencem ao adaptador institucional, não ao cliente pessoal de login.
 
-Com o projeto selecionado, abrir **Google Auth Platform → Branding** e iniciar a configuração do consentimento:
+## 4. Continuidade
 
-- Nome do aplicativo: **GRADIP - Homologacao**.
-- E-mail de suporte e contato: os endereços institucionais que o responsável acompanha.
-- Público/tipo de usuário: **Interno**, conforme o contrato de homologação.
-- Concluir o cadastro apresentado pelo Google.
+O responsável cria/configura os recursos (D-040). Projeto e cliente pessoal, adaptador institucional, recursos Google, cinco segredos, publicação isolada e testes reais seguem pendentes até evidências. Nenhum dado institucional, identificador ou segredo real entra no Git.
 
-A criação do cliente OAuth, suas origens autorizadas e os escopos do adaptador serão orientados na etapa seguinte, com o projeto selecionado. A existência e a configuração desses recursos só serão registradas após o retorno do responsável.
-
-## Continuidade
-
-G-3 a G-10: cliente OAuth do login, Apps Script de teste associado ao projeto padrão, conta de execução, pastas Drive, planilha de âncoras, destinos/contas de teste e modelo Docs. O público OAuth real do adaptador precisa ser medido por `diagnosticoIdentidade` e ser diferente do público do login, como exige o código auditado.
-
-Depois entram os cinco segredos do Worker pelo canal de configuração, a publicação isolada e os cenários reais. Nenhum desses passos foi executado pelo auditor nem é declarado concluído pela aplicação das migrations.
+Histórico: a rodada 069 registrou ausência de `resourcemanager.projects.create` na raiz institucional. A D-047 muda o caminho do cliente de login; não é uma concessão de IAM nessa organização.
 
 Referências oficiais consultadas em 18/11/2026:
 
-- [Criar um projeto Google Cloud](https://developers.google.com/workspace/guides/create-project?hl=pt-BR).
-- [Configurar consentimento OAuth](https://developers.google.com/workspace/guides/configure-oauth-consent).
+- [Público OAuth e exceção dos escopos básicos](https://support.google.com/cloud/answer/15549945).
+- [Verificar ID token e domínio hospedado](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
+- [Consentimento OAuth](https://developers.google.com/workspace/guides/configure-oauth-consent).
+- [Projetos do Apps Script](https://developers.google.com/apps-script/guides/cloud-platform-projects).
+- [Serviços avançados e habilitação automática](https://developers.google.com/apps-script/guides/services/advanced).
+- [getIdentityToken e escopo openid](https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()).
+
+O roteiro original do PR #22 permanece como referência técnica; a D-047 e este guia atualizam G-1/G-2 do login e a expectativa H-04. O uso do projeto automático para o adaptador ainda depende da prova real.

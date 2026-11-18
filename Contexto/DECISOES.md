@@ -247,3 +247,15 @@ O responsável declarou: “Concordo com suas recomendações de tempo de sessõ
 O registro de uso não prolonga esses prazos. A aprovação mantém as verificações de sessão e autorização no instante da decisão do banco. Os valores já constam como parâmetros no código auditado do PR #22 em `2a904de5e6c2fe79e2bd1e6343dda56e241f8c39`; esta rodada registra a decisão, sem alterar código, banco ou publicação.
 
 A declaração aprova os tempos de sessão por público. A atualização de último uso a cada 5 minutos, o bilhete de 10 minutos e a transferência de 120 segundos continuam como propostas próprias, ainda sem aprovação registrada. A homologação real segue a D-040 e o roteiro do P3. [Rodada 062](rodadas/2026-11-18-062-banco-p3-prazos-sessao-aprovados.md)
+
+## D-047 — Projeto pessoal para o cliente de login da homologação (18/11/2026)
+
+O responsável declarou: “como isso é só pra login, vou criar da minha conta pessoal mesmo”. A instrução autoriza usar um projeto Google Cloud sob sua conta pessoal **para o cliente OAuth do login no ambiente de homologação**, após a falta de permissão de criação na raiz institucional observada na rodada 069.
+
+No projeto sem organização, o público OAuth do login será **Externo**, inicialmente em **Teste**, com apenas os escopos básicos de identidade `openid`, `email` e `profile` (ou equivalentes `userinfo.email`/`userinfo.profile`). O dono do projeto OAuth não define quem tem autorização no portal. O Worker continua verificando assinatura, emissor, público, expiração, e-mail verificado e o domínio hospedado `hd`, além das permissões do GRADIP. Não há autorização para acrescentar `gmail.com` aos domínios permitidos.
+
+A lista de usuários de teste não será tratada como barreira de acesso: o Google documenta exceção para Sign in with Google/escopos básicos, que pode dispensar essa lista. O cenário H-04 passa a exigir a recusa da conta externa no Worker (`DOMINIO_NAO_PERMITIDO`), em vez de pressupor a recusa prévia por um cliente Interno.
+
+A decisão não transfere D1, Drive, Gmail, planilha de âncoras ou execução do adaptador à conta pessoal. O adaptador permanece institucional, com seu público próprio em `ADAPTADOR_AUDIENCIAS`, diferente de `GOOGLE_CLIENTES`. O projeto padrão automático do Apps Script institucional será avaliado como alternativa operacional para o ensaio do adaptador, com confirmação real por `diagnosticoIdentidade`; não está declarado homologado.
+
+Nenhum projeto/cliente foi confirmado como criado nesta declaração. Não houve configuração de segredo, alteração de código ou publicação. A titularidade definitiva de produção não foi decidida por esta rodada. D-040, D-042 e D-046 permanecem válidas. [Rodada 070](rodadas/2026-11-18-070-banco-p3-login-projeto-pessoal.md)

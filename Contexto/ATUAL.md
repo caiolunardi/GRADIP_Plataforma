@@ -1,5 +1,15 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Login da homologação usará projeto pessoal (18/11/2026)
+
+O responsável autorizou criar o projeto do cliente de login em sua conta pessoal, conforme D-047, após a recusa IAM na raiz institucional. O cliente será Externo, inicialmente em Teste, com escopos básicos de identidade. A conta dona do projeto não ganha acesso ao portal; domínio `hd`, token e permissões continuam conferidos no Worker.
+
+Drive, Gmail, âncoras e execução do adaptador permanecem institucionais, com público OAuth separado. O projeto automático do Apps Script é uma alternativa operacional a avaliar no ensaio, não um resultado homologado. H-04 passa a exigir recusa da conta externa no Worker, sem pressupor bloqueio prévio pelo Google.
+
+Projeto/cliente ainda não confirmados; D1 segue com 13 migrations e catálogo 5/5. Nenhum código ou recurso foi alterado pelo auditor.
+
+[Rodada 070](rodadas/2026-11-18-070-banco-p3-login-projeto-pessoal.md) · [D-047](DECISOES.md#d-047--projeto-pessoal-para-o-cliente-de-login-da-homologação-18112026) · [Guia Google atualizado](../docs/auditorias/banco-p3-20261118/GOOGLE_HOMOLOGACAO_INICIO.md)
+
 ## Banco — G-1 pendente de acesso a projeto Google (18/11/2026)
 
 O responsável encontrou ausência de `resourcemanager.projects.create` na raiz institucional ao escolher o recurso pai do projeto. O projeto Google e o consentimento Interno ainda não foram confirmados. É uma permissão técnica IAM, sem reabertura das aprovações institucionais já dadas.
