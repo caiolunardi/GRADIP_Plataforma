@@ -1,6 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — P3 auditado, correções locais pendentes (17/11/2026)
+## Banco — Reauditoria do P3, mandato 10 (17/11/2026)
+
+O PR [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), HEAD `1e9b1ff` (código `28ba8ca`), foi reauditado. **P3-B-02, P3-B-03 e P3-B-04 encerrados no recorte local.** A retomada da P3-B-01 foi corrigida; resta conferir todos os marcadores obrigatórios do modelo antes de PRONTO, inclusive os ausentes no payload. O preflight da P3-NB-02 ainda aceita resposta de erro/incompleta ou com tipo inválido. O P3 continua pendente desses ajustes para aceite/homologação. A rodada seguinte é o mandato 11, limitado a esses pontos e à serialização de uma fixture Windows.
+
+**Resultado efetivo Windows:** 149 testes, 148 passam e 1 falha de portabilidade na fixture I-3, 70 casos; 21 testes novos passam. O controle externo corrigindo só o escape do caminho passou 1/1. Migrations 72/72; catálogo 5/5 tanto no D1 vazio como na expansão do P2 povoado. Checkout integral do HEAD original, árvore limpa; execução por transcrição Node do roteiro Bash. O 149/149 Linux é o resultado do autor, não desta máquina.
+
+P2 e aprovações DP-02/09/10/21 preservados. Prazos 480/720 min, último uso 5 min, bilhete 10 min e transferência 120 s ainda propostos. Apenas dados fictícios, D1 local e Google simulado; sem merge, deploy, Google real ou operação em D1 remoto.
+
+[Rodada 059](rodadas/2026-11-17-059-banco-p3-reauditoria-mandato-10.md) · [Reauditoria](../docs/auditorias/banco-p3-20261117/REAUDITORIA_MANDATO_10.md) · [Reexecução](../docs/auditorias/banco-p3-20261117/REEXECUCAO_MANDATO_10.md) · [Mandato 11](../docs/auditorias/banco-p3-20261117/MANDATO_11.md)
+
+## Histórico do banco — primeira auditoria do P3 (rodada 057, 17/11/2026)
 
 A auditoria independente do PR [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), HEAD `61707c9`, reexecutou o roteiro no HEAD original com árvore limpa: **128/128 testes, 46 casos, migrations 67/67 e catálogo 5/5**. A árvore integral foi conferida pelo hash Git. Quatro provas adicionais reproduziram falhas na retomada de Google Docs, na recuperação do envio por bilhete, na cobertura da reconciliação acima de 100 registros e na preservação de CCO no Gmail. O **P3 local precisa de correções antes do aceite e da homologação**. Os serviços Google foram simulados; só houve D1 local e dados fictícios.
 

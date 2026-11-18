@@ -1,12 +1,24 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Auditoria do P3 e mandato 10 (17/11/2026)
+## Banco — Resíduos do P3 após mandato 10 (17/11/2026)
+
+- [x] Reauditoria do PR #22 em `1e9b1ff`, código `28ba8ca`. [Rodada 059](rodadas/2026-11-17-059-banco-p3-reauditoria-mandato-10.md)
+- [x] Encerrados localmente P3-B-02 (retomada do bilhete), P3-B-03 (rodízio) e P3-B-04 (CCO); P3-NB-01 e P3-NB-03 respondidos na preparação local.
+- [x] Reexecução Windows com 149 testes: 148 passam, 1 falha da fixture I-3; 70 casos, migrations 72/72 e ambos os catálogos 5/5. Controle externo da fixture corrigida: 1/1. Os 21 testes novos passaram.
+- [ ] Resíduo P3-B-01: conferir marcador obrigatório do modelo ausente no payload antes de PRONTO. [Mandato 11](../docs/auditorias/banco-p3-20261117/MANDATO_11.md)
+- [ ] Resíduo P3-NB-02: preflight recusar envelope de erro, linha incompleta, tipo inválido e contagem incoerente antes de liberar os passos remotos.
+- [ ] P3-NB-04: corrigir a serialização JSON do caminho na fixture I-3 para rodar no Windows sem enfraquecer o teste.
+- [ ] Reauditoria final dos ajustes e decisão de aceite do P3 local.
+- [ ] Decidir prazos propostos (equipe 480 min, aluno 720 min, último uso 5 min, bilhete 10 min, transferência 120 s); aprovações anteriores da D-045 preservadas.
+- [ ] Homologação com Google real e D1 remoto pelo responsável, D-040, após resolver os pontos que afetam o roteiro. Nada remoto foi executado nesta rodada.
+
+## Histórico do banco — auditoria do mandato 09 (rodada 057, 17/11/2026)
 
 - [x] Claude entregou o mandato 09 no PR #22, `61707c9`, em rascunho. [Rodada 056 do autor](https://github.com/caiolunardi/GRADIP_Plataforma/blob/61707c90f80066e8ff658eb9d600057336ba9508/Contexto/rodadas/2026-11-17-056-banco-p3-local-mandato-09.md)
 - [x] Reexecução independente no HEAD original, árvore limpa: 128/128 testes, migrations 67/67, catálogo 5/5, 46 casos. [Rodada 057](rodadas/2026-11-17-057-banco-p3-auditoria-mandato-09.md)
 - [x] Provas fictícias reproduziram os quatro bloqueantes P3-B-01 a P3-B-04. [Parecer](../docs/auditorias/banco-p3-20261117/PARECER.md)
-- [ ] Corrigir retomada do documento, recuperação do bilhete, cobertura da reconciliação e preservação de CCO; responder P3-NB-01 a P3-NB-03. [Mandato 10](../docs/auditorias/banco-p3-20261117/MANDATO_10.md)
-- [ ] Reauditoria das correções antes do aceite do P3 local.
+- [x] Mandato 10 entregue no PR #22; correções e resíduos reavaliados na rodada 059 acima.
+- [x] Reauditoria do mandato 10 executada; seguem os resíduos no bloco vigente da rodada 059.
 - [ ] Decidir prazos propostos: equipe 8 h, aluno 12 h, último uso a cada 5 min e bilhete 10 min com recuperação corrigida. Recomendações do auditor são favoráveis; aprovação do responsável ainda não registrada.
 - [ ] Preparar endpoint/cliente de ensaio, Google de teste e segredos para a homologação conforme D-040, após resolver os achados que afetam esses passos.
 
