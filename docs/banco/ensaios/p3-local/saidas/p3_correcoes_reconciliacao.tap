@@ -1,0 +1,17 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: P3-B-03: rodízio persistido: 101 documentos e 3 pastas com datas empatadas, página não concluída repetida, inclusões no meio do ciclo, fim e reinício do ciclo; a divergência do item 101 aparece
+ok 1 - P3-B-03: rodízio persistido: 101 documentos e 3 pastas com datas empatadas, página não concluída repetida, inclusões no meio do ciclo, fim e reinício do ciclo; a divergência do item 101 aparece
+  ---
+  duration_ms: 2680.740141
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3926.716381

@@ -1,0 +1,277 @@
+TAP version 13
+# Subtest: P3-B-01: falha logo depois da cópia (abertura do documento): a retomada completa a mesma cópia e só então devolve SUCESSO
+not ok 1 - P3-B-01: falha logo depois da cópia (abertura do documento): a retomada completa a mesma cópia e só então devolve SUCESSO
+  ---
+  duration_ms: 5.316872
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:23:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        1,
+        1,
+    +   'Declaramos que {{NOME}} cursa {{CURSO}} desde {{ANO}}.',
+    +   undefined,
+    -   'Declaramos que Pessoa Ficticia cursa Curso Ficticio desde 2027 ($1 e \\ literais).',
+    -   'PRONTO',
+        'arquivo-ficticio-000001'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 1
+    1: 1
+    2: 'Declaramos que Pessoa Ficticia cursa Curso Ficticio desde 2027 ($1 e \\ literais).'
+    3: 'PRONTO'
+    4: 'arquivo-ficticio-000001'
+  actual:
+    0: 1
+    1: 1
+    2: 'Declaramos que {{NOME}} cursa {{CURSO}} desde {{ANO}}.'
+    4: 'arquivo-ficticio-000001'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:34:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: P3-B-01: falha depois de parte das substituições: a retomada completa a mesma cópia e só então devolve SUCESSO
+not ok 2 - P3-B-01: falha depois de parte das substituições: a retomada completa a mesma cópia e só então devolve SUCESSO
+  ---
+  duration_ms: 1.788291
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:23:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        1,
+        1,
+    +   'Declaramos que Pessoa Ficticia cursa {{CURSO}} desde {{ANO}}.',
+    +   undefined,
+    -   'Declaramos que Pessoa Ficticia cursa Curso Ficticio desde 2027 ($1 e \\ literais).',
+    -   'PRONTO',
+        'arquivo-ficticio-000001'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 1
+    1: 1
+    2: 'Declaramos que Pessoa Ficticia cursa Curso Ficticio desde 2027 ($1 e \\ literais).'
+    3: 'PRONTO'
+    4: 'arquivo-ficticio-000001'
+  actual:
+    0: 1
+    1: 1
+    2: 'Declaramos que Pessoa Ficticia cursa {{CURSO}} desde {{ANO}}.'
+    4: 'arquivo-ficticio-000001'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:34:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: P3-B-01: falha depois de preencher, ao marcar PRONTO: a retomada completa a mesma cópia e só então devolve SUCESSO
+not ok 3 - P3-B-01: falha depois de preencher, ao marcar PRONTO: a retomada completa a mesma cópia e só então devolve SUCESSO
+  ---
+  duration_ms: 2.081878
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:23:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'SUCESSO'
+    - 'FALHA_REPROCESSAVEL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FALHA_REPROCESSAVEL'
+  actual: 'SUCESSO'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:28:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-B-01: finalizado e com a resposta ao Worker perdida, a repetição devolve o mesmo documento sem copiar, abrir nem preencher de novo
+not ok 4 - P3-B-01: finalizado e com a resposta ao Worker perdida, a repetição devolve o mesmo documento sem copiar, abrir nem preencher de novo
+  ---
+  duration_ms: 1.117249
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:39:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Declaramos que Pessoa Ficticia cursa Curso Ficticio desde 2027 ($1 e  literais).'
+    - 'Declaramos que Pessoa Ficticia cursa Curso Ficticio desde 2027 ($1 e \\ literais).'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Declaramos que Pessoa Ficticia cursa Curso Ficticio desde 2027 ($1 e \\ literais).'
+  actual: 'Declaramos que Pessoa Ficticia cursa Curso Ficticio desde 2027 ($1 e  literais).'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:48:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-B-04: a fachada real passa PARA no primeiro argumento e CC e CCO nas opções cc e bcc; o CCO não aparece nos campos visíveis
+not ok 5 - P3-B-04: a fachada real passa PARA no primeiro argumento e CC e CCO nas opções cc e bcc; o CCO não aparece nos campos visíveis
+  ---
+  duration_ms: 1.592978
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:53:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'visivel@exemplo.invalid,copia@exemplo.invalid,oculto@exemplo.invalid',
+    +   undefined,
+    +   undefined
+    -   'visivel@exemplo.invalid',
+    -   'copia@exemplo.invalid',
+    -   'oculto@exemplo.invalid'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'visivel@exemplo.invalid'
+    1: 'copia@exemplo.invalid'
+    2: 'oculto@exemplo.invalid'
+  actual:
+    0: 'visivel@exemplo.invalid,copia@exemplo.invalid,oculto@exemplo.invalid'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:61:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-B-04: CC ou CCO fora da lista de teste, mensagem sem PARA e papel desconhecido são recusados antes de qualquer envio; o envio incerto não se repete
+not ok 6 - P3-B-04: CC ou CCO fora da lista de teste, mensagem sem PARA e papel desconhecido são recusados antes de qualquer envio; o envio incerto não se repete
+  ---
+  duration_ms: 1.192326
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:69:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'codigo')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:81:43)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-NB-01: formato pelos primeiros bytes com Buffer (sem sinal) e com Byte[] do Apps Script (com sinal); PNG exige a assinatura inteira
+not ok 7 - P3-NB-01: formato pelos primeiros bytes com Buffer (sem sinal) e com Byte[] do Apps Script (com sinal); PNG exige a assinatura inteira
+  ---
+  duration_ms: 1.524321
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:94:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        [
+          'PDF',
+          'PDF',
+          'PDF'
+    ...
+          'PNG',
+    +     null
+    -     'PNG'
+        ],
+        [
+          'JPEG',
+          'JPEG',
+    +     null
+    -     'JPEG'
+        ]
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'PDF'
+      1: 'PDF'
+      2: 'PDF'
+    1:
+      0: 'PNG'
+      1: 'PNG'
+      2: 'PNG'
+    2:
+      0: 'JPEG'
+      1: 'JPEG'
+      2: 'JPEG'
+  actual:
+    0:
+      0: 'PDF'
+      1: 'PDF'
+      2: 'PDF'
+    1:
+      0: 'PNG'
+      1: 'PNG'
+      2: ~
+    2:
+      0: 'JPEG'
+      1: 'JPEG'
+      2: ~
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_adaptador.test.mjs:102:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 0
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91.286374

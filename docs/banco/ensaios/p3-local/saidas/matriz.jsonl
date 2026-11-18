@@ -21,7 +21,7 @@
 {"suite":"p3_adaptador","teste":"adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA é INCERTO e não reenvia; só com reenvio_autorizado; destino fora da lista de teste não sai","ids":["INT-R05"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_adaptador","teste":"adaptador: âncora com outro hash no mesmo seq é ANCORA_DIVERGENTE (nunca sobrescreve); a conferência devolve ausente, lixeira e fora do lugar; erro de cota volta à fila","ids":[],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_adaptador","teste":"adaptador de ponta a ponta com o Worker: um ciclo conclui pasta, envio, e-mail e âncora; a conclusão perdida é retomada sem duplicar no Google; o e-mail perdido fica ENVIO_INCERTO","ids":[],"esperado":"passa","obtido":"passa"}
-{"suite":"p3_adaptador","teste":"DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o bilhete vale uma vez","ids":["DP-08"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_adaptador","teste":"DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o efeito vale uma vez","ids":["DP-08"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_auditoria","teste":"DP-09 aud-selo/1: a rotina sela cada evento em ordem, a corrente refeita fora do Worker confere, e sem evento novo a rotina não faz nada","ids":["DP-09"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_auditoria","teste":"DP-09: duas rodadas de selo ao mesmo tempo gravam uma corrente só (SELO_CONCORRENTE na outra)","ids":["DP-09"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_auditoria","teste":"DP-09 âncora: a rotina diária cria uma âncora e a tarefa de exportação; repetir no mesmo seq não cria outra; a conferência acusa evento alterado depois do selo","ids":["DP-09"],"esperado":"passa","obtido":"passa"}
@@ -38,6 +38,25 @@
 {"suite":"p3_autorizacao","teste":"DP-02: a conta de setor lê só as pessoas com vínculo ativo na unidade (ficha e busca)","ids":["DP-02"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_autorizacao","teste":"C12 pela API: a atribuição revogada entre a checagem prévia e o batch é NEGADA no batch (ATRIBUICAO_REVOGADA); só o evento entra","ids":["C12"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_autorizacao","teste":"C13 pela API: a atribuição termina às 12:00:00 e a sessão às 12:00:00; checagem prévia às 11:59:59 (Worker) e decisão às 12:00:01 (banco): NEGADO no batch","ids":["C13"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_adaptador","teste":"P3-B-01: falha logo depois da cópia (abertura do documento): a retomada completa a mesma cópia e só então devolve SUCESSO","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_adaptador","teste":"P3-B-01: falha depois de parte das substituições: a retomada completa a mesma cópia e só então devolve SUCESSO","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_adaptador","teste":"P3-B-01: falha depois de preencher, ao marcar PRONTO: a retomada completa a mesma cópia e só então devolve SUCESSO","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_adaptador","teste":"P3-B-01: finalizado e com a resposta ao Worker perdida, a repetição devolve o mesmo documento sem copiar, abrir nem preencher de novo","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_adaptador","teste":"P3-B-04: a fachada real passa PARA no primeiro argumento e CC e CCO nas opções cc e bcc; o CCO não aparece nos campos visíveis","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_adaptador","teste":"P3-B-04: CC ou CCO fora da lista de teste, mensagem sem PARA e papel desconhecido são recusados antes de qualquer envio; o envio incerto não se repete","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_adaptador","teste":"P3-NB-01: formato pelos primeiros bytes com Buffer (sem sinal) e com Byte[] do Apps Script (com sinal); PNG exige a assinatura inteira","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_bilhete","teste":"P3-B-02: resposta do USAR perdida; a repetição enquanto a transferência vale ouve TRANSFERENCIA_EM_CURSO e, depois dela, retoma e conclui com um arquivo","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_bilhete","teste":"P3-B-02: falha do Drive antes de criar e criação com a resposta perdida; a retomada acha o arquivo pela propriedade gradipDocumento e não cria outro","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_bilhete","teste":"P3-B-02: conclusão com a resposta perdida e repetição depois do sucesso; a repetição só confirma; CONCLUIR repetido é idempotente e com outro arquivo é recusado","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_bilhete","teste":"P3-B-02: duas chamadas ao mesmo tempo com o mesmo bilhete: uma conclui, a outra ouve TRANSFERENCIA_EM_CURSO; um arquivo","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_bilhete","teste":"P3-B-02: prazo vencido sem conclusão: BILHETE_VENCIDO, conclusão atrasada recusada, a rotina leva o documento a FALHA_TRANSFERENCIA e a reconciliação lista o arquivo órfão","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_bilhete","teste":"P3-B-02: negativos: conteúdo divergente (com e sem arquivo certo já no Drive), transferência de outro documento, limite de tentativas; o bilhete não fica no banco","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_bilhete","teste":"P3-B-02: limite de tentativas por bilhete: a sexta apresentação depois de cinco transferências vencidas é recusada","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_correcoes_reconciliacao","teste":"P3-B-03: rodízio persistido: 101 documentos e 3 pastas com datas empatadas, página não concluída repetida, inclusões no meio do ciclo, fim e reinício do ciclo; a divergência do item 101 aparece","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_ensaio_homologacao","teste":"P3-NB-03: configuração de homologação gerada fora do Git com o alvo da prova e o endereço escolhido; recusas; o deploy --dry-run local aceita","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_ensaio_homologacao","teste":"P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabeçalhos de página, sem token no relatório","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_ensaio_homologacao","teste":"P3-NB-03: o mesmo público no login dos portais e no adaptador é erro de configuração; as duas entradas falham fechadas","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_ensaio_homologacao","teste":"P3-NB-03: a página de login do ensaio não traz ID de cliente nem envia o token a lugar nenhum","ids":["P3"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_fila","teste":"INTEGRACOES §2: o adaptador entra com o token da conta de execução; outro público, outra conta, cliente sem conta configurada ou sem o cabeçalho são recusados","ids":["INTEGRACOES"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_fila","teste":"I-4 e todos os tipos: cada tipo é reservado com identificador da tentativa, concluído com o efeito no módulo dono, e a conclusão repetida produz um efeito só","ids":["I-4"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_fila","teste":"I-4 disputa de reservas: dois ciclos ao mesmo tempo reservam cada tarefa uma vez; a candidata já reservada não volta ao segundo","ids":["I-4"],"esperado":"passa","obtido":"passa"}
@@ -57,6 +76,8 @@
 {"suite":"p3_login","teste":"ACE-R02: o último uso é gravado no máximo a cada 5 min, com a hora do Worker, e não prolonga a sessão","ids":["ACE-R02"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_login","teste":"ACE-R06: revogar a atribuição encerra a sessão aberta (REVOGACAO), e a próxima operação dela é negada e registrada","ids":["ACE-R06"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_login","teste":"prazos de sessão: parâmetros do ambiente, com os valores propostos quando faltam ou saem dos limites","ids":[],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_transicao_0042","teste":"P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0045 se aplicam","ids":["P3","P2"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_transicao_0042","teste":"P3-NB-02: avaliação do preflight (unidade)","ids":["P3"],"esperado":"passa","obtido":"passa"}
 {"suite":"regras","teste":"INS-R02: janela inclusiva nas duas pontas, no instante da decisão","ids":["INS-R02"],"esperado":"passa","obtido":"passa"}
 {"suite":"regras","teste":"INS-R04: serviço CONTINUO aberto enquanto ativo; SAZONAL só dentro de uma janela; inativo fecha","ids":["INS-R04"],"esperado":"passa","obtido":"passa"}
 {"suite":"regras","teste":"INS-R06: o envio acha a janela pelo serviço do módulo do tipo; sem serviço do módulo, o tipo não recebe","ids":["INS-R06"],"esperado":"passa","obtido":"passa"}
@@ -141,6 +162,27 @@
 {"caso":{"suite":"autorizacao","caso":"DP-02 escopo da unidade na ficha","operacao":"PES.PESSOA.ABRIR","esperado":"FORA_DO_ESCOPO","obtido":"FORA_DO_ESCOPO","http":403,"evento":"FORA_DO_ESCOPO","gravou_negocio":false}}
 {"caso":{"suite":"autorizacao","caso":"C12 revogação entre checagem prévia e batch (API)","operacao":"PES.PESSOA.SALVAR","esperado":"ATRIBUICAO_REVOGADA","obtido":"ATRIBUICAO_REVOGADA","http":403,"evento":"ATRIBUICAO_REVOGADA","gravou_negocio":false}}
 {"caso":{"suite":"autorizacao","caso":"C13 vencimento entre checagem prévia (Worker) e batch (banco), API","operacao":"PES.PESSOA.SALVAR","esperado":"ATRIBUICAO_FORA_DA_VIGENCIA e SESSAO_INVALIDA","obtido":"ATRIBUICAO_FORA_DA_VIGENCIA e SESSAO_INVALIDA","http":403,"evento":"ATRIBUICAO_FORA_DA_VIGENCIA","gravou_negocio":false}}
+{"caso":{"suite":"correcoes","caso":"P3-B-01 falha logo depois da cópia (abertura do documento)","esperado":"FALHA_REPROCESSAVEL, depois SUCESSO com o documento preenchido e uma cópia","obtido":"FALHA_REPROCESSAVEL, SUCESSO, 1 cópia, PRONTO"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-01 falha depois de parte das substituições","esperado":"FALHA_REPROCESSAVEL, depois SUCESSO com o documento preenchido e uma cópia","obtido":"FALHA_REPROCESSAVEL, SUCESSO, 1 cópia, PRONTO"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-01 falha depois de preencher, ao marcar PRONTO","esperado":"FALHA_REPROCESSAVEL, depois SUCESSO com o documento preenchido e uma cópia","obtido":"FALHA_REPROCESSAVEL, SUCESSO, 1 cópia, PRONTO"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-01 repetição depois da conclusão íntegra","esperado":"SUCESSO reaproveitado, nenhuma cópia nova","obtido":"SUCESSO, 1 cópia"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-04 papéis no Gmail","esperado":"para=PARA, cc=CC, bcc=CCO","obtido":"para=visivel@exemplo.invalid, cc=copia@exemplo.invalid, bcc=oculto@exemplo.invalid"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-04 CCO fora da lista","esperado":"DESTINO_NAO_PERMITIDO, nada enviado","obtido":"DESTINO_NAO_PERMITIDO, 0 rascunhos"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-04 CC fora da lista","esperado":"DESTINO_NAO_PERMITIDO, nada enviado","obtido":"DESTINO_NAO_PERMITIDO, 0 rascunhos"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-04 sem PARA","esperado":"SEM_DESTINATARIO_PARA, nada enviado","obtido":"SEM_DESTINATARIO_PARA, 0 rascunhos"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-04 papel desconhecido","esperado":"PAPEL_NAO_SUPORTADO, nada enviado","obtido":"PAPEL_NAO_SUPORTADO, 0 rascunhos"}}
+{"caso":{"suite":"correcoes","caso":"P3-NB-01 bytes com e sem sinal","esperado":"PDF, PNG e JPEG nas duas representações; inválidos recusados","obtido":"[[\"PDF\",\"PDF\",\"PDF\"],[\"PNG\",\"PNG\",\"PNG\"],[\"JPEG\",\"JPEG\",\"JPEG\"]]"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-02 resposta do USAR perdida","esperado":"FALHA_TEMPORARIA, TRANSFERENCIA_EM_CURSO, depois ok com 1 arquivo","obtido":"ok, 1 arquivo, NO_DRIVE"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-02 falha antes de criar / criação com resposta perdida","esperado":"1 arquivo por documento, NO_DRIVE","obtido":"1 e 1 arquivo"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-02 conclusão com resposta perdida e repetição depois do sucesso","esperado":"ja_concluido sem nova criação; repetição com outro arquivo CONCLUSAO_DIVERGENTE","obtido":"ja_concluido, CONCLUSAO_DIVERGENTE"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-02 duas chamadas simultâneas","esperado":"uma ok, uma TRANSFERENCIA_EM_CURSO, 1 arquivo","obtido":"TRANSFERENCIA_EM_CURSO, ok, 1 arquivo"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-02 prazo vencido","esperado":"BILHETE_VENCIDO, TRANSFERENCIA_VENCIDA, FALHA_TRANSFERENCIA, divergência TRANSFERENCIA_NAO_CONCLUIDA","obtido":"TRANSFERENCIA_VENCIDA, FALHA_TRANSFERENCIA, TRANSFERENCIA_NAO_CONCLUIDA"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-02 negativos","esperado":"CONTEUDO_DIVERGENTE (sem e com arquivo certo), TRANSFERENCIA_DIVERGENTE, bilhete fora do banco","obtido":"CONTEUDO_DIVERGENTE, CONTEUDO_DIVERGENTE com NO_DRIVE, TRANSFERENCIA_DIVERGENTE"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-02 limite de tentativas","esperado":"BILHETE_TENTATIVAS_ESGOTADAS na sexta","obtido":"BILHETE_TENTATIVAS_ESGOTADAS"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-03 rodízio da reconciliação","esperado":"páginas de até 100, repetição sem conclusão, item 101 conferido no dia seguinte (ARQUIVO_AUSENTE), ciclo 2 recomeça","obtido":"dia 1: 100, dia 2: repetida, dia 3: 5 itens e ARQUIVO_AUSENTE, PASTA_FORA_DO_LUGAR, dia 4: ciclo 2"}}
+{"caso":{"suite":"ensaio","caso":"P3-NB-03 configuração gerada e deploy --dry-run","esperado":"WORKER_URL definido, alvo da prova, dry-run aceito, 5 recusas","obtido":"https://gradip-banco-homologacao.conta-ficticia.workers.dev, dry-run 0"}}
+{"caso":{"suite":"ensaio","caso":"P3-NB-03 cliente de ensaio com as receitas","esperado":"todos os passos com o resultado esperado; sem token no relatório","obtido":"9/9 e 3/3"}}
+{"caso":{"suite":"ensaio","caso":"P3-NB-03 públicos iguais no login e no adaptador","esperado":"500 CONFIGURACAO_INVALIDA nas duas entradas","obtido":"500 e 500"}}
 {"caso":{"suite":"fila","caso":"idempotência DRIVE.PASTA.CRIAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}}
 {"caso":{"suite":"fila","caso":"idempotência DRIVE.ARQUIVO.ENVIAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}}
 {"caso":{"suite":"fila","caso":"idempotência DRIVE.ARQUIVO.MOVER","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}}
@@ -153,7 +195,7 @@
 {"caso":{"suite":"fila","caso":"conclusão depois do prazo","esperado":"RESERVA_VENCIDA","obtido":"RESERVA_VENCIDA"}}
 {"caso":{"suite":"fila","caso":"retomada com nova reserva","esperado":"SUCESSO","obtido":"SUCESSO"}}
 {"caso":{"suite":"fila","caso":"ENVIO_INCERTO sem reenvio automático; reprocessamento só confirmado","esperado":"REENVIO_NAO_CONFIRMADO, depois SUCESSO","obtido":"REENVIO_NAO_CONFIRMADO, depois SUCESSO"}}
-{"caso":{"suite":"fila","caso":"DP-08 c bilhete reusado","esperado":"BILHETE_USADO","obtido":"BILHETE_USADO"}}
+{"caso":{"suite":"fila","caso":"DP-08 c bilhete apresentado durante a transferência","esperado":"TRANSFERENCIA_EM_CURSO","obtido":"TRANSFERENCIA_EM_CURSO"}}
 {"caso":{"suite":"fila","caso":"DP-08 c SHA-256 diferente","esperado":"FALHA_TRANSFERENCIA","obtido":"FALHA_TRANSFERENCIA"}}
 {"caso":{"suite":"fila","caso":"DP-08 c bilhete vencido","esperado":"BILHETE_VENCIDO","obtido":"BILHETE_VENCIDO"}}
 {"caso":{"suite":"login","caso":"token {\"aud\":\"cliente-de-outro-sistema.apps.googleusercontent.invalid\"}","esperado":"CLIENTE_INCORRETO","obtido":"CLIENTE_INCORRETO","http":401,"conta_ou_sessao_criada":false}}
@@ -172,4 +214,7 @@
 {"caso":{"suite":"login","caso":"token sem assinatura válida (TOKEN_MALFORMADO)","esperado":"TOKEN_MALFORMADO","obtido":"TOKEN_MALFORMADO","http":401,"conta_ou_sessao_criada":false}}
 {"caso":{"suite":"login","caso":"token sem assinatura válida (TOKEN_MALFORMADO)","esperado":"TOKEN_MALFORMADO","obtido":"TOKEN_MALFORMADO","http":401,"conta_ou_sessao_criada":false}}
 {"caso":{"suite":"login","caso":"conta bloqueada","esperado":"CONTA_BLOQUEADA","obtido":"CONTA_BLOQUEADA","http":403,"conta_ou_sessao_criada":false}}
-{"resumo":{"testes":128,"passam":128,"falham":0,"casos_registrados":46}}
+{"caso":{"suite":"transicao","caso":"P3-NB-02 0042 sem preflight, com tarefa EM_EXECUCAO","esperado":"falha no CHECK","obtido":"CHECK constraint failed"}}
+{"caso":{"suite":"transicao","caso":"P3-NB-02 preflight e tratamento com reserva vigente","esperado":"PARADA (saída 3) e tratamento recusado sem escrita","obtido":"PARADA (saída 3), tratamento recusado"}}
+{"caso":{"suite":"transicao","caso":"P3-NB-02 reservas vencidas tratadas e 0041 a 0045 aplicadas","esperado":"TRATAR, tratamento, OK, migrations aplicadas; e-mail ENVIO_INCERTO; tentativas preservadas","obtido":"TRATAR, OK, FALHA_DEFINITIVA/PENDENTE/FALHA_DEFINITIVA/PENDENTE/PENDENTE/CONCLUIDA, 6 tentativas"}}
+{"resumo":{"testes":149,"passam":149,"falham":0,"casos_registrados":70}}

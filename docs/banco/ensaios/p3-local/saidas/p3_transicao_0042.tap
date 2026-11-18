@@ -1,0 +1,23 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0045 se aplicam
+ok 1 - P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0045 se aplicam
+  ---
+  duration_ms: 81466.944604
+  type: 'test'
+  ...
+# Subtest: P3-NB-02: avaliação do preflight (unidade)
+ok 2 - P3-NB-02: avaliação do preflight (unidade)
+  ---
+  duration_ms: 0.702947
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82733.91164

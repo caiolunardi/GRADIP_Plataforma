@@ -3,10 +3,12 @@
 ## Banco — entrega local do P3 (17/11/2026)
 
 - [x] Claude entregar o P3 local conforme o mandato 09 (rodada 055): PR rascunho da branch `claude/p3-acesso-adaptador` para `claude/p2-migrations-nucleo`, [rodada 056](rodadas/2026-11-17-056-banco-p3-local-mandato-09.md).
-- [ ] Revisão independente do PR do P3, com a aplicação local e a matriz de `docs/banco/ensaios/p3-local/`.
+- [x] Revisão independente do PR do P3: [rodada 057](https://github.com/caiolunardi/GRADIP_Plataforma/blob/bd45ee1d41639d74de7f487d8e1697e40dbc225e/Contexto/rodadas/2026-11-17-057-banco-p3-auditoria-mandato-09.md), com quatro achados e três ressalvas.
+- [x] Claude corrigir os achados P3-B-01 a P3-B-04 e responder P3-NB-01 a P3-NB-03 (mandato 10) no mesmo PR: [rodada 058](rodadas/2026-11-17-058-banco-p3-correcoes-mandato-10.md).
+- [ ] Reauditoria das correções do mandato 10.
 - [ ] Responsável preparar o Google de teste (cliente OAuth interno, projeto, pastas, planilha das âncoras, destino de e-mail de teste) e provisionar os segredos do Worker, conforme `docs/banco/ensaios/P3_HOMOLOGACAO.md`, seção 1.
-- [ ] Depois da revisão e da autorização (D-040), aplicar 0041 a 0044 no D1 de homologação e executar os cenários H-01 a H-40 e os ensaios E-1 a E-7.
-- [ ] Decidir os prazos de sessão (equipe 480 min, aluno 720 min, último uso 5 min) e do bilhete (10 min) propostos.
+- [ ] Depois da reauditoria e da autorização (D-040), rodar o preflight da 0042 (`P3_HOMOLOGACAO.md`, passo 2.1), aplicar 0041 a 0045 no D1 de homologação e executar os cenários H-01 a H-46 e os ensaios E-1 a E-7.
+- [ ] Decidir os prazos de sessão (equipe 480 min, aluno 720 min, último uso 5 min), do bilhete (10 min) e da transferência do bilhete (120 s) propostos.
 - [ ] Decidir HMAC no adaptador só se o ensaio E-6 justificar (proposta: não adotar).
 
 ## Banco — P2 local aceito e homologação (17/11/2026)

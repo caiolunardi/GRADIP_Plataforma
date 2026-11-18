@@ -1,5 +1,11 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco P3, mandato 10: correções da auditoria do mandato 09 (17/11/2026, São Paulo)
+
+**Entrega:** o mesmo PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**. As correções dos achados P3-B-01 a P3-B-04 e as respostas a P3-NB-01 a P3-NB-03 da [rodada 057](https://github.com/caiolunardi/GRADIP_Plataforma/blob/bd45ee1d41639d74de7f487d8e1697e40dbc225e/Contexto/rodadas/2026-11-17-057-banco-p3-auditoria-mandato-09.md) estão em `28ba8ca`, que o roteiro local testou com a árvore limpa. Entram a migration `0045` (transferência do bilhete), o preflight da 0042 com o tratamento das reservas antigas e a preparação executável da homologação (configuração com alvo e endereço, cliente de ensaio, página de login). O registro está na [rodada 058](rodadas/2026-11-17-058-banco-p3-correcoes-mandato-10.md), e o detalhe, na seção 0 de `docs/banco/ensaios/P3.md`.
+
+**Próximo:** reauditoria. Os passos remotos do P3 continuam com o responsável (D-040), começando pelo preflight. Os prazos propostos seguem sem decisão.
+
 ## Banco P3, mandato 09: acesso, adaptador e auditoria validados no D1 local (17/11/2026, São Paulo)
 
 **Entrega:** PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**, da branch `claude/p3-acesso-adaptador` para `claude/p2-migrations-nucleo`, a partir de `0179512`. Traz as migrations `0041` a `0044`, o login Google e a sessão por cookie, a autorização no servidor com a DP-02, a fila com a reserva da I-4, o adaptador Apps Script de teste em `adaptador/apps-script/`, as rotinas do selo, da âncora, da reconciliação e do expurgo, e a DP-10 e a DP-21. O relatório está em `docs/banco/ensaios/P3.md`, e o roteiro de homologação, em `docs/banco/ensaios/P3_HOMOLOGACAO.md`. O registro está na [rodada 056](rodadas/2026-11-17-056-banco-p3-local-mandato-09.md).

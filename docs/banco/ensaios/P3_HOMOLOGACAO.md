@@ -1,6 +1,6 @@
 # Pacote P3 do banco: roteiro de homologação (identidade Google de teste)
 
-> **Estado: ROTEIRO, 17/11/2026 (mandato 09; D-045).** Nada deste roteiro foi executado. A parte local do P3 está em [P3.md](P3.md). Cada passo remoto é do responsável, depois da revisão independente do PR e da autorização operacional (D-040): quem roda o Wrangler no banco remoto e quem cria cliente OAuth, projeto, pastas e planilha no Google é ele. O Claude prepara, confere a saída e não toca na conta da Cloudflare nem na do Google. Nenhum valor real (ID de cliente, domínio, endereço, ID de pasta ou planilha, e-mail) entra no Git: tudo vai pela configuração do Worker e pelas propriedades do script.
+> **Estado: ROTEIRO, 17/11/2026 (mandatos 09 e 10; D-045).** Nada deste roteiro foi executado. O mandato 10 (rodada 058) acrescentou o preflight da 0042 (P3-NB-02), a configuração gerada com o alvo e o endereço do Worker, o cliente de ensaio com receitas e a página de login (P3-NB-03), e os cenários H-41 a H-46 das correções; a preparação foi validada no local (`p3_transicao_0042` e `p3_ensaio_homologacao`). A parte local do P3 está em [P3.md](P3.md). Cada passo remoto é do responsável, depois da revisão independente do PR e da autorização operacional (D-040): quem roda o Wrangler no banco remoto e quem cria cliente OAuth, projeto, pastas e planilha no Google é ele. O Claude prepara, confere a saída e não toca na conta da Cloudflare nem na do Google. Nenhum valor real (ID de cliente, domínio, endereço, ID de pasta ou planilha, e-mail) entra no Git: tudo vai pela configuração do Worker e pelas propriedades do script.
 
 ## 1. O que precisa existir antes
 
@@ -30,19 +30,48 @@ O D1 de homologação e as migrations 0001 a 0008 seguem o [P2.md](P2.md), seç�
 | `GOOGLE_CLIENTES` | ID do cliente G-3 (lista separada por vírgulas, se houver mais de um) | `google.mjs`, público do login |
 | `DOMINIOS_PERMITIDOS` | domínios hospedados (`hd`) das contas de servidor e de aluno; conferir o `hd` real de cada tipo de conta no passo 3.1 | `google.mjs`, domínio do login |
 | `ORIGENS` | `https://<origem da equipe>=EQUIPE,https://<origem do aluno>=ALUNO` | `sessao.mjs`, origem, portal e CORS |
-| `ADAPTADOR_AUDIENCIAS` | ID do cliente OAuth do projeto G-1 (o público do token do Apps Script) | `google.mjs`, público do adaptador |
+| `ADAPTADOR_AUDIENCIAS` | o `aud` que o token do Apps Script traz de fato, lido no log de `diagnosticoIdentidade` (passo 2.6); não presumir que é o G-3 nem outro cliente do projeto | `google.mjs`, público do adaptador |
 | `IMPRESSAO_CHAVE` | chave aleatória de 32 bytes, só da homologação (já prevista no P2) | `impressao.mjs` |
 
-Cada um entra por `wrangler secret put <NOME> --env homologacao --config wrangler.banco.jsonc`, digitado pelo responsável. O teste de arquitetura `P3 configuração` confere que nenhum deles está em `vars`. Os prazos (`SESSAO_EQUIPE_MINUTOS` 480, `SESSAO_ALUNO_MINUTOS` 720, `SESSAO_ULTIMO_USO_MINUTOS` 5, `BILHETE_MINUTOS` 10) ficam em `vars`, com os valores propostos, até a decisão do responsável (seção 5).
+**Públicos diferentes (P3-NB-03).** `GOOGLE_CLIENTES` é o público do login dos portais (o cliente "Aplicativo da Web" G-3, o da página `login_ensaio.html`); `ADAPTADOR_AUDIENCIAS` é o público do `ScriptApp.getIdentityToken()`, o cliente OAuth que o Apps Script usa no projeto G-1. São clientes diferentes. Se o mesmo valor estiver nas duas listas, o Worker recusa as duas entradas com 500 `CONFIGURACAO_INVALIDA` (teste `p3_ensaio_homologacao`), para que um token do portal não sirva ao adaptador nem o contrário.
+
+Cada um entra por `wrangler secret put <NOME> --env homologacao --config <configuração gerada no passo 2.0>`, digitado pelo responsável. O teste de arquitetura `P3 configuração` confere que nenhum deles está em `vars`. Os prazos (`SESSAO_EQUIPE_MINUTOS` 480, `SESSAO_ALUNO_MINUTOS` 720, `SESSAO_ULTIMO_USO_MINUTOS` 5, `BILHETE_MINUTOS` 10, `BILHETE_TRANSFERENCIA_SEGUNDOS` 120) ficam em `vars`, com os valores propostos, até a decisão do responsável (seção 5).
 
 ## 2. Passos remotos, em ordem
 
-1. **Aplicar 0041 a 0044** no D1 de homologação, com o alvo reconfirmado como no P2: `wrangler d1 migrations apply BANCO --env homologacao --remote --config wrangler.banco.jsonc`. A segunda aplicação deve responder "No migrations to apply". Guardar a saída.
-2. **Conferir o catálogo** pela leitura do esquema (`node docs/banco/homologacao/ler_esquema.mjs --remoto <saídas>`): os dois registros com as 12 migrations e os checksums dos arquivos.
-3. **Publicar o Worker de homologação** (`wrangler deploy --env homologacao --config wrangler.banco.jsonc`) com os segredos da seção 1.2. Os dois gatilhos (`*/5 * * * *` e `15 9 * * *`, que é 06:15 em São Paulo) entram com a publicação.
-4. **Pessoas de teste.** Pelo procedimento de manutenção direta (GOVERNANCA.md, seção 6), com `AUD.MANUTENCAO.REGISTRAR`: as pessoas fictícias das contas G-9 com os e-mails delas em `pes_emails` (é o que vincula o primeiro login, ACE-R07), uma unidade de teste e a primeira atribuição `ace.ADMINISTRADOR` do responsável. As demais atribuições saem da tela, por `ACE.ATRIBUICAO.CONCEDER`.
-5. **Cliente do adaptador.** `INT.CLIENTE.SALVAR` com `ADAPTADOR_WORKSPACE` e o e-mail da conta G-5 em `conta_execucao`. Até isso, toda reserva e conclusão é NEGADA (falha fechada da 0042).
-6. **Adaptador.** No projeto G-4, executar `cicloDoAdaptador` uma vez à mão (autoriza os escopos com a conta G-5) e criar o gatilho de tempo com o intervalo a medir (seção 4).
+0. **Configuração com o alvo e o endereço (P3-NB-03).** A configuração do repositório não publica nada: `workers_dev: false`, sem rota e com o `database_id` fictício. O responsável gera, fora do repositório, a configuração da homologação a partir da prova do `criar_d1.mjs` (conta esperada, nome `gradip-homologacao` e o UUID devolvido pelo Wrangler, como no P2) e do endereço escolhido:
+
+   ```bash
+   node docs/banco/homologacao/p3_configuracao.mjs --prova <pasta da prova do criar_d1> --saida <fora do repo>/wrangler.homologacao.jsonc --subdominio <subdomínio workers.dev da conta>
+   # ou, com domínio próprio: --dominio <host do Worker>
+   ```
+
+   O programa recusa UUID fictício, outro nome de banco, os dois alvos juntos ou nenhum, e saída dentro do repositório. Imprime o `WORKER_URL` (propriedade do script do adaptador) e o comando de conferência local, `wrangler deploy --env homologacao --config <gerada> --dry-run --outdir <pasta temporária>`, que não envia nada e deve listar `env.BANCO (gradip-homologacao)`. Todos os comandos remotos abaixo usam `--config <gerada>`.
+1. **Preflight da 0042 (P3-NB-02)**, antes de qualquer migration, com o adaptador do P2 (se houver) parado:
+
+   ```bash
+   wrangler d1 execute BANCO --env homologacao --remote --config <gerada> --json --command "$(node docs/banco/homologacao/p3_preflight.mjs --consulta)" > <saídas>/preflight.json
+   node docs/banco/homologacao/p3_preflight.mjs --resultado <saídas>/preflight.json
+   ```
+
+   Saída 0 (`OK` ou `JA_APLICADA`): seguir. Saída 3 (`PARADA`): há reserva vigente; esperar passar `ultima_reserva_ate` e rodar de novo, sem encurtar reserva nem apagar tentativa. Saída 4 (`TRATAR`): só reservas vencidas; rodar `wrangler d1 execute BANCO --env homologacao --remote --config <gerada> --file docs/banco/homologacao/p3_reservas_antigas.sql` e o preflight de novo, que deve dar `OK`. O tratamento leva cada tarefa ao estado que a reserva seguinte do P3 daria a ela (tentativa aberta fecha como `RESERVA_VENCIDA`; e-mail vira `ENVIO_INCERTO`, sem reenvio; abaixo do limite, PENDENTE), grava `AUD.MANUTENCAO.REGISTRAR` com uma linha de `aud_alteracoes` por estado mudado, e recusa (nada muda) com reserva vigente, com a 0042 já registrada ou se já rodou.
+2. **Aplicar 0041 a 0045** no D1 de homologação, com o alvo reconfirmado como no P2: `wrangler d1 migrations apply BANCO --env homologacao --remote --config <gerada>`. A segunda aplicação deve responder "No migrations to apply". Guardar a saída.
+3. **Conferir o catálogo** pela leitura do esquema (`node docs/banco/homologacao/ler_esquema.mjs --remoto <saídas>`): os dois registros com as 13 migrations e os checksums dos arquivos.
+4. **Publicar o Worker de homologação** (`wrangler deploy --env homologacao --config <gerada>`) com os segredos da seção 1.2. Os dois gatilhos (`*/5 * * * *` e `15 9 * * *`, que é 06:15 em São Paulo) entram com a publicação. O `WORKER_URL` é o do passo 2.0.
+5. **Pessoas de teste.** Pelo procedimento de manutenção direta (GOVERNANCA.md, seção 6), com `AUD.MANUTENCAO.REGISTRAR`: as pessoas fictícias das contas G-9 com os e-mails delas em `pes_emails` (é o que vincula o primeiro login, ACE-R07), uma unidade de teste e as primeiras atribuições `ace.ADMINISTRADOR` e `int.ADMINISTRADOR` do responsável. As demais atribuições saem pela API, com o cliente de ensaio (abaixo), por `ACE.ATRIBUICAO.CONCEDER`.
+6. **Cliente do adaptador.** Receita `docs/banco/homologacao/receitas/p3_cliente_adaptador.json` (`INT.CLIENTE.SALVAR` com `ADAPTADOR_WORKSPACE` e o e-mail da conta G-5 em `conta_execucao`). Até isso, toda reserva e conclusão é NEGADA (falha fechada da 0042).
+7. **Adaptador.** No projeto G-4, executar `diagnosticoIdentidade` uma vez à mão (autoriza os escopos com a conta G-5 e mostra no log o `aud`, o emissor, a validade e se o e-mail é verificado, sem o token nem o e-mail): o `aud` é o valor de `ADAPTADOR_AUDIENCIAS`, que deve ser diferente de `GOOGLE_CLIENTES`. Depois, `cicloDoAdaptador` à mão e o gatilho de tempo com o intervalo a medir (seção 4).
+
+### 2.1 Cliente de ensaio (P3-NB-03)
+
+Os cenários de login, autorização e operação são exercidos pela API, sem as telas do protótipo, com `docs/banco/homologacao/cliente_ensaio.mjs`:
+
+1. Servir `docs/banco/homologacao/login_ensaio.html` na origem de teste de cada portal (a que está em `ORIGENS` e nas origens autorizadas do G-3) e abrir com `?cliente=<ID do G-3>`. A página mostra o token de identidade da conta de teste e nada guarda nem envia.
+2. Montar, fora do Git, o arquivo de credenciais (`{"gestor": {"origem": "https://<origem da equipe>", "token": "<token>"}, …}`) e o de valores (`{"PESSOA_SERVIDOR": "<uuid>", "CONTA_EXECUCAO": "<e-mail>"}`). O token vale cerca de 1 h.
+3. `node docs/banco/homologacao/cliente_ensaio.mjs --base <WORKER_URL> --receita docs/banco/homologacao/receitas/<receita>.json --credenciais <arquivo> --valores <arquivo> --relatorio <saídas>/<receita>.json`. O cliente manda a origem do portal, `X-Gradip-Requisicao` e o cookie da sessão, como a página; o relatório tem só status, resposta, motivo e o esperado de cada passo, sem token nem cookie. Sai com 0 se todos os passos deram o esperado.
+4. Apagar os arquivos de credenciais e valores no fim.
+
+As receitas `p3_acesso.json` (H-20, H-21, H-10) e `p3_cliente_adaptador.json` (passo 6) passam no local contra a API com o Google fictício (`p3_ensaio_homologacao`). Os demais cenários da seção 3 seguem o mesmo formato (`entrar`, `operacao`, `sair`, `esperar`; `{{uuid:rótulo}}` e `{{agora+60}}` nos dados).
 
 ## 3. Cenários com identidade Google de teste
 
@@ -96,6 +125,17 @@ O H-25 e o H-26 dependem do tempo entre a tela e o envio; anotar os horários da
 | H-39 | expurgo da navegação | só depois de 30 dias da recepção; anotar a data da primeira linha e conferir no 31º dia, ou encerrar como pendente |
 | H-40 | reconciliação diária | um `INT.RECONCILIACAO.EXECUTAR` e uma tarefa `DRIVE.CONFERENCIA.EXECUTAR` por dia; divergências sem repetição |
 
+### 3.4 Correções do mandato 10
+
+| # | Cenário | Esperado |
+|---|---|---|
+| H-41 | **P3-B-01**: tarefa `DOCS.DOCUMENTO.GERAR` com o modelo G-10; interromper a execução no editor depois da cópia (ou usar campos que o modelo não tem) e deixar o gatilho repetir | a cópia fica com `gradipEstado = COPIA` e a tarefa não conclui; a repetição completa a mesma cópia, sem marcadores `{{campo}}`, marca PRONTO e só então conclui; uma cópia só na pasta |
+| H-42 | **P3-B-02**: envio direto com a resposta perdida (fechar a aba logo depois de enviar) e nova tentativa da página com o mesmo bilhete | `TRANSFERENCIA_EM_CURSO` até 120 s; depois, conclusão com um arquivo só na pasta de recebidos e o documento NO_DRIVE; repetição depois da conclusão: `ja_concluido` |
+| H-43 | **P3-B-02**: bilhete vencido sem conclusão | `BILHETE_VENCIDO`; na rotina diária, documento FALHA_TRANSFERENCIA e divergência `TRANSFERENCIA_NAO_CONCLUIDA` |
+| H-44 | **P3-B-04**: mensagem de teste com PARA, CC e CCO (os três em `DESTINOS_PERMITIDOS`) | na caixa de PARA, o CC visível e o CCO ausente dos cabeçalhos; na caixa do CCO, a mensagem; CCO fora da lista: `DESTINO_NAO_PERMITIDO` sem envio |
+| H-45 | **P3-B-03**: com mais de 100 itens NO_DRIVE no banco de teste, duas rotinas diárias | a segunda página começa depois do último item da primeira (`payload.cobertura`); o ciclo fecha e recomeça |
+| H-46 | **P3-NB-01**: PDF, PNG e JPEG fictícios pelo envio direto | os três aceitos pelo `Utilities.base64Decode` real (Byte[] com sinal); um HTML com nome `.pdf` recusado com `FORMATO_NAO_ACEITO`; anotar o resultado sem conteúdo pessoal |
+
 ## 4. Ensaios que só a conta Google de teste responde
 
 | # | Pergunta | Como medir | Decide |
@@ -115,7 +155,8 @@ O H-25 e o H-26 dependem do tempo entre a tela e o envio; anotar os horários da
 | Prazo da sessão da equipe | 8 h (480 min), absoluto | uma jornada; limita a conta desativada no Google e não bloqueada na plataforma |
 | Prazo da sessão do aluno | 12 h (720 min), absoluto | o aluno usa pouco e de vários lugares; nenhuma operação dele é de equipe |
 | Gravação do último uso | no máximo a cada 5 min, sem prolongar a sessão | custo de escrita (H-13) |
-| Bilhete do envio direto | 10 min, uso único | o tempo do envio de um arquivo grande (E-4) |
+| Bilhete do envio direto | 10 min, um documento, até 5 transferências | o tempo do envio de um arquivo grande (E-4) |
+| Transferência do bilhete | 120 s (de 30 a 600) | o tempo de uma gravação no Drive; a retomada espera esse prazo (H-42) |
 | Intervalo do adaptador | a medir (E-1) | cotas |
 | HMAC | não adotar agora | E-6 |
 

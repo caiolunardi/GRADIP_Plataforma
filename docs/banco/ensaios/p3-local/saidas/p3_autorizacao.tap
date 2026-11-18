@@ -3,43 +3,43 @@ TAP version 13
 # Subtest: ACE-R09 matriz de recusas pela API: perfil sem a operação, atribuição revogada ou vencida, conta bloqueada, sessão encerrada ou expirada; nada grava, a recusa fica com o instante
 ok 1 - ACE-R09 matriz de recusas pela API: perfil sem a operação, atribuição revogada ou vencida, conta bloqueada, sessão encerrada ou expirada; nada grava, a recusa fica com o instante
   ---
-  duration_ms: 2726.704786
+  duration_ms: 2572.709107
   type: 'test'
   ...
 # Subtest: DP-02: conta de setor não escreve, nem com atribuição de ADMINISTRADOR dada por engano; a recusa CONTA_DE_SETOR fica auditada
 ok 2 - DP-02: conta de setor não escreve, nem com atribuição de ADMINISTRADOR dada por engano; a recusa CONTA_DE_SETOR fica auditada
   ---
-  duration_ms: 1069.048481
+  duration_ms: 1115.577213
   type: 'test'
   ...
 # Subtest: DP-02 ACE-R09: a guarda do batch recusa CONTA_DE_SETOR mesmo quando a conta vira de setor depois da checagem prévia
 ok 3 - DP-02 ACE-R09: a guarda do batch recusa CONTA_DE_SETOR mesmo quando a conta vira de setor depois da checagem prévia
   ---
-  duration_ms: 856.85536
+  duration_ms: 861.124294
   type: 'test'
   ...
 # Subtest: DP-02: a guarda de toda operação de escrita de perfil ou de conta tem a condição conta_pessoal; a de leitura, não
 ok 4 - DP-02: a guarda de toda operação de escrita de perfil ou de conta tem a condição conta_pessoal; a de leitura, não
   ---
-  duration_ms: 753.64867
+  duration_ms: 775.860078
   type: 'test'
   ...
 # Subtest: DP-02: a conta de setor lê só as pessoas com vínculo ativo na unidade (ficha e busca)
 ok 5 - DP-02: a conta de setor lê só as pessoas com vínculo ativo na unidade (ficha e busca)
   ---
-  duration_ms: 1586.163491
+  duration_ms: 1415.46635
   type: 'test'
   ...
 # Subtest: C12 pela API: a atribuição revogada entre a checagem prévia e o batch é NEGADA no batch (ATRIBUICAO_REVOGADA); só o evento entra
 ok 6 - C12 pela API: a atribuição revogada entre a checagem prévia e o batch é NEGADA no batch (ATRIBUICAO_REVOGADA); só o evento entra
   ---
-  duration_ms: 1000.959478
+  duration_ms: 964.104151
   type: 'test'
   ...
 # Subtest: C13 pela API: a atribuição termina às 12:00:00 e a sessão às 12:00:00; checagem prévia às 11:59:59 (Worker) e decisão às 12:00:01 (banco): NEGADO no batch
 ok 7 - C13 pela API: a atribuição termina às 12:00:00 e a sessão às 12:00:00; checagem prévia às 11:59:59 (Worker) e decisão às 12:00:01 (banco): NEGADO no batch
   ---
-  duration_ms: 1159.059111
+  duration_ms: 1067.946302
   type: 'test'
   ...
 1..7
@@ -50,4 +50,4 @@ ok 7 - C13 pela API: a atribuição termina às 12:00:00 e a sessão às 12:00:0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 10476.358659
+# duration_ms 10084.860016

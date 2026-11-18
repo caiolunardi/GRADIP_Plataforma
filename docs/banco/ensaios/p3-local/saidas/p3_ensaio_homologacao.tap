@@ -1,0 +1,35 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: P3-NB-03: configuração de homologação gerada fora do Git com o alvo da prova e o endereço escolhido; recusas; o deploy --dry-run local aceita
+ok 1 - P3-NB-03: configuração de homologação gerada fora do Git com o alvo da prova e o endereço escolhido; recusas; o deploy --dry-run local aceita
+  ---
+  duration_ms: 1207.490898
+  type: 'test'
+  ...
+# Subtest: P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabeçalhos de página, sem token no relatório
+ok 2 - P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabeçalhos de página, sem token no relatório
+  ---
+  duration_ms: 1926.32512
+  type: 'test'
+  ...
+# Subtest: P3-NB-03: o mesmo público no login dos portais e no adaptador é erro de configuração; as duas entradas falham fechadas
+ok 3 - P3-NB-03: o mesmo público no login dos portais e no adaptador é erro de configuração; as duas entradas falham fechadas
+  ---
+  duration_ms: 684.459577
+  type: 'test'
+  ...
+# Subtest: P3-NB-03: a página de login do ensaio não traz ID de cliente nem envia o token a lugar nenhum
+ok 4 - P3-NB-03: a página de login do ensaio não traz ID de cliente nem envia o token a lugar nenhum
+  ---
+  duration_ms: 0.391744
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5108.531923
