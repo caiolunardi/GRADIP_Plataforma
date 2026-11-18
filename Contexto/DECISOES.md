@@ -234,3 +234,16 @@ Caio Lunardi, responsável pelo projeto e chefe do Serviço de Graduação, apro
 | DP-21 — Valores na trilha de alterações | Manter a identificação técnica do registro e do ator, o horário, o campo e a operação. Em identificação do aluno, dados N3 e texto livre, marcar `valor_omitido = 1`. Gravar antes e depois de campos estruturados habilitados. A cópia de valores pessoais N2 depende de lista de campos e prazo definidos na DP-11. |
 
 Estão atendidas as decisões de entrada do P3. A rodada 055 contém o mandato 09 para a implementação local em branch própria sobre o P2 aceito em `0179512`. [Rodada 055](rodadas/2026-11-17-055-banco-decisoes-p3-mandato-09.md)
+
+## D-046 — Prazos das sessões do P3 aprovados (18/11/2026)
+
+O responsável declarou: “Concordo com suas recomendações de tempo de sessões para diferentes tipos de usuarios”. Ficam aprovados os prazos propostos e recomendados no parecer técnico local do P3:
+
+| Público | Prazo aprovado | Regra |
+|---|---|---|
+| Equipe / servidores | **480 minutos (8 horas)** | Prazo absoluto a partir da criação da sessão. |
+| Alunos | **720 minutos (12 horas)** | Prazo absoluto a partir da criação da sessão. |
+
+O registro de uso não prolonga esses prazos. A aprovação mantém as verificações de sessão e autorização no instante da decisão do banco. Os valores já constam como parâmetros no código auditado do PR #22 em `2a904de5e6c2fe79e2bd1e6343dda56e241f8c39`; esta rodada registra a decisão, sem alterar código, banco ou publicação.
+
+A declaração aprova os tempos de sessão por público. A atualização de último uso a cada 5 minutos, o bilhete de 10 minutos e a transferência de 120 segundos continuam como propostas próprias, ainda sem aprovação registrada. A homologação real segue a D-040 e o roteiro do P3. [Rodada 062](rodadas/2026-11-18-062-banco-p3-prazos-sessao-aprovados.md)

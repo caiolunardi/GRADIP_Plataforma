@@ -1,12 +1,20 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Prazos das sessões aprovados (18/11/2026)
+
+O responsável aprovou **8 horas (480 min) para equipe/servidores** e **12 horas (720 min) para alunos**, com prazo absoluto, conforme D-046. Esta rodada registra a decisão; o código auditado já contém esses valores parametrizados. O registro de último uso não renova a validade da sessão.
+
+P3 local segue aprovado tecnicamente em `2a904de`. Próximo trabalho: homologação real conforme D-040. Atualização de último uso de 5 min, bilhete de 10 min e transferência de 120 s continuam propostas separadas. Nenhum código, banco ou ambiente remoto foi alterado.
+
+[D-046](DECISOES.md#d-046--prazos-das-sessões-do-p3-aprovados-18112026) · [Rodada 062](rodadas/2026-11-18-062-banco-p3-prazos-sessao-aprovados.md)
+
 ## Banco — P3 local aprovado tecnicamente após mandato 11 (17/11/2026)
 
 **Parecer do auditor: APROVADO TECNICAMENTE NO ESCOPO LOCAL**, no PR [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), HEAD `2a904de` (código `fdcc057`). Encerrados os resíduos P3-B-01 (marcadores do modelo antes de PRONTO), P3-NB-02 (leitura estrita do preflight) e P3-NB-04 (fixture I-3 Windows). Os itens encerrados no mandato 10 permanecem encerrados; não há pedido novo de correção de código nesta revisão.
 
 **Reexecução independente:** 159/159 testes, saída 0, 100 casos, 72/72 verificações de migrations e ambos os catálogos 5/5 (D1 local vazio e P2 povoado expandido). As 18 provas adicionais do auditor passam no HEAD; o controle no código anterior mantém as diferenças esperadas. Checkout integral de 567 arquivos, árvore Git `a74b5244109d85e8241226f14d1b4e0d188c7385`, HEAD original e árvore limpa. Windows/Node 24, transcrição Node do roteiro Bash; resultado Linux/Node 22 do autor separado. Nenhuma migration mudou nesta entrega.
 
-**Próximo:** homologação real do P3 conforme o roteiro do PR #22, com Google/Apps Script de teste e D1 de homologação, executada pelo responsável (D-040). Prazos de sessão 480/720 min, último uso 5 min, bilhete 10 min e transferência 120 s continuam propostos. O parecer técnico local não aprova esses prazos nem declara integração remota validada. Depois do aceite/homologação do P3, o P4 conecta módulos ao frontend existente na ordem registrada.
+**Próximo:** homologação real do P3 conforme o roteiro do PR #22, com Google/Apps Script de teste e D1 de homologação, executada pelo responsável (D-040). Os prazos de sessão de 480/720 min foram aprovados posteriormente na D-046 (18/11/2026). Último uso 5 min, bilhete 10 min e transferência 120 s continuam propostos. O parecer técnico local não declara integração remota validada. Depois do aceite/homologação do P3, o P4 conecta módulos ao frontend existente na ordem registrada.
 
 P2 e DP-02/09/10/21 preservados (D-044/D-045). Sem CI (D-042). Apenas dados fictícios, D1 local e Google simulado nesta rodada; sem merge, deploy, D1 remoto ou alteração na branch do Claude.
 
