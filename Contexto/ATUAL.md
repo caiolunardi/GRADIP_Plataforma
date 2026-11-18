@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — G-1 pendente de acesso a projeto Google (18/11/2026)
+
+O responsável encontrou ausência de `resourcemanager.projects.create` na raiz institucional ao escolher o recurso pai do projeto. O projeto Google e o consentimento Interno ainda não foram confirmados. É uma permissão técnica IAM, sem reabertura das aprovações institucionais já dadas.
+
+Próximo: verificar projeto institucional de testes existente com acesso suficiente; caso não haja, o administrador pode criar o projeto dedicado ou delegar Project Creator em uma pasta autorizada. Não foi adotada conta pessoal, projeto sem organização ou público Externo. O D1 de homologação permanece atualizado com 13 migrations e catálogo 5/5 da rodada 068; P3 integral continua em homologação.
+
+[Rodada 069](rodadas/2026-11-18-069-banco-p3-google-permissao-projeto.md) · [Roteiro Google](../docs/auditorias/banco-p3-20261118/GOOGLE_HOMOLOGACAO_INICIO.md)
+
 ## Banco — Migrations do P3 aplicadas em homologação (18/11/2026)
 
 O responsável executou o roteiro `70855a0`. Resultado **OK** no D1 `gradip-homologacao`: cinco migrations aplicadas, histórico **8 → 13**, pasta 72/72, catálogo/checksums 5/5, FK zero e segunda aplicação sem pendências. Backup SQL e marcador de recuperação salvos, sem restauração nesta rodada. O Worker não foi publicado por esse comando.
