@@ -1,10 +1,18 @@
 # P3: Google de homologação após a D-047
 
-**Estado:** D1 de homologação com as 13 migrations do P3 (rodada 068). Projeto de login pessoal autorizado pelo responsável na D-047; criação, cliente OAuth e ensaios reais ainda não confirmados.
+**Estado:** D1 com 13 migrations (rodada 068). O responsável confirmou a criação do projeto pessoal; Branding mostra status Teste (rodada 071). Suporte institucional, cliente OAuth, escopos e ensaios reais ainda não confirmados.
+
+## Suporte institucional no Branding (rodada 071)
+
+O responsável prefere o contato institucional em vez do pessoal. Google aceita a conta atualmente logada ou um grupo que ela gerencia. Se o contato tiver login Google próprio: a conta pessoal concede **Editor** nesse projeto à conta institucional; depois, entrar pela institucional, abrir o mesmo projeto e selecionar o suporte no Branding. Para grupo/alias, verificar a natureza do endereço antes de conceder acesso.
+
+A preferência não muda a propriedade do projeto nem o público OAuth. **Interno** limita a autenticação à organização vinculada ao projeto; **Externo** admite outras contas Google. **Teste** é estado de publicação separado. Neste projeto de login, segue Externo conforme D-047, com restrição de domínio/perfis no Worker.
+
+[Regra oficial do suporte](https://support.google.com/cloud/answer/15549049) · [Público e estado](https://support.google.com/cloud/answer/15549945).
 
 ## 1. Cliente do login: projeto pessoal
 
-Na conta pessoal do responsável, criar um projeto Google Cloud com **Sem organização**. Pode usar o nome **GRADIP - Homologacao** e manter o ID gerado pelo Google.
+O responsável confirmou esse projeto criado em sua conta pessoal, conforme a D-047. Prosseguir com o projeto **GRADIP - Homologacao** já selecionado.
 
 Configurar **Google Auth Platform → Branding/Audience**:
 

@@ -15,7 +15,8 @@
 - [x] Preparado e validado o roteiro da aplicação: 16/16 controles, Wrangler real somente local 8->13->13, 72/72 e catálogo 5/5. [Rodada 067](rodadas/2026-11-18-067-banco-p3-aplicacao-preparada.md)
 - [x] Responsável aplicou 0041–0045 em homologação: OK, 8->13, 72/72, catálogo/checksums 5/5, FK zero, segunda aplicação sem pendências e backup/marcador salvos. [Rodada 068](rodadas/2026-11-18-068-banco-p3-migrations-homologacao-ok.md)
 - [x] Responsável autorizou projeto pessoal exclusivamente para o cliente do login da homologação. [D-047](DECISOES.md#d-047--projeto-pessoal-para-o-cliente-de-login-da-homologação-18112026)
-- [ ] Criar/confirmar o projeto pessoal de login, público Externo em Teste e somente escopos básicos; criar cliente Web e configurar as origens.
+- [x] Responsável confirmou projeto pessoal criado; Branding mostra status Teste e nome do aplicativo. [Rodada 071](rodadas/2026-11-18-071-banco-p3-google-branding-suporte.md)
+- [ ] Concluir Branding com suporte institucional elegível; confirmar Externo e escopos básicos; criar cliente Web e configurar as origens.
 - [ ] Preparar o adaptador e recursos na conta institucional, avaliar projeto automático do Apps Script e medir o aud real. Manter públicos distintos e testar a recusa de conta externa no Worker. [Guia atualizado](../docs/auditorias/banco-p3-20261118/GOOGLE_HOMOLOGACAO_INICIO.md)
 - [ ] Preparar Google de teste, configuração externa e cinco segredos do Worker; confirmar alvo e executar o preflight antes de aplicar 0041–0045 na homologação (responsável, D-040).
 - [ ] Executar os cenários H e ensaios E da homologação, registrar as evidências sem identificadores/segredos reais e decidir o aceite do P3 completo. [Roteiro](https://github.com/caiolunardi/GRADIP_Plataforma/blob/2a904de5e6c2fe79e2bd1e6343dda56e241f8c39/docs/banco/ensaios/P3_HOMOLOGACAO.md)

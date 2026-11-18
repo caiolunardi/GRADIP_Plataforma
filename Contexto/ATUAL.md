@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Projeto Google criado; Branding em conclusão (18/11/2026)
+
+O responsável confirmou a criação do projeto pessoal de homologação. A tela Branding mostra status Teste e o nome do aplicativo. Ele prefere exibir o contato institucional no suporte, em vez do contato pessoal. Alteração do suporte, cliente Web e escopos ainda não foram confirmados; o público Externo segue o plano da D-047.
+
+Próximo: concluir o suporte por conta/grupo elegível e configurar o cliente Web. A orientação é condicional à natureza do contato institucional (conta com login próprio, grupo ou alias); nenhum acesso IAM foi concedido pelo agente. D1 permanece com 13 migrations e catálogo 5/5; backend/Google real ainda em homologação.
+
+[Rodada 071](rodadas/2026-11-18-071-banco-p3-google-branding-suporte.md) · [Guia](../docs/auditorias/banco-p3-20261118/GOOGLE_HOMOLOGACAO_INICIO.md)
+
 ## Banco — Login da homologação usará projeto pessoal (18/11/2026)
 
 O responsável autorizou criar o projeto do cliente de login em sua conta pessoal, conforme D-047, após a recusa IAM na raiz institucional. O cliente será Externo, inicialmente em Teste, com escopos básicos de identidade. A conta dona do projeto não ganha acesso ao portal; domínio `hd`, token e permissões continuam conferidos no Worker.
