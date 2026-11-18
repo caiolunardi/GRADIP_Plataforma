@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Ajuste CRLF do preflight pronto; repetir conferência (18/11/2026)
+
+O responsável recebeu `FONTE_DIVERGE_DO_CODIGO_AUDITADO` antes de qualquer chamada ao Wrangler. Reproduzida a recusa do invólucro em fontes intactas exportadas com `git archive` e `core.autocrlf=true`. Corrigida a comparação para normalizar somente CRLF para LF, mantendo a conferência integral do conteúdo e sem regravar os arquivos.
+
+**17/17 controles fictícios** passaram, incluindo LF/CRLF intactos e alteração real no SELECT com CRLF recusada antes do Wrangler. Não houve operação remota. O responsável deve repetir a conferência com o invólucro atualizado; o preflight real permanece pendente. Código do Claude `2a904de` e decisões preservados.
+
+[Rodada 065](rodadas/2026-11-18-065-banco-p3-preflight-crlf.md) · [Roteiro](../docs/auditorias/banco-p3-20261118/PREFLIGHT_REMOTO.md)
+
 ## Banco — Preparo do P3 executado; preflight remoto pendente (18/11/2026)
 
 O responsável executou o preparo da rodada 063 no computador do P2. O JSON confirmou `2a904de`, Wrangler 4.162.0, `gradip-homologacao`, empacotamento OK, consulta do preflight pronta e **zero operações remotas**. A configuração foi gerada; o Worker ainda não foi publicado e 0041–0045 ainda não foram aplicadas por esta etapa.

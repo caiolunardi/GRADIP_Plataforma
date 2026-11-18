@@ -6,6 +6,14 @@ O responsável executou o preparo local do código `2a904de5e6c2fe79e2bd1e6343dd
 
 O próximo passo é o responsável executar [conferir_preflight.mjs](conferir_preflight.mjs). O roteiro faz exclusivamente `whoami --json`, `d1 list --json`, `d1 info --json` e o SELECT do preflight auditado. Não cria bancos, não aplica migrations, não publica Workers, não trata reservas e não acessa o Google.
 
+## Correção de compatibilidade Windows (rodada 065)
+
+A primeira execução do responsável devolveu `FONTE_DIVERGE_DO_CODIGO_AUDITADO`, antes de qualquer chamada ao Wrangler. Foi reproduzida uma incompatibilidade do invólucro: `git archive` com `core.autocrlf=true` exporta CRLF, enquanto o hash Git do fonte se refere à versão LF.
+
+O invólucro corrigido normaliza somente CRLF para LF ao calcular esse hash. Não modifica os arquivos extraídos nem descarta BOM, espaços ou conteúdo. Uma alteração real no SELECT continua recusada antes do Wrangler, inclusive em arquivos CRLF. Se houver outra divergência, a recusa agora identifica o caminho público do fonte, sem exibir seu conteúdo.
+
+[Reprodução com git archive e controle anterior](REPRODUCAO_EOL.json) · [17/17 controles corrigidos](VERIFICACOES_EOL.jsonl). Os bytes no PC do responsável ainda não foram inspecionados; a confirmação operacional depende de repetir o comando com o invólucro corrigido. O preflight remoto continua pendente.
+
 ## Alvo e autenticação
 
 A configuração, a conta e o UUID precisam coincidir com o `prova.json` original do P2. O roteiro confere também os hashes Git das três fontes do classificador no SHA auditado. Antes do SELECT, reconfirma a conta no whoami, a unicidade do nome e o UUID na listagem e no info. Divergências interrompem a execução.
@@ -38,7 +46,7 @@ O responsável compartilha somente o JSON final. A nova consulta ainda não foi 
 
 ## Verificação deste invólucro
 
-Node v24.22.3 em Linux. [15/15 controles](VERIFICACOES_PREFLIGHT.jsonl) com respostas fictícias do Wrangler e classificador real do SHA auditado: sucesso, conta/UUID incorretos, whoami inválido, erro do processo com JSON aparentemente válido, success falso, saída vazia, múltiplas linhas, reservas vigentes/vencidas, 0042 registrada, configuração alterada, fonte alterada e prova ausente. Os controles conferem a sequência dos comandos, os parâmetros de conta/perfil e o resumo sem identificadores.
+Node v24.22.3 em Linux. [17/17 controles](VERIFICACOES_EOL.jsonl) com respostas fictícias do Wrangler e classificador real do SHA auditado: sucesso, conta/UUID incorretos, whoami inválido, erro do processo com JSON aparentemente válido, success falso, saída vazia, múltiplas linhas, reservas vigentes/vencidas, 0042 registrada, configuração alterada, fonte alterada, prova ausente, fontes CRLF intactas e SELECT alterado preservando CRLF. Os controles conferem a sequência dos comandos, os parâmetros de conta/perfil e o resumo sem identificadores.
 
 Nenhum Wrangler real ou serviço remoto foi executado nesses testes. Esta rodada não é uma reexecução Windows do novo invólucro nem substitui a suíte 159/159 da rodada 061. A preparação anterior foi executada com sucesso pelo responsável no Windows, conforme o JSON recebido.
 

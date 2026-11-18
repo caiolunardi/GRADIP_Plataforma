@@ -1,0 +1,36 @@
+{
+  "codigo": "2a904de5e6c2fe79e2bd1e6343dda56e241f8c39",
+  "plataforma_ensaio": "Linux",
+  "node": "v24.22.3",
+  "fonte": "docs/banco/homologacao/p3_preflight.mjs",
+  "git_archive": [
+    {
+      "core_autocrlf": false,
+      "bytes": 8041,
+      "crlf": 0,
+      "blob": "01c2b0da5c0d971870d4922aae567b677054cec2",
+      "blob_apos_crlf_para_lf": "01c2b0da5c0d971870d4922aae567b677054cec2"
+    },
+    {
+      "core_autocrlf": true,
+      "bytes": 8159,
+      "crlf": 118,
+      "blob": "71386e74ae396fe170596be7430a9064752680d1",
+      "blob_apos_crlf_para_lf": "01c2b0da5c0d971870d4922aae567b677054cec2"
+    }
+  ],
+  "controle_anterior": {
+    "involucro": "34c8a06",
+    "fontes": "CRLF",
+    "motivo": "FONTE_DIVERGE_DO_CODIGO_AUDITADO",
+    "chamadas_wrangler": 0,
+    "reproduzido": true
+  },
+  "correcao": {
+    "testes": 17,
+    "ok": 17,
+    "conteudo_alterado_com_crlf": "RECUSADO_ANTES_DO_WRANGLER",
+    "wrangler_real_executado": false
+  },
+  "observacao": "Bytes do computador do responsável não foram inspecionados. A incompatibilidade foi reproduzida localmente; aguarda nova execução do invólucro corrigido pelo responsável."
+}

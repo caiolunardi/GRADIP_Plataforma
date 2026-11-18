@@ -44,9 +44,13 @@ export async function conferir({ preparo, provaP2, ferramentas, chamar = spawnSy
       h.d1_databases[0].database_id !== prova.id) recusar('CONFIGURACAO_DIVERGE_DA_PROVA_P2');
   const codigo = join(preparo, 'codigo');
   for (const [nome, esperado] of Object.entries(FONTES)) {
-    const bytes = Buffer.from(ler(join(codigo, nome), 'FONTE_AUDITADA'), 'utf8');
+    // git archive aplica core.autocrlf: no Windows a exportacao pode ter
+    // CRLF. O blob Git esperado usa LF. Normalizar so os finais CRLF;
+    // nenhum outro byte, BOM, espaco ou conteudo e descartado.
+    const texto = ler(join(codigo, nome), 'FONTE_AUDITADA').replace(/\r\n/g, '\n');
+    const bytes = Buffer.from(texto, 'utf8');
     const obtido = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
-    if (obtido !== esperado) recusar('FONTE_DIVERGE_DO_CODIGO_AUDITADO');
+    if (obtido !== esperado) recusar('FONTE_DIVERGE_DO_CODIGO_AUDITADO:' + nome);
   }
   const { CONSULTA, avaliarSaida } = await import(pathToFileURL(join(codigo, 'docs/banco/homologacao/p3_preflight.mjs')).href);
   let bin;

@@ -13,6 +13,8 @@ const linha = { tem_0042: 0, em_execucao: 0, vigentes: 0, vencidas: 0, emails: 0
   ultima_reserva_ate: null, tratamento_registrado: 0, agora: '2026-11-18T15:30:00.000Z' };
 const variantes = [
   ['ok', {}, 0, 4, 'OK'],
+  ['crlf-Windows', { crlf: true }, 0, 4, 'OK'],
+  ['crlf-conteudo-alterado', { crlf: true, alterarFonte: true }, 2, 0],
   ['conta-divergente', { conta: '2'.repeat(32) }, 2, 1],
   ['whoami-invalido', { whoami: '' }, 2, 1],
   ['uuid-divergente-na-lista', { idLista: '22222222-2222-4222-8222-222222222222' }, 2, 2],
@@ -33,6 +35,12 @@ for (const [nome, v, esperado, chamadasEsperadas, situacao] of variantes) {
   const caso = join(raiz, nome), preparo = join(caso, 'preparo'), provaP2 = join(caso, 'p2'), ferramentas = join(caso, 'ferramentas');
   mkdirSync(preparo, { recursive: true }); mkdirSync(provaP2);
   cpSync(origem, join(preparo, 'codigo'), { recursive: true });
+  if (v.crlf) {
+    for (const nome of ['docs/banco/homologacao/p3_preflight.mjs', 'docs/banco/ferramentas/migracoes.mjs', 'docs/banco/ensaios/p1-local/sql.mjs']) {
+      const arquivo = join(preparo, 'codigo', nome);
+      writeFileSync(arquivo, readFileSync(arquivo, 'utf8').replace(/\r?\n/g, '\r\n'));
+    }
+  }
   mkdirSync(join(ferramentas, 'node_modules/wrangler/bin'), { recursive: true });
   writeFileSync(join(ferramentas, 'node_modules/wrangler/package.json'), '{"version":"4.162.0"}');
   writeFileSync(join(ferramentas, 'node_modules/wrangler/bin/wrangler.js'), '// nao executado');
@@ -41,7 +49,12 @@ for (const [nome, v, esperado, chamadasEsperadas, situacao] of variantes) {
   writeFileSync(join(preparo, 'preparo.json'), JSON.stringify({ preparo_p3: 'OK', revisao: '2a904de5e6c2fe79e2bd1e6343dda56e241f8c39',
     wrangler: '4.162.0', banco: 'gradip-homologacao', empacotamento: 'OK', operacoes_remotas: 0 }));
   writeFileSync(join(preparo, 'wrangler.homologacao.jsonc'), JSON.stringify(v.config ?? configBase));
-  if (v.alterarFonte) writeFileSync(join(preparo, 'codigo/docs/banco/homologacao/p3_preflight.mjs'), '// alterado');
+  if (v.alterarFonte) {
+    const arquivo = join(preparo, 'codigo/docs/banco/homologacao/p3_preflight.mjs');
+    const texto = readFileSync(arquivo, 'utf8');
+    assert.ok(texto.includes('AS tem_0042'));
+    writeFileSync(arquivo, texto.replace('AS tem_0042', 'AS tem_0043'));
+  }
   const chamadas = [];
   const chamar = (executavel, args, opts) => {
     const cmd = args.slice(1); chamadas.push(cmd);
