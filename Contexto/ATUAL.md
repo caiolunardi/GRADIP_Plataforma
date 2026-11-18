@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Preparação da homologação do P3 pronta (18/11/2026)
+
+Roteiro PowerShell para configurar e empacotar localmente o Worker do SHA auditado `2a904de`, reutilizando o comprovante privado do P2 e o Wrangler 4.162.0. Ensaio em PowerShell 5.1/Node 24 com prova fictícia: preparo, ZIP/expansão e configuração extraída passaram; ausência de prova e pasta privada em Git foram recusadas. Não houve operação remota.
+
+Próximo passo do responsável: executar o preparo na máquina que guarda o P2 e compartilhar só o JSON final; depois reconfirmar o alvo e executar o preflight, antes de aplicar 0041–0045. Google real, cinco segredos e homologação completa continuam pendentes (D-040). Sessões aprovadas na D-046 preservadas; demais parâmetros não receberam aprovação nesta rodada.
+
+[Rodada 063](rodadas/2026-11-18-063-banco-p3-preparo-homologacao.md) · [Preparação](../docs/auditorias/banco-p3-20261118/PREPARACAO_HOMOLOGACAO.md)
+
 ## Banco — Prazos das sessões aprovados (18/11/2026)
 
 O responsável aprovou **8 horas (480 min) para equipe/servidores** e **12 horas (720 min) para alunos**, com prazo absoluto, conforme D-046. Esta rodada registra a decisão; o código auditado já contém esses valores parametrizados. O registro de último uso não renova a validade da sessão.
