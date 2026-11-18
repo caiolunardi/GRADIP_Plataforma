@@ -2,9 +2,11 @@
 
 ## Estado
 
+**Atualização da rodada 066:** o responsável executou o invólucro corrigido `be380eb` no Windows e o preflight remoto retornou **OK**, com conta/nome/UUID confirmados, `tem_0042=0` e zero reservas. [Resumo recebido](PREFLIGHT_RESPONSAVEL_OK.json). Somente leitura; migrations e homologação integral continuam pendentes. Os passos abaixo servem também para repetir a conferência antes de operações posteriores.
+
 O responsável executou o preparo local do código `2a904de5e6c2fe79e2bd1e6343dda56e241f8c39` no computador do P2. A saída confirmou o Wrangler 4.162.0, o banco `gradip-homologacao`, o empacotamento OK e a consulta pronta, ainda não executada. Pasta local informada: `%LOCALAPPDATA%\GRADIP\P3-homologacao\preparo-da446a1f35694da7a0eab6b2d98377ab`.
 
-O próximo passo é o responsável executar [conferir_preflight.mjs](conferir_preflight.mjs). O roteiro faz exclusivamente `whoami --json`, `d1 list --json`, `d1 info --json` e o SELECT do preflight auditado. Não cria bancos, não aplica migrations, não publica Workers, não trata reservas e não acessa o Google.
+O responsável executou [conferir_preflight.mjs](conferir_preflight.mjs); futuras repetições usam o mesmo procedimento. O roteiro faz exclusivamente `whoami --json`, `d1 list --json`, `d1 info --json` e o SELECT do preflight auditado. Não cria bancos, não aplica migrations, não publica Workers, não trata reservas e não acessa o Google.
 
 ## Correção de compatibilidade Windows (rodada 065)
 
@@ -12,7 +14,7 @@ A primeira execução do responsável devolveu `FONTE_DIVERGE_DO_CODIGO_AUDITADO
 
 O invólucro corrigido normaliza somente CRLF para LF ao calcular esse hash. Não modifica os arquivos extraídos nem descarta BOM, espaços ou conteúdo. Uma alteração real no SELECT continua recusada antes do Wrangler, inclusive em arquivos CRLF. Se houver outra divergência, a recusa agora identifica o caminho público do fonte, sem exibir seu conteúdo.
 
-[Reprodução com git archive e controle anterior](REPRODUCAO_EOL.json) · [17/17 controles corrigidos](VERIFICACOES_EOL.jsonl). Os bytes no PC do responsável ainda não foram inspecionados; a confirmação operacional depende de repetir o comando com o invólucro corrigido. O preflight remoto continua pendente.
+[Reprodução com git archive e controle anterior](REPRODUCAO_EOL.json) · [17/17 controles corrigidos](VERIFICACOES_EOL.jsonl). Os bytes no PC do responsável não foram inspecionados diretamente; a repetição do invólucro corrigido pelo responsável retornou OK, confirmando a resolução operacional da ocorrência. O preflight de leitura foi concluído na rodada 066.
 
 ## Alvo e autenticação
 
@@ -42,7 +44,7 @@ O programa procura a versão fixada do Wrangler nas ferramentas do P2, do P1 e d
 | 3 | PARADA | Existe reserva vigente. Manter o adaptador parado, esperar o vencimento e repetir. |
 | 4 | TRATAR | Existem reservas vencidas. Preparar o tratamento auditado separadamente; este programa não o executa. |
 
-O responsável compartilha somente o JSON final. A nova consulta ainda não foi executada no D1 no momento desta entrega; o retorno do responsável será a evidência remota.
+O responsável compartilha somente o JSON final. A consulta foi executada pelo responsável no D1 e o JSON final recebido no chat está transcrito em PREFLIGHT_RESPONSAVEL_OK.json, sem identificadores reais.
 
 ## Verificação deste invólucro
 

@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Preflight remoto do P3 passou (18/11/2026)
+
+O responsável repetiu a conferência no Windows com o invólucro corrigido `be380eb`. O JSON retornou **OK**, com conta, nome e UUID confirmados contra a prova original do P2, `tem_0042=0` e zero tarefas EM_EXECUCAO, reservas vigentes ou vencidas. A execução foi somente de leitura; nenhuma migration foi aplicada por esse comando.
+
+A repetição confirma que o ajuste CRLF resolveu a recusa observada no computador do responsável. Evidência recebida no chat e transcrita sem identificadores reais. Próximo trabalho: preparar a aplicação controlada de 0041–0045, com nova confirmação do alvo e conferência do histórico, e continuar os recursos Google/OAuth/Apps Script de teste e segredos. **O preflight passou; a homologação integral do P3 permanece pendente.** D-040 e D-046 preservadas.
+
+[Rodada 066](rodadas/2026-11-18-066-banco-p3-preflight-remoto-ok.md) · [Resumo informado pelo responsável](../docs/auditorias/banco-p3-20261118/PREFLIGHT_RESPONSAVEL_OK.json)
+
 ## Banco — Ajuste CRLF do preflight pronto; repetir conferência (18/11/2026)
 
 O responsável recebeu `FONTE_DIVERGE_DO_CODIGO_AUDITADO` antes de qualquer chamada ao Wrangler. Reproduzida a recusa do invólucro em fontes intactas exportadas com `git archive` e `core.autocrlf=true`. Corrigida a comparação para normalizar somente CRLF para LF, mantendo a conferência integral do conteúdo e sem regravar os arquivos.
