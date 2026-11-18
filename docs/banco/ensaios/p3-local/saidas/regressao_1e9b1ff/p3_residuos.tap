@@ -1,0 +1,335 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: P3-B-01 resíduo: payload parcial (só NOME): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+not ok 1 - P3-B-01 resíduo: payload parcial (só NOME): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+  ---
+  duration_ms: 5.001872
+  type: 'test'
+  location: '<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:31:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"resultado":"SUCESSO","retorno":{"drive_arquivo_id":"arquivo-ficticio-000001","retomado":false},"erro":null}
+    + actual - expected
+    
+      [
+    +   'SUCESSO',
+    +   undefined,
+    +   undefined
+    -   'FALHA_DEFINITIVA',
+    -   'CAMPOS_AUSENTES',
+    -   'Campos sem valor: CURSO, ANO.'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FALHA_DEFINITIVA'
+    1: 'CAMPOS_AUSENTES'
+    2: 'Campos sem valor: CURSO, ANO.'
+  actual:
+    0: 'SUCESSO'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:35:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: P3-B-01 resíduo: payload vazio: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+not ok 2 - P3-B-01 resíduo: payload vazio: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+  ---
+  duration_ms: 1.894449
+  type: 'test'
+  location: '<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:31:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"resultado":"SUCESSO","retorno":{"drive_arquivo_id":"arquivo-ficticio-000001","retomado":false},"erro":null}
+    + actual - expected
+    
+      [
+    +   'SUCESSO',
+    +   undefined,
+    +   undefined
+    -   'FALHA_DEFINITIVA',
+    -   'CAMPOS_AUSENTES',
+    -   'Campos sem valor: NOME, CURSO, ANO.'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FALHA_DEFINITIVA'
+    1: 'CAMPOS_AUSENTES'
+    2: 'Campos sem valor: NOME, CURSO, ANO.'
+  actual:
+    0: 'SUCESSO'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:35:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: P3-B-01 resíduo: sem campos no payload: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+not ok 3 - P3-B-01 resíduo: sem campos no payload: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+  ---
+  duration_ms: 1.039422
+  type: 'test'
+  location: '<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:31:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"resultado":"SUCESSO","retorno":{"drive_arquivo_id":"arquivo-ficticio-000001","retomado":false},"erro":null}
+    + actual - expected
+    
+      [
+    +   'SUCESSO',
+    +   undefined,
+    +   undefined
+    -   'FALHA_DEFINITIVA',
+    -   'CAMPOS_AUSENTES',
+    -   'Campos sem valor: NOME, CURSO, ANO.'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FALHA_DEFINITIVA'
+    1: 'CAMPOS_AUSENTES'
+    2: 'Campos sem valor: NOME, CURSO, ANO.'
+  actual:
+    0: 'SUCESSO'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:35:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-B-01 resíduo: campo omitido depois de um preenchido (NOME e ANO, sem CURSO): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+not ok 4 - P3-B-01 resíduo: campo omitido depois de um preenchido (NOME e ANO, sem CURSO): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+  ---
+  duration_ms: 1.116136
+  type: 'test'
+  location: '<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:31:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"resultado":"SUCESSO","retorno":{"drive_arquivo_id":"arquivo-ficticio-000001","retomado":false},"erro":null}
+    + actual - expected
+    
+      [
+    +   'SUCESSO',
+    +   undefined,
+    +   undefined
+    -   'FALHA_DEFINITIVA',
+    -   'CAMPOS_AUSENTES',
+    -   'Campos sem valor: CURSO.'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FALHA_DEFINITIVA'
+    1: 'CAMPOS_AUSENTES'
+    2: 'Campos sem valor: CURSO.'
+  actual:
+    0: 'SUCESSO'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:35:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-B-01 resíduo: preenchimento completo fica PRONTO; a repetição devolve o mesmo documento
+ok 5 - P3-B-01 resíduo: preenchimento completo fica PRONTO; a repetição devolve o mesmo documento
+  ---
+  duration_ms: 7.485886
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: retomada depois de falha no meio das trocas completa a mesma cópia; a falha por campo ausente não vira PRONTO depois
+not ok 6 - P3-B-01 resíduo: retomada depois de falha no meio das trocas completa a mesma cópia; a falha por campo ausente não vira PRONTO depois
+  ---
+  duration_ms: 1.412309
+  type: 'test'
+  location: '<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:58:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'SUCESSO',
+    +   undefined,
+    +   'PRONTO'
+    -   'FALHA_DEFINITIVA',
+    -   'CAMPOS_AUSENTES',
+    -   'COPIA'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FALHA_DEFINITIVA'
+    1: 'CAMPOS_AUSENTES'
+    2: 'COPIA'
+  actual:
+    0: 'SUCESSO'
+    2: 'PRONTO'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:68:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-B-01 resíduo: contrato explícito: marcador de outra forma no modelo e valor ou nome inválido no payload são recusados; sobra depois da troca não vira PRONTO
+not ok 7 - P3-B-01 resíduo: contrato explícito: marcador de outra forma no modelo e valor ou nome inválido no payload são recusados; sobra depois da troca não vira PRONTO
+  ---
+  duration_ms: 1.301143
+  type: 'test'
+  location: '<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:74:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'SUCESSO',
+    +   undefined
+    -   'FALHA_DEFINITIVA',
+    -   'MARCADOR_INVALIDO'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FALHA_DEFINITIVA'
+    1: 'MARCADOR_INVALIDO'
+  actual:
+    0: 'SUCESSO'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:80:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-NB-02 resíduo: o preflight recusa (saída 2) toda leitura inválida ou incoerente e preserva OK, JA_APLICADA, PARADA e TRATAR
+not ok 8 - P3-NB-02 resíduo: o preflight recusa (saída 2) toda leitura inválida ou incoerente e preserva OK, JA_APLICADA, PARADA e TRATAR
+  ---
+  duration_ms: 0.342278
+  type: 'test'
+  location: '<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:136:1'
+  failureType: 'testCodeFailure'
+  error: 'preflight.avaliarSaida is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:137:81)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-NB-02 resíduo: a linha de comando --resultado devolve o código de saída e a orientação mostrada ao responsável
+not ok 9 - P3-NB-02 resíduo: a linha de comando --resultado devolve o código de saída e a orientação mostrada ao responsável
+  ---
+  duration_ms: 923.845369
+  type: 'test'
+  location: '<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:149:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'reauditoria: envelope com success false (objeto): saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."',
+    +   'reauditoria literal: objeto com success true e linha só com vigentes: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."',
+    +   'reauditoria literal: objeto com success true e tem_0042 "0": saída 0, JA_APLICADA, "A 0042 já está registrada; não há reserva antiga a tratar."',
+    +   'reauditoria: linha só com vigentes: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."',
+    +   'reauditoria: tem_0042 "0" (texto) com reserva vigente: saída 0, JA_APLICADA, "A 0042 já está registrada; não há reserva antiga a tratar."',
+    +   'entrada vazia: saída 1, SAIDA_ILEGIVEL:<anonymous_script>:1, ""',
+    +   'envelope de erro do Wrangler: saída 1, SAIDA_ILEGIVEL:file://<worktree-1e9b1ff>/docs/banco/homologacao/p3_preflight.mjs:50, ""',
+    +   'envelope sem success: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."',
+    +   'success false no envelope: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."',
+    +   'dois envelopes: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."',
+    +   'nenhum envelope: saída 1, SAIDA_ILEGIVEL:file://<worktree-1e9b1ff>/docs/banco/homologacao/p3_preflight.mjs:50, ""',
+    +   'duas linhas: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."',
+    +   'nenhuma linha: saída 1, SAIDA_ILEGIVEL:file://<worktree-1e9b1ff>/docs/banco/homologacao/p3_preflight.mjs:50, ""',
+    +   'campo a mais: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."',
+    +   'contagem negativa: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."',
+    +   'contagem fracionária: saída 4, TRATAR, "Há 1.5 tarefa(s) EM_EXECUCAO com a reserva vencida (0 de e-mail, que ficarão ENVIO_INCERTO sem reenvio). Rode docs/banco/homologacao/p3_reservas_antigas.sql e o preflight de novo."',
+    +   'agora ausente (nulo): saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."',
+    +   'total diferente de vigentes mais vencidas: saída 4, TRATAR, "Há 1 tarefa(s) EM_EXECUCAO com a reserva vencida (0 de e-mail, que ficarão ENVIO_INCERTO sem reenvio). Rode docs/banco/homologacao/p3_reservas_antigas.sql e o preflight de novo."',
+    +   'e-mails acima do total: saída 4, TRATAR, "Há 1 tarefa(s) EM_EXECUCAO com a reserva vencida (2 de e-mail, que ficarão ENVIO_INCERTO sem reenvio). Rode docs/banco/homologacao/p3_reservas_antigas.sql e o preflight de novo."',
+    +   'reserva sem tarefa EM_EXECUCAO: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."',
+    +   'tarefa EM_EXECUCAO sem instante da reserva: saída 4, TRATAR, "Há 1 tarefa(s) EM_EXECUCAO com a reserva vencida (0 de e-mail, que ficarão ENVIO_INCERTO sem reenvio). Rode docs/banco/homologacao/p3_reservas_antigas.sql e o preflight de novo."',
+    +   'vigente com reserva já vencida: saída 3, PARADA, "Há 1 reserva(s) vigente(s). Pare o adaptador (gatilho), espere passar 2027-03-01T11:00:00.000Z e rode o preflight de novo. Não aplique a 0042, não encurte reservas e não apague tentativas."',
+    +   'só vencidas com reserva futura: saída 4, TRATAR, "Há 1 tarefa(s) EM_EXECUCAO com a reserva vencida (0 de e-mail, que ficarão ENVIO_INCERTO sem reenvio). Rode docs/banco/homologacao/p3_reservas_antigas.sql e o preflight de novo."'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'reauditoria: envelope com success false (objeto): saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."'
+    1: 'reauditoria literal: objeto com success true e linha só com vigentes: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."'
+    2: 'reauditoria literal: objeto com success true e tem_0042 "0": saída 0, JA_APLICADA, "A 0042 já está registrada; não há reserva antiga a tratar."'
+    3: 'reauditoria: linha só com vigentes: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."'
+    4: 'reauditoria: tem_0042 "0" (texto) com reserva vigente: saída 0, JA_APLICADA, "A 0042 já está registrada; não há reserva antiga a tratar."'
+    5: 'entrada vazia: saída 1, SAIDA_ILEGIVEL:<anonymous_script>:1, ""'
+    6: 'envelope de erro do Wrangler: saída 1, SAIDA_ILEGIVEL:file://<worktree-1e9b1ff>/docs/banco/homologacao/p3_preflight.mjs:50, ""'
+    7: 'envelope sem success: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."'
+    8: 'success false no envelope: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."'
+    9: 'dois envelopes: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."'
+    10: 'nenhum envelope: saída 1, SAIDA_ILEGIVEL:file://<worktree-1e9b1ff>/docs/banco/homologacao/p3_preflight.mjs:50, ""'
+    11: 'duas linhas: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."'
+    12: 'nenhuma linha: saída 1, SAIDA_ILEGIVEL:file://<worktree-1e9b1ff>/docs/banco/homologacao/p3_preflight.mjs:50, ""'
+    13: 'campo a mais: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."'
+    14: 'contagem negativa: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."'
+    15: 'contagem fracionária: saída 4, TRATAR, "Há 1.5 tarefa(s) EM_EXECUCAO com a reserva vencida (0 de e-mail, que ficarão ENVIO_INCERTO sem reenvio). Rode docs/banco/homologacao/p3_reservas_antigas.sql e o preflight de novo."'
+    16: 'agora ausente (nulo): saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."'
+    17: 'total diferente de vigentes mais vencidas: saída 4, TRATAR, "Há 1 tarefa(s) EM_EXECUCAO com a reserva vencida (0 de e-mail, que ficarão ENVIO_INCERTO sem reenvio). Rode docs/banco/homologacao/p3_reservas_antigas.sql e o preflight de novo."'
+    18: 'e-mails acima do total: saída 4, TRATAR, "Há 1 tarefa(s) EM_EXECUCAO com a reserva vencida (2 de e-mail, que ficarão ENVIO_INCERTO sem reenvio). Rode docs/banco/homologacao/p3_reservas_antigas.sql e o preflight de novo."'
+    19: 'reserva sem tarefa EM_EXECUCAO: saída 0, OK, "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."'
+    20: 'tarefa EM_EXECUCAO sem instante da reserva: saída 4, TRATAR, "Há 1 tarefa(s) EM_EXECUCAO com a reserva vencida (0 de e-mail, que ficarão ENVIO_INCERTO sem reenvio). Rode docs/banco/homologacao/p3_reservas_antigas.sql e o preflight de novo."'
+    21: 'vigente com reserva já vencida: saída 3, PARADA, "Há 1 reserva(s) vigente(s). Pare o adaptador (gatilho), espere passar 2027-03-01T11:00:00.000Z e rode o preflight de novo. Não aplique a 0042, não encurte reservas e não apague tentativas."'
+    22: 'só vencidas com reserva futura: saída 4, TRATAR, "Há 1 tarefa(s) EM_EXECUCAO com a reserva vencida (0 de e-mail, que ficarão ENVIO_INCERTO sem reenvio). Rode docs/banco/homologacao/p3_reservas_antigas.sql e o preflight de novo."'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-1e9b1ff>/tests/banco/p3_residuos.test.mjs:163:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 1
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2103.880558

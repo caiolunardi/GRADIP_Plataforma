@@ -3,55 +3,55 @@ TAP version 13
 # Subtest: DP-09 aud-selo/1: a rotina sela cada evento em ordem, a corrente refeita fora do Worker confere, e sem evento novo a rotina não faz nada
 ok 1 - DP-09 aud-selo/1: a rotina sela cada evento em ordem, a corrente refeita fora do Worker confere, e sem evento novo a rotina não faz nada
   ---
-  duration_ms: 1539.486711
+  duration_ms: 1506.919313
   type: 'test'
   ...
 # Subtest: DP-09: duas rodadas de selo ao mesmo tempo gravam uma corrente só (SELO_CONCORRENTE na outra)
 ok 2 - DP-09: duas rodadas de selo ao mesmo tempo gravam uma corrente só (SELO_CONCORRENTE na outra)
   ---
-  duration_ms: 1413.125077
+  duration_ms: 1200.809156
   type: 'test'
   ...
 # Subtest: DP-09 âncora: a rotina diária cria uma âncora e a tarefa de exportação; repetir no mesmo seq não cria outra; a conferência acusa evento alterado depois do selo
 ok 3 - DP-09 âncora: a rotina diária cria uma âncora e a tarefa de exportação; repetir no mesmo seq não cria outra; a conferência acusa evento alterado depois do selo
   ---
-  duration_ms: 2040.062623
+  duration_ms: 1774.597914
   type: 'test'
   ...
 # Subtest: DP-09 restauração: o banco restaurado de antes não alcança a âncora mais nova (INALCANCADA) e confere a antiga
 ok 4 - DP-09 restauração: o banco restaurado de antes não alcança a âncora mais nova (INALCANCADA) e confere a antiga
   ---
-  duration_ms: 2702.592969
+  duration_ms: 2411.804655
   type: 'test'
   ...
 # Subtest: DP-10 navegação: só os campos do contrato, com a sessão do servidor; termo, URL, token e e-mail são descartados e contados
 ok 5 - DP-10 navegação: só os campos do contrato, com a sessão do servidor; termo, URL, token e e-mail são descartados e contados
   ---
-  duration_ms: 1382.327956
+  duration_ms: 1342.595178
   type: 'test'
   ...
 # Subtest: DP-10 retenção: a navegação fica 30 dias contados da recepção no servidor (no instante exato, ainda fica) e o expurgo tem evento próprio
 ok 6 - DP-10 retenção: a navegação fica 30 dias contados da recepção no servidor (no instante exato, ainda fica) e o expurgo tem evento próprio
   ---
-  duration_ms: 1059.706025
+  duration_ms: 911.535042
   type: 'test'
   ...
 # Subtest: DP-10: a busca registra a ocorrência e a contagem, nunca o termo; abrir a ficha é evento com o id técnico da pessoa
 ok 7 - DP-10: a busca registra a ocorrência e a contagem, nunca o termo; abrir a ficha é evento com o id técnico da pessoa
   ---
-  duration_ms: 1503.608313
+  duration_ms: 1309.819795
   type: 'test'
   ...
 # Subtest: DP-21: nome, e-mail, N2 pessoal e texto livre ficam com valor_omitido = 1; o campo de estado tem a trilha inteira com antes e depois
 ok 8 - DP-21: nome, e-mail, N2 pessoal e texto livre ficam com valor_omitido = 1; o campo de estado tem a trilha inteira com antes e depois
   ---
-  duration_ms: 1431.264907
+  duration_ms: 1228.604539
   type: 'test'
   ...
 # Subtest: DP-21: Nº USP e N3 ficam omitidos mesmo quando a instrução passa o valor; campo sem classe no DDL é recusado ao montar
 ok 9 - DP-21: Nº USP e N3 ficam omitidos mesmo quando a instrução passa o valor; campo sem classe no DDL é recusado ao montar
   ---
-  duration_ms: 748.45513
+  duration_ms: 796.025428
   type: 'test'
   ...
 1..9
@@ -62,4 +62,4 @@ ok 9 - DP-21: Nº USP e N3 ficam omitidos mesmo quando a instrução passa o val
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 15115.935145
+# duration_ms 13626.4583

@@ -1,0 +1,65 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: P3-B-01 resíduo: payload parcial (só NOME): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+ok 1 - P3-B-01 resíduo: payload parcial (só NOME): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+  ---
+  duration_ms: 3.878717
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: payload vazio: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+ok 2 - P3-B-01 resíduo: payload vazio: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+  ---
+  duration_ms: 1.10934
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: sem campos no payload: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+ok 3 - P3-B-01 resíduo: sem campos no payload: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+  ---
+  duration_ms: 0.922255
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: campo omitido depois de um preenchido (NOME e ANO, sem CURSO): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+ok 4 - P3-B-01 resíduo: campo omitido depois de um preenchido (NOME e ANO, sem CURSO): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+  ---
+  duration_ms: 0.991718
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: preenchimento completo fica PRONTO; a repetição devolve o mesmo documento
+ok 5 - P3-B-01 resíduo: preenchimento completo fica PRONTO; a repetição devolve o mesmo documento
+  ---
+  duration_ms: 1.352303
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: retomada depois de falha no meio das trocas completa a mesma cópia; a falha por campo ausente não vira PRONTO depois
+ok 6 - P3-B-01 resíduo: retomada depois de falha no meio das trocas completa a mesma cópia; a falha por campo ausente não vira PRONTO depois
+  ---
+  duration_ms: 1.063815
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: contrato explícito: marcador de outra forma no modelo e valor ou nome inválido no payload são recusados; sobra depois da troca não vira PRONTO
+ok 7 - P3-B-01 resíduo: contrato explícito: marcador de outra forma no modelo e valor ou nome inválido no payload são recusados; sobra depois da troca não vira PRONTO
+  ---
+  duration_ms: 2.034106
+  type: 'test'
+  ...
+# Subtest: P3-NB-02 resíduo: o preflight recusa (saída 2) toda leitura inválida ou incoerente e preserva OK, JA_APLICADA, PARADA e TRATAR
+ok 8 - P3-NB-02 resíduo: o preflight recusa (saída 2) toda leitura inválida ou incoerente e preserva OK, JA_APLICADA, PARADA e TRATAR
+  ---
+  duration_ms: 8.863779
+  type: 'test'
+  ...
+# Subtest: P3-NB-02 resíduo: a linha de comando --resultado devolve o código de saída e a orientação mostrada ao responsável
+ok 9 - P3-NB-02 resíduo: a linha de comando --resultado devolve o código de saída e a orientação mostrada ao responsável
+  ---
+  duration_ms: 1058.724682
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2255.079322

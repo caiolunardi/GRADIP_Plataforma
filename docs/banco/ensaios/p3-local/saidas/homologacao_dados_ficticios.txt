@@ -16,13 +16,6 @@ Use --remote if you want to access the remote instance.
     "results": [],
     "success": true,
     "meta": {
-      "duration": 1
-    }
-  },
-  {
-    "results": [],
-    "success": true,
-    "meta": {
       "duration": 0
     }
   },
@@ -65,7 +58,14 @@ Use --remote if you want to access the remote instance.
     "results": [],
     "success": true,
     "meta": {
-      "duration": 1
+      "duration": 0
+    }
+  },
+  {
+    "results": [],
+    "success": true,
+    "meta": {
+      "duration": 0
     }
   },
   {

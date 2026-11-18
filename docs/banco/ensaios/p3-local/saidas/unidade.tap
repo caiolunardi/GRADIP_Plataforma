@@ -3,235 +3,235 @@ TAP version 13
 # Subtest: C1a ACE-R09 AUD-R01: conclusão autorizada com a versão lida grava tudo num batch, com o instante da decisão
 ok 1 - C1a ACE-R09 AUD-R01: conclusão autorizada com a versão lida grava tudo num batch, com o instante da decisão
   ---
-  duration_ms: 1119.277505
+  duration_ms: 900.670571
   type: 'test'
   ...
 # Subtest: C1b P8: versão superada dá CONFLITO registrado no mesmo batch, com o instante e o perfil, e nada do negócio muda
 ok 2 - C1b P8: versão superada dá CONFLITO registrado no mesmo batch, com o instante e o perfil, e nada do negócio muda
   ---
-  duration_ms: 1040.539241
+  duration_ms: 996.031048
   type: 'test'
   ...
 # Subtest: C1c CL-1: repetir a mesma execução devolve o registrado, sem reaplicar nada (SUCESSO e CONFLITO)
 ok 3 - C1c CL-1: repetir a mesma execução devolve o registrado, sem reaplicar nada (SUCESSO e CONFLITO)
   ---
-  duration_ms: 1299.023936
+  duration_ms: 1141.327427
   type: 'test'
   ...
 # Subtest: C1d: estado final CONCLUIDO, versão 2, um sucesso por execução e nenhuma marca
 ok 4 - C1d: estado final CONCLUIDO, versão 2, um sucesso por execução e nenhuma marca
   ---
-  duration_ms: 1159.339104
+  duration_ms: 1046.979957
   type: 'test'
   ...
 # Subtest: I-1 CL-1 em sequência: a mesma chave com outro conteúdo, outra conta ou outra operação é recusada com tipo
 ok 5 - I-1 CL-1 em sequência: a mesma chave com outro conteúdo, outra conta ou outra operação é recusada com tipo
   ---
-  duration_ms: 1337.235478
+  duration_ms: 1134.275695
   type: 'test'
   ...
 # Subtest: I-1 CL-1 em corrida: duas chamadas com a mesma execução, ao mesmo tempo
 ok 6 - I-1 CL-1 em corrida: duas chamadas com a mesma execução, ao mesmo tempo
   ---
-  duration_ms: 1200.997186
+  duration_ms: 1079.81115
   type: 'test'
   ...
 # Subtest: SOL-R03 I-1 em sequência: a mesma chave de envio devolve o mesmo pedido; com outro conteúdo, é recusada
 ok 7 - SOL-R03 I-1 em sequência: a mesma chave de envio devolve o mesmo pedido; com outro conteúdo, é recusada
   ---
-  duration_ms: 1131.273698
+  duration_ms: 1012.448776
   type: 'test'
   ...
 # Subtest: SOL-R03 I-1 em corrida: dois envios com a mesma chave ao mesmo tempo
 ok 8 - SOL-R03 I-1 em corrida: dois envios com a mesma chave ao mesmo tempo
   ---
-  duration_ms: 1233.589299
+  duration_ms: 1027.334303
   type: 'test'
   ...
 # Subtest: C3a SOL-R05: dois recebimentos geram TST-20271-00001 e TST-20271-00002, relidos do banco
 ok 9 - C3a SOL-R05: dois recebimentos geram TST-20271-00001 e TST-20271-00002, relidos do banco
   ---
-  duration_ms: 883.291826
+  duration_ms: 800.568491
   type: 'test'
   ...
 # Subtest: C3c C12k: envio com a sessão encerrada entre a checagem prévia e o batch é NEGADO no batch; nada nasce, nem tarefa
 ok 10 - C3c C12k: envio com a sessão encerrada entre a checagem prévia e o batch é NEGADO no batch; nada nasce, nem tarefa
   ---
-  duration_ms: 885.424723
+  duration_ms: 789.65877
   type: 'test'
   ...
 # Subtest: C12k INT-R01: o recebimento cria a mensagem e a tarefa de envio no mesmo batch (recibo sem responder para, INT-R02)
 ok 11 - C12k INT-R01: o recebimento cria a mensagem e a tarefa de envio no mesmo batch (recibo sem responder para, INT-R02)
   ---
-  duration_ms: 791.296451
+  duration_ms: 655.040881
   type: 'test'
   ...
 # Subtest: C2 C13f: escrita recusada depois de a guarda admitir desfaz o batch inteiro, inclusive a marca e o evento
 ok 12 - C2 C13f: escrita recusada depois de a guarda admitir desfaz o batch inteiro, inclusive a marca e o evento
   ---
-  duration_ms: 997.916307
+  duration_ms: 912.76697
   type: 'test'
   ...
 # Subtest: CL-3: execucao_id e UUIDs dos dados fora da forma são recusados antes do batch, com evento na chave nova
 ok 13 - CL-3: execucao_id e UUIDs dos dados fora da forma são recusados antes do batch, com evento na chave nova
   ---
-  duration_ms: 896.967925
+  duration_ms: 681.822552
   type: 'test'
   ...
 # Subtest: I-1: HMAC-SHA-256 com chave fictícia, canônico e gravado na marca e no evento
 ok 14 - I-1: HMAC-SHA-256 com chave fictícia, canônico e gravado na marca e no evento
   ---
-  duration_ms: 735.802802
+  duration_ms: 781.961774
   type: 'test'
   ...
 # Subtest: ADR-B009: controle positivo, com o módulo tst habilitado no ambiente o envio passa
 ok 15 - ADR-B009: controle positivo, com o módulo tst habilitado no ambiente o envio passa
   ---
-  duration_ms: 787.751405
+  duration_ms: 548.712441
   type: 'test'
   ...
 # Subtest: ADR-B009: sem tst em MODULOS_HABILITADOS, a operação do módulo é NEGADA (MODULO_NAO_HABILITADO)
 ok 16 - ADR-B009: sem tst em MODULOS_HABILITADOS, a operação do módulo é NEGADA (MODULO_NAO_HABILITADO)
   ---
-  duration_ms: 828.473916
+  duration_ms: 728.360851
   type: 'test'
   ...
 # Subtest: ADR-B009 AUD-R08: operação inativa em ace_operacoes é recusada na checagem prévia e, se desativada depois dela, no batch
 ok 17 - ADR-B009 AUD-R08: operação inativa em ace_operacoes é recusada na checagem prévia e, se desativada depois dela, no batch
   ---
-  duration_ms: 917.932847
+  duration_ms: 828.993534
   type: 'test'
   ...
 # Subtest: ADR-B009: o catálogo do código confere com ace_operacoes, e a divergência é apontada
 ok 18 - ADR-B009: o catálogo do código confere com ace_operacoes, e a divergência é apontada
   ---
-  duration_ms: 666.04579
+  duration_ms: 588.571226
   type: 'test'
   ...
 # Subtest: C12a: controle positivo com sessão aberta, conta ativa e atribuição vigente
 ok 19 - C12a: controle positivo com sessão aberta, conta ativa e atribuição vigente
   ---
-  duration_ms: 807.475722
+  duration_ms: 789.389849
   type: 'test'
   ...
 # Subtest: C12b ACE-R06 ACE-R09: revogação confirmada entre a checagem prévia e o batch; a conclusão é NEGADA no batch e só o evento entra
 ok 20 - C12b ACE-R06 ACE-R09: revogação confirmada entre a checagem prévia e o batch; a conclusão é NEGADA no batch e só o evento entra
   ---
-  duration_ms: 1109.194344
+  duration_ms: 982.628235
   type: 'test'
   ...
 # Subtest: C12e: repetição antes da revogação devolve o registrado; depois, NEGADO na chave livre, sem devolver nada
 ok 21 - C12e: repetição antes da revogação devolve o registrado; depois, NEGADO na chave livre, sem devolver nada
   ---
-  duration_ms: 1108.930296
+  duration_ms: 986.680481
   type: 'test'
   ...
 # Subtest: C12f: atribuição vencida e atribuição que ainda não começou, no instante da decisão
 ok 22 - C12f: atribuição vencida e atribuição que ainda não começou, no instante da decisão
   ---
-  duration_ms: 970.603295
+  duration_ms: 845.177799
   type: 'test'
   ...
 # Subtest: C12g: sessão encerrada pela pessoa e sessão expirada
 ok 23 - C12g: sessão encerrada pela pessoa e sessão expirada
   ---
-  duration_ms: 1005.386907
+  duration_ms: 868.790384
   type: 'test'
   ...
 # Subtest: C12h: conta bloqueada com a sessão ainda aberta
 ok 24 - C12h: conta bloqueada com a sessão ainda aberta
   ---
-  duration_ms: 848.164135
+  duration_ms: 780.337946
   type: 'test'
   ...
 # Subtest: C12i: perfil LEITOR, sem a operação, é NEGADO (antes do batch e dentro dele)
 ok 25 - C12i: perfil LEITOR, sem a operação, é NEGADO (antes do batch e dentro dele)
   ---
-  duration_ms: 845.282787
+  duration_ms: 728.351567
   type: 'test'
   ...
 # Subtest: C12l: outra conta apresentando a atribuição vigente de outra pessoa
 ok 26 - C12l: outra conta apresentando a atribuição vigente de outra pessoa
   ---
-  duration_ms: 767.330485
+  duration_ms: 690.708392
   type: 'test'
   ...
 # Subtest: C12j: escopo por recurso; o pedido RESERVADO fica fora (FORA_DO_ESCOPO)
 ok 27 - C12j: escopo por recurso; o pedido RESERVADO fica fora (FORA_DO_ESCOPO)
   ---
-  duration_ms: 833.658897
+  duration_ms: 775.871117
   type: 'test'
   ...
 # Subtest: C13a C13h: atribuição vigente na checagem prévia (12:59:59, hora do Worker), fim às 13:00:00, decisão às 13:00:01 pelo relógio do banco
 ok 28 - C13a C13h: atribuição vigente na checagem prévia (12:59:59, hora do Worker), fim às 13:00:00, decisão às 13:00:01 pelo relógio do banco
   ---
-  duration_ms: 812.157692
+  duration_ms: 757.344182
   type: 'test'
   ...
 # Subtest: C13b: a sessão expira às 13:00:00, entre a checagem prévia e a decisão, na conclusão e no envio do aluno
 ok 29 - C13b: a sessão expira às 13:00:00, entre a checagem prévia e a decisão, na conclusão e no envio do aluno
   ---
-  duration_ms: 1076.167612
+  duration_ms: 941.39836
   type: 'test'
   ...
 # Subtest: C13c: no instante exato da expiração da sessão e do fim da atribuição, NEGADO (fim exclusivo)
 ok 30 - C13c: no instante exato da expiração da sessão e do fim da atribuição, NEGADO (fim exclusivo)
   ---
-  duration_ms: 1056.722897
+  duration_ms: 884.074191
   type: 'test'
   ...
 # Subtest: C13d: a atribuição começa no instante da decisão (início inclusivo): SUCESSO
 ok 31 - C13d: a atribuição começa no instante da decisão (início inclusivo): SUCESSO
   ---
-  duration_ms: 870.247932
+  duration_ms: 752.237259
   type: 'test'
   ...
 # Subtest: C13e: as mesmas guardas nos caminhos de escrita do núcleo (pes, ace, ins e doc; o envio de sol está no C13b)
 ok 32 - C13e: as mesmas guardas nos caminhos de escrita do núcleo (pes, ace, ins e doc; o envio de sol está no C13b)
   ---
-  duration_ms: 816.381199
+  duration_ms: 657.662925
   type: 'test'
   ...
 # Subtest: C13g: sem o relógio controlado, o instante vem do relógio do banco, em UTC com milissegundos, igual na classificação e nas datas gravadas
 ok 33 - C13g: sem o relógio controlado, o instante vem do relógio do banco, em UTC com milissegundos, igual na classificação e nas datas gravadas
   ---
-  duration_ms: 1041.662956
+  duration_ms: 762.272814
   type: 'test'
   ...
 # Subtest: ACE-R01 P3: sem identidade emitida pelo teste local, o serviço não escreve nada
 ok 34 - ACE-R01 P3: sem identidade emitida pelo teste local, o serviço não escreve nada
   ---
-  duration_ms: 904.397752
+  duration_ms: 815.901973
   type: 'test'
   ...
 # Subtest: catálogo do código: módulos fictícios ficam fora sem extras e são recusados fora do teste local
 ok 35 - catálogo do código: módulos fictícios ficam fora sem extras e são recusados fora do teste local
   ---
-  duration_ms: 1.090334
+  duration_ms: 0.724893
   type: 'test'
   ...
 # Subtest: SOL-R03 rodada 048: a chave de envio de outra conta é RECUSADA (CHAVE_EM_USO), com evento e sem devolver pedido nem protocolo; a mesma conta repete
 ok 36 - SOL-R03 rodada 048: a chave de envio de outra conta é RECUSADA (CHAVE_EM_USO), com evento e sem devolver pedido nem protocolo; a mesma conta repete
   ---
-  duration_ms: 1619.939108
+  duration_ms: 1207.435287
   type: 'test'
   ...
 # Subtest: SOL-R03 rodada 048 em corrida: a mesma chave por duas contas ao mesmo tempo dá um pedido e uma recusa CHAVE_EM_USO
 ok 37 - SOL-R03 rodada 048 em corrida: a mesma chave por duas contas ao mesmo tempo dá um pedido e uma recusa CHAVE_EM_USO
   ---
-  duration_ms: 966.606288
+  duration_ms: 798.518882
   type: 'test'
   ...
 # Subtest: ACE-R09 rodada 048: a classe da operação em ace_operacoes diferente da do código recusa no batch, mesmo mudada depois da preparação
 ok 38 - ACE-R09 rodada 048: a classe da operação em ace_operacoes diferente da do código recusa no batch, mesmo mudada depois da preparação
   ---
-  duration_ms: 1378.744385
+  duration_ms: 1215.246863
   type: 'test'
   ...
 # Subtest: ACE-R09 rodada 048: a preparação escolhe a atribuição válida quando convive com uma candidata futura ou fora do escopo; o batch revalida
 ok 39 - ACE-R09 rodada 048: a preparação escolhe a atribuição válida quando convive com uma candidata futura ou fora do escopo; o batch revalida
   ---
-  duration_ms: 1249.884477
+  duration_ms: 1193.494336
   type: 'test'
   ...
 1..39
@@ -242,4 +242,4 @@ ok 39 - ACE-R09 rodada 048: a preparação escolhe a atribuição válida quando
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 39334.263731
+# duration_ms 34284.652258

@@ -13,6 +13,7 @@
 {"suite":"migracoes","teste":"R-01 a R-05: o catálogo do D1 é o esquema das migrations; d1_migrations e sis_migracoes_registro conferem; sem violação de FK","ids":["R-01","R-05"],"esperado":"passa","obtido":"passa"}
 {"suite":"migracoes","teste":"M-01 a M-12: a pasta migrations/ confere com o DDL anotado (corpo, registro, checksum, LF, CL-2, esquema)","ids":["M-01","M-12","CL-2"],"esperado":"passa","obtido":"passa"}
 {"suite":"migracoes","teste":"I-3: alteração de uma migration depois de aplicada é detectada pelo checksum, que o Wrangler não confere","ids":["I-3"],"esperado":"passa","obtido":"passa"}
+{"suite":"migracoes","teste":"P3-NB-04: a configuração temporária da fixture I-3 serializa um caminho do Windows; o Wrangler lê o caminho exato","ids":["P3","I-3"],"esperado":"passa","obtido":"passa"}
 {"suite":"migracoes","teste":"controles negativos da pasta: corpo, registro e checksum alterados; arquivo a mais, a menos e renomeado; CRLF","ids":[],"esperado":"passa","obtido":"passa"}
 {"suite":"migracoes","teste":"controles negativos do catálogo: índice a mais, SQL alterado, checksum errado, nome sem registro, FK violada","ids":[],"esperado":"passa","obtido":"passa"}
 {"suite":"migracoes","teste":"R-05 rodada 048: zero linhas do foreign_key_check só valem num envelope de sucesso; saída vazia, de erro ou sem sucesso reprova o catálogo","ids":["R-05"],"esperado":"passa","obtido":"passa"}
@@ -76,6 +77,15 @@
 {"suite":"p3_login","teste":"ACE-R02: o último uso é gravado no máximo a cada 5 min, com a hora do Worker, e não prolonga a sessão","ids":["ACE-R02"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_login","teste":"ACE-R06: revogar a atribuição encerra a sessão aberta (REVOGACAO), e a próxima operação dela é negada e registrada","ids":["ACE-R06"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_login","teste":"prazos de sessão: parâmetros do ambiente, com os valores propostos quando faltam ou saem dos limites","ids":[],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_residuos","teste":"P3-B-01 resíduo: payload parcial (só NOME): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_residuos","teste":"P3-B-01 resíduo: payload vazio: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_residuos","teste":"P3-B-01 resíduo: sem campos no payload: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_residuos","teste":"P3-B-01 resíduo: campo omitido depois de um preenchido (NOME e ANO, sem CURSO): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_residuos","teste":"P3-B-01 resíduo: preenchimento completo fica PRONTO; a repetição devolve o mesmo documento","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_residuos","teste":"P3-B-01 resíduo: retomada depois de falha no meio das trocas completa a mesma cópia; a falha por campo ausente não vira PRONTO depois","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_residuos","teste":"P3-B-01 resíduo: contrato explícito: marcador de outra forma no modelo e valor ou nome inválido no payload são recusados; sobra depois da troca não vira PRONTO","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_residuos","teste":"P3-NB-02 resíduo: o preflight recusa (saída 2) toda leitura inválida ou incoerente e preserva OK, JA_APLICADA, PARADA e TRATAR","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_residuos","teste":"P3-NB-02 resíduo: a linha de comando --resultado devolve o código de saída e a orientação mostrada ao responsável","ids":["P3"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_transicao_0042","teste":"P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0045 se aplicam","ids":["P3","P2"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_transicao_0042","teste":"P3-NB-02: avaliação do preflight (unidade)","ids":["P3"],"esperado":"passa","obtido":"passa"}
 {"suite":"regras","teste":"INS-R02: janela inclusiva nas duas pontas, no instante da decisão","ids":["INS-R02"],"esperado":"passa","obtido":"passa"}
@@ -175,7 +185,7 @@
 {"caso":{"suite":"correcoes","caso":"P3-B-02 resposta do USAR perdida","esperado":"FALHA_TEMPORARIA, TRANSFERENCIA_EM_CURSO, depois ok com 1 arquivo","obtido":"ok, 1 arquivo, NO_DRIVE"}}
 {"caso":{"suite":"correcoes","caso":"P3-B-02 falha antes de criar / criação com resposta perdida","esperado":"1 arquivo por documento, NO_DRIVE","obtido":"1 e 1 arquivo"}}
 {"caso":{"suite":"correcoes","caso":"P3-B-02 conclusão com resposta perdida e repetição depois do sucesso","esperado":"ja_concluido sem nova criação; repetição com outro arquivo CONCLUSAO_DIVERGENTE","obtido":"ja_concluido, CONCLUSAO_DIVERGENTE"}}
-{"caso":{"suite":"correcoes","caso":"P3-B-02 duas chamadas simultâneas","esperado":"uma ok, uma TRANSFERENCIA_EM_CURSO, 1 arquivo","obtido":"TRANSFERENCIA_EM_CURSO, ok, 1 arquivo"}}
+{"caso":{"suite":"correcoes","caso":"P3-B-02 duas chamadas simultâneas","esperado":"uma ok, uma TRANSFERENCIA_EM_CURSO, 1 arquivo","obtido":"ok, TRANSFERENCIA_EM_CURSO, 1 arquivo"}}
 {"caso":{"suite":"correcoes","caso":"P3-B-02 prazo vencido","esperado":"BILHETE_VENCIDO, TRANSFERENCIA_VENCIDA, FALHA_TRANSFERENCIA, divergência TRANSFERENCIA_NAO_CONCLUIDA","obtido":"TRANSFERENCIA_VENCIDA, FALHA_TRANSFERENCIA, TRANSFERENCIA_NAO_CONCLUIDA"}}
 {"caso":{"suite":"correcoes","caso":"P3-B-02 negativos","esperado":"CONTEUDO_DIVERGENTE (sem e com arquivo certo), TRANSFERENCIA_DIVERGENTE, bilhete fora do banco","obtido":"CONTEUDO_DIVERGENTE, CONTEUDO_DIVERGENTE com NO_DRIVE, TRANSFERENCIA_DIVERGENTE"}}
 {"caso":{"suite":"correcoes","caso":"P3-B-02 limite de tentativas","esperado":"BILHETE_TENTATIVAS_ESGOTADAS na sexta","obtido":"BILHETE_TENTATIVAS_ESGOTADAS"}}
@@ -214,7 +224,37 @@
 {"caso":{"suite":"login","caso":"token sem assinatura válida (TOKEN_MALFORMADO)","esperado":"TOKEN_MALFORMADO","obtido":"TOKEN_MALFORMADO","http":401,"conta_ou_sessao_criada":false}}
 {"caso":{"suite":"login","caso":"token sem assinatura válida (TOKEN_MALFORMADO)","esperado":"TOKEN_MALFORMADO","obtido":"TOKEN_MALFORMADO","http":401,"conta_ou_sessao_criada":false}}
 {"caso":{"suite":"login","caso":"conta bloqueada","esperado":"CONTA_BLOQUEADA","obtido":"CONTA_BLOQUEADA","http":403,"conta_ou_sessao_criada":false}}
+{"caso":{"suite":"residuos","caso":"P3-B-01 payload parcial (só NOME)","esperado":"CAMPOS_AUSENTES (CURSO, ANO), COPIA, corpo intacto","obtido":"CAMPOS_AUSENTES, COPIA"}}
+{"caso":{"suite":"residuos","caso":"P3-B-01 payload vazio","esperado":"CAMPOS_AUSENTES (NOME, CURSO, ANO), COPIA, corpo intacto","obtido":"CAMPOS_AUSENTES, COPIA"}}
+{"caso":{"suite":"residuos","caso":"P3-B-01 sem campos no payload","esperado":"CAMPOS_AUSENTES (NOME, CURSO, ANO), COPIA, corpo intacto","obtido":"CAMPOS_AUSENTES, COPIA"}}
+{"caso":{"suite":"residuos","caso":"P3-B-01 campo omitido depois de um preenchido (NOME e ANO, sem CURSO)","esperado":"CAMPOS_AUSENTES (CURSO), COPIA, corpo intacto","obtido":"CAMPOS_AUSENTES, COPIA"}}
+{"caso":{"suite":"residuos","caso":"P3-B-01 preenchimento completo","esperado":"SUCESSO, PRONTO, repetição reaproveitada","obtido":"SUCESSO, PRONTO, true"}}
+{"caso":{"suite":"residuos","caso":"P3-B-01 contrato do corpo","esperado":"MARCADOR_INVALIDO, CAMPO_INVALIDO (3), DOCUMENTO_INCOMPLETO na sobra","obtido":"MARCADOR_INVALIDO, CAMPO_INVALIDO, DOCUMENTO_INCOMPLETO"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: reauditoria: envelope com success false (objeto)","esperado":"RECUSADO/2 (SAIDA_FORA_DO_FORMATO)","obtido":"RECUSADO/2 (SAIDA_FORA_DO_FORMATO)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: reauditoria literal: objeto com success true e linha só com vigentes","esperado":"RECUSADO/2 (SAIDA_FORA_DO_FORMATO)","obtido":"RECUSADO/2 (SAIDA_FORA_DO_FORMATO)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: reauditoria literal: objeto com success true e tem_0042 \"0\"","esperado":"RECUSADO/2 (SAIDA_FORA_DO_FORMATO)","obtido":"RECUSADO/2 (SAIDA_FORA_DO_FORMATO)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: reauditoria: linha só com vigentes","esperado":"RECUSADO/2 (CAMPO_AUSENTE)","obtido":"RECUSADO/2 (CAMPO_AUSENTE:tem_0042,em_execucao,vencidas,emails,ultima_reserva_ate,tratamento_registrado,agora)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: reauditoria: tem_0042 \"0\" (texto) com reserva vigente","esperado":"RECUSADO/2 (TIPO_INVALIDO:tem_0042)","obtido":"RECUSADO/2 (TIPO_INVALIDO:tem_0042)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: entrada vazia","esperado":"RECUSADO/2 (SAIDA_SEM_JSON)","obtido":"RECUSADO/2 (SAIDA_SEM_JSON)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: envelope de erro do Wrangler","esperado":"RECUSADO/2 (SAIDA_DE_ERRO)","obtido":"RECUSADO/2 (SAIDA_DE_ERRO)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: envelope sem success","esperado":"RECUSADO/2 (INSTRUCAO_SEM_SUCESSO)","obtido":"RECUSADO/2 (INSTRUCAO_SEM_SUCESSO)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: success false no envelope","esperado":"RECUSADO/2 (INSTRUCAO_SEM_SUCESSO)","obtido":"RECUSADO/2 (INSTRUCAO_SEM_SUCESSO)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: dois envelopes","esperado":"RECUSADO/2 (SAIDA_COM_MAIS_DE_UM_ENVELOPE)","obtido":"RECUSADO/2 (SAIDA_COM_MAIS_DE_UM_ENVELOPE)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: nenhum envelope","esperado":"RECUSADO/2 (SAIDA_SEM_ENVELOPE)","obtido":"RECUSADO/2 (SAIDA_SEM_ENVELOPE)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: duas linhas","esperado":"RECUSADO/2 (MAIS_DE_UMA_LINHA)","obtido":"RECUSADO/2 (MAIS_DE_UMA_LINHA)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: nenhuma linha","esperado":"RECUSADO/2 (SEM_LINHA)","obtido":"RECUSADO/2 (SEM_LINHA)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: campo a mais","esperado":"RECUSADO/2 (CAMPO_INESPERADO)","obtido":"RECUSADO/2 (CAMPO_INESPERADO:extra)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: contagem negativa","esperado":"RECUSADO/2 (TIPO_INVALIDO)","obtido":"RECUSADO/2 (TIPO_INVALIDO:em_execucao)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: contagem fracionária","esperado":"RECUSADO/2 (TIPO_INVALIDO)","obtido":"RECUSADO/2 (TIPO_INVALIDO:em_execucao)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: agora ausente (nulo)","esperado":"RECUSADO/2 (TIPO_INVALIDO:agora)","obtido":"RECUSADO/2 (TIPO_INVALIDO:agora)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: total diferente de vigentes mais vencidas","esperado":"RECUSADO/2 (INCOERENTE)","obtido":"RECUSADO/2 (INCOERENTE:em_execucao_diferente_de_vigentes_mais_vencidas)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: e-mails acima do total","esperado":"RECUSADO/2 (INCOERENTE)","obtido":"RECUSADO/2 (INCOERENTE:emails_acima_de_em_execucao)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: reserva sem tarefa EM_EXECUCAO","esperado":"RECUSADO/2 (INCOERENTE)","obtido":"RECUSADO/2 (INCOERENTE:ultima_reserva_ate)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: tarefa EM_EXECUCAO sem instante da reserva","esperado":"RECUSADO/2 (INCOERENTE)","obtido":"RECUSADO/2 (INCOERENTE:ultima_reserva_ate)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: vigente com reserva já vencida","esperado":"RECUSADO/2 (INCOERENTE)","obtido":"RECUSADO/2 (INCOERENTE:vigente_sem_reserva_futura)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight: só vencidas com reserva futura","esperado":"RECUSADO/2 (INCOERENTE)","obtido":"RECUSADO/2 (INCOERENTE:reserva_futura_sem_vigente)"}}
+{"caso":{"suite":"residuos","caso":"P3-NB-02 preflight pela linha de comando","esperado":"OK/0, JA_APLICADA/0, PARADA/3, TRATAR/4; recusas com saída 2","obtido":"conforme"}}
 {"caso":{"suite":"transicao","caso":"P3-NB-02 0042 sem preflight, com tarefa EM_EXECUCAO","esperado":"falha no CHECK","obtido":"CHECK constraint failed"}}
 {"caso":{"suite":"transicao","caso":"P3-NB-02 preflight e tratamento com reserva vigente","esperado":"PARADA (saída 3) e tratamento recusado sem escrita","obtido":"PARADA (saída 3), tratamento recusado"}}
 {"caso":{"suite":"transicao","caso":"P3-NB-02 reservas vencidas tratadas e 0041 a 0045 aplicadas","esperado":"TRATAR, tratamento, OK, migrations aplicadas; e-mail ENVIO_INCERTO; tentativas preservadas","obtido":"TRATAR, OK, FALHA_DEFINITIVA/PENDENTE/FALHA_DEFINITIVA/PENDENTE/PENDENTE/CONCLUIDA, 6 tentativas"}}
-{"resumo":{"testes":149,"passam":149,"falham":0,"casos_registrados":70}}
+{"resumo":{"testes":159,"passam":159,"falham":0,"casos_registrados":100}}

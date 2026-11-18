@@ -2,67 +2,67 @@ TAP version 13
 # Subtest: PES-R08: cada módulo do Worker só escreve nas tabelas do próprio módulo; o cadastro só é gravado por pes
 ok 1 - PES-R08: cada módulo do Worker só escreve nas tabelas do próprio módulo; o cadastro só é gravado por pes
   ---
-  duration_ms: 4.994385
+  duration_ms: 3.837195
   type: 'test'
   ...
 # Subtest: ADR-B004: fora dos módulos, só a unidade de trabalho escreve, e só a marca (sis) e o evento de auditoria (aud)
 ok 2 - ADR-B004: fora dos módulos, só a unidade de trabalho escreve, e só a marca (sis) e o evento de auditoria (aud)
   ---
-  duration_ms: 1.097802
+  duration_ms: 0.809835
   type: 'test'
   ...
 # Subtest: DOC-R04 AUD-R07: nenhuma instrução do Worker apaga pasta, documento ou registro de negócio; só a marca e a navegação vencida (DP-10)
 ok 3 - DOC-R04 AUD-R07: nenhuma instrução do Worker apaga pasta, documento ou registro de negócio; só a marca e a navegação vencida (DP-10)
   ---
-  duration_ms: 1.74918
+  duration_ms: 1.185429
   type: 'test'
   ...
 # Subtest: DP-26: as reações à incorporação são declaradas pelos módulos (ace, doc, sol), cada uma com as próprias escritas presas à marca
 ok 4 - DP-26: as reações à incorporação são declaradas pelos módulos (ace, doc, sol), cada uma com as próprias escritas presas à marca
   ---
-  duration_ms: 0.901775
+  duration_ms: 0.706575
   type: 'test'
   ...
 # Subtest: ACE-R09: a unidade de trabalho recusa escrita sem a marca e não usa a hora do Worker dentro do batch
 ok 5 - ACE-R09: a unidade de trabalho recusa escrita sem a marca e não usa a hora do Worker dentro do batch
   ---
-  duration_ms: 1.856241
+  duration_ms: 1.299505
   type: 'test'
   ...
 # Subtest: catálogo do código: cada operação do núcleo pertence ao próprio módulo, sem repetição
 ok 6 - catálogo do código: cada operação do núcleo pertence ao próprio módulo, sem repetição
   ---
-  duration_ms: 0.700754
+  duration_ms: 0.567811
   type: 'test'
   ...
 # Subtest: P3 ACE-R01: a configuração publicada (local e homologação) não permite identidade injetada nem tem segredo em vars
 ok 7 - P3 ACE-R01: a configuração publicada (local e homologação) não permite identidade injetada nem tem segredo em vars
   ---
-  duration_ms: 0.641882
+  duration_ms: 0.520038
   type: 'test'
   ...
 # Subtest: P3: o ponto de entrada só responde em /api, e a página de outra origem (ou sem o cabeçalho) é recusada antes de qualquer leitura
 ok 8 - P3: o ponto de entrada só responde em /api, e a página de outra origem (ou sem o cabeçalho) é recusada antes de qualquer leitura
   ---
-  duration_ms: 30.162883
+  duration_ms: 24.162605
   type: 'test'
   ...
 # Subtest: P3 ACE-R01: só api.mjs emite as identidades de sessão, de entrada e do adaptador, e só rotinas.mjs a de rotina
 ok 9 - P3 ACE-R01: só api.mjs emite as identidades de sessão, de entrada e do adaptador, e só rotinas.mjs a de rotina
   ---
-  duration_ms: 2.995002
+  duration_ms: 2.346114
   type: 'test'
   ...
 # Subtest: P3: a configuração publicada tem as rotinas agendadas e os prazos propostos, e nenhum cliente, domínio ou origem real
 ok 10 - P3: a configuração publicada tem as rotinas agendadas e os prazos propostos, e nenhum cliente, domínio ou origem real
   ---
-  duration_ms: 0.877203
+  duration_ms: 0.865545
   type: 'test'
   ...
 # Subtest: dados fictícios: nada de teste nas migrations (tipo fictício, identidades, relógio)
 ok 11 - dados fictícios: nada de teste nas migrations (tipo fictício, identidades, relógio)
   ---
-  duration_ms: 3.027319
+  duration_ms: 2.480916
   type: 'test'
   ...
 1..11
@@ -73,4 +73,4 @@ ok 11 - dados fictícios: nada de teste nas migrations (tipo fictício, identida
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 146.486596
+# duration_ms 108.32887

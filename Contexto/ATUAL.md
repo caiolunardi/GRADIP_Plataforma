@@ -1,5 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco P3, mandato 11: resíduos da reauditoria do mandato 10 (17/11/2026, São Paulo)
+
+**Entrega:** o mesmo PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**. A [rodada 059](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0ef2484ebb3c4db0498ddbb314630c4bbf90466e/Contexto/rodadas/2026-11-17-059-banco-p3-reauditoria-mandato-10.md) encerrou P3-B-02 a B-04, NB-01 e NB-03 e deixou dois resíduos e uma ressalva, corrigidos em `fdcc057`, que o roteiro local testou com a árvore limpa:
+- **P3-B-01:** o documento só fica PRONTO sem nenhum marcador do corpo do modelo pendente; um marcador sem valor dá `CAMPOS_AUSENTES` e a cópia fica COPIA.
+- **P3-NB-02:** o preflight da 0042 só libera com uma leitura válida e coerente; as outras dão `RECUSADO`, saída 2.
+- **P3-NB-04:** a fixture I-3 serializa o caminho em JSON.
+
+Nenhuma migration mudou. O registro está na [rodada 060](rodadas/2026-11-17-060-banco-p3-residuos-mandato-11.md), e o detalhe, na seção 0 de `docs/banco/ensaios/P3.md`.
+
+**Próximo:** reauditoria final. Os passos remotos do P3 continuam com o responsável (D-040), começando pelo preflight. Os prazos propostos seguem sem decisão.
+
 ## Banco P3, mandato 10: correções da auditoria do mandato 09 (17/11/2026, São Paulo)
 
 **Entrega:** o mesmo PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**. As correções dos achados P3-B-01 a P3-B-04 e as respostas a P3-NB-01 a P3-NB-03 da [rodada 057](https://github.com/caiolunardi/GRADIP_Plataforma/blob/bd45ee1d41639d74de7f487d8e1697e40dbc225e/Contexto/rodadas/2026-11-17-057-banco-p3-auditoria-mandato-09.md) estão em `28ba8ca`, que o roteiro local testou com a árvore limpa. Entram a migration `0045` (transferência do bilhete), o preflight da 0042 com o tratamento das reservas antigas e a preparação executável da homologação (configuração com alvo e endereço, cliente de ensaio, página de login). O registro está na [rodada 058](rodadas/2026-11-17-058-banco-p3-correcoes-mandato-10.md), e o detalhe, na seção 0 de `docs/banco/ensaios/P3.md`.
