@@ -1,5 +1,15 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — Novo requisito Gmail no login (18/11/2026)
+
+- [x] Registrada D-048: usuários Gmail e cliente OAuth Externo, com permissões do GRADIP preservadas.
+- [x] Preparado [mandato 12](../docs/auditorias/banco-p3-20261118/MANDATO_12_GMAIL.md), baseado em `2a904de`; inspeção estática localiza a exigência de `hd` e o vínculo automático por contato.
+- [ ] Claude implementar e testar Gmail autorizado, admissão/vínculo auditáveis e bloqueio/revogação na transação. Sem operações remotas.
+- [ ] Reauditar a entrega, preservar as 13 migrations aplicadas e verificar a expansão do P3 povoado se houver 0046.
+- [ ] Revisar o preparo fixado em `2a904de` e as receitas H-04 antes da publicação: Gmail admitido, Gmail não admitido e Workspace recusado.
+- [ ] Responsável concluir suporte institucional no Branding e criar cliente Web Externo, com escopos básicos, pelas instruções atualizadas.
+- [ ] Homologar login Gmail e demais integrações reais após a reauditoria; não há Worker publicado nem aceite integral do P3 nesta rodada.
+
 ## Banco — P3 local aprovado; homologação pendente (17/11/2026)
 
 - [x] Reauditoria final do mandato 11 no PR #22 em `2a904de`, código `fdcc057`; parte local aprovada tecnicamente. [Rodada 061](rodadas/2026-11-17-061-banco-p3-aceite-tecnico-local.md)
@@ -17,8 +27,8 @@
 - [x] Responsável autorizou projeto pessoal exclusivamente para o cliente do login da homologação. [D-047](DECISOES.md#d-047--projeto-pessoal-para-o-cliente-de-login-da-homologação-18112026)
 - [x] Responsável confirmou projeto pessoal criado; Branding mostra status Teste e nome do aplicativo. [Rodada 071](rodadas/2026-11-18-071-banco-p3-google-branding-suporte.md)
 - [ ] Concluir Branding com suporte institucional elegível; confirmar Externo e escopos básicos; criar cliente Web e configurar as origens.
-- [ ] Preparar o adaptador e recursos na conta institucional, avaliar projeto automático do Apps Script e medir o aud real. Manter públicos distintos e testar a recusa de conta externa no Worker. [Guia atualizado](../docs/auditorias/banco-p3-20261118/GOOGLE_HOMOLOGACAO_INICIO.md)
-- [ ] Preparar Google de teste, configuração externa e cinco segredos do Worker; confirmar alvo e executar o preflight antes de aplicar 0041–0045 na homologação (responsável, D-040).
+- [ ] Preparar o adaptador e recursos na conta institucional, avaliar projeto automático do Apps Script e medir o aud real. Manter públicos distintos e testar Gmail admitido, Gmail não admitido e Workspace não permitido, conforme D-048. [Guia atualizado](../docs/auditorias/banco-p3-20261118/GOOGLE_HOMOLOGACAO_INICIO.md)
+- [ ] Preparar Google de teste, configuração e segredos do Worker conforme o código reauditado. As migrations 0041–0045 já foram aplicadas na rodada 068; não repetir como pendência. Eventual 0046 terá roteiro próprio após revisão (D-040).
 - [ ] Executar os cenários H e ensaios E da homologação, registrar as evidências sem identificadores/segredos reais e decidir o aceite do P3 completo. [Roteiro](https://github.com/caiolunardi/GRADIP_Plataforma/blob/2a904de5e6c2fe79e2bd1e6343dda56e241f8c39/docs/banco/ensaios/P3_HOMOLOGACAO.md)
 - [ ] Preparar P4 por módulo com as telas existentes, na ordem registrada: Grade pública e Trancamento Total como primeiro piloto de escrita. Nenhum módulo foi publicado nesta rodada.
 

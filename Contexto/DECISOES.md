@@ -259,3 +259,15 @@ A lista de usuários de teste não será tratada como barreira de acesso: o Goog
 A decisão não transfere D1, Drive, Gmail, planilha de âncoras ou execução do adaptador à conta pessoal. O adaptador permanece institucional, com seu público próprio em `ADAPTADOR_AUDIENCIAS`, diferente de `GOOGLE_CLIENTES`. O projeto padrão automático do Apps Script institucional será avaliado como alternativa operacional para o ensaio do adaptador, com confirmação real por `diagnosticoIdentidade`; não está declarado homologado.
 
 Nenhum projeto/cliente foi confirmado como criado nesta declaração. Não houve configuração de segredo, alteração de código ou publicação. A titularidade definitiva de produção não foi decidida por esta rodada. D-040, D-042 e D-046 permanecem válidas. [Rodada 070](rodadas/2026-11-18-070-banco-p3-login-projeto-pessoal.md)
+
+## D-048 — Contas Gmail como usuários do portal (18/11/2026)
+
+O responsável confirmou que a própria conta e as contas das pessoas que usarão o portal são `@gmail.com`. Isso confirma o público OAuth **Externo** e amplia o requisito do login para **Gmails autorizados pelo GRADIP**, além da rota Workspace permitida. A D-047 autorizou a propriedade pessoal do cliente de homologação; esta decisão trata das contas dos usuários e substitui a expectativa de recusa de todo Gmail no H-04.
+
+O requisito não concede acesso administrativo a qualquer Gmail nem ao dono do projeto OAuth. Vínculos, perfis, escopos e DP-02 continuam obrigatórios. A recomendação técnica do auditor, encaminhada ao Claude no mandato 12, é uma admissão explícita, revogável e auditável, usando o sujeito Google estável e sem transformar simples e-mails de contato em credenciais autorizadas. O mecanismo concreto será implementado e reauditado; ainda não está em funcionamento.
+
+O código do PR #22 em `2a904de` exige `hd` no login e não satisfaz o novo requisito. Configurar Externo ou acrescentar `gmail.com` à lista atual de domínios não basta. H-04 deverá separar Gmail admitido, Gmail não admitido e Workspace não permitido. A lista de usuários de teste do Google não será usada como barreira de acesso aos escopos básicos.
+
+As 13 migrations já aplicadas em homologação são imutáveis; eventual evolução deve usar 0046. Conta de execução do adaptador, arquivos, e-mails de serviço, âncoras e D1 permanecem institucionais. D-040, D-042, D-045 e D-046 preservadas. Esta rodada prepara a mudança local para o Claude; não declara código alterado, segredo configurado, Worker publicado ou Gmail homologado.
+
+[Rodada 072](rodadas/2026-11-18-072-banco-p3-login-gmail-autorizado.md) · [Mandato 12](../docs/auditorias/banco-p3-20261118/MANDATO_12_GMAIL.md)

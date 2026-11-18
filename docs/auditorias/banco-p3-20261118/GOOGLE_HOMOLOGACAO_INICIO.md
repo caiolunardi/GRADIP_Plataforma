@@ -1,60 +1,60 @@
-# P3: Google de homologação após a D-047
+# P3: Google de homologação após as D-047 e D-048
 
-**Estado:** D1 com 13 migrations (rodada 068). O responsável confirmou a criação do projeto pessoal; Branding mostra status Teste (rodada 071). Suporte institucional, cliente OAuth, escopos e ensaios reais ainda não confirmados.
+**Estado:** D1 com 13 migrations e catálogo 5/5 (rodada 068). Projeto pessoal de login criado; Branding mostra status Teste (rodada 071). O responsável confirmou usuários Gmail (rodada 072). Suporte institucional, cliente OAuth, escopos e ensaios reais ainda não confirmados.
 
-## Suporte institucional no Branding (rodada 071)
+**O código `2a904de` ainda exige domínio Workspace no login.** A rota Gmail depende do [mandato 12](MANDATO_12_GMAIL.md), da implementação pelo Claude e da revisão independente. Este guia define a configuração e as expectativas; não declara essa rota já habilitada.
 
-O responsável prefere o contato institucional em vez do pessoal. Google aceita a conta atualmente logada ou um grupo que ela gerencia. Se o contato tiver login Google próprio: a conta pessoal concede **Editor** nesse projeto à conta institucional; depois, entrar pela institucional, abrir o mesmo projeto e selecionar o suporte no Branding. Para grupo/alias, verificar a natureza do endereço antes de conceder acesso.
+## 1. Branding e cliente Web do login
 
-A preferência não muda a propriedade do projeto nem o público OAuth. **Interno** limita a autenticação à organização vinculada ao projeto; **Externo** admite outras contas Google. **Teste** é estado de publicação separado. Neste projeto de login, segue Externo conforme D-047, com restrição de domínio/perfis no Worker.
-
-[Regra oficial do suporte](https://support.google.com/cloud/answer/15549049) · [Público e estado](https://support.google.com/cloud/answer/15549945).
-
-## 1. Cliente do login: projeto pessoal
-
-O responsável confirmou esse projeto criado em sua conta pessoal, conforme a D-047. Prosseguir com o projeto **GRADIP - Homologacao** já selecionado.
-
-Configurar **Google Auth Platform → Branding/Audience**:
-
-- Aplicativo: GRADIP - Homologacao.
+No projeto pessoal **GRADIP - Homologacao** já criado:
 - Público/tipo: **Externo**.
-- Estado inicial de publicação: **Teste**.
-- Suporte/contato: e-mails que o responsável acompanha e que estejam disponíveis nessa configuração.
-- Acesso solicitado: somente `openid`, `email` e `profile`, ou as formas equivalentes de informação básica do usuário. Esse cliente não solicita Drive/Gmail.
+- Estado inicial: **Teste**.
+- Acesso: somente `openid`, `email` e `profile`, ou os equivalentes de informação básica.
+- Suporte: contato institucional elegível. O Google permite a conta atualmente logada ou um grupo gerenciado por ela. Para uma conta institucional com login próprio, conceder Editor apenas nesse projeto à conta, entrar com ela e selecionar o endereço no Branding. Para grupo/alias, confirmar sua natureza antes de conceder acesso.
 
-Na próxima etapa, criar um cliente OAuth do tipo Aplicativo da Web e configurar as origens usadas no ensaio. O ID desse cliente irá para `GOOGLE_CLIENTES`, pelo canal privado de configuração do Worker.
+Depois, criar um cliente OAuth **Aplicativo da Web** com as origens do ensaio. Seu ID será configurado de forma privada em `GOOGLE_CLIENTES`. O cliente do login não pede Drive/Gmail; esses escopos pertencem ao adaptador institucional.
 
-## 2. Restrição do portal
+A escolha do suporte é independente do público. Não é necessário ter e-mail Gmail para ser usuário de um app Externo: o requisito aqui inclui Gmail e mantém a rota Workspace admitida.
 
-Externo é o público do cliente OAuth, não uma concessão de permissões no GRADIP. O Worker continua conferindo assinatura Google, `aud`, `iss`, `exp`, e-mail verificado e o `hd` institucional aceito. Depois, aplica as permissões e o escopo da plataforma.
+## 2. Usuários Gmail e autorização do portal
 
-A conta pessoal administra o projeto OAuth, mas não ganha acesso ao portal por ser dona desse projeto. Não incluir `gmail.com` em `DOMINIOS_PERMITIDOS` por causa desta decisão.
+Pela D-048, usuários poderão usar Gmail quando autorizados no GRADIP. Ser proprietário do projeto OAuth ou ter endereço `@gmail.com` não concede perfil, escopo ou administração.
 
-A documentação Google prevê exceção à lista de usuários de teste para Sign in with Google/escopos básicos. Portanto, a lista não será usada como garantia de que apenas contas de teste conseguem obter tokens. O controle de acesso relevante permanece no Worker.
+A implementação deverá separar verificação Google da admissão no portal e preservar a identidade por `sub`. A recomendação do auditor é admissão explícita, revogável e auditável para Gmail, com vínculo seguro à pessoa/unidade. Uma simples edição de contato não deverá autorizar outra conta a assumir pessoa privilegiada. A solução concreta aguarda o mandato 12.
 
-**H-04 atualizado:** obter um token de conta pessoal/externa e confirmar `DOMINIO_NAO_PERMITIDO` no Worker. A condição antiga de recusa antecipada no Google por cliente Interno não se aplica ao novo cliente Externo. Os demais testes de token/cliente/domínio permanecem necessários. A política do Workspace institucional continua podendo afetar a autorização de um cliente Externo; o ensaio com conta real confirmará o comportamento.
+Workspace permitido mantém a validação de `hd`. Gmail não deve receber um `hd` inventado; acrescentar `gmail.com` à lista atual não resolve o código existente. A assinatura, audiência, emissor, expiração e e-mail verificado continuam necessários para todos.
 
-## 3. Adaptador e arquivos: conta institucional
+A lista Google de usuários de teste não é uma barreira suficiente: para Sign in with Google/escopos básicos, a documentação dispensa a presença nessa lista. O acesso aos dados é decidido no servidor do GRADIP.
 
-O Apps Script, sua conta de execução, pastas Drive, planilha das âncoras e e-mails de teste continuam institucionais. A D-047 não autoriza colocá-los na conta pessoal.
+## 3. Atualização do H-04 e publicação
 
-O plano original de um projeto padrão configurado manualmente na organização não é uma dependência do cliente pessoal de login. Para o adaptador, será avaliado o projeto automático do Apps Script institucional no ensaio: o Google documenta criação automática desse projeto e habilitação automática da API correspondente ao adicionar um serviço avançado. O manifesto auditado já inclui Drive v3, `openid` e `userinfo.email`.
+O mandato 12 deverá atualizar H-04 e as receitas para demonstrar:
+- Gmail explicitamente admitido: login válido e somente permissões previstas.
+- Gmail não admitido: recusa ou pendência sem acesso a dados protegidos.
+- Workspace não permitido e demais recusas de token: bloqueio preservado.
+- Revogação/bloqueio durante a operação: recusa pela guarda no banco.
 
-Isso é uma alternativa operacional a validar, não um resultado real já obtido. Será necessário executar `diagnosticoIdentidade`, medir o `aud` efetivo, conferir emissor/e-mail verificado e configurar `ADAPTADOR_AUDIENCIAS`. O público do adaptador deve continuar diferente do público do login; o código recusa sobreposição. Os escopos amplos de Drive/Gmail pertencem ao adaptador institucional, não ao cliente pessoal de login.
+A expectativa anterior da D-047 — recusar todo Gmail no Worker — está substituída pela D-048. As aprovações técnicas locais anteriores continuam como evidência do SHA antigo; não comprovam esse novo fluxo.
 
-## 4. Continuidade
+O preparo local permanece fixado em `2a904de`. Após a entrega, revisar os fontes, configuração e comandos auditados antes de qualquer publicação pelo responsável (D-040). As 13 migrations aplicadas não podem mudar; usar 0046 se necessário. Não há nova migration aplicada nem Worker publicado nesta rodada.
 
-O responsável cria/configura os recursos (D-040). Projeto e cliente pessoal, adaptador institucional, recursos Google, cinco segredos, publicação isolada e testes reais seguem pendentes até evidências. Nenhum dado institucional, identificador ou segredo real entra no Git.
+## 4. Adaptador e arquivos institucionais
 
-Histórico: a rodada 069 registrou ausência de `resourcemanager.projects.create` na raiz institucional. A D-047 muda o caminho do cliente de login; não é uma concessão de IAM nessa organização.
+Apps Script, conta de execução, pastas Drive, âncoras e e-mails de serviço continuam institucionais. Login pessoal não muda essa titularidade.
 
-Referências oficiais consultadas em 18/11/2026:
+Avaliar o projeto automático do Apps Script institucional no ensaio, com `diagnosticoIdentidade` para medir o `aud` efetivo. Essa alternativa está documentada pelo Google, mas ainda não foi comprovada nesta homologação.
+
+`ADAPTADOR_AUDIENCIAS` deve permanecer distinto de `GOOGLE_CLIENTES`. Não relaxar o contrato do adaptador para acomodar Gmail no login. A eventual política Workspace para autorizar apps externos será verificada nos testes reais.
+
+## 5. Continuidade e referências
+
+O responsável pode concluir Branding e cliente Web enquanto o Claude prepara a mudança local. Cadastro das contas, configuração privada/segredos, publicação isolada e ensaios reais seguem depois da reauditoria. Nenhum identificador, e-mail real ou token entra no Git.
 
 - [Público OAuth e exceção dos escopos básicos](https://support.google.com/cloud/answer/15549945).
-- [Verificar ID token e domínio hospedado](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
-- [Consentimento OAuth](https://developers.google.com/workspace/guides/configure-oauth-consent).
+- [Verificar ID token, Gmail, domínio hospedado e sujeito](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
+- [Suporte no Branding](https://support.google.com/cloud/answer/15549049).
 - [Projetos do Apps Script](https://developers.google.com/apps-script/guides/cloud-platform-projects).
-- [Serviços avançados e habilitação automática](https://developers.google.com/apps-script/guides/services/advanced).
-- [getIdentityToken e escopo openid](https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()).
+- [Serviços avançados](https://developers.google.com/apps-script/guides/services/advanced).
+- [getIdentityToken](https://developers.google.com/apps-script/reference/script/script-app#getIdentityToken()).
 
-O roteiro original do PR #22 permanece como referência técnica; a D-047 e este guia atualizam G-1/G-2 do login e a expectativa H-04. O uso do projeto automático para o adaptador ainda depende da prova real.
+Documentação oficial consultada em 18/11/2026. O roteiro original do PR #22 segue como referência; este guia e D-048 atualizam o login/H-04, sem declarar o adaptador homologado.

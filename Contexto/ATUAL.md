@@ -1,5 +1,15 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Login passa a admitir Gmails autorizados; mandato 12 preparado (18/11/2026)
+
+O responsável confirmou que ele e os usuários usarão contas `@gmail.com`: público OAuth Externo e novo requisito D-048. A inspeção do PR #22 em `2a904de` confirmou que o login atual exige `hd` Workspace e recusaria Gmail pessoal. Acrescentar `gmail.com` à lista de domínios não resolve.
+
+Preparado o mandato 12 para o Claude implementar a admissão Gmail, preservando assinatura Google, identidade por `sub`, perfis, escopos, bloqueio/revogação transacionais e DP-02. A recomendação de admissão explícita é técnica; nenhum Gmail real foi cadastrado e nenhum código de produção foi alterado pelo auditor. Evitar que edição de contato em `pes_emails` autorize uma nova credencial a assumir pessoa com privilégios.
+
+D1 continua com 13 migrations aplicadas e catálogo 5/5. Qualquer mudança de schema exige 0046; o preparo atual continua fixado em `2a904de` e precisará de revisão após a implementação/auditoria. O responsável pode concluir Branding e criar o cliente Web Externo de login; o fluxo Gmail aguarda a entrega local e a reauditoria antes da publicação.
+
+[Rodada 072](rodadas/2026-11-18-072-banco-p3-login-gmail-autorizado.md) · [Mandato 12](../docs/auditorias/banco-p3-20261118/MANDATO_12_GMAIL.md) · [D-048](DECISOES.md#d-048--contas-gmail-como-usuários-do-portal-18112026)
+
 ## Banco — Projeto Google criado; Branding em conclusão (18/11/2026)
 
 O responsável confirmou a criação do projeto pessoal de homologação. A tela Branding mostra status Teste e o nome do aplicativo. Ele prefere exibir o contato institucional no suporte, em vez do contato pessoal. Alteração do suporte, cliente Web e escopos ainda não foram confirmados; o público Externo segue o plano da D-047.
