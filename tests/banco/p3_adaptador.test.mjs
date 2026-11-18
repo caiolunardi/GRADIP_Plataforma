@@ -49,7 +49,7 @@ function googleFalso({ ambiente = 'homologacao', destinos = 'um@exemplo.invalid'
     },
     docs: {
       copiar: (modelo, pasta, nome, p) => { conta.criadas++; return novo({ tipo: 'ARQUIVO', pai: pasta, nome, props: { ...p }, modelo, campos: {} }); },
-      preencher: (id, campos) => { Object.assign(objetos.get(id).campos, campos); return []; },
+      preencher: (id, campos) => { Object.assign(objetos.get(id).campos, campos); return { invalidos: [], ausentes: [], pendentes: [] }; },
     },
     gmail: { enviar: (m) => { if (conta.falharGmail) throw new Error(conta.falharGmail); enviados.push(m); return `gmail-ficticio-${enviados.length}`; } },
     planilha: { linhas: () => linhas.map((l) => [...l]), acrescentar: (l) => { linhas.push(l); return linhas.length; } },

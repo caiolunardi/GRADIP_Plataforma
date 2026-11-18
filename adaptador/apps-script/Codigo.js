@@ -32,6 +32,17 @@ function chamarWorker_(rota, corpo) {
 // Marcador {{campo}} como expressão regular do replaceText/findText.
 function marcador_(k) { return '\\{\\{' + String(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\}\\}'; }
 
+// Os trechos {{...}} de um texto: nomes válidos (letras, dígitos, "_") e,
+// à parte, os de outra forma.
+function marcadores_(texto) {
+  var nomes = []; var invalidos = [];
+  (String(texto).match(/\{\{[^{}]*\}\}/g) || []).forEach(function (m) {
+    var x = /^\{\{([A-Za-z0-9_]{1,60})\}\}$/.exec(m);
+    if (!x) { if (invalidos.indexOf(m) < 0) invalidos.push(m); } else if (nomes.indexOf(x[1]) < 0) nomes.push(x[1]);
+  });
+  return { nomes: nomes, invalidos: invalidos };
+}
+
 function hex_(bytes) {
   return bytes.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
 }
@@ -76,15 +87,21 @@ function fachada_() {
       copiar: function (modelo, pasta, nome, props_) {
         return Drive.Files.copy({ name: nome, parents: [pasta], appProperties: props_ }, modelo, { supportsAllDrives: true, fields: 'id' }).id;
       },
-      // Troca cada {{campo}} que ainda estiver no corpo, salva e reabre para
-      // conferir; devolve os campos cujo marcador sobrou (P3-B-01).
+      // Lê os marcadores {{...}} do corpo antes de trocar (P3-B-01): com
+      // algum fora do formato ou sem valor em campos, devolve a lista e não
+      // troca nada (a cópia fica COPIA). Senão troca, salva, reabre e devolve
+      // os marcadores que sobraram no corpo, qualquer que seja o nome.
       preencher: function (id, campos) {
         var doc = DocumentApp.openById(id);
         var corpo = doc.getBody();
+        var lidos = marcadores_(corpo.getText());
+        if (lidos.invalidos.length || lidos.nomes.some(function (k) { return !Object.prototype.hasOwnProperty.call(campos, k); })) {
+          return { invalidos: lidos.invalidos, ausentes: lidos.nomes.filter(function (k) { return !Object.prototype.hasOwnProperty.call(campos, k); }), pendentes: [] };
+        }
         Object.keys(campos).forEach(function (k) { corpo.replaceText(marcador_(k), String(campos[k]).replace(/[\\$]/g, '\\$&')); });
         doc.saveAndClose();
-        var conferido = DocumentApp.openById(id).getBody();
-        return Object.keys(campos).filter(function (k) { return conferido.findText(marcador_(k)) !== null; });
+        var depois = marcadores_(DocumentApp.openById(id).getBody().getText());
+        return { invalidos: [], ausentes: [], pendentes: depois.nomes.concat(depois.invalidos) };
       },
     },
     gmail: {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validação local do pacote P3 (docs/banco/ensaios/P3.md, mandatos 09 e 10). Num
+# Validação local do pacote P3 (docs/banco/ensaios/P3.md, mandatos 09 a 11). Num
 # checkout limpo, sem conta da Cloudflare, sem conta Google, sem token e sem
 # banco remoto: o Wrangler só roda com --local e --persist-to numa pasta
 # temporária, com dados fictícios. O "Google" dos testes é um par de chaves

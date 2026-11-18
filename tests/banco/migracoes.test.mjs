@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { cpSync, readFileSync, writeFileSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { wranglerLocal, pastaTemporaria, modeloMigrado, novoBanco, abrirProxy, RAIZ } from './apoio/d1_local.mjs';
+import { wranglerLocal, pastaTemporaria, modeloMigrado, novoBanco, abrirProxy, RAIZ, configComMigrations } from './apoio/d1_local.mjs';
 import { conferirPasta, conferirRetrato, lerSaidaWrangler, lerEnvelope, CONSULTA_RETRATO, CONSULTA_FK, CONSULTA_ESQUEMA, PASTA_MIGRATIONS, checksum, instrucoesParaPrepare, instrucoesComComentarioFinal } from '../../docs/banco/ferramentas/migracoes.mjs';
 import { preparar } from '../../worker/banco/d1.mjs';
 
@@ -55,7 +55,7 @@ test('I-3: alteração de uma migration depois de aplicada é detectada pelo che
     editar(pasta, '0003_pes_cadastro_unico.sql', (t) => t.replace("'Concordância no masculino'", "'Concordância no masculino (alterada)'"));
     // O Wrangler só olha o nome: nada pendente.
     const cfg = join(pastaTemporaria('cfg'), 'wrangler.jsonc');
-    writeFileSync(cfg, readFileSync(join(RAIZ, 'wrangler.banco.jsonc'), 'utf8').replaceAll('"migrations_dir": "migrations"', `"migrations_dir": "${pasta}"`).replace('"main": "worker/banco/index.mjs",', ''));
+    writeFileSync(cfg, configComMigrations(pasta));
     assert.match(wranglerLocal(['d1', 'migrations', 'list', 'BANCO'], { persistir: estado, config: cfg }).saida, /No migrations to apply/);
     // A conferência da pasta e a do banco apontam a alteração.
     assert.ok(falhos(conferirPasta(pasta)).includes('M-06'));
@@ -63,6 +63,22 @@ test('I-3: alteração de uma migration depois de aplicada é detectada pelo che
     assert.deepEqual(falhos(r), ['R-04']);
     assert.deepEqual(r.find((i) => i.id.startsWith('R-04')).divergentes, ['0003_pes_cadastro_unico.sql']);
   } finally { rmSync(pasta, { recursive: true, force: true }); }
+});
+
+// P3-NB-04 (mandato 11): no Windows o caminho da pasta tem "\\", que a
+// configuração temporária precisa escapar em JSON; sem isso o Wrangler para
+// com InvalidEscapeCharacter antes do controle do checksum.
+test('P3-NB-04: a configuração temporária da fixture I-3 serializa um caminho do Windows; o Wrangler lê o caminho exato', () => {
+  const caminho = 'C:\\Users\\pessoa-ficticia\\AppData\\Local\\Temp\\gradip-migrations-x1\\nova';
+  const texto = configComMigrations(caminho);
+  const sem = texto.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
+  const cfg = JSON.parse(sem);
+  assert.deepEqual([cfg.d1_databases[0].migrations_dir, cfg.env.homologacao.d1_databases[0].migrations_dir, 'main' in cfg], [caminho, caminho, false]);
+  const arq = join(pastaTemporaria('cfg'), 'wrangler.jsonc');
+  writeFileSync(arq, texto);
+  const r = wranglerLocal(['d1', 'migrations', 'list', 'BANCO'], { persistir: estado, config: arq });
+  assert.doesNotMatch(r.saida, /InvalidEscapeCharacter/);
+  assert.match(r.saida, /pessoa-ficticia/, 'o Wrangler leu o caminho e procurou a pasta nele');
 });
 
 test('controles negativos da pasta: corpo, registro e checksum alterados; arquivo a mais, a menos e renomeado; CRLF', () => {

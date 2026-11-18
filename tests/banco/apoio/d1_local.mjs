@@ -6,7 +6,7 @@
 //   WRANGLER_FERRAMENTAS=<pasta>  instalação do wrangler (padrão: a raiz do repositório)
 //   GRADIP_MODELO=<pasta>         estado já migrado (padrão: um novo, por processo)
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, cpSync, rmSync } from 'node:fs';
+import { mkdtempSync, cpSync, rmSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -51,3 +51,10 @@ export async function novoBanco() {
   const proxy = await abrirProxy(dir);
   return { db: proxy.env.BANCO, dir, fechar: async () => { await proxy.dispose(); rmSync(dir, { recursive: true, force: true }); } };
 }
+
+// Configuração temporária com outra pasta de migrations e sem o "main"
+// (fixtures do I-3). O caminho entra por JSON.stringify: no Windows ele tem
+// "\\" (P3-NB-04).
+export const configComMigrations = (pasta) => readFileSync(CONFIG, 'utf8')
+  .replaceAll('"migrations_dir": "migrations"', `"migrations_dir": ${JSON.stringify(pasta)}`)
+  .replace('"main": "worker/banco/index.mjs",', '');

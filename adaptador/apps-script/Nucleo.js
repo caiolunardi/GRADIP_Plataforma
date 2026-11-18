@@ -10,6 +10,7 @@
 var Nucleo = (function () {
   var TIPOS = ['DRIVE.PASTA.CRIAR', 'DRIVE.ARQUIVO.ENVIAR', 'DRIVE.ARQUIVO.MOVER', 'GMAIL.MENSAGEM.ENVIAR', 'DOCS.DOCUMENTO.GERAR', 'AUD.ANCORA.EXPORTAR', 'DRIVE.CONFERENCIA.EXECUTAR'];
   var LIMITE_BYTES = 10 * 1024 * 1024;
+  var NOME_MARCADOR = /^[A-Za-z0-9_]{1,60}$/;
 
   function sucesso(retorno) { return { resultado: 'SUCESSO', retorno: retorno, erro: null }; }
   function falha(resultado, codigo, mensagem) { return { resultado: resultado, retorno: null, erro: { codigo: codigo, mensagem: mensagem || codigo } }; }
@@ -95,15 +96,28 @@ var Nucleo = (function () {
     // tentativa seguinte retoma a mesma cópia (a substituição é idempotente:
     // o campo já trocado não tem mais o marcador) e só devolve SUCESSO com
     // o documento PRONTO. Nenhuma cópia nova é feita na retomada.
+    // Contrato do corpo (P3-B-01): todo trecho {{...}} do corpo do modelo é
+    // marcador obrigatório, com nome de letras, dígitos e "_"; não há
+    // literal, escape nem campo opcional. Falta de valor ou marcador de outra
+    // forma é falha definitiva, com a cópia mantida como COPIA e sem troca;
+    // só a cópia conferida sem nenhum {{...}} fica PRONTO.
     'DOCS.DOCUMENTO.GERAR': function (g, t) {
       var p = t.payload || {};
       var campos = p.campos || {};
+      if (typeof campos !== 'object' || Array.isArray(campos)) return falha('FALHA_DEFINITIVA', 'CAMPO_INVALIDO', 'Campos do documento fora do formato.');
+      var invalidos = Object.keys(campos).filter(function (k) {
+        var v = campos[k];
+        return !NOME_MARCADOR.test(k) || (typeof v !== 'string' && typeof v !== 'number') || /[{}]/.test(String(v));
+      });
+      if (invalidos.length) return falha('FALHA_DEFINITIVA', 'CAMPO_INVALIDO', 'Campos com nome ou valor inválido: ' + invalidos.join(', ') + '.');
       var id = g.drive.acharPorPropriedade(p.pasta_drive_id, 'gradipTarefa', t.id, 'ARQUIVO');
       var retomado = !!id;
       if (id && (g.drive.propriedades(id) || {}).gradipEstado === 'PRONTO') return sucesso({ drive_arquivo_id: id, reaproveitado: true });
       if (!id) id = g.docs.copiar(p.modelo, p.pasta_drive_id, p.nome || 'documento', { gradipTarefa: t.id, gradipEstado: 'COPIA' });
-      var pendentes = g.docs.preencher(id, campos);
-      if (pendentes.length) return falha('FALHA_REPROCESSAVEL', 'DOCUMENTO_INCOMPLETO', 'Campos sem preenchimento: ' + pendentes.length + '.');
+      var r = g.docs.preencher(id, campos);
+      if (r.invalidos.length) return falha('FALHA_DEFINITIVA', 'MARCADOR_INVALIDO', 'Marcadores fora do formato no modelo: ' + r.invalidos.length + '.');
+      if (r.ausentes.length) return falha('FALHA_DEFINITIVA', 'CAMPOS_AUSENTES', 'Campos sem valor: ' + r.ausentes.join(', ') + '.');
+      if (r.pendentes.length) return falha('FALHA_REPROCESSAVEL', 'DOCUMENTO_INCOMPLETO', 'Marcadores que sobraram: ' + r.pendentes.length + '.');
       g.drive.marcar(id, { gradipEstado: 'PRONTO' });
       return sucesso({ drive_arquivo_id: id, retomado: retomado });
     },

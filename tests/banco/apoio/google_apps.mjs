@@ -3,7 +3,7 @@
 // node:vm (mandato 10). A fachada é a de Codigo.js, sem troca: os testes
 // conferem os argumentos que ela passa a Drive, DocumentApp e GmailApp.
 // Limites do simulador: o Drive guarda só id, pai, lixeira, propriedades de
-// app e bytes; o documento é um texto só (corpo), com replaceText e
+// app e bytes; o documento é um texto só (corpo), com getText, replaceText e
 // findText por expressão regular do JavaScript, e a troca segue as regras
 // de escape do Java (\$ e \\). Nada disso prova o comportamento do Google.
 import { readFileSync } from 'node:fs';
@@ -60,6 +60,7 @@ export function servicosGoogle({ props: inicial = {} } = {}) {
             a.corpo = a.corpo.replace(new RegExp(padrao, 'g'), () => literal);
           },
           findText: (padrao) => (new RegExp(padrao).test(a.corpo) ? {} : null),
+          getText: () => a.corpo,
         }),
         saveAndClose: () => { conta.salvos++; },
       };

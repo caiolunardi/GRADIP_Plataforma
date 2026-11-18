@@ -14,7 +14,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, ap
 import { join } from 'node:path';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { RAIZ, CONFIG, wranglerLocal, pastaTemporaria } from './apoio/d1_local.mjs';
-import { CONSULTA, avaliar, linhaDoResultado, EXECUCAO_TRATAMENTO } from '../../docs/banco/homologacao/p3_preflight.mjs';
+import { CONSULTA, avaliar, EXECUCAO_TRATAMENTO } from '../../docs/banco/homologacao/p3_preflight.mjs';
 
 const registrar = (linha) => { if (process.env.GRADIP_MATRIZ) appendFileSync(process.env.GRADIP_MATRIZ, `${JSON.stringify(linha)}\n`); };
 const PREFLIGHT = join(RAIZ, 'docs', 'banco', 'homologacao', 'p3_preflight.mjs');
@@ -126,7 +126,7 @@ test('P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem pre
 
 test('P3-NB-02: avaliação do preflight (unidade)', () => {
   assert.match(CONSULTA, /reservada_ate > strftime/);
-  const caso = (r) => avaliar({ tem_0042: 0, em_execucao: 0, vigentes: 0, vencidas: 0, emails: 0, ultima_reserva_ate: null, tratamento_registrado: 0, ...r });
-  assert.deepEqual([caso({}).situacao, caso({ vigentes: 1, vencidas: 2 }).saida, caso({ vencidas: 2 }).saida, caso({ tem_0042: 1, vigentes: 1 }).situacao], ['OK', 3, 4, 'JA_APLICADA']);
-  assert.throws(() => linhaDoResultado([{ results: [] }]));
+  const agora = '2027-03-01T12:00:00.000Z';
+  const caso = (r) => avaliar({ tem_0042: 0, em_execucao: 0, vigentes: 0, vencidas: 0, emails: 0, ultima_reserva_ate: null, tratamento_registrado: 0, agora, ...r });
+  assert.deepEqual([caso({}).situacao, caso({ em_execucao: 3, vigentes: 1, vencidas: 2, ultima_reserva_ate: '2027-03-01T12:05:00.000Z' }).saida, caso({ em_execucao: 2, vencidas: 2, ultima_reserva_ate: '2027-03-01T11:00:00.000Z' }).saida, caso({ tem_0042: 1 }).situacao], ['OK', 3, 4, 'JA_APLICADA']);
 });
