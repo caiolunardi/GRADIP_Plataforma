@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Preparo do P3 executado; preflight remoto pendente (18/11/2026)
+
+O responsável executou o preparo da rodada 063 no computador do P2. O JSON confirmou `2a904de`, Wrangler 4.162.0, `gradip-homologacao`, empacotamento OK, consulta do preflight pronta e **zero operações remotas**. A configuração foi gerada; o Worker ainda não foi publicado e 0041–0045 ainda não foram aplicadas por esta etapa.
+
+Entregue invólucro somente de leitura para reconfirmar conta/nome/UUID contra a prova original e executar o SELECT do preflight auditado, usando o perfil `gradip-institucional`. **15/15 controles com respostas fictícias**, Node 24/Linux; não é evidência de execução remota. Próxima ação: responsável executar esse passo e compartilhar apenas o JSON final. Google real e cinco segredos continuam pendentes; D-040 e D-046 preservadas.
+
+[Rodada 064](rodadas/2026-11-18-064-banco-p3-preparo-executado-preflight.md) · [Conferência remota de leitura](../docs/auditorias/banco-p3-20261118/PREFLIGHT_REMOTO.md)
+
 ## Banco — Preparação da homologação do P3 pronta (18/11/2026)
 
 Roteiro PowerShell para configurar e empacotar localmente o Worker do SHA auditado `2a904de`, reutilizando o comprovante privado do P2 e o Wrangler 4.162.0. Ensaio em PowerShell 5.1/Node 24 com prova fictícia: preparo, ZIP/expansão e configuração extraída passaram; ausência de prova e pasta privada em Git foram recusadas. Não houve operação remota.

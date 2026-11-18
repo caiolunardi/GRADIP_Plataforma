@@ -8,7 +8,9 @@
 - [x] Prazos de sessão aprovados pelo responsável: equipe/servidores 480 min (8 h) e alunos 720 min (12 h), absolutos. [D-046](DECISOES.md#d-046--prazos-das-sessões-do-p3-aprovados-18112026) · [Rodada 062](rodadas/2026-11-18-062-banco-p3-prazos-sessao-aprovados.md)
 - [ ] Decidir os parâmetros separados ainda propostos: último uso 5 min, bilhete 10 min e transferência 120 s.
 - [x] Preparado e ensaiado o roteiro PowerShell local da configuração, do bundle e da consulta do preflight. Prova fictícia; sem operação remota. [Rodada 063](rodadas/2026-11-18-063-banco-p3-preparo-homologacao.md)
-- [ ] Responsável executar o preparo com o comprovante original do P2 na máquina correspondente e compartilhar apenas o resumo JSON. [Comando e instruções](../docs/auditorias/banco-p3-20261118/PREPARACAO_HOMOLOGACAO.md)
+- [x] Responsável executou o preparo com a prova original do P2: código 2a904de, Wrangler 4.162.0, empacotamento OK, consulta pronta e zero operações remotas. [Rodada 064](rodadas/2026-11-18-064-banco-p3-preparo-executado-preflight.md) [Comando e instruções](../docs/auditorias/banco-p3-20261118/PREPARACAO_HOMOLOGACAO.md)
+- [x] Preparado o invólucro de conferência remota e preflight: 15/15 controles fictícios; não executado remotamente. [Roteiro](../docs/auditorias/banco-p3-20261118/PREFLIGHT_REMOTO.md)
+- [ ] Responsável executar o preflight remoto somente de leitura e compartilhar o resumo JSON; classificar OK/JA_APLICADA/RECUSADO/PARADA/TRATAR antes de qualquer escrita.
 - [ ] Preparar Google de teste, configuração externa e cinco segredos do Worker; confirmar alvo e executar o preflight antes de aplicar 0041–0045 na homologação (responsável, D-040).
 - [ ] Executar os cenários H e ensaios E da homologação, registrar as evidências sem identificadores/segredos reais e decidir o aceite do P3 completo. [Roteiro](https://github.com/caiolunardi/GRADIP_Plataforma/blob/2a904de5e6c2fe79e2bd1e6343dda56e241f8c39/docs/banco/ensaios/P3_HOMOLOGACAO.md)
 - [ ] Preparar P4 por módulo com as telas existentes, na ordem registrada: Grade pública e Trancamento Total como primeiro piloto de escrita. Nenhum módulo foi publicado nesta rodada.
