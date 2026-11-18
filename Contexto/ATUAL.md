@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Aplicação do P3 preparada e validada localmente (18/11/2026)
+
+Após o preflight remoto OK, o responsável pediu para seguir. Entregue roteiro para aplicar somente as pendências auditadas de 0041–0045 em `gradip-homologacao`, com reconfirmação do alvo/preflight antes da escrita, conferência dos fontes/histórico, backup SQL e marcador, catálogo/checksums/FK e segunda aplicação sem pendências.
+
+**16/16 controles** passaram com SQLite real e transporte simulado. O Wrangler 4.162.0 real, exclusivamente local, passou `8 -> 13 -> 13`, preservando duas pessoas fictícias, com 72/72, catálogo 5/5 e FK zero; identidade e Time Travel simulados. A aplicação remota ainda está **pendente da execução pelo responsável (D-040)**. Nenhuma migration do Claude mudou; nenhum Worker foi publicado.
+
+[Rodada 067](rodadas/2026-11-18-067-banco-p3-aplicacao-preparada.md) · [Aplicação](../docs/auditorias/banco-p3-20261118/APLICACAO_P3.md)
+
 ## Banco — Preflight remoto do P3 passou (18/11/2026)
 
 O responsável repetiu a conferência no Windows com o invólucro corrigido `be380eb`. O JSON retornou **OK**, com conta, nome e UUID confirmados contra a prova original do P2, `tem_0042=0` e zero tarefas EM_EXECUCAO, reservas vigentes ou vencidas. A execução foi somente de leitura; nenhuma migration foi aplicada por esse comando.
