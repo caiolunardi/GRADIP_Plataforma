@@ -13,7 +13,8 @@
 - [x] Preparado o invólucro de conferência remota e preflight: 15/15 controles fictícios; não executado remotamente. [Roteiro](../docs/auditorias/banco-p3-20261118/PREFLIGHT_REMOTO.md)
 - [x] Responsável repetiu o preflight remoto com be380eb: OK, conta/nome/UUID confirmados, 0042 ausente e zero reservas. Somente leitura. [Rodada 066](rodadas/2026-11-18-066-banco-p3-preflight-remoto-ok.md)
 - [x] Preparado e validado o roteiro da aplicação: 16/16 controles, Wrangler real somente local 8->13->13, 72/72 e catálogo 5/5. [Rodada 067](rodadas/2026-11-18-067-banco-p3-aplicacao-preparada.md)
-- [ ] Responsável executar a aplicação controlada de 0041–0045 e compartilhar somente o JSON; exigir 13 migrations, catálogo/checksums 5/5, FK zero e segunda aplicação sem pendências. [Roteiro](../docs/auditorias/banco-p3-20261118/APLICACAO_P3.md)
+- [x] Responsável aplicou 0041–0045 em homologação: OK, 8->13, 72/72, catálogo/checksums 5/5, FK zero, segunda aplicação sem pendências e backup/marcador salvos. [Rodada 068](rodadas/2026-11-18-068-banco-p3-migrations-homologacao-ok.md)
+- [ ] Responsável preparar o projeto Google de homologação e consentimento OAuth Interno; depois cliente, Apps Script e recursos de teste. [G-1/G-2](../docs/auditorias/banco-p3-20261118/GOOGLE_HOMOLOGACAO_INICIO.md)
 - [ ] Preparar Google de teste, configuração externa e cinco segredos do Worker; confirmar alvo e executar o preflight antes de aplicar 0041–0045 na homologação (responsável, D-040).
 - [ ] Executar os cenários H e ensaios E da homologação, registrar as evidências sem identificadores/segredos reais e decidir o aceite do P3 completo. [Roteiro](https://github.com/caiolunardi/GRADIP_Plataforma/blob/2a904de5e6c2fe79e2bd1e6343dda56e241f8c39/docs/banco/ensaios/P3_HOMOLOGACAO.md)
 - [ ] Preparar P4 por módulo com as telas existentes, na ordem registrada: Grade pública e Trancamento Total como primeiro piloto de escrita. Nenhum módulo foi publicado nesta rodada.

@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Migrations do P3 aplicadas em homologação (18/11/2026)
+
+O responsável executou o roteiro `70855a0`. Resultado **OK** no D1 `gradip-homologacao`: cinco migrations aplicadas, histórico **8 → 13**, pasta 72/72, catálogo/checksums 5/5, FK zero e segunda aplicação sem pendências. Backup SQL e marcador de recuperação salvos, sem restauração nesta rodada. O Worker não foi publicado por esse comando.
+
+**Próxima frente:** projeto Google de homologação e consentimento OAuth Interno, depois cliente OAuth/Apps Script, recursos de teste, cinco segredos, publicação isolada e cenários reais. O P3 integral permanece em homologação. O auditor analisou o resumo enviado pelo responsável; não operou a Cloudflare. D-040 e D-046 preservadas.
+
+[Rodada 068](rodadas/2026-11-18-068-banco-p3-migrations-homologacao-ok.md) · [Resumo recebido](../docs/auditorias/banco-p3-20261118/APLICACAO_RESPONSAVEL_OK.json) · [Próximo passo Google](../docs/auditorias/banco-p3-20261118/GOOGLE_HOMOLOGACAO_INICIO.md)
+
 ## Banco — Aplicação do P3 preparada e validada localmente (18/11/2026)
 
 Após o preflight remoto OK, o responsável pediu para seguir. Entregue roteiro para aplicar somente as pendências auditadas de 0041–0045 em `gradip-homologacao`, com reconfirmação do alvo/preflight antes da escrita, conferência dos fontes/histórico, backup SQL e marcador, catálogo/checksums/FK e segunda aplicação sem pendências.

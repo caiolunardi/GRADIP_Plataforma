@@ -1,5 +1,9 @@
 # P3: aplicação das migrations em homologação
 
+## Resultado em homologação (rodada 068)
+
+O responsável executou o roteiro `70855a0` no Windows. Retorno **OK**, com cinco migrations aplicadas (8 → 13), 72/72, catálogo/checksums 5/5, FK zero, segunda aplicação sem pendências e backup/marcador salvos. [Resumo recebido](APLICACAO_RESPONSAVEL_OK.json). O Worker não foi publicado por esse comando; a homologação integral com Google continua pendente. O procedimento abaixo fica como referência de execução/retomada.
+
 ## Escopo autorizado
 
 O responsável confirmou o preflight com OK na rodada 066 e pediu para seguir para a aplicação das migrations. D-040 preservada: este programa é preparado/testado localmente pelo auditor e executado remotamente pelo responsável no PowerShell.
@@ -53,7 +57,7 @@ A exportação guardada é bruta. A recuperação por importação deve seguir o
 
 - [16/16 controles](VERIFICACOES_APLICACAO.jsonl), SQLite real em memória e transporte Wrangler simulado: aplicação, repetição, CRLF, retomada do prefixo 9, conta/checksum/esquema/FK divergentes, backup/marcador inválidos, reserva surgida depois do backup, fonte SQL alterada, falso sucesso de aplicação, falha parcial e ausência de confirmação na segunda aplicação.
 - [Wrangler 4.162.0 real, só local](WRANGLER_APLICACAO_LOCAL.json): expansão de P2 com duas pessoas fictícias, `8 -> 13 -> 13`, 72/72, catálogo 5/5, FK zero, duas exportações locais e 29 chamadas CLI exclusivamente locais. Identidade e Time Travel foram simulados; não houve conta real nem Cloudflare/Google.
-- Node v24.22.3 em Linux. Não é uma execução Windows do novo invólucro nem uma prova remota. A execução efetiva de homologação ainda cabe ao responsável e está pendente nesta entrega.
+- Node v24.22.3 em Linux. Não é uma execução Windows do novo invólucro nem uma prova remota. A execução efetiva de homologação foi concluída pelo responsável na rodada 068, conforme o resumo recebido; a validação remota integral de Google e Worker permanece pendente.
 
 Reproduzir os controles com um diretório do código auditado:
 
