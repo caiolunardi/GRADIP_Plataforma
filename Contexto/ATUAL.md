@@ -1,6 +1,18 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Reauditoria do P3, mandato 10 (17/11/2026)
+## Banco — P3 local aprovado tecnicamente após mandato 11 (17/11/2026)
+
+**Parecer do auditor: APROVADO TECNICAMENTE NO ESCOPO LOCAL**, no PR [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), HEAD `2a904de` (código `fdcc057`). Encerrados os resíduos P3-B-01 (marcadores do modelo antes de PRONTO), P3-NB-02 (leitura estrita do preflight) e P3-NB-04 (fixture I-3 Windows). Os itens encerrados no mandato 10 permanecem encerrados; não há pedido novo de correção de código nesta revisão.
+
+**Reexecução independente:** 159/159 testes, saída 0, 100 casos, 72/72 verificações de migrations e ambos os catálogos 5/5 (D1 local vazio e P2 povoado expandido). As 18 provas adicionais do auditor passam no HEAD; o controle no código anterior mantém as diferenças esperadas. Checkout integral de 567 arquivos, árvore Git `a74b5244109d85e8241226f14d1b4e0d188c7385`, HEAD original e árvore limpa. Windows/Node 24, transcrição Node do roteiro Bash; resultado Linux/Node 22 do autor separado. Nenhuma migration mudou nesta entrega.
+
+**Próximo:** homologação real do P3 conforme o roteiro do PR #22, com Google/Apps Script de teste e D1 de homologação, executada pelo responsável (D-040). Prazos de sessão 480/720 min, último uso 5 min, bilhete 10 min e transferência 120 s continuam propostos. O parecer técnico local não aprova esses prazos nem declara integração remota validada. Depois do aceite/homologação do P3, o P4 conecta módulos ao frontend existente na ordem registrada.
+
+P2 e DP-02/09/10/21 preservados (D-044/D-045). Sem CI (D-042). Apenas dados fictícios, D1 local e Google simulado nesta rodada; sem merge, deploy, D1 remoto ou alteração na branch do Claude.
+
+[Rodada 061](rodadas/2026-11-17-061-banco-p3-aceite-tecnico-local.md) · [Parecer final local](../docs/auditorias/banco-p3-20261117/ACEITE_TECNICO_P3_LOCAL.md) · [Reexecução](../docs/auditorias/banco-p3-20261117/REEXECUCAO_MANDATO_11.md) · [Roteiro de homologação](https://github.com/caiolunardi/GRADIP_Plataforma/blob/2a904de5e6c2fe79e2bd1e6343dda56e241f8c39/docs/banco/ensaios/P3_HOMOLOGACAO.md)
+
+## Histórico do banco — reauditoria do mandato 10 (rodada 059, 17/11/2026)
 
 O PR [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), HEAD `1e9b1ff` (código `28ba8ca`), foi reauditado. **P3-B-02, P3-B-03 e P3-B-04 encerrados no recorte local.** A retomada da P3-B-01 foi corrigida; resta conferir todos os marcadores obrigatórios do modelo antes de PRONTO, inclusive os ausentes no payload. O preflight da P3-NB-02 ainda aceita resposta de erro/incompleta ou com tipo inválido. O P3 continua pendente desses ajustes para aceite/homologação. A rodada seguinte é o mandato 11, limitado a esses pontos e à serialização de uma fixture Windows.
 

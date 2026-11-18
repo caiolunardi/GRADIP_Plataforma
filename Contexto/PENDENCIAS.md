@@ -1,14 +1,24 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Resíduos do P3 após mandato 10 (17/11/2026)
+## Banco — P3 local aprovado; homologação pendente (17/11/2026)
+
+- [x] Reauditoria final do mandato 11 no PR #22 em `2a904de`, código `fdcc057`; parte local aprovada tecnicamente. [Rodada 061](rodadas/2026-11-17-061-banco-p3-aceite-tecnico-local.md)
+- [x] Encerrados P3-B-01, P3-NB-02 e P3-NB-04; preservadas as correções dos demais itens do mandato 10. Nenhuma migration alterada.
+- [x] Reexecução Windows: 159/159 testes, 100 casos, saída 0, migrations 72/72, dois catálogos 5/5, 18/18 provas adicionais. [Evidências](../docs/auditorias/banco-p3-20261117/REEXECUCAO_MANDATO_11.md)
+- [ ] Responsável decidir os prazos propostos: equipe 480 min, aluno 720 min, último uso 5 min, bilhete 10 min, transferência 120 s.
+- [ ] Preparar Google de teste, configuração externa e cinco segredos do Worker; confirmar alvo e executar o preflight antes de aplicar 0041–0045 na homologação (responsável, D-040).
+- [ ] Executar os cenários H e ensaios E da homologação, registrar as evidências sem identificadores/segredos reais e decidir o aceite do P3 completo. [Roteiro](https://github.com/caiolunardi/GRADIP_Plataforma/blob/2a904de5e6c2fe79e2bd1e6343dda56e241f8c39/docs/banco/ensaios/P3_HOMOLOGACAO.md)
+- [ ] Preparar P4 por módulo com as telas existentes, na ordem registrada: Grade pública e Trancamento Total como primeiro piloto de escrita. Nenhum módulo foi publicado nesta rodada.
+
+## Histórico do banco — resíduos após mandato 10 (rodada 059, 17/11/2026)
 
 - [x] Reauditoria do PR #22 em `1e9b1ff`, código `28ba8ca`. [Rodada 059](rodadas/2026-11-17-059-banco-p3-reauditoria-mandato-10.md)
 - [x] Encerrados localmente P3-B-02 (retomada do bilhete), P3-B-03 (rodízio) e P3-B-04 (CCO); P3-NB-01 e P3-NB-03 respondidos na preparação local.
 - [x] Reexecução Windows com 149 testes: 148 passam, 1 falha da fixture I-3; 70 casos, migrations 72/72 e ambos os catálogos 5/5. Controle externo da fixture corrigida: 1/1. Os 21 testes novos passaram.
-- [ ] Resíduo P3-B-01: conferir marcador obrigatório do modelo ausente no payload antes de PRONTO. [Mandato 11](../docs/auditorias/banco-p3-20261117/MANDATO_11.md)
-- [ ] Resíduo P3-NB-02: preflight recusar envelope de erro, linha incompleta, tipo inválido e contagem incoerente antes de liberar os passos remotos.
-- [ ] P3-NB-04: corrigir a serialização JSON do caminho na fixture I-3 para rodar no Windows sem enfraquecer o teste.
-- [ ] Reauditoria final dos ajustes e decisão de aceite do P3 local.
+- [x] Resíduo P3-B-01 corrigido no mandato 11 e encerrado na rodada 061.
+- [x] Resíduo P3-NB-02 corrigido e encerrado na rodada 061; o preflight exige leitura estrita.
+- [x] P3-NB-04 corrigido e encerrado na rodada 061; o teste I-3 passa no Windows.
+- [x] Reauditoria final dos ajustes concluída, com parecer favorável à parte local na rodada 061; homologação real continua pendente.
 - [ ] Decidir prazos propostos (equipe 480 min, aluno 720 min, último uso 5 min, bilhete 10 min, transferência 120 s); aprovações anteriores da D-045 preservadas.
 - [ ] Homologação com Google real e D1 remoto pelo responsável, D-040, após resolver os pontos que afetam o roteiro. Nada remoto foi executado nesta rodada.
 
