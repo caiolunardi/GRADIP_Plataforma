@@ -1,1 +1,1 @@
-worker/banco/campos.mjs de acordo com o DDL (437 colunas).
+worker/banco/campos.mjs de acordo com o DDL (449 colunas).

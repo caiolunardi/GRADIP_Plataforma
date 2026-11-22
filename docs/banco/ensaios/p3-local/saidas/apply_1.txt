@@ -2,7 +2,7 @@
 
 
 
- ⛅️ wrangler 4.162.0 (update available 4.164.0)
+ ⛅️ wrangler 4.162.0 (update available 4.166.0)
 ───────────────────────────────────────────────
 Resource location: local 
 
@@ -37,8 +37,10 @@ Migrations to be applied:
 │ 0044_doc_bilhetes_de_envio.sql        │
 ├───────────────────────────────────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │
+├───────────────────────────────────────┤
+│ 0046_ace_admissoes_gmail.sql          │
 └───────────────────────────────────────┘
-? About to apply 13 migration(s)
+? About to apply 14 migration(s)
 Your database may not be available to serve requests during the migration, continue?
 🤖 Using fallback value in non-interactive context: yes
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
@@ -72,6 +74,8 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ 🕒️    │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ 🕒️    │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
 └───────────────────────────────────────┴────────┘
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
@@ -104,6 +108,8 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ 🕒️    │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ 🕒️    │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
 └───────────────────────────────────────┴────────┘
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
@@ -136,6 +142,8 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ 🕒️    │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ 🕒️    │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
 └───────────────────────────────────────┴────────┘
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
@@ -168,6 +176,8 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ 🕒️    │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ 🕒️    │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
 └───────────────────────────────────────┴────────┘
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
@@ -200,6 +210,8 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ 🕒️    │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ 🕒️    │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
 └───────────────────────────────────────┴────────┘
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
@@ -232,6 +244,8 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ 🕒️    │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ 🕒️    │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
 └───────────────────────────────────────┴────────┘
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
@@ -264,6 +278,8 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ 🕒️    │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ 🕒️    │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
 └───────────────────────────────────────┴────────┘
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
@@ -296,6 +312,8 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ 🕒️    │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ 🕒️    │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
 └───────────────────────────────────────┴────────┘
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
@@ -328,6 +346,8 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ 🕒️    │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ 🕒️    │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
 └───────────────────────────────────────┴────────┘
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
@@ -360,6 +380,8 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ 🕒️    │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ 🕒️    │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
 └───────────────────────────────────────┴────────┘
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
@@ -392,6 +414,8 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ 🕒️    │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ 🕒️    │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
 └───────────────────────────────────────┴────────┘
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
@@ -424,6 +448,8 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ ✅     │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ 🕒️    │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
 └───────────────────────────────────────┴────────┘
 🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
@@ -456,4 +482,40 @@ Your database may not be available to serve requests during the migration, conti
 │ 0044_doc_bilhetes_de_envio.sql        │ ✅     │
 ├───────────────────────────────────────┼────────┤
 │ 0045_doc_transferencia_do_bilhete.sql │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ 🕒️    │
+└───────────────────────────────────────┴────────┘
+🌀 Executing on local database BANCO (00000000-0000-4000-8000-0000000000d2) from <trabalho>/estado/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 12 commands executed successfully.
+┌───────────────────────────────────────┬────────┐
+│ name                                  │ status │
+├───────────────────────────────────────┼────────┤
+│ 0001_sis_registro.sql                 │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0002_ins_estrutura_institucional.sql  │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0003_pes_cadastro_unico.sql           │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0004_ace_identidade_e_permissoes.sql  │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0005_int_fila_de_tarefas.sql          │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0006_aud_auditoria.sql                │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0007_doc_documentos.sql               │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0008_sol_nucleo_solicitacoes.sql      │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0041_ace_sessoes_e_entradas.sql       │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0042_int_reserva_por_tentativa.sql    │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0043_aud_expurgo_da_navegacao.sql     │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0044_doc_bilhetes_de_envio.sql        │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0045_doc_transferencia_do_bilhete.sql │ ✅     │
+├───────────────────────────────────────┼────────┤
+│ 0046_ace_admissoes_gmail.sql          │ ✅     │
 └───────────────────────────────────────┴────────┘

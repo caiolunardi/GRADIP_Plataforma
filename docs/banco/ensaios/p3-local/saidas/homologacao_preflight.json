@@ -6,8 +6,8 @@
   "emails": 0,
   "ultima_reserva_ate": null,
   "tratamento_registrado": 0,
-  "agora": "2026-11-18T02:14:38.982Z",
+  "agora": "2026-11-22T15:37:27.198Z",
   "situacao": "OK",
   "saida": 0,
-  "orientacao": "Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."
+  "orientacao": "Nenhuma tarefa EM_EXECUCAO: as migrations pendentes, da 0041 em diante, podem ser aplicadas."
 }

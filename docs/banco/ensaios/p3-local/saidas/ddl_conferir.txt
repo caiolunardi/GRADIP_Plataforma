@@ -1,6 +1,6 @@
-SQLite 3.53.4 em memória; 23 arquivos da proposta carregados.
+SQLite 3.53.4 em memória; 24 arquivos da proposta carregados.
 foreign_key_check: sem violações; integrity_check: ok
-Tabelas: 105; índices criados: 200; visões: 2; gatilhos: 8.
+Tabelas: 106; índices criados: 206; visões: 2; gatilhos: 8.
 
 Convenções: todas atendidas
 

@@ -3,25 +3,25 @@ TAP version 13
 # Subtest: P3-NB-03: configuração de homologação gerada fora do Git com o alvo da prova e o endereço escolhido; recusas; o deploy --dry-run local aceita
 ok 1 - P3-NB-03: configuração de homologação gerada fora do Git com o alvo da prova e o endereço escolhido; recusas; o deploy --dry-run local aceita
   ---
-  duration_ms: 1024.768143
+  duration_ms: 1469.392498
   type: 'test'
   ...
 # Subtest: P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabeçalhos de página, sem token no relatório
 ok 2 - P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabeçalhos de página, sem token no relatório
   ---
-  duration_ms: 1817.737887
+  duration_ms: 2617.015405
   type: 'test'
   ...
 # Subtest: P3-NB-03: o mesmo público no login dos portais e no adaptador é erro de configuração; as duas entradas falham fechadas
 ok 3 - P3-NB-03: o mesmo público no login dos portais e no adaptador é erro de configuração; as duas entradas falham fechadas
   ---
-  duration_ms: 523.168397
+  duration_ms: 1049.194102
   type: 'test'
   ...
 # Subtest: P3-NB-03: a página de login do ensaio não traz ID de cliente nem envia o token a lugar nenhum
 ok 4 - P3-NB-03: a página de login do ensaio não traz ID de cliente nem envia o token a lugar nenhum
   ---
-  duration_ms: 0.46569
+  duration_ms: 0.46479
   type: 'test'
   ...
 1..4
@@ -32,4 +32,4 @@ ok 4 - P3-NB-03: a página de login do ensaio não traz ID de cliente nem envia 
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 4536.524241
+# duration_ms 6891.118502

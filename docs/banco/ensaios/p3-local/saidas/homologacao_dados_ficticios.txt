@@ -2,7 +2,7 @@
 
 
 
- ⛅️ wrangler 4.162.0 (update available 4.164.0)
+ ⛅️ wrangler 4.162.0 (update available 4.166.0)
 ───────────────────────────────────────────────
 Resource location: local 
 
@@ -44,7 +44,7 @@ Use --remote if you want to access the remote instance.
     "results": [],
     "success": true,
     "meta": {
-      "duration": 0
+      "duration": 1
     }
   },
   {

@@ -211,3 +211,18 @@ O responsável aceitou o P2 local do banco no PR #21, com as migrations auditada
 O responsável decidiu trabalhar sem GitHub Actions. Na DP-01, a validação do PR passa a ser a execução local dos verificadores e dos testes, com SHA e resultados registrados no PR ou no parecer de revisão. O [roteiro do P2](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f0af3233a302e9132b16ca34ab0998e0d3ba85ba/docs/banco/ensaios/p2-local/reproduzir.sh) reproduz a conferência e os testes em D1 local. A revisão independente e o aceite do responsável seguem a governança da D-015.
 
 A autorização operacional desta rodada cobre a criação do D1 vazio `gradip-homologacao` na conta institucional da Cloudflare, para a futura homologação com dados fictícios. Pela D-040, o responsável executa o comando do Wrangler no PowerShell. A aplicação das migrations e a carga fictícia serão tratadas após conferir o banco criado.
+
+## Registro do mandato 12: escolhas de implementação do autor para a D-048 (22/11/2026)
+
+**Não é decisão do responsável.** As decisões D-043 a D-048 estão registradas na branch de auditoria (`audit/chatgpt-p0-banco-claude-20261115`, [DECISOES.md em `d46b771`](https://github.com/caiolunardi/GRADIP_Plataforma/blob/d46b7710c8cca957740afb0143e3850f8197cd58/Contexto/DECISOES.md)); a D-048 é a do responsável: contas `@gmail.com` admitidas pelo GRADIP, além da rota Workspace permitida. O que segue é a forma como o Claude a implementou no PR #22 (mandato 12, [rodada 073](rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md)), como recomendação do autor, para a reauditoria independente. Nada aqui aprova prazo, configuração remota, publicação ou titularidade.
+
+| Escolha | Recomendação do autor | Por quê |
+|---|---|---|
+| Estrutura da admissão | tabela nova `ace_admissoes` (migration 0046), em vez de pré-criar a conta | a conta é `(provedor, sujeito)` e o sujeito só se conhece no primeiro login; a admissão guarda o e-mail e o vínculo e recebe a conta no mesmo batch |
+| Política de entrada | `CONTAS_GMAIL` em `vars` (`ADMITIDAS` ou `RECUSADAS`, ausente = recusadas); `gmail.com` nunca em `DOMINIOS_PERMITIDOS` | política, não segredo; a rota do Gmail fica fechada onde não há contas Gmail, e a configuração ambígua recusa |
+| Vínculo para perfil | operação de PERFIL só com conta MANUAL (`VINCULO_NAO_CONFIRMADO`) | a inclusão de um e-mail nos contatos de uma pessoa não dá a ninguém os perfis dela; a AUTOMATICA mantém as operações da própria conta |
+| Revogação | `ACE.ADMISSAO.REVOGAR` bloqueia a conta que já entrou e encerra as sessões, pelo bloqueio existente | reaproveita a guarda de `conta_ativa`; readmitir é desbloquear |
+| Registro da recusa | Gmail sem admissão: NEGADO `CONTA_NAO_ADMITIDA`, sem evento, e linha em `ace_entradas_recusadas` com `DOMINIO_NAO_PERMITIDO` e o domínio vazio | a 0041 só aceita cinco motivos e não pode mudar; não há conta para citar em `aud_eventos` |
+| Nome `CONTA_INSTITUCIONAL` | mantido no catálogo, com o sentido de conta admitida pela instituição por uma das rotas | não se renomeia código aplicado só por terminologia |
+| Admissão inicial | manutenção direta gerada fora do Git (`p3_admissao_inicial.mjs`), com `admitida_por` NULL só nesse caso | a primeira conta com `ace.ADMINISTRADOR` não tem quem a admita pela API |
+| Normalização do e-mail | nenhuma (pontos e `+` contam) | o mandato pede decisão e teste próprios para qualquer equivalência |

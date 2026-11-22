@@ -1,0 +1,57 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: M12 prova 9: a 0046 expande um P3 povoado com as 13 migrations sem mudar os dados; reaplicar não tem pendência; catálogo, checksums e FK conferem; as 13 migrations são as do 2a904de; a 0046 se aplica num D1 vazio
+not ok 1 - M12 prova 9: a 0046 expande um P3 povoado com as 13 migrations sem mudar os dados; reaplicar não tem pendência; catálogo, checksums e FK conferem; as 13 migrations são as do 2a904de; a 0046 se aplica num D1 vazio
+  ---
+  duration_ms: 18586.3565
+  type: 'test'
+  location: '<worktree-2a904de>/tests/banco/p3_gmail_0046.test.mjs:62:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /0046_ace_admissoes_gmail\.sql/. Input:
+    
+    '\n' +
+      ' ⛅️ wrangler 4.162.0 (update available 4.166.0)\n' +
+      '───────────────────────────────────────────────\n' +
+      'Resource location: local \n' +
+      '\n' +
+      'Use --remote if you want to access the remote instance.\n' +
+      '\n' +
+      '✅ No migrations to apply!\n' +
+      '\n' +
+      "\x1B[33m▲ \x1B[43;33m[\x1B[43;30mWARNING\x1B[43;33m]\x1B[0m \x1B[1mProxy environment variables detected. We'll use your proxy for fetch requests.\x1B[0m\n" +
+      '\n' +
+      '\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    
+     ⛅️ wrangler 4.162.0 (update available 4.166.0)
+    ───────────────────────────────────────────────
+    Resource location: local 
+    
+    Use --remote if you want to access the remote instance.
+    
+    ✅ No migrations to apply!
+    
+    [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+    
+    
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-2a904de>/tests/banco/p3_gmail_0046.test.mjs:96:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20142.408479

@@ -3,31 +3,31 @@ TAP version 13
 # Subtest: adaptador: cada tipo repetido produz um efeito só no Google (pela propriedade gradipTarefa, pelas marcas do e-mail e pela linha da âncora)
 ok 1 - adaptador: cada tipo repetido produz um efeito só no Google (pela propriedade gradipTarefa, pelas marcas do e-mail e pela linha da âncora)
   ---
-  duration_ms: 2.944408
+  duration_ms: 4.425231
   type: 'test'
   ...
 # Subtest: adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA é INCERTO e não reenvia; só com reenvio_autorizado; destino fora da lista de teste não sai
 ok 2 - adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA é INCERTO e não reenvia; só com reenvio_autorizado; destino fora da lista de teste não sai
   ---
-  duration_ms: 0.38612
+  duration_ms: 0.418667
   type: 'test'
   ...
 # Subtest: adaptador: âncora com outro hash no mesmo seq é ANCORA_DIVERGENTE (nunca sobrescreve); a conferência devolve ausente, lixeira e fora do lugar; erro de cota volta à fila
 ok 3 - adaptador: âncora com outro hash no mesmo seq é ANCORA_DIVERGENTE (nunca sobrescreve); a conferência devolve ausente, lixeira e fora do lugar; erro de cota volta à fila
   ---
-  duration_ms: 0.618632
+  duration_ms: 0.777841
   type: 'test'
   ...
 # Subtest: adaptador de ponta a ponta com o Worker: um ciclo conclui pasta, envio, e-mail e âncora; a conclusão perdida é retomada sem duplicar no Google; o e-mail perdido fica ENVIO_INCERTO
 ok 4 - adaptador de ponta a ponta com o Worker: um ciclo conclui pasta, envio, e-mail e âncora; a conclusão perdida é retomada sem duplicar no Google; o e-mail perdido fica ENVIO_INCERTO
   ---
-  duration_ms: 2342.216599
+  duration_ms: 3303.119598
   type: 'test'
   ...
 # Subtest: DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o efeito vale uma vez
 ok 5 - DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o efeito vale uma vez
   ---
-  duration_ms: 1481.709563
+  duration_ms: 1885.070679
   type: 'test'
   ...
 1..5
@@ -38,4 +38,4 @@ ok 5 - DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o 
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 5033.575604
+# duration_ms 6891.096682

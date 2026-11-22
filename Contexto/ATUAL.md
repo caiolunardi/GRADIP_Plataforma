@@ -1,5 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco P3, mandato 12: contas Gmail admitidas (22/11/2026, São Paulo)
+
+**Entrega:** o mesmo PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**. A D-048 do responsável (contas `@gmail.com` admitidas pelo GRADIP, além do Workspace permitido) está implementada em `803dc8b`, que o roteiro local testou com a árvore limpa (171 de 171):
+- **Entrada:** conferência do token separada da política; rota Gmail só com `CONTAS_GMAIL=ADMITIDAS` e admissão em `ace_admissoes` (migration nova `0046`, as 13 aplicadas sem mudança).
+- **Admissão:** pelo e-mail, antes da conta; o primeiro login fixa o sujeito; a revogação bloqueia a conta e encerra as sessões.
+- **Perfil:** só com vínculo MANUAL; um e-mail de contato não dá a ninguém os perfis de uma pessoa.
+
+As escolhas técnicas são recomendação do autor, para a reauditoria. O registro está na [rodada 073](rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md), e o detalhe, na seção 0 de `docs/banco/ensaios/P3.md`.
+
+**Próximo:** reauditoria independente. Depois, com a D-040, o responsável aplica só a 0046 e segue o roteiro (`P3_HOMOLOGACAO.md`, seção 0). Não publicar `2a904de` para testar Gmail.
+
 ## Banco P3, mandato 11: resíduos da reauditoria do mandato 10 (17/11/2026, São Paulo)
 
 **Entrega:** o mesmo PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**. A [rodada 059](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0ef2484ebb3c4db0498ddbb314630c4bbf90466e/Contexto/rodadas/2026-11-17-059-banco-p3-reauditoria-mandato-10.md) encerrou P3-B-02 a B-04, NB-01 e NB-03 e deixou dois resíduos e uma ressalva, corrigidos em `fdcc057`, que o roteiro local testou com a árvore limpa:

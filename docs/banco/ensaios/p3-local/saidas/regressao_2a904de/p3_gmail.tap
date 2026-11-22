@@ -1,0 +1,362 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: M12 prova 1: Gmail desconhecido é recusado sem conta nem sessão; admitido, entra sem hd, fica vinculado à pessoa da admissão (MANUAL) e só tem o próprio perfil
+not ok 1 - M12 prova 1: Gmail desconhecido é recusado sem conta nem sessão; admitido, entra sem hd, fica vinculado à pessoa da admissão (MANUAL) e só tem o próprio perfil
+  ---
+  duration_ms: 13343.992335
+  type: 'test'
+  location: '<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:64:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   401,
+    +   undefined,
+    +   undefined,
+    -   403,
+    -   'NEGADO',
+    -   'CONTA_NAO_ADMITIDA',
+        null
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 403
+    1: 'NEGADO'
+    2: 'CONTA_NAO_ADMITIDA'
+    3: ~
+  actual:
+    0: 401
+    3: ~
+  operator: 'deepStrictEqual'
+  stack: |-
+    file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:67:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:26:99)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: M12 prova 2: as recusas do token valem para o Gmail admitido; e-mail sem hd de outro provedor, googlemail e variação de pontos não entram por omissão
+not ok 2 - M12 prova 2: as recusas do token valem para o Gmail admitido; e-mail sem hd de outro provedor, googlemail e variação de pontos não entram por omissão
+  ---
+  duration_ms: 1107.165383
+  type: 'test'
+  location: '<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:116:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"erro":"OPERACAO_DESCONHECIDA"}
+    + actual - expected
+    
+      [
+    +   404,
+    +   undefined
+    -   200,
+    -   'SUCESSO'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 200
+    1: 'SUCESSO'
+  actual:
+    0: 404
+  operator: 'deepStrictEqual'
+  stack: |-
+    admitir (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:44:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:118:3
+    async TestContext.<anonymous> (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:26:99)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M12 prova 3: Workspace permitido continua entrando e o não permitido é recusado; rota Gmail fechada e configuração ambígua recusam
+not ok 3 - M12 prova 3: Workspace permitido continua entrando e o não permitido é recusado; rota Gmail fechada e configuração ambígua recusam
+  ---
+  duration_ms: 1320.079764
+  type: 'test'
+  location: '<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:158:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"erro":"OPERACAO_DESCONHECIDA"}
+    + actual - expected
+    
+      [
+    +   404,
+    +   undefined
+    -   200,
+    -   'SUCESSO'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 200
+    1: 'SUCESSO'
+  actual:
+    0: 404
+  operator: 'deepStrictEqual'
+  stack: |-
+    admitir (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:44:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:165:3
+    async TestContext.<anonymous> (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:26:99)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M12 prova 4: o dono do cliente OAuth é uma conta como as outras; conta de setor Gmail não escreve, nem com atribuição dada por engano
+not ok 4 - M12 prova 4: o dono do cliente OAuth é uma conta como as outras; conta de setor Gmail não escreve, nem com atribuição dada por engano
+  ---
+  duration_ms: 874.539336
+  type: 'test'
+  location: '<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:188:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'CONTA_NAO_ADMITIDA'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'CONTA_NAO_ADMITIDA'
+  operator: 'strictEqual'
+  stack: |-
+    file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:191:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:26:99)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M12 prova 5: o mesmo sujeito conserva a conta; outra conta não usa a admissão, nem a de outra pessoa, nem a já usada
+not ok 5 - M12 prova 5: o mesmo sujeito conserva a conta; outra conta não usa a admissão, nem a de outra pessoa, nem a já usada
+  ---
+  duration_ms: 1103.826421
+  type: 'test'
+  location: '<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:220:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"erro":"OPERACAO_DESCONHECIDA"}
+    + actual - expected
+    
+      [
+    +   404,
+    +   undefined
+    -   200,
+    -   'SUCESSO'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 200
+    1: 'SUCESSO'
+  actual:
+    0: 404
+  operator: 'deepStrictEqual'
+  stack: |-
+    admitir (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:44:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:222:3
+    async TestContext.<anonymous> (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:26:99)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M12 prova 6: incluir um Gmail nos contatos de uma pessoa privilegiada não deixa a conta entrar nem assumir os perfis; o vínculo automático do Workspace não usa perfil
+not ok 6 - M12 prova 6: incluir um Gmail nos contatos de uma pessoa privilegiada não deixa a conta entrar nem assumir os perfis; o vínculo automático do Workspace não usa perfil
+  ---
+  duration_ms: 1241.497628
+  type: 'test'
+  location: '<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:256:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   401,
+    +   undefined
+    -   403,
+    -   'CONTA_NAO_ADMITIDA'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 403
+    1: 'CONTA_NAO_ADMITIDA'
+  actual:
+    0: 401
+  operator: 'deepStrictEqual'
+  stack: |-
+    file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:261:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:26:99)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M12 prova 6b: um e-mail institucional incluído nos contatos de uma pessoa privilegiada vincula a conta Workspace sozinho, mas ela não usa os perfis até a equipe confirmar o vínculo
+not ok 7 - M12 prova 6b: um e-mail institucional incluído nos contatos de uma pessoa privilegiada vincula a conta Workspace sozinho, mas ela não usa os perfis até a equipe confirmar o vínculo
+  ---
+  duration_ms: 1425.459293
+  type: 'test'
+  location: '<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:266:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   200,
+    +   null
+    -   403,
+    -   'VINCULO_NAO_CONFIRMADO'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 403
+    1: 'VINCULO_NAO_CONFIRMADO'
+  actual:
+    0: 200
+    1: ~
+  operator: 'deepStrictEqual'
+  stack: |-
+    file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:275:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:26:99)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M12 prova 7: admissão revogada ou conta bloqueada entre a checagem e o batch não abre sessão; revogação entre a preparação e a escrita impede a escrita, com a trilha
+not ok 8 - M12 prova 7: admissão revogada ou conta bloqueada entre a checagem e o batch não abre sessão; revogação entre a preparação e a escrita impede a escrita, com a trilha
+  ---
+  duration_ms: 1025.887197
+  type: 'test'
+  location: '<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:288:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"erro":"OPERACAO_DESCONHECIDA"}
+    + actual - expected
+    
+      [
+    +   404,
+    +   undefined
+    -   200,
+    -   'SUCESSO'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 200
+    1: 'SUCESSO'
+  actual:
+    0: 404
+  operator: 'deepStrictEqual'
+  stack: |-
+    admitir (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:44:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:291:3
+    async TestContext.<anonymous> (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:26:99)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M12 prova 8: a sessão do Gmail tem o mesmo cookie, a mesma proteção de origem, o prazo absoluto e o portal; o token do Gmail não serve ao adaptador
+not ok 9 - M12 prova 8: a sessão do Gmail tem o mesmo cookie, a mesma proteção de origem, o prazo absoluto e o portal; o token do Gmail não serve ao adaptador
+  ---
+  duration_ms: 1098.646083
+  type: 'test'
+  location: '<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:344:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"erro":"OPERACAO_DESCONHECIDA"}
+    + actual - expected
+    
+      [
+    +   404,
+    +   undefined
+    -   200,
+    -   'SUCESSO'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 200
+    1: 'SUCESSO'
+  actual:
+    0: 404
+  operator: 'deepStrictEqual'
+  stack: |-
+    admitir (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:44:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:346:3
+    async TestContext.<anonymous> (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:26:99)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M12: a incorporação de cadastro (DP-26) leva a admissão ainda não usada ao cadastro que fica
+not ok 10 - M12: a incorporação de cadastro (DP-26) leva a admissão ainda não usada ao cadastro que fica
+  ---
+  duration_ms: 1070.136256
+  type: 'test'
+  location: '<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:373:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"erro":"OPERACAO_DESCONHECIDA"}
+    + actual - expected
+    
+      [
+    +   404,
+    +   undefined
+    -   200,
+    -   'SUCESSO'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 200
+    1: 'SUCESSO'
+  actual:
+    0: 404
+  operator: 'deepStrictEqual'
+  stack: |-
+    admitir (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:44:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:375:3
+    async TestContext.<anonymous> (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:26:99)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M12 preparação da homologação: a admissão inicial do responsável (manutenção gerada fora do Git) e as receitas do Gmail pela API, sem e-mail nem token no relatório
+not ok 11 - M12 preparação da homologação: a admissão inicial do responsável (manutenção gerada fora do Git) e as receitas do Gmail pela API, sem e-mail nem token no relatório
+  ---
+  duration_ms: 978.846084
+  type: 'test'
+  location: '<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:386:1'
+  failureType: 'testCodeFailure'
+  error: 'D1_ERROR: no such table: ace_admissoes: SQLITE_ERROR'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:400:5
+    async TestContext.<anonymous> (file://<worktree-2a904de>/tests/banco/p3_gmail.test.mjs:26:99)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 0
+# fail 11
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26078.058854
