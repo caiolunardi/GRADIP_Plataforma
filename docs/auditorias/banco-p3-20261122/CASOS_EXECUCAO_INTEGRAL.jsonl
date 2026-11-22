@@ -1,0 +1,125 @@
+{"suite":"auditoria","caso":"âncora divergente depois de evento alterado","esperado":"DIVERGE no seq 3","obtido":"primeiro_divergente 3"}
+{"suite":"auditoria","caso":"âncora que o banco restaurado não alcança","esperado":"CONFERE e INALCANCADA","obtido":"CONFERE e INALCANCADA"}
+{"suite":"auditoria","caso":"retenção da navegação (30 dias da recepção)","esperado":"fica em 30 d, sai em 30 d + 1 ms","obtido":"fica em 30 d, sai em 30 d + 1 ms"}
+{"suite":"auditoria","caso":"busca sem termo no evento; ficha com evento","esperado":"contagem sem termo","obtido":"contagem sem termo"}
+{"suite":"auditoria","caso":"DP-21 nome, e-mail, N2, texto livre e estado","esperado":"omitidos; estado com antes e depois","obtido":"omitidos; estado com antes e depois"}
+{"suite":"autorizacao","caso":"perfil sem a operação (LEITOR)","operacao":"PES.PESSOA.SALVAR","esperado":"PERFIL_SEM_OPERACAO","obtido":"PERFIL_SEM_OPERACAO","http":403,"evento":"PERFIL_SEM_OPERACAO","gravou_negocio":false}
+{"suite":"autorizacao","caso":"atribuição revogada","operacao":"PES.PESSOA.SALVAR","esperado":"PERFIL_SEM_OPERACAO","obtido":"PERFIL_SEM_OPERACAO","http":403,"evento":"PERFIL_SEM_OPERACAO","gravou_negocio":false}
+{"suite":"autorizacao","caso":"atribuição vencida","operacao":"PES.PESSOA.SALVAR","esperado":"ATRIBUICAO_FORA_DA_VIGENCIA","obtido":"ATRIBUICAO_FORA_DA_VIGENCIA","http":403,"evento":"ATRIBUICAO_FORA_DA_VIGENCIA","gravou_negocio":false}
+{"suite":"autorizacao","caso":"conta bloqueada, sessão ainda aberta","operacao":"PES.PESSOA.SALVAR","esperado":"CONTA_BLOQUEADA","obtido":"CONTA_BLOQUEADA","http":403,"evento":"CONTA_BLOQUEADA","gravou_negocio":false}
+{"suite":"autorizacao","caso":"sessão encerrada (saída)","operacao":"PES.PESSOA.SALVAR","esperado":"SESSAO_INVALIDA","obtido":"SESSAO_INVALIDA","http":403,"evento":"SESSAO_INVALIDA","gravou_negocio":false}
+{"suite":"autorizacao","caso":"sessão expirada (relógio no fim exclusivo dos 480 min)","operacao":"PES.PESSOA.SALVAR","esperado":"SESSAO_INVALIDA","obtido":"SESSAO_INVALIDA","http":403,"evento":"SESSAO_INVALIDA","gravou_negocio":false}
+{"suite":"autorizacao","caso":"DP-02 conta de setor com ADMINISTRADOR por engano","operacao":"INS.HABILITACAO.SALVAR","esperado":"CONTA_DE_SETOR","obtido":"CONTA_DE_SETOR","http":403,"evento":"CONTA_DE_SETOR","gravou_negocio":false}
+{"suite":"autorizacao","caso":"DP-02 escopo da unidade na ficha","operacao":"PES.PESSOA.ABRIR","esperado":"FORA_DO_ESCOPO","obtido":"FORA_DO_ESCOPO","http":403,"evento":"FORA_DO_ESCOPO","gravou_negocio":false}
+{"suite":"autorizacao","caso":"C12 revogação entre checagem prévia e batch (API)","operacao":"PES.PESSOA.SALVAR","esperado":"ATRIBUICAO_REVOGADA","obtido":"ATRIBUICAO_REVOGADA","http":403,"evento":"ATRIBUICAO_REVOGADA","gravou_negocio":false}
+{"suite":"autorizacao","caso":"C13 vencimento entre checagem prévia (Worker) e batch (banco), API","operacao":"PES.PESSOA.SALVAR","esperado":"ATRIBUICAO_FORA_DA_VIGENCIA e SESSAO_INVALIDA","obtido":"ATRIBUICAO_FORA_DA_VIGENCIA e SESSAO_INVALIDA","http":403,"evento":"ATRIBUICAO_FORA_DA_VIGENCIA","gravou_negocio":false}
+{"suite":"correcoes","caso":"P3-B-01 falha logo depois da cópia (abertura do documento)","esperado":"FALHA_REPROCESSAVEL, depois SUCESSO com o documento preenchido e uma cópia","obtido":"FALHA_REPROCESSAVEL, SUCESSO, 1 cópia, PRONTO"}
+{"suite":"correcoes","caso":"P3-B-01 falha depois de parte das substituições","esperado":"FALHA_REPROCESSAVEL, depois SUCESSO com o documento preenchido e uma cópia","obtido":"FALHA_REPROCESSAVEL, SUCESSO, 1 cópia, PRONTO"}
+{"suite":"correcoes","caso":"P3-B-01 falha depois de preencher, ao marcar PRONTO","esperado":"FALHA_REPROCESSAVEL, depois SUCESSO com o documento preenchido e uma cópia","obtido":"FALHA_REPROCESSAVEL, SUCESSO, 1 cópia, PRONTO"}
+{"suite":"correcoes","caso":"P3-B-01 repetição depois da conclusão íntegra","esperado":"SUCESSO reaproveitado, nenhuma cópia nova","obtido":"SUCESSO, 1 cópia"}
+{"suite":"correcoes","caso":"P3-B-04 papéis no Gmail","esperado":"para=PARA, cc=CC, bcc=CCO","obtido":"para=visivel@exemplo.invalid, cc=copia@exemplo.invalid, bcc=oculto@exemplo.invalid"}
+{"suite":"correcoes","caso":"P3-B-04 CCO fora da lista","esperado":"DESTINO_NAO_PERMITIDO, nada enviado","obtido":"DESTINO_NAO_PERMITIDO, 0 rascunhos"}
+{"suite":"correcoes","caso":"P3-B-04 CC fora da lista","esperado":"DESTINO_NAO_PERMITIDO, nada enviado","obtido":"DESTINO_NAO_PERMITIDO, 0 rascunhos"}
+{"suite":"correcoes","caso":"P3-B-04 sem PARA","esperado":"SEM_DESTINATARIO_PARA, nada enviado","obtido":"SEM_DESTINATARIO_PARA, 0 rascunhos"}
+{"suite":"correcoes","caso":"P3-B-04 papel desconhecido","esperado":"PAPEL_NAO_SUPORTADO, nada enviado","obtido":"PAPEL_NAO_SUPORTADO, 0 rascunhos"}
+{"suite":"correcoes","caso":"P3-NB-01 bytes com e sem sinal","esperado":"PDF, PNG e JPEG nas duas representações; inválidos recusados","obtido":"[[\"PDF\",\"PDF\",\"PDF\"],[\"PNG\",\"PNG\",\"PNG\"],[\"JPEG\",\"JPEG\",\"JPEG\"]]"}
+{"suite":"correcoes","caso":"P3-B-02 resposta do USAR perdida","esperado":"FALHA_TEMPORARIA, TRANSFERENCIA_EM_CURSO, depois ok com 1 arquivo","obtido":"ok, 1 arquivo, NO_DRIVE"}
+{"suite":"correcoes","caso":"P3-B-02 falha antes de criar / criação com resposta perdida","esperado":"1 arquivo por documento, NO_DRIVE","obtido":"1 e 1 arquivo"}
+{"suite":"correcoes","caso":"P3-B-02 conclusão com resposta perdida e repetição depois do sucesso","esperado":"ja_concluido sem nova criação; repetição com outro arquivo CONCLUSAO_DIVERGENTE","obtido":"ja_concluido, CONCLUSAO_DIVERGENTE"}
+{"suite":"correcoes","caso":"P3-B-02 duas chamadas simultâneas","esperado":"uma ok, uma TRANSFERENCIA_EM_CURSO, 1 arquivo","obtido":"TRANSFERENCIA_EM_CURSO, ok, 1 arquivo"}
+{"suite":"correcoes","caso":"P3-B-02 prazo vencido","esperado":"BILHETE_VENCIDO, TRANSFERENCIA_VENCIDA, FALHA_TRANSFERENCIA, divergência TRANSFERENCIA_NAO_CONCLUIDA","obtido":"TRANSFERENCIA_VENCIDA, FALHA_TRANSFERENCIA, TRANSFERENCIA_NAO_CONCLUIDA"}
+{"suite":"correcoes","caso":"P3-B-02 negativos","esperado":"CONTEUDO_DIVERGENTE (sem e com arquivo certo), TRANSFERENCIA_DIVERGENTE, bilhete fora do banco","obtido":"CONTEUDO_DIVERGENTE, CONTEUDO_DIVERGENTE com NO_DRIVE, TRANSFERENCIA_DIVERGENTE"}
+{"suite":"correcoes","caso":"P3-B-02 limite de tentativas","esperado":"BILHETE_TENTATIVAS_ESGOTADAS na sexta","obtido":"BILHETE_TENTATIVAS_ESGOTADAS"}
+{"suite":"correcoes","caso":"P3-B-03 rodízio da reconciliação","esperado":"páginas de até 100, repetição sem conclusão, item 101 conferido no dia seguinte (ARQUIVO_AUSENTE), ciclo 2 recomeça","obtido":"dia 1: 100, dia 2: repetida, dia 3: 5 itens e ARQUIVO_AUSENTE, PASTA_FORA_DO_LUGAR, dia 4: ciclo 2"}
+{"suite":"ensaio","caso":"P3-NB-03 configuração gerada e deploy --dry-run","esperado":"WORKER_URL definido, alvo da prova, dry-run aceito, 5 recusas","obtido":"https://gradip-banco-homologacao.conta-ficticia.workers.dev, dry-run 0"}
+{"suite":"ensaio","caso":"P3-NB-03 cliente de ensaio com as receitas","esperado":"todos os passos com o resultado esperado; sem token no relatório","obtido":"9/9 e 3/3"}
+{"suite":"ensaio","caso":"P3-NB-03 públicos iguais no login e no adaptador","esperado":"500 CONFIGURACAO_INVALIDA nas duas entradas","obtido":"500 e 500"}
+{"suite":"fila","caso":"idempotência DRIVE.PASTA.CRIAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"idempotência DRIVE.ARQUIVO.ENVIAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"idempotência DRIVE.ARQUIVO.MOVER","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"idempotência DOCS.DOCUMENTO.GERAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"idempotência AUD.ANCORA.EXPORTAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"idempotência DRIVE.CONFERENCIA.EXECUTAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"idempotência GMAIL.MENSAGEM.ENVIAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"disputa de reservas simultâneas","esperado":"cada tarefa reservada uma vez","obtido":"4 tarefas, 4 tentativas"}
+{"suite":"fila","caso":"reserva com identificador errado","esperado":"RESERVA_DIVERGENTE","obtido":"RESERVA_DIVERGENTE"}
+{"suite":"fila","caso":"conclusão depois do prazo","esperado":"RESERVA_VENCIDA","obtido":"RESERVA_VENCIDA"}
+{"suite":"fila","caso":"retomada com nova reserva","esperado":"SUCESSO","obtido":"SUCESSO"}
+{"suite":"fila","caso":"ENVIO_INCERTO sem reenvio automático; reprocessamento só confirmado","esperado":"REENVIO_NAO_CONFIRMADO, depois SUCESSO","obtido":"REENVIO_NAO_CONFIRMADO, depois SUCESSO"}
+{"suite":"fila","caso":"DP-08 c bilhete apresentado durante a transferência","esperado":"TRANSFERENCIA_EM_CURSO","obtido":"TRANSFERENCIA_EM_CURSO"}
+{"suite":"fila","caso":"DP-08 c SHA-256 diferente","esperado":"FALHA_TRANSFERENCIA","obtido":"FALHA_TRANSFERENCIA"}
+{"suite":"fila","caso":"DP-08 c bilhete vencido","esperado":"BILHETE_VENCIDO","obtido":"BILHETE_VENCIDO"}
+{"suite":"gmail","caso":"M12-1 Gmail desconhecido","esperado":"NEGADO CONTA_NAO_ADMITIDA, sem conta nem sessão","obtido":"NEGADO CONTA_NAO_ADMITIDA","http":403,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-1 Gmail admitido","esperado":"SUCESSO sem hd, MANUAL, só o perfil concedido","obtido":"200 MANUAL","http":200,"conta_ou_sessao_criada":true}
+{"suite":"gmail","caso":"M12-1 Gmail admitido e bloqueado","esperado":"CONTA_BLOQUEADA","obtido":"CONTA_BLOQUEADA","http":403,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-2 Gmail admitido com token {\"aud\":\"cliente-de-outro-sistema.apps.googleusercontent.invalid\"}","esperado":"CLIENTE_INCORRETO","obtido":"CLIENTE_INCORRETO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-2 Gmail admitido com token {\"aud\":\"adaptador-ficticio.apps.googleusercontent.invalid\"}","esperado":"CLIENTE_INCORRETO","obtido":"CLIENTE_INCORRETO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-2 Gmail admitido com token {\"iss\":\"https://emissor.invalid\"}","esperado":"EMISSOR_INCORRETO","obtido":"EMISSOR_INCORRETO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-2 Gmail admitido com token {\"exp\":1803902339}","esperado":"TOKEN_EXPIRADO","obtido":"TOKEN_EXPIRADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-2 Gmail admitido com token {\"email_verified\":false}","esperado":"EMAIL_NAO_VERIFICADO","obtido":"EMAIL_NAO_VERIFICADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-2 Gmail admitido com token {\"email_verified\":\"false\"}","esperado":"EMAIL_NAO_VERIFICADO","obtido":"EMAIL_NAO_VERIFICADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-2 conta fora do requisito (gradip_ficticio@exemplo-externo.invalid)","esperado":"DOMINIO_NAO_PERMITIDO","obtido":"DOMINIO_NAO_PERMITIDO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-2 conta fora do requisito (gradip_ficticio@gmail.com.exemplo.invalid)","esperado":"DOMINIO_NAO_PERMITIDO","obtido":"DOMINIO_NAO_PERMITIDO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-2 conta fora do requisito (gradip_ficticio_seis@googlemail.com)","esperado":"DOMINIO_NAO_PERMITIDO","obtido":"DOMINIO_NAO_PERMITIDO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-2 conta fora do requisito (gradip_ficticio_seis@gmail.com, hd gmail.com)","esperado":"DOMINIO_NAO_PERMITIDO","obtido":"DOMINIO_NAO_PERMITIDO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-3 Workspace não permitido com a rota Gmail aberta","esperado":"DOMINIO_NAO_PERMITIDO","obtido":"DOMINIO_NAO_PERMITIDO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-3 configuração ambígua (CONTAS_GMAIL=SIM)","esperado":"CONFIGURACAO_INVALIDA","obtido":"CONFIGURACAO_INVALIDA","http":500,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-3 configuração ambígua (gmail.com em DOMINIOS_PERMITIDOS)","esperado":"CONFIGURACAO_INVALIDA","obtido":"CONFIGURACAO_INVALIDA","http":500,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-4 conta do dono do cliente OAuth, admitida, sem atribuição","esperado":"PERFIL_SEM_OPERACAO","obtido":"PERFIL_SEM_OPERACAO","http":403,"conta_ou_sessao_criada":true}
+{"suite":"gmail","caso":"M12-4 conta de setor Gmail com ADMINISTRADOR por engano","operacao":"INS.HABILITACAO.SALVAR","esperado":"CONTA_DE_SETOR","obtido":"CONTA_DE_SETOR","http":403,"gravou_negocio":false}
+{"suite":"gmail","caso":"M12-5 outra conta com o e-mail da admissão já usada","esperado":"CONTA_NAO_ADMITIDA","obtido":"CONTA_NAO_ADMITIDA","http":403,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-6 Gmail incluído em pes_emails de pessoa com ace.ADMINISTRADOR","esperado":"CONTA_NAO_ADMITIDA, sem conta","obtido":"CONTA_NAO_ADMITIDA","http":403,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-6 conta Workspace vinculada pelo contato tenta usar perfil","operacao":"ACE.ATRIBUICAO.CONCEDER","esperado":"VINCULO_NAO_CONFIRMADO","obtido":"VINCULO_NAO_CONFIRMADO","http":403,"gravou_negocio":false}
+{"suite":"gmail","caso":"M12-7 admissão revogada entre a checagem e o batch do primeiro acesso","esperado":"CONTA_NAO_ADMITIDA no batch, sem conta nem sessão","obtido":"CONTA_NAO_ADMITIDA","http":403,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-7 conta Gmail bloqueada entre a checagem e o batch do login","esperado":"CONTA_BLOQUEADA no batch, com evento","obtido":"CONTA_BLOQUEADA","http":403,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12-7 admissão usada revogada entre a preparação e a escrita","operacao":"PES.PESSOA.SALVAR","esperado":"CONTA_BLOQUEADA no batch; sessão BLOQUEIO; trilha da revogação","obtido":"CONTA_BLOQUEADA","http":403,"gravou_negocio":false}
+{"suite":"gmail","caso":"M12-8 sessão do Gmail: portal, origem, cabeçalho e prazo absoluto de 720 min","esperado":"PORTAL_DIVERGENTE, ORIGEM_NAO_PERMITIDA, CABECALHO_AUSENTE, SESSAO_INVALIDA no fim","obtido":"conforme","http":403,"conta_ou_sessao_criada":true}
+{"suite":"gmail","caso":"M12-8 token do Gmail na rota do adaptador","esperado":"CLIENTE_INCORRETO e CLIENTE_NAO_AUTORIZADO","obtido":"CLIENTE_INCORRETO e CLIENTE_NAO_AUTORIZADO","http":403,"conta_ou_sessao_criada":false}
+{"suite":"gmail","caso":"M12 admissão inicial gerada e receitas p3_gmail e p3_gmail_recusas","esperado":"todos os passos com o resultado esperado; sem e-mail nem token no relatório","obtido":"13/13 e 2/2"}
+{"suite":"gmail0046","caso":"M12-9 13 migrations aplicadas iguais às do 2a904de","esperado":"byte a byte","obtido":"iguais"}
+{"suite":"login","caso":"token {\"aud\":\"cliente-de-outro-sistema.apps.googleusercontent.invalid\"}","esperado":"CLIENTE_INCORRETO","obtido":"CLIENTE_INCORRETO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"hd\":\"outro.invalid\",\"email\":\"x@outro.invalid\"}","esperado":"DOMINIO_NAO_PERMITIDO","obtido":"DOMINIO_NAO_PERMITIDO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"email\":\"pessoal@gmail.invalid\"}","esperado":"DOMINIO_NAO_PERMITIDO","obtido":"DOMINIO_NAO_PERMITIDO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"hd\":\"exemplo.invalid\",\"email\":\"x@outro.invalid\"}","esperado":"DOMINIO_NAO_PERMITIDO","obtido":"DOMINIO_NAO_PERMITIDO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"exp\":1803902339}","esperado":"TOKEN_EXPIRADO","obtido":"TOKEN_EXPIRADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"iat\":1803906000}","esperado":"TOKEN_EXPIRADO","obtido":"TOKEN_EXPIRADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"email_verified\":false}","esperado":"EMAIL_NAO_VERIFICADO","obtido":"EMAIL_NAO_VERIFICADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token {\"iss\":\"https://emissor.invalid\"}","esperado":"EMISSOR_INCORRETO","obtido":"EMISSOR_INCORRETO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (ASSINATURA_INVALIDA)","esperado":"ASSINATURA_INVALIDA","obtido":"ASSINATURA_INVALIDA","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (CHAVE_DESCONHECIDA)","esperado":"CHAVE_DESCONHECIDA","obtido":"CHAVE_DESCONHECIDA","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (ALGORITMO_NAO_ACEITO)","esperado":"ALGORITMO_NAO_ACEITO","obtido":"ALGORITMO_NAO_ACEITO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (ALGORITMO_NAO_ACEITO)","esperado":"ALGORITMO_NAO_ACEITO","obtido":"ALGORITMO_NAO_ACEITO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (TOKEN_MALFORMADO)","esperado":"TOKEN_MALFORMADO","obtido":"TOKEN_MALFORMADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (TOKEN_MALFORMADO)","esperado":"TOKEN_MALFORMADO","obtido":"TOKEN_MALFORMADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"token sem assinatura válida (TOKEN_MALFORMADO)","esperado":"TOKEN_MALFORMADO","obtido":"TOKEN_MALFORMADO","http":401,"conta_ou_sessao_criada":false}
+{"suite":"login","caso":"conta bloqueada","esperado":"CONTA_BLOQUEADA","obtido":"CONTA_BLOQUEADA","http":403,"conta_ou_sessao_criada":false}
+{"suite":"residuos","caso":"P3-B-01 payload parcial (só NOME)","esperado":"CAMPOS_AUSENTES (CURSO, ANO), COPIA, corpo intacto","obtido":"CAMPOS_AUSENTES, COPIA"}
+{"suite":"residuos","caso":"P3-B-01 payload vazio","esperado":"CAMPOS_AUSENTES (NOME, CURSO, ANO), COPIA, corpo intacto","obtido":"CAMPOS_AUSENTES, COPIA"}
+{"suite":"residuos","caso":"P3-B-01 sem campos no payload","esperado":"CAMPOS_AUSENTES (NOME, CURSO, ANO), COPIA, corpo intacto","obtido":"CAMPOS_AUSENTES, COPIA"}
+{"suite":"residuos","caso":"P3-B-01 campo omitido depois de um preenchido (NOME e ANO, sem CURSO)","esperado":"CAMPOS_AUSENTES (CURSO), COPIA, corpo intacto","obtido":"CAMPOS_AUSENTES, COPIA"}
+{"suite":"residuos","caso":"P3-B-01 preenchimento completo","esperado":"SUCESSO, PRONTO, repetição reaproveitada","obtido":"SUCESSO, PRONTO, true"}
+{"suite":"residuos","caso":"P3-B-01 contrato do corpo","esperado":"MARCADOR_INVALIDO, CAMPO_INVALIDO (3), DOCUMENTO_INCOMPLETO na sobra","obtido":"MARCADOR_INVALIDO, CAMPO_INVALIDO, DOCUMENTO_INCOMPLETO"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: reauditoria: envelope com success false (objeto)","esperado":"RECUSADO/2 (SAIDA_FORA_DO_FORMATO)","obtido":"RECUSADO/2 (SAIDA_FORA_DO_FORMATO)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: reauditoria literal: objeto com success true e linha só com vigentes","esperado":"RECUSADO/2 (SAIDA_FORA_DO_FORMATO)","obtido":"RECUSADO/2 (SAIDA_FORA_DO_FORMATO)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: reauditoria literal: objeto com success true e tem_0042 \"0\"","esperado":"RECUSADO/2 (SAIDA_FORA_DO_FORMATO)","obtido":"RECUSADO/2 (SAIDA_FORA_DO_FORMATO)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: reauditoria: linha só com vigentes","esperado":"RECUSADO/2 (CAMPO_AUSENTE)","obtido":"RECUSADO/2 (CAMPO_AUSENTE:tem_0042,em_execucao,vencidas,emails,ultima_reserva_ate,tratamento_registrado,agora)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: reauditoria: tem_0042 \"0\" (texto) com reserva vigente","esperado":"RECUSADO/2 (TIPO_INVALIDO:tem_0042)","obtido":"RECUSADO/2 (TIPO_INVALIDO:tem_0042)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: entrada vazia","esperado":"RECUSADO/2 (SAIDA_SEM_JSON)","obtido":"RECUSADO/2 (SAIDA_SEM_JSON)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: envelope de erro do Wrangler","esperado":"RECUSADO/2 (SAIDA_DE_ERRO)","obtido":"RECUSADO/2 (SAIDA_DE_ERRO)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: envelope sem success","esperado":"RECUSADO/2 (INSTRUCAO_SEM_SUCESSO)","obtido":"RECUSADO/2 (INSTRUCAO_SEM_SUCESSO)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: success false no envelope","esperado":"RECUSADO/2 (INSTRUCAO_SEM_SUCESSO)","obtido":"RECUSADO/2 (INSTRUCAO_SEM_SUCESSO)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: dois envelopes","esperado":"RECUSADO/2 (SAIDA_COM_MAIS_DE_UM_ENVELOPE)","obtido":"RECUSADO/2 (SAIDA_COM_MAIS_DE_UM_ENVELOPE)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: nenhum envelope","esperado":"RECUSADO/2 (SAIDA_SEM_ENVELOPE)","obtido":"RECUSADO/2 (SAIDA_SEM_ENVELOPE)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: duas linhas","esperado":"RECUSADO/2 (MAIS_DE_UMA_LINHA)","obtido":"RECUSADO/2 (MAIS_DE_UMA_LINHA)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: nenhuma linha","esperado":"RECUSADO/2 (SEM_LINHA)","obtido":"RECUSADO/2 (SEM_LINHA)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: campo a mais","esperado":"RECUSADO/2 (CAMPO_INESPERADO)","obtido":"RECUSADO/2 (CAMPO_INESPERADO:extra)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: contagem negativa","esperado":"RECUSADO/2 (TIPO_INVALIDO)","obtido":"RECUSADO/2 (TIPO_INVALIDO:em_execucao)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: contagem fracionária","esperado":"RECUSADO/2 (TIPO_INVALIDO)","obtido":"RECUSADO/2 (TIPO_INVALIDO:em_execucao)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: agora ausente (nulo)","esperado":"RECUSADO/2 (TIPO_INVALIDO:agora)","obtido":"RECUSADO/2 (TIPO_INVALIDO:agora)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: total diferente de vigentes mais vencidas","esperado":"RECUSADO/2 (INCOERENTE)","obtido":"RECUSADO/2 (INCOERENTE:em_execucao_diferente_de_vigentes_mais_vencidas)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: e-mails acima do total","esperado":"RECUSADO/2 (INCOERENTE)","obtido":"RECUSADO/2 (INCOERENTE:emails_acima_de_em_execucao)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: reserva sem tarefa EM_EXECUCAO","esperado":"RECUSADO/2 (INCOERENTE)","obtido":"RECUSADO/2 (INCOERENTE:ultima_reserva_ate)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: tarefa EM_EXECUCAO sem instante da reserva","esperado":"RECUSADO/2 (INCOERENTE)","obtido":"RECUSADO/2 (INCOERENTE:ultima_reserva_ate)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: vigente com reserva já vencida","esperado":"RECUSADO/2 (INCOERENTE)","obtido":"RECUSADO/2 (INCOERENTE:vigente_sem_reserva_futura)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight: só vencidas com reserva futura","esperado":"RECUSADO/2 (INCOERENTE)","obtido":"RECUSADO/2 (INCOERENTE:reserva_futura_sem_vigente)"}
+{"suite":"residuos","caso":"P3-NB-02 preflight pela linha de comando","esperado":"OK/0, JA_APLICADA/0, PARADA/3, TRATAR/4; recusas com saída 2","obtido":"conforme"}

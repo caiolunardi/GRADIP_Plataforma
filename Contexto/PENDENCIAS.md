@@ -1,11 +1,22 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — Reauditoria do mandato 12 e ajustes de preparação (22/11/2026)
+
+- [x] Recebida entrega do mandato 12 em `5a21edc` (código `803dc8b`), [rodada 073](rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md).
+- [x] Reauditados login/admissão Gmail e 0046 no local: 171/171 consolidados após retestes de ambiente, 134 registros, 6 provas adicionais, 77/77 e catálogos 5/5. [Rodada 074](rodadas/2026-11-22-074-banco-p3-reauditoria-mandato-12.md)
+- [x] Confirmada preservação das 13 migrations aplicadas; 0046 apta no recorte local, ainda sem aplicação remota.
+- [ ] Claude executar [mandato 13](../docs/auditorias/banco-p3-20261122/MANDATO_13.md): envio direto compatível com Gmail (B-01), medição C13g pelo relógio do banco (N-01) e roteiro coerente dos projetos Google (N-03).
+- [ ] Responder à limitação do motivo genérico da recusa Gmail (N-02); não implica reconstruir o schema neste mandato.
+- [ ] Reauditar os ajustes e recuperar o roteiro local integralmente verde; não confundir o resultado consolidado de testes com saída global 0 do verificador DDL.
+- [ ] Atualizar o preparo/comando fixado no próximo SHA aprovado; responsável aplicar apenas a pendência aprovada, configurar recursos/segredos e executar Google/Worker reais (D-040).
+- [ ] Aceite integral do P3 após homologação, antes de ligar os módulos de frontend. Nenhum Worker foi publicado pelo auditor.
+
 ## Banco — Novo requisito Gmail no login (18/11/2026)
 
 - [x] Registrada D-048: usuários Gmail e cliente OAuth Externo, com permissões do GRADIP preservadas.
 - [x] Preparado [mandato 12](../docs/auditorias/banco-p3-20261118/MANDATO_12_GMAIL.md), baseado em `2a904de`; inspeção estática localiza a exigência de `hd` e o vínculo automático por contato.
-- [ ] Claude implementar e testar Gmail autorizado, admissão/vínculo auditáveis e bloqueio/revogação na transação. Sem operações remotas.
-- [ ] Reauditar a entrega, preservar as 13 migrations aplicadas e verificar a expansão do P3 povoado se houver 0046.
+- [x] Claude implementou Gmail autorizado no mandato 12; reauditoria funcional favorável na rodada 074. Sem operações remotas.
+- [x] Entrega reauditada; 13 migrations preservadas e expansão do P3 povoado com 0046 verificada. Ressalvas e integração do envio no mandato 13.
 - [ ] Revisar o preparo fixado em `2a904de` e as receitas H-04 antes da publicação: Gmail admitido, Gmail não admitido e Workspace recusado.
 - [ ] Responsável concluir suporte institucional no Branding e criar cliente Web Externo, com escopos básicos, pelas instruções atualizadas.
 - [ ] Homologar login Gmail e demais integrações reais após a reauditoria; não há Worker publicado nem aceite integral do P3 nesta rodada.

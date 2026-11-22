@@ -1,0 +1,1370 @@
+# Reexecucao independente Windows - mandato 12
+
+# Execucao integral original (171 testes; 169 passam, 2 falhas de ambiente preservadas)
+
+===== arquitetura.tap (original) =====
+TAP version 13
+# Subtest: PES-R08: cada módulo do Worker só escreve nas tabelas do próprio módulo; o cadastro só é gravado por pes
+ok 1 - PES-R08: cada módulo do Worker só escreve nas tabelas do próprio módulo; o cadastro só é gravado por pes
+  ---
+  duration_ms: 14.6009
+  type: 'test'
+  ...
+# Subtest: ADR-B004: fora dos módulos, só a unidade de trabalho escreve, e só a marca (sis) e o evento de auditoria (aud)
+ok 2 - ADR-B004: fora dos módulos, só a unidade de trabalho escreve, e só a marca (sis) e o evento de auditoria (aud)
+  ---
+  duration_ms: 5.542
+  type: 'test'
+  ...
+# Subtest: DOC-R04 AUD-R07: nenhuma instrução do Worker apaga pasta, documento ou registro de negócio; só a marca e a navegação vencida (DP-10)
+ok 3 - DOC-R04 AUD-R07: nenhuma instrução do Worker apaga pasta, documento ou registro de negócio; só a marca e a navegação vencida (DP-10)
+  ---
+  duration_ms: 8.3808
+  type: 'test'
+  ...
+# Subtest: DP-26: as reações à incorporação são declaradas pelos módulos (ace, doc, sol), cada uma com as próprias escritas presas à marca
+ok 4 - DP-26: as reações à incorporação são declaradas pelos módulos (ace, doc, sol), cada uma com as próprias escritas presas à marca
+  ---
+  duration_ms: 0.9387
+  type: 'test'
+  ...
+# Subtest: ACE-R09: a unidade de trabalho recusa escrita sem a marca e não usa a hora do Worker dentro do batch
+ok 5 - ACE-R09: a unidade de trabalho recusa escrita sem a marca e não usa a hora do Worker dentro do batch
+  ---
+  duration_ms: 1.058
+  type: 'test'
+  ...
+# Subtest: catálogo do código: cada operação do núcleo pertence ao próprio módulo, sem repetição
+ok 6 - catálogo do código: cada operação do núcleo pertence ao próprio módulo, sem repetição
+  ---
+  duration_ms: 0.5297
+  type: 'test'
+  ...
+# Subtest: P3 ACE-R01: a configuração publicada (local e homologação) não permite identidade injetada nem tem segredo em vars
+ok 7 - P3 ACE-R01: a configuração publicada (local e homologação) não permite identidade injetada nem tem segredo em vars
+  ---
+  duration_ms: 0.8518
+  type: 'test'
+  ...
+# Subtest: P3: o ponto de entrada só responde em /api, e a página de outra origem (ou sem o cabeçalho) é recusada antes de qualquer leitura
+ok 8 - P3: o ponto de entrada só responde em /api, e a página de outra origem (ou sem o cabeçalho) é recusada antes de qualquer leitura
+  ---
+  duration_ms: 4.7698
+  type: 'test'
+  ...
+# Subtest: P3 ACE-R01: só api.mjs emite as identidades de sessão, de entrada e do adaptador, e só rotinas.mjs a de rotina
+ok 9 - P3 ACE-R01: só api.mjs emite as identidades de sessão, de entrada e do adaptador, e só rotinas.mjs a de rotina
+  ---
+  duration_ms: 9.011
+  type: 'test'
+  ...
+# Subtest: P3: a configuração publicada tem as rotinas agendadas e os prazos propostos, e nenhum cliente, domínio ou origem real
+ok 10 - P3: a configuração publicada tem as rotinas agendadas e os prazos propostos, e nenhum cliente, domínio ou origem real
+  ---
+  duration_ms: 1.5354
+  type: 'test'
+  ...
+# Subtest: dados fictícios: nada de teste nas migrations (tipo fictício, identidades, relógio)
+ok 11 - dados fictícios: nada de teste nas migrations (tipo fictício, identidades, relógio)
+  ---
+  duration_ms: 6.8842
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 194.6482
+
+===== migracoes.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# {"evidencia":"controles_negativos_pasta","obtidos":{"corpo":["M-03","M-04","M-06","M-08"],"registro":["M-03","M-06"],"checksum":["M-03","M-06"],"a_mais":["M-02","M-08","M-09","M-11"],"a_menos":["M-02","M-03","M-08","M-09"],"renomeado":["M-02","M-03","M-11"],"crlf":["M-07","M-08","M-10"]}}
+# {"evidencia":"controle_negativo_catalogo","caso":"indice_a_mais","falhos":["R-01"]}
+# {"evidencia":"controle_negativo_catalogo","caso":"sql_alterado","falhos":["R-01"]}
+# {"evidencia":"controle_negativo_catalogo","caso":"checksum_errado","falhos":["R-04"]}
+# {"evidencia":"controle_negativo_catalogo","caso":"nome_sem_registro","falhos":["R-03"]}
+# {"evidencia":"controle_negativo_catalogo","caso":"d1_migrations_a_menos","falhos":["R-02","R-03"]}
+# {"evidencia":"controle_negativo_catalogo","caso":"fk_violada","falhos":["R-05"]}
+# {"evidencia":"controles_negativos_r05","obtidos":{"sucesso":{"saida":0,"r05":true,"erro":null},"sem_sucesso":{"saida":1,"r05":false,"erro":"INSTRUCAO_SEM_SUCESSO"},"vazia":{"saida":1,"r05":false,"erro":"SAIDA_SEM_JSON"},"erro":{"saida":1,"r05":false,"erro":"SAIDA_DE_ERRO"},"lista_vazia":{"saida":1,"r05":false,"erro":"SAIDA_SEM_ENVELOPE"},"sem_results":{"saida":1,"r05":false,"erro":"ENVELOPE_SEM_RESULTS"},"dois_envelopes":{"saida":1,"r05":false,"erro":"SAIDA_COM_MAIS_DE_UM_ENVELOPE"},"violacao":{"saida":1,"r05":false,"erro":null}}}
+# Subtest: MIGRACOES-9 ADR-B007: aplicação limpa das oito migrations e segunda aplicação sem pendência
+ok 1 - MIGRACOES-9 ADR-B007: aplicação limpa das oito migrations e segunda aplicação sem pendência
+  ---
+  duration_ms: 22188.677
+  type: 'test'
+  ...
+# Subtest: R-01 a R-05: o catálogo do D1 é o esquema das migrations; d1_migrations e sis_migracoes_registro conferem; sem violação de FK
+ok 2 - R-01 a R-05: o catálogo do D1 é o esquema das migrations; d1_migrations e sis_migracoes_registro conferem; sem violação de FK
+  ---
+  duration_ms: 1448.2351
+  type: 'test'
+  ...
+# Subtest: M-01 a M-12: a pasta migrations/ confere com o DDL anotado (corpo, registro, checksum, LF, CL-2, esquema)
+ok 3 - M-01 a M-12: a pasta migrations/ confere com o DDL anotado (corpo, registro, checksum, LF, CL-2, esquema)
+  ---
+  duration_ms: 140.5446
+  type: 'test'
+  ...
+# Subtest: I-3: alteração de uma migration depois de aplicada é detectada pelo checksum, que o Wrangler não confere
+ok 4 - I-3: alteração de uma migration depois de aplicada é detectada pelo checksum, que o Wrangler não confere
+  ---
+  duration_ms: 13352.3563
+  type: 'test'
+  ...
+# Subtest: P3-NB-04: a configuração temporária da fixture I-3 serializa um caminho do Windows; o Wrangler lê o caminho exato
+ok 5 - P3-NB-04: a configuração temporária da fixture I-3 serializa um caminho do Windows; o Wrangler lê o caminho exato
+  ---
+  duration_ms: 1137.9686
+  type: 'test'
+  ...
+# Subtest: controles negativos da pasta: corpo, registro e checksum alterados; arquivo a mais, a menos e renomeado; CRLF
+ok 6 - controles negativos da pasta: corpo, registro e checksum alterados; arquivo a mais, a menos e renomeado; CRLF
+  ---
+  duration_ms: 1239.2842
+  type: 'test'
+  ...
+# Subtest: controles negativos do catálogo: índice a mais, SQL alterado, checksum errado, nome sem registro, FK violada
+ok 7 - controles negativos do catálogo: índice a mais, SQL alterado, checksum errado, nome sem registro, FK violada
+  ---
+  duration_ms: 278.5443
+  type: 'test'
+  ...
+# Subtest: R-05 rodada 048: zero linhas do foreign_key_check só valem num envelope de sucesso; saída vazia, de erro ou sem sucesso reprova o catálogo
+ok 8 - R-05 rodada 048: zero linhas do foreign_key_check só valem num envelope de sucesso; saída vazia, de erro ou sem sucesso reprova o catálogo
+  ---
+  duration_ms: 1187.354
+  type: 'test'
+  ...
+# Subtest: CL-2: o prepare() do D1 recusa o comentário depois do ";"; a rota sem comentários monta o mesmo catálogo do Wrangler
+ok 9 - CL-2: o prepare() do D1 recusa o comentário depois do ";"; a rota sem comentários monta o mesmo catálogo do Wrangler
+  ---
+  duration_ms: 2214.7592
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45509.0957
+
+===== p3_adaptador.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: adaptador: cada tipo repetido produz um efeito só no Google (pela propriedade gradipTarefa, pelas marcas do e-mail e pela linha da âncora)
+ok 1 - adaptador: cada tipo repetido produz um efeito só no Google (pela propriedade gradipTarefa, pelas marcas do e-mail e pela linha da âncora)
+  ---
+  duration_ms: 2.4988
+  type: 'test'
+  ...
+# Subtest: adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA é INCERTO e não reenvia; só com reenvio_autorizado; destino fora da lista de teste não sai
+ok 2 - adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA é INCERTO e não reenvia; só com reenvio_autorizado; destino fora da lista de teste não sai
+  ---
+  duration_ms: 0.3059
+  type: 'test'
+  ...
+# Subtest: adaptador: âncora com outro hash no mesmo seq é ANCORA_DIVERGENTE (nunca sobrescreve); a conferência devolve ausente, lixeira e fora do lugar; erro de cota volta à fila
+ok 3 - adaptador: âncora com outro hash no mesmo seq é ANCORA_DIVERGENTE (nunca sobrescreve); a conferência devolve ausente, lixeira e fora do lugar; erro de cota volta à fila
+  ---
+  duration_ms: 0.4415
+  type: 'test'
+  ...
+# Subtest: adaptador de ponta a ponta com o Worker: um ciclo conclui pasta, envio, e-mail e âncora; a conclusão perdida é retomada sem duplicar no Google; o e-mail perdido fica ENVIO_INCERTO
+ok 4 - adaptador de ponta a ponta com o Worker: um ciclo conclui pasta, envio, e-mail e âncora; a conclusão perdida é retomada sem duplicar no Google; o e-mail perdido fica ENVIO_INCERTO
+  ---
+  duration_ms: 1585.4646
+  type: 'test'
+  ...
+# Subtest: DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o efeito vale uma vez
+ok 5 - DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o efeito vale uma vez
+  ---
+  duration_ms: 1022.1752
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3536.4428
+
+===== p3_auditoria.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: DP-09 aud-selo/1: a rotina sela cada evento em ordem, a corrente refeita fora do Worker confere, e sem evento novo a rotina não faz nada
+ok 1 - DP-09 aud-selo/1: a rotina sela cada evento em ordem, a corrente refeita fora do Worker confere, e sem evento novo a rotina não faz nada
+  ---
+  duration_ms: 1146.0591
+  type: 'test'
+  ...
+# Subtest: DP-09: duas rodadas de selo ao mesmo tempo gravam uma corrente só (SELO_CONCORRENTE na outra)
+ok 2 - DP-09: duas rodadas de selo ao mesmo tempo gravam uma corrente só (SELO_CONCORRENTE na outra)
+  ---
+  duration_ms: 897.2885
+  type: 'test'
+  ...
+# Subtest: DP-09 âncora: a rotina diária cria uma âncora e a tarefa de exportação; repetir no mesmo seq não cria outra; a conferência acusa evento alterado depois do selo
+ok 3 - DP-09 âncora: a rotina diária cria uma âncora e a tarefa de exportação; repetir no mesmo seq não cria outra; a conferência acusa evento alterado depois do selo
+  ---
+  duration_ms: 1474.3406
+  type: 'test'
+  ...
+# Subtest: DP-09 restauração: o banco restaurado de antes não alcança a âncora mais nova (INALCANCADA) e confere a antiga
+ok 4 - DP-09 restauração: o banco restaurado de antes não alcança a âncora mais nova (INALCANCADA) e confere a antiga
+  ---
+  duration_ms: 1815.4385
+  type: 'test'
+  ...
+# Subtest: DP-10 navegação: só os campos do contrato, com a sessão do servidor; termo, URL, token e e-mail são descartados e contados
+ok 5 - DP-10 navegação: só os campos do contrato, com a sessão do servidor; termo, URL, token e e-mail são descartados e contados
+  ---
+  duration_ms: 993.9727
+  type: 'test'
+  ...
+# Subtest: DP-10 retenção: a navegação fica 30 dias contados da recepção no servidor (no instante exato, ainda fica) e o expurgo tem evento próprio
+ok 6 - DP-10 retenção: a navegação fica 30 dias contados da recepção no servidor (no instante exato, ainda fica) e o expurgo tem evento próprio
+  ---
+  duration_ms: 832.2425
+  type: 'test'
+  ...
+# Subtest: DP-10: a busca registra a ocorrência e a contagem, nunca o termo; abrir a ficha é evento com o id técnico da pessoa
+ok 7 - DP-10: a busca registra a ocorrência e a contagem, nunca o termo; abrir a ficha é evento com o id técnico da pessoa
+  ---
+  duration_ms: 979.3123
+  type: 'test'
+  ...
+# Subtest: DP-21: nome, e-mail, N2 pessoal e texto livre ficam com valor_omitido = 1; o campo de estado tem a trilha inteira com antes e depois
+ok 8 - DP-21: nome, e-mail, N2 pessoal e texto livre ficam com valor_omitido = 1; o campo de estado tem a trilha inteira com antes e depois
+  ---
+  duration_ms: 954.8925
+  type: 'test'
+  ...
+# Subtest: DP-21: Nº USP e N3 ficam omitidos mesmo quando a instrução passa o valor; campo sem classe no DDL é recusado ao montar
+ok 9 - DP-21: Nº USP e N3 ficam omitidos mesmo quando a instrução passa o valor; campo sem classe no DDL é recusado ao montar
+  ---
+  duration_ms: 599.984
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10619.1478
+
+===== p3_autorizacao.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: ACE-R09 matriz de recusas pela API: perfil sem a operação, atribuição revogada ou vencida, conta bloqueada, sessão encerrada ou expirada; nada grava, a recusa fica com o instante
+ok 1 - ACE-R09 matriz de recusas pela API: perfil sem a operação, atribuição revogada ou vencida, conta bloqueada, sessão encerrada ou expirada; nada grava, a recusa fica com o instante
+  ---
+  duration_ms: 1571.3338
+  type: 'test'
+  ...
+# Subtest: DP-02: conta de setor não escreve, nem com atribuição de ADMINISTRADOR dada por engano; a recusa CONTA_DE_SETOR fica auditada
+ok 2 - DP-02: conta de setor não escreve, nem com atribuição de ADMINISTRADOR dada por engano; a recusa CONTA_DE_SETOR fica auditada
+  ---
+  duration_ms: 771.8941
+  type: 'test'
+  ...
+# Subtest: DP-02 ACE-R09: a guarda do batch recusa CONTA_DE_SETOR mesmo quando a conta vira de setor depois da checagem prévia
+ok 3 - DP-02 ACE-R09: a guarda do batch recusa CONTA_DE_SETOR mesmo quando a conta vira de setor depois da checagem prévia
+  ---
+  duration_ms: 643.355
+  type: 'test'
+  ...
+# Subtest: DP-02: a guarda de toda operação de escrita de perfil ou de conta tem a condição conta_pessoal; a de leitura, não
+ok 4 - DP-02: a guarda de toda operação de escrita de perfil ou de conta tem a condição conta_pessoal; a de leitura, não
+  ---
+  duration_ms: 553.5091
+  type: 'test'
+  ...
+# Subtest: DP-02: a conta de setor lê só as pessoas com vínculo ativo na unidade (ficha e busca)
+ok 5 - DP-02: a conta de setor lê só as pessoas com vínculo ativo na unidade (ficha e busca)
+  ---
+  duration_ms: 962.8251
+  type: 'test'
+  ...
+# Subtest: C12 pela API: a atribuição revogada entre a checagem prévia e o batch é NEGADA no batch (ATRIBUICAO_REVOGADA); só o evento entra
+ok 6 - C12 pela API: a atribuição revogada entre a checagem prévia e o batch é NEGADA no batch (ATRIBUICAO_REVOGADA); só o evento entra
+  ---
+  duration_ms: 708.0026
+  type: 'test'
+  ...
+# Subtest: C13 pela API: a atribuição termina às 12:00:00 e a sessão às 12:00:00; checagem prévia às 11:59:59 (Worker) e decisão às 12:00:01 (banco): NEGADO no batch
+ok 7 - C13 pela API: a atribuição termina às 12:00:00 e a sessão às 12:00:00; checagem prévia às 11:59:59 (Worker) e decisão às 12:00:01 (banco): NEGADO no batch
+  ---
+  duration_ms: 849.8811
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6993.0044
+
+===== p3_correcoes_adaptador.tap (original) =====
+TAP version 13
+# Subtest: P3-B-01: falha logo depois da cópia (abertura do documento): a retomada completa a mesma cópia e só então devolve SUCESSO
+ok 1 - P3-B-01: falha logo depois da cópia (abertura do documento): a retomada completa a mesma cópia e só então devolve SUCESSO
+  ---
+  duration_ms: 3.4674
+  type: 'test'
+  ...
+# Subtest: P3-B-01: falha depois de parte das substituições: a retomada completa a mesma cópia e só então devolve SUCESSO
+ok 2 - P3-B-01: falha depois de parte das substituições: a retomada completa a mesma cópia e só então devolve SUCESSO
+  ---
+  duration_ms: 1.0439
+  type: 'test'
+  ...
+# Subtest: P3-B-01: falha depois de preencher, ao marcar PRONTO: a retomada completa a mesma cópia e só então devolve SUCESSO
+ok 3 - P3-B-01: falha depois de preencher, ao marcar PRONTO: a retomada completa a mesma cópia e só então devolve SUCESSO
+  ---
+  duration_ms: 0.9839
+  type: 'test'
+  ...
+# Subtest: P3-B-01: finalizado e com a resposta ao Worker perdida, a repetição devolve o mesmo documento sem copiar, abrir nem preencher de novo
+ok 4 - P3-B-01: finalizado e com a resposta ao Worker perdida, a repetição devolve o mesmo documento sem copiar, abrir nem preencher de novo
+  ---
+  duration_ms: 0.9408
+  type: 'test'
+  ...
+# Subtest: P3-B-04: a fachada real passa PARA no primeiro argumento e CC e CCO nas opções cc e bcc; o CCO não aparece nos campos visíveis
+ok 5 - P3-B-04: a fachada real passa PARA no primeiro argumento e CC e CCO nas opções cc e bcc; o CCO não aparece nos campos visíveis
+  ---
+  duration_ms: 1.9136
+  type: 'test'
+  ...
+# Subtest: P3-B-04: CC ou CCO fora da lista de teste, mensagem sem PARA e papel desconhecido são recusados antes de qualquer envio; o envio incerto não se repete
+ok 6 - P3-B-04: CC ou CCO fora da lista de teste, mensagem sem PARA e papel desconhecido são recusados antes de qualquer envio; o envio incerto não se repete
+  ---
+  duration_ms: 1.7494
+  type: 'test'
+  ...
+# Subtest: P3-NB-01: formato pelos primeiros bytes com Buffer (sem sinal) e com Byte[] do Apps Script (com sinal); PNG exige a assinatura inteira
+ok 7 - P3-NB-01: formato pelos primeiros bytes com Buffer (sem sinal) e com Byte[] do Apps Script (com sinal); PNG exige a assinatura inteira
+  ---
+  duration_ms: 1.1443
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106.6299
+
+===== p3_correcoes_bilhete.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: P3-B-02: resposta do USAR perdida; a repetição enquanto a transferência vale ouve TRANSFERENCIA_EM_CURSO e, depois dela, retoma e conclui com um arquivo
+ok 1 - P3-B-02: resposta do USAR perdida; a repetição enquanto a transferência vale ouve TRANSFERENCIA_EM_CURSO e, depois dela, retoma e conclui com um arquivo
+  ---
+  duration_ms: 1021.071
+  type: 'test'
+  ...
+# Subtest: P3-B-02: falha do Drive antes de criar e criação com a resposta perdida; a retomada acha o arquivo pela propriedade gradipDocumento e não cria outro
+ok 2 - P3-B-02: falha do Drive antes de criar e criação com a resposta perdida; a retomada acha o arquivo pela propriedade gradipDocumento e não cria outro
+  ---
+  duration_ms: 1054.3793
+  type: 'test'
+  ...
+# Subtest: P3-B-02: conclusão com a resposta perdida e repetição depois do sucesso; a repetição só confirma; CONCLUIR repetido é idempotente e com outro arquivo é recusado
+ok 3 - P3-B-02: conclusão com a resposta perdida e repetição depois do sucesso; a repetição só confirma; CONCLUIR repetido é idempotente e com outro arquivo é recusado
+  ---
+  duration_ms: 983.6649
+  type: 'test'
+  ...
+# Subtest: P3-B-02: duas chamadas ao mesmo tempo com o mesmo bilhete: uma conclui, a outra ouve TRANSFERENCIA_EM_CURSO; um arquivo
+ok 4 - P3-B-02: duas chamadas ao mesmo tempo com o mesmo bilhete: uma conclui, a outra ouve TRANSFERENCIA_EM_CURSO; um arquivo
+  ---
+  duration_ms: 855.0231
+  type: 'test'
+  ...
+# Subtest: P3-B-02: prazo vencido sem conclusão: BILHETE_VENCIDO, conclusão atrasada recusada, a rotina leva o documento a FALHA_TRANSFERENCIA e a reconciliação lista o arquivo órfão
+ok 5 - P3-B-02: prazo vencido sem conclusão: BILHETE_VENCIDO, conclusão atrasada recusada, a rotina leva o documento a FALHA_TRANSFERENCIA e a reconciliação lista o arquivo órfão
+  ---
+  duration_ms: 987.2241
+  type: 'test'
+  ...
+# Subtest: P3-B-02: negativos: conteúdo divergente (com e sem arquivo certo já no Drive), transferência de outro documento, limite de tentativas; o bilhete não fica no banco
+ok 6 - P3-B-02: negativos: conteúdo divergente (com e sem arquivo certo já no Drive), transferência de outro documento, limite de tentativas; o bilhete não fica no banco
+  ---
+  duration_ms: 1255.7576
+  type: 'test'
+  ...
+# Subtest: P3-B-02: limite de tentativas por bilhete: a sexta apresentação depois de cinco transferências vencidas é recusada
+ok 7 - P3-B-02: limite de tentativas por bilhete: a sexta apresentação depois de cinco transferências vencidas é recusada
+  ---
+  duration_ms: 1002.2115
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8099.8952
+
+===== p3_correcoes_reconciliacao.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: P3-B-03: rodízio persistido: 101 documentos e 3 pastas com datas empatadas, página não concluída repetida, inclusões no meio do ciclo, fim e reinício do ciclo; a divergência do item 101 aparece
+ok 1 - P3-B-03: rodízio persistido: 101 documentos e 3 pastas com datas empatadas, página não concluída repetida, inclusões no meio do ciclo, fim e reinício do ciclo; a divergência do item 101 aparece
+  ---
+  duration_ms: 1625.1073
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2560.1346
+
+===== p3_ensaio_homologacao.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: P3-NB-03: configuração de homologação gerada fora do Git com o alvo da prova e o endereço escolhido; recusas; o deploy --dry-run local aceita
+ok 1 - P3-NB-03: configuração de homologação gerada fora do Git com o alvo da prova e o endereço escolhido; recusas; o deploy --dry-run local aceita
+  ---
+  duration_ms: 5828.406
+  type: 'test'
+  ...
+# Subtest: P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabeçalhos de página, sem token no relatório
+ok 2 - P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabeçalhos de página, sem token no relatório
+  ---
+  duration_ms: 1261.8885
+  type: 'test'
+  ...
+# Subtest: P3-NB-03: o mesmo público no login dos portais e no adaptador é erro de configuração; as duas entradas falham fechadas
+ok 3 - P3-NB-03: o mesmo público no login dos portais e no adaptador é erro de configuração; as duas entradas falham fechadas
+  ---
+  duration_ms: 560.5664
+  type: 'test'
+  ...
+# Subtest: P3-NB-03: a página de login do ensaio não traz ID de cliente nem envia o token a lugar nenhum
+ok 4 - P3-NB-03: a página de login do ensaio não traz ID de cliente nem envia o token a lugar nenhum
+  ---
+  duration_ms: 0.7613
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8592.413
+
+===== p3_fila.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: INTEGRACOES §2: o adaptador entra com o token da conta de execução; outro público, outra conta, cliente sem conta configurada ou sem o cabeçalho são recusados
+ok 1 - INTEGRACOES §2: o adaptador entra com o token da conta de execução; outro público, outra conta, cliente sem conta configurada ou sem o cabeçalho são recusados
+  ---
+  duration_ms: 962.2213
+  type: 'test'
+  ...
+# Subtest: I-4 e todos os tipos: cada tipo é reservado com identificador da tentativa, concluído com o efeito no módulo dono, e a conclusão repetida produz um efeito só
+ok 2 - I-4 e todos os tipos: cada tipo é reservado com identificador da tentativa, concluído com o efeito no módulo dono, e a conclusão repetida produz um efeito só
+  ---
+  duration_ms: 2872.3313
+  type: 'test'
+  ...
+# Subtest: I-4 disputa de reservas: dois ciclos ao mesmo tempo reservam cada tarefa uma vez; a candidata já reservada não volta ao segundo
+ok 3 - I-4 disputa de reservas: dois ciclos ao mesmo tempo reservam cada tarefa uma vez; a candidata já reservada não volta ao segundo
+  ---
+  duration_ms: 833.0937
+  type: 'test'
+  ...
+# Subtest: I-4 reserva errada, vencida e retomada: a tentativa vencida fecha como RESERVA_VENCIDA, a nova tem outro identificador e a antiga não conclui mais
+ok 4 - I-4 reserva errada, vencida e retomada: a tentativa vencida fecha como RESERVA_VENCIDA, a nova tem outro identificador e a antiga não conclui mais
+  ---
+  duration_ms: 1136.2437
+  type: 'test'
+  ...
+# Subtest: I-4 falha reprocessável: espera crescente pelo relógio do banco; esgotadas as tentativas, FALHA_DEFINITIVA e divergência na reconciliação
+ok 5 - I-4 falha reprocessável: espera crescente pelo relógio do banco; esgotadas as tentativas, FALHA_DEFINITIVA e divergência na reconciliação
+  ---
+  duration_ms: 1434.9868
+  type: 'test'
+  ...
+# Subtest: INT-R05: o e-mail com desfecho incerto ou reserva vencida fica ENVIO_INCERTO, nunca é reenviado sozinho, e só volta com a confirmação da equipe
+ok 6 - INT-R05: o e-mail com desfecho incerto ou reserva vencida fica ENVIO_INCERTO, nunca é reenviado sozinho, e só volta com a confirmação da equipe
+  ---
+  duration_ms: 1242.2626
+  type: 'test'
+  ...
+# Subtest: reconciliação diária: uma conferência por dia, divergências sem repetição (reserva parada e marca que sobrou), e o arquivo movido à mão aparece como divergência
+ok 7 - reconciliação diária: uma conferência por dia, divergências sem repetição (reserva parada e marca que sobrou), e o arquivo movido à mão aparece como divergência
+  ---
+  duration_ms: 1083.7213
+  type: 'test'
+  ...
+# Subtest: DP-08 (c) ensaio local: bilhete de uso único com prazo, conferência do SHA-256 pelo adaptador; o bilhete não fica no banco nem no evento
+ok 8 - DP-08 (c) ensaio local: bilhete de uso único com prazo, conferência do SHA-256 pelo adaptador; o bilhete não fica no banco nem no evento
+  ---
+  duration_ms: 1149.6993
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11788.2223
+
+===== p3_gmail.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: M12 prova 1: Gmail desconhecido é recusado sem conta nem sessão; admitido, entra sem hd, fica vinculado à pessoa da admissão (MANUAL) e só tem o próprio perfil
+ok 1 - M12 prova 1: Gmail desconhecido é recusado sem conta nem sessão; admitido, entra sem hd, fica vinculado à pessoa da admissão (MANUAL) e só tem o próprio perfil
+  ---
+  duration_ms: 1464.1155
+  type: 'test'
+  ...
+# Subtest: M12 prova 2: as recusas do token valem para o Gmail admitido; e-mail sem hd de outro provedor, googlemail e variação de pontos não entram por omissão
+ok 2 - M12 prova 2: as recusas do token valem para o Gmail admitido; e-mail sem hd de outro provedor, googlemail e variação de pontos não entram por omissão
+  ---
+  duration_ms: 847.5007
+  type: 'test'
+  ...
+# Subtest: M12 prova 3: Workspace permitido continua entrando e o não permitido é recusado; rota Gmail fechada e configuração ambígua recusam
+ok 3 - M12 prova 3: Workspace permitido continua entrando e o não permitido é recusado; rota Gmail fechada e configuração ambígua recusam
+  ---
+  duration_ms: 1044.8658
+  type: 'test'
+  ...
+# Subtest: M12 prova 4: o dono do cliente OAuth é uma conta como as outras; conta de setor Gmail não escreve, nem com atribuição dada por engano
+ok 4 - M12 prova 4: o dono do cliente OAuth é uma conta como as outras; conta de setor Gmail não escreve, nem com atribuição dada por engano
+  ---
+  duration_ms: 1091.7085
+  type: 'test'
+  ...
+# Subtest: M12 prova 5: o mesmo sujeito conserva a conta; outra conta não usa a admissão, nem a de outra pessoa, nem a já usada
+ok 5 - M12 prova 5: o mesmo sujeito conserva a conta; outra conta não usa a admissão, nem a de outra pessoa, nem a já usada
+  ---
+  duration_ms: 1174.843
+  type: 'test'
+  ...
+# Subtest: M12 prova 6: incluir um Gmail nos contatos de uma pessoa privilegiada não deixa a conta entrar nem assumir os perfis; o vínculo automático do Workspace não usa perfil
+ok 6 - M12 prova 6: incluir um Gmail nos contatos de uma pessoa privilegiada não deixa a conta entrar nem assumir os perfis; o vínculo automático do Workspace não usa perfil
+  ---
+  duration_ms: 753.0977
+  type: 'test'
+  ...
+# Subtest: M12 prova 6b: um e-mail institucional incluído nos contatos de uma pessoa privilegiada vincula a conta Workspace sozinho, mas ela não usa os perfis até a equipe confirmar o vínculo
+ok 7 - M12 prova 6b: um e-mail institucional incluído nos contatos de uma pessoa privilegiada vincula a conta Workspace sozinho, mas ela não usa os perfis até a equipe confirmar o vínculo
+  ---
+  duration_ms: 1076.5016
+  type: 'test'
+  ...
+# Subtest: M12 prova 7: admissão revogada ou conta bloqueada entre a checagem e o batch não abre sessão; revogação entre a preparação e a escrita impede a escrita, com a trilha
+ok 8 - M12 prova 7: admissão revogada ou conta bloqueada entre a checagem e o batch não abre sessão; revogação entre a preparação e a escrita impede a escrita, com a trilha
+  ---
+  duration_ms: 1522.4951
+  type: 'test'
+  ...
+# Subtest: M12 prova 8: a sessão do Gmail tem o mesmo cookie, a mesma proteção de origem, o prazo absoluto e o portal; o token do Gmail não serve ao adaptador
+ok 9 - M12 prova 8: a sessão do Gmail tem o mesmo cookie, a mesma proteção de origem, o prazo absoluto e o portal; o token do Gmail não serve ao adaptador
+  ---
+  duration_ms: 1071.678
+  type: 'test'
+  ...
+# Subtest: M12: a incorporação de cadastro (DP-26) leva a admissão ainda não usada ao cadastro que fica
+ok 10 - M12: a incorporação de cadastro (DP-26) leva a admissão ainda não usada ao cadastro que fica
+  ---
+  duration_ms: 973.0408
+  type: 'test'
+  ...
+# Subtest: M12 preparação da homologação: a admissão inicial do responsável (manutenção gerada fora do Git) e as receitas do Gmail pela API, sem e-mail nem token no relatório
+ok 11 - M12 preparação da homologação: a admissão inicial do responsável (manutenção gerada fora do Git) e as receitas do Gmail pela API, sem e-mail nem token no relatório
+  ---
+  duration_ms: 1310.4305
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13259.1877
+
+===== p3_gmail_0046.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: M12 prova 9: a 0046 expande um P3 povoado com as 13 migrations sem mudar os dados; reaplicar não tem pendência; catálogo, checksums e FK conferem; as 13 migrations são as do 2a904de; a 0046 se aplica num D1 vazio
+not ok 1 - M12 prova 9: a 0046 expande um P3 povoado com as 13 migrations sem mudar os dados; reaplicar não tem pendência; catálogo, checksums e FK conferem; as 13 migrations são as do 2a904de; a 0046 se aplica num D1 vazio
+  ---
+  duration_ms: 2324.0228
+  type: 'test'
+  location: '<checkoutP3>\\tests\\banco\\p3_gmail_0046.test.mjs:62:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    
+     ⛅️ wrangler 4.162.0
+    ────────────────────
+    Resource location: local 
+    
+    Use --remote if you want to access the remote instance.
+    
+    
+    
+    ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+    
+    
+    X [ERROR] internal error; reference = 4d21pjc3dq200t8gvhhc4eb8
+    
+    
+    🪵  Logs were written to "<usuario-local>\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{c0905642-49a8-445e-98fa-b9f30624a721}\Temp\gradip-gmail0046-i7ef9G\estado\logs-wrangler\wrangler-2026-11-22_16-05-36_917.log"
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<checkoutP3>/tests/banco/p3_gmail_0046.test.mjs:83:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.start (node:internal/test_runner/test:1191:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3255.3927
+
+===== p3_login.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: ACE-R02: o login abre a sessão com cookie __Host-, HttpOnly, Secure e SameSite=Strict; o banco guarda só o SHA-256 do token
+ok 1 - ACE-R02: o login abre a sessão com cookie __Host-, HttpOnly, Secure e SameSite=Strict; o banco guarda só o SHA-256 do token
+  ---
+  duration_ms: 925.0526
+  type: 'test'
+  ...
+# Subtest: ACE-R07: conta nova vincula sozinha só com e-mail de exatamente uma pessoa; sem isso fica PENDENTE e vincula no login seguinte
+ok 2 - ACE-R07: conta nova vincula sozinha só com e-mail de exatamente uma pessoa; sem isso fica PENDENTE e vincula no login seguinte
+  ---
+  duration_ms: 1268.7458
+  type: 'test'
+  ...
+# Subtest: ACE-R01: token de outro cliente, de outro domínio, vencido, sem e-mail verificado ou de outro emissor é recusado sem conta nem sessão; a recusa assinada fica em ace_entradas_recusadas
+ok 3 - ACE-R01: token de outro cliente, de outro domínio, vencido, sem e-mail verificado ou de outro emissor é recusado sem conta nem sessão; a recusa assinada fica em ace_entradas_recusadas
+  ---
+  duration_ms: 805.7434
+  type: 'test'
+  ...
+# Subtest: ACE-R01: token forjado, de chave desconhecida, de algoritmo não aceito ou malformado não chega ao banco; o JWKS é buscado no máximo uma vez por minuto
+ok 4 - ACE-R01: token forjado, de chave desconhecida, de algoritmo não aceito ou malformado não chega ao banco; o JWKS é buscado no máximo uma vez por minuto
+  ---
+  duration_ms: 910.5996
+  type: 'test'
+  ...
+# Subtest: ACE-R06: conta bloqueada não abre sessão; a recusa é registrada com a conta (ACE.ACESSO.NEGAR)
+ok 5 - ACE-R06: conta bloqueada não abre sessão; a recusa é registrada com a conta (ACE.ACESSO.NEGAR)
+  ---
+  duration_ms: 719.9869
+  type: 'test'
+  ...
+# Subtest: ACE-R02: a sessão vale só no portal em que foi aberta; requisição sem o cabeçalho, de outra origem ou sem cookie não chega ao serviço
+ok 6 - ACE-R02: a sessão vale só no portal em que foi aberta; requisição sem o cabeçalho, de outra origem ou sem cookie não chega ao serviço
+  ---
+  duration_ms: 862.5577
+  type: 'test'
+  ...
+# Subtest: ACE-R06: a saída encerra a sessão (SAIDA) e apaga o cookie; o cookie antigo é recusado e a recusa registrada
+ok 7 - ACE-R06: a saída encerra a sessão (SAIDA) e apaga o cookie; o cookie antigo é recusado e a recusa registrada
+  ---
+  duration_ms: 852.2751
+  type: 'test'
+  ...
+# Subtest: ACE-R02 com relógio controlado: a sessão da equipe vale até o fim exclusivo de 480 min; a rotina encerra a vencida com EXPIRACAO
+ok 8 - ACE-R02 com relógio controlado: a sessão da equipe vale até o fim exclusivo de 480 min; a rotina encerra a vencida com EXPIRACAO
+  ---
+  duration_ms: 988.222
+  type: 'test'
+  ...
+# Subtest: ACE-R02: o último uso é gravado no máximo a cada 5 min, com a hora do Worker, e não prolonga a sessão
+ok 9 - ACE-R02: o último uso é gravado no máximo a cada 5 min, com a hora do Worker, e não prolonga a sessão
+  ---
+  duration_ms: 862.4246
+  type: 'test'
+  ...
+# Subtest: ACE-R06: revogar a atribuição encerra a sessão aberta (REVOGACAO), e a próxima operação dela é negada e registrada
+ok 10 - ACE-R06: revogar a atribuição encerra a sessão aberta (REVOGACAO), e a próxima operação dela é negada e registrada
+  ---
+  duration_ms: 808.0421
+  type: 'test'
+  ...
+# Subtest: prazos de sessão: parâmetros do ambiente, com os valores propostos quando faltam ou saem dos limites
+ok 11 - prazos de sessão: parâmetros do ambiente, com os valores propostos quando faltam ou saem dos limites
+  ---
+  duration_ms: 0.232
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9927.3721
+
+===== p3_residuos.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: P3-B-01 resíduo: payload parcial (só NOME): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+ok 1 - P3-B-01 resíduo: payload parcial (só NOME): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+  ---
+  duration_ms: 4.1416
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: payload vazio: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+ok 2 - P3-B-01 resíduo: payload vazio: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+  ---
+  duration_ms: 1.0935
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: sem campos no payload: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+ok 3 - P3-B-01 resíduo: sem campos no payload: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+  ---
+  duration_ms: 0.9488
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: campo omitido depois de um preenchido (NOME e ANO, sem CURSO): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+ok 4 - P3-B-01 resíduo: campo omitido depois de um preenchido (NOME e ANO, sem CURSO): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca
+  ---
+  duration_ms: 0.8945
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: preenchimento completo fica PRONTO; a repetição devolve o mesmo documento
+ok 5 - P3-B-01 resíduo: preenchimento completo fica PRONTO; a repetição devolve o mesmo documento
+  ---
+  duration_ms: 1.2131
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: retomada depois de falha no meio das trocas completa a mesma cópia; a falha por campo ausente não vira PRONTO depois
+ok 6 - P3-B-01 resíduo: retomada depois de falha no meio das trocas completa a mesma cópia; a falha por campo ausente não vira PRONTO depois
+  ---
+  duration_ms: 0.8907
+  type: 'test'
+  ...
+# Subtest: P3-B-01 resíduo: contrato explícito: marcador de outra forma no modelo e valor ou nome inválido no payload são recusados; sobra depois da troca não vira PRONTO
+ok 7 - P3-B-01 resíduo: contrato explícito: marcador de outra forma no modelo e valor ou nome inválido no payload são recusados; sobra depois da troca não vira PRONTO
+  ---
+  duration_ms: 1.7314
+  type: 'test'
+  ...
+# Subtest: P3-NB-02 resíduo: o preflight recusa (saída 2) toda leitura inválida ou incoerente e preserva OK, JA_APLICADA, PARADA e TRATAR
+ok 8 - P3-NB-02 resíduo: o preflight recusa (saída 2) toda leitura inválida ou incoerente e preserva OK, JA_APLICADA, PARADA e TRATAR
+  ---
+  duration_ms: 6.179
+  type: 'test'
+  ...
+# Subtest: P3-NB-02 resíduo: a linha de comando --resultado devolve o código de saída e a orientação mostrada ao responsável
+ok 9 - P3-NB-02 resíduo: a linha de comando --resultado devolve o código de saída e a orientação mostrada ao responsável
+  ---
+  duration_ms: 2429.0802
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3634.6927
+
+===== p3_transicao_0042.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0046 se aplicam
+not ok 1 - P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0046 se aplicam
+  ---
+  duration_ms: 1633.8815
+  type: 'test'
+  location: '<checkoutP3>\\tests\\banco\\p3_transicao_0042.test.mjs:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    
+     ⛅️ wrangler 4.162.0
+    ────────────────────
+    Resource location: local 
+    
+    Use --remote if you want to access the remote instance.
+    
+    
+    
+    ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+    
+    
+    X [ERROR] internal error; reference = l289glq8tmkq47aim8630oev
+    
+    
+    🪵  Logs were written to "<usuario-local>\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{c0905642-49a8-445e-98fa-b9f30624a721}\Temp\gradip-transicao-2G5qb3\estado\logs-wrangler\wrangler-2026-11-22_16-05-53_542.log"
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<checkoutP3>/tests/banco/p3_transicao_0042.test.mjs:65:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.start (node:internal/test_runner/test:1191:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: P3-NB-02: avaliação do preflight (unidade)
+ok 2 - P3-NB-02: avaliação do preflight (unidade)
+  ---
+  duration_ms: 0.9397
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2816.5171
+
+===== regras.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: INS-R02: janela inclusiva nas duas pontas, no instante da decisão
+ok 1 - INS-R02: janela inclusiva nas duas pontas, no instante da decisão
+  ---
+  duration_ms: 914.6453
+  type: 'test'
+  ...
+# Subtest: INS-R04: serviço CONTINUO aberto enquanto ativo; SAZONAL só dentro de uma janela; inativo fecha
+ok 2 - INS-R04: serviço CONTINUO aberto enquanto ativo; SAZONAL só dentro de uma janela; inativo fecha
+  ---
+  duration_ms: 703.3717
+  type: 'test'
+  ...
+# Subtest: INS-R06: o envio acha a janela pelo serviço do módulo do tipo; sem serviço do módulo, o tipo não recebe
+ok 3 - INS-R06: o envio acha a janela pelo serviço do módulo do tipo; sem serviço do módulo, o tipo não recebe
+  ---
+  duration_ms: 561.7593
+  type: 'test'
+  ...
+# Subtest: INS-R05: falha ao ler as janelas fecha o serviço na consulta do aluno
+ok 4 - INS-R05: falha ao ler as janelas fecha o serviço na consulta do aluno
+  ---
+  duration_ms: 561.3562
+  type: 'test'
+  ...
+# Subtest: DP-07 D-041: código da habilitação com quatro dígitos, como texto; número ou forma curta é recusado
+ok 5 - DP-07 D-041: código da habilitação com quatro dígitos, como texto; número ou forma curta é recusado
+  ---
+  duration_ms: 723.5925
+  type: 'test'
+  ...
+# Subtest: DP-22 D-041: um vínculo ativo por pessoa e por tipo; outro tipo e, depois do encerramento, o mesmo tipo são aceitos
+ok 6 - DP-22 D-041: um vínculo ativo por pessoa e por tipo; outro tipo e, depois do encerramento, o mesmo tipo são aceitos
+  ---
+  duration_ms: 783.9957
+  type: 'test'
+  ...
+# Subtest: DP-23 D-041 PES-R02 AUD-R04: um titular por endereço; o novo principal conserva o anterior como secundário; o endereço não vai à auditoria
+ok 7 - DP-23 D-041 PES-R02 AUD-R04: um titular por endereço; o novo principal conserva o anterior como secundário; o endereço não vai à auditoria
+  ---
+  duration_ms: 717.3636
+  type: 'test'
+  ...
+# Subtest: PES-R04 DP-26 D-041: a incorporação reaponta, no mesmo batch, o estado atual de pes, ace, doc e sol; o histórico fica com o incorporado
+ok 8 - PES-R04 DP-26 D-041: a incorporação reaponta, no mesmo batch, o estado atual de pes, ace, doc e sol; o histórico fica com o incorporado
+  ---
+  duration_ms: 821.7393
+  type: 'test'
+  ...
+# Subtest: PES-R04 DP-26: conflito de unicidade no reapontamento recusa a incorporação inteira e diz qual é
+ok 9 - PES-R04 DP-26: conflito de unicidade no reapontamento recusa a incorporação inteira e diz qual é
+  ---
+  duration_ms: 814.8938
+  type: 'test'
+  ...
+# Subtest: PES-R08: a decisão de identificação muda o cadastro pelas instruções de pes (vinculada com troca de e-mail)
+ok 10 - PES-R08: a decisão de identificação muda o cadastro pelas instruções de pes (vinculada com troca de e-mail)
+  ---
+  duration_ms: 728.4513
+  type: 'test'
+  ...
+# Subtest: PES-R08 DP-23: vincular sem troca não mexe no cadastro; com e-mail de outra pessoa é CONFLITO
+ok 11 - PES-R08 DP-23: vincular sem troca não mexe no cadastro; com e-mail de outra pessoa é CONFLITO
+  ---
+  duration_ms: 693.8162
+  type: 'test'
+  ...
+# Subtest: ACE-R06: revogar encerra no mesmo batch as sessões da pessoa
+ok 12 - ACE-R06: revogar encerra no mesmo batch as sessões da pessoa
+  ---
+  duration_ms: 633.6633
+  type: 'test'
+  ...
+# Subtest: ACE-R04 C5b C5c: um perfil vigente por pessoa e módulo; depois de revogar, o novo é aceito e o antigo fica
+ok 13 - ACE-R04 C5b C5c: um perfil vigente por pessoa e módulo; depois de revogar, o novo é aceito e o antigo fica
+  ---
+  duration_ms: 699.4394
+  type: 'test'
+  ...
+# Subtest: DOC-R01: formato pelo conteúdo, até 10 MB e o limite do tipo, até 5 por envio, com SHA-256
+ok 14 - DOC-R01: formato pelo conteúdo, até 10 MB e o limite do tipo, até 5 por envio, com SHA-256
+  ---
+  duration_ms: 1623.8985
+  type: 'test'
+  ...
+# Subtest: DOC-R04: nenhuma operação apaga pasta ou documento; a incorporação move, não apaga
+ok 15 - DOC-R04: nenhuma operação apaga pasta ou documento; a incorporação move, não apaga
+  ---
+  duration_ms: 684.1112
+  type: 'test'
+  ...
+# Subtest: SOL-R01: a consulta do aluno mostra o rótulo público, e nenhum rótulo público diz "deferido"
+ok 16 - SOL-R01: a consulta do aluno mostra o rótulo público, e nenhum rótulo público diz "deferido"
+  ---
+  duration_ms: 573.1767
+  type: 'test'
+  ...
+# Subtest: SOL-R02: sem cadastro, o tipo que aceita identificação pendente recebe; o que não aceita recusa
+ok 17 - SOL-R02: sem cadastro, o tipo que aceita identificação pendente recebe; o que não aceita recusa
+  ---
+  duration_ms: 755.7662
+  type: 'test'
+  ...
+# Subtest: SOL-R04: o prazo é conferido uma vez, no recebimento; a repetição depois do fechamento devolve o pedido, e recebido_em não muda
+ok 18 - SOL-R04: o prazo é conferido uma vez, no recebimento; a repetição depois do fechamento devolve o pedido, e recebido_em não muda
+  ---
+  duration_ms: 651.7761
+  type: 'test'
+  ...
+# Subtest: SOL-R05: o protocolo devolvido é o relido do banco depois do batch
+ok 19 - SOL-R05: o protocolo devolvido é o relido do banco depois do batch
+  ---
+  duration_ms: 564.4156
+  type: 'test'
+  ...
+# Subtest: SOL-R06: o motivo da pendência nunca vai à consulta do aluno nem ao recibo
+ok 20 - SOL-R06: o motivo da pendência nunca vai à consulta do aluno nem ao recibo
+  ---
+  duration_ms: 566.9939
+  type: 'test'
+  ...
+# Subtest: SOL-R08: a rejeição encerra o pedido, mostra o motivo ao aluno e permite novo pedido; sem estado de rejeição no tipo, CONFLITO
+ok 21 - SOL-R08: a rejeição encerra o pedido, mostra o motivo ao aluno e permite novo pedido; sem estado de rejeição no tipo, CONFLITO
+  ---
+  duration_ms: 761.6693
+  type: 'test'
+  ...
+# Subtest: SOL-R08 rodada 048: a pendência por divergência (pessoa provável, sem nome informado) é rejeitada, mostra o motivo e permite novo pedido
+ok 22 - SOL-R08 rodada 048: a pendência por divergência (pessoa provável, sem nome informado) é rejeitada, mostra o motivo e permite novo pedido
+  ---
+  duration_ms: 768.9485
+  type: 'test'
+  ...
+# Subtest: SOL-R09: texto acima do limite é recusado, nunca cortado (4.000; 2.000 nas observações do tipo)
+ok 23 - SOL-R09: texto acima do limite é recusado, nunca cortado (4.000; 2.000 nas observações do tipo)
+  ---
+  duration_ms: 633.4409
+  type: 'test'
+  ...
+# Subtest: INT-R04 INT-R02: reenvio do recibo no máximo a cada 2 minutos, ao e-mail da sessão, só pelo titular
+ok 24 - INT-R04 INT-R02: reenvio do recibo no máximo a cada 2 minutos, ao e-mail da sessão, só pelo titular
+  ---
+  duration_ms: 715.1069
+  type: 'test'
+  ...
+# Subtest: SOL-R07 C7b: a visão de pendências conta o pedido pelo critério requer_acao_equipe
+ok 25 - SOL-R07 C7b: a visão de pendências conta o pedido pelo critério requer_acao_equipe
+  ---
+  duration_ms: 632.63
+  type: 'test'
+  ...
+# Subtest: C4a C4b C4c C4d AUD-R02 AUD-R07: a auditoria só aceita inclusão; só o expurgo dos valores é aceito
+ok 26 - C4a C4b C4c C4d AUD-R02 AUD-R07: a auditoria só aceita inclusão; só o expurgo dos valores é aceito
+  ---
+  duration_ms: 676.802
+  type: 'test'
+  ...
+# Subtest: C5d INS-R06: segundo serviço do mesmo módulo é recusado; serviço sem módulo é aceito
+ok 27 - C5d INS-R06: segundo serviço do mesmo módulo é recusado; serviço sem módulo é aceito
+  ---
+  duration_ms: 535.3625
+  type: 'test'
+  ...
+# Subtest: C6 ADR-B002: o subtipo do tipo fictício não se prende a pedido de outro tipo
+ok 28 - C6 ADR-B002: o subtipo do tipo fictício não se prende a pedido de outro tipo
+  ---
+  duration_ms: 615.0804
+  type: 'test'
+  ...
+# Subtest: C11a C11b: evento de reação exige a causa (e só ele a tem); cada tipo tem no máximo um estado de rejeição, encerrado
+ok 29 - C11a C11b: evento de reação exige a causa (e só ele a tem); cada tipo tem no máximo um estado de rejeição, encerrado
+  ---
+  duration_ms: 741.4792
+  type: 'test'
+  ...
+# Subtest: C9 MIGRACOES-6: a receita comum de reconstrução de tabela referenciada falha no D1 mesmo com defer_foreign_keys, e nada muda
+ok 30 - C9 MIGRACOES-6: a receita comum de reconstrução de tabela referenciada falha no D1 mesmo com defer_foreign_keys, e nada muda
+  ---
+  duration_ms: 759.5726
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22544.2835
+
+===== unidade.tap (original) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: C1a ACE-R09 AUD-R01: conclusão autorizada com a versão lida grava tudo num batch, com o instante da decisão
+ok 1 - C1a ACE-R09 AUD-R01: conclusão autorizada com a versão lida grava tudo num batch, com o instante da decisão
+  ---
+  duration_ms: 795.4273
+  type: 'test'
+  ...
+# Subtest: C1b P8: versão superada dá CONFLITO registrado no mesmo batch, com o instante e o perfil, e nada do negócio muda
+ok 2 - C1b P8: versão superada dá CONFLITO registrado no mesmo batch, com o instante e o perfil, e nada do negócio muda
+  ---
+  duration_ms: 770.5521
+  type: 'test'
+  ...
+# Subtest: C1c CL-1: repetir a mesma execução devolve o registrado, sem reaplicar nada (SUCESSO e CONFLITO)
+ok 3 - C1c CL-1: repetir a mesma execução devolve o registrado, sem reaplicar nada (SUCESSO e CONFLITO)
+  ---
+  duration_ms: 839.8625
+  type: 'test'
+  ...
+# Subtest: C1d: estado final CONCLUIDO, versão 2, um sucesso por execução e nenhuma marca
+ok 4 - C1d: estado final CONCLUIDO, versão 2, um sucesso por execução e nenhuma marca
+  ---
+  duration_ms: 773.1558
+  type: 'test'
+  ...
+# Subtest: I-1 CL-1 em sequência: a mesma chave com outro conteúdo, outra conta ou outra operação é recusada com tipo
+ok 5 - I-1 CL-1 em sequência: a mesma chave com outro conteúdo, outra conta ou outra operação é recusada com tipo
+  ---
+  duration_ms: 855.629
+  type: 'test'
+  ...
+# Subtest: I-1 CL-1 em corrida: duas chamadas com a mesma execução, ao mesmo tempo
+ok 6 - I-1 CL-1 em corrida: duas chamadas com a mesma execução, ao mesmo tempo
+  ---
+  duration_ms: 906.6948
+  type: 'test'
+  ...
+# Subtest: SOL-R03 I-1 em sequência: a mesma chave de envio devolve o mesmo pedido; com outro conteúdo, é recusada
+ok 7 - SOL-R03 I-1 em sequência: a mesma chave de envio devolve o mesmo pedido; com outro conteúdo, é recusada
+  ---
+  duration_ms: 869.6898
+  type: 'test'
+  ...
+# Subtest: SOL-R03 I-1 em corrida: dois envios com a mesma chave ao mesmo tempo
+ok 8 - SOL-R03 I-1 em corrida: dois envios com a mesma chave ao mesmo tempo
+  ---
+  duration_ms: 793.6964
+  type: 'test'
+  ...
+# Subtest: C3a SOL-R05: dois recebimentos geram TST-20271-00001 e TST-20271-00002, relidos do banco
+ok 9 - C3a SOL-R05: dois recebimentos geram TST-20271-00001 e TST-20271-00002, relidos do banco
+  ---
+  duration_ms: 646.266
+  type: 'test'
+  ...
+# Subtest: C3c C12k: envio com a sessão encerrada entre a checagem prévia e o batch é NEGADO no batch; nada nasce, nem tarefa
+ok 10 - C3c C12k: envio com a sessão encerrada entre a checagem prévia e o batch é NEGADO no batch; nada nasce, nem tarefa
+  ---
+  duration_ms: 637.4451
+  type: 'test'
+  ...
+# Subtest: C12k INT-R01: o recebimento cria a mensagem e a tarefa de envio no mesmo batch (recibo sem responder para, INT-R02)
+ok 11 - C12k INT-R01: o recebimento cria a mensagem e a tarefa de envio no mesmo batch (recibo sem responder para, INT-R02)
+  ---
+  duration_ms: 568.2472
+  type: 'test'
+  ...
+# Subtest: C2 C13f: escrita recusada depois de a guarda admitir desfaz o batch inteiro, inclusive a marca e o evento
+ok 12 - C2 C13f: escrita recusada depois de a guarda admitir desfaz o batch inteiro, inclusive a marca e o evento
+  ---
+  duration_ms: 769.6815
+  type: 'test'
+  ...
+# Subtest: CL-3: execucao_id e UUIDs dos dados fora da forma são recusados antes do batch, com evento na chave nova
+ok 13 - CL-3: execucao_id e UUIDs dos dados fora da forma são recusados antes do batch, com evento na chave nova
+  ---
+  duration_ms: 656.2413
+  type: 'test'
+  ...
+# Subtest: I-1: HMAC-SHA-256 com chave fictícia, canônico e gravado na marca e no evento
+ok 14 - I-1: HMAC-SHA-256 com chave fictícia, canônico e gravado na marca e no evento
+  ---
+  duration_ms: 629.596
+  type: 'test'
+  ...
+# Subtest: ADR-B009: controle positivo, com o módulo tst habilitado no ambiente o envio passa
+ok 15 - ADR-B009: controle positivo, com o módulo tst habilitado no ambiente o envio passa
+  ---
+  duration_ms: 565.3823
+  type: 'test'
+  ...
+# Subtest: ADR-B009: sem tst em MODULOS_HABILITADOS, a operação do módulo é NEGADA (MODULO_NAO_HABILITADO)
+ok 16 - ADR-B009: sem tst em MODULOS_HABILITADOS, a operação do módulo é NEGADA (MODULO_NAO_HABILITADO)
+  ---
+  duration_ms: 570.8318
+  type: 'test'
+  ...
+# Subtest: ADR-B009 AUD-R08: operação inativa em ace_operacoes é recusada na checagem prévia e, se desativada depois dela, no batch
+ok 17 - ADR-B009 AUD-R08: operação inativa em ace_operacoes é recusada na checagem prévia e, se desativada depois dela, no batch
+  ---
+  duration_ms: 642.468
+  type: 'test'
+  ...
+# Subtest: ADR-B009: o catálogo do código confere com ace_operacoes, e a divergência é apontada
+ok 18 - ADR-B009: o catálogo do código confere com ace_operacoes, e a divergência é apontada
+  ---
+  duration_ms: 499.2839
+  type: 'test'
+  ...
+# Subtest: C12a: controle positivo com sessão aberta, conta ativa e atribuição vigente
+ok 19 - C12a: controle positivo com sessão aberta, conta ativa e atribuição vigente
+  ---
+  duration_ms: 616.2902
+  type: 'test'
+  ...
+# Subtest: C12b ACE-R06 ACE-R09: revogação confirmada entre a checagem prévia e o batch; a conclusão é NEGADA no batch e só o evento entra
+ok 20 - C12b ACE-R06 ACE-R09: revogação confirmada entre a checagem prévia e o batch; a conclusão é NEGADA no batch e só o evento entra
+  ---
+  duration_ms: 739.8298
+  type: 'test'
+  ...
+# Subtest: C12e: repetição antes da revogação devolve o registrado; depois, NEGADO na chave livre, sem devolver nada
+ok 21 - C12e: repetição antes da revogação devolve o registrado; depois, NEGADO na chave livre, sem devolver nada
+  ---
+  duration_ms: 750.6214
+  type: 'test'
+  ...
+# Subtest: C12f: atribuição vencida e atribuição que ainda não começou, no instante da decisão
+ok 22 - C12f: atribuição vencida e atribuição que ainda não começou, no instante da decisão
+  ---
+  duration_ms: 677.5086
+  type: 'test'
+  ...
+# Subtest: C12g: sessão encerrada pela pessoa e sessão expirada
+ok 23 - C12g: sessão encerrada pela pessoa e sessão expirada
+  ---
+  duration_ms: 680.3876
+  type: 'test'
+  ...
+# Subtest: C12h: conta bloqueada com a sessão ainda aberta
+ok 24 - C12h: conta bloqueada com a sessão ainda aberta
+  ---
+  duration_ms: 619.2831
+  type: 'test'
+  ...
+# Subtest: C12i: perfil LEITOR, sem a operação, é NEGADO (antes do batch e dentro dele)
+ok 25 - C12i: perfil LEITOR, sem a operação, é NEGADO (antes do batch e dentro dele)
+  ---
+  duration_ms: 588.0142
+  type: 'test'
+  ...
+# Subtest: C12l: outra conta apresentando a atribuição vigente de outra pessoa
+ok 26 - C12l: outra conta apresentando a atribuição vigente de outra pessoa
+  ---
+  duration_ms: 672.4714
+  type: 'test'
+  ...
+# Subtest: C12j: escopo por recurso; o pedido RESERVADO fica fora (FORA_DO_ESCOPO)
+ok 27 - C12j: escopo por recurso; o pedido RESERVADO fica fora (FORA_DO_ESCOPO)
+  ---
+  duration_ms: 641.204
+  type: 'test'
+  ...
+# Subtest: C13a C13h: atribuição vigente na checagem prévia (12:59:59, hora do Worker), fim às 13:00:00, decisão às 13:00:01 pelo relógio do banco
+ok 28 - C13a C13h: atribuição vigente na checagem prévia (12:59:59, hora do Worker), fim às 13:00:00, decisão às 13:00:01 pelo relógio do banco
+  ---
+  duration_ms: 623.7357
+  type: 'test'
+  ...
+# Subtest: C13b: a sessão expira às 13:00:00, entre a checagem prévia e a decisão, na conclusão e no envio do aluno
+ok 29 - C13b: a sessão expira às 13:00:00, entre a checagem prévia e a decisão, na conclusão e no envio do aluno
+  ---
+  duration_ms: 686.458
+  type: 'test'
+  ...
+# Subtest: C13c: no instante exato da expiração da sessão e do fim da atribuição, NEGADO (fim exclusivo)
+ok 30 - C13c: no instante exato da expiração da sessão e do fim da atribuição, NEGADO (fim exclusivo)
+  ---
+  duration_ms: 672.5382
+  type: 'test'
+  ...
+# Subtest: C13d: a atribuição começa no instante da decisão (início inclusivo): SUCESSO
+ok 31 - C13d: a atribuição começa no instante da decisão (início inclusivo): SUCESSO
+  ---
+  duration_ms: 630.0467
+  type: 'test'
+  ...
+# Subtest: C13e: as mesmas guardas nos caminhos de escrita do núcleo (pes, ace, ins e doc; o envio de sol está no C13b)
+ok 32 - C13e: as mesmas guardas nos caminhos de escrita do núcleo (pes, ace, ins e doc; o envio de sol está no C13b)
+  ---
+  duration_ms: 576.014
+  type: 'test'
+  ...
+# Subtest: C13g: sem o relógio controlado, o instante vem do relógio do banco, em UTC com milissegundos, igual na classificação e nas datas gravadas
+ok 33 - C13g: sem o relógio controlado, o instante vem do relógio do banco, em UTC com milissegundos, igual na classificação e nas datas gravadas
+  ---
+  duration_ms: 659.8495
+  type: 'test'
+  ...
+# Subtest: ACE-R01 P3: sem identidade emitida pelo teste local, o serviço não escreve nada
+ok 34 - ACE-R01 P3: sem identidade emitida pelo teste local, o serviço não escreve nada
+  ---
+  duration_ms: 631.6031
+  type: 'test'
+  ...
+# Subtest: catálogo do código: módulos fictícios ficam fora sem extras e são recusados fora do teste local
+ok 35 - catálogo do código: módulos fictícios ficam fora sem extras e são recusados fora do teste local
+  ---
+  duration_ms: 1.2959
+  type: 'test'
+  ...
+# Subtest: SOL-R03 rodada 048: a chave de envio de outra conta é RECUSADA (CHAVE_EM_USO), com evento e sem devolver pedido nem protocolo; a mesma conta repete
+ok 36 - SOL-R03 rodada 048: a chave de envio de outra conta é RECUSADA (CHAVE_EM_USO), com evento e sem devolver pedido nem protocolo; a mesma conta repete
+  ---
+  duration_ms: 890.2191
+  type: 'test'
+  ...
+# Subtest: SOL-R03 rodada 048 em corrida: a mesma chave por duas contas ao mesmo tempo dá um pedido e uma recusa CHAVE_EM_USO
+ok 37 - SOL-R03 rodada 048 em corrida: a mesma chave por duas contas ao mesmo tempo dá um pedido e uma recusa CHAVE_EM_USO
+  ---
+  duration_ms: 656.6333
+  type: 'test'
+  ...
+# Subtest: ACE-R09 rodada 048: a classe da operação em ace_operacoes diferente da do código recusa no batch, mesmo mudada depois da preparação
+ok 38 - ACE-R09 rodada 048: a classe da operação em ace_operacoes diferente da do código recusa no batch, mesmo mudada depois da preparação
+  ---
+  duration_ms: 893.2629
+  type: 'test'
+  ...
+# Subtest: ACE-R09 rodada 048: a preparação escolhe a atribuição válida quando convive com uma candidata futura ou fora do escopo; o batch revalida
+ok 39 - ACE-R09 rodada 048: a preparação escolhe a atribuição válida quando convive com uma candidata futura ou fora do escopo; o batch revalida
+  ---
+  duration_ms: 857.2
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27481.0736
+
+# Retestes somente das duas suites afetadas pelo ambiente
+
+===== p3_gmail_0046.tap (reteste com TEMP/TMP locais) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: M12 prova 9: a 0046 expande um P3 povoado com as 13 migrations sem mudar os dados; reaplicar não tem pendência; catálogo, checksums e FK conferem; as 13 migrations são as do 2a904de; a 0046 se aplica num D1 vazio
+ok 1 - M12 prova 9: a 0046 expande um P3 povoado com as 13 migrations sem mudar os dados; reaplicar não tem pendência; catálogo, checksums e FK conferem; as 13 migrations são as do 2a904de; a 0046 se aplica num D1 vazio
+  ---
+  duration_ms: 58854.6164
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59794.5915
+
+===== p3_transicao_0042.tap (reteste com TEMP/TMP locais) =====
+TAP version 13
+# ▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+# Subtest: P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0046 se aplicam
+ok 1 - P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0046 se aplicam
+  ---
+  duration_ms: 87781.6656
+  type: 'test'
+  ...
+# Subtest: P3-NB-02: avaliação do preflight (unidade)
+ok 2 - P3-NB-02: avaliação do preflight (unidade)
+  ---
+  duration_ms: 0.7558
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88796.2617

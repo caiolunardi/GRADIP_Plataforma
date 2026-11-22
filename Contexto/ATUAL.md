@@ -1,5 +1,17 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Mandato 12 reauditado; núcleo Gmail favorável, integração de envio pendente (22/11/2026)
+
+PR #22 em `5a21edc`, código `803dc8b`: parecer favorável à admissão/login Gmail e à migration 0046 no escopo local. **171/171 testes consolidados**, 134 registros, 6/6 provas independentes, migrations 77/77 e catálogos 5/5. As 13 migrations remotas continuam intactas; a 0046 ainda não foi aplicada remotamente.
+
+A reexecução Windows integral inicial passou 169/171; os retestes das duas suítes com temporários locais passaram, sem alterar código. O verificador DDL permanece com saída 1 pelo C13g: diferença de 1–2 ms entre JavaScript e SQLite, reproduzida também na base. Não foi declarada saída global 0.
+
+Há um impedimento à homologação do **envio direto com Gmail**: o adaptador/roteiro mantêm Web App com acesso DOMAIN, limitado ao domínio do implantador. Achado estático de configuração; nenhum Google real foi testado. O [mandato 13](../docs/auditorias/banco-p3-20261122/MANDATO_13.md) prepara a correção desse caminho, a medição do relógio e a coerência dos projetos Google. Não requer redesenhar o banco.
+
+P3 integral continua sem aceite. Nenhum comando remoto novo, merge ou deploy pelo auditor. Não usar o preparo `2a904de` para Gmail; aguardar o próximo SHA reauditado. D-040/D-042/D-045/D-046/D-048 preservadas.
+
+[Rodada 074](rodadas/2026-11-22-074-banco-p3-reauditoria-mandato-12.md) · [Parecer](../docs/auditorias/banco-p3-20261122/PARECER_MANDATO_12.md) · [Reexecução](../docs/auditorias/banco-p3-20261122/REEXECUCAO_MANDATO_12.md)
+
 ## Banco — Login passa a admitir Gmails autorizados; mandato 12 preparado (18/11/2026)
 
 O responsável confirmou que ele e os usuários usarão contas `@gmail.com`: público OAuth Externo e novo requisito D-048. A inspeção do PR #22 em `2a904de` confirmou que o login atual exige `hd` Workspace e recusaria Gmail pessoal. Acrescentar `gmail.com` à lista de domínios não resolve.

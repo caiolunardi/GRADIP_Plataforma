@@ -1,8 +1,8 @@
 # P3: Google de homologação após as D-047 e D-048
 
-**Estado:** D1 com 13 migrations e catálogo 5/5 (rodada 068). Projeto pessoal de login criado; Branding mostra status Teste (rodada 071). O responsável confirmou usuários Gmail (rodada 072). Suporte institucional, cliente OAuth, escopos e ensaios reais ainda não confirmados.
+**Estado em 22/11/2026:** D1 remoto com 13 migrations e catálogo 5/5 (rodada 068). Núcleo local Gmail e 0046 reauditados em `5a21edc` (rodada 074), com parecer favorável e ressalvas de verificação. A 0046 ainda não foi aplicada remotamente. Projeto pessoal de login criado; conclusão de Branding, cliente/escopos e ensaios reais não foi informada.
 
-**O código `2a904de` ainda exige domínio Workspace no login.** A rota Gmail depende do [mandato 12](MANDATO_12_GMAIL.md), da implementação pelo Claude e da revisão independente. Este guia define a configuração e as expectativas; não declara essa rota já habilitada.
+**Não publicar o preparo antigo `2a904de` para Gmail.** O login foi implementado no mandato 12 e reauditado; o próximo preparo deverá usar o SHA que vier a ser aprovado após o [mandato 13](../banco-p3-20261122/MANDATO_13.md). Ainda falta alinhar o envio direto: `access: DOMAIN` exclui o Gmail externo quando o Web App é implantado no domínio institucional. A reauditoria não executou essa integração no Google real.
 
 ## 1. Branding e cliente Web do login
 
@@ -20,7 +20,7 @@ A escolha do suporte é independente do público. Não é necessário ter e-mail
 
 Pela D-048, usuários poderão usar Gmail quando autorizados no GRADIP. Ser proprietário do projeto OAuth ou ter endereço `@gmail.com` não concede perfil, escopo ou administração.
 
-A implementação deverá separar verificação Google da admissão no portal e preservar a identidade por `sub`. A recomendação do auditor é admissão explícita, revogável e auditável para Gmail, com vínculo seguro à pessoa/unidade. Uma simples edição de contato não deverá autorizar outra conta a assumir pessoa privilegiada. A solução concreta aguarda o mandato 12.
+A implementação local usa admissão prévia em `ace_admissoes`, com vínculo seguro à pessoa/unidade e sujeito `sub` fixado no primeiro acesso. A revogação usada bloqueia a identidade e encerra as sessões. Perfil exige vínculo MANUAL; uma simples edição de contato não entrega as atribuições da pessoa a outra conta. Essas regras foram reauditadas no local na rodada 074; o Google real continua pendente.
 
 Workspace permitido mantém a validação de `hd`. Gmail não deve receber um `hd` inventado; acrescentar `gmail.com` à lista atual não resolve o código existente. A assinatura, audiência, emissor, expiração e e-mail verificado continuam necessários para todos.
 
@@ -28,7 +28,7 @@ A lista Google de usuários de teste não é uma barreira suficiente: para Sign 
 
 ## 3. Atualização do H-04 e publicação
 
-O mandato 12 deverá atualizar H-04 e as receitas para demonstrar:
+O mandato 12 atualizou H-04 e as receitas. O ensaio real ainda deverá demonstrar:
 - Gmail explicitamente admitido: login válido e somente permissões previstas.
 - Gmail não admitido: recusa ou pendência sem acesso a dados protegidos.
 - Workspace não permitido e demais recusas de token: bloqueio preservado.
@@ -36,7 +36,7 @@ O mandato 12 deverá atualizar H-04 e as receitas para demonstrar:
 
 A expectativa anterior da D-047 — recusar todo Gmail no Worker — está substituída pela D-048. As aprovações técnicas locais anteriores continuam como evidência do SHA antigo; não comprovam esse novo fluxo.
 
-O preparo local permanece fixado em `2a904de`. Após a entrega, revisar os fontes, configuração e comandos auditados antes de qualquer publicação pelo responsável (D-040). As 13 migrations aplicadas não podem mudar; usar 0046 se necessário. Não há nova migration aplicada nem Worker publicado nesta rodada.
+O preparo local anterior permanece fixado em `2a904de`; aguardar a atualização auditada após o mandato 13. As 13 migrations remotas não podem mudar; a única nova do mandato 12 é a 0046, já conferida localmente. Não há aplicação remota nova nem Worker publicado pelo auditor nesta rodada.
 
 ## 4. Adaptador e arquivos institucionais
 
@@ -48,7 +48,7 @@ Avaliar o projeto automático do Apps Script institucional no ensaio, com `diagn
 
 ## 5. Continuidade e referências
 
-O responsável pode concluir Branding e cliente Web enquanto o Claude prepara a mudança local. Cadastro das contas, configuração privada/segredos, publicação isolada e ensaios reais seguem depois da reauditoria. Nenhum identificador, e-mail real ou token entra no Git.
+O responsável pode concluir Branding e cliente Web enquanto o Claude prepara os ajustes do mandato 13. O cliente pessoal do login não depende de criar um projeto padrão na organização: a tabela G-1/G-3/G-4 do roteiro do autor ainda precisa ser alinhada à D-047. Cadastro das contas, configuração privada/segredos, publicação isolada e ensaios reais seguem depois da reauditoria. Nenhum identificador, e-mail real ou token entra no Git.
 
 - [Público OAuth e exceção dos escopos básicos](https://support.google.com/cloud/answer/15549945).
 - [Verificar ID token, Gmail, domínio hospedado e sujeito](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).

@@ -271,3 +271,13 @@ O código do PR #22 em `2a904de` exige `hd` no login e não satisfaz o novo requ
 As 13 migrations já aplicadas em homologação são imutáveis; eventual evolução deve usar 0046. Conta de execução do adaptador, arquivos, e-mails de serviço, âncoras e D1 permanecem institucionais. D-040, D-042, D-045 e D-046 preservadas. Esta rodada prepara a mudança local para o Claude; não declara código alterado, segredo configurado, Worker publicado ou Gmail homologado.
 
 [Rodada 072](rodadas/2026-11-18-072-banco-p3-login-gmail-autorizado.md) · [Mandato 12](../docs/auditorias/banco-p3-20261118/MANDATO_12_GMAIL.md)
+
+## Registro técnico — Reauditoria do mandato 12 e próximo ajuste (22/11/2026)
+
+**Não é nova decisão do responsável.** A D-048 foi implementada pelo Claude no PR #22 em `5a21edc` (código `803dc8b`, rodada 073). O auditor emitiu parecer favorável ao núcleo local Gmail e à 0046, com 171/171 testes consolidados e seis provas adicionais. O verificador geral DDL no Windows ainda sai com 1 por C13g, reproduzido também na base; não se declara roteiro integral 0.
+
+A implementação admite previamente o Gmail e seu destino; o primeiro acesso fixa o sujeito em uma conta MANUAL. Operação de PERFIL exige confirmação MANUAL; revogação de admissão usada bloqueia a conta e encerra sessões. O desbloqueio explícito readmite a identidade existente sem reviver a sessão antiga. São escolhas técnicas examinadas, não mudança dos prazos aprovados nem autorização de publicação.
+
+O P3 integral permanece sem aceite. O envio direto está configurado como DOMAIN e conflita com um usuário apenas Gmail. O mandato 13 prepara uma integração compatível, corrige a comparação de relógios e unifica a orientação dos projetos Google, antes da reauditoria e de nova publicação. O motivo persistido genérico da recusa Gmail fica registrado como ressalva não bloqueante.
+
+As 13 migrations remotas permanecem imutáveis. A 0046 está aprovada tecnicamente no recorte local, mas ainda pendente no remoto. D-040, D-042, D-045, D-046 e D-048 continuam válidas. [Rodada 074](rodadas/2026-11-22-074-banco-p3-reauditoria-mandato-12.md) · [Parecer](../docs/auditorias/banco-p3-20261122/PARECER_MANDATO_12.md)
