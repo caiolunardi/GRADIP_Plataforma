@@ -58,6 +58,13 @@
 {"suite":"p3_ensaio_homologacao","teste":"P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabeçalhos de página, sem token no relatório","ids":["P3"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_ensaio_homologacao","teste":"P3-NB-03: o mesmo público no login dos portais e no adaptador é erro de configuração; as duas entradas falham fechadas","ids":["P3"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_ensaio_homologacao","teste":"P3-NB-03: a página de login do ensaio não traz ID de cliente nem envia o token a lugar nenhum","ids":["P3"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_envio_gmail","teste":"M13 B-01 1: o manifesto publica o Web App para qualquer pessoa (ANYONE_ANONYMOUS), executando como a conta de execução, com os mesmos escopos; o roteiro não manda voltar a DOMAIN e o login pessoal não pede Drive nem Gmail","ids":["M13"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_envio_gmail","teste":"M13 B-01 2: Gmail admitido emite o bilhete e o envio pela fachada real (receberEnvio_) grava um arquivo só na pasta institucional, NO_DRIVE; a repetição só confirma (ja_concluido) sem criar outro","ids":["M13"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_envio_gmail","teste":"M13 B-01 3: recusas baratas pelo doPost real, antes da trava, do Worker, do token e do Drive; formato e tamanho decodificado recusados depois da trava, sem Worker","ids":["M13"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_envio_gmail","teste":"M13 B-01 4: o doPost real só apresenta o bilhete ao Worker (bilhetes/usar), com o token da conta de execução e o cliente no cabeçalho; a recusa do Worker volta sem token, bilhete nem arquivo","ids":["M13"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_envio_gmail","teste":"M13 B-01 5: bilhete desconhecido, vencido, encerrado pela rotina e conteúdo divergente (inclusive o de outro documento) são recusados pelo Worker sem nenhum arquivo indevido; o bilhete certo do outro documento ainda vale","ids":["M13"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_envio_gmail","teste":"M13 B-01 6: as receitas do preparo e do fim dos H-51 a H-56 (p3_envio_gmail e p3_envio_gmail_fim) passam no local: o Gmail do envio é admitido, entra MANUAL e, no fim, fica bloqueado; o relatório não tem token nem e-mail","ids":["M13"],"esperado":"passa","obtido":"passa"}
+{"suite":"p3_envio_gmail","teste":"M13 B-01 7: a página do envio do ensaio só fala com o Worker (com a sessão) e com o Web App (text/plain, sem cookie); não guarda, não mostra e não registra token, cookie nem bilhete","ids":["M13"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_fila","teste":"INTEGRACOES §2: o adaptador entra com o token da conta de execução; outro público, outra conta, cliente sem conta configurada ou sem o cabeçalho são recusados","ids":["INTEGRACOES"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_fila","teste":"I-4 e todos os tipos: cada tipo é reservado com identificador da tentativa, concluído com o efeito no módulo dono, e a conclusão repetida produz um efeito só","ids":["I-4"],"esperado":"passa","obtido":"passa"}
 {"suite":"p3_fila","teste":"I-4 disputa de reservas: dois ciclos ao mesmo tempo reservam cada tarefa uma vez; a candidata já reservada não volta ao segundo","ids":["I-4"],"esperado":"passa","obtido":"passa"}
@@ -162,7 +169,7 @@
 {"suite":"unidade","teste":"C13c: no instante exato da expiração da sessão e do fim da atribuição, NEGADO (fim exclusivo)","ids":["C13c"],"esperado":"passa","obtido":"passa"}
 {"suite":"unidade","teste":"C13d: a atribuição começa no instante da decisão (início inclusivo): SUCESSO","ids":["C13d"],"esperado":"passa","obtido":"passa"}
 {"suite":"unidade","teste":"C13e: as mesmas guardas nos caminhos de escrita do núcleo (pes, ace, ins e doc; o envio de sol está no C13b)","ids":["C13e","C13b"],"esperado":"passa","obtido":"passa"}
-{"suite":"unidade","teste":"C13g: sem o relógio controlado, o instante vem do relógio do banco, em UTC com milissegundos, igual na classificação e nas datas gravadas","ids":["C13g"],"esperado":"passa","obtido":"passa"}
+{"suite":"unidade","teste":"C13g: sem o relógio controlado, o instante vem do relógio do banco (entre leituras do mesmo relógio, não a hora do Worker), em UTC com milissegundos, igual na classificação e nas datas gravadas","ids":["C13g"],"esperado":"passa","obtido":"passa"}
 {"suite":"unidade","teste":"ACE-R01 P3: sem identidade emitida pelo teste local, o serviço não escreve nada","ids":["ACE-R01","P3"],"esperado":"passa","obtido":"passa"}
 {"suite":"unidade","teste":"catálogo do código: módulos fictícios ficam fora sem extras e são recusados fora do teste local","ids":[],"esperado":"passa","obtido":"passa"}
 {"suite":"unidade","teste":"SOL-R03 rodada 048: a chave de envio de outra conta é RECUSADA (CHAVE_EM_USO), com evento e sem devolver pedido nem protocolo; a mesma conta repete","ids":["SOL-R03"],"esperado":"passa","obtido":"passa"}
@@ -205,6 +212,12 @@
 {"caso":{"suite":"ensaio","caso":"P3-NB-03 configuração gerada e deploy --dry-run","esperado":"WORKER_URL definido, alvo da prova, dry-run aceito, 5 recusas","obtido":"https://gradip-banco-homologacao.conta-ficticia.workers.dev, dry-run 0"}}
 {"caso":{"suite":"ensaio","caso":"P3-NB-03 cliente de ensaio com as receitas","esperado":"todos os passos com o resultado esperado; sem token no relatório","obtido":"9/9 e 3/3"}}
 {"caso":{"suite":"ensaio","caso":"P3-NB-03 públicos iguais no login e no adaptador","esperado":"500 CONFIGURACAO_INVALIDA nas duas entradas","obtido":"500 e 500"}}
+{"caso":{"suite":"envio_gmail","caso":"M13-1 manifesto e roteiro","esperado":"ANYONE_ANONYMOUS, USER_DEPLOYING, 8 escopos, sem doGet, roteiro sem \"domínio\"","obtido":"ANYONE_ANONYMOUS, USER_DEPLOYING, 8 escopos"}}
+{"caso":{"suite":"envio_gmail","caso":"M13-2 envio válido e repetição","esperado":"ok com 1 arquivo NO_DRIVE; repetição ja_concluido sem criar","obtido":"true/true, 1 arquivo"}}
+{"caso":{"suite":"envio_gmail","caso":"M13-3 recusas baratas","esperado":"cada recusa com o seu código, sem trava, Worker, token nem Drive","obtido":"20 recusas de conferência, 2 depois da trava, 0 chamadas ao Worker"}}
+{"caso":{"suite":"envio_gmail","caso":"M13-4 doPost e Worker","esperado":"só bilhetes/usar, com token e cliente; recusa sem arquivo","obtido":"bilhetes/usar,bilhetes/usar; 0 arquivo"}}
+{"caso":{"suite":"envio_gmail","caso":"M13-5 recusas do Worker","esperado":"INEXISTENTE, DIVERGENTE x2, VENCIDO x2; nenhum arquivo indevido","obtido":"1 arquivo (só o válido)"}}
+{"caso":{"suite":"envio_gmail","caso":"M13-6 receitas do envio","esperado":"preparo e fim aprovados, sem token nem e-mail","obtido":"6/6 e 4/4"}}
 {"caso":{"suite":"fila","caso":"idempotência DRIVE.PASTA.CRIAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}}
 {"caso":{"suite":"fila","caso":"idempotência DRIVE.ARQUIVO.ENVIAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}}
 {"caso":{"suite":"fila","caso":"idempotência DRIVE.ARQUIVO.MOVER","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}}
@@ -303,4 +316,4 @@
 {"caso":{"suite":"transicao","caso":"P3-NB-02 0042 sem preflight, com tarefa EM_EXECUCAO","esperado":"falha no CHECK","obtido":"CHECK constraint failed"}}
 {"caso":{"suite":"transicao","caso":"P3-NB-02 preflight e tratamento com reserva vigente","esperado":"PARADA (saída 3) e tratamento recusado sem escrita","obtido":"PARADA (saída 3), tratamento recusado"}}
 {"caso":{"suite":"transicao","caso":"P3-NB-02 reservas vencidas tratadas e 0041 a 0046 aplicadas","esperado":"TRATAR, tratamento, OK, migrations aplicadas; e-mail ENVIO_INCERTO; tentativas preservadas","obtido":"TRATAR, OK, FALHA_DEFINITIVA/PENDENTE/FALHA_DEFINITIVA/PENDENTE/PENDENTE/CONCLUIDA, 6 tentativas"}}
-{"resumo":{"testes":171,"passam":171,"falham":0,"casos_registrados":134}}
+{"resumo":{"testes":178,"passam":178,"falham":0,"casos_registrados":140}}

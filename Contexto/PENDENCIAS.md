@@ -1,6 +1,6 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — entrega local do P3 (17/11/2026, atualizada em 22/11/2026)
+## Banco — entrega local do P3 (17/11/2026, atualizada em 22/11/2026, mandato 13)
 
 - [x] Claude entregar o P3 local conforme o mandato 09 (rodada 055): PR rascunho da branch `claude/p3-acesso-adaptador` para `claude/p2-migrations-nucleo`, [rodada 056](rodadas/2026-11-17-056-banco-p3-local-mandato-09.md).
 - [x] Revisão independente do PR do P3: [rodada 057](https://github.com/caiolunardi/GRADIP_Plataforma/blob/bd45ee1d41639d74de7f487d8e1697e40dbc225e/Contexto/rodadas/2026-11-17-057-banco-p3-auditoria-mandato-09.md), com quatro achados e três ressalvas.
@@ -9,10 +9,12 @@
 - [x] Claude corrigir os resíduos e a fixture (mandato 11) no mesmo PR: [rodada 060](rodadas/2026-11-17-060-banco-p3-residuos-mandato-11.md).
 - [x] Reauditoria do mandato 11: aceite técnico local em `2a904de` (rodada 061, na branch de auditoria). O preflight, as 13 migrations e o catálogo da homologação foram feitos pelo responsável (rodadas 063 a 068, branch de auditoria).
 - [x] Claude implementar a rota das contas Gmail admitidas (D-048, mandato 12) no mesmo PR: [rodada 073](rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md), código testado em `803dc8b`, migration 0046.
-- [ ] Reauditoria independente do mandato 12, antes de qualquer novo comando remoto.
-- [ ] Responsável terminar o Google de teste (cliente Web do login no projeto pessoal Externo, D-047; projeto do adaptador, pastas, planilha das âncoras, destino de e-mail de teste) e provisionar os cinco segredos do Worker, conforme `docs/banco/ensaios/P3_HOMOLOGACAO.md`, seções 0 e 1. Nenhum segredo novo; `CONTAS_GMAIL` já vem em `vars`.
-- [ ] Depois da reauditoria e da autorização (D-040): aplicar só a 0046 (passo 2), conferir o catálogo com 14 migrations, publicar o Worker, fazer a admissão inicial do responsável (passo 5, `p3_admissao_inicial.mjs`) e executar H-01 a H-50 (H-04a a H-04h no lugar do H-04) e E-1 a E-7. Não publicar `2a904de` para testar Gmail.
-- [ ] Decisões abertas: último uso a cada 5 min, bilhete de 10 min e transferência de 120 s (propostas, fora da D-046); as escolhas do autor no mandato 12 (DECISOES.md, registro do mandato 12) dependem da reauditoria.
+- [x] Reauditoria independente do mandato 12: parecer favorável ao núcleo Gmail e à 0046, com P3-M12-B-01 (envio direto em `DOMAIN`) e as ressalvas N-01 a N-03 ([rodada 074](https://github.com/caiolunardi/GRADIP_Plataforma/blob/ceaa6f387696d2bc5bc5ba75c3ca5d6ee7105f49/Contexto/rodadas/2026-11-22-074-banco-p3-reauditoria-mandato-12.md), branch de auditoria).
+- [x] Claude preparar o envio direto compatível com Gmail, corrigir o C13g, unificar o roteiro Google e responder à N-02 (mandato 13) no mesmo PR: [rodada 075](rodadas/2026-11-22-075-banco-p3-envio-gmail-mandato-13.md).
+- [ ] Reauditoria independente do mandato 13, antes de qualquer novo comando remoto. O próximo comando remoto usa o SHA reauditado.
+- [ ] Responsável terminar o Google de teste conforme `docs/banco/ensaios/P3_HOMOLOGACAO.md`, seção 1.1: do lado pessoal, Branding e cliente Web do login (G-1 a G-3, D-047); do lado institucional, o projeto Apps Script do adaptador (G-4, com o projeto automático a avaliar), a implantação do Web App para "Qualquer pessoa" (G-4a), pastas, planilha das âncoras e destino de e-mail (G-5 a G-10); uma terceira conta Gmail de teste para o envio (G-9). Provisionar os cinco segredos do Worker; nenhum segredo novo.
+- [ ] Depois da reauditoria e da autorização (D-040): aplicar só a 0046 (passo 2), conferir o catálogo com 14 migrations, publicar o Worker, fazer a admissão inicial do responsável (passo 5), o `diagnosticoIdentidade` e o Web App (passos 7 e 8) e executar H-01 a H-56 (H-04a a H-04h no lugar do H-04) e E-1 a E-7. Se a política do Workspace não oferecer "Qualquer pessoa" no H-51, registrar e levar à DP-08 (a). Não publicar `2a904de` nem `5a21edc` para testar o envio por Gmail.
+- [ ] Decisões abertas: último uso a cada 5 min, bilhete de 10 min e transferência de 120 s (propostas, fora da D-046); as escolhas do autor nos mandatos 12 e 13 (DECISOES.md, registros dos mandatos 12 e 13) dependem da reauditoria; o acesso do Web App ("Qualquer pessoa" com `ENVIO_DIRETO`) depende do H-51 e da política do Workspace.
 - [ ] Decidir os prazos de sessão (equipe 480 min, aluno 720 min, último uso 5 min), do bilhete (10 min) e da transferência do bilhete (120 s) propostos.
 - [ ] Decidir HMAC no adaptador só se o ensaio E-6 justificar (proposta: não adotar).
 

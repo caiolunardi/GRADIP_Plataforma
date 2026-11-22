@@ -226,3 +226,18 @@ A autorização operacional desta rodada cobre a criação do D1 vazio `gradip-h
 | Nome `CONTA_INSTITUCIONAL` | mantido no catálogo, com o sentido de conta admitida pela instituição por uma das rotas | não se renomeia código aplicado só por terminologia |
 | Admissão inicial | manutenção direta gerada fora do Git (`p3_admissao_inicial.mjs`), com `admitida_por` NULL só nesse caso | a primeira conta com `ace.ADMINISTRADOR` não tem quem a admita pela API |
 | Normalização do e-mail | nenhuma (pontos e `+` contam) | o mandato pede decisão e teste próprios para qualquer equivalência |
+
+## Registro do mandato 13: escolhas de implementação do autor (22/11/2026)
+
+**Não é decisão do responsável.** O mandato 13 (branch de auditoria, [`MANDATO_13.md` em `ceaa6f3`](https://github.com/caiolunardi/GRADIP_Plataforma/blob/ceaa6f387696d2bc5bc5ba75c3ca5d6ee7105f49/docs/auditorias/banco-p3-20261122/MANDATO_13.md), depois da reauditoria da rodada 074) pediu o envio direto compatível com Gmail (P3-M12-B-01), a correção do C13g (N-01), o roteiro Google unificado (N-03) e a resposta à N-02. O que segue é como o Claude o fez no PR #22 ([rodada 075](rodadas/2026-11-22-075-banco-p3-envio-gmail-mandato-13.md)), como recomendação do autor, para a reauditoria. Nada aqui aprova publicação, política do Workspace, titularidade nem os prazos propostos; nada foi provado no Google.
+
+| Escolha | Recomendação do autor | Por quê |
+|---|---|---|
+| Acesso do Web App | `ANYONE_ANONYMOUS` ("Qualquer pessoa"), executando como a conta de execução | `DOMAIN` exclui o Gmail; `ANYONE` exige o cookie do Google, que o `fetch` entre sites só leva com credenciais, e o Google responde com `Access-Control-Allow-Origin: *`, incompatível com credenciais |
+| Autorização do envio | só o bilhete, conferido pelo Worker; o acesso ao Google não autoriza nada | o bilhete tem 32 bytes aleatórios, vai uma vez à sessão que o emitiu, e o banco guarda só o hash |
+| Trabalho nas recusas | conferência barata antes da trava, do Worker e do Drive (`Nucleo.conferirEnvio`); formato e tamanho decodificado sob a trava, ainda sem Worker | o endpoint fica alcançável por qualquer pessoa: cada pedido malformado custa só a leitura do corpo |
+| Interruptor | propriedade `ENVIO_DIRETO` = `ABERTO`; ausente, `ENVIO_DESLIGADO` | o responsável abre o envio só durante o ensaio, sem reimplantar |
+| Se a política do Workspace impedir | parar, registrar e levar à DP-08 (a), R2 com expiração curta, com a DP-17 | não presumir permissão de administrador; a opção (a) já era a alternativa da DP-08 |
+| Projetos do Google | login no projeto pessoal G-1 (D-047), só escopos básicos; adaptador no projeto automático do Apps Script institucional, a provar pelo `diagnosticoIdentidade`, ou num projeto padrão institucional se houver permissão; nunca o G-1 | a D-047 já separou a titularidade; o `aud` do adaptador continua diferente de `GOOGLE_CLIENTES` |
+| C13g | o instante do banco conferido entre leituras do próprio relógio do SQLite; controle determinístico com o relógio do JavaScript ±5 s | elimina a comparação entre dois relógios sem afrouxar a asserção nem pôr a hora do Worker na guarda |
+| N-02 | sem migration; documentar que `DOMINIO_NAO_PERMITIDO` com domínio NULL junta três causas | a 0041 é imutável; recriar a tabela não reclassificaria as linhas antigas |

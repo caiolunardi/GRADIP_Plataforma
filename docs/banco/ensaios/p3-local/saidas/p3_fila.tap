@@ -3,49 +3,49 @@ TAP version 13
 # Subtest: INTEGRACOES §2: o adaptador entra com o token da conta de execução; outro público, outra conta, cliente sem conta configurada ou sem o cabeçalho são recusados
 ok 1 - INTEGRACOES §2: o adaptador entra com o token da conta de execução; outro público, outra conta, cliente sem conta configurada ou sem o cabeçalho são recusados
   ---
-  duration_ms: 1771.238067
+  duration_ms: 1696.608546
   type: 'test'
   ...
 # Subtest: I-4 e todos os tipos: cada tipo é reservado com identificador da tentativa, concluído com o efeito no módulo dono, e a conclusão repetida produz um efeito só
 ok 2 - I-4 e todos os tipos: cada tipo é reservado com identificador da tentativa, concluído com o efeito no módulo dono, e a conclusão repetida produz um efeito só
   ---
-  duration_ms: 6425.463163
+  duration_ms: 5676.367315
   type: 'test'
   ...
 # Subtest: I-4 disputa de reservas: dois ciclos ao mesmo tempo reservam cada tarefa uma vez; a candidata já reservada não volta ao segundo
 ok 3 - I-4 disputa de reservas: dois ciclos ao mesmo tempo reservam cada tarefa uma vez; a candidata já reservada não volta ao segundo
   ---
-  duration_ms: 1490.45773
+  duration_ms: 1475.21957
   type: 'test'
   ...
 # Subtest: I-4 reserva errada, vencida e retomada: a tentativa vencida fecha como RESERVA_VENCIDA, a nova tem outro identificador e a antiga não conclui mais
 ok 4 - I-4 reserva errada, vencida e retomada: a tentativa vencida fecha como RESERVA_VENCIDA, a nova tem outro identificador e a antiga não conclui mais
   ---
-  duration_ms: 2262.147082
+  duration_ms: 2230.312465
   type: 'test'
   ...
 # Subtest: I-4 falha reprocessável: espera crescente pelo relógio do banco; esgotadas as tentativas, FALHA_DEFINITIVA e divergência na reconciliação
 ok 5 - I-4 falha reprocessável: espera crescente pelo relógio do banco; esgotadas as tentativas, FALHA_DEFINITIVA e divergência na reconciliação
   ---
-  duration_ms: 2919.627968
+  duration_ms: 2589.448034
   type: 'test'
   ...
 # Subtest: INT-R05: o e-mail com desfecho incerto ou reserva vencida fica ENVIO_INCERTO, nunca é reenviado sozinho, e só volta com a confirmação da equipe
 ok 6 - INT-R05: o e-mail com desfecho incerto ou reserva vencida fica ENVIO_INCERTO, nunca é reenviado sozinho, e só volta com a confirmação da equipe
   ---
-  duration_ms: 2191.339761
+  duration_ms: 2170.389943
   type: 'test'
   ...
 # Subtest: reconciliação diária: uma conferência por dia, divergências sem repetição (reserva parada e marca que sobrou), e o arquivo movido à mão aparece como divergência
 ok 7 - reconciliação diária: uma conferência por dia, divergências sem repetição (reserva parada e marca que sobrou), e o arquivo movido à mão aparece como divergência
   ---
-  duration_ms: 2189.174147
+  duration_ms: 1954.639246
   type: 'test'
   ...
 # Subtest: DP-08 (c) ensaio local: bilhete de uso único com prazo, conferência do SHA-256 pelo adaptador; o bilhete não fica no banco nem no evento
 ok 8 - DP-08 (c) ensaio local: bilhete de uso único com prazo, conferência do SHA-256 pelo adaptador; o bilhete não fica no banco nem no evento
   ---
-  duration_ms: 2178.097477
+  duration_ms: 2009.035459
   type: 'test'
   ...
 1..8
@@ -56,4 +56,4 @@ ok 8 - DP-08 (c) ensaio local: bilhete de uso único com prazo, conferência do 
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 22874.373657
+# duration_ms 21242.268091

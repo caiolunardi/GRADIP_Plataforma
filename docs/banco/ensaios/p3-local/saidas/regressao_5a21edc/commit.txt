@@ -1,0 +1,7 @@
+5a21edc48f6466786d4473184ea81d8c04a4d5dd
+ M tests/banco/apoio/google_apps.mjs
+?? docs/banco/ensaios/p3-local/relogio_adiantado.mjs
+?? docs/banco/homologacao/envio_ensaio.html
+?? docs/banco/homologacao/receitas/p3_envio_gmail.json
+?? docs/banco/homologacao/receitas/p3_envio_gmail_fim.json
+?? tests/banco/p3_envio_gmail.test.mjs

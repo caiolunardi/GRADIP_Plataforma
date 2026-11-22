@@ -1,0 +1,33 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: C13g: sem o relógio controlado, o instante vem do relógio do banco, em UTC com milissegundos, igual na classificação e nas datas gravadas
+not ok 1 - C13g: sem o relógio controlado, o instante vem do relógio do banco, em UTC com milissegundos, igual na classificação e nas datas gravadas
+  ---
+  duration_ms: 13291.443935
+  type: 'test'
+  location: '<worktree-5a21edc>/tests/banco/unidade.test.mjs:328:1'
+  failureType: 'testCodeFailure'
+  error: '2026-11-22T16:53:36.733Z <= 2026-11-22T16:53:41.836Z <= 2026-11-22T16:53:36.853Z'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    file://<worktree-5a21edc>/tests/banco/unidade.test.mjs:335:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async file://<worktree-5a21edc>/tests/banco/unidade.test.mjs:13:139
+    async TestContext.<anonymous> (file://<worktree-5a21edc>/tests/banco/unidade.test.mjs:12:89)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14752.0505
+saida 1

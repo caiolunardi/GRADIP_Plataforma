@@ -1,5 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco P3, mandato 13: envio direto para Gmail, C13g e roteiro Google (22/11/2026, São Paulo)
+
+**Entrega:** o mesmo PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**. A reauditoria do mandato 12 ([rodada 074](https://github.com/caiolunardi/GRADIP_Plataforma/blob/ceaa6f387696d2bc5bc5ba75c3ca5d6ee7105f49/Contexto/rodadas/2026-11-22-074-banco-p3-reauditoria-mandato-12.md), branch de auditoria) aprovou o núcleo Gmail e a 0046 e deixou o envio direto preso ao domínio. O código `d60b798`, testado com a árvore limpa (178 de 178, verificador geral com saída 0), trata os quatro pontos:
+- **Envio por Gmail (P3-M12-B-01):** Web App em "Qualquer pessoa", executando como a conta de execução; o bilhete continua sendo a única autorização, e o `doPost` recusa o que não é um envio antes da trava, do Worker e do Drive. Página e receitas do ensaio real (H-51 a H-56). Nada foi provado no Google.
+- **C13g (N-01):** conferido pelo próprio relógio do banco; controle com o relógio do JavaScript ±5 s.
+- **Roteiro Google (N-03):** login pessoal separado do adaptador institucional. **N-02:** leitura do motivo documentada, sem migration.
+
+Nenhuma migration nova. As escolhas são recomendação do autor (DECISOES.md, registro do mandato 13); o registro está na [rodada 075](rodadas/2026-11-22-075-banco-p3-envio-gmail-mandato-13.md), e o detalhe, na seção 0 de `docs/banco/ensaios/P3.md`.
+
+**Próximo:** reauditoria independente. Depois, com a D-040, o responsável aplica só a 0046 e segue o roteiro (`P3_HOMOLOGACAO.md`, seções 0, 0.1 e 1.1). Se a política do Workspace não deixar implantar para "Qualquer pessoa", registrar e levar à DP-08 (a).
+
 ## Banco P3, mandato 12: contas Gmail admitidas (22/11/2026, São Paulo)
 
 **Entrega:** o mesmo PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**. A D-048 do responsável (contas `@gmail.com` admitidas pelo GRADIP, além do Workspace permitido) está implementada em `803dc8b`, que o roteiro local testou com a árvore limpa (171 de 171):

@@ -34,6 +34,12 @@
 {"suite":"ensaio","caso":"P3-NB-03 configuração gerada e deploy --dry-run","esperado":"WORKER_URL definido, alvo da prova, dry-run aceito, 5 recusas","obtido":"https://gradip-banco-homologacao.conta-ficticia.workers.dev, dry-run 0"}
 {"suite":"ensaio","caso":"P3-NB-03 cliente de ensaio com as receitas","esperado":"todos os passos com o resultado esperado; sem token no relatório","obtido":"9/9 e 3/3"}
 {"suite":"ensaio","caso":"P3-NB-03 públicos iguais no login e no adaptador","esperado":"500 CONFIGURACAO_INVALIDA nas duas entradas","obtido":"500 e 500"}
+{"suite":"envio_gmail","caso":"M13-1 manifesto e roteiro","esperado":"ANYONE_ANONYMOUS, USER_DEPLOYING, 8 escopos, sem doGet, roteiro sem \"domínio\"","obtido":"ANYONE_ANONYMOUS, USER_DEPLOYING, 8 escopos"}
+{"suite":"envio_gmail","caso":"M13-2 envio válido e repetição","esperado":"ok com 1 arquivo NO_DRIVE; repetição ja_concluido sem criar","obtido":"true/true, 1 arquivo"}
+{"suite":"envio_gmail","caso":"M13-3 recusas baratas","esperado":"cada recusa com o seu código, sem trava, Worker, token nem Drive","obtido":"20 recusas de conferência, 2 depois da trava, 0 chamadas ao Worker"}
+{"suite":"envio_gmail","caso":"M13-4 doPost e Worker","esperado":"só bilhetes/usar, com token e cliente; recusa sem arquivo","obtido":"bilhetes/usar,bilhetes/usar; 0 arquivo"}
+{"suite":"envio_gmail","caso":"M13-5 recusas do Worker","esperado":"INEXISTENTE, DIVERGENTE x2, VENCIDO x2; nenhum arquivo indevido","obtido":"1 arquivo (só o válido)"}
+{"suite":"envio_gmail","caso":"M13-6 receitas do envio","esperado":"preparo e fim aprovados, sem token nem e-mail","obtido":"6/6 e 4/4"}
 {"suite":"fila","caso":"idempotência DRIVE.PASTA.CRIAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
 {"suite":"fila","caso":"idempotência DRIVE.ARQUIVO.ENVIAR","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
 {"suite":"fila","caso":"idempotência DRIVE.ARQUIVO.MOVER","esperado":"REPETICAO e RESERVA_DIVERGENTE","obtido":"REPETICAO e RESERVA_DIVERGENTE"}
