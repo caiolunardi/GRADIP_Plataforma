@@ -1,6 +1,6 @@
 # Autenticação e permissões
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026; seções 1, 3, 3.1, 5 e 8 revistas em 15/11/2026 pelo mandato 01 da P0, achado B-01, e de novo pelo mandato 02 da P0: vigência e sessão no instante da decisão, pelo relógio do banco; seções 2, 3.1, 4, 6 e 8 atualizadas em 17/11/2026 pelo mandato 09, com a D-045 e a implementação local do P3).** O login, a sessão e a autorização por operação estão implementados e testados no D1 local (pacote P3, [ensaios/P3.md](ensaios/P3.md)); a homologação com identidade Google de teste segue o [roteiro](ensaios/P3_HOMOLOGACAO.md). Este documento descreve o modelo que o banco prevê para o contrato já decidido pelo responsável (decisão D-013 do repositório: login Google, validação no backend, lista de acesso no D1) e as tabelas do módulo `ace` ([04_ace.sql](ddl/proposta/04_ace.sql)). Entregável 15 do mandato.
+> **Estado: PROPOSTO (rodada 1, 12/11/2026; seções 1, 3, 3.1, 5 e 8 revistas em 15/11/2026 pelo mandato 01 da P0, achado B-01, e de novo pelo mandato 02 da P0: vigência e sessão no instante da decisão, pelo relógio do banco; seções 2, 3.1, 4, 6 e 8 atualizadas em 17/11/2026 pelo mandato 09, com a D-045 e a implementação local do P3; seções 1, 2, 2.1, 3, 3.1, 5 e 6 e a nova 2.2 em 22/11/2026 pelo mandato 12, com a D-048: contas Gmail admitidas).** O login, a sessão e a autorização por operação estão implementados e testados no D1 local (pacote P3, [ensaios/P3.md](ensaios/P3.md)); a homologação com identidade Google de teste segue o [roteiro](ensaios/P3_HOMOLOGACAO.md). Este documento descreve o modelo que o banco prevê para o contrato já decidido pelo responsável (decisão D-013 do repositório: login Google, validação no backend, lista de acesso no D1) e as tabelas do módulo `ace` ([04_ace.sql](ddl/proposta/04_ace.sql)). Entregável 15 do mandato.
 
 ## 1. Contrato
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | 1. Login com Google | a página obtém o token de identidade do Google; não existe senha da plataforma | ACE-R08 |
 | 2. Validação da identidade no backend | o Worker confere o token e abre a sessão; a página nunca diz quem é | ACE-R01 |
-| 3. Consulta a usuários e e-mails autorizados no D1 | `ace_identidades` liga a conta à pessoa; `pes_emails` diz de quem é cada endereço; `ace_atribuicoes` é a lista de acesso | ACE-R03, ACE-R07 |
+| 3. Consulta a usuários e e-mails autorizados no D1 | `ace_identidades` liga a conta à pessoa; `pes_emails` diz de quem é cada endereço; `ace_admissoes` diz que conta Gmail a equipe admitiu (D-048, seção 2.2); `ace_atribuicoes` é a lista de acesso | ACE-R03, ACE-R07 |
 | 4. Perfis e permissões | `ace_perfis` por módulo e `ace_perfil_operacoes` | ACE-R03 |
 | 5. Autorização por módulo, recurso e operação | toda chamada é uma operação de `ace_operacoes`; o recurso é conferido pelo módulo (seção 4) | ACE-R05 |
 | 6. Revogação administrativa | `ACE.ATRIBUICAO.REVOGAR` e `ACE.IDENTIDADE.BLOQUEAR` encerram as sessões no mesmo batch; toda escrita confere a autorização de novo, dentro do próprio batch (seção 3.1) | ACE-R06, ACE-R09 |
@@ -33,29 +33,52 @@ sequenceDiagram
   W-->>N: cookie HttpOnly com o token aleatório
 ```
 
-1. **Token conferido no Worker.** Assinatura pelas chaves públicas do Google, emissor, público igual ao cliente OAuth da plataforma, validade, `email_verified` e domínio hospedado (`hd`) igual a um dos domínios institucionais configurados. Conta fora do domínio é recusada (ACE-R02) e gera evento `ACE.ACESSO.NEGAR`.
+1. **Token conferido no Worker.** Assinatura pelas chaves públicas do Google, emissor, público igual ao cliente OAuth da plataforma, validade e `email_verified`. Depois, e separada da conferência, a política de entrada (mandato 12): domínio hospedado (`hd`) igual a um dos domínios institucionais configurados (rota Workspace) ou, sem `hd`, conta `@gmail.com` admitida pela equipe (rota Gmail, D-048, seção 2.2). As demais são recusadas (ACE-R02).
 2. **A conta é o sujeito, não o e-mail.** `ace_identidades` é única por `(provedor, sujeito)`. Se a pessoa trocar de e-mail, a conta continua a mesma; o e-mail do último login fica em `email_login`.
 3. **Vinculação à pessoa** (ACE-R07). Automática só quando o e-mail verificado é exatamente um endereço de `pes_emails` (que é único por definição, DP-23). Senão a identidade fica PENDENTE, e a equipe vincula pela tela (`ACE.IDENTIDADE.VINCULAR`). Conta de setor é vinculada a uma unidade, não a uma pessoa (DP-02).
 4. **Sessão.** Token aleatório no cookie (HttpOnly, Secure, SameSite), e só o SHA-256 dele em `ace_sessoes.token_hash` (classe N4: o segredo nunca entra no banco). Expiração absoluta em `expira_em`; `ultimo_uso_em` é gravado no máximo a cada poucos minutos, para não gastar escrita a cada requisição. Os prazos (por exemplo, menor para a equipe do que para o aluno) ficam a decidir no pacote P3.
 5. **Sair.** `ACE.SESSAO.ENCERRAR` encerra a sessão; expiração, revogação e bloqueio também encerram, com o motivo registrado.
 
-Os dois portais (aluno e servidores) são publicados em endereços separados (D-012, D-014); cada um tem o seu cookie, e o mesmo modelo de sessão serve aos dois.
+Os dois portais (aluno e servidores) são publicados em endereços separados (D-012, D-014); cada um tem o seu cookie, e o mesmo modelo de sessão serve aos dois, nas duas rotas de entrada.
 
 ### 2.1 Como o P3 implementou (17/11/2026)
 
 | Item | Implementação | Onde |
 |---|---|---|
-| Conferência do token | RS256 pela WebCrypto do Worker, sem biblioteca; chaves públicas do Google em cache pelo `max-age` e buscadas de novo, no máximo uma vez por minuto, quando chega um `kid` desconhecido. Ordem: forma, assinatura, emissor, público (`GOOGLE_CLIENTES`), validade (margem de 60 s), `email_verified` e `hd` em `DOMINIOS_PERMITIDOS`, com o e-mail terminando no mesmo domínio | `worker/banco/google.mjs` |
-| Recusa da entrada | token assinado pelo Google e recusado (outro cliente, outro emissor, vencido, e-mail não verificado, outro domínio) vira uma linha em `ace_entradas_recusadas` (migration 0041), só com o motivo, o portal e o domínio; token forjado, malformado ou de chave desconhecida não chega ao banco. Conta existente e bloqueada é NEGADA com evento `ACE.ACESSO.NEGAR` | `api.mjs`, `modulos/ace.mjs` |
+| Conferência do token | RS256 pela WebCrypto do Worker, sem biblioteca; chaves públicas do Google em cache pelo `max-age` e buscadas de novo, no máximo uma vez por minuto, quando chega um `kid` desconhecido. Ordem: forma, assinatura, emissor, público (`GOOGLE_CLIENTES`), validade (margem de 60 s) e `email_verified` (`verificar`) | `worker/banco/google.mjs` |
+| Política de entrada (mandato 12) | separada da conferência (`politicaDeEntrada`, `rotaDeEntrada`): com `hd`, ele tem de estar em `DOMINIOS_PERMITIDOS` e o e-mail terminar no mesmo domínio (rota WORKSPACE); sem `hd`, só `@gmail.com`, e só com `CONTAS_GMAIL=ADMITIDAS` (rota GMAIL); o resto é `DOMINIO_NAO_PERMITIDO`. Configuração ambígua (valor desconhecido em `CONTAS_GMAIL`, `gmail.com` em `DOMINIOS_PERMITIDOS`) recusa todo login com `CONFIGURACAO_INVALIDA` | `worker/banco/google.mjs`, `api.mjs` |
+| Recusa da entrada | token assinado pelo Google e recusado (outro cliente, outro emissor, vencido, e-mail não verificado, outro domínio) vira uma linha em `ace_entradas_recusadas` (migration 0041), só com o motivo, o portal e o domínio; token forjado, malformado ou de chave desconhecida não chega ao banco. Conta existente e bloqueada é NEGADA com evento `ACE.ACESSO.NEGAR`. Gmail sem admissão e sem conta é NEGADO com `CONTA_NAO_ADMITIDA`, sem conta, sessão nem evento (não há ator), e fica em `ace_entradas_recusadas` como `DOMINIO_NAO_PERMITIDO` com o domínio vazio, porque a 0041 só aceita aqueles cinco motivos e não pode mudar | `api.mjs`, `modulos/ace.mjs` |
 | Identidade | `(provedor, sujeito)`; o e-mail do login é atualizado a cada entrada | `ACE.SESSAO.INICIAR` |
-| Vinculação (ACE-R07) | AUTOMATICA quando o e-mail verificado é de exatamente uma pessoa; senão PENDENTE, e o login seguinte tenta de novo; MANUAL pela equipe (`ACE.IDENTIDADE.VINCULAR`), à pessoa ou à unidade (conta de setor) | `modulos/ace.mjs` |
+| Vinculação (ACE-R07) | Workspace: AUTOMATICA quando o e-mail verificado é de exatamente uma pessoa; senão PENDENTE, e o login seguinte tenta de novo. Gmail: nunca pelo e-mail; MANUAL desde o primeiro acesso, à pessoa ou à unidade da admissão. MANUAL pela equipe (`ACE.IDENTIDADE.VINCULAR`), à pessoa ou à unidade (conta de setor). Só a conta MANUAL usa operações de PERFIL (seção 3) | `modulos/ace.mjs` |
 | Cookie | `__Host-gradip_sessao`, `Path=/`, `HttpOnly`, `Secure`, `SameSite=Strict`, `Max-Age` igual ao prazo; token de 32 bytes aleatórios em base64url; o banco guarda o SHA-256 | `worker/banco/sessao.mjs` |
 | Requisição forjada | origem em `ORIGENS` (que também diz o portal), cabeçalho `X-Gradip-Requisicao: 1` e corpo `application/json`; CORS só para as origens configuradas | `sessao.mjs` |
 | Portal | `ace_sessoes.portal` (0041); a sessão apresentada no outro portal é recusada (`PORTAL_DIVERGENTE`) | `api.mjs` |
-| Prazos | por ambiente: `SESSAO_EQUIPE_MINUTOS`, `SESSAO_ALUNO_MINUTOS`, `SESSAO_ULTIMO_USO_MINUTOS`, de 5 a 1440. Propostos: equipe 480 min, aluno 720 min, último uso a cada 5 min, sem prolongar a sessão (expiração absoluta). Aguardam a decisão do responsável | `wrangler.banco.jsonc` |
+| Prazos | por ambiente: `SESSAO_EQUIPE_MINUTOS`, `SESSAO_ALUNO_MINUTOS`, `SESSAO_ULTIMO_USO_MINUTOS`, de 5 a 1440. Equipe 480 min e aluno 720 min, absolutos, sem prolongar a sessão (D-046); o último uso a cada 5 min continua proposta. Valem igual para as duas rotas | `wrangler.banco.jsonc` |
 | Encerramento | saída (`SAIDA`), revogação e bloqueio (`REVOGACAO`, no mesmo batch) e a rotina de 5 em 5 minutos (`ACE.SESSOES.EXPIRAR`, motivo `EXPIRACAO`); a guarda já recusa a sessão vencida pelo instante, antes da rotina | `modulos/ace.mjs`, `rotinas.mjs` |
 
 O Cloudflare Access para o portal da equipe continua opcional e não foi implementado.
+
+### 2.2 Contas Gmail admitidas (mandato 12, D-048)
+
+A D-048 (decisão do responsável) permite contas Gmail pessoais nos portais, desde que admitidas pelo GRADIP. O resto desta seção é a implementação proposta pelo autor (mandato 12), para auditoria.
+
+- **Admissão antes da conta.** A equipe só conhece o e-mail. `ACE.ADMISSAO.CONCEDER` (PERFIL, Gestor de acessos) grava em `ace_admissoes` (migration 0046) o e-mail `@gmail.com`, em minúsculas e como o Google o devolve (pontos e `+` não são normalizados), e a pessoa ou a unidade a que a conta vai ficar vinculada. Uma admissão vigente por e-mail; não se admite e-mail que já tem conta (`CONTA_JA_EXISTE`): para ela, vale o ciclo da conta.
+- **Primeiro acesso fixa o sujeito.** No primeiro login válido sem `hd` com aquele e-mail, o batch do `ACE.SESSAO.INICIAR` confere de novo a admissão (livre e não revogada, no estado da transação), cria a conta já vinculada (MANUAL) à pessoa ou à unidade da admissão, grava nela o id da conta (`identidade_id`, `consumida_em`) e abre a sessão. Se a admissão foi revogada ou usada entre a checagem prévia e o batch, nada é gravado (`CONTA_NAO_ADMITIDA`).
+- **Depois, vale o sujeito.** A conta é `(GOOGLE, sub)`. Outro sujeito com o mesmo e-mail não usa a admissão já usada; o mesmo sujeito com outro e-mail continua na mesma conta, e uma admissão livre do outro e-mail não muda o vínculo dela. O e-mail em `pes_emails` nunca vincula uma conta Gmail, e incluir um Gmail nos contatos de uma pessoa privilegiada não faz entrar ninguém.
+- **Revogação.** `ACE.ADMISSAO.REVOGAR` grava a revogação com o motivo; se a conta já entrou, bloqueia a conta e encerra as sessões no mesmo batch (motivo `BLOQUEIO`), e a escrita seguinte dela é negada na guarda. Readmitir uma conta que já entrou é desbloqueá-la (`ACE.IDENTIDADE.BLOQUEAR` com `bloquear: false`). Uma admissão revogada não volta.
+- **Incorporação de cadastro (DP-26).** A admissão ainda não usada passa para o cadastro que fica, como os outros vínculos.
+- **Nada vem do projeto OAuth.** O Worker não sabe quem é dono do cliente OAuth, nem lê os usuários de teste do Google: o projeto em modo Externo e Teste só decide quem consegue obter um token, e o token sozinho não abre o portal. Quem não tem admissão nem conta Workspace permitida é recusado.
+
+**Estados de uma conta Gmail.**
+
+| Estado | Onde se vê | Entra? | O que pode |
+|---|---|---|---|
+| desconhecido | nenhuma admissão vigente para o e-mail e nenhuma conta do sujeito | não (`CONTA_NAO_ADMITIDA`, sem conta) | nada |
+| pendente | `ace_admissoes` vigente com `identidade_id` NULL | sim, no primeiro login, que muda o estado | — |
+| admitido e vinculado | conta com `vinculacao = 'MANUAL'`, apontada por `ace_admissoes.identidade_id` | sim | as operações da própria conta (CONTA_INSTITUCIONAL) e as de PERFIL atribuídas à pessoa; conta de setor só lê (DP-02) |
+| bloqueado | `ace_identidades.bloqueada_em` (bloqueio ou admissão revogada) | não (`CONTA_BLOQUEADA`, com evento) | nada; a sessão aberta é encerrada |
+
+Os estados da conta Workspace continuam os da seção 2.1: PENDENTE, AUTOMATICA (pelo e-mail institucional), MANUAL (pela equipe) e bloqueada.
 
 ## 3. Autorizar cada operação
 
@@ -64,11 +87,13 @@ Toda chamada da API declara a sua operação. Antes de tudo, o Worker confere qu
 | `exige` | Quantas operações | Quem passa | Exemplo |
 |---|---|---|---|
 | PUBLICO | 2 | qualquer um, sem sessão; só leitura ou acesso | `GH.GRADE.CONSULTAR` (grade pública), `ACE.SESSAO.INICIAR` |
-| CONTA_INSTITUCIONAL | 16 | qualquer sessão válida, inclusive de conta ainda sem pessoa vinculada; a operação só alcança os dados da própria conta ou pessoa | `COL.PEDIDO.ENVIAR`, `SOL.PROPRIAS.CONSULTAR`, `PES.PROPRIO.CONSULTAR` |
-| PERFIL | 100 | pessoa com atribuição vigente cujo perfil inclui a operação | `TRT.PEDIDO.CONCLUIR`, `PES.PESSOA.BUSCAR` |
+| CONTA_INSTITUCIONAL | 16 | qualquer sessão válida de conta admitida por uma das rotas (Workspace permitido ou Gmail admitido, seção 2.2), inclusive de conta ainda sem pessoa vinculada; a operação só alcança os dados da própria conta ou pessoa. O nome do código ficou (não se renomeia catálogo por terminologia): "institucional" quer dizer admitida pela instituição, não do domínio dela | `COL.PEDIDO.ENVIAR`, `SOL.PROPRIAS.CONSULTAR`, `PES.PROPRIO.CONSULTAR` |
+| PERFIL | 100 | conta com vínculo confirmado pela equipe (MANUAL) e pessoa com atribuição vigente cujo perfil inclui a operação | `TRT.PEDIDO.CONCLUIR`, `PES.PESSOA.BUSCAR` |
 | SISTEMA | 8 | só rotinas agendadas do Worker e o adaptador autenticado | `INT.TAREFA.RESERVAR`, `AUD.SELO.GERAR` |
 
-Contagens da proposta conferidas em 15/11/2026: 126 operações (125 ativas) em 17 módulos, 30 perfis, 131 permissões de perfil.
+Contagens da proposta conferidas em 15/11/2026: 126 operações (125 ativas) em 17 módulos, 30 perfis, 131 permissões de perfil. A 0046 acrescenta duas operações de PERFIL (`ACE.ADMISSAO.CONCEDER`, `ACE.ADMISSAO.REVOGAR`) ao Gestor de acessos.
+
+**Vínculo confirmado (mandato 12, recomendação do autor).** Toda operação de PERFIL exige, na checagem prévia e na guarda, conta com `vinculacao = 'MANUAL'` (`VINCULO_NAO_CONFIRMADO`). A conta vinculada sozinha pelo e-mail (AUTOMATICA, ACE-R07) continua com as operações da própria conta, mas não usa as atribuições da pessoa até a equipe confirmar o vínculo. Assim, incluir um e-mail nos contatos de uma pessoa (`PES.EMAIL.SALVAR`, outro perfil) não dá a ninguém os perfis dela. As contas atuais da homologação já são MANUAL.
 
 A checagem prévia de PERFIL é uma consulta, coberta pelo índice `ace_atribuicoes_vigente_pessoa`. Ela responde logo e acha a atribuição que a escrita vai usar, mas não autoriza a escrita: numa operação de alteração, as mesmas condições são conferidas de novo dentro do batch que grava (seção 3.1). Na consulta abaixo, `:agora` é a hora do Worker, lida uma vez por requisição; a guarda da escrita compara as mesmas datas com o instante da decisão, lido do relógio do banco.
 
@@ -99,7 +124,7 @@ A checagem prévia acontece antes do batch e pode ficar velha: entre ela e o bat
 
 | `exige` | Na transação que grava | Recurso e titularidade |
 |---|---|---|
-| PERFIL | conta não bloqueada; atribuição da pessoa (ou unidade) dona da conta, não revogada e vigente no instante da decisão; perfil ativo que inclui a operação; operação ativa; sessão da conta aberta e não expirada no instante da decisão | o escopo do contrato do módulo, quando a operação tem (seção 4); na grade, `gh_escopos_edicao` para a SECRETARIA, e qualquer aba para o ADMINISTRADOR (GH-R07) |
+| PERFIL | conta não bloqueada; vínculo da conta confirmado (MANUAL); atribuição da pessoa (ou unidade) dona da conta, não revogada e vigente no instante da decisão; perfil ativo que inclui a operação; operação ativa; sessão da conta aberta e não expirada no instante da decisão | o escopo do contrato do módulo, quando a operação tem (seção 4); na grade, `gh_escopos_edicao` para a SECRETARIA, e qualquer aba para o ADMINISTRADOR (GH-R07) |
 | CONTA_INSTITUCIONAL | conta não bloqueada; operação ativa; sessão da conta aberta e não expirada no instante da decisão | criação: o registro nasce com `identidade_id = $conta`; alteração do próprio registro: o registro é da conta (`sol_solicitacoes.identidade_id = $conta`), como na correção da colação |
 | SISTEMA, adaptador | cliente ativo (`int_clientes.ativo = 1`) e com o tipo da tarefa em `int_cliente_tipos`; operação ativa | só a tarefa reservada por ele, na versão da reserva, com o instante da decisão antes de `reservada_ate` ([INTEGRACOES_GOOGLE.md](INTEGRACOES_GOOGLE.md), seção 3) |
 | SISTEMA, rotina agendada ou reação | operação ativa; na reação, a execução que a provocou existe (`causa_execucao_id`) | a pré-condição da própria rotina |
@@ -144,13 +169,14 @@ Algumas operações dependem de qual registro está em jogo, não só do perfil.
 - `ACE.ATRIBUICAO.REVOGAR` grava `revogada_em`, quem revogou e o motivo, e encerra as sessões da pessoa no mesmo batch (ACE-R06). A atribuição revogada não é apagada: é a prova de quem podia fazer o quê em cada data.
 - `fim_em` permite atribuição com prazo (um estagiário, uma comissão); vencida, deixa de valer sem nenhuma operação.
 - `ACE.IDENTIDADE.BLOQUEAR` bloqueia a conta na plataforma (não no Google) e encerra as sessões.
+- `ACE.ADMISSAO.REVOGAR` (mandato 12) revoga a admissão de um Gmail; se a conta já entrou, bloqueia a conta e encerra as sessões no mesmo batch, com a trilha da revogação e do bloqueio. Revogada entre a preparação e a escrita de outra operação daquela conta, a escrita é negada na guarda (`CONTA_BLOQUEADA`).
 - **Efeito nas escritas** (ACE-R09). A guarda de cada escrita lê a atribuição, a conta e a sessão no estado da transação. Depois de confirmada a revogação, nenhuma escrita com aquela atribuição passa, mesmo com a sessão aberta e a versão esperada (C12b, C12c), e a repetição de uma execução anterior não devolve o resultado registrado (C12e). Atribuição vencida, sessão encerrada ou expirada, conta bloqueada e perfil sem a operação têm o mesmo efeito (C12f a C12i), inclusive quando o prazo vence entre a checagem prévia e a escrita (C13a a C13c).
 - Um perfil vigente por pessoa e módulo (índice único parcial, ACE-R04). Trocar de perfil é revogar um e conceder outro; o cenário C5c mostra que a atribuição antiga continua registrada.
 
 ## 6. Contas sem pessoa e contas de setor
 
 - **Conta ainda sem pessoa** (identidade PENDENTE) pode usar as operações CONTA_INSTITUCIONAL. É o que permite ao aluno sem cadastro confirmado protocolar no prazo (SOL-R02): o pedido entra com identificação pendente e guarda a identidade que o enviou.
-- **Conta de setor** é uma conta institucional de um setor, não de uma pessoa (linhas TIPO = SETOR da planilha SERVIDORES do legado). O modelo a vincula a `ins_unidades`. Pela DP-02 (D-045), ela só lê, no escopo da unidade, e alterações exigem conta pessoal (seção 3.1).
+- **Conta de setor** é uma conta institucional de um setor, não de uma pessoa (linhas TIPO = SETOR da planilha SERVIDORES do legado). O modelo a vincula a `ins_unidades`. Pela DP-02 (D-045), ela só lê, no escopo da unidade, e alterações exigem conta pessoal (seção 3.1). Uma conta Gmail admitida para uma unidade é conta de setor do mesmo jeito: só lê.
 
 ## 7. Migração das listas de acesso do legado
 

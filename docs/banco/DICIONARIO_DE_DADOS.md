@@ -31,8 +31,9 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [43_aud.sql](ddl/proposta/43_aud.sql) | 0043_aud_expurgo_da_navegacao.sql | 0 | 0 | 0 |
 | [44_doc.sql](ddl/proposta/44_doc.sql) | 0044_doc_bilhetes_de_envio.sql | 1 | 0 | 0 |
 | [45_doc.sql](ddl/proposta/45_doc.sql) | 0045_doc_transferencia_do_bilhete.sql | 0 | 0 | 0 |
+| [46_ace.sql](ddl/proposta/46_ace.sql) | 0046_ace_admissoes_gmail.sql | 1 | 0 | 0 |
 
-Total: 105 tabelas, 200 índices criados explicitamente, 2 visões e 8 gatilhos.
+Total: 106 tabelas, 206 índices criados explicitamente, 2 visões e 8 gatilhos.
 
 ## Dependências entre módulos
 
@@ -40,8 +41,8 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 
 | De | Para | Chaves estrangeiras |
 |---|---|---|
-| ace (NUCLEO) | ins (NUCLEO) | ace_atribuicoes (unidade_id) → ins_unidades; ace_identidades (unidade_id) → ins_unidades |
-| ace (NUCLEO) | pes (NUCLEO) | ace_atribuicoes (revogada_por_pessoa_id) → pes_pessoas; ace_atribuicoes (concedida_por_pessoa_id) → pes_pessoas; ace_atribuicoes (pessoa_id) → pes_pessoas; ace_identidades (pessoa_id) → pes_pessoas |
+| ace (NUCLEO) | ins (NUCLEO) | ace_admissoes (unidade_id) → ins_unidades; ace_atribuicoes (unidade_id) → ins_unidades; ace_identidades (unidade_id) → ins_unidades |
+| ace (NUCLEO) | pes (NUCLEO) | ace_admissoes (revogada_por_pessoa_id) → pes_pessoas; ace_admissoes (admitida_por_pessoa_id) → pes_pessoas; ace_admissoes (pessoa_id) → pes_pessoas; ace_atribuicoes (revogada_por_pessoa_id) → pes_pessoas; ace_atribuicoes (concedida_por_pessoa_id) → pes_pessoas; ace_atribuicoes (pessoa_id) → pes_pessoas; ace_identidades (pessoa_id) → pes_pessoas |
 | ace (NUCLEO) | sis (TRANSVERSAL) | ace_operacoes (modulo_codigo) → sis_modulos; ace_perfis (modulo_codigo) → sis_modulos |
 | aud (TRANSVERSAL) | ace (NUCLEO) | aud_eventos (sessao_id) → ace_sessoes; aud_eventos (ator_identidade_id) → ace_identidades; aud_eventos (operacao_codigo) → ace_operacoes; aud_navegacao (sessao_id) → ace_sessoes |
 | aud (TRANSVERSAL) | int (TRANSVERSAL) | aud_ancoras (tarefa_id) → int_tarefas |
@@ -264,7 +265,7 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 | Atualização | Operação INS.UNIDADE.SALVAR, auditada. Mudança de sigla é alteração da mesma linha (o id não muda). |
 | Exclusão | Nunca; encerramento por encerrada_em. |
 | Migration | 0002_ins_estrutura_institucional.sql (proposta) |
-| Referenciada por | ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (unidade_atendida_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), gh_grupos (departamento_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
+| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (unidade_atendida_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), gh_grupos (departamento_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -610,7 +611,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (concluida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_emails (pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (concluida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_emails (pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -817,7 +818,7 @@ Futura migration: `0004_ace_identidade_e_permissoes.sql`. Linhas de referência 
 | Atualização | Criada no primeiro login (ACE.SESSAO.INICIAR); vínculo manual e bloqueio pelas operações ACE.IDENTIDADE.VINCULAR e ACE.IDENTIDADE.BLOQUEAR. |
 | Exclusão | Não. |
 | Migration | 0004_ace_identidade_e_permissoes.sql (proposta) |
-| Referenciada por | ace_sessoes (identidade_id), aud_eventos (ator_identidade_id), col_versoes (identidade_id), sol_solicitacoes (identidade_id) |
+| Referenciada por | ace_admissoes (identidade_id), ace_sessoes (identidade_id), aud_eventos (ator_identidade_id), col_versoes (identidade_id), sol_solicitacoes (identidade_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -5375,3 +5376,70 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-08, DP-11.
 ## 45_doc.sql
 
 Futura migration: `0045_doc_transferencia_do_bilhete.sql`. Linhas de referência semeadas: ace_operacoes (1).
+
+## 46_ace.sql
+
+Futura migration: `0046_ace_admissoes_gmail.sql`. Linhas de referência semeadas: ace_operacoes (2), ace_perfil_operacoes (2).
+
+### ace_admissoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Acesso |
+| Módulo | ace |
+| Finalidade | Admissão de uma conta Gmail pessoal pela equipe (D-048): o e-mail verificado que pode entrar e a pessoa ou a unidade a que a conta fica vinculada. Até o primeiro acesso, a admissão não tem conta; no primeiro login válido, o Worker grava a conta criada (identidade_id), que fixa o sujeito Google. Uma admissão serve a uma conta só e não é reaproveitada. |
+| Classe | N2 |
+| Retenção | A VALIDAR INSTITUCIONALMENTE (DP-11). Admissão usada fica, porque explica de onde veio o vínculo da conta. |
+| Origem | Novo (mandato 12). No legado não há conta fora do domínio institucional. |
+| Consumidores | Worker (login pela rota do Gmail, guarda do ACE.SESSAO.INICIAR), Gestor de acessos. |
+| Atualização | Inserção por ACE.ADMISSAO.CONCEDER; identidade_id e consumida_em no primeiro acesso (ACE.SESSAO.INICIAR); revogada_em por ACE.ADMISSAO.REVOGAR, que também bloqueia a conta, se já existir; pessoa_id na incorporação do cadastro (DP-26), só enquanto não usada. |
+| Exclusão | Não. |
+| Migration | 0046_ace_admissoes_gmail.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | Identificador (UUID). |
+| `email` | TEXT | não |  |  | N2 | E-mail @gmail.com admitido, como o Google o devolve no token (minúsculas; pontos e "+" não são normalizados). |
+| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa a que a conta fica vinculada. |
+| `unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N1 | Unidade, para conta de setor (DP-02: só lê). |
+| `admitida_em` | TEXT | não |  |  | N1 | Admissão (UTC), pelo relógio do banco. |
+| `admitida_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem admitiu; NULL só na admissão inicial pelo procedimento de manutenção (GOVERNANCA.md, seção 6). |
+| `identidade_id` | TEXT | sim |  | FK → ace_identidades.id | N1 | Conta criada no primeiro acesso; fixa o sujeito Google. NULL até lá. |
+| `consumida_em` | TEXT | sim |  |  | N1 | Primeiro acesso (UTC). |
+| `revogada_em` | TEXT | sim |  |  | N1 | Revogação (UTC); revogada, não admite mais ninguém. |
+| `revogada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem revogou. |
+| `motivo_revogacao` | TEXT | sim |  |  | N1 | Motivo da revogação. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `email`: `length(email) BETWEEN 11 AND 74 AND email = lower(email) AND email = trim(email) AND email GLOB '?*@gmail.com' AND email NOT GLOB '*@*@*' AND email NOT GLOB '*[ ]*'`
+- `admitida_em`: `admitida_em GLOB '????-??-??T??:??:??.???Z'`
+- `consumida_em`: `consumida_em IS NULL OR consumida_em GLOB '????-??-??T??:??:??.???Z'`
+- `revogada_em`: `revogada_em IS NULL OR revogada_em GLOB '????-??-??T??:??:??.???Z'`
+- `motivo_revogacao`: `motivo_revogacao IS NULL OR length(motivo_revogacao) <= 300`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK ((pessoa_id IS NULL) <> (unidade_id IS NULL))`
+- tabela: `CHECK ((identidade_id IS NULL) = (consumida_em IS NULL))`
+- tabela: `CHECK ((revogada_em IS NULL) = (motivo_revogacao IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (revogada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (identidade_id) | ace_identidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (admitida_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ace_admissoes_email_vigente` | sim | email | revogada_em IS NULL | Uma admissão vigente por e-mail. |
+| `ace_admissoes_identidade` | sim | identidade_id | identidade_id IS NOT NULL | Uma conta por admissão e uma admissão por conta. |
+| `ace_admissoes_pessoa` | não | pessoa_id | pessoa_id IS NOT NULL | Chave estrangeira; incorporação do cadastro (DP-26). |
+| `ace_admissoes_unidade` | não | unidade_id | unidade_id IS NOT NULL | Chave estrangeira. |
+| `ace_admissoes_admitida_por` | não | admitida_por_pessoa_id | admitida_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `ace_admissoes_revogada_por` | não | revogada_por_pessoa_id | revogada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: —. Decisões pendentes e lacunas citadas: DP-02, DP-11, DP-26.

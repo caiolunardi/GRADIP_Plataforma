@@ -1,5 +1,6 @@
 // Módulo ace (Acesso). Login, sessões, vínculo da conta, concessão e
-// revogação de perfis e bloqueio de conta. Pacote P3 (D-045, mandato 09):
+// revogação de perfis, bloqueio de conta e (mandato 12, D-048) admissão das
+// contas Gmail. Pacote P3 (D-045, mandato 09):
 // ACE.SESSAO.INICIAR depois de o Worker conferir o token do Google (D-013),
 // com a conta resolvida por provedor e sujeito e vinculada sozinha só quando
 // o e-mail verificado é de exatamente uma pessoa (ACE-R07); a sessão guarda só
@@ -28,7 +29,12 @@ const CONTA_DO_SUJEITO = "(SELECT id FROM ace_identidades WHERE provedor = 'GOOG
 // ACE-R07: o endereço é de uma pessoa só (pes_emails, DP-23); a pessoa
 // incorporada não recebe conta nova.
 const PESSOA_DO_EMAIL = '(SELECT e.pessoa_id FROM pes_emails AS e JOIN pes_pessoas AS p ON p.id = e.pessoa_id AND p.incorporada_por_id IS NULL WHERE e.endereco = $email)';
+// Mandato 12 (D-048): a admissão vigente e ainda não usada do e-mail do
+// token, na rota do Gmail. O Gmail não vincula pelo e-mail de contato.
+const ADMISSAO_LIVRE = '(SELECT id FROM ace_admissoes WHERE email = $email AND identidade_id IS NULL AND revogada_em IS NULL)';
+const DA_ADMISSAO = (col) => `(SELECT ${col} FROM ace_admissoes WHERE id = ${ADMISSAO_LIVRE})`;
 const PORTAIS = new Set(['ALUNO', 'EQUIPE']);
+const EMAIL_GMAIL = /^[^\s@]{1,64}@gmail\.com$/;
 const HASH = /^[0-9a-f]{64}$/;
 
 export const operacoes = [
@@ -46,26 +52,41 @@ export const operacoes = [
       if (!Number.isInteger(d.minutos) || d.minutos < 5 || d.minutos > 1440) return { motivo: 'CAMPO_INVALIDO', campo: 'minutos' };
       return null;
     },
+    // Rota WORKSPACE: a conta nova vincula sozinha pelo e-mail de contato
+    // (ACE-R07, AUTOMATICA), que só dá as operações da própria pessoa; perfil
+    // exige vínculo MANUAL (unidade.mjs, VINCULO_CONFIRMADO). Rota GMAIL
+    // (mandato 12): a guarda exige a admissão; a conta nova nasce com o
+    // vínculo dela (MANUAL) e a admissão recebe a conta no mesmo batch, o que
+    // fixa o sujeito: outra conta não a usa mais.
     montar: ({ dados, identidade }) => ({
-      params: { sujeito: identidade.sujeito, email: identidade.email, dominio: identidade.dominio ?? null, portal: dados.portal, token_hash: dados.token_hash, minutos: dados.minutos, conta_nova: dados.conta, nova: identidade.conta ? 0 : 1 },
+      params: { sujeito: identidade.sujeito, email: identidade.email, dominio: identidade.dominio ?? null, rota: identidade.rota, portal: dados.portal, token_hash: dados.token_hash, minutos: dados.minutos, conta_nova: dados.conta, nova: identidade.conta ? 0 : 1 },
       ator: CONTA_DO_SUJEITO,
       sessao: '(SELECT id FROM ace_sessoes WHERE id = $entidade)',
       // A conta e a sessão vêm antes do evento, que cita as duas.
       antesDoEvento: [
-        `INSERT INTO ace_identidades (id, provedor, sujeito, email_login, dominio_hospedado, pessoa_id, vinculacao, primeiro_acesso_em, ultimo_acesso_em)
-      SELECT $conta_nova, 'GOOGLE', $sujeito, $email, $dominio, ${PESSOA_DO_EMAIL}, CASE WHEN ${PESSOA_DO_EMAIL} IS NULL THEN 'PENDENTE' ELSE 'AUTOMATICA' END, ${INSTANTE}, ${INSTANTE}
+        `INSERT INTO ace_identidades (id, provedor, sujeito, email_login, dominio_hospedado, pessoa_id, unidade_id, vinculacao, primeiro_acesso_em, ultimo_acesso_em)
+      SELECT $conta_nova, 'GOOGLE', $sujeito, $email, $dominio,
+        CASE WHEN $rota = 'GMAIL' THEN ${DA_ADMISSAO('pessoa_id')} ELSE ${PESSOA_DO_EMAIL} END,
+        CASE WHEN $rota = 'GMAIL' THEN ${DA_ADMISSAO('unidade_id')} END,
+        CASE WHEN $rota = 'GMAIL' THEN 'MANUAL' WHEN ${PESSOA_DO_EMAIL} IS NULL THEN 'PENDENTE' ELSE 'AUTOMATICA' END, ${INSTANTE}, ${INSTANTE}
       WHERE ${MARCA} AND NOT EXISTS (SELECT 1 FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito)`,
+        `UPDATE ace_admissoes SET identidade_id = ${CONTA_DO_SUJEITO}, consumida_em = ${INSTANTE}, versao = versao + 1
+      WHERE $rota = 'GMAIL' AND id = ${ADMISSAO_LIVRE}
+        AND NOT EXISTS (SELECT 1 FROM ace_admissoes WHERE identidade_id = ${CONTA_DO_SUJEITO}) AND ${MARCA}`,
         `INSERT INTO ace_sessoes (id, identidade_id, token_hash, criada_em, expira_em, ultimo_uso_em, portal)
       SELECT $entidade, ${CONTA_DO_SUJEITO}, $token_hash, ${INSTANTE}, strftime('%Y-%m-%dT%H:%M:%fZ', ${INSTANTE}, '+' || $minutos || ' minutes'), ${INSTANTE}, $portal WHERE ${MARCA}`,
       ],
       escritas: [
         alteracao({ tabela: 'ace_identidades', registro: '$conta_nova', campo: 'vinculacao', operacao: 'INCLUSAO', novo: 'vinculacao', de: 'ace_identidades', condicao: 'id = $conta_nova AND $nova = 1' }),
         alteracao({ tabela: 'ace_identidades', registro: '$conta_nova', campo: 'pessoa_id', operacao: 'INCLUSAO', novo: 'pessoa_id', de: 'ace_identidades', condicao: 'id = $conta_nova AND $nova = 1 AND pessoa_id IS NOT NULL' }),
-        // Conta que já existia e continua pendente: vincula sozinha se agora o e-mail é de uma pessoa.
-        alteracao({ tabela: 'ace_identidades', registro: 'id', campo: 'pessoa_id', novo: PESSOA_DO_EMAIL, de: 'ace_identidades', condicao: `provedor = 'GOOGLE' AND sujeito = $sujeito AND $nova = 0 AND vinculacao = 'PENDENTE' AND ${PESSOA_DO_EMAIL} IS NOT NULL` }),
+        alteracao({ tabela: 'ace_identidades', registro: '$conta_nova', campo: 'unidade_id', operacao: 'INCLUSAO', novo: 'unidade_id', de: 'ace_identidades', condicao: 'id = $conta_nova AND $nova = 1 AND unidade_id IS NOT NULL' }),
+        // Gmail: a admissão usada neste batch recebe a conta.
+        alteracao({ tabela: 'ace_admissoes', registro: 'id', campo: 'identidade_id', novo: 'identidade_id', de: 'ace_admissoes', condicao: `$rota = 'GMAIL' AND identidade_id = ${CONTA_DO_SUJEITO} AND consumida_em = ${INSTANTE}` }),
+        // Conta Workspace que já existia e continua pendente: vincula sozinha se agora o e-mail é de uma pessoa.
+        alteracao({ tabela: 'ace_identidades', registro: 'id', campo: 'pessoa_id', novo: PESSOA_DO_EMAIL, de: 'ace_identidades', condicao: `provedor = 'GOOGLE' AND sujeito = $sujeito AND $nova = 0 AND $rota = 'WORKSPACE' AND vinculacao = 'PENDENTE' AND ${PESSOA_DO_EMAIL} IS NOT NULL` }),
         alteracao({ tabela: 'ace_identidades', registro: 'id', campo: 'email_login', de: 'ace_identidades', condicao: "provedor = 'GOOGLE' AND sujeito = $sujeito AND $nova = 0 AND email_login <> $email" }),
-        `UPDATE ace_identidades SET pessoa_id = CASE WHEN vinculacao = 'PENDENTE' THEN ${PESSOA_DO_EMAIL} ELSE pessoa_id END,
-        vinculacao = CASE WHEN vinculacao = 'PENDENTE' AND ${PESSOA_DO_EMAIL} IS NOT NULL THEN 'AUTOMATICA' ELSE vinculacao END,
+        `UPDATE ace_identidades SET pessoa_id = CASE WHEN vinculacao = 'PENDENTE' AND $rota = 'WORKSPACE' THEN ${PESSOA_DO_EMAIL} ELSE pessoa_id END,
+        vinculacao = CASE WHEN vinculacao = 'PENDENTE' AND $rota = 'WORKSPACE' AND ${PESSOA_DO_EMAIL} IS NOT NULL THEN 'AUTOMATICA' ELSE vinculacao END,
         email_login = $email, dominio_hospedado = $dominio, ultimo_acesso_em = ${INSTANTE}, versao = versao + 1
       WHERE provedor = 'GOOGLE' AND sujeito = $sujeito AND $nova = 0 AND ${MARCA}`,
       ],
@@ -182,6 +203,65 @@ export const operacoes = [
       ],
     }),
   },
+  {
+    // Mandato 12 (D-048): admissão de uma conta @gmail.com. A equipe informa
+    // o e-mail verificado (o sujeito ainda é desconhecido) e o vínculo que a
+    // conta terá no primeiro acesso. Nada de privilégio sai daqui: perfis
+    // continuam por ACE.ATRIBUICAO.CONCEDER, e a conta de setor só lê (DP-02).
+    codigo: 'ACE.ADMISSAO.CONCEDER', natureza: 'ALTERACAO', exige: 'PERFIL', entidade: 'ace_admissoes', uuids: ['id', 'pessoa_id', 'unidade_id'], entidadeId: (d) => d.id,
+    validar(d) {
+      if (typeof d.email !== 'string' || d.email !== d.email.trim().toLowerCase() || !EMAIL_GMAIL.test(d.email)) return { motivo: 'CAMPO_INVALIDO', campo: 'email' };
+      if ((d.pessoa_id ? 1 : 0) + (d.unidade_id ? 1 : 0) !== 1) return { motivo: 'CAMPO_INVALIDO', campo: 'pessoa_id' };
+      return null;
+    },
+    montar: ({ dados }) => ({
+      params: { email: dados.email, pessoa: dados.pessoa_id ?? null, unidade: dados.unidade_id ?? null },
+      precondicao: [
+        ['admissao_nova', 'ADMISSAO_EXISTENTE', 'NOT EXISTS (SELECT 1 FROM ace_admissoes WHERE id = $entidade)'],
+        ['destino_existe', 'DESTINO_INEXISTENTE', '(($pessoa IS NOT NULL AND EXISTS (SELECT 1 FROM pes_pessoas WHERE id = $pessoa AND incorporada_por_id IS NULL)) OR ($unidade IS NOT NULL AND EXISTS (SELECT 1 FROM ins_unidades WHERE id = $unidade)))'],
+        ['sem_admissao_vigente', 'ADMISSAO_VIGENTE_EXISTENTE', 'NOT EXISTS (SELECT 1 FROM ace_admissoes WHERE email = $email AND revogada_em IS NULL)'],
+        // A conta que já entrou com esse e-mail segue pelo bloqueio e pelo vínculo.
+        ['sem_conta_do_email', 'CONTA_JA_EXISTE', 'NOT EXISTS (SELECT 1 FROM ace_identidades WHERE email_login = $email)'],
+      ],
+      escritas: [
+        `INSERT INTO ace_admissoes (id, email, pessoa_id, unidade_id, admitida_em, admitida_por_pessoa_id)
+      SELECT $entidade, $email, $pessoa, $unidade, ${INSTANTE}, ${ATOR} WHERE ${MARCA}`,
+        alteracao({ tabela: 'ace_admissoes', registro: '$entidade', campo: 'email', operacao: 'INCLUSAO', novo: '$email' }),
+        alteracao({ tabela: 'ace_admissoes', registro: '$entidade', campo: 'pessoa_id', operacao: 'INCLUSAO', novo: '$pessoa', condicao: '$pessoa IS NOT NULL' }),
+        alteracao({ tabela: 'ace_admissoes', registro: '$entidade', campo: 'unidade_id', operacao: 'INCLUSAO', novo: '$unidade', condicao: '$unidade IS NOT NULL' }),
+      ],
+    }),
+    resultado: async (db, id) => (await todas(db, 'SELECT id, pessoa_id, unidade_id, identidade_id, revogada_em, versao FROM ace_admissoes WHERE id = $id', { id })).linhas[0] ?? null,
+  },
+  {
+    // Revoga a admissão. Ainda sem uso, ninguém mais entra por ela; já usada,
+    // a conta é bloqueada e as sessões dela se encerram no mesmo batch, pelo
+    // bloqueio que já existe (ACE-R06): a guarda de toda operação passa a
+    // recusar CONTA_BLOQUEADA, inclusive a que estava entre a checagem prévia
+    // e o batch. Readmitir uma conta que já entrou é desbloqueá-la
+    // (ACE.IDENTIDADE.BLOQUEAR).
+    codigo: 'ACE.ADMISSAO.REVOGAR', natureza: 'ALTERACAO', exige: 'PERFIL', entidade: 'ace_admissoes', uuids: ['id'], entidadeId: (d) => d.id,
+    validar(d) {
+      if (!Number.isInteger(d.versao)) return { motivo: 'CAMPO_INVALIDO', campo: 'versao' };
+      if (!MOTIVO(d.motivo)) return { motivo: 'CAMPO_INVALIDO', campo: 'motivo' };
+      return null;
+    },
+    montar: ({ dados }) => ({
+      params: { versao: dados.versao, motivo_texto: dados.motivo },
+      precondicao: [['vigente_na_versao', 'VERSAO_SUPERADA', 'EXISTS (SELECT 1 FROM ace_admissoes WHERE id = $entidade AND versao = $versao AND revogada_em IS NULL)']],
+      escritas: [
+        alteracao({ tabela: 'ace_admissoes', registro: '$entidade', campo: 'revogada_em', novo: INSTANTE }),
+        // Texto livre (DP-21): a marca da mudança, sem o texto.
+        alteracao({ tabela: 'ace_admissoes', registro: '$entidade', campo: 'motivo_revogacao', novo: '$motivo_texto' }),
+        alteracao({ tabela: 'ace_identidades', registro: 'i.id', campo: 'bloqueada_em', novo: INSTANTE, de: 'ace_identidades AS i JOIN ace_admissoes AS a ON a.identidade_id = i.id', condicao: 'a.id = $entidade AND i.bloqueada_em IS NULL' }),
+        `UPDATE ace_identidades SET bloqueada_em = ${INSTANTE}, bloqueio_motivo = 'Admissão revogada.', versao = versao + 1
+      WHERE id = (SELECT identidade_id FROM ace_admissoes WHERE id = $entidade) AND bloqueada_em IS NULL AND ${MARCA}`,
+        encerrarSessoes('SELECT identidade_id FROM ace_admissoes WHERE id = $entidade AND identidade_id IS NOT NULL', 'BLOQUEIO'),
+        `UPDATE ace_admissoes SET revogada_em = ${INSTANTE}, revogada_por_pessoa_id = ${ATOR}, motivo_revogacao = $motivo_texto, versao = versao + 1 WHERE id = $entidade AND ${MARCA}`,
+      ],
+    }),
+    resultado: async (db, id) => (await todas(db, 'SELECT id, identidade_id, revogada_em, versao FROM ace_admissoes WHERE id = $id', { id })).linhas[0] ?? null,
+  },
 ];
 
 // DP-26: reação do ace à incorporação (pes.PESSOA_INCORPORADA). $entidade é
@@ -195,6 +275,10 @@ export const reacoes = [
       `UPDATE ace_identidades SET pessoa_id = $fica, versao = versao + 1 WHERE pessoa_id = $entidade AND ${MARCA}`,
       alteracao({ tabela: 'ace_atribuicoes', registro: 'id', campo: 'pessoa_id', anterior: 'pessoa_id', novo: '$fica', de: 'ace_atribuicoes', condicao: 'pessoa_id = $entidade AND revogada_em IS NULL' }),
       `UPDATE ace_atribuicoes SET pessoa_id = $fica, versao = versao + 1 WHERE pessoa_id = $entidade AND revogada_em IS NULL AND ${MARCA}`,
+      // Mandato 12: a admissão ainda não usada passa ao cadastro que fica; a
+      // usada já está na conta, que a instrução acima moveu.
+      alteracao({ tabela: 'ace_admissoes', registro: 'id', campo: 'pessoa_id', anterior: 'pessoa_id', novo: '$fica', de: 'ace_admissoes', condicao: 'pessoa_id = $entidade AND identidade_id IS NULL AND revogada_em IS NULL' }),
+      `UPDATE ace_admissoes SET pessoa_id = $fica, versao = versao + 1 WHERE pessoa_id = $entidade AND identidade_id IS NULL AND revogada_em IS NULL AND ${MARCA}`,
     ],
   },
 ];

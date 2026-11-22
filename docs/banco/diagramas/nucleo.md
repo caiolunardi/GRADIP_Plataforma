@@ -6,6 +6,14 @@ Módulos: `ins`, `pes`, `ace`. Entidades com atributos são do grupo; as demais 
 
 ```mermaid
 erDiagram
+  ace_admissoes {
+    TEXT id PK
+    TEXT pessoa_id FK
+    TEXT unidade_id FK
+    TEXT admitida_por_pessoa_id FK
+    TEXT identidade_id FK
+    TEXT revogada_por_pessoa_id FK
+  }
   ace_atribuicoes {
     TEXT id PK
     TEXT pessoa_id FK
@@ -97,6 +105,11 @@ erDiagram
     TEXT vinculo_id PK, FK
     TEXT curso_id FK
   }
+  pes_pessoas |o--o{ ace_admissoes : "revogada_por_pessoa_id"
+  ace_identidades |o--o{ ace_admissoes : "identidade_id"
+  pes_pessoas |o--o{ ace_admissoes : "admitida_por_pessoa_id"
+  ins_unidades |o--o{ ace_admissoes : "unidade_id"
+  pes_pessoas |o--o{ ace_admissoes : "pessoa_id"
   ace_perfis ||--o{ ace_atribuicoes : "modulo_codigo, perfil_codigo"
   pes_pessoas |o--o{ ace_atribuicoes : "revogada_por_pessoa_id"
   pes_pessoas |o--o{ ace_atribuicoes : "concedida_por_pessoa_id"

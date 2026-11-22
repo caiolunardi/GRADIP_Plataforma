@@ -1,0 +1,23 @@
+{
+  "nome": "P3 mandato 12: H-04a a H-04f, admissão, entrada, perfil e revogação de um Gmail de teste pela API",
+  "contas": {
+    "gestor": "Gmail do responsável, admitido pela manutenção do passo 5 (p3_admissao_inicial.mjs), com ace.ADMINISTRADOR e pes.ADMINISTRADOR",
+    "gmail_teste": "segunda conta Gmail de teste do responsável, ainda sem admissão nem conta no GRADIP"
+  },
+  "valores": { "GMAIL_TESTE": "e-mail da conta gmail_teste, em minúsculas, como o Google mostra (fica omitido na trilha)" },
+  "passos": [
+    { "id": "E-1", "conta": "gestor", "acao": "entrar", "esperado": { "status": 200 } },
+    { "id": "H-04a", "conta": "gmail_teste", "acao": "entrar", "esperado": { "status": 403, "resposta": "NEGADO", "motivo": "CONTA_NAO_ADMITIDA" } },
+    { "id": "H-04b1", "conta": "gestor", "acao": "operacao", "codigo": "PES.PESSOA.SALVAR", "dados": { "id": "{{uuid:pessoa}}", "nome": "Pessoa Ficticia do Gmail de Teste" }, "esperado": { "status": 200, "resposta": "SUCESSO" } },
+    { "id": "H-04b2", "conta": "gestor", "acao": "operacao", "codigo": "ACE.ADMISSAO.CONCEDER", "dados": { "id": "{{uuid:admissao}}", "email": "{{GMAIL_TESTE}}", "pessoa_id": "{{uuid:pessoa}}" }, "esperado": { "status": 200, "resposta": "SUCESSO" } },
+    { "id": "H-04c", "conta": "gmail_teste", "acao": "entrar", "esperado": { "status": 200 } },
+    { "id": "H-04d1", "conta": "gmail_teste", "acao": "operacao", "codigo": "PES.PESSOA.BUSCAR", "dados": { "termo": "Ficticia" }, "esperado": { "status": 403, "resposta": "NEGADO", "motivo": "PERFIL_SEM_OPERACAO" } },
+    { "id": "H-04d2", "conta": "gestor", "acao": "operacao", "codigo": "ACE.ATRIBUICAO.CONCEDER", "dados": { "id": "{{uuid:atribuicao}}", "pessoa_id": "{{uuid:pessoa}}", "modulo": "pes", "perfil": "LEITOR", "observacao": "Ensaio da homologação" }, "esperado": { "status": 200, "resposta": "SUCESSO" } },
+    { "id": "H-04d3", "conta": "gmail_teste", "acao": "operacao", "codigo": "PES.PESSOA.BUSCAR", "dados": { "termo": "Ficticia" }, "esperado": { "status": 200, "resposta": "SUCESSO" } },
+    { "id": "H-04d4", "conta": "gmail_teste", "acao": "operacao", "codigo": "PES.PESSOA.SALVAR", "dados": { "id": "{{uuid:pessoa}}", "nome": "Pessoa Ficticia Alterada", "versao": 1 }, "esperado": { "status": 403, "resposta": "NEGADO", "motivo": "PERFIL_SEM_OPERACAO" } },
+    { "id": "H-04e1", "conta": "gestor", "acao": "operacao", "codigo": "ACE.ADMISSAO.REVOGAR", "dados": { "id": "{{uuid:admissao}}", "versao": 2, "motivo": "Fim do ensaio da homologação" }, "esperado": { "status": 200, "resposta": "SUCESSO" } },
+    { "id": "H-04e2", "conta": "gmail_teste", "acao": "operacao", "codigo": "PES.PESSOA.BUSCAR", "dados": { "termo": "Ficticia" }, "esperado": { "status": 403, "resposta": "NEGADO", "motivo": "CONTA_BLOQUEADA" } },
+    { "id": "H-04f", "conta": "gmail_teste", "acao": "entrar", "esperado": { "status": 403, "resposta": "NEGADO", "motivo": "CONTA_BLOQUEADA" } },
+    { "id": "H-10", "conta": "gestor", "acao": "sair", "esperado": { "status": 200 } }
+  ]
+}

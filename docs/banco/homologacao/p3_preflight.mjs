@@ -1,8 +1,9 @@
 // Preflight da 0042 (pacote P3, mandato 10, achado P3-NB-02): só leitura.
 // A 0042 exige reserva_id em toda tarefa EM_EXECUCAO; num banco do P2 com
 // tarefa reservada ela falha. O preflight diz o que fazer antes de aplicar
-// 0041 a 0045:
-//   OK          (saída 0) nenhuma tarefa EM_EXECUCAO: aplicar as migrations.
+// as migrations do P3 (0041 em diante):
+//   OK          (saída 0) nenhuma tarefa EM_EXECUCAO: aplicar as migrations
+//               pendentes, da 0041 em diante.
 //   JA_APLICADA (saída 0) a 0042 já está registrada: nada a fazer aqui.
 //   PARADA      (saída 3) há reserva vigente: parar o adaptador, esperar o
 //               fim da última reserva (ultima_reserva_ate) e rodar de novo.
@@ -82,7 +83,7 @@ export function avaliar(r) {
   if (r.tem_0042 === 1) return { ...base, situacao: 'JA_APLICADA', saida: 0, orientacao: 'A 0042 já está registrada; não há reserva antiga a tratar.' };
   if (r.vigentes > 0) return { ...base, situacao: 'PARADA', saida: 3, orientacao: `Há ${r.vigentes} reserva(s) vigente(s). Pare o adaptador (gatilho), espere passar ${r.ultima_reserva_ate} e rode o preflight de novo. Não aplique a 0042, não encurte reservas e não apague tentativas.` };
   if (r.vencidas > 0) return { ...base, situacao: 'TRATAR', saida: 4, orientacao: `Há ${r.vencidas} tarefa(s) EM_EXECUCAO com a reserva vencida (${r.emails} de e-mail, que ficarão ENVIO_INCERTO sem reenvio). Rode docs/banco/homologacao/p3_reservas_antigas.sql e o preflight de novo.` };
-  return { ...base, situacao: 'OK', saida: 0, orientacao: 'Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas.' };
+  return { ...base, situacao: 'OK', saida: 0, orientacao: 'Nenhuma tarefa EM_EXECUCAO: as migrations pendentes, da 0041 em diante, podem ser aplicadas.' };
 }
 
 // Do texto da saída `wrangler d1 execute --json` à avaliação.

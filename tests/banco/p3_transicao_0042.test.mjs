@@ -5,7 +5,7 @@
 // a 0042 falha com tarefa EM_EXECUCAO; o preflight para (reserva vigente) e
 // manda tratar (só vencidas); o tratamento recusa enquanto há reserva
 // vigente, depois leva as tarefas ao estado do P3 sem apagar tentativas nem
-// reenviar e-mail; então 0041 a 0045 se aplicam. A reserva vigente vence
+// reenviar e-mail; então 0041 em diante se aplicam. A reserva vigente vence
 // pelo relógio, nunca encurtada.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -51,7 +51,7 @@ INSERT INTO int_mensagens (id, modulo_codigo, finalidade, estado, assunto, corpo
   ('${t(11)}', 'int', 'TST.RECIBO', 'PRONTA', 'Assunto fictício', 'Corpo fictício', '${t(1)}', ${quando('-2 hours')});
 `;
 
-test('P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0045 se aplicam', { timeout: 900000 }, async () => {
+test('P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0046 se aplicam', { timeout: 900000 }, async () => {
   const base = pastaTemporaria('transicao');
   try {
     // Configuração temporária: a mesma do repositório com a pasta só do P2.
@@ -99,10 +99,10 @@ test('P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem pre
     assert.deepEqual([ok.saida, ok.v.situacao, ok.v.em_execucao, ok.v.tratamento_registrado], [0, 'OK', 0, 1]);
     assert.notEqual(executar(dir, ['--file', TRATAMENTO]).status, 0, 'o tratamento não roda duas vezes');
 
-    // Caminho permitido: 0041 a 0045 se aplicam.
+    // Caminho permitido: 0041 a 0046 se aplicam (a 0046 é do mandato 12).
     const resto = wranglerLocal(['d1', 'migrations', 'apply', 'BANCO'], { persistir: dir });
     assert.equal(resto.status, 0, resto.saida);
-    assert.deepEqual(consultar(dir, "SELECT group_concat(substr(nome, 1, 4), ',') AS n FROM (SELECT nome FROM sis_migracoes_registro WHERE nome > '0040' ORDER BY nome)"), [{ n: '0041,0042,0043,0044,0045' }]);
+    assert.deepEqual(consultar(dir, "SELECT group_concat(substr(nome, 1, 4), ',') AS n FROM (SELECT nome FROM sis_migracoes_registro WHERE nome > '0040' ORDER BY nome)"), [{ n: '0041,0042,0043,0044,0045,0046' }]);
     assert.equal(preflight(dir).v.situacao, 'JA_APLICADA');
 
     const tarefas = consultar(dir, 'SELECT id, estado, erro_codigo, tentativas, reservada_por, reserva_id, concluida_em IS NOT NULL AS concluida, versao FROM int_tarefas ORDER BY id');
@@ -120,7 +120,7 @@ test('P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem pre
     assert.deepEqual(tentativas.map((x) => x.resultado), ['RESERVA_VENCIDA', 'RESERVA_VENCIDA', 'FALHA_REPROCESSAVEL', 'RESERVA_VENCIDA', 'RESERVA_VENCIDA', 'SUCESSO']);
     const [ev] = consultar(dir, `SELECT canal, operacao_codigo, json_extract(detalhe_json, '$.tarefas') AS tarefas, json_extract(detalhe_json, '$.emails') AS emails, (SELECT count(*) FROM aud_alteracoes WHERE evento_seq = aud_eventos.seq) AS alteracoes FROM aud_eventos WHERE execucao_id = '${EXECUCAO_TRATAMENTO}'`);
     assert.deepEqual(ev, { canal: 'MANUTENCAO', operacao_codigo: 'AUD.MANUTENCAO.REGISTRAR', tarefas: 4, emails: 1, alteracoes: 5 });
-    registrar({ suite: 'transicao', caso: 'P3-NB-02 reservas vencidas tratadas e 0041 a 0045 aplicadas', esperado: 'TRATAR, tratamento, OK, migrations aplicadas; e-mail ENVIO_INCERTO; tentativas preservadas', obtido: `${tratar.v.situacao}, ${ok.v.situacao}, ${tarefas.map((x) => x.estado).join('/')}, ${tentativas.length} tentativas` });
+    registrar({ suite: 'transicao', caso: 'P3-NB-02 reservas vencidas tratadas e 0041 a 0046 aplicadas', esperado: 'TRATAR, tratamento, OK, migrations aplicadas; e-mail ENVIO_INCERTO; tentativas preservadas', obtido: `${tratar.v.situacao}, ${ok.v.situacao}, ${tarefas.map((x) => x.estado).join('/')}, ${tentativas.length} tentativas` });
   } finally { rmSync(base, { recursive: true, force: true }); }
 });
 

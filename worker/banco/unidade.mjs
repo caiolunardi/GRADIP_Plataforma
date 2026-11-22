@@ -53,8 +53,15 @@ const setor = (classe) => (ESCREVE.has(classe?.natureza ?? 'ALTERACAO') ? [CONTA
 // próprio batch, mesmo que tenha surgido depois da preparação.
 const operacaoConforme = (operacao, exige, { modulo, natureza } = {}) => ['operacao_conforme', 'OPERACAO_DIVERGENTE_DO_CATALOGO',
   () => `EXISTS (SELECT 1 FROM ace_operacoes WHERE codigo = '${operacao}' AND modulo_codigo = '${modulo ?? operacao.split('.')[0].toLowerCase()}' AND natureza = '${natureza ?? 'ALTERACAO'}' AND exige = '${exige}')`];
+// Mandato 12: perfil só vale por conta cujo vínculo a equipe decidiu
+// (MANUAL: ACE.IDENTIDADE.VINCULAR ou admissão do Gmail). A conta vinculada
+// sozinha pelo e-mail de contato (AUTOMATICA, ACE-R07) continua com as
+// operações CONTA_INSTITUCIONAL da própria pessoa, mas não usa atribuição:
+// editar um e-mail em pes_emails não entrega os perfis de alguém a outra conta.
+export const VINCULO_CONFIRMADO = ['vinculo_confirmado', 'VINCULO_NAO_CONFIRMADO', () => "EXISTS (SELECT 1 FROM ace_identidades WHERE id = $conta AND vinculacao = 'MANUAL')"];
 export const autorizacaoPerfil = (operacao, escopo, classe) => [
   CONTA_ATIVA,
+  VINCULO_CONFIRMADO,
   operacaoConforme(operacao, 'PERFIL', classe),
   ...setor(classe),
   ['atribuicao_da_conta', 'ATRIBUICAO_DE_OUTRA_CONTA', () => 'EXISTS (SELECT 1 FROM ace_atribuicoes AS a JOIN ace_identidades AS i ON i.id = $conta WHERE a.id = $atribuicao AND (a.pessoa_id = i.pessoa_id OR a.unidade_id = i.unidade_id))'],
@@ -83,8 +90,18 @@ export const CLIENTE_ATIVO = ['cliente_ativo', 'CLIENTE_NAO_AUTORIZADO', () => '
 export const autorizacaoAdaptador = (operacao, classe, extra = []) => [operacaoConforme(operacao, 'SISTEMA', classe), operacaoAtiva(operacao), CLIENTE_ATIVO, ...extra];
 // Login (ACE.SESSAO.INICIAR, PUBLICO): a conta ainda pode não existir; vale
 // a conta do sujeito do token não estar bloqueada (ACE.IDENTIDADE.BLOQUEAR).
+// Rota GMAIL (mandato 12, D-048): a conta do sujeito precisa ter entrado por
+// uma admissão (ace_admissoes.identidade_id) ou, no primeiro acesso, existir
+// uma admissão vigente e ainda não usada para o e-mail verificado do token.
+// A condição está na guarda do batch: revogar a admissão depois da checagem
+// prévia impede a abertura da sessão.
+export const CONTA_ADMITIDA = ['conta_admitida', 'CONTA_NAO_ADMITIDA', () => `($rota = 'WORKSPACE'
+    OR EXISTS (SELECT 1 FROM ace_admissoes AS a JOIN ace_identidades AS i ON i.id = a.identidade_id WHERE i.provedor = 'GOOGLE' AND i.sujeito = $sujeito)
+    OR (NOT EXISTS (SELECT 1 FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito)
+        AND EXISTS (SELECT 1 FROM ace_admissoes WHERE email = $email AND identidade_id IS NULL AND revogada_em IS NULL)))`];
 export const autorizacaoEntrada = (operacao, classe) => [
   ['conta_nao_bloqueada', 'CONTA_BLOQUEADA', () => "NOT EXISTS (SELECT 1 FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito AND bloqueada_em IS NOT NULL)"],
+  CONTA_ADMITIDA,
   operacaoConforme(operacao, 'PUBLICO', classe), operacaoAtiva(operacao),
 ];
 const CANAIS = new Set(['API', 'ADAPTADOR', 'ROTINA_AGENDADA', 'MANUTENCAO']);
@@ -137,8 +154,13 @@ export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], ent
   const negado = `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, motivo_codigo, ator_identidade_id, ator_pessoa_id, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json)
       SELECT ${chaveDaRecusa}, ${INSTANTE}, 'ACE.ACESSO.NEGAR', 'NEGADO', ${motivoAuth}, ${ator}, ${atorPessoa}, ${sessao}, '${canal}', ${ent}, $entidade, ${IMPRESSAO},
              json_object('operacao', '${operacao}', 'execucao_pedida', $exec, 'condicoes_falsas', json(${falsasAuth}))
-      WHERE ${NAO_ADMITIDA} AND NOT (${autorizada})
+      WHERE ${NAO_ADMITIDA} AND NOT (${autorizada})${canal === 'API' ? `
+        AND ${ator} IS NOT NULL` : ''}
         AND NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = ${chaveDaRecusa})`;
+  // No canal API o evento exige a conta que agiu (CHECK de aud_eventos). Só o
+  // login de quem ainda não tem conta chega aqui sem ela (Gmail cuja admissão
+  // foi revogada depois da checagem prévia, mandato 12): a recusa fica fora
+  // da trilha, como a recusa prévia sem conta, e o batch não falha.
   // CONFLITO: autorizado, execução nova, chave de envio livre e pré-condição falsa; na chave pedida.
   const motivoPre = pre.length ? `CASE ${pre.map(([, m, s]) => `WHEN NOT (${s}) THEN '${m}'`).join(' ')} END` : 'NULL';
   const falsasPre = pre.length ? `'[' || substr(${pre.map(([n, , s]) => `CASE WHEN NOT (${s}) THEN ',"${n.slice(4)}"' ELSE '' END`).join(' || ')}, 2) || ']'` : "'[]'";

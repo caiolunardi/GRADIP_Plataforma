@@ -1311,7 +1311,7 @@ function impacto(db, analises, sqls, alvo) {
 // descrição, resolução, texto, assunto, corpo).
 // ---------------------------------------------------------------------
 const CAMPOS_GERADOS = join(BANCO, '..', '..', 'worker', 'banco', 'campos.mjs');
-const IDENTIFICACAO = new Set(['int_clientes.conta_execucao', 'pes_pessoas.nome', 'pes_pessoas.nome_normalizado', 'pes_pessoas.numero_usp', 'pes_emails.endereco', 'ace_identidades.email_login', 'ace_identidades.sujeito', 'sol_solicitacoes.email_envio', 'sol_solicitacoes.nome_informado', 'sol_solicitacoes.numero_usp_informado', 'int_mensagem_destinatarios.endereco']);
+const IDENTIFICACAO = new Set(['ace_admissoes.email', 'int_clientes.conta_execucao', 'pes_pessoas.nome', 'pes_pessoas.nome_normalizado', 'pes_pessoas.numero_usp', 'pes_emails.endereco', 'ace_identidades.email_login', 'ace_identidades.sujeito', 'sol_solicitacoes.email_envio', 'sol_solicitacoes.nome_informado', 'sol_solicitacoes.numero_usp_informado', 'int_mensagem_destinatarios.endereco']);
 const TEXTO_LIVRE = /(^|_)(observacao|observacoes|motivo|justificativa|texto|descricao|resolucao|assunto|corpo)(_|$)|^erro_mensagem$/;
 const noRecorteDasMigrations = (a) => { const n = Number((a.migration || '').slice(0, 4)); return (n >= 1 && n <= 8) || n >= 41; };
 function classeDeCopia(tabela, c) {

@@ -27,8 +27,13 @@ export function identidadeDeTeste(env, { conta, sessao }) {
 // a hora do Worker; a guarda de cada escrita confere de novo no banco).
 export const identidadeDaSessao = ({ conta, sessao, portal }) => emitir({ conta, sessao, portal, origem: 'sessao' });
 // Token do Google conferido: o sujeito e o e-mail verificado; conta é a
-// identidade já existente para o sujeito, ou null no primeiro login.
-export const identidadeDeEntrada = ({ sujeito, email, dominio, portal, conta }) => emitir({ sujeito, email, dominio, portal, conta: conta ?? null, sessao: null, origem: 'entrada' });
+// identidade já existente para o sujeito, ou null no primeiro login; rota é a
+// da política de entrada (WORKSPACE ou GMAIL, google.mjs), decidida no Worker.
+const ROTAS = new Set(['WORKSPACE', 'GMAIL']);
+export const identidadeDeEntrada = ({ sujeito, email, dominio, rota, portal, conta }) => {
+  if (!ROTAS.has(rota)) throw new Error('identidade de entrada sem rota conhecida');
+  return emitir({ sujeito, email, dominio, rota, portal, conta: conta ?? null, sessao: null, origem: 'entrada' });
+};
 // Adaptador: o cliente e a conta de execução do token (a guarda confere no
 // banco que é a conta registrada do cliente ativo).
 export const identidadeDoAdaptador = ({ cliente, contaExecucao }) => emitir({ cliente, contaExecucao, conta: null, sessao: null, origem: 'adaptador' });

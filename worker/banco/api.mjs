@@ -13,7 +13,7 @@
 // A checagem prévia da API só forma a resposta; quem decide é a guarda do
 // batch. Nenhum token, cookie, termo de busca ou corpo vai para o log.
 import { criarServico } from './servico.mjs';
-import { criarVerificador, lista } from './google.mjs';
+import { criarVerificador, lista, politicaDeEntrada, rotaDeEntrada } from './google.mjs';
 import { identidadeDaSessao, identidadeDeEntrada, identidadeDoAdaptador } from './identidade.mjs';
 import { conferirRequisicao, prazos, novoToken, resumoDoToken, tokenDoCookie, cookieDaSessao, cookieApagado } from './sessao.mjs';
 import { sessaoPeloToken, contaDoSujeito, tocarSessao, registrarEntradaRecusada } from './modulos/ace.mjs';
@@ -68,21 +68,34 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
   // duas entradas falham fechadas (P3-NB-03).
   const publicosMisturados = [...lista(env.ADAPTADOR_AUDIENCIAS)].some((a) => lista(env.GOOGLE_CLIENTES).has(a));
 
+  // Política de entrada (mandato 12): a conferência do token e a decisão de
+  // quem entra são separadas; configuração ambígua recusa todo login.
+  const politica = politicaDeEntrada(env);
+
   async function login(request, origem, portal) {
     const c = await corpo(request);
     if (c.erro) return erro(400, c.erro, cors(origem));
-    if (publicosMisturados) return erro(500, 'CONFIGURACAO_INVALIDA', cors(origem));
-    const v = await google.verificar(c.valor.credencial, { audiencias: lista(env.GOOGLE_CLIENTES), dominios: lista(env.DOMINIOS_PERMITIDOS) });
+    if (publicosMisturados || !politica.ok) return erro(500, 'CONFIGURACAO_INVALIDA', cors(origem));
+    const v = await google.verificar(c.valor.credencial, { audiencias: lista(env.GOOGLE_CLIENTES) });
+    // Só a recusa de um token assinado pelo Google é registrada; o forjado
+    // não vira linha no banco.
     if (!v.ok) {
-      // Só a recusa de um token assinado pelo Google é registrada; o forjado
-      // não vira linha no banco.
       if (v.assinada) await registrarEntradaRecusada(db, { portal, motivo: v.motivo, dominio: v.dominio });
       return erro(401, v.motivo, cors(origem));
     }
+    const rota = rotaDeEntrada(v, politica);
+    if (!rota.ok) {
+      await registrarEntradaRecusada(db, { portal, motivo: rota.motivo, dominio: rota.dominio });
+      return erro(401, rota.motivo, cors(origem));
+    }
     const existente = await contaDoSujeito(db, v.sujeito);
-    const identidade = identidadeDeEntrada({ sujeito: v.sujeito, email: v.email, dominio: v.dominio, portal, conta: existente?.id ?? null });
+    const identidade = identidadeDeEntrada({ sujeito: v.sujeito, email: v.email, dominio: v.dominio, rota: rota.rota, portal, conta: existente?.id ?? null });
     const token = novoToken();
     const r = await servico.alterar('ACE.SESSAO.INICIAR', { identidade, execucao_id: novoUuid(), dados: { portal, sessao: novoUuid(), conta: novoUuid(), token_hash: await resumoDoToken(token), minutos: prazo[portal] } });
+    // Gmail sem admissão e sem conta: a recusa não tem conta que a cite em
+    // aud_eventos; fica em ace_entradas_recusadas, como a de domínio, sem
+    // domínio (a 0041 só aceita aqueles cinco motivos). A resposta diz o motivo.
+    if (r.resposta === 'NEGADO' && r.motivo === 'CONTA_NAO_ADMITIDA' && !existente) await registrarEntradaRecusada(db, { portal, motivo: 'DOMINIO_NAO_PERMITIDO', dominio: null });
     if (r.resposta !== 'SUCESSO') return resposta(r, {}, cors(origem));
     const s = r.resultado;
     return json({ resposta: 'SUCESSO', portal: s.portal, expira_em: s.expira_em, vinculacao: s.vinculacao, vinculada: s.pessoa_id !== null || s.unidade_id !== null }, 200, { ...cors(origem), 'set-cookie': cookieDaSessao(token, s.expira_em, r.instante) });
@@ -128,7 +141,7 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
     const auth = request.headers.get('authorization') ?? '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
     if (publicosMisturados) return erro(500, 'CONFIGURACAO_INVALIDA');
-    const v = await google.verificar(token, { audiencias: lista(env.ADAPTADOR_AUDIENCIAS), dominios: null });
+    const v = await google.verificar(token, { audiencias: lista(env.ADAPTADOR_AUDIENCIAS) });
     if (!v.ok) return erro(401, v.motivo);
     const cliente = request.headers.get('x-gradip-cliente') ?? '';
     if (!CLIENTE.test(cliente)) return erro(400, 'CLIENTE_AUSENTE');

@@ -22,6 +22,8 @@ export const ENV_P3 = Object.freeze({
   ORIGENS: `${ORIGEM_EQUIPE}=EQUIPE,${ORIGEM_ALUNO}=ALUNO`,
   SESSAO_EQUIPE_MINUTOS: '480', SESSAO_ALUNO_MINUTOS: '720', SESSAO_ULTIMO_USO_MINUTOS: '5',
 });
+// Rota do Gmail aberta (mandato 12, D-048): o mesmo ambiente com CONTAS_GMAIL.
+export const ENV_GMAIL = Object.freeze({ ...ENV_P3, CONTAS_GMAIL: 'ADMITIDAS' });
 
 const b64 = (bytes) => Buffer.from(bytes).toString('base64url');
 const b64json = (o) => b64(Buffer.from(JSON.stringify(o)));

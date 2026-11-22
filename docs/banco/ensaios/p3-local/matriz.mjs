@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 const pasta = process.argv[2];
-const IDS = /\b(?:[A-Z]{2,4}-R\d+|C\d+[a-z]?|DP-\d+|D-\d+|ADR-B\d+|CL-\d|I-\d|M-\d+|R-\d+|P\d|INTEGRACOES)\b/g;
+const IDS = /\b(?:[A-Z]{2,4}-R\d+|C\d+[a-z]?|DP-\d+|D-\d+|ADR-B\d+|CL-\d|I-\d|M-\d+|M\d{2}|R-\d+|P\d|INTEGRACOES)\b/g;
 let total = 0; let ok = 0;
 for (const arquivo of readdirSync(pasta).filter((n) => n.endsWith('.tap')).sort()) {
   for (const linha of readFileSync(join(pasta, arquivo), 'utf8').split('\n')) {

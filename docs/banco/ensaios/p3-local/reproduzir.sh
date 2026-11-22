@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validação local do pacote P3 (docs/banco/ensaios/P3.md, mandatos 09 a 11). Num
+# Validação local do pacote P3 (docs/banco/ensaios/P3.md, mandatos 09 a 12). Num
 # checkout limpo, sem conta da Cloudflare, sem conta Google, sem token e sem
 # banco remoto: o Wrangler só roda com --local e --persist-to numa pasta
 # temporária, com dados fictícios. O "Google" dos testes é um par de chaves
@@ -40,7 +40,7 @@ node --no-warnings docs/banco/ferramentas/ddl.mjs dicionario --conferir > "$O/di
 node --no-warnings docs/banco/ferramentas/ddl.mjs campos --conferir > "$O/campos_conferir.txt"
 node --no-warnings docs/banco/ferramentas/migracoes.mjs conferir > "$O/migracoes_conferir.jsonl"
 
-# 3. Aplicação limpa (0001 a 0008 e 0041 a 0045) e segunda aplicação, no D1 local vazio.
+# 3. Aplicação limpa (0001 a 0008 e 0041 em diante) e segunda aplicação, no D1 local vazio.
 W d1 migrations apply BANCO --local --config wrangler.banco.jsonc --persist-to "$T/estado" > "$O/apply_1.txt" 2>&1
 W d1 migrations apply BANCO --local --config wrangler.banco.jsonc --persist-to "$T/estado" > "$O/apply_2.txt" 2>&1
 grep -q 'No migrations to apply' "$O/apply_2.txt"
@@ -52,15 +52,27 @@ node --no-warnings docs/banco/ferramentas/migracoes.mjs catalogo "$O/retrato.jso
 # configuração (D1 local): 0001 a 0008 por uma configuração temporária que só
 # vê as migrations do P2, os dados fictícios da homologação
 # (docs/banco/homologacao/dados_ficticios.sql), o preflight da 0042
-# (P3-NB-02; sem tarefa EM_EXECUCAO, OK) e então 0041 a 0045, com o catálogo.
-# O caminho com reservas antigas (PARADA e TRATAR) está na suíte
-# p3_transicao_0042.
+# (P3-NB-02; sem tarefa EM_EXECUCAO, OK) e então 0041 a 0045 por outra
+# configuração temporária, que vê só as 13 migrations aplicadas na
+# homologação (rodada 068). Daí, como no remoto depois da reauditoria do
+# mandato 12: o preflight responde JA_APLICADA, só a 0046 está pendente e é
+# aplicada, e o catálogo confere. O caminho com reservas antigas (PARADA e
+# TRATAR) está na suíte p3_transicao_0042; a expansão de um P3 povoado, com
+# os dados comparados linha a linha, na p3_gmail_0046.
 mkdir -p "$T/migrations-p2"; cp migrations/000[1-8]_*.sql "$T/migrations-p2/"
 sed -e "s#\"main\": \"worker/banco/index.mjs\"#\"main\": \"$REPO/worker/banco/index.mjs\"#" -e "s#\"migrations_dir\": \"migrations\"#\"migrations_dir\": \"$T/migrations-p2\"#g" wrangler.banco.jsonc > "$T/wrangler.p2.jsonc"
 W d1 migrations apply BANCO --env homologacao --local --config "$T/wrangler.p2.jsonc" --persist-to "$T/homologacao" > "$O/homologacao_apply_p2.txt" 2>&1
 W d1 execute BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" --file docs/banco/homologacao/dados_ficticios.sql > "$O/homologacao_dados_ficticios.txt" 2>&1
 node --no-warnings docs/banco/homologacao/p3_preflight.mjs --local "$T/homologacao" --env homologacao > "$O/homologacao_preflight.json"
-W d1 migrations apply BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" > "$O/homologacao_apply.txt" 2>&1
+mkdir -p "$T/migrations-p3"; cp migrations/000[1-8]_*.sql migrations/004[1-5]_*.sql "$T/migrations-p3/"
+sed -e "s#\"main\": \"worker/banco/index.mjs\"#\"main\": \"$REPO/worker/banco/index.mjs\"#" -e "s#\"migrations_dir\": \"migrations\"#\"migrations_dir\": \"$T/migrations-p3\"#g" wrangler.banco.jsonc > "$T/wrangler.p3.jsonc"
+W d1 migrations apply BANCO --env homologacao --local --config "$T/wrangler.p3.jsonc" --persist-to "$T/homologacao" > "$O/homologacao_apply.txt" 2>&1
+node --no-warnings docs/banco/homologacao/p3_preflight.mjs --local "$T/homologacao" --env homologacao > "$O/homologacao_preflight_p3.json"
+grep -q '"JA_APLICADA"' "$O/homologacao_preflight_p3.json"
+W d1 migrations list BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" > "$O/homologacao_pendentes_0046.txt" 2>&1
+grep -q '0046_ace_admissoes_gmail.sql' "$O/homologacao_pendentes_0046.txt"
+if grep -q '000[1-8]_\|004[1-5]_' "$O/homologacao_pendentes_0046.txt"; then echo "só a 0046 pode estar pendente" >&2; exit 1; fi
+W d1 migrations apply BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" > "$O/homologacao_apply_0046.txt" 2>&1
 W d1 migrations apply BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" > "$O/homologacao_apply_2.txt" 2>&1
 grep -q 'No migrations to apply' "$O/homologacao_apply_2.txt"
 W d1 execute BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" --json --command "$(node --no-warnings docs/banco/ferramentas/migracoes.mjs consulta)" > "$O/homologacao_retrato.json" 2>/dev/null

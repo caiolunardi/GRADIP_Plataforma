@@ -3,6 +3,18 @@
 // gere de novo; `ddl.mjs campos --conferir` acusa arquivo desatualizado. DP-21 (D-045):
 // só COPIA grava antes e depois em aud_alteracoes; os demais ficam com valor_omitido = 1.
 export const CAMPOS = Object.freeze({
+  'ace_admissoes.admitida_em': 'COPIA',
+  'ace_admissoes.admitida_por_pessoa_id': 'COPIA',
+  'ace_admissoes.consumida_em': 'COPIA',
+  'ace_admissoes.email': 'OMITE_IDENTIFICACAO',
+  'ace_admissoes.id': 'COPIA',
+  'ace_admissoes.identidade_id': 'COPIA',
+  'ace_admissoes.motivo_revogacao': 'OMITE_TEXTO_LIVRE',
+  'ace_admissoes.pessoa_id': 'COPIA',
+  'ace_admissoes.revogada_em': 'COPIA',
+  'ace_admissoes.revogada_por_pessoa_id': 'COPIA',
+  'ace_admissoes.unidade_id': 'COPIA',
+  'ace_admissoes.versao': 'COPIA',
   'ace_atribuicoes.concedida_em': 'COPIA',
   'ace_atribuicoes.concedida_por_pessoa_id': 'COPIA',
   'ace_atribuicoes.fim_em': 'COPIA',

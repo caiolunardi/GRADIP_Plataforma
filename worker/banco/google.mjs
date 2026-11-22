@@ -5,10 +5,14 @@
 // renovadas quando chega um kid desconhecido (no máximo uma busca por minuto,
 // para que tokens forjados não virem tráfego para o Google).
 // Ordem das conferências: forma, assinatura, emissor, público (cliente
-// OAuth), validade, e-mail verificado e domínio hospedado. Os clientes e os
-// domínios vêm da configuração do ambiente (GOOGLE_CLIENTES,
-// DOMINIOS_PERMITIDOS, ADAPTADOR_AUDIENCIAS); nenhum valor real fica no Git.
-// O token nunca é gravado nem vai para o log.
+// OAuth), validade e e-mail verificado. O que sobra é o sujeito estável (sub),
+// o e-mail verificado e o domínio hospedado (hd), quando a conta é de um
+// Google Workspace. Quem pode entrar nos portais é outra decisão, a da
+// política de entrada abaixo (mandato 12, D-048): a conferência do token não
+// sabe de domínio nem de admissão. Os clientes, os domínios e a rota do Gmail
+// vêm da configuração do ambiente (GOOGLE_CLIENTES, DOMINIOS_PERMITIDOS,
+// CONTAS_GMAIL, ADAPTADOR_AUDIENCIAS); nenhum valor real fica no Git. O token
+// nunca é gravado nem vai para o log.
 export const URL_CHAVES = 'https://www.googleapis.com/oauth2/v3/certs';
 const EMISSORES = new Set(['accounts.google.com', 'https://accounts.google.com']);
 const MARGEM_SEGUNDOS = 60;
@@ -18,6 +22,9 @@ const RENOVAR_NO_MAXIMO_A_CADA_MS = 60000;
 // Google conferida, e por isso podem ser registrados (ace_entradas_recusadas).
 export const RECUSAS_SEM_ASSINATURA = ['TOKEN_MALFORMADO', 'ALGORITMO_NAO_ACEITO', 'CHAVE_DESCONHECIDA', 'ASSINATURA_INVALIDA', 'CHAVES_INDISPONIVEIS'];
 export const RECUSAS_ASSINADAS = ['EMISSOR_INCORRETO', 'CLIENTE_INCORRETO', 'TOKEN_EXPIRADO', 'EMAIL_NAO_VERIFICADO', 'DOMINIO_NAO_PERMITIDO'];
+// DOMINIO_NAO_PERMITIDO vem da política de entrada (rotaDeEntrada), não da
+// conferência do token; o motivo continua na lista porque é o que a tabela
+// ace_entradas_recusadas (0041) aceita.
 
 export const lista = (v) => new Set(String(v ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
 const deBase64Url = (s) => {
@@ -46,10 +53,10 @@ export function criarVerificador({ buscar = (u) => fetch(u), agora = () => Date.
     return chaves.get(kid) ?? null;
   }
 
-  // audiencias: clientes OAuth aceitos; dominios: domínios hospedados (hd)
-  // aceitos, ou null para não exigir domínio (conta de execução do adaptador,
-  // que a guarda confere pelo e-mail registrado no cliente).
-  async function verificar(token, { audiencias, dominios }) {
+  // audiencias: clientes OAuth aceitos. O login dos portais aplica depois a
+  // política de entrada (rotaDeEntrada); o adaptador não, porque a guarda
+  // confere a conta de execução pelo e-mail registrado no cliente.
+  async function verificar(token, { audiencias }) {
     const partes = typeof token === 'string' && token.length <= 4096 ? token.split('.') : [];
     if (partes.length !== 3) return { ok: false, motivo: 'TOKEN_MALFORMADO' };
     const [h, c, a] = partes.map(deBase64Url);
@@ -70,8 +77,43 @@ export function criarVerificador({ buscar = (u) => fetch(u), agora = () => Date.
     if (!(dados.email_verified === true || dados.email_verified === 'true') || typeof dados.email !== 'string' || typeof dados.sub !== 'string' || !dados.sub) return recusa('EMAIL_NAO_VERIFICADO');
     const email = dados.email.trim().toLowerCase();
     const hd = typeof dados.hd === 'string' ? dados.hd.toLowerCase() : null;
-    if (dominios && !(hd && dominios.has(hd) && email.endsWith(`@${hd}`))) return recusa('DOMINIO_NAO_PERMITIDO', { dominio: hd });
     return { ok: true, sujeito: dados.sub, email, dominio: hd };
   }
   return { verificar };
+}
+
+// ---- Política de entrada nos portais (mandato 12, D-048) ----
+// Duas rotas, e só elas:
+//   WORKSPACE  conta com hd na lista DOMINIOS_PERMITIDOS e e-mail desse
+//              domínio (a rota do P3, sem mudança);
+//   GMAIL      conta pessoal @gmail.com, sem hd, com CONTAS_GMAIL=ADMITIDAS.
+//              A rota só leva ao banco: lá a conta precisa de uma admissão
+//              (ace_admissoes, 0046) ou já ter entrado por uma; sem isso, a
+//              entrada é recusada (CONTA_NAO_ADMITIDA).
+// Conta com hd fora da lista, conta sem hd de outro provedor de e-mail e
+// Gmail com a rota desligada: DOMINIO_NAO_PERMITIDO. O e-mail é comparado
+// como o Google o devolve, em minúsculas: pontos e sufixos "+" não são
+// normalizados, e googlemail.com não é a rota.
+export const DOMINIO_GMAIL = 'gmail.com';
+const MODOS_GMAIL = new Set(['ADMITIDAS', 'RECUSADAS']);
+
+// Lê a configuração. Valor desconhecido em CONTAS_GMAIL, ou gmail.com na lista
+// dos domínios Workspace (o Gmail não tem hd, e a lista não é o caminho para
+// ele), é configuração ambígua: o login falha fechado (CONFIGURACAO_INVALIDA).
+// CONTAS_GMAIL ausente desliga a rota do Gmail.
+export function politicaDeEntrada(env) {
+  const dominios = lista(env.DOMINIOS_PERMITIDOS);
+  const modo = String(env.CONTAS_GMAIL ?? 'RECUSADAS').trim().toUpperCase();
+  if (!MODOS_GMAIL.has(modo) || dominios.has(DOMINIO_GMAIL)) return { ok: false, motivo: 'CONFIGURACAO_INVALIDA' };
+  return { ok: true, dominios, gmail: modo === 'ADMITIDAS' };
+}
+
+// A rota de uma identidade conferida por verificar(), ou a recusa.
+export function rotaDeEntrada(v, politica) {
+  if (v.dominio) {
+    if (politica.dominios.has(v.dominio) && v.email.endsWith(`@${v.dominio}`)) return { ok: true, rota: 'WORKSPACE' };
+    return { ok: false, motivo: 'DOMINIO_NAO_PERMITIDO', dominio: v.dominio };
+  }
+  if (politica.gmail && v.email.endsWith(`@${DOMINIO_GMAIL}`) && v.email.indexOf('@') === v.email.length - DOMINIO_GMAIL.length - 1) return { ok: true, rota: 'GMAIL' };
+  return { ok: false, motivo: 'DOMINIO_NAO_PERMITIDO', dominio: null };
 }
