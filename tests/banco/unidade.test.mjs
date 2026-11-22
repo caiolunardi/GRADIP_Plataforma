@@ -325,14 +325,21 @@ test('C13e: as mesmas guardas nos caminhos de escrita do núcleo (pes, ace, ins 
   }
 }));
 
-test('C13g: sem o relógio controlado, o instante vem do relógio do banco, em UTC com milissegundos, igual na classificação e nas datas gravadas', comPedido(async (c) => {
+test('C13g: sem o relógio controlado, o instante vem do relógio do banco (entre leituras do mesmo relógio, não a hora do Worker), em UTC com milissegundos, igual na classificação e nas datas gravadas', comPedido(async (c) => {
   await relogio(c.db, null);
   await c.db.prepare(`UPDATE ace_atribuicoes SET inicio_em = '2026-01-01T00:00:00.000Z' WHERE id = '${A.TST}'`).run();
-  const antes = new Date().toISOString();
-  const r = await concluir(c, uuid(320), 1, { opcoes: { forcar: { agora: new Date().toISOString() } } });
-  const depois = new Date().toISOString();
+  // Mandato 13 (P3-M12-N-01): a origem é conferida pelo próprio relógio do
+  // banco, lido antes e depois do batch; a hora do JavaScript não é limite.
+  // A hora do Worker (checagem prévia) fica uma hora atrás, de propósito: o
+  // instante da decisão não pode ser ela.
+  const relogioDoBanco = async () => (await um(c.db, "SELECT strftime('%Y-%m-%dT%H:%M:%fZ', 'now') AS t")).t;
+  const doWorker = new Date(Date.now() - 3600e3).toISOString();
+  const antes = await relogioDoBanco();
+  const r = await concluir(c, uuid(320), 1, { opcoes: { forcar: { agora: doWorker } } });
+  const depois = await relogioDoBanco();
   assert.equal(r.resposta, 'SUCESSO'); assert.match(r.instante, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
   assert.ok(antes <= r.instante && r.instante <= depois, `${antes} <= ${r.instante} <= ${depois}`);
+  assert.ok(Date.parse(r.instante) - Date.parse(doWorker) > 1800e3, 'o instante não é a hora do Worker');
   assert.equal((await evento(c.db, uuid(320))).ocorrido_em, r.instante);
   assert.equal((await pedido(c.db)).estado_alterado_em, r.instante);
 }));

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validação local do pacote P3 (docs/banco/ensaios/P3.md, mandatos 09 a 12). Num
+# Validação local do pacote P3 (docs/banco/ensaios/P3.md, mandatos 09 a 13). Num
 # checkout limpo, sem conta da Cloudflare, sem conta Google, sem token e sem
 # banco remoto: o Wrangler só roda com --local e --persist-to numa pasta
 # temporária, com dados fictícios. O "Google" dos testes é um par de chaves
@@ -31,14 +31,27 @@ else
   (cd "$F" && npm install --no-save --no-audit --no-fund --loglevel=error "wrangler@$WRANGLER_VERSAO" >/dev/null)
 fi
 export WRANGLER_FERRAMENTAS="$F" WRANGLER_BIN="$F/node_modules/wrangler/bin/wrangler.js"
-node -e 'const r=require("module").createRequire(process.argv[1]+"/package.json"); const v=(p)=>{try{return require(r.resolve(p+"/package.json")).version}catch{return null}}; const x=(c)=>require("child_process").execSync(c).toString().trim(); console.log(JSON.stringify({node:process.version, npm:x("npm --version"), wrangler:v("wrangler"), miniflare:v("miniflare"), workerd:v("workerd"), commit:x("git rev-parse HEAD"), arvore_limpa:x("git status --porcelain -- worker tests migrations docs/banco/ferramentas docs/banco/homologacao docs/banco/ensaios/p3-local/reproduzir.sh docs/banco/ensaios/p3-local/matriz.mjs adaptador wrangler.banco.jsonc")==="", plataforma:process.platform+"-"+process.arch}))' "$F" > "$O/versoes.json"
+node -e 'const r=require("module").createRequire(process.argv[1]+"/package.json"); const v=(p)=>{try{return require(r.resolve(p+"/package.json")).version}catch{return null}}; const x=(c)=>require("child_process").execSync(c).toString().trim(); console.log(JSON.stringify({node:process.version, npm:x("npm --version"), wrangler:v("wrangler"), miniflare:v("miniflare"), workerd:v("workerd"), commit:x("git rev-parse HEAD"), arvore_limpa:x("git status --porcelain -- worker tests migrations docs/banco/ferramentas docs/banco/homologacao docs/banco/ensaios/p3-local/reproduzir.sh docs/banco/ensaios/p3-local/matriz.mjs docs/banco/ensaios/p3-local/relogio_adiantado.mjs adaptador wrangler.banco.jsonc")==="", plataforma:process.platform+"-"+process.arch}))' "$F" > "$O/versoes.json"
 W() { node "$WRANGLER_BIN" "$@"; }
 
 # 2. DDL anotado, dicionário, classes de cópia (DP-21) e migrations/ contra o DDL.
-node --no-warnings docs/banco/ferramentas/ddl.mjs conferir > "$O/ddl_conferir.txt"
-node --no-warnings docs/banco/ferramentas/ddl.mjs dicionario --conferir > "$O/dicionario_conferir.txt"
-node --no-warnings docs/banco/ferramentas/ddl.mjs campos --conferir > "$O/campos_conferir.txt"
-node --no-warnings docs/banco/ferramentas/migracoes.mjs conferir > "$O/migracoes_conferir.jsonl"
+# Cada conferência é obrigatória (set -e): a primeira que sair com código
+# diferente de 0 encerra o roteiro, antes das suítes. O verificador geral
+# (ddl.mjs conferir, com os cenários C1 a C13g) fica em ddl_conferir.txt,
+# separado das suítes de teste, e a saída de cada etapa em etapas.jsonl.
+etapa() { printf '{"etapa":"%s","saida":0}\n' "$1" >> "$O/etapas.jsonl"; }
+: > "$O/etapas.jsonl"
+node --no-warnings docs/banco/ferramentas/ddl.mjs conferir > "$O/ddl_conferir.txt"; etapa ddl_conferir
+# Controle do C13g (mandato 13): o mesmo verificador com o relógio do
+# JavaScript 5 s à frente e 5 s atrás do SQLite; o instante da decisão é
+# conferido entre leituras do próprio banco, então os dois passam (o código
+# de 5a21edc falha nos dois, como no Windows do auditor com 1 a 2 ms).
+for ms in 5000 -5000; do
+  GRADIP_ADIANTAR_MS=$ms node --no-warnings --import ./docs/banco/ensaios/p3-local/relogio_adiantado.mjs docs/banco/ferramentas/ddl.mjs conferir > "$O/ddl_conferir_relogio_${ms}ms.txt"; etapa "ddl_conferir_relogio_${ms}ms"
+done
+node --no-warnings docs/banco/ferramentas/ddl.mjs dicionario --conferir > "$O/dicionario_conferir.txt"; etapa dicionario_conferir
+node --no-warnings docs/banco/ferramentas/ddl.mjs campos --conferir > "$O/campos_conferir.txt"; etapa campos_conferir
+node --no-warnings docs/banco/ferramentas/migracoes.mjs conferir > "$O/migracoes_conferir.jsonl"; etapa migracoes_conferir
 
 # 3. Aplicação limpa (0001 a 0008 e 0041 em diante) e segunda aplicação, no D1 local vazio.
 W d1 migrations apply BANCO --local --config wrangler.banco.jsonc --persist-to "$T/estado" > "$O/apply_1.txt" 2>&1
@@ -47,6 +60,7 @@ grep -q 'No migrations to apply' "$O/apply_2.txt"
 W d1 execute BANCO --local --config wrangler.banco.jsonc --persist-to "$T/estado" --json --command "$(node --no-warnings docs/banco/ferramentas/migracoes.mjs consulta)" > "$O/retrato.json" 2>/dev/null
 W d1 execute BANCO --local --config wrangler.banco.jsonc --persist-to "$T/estado" --json --command "PRAGMA foreign_key_check" > "$O/fk.json" 2>/dev/null
 node --no-warnings docs/banco/ferramentas/migracoes.mjs catalogo "$O/retrato.json" "$O/fk.json" > "$O/catalogo_local.jsonl"
+etapa aplicacao_limpa
 
 # 4. Expansão de um banco do P2 povoado no ambiente de homologação da
 # configuração (D1 local): 0001 a 0008 por uma configuração temporária que só
@@ -79,6 +93,7 @@ W d1 execute BANCO --env homologacao --local --config wrangler.banco.jsonc --per
 W d1 execute BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" --json --command "PRAGMA foreign_key_check" > "$O/homologacao_fk.json" 2>/dev/null
 node --no-warnings docs/banco/ferramentas/migracoes.mjs catalogo "$O/homologacao_retrato.json" "$O/homologacao_fk.json" > "$O/catalogo_homologacao.jsonl"
 W d1 execute BANCO --env homologacao --local --config wrangler.banco.jsonc --persist-to "$T/homologacao" --json --command "SELECT (SELECT count(*) FROM pes_pessoas WHERE numero_usp IN ('990000001', '990000002')) AS pessoas_ficticias, (SELECT count(*) FROM aud_eventos WHERE operacao_codigo = 'AUD.MANUTENCAO.REGISTRAR') AS manutencoes, (SELECT count(*) FROM int_clientes WHERE codigo = 'ADAPTADOR_WORKSPACE') AS cliente_adaptador" > "$O/homologacao_dados_depois.json" 2>/dev/null
+etapa expansao_homologacao
 
 # 5. Suítes do P2 e do P3 sobre cópias do estado migrado. Os testes do P3
 # acrescentam em casos.jsonl cada recusa e cada caso da matriz do mandato.
@@ -89,6 +104,12 @@ for t in tests/banco/*.test.mjs; do
   node --no-warnings --test --test-reporter=tap "$t" > "$O/$(basename "$t" .test.mjs).tap" 2>/dev/null || FALHOU=1
 done
 node docs/banco/ensaios/p3-local/matriz.mjs "$O" > "$O/matriz.jsonl"
+printf '{"etapa":"suites","saida":%s}\n' "$FALHOU" >> "$O/etapas.jsonl"
+# O mesmo controle no teste C13g do D1 local (unidade.test.mjs).
+for ms in 5000 -5000; do
+  GRADIP_ADIANTAR_MS=$ms node --no-warnings --import ./docs/banco/ensaios/p3-local/relogio_adiantado.mjs --test --test-reporter=tap --test-name-pattern='^C13g' tests/banco/unidade.test.mjs > "$O/controle_c13g_relogio_${ms}ms.tap.txt" 2>/dev/null
+  grep -q '^# pass 1$' "$O/controle_c13g_relogio_${ms}ms.tap.txt"; etapa "controle_c13g_relogio_${ms}ms"
+done
 
 # 6. As saídas não guardam o caminho da pasta de trabalho desta máquina.
 TT="${T#/}"

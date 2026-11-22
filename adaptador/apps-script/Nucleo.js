@@ -235,6 +235,34 @@ var Nucleo = (function () {
     });
   }
 
-  return { TIPOS: TIPOS, executar: executar, ciclo: ciclo, receberArquivo: receberArquivo, formatoPeloConteudo: formatoPeloConteudo };
+  // Envio direto para contas Gmail (mandato 13, P3-M12-B-01). O Web App fica
+  // aberto sem login do Google (ANYONE_ANONYMOUS, executando como a conta de
+  // execução): quem chama pode ser qualquer um, e a autorização é só o
+  // bilhete, conferido pelo Worker. Por isso, antes da trava, do Worker e do
+  // Drive, esta conferência barata recusa o que não pode ser um envio: o
+  // envio desligado (propriedade ENVIO_DIRETO diferente de ABERTO), corpo
+  // ausente ou de outro tipo (só text/plain, que dispensa o preflight), corpo
+  // maior que o base64 de 10 MiB com folga para as chaves (antes de ler o
+  // JSON), JSON inválido, chaves que não sejam exatamente bilhete e
+  // conteudo_base64, bilhete fora da forma e base64 malformado. O trabalho de
+  // cada recusa é limitado pelo tamanho do corpo; nenhuma toca no Worker.
+  var LIMITE_CORPO = Math.ceil(LIMITE_BYTES / 3) * 4 + 256;
+  function conferirEnvio(postData, aberto) {
+    if (!aberto) return { erro: 'ENVIO_DESLIGADO' };
+    if (!postData || typeof postData.contents !== 'string') return { erro: 'PEDIDO_INVALIDO' };
+    if (typeof postData.type !== 'string' || !/^text\/plain(\s*;|$)/i.test(postData.type)) return { erro: 'TIPO_DE_CONTEUDO' };
+    if (postData.contents.length > LIMITE_CORPO) return { erro: 'ARQUIVO_GRANDE_DEMAIS' };
+    var p;
+    try { p = JSON.parse(postData.contents); } catch (e) { return { erro: 'PEDIDO_INVALIDO' }; }
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return { erro: 'PEDIDO_INVALIDO' };
+    var chaves = Object.keys(p).sort();
+    if (chaves.length !== 2 || chaves[0] !== 'bilhete' || chaves[1] !== 'conteudo_base64') return { erro: 'PEDIDO_INVALIDO' };
+    if (typeof p.bilhete !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(p.bilhete)) return { erro: 'BILHETE_INVALIDO' };
+    if (typeof p.conteudo_base64 !== 'string' || !p.conteudo_base64.length) return { erro: 'ARQUIVO_VAZIO' };
+    if (p.conteudo_base64.length % 4 !== 0 || !/^[A-Za-z0-9+\/]+={0,2}$/.test(p.conteudo_base64)) return { erro: 'PEDIDO_INVALIDO' };
+    return { pedido: { bilhete: p.bilhete, conteudo_base64: p.conteudo_base64 } };
+  }
+
+  return { TIPOS: TIPOS, executar: executar, ciclo: ciclo, receberArquivo: receberArquivo, formatoPeloConteudo: formatoPeloConteudo, conferirEnvio: conferirEnvio, LIMITE_CORPO: LIMITE_CORPO };
 })();
 

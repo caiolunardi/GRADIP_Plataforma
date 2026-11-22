@@ -8,6 +8,9 @@
 //   PLANILHA_ANCORAS_ID  planilha restrita das âncoras (DP-09)
 //   PASTA_RECEBIDOS_ID   pasta de teste do envio direto (DP-08 c)
 //   DESTINOS_PERMITIDOS  e-mails de teste que podem receber (lista fechada)
+//   ENVIO_DIRETO         ABERTO liga o envio direto pelo Web App (doPost);
+//                        ausente ou outro valor, todo envio ouve
+//                        ENVIO_DESLIGADO antes da trava e do Worker
 // O Worker confere o token de identidade (ScriptApp.getIdentityToken): o
 // público é o cliente OAuth do projeto do Google Cloud deste script, e o
 // e-mail precisa ser o de int_clientes.conta_execucao. O adaptador não
@@ -154,21 +157,31 @@ function ensaioConclusaoPerdida() {
 
 // Envio direto (DP-08 c): a página manda o arquivo com o bilhete, em
 // text/plain (sem preflight), para o Web App deste projeto.
-// Um envio por vez neste projeto (LockService); a exclusão que vale é a
-// transferência aberta pelo Worker (DOC.BILHETE.USAR), que recusa a segunda
-// apresentação simultânea com TRANSFERENCIA_EM_CURSO.
-function doPost(e) {
-  var pedido;
-  try { pedido = JSON.parse(e.postData.contents); } catch (x) { pedido = null; }
+// Mandato 13 (P3-M12-B-01): o Web App é implantado "Executar como: eu" (a
+// conta de execução) e "Quem tem acesso: qualquer pessoa" (ANYONE_ANONYMOUS
+// no appsscript.json), para que a página de um usuário só com Gmail chegue
+// aqui sem sessão do Google e sem cookie (fetch com credentials: 'omit'). O
+// acesso ao Google não autoriza nada: a única entrada é o doPost, que só
+// recebe um arquivo com bilhete (não há doGet, nem tarefa, nem leitura), e
+// a autorização é o bilhete, apresentado ao Worker com o token da conta de
+// execução. A resposta é só {ok, erro, documento_id, ja_concluido}; nenhum
+// token, bilhete ou ID do Drive volta à página, e nada vai ao log.
+// Um envio por vez neste projeto (LockService), tomado só depois da
+// conferência barata; a exclusão que vale é a transferência aberta pelo
+// Worker (DOC.BILHETE.USAR), que recusa a segunda apresentação simultânea
+// com TRANSFERENCIA_EM_CURSO.
+function receberEnvio_(e, chamar) {
+  var c = Nucleo.conferirEnvio(e && e.postData, PropertiesService.getScriptProperties().getProperty('ENVIO_DIRETO') === 'ABERTO');
+  if (!c.pedido) return { ok: false, erro: c.erro };
   var trava = LockService.getScriptLock();
-  var r;
-  if (!trava.tryLock(20000)) r = { ok: false, erro: 'ADAPTADOR_OCUPADO' };
-  else {
-    try { r = Nucleo.receberArquivo(fachada_(), chamarWorker_, Utilities.getUuid, pedido); }
-    catch (x) { r = { ok: false, erro: 'FALHA_TEMPORARIA' }; }
-    finally { trava.releaseLock(); }
-  }
-  return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
+  if (!trava.tryLock(20000)) return { ok: false, erro: 'ADAPTADOR_OCUPADO' };
+  try { return Nucleo.receberArquivo(fachada_(), chamar, Utilities.getUuid, c.pedido); }
+  catch (x) { return { ok: false, erro: 'FALHA_TEMPORARIA' }; }
+  finally { trava.releaseLock(); }
+}
+
+function doPost(e) {
+  return ContentService.createTextOutput(JSON.stringify(receberEnvio_(e, chamarWorker_))).setMimeType(ContentService.MimeType.JSON);
 }
 
 // Só na homologação, executada à mão (P3_HOMOLOGACAO.md, seção 1.2): mostra

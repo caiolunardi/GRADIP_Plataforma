@@ -25,6 +25,7 @@ export function servicosGoogle({ props: inicial = {} } = {}) {
   const falhas = { abrir: 0, substituirNa: 0, marcar: 0, rascunho: 0, criarAntes: 0, criarDepois: 0 };
   const conta = { copias: 0, aberturas: 0, substituicoes: 0, salvos: 0, enviados: 0, criados: 0 };
   let n = 0;
+  let uuids = 0;
   const novoId = () => `arquivo-ficticio-${String(++n).padStart(6, '0')}`;
   const pasta = (id) => arquivos.set(id, { id, pasta: true, pai: null, lixeira: false, appProperties: {} });
   ['pasta-ficticia', 'pasta-recebidos-ficticia'].forEach(pasta);
@@ -79,16 +80,37 @@ export function servicosGoogle({ props: inicial = {} } = {}) {
     computeDigest: (_, bytes) => comSinal(createHash('sha256').update(semSinal(bytes)).digest()),
     base64Decode: (s) => comSinal(Buffer.from(s, 'base64')),
     newBlob: (bytes, tipo, nome) => ({ bytes: semSinal(bytes), nome }),
+    getUuid: () => `0000aaaa-0000-4000-8000-${String(++uuids).padStart(12, '0')}`,
   };
+  // Mandato 13 (envio direto): a trava conta as tentativas e pode estar
+  // ocupada; o ContentService devolve o texto e o tipo; o UrlFetchApp e o
+  // ScriptApp registram cada chamada (rota e cabeçalhos, sem o token) e
+  // respondem o que o teste mandar, de forma síncrona como no Apps Script.
+  // Sem resposta definida, a chamada lança: prova que a recusa não chegou lá.
+  const trava = { tentativas: 0, ocupada: false, presa: false };
+  const LockService = { getScriptLock: () => ({ tryLock: () => { trava.tentativas++; if (trava.ocupada) return false; trava.presa = true; return true; }, releaseLock: () => { trava.presa = false; } }) };
+  const ContentService = { MimeType: { JSON: 'application/json' }, createTextOutput: (texto) => ({ texto, tipo: null, setMimeType(t) { this.tipo = t; return this; } }) };
+  const web = { chamadas: [], tokens: 0, responder: null };
+  const UrlFetchApp = { fetch: (url, opcoes) => {
+    const rota = String(url).split('/api/adaptador/')[1];
+    web.chamadas.push({ url: String(url).split('/api/adaptador/')[0], rota, cliente: opcoes.headers['X-Gradip-Cliente'], comToken: /^Bearer token-ficticio-/.test(opcoes.headers.Authorization), corpo: JSON.parse(opcoes.payload) });
+    if (!web.responder) throw new Error('UrlFetchApp chamado sem resposta definida no teste');
+    const r = web.responder(rota, JSON.parse(opcoes.payload));
+    return { getContentText: () => JSON.stringify(r), getResponseCode: () => 200 };
+  } };
+  const ScriptApp = { getIdentityToken: () => { web.tokens++; return `token-ficticio-${web.tokens}`; } };
   const DriveApp = { getFileById: (id) => ({ getBlob: () => ({ getBytes: () => comSinal(arquivos.get(id).bytes) }) }) };
   const PropertiesService = { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, String(v)) }) };
-  return { servicos: { Drive, DocumentApp, GmailApp, Utilities, DriveApp, PropertiesService }, arquivos, rascunhos, falhas, conta, props };
+  return { servicos: { Drive, DocumentApp, GmailApp, Utilities, DriveApp, PropertiesService, LockService, ContentService, UrlFetchApp, ScriptApp }, arquivos, rascunhos, falhas, conta, props, trava, web };
 }
 
 // O núcleo e a fachada reais no mesmo contexto, como no projeto Apps Script.
+// R e P são o receberEnvio_ e o doPost do mandato 13 (ausentes em código
+// anterior); logs guarda o que o adaptador escreveria no console.
 export function carregarAdaptador(simulado) {
-  const ctx = vm.createContext({ ...simulado.servicos, console: { log() {} } });
-  vm.runInContext(`${FONTE_NUCLEO}\n${FONTE_CODIGO}\nthis.N = Nucleo; this.F = fachada_;`, ctx);
-  return { N: ctx.N, g: ctx.F() };
+  const logs = [];
+  const ctx = vm.createContext({ ...simulado.servicos, console: { log: (...a) => logs.push(a.join(' ')), error: (...a) => logs.push(a.join(' ')), warn: (...a) => logs.push(a.join(' ')) } });
+  vm.runInContext(`${FONTE_NUCLEO}\n${FONTE_CODIGO}\nthis.N = Nucleo; this.F = fachada_; this.R = typeof receberEnvio_ === 'function' ? receberEnvio_ : undefined; this.P = typeof doPost === 'function' ? doPost : undefined; this.FUNCOES = Object.keys(this).filter((k) => typeof this[k] === 'function');`, ctx);
+  return { N: ctx.N, g: ctx.F(), R: ctx.R, P: ctx.P, funcoes: [...ctx.FUNCOES], logs };
 }
 export const simples = (o) => JSON.parse(JSON.stringify(o));

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!--
+  Página do envio direto do ensaio da homologação (pacote P3, mandato 13,
+  achado P3-M12-B-01; cenários H-51 a H-56 de P3_HOMOLOGACAO.md).
+  Servida pela origem de teste do portal do aluno (a que está em ORIGENS no
+  Worker e em "Origens JavaScript autorizadas" do cliente de login G-3), no
+  mesmo site do WORKER_URL, porque o cookie da sessão é SameSite=Strict.
+  Abrir num navegador (ou perfil) em que só a conta Gmail de teste está
+  conectada ao Google:
+    envio_ensaio.html?cliente=<ID do cliente G-3>&worker=<WORKER_URL>&webapp=<URL /exec do Web App>
+  Caminho: (1) "Fazer login com o Google" (só escopos básicos) dá o token de
+  identidade, que vai uma vez ao Worker (POST /api/sessao, com cookie);
+  (2) o Worker emite o bilhete (DOC.BILHETE.EMITIR) para o arquivo escolhido,
+  com o SHA-256 e o tamanho calculados aqui; (3) a página manda o arquivo e o
+  bilhete ao Web App em text/plain, sem cookie (credentials: 'omit'), e lê a
+  resposta depois do redirecionamento do Google; (4) a sessão é encerrada.
+  O token, o cookie e o bilhete ficam só na memória da página: nada é
+  mostrado, guardado, impresso no console ou mandado a outro lugar. A página
+  mostra só o status, a resposta do Worker, o resultado do Web App (ok, erro,
+  documento_id, ja_concluido) e os tempos.
+  Os botões de recusa mandam, com o mesmo arquivo, um bilhete que o Worker
+  não conhece (H-53), um bilhete emitido e só usado depois do prazo (H-54)
+  e um bilhete novo com outro conteúdo de mesmo tamanho (H-55).
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>GRADIP · envio direto do ensaio · HOMOLOGAÇÃO</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; }
+    pre { background: #f4f4f4; padding: .5rem .75rem; white-space: pre-wrap; font: 13px/1.4 ui-monospace, monospace; }
+    .aviso { background: #fff4d6; padding: .5rem .75rem; border-radius: .25rem; }
+    button { margin: .25rem .25rem .25rem 0; }
+  </style>
+  <script src="https://accounts.google.com/gsi/client" async></script>
+</head>
+<body>
+  <h1>Envio direto do ensaio (homologação)</h1>
+  <p class="aviso">Só a conta Gmail de teste e arquivos fictícios (PDF, PNG ou JPEG até 10 MiB). Nenhum documento pessoal.</p>
+  <div id="botao"></div>
+  <p><label>Arquivo fictício <input type="file" id="arquivo" accept="application/pdf,image/png,image/jpeg"></label></p>
+  <p>
+    <button id="enviar" disabled>H-51/H-52 · emitir bilhete e enviar</button>
+    <button id="repetir" disabled>H-52/H-54 · enviar de novo o bilhete atual</button>
+    <button id="guardar" disabled>H-54 · só emitir o bilhete (enviar depois do prazo)</button>
+    <button id="desconhecido" disabled>H-53 · bilhete desconhecido</button>
+    <button id="divergente" disabled>H-55 · conteúdo divergente</button>
+    <button id="sair" disabled>sair</button>
+  </p>
+  <pre id="saida"></pre>
+  <script>
+    const p = new URLSearchParams(location.search);
+    const cliente = p.get('cliente'); const worker = (p.get('worker') || '').replace(/\/+$/, ''); const webapp = p.get('webapp') || '';
+    const saida = document.getElementById('saida');
+    const linha = (o) => { saida.textContent += JSON.stringify(o) + '\n'; };
+    const valido = cliente && /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(cliente)
+      && /^https:\/\/[a-z0-9.-]+$/.test(worker)
+      && /^https:\/\/script\.google\.com\/(a\/macros\/[a-z0-9.-]+|macros)\/s\/[A-Za-z0-9_-]+\/exec$/.test(webapp);
+    // Só na memória: nunca vão à tela, ao console nem ao armazenamento.
+    let bilhete = null; let documento = null; let bytes = null;
+    const novoUuid = () => crypto.randomUUID();
+    const hex = (b) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
+    const base64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+    const formato = (u8) => (u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46 ? 'PDF' : u8[0] === 0x89 && u8[1] === 0x50 ? 'PNG' : u8[0] === 0xff && u8[1] === 0xd8 ? 'JPEG' : null);
+    // Chamadas ao Worker: com o cookie da sessão (mesmo site) e o cabeçalho próprio.
+    async function aoWorker(metodo, caminho, corpo) {
+      const r = await fetch(worker + caminho, { method: metodo, credentials: 'include', headers: { 'content-type': 'application/json', 'x-gradip-requisicao': '1' }, body: corpo === undefined ? undefined : JSON.stringify(corpo) });
+      let j = null; try { j = await r.json(); } catch (e) { j = null; }
+      return { status: r.status, corpo: j };
+    }
+    // Ao Web App: text/plain (sem preflight), sem cookie do Google. O Google
+    // responde com um redirecionamento a script.googleusercontent.com, que o
+    // fetch segue; a resposta final é lida se ela trouxer o cabeçalho CORS.
+    async function aoWebApp(b, u8) {
+      const t0 = performance.now();
+      try {
+        const r = await fetch(webapp, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ bilhete: b, conteudo_base64: base64(u8) }) });
+        const texto = await r.text();
+        let j = null; try { j = JSON.parse(texto); } catch (e) { j = null; }
+        const resultado = j && typeof j === 'object' ? { ok: j.ok, erro: j.erro, documento_id: j.documento_id, ja_concluido: j.ja_concluido } : { nao_json: true, tamanho: texto.length };
+        return { status: r.status, redirecionado: r.redirected, host_final: new URL(r.url).host, resultado, ms: Math.round(performance.now() - t0) };
+      } catch (e) {
+        // Erro de rede ou CORS: o navegador não mostra o motivo à página; ver o console de rede (sem copiar o corpo).
+        return { falha_de_transporte: String(e && e.name), ms: Math.round(performance.now() - t0) };
+      }
+    }
+    async function emitir(u8) {
+      const sha = hex(await crypto.subtle.digest('SHA-256', u8));
+      documento = novoUuid();
+      const r = await aoWorker('POST', '/api/operacoes/DOC.BILHETE.EMITIR', { execucao_id: novoUuid(), dados: { id: documento, bilhete_id: novoUuid(), tipo_codigo: 'RG', nome_arquivo: 'ficticio.' + formato(u8).toLowerCase().replace('jpeg', 'jpg'), formato: formato(u8), tamanho_bytes: u8.length, sha256: sha } });
+      bilhete = r.corpo && r.corpo.devolvido ? r.corpo.devolvido.bilhete : null;
+      linha({ passo: 'emitir', status: r.status, resposta: r.corpo && r.corpo.resposta, motivo: r.corpo && r.corpo.motivo, documento_id: documento, bilhete_recebido: !!bilhete });
+      return !!bilhete;
+    }
+    const botoes = ['enviar', 'repetir', 'guardar', 'desconhecido', 'divergente', 'sair'].map((id) => document.getElementById(id));
+    const ligar = (v) => botoes.forEach((b) => { b.disabled = !v; });
+    async function lerArquivo() {
+      const f = document.getElementById('arquivo').files[0];
+      if (!f) { linha({ erro: 'escolha um arquivo fictício' }); return null; }
+      const u8 = new Uint8Array(await f.arrayBuffer());
+      if (!formato(u8) || u8.length > 10 * 1024 * 1024) { linha({ erro: 'PDF, PNG ou JPEG de até 10 MiB' }); return null; }
+      return u8;
+    }
+    if (!valido) {
+      linha({ erro: 'Abra com ?cliente=<ID do cliente G-3>&worker=<WORKER_URL https>&webapp=<URL /exec do Web App>' });
+    } else {
+      window.addEventListener('load', () => {
+        google.accounts.id.initialize({
+          client_id: cliente, ux_mode: 'popup', auto_select: false,
+          callback: async (r) => {
+            const s = await aoWorker('POST', '/api/sessao', { credencial: r.credential });
+            linha({ passo: 'entrar', status: s.status, resposta: s.corpo && s.corpo.resposta, motivo: s.corpo && s.corpo.motivo, vinculacao: s.corpo && s.corpo.vinculacao });
+            ligar(s.status === 200);
+          },
+        });
+        google.accounts.id.renderButton(document.getElementById('botao'), { type: 'standard', text: 'signin_with', locale: 'pt-BR' });
+      });
+      document.getElementById('enviar').onclick = async () => {
+        bytes = await lerArquivo(); if (!bytes || !(await emitir(bytes))) return;
+        linha({ passo: 'H-51 enviar', ...(await aoWebApp(bilhete, bytes)) });
+      };
+      document.getElementById('repetir').onclick = async () => {
+        if (!bilhete) { linha({ erro: 'emita um bilhete antes' }); return; }
+        linha({ passo: 'H-52 repetir ou H-54 depois do prazo', ...(await aoWebApp(bilhete, bytes)) });
+      };
+      document.getElementById('guardar').onclick = async () => {
+        bytes = await lerArquivo(); if (!bytes || !(await emitir(bytes))) return;
+        linha({ passo: 'H-54 bilhete emitido; esperar mais que BILHETE_MINUTOS e usar "enviar de novo"', emitido_em: new Date().toLocaleTimeString() });
+      };
+      document.getElementById('desconhecido').onclick = async () => {
+        const u8 = bytes || (await lerArquivo()); if (!u8) return;
+        const outro = btoa(String.fromCharCode.apply(null, crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        linha({ passo: 'H-53 bilhete desconhecido', ...(await aoWebApp(outro, u8)) });
+      };
+      document.getElementById('divergente').onclick = async () => {
+        const u8 = await lerArquivo(); if (!u8 || !(await emitir(u8))) return;
+        const trocado = u8.slice(); trocado[trocado.length - 1] ^= 0x01;
+        linha({ passo: 'H-55 conteúdo divergente', ...(await aoWebApp(bilhete, trocado)) });
+      };
+      document.getElementById('sair').onclick = async () => {
+        const r = await aoWorker('DELETE', '/api/sessao');
+        bilhete = null; bytes = null; ligar(false);
+        linha({ passo: 'sair', status: r.status });
+      };
+    }
+  </script>
+</body>
+</html>

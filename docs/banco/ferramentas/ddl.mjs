@@ -914,12 +914,17 @@ function cenarios(proposta, simulacao) {
       const iso = (ms) => new Date(ms).toISOString(); const t0 = Date.now();
       db.exec(`UPDATE ace_atribuicoes SET inicio_em = '${iso(t0 - 3600e3)}' WHERE id = '${ATRIB_TRT}';
         UPDATE ace_sessoes SET criada_em = '${iso(t0 - 3600e3)}', expira_em = '${iso(t0 + 3600e3)}' WHERE id = '${S_EQUIPE}'`);
-      const antes = new Date().toISOString(); const x = executar(db, concluirPedido(uuid(211), 1)); const depois = new Date().toISOString();
+      // Mandato 13 (P3-M12-N-01): a origem do instante é conferida com o
+      // próprio relógio do SQLite, lido antes e depois do batch. A hora do
+      // JavaScript é outro relógio e pode ficar alguns milissegundos à frente
+      // (observado no Windows); ela não serve de limite.
+      const relogioDoBanco = () => db.prepare(`SELECT ${RELOGIO_DO_BANCO} AS t`).get().t;
+      const antes = relogioDoBanco(); const x = executar(db, concluirPedido(uuid(211), 1)); const depois = relogioDoBanco();
       const d = datasGravadas(db); const instante = x.decisao.instante;
       espera(x.decisao.resposta === 'SUCESSO' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$/.test(instante || '') && antes <= instante && instante <= depois
         && d.estado_alterado_em === instante && d.linha_do_tempo === instante && d.sucessos === instante
         && db.prepare('SELECT count(*) AS n FROM sis_execucoes_em_curso').get().n === 0,
-        'C13g: sem o relógio controlado, o instante da decisão vem do relógio do SQLite (UTC, com milissegundos), fica entre as horas lidas antes e depois do batch e é o mesmo na classificação e nas datas gravadas', r);
+        'C13g: sem o relógio controlado, o instante da decisão vem do relógio do SQLite (UTC, com milissegundos), fica entre as leituras do mesmo relógio do banco antes e depois do batch e é o mesmo na classificação e nas datas gravadas', r);
     }
     {
       const db = novo(); db.exec(`UPDATE ace_atribuicoes SET fim_em = '${PRAZO}' WHERE id = '${ATRIB_TRT}'`); acertarRelogio(db, NA_DECISAO);
