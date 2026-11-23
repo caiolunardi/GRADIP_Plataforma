@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Recursos Google informados prontos; publicar Worker com segredos (23/11/2026)
+
+Responsável informou concluídos os recursos fictícios e mostrou as seis propriedades do Apps Script preenchidas. IDs/e-mail não são transcritos ao Git. A URL está visualmente truncada e a tela em edição: lembrar de salvar as propriedades. Conteúdo/permissões dos recursos não foram inspecionados remotamente.
+
+Preparado [roteiro de publicação exclusiva do Worker](../docs/auditorias/banco-p3-20261123/PUBLICAR_WORKER.md): cinco segredos no mesmo deploy, entrada privada local dos IDs, geração/preservação da chave de integridade, 53 fontes fixadas, conta/D1 e catálogo das 14 migrations reconfirmados. **22/22 controles locais**, incluindo dry-run com Wrangler real e API real local para as três provas HTTP.
+
+**Próximo:** responsável publicar `gradip-banco-homologacao` e enviar JSON resumido. O deploy também ativa os dois gatilhos agendados previstos no P3. Não executa admissão inicial nem publica o Apps Script. D1 segue com 14 migrations; login real e aceite integral do P3 ainda pendentes. [Rodada 081](rodadas/2026-11-23-081-banco-p3-recursos-publicacao-preparada.md).
+
 ## Banco — Diagnóstico do Apps Script passou; preparar recursos de teste (23/11/2026)
 
 Responsável executou `diagnosticoIdentidade`: conclusão sem erro, emissor Google, **email_verified true**, **tem_hd true** e audiência distinta do cliente Web. Tela mostra os três arquivos e serviço Drive. Nenhum ID/token é transcrito ao Git.
@@ -699,5 +707,6 @@ Saída do PowerShell fornecida pelo responsável:
 - Adaptação da navegação categorizada no Painel de Solicitações GAS, preservando links internos de cada seção.
 - Todos os 12 links e os modos Menu e Abas continuam; portal dos alunos e Apps Scripts não foram alterados.
 - Código publicado na main, sem deploy ou backend. Ver docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md e rodada 013.
+
 
 

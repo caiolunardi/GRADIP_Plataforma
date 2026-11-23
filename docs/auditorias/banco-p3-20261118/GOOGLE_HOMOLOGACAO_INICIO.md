@@ -1,5 +1,7 @@
 # P3: Google de homologação após as D-047 e D-048
 
+**Recursos informados prontos em 23/11/2026 (rodada 081):** recebida a tela das seis propriedades do Apps Script. Salvar as propriedades. O [roteiro de publicação do Worker com cinco segredos](../banco-p3-20261123/PUBLICAR_WORKER.md) foi preparado e validado localmente; a execução remota pelo responsável ainda está pendente.
+
 **Diagnóstico manual confirmado em 23/11/2026 (rodada 080):** o Apps Script emitiu token e concluiu o diagnóstico com email_verified true, tem_hd true e público distinto do login. A próxima etapa é [preparar recursos fictícios e propriedades](../banco-p3-20261123/RECURSOS_GOOGLE_PROXIMO_PASSO.md). A verificação pelo Worker e o doPost anônimo seguem pendentes.
 
 **Cliente Web confirmado em 23/11/2026 (rodada 079):** imagem do responsável confirma Aplicativo da Web e as duas origens dos portais. O cliente está criado; seu ID e segredo ficam fora do Git. Próximo: [Apps Script institucional e diagnóstico da identidade](../banco-p3-20261123/APPS_SCRIPT_PROXIMO_PASSO.md).
@@ -79,5 +81,6 @@ A implantação proposta é "Executar como: eu" e "Quem tem acesso: Qualquer pes
 [Parecer independente do mandato 13](../banco-p3-20261123/REAUDITORIA_MANDATO_13.md) · [Roteiro completo H/E](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md)
 
 Referências de manifesto, Web Apps, ContentService e getIdentityToken reconferidas em 23/11/2026; ver o parecer. A documentação não substitui a prova real de política, token e CORS.
+
 
 

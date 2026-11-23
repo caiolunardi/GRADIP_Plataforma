@@ -1,9 +1,17 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — Publicação do Worker com segredos preparada (23/11/2026)
+
+- [x] Recursos fictícios e propriedades do Apps Script informados prontos; tela com campos preenchidos recebida. [Rodada 081](rodadas/2026-11-23-081-banco-p3-recursos-publicacao-preparada.md).
+- [x] Publicação exclusiva do Worker preparada e validada: 22/22 controles, dry-run com Wrangler real e API real local nas provas HTTP.
+- [ ] Responsável salvar as propriedades do Apps Script e executar o [roteiro de publicação](../docs/auditorias/banco-p3-20261123/PUBLICAR_WORKER.md), com os IDs digitados localmente.
+- [ ] Confirmar publicação e cinco segredos; depois admissão inicial, login real, conexão do adaptador e H/E.
+- [ ] Confirmar tipo de projeto Cloud do Apps Script e os parâmetros separados ainda propostos; aceite integral do P3 continua pendente.
+
 ## Banco — Diagnóstico do adaptador confirmado; recursos institucionais pendentes (23/11/2026)
 
 - [x] `diagnosticoIdentidade` manual concluído: email_verified true, tem_hd true e público distinto do cliente Web. [Rodada 080](rodadas/2026-11-23-080-banco-p3-diagnostico-adaptador-ok.md).
-- [ ] Responsável [preparar recursos fictícios e propriedades do script](../docs/auditorias/banco-p3-20261123/RECURSOS_GOOGLE_PROXIMO_PASSO.md).
+- [x] Responsável informou recursos preparados e mostrou seis propriedades na rodada 081; lembrar de salvar a tela.
 - [ ] Confirmar o tipo de projeto Cloud do Apps Script pela configuração, guardar a audiência privadamente e configurar segredos do Worker.
 - [ ] Admissão inicial, publicação isolada, autenticação do adaptador e H/E reais, incluindo doPost anônimo/CORS, antes do aceite integral do P3.
 - [ ] Parâmetros separados ainda propostos (último uso 5 min, bilhete 10 min e transferência 120 s) e P4 permanecem pendentes.
@@ -517,5 +525,6 @@
 - [x] Abrir o grupo da página atual automaticamente; preservar modo Abas e Portal do Aluno.
 - [ ] Testar Vite build e navegador Chrome/Brave (desktop/celular, temas, teclado e troca de seções).
 - [ ] Publicar manualmente somente Worker servidores após revisão.
+
 
 
