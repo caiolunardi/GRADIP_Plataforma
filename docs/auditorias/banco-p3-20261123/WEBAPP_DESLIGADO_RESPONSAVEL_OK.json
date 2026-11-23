@@ -1,0 +1,13 @@
+{
+  "origem": "JSON enviado pelo responsavel no chat em 23/11/2026; sem reexecucao remota do auditor",
+  "webapp_desligado_p3": "OK",
+  "http": 200,
+  "resposta_json": true,
+  "erro": "ENVIO_DESLIGADO",
+  "credenciais": "OMITIDAS",
+  "conteudo_enviado": "JSON_VAZIO",
+  "arquivo_enviado": false,
+  "redirecionado": true,
+  "host_final": "script.googleusercontent.com",
+  "ensaio_positivo": "PENDENTE"
+}

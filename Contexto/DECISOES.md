@@ -359,3 +359,8 @@ Responsavel executou a98cb6b somente de leitura e enviou conferencia_tarefa_p3 O
 ## Registro operacional — Subcaso H-31 de pasta encerrado (23/11/2026)
 
 Responsavel confirmou visualmente pasta nos recebidos e vazia, com duas imagens. Com ciclo e fecho D1 anteriores, encerrado DRIVE.PASTA.CRIAR do H-31; nao e aceite dos demais tipos ou do P3 integral. Preparado transporte do Web App com envio desligado conforme desenho do mandato 13, sem implantacao pelo auditor. A verificacao/implantacao institucional e o teste reais sao do responsavel; sem inferir mudanca de politica Workspace, conta pessoal, gatilho, merge ou producao. [Rodada 090](rodadas/2026-11-23-090-banco-p3-pasta-encerrada-webapp-desligado-preparado.md).
+
+
+## Registro operacional — Transporte anonimo do Web App aprovado (23/11/2026)
+
+Responsavel enviou webapp_desligado_p3 OK: HTTP 200, JSON ENVIO_DESLIGADO, sem credenciais/arquivo e com redirecionamento a script.googleusercontent.com. Comprova esse transporte real, nao bilhete/token no doPost/Drive. Nao e nova decisao de arquitetura ou aceite integral do P3. Preparo H-51 completo requer conta Gmail de teste sem acesso institucional conforme roteiro auditado; disponibilidade perguntada ao responsavel. [Rodada 091](rodadas/2026-11-23-091-banco-p3-webapp-desligado-ok-preparo-h51.md).

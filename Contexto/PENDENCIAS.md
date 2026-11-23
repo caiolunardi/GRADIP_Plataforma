@@ -1,14 +1,14 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Pasta H-31 encerrada; Web App do envio pendente (23/11/2026)
+## Banco — Transporte anonimo aprovado; envio positivo pendente (23/11/2026)
 
 - [x] Worker/cinco segredos, HTTP, admissao, login, cliente e D1/14 migrations confirmados.
-- [x] Subcaso H-31 DRIVE.PASTA.CRIAR encerrado: carga/trilha, reserva/efeito/conclusao reais, fecho D1 e pasta vazia confirmada por duas imagens (rodada 090).
-- [x] Preparado ensaio do Web App com envio desligado: 10/10 controles DOM/HTTP simulados.
-- [ ] Responsavel verificar modalidade anonima, implantar [Web App de homologacao com ENVIO_DIRETO ausente](../docs/auditorias/banco-p3-20261123/WEBAPP_DESLIGADO_PROXIMO_PASSO.md) e enviar JSON do teste de transporte; ou registrar bloqueio da politica Workspace.
-- [ ] Executar ensaio positivo H-51 e H-52 a H-56: token no doPost anonimo, bilhete, arquivo, hash, repeticao e recusas.
-- [ ] Tratar P3-OBS-01 em rodada propria; ciclo original intacto.
-- [ ] Ensaiar demais tipos do H-31/H/E, parametros separados e aceite integral do P3 antes do P4.
+- [x] H-31 DRIVE.PASTA.CRIAR encerrado com ciclo real, fecho D1 e visual.
+- [x] Web App com envio desligado: HTTP 200, ENVIO_DESLIGADO legivel, credentials omit e redirecionamento para script.googleusercontent.com (rodada 091).
+- [ ] Responsavel confirmar outra conta Gmail propria de teste sem acesso institucional, para preparar a admissao pela receita p3_envio_gmail.json; nao solicitar token/e-mail no chat.
+- [ ] H-51 positivo com Gmail de teste isolado e PDF sintetico: bilhete, getIdentityToken dentro do doPost anonimo, hash e arquivo no Drive.
+- [ ] H-52 a H-56 e revogacao da admissao de teste; remover ENVIO_DIRETO ao finalizar.
+- [ ] Demais tipos H-31/H/E, P3-OBS-01, parametros separados propostos e aceite integral do P3 antes do P4.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 

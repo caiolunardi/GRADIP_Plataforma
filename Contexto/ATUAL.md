@@ -1,12 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Criacao de pasta encerrada; Web App com envio desligado preparado (23/11/2026)
+## Banco — Web App anonimo com envio desligado aprovado (23/11/2026)
 
-Responsavel confirmou por declaracao e duas imagens que a pasta de ensaio esta dentro de RECEBIDOS e vazia. Com carga/trilha, ciclo real, fecho D1 (uma tentativa, um evento de conclusao, CONCLUIDA/NO_DRIVE e ID correspondente) e visual, **subcaso H-31 DRIVE.PASTA.CRIAR ENCERRADO**. Nao e aceite integral do H-31 ou P3.
+Responsavel enviou **webapp_desligado_p3 OK**, HTTP 200, JSON legivel, ENVIO_DESLIGADO, credenciais OMITIDAS, JSON vazio, nenhum arquivo, redirecionamento para script.googleusercontent.com. O acesso anonimo/retorno CORS do Web App funcionou nesse teste. A implantacao foi feita pelo responsavel; nenhum Google remoto operado pelo auditor.
 
-Preparado [ensaio de transporte do Web App](../docs/auditorias/banco-p3-20261123/WEBAPP_DESLIGADO_PROXIMO_PASSO.md), com envio desligado. Responsavel verifica/implanta como conta institucional e modalidade anonima; painel envia {} por POST sem credenciais e espera ENVIO_DESLIGADO legivel. **10/10 controles DOM/HTTP simulados; nenhuma implantacao ou chamada Google remota pelo auditor.** Se a modalidade anonima nao existir na politica Workspace, registrar e parar, sem trocar para conta pessoal.
+Subcaso de pasta H-31 continua encerrado. Este teste do Web App nao exercitou token dentro do doPost, bilhete, arquivo, hash ou Drive: o interruptor desligado retorna antes desses servicos. **H-51 positivo e H-52 a H-56 ainda pendentes.**
 
-**Proximo:** implantacao de homologacao pelo responsavel e JSON do teste de envio desligado. Transporte real, token dentro do doPost anonimo, bilhetes/arquivo, H-51 a H-56, demais tipos/H/E e aceite integral do P3 continuam pendentes antes do P4. [Rodada 090](rodadas/2026-11-23-090-banco-p3-pasta-encerrada-webapp-desligado-preparado.md).
+**Proximo:** confirmar disponibilidade de outra conta Gmail propria de teste, sem acesso ao Apps Script/Drive institucional, e preparar a admissao pela receita p3_envio_gmail.json. H-51 completo usa essa conta em perfil onde so ela esta conectada; nao tratar login do administrador como equivalente. Pergunta de disponibilidade enviada ao responsavel, sem pedir o e-mail no chat. Depois, PDF sintetico e bilhete pelo fluxo auditado, com abertura temporaria de ENVIO_DIRETO apenas no ensaio e fechamento ao final. P3 integral e demais H/E continuam pendentes. [Rodada 091](rodadas/2026-11-23-091-banco-p3-webapp-desligado-ok-preparo-h51.md).
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
