@@ -1,5 +1,15 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Diagnóstico do Apps Script passou; preparar recursos de teste (23/11/2026)
+
+Responsável executou `diagnosticoIdentidade`: conclusão sem erro, emissor Google, **email_verified true**, **tem_hd true** e audiência distinta do cliente Web. Tela mostra os três arquivos e serviço Drive. Nenhum ID/token é transcrito ao Git.
+
+A prova é da função manual: verificação pelo Worker, autenticação da integração, `doPost` anônimo e CORS ainda não testados. A tela não confirma o tipo de projeto Cloud ligado ao script.
+
+**Próximo:** [criar recursos Google de teste e preencher propriedades](../docs/auditorias/banco-p3-20261123/RECURSOS_GOOGLE_PROXIMO_PASSO.md). Depois, segredos/configuração, admissão inicial, publicação isolada e ensaios H/E. Não houve fila ou publicação nesta rodada.
+
+D1 permanece com 14 migrations e catálogo 5/5; cliente Web com duas origens criado. P3 integral ainda em homologação; D-040 e demais decisões preservadas. [Rodada 080](rodadas/2026-11-23-080-banco-p3-diagnostico-adaptador-ok.md) · [Resumo](../docs/auditorias/banco-p3-20261123/DIAGNOSTICO_ADAPTADOR_OK.json)
+
 ## Banco — Cliente OAuth Web criado; próximo é Apps Script institucional (23/11/2026)
 
 O responsável confirmou por imagem o cliente **Aplicativo da Web** no projeto **GRADIP - Homologacao**, com as duas origens dos portais corretas. O ID do cliente e o segredo não são transcritos ao Git. A tela não comprova configuração do Worker ou login funcional.

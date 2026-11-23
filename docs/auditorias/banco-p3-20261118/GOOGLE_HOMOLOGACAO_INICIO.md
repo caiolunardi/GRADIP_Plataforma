@@ -1,5 +1,7 @@
 # P3: Google de homologação após as D-047 e D-048
 
+**Diagnóstico manual confirmado em 23/11/2026 (rodada 080):** o Apps Script emitiu token e concluiu o diagnóstico com email_verified true, tem_hd true e público distinto do login. A próxima etapa é [preparar recursos fictícios e propriedades](../banco-p3-20261123/RECURSOS_GOOGLE_PROXIMO_PASSO.md). A verificação pelo Worker e o doPost anônimo seguem pendentes.
+
 **Cliente Web confirmado em 23/11/2026 (rodada 079):** imagem do responsável confirma Aplicativo da Web e as duas origens dos portais. O cliente está criado; seu ID e segredo ficam fora do Git. Próximo: [Apps Script institucional e diagnóstico da identidade](../banco-p3-20261123/APPS_SCRIPT_PROXIMO_PASSO.md).
 
 **0046 aplicada em 23/11/2026 (rodada 078):** o responsável confirmou 13 → 14 migrations, pasta 77/77, catálogo 5/5, FK zero, backup/marcador salvos e segunda aplicação sem pendências. O comando não publicou o Worker. O próximo recurso é o [cliente OAuth Web do login](../banco-p3-20261123/LOGIN_GOOGLE_PROXIMO_PASSO.md).

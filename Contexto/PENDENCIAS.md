@@ -1,9 +1,17 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — Diagnóstico do adaptador confirmado; recursos institucionais pendentes (23/11/2026)
+
+- [x] `diagnosticoIdentidade` manual concluído: email_verified true, tem_hd true e público distinto do cliente Web. [Rodada 080](rodadas/2026-11-23-080-banco-p3-diagnostico-adaptador-ok.md).
+- [ ] Responsável [preparar recursos fictícios e propriedades do script](../docs/auditorias/banco-p3-20261123/RECURSOS_GOOGLE_PROXIMO_PASSO.md).
+- [ ] Confirmar o tipo de projeto Cloud do Apps Script pela configuração, guardar a audiência privadamente e configurar segredos do Worker.
+- [ ] Admissão inicial, publicação isolada, autenticação do adaptador e H/E reais, incluindo doPost anônimo/CORS, antes do aceite integral do P3.
+- [ ] Parâmetros separados ainda propostos (último uso 5 min, bilhete 10 min e transferência 120 s) e P4 permanecem pendentes.
+
 ## Banco — Cliente Web confirmado; preparar adaptador institucional (23/11/2026)
 
 - [x] Cliente OAuth Web no projeto pessoal de homologação, com as duas origens autorizadas, confirmado por imagem. [Rodada 079](rodadas/2026-11-23-079-banco-p3-cliente-oauth-web-confirmado.md).
-- [ ] Responsável criar o [projeto Apps Script institucional e executar diagnóstico](../docs/auditorias/banco-p3-20261123/APPS_SCRIPT_PROXIMO_PASSO.md).
+- [x] Projeto Apps Script criado e diagnóstico manual executado com sucesso, confirmado na rodada 080.
 - [ ] Guardar privadamente a audiência real do adaptador e manter diferente do cliente pessoal do login.
 - [ ] Preparar recursos institucionais de teste e concluir configuração/segredos, admissão inicial, publicação isolada e H/E.
 - [ ] Confirmar o contato de suporte no Branding, que não foi evidenciado nesta tela.
