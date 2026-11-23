@@ -1,12 +1,12 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Primeiro ciclo real passou; conferencia final da pasta pendente (23/11/2026)
+## Banco — Fecho D1 concluido; visual da pasta pendente (23/11/2026)
 
 - [x] Worker/cinco segredos, HTTP, admissao, login, cliente e D1/14 migrations confirmados.
-- [x] Fixture de pasta carregada com trilha/backup; primeiro ciclo real: reserva, DRIVE.PASTA.CRIAR e conclusao SUCESSO (rodada 088).
-- [x] Preparado modo --conferir somente de leitura, com verificacoes de estado, Drive correspondente, tentativas e evento.
-- [ ] Responsavel executar [conferencia do fecho](../docs/auditorias/banco-p3-20261123/CONFERIR_PASTA_PROXIMO_PASSO.md) e confirmar visualmente a pasta vazia nos recebidos.
-- [ ] Tratar P3-OBS-01 em rodada propria; originais do ciclo continuam intactos.
+- [x] Fixture e ciclo real DRIVE.PASTA.CRIAR: reserva, efeito e conclusao SUCESSO (rodada 088).
+- [x] Responsavel confirmou fecho D1 somente de leitura: CONCLUIDA/NO_DRIVE, uma tentativa, retorno Drive correspondente, nenhuma tentativa aberta, reserva liberada e um evento de conclusao; catalogo 5/5, FK zero (rodada 089).
+- [ ] Confirmar visualmente a pasta vazia de teste dentro dos recebidos para encerrar esse subcaso H-31.
+- [ ] Tratar P3-OBS-01 em rodada propria; originais do ciclo permanecem intactos.
 - [ ] Ensaiar demais tipos do H-31 e demais H/E, inclusive H-51 a H-56, parametros separados e aceite integral do P3 antes do P4.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)

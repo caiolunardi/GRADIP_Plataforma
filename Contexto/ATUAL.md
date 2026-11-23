@@ -1,12 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Primeiro ciclo real de pasta passou; fecho D1/visual pendente (23/11/2026)
+## Banco — Fecho D1 da pasta aprovado; visual pendente (23/11/2026)
 
-Responsavel carregou fixture 5fd4ed2: OK/APLICADA, trilha, catalogo 5/5, 14 migrations, FK zero. Apps Script em 14:07:37 retornou **CICLO_OK_COM_TAREFA**: DRIVE.PASTA.CRIAR/SUCESSO, reservar e concluir HTTP 200/SUCESSO. Conta executora, fachada Google e conclusao exercitados neste subcaso. Identificadores/caminhos privados omitidos no registro Git.
+Responsavel executou a98cb6b em modo somente de leitura: **conferencia_tarefa_p3 OK**, tarefa CONCLUIDA, pasta NO_DRIVE, uma tentativa registrada e com SUCESSO, nenhuma aberta, reserva liberada, conclusao registrada, ID Drive correspondente e um evento de conclusao. Catalogo 5/5, 14 migrations, FK zero. Evidencia recebida no chat, sem consulta remota do auditor.
 
-Preparada [conferencia somente de leitura](../docs/auditorias/banco-p3-20261123/CONFERIR_PASTA_PROXIMO_PASSO.md), modo --conferir com plano existente: CONCLUIDA/NO_DRIVE, retorno Drive correspondente, reserva liberada, tentativa/trilha. Sem criar tarefa ou executar ciclo novamente. **19 controles reexecutados**, modo de leitura e fecho testados com API original/SQLite; Google simulado, sem remoto do auditor.
+A carga e o ciclo real DRIVE.PASTA.CRIAR da rodada 088 permanecem confirmados. O fecho do banco esta aprovado para esse subcaso; **Drive_visual ainda PENDENTE_DE_CONFIRMACAO_DO_RESPONSAVEL**. Nenhuma foto ou declaracao visual recebida nesta rodada.
 
-**Proximo:** responsavel executar conferencia e confirmar a pasta vazia no Drive. Subcaso de pasta H-31 em fecho; demais tipos/H/E e aceite integral do P3 ainda pendentes antes do P4. [Rodada 088](rodadas/2026-11-23-088-banco-p3-ciclo-pasta-ok-fecho-preparado.md).
+**Proximo:** responsavel confirmar que a pasta vazia de ensaio esta dentro dos recebidos da homologacao. Depois, seguir aos demais tipos/ensaios H/E; nao repetir carga ou ciclo para esta conferencia. Aceite integral do P3 e parametros separados propostos continuam pendentes antes do P4. [Rodada 089](rodadas/2026-11-23-089-banco-p3-fecho-pasta-d1-ok-visual-pendente.md).
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

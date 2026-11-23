@@ -349,3 +349,8 @@ Responsavel enviou CONEXAO_OK_FILA_VAZIA, HTTP 200/SUCESSO e zero tarefas: token
 ## Registro operacional — Primeiro ciclo real de pasta passou (23/11/2026)
 
 Responsavel enviou carga sintetica OK e CICLO_OK_COM_TAREFA: DRIVE.PASTA.CRIAR, reserva/conclusao HTTP 200/SUCESSO. Nao e nova decisao de arquitetura. Preparada leitura de fecho D1; visual da pasta ainda pendente. O resultado cobre esse subcaso, nao todos os H/E nem aceite integral do P3. Sem inferir gatilho, producao ou merge. [Rodada 088](rodadas/2026-11-23-088-banco-p3-ciclo-pasta-ok-fecho-preparado.md).
+
+
+## Registro operacional — Fecho D1 da tarefa de pasta aprovado (23/11/2026)
+
+Responsavel executou a98cb6b somente de leitura e enviou conferencia_tarefa_p3 OK: CONCLUIDA/NO_DRIVE, uma tentativa com sucesso, nenhuma aberta, reserva encerrada, ID Drive correspondente, conclusao e um evento na trilha, catalogo 5/5, 14 migrations, FK zero. Evidencia recebida, sem reexecucao remota do auditor. Confirmacao visual da pasta ainda pendente; nao e aceite integral do H-31/P3 nem nova decisao de arquitetura. [Rodada 089](rodadas/2026-11-23-089-banco-p3-fecho-pasta-d1-ok-visual-pendente.md).
