@@ -1,0 +1,11 @@
+{
+  "preparo_p3": "OK",
+  "revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "wrangler": "4.162.0",
+  "banco": "gradip-homologacao",
+  "worker_url": "https://gradip-banco-homologacao.gradip-usp.workers.dev",
+  "empacotamento": "OK",
+  "consulta_preflight": "PRONTA_NAO_EXECUTADA",
+  "operacoes_remotas": 0,
+  "pasta": "<preparo-ficticio>"
+}

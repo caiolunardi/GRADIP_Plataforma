@@ -1,5 +1,17 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Mandato 13 aprovado tecnicamente no local; seguir à homologação real (23/11/2026)
+
+PR #22 em `5c8376c`, código `d60b798`: **reauditoria favorável no escopo local**, com o roteiro Bash original terminando em **0, 178/178 testes, 140 registros, 77/77 migrations e catálogos 5/5**. DDL e C13g do D1 passam também com JavaScript ±5 s. As seis provas adicionais do auditor passaram. Ambiente integral: Linux, Node v24.22.3, Wrangler 4.162.0; não se declara conclusão da execução Windows interrompida.
+
+Encerrados os ajustes locais de envio Gmail (P3-M12-B-01), relógio (N-01) e roteiro Google (N-03); N-02 aceita como limitação documentada da classificação de recusa. O Web App usa implantação pública, mas a autorização permanece no bilhete/Worker; acesso, redirecionamento, CORS e token da execução ainda não foram provados no Google. Envio novo pode fazer duas chamadas ao Worker; repetição concluída, uma.
+
+**P3 integral continua em homologação.** D1 remoto permanece com 13 migrations; 0046 segue pendente do responsável. As 14 migrations locais são idênticas às já auditadas no mandato 12. Não usar o pacote `2a904de` para Gmail. Preparado invólucro local fixado em `5c8376c`, com núcleo Node e empacotamento conferidos com prova fictícia; zero operações remotas. Os invólucros antigos de preflight/aplicação continuam presos ao código anterior e precisam de roteiro próprio antes da 0046.
+
+Próximo: novo preparo local, conclusão do cliente OAuth/recursos Apps Script institucionais, roteiro de 0046, configuração/segredos/admissão e ensaios H/E. D-040/D-042/D-045/D-046/D-047/D-048 preservadas. Nenhum merge, deploy ou operação remota pelo auditor.
+
+[Rodada 076](rodadas/2026-11-23-076-banco-p3-reauditoria-mandato-13.md) · [Parecer](../docs/auditorias/banco-p3-20261123/REAUDITORIA_MANDATO_13.md) · [Reexecução](../docs/auditorias/banco-p3-20261123/REEXECUCAO_MANDATO_13.md) · [Preparo local atualizado](../docs/auditorias/banco-p3-20261123/preparar_p3_m13.ps1)
+
 ## Banco — Mandato 12 reauditado; núcleo Gmail favorável, integração de envio pendente (22/11/2026)
 
 PR #22 em `5a21edc`, código `803dc8b`: parecer favorável à admissão/login Gmail e à migration 0046 no escopo local. **171/171 testes consolidados**, 134 registros, 6/6 provas independentes, migrations 77/77 e catálogos 5/5. As 13 migrations remotas continuam intactas; a 0046 ainda não foi aplicada remotamente.
@@ -647,3 +659,4 @@ Saída do PowerShell fornecida pelo responsável:
 - Adaptação da navegação categorizada no Painel de Solicitações GAS, preservando links internos de cada seção.
 - Todos os 12 links e os modos Menu e Abas continuam; portal dos alunos e Apps Scripts não foram alterados.
 - Código publicado na main, sem deploy ou backend. Ver docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md e rodada 013.
+

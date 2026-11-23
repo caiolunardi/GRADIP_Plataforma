@@ -1,13 +1,28 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — Mandato 13 reauditado; homologação do P3 em continuidade (23/11/2026)
+
+- [x] Reauditoria do PR #22 em `5c8376c` (código `d60b798`): aprovada tecnicamente no local. [Rodada 076](rodadas/2026-11-23-076-banco-p3-reauditoria-mandato-13.md).
+- [x] Roteiro Bash original: saída 0, 178/178 testes, 140 registros, 11 etapas com 0; DDL e C13g D1 passam com JavaScript ±5 s.
+- [x] Seis provas adicionais: 6/6. Migrations 77/77; catálogos 5/5; as 13 migrations remotas e a 0046 preservadas.
+- [x] Encerrados B-01, N-01 e N-03 do mandato 12 no escopo local; resposta a N-02 aceita como limitação documentada.
+- [x] Preparado [novo invólucro local](../docs/auditorias/banco-p3-20261123/preparar_p3_m13.ps1), fixado em `5c8376c`; núcleo Node e empacotamento verificados com prova fictícia, sem operação remota. Não se declara execução PowerShell 5.1 no Linux.
+- [ ] Responsável refazer o preparo nessa revisão; pacote `2a904de` não deve ser publicado para Gmail.
+- [ ] Concluir Branding/cliente Web Externo de login, Apps Script e recursos institucionais, diagnóstico da audiência do adaptador e configuração privada.
+- [ ] Preparar roteiro próprio e aplicar somente 0046 no D1 de homologação; não reutilizar os invólucros antigos fixados no código anterior.
+- [ ] Configurar segredos/admissão inicial e publicar Worker isolado pelo responsável (D-040).
+- [ ] Homologar H/E com Google real, especialmente H-51 a H-56; `ENVIO_DIRETO` ausente fora do ensaio. CORS, política Workspace, token e cotas continuam sem prova real.
+- [ ] Decidir os parâmetros separados ainda propostos (último uso 5 min, bilhete 10 min, transferência 120 s) e concluir o aceite integral do P3.
+- [ ] Prosseguir ao P4 com telas existentes após o aceite: Grade pública e Trancamento Total como primeiro piloto de escrita.
+
 ## Banco — Reauditoria do mandato 12 e ajustes de preparação (22/11/2026)
 
 - [x] Recebida entrega do mandato 12 em `5a21edc` (código `803dc8b`), [rodada 073](rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md).
 - [x] Reauditados login/admissão Gmail e 0046 no local: 171/171 consolidados após retestes de ambiente, 134 registros, 6 provas adicionais, 77/77 e catálogos 5/5. [Rodada 074](rodadas/2026-11-22-074-banco-p3-reauditoria-mandato-12.md)
 - [x] Confirmada preservação das 13 migrations aplicadas; 0046 apta no recorte local, ainda sem aplicação remota.
-- [ ] Claude executar [mandato 13](../docs/auditorias/banco-p3-20261122/MANDATO_13.md): envio direto compatível com Gmail (B-01), medição C13g pelo relógio do banco (N-01) e roteiro coerente dos projetos Google (N-03).
-- [ ] Responder à limitação do motivo genérico da recusa Gmail (N-02); não implica reconstruir o schema neste mandato.
-- [ ] Reauditar os ajustes e recuperar o roteiro local integralmente verde; não confundir o resultado consolidado de testes com saída global 0 do verificador DDL.
+- [x] Claude executar [mandato 13](../docs/auditorias/banco-p3-20261122/MANDATO_13.md): envio direto compatível com Gmail (B-01), medição C13g pelo relógio do banco (N-01) e roteiro coerente dos projetos Google (N-03).
+- [x] Responder à limitação do motivo genérico da recusa Gmail (N-02); não implica reconstruir o schema neste mandato.
+- [x] Reauditar os ajustes e recuperar o roteiro local integralmente verde; não confundir o resultado consolidado de testes com saída global 0 do verificador DDL.
 - [ ] Atualizar o preparo/comando fixado no próximo SHA aprovado; responsável aplicar apenas a pendência aprovada, configurar recursos/segredos e executar Google/Worker reais (D-040).
 - [ ] Aceite integral do P3 após homologação, antes de ligar os módulos de frontend. Nenhum Worker foi publicado pelo auditor.
 
@@ -466,3 +481,4 @@
 - [x] Abrir o grupo da página atual automaticamente; preservar modo Abas e Portal do Aluno.
 - [ ] Testar Vite build e navegador Chrome/Brave (desktop/celular, temas, teclado e troca de seções).
 - [ ] Publicar manualmente somente Worker servidores após revisão.
+

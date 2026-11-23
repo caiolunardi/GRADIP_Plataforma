@@ -281,3 +281,15 @@ A implementação admite previamente o Gmail e seu destino; o primeiro acesso fi
 O P3 integral permanece sem aceite. O envio direto está configurado como DOMAIN e conflita com um usuário apenas Gmail. O mandato 13 prepara uma integração compatível, corrige a comparação de relógios e unifica a orientação dos projetos Google, antes da reauditoria e de nova publicação. O motivo persistido genérico da recusa Gmail fica registrado como ressalva não bloqueante.
 
 As 13 migrations remotas permanecem imutáveis. A 0046 está aprovada tecnicamente no recorte local, mas ainda pendente no remoto. D-040, D-042, D-045, D-046 e D-048 continuam válidas. [Rodada 074](rodadas/2026-11-22-074-banco-p3-reauditoria-mandato-12.md) · [Parecer](../docs/auditorias/banco-p3-20261122/PARECER_MANDATO_12.md)
+
+
+## Registro técnico — Mandato 13 aprovado localmente; homologação em continuidade (23/11/2026)
+
+**Não é nova decisão do responsável.** O PR #22 em `5c8376c` (código `d60b798`, rodada 075) recebeu parecer técnico favorável no escopo local: roteiro original com saída 0, 178/178 testes, 140 registros, migrations 77/77, catálogos 5/5 e seis provas adicionais. O relógio é conferido pelo próprio banco, inclusive com JavaScript ±5 s; a pendência local C13g da rodada 074 foi encerrada.
+
+A implantação pública proposta para o envio recebe somente bilhete/base64; a guarda do Worker continua autorizando o efeito. Interruptor `ENVIO_DIRETO` e validações da fachada foram examinados. O transporte Google, a política Workspace e o token efetivo precisam de H-51 a H-56. Login pessoal e adaptador institucional continuam em projetos e públicos distintos (D-047/D-048). O motivo persistido genérico da recusa Gmail permanece como limitação documentada, sem reclassificação histórica.
+
+As 13 migrations do D1 remoto permanecem iguais às de `2a904de`; a 0046 também não mudou desde o mandato 12 e continua pendente de execução remota pelo responsável. O pacote antigo não deve ser publicado para Gmail. O preparo local foi atualizado para `5c8376c`; não houve aplicação remota, publicação ou merge nesta rodada.
+
+D-040, D-042, D-045, D-046, D-047 e D-048 preservadas. A aprovação das sessões de 8/12 h não aprova automaticamente último uso 5 min, bilhete 10 min ou transferência 120 s. P3 integral segue sem aceite, antes do P4. [Rodada 076](rodadas/2026-11-23-076-banco-p3-reauditoria-mandato-13.md) · [Parecer](../docs/auditorias/banco-p3-20261123/REAUDITORIA_MANDATO_13.md)
+
