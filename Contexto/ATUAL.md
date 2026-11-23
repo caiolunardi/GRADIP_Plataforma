@@ -1,12 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Apps Script conectado, fila vazia; fixture de pasta preparada (23/11/2026)
+## Banco — Primeiro ciclo real de pasta passou; fecho D1/visual pendente (23/11/2026)
 
-Responsavel executou diagnosticarCicloP3: **CONEXAO_OK_FILA_VAZIA**, reserva HTTP 200/SUCESSO, zero tarefas. Token/transporte Apps Script-Worker passaram; guarda da conta executora, efeito Google e conclusao ainda pendentes sem tarefa. Login/admin/cliente e D1/14 migrations seguem confirmados.
+Responsavel carregou fixture 5fd4ed2: OK/APLICADA, trilha, catalogo 5/5, 14 migrations, FK zero. Apps Script em 14:07:37 retornou **CICLO_OK_COM_TAREFA**: DRIVE.PASTA.CRIAR/SUCESSO, reservar e concluir HTTP 200/SUCESSO. Conta executora, fachada Google e conclusao exercitados neste subcaso. Identificadores/caminhos privados omitidos no registro Git.
 
-Preparada [fixture sintetica H-31](../docs/auditorias/banco-p3-20261123/TAREFA_PASTA_PROXIMO_PASSO.md): uma tarefa DRIVE.PASTA.CRIAR para criar pasta vazia nos recebidos da homologacao. SQL privado com trilha, backup/bookmark, conferencias e plano de retomada. **19/19 controles**, API original confirmou recusa da conta errada e reserva/conclusao/reacao doc corretas; **Wrangler real D1 local: fixture aplicada, duplicacao recusada, FK zero**. Nenhuma operacao remota pelo auditor; Google/efeito simulados.
+Preparada [conferencia somente de leitura](../docs/auditorias/banco-p3-20261123/CONFERIR_PASTA_PROXIMO_PASSO.md), modo --conferir com plano existente: CONCLUIDA/NO_DRIVE, retorno Drive correspondente, reserva liberada, tentativa/trilha. Sem criar tarefa ou executar ciclo novamente. **19 controles reexecutados**, modo de leitura e fecho testados com API original/SQLite; Google simulado, sem remoto do auditor.
 
-**Proximo:** responsavel carregar a fixture, repetir diagnosticarCicloP3 e enviar os dois JSONs; conferir pasta de teste. Carga e efeito reais ainda nao executados; sem gatilho neste passo. H/E e aceite integral do P3 pendentes antes do P4. [Rodada 087](rodadas/2026-11-23-087-banco-p3-conexao-ok-fila-vazia-fixture-preparada.md).
+**Proximo:** responsavel executar conferencia e confirmar a pasta vazia no Drive. Subcaso de pasta H-31 em fecho; demais tipos/H/E e aceite integral do P3 ainda pendentes antes do P4. [Rodada 088](rodadas/2026-11-23-088-banco-p3-ciclo-pasta-ok-fecho-preparado.md).
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

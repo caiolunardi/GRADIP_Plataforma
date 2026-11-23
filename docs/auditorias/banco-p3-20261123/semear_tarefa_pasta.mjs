@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, realpathSync, readdirSync, unlinkSync, openSync, closeSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { novoPlano, validar, gerar, consultaEstado, avaliarEstado } from './fixture_pasta_p3.mjs';
+import { novoPlano, validar, gerar, consultaEstado, avaliarEstado, consultaFecho, avaliarFecho } from './fixture_pasta_p3.mjs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { conferir } from './conferir_preflight.mjs';
@@ -17,7 +17,7 @@ const hash = t => createHash('sha256').update(t).digest('hex');
 const fontes = JSON.parse(ler(fileURLToPath(new URL('./FONTES_ADMISSAO.json', import.meta.url))));
 const falhar = motivo => { const e=new Error(motivo);e.motivo=motivo;throw e; };
 
-export async function semear({ preparo, provaP2, ferramentas, pai, chamar = spawnSync, informar = () => {} }) {
+export async function semear({ preparo, provaP2, ferramentas, pai, somenteLeitura=false, chamar = spawnSync, informar = () => {} }) {
   preparo = realpathSync(resolve(preparo)); provaP2 = resolve(provaP2);
   for (let p=preparo;;p=resolve(p,'..')) { if(existsSync(join(p,'.git'))) falhar('PREPARO_PRIVADO_DENTRO_DE_GIT'); if(p===resolve(p,'..')) break; }
   let trava;
@@ -40,6 +40,7 @@ export async function semear({ preparo, provaP2, ferramentas, pai, chamar = spaw
     if(d?.diagnostico_http_p3!=='OK' || d.worker_url!==BASE || d.estado_local_worker_publicado!==true || d.provas?.length!==3 || ['cors-aluno','cors-equipe','token-ficticio-recusado'].some(t=>!d.provas.some(p=>p.teste===t&&p.ok===true))) falhar('DIAGNOSTICO_HTTP_APROVADO_AUSENTE');
     const arqPlano=join(preparo,'tarefa-pasta-plano.json');
     const sqlFile=join(preparo,'tarefa-pasta.sql');
+    if(somenteLeitura&&!existsSync(arqPlano))falhar('CONFERENCIA_EXIGE_PLANO_EXISTENTE');
     const plano=existsSync(arqPlano)?validar(JSON.parse(ler(arqPlano))):novoPlano(pai);
     if(plano.pai!==pai)falhar('PLANO_PRIVADO_DIVERGENTE_USE_A_MESMA_PASTA');
     const sql=gerar(plano);
@@ -82,6 +83,13 @@ export async function semear({ preparo, provaP2, ferramentas, pai, chamar = spaw
     };
     informar('Conferindo conta, D1, 14 migrations e fixture sintetica...');await guard();
     let antes=estado(),aplicada=false;
+    if(somenteLeitura){
+      if(antes!=='CONCLUIDA')falhar('FIXTURE_NAO_LOCALIZADA_PARA_CONFERENCIA');
+      const rows=consulta(consultaFecho(plano),'fecho');if(rows.length!==1)falhar('FECHO_REMOTO_INVALIDO');
+      const resultado=avaliarFecho(rows[0]);
+      const resumo={conferencia_tarefa_p3:resultado,somente_leitura:true,banco:BANCO,revisao:SHA,tipo:'DRIVE.PASTA.CRIAR',...rows[0],catalogo:'5/5',migrations:14,violacoes_fk:0,Drive_visual:'PENDENTE_DE_CONFIRMACAO_DO_RESPONSAVEL'};
+      salvar(join(saidas,'conferencia.json'),resumo);salvar(join(preparo,'conferencia-tarefa-pasta.json'),resumo);return resumo;
+    }
     if(antes==='VAZIO') {
       informar('Salvando marcador de recuperacao e backup privado...');
       const tt=JSON.parse(wr(['d1','time-travel','info',...alvo,'--json'],'bookmark'));
@@ -105,7 +113,7 @@ export async function semear({ preparo, provaP2, ferramentas, pai, chamar = spaw
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   try {
-    const [preparo,provaP2]=process.argv.slice(2);if(!preparo||!provaP2) falhar('ARGUMENTOS_AUSENTES');
-    console.log(JSON.stringify(await semear({preparo,provaP2,pai:process.env.GRADIP_P3_PASTA_PAI,informar:m=>console.log(m)})));
-  } catch(e) {console.log(JSON.stringify({semeadura_tarefa_p3:'INTERROMPIDA',motivo:e.motivo??'ARQUIVO_ENTRADA_OU_ESTADO_INVALIDO',orientacao:'Preserve o pacote e o plano privado. Nao gere outra tarefa; repetir o mesmo comando confere os mesmos IDs antes de escrever.'}));process.exitCode=2;}
+    const [preparo,provaP2,modo]=process.argv.slice(2);if(!preparo||!provaP2||(modo!==undefined&&modo!=='--conferir')) falhar('ARGUMENTOS_INVALIDOS');
+    console.log(JSON.stringify(await semear({preparo,provaP2,pai:process.env.GRADIP_P3_PASTA_PAI,somenteLeitura:modo==='--conferir',informar:m=>console.log(m)})));
+  } catch(e) {console.log(JSON.stringify({[process.argv.includes('--conferir')?'conferencia_tarefa_p3':'semeadura_tarefa_p3']:'INTERROMPIDA',motivo:e.motivo??'ARQUIVO_ENTRADA_OU_ESTADO_INVALIDO',orientacao:'Preserve o pacote e o plano privado. Nao gere outra tarefa; a conferencia nao realiza carga.'}));process.exitCode=2;}
 }

@@ -1,9 +1,9 @@
 {
-  "fixture_pasta_p3.mjs": "98bd4e1b163d01ae4f69d2b63cca5eb72522ddb50ca9a11fcd160d90319e4b9a",
-  "semear_tarefa_pasta.mjs": "7e80afa7e398a67020026c1a4aa6e60de43ef2af60614ceaec28b8648ad9f20c",
+  "fixture_pasta_p3.mjs": "51e40bceeab03044a783b9bd148cc855a879efb14c4c1d886b6426373da12d0a",
+  "semear_tarefa_pasta.mjs": "94d793ae6aa1e60467063cd097af5bcb1405d1ea4bedf4aeae0a119192d79c5c",
   "semear_tarefa_pasta.ps1": "4ff376219f9ecd59f90a65689cacef9c90ae6ed3a0b27dca70690bbffc806167",
-  "testes_semear_tarefa_pasta.mjs": "8dd9673d2ac3e7c72c033b8b7e1ecd03adcbde72edec6541c228ac0dfaa164a1",
-  "teste_fixture_api_pasta.mjs": "dd1f1ad17c4db0a6296d2077f5a8cc423fa54768b81ce7bb31a5d84520da0640",
+  "testes_semear_tarefa_pasta.mjs": "4ee35155efea7de3d01397409ddd7300fe81733f34080ed506f3cf9f46278bca",
+  "teste_fixture_api_pasta.mjs": "e73c1404c8800138ea8fbd29457681140f09deb4932fff6aee74869b7d64b541",
   "teste_fixture_pasta_d1_local.mjs": "ba9550c9e423dc245117e12e1624d24fd2283a915ec110acf8ffab1d28e2c10a",
   "controles_semear_tarefa_pasta.jsonl": "9f874b451744ab189e17e0a582baa7ceed8f34324eb881b6b4c4ad1560ad2026",
   "FIXTURE_PASTA_API_LOCAL.json": "abc29e8ef9f0e59399658b74aa12796cb677500cbce685581685f99ad3373ef4",

@@ -32,10 +32,11 @@ for(const [caso,v,sucesso] of casos) {
  if(v.trava)writeFileSync(join(f.preparo,'tarefa-pasta.lock'),'ocupado');
  if(v.sqlRuim)writeFileSync(join(f.preparo,'tarefa-pasta.sql'),'SQL alterado');
  const alvoPai=v.pai??pai;
- let whoamis=0,applies=0,commitPerdido=false,mutacoes=0;
+ let whoamis=0,applies=0,commitPerdido=false,mutacoes=0,leituraMode=false;
  const ok=stdout=>({status:0,stdout:typeof stdout==='string'?stdout:JSON.stringify(stdout),stderr:''});
  const envelope=results=>ok([{success:true,results}]);
  const chamar=(_bin,args,opts)=>{
+   if(leituraMode)assert.ok(args[1]==='whoami'||(args[1]==='d1'&&(['list','info'].includes(args[2])||(args[2]==='execute'&&args.includes('--command')&&!args.includes('--file')))), 'modo conferir usa somente consultas');
    assert.equal(opts.env.CLOUDFLARE_AUTH_PROFILE,'gradip-institucional');
    assert.ok(!args.includes('deploy')&&!args.includes('secret')&&!args.includes('migrations'));
    if(args[1]==='whoami'){whoamis++;return ok({accounts:[{id:v.conta||(v.contaMudou&&whoamis>1)?'2'.repeat(32):f.conta}]});}
@@ -85,6 +86,9 @@ for(const [caso,v,sucesso] of casos) {
    assert.equal(f.db.prepare('SELECT count(*) n FROM aud_alteracoes').get().n,5);
    assert.ok(!JSON.stringify(r).includes(pai));assert.ok(!existsSync(join(f.preparo,'tarefa-pasta.sql')));
    const repetido=await run();assert.equal(repetido.carga,'JA_CONFIRMADA');assert.equal(applies,1);assert.equal(mutacoes,1);
+   leituraMode=true;
+   const leitura=await semear({...f,pai:alvoPai,somenteLeitura:true,chamar});assert.equal(leitura.conferencia_tarefa_p3,'DIVERGENTE');assert.equal(leitura.tarefa_estado,'PENDENTE');assert.equal(applies,1);assert.equal(mutacoes,1);
+   leituraMode=false;
    await assert.rejects(()=>semear({...f,pai:'OUTRA_PASTA_FICTICIA',chamar}));assert.equal(applies,1);
  }else{
    assert.equal(mutacoes,0);assert.equal(f.db.prepare('SELECT count(*) n FROM int_tarefas').get().n,0);

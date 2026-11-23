@@ -1,14 +1,13 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Conexao do adaptador concluida; tarefa real pendente (23/11/2026)
+## Banco — Primeiro ciclo real passou; conferencia final da pasta pendente (23/11/2026)
 
-- [x] Worker/cinco segredos, HTTP 3/3, admissao, login, cliente e D1/14 migrations confirmados.
-- [x] Apps Script: token/transporte confirmados, fila vazia (rodada 087); guarda da conta ainda nao exercitada sem tarefa.
-- [x] Preparada fixture sintetica DRIVE.PASTA.CRIAR: 19/19 controles, API original e D1 local real conferidos.
-- [ ] Responsavel carregar [fixture H-31](../docs/auditorias/banco-p3-20261123/TAREFA_PASTA_PROXIMO_PASSO.md), repetir diagnosticarCicloP3 e enviar dois resumos.
-- [ ] Conferir pasta Google vazia de teste, conta autorizada, tarefa/conclusao/reacao doc no banco.
-- [ ] Tratar P3-OBS-01 na observabilidade em rodada propria; os originais continuam intactos.
-- [ ] Completar H/E, incluindo H-51 a H-56, parametros separados propostos e aceite integral do P3 antes do P4.
+- [x] Worker/cinco segredos, HTTP, admissao, login, cliente e D1/14 migrations confirmados.
+- [x] Fixture de pasta carregada com trilha/backup; primeiro ciclo real: reserva, DRIVE.PASTA.CRIAR e conclusao SUCESSO (rodada 088).
+- [x] Preparado modo --conferir somente de leitura, com verificacoes de estado, Drive correspondente, tentativas e evento.
+- [ ] Responsavel executar [conferencia do fecho](../docs/auditorias/banco-p3-20261123/CONFERIR_PASTA_PROXIMO_PASSO.md) e confirmar visualmente a pasta vazia nos recebidos.
+- [ ] Tratar P3-OBS-01 em rodada propria; originais do ciclo continuam intactos.
+- [ ] Ensaiar demais tipos do H-31 e demais H/E, inclusive H-51 a H-56, parametros separados e aceite integral do P3 antes do P4.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 

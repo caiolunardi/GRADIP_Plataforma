@@ -52,3 +52,22 @@ export function avaliarEstado(r){
  if(r.raiz===1&&r.pasta===1&&r.pasta_correta===1&&r.tarefa===1&&r.tarefa_correta===1&&r.evento===1&&[4,5].includes(r.alteracoes)&&['PENDENTE','EM_EXECUCAO','CONCLUIDA','FALHA_REPROCESSAVEL','FALHA_DEFINITIVA','CANCELADA'].includes(r.tarefa_estado)&&['AGUARDANDO_CRIACAO','NO_DRIVE','INDISPONIVEL'].includes(r.pasta_estado))return 'CONCLUIDA';
  throw Error('FIXTURE_PREEXISTENTE_OU_ESTADO_DIVERGENTE');
 }
+
+export function consultaFecho(p){
+ validar(p);
+ return `SELECT t.estado tarefa_estado,p.estado pasta_estado,t.tentativas,
+  (t.reservada_por IS NULL AND t.reservada_ate IS NULL AND t.reserva_id IS NULL) reserva_encerrada,
+  (t.concluida_em IS NOT NULL AND t.erro_codigo IS NULL) conclusao_registrada,
+  (p.drive_pasta_id IS NOT NULL AND p.drive_pasta_id=json_extract(t.resultado_json,'$.drive_pasta_id')) retorno_drive_confere,
+  (SELECT count(*) FROM int_tentativas WHERE tarefa_id=t.id) tentativas_registradas,
+  (SELECT count(*) FROM int_tentativas WHERE tarefa_id=t.id AND cliente_codigo='ADAPTADOR_WORKSPACE' AND resultado='SUCESSO' AND terminada_em IS NOT NULL) tentativas_sucesso,
+  (SELECT count(*) FROM int_tentativas WHERE tarefa_id=t.id AND terminada_em IS NULL) tentativas_abertas,
+  (SELECT count(*) FROM aud_eventos WHERE entidade_tabela='int_tarefas' AND entidade_id=t.id AND operacao_codigo='INT.TAREFA.CONCLUIR' AND canal='ADAPTADOR' AND resultado='SUCESSO') eventos_conclusao
+ FROM int_tarefas t JOIN doc_pastas p ON p.id=t.entidade_id
+ WHERE t.id=${q(p.ids.tarefa)} AND p.id=${q(p.ids.pasta)}`;
+}
+export function avaliarFecho(r){
+ const nums=['tentativas','reserva_encerrada','conclusao_registrada','retorno_drive_confere','tentativas_registradas','tentativas_sucesso','tentativas_abertas','eventos_conclusao'];
+ if(!r||nums.some(k=>!Number.isSafeInteger(r[k])||r[k]<0)||!['PENDENTE','EM_EXECUCAO','CONCLUIDA','FALHA_REPROCESSAVEL','FALHA_DEFINITIVA','CANCELADA'].includes(r.tarefa_estado)||!['AGUARDANDO_CRIACAO','NO_DRIVE','INDISPONIVEL'].includes(r.pasta_estado))throw Error('FECHO_REMOTO_INVALIDO');
+ return r.tarefa_estado==='CONCLUIDA'&&r.pasta_estado==='NO_DRIVE'&&r.tentativas>=1&&r.tentativas===r.tentativas_registradas&&r.tentativas_sucesso===1&&r.tentativas_abertas===0&&r.eventos_conclusao===1&&r.reserva_encerrada===1&&r.conclusao_registrada===1&&r.retorno_drive_confere===1?'OK':'DIVERGENTE';
+}

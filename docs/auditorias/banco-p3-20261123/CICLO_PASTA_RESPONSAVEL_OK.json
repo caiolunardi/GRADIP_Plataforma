@@ -1,0 +1,33 @@
+{
+  "origem": "Registro Apps Script enviado pelo responsavel, 23/11/2026 14:07:37 America/Sao_Paulo",
+  "diagnostico_ciclo_p3": "CICLO_OK_COM_TAREFA",
+  "limite_tarefas": 1,
+  "provas": [
+    {
+      "etapa": "reservar",
+      "http": 200,
+      "resposta": "SUCESSO",
+      "erro": null,
+      "resposta_json": true,
+      "tarefas": 1
+    },
+    {
+      "etapa": "concluir",
+      "http": 200,
+      "resposta": "SUCESSO",
+      "erro": null,
+      "resposta_json": true
+    }
+  ],
+  "tarefas": [
+    {
+      "tipo": "DRIVE.PASTA.CRIAR",
+      "resultado": "SUCESSO",
+      "resposta": "SUCESSO",
+      "motivo": null
+    }
+  ],
+  "alcance": "RESERVA_E_CONCLUSAO_PELA_CONTA_EXECUTORA",
+  "conferencia_estado_final_D1": "PENDENTE",
+  "Drive_visual": "PENDENTE"
+}

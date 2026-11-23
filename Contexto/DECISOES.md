@@ -344,3 +344,8 @@ Responsavel enviou INT.CLIENTE.SALVAR HTTP 200/SUCESSO: ADAPTADOR_WORKSPACE ativ
 ## Registro operacional — Conexao do Apps Script confirmada; fixture H-31 preparada (23/11/2026)
 
 Responsavel enviou CONEXAO_OK_FILA_VAZIA, HTTP 200/SUCESSO e zero tarefas: token/transporte passaram; guarda da conta, efeito e conclusao nao exercitados. Preparada carga sintetica H-31 de pasta, com manutencao auditada, backup/bookmark e retomada; responsavel executa conforme D-040. Nao e operacao de negocio nem nova API/migration. Carga/Google reais e H/E pendentes; sem inferir gatilho ou aceite integral do P3. [Rodada 087](rodadas/2026-11-23-087-banco-p3-conexao-ok-fila-vazia-fixture-preparada.md).
+
+
+## Registro operacional — Primeiro ciclo real de pasta passou (23/11/2026)
+
+Responsavel enviou carga sintetica OK e CICLO_OK_COM_TAREFA: DRIVE.PASTA.CRIAR, reserva/conclusao HTTP 200/SUCESSO. Nao e nova decisao de arquitetura. Preparada leitura de fecho D1; visual da pasta ainda pendente. O resultado cobre esse subcaso, nao todos os H/E nem aceite integral do P3. Sem inferir gatilho, producao ou merge. [Rodada 088](rodadas/2026-11-23-088-banco-p3-ciclo-pasta-ok-fecho-preparado.md).
