@@ -1,12 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Fecho D1 da pasta aprovado; visual pendente (23/11/2026)
+## Banco — Criacao de pasta encerrada; Web App com envio desligado preparado (23/11/2026)
 
-Responsavel executou a98cb6b em modo somente de leitura: **conferencia_tarefa_p3 OK**, tarefa CONCLUIDA, pasta NO_DRIVE, uma tentativa registrada e com SUCESSO, nenhuma aberta, reserva liberada, conclusao registrada, ID Drive correspondente e um evento de conclusao. Catalogo 5/5, 14 migrations, FK zero. Evidencia recebida no chat, sem consulta remota do auditor.
+Responsavel confirmou por declaracao e duas imagens que a pasta de ensaio esta dentro de RECEBIDOS e vazia. Com carga/trilha, ciclo real, fecho D1 (uma tentativa, um evento de conclusao, CONCLUIDA/NO_DRIVE e ID correspondente) e visual, **subcaso H-31 DRIVE.PASTA.CRIAR ENCERRADO**. Nao e aceite integral do H-31 ou P3.
 
-A carga e o ciclo real DRIVE.PASTA.CRIAR da rodada 088 permanecem confirmados. O fecho do banco esta aprovado para esse subcaso; **Drive_visual ainda PENDENTE_DE_CONFIRMACAO_DO_RESPONSAVEL**. Nenhuma foto ou declaracao visual recebida nesta rodada.
+Preparado [ensaio de transporte do Web App](../docs/auditorias/banco-p3-20261123/WEBAPP_DESLIGADO_PROXIMO_PASSO.md), com envio desligado. Responsavel verifica/implanta como conta institucional e modalidade anonima; painel envia {} por POST sem credenciais e espera ENVIO_DESLIGADO legivel. **10/10 controles DOM/HTTP simulados; nenhuma implantacao ou chamada Google remota pelo auditor.** Se a modalidade anonima nao existir na politica Workspace, registrar e parar, sem trocar para conta pessoal.
 
-**Proximo:** responsavel confirmar que a pasta vazia de ensaio esta dentro dos recebidos da homologacao. Depois, seguir aos demais tipos/ensaios H/E; nao repetir carga ou ciclo para esta conferencia. Aceite integral do P3 e parametros separados propostos continuam pendentes antes do P4. [Rodada 089](rodadas/2026-11-23-089-banco-p3-fecho-pasta-d1-ok-visual-pendente.md).
+**Proximo:** implantacao de homologacao pelo responsavel e JSON do teste de envio desligado. Transporte real, token dentro do doPost anonimo, bilhetes/arquivo, H-51 a H-56, demais tipos/H/E e aceite integral do P3 continuam pendentes antes do P4. [Rodada 090](rodadas/2026-11-23-090-banco-p3-pasta-encerrada-webapp-desligado-preparado.md).
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

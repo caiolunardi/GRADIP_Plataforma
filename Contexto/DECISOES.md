@@ -354,3 +354,8 @@ Responsavel enviou carga sintetica OK e CICLO_OK_COM_TAREFA: DRIVE.PASTA.CRIAR, 
 ## Registro operacional — Fecho D1 da tarefa de pasta aprovado (23/11/2026)
 
 Responsavel executou a98cb6b somente de leitura e enviou conferencia_tarefa_p3 OK: CONCLUIDA/NO_DRIVE, uma tentativa com sucesso, nenhuma aberta, reserva encerrada, ID Drive correspondente, conclusao e um evento na trilha, catalogo 5/5, 14 migrations, FK zero. Evidencia recebida, sem reexecucao remota do auditor. Confirmacao visual da pasta ainda pendente; nao e aceite integral do H-31/P3 nem nova decisao de arquitetura. [Rodada 089](rodadas/2026-11-23-089-banco-p3-fecho-pasta-d1-ok-visual-pendente.md).
+
+
+## Registro operacional — Subcaso H-31 de pasta encerrado (23/11/2026)
+
+Responsavel confirmou visualmente pasta nos recebidos e vazia, com duas imagens. Com ciclo e fecho D1 anteriores, encerrado DRIVE.PASTA.CRIAR do H-31; nao e aceite dos demais tipos ou do P3 integral. Preparado transporte do Web App com envio desligado conforme desenho do mandato 13, sem implantacao pelo auditor. A verificacao/implantacao institucional e o teste reais sao do responsavel; sem inferir mudanca de politica Workspace, conta pessoal, gatilho, merge ou producao. [Rodada 090](rodadas/2026-11-23-090-banco-p3-pasta-encerrada-webapp-desligado-preparado.md).
