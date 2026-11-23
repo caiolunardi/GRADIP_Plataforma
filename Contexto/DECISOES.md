@@ -379,3 +379,8 @@ Responsavel confirmou admissao real do Gmail de teste pela API: pessoa/admissao 
 ## Registro operacional — Rodada 094 (23/11/2026)
 
 Envio Gmail informado OK: PDF sintetico, bilhete/envio/repeticao HTTP 200, documento correspondente, ja_concluido na reapresentacao e logout confirmado. Fechamento inicial nao aceito (PEDIDO_INVALIDO); JSON final confirmou ENVIO_DESLIGADO. Perfil isolado/ausencia de acesso institucional declarados pelo responsavel. Preparada conferencia D1 somente de leitura (20/20 controles locais; consulta validada em API/Nucleo originais com SQLite real/Google simulado). D1 real e visual do unico PDF pendentes; nao encerra H-51/H-52 ou P3 integral. ENVIO_DIRETO deve permanecer ausente. [Rodada 094](rodadas/2026-11-23-094-banco-p3-envio-gmail-ok-conferencia-preparada.md).
+
+
+## Registro operacional — Rodada 095 (23/11/2026)
+
+Responsavel confirmou D1 do envio Gmail OK e enviou imagem do PDF de 709 bytes em RECEBIDOS. Falta leitura direta da marca gradipDocumento/unicidade/bytes; funcao manual somente de leitura preparada, 18/18 controles com Google simulado e SHA-256 real. ENVIO_DIRETO continua ausente. Errata documental H-52 nao bloqueante: contador de tentativas mede transferencias abertas (1), enquanto as duas apresentacoes constam nos eventos; codigo original/migrations nao alterados. H-51/H-52 completos e P3 integral ainda nao encerrados. [Rodada 095](rodadas/2026-11-23-095-banco-p3-d1-envio-ok-marca-drive-preparada.md).

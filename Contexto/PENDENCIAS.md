@@ -1,16 +1,16 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Envio Gmail e fechamento OK; conferir D1/Drive (23/11/2026)
+## Banco — D1 do envio OK; conferir marca e bytes Drive (23/11/2026)
 
 - [x] Worker/cinco segredos, HTTP, admissao administrativa, login, cliente e D1/14 migrations confirmados.
 - [x] H-31 DRIVE.PASTA.CRIAR encerrado com ciclo real, D1 e visual.
-- [x] Gmail de teste admitido sem perfis administrativos; login manual no portal do aluno confirmado.
-- [x] PDF sintetico enviado e reapresentado pelo mesmo bilhete, HTTP 200 e ja_concluido, cookie/logout confirmados (rodada 094).
-- [x] Fechamento final do Web App confirmado com ENVIO_DESLIGADO; manter ENVIO_DIRETO ausente.
-- [x] Conferencia somente de leitura preparada: 20/20 controles locais e consulta validada com API/Nucleo originais/SQLite real, Google/Drive simulados.
-- [ ] Responsavel executar conferencia D1: documento/titular/hash/tamanho, uma transferencia/tentativa, emissao/duas apresentacoes/uma conclusao, admissao consumida e zero perfis/sessoes vigentes.
-- [ ] Responsavel confirmar um unico PDF do ensaio em RECEBIDOS e abrir a pagina ficticia para fechar H-51/H-52.
-- [ ] H-53 a H-56 e revogacao posterior da admissao do Gmail de teste.
+- [x] Gmail de teste admitido sem perfis; login/envio/repeticao/logout e fechamento ENVIO_DESLIGADO confirmados.
+- [x] D1 do envio OK: documento NO_DRIVE unico, titular/hash/tamanho, uma transferencia/tentativa/conclusao e duas apresentacoes; zero perfis/sessoes vigentes, catalogo 5/5 e FK zero (rodada 095).
+- [x] Imagem de RECEBIDOS com PDF correspondente de 709 bytes, sem duplicata visivel.
+- [x] Errata documental H-52 registrada: tentativas conta transferencias abertas, nao apresentacoes ja concluidas; nenhuma alteracao do produto.
+- [x] Leitura final do Drive preparada e validada em 18/18 controles locais (Google simulado).
+- [ ] Responsavel executar diagnosticarArquivoGmailP3 no mesmo Apps Script de homologacao para conferir marca gradipDocumento, unicidade por marca/nome e hash dos bytes diretamente no Drive. Manter ENVIO_DIRETO ausente.
+- [ ] Encerrar H-51/H-52 apos essa prova; depois H-53 a H-56 e revogacao posterior da admissao de teste.
 - [ ] Demais tipos H-31/H/E, P3-OBS-01, parametros separados propostos e aceite integral do P3 antes do P4.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)

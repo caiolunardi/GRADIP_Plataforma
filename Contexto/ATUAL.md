@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Envio Gmail e fechamento OK; conferencia D1 preparada (23/11/2026)
+## Banco — D1 do envio OK; leitura final da marca e bytes Drive preparada (23/11/2026)
 
-Responsavel informou envio positivo por Gmail de teste: login/bilhete/envio/repeticao/logout HTTP 200, identidade validada pelo Worker, documento correspondente, PDF sintetico 709 bytes/hash esperado e reapresentacao ja_concluido. Sessao encerrada. Perfil com somente o Gmail de teste e ausencia de acesso institucional declarados pelo responsavel. Emails, nome operacional e IDs omitidos do Git.
+Responsavel apresentou conferencia_envio_gmail_p3 OK: documento unico NO_DRIVE, titular/hash/tamanho corretos, uma transferencia/tentativa/conclusao, duas apresentacoes do bilhete (uma abriu transferencia e outra confirmou concluido), admissao consumida sem perfis e zero sessoes ativas, catalogo 5/5, 14 migrations e FK zero. A imagem de RECEBIDOS mostra o PDF correspondente de 709 bytes, sem duplicata visivel. Emails/IDs/nome operacional omitidos do Git.
 
-Primeira conferencia do fechamento respondeu PEDIDO_INVALIDO e nao foi aceita; depois o JSON final confirmou ENVIO_DESLIGADO HTTP 200 e fechamento_envio_p3 OK. Causa inicial nao comprovada. Manter ENVIO_DIRETO ausente.
+Falta a prova direta da marca gradipDocumento exigida no H-51 e da unicidade por essa marca no Drive. Preparada funcao manual de leitura no mesmo Apps Script de homologacao: duas listas por marca/nome, mesmo ID, tamanho e SHA-256 dos bytes guardados. Exige ENVIO_DIRETO ausente e alvo correto; nao chama Worker/doPost nem grava no Drive. PowerShell preenche UUID privado e exige fecho D1 OK. 18/18 controles locais com Google simulado e SHA-256 real; PowerShell inspecionado, nao executado no Linux.
 
-Preparado roteiro somente de leitura no D1 para conferir documento/titular/hash/tamanho/Drive, bilhete concluido com uma tentativa, emissao/duas apresentacoes/uma conclusao, admissao consumida sem perfis e nenhuma sessao vigente. Guardas de conta/D1/14 migrations/catalogo/checksums/FK/fontes fixas; nao le segredos-worker.json nem repete envio. Validacao local: 20/20 controles do runner com Wrangler simulado; consulta em SQLite real com API/Nucleo originais e Google/Drive simulados, 18 campos numericos adulterados recusados e zero alteracoes pelo SELECT. PowerShell inspecionado, nao executado no Linux.
+Registrada errata documental nao bloqueante do H-52: o roteiro diz incrementar tentativas, mas o codigo original conta transferencias abertas e mantem 1 na reapresentacao apos conclusao. O D1 registrou dois usos e uma transferencia conforme o codigo; produto/migrations nao alterados.
 
-**Proximo:** responsavel executar conferencia D1 e confirmar um unico PDF no RECEBIDOS da homologacao, abrindo a pagina ficticia. H-51/H-52 completos dependem dessas provas; H-53 a H-56, revogacao posterior da admissao de teste, demais H/E e P3 integral pendentes. [Rodada 094](rodadas/2026-11-23-094-banco-p3-envio-gmail-ok-conferencia-preparada.md).
+**Proximo:** responsavel executar diagnosticarArquivoGmailP3 pelo editor do projeto institucional de homologacao e enviar JSON. Manter ENVIO_DIRETO ausente; nao implantar a funcao. H-51/H-52 completos aguardam marca e bytes do Drive. H-53 a H-56, revogacao da admissao, demais H/E e P3 integral pendentes. [Rodada 095](rodadas/2026-11-23-095-banco-p3-d1-envio-ok-marca-drive-preparada.md).
 
-H-31 DRIVE.PASTA.CRIAR continua encerrado com ciclo real, D1 e visual. Nenhuma operacao remota pelo auditor nesta rodada.
+Envio/repeticao/logout e fechamento ENVIO_DESLIGADO ja confirmados. H-31 DRIVE.PASTA.CRIAR continua encerrado. Nenhuma operacao remota pelo auditor nesta rodada.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
