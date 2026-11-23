@@ -1,8 +1,10 @@
 # P3: Google de homologação após as D-047 e D-048
 
+**Cliente Web confirmado em 23/11/2026 (rodada 079):** imagem do responsável confirma Aplicativo da Web e as duas origens dos portais. O cliente está criado; seu ID e segredo ficam fora do Git. Próximo: [Apps Script institucional e diagnóstico da identidade](../banco-p3-20261123/APPS_SCRIPT_PROXIMO_PASSO.md).
+
 **0046 aplicada em 23/11/2026 (rodada 078):** o responsável confirmou 13 → 14 migrations, pasta 77/77, catálogo 5/5, FK zero, backup/marcador salvos e segunda aplicação sem pendências. O comando não publicou o Worker. O próximo recurso é o [cliente OAuth Web do login](../banco-p3-20261123/LOGIN_GOOGLE_PROXIMO_PASSO.md).
 
-**Estado técnico em 23/11/2026:** mandato 13 aprovado tecnicamente no local no PR #22 em `5c8376c`, código `d60b798`: saída 0, 178/178 testes, 140 registros e seis provas adicionais. D1 remoto com 14 migrations, após a aplicação da 0046 pelo responsável na rodada 078. Projeto pessoal de login criado; conclusão de Branding/cliente e integrações reais ainda não foi informada.
+**Estado técnico em 23/11/2026:** mandato 13 aprovado tecnicamente no local no PR #22 em `5c8376c`, código `d60b798`: saída 0, 178/178 testes, 140 registros e seis provas adicionais. D1 remoto com 14 migrations, após a aplicação da 0046 pelo responsável na rodada 078. Projeto pessoal e cliente Web criados, com as duas origens confirmadas. Suporte do Branding, segredos do Worker e integrações reais ainda não foram confirmados.
 
 **Não publicar o preparo antigo `2a904de` para Gmail.** Usar o [preparo local atualizado](../banco-p3-20261123/preparar_p3_m13.ps1), fixado em `5c8376c`. Ele prepara configuração/bundle/consulta sem executar operação remota. Os invólucros de 18/11 permanecem como histórico do código antigo; usar o roteiro exclusivo da 0046 da rodada 077 com o novo pacote.
 

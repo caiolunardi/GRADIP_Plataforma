@@ -1,5 +1,15 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Cliente OAuth Web criado; próximo é Apps Script institucional (23/11/2026)
+
+O responsável confirmou por imagem o cliente **Aplicativo da Web** no projeto **GRADIP - Homologacao**, com as duas origens dos portais corretas. O ID do cliente e o segredo não são transcritos ao Git. A tela não comprova configuração do Worker ou login funcional.
+
+**Próximo:** criar projeto Apps Script institucional dedicado, copiar os três arquivos da revisão `5c8376c`, definir `AMBIENTE=homologacao` e executar `diagnosticoIdentidade`. O público real do adaptador será guardado privadamente, distinto do cliente pessoal do login. [Instruções](../docs/auditorias/banco-p3-20261123/APPS_SCRIPT_PROXIMO_PASSO.md).
+
+D1 permanece com 14 migrations e catálogo 5/5 da rodada 078. Recursos Drive/Gmail/âncoras, segredos, admissão inicial, publicação isolada e H/E continuam pendentes. P3 integral sem aceite; nenhuma operação remota do auditor.
+
+[Rodada 079](rodadas/2026-11-23-079-banco-p3-cliente-oauth-web-confirmado.md) · [Guia Google](../docs/auditorias/banco-p3-20261118/GOOGLE_HOMOLOGACAO_INICIO.md)
+
 ## Banco — 0046 aplicada em homologação; concluir login Google (23/11/2026)
 
 Responsável executou o roteiro `676e7d2` da rodada 077: **OK**, histórico **13 → 14**, uma migration aplicada, pasta **77/77**, catálogo **5/5**, FK zero e segunda aplicação sem pendências. Backup SQL e marcador de recuperação salvos. O JSON confirma ausência de carga adicional de dados e de publicação do Worker nesta execução. O auditor analisou o resumo recebido, sem operar a Cloudflare.

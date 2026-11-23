@@ -312,3 +312,10 @@ A política de sessões e os parâmetros ainda propostos não mudaram. P3 integr
 O responsável informou uso de esforço alto no GPT-6.1 Sol como preferência de trabalho. A recomendação é manter alto na rotina e reservar máximo a problemas complexos; a preferência não altera critérios de teste/auditoria ou autorizações D-040.
 
 O próximo passo é o cliente OAuth do login, depois configuração/recursos/admissão/publicação e ensaios reais do P3. D-040/D-042/D-045/D-046/D-047/D-048 e os parâmetros separados ainda propostos permanecem válidos. [Rodada 078](rodadas/2026-11-23-078-banco-p3-0046-homologacao-aplicada.md)
+
+
+## Registro operacional — Cliente OAuth Web confirmado por imagem (23/11/2026)
+
+O responsável confirmou a criação do cliente **Aplicativo da Web** no projeto pessoal de homologação, com as duas origens dos portais previstas. O ID do cliente e seu segredo não são copiados para o Git. A evidência não comprova login funcional nem configuração do Worker.
+
+Não é nova decisão de arquitetura: D-047/D-048 preservadas. Próximo passo é preparar o Apps Script e o diagnóstico da conta institucional, com público distinto do cliente do login. O D1 permanece atualizado com 14 migrations (rodada 078); P3 integral ainda em homologação. [Rodada 079](rodadas/2026-11-23-079-banco-p3-cliente-oauth-web-confirmado.md)

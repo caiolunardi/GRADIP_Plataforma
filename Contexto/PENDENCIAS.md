@@ -1,9 +1,18 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — Cliente Web confirmado; preparar adaptador institucional (23/11/2026)
+
+- [x] Cliente OAuth Web no projeto pessoal de homologação, com as duas origens autorizadas, confirmado por imagem. [Rodada 079](rodadas/2026-11-23-079-banco-p3-cliente-oauth-web-confirmado.md).
+- [ ] Responsável criar o [projeto Apps Script institucional e executar diagnóstico](../docs/auditorias/banco-p3-20261123/APPS_SCRIPT_PROXIMO_PASSO.md).
+- [ ] Guardar privadamente a audiência real do adaptador e manter diferente do cliente pessoal do login.
+- [ ] Preparar recursos institucionais de teste e concluir configuração/segredos, admissão inicial, publicação isolada e H/E.
+- [ ] Confirmar o contato de suporte no Branding, que não foi evidenciado nesta tela.
+- [ ] Aceite integral do P3 e parâmetros separados ainda propostos permanecem pendentes.
+
 ## Banco — Schema atualizado; homologação Google do P3 (23/11/2026)
 
 - [x] Responsável aplicou 0046: 13 → 14, pasta 77/77, catálogo 5/5, FK zero, segunda aplicação sem pendências, backup e marcador salvos. [Rodada 078](rodadas/2026-11-23-078-banco-p3-0046-homologacao-aplicada.md).
-- [ ] Confirmar/concluir o [cliente OAuth Web do login](../docs/auditorias/banco-p3-20261123/LOGIN_GOOGLE_PROXIMO_PASSO.md), no projeto pessoal de homologação já criado.
+- [x] Cliente OAuth Web do login criado, com as duas origens, confirmado por imagem na rodada 079.
 - [ ] Preparar Apps Script e recursos institucionais; medir a audiência real do adaptador; manter públicos distintos.
 - [ ] Configurar segredos e origens, admissão inicial e publicação isolada pelo responsável; o comando da 0046 não publicou o Worker.
 - [ ] Executar H/E reais, especialmente envio Gmail H-51 a H-56, e concluir aceite integral do P3.
