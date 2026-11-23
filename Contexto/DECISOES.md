@@ -334,3 +334,8 @@ Responsavel executou 7966b2f: admissao OK/APLICADA, tres perfis ace/int/pes, aud
 ## Registro operacional — Primeiro login real aprovado (23/11/2026)
 
 Resultado do responsavel: login_p3 OK, EQUIPE, MANUAL, cookie funcionou e saida 200 encerrou a sessao. Nao e nova decisao de arquitetura ou acesso geral; comprova esse fluxo real, nao todas as permissoes/integrações. Preparado cadastro institucional ADAPTADOR_WORKSPACE via INT.CLIENTE.SALVAR, com plano privado persistido e Gmail administrador como ator; cadastro ainda pendente. P3 integral sem aceite. [Rodada 085](rodadas/2026-11-23-085-banco-p3-login-real-ok-cliente-adaptador-preparado.md).
+
+
+## Registro operacional — Cliente do adaptador configurado (23/11/2026)
+
+Responsavel enviou INT.CLIENTE.SALVAR HTTP 200/SUCESSO: ADAPTADOR_WORKSPACE ativo/configurado, login EQUIPE/MANUAL e saida concluida. Nao e nova decisao de arquitetura. Preparado diagnostico manual em arquivo separado do Apps Script, com ate uma tarefa de homologacao e HTTP/codigos explicitos (P3-OBS-01). Ciclo/Google reais e H/E continuam pendentes; nenhum gatilho autorizado por inferencia, nenhum aceite integral do P3. [Rodada 086](rodadas/2026-11-23-086-banco-p3-cliente-adaptador-ok-ciclo-preparado.md).

@@ -1,13 +1,14 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Login real concluido; integracao institucional pendente (23/11/2026)
+## Banco — Cliente do adaptador concluido; ciclo real pendente (23/11/2026)
 
-- [x] Worker/cinco segredos, HTTP 3/3, admissao inicial e D1/14 migrations confirmados nas rodadas anteriores.
-- [x] Primeiro login Google real: EQUIPE, MANUAL, cookie e saida 200 confirmados pelo responsavel (rodada 085).
-- [x] Preparado [cadastro do cliente ADAPTADOR_WORKSPACE](../docs/auditorias/banco-p3-20261123/CLIENTE_ADAPTADOR_PROXIMO_PASSO.md) com plano privado de retomada: 16/16 controles simulados.
-- [ ] Responsavel executar cadastro pela API, com conta institucional executora correta, e enviar JSON resumido.
-- [ ] Executar cicloDoAdaptador manual, conferir fila/retorno, depois gatilho e demais H/E, incluindo H-51 a H-56.
-- [ ] Resolver parametros separados propostos e aceite integral do P3 antes do P4.
+- [x] Worker/cinco segredos, HTTP 3/3, admissao, login real e D1/14 migrations confirmados.
+- [x] INT.CLIENTE.SALVAR real: ADAPTADOR_WORKSPACE ativo/configurado, HTTP 200/SUCESSO; sessao encerrada (rodada 086).
+- [x] Preparado diagnostico manual do ciclo, arquivo separado, 13/13 controles locais.
+- [ ] Responsavel executar [diagnosticarCicloP3](../docs/auditorias/banco-p3-20261123/CICLO_ADAPTADOR_PROXIMO_PASSO.md) e enviar JSON; limita a uma tarefa existente de homologacao.
+- [ ] Se fila vazia, preparar tarefa sintetica para exercitar a guarda da conta e efeito/conclusao; nao declarar integracao completa por resposta vazia.
+- [ ] Tratar P3-OBS-01 na observabilidade do produto em rodada propria; diagnostico nao modifica o ciclo original.
+- [ ] Completar H/E, incluindo H-51 a H-56, parametros separados propostos e aceite integral do P3 antes do P4.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 

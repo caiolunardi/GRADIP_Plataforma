@@ -1,12 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Primeiro login real aprovado; cliente do adaptador preparado (23/11/2026)
+## Banco — Cliente institucional configurado; ciclo manual preparado (23/11/2026)
 
-Responsavel enviou **login_p3 OK**: POST 200, EQUIPE, MANUAL, vinculada, identidade Google validada pelo Worker, cookie funcionou e DELETE 200 encerrou a sessao. Ensaio real do navegador, recebido por JSON/imagem; nao reexecutado remotamente pelo auditor. Avisos COOP na imagem nao impediram esse fluxo. Admissao inicial, HTTP 3/3, Worker/cinco segredos e D1/14 migrations continuam confirmados.
+Responsavel enviou **cliente_adaptador_p3 OK**: INT.CLIENTE.SALVAR HTTP 200/SUCESSO, ADAPTADOR_WORKSPACE ativo/configurado, sessao EQUIPE/MANUAL e saida 200. Autorizacao int.ADMINISTRADOR exercitada. HTTP 3/3, admissao, primeiro login e D1/14 migrations seguem confirmados. Token/conta da execucao Apps Script e integracao Google ainda nao ensaiados.
 
-Preparado [cadastro da conta de execucao do adaptador](../docs/auditorias/banco-p3-20261123/CLIENTE_ADAPTADOR_PROXIMO_PASSO.md): conta institucional digitada no PowerShell, autenticacao com Gmail administrador e operacao INT.CLIENTE.SALVAR pela API. Plano privado com UUID persistido; resumo sem email/token/cookie. **16/16 controles DOM/GSI/HTTP simulados.** Cadastro remoto ainda nao executado; PowerShell 5.1 apenas inspecionado.
+Preparado [diagnostico manual do ciclo](../docs/auditorias/banco-p3-20261123/CICLO_ADAPTADOR_PROXIMO_PASSO.md), em arquivo separado no Apps Script institucional: usa Nucleo/fachada originais, conserva HTTP/codigos e processa ate uma tarefa de homologacao. **13/13 controles locais com Google/HTTP simulados.** Identificada P3-OBS-01: ciclo normal pode mostrar lista vazia para recusa; diagnostico distingue isso. Fila vazia valida token/transporte, nao a guarda da conta executora.
 
-**Proximo:** responsavel executar o preparo/cadastro e enviar JSON. Depois cicloDoAdaptador, fila e H/E, incluindo H-51 a H-56; parametros separados e aceite integral do P3 ainda pendentes antes do P4. [Rodada 085](rodadas/2026-11-23-085-banco-p3-login-real-ok-cliente-adaptador-preparado.md).
+**Proximo:** responsavel executar diagnosticarCicloP3 manualmente com a conta institucional cadastrada e enviar JSON. Sem criar gatilho/Web App neste passo. Ciclo, efeitos, H/E e aceite integral do P3 ainda pendentes antes do P4. [Rodada 086](rodadas/2026-11-23-086-banco-p3-cliente-adaptador-ok-ciclo-preparado.md).
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
