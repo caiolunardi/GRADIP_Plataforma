@@ -1,0 +1,7 @@
+{"caso":"api-correta","ok":true}
+{"caso":"origem-nao-permitida","ok":true}
+{"caso":"publicos-iguais","ok":true}
+{"caso":"redirecionamento","ok":true}
+{"caso":"HTML-do-provedor","ok":true}
+{"caso":"rede-falhou","ok":true}
+{"testes":6,"ok":6,"redeploy":false,"rede_real":false,"segredos_reais":false}

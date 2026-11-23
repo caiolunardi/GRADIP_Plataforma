@@ -1,5 +1,12 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — Publicação concluída; diagnóstico HTTP pendente (23/11/2026)
+
+- [x] Responsável executou o upload do Worker e a lista posterior confirmou cinco nomes de segredo, conforme o fluxo até a mensagem recebida. [Rodada 082](rodadas/2026-11-23-082-banco-p3-worker-publicado-http-pendente.md).
+- [ ] Responsável executar [diagnóstico HTTP sem redeploy](../docs/auditorias/banco-p3-20261123/DIAGNOSTICO_HTTP.md) e enviar JSON; causa da divergência ainda desconhecida.
+- [ ] Corrigir o que as respostas demonstrarem e concluir as três provas básicas; preservar pacote e chave existente.
+- [ ] Admissão inicial, login real, conexão do adaptador e H/E seguem pendentes antes do aceite integral do P3.
+
 ## Banco — Publicação do Worker com segredos preparada (23/11/2026)
 
 - [x] Recursos fictícios e propriedades do Apps Script informados prontos; tela com campos preenchidos recebida. [Rodada 081](rodadas/2026-11-23-081-banco-p3-recursos-publicacao-preparada.md).

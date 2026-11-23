@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Worker publicado; localizar divergência HTTP (23/11/2026)
+
+Responsável executou `c163243`: conta/D1/14 migrations e dry-run passaram, upload terminou e a lista posterior confirmou cinco segredos. A interrupção **WORKER_PUBLICADO_CONFERENCIA_HTTP_PENDENTE** ocorreu nas provas HTTP; **o Worker está publicado**, com a conferência pendente. Os IDs informados no terminal não são copiados ao Git.
+
+A causa ainda é desconhecida. Preparado [diagnóstico sem redeploy](../docs/auditorias/banco-p3-20261123/DIAGNOSTICO_HTTP.md), com **6/6 controles locais**, para mostrar status/erro/CORS das três provas usando somente uma credencial fictícia. Ele não lê segredos nem altera a chave.
+
+**Próximo:** responsável executar o diagnóstico e enviar o JSON. Preservar o pacote privado. Admissão inicial, login real, integração do adaptador e H/E continuam pendentes; P3 integral sem aceite. [Rodada 082](rodadas/2026-11-23-082-banco-p3-worker-publicado-http-pendente.md).
+
 ## Banco — Recursos Google informados prontos; publicar Worker com segredos (23/11/2026)
 
 Responsável informou concluídos os recursos fictícios e mostrou as seis propriedades do Apps Script preenchidas. IDs/e-mail não são transcritos ao Git. A URL está visualmente truncada e a tela em edição: lembrar de salvar as propriedades. Conteúdo/permissões dos recursos não foram inspecionados remotamente.
