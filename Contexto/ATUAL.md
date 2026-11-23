@@ -1,12 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Worker publicado; localizar divergência HTTP (23/11/2026)
+## Banco — HTTP 3/3 aprovado; admissao inicial preparada (23/11/2026)
 
-Responsável executou `c163243`: conta/D1/14 migrations e dry-run passaram, upload terminou e a lista posterior confirmou cinco segredos. A interrupção **WORKER_PUBLICADO_CONFERENCIA_HTTP_PENDENTE** ocorreu nas provas HTTP; **o Worker está publicado**, com a conferência pendente. Os IDs informados no terminal não são copiados ao Git.
+O responsavel enviou o diagnostico: duas origens com OPTIONS 204/CORS correto e credencial ficticia com 401 TOKEN_MALFORMADO. **3/3, sem redeploy.** A causa da divergencia inicial nao foi comprovada. A pendencia HTTP da rodada 082 esta encerrada pelo resultado recebido; nao houve nova verificacao remota pelo auditor.
 
-A causa ainda é desconhecida. Preparado [diagnóstico sem redeploy](../docs/auditorias/banco-p3-20261123/DIAGNOSTICO_HTTP.md), com **6/6 controles locais**, para mostrar status/erro/CORS das três provas usando somente uma credencial fictícia. Ele não lê segredos nem altera a chave.
+Preparado [comando de admissao inicial](../docs/auditorias/banco-p3-20261123/ADMISSAO_INICIAL.md), com gerador original de 5c8376c, 63 fontes fixadas, alvo/catalogo/FK, backup/bookmark, trilha e retomada sem duplicar. **Ainda nao executado no D1 remoto.** Proximo: responsavel executar no PowerShell, com seu Gmail/nome digitados localmente, e enviar o JSON. Depois login Google real e integracao do adaptador/H/E.
 
-**Próximo:** responsável executar o diagnóstico e enviar o JSON. Preservar o pacote privado. Admissão inicial, login real, integração do adaptador e H/E continuam pendentes; P3 integral sem aceite. [Rodada 082](rodadas/2026-11-23-082-banco-p3-worker-publicado-http-pendente.md).
+Worker publicado com cinco segredos; D1 com 14 migrations. Admissao, login e P3 integral ainda pendentes. [Rodada 083](rodadas/2026-11-23-083-banco-p3-http-ok-admissao-preparada.md).
+
+## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
 ## Banco — Recursos Google informados prontos; publicar Worker com segredos (23/11/2026)
 

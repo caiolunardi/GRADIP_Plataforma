@@ -319,3 +319,8 @@ O próximo passo é o cliente OAuth do login, depois configuração/recursos/adm
 O responsável confirmou a criação do cliente **Aplicativo da Web** no projeto pessoal de homologação, com as duas origens dos portais previstas. O ID do cliente e seu segredo não são copiados para o Git. A evidência não comprova login funcional nem configuração do Worker.
 
 Não é nova decisão de arquitetura: D-047/D-048 preservadas. Próximo passo é preparar o Apps Script e o diagnóstico da conta institucional, com público distinto do cliente do login. O D1 permanece atualizado com 14 migrations (rodada 078); P3 integral ainda em homologação. [Rodada 079](rodadas/2026-11-23-079-banco-p3-cliente-oauth-web-confirmado.md)
+
+
+## Registro operacional — HTTP aprovado e admissao inicial preparada (23/11/2026)
+
+Nao e nova decisao de arquitetura. Na retomada, o responsavel enviou o diagnostico HTTP OK 3/3 e autorizou prosseguir com o proximo passo. Encerrada a pendencia HTTP da rodada 082; causa original nao comprovada. Preparado roteiro da admissao inicial pelo gerador de 5c8376c, com backup/bookmark, verificacoes, auditoria e retomada. A aplicacao continua a cargo do responsavel (D-040) e ainda nao foi executada. Login real, adaptador e H/E pendentes; P3 integral sem aceite. Nenhuma autorizacao inferida para merge, producao ou rotacao de chave. [Rodada 083](rodadas/2026-11-23-083-banco-p3-http-ok-admissao-preparada.md).
