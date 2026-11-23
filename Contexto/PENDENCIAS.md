@@ -1,13 +1,13 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Admissao concluida; login real pendente (23/11/2026)
+## Banco — Login real concluido; integracao institucional pendente (23/11/2026)
 
-- [x] Worker/cinco segredos publicados e HTTP 3/3 aprovado (rodadas 082/083).
-- [x] Responsavel aplicou admissao inicial: tres perfis, trilha, catalogo 5/5, 14 migrations, FK zero e SQL privado removido (rodada 084).
-- [x] Preparado [ensaio temporario do login](../docs/auditorias/banco-p3-20261123/LOGIN_REAL.md): 12/12 controles DOM/GSI/HTTP simulados; sem prova de navegador real neste ambiente.
-- [ ] Responsavel executar ensaio com Google real e enviar JSON; conferir login, vinculo MANUAL e cookie pelo encerramento da sessao.
-- [ ] Cadastrar cliente do adaptador pela API, ensaiar ciclo institucional e H/E, incluindo H-51 a H-56.
-- [ ] Resolver parametros separados ainda propostos e aceite integral do P3 antes do P4.
+- [x] Worker/cinco segredos, HTTP 3/3, admissao inicial e D1/14 migrations confirmados nas rodadas anteriores.
+- [x] Primeiro login Google real: EQUIPE, MANUAL, cookie e saida 200 confirmados pelo responsavel (rodada 085).
+- [x] Preparado [cadastro do cliente ADAPTADOR_WORKSPACE](../docs/auditorias/banco-p3-20261123/CLIENTE_ADAPTADOR_PROXIMO_PASSO.md) com plano privado de retomada: 16/16 controles simulados.
+- [ ] Responsavel executar cadastro pela API, com conta institucional executora correta, e enviar JSON resumido.
+- [ ] Executar cicloDoAdaptador manual, conferir fila/retorno, depois gatilho e demais H/E, incluindo H-51 a H-56.
+- [ ] Resolver parametros separados propostos e aceite integral do P3 antes do P4.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 

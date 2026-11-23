@@ -1,12 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Admissao inicial aplicada; primeiro login real preparado (23/11/2026)
+## Banco — Primeiro login real aprovado; cliente do adaptador preparado (23/11/2026)
 
-Responsavel executou 7966b2f: **admissao OK/APLICADA**, tres perfis ace/int/pes, auditoria registrada, catalogo 5/5, 14 migrations, FK zero, SQL privado removido; backup/bookmark pelo fluxo do console. Sem deploy nessa operacao. Nenhum nome, Gmail, UUID de pessoa ou caminho privado copiado ao Git. HTTP 3/3 da rodada 083 continua confirmado.
+Responsavel enviou **login_p3 OK**: POST 200, EQUIPE, MANUAL, vinculada, identidade Google validada pelo Worker, cookie funcionou e DELETE 200 encerrou a sessao. Ensaio real do navegador, recebido por JSON/imagem; nao reexecutado remotamente pelo auditor. Avisos COOP na imagem nao impediram esse fluxo. Admissao inicial, HTTP 3/3, Worker/cinco segredos e D1/14 migrations continuam confirmados.
 
-Preparado [ensaio temporario do login no navegador](../docs/auditorias/banco-p3-20261123/LOGIN_REAL.md), sem publicar frontend, com ID publico ja salvo e token restrito ao callback/Worker. Testa login MANUAL/EQUIPE e encerramento autenticado da sessao; mostra JSON sem token/email/cookie. **12/12 controles DOM/GSI/HTTP simulados; tentativa de Chromium real bloqueada antes de abrir.** Nenhuma prova Google remota pelo auditor.
+Preparado [cadastro da conta de execucao do adaptador](../docs/auditorias/banco-p3-20261123/CLIENTE_ADAPTADOR_PROXIMO_PASSO.md): conta institucional digitada no PowerShell, autenticacao com Gmail administrador e operacao INT.CLIENTE.SALVAR pela API. Plano privado com UUID persistido; resumo sem email/token/cookie. **16/16 controles DOM/GSI/HTTP simulados.** Cadastro remoto ainda nao executado; PowerShell 5.1 apenas inspecionado.
 
-**Proximo:** responsavel executar preparo, abrir painel no portal, usar o mesmo Gmail admitido e enviar JSON. Login real, cookie/CORS no navegador, cliente/ciclo do adaptador e H/E ainda pendentes; P3 integral sem aceite. [Rodada 084](rodadas/2026-11-23-084-banco-p3-admissao-ok-login-preparado.md).
+**Proximo:** responsavel executar o preparo/cadastro e enviar JSON. Depois cicloDoAdaptador, fila e H/E, incluindo H-51 a H-56; parametros separados e aceite integral do P3 ainda pendentes antes do P4. [Rodada 085](rodadas/2026-11-23-085-banco-p3-login-real-ok-cliente-adaptador-preparado.md).
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

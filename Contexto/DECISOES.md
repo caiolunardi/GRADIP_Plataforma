@@ -329,3 +329,8 @@ Nao e nova decisao de arquitetura. Na retomada, o responsavel enviou o diagnosti
 ## Registro operacional — Admissao inicial aplicada e login preparado (23/11/2026)
 
 Responsavel executou 7966b2f: admissao OK/APLICADA, tres perfis ace/int/pes, auditoria registrada, catalogo 5/5, 14 migrations e FK zero. Nao e nova decisao de arquitetura/permissao. Preparado ensaio temporario de login no DOM do portal autorizado, sem deploy e sem transportar o token ao chat/arquivo. Login real/cookie, cliente/ciclo do adaptador e H/E continuam pendentes para aceite integral do P3. [Rodada 084](rodadas/2026-11-23-084-banco-p3-admissao-ok-login-preparado.md).
+
+
+## Registro operacional — Primeiro login real aprovado (23/11/2026)
+
+Resultado do responsavel: login_p3 OK, EQUIPE, MANUAL, cookie funcionou e saida 200 encerrou a sessao. Nao e nova decisao de arquitetura ou acesso geral; comprova esse fluxo real, nao todas as permissoes/integrações. Preparado cadastro institucional ADAPTADOR_WORKSPACE via INT.CLIENTE.SALVAR, com plano privado persistido e Gmail administrador como ator; cadastro ainda pendente. P3 integral sem aceite. [Rodada 085](rodadas/2026-11-23-085-banco-p3-login-real-ok-cliente-adaptador-preparado.md).
