@@ -364,3 +364,8 @@ Responsavel confirmou visualmente pasta nos recebidos e vazia, com duas imagens.
 ## Registro operacional — Transporte anonimo do Web App aprovado (23/11/2026)
 
 Responsavel enviou webapp_desligado_p3 OK: HTTP 200, JSON ENVIO_DESLIGADO, sem credenciais/arquivo e com redirecionamento a script.googleusercontent.com. Comprova esse transporte real, nao bilhete/token no doPost/Drive. Nao e nova decisao de arquitetura ou aceite integral do P3. Preparo H-51 completo requer conta Gmail de teste sem acesso institucional conforme roteiro auditado; disponibilidade perguntada ao responsavel. [Rodada 091](rodadas/2026-11-23-091-banco-p3-webapp-desligado-ok-preparo-h51.md).
+
+
+## Registro operacional — Rodada 092 (23/11/2026)
+
+Outro Gmail proprio de teste informado pelo responsavel, com endereco omitido do Git. Preparada admissao pela receita original H-51: pessoa ficticia + ACE.ADMISSAO.CONCEDER via administrador, sem atribuicoes administrativas ao teste. Validacao local 14/14 e API original/SQLite real com Google simulado. Admissao real pendente. Manter ENVIO_DIRETO ausente ate o ensaio positivo; usar perfil com somente o Gmail de teste, sem acesso institucional. Nao altera decisoes arquiteturais nem comprova H-51 positivo. [Rodada 092](rodadas/2026-11-23-092-banco-p3-admissao-gmail-envio-preparada.md).

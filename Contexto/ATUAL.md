@@ -1,12 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Web App anonimo com envio desligado aprovado (23/11/2026)
+## Banco — Admissao do Gmail de teste preparada (23/11/2026)
 
-Responsavel enviou **webapp_desligado_p3 OK**, HTTP 200, JSON legivel, ENVIO_DESLIGADO, credenciais OMITIDAS, JSON vazio, nenhum arquivo, redirecionamento para script.googleusercontent.com. O acesso anonimo/retorno CORS do Web App funcionou nesse teste. A implantacao foi feita pelo responsavel; nenhum Google remoto operado pelo auditor.
+Responsavel informou disponibilidade de outro Gmail proprio para o ensaio de envio. Endereco omitido do Git. Preparado painel temporario para o administrador criar pessoa ficticia e admitir essa conta pela API original, sem conceder perfis administrativos. Plano privado preserva IDs para retomada; sessao administrativa e encerrada ao final.
 
-Subcaso de pasta H-31 continua encerrado. Este teste do Web App nao exercitou token dentro do doPost, bilhete, arquivo, hash ou Drive: o interruptor desligado retorna antes desses servicos. **H-51 positivo e H-52 a H-56 ainda pendentes.**
+Validacao local: 14/14 controles simulados do painel; API original com SQLite real em memoria e Google simulado confirmou admissao, repeticao sem duplicacao, zero atribuicoes e recusa de operacao administrativa pela conta ficticia. PowerShell inspecionado, nao executado no Linux. Nenhuma admissao real ou operacao remota executada pelo auditor.
 
-**Proximo:** confirmar disponibilidade de outra conta Gmail propria de teste, sem acesso ao Apps Script/Drive institucional, e preparar a admissao pela receita p3_envio_gmail.json. H-51 completo usa essa conta em perfil onde so ela esta conectada; nao tratar login do administrador como equivalente. Pergunta de disponibilidade enviada ao responsavel, sem pedir o e-mail no chat. Depois, PDF sintetico e bilhete pelo fluxo auditado, com abertura temporaria de ENVIO_DIRETO apenas no ensaio e fechamento ao final. P3 integral e demais H/E continuam pendentes. [Rodada 091](rodadas/2026-11-23-091-banco-p3-webapp-desligado-ok-preparo-h51.md).
+**Proximo:** responsavel executar o preparo, entrar com o Gmail administrador no painel e enviar o JSON resumido. Manter ENVIO_DIRETO ausente/desligado. Depois, H-51 positivo com outro Gmail em perfil isolado, sem acesso ao Drive/Apps Script institucional, PDF sintetico e bilhete. H-52 a H-56 e P3 integral pendentes. [Rodada 092](rodadas/2026-11-23-092-banco-p3-admissao-gmail-envio-preparada.md).
+
+Resultados anteriores preservados: H-31 DRIVE.PASTA.CRIAR encerrado por ciclo real, D1 e visual; Web App anonimo com envio desligado passou na rodada 091 (HTTP 200, ENVIO_DESLIGADO). Esse teste nao exercitou token dentro do doPost, bilhete, arquivo, hash ou Drive.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
