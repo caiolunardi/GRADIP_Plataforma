@@ -1,11 +1,21 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — Schema atualizado; homologação Google do P3 (23/11/2026)
+
+- [x] Responsável aplicou 0046: 13 → 14, pasta 77/77, catálogo 5/5, FK zero, segunda aplicação sem pendências, backup e marcador salvos. [Rodada 078](rodadas/2026-11-23-078-banco-p3-0046-homologacao-aplicada.md).
+- [ ] Confirmar/concluir o [cliente OAuth Web do login](../docs/auditorias/banco-p3-20261123/LOGIN_GOOGLE_PROXIMO_PASSO.md), no projeto pessoal de homologação já criado.
+- [ ] Preparar Apps Script e recursos institucionais; medir a audiência real do adaptador; manter públicos distintos.
+- [ ] Configurar segredos e origens, admissão inicial e publicação isolada pelo responsável; o comando da 0046 não publicou o Worker.
+- [ ] Executar H/E reais, especialmente envio Gmail H-51 a H-56, e concluir aceite integral do P3.
+- [ ] Decidir parâmetros separados ainda propostos: último uso 5 min, bilhete 10 min e transferência 120 s.
+- [ ] P4: Grade pública e Trancamento Total como primeiro piloto de escrita, com as telas existentes.
+
 ## Banco — Preparo atualizado executado; roteiro remoto da 0046 pronto (23/11/2026)
 
 - [x] Responsável confirmou novo preparo local `5c8376c` em `preparo-14333259e87147cb933988c1d72c9f2c`: empacotamento OK, consulta pronta, zero operações remotas. [Rodada 077](rodadas/2026-11-23-077-banco-p3-preparo-confirmado-0046-preparada.md).
 - [x] Preparados os invólucros da 0046: 26/26 controles de aplicação e 17/17 do preflight.
 - [x] Wrangler 4.162.0 exclusivamente local: 13 → 14 → 14, pasta 77/77, catálogo 5/5, FK zero, duas pessoas fictícias preservadas.
-- [ ] Responsável executar [aplicação exclusiva da 0046](../docs/auditorias/banco-p3-20261123/APLICAR_0046.md) na homologação e enviar resumo; 13 é o último histórico remoto informado.
+- [x] Responsável executou a aplicação exclusiva da 0046; resumo OK, 13 → 14, registrado na rodada 078.
 - [ ] Concluir OAuth/Apps Script, configuração/segredos/admissão inicial, publicação isolada e H/E, especialmente H-51 a H-56; aceite integral do P3 ainda pendente.
 - [ ] Resolver parâmetros separados ainda propostos: último uso 5 min, bilhete 10 min e transferência 120 s.
 
@@ -18,7 +28,7 @@
 - [x] Preparado [novo invólucro local](../docs/auditorias/banco-p3-20261123/preparar_p3_m13.ps1), fixado em `5c8376c`; núcleo Node e empacotamento verificados com prova fictícia, sem operação remota. Não se declara execução PowerShell 5.1 no Linux.
 - [x] Responsável refez o preparo em `5c8376c`, confirmado na rodada 077; pacote `2a904de` não deve ser publicado para Gmail.
 - [ ] Concluir Branding/cliente Web Externo de login, Apps Script e recursos institucionais, diagnóstico da audiência do adaptador e configuração privada.
-- [x] Preparado roteiro próprio para 0046, com 43 controles e ensaio Wrangler local (rodada 077). A execução remota pelo responsável segue pendente no item acima.
+- [x] Preparado roteiro próprio para 0046, com 43 controles e ensaio Wrangler local (rodada 077). A execução remota foi concluída pelo responsável na rodada 078.
 - [ ] Configurar segredos/admissão inicial e publicar Worker isolado pelo responsável (D-040).
 - [ ] Homologar H/E com Google real, especialmente H-51 a H-56; `ENVIO_DIRETO` ausente fora do ensaio. CORS, política Workspace, token e cotas continuam sem prova real.
 - [ ] Decidir os parâmetros separados ainda propostos (último uso 5 min, bilhete 10 min, transferência 120 s) e concluir o aceite integral do P3.

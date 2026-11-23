@@ -303,3 +303,12 @@ O auditor preparou os invólucros da aplicação exclusiva da 0046, conforme D-0
 
 A política de sessões e os parâmetros ainda propostos não mudaram. P3 integral continua sem aceite até a homologação real. [Rodada 077](rodadas/2026-11-23-077-banco-p3-preparo-confirmado-0046-preparada.md) · [Roteiro](../docs/auditorias/banco-p3-20261123/APLICAR_0046.md)
 
+
+
+## Registro operacional — 0046 aplicada; schema de homologação com 14 migrations (23/11/2026)
+
+**Sem nova decisão de arquitetura.** O responsável executou o roteiro da rodada 077: aplicação OK, histórico 13 → 14, uma migration aplicada, conferência 77/77, catálogo 5/5, FK zero, backup/marcador salvos e segunda aplicação sem pendências. O auditor registrou o resumo enviado no chat, sem acesso remoto ou às saídas privadas. O Worker não foi publicado por esse comando.
+
+O responsável informou uso de esforço alto no GPT-6.1 Sol como preferência de trabalho. A recomendação é manter alto na rotina e reservar máximo a problemas complexos; a preferência não altera critérios de teste/auditoria ou autorizações D-040.
+
+O próximo passo é o cliente OAuth do login, depois configuração/recursos/admissão/publicação e ensaios reais do P3. D-040/D-042/D-045/D-046/D-047/D-048 e os parâmetros separados ainda propostos permanecem válidos. [Rodada 078](rodadas/2026-11-23-078-banco-p3-0046-homologacao-aplicada.md)

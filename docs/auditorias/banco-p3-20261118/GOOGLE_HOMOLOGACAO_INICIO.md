@@ -1,8 +1,8 @@
 # P3: Google de homologação após as D-047 e D-048
 
-**Preparo confirmado em 23/11/2026 (rodada 077):** o responsável executou o pacote atualizado com empacotamento OK e zero operações remotas. O [roteiro exclusivo da 0046](../banco-p3-20261123/APLICAR_0046.md) foi validado localmente e está pronto para ele executar; a aplicação remota continua pendente.
+**0046 aplicada em 23/11/2026 (rodada 078):** o responsável confirmou 13 → 14 migrations, pasta 77/77, catálogo 5/5, FK zero, backup/marcador salvos e segunda aplicação sem pendências. O comando não publicou o Worker. O próximo recurso é o [cliente OAuth Web do login](../banco-p3-20261123/LOGIN_GOOGLE_PROXIMO_PASSO.md).
 
-**Estado técnico em 23/11/2026:** mandato 13 aprovado tecnicamente no local no PR #22 em `5c8376c`, código `d60b798`: saída 0, 178/178 testes, 140 registros e seis provas adicionais. D1 remoto continua com 13 migrations (rodada 068); 0046 pendente do responsável. Projeto pessoal de login criado; conclusão de Branding/cliente e integrações reais ainda não foi informada.
+**Estado técnico em 23/11/2026:** mandato 13 aprovado tecnicamente no local no PR #22 em `5c8376c`, código `d60b798`: saída 0, 178/178 testes, 140 registros e seis provas adicionais. D1 remoto com 14 migrations, após a aplicação da 0046 pelo responsável na rodada 078. Projeto pessoal de login criado; conclusão de Branding/cliente e integrações reais ainda não foi informada.
 
 **Não publicar o preparo antigo `2a904de` para Gmail.** Usar o [preparo local atualizado](../banco-p3-20261123/preparar_p3_m13.ps1), fixado em `5c8376c`. Ele prepara configuração/bundle/consulta sem executar operação remota. Os invólucros de 18/11 permanecem como histórico do código antigo; usar o roteiro exclusivo da 0046 da rodada 077 com o novo pacote.
 
@@ -40,7 +40,7 @@ O mandato 12 atualizou H-04 e as receitas. O ensaio real ainda deverá demonstra
 
 A expectativa anterior da D-047 — recusar todo Gmail no Worker — está substituída pela D-048. As aprovações técnicas locais anteriores continuam como evidência do SHA antigo; não comprovam esse novo fluxo.
 
-O preparo antigo permanece fixado em `2a904de`; o novo invólucro local fixa a revisão aprovada `5c8376c`. As 13 migrations remotas não podem mudar; a única nova do mandato 12 é a 0046, já conferida localmente. Não há aplicação remota nova nem Worker publicado pelo auditor nesta rodada.
+O preparo antigo permanece fixado em `2a904de`; o novo invólucro local fixa a revisão aprovada `5c8376c`. As 14 migrations já aplicadas em homologação são imutáveis; a 0046 foi concluída na rodada 078. Não há aplicação remota nova nem Worker publicado pelo auditor nesta rodada.
 
 ## 4. Adaptador e arquivos institucionais
 

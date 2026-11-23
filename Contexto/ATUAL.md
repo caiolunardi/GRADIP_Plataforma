@@ -1,5 +1,15 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — 0046 aplicada em homologação; concluir login Google (23/11/2026)
+
+Responsável executou o roteiro `676e7d2` da rodada 077: **OK**, histórico **13 → 14**, uma migration aplicada, pasta **77/77**, catálogo **5/5**, FK zero e segunda aplicação sem pendências. Backup SQL e marcador de recuperação salvos. O JSON confirma ausência de carga adicional de dados e de publicação do Worker nesta execução. O auditor analisou o resumo recebido, sem operar a Cloudflare.
+
+**0046 remota concluída.** O schema de homologação está atualizado para `5c8376c`. Próxima frente: [cliente OAuth Web do login](../docs/auditorias/banco-p3-20261123/LOGIN_GOOGLE_PROXIMO_PASSO.md), depois Apps Script/recursos institucionais, público real do adaptador, configuração/segredos, admissão inicial e publicação isolada/H/E pelo responsável. P3 integral segue sem aceite; não confundir aplicação do schema com login funcional.
+
+O responsável adotou esforço alto no GPT-6.1 Sol para a rotina desta fase. Recomendação: reservar máximo para análises complexas de arquitetura/segurança/concorrência/recuperação. D-040 e demais decisões permanecem válidas.
+
+[Rodada 078](rodadas/2026-11-23-078-banco-p3-0046-homologacao-aplicada.md) · [Resumo recebido](../docs/auditorias/banco-p3-20261123/APLICACAO_0046_RESPONSAVEL_OK.json) · [Guia Google](../docs/auditorias/banco-p3-20261118/GOOGLE_HOMOLOGACAO_INICIO.md)
+
 ## Banco — Novo preparo confirmado; aplicar somente 0046 em homologação (23/11/2026)
 
 O responsável executou o preparo da revisão `5c8376c` no Windows: **OK**, Wrangler 4.162.0, empacotamento OK, consulta pronta e **zero operações remotas**. Nova pasta privada: `preparo-14333259e87147cb933988c1d72c9f2c`, sob `<LOCALAPPDATA>\GRADIP\P3-homologacao`. Resultado recebido no chat; a prova P2 não foi compartilhada.
