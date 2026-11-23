@@ -339,3 +339,8 @@ Resultado do responsavel: login_p3 OK, EQUIPE, MANUAL, cookie funcionou e saida 
 ## Registro operacional — Cliente do adaptador configurado (23/11/2026)
 
 Responsavel enviou INT.CLIENTE.SALVAR HTTP 200/SUCESSO: ADAPTADOR_WORKSPACE ativo/configurado, login EQUIPE/MANUAL e saida concluida. Nao e nova decisao de arquitetura. Preparado diagnostico manual em arquivo separado do Apps Script, com ate uma tarefa de homologacao e HTTP/codigos explicitos (P3-OBS-01). Ciclo/Google reais e H/E continuam pendentes; nenhum gatilho autorizado por inferencia, nenhum aceite integral do P3. [Rodada 086](rodadas/2026-11-23-086-banco-p3-cliente-adaptador-ok-ciclo-preparado.md).
+
+
+## Registro operacional — Conexao do Apps Script confirmada; fixture H-31 preparada (23/11/2026)
+
+Responsavel enviou CONEXAO_OK_FILA_VAZIA, HTTP 200/SUCESSO e zero tarefas: token/transporte passaram; guarda da conta, efeito e conclusao nao exercitados. Preparada carga sintetica H-31 de pasta, com manutencao auditada, backup/bookmark e retomada; responsavel executa conforme D-040. Nao e operacao de negocio nem nova API/migration. Carga/Google reais e H/E pendentes; sem inferir gatilho ou aceite integral do P3. [Rodada 087](rodadas/2026-11-23-087-banco-p3-conexao-ok-fila-vazia-fixture-preparada.md).

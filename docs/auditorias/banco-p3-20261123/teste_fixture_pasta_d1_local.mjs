@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync,writeFileSync,readFileSync } from 'node:fs';
+import { join,resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { novoPlano,gerar,consultaEstado,avaliarEstado } from './fixture_pasta_p3.mjs';
+const ferramentas=resolve(process.argv[2]),codigo=resolve(process.argv[3]);
+const raiz=mkdtempSync(join(tmpdir(),'gradip-fixture-h31-')),cfg=join(raiz,'wrangler.json'),estado=join(raiz,'estado');
+writeFileSync(cfg,JSON.stringify({name:'gradip-h31-local',compatibility_date:'2026-11-13',d1_databases:[{binding:'BANCO',database_name:'gradip-homologacao',database_id:'11111111-1111-4111-8111-111111111111',migrations_dir:join(codigo,'migrations')}]}));
+const env={...process.env,CI:'1',WRANGLER_SEND_METRICS:'false',WRANGLER_SEND_ERROR_REPORTS:'false',DO_NOT_TRACK:'1'};
+for(const k of Object.keys(env))if(k.startsWith('CLOUDFLARE_')||k.startsWith('CF_'))delete env[k];
+let chamadas=0;
+const wr=(args,ok=true)=>{
+ assert.ok(!args.includes('--remote'));chamadas++;
+ const r=spawnSync(process.execPath,[join(ferramentas,'node_modules/wrangler/bin/wrangler.js'),...args,'--config',cfg,'--local','--persist-to',estado],{cwd:raiz,env,encoding:'utf8',timeout:180000,maxBuffer:16*1024*1024});
+ if(ok)assert.equal(r.status,0,r.stdout+'\n'+r.stderr);else assert.notEqual(r.status,0);
+ return r;
+};
+wr(['d1','migrations','apply','BANCO']);const p=novoPlano('PASTA_PAI_FICTICIA');const sqlFile=join(raiz,'fixture.sql');writeFileSync(sqlFile,gerar(p));
+wr(['d1','execute','BANCO','--file',sqlFile]);
+const leitura=()=>JSON.parse(wr(['d1','execute','BANCO','--json','--command',consultaEstado(p)]).stdout)[0].results[0];
+assert.equal(avaliarEstado(leitura()),'CONCLUIDA');
+wr(['d1','execute','BANCO','--file',sqlFile],false);assert.equal(avaliarEstado(leitura()),'CONCLUIDA');
+const fk=JSON.parse(wr(['d1','execute','BANCO','--json','--command','PRAGMA foreign_key_check']).stdout)[0];assert.equal(fk.success,true);assert.equal(fk.results.length,0);
+console.log(JSON.stringify({ensaio:'fixture H-31 no D1 local',ok:true,wrangler:'4.162.0 real',migrations:14,fixture:'APLICADA',segunda_aplicacao:'RECUSADA_SEM_DUPLICAR',violacoes_fk:0,chamadas_locais:chamadas,operacoes_remotas:0}));

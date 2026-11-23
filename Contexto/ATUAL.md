@@ -1,12 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Cliente institucional configurado; ciclo manual preparado (23/11/2026)
+## Banco — Apps Script conectado, fila vazia; fixture de pasta preparada (23/11/2026)
 
-Responsavel enviou **cliente_adaptador_p3 OK**: INT.CLIENTE.SALVAR HTTP 200/SUCESSO, ADAPTADOR_WORKSPACE ativo/configurado, sessao EQUIPE/MANUAL e saida 200. Autorizacao int.ADMINISTRADOR exercitada. HTTP 3/3, admissao, primeiro login e D1/14 migrations seguem confirmados. Token/conta da execucao Apps Script e integracao Google ainda nao ensaiados.
+Responsavel executou diagnosticarCicloP3: **CONEXAO_OK_FILA_VAZIA**, reserva HTTP 200/SUCESSO, zero tarefas. Token/transporte Apps Script-Worker passaram; guarda da conta executora, efeito Google e conclusao ainda pendentes sem tarefa. Login/admin/cliente e D1/14 migrations seguem confirmados.
 
-Preparado [diagnostico manual do ciclo](../docs/auditorias/banco-p3-20261123/CICLO_ADAPTADOR_PROXIMO_PASSO.md), em arquivo separado no Apps Script institucional: usa Nucleo/fachada originais, conserva HTTP/codigos e processa ate uma tarefa de homologacao. **13/13 controles locais com Google/HTTP simulados.** Identificada P3-OBS-01: ciclo normal pode mostrar lista vazia para recusa; diagnostico distingue isso. Fila vazia valida token/transporte, nao a guarda da conta executora.
+Preparada [fixture sintetica H-31](../docs/auditorias/banco-p3-20261123/TAREFA_PASTA_PROXIMO_PASSO.md): uma tarefa DRIVE.PASTA.CRIAR para criar pasta vazia nos recebidos da homologacao. SQL privado com trilha, backup/bookmark, conferencias e plano de retomada. **19/19 controles**, API original confirmou recusa da conta errada e reserva/conclusao/reacao doc corretas; **Wrangler real D1 local: fixture aplicada, duplicacao recusada, FK zero**. Nenhuma operacao remota pelo auditor; Google/efeito simulados.
 
-**Proximo:** responsavel executar diagnosticarCicloP3 manualmente com a conta institucional cadastrada e enviar JSON. Sem criar gatilho/Web App neste passo. Ciclo, efeitos, H/E e aceite integral do P3 ainda pendentes antes do P4. [Rodada 086](rodadas/2026-11-23-086-banco-p3-cliente-adaptador-ok-ciclo-preparado.md).
+**Proximo:** responsavel carregar a fixture, repetir diagnosticarCicloP3 e enviar os dois JSONs; conferir pasta de teste. Carga e efeito reais ainda nao executados; sem gatilho neste passo. H/E e aceite integral do P3 pendentes antes do P4. [Rodada 087](rodadas/2026-11-23-087-banco-p3-conexao-ok-fila-vazia-fixture-preparada.md).
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
