@@ -1,6 +1,7 @@
 // API e guardas originais, SQLite em memoria; identidade Google simulada.
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {consultaFecho,avaliarFecho,ESPERADO} from './consulta_recusas_gmail_p3.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync,readdirSync } from 'node:fs';
 import { resolve,join } from 'node:path';
@@ -43,8 +44,8 @@ const conteudo_base64=bytes.toString('base64');
 const desconhecido=Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
 const h53=await nucleo.receberArquivo(g,chamar,()=>crypto.randomUUID(),{bilhete:desconhecido,conteudo_base64});
 assert.equal(h53.ok,false);assert.equal(h53.erro,'BILHETE_INEXISTENTE');assert.equal(criacoes,0);assert.equal(db.prepare('SELECT count(*) n FROM doc_documentos').get().n,0);assert.equal(db.prepare('SELECT count(*) n FROM doc_bilhetes').get().n,0);
-const documento=crypto.randomUUID(),bilheteId=crypto.randomUUID();
-const emitido=await pedir('POST','/api/operacoes/DOC.BILHETE.EMITIR',{execucao_id:crypto.randomUUID(),dados:{id:documento,bilhete_id:bilheteId,tipo_codigo:'RG',nome_arquivo:'GRADIP - Ensaio Recusa Gmail P3 - '+documento.slice(0,8)+'.pdf',formato:'PDF',tamanho_bytes:bytes.length,sha256:hash(bytes)}},teste.cookie,'https://aluno.invalid');
+const documento=crypto.randomUUID(),bilheteId=crypto.randomUUID(),execucao=crypto.randomUUID();
+const emitido=await pedir('POST','/api/operacoes/DOC.BILHETE.EMITIR',{execucao_id:execucao,dados:{id:documento,bilhete_id:bilheteId,tipo_codigo:'RG',nome_arquivo:'GRADIP - Ensaio Recusa Gmail P3 - '+documento.slice(0,8)+'.pdf',formato:'PDF',tamanho_bytes:bytes.length,sha256:hash(bytes)}},teste.cookie,'https://aluno.invalid');
 assert.equal(emitido.status,200);assert.equal(emitido.body.resposta,'SUCESSO');const bilhete=emitido.body.devolvido.bilhete;
 const alterado=Buffer.from(bytes);alterado[alterado.length-1]^=1;
 const h55=await nucleo.receberArquivo(g,chamar,()=>crypto.randomUUID(),{bilhete,conteudo_base64:alterado.toString('base64')});
@@ -59,4 +60,9 @@ vm.createContext(ambiente);vm.runInContext(readFileSync(join(raiz,'adaptador/app
 const fechado=JSON.parse(ambiente.doPost({postData:{type:'text/plain;charset=utf-8',contents:JSON.stringify({bilhete,conteudo_base64})}}).texto);
 assert.equal(fechado.ok,false);assert.equal(fechado.erro,'ENVIO_DESLIGADO');assert.equal(trava,0);assert.equal(token,0);assert.equal(chamadasWorker,chamadasAntesFecho);assert.equal(criacoes,0);
 assert.equal((await pedir('DELETE','/api/sessao',null,teste.cookie,'https://aluno.invalid')).status,200);assert.equal((await pedir('DELETE','/api/sessao',null,login.cookie)).status,200);assert.equal(db.prepare('PRAGMA foreign_key_check').all().length,0);
-console.log(JSON.stringify({ensaio:'recusas Gmail API Nucleo Codigo originais',ok:true,produto:'5c8376c original',sqlite:'REAL_EM_MEMORIA',Google_Drive:'SIMULADOS',h53:'BILHETE_INEXISTENTE_SEM_DOCUMENTO',h55:'CONTEUDO_DIVERGENTE',documento:'FALHA_TRANSFERENCIA',bilhete:'CONCLUIDO',tentativas:1,arquivos_criados:criacoes,desligado_com_corpo_completo:'ENVIO_DESLIGADO',chamadas_worker_no_desligado:0,token_lido_no_desligado:false,sessoes:'ENCERRADAS',violacoes_fk:0,operacoes_remotas:0}));db.close();
+const plano={pessoa,admissao,documento,bilhete:bilheteId,execucao};
+const antesLeitura=db.prepare('SELECT total_changes() n').get().n;
+const fecho={...db.prepare(consultaFecho(plano)).get()};assert.equal(avaliarFecho(fecho),'OK',JSON.stringify(fecho));assert.equal(db.prepare('SELECT total_changes() n').get().n,antesLeitura);
+for(const [k,v]of Object.entries(ESPERADO))assert.equal(avaliarFecho({...fecho,[k]:v+1}),'DIVERGENTE',k);
+assert.equal(avaliarFecho({...fecho,documento_estado:'NO_DRIVE'}),'DIVERGENTE');assert.throws(()=>avaliarFecho({...fecho,tentativas:'1'}));assert.throws(()=>consultaFecho({...plano,documento:"' OR 1=1 --"}));
+console.log(JSON.stringify({ensaio:'fecho de recusas Gmail com API Nucleo Codigo originais',ok:true,produto:'5c8376c original',sqlite:'REAL_EM_MEMORIA',Google_Drive:'SIMULADOS',h53:'BILHETE_INEXISTENTE_SEM_DOCUMENTO',h55:'CONTEUDO_DIVERGENTE',documento:'FALHA_TRANSFERENCIA',bilhete:'CONCLUIDO',tentativas:1,arquivos_criados:criacoes,desligado_com_corpo_completo:'ENVIO_DESLIGADO',chamadas_worker_no_desligado:0,token_lido_no_desligado:false,sessoes:'ENCERRADAS',violacoes_fk:0,fecho:'OK',campos_adulterados_recusados:Object.keys(ESPERADO).length,alteracoes_por_select:0,operacoes_remotas:0}));db.close();

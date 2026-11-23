@@ -389,3 +389,8 @@ Responsavel confirmou D1 do envio Gmail OK e enviou imagem do PDF de 709 bytes e
 ## Registro operacional — Rodada 096 (23/11/2026)
 
 Leitura direta do Drive informada OK: marca gradipDocumento, unicidade por marca/nome, 709 bytes, assinatura e hash conferidos, ENVIO_DIRETO ausente. Encerrados H-51 e H-52, este com errata documental nao bloqueante do contador (duas apresentacoes, uma transferencia). Preparadas recusas H-53/H-55 e fechamento com corpo completo; 22/22 controles locais e API/Nucleo/Codigo originais com SQLite real/Google simulado. Execucao negativa real e conferencia D1/Drive pendentes. Nao altera arquitetura nem aceita P3 integral. [Rodada 096](rodadas/2026-11-23-096-banco-p3-h51-h52-encerrados-recusas-preparadas.md).
+
+
+## Registro operacional — Rodada 097 (23/11/2026)
+
+Responsavel confirmou H-53/H-55 com respostas esperadas, login/logout e ENVIO_DESLIGADO tanto no vazio quanto no corpo completo. Preparado fecho D1/Drive somente de leitura, 20/20 controles runner e 26/26 Drive; consulta validada em API/Nucleo/Codigo originais com SQLite real/Google simulado. H-53 e correlacionado por janela entre login da sessao e emissao H-55, sem usar segredo do bilhete desconhecido. Provas reais de D1/Drive pendentes; nao encerra ainda esses subcasos ou P3 integral. [Rodada 097](rodadas/2026-11-23-097-banco-p3-recusas-ok-fecho-d1-drive-preparado.md).

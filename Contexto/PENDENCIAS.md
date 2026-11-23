@@ -1,16 +1,17 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — H-51/H-52 encerrados; executar recusas H-53/H-55 (23/11/2026)
+## Banco — Fechar recusas Gmail no D1/Drive (23/11/2026)
 
 - [x] Worker/cinco segredos, HTTP, admissao administrativa, login, cliente e D1/14 migrations confirmados.
 - [x] H-31 DRIVE.PASTA.CRIAR encerrado com ciclo real, D1 e visual.
-- [x] H-51: Gmail de teste isolado declarado, envio sem cookie Google, bilhete/redirect/JSON, documento/titular/hash/tamanho D1 e marca/unicidade/bytes Drive confirmados (rodada 096).
-- [x] H-52: ja_concluido, duas apresentacoes, uma transferencia/conclusao e unico arquivo; errata documental do contador nao bloqueante registrada.
-- [x] ENVIO_DIRETO ausente e sessoes encerradas nas conferencias positivas.
-- [x] H-53/H-55 preparados, 22/22 controles locais e API/Nucleo/Codigo originais com SQLite real em memoria/Google simulado.
-- [ ] Responsavel executar H-53/H-55 com plano separado; remover ENVIO_DIRETO ao final e enviar JSON do fechamento com corpo completo. Depois provas D1/ausencia de arquivo.
-- [ ] H-54 (vencimento e rotina posterior) e restante H-56 (application/json/preflight e prova de ausencia de novo uso no Worker com envio desligado).
-- [ ] Revogacao posterior da admissao do Gmail de teste e comprovacao do bloqueio.
+- [x] H-51/H-52 encerrados com navegador, D1 e leitura direta da marca/unicidade/bytes Drive; errata documental H-52 nao bloqueante.
+- [x] H-53/H-55 retornaram recusas esperadas no navegador, login/logout confirmados (rodada 097).
+- [x] Fechamento ENVIO_DESLIGADO com pedido vazio e corpo completo confirmado.
+- [x] Conferencia conjunta preparada e validada: 20/20 runner D1, 26/26 funcao Drive; consulta em API/Nucleo/Codigo originais e SQLite real, Google/Drive simulados.
+- [ ] Responsavel executar conferencia D1: uma recusa H-53 na janela login-emissao, H-55 FALHA_TRANSFERENCIA sem Drive e sem novo uso do bilhete apos conclusao.
+- [ ] Responsavel executar diagnosticarRecusasGmailP3: zero arquivos da recusa e unico PDF positivo intacto. Manter ENVIO_DIRETO ausente.
+- [ ] Encerrar H-53/H-55 e parte desligada H-56 apos essas provas.
+- [ ] H-54 (vencimento e rotina posterior), application/json/preflight do H-56, revogacao da admissao e bloqueio do novo login.
 - [ ] Demais tipos H-31/H/E, P3-OBS-01, parametros separados propostos e aceite integral do P3 antes do P4.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)

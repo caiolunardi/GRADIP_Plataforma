@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — H-51/H-52 encerrados; H-53/H-55 preparados (23/11/2026)
+## Banco — Recusas Gmail e fechamento OK; fecho D1/Drive preparado (23/11/2026)
 
-Responsavel apresentou conferencia_drive_gmail_p3 OK: ENVIO_DIRETO ausente, unico arquivo por marca gradipDocumento e por nome, sem paginacao, metadados corretos, 709 bytes, assinatura PDF e hash dos bytes do Drive conferem. Com as provas reais anteriores de navegador e D1, **H-51 aprovado e H-52 aprovado com errata documental nao bloqueante do contador de transferencias**. Evidencias em FECHO_H51_H52.json; nao e aceite integral do P3. Dados operacionais privados omitidos do Git.
+Responsavel informou H-53 BILHETE_INEXISTENTE sem documento e H-55 CONTEUDO_DIVERGENTE com documento correspondente, HTTP 200; login manual validado pelo Worker e logout/sessao encerrada. Apos remover ENVIO_DIRETO, pedidos vazio e com corpo completo receberam ENVIO_DESLIGADO. Perfil isolado sem acesso institucional declarado. Nenhum ID/e-mail/segredo real no Git.
 
-Preparado painel para H-53 (bilhete aleatorio desconhecido) e H-55 (bilhete novo para PDF sintetico, envio com ultimo byte alterado). Usa a mesma conta de teste sem acesso institucional e plano privado separado; espera BILHETE_INEXISTENTE e CONTEUDO_DIVERGENTE sem novo arquivo. H-55 deve criar apenas registro auditavel de documento/bilhete e terminar em FALHA_TRANSFERENCIA. Logout automatico; bilhete so na memoria ate conferir corpo completo desligado. Pedido vazio confirma fechamento antes de apresentar o bilhete, evitando apresenta-lo num clique prematuro.
+Preparada conferencia conjunta somente de leitura: D1 verifica FALHA_TRANSFERENCIA sem ID Drive, uma emissao/uso/conclusao com hash divergente, ausencia de novo uso do bilhete apos conclusao e recusa desconhecida entre login da sessao e emissao H-55. Guardas de conta, D1, fontes, 14 migrations, catalogo/checksums/FK. Com D1 OK, PowerShell preenche codigo Apps Script privado que confere zero arquivos da recusa e unico PDF positivo intacto em RECEBIDOS. Manter ENVIO_DIRETO ausente; nenhum envio repetido.
 
-Validacao local: 22/22 controles DOM/GSI/HTTP simulados; API/Nucleo/Codigo originais com SQLite real em memoria, Google/Drive simulados, confirmaram recusas, zero arquivos e ENVIO_DESLIGADO com corpo completo antes de trava/token/Worker. PowerShell inspecionado, nao executado no Linux.
+Validacao local: 20/20 controles runner, 26/26 funcao Drive, consulta em SQLite real com API/Nucleo/Codigo originais e Google/Drive simulados, 20 campos numericos adulterados recusados. PowerShell inspecionado, nao executado no Linux.
 
-**Proximo:** responsavel executar recusas, remover ENVIO_DIRETO mesmo se houver erro, conferir fechamento e enviar JSON; depois conferir D1/ausencia de novo arquivo. H-54, subcaso application/json/preflight do H-56, revogacao da admissao de teste, demais H/E e P3 integral pendentes. [Rodada 096](rodadas/2026-11-23-096-banco-p3-h51-h52-encerrados-recusas-preparadas.md).
+**Proximo:** responsavel executar o PowerShell e, com D1 OK, diagnosticarRecusasGmailP3 no mesmo Apps Script institucional de homologacao; enviar os dois JSONs. H-53/H-55 completos e parte desligada H-56 dependem desse fecho. H-54, application/json/preflight do H-56, revogacao da admissao, demais H/E e P3 integral pendentes. [Rodada 097](rodadas/2026-11-23-097-banco-p3-recusas-ok-fecho-d1-drive-preparado.md).
 
-H-31 DRIVE.PASTA.CRIAR continua encerrado. Nenhuma operacao remota pelo auditor nesta rodada.
+H-51/H-52 e H-31 DRIVE.PASTA.CRIAR continuam encerrados; errata H-52 nao bloqueante registrada. Nenhuma operacao remota pelo auditor nesta rodada.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
