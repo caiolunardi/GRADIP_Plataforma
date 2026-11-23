@@ -399,3 +399,8 @@ Responsavel confirmou H-53/H-55 com respostas esperadas, login/logout e ENVIO_DE
 ## Registro operacional — Rodada 098 (23/11/2026)
 
 D1 e Drive das recusas recebidos OK: encerrados H-53/H-55 e parte desligada H-56 no alcance do corpo completo com bilhete concluido. Consolidada matriz unica com os 54 H e 7 E originais em 7 lotes: 4 H encerrados, 7 parciais, 43 pendentes; E-6 condicional nao acionado. Preparado H-54 com 11 min reais e preflight H-56 observado explicitamente; 15/15 controles locais e API/Nucleo/rotina em SQLite real/Google simulado. Nao alterar datas remotas ou antecipar rotina para declarar fecho. Nenhuma mudanca arquitetural/parametro, operacao remota ou aceite integral do P3. [Rodada 098](rodadas/2026-11-23-098-banco-p3-recusas-encerradas-matriz-prazo-preparado.md).
+
+
+## Registro operacional — Rodada 099 (23/11/2026)
+
+H-54 BILHETE_VENCIDO apos 11 min e fechamento ENVIO_DESLIGADO completo recebidos. Imagens comprovam preflight sem Access-Control-Allow-Origin: H-56 encerrado com provas anteriores. JSON original PENDENTE preservado; avaliacao visual separada. H-54 parcial ate D1/Drive e cron. Matriz: 5 H encerrados, 7 parciais, 42 pendentes; E inalterados. Fecho somente de leitura preparado: 22/22 runner, 26/26 Drive, consulta na API/Nucleo/rotina originais em SQLite real/Google simulado. Nao repetir espera/envio/preflight nem adiantar rotina/datas remotas. Sem mudanca arquitetural, operacao remota ou aceite P3. [Rodada 099](rodadas/2026-11-23-099-banco-p3-prazo-recusado-h56-encerrado-fecho-preparado.md).

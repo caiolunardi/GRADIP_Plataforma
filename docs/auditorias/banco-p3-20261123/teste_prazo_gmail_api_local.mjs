@@ -1,6 +1,7 @@
 // API e guardas originais, SQLite em memoria; identidade Google simulada.
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {consultaFecho,avaliarFecho,ESPERADO} from './consulta_prazo_gmail_p3.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync,readdirSync } from 'node:fs';
 import { resolve,join } from 'node:path';
@@ -32,8 +33,8 @@ const proibido=await pedir('POST','/api/operacoes/INT.CLIENTE.SALVAR',{execucao_
 const configuracao=await op('INT.CLIENTE.SALVAR',crypto.randomUUID(),{codigo:'ADAPTADOR_WORKSPACE',conta_execucao:contaAdaptador,ativo:true});assert.equal(configuracao.status,200);
 const bytes=readFileSync(resolve(process.argv[3]??'/tmp/gradip-envio-ficticio.pdf'));
 const {createHash}=await import('node:crypto');const hash=b=>createHash('sha256').update(Buffer.from(b)).digest('hex');
-const documento=crypto.randomUUID(),bilheteId=crypto.randomUUID();
-const e=await pedir('POST','/api/operacoes/DOC.BILHETE.EMITIR',{execucao_id:crypto.randomUUID(),dados:{id:documento,bilhete_id:bilheteId,tipo_codigo:'RG',nome_arquivo:'GRADIP - Ensaio Prazo Gmail P3 - '+documento.slice(0,8)+'.pdf',formato:'PDF',tamanho_bytes:bytes.length,sha256:hash(bytes)}},teste.cookie,'https://aluno.invalid');assert.equal(e.status,200);
+const documento=crypto.randomUUID(),bilheteId=crypto.randomUUID(),execucao=crypto.randomUUID();
+const e=await pedir('POST','/api/operacoes/DOC.BILHETE.EMITIR',{execucao_id:execucao,dados:{id:documento,bilhete_id:bilheteId,tipo_codigo:'RG',nome_arquivo:'GRADIP - Ensaio Prazo Gmail P3 - '+documento.slice(0,8)+'.pdf',formato:'PDF',tamanho_bytes:bytes.length,sha256:hash(bytes)}},teste.cookie,'https://aluno.invalid');assert.equal(e.status,200);
 const bilhete=e.body.devolvido.bilhete;
 // Apenas a fixture SQLite local e envelhecida. O roteiro remoto usa 11 min reais.
 db.prepare("UPDATE doc_bilhetes SET emitido_em=strftime('%Y-%m-%dT%H:%M:%fZ','now','-20 minutes'), expira_em=strftime('%Y-%m-%dT%H:%M:%fZ','now','-10 minutes') WHERE id=?").run(bilheteId);
@@ -44,9 +45,17 @@ const chamar=async(rota,corpo)=>{const r=await api.fetch(new Request('https://wo
 const r=await ctx.Nucleo.receberArquivo(g,chamar,()=>crypto.randomUUID(),{bilhete,conteudo_base64:bytes.toString('base64')});assert.equal(r.ok,false);assert.equal(r.erro,'BILHETE_VENCIDO');assert.equal(criacoes,0);
 assert.equal(db.prepare('SELECT estado FROM doc_documentos WHERE id=?').get(documento).estado,'AGUARDANDO_TRANSFERENCIA');
 assert.equal(db.prepare('SELECT tentativas FROM doc_bilhetes WHERE id=?').get(bilheteId).tentativas,0);
+assert.equal((await pedir('DELETE','/api/sessao',null,teste.cookie,'https://aluno.invalid')).status,200);assert.equal((await pedir('DELETE','/api/sessao',null,login.cookie)).status,200);
+const plano={pessoa,admissao,documento,bilhete:bilheteId,execucao};
+const mudancasAntes=db.prepare('SELECT total_changes() n').get().n;
+const antesRotina={...db.prepare(consultaFecho(plano)).get()};assert.equal(avaliarFecho(antesRotina),'AGUARDANDO_ROTINA_DIARIA',JSON.stringify(antesRotina));assert.equal(db.prepare('SELECT total_changes() n').get().n,mudancasAntes);
 const {encerrarBilhetes,reconciliar}=await import(pathToFileURL(join(raiz,'worker/banco/rotinas.mjs')).href);
 const diaria=await encerrarBilhetes(api.servico);assert.equal(diaria[0].resposta,'SUCESSO');await reconciliar(api.servico);
 assert.equal(db.prepare('SELECT estado FROM doc_documentos WHERE id=?').get(documento).estado,'FALHA_TRANSFERENCIA');
 assert.equal(db.prepare("SELECT count(*) n FROM int_divergencias WHERE codigo='TRANSFERENCIA_NAO_CONCLUIDA' AND entidade_id=?").get(documento).n,0);
-assert.equal((await pedir('DELETE','/api/sessao',null,teste.cookie,'https://aluno.invalid')).status,200);assert.equal((await pedir('DELETE','/api/sessao',null,login.cookie)).status,200);assert.equal(db.prepare('PRAGMA foreign_key_check').all().length,0);
-console.log(JSON.stringify({ensaio:'vencimento de bilhete e rotina originais',ok:true,produto:'5c8376c original',sqlite:'REAL_EM_MEMORIA',Google_Drive:'SIMULADOS',tempo:'FIXTURE_LOCAL_ENVELHECIDA_SEM_MUDANCA_REMOTA',recusa:'BILHETE_VENCIDO',tentativas:0,arquivos_criados:criacoes,antes_rotina:'AGUARDANDO_TRANSFERENCIA',apos_rotina:'FALHA_TRANSFERENCIA',divergencia_de_transferencia_nunca_iniciada:0,violacoes_fk:0,operacoes_remotas:0}));db.close();
+assert.equal(db.prepare('PRAGMA foreign_key_check').all().length,0);
+const depoisRotina={...db.prepare(consultaFecho(plano)).get()};assert.equal(avaliarFecho(depoisRotina),'OK',JSON.stringify(depoisRotina));
+for(const [k,v]of Object.entries(ESPERADO))assert.equal(avaliarFecho({...depoisRotina,[k]:v+1}),'DIVERGENTE',k);
+assert.equal(avaliarFecho({...depoisRotina,documento_estado:'AGUARDANDO_TRANSFERENCIA'}),'DIVERGENTE');assert.equal(avaliarFecho({...depoisRotina,mudancas_por_rotina_diaria:0}),'DIVERGENTE');assert.equal(avaliarFecho({...depoisRotina,rotinas_diarias_sucesso_apos_vencimento:0}),'DIVERGENTE');
+assert.throws(()=>consultaFecho({...plano,documento:"' OR 1=1 --"}));
+console.log(JSON.stringify({ensaio:'vencimento de bilhete e rotina originais',ok:true,produto:'5c8376c original',sqlite:'REAL_EM_MEMORIA',Google_Drive:'SIMULADOS',tempo:'FIXTURE_LOCAL_ENVELHECIDA_SEM_MUDANCA_REMOTA',recusa:'BILHETE_VENCIDO',tentativas:0,arquivos_criados:criacoes,antes_rotina:'AGUARDANDO_TRANSFERENCIA',apos_rotina:'FALHA_TRANSFERENCIA',divergencia_de_transferencia_nunca_iniciada:0,violacoes_fk:0,fecho_antes_rotina:'AGUARDANDO_ROTINA_DIARIA',fecho_apos_rotina:'OK',campos_comuns_adulterados:Object.keys(ESPERADO).length,alteracoes_por_select:0,operacoes_remotas:0}));db.close();

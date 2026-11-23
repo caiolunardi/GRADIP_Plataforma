@@ -1,0 +1,17 @@
+{
+ "produto_revisao":"5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+ "runner_d1":{"total":22,"aprovados":22,"Wrangler":"SIMULADO"},
+ "funcao_drive":{"total":26,"aprovados":26,"Google_Drive":"SIMULADO","sha256":"REAL_LOCAL"},
+ "consulta_api_nucleo_rotina_originais_sqlite_real_em_memoria":"APROVADA",
+ "estados_validos":["AGUARDANDO_ROTINA_DIARIA","OK"],
+ "cron_com_sucesso_sem_mudar_registro":"DIVERGENCIA_DETECTADA",
+ "campos_comuns_adulterados_recusados":17,
+ "alteracoes_por_select_local":0,
+ "datas_alteradas":"SOMENTE_FIXTURE_LOCAL",
+ "rotina_remota_disparada_pelo_auditor":false,
+ "powershell":"INSPECIONADO_NAO_EXECUTADO_NO_LINUX",
+ "H54_navegador_real":"RECUSA_BILHETE_VENCIDO_OK",
+ "H56_preflight_real":"CONFIRMADO_POR_IMAGENS",
+ "H54_D1_Drive_e_rotina_reais":"PENDENTES",
+ "operacoes_remotas_pelo_auditor":0
+}

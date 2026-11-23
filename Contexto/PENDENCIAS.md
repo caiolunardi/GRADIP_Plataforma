@@ -1,20 +1,20 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Seguir matriz unica de 7 lotes (23/11/2026)
+## Banco — Fecho D1/Drive e rotina H-54 (23/11/2026)
 
-- [x] Infraestrutura D1/14 migrations/catalogo/FK, Worker/cinco segredos, OAuth e cliente adaptador confirmados.
-- [x] H-51/H-52 encerrados com navegador/D1/Drive; errata documental H-52 nao bloqueante.
-- [x] H-53/H-55 encerrados com recusas, D1 e ausencia de arquivo novo no Drive (rodada 098).
-- [x] Parte envio desligado H-56: corpo completo recusado sem novo uso no D1; ENVIO_DIRETO ausente.
-- [x] [Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md) com 54 H, 7 E e 7 lotes, provas parciais e dependencias: 4 H encerrados, 7 parciais, 43 pendentes; E-6 condicional nao acionado.
-- [x] Preparado proximo bloco H-54/preflight H-56, validado em 15/15 controles locais e API/Nucleo/rotina originais com SQLite real/Google simulado.
-- [ ] Executar prazo real de 11 min, observar preflight application/json, testar BILHETE_VENCIDO, remover ENVIO_DIRETO e enviar JSON.
-- [ ] Fecho D1/Drive e rotina diaria posterior do H-54; H-43 de transferencia iniciada sem conclusao permanece separado.
-- [ ] Concluir L1: H-42 retomada, H-46 formatos e E-4 tamanhos/limites; nao recontar o PDF positivo como todo esse conjunto.
-- [ ] Executar L2/L3 identidade/permissoes/Workspace/escopo em receitas conjuntas, reutilizando provas de admissao/login/logout ja feitas; revogar conta de teste apenas apos casos dependentes.
-- [ ] L4: outros seis tipos H-31 e cenarios de fila/Google/perdas de conclusao.
-- [ ] L5 auditoria/reconciliacao; L6 recuperacao D1 com preparo/autorizacao operacional; L7 observacoes temporais/cotas/custos. H-39: 31o dia ou pendencia explicita conforme roteiro.
-- [ ] P3-OBS-01, parametros propostos e aceite integral do P3 antes do P4.
+- [x] Infraestrutura D1/14 migrations/catalogo/FK, Worker/cinco segredos, OAuth e cliente adaptador.
+- [x] H-51/H-52/H-53/H-55 encerrados; errata H-52 nao bloqueante.
+- [x] H-56 encerrado: imagens comprovam preflight; envio desligado e D1 anteriores aprovados.
+- [x] H-54 recusa real apos 11 min e ENVIO_DESLIGADO com corpo completo; JSON original preservado.
+- [x] [Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md): 54 H/7 E em 7 lotes; 5 H encerrados, 7 parciais, 42 pendentes; E-6 condicional.
+- [x] Fecho somente de leitura preparado: 22/22 controles runner, 26/26 Drive e API/Nucleo/rotina originais em SQLite real.
+- [ ] Executar [conferir_prazo_gmail_p3.ps1](../docs/auditorias/banco-p3-20261123/CONFERIR_PRAZO_GMAIL_PROXIMO_PASSO.md) e diagnosticarPrazoGmailP3; enviar dois JSONs mantendo ENVIO_DIRETO ausente.
+- [ ] Se AGUARDANDO_ROTINA_DIARIA, observar cron e repetir so D1. Nao repetir espera/envio/preflight nem alterar datas. H-54 parcial ate provas completas; H-43 separado.
+- [ ] Concluir L1: H-42/H-43 retomada/abandono, H-46 formatos e E-4 tamanhos/limites.
+- [ ] L2/L3 identidade/permissoes/Workspace/escopo em receitas conjuntas; revogar teste apos casos dependentes.
+- [ ] L4 outros seis tipos H-31 e fila/Google/perdas de conclusao.
+- [ ] L5 auditoria/reconciliacao; L6 recuperacao com preparo/autorizacao; L7 tempo/cotas/custos (H-39: 31o dia ou pendencia explicita).
+- [ ] P3-OBS-01, parametros e aceite integral P3 antes do P4.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 

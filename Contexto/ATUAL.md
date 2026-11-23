@@ -1,16 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — H-53/H-55 encerrados; matriz unica e prazo/preflight preparados (23/11/2026)
+## Banco — H-56 encerrado; H-54 recusado e fecho preparado (23/11/2026)
 
-Responsavel apresentou Drive das recusas OK e, apos solicitacao, JSON D1 OK: uma recusa desconhecida sem entidade, documento H-55 FALHA_TRANSFERENCIA sem Drive, uma tentativa/uso/conclusao com hash divergente, nenhum uso apos conclusao, sessoes/perfis zero, catalogo 5/5, 14 migrations/FK zero. Drive com unico PDF positivo intacto e zero arquivos por marca/nome da recusa; ENVIO_DIRETO ausente. **H-51/H-52/H-53/H-55 encerrados**, H-52 com errata documental nao bloqueante. Parte envio desligado H-56 comprovada no alcance registrado; preflight application/json ainda pendente.
+H-54 real: BILHETE_VENCIDO apos 11 min, documento ausente na resposta, logout e ENVIO_DESLIGADO com corpo vazio/completo. Imagens Console/Network comprovam preflight sem Access-Control-Allow-Origin. **H-56 encerrado**, com provas anteriores do envio desligado/D1. JSON original preserva h56_preflight PENDENTE da caixa desmarcada; avaliacao visual registrada separadamente.
 
-[Matriz unica remota](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md) consolidada: 54 H e 7 E em 7 lotes. Saldo por criterio completo: 4 H encerrados, 7 parciais e 43 pendentes; E-4 parcial, cinco E pendentes e E-6 condicional nao acionado. Provas parciais reutilizaveis, dependencias de contas/tempo e suite local 178/178 separadas; nao prometer sete comandos ou conclusao hoje. Nenhum criterio adicionado ao roteiro original.
+[Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md): **5 H encerrados, 7 parciais e 42 pendentes**, de 54 H. H-54 parcial ate D1/Drive e rotina diaria. E-4 parcial, cinco E pendentes, E-6 condicional nao acionado. H-51/H-52/H-53/H-55 continuam encerrados (H-52 com errata nao bloqueante). H-31 pasta cobre apenas 1/7 tipos da fila.
 
-Preparado proximo bloco L1: H-54 vencimento com espera monotona real de 11 min e preflight H-56 application/json vazio, combinando TypeError com observacao explicita do responsavel (TypeError sozinho nao comprova CORS). Plano separado, bilhete so em memoria, logout apos emissao, teste de vencido manual depois do prazo, remocao de ENVIO_DIRETO e fecho. Limpeza pelo cron diario e leitura D1/Drive posteriores; nao alterar datas remotas. 15/15 controles locais e API/Nucleo/rotina originais com SQLite real/Google simulado; PowerShell inspecionado, nao executado no Linux.
+[Fecho H-54 somente de leitura preparado](../docs/auditorias/banco-p3-20261123/CONFERIR_PRAZO_GMAIL_PROXIMO_PASSO.md): D1 aceita AGUARDANDO_ROTINA_DIARIA antes da limpeza ou OK apos mudanca auditada; sucesso da rotina sem efeito e divergencia. Drive procura zero arquivos do prazo e positivo intacto. 22/22 controles runner, 26/26 Drive e API/Nucleo/rotina originais com SQLite real/Google simulado. PowerShell inspecionado, nao executado no Linux.
 
-**Proximo:** responsavel executar preparar_prazo_gmail_p3.ps1, usar perfil Gmail de teste, esperar 11 min no painel, testar vencido, remover ENVIO_DIRETO e enviar JSON final com observacao preflight. Em seguida, conferir D1/Drive/rotina diaria e prosseguir pelos lotes da matriz. P3 integral e P4 pendentes. [Rodada 098](rodadas/2026-11-23-098-banco-p3-recusas-encerradas-matriz-prazo-preparado.md).
-
-H-31 DRIVE.PASTA.CRIAR continua encerrado apenas como subcaso de 1/7 tipos da fila. Nenhuma operacao remota pelo auditor nesta rodada.
+**Proximo:** executar conferir_prazo_gmail_p3.ps1 e diagnosticarPrazoGmailP3 no editor institucional; enviar dois JSONs. ENVIO_DIRETO permanece ausente. Se necessario, observar cron diario e repetir apenas leitura D1. Nao repetir espera/envio/preflight nem adiantar rotina/datas. H-43 de transferencia iniciada permanece separado. P3 integral/P4 pendentes. [Rodada 099](rodadas/2026-11-23-099-banco-p3-prazo-recusado-h56-encerrado-fecho-preparado.md). Nenhuma operacao remota pelo auditor.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
