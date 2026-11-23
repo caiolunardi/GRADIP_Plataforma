@@ -374,3 +374,8 @@ Outro Gmail proprio de teste informado pelo responsavel, com endereco omitido do
 ## Registro operacional — Rodada 093 (23/11/2026)
 
 Responsavel confirmou admissao real do Gmail de teste pela API: pessoa/admissao SUCESSO HTTP 200, zero perfis concedidos, admissao ativa versao 1 e logout administrativo confirmado. Emails e IDs omitidos do Git. Preparado ensaio H-51 e reapresentacao H-52 com PDF sintetico em perfil de Gmail isolado, sem acesso institucional; abertura/fechamento de ENVIO_DIRETO pelo responsavel. Validacao local 19/19 e API/Nucleo originais/SQLite real com Google/Drive simulados. Envio real e conferencia D1/Drive pendentes. Nao altera decisoes arquiteturais nem aceita P3 integral. [Rodada 093](rodadas/2026-11-23-093-banco-p3-admissao-gmail-ok-envio-preparado.md).
+
+
+## Registro operacional — Rodada 094 (23/11/2026)
+
+Envio Gmail informado OK: PDF sintetico, bilhete/envio/repeticao HTTP 200, documento correspondente, ja_concluido na reapresentacao e logout confirmado. Fechamento inicial nao aceito (PEDIDO_INVALIDO); JSON final confirmou ENVIO_DESLIGADO. Perfil isolado/ausencia de acesso institucional declarados pelo responsavel. Preparada conferencia D1 somente de leitura (20/20 controles locais; consulta validada em API/Nucleo originais com SQLite real/Google simulado). D1 real e visual do unico PDF pendentes; nao encerra H-51/H-52 ou P3 integral. ENVIO_DIRETO deve permanecer ausente. [Rodada 094](rodadas/2026-11-23-094-banco-p3-envio-gmail-ok-conferencia-preparada.md).

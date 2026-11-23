@@ -1,6 +1,7 @@
 // API e guardas originais, SQLite em memoria; identidade Google simulada.
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {consultaFecho,avaliarFecho,ESPERADO} from './consulta_envio_gmail_p3.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync,readdirSync } from 'node:fs';
 import { resolve,join } from 'node:path';
@@ -34,7 +35,7 @@ const bytes=readFileSync(resolve(process.argv[3]??'/tmp/gradip-envio-ficticio.pd
 assert.equal(bytes.subarray(0,8).toString(),'%PDF-1.4');
 const sha=Buffer.from(await crypto.subtle.digest('SHA-256',bytes)).toString('hex');
 const documento=crypto.randomUUID(),bilheteId=crypto.randomUUID(),execucao=crypto.randomUUID();
-const dados={id:documento,bilhete_id:bilheteId,tipo_codigo:'RG',nome_arquivo:'ficticio.pdf',formato:'PDF',tamanho_bytes:bytes.length,sha256:sha};
+const dados={id:documento,bilhete_id:bilheteId,tipo_codigo:'RG',nome_arquivo:'GRADIP - Ensaio Gmail P3 - '+documento.slice(0,8)+'.pdf',formato:'PDF',tamanho_bytes:bytes.length,sha256:sha};
 const emitido=await pedir('POST','/api/operacoes/DOC.BILHETE.EMITIR',{execucao_id:execucao,dados},teste.cookie,'https://aluno.invalid');
 assert.equal(emitido.status,200,JSON.stringify(emitido));assert.equal(emitido.body.resposta,'SUCESSO');assert.equal(emitido.body.resultado.estado,'AGUARDANDO_TRANSFERENCIA');
 const bilhete=emitido.body.devolvido.bilhete;assert.match(bilhete,/^[A-Za-z0-9_-]{43}$/);
@@ -63,4 +64,14 @@ assert.equal(doc.pessoa_id,pessoa);assert.equal(doc.estado,'NO_DRIVE');assert.eq
 const b=db.prepare('SELECT concluido_em,tentativas FROM doc_bilhetes WHERE documento_id=?').get(documento);assert.ok(b.concluido_em);assert.equal(b.tentativas,1);
 assert.equal((await pedir('DELETE','/api/sessao',null,teste.cookie,'https://aluno.invalid')).status,200);assert.equal((await pedir('DELETE','/api/sessao',null,login.cookie)).status,200);
 assert.equal(db.prepare('PRAGMA foreign_key_check').all().length,0);
+const planoFecho={pessoa,admissao,documento,bilhete:bilheteId,execucao};
+const antesFecho=db.prepare('SELECT total_changes() n').get().n;
+const fecho={...db.prepare(consultaFecho(planoFecho)).get()};
+assert.equal(avaliarFecho(fecho),'OK',JSON.stringify(fecho));
+assert.equal(db.prepare('SELECT total_changes() n').get().n,antesFecho);
+for(const [k,v]of Object.entries(ESPERADO))assert.equal(avaliarFecho({...fecho,[k]:v+1}),'DIVERGENTE',k);
+assert.equal(avaliarFecho({...fecho,documento_estado:'FALHA_TRANSFERENCIA'}),'DIVERGENTE');
+assert.throws(()=>avaliarFecho({...fecho,eventos_apresentacao:'2'}));
+assert.throws(()=>consultaFecho({...planoFecho,documento:"' OR 1=1 --"}));
+console.log(JSON.stringify({ensaio:'consulta somente leitura do fecho Gmail',ok:true,api_nucleo:'originais',sqlite:'real em memoria',Google_Drive:'SIMULADOS',fecho:'OK',campos_adulterados_recusados:Object.keys(ESPERADO).length,alteracoes_ao_executar_consulta:0,identificadores_privados_no_resultado:false,operacoes_remotas:0}));
 console.log(JSON.stringify({ensaio:'envio Gmail pela API e Nucleo originais',ok:true,produto:'5c8376c original',sqlite:'real em memoria',Google_Drive_UrlFetch:'SIMULADOS',pdf_bytes:bytes.length,documento:'NO_DRIVE',conclusao:'REGISTRADA',sha256:'CONFERE_COM_LEITURA_DRIVE_SIMULADA',repeticao:'JA_CONCLUIDO',criacao_de_arquivo:criacoes,tentativas:b.tentativas,reemissao_do_segredo:'RECUSADA',sessoes:'ENCERRADAS',violacoes_fk:0,operacoes_remotas:0}));db.close();

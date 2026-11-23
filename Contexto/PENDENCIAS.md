@@ -1,14 +1,15 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Admissao do Gmail de teste OK; envio preparado (23/11/2026)
+## Banco — Envio Gmail e fechamento OK; conferir D1/Drive (23/11/2026)
 
 - [x] Worker/cinco segredos, HTTP, admissao administrativa, login, cliente e D1/14 migrations confirmados.
 - [x] H-31 DRIVE.PASTA.CRIAR encerrado com ciclo real, D1 e visual.
-- [x] Web App anonimo desligado aprovado na rodada 091.
-- [x] Gmail de teste admitido pela API: pessoa/admissao HTTP 200, zero perfis administrativos, logout confirmado (rodada 093).
-- [x] Painel H-51/reapresentacao H-52 preparado: 19/19 controles locais e API/Nucleo originais com SQLite real em memoria/Google simulado.
-- [ ] Responsavel executar com somente o Gmail de teste no perfil, sem acesso institucional, abrindo ENVIO_DIRETO apenas durante o ensaio e removendo ao final inclusive se houver erro.
-- [ ] JSON do envio/repeticao/logout e fechamento ENVIO_DESLIGADO; depois conferir D1/Drive para fechar H-51/H-52 sem duplicacao.
+- [x] Gmail de teste admitido sem perfis administrativos; login manual no portal do aluno confirmado.
+- [x] PDF sintetico enviado e reapresentado pelo mesmo bilhete, HTTP 200 e ja_concluido, cookie/logout confirmados (rodada 094).
+- [x] Fechamento final do Web App confirmado com ENVIO_DESLIGADO; manter ENVIO_DIRETO ausente.
+- [x] Conferencia somente de leitura preparada: 20/20 controles locais e consulta validada com API/Nucleo originais/SQLite real, Google/Drive simulados.
+- [ ] Responsavel executar conferencia D1: documento/titular/hash/tamanho, uma transferencia/tentativa, emissao/duas apresentacoes/uma conclusao, admissao consumida e zero perfis/sessoes vigentes.
+- [ ] Responsavel confirmar um unico PDF do ensaio em RECEBIDOS e abrir a pagina ficticia para fechar H-51/H-52.
 - [ ] H-53 a H-56 e revogacao posterior da admissao do Gmail de teste.
 - [ ] Demais tipos H-31/H/E, P3-OBS-01, parametros separados propostos e aceite integral do P3 antes do P4.
 

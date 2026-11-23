@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Gmail de teste admitido; envio positivo preparado (23/11/2026)
+## Banco — Envio Gmail e fechamento OK; conferencia D1 preparada (23/11/2026)
 
-Responsavel apresentou admissao_gmail_envio_p3 OK: pessoa e admissao HTTP 200/SUCESSO, zero perfis concedidos, admissao ativa versao 1 e sessao administrativa encerrada HTTP 200. Emails/IDs omitidos do Git. O resultado confirma a admissao; ainda nao e login do Gmail de teste nem envio de arquivo.
+Responsavel informou envio positivo por Gmail de teste: login/bilhete/envio/repeticao/logout HTTP 200, identidade validada pelo Worker, documento correspondente, PDF sintetico 709 bytes/hash esperado e reapresentacao ja_concluido. Sessao encerrada. Perfil com somente o Gmail de teste e ausencia de acesso institucional declarados pelo responsavel. Emails, nome operacional e IDs omitidos do Git.
 
-Preparado painel para H-51 e reapresentacao imediata H-52: perfil com somente o Gmail de teste, sem acesso ao Drive/Apps Script institucional, PDF sintetico valido, plano privado preservado, bilhete em memoria, envio sem cookie Google, logout e conferencia posterior de ENVIO_DESLIGADO. Abertura e remocao de ENVIO_DIRETO sao feitas pelo responsavel no Apps Script de homologacao.
+Primeira conferencia do fechamento respondeu PEDIDO_INVALIDO e nao foi aceita; depois o JSON final confirmou ENVIO_DESLIGADO HTTP 200 e fechamento_envio_p3 OK. Causa inicial nao comprovada. Manter ENVIO_DIRETO ausente.
 
-Validacao local: 19/19 controles DOM/GSI/HTTP simulados; API/Nucleo originais e SQLite real em memoria, com Google/Drive simulados, confirmaram documento NO_DRIVE, hash, uma unica criacao/tentativa apos repeticao e FK sem violacoes. PDF 1.4 de uma pagina A4/709 bytes confirmado com pdfinfo. PowerShell inspecionado, nao executado no Linux.
+Preparado roteiro somente de leitura no D1 para conferir documento/titular/hash/tamanho/Drive, bilhete concluido com uma tentativa, emissao/duas apresentacoes/uma conclusao, admissao consumida sem perfis e nenhuma sessao vigente. Guardas de conta/D1/14 migrations/catalogo/checksums/FK/fontes fixas; nao le segredos-worker.json nem repete envio. Validacao local: 20/20 controles do runner com Wrangler simulado; consulta em SQLite real com API/Nucleo originais e Google/Drive simulados, 18 campos numericos adulterados recusados e zero alteracoes pelo SELECT. PowerShell inspecionado, nao executado no Linux.
 
-**Proximo:** responsavel executar o ensaio com o Gmail de teste, remover ENVIO_DIRETO mesmo se houver erro, confirmar fechamento pelo painel e enviar JSON. Depois conferencia somente de leitura no D1 e visual do Drive. H-51/H-52 completos, H-53 a H-56, revogacao da admissao e P3 integral pendentes. [Rodada 093](rodadas/2026-11-23-093-banco-p3-admissao-gmail-ok-envio-preparado.md).
+**Proximo:** responsavel executar conferencia D1 e confirmar um unico PDF no RECEBIDOS da homologacao, abrindo a pagina ficticia. H-51/H-52 completos dependem dessas provas; H-53 a H-56, revogacao posterior da admissao de teste, demais H/E e P3 integral pendentes. [Rodada 094](rodadas/2026-11-23-094-banco-p3-envio-gmail-ok-conferencia-preparada.md).
 
-Resultados anteriores: H-31 DRIVE.PASTA.CRIAR encerrado com ciclo real, D1 e visual; Web App anonimo com envio desligado aprovado na rodada 091. Nenhum deploy ou operacao remota pelo auditor nesta rodada.
+H-31 DRIVE.PASTA.CRIAR continua encerrado com ciclo real, D1 e visual. Nenhuma operacao remota pelo auditor nesta rodada.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
