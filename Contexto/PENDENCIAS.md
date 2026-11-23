@@ -1,16 +1,16 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — D1 do envio OK; conferir marca e bytes Drive (23/11/2026)
+## Banco — H-51/H-52 encerrados; executar recusas H-53/H-55 (23/11/2026)
 
 - [x] Worker/cinco segredos, HTTP, admissao administrativa, login, cliente e D1/14 migrations confirmados.
 - [x] H-31 DRIVE.PASTA.CRIAR encerrado com ciclo real, D1 e visual.
-- [x] Gmail de teste admitido sem perfis; login/envio/repeticao/logout e fechamento ENVIO_DESLIGADO confirmados.
-- [x] D1 do envio OK: documento NO_DRIVE unico, titular/hash/tamanho, uma transferencia/tentativa/conclusao e duas apresentacoes; zero perfis/sessoes vigentes, catalogo 5/5 e FK zero (rodada 095).
-- [x] Imagem de RECEBIDOS com PDF correspondente de 709 bytes, sem duplicata visivel.
-- [x] Errata documental H-52 registrada: tentativas conta transferencias abertas, nao apresentacoes ja concluidas; nenhuma alteracao do produto.
-- [x] Leitura final do Drive preparada e validada em 18/18 controles locais (Google simulado).
-- [ ] Responsavel executar diagnosticarArquivoGmailP3 no mesmo Apps Script de homologacao para conferir marca gradipDocumento, unicidade por marca/nome e hash dos bytes diretamente no Drive. Manter ENVIO_DIRETO ausente.
-- [ ] Encerrar H-51/H-52 apos essa prova; depois H-53 a H-56 e revogacao posterior da admissao de teste.
+- [x] H-51: Gmail de teste isolado declarado, envio sem cookie Google, bilhete/redirect/JSON, documento/titular/hash/tamanho D1 e marca/unicidade/bytes Drive confirmados (rodada 096).
+- [x] H-52: ja_concluido, duas apresentacoes, uma transferencia/conclusao e unico arquivo; errata documental do contador nao bloqueante registrada.
+- [x] ENVIO_DIRETO ausente e sessoes encerradas nas conferencias positivas.
+- [x] H-53/H-55 preparados, 22/22 controles locais e API/Nucleo/Codigo originais com SQLite real em memoria/Google simulado.
+- [ ] Responsavel executar H-53/H-55 com plano separado; remover ENVIO_DIRETO ao final e enviar JSON do fechamento com corpo completo. Depois provas D1/ausencia de arquivo.
+- [ ] H-54 (vencimento e rotina posterior) e restante H-56 (application/json/preflight e prova de ausencia de novo uso no Worker com envio desligado).
+- [ ] Revogacao posterior da admissao do Gmail de teste e comprovacao do bloqueio.
 - [ ] Demais tipos H-31/H/E, P3-OBS-01, parametros separados propostos e aceite integral do P3 antes do P4.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)

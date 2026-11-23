@@ -384,3 +384,8 @@ Envio Gmail informado OK: PDF sintetico, bilhete/envio/repeticao HTTP 200, docum
 ## Registro operacional — Rodada 095 (23/11/2026)
 
 Responsavel confirmou D1 do envio Gmail OK e enviou imagem do PDF de 709 bytes em RECEBIDOS. Falta leitura direta da marca gradipDocumento/unicidade/bytes; funcao manual somente de leitura preparada, 18/18 controles com Google simulado e SHA-256 real. ENVIO_DIRETO continua ausente. Errata documental H-52 nao bloqueante: contador de tentativas mede transferencias abertas (1), enquanto as duas apresentacoes constam nos eventos; codigo original/migrations nao alterados. H-51/H-52 completos e P3 integral ainda nao encerrados. [Rodada 095](rodadas/2026-11-23-095-banco-p3-d1-envio-ok-marca-drive-preparada.md).
+
+
+## Registro operacional — Rodada 096 (23/11/2026)
+
+Leitura direta do Drive informada OK: marca gradipDocumento, unicidade por marca/nome, 709 bytes, assinatura e hash conferidos, ENVIO_DIRETO ausente. Encerrados H-51 e H-52, este com errata documental nao bloqueante do contador (duas apresentacoes, uma transferencia). Preparadas recusas H-53/H-55 e fechamento com corpo completo; 22/22 controles locais e API/Nucleo/Codigo originais com SQLite real/Google simulado. Execucao negativa real e conferencia D1/Drive pendentes. Nao altera arquitetura nem aceita P3 integral. [Rodada 096](rodadas/2026-11-23-096-banco-p3-h51-h52-encerrados-recusas-preparadas.md).

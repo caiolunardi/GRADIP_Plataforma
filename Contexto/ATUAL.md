@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — D1 do envio OK; leitura final da marca e bytes Drive preparada (23/11/2026)
+## Banco — H-51/H-52 encerrados; H-53/H-55 preparados (23/11/2026)
 
-Responsavel apresentou conferencia_envio_gmail_p3 OK: documento unico NO_DRIVE, titular/hash/tamanho corretos, uma transferencia/tentativa/conclusao, duas apresentacoes do bilhete (uma abriu transferencia e outra confirmou concluido), admissao consumida sem perfis e zero sessoes ativas, catalogo 5/5, 14 migrations e FK zero. A imagem de RECEBIDOS mostra o PDF correspondente de 709 bytes, sem duplicata visivel. Emails/IDs/nome operacional omitidos do Git.
+Responsavel apresentou conferencia_drive_gmail_p3 OK: ENVIO_DIRETO ausente, unico arquivo por marca gradipDocumento e por nome, sem paginacao, metadados corretos, 709 bytes, assinatura PDF e hash dos bytes do Drive conferem. Com as provas reais anteriores de navegador e D1, **H-51 aprovado e H-52 aprovado com errata documental nao bloqueante do contador de transferencias**. Evidencias em FECHO_H51_H52.json; nao e aceite integral do P3. Dados operacionais privados omitidos do Git.
 
-Falta a prova direta da marca gradipDocumento exigida no H-51 e da unicidade por essa marca no Drive. Preparada funcao manual de leitura no mesmo Apps Script de homologacao: duas listas por marca/nome, mesmo ID, tamanho e SHA-256 dos bytes guardados. Exige ENVIO_DIRETO ausente e alvo correto; nao chama Worker/doPost nem grava no Drive. PowerShell preenche UUID privado e exige fecho D1 OK. 18/18 controles locais com Google simulado e SHA-256 real; PowerShell inspecionado, nao executado no Linux.
+Preparado painel para H-53 (bilhete aleatorio desconhecido) e H-55 (bilhete novo para PDF sintetico, envio com ultimo byte alterado). Usa a mesma conta de teste sem acesso institucional e plano privado separado; espera BILHETE_INEXISTENTE e CONTEUDO_DIVERGENTE sem novo arquivo. H-55 deve criar apenas registro auditavel de documento/bilhete e terminar em FALHA_TRANSFERENCIA. Logout automatico; bilhete so na memoria ate conferir corpo completo desligado. Pedido vazio confirma fechamento antes de apresentar o bilhete, evitando apresenta-lo num clique prematuro.
 
-Registrada errata documental nao bloqueante do H-52: o roteiro diz incrementar tentativas, mas o codigo original conta transferencias abertas e mantem 1 na reapresentacao apos conclusao. O D1 registrou dois usos e uma transferencia conforme o codigo; produto/migrations nao alterados.
+Validacao local: 22/22 controles DOM/GSI/HTTP simulados; API/Nucleo/Codigo originais com SQLite real em memoria, Google/Drive simulados, confirmaram recusas, zero arquivos e ENVIO_DESLIGADO com corpo completo antes de trava/token/Worker. PowerShell inspecionado, nao executado no Linux.
 
-**Proximo:** responsavel executar diagnosticarArquivoGmailP3 pelo editor do projeto institucional de homologacao e enviar JSON. Manter ENVIO_DIRETO ausente; nao implantar a funcao. H-51/H-52 completos aguardam marca e bytes do Drive. H-53 a H-56, revogacao da admissao, demais H/E e P3 integral pendentes. [Rodada 095](rodadas/2026-11-23-095-banco-p3-d1-envio-ok-marca-drive-preparada.md).
+**Proximo:** responsavel executar recusas, remover ENVIO_DIRETO mesmo se houver erro, conferir fechamento e enviar JSON; depois conferir D1/ausencia de novo arquivo. H-54, subcaso application/json/preflight do H-56, revogacao da admissao de teste, demais H/E e P3 integral pendentes. [Rodada 096](rodadas/2026-11-23-096-banco-p3-h51-h52-encerrados-recusas-preparadas.md).
 
-Envio/repeticao/logout e fechamento ENVIO_DESLIGADO ja confirmados. H-31 DRIVE.PASTA.CRIAR continua encerrado. Nenhuma operacao remota pelo auditor nesta rodada.
+H-31 DRIVE.PASTA.CRIAR continua encerrado. Nenhuma operacao remota pelo auditor nesta rodada.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
