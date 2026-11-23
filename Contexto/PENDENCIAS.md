@@ -1,18 +1,20 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Fechar recusas Gmail no D1/Drive (23/11/2026)
+## Banco — Seguir matriz unica de 7 lotes (23/11/2026)
 
-- [x] Worker/cinco segredos, HTTP, admissao administrativa, login, cliente e D1/14 migrations confirmados.
-- [x] H-31 DRIVE.PASTA.CRIAR encerrado com ciclo real, D1 e visual.
-- [x] H-51/H-52 encerrados com navegador, D1 e leitura direta da marca/unicidade/bytes Drive; errata documental H-52 nao bloqueante.
-- [x] H-53/H-55 retornaram recusas esperadas no navegador, login/logout confirmados (rodada 097).
-- [x] Fechamento ENVIO_DESLIGADO com pedido vazio e corpo completo confirmado.
-- [x] Conferencia conjunta preparada e validada: 20/20 runner D1, 26/26 funcao Drive; consulta em API/Nucleo/Codigo originais e SQLite real, Google/Drive simulados.
-- [ ] Responsavel executar conferencia D1: uma recusa H-53 na janela login-emissao, H-55 FALHA_TRANSFERENCIA sem Drive e sem novo uso do bilhete apos conclusao.
-- [ ] Responsavel executar diagnosticarRecusasGmailP3: zero arquivos da recusa e unico PDF positivo intacto. Manter ENVIO_DIRETO ausente.
-- [ ] Encerrar H-53/H-55 e parte desligada H-56 apos essas provas.
-- [ ] H-54 (vencimento e rotina posterior), application/json/preflight do H-56, revogacao da admissao e bloqueio do novo login.
-- [ ] Demais tipos H-31/H/E, P3-OBS-01, parametros separados propostos e aceite integral do P3 antes do P4.
+- [x] Infraestrutura D1/14 migrations/catalogo/FK, Worker/cinco segredos, OAuth e cliente adaptador confirmados.
+- [x] H-51/H-52 encerrados com navegador/D1/Drive; errata documental H-52 nao bloqueante.
+- [x] H-53/H-55 encerrados com recusas, D1 e ausencia de arquivo novo no Drive (rodada 098).
+- [x] Parte envio desligado H-56: corpo completo recusado sem novo uso no D1; ENVIO_DIRETO ausente.
+- [x] [Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md) com 54 H, 7 E e 7 lotes, provas parciais e dependencias: 4 H encerrados, 7 parciais, 43 pendentes; E-6 condicional nao acionado.
+- [x] Preparado proximo bloco H-54/preflight H-56, validado em 15/15 controles locais e API/Nucleo/rotina originais com SQLite real/Google simulado.
+- [ ] Executar prazo real de 11 min, observar preflight application/json, testar BILHETE_VENCIDO, remover ENVIO_DIRETO e enviar JSON.
+- [ ] Fecho D1/Drive e rotina diaria posterior do H-54; H-43 de transferencia iniciada sem conclusao permanece separado.
+- [ ] Concluir L1: H-42 retomada, H-46 formatos e E-4 tamanhos/limites; nao recontar o PDF positivo como todo esse conjunto.
+- [ ] Executar L2/L3 identidade/permissoes/Workspace/escopo em receitas conjuntas, reutilizando provas de admissao/login/logout ja feitas; revogar conta de teste apenas apos casos dependentes.
+- [ ] L4: outros seis tipos H-31 e cenarios de fila/Google/perdas de conclusao.
+- [ ] L5 auditoria/reconciliacao; L6 recuperacao D1 com preparo/autorizacao operacional; L7 observacoes temporais/cotas/custos. H-39: 31o dia ou pendencia explicita conforme roteiro.
+- [ ] P3-OBS-01, parametros propostos e aceite integral do P3 antes do P4.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 

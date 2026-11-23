@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Recusas Gmail e fechamento OK; fecho D1/Drive preparado (23/11/2026)
+## Banco — H-53/H-55 encerrados; matriz unica e prazo/preflight preparados (23/11/2026)
 
-Responsavel informou H-53 BILHETE_INEXISTENTE sem documento e H-55 CONTEUDO_DIVERGENTE com documento correspondente, HTTP 200; login manual validado pelo Worker e logout/sessao encerrada. Apos remover ENVIO_DIRETO, pedidos vazio e com corpo completo receberam ENVIO_DESLIGADO. Perfil isolado sem acesso institucional declarado. Nenhum ID/e-mail/segredo real no Git.
+Responsavel apresentou Drive das recusas OK e, apos solicitacao, JSON D1 OK: uma recusa desconhecida sem entidade, documento H-55 FALHA_TRANSFERENCIA sem Drive, uma tentativa/uso/conclusao com hash divergente, nenhum uso apos conclusao, sessoes/perfis zero, catalogo 5/5, 14 migrations/FK zero. Drive com unico PDF positivo intacto e zero arquivos por marca/nome da recusa; ENVIO_DIRETO ausente. **H-51/H-52/H-53/H-55 encerrados**, H-52 com errata documental nao bloqueante. Parte envio desligado H-56 comprovada no alcance registrado; preflight application/json ainda pendente.
 
-Preparada conferencia conjunta somente de leitura: D1 verifica FALHA_TRANSFERENCIA sem ID Drive, uma emissao/uso/conclusao com hash divergente, ausencia de novo uso do bilhete apos conclusao e recusa desconhecida entre login da sessao e emissao H-55. Guardas de conta, D1, fontes, 14 migrations, catalogo/checksums/FK. Com D1 OK, PowerShell preenche codigo Apps Script privado que confere zero arquivos da recusa e unico PDF positivo intacto em RECEBIDOS. Manter ENVIO_DIRETO ausente; nenhum envio repetido.
+[Matriz unica remota](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md) consolidada: 54 H e 7 E em 7 lotes. Saldo por criterio completo: 4 H encerrados, 7 parciais e 43 pendentes; E-4 parcial, cinco E pendentes e E-6 condicional nao acionado. Provas parciais reutilizaveis, dependencias de contas/tempo e suite local 178/178 separadas; nao prometer sete comandos ou conclusao hoje. Nenhum criterio adicionado ao roteiro original.
 
-Validacao local: 20/20 controles runner, 26/26 funcao Drive, consulta em SQLite real com API/Nucleo/Codigo originais e Google/Drive simulados, 20 campos numericos adulterados recusados. PowerShell inspecionado, nao executado no Linux.
+Preparado proximo bloco L1: H-54 vencimento com espera monotona real de 11 min e preflight H-56 application/json vazio, combinando TypeError com observacao explicita do responsavel (TypeError sozinho nao comprova CORS). Plano separado, bilhete so em memoria, logout apos emissao, teste de vencido manual depois do prazo, remocao de ENVIO_DIRETO e fecho. Limpeza pelo cron diario e leitura D1/Drive posteriores; nao alterar datas remotas. 15/15 controles locais e API/Nucleo/rotina originais com SQLite real/Google simulado; PowerShell inspecionado, nao executado no Linux.
 
-**Proximo:** responsavel executar o PowerShell e, com D1 OK, diagnosticarRecusasGmailP3 no mesmo Apps Script institucional de homologacao; enviar os dois JSONs. H-53/H-55 completos e parte desligada H-56 dependem desse fecho. H-54, application/json/preflight do H-56, revogacao da admissao, demais H/E e P3 integral pendentes. [Rodada 097](rodadas/2026-11-23-097-banco-p3-recusas-ok-fecho-d1-drive-preparado.md).
+**Proximo:** responsavel executar preparar_prazo_gmail_p3.ps1, usar perfil Gmail de teste, esperar 11 min no painel, testar vencido, remover ENVIO_DIRETO e enviar JSON final com observacao preflight. Em seguida, conferir D1/Drive/rotina diaria e prosseguir pelos lotes da matriz. P3 integral e P4 pendentes. [Rodada 098](rodadas/2026-11-23-098-banco-p3-recusas-encerradas-matriz-prazo-preparado.md).
 
-H-51/H-52 e H-31 DRIVE.PASTA.CRIAR continuam encerrados; errata H-52 nao bloqueante registrada. Nenhuma operacao remota pelo auditor nesta rodada.
+H-31 DRIVE.PASTA.CRIAR continua encerrado apenas como subcaso de 1/7 tipos da fila. Nenhuma operacao remota pelo auditor nesta rodada.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

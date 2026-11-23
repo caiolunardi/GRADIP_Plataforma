@@ -394,3 +394,8 @@ Leitura direta do Drive informada OK: marca gradipDocumento, unicidade por marca
 ## Registro operacional — Rodada 097 (23/11/2026)
 
 Responsavel confirmou H-53/H-55 com respostas esperadas, login/logout e ENVIO_DESLIGADO tanto no vazio quanto no corpo completo. Preparado fecho D1/Drive somente de leitura, 20/20 controles runner e 26/26 Drive; consulta validada em API/Nucleo/Codigo originais com SQLite real/Google simulado. H-53 e correlacionado por janela entre login da sessao e emissao H-55, sem usar segredo do bilhete desconhecido. Provas reais de D1/Drive pendentes; nao encerra ainda esses subcasos ou P3 integral. [Rodada 097](rodadas/2026-11-23-097-banco-p3-recusas-ok-fecho-d1-drive-preparado.md).
+
+
+## Registro operacional — Rodada 098 (23/11/2026)
+
+D1 e Drive das recusas recebidos OK: encerrados H-53/H-55 e parte desligada H-56 no alcance do corpo completo com bilhete concluido. Consolidada matriz unica com os 54 H e 7 E originais em 7 lotes: 4 H encerrados, 7 parciais, 43 pendentes; E-6 condicional nao acionado. Preparado H-54 com 11 min reais e preflight H-56 observado explicitamente; 15/15 controles locais e API/Nucleo/rotina em SQLite real/Google simulado. Nao alterar datas remotas ou antecipar rotina para declarar fecho. Nenhuma mudanca arquitetural/parametro, operacao remota ou aceite integral do P3. [Rodada 098](rodadas/2026-11-23-098-banco-p3-recusas-encerradas-matriz-prazo-preparado.md).

@@ -1,0 +1,780 @@
+{
+  "data": "2026-11-23",
+  "rodada": "098",
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
+  "sem_dados_pessoais_reais": true,
+  "criterio_de_fechamento": "Cada linha exige as provas remotas do roteiro. Testes locais, preparos e sucessos parciais nao encerram automaticamente a linha.",
+  "local": {
+    "testes_originais": "178/178",
+    "fonte": "docs/banco/ensaios/P3.md",
+    "google": "SIMULADO_NA_SUITE_LOCAL",
+    "limite": "Nao confundir com os 54 cenarios de homologacao real."
+  },
+  "totais": {
+    "cenarios_h": 54,
+    "ensaios_e": 7,
+    "lotes": 7,
+    "funcionais": {
+      "PENDENTE": 43,
+      "PARCIAL": 7,
+      "ENCERRADO": 3,
+      "ENCERRADO_COM_ERRATA": 1
+    },
+    "operacionais": {
+      "PENDENTE": 5,
+      "PARCIAL": 1,
+      "CONDICIONAL_NAO_ACIONADO": 1
+    },
+    "E6_condicional": true
+  },
+  "lotes": [
+    {
+      "id": "L1",
+      "nome": "Envio de arquivos",
+      "h": [
+        "H-42",
+        "H-43",
+        "H-46",
+        "H-51",
+        "H-52",
+        "H-53",
+        "H-54",
+        "H-55",
+        "H-56"
+      ],
+      "e": [
+        "E-4"
+      ],
+      "dependencias": "Conta Gmail de teste, portais e adaptador ja configurados; vencimento e retomada usam o prazo real. Revogar a admissao apenas depois dos ensaios que ainda a utilizam."
+    },
+    {
+      "id": "L2",
+      "nome": "Login, sessoes e permissoes",
+      "h": [
+        "H-04a",
+        "H-04b",
+        "H-04c",
+        "H-04d",
+        "H-04e",
+        "H-04f",
+        "H-04g",
+        "H-05",
+        "H-06",
+        "H-07",
+        "H-08",
+        "H-09",
+        "H-10",
+        "H-11",
+        "H-12",
+        "H-13",
+        "H-20",
+        "H-21",
+        "H-22",
+        "H-25",
+        "H-26",
+        "H-48"
+      ],
+      "e": [],
+      "dependencias": "Receitas conjuntas com contas ficticias e perfis temporarios. Contas Gmail sem admissao e segundo cliente OAuth quando exigidos; credenciais apenas no navegador/preparo privado. Lancar esperas de token/sessao cedo e conferir depois."
+    },
+    {
+      "id": "L3",
+      "nome": "Workspace e escopo de setor",
+      "h": [
+        "H-01",
+        "H-02",
+        "H-03",
+        "H-04h",
+        "H-23",
+        "H-24",
+        "H-49",
+        "H-50"
+      ],
+      "e": [],
+      "dependencias": "Contas reais de teste dos tipos previstos e dominio externo, quando disponiveis. Ausencia de conta exigida e registrada como pendencia, nunca como aprovado."
+    },
+    {
+      "id": "L4",
+      "nome": "Fila e servicos Google",
+      "h": [
+        "H-30",
+        "H-31",
+        "H-32",
+        "H-33",
+        "H-34",
+        "H-41",
+        "H-44",
+        "H-47"
+      ],
+      "e": [],
+      "dependencias": "Recursos ficticios Drive/Docs/planilha e caixas autorizadas. H-31 tem sete tipos; somente pasta ja encerrada. Reutilizar fixture/backup e provar efeitos uma vez por tipo; ampliar H-32 para perdas de conclusao."
+    },
+    {
+      "id": "L5",
+      "nome": "Auditoria e reconciliacao",
+      "h": [
+        "H-35",
+        "H-36",
+        "H-38",
+        "H-40",
+        "H-45"
+      ],
+      "e": [
+        "E-3"
+      ],
+      "dependencias": "Planilha de ancoras, navegacao auditada, objetos ficticios e ciclo de paginacao. As alteracoes de arquivo/ancora sao feitas apenas no ensaio e precisam de plano de recuperacao."
+    },
+    {
+      "id": "L6",
+      "nome": "Recuperacao do D1",
+      "h": [
+        "H-37"
+      ],
+      "e": [],
+      "dependencias": "Time Travel exige preparo de recuperacao, alvo e autorizacao operacional especifica conforme D-040. Nao restaurar o banco que guarda as provas atuais sem esse preparo."
+    },
+    {
+      "id": "L7",
+      "nome": "Observacao e operacao",
+      "h": [
+        "H-39"
+      ],
+      "e": [
+        "E-1",
+        "E-2",
+        "E-5",
+        "E-7"
+      ],
+      "dependencias": "Observacao de gatilho/cotas/custo e recibos. H-39 exige registro antigo e conferencia no 31o dia, ou pendencia explicita conforme o roteiro; nao encurtar o prazo para simular aprovacao."
+    }
+  ],
+  "funcionais": [
+    {
+      "id": "H-01",
+      "cenario": "conta de servidor do domínio, e-mail em `pes_emails`",
+      "esperado": "200; cookie `__Host-gradip_sessao` com HttpOnly, Secure, SameSite=Strict; `vinculacao` AUTOMATICA (só as operações da própria conta até a confirmação, H-50); `ace_sessoes.token_hash` com 64 hexadecimais e nenhum token no banco nem no log",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "200; cookie `__Host-gradip_sessao` com HttpOnly, Secure, SameSite=Strict; `vinculacao` AUTOMATICA (só as operações da própria conta até a confirmação, H-50); `ace_sessoes.token_hash` com 64 hexadecimais e nenhum token no banco nem no log"
+    },
+    {
+      "id": "H-02",
+      "cenario": "conta do domínio sem e-mail cadastrado",
+      "esperado": "200; `vinculacao` PENDENTE; só operações CONTA_INSTITUCIONAL",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "200; `vinculacao` PENDENTE; só operações CONTA_INSTITUCIONAL"
+    },
+    {
+      "id": "H-03",
+      "cenario": "conta de aluno: anotar o `hd` real",
+      "esperado": "200 se o domínio do aluno está em `DOMINIOS_PERMITIDOS`; registrar o valor do `hd` para a configuração da produção",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "200 se o domínio do aluno está em `DOMINIOS_PERMITIDOS`; registrar o valor do `hd` para a configuração da produção"
+    },
+    {
+      "id": "H-04a",
+      "cenario": "Gmail sem admissão (receita `p3_gmail.json`)",
+      "esperado": "403 NEGADO `CONTA_NAO_ADMITIDA`; nenhuma conta, sessão ou evento; uma linha em `ace_entradas_recusadas` com `DOMINIO_NAO_PERMITIDO` e o domínio vazio",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "403 NEGADO `CONTA_NAO_ADMITIDA`; nenhuma conta, sessão ou evento; uma linha em `ace_entradas_recusadas` com `DOMINIO_NAO_PERMITIDO` e o domínio vazio"
+    },
+    {
+      "id": "H-04b",
+      "cenario": "o responsável cria a pessoa fictícia e admite o Gmail de teste (`ACE.ADMISSAO.CONCEDER`)",
+      "esperado": "SUCESSO; `ace_admissoes` com `identidade_id` NULL; na trilha, o e-mail omitido",
+      "lote": "L2",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/ADMISSAO_GMAIL_ENVIO_REAL.json"
+      ],
+      "falta": "Pessoa/admissao criadas por API e versao inicial registradas. Falta consolidar identidade NULL no momento da concessao e omissao do email na trilha, aproveitando os registros existentes."
+    },
+    {
+      "id": "H-04c",
+      "cenario": "primeiro login do Gmail admitido, sem `hd`",
+      "esperado": "200, `vinculacao` MANUAL; a conta com a pessoa da admissão e `dominio_hospedado` NULL; a admissão com `identidade_id` da conta e `consumida_em`",
+      "lote": "L2",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json"
+      ],
+      "falta": "Login MANUAL, vinculo e admissao consumida provados. Falta conferencia explicita de dominio_hospedado NULL e correspondencia de identidade sem divulgar valores privados."
+    },
+    {
+      "id": "H-04d",
+      "cenario": "o Gmail admitido, sem perfil e depois com `pes.LEITOR`",
+      "esperado": "sem perfil: `PERFIL_SEM_OPERACAO`; com o perfil: lê, e escrever continua `PERFIL_SEM_OPERACAO`",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "sem perfil: `PERFIL_SEM_OPERACAO`; com o perfil: lê, e escrever continua `PERFIL_SEM_OPERACAO`"
+    },
+    {
+      "id": "H-04e",
+      "cenario": "o responsável revoga a admissão (`ACE.ADMISSAO.REVOGAR`) com a sessão do Gmail aberta",
+      "esperado": "SUCESSO; a conta bloqueada e a sessão encerrada (`BLOQUEIO`), na mesma trilha; a operação seguinte do Gmail: NEGADO `CONTA_BLOQUEADA`",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "SUCESSO; a conta bloqueada e a sessão encerrada (`BLOQUEIO`), na mesma trilha; a operação seguinte do Gmail: NEGADO `CONTA_BLOQUEADA`"
+    },
+    {
+      "id": "H-04f",
+      "cenario": "novo login do Gmail revogado",
+      "esperado": "403 `CONTA_BLOQUEADA`, com evento",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "403 `CONTA_BLOQUEADA`, com evento"
+    },
+    {
+      "id": "H-04g",
+      "cenario": "outro Gmail sem admissão (receita `p3_gmail_recusas.json`)",
+      "esperado": "como o H-04a",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "como o H-04a"
+    },
+    {
+      "id": "H-04h",
+      "cenario": "conta Workspace de domínio fora de `DOMINIOS_PERMITIDOS`",
+      "esperado": "401 `DOMINIO_NAO_PERMITIDO` e uma linha em `ace_entradas_recusadas` com o `hd` (se não houver conta assim, anotar como pendente)",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "401 `DOMINIO_NAO_PERMITIDO` e uma linha em `ace_entradas_recusadas` com o `hd` (se não houver conta assim, anotar como pendente)"
+    },
+    {
+      "id": "H-05",
+      "cenario": "token emitido para outro cliente (um segundo cliente OAuth de teste no G-1)",
+      "esperado": "401 `CLIENTE_INCORRETO`, linha em `ace_entradas_recusadas`, sem conta nem sessão",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "401 `CLIENTE_INCORRETO`, linha em `ace_entradas_recusadas`, sem conta nem sessão"
+    },
+    {
+      "id": "H-06",
+      "cenario": "token vencido (guardado da página por mais de 1 h)",
+      "esperado": "401 `TOKEN_EXPIRADO`",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "401 `TOKEN_EXPIRADO`"
+    },
+    {
+      "id": "H-07",
+      "cenario": "token alterado à mão (um byte da assinatura)",
+      "esperado": "401 `ASSINATURA_INVALIDA`; nada no banco",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "401 `ASSINATURA_INVALIDA`; nada no banco"
+    },
+    {
+      "id": "H-08",
+      "cenario": "requisição de outra origem, sem `X-Gradip-Requisicao` ou com `text/plain`",
+      "esperado": "403 `ORIGEM_NAO_PERMITIDA`, `CABECALHO_AUSENTE`, `TIPO_DE_CONTEUDO`",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "403 `ORIGEM_NAO_PERMITIDA`, `CABECALHO_AUSENTE`, `TIPO_DE_CONTEUDO`"
+    },
+    {
+      "id": "H-09",
+      "cenario": "cookie da equipe apresentado no portal do aluno",
+      "esperado": "403 `PORTAL_DIVERGENTE`",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "403 `PORTAL_DIVERGENTE`"
+    },
+    {
+      "id": "H-10",
+      "cenario": "saída",
+      "esperado": "200; cookie apagado; o cookie antigo dá NEGADO `SESSAO_INVALIDA`, com evento",
+      "lote": "L2",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/LOGIN_REAL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/RECUSAS_GMAIL_RESPONSAVEL_OK.json"
+      ],
+      "falta": "Logout 200, cookie funcional e zero sessoes vigentes provados. Falta a recusa explicita de reapresentacao do cookie antigo com evento."
+    },
+    {
+      "id": "H-11",
+      "cenario": "sessão expirada: `SESSAO_EQUIPE_MINUTOS` = 5 só para o ensaio",
+      "esperado": "depois de 5 min, NEGADO `SESSAO_INVALIDA`; a rotina de 5 em 5 min encerra com EXPIRACAO; voltar a 480 depois",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "depois de 5 min, NEGADO `SESSAO_INVALIDA`; a rotina de 5 em 5 min encerra com EXPIRACAO; voltar a 480 depois"
+    },
+    {
+      "id": "H-12",
+      "cenario": "conta bloqueada (`ACE.IDENTIDADE.BLOQUEAR`)",
+      "esperado": "sessões encerradas; novo login NEGADO `CONTA_BLOQUEADA`, com evento",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "sessões encerradas; novo login NEGADO `CONTA_BLOQUEADA`, com evento"
+    },
+    {
+      "id": "H-13",
+      "cenario": "custo de `ultimo_uso_em`",
+      "esperado": "uma escrita por sessão a cada 5 min no máximo; anotar linhas escritas por hora de uso",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "uma escrita por sessão a cada 5 min no máximo; anotar linhas escritas por hora de uso"
+    },
+    {
+      "id": "H-20",
+      "cenario": "perfil sem a operação",
+      "esperado": "403 NEGADO `PERFIL_SEM_OPERACAO`; evento `ACE.ACESSO.NEGAR`",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "403 NEGADO `PERFIL_SEM_OPERACAO`; evento `ACE.ACESSO.NEGAR`"
+    },
+    {
+      "id": "H-21",
+      "cenario": "atribuição revogada",
+      "esperado": "sessões encerradas pela revogação; com novo login, NEGADO; evento",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "sessões encerradas pela revogação; com novo login, NEGADO; evento"
+    },
+    {
+      "id": "H-22",
+      "cenario": "atribuição com `fim_em` passado",
+      "esperado": "NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`"
+    },
+    {
+      "id": "H-23",
+      "cenario": "escopo: conta de setor abre a ficha de pessoa sem vínculo na unidade",
+      "esperado": "NEGADO `FORA_DO_ESCOPO`",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "NEGADO `FORA_DO_ESCOPO`"
+    },
+    {
+      "id": "H-24",
+      "cenario": "**DP-02**: conta de setor com atribuição `ins.ADMINISTRADOR` dada por engano tenta `INS.HABILITACAO.SALVAR`",
+      "esperado": "NEGADO `CONTA_DE_SETOR`, com evento; nada muda; a leitura no escopo continua",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "NEGADO `CONTA_DE_SETOR`, com evento; nada muda; a leitura no escopo continua"
+    },
+    {
+      "id": "H-25",
+      "cenario": "**C12**: com a página aberta e a checagem prévia feita, o responsável revoga a atribuição pela segunda conta; a primeira envia a alteração",
+      "esperado": "NEGADO no batch (`ATRIBUICAO_REVOGADA`), o instante do evento é o do banco; nada do negócio muda",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "NEGADO no batch (`ATRIBUICAO_REVOGADA`), o instante do evento é o do banco; nada do negócio muda"
+    },
+    {
+      "id": "H-26",
+      "cenario": "**C13**: atribuição com `fim_em` um minuto à frente; enviar a alteração depois desse minuto, com a página carregada antes",
+      "esperado": "NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`, com o instante da decisão depois de `fim_em`",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`, com o instante da decisão depois de `fim_em`"
+    },
+    {
+      "id": "H-30",
+      "cenario": "token do adaptador com outro público (script ligado a outro projeto) ou de outra conta (ciclo executado por uma segunda conta)",
+      "esperado": "401 `CLIENTE_INCORRETO`, ou NEGADO `CLIENTE_NAO_AUTORIZADO` com evento",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "401 `CLIENTE_INCORRETO`, ou NEGADO `CLIENTE_NAO_AUTORIZADO` com evento"
+    },
+    {
+      "id": "H-31",
+      "cenario": "uma tarefa de teste de cada tipo de `int_tipos_tarefa`: `DRIVE.PASTA.CRIAR`, `DRIVE.ARQUIVO.ENVIAR`, `DRIVE.ARQUIVO.MOVER`, `DOCS.DOCUMENTO.GERAR`, `GMAIL.MENSAGEM.ENVIAR`, `AUD.ANCORA.EXPORTAR` e `DRIVE.CONFERENCIA.EXECUTAR`",
+      "esperado": "SUCESSO; o efeito no Drive, no Gmail ou na planilha; o retorno no módulo dono",
+      "lote": "L4",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/CICLO_PASTA_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/PASTA_VISUAL_RESPONSAVEL_OK.json"
+      ],
+      "falta": "DRIVE.PASTA.CRIAR encerrado. Restam os seis tipos da fila; envio direto por bilhete nao substitui DRIVE.ARQUIVO.ENVIAR da fila."
+    },
+    {
+      "id": "H-32",
+      "cenario": "conclusão perdida: com uma tarefa de cada tipo na fila, executar `ensaioConclusaoPerdida` no editor (reserva e executa sem concluir) e, depois do fim da reserva, deixar o gatilho rodar",
+      "esperado": "a tentativa vencida fecha como `RESERVA_VENCIDA`; a nova acha o efeito pelo id da tarefa: um objeto só no Drive e uma linha só na planilha; o e-mail fica `ENVIO_INCERTO` e não sai de novo",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "a tentativa vencida fecha como `RESERVA_VENCIDA`; a nova acha o efeito pelo id da tarefa: um objeto só no Drive e uma linha só na planilha; o e-mail fica `ENVIO_INCERTO` e não sai de novo"
+    },
+    {
+      "id": "H-33",
+      "cenario": "**INT-R05**: a equipe confere a caixa de teste e decide (`INT.TAREFA.REPROCESSAR` com `confirmar_reenvio: true`)",
+      "esperado": "só então um segundo envio, para o destino de teste; sem a confirmação, `REENVIO_NAO_CONFIRMADO`",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "só então um segundo envio, para o destino de teste; sem a confirmação, `REENVIO_NAO_CONFIRMADO`"
+    },
+    {
+      "id": "H-34",
+      "cenario": "destino fora de `DESTINOS_PERMITIDOS`",
+      "esperado": "a tarefa falha sem envio (`DESTINO_NAO_PERMITIDO`)",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "a tarefa falha sem envio (`DESTINO_NAO_PERMITIDO`)"
+    },
+    {
+      "id": "H-35",
+      "cenario": "**DP-09**: duas rotinas diárias seguidas (ou o gatilho de 06:15 e uma execução à mão)",
+      "esperado": "uma linha só na planilha G-7 por seq; a segunda exportação acha a mesma âncora",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "uma linha só na planilha G-7 por seq; a segunda exportação acha a mesma âncora"
+    },
+    {
+      "id": "H-36",
+      "cenario": "âncora divergente: editar à mão o hash da última linha da planilha e rodar a exportação de novo",
+      "esperado": "`ANCORA_DIVERGENTE`, sem sobrescrever",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "`ANCORA_DIVERGENTE`, sem sobrescrever"
+    },
+    {
+      "id": "H-37",
+      "cenario": "âncora que o banco restaurado não alcança: com a Time Travel do D1 de homologação, restaurar a um ponto anterior à última âncora (só com a autorização da D-040) e rodar a conferência",
+      "esperado": "`INALCANCADA` para a âncora nova; a anterior confere",
+      "lote": "L6",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "`INALCANCADA` para a âncora nova; a anterior confere",
+      "operacao_sensivel": "Restauracao D1; preparar alvo/backup e autorizacao D-040 antes da execucao"
+    },
+    {
+      "id": "H-38",
+      "cenario": "**DP-10**: abrir telas e fazer uma busca no portal da equipe",
+      "esperado": "`aud_navegacao` só com módulo, código e sessão; a busca com a forma e a contagem, sem o termo; a abertura da ficha em `aud_eventos`",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "`aud_navegacao` só com módulo, código e sessão; a busca com a forma e a contagem, sem o termo; a abertura da ficha em `aud_eventos`"
+    },
+    {
+      "id": "H-39",
+      "cenario": "expurgo da navegação",
+      "esperado": "só depois de 30 dias da recepção; anotar a data da primeira linha e conferir no 31º dia, ou encerrar como pendente",
+      "lote": "L7",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "só depois de 30 dias da recepção; anotar a data da primeira linha e conferir no 31º dia, ou encerrar como pendente",
+      "restricao_temporal": "31o dia da recepcao, ou pendencia explicita conforme roteiro"
+    },
+    {
+      "id": "H-40",
+      "cenario": "reconciliação diária",
+      "esperado": "um `INT.RECONCILIACAO.EXECUTAR` e uma tarefa `DRIVE.CONFERENCIA.EXECUTAR` por dia; divergências sem repetição",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "um `INT.RECONCILIACAO.EXECUTAR` e uma tarefa `DRIVE.CONFERENCIA.EXECUTAR` por dia; divergências sem repetição"
+    },
+    {
+      "id": "H-41",
+      "cenario": "**P3-B-01**: tarefa `DOCS.DOCUMENTO.GERAR` com o modelo G-10 e todos os campos; interromper a execução no editor depois da cópia e deixar o gatilho repetir",
+      "esperado": "a cópia fica com `gradipEstado = COPIA` e a tarefa não conclui; a repetição completa a mesma cópia, sem marcadores `{{campo}}`, marca PRONTO e só então conclui; uma cópia só na pasta",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "a cópia fica com `gradipEstado = COPIA` e a tarefa não conclui; a repetição completa a mesma cópia, sem marcadores `{{campo}}`, marca PRONTO e só então conclui; uma cópia só na pasta"
+    },
+    {
+      "id": "H-42",
+      "cenario": "**P3-B-02**: envio direto com a resposta perdida (fechar a aba logo depois de enviar) e nova tentativa da página com o mesmo bilhete",
+      "esperado": "`TRANSFERENCIA_EM_CURSO` até 120 s; depois, conclusão com um arquivo só na pasta de recebidos e o documento NO_DRIVE; repetição depois da conclusão: `ja_concluido`",
+      "lote": "L1",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H51_H52.json"
+      ],
+      "falta": "Reapresentacao apos conclusao provada no H-52. Faltam resposta perdida, exclusao durante transferencia e retomada apos o prazo de reserva."
+    },
+    {
+      "id": "H-43",
+      "cenario": "**P3-B-02**: bilhete vencido sem conclusão",
+      "esperado": "`BILHETE_VENCIDO`; na rotina diária, documento FALHA_TRANSFERENCIA e divergência `TRANSFERENCIA_NAO_CONCLUIDA`",
+      "lote": "L1",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "`BILHETE_VENCIDO`; na rotina diária, documento FALHA_TRANSFERENCIA e divergência `TRANSFERENCIA_NAO_CONCLUIDA`"
+    },
+    {
+      "id": "H-44",
+      "cenario": "**P3-B-04**: mensagem de teste com PARA, CC e CCO (os três em `DESTINOS_PERMITIDOS`)",
+      "esperado": "na caixa de PARA, o CC visível e o CCO ausente dos cabeçalhos; na caixa do CCO, a mensagem; CCO fora da lista: `DESTINO_NAO_PERMITIDO` sem envio",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "na caixa de PARA, o CC visível e o CCO ausente dos cabeçalhos; na caixa do CCO, a mensagem; CCO fora da lista: `DESTINO_NAO_PERMITIDO` sem envio"
+    },
+    {
+      "id": "H-45",
+      "cenario": "**P3-B-03**: com mais de 100 itens NO_DRIVE no banco de teste, duas rotinas diárias",
+      "esperado": "a segunda página começa depois do último item da primeira (`payload.cobertura`); o ciclo fecha e recomeça",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "a segunda página começa depois do último item da primeira (`payload.cobertura`); o ciclo fecha e recomeça"
+    },
+    {
+      "id": "H-46",
+      "cenario": "**P3-NB-01**: PDF, PNG e JPEG fictícios pelo envio direto",
+      "esperado": "os três aceitos pelo `Utilities.base64Decode` real (Byte[] com sinal); um HTML com nome `.pdf` recusado com `FORMATO_NAO_ACEITO`; anotar o resultado sem conteúdo pessoal",
+      "lote": "L1",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json"
+      ],
+      "falta": "PDF sintetico real aceito e bytes/hash conferidos. Faltam PNG/JPEG e HTML com nome PDF recusado no Google real."
+    },
+    {
+      "id": "H-47",
+      "cenario": "**P3-B-01, mandato 11**: tarefa `DOCS.DOCUMENTO.GERAR` com o modelo G-10 e `campos` sem um dos marcadores do modelo (e outra com `campos` vazio)",
+      "esperado": "FALHA_DEFINITIVA `CAMPOS_AUSENTES` com os nomes que faltam; uma cópia só, com `gradipEstado = COPIA` e o texto do modelo intacto (nenhuma troca); nenhuma marca PRONTO; o `getText()` real lê os marcadores como o simulador",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "FALHA_DEFINITIVA `CAMPOS_AUSENTES` com os nomes que faltam; uma cópia só, com `gradipEstado = COPIA` e o texto do modelo intacto (nenhuma troca); nenhuma marca PRONTO; o `getText()` real lê os marcadores como o simulador"
+    },
+    {
+      "id": "H-48",
+      "cenario": "**C12 com Gmail**: com a página do Gmail admitido aberta e a checagem prévia feita, o responsável revoga a admissão; o Gmail envia uma alteração que o perfil dele permite",
+      "esperado": "NEGADO no batch (`CONTA_BLOQUEADA`), com evento; nada do negócio muda",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "NEGADO no batch (`CONTA_BLOQUEADA`), com evento; nada do negócio muda"
+    },
+    {
+      "id": "H-49",
+      "cenario": "**DP-02 com Gmail**: admissão de uma terceira conta Gmail para a unidade de teste (`unidade_id`), com atribuição de escrita por engano",
+      "esperado": "entra MANUAL com a unidade; a escrita: NEGADO `CONTA_DE_SETOR`; a leitura no escopo continua",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "entra MANUAL com a unidade; a escrita: NEGADO `CONTA_DE_SETOR`; a leitura no escopo continua"
+    },
+    {
+      "id": "H-50",
+      "cenario": "conta Workspace vinculada pelo e-mail institucional (AUTOMATICA), com a pessoa com perfil",
+      "esperado": "operação de perfil: NEGADO `VINCULO_NAO_CONFIRMADO`; depois de `ACE.IDENTIDADE.VINCULAR` pelo responsável, vale",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "operação de perfil: NEGADO `VINCULO_NAO_CONFIRMADO`; depois de `ACE.IDENTIDADE.VINCULAR` pelo responsável, vale"
+    },
+    {
+      "id": "H-51",
+      "cenario": "**envio válido**: login com o Gmail de teste, PDF fictício de até 1 MB, botão \"emitir bilhete e enviar\"",
+      "esperado": "login 200 MANUAL; emitir SUCESSO; Web App: status 200, redirecionado a `script.googleusercontent.com`, resultado `{ok: true, erro: null, documento_id}`; um arquivo na pasta de recebidos com `gradipDocumento`, documento NO_DRIVE com o SHA-256 e o tamanho declarados. Sem cookie do Google no POST (credentials: 'omit'). Se o navegador bloquear por CORS, se o POST for ao login do Google ou se o resultado for `FALHA_TEMPORARIA` com o Worker sem nenhuma chamada (o `getIdentityToken` não saiu), anotar e parar: o B-01 fica reprovado no Google, e a alternativa é a da seção 0.1",
+      "lote": "L1",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H51_H52.json"
+      ],
+      "falta": ""
+    },
+    {
+      "id": "H-52",
+      "cenario": "**repetição** do mesmo envio (\"enviar de novo o bilhete atual\")",
+      "esperado": "`{ok: true, documento_id, ja_concluido: true}`; nenhum arquivo novo na pasta; `tentativas` do bilhete mais 1",
+      "lote": "L1",
+      "status": "ENCERRADO_COM_ERRATA",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H51_H52.json",
+        "docs/auditorias/banco-p3-20261123/OBS_H52_CONTADOR_TRANSFERENCIAS.md"
+      ],
+      "falta": "Errata documental nao bloqueante: duas apresentacoes e uma transferencia/tentativa, conforme codigo original."
+    },
+    {
+      "id": "H-53",
+      "cenario": "**bilhete desconhecido** (32 bytes aleatórios gerados na página)",
+      "esperado": "`{ok: false, erro: \"BILHETE_INEXISTENTE\"}`; nenhum arquivo; uma execução de `doPost`",
+      "lote": "L1",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H53_H55_H56_DESLIGADO.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_RECUSAS_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RECUSAS_GMAIL_RESPONSAVEL_OK.json"
+      ],
+      "falta": ""
+    },
+    {
+      "id": "H-54",
+      "cenario": "**bilhete vencido**: \"só emitir o bilhete\", esperar mais que `BILHETE_MINUTOS` (10) e \"enviar de novo\"",
+      "esperado": "`{ok: false, erro: \"BILHETE_VENCIDO\"}`; nenhum arquivo; depois da rotina diária, documento FALHA_TRANSFERENCIA (H-43)",
+      "lote": "L1",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "`{ok: false, erro: \"BILHETE_VENCIDO\"}`; nenhum arquivo; depois da rotina diária, documento FALHA_TRANSFERENCIA (H-43)"
+    },
+    {
+      "id": "H-55",
+      "cenario": "**conteúdo divergente**: bilhete emitido para o arquivo e envio do mesmo arquivo com o último byte trocado",
+      "esperado": "`{ok: false, erro: \"CONTEUDO_DIVERGENTE\", documento_id}`; nenhum arquivo na pasta; documento FALHA_TRANSFERENCIA",
+      "lote": "L1",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H53_H55_H56_DESLIGADO.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_RECUSAS_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RECUSAS_GMAIL_RESPONSAVEL_OK.json"
+      ],
+      "falta": ""
+    },
+    {
+      "id": "H-56",
+      "cenario": "**recusa sem bilhete e envio desligado**: (1) um POST da página ao Web App com `content-type: application/json` (no console, com um corpo fictício) e (2) o H-51 de novo depois de apagar `ENVIO_DIRETO`",
+      "esperado": "(1) o navegador faz o preflight e o Google não responde a ele com CORS: anotar; (2) `{ok: false, erro: \"ENVIO_DESLIGADO\"}` sem nenhuma chamada ao Worker (nenhum `DOC.BILHETE.USAR` novo em `aud_eventos`)",
+      "lote": "L1",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/RECUSAS_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RECUSAS_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_H53_H55_H56_DESLIGADO.json"
+      ],
+      "falta": "Parte envio desligado encerrada com corpo completo e D1 sem uso extra do bilhete. Falta application/json/preflight observado no navegador."
+    }
+  ],
+  "operacionais": [
+    {
+      "id": "E-1",
+      "cenario": "Intervalo do gatilho do adaptador",
+      "medicao": "1, 5 e 10 min durante um dia; tempo de execução por ciclo e por tarefa no painel de execuções",
+      "decide": "o intervalo de produção e o `LIMITE_RESERVA`",
+      "lote": "L7",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "1, 5 e 10 min durante um dia; tempo de execução por ciclo e por tarefa no painel de execuções"
+    },
+    {
+      "id": "E-2",
+      "cenario": "Cotas do Apps Script (e-mails por dia, tempo de execução, chamadas de URL)",
+      "medicao": "contadores do painel e a mensagem do erro de cota, que o adaptador mapeia para `COTA_EXCEDIDA`",
+      "decide": "INTEGRACOES, seção 9",
+      "lote": "L7",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "contadores do painel e a mensagem do erro de cota, que o adaptador mapeia para `COTA_EXCEDIDA`"
+    },
+    {
+      "id": "E-3",
+      "cenario": "Arquivo movido à mão",
+      "medicao": "mover para fora da pasta e para a lixeira um arquivo criado pela fila; rodar a conferência",
+      "decide": "`FORA_DO_LUGAR` e `LIXEIRA` como divergências da reconciliação",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "mover para fora da pasta e para a lixeira um arquivo criado pela fila; rodar a conferência"
+    },
+    {
+      "id": "E-4",
+      "cenario": "**DP-08 (c)** envio direto",
+      "medicao": "a página `envio_ensaio.html`, com o Gmail de teste (seção 3.6), manda PDFs fictícios de 1, 5 e 9,9 MB ao Web App com o bilhete (`text/plain`, sem preflight, sem cookie); um de 10,1 MB é recusado na página e, mandado à mão, pelo `doPost` (`ARQUIVO_GRANDE_DEMAIS`); anotar CORS, o limite real de tamanho do `doPost`, o tempo e o SHA-256 conferido",
+      "decide": "a DP-08",
+      "lote": "L1",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json"
+      ],
+      "falta": "Transporte com PDF 709 bytes provado. Faltam 1/5/9,9 MB, recusa 10,1 MB e medicao do limite/tempo real."
+    },
+    {
+      "id": "E-5",
+      "cenario": "`noReply` no recibo (INT-R02)",
+      "medicao": "o caminho `createDraft` + `send` (atual) não tem `noReply`; comparar com `MailApp`/`GmailApp.sendEmail` com `noReply: true` para uma conta do Workspace",
+      "decide": "se o recibo troca de caminho; o id da mensagem fica sem devolução no `sendEmail`",
+      "lote": "L7",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "o caminho `createDraft` + `send` (atual) não tem `noReply`; comparar com `MailApp`/`GmailApp.sendEmail` com `noReply: true` para uma conta do Workspace"
+    },
+    {
+      "id": "E-6",
+      "cenario": "**HMAC** no lugar do token de identidade (alternativa do ADR-B006)",
+      "medicao": "só se o E-1 mostrar latência ou falha relevante do `getIdentityToken` ou do JWKS: medir a latência da conferência do token e a taxa de recusas `CHAVES_INDISPONIVEIS` em um dia",
+      "decide": "manter o token (recomendado) ou ensaiar HMAC com segredo pelo canal de configuração",
+      "lote": "CONDICIONAL",
+      "status": "CONDICIONAL_NAO_ACIONADO",
+      "evidencias": [],
+      "falta": "só se o E-1 mostrar latência ou falha relevante do `getIdentityToken` ou do JWKS: medir a latência da conferência do token e a taxa de recusas `CHAVES_INDISPONIVEIS` em um dia"
+    },
+    {
+      "id": "E-7",
+      "cenario": "Tempo de CPU do Worker por rotina (RI-17)",
+      "medicao": "`wrangler tail` na rotina de 5 min e na diária; conferência do RS256 no login",
+      "decide": "Free ou Paid (DP-16)",
+      "lote": "L7",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "`wrangler tail` na rotina de 5 min e na diária; conferência do RS256 no login"
+    }
+  ],
+  "pre_requisitos_confirmados": [
+    "D1 homologacao e 14 migrations/catalogo/FK",
+    "Worker e cinco segredos publicados",
+    "OAuth pessoal distinto do adaptador institucional",
+    "Login administrativo Gmail e cliente adaptador ativos",
+    "Transporte fila vazia e ciclo de pasta",
+    "Envio anonimo com bilhete, CORS/redirect, repeticao, hash e Drive",
+    "ENVIO_DIRETO ausente nas conferencias finais"
+  ],
+  "fecho_recusas": {
+    "drive": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "d1": "OK_JSON_RECEBIDO",
+    "H53": "ENCERRADO",
+    "H55": "ENCERRADO"
+  },
+  "aceite_p3_integral": "PENDENTE",
+  "preparos": [
+    {
+      "lote": "L1",
+      "casos": [
+        "H-54",
+        "H-56_application_json"
+      ],
+      "estado": "PREPARADO_NAO_EXECUTADO",
+      "arquivo": "PRAZO_GMAIL_PROXIMO_PASSO.md",
+      "espera_real_minutos": 11,
+      "rotina_diaria_posterior": "PENDENTE"
+    }
+  ]
+}
