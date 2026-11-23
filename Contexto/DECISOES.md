@@ -369,3 +369,8 @@ Responsavel enviou webapp_desligado_p3 OK: HTTP 200, JSON ENVIO_DESLIGADO, sem c
 ## Registro operacional — Rodada 092 (23/11/2026)
 
 Outro Gmail proprio de teste informado pelo responsavel, com endereco omitido do Git. Preparada admissao pela receita original H-51: pessoa ficticia + ACE.ADMISSAO.CONCEDER via administrador, sem atribuicoes administrativas ao teste. Validacao local 14/14 e API original/SQLite real com Google simulado. Admissao real pendente. Manter ENVIO_DIRETO ausente ate o ensaio positivo; usar perfil com somente o Gmail de teste, sem acesso institucional. Nao altera decisoes arquiteturais nem comprova H-51 positivo. [Rodada 092](rodadas/2026-11-23-092-banco-p3-admissao-gmail-envio-preparada.md).
+
+
+## Registro operacional — Rodada 093 (23/11/2026)
+
+Responsavel confirmou admissao real do Gmail de teste pela API: pessoa/admissao SUCESSO HTTP 200, zero perfis concedidos, admissao ativa versao 1 e logout administrativo confirmado. Emails e IDs omitidos do Git. Preparado ensaio H-51 e reapresentacao H-52 com PDF sintetico em perfil de Gmail isolado, sem acesso institucional; abertura/fechamento de ENVIO_DIRETO pelo responsavel. Validacao local 19/19 e API/Nucleo originais/SQLite real com Google/Drive simulados. Envio real e conferencia D1/Drive pendentes. Nao altera decisoes arquiteturais nem aceita P3 integral. [Rodada 093](rodadas/2026-11-23-093-banco-p3-admissao-gmail-ok-envio-preparado.md).

@@ -1,14 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Admissao do Gmail de teste preparada (23/11/2026)
+## Banco — Gmail de teste admitido; envio positivo preparado (23/11/2026)
 
-Responsavel informou disponibilidade de outro Gmail proprio para o ensaio de envio. Endereco omitido do Git. Preparado painel temporario para o administrador criar pessoa ficticia e admitir essa conta pela API original, sem conceder perfis administrativos. Plano privado preserva IDs para retomada; sessao administrativa e encerrada ao final.
+Responsavel apresentou admissao_gmail_envio_p3 OK: pessoa e admissao HTTP 200/SUCESSO, zero perfis concedidos, admissao ativa versao 1 e sessao administrativa encerrada HTTP 200. Emails/IDs omitidos do Git. O resultado confirma a admissao; ainda nao e login do Gmail de teste nem envio de arquivo.
 
-Validacao local: 14/14 controles simulados do painel; API original com SQLite real em memoria e Google simulado confirmou admissao, repeticao sem duplicacao, zero atribuicoes e recusa de operacao administrativa pela conta ficticia. PowerShell inspecionado, nao executado no Linux. Nenhuma admissao real ou operacao remota executada pelo auditor.
+Preparado painel para H-51 e reapresentacao imediata H-52: perfil com somente o Gmail de teste, sem acesso ao Drive/Apps Script institucional, PDF sintetico valido, plano privado preservado, bilhete em memoria, envio sem cookie Google, logout e conferencia posterior de ENVIO_DESLIGADO. Abertura e remocao de ENVIO_DIRETO sao feitas pelo responsavel no Apps Script de homologacao.
 
-**Proximo:** responsavel executar o preparo, entrar com o Gmail administrador no painel e enviar o JSON resumido. Manter ENVIO_DIRETO ausente/desligado. Depois, H-51 positivo com outro Gmail em perfil isolado, sem acesso ao Drive/Apps Script institucional, PDF sintetico e bilhete. H-52 a H-56 e P3 integral pendentes. [Rodada 092](rodadas/2026-11-23-092-banco-p3-admissao-gmail-envio-preparada.md).
+Validacao local: 19/19 controles DOM/GSI/HTTP simulados; API/Nucleo originais e SQLite real em memoria, com Google/Drive simulados, confirmaram documento NO_DRIVE, hash, uma unica criacao/tentativa apos repeticao e FK sem violacoes. PDF 1.4 de uma pagina A4/709 bytes confirmado com pdfinfo. PowerShell inspecionado, nao executado no Linux.
 
-Resultados anteriores preservados: H-31 DRIVE.PASTA.CRIAR encerrado por ciclo real, D1 e visual; Web App anonimo com envio desligado passou na rodada 091 (HTTP 200, ENVIO_DESLIGADO). Esse teste nao exercitou token dentro do doPost, bilhete, arquivo, hash ou Drive.
+**Proximo:** responsavel executar o ensaio com o Gmail de teste, remover ENVIO_DIRETO mesmo se houver erro, confirmar fechamento pelo painel e enviar JSON. Depois conferencia somente de leitura no D1 e visual do Drive. H-51/H-52 completos, H-53 a H-56, revogacao da admissao e P3 integral pendentes. [Rodada 093](rodadas/2026-11-23-093-banco-p3-admissao-gmail-ok-envio-preparado.md).
+
+Resultados anteriores: H-31 DRIVE.PASTA.CRIAR encerrado com ciclo real, D1 e visual; Web App anonimo com envio desligado aprovado na rodada 091. Nenhum deploy ou operacao remota pelo auditor nesta rodada.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

@@ -1,14 +1,15 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Admissao do Gmail de teste preparada (23/11/2026)
+## Banco — Admissao do Gmail de teste OK; envio preparado (23/11/2026)
 
 - [x] Worker/cinco segredos, HTTP, admissao administrativa, login, cliente e D1/14 migrations confirmados.
 - [x] H-31 DRIVE.PASTA.CRIAR encerrado com ciclo real, D1 e visual.
-- [x] Web App anonimo desligado: HTTP 200, ENVIO_DESLIGADO legivel, nenhum arquivo (rodada 091).
-- [x] Disponibilidade de outro Gmail proprio informada; roteiro de admissao preparado e validado localmente, sem perfis administrativos (rodada 092).
-- [ ] Responsavel executar a admissao pelo painel com Gmail administrador e enviar JSON; manter ENVIO_DIRETO ausente/desligado.
-- [ ] H-51 positivo em perfil com somente o Gmail de teste, sem acesso ao Drive/Apps Script institucional: PDF sintetico, bilhete, token no doPost anonimo, hash e Drive.
-- [ ] H-52 a H-56, revogacao posterior da admissao de teste e retirada de ENVIO_DIRETO ao finalizar.
+- [x] Web App anonimo desligado aprovado na rodada 091.
+- [x] Gmail de teste admitido pela API: pessoa/admissao HTTP 200, zero perfis administrativos, logout confirmado (rodada 093).
+- [x] Painel H-51/reapresentacao H-52 preparado: 19/19 controles locais e API/Nucleo originais com SQLite real em memoria/Google simulado.
+- [ ] Responsavel executar com somente o Gmail de teste no perfil, sem acesso institucional, abrindo ENVIO_DIRETO apenas durante o ensaio e removendo ao final inclusive se houver erro.
+- [ ] JSON do envio/repeticao/logout e fechamento ENVIO_DESLIGADO; depois conferir D1/Drive para fechar H-51/H-52 sem duplicacao.
+- [ ] H-53 a H-56 e revogacao posterior da admissao do Gmail de teste.
 - [ ] Demais tipos H-31/H/E, P3-OBS-01, parametros separados propostos e aceite integral do P3 antes do P4.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
