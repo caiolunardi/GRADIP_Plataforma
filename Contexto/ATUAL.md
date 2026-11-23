@@ -1,5 +1,15 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — Novo preparo confirmado; aplicar somente 0046 em homologação (23/11/2026)
+
+O responsável executou o preparo da revisão `5c8376c` no Windows: **OK**, Wrangler 4.162.0, empacotamento OK, consulta pronta e **zero operações remotas**. Nova pasta privada: `preparo-14333259e87147cb933988c1d72c9f2c`, sob `<LOCALAPPDATA>\GRADIP\P3-homologacao`. Resultado recebido no chat; a prova P2 não foi compartilhada.
+
+Preparado e validado o roteiro exclusivo da 0046: **26/26 controles de aplicação**, **17/17 do preflight** e Wrangler real somente local **13 → 14 → 14**, com pasta 77/77, catálogo 5/5, FK zero e duas pessoas fictícias preservadas. Identidade e Time Travel são simulados no ensaio local. As migrations e o código do Claude permanecem intactos.
+
+**Próximo:** responsável executar o [comando da 0046](../docs/auditorias/banco-p3-20261123/APLICAR_0046.md), com o perfil institucional e a prova original, para reconfirmar o alvo, salvar backup/marcador e aplicar apenas a pendência. Esse comando opera o D1 remoto; não publica o Worker nem cadastra usuários. A 0046 remota continua pendente até o retorno do responsável. P3 integral permanece em homologação real.
+
+[Rodada 077](rodadas/2026-11-23-077-banco-p3-preparo-confirmado-0046-preparada.md) · [Resumo recebido](../docs/auditorias/banco-p3-20261123/PREPARO_RESPONSAVEL_M13_OK.json) · [Validação do roteiro](../docs/auditorias/banco-p3-20261123/VALIDACAO_0046.json)
+
 ## Banco — Mandato 13 aprovado tecnicamente no local; seguir à homologação real (23/11/2026)
 
 PR #22 em `5c8376c`, código `d60b798`: **reauditoria favorável no escopo local**, com o roteiro Bash original terminando em **0, 178/178 testes, 140 registros, 77/77 migrations e catálogos 5/5**. DDL e C13g do D1 passam também com JavaScript ±5 s. As seis provas adicionais do auditor passaram. Ambiente integral: Linux, Node v24.22.3, Wrangler 4.162.0; não se declara conclusão da execução Windows interrompida.
@@ -659,4 +669,5 @@ Saída do PowerShell fornecida pelo responsável:
 - Adaptação da navegação categorizada no Painel de Solicitações GAS, preservando links internos de cada seção.
 - Todos os 12 links e os modos Menu e Abas continuam; portal dos alunos e Apps Scripts não foram alterados.
 - Código publicado na main, sem deploy ou backend. Ver docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md e rodada 013.
+
 

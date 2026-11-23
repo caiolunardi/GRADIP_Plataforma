@@ -1,8 +1,10 @@
 # P3: Google de homologação após as D-047 e D-048
 
-**Estado em 23/11/2026:** mandato 13 aprovado tecnicamente no local no PR #22 em `5c8376c`, código `d60b798`: saída 0, 178/178 testes, 140 registros e seis provas adicionais. D1 remoto continua com 13 migrations (rodada 068); 0046 pendente do responsável. Projeto pessoal de login criado; conclusão de Branding/cliente e integrações reais ainda não foi informada.
+**Preparo confirmado em 23/11/2026 (rodada 077):** o responsável executou o pacote atualizado com empacotamento OK e zero operações remotas. O [roteiro exclusivo da 0046](../banco-p3-20261123/APLICAR_0046.md) foi validado localmente e está pronto para ele executar; a aplicação remota continua pendente.
 
-**Não publicar o preparo antigo `2a904de` para Gmail.** Usar o [preparo local atualizado](../banco-p3-20261123/preparar_p3_m13.ps1), fixado em `5c8376c`. Ele prepara configuração/bundle/consulta sem executar operação remota. Invólucros antigos de preflight e aplicação não foram atualizados para esse novo pacote; a aplicação apenas de 0046 terá roteiro próprio.
+**Estado técnico em 23/11/2026:** mandato 13 aprovado tecnicamente no local no PR #22 em `5c8376c`, código `d60b798`: saída 0, 178/178 testes, 140 registros e seis provas adicionais. D1 remoto continua com 13 migrations (rodada 068); 0046 pendente do responsável. Projeto pessoal de login criado; conclusão de Branding/cliente e integrações reais ainda não foi informada.
+
+**Não publicar o preparo antigo `2a904de` para Gmail.** Usar o [preparo local atualizado](../banco-p3-20261123/preparar_p3_m13.ps1), fixado em `5c8376c`. Ele prepara configuração/bundle/consulta sem executar operação remota. Os invólucros de 18/11 permanecem como histórico do código antigo; usar o roteiro exclusivo da 0046 da rodada 077 com o novo pacote.
 
 O manifesto agora permite `ANYONE_ANONYMOUS` no envio, executando pela conta institucional. A autorização permanece no bilhete conferido pelo Worker. A disponibilidade dessa implantação, CORS, redirecionamento e token da execução são provas de homologação ainda pendentes, não resultados locais.
 
@@ -73,4 +75,5 @@ A implantação proposta é "Executar como: eu" e "Quem tem acesso: Qualquer pes
 [Parecer independente do mandato 13](../banco-p3-20261123/REAUDITORIA_MANDATO_13.md) · [Roteiro completo H/E](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md)
 
 Referências de manifesto, Web Apps, ContentService e getIdentityToken reconferidas em 23/11/2026; ver o parecer. A documentação não substitui a prova real de política, token e CORS.
+
 

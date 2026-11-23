@@ -293,3 +293,13 @@ As 13 migrations do D1 remoto permanecem iguais às de `2a904de`; a 0046 também
 
 D-040, D-042, D-045, D-046, D-047 e D-048 preservadas. A aprovação das sessões de 8/12 h não aprova automaticamente último uso 5 min, bilhete 10 min ou transferência 120 s. P3 integral segue sem aceite, antes do P4. [Rodada 076](rodadas/2026-11-23-076-banco-p3-reauditoria-mandato-13.md) · [Parecer](../docs/auditorias/banco-p3-20261123/REAUDITORIA_MANDATO_13.md)
 
+
+
+## Registro operacional — Preparo 5c8376c confirmado e roteiro 0046 pronto (23/11/2026)
+
+**Sem nova decisão institucional ou de arquitetura.** O responsável confirmou o preparo local da revisão aprovada do mandato 13: `preparo_p3: OK`, Wrangler 4.162.0, bundle OK, consulta pronta e zero operações remotas. O resumo recebido foi registrado com a raiz da pasta privada substituída por `<LOCALAPPDATA>`.
+
+O auditor preparou os invólucros da aplicação exclusiva da 0046, conforme D-040, e validou 26 controles de aplicação, 17 de preflight e um ensaio Wrangler real exclusivamente local 13 → 14 → 14. O último histórico remoto informado permanece em 13; aplicar 0046 e enviar o resumo é a próxima ação do responsável. Nenhum banco remoto, Worker ou Google foi operado pelo auditor. Código e migrations do PR #22 intactos.
+
+A política de sessões e os parâmetros ainda propostos não mudaram. P3 integral continua sem aceite até a homologação real. [Rodada 077](rodadas/2026-11-23-077-banco-p3-preparo-confirmado-0046-preparada.md) · [Roteiro](../docs/auditorias/banco-p3-20261123/APLICAR_0046.md)
+

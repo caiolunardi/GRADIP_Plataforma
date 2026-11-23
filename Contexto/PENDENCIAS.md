@@ -1,5 +1,14 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — Preparo atualizado executado; roteiro remoto da 0046 pronto (23/11/2026)
+
+- [x] Responsável confirmou novo preparo local `5c8376c` em `preparo-14333259e87147cb933988c1d72c9f2c`: empacotamento OK, consulta pronta, zero operações remotas. [Rodada 077](rodadas/2026-11-23-077-banco-p3-preparo-confirmado-0046-preparada.md).
+- [x] Preparados os invólucros da 0046: 26/26 controles de aplicação e 17/17 do preflight.
+- [x] Wrangler 4.162.0 exclusivamente local: 13 → 14 → 14, pasta 77/77, catálogo 5/5, FK zero, duas pessoas fictícias preservadas.
+- [ ] Responsável executar [aplicação exclusiva da 0046](../docs/auditorias/banco-p3-20261123/APLICAR_0046.md) na homologação e enviar resumo; 13 é o último histórico remoto informado.
+- [ ] Concluir OAuth/Apps Script, configuração/segredos/admissão inicial, publicação isolada e H/E, especialmente H-51 a H-56; aceite integral do P3 ainda pendente.
+- [ ] Resolver parâmetros separados ainda propostos: último uso 5 min, bilhete 10 min e transferência 120 s.
+
 ## Banco — Mandato 13 reauditado; homologação do P3 em continuidade (23/11/2026)
 
 - [x] Reauditoria do PR #22 em `5c8376c` (código `d60b798`): aprovada tecnicamente no local. [Rodada 076](rodadas/2026-11-23-076-banco-p3-reauditoria-mandato-13.md).
@@ -7,9 +16,9 @@
 - [x] Seis provas adicionais: 6/6. Migrations 77/77; catálogos 5/5; as 13 migrations remotas e a 0046 preservadas.
 - [x] Encerrados B-01, N-01 e N-03 do mandato 12 no escopo local; resposta a N-02 aceita como limitação documentada.
 - [x] Preparado [novo invólucro local](../docs/auditorias/banco-p3-20261123/preparar_p3_m13.ps1), fixado em `5c8376c`; núcleo Node e empacotamento verificados com prova fictícia, sem operação remota. Não se declara execução PowerShell 5.1 no Linux.
-- [ ] Responsável refazer o preparo nessa revisão; pacote `2a904de` não deve ser publicado para Gmail.
+- [x] Responsável refez o preparo em `5c8376c`, confirmado na rodada 077; pacote `2a904de` não deve ser publicado para Gmail.
 - [ ] Concluir Branding/cliente Web Externo de login, Apps Script e recursos institucionais, diagnóstico da audiência do adaptador e configuração privada.
-- [ ] Preparar roteiro próprio e aplicar somente 0046 no D1 de homologação; não reutilizar os invólucros antigos fixados no código anterior.
+- [x] Preparado roteiro próprio para 0046, com 43 controles e ensaio Wrangler local (rodada 077). A execução remota pelo responsável segue pendente no item acima.
 - [ ] Configurar segredos/admissão inicial e publicar Worker isolado pelo responsável (D-040).
 - [ ] Homologar H/E com Google real, especialmente H-51 a H-56; `ENVIO_DIRETO` ausente fora do ensaio. CORS, política Workspace, token e cotas continuam sem prova real.
 - [ ] Decidir os parâmetros separados ainda propostos (último uso 5 min, bilhete 10 min, transferência 120 s) e concluir o aceite integral do P3.
@@ -481,4 +490,5 @@
 - [x] Abrir o grupo da página atual automaticamente; preservar modo Abas e Portal do Aluno.
 - [ ] Testar Vite build e navegador Chrome/Brave (desktop/celular, temas, teclado e troca de seções).
 - [ ] Publicar manualmente somente Worker servidores após revisão.
+
 
