@@ -1,13 +1,13 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — HTTP concluido; admissao inicial preparada (23/11/2026)
+## Banco — Admissao concluida; login real pendente (23/11/2026)
 
-- [x] Worker publicado e cinco nomes de segredo conferidos (rodada 082).
-- [x] Diagnostico do responsavel recebido: 3/3 HTTP, sem redeploy; causa inicial nao comprovada (rodada 083).
-- [x] Preparado roteiro de admissao inicial usando o gerador original, com backup/bookmark, conferencia e retomada sem duplicar.
-- [ ] Responsavel executar [admissao inicial](../docs/auditorias/banco-p3-20261123/ADMISSAO_INICIAL.md) e enviar JSON resumido.
-- [ ] Testar login Google real; cadastrar cliente do adaptador; executar integracao e H/E, incluindo H-51 a H-56.
-- [ ] Decidir parametros separados ainda propostos e concluir aceite integral do P3 antes do P4.
+- [x] Worker/cinco segredos publicados e HTTP 3/3 aprovado (rodadas 082/083).
+- [x] Responsavel aplicou admissao inicial: tres perfis, trilha, catalogo 5/5, 14 migrations, FK zero e SQL privado removido (rodada 084).
+- [x] Preparado [ensaio temporario do login](../docs/auditorias/banco-p3-20261123/LOGIN_REAL.md): 12/12 controles DOM/GSI/HTTP simulados; sem prova de navegador real neste ambiente.
+- [ ] Responsavel executar ensaio com Google real e enviar JSON; conferir login, vinculo MANUAL e cookie pelo encerramento da sessao.
+- [ ] Cadastrar cliente do adaptador pela API, ensaiar ciclo institucional e H/E, incluindo H-51 a H-56.
+- [ ] Resolver parametros separados ainda propostos e aceite integral do P3 antes do P4.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 

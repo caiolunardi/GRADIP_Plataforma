@@ -324,3 +324,8 @@ Não é nova decisão de arquitetura: D-047/D-048 preservadas. Próximo passo é
 ## Registro operacional — HTTP aprovado e admissao inicial preparada (23/11/2026)
 
 Nao e nova decisao de arquitetura. Na retomada, o responsavel enviou o diagnostico HTTP OK 3/3 e autorizou prosseguir com o proximo passo. Encerrada a pendencia HTTP da rodada 082; causa original nao comprovada. Preparado roteiro da admissao inicial pelo gerador de 5c8376c, com backup/bookmark, verificacoes, auditoria e retomada. A aplicacao continua a cargo do responsavel (D-040) e ainda nao foi executada. Login real, adaptador e H/E pendentes; P3 integral sem aceite. Nenhuma autorizacao inferida para merge, producao ou rotacao de chave. [Rodada 083](rodadas/2026-11-23-083-banco-p3-http-ok-admissao-preparada.md).
+
+
+## Registro operacional — Admissao inicial aplicada e login preparado (23/11/2026)
+
+Responsavel executou 7966b2f: admissao OK/APLICADA, tres perfis ace/int/pes, auditoria registrada, catalogo 5/5, 14 migrations e FK zero. Nao e nova decisao de arquitetura/permissao. Preparado ensaio temporario de login no DOM do portal autorizado, sem deploy e sem transportar o token ao chat/arquivo. Login real/cookie, cliente/ciclo do adaptador e H/E continuam pendentes para aceite integral do P3. [Rodada 084](rodadas/2026-11-23-084-banco-p3-admissao-ok-login-preparado.md).

@@ -1,12 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — HTTP 3/3 aprovado; admissao inicial preparada (23/11/2026)
+## Banco — Admissao inicial aplicada; primeiro login real preparado (23/11/2026)
 
-O responsavel enviou o diagnostico: duas origens com OPTIONS 204/CORS correto e credencial ficticia com 401 TOKEN_MALFORMADO. **3/3, sem redeploy.** A causa da divergencia inicial nao foi comprovada. A pendencia HTTP da rodada 082 esta encerrada pelo resultado recebido; nao houve nova verificacao remota pelo auditor.
+Responsavel executou 7966b2f: **admissao OK/APLICADA**, tres perfis ace/int/pes, auditoria registrada, catalogo 5/5, 14 migrations, FK zero, SQL privado removido; backup/bookmark pelo fluxo do console. Sem deploy nessa operacao. Nenhum nome, Gmail, UUID de pessoa ou caminho privado copiado ao Git. HTTP 3/3 da rodada 083 continua confirmado.
 
-Preparado [comando de admissao inicial](../docs/auditorias/banco-p3-20261123/ADMISSAO_INICIAL.md), com gerador original de 5c8376c, 63 fontes fixadas, alvo/catalogo/FK, backup/bookmark, trilha e retomada sem duplicar. **Ainda nao executado no D1 remoto.** Proximo: responsavel executar no PowerShell, com seu Gmail/nome digitados localmente, e enviar o JSON. Depois login Google real e integracao do adaptador/H/E.
+Preparado [ensaio temporario do login no navegador](../docs/auditorias/banco-p3-20261123/LOGIN_REAL.md), sem publicar frontend, com ID publico ja salvo e token restrito ao callback/Worker. Testa login MANUAL/EQUIPE e encerramento autenticado da sessao; mostra JSON sem token/email/cookie. **12/12 controles DOM/GSI/HTTP simulados; tentativa de Chromium real bloqueada antes de abrir.** Nenhuma prova Google remota pelo auditor.
 
-Worker publicado com cinco segredos; D1 com 14 migrations. Admissao, login e P3 integral ainda pendentes. [Rodada 083](rodadas/2026-11-23-083-banco-p3-http-ok-admissao-preparada.md).
+**Proximo:** responsavel executar preparo, abrir painel no portal, usar o mesmo Gmail admitido e enviar JSON. Login real, cookie/CORS no navegador, cliente/ciclo do adaptador e H/E ainda pendentes; P3 integral sem aceite. [Rodada 084](rodadas/2026-11-23-084-banco-p3-admissao-ok-login-preparado.md).
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
