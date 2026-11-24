@@ -1,17 +1,17 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — proximo bloco H-07/H-08/H-09 preparado (24/11/2026)
+## Banco — comando unico para fechar lacunas HTTP (24/11/2026)
 
-- [x] H04d/H20/H21 encerrados; preservar provas109 e nao executar retomada antiga.
-- [x] Preparar assinatura alterada, tres recusas H08 e cookie EQUIPE no ALUNO em uma rodada;10/10 controles locais com verificador/API originais e RSA real.
-- [ ] Responsavel executar [roteiro](../docs/auditorias/banco-p3-20261123/AUTENTICACAO_AGRUPADA.md): um Gmail de teste, duas guias no MESMO perfil Chrome, sem administrador.
-- [ ] Checkpoint H07 antes do login valido; depois H09 e saida. Enviar JSON EQUIPE, JSON ALUNO e fecho D1/H08.
-- [ ] Concluir H07/H08/H09 somente com os codigos HTTP reais e as conferencias, sem aprovar apenas por preparo local.
-- [ ] H04b/H04c: lacunas documentais ainda em aberto; aproveitar registros existentes antes de repetir admissao/login.
-- [ ] Demais L2 e L3–L7; H43 aguarda rotina diaria, somente leitura posterior sem repetir carga/Apps Script/Drive.
-- [ ] P3-OBS-01, parametros e aceite integral P3 antes de P4.
+- [x] H07 e H08 encerrados: assinatura alterada401,checkpoint inalterado e tres recusas403 corretas. Preservar retornos originais parciais.
+- [x] Reconhecer excesso de trocas do roteiro110; substituir por [um comando PowerShell](../docs/auditorias/banco-p3-20261123/HTTP_UNICO_SIMPLIFICADO.md), sem navegador/Console/novo Google.
+- [x] Sessao sintetica auditada,backup/marcador,guardas de alvo/pessoa/perfis,HTTP/fecho/limpeza automaticos;15/15 controles locais.
+- [ ] Responsavel executar e enviar apenas teste_http_unico_p3. H09 PENDENTE; H10 PARCIAL ate codigoHTTP,Set-Cookie,recusa do cookie antigo e evento reais.
+- [ ] Nao repetir H07/H08 ou contar sessao sintetica como novo login OAuth/transporte navegador.
+- [ ] H04b/H04c: lacunas documentais restantes; aproveitar registros existentes.
+- [ ] Demais L2/L3–L7 e H43: rotina diaria e apenas leitura posterior, sem repetir carga/envio/Apps Script/Drive.
+- [ ] P3-OBS-01,parametros e aceite integral P3 antes de P4.
 
-11 H encerrados,5 parciais,38 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. [Rodada110](rodadas/2026-11-24-110-banco-p3-h07-h08-h09-agrupados-preparados.md).
+13 H encerrados,5 parciais,36 pendentes. [Rodada111](rodadas/2026-11-24-111-banco-p3-h07-h08-encerrados-http-unico-preparado.md).
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 

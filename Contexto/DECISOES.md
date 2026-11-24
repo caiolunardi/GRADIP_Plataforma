@@ -368,7 +368,7 @@ Responsavel enviou webapp_desligado_p3 OK: HTTP 200, JSON ENVIO_DESLIGADO, sem c
 
 ## Registro operacional — Rodada 092 (23/11/2026)
 
-Outro Gmail proprio de teste informado pelo responsavel, com endereco omitido do Git. Preparada admissao pela receita original H-51: pessoa ficticia + ACE.ADMISSAO.CONCEDER via administrador, sem atribuicoes administrativas ao teste. Validacao local 14/14 e API original/SQLite real com Google simulado. Admissao real pendente. Manter ENVIO_DIRETO ausente ate o ensaio positivo; usar perfil com somente o Gmail de teste, sem acesso institucional. Nao altera decisoes arquiteturais nem comprova H-51 positivo. [Rodada 092](rodadas/2026-11-23-092-banco-p3-admissao-gmail-envio-preparada.md).
+Outro Gmail proprio de teste informado pelo responsavel, com endereco omitido do Git. Preparada admissao pela receita original H-51: pessoa ficticia + ACE.ADMISSAO.CONCEDER via administrador, sem atribuicoes administrativas ao teste. Validacao local 15/15 e API original/SQLite real com Google simulado. Admissao real pendente. Manter ENVIO_DIRETO ausente ate o ensaio positivo; usar perfil com somente o Gmail de teste, sem acesso institucional. Nao altera decisoes arquiteturais nem comprova H-51 positivo. [Rodada 092](rodadas/2026-11-23-092-banco-p3-admissao-gmail-envio-preparada.md).
 
 
 ## Registro operacional — Rodada 093 (23/11/2026)
@@ -459,3 +459,8 @@ H04d/H20/H21 encerrados pelo diagnostico real e provas ja existentes. Sequencia 
 ## Registro operacional — rodada110 (24/11/2026)
 
 Responsavel autorizou agrupar H07/H08/H09. Um Gmail de teste em duas guias do MESMO perfil Chrome, sem perfis/admin. H08 no Node para ler403 sem interferencia do CORS; H07 token real alterado em um byte, checkpoint D1 antes do login valido, token original apenas em memoria; H09 cookie EQUIPE no ALUNO sem extrai-lo. Fecho combina dois JSONs do navegador e D1/H08.10/10 controles locais, RSA real/verificador/API originais/SQLite isolado; remotos pelo responsavel conforme D040. Criterios/produto/aceite inalterados. [Rodada110](rodadas/2026-11-24-110-banco-p3-h07-h08-h09-agrupados-preparados.md).
+
+
+## Registro operacional — rodada111 (24/11/2026)
+
+Responsavel pediu testes em comando unico, evitando PowerShell/contas/Console alternados. H07/H08 encerrados pelas provas reais existentes. Preparado H09/H10 em protocolo HTTP remoto com sessao sintetica curta/auditada,backup/marcador e limpeza, sem mudar produto/perfis/admissao. Provas anteriores Google/browser reutilizadas; sessao sintetica nao e novo OAuth ou nova prova de SameSite/HttpOnly. Guardas originais e criterios de H09/replay H10 preservados; remoto ainda pelo responsavel(D040).15/15 controles locais,nenhuma operacao remota do auditor. [Rodada111](rodadas/2026-11-24-111-banco-p3-h07-h08-encerrados-http-unico-preparado.md).

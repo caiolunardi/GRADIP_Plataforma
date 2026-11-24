@@ -1,16 +1,20 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 110. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 111. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
-## Proximo bloco: H-07/H-08/H-09
+## Proximo: um comando para H09/H10
+
+H07/H08 encerrados com provas existentes. [Roteiro simplificado](HTTP_UNICO_SIMPLIFICADO.md): sessao sintetica auditada, guardas HTTP remotas e replay do cookie apos saida; backup/marcador e limpeza automaticos. Sem Console/navegador/novo Google.15/15 controles locais. H09 permanece PENDENTE e H10 PARCIAL ate o resultado real. Provas browser/Google anteriores reutilizadas; nao alegar novo OAuth/SameSite.
+
+### Historico: preparo manual110 (substituido)
 
 [Roteiro agrupado](AUTENTICACAO_AGRUPADA.md): um Gmail de teste, duas guias no MESMO perfil Chrome. H08 automatico no Node; H07 assinatura alterada e checkpoint D1 antes do login valido; H09 cookie EQUIPE recusado no ALUNO. Saida no fim e tres JSONs para fecho.10/10 controles locais com API/verificador originais, RSA real e SQLite isolado. As tres linhas continuam PENDENTES; nenhuma alteracao de contagem ou criterio.
 
 ## Contagem e leitura correta
 
-- **54 cenarios funcionais H**: 11 encerrados (um com errata documental nao bloqueante), 5 parciais e 38 pendentes.
+- **54 cenarios funcionais H**: 13 encerrados (um com errata documental nao bloqueante), 5 parciais e 36 pendentes.
 - **7 ensaios E**: 1 encerrado, 5 pendentes e E-6 condicional nao acionado. Os seis nao condicionais precisam de conclusao ou tratamento explicito de pendencia no aceite.
 - **7 lotes de execucao**, nao sete comandos nem sete conversas garantidas. Alguns lotes precisam de varias contas, medicao e espera real.
 - A suite original local **178/178** ja passou; esses testes usam Google simulado e nao substituem o roteiro remoto.
@@ -83,8 +87,8 @@ Legenda: ENCERRADO/ENCERRADO_COM_ERRATA = provas completas registradas; AGUARDA_
 | H-04h | L3 | PENDENTE | conta Workspace de domínio fora de `DOMINIOS_PERMITIDOS` | 401 `DOMINIO_NAO_PERMITIDO` e uma linha em `ace_entradas_recusadas` com o `hd` (se não houver conta assim, anotar como pendente) |
 | H-05 | L2 | PENDENTE | token emitido para outro cliente (um segundo cliente OAuth de teste no G-1) | 401 `CLIENTE_INCORRETO`, linha em `ace_entradas_recusadas`, sem conta nem sessão |
 | H-06 | L2 | PENDENTE | token vencido (guardado da página por mais de 1 h) | 401 `TOKEN_EXPIRADO` |
-| H-07 | L2 | PENDENTE | token alterado à mão (um byte da assinatura) | 401 `ASSINATURA_INVALIDA`; nada no banco |
-| H-08 | L2 | PENDENTE | requisição de outra origem, sem `X-Gradip-Requisicao` ou com `text/plain` | 403 `ORIGEM_NAO_PERMITIDA`, `CABECALHO_AUSENTE`, `TIPO_DE_CONTEUDO` |
+| H-07 | L2 | ENCERRADO | token alterado à mão (um byte da assinatura) | [Fecho com provas reais existentes](FECHO_H07_H08.json). |
+| H-08 | L2 | ENCERRADO | requisição de outra origem, sem `X-Gradip-Requisicao` ou com `text/plain` | [Fecho com provas reais existentes](FECHO_H07_H08.json). |
 | H-09 | L2 | PENDENTE | cookie da equipe apresentado no portal do aluno | 403 `PORTAL_DIVERGENTE` |
 | H-10 | L2 | PARCIAL | saída | [LOGIN_REAL_RESPONSAVEL_OK.json](LOGIN_REAL_RESPONSAVEL_OK.json), [FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json](FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json), [RECUSAS_GMAIL_RESPONSAVEL_OK.json](RECUSAS_GMAIL_RESPONSAVEL_OK.json); Logout 200, cookie funcional e zero sessoes vigentes provados. Falta a recusa explicita de reapresentacao do cookie antigo com evento. |
 | H-11 | L2 | PENDENTE | sessão expirada: `SESSAO_EQUIPE_MINUTOS` = 5 só para o ensaio | depois de 5 min, NEGADO `SESSAO_INVALIDA`; a rotina de 5 em 5 min encerra com EXPIRACAO; voltar a 480 depois |

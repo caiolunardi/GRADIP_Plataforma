@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — H-07/H-08/H-09 agrupados preparados (24/11/2026)
+## Banco — H07/H08 encerrados; comando unico para H09/H10 (24/11/2026)
 
-Responsavel autorizou os tres criterios. Preparado bloco com um Gmail de teste, sem perfis, em duas guias do MESMO perfil Chrome. H-08 automatico no Node: origem, cabecalho e tipo de conteudo invalidos, sem credenciais; exigir tres respostas403 com motivos explicitos. H-07 no navegador EQUIPE: token Google real com um byte da assinatura alterado,401 ASSINATURA_INVALIDA; checkpoint D1 antes do login valido verifica registros de acesso inalterados. Token original so em memoria; comando de continuacao exige fase/lote e checkpoint posterior a prova.
+Responsavel apresentou assinatura alterada401/ASSINATURA_INVALIDA, checkpoint H07 sem mudancas e H08 com tres recusas403 corretas. **H07 e H08 ENCERRADOS** por provas reais existentes. Fecho geral110 DIVERGENTE e painel EM_ANDAMENTO preservados: esperavam login valido e H09, ainda nao executados. Ponte nao encontrada indica ausencia do painel em memoria, sem concluir recarga/troca de guia. [Provas](../docs/auditorias/banco-p3-20261123/PROVAS_H07_H08_RESPONSAVEL.json) e [fecho](../docs/auditorias/banco-p3-20261123/FECHO_H07_H08.json).
 
-Depois: login EQUIPE200 e cookie funcional202; copiar probe fixo ao ALUNO em outra guia do mesmo perfil, esperar403 PORTAL_DIVERGENTE e voltar a EQUIPE para saida200. Fecho D1 de um login/saida na mesma sessao, sem nova identidade/perfil e zero sessoes ativas. ENVIO_DIRETO ausente, sem Apps Script, administrador ou arquivos. Wrapper usa preparo RAIZ e nao seleciona a tentativa antiga de permissoes.
+Responsavel pediu simplificar. Preparado **um comando PowerShell/Node, sem Console ou navegador**, que reaproveita H07/H08; valida provas/fontes/conta/D1/pessoa ficticia sem perfis; salva backup/marcador; encerra sessoes antigas so dessa pessoa com auditoria; cria uma sessao sintetica EQUIPE de5 minutos e testa controle202,ALUNO403 PORTAL_DIVERGENTE,saida200/Set-Cookie apagado e cookie antigo403 SESSAO_INVALIDA com evento. Fecho D1 e limpeza automaticos, segredo bruto somente em memoria. Reexecucao de sucesso reconfere sem nova sessao ou HTTP.
 
-10/10 controles locais integrados com API/verificador originais, RSA2048 real e SQLite isolado com14 migrations; JWKS/Google/DOM/HTTP/Wrangler simulados. Recusas H07/H08 com zero chamadas D1 no local. Fontes, conta institucional, nome/UUID, catalogo/FK e base/checkpoint guardados. [Roteiro](../docs/auditorias/banco-p3-20261123/AUTENTICACAO_AGRUPADA.md) e [rodada110](rodadas/2026-11-24-110-banco-p3-h07-h08-h09-agrupados-preparados.md).
+Escopo explicito: guardas de protocolo HTTP remoto, sessao sintetica auditada como MANUTENCAO. Login Google/transporte browser anteriores reutilizados; nao alegar novo OAuth/SameSite/HttpOnly no navegador. Nenhum perfil/identidade novo.15/15 controles locais com API original e SQLite isolado, Wrangler/HTTPS simulados. [Roteiro](../docs/auditorias/banco-p3-20261123/HTTP_UNICO_SIMPLIFICADO.md), [rodada111](rodadas/2026-11-24-111-banco-p3-h07-h08-encerrados-http-unico-preparado.md).
 
-**Proximo:** responsavel executar e enviar JSON EQUIPE, JSON ALUNO e fecho PowerShell. H07/H08/H09 ainda PENDENTES ate provas reais. Nao confundir D1 OK com fechamento HTTP: combinar os tres resultados. Nenhuma operacao remota, alteracao de produto/migrations, merge ou deploy pelo auditor.
+**Proximo:** responsavel executar apenas o comando unico e enviar um JSON final. H09 ainda PENDENTE e H10 PARCIAL ate o resultado. Roteiro manual110 substituido para este caso; nao pedir repeticao H07/H08 ou novos logins/paineis. ENVIO_DIRETO ausente, H43 aguarda cron independente.
 
-H04d/H20/H21 encerrados pela cronologia109; sequencia inicial correta, sem repetir a tentativa antiga. H43 aguarda rotina diaria em paralelo; apenas leitura posterior. Matriz inalterada: **11 H encerrados (um com errata), 5 parciais, 38 pendentes**; E4 encerrado, cinco E pendentes, E6 condicional. P3 integral/P4 pendentes.
+Matriz: **13 H encerrados (um com errata),5 parciais,36 pendentes**. E4 encerrado,cinco E pendentes,E6 condicional. P3 integral/P4 pendentes. Sem operacao remota do auditor, alteracao de produto/migrations,merge/deploy.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

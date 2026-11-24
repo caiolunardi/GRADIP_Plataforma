@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "110",
+  "rodada": "111",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -16,9 +16,9 @@
     "ensaios_e": 7,
     "lotes": 7,
     "funcionais": {
-      "PENDENTE": 38,
+      "PENDENTE": 36,
       "PARCIAL": 5,
-      "ENCERRADO": 10,
+      "ENCERRADO": 12,
       "ENCERRADO_COM_ERRATA": 1
     },
     "operacionais": {
@@ -282,18 +282,26 @@
       "cenario": "token alterado à mão (um byte da assinatura)",
       "esperado": "401 `ASSINATURA_INVALIDA`; nada no banco",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "401 `ASSINATURA_INVALIDA`; nada no banco"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "FECHO_H07_H08.json",
+        "PROVAS_H07_H08_RESPONSAVEL.json"
+      ],
+      "falta": null,
+      "observacao": "Provas HTTP reais e checkpoint apresentados pelo responsavel; fecho geral parcial nao anula estes criterios."
     },
     {
       "id": "H-08",
       "cenario": "requisição de outra origem, sem `X-Gradip-Requisicao` ou com `text/plain`",
       "esperado": "403 `ORIGEM_NAO_PERMITIDA`, `CABECALHO_AUSENTE`, `TIPO_DE_CONTEUDO`",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "403 `ORIGEM_NAO_PERMITIDA`, `CABECALHO_AUSENTE`, `TIPO_DE_CONTEUDO`"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "FECHO_H07_H08.json",
+        "PROVAS_H07_H08_RESPONSAVEL.json"
+      ],
+      "falta": null,
+      "observacao": "Provas HTTP reais e checkpoint apresentados pelo responsavel; fecho geral parcial nao anula estes criterios."
     },
     {
       "id": "H-09",
@@ -877,7 +885,7 @@
         "H-08",
         "H-09"
       ],
-      "estado": "PREPARADO_AGUARDANDO_EXECUCAO_REMOTA",
+      "estado": "H07_H08_ENCERRADOS_H09_MANUAL_SUBSTITUIDO",
       "arquivo": "AUTENTICACAO_AGRUPADA.md",
       "conta": "GMAIL_TESTE_SEM_PERFIS",
       "perfil_chrome": "MESMO_PERFIL_DUAS_GUIAS_EQUIPE_E_ALUNO",
@@ -887,7 +895,24 @@
       "token": "SOMENTE_MEMORIA_DESCARTADO_APOS_LOGIN_OU_ABORTO",
       "ENVIO_DIRETO": "AUSENTE",
       "validacao_local": "10/10_API_VERIFICADOR_ORIGINAIS_RSA2048_REAL_SQLITE_ISOLADO",
-      "operacoes_remotas_auditor": 0
+      "operacoes_remotas_auditor": 0,
+      "execucao_real": "H07_401_CHECKPOINT_OK_H08_TRES_403; LOGIN_VALIDO_H09_NAO_EXECUTADOS",
+      "arquivo_prova": "FECHO_H07_H08.json"
+    },
+    {
+      "lote": "L2",
+      "casos": [
+        "H-09",
+        "H-10"
+      ],
+      "estado": "PREPARADO_COMANDO_UNICO_AGUARDA_EXECUCAO_REMOTA",
+      "arquivo": "HTTP_UNICO_SIMPLIFICADO.md",
+      "sessao": "SINTETICA_AUDITADA_5MIN_SEM_PERFIS_PESSOA_FICTICIA",
+      "transporte": "HTTP_NODE_REMOTO",
+      "novo_login_google": false,
+      "provas_anteriores": "H07_H08_GOOGLE_BROWSER_REUTILIZADOS",
+      "efeitos": "BACKUP_MARCADOR_SESSAO_TEMPORARIA_AUDITORIA_HTTP_SAIDA_LIMPEZA",
+      "validacao_local": "15/15_API_ORIGINAL_SQLITE_ISOLADO_WRANGLER_HTTPS_SIMULADOS"
     }
   ],
   "fecho_prazo": {

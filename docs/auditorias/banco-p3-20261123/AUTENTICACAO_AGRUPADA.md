@@ -1,5 +1,8 @@
 # H-07, H-08 e H-09 — uma rodada, um Gmail de teste
 
+> Rodada111: este roteiro manual foi substituido, a pedido do responsavel, pelo [comando unico](HTTP_UNICO_SIMPLIFICADO.md). H07/H08 encerrados com as provas ja obtidas. Nao repetir as trocas de Console, paineis e contas abaixo; preservadas apenas como historico.
+
+
 Produto original fixado em `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`. Preparado na rodada110; criterios continuam pendentes ate os tres resultados reais. D-040: responsavel executa Cloudflare/Google. O auditor prepara e testa somente localmente. Nenhuma alteracao do produto, migrations, permissoes ou deploy.
 
 ## Conta e sequencia
