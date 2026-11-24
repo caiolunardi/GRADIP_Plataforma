@@ -1,17 +1,17 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — retomada de permissoes preparada; H-43 em paralelo (24/11/2026)
+## Banco — diagnostico de permissoes antes de repetir (24/11/2026)
 
-- [x] Teste inicial: login e recusas sem perfil corretos; administrador concedeu/revogou/saiu OK.
-- [x] Registrar leitura_com_perfil403 interrompida, sem aprovar H-04d/H-20/H-21 integralmente.
-- [x] Corrigir mensagem generica, numerar etapas globalmente e exigir confirmacao antes de revogar; modo -Retomar preserva provas anteriores. 10/10 controles locais.
-- [ ] Responsavel executar -Retomar: D1 precisa confirmar estado limpo e leitura recusada fora da janela anterior, antes de liberar nova tentativa.
-- [ ] Depois do preflight OK: recarregar portais, dois perfis Chrome, seguir concessao → leitura/escrita → confirmacao/revogacao → novo login; enviar dois JSONs finais e fecho D1. [Roteiro](../docs/auditorias/banco-p3-20261123/PERMISSOES_AGRUPADAS.md).
-- [ ] H-43: aguardar rotina diaria e conferir apenas D1; nao repetir carga, Apps Script ou Drive.
-- [ ] Demais L2, L3 Workspace/escopo, L4 fila/Google/H31 outros6tipos, L5 auditoria, L6 recuperacao autorizada e L7 tempo/cotas/custos.
-- [ ] P3-OBS-01, parametros e aceite integral P3 antes de P4.
+- [x] Registrar estado inicial limpo apos sessao ativa e bloqueio posterior por ordem nao confirmada(1 concessao/1 revogacao/0 leitura_negada/0 fora_janela).
+- [x] Reproduzir localmente consulta antiga com dois zeros quando recusa repetida usa chave alternativa; causa remota ainda aberta.
+- [x] Preparar --diagnosticar somente leitura, sem dados pessoais/identificadores;12/12 controles locais.
+- [ ] Responsavel executar [diagnostico do plano/base da RAIZ](../docs/auditorias/banco-p3-20261123/DIAGNOSTICO_PERMISSOES.md) e enviar JSON; nao repetir navegador ou criar plano.
+- [ ] Correlacionar leitura403 fotografada com eventos originais/referenciados, sessoes e ordem real; so entao decidir aproveitamento/continuidade.
+- [ ] Fecho H04d/H20/H21 com provas completas; demais L2 e L3-L7.
+- [ ] H43: rotina diaria e apenas leitura posterior; nao repetir carga/Apps Script/Drive.
+- [ ] P3-OBS-01,parametros e aceite integral P3 antes de P4.
 
-8 H encerrados, 5 parciais, 41 pendentes; E-4 encerrado, cinco E pendentes, E-6 condicional. [Rodada107](rodadas/2026-11-24-107-banco-p3-permissoes-retomada-por-ordem-preparada.md).
+8 H encerrados,5 parciais,41 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. [Rodada108](rodadas/2026-11-24-108-banco-p3-permissoes-diagnostico-eventos-preparado.md).
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 

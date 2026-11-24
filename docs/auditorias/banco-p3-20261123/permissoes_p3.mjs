@@ -55,3 +55,22 @@ export function consultaOrdemAnterior(p){validarPlano(p);
  const l=evento(p,'com_leitura'),g=evento(p,'conceder'),r=evento(p,'revogar');
  return `SELECT ${count(g+" AND resultado='SUCESSO'",'concessoes')}, ${count(r+" AND resultado='SUCESSO'",'revogacoes')}, ${count(l+" AND resultado='NEGADO' AND motivo_codigo='PERFIL_SEM_OPERACAO'",'leitura_negada')}, ${count(l+` AND (seq<(SELECT seq FROM ${g} AND resultado='SUCESSO') OR seq>(SELECT seq FROM ${r} AND resultado='SUCESSO'))`,'leitura_fora_da_janela')}`;
 }
+
+// Diagnostico: inclui recusas que recebem outro UUID e apontam execucao_pedida.
+// Nao decide aceite nem autoriza nova tentativa. Nenhum ID/e-mail e projetado.
+export function consultaDiagnostico(p,marco){
+ validarPlano(p);if(!Number.isSafeInteger(marco)||marco<0)throw Error('MARCO_INVALIDO');
+ const etapas=EXEC.map(k=>`WHEN e.execucao_id=${q(p.exec[k])} OR json_extract(e.detalhe_json,'$.execucao_pedida')=${q(p.exec[k])} THEN '${k}'`).join(' ');
+ const original=EXEC.map(k=>q(p.exec[k])).join(',');
+ const primeira=`SELECT sessao_id FROM aud_eventos WHERE execucao_id=${q(p.exec.sem_leitura)}`;
+ return `SELECT e.seq, e.ocorrido_em, CASE ${etapas} ELSE 'NAO_MAPEADA' END etapa,
+ e.operacao_codigo, e.resultado, e.motivo_codigo,
+ CASE WHEN e.execucao_id IN (${original}) THEN 'ORIGINAL' WHEN json_extract(e.detalhe_json,'$.execucao_pedida') IN (${original}) THEN 'REFERENCIA_A_ORIGINAL' ELSE 'OUTRA_EXECUCAO' END correlacao,
+ CASE WHEN e.ator_pessoa_id=${q(p.pessoa)} THEN 'TESTE' WHEN e.ator_pessoa_id=${q(p.admin_pessoa)} THEN 'ADMINISTRADOR' ELSE 'OUTRO' END ator,
+ e.sessao_id IN (${primeira}) mesma_sessao_inicial, e.perfil_codigo,
+ s.portal, s.criada_em sessao_criada_em, s.encerrada_em sessao_encerrada_em, s.motivo_encerramento
+ FROM aud_eventos e LEFT JOIN ace_sessoes s ON s.id=e.sessao_id
+ WHERE e.seq>${marco} AND (e.ator_pessoa_id=${q(p.pessoa)} OR (e.entidade_tabela='ace_atribuicoes' AND e.entidade_id=${q(p.atribuicao)}))
+ AND e.operacao_codigo IN ('ACE.SESSAO.INICIAR','ACE.SESSAO.ENCERRAR','ACE.ATRIBUICAO.CONCEDER','ACE.ATRIBUICAO.REVOGAR','ACE.ACESSO.NEGAR','PES.PESSOA.ABRIR','PES.PESSOA.SALVAR')
+ ORDER BY e.seq LIMIT 51`;
+}

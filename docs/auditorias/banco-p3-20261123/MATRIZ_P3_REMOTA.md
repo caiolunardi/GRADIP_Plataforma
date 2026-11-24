@@ -1,6 +1,6 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 107. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 108. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
@@ -17,6 +17,10 @@ H-51 a H-56 estao encerrados. H-54 agora tem recusa real, D1 FALHA_TRANSFERENCIA
 ## L2: proxima rodada preparada
 
 H-04d/H-20/H-21 agrupados em dois perfis Chrome: sem perfil, pes.LEITOR temporario, revogacao, sessao antiga recusada e novo login negado. API original, retirada do leitor e base/fecho D1 somente leitura. [Roteiro](PERMISSOES_AGRUPADAS.md). Tentativa1: login/recusas iniciais OK e administrador concedeu/revogou/saiu; leitura_com_perfil403 interrompida. Ordem a confirmar no D1. Retomada dirigida preserva provas e exige diagnostico/estado limpo antes de repetir. 10/10 controles locais; linhas permanecem PENDENTES ate provas completas. H-43 aguarda rotina diaria em paralelo. Nenhuma mudanca nas contagens.
+
+## L2: diagnostico antes de repetir (rodada108)
+
+Retomada parou por ordem nao confirmada:1 concessao/1 revogacao/0 leitura_negada/0 fora_janela. Lookup anterior pode omitir recusa em chave alternativa apontando execucao_pedida; reproduzido apenas no local, causa remota aberta. [Diagnostico somente leitura](DIAGNOSTICO_PERMISSOES.md) para cronologia sanitizada, sem liberar nova tentativa.12/12 controles locais. Nenhuma mudanca de contagem ou criterio.
 
 ## Lotes finitos
 

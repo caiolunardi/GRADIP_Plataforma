@@ -444,3 +444,8 @@ Autorizado avancar L2 em paralelo a espera H-43. Agrupar H-04d/H-20/H-21 num uni
 ## Registro operacional — rodada107 (24/11/2026)
 
 L2 interrompido na leitura com perfil depois de administrador conceder/revogar/sair. Retomada apenas se D1 confirmar que a recusa ocorreu fora da janela da atribuicao e nao houver perfil/sessao ativa de teste. Planos anteriores preservados; novos UUIDs em subpasta privada, selecao automatica nos modos do wrapper raiz. Etapas numeradas, confirmacao antes de revogacao e retirada de emergencia preservada. 10/10 controles locais; nenhum aceite remoto ou mudanca de produto/criterios. D-040 preservada. [Rodada107](rodadas/2026-11-24-107-banco-p3-permissoes-retomada-por-ordem-preparada.md).
+
+
+## Registro operacional — rodada108 (24/11/2026)
+
+Hipotese de ordem anterior nao confirmada pelo preflight107. Ler cronologia e referencias execucao_pedida antes de repetir; limitacao do lookup original reproduzida localmente, causa remota aberta. Modo --diagnosticar exclusivamente SELECT no plano/base raiz, sem IDs/e-mails/credenciais e sem liberar tentativa. 12/12 controles locais; sem mudanca de produto/criterios/aceite. D040 preservada. [Rodada108](rodadas/2026-11-24-108-banco-p3-permissoes-diagnostico-eventos-preparado.md).

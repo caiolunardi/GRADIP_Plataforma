@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "107",
+  "rodada": "108",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -840,19 +840,20 @@
         "H-20",
         "H-21"
       ],
-      "estado": "TENTATIVA1_INTERROMPIDA_RETOMADA_DIRIGIDA_PREPARADA",
+      "estado": "DIAGNOSTICO_CRONOLOGIA_PREPARADO_NAO_REPETIR",
       "arquivo": "PERMISSOES_AGRUPADAS.md",
       "perfis_chrome": 2,
       "permissao_temporaria": "pes.LEITOR_CONCEDER_E_REVOGAR_PELA_API",
       "admissao": "PRESERVADA",
       "ENVIO_DIRETO": "AUSENTE",
       "fecho": "D1_SOMENTE_LEITURA_OITO_EVENTOS_E_SESSOES",
-      "validacao_local": "10/10_CONTROLES_API_ORIGINAL_SQLITE_ISOLADO_SIMULACOES_GOOGLE_HTTP_DOM_WRANGLER",
+      "validacao_local": "12/12_API_ORIGINAL_SQLITE_ISOLADO_GOOGLE_HTTP_DOM_WRANGLER_SIMULADOS",
       "H43": "ROTINA_DIARIA_EM_PARALELO",
       "execucao_real": "LOGIN_E_RECUSAS_INICIAIS_OK_ADMIN_CONCEDEU_REVOGOU_SAIU_LEITURA_COM_PERFIL403",
       "arquivo_tentativa": "PERMISSOES_TENTATIVA_1_PARCIAL.json",
-      "causa": "ORDEM_A_CONFIRMAR_NO_D1",
-      "retomada": "PRESERVA_PROVAS_ANTERIORES_NOVOS_IDS_EXIGE_DIAGNOSTICO_ORDEM_E_ESTADO_LIMPO"
+      "causa": "ABERTA_ORDEM_NAO_CONFIRMADA_LOOKUP_ORIGINAL_PODE_OMITIR_RECUSA_REFERENCIADA",
+      "retomada": "BLOQUEADA_AGUARDANDO_CRONOLOGIA_ORIGINAL_E_REFERENCIADA",
+      "diagnostico": "DIAGNOSTICO_PERMISSOES.md"
     }
   ],
   "fecho_prazo": {

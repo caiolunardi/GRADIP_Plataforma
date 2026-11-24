@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — permissoes: tentativa interrompida; retomada dirigida preparada (24/11/2026)
+## Banco — permissoes: ler cronologia; ordem anterior nao confirmada (24/11/2026)
 
-Teste inicial: login200 e duas recusas403/PERFIL_SEM_OPERACAO. Administrador: concessao/revogacao/saida200, painel OK. Imagem posterior do teste: leitura_com_perfil403/PERFIL_SEM_OPERACAO e painel INTERROMPIDO. Mensagem generica de rede/CORS do painel antigo e imprecisa, pois houve resposta HTTP/JSON do Worker. Ordem fora da janela do perfil e hipotese compativel com as imagens, a confirmar no D1. [Registro parcial](../docs/auditorias/banco-p3-20261123/PERMISSOES_TENTATIVA_1_PARCIAL.json).
+Retomada107 primeiro parou por sessao ativa1. Apos orientacao de saida, execucao normal passou estado inicial e parou por ORDEM_ANTERIOR_NAO_CONFIRMADA_NAO_REPETIR: concessoes1/revogacoes1/leitura_negada0/leitura_fora_da_janela0. Hipotese sobre cliques nao confirmada; preservar tentativas e nao repetir ainda.
 
-Preparado -Retomar, preservando plano/base/provas anteriores no lugar e criando nova subpasta privada com novos UUIDs; copia apenas cliente Google publico. Preflight somente leitura exige nenhum perfil/sessao ativa do teste e confirma a leitura recusada fora do intervalo entre concessao e revogacao anteriores. Se nao confirmar, para sem liberar repeticao. Modos Administrador/Conferir do wrapper raiz selecionam a tentativa nova automaticamente.
+Consulta anterior busca apenas execucao_id original. Codigo original pode registrar recusas repetidas em outra chave apontando detalhe_json.execucao_pedida. Reproduzido no local com leitura originalSUCESSO e repeticao403 apos revogacao, gerando os mesmos dois zeros na consulta antiga. Possibilidade a confirmar, nao conclusao remota.
 
-Painel com numeracao global, troca de perfil explicita apos concessao, confirmacao de leitura200/escrita403 antes da revogacao normal, retirada de emergencia preservada e erro de resposta separado de transporte. Recarregar as paginas antes de colar. 10/10 controles locais com API original e SQLite isolado; Google/DOM/HTTP/Wrangler simulados. [Roteiro](../docs/auditorias/banco-p3-20261123/PERMISSOES_AGRUPADAS.md) e [rodada107](rodadas/2026-11-24-107-banco-p3-permissoes-retomada-por-ordem-preparada.md).
+Preparado modo --diagnosticar no runner para plano/base originais da RAIZ: estado e ate50 eventos com etapas/atores rotulados, sequencia/instantes, referencia ao pedido original e estados de sessao. Sem UUIDs/e-mails/tokens/cookies; fontes/conta/D1/catalogo14/FK/hash da base verificados. Somente SELECT, sem novo plano/Google/API e sem liberar repeticao. 12/12 controles locais com API original/SQLite real; Google/DOM/HTTP/Wrangler simulados.
 
-**Proximo:** responsavel executar -Retomar e enviar preflight; seguir a numeracao e completar paineis/fecho D1. H-04d/H-20/H-21 continuam PENDENTES ate provas completas. ENVIO_DIRETO ausente, admissao preservada, nenhum novo arquivo/Apps Script.
+**Proximo:** responsavel executar apenas [diagnostico](../docs/auditorias/banco-p3-20261123/DIAGNOSTICO_PERMISSOES.md) e enviar JSON. [Rodada108](rodadas/2026-11-24-108-banco-p3-permissoes-diagnostico-eventos-preparado.md). Atribuicao anterior revogada e saida administrativa informadas OK; leitura403 registrada na imagem continua divergente ate correlacionar eventos. ENVIO_DIRETO ausente.
 
-H-42 encerrado; H-43 aguarda rotina diaria para FALHA_TRANSFERENCIA auditada e TRANSFERENCIA_NAO_CONCLUIDA da reconciliacao. Apenas leitura posterior, sem repetir carga/Apps Script/Drive. Contagem inalterada: **8 H encerrados (um com errata), 5 parciais, 41 pendentes**; E-4 encerrado, cinco E pendentes, E-6 condicional. H-31 pasta1/7. Aceite integral P3/P4 pendentes. Auditor sem operacao remota, alteracao de produto/migrations, merge ou deploy.
+H42 encerrado; H43 aguarda rotina diaria independente, apenas leitura D1 posterior. H04d/H20/H21 pendentes de fecho completo. Contagem:8 H encerrados(um com errata),5 parciais,41 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. H31 pasta1/7. P3 integral/P4 pendentes. Nenhuma operacao remota, produto/migrations/merge/deploy pelo auditor.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

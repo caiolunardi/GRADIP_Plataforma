@@ -5,13 +5,13 @@ import {pathToFileURL,fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {conferir} from './conferir_preflight.mjs';
-import {SHA,validarPlano,consultaBase,baseValida,consultasFecho,fechoValido,consultaOrdemAnterior} from './permissoes_p3.mjs';
+import {SHA,validarPlano,consultaBase,baseValida,consultasFecho,fechoValido,consultaOrdemAnterior,consultaDiagnostico} from './permissoes_p3.mjs';
 const BANCO='gradip-homologacao';
 const ler=p=>readFileSync(p,'utf8');
 const salvar=(p,v)=>writeFileSync(p,JSON.stringify(v,null,2)+'\n',{mode:0o600});
 const falhar=(motivo,diagnostico)=>{const e=Error(motivo);e.motivo=motivo;if(diagnostico)e.diagnostico=diagnostico;throw e;};
 const fontes=JSON.parse(ler(fileURLToPath(new URL('./FONTES_ADMISSAO.json',import.meta.url))));
-export async function conferirPermissoes({preparo,provaP2,ferramentas,chamar=spawnSync,informar=()=>{},inicial=false}){
+export async function conferirPermissoes({preparo,provaP2,ferramentas,chamar=spawnSync,informar=()=>{},inicial=false,diagnostico=false}){
  preparo=realpathSync(resolve(preparo));provaP2=resolve(provaP2);
  for(let p=preparo;;p=resolve(p,'..')){if(existsSync(join(p,'.git')))falhar('PREPARO_PRIVADO_DENTRO_DE_GIT');if(p===resolve(p,'..'))break;}
  const codigo=join(preparo,'codigo');
@@ -66,6 +66,13 @@ export async function conferirPermissoes({preparo,provaP2,ferramentas,chamar=spa
  const checks=mod.conferirRetrato(JSON.parse(retrato[0].retrato),fk,pastaM);
  if(checks.length!==5||checks.some(c=>!c.ok))falhar('CATALOGO_CHECKSUM_OU_FK_DIVERGENTE');
  salvar(join(saidas,'catalogo.json'),checks);
+ if(diagnostico){
+  informar('Lendo eventos e referencias de execucao, sem dados pessoais ou credenciais...');
+  const estado=consulta(consultaBase(p),'estado-diagnostico');if(estado.length!==1)falhar('ESTADO_REMOTO_INVALIDO');
+  const eventos=consulta(consultaDiagnostico(p,baseline.retrato.marco_seq),'eventos-diagnostico');
+  const resumo={diagnostico_permissoes_p3:'OK',somente_leitura:true,banco:BANCO,revisao:SHA,estado:estado[0],eventos:eventos.slice(0,50),limite_atingido:eventos.length>50,catalogo:'5/5',migrations:14,violacoes_fk:0,credenciais_lidas:false,nova_tentativa_liberada:false};
+  salvar(join(preparo,'diagnostico-permissoes-'+Date.now()+'.json'),resumo);return resumo;
+ }
  if(inicial){
   informar('Conferindo admissao, ausencia de perfis e sessoes do teste e administrador...');
   const rows=consulta(consultaBase(p),'base');if(rows.length!==1)falhar('BASE_REMOTA_INVALIDA');
@@ -89,6 +96,6 @@ export async function conferirPermissoes({preparo,provaP2,ferramentas,chamar=spa
  salvar(join(saidas,'conferencia.json'),resumo);salvar(join(preparo,'conferencia-permissoes.json'),resumo);return resumo;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- try{const [preparo,provaP2,modo]=process.argv.slice(2);if(!preparo||!provaP2||!['--inicial','--conferir'].includes(modo)||process.argv.length!==5)falhar('ARGUMENTOS_INVALIDOS');const r=await conferirPermissoes({preparo,provaP2,inicial:modo==='--inicial',informar:m=>console.log(m)});console.log(JSON.stringify(r));if((r.preflight_permissoes_p3??r.conferencia_permissoes_p3)!=='OK')process.exitCode=2;}
+ try{const [preparo,provaP2,modo]=process.argv.slice(2);if(!preparo||!provaP2||!['--inicial','--conferir','--diagnosticar'].includes(modo)||process.argv.length!==5)falhar('ARGUMENTOS_INVALIDOS');const r=await conferirPermissoes({preparo,provaP2,inicial:modo==='--inicial',diagnostico:modo==='--diagnosticar',informar:m=>console.log(m)});console.log(JSON.stringify(r));if((r.diagnostico_permissoes_p3??r.preflight_permissoes_p3??r.conferencia_permissoes_p3)!=='OK')process.exitCode=2;}
  catch(e){console.log(JSON.stringify({conferencia_permissoes_p3:'INTERROMPIDA',somente_leitura:true,motivo:e.motivo??'ARQUIVO_ALVO_OU_ESTADO_INVALIDO',...(e.diagnostico?{diagnostico:e.diagnostico}:{}),orientacao:'Preserve os paineis e o plano. Se houve concessao, revogue o leitor no painel administrador. ENVIO_DIRETO permanece ausente.'}));process.exitCode=2;}
 }
