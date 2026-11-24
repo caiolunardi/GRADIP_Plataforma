@@ -1,16 +1,18 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — H-46/E-4 encerrados; proximo H-42/H-43 agrupados (24/11/2026)
+## Banco — H-42/H-43 agrupados preparados (24/11/2026)
 
-Responsavel apresentou D1 e Drive OK apos correcao da leitura. Com navegador anterior, **H-46 e E-4 ENCERRADOS**. Cinco novos documentos NO_DRIVE, cada qual uma emissao/uso/transferencia/conclusao com hash conferido; unicidade por nome/plano, catalogo 5/5, 14 migrations e FK zero. PNG/JPEG/PDF assinaturas/bytes/hash conferidos por leitura direta Google. PDFs de 1/5/9,9 MiB aceitos e excesso 10,1 MiB recusado na guarda original e doPost, sem bilhete/documento/arquivo para excesso.
+Responsavel autorizou proximo bloco apos H-46/E-4 encerrados. [Roteiro de recuperacao/abandono](../docs/auditorias/banco-p3-20261123/RETOMADA_PROXIMO_PASSO.md) pronto: duas fixtures de documento/bilhete, uma unica criacao PNG esperada. Login/emissao/Web App ja comprovados sao reutilizados; o editor exercita Nucleo/fachada/Worker originais com perda deterministica de resposta no servidor, sem publicar modo de falha ou repetir UI.
 
-HTML com nome PDF recusado antes de uso/transferencia: D1 AGUARDANDO_TRANSFERENCIA sem tentativas/conclusoes/Drive, estado esperado para bilhete emitido mas nao usado. Nao e transferencia incompleta nem nova pendencia de prazo para H-46/E-4. Drive com seis arquivos totais (cinco novos mais PDF anterior intacto), zero arquivos dos recusados. ENVIO_DIRETO ausente; sessoes/perfis zero. [Fecho e provas](../docs/auditorias/banco-p3-20261123/FECHO_H46_E4.json).
+Preparo cria plano privado com capacidades sinteticas de dez minutos (nao bilhetes de usuarios nem OAuth). SQL/D1 recebem somente hash; carga de manutencao auditada com backup/bookmark/guardas. Editor fica salvo antes da carga; PowerShell pausa para coordenar esse passo e aplica somente apos Enter. Prazo real comeca na carga, reserva original exigida de 120 s. ENVIO_DIRETO permanece ausente.
 
-[Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md): **7 H encerrados (um com errata), 5 parciais e 42 pendentes**. E-4 encerrado, cinco E pendentes e E-6 condicional nao acionado. H-51 a H-56 encerrados; H-31 pasta apenas 1/7 tipos da fila. Tempos sao observacoes de uma execucao; nao garantia de latencia ou busca exaustiva de limite de tamanho.
+Primeira diagnosticarRetomadaP3: perda apos criacao H-42, exclusao, espera real, mesmo arquivo/sem nova criacao e ja_concluido; H-43 abre e abandona sem arquivo. Mesma funcao depois de onze minutos confirma BILHETE_VENCIDO. Ponto de parada preserva efeitos e evita repetir provas; falhas reais interrompem sem reset. Modo -Conferir le D1 em dois SELECTs e copia leitura Drive. H-43 acompanha cron diario em paralelo, sem alterar datas/parametros/disparar rotina.
 
-**Proximo:** preparar H-42/H-43 na mesma bateria, com retomada/resposta perdida e transferencia iniciada sem conclusao; recursos ficticios separados, plano privado e fecho consolidado. Manter ENVIO_DIRETO ausente ate o proximo ensaio controlado. Nao repetir formatos/tamanhos, login ou leituras ja encerrados sem motivo novo. [Rodada 103](rodadas/2026-11-24-103-banco-p3-h46-e4-encerrados-d1-drive-ok.md).
+42/42 controles locais (19 carga, 10 editor/Drive, 8 preparo, 5 leitura) e integrado API/Nucleo/rotinas originais/SQLite real com 46 adulteracoes recusadas, Google/tempo simulados. PowerShell inspecionado, nao executado no Linux. H-42/H-43 reais ainda pendentes. [Rodada 104](rodadas/2026-11-24-104-banco-p3-h42-h43-agrupados-preparados.md).
 
-Somente consolidacao documental de provas informadas. Nenhuma operacao remota, codigo/produto/migration, deploy/merge ou parametro alterado pelo auditor. P3 integral e P4 pendentes.
+**Proximo:** responsavel executar retomada_p3.ps1; colar/salvar EnsaioRetomadaP3 no editor institucional, voltar ao PowerShell/Enter para backup+carga e executar diagnosticarRetomadaP3 imediatamente. Depois do horario informado, executar mesma funcao; modo -Conferir e conferirRetomadaDriveP3 fecham D1/Drive. Enviar somente resumos JSON; plano/codigo gerados sao privados.
+
+H-46/E-4 e H-51 a H-56 continuam encerrados (H-52 com errata), H-31 pasta apenas 1/7 tipos. Matriz conserva 7 H encerrados, 5 parciais, 42 pendentes; E-4 encerrado, cinco E pendentes, E-6 condicional. P3 integral/P4 pendentes. Nenhuma operacao remota pelo auditor, mudanca de produto/migrations, merge/deploy ou parametro.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

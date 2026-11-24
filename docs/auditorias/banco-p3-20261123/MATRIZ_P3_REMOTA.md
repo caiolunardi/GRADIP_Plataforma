@@ -1,6 +1,6 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 103. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 104. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
@@ -29,6 +29,8 @@ H-51 a H-56 estao encerrados. H-54 agora tem recusa real, D1 FALHA_TRANSFERENCIA
 E-6 fica fora dos lotes obrigatorios: so e acionado se E-1 demonstrar latencia/falha que justifique comparar HMAC. Nao criar esse trabalho por padrao.
 
 ## Ordem pratica
+
+**Rodada 104 — H-42/H-43 preparados juntos:** [roteiro](RETOMADA_PROXIMO_PASSO.md), duas fixtures auditadas com backup/bookmark, perda de resposta deterministica no editor, exclusao/retomada com mesmo arquivo e abandono. ENVIO_DIRETO ausente; um PNG novo esperado, reserva 120 s e prazo dez minutos reais. Login/emissao/transporte anteriores reutilizados. 42 controles locais e integrado originais aprovados; execucao real pendente, sem alterar contagens. H-43 observa rotina diaria em paralelo.
 
 **Rodada 103 — H-46 e E-4 encerrados:** navegador, D1 e Drive concordam; cinco arquivos novos validos, HTML/excesso sem arquivo, positivo anterior preservado, ENVIO_DIRETO ausente. [Fecho](FECHO_H46_E4.json). Nao repetir formatos/tamanhos nem leituras sem motivo novo; proximo bloco H-42/H-43 juntos. Os preparos/retomadas descritos abaixo sao historicos.
 

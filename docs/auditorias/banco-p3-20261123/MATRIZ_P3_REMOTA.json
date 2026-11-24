@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "103",
+  "rodada": "104",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -524,7 +524,8 @@
       "evidencias": [
         "docs/auditorias/banco-p3-20261123/FECHO_H51_H52.json"
       ],
-      "falta": "Reapresentacao apos conclusao provada no H-52. Faltam resposta perdida, exclusao durante transferencia e retomada apos o prazo de reserva."
+      "falta": "Reapresentacao apos conclusao provada no H-52. Faltam resposta perdida, exclusao durante transferencia e retomada apos o prazo de reserva.",
+      "preparo": "docs/auditorias/banco-p3-20261123/RETOMADA_PROXIMO_PASSO.md"
     },
     {
       "id": "H-43",
@@ -533,7 +534,8 @@
       "lote": "L1",
       "status": "PENDENTE",
       "evidencias": [],
-      "falta": "`BILHETE_VENCIDO`; na rotina diária, documento FALHA_TRANSFERENCIA e divergência `TRANSFERENCIA_NAO_CONCLUIDA`"
+      "falta": "`BILHETE_VENCIDO`; na rotina diária, documento FALHA_TRANSFERENCIA e divergência `TRANSFERENCIA_NAO_CONCLUIDA`",
+      "preparo": "docs/auditorias/banco-p3-20261123/RETOMADA_PROXIMO_PASSO.md"
     },
     {
       "id": "H-44",
@@ -803,6 +805,25 @@
       "validacao_local": "63/63_CONTROLES_E_INTEGRADO_ORIGINAIS",
       "execucao_real": "7/7_NAVEGADOR_D1_DRIVE_E_ENVIO_DESLIGADO_OK",
       "consulta_composta_substituida": "SETE_SELECTS_SEPARADOS_LIMITE_D1_CINCO_TERMOS"
+    },
+    {
+      "lote": "L1",
+      "casos": [
+        "H-42",
+        "H-43"
+      ],
+      "estado": "BATERIA_AGRUPADA_PREPARADA_NAO_EXECUTADA",
+      "arquivo": "RETOMADA_PROXIMO_PASSO.md",
+      "fixture": "DOIS_DOCUMENTOS_DOIS_BILHETES_SINTETICOS_AUDITADOS",
+      "arquivos_novos_esperados": 1,
+      "ENVIO_DIRETO": "AUSENTE",
+      "reserva_real_segundos": 120,
+      "prazo_real_minutos": 10,
+      "execucao": "EDITOR_FAULT_INJECTION_NUCLEO_FACHADA_ORIGINAIS",
+      "provas_frontend_anteriores": "REUTILIZADAS",
+      "espera_diaria": "EM_PARALELO",
+      "validacao_local": "42/42_CONTROLES_E_INTEGRADO_ORIGINAIS",
+      "execucao_real": "PENDENTE"
     }
   ],
   "fecho_prazo": {

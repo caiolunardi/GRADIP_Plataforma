@@ -1,18 +1,20 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Formatos/tamanhos encerrados; preparar recuperacao de envio (24/11/2026)
+## Banco — Executar H-42/H-43 juntos (24/11/2026)
 
 - [x] Infraestrutura D1/14 migrations/catalogo/FK, Worker/cinco segredos, OAuth e cliente adaptador.
-- [x] H-51 a H-56 encerrados; H-52 com errata documental nao bloqueante.
-- [x] H-46/E-4 encerrados: navegador 7/7, D1 e leitura Drive OK; cinco arquivos novos, recusados sem arquivo, positivo anterior preservado e ENVIO_DIRETO ausente.
-- [x] Correcao do limite D1 confirmada pela leitura remota bem-sucedida; nao repetir envios.
-- [ ] Preparar/executar H-42/H-43 em bateria conjunta: retomada/resposta perdida e transferencia iniciada sem conclusao.
-- [ ] L2/L3 identidade/permissoes/Workspace/escopo em blocos, reutilizando provas; revogar teste apos casos dependentes.
+- [x] H-51 a H-56 e H-46/E-4 encerrados; H-52 com errata documental nao bloqueante.
+- [x] [H-42/H-43 preparados](../docs/auditorias/banco-p3-20261123/RETOMADA_PROXIMO_PASSO.md): plano privado, backup/bookmark, carga auditada de dois documentos/bilhetes sinteticos e um PNG novo esperado.
+- [x] 42/42 controles locais e integrado originais/SQLite real, 46 adulteracoes recusadas; nenhuma operacao remota do auditor.
+- [ ] Responsavel salvar EnsaioRetomadaP3 no editor institucional; PowerShell/Enter aplica carga; executar diagnosticarRetomadaP3 agora e novamente depois do prazo informado, sem reabrir ENVIO_DIRETO.
+- [ ] -Conferir D1/Drive; enviar ultimo JSON do ensaio, D1 e Drive juntos. Plano/codigo gerados privados; nao repetir/resetar em falha.
+- [ ] H-43: observar rotina diaria em paralelo e depois repetir apenas D1 para FALHA_TRANSFERENCIA/divergencia, reutilizando Drive. H-42 pode fechar antes se completo.
+- [ ] L2/L3 identidade/permissoes/Workspace/escopo em blocos; revogar teste apos casos dependentes.
 - [ ] L4 outros seis tipos H-31 e fila/Google/perdas de conclusao.
 - [ ] L5 auditoria/reconciliacao; L6 recuperacao com preparo/autorizacao; L7 tempo/cotas/custos (H-39: 31o dia ou pendencia explicita).
 - [ ] P3-OBS-01, parametros e aceite integral P3 antes do P4.
 
-[Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md): 7 H encerrados, 5 parciais, 42 pendentes; E-4 encerrado, cinco E pendentes e E-6 condicional nao acionado.
+Matriz: 7 H encerrados, 5 parciais, 42 pendentes; E-4 encerrado, cinco E pendentes e E-6 condicional nao acionado.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 
