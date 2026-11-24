@@ -1,5 +1,14 @@
 {"caso":"parametros-literais-e-plano-sem-injecao","ok":true}
+{"caso":"classificacao-log-somente-formato-sem-dados","ok":true}
 {"caso":"completo-e-reexecucao","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
+{"caso":"import-formato-diferente-efeitos-conferidos","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
+{"caso":"status-zero-sem-carga-recusado","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
+{"caso":"status-zero-sem-revogacao-nao-envia-negocio","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
+{"caso":"erro-original-preservado-apos-falha-limpeza","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
+{"caso":"limpeza-resposta-perdida-estado-conferido","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
+{"caso":"retomada-tentativa-limpa-sem-provas","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
+{"caso":"retomada-com-evento-anterior-recusada","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
+{"caso":"retomada-com-negocio-anterior-recusada","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
 {"caso":"falha-antes-carga","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
 {"caso":"falha-h26-limpa-fixture","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
 {"caso":"resposta-revogacao-perdida","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
@@ -15,4 +24,4 @@
 {"caso":"config-mudou-apos-backup","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
 {"caso":"catalogo-invalido","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
 {"caso":"fk-invalida","ok":true,"servico":"ORIGINAL","SQL":"ORIGINAL_NO_SQLITE_REAL","relogio":"VIRTUAL_APENAS_NA_FIXTURE_LOCAL","Wrangler":"SIMULADO","operacoes_remotas":0}
-{"controles":17,"ok":17,"falhos":0,"produto":"5c8376c","operacoes_remotas":0}
+{"controles":26,"ok":26,"falhos":0,"produto":"5c8376c","operacoes_remotas":0}

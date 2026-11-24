@@ -1,5 +1,21 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — continuidade integral e comando agrupado corrigido (24/11/2026)
+
+Responsavel confirmou continuidade dos testes completos e pediu enxugar/agrupar o que for possivel. Mantido o escopo P3 integral e o gate antes de conectar P4; nao adotado o recorte de piloto sugerido na rodada117. Nao eliminar criterio nem transformar preparo local em aprovacao remota.
+
+Corrigido invocador de importacao: lerEnvelope original foi projetado para SELECT com um envelope e nao e contrato de retorno do import --file. O roteiro118 exige status0 e comprova os efeitos por leituras independentes no D1: carga completa antes de preparar; negativa H22 antes de avancar; revogacao/sessao encerrada antes de executar H25; negativas H25/H26 sem alvo/alteracao depois da unidade; limpeza e catalogo no fecho. Formato do stdout de import e classificado privadamente como metadado, sem usar texto arbitrario como prova de sucesso. A causa remota inicial da rodada116 continua sem confirmacao: essa correcao e preventiva e remove o acoplamento errado, nao e diagnostico definitivo do log ainda nao recebido.
+
+Erro principal preservado em motivo/diagnostico(fase,tipo,codigo permitido), sem mensagem privada. Aviso da limpeza separado; limpeza confirmada_pelo_d1 so pelo estado final. Se o proprio servico original converter falha de escrita da recusa em registrada=false, o invocador preserva a falha de importacao capturada. Resposta da limpeza perdida nao se sobrepoe a uma falha original e nao e apresentada como limpeza pendente quando as leituras comprovam retirada/encerramento/bloqueio.
+
+Retomada automatica restrita ao estado informado na rodada117: resultado anterior DIVERGENTE com etapas vazias, carga reconhecida e quatro pessoas/identidades/sessoes/perfis de propriedade exata, todos encerrados/retirados/bloqueados; nenhum alvo/alteracao/marca/checkpoint, e nenhum evento de prova reservado ou referencia execucao_pedida. Confere no D1 antes de qualquer nova carga. Preserva plano+resultado+leituras+classificacao local dos stdout carga/limpeza em pasta privada, gera nova tentativa com novos UUIDs e liga por hash ao plano anterior; faz outro backup/bookmark antes da carga. Nao reativa as identidades antigas e nao reutiliza evento de manutencao/limpeza. Uma nova tentativa por execucao do comando; qualquer prova/negocio anterior impede a retomada. Resultado OK apenas reconferido sem repetir. Sem estado limpo, faz so limpeza dirigida e interrompe.
+
+26/26 controles locais. [Roteiro](../docs/auditorias/banco-p3-20261123/VIGENCIA_PROXIMO_PASSO.md) · [Agrupamentos](../docs/auditorias/banco-p3-20261123/EXECUCAO_ENXUTA_P3.md) · [Rodada118](rodadas/2026-11-24-118-banco-p3-vigencia-retomada-e-lotes-enxutos.md).
+
+H22/H25/H26 seguem PENDENTES ate retorno remoto e avaliacao de alcance; matriz inalterada17 H encerrados(um com errata),2 parciais,35 pendentes e5 E pendentes,E6 condicional nao acionado.37 H+5 E em aberto. Nao prometer numero de comandos/rodadas sem considerar as dependencias.
+
+## Estado anterior da rodada117
+
 ## Banco — ensaio116 sem provas; limpeza confirmada e saldo117 (24/11/2026)
 
 H22/H25/H26 nao encerrados. Limpeza real confirmada,apesar do motivo final sobrescrito; preservar preparo/erro inicial e diagnosticar antes de repetir. Saldo integral:37 H em aberto(35 pendentes+2 parciais),5 E pendentes;17 H e1 E encerrados,E6 condicional nao acionado. Recomendado mapear bloqueadores de piloto dos formularios; nenhum aceite/gate alterado. [Rodada117](rodadas/2026-11-24-117-banco-p3-vigencia-interrompida-saldo-integral.md) · [Retorno original](../docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_DIVERGENTE.json).
