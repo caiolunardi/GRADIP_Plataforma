@@ -1,6 +1,6 @@
 {
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
-  "rodada": "101",
+  "rodada": "102",
   "controles": {
     "formatos_gmail_console": {
       "controles": 17,
@@ -17,8 +17,8 @@
       "operacoes_remotas": 0
     },
     "conferencia_formatos_gmail": {
-      "controles": 20,
-      "ok": 20,
+      "controles": 23,
+      "ok": 23,
       "falhos": 0,
       "Wrangler": "SIMULADO",
       "banco_fixture": "SQLite real em memoria",
@@ -44,6 +44,15 @@
   "imagens": "PNG_JPEG_DECODIFICADOS_PIL",
   "pdfs": "1_5_99_MiB_ABERTOS_PYMUPDF_UMA_PAGINA_TEXTO_CONFERIDO",
   "PowerShell": "INSPECIONADO_NAO_EXECUTADO_NO_LINUX",
-  "homologacao_real_H46_E4": "PENDENTE",
-  "operacoes_remotas_pelo_auditor": 0
+  "homologacao_real_H46_E4": "D1_DRIVE_PENDENTES",
+  "operacoes_remotas_pelo_auditor": 0,
+  "revisao_correcao": "SETE_SELECTS_SEPARADOS_SEM_UNION",
+  "maximo_termos_compostos_D1": 5,
+  "reproducao_limite_D1": "CONSULTA_ANTERIOR_REPRODUZIDA_COM_LIMITE_5; SETE_NOVAS_EXECUTADAS_SEM_ESCRITA",
+  "bateria_navegador_real": "7/7_E_ENVIO_DESLIGADO_OK",
+  "controles_sem_alteracao_reutilizados": [
+    "navegador",
+    "preparo",
+    "Drive"
+  ]
 }

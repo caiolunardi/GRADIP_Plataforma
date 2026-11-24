@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Bateria agrupada H-46/E-4 preparada (24/11/2026)
+## Banco — Sete casos reais passaram; fecho D1 corrigido para limite Cloudflare (24/11/2026)
 
-Responsavel pediu reduzir fragmentacao e agrupar varios testes, e autorizou proxima bateria. Adotado: um preparo, um login quando possivel, casos em sequencia e fecho D1/Drive consolidado; reutilizar provas encerradas e observar prazos longos em paralelo. Criterios criticos e pendencias originais preservados.
+Responsavel apresentou formatos_gmail_p3 OK: sete casos, tamanhos/hash do manifesto, PNG/JPEG e PDFs 1/5/9,9 MiB aceitos, HTML com nome PDF FORMATO_NAO_ACEITO e excesso 10,1 MiB recusado na guarda original e no Web App. Login MANUAL/sessao encerrada e fechamento ENVIO_DESLIGADO OK. [JSON navegador registrado](../docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json); nao pedir repeticao desses envios ou novo login.
 
-[Formatos e tamanhos](../docs/auditorias/banco-p3-20261123/FORMATOS_GMAIL_PROXIMO_PASSO.md): sete casos, PNG/JPEG, HTML com nome PDF, PDFs de 1/5/9,9 MiB e excesso de 10,1 MiB. Guarda original da pagina, bypass controlado para provas do servidor, cinco arquivos novos ficticios esperados. Plano privado estavel com IDs separados; tokens/bilhetes so em memoria. Falha para sem retries ou novos documentos; logout ao terminar e ENVIO_DIRETO removido antes do fecho.
+Fecho D1 interrompeu em WRANGLER_FALHOU_FECHO depois de conta/catalogo/FK; codigo Drive nao copiado. Erro no roteiro do auditor: sete SELECTs por UNION ALL excedem limite oficial D1 de cinco termos compostos. SQLite anterior nao reproduzia esse limite. Corrigido para sete SELECTs separados, automaticamente pelo mesmo comando, sem relaxar campos. Reproducao SQLite com limite cinco recusa consulta antiga e executa novas sem escrita. Stderr privado original nao solicitado/recebido.
 
-63/63 controles locais (17 navegador, 9 preparo, 20 runner, 17 Drive) e API/Nucleo/Codigo originais com SQLite real/Google simulado; sete casos, cinco arquivos, 140 adulteracoes detectadas e SELECT sem escrita. Imagens/PDFs abertos em leitores locais; PowerShell inspecionado, nao executado no Linux. Execucao real ainda pendente.
+23/23 controles runner, sete leituras com parada por caso e erros classificados sem texto privado; integrado API/Nucleo/Codigo originais/SQLite real novamente OK, 140 adulteracoes recusadas, Google simulado. Preparo/navegador/Drive inalterados: provas anteriores reutilizadas. [Rodada 102](rodadas/2026-11-24-102-banco-p3-formatos-reais-ok-fecho-d1-corrigido.md).
 
-**Proximo:** responsavel executar formatos_gmail_p3.ps1, rodar navegador com Gmail de teste isolado, remover ENVIO_DIRETO e conferir desligado; mesmo roteiro com -Conferir faz D1 somente leitura e copia Drive para diagnosticarFormatosGmailP3 no editor institucional. Enviar tres JSONs juntos. Nao repetir bateria interrompida; preservar plano/resultado. Depois H-42/H-43 em bloco proprio. [Rodada 101](rodadas/2026-11-24-101-banco-p3-formatos-tamanhos-agrupados-preparados.md).
+**Proximo:** manter ENVIO_DIRETO ausente; atualizar apenas formatos_p3.mjs, conferir_formatos_gmail_p3.mjs e formatos_gmail_p3.ps1; executar SOMENTE -Conferir. Com D1 OK, colar leitura Drive ja preparada e executar diagnosticarFormatosGmailP3 no editor institucional sem implantar. Enviar apenas novos JSONs D1/Drive. Nao executar preparo, reabrir envio, reemitir bilhetes ou reenviar arquivos.
 
-H-51 a H-56 continuam encerrados (H-52 com errata documental nao bloqueante), sem repeticao. [Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md): 6 H encerrados, 6 parciais, 42 pendentes; E-4 parcial, cinco E pendentes, E-6 condicional nao acionado. H-31 pasta apenas 1/7 tipos. P3 integral/P4 pendentes. Nenhuma operacao remota pelo auditor, alteracao de produto, deploy ou merge.
+H-46/E-4 parciais ate D1/Drive. H-51 a H-56 encerrados (H-52 com errata). Matriz conserva 6 H encerrados, 6 parciais, 42 pendentes; E-4 parcial, cinco E pendentes, E-6 condicional. H-31 pasta apenas 1/7 tipos. P3 integral/P4 pendentes. Nenhuma operacao remota pelo auditor, alteracao de produto, deploy ou merge.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

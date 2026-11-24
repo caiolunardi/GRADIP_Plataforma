@@ -18,4 +18,7 @@
 {"caso":"fecho-falha-http","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
 {"caso":"segredos-locais-ilegíveis","ok":true,"resultado":"OK","gravacoes_remotas":0}
 {"caso":"preparo-no-git","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
-{"controles":20,"ok":20,"falhos":0,"Wrangler":"SIMULADO","banco_fixture":"SQLite real em memoria","operacoes_remotas":0}
+{"caso":"caso-4-falha-sem-novas-leituras","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"erro-limite-classificado-sem-texto-privado","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"caso":"erro-processo-seguro","ok":true,"resultado":"RECUSADO","gravacoes_remotas":0}
+{"controles":23,"ok":23,"falhos":0,"Wrangler":"SIMULADO","banco_fixture":"SQLite real em memoria","operacoes_remotas":0}

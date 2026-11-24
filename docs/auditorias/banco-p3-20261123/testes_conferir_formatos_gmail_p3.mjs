@@ -9,6 +9,8 @@ const rowsBase=JSON.parse(readFileSync(new URL('./FIXTURE_FORMATOS_D1_LOCAL.json
 const origem=resolve(process.argv[2]);
 const casos=[['somente-leitura',{}],['CRLF',{crlf:true}],['13-migrations',{quantidade:13,falha:true}],['fonte-alterada',{fonte:true,falha:true}],['plano-ausente',{ausente:true,falha:true}],['planos-divergentes',{pessoa:true,falha:true}],['uuid-injetado',{injetado:true,falha:true}],['conta-divergente',{conta:true,falha:true}],['banco-divergente',{banco:true,falha:true}],['catalogo-adulterado',{catalogo:true,falha:true}],['fk-invalida',{fk:true,falha:true}],['fk-envelope-erro',{fkErro:true,falha:true}],['wrangler-divergente',{wrangler:true,falha:true}],['plano-muda-apos-preflight',{mudou:true,falha:true}],['fecho-divergente',{divergente:true}],['fecho-ausente',{semFecho:true,falha:true}],['fecho-tipo-invalido',{tipo:true}],['fecho-falha-http',{http:true,falha:true}],['segredos-locais-ilegíveis',{segredo:true}],['preparo-no-git',{git:true,falha:true}]];
 
+casos.push(['caso-4-falha-sem-novas-leituras',{caso4:true,falha:true}]);
+casos.push(['erro-limite-classificado-sem-texto-privado',{limite:true,falha:true}],['erro-processo-seguro',{processo:true,falha:true}]);
 const linhas=[];
 for(const [caso,v]of casos){
  const f=fixture('fecho-prazo-'+caso,v.quantidade??14,origem);
@@ -39,7 +41,12 @@ for(const [caso,v]of casos){
    if(v.fkErro)return ok([{success:false,results:[]}]);rows=v.fk?[{table:'ficticia',rowid:1,parent:'ficticia',fkid:0}]:[];
   }else if(sql.includes('transferencia_concluida')){
    consultasFecho++;if(v.http)return {status:1,stdout:'',stderr:'FALHA_FICTICIA_PRIVADA'};
-   rows=v.semFecho?[]:structuredClone(rowsBase);if(rows.length&&v.divergente)rows[0].usos=2;if(rows.length&&v.tipo)rows[0].tentativas='1';
+   if(v.limite)return {status:1,stdout:'',stderr:'too many terms in compound SELECT DADO_PRIVADO_NAO_PUBLICAR'};
+   if(v.processo)return {status:null,error:{code:'ENOBUFS',message:'DADO_PRIVADO_NAO_PUBLICAR'},stdout:'',stderr:''};
+   assert.ok(!sql.includes('UNION ALL'));assert.ok(sql.length<5000);
+   const i=Number(sql.match(/^SELECT (\d+) ordem/)[1]);
+   if(v.caso4&&i===3)return {status:1,stdout:'',stderr:'FALHA_FICTICIA'};
+   rows=v.semFecho?[]:[structuredClone(rowsBase[i])];if(rows.length&&v.divergente)rows[0].usos=2;if(rows.length&&v.tipo)rows[0].tentativas='1';
   }else{
    rows=f.db.prepare(sql).all();
    if(v.mudou)writeFileSync(join(f.preparo,'envio-gmail-formatos-plano.json'),'{}');
@@ -52,6 +59,10 @@ for(const [caso,v]of casos){
  if(r){assert.equal(r.conferencia_formatos_gmail_p3,v.divergente||v.tipo?'DIVERGENTE':'OK');assert.equal(r.somente_leitura,true);assert.equal(r.segredos_lidos,false);assert.ok(!JSON.stringify(r).includes(plano.email));assert.ok(!JSON.stringify(r).includes(plano.casos[0].documento));}
  if(v.fonte||v.ausente||v.pessoa||v.injetado||v.git||v.wrangler)assert.equal(chamadas,0);
  if(v.mudou)assert.equal(consultasFecho,0);
+ if(v.caso4)assert.equal(consultasFecho,4);
+ if(v.limite){assert.equal(erro.diagnostico.classe,'LIMITE_COMPOUND_SELECT');assert.ok(!JSON.stringify(erro.diagnostico).includes('DADO_PRIVADO_NAO_PUBLICAR'));}
+ if(v.processo){assert.equal(erro.diagnostico.processo_erro,'ENOBUFS');assert.ok(!JSON.stringify(erro.diagnostico).includes('DADO_PRIVADO_NAO_PUBLICAR'));}
+ if(r)assert.equal(consultasFecho,7);
  const saida={caso,ok:true,resultado:r?.conferencia_formatos_gmail_p3??'RECUSADO',gravacoes_remotas:0};linhas.push(saida);console.log(JSON.stringify(saida));
  f.db.close();rmSync(f.raiz,{recursive:true,force:true});
 }

@@ -1,20 +1,20 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Executar H-46/E-4 na mesma bateria (24/11/2026)
+## Banco — Retomar somente leitura D1/Drive do lote H-46/E-4 (24/11/2026)
 
 - [x] Infraestrutura D1/14 migrations/catalogo/FK, Worker/cinco segredos, OAuth e cliente adaptador.
 - [x] H-51 a H-56 encerrados; H-52 com errata documental nao bloqueante.
-- [x] Preferencia adotada: varios casos compativeis por rodada, preparo/login reaproveitados e fecho consolidado; nao repetir provas aprovadas.
-- [x] [Bateria H-46/E-4 preparada](../docs/auditorias/banco-p3-20261123/FORMATOS_GMAIL_PROXIMO_PASSO.md): sete casos, cinco arquivos ficticios novos; 63/63 controles locais e integrado API/Nucleo/Codigo originais/SQLite real, Google simulado.
-- [ ] Responsavel executar formatos_gmail_p3.ps1 e navegador; remover ENVIO_DIRETO e conferir desligado. Se tudo OK, mesmo roteiro com -Conferir para D1/Drive e diagnosticarFormatosGmailP3 no editor; enviar tres JSONs juntos.
-- [ ] Fechar H-46/E-4 apenas com provas reais correspondentes. Em interrupcao, preservar plano e enviar resumo sem repetir envios.
-- [ ] Preparar H-42/H-43 juntos: retomada/resposta perdida e transferencia iniciada sem conclusao.
+- [x] Bateria real formatos/tamanhos 7/7, login/logout e ENVIO_DESLIGADO OK; [navegador registrado](../docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json).
+- [x] Fecho corrigido: remover UNION de sete termos (limite D1 cinco); sete SELECTs separados no mesmo comando. 23/23 controles, reproducao com limite real e integrado originais/140 adulteracoes.
+- [ ] Atualizar tres arquivos e executar somente formatos_gmail_p3.ps1 -Conferir com ENVIO_DIRETO ausente. Depois diagnosticarFormatosGmailP3 no editor institucional; enviar dois JSONs novos.
+- [ ] Fechar H-46/E-4 apos D1/Drive. Nao repetir preparo, login, uploads, emissao ou abrir envio nesta retomada.
+- [ ] H-42/H-43 juntos: retomada/resposta perdida e transferencia iniciada sem conclusao.
 - [ ] L2/L3 identidade/permissoes/Workspace/escopo em blocos, reutilizando provas; revogar teste apos casos dependentes.
 - [ ] L4 outros seis tipos H-31 e fila/Google/perdas de conclusao.
 - [ ] L5 auditoria/reconciliacao; L6 recuperacao com preparo/autorizacao; L7 tempo/cotas/custos (H-39: 31o dia ou pendencia explicita).
 - [ ] P3-OBS-01, parametros e aceite integral P3 antes do P4.
 
-[Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md) conserva 6 H encerrados, 6 parciais, 42 pendentes; E-6 condicional nao acionado.
+Execucao agrupada mantida; matriz sem novas aprovacoes integrais: 6 H encerrados, 6 parciais e 42 pendentes.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 

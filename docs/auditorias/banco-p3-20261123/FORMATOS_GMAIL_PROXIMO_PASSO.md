@@ -1,5 +1,7 @@
 # H-46 e E-4 — Formatos e tamanhos em uma bateria
 
+**Atualizacao rodada 102:** sete casos reais e envio desligado informados OK. Falha da leitura composta corrigida: D1 admite no maximo cinco termos em UNION; agora sete SELECTs separados, pelo mesmo comando. Para esta retomada, manter ENVIO_DIRETO ausente, atualizar apenas formatos_p3.mjs, conferir_formatos_gmail_p3.mjs e formatos_gmail_p3.ps1, executar SOMENTE -Conferir e depois Drive. Nao repetir preparo, login, uploads ou abrir o envio. O JSON do navegador ja esta registrado.
+
 Rodada 101, 24/11/2026. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`; homologacao. Preparo e operacoes locais/Google/Cloudflare pelo responsavel conforme D-040. Nenhuma alteracao no produto ou implantacao.
 
 ## Casos no mesmo login
@@ -32,7 +34,7 @@ Ao terminar, sempre REMOVER ENVIO_DIRETO nas propriedades e salvar. Clicar Confe
 
 ## 2. Conferencia final conjunta, sem baixar arquivos novos
 
-Executar o mesmo formatos_gmail_p3.ps1 com -Conferir, ENVIO_DIRETO ausente. Runner verifica conta institucional, D1/UUID, revisao/fontes, catalogo e 14 migrations/FK; depois uma unica consulta de fecho para os sete casos. Apenas SELECT e PRAGMA foreign_key_check; nao le segredos, nao envia arquivos nem acessa Google.
+Executar o mesmo formatos_gmail_p3.ps1 com -Conferir, ENVIO_DIRETO ausente. Runner verifica conta institucional, D1/UUID, revisao/fontes, catalogo e 14 migrations/FK; depois sete SELECTs de fecho separados, um por caso, reunidos automaticamente no mesmo resumo. Apenas SELECT e PRAGMA foreign_key_check; nao le segredos, nao envia arquivos nem acessa Google.
 
 D1 esperado: cinco documentos NO_DRIVE com hash/tamanho/plano/titular e ponteiro registrados, uma transferencia/uso/conclusao cada, no prazo; HTML sem transferencia e sem Drive (AGUARDANDO_TRANSFERENCIA antes do cron ou FALHA_TRANSFERENCIA depois); nenhum documento/bilhete para excesso; nenhum perfil atribuido e nenhuma sessao ativa. Divergencia interrompe e nao copia o proximo codigo.
 

@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "101",
+  "rodada": "102",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -561,9 +561,10 @@
       "status": "PARCIAL",
       "evidencias": [
         "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
-        "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json"
+        "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json"
       ],
-      "falta": "PDF sintetico real aceito e bytes/hash conferidos. Faltam PNG/JPEG e HTML com nome PDF recusado no Google real.",
+      "falta": "Sete casos reais e fechamento ENVIO_DESLIGADO passaram. Falta fecho D1/Drive (hash/bytes/unicidade/estados), retomado por sete SELECTs separados apos correcao do limite D1, sem novos envios.",
       "preparo": "docs/auditorias/banco-p3-20261123/FORMATOS_GMAIL_PROXIMO_PASSO.md"
     },
     {
@@ -717,9 +718,10 @@
       "status": "PARCIAL",
       "evidencias": [
         "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
-        "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json"
+        "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json"
       ],
-      "falta": "Transporte com PDF 709 bytes provado. Faltam 1/5/9,9 MB, recusa 10,1 MB e medicao do limite/tempo real.",
+      "falta": "Sete casos reais e fechamento ENVIO_DESLIGADO passaram. Falta fecho D1/Drive (hash/bytes/unicidade/estados), retomado por sete SELECTs separados apos correcao do limite D1, sem novos envios.",
       "preparo": "docs/auditorias/banco-p3-20261123/FORMATOS_GMAIL_PROXIMO_PASSO.md"
     },
     {
@@ -787,13 +789,14 @@
         "H-46",
         "E-4"
       ],
-      "estado": "BATERIA_AGRUPADA_PREPARADA_NAO_EXECUTADA",
+      "estado": "NAVEGADOR_REAL_OK_FECHO_D1_CORRIGIDO_PENDENTE",
       "arquivo": "FORMATOS_GMAIL_PROXIMO_PASSO.md",
       "subcasos": 7,
       "arquivos_novos_esperados": 5,
       "login": "UM",
       "validacao_local": "63/63_CONTROLES_E_INTEGRADO_ORIGINAIS",
-      "execucao_real": "PENDENTE"
+      "execucao_real": "7/7_NAVEGADOR_E_ENVIO_DESLIGADO_OK; D1_DRIVE_PENDENTES",
+      "consulta_composta_substituida": "SETE_SELECTS_SEPARADOS_LIMITE_D1_CINCO_TERMOS"
     }
   ],
   "fecho_prazo": {
@@ -810,5 +813,12 @@
     "provas_encerradas_reutilizadas": true,
     "prazos_longos_em_paralelo": true,
     "criterios_originais_preservados": true
+  },
+  "fecho_formatos": {
+    "navegador": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "envio_desligado": "OK",
+    "D1": "RETOMADA_SOMENTE_LEITURA_PREPARADA",
+    "Drive": "PENDENTE",
+    "repetir_envios": false
   }
 }

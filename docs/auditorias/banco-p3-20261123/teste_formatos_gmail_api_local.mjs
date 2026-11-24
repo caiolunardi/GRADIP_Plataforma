@@ -1,7 +1,7 @@
 // API e guardas originais, SQLite em memoria; identidade Google simulada.
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {consultaFecho,avaliarFecho,MANIFESTO,F,GUARDA,validarPlano} from './formatos_p3.mjs';
+import {consultasFecho,avaliarFecho,MANIFESTO,F,GUARDA,validarPlano} from './formatos_p3.mjs';
 import {createHash} from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync,readdirSync,writeFileSync } from 'node:fs';
@@ -61,12 +61,14 @@ for(let i=0;i<MANIFESTO.length;i++){
 }
 assert.equal(arquivos.size,5);assert.equal(chamadas,10);
 await pedir('DELETE','/api/sessao',null,teste.cookie,'https://aluno.invalid');await pedir('DELETE','/api/sessao',null,login.cookie);
-const antes=db.prepare('SELECT total_changes() n').get().n,sql=consultaFecho(plano),rows=db.prepare(sql).all().map(r=>({...r}));
-assert.equal(avaliarFecho(rows),'OK',JSON.stringify(rows));writeFileSync(new URL('./FIXTURE_FORMATOS_D1_LOCAL.json',import.meta.url),JSON.stringify(rows,null,2)+'\n');assert.equal(db.prepare('SELECT total_changes() n').get().n,antes);
+const antes=db.prepare('SELECT total_changes() n').get().n,sqls=consultasFecho(plano),rows=sqls.flatMap(sql=>db.prepare(sql).all().map(r=>({...r})));
+assert.equal(avaliarFecho(rows),'OK',JSON.stringify(rows));
+for(const s of sqls)assert.ok(!s.includes('UNION ALL'));
+writeFileSync('/tmp/gradip-formatos-sql-limite.json',JSON.stringify(sqls));writeFileSync(new URL('./FIXTURE_FORMATOS_D1_LOCAL.json',import.meta.url),JSON.stringify(rows,null,2)+'\n');assert.equal(db.prepare('SELECT total_changes() n').get().n,antes);
 let adulteracoes=0;for(let i=0;i<7;i++)for(const [k,v] of Object.entries(rows[i])){
  const r=structuredClone(rows);r[i][k]=typeof v==='number'?v+1:v===null?99:'ADULTERADO';assert.equal(avaliarFecho(r),'DIVERGENTE',i+':'+k);adulteracoes++;
 }
-const invalido=structuredClone(plano);invalido.casos[0].documento="' OR 1=1 --";assert.throws(()=>consultaFecho(invalido));
-const h=plano.casos[2];db.prepare("UPDATE doc_documentos SET estado='FALHA_TRANSFERENCIA' WHERE id=?").run(h.documento);assert.equal(avaliarFecho(db.prepare(sql).all()),'OK');
+const invalido=structuredClone(plano);invalido.casos[0].documento="' OR 1=1 --";assert.throws(()=>consultasFecho(invalido));
+const h=plano.casos[2];db.prepare("UPDATE doc_documentos SET estado='FALHA_TRANSFERENCIA' WHERE id=?").run(h.documento);assert.equal(avaliarFecho(sqls.flatMap(sql=>db.prepare(sql).all())),'OK');
 assert.equal(db.prepare('PRAGMA foreign_key_check').all().length,0);
-console.log(JSON.stringify({ensaio:'H46_E4_ORIGINAIS',ok:true,produto:'5c8376c',api_nucleo_codigo:'ORIGINAIS',SQLite:'REAL_EM_MEMORIA',Google_Drive:'SIMULADO',casos:resultados,arquivos_criados:5,consulta_campos_adulterados_recusados:adulteracoes,consulta_sem_escritas:true,html_apos_limpeza_aceito_no_fecho:true,sql_caracteres:sql.length,violacoes_fk:0,operacoes_remotas:0}));db.close();
+console.log(JSON.stringify({ensaio:'H46_E4_ORIGINAIS',ok:true,produto:'5c8376c',api_nucleo_codigo:'ORIGINAIS',SQLite:'REAL_EM_MEMORIA',Google_Drive:'SIMULADO',casos:resultados,arquivos_criados:5,consulta_campos_adulterados_recusados:adulteracoes,consulta_sem_escritas:true,html_apos_limpeza_aceito_no_fecho:true,consultas_separadas:sqls.length,maior_sql_caracteres:Math.max(...sqls.map(s=>s.length)),violacoes_fk:0,operacoes_remotas:0}));db.close();

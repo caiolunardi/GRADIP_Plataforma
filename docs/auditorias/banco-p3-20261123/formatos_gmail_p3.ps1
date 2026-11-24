@@ -12,7 +12,7 @@ if($Conferir){
  if($fecho.conferencia_formatos_gmail_p3 -ne 'OK' -or $fecho.somente_leitura -ne $true -or $fecho.banco -ne 'gradip-homologacao' -or $fecho.revisao -ne '5c8376cb7e91fdb9c7008b9771c09eafba9c30a4'){throw 'Fecho divergente. Envie o JSON; nao repita os envios.'}
  Set-Clipboard -Value (Get-Content -LiteralPath (Join-Path $Preparo 'ConferirFormatosGmailP3-pronto.js') -Raw -Encoding UTF8)
  Write-Host 'Leitura Drive copiada: no Apps Script institucional de HOMOLOGACAO crie arquivo Script ConferirFormatosGmailP3, cole, salve e execute diagnosticarFormatosGmailP3 pelo editor, sem implantar.'
- Write-Host 'Envie juntos os JSONs do navegador, D1 e Apps Script. ENVIO_DIRETO permanece ausente.'
+ Write-Host 'Envie os JSONs do D1 e Apps Script. Se o resultado do navegador ja foi enviado, nao precisa repetir. ENVIO_DIRETO permanece ausente.'
  return
 }
 node --no-warnings (Join-Path $Preparo 'preparar_formatos_gmail_p3.mjs') $Preparo

@@ -20,7 +20,7 @@ export function validarPlano(p){
  if(new Set(ids).size!==ids.length)throw Error('IDS_DO_PLANO_REPETIDOS');return p;
 }
 const q=s=>"'"+s+"'";
-export function consultaFecho(p){
+export function consultasFecho(p){
  validarPlano(p);
  const rows=p.casos.map((a,i)=>{
   const c=MANIFESTO[i],d=q(a.documento),b=q(a.bilhete),doc=`FROM doc_documentos WHERE id=${d}`,bil=`FROM doc_bilhetes WHERE id=${b} AND documento_id=${d}`;
@@ -46,7 +46,7 @@ export function consultaFecho(p){
    (SELECT count(*) FROM ace_atribuicoes WHERE pessoa_id=${q(p.pessoa)}) perfis_atribuidos,
    (SELECT count(*) FROM ace_sessoes WHERE identidade_id=(SELECT identidade_id FROM ace_admissoes WHERE id=${q(p.admissao)}) AND encerrada_em IS NULL AND expira_em>strftime('%Y-%m-%dT%H:%M:%fZ','now')) sessoes_ativas`;
  });
- return rows.join('\nUNION ALL\n')+' ORDER BY ordem';
+ return rows; // Uma consulta por caso: D1 limita compostos a cinco termos.
 }
 export function avaliarFecho(rows){
  if(!Array.isArray(rows)||rows.length!==7)return 'DIVERGENTE';

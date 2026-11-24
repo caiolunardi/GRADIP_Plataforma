@@ -1,6 +1,6 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 101. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 102. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
@@ -30,7 +30,9 @@ E-6 fica fora dos lotes obrigatorios: so e acionado se E-1 demonstrar latencia/f
 
 ## Ordem pratica
 
-**Rodada 101:** [H-46/E-4 agrupados](FORMATOS_GMAIL_PROXIMO_PASSO.md): sete casos no mesmo login (PNG/JPEG, HTML com nome PDF, PDFs 1/5/9,9 MiB, recusa 10,1 MiB), cinco arquivos ficticios novos e um fecho conjunto D1/Drive. Preparado e validado localmente; execucao real pendente, sem alterar contagens de aprovacao. Depois H-42/H-43 em bloco proprio. Aplicar preparo/login reaproveitado e fechamento consolidado aos demais lotes compativeis, sem repetir provas completas; esperas longas em paralelo.
+**Retomada rodada 102:** navegador real 7/7 e ENVIO_DESLIGADO OK. Fecho D1 corrigido de UNION de sete termos para sete SELECTs separados (D1 limita compostos a cinco). Atualizar tres arquivos e executar exclusivamente -Conferir, depois Drive; nao repetir preparo, login ou envios. H-46/E-4 permanecem parciais ate as leituras. [Prova navegador](FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json).
+
+**Rodada 101:** [H-46/E-4 agrupados](FORMATOS_GMAIL_PROXIMO_PASSO.md): sete casos no mesmo login (PNG/JPEG, HTML com nome PDF, PDFs 1/5/9,9 MiB, recusa 10,1 MiB), cinco arquivos ficticios novos e um fecho conjunto D1/Drive. Preparado e validado localmente na rodada 101; navegador passou na 102, fecho D1/Drive pendente, sem alterar contagens de aprovacao. Depois H-42/H-43 em bloco proprio. Aplicar preparo/login reaproveitado e fechamento consolidado aos demais lotes compativeis, sem repetir provas completas; esperas longas em paralelo.
 
 D1/Drive das recusas fechados e H-53/H-55 registrados. H-51 a H-56 fechados; nao repetir vencimento, leituras ou preflight sem nova alteracao que justifique. Concluir L1 com H-42/H-43 retomada/transferencia iniciada e abandonada, H-46 formatos e E-4 tamanhos, agrupando ensaios que usam o mesmo portal. Iniciar esperas longas cedo e aproveitar esse intervalo em outros casos. A revogacao definitiva do Gmail de teste entra depois dos casos que ainda dependem dele e pode ser agrupada com L2; nao bloquear a conta antes de terminar L1.
 
@@ -89,7 +91,7 @@ Legenda: ENCERRADO/ENCERRADO_COM_ERRATA = provas completas registradas; AGUARDA_
 | H-43 | L1 | PENDENTE | **P3-B-02**: bilhete vencido sem conclusão | `BILHETE_VENCIDO`; na rotina diária, documento FALHA_TRANSFERENCIA e divergência `TRANSFERENCIA_NAO_CONCLUIDA` |
 | H-44 | L4 | PENDENTE | **P3-B-04**: mensagem de teste com PARA, CC e CCO (os três em `DESTINOS_PERMITIDOS`) | na caixa de PARA, o CC visível e o CCO ausente dos cabeçalhos; na caixa do CCO, a mensagem; CCO fora da lista: `DESTINO_NAO_PERMITIDO` sem envio |
 | H-45 | L5 | PENDENTE | **P3-B-03**: com mais de 100 itens NO_DRIVE no banco de teste, duas rotinas diárias | a segunda página começa depois do último item da primeira (`payload.cobertura`); o ciclo fecha e recomeça |
-| H-46 | L1 | PARCIAL | **P3-NB-01**: PDF, PNG e JPEG fictícios pelo envio direto | [ENVIO_GMAIL_RESPONSAVEL_OK.json](ENVIO_GMAIL_RESPONSAVEL_OK.json), [DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json](DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json); PDF sintetico real aceito e bytes/hash conferidos. Faltam PNG/JPEG e HTML com nome PDF recusado no Google real. |
+| H-46 | L1 | PARCIAL | **P3-NB-01**: PDF, PNG e JPEG fictícios pelo envio direto | Sete casos reais e fechamento ENVIO_DESLIGADO passaram. Falta fecho D1/Drive (hash/bytes/unicidade/estados), retomado por sete SELECTs separados apos correcao do limite D1, sem novos envios. |
 | H-47 | L4 | PENDENTE | **P3-B-01, mandato 11**: tarefa `DOCS.DOCUMENTO.GERAR` com o modelo G-10 e `campos` sem um dos marcadores do modelo (e outra com `campos` vazio) | FALHA_DEFINITIVA `CAMPOS_AUSENTES` com os nomes que faltam; uma cópia só, com `gradipEstado = COPIA` e o texto do modelo intacto (nenhuma troca); nenhuma marca PRONTO; o `getText()` real lê os marcadores como o simulador |
 | H-48 | L2 | PENDENTE | **C12 com Gmail**: com a página do Gmail admitido aberta e a checagem prévia feita, o responsável revoga a admissão; o Gmail envia uma alteração que o perfil dele permite | NEGADO no batch (`CONTA_BLOQUEADA`), com evento; nada do negócio muda |
 | H-49 | L3 | PENDENTE | **DP-02 com Gmail**: admissão de uma terceira conta Gmail para a unidade de teste (`unidade_id`), com atribuição de escrita por engano | entra MANUAL com a unidade; a escrita: NEGADO `CONTA_DE_SETOR`; a leitura no escopo continua |
@@ -108,7 +110,7 @@ Legenda: ENCERRADO/ENCERRADO_COM_ERRATA = provas completas registradas; AGUARDA_
 | E-1 | L7 | PENDENTE | Intervalo do gatilho do adaptador | 1, 5 e 10 min durante um dia; tempo de execução por ciclo e por tarefa no painel de execuções |
 | E-2 | L7 | PENDENTE | Cotas do Apps Script (e-mails por dia, tempo de execução, chamadas de URL) | contadores do painel e a mensagem do erro de cota, que o adaptador mapeia para `COTA_EXCEDIDA` |
 | E-3 | L5 | PENDENTE | Arquivo movido à mão | mover para fora da pasta e para a lixeira um arquivo criado pela fila; rodar a conferência |
-| E-4 | L1 | PARCIAL | **DP-08 (c)** envio direto | Transporte com PDF 709 bytes provado. Faltam 1/5/9,9 MB, recusa 10,1 MB e medicao do limite/tempo real. |
+| E-4 | L1 | PARCIAL | **DP-08 (c)** envio direto | Sete casos reais e fechamento ENVIO_DESLIGADO passaram. Falta fecho D1/Drive (hash/bytes/unicidade/estados), retomado por sete SELECTs separados apos correcao do limite D1, sem novos envios. |
 | E-5 | L7 | PENDENTE | `noReply` no recibo (INT-R02) | o caminho `createDraft` + `send` (atual) não tem `noReply`; comparar com `MailApp`/`GmailApp.sendEmail` com `noReply: true` para uma conta do Workspace |
 | E-6 | CONDICIONAL | CONDICIONAL_NAO_ACIONADO | **HMAC** no lugar do token de identidade (alternativa do ADR-B006) | só se o E-1 mostrar latência ou falha relevante do `getIdentityToken` ou do JWKS: medir a latência da conferência do token e a taxa de recusas `CHAVES_INDISPONIVEIS` em um dia |
 | E-7 | L7 | PENDENTE | Tempo de CPU do Worker por rotina (RI-17) | `wrangler tail` na rotina de 5 min e na diária; conferência do RS256 no login |

@@ -46,5 +46,7 @@
   "campos_adulterados_recusados": 140,
   "consulta_sem_escritas": true,
   "FK": 0,
-  "operacoes_remotas": 0
+  "operacoes_remotas": 0,
+  "consultas_separadas": 7,
+  "maior_sql_caracteres": 4014
 }

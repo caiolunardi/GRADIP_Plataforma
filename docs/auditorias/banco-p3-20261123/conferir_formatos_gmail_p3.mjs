@@ -5,11 +5,11 @@ import {pathToFileURL,fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {conferir} from './conferir_preflight.mjs';
-import {SHA,validarPlano,consultaFecho,avaliarFecho} from './formatos_p3.mjs';
+import {SHA,validarPlano,consultasFecho,avaliarFecho} from './formatos_p3.mjs';
 const BANCO='gradip-homologacao';
 const ler=p=>readFileSync(p,'utf8');
 const salvar=(p,v)=>writeFileSync(p,JSON.stringify(v,null,2)+'\n',{mode:0o600});
-const falhar=motivo=>{const e=Error(motivo);e.motivo=motivo;throw e;};
+const falhar=(motivo,diagnostico)=>{const e=Error(motivo);e.motivo=motivo;if(diagnostico)e.diagnostico=diagnostico;throw e;};
 const fontes=JSON.parse(ler(fileURLToPath(new URL('./FONTES_ADMISSAO.json',import.meta.url))));
 export async function conferirFormatos({preparo,provaP2,ferramentas,chamar=spawnSync,informar=()=>{}}){
  preparo=realpathSync(resolve(preparo));provaP2=resolve(provaP2);
@@ -18,7 +18,7 @@ export async function conferirFormatos({preparo,provaP2,ferramentas,chamar=spawn
  const inputs=['envio-gmail-plano.json','envio-gmail-formatos-plano.json','wrangler.homologacao.jsonc'];
  const textos=Object.fromEntries(inputs.map(n=>[n,ler(join(preparo,n))]));
  const adm=JSON.parse(textos[inputs[0]]),plano=JSON.parse(textos[inputs[1]]);
- if(typeof adm.email!=='string'||!/^[^\s@]{1,64}@gmail\.com$/.test(adm.email)||plano.email!==adm.email||plano.pessoa!==adm.pessoa)falhar('PLANOS_DE_ADMISSAO_E_ENVIO_DIVERGENTES');
+ if(typeof adm.email!=='string'||!/^[^\s@]{1,64}@gmail\.com$/.test(adm.email)||plano.email!==adm.email||plano.pessoa!==adm.pessoa||plano.admissao!==adm.admissao)falhar('PLANOS_DE_ADMISSAO_E_ENVIO_DIVERGENTES');
  const p=validarPlano({...plano,admissao:adm.admissao});
  const provaTexto=ler(join(provaP2,'prova.json')),prova=JSON.parse(provaTexto);
  const verificar=()=>{
@@ -49,7 +49,11 @@ export async function conferirFormatos({preparo,provaP2,ferramentas,chamar=spawn
   const r=chamar(process.execPath,[join(f,'node_modules/wrangler/bin/wrangler.js'),'d1','execute','BANCO','--env','homologacao','--config',join(preparo,'wrangler.homologacao.jsonc'),'--remote','--json','--command',sql],{cwd:preparo,env,encoding:'utf8',timeout:180000,maxBuffer:16*1024*1024});
   const nome=String(++serial).padStart(2,'0')+'-'+etapa;
   writeFileSync(join(saidas,nome+'.stdout.json'),r.stdout??'',{mode:0o600});writeFileSync(join(saidas,nome+'.stderr.txt'),r.stderr??'',{mode:0o600});
-  if(r.status!==0)falhar('WRANGLER_FALHOU_'+etapa.toUpperCase());
+  if(r.status!==0)falhar('WRANGLER_FALHOU_'+etapa.toUpperCase(),{
+   processo_status:Number.isInteger(r.status)?r.status:null,
+   processo_erro:['E2BIG','ENOENT','ETIMEDOUT','ENOBUFS','ENAMETOOLONG'].includes(r.error?.code)?r.error.code:null,
+   classe:((r.stderr??'')+(r.stdout??'')).includes('too many terms in compound SELECT')?'LIMITE_COMPOUND_SELECT':'FALHA_WRANGLER_NAO_CLASSIFICADA'
+  });
   const e=mod.lerEnvelope(r.stdout);if(!e.ok)falhar('RESPOSTA_REMOTA_INVALIDA_'+etapa.toUpperCase());return e.linhas;
  };
  const retrato=consulta(mod.CONSULTA_RETRATO,'catalogo'),fk=consulta(mod.CONSULTA_FK,'fk');
@@ -58,12 +62,19 @@ export async function conferirFormatos({preparo,provaP2,ferramentas,chamar=spawn
  if(checks.length!==5||checks.some(c=>!c.ok))falhar('CATALOGO_CHECKSUM_OU_FK_DIVERGENTE');
  salvar(join(saidas,'catalogo.json'),checks);
  informar('Conferindo os sete casos, transferencias e recusas sem arquivos...');
- const rows=consulta(consultaFecho(p),'fecho');if(rows.length!==7)falhar('FECHO_REMOTO_INVALIDO');
+ const rows=[];
+ for(const [i,sql] of consultasFecho(p).entries()){
+  informar('Leitura do caso '+(i+1)+'/7...');
+  const caso=consulta(sql,'fecho-'+(i+1));
+  if(caso.length!==1||caso[0].ordem!==i)falhar('FECHO_REMOTO_INVALIDO_CASO_'+(i+1));
+  rows.push(caso[0]);
+ }
+ if(rows.length!==7)falhar('FECHO_REMOTO_INVALIDO');
  const resultado=avaliarFecho(rows);
  const resumo={conferencia_formatos_gmail_p3:resultado,somente_leitura:true,banco:BANCO,revisao:SHA,casos:rows,arquivos_novos_esperados:5,catalogo:'5/5',migrations:14,violacoes_fk:0,Drive_conferencia:'PENDENTE_DA_FUNCAO_APPS_SCRIPT',envio_repetido_nesta_execucao:false,segredos_lidos:false};
  salvar(join(saidas,'conferencia.json'),resumo);salvar(join(preparo,'conferencia-formatos-gmail.json'),resumo);return resumo;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{const [preparo,provaP2,ferramentas]=process.argv.slice(2);if(!preparo||!provaP2||process.argv.length>5)falhar('ARGUMENTOS_INVALIDOS');console.log(JSON.stringify(await conferirFormatos({preparo,provaP2,ferramentas,informar:m=>console.log(m)})));}
- catch(e){console.log(JSON.stringify({conferencia_formatos_gmail_p3:'INTERROMPIDA',somente_leitura:true,motivo:e.motivo??'ARQUIVO_ALVO_OU_ESTADO_INVALIDO',orientacao:'Preserve os planos privados e mantenha ENVIO_DIRETO ausente. Esta conferencia nao repete as recusas nem o envio.'}));process.exitCode=2;}
+ catch(e){console.log(JSON.stringify({conferencia_formatos_gmail_p3:'INTERROMPIDA',somente_leitura:true,motivo:e.motivo??'ARQUIVO_ALVO_OU_ESTADO_INVALIDO',...(e.diagnostico?{diagnostico:e.diagnostico}:{}),orientacao:'Preserve os planos privados e mantenha ENVIO_DIRETO ausente. Esta conferencia nao repete as recusas nem o envio.'}));process.exitCode=2;}
 }
