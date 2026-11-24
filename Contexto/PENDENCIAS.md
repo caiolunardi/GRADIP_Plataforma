@@ -1,5 +1,11 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — ensaio116 sem provas; limpeza confirmada e saldo117 (24/11/2026)
+
+H22/H25/H26 nao encerrados. Limpeza real confirmada,apesar do motivo final sobrescrito; preservar preparo/erro inicial e diagnosticar antes de repetir. Saldo integral:37 H em aberto(35 pendentes+2 parciais),5 E pendentes;17 H e1 E encerrados,E6 condicional nao acionado. Recomendado mapear bloqueadores de piloto dos formularios; nenhum aceite/gate alterado. [Rodada117](rodadas/2026-11-24-117-banco-p3-vigencia-interrompida-saldo-integral.md) · [Retorno original](../docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_DIVERGENTE.json).
+
+## Estado anterior da rodada116
+
 ## Banco — H22/H25/H26 em um comando preparados (24/11/2026)
 
 Responsavel autorizou gerar um bloco para H22/H25/H26, mantendo a simplificacao operacional. Preparado um unico comando PowerShell/Node contra gradip-homologacao, perfil gradip-institucional, produto original fixado5c8376cb7e91fdb9c7008b9771c09eafba9c30a4. Sem novo navegador/Console/Google e sem publicacao de Worker.

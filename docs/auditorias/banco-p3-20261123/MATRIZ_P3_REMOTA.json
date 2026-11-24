@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "116",
+  "rodada": "117",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -953,7 +953,7 @@
         "H-25",
         "H-26"
       ],
-      "estado": "PREPARADO_AGUARDA_EXECUCAO_REMOTA_E_AVALIACAO_DE_ALCANCE",
+      "estado": "EXECUCAO_DIVERGENTE_SEM_PROVAS_LIMPEZA_CONFIRMADA",
       "arquivo": "VIGENCIA_PROXIMO_PASSO.md",
       "runner": "vigencia_p3.mjs",
       "fixture": "QUATRO_IDENTIDADES_NOVAS_SINTETICAS_SEM_CREDENCIAL_REAL",
@@ -962,7 +962,10 @@
       "H26": "UM_MINUTO_REAL_NO_D1_AUTOMATICO",
       "limpeza": "FINALLY_REVOGAR_ENCERRAR_BLOQUEAR_SOMENTE_FIXTURE",
       "validacao_local": "17/17_SQLITE_ORIGINAL_E_WRANGLER_REAL_D1_LOCAL_H25",
-      "operacoes_remotas_auditor": 0
+      "operacoes_remotas_auditor": 0,
+      "retorno": "VIGENCIA_RESPONSAVEL_DIVERGENTE.json",
+      "causa_inicial": "DESCONHECIDA_MOTIVO_SOBRESCRITO_PELO_FINALLY",
+      "repetir_automaticamente": false
     }
   ],
   "fecho_prazo": {
