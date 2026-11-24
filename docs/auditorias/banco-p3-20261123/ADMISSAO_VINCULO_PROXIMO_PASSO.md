@@ -23,3 +23,12 @@ Preservados alvo institucional/nome/UUID pela prova P2, Wrangler4.162.0, fontes6
 23/23 controles locais com API original5c8376c e SQLite real isolado; Google/Wrangler simulados, zero operacoes remotas pelo auditor. Positivo real da API local e logins posteriores, adulteracoes de trilha/vinculo/dominio/ordem/consumo/pessoa, injecao por UUID, envelope com campo extra/tipo indevido, runner somente leitura sem PII, arquivo de segredos ilegivel, recusas de conta/catalogo/FK/transporte/mudanca de plano/fonte adulterada/preparo em Git. SQL5,642 bytes no exemplo; compostos de no maximo3 termos, abaixo do limite D1 ja observado. O runner nao promete execucao PowerShell5.1 no Linux.
 
 H04b/H04c continuam PARCIAIS ate resultado remoto. Matriz inalterada:15 H encerrados(um com errata),4 parciais,35 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. H43 aguarda rotina diaria em paralelo. Sem mudanca de criterios/produto/migrations/parametros, merge/deploy ou aceite integral P3/P4.
+
+
+## Fecho115 — leitura remota recebida OK
+
+Responsavel enviou conferencia_admissao_vinculo_p3 OK, somente leitura do D1 gradip-homologacao no produto fixado5c8376c. Pessoa/concessao API/destino conferem; email omitido na concessao e zero exposicao nos valores/detalhes da trilha examinada. Ordem concessao antes do primeiro login, uma unica vinculacao de identidade_id no evento do primeiro login, identidade criada MANUAL, pessoa correspondente, dominio_hospedado NULL e admissao consumida uma unica vez. Zero perfis vigentes/sessoes ativas no teste, catalogo5/5,14 migrations e FK zero.
+
+H04b e H04c encerrados pelo conjunto das provas reais anteriores e leitura atual. Preservada a qualificacao RECONSTRUIDA_PELA_TRILHA_E_GUARDA_ORIGINAL: identidade NULL na concessao e inferida da cronologia/trilha em conjunto com ADMISSAO_LIVRE/sem_conta_do_email do codigo original fixado. Nao e leitura do valor antigo em snapshot. A linha de alteracao com anterior NULL, preenchido por padrao pelo produto, nao e usada sozinha como prova. Resultado original preservado sem retirar essa limitacao.
+
+Matriz:17 H encerrados(um com errata documental nao bloqueante),2 parciais,35 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. P3 integral/P4 continuam pendentes. [JSON original recebido](ADMISSAO_VINCULO_RESPONSAVEL_OK.json). Nao repetir esta conferencia; o preparo acima fica como historico.

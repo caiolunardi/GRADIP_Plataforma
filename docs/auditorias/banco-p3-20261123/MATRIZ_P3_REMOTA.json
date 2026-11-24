@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "114",
+  "rodada": "115",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -17,8 +17,8 @@
     "lotes": 7,
     "funcionais": {
       "PENDENTE": 35,
-      "PARCIAL": 4,
-      "ENCERRADO": 14,
+      "ENCERRADO": 16,
+      "PARCIAL": 2,
       "ENCERRADO_COM_ERRATA": 1
     },
     "operacionais": {
@@ -191,23 +191,27 @@
       "cenario": "o responsável cria a pessoa fictícia e admite o Gmail de teste (`ACE.ADMISSAO.CONCEDER`)",
       "esperado": "SUCESSO; `ace_admissoes` com `identidade_id` NULL; na trilha, o e-mail omitido",
       "lote": "L2",
-      "status": "PARCIAL",
+      "status": "ENCERRADO",
       "evidencias": [
-        "docs/auditorias/banco-p3-20261123/ADMISSAO_GMAIL_ENVIO_REAL.json"
+        "docs/auditorias/banco-p3-20261123/ADMISSAO_GMAIL_ENVIO_REAL.json",
+        "docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_RESPONSAVEL_OK.json"
       ],
-      "falta": "Pessoa/admissao criadas por API e versao inicial registradas. Falta consolidar identidade NULL no momento da concessao e omissao do email na trilha, aproveitando os registros existentes."
+      "falta": "",
+      "alcance": "Leitura real da trilha e codigo original fixado: identidade NULL na concessao reconstruida historicamente, nao observada no estado atual ja consumido. Email omitido comprovado por valores/detalhes da trilha."
     },
     {
       "id": "H-04c",
       "cenario": "primeiro login do Gmail admitido, sem `hd`",
       "esperado": "200, `vinculacao` MANUAL; a conta com a pessoa da admissão e `dominio_hospedado` NULL; a admissão com `identidade_id` da conta e `consumida_em`",
       "lote": "L2",
-      "status": "PARCIAL",
+      "status": "ENCERRADO",
       "evidencias": [
         "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
-        "docs/auditorias/banco-p3-20261123/FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json"
+        "docs/auditorias/banco-p3-20261123/FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_RESPONSAVEL_OK.json"
       ],
-      "falta": "Login MANUAL, vinculo e admissao consumida provados. Falta conferencia explicita de dominio_hospedado NULL e correspondencia de identidade sem divulgar valores privados."
+      "falta": "",
+      "alcance": "Primeiro login Google ja executado, auditado como MANUAL, sem hd; pessoa/identidade e consumo da admissao conferidos por leitura, sem novo login."
     },
     {
       "id": "H-04d",
@@ -930,7 +934,7 @@
         "H-04b",
         "H-04c"
       ],
-      "estado": "LEITURA_AGRUPADA_PREPARADA_AGUARDA_RESPONSAVEL",
+      "estado": "ENCERRADO_COM_LEITURA_REAL_E_RECONSTRUCAO_HISTORICA_EXPLICITA",
       "arquivo": "ADMISSAO_VINCULO_PROXIMO_PASSO.md",
       "runner": "conferir_admissao_vinculo_p3.mjs",
       "somente_leitura": true,
@@ -938,7 +942,9 @@
       "admissao_repetida": false,
       "identidade_null_na_concessao": "RECONSTRUCAO_TRILHA_CRONOLOGIA_E_GUARDA_ORIGINAL",
       "validacao_local": "23/23_API_ORIGINAL_SQLITE_REAL_ISOLADO_GOOGLE_WRANGLER_SIMULADOS",
-      "operacoes_remotas_auditor": 0
+      "operacoes_remotas_auditor": 0,
+      "fecho": "docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_RESPONSAVEL_OK.json",
+      "repetir_ensaio": false
     }
   ],
   "fecho_prazo": {
@@ -997,6 +1003,17 @@
     "perfis_teste": 0,
     "perfis_preservados": true,
     "criterios_originais": "PRESERVADOS",
+    "repetir_ensaio": false
+  },
+  "fecho_admissao_vinculo": {
+    "arquivo": "docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_RESPONSAVEL_OK.json",
+    "H04b": "ENCERRADO",
+    "H04c": "ENCERRADO",
+    "identidade_null_na_concessao": "RECONSTRUIDA_PELA_TRILHA_E_GUARDA_ORIGINAL",
+    "email_exposto_na_trilha": 0,
+    "novo_login_google": false,
+    "admissao_repetida": false,
+    "operacoes_google": 0,
     "repetir_ensaio": false
   }
 }

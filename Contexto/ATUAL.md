@@ -1,14 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — H04b/H04c preparados em leitura unica (24/11/2026)
+## Banco — H04b/H04c encerrados por leitura real (24/11/2026)
 
-Preparada conferencia conjunta H04b/H04c, somente leitura do D1 gradip-homologacao pelo responsavel(D040), a partir do plano privado envio-gmail-plano.json ja existente. Um comando PowerShell atualiza tres auxiliares e executa um unico Node; sem navegador/Console, selecao de conta, nova concessao ou novo login.
+Responsavel enviou conferencia_admissao_vinculo_p3 OK, somente leitura do D1 gradip-homologacao no produto fixado5c8376c. Pessoa/concessao API/destino conferem; email omitido na concessao e zero exposicao nos valores/detalhes da trilha examinada. Ordem concessao antes do primeiro login, uma unica vinculacao de identidade_id no evento do primeiro login, identidade criada MANUAL, pessoa correspondente, dominio_hospedado NULL e admissao consumida uma unica vez. Zero perfis vigentes/sessoes ativas no teste, catalogo5/5,14 migrations e FK zero.
 
-Identidade NULL na concessao e uma reconstrucao historica, explicitamente identificada no JSON: concessao anterior a criacao da identidade e ao consumo, nenhuma inclusao de identidade_id na trilha da concessao e uma unica vinculacao posterior no primeiro login, combinadas com as guardas do codigo original fixado. O estado atual consumido nao e apresentado como retrato anterior. A alteracao original registra anterior NULL por padrao; essa linha sozinha nao prova valor anterior. A conclusao depende tambem da ordem e das guardas ADMISSAO_LIVRE/sem_conta_do_email do produto original, cujo hash e reconfirmado. Nao recriar admissao nem repetir login para preencher historia ausente.
+H04b e H04c encerrados pelo conjunto das provas reais anteriores e leitura atual. Preservada a qualificacao RECONSTRUIDA_PELA_TRILHA_E_GUARDA_ORIGINAL: identidade NULL na concessao e inferida da cronologia/trilha em conjunto com ADMISSAO_LIVRE/sem_conta_do_email do codigo original fixado. Nao e leitura do valor antigo em snapshot. A linha de alteracao com anterior NULL, preenchido por padrao pelo produto, nao e usada sozinha como prova. Resultado original preservado sem retirar essa limitacao.
 
-23/23 controles locais; API/SQLite reais isolados,Google/Wrangler simulados. [Roteiro](../docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_PROXIMO_PASSO.md) · [Rodada114](rodadas/2026-11-24-114-banco-p3-h04b-h04c-leitura-agrupada-preparada.md).
+Nao repetir admissao/login ou esta conferencia sem motivo novo. Seguir as lacunas restantes do lote L2 em blocos compativeis; H43 continua aguardando a rotina diaria e leitura D1 posterior, sem repetir fixture/Drive/envio.
 
-H04b/H04c continuam PARCIAIS ate resultado remoto. Matriz inalterada:15 H encerrados(um com errata),4 parciais,35 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. H43 aguarda rotina diaria em paralelo. Sem mudanca de criterios/produto/migrations/parametros, merge/deploy ou aceite integral P3/P4.
+Matriz:17 H encerrados(um com errata documental nao bloqueante),2 parciais,35 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. P3 integral/P4 continuam pendentes.
+
+[Rodada115](rodadas/2026-11-24-115-banco-p3-h04b-h04c-encerrados.md) · [Resultado recebido](../docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_RESPONSAVEL_OK.json)
 
 ## Estado registrado na rodada113
 

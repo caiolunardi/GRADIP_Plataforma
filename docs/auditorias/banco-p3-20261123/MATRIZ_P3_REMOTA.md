@@ -1,12 +1,16 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 114. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 115. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
-## Proximo: H04b/H04c por leitura dos registros existentes
+## H04b/H04c encerrados — leitura real concluida
 
-Preparada conferencia conjunta H04b/H04c, somente leitura do D1 gradip-homologacao pelo responsavel(D040), a partir do plano privado envio-gmail-plano.json ja existente. Um comando PowerShell atualiza tres auxiliares e executa um unico Node; sem navegador/Console, selecao de conta, nova concessao ou novo login. [Roteiro](ADMISSAO_VINCULO_PROXIMO_PASSO.md).23/23 controles locais. As duas linhas permanecem PARCIAIS; nenhuma nova aprovacao. Identidade NULL na concessao sera reconstruida pela cronologia e guarda original, sem confundir estado consumido atual com estado anterior.
+Responsavel enviou conferencia_admissao_vinculo_p3 OK, somente leitura do D1 gradip-homologacao no produto fixado5c8376c. Pessoa/concessao API/destino conferem; email omitido na concessao e zero exposicao nos valores/detalhes da trilha examinada. Ordem concessao antes do primeiro login, uma unica vinculacao de identidade_id no evento do primeiro login, identidade criada MANUAL, pessoa correspondente, dominio_hospedado NULL e admissao consumida uma unica vez. Zero perfis vigentes/sessoes ativas no teste, catalogo5/5,14 migrations e FK zero.
+
+H04b e H04c encerrados pelo conjunto das provas reais anteriores e leitura atual. Preservada a qualificacao RECONSTRUIDA_PELA_TRILHA_E_GUARDA_ORIGINAL: identidade NULL na concessao e inferida da cronologia/trilha em conjunto com ADMISSAO_LIVRE/sem_conta_do_email do codigo original fixado. Nao e leitura do valor antigo em snapshot. A linha de alteracao com anterior NULL, preenchido por padrao pelo produto, nao e usada sozinha como prova. Resultado original preservado sem retirar essa limitacao. [Resultado original recebido](ADMISSAO_VINCULO_RESPONSAVEL_OK.json).
+
+Nao repetir admissao/login ou esta conferencia sem motivo novo. Seguir as lacunas restantes do lote L2 em blocos compativeis; H43 continua aguardando a rotina diaria e leitura D1 posterior, sem repetir fixture/Drive/envio.
 
 ## H09/H10 encerrados — comando unico concluido
 
@@ -18,7 +22,7 @@ Proximo bloco recomendado: consolidar H04b/H04c juntos por leitura dos registros
 
 ## Contagem e leitura correta
 
-- **54 cenarios funcionais H**: 15 encerrados (um com errata documental nao bloqueante), 4 parciais e 35 pendentes.
+- **54 cenarios funcionais H**: 17 encerrados (um com errata documental nao bloqueante), 2 parciais e 35 pendentes.
 - **7 ensaios E**: 1 encerrado, 5 pendentes e E-6 condicional nao acionado. Os seis nao condicionais precisam de conclusao ou tratamento explicito de pendencia no aceite.
 - **7 lotes de execucao**, nao sete comandos nem sete conversas garantidas. Alguns lotes precisam de varias contas, medicao e espera real.
 - A suite original local **178/178** ja passou; esses testes usam Google simulado e nao substituem o roteiro remoto.
@@ -82,8 +86,8 @@ Legenda: ENCERRADO/ENCERRADO_COM_ERRATA = provas completas registradas; AGUARDA_
 | H-02 | L3 | PENDENTE | conta do domínio sem e-mail cadastrado | 200; `vinculacao` PENDENTE; só operações CONTA_INSTITUCIONAL |
 | H-03 | L3 | PENDENTE | conta de aluno: anotar o `hd` real | 200 se o domínio do aluno está em `DOMINIOS_PERMITIDOS`; registrar o valor do `hd` para a configuração da produção |
 | H-04a | L2 | PENDENTE | Gmail sem admissão (receita `p3_gmail.json`) | 403 NEGADO `CONTA_NAO_ADMITIDA`; nenhuma conta, sessão ou evento; uma linha em `ace_entradas_recusadas` com `DOMINIO_NAO_PERMITIDO` e o domínio vazio |
-| H-04b | L2 | PARCIAL | o responsável cria a pessoa fictícia e admite o Gmail de teste (`ACE.ADMISSAO.CONCEDER`) | [ADMISSAO_GMAIL_ENVIO_REAL.json](ADMISSAO_GMAIL_ENVIO_REAL.json); Pessoa/admissao criadas por API e versao inicial registradas. Falta consolidar identidade NULL no momento da concessao e omissao do email na trilha, aproveitando os registros existentes. |
-| H-04c | L2 | PARCIAL | primeiro login do Gmail admitido, sem `hd` | [ENVIO_GMAIL_RESPONSAVEL_OK.json](ENVIO_GMAIL_RESPONSAVEL_OK.json), [FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json](FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json); Login MANUAL, vinculo e admissao consumida provados. Falta conferencia explicita de dominio_hospedado NULL e correspondencia de identidade sem divulgar valores privados. |
+| H-04b | L2 | ENCERRADO | o responsável cria a pessoa fictícia e admite o Gmail de teste (`ACE.ADMISSAO.CONCEDER`) | [D1/trilha OK](ADMISSAO_VINCULO_RESPONSAVEL_OK.json); Leitura real da trilha e codigo original fixado: identidade NULL na concessao reconstruida historicamente, nao observada no estado atual ja consumido. Email omitido comprovado por valores/detalhes da trilha. |
+| H-04c | L2 | ENCERRADO | primeiro login do Gmail admitido, sem `hd` | [D1/trilha OK](ADMISSAO_VINCULO_RESPONSAVEL_OK.json); Primeiro login Google ja executado, auditado como MANUAL, sem hd; pessoa/identidade e consumo da admissao conferidos por leitura, sem novo login. |
 | H-04d | L2 | ENCERRADO | o Gmail admitido, sem perfil e depois com `pes.LEITOR` | [Fecho com provas reais reutilizadas](FECHO_H04D_H20_H21.json); [cronologia recebida](DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json). |
 | H-04e | L2 | PENDENTE | o responsável revoga a admissão (`ACE.ADMISSAO.REVOGAR`) com a sessão do Gmail aberta | SUCESSO; a conta bloqueada e a sessão encerrada (`BLOQUEIO`), na mesma trilha; a operação seguinte do Gmail: NEGADO `CONTA_BLOQUEADA` |
 | H-04f | L2 | PENDENTE | novo login do Gmail revogado | 403 `CONTA_BLOQUEADA`, com evento |
