@@ -1,6 +1,6 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 105. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 106. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
@@ -13,6 +13,10 @@ Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/
 - O fecho de uma linha requer suas provas completas. Infraestrutura/OAuth/segredos/D1 prontos nao sao recontados como cenarios H independentes.
 
 H-51 a H-56 estao encerrados. H-54 agora tem recusa real, D1 FALHA_TRANSFERENCIA com zero transferencias/tentativas e mudanca auditada pela rotina diaria, Drive sem arquivo do prazo e positivo preservado. Imagens anteriores comprovaram o preflight H-56; retornos originais PENDENTE foram preservados e resolvidos pelas evidencias posteriores.
+
+## L2: proxima rodada preparada
+
+H-04d/H-20/H-21 agrupados em dois perfis Chrome: sem perfil, pes.LEITOR temporario, revogacao, sessao antiga recusada e novo login negado. API original, retirada do leitor e base/fecho D1 somente leitura. [Roteiro](PERMISSOES_AGRUPADAS.md). 8/8 controles locais; linhas permanecem PENDENTES ate provas reais. H-43 aguarda rotina diaria em paralelo. Nenhuma mudanca nas contagens.
 
 ## Lotes finitos
 

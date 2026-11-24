@@ -434,3 +434,8 @@ Proximo bloco autorizado: H-42/H-43 juntos. Preparado ensaio de falha determinis
 ## Registro operacional — Rodada 105 (24/11/2026)
 
 Responsavel apresentou imagens das duas execucoes e JSONs D1/Drive. H-42 encerrado: exclusao na reserva real 120 s, retomada no mesmo arquivo/zero nova criacao, repeticao, duas tentativas/quatro usos/uma conclusao e hash/unicidade Google. H-43 passou abertura abandonada, recusa vencida e ausencia de arquivo; aguarda somente rotina diaria para FALHA_TRANSFERENCIA auditada e divergencia. ENVIO_DIRETO ausente. Matriz: 8 H encerrados, 5 parciais, 41 pendentes; L1 so H-43 parcial, E-4 encerrado. Seguir L2 em paralelo, sem repetir aprovados ou antecipar cron. Consolidacao documental sem alteracao arquitetural/produto/parametros, operacao remota pelo auditor ou aceite integral P3. [Rodada 105](rodadas/2026-11-24-105-banco-p3-h42-encerrado-h43-aguarda-rotina.md).
+
+
+## Registro operacional — rodada 106 (24/11/2026)
+
+Autorizado avancar L2 em paralelo a espera H-43. Agrupar H-04d/H-20/H-21 num unico roteiro com dois perfis Chrome e somente pes.LEITOR temporario do Gmail de teste. API original concede/revoga; D1 somente leitura confirma base, eventos, sessoes e retirada. Admissao preservada; ENVIO_DIRETO ausente. 8/8 controles locais nao substituem provas remotas. Sem nova decisao de produto, alteracao de criterios ou aceite. D-040 preservada. [Rodada 106](rodadas/2026-11-24-106-banco-p3-permissoes-agrupadas-preparadas.md).

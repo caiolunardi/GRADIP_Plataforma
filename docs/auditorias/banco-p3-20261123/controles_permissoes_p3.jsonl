@@ -1,0 +1,9 @@
+{"caso":"ciclo-completo","ok":true,"API":"ORIGINAL","SQLite":"REAL","Google_HTTP":"SIMULADOS","operacoes_remotas":0}
+{"caso":"fecho-divergente","ok":true,"API":"ORIGINAL","SQLite":"REAL","Google_HTTP":"SIMULADOS","operacoes_remotas":0}
+{"caso":"fecho-http-falha","ok":true,"API":"ORIGINAL","SQLite":"REAL","Google_HTTP":"SIMULADOS","operacoes_remotas":0}
+{"caso":"conta-incorreta","ok":true,"API":"ORIGINAL","SQLite":"REAL","Google_HTTP":"SIMULADOS","operacoes_remotas":0}
+{"caso":"resposta-concessao-perdida-retirada","ok":true,"API":"ORIGINAL","SQLite":"REAL","Google_HTTP":"SIMULADOS","operacoes_remotas":0}
+{"caso":"fonte-adulterada","ok":true}
+{"caso":"conta-cloudflare-divergente","ok":true}
+{"caso":"plano-injecao","ok":true}
+{"controles":8,"ok":8,"falhos":0,"produto":"5c8376cb7e91fdb9c7008b9771c09eafba9c30a4","operacoes_remotas":0}

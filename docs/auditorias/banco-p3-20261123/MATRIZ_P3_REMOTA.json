@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "105",
+  "rodada": "106",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -832,6 +832,23 @@
       "espera_diaria": "EM_PARALELO",
       "validacao_local": "42/42_CONTROLES_E_INTEGRADO_ORIGINAIS",
       "execucao_real": "EDITOR_D1_DRIVE_OK; H43_APENAS_LIMPEZA_DIARIA_PENDENTE"
+    },
+    {
+      "lote": "L2",
+      "casos": [
+        "H-04d",
+        "H-20",
+        "H-21"
+      ],
+      "estado": "PREPARADO_AGUARDANDO_EXECUCAO_REMOTA",
+      "arquivo": "PERMISSOES_AGRUPADAS.md",
+      "perfis_chrome": 2,
+      "permissao_temporaria": "pes.LEITOR_CONCEDER_E_REVOGAR_PELA_API",
+      "admissao": "PRESERVADA",
+      "ENVIO_DIRETO": "AUSENTE",
+      "fecho": "D1_SOMENTE_LEITURA_OITO_EVENTOS_E_SESSOES",
+      "validacao_local": "8/8_API_ORIGINAL_SQLITE_ISOLADO_GOOGLE_HTTP_DOM_WRANGLER_SIMULADOS",
+      "H43": "ROTINA_DIARIA_EM_PARALELO"
     }
   ],
   "fecho_prazo": {

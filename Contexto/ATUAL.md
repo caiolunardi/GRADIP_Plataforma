@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — H-42 encerrado; H-43 aguarda rotina diaria; avancar L2 em paralelo (24/11/2026)
+## Banco — L2 H-04d/H-20/H-21 agrupados preparados; H-43 aguarda rotina (24/11/2026)
 
-Responsavel apresentou imagens das duas execucoes do editor, D1 e Drive. **H-42 ENCERRADO:** perda controlada da resposta da criacao, exclusao TRANSFERENCIA_EM_CURSO HTTP 409, reserva real 120 s, retomada no mesmo arquivo com zero nova criacao e repeticao ja_concluido. D1 NO_DRIVE, duas tentativas, quatro usos (tres sucessos/uma exclusao), uma conclusao/hash e uma mudanca NO_DRIVE. Drive unico por marca/nome, PNG 79 bytes/assinatura/hash corretos. Escopo e o protocolo original no editor, com transporte anterior reutilizado conforme rodada 104.
+Responsavel autorizou avancar. Preparados dois paineis privados em perfis Chrome separados: teste sem perfil, concessao temporaria pes.LEITOR, leitura permitida/escrita negada na mesma sessao, revogacao pelo administrador, cookie antigo recusado e novo login sem permissao. Saidas e retirada do leitor no fim. Admissao/identidade preservadas e ENVIO_DIRETO ausente; nenhum novo envio ou Apps Script. [Roteiro](../docs/auditorias/banco-p3-20261123/PERMISSOES_AGRUPADAS.md).
 
-**H-43 PARCIAL:** USAR abriu uma transferencia e foi interrompido antes do Drive; segunda execucao depois do prazo retornou BILHETE_VENCIDO HTTP 409. D1 vencido, uma tentativa, dois usos/uma recusa vencida, nenhuma conclusao/arquivo. Drive confirma zero por marca/nome. Estado AGUARDANDO_TRANSFERENCIA e esperado ate a rotina diaria: falta FALHA_TRANSFERENCIA auditada e TRANSFERENCIA_NAO_CONCLUIDA ligada a reconciliacao.
+Base inicial e fecho D1 somente leitura, fontes fixadas/conta institucional/nome/UUID/14 migrations/catalogo5/5/FK. Oito eventos correlacionados por execucoes privadas estaveis, atores/ordem, sessoes REVOGACAO e SAIDA, perfil removido e escritas negativas sem pessoas criadas. 8/8 controles locais com API original e SQLite isolado; Google/DOM/HTTP/Wrangler simulados. Nenhuma operacao remota, alteracao de produto/migration, merge ou deploy pelo auditor. [Rodada 106](rodadas/2026-11-24-106-banco-p3-permissoes-agrupadas-preparadas.md).
 
-ENVIO_DIRETO ausente, catalogo 5/5, 14 migrations/FK zero. [Provas e fecho parcial](../docs/auditorias/banco-p3-20261123/FECHO_H42_H43_PARCIAL.json); imagens originais nao versionadas, JSONs sem IDs/capacidades. O campo Drive_conferencia PENDENTE original foi preservado e resolvido pelo fecho Drive posterior.
+**Proximo:** responsavel executar os dois paineis e enviar seus JSONs finais e o fecho D1. H-04d/H-20/H-21 continuam PENDENTES ate provas reais. Nao encerrar outras linhas com este preparo.
 
-**Proximo:** avancar L2 login/sessoes/permissoes em blocos agrupados, aproveitando provas existentes. H-43 segue em paralelo: depois da rotina diaria, executar apenas semear_retomada_p3.mjs com --conferir; nao reaplicar carga, abrir ENVIO_DIRETO ou repetir Apps Script/Drive sem alteracao nova. Plano privado e ponto de parada preservados. [Rodada 105](rodadas/2026-11-24-105-banco-p3-h42-encerrado-h43-aguarda-rotina.md).
+**H-42 encerrado** com editor/D1/Drive: mesmo arquivo sem duplicacao, duas tentativas e uma conclusao/hash. **H-43 parcial:** transferencia iniciada sem conclusao/arquivo, BILHETE_VENCIDO confirmado; falta rotina diaria para FALHA_TRANSFERENCIA auditada e divergencia TRANSFERENCIA_NAO_CONCLUIDA da reconciliacao. Segue em paralelo: depois da rotina, somente semear_retomada_p3.mjs --conferir, sem reaplicar carga/Apps Script/Drive. [Fecho parcial](../docs/auditorias/banco-p3-20261123/FECHO_H42_H43_PARCIAL.json) e [rodada 105](rodadas/2026-11-24-105-banco-p3-h42-encerrado-h43-aguarda-rotina.md).
 
-Matriz: **8 H encerrados (um com errata), 5 parciais, 41 pendentes**. L1: oito H encerrados, apenas H-43 parcial; E-4 encerrado. Cinco E pendentes e E-6 condicional nao acionado. H-31 pasta apenas 1/7 tipos. P3 integral/P4 pendentes. Somente consolidacao documental, nenhuma operacao remota ou alteracao de produto/migrations/parametros/merge/deploy pelo auditor.
+Matriz inalterada: **8 H encerrados (um com errata), 5 parciais, 41 pendentes**. E-4 encerrado, cinco E pendentes, E-6 condicional. H-31 pasta apenas 1/7 tipos. Aceite integral P3/P4 pendentes.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
