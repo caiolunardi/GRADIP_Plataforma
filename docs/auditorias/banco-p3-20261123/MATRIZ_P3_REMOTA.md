@@ -1,8 +1,12 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 115. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 116. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
+
+## Proximo: H22/H25/H26 agrupados
+
+[Roteiro unico](VIGENCIA_PROXIMO_PASSO.md): servico original prepara,permissao muda/vence e SQL original da unidade e executado no D1 via import Wrangler. Quatro identidades sinteticas novas,backup/marcador,limpeza dirigida e minuto real automatico H26.17/17 controles locais e Wrangler/D1 local real H25 aprovados. Nao e novo HTTP/browser nem DB.batch no Worker publicado. Tres linhas continuam PENDENTES ate retorno e avaliacao de alcance; criterios originais preservados.
 
 ## H04b/H04c encerrados — leitura real concluida
 

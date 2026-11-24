@@ -1,5 +1,17 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — H22/H25/H26 em um comando preparados (24/11/2026)
+
+Responsavel autorizou gerar um bloco para H22/H25/H26, mantendo a simplificacao operacional. Preparado um unico comando PowerShell/Node contra gradip-homologacao, perfil gradip-institucional, produto original fixado5c8376cb7e91fdb9c7008b9771c09eafba9c30a4. Sem novo navegador/Console/Google e sem publicacao de Worker.
+
+Quatro identidades novas sinteticas, sem conta Google real/credencial preservada; nenhum perfil de pessoa real alterado. Backup/bookmark antes da carga. Preparacao pelo servico original,revogacao original e SQL original no D1 via import Wrangler; H26 aguarda minuto real automaticamente. Finally retira perfis/encerra sessoes/bloqueia somente fixture. Fecho consulta eventos e alvos ausentes. Nao e novo ensaio HTTP/OAuth/browser nem execucao de DB.batch no Worker publicado; alcance documentado no roteiro.
+
+17/17 controles locais e ensaio adicional Wrangler4.162.0/D1 Miniflare local aprovados. [Roteiro](../docs/auditorias/banco-p3-20261123/VIGENCIA_PROXIMO_PASSO.md) · [Rodada116](rodadas/2026-11-24-116-banco-p3-h22-h25-h26-agrupados-preparados.md).
+
+H22/H25/H26 permanecem PENDENTES. Matriz17 H encerrados(um com errata),2 parciais,35 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. H43 aguarda rotina diaria em paralelo. P3 integral/P4 pendentes. Nenhuma operacao remota pelo auditor,merge/deploy,migration ou mudanca de produto/criterios/parametros.
+
+## Estado registrado na rodada115
+
 ## Banco — H04b/H04c encerrados por leitura real (24/11/2026)
 
 Responsavel enviou conferencia_admissao_vinculo_p3 OK, somente leitura do D1 gradip-homologacao no produto fixado5c8376c. Pessoa/concessao API/destino conferem; email omitido na concessao e zero exposicao nos valores/detalhes da trilha examinada. Ordem concessao antes do primeiro login, uma unica vinculacao de identidade_id no evento do primeiro login, identidade criada MANUAL, pessoa correspondente, dominio_hospedado NULL e admissao consumida uma unica vez. Zero perfis vigentes/sessoes ativas no teste, catalogo5/5,14 migrations e FK zero.
