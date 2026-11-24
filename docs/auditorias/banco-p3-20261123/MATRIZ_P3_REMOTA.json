@@ -1,6 +1,6 @@
 {
-  "data": "2026-11-23",
-  "rodada": "099",
+  "data": "2026-11-24",
+  "rodada": "100",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -17,8 +17,8 @@
     "lotes": 7,
     "funcionais": {
       "PENDENTE": 42,
-      "PARCIAL": 7,
-      "ENCERRADO": 4,
+      "PARCIAL": 6,
+      "ENCERRADO": 5,
       "ENCERRADO_COM_ERRATA": 1
     },
     "operacionais": {
@@ -642,11 +642,13 @@
       "cenario": "**bilhete vencido**: \"só emitir o bilhete\", esperar mais que `BILHETE_MINUTOS` (10) e \"enviar de novo\"",
       "esperado": "`{ok: false, erro: \"BILHETE_VENCIDO\"}`; nenhum arquivo; depois da rotina diária, documento FALHA_TRANSFERENCIA (H-43)",
       "lote": "L1",
-      "status": "PARCIAL",
+      "status": "ENCERRADO",
       "evidencias": [
-        "docs/auditorias/banco-p3-20261123/PRAZO_GMAIL_RESPONSAVEL_OK.json"
+        "docs/auditorias/banco-p3-20261123/FECHO_H54.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_PRAZO_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_PRAZO_GMAIL_RESPONSAVEL_OK.json"
       ],
-      "falta": "Recusa BILHETE_VENCIDO apos 11 min e envio desligado aprovados. Falta D1/Drive e limpeza pelo cron diario; fecho somente de leitura preparado sem repetir espera/envio."
+      "falta": ""
     },
     {
       "id": "H-55",
@@ -771,11 +773,18 @@
       "casos": [
         "H-54"
       ],
-      "estado": "RECUSA_REAL_OK_FECHO_D1_DRIVE_PREPARADO",
-      "arquivo": "CONFERIR_PRAZO_GMAIL_PROXIMO_PASSO.md",
+      "estado": "ENCERRADO_COM_PROVAS_REAIS_D1_DRIVE_ROTINA",
+      "arquivo": "FECHO_H54.json",
       "espera_real_minutos": "11_JA_CUMPRIDOS_NAO_REPETIR",
-      "rotina_diaria_posterior": "PENDENTE",
+      "rotina_diaria_posterior": "OK_INFORMADO_PELO_RESPONSAVEL",
       "H56": "ENCERRADO_COM_IMAGENS_E_PROVAS_ANTERIORES"
     }
-  ]
+  ],
+  "fecho_prazo": {
+    "D1": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "Drive": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "rotina_diaria": "OK_COM_MUDANCA_AUDITADA",
+    "H54": "ENCERRADO",
+    "H43": "PENDENTE_SEPARADO"
+  }
 }

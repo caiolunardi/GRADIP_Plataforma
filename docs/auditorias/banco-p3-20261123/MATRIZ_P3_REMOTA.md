@@ -1,18 +1,18 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 23/11/2026 — rodada 099. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 100. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
 ## Contagem e leitura correta
 
-- **54 cenarios funcionais H**: 5 encerrados (um com errata documental nao bloqueante), 7 parciais e 42 pendentes.
+- **54 cenarios funcionais H**: 6 encerrados (um com errata documental nao bloqueante), 6 parciais e 42 pendentes.
 - **7 ensaios E**: 1 parcial, 5 pendentes e E-6 condicional nao acionado. Os seis nao condicionais precisam de conclusao ou tratamento explicito de pendencia no aceite.
 - **7 lotes de execucao**, nao sete comandos nem sete conversas garantidas. Alguns lotes precisam de varias contas, medicao e espera real.
 - A suite original local **178/178** ja passou; esses testes usam Google simulado e nao substituem o roteiro remoto.
 - O fecho de uma linha requer suas provas completas. Infraestrutura/OAuth/segredos/D1 prontos nao sao recontados como cenarios H independentes.
 
-H-51/H-52/H-53/H-55/H-56 estao encerrados. Imagens do Console/Network comprovaram o preflight sem Access-Control-Allow-Origin; o retorno original PENDENTE da caixa nao marcada foi preservado. H-54 parcial: recusa BILHETE_VENCIDO apos 11 min e envio desligado passaram; faltam D1/Drive e limpeza diaria.
+H-51 a H-56 estao encerrados. H-54 agora tem recusa real, D1 FALHA_TRANSFERENCIA com zero transferencias/tentativas e mudanca auditada pela rotina diaria, Drive sem arquivo do prazo e positivo preservado. Imagens anteriores comprovaram o preflight H-56; retornos originais PENDENTE foram preservados e resolvidos pelas evidencias posteriores.
 
 ## Lotes finitos
 
@@ -30,7 +30,7 @@ E-6 fica fora dos lotes obrigatorios: so e acionado se E-1 demonstrar latencia/f
 
 ## Ordem pratica
 
-D1/Drive das recusas fechados e H-53/H-55 registrados. Ler D1/Drive do H-54 e observar limpeza diaria; nao repetir vencimento/preflight ja comprovados. Concluir L1 com retomada/formatos/tamanhos, agrupando ensaios que usam o mesmo portal. Iniciar esperas longas cedo e aproveitar esse intervalo em outros casos. A revogacao definitiva do Gmail de teste entra depois dos casos que ainda dependem dele e pode ser agrupada com L2; nao bloquear a conta antes de terminar L1.
+D1/Drive das recusas fechados e H-53/H-55 registrados. H-51 a H-56 fechados; nao repetir vencimento, leituras ou preflight sem nova alteracao que justifique. Concluir L1 com H-42/H-43 retomada/transferencia iniciada e abandonada, H-46 formatos e E-4 tamanhos, agrupando ensaios que usam o mesmo portal. Iniciar esperas longas cedo e aproveitar esse intervalo em outros casos. A revogacao definitiva do Gmail de teste entra depois dos casos que ainda dependem dele e pode ser agrupada com L2; nao bloquear a conta antes de terminar L1.
 
 L2/L3 agrupam receitas de identidade e autorizacao e aproveitam a admissao/login/logout ja comprovados para fechar lacunas por leitura, sem repetir preparo. L4 executa em lotes as tarefas de teste e compara efeitos; L5 reaproveita os recursos ficticios para auditoria/reconciliacao. L6 e recuperacao: preparar alvo e restaurabilidade antes de qualquer autorizacao/execucao.
 
@@ -95,7 +95,7 @@ Legenda: ENCERRADO/ENCERRADO_COM_ERRATA = provas completas registradas; AGUARDA_
 | H-51 | L1 | ENCERRADO | **envio válido**: login com o Gmail de teste, PDF fictício de até 1 MB, botão "emitir bilhete e enviar" | [FECHO_H51_H52.json](FECHO_H51_H52.json) |
 | H-52 | L1 | ENCERRADO_COM_ERRATA | **repetição** do mesmo envio ("enviar de novo o bilhete atual") | [FECHO_H51_H52.json](FECHO_H51_H52.json), [OBS_H52_CONTADOR_TRANSFERENCIAS.md](OBS_H52_CONTADOR_TRANSFERENCIAS.md); Errata documental nao bloqueante: duas apresentacoes e uma transferencia/tentativa, conforme codigo original. |
 | H-53 | L1 | ENCERRADO | **bilhete desconhecido** (32 bytes aleatórios gerados na página) | [FECHO_H53_H55_H56_DESLIGADO.json](FECHO_H53_H55_H56_DESLIGADO.json), [FECHO_RECUSAS_D1_RESPONSAVEL_OK.json](FECHO_RECUSAS_D1_RESPONSAVEL_OK.json), [DRIVE_RECUSAS_GMAIL_RESPONSAVEL_OK.json](DRIVE_RECUSAS_GMAIL_RESPONSAVEL_OK.json) |
-| H-54 | L1 | PARCIAL | **bilhete vencido**: "só emitir o bilhete", esperar mais que `BILHETE_MINUTOS` (10) e "enviar de novo" | [PRAZO_GMAIL_RESPONSAVEL_OK.json](PRAZO_GMAIL_RESPONSAVEL_OK.json); Recusa BILHETE_VENCIDO apos 11 min e envio desligado aprovados. Falta D1/Drive e limpeza pelo cron diario; fecho somente de leitura preparado sem repetir espera/envio. |
+| H-54 | L1 | ENCERRADO | **bilhete vencido**: "só emitir o bilhete", esperar mais que `BILHETE_MINUTOS` (10) e "enviar de novo" | [FECHO_H54.json](FECHO_H54.json), [FECHO_PRAZO_D1_RESPONSAVEL_OK.json](FECHO_PRAZO_D1_RESPONSAVEL_OK.json), [DRIVE_PRAZO_GMAIL_RESPONSAVEL_OK.json](DRIVE_PRAZO_GMAIL_RESPONSAVEL_OK.json) |
 | H-55 | L1 | ENCERRADO | **conteúdo divergente**: bilhete emitido para o arquivo e envio do mesmo arquivo com o último byte trocado | [FECHO_H53_H55_H56_DESLIGADO.json](FECHO_H53_H55_H56_DESLIGADO.json), [FECHO_RECUSAS_D1_RESPONSAVEL_OK.json](FECHO_RECUSAS_D1_RESPONSAVEL_OK.json), [DRIVE_RECUSAS_GMAIL_RESPONSAVEL_OK.json](DRIVE_RECUSAS_GMAIL_RESPONSAVEL_OK.json) |
 | H-56 | L1 | ENCERRADO | **recusa sem bilhete e envio desligado**: (1) um POST da página ao Web App com `content-type: application/json` (no console, com um corpo fictício) e (2) o H-51 de novo depois de apagar `ENVIO_DIRETO` | [H56_PREFLIGHT_IMAGENS_OK.json](H56_PREFLIGHT_IMAGENS_OK.json), [FECHO_H53_H55_H56_DESLIGADO.json](FECHO_H53_H55_H56_DESLIGADO.json) |
 

@@ -1,16 +1,12 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Fecho D1/Drive e rotina H-54 (23/11/2026)
+## Banco — H-51 a H-56 encerrados; concluir saldo L1 (24/11/2026)
 
 - [x] Infraestrutura D1/14 migrations/catalogo/FK, Worker/cinco segredos, OAuth e cliente adaptador.
-- [x] H-51/H-52/H-53/H-55 encerrados; errata H-52 nao bloqueante.
-- [x] H-56 encerrado: imagens comprovam preflight; envio desligado e D1 anteriores aprovados.
-- [x] H-54 recusa real apos 11 min e ENVIO_DESLIGADO com corpo completo; JSON original preservado.
-- [x] [Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md): 54 H/7 E em 7 lotes; 5 H encerrados, 7 parciais, 42 pendentes; E-6 condicional.
-- [x] Fecho somente de leitura preparado: 22/22 controles runner, 26/26 Drive e API/Nucleo/rotina originais em SQLite real.
-- [ ] Executar [conferir_prazo_gmail_p3.ps1](../docs/auditorias/banco-p3-20261123/CONFERIR_PRAZO_GMAIL_PROXIMO_PASSO.md) e diagnosticarPrazoGmailP3; enviar dois JSONs mantendo ENVIO_DIRETO ausente.
-- [ ] Se AGUARDANDO_ROTINA_DIARIA, observar cron e repetir so D1. Nao repetir espera/envio/preflight nem alterar datas. H-54 parcial ate provas completas; H-43 separado.
-- [ ] Concluir L1: H-42/H-43 retomada/abandono, H-46 formatos e E-4 tamanhos/limites.
+- [x] H-51/H-52/H-53/H-55/H-56 encerrados; errata H-52 nao bloqueante.
+- [x] H-54: recusa real apos prazo; fecho D1/Drive OK e mudanca auditada pela rotina diaria. Nenhuma transferencia/arquivo do prazo; positivo preservado; ENVIO_DIRETO ausente.
+- [x] [Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md): 54 H/7 E em 7 lotes; 6 H encerrados, 6 parciais, 42 pendentes; E-6 condicional nao acionado.
+- [ ] Preparar/executar saldo L1 em blocos: H-42 retomada/resposta perdida, H-43 transferencia iniciada sem conclusao, H-46 formatos e E-4 tamanhos/limites. Reutilizar provas encerradas; manter ENVIO_DIRETO ausente entre ensaios.
 - [ ] L2/L3 identidade/permissoes/Workspace/escopo em receitas conjuntas; revogar teste apos casos dependentes.
 - [ ] L4 outros seis tipos H-31 e fila/Google/perdas de conclusao.
 - [ ] L5 auditoria/reconciliacao; L6 recuperacao com preparo/autorizacao; L7 tempo/cotas/custos (H-39: 31o dia ou pendencia explicita).

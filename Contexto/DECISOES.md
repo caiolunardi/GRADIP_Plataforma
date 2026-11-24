@@ -404,3 +404,8 @@ D1 e Drive das recusas recebidos OK: encerrados H-53/H-55 e parte desligada H-56
 ## Registro operacional — Rodada 099 (23/11/2026)
 
 H-54 BILHETE_VENCIDO apos 11 min e fechamento ENVIO_DESLIGADO completo recebidos. Imagens comprovam preflight sem Access-Control-Allow-Origin: H-56 encerrado com provas anteriores. JSON original PENDENTE preservado; avaliacao visual separada. H-54 parcial ate D1/Drive e cron. Matriz: 5 H encerrados, 7 parciais, 42 pendentes; E inalterados. Fecho somente de leitura preparado: 22/22 runner, 26/26 Drive, consulta na API/Nucleo/rotina originais em SQLite real/Google simulado. Nao repetir espera/envio/preflight nem adiantar rotina/datas remotas. Sem mudanca arquitetural, operacao remota ou aceite P3. [Rodada 099](rodadas/2026-11-23-099-banco-p3-prazo-recusado-h56-encerrado-fecho-preparado.md).
+
+
+## Registro operacional — Rodada 100 (24/11/2026)
+
+Responsavel apresentou D1 e Drive do prazo OK: recusa BILHETE_VENCIDO, transferencia nunca iniciada/tentativas zero, FALHA_TRANSFERENCIA com uma mudanca auditada pela rotina diaria, sem arquivo do prazo e PDF positivo preservado. ENVIO_DIRETO ausente. H-54 encerrado; H-51 a H-56 completos, H-52 com errata documental nao bloqueante. Campos PENDENTE originais preservados, com fecho agregado posterior. Matriz: 6 H encerrados, 6 parciais, 42 pendentes; E inalterados. H-43 de transferencia iniciada sem conclusao continua separado. Saldo L1: H-42/H-43, H-46 e E-4. Somente consolidacao documental; sem mudanca arquitetural, operacao remota, repeticao de teste, antecipacao de rotina ou aceite integral P3. [Rodada 100](rodadas/2026-11-24-100-banco-p3-h54-encerrado-d1-drive-rotina-ok.md).
