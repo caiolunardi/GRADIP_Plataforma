@@ -1,24 +1,20 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 112. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 113. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
-## Proximo: retomar comando H09/H10 com export sem prompt
+## H09/H10 encerrados — comando unico concluido
 
-Rodada112: export interrompido antes da carga; diagnostico indicou confirmacao interativa. Corrigido --skip-confirmation no export e --yes nos arquivos SQL, conferidos com ajuda CLI4.162.0 e16/16 controles locais. Backup/guardas preservados;H09 pendente/H10 parcial. [Registro](EXPORT_HTTP_UNICO_INTERROMPIDO.json).
+Responsavel apresentou teste_http_unico_p3 OK no produto 5c8376c: controle EQUIPE202, cookie EQUIPE na origem ALUNO403/PORTAL_DIVERGENTE, saida200/SUCESSO com cookie apagado e replay do cookie antigo403/NEGADO/SESSAO_INVALIDA. D1 confirma carga auditada, sessao correta/encerrada, uma saida API, recusa posterior com evento, zero sessoes ativas/perfis de teste e perfis preservados. Backup/marcador salvos privadamente, catalogo5/5,14 migrations e FK zero.
 
-### Comando111 (mantido com correcao112)
+H09/H10 encerrados no alcance dos criterios originais: protocolo HTTP remoto com sessao sintetica auditada, combinado com provas reais anteriores Google/browser. Nenhum novo login OAuth ou nova prova de SameSite/HttpOnly e alegado. H07/H08 reutilizados; nao repetir este ensaio. [Resultado recebido](HTTP_UNICO_RESPONSAVEL_OK.json).
 
-H07/H08 encerrados com provas existentes. [Roteiro simplificado](HTTP_UNICO_SIMPLIFICADO.md): sessao sintetica auditada, guardas HTTP remotas e replay do cookie apos saida; backup/marcador e limpeza automaticos. Sem Console/navegador/novo Google.15/15 controles locais. H09 permanece PENDENTE e H10 PARCIAL ate o resultado real. Provas browser/Google anteriores reutilizadas; nao alegar novo OAuth/SameSite.
-
-### Historico: preparo manual110 (substituido)
-
-[Roteiro agrupado](AUTENTICACAO_AGRUPADA.md): um Gmail de teste, duas guias no MESMO perfil Chrome. H08 automatico no Node; H07 assinatura alterada e checkpoint D1 antes do login valido; H09 cookie EQUIPE recusado no ALUNO. Saida no fim e tres JSONs para fecho.10/10 controles locais com API/verificador originais, RSA real e SQLite isolado. As tres linhas continuam PENDENTES; nenhuma alteracao de contagem ou criterio.
+Proximo bloco recomendado: consolidar H04b/H04c juntos por leitura dos registros e auditoria ja existentes, sem novo login/envio ou concessao. Identidade NULL no momento da admissao deve ser demonstrada pelo historico, nao pelo estado atual ja consumido. H43 continua aguardando a rotina diaria e fecho somente D1 em paralelo.
 
 ## Contagem e leitura correta
 
-- **54 cenarios funcionais H**: 13 encerrados (um com errata documental nao bloqueante), 5 parciais e 36 pendentes.
+- **54 cenarios funcionais H**: 15 encerrados (um com errata documental nao bloqueante), 4 parciais e 35 pendentes.
 - **7 ensaios E**: 1 encerrado, 5 pendentes e E-6 condicional nao acionado. Os seis nao condicionais precisam de conclusao ou tratamento explicito de pendencia no aceite.
 - **7 lotes de execucao**, nao sete comandos nem sete conversas garantidas. Alguns lotes precisam de varias contas, medicao e espera real.
 - A suite original local **178/178** ja passou; esses testes usam Google simulado e nao substituem o roteiro remoto.
@@ -93,8 +89,8 @@ Legenda: ENCERRADO/ENCERRADO_COM_ERRATA = provas completas registradas; AGUARDA_
 | H-06 | L2 | PENDENTE | token vencido (guardado da página por mais de 1 h) | 401 `TOKEN_EXPIRADO` |
 | H-07 | L2 | ENCERRADO | token alterado à mão (um byte da assinatura) | [Fecho com provas reais existentes](FECHO_H07_H08.json). |
 | H-08 | L2 | ENCERRADO | requisição de outra origem, sem `X-Gradip-Requisicao` ou com `text/plain` | [Fecho com provas reais existentes](FECHO_H07_H08.json). |
-| H-09 | L2 | PENDENTE | cookie da equipe apresentado no portal do aluno | 403 `PORTAL_DIVERGENTE` |
-| H-10 | L2 | PARCIAL | saída | [LOGIN_REAL_RESPONSAVEL_OK.json](LOGIN_REAL_RESPONSAVEL_OK.json), [FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json](FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json), [RECUSAS_GMAIL_RESPONSAVEL_OK.json](RECUSAS_GMAIL_RESPONSAVEL_OK.json); Logout 200, cookie funcional e zero sessoes vigentes provados. Falta a recusa explicita de reapresentacao do cookie antigo com evento. |
+| H-09 | L2 | ENCERRADO | cookie da equipe apresentado no portal do aluno | [HTTP remoto e D1 OK](HTTP_UNICO_RESPONSAVEL_OK.json); sessao sintetica auditada e provas browser anteriores reutilizadas. |
+| H-10 | L2 | ENCERRADO | saída | [HTTP remoto e D1 OK](HTTP_UNICO_RESPONSAVEL_OK.json); sessao sintetica auditada e provas browser anteriores reutilizadas. |
 | H-11 | L2 | PENDENTE | sessão expirada: `SESSAO_EQUIPE_MINUTOS` = 5 só para o ensaio | depois de 5 min, NEGADO `SESSAO_INVALIDA`; a rotina de 5 em 5 min encerra com EXPIRACAO; voltar a 480 depois |
 | H-12 | L2 | PENDENTE | conta bloqueada (`ACE.IDENTIDADE.BLOQUEAR`) | sessões encerradas; novo login NEGADO `CONTA_BLOQUEADA`, com evento |
 | H-13 | L2 | PENDENTE | custo de `ultimo_uso_em` | uma escrita por sessão a cada 5 min no máximo; anotar linhas escritas por hora de uso |

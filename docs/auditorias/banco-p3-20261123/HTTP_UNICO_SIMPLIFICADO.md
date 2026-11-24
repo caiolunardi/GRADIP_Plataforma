@@ -39,3 +39,10 @@ Se uma tentativa parou ANTES de criar qualquer sessao ou evento da fixture (por 
 ## Correcao112: execucao nao interativa
 
 A primeira execucao remota parou no export antes da carga. Diagnostico sanitizado indicou confirmacao interativa. O invocador usa agora --skip-confirmation em d1 export e --yes em d1 execute --file. Ambas as flags foram conferidas na fonte oficial e ajuda CLI real do Wrangler4.162.0; backup segue obrigatorio. Atualizar somente ensaio_http_unico_p3.mjs e executar novamente. O plano sem carga e retomado com os mesmos UUIDs conforme a guarda existente. Nova falha informa status do processo/codigo permitido/indicio de prompt, sem mensagem bruta privada.
+
+
+## Fecho113: execucao remota aprovada
+
+Responsavel apresentou teste_http_unico_p3 OK no produto 5c8376c: controle EQUIPE202, cookie EQUIPE na origem ALUNO403/PORTAL_DIVERGENTE, saida200/SUCESSO com cookie apagado e replay do cookie antigo403/NEGADO/SESSAO_INVALIDA. D1 confirma carga auditada, sessao correta/encerrada, uma saida API, recusa posterior com evento, zero sessoes ativas/perfis de teste e perfis preservados. Backup/marcador salvos privadamente, catalogo5/5,14 migrations e FK zero.
+
+H09/H10 encerrados no alcance dos criterios originais: protocolo HTTP remoto com sessao sintetica auditada, combinado com provas reais anteriores Google/browser. Nenhum novo login OAuth ou nova prova de SameSite/HttpOnly e alegado. H07/H08 reutilizados; nao repetir este ensaio. [Resultado original recebido](HTTP_UNICO_RESPONSAVEL_OK.json). A interrupcao do export da rodada112 foi superada pela execucao completa; seus registros historicos permanecem preservados.

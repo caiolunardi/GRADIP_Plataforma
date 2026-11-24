@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "112",
+  "rodada": "113",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -16,9 +16,9 @@
     "ensaios_e": 7,
     "lotes": 7,
     "funcionais": {
-      "PENDENTE": 36,
-      "PARCIAL": 5,
-      "ENCERRADO": 12,
+      "PENDENTE": 35,
+      "PARCIAL": 4,
+      "ENCERRADO": 14,
       "ENCERRADO_COM_ERRATA": 1
     },
     "operacionais": {
@@ -308,22 +308,27 @@
       "cenario": "cookie da equipe apresentado no portal do aluno",
       "esperado": "403 `PORTAL_DIVERGENTE`",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "403 `PORTAL_DIVERGENTE`"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "alcance": "Protocolo HTTP remoto com sessao sintetica auditada; provas anteriores de Google/cookie no navegador reutilizadas. Sem novo login OAuth ou nova prova de SameSite/HttpOnly."
     },
     {
       "id": "H-10",
       "cenario": "saída",
       "esperado": "200; cookie apagado; o cookie antigo dá NEGADO `SESSAO_INVALIDA`, com evento",
       "lote": "L2",
-      "status": "PARCIAL",
+      "status": "ENCERRADO",
       "evidencias": [
         "docs/auditorias/banco-p3-20261123/LOGIN_REAL_RESPONSAVEL_OK.json",
         "docs/auditorias/banco-p3-20261123/FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json",
-        "docs/auditorias/banco-p3-20261123/RECUSAS_GMAIL_RESPONSAVEL_OK.json"
+        "docs/auditorias/banco-p3-20261123/RECUSAS_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json"
       ],
-      "falta": "Logout 200, cookie funcional e zero sessoes vigentes provados. Falta a recusa explicita de reapresentacao do cookie antigo com evento."
+      "falta": "",
+      "alcance": "Protocolo HTTP remoto com sessao sintetica auditada; provas anteriores de Google/cookie no navegador reutilizadas. Sem novo login OAuth ou nova prova de SameSite/HttpOnly."
     },
     {
       "id": "H-11",
@@ -905,7 +910,7 @@
         "H-09",
         "H-10"
       ],
-      "estado": "EXPORT_SEM_PROMPT_CORRIGIDO_AGUARDA_RETOMADA",
+      "estado": "ENCERRADO_HTTP_REMOTO_D1_OK",
       "arquivo": "HTTP_UNICO_SIMPLIFICADO.md",
       "sessao": "SINTETICA_AUDITADA_5MIN_SEM_PERFIS_PESSOA_FICTICIA",
       "transporte": "HTTP_NODE_REMOTO",
@@ -914,7 +919,10 @@
       "efeitos": "BACKUP_MARCADOR_SESSAO_TEMPORARIA_AUDITORIA_HTTP_SAIDA_LIMPEZA",
       "validacao_local": "16/16; AJUDA_CLI_REAL_WRANGLER4.162.0_SEM_API_REMOTA",
       "interrupcao": "WRANGLER_FALHOU_EXPORT; CONFIRMACAO_INTERATIVA_INDICADA; SEM_FIXTURE_APLICADA",
-      "correcao": "EXPORT_SKIP_CONFIRMATION_EXECUTE_FILE_YES"
+      "correcao": "EXPORT_SKIP_CONFIRMATION_EXECUTE_FILE_YES",
+      "execucao_real": "CONTROLE202; PORTAL_DIVERGENTE403; SAIDA200_COOKIE_APAGADO; REPLAY403_SESSAO_INVALIDA_COM_EVENTO",
+      "fecho": "docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json",
+      "repetir_ensaio": false
     }
   ],
   "fecho_prazo": {
@@ -962,5 +970,17 @@
     "provas": "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
     "criterios_produto": "PRESERVADOS",
     "H10": "NAO_ENCERRADO_POR_EXTENSAO"
+  },
+  "fecho_http_unico": {
+    "arquivo": "docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json",
+    "H09": "ENCERRADO",
+    "H10": "ENCERRADO",
+    "sessao": "SINTETICA_AUDITADA",
+    "novo_login_google": false,
+    "sessoes_ativas": 0,
+    "perfis_teste": 0,
+    "perfis_preservados": true,
+    "criterios_originais": "PRESERVADOS",
+    "repetir_ensaio": false
   }
 }

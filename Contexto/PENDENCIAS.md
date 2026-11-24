@@ -1,16 +1,16 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — retomar ensaio HTTP apos corrigir confirmacao (24/11/2026)
+## Banco — H09/H10 encerrados por comando unico (24/11/2026)
 
-- [x] Registrar falha de exportacao antes da carga; diagnostico local indicou confirmacao interativa.
-- [x] Conferir Wrangler4.162.0 real local e fonte oficial: --skip-confirmation no export e --yes nos arquivos SQL.
-- [x] Corrigir invocador mantendo backup/guardas e diagnostico de processo seguro;16/16 controles locais.
-- [ ] Responsavel atualizar somente ensaio_http_unico_p3.mjs e executar um comando; enviar teste_http_unico_p3.
-- [ ] H09 ainda pendente/H10 parcial. Sessao sintetica auditada testa protocolo HTTP; provas anteriores Google/browser reutilizadas.
-- [x] H07/H08 encerrados; nao repetir.
-- [ ] H43 aguarda cron e leitura posterior; demais lacunas L2/L3–L7, parametros e aceite P3 antes de P4.
+Responsavel apresentou teste_http_unico_p3 OK no produto 5c8376c: controle EQUIPE202, cookie EQUIPE na origem ALUNO403/PORTAL_DIVERGENTE, saida200/SUCESSO com cookie apagado e replay do cookie antigo403/NEGADO/SESSAO_INVALIDA. D1 confirma carga auditada, sessao correta/encerrada, uma saida API, recusa posterior com evento, zero sessoes ativas/perfis de teste e perfis preservados. Backup/marcador salvos privadamente, catalogo5/5,14 migrations e FK zero.
 
-13 H encerrados,5 parciais,36 pendentes. [Rodada112](rodadas/2026-11-24-112-banco-p3-export-sem-prompt-corrigido.md).
+H09/H10 encerrados no alcance dos criterios originais: protocolo HTTP remoto com sessao sintetica auditada, combinado com provas reais anteriores Google/browser. Nenhum novo login OAuth ou nova prova de SameSite/HttpOnly e alegado. H07/H08 reutilizados; nao repetir este ensaio.
+
+Proximo bloco recomendado: consolidar H04b/H04c juntos por leitura dos registros e auditoria ja existentes, sem novo login/envio ou concessao. Identidade NULL no momento da admissao deve ser demonstrada pelo historico, nao pelo estado atual ja consumido. H43 continua aguardando a rotina diaria e fecho somente D1 em paralelo.
+
+Matriz:15 H encerrados(um com errata),4 parciais,35 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. P3 integral/P4 continuam pendentes.
+
+[Rodada113](rodadas/2026-11-24-113-banco-p3-h09-h10-encerrados.md) · [Resultado recebido](../docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json)
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 

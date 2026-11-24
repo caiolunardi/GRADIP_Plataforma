@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — backup sem prompt corrigido; retomar comando unico (24/11/2026)
+## Banco — H09/H10 encerrados por comando unico (24/11/2026)
 
-Execucao111 do responsavel parou em WRANGLER_FALHOU_EXPORT, antes de qualquer carga/sessao do ensaio. Diagnostico local sanitizado apontou confirmacao_interativa=true, sem indicio nas demais classes. Conferidos fonte oficial e ajuda CLI local do Wrangler4.162.0: export exige --skip-confirmation; execute de arquivo aceita --yes. Acrescentadas essas flags somente nessas chamadas, apos as guardas existentes. Backup continua obrigatorio.
+Responsavel apresentou teste_http_unico_p3 OK no produto 5c8376c: controle EQUIPE202, cookie EQUIPE na origem ALUNO403/PORTAL_DIVERGENTE, saida200/SUCESSO com cookie apagado e replay do cookie antigo403/NEGADO/SESSAO_INVALIDA. D1 confirma carga auditada, sessao correta/encerrada, uma saida API, recusa posterior com evento, zero sessoes ativas/perfis de teste e perfis preservados. Backup/marcador salvos privadamente, catalogo5/5,14 migrations e FK zero.
 
-16/16 controles locais com API original/SQLite isolado, Wrangler/HTTP simulados; flags agora exigidas no stub e erro classificado sem mensagem privada. Ajuda real CLI4.162.0 confirmou as opcoes sem API remota. [Registro do retorno](../docs/auditorias/banco-p3-20261123/EXPORT_HTTP_UNICO_INTERROMPIDO.json) e [rodada112](rodadas/2026-11-24-112-banco-p3-export-sem-prompt-corrigido.md).
+H09/H10 encerrados no alcance dos criterios originais: protocolo HTTP remoto com sessao sintetica auditada, combinado com provas reais anteriores Google/browser. Nenhum novo login OAuth ou nova prova de SameSite/HttpOnly e alegado. H07/H08 reutilizados; nao repetir este ensaio.
 
-**Proximo:** responsavel atualizar so ensaio_http_unico_p3.mjs e executar o mesmo comando unico; enviar um JSON. O plano anterior sem carga e arquivado/preservado e os UUIDs sao mantidos depois de conferir ausencia de sessao/evento, sem copiar credencial ou abrir paineis.
+Proximo bloco recomendado: consolidar H04b/H04c juntos por leitura dos registros e auditoria ja existentes, sem novo login/envio ou concessao. Identidade NULL no momento da admissao deve ser demonstrada pelo historico, nao pelo estado atual ja consumido. H43 continua aguardando a rotina diaria e fecho somente D1 em paralelo.
 
-H07/H08 encerrados pelas provas reais anteriores. H09 pendente e H10 parcial ate execucao HTTP remota com sessao sintetica auditada; Google/browser anteriores reutilizados, sem alegar novo OAuth/SameSite. [Roteiro simples](../docs/auditorias/banco-p3-20261123/HTTP_UNICO_SIMPLIFICADO.md). H43 aguarda cron independente. Nenhuma operacao remota do auditor, mudanca de produto/migrations,merge/deploy.
+Matriz:15 H encerrados(um com errata),4 parciais,35 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. P3 integral/P4 continuam pendentes.
 
-Matriz:13 H encerrados(um com errata),5 parciais,36 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. P3 integral/P4 pendentes.
+[Rodada113](rodadas/2026-11-24-113-banco-p3-h09-h10-encerrados.md) · [Resultado recebido](../docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json)
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

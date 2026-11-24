@@ -469,3 +469,10 @@ Responsavel pediu testes em comando unico, evitando PowerShell/contas/Console al
 ## Registro operacional — rodada112 (24/11/2026)
 
 Export interrompido por indicio de confirmacao interativa. Conferida versao4.162.0 e corrigidas flags especificas: export --skip-confirmation; execute --file --yes, somente no fluxo previamente guardado. Backup obrigatorio,alvo,pessoa ficticia e ausencia de perfis mantidos.16/16 controles locais; diagnostico seguro em falhas. Sem nova autorizacao de alvo/produto,criterio,aceite ou operacao remota do auditor. [Rodada112](rodadas/2026-11-24-112-banco-p3-export-sem-prompt-corrigido.md).
+
+
+## Registro operacional — rodada113 (24/11/2026)
+
+Responsavel apresentou teste_http_unico_p3 OK no produto 5c8376c: controle EQUIPE202, cookie EQUIPE na origem ALUNO403/PORTAL_DIVERGENTE, saida200/SUCESSO com cookie apagado e replay do cookie antigo403/NEGADO/SESSAO_INVALIDA. D1 confirma carga auditada, sessao correta/encerrada, uma saida API, recusa posterior com evento, zero sessoes ativas/perfis de teste e perfis preservados. Backup/marcador salvos privadamente, catalogo5/5,14 migrations e FK zero.
+
+H09/H10 encerrados no alcance dos criterios originais: protocolo HTTP remoto com sessao sintetica auditada, combinado com provas reais anteriores Google/browser. Nenhum novo login OAuth ou nova prova de SameSite/HttpOnly e alegado. H07/H08 reutilizados; nao repetir este ensaio. Nao e nova decisao arquitetural/permissao nem aceite integral P3. Sem operacao remota do auditor. [Rodada113](rodadas/2026-11-24-113-banco-p3-h09-h10-encerrados.md).
