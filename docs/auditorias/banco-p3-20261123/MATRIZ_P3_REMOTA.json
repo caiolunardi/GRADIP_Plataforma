@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "109",
+  "rodada": "110",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -869,6 +869,25 @@
       "causa": "LIMITACAO_DA_CONFERENCIA_ANTIGA_AO_BUSCAR_RECUSA_APENAS_NA_CHAVE_ORIGINAL; HIPOTESE_DE_ORDEM_PREMATURA_RETIRADA",
       "retomada": "DESNECESSARIA_NAO_EXECUTAR_NOVA_TENTATIVA",
       "diagnostico": "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json"
+    },
+    {
+      "lote": "L2",
+      "casos": [
+        "H-07",
+        "H-08",
+        "H-09"
+      ],
+      "estado": "PREPARADO_AGUARDANDO_EXECUCAO_REMOTA",
+      "arquivo": "AUTENTICACAO_AGRUPADA.md",
+      "conta": "GMAIL_TESTE_SEM_PERFIS",
+      "perfil_chrome": "MESMO_PERFIL_DUAS_GUIAS_EQUIPE_E_ALUNO",
+      "H07": "ASSINATURA_UM_BYTE_CHECKPOINT_D1_ANTES_LOGIN_VALIDO",
+      "H08": "TRES_POST_SEM_CREDENCIAIS_NO_NODE",
+      "H09": "COOKIE_EQUIPE_NO_ALUNO_SEM_COPIAR",
+      "token": "SOMENTE_MEMORIA_DESCARTADO_APOS_LOGIN_OU_ABORTO",
+      "ENVIO_DIRETO": "AUSENTE",
+      "validacao_local": "10/10_API_VERIFICADOR_ORIGINAIS_RSA2048_REAL_SQLITE_ISOLADO",
+      "operacoes_remotas_auditor": 0
     }
   ],
   "fecho_prazo": {

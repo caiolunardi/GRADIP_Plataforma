@@ -1,8 +1,12 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 109. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 110. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
+
+## Proximo bloco: H-07/H-08/H-09
+
+[Roteiro agrupado](AUTENTICACAO_AGRUPADA.md): um Gmail de teste, duas guias no MESMO perfil Chrome. H08 automatico no Node; H07 assinatura alterada e checkpoint D1 antes do login valido; H09 cookie EQUIPE recusado no ALUNO. Saida no fim e tres JSONs para fecho.10/10 controles locais com API/verificador originais, RSA real e SQLite isolado. As tres linhas continuam PENDENTES; nenhuma alteracao de contagem ou criterio.
 
 ## Contagem e leitura correta
 

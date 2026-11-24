@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — H04d/H20/H21 encerrados; sequencia inicial correta (24/11/2026)
+## Banco — H-07/H-08/H-09 agrupados preparados (24/11/2026)
 
-Diagnostico remoto do responsavel confirma: recusas sem perfil78/79; concessao82; leitura SUCESSO/LEITOR83 na mesma sessao; escrita negada84; revogacao85 e sessao inicial encerrada REVOGACAO no mesmo instante. Novo login87, leituras/escrita negadas88–90 com referencia aos pedidos originais e saida92; administrador tambem saiu. Estado final zero perfis/sessoes ativas do teste e alvos de escrita, admissao preservada, tres perfis administrativos, catalogo5/5,14migrations,FKzero.
+Responsavel autorizou os tres criterios. Preparado bloco com um Gmail de teste, sem perfis, em duas guias do MESMO perfil Chrome. H-08 automatico no Node: origem, cabecalho e tipo de conteudo invalidos, sem credenciais; exigir tres respostas403 com motivos explicitos. H-07 no navegador EQUIPE: token Google real com um byte da assinatura alterado,401 ASSINATURA_INVALIDA; checkpoint D1 antes do login valido verifica registros de acesso inalterados. Token original so em memoria; comando de continuacao exige fase/lote e checkpoint posterior a prova.
 
-**H04d/H20/H21 ENCERRADOS** pelos criterios originais. A sequencia do responsavel estava correta: hipotese anterior de revogacao prematura retirada. O erro posterior veio de nova leitura depois de outro login ja sem perfil; a consulta antiga procurava recusa so na chave original, onde havia SUCESSO. A retomada pedida pelo auditor foi desnecessaria para estes criterios. Preservados resumos INTERROMPIDO/DIVERGENTE e sua explicacao; nao reescrever como OK.
+Depois: login EQUIPE200 e cookie funcional202; copiar probe fixo ao ALUNO em outra guia do mesmo perfil, esperar403 PORTAL_DIVERGENTE e voltar a EQUIPE para saida200. Fecho D1 de um login/saida na mesma sessao, sem nova identidade/perfil e zero sessoes ativas. ENVIO_DIRETO ausente, sem Apps Script, administrador ou arquivos. Wrapper usa preparo RAIZ e nao seleciona a tentativa antiga de permissoes.
 
-[Relatorio](../docs/auditorias/banco-p3-20261123/PERMISSOES_ENCERRADAS.md), [prova recebida](../docs/auditorias/banco-p3-20261123/DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json), [fecho](../docs/auditorias/banco-p3-20261123/FECHO_H04D_H20_H21.json), [rodada109](rodadas/2026-11-24-109-banco-p3-h04d-h20-h21-encerrados.md). Plano/subpasta de retomada apenas preparados; nao executar. Nenhuma nova prova de replay(H10), cookie antigo/navegacao401, C12 ou demais L2 inferida.
+10/10 controles locais integrados com API/verificador originais, RSA2048 real e SQLite isolado com14 migrations; JWKS/Google/DOM/HTTP/Wrangler simulados. Recusas H07/H08 com zero chamadas D1 no local. Fontes, conta institucional, nome/UUID, catalogo/FK e base/checkpoint guardados. [Roteiro](../docs/auditorias/banco-p3-20261123/AUTENTICACAO_AGRUPADA.md) e [rodada110](rodadas/2026-11-24-110-banco-p3-h07-h08-h09-agrupados-preparados.md).
 
-**Proximo:** demais lacunas L2 em bloco proprio, aproveitando as provas existentes. H43 segue independente aguardando rotina diaria para FALHA_TRANSFERENCIA auditada e TRANSFERENCIA_NAO_CONCLUIDA; apenas leitura posterior, sem repetir carga/envio/Apps Script/Drive. ENVIO_DIRETO ausente.
+**Proximo:** responsavel executar e enviar JSON EQUIPE, JSON ALUNO e fecho PowerShell. H07/H08/H09 ainda PENDENTES ate provas reais. Nao confundir D1 OK com fechamento HTTP: combinar os tres resultados. Nenhuma operacao remota, alteracao de produto/migrations, merge ou deploy pelo auditor.
 
-Matriz:**11 H encerrados(um com errata),5 parciais,38 pendentes**; E4encerrado,cinco Ependentes,E6condicional. H31pasta1/7; P3integral/P4pendentes. Consolidacao documental,sem nova operacao remota,teste,alteracao de produto/migrations,merge/deploy pelo auditor.
+H04d/H20/H21 encerrados pela cronologia109; sequencia inicial correta, sem repetir a tentativa antiga. H43 aguarda rotina diaria em paralelo; apenas leitura posterior. Matriz inalterada: **11 H encerrados (um com errata), 5 parciais, 38 pendentes**; E4 encerrado, cinco E pendentes, E6 condicional. P3 integral/P4 pendentes.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

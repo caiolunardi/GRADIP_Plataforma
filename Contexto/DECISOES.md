@@ -454,3 +454,8 @@ Hipotese de ordem anterior nao confirmada pelo preflight107. Ler cronologia e re
 ## Registro operacional — rodada109 (24/11/2026)
 
 H04d/H20/H21 encerrados pelo diagnostico real e provas ja existentes. Sequencia inicial correta: leituraSUCESSO83 precede revogar85. Novo login87 e recusas referenciadas88–90 cumprem H21; consulta antiga nao reconhecia a referencia. Retirada hipotese de ordem prematura, assumida limitacao do auxiliar; nenhuma nova tentativa necessaria. Retornos originais preservados e criterios do produto intactos. Nao inferir replayH10/C12. Apenas consolidacao documental, sem operacao remota ou teste novo do auditor. [Rodada109](rodadas/2026-11-24-109-banco-p3-h04d-h20-h21-encerrados.md).
+
+
+## Registro operacional — rodada110 (24/11/2026)
+
+Responsavel autorizou agrupar H07/H08/H09. Um Gmail de teste em duas guias do MESMO perfil Chrome, sem perfis/admin. H08 no Node para ler403 sem interferencia do CORS; H07 token real alterado em um byte, checkpoint D1 antes do login valido, token original apenas em memoria; H09 cookie EQUIPE no ALUNO sem extrai-lo. Fecho combina dois JSONs do navegador e D1/H08.10/10 controles locais, RSA real/verificador/API originais/SQLite isolado; remotos pelo responsavel conforme D040. Criterios/produto/aceite inalterados. [Rodada110](rodadas/2026-11-24-110-banco-p3-h07-h08-h09-agrupados-preparados.md).

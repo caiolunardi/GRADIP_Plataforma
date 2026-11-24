@@ -1,18 +1,17 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — tres criterios L2 encerrados; H43 em paralelo (24/11/2026)
+## Banco — proximo bloco H-07/H-08/H-09 preparado (24/11/2026)
 
-- [x] H04d: sem perfil negado; pes.LEITOR le e continua sem escrever.
-- [x] H20: recusas403/PERFIL_SEM_OPERACAO e eventos ACE.ACESSO.NEGAR.
-- [x] H21: revogacao encerrou sessao; novo login negado e auditado; saidas confirmadas.
-- [x] Corrigir hipotese anterior: sequencia inicial correta; recusa posterior em execucao referenciada nao era reconhecida pelo lookup antigo.
-- [x] Preservar retornos originais e [fecho reutilizado](../docs/auditorias/banco-p3-20261123/FECHO_H04D_H20_H21.json); nao executar subpasta/tentativa nova apenas preparada.
-- [ ] Demais L2: nao recontar estas provas nem inferir H10/replay/C12/outros casos.
-- [ ] H43: cron diario e apenas leitura posterior; nao repetir carga/envio/Apps Script/Drive.
-- [ ] L3Workspace/escopo,L4fila/Google/H31outros6tipos,L5auditoria,L6recuperacao autorizada,L7tempo/cotas/custos.
-- [ ] P3-OBS-01,parametros e aceite integralP3 antes de P4.
+- [x] H04d/H20/H21 encerrados; preservar provas109 e nao executar retomada antiga.
+- [x] Preparar assinatura alterada, tres recusas H08 e cookie EQUIPE no ALUNO em uma rodada;10/10 controles locais com verificador/API originais e RSA real.
+- [ ] Responsavel executar [roteiro](../docs/auditorias/banco-p3-20261123/AUTENTICACAO_AGRUPADA.md): um Gmail de teste, duas guias no MESMO perfil Chrome, sem administrador.
+- [ ] Checkpoint H07 antes do login valido; depois H09 e saida. Enviar JSON EQUIPE, JSON ALUNO e fecho D1/H08.
+- [ ] Concluir H07/H08/H09 somente com os codigos HTTP reais e as conferencias, sem aprovar apenas por preparo local.
+- [ ] H04b/H04c: lacunas documentais ainda em aberto; aproveitar registros existentes antes de repetir admissao/login.
+- [ ] Demais L2 e L3–L7; H43 aguarda rotina diaria, somente leitura posterior sem repetir carga/Apps Script/Drive.
+- [ ] P3-OBS-01, parametros e aceite integral P3 antes de P4.
 
-11 H encerrados,5 parciais,38 pendentes; E4encerrado,cinco Ependentes,E6condicional. [Rodada109](rodadas/2026-11-24-109-banco-p3-h04d-h20-h21-encerrados.md).
+11 H encerrados,5 parciais,38 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. [Rodada110](rodadas/2026-11-24-110-banco-p3-h07-h08-h09-agrupados-preparados.md).
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 
