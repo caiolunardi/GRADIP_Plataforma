@@ -29,8 +29,13 @@ Enviar somente o ultimo JSON. O comando nao usa o seletor privado da tentativa a
 
 ## Validacao local
 
-15/15 controles com API original e SQLite real isolado,14 migrations. Wrangler e transporte HTTPS simulados; nenhuma operacao remota pelo auditor. Ciclo completo e reexecucao sem repetir; sessao antiga ficticia; resposta H09 divergente; falha de rede com limpeza dirigida; resposta perdida depois da carga; SQL parcialmente aplicado; fonte adulterada; conta Cloudflare errada; prova H07 invalida; pessoa fora do nome ficticio esperado; perfil vigente; marcador/backup invalidos; configuracao mudando depois do backup. Conferidos FK zero, limpeza e ausencia do segredo bruto em arquivos/saidas. Sem testes novos para documentacao ou criterio ja aprovado.
+16/16 controles com API original e SQLite real isolado,14 migrations. Wrangler e transporte HTTPS simulados; nenhuma operacao remota pelo auditor. Ciclo completo e reexecucao sem repetir; sessao antiga ficticia; resposta H09 divergente; falha de rede com limpeza dirigida; resposta perdida depois da carga; SQL parcialmente aplicado; fonte adulterada; conta Cloudflare errada; prova H07 invalida; pessoa fora do nome ficticio esperado; perfil vigente; marcador/backup invalidos; configuracao mudando depois do backup. Conferidos FK zero, limpeza e ausencia do segredo bruto em arquivos/saidas. Sem testes novos para documentacao ou criterio ja aprovado.
 
 Comando local: `node --no-warnings docs/auditorias/banco-p3-20261123/testes_http_unico_p3.mjs <produto-fixado>`.
 
 Se uma tentativa parou ANTES de criar qualquer sessao ou evento da fixture (por exemplo, backup falhou), a reexecucao comprova ausencia de ambos, arquiva o plano antigo, conserva os UUIDs e gera outra credencial somente em memoria. Nao reutiliza segredo perdido nem modifica carga remota preexistente. Controle de retomada apos backup sem carga incluido.
+
+
+## Correcao112: execucao nao interativa
+
+A primeira execucao remota parou no export antes da carga. Diagnostico sanitizado indicou confirmacao interativa. O invocador usa agora --skip-confirmation em d1 export e --yes em d1 execute --file. Ambas as flags foram conferidas na fonte oficial e ajuda CLI real do Wrangler4.162.0; backup segue obrigatorio. Atualizar somente ensaio_http_unico_p3.mjs e executar novamente. O plano sem carga e retomado com os mesmos UUIDs conforme a guarda existente. Nova falha informa status do processo/codigo permitido/indicio de prompt, sem mensagem bruta privada.

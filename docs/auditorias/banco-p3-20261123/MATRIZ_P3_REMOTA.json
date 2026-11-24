@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "111",
+  "rodada": "112",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -905,14 +905,16 @@
         "H-09",
         "H-10"
       ],
-      "estado": "PREPARADO_COMANDO_UNICO_AGUARDA_EXECUCAO_REMOTA",
+      "estado": "EXPORT_SEM_PROMPT_CORRIGIDO_AGUARDA_RETOMADA",
       "arquivo": "HTTP_UNICO_SIMPLIFICADO.md",
       "sessao": "SINTETICA_AUDITADA_5MIN_SEM_PERFIS_PESSOA_FICTICIA",
       "transporte": "HTTP_NODE_REMOTO",
       "novo_login_google": false,
       "provas_anteriores": "H07_H08_GOOGLE_BROWSER_REUTILIZADOS",
       "efeitos": "BACKUP_MARCADOR_SESSAO_TEMPORARIA_AUDITORIA_HTTP_SAIDA_LIMPEZA",
-      "validacao_local": "15/15_API_ORIGINAL_SQLITE_ISOLADO_WRANGLER_HTTPS_SIMULADOS"
+      "validacao_local": "16/16; AJUDA_CLI_REAL_WRANGLER4.162.0_SEM_API_REMOTA",
+      "interrupcao": "WRANGLER_FALHOU_EXPORT; CONFIRMACAO_INTERATIVA_INDICADA; SEM_FIXTURE_APLICADA",
+      "correcao": "EXPORT_SKIP_CONFIRMATION_EXECUTE_FILE_YES"
     }
   ],
   "fecho_prazo": {

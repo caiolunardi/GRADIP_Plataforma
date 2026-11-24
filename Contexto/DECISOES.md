@@ -464,3 +464,8 @@ Responsavel autorizou agrupar H07/H08/H09. Um Gmail de teste em duas guias do ME
 ## Registro operacional — rodada111 (24/11/2026)
 
 Responsavel pediu testes em comando unico, evitando PowerShell/contas/Console alternados. H07/H08 encerrados pelas provas reais existentes. Preparado H09/H10 em protocolo HTTP remoto com sessao sintetica curta/auditada,backup/marcador e limpeza, sem mudar produto/perfis/admissao. Provas anteriores Google/browser reutilizadas; sessao sintetica nao e novo OAuth ou nova prova de SameSite/HttpOnly. Guardas originais e criterios de H09/replay H10 preservados; remoto ainda pelo responsavel(D040).15/15 controles locais,nenhuma operacao remota do auditor. [Rodada111](rodadas/2026-11-24-111-banco-p3-h07-h08-encerrados-http-unico-preparado.md).
+
+
+## Registro operacional — rodada112 (24/11/2026)
+
+Export interrompido por indicio de confirmacao interativa. Conferida versao4.162.0 e corrigidas flags especificas: export --skip-confirmation; execute --file --yes, somente no fluxo previamente guardado. Backup obrigatorio,alvo,pessoa ficticia e ausencia de perfis mantidos.16/16 controles locais; diagnostico seguro em falhas. Sem nova autorizacao de alvo/produto,criterio,aceite ou operacao remota do auditor. [Rodada112](rodadas/2026-11-24-112-banco-p3-export-sem-prompt-corrigido.md).

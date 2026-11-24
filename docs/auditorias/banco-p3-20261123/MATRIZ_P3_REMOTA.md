@@ -1,10 +1,14 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 111. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 112. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
-## Proximo: um comando para H09/H10
+## Proximo: retomar comando H09/H10 com export sem prompt
+
+Rodada112: export interrompido antes da carga; diagnostico indicou confirmacao interativa. Corrigido --skip-confirmation no export e --yes nos arquivos SQL, conferidos com ajuda CLI4.162.0 e16/16 controles locais. Backup/guardas preservados;H09 pendente/H10 parcial. [Registro](EXPORT_HTTP_UNICO_INTERROMPIDO.json).
+
+### Comando111 (mantido com correcao112)
 
 H07/H08 encerrados com provas existentes. [Roteiro simplificado](HTTP_UNICO_SIMPLIFICADO.md): sessao sintetica auditada, guardas HTTP remotas e replay do cookie apos saida; backup/marcador e limpeza automaticos. Sem Console/navegador/novo Google.15/15 controles locais. H09 permanece PENDENTE e H10 PARCIAL ate o resultado real. Provas browser/Google anteriores reutilizadas; nao alegar novo OAuth/SameSite.
 

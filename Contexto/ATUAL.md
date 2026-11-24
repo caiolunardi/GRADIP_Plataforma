@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — H07/H08 encerrados; comando unico para H09/H10 (24/11/2026)
+## Banco — backup sem prompt corrigido; retomar comando unico (24/11/2026)
 
-Responsavel apresentou assinatura alterada401/ASSINATURA_INVALIDA, checkpoint H07 sem mudancas e H08 com tres recusas403 corretas. **H07 e H08 ENCERRADOS** por provas reais existentes. Fecho geral110 DIVERGENTE e painel EM_ANDAMENTO preservados: esperavam login valido e H09, ainda nao executados. Ponte nao encontrada indica ausencia do painel em memoria, sem concluir recarga/troca de guia. [Provas](../docs/auditorias/banco-p3-20261123/PROVAS_H07_H08_RESPONSAVEL.json) e [fecho](../docs/auditorias/banco-p3-20261123/FECHO_H07_H08.json).
+Execucao111 do responsavel parou em WRANGLER_FALHOU_EXPORT, antes de qualquer carga/sessao do ensaio. Diagnostico local sanitizado apontou confirmacao_interativa=true, sem indicio nas demais classes. Conferidos fonte oficial e ajuda CLI local do Wrangler4.162.0: export exige --skip-confirmation; execute de arquivo aceita --yes. Acrescentadas essas flags somente nessas chamadas, apos as guardas existentes. Backup continua obrigatorio.
 
-Responsavel pediu simplificar. Preparado **um comando PowerShell/Node, sem Console ou navegador**, que reaproveita H07/H08; valida provas/fontes/conta/D1/pessoa ficticia sem perfis; salva backup/marcador; encerra sessoes antigas so dessa pessoa com auditoria; cria uma sessao sintetica EQUIPE de5 minutos e testa controle202,ALUNO403 PORTAL_DIVERGENTE,saida200/Set-Cookie apagado e cookie antigo403 SESSAO_INVALIDA com evento. Fecho D1 e limpeza automaticos, segredo bruto somente em memoria. Reexecucao de sucesso reconfere sem nova sessao ou HTTP.
+16/16 controles locais com API original/SQLite isolado, Wrangler/HTTP simulados; flags agora exigidas no stub e erro classificado sem mensagem privada. Ajuda real CLI4.162.0 confirmou as opcoes sem API remota. [Registro do retorno](../docs/auditorias/banco-p3-20261123/EXPORT_HTTP_UNICO_INTERROMPIDO.json) e [rodada112](rodadas/2026-11-24-112-banco-p3-export-sem-prompt-corrigido.md).
 
-Escopo explicito: guardas de protocolo HTTP remoto, sessao sintetica auditada como MANUTENCAO. Login Google/transporte browser anteriores reutilizados; nao alegar novo OAuth/SameSite/HttpOnly no navegador. Nenhum perfil/identidade novo.15/15 controles locais com API original e SQLite isolado, Wrangler/HTTPS simulados. [Roteiro](../docs/auditorias/banco-p3-20261123/HTTP_UNICO_SIMPLIFICADO.md), [rodada111](rodadas/2026-11-24-111-banco-p3-h07-h08-encerrados-http-unico-preparado.md).
+**Proximo:** responsavel atualizar so ensaio_http_unico_p3.mjs e executar o mesmo comando unico; enviar um JSON. O plano anterior sem carga e arquivado/preservado e os UUIDs sao mantidos depois de conferir ausencia de sessao/evento, sem copiar credencial ou abrir paineis.
 
-**Proximo:** responsavel executar apenas o comando unico e enviar um JSON final. H09 ainda PENDENTE e H10 PARCIAL ate o resultado. Roteiro manual110 substituido para este caso; nao pedir repeticao H07/H08 ou novos logins/paineis. ENVIO_DIRETO ausente, H43 aguarda cron independente.
+H07/H08 encerrados pelas provas reais anteriores. H09 pendente e H10 parcial ate execucao HTTP remota com sessao sintetica auditada; Google/browser anteriores reutilizados, sem alegar novo OAuth/SameSite. [Roteiro simples](../docs/auditorias/banco-p3-20261123/HTTP_UNICO_SIMPLIFICADO.md). H43 aguarda cron independente. Nenhuma operacao remota do auditor, mudanca de produto/migrations,merge/deploy.
 
-Matriz: **13 H encerrados (um com errata),5 parciais,36 pendentes**. E4 encerrado,cinco E pendentes,E6 condicional. P3 integral/P4 pendentes. Sem operacao remota do auditor, alteracao de produto/migrations,merge/deploy.
+Matriz:13 H encerrados(um com errata),5 parciais,36 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. P3 integral/P4 pendentes.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

@@ -1,17 +1,16 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — comando unico para fechar lacunas HTTP (24/11/2026)
+## Banco — retomar ensaio HTTP apos corrigir confirmacao (24/11/2026)
 
-- [x] H07 e H08 encerrados: assinatura alterada401,checkpoint inalterado e tres recusas403 corretas. Preservar retornos originais parciais.
-- [x] Reconhecer excesso de trocas do roteiro110; substituir por [um comando PowerShell](../docs/auditorias/banco-p3-20261123/HTTP_UNICO_SIMPLIFICADO.md), sem navegador/Console/novo Google.
-- [x] Sessao sintetica auditada,backup/marcador,guardas de alvo/pessoa/perfis,HTTP/fecho/limpeza automaticos;15/15 controles locais.
-- [ ] Responsavel executar e enviar apenas teste_http_unico_p3. H09 PENDENTE; H10 PARCIAL ate codigoHTTP,Set-Cookie,recusa do cookie antigo e evento reais.
-- [ ] Nao repetir H07/H08 ou contar sessao sintetica como novo login OAuth/transporte navegador.
-- [ ] H04b/H04c: lacunas documentais restantes; aproveitar registros existentes.
-- [ ] Demais L2/L3–L7 e H43: rotina diaria e apenas leitura posterior, sem repetir carga/envio/Apps Script/Drive.
-- [ ] P3-OBS-01,parametros e aceite integral P3 antes de P4.
+- [x] Registrar falha de exportacao antes da carga; diagnostico local indicou confirmacao interativa.
+- [x] Conferir Wrangler4.162.0 real local e fonte oficial: --skip-confirmation no export e --yes nos arquivos SQL.
+- [x] Corrigir invocador mantendo backup/guardas e diagnostico de processo seguro;16/16 controles locais.
+- [ ] Responsavel atualizar somente ensaio_http_unico_p3.mjs e executar um comando; enviar teste_http_unico_p3.
+- [ ] H09 ainda pendente/H10 parcial. Sessao sintetica auditada testa protocolo HTTP; provas anteriores Google/browser reutilizadas.
+- [x] H07/H08 encerrados; nao repetir.
+- [ ] H43 aguarda cron e leitura posterior; demais lacunas L2/L3–L7, parametros e aceite P3 antes de P4.
 
-13 H encerrados,5 parciais,36 pendentes. [Rodada111](rodadas/2026-11-24-111-banco-p3-h07-h08-encerrados-http-unico-preparado.md).
+13 H encerrados,5 parciais,36 pendentes. [Rodada112](rodadas/2026-11-24-112-banco-p3-export-sem-prompt-corrigido.md).
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 
