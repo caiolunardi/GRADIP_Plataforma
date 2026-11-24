@@ -50,3 +50,8 @@ export function consultasFecho(p,marco){validarPlano(p);if(!Number.isSafeInteger
  return queries;
 }
 export function fechoValido(rows){const a=rows[0];if(!a||rows.length!==9)return false;const esperados={atribuicao_revogada:1,perfis_ativos_teste:0,pessoas_negadas_criadas:0,admissao_preservada:1,sessoes_ativas_teste:0,perfis_admin_preservados:3,sessao_antiga_revogada_no_mesmo_instante:1,nova_sessao_encerrada:1,leitura_na_sessao_original:1,recusa_na_sessao_revogada:1,provas_na_mesma_sessao:3,ordem_das_provas:1};return Object.entries(esperados).every(([k,v])=>a[k]===v)&&EXEC.every((k,i)=>rows[i+1]?.etapa===k&&rows[i+1].eventos_conformes===1);}
+
+export function consultaOrdemAnterior(p){validarPlano(p);
+ const l=evento(p,'com_leitura'),g=evento(p,'conceder'),r=evento(p,'revogar');
+ return `SELECT ${count(g+" AND resultado='SUCESSO'",'concessoes')}, ${count(r+" AND resultado='SUCESSO'",'revogacoes')}, ${count(l+" AND resultado='NEGADO' AND motivo_codigo='PERFIL_SEM_OPERACAO'",'leitura_negada')}, ${count(l+` AND (seq<(SELECT seq FROM ${g} AND resultado='SUCESSO') OR seq>(SELECT seq FROM ${r} AND resultado='SUCESSO'))`,'leitura_fora_da_janela')}`;
+}

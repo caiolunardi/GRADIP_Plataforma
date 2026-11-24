@@ -22,7 +22,7 @@ Apos obter os arquivos deste commit em seu preparo privado, execute `permissoes_
 
 No perfil Chrome isolado, abra o portal ALUNO, cole o codigo no Console e entre com o Gmail de teste. Espere as duas recusas iniciais e mantenha a guia aberta.
 
-Execute o mesmo PowerShell com `-Administrador`; ele copia o outro painel. No outro perfil Chrome, portal EQUIPE, cole e entre com seu Gmail administrador. **Conceder leitor**. Volte ao TESTE: **Testar leitor**. Volte ao ADMINISTRADOR: **Revogar leitor**. Volte ao TESTE: **Conferir revogacao**, depois clique novamente no Google com o Gmail de teste. Os dois paineis devem terminar OK e com sessao encerrada. Copie os dois JSONs.
+Execute o mesmo PowerShell com `-Administrador`; ele copia o outro painel. No outro perfil Chrome, portal EQUIPE, cole e entre com seu Gmail administrador. **Conceder leitor**. Volte ao TESTE: **Testar leitor**. Volte ao ADMINISTRADOR: **marque a confirmacao de que a leitura 200 e a escrita 403 passaram no TESTE** e clique **Revogar leitor**. Volte ao TESTE: **Conferir revogacao**, depois clique novamente no Google com o Gmail de teste. Os dois paineis devem terminar OK e com sessao encerrada. Copie os dois JSONs.
 
 Por fim, execute `permissoes_p3.ps1 -Conferir` e envie o JSON D1 junto com os dois anteriores. Nao precisa repetir outra conferencia ou abrir o Apps Script.
 
@@ -34,6 +34,19 @@ Nao execute o modo inicial novamente depois de salvar a base. O preflight recusa
 
 ## Validacao local
 
-`node --no-warnings docs/auditorias/banco-p3-20261123/testes_permissoes_p3.mjs <diretorio-do-produto-fixado>`: 8/8 controles, API original com 14 migrations e SQLite real isolado; Google, DOM, transporte HTTP e Wrangler simulados. Ciclo completo, fecho divergente, falha no fecho, conta Google incorreta sem requisicao, resposta de concessao perdida com retirada, fonte adulterada, conta Cloudflare divergente e UUID/injecao invalido. Fechos e preflight sem escrita; SQLs separados menores que 6 KB, sem UNION. Sem operacoes remotas. PowerShell 5.1 segue os invocadores anteriores; sua execucao real continua a cargo do responsavel.
+`node --no-warnings docs/auditorias/banco-p3-20261123/testes_permissoes_p3.mjs <diretorio-do-produto-fixado>`: 10/10 controles, API original com 14 migrations e SQLite real isolado; Google, DOM, transporte HTTP e Wrangler simulados. Ciclo completo, fecho divergente, falha no fecho, conta Google incorreta sem requisicao, resposta de concessao perdida com retirada, fonte adulterada, conta Cloudflare divergente e UUID/injecao invalido. Fechos e preflight sem escrita; SQLs separados menores que 6 KB, sem UNION. Sem operacoes remotas. Inclui ordem invertida, diagnostico D1, retomada em subpasta sem alterar evidencias anteriores e recusa de retomada sem prova de ordem. PowerShell 5.1 segue os invocadores anteriores; sua execucao real continua a cargo do responsavel.
 
 H-04b/H-04c, assinatura/token expirado, demais permissoes, replay depois da saida H-10 e outros cenarios nao sao encerrados por este bloco. A recusada sessao de revogacao nao e prova de replay apos logout.
+
+
+## Retomada da tentativa interrompida (rodada 107)
+
+As imagens mostram retirada do leitor e saida administrativa OK; o painel teste recebeu PERFIL_SEM_OPERACAO ao tentar a leitura que deveria ocorrer durante a concessao. A ordem dos cliques e uma hipotese ate a leitura D1; os erros de telemetria Google/COOP nao substituem a resposta 403 real do Worker. O motivo generico do painel antigo e impreciso para esta resposta.
+
+Atualize os auxiliares para a rodada 107 e execute o wrapper original com `-Retomar`. Ele preserva todos os planos/bases/arquivos anteriores no lugar e cria uma subpasta privada com copia das fontes/entradas necessarias e SOMENTE o ID publico do cliente Google. Nao copia chaves de integridade ou outros segredos. Novo plano/UUIDs, sem colidir com o evento de recusa ja registrado. O seletor privado faz os modos `-Administrador` e `-Conferir` do wrapper raiz usarem a nova tentativa automaticamente.
+
+Antes de copiar o painel, o D1 precisa confirmar zero perfis/sessoes ativas do teste e a ordem da tentativa anterior: uma concessao, uma revogacao e uma leitura recusada FORA do intervalo entre elas. Se a leitura recusada ocorreu dentro do intervalo ou o estado divergir, o roteiro para e pede diagnostico, sem liberar a repeticao. O auditor nao executa essa leitura remota.
+
+Depois do preflight OK, recarregue os dois portais (F5) para remover os paineis antigos. Cole o novo painel TESTE no perfil isolado e entre. Depois gere o painel ADMINISTRADOR pelo wrapper raiz. Numeracao global: login/recusas (1), conceder (2), testar leitor no outro perfil (3), confirmar e revogar (4), conferir revogacao e novo login (5). O checkbox administrativo reduz o risco de revogar antes da troca de perfil. Em resposta perdida/falha, a retirada de emergencia continua habilitada sem depender da confirmacao.
+
+A retomada nao autoriza novas baterias de arquivos, Apps Script ou H-43. As linhas H-04d/H-20/H-21 permanecem pendentes ate as provas completas.

@@ -5,7 +5,7 @@ import {pathToFileURL,fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {conferir} from './conferir_preflight.mjs';
-import {SHA,validarPlano,consultaBase,baseValida,consultasFecho,fechoValido} from './permissoes_p3.mjs';
+import {SHA,validarPlano,consultaBase,baseValida,consultasFecho,fechoValido,consultaOrdemAnterior} from './permissoes_p3.mjs';
 const BANCO='gradip-homologacao';
 const ler=p=>readFileSync(p,'utf8');
 const salvar=(p,v)=>writeFileSync(p,JSON.stringify(v,null,2)+'\n',{mode:0o600});
@@ -16,6 +16,7 @@ export async function conferirPermissoes({preparo,provaP2,ferramentas,chamar=spa
  for(let p=preparo;;p=resolve(p,'..')){if(existsSync(join(p,'.git')))falhar('PREPARO_PRIVADO_DENTRO_DE_GIT');if(p===resolve(p,'..'))break;}
  const codigo=join(preparo,'codigo');
  const inputs=['envio-gmail-plano.json','admissao-inicial-plano.json','permissoes-plano.json','wrangler.homologacao.jsonc'];
+ if(existsSync(join(preparo,'permissoes-origem-plano.json')))inputs.push('permissoes-origem-plano.json');
  const textos=Object.fromEntries(inputs.map(n=>[n,ler(join(preparo,n))]));
  const adm=JSON.parse(textos[inputs[0]]),admin=JSON.parse(textos[inputs[1]]),p=validarPlano(JSON.parse(textos[inputs[2]]));
  if(p.email!==adm.email||p.pessoa!==adm.pessoa||p.admissao!==adm.admissao||p.admin_email!==admin.email||p.admin_pessoa!==admin.ids?.pessoa)falhar('PLANOS_DIVERGENTES');
@@ -34,7 +35,7 @@ export async function conferirPermissoes({preparo,provaP2,ferramentas,chamar=spa
   if(ler(join(provaP2,'prova.json'))!==provaTexto||inputs.some(n=>ler(join(preparo,n))!==textos[n]))falhar('ALVO_OU_PLANO_MUDOU');
  };
  verificar();
- const candidatas=ferramentas?[ferramentas]:[join(provaP2,'ferramentas'),join(provaP2,'..','P1-e330bd6','ensaio','ferramentas'),join(preparo,'..','ferramentas')];
+ const candidatas=ferramentas?[ferramentas]:[join(provaP2,'ferramentas'),join(provaP2,'..','P1-e330bd6','ensaio','ferramentas'),join(preparo,'..','ferramentas'),join(preparo,'..','..','ferramentas')];
  const f=candidatas.find(p=>existsSync(join(p,'node_modules/wrangler/package.json'))&&JSON.parse(ler(join(p,'node_modules/wrangler/package.json'))).version==='4.162.0');
  if(!f)falhar('WRANGLER_4.162.0_NAO_LOCALIZADO');
  informar('Conferindo conta institucional, D1 e 14 migrations, somente leitura...');
@@ -69,8 +70,15 @@ export async function conferirPermissoes({preparo,provaP2,ferramentas,chamar=spa
   informar('Conferindo admissao, ausencia de perfis e sessoes do teste e administrador...');
   const rows=consulta(consultaBase(p),'base');if(rows.length!==1)falhar('BASE_REMOTA_INVALIDA');
   const r=rows[0];if(!baseValida(r))return {preflight_permissoes_p3:'DIVERGENTE',somente_leitura:true,retrato:r};
+  let anterior=null;
+  if(textos['permissoes-origem-plano.json']){
+   const old=validarPlano(JSON.parse(textos['permissoes-origem-plano.json']));
+   if(old.pessoa!==p.pessoa||old.admin_pessoa!==p.admin_pessoa||old.atribuicao===p.atribuicao)falhar('ORIGEM_DIVERGENTE');
+   const rows=consulta(consultaOrdemAnterior(old),'ordem-anterior');anterior=rows[0];
+   if(rows.length!==1||!['concessoes','revogacoes','leitura_negada','leitura_fora_da_janela'].every(k=>anterior[k]===1))return {preflight_permissoes_p3:'DIVERGENTE',somente_leitura:true,motivo:'ORDEM_ANTERIOR_NAO_CONFIRMADA_NAO_REPETIR',tentativa_anterior:anterior??null};
+  }
   salvar(arqBase,{revisao:SHA,plano_sha256:planoHash,retrato:r});
-  return {preflight_permissoes_p3:'OK',somente_leitura:true,catalogo:'5/5',migrations:14,violacoes_fk:0};
+  return {preflight_permissoes_p3:'OK',somente_leitura:true,catalogo:'5/5',migrations:14,violacoes_fk:0,...(anterior?{tentativa_anterior:anterior,causa_anterior:'LEITURA_FORA_DA_JANELA_DO_PERFIL'}:{})};
  }
  informar('Conferindo atribuicao, revogacao, sessoes, negativas e auditoria...');
  const rows=[];

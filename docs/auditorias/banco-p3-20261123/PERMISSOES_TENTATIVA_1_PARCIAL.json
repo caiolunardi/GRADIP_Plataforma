@@ -1,0 +1,13 @@
+{
+  "rodada": "107",
+  "data": "2026-11-24",
+  "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "fontes": "JSON inicial e imagens dos paineis apresentados pelo responsavel no chat; sem credenciais ou identificadores privados",
+  "teste_inicial": {"login_http":200,"leitura_sem_perfil_http":403,"escrita_sem_perfil_http":403,"motivo_recusas":"PERFIL_SEM_OPERACAO","provas_ok":true},
+  "administrador": {"login_http":200,"concessao_http":200,"revogacao_http":200,"saida_http":200,"permissoes_p3":"OK","sessao_encerrada":true},
+  "teste_interrompido": {"etapa":"leitura_com_perfil","http":403,"resposta":"NEGADO","motivo_worker":"PERFIL_SEM_OPERACAO","ok":false,"permissoes_p3":"INTERROMPIDO","sessao_encerrada_no_resumo":false,"motivo_generico_painel_antigo":"FALHA_DE_REDE_CORS_OU_RESPOSTA"},
+  "diagnostico": "Resposta HTTP do Worker confirmada; motivo generico do painel impreciso. Leitura depois da revogacao e compativel com a sequencia das imagens, mas ordem precisa de confirmacao D1.",
+  "retomada": "PREPARADA_AGUARDA_CONFIRMACAO_D1_DA_ORDEM_E_ESTADO_SEM_PERFIL_SESSAO_ATIVA",
+  "linhas_H04d_H20_H21": "PENDENTES_DE_FECHO_COMPLETO",
+  "operacoes_remotas_pelo_auditor":0
+}

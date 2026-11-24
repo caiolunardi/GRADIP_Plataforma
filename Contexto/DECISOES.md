@@ -439,3 +439,8 @@ Responsavel apresentou imagens das duas execucoes e JSONs D1/Drive. H-42 encerra
 ## Registro operacional — rodada 106 (24/11/2026)
 
 Autorizado avancar L2 em paralelo a espera H-43. Agrupar H-04d/H-20/H-21 num unico roteiro com dois perfis Chrome e somente pes.LEITOR temporario do Gmail de teste. API original concede/revoga; D1 somente leitura confirma base, eventos, sessoes e retirada. Admissao preservada; ENVIO_DIRETO ausente. 8/8 controles locais nao substituem provas remotas. Sem nova decisao de produto, alteracao de criterios ou aceite. D-040 preservada. [Rodada 106](rodadas/2026-11-24-106-banco-p3-permissoes-agrupadas-preparadas.md).
+
+
+## Registro operacional — rodada107 (24/11/2026)
+
+L2 interrompido na leitura com perfil depois de administrador conceder/revogar/sair. Retomada apenas se D1 confirmar que a recusa ocorreu fora da janela da atribuicao e nao houver perfil/sessao ativa de teste. Planos anteriores preservados; novos UUIDs em subpasta privada, selecao automatica nos modos do wrapper raiz. Etapas numeradas, confirmacao antes de revogacao e retirada de emergencia preservada. 10/10 controles locais; nenhum aceite remoto ou mudanca de produto/criterios. D-040 preservada. [Rodada107](rodadas/2026-11-24-107-banco-p3-permissoes-retomada-por-ordem-preparada.md).

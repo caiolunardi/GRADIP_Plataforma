@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — L2 H-04d/H-20/H-21 agrupados preparados; H-43 aguarda rotina (24/11/2026)
+## Banco — permissoes: tentativa interrompida; retomada dirigida preparada (24/11/2026)
 
-Responsavel autorizou avancar. Preparados dois paineis privados em perfis Chrome separados: teste sem perfil, concessao temporaria pes.LEITOR, leitura permitida/escrita negada na mesma sessao, revogacao pelo administrador, cookie antigo recusado e novo login sem permissao. Saidas e retirada do leitor no fim. Admissao/identidade preservadas e ENVIO_DIRETO ausente; nenhum novo envio ou Apps Script. [Roteiro](../docs/auditorias/banco-p3-20261123/PERMISSOES_AGRUPADAS.md).
+Teste inicial: login200 e duas recusas403/PERFIL_SEM_OPERACAO. Administrador: concessao/revogacao/saida200, painel OK. Imagem posterior do teste: leitura_com_perfil403/PERFIL_SEM_OPERACAO e painel INTERROMPIDO. Mensagem generica de rede/CORS do painel antigo e imprecisa, pois houve resposta HTTP/JSON do Worker. Ordem fora da janela do perfil e hipotese compativel com as imagens, a confirmar no D1. [Registro parcial](../docs/auditorias/banco-p3-20261123/PERMISSOES_TENTATIVA_1_PARCIAL.json).
 
-Base inicial e fecho D1 somente leitura, fontes fixadas/conta institucional/nome/UUID/14 migrations/catalogo5/5/FK. Oito eventos correlacionados por execucoes privadas estaveis, atores/ordem, sessoes REVOGACAO e SAIDA, perfil removido e escritas negativas sem pessoas criadas. 8/8 controles locais com API original e SQLite isolado; Google/DOM/HTTP/Wrangler simulados. Nenhuma operacao remota, alteracao de produto/migration, merge ou deploy pelo auditor. [Rodada 106](rodadas/2026-11-24-106-banco-p3-permissoes-agrupadas-preparadas.md).
+Preparado -Retomar, preservando plano/base/provas anteriores no lugar e criando nova subpasta privada com novos UUIDs; copia apenas cliente Google publico. Preflight somente leitura exige nenhum perfil/sessao ativa do teste e confirma a leitura recusada fora do intervalo entre concessao e revogacao anteriores. Se nao confirmar, para sem liberar repeticao. Modos Administrador/Conferir do wrapper raiz selecionam a tentativa nova automaticamente.
 
-**Proximo:** responsavel executar os dois paineis e enviar seus JSONs finais e o fecho D1. H-04d/H-20/H-21 continuam PENDENTES ate provas reais. Nao encerrar outras linhas com este preparo.
+Painel com numeracao global, troca de perfil explicita apos concessao, confirmacao de leitura200/escrita403 antes da revogacao normal, retirada de emergencia preservada e erro de resposta separado de transporte. Recarregar as paginas antes de colar. 10/10 controles locais com API original e SQLite isolado; Google/DOM/HTTP/Wrangler simulados. [Roteiro](../docs/auditorias/banco-p3-20261123/PERMISSOES_AGRUPADAS.md) e [rodada107](rodadas/2026-11-24-107-banco-p3-permissoes-retomada-por-ordem-preparada.md).
 
-**H-42 encerrado** com editor/D1/Drive: mesmo arquivo sem duplicacao, duas tentativas e uma conclusao/hash. **H-43 parcial:** transferencia iniciada sem conclusao/arquivo, BILHETE_VENCIDO confirmado; falta rotina diaria para FALHA_TRANSFERENCIA auditada e divergencia TRANSFERENCIA_NAO_CONCLUIDA da reconciliacao. Segue em paralelo: depois da rotina, somente semear_retomada_p3.mjs --conferir, sem reaplicar carga/Apps Script/Drive. [Fecho parcial](../docs/auditorias/banco-p3-20261123/FECHO_H42_H43_PARCIAL.json) e [rodada 105](rodadas/2026-11-24-105-banco-p3-h42-encerrado-h43-aguarda-rotina.md).
+**Proximo:** responsavel executar -Retomar e enviar preflight; seguir a numeracao e completar paineis/fecho D1. H-04d/H-20/H-21 continuam PENDENTES ate provas completas. ENVIO_DIRETO ausente, admissao preservada, nenhum novo arquivo/Apps Script.
 
-Matriz inalterada: **8 H encerrados (um com errata), 5 parciais, 41 pendentes**. E-4 encerrado, cinco E pendentes, E-6 condicional. H-31 pasta apenas 1/7 tipos. Aceite integral P3/P4 pendentes.
+H-42 encerrado; H-43 aguarda rotina diaria para FALHA_TRANSFERENCIA auditada e TRANSFERENCIA_NAO_CONCLUIDA da reconciliacao. Apenas leitura posterior, sem repetir carga/Apps Script/Drive. Contagem inalterada: **8 H encerrados (um com errata), 5 parciais, 41 pendentes**; E-4 encerrado, cinco E pendentes, E-6 condicional. H-31 pasta1/7. Aceite integral P3/P4 pendentes. Auditor sem operacao remota, alteracao de produto/migrations, merge ou deploy.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

@@ -1,16 +1,17 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — L2 preparado; H-43 em paralelo (24/11/2026)
+## Banco — retomada de permissoes preparada; H-43 em paralelo (24/11/2026)
 
-- [x] H-42 e H-46/H-51 a H-56/E-4 encerrados, H-52 com errata documental.
-- [x] Preparado bloco unico H-04d/H-20/H-21: dois perfis Chrome, pes.LEITOR temporario pela API, revogacao e fecho D1; 8/8 controles locais.
-- [ ] Responsavel executar [roteiro](../docs/auditorias/banco-p3-20261123/PERMISSOES_AGRUPADAS.md), enviar JSONs TESTE/ADMINISTRADOR e conferencia_permissoes_p3. Retirar leitor e encerrar sessoes ao fim.
-- [ ] H-43: depois da rotina diaria, somente leitura para FALHA_TRANSFERENCIA auditada e divergencia TRANSFERENCIA_NAO_CONCLUIDA. Nao repetir carga/Apps Script/Drive.
-- [ ] Demais L2; nao recontar login anterior, preparo local ou sessao revogada como criterios nao exercitados.
-- [ ] L3 Workspace/escopo; L4 demais seis tipos H-31/fila/Google; L5 auditoria/reconciliacao; L6 recuperacao com preparo/autorizacao; L7 tempo/cotas/custos.
+- [x] Teste inicial: login e recusas sem perfil corretos; administrador concedeu/revogou/saiu OK.
+- [x] Registrar leitura_com_perfil403 interrompida, sem aprovar H-04d/H-20/H-21 integralmente.
+- [x] Corrigir mensagem generica, numerar etapas globalmente e exigir confirmacao antes de revogar; modo -Retomar preserva provas anteriores. 10/10 controles locais.
+- [ ] Responsavel executar -Retomar: D1 precisa confirmar estado limpo e leitura recusada fora da janela anterior, antes de liberar nova tentativa.
+- [ ] Depois do preflight OK: recarregar portais, dois perfis Chrome, seguir concessao → leitura/escrita → confirmacao/revogacao → novo login; enviar dois JSONs finais e fecho D1. [Roteiro](../docs/auditorias/banco-p3-20261123/PERMISSOES_AGRUPADAS.md).
+- [ ] H-43: aguardar rotina diaria e conferir apenas D1; nao repetir carga, Apps Script ou Drive.
+- [ ] Demais L2, L3 Workspace/escopo, L4 fila/Google/H31 outros6tipos, L5 auditoria, L6 recuperacao autorizada e L7 tempo/cotas/custos.
 - [ ] P3-OBS-01, parametros e aceite integral P3 antes de P4.
 
-8 H encerrados, 5 parciais, 41 pendentes; E-4 encerrado, cinco E pendentes e E-6 condicional. [Rodada 106](rodadas/2026-11-24-106-banco-p3-permissoes-agrupadas-preparadas.md).
+8 H encerrados, 5 parciais, 41 pendentes; E-4 encerrado, cinco E pendentes, E-6 condicional. [Rodada107](rodadas/2026-11-24-107-banco-p3-permissoes-retomada-por-ordem-preparada.md).
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 
