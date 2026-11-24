@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "100",
+  "rodada": "101",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -563,7 +563,8 @@
         "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
         "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json"
       ],
-      "falta": "PDF sintetico real aceito e bytes/hash conferidos. Faltam PNG/JPEG e HTML com nome PDF recusado no Google real."
+      "falta": "PDF sintetico real aceito e bytes/hash conferidos. Faltam PNG/JPEG e HTML com nome PDF recusado no Google real.",
+      "preparo": "docs/auditorias/banco-p3-20261123/FORMATOS_GMAIL_PROXIMO_PASSO.md"
     },
     {
       "id": "H-47",
@@ -718,7 +719,8 @@
         "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
         "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json"
       ],
-      "falta": "Transporte com PDF 709 bytes provado. Faltam 1/5/9,9 MB, recusa 10,1 MB e medicao do limite/tempo real."
+      "falta": "Transporte com PDF 709 bytes provado. Faltam 1/5/9,9 MB, recusa 10,1 MB e medicao do limite/tempo real.",
+      "preparo": "docs/auditorias/banco-p3-20261123/FORMATOS_GMAIL_PROXIMO_PASSO.md"
     },
     {
       "id": "E-5",
@@ -778,6 +780,20 @@
       "espera_real_minutos": "11_JA_CUMPRIDOS_NAO_REPETIR",
       "rotina_diaria_posterior": "OK_INFORMADO_PELO_RESPONSAVEL",
       "H56": "ENCERRADO_COM_IMAGENS_E_PROVAS_ANTERIORES"
+    },
+    {
+      "lote": "L1",
+      "casos": [
+        "H-46",
+        "E-4"
+      ],
+      "estado": "BATERIA_AGRUPADA_PREPARADA_NAO_EXECUTADA",
+      "arquivo": "FORMATOS_GMAIL_PROXIMO_PASSO.md",
+      "subcasos": 7,
+      "arquivos_novos_esperados": 5,
+      "login": "UM",
+      "validacao_local": "63/63_CONTROLES_E_INTEGRADO_ORIGINAIS",
+      "execucao_real": "PENDENTE"
     }
   ],
   "fecho_prazo": {
@@ -786,5 +802,13 @@
     "rotina_diaria": "OK_COM_MUDANCA_AUDITADA",
     "H54": "ENCERRADO",
     "H43": "PENDENTE_SEPARADO"
+  },
+  "execucao_agrupada": {
+    "solicitada_pelo_responsavel": true,
+    "preparo_e_login_reaproveitados_quando_possivel": true,
+    "fecho_consolidado": true,
+    "provas_encerradas_reutilizadas": true,
+    "prazos_longos_em_paralelo": true,
+    "criterios_originais_preservados": true
   }
 }

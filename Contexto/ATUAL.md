@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — H-54 encerrado; H-51 a H-56 completos (24/11/2026)
+## Banco — Bateria agrupada H-46/E-4 preparada (24/11/2026)
 
-Responsavel apresentou fecho D1 OK: documento FALHA_TRANSFERENCIA sem arquivo Drive, bilhete vencido nunca usado para transferencia, zero tentativas/conclusoes, uma emissao e uma apresentacao recusada BILHETE_VENCIDO. Uma mudanca de estado ligada a rotina diaria, uma execucao bem-sucedida depois do vencimento, zero falhas. Sessoes/perfis zero, catalogo 5/5, 14 migrations/FK zero. Drive OK: zero arquivos por marca/nome do prazo e unico PDF positivo de 709 bytes intacto por assinatura/hash. ENVIO_DIRETO ausente. **H-54 encerrado**, sem repetir envio/espera nem adiantar rotina.
+Responsavel pediu reduzir fragmentacao e agrupar varios testes, e autorizou proxima bateria. Adotado: um preparo, um login quando possivel, casos em sequencia e fecho D1/Drive consolidado; reutilizar provas encerradas e observar prazos longos em paralelo. Criterios criticos e pendencias originais preservados.
 
-**H-51 a H-56 encerrados**, H-52 com errata documental nao bloqueante. O campo Drive_conferencia PENDENTE no JSON D1 original foi preservado; a prova Drive posterior resolve a pendencia no fecho agregado. [Provas H-54](../docs/auditorias/banco-p3-20261123/FECHO_H54.json).
+[Formatos e tamanhos](../docs/auditorias/banco-p3-20261123/FORMATOS_GMAIL_PROXIMO_PASSO.md): sete casos, PNG/JPEG, HTML com nome PDF, PDFs de 1/5/9,9 MiB e excesso de 10,1 MiB. Guarda original da pagina, bypass controlado para provas do servidor, cinco arquivos novos ficticios esperados. Plano privado estavel com IDs separados; tokens/bilhetes so em memoria. Falha para sem retries ou novos documentos; logout ao terminar e ENVIO_DIRETO removido antes do fecho.
 
-[Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md): **6 H encerrados, 6 parciais e 42 pendentes**, de 54 H. E-4 parcial, cinco E pendentes e E-6 condicional nao acionado. H-31 pasta cobre apenas 1/7 tipos da fila. Provas locais continuam separadas da homologacao remota.
+63/63 controles locais (17 navegador, 9 preparo, 20 runner, 17 Drive) e API/Nucleo/Codigo originais com SQLite real/Google simulado; sete casos, cinco arquivos, 140 adulteracoes detectadas e SELECT sem escrita. Imagens/PDFs abertos em leitores locais; PowerShell inspecionado, nao executado no Linux. Execucao real ainda pendente.
 
-**Proximo bloco L1:** retomada/resposta perdida H-42, transferencia iniciada e abandonada H-43, formatos H-46 e tamanhos/limites E-4, com recursos ficticios e preparos especificos. H-54 nunca iniciou transferencia; nao prova a divergencia TRANSFERENCIA_NAO_CONCLUIDA do H-43. Manter ENVIO_DIRETO ausente ate proximo ensaio controlado. Nao repetir os casos fechados sem motivo novo. P3 integral/P4 pendentes. [Rodada 100](rodadas/2026-11-24-100-banco-p3-h54-encerrado-d1-drive-rotina-ok.md).
+**Proximo:** responsavel executar formatos_gmail_p3.ps1, rodar navegador com Gmail de teste isolado, remover ENVIO_DIRETO e conferir desligado; mesmo roteiro com -Conferir faz D1 somente leitura e copia Drive para diagnosticarFormatosGmailP3 no editor institucional. Enviar tres JSONs juntos. Nao repetir bateria interrompida; preservar plano/resultado. Depois H-42/H-43 em bloco proprio. [Rodada 101](rodadas/2026-11-24-101-banco-p3-formatos-tamanhos-agrupados-preparados.md).
 
-Somente consolidacao documental das provas informadas; nenhuma operacao remota, alteracao de produto, deploy, merge ou mudanca de parametros pelo auditor.
+H-51 a H-56 continuam encerrados (H-52 com errata documental nao bloqueante), sem repeticao. [Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md): 6 H encerrados, 6 parciais, 42 pendentes; E-4 parcial, cinco E pendentes, E-6 condicional nao acionado. H-31 pasta apenas 1/7 tipos. P3 integral/P4 pendentes. Nenhuma operacao remota pelo auditor, alteracao de produto, deploy ou merge.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

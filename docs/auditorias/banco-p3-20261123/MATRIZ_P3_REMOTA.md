@@ -1,6 +1,6 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 100. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 101. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
@@ -29,6 +29,8 @@ H-51 a H-56 estao encerrados. H-54 agora tem recusa real, D1 FALHA_TRANSFERENCIA
 E-6 fica fora dos lotes obrigatorios: so e acionado se E-1 demonstrar latencia/falha que justifique comparar HMAC. Nao criar esse trabalho por padrao.
 
 ## Ordem pratica
+
+**Rodada 101:** [H-46/E-4 agrupados](FORMATOS_GMAIL_PROXIMO_PASSO.md): sete casos no mesmo login (PNG/JPEG, HTML com nome PDF, PDFs 1/5/9,9 MiB, recusa 10,1 MiB), cinco arquivos ficticios novos e um fecho conjunto D1/Drive. Preparado e validado localmente; execucao real pendente, sem alterar contagens de aprovacao. Depois H-42/H-43 em bloco proprio. Aplicar preparo/login reaproveitado e fechamento consolidado aos demais lotes compativeis, sem repetir provas completas; esperas longas em paralelo.
 
 D1/Drive das recusas fechados e H-53/H-55 registrados. H-51 a H-56 fechados; nao repetir vencimento, leituras ou preflight sem nova alteracao que justifique. Concluir L1 com H-42/H-43 retomada/transferencia iniciada e abandonada, H-46 formatos e E-4 tamanhos, agrupando ensaios que usam o mesmo portal. Iniciar esperas longas cedo e aproveitar esse intervalo em outros casos. A revogacao definitiva do Gmail de teste entra depois dos casos que ainda dependem dele e pode ser agrupada com L2; nao bloquear a conta antes de terminar L1.
 

@@ -1,0 +1,49 @@
+{
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "rodada": "101",
+  "controles": {
+    "formatos_gmail_console": {
+      "controles": 17,
+      "ok": 17,
+      "falhos": 0,
+      "DOM_GSI_HTTP": "SIMULADOS",
+      "fixtures_bytes_sha256": "REAIS_LOCAIS",
+      "operacoes_remotas": 0
+    },
+    "preparar_formatos_gmail": {
+      "controles": 9,
+      "ok": 9,
+      "falhos": 0,
+      "operacoes_remotas": 0
+    },
+    "conferencia_formatos_gmail": {
+      "controles": 20,
+      "ok": 20,
+      "falhos": 0,
+      "Wrangler": "SIMULADO",
+      "banco_fixture": "SQLite real em memoria",
+      "operacoes_remotas": 0
+    },
+    "drive_formatos_gmail": {
+      "controles": 17,
+      "ok": 17,
+      "falhos": 0,
+      "Drive": "SIMULADO",
+      "hash_bytes": "REAIS_LOCAIS",
+      "operacoes_remotas": 0
+    }
+  },
+  "api_nucleo_codigo": "ORIGINAIS_SQLITE_REAL_EM_MEMORIA_GOOGLE_SIMULADO",
+  "casos_locais": 7,
+  "arquivos_locais": 5,
+  "guarda_pagina": "FORMATO_E_LERARQUIVO_ORIGINAIS_BLOB_47bbdb330a1decb67d1da9e3b72429f4fef68703",
+  "excesso_doPost": "RECUSA_ANTES_DE_TRAVA_E_WORKER",
+  "campos_consulta_adulterados_recusados": 140,
+  "alteracoes_por_select": 0,
+  "HTML_fecho_antes_apos_limpeza": "ACEITOS_SEM_TRANSFERENCIA_OU_DRIVE",
+  "imagens": "PNG_JPEG_DECODIFICADOS_PIL",
+  "pdfs": "1_5_99_MiB_ABERTOS_PYMUPDF_UMA_PAGINA_TEXTO_CONFERIDO",
+  "PowerShell": "INSPECIONADO_NAO_EXECUTADO_NO_LINUX",
+  "homologacao_real_H46_E4": "PENDENTE",
+  "operacoes_remotas_pelo_auditor": 0
+}
