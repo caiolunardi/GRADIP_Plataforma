@@ -429,3 +429,8 @@ Responsavel apresentou fecho D1 e Drive OK. Com navegador anterior, H-46/E-4 enc
 ## Registro operacional — Rodada 104 (24/11/2026)
 
 Proximo bloco autorizado: H-42/H-43 juntos. Preparado ensaio de falha deterministica no editor, Nucleo/fachada/Worker originais e duas fixtures auditadas (backup/bookmark), um PNG novo. Reutiliza provas anteriores de login/emissao/Web App; nao prova gesto literal de fechar aba. Capacidades sinteticas privadas de dez minutos, SQL/D1 apenas hash; nao captura bilhete de usuario nem credencial OAuth. Reserva real 120 s e vencimento real; ENVIO_DIRETO ausente, sem deploy/gatilhos/parametros. H-43 observa cron diario em paralelo. 42 controles e integrado originais/SQLite real aprovados localmente; reais pendentes e matriz sem novas aprovacoes. Nao altera arquitetura/produto/migrations nem autoriza merge/producao. [Rodada 104](rodadas/2026-11-24-104-banco-p3-h42-h43-agrupados-preparados.md).
+
+
+## Registro operacional — Rodada 105 (24/11/2026)
+
+Responsavel apresentou imagens das duas execucoes e JSONs D1/Drive. H-42 encerrado: exclusao na reserva real 120 s, retomada no mesmo arquivo/zero nova criacao, repeticao, duas tentativas/quatro usos/uma conclusao e hash/unicidade Google. H-43 passou abertura abandonada, recusa vencida e ausencia de arquivo; aguarda somente rotina diaria para FALHA_TRANSFERENCIA auditada e divergencia. ENVIO_DIRETO ausente. Matriz: 8 H encerrados, 5 parciais, 41 pendentes; L1 so H-43 parcial, E-4 encerrado. Seguir L2 em paralelo, sem repetir aprovados ou antecipar cron. Consolidacao documental sem alteracao arquitetural/produto/parametros, operacao remota pelo auditor ou aceite integral P3. [Rodada 105](rodadas/2026-11-24-105-banco-p3-h42-encerrado-h43-aguarda-rotina.md).

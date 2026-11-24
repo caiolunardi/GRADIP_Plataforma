@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "104",
+  "rodada": "105",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -16,9 +16,9 @@
     "ensaios_e": 7,
     "lotes": 7,
     "funcionais": {
-      "PENDENTE": 42,
+      "PENDENTE": 41,
       "PARCIAL": 5,
-      "ENCERRADO": 6,
+      "ENCERRADO": 7,
       "ENCERRADO_COM_ERRATA": 1
     },
     "operacionais": {
@@ -520,11 +520,14 @@
       "cenario": "**P3-B-02**: envio direto com a resposta perdida (fechar a aba logo depois de enviar) e nova tentativa da página com o mesmo bilhete",
       "esperado": "`TRANSFERENCIA_EM_CURSO` até 120 s; depois, conclusão com um arquivo só na pasta de recebidos e o documento NO_DRIVE; repetição depois da conclusão: `ja_concluido`",
       "lote": "L1",
-      "status": "PARCIAL",
+      "status": "ENCERRADO",
       "evidencias": [
-        "docs/auditorias/banco-p3-20261123/FECHO_H51_H52.json"
+        "docs/auditorias/banco-p3-20261123/FECHO_H42_H43_PARCIAL.json",
+        "docs/auditorias/banco-p3-20261123/RETOMADA_EDITOR_IMAGENS_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_RETOMADA_D1_RESPONSAVEL_PARCIAL.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RETOMADA_RESPONSAVEL_OK.json"
       ],
-      "falta": "Reapresentacao apos conclusao provada no H-52. Faltam resposta perdida, exclusao durante transferencia e retomada apos o prazo de reserva.",
+      "falta": "",
       "preparo": "docs/auditorias/banco-p3-20261123/RETOMADA_PROXIMO_PASSO.md"
     },
     {
@@ -532,9 +535,14 @@
       "cenario": "**P3-B-02**: bilhete vencido sem conclusão",
       "esperado": "`BILHETE_VENCIDO`; na rotina diária, documento FALHA_TRANSFERENCIA e divergência `TRANSFERENCIA_NAO_CONCLUIDA`",
       "lote": "L1",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "`BILHETE_VENCIDO`; na rotina diária, documento FALHA_TRANSFERENCIA e divergência `TRANSFERENCIA_NAO_CONCLUIDA`",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H42_H43_PARCIAL.json",
+        "docs/auditorias/banco-p3-20261123/RETOMADA_EDITOR_IMAGENS_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_RETOMADA_D1_RESPONSAVEL_PARCIAL.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RETOMADA_RESPONSAVEL_OK.json"
+      ],
+      "falta": "Transferencia iniciada e abandonada, BILHETE_VENCIDO e ausencia de arquivo provados. Falta rotina diaria posterior: FALHA_TRANSFERENCIA auditada e divergencia TRANSFERENCIA_NAO_CONCLUIDA ligada a reconciliacao. Repetir somente D1, em paralelo aos proximos lotes.",
       "preparo": "docs/auditorias/banco-p3-20261123/RETOMADA_PROXIMO_PASSO.md"
     },
     {
@@ -812,8 +820,8 @@
         "H-42",
         "H-43"
       ],
-      "estado": "BATERIA_AGRUPADA_PREPARADA_NAO_EXECUTADA",
-      "arquivo": "RETOMADA_PROXIMO_PASSO.md",
+      "estado": "H42_ENCERRADO_H43_AGUARDA_ROTINA_DIARIA",
+      "arquivo": "FECHO_H42_H43_PARCIAL.json",
       "fixture": "DOIS_DOCUMENTOS_DOIS_BILHETES_SINTETICOS_AUDITADOS",
       "arquivos_novos_esperados": 1,
       "ENVIO_DIRETO": "AUSENTE",
@@ -823,7 +831,7 @@
       "provas_frontend_anteriores": "REUTILIZADAS",
       "espera_diaria": "EM_PARALELO",
       "validacao_local": "42/42_CONTROLES_E_INTEGRADO_ORIGINAIS",
-      "execucao_real": "PENDENTE"
+      "execucao_real": "EDITOR_D1_DRIVE_OK; H43_APENAS_LIMPEZA_DIARIA_PENDENTE"
     }
   ],
   "fecho_prazo": {
@@ -849,5 +857,14 @@
     "H46": "ENCERRADO",
     "E4": "ENCERRADO",
     "repetir_envios": false
+  },
+  "fecho_retomada": {
+    "H42": "ENCERRADO",
+    "H43": "PARCIAL_AGUARDANDO_ROTINA_DIARIA",
+    "Drive": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "ENVIO_DIRETO": "AUSENTE",
+    "repetir_ensaio": false,
+    "proxima_acao": "SOMENTE_D1_APOS_ROTINA",
+    "paralelo": "L2_LOGIN_SESSOES_PERMISSOES"
   }
 }

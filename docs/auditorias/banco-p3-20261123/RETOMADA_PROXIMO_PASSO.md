@@ -1,5 +1,7 @@
 # H-42/H-43 — Recuperacao e abandono em uma bateria
 
+**Atualizacao rodada 105: H-42 encerrado; H-43 passou recusa e ausencia de arquivo, aguardando apenas rotina diaria. Nao repetir carga, ensaio ou Drive. Usar somente a leitura D1 da secao 5 depois da rotina. [Fecho parcial](FECHO_H42_H43_PARCIAL.json). Preparos abaixo sao referencia historica.**
+
 Rodada 104, 24/11/2026. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`. Homologacao/D-040: o responsavel aplica a carga e executa o Apps Script. Nenhum deploy, migration, parametro, relogio remoto ou gatilho e alterado. ENVIO_DIRETO permanece ausente durante todo o bloco.
 
 ## Alcance e desenho

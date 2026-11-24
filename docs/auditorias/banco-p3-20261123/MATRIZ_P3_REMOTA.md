@@ -1,12 +1,12 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 104. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 105. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
 ## Contagem e leitura correta
 
-- **54 cenarios funcionais H**: 7 encerrados (um com errata documental nao bloqueante), 5 parciais e 42 pendentes.
+- **54 cenarios funcionais H**: 8 encerrados (um com errata documental nao bloqueante), 5 parciais e 41 pendentes.
 - **7 ensaios E**: 1 encerrado, 5 pendentes e E-6 condicional nao acionado. Os seis nao condicionais precisam de conclusao ou tratamento explicito de pendencia no aceite.
 - **7 lotes de execucao**, nao sete comandos nem sete conversas garantidas. Alguns lotes precisam de varias contas, medicao e espera real.
 - A suite original local **178/178** ja passou; esses testes usam Google simulado e nao substituem o roteiro remoto.
@@ -29,6 +29,8 @@ H-51 a H-56 estao encerrados. H-54 agora tem recusa real, D1 FALHA_TRANSFERENCIA
 E-6 fica fora dos lotes obrigatorios: so e acionado se E-1 demonstrar latencia/falha que justifique comparar HMAC. Nao criar esse trabalho por padrao.
 
 ## Ordem pratica
+
+**Rodada 105 — H-42 encerrado; H-43 so aguarda rotina diaria:** editor por imagens, D1 e Drive concordam. Exclusao em 120 s, retomada mesmo arquivo/sem duplicacao, repeticao e hash/bytes/unicidade confirmados; H-43 ja teve BILHETE_VENCIDO e nao criou arquivo. [Fecho parcial](FECHO_H42_H43_PARCIAL.json). Executar apenas leitura D1 depois da rotina; nao repetir ensaio/Drive/envio. L1 tem oito H encerrados e apenas H-43 parcial. Proximo lote L2 pode avancar em paralelo.
 
 **Rodada 104 — H-42/H-43 preparados juntos:** [roteiro](RETOMADA_PROXIMO_PASSO.md), duas fixtures auditadas com backup/bookmark, perda de resposta deterministica no editor, exclusao/retomada com mesmo arquivo e abandono. ENVIO_DIRETO ausente; um PNG novo esperado, reserva 120 s e prazo dez minutos reais. Login/emissao/transporte anteriores reutilizados. 42 controles locais e integrado originais aprovados; execucao real pendente, sem alterar contagens. H-43 observa rotina diaria em paralelo.
 
@@ -91,8 +93,8 @@ Legenda: ENCERRADO/ENCERRADO_COM_ERRATA = provas completas registradas; AGUARDA_
 | H-39 | L7 | PENDENTE | expurgo da navegação | só depois de 30 dias da recepção; anotar a data da primeira linha e conferir no 31º dia, ou encerrar como pendente |
 | H-40 | L5 | PENDENTE | reconciliação diária | um `INT.RECONCILIACAO.EXECUTAR` e uma tarefa `DRIVE.CONFERENCIA.EXECUTAR` por dia; divergências sem repetição |
 | H-41 | L4 | PENDENTE | **P3-B-01**: tarefa `DOCS.DOCUMENTO.GERAR` com o modelo G-10 e todos os campos; interromper a execução no editor depois da cópia e deixar o gatilho repetir | a cópia fica com `gradipEstado = COPIA` e a tarefa não conclui; a repetição completa a mesma cópia, sem marcadores `{{campo}}`, marca PRONTO e só então conclui; uma cópia só na pasta |
-| H-42 | L1 | PARCIAL | **P3-B-02**: envio direto com a resposta perdida (fechar a aba logo depois de enviar) e nova tentativa da página com o mesmo bilhete | [FECHO_H51_H52.json](FECHO_H51_H52.json); Reapresentacao apos conclusao provada no H-52. Faltam resposta perdida, exclusao durante transferencia e retomada apos o prazo de reserva. |
-| H-43 | L1 | PENDENTE | **P3-B-02**: bilhete vencido sem conclusão | `BILHETE_VENCIDO`; na rotina diária, documento FALHA_TRANSFERENCIA e divergência `TRANSFERENCIA_NAO_CONCLUIDA` |
+| H-42 | L1 | ENCERRADO | **P3-B-02**: envio direto com a resposta perdida (fechar a aba logo depois de enviar) e nova tentativa da página com o mesmo bilhete | [Fecho](FECHO_H42_H43_PARCIAL.json), [D1](FECHO_RETOMADA_D1_RESPONSAVEL_PARCIAL.json), [Drive](DRIVE_RETOMADA_RESPONSAVEL_OK.json) |
+| H-43 | L1 | PARCIAL | **P3-B-02**: bilhete vencido sem conclusão | [Fecho](FECHO_H42_H43_PARCIAL.json), [D1](FECHO_RETOMADA_D1_RESPONSAVEL_PARCIAL.json), [Drive](DRIVE_RETOMADA_RESPONSAVEL_OK.json); Transferencia iniciada e abandonada, BILHETE_VENCIDO e ausencia de arquivo provados. Falta rotina diaria posterior: FALHA_TRANSFERENCIA auditada e divergencia TRANSFERENCIA_NAO_CONCLUIDA ligada a reconciliacao. Repetir somente D1, em paralelo aos proximos lotes. |
 | H-44 | L4 | PENDENTE | **P3-B-04**: mensagem de teste com PARA, CC e CCO (os três em `DESTINOS_PERMITIDOS`) | na caixa de PARA, o CC visível e o CCO ausente dos cabeçalhos; na caixa do CCO, a mensagem; CCO fora da lista: `DESTINO_NAO_PERMITIDO` sem envio |
 | H-45 | L5 | PENDENTE | **P3-B-03**: com mais de 100 itens NO_DRIVE no banco de teste, duas rotinas diárias | a segunda página começa depois do último item da primeira (`payload.cobertura`); o ciclo fecha e recomeça |
 | H-46 | L1 | ENCERRADO | **P3-NB-01**: PDF, PNG e JPEG fictícios pelo envio direto | [FECHO_H46_E4.json](FECHO_H46_E4.json), [D1](FECHO_FORMATOS_D1_RESPONSAVEL_OK.json), [Drive](DRIVE_FORMATOS_RESPONSAVEL_OK.json) |

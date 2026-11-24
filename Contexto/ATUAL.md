@@ -1,18 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — H-42/H-43 agrupados preparados (24/11/2026)
+## Banco — H-42 encerrado; H-43 aguarda rotina diaria; avancar L2 em paralelo (24/11/2026)
 
-Responsavel autorizou proximo bloco apos H-46/E-4 encerrados. [Roteiro de recuperacao/abandono](../docs/auditorias/banco-p3-20261123/RETOMADA_PROXIMO_PASSO.md) pronto: duas fixtures de documento/bilhete, uma unica criacao PNG esperada. Login/emissao/Web App ja comprovados sao reutilizados; o editor exercita Nucleo/fachada/Worker originais com perda deterministica de resposta no servidor, sem publicar modo de falha ou repetir UI.
+Responsavel apresentou imagens das duas execucoes do editor, D1 e Drive. **H-42 ENCERRADO:** perda controlada da resposta da criacao, exclusao TRANSFERENCIA_EM_CURSO HTTP 409, reserva real 120 s, retomada no mesmo arquivo com zero nova criacao e repeticao ja_concluido. D1 NO_DRIVE, duas tentativas, quatro usos (tres sucessos/uma exclusao), uma conclusao/hash e uma mudanca NO_DRIVE. Drive unico por marca/nome, PNG 79 bytes/assinatura/hash corretos. Escopo e o protocolo original no editor, com transporte anterior reutilizado conforme rodada 104.
 
-Preparo cria plano privado com capacidades sinteticas de dez minutos (nao bilhetes de usuarios nem OAuth). SQL/D1 recebem somente hash; carga de manutencao auditada com backup/bookmark/guardas. Editor fica salvo antes da carga; PowerShell pausa para coordenar esse passo e aplica somente apos Enter. Prazo real comeca na carga, reserva original exigida de 120 s. ENVIO_DIRETO permanece ausente.
+**H-43 PARCIAL:** USAR abriu uma transferencia e foi interrompido antes do Drive; segunda execucao depois do prazo retornou BILHETE_VENCIDO HTTP 409. D1 vencido, uma tentativa, dois usos/uma recusa vencida, nenhuma conclusao/arquivo. Drive confirma zero por marca/nome. Estado AGUARDANDO_TRANSFERENCIA e esperado ate a rotina diaria: falta FALHA_TRANSFERENCIA auditada e TRANSFERENCIA_NAO_CONCLUIDA ligada a reconciliacao.
 
-Primeira diagnosticarRetomadaP3: perda apos criacao H-42, exclusao, espera real, mesmo arquivo/sem nova criacao e ja_concluido; H-43 abre e abandona sem arquivo. Mesma funcao depois de onze minutos confirma BILHETE_VENCIDO. Ponto de parada preserva efeitos e evita repetir provas; falhas reais interrompem sem reset. Modo -Conferir le D1 em dois SELECTs e copia leitura Drive. H-43 acompanha cron diario em paralelo, sem alterar datas/parametros/disparar rotina.
+ENVIO_DIRETO ausente, catalogo 5/5, 14 migrations/FK zero. [Provas e fecho parcial](../docs/auditorias/banco-p3-20261123/FECHO_H42_H43_PARCIAL.json); imagens originais nao versionadas, JSONs sem IDs/capacidades. O campo Drive_conferencia PENDENTE original foi preservado e resolvido pelo fecho Drive posterior.
 
-42/42 controles locais (19 carga, 10 editor/Drive, 8 preparo, 5 leitura) e integrado API/Nucleo/rotinas originais/SQLite real com 46 adulteracoes recusadas, Google/tempo simulados. PowerShell inspecionado, nao executado no Linux. H-42/H-43 reais ainda pendentes. [Rodada 104](rodadas/2026-11-24-104-banco-p3-h42-h43-agrupados-preparados.md).
+**Proximo:** avancar L2 login/sessoes/permissoes em blocos agrupados, aproveitando provas existentes. H-43 segue em paralelo: depois da rotina diaria, executar apenas semear_retomada_p3.mjs com --conferir; nao reaplicar carga, abrir ENVIO_DIRETO ou repetir Apps Script/Drive sem alteracao nova. Plano privado e ponto de parada preservados. [Rodada 105](rodadas/2026-11-24-105-banco-p3-h42-encerrado-h43-aguarda-rotina.md).
 
-**Proximo:** responsavel executar retomada_p3.ps1; colar/salvar EnsaioRetomadaP3 no editor institucional, voltar ao PowerShell/Enter para backup+carga e executar diagnosticarRetomadaP3 imediatamente. Depois do horario informado, executar mesma funcao; modo -Conferir e conferirRetomadaDriveP3 fecham D1/Drive. Enviar somente resumos JSON; plano/codigo gerados sao privados.
-
-H-46/E-4 e H-51 a H-56 continuam encerrados (H-52 com errata), H-31 pasta apenas 1/7 tipos. Matriz conserva 7 H encerrados, 5 parciais, 42 pendentes; E-4 encerrado, cinco E pendentes, E-6 condicional. P3 integral/P4 pendentes. Nenhuma operacao remota pelo auditor, mudanca de produto/migrations, merge/deploy ou parametro.
+Matriz: **8 H encerrados (um com errata), 5 parciais, 41 pendentes**. L1: oito H encerrados, apenas H-43 parcial; E-4 encerrado. Cinco E pendentes e E-6 condicional nao acionado. H-31 pasta apenas 1/7 tipos. P3 integral/P4 pendentes. Somente consolidacao documental, nenhuma operacao remota ou alteracao de produto/migrations/parametros/merge/deploy pelo auditor.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 
