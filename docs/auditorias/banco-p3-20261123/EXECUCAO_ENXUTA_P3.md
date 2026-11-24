@@ -6,7 +6,7 @@ Reduzir interacoes, nao cobertura: reaproveitar provas encerradas; uma preparaca
 
 | Bloco | Casos/recursos | Agrupamento operacional |
 |---|---|---|
-| Acesso — vigencia | H22/H25/H26 | Um PowerShell agora,retomada restrita e minuto real H26 automatico. |
+| Acesso — vigencia | H22/H25/H26 ENCERRADOS na rodada119 | Provas reais do nucleo/D1 recebidas; nao repetir. |
 | Acesso — sessoes | H11/H13 | Planejar mesma sessao de teste para expiracao e ultimo uso/custo; aproveitar intervalo para observacao. Preparacao ainda pendente. |
 | Acesso — tokens/entrada | H04a/H04g/H05/H06 | Agrupar por conta/token real necessario; reaproveitar cliente OAuth diferente ja configurado se satisfizer a receita. Expiracao de token exige prazo real. Nao substituir prova Google por JWT fabricado. |
 | Acesso — retirada | H04e/H04f/H12/H48 | Agrupar bloqueio/revogacao e conferir no mesmo fecho. Executar depois dos casos que ainda usam a admissao. Provas de novo login exigem Google real. |
@@ -20,3 +20,10 @@ Reduzir interacoes, nao cobertura: reaproveitar provas encerradas; uma preparaca
 As linhas desta tabela sao agrupamentos de trabalho,nao promessa de dez comandos. Alguns compartilham recursos; outros exigem conta/medicao/recuperacao propria. O roteiro atual implementa o primeiro bloco; os demais dependem de preparacao e validacao antes de serem entregues ao responsavel.
 
 H22/H25/H26 seguem PENDENTES ate retorno remoto e avaliacao de alcance; matriz inalterada17 H encerrados(um com errata),2 parciais,35 pendentes e5 E pendentes,E6 condicional nao acionado.37 H+5 E em aberto. Nao prometer numero de comandos/rodadas sem considerar as dependencias.
+
+
+## Atualizacao119
+
+Matriz:20 H encerrados(19 ENCERRADO+1 ENCERRADO_COM_ERRATA),32 pendentes e2 parciais=34 H em aberto;1 E encerrado,5 E pendentes eE6 condicional nao acionado.39 itens nao condicionais em aberto,nunca39 comandos garantidos. P3 integral e passagem ao P4 continuam pendentes.
+
+Proximo agrupamento recomendado: H11/H13(sessao expirada e custo/limitacao de ultimo_uso_em),a preparar sem repetir os casos encerrados. H11 exige demonstrar prazo de cinco minutos e encerramento EXPIRACAO pela rotina; H13 exige medir escritas,nao apenas ausencia de erro. Nao declarar essas linhas aprovadas por analogia com H09/H10. H43 continua aguardando rotina diaria e leitura D1 posterior,sem repetir Drive/envio. Manter execucao integral/agrupada da rodada118.

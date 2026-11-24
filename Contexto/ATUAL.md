@@ -1,5 +1,23 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — H22/H25/H26 encerrados (24/11/2026)
+
+Responsavel executou b3f7e1e no PowerShell5.1 e apresentou vigencia_p3 OK: retomada anterior limpa/sem provas preservada,backup/bookmark salvos,carga sintetica,H22/H25/H26 e limpeza confirmados. Produto fixado5c8376c,catalogo5/5,14 migrations e FK zero. Resultado original sanitizado preservado em VIGENCIA_RESPONSAVEL_OK.json.
+
+H22: NEGADO ATRIBUICAO_FORA_DA_VIGENCIA na checagem original,recusa previa registrada. H25: preparacao original aprovada,checkpoint anterior,revogacao original pela segunda identidade entre checkpoint e recusa,e NEGADO ATRIBUICAO_REVOGADA dentro da unidade SQL original no D1. H26: preparacao/checkpoint antes de fim_em,espera real de um minuto conferida no relogio D1 e NEGADO ATRIBUICAO_FORA_DA_VIGENCIA pela unidade original,com decisao posterior ao fim. Tres casos com zero alvos criados,zero alteracoes de negocio e zero marcas pendentes.
+
+Encerrados H22/H25/H26 no alcance da guarda de permissao e decisao transacional exigidas pelos criterios originais,com falha deterministica automatizada. Preservada a metodologia declarada: servico original prepara em Node,unidades SQL originais executadas no D1 remoto por import Wrangler; a pagina aberta e representada pelo plano original ja preparado. Nao e novo gesto de navegador,login OAuth,chamada HTTP ou DB.batch dentro do Worker publicado. As provas reais anteriores de login/cookie/HTTP continuam separadas; nenhuma extensao indevida delas nem alteracao de produto/criterio.
+
+Limpeza auditada e confirmada pelo D1: perfis sinteticos ativos0,sessoes abertas0,identidades sinteticas ativas0. Perfis externos preservados:8 registros externos/3 ativos na comparacao da mesma tentativa; registros da tentativa anterior limpa ficaram no historico e nao sao novos privilegios. Nenhum perfil real foi concedido/revogado nesta rodada. Historico anterior e planos privados preservados; nao repetir este bloco.
+
+Matriz:20 H encerrados(19 ENCERRADO+1 ENCERRADO_COM_ERRATA),32 pendentes e2 parciais=34 H em aberto;1 E encerrado,5 E pendentes eE6 condicional nao acionado.39 itens nao condicionais em aberto,nunca39 comandos garantidos. P3 integral e passagem ao P4 continuam pendentes.
+
+Proximo agrupamento recomendado: H11/H13(sessao expirada e custo/limitacao de ultimo_uso_em),a preparar sem repetir os casos encerrados. H11 exige demonstrar prazo de cinco minutos e encerramento EXPIRACAO pela rotina; H13 exige medir escritas,nao apenas ausencia de erro. Nao declarar essas linhas aprovadas por analogia com H09/H10. H43 continua aguardando rotina diaria e leitura D1 posterior,sem repetir Drive/envio. Manter execucao integral/agrupada da rodada118.
+
+[Rodada119](rodadas/2026-11-24-119-banco-p3-h22-h25-h26-encerrados.md) · [Retorno original](../docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_OK.json).
+
+## Estado anterior da rodada118
+
 ## Banco — continuidade integral e comando agrupado corrigido (24/11/2026)
 
 Responsavel confirmou continuidade dos testes completos e pediu enxugar/agrupar o que for possivel. Mantido o escopo P3 integral e o gate antes de conectar P4; nao adotado o recorte de piloto sugerido na rodada117. Nao eliminar criterio nem transformar preparo local em aprovacao remota.

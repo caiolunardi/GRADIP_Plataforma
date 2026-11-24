@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "118",
+  "rodada": "119",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -16,8 +16,8 @@
     "ensaios_e": 7,
     "lotes": 7,
     "funcionais": {
-      "PENDENTE": 35,
-      "ENCERRADO": 16,
+      "PENDENTE": 32,
+      "ENCERRADO": 19,
       "PARCIAL": 2,
       "ENCERRADO_COM_ERRATA": 1
     },
@@ -394,9 +394,12 @@
       "cenario": "atribuição com `fim_em` passado",
       "esperado": "NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "alcance": "Servico original preparando em Node; guarda/unidade SQL original no D1 remoto por import Wrangler. Falha deterministica representa plano ja preparado/pagina aberta; sem novo HTTP/OAuth/browser ou DB.batch no Worker publicado."
     },
     {
       "id": "H-23",
@@ -421,18 +424,24 @@
       "cenario": "**C12**: com a página aberta e a checagem prévia feita, o responsável revoga a atribuição pela segunda conta; a primeira envia a alteração",
       "esperado": "NEGADO no batch (`ATRIBUICAO_REVOGADA`), o instante do evento é o do banco; nada do negócio muda",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "NEGADO no batch (`ATRIBUICAO_REVOGADA`), o instante do evento é o do banco; nada do negócio muda"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "alcance": "Servico original preparando em Node; guarda/unidade SQL original no D1 remoto por import Wrangler. Falha deterministica representa plano ja preparado/pagina aberta; sem novo HTTP/OAuth/browser ou DB.batch no Worker publicado."
     },
     {
       "id": "H-26",
       "cenario": "**C13**: atribuição com `fim_em` um minuto à frente; enviar a alteração depois desse minuto, com a página carregada antes",
       "esperado": "NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`, com o instante da decisão depois de `fim_em`",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`, com o instante da decisão depois de `fim_em`"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "alcance": "Servico original preparando em Node; guarda/unidade SQL original no D1 remoto por import Wrangler. Falha deterministica representa plano ja preparado/pagina aberta; sem novo HTTP/OAuth/browser ou DB.batch no Worker publicado."
     },
     {
       "id": "H-30",
@@ -953,7 +962,7 @@
         "H-25",
         "H-26"
       ],
-      "estado": "CORRIGIDO_COM_RETOMADA_RESTRITA_AGUARDA_RESPONSAVEL",
+      "estado": "ENCERRADO_COM_NUCLEO_ORIGINAL_D1_REMOTO_E_LIMPEZA_CONFIRMADA",
       "arquivo": "VIGENCIA_PROXIMO_PASSO.md",
       "runner": "vigencia_p3.mjs",
       "fixture": "QUATRO_IDENTIDADES_NOVAS_SINTETICAS_SEM_CREDENCIAL_REAL",
@@ -963,10 +972,13 @@
       "limpeza": "FINALLY_REVOGAR_ENCERRAR_BLOQUEAR_SOMENTE_FIXTURE",
       "validacao_local": "26/26_NUCLEO_SQL_ORIGINAL_SQLITE_REAL_WRANGLER_RELOGIO_SIMULADOS",
       "operacoes_remotas_auditor": 0,
-      "retorno": "VIGENCIA_RESPONSAVEL_DIVERGENTE.json",
+      "retorno": "VIGENCIA_RESPONSAVEL_OK.json",
       "causa_inicial": "DESCONHECIDA_MOTIVO_SOBRESCRITO_PELO_FINALLY",
-      "repetir_automaticamente": "APENAS_TENTATIVA_LIMPA_SEM_EVENTO_PROVA_OU_NEGOCIO_CONFERIDA_NO_D1",
-      "correcao": "IMPORT_STATUS_E_EFEITOS_INDEPENDENTES; ERRO_ORIGINAL_E_LIMPEZA_SEPARADOS"
+      "repetir_automaticamente": false,
+      "correcao": "IMPORT_STATUS_E_EFEITOS_INDEPENDENTES; ERRO_ORIGINAL_E_LIMPEZA_SEPARADOS",
+      "retorno_anterior": "VIGENCIA_RESPONSAVEL_DIVERGENTE.json",
+      "execucao_real": "H22_RECUSA_PREVIA;H25_NEGATIVA_NO_BATCH_APOS_REVOGACAO;H26_NEGATIVA_NO_BATCH_APOS_PRAZO_REAL",
+      "diagnostico_retorno_anterior": "CARGA_LIMPEZA_STDOUT_NAO_JSON_PARSER_SELECT_INCOMPATIVEL"
     }
   ],
   "fecho_prazo": {
@@ -1038,6 +1050,18 @@
     "novo_login_google": false,
     "admissao_repetida": false,
     "operacoes_google": 0,
+    "repetir_ensaio": false
+  },
+  "fecho_vigencia": {
+    "arquivo": "docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_OK.json",
+    "H22": "ENCERRADO",
+    "H25": "ENCERRADO",
+    "H26": "ENCERRADO",
+    "alcance": "NUCLEO_ORIGINAL_NODE_SQL_ORIGINAL_D1_REMOTO; SEM_NOVO_HTTP_OAUTH_BROWSER",
+    "alvos_criados": 0,
+    "alteracoes_negocio": 0,
+    "limpeza_confirmada_pelo_d1": true,
+    "perfis_externos_preservados": true,
     "repetir_ensaio": false
   }
 }

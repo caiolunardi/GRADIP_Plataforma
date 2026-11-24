@@ -1,12 +1,18 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 118. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 119. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
-## Proximo: H22/H25/H26 com retomada restrita
+## H22/H25/H26 encerrados — nucleo original e D1 confirmados
 
-Rodada116 recebida DIVERGENTE com zero provas; limpeza117 confirmada. Corrigido invocador para validar import por status/efeitos D1,e preservar causa inicial separada da limpeza. Retomada118 automatica apenas depois de conferir tentativa antiga limpa,sem evento/prova/negocio; antigo plano/resultado/logs privados preservados e novos IDs com backup.26/26 controles locais. [Comando](VIGENCIA_PROXIMO_PASSO.md) · [Agrupamento restante](EXECUCAO_ENXUTA_P3.md). Sem nova aprovacao,escopoP3 integral e gateP4 mantidos. Metodologia do nucleo original/D1 da rodada116 preservada,sem novo HTTP/OAuth.
+H22: NEGADO ATRIBUICAO_FORA_DA_VIGENCIA na checagem original,recusa previa registrada. H25: preparacao original aprovada,checkpoint anterior,revogacao original pela segunda identidade entre checkpoint e recusa,e NEGADO ATRIBUICAO_REVOGADA dentro da unidade SQL original no D1. H26: preparacao/checkpoint antes de fim_em,espera real de um minuto conferida no relogio D1 e NEGADO ATRIBUICAO_FORA_DA_VIGENCIA pela unidade original,com decisao posterior ao fim. Tres casos com zero alvos criados,zero alteracoes de negocio e zero marcas pendentes.
+
+Encerrados H22/H25/H26 no alcance da guarda de permissao e decisao transacional exigidas pelos criterios originais,com falha deterministica automatizada. Preservada a metodologia declarada: servico original prepara em Node,unidades SQL originais executadas no D1 remoto por import Wrangler; a pagina aberta e representada pelo plano original ja preparado. Nao e novo gesto de navegador,login OAuth,chamada HTTP ou DB.batch dentro do Worker publicado. As provas reais anteriores de login/cookie/HTTP continuam separadas; nenhuma extensao indevida delas nem alteracao de produto/criterio. [Resultado original recebido](VIGENCIA_RESPONSAVEL_OK.json).
+
+Limpeza auditada e confirmada pelo D1: perfis sinteticos ativos0,sessoes abertas0,identidades sinteticas ativas0. Perfis externos preservados:8 registros externos/3 ativos na comparacao da mesma tentativa; registros da tentativa anterior limpa ficaram no historico e nao sao novos privilegios. Nenhum perfil real foi concedido/revogado nesta rodada. Historico anterior e planos privados preservados; nao repetir este bloco.
+
+Proximo agrupamento recomendado: H11/H13(sessao expirada e custo/limitacao de ultimo_uso_em),a preparar sem repetir os casos encerrados. H11 exige demonstrar prazo de cinco minutos e encerramento EXPIRACAO pela rotina; H13 exige medir escritas,nao apenas ausencia de erro. Nao declarar essas linhas aprovadas por analogia com H09/H10. H43 continua aguardando rotina diaria e leitura D1 posterior,sem repetir Drive/envio. Manter execucao integral/agrupada da rodada118.
 
 ## H04b/H04c encerrados — leitura real concluida
 
@@ -26,7 +32,7 @@ Proximo bloco recomendado: consolidar H04b/H04c juntos por leitura dos registros
 
 ## Contagem e leitura correta
 
-- **54 cenarios funcionais H**: 17 encerrados (um com errata documental nao bloqueante), 2 parciais e 35 pendentes.
+- **54 cenarios funcionais H**: 20 encerrados (um com errata documental nao bloqueante), 2 parciais e 32 pendentes.
 - **7 ensaios E**: 1 encerrado, 5 pendentes e E-6 condicional nao acionado. Os seis nao condicionais precisam de conclusao ou tratamento explicito de pendencia no aceite.
 - **7 lotes de execucao**, nao sete comandos nem sete conversas garantidas. Alguns lotes precisam de varias contas, medicao e espera real.
 - A suite original local **178/178** ja passou; esses testes usam Google simulado e nao substituem o roteiro remoto.
@@ -108,11 +114,11 @@ Legenda: ENCERRADO/ENCERRADO_COM_ERRATA = provas completas registradas; AGUARDA_
 | H-13 | L2 | PENDENTE | custo de `ultimo_uso_em` | uma escrita por sessão a cada 5 min no máximo; anotar linhas escritas por hora de uso |
 | H-20 | L2 | ENCERRADO | perfil sem a operação | [Fecho com provas reais reutilizadas](FECHO_H04D_H20_H21.json); [cronologia recebida](DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json). |
 | H-21 | L2 | ENCERRADO | atribuição revogada | [Fecho com provas reais reutilizadas](FECHO_H04D_H20_H21.json); [cronologia recebida](DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json). |
-| H-22 | L2 | PENDENTE | atribuição com `fim_em` passado | NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA` |
+| H-22 | L2 | ENCERRADO | atribuição com `fim_em` passado | [Nucleo original/D1 OK](VIGENCIA_RESPONSAVEL_OK.json); recusa,cronologia,alvo ausente e limpeza confirmados; metodologia de falha deterministica declarada. |
 | H-23 | L3 | PENDENTE | escopo: conta de setor abre a ficha de pessoa sem vínculo na unidade | NEGADO `FORA_DO_ESCOPO` |
 | H-24 | L3 | PENDENTE | **DP-02**: conta de setor com atribuição `ins.ADMINISTRADOR` dada por engano tenta `INS.HABILITACAO.SALVAR` | NEGADO `CONTA_DE_SETOR`, com evento; nada muda; a leitura no escopo continua |
-| H-25 | L2 | PENDENTE | **C12**: com a página aberta e a checagem prévia feita, o responsável revoga a atribuição pela segunda conta; a primeira envia a alteração | NEGADO no batch (`ATRIBUICAO_REVOGADA`), o instante do evento é o do banco; nada do negócio muda |
-| H-26 | L2 | PENDENTE | **C13**: atribuição com `fim_em` um minuto à frente; enviar a alteração depois desse minuto, com a página carregada antes | NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`, com o instante da decisão depois de `fim_em` |
+| H-25 | L2 | ENCERRADO | **C12**: com a página aberta e a checagem prévia feita, o responsável revoga a atribuição pela segunda conta; a primeira envia a alteração | [Nucleo original/D1 OK](VIGENCIA_RESPONSAVEL_OK.json); recusa,cronologia,alvo ausente e limpeza confirmados; metodologia de falha deterministica declarada. |
+| H-26 | L2 | ENCERRADO | **C13**: atribuição com `fim_em` um minuto à frente; enviar a alteração depois desse minuto, com a página carregada antes | [Nucleo original/D1 OK](VIGENCIA_RESPONSAVEL_OK.json); recusa,cronologia,alvo ausente e limpeza confirmados; metodologia de falha deterministica declarada. |
 | H-30 | L4 | PENDENTE | token do adaptador com outro público (script ligado a outro projeto) ou de outra conta (ciclo executado por uma segunda conta) | 401 `CLIENTE_INCORRETO`, ou NEGADO `CLIENTE_NAO_AUTORIZADO` com evento |
 | H-31 | L4 | PARCIAL | uma tarefa de teste de cada tipo de `int_tipos_tarefa`: `DRIVE.PASTA.CRIAR`, `DRIVE.ARQUIVO.ENVIAR`, `DRIVE.ARQUIVO.MOVER`, `DOCS.DOCUMENTO.GERAR`, `GMAIL.MENSAGEM.ENVIAR`, `AUD.ANCORA.EXPORTAR` e `DRIVE.CONFERENCIA.EXECUTAR` | [CICLO_PASTA_RESPONSAVEL_OK.json](CICLO_PASTA_RESPONSAVEL_OK.json), [PASTA_VISUAL_RESPONSAVEL_OK.json](PASTA_VISUAL_RESPONSAVEL_OK.json); DRIVE.PASTA.CRIAR encerrado. Restam os seis tipos da fila; envio direto por bilhete nao substitui DRIVE.ARQUIVO.ENVIAR da fila. |
 | H-32 | L4 | PENDENTE | conclusão perdida: com uma tarefa de cada tipo na fila, executar `ensaioConclusaoPerdida` no editor (reserva e executa sem concluir) e, depois do fim da reserva, deixar o gatilho rodar | a tentativa vencida fecha como `RESERVA_VENCIDA`; a nova acha o efeito pelo id da tarefa: um objeto só no Drive e uma linha só na planilha; o e-mail fica `ENVIO_INCERTO` e não sai de novo |
