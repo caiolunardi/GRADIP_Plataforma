@@ -449,3 +449,8 @@ L2 interrompido na leitura com perfil depois de administrador conceder/revogar/s
 ## Registro operacional — rodada108 (24/11/2026)
 
 Hipotese de ordem anterior nao confirmada pelo preflight107. Ler cronologia e referencias execucao_pedida antes de repetir; limitacao do lookup original reproduzida localmente, causa remota aberta. Modo --diagnosticar exclusivamente SELECT no plano/base raiz, sem IDs/e-mails/credenciais e sem liberar tentativa. 12/12 controles locais; sem mudanca de produto/criterios/aceite. D040 preservada. [Rodada108](rodadas/2026-11-24-108-banco-p3-permissoes-diagnostico-eventos-preparado.md).
+
+
+## Registro operacional — rodada109 (24/11/2026)
+
+H04d/H20/H21 encerrados pelo diagnostico real e provas ja existentes. Sequencia inicial correta: leituraSUCESSO83 precede revogar85. Novo login87 e recusas referenciadas88–90 cumprem H21; consulta antiga nao reconhecia a referencia. Retirada hipotese de ordem prematura, assumida limitacao do auxiliar; nenhuma nova tentativa necessaria. Retornos originais preservados e criterios do produto intactos. Nao inferir replayH10/C12. Apenas consolidacao documental, sem operacao remota ou teste novo do auditor. [Rodada109](rodadas/2026-11-24-109-banco-p3-h04d-h20-h21-encerrados.md).

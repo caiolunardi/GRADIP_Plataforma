@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — permissoes: ler cronologia; ordem anterior nao confirmada (24/11/2026)
+## Banco — H04d/H20/H21 encerrados; sequencia inicial correta (24/11/2026)
 
-Retomada107 primeiro parou por sessao ativa1. Apos orientacao de saida, execucao normal passou estado inicial e parou por ORDEM_ANTERIOR_NAO_CONFIRMADA_NAO_REPETIR: concessoes1/revogacoes1/leitura_negada0/leitura_fora_da_janela0. Hipotese sobre cliques nao confirmada; preservar tentativas e nao repetir ainda.
+Diagnostico remoto do responsavel confirma: recusas sem perfil78/79; concessao82; leitura SUCESSO/LEITOR83 na mesma sessao; escrita negada84; revogacao85 e sessao inicial encerrada REVOGACAO no mesmo instante. Novo login87, leituras/escrita negadas88–90 com referencia aos pedidos originais e saida92; administrador tambem saiu. Estado final zero perfis/sessoes ativas do teste e alvos de escrita, admissao preservada, tres perfis administrativos, catalogo5/5,14migrations,FKzero.
 
-Consulta anterior busca apenas execucao_id original. Codigo original pode registrar recusas repetidas em outra chave apontando detalhe_json.execucao_pedida. Reproduzido no local com leitura originalSUCESSO e repeticao403 apos revogacao, gerando os mesmos dois zeros na consulta antiga. Possibilidade a confirmar, nao conclusao remota.
+**H04d/H20/H21 ENCERRADOS** pelos criterios originais. A sequencia do responsavel estava correta: hipotese anterior de revogacao prematura retirada. O erro posterior veio de nova leitura depois de outro login ja sem perfil; a consulta antiga procurava recusa so na chave original, onde havia SUCESSO. A retomada pedida pelo auditor foi desnecessaria para estes criterios. Preservados resumos INTERROMPIDO/DIVERGENTE e sua explicacao; nao reescrever como OK.
 
-Preparado modo --diagnosticar no runner para plano/base originais da RAIZ: estado e ate50 eventos com etapas/atores rotulados, sequencia/instantes, referencia ao pedido original e estados de sessao. Sem UUIDs/e-mails/tokens/cookies; fontes/conta/D1/catalogo14/FK/hash da base verificados. Somente SELECT, sem novo plano/Google/API e sem liberar repeticao. 12/12 controles locais com API original/SQLite real; Google/DOM/HTTP/Wrangler simulados.
+[Relatorio](../docs/auditorias/banco-p3-20261123/PERMISSOES_ENCERRADAS.md), [prova recebida](../docs/auditorias/banco-p3-20261123/DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json), [fecho](../docs/auditorias/banco-p3-20261123/FECHO_H04D_H20_H21.json), [rodada109](rodadas/2026-11-24-109-banco-p3-h04d-h20-h21-encerrados.md). Plano/subpasta de retomada apenas preparados; nao executar. Nenhuma nova prova de replay(H10), cookie antigo/navegacao401, C12 ou demais L2 inferida.
 
-**Proximo:** responsavel executar apenas [diagnostico](../docs/auditorias/banco-p3-20261123/DIAGNOSTICO_PERMISSOES.md) e enviar JSON. [Rodada108](rodadas/2026-11-24-108-banco-p3-permissoes-diagnostico-eventos-preparado.md). Atribuicao anterior revogada e saida administrativa informadas OK; leitura403 registrada na imagem continua divergente ate correlacionar eventos. ENVIO_DIRETO ausente.
+**Proximo:** demais lacunas L2 em bloco proprio, aproveitando as provas existentes. H43 segue independente aguardando rotina diaria para FALHA_TRANSFERENCIA auditada e TRANSFERENCIA_NAO_CONCLUIDA; apenas leitura posterior, sem repetir carga/envio/Apps Script/Drive. ENVIO_DIRETO ausente.
 
-H42 encerrado; H43 aguarda rotina diaria independente, apenas leitura D1 posterior. H04d/H20/H21 pendentes de fecho completo. Contagem:8 H encerrados(um com errata),5 parciais,41 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. H31 pasta1/7. P3 integral/P4 pendentes. Nenhuma operacao remota, produto/migrations/merge/deploy pelo auditor.
+Matriz:**11 H encerrados(um com errata),5 parciais,38 pendentes**; E4encerrado,cinco Ependentes,E6condicional. H31pasta1/7; P3integral/P4pendentes. Consolidacao documental,sem nova operacao remota,teste,alteracao de produto/migrations,merge/deploy pelo auditor.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

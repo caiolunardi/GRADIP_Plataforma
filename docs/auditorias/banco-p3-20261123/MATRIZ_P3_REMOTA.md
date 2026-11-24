@@ -1,12 +1,12 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 108. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 109. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
 
 ## Contagem e leitura correta
 
-- **54 cenarios funcionais H**: 8 encerrados (um com errata documental nao bloqueante), 5 parciais e 41 pendentes.
+- **54 cenarios funcionais H**: 11 encerrados (um com errata documental nao bloqueante), 5 parciais e 38 pendentes.
 - **7 ensaios E**: 1 encerrado, 5 pendentes e E-6 condicional nao acionado. Os seis nao condicionais precisam de conclusao ou tratamento explicito de pendencia no aceite.
 - **7 lotes de execucao**, nao sete comandos nem sete conversas garantidas. Alguns lotes precisam de varias contas, medicao e espera real.
 - A suite original local **178/178** ja passou; esses testes usam Google simulado e nao substituem o roteiro remoto.
@@ -14,11 +14,15 @@ Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/
 
 H-51 a H-56 estao encerrados. H-54 agora tem recusa real, D1 FALHA_TRANSFERENCIA com zero transferencias/tentativas e mudanca auditada pela rotina diaria, Drive sem arquivo do prazo e positivo preservado. Imagens anteriores comprovaram o preflight H-56; retornos originais PENDENTE foram preservados e resolvidos pelas evidencias posteriores.
 
-## L2: proxima rodada preparada
+## Historico dos preparos L2 — superado pelo fecho109
+
+**Estado atual:** H-04d/H-20/H-21 encerrados. A cronologia confirma leitura com LEITOR antes da revogacao e novas recusas apos outro login. Erro no lookup da conferencia antiga; retomada desnecessaria. [Relatorio](PERMISSOES_ENCERRADAS.md). Os preparos e diagnosticos abaixo registram o estado da epoca e nao devem ser repetidos para estes tres casos.
+
+### Preparo106
 
 H-04d/H-20/H-21 agrupados em dois perfis Chrome: sem perfil, pes.LEITOR temporario, revogacao, sessao antiga recusada e novo login negado. API original, retirada do leitor e base/fecho D1 somente leitura. [Roteiro](PERMISSOES_AGRUPADAS.md). Tentativa1: login/recusas iniciais OK e administrador concedeu/revogou/saiu; leitura_com_perfil403 interrompida. Ordem a confirmar no D1. Retomada dirigida preserva provas e exige diagnostico/estado limpo antes de repetir. 10/10 controles locais; linhas permanecem PENDENTES ate provas completas. H-43 aguarda rotina diaria em paralelo. Nenhuma mudanca nas contagens.
 
-## L2: diagnostico antes de repetir (rodada108)
+### Diagnostico108 (historico; concluido pela rodada109)
 
 Retomada parou por ordem nao confirmada:1 concessao/1 revogacao/0 leitura_negada/0 fora_janela. Lookup anterior pode omitir recusa em chave alternativa apontando execucao_pedida; reproduzido apenas no local, causa remota aberta. [Diagnostico somente leitura](DIAGNOSTICO_PERMISSOES.md) para cronologia sanitizada, sem liberar nova tentativa.12/12 controles locais. Nenhuma mudanca de contagem ou criterio.
 
@@ -68,7 +72,7 @@ Legenda: ENCERRADO/ENCERRADO_COM_ERRATA = provas completas registradas; AGUARDA_
 | H-04a | L2 | PENDENTE | Gmail sem admissão (receita `p3_gmail.json`) | 403 NEGADO `CONTA_NAO_ADMITIDA`; nenhuma conta, sessão ou evento; uma linha em `ace_entradas_recusadas` com `DOMINIO_NAO_PERMITIDO` e o domínio vazio |
 | H-04b | L2 | PARCIAL | o responsável cria a pessoa fictícia e admite o Gmail de teste (`ACE.ADMISSAO.CONCEDER`) | [ADMISSAO_GMAIL_ENVIO_REAL.json](ADMISSAO_GMAIL_ENVIO_REAL.json); Pessoa/admissao criadas por API e versao inicial registradas. Falta consolidar identidade NULL no momento da concessao e omissao do email na trilha, aproveitando os registros existentes. |
 | H-04c | L2 | PARCIAL | primeiro login do Gmail admitido, sem `hd` | [ENVIO_GMAIL_RESPONSAVEL_OK.json](ENVIO_GMAIL_RESPONSAVEL_OK.json), [FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json](FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json); Login MANUAL, vinculo e admissao consumida provados. Falta conferencia explicita de dominio_hospedado NULL e correspondencia de identidade sem divulgar valores privados. |
-| H-04d | L2 | PENDENTE | o Gmail admitido, sem perfil e depois com `pes.LEITOR` | sem perfil: `PERFIL_SEM_OPERACAO`; com o perfil: lê, e escrever continua `PERFIL_SEM_OPERACAO` |
+| H-04d | L2 | ENCERRADO | o Gmail admitido, sem perfil e depois com `pes.LEITOR` | [Fecho com provas reais reutilizadas](FECHO_H04D_H20_H21.json); [cronologia recebida](DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json). |
 | H-04e | L2 | PENDENTE | o responsável revoga a admissão (`ACE.ADMISSAO.REVOGAR`) com a sessão do Gmail aberta | SUCESSO; a conta bloqueada e a sessão encerrada (`BLOQUEIO`), na mesma trilha; a operação seguinte do Gmail: NEGADO `CONTA_BLOQUEADA` |
 | H-04f | L2 | PENDENTE | novo login do Gmail revogado | 403 `CONTA_BLOQUEADA`, com evento |
 | H-04g | L2 | PENDENTE | outro Gmail sem admissão (receita `p3_gmail_recusas.json`) | como o H-04a |
@@ -82,8 +86,8 @@ Legenda: ENCERRADO/ENCERRADO_COM_ERRATA = provas completas registradas; AGUARDA_
 | H-11 | L2 | PENDENTE | sessão expirada: `SESSAO_EQUIPE_MINUTOS` = 5 só para o ensaio | depois de 5 min, NEGADO `SESSAO_INVALIDA`; a rotina de 5 em 5 min encerra com EXPIRACAO; voltar a 480 depois |
 | H-12 | L2 | PENDENTE | conta bloqueada (`ACE.IDENTIDADE.BLOQUEAR`) | sessões encerradas; novo login NEGADO `CONTA_BLOQUEADA`, com evento |
 | H-13 | L2 | PENDENTE | custo de `ultimo_uso_em` | uma escrita por sessão a cada 5 min no máximo; anotar linhas escritas por hora de uso |
-| H-20 | L2 | PENDENTE | perfil sem a operação | 403 NEGADO `PERFIL_SEM_OPERACAO`; evento `ACE.ACESSO.NEGAR` |
-| H-21 | L2 | PENDENTE | atribuição revogada | sessões encerradas pela revogação; com novo login, NEGADO; evento |
+| H-20 | L2 | ENCERRADO | perfil sem a operação | [Fecho com provas reais reutilizadas](FECHO_H04D_H20_H21.json); [cronologia recebida](DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json). |
+| H-21 | L2 | ENCERRADO | atribuição revogada | [Fecho com provas reais reutilizadas](FECHO_H04D_H20_H21.json); [cronologia recebida](DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json). |
 | H-22 | L2 | PENDENTE | atribuição com `fim_em` passado | NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA` |
 | H-23 | L3 | PENDENTE | escopo: conta de setor abre a ficha de pessoa sem vínculo na unidade | NEGADO `FORA_DO_ESCOPO` |
 | H-24 | L3 | PENDENTE | **DP-02**: conta de setor com atribuição `ins.ADMINISTRADOR` dada por engano tenta `INS.HABILITACAO.SALVAR` | NEGADO `CONTA_DE_SETOR`, com evento; nada muda; a leitura no escopo continua |

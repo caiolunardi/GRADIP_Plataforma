@@ -1,5 +1,8 @@
 # L2 — diagnosticar antes de repetir
 
+> Atualizacao da rodada109: H-04d/H-20/H-21 foram encerrados com as provas reais ja obtidas. A sequencia inicial estava correta; a consulta antiga nao reconhecia a recusa referenciada posterior. Nao executar nova tentativa para estes criterios. [Fecho e explicacao](PERMISSOES_ENCERRADAS.md). O texto abaixo e historico.
+
+
 Rodada108, 24/11/2026. Produto original 5c8376cb7e91fdb9c7008b9771c09eafba9c30a4.
 
 A tentativa de retomada parou primeiro por uma sessao ativa de teste. Apos orientacao de saida e nova execucao normal, passou esse estado, mas retornou ORDEM_ANTERIOR_NAO_CONFIRMADA_NAO_REPETIR: uma concessao, uma revogacao, zero leitura_negada e zero leitura_fora_da_janela. Os dois zeros referem-se a procura pela execucao original prevista; nao negam a resposta403 fotografada nem comprovam a ordem dos cliques. Causa remota ainda aberta. Nao liberar repeticao pelo resultado.

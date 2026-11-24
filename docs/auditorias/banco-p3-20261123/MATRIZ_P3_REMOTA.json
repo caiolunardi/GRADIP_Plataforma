@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "108",
+  "rodada": "109",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -16,9 +16,9 @@
     "ensaios_e": 7,
     "lotes": 7,
     "funcionais": {
-      "PENDENTE": 41,
+      "PENDENTE": 38,
       "PARCIAL": 5,
-      "ENCERRADO": 7,
+      "ENCERRADO": 10,
       "ENCERRADO_COM_ERRATA": 1
     },
     "operacionais": {
@@ -214,9 +214,14 @@
       "cenario": "o Gmail admitido, sem perfil e depois com `pes.LEITOR`",
       "esperado": "sem perfil: `PERFIL_SEM_OPERACAO`; com o perfil: lê, e escrever continua `PERFIL_SEM_OPERACAO`",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "sem perfil: `PERFIL_SEM_OPERACAO`; com o perfil: lê, e escrever continua `PERFIL_SEM_OPERACAO`"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "FECHO_H04D_H20_H21.json",
+        "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
+        "PERMISSOES_ENCERRADAS.md"
+      ],
+      "falta": null,
+      "observacao": "Provas reais existentes reaproveitadas; sequencia inicial correta e novo login negado apos revogacao. Recusas referenciadas ao pedido original reconhecidas no diagnostico."
     },
     {
       "id": "H-04e",
@@ -344,18 +349,28 @@
       "cenario": "perfil sem a operação",
       "esperado": "403 NEGADO `PERFIL_SEM_OPERACAO`; evento `ACE.ACESSO.NEGAR`",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "403 NEGADO `PERFIL_SEM_OPERACAO`; evento `ACE.ACESSO.NEGAR`"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "FECHO_H04D_H20_H21.json",
+        "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
+        "PERMISSOES_ENCERRADAS.md"
+      ],
+      "falta": null,
+      "observacao": "Provas reais existentes reaproveitadas; sequencia inicial correta e novo login negado apos revogacao. Recusas referenciadas ao pedido original reconhecidas no diagnostico."
     },
     {
       "id": "H-21",
       "cenario": "atribuição revogada",
       "esperado": "sessões encerradas pela revogação; com novo login, NEGADO; evento",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "sessões encerradas pela revogação; com novo login, NEGADO; evento"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "FECHO_H04D_H20_H21.json",
+        "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
+        "PERMISSOES_ENCERRADAS.md"
+      ],
+      "falta": null,
+      "observacao": "Provas reais existentes reaproveitadas; sequencia inicial correta e novo login negado apos revogacao. Recusas referenciadas ao pedido original reconhecidas no diagnostico."
     },
     {
       "id": "H-22",
@@ -840,20 +855,20 @@
         "H-20",
         "H-21"
       ],
-      "estado": "DIAGNOSTICO_CRONOLOGIA_PREPARADO_NAO_REPETIR",
+      "estado": "H04d_H20_H21_ENCERRADOS_PROVAS_REAIS_REUTILIZADAS",
       "arquivo": "PERMISSOES_AGRUPADAS.md",
       "perfis_chrome": 2,
       "permissao_temporaria": "pes.LEITOR_CONCEDER_E_REVOGAR_PELA_API",
       "admissao": "PRESERVADA",
       "ENVIO_DIRETO": "AUSENTE",
-      "fecho": "D1_SOMENTE_LEITURA_OITO_EVENTOS_E_SESSOES",
+      "fecho": "FECHO_H04D_H20_H21.json",
       "validacao_local": "12/12_API_ORIGINAL_SQLITE_ISOLADO_GOOGLE_HTTP_DOM_WRANGLER_SIMULADOS",
       "H43": "ROTINA_DIARIA_EM_PARALELO",
-      "execucao_real": "LOGIN_E_RECUSAS_INICIAIS_OK_ADMIN_CONCEDEU_REVOGOU_SAIU_LEITURA_COM_PERFIL403",
+      "execucao_real": "PRIMEIRA_LEITURA_SUCESSO_ANTES_DE_REVOGAR_NOVO_LOGIN_POSTERIOR_NEGADO_EVENTOS_REFERENCIADOS",
       "arquivo_tentativa": "PERMISSOES_TENTATIVA_1_PARCIAL.json",
-      "causa": "ABERTA_ORDEM_NAO_CONFIRMADA_LOOKUP_ORIGINAL_PODE_OMITIR_RECUSA_REFERENCIADA",
-      "retomada": "BLOQUEADA_AGUARDANDO_CRONOLOGIA_ORIGINAL_E_REFERENCIADA",
-      "diagnostico": "DIAGNOSTICO_PERMISSOES.md"
+      "causa": "LIMITACAO_DA_CONFERENCIA_ANTIGA_AO_BUSCAR_RECUSA_APENAS_NA_CHAVE_ORIGINAL; HIPOTESE_DE_ORDEM_PREMATURA_RETIRADA",
+      "retomada": "DESNECESSARIA_NAO_EXECUTAR_NOVA_TENTATIVA",
+      "diagnostico": "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json"
     }
   ],
   "fecho_prazo": {
@@ -888,5 +903,18 @@
     "repetir_ensaio": false,
     "proxima_acao": "SOMENTE_D1_APOS_ROTINA",
     "paralelo": "L2_LOGIN_SESSOES_PERMISSOES"
+  },
+  "fecho_permissoes": {
+    "arquivo": "FECHO_H04D_H20_H21.json",
+    "casos": [
+      "H-04d",
+      "H-20",
+      "H-21"
+    ],
+    "resultado": "ENCERRADOS",
+    "novo_ensaio": false,
+    "provas": "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
+    "criterios_produto": "PRESERVADOS",
+    "H10": "NAO_ENCERRADO_POR_EXTENSAO"
   }
 }

@@ -1,17 +1,18 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — diagnostico de permissoes antes de repetir (24/11/2026)
+## Banco — tres criterios L2 encerrados; H43 em paralelo (24/11/2026)
 
-- [x] Registrar estado inicial limpo apos sessao ativa e bloqueio posterior por ordem nao confirmada(1 concessao/1 revogacao/0 leitura_negada/0 fora_janela).
-- [x] Reproduzir localmente consulta antiga com dois zeros quando recusa repetida usa chave alternativa; causa remota ainda aberta.
-- [x] Preparar --diagnosticar somente leitura, sem dados pessoais/identificadores;12/12 controles locais.
-- [ ] Responsavel executar [diagnostico do plano/base da RAIZ](../docs/auditorias/banco-p3-20261123/DIAGNOSTICO_PERMISSOES.md) e enviar JSON; nao repetir navegador ou criar plano.
-- [ ] Correlacionar leitura403 fotografada com eventos originais/referenciados, sessoes e ordem real; so entao decidir aproveitamento/continuidade.
-- [ ] Fecho H04d/H20/H21 com provas completas; demais L2 e L3-L7.
-- [ ] H43: rotina diaria e apenas leitura posterior; nao repetir carga/Apps Script/Drive.
-- [ ] P3-OBS-01,parametros e aceite integral P3 antes de P4.
+- [x] H04d: sem perfil negado; pes.LEITOR le e continua sem escrever.
+- [x] H20: recusas403/PERFIL_SEM_OPERACAO e eventos ACE.ACESSO.NEGAR.
+- [x] H21: revogacao encerrou sessao; novo login negado e auditado; saidas confirmadas.
+- [x] Corrigir hipotese anterior: sequencia inicial correta; recusa posterior em execucao referenciada nao era reconhecida pelo lookup antigo.
+- [x] Preservar retornos originais e [fecho reutilizado](../docs/auditorias/banco-p3-20261123/FECHO_H04D_H20_H21.json); nao executar subpasta/tentativa nova apenas preparada.
+- [ ] Demais L2: nao recontar estas provas nem inferir H10/replay/C12/outros casos.
+- [ ] H43: cron diario e apenas leitura posterior; nao repetir carga/envio/Apps Script/Drive.
+- [ ] L3Workspace/escopo,L4fila/Google/H31outros6tipos,L5auditoria,L6recuperacao autorizada,L7tempo/cotas/custos.
+- [ ] P3-OBS-01,parametros e aceite integralP3 antes de P4.
 
-8 H encerrados,5 parciais,41 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. [Rodada108](rodadas/2026-11-24-108-banco-p3-permissoes-diagnostico-eventos-preparado.md).
+11 H encerrados,5 parciais,38 pendentes; E4encerrado,cinco Ependentes,E6condicional. [Rodada109](rodadas/2026-11-24-109-banco-p3-h04d-h20-h21-encerrados.md).
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 

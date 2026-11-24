@@ -1,5 +1,8 @@
 # L2 — H-04d, H-20 e H-21 na mesma rodada
 
+> Atualizacao da rodada109: H-04d/H-20/H-21 foram encerrados com as provas reais ja obtidas. A sequencia inicial estava correta; a consulta antiga nao reconhecia a recusa referenciada posterior. Nao executar nova tentativa para estes criterios. [Fecho e explicacao](PERMISSOES_ENCERRADAS.md). O texto abaixo e historico.
+
+
 Produto original fixado em `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`. Preparacao nao encerra cenarios; aguardar dois JSONs do navegador e fecho D1. D-040: responsavel executa tudo remotamente. H-43 aguarda a rotina diaria em paralelo, sem repetir carga/Apps Script/Drive.
 
 ## Alcance
