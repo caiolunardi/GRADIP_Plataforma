@@ -1,16 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — Sete casos reais passaram; fecho D1 corrigido para limite Cloudflare (24/11/2026)
+## Banco — H-46/E-4 encerrados; proximo H-42/H-43 agrupados (24/11/2026)
 
-Responsavel apresentou formatos_gmail_p3 OK: sete casos, tamanhos/hash do manifesto, PNG/JPEG e PDFs 1/5/9,9 MiB aceitos, HTML com nome PDF FORMATO_NAO_ACEITO e excesso 10,1 MiB recusado na guarda original e no Web App. Login MANUAL/sessao encerrada e fechamento ENVIO_DESLIGADO OK. [JSON navegador registrado](../docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json); nao pedir repeticao desses envios ou novo login.
+Responsavel apresentou D1 e Drive OK apos correcao da leitura. Com navegador anterior, **H-46 e E-4 ENCERRADOS**. Cinco novos documentos NO_DRIVE, cada qual uma emissao/uso/transferencia/conclusao com hash conferido; unicidade por nome/plano, catalogo 5/5, 14 migrations e FK zero. PNG/JPEG/PDF assinaturas/bytes/hash conferidos por leitura direta Google. PDFs de 1/5/9,9 MiB aceitos e excesso 10,1 MiB recusado na guarda original e doPost, sem bilhete/documento/arquivo para excesso.
 
-Fecho D1 interrompeu em WRANGLER_FALHOU_FECHO depois de conta/catalogo/FK; codigo Drive nao copiado. Erro no roteiro do auditor: sete SELECTs por UNION ALL excedem limite oficial D1 de cinco termos compostos. SQLite anterior nao reproduzia esse limite. Corrigido para sete SELECTs separados, automaticamente pelo mesmo comando, sem relaxar campos. Reproducao SQLite com limite cinco recusa consulta antiga e executa novas sem escrita. Stderr privado original nao solicitado/recebido.
+HTML com nome PDF recusado antes de uso/transferencia: D1 AGUARDANDO_TRANSFERENCIA sem tentativas/conclusoes/Drive, estado esperado para bilhete emitido mas nao usado. Nao e transferencia incompleta nem nova pendencia de prazo para H-46/E-4. Drive com seis arquivos totais (cinco novos mais PDF anterior intacto), zero arquivos dos recusados. ENVIO_DIRETO ausente; sessoes/perfis zero. [Fecho e provas](../docs/auditorias/banco-p3-20261123/FECHO_H46_E4.json).
 
-23/23 controles runner, sete leituras com parada por caso e erros classificados sem texto privado; integrado API/Nucleo/Codigo originais/SQLite real novamente OK, 140 adulteracoes recusadas, Google simulado. Preparo/navegador/Drive inalterados: provas anteriores reutilizadas. [Rodada 102](rodadas/2026-11-24-102-banco-p3-formatos-reais-ok-fecho-d1-corrigido.md).
+[Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md): **7 H encerrados (um com errata), 5 parciais e 42 pendentes**. E-4 encerrado, cinco E pendentes e E-6 condicional nao acionado. H-51 a H-56 encerrados; H-31 pasta apenas 1/7 tipos da fila. Tempos sao observacoes de uma execucao; nao garantia de latencia ou busca exaustiva de limite de tamanho.
 
-**Proximo:** manter ENVIO_DIRETO ausente; atualizar apenas formatos_p3.mjs, conferir_formatos_gmail_p3.mjs e formatos_gmail_p3.ps1; executar SOMENTE -Conferir. Com D1 OK, colar leitura Drive ja preparada e executar diagnosticarFormatosGmailP3 no editor institucional sem implantar. Enviar apenas novos JSONs D1/Drive. Nao executar preparo, reabrir envio, reemitir bilhetes ou reenviar arquivos.
+**Proximo:** preparar H-42/H-43 na mesma bateria, com retomada/resposta perdida e transferencia iniciada sem conclusao; recursos ficticios separados, plano privado e fecho consolidado. Manter ENVIO_DIRETO ausente ate o proximo ensaio controlado. Nao repetir formatos/tamanhos, login ou leituras ja encerrados sem motivo novo. [Rodada 103](rodadas/2026-11-24-103-banco-p3-h46-e4-encerrados-d1-drive-ok.md).
 
-H-46/E-4 parciais ate D1/Drive. H-51 a H-56 encerrados (H-52 com errata). Matriz conserva 6 H encerrados, 6 parciais, 42 pendentes; E-4 parcial, cinco E pendentes, E-6 condicional. H-31 pasta apenas 1/7 tipos. P3 integral/P4 pendentes. Nenhuma operacao remota pelo auditor, alteracao de produto, deploy ou merge.
+Somente consolidacao documental de provas informadas. Nenhuma operacao remota, codigo/produto/migration, deploy/merge ou parametro alterado pelo auditor. P3 integral e P4 pendentes.
 
 ## Historico operacional anterior (status abaixo sao do momento de cada rodada)
 

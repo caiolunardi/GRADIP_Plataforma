@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "102",
+  "rodada": "103",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -17,13 +17,13 @@
     "lotes": 7,
     "funcionais": {
       "PENDENTE": 42,
-      "PARCIAL": 6,
-      "ENCERRADO": 5,
+      "PARCIAL": 5,
+      "ENCERRADO": 6,
       "ENCERRADO_COM_ERRATA": 1
     },
     "operacionais": {
       "PENDENTE": 5,
-      "PARCIAL": 1,
+      "ENCERRADO": 1,
       "CONDICIONAL_NAO_ACIONADO": 1
     },
     "E6_condicional": true
@@ -558,13 +558,16 @@
       "cenario": "**P3-NB-01**: PDF, PNG e JPEG fictícios pelo envio direto",
       "esperado": "os três aceitos pelo `Utilities.base64Decode` real (Byte[] com sinal); um HTML com nome `.pdf` recusado com `FORMATO_NAO_ACEITO`; anotar o resultado sem conteúdo pessoal",
       "lote": "L1",
-      "status": "PARCIAL",
+      "status": "ENCERRADO",
       "evidencias": [
         "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
         "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json",
-        "docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json"
+        "docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_H46_E4.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_FORMATOS_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_FORMATOS_RESPONSAVEL_OK.json"
       ],
-      "falta": "Sete casos reais e fechamento ENVIO_DESLIGADO passaram. Falta fecho D1/Drive (hash/bytes/unicidade/estados), retomado por sete SELECTs separados apos correcao do limite D1, sem novos envios.",
+      "falta": "",
       "preparo": "docs/auditorias/banco-p3-20261123/FORMATOS_GMAIL_PROXIMO_PASSO.md"
     },
     {
@@ -715,13 +718,16 @@
       "medicao": "a página `envio_ensaio.html`, com o Gmail de teste (seção 3.6), manda PDFs fictícios de 1, 5 e 9,9 MB ao Web App com o bilhete (`text/plain`, sem preflight, sem cookie); um de 10,1 MB é recusado na página e, mandado à mão, pelo `doPost` (`ARQUIVO_GRANDE_DEMAIS`); anotar CORS, o limite real de tamanho do `doPost`, o tempo e o SHA-256 conferido",
       "decide": "a DP-08",
       "lote": "L1",
-      "status": "PARCIAL",
+      "status": "ENCERRADO",
       "evidencias": [
         "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
         "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json",
-        "docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json"
+        "docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_H46_E4.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_FORMATOS_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_FORMATOS_RESPONSAVEL_OK.json"
       ],
-      "falta": "Sete casos reais e fechamento ENVIO_DESLIGADO passaram. Falta fecho D1/Drive (hash/bytes/unicidade/estados), retomado por sete SELECTs separados apos correcao do limite D1, sem novos envios.",
+      "falta": "",
       "preparo": "docs/auditorias/banco-p3-20261123/FORMATOS_GMAIL_PROXIMO_PASSO.md"
     },
     {
@@ -789,13 +795,13 @@
         "H-46",
         "E-4"
       ],
-      "estado": "NAVEGADOR_REAL_OK_FECHO_D1_CORRIGIDO_PENDENTE",
-      "arquivo": "FORMATOS_GMAIL_PROXIMO_PASSO.md",
+      "estado": "ENCERRADO_COM_NAVEGADOR_D1_DRIVE",
+      "arquivo": "FECHO_H46_E4.json",
       "subcasos": 7,
       "arquivos_novos_esperados": 5,
       "login": "UM",
       "validacao_local": "63/63_CONTROLES_E_INTEGRADO_ORIGINAIS",
-      "execucao_real": "7/7_NAVEGADOR_E_ENVIO_DESLIGADO_OK; D1_DRIVE_PENDENTES",
+      "execucao_real": "7/7_NAVEGADOR_D1_DRIVE_E_ENVIO_DESLIGADO_OK",
       "consulta_composta_substituida": "SETE_SELECTS_SEPARADOS_LIMITE_D1_CINCO_TERMOS"
     }
   ],
@@ -817,8 +823,10 @@
   "fecho_formatos": {
     "navegador": "OK_INFORMADO_PELO_RESPONSAVEL",
     "envio_desligado": "OK",
-    "D1": "RETOMADA_SOMENTE_LEITURA_PREPARADA",
-    "Drive": "PENDENTE",
+    "D1": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "Drive": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "H46": "ENCERRADO",
+    "E4": "ENCERRADO",
     "repetir_envios": false
   }
 }

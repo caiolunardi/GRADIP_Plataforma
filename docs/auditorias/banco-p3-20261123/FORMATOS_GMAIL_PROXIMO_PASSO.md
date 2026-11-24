@@ -1,5 +1,7 @@
 # H-46 e E-4 — Formatos e tamanhos em uma bateria
 
+**Encerrado na rodada 103 (24/11/2026): H-46/E-4 aprovados por navegador, D1 e Drive. Nao executar novamente este preparo ou seus envios. [Fecho](FECHO_H46_E4.json). Instrucoes abaixo preservadas como referencia historica.**
+
 **Atualizacao rodada 102:** sete casos reais e envio desligado informados OK. Falha da leitura composta corrigida: D1 admite no maximo cinco termos em UNION; agora sete SELECTs separados, pelo mesmo comando. Para esta retomada, manter ENVIO_DIRETO ausente, atualizar apenas formatos_p3.mjs, conferir_formatos_gmail_p3.mjs e formatos_gmail_p3.ps1, executar SOMENTE -Conferir e depois Drive. Nao repetir preparo, login, uploads ou abrir o envio. O JSON do navegador ja esta registrado.
 
 Rodada 101, 24/11/2026. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`; homologacao. Preparo e operacoes locais/Google/Cloudflare pelo responsavel conforme D-040. Nenhuma alteracao no produto ou implantacao.

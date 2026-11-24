@@ -1,20 +1,18 @@
 # Pendências — GRADIP Plataforma
 
-## Banco — Retomar somente leitura D1/Drive do lote H-46/E-4 (24/11/2026)
+## Banco — Formatos/tamanhos encerrados; preparar recuperacao de envio (24/11/2026)
 
 - [x] Infraestrutura D1/14 migrations/catalogo/FK, Worker/cinco segredos, OAuth e cliente adaptador.
 - [x] H-51 a H-56 encerrados; H-52 com errata documental nao bloqueante.
-- [x] Bateria real formatos/tamanhos 7/7, login/logout e ENVIO_DESLIGADO OK; [navegador registrado](../docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json).
-- [x] Fecho corrigido: remover UNION de sete termos (limite D1 cinco); sete SELECTs separados no mesmo comando. 23/23 controles, reproducao com limite real e integrado originais/140 adulteracoes.
-- [ ] Atualizar tres arquivos e executar somente formatos_gmail_p3.ps1 -Conferir com ENVIO_DIRETO ausente. Depois diagnosticarFormatosGmailP3 no editor institucional; enviar dois JSONs novos.
-- [ ] Fechar H-46/E-4 apos D1/Drive. Nao repetir preparo, login, uploads, emissao ou abrir envio nesta retomada.
-- [ ] H-42/H-43 juntos: retomada/resposta perdida e transferencia iniciada sem conclusao.
+- [x] H-46/E-4 encerrados: navegador 7/7, D1 e leitura Drive OK; cinco arquivos novos, recusados sem arquivo, positivo anterior preservado e ENVIO_DIRETO ausente.
+- [x] Correcao do limite D1 confirmada pela leitura remota bem-sucedida; nao repetir envios.
+- [ ] Preparar/executar H-42/H-43 em bateria conjunta: retomada/resposta perdida e transferencia iniciada sem conclusao.
 - [ ] L2/L3 identidade/permissoes/Workspace/escopo em blocos, reutilizando provas; revogar teste apos casos dependentes.
 - [ ] L4 outros seis tipos H-31 e fila/Google/perdas de conclusao.
 - [ ] L5 auditoria/reconciliacao; L6 recuperacao com preparo/autorizacao; L7 tempo/cotas/custos (H-39: 31o dia ou pendencia explicita).
 - [ ] P3-OBS-01, parametros e aceite integral P3 antes do P4.
 
-Execucao agrupada mantida; matriz sem novas aprovacoes integrais: 6 H encerrados, 6 parciais e 42 pendentes.
+[Matriz unica](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md): 7 H encerrados, 5 parciais, 42 pendentes; E-4 encerrado, cinco E pendentes e E-6 condicional nao acionado.
 
 ## Historico (as listas abaixo registram pendencias na data da respectiva rodada)
 
