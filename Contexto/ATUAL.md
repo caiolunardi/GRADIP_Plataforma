@@ -1,5 +1,17 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — H04b/H04c preparados em leitura unica (24/11/2026)
+
+Preparada conferencia conjunta H04b/H04c, somente leitura do D1 gradip-homologacao pelo responsavel(D040), a partir do plano privado envio-gmail-plano.json ja existente. Um comando PowerShell atualiza tres auxiliares e executa um unico Node; sem navegador/Console, selecao de conta, nova concessao ou novo login.
+
+Identidade NULL na concessao e uma reconstrucao historica, explicitamente identificada no JSON: concessao anterior a criacao da identidade e ao consumo, nenhuma inclusao de identidade_id na trilha da concessao e uma unica vinculacao posterior no primeiro login, combinadas com as guardas do codigo original fixado. O estado atual consumido nao e apresentado como retrato anterior. A alteracao original registra anterior NULL por padrao; essa linha sozinha nao prova valor anterior. A conclusao depende tambem da ordem e das guardas ADMISSAO_LIVRE/sem_conta_do_email do produto original, cujo hash e reconfirmado. Nao recriar admissao nem repetir login para preencher historia ausente.
+
+23/23 controles locais; API/SQLite reais isolados,Google/Wrangler simulados. [Roteiro](../docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_PROXIMO_PASSO.md) · [Rodada114](rodadas/2026-11-24-114-banco-p3-h04b-h04c-leitura-agrupada-preparada.md).
+
+H04b/H04c continuam PARCIAIS ate resultado remoto. Matriz inalterada:15 H encerrados(um com errata),4 parciais,35 pendentes; E4 encerrado,cinco E pendentes,E6 condicional. H43 aguarda rotina diaria em paralelo. Sem mudanca de criterios/produto/migrations/parametros, merge/deploy ou aceite integral P3/P4.
+
+## Estado registrado na rodada113
+
 ## Banco — H09/H10 encerrados por comando unico (24/11/2026)
 
 Responsavel apresentou teste_http_unico_p3 OK no produto 5c8376c: controle EQUIPE202, cookie EQUIPE na origem ALUNO403/PORTAL_DIVERGENTE, saida200/SUCESSO com cookie apagado e replay do cookie antigo403/NEGADO/SESSAO_INVALIDA. D1 confirma carga auditada, sessao correta/encerrada, uma saida API, recusa posterior com evento, zero sessoes ativas/perfis de teste e perfis preservados. Backup/marcador salvos privadamente, catalogo5/5,14 migrations e FK zero.

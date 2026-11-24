@@ -1,6 +1,6 @@
 {
   "data": "2026-11-24",
-  "rodada": "113",
+  "rodada": "114",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -923,6 +923,22 @@
       "execucao_real": "CONTROLE202; PORTAL_DIVERGENTE403; SAIDA200_COOKIE_APAGADO; REPLAY403_SESSAO_INVALIDA_COM_EVENTO",
       "fecho": "docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json",
       "repetir_ensaio": false
+    },
+    {
+      "lote": "L2",
+      "casos": [
+        "H-04b",
+        "H-04c"
+      ],
+      "estado": "LEITURA_AGRUPADA_PREPARADA_AGUARDA_RESPONSAVEL",
+      "arquivo": "ADMISSAO_VINCULO_PROXIMO_PASSO.md",
+      "runner": "conferir_admissao_vinculo_p3.mjs",
+      "somente_leitura": true,
+      "novo_login_google": false,
+      "admissao_repetida": false,
+      "identidade_null_na_concessao": "RECONSTRUCAO_TRILHA_CRONOLOGIA_E_GUARDA_ORIGINAL",
+      "validacao_local": "23/23_API_ORIGINAL_SQLITE_REAL_ISOLADO_GOOGLE_WRANGLER_SIMULADOS",
+      "operacoes_remotas_auditor": 0
     }
   ],
   "fecho_prazo": {

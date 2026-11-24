@@ -1,8 +1,12 @@
 # Matriz unica de homologacao remota P3
 
-Estado em 24/11/2026 — rodada 113. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
+Estado em 24/11/2026 — rodada 114. Produto fixo `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`.
 
 Fonte: [roteiro original](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5c8376cb7e91fdb9c7008b9771c09eafba9c30a4/docs/banco/ensaios/P3_HOMOLOGACAO.md). O escopo e o mesmo; esta matriz organiza execucao e evidencias, sem alterar criterios ou aprovar pendencias.
+
+## Proximo: H04b/H04c por leitura dos registros existentes
+
+Preparada conferencia conjunta H04b/H04c, somente leitura do D1 gradip-homologacao pelo responsavel(D040), a partir do plano privado envio-gmail-plano.json ja existente. Um comando PowerShell atualiza tres auxiliares e executa um unico Node; sem navegador/Console, selecao de conta, nova concessao ou novo login. [Roteiro](ADMISSAO_VINCULO_PROXIMO_PASSO.md).23/23 controles locais. As duas linhas permanecem PARCIAIS; nenhuma nova aprovacao. Identidade NULL na concessao sera reconstruida pela cronologia e guarda original, sem confundir estado consumido atual com estado anterior.
 
 ## H09/H10 encerrados — comando unico concluido
 
