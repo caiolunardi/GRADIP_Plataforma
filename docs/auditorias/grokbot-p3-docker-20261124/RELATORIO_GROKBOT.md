@@ -113,8 +113,8 @@ Para cada H/E a tabela completa (esperado, evidências anteriores, suítes locai
 
 **Motivo comum.** O material privado das rodadas anteriores não existe neste PC (perfil Windows deste PC). Conforme o responsável, os testes anteriores foram executados no perfil Windows **`Caio`**, provavelmente em outro computador (PC do trabalho), nos caminhos:
 
-- `C:\Users\Caio\AppData\Local\GRADIP\P3-homologacao\preparo-14333259e87147cb933988c1d72c9f2c`
-- `C:\Users\Caio\AppData\Local\GRADIP\P2-homologacao`
+- `<LOCALAPPDATA do perfil original>\GRADIP\P3-homologacao\preparo-14333259e87147cb933988c1d72c9f2c`
+- `<LOCALAPPDATA do perfil original>\GRADIP\P2-homologacao`
 
 Neste PC verifiquei (somente nomes e existência, sem ler conteúdo): `%LOCALAPPDATA%\GRADIP\P3-homologacao` **não existe**; `%LOCALAPPDATA%\GRADIP\P2-homologacao` existe **vazia** (criada em 18/11); `preparo-14333259…` não foi achado em C:, D: nem G: (Google Drive, profundidade 4). O perfil Wrangler `gradip-institucional` não existe (`wrangler auth list` mostra só `default`).
 
@@ -156,7 +156,7 @@ Depuração manual de comando pelo responsável: **0** (o erro da tentativa 1 fo
 
 Ver `HASHES.md` (hash original e sanitizado separados). Arquivos desta pasta: `RELATORIO_GROKBOT.md`, `summary.json`, `host.json`, `host-tentativa1.json`, `cobertura-resultados.json`, `integracao.json`, `HASHES.md`.
 
-Revisão de sensibilidade: varredura por usuário Windows, `C:\Users`, `AppData`, unidades `X:\`, e-mails, UUIDs e padrões de token em todos os arquivos desta pasta, antes do commit. Os JSON do executor não continham nenhum desses itens (sanitização sem mudança de bytes). Este relatório cita os nomes dos caminhos do perfil `Caio` porque o responsável os informou e o mandato os lista; não contêm credenciais. Nenhum log bruto, `.env`, `.dev.vars`, `.clasp.json`, token, cookie, banco, export ou captura foi publicado.
+Revisão de sensibilidade: varredura por usuário Windows, `C:\Users`, `AppData`, unidades `X:\`, e-mails, UUIDs e padrões de token em todos os arquivos desta pasta, antes do commit. Os JSON do executor não continham nenhum desses itens (sanitização sem mudança de bytes). Na revisão documental GRA-1, os caminhos do perfil original foram substituídos pelo marcador `<LOCALAPPDATA do perfil original>`; o nome do perfil (`Caio`) consta apenas como identificação, autorizada pelo responsável. Nenhum log bruto, `.env`, `.dev.vars`, `.clasp.json`, token, cookie, banco, export ou captura foi publicado.
 
 ## 11. Próxima ação única
 

@@ -1,6 +1,6 @@
 # Hashes SHA-256
 
-Os quatro JSON publicados foram passados por filtro que troca caminhos pessoais por marcadores. O scan nao encontrou nenhum caminho, e-mail, UUID ou nome de usuario, entao os bytes sanitizados sao identicos aos originais (hash original = hash sanitizado). O original fica na pasta privada da rodada.
+Os cinco JSON publicados (quatro da tentativa 2 e `host-tentativa1.json`) foram passados por filtro que troca caminhos pessoais por marcadores. O scan nao encontrou nenhum caminho, e-mail, UUID ou nome de usuario, entao os bytes sanitizados sao identicos aos originais (hash original = hash sanitizado). O original fica na pasta privada da rodada.
 
 ## Artefatos publicados (esta pasta) x original privado
 
@@ -30,3 +30,11 @@ Os quatro JSON publicados foram passados por filtro que troca caminhos pessoais 
 ## Fontes do laboratorio
 
 Os 15 arquivos de `laboratorio/p3-docker` conferem com `hashes_fontes_laboratorio` de `VALIDACAO_PREPARO.json` no checkout LF usado (commit 535e292). Um primeiro clone com `core.autocrlf=true` (CRLF) divergiu em todos e foi descartado.
+
+## Relatorio (editado na revisao documental GRA-1)
+
+`RELATORIO_GROKBOT.md` nao e artefato do executor e nao tem original privado. Foi editado na revisao GRA-1 apenas para trocar caminhos do perfil original por marcadores; resultados e status nao mudaram. O hash abaixo e dos bytes do arquivo tal como commitado na revisao GRA-1 (UTF-8 sem BOM, LF). Os demais hashes desta pagina nao mudaram, pois os JSON nao foram editados.
+
+| Arquivo | SHA-256 dos bytes commitados na revisao GRA-1 |
+|---|---|
+| RELATORIO_GROKBOT.md | f20d2cf8f7c8fe066ab194aacdfe5e1bb5107a25b76ceccf16b52b4121fa28ef |
