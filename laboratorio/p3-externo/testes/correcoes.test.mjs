@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { configTeste, provaFicticia, cenarioLocal, tmp, RAIZ, exemplo } from './apoio.mjs';
 import * as b1 from '../lotes/b1.mjs';
 import { d1Local, d1Remoto, somenteLeitura } from '../nucleo/d1.mjs';
@@ -117,7 +118,7 @@ test('autorização: cópia, clone, protótipo e reconstrução por JSON são re
   }
   assert.equal(chamar.chamadas.length, 0);
   // Outra execução (outro processo) não reconhece nada desta: o registro vive só em memória.
-  const filho = spawnSync(process.execPath, ['--input-type=module', '-e', `import { consumirAutorizacao } from ${JSON.stringify(join(RAIZ, 'nucleo', 'guardas.mjs'))}; try { consumirAutorizacao(${JSON.stringify({ nivel: a.nivel, lote: a.lote, alvo_digest: a.alvo_digest })}, {}); console.log('ACEITOU'); } catch (e) { console.log(e.motivo); }`], { encoding: 'utf8' });
+  const filho = spawnSync(process.execPath, ['--input-type=module', '-e', `import { consumirAutorizacao } from ${JSON.stringify(pathToFileURL(join(RAIZ, 'nucleo', 'guardas.mjs')).href)}; try { consumirAutorizacao(${JSON.stringify({ nivel: a.nivel, lote: a.lote, alvo_digest: a.alvo_digest })}, {}); console.log('ACEITOU'); } catch (e) { console.log(e.motivo); }`], { encoding: 'utf8' });
   assert.equal(filho.stdout.trim(), 'AUTORIZACAO_INVALIDA_OU_COPIADA');
 });
 
@@ -143,7 +144,7 @@ test('autorização: alvo alterado depois da conferência revoga; escrita recusa
   const local = configTeste();
   const { c: cen } = await cenarioLocal(local);
   try {
-    const { CONSULTA_RETRATO, CONSULTA_FK } = await import(join(GIT, 'docs', 'banco', 'ferramentas', 'migracoes.mjs'));
+    const { CONSULTA_RETRATO, CONSULTA_FK } = await import(pathToFileURL(join(GIT, 'docs', 'banco', 'ferramentas', 'migracoes.mjs')).href);
     // O cenário de teste do produto acrescenta 3 objetos só de teste; fora deles, o esquema é o das migrations.
     for (const x of ['DROP TRIGGER teste_relogio_na_marca', 'DROP TABLE tst_pedidos', 'DROP TABLE teste_relogio']) await cen.db.prepare(x).run();
     const retrato = (await cen.db.prepare(CONSULTA_RETRATO).all()).results;

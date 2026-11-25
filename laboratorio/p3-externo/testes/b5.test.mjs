@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { configTeste, cenarioLocal, PRODUTO } from './apoio.mjs';
+import { configTeste, cenarioLocal, PRODUTO, doProduto } from './apoio.mjs';
 import { googleFalso, nucleoOriginal } from './google_falso.mjs';
 import * as b5 from '../lotes/b5.mjs';
 import { d1Local } from '../nucleo/d1.mjs';
@@ -16,8 +16,8 @@ async function montar(config) {
   const L = await cenarioLocal(config, { cronDe5: false });
   const { c, rot } = L;
   await L.ligarAdaptador(c.db);
-  const { adaptador } = await import(join(PRODUTO, 'tests/banco/apoio/p3.mjs'));
-  const { uuid } = await import(join(PRODUTO, 'tests/banco/apoio/cenario.mjs'));
+  const { adaptador } = await doProduto('tests/banco/apoio/p3.mjs');
+  const { uuid } = await doProduto('tests/banco/apoio/cenario.mjs');
   const f = googleFalso(config);
   // Arquivos reais de teste do H-45 (aqui, na fachada) e os dois do E-3.
   for (const id of b5.arquivosH45(config)) f.objetos.set(id, { id, tipo: 'ARQUIVO', pai: config.recursos_google.pasta_raiz_teste_id, lixeira: false, props: {} });
@@ -118,8 +118,8 @@ test('ACHADO GRA-2-A1: página de conferência com 41 diferenças não conclui (
   const L = await cenarioLocal(config, { cronDe5: false });
   try {
     const { c, rot } = L; await L.ligarAdaptador(c.db);
-    const { adaptador } = await import(join(PRODUTO, 'tests/banco/apoio/p3.mjs'));
-    const { uuid, P } = await import(join(PRODUTO, 'tests/banco/apoio/cenario.mjs'));
+    const { adaptador } = await doProduto('tests/banco/apoio/p3.mjs');
+    const { uuid, P } = await doProduto('tests/banco/apoio/cenario.mjs');
     await c.db.batch(Array.from({ length: 60 }, (_, i) => c.db.prepare("INSERT INTO doc_documentos (id, tipo_codigo, pessoa_id, origem, nome_arquivo, formato, tamanho_bytes, sha256, estado, drive_arquivo_id, recebido_em, transferido_em) VALUES (?1,'CERTIDAO',?2,'ENVIO_EQUIPE','x.pdf','PDF',1,?3,'NO_DRIVE',?4,'2026-01-01T00:00:00.000Z','2026-01-01T00:00:00.000Z')").bind(uuid(60001 + i), P.ALUNO, '0'.repeat(64), `ausente-ficticio-${i}`)));
     await L.avancar(60000); await rot.reconciliar(c.servico);
     const t = (await adaptador(c, 'reservar', { execucao_id: uuid(70001) })).corpo.tarefas.find((x) => x.tipo_codigo === 'DRIVE.CONFERENCIA.EXECUTAR');

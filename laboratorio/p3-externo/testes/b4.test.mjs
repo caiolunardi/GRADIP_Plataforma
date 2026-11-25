@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { configTeste, cenarioLocal, PRODUTO } from './apoio.mjs';
+import { configTeste, cenarioLocal, PRODUTO, doProduto } from './apoio.mjs';
 import { googleFalso, nucleoOriginal } from './google_falso.mjs';
 import * as b4 from '../lotes/b4.mjs';
 import { d1Local } from '../nucleo/d1.mjs';
@@ -16,8 +16,8 @@ async function montar(config) {
   const L = await cenarioLocal(config, { cronDe5: false });
   const { c } = L;
   await L.ligarAdaptador(c.db);
-  const { adaptador } = await import(join(PRODUTO, 'tests/banco/apoio/p3.mjs'));
-  const { uuid, P } = await import(join(PRODUTO, 'tests/banco/apoio/cenario.mjs'));
+  const { adaptador } = await doProduto('tests/banco/apoio/p3.mjs');
+  const { uuid, P } = await doProduto('tests/banco/apoio/cenario.mjs');
   // Equipe fictícia com o perfil que reprocessa (o que a equipe real faria pelo portal).
   await c.db.prepare("INSERT INTO ace_atribuicoes (id, pessoa_id, modulo_codigo, perfil_codigo, inicio_em, concedida_em, concedida_por_pessoa_id) VALUES (?1, ?2, 'int', 'ADMINISTRADOR', ?3, ?3, ?4)").bind(uuid(8801), P.EQUIPE, '2026-01-01T00:00:00.000Z', P.GESTOR).run();
   const f = googleFalso(config, { conteudo: CONTEUDO });

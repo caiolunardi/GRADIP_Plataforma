@@ -25,6 +25,7 @@ Nada do produto é copiado nem modificado.
 | `nucleo/fluxo.mjs` | Fluxo comum: guardas → diagnóstico → bookmark + backup → fixture auditada → execução → conferência → limpeza confirmada (`finally`). |
 | `lotes/b1.mjs`, `lotes/b4.mjs`, `lotes/b5.mjs` | Fixture, execução, consultas de fecho e limpeza de cada lote. |
 | `testes/*.test.mjs` | Testes locais (D1 Miniflare, relógio virtual, Google falso). |
+| `testes/correcoes.test.mjs` | Testes negativos das correções da revisão (consulta, autorização, veredito/exit, limpeza com falha). |
 | `testes/Rodar-Testes.ps1` | Executa os testes no contêiner do laboratório com `--network none`, produto/lab somente leitura. |
 
 Documentação por lote: [`lotes/B1.md`](lotes/B1.md), [`lotes/B4.md`](lotes/B4.md), [`lotes/B5.md`](lotes/B5.md).
@@ -40,7 +41,10 @@ Documentação por lote: [`lotes/B1.md`](lotes/B1.md), [`lotes/B4.md`](lotes/B4.
 - **Fixture auditada** (`AUD.MANUTENCAO.REGISTRAR` + `aud_alteracoes`) e **limpeza auditada** sem `DELETE` de dados de terceiros; erro original e erro de limpeza são registrados separadamente.
 - **Perfis externos preservados**: identidade de teste tem de estar sem perfil; consultas de fecho conferem que perfis não mudaram.
 - **Retomável**: o estado vem do D1 (VAZIO / CARREGADA / ENCERRADA); plano divergente na retomada é recusado; plano encerrado exige pasta nova.
-- **Método de prova declarado** em cada caso do plano; o status local máximo é `LOCAL_OK`, o remoto máximo é `PROPOSTA_DE_FECHO` (B1) ou `PARCIAL_D1_CONFERIDO_AGUARDA_EVIDENCIA_EXTERNA` (B4/B5). Fecho de critério continua sendo decisão do responsável com a evidência externa.
+- **Consulta nunca escreve (estrutural)**: `consultar()` dos adaptadores local e remoto só aceita uma instrução `SELECT`/`WITH`/`VALUES` (ou PRAGMA de leitura listado) sem palavra mutante fora de literais (`exigirSomenteLeitura`). O modo `--apenas-conferir` não emite autorização de escrita e entrega ao fluxo só `somenteLeitura(d1)`: sem `marcador`/`exportar`, e com `aplicar()` que sempre recusa. O plano não cria adaptador nenhum. O adaptador local só escreve se for criado com `{ escrita: true }`.
+- **Autorização não clonável e amarrada ao alvo**: `autorizar()` emite o objeto só depois de todas as conferências (produto/fontes, prova privada, ferramentas, preflight e, para escrita, catálogo lido do **mesmo** alvo). A validade fica num `WeakMap` do módulo e é ligada ao **digest do alvo conferido**: conta, nome e UUID do D1, perfil, Worker, revisão/árvore/fontes do produto, hash da prova P2 e da allowlist, lote e nível. Cópia (`{...a}`, `Object.create`, `structuredClone`, JSON) não vale, e `JSON.stringify` recusa. Cada autorização cria um único adaptador (uso único), vive só no processo e é revogada se a reconferência (`reconferirAlvo`, antes da carga) ou o ponto de escrita (`exigirVigente` em cada `aplicar`/`consultar` remoto) encontrar digest diferente. A config é congelada em profundidade.
+- **Veredito e exit code**: cada execução sai com `resultado_geral` `PASS` ou `FAIL` e `motivos_fail`. Só é PASS se a conferência foi concluída, não houve erro original nem de limpeza, a limpeza foi confirmada ou não era necessária, todo critério do lote tem caso e todo caso executado está em `LOCAL_OK`/`PROPOSTA_DE_FECHO`. Qualquer FALHA, ERRO, DIVERGENTE, PENDENTE, `PARCIAL_…`, status desconhecido, caso ausente ou passo externo pendente dá FAIL. Roteiros (`NAO_EXECUTADO_*`) ficam em `nao_executados` e não contam como PASS. Exit: **0** só para PLANO ou PASS, **1** recusa de guarda, **2** FAIL, **3** parado em passo externo (também FAIL). A limpeza continua no `finally` e roda mesmo com falha.
+- **Método de prova declarado** em cada caso do plano; o status local máximo é `LOCAL_OK`, o remoto máximo é `PROPOSTA_DE_FECHO` (B1) ou `PARCIAL_D1_CONFERIDO_AGUARDA_EVIDENCIA_EXTERNA` (B4/B5; este último dá `resultado_geral` FAIL até a evidência externa). Fecho de critério continua sendo decisão do responsável com a evidência externa.
 
 ## Testes locais
 
@@ -52,7 +56,9 @@ WRANGLER_FERRAMENTAS=<npm ci do laboratorio> node --test --test-concurrency=1 te
 .\testes\Rodar-Testes.ps1 -Laboratorio <clone lab> -Produto <clone 5c8376c> -Saida <pasta privada>
 ```
 
-Resultados registrados em [`RESULTADOS.md`](RESULTADOS.md).
+Resultados registrados em [`RESULTADOS.md`](RESULTADOS.md). Correções da revisão do PR #25:
+[`RELATORIO_REVISAO_PR25.md`](RELATORIO_REVISAO_PR25.md). Proposta para o achado GRA-2-A1:
+[`PROPOSTA_GRA-2-A1.md`](PROPOSTA_GRA-2-A1.md).
 
 ## O que estes testes NÃO comprovam
 
@@ -69,4 +75,5 @@ conferência da reconciliação com ≥ 41 diferenças (40 → 3976 caracteres; 
 nunca conclui: a tarefa fica `EM_EXECUCAO`, esgota tentativas (`TENTATIVAS_ESGOTADAS`)
 e a reconciliação repete a mesma página (`repetida`) todo dia. Reproduzido por
 `testes/b5.test.mjs` ("ACHADO GRA-2-A1"). Por isso o B5 usa arquivos reais para H-45
-em vez de itens sintéticos ausentes.
+em vez de itens sintéticos ausentes. Causa, impacto, opções e patch sugerido (texto, produto
+inalterado): [`PROPOSTA_GRA-2-A1.md`](PROPOSTA_GRA-2-A1.md).
