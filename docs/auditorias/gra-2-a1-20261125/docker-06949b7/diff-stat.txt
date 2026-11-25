@@ -1,0 +1,5 @@
+ .../gra-2-a1-20261125/CORRECAO_GRA-2-A1.md         |  60 +++++
+ docs/banco/INTEGRACOES_GOOGLE.md                   |   2 +
+ tests/banco/p3_gra2a1_retorno_conferencia.test.mjs | 255 +++++++++++++++++++++
+ worker/banco/modulos/int.mjs                       |  85 ++++++-
+ 4 files changed, 392 insertions(+), 10 deletions(-)
