@@ -35,7 +35,7 @@ A primeira tentativa no contêiner falhou antes de rodar qualquer teste, por per
 - Cada caso declara o método de prova: API hospedada ou consulta direta ao banco.
 
 ## Achado no produto (não corrigido; proposto para revisão)
-**GRA-2-A1:** `worker/banco/modulos/int.mjs:90` rejeita o campo `retorno` acima de 4000 caracteres. Uma página de reconciliação com cerca de 41 ou mais diferenças nunca conclui: a tarefa esgota as tentativas e a mesma página volta a ser processada todos os dias. Há teste que reproduz o caso. Correção sugerida a avaliar: paginar ou resumir o retorno, ou ampliar o limite com teto definido.
+**GRA-2-A1:** `worker/banco/modulos/int.mjs:90` rejeita o campo `retorno` acima de 4000 caracteres. Uma página de reconciliação com 38 ou mais diferenças (código mais longo; ~41 com códigos mistos) nunca conclui: a tarefa esgota as tentativas e a mesma página volta a ser processada todos os dias. Há teste que reproduz o caso. Correção sugerida a avaliar: paginar ou resumir o retorno, ou ampliar o limite com teto definido.
 
 ## Limites
 - Nenhum critério H/E foi fechado. Executor testado não é o mesmo que critério executado.

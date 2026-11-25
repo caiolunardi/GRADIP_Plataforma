@@ -71,7 +71,8 @@ Resultados registrados em [`RESULTADOS.md`](RESULTADOS.md). Correções da revis
 
 **GRA-2-A1**: `worker/banco/modulos/int.mjs:90` rejeita `retorno` com JSON > 4000 caracteres
 (422 `CAMPO_INVALIDO`); a coluna `resultado_json` também limita a 4000. Uma página de
-conferência da reconciliação com ≥ 41 diferenças (40 → 3976 caracteres; 41 → 4075)
+conferência da reconciliação com ≥ 38 diferenças (código mais longo, `ARQUIVO_FORA_DO_LUGAR`;
+~41 com códigos mistos, como no teste deste harness: 40 → 3976 caracteres; 41 → 4075)
 nunca conclui: a tarefa fica `EM_EXECUCAO`, esgota tentativas (`TENTATIVAS_ESGOTADAS`)
 e a reconciliação repete a mesma página (`repetida`) todo dia. Reproduzido por
 `testes/b5.test.mjs` ("ACHADO GRA-2-A1"). Por isso o B5 usa arquivos reais para H-45

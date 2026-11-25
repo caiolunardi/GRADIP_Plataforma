@@ -64,3 +64,15 @@ registradas aqui e não foram apagadas.
 **Contêiner sem rede (`--network none --read-only`, imagem `gradip-p3-lab-a9358885:1`): PENDENTE.**
 A imagem só existe no PC Oliver, que estava offline. O PC do trabalho não tem Docker, e instalar
 Docker/WSL lá não estava autorizado. Repetir com `testes/Rodar-Testes.ps1` quando o Oliver voltar.
+
+## Rodada 4 — limite GRA-2-A1 corrigido nos documentos e regra de fecho no host (B5)
+
+- Documentos: o limite do GRA-2-A1 passa a ser "≥ 38 divergências (código mais longo,
+  `ARQUIVO_FORA_DO_LUGAR`; ~41 com códigos mistos)", conforme o PR candidato #27.
+- `lotes/b5.mjs`: no host, com o produto original, H-45, H-40 e E-3 nunca recebem
+  `PROPOSTA_DE_FECHO`. Com o cenário limpo OK ficam `PARCIAL_BLOQUEADO_GRA-2-A1`, com a limitação
+  registrada; H-35/H-36 não são afetados. Local continua `LOCAL_OK`.
+- Teste novo: `GRA-2-A1 no host …` em `testes/b5.test.mjs`.
+- Linux (box, Node 24): **40/40 PASS**. Windows nativo (`<PC_TRABALHO>`, Node 24.18) na revisão
+  anterior `9336557`: 39/39, exit 0. Docker sem rede: **PENDENTE** (o Docker Desktop do `<PC_TRABALHO>`
+  espera o WSL, que o responsável está instalando).

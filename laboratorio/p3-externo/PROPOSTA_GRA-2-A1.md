@@ -17,11 +17,13 @@
    (`int.mjs:178`).
 
 Uma diferença ocupa cerca de 70 a 100 caracteres (`ARQUIVO_FORA_DO_LUGAR` + `doc_documentos` +
-UUID). Medido no teste: 40 diferenças → 3976 caracteres (passa); 41 → 4075 (recusado).
+UUID). O limite dispara a partir de **38 diferenças** quando todas usam o código mais longo
+(`ARQUIVO_FORA_DO_LUGAR`), conforme o PR candidato #27; com códigos mistos fica perto de 41 (medido no
+teste deste harness: 40 diferenças → 3976 caracteres, passa; 41 → 4075, recusado).
 
 ## Impacto
 
-- Uma página com ≥ 41 diferenças **nunca conclui**: a tarefa fica `EM_EXECUCAO`, o adaptador
+- Uma página com ≥ 38 diferenças (código mais longo; ~41 com códigos mistos) **nunca conclui**: a tarefa fica `EM_EXECUCAO`, o adaptador
   re-tenta até `TENTATIVAS_ESGOTADAS`, e a reconciliação seguinte repete a mesma página
   (`cobertura.repetida = 1`), todo dia. A reconciliação do Drive para de avançar no ciclo inteiro.
 - Nenhuma das divergências daquela página vira `int_divergencias`. O caso em que mais importa
@@ -90,7 +92,7 @@ Notas do patch:
 
 ## Testes propostos (para quando o produto for alterado)
 
-1. Inverter o teste "ACHADO GRA-2-A1": com 41 e com 100 diferenças a página **conclui**, gera 41/100
+1. Inverter o teste "ACHADO GRA-2-A1": com 38, 41 e 100 diferenças a página **conclui**, gera 38/41/100
    `int_divergencias` sem duplicar, `resultado_json` ≤ 4000 com `resumido = 1`, e a página seguinte avança.
 2. 201 diferenças, código fora da lista, chave extra ou retorno > 16 000 → 422 `CAMPO_INVALIDO`.
 3. Outros tipos com retorno > 4000 continuam recusados.
