@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { configTeste, cenarioLocal, PRODUTO, doProduto } from './apoio.mjs';
+import { configTeste, cenarioLocal, PRODUTO, doProduto, tmp } from './apoio.mjs';
 import { googleFalso, nucleoOriginal } from './google_falso.mjs';
 import * as b5 from '../lotes/b5.mjs';
 import { d1Local } from '../nucleo/d1.mjs';
@@ -99,7 +99,7 @@ test('B5 host: sem confirmação para em MOVER_E_LIXEIRA_E3; com --confirmar seg
 test('B5 lista H-45: config real sem lista recusa; lista curta, repetida ou dentro do Git recusa', async () => {
   const fs = await import('node:fs');
   assert.throws(() => b5.arquivosH45(cfg((x) => { x.ficticio = false; })), /LISTA_H45_AUSENTE/);
-  const d = fs.mkdtempSync('/tmp/p3x-h45-');
+  const d = tmp('p3x-h45-');
   const l = join(d, 'h45.json');
   fs.writeFileSync(l, JSON.stringify(['arquivo-real-0001', 'arquivo-real-0001']));
   assert.throws(() => b5.arquivosH45(cfg((x) => { x.ficticio = false; x.recursos_google.h45_lista = l; })), /LISTA_H45_INVALIDA/);

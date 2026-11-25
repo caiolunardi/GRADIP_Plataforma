@@ -54,3 +54,43 @@ A primeira tentativa no contêiner falhou antes de rodar qualquer teste, por per
 - Avaliar se a cobertura por lote corresponde aos critérios da matriz P3.
 - Avaliar a robustez das validações de alvo e de limpeza.
 - Avaliar a severidade e a correção proposta para GRA-2-A1.
+
+---
+
+## Correções da revisão externa (25/11/2026)
+
+A revisão externa apontou três problemas. Os três foram corrigidos neste PR, com testes negativos
+em `testes/correcoes.test.mjs` (11 testes novos) e asserções novas de veredito e exit code nos
+testes de B1, B4 e B5. O produto continua inalterado e nenhuma execução remota foi feita.
+
+### 1. Consulta e plano não podem chegar a uma escrita (garantia estrutural)
+- `nucleo/sql.mjs` → `exigirSomenteLeitura(sql)`. Aceita exatamente uma instrução `SELECT`/`WITH`/`VALUES`, ou PRAGMA de leitura de uma lista fechada. Recusa qualquer palavra mutante fora de literais (`INSERT`, `UPDATE`, `DELETE`, `REPLACE INTO`, `CREATE`, `DROP`, `ALTER`, `ATTACH`, `PRAGMA x=`, `VACUUM`, `BEGIN`, entre outras), inclusive `WITH … INSERT`, e recusa mais de uma instrução.
+- `consultar()` dos adaptadores local e remoto passa sempre por essa checagem, antes de chegar ao D1 ou ao wrangler.
+- `somenteLeitura(d1)`: visão congelada só com `consultar`/`agora`. `aplicar()` sempre recusa (`ESCRITA_EM_MODO_CONSULTA`); `marcador`/`exportar` não existem.
+- O fluxo em `--apenas-conferir` só enxerga essa visão. No CLI, `--apenas-conferir` **não emite** autorização de escrita e não lê o catálogo de escrita. O plano não cria adaptador.
+- O adaptador local só escreve se for criado com `{ escrita: true }`. O remoto de LEITURA tem `aplicar()` que recusa, e o de ESCRITA verifica a autorização em cada `aplicar()` (ponto de escrita).
+- O CLI não cria nem a pasta de saídas antes das guardas (achado durante a correção).
+
+### 2. Autorização não clonável, de uso único e amarrada ao alvo conferido
+- `autorizar()` emite a autorização só depois das conferências: produto/fontes, prova privada, ferramentas, preflight e, para ESCRITA, catálogo lido por um adaptador de leitura **do mesmo alvo** (`CATALOGO_LIDO_DE_OUTRO_ALVO`).
+- A autorização é ligada ao `alvo_digest`, um SHA-256 de: conta, nome e UUID do D1, perfil, Worker, revisão, árvore e número de fontes do produto, hash da prova P2 e da allowlist, caixas, lote e nível.
+- A validade fica num `WeakMap` do módulo, por identidade do objeto. `{...a}`, `Object.assign`, `Object.create(a)`, `structuredClone(a)` e reconstrução por JSON dão `AUTORIZACAO_INVALIDA_OU_COPIADA`. `JSON.stringify(a)` recusa (`AUTORIZACAO_NAO_SERIALIZAVEL`). Não há selo `Symbol` copiável.
+- Uso único: o adaptador consome a autorização (`AUTORIZACAO_JA_USADA`). Ela vive só no processo; um processo filho não a reconhece (testado).
+- Usada com outro lote ou com outro alvo: `AUTORIZACAO_DE_OUTRO_LOTE` / `ALVO_DIFERENTE_DA_AUTORIZACAO`.
+- Alvo alterado depois da conferência: `reconferirAlvo()` (antes da carga) e `exigirVigente()` (em cada `aplicar`/`consultar` remoto) recalculam o digest. Se divergir, **revogam** a autorização (`ALVO_MUDOU_APOS_CONFERENCIA`, depois `AUTORIZACAO_REVOGADA`) e nada chega ao wrangler.
+- A config é congelada em profundidade (mutação dá `TypeError`).
+
+### 3. Falha de caso propaga para o resultado geral e para o exit code
+- `veredito()` acrescenta `resultado_geral`, `motivos_fail`, `casos_executados` e `nao_executados` a todo resultado.
+- PASS só se: conferência concluída, sem erro original nem de limpeza, limpeza confirmada ou não necessária, todo critério do lote com caso, e todo caso executado em `LOCAL_OK`/`PROPOSTA_DE_FECHO`.
+- Dão FAIL: FALHA, ERRO, DIVERGENTE, PENDENTE, `PARCIAL_…`, status desconhecido, caso malformado ou ausente, nenhum caso executado, passo externo pendente ou erro de limpeza. Roteiros `NAO_EXECUTADO_*` ficam listados e não contam como PASS.
+- `codigoDeSaida()`: 0 só para PLANO ou PASS; 1 recusa; 2 FAIL; 3 parado em passo externo. O CLI usa essa função (antes, um caso `LOCAL_FALHA` saía com 0).
+- A limpeza continua no `finally`. Testado: erro na conferência deixa a limpeza **CONFIRMADA** e o resultado FAIL/exit 2, e o arquivo de resultado registra FAIL. Falha da própria limpeza preserva o erro original, registra `erro_limpeza` e dá FAIL.
+
+### Achado GRA-2-A1
+Proposta separada, com causa, impacto, opções e patch como texto: [`PROPOSTA_GRA-2-A1.md`](PROPOSTA_GRA-2-A1.md). O produto não foi alterado.
+
+### Portabilidade
+Ao rodar a suíte nativamente no Windows, apareceram três `import()` de caminho absoluto nos testes, que o Windows não aceita sem `file://`. Foram corrigidos para `pathToFileURL`/`doProduto`. Só testes; o código dos drivers já usava `pathToFileURL`.
+
+Contagens e máquinas: ver [`RESULTADOS.md`](RESULTADOS.md).
