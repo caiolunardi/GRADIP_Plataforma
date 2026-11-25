@@ -77,14 +77,14 @@ test('guardas: produto fora do Git, prova ausente, UUID/conta/nome divergentes e
 test('adaptador remoto: sem autorização (ou forjada) não roda; leitura sem tokens no ambiente; escrita exige ESCRITA', async () => {
   const c = real(); provaFicticia(c);
   const chamar = espiao(() => JSON.stringify([{ results: [{ n: 1 }], success: true, meta: {} }]));
-  await assert.rejects(d1Remoto({ config: c, autorizacao: null, saidas: tmp(), chamar }), recusa('ADAPTADOR_REMOTO_SEM_AUTORIZACAO'));
-  await assert.rejects(d1Remoto({ config: c, autorizacao: { nivel: 'ESCRITA' }, saidas: tmp(), chamar }), recusa('ADAPTADOR_REMOTO_SEM_AUTORIZACAO'));
+  await assert.rejects(d1Remoto({ config: c, lote: 'B1', autorizacao: null, saidas: tmp(), chamar }), recusa('ADAPTADOR_REMOTO_SEM_AUTORIZACAO'));
+  await assert.rejects(d1Remoto({ config: c, lote: 'B1', autorizacao: { nivel: 'ESCRITA' }, saidas: tmp(), chamar }), recusa('AUTORIZACAO_INVALIDA_OU_COPIADA'));
   assert.equal(chamar.chamadas.length, 0);
   const leitura = await autorizar({ config: c, lote: 'B1', executar: true, nivel: 'LEITURA', conferirPreflight: PRE_OK });
   const antes = process.env.CLOUDFLARE_API_TOKEN; process.env.CLOUDFLARE_API_TOKEN = 'token-ficticio-que-nao-pode-vazar';
   try {
     const saidas = tmp();
-    const d1 = await d1Remoto({ config: c, autorizacao: leitura, saidas, chamar });
+    const d1 = await d1Remoto({ config: c, lote: 'B1', autorizacao: leitura, saidas, chamar });
     await d1.consultar('SELECT 1 n');
     const ch = chamar.chamadas[0];
     assert.ok(ch.args.includes('--remote') && ch.args.includes('--json') && ch.args.includes('--profile') && ch.args.includes(c.alvo.perfil_wrangler));
@@ -100,7 +100,7 @@ test('adaptador remoto: bookmark inválido e export sem tabelas são recusados; 
   const c = real(); provaFicticia(c);
   const leitura = await autorizar({ config: c, lote: 'B1', executar: true, nivel: 'LEITURA', conferirPreflight: PRE_OK });
   const chamar = espiao((args) => args.includes('time-travel') ? JSON.stringify({ bookmark: 'nao-e-bookmark' }) : '');
-  const d1 = await d1Remoto({ config: c, autorizacao: leitura, saidas: tmp(), chamar });
+  const d1 = await d1Remoto({ config: c, lote: 'B1', autorizacao: leitura, saidas: tmp(), chamar });
   await assert.rejects(d1.marcador(), recusa('BOOKMARK_INVALIDO'));
   const arq = join(tmp(), 'b.sql'); writeFileSync(arq, '-- vazio');
   await assert.rejects(d1.exportar(arq), recusa('BACKUP_INVALIDO'));

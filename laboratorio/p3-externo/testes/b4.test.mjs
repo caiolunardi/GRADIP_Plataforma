@@ -6,7 +6,7 @@ import { configTeste, cenarioLocal, PRODUTO } from './apoio.mjs';
 import { googleFalso, nucleoOriginal } from './google_falso.mjs';
 import * as b4 from '../lotes/b4.mjs';
 import { d1Local } from '../nucleo/d1.mjs';
-import { rodarLote, planoDoLote } from '../nucleo/fluxo.mjs';
+import { rodarLote, planoDoLote, codigoDeSaida } from '../nucleo/fluxo.mjs';
 
 const CONTEUDO = Buffer.from('%PDF-1.4 conteudo ficticio B4');
 const cfg = (m = (x) => x) => configTeste((x) => { x.recursos_google.temporario_sha256 = createHash('sha256').update(CONTEUDO).digest('hex'); x.recursos_google.temporario_bytes = CONTEUDO.length; return m(x) ?? x; });
@@ -52,8 +52,10 @@ test('B4 local ponta a ponta: Nucleo.js original + API original; H-31 (4 tipos),
   const config = cfg();
   const L = await montar(config);
   try {
-    const r = await rodarLote({ lote: b4, config, dir: join(config.saidas, 'B4'), d1: d1Local(L.c.db), ambiente: { passoExterno: L.passoExterno, observacoes: null } });
+    const r = await rodarLote({ lote: b4, config, dir: join(config.saidas, 'B4'), d1: d1Local(L.c.db, { escrita: true }), ambiente: { passoExterno: L.passoExterno, observacoes: null } });
     assert.equal(r.erro_original, null, JSON.stringify(r)); assert.equal(r.limpeza, 'CONFIRMADA', JSON.stringify(r));
+    assert.equal(r.resultado_geral, 'PASS', JSON.stringify(r.motivos_fail)); assert.equal(codigoDeSaida(r), 0);
+    assert.deepEqual(r.nao_executados, ['H-30:NAO_EXECUTADO_ROTEIRO', 'H-32:NAO_EXECUTADO_ROTEIRO', 'H-41:NAO_EXECUTADO_ROTEIRO']);
     // Evidência "externa" local: a chamada do Gmail com CCO separado e a cópia H-47 intacta.
     const h44 = L.f.enviados.find((m) => m.cco.length);
     assert.deepEqual([h44.para.length, h44.cc.length, h44.cco.length], [1, 1, 1]);
@@ -74,9 +76,10 @@ test('B4 host sem passo externo: para em AGUARDANDO_PASSO_EXTERNO sem limpar; re
   const L = await montar(config);
   try {
     const dir = join(config.saidas, 'B4');
-    const d1 = d1Local(L.c.db);
+    const d1 = d1Local(L.c.db, { escrita: true });
     const r1 = await rodarLote({ lote: b4, config, dir, d1, ambiente: {} });
     assert.equal(r1.situacao, 'AGUARDANDO_PASSO_EXTERNO'); assert.equal(r1.pendente.passo, 'CICLO_ADAPTADOR'); assert.equal(r1.limpeza, 'ADIADA_ATE_O_PASSO_EXTERNO');
+    assert.equal(r1.resultado_geral, 'FAIL'); assert.equal(codigoDeSaida(r1), 3);
     assert.equal((await L.c.db.prepare("SELECT count(*) n FROM int_tarefas WHERE estado='PENDENTE'").first()).n, 7);
     // O responsável roda o ciclo (aqui simulado) e retoma: próximo passo é a decisão da equipe.
     await L.passoExterno('CICLO_ADAPTADOR');
@@ -85,6 +88,7 @@ test('B4 host sem passo externo: para em AGUARDANDO_PASSO_EXTERNO sem limpar; re
     // Interrupção com a fila aberta: a limpeza cancela, auditado, sem apagar.
     const r3 = await rodarLote({ lote: b4, config, dir, d1, ambiente: { passoExterno: async () => { throw Object.assign(new Error('x'), { motivo: 'EDITOR_INTERROMPIDO' }); } } });
     assert.equal(r3.erro_original, 'EDITOR_INTERROMPIDO'); assert.equal(r3.limpeza, 'CONFIRMADA');
+    assert.equal(r3.resultado_geral, 'FAIL'); assert.equal(codigoDeSaida(r3), 2);
     assert.equal((await L.c.db.prepare("SELECT count(*) n FROM int_tarefas WHERE estado='CANCELADA'").first()).n, 0, 'nada na fila para cancelar');
   } finally { await L.c.fechar(); }
 });
@@ -93,7 +97,7 @@ test('B4 interrupção antes do ciclo: limpeza cancela as 7 tarefas e as 2 mensa
   const config = cfg();
   const L = await montar(config);
   try {
-    const r = await rodarLote({ lote: b4, config, dir: join(config.saidas, 'B4'), d1: d1Local(L.c.db), ambiente: { passoExterno: async () => { throw Object.assign(new Error('x'), { motivo: 'GATILHO_INDISPONIVEL' }); } } });
+    const r = await rodarLote({ lote: b4, config, dir: join(config.saidas, 'B4'), d1: d1Local(L.c.db, { escrita: true }), ambiente: { passoExterno: async () => { throw Object.assign(new Error('x'), { motivo: 'GATILHO_INDISPONIVEL' }); } } });
     assert.equal(r.erro_original, 'GATILHO_INDISPONIVEL'); assert.equal(r.limpeza, 'CONFIRMADA'); assert.equal(r.erro_limpeza, null);
     const n = async (s) => (await L.c.db.prepare(s).first()).n;
     assert.equal(await n("SELECT count(*) n FROM int_tarefas WHERE estado='CANCELADA'"), 7);

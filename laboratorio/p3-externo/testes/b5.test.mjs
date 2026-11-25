@@ -5,7 +5,7 @@ import { configTeste, cenarioLocal, PRODUTO } from './apoio.mjs';
 import { googleFalso, nucleoOriginal } from './google_falso.mjs';
 import * as b5 from '../lotes/b5.mjs';
 import { d1Local } from '../nucleo/d1.mjs';
-import { rodarLote, planoDoLote } from '../nucleo/fluxo.mjs';
+import { rodarLote, planoDoLote, codigoDeSaida } from '../nucleo/fluxo.mjs';
 
 const N = nucleoOriginal(PRODUTO);
 const E3 = { fora_id: 'arquivo-e3-fora-ficticio', lixeira_id: 'arquivo-e3-lixeira-ficticio' };
@@ -57,8 +57,9 @@ test('B5 recusa carga sem âncora exportada (H-36 precisa de uma linha real)', a
   const config = cfg();
   const L = await cenarioLocal(config, { cronDe5: false });
   try {
-    const r = await rodarLote({ lote: b5, config, dir: join(config.saidas, 'B5'), d1: d1Local(L.c.db), ambiente: {} });
+    const r = await rodarLote({ lote: b5, config, dir: join(config.saidas, 'B5'), d1: d1Local(L.c.db, { escrita: true }), ambiente: {} });
     assert.equal(r.erro_original, 'SEM_ANCORA_EXPORTADA_PARA_H36'); assert.equal(r.limpeza, 'NAO_NECESSARIA');
+    assert.equal(r.resultado_geral, 'FAIL'); assert.equal(codigoDeSaida(r), 2);
   } finally { await L.c.fechar(); }
 });
 
@@ -66,8 +67,9 @@ test('B5 local: 3 rotinas diárias, paginação >100 que fecha e recomeça, ânc
   const config = cfg();
   const L = await montar(config);
   try {
-    const r = await rodarLote({ lote: b5, config, dir: join(config.saidas, 'B5'), d1: d1Local(L.c.db), ambiente: { passoExterno: L.passoExterno } });
+    const r = await rodarLote({ lote: b5, config, dir: join(config.saidas, 'B5'), d1: d1Local(L.c.db, { escrita: true }), ambiente: { passoExterno: L.passoExterno } });
     assert.equal(r.erro_original, null, JSON.stringify(r)); assert.equal(r.limpeza, 'CONFIRMADA', JSON.stringify(r));
+    assert.equal(r.resultado_geral, 'PASS', JSON.stringify(r.motivos_fail)); assert.equal(codigoDeSaida(r), 0);
     const por = Object.fromEntries(r.casos.map((c) => [c.criterio, c]));
     for (const k of ['H-45', 'H-40', 'H-35', 'H-36', 'E-3']) assert.equal(por[k].status, 'LOCAL_OK', JSON.stringify(por[k]));
     assert.equal(por['H-38'].status, 'NAO_EXECUTADO_ROTEIRO');
@@ -83,9 +85,10 @@ test('B5 host: sem confirmação para em MOVER_E_LIXEIRA_E3; com --confirmar seg
   const config = cfg();
   const L = await montar(config);
   try {
-    const dir = join(config.saidas, 'B5'); const d1 = d1Local(L.c.db);
+    const dir = join(config.saidas, 'B5'); const d1 = d1Local(L.c.db, { escrita: true });
     const r1 = await rodarLote({ lote: b5, config, dir, d1, ambiente: {} });
     assert.equal(r1.pendente.passo, 'MOVER_E_LIXEIRA_E3'); assert.equal(r1.limpeza, 'ADIADA_ATE_O_PASSO_EXTERNO');
+    assert.equal(r1.resultado_geral, 'FAIL'); assert.equal(codigoDeSaida(r1), 3);
     const antes = (await L.c.db.prepare("SELECT count(*) n FROM aud_eventos WHERE operacao_codigo='INT.RECONCILIACAO.EXECUTAR'").first()).n;
     const r2 = await rodarLote({ lote: b5, config, dir, d1, ambiente: { confirmados: new Set(['MOVER_E_LIXEIRA_E3']) } });
     assert.equal(r2.pendente.passo, 'AGUARDAR_ROTINA_DIARIA');

@@ -8,9 +8,9 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { carregarConfig } from './nucleo/config.mjs';
-import { autorizar, conferirProvaPrivada, conferirCatalogo } from './nucleo/guardas.mjs';
-import { d1Remoto } from './nucleo/d1.mjs';
-import { planoDoLote, rodarLote } from './nucleo/fluxo.mjs';
+import { autorizar, reconferirAlvo, conferirCatalogo } from './nucleo/guardas.mjs';
+import { d1Remoto, somenteLeitura } from './nucleo/d1.mjs';
+import { planoDoLote, rodarLote, codigoDeSaida } from './nucleo/fluxo.mjs';
 import { falhar, motivoDe } from './nucleo/erros.mjs';
 import * as B1 from './lotes/b1.mjs';
 import * as B4 from './lotes/b4.mjs';
@@ -35,11 +35,14 @@ export function lerArgs(argv) {
 }
 
 // Preflight original (somente leitura) do pacote banco-p3-20261123.
-async function preflightOriginal(config) {
-  const arq = join(AQUI, '..', '..', 'docs', 'auditorias', 'banco-p3-20261123', 'conferir_preflight.mjs');
-  if (!existsSync(arq)) falhar('CONFERENCIA_DE_PREFLIGHT_AUSENTE');
-  const { conferir } = await import(pathToFileURL(arq).href);
-  return () => conferir({ preparo: config.prova_privada.preparo, provaP2: config.prova_privada.prova_p2, ferramentas: config.ferramentas_wrangler });
+// Carregado só quando a guarda chega nele (depois das recusas baratas).
+function preflightOriginal(config) {
+  return async () => {
+    const arq = join(AQUI, '..', '..', 'docs', 'auditorias', 'banco-p3-20261123', 'conferir_preflight.mjs');
+    if (!existsSync(arq)) falhar('CONFERENCIA_DE_PREFLIGHT_AUSENTE');
+    const { conferir } = await import(pathToFileURL(arq).href);
+    return conferir({ preparo: config.prova_privada.preparo, provaP2: config.prova_privada.prova_p2, ferramentas: config.ferramentas_wrangler });
+  };
 }
 
 // Ambiente do host: HTTP ao Worker de homologação e relógio do D1.
@@ -63,22 +66,32 @@ export async function principal(argv, { conferirPreflight, chamar, informar = (m
   const config = carregarConfig(a.config);
   const lote = LOTES[a.lote];
   if (!a.executar) return planoDoLote(lote, config);
-  const pre = conferirPreflight ?? (await preflightOriginal(config));
+  const pre = conferirPreflight ?? preflightOriginal(config);
   const dir = join(config.saidas, a.lote);
-  mkdirSync(dir, { recursive: true });
+  // Leitura: autorização própria, consumida pelo adaptador de leitura.
   const leitura = await autorizar({ config, lote: a.lote, executar: true, nivel: 'LEITURA', conferirPreflight: pre });
-  const d1Leitura = await d1Remoto({ config, autorizacao: leitura, saidas: join(dir, 'wrangler-leitura'), chamar });
+  // Nenhum efeito local (nem pasta de saídas) antes das guardas.
+  mkdirSync(dir, { recursive: true });
+  const d1Leitura = await d1Remoto({ config, lote: a.lote, autorizacao: leitura, saidas: join(dir, 'wrangler-leitura'), chamar });
+  // Modo consulta: nenhuma autorização de escrita é emitida; o fluxo recebe
+  // só a visão somente leitura do adaptador de leitura.
+  if (a.apenasConferir) {
+    return rodarLote({ lote, config, dir, d1: somenteLeitura(d1Leitura), ambiente: { provas: leitura.provas }, informar, apenasConferir: true });
+  }
+  // Escrita: emitida só depois do catálogo lido do MESMO alvo pelo adaptador de leitura.
   const escrita = await autorizar({ config, lote: a.lote, executar: true, nivel: 'ESCRITA', conferirPreflight: pre, d1Leitura });
-  const d1 = await d1Remoto({ config, autorizacao: escrita, saidas: join(dir, 'wrangler'), chamar });
+  const d1 = await d1Remoto({ config, lote: a.lote, autorizacao: escrita, saidas: join(dir, 'wrangler'), chamar });
   const arqConf = join(dir, 'confirmacoes.json');
   const confirmados = new Set([...(existsSync(arqConf) ? JSON.parse(readFileSync(arqConf, 'utf8')) : []), ...a.confirmar]);
   writeFileSync(arqConf, JSON.stringify([...confirmados]) + '\n', { mode: 0o600 });
   const ambiente = { ...ambienteHost(config, d1), confirmados, provas: escrita.provas,
-    antesDaEscrita: async () => { conferirProvaPrivada(config); await conferirCatalogo(d1, config.produto.checkout); } };
-  return rodarLote({ lote, config, dir, d1, ambiente, informar, apenasConferir: a.apenasConferir });
+    // Reconfere produto, fontes e prova imediatamente antes da carga; se o
+    // digest do alvo mudou, a autorização é revogada e aplicar() recusa.
+    antesDaEscrita: async () => { await reconferirAlvo(escrita, config); await conferirCatalogo(d1, config.produto.checkout); } };
+  return rodarLote({ lote, config, dir, d1, ambiente, informar, apenasConferir: false });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  principal(process.argv.slice(2)).then((r) => { console.log(JSON.stringify(r, null, 2)); process.exitCode = r?.erro_original || r?.erro_limpeza ? 2 : 0; })
+  principal(process.argv.slice(2)).then((r) => { console.log(JSON.stringify(r, null, 2)); process.exitCode = codigoDeSaida(r); })
     .catch((e) => { console.log(JSON.stringify({ recusa: motivoDe(e) })); process.exitCode = 1; });
 }

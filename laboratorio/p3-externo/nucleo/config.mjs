@@ -12,6 +12,9 @@ const ORIGEM = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
 const ID_GOOGLE = /^[A-Za-z0-9_-]{10,200}$/;
 const LOTES = ['B1', 'B4', 'B5'];
 
+// Config imutável em profundidade: o alvo conferido não muda por mutação.
+const congelar = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { for (const v of Object.values(o)) congelar(v); Object.freeze(o); } return o; };
+
 export function dentroDeGit(p) {
   for (let d = resolve(p); ; d = dirname(d)) { if (existsSync(join(d, '.git'))) return true; if (dirname(d) === d) return false; }
 }
@@ -67,5 +70,5 @@ export function validarConfig(c) {
     && l.b1_sessao_minutos === 5 && l.b1_h13_minutos >= 15 && l.b1_h13_minutos <= 60 && l.intervalo_s >= 30 && l.intervalo_s <= 300 && l.espera_max_min >= 10 && l.espera_max_min <= 120, 'LIMITES_DE_TEMPO_INVALIDOS');
   exigir(Number.isInteger(l.b5_itens_no_drive) && l.b5_itens_no_drive > 100 && l.b5_itens_no_drive <= 250, 'LIMITE_B5_INVALIDO');
   exigir(Array.isArray(c.lotes_autorizados) && c.lotes_autorizados.every((x) => LOTES.includes(x)), 'LOTES_AUTORIZADOS_INVALIDOS');
-  return Object.freeze(structuredClone(c));
+  return congelar(structuredClone(c));
 }

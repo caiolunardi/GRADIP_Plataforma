@@ -5,6 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { falhar, motivoDe } from './erros.mjs';
 import { abrirJornal } from './jornal.mjs';
+import { somenteLeitura } from './d1.mjs';
 
 const sha = (t) => createHash('sha256').update(t).digest('hex');
 
@@ -19,8 +20,50 @@ export function planoDoLote(lote, config, plano = lote.novoPlano(config)) {
   };
 }
 
-export async function rodarLote({ lote, config, dir, d1, ambiente = {}, informar = () => {}, apenasConferir = false }) {
-  if (!d1) falhar('D1_AUSENTE');
+// Veredito geral. PASS só se: conferência concluída, sem erro original nem de
+// limpeza, limpeza confirmada ou não necessária, todo critério do lote com um
+// caso, e todo caso executado com status de sucesso. Qualquer FALHA, ERRO,
+// status desconhecido, caso ausente ou pendência (inclusive passo externo e
+// evidência externa ainda não anexada) dá FAIL. Roteiros não automatizados e
+// itens opcionais sem recurso não contam como PASS: ficam listados à parte.
+const SUCESSO = new Set(['LOCAL_OK', 'PROPOSTA_DE_FECHO']);
+const NAO_EXECUTADO = new Set(['NAO_EXECUTADO_ROTEIRO', 'NAO_EXECUTADO_SEM_RECURSO']);
+export function veredito(s, criterios) {
+  const motivos = [];
+  if (s.erro_original) motivos.push(`ERRO:${s.erro_original}`);
+  if (s.erro_limpeza || s.limpeza === 'FALHOU') motivos.push(`LIMPEZA:${s.erro_limpeza ?? 'FALHOU'}`);
+  if (s.situacao !== 'CONFERIDA') motivos.push(`SITUACAO:${s.situacao ?? 'INDEFINIDA'}`);
+  if (!['CONFIRMADA', 'NAO_NECESSARIA'].includes(s.limpeza) && s.situacao === 'CONFERIDA') motivos.push(`LIMPEZA:${s.limpeza}`);
+  const nao_executados = [];
+  let executados = 0;
+  if (s.situacao === 'CONFERIDA') {
+    if (!Array.isArray(s.casos) || s.casos.length === 0) motivos.push('SEM_CASOS');
+    else {
+      for (const c of s.casos) {
+        if (!c || typeof c.criterio !== 'string' || typeof c.status !== 'string') { motivos.push('CASO_MALFORMADO'); continue; }
+        if (NAO_EXECUTADO.has(c.status)) { nao_executados.push(`${c.criterio}:${c.status}`); continue; }
+        executados++;
+        if (!SUCESSO.has(c.status)) motivos.push(`${c.criterio}:${c.status}`);
+      }
+      const presentes = new Set(s.casos.map((c) => c?.criterio));
+      for (const k of criterios ?? []) if (!presentes.has(k)) motivos.push(`CASO_AUSENTE:${k}`);
+      if (executados === 0) motivos.push('NENHUM_CASO_EXECUTADO');
+    }
+  }
+  return { resultado_geral: motivos.length ? 'FAIL' : 'PASS', motivos_fail: motivos, casos_executados: executados, nao_executados };
+}
+// Exit code do CLI: 0 só para PLANO ou PASS; 3 parado em passo externo; 2 FAIL.
+export function codigoDeSaida(r) {
+  if (r?.modo === 'PLANO') return 0;
+  if (r?.resultado_geral === 'PASS' && !r.erro_original && !r.erro_limpeza) return 0;
+  return r?.situacao === 'AGUARDANDO_PASSO_EXTERNO' ? 3 : 2;
+}
+
+export async function rodarLote({ lote, config, dir, d1: d1Dado, ambiente = {}, informar = () => {}, apenasConferir = false }) {
+  if (!d1Dado) falhar('D1_AUSENTE');
+  // Modo consulta: o fluxo só enxerga a visão somente leitura (sem aplicar,
+  // marcador ou exportar); qualquer SQL mutante é recusado no adaptador.
+  const d1 = apenasConferir ? somenteLeitura(d1Dado) : d1Dado;
   const j = abrirJornal(dir, lote.id, () => lote.novoPlano(config));
   const plano = lote.validarPlano(j.plano, config);
   const saida = { lote: lote.id, metodo_d1: d1.metodo, tentativa: j.tentativa, casos: null, situacao: null, erro_original: null, erro_limpeza: null, limpeza: 'NAO_NECESSARIA' };
@@ -70,7 +113,8 @@ export async function rodarLote({ lote, config, dir, d1, ambiente = {}, informar
         saida.limpeza = 'CONFIRMADA'; j.registrar('limpeza', 'OK');
       } catch (err) { saida.erro_limpeza = motivoDe(err); saida.limpeza = 'FALHOU'; j.registrar('limpeza', 'FALHA', { motivo: saida.erro_limpeza }); }
     } else if (saida.situacao === 'AGUARDANDO_PASSO_EXTERNO') saida.limpeza = 'ADIADA_ATE_O_PASSO_EXTERNO';
-    j.encerrar(saida.situacao);
+    Object.assign(saida, veredito(saida, lote.criterios));
+    j.encerrar(`${saida.situacao}/${saida.resultado_geral}`);
     writeFileSync(join(dir, `resultado-t${j.tentativa}.json`), JSON.stringify(saida, null, 2) + '\n', { mode: 0o600 });
   }
   return saida;
