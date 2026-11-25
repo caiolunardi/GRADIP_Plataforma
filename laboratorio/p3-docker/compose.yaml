@@ -1,0 +1,28 @@
+name: gradip-p3-lab
+services:
+  ensaio:
+    image: ${GRADIP_LAB_IMAGE:-gradip-p3-lab:1}
+    build:
+      context: .
+    init: true
+    network_mode: none
+    environment:
+      GRADIP_DOCKER_CONTAINER: "1"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 1024
+    mem_limit: 6g
+    shm_size: 512m
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=1g,mode=1777
+      - /work:rw,nosuid,nodev,size=3g,mode=1777
+    volumes:
+      - type: bind
+        source: ${GRADIP_LAB_SOURCE:?Informe o clone privado do produto}
+        target: /input/product
+        read_only: true
+      - type: bind
+        source: ${GRADIP_LAB_REPORTS:?Informe a pasta privada de resultados}
+        target: /reports
+    # Sem portas, socket Docker, conta Google, perfil Chrome ou credenciais.

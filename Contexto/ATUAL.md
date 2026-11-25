@@ -1,5 +1,17 @@
 # Estado atual — GRADIP Plataforma
 
+## Banco — laboratório Docker P3 e execução pelo Grokbot (24/11/2026)
+
+O responsável autorizou substituir a operação manual dos blocos por automação em Docker e um mandato ao Grokbot. O próximo passo vigente é executar `laboratorio/p3-docker/Rodar.ps1` no PC conforme o [mandato](../laboratorio/p3-docker/MANDATO_GROKBOT.md). O agrupamento manual H11/H13 sugerido na rodada119 foi substituído por este fluxo; H11/H13 não estão encerrados.
+
+Pacote em branch própria `audit/chatgpt-p3-docker-20261124`, derivado de `495dde0`; produto original permanece `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`. Executor com clone privado, 601 hashes, dependências fixadas, Docker sem rede/portas/credenciais, reprodutor original, 17 integrações Worker/D1/Chromium, 7 controles do harness e relatórios por critério. Conferência H43 opcional no host, somente leitura, sem nova carga/Drive.
+
+Validação do preparador: 178/178 testes originais, 140 casos, 11 etapas, catálogos5/5, 14 migrations e FK0; 17/17 integrações adicionais e 7/7 controles. Execução unificada direta passou. Google/JWKS simulados; Chromium local143.0.7499.0 por override de validação. Docker não está disponível neste ambiente: build/run Docker e PowerShell5.1 no Windows ainda precisam ser demonstrados pelo Grokbot. Controle negativo com navegador ausente produziu FAIL e preservou evidências parciais. Ver `laboratorio/p3-docker/VALIDACAO_PREPARO.json`.
+
+Matriz remota intocada:20 H encerrados,34 H abertos(32 pendentes+2 parciais),5 E pendentes eE6 condicional;39 itens não condicionais abertos. PASS local não encerra H/E remotos e não dá aceite integral P3/P4. A redução de70% da operação manual é meta a medir, não resultado homologado. Plano externo agrupa os lotes e separa autenticação real, Google, tempo/cotas e recuperação H37 com autorização específica.
+
+Sem alteração de produto/migration, deploy, merge, credenciais ou operação em D1/Google pelo preparador. [Rodada120](rodadas/2026-11-24-120-banco-p3-laboratorio-docker-grokbot.md).
+
 ## Banco — H22/H25/H26 encerrados (24/11/2026)
 
 Responsavel executou b3f7e1e no PowerShell5.1 e apresentou vigencia_p3 OK: retomada anterior limpa/sem provas preservada,backup/bookmark salvos,carga sintetica,H22/H25/H26 e limpeza confirmados. Produto fixado5c8376c,catalogo5/5,14 migrations e FK zero. Resultado original sanitizado preservado em VIGENCIA_RESPONSAVEL_OK.json.
@@ -787,6 +799,3 @@ Saída do PowerShell fornecida pelo responsável:
 - Adaptação da navegação categorizada no Painel de Solicitações GAS, preservando links internos de cada seção.
 - Todos os 12 links e os modos Menu e Abas continuam; portal dos alunos e Apps Scripts não foram alterados.
 - Código publicado na main, sem deploy ou backend. Ver docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md e rodada 013.
-
-
-
