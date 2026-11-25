@@ -38,3 +38,29 @@ Duração ≈ 69 s; `exit_code=0`.
 A primeira tentativa no contêiner falhou antes dos testes (`cp: cannot create directory
 '/work/produto': Permission denied`, tmpfs de root com usuário não root na imagem);
 corrigido com `mode=1777` no commit `bcea96b`. Nenhum teste chegou a rodar nessa tentativa.
+
+## Rodada 3: correções da revisão do PR #25 (25/11/2026), revisão `07f3d5f`
+
+Suíte: 34 testes (23 anteriores com asserções novas de veredito/exit + 11 em `correcoes.test.mjs`).
+
+| Arquivo | Testes | Box Linux (Node 24.22.1) | PC do trabalho CAIO-MATERIAIS, Windows nativo (Node 24.18.0) |
+|---|---|---|---|
+| `b1.test.mjs` | 5 | 5 PASS / 0 FAIL | 5 PASS / 0 FAIL |
+| `b4.test.mjs` | 4 | 4 / 0 | 4 / 0 |
+| `b5.test.mjs` | 6 | 6 / 0 | 6 / 0 |
+| `correcoes.test.mjs` | 11 | 11 / 0 | 11 / 0 |
+| `recusas.test.mjs` | 8 | 8 / 0 | 8 / 0 |
+| **Total** | **34** | **34 / 0** (≈ 48 s) | **34 / 0** (≈ 63 s) |
+
+A rodada nativa no Windows usou clones LF (`core.autocrlf=false`) do produto `5c8376c` e do
+laboratório numa pasta própria `_grokbot`, com `npm ci` do `package.json` do laboratório
+(wrangler 4.162.0). Os logs ficaram fora do Git. **Não é a rodada em contêiner:** foi feita
+porque o PC do trabalho **não tem Docker** instalado (nem WSL) e o PC com Docker (Oliver) estava
+offline. Antes de passar, ela expôs dois defeitos de portabilidade **só nos testes**: `import()` de
+caminho absoluto e `/tmp` fixo. Ambos foram corrigidos nos commits `3c4dc2a` e `07f3d5f`. As
+tentativas intermediárias (B4 com 3 FAIL em `959925e`; H-45 com 1 FAIL em `3c4dc2a`) estão
+registradas aqui e não foram apagadas.
+
+**Contêiner sem rede (`--network none --read-only`, imagem `gradip-p3-lab-a9358885:1`): PENDENTE.**
+A imagem só existe no PC Oliver, que estava offline. O PC do trabalho não tem Docker, e instalar
+Docker/WSL lá não estava autorizado. Repetir com `testes/Rodar-Testes.ps1` quando o Oliver voltar.
