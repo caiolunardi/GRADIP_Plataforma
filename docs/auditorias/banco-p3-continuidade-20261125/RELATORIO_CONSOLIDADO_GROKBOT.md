@@ -139,7 +139,7 @@ rotina, 3 atualizações de `ultimo_uso_em`, encerramento `SAIDA`.
 | Sistema | Efeito |
 |---|---|
 | D1 homologação | Escritas apenas do B1 (acima), com bookmark e export antes. Leituras: H43, conferências, catálogo/FK, `d1 insights`. |
-| Worker homologação | ~22 requisições HTTP do B1 (navegação e `ACE.SESSAO.ENCERRAR`) com as sessões sintéticas. Nenhum deploy. |
+| Worker homologação | 21 requisições HTTP do B1 (1 + 18 navegações, 1 `ACE.SESSAO.ENCERRAR` e 1 navegação depois do prazo) com as sessões sintéticas. Nenhum deploy. |
 | Google (Gmail, Drive, Sheets, Apps Script) | Nenhum. |
 | Preparo histórico local | Incidente do §6 (sobrescrita de 1 arquivo-resumo e criação de 1 pasta de saídas). |
 | GitHub | Commits e PRs #25, #27, #28 e este; nenhum merge. |
