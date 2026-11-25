@@ -43,7 +43,7 @@ corrigido com `mode=1777` no commit `bcea96b`. Nenhum teste chegou a rodar nessa
 
 Suíte: 34 testes (23 anteriores com asserções novas de veredito/exit + 11 em `correcoes.test.mjs`).
 
-| Arquivo | Testes | Box Linux (Node 24.22.1) | PC do trabalho CAIO-MATERIAIS, Windows nativo (Node 24.18.0) |
+| Arquivo | Testes | Box Linux (Node 24.22.1) | PC do trabalho `<PC_TRABALHO>`, Windows nativo (Node 24.18.0) |
 |---|---|---|---|
 | `b1.test.mjs` | 5 | 5 PASS / 0 FAIL | 5 PASS / 0 FAIL |
 | `b4.test.mjs` | 4 | 4 / 0 | 4 / 0 |
