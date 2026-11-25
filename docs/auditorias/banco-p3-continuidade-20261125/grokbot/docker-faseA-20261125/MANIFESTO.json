@@ -1,0 +1,19 @@
+{
+  "o_que_e": "Fase A (laboratorio/p3-docker/Rodar.ps1) repetida em 25/11/2026 no <PC_TRABALHO>, copia byte a byte de summary.json e host.json (sem valores privados). host.json usa CRLF+BOM do PowerShell; nao normalizado.",
+  "laboratorio": "42959f8263307f89a5d973751ea2d0dbfda233b1",
+  "imagem": "gradip-p3-lab-ad812324:1",
+  "imagem_id": "sha256:150469166870143eb211f7092f3ee105278f2cbb8b766363c8c8b93aca9e23af",
+  "build_exit": 0,
+  "execucao_exit": 0,
+  "base_digest": null,
+  "arquivos": {
+    "summary.json": {
+      "sha256": "714d2c7a43d242a09de8b6c915b38a533ea50991b3944bc6c96a03125349e169",
+      "bytes": 4489
+    },
+    "host.json": {
+      "sha256": "1ef696f755e4bc329cfa1c05e8275edd111ba71d102b5298e0fab7e0b91e9063",
+      "bytes": 548
+    }
+  }
+}

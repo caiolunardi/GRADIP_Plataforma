@@ -1,0 +1,33 @@
+{
+  "o_que_e": "Provas do gate Docker sem rede dos executores B1/B4/B5 (25/11/2026, <PC_TRABALHO>). Arquivos copiados byte a byte das saídas privadas; nenhum valor privado encontrado (0 UUID, 0 e-mail, 0 caminho Windows/perfil). Nada foi reconstruído ou repetido.",
+  "revisao_executores": "42959f8263307f89a5d973751ea2d0dbfda233b1",
+  "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "imagem": "gradip-p3-lab-ad812324:1",
+  "imagem_id": "sha256:150469166870143eb211f7092f3ee105278f2cbb8b766363c8c8b93aca9e23af",
+  "comando": "laboratorio/p3-externo/testes/Rodar-Testes.ps1 (docker run --rm --network none --read-only, tmpfs /work e /tmp, lab e produto :ro, saída /saida)",
+  "node_no_conteiner": "v24.11.1",
+  "resultado": {
+    "tests": 40,
+    "pass": 40,
+    "fail": 0,
+    "skipped": 0,
+    "duration_ms": 168971.95405,
+    "junit_testcases": 40,
+    "junit_failures": 0
+  },
+  "exit_code_conteiner": 0,
+  "exit_code_script": 0,
+  "nota_exit": "O exit code não está no testes.log (o script o imprime no console do host). Foi registrado aqui a partir da saída do host: exit_code=0 e exit_script=0.",
+  "arquivos": {
+    "junit.xml": {
+      "sha256": "cb6cfa31d98d88c7a747d649fad4dd8a3069d60cff5f85826779bb395d2ef6ab",
+      "bytes": 8756
+    },
+    "testes.log": {
+      "sha256": "f00cd9a3809f9c0d7e4f054263cd989672c79b785dc57cd7e66130dca24186c0",
+      "bytes": 5001
+    }
+  },
+  "base_digest": null,
+  "achado_base_digest": "A-1 (baixo), já declarado na Fase A: a base não fica como imagem local com esse nome; não corrigido."
+}

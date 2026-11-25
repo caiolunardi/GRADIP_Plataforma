@@ -1,0 +1,16 @@
+﻿{
+    "schema":  1,
+    "projeto":  "gradip-p3-lab-ad812324",
+    "produto":  "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+    "laboratorio":  "42959f8263307f89a5d973751ea2d0dbfda233b1",
+    "docker_local":  true,
+    "imagem_id":  "sha256:150469166870143eb211f7092f3ee105278f2cbb8b766363c8c8b93aca9e23af",
+    "base_digest":  null,
+    "build_exit":  0,
+    "execucao_exit":  0,
+    "rede":  "none",
+    "portas_publicadas":  0,
+    "credenciais_montadas":  false,
+    "producao_tocada":  false,
+    "resultado":  "PASS_LOCAL"
+}
