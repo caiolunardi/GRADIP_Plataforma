@@ -1,0 +1,11 @@
+{
+  "criterio": "E-7",
+  "status_proposto": "PARCIAL (somente a rotina de 5 min; diária 06:15 e RS256 do login pendentes)",
+  "metodo": "wrangler 4.162.0 tail gradip-banco-homologacao --format json, somente leitura, 25/11/2026 16:48:56–16:55:36 (horário de Brasília); conta conferida contra a prova privada P2",
+  "campos_publicados": "apenas cron, outcome, cpuTime, wallTime, horário, contagem de logs/exceções; saída bruta fica privada",
+  "eventos": [
+    {"cron": "*/5 * * * *", "horario": "2026-11-25T16:50:02-03:00", "outcome": "ok", "cpuTime_ms": 2, "wallTime_ms": 346, "logs": 1, "excecoes": 0},
+    {"cron": "*/5 * * * *", "horario": "2026-11-25T16:55:02-03:00", "outcome": "ok", "cpuTime_ms": 1, "wallTime_ms": 208, "logs": 1, "excecoes": 0}
+  ],
+  "efeito_externo": "nenhum (tail é leitura; nenhuma escrita no D1, nenhum deploy)"
+}

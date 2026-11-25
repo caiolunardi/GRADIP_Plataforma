@@ -157,10 +157,16 @@ rotina, 3 atualizações de `ultimo_uso_em`, encerramento `SAIDA`.
 **Decisão de revisão:** fechos propostos H43, H-11, H-13; diff do PR #27 (GRA-2-A1) e um eventual
 encaminhamento para publicá-lo em homologação.
 
-**Critérios ainda abertos neste escopo (10):** H-31, H-33, H-34, H-44, H-47 (B4); H-45, H-40, H-35,
-H-36, E-3 (B5), todos dependentes dos itens 1 a 3. H-45, H-40 e E-3 continuam sujeitos ao GRA-2-A1
-enquanto o produto original estiver publicado. H-38 continua roteiro; H30/H32/H41 não são aprovados
-por roteiro.
+**Recorte B4/B5 (10 critérios; não é o saldo integral do P3):** H-31, H-33, H-34, H-44, H-47 (B4);
+H-45, H-40, H-35, H-36, E-3 (B5), todos dependentes dos itens 1 a 3. H-45, H-40 e E-3 continuam sujeitos
+ao GRA-2-A1 enquanto o produto original estiver publicado. H-38 continua roteiro; H30/H32/H41 não são
+aprovados por roteiro.
+
+> **Correção (25/11, rodada 121):** a versão anterior chamava os 10 de "critérios ainda abertos neste
+> escopo", o que podia ser lido como saldo do P3. O saldo integral reconciliado pela revisão
+> (`SALDO_INTEGRAL_121.json`) tem **36 abertos não condicionais**: 10 no recorte B4/B5 e 26 fora dele.
+> O mapeamento dos 26 está em `grokbot/RELATORIO_RODADA121_GROKBOT.md`. A descrição do extrato B1
+> também foi corrigida: ver `grokbot/ERRATA_B1_EXTRATO_20261125.md` (bytes originais publicados à parte).
 
 ## 10. Referências (revisões fixas)
 
