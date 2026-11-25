@@ -1,0 +1,77 @@
+{
+  "lote": "B1",
+  "metodo_d1": "SQL_REMOTO_WRANGLER",
+  "tentativa": 1,
+  "casos": [
+    {
+      "criterio": "H-11",
+      "nivel": "HOST_SERVICO_REAL",
+      "status": "PROPOSTA_DE_FECHO",
+      "esperado": "depois de 5 min, NEGADO SESSAO_INVALIDA; rotina */5 encerra com EXPIRACAO",
+      "obtido": {
+        "antes": 202,
+        "depois": {
+          "status": 403,
+          "resposta": "NEGADO",
+          "motivo": "SESSAO_INVALIDA",
+          "navegacao": [
+            401,
+            "SESSAO_INVALIDA"
+          ],
+          "t": "2026-11-25T18:20:42.183Z"
+        },
+        "negado_auditado": 1,
+        "motivo_encerramento": "EXPIRACAO",
+        "rotina_agendada": 1,
+        "prazo_min": 5,
+        "perfis_preservados": true
+      },
+      "metodo_prova": "API_HOSPEDADA+SQL_REMOTO_LEITURA+CRON_REAL_OBSERVADO",
+      "limitacao": "Prazo de 5 min so na sessao sintetica; SESSAO_EQUIPE_MINUTOS global permanece 480 (o passo \"voltar a 480\" nao se aplica e fica declarado)."
+    },
+    {
+      "criterio": "H-13",
+      "nivel": "HOST_SERVICO_REAL",
+      "status": "PROPOSTA_DE_FECHO",
+      "esperado": "no maximo uma escrita de ultimo_uso_em por sessao a cada 5 min; linhas por hora anotadas",
+      "obtido": {
+        "sondas": 18,
+        "escritas": 3,
+        "duracao_min": 18.1,
+        "intervalos_min": [
+          5.45,
+          5.33,
+          5.33
+        ],
+        "linhas_por_hora": 9.9,
+        "perfis_preservados": true
+      },
+      "metodo_prova": "API_HOSPEDADA+SQL_REMOTO_LEITURA (amostragem de ultimo_uso_em)",
+      "limitacao": "Contagem por amostragem de ultimo_uso_em; nao mede linhas escritas pelo painel da Cloudflare."
+    }
+  ],
+  "situacao": "CONFERIDA",
+  "erro_original": null,
+  "erro_limpeza": null,
+  "limpeza": "CONFIRMADA",
+  "observacoes": {
+    "h11_antes": 202,
+    "h11_depois": {
+      "status": 403,
+      "resposta": "NEGADO",
+      "motivo": "SESSAO_INVALIDA",
+      "navegacao": [
+        401,
+        "SESSAO_INVALIDA"
+      ],
+      "t": "2026-11-25T18:20:42.183Z"
+    },
+    "h11_encerrada": true,
+    "h13_sondas": 18,
+    "h13_escritas": 3
+  },
+  "resultado_geral": "PASS",
+  "motivos_fail": [],
+  "casos_executados": 2,
+  "nao_executados": []
+}
