@@ -1,16 +1,19 @@
 # Estado atual — GRADIP Plataforma
 
-## Banco — laboratório Docker P3 e execução pelo Grokbot (24/11/2026)
 
-O responsável autorizou substituir a operação manual dos blocos por automação em Docker e um mandato ao Grokbot. O próximo passo vigente é executar `laboratorio/p3-docker/Rodar.ps1` no PC conforme o [mandato](../laboratorio/p3-docker/MANDATO_GROKBOT.md). O agrupamento manual H11/H13 sugerido na rodada119 foi substituído por este fluxo; H11/H13 não estão encerrados.
+## Banco — revisão independente e fechos H11/H13/H43 (25/11/2026)
 
-Pacote em branch própria `audit/chatgpt-p3-docker-20261124`, derivado de `495dde0`; produto original permanece `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`. Executor com clone privado, 601 hashes, dependências fixadas, Docker sem rede/portas/credenciais, reprodutor original, 17 integrações Worker/D1/Chromium, 7 controles do harness e relatórios por critério. Conferência H43 opcional no host, somente leitura, sem nova carga/Drive.
+Rodada121: [parecer](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR27_PR28_PR29.md). PR25 `fd1a872` (código `42959f8`) reexecutado pelo ChatGPT:40/40. PR27 `06949b7beeba4d1d2211ad755722e541b3b74e52` aprovado tecnicamente no escopo local:184/184 banco e86/86 frontend; os6 testes novos estão incluídos nos184. Docker do patch e homologação do patch continuam pendentes. O PASS Docker40/40 e a Fase A178/178+17/17 são provas documentadas pelo Grokbot, não novas execuções do revisor.
 
-Validação do preparador: 178/178 testes originais, 140 casos, 11 etapas, catálogos5/5, 14 migrations e FK0; 17/17 integrações adicionais e 7/7 controles. Execução unificada direta passou. Google/JWKS simulados; Chromium local143.0.7499.0 por override de validação. Docker não está disponível neste ambiente: build/run Docker e PowerShell5.1 no Windows ainda precisam ser demonstrados pelo Grokbot. Controle negativo com navegador ausente produziu FAIL e preservou evidências parciais. Ver `laboratorio/p3-docker/VALIDACAO_PREPARO.json`.
+H11 encerrado pela sessão sintética de cinco minutos, negativa HTTP/D1 e cron real EXPIRACAO; global480 inalterado. H13 encerrado por18 sondas/18,1min,3 mudanças espaçadas >=5min e complemento físico D1 agregado:27 execuções/4 linhas na janela de1h do banco inteiro; não atribuir a quarta linha à fixture. H43 encerrado pelo D1 atual com FALHA_TRANSFERENCIA auditada/rotina/divergência, combinado ao Drive histórico. Limpeza B1 confirmada pelo executor e3 perfis administrativos preservados. Não repetir os ensaios encerrados.
 
-Matriz remota intocada:20 H encerrados,34 H abertos(32 pendentes+2 parciais),5 E pendentes eE6 condicional;39 itens não condicionais abertos. PASS local não encerra H/E remotos e não dá aceite integral P3/P4. A redução de70% da operação manual é meta a medir, não resultado homologado. Plano externo agrupa os lotes e separa autenticação real, Google, tempo/cotas e recuperação H37 com autorização específica.
+Saldo integral:23 H encerrados,30 pendentes e1 parcial=31 H abertos;1 E encerrado,5 pendentes eE6 condicional não acionado. **36 itens não condicionais abertos**. Os10 do consolidado são o recorte B4/B5;26 estão fora dele. P3 integral/P4 pendentes. [Matriz](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md).
 
-Sem alteração de produto/migration, deploy, merge, credenciais ou operação em D1/Google pelo preparador. [Rodada120](rodadas/2026-11-24-120-banco-p3-laboratorio-docker-grokbot.md).
+Próximo: [encaminhamento](../docs/auditorias/banco-p3-continuidade-20261125/PROXIMO_ENCAMINHAMENTO_GROKBOT.md). Pasta isolada/101 arquivos, configuração privada, B4/B5 e dois e-mails próprios/de teste já autorizados. Dependências humanas são identificação/acesso do Apps Script, allowlist e G7 quando não recuperáveis pelo executor; não pedir autorização novamente. Preparar gate Docker do candidato e pacote de publicação; não executar merge/deploy/restore por este parecer. Produto histórico5c8376c preservado.
+
+Ressalvas documentais: corrigir alegação de cópia byte a byte do extrato B1; manter incidente local do resumo histórico e proteção por espelho declarados. Sem operação remota do revisor.
+
+## Histórico anterior à rodada121
 
 ## Banco — H22/H25/H26 encerrados (24/11/2026)
 

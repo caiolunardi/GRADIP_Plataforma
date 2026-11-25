@@ -1,6 +1,6 @@
 {
-  "data": "2026-11-24",
-  "rodada": "119",
+  "data": "2026-11-25",
+  "rodada": "121",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -16,9 +16,9 @@
     "ensaios_e": 7,
     "lotes": 7,
     "funcionais": {
-      "PENDENTE": 32,
-      "ENCERRADO": 19,
-      "PARCIAL": 2,
+      "PENDENTE": 30,
+      "ENCERRADO": 22,
+      "PARCIAL": 1,
       "ENCERRADO_COM_ERRATA": 1
     },
     "operacionais": {
@@ -339,9 +339,25 @@
       "cenario": "sessão expirada: `SESSAO_EQUIPE_MINUTOS` = 5 só para o ensaio",
       "esperado": "depois de 5 min, NEGADO `SESSAO_INVALIDA`; a rotina de 5 em 5 min encerra com EXPIRACAO; voltar a 480 depois",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "depois de 5 min, NEGADO `SESSAO_INVALIDA`; a rotina de 5 em 5 min encerra com EXPIRACAO; voltar a 480 depois"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_H11_H13_H43_REVISAO.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR27_PR28_PR29.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/grokbot/B1_RESULTADO_T1_20261125.json"
+      ],
+      "falta": "",
+      "alcance": {
+        "status": "ENCERRADO",
+        "prova": "API_HOSPEDADA_D1_REMOTO_CRON_REAL_RELATADOS",
+        "prazo_sessao_fixture_min": 5,
+        "global_equipe_min": 480,
+        "antes_http": 202,
+        "depois_http": 403,
+        "motivo": "SESSAO_INVALIDA",
+        "cron": "EXPIRACAO",
+        "limpeza": "CONFIRMADA_PELO_EXECUTOR",
+        "limitacao": "Sessao sintetica auditada; nao e novo login Google nem alteracao da configuracao global."
+      }
     },
     {
       "id": "H-12",
@@ -357,9 +373,32 @@
       "cenario": "custo de `ultimo_uso_em`",
       "esperado": "uma escrita por sessão a cada 5 min no máximo; anotar linhas escritas por hora de uso",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "uma escrita por sessão a cada 5 min no máximo; anotar linhas escritas por hora de uso"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_H11_H13_H43_REVISAO.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR27_PR28_PR29.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/grokbot/B1_RESULTADO_T1_20261125.json"
+      ],
+      "falta": "",
+      "alcance": {
+        "status": "ENCERRADO",
+        "sondas": 18,
+        "duracao_min": 18.1,
+        "mudancas_observadas": 3,
+        "intervalos_min": [
+          5.45,
+          5.33,
+          5.33
+        ],
+        "taxa_observada_linhas_hora": 9.9,
+        "metrica_fisica": {
+          "janela_horas": 1,
+          "execucoes_update": 27,
+          "linhas_gravadas_banco_inteiro": 4,
+          "escopo": "AGREGADA_POR_FORMA_DE_CONSULTA"
+        },
+        "limitacao": "A quarta linha nao e atribuivel a fixture; nao apresentar a agregacao como contador fisico exato da sessao."
+      }
     },
     {
       "id": "H-20",
@@ -576,15 +615,29 @@
       "cenario": "**P3-B-02**: bilhete vencido sem conclusão",
       "esperado": "`BILHETE_VENCIDO`; na rotina diária, documento FALHA_TRANSFERENCIA e divergência `TRANSFERENCIA_NAO_CONCLUIDA`",
       "lote": "L1",
-      "status": "PARCIAL",
+      "status": "ENCERRADO",
       "evidencias": [
         "docs/auditorias/banco-p3-20261123/FECHO_H42_H43_PARCIAL.json",
         "docs/auditorias/banco-p3-20261123/RETOMADA_EDITOR_IMAGENS_RESPONSAVEL_OK.json",
         "docs/auditorias/banco-p3-20261123/FECHO_RETOMADA_D1_RESPONSAVEL_PARCIAL.json",
-        "docs/auditorias/banco-p3-20261123/DRIVE_RETOMADA_RESPONSAVEL_OK.json"
+        "docs/auditorias/banco-p3-20261123/DRIVE_RETOMADA_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_H11_H13_H43_REVISAO.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR27_PR28_PR29.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/grokbot/H43_LEITURA_D1_20261125.json"
       ],
-      "falta": "Transferencia iniciada e abandonada, BILHETE_VENCIDO e ausencia de arquivo provados. Falta rotina diaria posterior: FALHA_TRANSFERENCIA auditada e divergencia TRANSFERENCIA_NAO_CONCLUIDA ligada a reconciliacao. Repetir somente D1, em paralelo aos proximos lotes.",
-      "preparo": "docs/auditorias/banco-p3-20261123/RETOMADA_PROXIMO_PASSO.md"
+      "falta": "",
+      "preparo": "docs/auditorias/banco-p3-20261123/RETOMADA_PROXIMO_PASSO.md",
+      "alcance": {
+        "status": "ENCERRADO",
+        "documento_estado": "FALHA_TRANSFERENCIA",
+        "mudanca_auditada_rotina": 1,
+        "divergencia_transferencia": 1,
+        "divergencia_por_rotina": 1,
+        "drive_ausente": "PROVA_HISTORICA_24_11",
+        "nova_operacao_google": false,
+        "sha256_linha_d1_reproduzido": true,
+        "limitacao": "Ausencia Drive conferida antes da rotina; o fecho nao a apresenta como nova leitura posterior."
+      }
     },
     {
       "id": "H-44",
@@ -861,7 +914,7 @@
         "H-42",
         "H-43"
       ],
-      "estado": "H42_ENCERRADO_H43_AGUARDA_ROTINA_DIARIA",
+      "estado": "H42_H43_ENCERRADOS",
       "arquivo": "FECHO_H42_H43_PARCIAL.json",
       "fixture": "DOIS_DOCUMENTOS_DOIS_BILHETES_SINTETICOS_AUDITADOS",
       "arquivos_novos_esperados": 1,
@@ -870,9 +923,10 @@
       "prazo_real_minutos": 10,
       "execucao": "EDITOR_FAULT_INJECTION_NUCLEO_FACHADA_ORIGINAIS",
       "provas_frontend_anteriores": "REUTILIZADAS",
-      "espera_diaria": "EM_PARALELO",
+      "espera_diaria": "CUMPRIDA_E_CONFERIDA_D1_25_11",
       "validacao_local": "42/42_CONTROLES_E_INTEGRADO_ORIGINAIS",
-      "execucao_real": "EDITOR_D1_DRIVE_OK; H43_APENAS_LIMPEZA_DIARIA_PENDENTE"
+      "execucao_real": "EDITOR_D1_DRIVE_HISTORICOS_E_D1_ATUAL_OK",
+      "fecho": "docs/auditorias/banco-p3-continuidade-20261125/FECHO_H11_H13_H43_REVISAO.json"
     },
     {
       "lote": "L2",
@@ -979,6 +1033,20 @@
       "retorno_anterior": "VIGENCIA_RESPONSAVEL_DIVERGENTE.json",
       "execucao_real": "H22_RECUSA_PREVIA;H25_NEGATIVA_NO_BATCH_APOS_REVOGACAO;H26_NEGATIVA_NO_BATCH_APOS_PRAZO_REAL",
       "diagnostico_retorno_anterior": "CARGA_LIMPEZA_STDOUT_NAO_JSON_PARSER_SELECT_INCOMPATIVEL"
+    },
+    {
+      "lote": "L2",
+      "casos": [
+        "H-11",
+        "H-13"
+      ],
+      "estado": "ENCERRADOS_API_HOSPEDADA_D1_CRON_METRICA_FISICA_AGREGADA",
+      "arquivo": "docs/auditorias/banco-p3-continuidade-20261125/grokbot/B1_RESULTADO_T1_20261125.json",
+      "repetir_ensaio": false,
+      "sessao": "SINTETICA_AUDITADA",
+      "novo_login_google": false,
+      "config_global_alterada": false,
+      "limpeza": "CONFIRMADA_PELO_EXECUTOR"
     }
   ],
   "fecho_prazo": {
@@ -986,7 +1054,7 @@
     "Drive": "OK_INFORMADO_PELO_RESPONSAVEL",
     "rotina_diaria": "OK_COM_MUDANCA_AUDITADA",
     "H54": "ENCERRADO",
-    "H43": "PENDENTE_SEPARADO"
+    "H43": "ENCERRADO_POR_FECHO_SEPARADO_RODADA_121"
   },
   "execucao_agrupada": {
     "solicitada_pelo_responsavel": true,
@@ -1009,12 +1077,13 @@
   },
   "fecho_retomada": {
     "H42": "ENCERRADO",
-    "H43": "PARCIAL_AGUARDANDO_ROTINA_DIARIA",
-    "Drive": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "H43": "ENCERRADO",
+    "Drive": "PROVA_HISTORICA_24_11_REUTILIZADA",
     "ENVIO_DIRETO": "AUSENTE",
     "repetir_ensaio": false,
-    "proxima_acao": "SOMENTE_D1_APOS_ROTINA",
-    "paralelo": "L2_LOGIN_SESSOES_PERMISSOES"
+    "proxima_acao": "NAO_REPETIR_ENSAIO",
+    "paralelo": "L2_LOGIN_SESSOES_PERMISSOES",
+    "fecho": "docs/auditorias/banco-p3-continuidade-20261125/FECHO_H11_H13_H43_REVISAO.json"
   },
   "fecho_permissoes": {
     "arquivo": "FECHO_H04D_H20_H21.json",
@@ -1063,5 +1132,62 @@
     "limpeza_confirmada_pelo_d1": true,
     "perfis_externos_preservados": true,
     "repetir_ensaio": false
+  },
+  "fonte_criterios_ref": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "fecho_b1_h43": {
+    "H-11": {
+      "status": "ENCERRADO",
+      "prova": "API_HOSPEDADA_D1_REMOTO_CRON_REAL_RELATADOS",
+      "prazo_sessao_fixture_min": 5,
+      "global_equipe_min": 480,
+      "antes_http": 202,
+      "depois_http": 403,
+      "motivo": "SESSAO_INVALIDA",
+      "cron": "EXPIRACAO",
+      "limpeza": "CONFIRMADA_PELO_EXECUTOR",
+      "limitacao": "Sessao sintetica auditada; nao e novo login Google nem alteracao da configuracao global."
+    },
+    "H-13": {
+      "status": "ENCERRADO",
+      "sondas": 18,
+      "duracao_min": 18.1,
+      "mudancas_observadas": 3,
+      "intervalos_min": [
+        5.45,
+        5.33,
+        5.33
+      ],
+      "taxa_observada_linhas_hora": 9.9,
+      "metrica_fisica": {
+        "janela_horas": 1,
+        "execucoes_update": 27,
+        "linhas_gravadas_banco_inteiro": 4,
+        "escopo": "AGREGADA_POR_FORMA_DE_CONSULTA"
+      },
+      "limitacao": "A quarta linha nao e atribuivel a fixture; nao apresentar a agregacao como contador fisico exato da sessao."
+    },
+    "H-43": {
+      "status": "ENCERRADO",
+      "documento_estado": "FALHA_TRANSFERENCIA",
+      "mudanca_auditada_rotina": 1,
+      "divergencia_transferencia": 1,
+      "divergencia_por_rotina": 1,
+      "drive_ausente": "PROVA_HISTORICA_24_11",
+      "nova_operacao_google": false,
+      "sha256_linha_d1_reproduzido": true,
+      "limitacao": "Ausencia Drive conferida antes da rotina; o fecho nao a apresenta como nova leitura posterior."
+    }
+  },
+  "saldo_integral_121": {
+    "H_encerrados": 23,
+    "H_pendentes": 30,
+    "H_parciais": 1,
+    "H_abertos": 31,
+    "E_encerrados": 1,
+    "E_pendentes": 5,
+    "E_condicional_nao_acionado": 1,
+    "abertos_nao_condicionais": 36,
+    "recorte_B4_B5": 10,
+    "fora_do_recorte_B4_B5": 26
   }
 }
