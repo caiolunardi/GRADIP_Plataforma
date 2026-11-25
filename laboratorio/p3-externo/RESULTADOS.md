@@ -74,5 +74,20 @@ Docker/WSL lá não estava autorizado. Repetir com `testes/Rodar-Testes.ps1` qua
   registrada; H-35/H-36 não são afetados. Local continua `LOCAL_OK`.
 - Teste novo: `GRA-2-A1 no host …` em `testes/b5.test.mjs`.
 - Linux (box, Node 24): **40/40 PASS**. Windows nativo (`<PC_TRABALHO>`, Node 24.18.0) em `42959f8`:
-  **40/40 PASS**, exit 0 (antes, em `9336557`: 39/39). Docker sem rede: **PENDENTE** (o Docker Desktop do `<PC_TRABALHO>`
-  espera o WSL, que o responsável está instalando).
+  **40/40 PASS**, exit 0 (antes, em `9336557`: 39/39). Docker sem rede: ver Rodada 5.
+
+## Rodada 5 — gate Docker sem rede (executores) e Fase A no `<PC_TRABALHO>` — **PASS**
+
+Data: 25/11/2026, horário de Brasília. Host: `<PC_TRABALHO>`, reiniciado às 14:37 depois da instalação do WSL 2
+pelo responsável. Docker Desktop iniciado pelo executor: engine `linux` 29.9.3, Compose v5.7.0, contexto local
+`npipe:////./pipe/dockerDesktopLinuxEngine`; sem login, sem TCP.
+
+| Item | Valor |
+|---|---|
+| Laboratório (código dos executores) | `42959f8263307f89a5d973751ea2d0dbfda233b1` (a ponta `ab287b4` só muda este arquivo) |
+| Imagem construída por `laboratorio/p3-docker/Rodar.ps1` | `gradip-p3-lab-ad812324:1`, ID `sha256:150469166870143eb211f7092f3ee105278f2cbb8b766363c8c8b93aca9e23af` (3,86 GB) |
+| Fase A (`Rodar.ps1` completo, mesma imagem) | **PASS**: originais 178/178 (140 casos), integração 17/17, `nao_executadas` 0, `build_exit` 0, `execucao_exit` 0, rede `none` |
+| Suíte dos executores (`testes/Rodar-Testes.ps1`, `--network none --read-only`, tmpfs, produto e lab `:ro`) | **40/40 PASS**, exit 0, Node 24.11.1 no contêiner, 169 s; junit com 40 `testcase` |
+| `base_digest` | `null` (mesmo achado A-1 da Fase A: a base não fica como imagem local com esse nome) |
+
+Este é o PASS Docker da revisão corrigida. Ele não substitui provas remotas.
