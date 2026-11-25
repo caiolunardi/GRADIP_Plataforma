@@ -1,0 +1,42 @@
+{
+  "fonte": "saidas privadas do executor B1, resultado-t1.json (publicado sem alteração: não contém IDs, e-mails nem tokens)",
+  "resultado_t1_sha256": "4ee9c801eed7c2ba664a3d3bf0e94cf042d48bd8c271a6fcdd1f8adb8b6b0729",
+  "harness": "42959f8263307f89a5d973751ea2d0dbfda233b1",
+  "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "alvo": "D1 gradip-homologacao (conta e UUID conferidos contra a prova P2), Worker gradip-banco-homologacao, perfil gradip-institucional",
+  "inicio": "2026-11-25T15:15:00-03:00",
+  "fim": "2026-11-25T15:34:39-03:00",
+  "exit_code": 0,
+  "jornal": {
+    "tentativas": 1,
+    "etapas": ["guardas OK (produto 601 arquivos limpo; conta/UUID CONFERE; Wrangler 4.162.0; preflight JA_APLICADA; catálogo 5/5, 14 migrations, FK 0)", "diagnostico VAZIO", "backup OK (bookmark registrado; export 333330 bytes, sha256 a70b8aed…bc625f, privado)", "recurso OK (9 instruções, 2 sessões sintéticas + auditoria)", "execucao OK", "conferencia OK", "limpeza OK"],
+    "resultado": "CONFERIDA/PASS"
+  },
+  "resultado_t1": {
+    "lote": "B1", "metodo_d1": "SQL_REMOTO_WRANGLER", "tentativa": 1,
+    "casos": [
+      {"criterio": "H-11", "nivel": "HOST_SERVICO_REAL", "status": "PROPOSTA_DE_FECHO",
+       "esperado": "depois de 5 min, NEGADO SESSAO_INVALIDA; rotina */5 encerra com EXPIRACAO",
+       "obtido": {"antes": 202, "depois": {"status": 403, "resposta": "NEGADO", "motivo": "SESSAO_INVALIDA", "navegacao": [401, "SESSAO_INVALIDA"], "t": "2026-11-25T18:20:42.183Z"}, "negado_auditado": 1, "motivo_encerramento": "EXPIRACAO", "rotina_agendada": 1, "prazo_min": 5, "perfis_preservados": true},
+       "metodo_prova": "API_HOSPEDADA+SQL_REMOTO_LEITURA+CRON_REAL_OBSERVADO",
+       "limitacao": "Prazo de 5 min so na sessao sintetica; SESSAO_EQUIPE_MINUTOS global permanece 480 (o passo \"voltar a 480\" nao se aplica e fica declarado)."},
+      {"criterio": "H-13", "nivel": "HOST_SERVICO_REAL", "status": "PROPOSTA_DE_FECHO",
+       "esperado": "no maximo uma escrita de ultimo_uso_em por sessao a cada 5 min; linhas por hora anotadas",
+       "obtido": {"sondas": 18, "escritas": 3, "duracao_min": 18.1, "intervalos_min": [5.45, 5.33, 5.33], "linhas_por_hora": 9.9, "perfis_preservados": true},
+       "metodo_prova": "API_HOSPEDADA+SQL_REMOTO_LEITURA (amostragem de ultimo_uso_em)",
+       "limitacao": "Contagem por amostragem de ultimo_uso_em; nao mede linhas escritas pelo painel da Cloudflare."}
+    ],
+    "situacao": "CONFERIDA", "erro_original": null, "erro_limpeza": null, "limpeza": "CONFIRMADA",
+    "resultado_geral": "PASS", "motivos_fail": [], "casos_executados": 2, "nao_executados": []
+  },
+  "h13_metrica_fisica_complementar": {
+    "metodo": "wrangler 4.162.0 d1 insights gradip-homologacao --time-period 1h --sort-by writes --json (somente leitura, analytics da Cloudflare), lido às 15:37:44 (janela ≈14:37–15:37, banco inteiro, agregado por forma de consulta)",
+    "consulta": "UPDATE ace_sessoes SET ultimo_uso_em = ?1 WHERE id = ?2 AND encerrada_em IS NULL AND ultimo_uso_em < strftime(...) (worker/banco/modulos/ace.mjs:299, tocarSessao)",
+    "numberOfTimesRun": 27,
+    "totalRowsWritten": 4,
+    "totalRowsRead": 27,
+    "indice_em_ultimo_uso_em": false,
+    "leitura": "27 execuções da instrução e 4 linhas fisicamente escritas no banco inteiro, na janela. A amostragem atribui 3 mudanças à sessão H-13 (intervalos ≥ 5,33 min). A 4.ª linha não pode ser atribuída a uma sessão porque a métrica é agregada por forma de consulta, não por linha. Mesmo atribuindo as 4 às duas sessões sintéticas (≈19 min), fica dentro de ≤ 1 escrita a cada 5 min por sessão. Não há índice sobre ultimo_uso_em, então cada atualização efetiva escreve 1 linha.",
+    "limitacao": "A janela do insights é relativa (agora − 1h) e cobre o banco inteiro; não isola a fixture. Painel de métricas por linha não disponível."
+  }
+}
