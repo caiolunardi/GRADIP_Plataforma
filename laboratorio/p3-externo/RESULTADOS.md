@@ -73,6 +73,6 @@ Docker/WSL lá não estava autorizado. Repetir com `testes/Rodar-Testes.ps1` qua
   `PROPOSTA_DE_FECHO`. Com o cenário limpo OK ficam `PARCIAL_BLOQUEADO_GRA-2-A1`, com a limitação
   registrada; H-35/H-36 não são afetados. Local continua `LOCAL_OK`.
 - Teste novo: `GRA-2-A1 no host …` em `testes/b5.test.mjs`.
-- Linux (box, Node 24): **40/40 PASS**. Windows nativo (`<PC_TRABALHO>`, Node 24.18) na revisão
-  anterior `9336557`: 39/39, exit 0. Docker sem rede: **PENDENTE** (o Docker Desktop do `<PC_TRABALHO>`
+- Linux (box, Node 24): **40/40 PASS**. Windows nativo (`<PC_TRABALHO>`, Node 24.18.0) em `42959f8`:
+  **40/40 PASS**, exit 0 (antes, em `9336557`: 39/39). Docker sem rede: **PENDENTE** (o Docker Desktop do `<PC_TRABALHO>`
   espera o WSL, que o responsável está instalando).
