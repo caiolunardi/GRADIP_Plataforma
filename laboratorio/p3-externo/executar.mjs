@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { carregarConfig } from './nucleo/config.mjs';
+import { carregarConfig, exigirConfigDoLote } from './nucleo/config.mjs';
 import { autorizar, reconferirAlvo, conferirCatalogo } from './nucleo/guardas.mjs';
 import { d1Remoto, somenteLeitura } from './nucleo/d1.mjs';
 import { planoDoLote, rodarLote, codigoDeSaida } from './nucleo/fluxo.mjs';
@@ -65,6 +65,7 @@ export async function principal(argv, { conferirPreflight, chamar, informar = (m
   const a = lerArgs(argv);
   const config = carregarConfig(a.config);
   const lote = LOTES[a.lote];
+  exigirConfigDoLote(config, a.lote);
   if (!a.executar) return planoDoLote(lote, config);
   const pre = conferirPreflight ?? preflightOriginal(config);
   const dir = join(config.saidas, a.lote);

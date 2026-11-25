@@ -1,8 +1,8 @@
 // Adaptadores D1. Mesmo contrato para o D1 local (binding do Miniflare,
 // testes) e para o D1 remoto (Wrangler 4.162.0, só no host, com autorização).
-import { writeFileSync, readFileSync, unlinkSync, existsSync, mkdirSync } from 'node:fs';
+import { writeFileSync, readFileSync, unlinkSync, existsSync, mkdirSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { falhar } from './erros.mjs';
@@ -10,6 +10,17 @@ import { instrucoes, exigirSomenteLeitura } from './sql.mjs';
 import { consumirAutorizacao, exigirVigente, conferirFerramentas } from './guardas.mjs';
 
 const sha256 = (t) => createHash('sha256').update(t).digest('hex');
+// Texto canônico da configuração temporária do Wrangler para o alvo.
+export function textoConfigWrangler(config) {
+  return JSON.stringify({ account_id: config.alvo.conta_cloudflare, name: 'gradip-banco', compatibility_date: '2026-11-13', workers_dev: false,
+    env: { homologacao: { account_id: config.alvo.conta_cloudflare, name: 'gradip-banco-homologacao', workers_dev: false,
+      d1_databases: [{ binding: 'BANCO', database_name: config.alvo.d1_nome, database_id: config.alvo.d1_uuid, migrations_dir: join(config.produto.checkout, 'migrations') }] } } }, null, 2);
+}
+export function configApontaParaAlvo(w, config) {
+  const h = w?.env?.homologacao; const d = h?.d1_databases;
+  return w?.account_id === config.alvo.conta_cloudflare && h?.account_id === config.alvo.conta_cloudflare && Array.isArray(d) && d.length === 1
+    && d[0].binding === 'BANCO' && d[0].database_id === config.alvo.d1_uuid && d[0].database_name === config.alvo.d1_nome;
+}
 const BOOKMARK = /^(?:[0-9a-f]{8}-){3}[0-9a-f]{32}$/i;
 
 // Local: recebe o binding D1 (getPlatformProxy). Método declarado: D1_LOCAL.
@@ -60,10 +71,24 @@ export async function d1Remoto({ config, lote, autorizacao, saidas, chamar = spa
   const { bin } = conferirFerramentas(config.ferramentas_wrangler);
   const mod = await import(pathToFileURL(join(config.produto.checkout, 'docs', 'banco', 'ferramentas', 'migracoes.mjs')).href);
   mkdirSync(saidas, { recursive: true });
-  const cfg = join(saidas, 'wrangler.privado.json');
-  writeFileSync(cfg, JSON.stringify({ account_id: config.alvo.conta_cloudflare, name: 'gradip-banco', compatibility_date: '2026-11-13', workers_dev: false,
-    env: { homologacao: { account_id: config.alvo.conta_cloudflare, name: 'gradip-banco-homologacao', workers_dev: false,
-      d1_databases: [{ binding: 'BANCO', database_name: config.alvo.d1_nome, database_id: config.alvo.d1_uuid, migrations_dir: join(config.produto.checkout, 'migrations') }] } } }, null, 2), { mode: 0o600 });
+  // Configuração passada ao Wrangler: arquivo EXCLUSIVO desta instância
+  // (nome com UUID novo, criado com 'wx', nunca sobrescreve), somente leitura,
+  // com os bytes esperados guardados aqui. Antes de CADA invocação o arquivo é
+  // relido e conferido (bytes + alvo); qualquer alteração impede a chamada.
+  const cfg = join(saidas, `wrangler-${randomUUID()}.privado.json`);
+  const cfgTexto = textoConfigWrangler(config);
+  const cfgSha = sha256(cfgTexto);
+  try { writeFileSync(cfg, cfgTexto, { mode: 0o400, flag: 'wx' }); } catch { falhar('CONFIG_WRANGLER_JA_EXISTE_OU_INACESSIVEL'); }
+  const conferirArquivoDeConfig = () => {
+    let st, bytes;
+    try { st = lstatSync(cfg); } catch { falhar('CONFIG_WRANGLER_AUSENTE_ANTES_DA_CHAMADA'); }
+    if (!st.isFile() || st.isSymbolicLink()) falhar('CONFIG_WRANGLER_NAO_E_ARQUIVO_REGULAR');
+    try { bytes = readFileSync(cfg); } catch { falhar('CONFIG_WRANGLER_ILEGIVEL'); }
+    if (sha256(bytes) !== cfgSha) falhar('CONFIG_WRANGLER_ALTERADA_ANTES_DA_CHAMADA');
+    // Redundante com o hash, mas explícito: o arquivo aponta para o alvo autorizado.
+    if (!configApontaParaAlvo(JSON.parse(bytes.toString('utf8')), config)) falhar('CONFIG_WRANGLER_FORA_DO_ALVO');
+    return true;
+  };
   const env = { ...process.env, CLOUDFLARE_ACCOUNT_ID: config.alvo.conta_cloudflare, CLOUDFLARE_AUTH_PROFILE: config.alvo.perfil_wrangler, CI: '1', DO_NOT_TRACK: '1',
     WRANGLER_SEND_METRICS: 'false', WRANGLER_SEND_ERROR_REPORTS: 'false', WRANGLER_LOG_PATH: join(saidas, 'wrangler.log') };
   for (const k of Object.keys(env)) if (/^(CLOUDFLARE_API_|CF_API_|CLOUDFLARE_EMAIL|CF_EMAIL|GOOGLE_|GRADIP_P3_|DOMINIOS_PERMITIDOS$|ORIGENS$|ADAPTADOR_AUDIENCIAS$|IMPRESSAO_CHAVE$)/.test(k)) delete env[k];
@@ -71,6 +96,8 @@ export async function d1Remoto({ config, lote, autorizacao, saidas, chamar = spa
   // Perfil explícito na linha de comando e no ambiente (o mesmo valor).
   const alvo = ['BANCO', '--env', 'homologacao', '--config', cfg, '--profile', config.alvo.perfil_wrangler];
   const wr = (args, etapa) => {
+    // Ordem: autorização vigente (feita pelo chamador) -> arquivo conferido -> processo.
+    conferirArquivoDeConfig();
     const r = chamar(process.execPath, [bin, ...args], { cwd: saidas, env, encoding: 'utf8', timeout: 300000, maxBuffer: 32 * 1024 * 1024 });
     const pre = join(saidas, `${String(++serial).padStart(3, '0')}-${etapa}`);
     writeFileSync(`${pre}.stdout.txt`, r.stdout ?? '', { mode: 0o600 }); writeFileSync(`${pre}.stderr.txt`, r.stderr ?? '', { mode: 0o600 });
@@ -80,7 +107,7 @@ export async function d1Remoto({ config, lote, autorizacao, saidas, chamar = spa
   // Checagem no ponto de escrita: nível ESCRITA, não revogada, mesmo alvo.
   const escrita = () => exigirVigente(autorizacao, { config, lote, nivel: 'ESCRITA' });
   const leitura = {
-    metodo: 'SQL_REMOTO_WRANGLER', alvo_digest: vinculo.digest, nivel: vinculo.nivel,
+    metodo: 'SQL_REMOTO_WRANGLER', alvo_digest: vinculo.digest, nivel: vinculo.nivel, arquivo_config: cfg,
     async consultar(sql, etapa = 'consulta') {
       exigirVigente(autorizacao, { config, lote, nivel: 'LEITURA' });
       const e = mod.lerEnvelope(wr(['d1', 'execute', ...alvo, '--remote', '--json', '--command', exigirSomenteLeitura(sql)], etapa));
@@ -113,7 +140,11 @@ export async function d1Remoto({ config, lote, autorizacao, saidas, chamar = spa
       const arquivo = join(saidas, `${etapa}.privado.sql`);
       if (existsSync(arquivo)) falhar('ARQUIVO_SQL_PRIVADO_PREEXISTENTE');
       writeFileSync(arquivo, sql, { mode: 0o600, flag: 'wx' });
-      try { wr(['d1', 'execute', ...alvo, '--remote', '--yes', '--json', '--file', arquivo], etapa); } finally { unlinkSync(arquivo); }
+      try {
+        if (sha256(readFileSync(arquivo)) !== sha256(sql)) falhar('SQL_PRIVADO_ALTERADO_ANTES_DA_CHAMADA');
+        escrita();
+        wr(['d1', 'execute', ...alvo, '--remote', '--yes', '--json', '--file', arquivo], etapa);
+      } finally { unlinkSync(arquivo); }
       return { instrucoes: instrucoes(sql).length, sha256: sha256(sql) };
     },
   });

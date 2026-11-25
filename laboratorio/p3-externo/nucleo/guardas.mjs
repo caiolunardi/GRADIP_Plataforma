@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { falhar } from './erros.mjs';
-import { dentroDeGit, SHA_PRODUTO } from './config.mjs';
+import { dentroDeGit, SHA_PRODUTO, exigirConfigDoLote } from './config.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 export const LAB = join(AQUI, '..', '..', 'p3-docker');
@@ -108,7 +108,8 @@ export async function autorizar({ config, lote, executar, nivel, conferirPreflig
   if (!NIVEIS.includes(nivel)) falhar('NIVEL_DE_AUTORIZACAO_INVALIDO');
   if (config.ficticio) falhar('CONFIG_FICTICIA_NAO_EXECUTA');
   if (!config.lotes_autorizados.includes(lote)) falhar('LOTE_NAO_AUTORIZADO_NA_CONFIG');
-  if ((lote === 'B4' || lote === 'B5') && !config.apps_script.projeto_confirmado_por_prova) falhar('PROJETO_APPS_SCRIPT_NAO_IDENTIFICADO');
+  exigirConfigDoLote(config, lote);
+  if ((lote === 'B4' || lote === 'B5') && config.apps_script?.projeto_confirmado_por_prova !== true) falhar('PROJETO_APPS_SCRIPT_NAO_IDENTIFICADO');
   const { produto, prova } = await conferirAlvo(config);
   const provas = { produto, prova, ferramentas: conferirFerramentas(config.ferramentas_wrangler).wrangler };
   // Procedimento original admitido (docs/auditorias/banco-p3-20261123/conferir_preflight.mjs):
