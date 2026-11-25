@@ -85,9 +85,69 @@ export async function reservadas(db, reservas) {
   return tarefas;
 }
 
+// Limite do retorno (GRA-2-A1). Todo tipo segue com RETORNO_MAX, o CHECK de
+// int_tarefas.resultado_json. A única exceção é o sucesso da conferência da
+// reconciliação, que devolve uma diferença por item da página (até 100 por
+// dia): com 41 ou mais, o retorno passa de 4000 e a página nunca concluía.
+// A exceção tem duas camadas:
+//   - aqui, antes do batch, só a forma: chaves exatas, códigos e tabelas
+//     conhecidos, sem item repetido e no máximo RETORNO_MAX_CONFERENCIA;
+//   - no batch (pré-condição retorno_no_limite_do_tipo), a decisão: o tipo
+//     real da tarefa no D1 é a conferência, a reserva é a ativa e vigente do
+//     cliente, conferidos é o tamanho da página gravada e cada diferença é um
+//     item dessa página. A aparência do JSON sozinha não abre a exceção.
+// O retorno grande não vai para resultado_json: a tarefa guarda um resumo
+// (contagens) e cada diferença vira int_divergencias no mesmo batch.
+const RETORNO_MAX = 4000;
+const RETORNO_MAX_CONFERENCIA = 20000; // o mesmo limite de payload_json, de onde vêm os itens
+const CONFERENCIA = 'DRIVE.CONFERENCIA.EXECUTAR';
+const CODIGOS_DIFERENCA = new Map([
+  ['doc_documentos', ['ARQUIVO_AUSENTE', 'ARQUIVO_NA_LIXEIRA', 'ARQUIVO_FORA_DO_LUGAR']],
+  ['doc_pastas', ['PASTA_AUSENTE', 'PASTA_NA_LIXEIRA', 'PASTA_FORA_DO_LUGAR']],
+]);
+const listaSql = (xs) => xs.map((x) => `'${x}'`).join(', ');
+const TODOS_OS_CODIGOS = listaSql([...CODIGOS_DIFERENCA.values()].flat());
+function formaDaConferencia(r) {
+  if (Object.keys(r).sort().join(',') !== 'conferidos,diferencas') return false;
+  if (!Number.isInteger(r.conferidos) || r.conferidos < 1 || !Array.isArray(r.diferencas) || r.diferencas.length < 1 || r.diferencas.length > r.conferidos) return false;
+  const vistos = new Set();
+  for (const x of r.diferencas) {
+    if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).length !== 3) return false;
+    if (!CODIGOS_DIFERENCA.get(x.tabela)?.includes(x.codigo) || typeof x.id !== 'string' || x.id.length < 1 || x.id.length > 64) return false;
+    const chave = `${x.tabela}/${x.id}`;
+    if (vistos.has(chave)) return false;
+    vistos.add(chave);
+  }
+  return true;
+}
+function retornoValido(r) {
+  if (typeof r !== 'object' || Array.isArray(r)) return false;
+  const n = JSON.stringify(r).length;
+  return n <= RETORNO_MAX || (n <= RETORNO_MAX_CONFERENCIA && formaDaConferencia(r));
+}
+// Pré-condição do batch: retorno até RETORNO_MAX, ou a conferência presa à
+// tarefa gravada (tipo, reserva, cliente e página do payload).
+const diferencaNaPagina = `EXISTS (SELECT 1 FROM json_each(t.payload_json, '$.itens') AS i WHERE json_extract(i.value, '$.tabela') = json_extract(d.value, '$.tabela') AND json_extract(i.value, '$.id') = json_extract(d.value, '$.id'))`;
+const codigoDaTabela = [...CODIGOS_DIFERENCA].map(([tabela, codigos]) => `(json_extract(d.value, '$.tabela') = '${tabela}' AND json_extract(d.value, '$.codigo') IN (${listaSql(codigos)}))`).join(' OR ');
+const RETORNO_NO_LIMITE_DO_TIPO = `($retorno IS NULL OR length($retorno) <= ${RETORNO_MAX} OR EXISTS (SELECT 1 FROM int_tarefas AS t
+        WHERE t.id = $entidade AND t.tipo_codigo = '${CONFERENCIA}' AND t.modulo_codigo = 'int' AND t.entidade_tabela = 'int_tarefas'
+          AND t.estado = 'EM_EXECUCAO' AND t.reserva_id = $reserva AND t.reservada_por = $cliente AND ${INSTANTE} < t.reservada_ate
+          AND EXISTS (SELECT 1 FROM int_cliente_tipos WHERE cliente_codigo = $cliente AND tipo_codigo = t.tipo_codigo)
+          AND $resultado = 'SUCESSO' AND length($retorno) <= ${RETORNO_MAX_CONFERENCIA}
+          AND json_type($retorno, '$.conferidos') = 'integer' AND json_extract($retorno, '$.conferidos') = json_array_length(t.payload_json, '$.itens')
+          AND json_array_length($retorno, '$.diferencas') BETWEEN 1 AND json_array_length(t.payload_json, '$.itens')
+          AND (SELECT count(DISTINCT json_extract(d.value, '$.tabela') || '/' || json_extract(d.value, '$.id')) FROM json_each($retorno, '$.diferencas') AS d) = json_array_length($retorno, '$.diferencas')
+          AND NOT EXISTS (SELECT 1 FROM json_each($retorno, '$.diferencas') AS d WHERE NOT (${codigoDaTabela}) OR NOT ${diferencaNaPagina})))`;
+// O que fica em resultado_json: o retorno inteiro até RETORNO_MAX; acima, só
+// na conferência (a pré-condição garante), o resumo. Outro tipo acima do
+// limite gravaria o retorno inteiro e o CHECK da coluna desfaria o batch.
+const RESULTADO_GRAVADO = `CASE WHEN $retorno IS NOT NULL AND length($retorno) > ${RETORNO_MAX} AND tipo_codigo = '${CONFERENCIA}'
+          THEN json_object('conferidos', json_extract($retorno, '$.conferidos'), 'diferencas_total', json_array_length($retorno, '$.diferencas'), 'diferencas_em', 'int_divergencias', 'resumido', 1)
+          ELSE $retorno END`;
+
 function validarConclusao(d) {
   if (!RESULTADOS.has(d.resultado)) return { motivo: 'CAMPO_INVALIDO', campo: 'resultado' };
-  if (d.retorno !== undefined && d.retorno !== null && (typeof d.retorno !== 'object' || Array.isArray(d.retorno) || JSON.stringify(d.retorno).length > 4000)) return { motivo: 'CAMPO_INVALIDO', campo: 'retorno' };
+  if (d.retorno !== undefined && d.retorno !== null && !retornoValido(d.retorno)) return { motivo: 'CAMPO_INVALIDO', campo: 'retorno' };
   if (d.erro !== undefined && d.erro !== null) {
     if (typeof d.erro !== 'object' || !CODIGO_ERRO.test(d.erro.codigo ?? '')) return { motivo: 'CAMPO_INVALIDO', campo: 'erro.codigo' };
     if (d.erro.mensagem !== undefined && !(typeof d.erro.mensagem === 'string' && d.erro.mensagem.length <= 500)) return { motivo: 'CAMPO_INVALIDO', campo: 'erro.mensagem' };
@@ -159,6 +219,7 @@ export const operacoes = [
           ['reserva_ativa', 'RESERVA_DIVERGENTE', "EXISTS (SELECT 1 FROM int_tarefas WHERE id = $entidade AND estado = 'EM_EXECUCAO' AND reserva_id = $reserva AND reservada_por = $cliente)"],
           ['reserva_vigente', 'RESERVA_VENCIDA', `EXISTS (SELECT 1 FROM int_tarefas WHERE id = $entidade AND reserva_id = $reserva AND ${INSTANTE} < reservada_ate)`],
           ['retorno_completo', 'RETORNO_INCOMPLETO', retornoCompleto],
+          ['retorno_no_limite_do_tipo', 'RETORNO_ACIMA_DO_LIMITE', RETORNO_NO_LIMITE_DO_TIPO],
         ],
         detalheSucesso: "json_object('resultado', $resultado, 'efeito', $efeito)",
         escritas: [
@@ -175,21 +236,25 @@ export const operacoes = [
         estado = CASE WHEN $efeito = 'CONCLUIDA' THEN 'CONCLUIDA' WHEN ${definitiva} THEN 'FALHA_DEFINITIVA' ELSE 'FALHA_REPROCESSAVEL' END,
         concluida_em = CASE WHEN $efeito = 'CONCLUIDA' OR ${definitiva} THEN ${INSTANTE} END,
         disponivel_em = CASE WHEN $efeito = 'CONCLUIDA' OR ${definitiva} THEN disponivel_em ELSE ${mais(INSTANTE, '60 * (1 << min(tentativas - 1, 6))')} END,
-        resultado_json = CASE WHEN $efeito = 'CONCLUIDA' THEN $retorno ELSE resultado_json END,
+        resultado_json = CASE WHEN $efeito = 'CONCLUIDA' THEN ${RESULTADO_GRAVADO} ELSE resultado_json END,
         erro_codigo = CASE WHEN $efeito = 'CONCLUIDA' THEN NULL WHEN $resultado = 'INCERTO' THEN '${gmail ? 'ENVIO_INCERTO' : 'DESFECHO_INCERTO'}' ELSE $erro_codigo END,
         erro_mensagem = CASE WHEN $efeito = 'CONCLUIDA' THEN NULL ELSE $erro_mensagem END,
         reservada_por = NULL, reservada_ate = NULL, reserva_id = NULL, versao = versao + 1
       WHERE id = $entidade AND reserva_id = $reserva AND ${MARCA}`,
           // Conferência da reconciliação: cada diferença devolvida vira
-          // divergência, sem repetir a que já está aberta (seção 8).
+          // divergência, sem repetir a que já está aberta (seção 8) nem a
+          // repetida dentro do mesmo retorno (DISTINCT: o INSERT não enxerga
+          // as linhas que ele mesmo grava). Lê o retorno inteiro, também
+          // quando resultado_json guarda só o resumo (GRA-2-A1).
           `INSERT INTO int_divergencias (id, codigo, modulo_codigo, entidade_tabela, entidade_id, descricao, detectada_em, estado)
-      SELECT ${UUID_SQL}, json_extract(d.value, '$.codigo'), 'doc', json_extract(d.value, '$.tabela'), json_extract(d.value, '$.id'),
-             'Conferência do Drive: ' || json_extract(d.value, '$.codigo') || ' (página ' || $entidade || ').', ${INSTANTE}, 'ABERTA'
-      FROM int_tarefas AS t, json_each(json_extract($retorno, '$.diferencas')) AS d
-      WHERE t.id = $entidade AND t.tipo_codigo = 'DRIVE.CONFERENCIA.EXECUTAR' AND t.estado = 'CONCLUIDA'
-        AND json_extract(d.value, '$.codigo') IN ('ARQUIVO_AUSENTE', 'ARQUIVO_NA_LIXEIRA', 'ARQUIVO_FORA_DO_LUGAR', 'PASTA_AUSENTE', 'PASTA_NA_LIXEIRA', 'PASTA_FORA_DO_LUGAR')
-        AND json_extract(d.value, '$.tabela') IN ('doc_documentos', 'doc_pastas')
-        AND NOT EXISTS (SELECT 1 FROM int_divergencias AS x WHERE x.estado = 'ABERTA' AND x.codigo = json_extract(d.value, '$.codigo') AND x.entidade_tabela = json_extract(d.value, '$.tabela') AND x.entidade_id = json_extract(d.value, '$.id'))
+      SELECT ${UUID_SQL}, d.codigo, 'doc', d.tabela, d.id,
+             'Conferência do Drive: ' || d.codigo || ' (página ' || $entidade || ').', ${INSTANTE}, 'ABERTA'
+      FROM int_tarefas AS t, (SELECT DISTINCT json_extract(value, '$.codigo') AS codigo, json_extract(value, '$.tabela') AS tabela, json_extract(value, '$.id') AS id
+          FROM json_each(json_extract($retorno, '$.diferencas'))) AS d
+      WHERE t.id = $entidade AND t.tipo_codigo = '${CONFERENCIA}' AND t.estado = 'CONCLUIDA'
+        AND d.codigo IN (${TODOS_OS_CODIGOS})
+        AND d.tabela IN ('doc_documentos', 'doc_pastas')
+        AND NOT EXISTS (SELECT 1 FROM int_divergencias AS x WHERE x.estado = 'ABERTA' AND x.codigo = d.codigo AND x.entidade_tabela = d.tabela AND x.entidade_id = d.id)
         AND ${MARCA}`,
           ...reacoes.flatMap((r) => r.instrucoes()),
         ],
