@@ -1,0 +1,79 @@
+{
+  "destino_planejado": {
+    "repositorio": "caiolunardi/GRADIP_Plataforma",
+    "ramo": "audit/p3-b4-fecho-20261126",
+    "pasta": "docs/auditorias/banco-p3-b4-homologacao-20261126/",
+    "base": "main",
+    "pr31_editado": false,
+    "pr27_descricao": "rascunho incluso; a descrição do PR #27 será atualizada depois do push, sem alterar o código da candidata"
+  },
+  "arquivos": [
+    {
+      "arquivo": "resultado-t6-sanitizado.json",
+      "bytes": 2589,
+      "sha256": "e1ad1fdab2f6fb902f6180af9d2c9f780e09a4e62431e130585426955dd7a2e5"
+    },
+    {
+      "arquivo": "d1-conferencia-pre-pos-limpeza-sanitizado.json",
+      "bytes": 874,
+      "sha256": "5a0b8863bec5c786191ff5b5c4df3b370256035c87afbfc21e97a030158538c5"
+    },
+    {
+      "arquivo": "manifesto-externo-sanitizado.json",
+      "bytes": 2205,
+      "sha256": "303a7b1675d57f20db9232566a7f224396215e1e84699ab32d732a274500c671"
+    },
+    {
+      "arquivo": "evidencia-drive-resumo-sanitizado.json",
+      "bytes": 924,
+      "sha256": "77c9cf95ac0d47ad64b00b48831fe07c606209d0fe1303c71450d8d4d4790fd5"
+    },
+    {
+      "arquivo": "resumo-t3-sanitizado.json",
+      "bytes": 924,
+      "sha256": "02c306cf90fdf07cc13e8ff4c8ecbd35cf97b5a03efd4751bb2935830efb199c"
+    },
+    {
+      "arquivo": "g7-correspondencia-sanitizado.json",
+      "bytes": 1344,
+      "sha256": "49bb039084aee10275baaba528d88abee0337e809bf6a8f8b908ed3afc57daae"
+    },
+    {
+      "arquivo": "prova-pasta-historica.json",
+      "bytes": 2110,
+      "sha256": "84e002d8dcfc61b225b58af63af34004dbcf79e5859e17ef5a7a26aec38dadf2"
+    },
+    {
+      "arquivo": "PROPOSTA_FECHO_H31.md",
+      "bytes": 3741,
+      "sha256": "57cdd34913dc3f369256f22b9f76bba0a479f6f8125bc4c688f0d6a66266412f"
+    },
+    {
+      "arquivo": "REGISTRO_CONTINUIDADE.md",
+      "bytes": 2144,
+      "sha256": "53cdc44c9c81ac545328c686d8c44a4ac5e1e80d7ada79ca723a936ae2d3b117"
+    },
+    {
+      "arquivo": "README.md",
+      "bytes": 911,
+      "sha256": "3a203c9bd85b2f0f466d039059fe95e21cc1bed975648d38800ac7044c5973df"
+    },
+    {
+      "arquivo": "PR27-descricao-rascunho.md",
+      "bytes": 2163,
+      "sha256": "3be28add33c5dff00881768b1700857a1f9842c6a94a70ac7c5a841ea1145ab7"
+    }
+  ],
+  "originais_privados_sha256": {
+    "resultado-t6.json": "3757e2143b1bc5516a7e18030f913d3adb2ea23077daa607654117e8c3cd3e4d",
+    "d1-pre-limpeza-20261126.privado.json": "4647fea3b623456264fa6f9164f603dc740882f04529c3f622499915d411b705",
+    "d1-pos-limpeza-20261126.privado.json": "227abb014f922885656115eda3bfb91a5de2ab9363dab74ffd791e8e641af170",
+    "evidencias-externas-anexo-20261126.privado.json": "b2d90db2580162f8e26fe04cc1d9200738dfb2db20c2f141be1c2b7afbdd2eac",
+    "drive-appproperties-b4-20261126.privado.json": "2db9be0c4f1e14c1fbcc4a96db9aa51d5118951b0e1947329ce32438726c2bb2",
+    "jornal.json": "1323c8c87463982b7fe68bf0e6b281569b887398c356e48131022b402a593bd2",
+    "resumo-t3-sanitizado-20261126.privado.json": "d286254b78ac7c8e4f32554e72be1d7a5487240ff69626b5a2772583e1e5c55b",
+    "encerramento-b4-20261126.privado.json": "b823ae4a23dd7c2a798d30576ae2077e5a5f748266dfb96e033e5365faccec26",
+    "g7-leitura-1415-20261126.privado.csv": "e81ce6bfec8e28b23fff03ebaae6526a6cecf86dcc111c922b784bb179cc0335"
+  },
+  "nota": "Pacote preparado em 26/11/2026. O FAIL do driver permanece FAIL. A proposta H-31 7/7 é de revisão. B5 não faz parte desta publicação."
+}

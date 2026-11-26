@@ -1,0 +1,24 @@
+{
+  "tentativa": 3,
+  "modo": "--executar sem --apenas-conferir (deduzido das etapas do jornal, não do tamanho do arquivo)",
+  "inicio_america_sao_paulo": "2026-11-26T11:27:56-03:00",
+  "fim_america_sao_paulo": "2026-11-26T11:28:01-03:00",
+  "situacao": "AGUARDANDO_PASSO_EXTERNO",
+  "limpeza": "ADIADA_ATE_O_PASSO_EXTERNO",
+  "pendente": "DECISAO_EQUIPE_H33",
+  "resultado_geral": "FAIL",
+  "casos_executados": 0,
+  "etapas": [
+    "guardas OK",
+    "diagnostico CARREGADA",
+    "recurso reaproveitado",
+    "execucao PENDENTE"
+  ],
+  "retomada_de": 2,
+  "efeitos_efetivos": "nenhum",
+  "nota": "t3 não escreveu no D1, não acionou Google, não enviou correio, não fez limpeza nem fecho. Não foi repetido.",
+  "proveniencia": {
+    "resumo_privado_sha256": "d286254b78ac7c8e4f32554e72be1d7a5487240ff69626b5a2772583e1e5c55b",
+    "jornal_sha256": "1323c8c87463982b7fe68bf0e6b281569b887398c356e48131022b402a593bd2"
+  }
+}
