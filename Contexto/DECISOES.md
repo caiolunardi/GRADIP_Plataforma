@@ -529,3 +529,8 @@ Responsável aceitou avançar no preparo independente do B5. LA agrupado para H1
 ## Registro operacional — rodada125 (26/11/2026)
 
 PR34 `69298a2` revisto:15 arquivos,13 hashes/tamanhos corretos,53 casos únicos iguais nos JUnit Windows/Docker. Correção CRLF do runner aceita; base_digest nulo preservado; nenhuma mudança de produto/LA. Encerrados H23/H24/H04e por prova API/D1 sintética com equivalência explícita. H12 parcial até login Google real correlacionado ao próprio bloqueio; H04f/H48/H49 pendentes. FAIL/exit2 LA preservado; limpeza confirmada e digest externo igual antes/depois/carga/limpeza. Saldo28 não condicionais:23 H(22 pendentes+1 parcial)+5 E. B5/S2–S4 e prova de expiração da sessão ainda pendentes. Errata não bloqueante da base main corrigida no parecer pela base efetiva PR33. Restrições/teto2 envios mantidos; sem nova autorização de deploy/merge/restore ou operação D1/Google pelo revisor. [Parecer](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR34_FECHO_LA_20261126.md).
+
+
+## Registro operacional — rodada126 (26/11/2026)
+
+Prova complementar PR32 em38b3aa8 aceita para a sessão EQUIPE com cookie perdido: encerradaEXPIRACAO às20:20:03.375,eventoseq171 ROTINA_AGENDADA no mesmo instante,expiradas1; leitura após20:32,três hashes conferidos. Correlação por instante/contagem explicitada,sem vínculo direto por entidade_id. Nenhuma intervenção para forçar o encerramento relatada. Pendência operacional encerrada; saldo28 preservado,sem novo fecho H/E. Relatório31 é corte histórico anterior ao PR35. H12/B5/S2–S4 e restrições anteriores mantidos. Sem operação remota,novo teste,merge/deploy pelo revisor. [Revisão](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_EXPIRACAO_SESSAO_20261126.md).

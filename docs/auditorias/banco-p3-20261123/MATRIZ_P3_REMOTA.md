@@ -1,6 +1,6 @@
 # Matriz única de homologação remota P3
 
-Estado em 26/11/2026 — rodada125. Critérios originais em `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`; runtime de homologação relatado em `06949b7beeba4d1d2211ad755722e541b3b74e52`. Cenários e esperados originais preservados.
+Estado em 26/11/2026 — rodada126. Critérios originais em `5c8376cb7e91fdb9c7008b9771c09eafba9c30a4`; runtime de homologação relatado em `06949b7beeba4d1d2211ad755722e541b3b74e52`. Cenários e esperados originais preservados.
 
 ## Corte vigente
 
@@ -8,7 +8,7 @@ Estado em 26/11/2026 — rodada125. Critérios originais em `5c8376cb7e91fdb9c70
 
 54 H:31 encerrados(30 ENCERRADO+1 ENCERRADO_COM_ERRATA),22 pendentes e1 parcial. 7 E:1 encerrado,4 pendentes,1 parcial e1 condicional não acionado. **28 abertos não condicionais**, sendo cinco do B5 e23 fora. [Saldo integral125](../banco-p3-continuidade-20261125/SALDO_INTEGRAL_125.json).
 
-H31 encerrado7/7 e S1 pequeno aceito nas provas anteriores. B5 e S2–S4 continuam pendentes; H30/H32/H41 não executados, H37 fora deste encaminhamento e teto de dois e-mails esgotado. A sessão administrativa perdida ainda aguarda prova D1 de expiração após20:25; a previsão não é encerramento. P3 integral/P4 pendentes. Revisão documental das provas do executor, sem acesso independente a D1/Google.
+H31 encerrado7/7 e S1 pequeno aceito nas provas anteriores. B5 e S2–S4 continuam pendentes; H30/H32/H41 não executados, H37 fora deste encaminhamento e teto de dois e-mails esgotado. Pendência operacional da sessão administrativa ENCERRADA: expiração real às20:20:03.375 de26/11,evento171 no mesmo instante e expiradas1. [Revisão complementar](../banco-p3-continuidade-20261125/REVISAO_EXPIRACAO_SESSAO_20261126.md). O saldo28 permanece inalterado. P3 integral/P4 pendentes. Revisão documental das provas do executor, sem acesso independente a D1/Google.
 
 ## Critérios funcionais
 

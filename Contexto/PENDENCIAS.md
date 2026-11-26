@@ -1,5 +1,13 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — sessão de ensaio encerrada por expiração natural (26/11/2026)
+
+Rodada126: complemento do PR32 em38b3aa8 conferido; três SHA-256 corretos. Leitura D1 relatada às20:32 confirmou a sessão EQUIPE encerrada às20:20:03.375,com motivo EXPIRACAO. Evento171 ACE.SESSOES.EXPIRAR,SUCESSO,ROTINA_AGENDADA,expiradas1,no mesmo instante. Correlação temporal e de contagem,sem entidade_id direto; compatível com a rotina original.165,854s após o prazo20:17:17.521. Sem login/logout ou escrita manual para forçar o encerramento,conforme executor.
+
+Encerrada somente a pendência operacional dessa sessão. **Saldo permanece28 não condicionais**(23 H+5 E),cinco no B5 e23 fora. O número31 no relatório anexo é anterior à revisão LA. H12 segue parcial,B5/S2–S4 pendentes,FAIL dos drivers e teto2/2 preservados. Nenhuma nova execução de produto,D1/Google,merge/deploy pelo revisor. [Revisão](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_EXPIRACAO_SESSAO_20261126.md) · [Fecho](../docs/auditorias/banco-p3-continuidade-20261125/FECHO_EXPIRACAO_SESSAO_20261126.json).
+
+## Histórico anterior à rodada126
+
 ## Banco — três critérios LA encerrados; H12 parcial; saldo28 (26/11/2026)
 
 Rodada125: revisão do PR34 em `69298a2498d9411f5d529124b1ccb2154519950c`.15 arquivos lidos,13 hashes/tamanhos corretos; ambos JUnit com os mesmos53 casos únicos,zero falha/skip. Gates Windows e Docker aceitos como provas locais; primeira tentativa Docker FAIL preservada e correção CRLF no runner aceita. Nenhuma mudança no executor LA/produto. `base_digest:null` continua limitação explícita.

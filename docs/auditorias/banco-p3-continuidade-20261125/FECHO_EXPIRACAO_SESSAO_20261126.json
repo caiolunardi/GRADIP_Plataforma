@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "data": "2026-11-26",
+  "rodada": "126",
+  "revisor": "ChatGPT",
+  "pendencia": "SESSAO_EQUIPE_DE_ENSAIO_COM_COOKIE_PERDIDO",
+  "status": "ENCERRADA_COM_PROVA_DE_EXPIRACAO_NATURAL",
+  "fonte": {
+    "PR": 32,
+    "commit": "38b3aa894b34598df14d6157f439919bb881f149",
+    "arquivos_conferidos": [
+      {
+        "arquivo": "sessao-equipe-expiracao-sanitizado.json",
+        "bytes": 1619,
+        "sha256": "bbb4251ac0eddd1bb1d0e2c11b897968026f545122e78dda6df69b37c7291978",
+        "confere_com_relatorio_anexo": true
+      },
+      {
+        "arquivo": "REGISTRO_CONTINUIDADE.md",
+        "bytes": 2749,
+        "sha256": "64a671583934ba84741017a88f4b92792073aaa9947963798bca214926dac2fb",
+        "confere_com_relatorio_anexo": true
+      },
+      {
+        "arquivo": "MANIFESTO_PACOTE.json",
+        "bytes": 3827,
+        "sha256": "24280c55445d5d365bac59eccf5389ab852747e5536ce197baa96926e3d546fd",
+        "confere_com_relatorio_anexo": true
+      }
+    ],
+    "copia_exata_sanitizada": "docs/auditorias/banco-p3-continuidade-20261125/SESSAO_EQUIPE_EXPIRACAO_20261126.json",
+    "evidencia_privada_sha256_apenas_referenciada": "25e7e6b126a293654cbbc509e820a88caeac87821f2361370a5303b6a2452de1"
+  },
+  "sessao": {
+    "portal": "EQUIPE",
+    "evento_inicio_seq": 148,
+    "expira_em_utc": "2026-11-26T23:17:17.521Z",
+    "encerrada_em_utc": "2026-11-26T23:20:03.375Z",
+    "encerrada_em_brasilia": "2026-11-26T20:20:03.375-03:00",
+    "motivo": "EXPIRACAO",
+    "aberta": false
+  },
+  "evento": {
+    "seq": 171,
+    "operacao": "ACE.SESSOES.EXPIRAR",
+    "resultado": "SUCESSO",
+    "canal": "ROTINA_AGENDADA",
+    "expiradas": 1,
+    "mesmo_instante_da_sessao": true,
+    "entidade_id_direto_nao_fornecido": true
+  },
+  "correlacao": "Instante exato encerrada_em=ocorrido_em e expiradas=1; nao e vinculo direto por entidade_id. Semantica confere com a rotina original de expiracao.",
+  "leitura_somente_leitura": {
+    "somente_leitura": true,
+    "lida_em_utc": "2026-11-26T23:32:37.931Z",
+    "lida_em_america_sao_paulo": "2026-11-26T20:32:37.931-03:00",
+    "agora_d1_utc": "2026-11-26T23:32:48.874Z",
+    "agora_d1_america_sao_paulo": "2026-11-26T20:32:48.874-03:00",
+    "preflight": {
+      "perfil": "gradip-institucional",
+      "conta_e_uuid_vs_p2": "CONFERE",
+      "preflight_p3": "JA_APLICADA",
+      "wrangler": "4.162.0"
+    }
+  },
+  "atraso_apos_prazo_segundos": 165.854,
+  "sem_login_logout_ou_escrita_manual_para_forcar_encerramento": "RELATADO_PELO_EXECUTOR",
+  "decisao": "Aceita a prova para encerrar a pendencia operacional desta sessao, sem reduzir criterios funcionais novamente.",
+  "saldo_abertos_nao_condicionais": 28,
+  "novos_criterios_H_E_encerrados": 0,
+  "H11_ja_encerrado_antes": true,
+  "H12": "PARCIAL_SEM_NOVA_PROVA_GOOGLE",
+  "B5": "PENDENTE_27_29_NOV",
+  "S2_S3_S4": "PENDENTES",
+  "errata_saldo_anexo": "31 e o corte anterior a revisao LA do PR35; saldo vigente permanece28.",
+  "merge": false,
+  "deploy": false,
+  "operacoes_D1_Google_revisor": 0,
+  "novos_testes_produto": 0,
+  "limite": "Revisao documental de fonte sanitizada publicada pelo executor; sem acesso independente ao D1 ou ao original privado."
+}
