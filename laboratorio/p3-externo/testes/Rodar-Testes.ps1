@@ -22,6 +22,8 @@ cd /lab/laboratorio/p3-externo
 node --version
 node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=/saida/junit.xml testes/*.test.mjs
 '@
+# CRLF do checkout Windows quebrava `set -eu` dentro do /bin/sh (`Illegal option -`).
+$script = ($script -replace "`r`n", "`n") -replace "`r", "`n"
 $ErrorActionPreference = 'Continue'
 docker run --rm --network none --read-only `
   --tmpfs /work:rw,exec,size=1g,mode=1777 --tmpfs /tmp:rw,exec,size=1g,mode=1777 `
@@ -29,7 +31,7 @@ docker run --rm --network none --read-only `
   -e GRADIP_PRODUTO=/work/produto -e GRADIP_PRODUTO_GIT=/produto-git -e WRANGLER_FERRAMENTAS=/opt/gradip-lab `
   -e HOME=/tmp -e CI=1 -e DO_NOT_TRACK=1 -e WRANGLER_SEND_METRICS=false `
   -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' `
-  --entrypoint /bin/sh $Imagem -c $script 2>&1 | ForEach-Object { "$_" } | Out-File -Encoding utf8 (Join-Path $Saida 'testes.log')
+  --entrypoint /bin/sh $Imagem -c "$script" 2>&1 | ForEach-Object { "$_" } | Out-File -Encoding utf8 (Join-Path $Saida 'testes.log')
 $codigo = $LASTEXITCODE
 Get-Content (Join-Path $Saida 'testes.log') | Select-String -Pattern '^(\u2714|\u2716|\u2139)' | ForEach-Object { $_.Line }
 "exit_code=$codigo"
