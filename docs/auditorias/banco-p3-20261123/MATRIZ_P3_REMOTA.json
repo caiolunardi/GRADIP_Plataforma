@@ -1,6 +1,6 @@
 {
   "data": "2026-11-26",
-  "rodada": "123",
+  "rodada": "125",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -16,10 +16,10 @@
     "ensaios_e": 7,
     "lotes": 7,
     "funcionais": {
-      "PENDENTE": 26,
-      "ENCERRADO": 27,
-      "ENCERRADO_COM_ERRATA": 1,
-      "PARCIAL": 0
+      "PENDENTE": 22,
+      "ENCERRADO": 30,
+      "PARCIAL": 1,
+      "ENCERRADO_COM_ERRATA": 1
     },
     "operacionais": {
       "PENDENTE": 4,
@@ -93,7 +93,8 @@
         "H-50"
       ],
       "e": [],
-      "dependencias": "Contas reais de teste dos tipos previstos e dominio externo, quando disponiveis. Ausencia de conta exigida e registrada como pendencia, nunca como aprovado."
+      "dependencias": "Contas reais de teste dos tipos previstos e dominio externo, quando disponiveis. Ausencia de conta exigida e registrada como pendencia, nunca como aprovado.",
+      "nota_rodada125": "H23/H24 encerrados por LA sintetico na API; os demais cenarios de Workspace/Gmail continuam pendentes."
     },
     {
       "id": "L4",
@@ -109,7 +110,7 @@
         "H-47"
       ],
       "e": [],
-      "dependencias": "Recursos ficticios Drive/Docs/planilha e caixas autorizadas. H-31 tem sete tipos; somente pasta ja encerrada. Reutilizar fixture/backup e provar efeitos uma vez por tipo; ampliar H-32 para perdas de conclusao."
+      "dependencias": "H31(sete tipos),H33,H34,H44,H47 encerrados nas rodadas anteriores. H30,H32,H41 permanecem nao executados; respeitar restricoes de alvo/tarefa e teto de dois emails ja esgotado. Nenhum novo ensaio L4 nesta revisao."
     },
     {
       "id": "L5",
@@ -233,9 +234,16 @@
       "cenario": "o responsável revoga a admissão (`ACE.ADMISSAO.REVOGAR`) com a sessão do Gmail aberta",
       "esperado": "SUCESSO; a conta bloqueada e a sessão encerrada (`BLOQUEIO`), na mesma trilha; a operação seguinte do Gmail: NEGADO `CONTA_BLOQUEADA`",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "SUCESSO; a conta bloqueada e a sessão encerrada (`BLOQUEIO`), na mesma trilha; a operação seguinte do Gmail: NEGADO `CONTA_BLOQUEADA`"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-la-homologacao-20261126/resultado-la-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/conferencia-pos-limpeza-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/RELATORIO.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR34_FECHO_LA_20261126.md"
+      ],
+      "falta": "",
+      "metodo_de_prova": "API hospedada: revogacao de admissao consumida e sessao sinteticas; bloqueio/encerramento no mesmo instante da revogacao, trilha e proxima operacao CONTA_BLOQUEADA.",
+      "limites_de_aceite": "Equivalencia sintetica aceita somente para o comportamento de revogacao. Concessao/primeiro login continuam nas provas historicas H04b/H04c; novo login revogado H04f e corrida H48 permanecem pendentes."
     },
     {
       "id": "H-04f",
@@ -365,9 +373,15 @@
       "cenario": "conta bloqueada (`ACE.IDENTIDADE.BLOQUEAR`)",
       "esperado": "sessões encerradas; novo login NEGADO `CONTA_BLOQUEADA`, com evento",
       "lote": "L2",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "sessões encerradas; novo login NEGADO `CONTA_BLOQUEADA`, com evento"
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-la-homologacao-20261126/resultado-la-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/conferencia-pos-limpeza-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/RELATORIO.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR34_FECHO_LA_20261126.md"
+      ],
+      "falta": "Prova de novo login Google real apos bloqueio, com evento e correlacao da identidade real ensaiada ao seu bloqueio. A conta sintetica do LA nao tem credencial Google real; nao basta fazer login em outra conta sem demonstrar essa correlacao. Nao repetir LA.",
+      "metodo_de_prova": "LA sintetico: bloqueio pela API, duas sessoes encerradas e cookie antigo recusado; sem novo login Google real."
     },
     {
       "id": "H-13",
@@ -446,18 +460,32 @@
       "cenario": "escopo: conta de setor abre a ficha de pessoa sem vínculo na unidade",
       "esperado": "NEGADO `FORA_DO_ESCOPO`",
       "lote": "L3",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "NEGADO `FORA_DO_ESCOPO`"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-la-homologacao-20261126/resultado-la-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/conferencia-pos-limpeza-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/RELATORIO.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR34_FECHO_LA_20261126.md"
+      ],
+      "falta": "",
+      "metodo_de_prova": "API hospedada: conta de setor e sessao sinteticas proprias; leitura dentro da unidade e FORA_DO_ESCOPO fora; eventos conferidos pelo executor no D1 remoto.",
+      "limites_de_aceite": "Equivalencia sintetica aceita para a guarda de escopo; nao comprova login Workspace nem H49."
     },
     {
       "id": "H-24",
       "cenario": "**DP-02**: conta de setor com atribuição `ins.ADMINISTRADOR` dada por engano tenta `INS.HABILITACAO.SALVAR`",
       "esperado": "NEGADO `CONTA_DE_SETOR`, com evento; nada muda; a leitura no escopo continua",
       "lote": "L3",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "NEGADO `CONTA_DE_SETOR`, com evento; nada muda; a leitura no escopo continua"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-la-homologacao-20261126/resultado-la-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/conferencia-pos-limpeza-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/RELATORIO.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR34_FECHO_LA_20261126.md"
+      ],
+      "falta": "",
+      "metodo_de_prova": "API hospedada: conta de setor sintetica com ins.ADMINISTRADOR; CONTA_DE_SETOR, sem alvo/alteracao de negocio, leitura no escopo preservada e evento.",
+      "limites_de_aceite": "Equivalencia sintetica aceita para DP02 na API; nao comprova admissao/primeiro login da terceira conta Gmail (H49)."
     },
     {
       "id": "H-25",
@@ -1669,5 +1697,127 @@
     "abertos_nao_condicionais": 31,
     "recorte_B5_aberto": 5,
     "fora_do_recorte_abertos": 26
-  }
+  },
+  "fecho_LA_rodada125": {
+    "schema": 1,
+    "data": "2026-11-26",
+    "rodada": "125",
+    "revisor": "ChatGPT",
+    "PR34": {
+      "sha": "69298a2498d9411f5d529124b1ccb2154519950c",
+      "base_pr33": "55c9deec094d7aa20981cd99b324e7b49a68de3d",
+      "metodo": "REVISAO_DOCUMENTAL_DAS_PROVAS_PUBLICADAS",
+      "arquivos_lidos": 15,
+      "hashes_bytes_conferidos": 13,
+      "validacao": "docs/auditorias/banco-p3-continuidade-20261125/VALIDACAO_PACOTE_PR34_20261126.json"
+    },
+    "gate": {
+      "windows_nativo": "53/53_LOCAL_EXIT0",
+      "docker_tentativa1": "FAIL_PRESERVADO",
+      "docker_tentativa2": "53/53_LOCAL_EXIT0",
+      "runner_correcao": "89b0c7d3f0076147b69c913ca59cdee4fcc597d5",
+      "base_digest": null,
+      "limitacao_base_digest_preservada": true,
+      "reexecucao_pelo_revisor": false
+    },
+    "aceites": {
+      "H-23": {
+        "status": "ENCERRADO",
+        "metodo": "API hospedada: conta de setor e sessao sinteticas proprias; leitura dentro da unidade e FORA_DO_ESCOPO fora; eventos conferidos pelo executor no D1 remoto.",
+        "limite": "Equivalencia sintetica aceita para a guarda de escopo; nao comprova login Workspace nem H49.",
+        "equivalencia_sintetica_aceita_explicitamente": true
+      },
+      "H-24": {
+        "status": "ENCERRADO",
+        "metodo": "API hospedada: conta de setor sintetica com ins.ADMINISTRADOR; CONTA_DE_SETOR, sem alvo/alteracao de negocio, leitura no escopo preservada e evento.",
+        "limite": "Equivalencia sintetica aceita para DP02 na API; nao comprova admissao/primeiro login da terceira conta Gmail (H49).",
+        "equivalencia_sintetica_aceita_explicitamente": true
+      },
+      "H-04e": {
+        "status": "ENCERRADO",
+        "metodo": "API hospedada: revogacao de admissao consumida e sessao sinteticas; bloqueio/encerramento no mesmo instante da revogacao, trilha e proxima operacao CONTA_BLOQUEADA.",
+        "limite": "Equivalencia sintetica aceita somente para o comportamento de revogacao. Concessao/primeiro login continuam nas provas historicas H04b/H04c; novo login revogado H04f e corrida H48 permanecem pendentes.",
+        "equivalencia_sintetica_aceita_explicitamente": true
+      }
+    },
+    "H12": {
+      "status": "PARCIAL",
+      "sessoes_encerradas_bloqueio": 2,
+      "cookie_antigo": "403_CONTA_BLOQUEADA",
+      "novo_login_google_real": false,
+      "logins_bloqueados_no_LA": 0,
+      "pendencia": "Prova de novo login Google real apos bloqueio, com evento e correlacao da identidade real ensaiada ao seu bloqueio. A conta sintetica do LA nao tem credencial Google real; nao basta fazer login em outra conta sem demonstrar essa correlacao. Nao repetir LA."
+    },
+    "LA": {
+      "execucoes": 1,
+      "operacoes_HTTP": 10,
+      "retorno_driver": "CONFERIDA_FAIL_EXIT2_PRESERVADO",
+      "motivos_fail": [
+        "H-12:PARCIAL"
+      ],
+      "erro_original": null,
+      "erro_limpeza": null,
+      "limpeza": "CONFIRMADA",
+      "fixture_presentes_corretos": 24,
+      "identidades_perfis_sessoes_admissoes_recursos_ativos_pos_limpeza": 0,
+      "delete": false,
+      "preservacao_digest_igual_backup_antes_depois_pos_limpeza": true,
+      "catalogo": "5/5",
+      "migrations": 14,
+      "violacoes_fk": 0
+    },
+    "errata_nao_bloqueante": {
+      "campo": "MANIFESTO_PACOTE.destino.base e README base pretendida",
+      "registrado": "main",
+      "base_efetiva_pr34": "audit/chatgpt-p3-la-20261126",
+      "sha_base_efetivo": "55c9deec094d7aa20981cd99b324e7b49a68de3d"
+    },
+    "saldo": {
+      "H_total": 54,
+      "H_encerrados": 31,
+      "H_pendentes": 22,
+      "H_parciais": 1,
+      "H_abertos": 23,
+      "E_total": 7,
+      "E_encerrados": 1,
+      "E_pendentes": 4,
+      "E_parciais": 1,
+      "E_abertos": 5,
+      "E_condicional_nao_acionado": 1,
+      "abertos_nao_condicionais": 28,
+      "recorte_B5_aberto": 5,
+      "fora_do_recorte_abertos": 23
+    },
+    "restricoes_preservadas": {
+      "emails": "2/2_ESGOTADO",
+      "H30_H32_H41": "NAO_EXECUTADOS; NAO_ALARGAR_ALVO_NEM_INSERIR_TAREFA_DIRIGIDA",
+      "H37": "FORA_DESTE_ENCAMINHAMENTO",
+      "B5": "PENDENTE_JANELA27_29_NOV",
+      "S2_S3_S4": "PENDENTES",
+      "sessao_administrativa": "EXPIRACAO_NATURAL_AINDA_SEM_PROVA; CONFERENCIA_PREVISTA20H25_NAO_E_ENCERRAMENTO"
+    },
+    "operacoes_D1_Google_revisor": 0,
+    "novos_testes_produto_revisor": 0,
+    "merge": false,
+    "deploy": false,
+    "aceite_P3_integral": "PENDENTE",
+    "proveniencia": "Provas sanitizadas relatadas pelo executor; revisor conferiu arquivos, hashes, JUnit, coerencia, patch/ancestralidade e alcance. Nao inspecionou independentemente D1, Google ou os ambientes Windows/Docker do executor."
+  },
+  "saldo_integral_125": {
+    "H_total": 54,
+    "H_encerrados": 31,
+    "H_pendentes": 22,
+    "H_parciais": 1,
+    "H_abertos": 23,
+    "E_total": 7,
+    "E_encerrados": 1,
+    "E_pendentes": 4,
+    "E_parciais": 1,
+    "E_abertos": 5,
+    "E_condicional_nao_acionado": 1,
+    "abertos_nao_condicionais": 28,
+    "recorte_B5_aberto": 5,
+    "fora_do_recorte_abertos": 23
+  },
+  "saldo_vigente_ref": "docs/auditorias/banco-p3-continuidade-20261125/SALDO_INTEGRAL_125.json"
 }

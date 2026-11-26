@@ -1,0 +1,3 @@
+# Rodada125 — LA revisto; H23/H24/H04e encerrados
+
+26/11/2026. PR34 em69298a2:15 arquivos lidos,13 hashes/tamanhos corretos; gates Windows/Docker53/53 aceitos como locais,correção CRLF do runner aceita. H23/H24/H04e encerrados com equivalência sintética explícita na API/D1; H12 parcial. Retorno LA FAIL/exit2 preservado; limpeza e preservação externa confirmadas. Saldo28 não condicionais; B5/S2–S4 e prova de expiração da sessão pendentes. Sem D1/Google/novo teste de produto/merge/deploy pelo revisor. [Parecer](../../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR34_FECHO_LA_20261126.md).

@@ -1,5 +1,17 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — três critérios LA encerrados; H12 parcial; saldo28 (26/11/2026)
+
+Rodada125: revisão do PR34 em `69298a2498d9411f5d529124b1ccb2154519950c`.15 arquivos lidos,13 hashes/tamanhos corretos; ambos JUnit com os mesmos53 casos únicos,zero falha/skip. Gates Windows e Docker aceitos como provas locais; primeira tentativa Docker FAIL preservada e correção CRLF no runner aceita. Nenhuma mudança no executor LA/produto. `base_digest:null` continua limitação explícita.
+
+Encerrados H23/H24/H04e no alcance da API/D1 com fixture sintética, equivalência expressamente aceita. H12 PARCIAL: bloqueio,duas sessões encerradas,cookie antigo negado; falta novo login Google real correlacionado à identidade e ao seu bloqueio. Não repetir LA nem usar login de outra conta como se fosse da conta sintética. H04f/H48/H49 continuam pendentes. Retorno LA CONFERIDA/FAIL/exit2 preservado; uma execução,dezenas de registros fictícios auditados,limpeza CONFIRMADA,zero recursos/perfis/sessões ativos da fixture,preservação externa igual em quatro retratos,catalogo5/5,14 migrations,FK0.
+
+Saldo vigente:31 H encerrados,22 H pendentes e1 H parcial;1 E encerrado,4 E pendentes,1 E parcial,E6 condicional. **28 itens não condicionais abertos**,cinco no B5 e23 fora. B5 segue na janela27–29/11; S2–S4/P3 integral/P4 pendentes. Sessão administrativa perdida ainda aguarda prova de expiração após20:25; não presumir encerramento. H30/H32/H41 não executados,H37 fora,teto2/2 e-mails mantido.
+
+Errata documental não bloqueante: manifesto/README do PR34 citam main; base efetiva é PR33 em55c9dee,confirmada pela API. Originais preservados; correção registrada na revisão. Nenhuma operação D1/Google,nova execução de produto,merge/deploy pelo revisor. [Parecer](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR34_FECHO_LA_20261126.md) · [Saldo](../docs/auditorias/banco-p3-continuidade-20261125/SALDO_INTEGRAL_125.json).
+
+## Histórico anterior à rodada125
+
 ## Banco — LA agrupado preparado; saldo remoto preservado (26/11/2026)
 
 Rodada124: executor LA para H12/H23/H24/H04e, integrado aos gates atuais do PR25. Suíte completa dos executores passou **53/53 no Linux nativo** (40 anteriores +13 novos), com API/SQL originais e fixtures fictícias. Docker e Windows desta versão seguem no encaminhamento do Grokbot. Produto preservado, sem operação D1/Google, e-mail, deploy ou merge nesta preparação.
