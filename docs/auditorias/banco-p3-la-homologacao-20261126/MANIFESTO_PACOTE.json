@@ -1,0 +1,92 @@
+{
+  "destino": {
+    "repositorio": "caiolunardi/GRADIP_Plataforma",
+    "ramo": "audit/p3-la-evidencias-20261126",
+    "pasta": "docs/auditorias/banco-p3-la-homologacao-20261126/",
+    "base": "main",
+    "merge": false
+  },
+  "revisoes": {
+    "preparacao_pr33": "55c9deec094d7aa20981cd99b324e7b49a68de3d",
+    "correcao_laboratorio": "89b0c7d3f0076147b69c913ca59cdee4fcc597d5",
+    "base_documental_pr31": "7ead9e74c96450ca6c0c723cad62886845f9c7e2",
+    "gates_pr25": "fd1a872df0932017103ec79a2cb865e209d473aa",
+    "produto_referencia": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+    "runtime_homologacao": "06949b7beeba4d1d2211ad755722e541b3b74e52"
+  },
+  "resultado_resumo": {
+    "gate_nativo": "53/53 PASS local exit 0",
+    "gate_docker_tentativa1": "FAIL preservada",
+    "gate_docker_tentativa2": "53/53 PASS local exit 0",
+    "la_host": "CONFERIDA/FAIL exit 2; H-12 PARCIAL; H-23/H-24/H-04e PROPOSTA_DE_FECHO; limpeza CONFIRMADA",
+    "saldo": 31,
+    "p3_integral_ou_p4": false
+  },
+  "arquivos": [
+    {
+      "arquivo": "README.md",
+      "bytes": 1164,
+      "sha256": "99be8d475687552803b5c1d36544b563a216db63b3ca70cb8e7f229a857304cb"
+    },
+    {
+      "arquivo": "RELATORIO.md",
+      "bytes": 13217,
+      "sha256": "96562876baac5b8b7c20b99c73c1ce009841a8b3676ecc8fb94c07310f869a79"
+    },
+    {
+      "arquivo": "conferencia-pos-limpeza-sanitizado.json",
+      "bytes": 1291,
+      "sha256": "94a9f5ba768f0702377230af20384ddf5a052c3177281810f1400a50bfce221a"
+    },
+    {
+      "arquivo": "gate-docker-tentativa1-testes-sanitizado.log",
+      "bytes": 35,
+      "sha256": "69afd624a613f35d3293322bd7beb20354699ad33bc83e0dc658f285398b5597"
+    },
+    {
+      "arquivo": "gate-docker-tentativa2-junit-sanitizado.xml",
+      "bytes": 11233,
+      "sha256": "f62f01e618e62edeee03223af17e447cf9231fa8fa4ff8610bc09a0d1673d343"
+    },
+    {
+      "arquivo": "gate-docker-tentativa2-testes-sanitizado.log",
+      "bytes": 6341,
+      "sha256": "400fb9dee4953e3234d95f1cc879dad8fda623a524032a0f76d6fec795a3754c"
+    },
+    {
+      "arquivo": "gate-docker.json",
+      "bytes": 2335,
+      "sha256": "f503e61488373b6a10327047072936d15fe11b43300d1d909a2dc5bde390cfbb"
+    },
+    {
+      "arquivo": "gate-nativo-junit-sanitizado.xml",
+      "bytes": 8940,
+      "sha256": "237b76754c53ffbd20ec21ad4052bb5a9199a177e28d9aa3a122c4e0683999c3"
+    },
+    {
+      "arquivo": "gate-nativo-testes-utf8-sanitizado.log",
+      "bytes": 6224,
+      "sha256": "e35093c80040323f2dd437d837779e72b3a9db8938bdd739fd0e51682610a5eb"
+    },
+    {
+      "arquivo": "gate-nativo.json",
+      "bytes": 1208,
+      "sha256": "7e67d7943bfae8be3fc6a283e35cf1c276b38930ab7c286005b8017b8c2243eb"
+    },
+    {
+      "arquivo": "inventario-contas-sanitizado.md",
+      "bytes": 4743,
+      "sha256": "dee95be4e6b4e107791c59380614cbec29d1fa5386b2332d08498d0849171d3f"
+    },
+    {
+      "arquivo": "plano-medicoes-sanitizado.md",
+      "bytes": 3650,
+      "sha256": "1b368e857baefc7450c2ad7b2d1796e5779b5c2e2da3071665f2c801412509ff"
+    },
+    {
+      "arquivo": "resultado-la-sanitizado.json",
+      "bytes": 3588,
+      "sha256": "72246e82397a08d9893337ae06389999da5bc79f3d31f1f0707d46bf74413800"
+    }
+  ]
+}
