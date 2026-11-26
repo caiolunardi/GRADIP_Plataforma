@@ -519,3 +519,8 @@ Relatório pós-t26u do executor revisto:fechos H33/H34/H44/H47; H31 parcial5/7.
 ## Registro operacional — rodada123 (26/11/2026)
 
 PR32 revisado em `ae2a82ef8c1df9f64d94ef4ca9ae749895625544`:H31 encerrado7/7 por prova composta,sem repetir pasta histórica; S1 aceito somente em páginas pequenas2/8/8.11 hashes/tamanhos e3 blobs históricos conferidos. t3 resolvida sem efeitos. Expiração da sessão administrativa ainda aguarda prova; previsão não é encerramento. Preservados FAIL do driver,limites de dois envios e restrições H30/H32/H41. Saldo31 não condicionais abertos; B5/S2–S4 pendentes. Sem nova decisão de arquitetura,autorização de merge/deploy ou operação D1/Google pelo revisor. [Parecer](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR32_FECHO_H31_20261126.md).
+
+
+## Registro operacional — rodada124 (26/11/2026)
+
+Responsável aceitou avançar no preparo independente do B5. LA agrupado para H12/H23/H24/H04e: identidades e sessões sintéticas próprias, sem uso das contas reais, com gates do PR25, backup/jornal/limpeza dirigida. 53/53 testes Linux nativo; gate Docker/Windows e execução remota ainda são etapas do Grokbot. H12 exige complemento real de login e conserva PARCIAL/FAIL no host. Não há fecho novo nem alteração dos critérios; saldo31 preservado. Organizados aliases de contas e medições, sem criar conta/OAuth/gatilho, sem novo e-mail, merge/deploy/restauração ou operação remota do preparador. [Relatório](../docs/auditorias/banco-p3-continuidade-20261125/LA_PREPARO_20261126.md) · [Encaminhamento](../docs/auditorias/banco-p3-continuidade-20261125/MANDATO_LA_GROKBOT_20261126.md).

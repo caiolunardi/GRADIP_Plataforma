@@ -16,9 +16,10 @@ const ARQ = 'laboratorio/p3-externo/lotes/b5.mjs';
 const NUNCA = '9999-12-31T00:00:00.000Z';
 const SHA_FICTICIO = '0'.repeat(64);
 
-// H-45 usa arquivos REAIS: item sem arquivo vira diferença, e o retorno da
-// conferência tem limite de 4000 caracteres (~40 diferenças por página;
-// achado GRA-2-A1). Config fictícia gera IDs fictícios só para o plano.
+// H-45 usa arquivos REAIS: item sem arquivo vira diferença. Achado GRA-2-A1:
+// o retorno da conferência tem limite de 4000 caracteres, e uma página com
+// >= 38 divergências (código mais longo; ~41 com códigos mistos) nunca conclui.
+// Config fictícia gera IDs fictícios só para o plano.
 export function arquivosH45(config) {
   const n = config.limites.b5_itens_no_drive; const l = config.recursos_google.h45_lista;
   if (!l) { if (config.ficticio) return Array.from({ length: n }, (_, i) => `arquivo-ficticio-h45-${String(i + 1).padStart(3, '0')}`); falhar('LISTA_H45_AUSENTE'); }
@@ -166,7 +167,24 @@ export function consultasFecho(p) {
  (SELECT count(*) FROM int_divergencias WHERE entidade_id=${q(p.ids.e3_lixeira)} AND codigo='ARQUIVO_NA_LIXEIRA') e3_lixeira`];
 }
 
-export function avaliarFecho([r], { local, plano: p }) {
+// Com o produto original publicado (GRA-2-A1 aberto), H-45, H-40 e E-3 não
+// recebem PROPOSTA_DE_FECHO no host: o cenário limpo não demonstra o
+// comportamento com páginas de >= 38 divergências, que trava. O defeito fica
+// registrado no caso e o resultado geral não vira PASS por contorno.
+// H-35 e H-36 não dependem do tamanho do retorno.
+export const AFETADOS_GRA_2_A1 = Object.freeze(['H-45', 'H-40', 'E-3']);
+export const LIMITE_GRA_2_A1 = 'GRA-2-A1 aberto no produto original: pagina de conferencia com >= 38 divergencias (codigo mais longo; ~41 com codigos mistos) nunca conclui. Sem fecho por contorno; correcao candidata em PR separado.';
+function comGra2A1(caso, local) {
+  if (local || !AFETADOS_GRA_2_A1.includes(caso.criterio)) return caso;
+  const status = caso.status === 'PROPOSTA_DE_FECHO' ? 'PARCIAL_BLOQUEADO_GRA-2-A1' : caso.status;
+  return { ...caso, status, limitacao: [caso.limitacao, LIMITE_GRA_2_A1].filter(Boolean).join(' ') };
+}
+
+export function avaliarFecho(linhas, opcoes) {
+  return avaliarFechoBase(linhas, opcoes).map((c) => comGra2A1(c, opcoes.local));
+}
+
+function avaliarFechoBase([r], { local, plano: p }) {
   if (!r) falhar('FECHO_B5_SEM_DADOS');
   const nivel = local ? 'LOCAL' : 'HOST_SERVICO_REAL';
   const st = (ok, externo) => local ? (ok ? 'LOCAL_OK' : 'LOCAL_FALHA') : (!ok ? 'DIVERGENTE' : externo ? 'PARCIAL_D1_CONFERIDO_AGUARDA_EVIDENCIA_EXTERNA' : 'PROPOSTA_DE_FECHO');

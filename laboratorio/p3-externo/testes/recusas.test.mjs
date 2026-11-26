@@ -89,7 +89,8 @@ test('adaptador remoto: sem autorização (ou forjada) não roda; leitura sem to
     const ch = chamar.chamadas[0];
     assert.ok(ch.args.includes('--remote') && ch.args.includes('--json') && ch.args.includes('--profile') && ch.args.includes(c.alvo.perfil_wrangler));
     assert.equal(ch.env.CLOUDFLARE_API_TOKEN, undefined); assert.equal(ch.env.CLOUDFLARE_AUTH_PROFILE, c.alvo.perfil_wrangler); assert.equal(ch.env.CLOUDFLARE_ACCOUNT_ID, c.alvo.conta_cloudflare);
-    const w = JSON.parse(readFileSync(join(saidas, 'wrangler.privado.json'), 'utf8'));
+    const w = JSON.parse(readFileSync(d1.arquivo_config, 'utf8'));
+    assert.ok(d1.arquivo_config.startsWith(saidas) && /wrangler-[0-9a-f-]{36}\.privado\.json$/.test(d1.arquivo_config));
     assert.deepEqual([w.env.homologacao.d1_databases[0].database_id, w.env.homologacao.d1_databases[0].database_name, w.account_id], [c.alvo.d1_uuid, c.alvo.d1_nome, c.alvo.conta_cloudflare]);
     await assert.rejects(d1.aplicar('SELECT 1;\n'), recusa('ESCRITA_SEM_AUTORIZACAO_DE_ESCRITA'));
     assert.equal(chamar.chamadas.length, 1, 'escrita recusada sem chamar o wrangler');

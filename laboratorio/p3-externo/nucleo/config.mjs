@@ -10,10 +10,25 @@ const CONTA = /^[0-9a-f]{32}$/;
 const EMAIL = /^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
 const ORIGEM = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
 const ID_GOOGLE = /^[A-Za-z0-9_-]{10,200}$/;
-const LOTES = ['B1', 'B4', 'B5'];
+const LOTES = ['B1', 'B4', 'B5', 'LA'];
 
 // Config imutável em profundidade: o alvo conferido não muda por mutação.
 const congelar = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { for (const v of Object.values(o)) congelar(v); Object.freeze(o); } return o; };
+
+// Exigências por lote (o que cada lote realmente usa). Nunca preencher com
+// IDs inventados: campo ausente aqui é recusa explícita.
+export function exigirConfigDoLote(c, lote) {
+  if (!LOTES.includes(lote)) falhar('LOTE_DESCONHECIDO');
+  if (lote === 'B1' || lote === 'LA') return true;
+  const s = c.apps_script; exigir(s && typeof s.script_id === 'string', 'APPS_SCRIPT_AUSENTE_PARA_O_LOTE');
+  const g = c.recursos_google; exigir(g && typeof g === 'object', 'RECURSOS_GOOGLE_AUSENTES_PARA_O_LOTE');
+  if (lote === 'B4') {
+    for (const k of ['pasta_raiz_teste_id', 'pasta_destino_teste_id', 'arquivo_mover_id', 'temporario_ref', 'modelo_g10_id', 'temporario_sha256', 'temporario_bytes', 'modelo_g10_campos']) exigir(g[k] !== undefined, 'RECURSOS_GOOGLE_AUSENTES_PARA_O_LOTE');
+    exigir(c.caixas_permitidas.length >= 3, 'ALLOWLIST_CURTA_PARA_B4');
+  }
+  if (lote === 'B5') exigir(g.pasta_raiz_teste_id !== undefined, 'RECURSOS_GOOGLE_AUSENTES_PARA_O_LOTE');
+  return true;
+}
 
 export function dentroDeGit(p) {
   for (let d = resolve(p); ; d = dirname(d)) { if (existsSync(join(d, '.git'))) return true; if (dirname(d) === d) return false; }
@@ -54,16 +69,23 @@ export function validarConfig(c) {
   exigir(UUID.test(it.identidade_id ?? '') && UUID.test(it.pessoa_id ?? '') && EMAIL.test(it.email_login ?? ''), 'IDENTIDADE_DE_TESTE_INVALIDA');
   exigir(Array.isArray(c.caixas_permitidas) && c.caixas_permitidas.length >= 1 && c.caixas_permitidas.length <= 5
     && c.caixas_permitidas.every((e) => typeof e === 'string' && EMAIL.test(e)) && new Set(c.caixas_permitidas).size === c.caixas_permitidas.length, 'ALLOWLIST_INVALIDA');
-  const g = c.recursos_google ?? {};
-  for (const k of ['pasta_raiz_teste_id', 'pasta_destino_teste_id', 'arquivo_mover_id', 'temporario_ref', 'modelo_g10_id']) exigir(ID_GOOGLE.test(g[k] ?? ''), 'RECURSO_GOOGLE_INVALIDO');
-  exigir(/^[0-9a-f]{64}$/.test(g.temporario_sha256 ?? '') && Number.isInteger(g.temporario_bytes) && g.temporario_bytes > 0, 'RECURSO_GOOGLE_INVALIDO');
-  // E-3 é opcional: dois arquivos de teste reais (um a mover, um à lixeira).
-  if (g.e3 !== undefined) exigir(ID_GOOGLE.test(g.e3?.fora_id ?? '') && ID_GOOGLE.test(g.e3?.lixeira_id ?? '') && g.e3.fora_id !== g.e3.lixeira_id, 'RECURSO_GOOGLE_INVALIDO');
-  // H-45: lista privada (fora do Git) com os IDs de arquivos REAIS de teste.
-  if (g.h45_lista !== undefined) exigir(caminho(g.h45_lista), 'RECURSO_GOOGLE_INVALIDO');
-  exigir(Array.isArray(g.modelo_g10_campos) && g.modelo_g10_campos.length >= 2 && g.modelo_g10_campos.every((k) => /^[A-Za-z0-9_]{1,60}$/.test(k)), 'CAMPOS_DO_MODELO_INVALIDOS');
-  const s = c.apps_script ?? {};
-  exigir(typeof s.script_id === 'string' && ID_GOOGLE.test(s.script_id) && typeof s.projeto_confirmado_por_prova === 'boolean', 'APPS_SCRIPT_INVALIDO');
+  // Blocos Google e Apps Script: validados se presentes; a exigência por lote
+  // fica em exigirConfigDoLote (B1 não usa Google e não é bloqueado por eles).
+  if (c.recursos_google !== undefined) {
+    const g = c.recursos_google ?? {};
+    exigir(g && typeof g === 'object' && !Array.isArray(g), 'RECURSO_GOOGLE_INVALIDO');
+    for (const k of ['pasta_raiz_teste_id', 'pasta_destino_teste_id', 'arquivo_mover_id', 'temporario_ref', 'modelo_g10_id']) if (g[k] !== undefined) exigir(ID_GOOGLE.test(g[k]), 'RECURSO_GOOGLE_INVALIDO');
+    if (g.temporario_sha256 !== undefined || g.temporario_bytes !== undefined) exigir(/^[0-9a-f]{64}$/.test(g.temporario_sha256 ?? '') && Number.isInteger(g.temporario_bytes) && g.temporario_bytes > 0, 'RECURSO_GOOGLE_INVALIDO');
+    // E-3 é opcional: dois arquivos de teste reais (um a mover, um à lixeira).
+    if (g.e3 !== undefined) exigir(ID_GOOGLE.test(g.e3?.fora_id ?? '') && ID_GOOGLE.test(g.e3?.lixeira_id ?? '') && g.e3.fora_id !== g.e3.lixeira_id, 'RECURSO_GOOGLE_INVALIDO');
+    // H-45: lista privada (fora do Git) com os IDs de arquivos REAIS de teste.
+    if (g.h45_lista !== undefined) exigir(caminho(g.h45_lista), 'RECURSO_GOOGLE_INVALIDO');
+    if (g.modelo_g10_campos !== undefined) exigir(Array.isArray(g.modelo_g10_campos) && g.modelo_g10_campos.length >= 2 && g.modelo_g10_campos.every((k) => /^[A-Za-z0-9_]{1,60}$/.test(k)), 'CAMPOS_DO_MODELO_INVALIDOS');
+  }
+  if (c.apps_script !== undefined) {
+    const s = c.apps_script ?? {};
+    exigir(typeof s.script_id === 'string' && ID_GOOGLE.test(s.script_id) && typeof s.projeto_confirmado_por_prova === 'boolean', 'APPS_SCRIPT_INVALIDO');
+  }
   const l = c.limites ?? {};
   exigir(Number.isInteger(l.envios_max) && l.envios_max >= 1 && l.envios_max <= 10, 'LIMITE_DE_ENVIOS_INVALIDO');
   exigir([l.b1_sessao_minutos, l.b1_h13_minutos, l.intervalo_s, l.espera_max_min].every(Number.isInteger)

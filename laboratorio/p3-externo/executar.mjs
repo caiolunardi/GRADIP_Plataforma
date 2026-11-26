@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Executor dos lotes externos B1, B4 e B5 (laboratório; nunca no produto).
+// Executor dos lotes externos B1, B4, B5 e LA (laboratório; nunca no produto).
 // Padrão: PLANO (sem D1, sem HTTP, sem Google). Escrita só com --executar,
 // config real fora do Git, prova privada conferida, preflight e catálogo.
-//   node executar.mjs --config <config.json> --lote B1|B4|B5 [--executar]
+//   node executar.mjs --config <config.json> --lote B1|B4|B5|LA [--executar]
 //        [--confirmar PASSO]... [--apenas-conferir]
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { carregarConfig } from './nucleo/config.mjs';
+import { carregarConfig, exigirConfigDoLote } from './nucleo/config.mjs';
 import { autorizar, reconferirAlvo, conferirCatalogo } from './nucleo/guardas.mjs';
 import { d1Remoto, somenteLeitura } from './nucleo/d1.mjs';
 import { planoDoLote, rodarLote, codigoDeSaida } from './nucleo/fluxo.mjs';
@@ -15,9 +15,10 @@ import { falhar, motivoDe } from './nucleo/erros.mjs';
 import * as B1 from './lotes/b1.mjs';
 import * as B4 from './lotes/b4.mjs';
 import * as B5 from './lotes/b5.mjs';
+import * as LA from './lotes/la.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
-export const LOTES = { B1, B4, B5 };
+export const LOTES = { B1, B4, B5, LA };
 
 export function lerArgs(argv) {
   const a = { executar: false, confirmar: [], apenasConferir: false };
@@ -65,6 +66,7 @@ export async function principal(argv, { conferirPreflight, chamar, informar = (m
   const a = lerArgs(argv);
   const config = carregarConfig(a.config);
   const lote = LOTES[a.lote];
+  exigirConfigDoLote(config, a.lote);
   if (!a.executar) return planoDoLote(lote, config);
   const pre = conferirPreflight ?? preflightOriginal(config);
   const dir = join(config.saidas, a.lote);

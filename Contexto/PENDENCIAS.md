@@ -1,7 +1,16 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — LA agrupado preparado; saldo remoto preservado (26/11/2026)
 
+Rodada124: executor LA para H12/H23/H24/H04e, integrado aos gates atuais do PR25. Suíte completa dos executores passou **53/53 no Linux nativo** (40 anteriores +13 novos), com API/SQL originais e fixtures fictícias. Docker e Windows desta versão seguem no encaminhamento do Grokbot. Produto preservado, sem operação D1/Google, e-mail, deploy ou merge nesta preparação.
 
+H12 permanece parcial no host até prova de novo login Google real após bloqueio. H23/H24/H04e só poderão virar propostas sintéticas após execução e revisão. O resultado geral do LA no host continuará FAIL/exit2 enquanto H12 estiver parcial; não repetir para fabricar PASS. Carga, backup, marcador de propriedade, privacidade e limpeza dirigida documentados.
+
+Também preparados inventário por aliases de contas e coletas E1/E2/E7/H38/H39, para reduzir trocas e aproveitar B5/login já previstos. Não instalar gatilhos, criar OAuth/contas ou esgotar cotas por este preparo. Saldo continua **31 abertos não condicionais** (26 H +5 E); cinco no B5. H31/S1 pequeno aceitos, B5/S2–S4 pendentes; restrições e teto de dois e-mails mantidos.
+
+[Relatório](../docs/auditorias/banco-p3-continuidade-20261125/LA_PREPARO_20261126.md) · [Mandato ao Grokbot](../docs/auditorias/banco-p3-continuidade-20261125/MANDATO_LA_GROKBOT_20261126.md) · [Contas/medições](../docs/auditorias/banco-p3-continuidade-20261125/CONTAS_E_MEDICOES_20261126.md).
+
+## Histórico anterior à rodada124
 
 ## Banco — H31 encerrado, S1 pequeno aceito e B5 pendente (26/11/2026)
 

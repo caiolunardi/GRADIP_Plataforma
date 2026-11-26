@@ -130,3 +130,28 @@ test('ACHADO GRA-2-A1: página de conferência com 41 diferenças não conclui (
     assert.equal((await c.db.prepare('SELECT estado FROM int_tarefas WHERE id = ?1').bind(t.id).first()).estado, 'EM_EXECUCAO');
   } finally { await L.c.fechar(); }
 });
+
+test('GRA-2-A1 no host: H-45/H-40/E-3 nunca viram PROPOSTA_DE_FECHO com o produto original; H-35/H-36 sim; local intacto', async () => {
+  const B5 = await import('../lotes/b5.mjs');
+  const itens = 101;
+  const p = { itens, e3: true, ids: { base_h45: '00000000-0000-4000-8000-000000000000', t_h36: 'x', liberar_h36: 'y', e3_fora: 'f', e3_lixeira: 'l' } };
+  const ids = Array.from({ length: itens }, (_, i) => `${p.ids.base_h45.slice(0, 24)}${(i + 1).toString(16).padStart(12, '0')}`);
+  const pag = (dia, ciclo, ini, fim, de, ate, inicio_do_ciclo) => ({ estado: 'CONCLUIDA', dia, ids: ids.slice(de, ate), cob: { universo: itens, ciclo, inicio_do_ciclo, fim, desde: ini, ate: fim ? null : ate } });
+  const conferencias = [
+    { ...pag('d1', 1, null, 0, 0, 100, 1) },
+    { ...pag('d2', 1, 100, 1, 100, 101, 0) },
+    { ...pag('d3', 2, null, 0, 0, 100, 1) },
+  ];
+  const r = { conferencias: JSON.stringify(conferencias), h45_ausentes: 0, reconciliacoes_por_dia: JSON.stringify([{ d: 'd1', n: 1 }, { d: 'd2', n: 1 }, { d: 'd3', n: 1 }]), divergencias_repetidas: 0,
+    ancoras_novas: 2, ancoras_duplicadas: 0, ancoras_exportadas: 2, h36_liberada: 1, h36_estado: 'FALHA_DEFINITIVA', h36_erro: 'ANCORA_DIVERGENTE', e3_fora: 1, e3_lixeira: 1 };
+  const host = Object.fromEntries(B5.avaliarFecho([r], { local: false, plano: p }).map((c) => [c.criterio, c]));
+  for (const k of B5.AFETADOS_GRA_2_A1) {
+    assert.notEqual(host[k].status, 'PROPOSTA_DE_FECHO', k);
+    assert.match(host[k].limitacao, /GRA-2-A1/, k);
+  }
+  assert.equal(host['H-45'].status, 'PARCIAL_BLOQUEADO_GRA-2-A1');
+  assert.equal(host['H-40'].status, 'PARCIAL_BLOQUEADO_GRA-2-A1');
+  for (const k of ['H-35', 'H-36']) assert.doesNotMatch(host[k].limitacao ?? '', /GRA-2-A1/, k);
+  const loc = Object.fromEntries(B5.avaliarFecho([r], { local: true, plano: p }).map((c) => [c.criterio, c]));
+  for (const k of ['H-45', 'H-40', 'H-35', 'H-36', 'E-3']) assert.equal(loc[k].status, 'LOCAL_OK', k);
+});
