@@ -1,17 +1,20 @@
 # Pendências — GRADIP Plataforma
 
 
-## Banco — revisão independente e fechos H11/H13/H43 (25/11/2026)
 
-Rodada121: [parecer](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR27_PR28_PR29.md). PR25 `fd1a872` (código `42959f8`) reexecutado pelo ChatGPT:40/40. PR27 `06949b7beeba4d1d2211ad755722e541b3b74e52` aprovado tecnicamente no escopo local:184/184 banco e86/86 frontend; os6 testes novos estão incluídos nos184. Docker do patch e homologação do patch continuam pendentes. O PASS Docker40/40 e a Fase A178/178+17/17 são provas documentadas pelo Grokbot, não novas execuções do revisor.
+## Banco — fecho parcial B4 e continuidade B5 (26/11/2026)
 
-H11 encerrado pela sessão sintética de cinco minutos, negativa HTTP/D1 e cron real EXPIRACAO; global480 inalterado. H13 encerrado por18 sondas/18,1min,3 mudanças espaçadas >=5min e complemento físico D1 agregado:27 execuções/4 linhas na janela de1h do banco inteiro; não atribuir a quarta linha à fixture. H43 encerrado pelo D1 atual com FALHA_TRANSFERENCIA auditada/rotina/divergência, combinado ao Drive histórico. Limpeza B1 confirmada pelo executor e3 perfis administrativos preservados. Não repetir os ensaios encerrados.
+Rodada122:[revisão](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md). Relatório primário pós-t26u lido integralmente e preservado fora do Git; a publicação é uma síntese sem caminhos privados. Prova remota/Google atestada pelo executor, sem nova operação remota do revisor.
 
-Saldo integral:23 H encerrados,30 pendentes e1 parcial=31 H abertos;1 E encerrado,5 pendentes eE6 condicional não acionado. **36 itens não condicionais abertos**. Os10 do consolidado são o recorte B4/B5;26 estão fora dele. P3 integral/P4 pendentes. [Matriz](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md).
+H33/H34/H44/H47 encerrados. H33 começa em ENVIO_INCERTO sintético:409 sem confirmar, caixa conferida,200 confirmado e um envio real H33; teto global B4=2/2. H34 também cobre CCO fora da lista. H47 cópias COPIA intactas, sem provar H41. H31 parcial:5/7 tipos, faltando confronto D1/Google de âncora/conferência do ciclo já ocorrido. H30/H32/H41 não executados, conforme decisões relatadas t31u/t33u. Não autorizar terceiro envio nem inserção dirigida H41 por extensão deste fecho.
 
-Próximo: [encaminhamento](../docs/auditorias/banco-p3-continuidade-20261125/PROXIMO_ENCAMINHAMENTO_GROKBOT.md). Pasta isolada/101 arquivos, configuração privada, B4/B5 e dois e-mails próprios/de teste já autorizados. Dependências humanas são identificação/acesso do Apps Script, allowlist e G7 quando não recuperáveis pelo executor; não pedir autorização novamente. Preparar gate Docker do candidato e pacote de publicação; não executar merge/deploy/restore por este parecer. Produto histórico5c8376c preservado.
+Fixture D1 B4 encerrada com evento156,zero tarefas abertas/canceladas. FAIL/exit2 do driver preservados; aceites por revisão não tornam o lote integralmente PASS. Ler t3 e comprovar encerramento da sessão EQUIPE antes de dar a limpeza geral por concluída; arquivos Drive preservados. Navegador foi operado pelo executor; responsável fez SSO USP.
 
-Ressalvas documentais: corrigir alegação de cópia byte a byte do extrato B1; manter incidente local do resumo histórico e proteção por espelho declarados. Sem operação remota do revisor.
+GRA-2-A1 `06949b7beeba4d1d2211ad755722e541b3b74e52` publicado só em homologação segundo PR27 `68e120eab6dd33dd8c0b98de98ccf89d7db7bb3e`, sem migrations/merge/produção; S0 PASS documentado, S1 formal e S2–S4 pendentes. Original5c8376c continua referência histórica. E7 parcial (CPU2/1ms na rotina5min); faltam diária/login. Errata B1 resolvida pelo hash exato reproduzido (2222 bytes). Código não mudou desde a revisão técnica anterior; sem repetir baterias nesta revisão documental.
+
+Saldo:27 H encerrados,26 pendentes e1 parcial=27 H abertos;1 E encerrado,4 pendentes e1 parcial=5 E abertos;E6 condicional. **32 abertos não condicionais**, seis no recorte B4/B5. P3 integral/P4 pendentes. [Matriz](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md).
+
+Próximo:[coleta residual e B5](../docs/auditorias/banco-p3-continuidade-20261125/PROXIMO_ENCAMINHAMENTO_B5_20261126.md). Preparar o B5 já autorizado na janela indicada27–29/11 e o consumo explícito pelo adaptador (zero gatilhos encontrados). Completar H31/S1 por leitura; não repetir B4/envios. Instabilidade10001 tem causa não comprovada. Nenhuma operação D1/Google,merge ou deploy pelo revisor.
 
 ## Histórico anterior à rodada121
 

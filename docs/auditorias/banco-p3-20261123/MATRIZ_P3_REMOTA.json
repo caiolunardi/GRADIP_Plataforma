@@ -1,6 +1,6 @@
 {
-  "data": "2026-11-25",
-  "rodada": "121",
+  "data": "2026-11-26",
+  "rodada": "122",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -16,15 +16,16 @@
     "ensaios_e": 7,
     "lotes": 7,
     "funcionais": {
-      "PENDENTE": 30,
-      "ENCERRADO": 22,
+      "PENDENTE": 26,
+      "ENCERRADO": 26,
       "PARCIAL": 1,
       "ENCERRADO_COM_ERRATA": 1
     },
     "operacionais": {
-      "PENDENTE": 5,
+      "PENDENTE": 4,
       "ENCERRADO": 1,
-      "CONDICIONAL_NAO_ACIONADO": 1
+      "CONDICIONAL_NAO_ACIONADO": 1,
+      "PARCIAL": 1
     },
     "E6_condicional": true
   },
@@ -489,7 +490,11 @@
       "lote": "L4",
       "status": "PENDENTE",
       "evidencias": [],
-      "falta": "401 `CLIENTE_INCORRETO`, ou NEGADO `CLIENTE_NAO_AUTORIZADO` com evento"
+      "falta": "401 `CLIENTE_INCORRETO`, ou NEGADO `CLIENTE_NAO_AUTORIZADO` com evento",
+      "execucao_rodada_122": {
+        "estado": "NAO_EXECUTADO",
+        "razao": "Fora das restricoes desta rodada; sem segunda conta/projeto autorizado para este cenario."
+      }
     },
     {
       "id": "H-31",
@@ -499,9 +504,30 @@
       "status": "PARCIAL",
       "evidencias": [
         "docs/auditorias/banco-p3-20261123/CICLO_PASTA_RESPONSAVEL_OK.json",
-        "docs/auditorias/banco-p3-20261123/PASTA_VISUAL_RESPONSAVEL_OK.json"
+        "docs/auditorias/banco-p3-20261123/PASTA_VISUAL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md"
       ],
-      "falta": "DRIVE.PASTA.CRIAR encerrado. Restam os seis tipos da fila; envio direto por bilhete nao substitui DRIVE.ARQUIVO.ENVIAR da fila."
+      "falta": "Cinco dos sete tipos aceitos: pasta historica e quatro tipos B4. Confrontar os retornos D1 de AUD.ANCORA.EXPORTAR e DRIVE.CONFERENCIA.EXECUTAR do ciclo ja executado com os efeitos Google. Dreno inferido e tres linhas G7 nao substituem essa ligacao. Preferir leitura das provas existentes, sem repetir o ciclo.",
+      "alcance_subtipos": {
+        "status": "PARCIAL",
+        "tipos_exigidos": 7,
+        "subtipos_aceitos": 5,
+        "aceitos_B4": [
+          "DRIVE.ARQUIVO.ENVIAR",
+          "DRIVE.ARQUIVO.MOVER",
+          "DOCS.DOCUMENTO.GERAR",
+          "GMAIL.MENSAGEM.ENVIAR"
+        ],
+        "aceito_historico": [
+          "DRIVE.PASTA.CRIAR"
+        ],
+        "confronto_formal_pendente": [
+          "AUD.ANCORA.EXPORTAR",
+          "DRIVE.CONFERENCIA.EXECUTAR"
+        ],
+        "acao": "Ler retornos das tarefas do ciclo anterior e ligar aos efeitos Google; nao repetir envios para isso."
+      }
     },
     {
       "id": "H-32",
@@ -510,25 +536,63 @@
       "lote": "L4",
       "status": "PENDENTE",
       "evidencias": [],
-      "falta": "a tentativa vencida fecha como `RESERVA_VENCIDA`; a nova acha o efeito pelo id da tarefa: um objeto só no Drive e uma linha só na planilha; o e-mail fica `ENVIO_INCERTO` e não sai de novo"
+      "falta": "a tentativa vencida fecha como `RESERVA_VENCIDA`; a nova acha o efeito pelo id da tarefa: um objeto só no Drive e uma linha só na planilha; o e-mail fica `ENVIO_INCERTO` e não sai de novo",
+      "execucao_rodada_122": {
+        "estado": "NAO_EXECUTADO",
+        "razao": "Teto de dois envios esgotado; exigiria outro envio real e retomada pelo gatilho."
+      }
     },
     {
       "id": "H-33",
       "cenario": "**INT-R05**: a equipe confere a caixa de teste e decide (`INT.TAREFA.REPROCESSAR` com `confirmar_reenvio: true`)",
       "esperado": "só então um segundo envio, para o destino de teste; sem a confirmação, `REENVIO_NAO_CONFIRMADO`",
       "lote": "L4",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "só então um segundo envio, para o destino de teste; sem a confirmação, `REENVIO_NAO_CONFIRMADO`"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md"
+      ],
+      "falta": "",
+      "alcance": {
+        "status": "ENCERRADO",
+        "recusa_sem_confirmacao": {
+          "http": 409,
+          "motivo": "REENVIO_NAO_CONFIRMADO",
+          "evento_seq": 149
+        },
+        "caixa_conferida_antes_de_confirmar": true,
+        "confirmacao": {
+          "http": 200,
+          "resultado": "SUCESSO",
+          "evento_seq": 151
+        },
+        "mensagens_H33_reais_recebidas": 1,
+        "envios_totais_B4": 2,
+        "alcance": "Decisao e guarda de reenvio com ENVIO_INCERTO sintetico. O primeiro envio da mensagem H33 nao existiu; o segundo envio total do B4 foi o unico envio real de H33. Nao comprova o cenario de conclusao perdida H32."
+      }
     },
     {
       "id": "H-34",
       "cenario": "destino fora de `DESTINOS_PERMITIDOS`",
       "esperado": "a tarefa falha sem envio (`DESTINO_NAO_PERMITIDO`)",
       "lote": "L4",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "a tarefa falha sem envio (`DESTINO_NAO_PERMITIDO`)"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md"
+      ],
+      "falta": "",
+      "alcance": {
+        "status": "ENCERRADO",
+        "motivo": "DESTINO_NAO_PERMITIDO",
+        "mensagem_id_nulo": true,
+        "envios": 0,
+        "sentinela": {
+          "dominio": ".invalid",
+          "papel": "CCO"
+        },
+        "fonte_papel_sentinela": "b4.mjs da revisao 42959f8, plano de m_h34"
+      }
     },
     {
       "id": "H-35",
@@ -593,7 +657,11 @@
       "lote": "L4",
       "status": "PENDENTE",
       "evidencias": [],
-      "falta": "a cópia fica com `gradipEstado = COPIA` e a tarefa não conclui; a repetição completa a mesma cópia, sem marcadores `{{campo}}`, marca PRONTO e só então conclui; uma cópia só na pasta"
+      "falta": "a cópia fica com `gradipEstado = COPIA` e a tarefa não conclui; a repetição completa a mesma cópia, sem marcadores `{{campo}}`, marca PRONTO e só então conclui; uma cópia só na pasta",
+      "execucao_rodada_122": {
+        "estado": "NAO_EXECUTADO",
+        "razao": "Adiado por decisao relatada t33u; insercao dirigida de tarefa no D1 nao autorizada."
+      }
     },
     {
       "id": "H-42",
@@ -644,9 +712,21 @@
       "cenario": "**P3-B-04**: mensagem de teste com PARA, CC e CCO (os três em `DESTINOS_PERMITIDOS`)",
       "esperado": "na caixa de PARA, o CC visível e o CCO ausente dos cabeçalhos; na caixa do CCO, a mensagem; CCO fora da lista: `DESTINO_NAO_PERMITIDO` sem envio",
       "lote": "L4",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "na caixa de PARA, o CC visível e o CCO ausente dos cabeçalhos; na caixa do CCO, a mensagem; CCO fora da lista: `DESTINO_NAO_PERMITIDO` sem envio"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md"
+      ],
+      "falta": "",
+      "alcance": {
+        "status": "ENCERRADO",
+        "PARA_CC_visiveis_na_copia_PARA": true,
+        "CCO_ausente_na_copia_PARA": true,
+        "entrega_na_caixa_CCO": true,
+        "mesmo_Message_ID_atestado": true,
+        "recusa_CCO_fora_da_lista": "Reutilizada de H34; o sentinela e CCO no plano original.",
+        "incidente": "Copia CCO encontrada na lixeira; entrega demonstrada, causa da exclusao nao comprovada."
+      }
     },
     {
       "id": "H-45",
@@ -679,9 +759,30 @@
       "cenario": "**P3-B-01, mandato 11**: tarefa `DOCS.DOCUMENTO.GERAR` com o modelo G-10 e `campos` sem um dos marcadores do modelo (e outra com `campos` vazio)",
       "esperado": "FALHA_DEFINITIVA `CAMPOS_AUSENTES` com os nomes que faltam; uma cópia só, com `gradipEstado = COPIA` e o texto do modelo intacto (nenhuma troca); nenhuma marca PRONTO; o `getText()` real lê os marcadores como o simulador",
       "lote": "L4",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "FALHA_DEFINITIVA `CAMPOS_AUSENTES` com os nomes que faltam; uma cópia só, com `gradipEstado = COPIA` e o texto do modelo intacto (nenhuma troca); nenhuma marca PRONTO; o `getText()` real lê os marcadores como o simulador"
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md"
+      ],
+      "falta": "",
+      "alcance": {
+        "status": "ENCERRADO",
+        "casos": [
+          "campo DATA ausente",
+          "campos vazios"
+        ],
+        "resultado": "FALHA_DEFINITIVA",
+        "motivo": "CAMPOS_AUSENTES",
+        "Google_estado": "COPIA",
+        "marcadores_intactos": [
+          "NOME",
+          "CURSO",
+          "DATA"
+        ],
+        "PRONTO": false,
+        "metodo_Google": "Funcao temporaria de leitura no proprio projeto do adaptador; remocao relatada.",
+        "limite": "Nao comprova interrupcao e retomada da copia exigidas em H41."
+      }
     },
     {
       "id": "H-48",
@@ -860,9 +961,12 @@
       "medicao": "`wrangler tail` na rotina de 5 min e na diária; conferência do RS256 no login",
       "decide": "Free ou Paid (DP-16)",
       "lote": "L7",
-      "status": "PENDENTE",
-      "evidencias": [],
-      "falta": "`wrangler tail` na rotina de 5 min e na diária; conferência do RS256 no login"
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md",
+        "https://github.com/caiolunardi/GRADIP_Plataforma/blob/c84ce22f3f1ca39d63f3b3bacd500c7eefa46bfc/docs/auditorias/banco-p3-continuidade-20261125/grokbot/E7_TAIL_ROTINA_5MIN_20261125.json"
+      ],
+      "falta": "Rotina de cinco minutos medida no tail: CPU 2 e 1 ms. Faltam rotina diaria e verificacao RS256 no login; manter DP16 pendente."
     }
   ],
   "pre_requisitos_confirmados": [
@@ -1047,6 +1151,22 @@
       "novo_login_google": false,
       "config_global_alterada": false,
       "limpeza": "CONFIRMADA_PELO_EXECUTOR"
+    },
+    {
+      "lote": "L4",
+      "casos": [
+        "H-31",
+        "H-33",
+        "H-34",
+        "H-44",
+        "H-47"
+      ],
+      "estado": "B4_ENCERRADO_OPERACIONALMENTE_QUATRO_CRITERIOS_ENCERRADOS_H31_PARCIAL",
+      "fecho": "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
+      "resultado_driver": "FAIL_PRESERVADO",
+      "novo_envio_autorizado": false,
+      "limpeza_fixture_D1": "CONFIRMADA_PELO_EXECUTOR",
+      "sessao_teste": "ENCERRAMENTO_A_CONFERIR"
     }
   ],
   "fecho_prazo": {
@@ -1189,5 +1309,206 @@
     "abertos_nao_condicionais": 36,
     "recorte_B4_B5": 10,
     "fora_do_recorte_B4_B5": 26
+  },
+  "produto_runtime_homologacao": "06949b7beeba4d1d2211ad755722e541b3b74e52",
+  "fecho_B4_rodada122": {
+    "schema": 1,
+    "data": "2026-11-26",
+    "rodada": "122",
+    "revisor": "ChatGPT",
+    "metodo": "REVISAO_DO_RELATORIO_PRIMARIO_DO_EXECUTOR_E_CONFRONTO_COM_CODIGO_E_CRITERIOS",
+    "fonte_protegida": {
+      "nome": "relatorio-final-pos-t26u-20261126.md",
+      "sha256": "cea70b2d955744eb6bf9a1f28858aa3ba676dfd44b49e743035d1f8d0c760b73",
+      "bytes": 25480,
+      "publicada_integralmente": false,
+      "motivo": "Contem referencias operacionais privadas; esta publicacao e uma sintese independente."
+    },
+    "limite_da_revisao": "Artefatos privados citados no relatorio nao foram relidos pelo revisor; aceites baseiam-se nas provas atestadas pelo executor, no relato detalhado e no confronto com o codigo. Nenhuma nova operacao remota foi executada pelo revisor.",
+    "produto_original_criterios": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+    "worker_homologacao_codigo_relatado": "06949b7beeba4d1d2211ad755722e541b3b74e52",
+    "laboratorio_revisao": "42959f8263307f89a5d973751ea2d0dbfda233b1",
+    "fechos": {
+      "H-33": {
+        "status": "ENCERRADO",
+        "recusa_sem_confirmacao": {
+          "http": 409,
+          "motivo": "REENVIO_NAO_CONFIRMADO",
+          "evento_seq": 149
+        },
+        "caixa_conferida_antes_de_confirmar": true,
+        "confirmacao": {
+          "http": 200,
+          "resultado": "SUCESSO",
+          "evento_seq": 151
+        },
+        "mensagens_H33_reais_recebidas": 1,
+        "envios_totais_B4": 2,
+        "alcance": "Decisao e guarda de reenvio com ENVIO_INCERTO sintetico. O primeiro envio da mensagem H33 nao existiu; o segundo envio total do B4 foi o unico envio real de H33. Nao comprova o cenario de conclusao perdida H32."
+      },
+      "H-34": {
+        "status": "ENCERRADO",
+        "motivo": "DESTINO_NAO_PERMITIDO",
+        "mensagem_id_nulo": true,
+        "envios": 0,
+        "sentinela": {
+          "dominio": ".invalid",
+          "papel": "CCO"
+        },
+        "fonte_papel_sentinela": "b4.mjs da revisao 42959f8, plano de m_h34"
+      },
+      "H-44": {
+        "status": "ENCERRADO",
+        "PARA_CC_visiveis_na_copia_PARA": true,
+        "CCO_ausente_na_copia_PARA": true,
+        "entrega_na_caixa_CCO": true,
+        "mesmo_Message_ID_atestado": true,
+        "recusa_CCO_fora_da_lista": "Reutilizada de H34; o sentinela e CCO no plano original.",
+        "incidente": "Copia CCO encontrada na lixeira; entrega demonstrada, causa da exclusao nao comprovada."
+      },
+      "H-47": {
+        "status": "ENCERRADO",
+        "casos": [
+          "campo DATA ausente",
+          "campos vazios"
+        ],
+        "resultado": "FALHA_DEFINITIVA",
+        "motivo": "CAMPOS_AUSENTES",
+        "Google_estado": "COPIA",
+        "marcadores_intactos": [
+          "NOME",
+          "CURSO",
+          "DATA"
+        ],
+        "PRONTO": false,
+        "metodo_Google": "Funcao temporaria de leitura no proprio projeto do adaptador; remocao relatada.",
+        "limite": "Nao comprova interrupcao e retomada da copia exigidas em H41."
+      }
+    },
+    "H31": {
+      "status": "PARCIAL",
+      "tipos_exigidos": 7,
+      "subtipos_aceitos": 5,
+      "aceitos_B4": [
+        "DRIVE.ARQUIVO.ENVIAR",
+        "DRIVE.ARQUIVO.MOVER",
+        "DOCS.DOCUMENTO.GERAR",
+        "GMAIL.MENSAGEM.ENVIAR"
+      ],
+      "aceito_historico": [
+        "DRIVE.PASTA.CRIAR"
+      ],
+      "confronto_formal_pendente": [
+        "AUD.ANCORA.EXPORTAR",
+        "DRIVE.CONFERENCIA.EXECUTAR"
+      ],
+      "acao": "Ler retornos das tarefas do ciclo anterior e ligar aos efeitos Google; nao repetir envios para isso."
+    },
+    "nao_executados": {
+      "H-30": "Fora das restricoes desta rodada; sem segunda conta/projeto autorizado para este cenario.",
+      "H-32": "Teto de dois envios esgotado; exigiria outro envio real e retomada pelo gatilho.",
+      "H-41": "Adiado por decisao relatada t33u; insercao dirigida de tarefa no D1 nao autorizada."
+    },
+    "driver_B4": {
+      "resultado_preservado": "FAIL",
+      "exit_code_final": 2,
+      "motivos": "Parciais de evidencia externa e roteiros nao executados.",
+      "veredito_desta_revisao": "QUATRO_CRITERIOS_ENCERRADOS_H31_PARCIAL_B4_ENCERRADO_OPERACIONALMENTE"
+    },
+    "limpeza": {
+      "fixture_D1": "CONFIRMADA_PELO_EXECUTOR",
+      "evento_seq": 156,
+      "tarefas_da_fixture_abertas": 0,
+      "canceladas": 0,
+      "estados_preservados": 8,
+      "Drive": "Artefatos de ensaio preservados; nao foram apagados por esta limpeza.",
+      "sessao_administrativa": "ENCERRAMENTO_NAO_COMPROVADO_NO_RELATORIO",
+      "tentativa_t3": "CONTEUDO_NAO_RELIDO"
+    },
+    "GRA_2_A1": {
+      "publicacao_homologacao": "DOCUMENTADA_NO_PR27",
+      "fonte_publicacao_commit": "68e120eab6dd33dd8c0b98de98ccf89d7db7bb3e",
+      "S0": "PASS_DOCUMENTADO",
+      "S1": "EFEITO_DO_CICLO_RELATADO_CONFRONTO_FORMAL_PENDENTE",
+      "S2": "NAO_EXECUTADO",
+      "S3": "NAO_EXECUTADO",
+      "S4": "NAO_EXECUTADO",
+      "S5": "COBERTO_LOCAL_DOCKER_CONFORME_PLANO",
+      "S6": "NAO_APLICAVEL_NO_INSTANTE_DO_DEPLOY_SEM_FIXTURE_GRA",
+      "homologacao_funcional_integral": "PENDENTE",
+      "hash_remoto": "Nao foi lido diretamente; vinculo por origem conferida do artefato, versao e tag conforme relatorio do executor."
+    },
+    "E7": {
+      "status": "PARCIAL",
+      "data_medicao": "2026-11-25",
+      "produto_medido": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+      "cron_5min_CPU_ms": [
+        2,
+        1
+      ],
+      "faltam": [
+        "rotina diaria",
+        "verificacao RS256 no login",
+        "confrontar a revisao efetiva antes da decisao operacional final"
+      ],
+      "fonte_commit": "c84ce22f3f1ca39d63f3b3bacd500c7eefa46bfc"
+    },
+    "B1_errata": {
+      "original_publicado_ref": "cf4196d4a2a60e146b485b7118d88d9bad68daf4",
+      "bytes": 2222,
+      "sha256": "4ee9c801eed7c2ba664a3d3bf0e94cf042d48bd8c271a6fcdd1f8adb8b6b0729",
+      "hash_reproduzido_pelo_revisor": true
+    },
+    "saldo": {
+      "H_total": 54,
+      "H_encerrados": 27,
+      "H_pendentes": 26,
+      "H_parciais": 1,
+      "H_abertos": 27,
+      "E_total": 7,
+      "E_encerrados": 1,
+      "E_pendentes": 4,
+      "E_parciais": 1,
+      "E_condicional_nao_acionado": 1,
+      "E_abertos": 5,
+      "abertos_nao_condicionais": 32,
+      "recorte_B4_B5_aberto": 6,
+      "fora_do_recorte_abertos": 26
+    },
+    "novos_testes_revisor": 0,
+    "operacoes_D1_Google_revisor": 0,
+    "alteracao_produto": false,
+    "merge": false,
+    "deploy_revisor": false,
+    "aceite_P3_integral": "PENDENTE"
+  },
+  "saldo_integral_122": {
+    "H_total": 54,
+    "H_encerrados": 27,
+    "H_pendentes": 26,
+    "H_parciais": 1,
+    "H_abertos": 27,
+    "E_total": 7,
+    "E_encerrados": 1,
+    "E_pendentes": 4,
+    "E_parciais": 1,
+    "E_condicional_nao_acionado": 1,
+    "E_abertos": 5,
+    "abertos_nao_condicionais": 32,
+    "recorte_B4_B5_aberto": 6,
+    "fora_do_recorte_abertos": 26
+  },
+  "publicacao_GRA_2_A1_122": {
+    "publicacao_homologacao": "DOCUMENTADA_NO_PR27",
+    "fonte_publicacao_commit": "68e120eab6dd33dd8c0b98de98ccf89d7db7bb3e",
+    "S0": "PASS_DOCUMENTADO",
+    "S1": "EFEITO_DO_CICLO_RELATADO_CONFRONTO_FORMAL_PENDENTE",
+    "S2": "NAO_EXECUTADO",
+    "S3": "NAO_EXECUTADO",
+    "S4": "NAO_EXECUTADO",
+    "S5": "COBERTO_LOCAL_DOCKER_CONFORME_PLANO",
+    "S6": "NAO_APLICAVEL_NO_INSTANTE_DO_DEPLOY_SEM_FIXTURE_GRA",
+    "homologacao_funcional_integral": "PENDENTE",
+    "hash_remoto": "Nao foi lido diretamente; vinculo por origem conferida do artefato, versao e tag conforme relatorio do executor."
   }
 }
