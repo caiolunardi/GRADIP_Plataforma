@@ -1,6 +1,6 @@
 {
   "data": "2026-11-26",
-  "rodada": "122",
+  "rodada": "123",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -17,9 +17,9 @@
     "lotes": 7,
     "funcionais": {
       "PENDENTE": 26,
-      "ENCERRADO": 26,
-      "PARCIAL": 1,
-      "ENCERRADO_COM_ERRATA": 1
+      "ENCERRADO": 27,
+      "ENCERRADO_COM_ERRATA": 1,
+      "PARCIAL": 0
     },
     "operacionais": {
       "PENDENTE": 4,
@@ -501,32 +501,63 @@
       "cenario": "uma tarefa de teste de cada tipo de `int_tipos_tarefa`: `DRIVE.PASTA.CRIAR`, `DRIVE.ARQUIVO.ENVIAR`, `DRIVE.ARQUIVO.MOVER`, `DOCS.DOCUMENTO.GERAR`, `GMAIL.MENSAGEM.ENVIAR`, `AUD.ANCORA.EXPORTAR` e `DRIVE.CONFERENCIA.EXECUTAR`",
       "esperado": "SUCESSO; o efeito no Drive, no Gmail ou na planilha; o retorno no módulo dono",
       "lote": "L4",
-      "status": "PARCIAL",
+      "status": "ENCERRADO",
       "evidencias": [
         "docs/auditorias/banco-p3-20261123/CICLO_PASTA_RESPONSAVEL_OK.json",
         "docs/auditorias/banco-p3-20261123/PASTA_VISUAL_RESPONSAVEL_OK.json",
         "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
-        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md"
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_H31_S1_20261126.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR32_FECHO_H31_20261126.md",
+        "https://github.com/caiolunardi/GRADIP_Plataforma/blob/ae2a82ef8c1df9f64d94ef4ca9ae749895625544/docs/auditorias/banco-p3-b4-homologacao-20261126/PROPOSTA_FECHO_H31.md",
+        "https://github.com/caiolunardi/GRADIP_Plataforma/blob/ae2a82ef8c1df9f64d94ef4ca9ae749895625544/docs/auditorias/banco-p3-b4-homologacao-20261126/g7-correspondencia-sanitizado.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_PASTA_RESPONSAVEL_OK.json"
       ],
-      "falta": "Cinco dos sete tipos aceitos: pasta historica e quatro tipos B4. Confrontar os retornos D1 de AUD.ANCORA.EXPORTAR e DRIVE.CONFERENCIA.EXECUTAR do ciclo ja executado com os efeitos Google. Dreno inferido e tres linhas G7 nao substituem essa ligacao. Preferir leitura das provas existentes, sem repetir o ciclo.",
+      "falta": "",
       "alcance_subtipos": {
-        "status": "PARCIAL",
+        "status": "ENCERRADO",
+        "tipos_cobertos": 7,
         "tipos_exigidos": 7,
-        "subtipos_aceitos": 5,
-        "aceitos_B4": [
+        "prova_historica_reutilizada": {
+          "tipo": "DRIVE.PASTA.CRIAR",
+          "data": "2026-11-23",
+          "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+          "fonte": "8852fc168508f47f4226e422be309c645aab0ddb",
+          "tres_git_blobs_conferem": true,
+          "execucao_nova": false
+        },
+        "provas_B4": [
           "DRIVE.ARQUIVO.ENVIAR",
           "DRIVE.ARQUIVO.MOVER",
           "DOCS.DOCUMENTO.GERAR",
           "GMAIL.MENSAGEM.ENVIAR"
         ],
-        "aceito_historico": [
-          "DRIVE.PASTA.CRIAR"
-        ],
-        "confronto_formal_pendente": [
-          "AUD.ANCORA.EXPORTAR",
-          "DRIVE.CONFERENCIA.EXECUTAR"
-        ],
-        "acao": "Ler retornos das tarefas do ciclo anterior e ligar aos efeitos Google; nao repetir envios para isso."
+        "complemento": {
+          "AUD.ANCORA.EXPORTAR": {
+            "tarefas_concluidas": 3,
+            "seq_G7": [
+              39,
+              109,
+              123
+            ],
+            "hashes_conferem_com_D1": true,
+            "linhas_G7": 3,
+            "metodo": "CSV somente leitura relatado pelo executor"
+          },
+          "DRIVE.CONFERENCIA.EXECUTAR": {
+            "tarefas_concluidas": 3,
+            "itens_por_pagina": [
+              2,
+              8,
+              8
+            ],
+            "diferencas_retornadas": 0,
+            "resultado_json": "RETORNO_INTEIRO_SEM_RESUMIDO"
+          }
+        },
+        "limite": "Sete tipos cobertos por provas em datas/revisoes declaradas; nao sao sete novas execucoes do candidato GRA-2-A1.",
+        "confronto_formal_pendente": [],
+        "acao": "Nao repetir os sete tipos; preservar proveniencia historica."
       }
     },
     {
@@ -1510,5 +1541,133 @@
     "S6": "NAO_APLICAVEL_NO_INSTANTE_DO_DEPLOY_SEM_FIXTURE_GRA",
     "homologacao_funcional_integral": "PENDENTE",
     "hash_remoto": "Nao foi lido diretamente; vinculo por origem conferida do artefato, versao e tag conforme relatorio do executor."
+  },
+  "fecho_H31_S1_rodada123": {
+    "schema": 1,
+    "data": "2026-11-26",
+    "rodada": "123",
+    "revisor": "ChatGPT",
+    "PR32": {
+      "sha": "ae2a82ef8c1df9f64d94ef4ca9ae749895625544",
+      "modo": "REVISAO_DOCUMENTAL_DAS_PROVAS_PUBLICADAS",
+      "arquivos_lidos": 12,
+      "hashes_e_tamanhos_conferidos": 11,
+      "validacao": "docs/auditorias/banco-p3-continuidade-20261125/VALIDACAO_PACOTE_PR32_20261126.json"
+    },
+    "H31": {
+      "status": "ENCERRADO",
+      "tipos_cobertos": 7,
+      "tipos_exigidos": 7,
+      "prova_historica_reutilizada": {
+        "tipo": "DRIVE.PASTA.CRIAR",
+        "data": "2026-11-23",
+        "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+        "fonte": "8852fc168508f47f4226e422be309c645aab0ddb",
+        "tres_git_blobs_conferem": true,
+        "execucao_nova": false
+      },
+      "provas_B4": [
+        "DRIVE.ARQUIVO.ENVIAR",
+        "DRIVE.ARQUIVO.MOVER",
+        "DOCS.DOCUMENTO.GERAR",
+        "GMAIL.MENSAGEM.ENVIAR"
+      ],
+      "complemento": {
+        "AUD.ANCORA.EXPORTAR": {
+          "tarefas_concluidas": 3,
+          "seq_G7": [
+            39,
+            109,
+            123
+          ],
+          "hashes_conferem_com_D1": true,
+          "linhas_G7": 3,
+          "metodo": "CSV somente leitura relatado pelo executor"
+        },
+        "DRIVE.CONFERENCIA.EXECUTAR": {
+          "tarefas_concluidas": 3,
+          "itens_por_pagina": [
+            2,
+            8,
+            8
+          ],
+          "diferencas_retornadas": 0,
+          "resultado_json": "RETORNO_INTEIRO_SEM_RESUMIDO"
+        }
+      },
+      "limite": "Sete tipos cobertos por provas em datas/revisoes declaradas; nao sao sete novas execucoes do candidato GRA-2-A1."
+    },
+    "S1": {
+      "status": "APROVADO_NO_ALCANCE_DE_PAGINAS_PEQUENAS",
+      "itens_por_pagina": [
+        2,
+        8,
+        8
+      ],
+      "todas_sem_diferencas": true,
+      "nao_cobre": [
+        "retorno acima de 4000",
+        "dezenas de divergencias",
+        "paginacao com mais de 100 itens",
+        "S2",
+        "S3",
+        "S4"
+      ]
+    },
+    "t3": {
+      "coleta": "RESOLVIDA",
+      "estado": "AGUARDANDO_PASSO_EXTERNO",
+      "pendente": "DECISAO_EQUIPE_H33",
+      "efeitos_D1_Google_envio_limpeza": 0,
+      "modo": "Reconstruido das etapas do jornal; nao inferido do tamanho do arquivo."
+    },
+    "B4": {
+      "retorno_driver": "FAIL_PRESERVADO",
+      "envios": "2/2_ESGOTADO",
+      "H30_H32_H41": "NAO_EXECUTADOS",
+      "fixture_D1": "ENCERRADA",
+      "limpeza_sessoes": "PENDENTE_DE_PROVA_DE_EXPIRACAO",
+      "horario_previsto_sessao": "2026-11-26T20:17:00-03:00",
+      "conferencia_prevista_pelo_executor": "2026-11-26T20:25:00-03:00",
+      "previsao_nao_e_prova": true
+    },
+    "saldo": {
+      "H_total": 54,
+      "H_encerrados": 28,
+      "H_pendentes": 26,
+      "H_parciais": 0,
+      "H_abertos": 26,
+      "E_total": 7,
+      "E_encerrados": 1,
+      "E_pendentes": 4,
+      "E_parciais": 1,
+      "E_abertos": 5,
+      "E_condicional_nao_acionado": 1,
+      "abertos_nao_condicionais": 31,
+      "recorte_B5_aberto": 5,
+      "fora_do_recorte_abertos": 26
+    },
+    "operacoes_D1_Google_revisor": 0,
+    "novos_testes_produto": 0,
+    "merge": false,
+    "deploy": false,
+    "aceite_P3_integral": "PENDENTE",
+    "proveniencia": "Provas reais relatadas e sanitizadas pelo executor; revisor conferiu coerencia, arquivos e hashes publicados. Nao acessou independentemente D1/G7/Drive/caixas."
+  },
+  "saldo_integral_123": {
+    "H_total": 54,
+    "H_encerrados": 28,
+    "H_pendentes": 26,
+    "H_parciais": 0,
+    "H_abertos": 26,
+    "E_total": 7,
+    "E_encerrados": 1,
+    "E_pendentes": 4,
+    "E_parciais": 1,
+    "E_abertos": 5,
+    "E_condicional_nao_acionado": 1,
+    "abertos_nao_condicionais": 31,
+    "recorte_B5_aberto": 5,
+    "fora_do_recorte_abertos": 26
   }
 }

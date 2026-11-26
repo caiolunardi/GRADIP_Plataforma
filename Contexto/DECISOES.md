@@ -515,3 +515,7 @@ Revisão independente PR25/27/28/29: H11/H13/H43 encerrados com métodos e limit
 ## Registro operacional — rodada122 (26/11/2026)
 
 Relatório pós-t26u do executor revisto:fechos H33/H34/H44/H47; H31 parcial5/7. Preservadas decisões relatadas t31u/t33u:sem terceiro envio,sem alargamento do alvo para H30,sem inserção dirigida de tarefa H41; H30/H32/H41 não executados. B4 encerrado operacionalmente no D1 com FAIL do driver preservado. Sessão de ensaio e leitura t3 ainda a conferir; limpeza D1 não apaga Drive nem encerra login. GRA publicado em homologação por autorização t26u relatada; não há autorização nova de deploy/merge/restore neste parecer. Saldo integral32 abertos. Fonte original privada não publicada; síntese em [revisão](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md). Nenhuma operação D1/Google pelo revisor.
+
+## Registro operacional — rodada123 (26/11/2026)
+
+PR32 revisado em `ae2a82ef8c1df9f64d94ef4ca9ae749895625544`:H31 encerrado7/7 por prova composta,sem repetir pasta histórica; S1 aceito somente em páginas pequenas2/8/8.11 hashes/tamanhos e3 blobs históricos conferidos. t3 resolvida sem efeitos. Expiração da sessão administrativa ainda aguarda prova; previsão não é encerramento. Preservados FAIL do driver,limites de dois envios e restrições H30/H32/H41. Saldo31 não condicionais abertos; B5/S2–S4 pendentes. Sem nova decisão de arquitetura,autorização de merge/deploy ou operação D1/Google pelo revisor. [Parecer](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR32_FECHO_H31_20261126.md).

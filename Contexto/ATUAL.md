@@ -2,19 +2,16 @@
 
 
 
-## Banco — fecho parcial B4 e continuidade B5 (26/11/2026)
 
-Rodada122:[revisão](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md). Relatório primário pós-t26u lido integralmente e preservado fora do Git; a publicação é uma síntese sem caminhos privados. Prova remota/Google atestada pelo executor, sem nova operação remota do revisor.
+## Banco — H31 encerrado, S1 pequeno aceito e B5 pendente (26/11/2026)
 
-H33/H34/H44/H47 encerrados. H33 começa em ENVIO_INCERTO sintético:409 sem confirmar, caixa conferida,200 confirmado e um envio real H33; teto global B4=2/2. H34 também cobre CCO fora da lista. H47 cópias COPIA intactas, sem provar H41. H31 parcial:5/7 tipos, faltando confronto D1/Google de âncora/conferência do ciclo já ocorrido. H30/H32/H41 não executados, conforme decisões relatadas t31u/t33u. Não autorizar terceiro envio nem inserção dirigida H41 por extensão deste fecho.
+Rodada123:[revisão PR32](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR32_FECHO_H31_20261126.md). Pacote `ae2a82ef8c1df9f64d94ef4ca9ae749895625544` lido:12 arquivos,11 hashes/tamanhos corretos; três blobs da pasta histórica conferidos. H31 ENCERRADO em7/7:cinco subtipos já aceitos mais três âncoras D1/G7(seq39/109/123) e três conferências pequenas. A pasta é prova de23/11 em5c8376c,não execução nova do candidato.
 
-Fixture D1 B4 encerrada com evento156,zero tarefas abertas/canceladas. FAIL/exit2 do driver preservados; aceites por revisão não tornam o lote integralmente PASS. Ler t3 e comprovar encerramento da sessão EQUIPE antes de dar a limpeza geral por concluída; arquivos Drive preservados. Navegador foi operado pelo executor; responsável fez SSO USP.
+S1 aprovado apenas para páginas2/8/8,sem diferenças,retorno inteiro sem resumido. S2–S4 e homologação funcional integral GRA permanecem pendentes. t3 resolvida:aguardava decisão H33,sem efeitos. A sessão administrativa ainda não tem prova de encerramento; o executor informou conferência para20:25. Não presumir expiração pela hora prevista. FAIL automático e teto2/2 preservados; H30/H32/H41 não executados.
 
-GRA-2-A1 `06949b7beeba4d1d2211ad755722e541b3b74e52` publicado só em homologação segundo PR27 `68e120eab6dd33dd8c0b98de98ccf89d7db7bb3e`, sem migrations/merge/produção; S0 PASS documentado, S1 formal e S2–S4 pendentes. Original5c8376c continua referência histórica. E7 parcial (CPU2/1ms na rotina5min); faltam diária/login. Errata B1 resolvida pelo hash exato reproduzido (2222 bytes). Código não mudou desde a revisão técnica anterior; sem repetir baterias nesta revisão documental.
+Saldo:28 H encerrados(inclui errata),26 H pendentes e0 parciais;1 E encerrado,4 pendentes e1 parcial;E6 condicional. **31 itens não condicionais abertos**, cinco no B5 e26 fora. P3 integral/P4 pendentes. [Matriz](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md).
 
-Saldo:27 H encerrados,26 pendentes e1 parcial=27 H abertos;1 E encerrado,4 pendentes e1 parcial=5 E abertos;E6 condicional. **32 abertos não condicionais**, seis no recorte B4/B5. P3 integral/P4 pendentes. [Matriz](../docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.md).
-
-Próximo:[coleta residual e B5](../docs/auditorias/banco-p3-continuidade-20261125/PROXIMO_ENCAMINHAMENTO_B5_20261126.md). Preparar o B5 já autorizado na janela indicada27–29/11 e o consumo explícito pelo adaptador (zero gatilhos encontrados). Completar H31/S1 por leitura; não repetir B4/envios. Instabilidade10001 tem causa não comprovada. Nenhuma operação D1/Google,merge ou deploy pelo revisor.
+Próximo:[B5](../docs/auditorias/banco-p3-continuidade-20261125/PROXIMO_ENCAMINHAMENTO_B5_20261126.md),janela indicada27–29/11,sem repetir H31/S1/t3 ou novos e-mails. Anexar confirmação real da sessão quando obtida. Nenhuma operação D1/Google,novo teste de produto,merge ou deploy pelo revisor. Os aceites são revisão documental de prova do executor,não inspeção independente dos serviços.
 
 ## Histórico anterior à rodada121
 

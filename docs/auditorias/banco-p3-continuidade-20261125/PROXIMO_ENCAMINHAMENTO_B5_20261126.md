@@ -4,20 +4,18 @@ Data:26/11/2026. Finalidade:homologação defensiva do próprio GRADIP. Mantidos
 
 ## 1. Concluir coleta e sessão do B4, sem repetir o lote
 
-- Ler o conteúdo exato do resultado e das etapas da tentativa t3. Anexar um resumo sanitizado com modo, horários, etapa, resultado e efeitos efetivos. Não inferir seu status pelo tamanho do arquivo. Não executar novamente o B4.
+- t3 já foi conferida no PR32: aguardava decisão H33, sem efeitos. Preservar o resumo publicado; não repetir a leitura ou o B4 sem nova divergência.
 - Encerrar pelo fluxo normal a sessão EQUIPE de ensaio aberta pelo executor e confirmar no D1 que ela está encerrada. Se já expirou, registrar a expiração real. A data prevista sozinha não basta. Ação dirigida à sessão identificada no plano; preservar a admissão e os três perfis administrativos. Não encerrar indiscriminadamente sessões do responsável.
 - Conferir a retirada dos auxiliares temporários e o estado das sessões dos perfis usados. Encerrar somente as sessões de ensaio sob controle do executor, preservando o trabalho do responsável.
 - Manter os dois envios 2/2 como teto esgotado. Não reenviar H33/H44, não repetir H34 por correio e não reabrir H32 com um terceiro envio.
 
-## 2. Consolidar as provas já obtidas
+## 2. Provas publicadas e aceitas
 
-Publicar apenas cópias realmente sanitizadas dos resultados t6, conferência D1, manifesto externo e resumo da evidência Drive. O relatório bruto anexado não deve ser enviado ao Git. Remover caminhos operacionais, IDs, contas, cabeçalhos e tokens; os hashes dos originais podem ficar como vínculo de proveniência. Manter os originais privados sem sobrescrever.
+Pacote sanitizado do PR32 `ae2a82ef8c1df9f64d94ef4ca9ae749895625544` revisado:11/11 hashes e tamanhos corretos. Preservar o FAIL do driver, teto2/2 e originais privados. H33/H34/H44/H47 continuam encerrados; H31 foi agora encerrado em7/7 por revisão, com a pasta histórica aceita sem repetição. Não publicar o relatório bruto nem copiar identificadores privados.
 
-Não converter FAIL do driver em PASS. Registrar os quatro aceites por revisão e os três roteiros não executados separadamente. Na descrição de H33, preservar ENVIO_INCERTO sintético: não houve primeiro envio real daquela mensagem. Registrar os gestos no navegador como executados pelo agente; o responsável fez os logins SSO.
+## 3. H31 e S1 concluídos no alcance declarado
 
-## 3. Completar H31 e S1 com leitura
-
-Preferir o ciclo anterior já executado: ler as três tarefas de âncora e as três de conferência, suas tentativas/retornos, estados finais e efeitos no módulo dono. Relacionar as âncoras às linhas/seq/hashes da G7; relacionar a conferência ao retorno completo e às divergências efetivas. Isso pode completar H31 e S1 sem novo ciclo. Não usar só contagem da fila drenada ou linhas G7 como substituto. Propor fecho H31 somente com os sete tipos efetivamente cobertos.
+O vínculo D1/G7 das três âncoras e os três retornos pequenos de conferência já foram apresentados e aceitos. Não repetir esses ciclos para reconstruir provas. S1 cobre somente páginas2/8/8 sem diferenças; S2–S4 continuam pendentes. A sessão administrativa continua esperando a conferência real de expiração, prevista pelo executor para20:25 de26/11. Anexar a leitura quando realizada, sem apresentar previsão como prova.
 
 ## 4. Executar o B5 autorizado
 
@@ -29,10 +27,10 @@ H35: mesma âncora/seq não duplica linha. H36: alterar só a célula da fixture
 
 ## 5. Completar o smoke da correção na ordem combinada
 
-O candidato já foi publicado; não republicar para refazer S0. S1 pode ser reconstruído no item3. S2–S4 continuam pendentes. Respeitar o ciclo limpo B5 antes de movimentar41 ou mais itens para S2; separar o encerramento dessa execução do aceite funcional final da correção. Conferir retorno resumido dentro de4000, divergências integrais sem duplicação, avanço da página e idempotência. Depois restaurar os arquivos e tratar as divergências da fixture conforme o plano, sem restore global do D1.
+O candidato já foi publicado; não republicar para refazer S0. S1 já está aceito no alcance do item3. S2–S4 continuam pendentes. Respeitar o ciclo limpo B5 antes de movimentar41 ou mais itens para S2; separar o encerramento dessa execução do aceite funcional final da correção. Conferir retorno resumido dentro de4000, divergências integrais sem duplicação, avanço da página e idempotência. Depois restaurar os arquivos e tratar as divergências da fixture conforme o plano, sem restore global do D1.
 
 Não remover o bloqueio antigo do driver para obter PASS. Registrar a revisão efetiva do Worker e a limitação do driver fixado no original, com evidências e veredito de revisão separados. H41 continua adiado: não inserir sua tarefa no D1. H30/H32 permanecem não executados sob os limites atuais.
 
 ## 6. Entrega
 
-Entregar resultado por critério, retorno real do driver, complemento H31/S1, smoke GRA, limpeza D1/Drive/sessões discriminada e saldo integral. Atualizar a descrição do PR27 para distinguir o histórico da candidata da publicação real em homologação. Falhas e pendências ficam explícitas; não declarar P3/P4 encerrados. Se faltar acesso indispensável, reunir a entrada mínima e continuar as tarefas independentes.
+Entregar resultado por critério, retorno real do driver, referências dos fechos H31/S1, smoke GRA, limpeza D1/Drive/sessões discriminada e saldo integral. Atualizar a descrição do PR27 para distinguir o histórico da candidata da publicação real em homologação. Falhas e pendências ficam explícitas; não declarar P3/P4 encerrados. Se faltar acesso indispensável, reunir a entrada mínima e continuar as tarefas independentes.
