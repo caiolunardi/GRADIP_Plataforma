@@ -50,8 +50,8 @@
     },
     {
       "arquivo": "REGISTRO_CONTINUIDADE.md",
-      "bytes": 2144,
-      "sha256": "53cdc44c9c81ac545328c686d8c44a4ac5e1e80d7ada79ca723a936ae2d3b117"
+      "bytes": 2749,
+      "sha256": "64a671583934ba84741017a88f4b92792073aaa9947963798bca214926dac2fb"
     },
     {
       "arquivo": "README.md",
@@ -62,6 +62,11 @@
       "arquivo": "PR27-descricao-rascunho.md",
       "bytes": 2163,
       "sha256": "3be28add33c5dff00881768b1700857a1f9842c6a94a70ac7c5a841ea1145ab7"
+    },
+    {
+      "arquivo": "sessao-equipe-expiracao-sanitizado.json",
+      "bytes": 1619,
+      "sha256": "bbb4251ac0eddd1bb1d0e2c11b897968026f545122e78dda6df69b37c7291978"
     }
   ],
   "originais_privados_sha256": {
@@ -73,7 +78,8 @@
     "jornal.json": "1323c8c87463982b7fe68bf0e6b281569b887398c356e48131022b402a593bd2",
     "resumo-t3-sanitizado-20261126.privado.json": "d286254b78ac7c8e4f32554e72be1d7a5487240ff69626b5a2772583e1e5c55b",
     "encerramento-b4-20261126.privado.json": "b823ae4a23dd7c2a798d30576ae2077e5a5f748266dfb96e033e5365faccec26",
-    "g7-leitura-1415-20261126.privado.csv": "e81ce6bfec8e28b23fff03ebaae6526a6cecf86dcc111c922b784bb179cc0335"
+    "g7-leitura-1415-20261126.privado.csv": "e81ce6bfec8e28b23fff03ebaae6526a6cecf86dcc111c922b784bb179cc0335",
+    "d1-sessao-expiracao-20261126.privado.json": "25e7e6b126a293654cbbc509e820a88caeac87821f2361370a5303b6a2452de1"
   },
-  "nota": "Pacote preparado em 26/11/2026. O FAIL do driver permanece FAIL. A proposta H-31 7/7 é de revisão. B5 não faz parte desta publicação."
+  "nota": "Pacote preparado em 26/11/2026. O FAIL do driver permanece FAIL. A proposta H-31 7/7 é de revisão. B5 não faz parte desta publicação. Anexo posterior: conferência somente leitura da expiração natural da sessão EQUIPE 5d8aa1b3-… (motivo EXPIRACAO, evento seq 171)."
 }

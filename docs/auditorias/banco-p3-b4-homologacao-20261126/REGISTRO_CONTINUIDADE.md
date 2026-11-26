@@ -28,7 +28,9 @@ H-30, H-32 e H-41 permanecem `NAO_EXECUTADO_ROTEIRO` (fora das restrições; ter
 
 ## Sessão EQUIPE de ensaio (seq 148, id 5d8aa1b3-…)
 
-O logout pelo fluxo normal não foi possível: o navegador anônimo foi fechado e o cookie `__Host-gradip_sessao` se perdeu. Não foi criado outro login. O banco não foi alterado para forçar o encerramento. A sessão aguarda a expiração natural às 20:17 America/Sao_Paulo (26/11/2026). A conferência no D1, com o motivo real, será acrescida a este pacote depois das 20:25 America/Sao_Paulo.
+O logout pelo fluxo normal não foi possível: o navegador anônimo foi fechado e o cookie `__Host-gradip_sessao` se perdeu. Não foi criado outro login. O banco não foi alterado para forçar o encerramento.
+
+A conferência D1 somente leitura, depois das 20:25 America/Sao_Paulo (lida às 20:32:37; relógio D1 20:32:48), mostrou a sessão já carimbada pela rotina: `encerrada_em` 20:20:03.375 America/Sao_Paulo (2026-11-26T23:20:03.375Z), `motivo_encerramento` = `EXPIRACAO`. A expiração prevista era 20:17:17.521 America/Sao_Paulo. O `ultimo_uso_em` permaneceu 12:24:37.489 America/Sao_Paulo. Evento `ACE.SESSOES.EXPIRAR` seq 171, resultado SUCESSO, canal `ROTINA_AGENDADA`, no mesmo instante (cron `*/5`; cerca de 2 min 46 s após `expira_em`; detalhe `expiradas`: 1). Preflight: perfil `gradip-institucional`, conta e UUID CONFERE contra a prova P2. Ver `sessao-equipe-expiracao-sanitizado.json`. sha256 da evidência privada: `25e7e6b126a293654cbbc509e820a88caeac87821f2361370a5303b6a2452de1`.
 
 ## B5
 

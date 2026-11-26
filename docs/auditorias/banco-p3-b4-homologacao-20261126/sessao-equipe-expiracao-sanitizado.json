@@ -1,0 +1,41 @@
+{
+  "sessao": {
+    "id_prefixo": "5d8aa1b3",
+    "portal": "EQUIPE",
+    "evento_inicio_seq": 148
+  },
+  "leitura": {
+    "somente_leitura": true,
+    "lida_em_utc": "2026-11-26T23:32:37.931Z",
+    "lida_em_america_sao_paulo": "2026-11-26T20:32:37.931-03:00",
+    "agora_d1_utc": "2026-11-26T23:32:48.874Z",
+    "agora_d1_america_sao_paulo": "2026-11-26T20:32:48.874-03:00",
+    "preflight": {
+      "perfil": "gradip-institucional",
+      "conta_e_uuid_vs_p2": "CONFERE",
+      "preflight_p3": "JA_APLICADA",
+      "wrangler": "4.162.0"
+    }
+  },
+  "obtido": {
+    "encerrada_em_utc": "2026-11-26T23:20:03.375Z",
+    "encerrada_em_america_sao_paulo": "2026-11-26T20:20:03.375-03:00",
+    "motivo_encerramento": "EXPIRACAO",
+    "expira_em_utc": "2026-11-26T23:17:17.521Z",
+    "expira_em_america_sao_paulo": "2026-11-26T20:17:17.521-03:00",
+    "ultimo_uso_em_utc": "2026-11-26T15:24:37.489Z",
+    "ultimo_uso_em_america_sao_paulo": "2026-11-26T12:24:37.489-03:00",
+    "aberta": false
+  },
+  "evento_auditoria": {
+    "operacao_codigo": "ACE.SESSOES.EXPIRAR",
+    "seq": 171,
+    "ocorrido_em_utc": "2026-11-26T23:20:03.375Z",
+    "ocorrido_em_america_sao_paulo": "2026-11-26T20:20:03.375-03:00",
+    "resultado": "SUCESSO",
+    "canal": "ROTINA_AGENDADA",
+    "expiradas": 1
+  },
+  "metodo": "Consulta D1 somente leitura depois das 20:25 America/Sao_Paulo, com o preflight original (perfil gradip-institucional; conta e UUID conferidos contra a prova P2). Sem novo login, sem DELETE e sem atualização do banco.",
+  "evidencia_privada_sha256": "25e7e6b126a293654cbbc509e820a88caeac87821f2361370a5303b6a2452de1"
+}
