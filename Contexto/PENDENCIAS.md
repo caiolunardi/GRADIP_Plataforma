@@ -1,5 +1,15 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — coletor aceito, Free confirmado e candidata de correções preparada (27/11/2026)
+
+Rodada130: PR36 d46fea32,18blobs/novearquivos de delta conferidos. LAB-T82-01 encerrado no alcance da simulaçãoWindows: mesmo patch/hash,árvore própria encerrada,alheia4/4 preservada; não é fechoE7. PainelE2 publicado como transcrição:39linhas,15Editor+24doPost,maior128,22s; resumo14/25 preservado como errata,sem nova leitura.
+
+WorkersFree confirmado por relato do responsável. EncaminhamentoDP16:otimizar primeiro e contratarPaid antes da produção na conta institucional,pelo responsável; nada contratado. E7 continua parcial. Mandato único preparado para GPT/Claude:GRA-AUD-01,GRA-COTA-01 e CPU em commits separados,comparativo local honesto,mesmojournal para comparar selos,caches isolados; runtimeB5 preservado. Sem implementação/merge/deploy nesta revisão.
+
+Saldo25(20H+5E),sem novo fechoH/E. Quatro sessões/correlação ainda pendentes; não pedir cookie novamente. Se o material delimitar o universo8,conferir encerramento de todas permite contenção do universo,sem fabricar correlação individual. H01 no próximo login necessário;B5 mesmafixture/28–29,H36retida,H39previsto28/12 às06:15. [Revisão](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR36_T83_T88_20261127.md) · [Mandato](../docs/auditorias/banco-p3-continuidade-20261125/MANDATO_CORRECOES_CPU_CLAUDE_20261127.md).
+
+## Histórico anterior à rodada130
+
 ## Banco — PR36 conferido; saldo25; dois reparos de produto diagnosticados (27/11/2026)
 
 Rodada129:13 blobs e JSONL/hash conferidos;64linhas e estatísticas9/9 corretas,12CPU>10ms,18crons consecutivos. Tabulação anterior resolvida. Extratos reforçam H02/H50/H06; nenhum novo fecho,saldo25(20H+5E). Plano Workers/diária,E2 contadores,H01 cookie e quatro expirações/correlação ainda pendentes. Painel E2 posterior relatado:39 execuções,zero falha,maior128s; extrato ainda a anexar.

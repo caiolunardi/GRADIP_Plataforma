@@ -1,6 +1,6 @@
 {
   "data": "2026-11-27",
-  "rodada": "129",
+  "rodada": "130",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -1001,9 +1001,10 @@
         "docs/auditorias/banco-p3-continuidade-20261125/T49U_RELATO_SANITIZADO_20261127.md",
         "docs/auditorias/banco-p3-continuidade-20261125/FECHO_T49U_20261127.json",
         "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR36_T82U_20261127.md",
-        "https://github.com/caiolunardi/GRADIP_Plataforma/blob/992f1a19c58875b36ada3dbf81a5cfae9c01a51f/docs/auditorias/banco-p3-continuidade-20261125/grokbot-t82u/E2_REGISTROS_EXISTENTES_20261127.json"
+        "https://github.com/caiolunardi/GRADIP_Plataforma/blob/992f1a19c58875b36ada3dbf81a5cfae9c01a51f/docs/auditorias/banco-p3-continuidade-20261125/grokbot-t82u/E2_REGISTROS_EXISTENTES_20261127.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR36_T83_T88_20261127.md"
       ],
-      "falta": "Painel39execuções e maior128s relatados,extrato posterior ainda a anexar. Faltam consumo/contadores e correção GRA-COTA-01: formatos oficiais não são classificados COTA_EXCEDIDA. Sem forçar esgotamento; simulação não é quota remota.",
+      "falta": "Painel publicado como transcrição:39execuções,15Editor+24doPost,maior128,22s;resumo14/25 com errata preservada. Faltam consumo/contadores e correçãoGRA-COTA-01. Sem esgotar quota real.",
       "natureza_evidencia_128": "RELATO_EXECUTOR_REVISADO_DOCUMENTALMENTE; SEM_LEITURA_D1_GOOGLE_PELO_REVISOR"
     },
     {
@@ -1069,9 +1070,10 @@
         "docs/auditorias/banco-p3-continuidade-20261125/FECHO_T49U_20261127.json",
         "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR36_T82U_20261127.md",
         "https://github.com/caiolunardi/GRADIP_Plataforma/blob/992f1a19c58875b36ada3dbf81a5cfae9c01a51f/docs/auditorias/banco-p3-continuidade-20261125/grokbot-t82u/E7_RECONTAGEM_20261127.json",
-        "https://github.com/caiolunardi/GRADIP_Plataforma/blob/992f1a19c58875b36ada3dbf81a5cfae9c01a51f/docs/auditorias/banco-p3-continuidade-20261125/grokbot-t82u/E7_TAIL_LOGIN_20261127.jsonl"
+        "https://github.com/caiolunardi/GRADIP_Plataforma/blob/992f1a19c58875b36ada3dbf81a5cfae9c01a51f/docs/auditorias/banco-p3-continuidade-20261125/grokbot-t82u/E7_TAIL_LOGIN_20261127.jsonl",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR36_T83_T88_20261127.md"
       ],
-      "falta": "Recontagem resolvida:64linhas e estatísticas conferidas,12CPU>10ms,pico24ms. Faltam diária real e plano/limite efetivos; DP16 pendente. CPU agregada do login não isola RS256.",
+      "falta": "PlanoWorkersFree informado pelo responsável; encaminhamento otimizar primeiro/Paid antes da produção definido. Recontagem64 conferida e coletorPID aceito localmente. Faltam diária real e otimização com verificação de CPU posterior; benchmarkNode não prova limite remoto. E7 continuaPARCIAL.",
       "natureza_evidencia_128": "RELATO_EXECUTOR_REVISADO_DOCUMENTALMENTE; SEM_LEITURA_D1_GOOGLE_PELO_REVISOR"
     }
   ],
@@ -2443,5 +2445,109 @@
       "https://developers.google.com/apps-script/guides/services/quotas",
       "https://developers.cloudflare.com/workers/platform/limits/"
     ]
+  },
+  "complemento_t83_t88_130": {
+    "rodada": "130",
+    "data": "2026-11-27",
+    "PR36": "d46fea32c5d6d130fd52ef8609c0f65e0997a883",
+    "PR35_base": "8146f71c5b9d7d3bb03828dfe28e8bf80d436cef",
+    "fonte_anexa": {
+      "arquivo": "relatorio-final-t82u-t83u-20261127.md",
+      "sha256": "25daea6b390d5ad917f5d6661f81f474e8bb3c975dd8ed7aaceb12bccd0d1707",
+      "bytes": 12079,
+      "tipo": "RELATORIO_DO_EXECUTOR_ANEXADO_PELO_RESPONSAVEL"
+    },
+    "verificacao": {
+      "blobs_git_conferidos": 18,
+      "delta_nove_arquivos": [
+        "docs/auditorias/banco-p3-continuidade-20261125/grokbot-t82u/E2_PAINEL_EXECUCOES_20261127.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/grokbot-t82u/PEDIDO_OTIMIZACAO_CPU_E7.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/grokbot-t82u/README.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/grokbot-t82u/WORKER_VERSAO_PLANO_20261127.json",
+        "laboratorio/p3-externo/t49u/VERIFICACAO_LOCAL_T82U.md",
+        "laboratorio/p3-externo/t49u/coleta_e7_tail.ps1",
+        "laboratorio/p3-externo/t49u/simulacao-t83u/fake-wrangler.js",
+        "laboratorio/p3-externo/t49u/simulacao-t83u/resultado-simulacao-20261127.json",
+        "laboratorio/p3-externo/t49u/simulacao-t83u/simular_t83u.ps1"
+      ],
+      "mesmo_patch_candidato": true,
+      "coletor_SHA256_confere": true,
+      "simulacao_windows_relato_estruturado": {
+        "data_brt": "27/11/2026 15:40:44-15:41:16",
+        "maquina": "PC de trabalho (alias), Windows PowerShell 5.1.26100.10068",
+        "coletor_sha256": "5061488d6d7a300d7483aedb9f8b2124f8d21dce81260c9260b9567baeb8ccca",
+        "patch": "COLETA_E7_PID_CANDIDATO.patch (branch do PR35 @8146f71), aplicado sem conflito",
+        "parse_ps51": {
+          "coleta_e7_tail.ps1": 0,
+          "simular_t83u.ps1": 0
+        },
+        "processos_reais_tail_ou_filtro_antes": 0,
+        "arvoreB_processos": 4,
+        "arvoreB_capturada_pelo_filtro_antigo_por_nome": 3,
+        "arvoreA_processos_durante": 4,
+        "coletor_saida": "tail iniciado 15:40:44 ate 15:41 / tail encerrado 15:41:14; linhas= 0 / sha256 de arquivo vazio",
+        "arvoreB_vivos_apos_coletor": 4,
+        "arvoreA_remanescentes": 0,
+        "resultado": "OK",
+        "arvoreB_limpa_pela_simulacao_por_pid": true,
+        "remanescentes_apos_simulacao": 0,
+        "limites": "wrangler substituido por node ocioso (sem rede, sem tail remoto); LOCALAPPDATA ficticio so no processo filho; nao testa reconexao real nem saida espontanea do tail; o filtro antigo NAO foi executado (so listado) para nao arriscar processo alheio"
+      },
+      "painel_natureza": "TRANSCRICAO_DE_LEITURA;SEM_RELEITURA_DIRETA_PELO_REVISOR",
+      "painel_total": 39,
+      "painel_tipos_recalculados": {
+        "Editor": 15,
+        "App da Web": 24
+      },
+      "maior_duracao_s": 128.22,
+      "ressalva_resumo_14_25": "preservada;nao_reler_apenas_para_corrigir_tabulaçao"
+    },
+    "LAB_T82_01": {
+      "status": "ENCERRADO_NO_ESCOPO_DA_SIMULACAO_WINDOWS",
+      "patch": "IDENTICO_AO_CANDIDATO",
+      "evidencia": "Codigo+hash+saida estruturada do executor; sem reexecucao Windows pelo revisor",
+      "limites": "Parada normal por PID; reconexao real/saida espontanea nao cobertas. Nao encerra E7."
+    },
+    "plano_atual": {
+      "valor": "WORKERS_FREE",
+      "natureza": "RELATO_DO_RESPONSAVEL_T84U",
+      "nova_leitura_exigida": false
+    },
+    "DP16": {
+      "status": "ENCAMINHAMENTO_HUMANO_DEFINIDO;ACEITE_TECNICO_E7_PENDENTE",
+      "otimizar_primeiro": true,
+      "Paid_antes_da_producao": "DECISAO_FUTURA_RELATADA; EXECUCAO_PELO_RESPONSAVEL_NA_CONTA_INSTITUCIONAL",
+      "contratado": false,
+      "alteracao_cpu_ms": false,
+      "preco_referencia": "Minimo USD5/mes mais uso aplicavel; consultar termos na contratacao",
+      "fonte_preco": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "consultado_em": "2026-11-27"
+    },
+    "E2": {
+      "status": "PARCIAL",
+      "painel_publicado": "TRANSCRICAO_DE_LEITURA;CAPTURA_PRIVADA_NAO_INSPECIONADA",
+      "linhas": 39,
+      "editor_transcrito": 15,
+      "doPost_transcrito": 24,
+      "resumo_anterior_14_25": "DIVERGENCIA_PRESERVADA;NAO_RELER_PARA_DOCUMENTACAO",
+      "maior_duracao_s": 128.22,
+      "falta": "Consumo/contadores e GRA-COTA-01. Sem esgotamento de quota."
+    },
+    "H02_errata": "Unica negativa PERFIL_SEM_OPERACAO comprovada as12:12:36; primeira tentativa A1 invalida nao chegou a API. Fecho original mantido por prova suficiente.",
+    "estado_sessoes": "4_ORFAS_AINDA_ATIVAS_NO_CORTE;CONFERENCIA_20H_PELO_EXECUTOR",
+    "cookie": "CORRELACAO_INDIVIDUAL_INDISPONIVEL_SEM_VALOR;NAO_COLETAR_NOVAMENTE",
+    "contencao_alternativa_cookie": "Se o material ja existente delimitar o cookie ao universo das8sessoes do ensaio, verificar encerramento de todas e registrar contencao do universo; nao marcar correlacao individual verdadeira sem prova.",
+    "produto": "GRA-AUD-01_E_GRA-COTA-01_CONFIRMADOS;CPU_A_IMPLEMENTAR_EM_BRANCH_SEPARADA",
+    "benchmark_ressalvas": [
+      "CPU do processo Node pode excluir CPU de workerd em outro processo; nao comparar como se fosse limite remoto.",
+      "Comparar hashes de selos sobre o mesmo journal. A correcao de trilha muda legitimamente o journal de novos eventos.",
+      "Cache de catalogo/chave deve isolar configuracao,binding,segredo e rotacao; nunca cachear autorizacao/sessao."
+    ],
+    "saldo_abertos_nao_condicionais": 25,
+    "novos_fechos_H_E": 0,
+    "runtime_B5": "37d47335_PRESERVADO",
+    "operacoes_D1_Google_revisor": 0,
+    "merge_deploy": false,
+    "aceite_P3_integral": "PENDENTE"
   }
 }
