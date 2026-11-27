@@ -54,7 +54,7 @@ Horários em BRT (UTC-3). Neste pacote não há IDs reais, e-mails, hashes, cook
 - A sessão acidental S-EXEC fez **0 operações**: o único evento é o de início, não há navegação e o último uso é igual à criação.
 - A correlação entre o cookie exposto e S-PES-3 (encerrada por SAIDA às 12:39:31.726) vai ser conferida em privado às 20:00. Ainda **não foi publicada**.
 
-## DIAGNÓSTICO para GPT/Claude (sem correção)
+## DIAGNÓSTICO para GPT/Claude (sem correção): GRA-AUD-01, confirmado pelo revisor em t83u
 - **O quê:** na passagem PENDENTE→AUTOMATICA de uma conta Workspace que já existia (login posterior), `ACE.SESSAO.INICIAR` audita só `pessoa_id`. O campo `vinculacao` não aparece em `aud_alteracoes`.
 - **Evidência:** seq200 só tem `pessoa_id`. O valor anterior (AUTOMATICA) só aparece em seq205 (AUTOMATICA→MANUAL).
 - **Código:** runtime 06949b7, `worker/banco/modulos/ace.mjs`. Há `alteracao(... campo: 'pessoa_id' ...)` para esse caso, mas não há uma `alteracao` equivalente para `campo: 'vinculacao'` com a mesma condição. Na conta nova, a inclusão audita os dois campos.
@@ -64,4 +64,36 @@ Horários em BRT (UTC-3). Neste pacote não há IDs reais, e-mails, hashes, cook
 Continua PARCIAL. A recepção foi em 27/11 às 12:07:32.663. Se o cron for mantido, a primeira diária natural depois dos 30 dias será em **28/12/2026 às 06:15 BRT**. O registro não foi alterado e o expurgo não foi antecipado.
 
 ## Helpers
-Os helpers estão em `laboratorio/p3-externo/t49u/`, com verificação local em `VERIFICACAO_LOCAL_T82U.md`.
+Os helpers estão em `laboratorio/p3-externo/t49u/`, com verificação local em `VERIFICACAO_LOCAL_T82U.md`. **Errata t83u:** o `coleta_e7_tail.ps1` usado no t49u encerrava processos por nome. Foi corrigido pelo patch PID e validado em simulação local; ver abaixo.
+
+## Complementos t83u (27/11/2026, após a revisão do PR #36)
+
+### Coletor E-7: patch PID aplicado
+- Patch: `COLETA_E7_PID_CANDIDATO.patch` (branch do PR #35 @8146f71), aplicado sem conflito. Resultado: `coleta_e7_tail.ps1` com sha256 5061488d….
+- PowerShell 5.1: o parser acusou 0 erros.
+- Simulação com duas árvores fictícias, sem rede e sem tail remoto:
+  - a árvore do coletor foi encerrada, com 0 processos restantes;
+  - a árvore alheia sobreviveu (4/4), embora 3 dos processos dela casassem com o filtro antigo por nome.
+- Resultado: **OK** (`laboratorio/p3-externo/t49u/simulacao-t83u/`).
+- A afirmação anterior, "mata só os próprios processos", foi corrigida na errata de `VERIFICACAO_LOCAL_T82U.md`.
+- É controle local: não fecha E-7. A coleta da diária de 28/11 continua pela rotina existente.
+
+### E-2: painel Execuções (`E2_PAINEL_EXECUCOES_20261127.json`)
+- **Natureza: RELATO DE LEITURA DE NAVEGADOR** transcrito pelo agente. A captura de tela fica privada e o painel não foi relido.
+- 39 execuções em 7 dias: 39 Concluído, 0 Falha, 0 Tempo esgotado. Nenhuma mensagem de cota ou erro e nenhuma linha de acionador.
+- Maior duração: 128,22 s (diagnosticarRetomadaP3, Editor, 24/11 12:19:16). O ciclo mais longo do adaptador levou 25 s (26/11 10:39:15).
+- Último doPost: 24/11 11:18:57.
+- **Divergência registrada:** o resumo dá 14 Editor / 25 doPost, mas a tabela transcrita soma 15 / 24. O total (39) confere.
+- **Correção de fuso:** a "execução de 26/11 13:39" pedida no E-2 era horário UTC do D1, ou seja, 10:39 BRT. Ela corresponde ao cicloDoAdaptador de 10:39:15. O erro foi meu.
+- **E-2 continua PARCIAL**, por dois motivos: faltam consumo e contadores diários, e há o defeito **GRA-COTA-01**. **Não** é por não termos forçado uma cota, o que segue proibido.
+
+### Defeitos para a branch separada GPT/Claude (sem correção aqui; o runtime B5 não muda)
+- **GRA-AUD-01** (confirmado pelo revisor): a passagem PENDENTE→AUTOMATICA de uma conta existente não grava `vinculacao` em `aud_alteracoes`. Nota do revisor: incluir a alteração no mesmo predicado/batch da associação de pessoa; testar antes e depois, a ausência de promoção sem pessoa e a ausência de duplicação em MANUAL/AUTOMATICA; nunca completar o histórico remoto por edição.
+- **GRA-COTA-01** (reproduzido pelo revisor): o classificador do adaptador (`adaptador/apps-script/Nucleo.js`) devolve `ERRO_GOOGLE` em vez de `COTA_EXCEDIDA` para dois formatos oficiais de mensagem: "Service invoked too many times: …" e "Service using too much computer time for one day.". Reprodução: `docs/auditorias/banco-p3-continuidade-20261125/REPRO_COTAS_T82U.mjs` (branch do PR #35 @8146f71), que injeta erros sintéticos sem Google e tem um controle de rate limit já conhecido. Nota do revisor: ampliar a classificação para as mensagens documentadas de excesso de chamadas/tempo diário, com controles negativos; preservar a privacidade, o reprocessamento limitado e o fluxo `ENVIO_INCERTO` do Gmail, sem reenvio automático; não fabricar prova de cota real a partir da simulação.
+
+### Leituras que dependem do responsável
+- **H-01:** ler os atributos completos do cookie (SameSite, Path, ausência de Domain, HttpOnly, Secure, com o valor oculto) **no próximo login que já for necessário** e sair em seguida pelo Sair normal. Nada de login só para isso, e o estado AUTOMATICA não deve ser recriado.
+- **Plano Workers:** basta o nome **Free/Paid** do plano Workers **na conta institucional correta**. O plano Free do domínio (zona) é outra coisa e não serve. Essa leitura depende do Caio.
+
+### Sem mudança
+H-02, H-50 e H-06 continuam encerrados, sem repetição. E-7, E-2, H-01 e H-39 continuam PARCIAL. O saldo continua em **25 abertos não condicionais (20 H + 5 E)**. Os controles locais não transformam nada em PASS.
