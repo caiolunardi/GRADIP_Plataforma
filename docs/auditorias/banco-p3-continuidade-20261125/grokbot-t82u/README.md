@@ -97,3 +97,20 @@ Os helpers estão em `laboratorio/p3-externo/t49u/`, com verificação local em 
 
 ### Sem mudança
 H-02, H-50 e H-06 continuam encerrados, sem repetição. E-7, E-2, H-01 e H-39 continuam PARCIAL. O saldo continua em **25 abertos não condicionais (20 H + 5 E)**. Os controles locais não transformam nada em PASS.
+
+## Complemento t84u (27/11/2026, ~15:45 BRT): plano Workers
+- **Natureza: RELATO DO RESPONSÁVEL**, não extrato. Caio leu no painel: "esse cloudflare é o do gradip e o plano é free". Ou seja: conta Cloudflare institucional do GRADIP, plano Workers **Free**.
+- **DP-16: RESPONDIDA**, porque o plano agora é conhecido.
+- **Consequência:** vale o limite oficial do Free, 10 ms de CPU por invocação, para HTTP e para Cron. Na coleta t49u, **12 de 64 amostras ficaram entre 12 e 24 ms**, todas com outcome `ok`:
+  - 7 crons de 5 min com selo, até 24 ms;
+  - 5 requisições HTTP, até 16 ms: 1 login 200, 2 operações 200, 1 operação 403 e 1 sair.
+
+  Fonte: `E7_RECONTAGEM_20261127.json`, campo `amostras_cpu_acima_de_10ms`.
+  
+  A documentação oficial admite excessos ocasionais. Este pacote **não** afirma se a Cloudflare vai ou não aplicar o limite a essas amostras ou a outras.
+- **E-7 continua PARCIAL.** É um achado que pede decisão de produto ou de plano, a cargo de GPT/Claude:
+  - otimizar o caminho do selo no cron de 5 min (AUD.SELO.GERAR, a maior CPU) e as requisições HTTP de login, operações e sair que passam de 10 ms;
+  - ou decidir uma mudança de plano.
+  
+  Nada foi mudado: nem plano, nem `cpu_ms`, nem deploy. A diária das 06:15 ainda não foi medida e entra na coleta de 28/11.
+- O saldo continua em **25** (nenhum critério fechou).

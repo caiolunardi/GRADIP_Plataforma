@@ -29,11 +29,21 @@
  },
  "plano_e_limite_cpu": {
   "limits_cpu_ms_no_config_efetivo": "AUSENTE (nem raiz nem env.homologacao)",
-  "plano_workers": "NAO_DETERMINADO_POR_CLI: wrangler 4.162 (whoami/deployments/versions) nao expoe o plano da conta; sem chamada de API com token e sem contratacao.",
+  "plano_workers": "Free (relato do responsável, t84u). Antes: NAO_DETERMINADO_POR_CLI",
   "referencia_oficial": "Workers Free: 10 ms CPU por invocacao HTTP e Cron; Paid: padrao 30 s, configuravel via limits.cpu_ms (developers.cloudflare.com/workers/platform/limits, consultado pelo revisor em 27/11/2026)",
   "observado": "12 de 64 amostras acima de 10 ms (max 24 ms em cron com selo; max HTTP 16 ms), todas outcome ok, 0 excecoes",
-  "conclusao": "Inconclusivo. Se Free, ha 12 excessos tolerados (a Cloudflare admite excessos ocasionais); se Paid, sem limite configurado vale o padrao. DP-16 segue pendente.",
-  "para_fechar": "Ler no painel Cloudflare (Workers & Pages > Plans / Overview da conta institucional) o nome do plano, sem alterar nada."
+  "conclusao": "Plano Free: 12 amostras acima da referência de 10 ms, todas ok. Fica para decisão GPT/Claude. DP-16 respondida.",
+  "para_fechar": "Ler no painel Cloudflare (Workers & Pages > Plans / Overview da conta institucional) o nome do plano, sem alterar nada.",
+  "leitura_t84u": {
+   "data": "27/11/2026 ~15:45 BRT",
+   "natureza": "RELATO DO RESPONSÁVEL (leitura no painel Cloudflare feita pelo Caio; não é extrato)",
+   "texto": "esse cloudflare é o do gradip e o plano é free",
+   "conta": "conta Cloudflare institucional do GRADIP (identificador omitido)",
+   "plano_workers": "Free",
+   "consequencia": "Vale o limite oficial do Workers Free: 10 ms de CPU por invocação, para HTTP e para Cron Trigger. Na coleta t49u, 12 de 64 amostras ficaram entre 12 e 24 ms (7 crons de 5 min com selo e 5 HTTP: 1 login 200, 2 operações 200, 1 operação 403 e 1 sair; máximo de 16 ms em HTTP e 24 ms em cron). Todas terminaram com outcome ok. A documentação admite excessos ocasionais. Não se afirma aqui se a Cloudflare aplicará ou não o limite a essas amostras ou a outras.",
+   "DP16": "RESPONDIDA (plano conhecido: Free)",
+   "E7": "continua PARCIAL: achado que exige decisão de produto ou plano"
+  }
  },
  "identificadores_de_conta": "omitidos (account id, e-mail do autor, id do D1)"
 }
