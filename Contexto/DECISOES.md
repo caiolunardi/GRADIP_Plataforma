@@ -539,3 +539,8 @@ Prova complementar PR32 em38b3aa8 aceita para a sessão EQUIPE com cookie perdid
 ## Registro operacional — rodada127 (27/11/2026)
 
 B5 dia1 relatado: carga antes da diária,um ciclo manual,primeira página100 com86/105 H45,dois sinais E3 e4/4 âncoras totais exportadas. H36 retida; checkpoint FAIL/exit3 esperado; sem limpeza final/fecho. Relato anexo conferido por coerência,sem D1/Google ou acesso aos artefatos privados pelo revisor. Mesma fixture para28/29,sem simular dias ou repetir carga; fecho e restaurações depois. Saldo28 preservado;31 do anexo é desatualizado. Nenhuma mudança de critério,produto,autorização ou operação remota do revisor. [Checkpoint](../docs/auditorias/banco-p3-continuidade-20261125/B5_DIA1_REVISAO_20261127.md).
+
+
+## Registro operacional — rodada128 (27/11/2026)
+
+Revisão documental do relatório t49u: H02/H50/H06 encerrados nos comportamentos relatados, sem leitura independente de D1/Google ou dos originais privados; H01/H39/E2 parciais,E7 parcial. Saldo25 não condicionais(20H+5E),cinco no B5. Critérios e produto preservados; nenhuma equivalência sintética nova. SameSite completo, contagem64/65, diária/plano CPU, painel Apps Script e quatro expirações reais permanecem complementos. Cookie exposto com saída relatada exige correlação privada exata, sem coletar/reenviar valor. Não tratar pendências operacionais como limpeza já confirmada. Cadastro pessoal MANUAL mantido conforme aceite do responsável relatado pelo executor. B5 mesma fixture,S2–S4 posteriores,H12 parcial,teto2/2 mantidos; sem nova autorização de merge/deploy/plano pago ou operação remota pelo revisor. [Revisão](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_T49U_20261127.md).

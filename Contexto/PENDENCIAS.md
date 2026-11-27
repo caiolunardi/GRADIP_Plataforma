@@ -1,5 +1,15 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — três fechos t49u; saldo25; complementos e sessões pendentes (27/11/2026)
+
+Rodada128: relatório completo anexado pelo responsável revisto em coerência temporal e contra o código/critério original. **H02/H50/H06 encerrados documentalmente**, sem acesso independente D1/Google ou aos originais privados pelo revisor. H01/H39/E2 passam a PARCIAL; E7 segue PARCIAL. **25 abertos não condicionais**:20 H+5 E, cinco no B5 e20 fora. Sem repetir os três casos aprovados.
+
+H01 aguarda SameSite inteiro; E7 aguarda diária real, leitura do plano/limite e correção64linhas versus65amostras; picosCPU12–24ms não aprovam Free por média. Quatro sessões órfãs desta rodada aguardam prova real de EXPIRACAO após19:54, distinta da pendência de26/11 já encerrada. Cookie exposto: saída12:39:31 relatada, correlação privada exata a confirmar. Cadastro pessoal MANUAL preservado por aceite relatado, perfil temporário revogado e zero sessões pessoais ativas relatados. H39: primeira diária após limiar30dias prevista28/12 às06:15 BRT, sem antecipar expurgo.
+
+B5 segue no dia1,mesma fixture para28/29;H36 retida,S2–S4 posteriores,H12 parcial,teto2/2 e restrições anteriores mantidos. Nenhuma operação remota, novo teste de produto, merge/deploy pelo revisor. [Revisão](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_T49U_20261127.md) · [Saldo25](../docs/auditorias/banco-p3-continuidade-20261125/SALDO_INTEGRAL_128.json) · [Complementos ao Grokbot](../docs/auditorias/banco-p3-continuidade-20261125/PROXIMO_T49U_GROKBOT_20261127.md).
+
+## Histórico anterior à rodada128
+
 ## Banco — B5 dia1 aproveitado; rodada ainda em andamento (27/11/2026)
 
 Rodada127: relatório anexado pelo responsável registra carga em26/11 às21:34,diária real27/11 às06:15 e um ciclo manual às07:26. Primeira conferência concluída:100 itens,86/105 H45+2 E3+12 fora da fixture;19 H45 ainda não percorridos. Dois sinais E3 observados,âncoras totais4/4 exportadas,H36 retida. Checkpoint AGUARDAR_ROTINA_DIARIA,FAIL/exit3,limpeza adiada conforme plano. Sem novo fecho; relato conferido em coerência,sem inspeção direta D1/Google ou dos artefatos privados.
