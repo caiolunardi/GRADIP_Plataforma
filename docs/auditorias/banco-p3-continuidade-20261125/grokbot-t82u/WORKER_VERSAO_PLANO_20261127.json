@@ -1,0 +1,39 @@
+{
+ "titulo": "Worker, D1, versao publicada e plano/limite de CPU (leitura somente, 27/11/2026)",
+ "worker": {
+  "nome": "gradip-banco-homologacao",
+  "ambiente_wrangler": "env.homologacao do config gradip-banco",
+  "handlers": [
+   "fetch",
+   "scheduled"
+  ],
+  "crons": [
+   "*/5 * * * *",
+   "15 9 * * * (06:15 BRT)"
+  ]
+ },
+ "d1": {
+  "nome": "gradip-homologacao",
+  "binding": "BANCO",
+  "observacao": "Nome do Worker e nome do D1 sao recursos distintos. Relatorios t49u anteriores escreveram 'worker e D1 gradip-banco-homologacao'; o D1 correto e gradip-homologacao (o mesmo exigido por coleta_e7_tail.ps1 em ALVO_DIVERGENTE)."
+ },
+ "versao": {
+  "id_prefixo": "37d47335",
+  "tag": "gra2a1-06949b7",
+  "mensagem": "GRA-2-A1 candidato 06949b7 (homologacao)",
+  "criada_utc": "2026-11-26T13:10:19.622Z",
+  "prova_publicacao_privada": "estado-fases.json da publicacao gra2a1 de 26/11 (novo=37d47335..., anterior=56d8e334..., publicado_em 26/11 10:10:28 BRT) + saida do deploy 'Current Version ID: 37d47335...'",
+  "leitura_atual": "wrangler deployments list (27/11 ~14:5x BRT): deployment mais recente 26/11 13:10:21Z com 37d47335 a 100%; wrangler versions view 37d47335 confere tag/mensagem",
+  "coincide_com_JSONL_E7": true,
+  "coincide": true
+ },
+ "plano_e_limite_cpu": {
+  "limits_cpu_ms_no_config_efetivo": "AUSENTE (nem raiz nem env.homologacao)",
+  "plano_workers": "NAO_DETERMINADO_POR_CLI: wrangler 4.162 (whoami/deployments/versions) nao expoe o plano da conta; sem chamada de API com token e sem contratacao.",
+  "referencia_oficial": "Workers Free: 10 ms CPU por invocacao HTTP e Cron; Paid: padrao 30 s, configuravel via limits.cpu_ms (developers.cloudflare.com/workers/platform/limits, consultado pelo revisor em 27/11/2026)",
+  "observado": "12 de 64 amostras acima de 10 ms (max 24 ms em cron com selo; max HTTP 16 ms), todas outcome ok, 0 excecoes",
+  "conclusao": "Inconclusivo. Se Free, ha 12 excessos tolerados (a Cloudflare admite excessos ocasionais); se Paid, sem limite configurado vale o padrao. DP-16 segue pendente.",
+  "para_fechar": "Ler no painel Cloudflare (Workers & Pages > Plans / Overview da conta institucional) o nome do plano, sem alterar nada."
+ },
+ "identificadores_de_conta": "omitidos (account id, e-mail do autor, id do D1)"
+}
