@@ -114,3 +114,9 @@ H-02, H-50 e H-06 continuam encerrados, sem repetição. E-7, E-2, H-01 e H-39 c
   
   Nada foi mudado: nem plano, nem `cpu_ms`, nem deploy. A diária das 06:15 ainda não foi medida e entra na coleta de 28/11.
 - O saldo continua em **25** (nenhum critério fechou).
+
+## Decisão do responsável sobre E-7 (t88u, 27/11/2026)
+- **Natureza: DECISÃO DO RESPONSÁVEL.** Caio respondeu "combinado, bora fazer os dois" à recomendação.
+  1. **Otimizar primeiro:** GPT/Claude devem reduzir a CPU do caminho do selo no cron de 5 min (AUD.SELO.GERAR: lotes menores por invocação, sem recalcular o que não mudou) e dos caminhos HTTP acima do limite (login, operações e sair, até 16 ms). A especificação está em [`PEDIDO_OTIMIZACAO_CPU_E7.md`](PEDIDO_OTIMIZACAO_CPU_E7.md).
+  2. **Antes da produção, contratar Workers Paid (US$ 5/mês) na conta Cloudflare institucional do GRADIP**, não na conta pessoal. Quem faz é o Caio.
+- Nada foi comprado, configurado ou publicado agora. E-7 continua **PARCIAL** até haver medição depois da otimização e da diária. O saldo continua em **25**.
