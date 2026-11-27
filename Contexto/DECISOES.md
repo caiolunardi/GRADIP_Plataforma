@@ -534,3 +534,8 @@ PR34 `69298a2` revisto:15 arquivos,13 hashes/tamanhos corretos,53 casos únicos 
 ## Registro operacional — rodada126 (26/11/2026)
 
 Prova complementar PR32 em38b3aa8 aceita para a sessão EQUIPE com cookie perdido: encerradaEXPIRACAO às20:20:03.375,eventoseq171 ROTINA_AGENDADA no mesmo instante,expiradas1; leitura após20:32,três hashes conferidos. Correlação por instante/contagem explicitada,sem vínculo direto por entidade_id. Nenhuma intervenção para forçar o encerramento relatada. Pendência operacional encerrada; saldo28 preservado,sem novo fecho H/E. Relatório31 é corte histórico anterior ao PR35. H12/B5/S2–S4 e restrições anteriores mantidos. Sem operação remota,novo teste,merge/deploy pelo revisor. [Revisão](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_EXPIRACAO_SESSAO_20261126.md).
+
+
+## Registro operacional — rodada127 (27/11/2026)
+
+B5 dia1 relatado: carga antes da diária,um ciclo manual,primeira página100 com86/105 H45,dois sinais E3 e4/4 âncoras totais exportadas. H36 retida; checkpoint FAIL/exit3 esperado; sem limpeza final/fecho. Relato anexo conferido por coerência,sem D1/Google ou acesso aos artefatos privados pelo revisor. Mesma fixture para28/29,sem simular dias ou repetir carga; fecho e restaurações depois. Saldo28 preservado;31 do anexo é desatualizado. Nenhuma mudança de critério,produto,autorização ou operação remota do revisor. [Checkpoint](../docs/auditorias/banco-p3-continuidade-20261125/B5_DIA1_REVISAO_20261127.md).

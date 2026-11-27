@@ -1,5 +1,13 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — B5 dia1 aproveitado; rodada ainda em andamento (27/11/2026)
+
+Rodada127: relatório anexado pelo responsável registra carga em26/11 às21:34,diária real27/11 às06:15 e um ciclo manual às07:26. Primeira conferência concluída:100 itens,86/105 H45+2 E3+12 fora da fixture;19 H45 ainda não percorridos. Dois sinais E3 observados,âncoras totais4/4 exportadas,H36 retida. Checkpoint AGUARDAR_ROTINA_DIARIA,FAIL/exit3,limpeza adiada conforme plano. Sem novo fecho; relato conferido em coerência,sem inspeção direta D1/Google ou dos artefatos privados.
+
+Próximos:28/11,página seguinte e fim=1;29/11,novo ciclo/inicio=1;depois H36,restauração e fecho. Não repetir carga nem antecipar provas de dias futuros. Saldo **28 não condicionais**(23 H+5 E),cinco no B5;31 do anexo é histórico desatualizado. H12 parcial,S2–S4 posteriores,reservas/limites mantidos. [Checkpoint](../docs/auditorias/banco-p3-continuidade-20261125/B5_DIA1_REVISAO_20261127.md).
+
+## Histórico anterior à rodada127
+
 ## Banco — sessão de ensaio encerrada por expiração natural (26/11/2026)
 
 Rodada126: complemento do PR32 em38b3aa8 conferido; três SHA-256 corretos. Leitura D1 relatada às20:32 confirmou a sessão EQUIPE encerrada às20:20:03.375,com motivo EXPIRACAO. Evento171 ACE.SESSOES.EXPIRAR,SUCESSO,ROTINA_AGENDADA,expiradas1,no mesmo instante. Correlação temporal e de contagem,sem entidade_id direto; compatível com a rotina original.165,854s após o prazo20:17:17.521. Sem login/logout ou escrita manual para forçar o encerramento,conforme executor.

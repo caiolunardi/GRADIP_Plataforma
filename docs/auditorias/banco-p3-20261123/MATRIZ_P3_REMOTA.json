@@ -1,6 +1,6 @@
 {
-  "data": "2026-11-26",
-  "rodada": "126",
+  "data": "2026-11-27",
+  "rodada": "127",
   "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
   "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
   "sem_dados_pessoais_reais": true,
@@ -1900,5 +1900,155 @@
     "operacoes_D1_Google_revisor": 0,
     "novos_testes_produto": 0,
     "limite": "Revisao documental de fonte sanitizada publicada pelo executor; sem acesso independente ao D1 ou ao original privado."
+  },
+  "progresso_B5_dia1_127": {
+    "data": "2026-11-27",
+    "rodada": "127",
+    "status": "EM_ANDAMENTO_DIA1_DE3",
+    "criterios_encerrados_nesta_revisao": 0,
+    "fonte": {
+      "tipo": "RELATORIO_DE_ANDAMENTO_ANEXADO_PELO_RESPONSAVEL",
+      "arquivo": "relatorio-b5-preparo-dia1-20261127.md",
+      "sha256_documento_recebido": "e6d83197867b7301c2aed8d7309598f5b42a0c307ff6fe510e32f1539f960b3a",
+      "bytes_documento_recebido": 6085,
+      "publicacao_extrato_D1_do_dia1": "AINDA_NAO_LOCALIZADA_NO_REPOSITORIO_NESTA_REVISAO",
+      "limite": "Revisor conferiu coerencia do relato e do roteiro. Nao leu D1/Drive/G7,originais privados ou capturas; hashes de evidencias privadas sao referencias do executor."
+    },
+    "preflight_relatado": {
+      "perfil": "gradip-institucional",
+      "conta_uuid_vs_P2": "CONFERE",
+      "catalogo": "5/5",
+      "migrations": 14,
+      "violacoes_fk": 0,
+      "produto_referencia": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+      "produto_limpo": true,
+      "fila_disponivel_inicial": 0,
+      "ancoras_exportadas_iniciais": 3,
+      "backup_bookmark_antes_da_carga": true
+    },
+    "carga": {
+      "aplicada_em_utc": "2026-11-27T00:34:58.361Z",
+      "aplicada_em_brasilia": "2026-11-26T21:34:58.361-03:00",
+      "evento_seq": 173,
+      "itens_H45": 105,
+      "itens_E3": 2,
+      "nova_carga_na_retomada": false,
+      "carga_anterior_a_primeira_diaria": true
+    },
+    "inventarios": {
+      "arquivos_preparados_H45_E3": 107,
+      "inventario_preparado_com_quatro_recursos_anteriores": 111,
+      "universo_D1_da_primeira_pagina": 119,
+      "escopos_distintos": true,
+      "limite": "Os12 objetos da pagina fora do B5 nao foram individualmente classificados pelo revisor. Nao equiparar automaticamente inventario Drive ao universo de documentos/pastas D1."
+    },
+    "diaria1": {
+      "data_brasilia": "2026-11-27",
+      "canal": "ROTINA_AGENDADA",
+      "eventos": [
+        {
+          "seq": 175,
+          "codigo": "AUD.ANCORA.CRIAR",
+          "horario_brasilia": "06:15:06",
+          "resultado": "SUCESSO"
+        },
+        {
+          "seq": 176,
+          "codigo": "DOC.BILHETES.ENCERRAR",
+          "horario_brasilia": "06:15:07",
+          "resultado": "SUCESSO",
+          "encerrados": 0
+        },
+        {
+          "seq": 177,
+          "codigo": "INT.RECONCILIACAO.EXECUTAR",
+          "horario_brasilia": "06:15:07",
+          "resultado": "SUCESSO",
+          "conferencias": 1,
+          "divergencias_novas": 3
+        },
+        {
+          "seq": 178,
+          "codigo": "AUD.NAVEGACAO.EXPURGAR",
+          "horario_brasilia": "06:15:07",
+          "resultado": "SUCESSO",
+          "removidos": 0
+        }
+      ],
+      "divergencias_diaria": {
+        "quantidade": 3,
+        "codigo": "TAREFA_EM_FALHA_DEFINITIVA",
+        "origem_relatada": "tarefas negativas B4 anteriores;2 DOCS CAMPOS_AUSENTES e1 GMAIL DESTINO_NAO_PERMITIDO",
+        "nao_sao_os_dois_casos_E3": true,
+        "deduplicacao_a_conferir_nas_proximas_diarias": true
+      },
+      "selo_seq": 179
+    },
+    "adaptador": {
+      "funcao": "cicloDoAdaptador",
+      "inicio_brasilia": "2026-11-27T07:26:35-03:00",
+      "fim_brasilia": "2026-11-27T07:26:56-03:00",
+      "ciclos_no_dia1": 1,
+      "tarefas_concluidas": [
+        "AUD.ANCORA.EXPORTAR",
+        "DRIVE.CONFERENCIA.EXECUTAR"
+      ],
+      "gatilho_instalado": false,
+      "novo_login_SSO_relatado": false
+    },
+    "pagina1": {
+      "inicio_do_ciclo": 1,
+      "fim": 0,
+      "ciclo": 2,
+      "universo": 119,
+      "itens": 100,
+      "itens_H45": 86,
+      "itens_E3": 2,
+      "outros_fora_B5": 12,
+      "H45_restantes": 19,
+      "ARQUIVO_AUSENTE_registrado_H45": 0,
+      "limite_ausencias": "Zero ausencia registrada ate aqui nao comprova os19 itens ainda nao conferidos.",
+      "retorno_resumido": false,
+      "nao_comprova_S2_S3_S4": true
+    },
+    "progresso": {
+      "H45": "86/105; aguarda pagina que fecha e novo ciclo",
+      "H40": "1 diaria; aguarda outros dias e deduplicacao",
+      "H35": "4/4 ancoras totais exportadas;1 nova apos carga; aguarda demais e G7",
+      "E3": "1 ARQUIVO_FORA_DO_LUGAR e1 ARQUIVO_NA_LIXEIRA observados; sem fecho",
+      "H36": "Tarefa retida ate depois do fecho dos ciclos; editar/restaurar celula ainda pendente"
+    },
+    "driver": {
+      "situacao": "AGUARDANDO_PASSO_EXTERNO",
+      "resultado_geral": "FAIL",
+      "exit_code_checkpoint": 3,
+      "passo": "AGUARDAR_ROTINA_DIARIA",
+      "limpeza": "ADIADA_ATE_O_PASSO_EXTERNO",
+      "interpretacao": "Checkpoint de espera previsto; nao e prova de erro do produto nem fecho do lote."
+    },
+    "proximos": [
+      {
+        "data": "2026-11-28",
+        "diaria_brasilia": "06:15",
+        "ciclo_manual_previsto_brasilia": "07:00-07:30",
+        "esperado": "Conferir pagina2,fim=1,cobertura dos105,encadeamento e deduplicacao; previsao exige prova real."
+      },
+      {
+        "data": "2026-11-29",
+        "diaria_brasilia": "06:15",
+        "ciclo_manual_previsto_brasilia": "07:00-07:30",
+        "esperado": "Conferir novo ciclo,inicio=1,incremento de ciclo; depois H36,restauracao e fecho."
+      }
+    ],
+    "saldo_abertos_nao_condicionais": 28,
+    "saldo31_no_anexo": "CORTE_DESATUALIZADO_ANTERIOR_A_REVISAO_LA",
+    "H12": "PARCIAL",
+    "E6": "CONDICIONAL_NAO_ACIONADO",
+    "emails": "2/2_ESGOTADO",
+    "efeitos_relatados": "Somente homologacao; carga,rotina automatica,um ciclo manual e dois gestos E3 previamente autorizados. Sem producao,merge,deploy,restore,email,gatilho ou relogio alterado.",
+    "orientacao": "Retomar o mesmo plano/fixture; consumir a fila entre as diarias. Preservar H36 retida e divergencias anteriores; nao repetir carga,LA,B4 ou enviar email. No fecho,publicar extratos sanitizados/correlacoes,versao efetiva e restauracoes.",
+    "operacoes_D1_Google_revisor": 0,
+    "novo_teste_produto_revisor": 0,
+    "aceite_P3_integral": "PENDENTE"
   }
 }
