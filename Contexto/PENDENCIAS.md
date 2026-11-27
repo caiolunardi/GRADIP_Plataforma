@@ -1,5 +1,15 @@
 # Pendências — GRADIP Plataforma
 
+## Banco — PR36 conferido; saldo25; dois reparos de produto diagnosticados (27/11/2026)
+
+Rodada129:13 blobs e JSONL/hash conferidos;64linhas e estatísticas9/9 corretas,12CPU>10ms,18crons consecutivos. Tabulação anterior resolvida. Extratos reforçam H02/H50/H06; nenhum novo fecho,saldo25(20H+5E). Plano Workers/diária,E2 contadores,H01 cookie e quatro expirações/correlação ainda pendentes. Painel E2 posterior relatado:39 execuções,zero falha,maior128s; extrato ainda a anexar.
+
+GRA-AUD-01 confirmado: promoção PENDENTE→AUTOMATICA omite vinculacao na trilha. GRA-COTA-01 reproduzido sem Google: dois formatos de exceção de cota viram ERRO_GOOGLE. E2 não exige forçar esgotamento. Ambos para correção separada GPT/Claude,sem mudar runtime do B5. LAB-T82-01: coletor para processos por nome; patch PID candidato pronto,exige verificação Windows antes da coleta. Helpers5/5+3/3 e teste original de cota1/1 locais;reprodutor adicional2 divergentes+1controleconforme. Produto original limpo,nenhum D1/Google pelo revisor.
+
+B5 mesma fixture e janelas anteriores,H36 retida,teto2/2,S2–S4 posteriores,H39 previsto28/12 às06:15 BRT. [Revisão](../docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR36_T82U_20261127.md) · [Encaminhamento](../docs/auditorias/banco-p3-continuidade-20261125/PROXIMOS_PR36_20261127.md).
+
+## Histórico anterior à rodada129
+
 ## Banco — três fechos t49u; saldo25; complementos e sessões pendentes (27/11/2026)
 
 Rodada128: relatório completo anexado pelo responsável revisto em coerência temporal e contra o código/critério original. **H02/H50/H06 encerrados documentalmente**, sem acesso independente D1/Google ou aos originais privados pelo revisor. H01/H39/E2 passam a PARCIAL; E7 segue PARCIAL. **25 abertos não condicionais**:20 H+5 E, cinco no B5 e20 fora. Sem repetir os três casos aprovados.

@@ -1,0 +1,15 @@
+--- a/laboratorio/p3-externo/t49u/coleta_e7_tail.ps1
++++ b/laboratorio/p3-externo/t49u/coleta_e7_tail.ps1
+@@ -18,7 +18,10 @@
+ $p = Start-Process cmd.exe -ArgumentList '/c', $cmd -WorkingDirectory $Saida -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $Saida "$Nome.stderr.txt")
+ Write-Host "tail iniciado $(Get-Date -Format 'HH:mm:ss') ate $(Get-Date $Ate -Format 'HH:mm')"
+ while ((Get-Date) -lt $Ate -and -not $p.HasExited) { Start-Sleep 15 }
+-Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'wrangler.js" tail' -or $_.CommandLine -match 'filtro_tail_e7' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+-Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
++# Encerra somente a arvore iniciada por esta coleta, nunca processos por nome.
++if (-not $p.HasExited) {
++  & "$env:SystemRoot\System32\taskkill.exe" /PID $p.Id /T /F | Out-Null
++  if ($LASTEXITCODE -ne 0 -and -not $p.HasExited) { throw 'COLETA_NAO_ENCERRADA' }
++}
+ Write-Host "tail encerrado $(Get-Date -Format 'HH:mm:ss'); linhas=" (Get-Content $out -ErrorAction SilentlyContinue | Measure-Object).Count
+ (Get-FileHash $out -ErrorAction SilentlyContinue).Hash

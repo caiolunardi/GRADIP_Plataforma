@@ -1,0 +1,115 @@
+{
+  "data": "2026-11-27",
+  "rodada": "129",
+  "pr_revisado": 36,
+  "sha_revisado": "992f1a19c58875b36ada3dbf81a5cfae9c01a51f",
+  "base_revisao": "54b4e3f0423c70c6c6cfa95385ecd1a988698b2b",
+  "arquivos_Git_conferidos": 13,
+  "produto_sem_alteracao_no_PR36": true,
+  "tail": {
+    "JSONL_bytes": 13584,
+    "SHA256_confere": true,
+    "linhas": 64,
+    "timestamps_unicos": 64,
+    "grupos_e_estatisticas": "9/9 CONFEREM",
+    "amostras_CPU_acima_10ms": 12,
+    "pico_CPU_ms": 24,
+    "crons_5min": "18/18; sem lacuna entre os horarios agendados",
+    "excecoes": 0,
+    "outcomes": [
+      "ok"
+    ]
+  },
+  "helpers_locais": {
+    "console": "5/5 PASS, Node VM com DOM/GSI/HTTP simulados",
+    "filtro": "3/3 PASS, Node",
+    "windows_powershell": "NAO_DISPONIVEL_NESTE_REVISOR"
+  },
+  "cota_teste_original": {
+    "resultado": "1/1 PASS local",
+    "nome": "erro de cota volta a fila",
+    "entrada": "User rate limit exceeded",
+    "limite": "Nao cobre os dois formatos canonicos que falharam na reproducao adicional.",
+    "infra": "Primeira tentativa interrompida por dependencia Wrangler ausente; resolvida via dependencia local existente. Link temporario removido, checkout original limpo."
+  },
+  "cota_reproducao_adicional": {
+    "origem": "NUCLEO_ORIGINAL_NODE_VM_COM_ERROS_SINTETICOS; SEM_GOOGLE",
+    "cases": [
+      {
+        "caso": "service_daily",
+        "mensagem_sintetica": "Service invoked too many times: Drive.",
+        "esperado": "COTA_EXCEDIDA",
+        "obtido": "ERRO_GOOGLE",
+        "resultado": "FALHA_REPROCESSAVEL",
+        "confere": false
+      },
+      {
+        "caso": "runtime_daily",
+        "mensagem_sintetica": "Service using too much computer time for one day.",
+        "esperado": "COTA_EXCEDIDA",
+        "obtido": "ERRO_GOOGLE",
+        "resultado": "FALHA_REPROCESSAVEL",
+        "confere": false
+      },
+      {
+        "caso": "known_rate",
+        "mensagem_sintetica": "User rate limit exceeded",
+        "esperado": "COTA_EXCEDIDA",
+        "obtido": "COTA_EXCEDIDA",
+        "resultado": "FALHA_REPROCESSAVEL",
+        "confere": true
+      }
+    ]
+  },
+  "achados": [
+    {
+      "id": "LAB-T82-01",
+      "tipo": "HELPER",
+      "situacao": "CONFIRMADO_POR_CODIGO",
+      "problema": "Encerramento global por nome pode parar tail/filtro de outra coleta.",
+      "patch_candidato": "docs/auditorias/banco-p3-continuidade-20261125/COLETA_E7_PID_CANDIDATO.patch",
+      "validacao": "Patch aplicavel ao fonte; comportamento Windows ainda a verificar antes da proxima coleta."
+    },
+    {
+      "id": "GRA-AUD-01",
+      "tipo": "PRODUTO",
+      "situacao": "CONFIRMADO_POR_CODIGO_E_EXTRATO",
+      "problema": "PENDENTE para AUTOMATICA audita pessoa_id mas omite vinculacao.",
+      "correcao": "SEPARADA; NAO_APLICADA"
+    },
+    {
+      "id": "GRA-COTA-01",
+      "tipo": "PRODUTO",
+      "situacao": "REPRODUZIDO_LOCALMENTE",
+      "problema": "Formatos de quota diaria/tempo diario sao rotulados ERRO_GOOGLE, nao COTA_EXCEDIDA.",
+      "correcao": "SEPARADA; NAO_APLICADA",
+      "limite": "Permanece FALHA_REPROCESSAVEL; sem perda de tarefa nem acesso indevido demonstrados."
+    }
+  ],
+  "extratos_aceitos": "Reforcam H02/H50/H06 ja encerrados. Metadados de versao coerentes com JSONL; prova de publicacao privada nao inspecionada pelo revisor.",
+  "E2_painel_novo": {
+    "natureza": "RELATO_EM_CHAT_DO_EXECUTOR; AINDA_NAO_NO_PR36_CONSULTADO",
+    "janela_dias": 7,
+    "execucoes": 39,
+    "editor": 14,
+    "webapp_doPost": 25,
+    "status_falhas": 0,
+    "maior_duracao_s": 128,
+    "ciclo_B5_s": 21,
+    "gatilhos": 0,
+    "limite_runtime_oficial_s": 360,
+    "limite": "Execucao Concluida nao implica sucesso de toda tarefa. Contagem de execucoes nao e contador completo de cota diaria."
+  },
+  "E2": "PARCIAL; SEM_FORCAR_ESGOTAMENTO",
+  "E7": "PARCIAL; DIARIA_E_PLANO_PENDENTES",
+  "H01": "PARCIAL; ATRIBUTOS_COOKIE_PENDENTES",
+  "sessoes": "QUATRO_ORFAS_E_CORRELACAO_COOKIE_AINDA_PENDENTES",
+  "saldo_abertos_nao_condicionais": 25,
+  "nenhum_criterio_novo_encerrado": true,
+  "operacoes_D1_Google_revisor": 0,
+  "aceite_P3_integral": "PENDENTE",
+  "fontes_oficiais": [
+    "https://developers.google.com/apps-script/guides/services/quotas",
+    "https://developers.cloudflare.com/workers/platform/limits/"
+  ]
+}
