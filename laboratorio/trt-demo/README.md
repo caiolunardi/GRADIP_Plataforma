@@ -11,7 +11,21 @@ A home continua pública. Abrir o trancamento total pede Google; após entrar, n
 
 A conta Google é real; número USP, ingresso e pedidos são de teste. Não altera matrícula, não envia e-mail, não executa Apps Script e não cria acionador. O D1 exclusivo é `gradip-demo-congregacao-20261130`; `gradip-homologacao`, seu Worker e o B5 ficam intocados.
 
-## Encaminhamento ao Grok — uma operação acompanhada
+## Atualização de operação — rodada 136
+
+O responsável está em outro PC e já fez `wrangler login` com sucesso na conta institucional. **Não repetir o login e não passar `--profile` a `login` ou `whoami`.** O publicador e a conferência usam `default` por padrão, com conta/UUID fixados e perfil selecionado no ambiente do processo filho. Um perfil nomeado existente pode ser indicado em `--perfil`/`-Perfil`; credenciais não são copiadas nem a seleção global é alterada.
+
+O bootstrap aceita `-ContaEsperada`, `-EmailTeste`, `-NomeTeste` e `-GuiarLogin`. Ele reaproveita a autenticação existente, confere o catálogo D1 por leitura e cria sua prova privada local quando a prova P2 não existe neste PC. Também procura o cliente Web nas variáveis públicas das versões existentes; se estiver oculto/ausente, solicita apenas o ID público do cliente Web existente. Não lê segredos, não inventa cliente ou sujeito Google e não escreve no banco/Worker do B5.
+
+```powershell
+& .\laboratorio\trt-demo\PrepararDemonstracao.ps1 -Revisao <SHA_COMPLETO> -Repositorio <clone-existente> -ContaEsperada <conta-ja-conferida> -EmailTeste <conta-google-escolhida> -NomeTeste <nome-do-cadastro> -Perfil default -GuiarLogin
+```
+
+O modo guiado publica após o gate, abre o formulário e espera o responsável entrar com Google. Quando os dados aparecerem, ele pressiona Enter no PowerShell; o helper confirma o vínculo de teste e abre o gerenciador. A mesma conta pode então atender o pedido. O ensaio real continua necessário; abrir a página não é prova de login.
+
+**Gate da rodada 136: 28/28 PASS**, incluindo quatro casos novos de perfil/preparo e a jornada Chromium/D1 local. Wrangler remoto do operador continua sem execução pelo GPT; o PowerShell deve rodar no PC já autenticado. Os quatro builds e dois dry-runs da rodada 135 permanecem válidos para o produto inalterado; o bootstrap os repete no PC do responsável. Ver [registro da correção](../../Contexto/rodadas/2026-11-28-136-publicacao-login-padrao.md) e [documentação oficial de perfis](https://developers.cloudflare.com/workers/wrangler/profiles/).
+
+## Execução pelo PowerShell ou operador — uma operação acompanhada
 
 Fazer a preparação, o gate, a publicação e o ensaio abaixo no PC autorizado. A autorização já está dada; resolver os caminhos/configurações existentes sem pedir novas confirmações rotineiras. Pedir intervenção do responsável apenas se o Google exigir seu login/consentimento ou se faltar uma informação que não exista no PC. Não registrar credenciais no chat.
 
@@ -30,15 +44,15 @@ Não preencher/inventar `sub`, token ou cookie: a identidade será criada pelo *
 
 ### 2. Executar o gate antes de publicar
 
-Conferir o SHA recebido e usar checkout separado. Localizar a prova P2 institucional e o perfil Wrangler `gradip-institucional` existentes. Com Node 22+ e Chrome/Chromium instalado:
+Conferir o SHA recebido e usar checkout separado. Usar a conta institucional já conferida. O login padrão existente é suficiente; a prova P2 pode ser reaproveitada ou preparada por leitura no próprio PC. Com Node 22+ e Chrome/Chromium instalado:
 
 ```powershell
 & .\laboratorio\trt-demo\PrepararDemonstracao.ps1 -Revisao <SHA_COMPLETO> -Repositorio <clone-existente> -ProvaP2 <prova-privada.json> -ConfigGoogle <config-google-privada.json>
 ```
 
-Se o navegador estiver em outro caminho, acrescentar `-Chromium <chrome.exe>`. O script cria um worktree separado, instala ferramentas na pasta privada, faz quatro builds Vite, executa os quatro arquivos de teste direcionados (**24 casos previstos**) e dois dry-runs Wrangler. Só publica se tudo passar. Não é preciso repetir a campanha P3, os lotes de auditoria nem criar novos executores.
+Se o navegador estiver em outro caminho, acrescentar `-Chromium <chrome.exe>`. O script cria um worktree separado, instala ferramentas na pasta privada, faz quatro builds Vite, executa os quatro arquivos de teste direcionados (**28 casos previstos**) e dois dry-runs Wrangler. Só publica se tudo passar. Não é preciso repetir a campanha P3, os lotes de auditoria nem criar novos executores.
 
-**Atualização — rodada 135:** o ambiente de execução voltou. Gate direcionado **24/24 PASS**, sem skip, em 27,9 s no Linux; quatro builds Vite, dois dry-runs Wrangler e `node --check` dos 14 arquivos alterados também passaram. O teste do navegador precisava aguardar o aviso de vínculo, pois a presença do aviso inicial de sessão ausente não significava que o login havia terminado; essa sincronização foi corrigida somente no teste. A jornada usa D1 local real e JWKS fictício de teste. A conferência nativa no Windows, a publicação e o ensaio com a conta Google real continuam pendentes; o bootstrap mantém seu gate antes de publicar. Ver [rodada 135](../../Contexto/rodadas/2026-11-28-135-gate-google-e-versao-publicada.md).
+**Atualização — rodada 135:** o ambiente de execução voltou. Gate anterior da rodada 135 **24/24 PASS**, sem skip, em 27,9 s no Linux; quatro builds Vite, dois dry-runs Wrangler e `node --check` dos 14 arquivos alterados também passaram. O teste do navegador precisava aguardar o aviso de vínculo, pois a presença do aviso inicial de sessão ausente não significava que o login havia terminado; essa sincronização foi corrigida somente no teste. A jornada usa D1 local real e JWKS fictício de teste. A conferência nativa no Windows, a publicação e o ensaio com a conta Google real continuam pendentes; o bootstrap mantém seu gate antes de publicar. Ver [rodada 135](../../Contexto/rodadas/2026-11-28-135-gate-google-e-versao-publicada.md).
 
 O publicador sem `--executar` imprime só o plano. A execução aceita somente os dois Workers e o D1 fixos; confere conta/UUID, preserva as versões ativas antes da primeira escrita, recusa tráfego dividido e publicação concorrente, aplica 15 migrations no D1 do piloto e registra o cadastro. Um D1 anterior só é reutilizado com sua prova privada exata; não é adotado pelo nome. As personas antigas conhecidas são bloqueadas e suas sessões encerradas, preservando o histórico.
 

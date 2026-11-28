@@ -1,5 +1,9 @@
 # Trancamento total — primeiro formulário conectado
 
+## Operação corrigida — rodada 136
+
+Publicação pelo PowerShell do responsável, usando o login padrão já realizado. O publicador não passa mais `--profile` ao `whoami`. Prova de conta/UUID e config privada podem ser preparadas por leitura neste PC. Gate atual: **28/28 PASS**; publicação e ensaio Google real continuam pendentes. Ver [encaminhamento](../../laboratorio/trt-demo/README.md).
+
 ## Piloto da Congregação — atualização de 28/11/2026
 
 O PR #38 usa os dois URLs beta existentes com Google real, home pública e D1 exclusivo de teste. A conta institucional escolhida pelo responsável atua como aluno e equipe. Nome, número USP, e-mail e ingresso vêm do cadastro no banco; o acréscimo ao bootstrap lê o ano do vínculo ALUNO ativo. Número USP e dados acadêmicos são fictícios.

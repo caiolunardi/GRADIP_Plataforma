@@ -3,15 +3,23 @@ param(
  [string]$Repositorio='D:\Projetos\GRADIP_Plataforma',
  [string]$ProvaP2=(Join-Path $env:LOCALAPPDATA 'GRADIP\P2-homologacao\prova.json'),
  [string]$ConfigGoogle=(Join-Path $env:LOCALAPPDATA 'GRADIP\Congregacao-20261130\operacao-google-privada\config-google-privada.json'),
- [string]$Chromium=$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE
+ [string]$Chromium=$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+ [string]$ContaEsperada,
+ [string]$EmailTeste,
+ [string]$NomeTeste,
+ [string]$ClienteGoogle,
+ [string]$Perfil='default',
+ [switch]$GuiarLogin
 )
 $ErrorActionPreference='Stop'
 $raizDemo=Join-Path $env:LOCALAPPDATA 'GRADIP\Congregacao-20261130'
 $codigo=Join-Path $raizDemo ('codigo-'+$Revisao.Substring(0,12))
 $ferramentas=Join-Path $raizDemo 'ferramentas'
 $operacao=Join-Path $raizDemo 'operacao-google-privada'
-if(-not(Test-Path -LiteralPath $ProvaP2)){throw 'Localize a prova P2 institucional existente.'}
-if(-not(Test-Path -LiteralPath $ConfigGoogle)){throw 'Prepare a configuracao Google privada conforme README; nao invente um cliente OAuth.'}
+if(-not(Test-Path -LiteralPath $ProvaP2)){$ProvaP2=Join-Path $operacao 'prova-conta-piloto-privada.json'}
+if(-not $ContaEsperada -and (Test-Path -LiteralPath $ProvaP2)){$ContaEsperada=(Get-Content -LiteralPath $ProvaP2 -Raw -Encoding UTF8 | ConvertFrom-Json).conta_esperada}
+if($ContaEsperada -notmatch '^[0-9a-fA-F]{32}$'){throw 'Informe -ContaEsperada com a conta Cloudflare conferida.'}
+if($Perfil -notmatch '^[a-zA-Z0-9_-]+$'){throw 'Perfil invalido.'}
 $versaoNode=(& node -p 'process.versions.node')
 if($LASTEXITCODE -ne 0 -or [int]($versaoNode.Split('.')[0]) -lt 22){throw 'Use Node 22 ou superior.'}
 & git -C $Repositorio fetch origin refs/heads/feat/demo-congregacao-20261130
@@ -75,10 +83,33 @@ try {
   & node (Join-Path $ferramentas 'node_modules/wrangler/bin/wrangler.js') deploy --dry-run --config $dryCfg --outdir (Join-Path $dryDir 'bundle')
   if($LASTEXITCODE -ne 0){throw 'Dry-run local falhou; nao publicar.'}
  }
+ # Preparo remoto so de leitura; nao depende das pastas do PC do trabalho.
+ $preparoArgs=@('laboratorio/trt-demo/preparar-conta.mjs','--saida',$operacao,'--ferramentas',$ferramentas,'--conta',$ContaEsperada,'--perfil',$Perfil,'--prova-p2',$ProvaP2,'--config-google',$ConfigGoogle)
+ if($EmailTeste){$preparoArgs+=@('--email',$EmailTeste)}
+ if($NomeTeste){$preparoArgs+=@('--nome',$NomeTeste)}
+ if($ClienteGoogle){$preparoArgs+=@('--cliente',$ClienteGoogle)}
+ $resumoPreparo=& node @preparoArgs
+ $statusPreparo=$LASTEXITCODE
+ Write-Host ($resumoPreparo -join [Environment]::NewLine)
+ if($statusPreparo -eq 3){
+  $clienteInformado=Read-Host 'ID do cliente Google WEB existente (termina em .apps.googleusercontent.com; nao e senha)'
+  $preparoArgs+=@('--cliente',$clienteInformado.Trim())
+  & node @preparoArgs
+  $statusPreparo=$LASTEXITCODE
+ }
+ if($statusPreparo -ne 0){throw 'Preparo da conta interrompido; envie somente o JSON.'}
  # O publicador recebe o cliente REAL por parametro; nao usa o cliente ficticio do gate.
- & node laboratorio/trt-demo/publicar.mjs --executar --saida $operacao --ferramentas $ferramentas --prova-p2 $ProvaP2 --config-google $ConfigGoogle
+ & node laboratorio/trt-demo/publicar.mjs --executar --saida $operacao --ferramentas $ferramentas --prova-p2 $ProvaP2 --config-google $ConfigGoogle --perfil $Perfil
  if($LASTEXITCODE -ne 0){throw 'Publicacao interrompida; preserve o estado privado.'}
- Write-Host 'Publicacao feita. Falta ensaiar o login Google real, confirmar o vinculo de teste e conferir a jornada conforme README.'
+ Write-Host 'Publicacao feita. Falta o login Google real do aluno.'
+ if($GuiarLogin){
+  Start-Process 'https://gradip-plataforma-beta.gradip-usp.workers.dev/#/aluno/trancamento-total'
+  [void](Read-Host 'Entre com a conta de teste. Quando o formulario mostrar seus dados, volte aqui e pressione Enter')
+  & node laboratorio/trt-demo/conferir-google.mjs --confirmar-vinculo --executar --saida $operacao --ferramentas $ferramentas --prova-p2 $ProvaP2 --config-google $ConfigGoogle --perfil $Perfil
+  if($LASTEXITCODE -ne 0){throw 'Confirmacao interrompida. Preserve o preparo e envie somente o JSON.'}
+  Start-Process 'https://gradip-servidores-beta.gradip-usp.workers.dev/#/servidor/gerenciador-trancamento'
+  Write-Host 'Entre com a mesma conta no gerenciador. Envie um pedido no aluno e atenda no gerenciador.'
+ }
 } finally {
  Pop-Location
  foreach($nome in $nomes){[Environment]::SetEnvironmentVariable($nome,$anteriores[$nome],'Process')}

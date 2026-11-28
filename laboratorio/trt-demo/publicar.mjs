@@ -28,14 +28,16 @@ try{
  const prova=JSON.parse(readFileSync(provaPath,'utf8').replace(/^\uFEFF/,''));
  if(prova.nome!=='gradip-homologacao'||!/^[0-9a-f]{32}$/i.test(prova.conta_esperada??''))throw new Error('PROVA_INSTITUCIONAL_INVALIDA');
  if(!existsSync(configGooglePath))throw new Error('CONFIGURACAO_GOOGLE_PRIVADA_AUSENTE');
+ const perfil=valor('--perfil')??'default';
+ if(!/^[a-zA-Z0-9_-]+$/.test(perfil))throw new Error('PERFIL_INVALIDO');
  const cadastro=conferirCadastro(JSON.parse(readFileSync(configGooglePath,'utf8').replace(/^\uFEFF/,'')));
  const require=createRequire(join(ferramentas,'package.json')),bin=join(dirname(require.resolve('wrangler/package.json')),'bin/wrangler.js');
- const env={...process.env,CLOUDFLARE_ACCOUNT_ID:prova.conta_esperada,CLOUDFLARE_AUTH_PROFILE:'gradip-institucional',WRANGLER_SEND_METRICS:'false',WRANGLER_SEND_ERROR_REPORTS:'false',CI:'1',NO_COLOR:'1',WRANGLER_LOG_PATH:join(saida,'wrangler-privado.log')};
+ const env={...process.env,CLOUDFLARE_ACCOUNT_ID:prova.conta_esperada,CLOUDFLARE_AUTH_PROFILE:perfil,WRANGLER_SEND_METRICS:'false',WRANGLER_SEND_ERROR_REPORTS:'false',CI:'1',NO_COLOR:'1',WRANGLER_LOG_PATH:join(saida,'wrangler-privado.log')};
  for(const k of ['CLOUDFLARE_API_TOKEN','CF_API_TOKEN','CLOUDFLARE_API_KEY','CF_API_KEY','CLOUDFLARE_EMAIL','CF_EMAIL'])delete env[k];
  // Config de controle NOVA: impede o CLI de descobrir configs do repositório.
  const controle=join(saida,'controle.json');writeFileSync(controle,JSON.stringify({name:'gradip-demo-controle-20261130',account_id:prova.conta_esperada,compatibility_date:'2026-11-28'}));
  const wr=(args)=>{
-   const r=spawnSync(process.execPath,[bin,...args,'--config',controle,'--profile','gradip-institucional'],{cwd:saida,env,input:'y\n',encoding:'utf8',timeout:600000});
+   const r=spawnSync(process.execPath,[bin,...args,'--config',controle],{cwd:saida,env,input:'y\n',encoding:'utf8',timeout:600000});
    const log=String(r.stdout??'')+'\n'+String(r.stderr??'');writeFileSync(join(saida,String(++logSeq).padStart(3,'0')+'-wrangler-privado.txt'),log);
    if(r.status!==0)throw new Error('WRANGLER_FALHOU_'+etapa.toUpperCase());return String(r.stdout??'');
  };
@@ -43,6 +45,7 @@ try{
  const conta=json(wr(['whoami','--json']));if(!conta.accounts?.some(a=>a.id===prova.conta_esperada))throw new Error('PERFIL_NAO_CONFERE_COM_PROVA');
  let estado=existsSync(estadoPath)?JSON.parse(readFileSync(estadoPath,'utf8')):{marca:MARCA,conta:prova.conta_esperada,banco:DB,workers:WORKERS};
  if(estado.marca!==MARCA||estado.conta!==prova.conta_esperada||estado.banco!==DB||JSON.stringify(estado.workers)!==JSON.stringify(WORKERS))throw new Error('ESTADO_PRIVADO_DIVERGENTE');
+ estado.perfil=perfil;
  const salvar=()=>writeFileSync(estadoPath,JSON.stringify(estado,null,2),{mode:0o600});
  let bancos=json(wr(['d1','list','--json'])),alvo=bancos.filter(b=>b.name===DB);
  // Se o encaminhamento anterior já criou o D1 fictício, reaproveitar só

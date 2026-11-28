@@ -15,11 +15,13 @@ try{
  const estado=arquivo(join(dir,'estado-privado.json')),c=conferirCadastro(arquivo(valor('--config-google')??join(dir,'config-google-privada.json')));
  const prova=arquivo(valor('--prova-p2')??join(process.env.LOCALAPPDATA??'.','GRADIP','P2-homologacao','prova.json'));
  if(estado.marca!==MARCA||estado.banco!=='gradip-demo-congregacao-20261130'||estado.conta!==prova.conta_esperada||estado.id===prova.id||!/^[-a-f0-9]{36}$/i.test(estado.id??'')||estado.cadastro_hash!==hashCadastro(c)||!Number.isInteger(estado.marco_google_seq))throw new Error('PROVA_PRIVADA_DIVERGENTE');
+ const perfil=valor('--perfil')??estado.perfil??'default';
+ if(!/^[a-zA-Z0-9_-]+$/.test(perfil))throw new Error('PERFIL_INVALIDO');
  const require=createRequire(join(resolve(valor('--ferramentas')??'.'),'package.json')),bin=join(dirname(require.resolve('wrangler/package.json')),'bin/wrangler.js');
  const cfg=join(dir,'conferencia-google.json');writeFileSync(cfg,JSON.stringify({name:'gradip-conferencia-google',account_id:estado.conta,compatibility_date:'2026-11-28',d1_databases:[{binding:'BANCO',database_name:estado.banco,database_id:estado.id}]}));
- const env={...process.env,CLOUDFLARE_ACCOUNT_ID:estado.conta,CLOUDFLARE_AUTH_PROFILE:'gradip-institucional',CI:'1',WRANGLER_SEND_METRICS:'false',WRANGLER_LOG_PATH:join(dir,'conferencia-google-privada.log')};
+ const env={...process.env,CLOUDFLARE_ACCOUNT_ID:estado.conta,CLOUDFLARE_AUTH_PROFILE:perfil,CI:'1',WRANGLER_SEND_METRICS:'false',WRANGLER_LOG_PATH:join(dir,'conferencia-google-privada.log')};
  for(const k of ['CLOUDFLARE_API_TOKEN','CF_API_TOKEN','CLOUDFLARE_API_KEY','CF_API_KEY','CLOUDFLARE_EMAIL','CF_EMAIL'])delete env[k];
- const wr=args=>{const r=spawnSync(process.execPath,[bin,...args,'--config',cfg,'--profile','gradip-institucional'],{cwd:dir,env,input:'y\n',encoding:'utf8',timeout:120000});if(r.status!==0)throw new Error('WRANGLER_FALHOU_CONFERENCIA');const s=r.stdout.replace(/\x1b\[[0-9;]*m/g,'').trim();for(const i of [0,...Array.from(s.matchAll(/\n(?=[\[{])/g),m=>m.index+1)])try{return JSON.parse(s.slice(i));}catch{}throw new Error('WRANGLER_JSON_INVALIDO');};
+ const wr=args=>{const r=spawnSync(process.execPath,[bin,...args,'--config',cfg],{cwd:dir,env,input:'y\n',encoding:'utf8',timeout:120000});if(r.status!==0)throw new Error('WRANGLER_FALHOU_CONFERENCIA');const s=r.stdout.replace(/\x1b\[[0-9;]*m/g,'').trim();for(const i of [0,...Array.from(s.matchAll(/\n(?=[\[{])/g),m=>m.index+1)])try{return JSON.parse(s.slice(i));}catch{}throw new Error('WRANGLER_JSON_INVALIDO');};
  if(!wr(['whoami','--json']).accounts?.some(x=>x.id===estado.conta))throw new Error('CONTA_DIVERGENTE');
  if(wr(['d1','list','--json']).filter(b=>b.name===estado.banco&&b.uuid===estado.id).length!==1)throw new Error('ALVO_DIVERGENTE');
  const ler=sql=>wr(['d1','execute','BANCO','--remote','--json','--command',sql]).flatMap(x=>x.results??[]);

@@ -1,5 +1,13 @@
 # Pendências — GRADIP Plataforma
 
+## Piloto — publicação pelo responsável com login padrão (28/11/2026)
+
+**Rodada 136, encaminhamento vigente.** O responsável já está autenticado no Wrangler como a conta institucional, no PC de casa. A indicação anterior de `--profile` em `login` e `whoami` estava errada. O pacote foi corrigido para usar `default` por ambiente, conferir conta/UUID e preparar a configuração privada neste PC sem depender das pastas do trabalho. Não é necessário Grok para operar o piloto.
+
+Gate atual **28/28 PASS**, incluindo Chromium/D1 local e recusas de conta/perfil/preparo. O bootstrap faz o gate, quatro builds e dois dry-runs antes da publicação e pode guiar o primeiro login Google/confirmar o vínculo nominal de teste. Cliente Web é reaproveitado por metadados públicos; se oculto, pede o ID público existente, sem ler segredos.
+
+O deploy genérico informado pelo responsável republicou os assets antigos do aluno; o próximo deploy deve usar o bootstrap fixado, que preserva essa versão e atualiza os dois portais. Publicação deste pacote e ensaio real ainda pendentes. Ver [rodada 136](rodadas/2026-11-28-136-publicacao-login-padrao.md) e [roteiro operacional](../laboratorio/trt-demo/README.md).
+
 ## Congregação — Google real e cadastro acadêmico de teste (28/11/2026)
 
 **Encaminhamento vigente, substitui o acesso por código/personas descrito abaixo.** O responsável confirmou sua conta institucional de teste e a mesma conta para os dois portais. A home permanece pública; o formulário de trancamento total pede Google e carrega nome, número USP fictício, e-mail e ingresso do cadastro no D1 exclusivo do piloto. Outros formulários permanecem prévias.
