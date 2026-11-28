@@ -1,0 +1,36 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {join} from 'node:path';
+import {iniciarLocal} from './iniciar-local.mjs';
+import {criarDemonstracao,MARCA} from './worker.mjs';
+import {RAIZ} from './construir.mjs';
+
+test('Demonstração: proteção, duas abas na mesma sessão do navegador, recebimento e atendimento reais no D1', {timeout:120000},async t=>{
+ const senha='senha-ficticia-exclusiva-deste-teste',auth='Basic '+Buffer.from('apresentacao:'+senha).toString('base64');
+ const c=await iniciarLocal({saida:process.env.GRADIP_DEMO_DIST??join(RAIZ,'dist/congregacao'),senha});t.after(()=>c.fechar());
+ assert.equal((await fetch(c.urls.aluno.split('/#')[0])).status,401);
+ assert.equal((await fetch(c.urls.aluno.split('/#')[0],{headers:{authorization:auth,origin:'https://fora.exemplo.invalid'}})).status,403);
+ for(const path of ['/api/adaptador/reservar','/api/operacoes/ACE.ATRIBUICAO.CONCEDER'])assert.equal((await fetch('http://127.0.0.1:4288'+path,{method:'POST',headers:{authorization:auth}})).status,404);
+ const vazio=await criarDemonstracao().fetch(new Request('https://fora.invalid',{headers:{authorization:auth}}),{AMBIENTE:MARCA,DEMO_PORTAL:'ALUNO',DEMO_SENHA:senha,IMPRESSAO_CHAVE:'x'.repeat(32),BANCO:{prepare:()=>({first:async()=>null})}});assert.equal(vazio.status,503);
+ assert.equal((await criarDemonstracao({agora:()=> '2026-12-03T00:00:00.000Z'}).fetch(new Request('https://fora.invalid'),{AMBIENTE:MARCA,DEMO_PORTAL:'ALUNO',DEMO_SENHA:senha,IMPRESSAO_CHAVE:'x'.repeat(32),BANCO:{}})).status,410);
+ const pw=createRequire(join(process.env.GRADIP_PLAYWRIGHT_FERRAMENTAS??RAIZ,'package.json'));
+ const {chromium}=pw('playwright'),browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox']});t.after(()=>browser.close());
+ const context=await browser.newContext({httpCredentials:{username:'apresentacao',password:senha},viewport:{width:1365,height:900},...(process.env.GRADIP_DEMO_VIDEO?{recordVideo:{dir:process.env.GRADIP_DEMO_VIDEO,size:{width:1365,height:900}}}:{})});t.after(()=>context.close());
+ await context.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+ const page=await context.newPage(),equipe=await context.newPage(),errors=[];for(const p of [page,equipe])p.on('pageerror',e=>errors.push(e.message));
+ await page.goto(c.urls.aluno);await page.getByRole('button',{name:'Entrar como aluna fictícia'}).click();await page.locator('#trt-form').waitFor();
+ await equipe.goto(c.urls.equipe);await equipe.getByRole('button',{name:'Entrar como equipe fictícia'}).click();await equipe.getByRole('heading',{name:'Pedidos de trancamento total',exact:true}).waitFor();
+ await page.bringToFront();await page.locator('[name=ingresso_ano]').fill('2024');await page.locator('[name=justificativa]').fill('Pedido fictício para demonstrar o atendimento integrado do Serviço de Graduação.');await page.locator('[name=confirmou]').check();await page.getByRole('button',{name:'Enviar pedido',exact:true}).click();await page.locator('[data-trt-receipt]').waitFor();
+ assert.ok((await page.locator('.demo-congregacao').boundingBox()).y>=0,'aviso demonstrativo continua visível após a rolagem');
+ const pedido=await c.db.prepare('SELECT id,estado_codigo FROM sol_solicitacoes WHERE tipo_codigo=\'TRT\'').first();assert.equal(pedido.estado_codigo,'PENDENTE');
+ await equipe.bringToFront();await equipe.reload();await equipe.getByRole('button',{name:'Abrir pedido',exact:true}).click();await equipe.locator('[data-trt-detail]').waitFor();assert.match(await equipe.locator('[data-trt-detail]').innerText(),/Pedido fictício/);
+ assert.ok((await equipe.locator('.demo-congregacao').boundingBox()).y>=0,'aviso demonstrativo visível também na ficha da equipe');
+ await equipe.getByRole('button',{name:'Registrar conclusão',exact:true}).click();await equipe.locator('[data-trt-detail]').waitFor({state:'hidden'});
+ assert.equal((await c.db.prepare('SELECT estado_codigo FROM sol_solicitacoes WHERE id=?1').bind(pedido.id).first()).estado_codigo,'CONCLUIDO');
+ await page.bringToFront();await page.getByRole('button',{name:'Ver meus pedidos',exact:true}).click();await page.locator('#trt-form').waitFor();assert.match(await page.getByRole('heading',{name:'Meus pedidos de trancamento total'}).locator('..').innerText(),/CONCLUIDO|Conclu/i);
+ assert.equal((await c.db.prepare('SELECT count(*) n FROM int_mensagens').first()).n,1);assert.equal((await c.db.prepare('PRAGMA foreign_key_check').all()).results.length,0);assert.deepEqual(errors,[]);
+ for(const p of [page,equipe])await p.getByRole('button',{name:'Sair da conta',exact:true}).click();
+ await context.close();
+ console.log(JSON.stringify({demonstracao_congregacao:'OK',banco:'D1_LOCAL_REAL',autenticacao:'SIMULADA_EXPLICITA',abas_no_mesmo_perfil:true,email_real_enviado:false,pedido:pedido.id}));
+});

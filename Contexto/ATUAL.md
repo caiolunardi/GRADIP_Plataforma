@@ -1,5 +1,11 @@
 # Estado atual — GRADIP Plataforma
 
+## Congregação de 30/11 — demonstração isolada (28/11/2026)
+
+O responsável precisa apresentar, em 15 minutos e em outro computador, o formulário de trancamento total e o gerenciador funcionando juntos. Preparado laboratório exclusivo sobre o PR #37: duas personas fictícias, frontend e núcleo de pedidos reais, D1 separado, dois hosts para cookies independentes, acesso demonstrativo identificado e protegido por senha, sem efeito no Google ou no B5. Recursos novos com nomes fixos; expiração em 02/12 às 00h BRT. Perfil N2-C2 deste demonstrador, reutilizando os controles do produto.
+
+[Operação para o Grok](../laboratorio/trt-demo/README.md) e [roteiro dos 15 minutos](../apresentação/ROTEIRO_30NOV_PILOTO.md). Publicador e smoke preparados; publicação remota e ensaio no computador de apresentação ainda dependem da execução no PC autorizado. Não declarar URLs online antes de confirmar o resultado. Não incorporar o verificador fictício ao produto. O saldo P3 permanece inalterado.
+
 ## P4 do banco — piloto de trancamento total conectado (28/11/2026)
 
 A pedido do responsável, a jornada de trancamento total foi implementada em branch própria sobre o produto do PR #27 (`68e120ea`), sem integrar os PRs anteriores ou publicar. Perfil localizado: N2-C2 na interface; N3-C2 na sessão, justificativa restrita e escrita. A D-039 já escolhia este piloto; o responsável agora autorizou sua implementação. Não reabrir a P4 visual anterior.
