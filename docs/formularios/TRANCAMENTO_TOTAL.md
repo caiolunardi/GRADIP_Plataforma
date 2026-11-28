@@ -6,7 +6,7 @@ O PR #38 usa os dois URLs beta existentes com Google real, home pública e D1 ex
 
 A identidade nasce pelo primeiro login Google validado no núcleo. Uma confirmação nominal do operador, exclusiva desse D1, é necessária para habilitar a permissão de equipe; não existe elevação automática na rota pública de login. A configuração real permanece privada. Outros formulários continuam prévias.
 
-Implementação preparada; gate atual de 24 casos e ensaio com Google real ainda pendentes por indisponibilidade do executor do GPT. O publicador só pode rodar após gate local aprovado. Nenhuma publicação ou prova remota desta atualização foi feita pelo GPT. Ver [operação](../../laboratorio/trt-demo/README.md) e [rodada 134](../../Contexto/rodadas/2026-11-28-134-google-real-piloto.md). A expiração do piloto em 02/12 às 00h BRT preserva os URLs no build de prévia.
+Gate local concluído na rodada 135: 24/24 casos, Chromium/D1 local com JWKS fictício, quatro builds e dois dry-runs aprovados. A conferência Windows e o ensaio com Google real ainda estão pendentes. O publicador só pode rodar após gate local aprovado. Nenhuma publicação ou prova remota desta atualização foi feita pelo GPT. Ver [operação](../../laboratorio/trt-demo/README.md) e [rodada 134](../../Contexto/rodadas/2026-11-28-134-google-real-piloto.md). A expiração do piloto em 02/12 às 00h BRT preserva os URLs no build de prévia.
 
 ## Estado e escopo
 

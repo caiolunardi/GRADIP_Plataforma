@@ -8,7 +8,7 @@ A identidade não é semeada: o primeiro login Google validado pelo núcleo cria
 
 PR #38 permanece empilhado sobre #37, sem merge. Alvos: os dois Workers beta existentes e `gradip-demo-congregacao-20261130`; nenhuma alteração no banco/Worker do B5. Janela termina em 02/12 às 00h BRT, com prévias públicas preservadas. Classificação N3-C2 localizada em acesso/vínculo/escrita e N2-C2 na interface.
 
-**Validação pendente do operador:** o ambiente de execução do GPT ficou indisponível após a primeira rodada 21/22; falha de preparo RSA do teste corrigida, mas o gate atual de 24 casos, quatro builds, dois dry-runs e a jornada Google real ainda precisam passar. Sintaxe JavaScript conferida separadamente; não equivale a execução. O bootstrap bloqueia publicação se o gate falhar. Não usar o PASS da versão por código como prova do Google.
+**Gate local concluído na rodada 135:** 24/24 testes passaram, incluindo Chromium e D1 local real com JWKS fictício; quatro builds, dois dry-runs e 14 conferências Node de sintaxe também passaram. Foi corrigida apenas uma espera do teste de navegador. A conferência Windows e o ensaio Google real ainda cabem ao operador. O link ao vivo foi inspecionado sem login e ainda exibia a prévia antiga com “Simular envio”; não é evidência de bypass de autenticação. O bootstrap mantém seu gate antes da publicação. Ver [rodada 135](rodadas/2026-11-28-135-gate-google-e-versao-publicada.md).
 
 Próximo passo: executar o [encaminhamento único do Grok](../laboratorio/trt-demo/README.md), verificar a jornada e sair dos dois portais. Depois ensaiar no outro computador que será usado na Congregação. Conta/config/IDs privados fora do Git. Ver [rodada 134](rodadas/2026-11-28-134-google-real-piloto.md).
 

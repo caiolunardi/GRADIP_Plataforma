@@ -31,4 +31,4 @@ Ao concluir no gerenciador: **“É o mesmo pedido, recebido pela equipe e acomp
 
 Não explicar OAuth, Docker, migrations, número de testes ou a confirmação técnica de preparação. Não prometer datas para outros módulos. Se o acesso ao vivo falhar, usar a gravação e seguir a apresentação.
 
-**Estado em 28/11:** implementação Google preparada no PR #38; gate final, publicação e ensaio real ainda dependem da execução no PC autorizado. A autenticação anterior por código foi substituída. Este roteiro não declara homologação institucional concluída.
+**Estado em 28/11:** implementação Google no PR #38 com gate local 24/24, quatro builds e dois dry-runs aprovados; a conferência Windows, publicação e ensaio Google real ainda dependem do PC autorizado. A autenticação anterior por código foi substituída. Este roteiro não declara homologação institucional concluída.
