@@ -22,6 +22,8 @@ import { ehUuid } from '../uuid.mjs';
 import { reacoesDe } from '../catalogo.mjs';
 
 export const MODULO = 'int';
+// TRT-R09: uma cópia apenas quando o contato difere do e-mail da sessão.
+export const copiaDaMensagem = () => [`INSERT INTO int_mensagem_destinatarios (mensagem_id, endereco, papel, pessoa_id) SELECT $mensagem, $email_contato, 'CC', NULL WHERE lower($email_contato) <> (SELECT lower(email_login) FROM ace_identidades WHERE id = $conta) AND ${MARCA}`];
 export const FATO_CONCLUSAO = 'int.TAREFA_CONCLUIDA';
 export const GMAIL = 'GMAIL.MENSAGEM.ENVIAR';
 export const LIMITE_RESERVA = 10;

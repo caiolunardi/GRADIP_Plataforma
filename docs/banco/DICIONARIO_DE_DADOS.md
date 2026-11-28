@@ -20,7 +20,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [11_rc.sql](ddl/proposta/11_rc.sql) | 0011_rc_regras_curriculares.sql | 6 | 0 | 0 |
 | [20_exc.sql](ddl/proposta/20_exc.sql) | 0020_exc_exclusao_disciplinas.sql | 3 | 0 | 0 |
 | [21_trp.sql](ddl/proposta/21_trp.sql) | 0021_trp_trancamento_parcial.sql | 2 | 0 | 0 |
-| [22_trt.sql](ddl/proposta/22_trt.sql) | 0022_trt_trancamento_total.sql | 1 | 0 | 0 |
+| [22_trt.sql](ddl/proposta/22_trt.sql) | 0047_trt_trancamento_total.sql | 1 | 0 | 0 |
 | [23_hab.sql](ddl/proposta/23_hab.sql) | 0023_hab_abertura_habilitacoes.sql | 3 | 0 | 0 |
 | [24_col.sql](ddl/proposta/24_col.sql) | 0024_col_pedido_colacao.sql | 4 | 0 | 0 |
 | [25_dip.sql](ddl/proposta/25_dip.sql) | 0025_dip_processos_diploma.sql | 10 | 0 | 0 |
@@ -3775,7 +3775,7 @@ Regras citadas: TRP-R01. Decisões pendentes e lacunas citadas: —.
 
 ## 22_trt.sql
 
-Futura migration: `0022_trt_trancamento_total.sql`. Linhas de referência semeadas: ace_operacoes (9), ace_perfil_operacoes (12), ace_perfis (2), sol_estados (2), sol_tipos (1).
+Futura migration: `0047_trt_trancamento_total.sql`. Linhas de referência semeadas: ace_operacoes (10), ace_perfil_operacoes (12), ace_perfis (2), sol_estados (2), sol_tipos (1).
 
 ### trt_pedidos
 
@@ -3790,7 +3790,7 @@ Futura migration: `0022_trt_trancamento_total.sql`. Linhas de referência semead
 | Consumidores | Gerenciador do trancamento total. |
 | Atualização | Só na criação (TRT.PEDIDO.ENVIAR). |
 | Exclusão | Não. |
-| Migration | 0022_trt_trancamento_total.sql (proposta) |
+| Migration | 0047_trt_trancamento_total.sql (proposta) |
 | Referenciada por | — |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |

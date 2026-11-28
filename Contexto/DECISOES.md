@@ -241,3 +241,10 @@ A autorização operacional desta rodada cobre a criação do D1 vazio `gradip-h
 | Projetos do Google | login no projeto pessoal G-1 (D-047), só escopos básicos; adaptador no projeto automático do Apps Script institucional, a provar pelo `diagnosticoIdentidade`, ou num projeto padrão institucional se houver permissão; nunca o G-1 | a D-047 já separou a titularidade; o `aud` do adaptador continua diferente de `GOOGLE_CLIENTES` |
 | C13g | o instante do banco conferido entre leituras do próprio relógio do SQLite; controle determinístico com o relógio do JavaScript ±5 s | elimina a comparação entre dois relógios sem afrouxar a asserção nem pôr a hora do Worker na guarda |
 | N-02 | sem migration; documentar que `DOMINIO_NAO_PERMITIDO` com domínio NULL junta três causas | a 0041 é imutável; recriar a tabela não reclassificaria as linhas antigas |
+
+
+## Encaminhamento do responsável — 28/11/2026: formulário de trancamento total
+
+Após a decisão de continuar o desenvolvimento isolado enquanto a homologação P3 segue, o responsável declarou: “certo, bora tornar o formulario de trancamento total utilizavel”. Implementar a jornada sobre o banco já existente, preservando a D-039 e o fluxo de revisão da D-015. Interface N2-C2; sessão, dados restritos e transação N3-C2. Reutilizar os mecanismos de acesso e auditoria aprovados; não iniciar outra campanha geral.
+
+O escopo foi concretizado em código, migration candidata, testes e roteiro de ativação. Não altera a decisão de preservar o runtime do B5 nem concede merge, deploy, envio adicional de e-mail ou operação no D1 compartilhado nesta rodada. Os 25 critérios abertos conservam seus estados. Referência: [rodada 131](rodadas/2026-11-28-131-p4-trancamento-total-piloto.md).

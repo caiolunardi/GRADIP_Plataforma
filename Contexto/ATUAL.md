@@ -1,5 +1,19 @@
 # Estado atual — GRADIP Plataforma
 
+## P4 do banco — piloto de trancamento total conectado (28/11/2026)
+
+A pedido do responsável, a jornada de trancamento total foi implementada em branch própria sobre o produto do PR #27 (`68e120ea`), sem integrar os PRs anteriores ou publicar. Perfil localizado: N2-C2 na interface; N3-C2 na sessão, justificativa restrita e escrita. A D-039 já escolhia este piloto; o responsável agora autorizou sua implementação. Não reabrir a P4 visual anterior.
+
+Entrega: login Google pelo núcleo existente, dados do aluno, confirmação de pedido pendente, envio atômico/idempotente, comprovante e consulta própria; consulta/conclusão/reabertura pela equipe com autorização/versão/auditoria. Migration nova 0047, gerada; as 14 anteriores permanecem byte a byte. TRT continua desligado por padrão no Worker e o build requer configuração explícita.
+
+Verificação local: banco 192/192; frontend 92/92; pacote agrupado TRT 15/15; Chromium com Worker/D1 locais, oito combinações tela/largura/tema sem violação axe detectada ou overflow; três builds Vite. Google e dados fictícios, nenhum e-mail enviado. São autochecagens locais, não prova Google remota ou parecer independente.
+
+Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativação em homologação no alvo autorizado. Preservar runtime B5, teto de e-mails e o saldo oficial de 25 critérios abertos do parecer de 28/11 (20 H + 5 E); nenhum foi encerrado por este incremento. Sem merge, migration remota ou deploy nesta rodada.
+
+[Guia funcional e ativação](../docs/formularios/TRANCAMENTO_TOTAL.md) · [Rodada 131](rodadas/2026-11-28-131-p4-trancamento-total-piloto.md) · [Validação](../docs/formularios/trancamento-total-validacao/RESUMO.json).
+
+## Histórico anterior ao piloto de formulário
+
 ## Banco P3, mandato 13: envio direto para Gmail, C13g e roteiro Google (22/11/2026, São Paulo)
 
 **Entrega:** o mesmo PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**. A reauditoria do mandato 12 ([rodada 074](https://github.com/caiolunardi/GRADIP_Plataforma/blob/ceaa6f387696d2bc5bc5ba75c3ca5d6ee7105f49/Contexto/rodadas/2026-11-22-074-banco-p3-reauditoria-mandato-12.md), branch de auditoria) aprovou o núcleo Gmail e a 0046 e deixou o envio direto preso ao domínio. O código `d60b798`, testado com a árvore limpa (178 de 178, verificador geral com saída 0), trata os quatro pontos:

@@ -10,6 +10,7 @@ import { renderTable } from "../ui/table.js";
 import { renderEmptyState } from "../ui/empty-state.js";
 import { sourceLabel } from "../ui/source-label.js";
 import { pageKindFor } from "../ui/page-kind.js";
+import { trtAtivo, trtHost } from '../modules/trancamento-total.js';
 export { esc };
 
 const link=rotaModulo;
@@ -27,6 +28,7 @@ const table=renderTable;
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento'].includes(state.view);
  // A navegação dos alunos permanece como antes. Nos servidores, cada
  // categoria é um accordion nativo, com a rota atual aberta por padrão.
  const side=(perfil?.menus||[]).map(group=>{
@@ -46,27 +48,27 @@ export function renderShell(state,body){
  }).join("");
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
  '<div class="app-shell" data-design-system="v3" data-page-kind="'+esc(pageKindFor(state.view,byId))+'" data-nav-mode="'+esc(state.navMode)+'" data-audience="'+esc(state.audience||"escolha")+'">'+
- '<aside class="sidebar" aria-label="Navegação principal"><a href="'+(perfil?link(perfil.inicial):"#/inicio")+'" class="platform-brand"><span class="platform-mark">'+icon("layout-grid",21)+'</span><span><strong>GRADIP</strong><small>Serviço de Graduação</small></span></a><nav class="sidebar-nav">'+side+'</nav><div class="side-foot"><span class="status-dot"></span> Protótipo visual<br><small>Sem conexão com a produção</small></div></aside>'+
+ '<aside class="sidebar" aria-label="Navegação principal"><a href="'+(perfil?link(perfil.inicial):"#/inicio")+'" class="platform-brand"><span class="platform-mark">'+icon("layout-grid",21)+'</span><span><strong>GRADIP</strong><small>Serviço de Graduação</small></span></a><nav class="sidebar-nav">'+side+'</nav><div class="side-foot"><span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Requerimentos acadêmicos</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>')+'</div></aside>'+
  '<div class="app-main"><header class="topbar"><div class="institution">'+
  '<span class="institution-logo"><img class="logo-light" src="/assets/ipusp-azul.svg" alt="Instituto de Psicologia da USP"><img class="logo-dark" src="/assets/ipusp-branco.svg" alt="Instituto de Psicologia da USP"></span>'+
  '<div class="institution-title"><strong>'+(perfil?esc(perfil.titulo):"GRADIP · Plataforma integrada")+'</strong><small>Serviço de Graduação — Instituto de Psicologia</small></div></div>'+
- '<div class="top-actions"><span class="chip chip-test">'+esc(sourceLabel(state))+'</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
+ '<div class="top-actions"><span class="chip chip-test">'+esc(conectado?'Serviço conectado':sourceLabel(state))+'</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
  '<label class="theme-label">Aparência <select id="theme-control" aria-label="Aparência"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>'+
  (perfil?'<button type="button" class="btn btn-outline btn-compact" data-action="toggle-layout" aria-label="'+(state.navMode==="sidebar"?"Abas — ativar navegação em abas":"Menu — ativar menu lateral")+'" aria-pressed="'+(state.navMode==="tabs")+'">'+icon("menu",17)+' <span class="hide-small">'+(state.navMode==="sidebar"?"Abas":"Menu")+'</span></button>':"")+
  '<button type="button" class="btn btn-outline btn-compact" data-action="open-help" aria-label="Ajuda">'+icon("circle-help",17)+' <span class="hide-small">Ajuda</span></button>'+
  '<span class="usp-brand"><img class="logo-light" src="/assets/usp-preto.svg" alt="Universidade de São Paulo"><img class="logo-dark" src="/assets/usp-branco.svg" alt="Universidade de São Paulo"></span></div></header>'+
  '<div class="institution-bar" aria-hidden="true"></div>'+
  '<main id="main-content" class="content" tabindex="-1">'+
- '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL")+'</div><h1>'+(perfil&&state.view===perfil.inicial?esc(perfil.titulo):esc(m.title))+'</h1><p>'+esc(m.subtitle)+'</p></div><span class="beta-label">PRÉVIA VISUAL</span></div>'+
+ '<div class="page-heading"><div><div class="eyebrow">SERVIÇO DE GRADUAÇÃO / '+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL")+'</div><h1>'+(perfil&&state.view===perfil.inicial?esc(perfil.titulo):esc(m.title))+'</h1><p>'+esc(m.subtitle)+'</p></div><span class="beta-label">'+(conectado?'SERVIÇO CONECTADO':'PRÉVIA VISUAL')+'</span></div>'+
  '<div class="content-body">'+body+'</div></main>'+
- '<footer class="footer">GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica</footer></div></div>'+
+ '<footer class="footer">'+(conectado?'GRADIP · Serviço de Graduação · Requerimentos acadêmicos':'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica')+'</footer></div></div>'+
  (state.modal?renderModal(state.modal):"")+
  '<div id="toast" role="status" aria-live="polite" aria-atomic="true" class="toast" data-empty="true"></div>';
 }
 function modulesGrid(ids){
  return '<div class="module-grid">'+ids.map(id=>{
  const m=byId[id];
- return '<a class="module-tile" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">Abrir prévia '+icon("arrow-right",16)+'</span></a>';
+ return '<a class="module-tile" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">'+(id==='trancamento-total'&&trtAtivo()?'Abrir formulário':'Abrir prévia')+' '+icon("arrow-right",16)+'</span></a>';
  }).join("")+'</div>';
 }
 function renderHome(){
@@ -77,13 +79,14 @@ function renderHome(){
  '</div>'+note("<strong>Perfis simulados.</strong> A escolha não é login nem controle de acesso. Na versão funcional, as permissões serão conferidas no backend.");
 }
 function renderRequests(){
- return metrics([["Formulários na prévia","05","Sem envio de solicitações"],["Atendimento","Simulado","Nenhuma solicitação real"],["Navegação","Centralizada","Componentes reutilizados"]])+
+ return metrics(trtAtivo()?[["Formulário conectado","01","Trancamento total"],["Outros formulários","04","Prévias visuais"],["Navegação","Centralizada","Componentes reutilizados"]]:[["Formulários na prévia","05","Sem envio de solicitações"],["Atendimento","Simulado","Nenhuma solicitação real"],["Navegação","Centralizada","Componentes reutilizados"]])+
  panel("Formulários para estudantes","Escolha um procedimento para visualizar o formulário.",modulesGrid(formIds))+
  panel("Consultas acadêmicas","Grade horária em formato web, com visualização semanal e agenda responsiva.",modulesGrid(["grade-aluno"]))+
  note("Os prazos, regras e disponibilidade dos formulários reais não são reproduzidos nesta demonstração.","warning");
 }
 const renderField=renderDemoField;
 function renderForm(m){
+ if(m.id==='trancamento-total'&&trtAtivo())return trtHost();
  return '<div class="form-layout"><div class="form-main">'+
  note("<strong>Formulário demonstrativo.</strong> Campos inspirados no sistema original. Não use para pedidos reais.","warning")+
  '<div class="form-progress" aria-label="Etapas do formulário">'+m.sections.map((s,i)=>'<button type="button" data-action="scroll-section" data-section="sec-'+i+'"><span>'+(i+1)+'</span>'+esc(s.title.replace(/^\d+\.\s*/,""))+'</button>').join("")+'</div>'+
@@ -108,6 +111,7 @@ function renderPeople(){
  note("Os registros são inventados para este laboratório. O futuro cadastro central só será implementado na fase do banco relacional.");
 }
 function renderManager(m,state){
+ if(m.id==='gerenciador-trancamento'&&trtAtivo())return trtHost();
  const tabs=[{id:"pendentes",label:"Pendentes"},{id:"concluidos",label:"Concluídos"},{id:"relatorios",label:"Relatórios"}];
  const tab=tabs.some(t=>t.id===state.tab)?state.tab:"pendentes";
  const title=m.id==="gerenciador-habilitacoes"?"Abertura de Habilitação":"Trancamento Total";

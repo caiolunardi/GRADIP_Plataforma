@@ -1,6 +1,9 @@
 # Matrículas e trancamentos: exclusão de disciplinas, trancamento parcial e trancamento total
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026).** Nada deste domínio está implementado: o DDL é proposta, nunca aplicada em banco nenhum. Cobre três módulos da camada Domínio, cada um com um tipo de pedido sobre o núcleo de solicitações: `exc` (exclusão de disciplinas), `trp` (trancamento parcial) e `trt` (trancamento total). O que todo pedido tem (envio, identificação do solicitante, recibo, Meus pedidos, fila de identificação) está em [solicitações](../solicitacoes/README.md) e não se repete aqui.
+> **Atualização de 28/11/2026:** o trancamento total tem [implementação candidata de piloto](../../../formularios/TRANCAMENTO_TOTAL.md): recebimento, consulta própria e atendimento básico da equipe, com a migration 0047 preparada e sem aplicação remota. Exclusão/trancamento parcial e as demais operações descritas abaixo continuam propostas. O estado de implantação é o do Contexto; os relatos do legado abaixo são o retrato de 12/11.
+
+
+> **Estado: PROPOSTO (rodada 1, 12/11/2026).** Registro arquitetural de origem: DDL proposto; a atualização do piloto TRT está indicada acima. Cobre três módulos da camada Domínio, cada um com um tipo de pedido sobre o núcleo de solicitações: `exc` (exclusão de disciplinas), `trp` (trancamento parcial) e `trt` (trancamento total). O que todo pedido tem (envio, identificação do solicitante, recibo, Meus pedidos, fila de identificação) está em [solicitações](../solicitacoes/README.md) e não se repete aqui.
 
 ## 1. Estado
 
@@ -23,7 +26,7 @@ As fichas das três fontes estão no [INVENTARIO_LEGADO.md](../../INVENTARIO_LEG
 |---|---|---|---|---|
 | `exc` | `exc_pedidos` (subtipo), `exc_pedido_habilitacoes`, `exc_itens` | [20_exc.sql](../../ddl/proposta/20_exc.sql) | `0020_exc_exclusao_disciplinas` | 0002, 0003, 0008, 0010 |
 | `trp` | `trp_pedidos` (subtipo), `trp_itens` | [21_trp.sql](../../ddl/proposta/21_trp.sql) | `0021_trp_trancamento_parcial`, só depois da L-01 | 0008, 0010 |
-| `trt` | `trt_pedidos` (subtipo) | [22_trt.sql](../../ddl/proposta/22_trt.sql) | `0022_trt_trancamento_total` | 0008 |
+| `trt` | `trt_pedidos` (subtipo) | [22_trt.sql](../../ddl/proposta/22_trt.sql) | `0047_trt_trancamento_total` | 0008 |
 
 Os três ficam no pacote P4. Pela decisão D-039 do repositório (16/11/2026), o trancamento total é o primeiro piloto de escrita; na ordem sugerida para os demais, a exclusão vem em seguida e o trancamento parcial vem depois das habilitações, porque espera a L-01 ([PLANO_IMPLEMENTACAO.md](../../PLANO_IMPLEMENTACAO.md), seção 7.1). Diagrama: [diagramas/solicitacoes.md](../../diagramas/solicitacoes.md).
 

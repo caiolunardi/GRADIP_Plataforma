@@ -83,7 +83,7 @@ export function fontes() {
     const reg = sql.match(/^-- Registro: (.*)$/m);
     return { nome, caminho: join(PROPOSTA, nome), sql, migration: m ? m[1] : null, modulo: m ? m[2] : null, numero: m ? Number(m[1].slice(0, 4)) : null,
       natureza: cab ? cab[1] : 'CRIACAO', pacote: cab ? cab[2] : 'P2', adr: cab ? cab[3] : 'ADR-B007', regras: cab ? cab[4].trim() : null, descricao: reg ? reg[1].trim() : null };
-  }).filter((f) => f.numero !== null && noRecorte(f.numero));
+  }).filter((f) => f.numero !== null && noRecorte(f.numero)).sort((a,b) => a.numero - b.numero);
 }
 
 // O corpo é o DDL anotado sem o bloco de cabeçalho (as linhas até o

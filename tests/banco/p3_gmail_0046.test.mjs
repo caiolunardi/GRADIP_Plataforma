@@ -90,14 +90,18 @@ test('M12 prova 9: a 0046 expande um P3 povoado com as 13 migrations sem mudar o
     for (const t of ['ace_identidades', 'ace_sessoes', 'ace_atribuicoes', 'ace_entradas_recusadas', 'aud_eventos', 'pes_pessoas', 'pes_emails']) assert.ok(antes[t].length > 0, t);
     assert.equal(lerJson(dir, "SELECT count(*) AS n FROM ace_sessoes WHERE portal IS NOT NULL", config13)[0].n, 5);
 
-    // A 0046 é a única pendente.
-    const lista = wranglerLocal(['d1', 'migrations', 'list', 'BANCO'], { persistir: dir });
+    // Preservar a campanha histórica da 0046: a fixture de upgrade desta
+    // etapa contém exatamente 14 arquivos, mesmo quando o produto evolui.
+    const m14=join(base,'migrations-14');mkdirSync(m14);
+    for(const f of [...APLICADAS,NOVA])cpSync(join(RAIZ,'migrations',f),join(m14,f));
+    const config14=join(base,'wrangler.14.jsonc');writeFileSync(config14,configComMigrations(m14));
+    const lista = wranglerLocal(['d1', 'migrations', 'list', 'BANCO'], { persistir: dir, config:config14 });
     assert.equal(lista.status, 0, lista.saida);
     assert.match(lista.saida, new RegExp(NOVA.replace('.', '\\.')));
     for (const f of APLICADAS) assert.equal(lista.saida.includes(f), false, `${f} não pode estar pendente`);
-    const ap46 = wranglerLocal(['d1', 'migrations', 'apply', 'BANCO'], { persistir: dir });
+    const ap46 = wranglerLocal(['d1', 'migrations', 'apply', 'BANCO'], { persistir: dir, config:config14 });
     assert.equal(ap46.status, 0, ap46.saida);
-    const re = wranglerLocal(['d1', 'migrations', 'apply', 'BANCO'], { persistir: dir });
+    const re = wranglerLocal(['d1', 'migrations', 'apply', 'BANCO'], { persistir: dir, config:config14 });
     assert.equal(re.status, 0, re.saida);
     assert.match(re.saida, /No migrations to apply/);
     registrar({ suite: 'gmail0046', caso: 'M12-9 0046 sobre o P3 povoado e reaplicação', esperado: 'só a 0046 pendente; depois nenhuma', obtido: 'conforme' });
@@ -121,7 +125,10 @@ test('M12 prova 9: a 0046 expande um P3 povoado com as 13 migrations sem mudar o
     assert.deepEqual(novas(antes.sis_migracoes_registro, depois.sis_migracoes_registro).map((x) => x.nome), [NOVA]);
     registrar({ suite: 'gmail0046', caso: 'M12-9 dados do P3 povoado depois da 0046', esperado: 'iguais; só as linhas da 0046 a mais', obtido: 'conforme' });
 
-    // Catálogo, d1_migrations, registro, checksums e FK (R-01 a R-05).
+    // A preservação byte a byte e dos dados da 0046 foi conferida acima.
+    // Só agora avançar o banco até o catálogo atual (incluindo o piloto TRT).
+    const atual=wranglerLocal(['d1','migrations','apply','BANCO'],{persistir:dir});assert.equal(atual.status,0,atual.saida);
+    // Catálogo atual, d1_migrations, registro, checksums e FK (R-01 a R-05).
     const { itens } = conferirCatalogo(dir);
     assert.deepEqual(itens.map((i) => i.id.slice(0, 4)), ['R-01', 'R-02', 'R-03', 'R-04', 'R-05']);
     registrar({ suite: 'gmail0046', caso: 'M12-9 catálogo, checksums e FK depois da 0046', esperado: 'R-01 a R-05', obtido: `${itens.filter((i) => i.ok).length}/5` });
@@ -178,12 +185,12 @@ test('M12 prova 9: a 0046 expande um P3 povoado com as 13 migrations sem mudar o
     conferirCatalogo(dir);
     registrar({ suite: 'gmail0046', caso: 'M12-9 Worker do mandato 12 no P3 expandido', esperado: 'Gmail admitido entra; contas antigas iguais; R-01 a R-05', obtido: 'conforme' });
 
-    // D1 vazio: as 14 migrations, catálogo conferido.
+    // D1 vazio: todas as migrations atuais, incluindo a expansão TRT.
     const vazio = join(base, 'vazio');
     const av = wranglerLocal(['d1', 'migrations', 'apply', 'BANCO'], { persistir: vazio });
     assert.equal(av.status, 0, av.saida);
     const { retrato } = conferirCatalogo(vazio);
-    assert.deepEqual(retrato.registro.map((x) => x.nome.slice(0, 4)), [...APLICADAS, NOVA].map((f) => f.slice(0, 4)));
-    registrar({ suite: 'gmail0046', caso: 'M12-9 0001 a 0046 num D1 local vazio', esperado: '14 migrations; R-01 a R-05', obtido: `${retrato.registro.length} migrations; conforme` });
+    assert.deepEqual(retrato.registro.map((x) => x.nome),readdirSync(join(RAIZ,'migrations')).filter(f=>f.endsWith('.sql')).sort());
+    registrar({ suite: 'gmail0046', caso: 'M12-9 migrations atuais num D1 local vazio', esperado: '15 migrations; R-01 a R-05', obtido: `${retrato.registro.length} migrations; conforme` });
   } finally { rmSync(base, { recursive: true, force: true }); }
 });

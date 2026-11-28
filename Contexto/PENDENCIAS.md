@@ -1,5 +1,19 @@
 # Pendências — GRADIP Plataforma
 
+## P4 do banco — piloto de trancamento total conectado (28/11/2026)
+
+A pedido do responsável, a jornada de trancamento total foi implementada em branch própria sobre o produto do PR #27 (`68e120ea`), sem integrar os PRs anteriores ou publicar. Perfil localizado: N2-C2 na interface; N3-C2 na sessão, justificativa restrita e escrita. A D-039 já escolhia este piloto; o responsável agora autorizou sua implementação. Não reabrir a P4 visual anterior.
+
+Entrega: login Google pelo núcleo existente, dados do aluno, confirmação de pedido pendente, envio atômico/idempotente, comprovante e consulta própria; consulta/conclusão/reabertura pela equipe com autorização/versão/auditoria. Migration nova 0047, gerada; as 14 anteriores permanecem byte a byte. TRT continua desligado por padrão no Worker e o build requer configuração explícita.
+
+Verificação local: banco 192/192; frontend 92/92; pacote agrupado TRT 15/15; Chromium com Worker/D1 locais, oito combinações tela/largura/tema sem violação axe detectada ou overflow; três builds Vite. Google e dados fictícios, nenhum e-mail enviado. São autochecagens locais, não prova Google remota ou parecer independente.
+
+Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativação em homologação no alvo autorizado. Preservar runtime B5, teto de e-mails e o saldo oficial de 25 critérios abertos do parecer de 28/11 (20 H + 5 E); nenhum foi encerrado por este incremento. Sem merge, migration remota ou deploy nesta rodada.
+
+[Guia funcional e ativação](../docs/formularios/TRANCAMENTO_TOTAL.md) · [Rodada 131](rodadas/2026-11-28-131-p4-trancamento-total-piloto.md) · [Validação](../docs/formularios/trancamento-total-validacao/RESUMO.json).
+
+## Histórico anterior ao piloto de formulário
+
 ## Banco — entrega local do P3 (17/11/2026, atualizada em 22/11/2026, mandato 13)
 
 - [x] Claude entregar o P3 local conforme o mandato 09 (rodada 055): PR rascunho da branch `claude/p3-acesso-adaptador` para `claude/p2-migrations-nucleo`, [rodada 056](rodadas/2026-11-17-056-banco-p3-local-mandato-09.md).

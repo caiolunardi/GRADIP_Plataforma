@@ -15,6 +15,8 @@ import "./design/v3-components.css";
 import "./design/v3-pages.css";
 // P4 — correções de acessibilidade rastreáveis, sem alterar a paleta da V3.
 import "./design/a11y-p4.css";
+import './design/trancamento-total.css';
+import { trtAtivo, criarControleTrt } from './modules/trancamento-total.js';
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import { resolveRoute } from "./modules/routes.js";
 import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";
@@ -51,7 +53,10 @@ const state=makePreviewUiState({
 const dialogController=createDialogController(root,document,()=>closeModal());
 const toastController=createToastController(()=>document.getElementById("toast"));
 let gradeVisualExplicit=false;
-const demoDirty=createDirtyGuard(()=>window.confirm("Você preencheu campos desta demonstração. Deseja descartá-los e sair?"));
+const demoDirty=createDirtyGuard(()=>window.confirm("Você preencheu campos deste formulário. Deseja descartá-los e sair?"));
+let trtController=null;
+try{if(trtAtivo())trtController=criarControleTrt({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: serviço de trancamento indisponível; configuração não exibida.');}
+function mountTrt(){const host=document.querySelector('[data-trt-host]');if(host&&!trtController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}trtController?.montar(host,state.view==='gerenciador-trancamento'?'equipe':'aluno');}
 function route(){return resolveRoute(location.hash,fixedAudience);}
 function pageTitle(){
  const m=byId[state.view]||byId.inicio;
@@ -73,6 +78,7 @@ function initShell(){
  const select=document.getElementById("theme-control");
  if(select&&window.GradipTheme)select.value=window.GradipTheme.getPreference();
  applyRouteLifecycle(document,pageTitle(),state.audience);
+ mountTrt();
 }
 function paintPage(){
  const m=byId[state.view]||byId.inicio;
@@ -88,7 +94,11 @@ function paintPage(){
  const shell=document.querySelector(".app-shell");
  if(shell)shell.dataset.pageKind=pageKindFor(state.view,byId);
  const sourceChip=document.querySelector(".chip-test");
- if(sourceChip)sourceChip.textContent=sourceLabel(state);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento'].includes(state.view);
+ if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':sourceLabel(state);
+ const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':'PRÉVIA VISUAL';
+ const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Requerimentos acadêmicos</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
+ const footer=document.querySelector('.footer');if(footer)footer.textContent=conectado?'GRADIP · Serviço de Graduação · Requerimentos acadêmicos':'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
  const heading=document.querySelector(".page-heading");
  if(heading){
   heading.querySelector("h1").textContent=pageTitle();
@@ -107,6 +117,7 @@ function paintPage(){
   group.classList.toggle("nav-section--active",current);
   if(current&&!group.open)group.open=true;
  });
+ mountTrt();
 }
 function navigate(){
  const next=route();

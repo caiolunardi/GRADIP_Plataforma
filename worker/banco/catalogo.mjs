@@ -14,12 +14,14 @@ import * as int from './modulos/int.mjs';
 import * as aud from './modulos/aud.mjs';
 import * as doc from './modulos/doc.mjs';
 import * as sol from './modulos/sol.mjs';
+import * as trt from './modulos/trt.mjs';
 
 export const MODULOS_DO_NUCLEO = [sis, ins, pes, ace, int, aud, doc, sol];
+export const MODULOS_DE_DOMINIO = [trt];
 
 export function montarCatalogo(extras = []) {
   const m = new Map();
-  for (const mod of [...MODULOS_DO_NUCLEO, ...extras]) for (const op of mod.operacoes ?? []) {
+  for (const mod of [...MODULOS_DO_NUCLEO, ...MODULOS_DE_DOMINIO, ...extras]) for (const op of mod.operacoes ?? []) {
     if (m.has(op.codigo)) throw new Error(`operação repetida no catálogo do código: ${op.codigo}`);
     if (!op.codigo.startsWith(mod.MODULO.toUpperCase() + '.')) throw new Error(`${op.codigo} declarada fora do módulo ${mod.MODULO}`);
     m.set(op.codigo, { ...op, modulo: mod.MODULO });
@@ -32,7 +34,7 @@ export function modulosHabilitados(env) {
 // Reações a um fato, na ordem dos módulos. O módulo que publica o fato não
 // nomeia quem reage: cada módulo declara as suas em `reacoes`.
 export function reacoesDe(fato, extras = []) {
-  return [...MODULOS_DO_NUCLEO, ...extras].flatMap((mod) => (mod.reacoes ?? []).filter((r) => r.fato === fato).map((r) => ({ ...r, modulo: mod.MODULO })));
+  return [...MODULOS_DO_NUCLEO, ...MODULOS_DE_DOMINIO, ...extras].flatMap((mod) => (mod.reacoes ?? []).filter((r) => r.fato === fato).map((r) => ({ ...r, modulo: mod.MODULO })));
 }
 // Confere o catálogo do código contra ace_operacoes.
 export async function conferirCatalogo(db, catalogo) {

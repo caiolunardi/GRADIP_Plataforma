@@ -2,7 +2,9 @@
 -- PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO
 -- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
 -- Módulo trt (Trancamento total de matrícula) · camada DOMINIO
--- Estado: PROPOSTO. Futura migration: 0022_trt_trancamento_total.sql
+-- Migration: migrations/0047_trt_trancamento_total.sql
+-- Natureza: CRIACAO · Pacote: P4 · ADR: ADR-B007 · Regras: TRT-R01, TRT-R04, TRT-R05, TRT-R06, TRT-R08, TRT-R09
+-- Registro: Cria o subtipo e o catálogo do piloto de trancamento total, sem abrir o serviço nem atribuir perfis; preserva as migrations 0001–0046 aplicadas.
 -- Subtipo de sol_solicitacoes. O Registro ID do legado vira o id do
 -- pedido; "Data de Conclusão" vira encerrado_em de sol_solicitacoes
 -- (com o histórico em sol_eventos); "E-mail Enviado" e a reserva
@@ -42,6 +44,7 @@ INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo) VALUES
   ('trt', 'ADMINISTRADOR', 'Equipe do trancamento total', 'Conclui, reabre e avisa o aluno. No legado, o gerenciador em uso (1.0) não tem autorização no servidor: achado crítico registrado no repositório legado.', 1);
 
 INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, le_dado_restrito, descricao, desde, ativa) VALUES
+  ('TRT.FORMULARIO.CONSULTAR', 'trt', 'LEITURA', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Consulta a disponibilidade, os próprios dados e os vinte pedidos mais recentes da conta no portal do aluno.', '0.1.0', 1),
   ('TRT.PEDIDO.ENVIAR', 'trt', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Recebe o pedido; havendo pedido pendente da mesma conta, exige a confirmação explícita, conferida na mesma transação.', '0.1.0', 1),
   ('TRT.PEDIDOS.LISTAR', 'trt', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Fila de pedidos pendentes e concluídos.', '0.1.0', 1),
   ('TRT.PEDIDO.ABRIR', 'trt', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Abre um pedido, inclusive a justificativa.', '0.1.0', 1),

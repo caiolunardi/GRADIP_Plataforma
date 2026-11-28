@@ -24,6 +24,8 @@ import { instrucoesDeEmailPrincipal, emailDisponivel } from './pes.mjs';
 
 export const MODULO = 'sol';
 export const LIMITE_TEXTO = 4000;
+// Escrita compartilhada pelos domínios, sem estes escreverem tabelas sol.
+export const declaracaoAceita = () => [`UPDATE sol_solicitacoes SET declaracao_versao = $declaracao, declaracao_aceita_em = ${INSTANTE} WHERE id = $entidade AND ${MARCA}`];
 const PERIODO = /^[0-9]{4}[12]$/;
 
 const EMAIL_DA_SESSAO = '(SELECT email_login FROM ace_identidades WHERE id = $conta)';
