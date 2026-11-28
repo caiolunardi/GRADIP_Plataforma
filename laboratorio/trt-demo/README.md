@@ -1,34 +1,46 @@
-# Demonstração funcional — Congregação, 30/11/2026
+# Piloto BETA nos links existentes — Congregação, 30/11/2026
 
-Uma rodada de apresentação: aluna fictícia envia trancamento total; equipe fictícia consulta, abre e conclui; a aluna vê a situação atualizada. Usa o frontend e o núcleo Worker/D1 do PR #37. O acesso é **simulado e identificado na tela**, sob uma senha exclusiva da apresentação. Não é homologação do Google OAuth nem efetivação de matrícula no Júpiter.
+**Este encaminhamento substitui o do commit `d2609bcf`.** O responsável determinou usar os dois links já publicados, com formulário e gerenciador operando sobre dados fictícios. Não criar novos endereços de portal. A publicação temporária nesses dois Workers está autorizada; o conteúdo continua BETA e não altera matrícula no Júpiter.
 
-## Isolamento e classificação
+| Área | Link da apresentação |
+|---|---|
+| Formulário do aluno | https://gradip-plataforma-beta.gradip-usp.workers.dev/#/aluno/trancamento-total |
+| Gerenciador da equipe | https://gradip-servidores-beta.gradip-usp.workers.dev/#/servidor/gerenciador-trancamento |
 
-N2-C2 para esta demonstração com pessoas fictícias. Reutiliza os controles e as provas N3-C2 do incremento de produto, sem reexecutar a campanha P3. O verificador fictício existe apenas neste entrypoint de laboratório, não é importado pelo produto. Não há alteração em `src/`, `worker/banco/`, migrations históricas ou configs de implantação institucional.
+O aluno fictício envia, recebe comprovante e consulta seus pedidos. A equipe fictícia vê o mesmo registro, abre e conclui. São o frontend e o núcleo Worker/D1 do PR #37, com acesso demonstrativo identificado. O banco dedicado contém somente pessoas e pedidos fictícios. Não é nova prova de login Google nem liberação para solicitações institucionais reais.
 
-Alvos **novos e fixos**: D1 `gradip-demo-congregacao-20261130`; Workers `gradip-demo-aluno-20261130` e `gradip-demo-equipe-20261130`. Não têm acionadores, integração Workspace, envio de e-mail nem rotas do adaptador. As mensagens do recibo ficam apenas na outbox isolada. O marcador exclusivo do banco é obrigatório antes de abrir o serviço. O acesso encerra automaticamente em **02/12/2026 às 00h BRT**.
+## Operação concentrada no Grok
 
-Os dois portais usam a API no próprio host: os cookies de aluno/equipe não se sobrescrevem. Não é necessário trocar de perfil Chrome ou usar Console para apresentar.
-
-## Operador: Grok, no PC já autorizado
-
-1. Ler este documento e usar o SHA exato informado no encaminhamento do PR. Conferir o código e o diff do laboratório. Não fazer merge para publicar a demonstração.
-2. Localizar a prova P2 existente no PC do trabalho e o perfil `gradip-institucional`. Não solicitar novo login se a sessão já funciona. A prova só identifica a conta; o banco de homologação não recebe comandos de escrita.
-3. Extrair `PrepararDemonstracao.ps1` do SHA conferido e executar com `-Revisao <SHA>`. O script cria worktree separado e ferramentas privadas; não troca a branch do clone de trabalho. Alternativamente, em checkout já separado com as dependências, executar:
+1. Conferir o HEAD atualizado do PR #38 e o SHA indicado pelo GPT. Usar checkout separado; não executar o encaminhamento antigo ou criar os Workers `gradip-demo-*`. Não fazer merge para esta operação.
+2. Localizar a prova P2 e o perfil `gradip-institucional` já existentes no PC autorizado. `PrepararDemonstracao.ps1 -Revisao <SHA>` faz o fetch, cria worktree separado, instala Vite/Wrangler em pasta privada e chama o publicador. A alternativa, com ferramentas já disponíveis, é:
 
 ```powershell
-node laboratorio/trt-demo/publicar.mjs --executar --ferramentas <pasta-das-ferramentas> --prova-p2 <caminho-da-prova.json> --saida <pasta-privada-desta-operacao>
+node laboratorio/trt-demo/publicar.mjs --executar --ferramentas <pasta-das-ferramentas> --prova-p2 <caminho-da-prova.json> --saida <pasta-privada-operacao-beta>
 ```
 
-Sem `--executar`, o comando só imprime o plano e não chama o Wrangler. A publicação confere a conta, cria exclusivamente o D1 novo, aplica as 15 migrations, carrega as duas pessoas fictícias, publica dois Workers e faz um envio/conclusão HTTP real nesses alvos. Guarda credenciais, URLs e estado de retomada fora do Git. Não apaga pedidos, não restaura banco e não altera o B5.
+Sem `--executar`, imprime o plano e não chama o Wrangler. Conta e alvos são conferidos. O publicador preserva a versão ativa de **cada portal beta antes de qualquer escrita remota**; recusa versão desconhecida ou tráfego dividido. Os backups e o estado de retomada ficam fora do Git, em `operacao-beta-privada`. Uma nova implantação concorrente interrompe a publicação.
 
-4. A publicação só termina em `OK` depois de confirmar o acesso reservado, portais corretos, recebimento, conclusão, 15 migrations, FK zero e sessões do smoke encerradas. Em interrupção, preservar a pasta e diagnosticar o primeiro erro; nunca trocar o alvo por homologação para contornar falha. Banco já existente sem prova privada desta operação é recusado.
-5. Abrir as **duas URLs retornadas pelo comando**, entrar com o usuário `apresentacao` e a senha de `ACESSO_PRIVADO.txt`, depois clicar na persona fictícia de cada portal. Fazer um ensaio visual e conferir em 1280×720. Deixar a fila **pendente vazia**: os pedidos dos ensaios devem ser concluídos, preservados na trilha. Nunca usar DELETE para limpar.
-6. Entregar a Caio os dois links, a instrução de acesso em canal privado, o resumo sanitizado e o resultado do ensaio. Não enviar a senha, configs, logs privados ou `segredos-privados.json` para o Git. Não publicar dados de alunos, telas de login institucional ou capturas de Execuções reais.
+3. O único banco aceito é `gradip-demo-congregacao-20261130`, separado de `gradip-homologacao`. As 15 migrations e a carga fictícia são aplicadas nesse alvo. Se a operação antiga já criou esse D1, só é reutilizado quando a prova privada antiga confirma exatamente conta, nome, UUID e finalidade. Não adotar banco só pelo nome; não copiar, apagar ou restaurar dados da homologação.
+4. Publicar **somente** `gradip-plataforma-beta` e `gradip-servidores-beta`. O script preserva assets antigos por sete dias e confere os URLs exatos. Não implantar o entrypoint demonstrativo em `gradip-banco-homologacao`. Não alterar B5, adaptador, Google, acionadores, e-mails, plano Cloudflare ou domínio.
+5. O publicador faz um pedido fictício completo, abre/conclui com a equipe, confere o D1 e encerra suas sessões. `OK` depende desse resultado, de FK zero e das 15 migrations; não basta os sites carregarem. Em falha depois de publicar um dos portais, diagnosticar e concluir o smoke ou **reverter os portais tocados às versões preservadas**, sem restaurar/apagar o D1. Essa reversão operacional já está incluída no escopo autorizado.
+6. Fazer o ensaio visual nos **links da tabela**, em duas abas do mesmo navegador, a 1280×720. O portal continua público; somente o acesso ao piloto pede o **código da demonstração**, guardado em `ACESSO_PRIVADO.txt`. Informar o código uma vez em cada portal antes da apresentação, depois entrar na persona fictícia. Não é necessário Console, login Google ou troca de perfil Chrome. Não projetar o código.
+7. Ao terminar o ensaio, concluir os pedidos de teste pelo gerenciador, preservando o histórico. A fila pendente deve estar vazia para Caio fazer um novo envio ao vivo. Entregar os dois links, instrução privada de acesso e `RESUMO_SANITIZADO.json`. Não enviar configs, segredos, backups brutos, senhas ou logs privados para o Git.
 
-O escopo operacional de criação/publicação desses recursos demonstrativos está autorizado pelo pedido da apresentação de 30/11. Executar as etapas já autorizadas sem novas perguntas de permissão. Se faltar material, localizar nos preparos existentes primeiro e reunir somente a lacuna indispensável numa mensagem. Não gerar código adicional extenso, alterar o produto, rodar lotes de auditoria ou aguardar o B5 para publicar este ambiente separado.
+Executar o escopo já autorizado sem novas perguntas de permissão. Primeiro recuperar dos preparos existentes o material necessário; reunir apenas lacunas indispensáveis numa mensagem. Não gerar código adicional extenso e não reabrir auditorias P3. Não esperar o B5 para esta alteração dos portais beta: o banco e o Worker dos ensaios permanecem preservados.
 
-## Plano B e verificações locais
+## Reversão e fim do período
+
+As operações do piloto encerram automaticamente em **02/12/2026 às 00h BRT**. Os dois URLs continuam acessíveis e passam ao build visual de reserva, sem envio conectado. O encerramento **não retorna 410 para o site inteiro** e não apaga pedidos. O banco fictício fica preservado.
+
+O estado privado identifica a versão anterior de cada Worker. Para restaurar a publicação anterior, usar o Wrangler do mesmo perfil e conta:
+
+```text
+wrangler rollback <versao-anterior-do-portal> --name <nome-exato-do-portal> --config <controle-privado.json> --profile gradip-institucional --message "Retorno da apresentacao de 30/11"
+```
+
+Aplicar apenas às versões e nomes registrados no backup, conferir o resultado e registrar no relatório. Não adivinhar IDs. Não reverter o Worker do banco ou apagar migrations para desfazer uma apresentação.
+
+## Verificações locais e plano B
 
 ```sh
 node laboratorio/trt-demo/construir.mjs
@@ -36,14 +48,8 @@ node --test --test-concurrency=1 laboratorio/trt-demo/operador.test.mjs laborato
 node laboratorio/trt-demo/iniciar-local.mjs
 ```
 
-Requer Node 22+, Vite e Wrangler; o teste de navegador também requer Playwright/Chromium. `GRADIP_UI_FERRAMENTAS`, `WRANGLER_FERRAMENTAS` e `GRADIP_PLAYWRIGHT_FERRAMENTAS` permitem reutilizar instalações separadas; `PLAYWRIGHT_CHROMIUM_EXECUTABLE` seleciona Chromium já instalado. Todos os comandos locais usam loopback e D1 temporário, sem conta Cloudflare. O estado local dura enquanto o processo estiver aberto; encerrar remove só a cópia temporária. Banco migrado e assets devem ser preparados e ensaiados **antes** de ficar sem internet.
+Node 22+, Vite e Wrangler. O navegador requer Playwright/Chromium. Variáveis `GRADIP_UI_FERRAMENTAS`, `WRANGLER_FERRAMENTAS`, `GRADIP_PLAYWRIGHT_FERRAMENTAS` e `PLAYWRIGHT_CHROMIUM_EXECUTABLE` reutilizam ferramentas separadas. O local usa só loopback e D1 temporário novo; precisa ser preparado antes de ficar sem internet. O script `gravar.mjs <pasta>` cria o vídeo de reserva com o FFmpeg do Playwright já instalado.
 
-Guardar a gravação de reserva no computador da apresentação. Ela reproduz a jornada real do laboratório; é identificada como gravação, não execução ao vivo. Não depender de instalar Node, Docker ou fazer login Google no projetor.
+**Calibração:** N2-C2 no piloto fictício; reutiliza o núcleo do produto, sem promover o backend institucional ou encerrar critérios de auditoria. O verificador fictício existe somente neste entrypoint. Não importá-lo pelo produto. Justificativa e permissões seguem os controles já implementados; recibos ficam na outbox fictícia, sem consumidor. Nenhuma chamada sai para o Google.
 
-Para reproduzir a gravação quando necessário: `node laboratorio/trt-demo/gravar.mjs <pasta-de-videos>`. Requer também o FFmpeg do Playwright já instalado. O arquivo é gerado fora do produto e não deve ser incluído no Git.
-
-## Fala sugerida durante o piloto
-
-“Este é um piloto funcional com dados fictícios. O aluno faz o pedido e recebe uma confirmação. A equipe vê a mesma solicitação, acompanha o atendimento e registra a conclusão. O portal está sendo preparado para uso institucional; esta demonstração não altera matrícula nem envia mensagens reais.”
-
-Encerrar o laboratório depois da apresentação; se for preciso continuar o piloto, definir o ambiente e a ativação institucional separadamente. Não levar este entrypoint ou suas credenciais fictícias para o Worker do banco.
+**Fala sugerida:** “Este é um piloto beta, com dados fictícios. O aluno faz o pedido e recebe uma confirmação; a equipe vê a mesma solicitação e acompanha o atendimento. Estamos preparando esse caminho integrado para os serviços de graduação.”

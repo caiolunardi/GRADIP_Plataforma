@@ -2,7 +2,7 @@
 
 > **Área de trabalho independente do produto GRADIP.** Esta pasta **não faz parte da aplicação**, não altera seus contratos, não integra builds/deploys e não substitui a documentação técnica em `Contexto/` e `docs/`.
 
-**Atualização de 28/11:** o [roteiro da apresentação](ROTEIRO_30NOV_PILOTO.md) agora prevê uma jornada funcional de trancamento total, com dados fictícios e ambiente demonstrativo isolado. A publicação e o ensaio final têm conferência própria; os demais módulos mantêm suas classificações.
+**Atualização de 28/11:** o [roteiro da apresentação](ROTEIRO_30NOV_PILOTO.md) agora prevê uma jornada funcional de trancamento total, com dados fictícios nos dois URLs beta já publicados, usando banco separado. A publicação e o ensaio final têm conferência própria; os demais módulos mantêm suas classificações.
 
 ## Contexto
 - **Evento:** reunião da Congregação do Instituto de Psicologia da USP (IPUSP).

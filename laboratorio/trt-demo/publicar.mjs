@@ -1,4 +1,4 @@
-// Operador único do ambiente ISOLADO. Nunca lê configuração do B5 nem
+// Operador do piloto temporário nos dois URLs beta existentes. Não lê o B5 nem
 // admite nomes arbitrários de Worker/banco. Sem --executar é só plano local.
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
@@ -10,12 +10,13 @@ import {MARCA,ENCERRA_EM} from './worker.mjs';
 
 const argv=process.argv.slice(2),valor=k=>argv.includes(k)?argv[argv.indexOf(k)+1]:null;
 const DB='gradip-demo-congregacao-20261130';
-const WORKERS={ALUNO:'gradip-demo-aluno-20261130',EQUIPE:'gradip-demo-equipe-20261130'};
-const saida=resolve(valor('--saida')??join(process.env.LOCALAPPDATA??RAIZ,'GRADIP','Congregacao-20261130','operacao-privada'));
+const WORKERS={ALUNO:'gradip-plataforma-beta',EQUIPE:'gradip-servidores-beta'};
+const URLS={ALUNO:'https://gradip-plataforma-beta.gradip-usp.workers.dev',EQUIPE:'https://gradip-servidores-beta.gradip-usp.workers.dev'};
+const saida=resolve(valor('--saida')??join(process.env.LOCALAPPDATA??RAIZ,'GRADIP','Congregacao-20261130','operacao-beta-privada'));
 const ferramentas=resolve(valor('--ferramentas')??RAIZ);
 const provaPath=resolve(valor('--prova-p2')??join(process.env.LOCALAPPDATA??RAIZ,'GRADIP','P2-homologacao','prova.json'));
 if(!argv.includes('--executar')){
- console.log(JSON.stringify({demonstracao_congregacao:'PLANO',novos_recursos:{banco:DB,workers:Object.values(WORKERS)},acesso:'SENHA_DE_DEMONSTRACAO',dados:'DUAS_PESSOAS_FICTICIAS',google:false,emails:false,crons:false,ambientes_existentes_alterados:false,encerra_em:ENCERRA_EM,executar:'Acrescentar --executar. Prova P2 e perfil institucional são conferidos antes de criar recursos.'}));process.exit(0);
+ console.log(JSON.stringify({demonstracao_congregacao:'PLANO',novo_banco:DB,workers_beta_existentes:WORKERS,urls:URLS,acesso:'CODIGO_DA_DEMONSTRACAO_SOMENTE_NO_PILOTO',dados:'DUAS_PESSOAS_FICTICIAS',google:false,emails:false,crons:false,backup_de_versoes:'OBRIGATORIO_ANTES_DA_PUBLICACAO',b5_alterado:false,encerra_em:ENCERRA_EM,apos_prazo:'PREVIAS_BETA_PUBLICAS_CONTINUAM',executar:'Acrescentar --executar. Publica temporariamente nos dois Workers beta existentes, após conferir conta e preservar as versões atuais.'}));process.exit(0);
 }
 mkdirSync(saida,{recursive:true});
 const estadoPath=join(saida,'estado-privado.json'),segredosPath=join(saida,'segredos-privados.json');
@@ -40,8 +41,20 @@ try{
  if(estado.marca!==MARCA||estado.conta!==prova.conta_esperada||estado.banco!==DB||JSON.stringify(estado.workers)!==JSON.stringify(WORKERS))throw new Error('ESTADO_PRIVADO_DIVERGENTE');
  const salvar=()=>writeFileSync(estadoPath,JSON.stringify(estado,null,2),{mode:0o600});
  let bancos=json(wr(['d1','list','--json'])),alvo=bancos.filter(b=>b.name===DB);
+ // Se o encaminhamento anterior já criou o D1 fictício, reaproveitar só
+ // com a prova privada exata daquela operação. Não adotar banco pelo nome.
+ const legadoPath=join(dirname(saida),'operacao-privada','estado-privado.json');
+ if(!estado.id&&alvo.length===1&&existsSync(legadoPath)){
+   const antigo=JSON.parse(readFileSync(legadoPath,'utf8'));
+   if(antigo.marca===MARCA&&antigo.conta===prova.conta_esperada&&antigo.banco===DB&&antigo.id===alvo[0].uuid&&antigo.workers?.ALUNO==='gradip-demo-aluno-20261130'&&antigo.workers?.EQUIPE==='gradip-demo-equipe-20261130'){estado.id=antigo.id;estado.d1_reaproveitado_da_operacao_anterior=true;salvar();}
+ }
  if(alvo.length>1||(!estado.id&&alvo.length))throw new Error('BANCO_EXISTENTE_SEM_PROVA_DESTA_EXECUCAO');
  if(estado.id&&(!alvo.length||alvo[0].uuid!==estado.id))throw new Error('UUID_DA_DEMONSTRACAO_DIVERGENTE');
+ // Guardar a implantação ativa dos DOIS portais antes da primeira escrita.
+ // Não adotar um canário/rollout dividido nem versão desconhecida.
+ etapa='backup_beta';estado.backups??={};
+ const atual=p=>{const ds=json(wr(['deployments','list','--name',WORKERS[p],'--json']));if(!Array.isArray(ds)||!ds.length)throw new Error('IMPLANTACAO_BETA_NAO_CONFIRMADA');const ultimo=ds.toSorted((a,b)=>String(a.created_on).localeCompare(String(b.created_on))).at(-1);if(ultimo.versions?.length!==1||ultimo.versions[0].percentage!==100||!/^[-0-9a-f]{36}$/i.test(ultimo.versions[0].version_id??''))throw new Error('TRAFEGO_BETA_NAO_UNITARIO');return ultimo;};
+ for(const p of ['ALUNO','EQUIPE'])if(!estado.backups[p]){const deployment=atual(p),versao=deployment.versions[0].version_id;const detalhe=json(wr(['versions','view',versao,'--name',WORKERS[p],'--json']));if(detalhe.id!==versao)throw new Error('BACKUP_BETA_DIVERGENTE');writeFileSync(join(saida,'backup-beta-'+p.toLowerCase()+'.json'),JSON.stringify({worker:WORKERS[p],url:URLS[p],deployment,detalhe},null,2),{mode:0o600});estado.backups[p]={worker:WORKERS[p],versao};salvar();}
  if(!estado.id){etapa='criacao_isolada';salvar();wr(['d1','create',DB,'--update-config=false']);bancos=json(wr(['d1','list','--json']));alvo=bancos.filter(b=>b.name===DB);if(alvo.length!==1)throw new Error('NOVO_D1_NAO_CONFIRMADO');estado.id=alvo[0].uuid;salvar();}
  if(estado.id===prova.id)throw new Error('BANCO_COMPARTILHADO_RECUSADO');
  etapa='build';console.log('Construindo dois portais exclusivos da demonstração...');const artefatos=join(saida,'artefatos');await construir(artefatos,{ferramentas});
@@ -58,8 +71,11 @@ try{
  if(typeof segredos.DEMO_SENHA!=='string'||segredos.DEMO_SENHA.length<24||typeof segredos.IMPRESSAO_CHAVE!=='string'||segredos.IMPRESSAO_CHAVE.length<32)throw new Error('SEGREDOS_DA_DEMONSTRACAO_INVALIDOS');
  writeFileSync(segredosPath,JSON.stringify(segredos),{mode:0o600});estado.urls??={};
  for(const p of ['ALUNO','EQUIPE']){
+   const corrente=atual(p).versions[0].version_id;
+   if(corrente!==estado.backups[p].versao&&corrente!==estado.publicacoes?.[p]?.versao)throw new Error('VERSAO_BETA_MUDOU_DURANTE_PREPARO');
    etapa='deploy_'+p.toLowerCase();escreverConfig({...config,name:WORKERS[p],assets:{...config.assets,directory:join(artefatos,p.toLowerCase())},vars:{AMBIENTE:MARCA,DEMO_PORTAL:p}});
-   const log=wr(['deploy','--secrets-file',segredosPath,'--no-autoconfig']);const url=log.match(/https:\/\/gradip-demo-(?:aluno|equipe)-20261130\.[a-z0-9-]+\.workers\.dev\b/)?.[0];if(!url)throw new Error('URL_DEMONSTRACAO_NAO_CONFIRMADA');estado.urls[p]=url;salvar();
+   const log=wr(['deploy','--secrets-file',segredosPath,'--no-autoconfig','--old-asset-ttl','604800','--tag','congregacao-trt-20261130']);
+   if(!log.includes(URLS[p]))throw new Error('URL_BETA_NAO_CONFIRMADA');estado.urls[p]=URLS[p];estado.publicacoes??={};estado.publicacoes[p]={versao:atual(p).versions[0].version_id};salvar();
  }
  escreverConfig(config);
  const auth='Basic '+Buffer.from('apresentacao:'+segredos.DEMO_SENHA).toString('base64');
@@ -89,7 +105,7 @@ try{
  const fk=resultado(consulta('PRAGMA foreign_key_check'));if(fk.length)throw new Error('VIOLACAO_FK_NA_DEMONSTRACAO');
  const catalogo=resultado(consulta("SELECT (SELECT count(*) FROM d1_migrations) AS migrations,(SELECT count(*) FROM trt_pedidos) AS pedidos,(SELECT count(*) FROM ace_sessoes WHERE encerrada_em IS NULL) AS sessoes_abertas"))[0];
  if(catalogo.migrations!==15||catalogo.sessoes_abertas!==0)throw new Error('FECHO_DO_SMOKE_DIVERGENTE');
- writeFileSync(join(saida,'ACESSO_PRIVADO.txt'),'DEMONSTRAÇÃO COM DADOS FICTÍCIOS\nAluno: '+estado.urls.ALUNO+'/#/aluno/trancamento-total\nEquipe: '+estado.urls.EQUIPE+'/#/servidor/gerenciador-trancamento\nUsuário: apresentacao\nSenha: '+segredos.DEMO_SENHA+'\nEncerra automaticamente: '+ENCERRA_EM+'\n',{mode:0o600});
- const resumo={demonstracao_congregacao:'OK',banco:'NOVO_EXCLUSIVO',portais_publicados:2,urls:estado.urls,smoke:'RECEBIMENTO_E_CONCLUSAO_CONFIRMADOS',migrations:catalogo.migrations,violacoes_fk:0,sessoes_do_smoke_abertas:0,autenticacao:'DEMONSTRATIVA_SOB_SENHA',emails_enviados:0,google_acessado:false,crons:0,b5_alterado:false,acesso:'ACESSO_PRIVADO.txt na pasta privada da operação',encerra_em:ENCERRA_EM};
+ writeFileSync(join(saida,'ACESSO_PRIVADO.txt'),'PILOTO BETA COM DADOS FICTÍCIOS\nAluno: '+estado.urls.ALUNO+'/#/aluno/trancamento-total\nEquipe: '+estado.urls.EQUIPE+'/#/servidor/gerenciador-trancamento\nCódigo da demonstração: '+segredos.DEMO_SENHA+'\nInformar uma vez no campo do piloto em cada portal, antes da apresentação. Os demais módulos seguem em prévia pública.\nEncerra automaticamente: '+ENCERRA_EM+'; após esse instante, os dois portais continuam como prévias visuais.\n',{mode:0o600});
+ const resumo={demonstracao_congregacao:'OK',banco:'FICTICIO_EXCLUSIVO',portais_beta_atualizados:2,urls:estado.urls,versoes_anteriores:'PRESERVADAS_PRIVADAMENTE',smoke:'RECEBIMENTO_E_CONCLUSAO_CONFIRMADOS',migrations:catalogo.migrations,violacoes_fk:0,sessoes_do_smoke_abertas:0,autenticacao:'CODIGO_DA_DEMONSTRACAO',emails_enviados:0,google_acessado:false,crons:0,b5_alterado:false,acesso:'ACESSO_PRIVADO.txt na pasta privada da operação',encerra_em:ENCERRA_EM,apos_prazo:'PREVIAS_BETA_PUBLICAS_CONTINUAM'};
  writeFileSync(join(saida,'RESUMO_SANITIZADO.json'),JSON.stringify(resumo,null,2));console.log(JSON.stringify(resumo));
 }catch(e){console.log(JSON.stringify({demonstracao_congregacao:'INTERROMPIDA',etapa,motivo:/^[A-Z0-9_]+$/.test(e.message)?e.message:'FALHA_LOCAL_DE_OPERACAO',orientacao:'Preservar a pasta privada; não publicar logs/config/segredos no Git. Não repetir contra homologação nem trocar o alvo.'}));process.exitCode=2;}

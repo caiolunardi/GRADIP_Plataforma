@@ -7,7 +7,7 @@ $ErrorActionPreference='Stop'
 $raizDemo=Join-Path $env:LOCALAPPDATA 'GRADIP\Congregacao-20261130'
 $codigo=Join-Path $raizDemo ('codigo-'+$Revisao.Substring(0,12))
 $ferramentas=Join-Path $raizDemo 'ferramentas'
-$operacao=Join-Path $raizDemo 'operacao-privada'
+$operacao=Join-Path $raizDemo 'operacao-beta-privada'
 if(-not(Test-Path -LiteralPath $ProvaP2)){throw 'Prova institucional P2 nao encontrada. Localize a prova existente; nao recrie a homologacao.'}
 $versaoNode=(& node -p 'process.versions.node')
 if($LASTEXITCODE -ne 0 -or [int]($versaoNode.Split('.')[0]) -lt 22){throw 'Use o Node 22 ou superior existente neste PC.'}

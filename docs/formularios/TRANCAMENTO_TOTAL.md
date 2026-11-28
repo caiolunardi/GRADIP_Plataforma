@@ -10,6 +10,8 @@ O formulário passa a receber requerimentos, não a efetivar automaticamente tra
 
 **Etapa:** implementação e verificação local com contas/dados fictícios. Sem migration remota, deploy, e-mail real, acionador ou alteração do ambiente B5. As pendências da campanha P3 permanecem com seus estados próprios. Publicação e uso real têm decisão própria; este documento não os antecipa.
 
+**Apresentação de 30/11:** o responsável autorizou o formulário e o gerenciador nos dois URLs beta existentes, com D1 dedicado a dados fictícios e acesso demonstrativo. Esse modo temporário possui [operação própria](../../laboratorio/trt-demo/README.md), preserva a homologação/B5 e não representa ativação institucional deste candidato. Os demais módulos continuam em prévia.
+
 ## Jornada do aluno
 
 1. Abrir o trancamento total no portal do aluno e entrar com a conta Google habilitada. A identidade vem do token conferido pelo Worker; o navegador não escolhe titular ou e-mail de login.

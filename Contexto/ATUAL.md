@@ -1,5 +1,11 @@
 # Estado atual — GRADIP Plataforma
 
+## Congregação — usar os dois URLs beta existentes (28/11/2026)
+
+O responsável determinou operar o formulário e o gerenciador ao vivo nos links já publicados: `gradip-plataforma-beta.gradip-usp.workers.dev` e `gradip-servidores-beta.gradip-usp.workers.dev`, com dados fictícios e indicação BETA. O portal será o encerramento da apresentação, depois dos Apps Scripts. O encaminhamento de criação de novos URLs da rodada 132 está substituído.
+
+Publicador do PR #38 retargetado somente aos dois Workers beta, com preservação das versões anteriores, D1 fictício separado, código do piloto e smoke completo. Demais módulos continuam prévias públicas. Após 02/12 às 00h BRT, os URLs continuam acessíveis no build visual de reserva. Nenhuma mudança no B5 ou em dados institucionais. Ver [rodada 133](rodadas/2026-11-28-133-piloto-nos-links-beta.md) e [operação do Grok](../laboratorio/trt-demo/README.md). Publicação e smoke remotos ainda aguardam o PC autorizado; não declarar os links atualizados antes da conferência.
+
 ## Congregação de 30/11 — demonstração isolada (28/11/2026)
 
 O responsável precisa apresentar, em 15 minutos e em outro computador, o formulário de trancamento total e o gerenciador funcionando juntos. Preparado laboratório exclusivo sobre o PR #37: duas personas fictícias, frontend e núcleo de pedidos reais, D1 separado, dois hosts para cookies independentes, acesso demonstrativo identificado e protegido por senha, sem efeito no Google ou no B5. Recursos novos com nomes fixos; expiração em 02/12 às 00h BRT. Perfil N2-C2 deste demonstrador, reutilizando os controles do produto.

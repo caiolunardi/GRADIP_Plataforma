@@ -11,14 +11,14 @@ const senha='gravacao-ficticia-somente-local-20261130',c=await iniciarLocal({sai
 let browser,context;
 try{
  browser=await chromium.launch({headless:true,slowMo:180,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox']});
- context=await browser.newContext({httpCredentials:{username:'apresentacao',password:senha},viewport:{width:1440,height:900},recordVideo:{dir:destino,size:{width:1440,height:900}}});
+ context=await browser.newContext({viewport:{width:1440,height:900},recordVideo:{dir:destino,size:{width:1440,height:900}}});
  await context.route('**/*',r=>['localhost','127.0.0.1'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
  const p=await context.newPage(),video=p.video(),pausa=()=>p.waitForTimeout(2400);
- await p.goto(c.urls.aluno);await p.getByRole('button',{name:'Entrar como aluna fictícia'}).waitFor();await pausa();await p.getByRole('button',{name:'Entrar como aluna fictícia'}).click();await p.locator('#trt-form').waitFor();
+ await p.goto(c.urls.aluno);await p.getByLabel('Código da demonstração').fill(senha);await p.getByRole('button',{name:'Entrar como aluna fictícia'}).waitFor();await pausa();await p.getByRole('button',{name:'Entrar como aluna fictícia'}).click();await p.locator('#trt-form').waitFor();
  await p.locator('[name=ingresso_ano]').fill('2024');await pausa();
  await p.locator('[name=justificativa]').fill('Pedido fictício para demonstrar o atendimento integrado do Serviço de Graduação.');await pausa();await p.locator('[name=confirmou]').check();await pausa();
  await p.getByRole('button',{name:'Enviar pedido',exact:true}).click();await p.locator('[data-trt-receipt]').waitFor();await pausa();
- await p.goto(c.urls.equipe);await p.getByRole('button',{name:'Entrar como equipe fictícia'}).click();await p.getByRole('button',{name:'Abrir pedido',exact:true}).waitFor();await pausa();await p.getByRole('button',{name:'Abrir pedido',exact:true}).click();await p.locator('[data-trt-detail]').waitFor();await pausa();
+ await p.goto(c.urls.equipe);await p.getByLabel('Código da demonstração').fill(senha);await p.getByRole('button',{name:'Entrar como equipe fictícia'}).click();await p.getByRole('button',{name:'Abrir pedido',exact:true}).waitFor();await pausa();await p.getByRole('button',{name:'Abrir pedido',exact:true}).click();await p.locator('[data-trt-detail]').waitFor();await pausa();
  await p.getByRole('button',{name:'Registrar conclusão',exact:true}).scrollIntoViewIfNeeded();await pausa();await p.getByRole('button',{name:'Registrar conclusão',exact:true}).click();await p.locator('[data-trt-detail]').waitFor({state:'hidden'});await p.locator('[data-trt-filter]').selectOption('CONCLUIDO');await p.getByRole('button',{name:'Abrir pedido',exact:true}).waitFor();await pausa();
  await p.goto(c.urls.aluno);await p.locator('#trt-form').waitFor();await p.getByRole('heading',{name:'Meus pedidos de trancamento total'}).scrollIntoViewIfNeeded();await pausa();
  const fim=await c.db.prepare("SELECT count(*) n FROM sol_solicitacoes WHERE estado_codigo='CONCLUIDO' AND tipo_codigo='TRT'").first();if(fim.n!==1)throw new Error('Conclusão não conferida.');
