@@ -1,5 +1,11 @@
 # Trancamento total — primeiro formulário conectado
 
+## Clareza do requerimento — rodada 137
+
+A interface foi reorganizada a pedido do responsável após o primeiro uso: o trancamento e sua abrangência vêm antes da identificação. Nome, número USP, ingresso e contato aparecem como resumo; correções são uma opção recolhida e abrem automaticamente se faltarem dados ou houver erro. A justificativa é apresentada como motivo do trancamento, a confirmação conserva o texto aceito e a ação principal diz “Enviar pedido de trancamento total”.
+
+As validações, titularidade, estado do pedido, tratamento de divergência e gravação transacional são as mesmas. Foram aprovados 29 testes locais, incluindo as jornadas e oito recortes de acessibilidade. Nenhuma migration. Ver [registro](../../Contexto/rodadas/2026-11-28-137-clareza-formulario-trancamento.md).
+
 ## Operação corrigida — rodada 136
 
 Publicação pelo PowerShell do responsável, usando o login padrão já realizado. O publicador não passa mais `--profile` ao `whoami`. Prova de conta/UUID e config privada podem ser preparadas por leitura neste PC. Gate atual: **28/28 PASS**; publicação e ensaio Google real continuam pendentes. Ver [encaminhamento](../../laboratorio/trt-demo/README.md).

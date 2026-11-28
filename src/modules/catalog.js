@@ -71,7 +71,7 @@ export const modulos=[
   {title:"5. Trancamento",fields:disciplinas,repeatable:true},
   {title:"6. Justificativa",fields:[texto("Justificativa (opcional)")]}
  ]},
- {id:"trancamento-total",title:"Pedido de Trancamento Total de Matrícula",short:"Trancamento Total",icon:"calendar-x",type:"form",subtitle:"Requerimento de trancamento total.",source:"sistemas/trancamento-total/formulario/src/TrancamentoFormApp.html",sections:[
+ {id:"trancamento-total",title:"Pedido de Trancamento Total de Matrícula",short:"Trancamento Total",icon:"calendar-x",type:"form",subtitle:"Solicite o trancamento de todas as disciplinas do semestre vigente e acompanhe seu pedido.",source:"sistemas/trancamento-total/formulario/src/TrancamentoFormApp.html",sections:[
   {title:"1. Sobre a solicitação",text:"Condições para solicitar o trancamento total."},
   {title:"2. Identificação",fields:identificacao},
   {title:"3. Justificativa",fields:[texto("Justificativa (opcional)")]},

@@ -47,15 +47,15 @@ test('TRT no Chromium: aluno, resposta perdida, equipe, reflow e acessibilidade'
  const {page,errors}=await pagina('sub-ficticio-1','um@exemplo.invalid',ALUNO+'/#/aluno/trancamento-total');
  await page.locator('#trt-form').waitFor();await page.locator('[name=ingresso_ano]').fill('2026');await page.locator('[name=justificativa]').fill('Justificativa fictícia restrita para a jornada.');await page.locator('[name=confirmou]').check();
  page.once('dialog',d=>d.dismiss());await page.getByRole('link',{name:'Exclusão de Disciplinas',exact:true}).click();assert.equal(await page.locator('[name=justificativa]').inputValue(),'Justificativa fictícia restrita para a jornada.');
- await page.getByRole('button',{name:'Enviar pedido',exact:true}).click();await page.locator('[data-trt-receipt]').waitFor();
+ await page.getByRole('button',{name:'Enviar pedido de trancamento total',exact:true}).click();await page.locator('[data-trt-receipt]').waitFor();
  assert.equal((await um(c.db,"SELECT count(*) n FROM trt_pedidos")).n,1);assert.ok((await page.locator('[data-trt-receipt]').innerText()).includes('Identificador do pedido'));
  const primeiro=(await um(c.db,"SELECT solicitacao_id FROM sol_textos_restritos WHERE campo='JUSTIFICATIVA'")).solicitacao_id;
  await page.getByRole('button',{name:'Ver meus pedidos',exact:true}).click();await page.locator('#trt-form').waitFor();await page.locator('[name=ingresso_ano]').fill('2026');await page.locator('[name=confirmou]').check();
- await page.getByRole('button',{name:'Enviar pedido',exact:true}).click();await page.locator('[data-trt-error]').waitFor();assert.equal((await um(c.db,'SELECT count(*) n FROM trt_pedidos')).n,1);
+ await page.getByRole('button',{name:'Enviar pedido de trancamento total',exact:true}).click();await page.locator('[data-trt-error]').waitFor();assert.equal((await um(c.db,'SELECT count(*) n FROM trt_pedidos')).n,1);
  await page.locator('[name=ciente_pendente]').check();
  const sent=[];page.on('request',r=>{if(r.url().endsWith('/TRT.PEDIDO.ENVIAR'))sent.push(r.postData());});
  await page.route(API+'/api/operacoes/TRT.PEDIDO.ENVIAR',async route=>{await route.fetch();await route.abort('failed');},{times:1});
- await page.getByRole('button',{name:'Enviar pedido',exact:true}).click();await page.getByRole('button',{name:'Confirmar o mesmo envio',exact:true}).waitFor();assert.equal((await um(c.db,'SELECT count(*) n FROM trt_pedidos')).n,2);
+ await page.getByRole('button',{name:'Enviar pedido de trancamento total',exact:true}).click();await page.getByRole('button',{name:'Confirmar o mesmo envio',exact:true}).waitFor();assert.equal((await um(c.db,'SELECT count(*) n FROM trt_pedidos')).n,2);
  await page.getByRole('button',{name:'Confirmar o mesmo envio',exact:true}).click();await page.locator('[data-trt-receipt]').waitFor();assert.equal((await um(c.db,'SELECT count(*) n FROM trt_pedidos')).n,2);assert.equal(sent.length,2);assert.equal(sent[0],sent[1]);assert.equal((await um(c.db,'SELECT count(*) n FROM int_mensagens')).n,2);
  await page.getByRole('button',{name:'Ver meus pedidos',exact:true}).click();await page.locator('#trt-form').waitFor();
  const measurements=[];

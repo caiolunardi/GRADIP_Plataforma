@@ -1,5 +1,11 @@
 # Pendências — GRADIP Plataforma
 
+## Trancamento total — pedido em destaque (28/11/2026)
+
+Rodada 137: o responsável confirmou o funcionamento do formulário autenticado e pediu uma apresentação mais clara do requerimento. A tela passa a destacar trancamento total, abrangência e semestre vigente. A identificação pré-carregada fica em resumo; campos de correção ficam recolhidos, abrindo automaticamente quando faltam dados ou há erros. Justificativa, confirmação e botão citam explicitamente o trancamento.
+
+**Verificação:** 29/29 testes locais, incluindo as duas jornadas Chromium, perda de resposta/idempotência, troca de conta e acessibilidade sem violações nos oito recortes de aluno/equipe, 320/1280 px e claro/escuro. Quatro builds Vite aprovados e revisão visual desktop/mobile. Nenhuma mudança no backend, cadastro, declaração aceita ou regras do requerimento. A revisão de interface ainda precisa ser publicada no PC já autenticado; os registros do piloto devem ser reaproveitados. Ver [rodada 137](rodadas/2026-11-28-137-clareza-formulario-trancamento.md).
+
 ## Piloto — publicação pelo responsável com login padrão (28/11/2026)
 
 **Rodada 136, encaminhamento vigente.** O responsável já está autenticado no Wrangler como a conta institucional, no PC de casa. A indicação anterior de `--profile` em `login` e `whoami` estava errada. O pacote foi corrigido para usar `default` por ambiente, conferir conta/UUID e preparar a configuração privada neste PC sem depender das pastas do trabalho. Não é necessário Grok para operar o piloto.

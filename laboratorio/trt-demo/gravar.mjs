@@ -19,9 +19,9 @@ try{
  const p=await context.newPage(),video=p.video(),pausa=()=>p.waitForTimeout(2400);
  await p.goto(c.urls.aluno);await p.getByRole('button',{name:'Entrar com Google (ensaio local)'}).waitFor();await pausa();await p.getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();await p.locator('#trt-form').waitFor();
  await c.db.batch(sqlConfirmacao(f.cadastro).map(q=>c.db.prepare(q)));
- await p.locator('[name=ingresso_ano]').fill('2024');await pausa();
+ await pausa();
  await p.locator('[name=justificativa]').fill('Pedido fictício para demonstrar o atendimento integrado do Serviço de Graduação.');await pausa();await p.locator('[name=confirmou]').check();await pausa();
- await p.getByRole('button',{name:'Enviar pedido',exact:true}).click();await p.locator('[data-trt-receipt]').waitFor();await pausa();
+ await p.getByRole('button',{name:'Enviar pedido de trancamento total',exact:true}).click();await p.locator('[data-trt-receipt]').waitFor();await pausa();
  await p.goto(c.urls.equipe);await p.getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();await p.getByRole('button',{name:'Abrir pedido',exact:true}).waitFor();await pausa();await p.getByRole('button',{name:'Abrir pedido',exact:true}).click();await p.locator('[data-trt-detail]').waitFor();await pausa();
  await p.getByRole('button',{name:'Registrar conclusão',exact:true}).scrollIntoViewIfNeeded();await pausa();await p.getByRole('button',{name:'Registrar conclusão',exact:true}).click();await p.locator('[data-trt-detail]').waitFor({state:'hidden'});await p.locator('[data-trt-filter]').selectOption('CONCLUIDO');await p.getByRole('button',{name:'Abrir pedido',exact:true}).waitFor();await pausa();
  await p.goto(c.urls.aluno);await p.locator('#trt-form').waitFor();await p.getByRole('heading',{name:'Meus pedidos de trancamento total'}).scrollIntoViewIfNeeded();await pausa();

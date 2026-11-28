@@ -11,6 +11,12 @@ A home continua pública. Abrir o trancamento total pede Google; após entrar, n
 
 A conta Google é real; número USP, ingresso e pedidos são de teste. Não altera matrícula, não envia e-mail, não executa Apps Script e não cria acionador. O D1 exclusivo é `gradip-demo-congregacao-20261130`; `gradip-homologacao`, seu Worker e o B5 ficam intocados.
 
+## Interface atual — rodada 137
+
+O requerimento destaca **Trancamento total de matrícula**, sua abrangência e o semestre vigente. Os dados do aluno são exibidos em resumo; a correção da identificação/contato fica recolhida e só abre quando necessária. O motivo é opcional e o botão diz **Enviar pedido de trancamento total**. O backend e a declaração aceita continuam iguais.
+
+29/29 verificações locais passaram, incluindo a jornada de envio/atendimento e a jornada de acessibilidade/reflow. A conta Google e os registros já preparados no piloto são reaproveitados. Para esta atualização visual, o responsável pode executar o mesmo bootstrap com o SHA novo, a conta já conferida e `-Perfil default`, sem `-GuiarLogin`: a configuração privada e o vínculo existentes permanecem. Não recriar o banco ou o cadastro. Ver [rodada 137](../../Contexto/rodadas/2026-11-28-137-clareza-formulario-trancamento.md).
+
 ## Atualização de operação — rodada 136
 
 O responsável está em outro PC e já fez `wrangler login` com sucesso na conta institucional. **Não repetir o login e não passar `--profile` a `login` ou `whoami`.** O publicador e a conferência usam `default` por padrão, com conta/UUID fixados e perfil selecionado no ambiente do processo filho. Um perfil nomeado existente pode ser indicado em `--perfil`/`-Perfil`; credenciais não são copiadas nem a seleção global é alterada.
