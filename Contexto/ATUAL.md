@@ -1,5 +1,17 @@
 # Estado atual — GRADIP Plataforma
 
+## Congregação — Google real e cadastro acadêmico de teste (28/11/2026)
+
+**Encaminhamento vigente, substitui o acesso por código/personas descrito abaixo.** O responsável confirmou sua conta institucional de teste e a mesma conta para os dois portais. A home permanece pública; o formulário de trancamento total pede Google e carrega nome, número USP fictício, e-mail e ingresso do cadastro no D1 exclusivo do piloto. Outros formulários permanecem prévias.
+
+A identidade não é semeada: o primeiro login Google validado pelo núcleo cria o sujeito verdadeiro e vínculo AUTOMATICA. O operador confirma explicitamente essa única identidade de teste antes do uso do gerenciador. Não há elevação automática de perfil na rota de login. A preparação fica registrada na tabela técnica do piloto, sem fabricar evento de auditoria do produto.
+
+PR #38 permanece empilhado sobre #37, sem merge. Alvos: os dois Workers beta existentes e `gradip-demo-congregacao-20261130`; nenhuma alteração no banco/Worker do B5. Janela termina em 02/12 às 00h BRT, com prévias públicas preservadas. Classificação N3-C2 localizada em acesso/vínculo/escrita e N2-C2 na interface.
+
+**Validação pendente do operador:** o ambiente de execução do GPT ficou indisponível após a primeira rodada 21/22; falha de preparo RSA do teste corrigida, mas o gate atual de 24 casos, quatro builds, dois dry-runs e a jornada Google real ainda precisam passar. Sintaxe JavaScript conferida separadamente; não equivale a execução. O bootstrap bloqueia publicação se o gate falhar. Não usar o PASS da versão por código como prova do Google.
+
+Próximo passo: executar o [encaminhamento único do Grok](../laboratorio/trt-demo/README.md), verificar a jornada e sair dos dois portais. Depois ensaiar no outro computador que será usado na Congregação. Conta/config/IDs privados fora do Git. Ver [rodada 134](rodadas/2026-11-28-134-google-real-piloto.md).
+
 ## Congregação — usar os dois URLs beta existentes (28/11/2026)
 
 O responsável determinou operar o formulário e o gerenciador ao vivo nos links já publicados: `gradip-plataforma-beta.gradip-usp.workers.dev` e `gradip-servidores-beta.gradip-usp.workers.dev`, com dados fictícios e indicação BETA. O portal será o encerramento da apresentação, depois dos Apps Scripts. O encaminhamento de criação de novos URLs da rodada 132 está substituído.

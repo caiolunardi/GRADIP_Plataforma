@@ -3,17 +3,17 @@ import {readFileSync,writeFileSync,mkdirSync,cpSync} from 'node:fs';
 import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 export const RAIZ=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
-export async function construir(saida,{ferramentas=process.env.GRADIP_UI_FERRAMENTAS??RAIZ}={}){
+export async function construir(saida,{ferramentas=process.env.GRADIP_UI_FERRAMENTAS??RAIZ,googleClient=process.env.VITE_GOOGLE_CLIENT_ID}={}){
+  if(!/^[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(googleClient??''))throw new Error('CLIENTE_GOOGLE_AUSENTE_OU_INVALIDO');
   const require=createRequire(join(ferramentas,'package.json'));
   const {build}=await import(pathToFileURL(require.resolve('vite')).href);
   const shim=readFileSync(join(RAIZ,'laboratorio/trt-demo/acesso.js'),'utf8');
   for(const [p,mode] of [['ALUNO','aluno'],['EQUIPE','servidores']]){
     const out=join(saida,p.toLowerCase());
-    await build({root:RAIZ,configFile:false,envDir:join(saida,'sem-ambiente-privado'),mode,logLevel:'warn',define:{'import.meta.env.VITE_BANCO_URL':JSON.stringify('https://demonstracao.exemplo.invalid'),'import.meta.env.VITE_GOOGLE_CLIENT_ID':JSON.stringify('cliente-demonstracao.invalid')},build:{outDir:out,emptyOutDir:true}});
-    let html=readFileSync(join(out,'index.html'),'utf8').replace('<html ','<html data-demo-portal="'+p+'" ').replace('Prévia visual da Plataforma GRADIP. Dados demonstrativos, sem envio de solicitações.','Piloto demonstrativo do GRADIP para a Congregação. Somente dados fictícios.');
+    await build({root:RAIZ,configFile:false,envDir:join(saida,'sem-ambiente-privado'),mode,logLevel:'warn',define:{'import.meta.env.VITE_BANCO_URL':JSON.stringify('https://demonstracao.exemplo.invalid'),'import.meta.env.VITE_GOOGLE_CLIENT_ID':JSON.stringify(googleClient)},build:{outDir:out,emptyOutDir:true}});
+    let html=readFileSync(join(out,'index.html'),'utf8').replace('<html ','<html data-demo-portal="'+p+'" ').replace('Prévia visual da Plataforma GRADIP. Dados demonstrativos, sem envio de solicitações.','Piloto demonstrativo do GRADIP: login Google com cadastro acadêmico de teste.');
     html=html.replace('</head>','<style>.demo-congregacao{position:sticky;top:0;z-index:10000;background:#00385b;color:#fff;padding:12px 24px;display:flex;gap:8px 24px;flex-wrap:wrap;font:16px system-ui}.demo-congregacao span{color:#fff}.app-shell .topbar{position:sticky;top:var(--demo-altura,48px);z-index:5}@media(min-width:791px){.app-shell[data-design-system="v3"] .sidebar{top:var(--demo-altura,48px);max-height:calc(100dvh - var(--demo-altura,48px));min-height:calc(100dvh - var(--demo-altura,48px))}}@media print{.demo-congregacao{display:block;position:static}}</style></head>');
-    // Script clássico antes do módulo: a credencial fictícia nunca chega a
-    // carregar o SDK ou a contactar o Google.
+    // Somente rota a API para o mesmo host; o SDK e o login Google são reais.
     html=html.replace('<body>','<body><script src="/acesso-demonstracao.js"></script>');
     writeFileSync(join(out,'index.html'),html);writeFileSync(join(out,'acesso-demonstracao.js'),shim);
     // Reserva visual pública após o período do piloto: sem login fictício ou

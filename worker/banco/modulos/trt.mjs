@@ -39,6 +39,7 @@ export const operacoes = [
     montar: () => ({ params:{ declaracao:DECLARACAO }, escritas:[],
       leituras:[`SELECT json_object('declaracao_versao', $declaracao, 'aberto', ${servicoAberto("'trt'")}, 'ano_atual', CAST(strftime('%Y', ${INSTANTE}, '-3 hours') AS INTEGER),
         'email', i.email_login, 'nome', p.nome, 'numero_usp', p.numero_usp,
+        'ingresso_ano', (SELECT a.ingresso_ano FROM pes_vinculos AS v JOIN pes_vinculos_aluno AS a ON a.vinculo_id=v.id WHERE v.pessoa_id=p.id AND v.tipo_codigo='ALUNO' AND v.encerrado_em IS NULL),
         'pendente', ${PENDENTE}, 'pedidos', json((SELECT json_group_array(json_object('id', id, 'protocolo', protocolo, 'situacao', situacao, 'recebido_em', recebido_em)) FROM (${HISTORICO_PROPRIO})))) AS dados
         FROM ace_identidades AS i LEFT JOIN pes_pessoas AS p ON p.id = i.pessoa_id WHERE i.id = $conta AND ${MARCA}`] }),
     resultado:parse,

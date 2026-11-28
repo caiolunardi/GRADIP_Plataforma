@@ -103,7 +103,7 @@ export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
         if(c.declaracao_versao!==DECLARACAO_EXIBIDA){c.aberto=0;s.erro='As orientações foram atualizadas. Recarregue esta página para lê-las antes de enviar.';}
         if(s.donoRascunho&&s.donoRascunho!==c.email){s.draft={};s.intencao=null;s.incerto=false;s.recibo=null;onDirty(false);}
         s.donoRascunho=c.email;
-        s.draft={nome_informado:c.nome??'',numero_usp_informado:c.numero_usp??'',email_contato:c.email??'',...s.draft};
+        s.draft={nome_informado:c.nome??'',numero_usp_informado:c.numero_usp??'',email_contato:c.email??'',ingresso_ano:c.ingresso_ano??'',...s.draft};
       }
       s.context=c;s.autenticada=true;
     }catch(e){if(stamp!==geracao)return;s.erro=e.message;if(['SESSAO_AUSENTE','SESSAO_INVALIDA','PORTAL_DIVERGENTE'].includes(e.codigo)){s.context=null;s.autenticada=false;}else if(['MODULO_NAO_HABILITADO','PERFIL_SEM_OPERACAO','VINCULO_NAO_CONFIRMADO'].includes(e.codigo))s.autenticada=true;}

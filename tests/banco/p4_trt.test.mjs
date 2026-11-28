@@ -12,6 +12,14 @@ async function criar(t){const c=await cenarioP3({env});t.after(()=>c.fechar());a
  const login=await entrar(c,{sub:'sub-ficticio-1',email:'um@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(login.status,200);c.cookie=login.enviar;
  c.chamar=(codigo,d={},exec=novo(),cookie=c.cookie,origem=ORIGEM_ALUNO)=>pedir(c.api,'POST','/api/operacoes/'+codigo,{corpo:{execucao_id:exec,dados:d},cookie,origem});return c;}
 const quantidade=async c=>(await um(c.db,"SELECT count(*) AS n FROM sol_solicitacoes WHERE tipo_codigo='TRT'")).n;
+test('TRT: pré-carrega o ingresso do vínculo de aluno ativo do titular',async t=>{
+ const c=await criar(t),v=novo();
+ await c.db.prepare("INSERT INTO pes_vinculos (id,pessoa_id,tipo_codigo,origem,registrado_em) VALUES (?1,?2,'ALUNO','EQUIPE','2027-01-01T00:00:00.000Z')").bind(v,P.ALUNO).run();
+ await c.db.prepare('INSERT INTO pes_vinculos_aluno (vinculo_id,ingresso_ano,ingresso_semestre) VALUES (?1,2024,1)').bind(v).run();
+ assert.equal((await c.chamar('TRT.FORMULARIO.CONSULTAR')).corpo.resultado.ingresso_ano,2024);
+ await c.db.prepare("UPDATE pes_vinculos SET encerrado_em='2027-02-01',motivo_encerramento='Encerramento fictício' WHERE id=?1").bind(v).run();
+ assert.equal((await c.chamar('TRT.FORMULARIO.CONSULTAR')).corpo.resultado.ingresso_ano,null);
+});
 
 test('TRT: envio HTTP atômico, declaração, titular, recibo/CC e justificativa restrita',async t=>{
  const c=await criar(t),d=dados();const boot=await c.chamar('TRT.FORMULARIO.CONSULTAR');assert.equal(boot.status,200);assert.equal(boot.corpo.resultado.nome,d.nome_informado);assert.equal(boot.corpo.resultado.aberto,1);

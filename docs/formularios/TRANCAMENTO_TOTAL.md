@@ -1,5 +1,13 @@
 # Trancamento total — primeiro formulário conectado
 
+## Piloto da Congregação — atualização de 28/11/2026
+
+O PR #38 usa os dois URLs beta existentes com Google real, home pública e D1 exclusivo de teste. A conta institucional escolhida pelo responsável atua como aluno e equipe. Nome, número USP, e-mail e ingresso vêm do cadastro no banco; o acréscimo ao bootstrap lê o ano do vínculo ALUNO ativo. Número USP e dados acadêmicos são fictícios.
+
+A identidade nasce pelo primeiro login Google validado no núcleo. Uma confirmação nominal do operador, exclusiva desse D1, é necessária para habilitar a permissão de equipe; não existe elevação automática na rota pública de login. A configuração real permanece privada. Outros formulários continuam prévias.
+
+Implementação preparada; gate atual de 24 casos e ensaio com Google real ainda pendentes por indisponibilidade do executor do GPT. O publicador só pode rodar após gate local aprovado. Nenhuma publicação ou prova remota desta atualização foi feita pelo GPT. Ver [operação](../../laboratorio/trt-demo/README.md) e [rodada 134](../../Contexto/rodadas/2026-11-28-134-google-real-piloto.md). A expiração do piloto em 02/12 às 00h BRT preserva os URLs no build de prévia.
+
 ## Estado e escopo
 
 Implementação candidata do piloto escolhido na D-039, preparada em 28/11/2026 a pedido do responsável: “certo, bora tornar o formulario de trancamento total utilizavel”. Base de produto: PR #27 em `68e120eab6dd33dd8c0b98de98ccf89d7db7bb3e`, que contém o banco P3 e a correção já publicada exclusivamente na homologação. A main ainda não contém esse banco; este trabalho não integra os PRs anteriores por inferência.
