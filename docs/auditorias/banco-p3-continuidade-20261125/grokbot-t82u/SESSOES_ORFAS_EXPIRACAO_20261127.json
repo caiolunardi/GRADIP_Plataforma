@@ -1,0 +1,35 @@
+{
+  "consultado_em": "2026-11-28 00:09:53.298 BRT",
+  "fuso": "America/Sao_Paulo (BRT, UTC-3)",
+  "ativas": 0,
+  "sessoes": [
+    {
+      "prefixo": "62a4765a",
+      "estado": "ENCERRADA",
+      "motivo": "EXPIRACAO",
+      "expira_em": "2026-11-27 19:50:14.413 BRT",
+      "encerrada_em": "2026-11-27 19:55:02.623 BRT"
+    },
+    {
+      "prefixo": "a526c604",
+      "estado": "ENCERRADA",
+      "motivo": "EXPIRACAO",
+      "expira_em": "2026-11-27 19:50:54.253 BRT",
+      "encerrada_em": "2026-11-27 19:55:02.623 BRT"
+    },
+    {
+      "prefixo": "7e0a0211",
+      "estado": "ENCERRADA",
+      "motivo": "EXPIRACAO",
+      "expira_em": "2026-11-27 19:51:03.839 BRT",
+      "encerrada_em": "2026-11-27 19:55:02.623 BRT"
+    },
+    {
+      "prefixo": "f8dc0367",
+      "estado": "ENCERRADA",
+      "motivo": "EXPIRACAO",
+      "expira_em": "2026-11-27 19:53:54.501 BRT",
+      "encerrada_em": "2026-11-27 19:55:02.623 BRT"
+    }
+  ]
+}
