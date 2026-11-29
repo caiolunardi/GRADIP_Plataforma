@@ -1,10 +1,18 @@
 # Estado atual — GRADIP Plataforma
 
+## Login Google no menu e e-mail alternativo (29/11/2026)
+
+Rodada 144: primeiro pedido dos dois PDFs, com a inclusão do e-mail alternativo autorizada explicitamente no chat. O menu da conta contém o botão oficial Google, com popup e retorno para a tela atual. Os pontos de login dos dois portais compartilham botão arredondado, tema claro/escuro e espaçamento. Dispatcher por botão impede misturar o retorno do menu com o do formulário; uma leitura de sessão ausente não remonta o botão durante o login.
+
+A base real passa a aceitar o e-mail USP e o contato alternativo atual, quando Gmail ou Workspace validado pelo Google. A identidade aponta para a mesma pessoa e nasce AUTOMATICA; confirmação da equipe e matriz de acessos continuam obrigatórias. Nenhum perfil ou privilégio mestre é concedido pelo login. Trocar/retirar o alternativo revoga seu acesso; contato histórico é recusado. A guarda revalida o cadastro no batch. O opt-in é exclusivo de `PORTAL_REAL=1` + `LOGIN_EMAIL_ALTERNATIVO=1`; P3 conserva sua política de admissão.
+
+Publicação preparada para os dois Workers pelo operador existente `-AtualizarPortais`, sem reaplicar importação ou migrations. Sem operações remotas pelo GPT. A organização do aluno por seções, segundo pedido, fica pendente da conferência visual deste login. O responsável confirmou as etiquetas da rodada 143 funcionando. Ver [rodada 144](rodadas/2026-11-29-144-login-google-menu-alternativo.md) e [contrato e operação](../docs/portal/LOGIN_GOOGLE_E_EMAIL_ALTERNATIVO.md).
+
 ## Etiquetas de vínculo compartilhadas (29/11/2026)
 
 Rodada 143: Aluno azul, Servidor amarelo/âmbar e Docente verde, usando os tokens originais do tema GAS. Componente único para Pessoas, ficha, conta/Minha identificação, prévias e campos de identificação de TRT/Grade. Vínculos simultâneos permanecem visíveis; a cor não deriva do portal nem concede acesso. Temas claro e escuro e 320/1280 px conferidos no Chromium, com contraste/acessibilidade sem violações nos recortes testados. Frontend 103/103, operador 6/6, jornada real local aprovada e quatro builds reais concluídos.
 
-Publicação preparada para os dois portais com `ImportarPessoas.ps1 -AtualizarPortais`: sem nova importação, aplicação de migrations ou SQL de escrita. Reutiliza a custódia privada e verifica as versões publicadas. Ainda depende de execução no PC autenticado. O responsável já confirmou a busca da rodada 142 funcionando; esse relato não é uma nova conferência remota independente. Ver [rodada 143](rodadas/2026-11-29-143-etiquetas-vinculos.md) e [padrão visual](../docs/portal/ETIQUETAS_VINCULOS.md).
+Publicação preparada para os dois portais com `ImportarPessoas.ps1 -AtualizarPortais`: sem nova importação, aplicação de migrations ou SQL de escrita. Reutiliza a custódia privada e verifica as versões publicadas. O responsável confirmou esta publicação funcionando no chat, antes de enviar os pedidos da rodada 144. O responsável já confirmou a busca da rodada 142 funcionando; esse relato não é uma nova conferência remota independente. Ver [rodada 143](rodadas/2026-11-29-143-etiquetas-vinculos.md) e [padrão visual](../docs/portal/ETIQUETAS_VINCULOS.md).
 
 ## Busca automática em Pessoas (29/11/2026)
 

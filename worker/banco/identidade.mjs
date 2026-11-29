@@ -28,8 +28,8 @@ export function identidadeDeTeste(env, { conta, sessao }) {
 export const identidadeDaSessao = ({ conta, sessao, portal }) => emitir({ conta, sessao, portal, origem: 'sessao' });
 // Token do Google conferido: o sujeito e o e-mail verificado; conta é a
 // identidade já existente para o sujeito, ou null no primeiro login; rota é a
-// da política de entrada (WORKSPACE ou GMAIL, google.mjs), decidida no Worker.
-const ROTAS = new Set(['WORKSPACE', 'GMAIL']);
+// da política de entrada (WORKSPACE, GMAIL ou CADASTRO, google.mjs), decidida no Worker.
+const ROTAS = new Set(['WORKSPACE', 'GMAIL', 'CADASTRO']);
 export const identidadeDeEntrada = ({ sujeito, email, dominio, rota, portal, conta }) => {
   if (!ROTAS.has(rota)) throw new Error('identidade de entrada sem rota conhecida');
   return emitir({ sujeito, email, dominio, rota, portal, conta: conta ?? null, sessao: null, origem: 'entrada' });

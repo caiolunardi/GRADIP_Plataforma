@@ -76,3 +76,9 @@ Este modo publica somente EQUIPE; não aplica migrations nem executa a carga ou 
 `ImportarPessoas.ps1 -AtualizarPortais` (Node: `--atualizar-portais`) publica Aluno e Equipe usando a base real já convertida. Reutiliza o preparo privado, o lote extraído e o backup conferido; não pede o ZIP nem aplica migrations ou a carga. As consultas remotas são de leitura. O operador registra as versões anteriores no histórico privado e preserva o resumo original da importação. A versão publicada deve coincidir com o estado privado registrado; uma alteração externa interrompe a operação.
 
 `-AtualizarPortal` continua disponível para publicar somente Equipe. O resumo da atualização conjunta contém `atualizacao_portal: OK`, `portais_publicados: 2`, `importacao_repetida: false` e `migrations_aplicadas: 0`.
+
+## Login Google e contato alternativo (rodada 144)
+
+A revisão habilita `LOGIN_EMAIL_ALTERNATIVO=1` nos dois Workers da base real. Publicar pelo mesmo `-AtualizarPortais`; não executar uma nova carga para instalar a mudança. O usuário passa a iniciar o Google pelo próprio menu da conta. A nova conta alternativa precisa de contato atual cadastrado e continua sujeita à confirmação e aos menus permitidos. Ver [contrato de login](../../docs/portal/LOGIN_GOOGLE_E_EMAIL_ALTERNATIVO.md).
+
+A reorganização do aluno por seções foi adiada pelo responsável até a conferência visual do botão. Esta publicação preserva a navegação atual.

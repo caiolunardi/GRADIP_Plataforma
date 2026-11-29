@@ -1,7 +1,7 @@
 // Piloto BETA: Google real; dados acadêmicos de teste em banco separado.
 import {criarApi} from '../../worker/banco/api.mjs';
 import {criarVerificador,lista} from '../../worker/banco/google.mjs';
-import {emailUsp,colaborador} from '../../worker/banco/pessoas-regras.mjs';
+import {emailUsp,colaborador,pessoaDoEmailAtual} from '../../worker/banco/pessoas-regras.mjs';
 import {tokenDoCookie,resumoDoToken} from '../../worker/banco/sessao.mjs';
 export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
@@ -33,11 +33,12 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
   if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&PESSOAS_OPS.has(op)))))return erro('OPERACAO_FORA_DO_PILOTO',404);
   if(OPS.has(op)&&!real&&agora()>=ENCERRA_EM)return erro('DEMONSTRACAO_ENCERRADA',410);
-  const permitidas=lista(env.PILOTO_CONTAS);
+  const permitidas=lista(env.PILOTO_CONTAS),alternativo=real&&env.LOGIN_EMAIL_ALTERNATIVO==='1';
   const apta=async(email)=>{
    if(!pessoas)return null;
-   const cond=equipe?colaborador('p.id'):real?"EXISTS(SELECT 1 FROM ace_mestres WHERE pessoa_id=p.id)":"EXISTS(SELECT 1 FROM pes_vinculos WHERE pessoa_id=p.id AND tipo_codigo='ALUNO' AND encerrado_em IS NULL)";
-   const p=await env.BANCO.prepare(`SELECT p.id AS pessoa_id,NULL AS unidade_id FROM pes_pessoas AS p WHERE p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL AND (${emailUsp('p.id')})=?1 AND ${cond}`).bind(email).first();
+   const aluno="EXISTS(SELECT 1 FROM pes_vinculos WHERE pessoa_id=p.id AND tipo_codigo='ALUNO' AND encerrado_em IS NULL)";
+   const cond=equipe?colaborador('p.id'):real?("(EXISTS(SELECT 1 FROM ace_mestres WHERE pessoa_id=p.id)"+(alternativo?" OR "+aluno:"")+")"):"EXISTS(SELECT 1 FROM pes_vinculos WHERE pessoa_id=p.id AND tipo_codigo='ALUNO' AND encerrado_em IS NULL)";
+   const p=await env.BANCO.prepare(`SELECT p.id AS pessoa_id,NULL AS unidade_id FROM pes_pessoas AS p WHERE p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL AND ${alternativo?'p.id='+pessoaDoEmailAtual('?1'):'('+emailUsp('p.id')+')=?1'} AND ${cond}`).bind(email).first();
    if(p||!real||!equipe)return p;
    return env.BANCO.prepare('SELECT NULL AS pessoa_id,u.id AS unidade_id FROM ins_contatos_setor AS c JOIN ins_unidades AS u ON u.id=c.unidade_id WHERE c.email=?1 AND u.encerrada_em IS NULL').bind(email).first();
   };

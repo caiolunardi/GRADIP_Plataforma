@@ -107,7 +107,7 @@ export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
         s.draft={nome_informado:c.nome??'',numero_usp_informado:c.numero_usp??'',email_contato:c.email??'',ingresso_ano:c.ingresso_ano??'',...s.draft};
       }
       s.context=c;s.autenticada=true;
-    }catch(e){if(stamp!==geracao)return;s.erro=e.message;if(['SESSAO_AUSENTE','SESSAO_INVALIDA','PORTAL_DIVERGENTE'].includes(e.codigo)){s.context=null;s.autenticada=false;}else if(['MODULO_NAO_HABILITADO','PERFIL_SEM_OPERACAO','VINCULO_NAO_CONFIRMADO'].includes(e.codigo))s.autenticada=true;}
+    }catch(e){if(stamp!==geracao)return;s.erro=e.message;if(['SESSAO_AUSENTE','SESSAO_INVALIDA','PORTAL_DIVERGENTE'].includes(e.codigo)){s.context=null;s.autenticada=false;}else if(['MODULO_NAO_HABILITADO','PERFIL_SEM_OPERACAO','VINCULO_NAO_CONFIRMADO'].includes(e.codigo))s.autenticada=true;else if(e.codigo==='CONTA_NAO_ADMITIDA'){try{await api.conta();s.autenticada=true;}catch{s.autenticada=false;}}}
     finally{if(stamp===geracao){s.carregando=false;paint();}}
   }
   async function enviar(repetir=false){if(s.busy||(!repetir&&s.incerto))return;

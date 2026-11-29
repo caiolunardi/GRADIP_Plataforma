@@ -55,7 +55,7 @@ function renderListaPessoas(s){
 export function renderPessoas(s,modo='pessoas'){
  const notices=`${s.erro?`<div class="notice notice-warning" role="alert" tabindex="-1" data-pes-error>${esc(s.erro)}</div>`:''}${s.ok?`<p class="notice notice-info" role="status">${esc(s.ok)}</p>`:''}${s.incerto?`<div class="notice notice-warning"><p>A confirmação não chegou. Confirme a mesma operação antes de editar novamente.</p>${btn('Confirmar mesma operação','repetir')}</div>`:''}`;
  if(s.carregando)return '<p role="status">Carregando os dados…</p>';
- if(!s.context)return `${notices}<section class="panel"><h2>Acesso ao portal dos servidores</h2><p>Entre com a conta Google institucional cadastrada no GRADIP.</p><div data-pes-google></div>${btn('Tentar novamente','carregar')}</section>`;
+ if(!s.context)return `${notices}<section class="panel"><h2>Acesso ao portal dos servidores</h2><p>Entre com sua conta Google cadastrada no GRADIP: e-mail USP ou e-mail alternativo de uma conta Google.</p><div data-pes-google></div>${btn('Tentar novamente','carregar')}</section>`;
  const session='';
  if(modo==='portal')return notices+session+dashboard(s.context);
  if(!s.boot)return notices+session+`<section class="panel"><h2>Acesso indisponível</h2><p>A administração precisa liberar o Gerenciador de Pessoas para esta conta.</p>${btn('Tentar novamente','carregar')}</section>`;

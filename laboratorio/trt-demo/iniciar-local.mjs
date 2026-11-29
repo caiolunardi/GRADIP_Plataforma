@@ -31,7 +31,7 @@ export async function iniciarLocal({saida=join(RAIZ,'dist/congregacao'),cadastro
         const file=existsSync(path)&&extname(path)?path:join(directory,'index.html');
         return new Response(readFileSync(file),{headers:{'content-type':MIME[extname(file)]??'application/octet-stream'}});
       }};
-      const env={BANCO:banco.db,ASSETS:assets,PORTAL_REAL:dadosReais?'1':'0',AMBIENTE:dadosReais?'GRADIP-PESSOAS-REAIS-20261129':MARCA,DEMO_PORTAL:portal,PESSOAS_ATIVO:'1',GOOGLE_CLIENTES:cadastro.google_client_id,PILOTO_CONTAS:cadastro.email,DOMINIOS_PERMITIDOS:'usp.br',IMPRESSAO_CHAVE:'impressao-exclusiva-do-laboratorio-local-20261130'};
+      const env={BANCO:banco.db,ASSETS:assets,PORTAL_REAL:dadosReais?'1':'0',LOGIN_EMAIL_ALTERNATIVO:dadosReais?'1':'0',AMBIENTE:dadosReais?'GRADIP-PESSOAS-REAIS-20261129':MARCA,DEMO_PORTAL:portal,PESSOAS_ATIVO:'1',GOOGLE_CLIENTES:cadastro.google_client_id,PILOTO_CONTAS:cadastro.email,DOMINIOS_PERMITIDOS:'usp.br',IMPRESSAO_CHAVE:'impressao-exclusiva-do-laboratorio-local-20261130'};
       const server=createServer(async(req,res)=>{
         try{
           const data=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>65536){res.writeHead(413);res.end();return;}data.push(chunk);}

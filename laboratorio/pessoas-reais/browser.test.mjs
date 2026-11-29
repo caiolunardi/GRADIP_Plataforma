@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
+import {mkdirSync} from 'node:fs';
 import {iniciarLocal} from '../trt-demo/iniciar-local.mjs';
 import {RAIZ} from '../trt-demo/construir.mjs';
 import {fixtureGoogle,instalarGoogleLocal} from '../../tests/trt/piloto-google-fixture.mjs';
@@ -20,7 +21,20 @@ test('Portal real no Chromium: busca incremental, pessoa/setor, consulta sem edi
  const token=extra=>f.token({sub:'sujeito-local-ficticio',email:cadastroFicticio.email,aud:cadastroFicticio.google_client_id,...extra});
  async function pagina(cred){const ctx=await browser.newContext({viewport:{width:1440,height:1000}});await instalarGoogleLocal(ctx,cred);await ctx.route('**/*',r=>['localhost','127.0.0.1'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());const p=await ctx.newPage();p.setDefaultTimeout(16000);return p;}
  const p=await pagina(await token()),errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(equipe+'/#/servidor/pessoas');await p.getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();await p.getByRole('button',{name:'Abrir ficha',exact:true}).first().waitFor();assert.ok((await p.locator('body').innerText()).includes('Cadastros reais'));
+ // Login no próprio menu da conta, sem salto de rota ou segundo clique no formulário.
+ const loginTools=createRequire(join(process.env.GRADIP_UI_FERRAMENTAS??RAIZ,'package.json'));
+ for(const [area,url] of [['aluno','http://127.0.0.1:4488/#/aluno/trancamento-total'],['equipe',equipe+'/#/servidor/pessoas']]){
+  await p.goto(url);await p.locator('[data-trt-google],[data-pes-google]').getByRole('button',{name:'Entrar com Google (ensaio local)'}).waitFor();
+  for(const width of [320,1280])for(const theme of ['light','dark']){
+   await p.setViewportSize({width,height:900});await p.evaluate(v=>globalThis.GradipTheme.setPreference(v),theme);await p.waitForFunction(()=>document.getAnimations().every(a=>a.playState==='finished'));
+   const d=p.locator('.account-menu');if(!await d.evaluate(el=>el.open))await p.locator('[data-account-trigger]').click();const loginMenu=p.locator('[data-account-google]');await loginMenu.getByRole('button',{name:'Entrar com Google (ensaio local)'}).waitFor();
+   assert.equal(await loginMenu.getByRole('button').getAttribute('data-google-theme'),theme==='dark'?'filled_black':'outline');assert.equal(await p.evaluate(()=>globalThis.__googleConfiguracaoLocal.ux_mode),'popup');assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   if(process.env.GRADIP_LOGIN_SCREENSHOT_DIR){mkdirSync(process.env.GRADIP_LOGIN_SCREENSHOT_DIR,{recursive:true});await p.screenshot({path:join(process.env.GRADIP_LOGIN_SCREENSHOT_DIR,area+'-'+width+'-'+theme+'.png'),fullPage:true});}
+   if(process.env.GRADIP_PESSOAS_AXE==='1'){await p.addScriptTag({path:loginTools.resolve('axe-core/axe.min.js')});const issues=await p.evaluate(async()=>{const r=await axe.run(document.querySelector('.account-popover'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));});assert.deepEqual(issues,[]);}
+  }
+ }
+ const rotaAntes=p.url();await p.locator('[data-account-google]').getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();await p.getByRole('button',{name:'Abrir ficha',exact:true}).first().waitFor();assert.equal(p.url(),rotaAntes);assert.ok((await p.locator('body').innerText()).includes('Cadastros reais'));
+
  // Etiquetas: todas as cores na lista, nos dois temas e em telas estreitas.
  const coresEtiquetas={light:{ALUNO:'rgb(0, 90, 169)',SERVIDOR:'rgb(180, 83, 9)',DOCENTE:'rgb(21, 128, 61)'},dark:{ALUNO:'rgb(102, 181, 242)',SERVIDOR:'rgb(251, 191, 36)',DOCENTE:'rgb(74, 222, 128)'}};
  const lerEtiquetas=()=>p.locator('[data-vinculo-tipo]:visible').evaluateAll(els=>els.map(el=>({tipo:el.dataset.vinculoTipo,cor:getComputedStyle(el).color})));

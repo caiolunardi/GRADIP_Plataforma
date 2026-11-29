@@ -1,5 +1,12 @@
 # Pendências — GRADIP Plataforma
 
+## Login e próximo pedido visual — rodada 144
+
+- [x] Botão Google no próprio menu da conta e visual compartilhado em claro/escuro, com espaçamento.
+- [x] Implementar acesso pelo e-mail alternativo Google atual, autorizado explicitamente pelo responsável; preservar confirmação e matriz de acesso.
+- [ ] Publicar a revisão fixada nos dois portais com `-AtualizarPortais` e conferir o login/visual pelo responsável.
+- [ ] Só depois da conferência visual, reformular o portal do aluno por seções conforme o segundo PDF. Preservar Grade como acesso direto e Ajuda como está; formulários adicionais apenas como prévia. Não iniciar esta mudança nesta rodada.
+
 ## Etiquetas de vínculo — rodada 143
 
 - [x] Centralizar Aluno azul, Servidor amarelo e Docente verde nos temas claro/escuro.

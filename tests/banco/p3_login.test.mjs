@@ -214,3 +214,10 @@ test('prazos de sessão: parâmetros do ambiente, com os valores propostos quand
   assert.deepEqual(prazos({ SESSAO_EQUIPE_MINUTOS: '60', SESSAO_ALUNO_MINUTOS: '0', SESSAO_ULTIMO_USO_MINUTOS: '2000' }), { EQUIPE: 60, ALUNO: 720, ultimoUso: 5 });
   assert.equal(devolverCookie('a=b; Path=/'), 'a=b');
 });
+
+// Compatibilidade com a homologação que ainda não recebeu o gerenciador.
+test('Login Workspace legado continua funcionando sem a tabela nova de contatos', comP3(async c=>{
+ await c.db.prepare('DROP TABLE pes_contatos').run();
+ const r=await entrar(c,{sub:'sub-ficticio-2',email:'dois@exemplo.invalid'});
+ assert.equal(r.status,200,JSON.stringify(r.corpo));assert.equal(r.corpo.vinculacao,'MANUAL');
+}));

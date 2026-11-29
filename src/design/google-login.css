@@ -1,0 +1,5 @@
+/* O SDK mantém o G e o botão oficial; o portal controla tema e espaçamento. */
+.google-login{width:100%;max-width:320px;min-height:44px;margin-block:20px 24px}
+.google-login>div{max-width:100%}
+.google-login .btn{margin-top:12px}
+.account-popover .google-login{max-width:none;margin-block:14px 20px}

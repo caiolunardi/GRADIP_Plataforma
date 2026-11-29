@@ -1,0 +1,33 @@
+{
+  "rodada": 144,
+  "natureza": "AUTOCHECAGEM_LOCAL_DADOS_FICTICIOS",
+  "frontend": {
+    "aprovados": 106,
+    "total": 106
+  },
+  "operador": {
+    "aprovados": 6,
+    "total": 6
+  },
+  "regressao_final_autenticacao": {
+    "aprovados": 37,
+    "total": 37
+  },
+  "login_alternativo": {
+    "aprovados": 2,
+    "total": 2
+  },
+  "suite_integral_durante_implementacao": {
+    "aprovados": 206,
+    "total": 206
+  },
+  "chromium_d1_local": "PASS",
+  "builds_reais": 4,
+  "google_real": false,
+  "operacoes_remotas": 0,
+  "publicacao": "PENDENTE_NO_PC_AUTENTICADO",
+  "segundo_pedido": "ADIADO_ATE_CONFERENCIA_VISUAL",
+  "recortes_axe": 16,
+  "violacoes_axe": 0,
+  "capturas": "FIXTURE_DO_SDK; SEM_GOOGLE_REAL"
+}

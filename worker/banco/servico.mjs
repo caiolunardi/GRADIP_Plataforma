@@ -88,7 +88,7 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     } else if (def.exige === 'CONTA_INSTITUCIONAL') {
       autorizacao = autorizacaoConta(codigo, def.titular, classe);
     } else if (def.exige === 'PUBLICO') {
-      autorizacao = autorizacaoEntrada(codigo, classe);
+      autorizacao = autorizacaoEntrada(codigo, classe, env);
     } else if (identidade.origem === 'adaptador') {
       autorizacao = autorizacaoAdaptador(codigo, classe, def.autorizacao ?? []);
     } else {

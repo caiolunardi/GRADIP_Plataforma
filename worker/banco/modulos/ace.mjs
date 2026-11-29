@@ -18,7 +18,7 @@ import { todas, primeira, lote } from '../d1.mjs';
 import { ehUuid } from '../uuid.mjs';
 import {SECOES_PORTAL,MENUS_PORTAL,validarRegrasPortal} from '../../../shared/portal-acessos.mjs';
 import {menusDaContaSql} from '../portal-politica.mjs';
-import {EQUIPE_SQL,MESTRE_ATOR,colaborador,mestre,portalEquipe,emailUsp} from '../pessoas-regras.mjs';
+import {EQUIPE_SQL,MESTRE_ATOR,colaborador,mestre,portalEquipe,emailUsp,emailAlternativo,pessoaDoEmailAtual} from '../pessoas-regras.mjs';
 
 export const MODULO = 'ace';
 const INSTANTE_ISO = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$/;
@@ -31,7 +31,7 @@ const encerrarSessoes = (contas, motivo) => `UPDATE ace_sessoes SET encerrada_em
 const CONTA_DO_SUJEITO = "(SELECT id FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito)";
 // ACE-R07: o endereço é de uma pessoa só (pes_emails, DP-23); a pessoa
 // incorporada não recebe conta nova.
-const PESSOA_DO_EMAIL = '(SELECT e.pessoa_id FROM pes_emails AS e JOIN pes_pessoas AS p ON p.id = e.pessoa_id AND p.incorporada_por_id IS NULL WHERE e.endereco = $email)';
+const PESSOA_DO_EMAIL_LEGADO = '(SELECT e.pessoa_id FROM pes_emails AS e JOIN pes_pessoas AS p ON p.id = e.pessoa_id AND p.incorporada_por_id IS NULL WHERE e.endereco = $email)';
 // Mandato 12 (D-048): a admissão vigente e ainda não usada do e-mail do
 // token, na rota do Gmail. O Gmail não vincula pelo e-mail de contato.
 const ADMISSAO_LIVRE = '(SELECT id FROM ace_admissoes WHERE email = $email AND identidade_id IS NULL AND revogada_em IS NULL)';
@@ -61,8 +61,10 @@ export const operacoes = [
     // (mandato 12): a guarda exige a admissão; a conta nova nasce com o
     // vínculo dela (MANUAL) e a admissão recebe a conta no mesmo batch, o que
     // fixa o sujeito: outra conta não a usa mais.
-    montar: ({ dados, identidade,env }) => ({
-      params: { sujeito: identidade.sujeito, email: identidade.email, dominio: identidade.dominio ?? null, rota: identidade.rota, portal: dados.portal, token_hash: dados.token_hash, minutos: dados.minutos, conta_nova: dados.conta, nova: identidade.conta ? 0 : 1 },
+    montar: ({ dados, identidade,env }) => {
+      const PESSOA_DO_EMAIL=env.PORTAL_REAL==='1'&&env.LOGIN_EMAIL_ALTERNATIVO==='1'?pessoaDoEmailAtual('$email'):PESSOA_DO_EMAIL_LEGADO;
+      return ({
+      params: { sujeito: identidade.sujeito, email: identidade.email, dominio: identidade.dominio ?? null, rota: identidade.rota, email_cadastrado:env.PORTAL_REAL==='1'&&env.LOGIN_EMAIL_ALTERNATIVO==='1'?1:0, portal: dados.portal, token_hash: dados.token_hash, minutos: dados.minutos, conta_nova: dados.conta, nova: identidade.conta ? 0 : 1 },
       ator: CONTA_DO_SUJEITO,
       sessao: '(SELECT id FROM ace_sessoes WHERE id = $entidade)',
       // A conta e a sessão vêm antes do evento, que cita as duas.
@@ -93,7 +95,7 @@ export const operacoes = [
         email_login = $email, dominio_hospedado = $dominio, ultimo_acesso_em = ${INSTANTE}, versao = versao + 1
       WHERE provedor = 'GOOGLE' AND sujeito = $sujeito AND $nova = 0 AND ${MARCA}`,
       ],
-    }),
+    });},
     resultado: async (db, id) => (await todas(db, `SELECT s.id AS sessao, s.expira_em, s.portal, i.id AS conta, i.vinculacao, i.pessoa_id, i.unidade_id
       FROM ace_sessoes AS s JOIN ace_identidades AS i ON i.id = s.identidade_id WHERE s.id = $id`, { id })).linhas[0] ?? null,
   },
@@ -354,9 +356,11 @@ const operacoesPerfis=[
 
 operacoes.push(...operacoesPerfis);
 
-export function acessosAposTrocaEmail(){return [
-`UPDATE ace_sessoes SET encerrada_em=${INSTANTE},motivo_encerramento='REVOGACAO' WHERE encerrada_em IS NULL AND identidade_id IN (SELECT id FROM ace_identidades WHERE pessoa_id=$entidade AND email_login<>$email) AND $versao>0 AND (${emailUsp('$entidade')}) IS NOT $email AND ${MARCA}`,
-`UPDATE ace_identidades SET bloqueada_em=${INSTANTE},bloqueio_motivo='E-mail institucional alterado pela administração.',versao=versao+1 WHERE pessoa_id=$entidade AND bloqueada_em IS NULL AND email_login<>$email AND $versao>0 AND (${emailUsp('$entidade')}) IS NOT $email AND ${MARCA}`
+export function acessosAposTrocaEmail(){
+ const alterado=`((${emailUsp('$entidade')}) IS NOT $email OR (email_login=(${emailAlternativo('$entidade')}) AND (${emailAlternativo('$entidade')}) IS NOT $alt))`;
+ return [
+`UPDATE ace_sessoes SET encerrada_em=${INSTANTE},motivo_encerramento='REVOGACAO' WHERE encerrada_em IS NULL AND identidade_id IN (SELECT id FROM ace_identidades WHERE pessoa_id=$entidade AND email_login IS NOT $email AND ${alterado}) AND $versao>0 AND ${MARCA}`,
+`UPDATE ace_identidades SET bloqueada_em=${INSTANTE},bloqueio_motivo='E-mail de acesso alterado pela administração.',versao=versao+1 WHERE pessoa_id=$entidade AND bloqueada_em IS NULL AND email_login IS NOT $email AND $versao>0 AND ${alterado} AND ${MARCA}`
 ];}
 
 export function acessosAposRetirarVinculo(){return [

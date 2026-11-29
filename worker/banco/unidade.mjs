@@ -22,6 +22,7 @@
 // da conta de setor (DP-02).
 import { lote } from './d1.mjs';
 import {DONO_DA_ATRIBUICAO} from './portal-politica.mjs';
+import {pessoaDoEmailAtual} from './pessoas-regras.mjs';
 
 export const RELOGIO_DO_BANCO = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 export const INSTANTE = '(SELECT iniciada_em FROM sis_execucoes_em_curso WHERE execucao_id = $exec)';
@@ -97,12 +98,18 @@ export const autorizacaoAdaptador = (operacao, classe, extra = []) => [operacaoC
 // A condição está na guarda do batch: revogar a admissão depois da checagem
 // prévia impede a abertura da sessão.
 export const CONTA_ADMITIDA = ['conta_admitida', 'CONTA_NAO_ADMITIDA', () => `($rota = 'WORKSPACE'
-    OR EXISTS (SELECT 1 FROM ace_admissoes AS a JOIN ace_identidades AS i ON i.id = a.identidade_id WHERE i.provedor = 'GOOGLE' AND i.sujeito = $sujeito)
+    OR ($rota='GMAIL' AND (EXISTS (SELECT 1 FROM ace_admissoes AS a JOIN ace_identidades AS i ON i.id = a.identidade_id WHERE i.provedor = 'GOOGLE' AND i.sujeito = $sujeito)
     OR (NOT EXISTS (SELECT 1 FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito)
-        AND EXISTS (SELECT 1 FROM ace_admissoes WHERE email = $email AND identidade_id IS NULL AND revogada_em IS NULL)))`];
-export const autorizacaoEntrada = (operacao, classe) => [
+        AND EXISTS (SELECT 1 FROM ace_admissoes WHERE email = $email AND identidade_id IS NULL AND revogada_em IS NULL)))))`];
+// CADASTRO é opt-in da base real: exige contato atual no instante do batch.
+// Só o modo novo gera SQL que depende das tabelas da base real (0048/0049).
+const CONTA_CADASTRADA=['conta_admitida','CONTA_NAO_ADMITIDA',()=>`(${CONTA_ADMITIDA[2]()}
+    OR ($rota='CADASTRO' AND $email_cadastrado=1 AND ${pessoaDoEmailAtual('$email')} IS NOT NULL
+      AND NOT EXISTS(SELECT 1 FROM ace_identidades WHERE provedor='GOOGLE' AND email_login=$email AND sujeito<>$sujeito)
+      AND NOT EXISTS(SELECT 1 FROM ace_identidades WHERE provedor='GOOGLE' AND sujeito=$sujeito AND (pessoa_id IS NOT ${pessoaDoEmailAtual('$email')} OR email_login<>$email))))`];
+export const autorizacaoEntrada = (operacao, classe, env={}) => [
   ['conta_nao_bloqueada', 'CONTA_BLOQUEADA', () => "NOT EXISTS (SELECT 1 FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito AND bloqueada_em IS NOT NULL)"],
-  CONTA_ADMITIDA,
+  env.PORTAL_REAL==='1'&&env.LOGIN_EMAIL_ALTERNATIVO==='1'?CONTA_CADASTRADA:CONTA_ADMITIDA,
   operacaoConforme(operacao, 'PUBLICO', classe), operacaoAtiva(operacao),
 ];
 const CANAIS = new Set(['API', 'ADAPTADOR', 'ROTINA_AGENDADA', 'MANUTENCAO']);

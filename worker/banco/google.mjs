@@ -83,7 +83,7 @@ export function criarVerificador({ buscar = (u) => fetch(u), agora = () => Date.
 }
 
 // ---- Política de entrada nos portais (mandato 12, D-048) ----
-// Duas rotas, e só elas:
+// Rotas padrão (a homologação P3 conserva estas duas):
 //   WORKSPACE  conta com hd na lista DOMINIOS_PERMITIDOS e e-mail desse
 //              domínio (a rota do P3, sem mudança);
 //   GMAIL      conta pessoal @gmail.com, sem hd, com CONTAS_GMAIL=ADMITIDAS.
@@ -94,6 +94,9 @@ export function criarVerificador({ buscar = (u) => fetch(u), agora = () => Date.
 // Gmail com a rota desligada: DOMINIO_NAO_PERMITIDO. O e-mail é comparado
 // como o Google o devolve, em minúsculas: pontos e sufixos "+" não são
 // normalizados, e googlemail.com não é a rota.
+// Base real, opt-in LOGIN_EMAIL_ALTERNATIVO=1: CADASTRO aceita Gmail ou conta Workspace
+// com contato atual no banco. A guarda do batch confere novamente o cadastro;
+// a identidade nasce AUTOMATICA, sem admissão ou confirmação de equipe.
 export const DOMINIO_GMAIL = 'gmail.com';
 const MODOS_GMAIL = new Set(['ADMITIDAS', 'RECUSADAS']);
 
@@ -105,15 +108,19 @@ export function politicaDeEntrada(env) {
   const dominios = lista(env.DOMINIOS_PERMITIDOS);
   const modo = String(env.CONTAS_GMAIL ?? 'RECUSADAS').trim().toUpperCase();
   if (!MODOS_GMAIL.has(modo) || dominios.has(DOMINIO_GMAIL)) return { ok: false, motivo: 'CONFIGURACAO_INVALIDA' };
-  return { ok: true, dominios, gmail: modo === 'ADMITIDAS' };
+  return { ok: true, dominios, gmail: modo === 'ADMITIDAS', cadastro:env.PORTAL_REAL==='1'&&env.LOGIN_EMAIL_ALTERNATIVO==='1' };
 }
 
 // A rota de uma identidade conferida por verificar(), ou a recusa.
 export function rotaDeEntrada(v, politica) {
   if (v.dominio) {
     if (politica.dominios.has(v.dominio) && v.email.endsWith(`@${v.dominio}`)) return { ok: true, rota: 'WORKSPACE' };
+    if(politica.cadastro&&v.email.endsWith(`@${v.dominio}`))return {ok:true,rota:'CADASTRO'};
     return { ok: false, motivo: 'DOMINIO_NAO_PERMITIDO', dominio: v.dominio };
   }
-  if (politica.gmail && v.email.endsWith(`@${DOMINIO_GMAIL}`) && v.email.indexOf('@') === v.email.length - DOMINIO_GMAIL.length - 1) return { ok: true, rota: 'GMAIL' };
+  if (v.email.endsWith(`@${DOMINIO_GMAIL}`) && v.email.indexOf('@') === v.email.length - DOMINIO_GMAIL.length - 1) {
+    if(politica.cadastro)return {ok:true,rota:'CADASTRO'};
+    if(politica.gmail)return {ok:true,rota:'GMAIL'};
+  }
   return { ok: false, motivo: 'DOMINIO_NAO_PERMITIDO', dominio: null };
 }
