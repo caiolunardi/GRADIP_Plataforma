@@ -11,8 +11,8 @@
       "fail": 0,
       "cancelled": 0,
       "skipped": 0,
-      "duration_ms": 195432.789732,
-      "log_sha256": "c3a4acd3838dee6dc199460071530fae50746f10d79faffc043971af73ff09d6"
+      "duration_ms": 194926.064294,
+      "log_sha256": "11253f6bb6d675dbd29c5c61282ed149af97afacd494862c454d5bf3d975bd34"
     },
     "frontend_e_operador": {
       "tests": 107,
@@ -20,8 +20,8 @@
       "fail": 0,
       "cancelled": 0,
       "skipped": 0,
-      "duration_ms": 2215.317506,
-      "log_sha256": "ecd544f4a3e6135de86c73ba9c6ec5e1ff1384e99060d87dbd49872cc39267da"
+      "duration_ms": 2503.000553,
+      "log_sha256": "d1332c06da26ccc4835be0aaac2d704d6c9ef50a1ae9f3e0d28feb9b5be2fee3"
     },
     "gate_publicacao": {
       "tests": 40,
@@ -29,17 +29,25 @@
       "fail": 0,
       "cancelled": 0,
       "skipped": 0,
-      "duration_ms": 61197.959425,
-      "log_sha256": "8f9a044ae40cedeb5ad2c6c41dec00168505e94f8c0eb193d9df88bfc4b2e52a"
+      "duration_ms": 68787.882614,
+      "log_sha256": "7b1b40be8d1dddcf4e254a1629145fd66c5daba9664c404484e95c9d3007a2f7"
     },
     "pessoas_chromium_axe": {
       "tests": 1,
       "pass": 1,
       "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "origem": "Incluído no gate_publicacao com GRADIP_PESSOAS_AXE=1; quatro recortes."
+    },
+    "pessoas_foco_final": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
       "cancelled": 0,
       "skipped": 0,
-      "duration_ms": 19435.497932,
-      "log_sha256": "edee36946cbe2a0e9d591d7d94cfbda25eb33f1d5007846fbd94cbab1d72caba"
+      "duration_ms": 13680.85488,
+      "log_sha256": "266bd2a6af8b7728304c8d03e306c0539d3de04a4772b876e7af2bb3f4ad8e5f"
     }
   },
   "frontend": 96,
@@ -98,7 +106,8 @@
     "Mestre protegido; escopo de setor; substituição de perfil confere ID e versão.",
     "Resposta HTTP perdida confirmada sem duplicar cadastro.",
     "Saída pelo TRT purga dados de Pessoas antes de nova conta na mesma aba.",
-    "Preparo mestre recusa configuração divergente e retomada não duplica atribuições."
+    "Preparo mestre recusa configuração divergente e retomada não duplica atribuições.",
+    "Ficha existente sem vínculo ativo é editável; encerrar vínculos preserva histórico e revoga equipe. Unidade anterior do vínculo de aluno é preservada ao editar a ficha."
   ],
   "hashes_runtime": [
     {
@@ -123,7 +132,7 @@
     },
     {
       "arquivo": "worker/banco/modulos/pes.mjs",
-      "sha256": "37c0c0b5e26fbbdd92f8d5044994d6b78ef1e5c3bf565a216a59986fefb89b7f"
+      "sha256": "8cfdc302066de49b9ceba8d481eaf01f45a5fec8dfdfd6207224bde83766a375"
     },
     {
       "arquivo": "worker/banco/pessoas-regras.mjs",
@@ -139,7 +148,7 @@
     },
     {
       "arquivo": "src/modules/pessoas.js",
-      "sha256": "ca1a9283f5649b32d6ab245f06f299ed107321116f454c4665e355707db7e17a"
+      "sha256": "d9dab1642ad6a3629a74585898006eda4c5a2c9bdced83642fb8463baae436c9"
     },
     {
       "arquivo": "src/modules/trancamento-total.js",
@@ -194,5 +203,6 @@
   "importacao_real": "NAO_EXECUTADA",
   "docker": "NAO_EXECUTADO_NESTA_RODADA",
   "efeitos_google": 0,
-  "saldo_p3": "INALTERADO"
+  "saldo_p3": "INALTERADO",
+  "dry_runs_cloudflare": 2
 }

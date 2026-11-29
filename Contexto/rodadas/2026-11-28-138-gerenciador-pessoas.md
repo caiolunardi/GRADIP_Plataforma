@@ -9,7 +9,7 @@ Implementado sobre o candidato do PR #38, em branch própria. A interface é N2-
 ## Entrega
 
 - Pesquisa paginada, filtro de vínculo e abertura/edição/cadastro de fichas.
-- Cadastro único e múltiplos vínculos. Cargo no vínculo e setor institucional.
+- Cadastro único e múltiplos vínculos. Ficha histórica pode ficar sem vínculo ativo; unidade anterior do vínculo de aluno é preservada na edição. Cargo no vínculo e setor institucional.
 - Contatos atuais separados dos e-mails históricos, sem apagar os anteriores.
 - Referência da pasta existente em doc_pastas; campo autorizado na ficha, sem criar/compartilhar recursos Google.
 - Perfis individuais por módulo, setor quando aplicável e confirmação explícita de conta Google.

@@ -4,7 +4,7 @@ import {validarPessoa,novaPessoa,renderPessoas,podeAbrirEquipe} from '../../src/
 test('Pessoas: campos exigidos e vínculos de equipe são validados; número USP conserva zeros',()=>{
  const d=novaPessoa(()=> 'id-ficticio');assert.ok(validarPessoa(d).length);Object.assign(d,{nome:'Nome de teste',numero_usp:'000987',email_usp:'teste@usp.br'});assert.deepEqual(validarPessoa(d),[]);
  d.vinculos.push({tipo_codigo:'DOCENTE',cargo:'',unidade_id:''});assert.ok(validarPessoa(d).some(x=>x.includes('cargo')));Object.assign(d.vinculos[1],{cargo:'Professor',unidade_id:'setor'});assert.deepEqual(validarPessoa(d),[]);
- d.email_alternativo=d.email_usp;assert.ok(validarPessoa(d).length);d.email_alternativo='';d.drive_pasta_id='https://drive.google.com/drive/folders/x';assert.ok(validarPessoa(d).length);
+ const encerrada={...d,versao:1,vinculos:[]};assert.deepEqual(validarPessoa(encerrada),[]);d.email_alternativo=d.email_usp;assert.ok(validarPessoa(d).length);d.email_alternativo='';d.drive_pasta_id='https://drive.google.com/drive/folders/x';assert.ok(validarPessoa(d).length);
 });
 test('Pessoas: nome, contato e texto externo não viram HTML; só mestre vê configuração de acessos',()=>{
  const s={context:{nome:'<img src=x onerror=alert(1)>',email:'contato@usp.br',confirmada:1},boot:{editar:1,mestre:0,setores:[]},lista:{total:1,pessoas:[{id:'id',nome:'<script>1</script>',email_usp:'a@usp.br',numero_usp:'001',vinculos:['ALUNO']}]},pagina:0};

@@ -15,7 +15,7 @@ Cadastro único de alunos, servidores e docentes. Implementação sobre a arquit
 | Setor / departamento | pes_vinculos.unidade_id | Selecionado do cadastro institucional. Administração mestre cadastra/edita setores. |
 | ID da pasta Drive | doc_pastas.drive_pasta_id | Referência à pasta existente. Não cria nem compartilha pastas e não altera permissões do Google. |
 
-A ficha grava todos os campos no mesmo batch do D1. Usa versão para recusar edição concorrente, UUID de execução para confirmar a mesma gravação após resposta perdida e valida duplicidades antes de modificar dados. Nomes e contatos não são copiados para valores de auditoria. O acesso autenticado à referência da pasta pela ficha é uma ampliação operacional explícita solicitada pelo responsável; não é publicado nas páginas públicas ou na ficha de aluno do TRT.
+Uma ficha existente pode ficar sem vínculo ativo para preservar cadastros históricos ou de pessoas que saíram. Um cadastro novo exige vínculo. A ficha grava todos os campos no mesmo batch do D1. Usa versão para recusar edição concorrente, UUID de execução para confirmar a mesma gravação após resposta perdida e valida duplicidades antes de modificar dados. Nomes e contatos não são copiados para valores de auditoria. O acesso autenticado à referência da pasta pela ficha é uma ampliação operacional explícita solicitada pelo responsável; não é publicado nas páginas públicas ou na ficha de aluno do TRT.
 
 ## Acesso
 
