@@ -38,7 +38,7 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
   const json = (corpo, status = 200, cabecalhos = {}) => new Response(JSON.stringify(corpo), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cabecalhos } });
   const erro = (status, motivo, cabecalhos) => json({ erro: motivo }, status, cabecalhos);
   const cors = (origem) => (origem ? { 'access-control-allow-origin': origem, 'access-control-allow-credentials': 'true', vary: 'Origin' } : {});
-  const resposta = (r, extra = {}, cabecalhos = {}) => json({ resposta: r.resposta, motivo: r.motivo ?? null, instante: r.instante ?? null, ...(r.resultado !== undefined ? { resultado: r.resultado } : {}), ...(r.devolvido ? { devolvido: r.devolvido } : {}), ...extra }, STATUS[r.resposta] ?? 500, cabecalhos);
+  const resposta = (r, extra = {}, cabecalhos = {}) => json({ resposta: r.resposta, motivo: r.motivo ?? null, instante: r.instante ?? null, ...(r.resultado !== undefined ? { resultado: r.resultado } : {}), ...(r.registrado ? { registrado: r.registrado } : {}), ...(r.devolvido ? { devolvido: r.devolvido } : {}), ...extra }, STATUS[r.resposta] ?? 500, cabecalhos);
 
   async function corpo(request) {
     const texto = await request.text();

@@ -99,10 +99,10 @@ test('P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem pre
     assert.deepEqual([ok.saida, ok.v.situacao, ok.v.em_execucao, ok.v.tratamento_registrado], [0, 'OK', 0, 1]);
     assert.notEqual(executar(dir, ['--file', TRATAMENTO]).status, 0, 'o tratamento não roda duas vezes');
 
-    // Caminho permitido: 0041 a 0047 se aplicam; a 0047 é o piloto TRT.
+    // Caminho permitido: 0041 a 0048 se aplicam; 0047 é TRT e 0048 é o gerenciador de Pessoas.
     const resto = wranglerLocal(['d1', 'migrations', 'apply', 'BANCO'], { persistir: dir });
     assert.equal(resto.status, 0, resto.saida);
-    assert.deepEqual(consultar(dir, "SELECT group_concat(substr(nome, 1, 4), ',') AS n FROM (SELECT nome FROM sis_migracoes_registro WHERE nome > '0040' ORDER BY nome)"), [{ n: '0041,0042,0043,0044,0045,0046,0047' }]);
+    assert.deepEqual(consultar(dir, "SELECT group_concat(substr(nome, 1, 4), ',') AS n FROM (SELECT nome FROM sis_migracoes_registro WHERE nome > '0040' ORDER BY nome)"), [{ n: '0041,0042,0043,0044,0045,0046,0047,0048' }]);
     assert.deepEqual(consultar(dir,"SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name='trt_pedidos'"),[{n:1}]);
     assert.equal(preflight(dir).v.situacao, 'JA_APLICADA');
 

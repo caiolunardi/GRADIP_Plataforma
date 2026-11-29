@@ -4,6 +4,7 @@ import {readFileSync,existsSync} from 'node:fs';
 import {resolve,join,extname,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {novoBanco} from '../../tests/banco/apoio/d1_local.mjs';
+import {sqlVinculoAdministrador} from './pessoas-admin.mjs';
 import {criarDemonstracao,MARCA} from './worker.mjs';
 import {RAIZ} from './construir.mjs';
 import {conferirCadastro,sqlCadastro} from './cadastro-google.mjs';
@@ -17,6 +18,7 @@ export async function iniciarLocal({saida=join(RAIZ,'dist/congregacao'),cadastro
     const sql=readFileSync(join(RAIZ,'laboratorio/trt-demo/semente.sql'),'utf8').split(';').map(s=>s.trim()).filter(Boolean);
     await banco.db.batch(sql.map(s=>banco.db.prepare(s)));
     await banco.db.batch(sqlCadastro(cadastro).map(s=>banco.db.prepare(s)));
+    await banco.db.batch(sqlVinculoAdministrador().map(s=>banco.db.prepare(s)));
     for(const [portal,port] of [['ALUNO',portaAluno],['EQUIPE',portaEquipe]]){
       const directory=join(saida,portal.toLowerCase()),worker=criarDemonstracao({buscarChaves});
       const assets={fetch:async request=>{
@@ -27,7 +29,7 @@ export async function iniciarLocal({saida=join(RAIZ,'dist/congregacao'),cadastro
         const file=existsSync(path)&&extname(path)?path:join(directory,'index.html');
         return new Response(readFileSync(file),{headers:{'content-type':MIME[extname(file)]??'application/octet-stream'}});
       }};
-      const env={BANCO:banco.db,ASSETS:assets,AMBIENTE:MARCA,DEMO_PORTAL:portal,GOOGLE_CLIENTES:cadastro.google_client_id,PILOTO_CONTAS:cadastro.email,DOMINIOS_PERMITIDOS:'usp.br',IMPRESSAO_CHAVE:'impressao-exclusiva-do-laboratorio-local-20261130'};
+      const env={BANCO:banco.db,ASSETS:assets,AMBIENTE:MARCA,DEMO_PORTAL:portal,PESSOAS_ATIVO:'1',GOOGLE_CLIENTES:cadastro.google_client_id,PILOTO_CONTAS:cadastro.email,DOMINIOS_PERMITIDOS:'usp.br',IMPRESSAO_CHAVE:'impressao-exclusiva-do-laboratorio-local-20261130'};
       const server=createServer(async(req,res)=>{
         try{
           const data=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>65536){res.writeHead(413);res.end();return;}data.push(chunk);}

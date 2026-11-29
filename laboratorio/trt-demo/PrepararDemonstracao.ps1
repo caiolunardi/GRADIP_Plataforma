@@ -22,7 +22,7 @@ if($ContaEsperada -notmatch '^[0-9a-fA-F]{32}$'){throw 'Informe -ContaEsperada c
 if($Perfil -notmatch '^[a-zA-Z0-9_-]+$'){throw 'Perfil invalido.'}
 $versaoNode=(& node -p 'process.versions.node')
 if($LASTEXITCODE -ne 0 -or [int]($versaoNode.Split('.')[0]) -lt 22){throw 'Use Node 22 ou superior.'}
-& git -C $Repositorio fetch origin refs/heads/feat/demo-congregacao-20261130
+& git -C $Repositorio fetch origin refs/heads/feat/gerenciador-pessoas-20261128
 if($LASTEXITCODE -ne 0){throw 'Falha ao buscar o piloto.'}
 New-Item -ItemType Directory -Path $raizDemo -Force | Out-Null
 if(-not(Test-Path -LiteralPath $codigo)){
@@ -62,7 +62,7 @@ try {
  $env:PLAYWRIGHT_CHROMIUM_EXECUTABLE=$Chromium
  & node laboratorio/trt-demo/construir.mjs $testeDist
  if($LASTEXITCODE -ne 0){throw 'Build local falhou; nao publicar.'}
- & node --test --test-concurrency=1 laboratorio/trt-demo/operador.test.mjs laboratorio/trt-demo/teste.mjs tests/banco/p4_trt.test.mjs tests/frontend/trancamento-total.test.mjs
+ & node --test --test-concurrency=1 laboratorio/trt-demo/operador.test.mjs laboratorio/trt-demo/teste.mjs tests/banco/p4_trt.test.mjs tests/banco/pessoas_gerenciador.test.mjs tests/frontend/trancamento-total.test.mjs tests/frontend/pessoas.test.mjs tests/pessoas/browser.test.mjs
  if($LASTEXITCODE -ne 0){throw 'Gate local falhou; nao publicar. Preserve o resultado.'}
 
  # Dois dry-runs: verificam o bundle/bindings sem publicar nem abrir sessao.
@@ -76,7 +76,7 @@ try {
    compatibility_date='2026-11-28'
    assets=@{directory=(Join-Path $testeDist $portalPasta);binding='ASSETS';not_found_handling='single-page-application';run_worker_first=$true}
    d1_databases=@(@{binding='BANCO';database_name='gradip-piloto-local';database_id='00000000-0000-4000-8000-00000009ffff'})
-   vars=@{AMBIENTE='GRADIP-CONGREGACAO-20261130-ISOLADO';DEMO_PORTAL=$portal;GOOGLE_CLIENTES=$env:VITE_GOOGLE_CLIENT_ID;DOMINIOS_PERMITIDOS='usp.br';PILOTO_CONTAS='conta.apenas.fixture@usp.br';IMPRESSAO_CHAVE=('x'*64)}
+   vars=@{AMBIENTE='GRADIP-CONGREGACAO-20261130-ISOLADO';DEMO_PORTAL=$portal;PESSOAS_ATIVO='1';GOOGLE_CLIENTES=$env:VITE_GOOGLE_CLIENT_ID;DOMINIOS_PERMITIDOS='usp.br';PILOTO_CONTAS='conta.apenas.fixture@usp.br';IMPRESSAO_CHAVE=('x'*64)}
   }
   $dryCfg=Join-Path $dryDir 'wrangler.json'
   [IO.File]::WriteAllText($dryCfg,($configDry | ConvertTo-Json -Depth 8),(New-Object Text.UTF8Encoding($false)))
@@ -101,7 +101,8 @@ try {
  # O publicador recebe o cliente REAL por parametro; nao usa o cliente ficticio do gate.
  & node laboratorio/trt-demo/publicar.mjs --executar --saida $operacao --ferramentas $ferramentas --prova-p2 $ProvaP2 --config-google $ConfigGoogle --perfil $Perfil
  if($LASTEXITCODE -ne 0){throw 'Publicacao interrompida; preserve o estado privado.'}
- Write-Host 'Publicacao feita. Falta o login Google real do aluno.'
+ Write-Host 'Pessoas publicado. Abra o portal dos servidores com sua conta mestre.'
+ Start-Process 'https://gradip-servidores-beta.gradip-usp.workers.dev/#/servidor/pessoas'
  if($GuiarLogin){
   Start-Process 'https://gradip-plataforma-beta.gradip-usp.workers.dev/#/aluno/trancamento-total'
   [void](Read-Host 'Entre com a conta de teste. Quando o formulario mostrar seus dados, volte aqui e pressione Enter')

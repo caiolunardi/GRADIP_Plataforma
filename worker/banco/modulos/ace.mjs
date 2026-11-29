@@ -16,6 +16,7 @@ import { MARCA, INSTANTE, ATOR } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas, primeira, lote } from '../d1.mjs';
 import { ehUuid } from '../uuid.mjs';
+import {EQUIPE_SQL,MESTRE_ATOR,colaborador,mestre,portalEquipe,emailUsp} from '../pessoas-regras.mjs';
 
 export const MODULO = 'ace';
 const INSTANTE_ISO = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$/;
@@ -307,3 +308,56 @@ export async function registrarEntradaRecusada(db, { portal, motivo, dominio }) 
 export async function haSessoesVencidas(db, agora) {
   return (await primeira(db, 'SELECT EXISTS (SELECT 1 FROM ace_sessoes WHERE encerrada_em IS NULL AND expira_em <= $agora) AS ha', { agora })).linha.ha === 1;
 }
+
+// A proteção do mestre não concede acesso; mantém as atribuições explícitas.
+
+for(const op of operacoes){
+ const montar=op.montar;
+ if(!['ACE.IDENTIDADE.VINCULAR','ACE.IDENTIDADE.BLOQUEAR','ACE.ATRIBUICAO.REVOGAR'].includes(op.codigo))continue;
+ op.montar=ctx=>{const m=montar(ctx);const sql=op.codigo==='ACE.IDENTIDADE.VINCULAR'
+  ? "NOT EXISTS(SELECT 1 FROM ace_mestres WHERE identidade_id=$entidade AND (pessoa_id IS NOT $pessoa OR $unidade IS NOT NULL))"
+  :op.codigo==='ACE.IDENTIDADE.BLOQUEAR'
+  ? "($bloquear=0 OR NOT EXISTS(SELECT 1 FROM ace_mestres WHERE identidade_id=$entidade))"
+  :"NOT EXISTS(SELECT 1 FROM ace_atribuicoes AS a JOIN ace_mestres AS m ON m.pessoa_id=a.pessoa_id WHERE a.id=$entidade AND a.perfil_codigo='ADMINISTRADOR')";
+  return {...m,precondicao:[...(m.precondicao??[]),['mestre_preservado','MESTRE_PROTEGIDO',sql]]};
+ };
+}
+
+const MODULOS=['pes','trt','gh','apr','fin'];
+const parse=(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null;
+const operacoesPerfis=[
+ {codigo:'ACE.PERFIS.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'pes_pessoas',uuids:['id'],entidadeId:d=>d.id,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
+  montar:()=>({escritas:[],leituras:[`SELECT json_object('mestre',${mestre('$entidade')},'colaborador',${colaborador('$entidade')},
+   'modulos',(SELECT json_group_array(json_object('codigo',m.codigo,'nome',m.nome,'implementado',EXISTS(SELECT 1 FROM ace_operacoes WHERE modulo_codigo=m.codigo AND ativa=1 AND exige='PERFIL'),'perfis',(SELECT json_group_array(json_object('codigo',codigo,'nome',nome)) FROM ace_perfis WHERE modulo_codigo=m.codigo AND ativo=1))) FROM sis_modulos AS m WHERE m.codigo IN ('pes','trt','gh','apr','fin')),
+   'atribuicoes',(SELECT json_group_array(json_object('id',id,'modulo',modulo_codigo,'perfil',perfil_codigo,'escopo_unidade_id',escopo_unidade_id,'versao',versao)) FROM ace_atribuicoes WHERE pessoa_id=$entidade AND revogada_em IS NULL),
+   'identidades',(SELECT json_group_array(json_object('id',id,'email',email_login,'vinculacao',vinculacao,'bloqueada',bloqueada_em IS NOT NULL,'versao',versao)) FROM ace_identidades WHERE pessoa_id=$entidade)) AS dados WHERE ${MARCA}`]}),resultado:parse},
+ {codigo:'ACE.PERFIL.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'pes_pessoas',uuids:['id','atribuicao_nova_id','atribuicao_anterior_id','escopo_unidade_id'],entidadeId:d=>d.id,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
+  validar(d){if(Object.keys(d).some(k=>!['id','modulo','perfil','escopo_unidade_id','versao','atribuicao_nova_id','atribuicao_anterior_id'].includes(k))||!MODULOS.includes(d.modulo)||!Number.isInteger(d.versao)||d.versao<0||!ehUuid(d.atribuicao_nova_id)||!(d.perfil===null||typeof d.perfil==='string'&&/^[A-Z_]{3,40}$/.test(d.perfil)))return{motivo:'CAMPO_INVALIDO'};return null;},
+  montar:({dados:d})=>({params:{modulo:d.modulo,perfil:d.perfil,escopo_novo:d.perfil===null?null:(d.escopo_unidade_id??null),versao:d.versao,nova:d.atribuicao_nova_id,anterior:d.atribuicao_anterior_id??null},
+   precondicao:[portalEquipe,
+    ['pessoa_colaboradora','VINCULO_DE_EQUIPE_OBRIGATORIO',colaborador('$entidade')],
+    ['versao','VERSAO_SUPERADA',"(($versao=0 AND $anterior IS NULL AND NOT EXISTS(SELECT 1 FROM ace_atribuicoes WHERE pessoa_id=$entidade AND modulo_codigo=$modulo AND revogada_em IS NULL)) OR EXISTS(SELECT 1 FROM ace_atribuicoes WHERE id=$anterior AND pessoa_id=$entidade AND modulo_codigo=$modulo AND revogada_em IS NULL AND versao=$versao))"],
+    ['perfil_valido','PERFIL_INATIVO',"($perfil IS NULL OR EXISTS(SELECT 1 FROM ace_perfis WHERE modulo_codigo=$modulo AND codigo=$perfil AND ativo=1))"],
+    ['escopo_valido','ESCOPO_INVALIDO',"($escopo_novo IS NULL OR EXISTS(SELECT 1 FROM ins_unidades WHERE id=$escopo_novo AND encerrada_em IS NULL)) AND ($modulo<>'pes' OR $perfil<>'ADMINISTRADOR' OR $escopo_novo IS NULL) AND ($modulo<>'trt' OR $escopo_novo IS NULL) AND ($perfil IS NULL OR $perfil NOT IN ('DEPARTAMENTO','DOCENTE') OR ($escopo_novo IS NOT NULL AND EXISTS(SELECT 1 FROM pes_vinculos WHERE pessoa_id=$entidade AND unidade_id=$escopo_novo AND tipo_codigo IN ('DOCENTE','SERVIDOR') AND encerrado_em IS NULL)))"],
+    ['mestre_preservado','MESTRE_PROTEGIDO',`(NOT ${mestre('$entidade')} OR ($perfil IS NOT NULL AND $perfil='ADMINISTRADOR' AND $escopo_novo IS NULL))`],
+    ['id_novo','ATRIBUICAO_EXISTENTE','NOT EXISTS(SELECT 1 FROM ace_atribuicoes WHERE id=$nova)']
+   ],escritas:[
+    alteracao({tabela:'ace_atribuicoes',registro:'id',campo:'revogada_em',novo:INSTANTE,de:'ace_atribuicoes',condicao:'pessoa_id=$entidade AND modulo_codigo=$modulo AND revogada_em IS NULL'}),
+    `UPDATE ace_atribuicoes SET revogada_em=${INSTANTE},revogada_por_pessoa_id=${ATOR},motivo_revogacao='Configuração de acesso atualizada pela administração mestre.',versao=versao+1 WHERE pessoa_id=$entidade AND modulo_codigo=$modulo AND revogada_em IS NULL AND ${MARCA}`,
+    `INSERT INTO ace_atribuicoes(id,pessoa_id,modulo_codigo,perfil_codigo,escopo_unidade_id,inicio_em,concedida_em,concedida_por_pessoa_id) SELECT $nova,$entidade,$modulo,$perfil,$escopo_novo,${INSTANTE},${INSTANTE},${ATOR} WHERE $perfil IS NOT NULL AND ${MARCA}`,
+    alteracao({tabela:'ace_atribuicoes',registro:'$nova',campo:'perfil_codigo',operacao:'INCLUSAO',novo:'$perfil',condicao:'$perfil IS NOT NULL'}),
+    `UPDATE ace_sessoes SET encerrada_em=${INSTANTE},motivo_encerramento='REVOGACAO' WHERE encerrada_em IS NULL AND portal='EQUIPE' AND identidade_id IN(SELECT id FROM ace_identidades WHERE pessoa_id=$entidade) AND NOT ${mestre('$entidade')} AND ${MARCA}`
+   ],leituras:[`SELECT json_object('salvo',1,'sessao_revogada',NOT ${mestre('$entidade')}) AS dados WHERE ${MARCA}`]}),resultado:parse}
+];
+
+operacoes.push(...operacoesPerfis);
+
+export function acessosAposTrocaEmail(){return [
+`UPDATE ace_sessoes SET encerrada_em=${INSTANTE},motivo_encerramento='REVOGACAO' WHERE encerrada_em IS NULL AND identidade_id IN (SELECT id FROM ace_identidades WHERE pessoa_id=$entidade AND email_login<>$email) AND $versao>0 AND (${emailUsp('$entidade')}) IS NOT $email AND ${MARCA}`,
+`UPDATE ace_identidades SET bloqueada_em=${INSTANTE},bloqueio_motivo='E-mail institucional alterado pela administração.',versao=versao+1 WHERE pessoa_id=$entidade AND bloqueada_em IS NULL AND email_login<>$email AND $versao>0 AND (${emailUsp('$entidade')}) IS NOT $email AND ${MARCA}`
+];}
+
+export function acessosAposRetirarVinculo(){return [
+`UPDATE ace_atribuicoes SET revogada_em=${INSTANTE},revogada_por_pessoa_id=${ATOR},motivo_revogacao='Pessoa sem vínculo ativo de servidor ou docente.',versao=versao+1 WHERE pessoa_id=$entidade AND revogada_em IS NULL AND NOT ${colaborador('$entidade')} AND ${MARCA}`,
+`UPDATE ace_sessoes SET encerrada_em=${INSTANTE},motivo_encerramento='REVOGACAO' WHERE encerrada_em IS NULL AND portal='EQUIPE' AND identidade_id IN(SELECT id FROM ace_identidades WHERE pessoa_id=$entidade) AND NOT ${colaborador('$entidade')} AND ${MARCA}`
+];}

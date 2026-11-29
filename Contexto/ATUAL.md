@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Pessoas — cadastro funcional e acessos individuais (28/11/2026)
+
+Rodada 138, solicitada pelo responsável: gerenciador conectado ao D1, com pesquisa/filtro/paginação, ficha editável, contatos atuais, ingresso, vínculos simultâneos, cargo/setor e referência da pasta Drive. Administração mestre configurada a partir da conta nominal já validada pelo Google e da prova privada; sem regra de e-mail na interface. Aluno sem vínculo funcional é recusado no login da equipe. Perfis por módulo e setor são conferidos no servidor. Grade, aproveitamento e financeiro recebem configuração; seus fluxos não foram implementados neste pacote.
+
+Migration nova 0048: as 15 anteriores permanecem byte a byte. O operador exporta o D1 beta antes da expansão, preserva as versões e reaproveita a identidade/pedidos existentes. Pessoas continua ativo na equipe após o prazo do TRT. Nenhuma importação de planilha real e nenhuma operação remota pelo GPT. Conta e segredos fora do Git. A publicação ocorrerá pelo bootstrap no PC já autenticado, na branch própria empilhada sobre #38; sem merge.
+
+Validação automatizada local com D1/workerd e Chromium, incluindo campos/duplicidades, concorrência, rollback, escopo, negações, troca de conta e resposta perdida. O detalhe e os números finais estão em [validação](../docs/pessoas/validacao/RESUMO.json). Ver [rodada 138](rodadas/2026-11-28-138-gerenciador-pessoas.md) e [operação vigente](../laboratorio/trt-demo/README.md). O saldo remoto P3 não muda por estes testes.
+
 ## Trancamento total — pedido em destaque (28/11/2026)
 
 Rodada 137: o responsável confirmou o funcionamento do formulário autenticado e pediu uma apresentação mais clara do requerimento. A tela passa a destacar trancamento total, abrangência e semestre vigente. A identificação pré-carregada fica em resumo; campos de correção ficam recolhidos, abrindo automaticamente quando faltam dados ou há erros. Justificativa, confirmação e botão citam explicitamente o trancamento.
@@ -665,3 +673,4 @@ Saída do PowerShell fornecida pelo responsável:
 - Adaptação da navegação categorizada no Painel de Solicitações GAS, preservando links internos de cada seção.
 - Todos os 12 links e os modos Menu e Abas continuam; portal dos alunos e Apps Scripts não foram alterados.
 - Código publicado na main, sem deploy ou backend. Ver docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md e rodada 013.
+

@@ -1,4 +1,5 @@
 import { esc } from '../ui/escape.js';
+import {montarLoginGoogle} from '../ui/google-login.js';
 
 // Opt-in por build: os demais módulos continuam sendo prévias visuais.
 export const trtConfig = {
@@ -20,7 +21,8 @@ const msg = {
   MODULO_NAO_HABILITADO:'O formulário ainda não foi habilitado neste ambiente.', OPERACAO_DESCONHECIDA:'O formulário ainda não foi disponibilizado neste ambiente.',
   SERVICO_FECHADO:'O recebimento de pedidos está fechado no momento.', PEDIDO_PENDENTE:'Você já tem um pedido pendente. Confirme abaixo se deseja registrar outro.',
   CADASTRO_DIVERGENTE:'Os dados diferem do cadastro. Atualize a página ou marque que precisa corrigir sua identificação.', DECLARACAO_DESATUALIZADA:'As orientações foram atualizadas. Confira o formulário novamente antes de enviar.',
-  IDENTIFICACAO_PENDENTE:'A identificação precisa ser conferida antes de concluir este pedido.', VERSAO_SUPERADA:'Este pedido foi alterado por outra pessoa. Atualize os dados antes de agir.',
+  IDENTIFICACAO_PENDENTE:'A identificação precisa ser conferida antes de concluir este pedido.', VERSAO_SUPERADA:'Este registro foi alterado por outra pessoa. Atualize os dados antes de salvar.',
+  NUMERO_USP_EM_USO:'Este número USP já está cadastrado.', EMAIL_DE_OUTRA_PESSOA:'Este e-mail pertence a outro cadastro.', PASTA_DE_OUTRA_PESSOA:'Esta pasta já está vinculada a outra pessoa.', EMAIL_INSTITUCIONAL_INVALIDO:'Informe um e-mail institucional @usp.br válido.', EMAIL_INVALIDO:'Confira o e-mail alternativo.', EMAIL_REPETIDO:'Os e-mails devem ser diferentes.', CARGO_SETOR_OBRIGATORIO:'Informe o cargo e o setor de cada vínculo de equipe.', INGRESSO_INVALIDO:'Confira o ano de ingresso.', SETOR_INEXISTENTE:'Selecione um setor cadastrado.', MESTRE_PROTEGIDO:'O acesso da administração mestre é protegido.', VINCULO_DE_EQUIPE_OBRIGATORIO:'Esta ação exige vínculo ativo de servidor ou docente.', ESCOPO_INVALIDO:'Confira o setor permitido para este perfil.', PASTA_ID_INVALIDO:'Informe apenas o ID válido da pasta no Drive.',
   ESTADO_NAO_PERMITE:'O pedido já está em outra situação. Atualize os dados.',
 };
 export function validarTrt(d,ano=new Date().getFullYear()) {
@@ -42,12 +44,12 @@ export function criarClienteTrt(base,{fetchImpl=globalThis.fetch,novoId=()=>cryp
     catch { const e=new Error('Não foi possível confirmar a resposta. Confira sua conexão.');e.codigo='TRANSPORTE';throw e; }
     if(r.status>=500||r.status===408){const e=new Error('Não foi possível confirmar a resposta. Tente confirmar o mesmo envio.');e.codigo='TRANSPORTE';throw e;}
     let j;try{j=await r.json();}catch{const e=new Error('O serviço devolveu uma resposta inesperada.');e.codigo='TRANSPORTE';throw e;}
-    if(!r.ok||j.erro||(j.resposta&&!['SUCESSO','REPETICAO'].includes(j.resposta))){const code=j.motivo??j.erro??'RESPOSTA_INVALIDA';const e=new Error(msg[code]??'Não foi possível concluir. Confira os campos ou tente novamente mais tarde.');e.codigo=code;throw e;}
+    if(!r.ok||j.erro||(j.resposta==='REPETICAO'&&j.registrado!=='SUCESSO')||(j.resposta&&!['SUCESSO','REPETICAO'].includes(j.resposta))){const code=j.motivo??j.erro??'RESPOSTA_INVALIDA';const e=new Error(msg[code]??'Não foi possível concluir. Confira os campos ou tente novamente mais tarde.');e.codigo=code;throw e;}
     return j;
   }
   return {
     operacao:(codigo,dados={},execucao_id=novoId())=>pedir('/api/operacoes/'+codigo,{execucao_id,dados}),
-    entrar:credencial=>pedir('/api/sessao',{credencial}), sair:()=>pedir('/api/sessao',undefined,'DELETE'),
+    entrar:credencial=>pedir('/api/sessao',{credencial}), sair:async()=>{let r;try{r=await pedir('/api/sessao',undefined,'DELETE');}catch(e){if(!['SESSAO_AUSENTE','SESSAO_INVALIDA'].includes(e.codigo))throw e;r={resposta:'SUCESSO'};}globalThis.dispatchEvent?.(new Event('gradip-sessao-encerrada'));return r;},
     intencao:dados=>({execucao_id:novoId(),dados:{...dados,id:novoId(),chave_envio:novoId()}}),
   };
 }
@@ -85,24 +87,13 @@ export function renderTrt(s,modo='aluno') {
     <section class="panel"><h2>Meus pedidos de trancamento total</h2>${own?`<ul class="trt-history">${own}</ul>`:'<p>Você ainda não tem pedidos de trancamento registrados.</p>'}<p class="trt-section-hint">São mostrados até 20 pedidos recentes desta conta.</p>${btn('Atualizar meus pedidos','carregar',locked?'disabled':'')}</section>`;
 }
 
-let sdk,googleClient,googleCallback;
-function carregarGoogle(doc) {
-  if(globalThis.google?.accounts?.id)return Promise.resolve(globalThis.google.accounts.id);
-  if(!sdk)sdk=new Promise((resolve,reject)=>{const script=doc.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.onload=()=>globalThis.google?.accounts?.id?resolve(globalThis.google.accounts.id):reject(new Error('LOGIN_INDISPONIVEL'));script.onerror=()=>reject(new Error('LOGIN_INDISPONIVEL'));doc.head.append(script);}).catch(e=>{sdk=null;throw e;});
-  return sdk;
-}
 export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
   const api=config.api?criarClienteTrt(config.api):null;
   let host,modo,abort,geracao=0;
   let s={carregando:true,draft:{},filtro:'PENDENTE',pagina:0};
   function paint(){if(host?.isConnected){host.innerHTML=renderTrt(s,modo);if(!s.context&&!s.carregando&&!s.autenticada)void loginButton();}}
   async function loginButton(){const target=host?.querySelector('[data-trt-google]'),stamp=geracao;if(!target)return;
-    if(!config.googleClient){s.configuracaoIncompleta=true;target.textContent='O login ainda não foi configurado neste ambiente.';return;}
-    try{const google=await carregarGoogle(host.ownerDocument);if(stamp!==geracao||!target.isConnected)return;
-      googleCallback=async({credential})=>{if(stamp!==geracao||!host?.isConnected)return;try{await api.entrar(credential);if(stamp!==geracao)return;s.autenticada=true;await carregar();}catch(e){if(stamp===geracao){s.erro=e.message;paint();}}};
-      if(googleClient!==config.googleClient){google.initialize({client_id:config.googleClient,auto_select:false,callback:r=>googleCallback?.(r)});googleClient=config.googleClient;}
-      google.renderButton(target,{type:'standard',text:'signin_with',size:'large',width:240});
-    }catch{if(target.isConnected)target.textContent='Não foi possível carregar o login Google. Confira a conexão e tente carregar novamente.';}
+    await montarLoginGoogle(target,config.googleClient,async credential=>{try{await api.entrar(credential);if(stamp!==geracao)return;s.autenticada=true;await carregar();}catch(e){if(stamp===geracao){s.erro=e.message;paint();}}},()=>stamp===geracao);
   }
   async function carregar(){const stamp=geracao;s.carregando=true;s.erro='';paint();
     try{const {resultado:c}=await api.operacao(modo==='aluno'?'TRT.FORMULARIO.CONSULTAR':'TRT.PEDIDOS.LISTAR',modo==='aluno'?{}:{estado:s.filtro,pagina:s.pagina});if(stamp!==geracao)return;if(!c)throw new Error('O serviço não devolveu os dados esperados.');
@@ -145,7 +136,7 @@ export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
     montar(element,novoModo='aluno'){
       if(element===host&&modo===novoModo)return;
       const mudouModo=modo&&modo!==novoModo;
-      abort?.abort();geracao++;googleCallback=null;host=element;modo=novoModo;
+      abort?.abort();geracao++;host=element;modo=novoModo;
       if(mudouModo){s={carregando:true,draft:{},filtro:'PENDENTE',pagina:0};onDirty(false);}
       if(!host){s={carregando:true,draft:{},filtro:'PENDENTE',pagina:0};return;}
       abort=new AbortController();const options={signal:abort.signal};

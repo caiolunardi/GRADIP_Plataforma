@@ -7,6 +7,8 @@ import {spawnSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {conferirCadastro,hashCadastro,sqlCadastro} from './cadastro-google.mjs';
 import {RAIZ,construir} from './construir.mjs';
+import {sqlAdministrador} from './pessoas-admin.mjs';
+import {IDS} from './cadastro-google.mjs';
 import {MARCA,ENCERRA_EM} from './worker.mjs';
 
 const argv=process.argv.slice(2),valor=k=>argv.includes(k)?argv[argv.indexOf(k)+1]:null;
@@ -18,13 +20,13 @@ const configGooglePath=resolve(valor('--config-google')??join(saida,'config-goog
 const ferramentas=resolve(valor('--ferramentas')??RAIZ);
 const provaPath=resolve(valor('--prova-p2')??join(process.env.LOCALAPPDATA??RAIZ,'GRADIP','P2-homologacao','prova.json'));
 if(!argv.includes('--executar')){
- console.log(JSON.stringify({demonstracao_congregacao:'PLANO',novo_banco:DB,workers_beta_existentes:WORKERS,urls:URLS,acesso:'LOGIN_GOOGLE_REAL_AO_ABRIR_FORMULARIO',dados:'CADASTRO_ACADEMICO_DE_TESTE',google:'IDENTIDADE_REAL_CONFERIDA',emails:false,crons:false,backup_de_versoes:'OBRIGATORIO_ANTES_DA_PUBLICACAO',b5_alterado:false,encerra_em:ENCERRA_EM,apos_prazo:'PREVIAS_BETA_PUBLICAS_CONTINUAM',executar:'Acrescentar --executar. Publica temporariamente nos dois Workers beta existentes, após conferir conta e preservar as versões atuais.'}));process.exit(0);
+ console.log(JSON.stringify({demonstracao_congregacao:'PLANO',novo_banco:DB,workers_beta_existentes:WORKERS,urls:URLS,acesso:'LOGIN_GOOGLE_REAL_COM_CADASTRO_E_PERFIS',dados:'CADASTRO_DE_TESTE_PRESERVADO',pessoas:'CONSULTA_EDICAO_VINCULOS_E_ACESSOS',google:'IDENTIDADE_REAL_CONFERIDA',emails:false,crons:false,backup_de_versoes:'OBRIGATORIO_ANTES_DA_PUBLICACAO',b5_alterado:false,encerra_em:ENCERRA_EM,apos_prazo:'PESSOAS_CONTINUA_NO_PORTAL_EQUIPE; TRT_ENCERRA_NA_DATA',executar:'Acrescentar --executar. Atualiza Pessoas e o piloto TRT nos dois Workers beta existentes, após conferir o alvo e preservar versões e dados.'}));process.exit(0);
 }
 mkdirSync(saida,{recursive:true});
 const estadoPath=join(saida,'estado-privado.json'),segredosPath=join(saida,'segredos-google-privados.json');
 let etapa='preflight',logSeq=0;
 try{
- if(new Date().toISOString()>=ENCERRA_EM)throw new Error('JANELA_DA_APRESENTACAO_ENCERRADA');
+
  const prova=JSON.parse(readFileSync(provaPath,'utf8').replace(/^\uFEFF/,''));
  if(prova.nome!=='gradip-homologacao'||!/^[0-9a-f]{32}$/i.test(prova.conta_esperada??''))throw new Error('PROVA_INSTITUCIONAL_INVALIDA');
  if(!existsSync(configGooglePath))throw new Error('CONFIGURACAO_GOOGLE_PRIVADA_AUSENTE');
@@ -64,8 +66,12 @@ try{
  if(!estado.id){etapa='criacao_isolada';salvar();wr(['d1','create',DB,'--update-config=false']);bancos=json(wr(['d1','list','--json']));alvo=bancos.filter(b=>b.name===DB);if(alvo.length!==1)throw new Error('NOVO_D1_NAO_CONFIRMADO');estado.id=alvo[0].uuid;salvar();}
  if(estado.id===prova.id)throw new Error('BANCO_COMPARTILHADO_RECUSADO');
  etapa='build';console.log('Construindo dois portais exclusivos da demonstração...');const artefatos=join(saida,'artefatos');await construir(artefatos,{ferramentas,googleClient:cadastro.google_client_id});
- const config={name:WORKERS.ALUNO,account_id:prova.conta_esperada,main:join(RAIZ,'laboratorio/trt-demo/worker.mjs'),compatibility_date:'2026-11-28',workers_dev:true,preview_urls:false,d1_databases:[{binding:'BANCO',database_name:DB,database_id:estado.id,migrations_dir:join(artefatos,'migrations')}],assets:{directory:join(artefatos,'aluno'),binding:'ASSETS',not_found_handling:'single-page-application',run_worker_first:true},vars:{AMBIENTE:MARCA,DEMO_PORTAL:'ALUNO',GOOGLE_CLIENTES:cadastro.google_client_id,DOMINIOS_PERMITIDOS:'usp.br',PILOTO_CONTAS:cadastro.email},triggers:{crons:[]}};
+ const config={name:WORKERS.ALUNO,account_id:prova.conta_esperada,main:join(RAIZ,'laboratorio/trt-demo/worker.mjs'),compatibility_date:'2026-11-28',workers_dev:true,preview_urls:false,d1_databases:[{binding:'BANCO',database_name:DB,database_id:estado.id,migrations_dir:join(artefatos,'migrations')}],assets:{directory:join(artefatos,'aluno'),binding:'ASSETS',not_found_handling:'single-page-application',run_worker_first:true},vars:{AMBIENTE:MARCA,DEMO_PORTAL:'ALUNO',GOOGLE_CLIENTES:cadastro.google_client_id,DOMINIOS_PERMITIDOS:'usp.br',PILOTO_CONTAS:cadastro.email,PESSOAS_ATIVO:'1'},triggers:{crons:[]}};
  const escreverConfig=c=>writeFileSync(controle,JSON.stringify(c,null,2));escreverConfig(config);
+ etapa='backup_d1';
+ const backupDados=join(saida,'backup-antes-pessoas-'+new Date().toISOString().replace(/[:.]/g,'-')+'.sql');
+ wr(['d1','export','BANCO','--remote','--output',backupDados]);
+ estado.backup_antes_pessoas=backupDados;salvar();
  etapa='migrations';wr(['d1','migrations','apply','BANCO','--remote']);
  const consulta=q=>json(wr(['d1','execute','BANCO','--remote','--json','--command',q]));
  const resultado=r=>r.flatMap(a=>a.results??[]);
@@ -77,6 +83,17 @@ try{
  if(tabelasCadastro.length){const c=resultado(consulta('SELECT hash_config FROM demo_cadastros WHERE id=1'));if(c.length!==1||c[0].hash_config!==hash)throw new Error('CADASTRO_DE_TESTE_DIVERGENTE');}
  else {const carga=join(saida,'cadastro-google-privado.sql');writeFileSync(carga,sqlCadastro(cadastro).join(';\n')+';\n',{mode:0o600});wr(['d1','execute','BANCO','--remote','--file',carga]);}
  estado.cadastro_hash=hash;salvar();
+ etapa='administracao_pessoas';
+ const q=s=>"'"+String(s).replaceAll("'","''")+"'";
+ const identidadesMestre=resultado(consulta("SELECT i.id FROM ace_identidades AS i JOIN demo_cadastros AS c ON c.pessoa_id=i.pessoa_id WHERE i.pessoa_id="+q(IDS.pessoa)+" AND i.email_login="+q(cadastro.email)+" AND i.bloqueada_em IS NULL AND i.vinculacao='MANUAL' AND c.identidade_id=i.id AND c.vinculo_confirmado_em IS NOT NULL AND EXISTS(SELECT 1 FROM aud_eventos WHERE ator_identidade_id=i.id AND operacao_codigo='ACE.SESSAO.INICIAR' AND resultado='SUCESSO')"));
+ if(identidadesMestre.length!==1)throw new Error('LOGIN_GOOGLE_CONFIRMADO_DO_MESTRE_PENDENTE');
+ const modulosMestre=resultado(consulta("SELECT DISTINCT modulo_codigo FROM ace_perfis WHERE codigo='ADMINISTRADOR' AND ativo=1 ORDER BY modulo_codigo")).map(x=>x.modulo_codigo);
+ const preparoMestre=join(saida,'administracao-pessoas-privada.sql');
+ writeFileSync(preparoMestre,sqlAdministrador(cadastro,identidadesMestre[0].id,modulosMestre).join(';\n')+';\n',{mode:0o600});
+ wr(['d1','execute','BANCO','--remote','--file',preparoMestre]);
+ const root=resultado(consulta("SELECT (SELECT count(*) FROM ace_mestres WHERE pessoa_id="+q(IDS.pessoa)+" AND identidade_id="+q(identidadesMestre[0].id)+") AS mestre,(SELECT count(DISTINCT modulo_codigo) FROM ace_atribuicoes WHERE pessoa_id="+q(IDS.pessoa)+" AND perfil_codigo='ADMINISTRADOR' AND escopo_unidade_id IS NULL AND revogada_em IS NULL) AS modulos"))[0];
+ if(root.mestre!==1||root.modulos!==modulosMestre.length)throw new Error('ADMINISTRACAO_MESTRE_NAO_CONFIRMADA');
+ estado.pessoas={administracao_mestre:'CONFERIDA',modulos:root.modulos};salvar();
  const segredos=existsSync(segredosPath)?JSON.parse(readFileSync(segredosPath,'utf8')):{IMPRESSAO_CHAVE:randomBytes(32).toString('hex')};
  if(typeof segredos.IMPRESSAO_CHAVE!=='string'||segredos.IMPRESSAO_CHAVE.length<32)throw new Error('SEGREDOS_DA_DEMONSTRACAO_INVALIDOS');
  writeFileSync(segredosPath,JSON.stringify(segredos),{mode:0o600});estado.urls??={};
@@ -91,13 +108,13 @@ try{
  escreverConfig(config);
  etapa='conferencia_publicacao';
  for(const p of ['ALUNO','EQUIPE']){
-   const v=await fetch(estado.urls[p]+'/__demo/contexto');if(!v.ok||(await v.json()).autenticacao!=='GOOGLE_REAL')throw new Error('PORTAL_GOOGLE_NAO_CONFIRMADO');
+   const v=await fetch(estado.urls[p]+'/__demo/contexto');const contexto=await v.json();if(!v.ok||contexto.autenticacao!=='GOOGLE_REAL'||contexto.pessoas!=='ATIVO'||contexto.portal!==p)throw new Error('PORTAL_GOOGLE_NAO_CONFIRMADO');
    const sem=await fetch(estado.urls[p]+'/api/operacoes/TRT.FORMULARIO.CONSULTAR',{method:'POST',headers:{origin:estado.urls[p],'content-type':'application/json','x-gradip-requisicao':'1'},body:'{}'});if(sem.status!==401)throw new Error('ACESSO_SEM_LOGIN_NAO_RECUSADO');
  }
  const fk=resultado(consulta('PRAGMA foreign_key_check'));if(fk.length)throw new Error('VIOLACAO_FK_NA_DEMONSTRACAO');
  const catalogo=resultado(consulta("SELECT (SELECT count(*) FROM d1_migrations) AS migrations,(SELECT count(*) FROM trt_pedidos) AS pedidos,(SELECT count(*) FROM ace_sessoes WHERE encerrada_em IS NULL) AS sessoes_abertas"))[0];
- if(catalogo.migrations!==15)throw new Error('FECHO_DO_SMOKE_DIVERGENTE');
- writeFileSync(join(saida,'ACESSO_PRIVADO.txt'),'PILOTO BETA — LOGIN GOOGLE REAL\nAluno: '+estado.urls.ALUNO+'/#/aluno/trancamento-total\nEquipe: '+estado.urls.EQUIPE+'/#/servidor/gerenciador-trancamento\nEntrar com a conta institucional configurada. Não há código ou senha de demonstração.\nConferir nome, número USP e ingresso do cadastro de teste após o login.\n',{mode:0o600});
- const resumo={publicacao_piloto_google:'PUBLICADO',jornada_google_real:'PENDENTE_DO_ENSAIO_NO_NAVEGADOR',banco:'CADASTRO_ACADEMICO_DE_TESTE',portais_beta_atualizados:2,urls:estado.urls,versoes_anteriores:'PRESERVADAS_PRIVADAMENTE',migrations:catalogo.migrations,violacoes_fk:0,identidade:'CRIADA_PELO_PRIMEIRO_LOGIN_GOOGLE',autenticacao:'GOOGLE_REAL',emails_enviados:0,crons:0,b5_alterado:false,acesso:'LOGIN_GOOGLE_NO_TRT_E_NO_GERENCIADOR',encerra_em:ENCERRA_EM,apos_prazo:'PREVIAS_BETA_PUBLICAS_CONTINUAM'};
+ if(catalogo.migrations!==16)throw new Error('FECHO_DO_SMOKE_DIVERGENTE');
+ writeFileSync(join(saida,'ACESSO_PRIVADO.txt'),'PILOTO BETA — LOGIN GOOGLE REAL\nAluno: '+estado.urls.ALUNO+'/#/aluno/trancamento-total\nPessoas: '+estado.urls.EQUIPE+'/#/servidor/pessoas\nEquipe: '+estado.urls.EQUIPE+'/#/servidor/gerenciador-trancamento\nEntrar com a conta institucional configurada. Não há código ou senha de demonstração.\nConferir nome, número USP e ingresso do cadastro de teste após o login.\n',{mode:0o600});
+ const resumo={publicacao_piloto_google:'PUBLICADO',jornada_google_real:'PENDENTE_DO_ENSAIO_NO_NAVEGADOR',banco:'CADASTRO_ACADEMICO_DE_TESTE',portais_beta_atualizados:2,urls:estado.urls,versoes_anteriores:'PRESERVADAS_PRIVADAMENTE',migrations:catalogo.migrations,violacoes_fk:0,identidade:'CRIADA_PELO_PRIMEIRO_LOGIN_GOOGLE',autenticacao:'GOOGLE_REAL',emails_enviados:0,crons:0,b5_alterado:false,acesso:'LOGIN_GOOGLE_COM_PERFIS_POR_MODULO',gerenciador_pessoas:'ATIVO',administracao_mestre:'CONFERIDA',encerra_em:ENCERRA_EM,apos_prazo:'PESSOAS_CONTINUA_NO_PORTAL_EQUIPE; TRT_ENCERRA_NA_DATA'};
  writeFileSync(join(saida,'RESUMO_SANITIZADO.json'),JSON.stringify(resumo,null,2));console.log(JSON.stringify(resumo));
 }catch(e){console.log(JSON.stringify({demonstracao_congregacao:'INTERROMPIDA',etapa,motivo:/^[A-Z0-9_]+$/.test(e.message)?e.message:'FALHA_LOCAL_DE_OPERACAO',orientacao:'Preservar a pasta privada; não publicar logs/config/segredos no Git. Não repetir contra homologação nem trocar o alvo.'}));process.exitCode=2;}

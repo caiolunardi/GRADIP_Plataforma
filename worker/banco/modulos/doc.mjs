@@ -275,3 +275,13 @@ export const reacoes = [
     ],
   },
 ];
+
+// Referência de pasta informada pela administração na ficha; não chama o
+// Google e não cria, move ou apaga arquivos. DOC continua sendo o escritor.
+export function pastaDaPessoaInformada(){return [
+ `INSERT INTO doc_pastas(id,finalidade,pessoa_id,nome,drive_pasta_id,estado,criada_em)
+  SELECT $pasta_nova,'PESSOA',$entidade,substr($nome,1,200),$drive,'NO_DRIVE',${INSTANTE}
+  WHERE ${MARCA} AND $drive IS NOT NULL AND NOT EXISTS(SELECT 1 FROM doc_pastas WHERE finalidade='PESSOA' AND pessoa_id=$entidade)`,
+ alteracao({tabela:'doc_pastas',registro:'id',campo:'drive_pasta_id',de:'doc_pastas',condicao:"finalidade='PESSOA' AND pessoa_id=$entidade AND drive_pasta_id IS NOT $drive"}),
+ `UPDATE doc_pastas SET drive_pasta_id=$drive,estado=CASE WHEN $drive IS NULL THEN 'AGUARDANDO_CRIACAO' ELSE 'NO_DRIVE' END,versao=versao+1 WHERE finalidade='PESSOA' AND pessoa_id=$entidade AND drive_pasta_id IS NOT $drive AND ${MARCA}`
+];}

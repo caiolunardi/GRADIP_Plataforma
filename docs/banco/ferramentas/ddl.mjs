@@ -626,14 +626,14 @@ function cenarios(proposta, simulacao) {
     const depois90 = esquema(db);
     const alterados = [...antes.keys()].filter((k) => depois90.get(k) !== antes.get(k));
     const novos = [...depois90.keys()].filter((k) => !antes.has(k));
-    const foraDoPrefixo = novos.filter((k) => !k.split(':')[1].startsWith('apr_'));
+    const foraDoPrefixo = novos.filter((k) => !k.split(':')[1].startsWith('sap_'));
     espera(erro === null && alterados.length === 0 && foraDoPrefixo.length === 0 && novos.length > 0,
-      `C8a: serviço hipotético entra sem alterar nenhum objeto existente (${novos.filter((k) => k.startsWith('table:')).length} tabelas e ${novos.filter((k) => k.startsWith('index:')).length} índices novos, todos apr_)${erro ? ' — ' + erro : ''}`, r);
+      `C8a: serviço hipotético entra sem alterar nenhum objeto existente (${novos.filter((k) => k.startsWith('table:')).length} tabelas e ${novos.filter((k) => k.startsWith('index:')).length} índices novos, todos sap_)${erro ? ' — ' + erro : ''}`, r);
     const linhas90 = contagens(db);
-    const referencia = [...linhas90.keys()].filter((t) => !t.startsWith('apr_') && linhas90.get(t) !== linhasAntes.get(t)).map((t) => `${t} +${linhas90.get(t) - linhasAntes.get(t)}`);
+    const referencia = [...linhas90.keys()].filter((t) => !t.startsWith('sap_') && linhas90.get(t) !== linhasAntes.get(t)).map((t) => `${t} +${linhas90.get(t) - linhasAntes.get(t)}`);
     espera(referencia.length > 0, `C8b: o que muda fora do módulo são só linhas de referência: ${referencia.join(', ')}`, r);
     const modulos90 = new Set(db.prepare('SELECT codigo FROM sis_modulos').all().map((x) => x.codigo));
-    const conv90 = conferirConvencoes(db, analisarTodos([...proposta, s90]), modulos90).erros.filter((e) => e.includes('apr_') || e.startsWith(s90.nome));
+    const conv90 = conferirConvencoes(db, analisarTodos([...proposta, s90]), modulos90).erros.filter((e) => e.includes('sap_') || e.startsWith(s90.nome));
     espera(conv90.length === 0, `C8e: as tabelas do serviço hipotético passam pelas mesmas convenções da proposta (anotações, prefixo, módulo registrado, índice das chaves, NO ACTION)${conv90.length ? ' — ' + conv90.slice(0, 3).join('; ') : ''}`, r);
     erro = null; try { db.exec(s91.sql); } catch (e) { erro = e.message; }
     const depois91 = esquema(db);

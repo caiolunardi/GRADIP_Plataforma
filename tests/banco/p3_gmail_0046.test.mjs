@@ -191,6 +191,6 @@ test('M12 prova 9: a 0046 expande um P3 povoado com as 13 migrations sem mudar o
     assert.equal(av.status, 0, av.saida);
     const { retrato } = conferirCatalogo(vazio);
     assert.deepEqual(retrato.registro.map((x) => x.nome),readdirSync(join(RAIZ,'migrations')).filter(f=>f.endsWith('.sql')).sort());
-    registrar({ suite: 'gmail0046', caso: 'M12-9 migrations atuais num D1 local vazio', esperado: '15 migrations; R-01 a R-05', obtido: `${retrato.registro.length} migrations; conforme` });
+    registrar({ suite: 'gmail0046', caso: 'M12-9 migrations atuais num D1 local vazio', esperado: '16 migrations; R-01 a R-05', obtido: `${retrato.registro.length} migrations; conforme` });
   } finally { rmSync(base, { recursive: true, force: true }); }
 });

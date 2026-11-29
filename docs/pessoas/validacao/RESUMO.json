@@ -1,0 +1,198 @@
+{
+  "rodada": 138,
+  "data_referencia": "2026-11-28",
+  "fuso": "America/Sao_Paulo",
+  "resultado": "PASS_LOCAL",
+  "escopo": "Autochecagem em Node, D1/workerd local e Chromium; Google/JWKS fictícios; sem nova prova remota.",
+  "suites": {
+    "banco": {
+      "tests": 200,
+      "pass": 200,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 195432.789732,
+      "log_sha256": "c3a4acd3838dee6dc199460071530fae50746f10d79faffc043971af73ff09d6"
+    },
+    "frontend_e_operador": {
+      "tests": 107,
+      "pass": 107,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 2215.317506,
+      "log_sha256": "ecd544f4a3e6135de86c73ba9c6ec5e1ff1384e99060d87dbd49872cc39267da"
+    },
+    "gate_publicacao": {
+      "tests": 40,
+      "pass": 40,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 61197.959425,
+      "log_sha256": "8f9a044ae40cedeb5ad2c6c41dec00168505e94f8c0eb193d9df88bfc4b2e52a"
+    },
+    "pessoas_chromium_axe": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 19435.497932,
+      "log_sha256": "edee36946cbe2a0e9d591d7d94cfbda25eb33f1d5007846fbd94cbab1d72caba"
+    }
+  },
+  "frontend": 96,
+  "operador": 11,
+  "jornadas_chromium": 4,
+  "acessibilidade": {
+    "pessoas": {
+      "larguras": [
+        320,
+        1280
+      ],
+      "temas": [
+        "light",
+        "dark"
+      ],
+      "recortes": 4,
+      "violacoes_axe": 0
+    },
+    "trancamento": {
+      "telas": [
+        "aluno",
+        "equipe"
+      ],
+      "larguras": [
+        320,
+        1280
+      ],
+      "temas": [
+        "light",
+        "dark"
+      ],
+      "recortes": 8,
+      "violacoes_axe": 0,
+      "observacao": "Jornada TRT aprovada na regressão específica; mudanças CSS de Pessoas são restritas ao próprio host."
+    }
+  },
+  "builds_vite": 4,
+  "migrations": {
+    "arquivos": 16,
+    "conferencia": {
+      "itens": 87,
+      "ok": 87,
+      "falhos": []
+    },
+    "anteriores_inalteradas": 15,
+    "fk": "SEM_VIOLACOES"
+  },
+  "ddl": "TUDO_CONFERIDO",
+  "campos_anotados": 463,
+  "sintaxe_arquivos": 14,
+  "provas": [
+    "Cadastro e edição completos; contatos atuais, histórico e pasta.",
+    "Duplicidade e versão recusadas sem alteração parcial.",
+    "Perfil e vínculo reavaliados no batch; falha interna desfaz o cadastro.",
+    "Aluno recusado no login EQUIPE; conta AUTO sem leitura de perfil.",
+    "Mestre protegido; escopo de setor; substituição de perfil confere ID e versão.",
+    "Resposta HTTP perdida confirmada sem duplicar cadastro.",
+    "Saída pelo TRT purga dados de Pessoas antes de nova conta na mesma aba.",
+    "Preparo mestre recusa configuração divergente e retomada não duplica atribuições."
+  ],
+  "hashes_runtime": [
+    {
+      "arquivo": "worker/banco/api.mjs",
+      "sha256": "3bb948cb9be17feabe8b99d30fb967d26fdfdfb80d647fd83700fa39f9d1d4be"
+    },
+    {
+      "arquivo": "worker/banco/campos.mjs",
+      "sha256": "e894ef944b359797a15461ee1364687a301d6649407823f9e09958391c6075cf"
+    },
+    {
+      "arquivo": "worker/banco/modulos/ace.mjs",
+      "sha256": "9608d0164378c8af572095a5a07b7857c5a6266a596606312882b673f8dc3a88"
+    },
+    {
+      "arquivo": "worker/banco/modulos/doc.mjs",
+      "sha256": "b09b3cfa0ebbd3200a9e47bfd7b615164a323f772cd849c7a421407eda2d4549"
+    },
+    {
+      "arquivo": "worker/banco/modulos/ins.mjs",
+      "sha256": "7483538cad1ddc458b1cacb9f30c126de9c5f9ad744858e74e8356b8398bfea0"
+    },
+    {
+      "arquivo": "worker/banco/modulos/pes.mjs",
+      "sha256": "37c0c0b5e26fbbdd92f8d5044994d6b78ef1e5c3bf565a216a59986fefb89b7f"
+    },
+    {
+      "arquivo": "worker/banco/pessoas-regras.mjs",
+      "sha256": "08877940ba51f75e88815aa5b212485a4c721557410ab0e5d35d8058575f4c83"
+    },
+    {
+      "arquivo": "src/design/pessoas.css",
+      "sha256": "989e4ce427ff2b16ee558228ae795daa5d5f8ff580ecb6f54bb893d4d609df05"
+    },
+    {
+      "arquivo": "src/main.js",
+      "sha256": "07f2e8c66a84517ba522e45877c27ca8bd028efc19f4f7d6480d2e1cbef9e0e0"
+    },
+    {
+      "arquivo": "src/modules/pessoas.js",
+      "sha256": "ca1a9283f5649b32d6ab245f06f299ed107321116f454c4665e355707db7e17a"
+    },
+    {
+      "arquivo": "src/modules/trancamento-total.js",
+      "sha256": "2f5c40a39d5dec9951c562fa43cce9d950f8b91ff818eaac7774c46103693de6"
+    },
+    {
+      "arquivo": "src/pages/render.js",
+      "sha256": "808ea1af4cdc4cf017c645467dac8e5dbfb8007ecb20a8c64a7f9abadbdf9a2f"
+    },
+    {
+      "arquivo": "src/ui/google-login.js",
+      "sha256": "5d78f8d811934bfa302f5bf924d9630e2d357a9f96df5b995350b4cf5d5e4fca"
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/PrepararDemonstracao.ps1",
+      "sha256": "0b7a7cf894b1f129f16978c05da70edabcdbd461e4749778619c1af32f4dbb8a"
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/acesso.js",
+      "sha256": "057e614d8d5fec442d46ceaf6761cd1a12720b5ea54bd9455cadbde529eaffc9"
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/construir.mjs",
+      "sha256": "6a6e8989f2d8122c90bd1c0b10bb25595b046e32c2453b64c47407811b6969e8"
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/iniciar-local.mjs",
+      "sha256": "f1d6802a2124874f3b5e9d0e53ebe0783c909200fed3a6cd016b77917f1bdeaf"
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/pessoas-admin.mjs",
+      "sha256": "e6076275a9a06d5b46da57ba5b1101ce7a5c82b63332d9074ed37a145f782044"
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/publicar.mjs",
+      "sha256": "b29fa076581f65e3f8227532df60b85564c0d8f0966d30795b72b1b2da6884b0"
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/teste.mjs",
+      "sha256": "dc6415587cd9a4f405be512073fab218a498302503db4097dff49f6629298c64"
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/worker.mjs",
+      "sha256": "f0ff68304226515883d24f72c03c3df5ecf26fc90f42870d96b51b41f2ddfc37"
+    },
+    {
+      "arquivo": "migrations/0048_pes_gerenciador.sql",
+      "sha256": "b0a14fa21959e3890e19975f40b5993620de7a77883be592293561c56b478b5f"
+    }
+  ],
+  "publicacao_remota": "PENDENTE_DO_RESPONSAVEL",
+  "importacao_real": "NAO_EXECUTADA",
+  "docker": "NAO_EXECUTADO_NESTA_RODADA",
+  "efeitos_google": 0,
+  "saldo_p3": "INALTERADO"
+}

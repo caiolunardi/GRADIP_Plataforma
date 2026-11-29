@@ -1,5 +1,16 @@
 # Pendências — GRADIP Plataforma
 
+## Pessoas — rodada 138
+
+- [x] Conectar pesquisa e fichas ao banco, com gravação atômica e versão.
+- [x] Completar cargo, setor, contatos atuais, ingresso e referência Drive.
+- [x] Implementar configuração individual por módulo/setor, confirmação de identidade e proteção do administrador mestre.
+- [x] Automatizar cenários de cadastro/edição, negações, concorrência e recuperação de resposta; manter TRT em regressão.
+- [ ] Publicar pelo bootstrap fixado no PC já autenticado e conferir a ficha da administração com Google real.
+- [ ] Ensaiar no computador da apresentação, nos mesmos URLs beta.
+- [ ] Preparar migração da planilha real: mapeamento, deduplicação, ensaio e reversão. A instância atual continua de teste.
+- [ ] Implementar os fluxos futuros de grade/departamento/docente, aproveitamento e financeiro; configuração de acesso não os encerra.
+
 ## Trancamento total — pedido em destaque (28/11/2026)
 
 Rodada 137: o responsável confirmou o funcionamento do formulário autenticado e pediu uma apresentação mais clara do requerimento. A tela passa a destacar trancamento total, abrangência e semestre vigente. A identificação pré-carregada fica em resumo; campos de correção ficam recolhidos, abrindo automaticamente quando faltam dados ou há erros. Justificativa, confirmação e botão citam explicitamente o trancamento.
@@ -467,3 +478,4 @@ Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativ
 - [x] Abrir o grupo da página atual automaticamente; preservar modo Abas e Portal do Aluno.
 - [ ] Testar Vite build e navegador Chrome/Brave (desktop/celular, temas, teclado e troca de seções).
 - [ ] Publicar manualmente somente Worker servidores após revisão.
+

@@ -16,6 +16,8 @@ import "./design/v3-pages.css";
 // P4 — correções de acessibilidade rastreáveis, sem alterar a paleta da V3.
 import "./design/a11y-p4.css";
 import './design/trancamento-total.css';
+import './design/pessoas.css';
+import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
 import { trtAtivo, criarControleTrt } from './modules/trancamento-total.js';
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import { resolveRoute } from "./modules/routes.js";
@@ -57,6 +59,17 @@ const demoDirty=createDirtyGuard(()=>window.confirm("Você preencheu campos dest
 let trtController=null;
 try{if(trtAtivo())trtController=criarControleTrt({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: serviço de trancamento indisponível; configuração não exibida.');}
 function mountTrt(){const host=document.querySelector('[data-trt-host]');if(host&&!trtController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}trtController?.montar(host,state.view==='gerenciador-trancamento'?'equipe':'aluno');}
+let pessoasController=null;
+try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear(),onAcesso:acesso=>{
+ const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;filtrarAcessos();
+ if(antes!==Boolean(acesso?.confirmada)&&state.audience==='servidor'&&state.view!=='painel-servidores')queueMicrotask(()=>paintPage());
+}});}catch{console.warn('GRADIP: cadastro de pessoas indisponível.');}
+function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return;
+ document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);a.toggleAttribute('data-acesso-oculto',!podeAbrirEquipe(state.equipeAcesso,v));});
+ document.querySelectorAll('.nav-section').forEach(g=>{const n=g.querySelectorAll('.nav-item:not([data-acesso-oculto])').length;g.toggleAttribute('data-acesso-oculto',n===0);const count=g.querySelector('.nav-section-total');if(count){count.textContent=n;count.setAttribute('aria-label',n+' módulos');}});
+}
+window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;filtrarAcessos();if(pessoasAtivo()&&state.audience==='servidor')queueMicrotask(()=>paintPage());});
+function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');pessoasController?.montar(el);filtrarAcessos();}
 function route(){return resolveRoute(location.hash,fixedAudience);}
 function pageTitle(){
  const m=byId[state.view]||byId.inicio;
@@ -79,6 +92,7 @@ function initShell(){
  if(select&&window.GradipTheme)select.value=window.GradipTheme.getPreference();
  applyRouteLifecycle(document,pageTitle(),state.audience);
  mountTrt();
+ mountPessoas();
 }
 function paintPage(){
  const m=byId[state.view]||byId.inicio;
@@ -94,11 +108,11 @@ function paintPage(){
  const shell=document.querySelector(".app-shell");
  if(shell)shell.dataset.pageKind=pageKindFor(state.view,byId);
  const sourceChip=document.querySelector(".chip-test");
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento'].includes(state.view);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','pessoas'].includes(state.view);
  if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':sourceLabel(state);
  const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':'PRÉVIA VISUAL';
- const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Requerimentos acadêmicos</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
- const footer=document.querySelector('.footer');if(footer)footer.textContent=conectado?'GRADIP · Serviço de Graduação · Requerimentos acadêmicos':'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
+ const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
+ const footer=document.querySelector('.footer');if(footer)footer.textContent=conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
  const heading=document.querySelector(".page-heading");
  if(heading){
   heading.querySelector("h1").textContent=pageTitle();
@@ -118,6 +132,7 @@ function paintPage(){
   if(current&&!group.open)group.open=true;
  });
  mountTrt();
+ mountPessoas();
 }
 function navigate(){
  const next=route();

@@ -6,6 +6,7 @@
 import { MARCA, INSTANTE } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
+import {EQUIPE_SQL,MESTRE_ATOR} from '../pessoas-regras.mjs';
 
 export const MODULO = 'ins';
 
@@ -48,6 +49,18 @@ export const operacoes = [
     resultado: async (db, id) => (await todas(db, 'SELECT id, codigo_jupiter, typeof(codigo_jupiter) AS tipo FROM ins_habilitacoes WHERE id = $id', { id })).linhas[0] ?? null,
   },
 ];
+
+operacoes.push({codigo:'INS.SETOR.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ins_unidades',uuids:['id'],entidadeId:d=>d.id,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
+ validar(d){if(Object.keys(d).some(k=>!['id','sigla','nome','tipo','versao'].includes(k))||typeof d.sigla!=='string'||!d.sigla.trim()||d.sigla.length>40||typeof d.nome!=='string'||d.nome.trim().length<2||d.nome.length>200||!['SETOR','DEPARTAMENTO','SERVICO'].includes(d.tipo)||!Number.isInteger(d.versao)||d.versao<0)return{motivo:'CAMPO_INVALIDO'};return null;},
+ montar:({dados:d})=>({params:{sigla:d.sigla.trim().toUpperCase(),nome:d.nome.trim(),tipo:d.tipo,versao:d.versao},precondicao:[
+  ['versao','VERSAO_SUPERADA',"(($versao=0 AND NOT EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade)) OR EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade AND versao=$versao AND encerrada_em IS NULL))"],
+  ['sigla_livre','SETOR_EXISTENTE',"NOT EXISTS(SELECT 1 FROM ins_unidades WHERE sigla=$sigla AND ambito='IPUSP' AND id<>$entidade)"]
+ ],escritas:[
+  `INSERT INTO ins_tipos_unidade(codigo,nome) SELECT $tipo,CASE $tipo WHEN 'DEPARTAMENTO' THEN 'Departamento' WHEN 'SERVICO' THEN 'Serviço' ELSE 'Setor' END WHERE ${MARCA} AND NOT EXISTS(SELECT 1 FROM ins_tipos_unidade WHERE codigo=$tipo)`,
+  `INSERT INTO ins_unidades(id,sigla,nome,ambito,tipo_codigo,criada_em,atualizada_em) SELECT $entidade,$sigla,$nome,'IPUSP',$tipo,${INSTANTE},${INSTANTE} WHERE $versao=0 AND ${MARCA}`,
+  `UPDATE ins_unidades SET sigla=$sigla,nome=$nome,tipo_codigo=$tipo,atualizada_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND $versao>0 AND ${MARCA}`,
+  alteracao({tabela:'ins_unidades',registro:'$entidade',campo:'sigla'})
+ ],leituras:[`SELECT id,sigla,nome,tipo_codigo,versao FROM ins_unidades WHERE id=$entidade AND ${MARCA}`]}),resultado:(_db,_id,l)=>l?.[0]??null});
 
 // INS.SERVICOS.CONSULTAR (leitura): os serviços dos módulos e se cada um
 // está aberto no instante dado. Falha ao ler as janelas fecha tudo (INS-R05).
