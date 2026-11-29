@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Busca automática em Pessoas (29/11/2026)
+
+Rodada 142: busca após 300 ms de pausa na digitação, vínculo aplicado imediatamente e retorno à primeira página ao mudar filtros. Atualização só dos resultados, com foco/cursor preservados e recusa de respostas antigas. Preparada publicação somente no portal EQUIPE com `ImportarPessoas.ps1 -AtualizarPortal`, sem nova importação ou migrations. Frontend 99/99, operador 5/5 e jornada Chromium/D1 local aprovados. Publicação desta melhoria pendente no PC autenticado; a conversão real da rodada 141 permanece concluída. Ver [rodada 142](rodadas/2026-11-29-142-busca-digitacao-pessoas.md).
+
 ## Pessoas reais e acessos por pessoa/setor (29/11/2026)
 
 **Conversão e publicação concluídas no PC do responsável.** O operador da revisão `8d4623c` retornou OK em 29/11/2026: 624 pessoas, 625 vínculos, 7 setores, 5 caixas institucionais e 168 referências de pastas; 17 migrations, zero violações de FK, mestre preservado e dois portais publicados. Backup mantido privadamente; nenhum e-mail enviado ou operação no Drive. Este registro usa o JSON final fornecido pelo responsável, sem nova conferência remota independente. Ver [resultado da operação](../docs/pessoas/real/OPERACAO_INFORMADA_20261129.json).

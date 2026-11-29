@@ -64,3 +64,9 @@ Concessões do setor abrangem os menus selecionados e são herdadas por seus col
 A primeira tentativa remota informada pelo responsável parou na leitura da versão local: o PowerShell 5.1 retirou aspas do JavaScript passado a `node -p`. O Node instalado era 24.18.0 e atendia ao requisito. Esse erro ocorreu antes da extração do pacote, instalação de ferramentas ou chamada ao operador Cloudflare.
 
 A leitura passou a usar `node --version`; a comparação é feita no próprio PowerShell. Reutilizar o mesmo ZIP e o preparo existentes, com o bootstrap atualizado. A verificação da versão não exige trocar ou reinstalar o Node.
+
+## Atualizar apenas o portal dos servidores
+
+Após a conversão concluída, executar o bootstrap da revisão desejada com `ImportarPessoas.ps1 -AtualizarPortal`. O script utiliza os dados já extraídos e os preparos privados existentes, sem pedir o ZIP. O operador exige o marcador real e o lote concluído.
+
+Este modo publica somente EQUIPE; não aplica migrations nem executa a carga ou SQL de escrita. Mantém os dados e as permissões atuais, preserva a versão anterior no histórico privado e salva `RESUMO_ATUALIZACAO_SANITIZADO.json`, sem sobrescrever o resumo da importação. Uma conversão incompleta é recusada antes da publicação. O portal do aluno continua na versão já publicada.

@@ -1,0 +1,42 @@
+{
+  "data": "2026-11-29",
+  "rodada": 142,
+  "natureza": "AUTOCHECAGEM_LOCAL",
+  "resultados": {
+    "frontend.txt": {
+      "testes": 99,
+      "pass": 99,
+      "fail": 0
+    },
+    "browser.txt": {
+      "testes": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "operador.txt": {
+      "testes": 5,
+      "pass": 5,
+      "fail": 0
+    }
+  },
+  "builds_vite": 4,
+  "janela_digitacao_ms": 300,
+  "casos_navegador": [
+    "digitar_sem_enter",
+    "uma_consulta_por_sequencia",
+    "foco_e_cursor_preservados",
+    "pagina_reiniciada",
+    "limpar_busca",
+    "vinculo_imediato",
+    "resposta_antiga_ignorada",
+    "regressao_cadastro_acessos_trt"
+  ],
+  "recortes_axe": 4,
+  "violacoes_axe": 0,
+  "teste_operador": "CLI, build e transporte fictícios; sem rede",
+  "publicacao": "PENDENTE_NO_PC_AUTENTICADO",
+  "migrations_novas": 0,
+  "importacao_repetida": false,
+  "operacoes_remotas_d1": 0,
+  "operacoes_google": 0
+}
