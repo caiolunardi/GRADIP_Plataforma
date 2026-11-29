@@ -1,0 +1,157 @@
+{
+  "rodada": 139,
+  "data_referencia": "2026-11-28",
+  "fuso": "America/Sao_Paulo",
+  "resultado": "PASS_LOCAL",
+  "base": "9a4e83d00ceafd5d3dab44d5e08d5716cd40292d",
+  "alcance": "Node, D1/workerd e Chromium locais; contas e JWKS fictícios; sem nova prova OAuth remota.",
+  "suites": {
+    "banco": {
+      "tests": 202,
+      "pass": 202,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 213795.25204,
+      "log_sha256": "67b419b495d401fe3360ab02d85df54ca04385c4895a02f9d31c5e7ba15cc7b8"
+    },
+    "frontend": {
+      "tests": 98,
+      "pass": 98,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 301.489377,
+      "log_sha256": "c45fd125101049938c95edd1aa9b96c5ea8e6256cb5b093861070924535d9136"
+    },
+    "gate_publicacao": {
+      "tests": 45,
+      "pass": 45,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 78389.205924,
+      "log_sha256": "54c2186a9caba7f8316293d2368035835cb6f602cf0584d6e82cc0826dc3bb0f"
+    },
+    "trt_chromium": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 21904.229945,
+      "log_sha256": "b95370cae2651112bc9d4adb1b3d34803e25d4e66676ced1f1b5b1c8a6976f2a"
+    },
+    "navegacao_chromium_final": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 12950.64026,
+      "log_sha256": "3e7e251ee50c16c4cf31ad3cd88a0943db8fea4221ffbd87c76ab41ad255482b",
+      "observacao": "Conferência final após ajuste de posicionamento do cabeçalho móvel; mesmos quatro builds e dois dry-runs refeitos."
+    }
+  },
+  "builds_vite": 4,
+  "dry_runs_bundles": 2,
+  "migrations": {
+    "arquivos": 16,
+    "novas": 0,
+    "byte_identicas_a_base": 16,
+    "conferencia": {
+      "itens": 87,
+      "ok": 87,
+      "falhos": []
+    }
+  },
+  "abas_internas": {
+    "componente_tabs_byte_identico": true,
+    "renderDiplomas_integral_byte_identico": true,
+    "clique_e_teclado_chromium": "PASS"
+  },
+  "acessibilidade": {
+    "cabecalho_conta": {
+      "portais": [
+        "ALUNO",
+        "EQUIPE"
+      ],
+      "larguras": [
+        320,
+        1280
+      ],
+      "temas": [
+        "light",
+        "dark"
+      ],
+      "recortes": 8,
+      "violacoes_axe": 0
+    },
+    "pessoas": {
+      "recortes": 4,
+      "violacoes_axe": 0
+    },
+    "trt": {
+      "recortes": 8,
+      "violacoes_axe": 0
+    },
+    "alcance": "Recortes automatizados, não certificação WCAG integral."
+  },
+  "provas": [
+    "Preferência antiga em abas é ignorada nos dois portais.",
+    "Identificação própria e acessos são somente para consulta.",
+    "Origem, cabeçalho e portal divergentes são recusados. Corpo não aceita ID de outra pessoa.",
+    "Sessão expirada, revogada ou de conta bloqueada não expõe metadados.",
+    "Conta AUTOMATICA não recebe lista de perfis liberados.",
+    "Navegação móvel abre e fecha com foco restaurado; link atual e teclado de Diplomas preservados.",
+    "Saída central limpa conta, ficha de Pessoas e rascunho de TRT, com troca de conta sem vazamento.",
+    "Envio idempotente, atendimento e edição de Pessoas em regressão local."
+  ],
+  "publicacao_remota": "PENDENTE_DO_RESPONSAVEL",
+  "docker": "NAO_EXECUTADO_NESTA_RODADA",
+  "efeitos_google": 0,
+  "migracao_dados_reais": "NAO_EXECUTADA",
+  "saldo_p3": "INALTERADO",
+  "hashes_runtime": [
+    {
+      "arquivo": "src/ui/account.js",
+      "sha256": "2b99c5d1a64b716b2225bf23d32c40489a17dea9c57869649208fd3fa082ad4f"
+    },
+    {
+      "arquivo": "src/design/account.css",
+      "sha256": "22aaaa8de44f06a16e19bbec3fa4c1c918abea45e189d4e4adc12c57fe89558b"
+    },
+    {
+      "arquivo": "src/main.js",
+      "sha256": "a1871aac54b5733afd46ca19aa9143f58b72bb742daa589e7f6f873534044c3e"
+    },
+    {
+      "arquivo": "src/pages/render.js",
+      "sha256": "da8782a38a14b01e8dcb1e7e7cb4ef6884f22006e37c2842a3a60bd1b1a607e9"
+    },
+    {
+      "arquivo": "src/modules/trancamento-total.js",
+      "sha256": "37ab4232920c3234b2bbac12b9f7e4b1490c224f90f9a4a339499433f222689d"
+    },
+    {
+      "arquivo": "src/modules/pessoas.js",
+      "sha256": "2e6611f070236eef5f93cb75a6aec7cc0f57020f62cef0a3ea39ecd8cf40bc0b"
+    },
+    {
+      "arquivo": "worker/banco/api.mjs",
+      "sha256": "52130e392d911d831ead12fab30136827e68693d96d7f162018c3a51466c09bf"
+    },
+    {
+      "arquivo": "worker/banco/modulos/ace.mjs",
+      "sha256": "6a48bd8fcdb4da869a938cfd270758cff2f5aaa0d3e9f13bae7ceb43c53bc30f"
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/worker.mjs",
+      "sha256": "84bd51320b5edd4eb34314ffcf70936ff9dcb1106a1aff43dbd31bee55b42088"
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/PrepararDemonstracao.ps1",
+      "sha256": "833d8fc508d622542f46bb52501e6ef7b325655cb843d5c07a43c215897ab82f"
+    }
+  ]
+}

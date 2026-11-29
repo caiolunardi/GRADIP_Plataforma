@@ -361,3 +361,15 @@ export function acessosAposRetirarVinculo(){return [
 `UPDATE ace_atribuicoes SET revogada_em=${INSTANTE},revogada_por_pessoa_id=${ATOR},motivo_revogacao='Pessoa sem vínculo ativo de servidor ou docente.',versao=versao+1 WHERE pessoa_id=$entidade AND revogada_em IS NULL AND NOT ${colaborador('$entidade')} AND ${MARCA}`,
 `UPDATE ace_sessoes SET encerrada_em=${INSTANTE},motivo_encerramento='REVOGACAO' WHERE encerrada_em IS NULL AND portal='EQUIPE' AND identidade_id IN(SELECT id FROM ace_identidades WHERE pessoa_id=$entidade) AND NOT ${colaborador('$entidade')} AND ${MARCA}`
 ];}
+
+// Metadados da própria conta para o cabeçalho. O alvo vem exclusivamente
+// da sessão resolvida pelo Worker; não aceita pessoa/identidade do cliente.
+export async function contaDaPropriaSessao(db,sessao,conta,portal,agora){
+ const r=await primeira(db,`SELECT json_object('referencia',i.id,'nome',coalesce(p.nome,u.nome,i.email_login),'email',i.email_login,'numero_usp',p.numero_usp,'portal',s.portal,
+  'confirmada',i.vinculacao='MANUAL','mestre',EXISTS(SELECT 1 FROM ace_mestres WHERE identidade_id=i.id AND pessoa_id=i.pessoa_id),
+  'vinculos',(SELECT json_group_array(json_object('tipo',v.tipo_codigo,'cargo',v.cargo,'setor',un.sigla,'setor_nome',un.nome)) FROM pes_vinculos AS v LEFT JOIN ins_unidades AS un ON un.id=v.unidade_id WHERE v.pessoa_id=i.pessoa_id AND v.encerrado_em IS NULL AND (($portal='ALUNO' AND v.tipo_codigo='ALUNO') OR ($portal='EQUIPE' AND v.tipo_codigo IN ('SERVIDOR','DOCENTE')))),
+  'acessos',(SELECT json_group_array(json_object('modulo',a.modulo_codigo,'nome',m.nome,'perfil',pf.nome,'setor',un.sigla)) FROM ace_atribuicoes AS a JOIN ace_perfis AS pf ON pf.modulo_codigo=a.modulo_codigo AND pf.codigo=a.perfil_codigo JOIN sis_modulos AS m ON m.codigo=a.modulo_codigo LEFT JOIN ins_unidades AS un ON un.id=coalesce(a.escopo_unidade_id,a.unidade_id) WHERE $portal='EQUIPE' AND i.vinculacao='MANUAL' AND (a.pessoa_id=i.pessoa_id OR a.unidade_id=i.unidade_id) AND a.revogada_em IS NULL AND pf.ativo=1 AND a.inicio_em<=$agora AND (a.fim_em IS NULL OR $agora<a.fim_em))) AS dados
+ FROM ace_sessoes AS s JOIN ace_identidades AS i ON i.id=s.identidade_id LEFT JOIN pes_pessoas AS p ON p.id=i.pessoa_id LEFT JOIN ins_unidades AS u ON u.id=i.unidade_id
+ WHERE s.id=$sessao AND i.id=$conta AND s.portal=$portal AND s.encerrada_em IS NULL AND s.expira_em>$agora AND i.bloqueada_em IS NULL AND (p.id IS NULL OR p.incorporada_por_id IS NULL)`,{sessao,conta,portal,agora});
+ return r.linha?JSON.parse(r.linha.dados):null;
+}

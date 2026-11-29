@@ -17,6 +17,8 @@ import "./design/v3-pages.css";
 import "./design/a11y-p4.css";
 import './design/trancamento-total.css';
 import './design/pessoas.css';
+import './design/account.css';
+import {criarControleConta} from './ui/account.js';
 import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
 import { trtAtivo, criarControleTrt } from './modules/trancamento-total.js';
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
@@ -41,14 +43,12 @@ import { pageKindFor } from "./ui/page-kind.js";
 import { focusFormSection, focusAfterRemovingRow } from "./ui/interaction-recovery.js";
 
 const root=document.getElementById("app");
-const storeKey="gradip-beta-nav-mode";
-function loadMode(){
- try{return localStorage.getItem(storeKey)==="tabs"?"tabs":"sidebar";}catch{return "sidebar";}
-}
+// Desconsiderar a preferência antiga: a navegação global é sempre lateral.
+try{localStorage.removeItem('gradip-beta-nav-mode');}catch{}
 // Os builds --mode aluno/servidores fixam a experiência ao perfil de destino.
 const fixedAudience=import.meta.env.MODE==="aluno"?"aluno":import.meta.env.MODE==="servidores"?"servidor":null;
 const state=makePreviewUiState({
- fixedAudience,navMode:loadMode(),
+ fixedAudience,
  grade:gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches),
  workflow:makeGradeFlowState(),audit:makeAuditPreviewState()
 });
@@ -68,7 +68,10 @@ function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return
  document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);a.toggleAttribute('data-acesso-oculto',!podeAbrirEquipe(state.equipeAcesso,v));});
  document.querySelectorAll('.nav-section').forEach(g=>{const n=g.querySelectorAll('.nav-item:not([data-acesso-oculto])').length;g.toggleAttribute('data-acesso-oculto',n===0);const count=g.querySelector('.nav-section-total');if(count){count.textContent=n;count.setAttribute('aria-label',n+' módulos');}});
 }
-window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;filtrarAcessos();if(pessoasAtivo()&&state.audience==='servidor')queueMicrotask(()=>paintPage());});
+window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;filtrarAcessos();queueMicrotask(()=>paintPage());});
+const contaController=criarControleConta({antesDeSair:()=>{if(trtController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
+window.addEventListener('gradip-sessao-iniciada',()=>{state.equipeAcesso=null;queueMicrotask(()=>paintPage());});
+function mountConta(){contaController.montar(document.querySelector('[data-account-host]'));}
 function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');pessoasController?.montar(el);filtrarAcessos();}
 function route(){return resolveRoute(location.hash,fixedAudience);}
 function pageTitle(){
@@ -93,6 +96,7 @@ function initShell(){
  applyRouteLifecycle(document,pageTitle(),state.audience);
  mountTrt();
  mountPessoas();
+ mountConta();
 }
 function paintPage(){
  const m=byId[state.view]||byId.inicio;
@@ -133,6 +137,7 @@ function paintPage(){
  });
  mountTrt();
  mountPessoas();
+ mountConta();
 }
 function navigate(){
  const next=route();
@@ -156,7 +161,7 @@ function closeModal({restoreFocus=true}={}){
 }
 function openModal(kind,id){
  closeModal({restoreFocus:false});
- state.modal={kind,id,audience:state.audience,gradeRef:state.grade.ref};
+ state.modal={kind,id,audience:state.audience,gradeRef:state.grade.ref,...(kind==='navigation'?{navigationState:{audience:state.audience,view:state.view,equipeAcesso:state.equipeAcesso}}:{})};
  if(!dialogController.open(renderModal(state.modal)))state.modal=null;
 }
 function toast(message,kind="status"){
@@ -188,6 +193,7 @@ function addDemoDiscipline(){
  input.focus();
 }
 document.addEventListener("click",event=>{
+ if(event.target.closest('a.nav-item')&&state.modal?.kind==='navigation'){closeModal({restoreFocus:false});focusPageMain(document);}
  const backdrop=event.target.closest("[data-dismiss='modal']");
  if(backdrop&&event.target===backdrop){closeModal();return;}
  const gradeDay=event.target.closest("[data-grade-day]");
@@ -243,16 +249,7 @@ document.addEventListener("click",event=>{
  const name=action.dataset.action;
  if(name==="skip-main"){document.getElementById("main-content")?.focus();return;}
  if(name==="retry-render"){paintPage();return;}
- if(name==="toggle-layout"){
-  state.navMode=state.navMode==="sidebar"?"tabs":"sidebar";
-  try{localStorage.setItem(storeKey,state.navMode);}catch{}
-  document.querySelector(".app-shell").dataset.navMode=state.navMode;
-  action.setAttribute("aria-pressed",String(state.navMode==="tabs"));
-  action.setAttribute("aria-label",state.navMode==="sidebar"?"Abas — ativar navegação em abas":"Menu — ativar menu lateral");
-  const label=action.querySelector(".hide-small");
-  if(label)label.textContent=state.navMode==="sidebar"?"Abas":"Menu";
-  return;
- }
+ if(name==='open-navigation'){openModal('navigation');filtrarAcessos();return;}
  if(name==="open-help"){openModal("help");return;}
  if(name==="close-modal"){closeModal();return;}
  if(name==="person"){openModal("person",action.dataset.id);return;}

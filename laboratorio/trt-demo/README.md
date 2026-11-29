@@ -9,6 +9,12 @@ O Gerenciador de Pessoas é funcional: pesquisa, ficha, contatos, vínculos, car
 | Trancamento total — aluno | https://gradip-plataforma-beta.gradip-usp.workers.dev/#/aluno/trancamento-total |
 | Trancamento total — equipe | https://gradip-servidores-beta.gradip-usp.workers.dev/#/servidor/gerenciador-trancamento |
 
+## Navegação e conta
+
+Os dois portais usam sidebar, recolhida em menu vertical no celular. As abas de etapas dentro dos gerenciadores permanecem. No cabeçalho, a conta concentra identificação e acessos somente para consulta, aparência e saída. A edição continua nas fichas administrativas. Ver [conta e navegação](../../docs/portal/CONTA_E_NAVEGACAO.md).
+
+Esta atualização não cria migration: reutiliza as 16 do cadastro de Pessoas. Não é necessário refazer o cadastro nominal ou o login de preparo já conferido.
+
 ## Atualização no PC já autenticado
 
 Usar `PrepararDemonstracao.ps1` da revisão fixada no PR, passando `-Revisao`, `-Repositorio`, `-ContaEsperada` e `-Perfil default`. A conta Cloudflare e o Google Web client já configurados são reutilizados. **Não usar `--profile` com `login` ou `whoami`**; o executor seleciona o perfil pelo ambiente do processo filho. Não é necessário Grok.

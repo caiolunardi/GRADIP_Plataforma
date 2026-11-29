@@ -75,7 +75,7 @@ test('TRT no Chromium: aluno, resposta perdida, equipe, reflow e acessibilidade'
  await page.getByRole('button',{name:'Atualizar meus pedidos',exact:true}).click();await page.getByRole('button',{name:'Entrar com Google fictício'}).waitFor();
  const outroToken=await c.g.token(claims(c.relogioW.agora,{sub:'sub-trt-outra-conta',email:'outra-trt@exemplo.invalid'}));await page.evaluate(token=>{globalThis.__fixtureGoogleCredential=token;},outroToken);
  await page.getByRole('button',{name:'Entrar com Google fictício'}).click();await page.locator('#trt-form').waitFor();assert.equal(await page.locator('[name=justificativa]').inputValue(),'');assert.equal(await page.locator('[name=email_contato]').inputValue(),'outra-trt@exemplo.invalid');
- await page.getByRole('button',{name:'Sair da conta',exact:true}).click();await page.getByRole('button',{name:'Entrar com Google fictício'}).waitFor();assert.equal((await um(c.db,"SELECT count(*) n FROM ace_sessoes WHERE portal='ALUNO' AND encerrada_em IS NULL")).n,0);
+ await page.locator('[data-account-trigger]').click();await page.getByRole('button',{name:'Sair da conta',exact:true}).click();await page.getByRole('button',{name:'Entrar com Google fictício'}).waitFor();assert.equal((await um(c.db,"SELECT count(*) n FROM ace_sessoes WHERE portal='ALUNO' AND encerrada_em IS NULL")).n,0);
  const equipe=await pagina('sub-ficticio-2','dois@exemplo.invalid',EQUIPE+'/#/servidor/gerenciador-trancamento');
  await equipe.page.locator(`[data-trt="abrir"][data-id="${primeiro}"]`).click();await equipe.page.locator('[data-trt-detail]').waitFor();assert.ok((await equipe.page.locator('[data-trt-detail]').innerText()).includes('Justificativa fictícia restrita'));
  for(const width of [320,1280])for(const theme of ['light','dark']){
@@ -86,7 +86,7 @@ test('TRT no Chromium: aluno, resposta perdida, equipe, reflow e acessibilidade'
   assert.deepEqual(issues,[],JSON.stringify({equipe:true,width,theme,issues}));assert.equal(await equipe.page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'gerenciador sem overflow global');measurements.push({tela:'equipe',width,theme,axe_violations:0});
  }
  await equipe.page.getByRole('button',{name:'Registrar conclusão',exact:true}).click();await equipe.page.locator('[data-trt-detail]').waitFor({state:'hidden'});assert.equal((await um(c.db,"SELECT count(*) n FROM sol_solicitacoes WHERE tipo_codigo='TRT' AND estado_codigo='CONCLUIDO'")).n,1);
- await equipe.page.getByRole('button',{name:'Sair da conta',exact:true}).click();await equipe.page.getByRole('button',{name:'Entrar com Google fictício'}).waitFor();
+ await equipe.page.locator('[data-account-trigger]').click();await equipe.page.getByRole('button',{name:'Sair da conta',exact:true}).click();await equipe.page.getByRole('button',{name:'Entrar com Google fictício'}).waitFor();
  assert.deepEqual(errors,[]);assert.deepEqual(equipe.errors,[]);assert.equal((await c.db.prepare('PRAGMA foreign_key_check').all()).results.length,0);
  console.log(JSON.stringify({origem:'LOCAL_CHROMIUM_WORKER_D1',google:'FICTICIO',jornadas:['envio','preservacao_rascunho','confirmacao_pendente','resposta_perdida_idempotente','troca_conta_sem_vazamento_rascunho','consulta_equipe','conclusao','saida'],measurements}));
 });

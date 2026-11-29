@@ -1,5 +1,15 @@
 # Pendências — GRADIP Plataforma
 
+## Sidebar e conta — rodada 139
+
+- [x] Manter sidebar nos dois portais e eliminar a preferência global por abas.
+- [x] Preservar as abas internas; verificar clique e teclado de Diplomas.
+- [x] Centralizar identificação/acessos somente para leitura, aparência e saída no cabeçalho.
+- [x] Proteger a leitura da conta pelo cookie, sem alvo fornecido pelo navegador; limpar dados na saída/troca.
+- [x] Verificar D1 local, Chromium, acessibilidade e regressão de Pessoas/Trancamento; ver resumo da rodada.
+- [ ] Publicar a revisão fixada pelo bootstrap no PC autenticado e conferir os dois links beta.
+- [ ] Projetar notificações com eventos e contagens reais em etapa futura.
+
 ## Pessoas — rodada 138
 
 - [x] Conectar pesquisa e fichas ao banco, com gravação atômica e versão.

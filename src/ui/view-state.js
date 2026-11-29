@@ -6,10 +6,10 @@
  * tab:string,modal:null|object,navMode:string,rows:number,
  * grade:object,workflow:object,audit:object}} PreviewUiState
  */
-export function makePreviewUiState({ fixedAudience=null, navMode="sidebar", grade, workflow, audit }) {
+export function makePreviewUiState({ fixedAudience=null, grade, workflow, audit }) {
  return {
   view:"inicio", audience:null, fixedAudience,
-  tab:"", modal:null, navMode:navMode === "tabs" ? "tabs" : "sidebar", rows:0,
+  tab:"", modal:null, navMode:"sidebar", rows:0,
   grade, workflow, audit
  };
 }

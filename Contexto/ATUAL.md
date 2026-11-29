@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Sidebar e conta nos dois portais (28/11/2026)
+
+Rodada 139, autorizada pelo responsável: removido o modo global de abas nos portais Aluno e Servidores, preservando as etapas internas de Diplomas e demais fluxos. Menu móvel vertical com o controle de diálogo existente. Conta no cabeçalho com identificação/acessos somente para consulta, aparência e saída; eliminada a duplicação de identidade/saída nos módulos. Notificações ficam para etapa própria.
+
+Consulta nova da própria sessão, protegida pelas verificações de origem/cabeçalho/portal e cookie do núcleo. Não aceita alvo indicado pelo navegador e não altera permissões. Saída limpa Pessoas e TRT, incluindo rascunho e consultas pendentes. Nenhuma migration nova, importação ou operação remota nesta rodada. O responsável mostrou Pessoas funcionando e aprovou o resultado anterior; o próximo bootstrap atualiza os mesmos dois links beta a partir desse cadastro.
+
+Ver [contrato](../docs/portal/CONTA_E_NAVEGACAO.md), [rodada 139](rodadas/2026-11-28-139-sidebar-conta-portais.md) e [autochecagens](../docs/portal/validacao/RESUMO.json). Branch própria empilhada sobre o PR #39, sem merge. Publicação pelo PC autenticado; saldo remoto P3 inalterado.
+
 ## Pessoas — cadastro funcional e acessos individuais (28/11/2026)
 
 Rodada 138, solicitada pelo responsável: gerenciador conectado ao D1, com pesquisa/filtro/paginação, ficha editável, contatos atuais, ingresso, vínculos simultâneos, cargo/setor e referência da pasta Drive. Administração mestre configurada a partir da conta nominal já validada pelo Google e da prova privada; sem regra de e-mail na interface. Aluno sem vínculo funcional é recusado no login da equipe. Perfis por módulo e setor são conferidos no servidor. Grade, aproveitamento e financeiro recebem configuração; seus fluxos não foram implementados neste pacote.

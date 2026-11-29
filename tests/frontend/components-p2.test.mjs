@@ -317,14 +317,15 @@ test("falha docente associa erro a controles e foco",()=>{
  assert.equal(summary.hidden,true);
 });
 
-test("chip de fonte é coerente e o alternador tem nome acessível",()=>{
+test("chip de fonte é coerente e navegação global permanece lateral",()=>{
  const s=state("grade");
  const html=renderShell(s,renderPage(s));
  assert.match(html,/Prévia 2027\/1 — não oficial/);
- assert.match(html,/aria-label="Abas — ativar navegação em abas"/);
- assert.match(html,/aria-pressed="false"/);
+ assert.match(html,/data-nav-mode="sidebar"/);
+ assert.ok(!html.includes('data-action="toggle-layout"'));
  s.navMode="tabs";s.grade.ref="2026/2";
  const other=renderShell(s,renderPage(s));
  assert.match(other,/Dados fictícios/);
- assert.match(other,/aria-label="Menu — ativar menu lateral"/);
+ assert.match(other,/data-nav-mode="sidebar"/);
+ assert.ok(!other.includes('data-nav-mode="tabs"'));
 });

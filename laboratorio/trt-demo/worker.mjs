@@ -29,7 +29,7 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:ENCERRA_EM,pessoas:pessoas?'ATIVO':'INATIVO'},{headers:{'cache-control':'no-store'}});
   const login=u.pathname==='/api/sessao'&&request.method==='POST';
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
-  if(!login&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&PESSOAS_OPS.has(op)))))return erro('OPERACAO_FORA_DO_PILOTO',404);
+  if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&PESSOAS_OPS.has(op)))))return erro('OPERACAO_FORA_DO_PILOTO',404);
   if(OPS.has(op)&&agora()>=ENCERRA_EM)return erro('DEMONSTRACAO_ENCERRADA',410);
   const permitidas=lista(env.PILOTO_CONTAS);
   const apta=async(email)=>pessoas?env.BANCO.prepare(`SELECT p.id AS pessoa_id FROM pes_pessoas AS p WHERE p.incorporada_por_id IS NULL AND (${emailUsp('p.id')})=?1 AND ${equipe?colaborador('p.id'):"EXISTS(SELECT 1 FROM pes_vinculos WHERE pessoa_id=p.id AND tipo_codigo='ALUNO' AND encerrado_em IS NULL)"}`).bind(email).first():null;

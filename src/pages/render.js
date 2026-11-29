@@ -12,6 +12,7 @@ import { sourceLabel } from "../ui/source-label.js";
 import { pageKindFor } from "../ui/page-kind.js";
 import { trtAtivo, trtHost } from '../modules/trancamento-total.js';
 import {pessoasAtivo,pessoasHost,podeAbrirEquipe} from '../modules/pessoas.js';
+import {contaHost} from '../ui/account.js';
 export { esc };
 
 const link=rotaModulo;
@@ -26,13 +27,11 @@ const tag=(status)=>{
 const metrics=(values)=>'<div class="metrics">'+values.map(v=>'<div class="metric"><span>'+esc(v[0])+'</span><strong>'+esc(v[1])+'</strong><small>'+esc(v[2])+'</small></div>').join("")+'</div>';
 const table=renderTable;
 
-export function renderShell(state,body){
- const m=byId[state.view]||byId.inicio;
+export function renderNavigation(state,groupName="gradip-servidor-menu"){
  const perfil=perfisDemo[state.audience];
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','pessoas'].includes(state.view);
  // A navegação dos alunos permanece como antes. Nos servidores, cada
  // categoria é um accordion nativo, com a rota atual aberta por padrão.
- const side=(perfil?.menus||[]).map(group=>{
+ return (perfil?.menus||[]).map(group=>{
   const entries=group.ids.map(id=>{
    const item=byId[id];if(!item)return "";
    return '<a class="nav-item '+(state.view===id?"active":"")+'" href="'+link(id)+'" '+(state.view===id?'aria-current="page"':"")+'><span class="nav-icon">'+icon(item.icon,19)+'</span><span>'+esc(item.short)+'</span></a>';
@@ -40,22 +39,28 @@ export function renderShell(state,body){
   if(state.audience!=="servidor")
    return '<div class="nav-group"><p class="nav-group-label">'+esc(group.title)+'</p>'+entries+'</div>';
   const current=group.ids.includes(state.view);
-  return '<details class="nav-section'+(current?' nav-section--active':'')+'" name="gradip-servidor-menu" data-nav-section="'+esc(group.id)+'"'+(current?' open':'')+'>'+
+  return '<details class="nav-section'+(current?' nav-section--active':'')+'" name="'+esc(groupName)+'" data-nav-section="'+esc(group.id)+'"'+(current?' open':'')+'>'+
    '<summary class="nav-section-trigger"><span class="nav-section-symbol">'+icon(group.icon||"layers",19)+'</span>'+
    '<span class="nav-section-label">'+esc(group.title)+'</span>'+
    '<span class="nav-section-total" aria-label="'+group.ids.length+' módulos">'+group.ids.length+'</span>'+
    '<span class="nav-section-chevron">'+icon("chevron-down",16)+'</span></summary>'+
    '<div class="nav-section-items">'+entries+'</div></details>';
  }).join("");
+}
+
+export function renderShell(state,body){
+ const m=byId[state.view]||byId.inicio;
+ const perfil=perfisDemo[state.audience];
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','pessoas'].includes(state.view);
+ const side=renderNavigation(state);
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
- '<div class="app-shell" data-design-system="v3" data-page-kind="'+esc(pageKindFor(state.view,byId))+'" data-nav-mode="'+esc(state.navMode)+'" data-audience="'+esc(state.audience||"escolha")+'">'+
+ '<div class="app-shell" data-design-system="v3" data-page-kind="'+esc(pageKindFor(state.view,byId))+'" data-nav-mode="sidebar" data-audience="'+esc(state.audience||"escolha")+'">'+
  '<aside class="sidebar" aria-label="Navegação principal"><a href="'+(perfil?link(perfil.inicial):"#/inicio")+'" class="platform-brand"><span class="platform-mark">'+icon("layout-grid",21)+'</span><span><strong>GRADIP</strong><small>Serviço de Graduação</small></span></a><nav class="sidebar-nav">'+side+'</nav><div class="side-foot"><span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>')+'</div></aside>'+
  '<div class="app-main"><header class="topbar"><div class="institution">'+
  '<span class="institution-logo"><img class="logo-light" src="/assets/ipusp-azul.svg" alt="Instituto de Psicologia da USP"><img class="logo-dark" src="/assets/ipusp-branco.svg" alt="Instituto de Psicologia da USP"></span>'+
  '<div class="institution-title"><strong>'+(perfil?esc(perfil.titulo):"GRADIP · Plataforma integrada")+'</strong><small>Serviço de Graduação — Instituto de Psicologia</small></div></div>'+
  '<div class="top-actions"><span class="chip chip-test">'+esc(conectado?'Serviço conectado':sourceLabel(state))+'</span>'+(perfil&&!state.fixedAudience?'<a class="role-switch" href="#/inicio">Trocar visualização beta</a>':"")+''+
- '<label class="theme-label">Aparência <select id="theme-control" aria-label="Aparência"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>'+
- (perfil?'<button type="button" class="btn btn-outline btn-compact" data-action="toggle-layout" aria-label="'+(state.navMode==="sidebar"?"Abas — ativar navegação em abas":"Menu — ativar menu lateral")+'" aria-pressed="'+(state.navMode==="tabs")+'">'+icon("menu",17)+' <span class="hide-small">'+(state.navMode==="sidebar"?"Abas":"Menu")+'</span></button>':"")+
+ (perfil?'<button type="button" class="btn btn-outline btn-compact portal-menu-button" data-action="open-navigation" aria-haspopup="dialog" aria-label="Abrir menu de navegação">'+icon('menu',18)+'</button>':'')+contaHost()+
  '<button type="button" class="btn btn-outline btn-compact" data-action="open-help" aria-label="Ajuda">'+icon("circle-help",17)+' <span class="hide-small">Ajuda</span></button>'+
  '<span class="usp-brand"><img class="logo-light" src="/assets/usp-preto.svg" alt="Universidade de São Paulo"><img class="logo-dark" src="/assets/usp-branco.svg" alt="Universidade de São Paulo"></span></div></header>'+
  '<div class="institution-bar" aria-hidden="true"></div>'+
@@ -208,6 +213,8 @@ export function renderPage(state){
  }
 }
 export function renderModal(modal){
+ if(modal.kind==='navigation')return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog portal-navigation-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header><h2 id="modal-title">Menu de navegação</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Fechar menu">'+icon('x',20)+'</button></header><nav class="modal-body" aria-label="Serviços do portal">'+renderNavigation(modal.navigationState,'gradip-servidor-menu-mobile')+'</nav></section></div>';
+
  if(modal.kind==="grade")return renderGradeModal(modal);
  if(modal.kind==="person") {
   const p=pessoasDemo.find(x=>x.id===modal.id);
@@ -217,6 +224,6 @@ export function renderModal(modal){
  const help=modal.kind==="help";
  const textoAjuda=trtAtivo()?'Este ambiente beta tem serviços conectados ao banco de teste, com login Google e permissões. Os demais módulos continuam como prévias.':modal.audience==="aluno"?"Esta é uma prévia do Portal do Aluno. Aqui você encontra os formulários acadêmicos, mas nenhum pedido é enviado.":modal.audience==="servidor"?"Esta é uma prévia do Portal dos Servidores, sem acesso a dados acadêmicos reais.": "Este laboratório permite experimentar os dois portais do Serviço de Graduação.";
  const ajudaOperacao=trtAtivo()?'<h3>Serviços disponíveis</h3><p>O trancamento total permite enviar e atender pedidos de teste. '+(pessoasAtivo()?'Em Pessoas, use Nova pessoa ou Abrir ficha para consultar e editar. Salvar ficha grava o cadastro; Salvar acesso configura cada módulo separadamente. ':'')+'As ações dependem das permissões da conta e não alteram o Júpiter.</p>':'<h3>Posso enviar um pedido?</h3><p>Não. Os formulários são apenas prévias, e os botões mostram feedback demonstrativo.</p>';
- const navegacaoAjuda=modal.audience?"Escolha um módulo no menu lateral ou nos cards do painel. Você também pode usar o modo abas e selecionar Sistema, Claro ou Escuro.":"Escolha um dos dois painéis para navegar no ambiente demonstrativo.";
+ const navegacaoAjuda=modal.audience?"Escolha um módulo no menu lateral ou nos cards do painel. O menu da conta permite consultar sua identificação, alterar a aparência e sair.":"Escolha um dos dois painéis para navegar no ambiente demonstrativo.";
  return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header><div><small>'+ (help?"CENTRAL DE AJUDA":"DEMONSTRAÇÃO")+'</small><h2 id="modal-title">'+(help?"Ajuda GRADIP":"Prévia sem operação")+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body">'+(help?'<p>'+textoAjuda+'</p><div class="help-items"><h3>Como navegar?</h3><p>'+navegacaoAjuda+'</p>'+ajudaOperacao+'<h3>Os dados são reais?</h3><p>Os demais módulos utilizam dados fictícios. Na Grade Horária 2027/1, a prévia usa somente campos acadêmicos selecionados da planilha fornecida, sem conexão com a produção e sem caráter oficial.</p></div>':'<p>Este botão representa uma ação do sistema original. Esta ação ainda pertence à prévia visual e não executa alteração no banco ou no Google.</p>')+'</div><footer>'+button("Entendi","close-modal","primary")+'</footer></section></div>';
 }

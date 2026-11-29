@@ -17,14 +17,9 @@
 .app-shell[data-audience="servidor"] .nav-section-items .nav-item{min-height:40px;font-size:12px;padding:6px 8px;gap:8px}
 .app-shell[data-audience="servidor"] .nav-section-items .nav-icon,.app-shell[data-audience="servidor"] .nav-section-items .nav-item.active .nav-icon{flex:0 0 26px;width:26px;height:26px}
 .app-shell[data-audience="servidor"] .nav-section:not([open]) .nav-section-items{display:none}
-/* Em Abas: categorias na horizontal, links abaixo da escolhida; sem popup recortado. */
-.app-shell[data-audience="servidor"][data-nav-mode="tabs"] .sidebar,.app-shell[data-audience="servidor"][data-nav-mode="tabs"] .sidebar-nav{align-items:flex-start}
-.app-shell[data-audience="servidor"][data-nav-mode="tabs"] .sidebar-nav{gap:8px;padding-bottom:5px}
-.app-shell[data-audience="servidor"][data-nav-mode="tabs"] .nav-section{flex:0 0 auto;width:205px}
-.app-shell[data-audience="servidor"][data-nav-mode="tabs"] .nav-section-items{margin-left:14px;padding-left:9px}
 @media(max-width:790px){
  .app-shell[data-audience="servidor"] .sidebar-nav{display:flex;flex-direction:row;gap:8px;align-items:flex-start;overflow-x:auto;padding-bottom:7px}
- .app-shell[data-audience="servidor"] .nav-section,.app-shell[data-audience="servidor"][data-nav-mode="tabs"] .nav-section{width:210px;flex:0 0 210px}
+ .app-shell[data-audience="servidor"] .nav-section{width:210px;flex:0 0 210px}
  .app-shell[data-audience="servidor"] .nav-section-items .nav-item{white-space:normal}
 }
 @media(prefers-reduced-motion:reduce){.app-shell[data-audience="servidor"] .nav-section-chevron{transition:none}}

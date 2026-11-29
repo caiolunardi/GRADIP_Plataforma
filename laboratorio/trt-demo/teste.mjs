@@ -46,7 +46,7 @@ test('Demonstração: proteção, duas abas na mesma sessão do navegador, receb
  assert.equal((await c.db.prepare('SELECT estado_codigo FROM sol_solicitacoes WHERE id=?1').bind(pedido.id).first()).estado_codigo,'CONCLUIDO');
  await page.bringToFront();await page.getByRole('button',{name:'Ver meus pedidos',exact:true}).click();await page.locator('#trt-form').waitFor();assert.match(await page.getByRole('heading',{name:'Meus pedidos de trancamento total'}).locator('..').innerText(),/CONCLUIDO|Conclu/i);
  assert.equal((await c.db.prepare('SELECT count(*) n FROM int_mensagens').first()).n,1);assert.equal((await c.db.prepare('PRAGMA foreign_key_check').all()).results.length,0);assert.deepEqual(errors,[]);
- for(const p of [page,equipe])await p.getByRole('button',{name:'Sair da conta',exact:true}).click();
+ for(const p of [page,equipe]){await p.locator('[data-account-trigger]').click();await p.getByRole('button',{name:'Sair da conta',exact:true}).click();}
  const reserva=await context.newPage(),chamadas=[];reserva.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))chamadas.push(r.url());});
  await reserva.goto('http://127.0.0.1:4288/__beta_fallback/index.html#/aluno/trancamento-total');await reserva.getByRole('heading',{name:'Pedido de Trancamento Total de Matrícula',exact:true}).waitFor();
  assert.equal(await reserva.locator('[data-trt-host]').count(),0);assert.equal(await reserva.getByLabel('Código da demonstração').count(),0);assert.deepEqual(chamadas,[],'build de reserva é prévia sem chamadas ao banco');

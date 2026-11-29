@@ -16,7 +16,7 @@ import { criarServico } from './servico.mjs';
 import { criarVerificador, lista, politicaDeEntrada, rotaDeEntrada } from './google.mjs';
 import { identidadeDaSessao, identidadeDeEntrada, identidadeDoAdaptador } from './identidade.mjs';
 import { conferirRequisicao, prazos, novoToken, resumoDoToken, tokenDoCookie, cookieDaSessao, cookieApagado } from './sessao.mjs';
-import { sessaoPeloToken, contaDoSujeito, tocarSessao, registrarEntradaRecusada } from './modulos/ace.mjs';
+import { sessaoPeloToken, contaDoSujeito, tocarSessao, registrarEntradaRecusada, contaDaPropriaSessao } from './modulos/ace.mjs';
 import { limparEventoDeNavegacao, instrucoesDeNavegacao } from './modulos/aud.mjs';
 import { candidatas, reservadas, LIMITE_RESERVA } from './modulos/int.mjs';
 import { resumoDoBilhete, bilhetePeloResumo } from './modulos/doc.mjs';
@@ -99,6 +99,16 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
     if (r.resposta !== 'SUCESSO') return resposta(r, {}, cors(origem));
     const s = r.resultado;
     return json({ resposta: 'SUCESSO', portal: s.portal, expira_em: s.expira_em, vinculacao: s.vinculacao, vinculada: s.pessoa_id !== null || s.unidade_id !== null }, 200, { ...cors(origem), 'set-cookie': cookieDaSessao(token, s.expira_em, r.instante) });
+  }
+
+  async function consultarConta(request,origem,portal){
+    const c=await corpo(request);if(c.erro)return erro(400,c.erro,cors(origem));
+    if(Object.keys(c.valor).length)return erro(400,'CAMPO_INVALIDO',cors(origem));
+    const s=await resolverSessao(request,portal);
+    if(s.erro)return erro(s.erro[0],s.erro[1],cors(origem));
+    if(!s.aberta)return erro(401,'SESSAO_INVALIDA',cors(origem));
+    const conta=await contaDaPropriaSessao(db,s.sessao.sessao,s.sessao.conta,portal,agora());
+    return conta?json({resposta:'SUCESSO',conta},200,cors(origem)):erro(401,'SESSAO_INVALIDA',cors(origem));
   }
 
   async function sair(request, origem, portal) {
@@ -191,6 +201,7 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
     const csrf = conferirRequisicao(request, env);
     if (!csrf.ok) return erro(403, csrf.motivo);
     const { portal, origem } = csrf;
+    if (caminho === '/api/sessao/consultar' && request.method === 'POST') return consultarConta(request, origem, portal);
     if (caminho === '/api/sessao' && request.method === 'POST') return login(request, origem, portal);
     if (caminho === '/api/sessao' && request.method === 'DELETE') return sair(request, origem, portal);
     if (caminho === '/api/navegacao' && request.method === 'POST') return navegacao(request, origem, portal);
