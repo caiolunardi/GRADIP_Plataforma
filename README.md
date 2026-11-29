@@ -15,6 +15,7 @@ O Gerenciador de Pessoas já utiliza a base real autorizada pelo responsável: *
 | Portal do aluno por seções | Cinco seções, busca global e links antigos preservados; preparado junto com o login. |
 | Conferência de Pessoas | Visão de pendências e informações opcionais, preparada nesta branch e ainda não publicada. |
 | Acompanhamento | Meus pedidos no aluno e resumo de atendimento na equipe, preparados nesta branch para o trancamento total. |
+| Fila de trancamento | Busca automática, período de recebimento e histórico com responsáveis, preparados para a publicação conjunta. |
 | Outros serviços | Prévias ou páginas informativas; as permissões configuradas não implementam os fluxos. |
 
 O estado mais recente desta branch está em [Contexto/ATUAL.md](Contexto/ATUAL.md). Publicação informada pelo responsável, teste local e funcionalidade apenas planejada são registrados separadamente. Os relatos de importação/publicação não equivalem a nova verificação remota independente.

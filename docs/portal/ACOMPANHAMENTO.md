@@ -24,6 +24,8 @@ O resumo só aparece e só é consultado quando a própria conta tem acesso conf
 
 A leitura do resumo devolve apenas contagens, instante e indicação de ensaio, sem fichas ou justificativas. Falha ou recusa mostra um aviso e opção de atualizar; não apresenta zeros inventados. **Atualizar atendimento** reconfere os acessos e consulta o banco novamente. Concluir/reabrir continua no gerenciador existente, com versão e permissão de edição.
 
+Na rodada 148, o [gerenciador](../formularios/GERENCIADOR_TRANCAMENTO.md) recebe busca automática e período de recebimento, além do histórico com responsáveis para a equipe. Esses filtros não alteram os totais globais do resumo inicial. O histórico público do aluno conserva os limites de privacidade da rodada 147.
+
 ## Contratos reutilizados
 
 | Operação | Uso deste incremento |

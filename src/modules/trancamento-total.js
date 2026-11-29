@@ -1,6 +1,9 @@
 import {etiquetaVinculo} from '../ui/vinculo.js';
 import { esc } from '../ui/escape.js';
 import {montarLoginGoogle} from '../ui/google-login.js';
+import {captureFocus,restoreFocus} from '../ui/focus.js';
+import {renderGerenciadorTrt,renderFilaTrt,renderFichaTrt,renderAvisosTrt} from '../ui/trt-gerenciador.js';
+import {validarPeriodoTrt} from '../../shared/trt-filtros.mjs';
 
 // Opt-in por build: os demais módulos continuam sendo prévias visuais.
 export const trtConfig = {
@@ -25,6 +28,7 @@ const msg = {
   IDENTIFICACAO_PENDENTE:'A identificação precisa ser conferida antes de concluir este pedido.', VERSAO_SUPERADA:'Este registro foi alterado por outra pessoa. Atualize os dados antes de salvar.',
   NUMERO_USP_EM_USO:'Este número USP já está cadastrado.', EMAIL_DE_OUTRA_PESSOA:'Este e-mail pertence a outro cadastro.', PASTA_DE_OUTRA_PESSOA:'Esta pasta já está vinculada a outra pessoa.', EMAIL_INSTITUCIONAL_INVALIDO:'Informe um e-mail institucional @usp.br válido.', EMAIL_INVALIDO:'Confira o e-mail alternativo.', EMAIL_REPETIDO:'Os e-mails devem ser diferentes.', CARGO_SETOR_OBRIGATORIO:'Informe o cargo e o setor de cada vínculo de equipe.', INGRESSO_INVALIDO:'Confira o ano de ingresso.', SETOR_INEXISTENTE:'Selecione um setor cadastrado.', MESTRE_PROTEGIDO:'O acesso da administração mestre é protegido.', VINCULO_DE_EQUIPE_OBRIGATORIO:'Esta ação exige vínculo ativo de servidor ou docente.', ESCOPO_INVALIDO:'Confira o setor permitido para este perfil.', PASTA_ID_INVALIDO:'Informe apenas o ID válido da pasta no Drive.',
   ESTADO_NAO_PERMITE:'O pedido já está em outra situação. Atualize os dados.',
+  PERIODO_INVALIDO:'Confira o período de recebimento. A data final deve ser igual ou posterior à inicial.',
 };
 export function validarTrt(d,ano=new Date().getFullYear(),ensaio=false) {
   const e={};
@@ -64,11 +68,7 @@ export function renderTrt(s,modo='aluno') {
   const warning=s.erro?`<div class="notice notice-warning" role="alert" tabindex="-1" data-trt-error>${esc(s.erro)}</div>`:'';
   if(!s.context)return `${warning}<section class="panel"><h2>${s.autenticada?'Acesso ao serviço':modo==='aluno'?'Entre para solicitar o trancamento total':'Acesso da equipe'}</h2>${s.autenticada?'<p>Você está conectado. Use o menu da conta no cabeçalho para consultar sua identificação ou sair.</p>':'<p>Use sua conta Google habilitada no GRADIP.</p><div data-trt-google></div><p data-trt-login-status role="status"></p>'}${s.configuracaoIncompleta?'<p>O acesso ainda não foi configurado para este ambiente.</p>':''}${btn('Tentar carregar novamente','carregar')}</section>`;
   const c=s.context,logout='';
-  if(modo==='equipe'){
-    const f=s.ficha;
-    const rows=(c.pedidos??[]).map(p=>`<tr><td><code title="${esc(p.id)}">${esc(p.id.slice(0,8))}</code></td><td>${esc(p.nome)}</td><td>${esc(p.numero_usp??'')}</td><td>${esc(data(p.recebido_em))}</td><td>${esc(p.identificacao)}</td><td>${btn('Abrir pedido','abrir',`data-id="${esc(p.id)}"`)}</td></tr>`).join('');
-    return `${warning}<section class="panel"><h2>Pedidos de trancamento total</h2><label class="field"><span>Situação</span><select data-trt-filter><option value="PENDENTE" ${s.filtro==='PENDENTE'?'selected':''}>Pendentes</option><option value="CONCLUIDO" ${s.filtro==='CONCLUIDO'?'selected':''}>Concluídos</option></select></label><p role="status">${esc(c.total)} pedido(s); página ${(s.pagina??0)+1}.</p><div class="table-scroll"><table><caption>Pedidos da equipe</caption><thead><tr><th>Referência</th><th>Nome</th><th>Número USP</th><th>Recebido em</th><th>Identificação</th><th>Ação</th></tr></thead><tbody>${rows}</tbody></table></div>${!rows?'<p>Nenhum pedido nesta situação.</p>':''}${btn('Anterior','anterior',s.pagina?'':'disabled')}${btn('Próxima','proxima',((s.pagina+1)*50<c.total)?'':'disabled')}</section>${f?`<section class="panel" tabindex="-1" data-trt-detail><h2>Pedido de ${esc(f.nome)}</h2><dl><dt>Referência</dt><dd>${esc(f.id)}</dd><dt>Situação</dt><dd>${esc(f.estado)}</dd><dt>Identificação</dt><dd>${esc(f.identificacao)}</dd><dt>Número USP</dt><dd>${esc(f.numero_usp)}</dd><dt>Contato</dt><dd>${esc(f.email_contato)}</dd><dt>Ingresso</dt><dd>${esc(f.ingresso_ano)}</dd><dt>Recebido em</dt><dd>${esc(data(f.recebido_em))}</dd><dt>Justificativa (acesso restrito)</dt><dd class="trt-justificativa">${esc(f.justificativa??'Não informada.')}</dd></dl><p>Concluir registra o atendimento no GRADIP. A efetivação acadêmica segue o procedimento da equipe.</p>${btn('Atualizar pedido','abrir',`data-id="${esc(f.id)}"`)}${c.editar===0?'':btn(f.estado==='PENDENTE'?'Registrar conclusão':'Reabrir pedido','mudar',s.busy||f.identificacao!=='CONFIRMADA'?'disabled':'')}</section>`:''}`;
-  }
+  if(modo==='equipe')return renderGerenciadorTrt(s);
   if(s.recibo){const r=s.recibo;return `${warning}<section class="panel" data-trt-receipt tabindex="-1"><h2>Pedido de trancamento total recebido</h2><p>Seu pedido foi registrado e aguarda análise do Serviço de Graduação.</p><dl><dt>${r.protocolo?'Protocolo':'Identificador do pedido'}</dt><dd class="trt-reference">${esc(r.protocolo??r.id)}</dd><dt>Recebido em</dt><dd>${esc(data(r.recebido_em))}</dd><dt>Situação</dt><dd>Pendente de atendimento</dd></dl>${c.ensaio?'<p>Ensaio registrado; nenhum e-mail será enviado e nenhum ato acadêmico será executado.</p>':'<p>A confirmação por e-mail será processada separadamente. Este registro não depende da entrega da mensagem.</p>'}<p>O envio do requerimento não efetiva automaticamente o trancamento da matrícula.</p><div class="trt-actions">${btn('Imprimir comprovante','imprimir')}${btn('Ver meus pedidos','pedidos')}${logout}</div></section>`;}
   const d=s.draft,e=s.erros??{},locked=Boolean(s.incerto||s.busy);
   const dadosObrigatorios=['nome_informado','numero_usp_informado',...(c.ensaio?[]:['ingresso_ano']),'email_contato'];
@@ -91,14 +91,34 @@ export function renderTrt(s,modo='aluno') {
 
 export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
   const api=config.api?criarClienteTrt(config.api):null;
-  let host,modo,abort,geracao=0;
-  let s={carregando:true,draft:{},filtro:'PENDENTE',pagina:0};
-  globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{geracao++;s={carregando:false,draft:{},filtro:'PENDENTE',pagina:0};onDirty(false);paint();});
-  function paint(){if(host?.isConnected){host.innerHTML=renderTrt(s,modo);if(!s.context&&!s.carregando&&!s.autenticada)void loginButton();}}
+  let host,modo,abort,geracao=0,consultaFila=0,consultaFicha=0,esperaBusca,focoFila=null;
+  const estadoInicial=()=>({carregando:true,draft:{},filtro:'PENDENTE',pagina:0,termo:'',recebido_de:'',recebido_ate:''});
+  let s=estadoInicial();
+  function cancelarBusca(){clearTimeout(esperaBusca);esperaBusca=null;consultaFila++;s.buscando=false;}
+  globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{geracao++;consultaFicha++;cancelarBusca();focoFila=null;s={...estadoInicial(),carregando:false};onDirty(false);paint();});
+  function paint(){if(host?.isConnected){const foco=captureFocus(host);host.innerHTML=renderTrt(s,modo);restoreFocus(host,foco);if(!s.context&&!s.carregando&&!s.autenticada)void loginButton();}}
+  function atualizarFila(){const el=host?.querySelector('[data-trt-resultados]');if(el){const foco=captureFocus(el);if(foco)focoFila=foco;const recuperar=Boolean(foco)||document.activeElement===document.body;el.setAttribute('aria-busy',String(Boolean(s.buscando)));el.innerHTML=renderFilaTrt(s);if(!s.buscando&&recuperar&&focoFila){if(!restoreFocus(el,focoFila))host.querySelector('#trt-termo')?.focus({preventScroll:true});focoFila=null;}}const aviso=host?.querySelector('[data-trt-queue-message]');if(aviso)aviso.innerHTML=renderAvisosTrt(s);}
+  function atualizarFicha(){const el=host?.querySelector('[data-trt-ficha]');if(el)el.innerHTML=renderFichaTrt(s);}
+  const acessoNegado=e=>['SESSAO_AUSENTE','SESSAO_INVALIDA','PORTAL_DIVERGENTE','CONTA_NAO_ADMITIDA','PERFIL_SEM_OPERACAO','VINCULO_NAO_CONFIRMADO','ACESSO_NAO_LIBERADO','FORA_DO_ESCOPO'].includes(e.codigo);
+  function retirarDados(e){s.context=null;s.ficha=null;s.abrindo=null;s.busy=false;consultaFicha++;s.erro=e.message;s.ok='';s.autenticada=!['SESSAO_AUSENTE','SESSAO_INVALIDA'].includes(e.codigo);paint();}
+  async function listarEquipe(){const chamada=++consultaFila,stamp=geracao;
+    const campo=validarPeriodoTrt(s.recebido_de,s.recebido_ate);
+    if(campo){s.buscando=false;s.erroBusca=msg.PERIODO_INVALIDO;atualizarFila();return;}
+    try{const {resultado:c}=await api.operacao('TRT.PEDIDOS.LISTAR',{estado:s.filtro,pagina:s.pagina,termo:s.termo,recebido_de:s.recebido_de,recebido_ate:s.recebido_ate});
+      if(chamada!==consultaFila||stamp!==geracao)return;if(!c)throw new Error('O serviço não devolveu os dados esperados.');
+      if(s.pagina>0&&s.pagina*50>=c.total){s.pagina=Math.max(0,Math.ceil(c.total/50)-1);return listarEquipe();}
+      s.context=c;s.autenticada=true;s.erroBusca='';
+    }catch(e){if(chamada!==consultaFila||stamp!==geracao)return;s.erroBusca=e.message;if(acessoNegado(e))retirarDados(e);}
+    finally{if(chamada===consultaFila&&stamp===geracao){s.buscando=false;s.carregando=false;if(host?.querySelector('[data-trt-resultados]')&&s.context)atualizarFila();else paint();}}
+  }
+  function buscar(agora=false){cancelarBusca();consultaFicha++;s.ficha=null;s.abrindo=null;s.pagina=0;s.erro='';s.ok='';s.erroBusca='';s.buscando=true;atualizarFila();atualizarFicha();
+    if(agora)void listarEquipe();else esperaBusca=setTimeout(()=>{esperaBusca=null;void listarEquipe();},300);
+  }
   async function loginButton(){const target=host?.querySelector('[data-trt-google]'),stamp=geracao;if(!target)return;
     await montarLoginGoogle(target,config.googleClient,async credential=>{try{await api.entrar(credential);if(stamp!==geracao)return;s.autenticada=true;await carregar();}catch(e){if(stamp===geracao){s.erro=e.message;paint();}}},()=>stamp===geracao);
   }
-  async function carregar(){const stamp=geracao;s.carregando=true;s.erro='';paint();
+  async function carregar(){if(modo==='equipe'){cancelarBusca();s.erro='';s.erroBusca='';s.buscando=true;if(s.context)atualizarFila();else{s.carregando=true;paint();}await listarEquipe();return;}
+    const stamp=geracao;s.carregando=true;s.erro='';paint();
     try{const {resultado:c}=await api.operacao(modo==='aluno'?'TRT.FORMULARIO.CONSULTAR':'TRT.PEDIDOS.LISTAR',modo==='aluno'?{}:{estado:s.filtro,pagina:s.pagina});if(stamp!==geracao)return;if(!c)throw new Error('O serviço não devolveu os dados esperados.');
       if(modo==='aluno'){
         if(c.declaracao_versao!==DECLARACAO_EXIBIDA){c.aberto=0;s.erro='As orientações foram atualizadas. Recarregue esta página para lê-las antes de enviar.';}
@@ -128,28 +148,32 @@ export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
     if(a==='carregar'){await carregar();return;}if(a==='repetir'){await enviar(true);return;}
     if(a==='pedidos'){globalThis.location.hash='#/aluno/meus-pedidos';return;}
     if(a==='imprimir'){globalThis.print();return;}
-    if(a==='sair'){if(s.busy)return;try{await api.sair();s={carregando:false,draft:{},filtro:'PENDENTE',pagina:0};onDirty(false);globalThis.google?.accounts?.id?.disableAutoSelect();paint();}catch(e){s.erro='Não foi possível confirmar a saída. Tente sair novamente.';paint();}return;}
-    if(a==='anterior'||a==='proxima'){s.pagina+=a==='anterior'?-1:1;await carregar();return;}
+    if(a==='sair'){if(s.busy)return;try{await api.sair();s={...estadoInicial(),carregando:false};onDirty(false);globalThis.google?.accounts?.id?.disableAutoSelect();paint();}catch(e){s.erro='Não foi possível confirmar a saída. Tente sair novamente.';paint();}return;}
+    if(a==='limpar'){s.termo='';s.recebido_de='';s.recebido_ate='';buscar(true);paint();return;}
+    if(a==='voltar'){consultaFicha++;s.ficha=null;s.abrindo=null;atualizarFicha();host.querySelector(`[data-trt="abrir"][data-id="${s.ultimoPedido}"]`)?.focus();if(!host.contains(document.activeElement))host.querySelector('#trt-termo')?.focus();return;}
+    if(a==='anterior'||a==='proxima'){consultaFicha++;s.ficha=null;s.abrindo=null;atualizarFicha();s.pagina=Math.max(0,s.pagina+(a==='anterior'?-1:1));await carregar();return;}
     const stamp=geracao;
-    try{if(a==='abrir'){const r=await api.operacao('TRT.PEDIDO.ABRIR',{id:b.dataset.id});if(stamp!==geracao)return;s.ficha=r.resultado;}
-      if(a==='mudar'&&s.ficha&&!s.busy){s.busy=true;paint();const f=s.ficha;await api.operacao('TRT.PEDIDO.'+(f.estado==='PENDENTE'?'CONCLUIR':'REABRIR'),{id:f.id,versao:f.versao});if(stamp!==geracao)return;s.ficha=null;await carregar();}
-    }catch(e){if(stamp===geracao)s.erro=e.message;}finally{if(stamp===geracao){s.busy=false;paint();host.querySelector('[data-trt-detail], [data-trt-error]')?.focus();}}
+    const fichaAtual=++consultaFicha;
+    try{if(a==='abrir'){s.ultimoPedido=b.dataset.id;s.abrindo=b.dataset.id;s.erro='';s.ok='';atualizarFicha();const r=await api.operacao('TRT.PEDIDO.ABRIR',{id:b.dataset.id});if(stamp!==geracao||fichaAtual!==consultaFicha)return;s.ficha=r.resultado;}
+      if(a==='mudar'&&s.ficha&&!s.busy){cancelarBusca();s.busy=true;s.erro='';s.ok='';paint();const f=s.ficha;await api.operacao('TRT.PEDIDO.'+(f.estado==='PENDENTE'?'CONCLUIR':'REABRIR'),{id:f.id,versao:f.versao});if(stamp!==geracao)return;s.ok=f.estado==='PENDENTE'?'Atendimento concluído.':'Pedido reaberto.';await carregar();if(stamp!==geracao||!s.context)return;const r=await api.operacao('TRT.PEDIDO.ABRIR',{id:f.id});if(stamp!==geracao||fichaAtual!==consultaFicha)return;s.ficha=r.resultado;}
+    }catch(e){if(stamp===geracao&&fichaAtual===consultaFicha){s.erro=e.message;if(acessoNegado(e))retirarDados(e);}}finally{if(stamp===geracao&&fichaAtual===consultaFicha){s.busy=false;s.abrindo=null;paint();host.querySelector('[data-trt-error], [data-trt-detail]')?.focus();}}
   }
   return {
     operacaoPendente:()=>Boolean(s.busy||s.incerto),
     montar(element,novoModo='aluno',filtroInicial=null){
       if(element===host&&modo===novoModo)return;
       const mudouModo=modo&&modo!==novoModo;
-      abort?.abort();geracao++;host=element;modo=novoModo;
-      if(mudouModo){s={carregando:true,draft:{},filtro:'PENDENTE',pagina:0};onDirty(false);}
-      if(!host){s={carregando:true,draft:{},filtro:'PENDENTE',pagina:0};return;}
+      abort?.abort();geracao++;consultaFicha++;cancelarBusca();focoFila=null;host=element;modo=novoModo;
+      if(mudouModo){s=estadoInicial();onDirty(false);}
+      if(!host){s=estadoInicial();return;}
       if(modo==='equipe'){s.filtro=['PENDENTE','CONCLUIDO'].includes(filtroInicial)?filtroInicial:'PENDENTE';s.pagina=0;s.ficha=null;}
       abort=new AbortController();const options={signal:abort.signal};
       host.addEventListener('click',event=>{void acao(event);},options);
-      host.addEventListener('submit',event=>{if(event.target.id==='trt-form'){event.preventDefault();void enviar();}},options);
-      host.addEventListener('input',event=>{const t=event.target;if(!t.name)return;s.draft[t.name]=t.type==='checkbox'?t.checked:t.value;onDirty(true);
+      host.addEventListener('submit',event=>{if(event.target.id==='trt-busca'){event.preventDefault();if(!s.busy)buscar(true);return;}if(event.target.id==='trt-form'){event.preventDefault();void enviar();}},options);
+      host.addEventListener('input',event=>{const t=event.target;if(modo==='equipe'){if(t.name==='termo'&&!s.busy){s.termo=t.value;if(!event.isComposing)buscar();else cancelarBusca();}return;}if(!t.name)return;s.draft[t.name]=t.type==='checkbox'?t.checked:t.value;onDirty(true);
         if(t.name==='justificativa')host.querySelector('[data-trt-counter]').textContent=t.value.length+' de 4.000 caracteres';},options);
-      host.addEventListener('change',event=>{const t=event.target;if(t.matches('[data-trt-filter]')){s.filtro=t.value;s.pagina=0;s.ficha=null;globalThis.history?.replaceState(null,'','#/servidor/gerenciador-trancamento?estado='+s.filtro);void carregar();return;}
+      host.addEventListener('compositionend',event=>{if(modo==='equipe'&&event.target.name==='termo'&&!s.busy){s.termo=event.target.value;buscar();}},options);
+      host.addEventListener('change',event=>{const t=event.target;if(modo==='equipe'){if(s.busy)return;if(t.matches('[data-trt-filter]')){s.filtro=t.value;globalThis.history?.replaceState(null,'','#/servidor/gerenciador-trancamento?estado='+s.filtro);buscar(true);}else if(['recebido_de','recebido_ate'].includes(t.name)){s[t.name]=t.value;buscar(true);}return;}
         if(t.name==='divergencia')for(const name of ['nome_informado','numero_usp_informado']){const el=host.querySelector(`[name="${name}"]`);el.readOnly=!t.checked&&Boolean(s.context[name==='nome_informado'?'nome':'numero_usp']);}
       },options);
       void carregar();

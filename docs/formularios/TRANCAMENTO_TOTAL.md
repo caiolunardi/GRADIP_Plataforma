@@ -36,6 +36,8 @@ O recibo é enfileirado para o e-mail da sessão, com uma cópia ao contato some
 
 As leituras da equipe exigem perfil local `trt.LEITOR`/`trt.ADMINISTRADOR`, vínculo confirmado e portal EQUIPE; abrir o texto restrito é auditado. Concluir/reabrir conferem versão e identificação confirmada. A conclusão registra atendimento no GRADIP, sem operação automática no sistema acadêmico.
 
+A rodada 148 amplia o [gerenciador da equipe](GERENCIADOR_TRANCAMENTO.md) com busca por nome/USP/referência, período civil de recebimento em Brasília e histórico com responsáveis. Preserva os filtros ao abrir/voltar e relê a fila depois do atendimento. Está preparada no pacote acumulado, aguardando publicação e conferência do responsável.
+
 ## Orientações e versão de aceite
 
 Versão exibida/exigida: `TRT-3761-8752-20261128-v1`. O texto informa que o requerimento abrange todas as disciplinas, pode ser apresentado durante o ano, será analisado pela equipe e tem justificativa opcional neste formulário, com possível complementação quando aplicável. As condições detalhadas são consultadas na fonte oficial, sem cálculo de elegibilidade ou indeferimento automático.

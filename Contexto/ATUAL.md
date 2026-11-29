@@ -1,5 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
+## Fila e histórico do Trancamento Total — rodada 148 (29/11/2026)
+
+O responsável autorizou mais um bloco conjunto: busca automática por nome, número USP e referência, período de recebimento em Brasília e histórico com responsável. Filtros e totais são consultados no D1, com páginas de 50; buscas antigas não substituem a atual. Abrir/voltar conserva filtros e página. Concluir/reabrir atualiza fila e detalhe; página final vazia volta à última válida. Histórico usa eventos existentes, com data e nome atual da pessoa registrada como ator, até 100 e total indicado quando houver mais. O acompanhamento do aluno continua sem responsáveis ou justificativa.
+
+Reutiliza operações e guardas de TRT. Sem migration, perfil, concessão ou importação nova. Pessoas reais, permissões, identidade mestre e ensaio exclusivo do mestre preservados. Somente a situação vai na URL; pesquisa/datas ficam na memória da tela. Nenhuma operação remota em Cloudflare, D1 ou Google. O pacote inclui os incrementos anteriores para um único `-AtualizarPortais` no PC autenticado; publicação/conferência continuam pendentes e a auditoria do Claude vem depois. Ver [contrato](../docs/formularios/GERENCIADOR_TRANCAMENTO.md), [rodada](rodadas/2026-11-29-148-fila-trancamento-busca-historico.md) e [validação local](../docs/portal/validacao-fila-trancamento/RESUMO.json).
+
+
 ## Meus pedidos e resumo de atendimento — rodada 147 (29/11/2026)
 
 O responsável autorizou o próximo bloco conjunto: acompanhamento no aluno e resumo da equipe, inicialmente para TRT. Novo item **Meus pedidos** na sidebar, com lista de envios da própria conta, filtro, páginas de 20, detalhes, histórico público e impressão do comprovante. O botão do comprovante após enviar abre essa página. As cinco seções do aluno, Grade e Ajuda permanecem preservadas; catálogo com 28 rotas (15 aluno, 12 equipe e uma entrada de laboratório).

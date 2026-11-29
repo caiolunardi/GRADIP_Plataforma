@@ -99,3 +99,10 @@ O operador não mudou nesta rodada: atualização sem carga, migrations ou SQL d
 A nova revisão inclui as anteriores e acrescenta Meus pedidos no aluno e Atendimento na página inicial da equipe, usando apenas leituras das operações de TRT existentes. A criação de pedidos permanece no ensaio exclusivo da administração. Publicar a revisão acumulada pelo mesmo `-AtualizarPortais`, sem repetir a carga e sem migrations.
 
 Conferência agrupada após publicar: abrir Meus pedidos na conta original, conferir um registro e seu comprovante; na equipe, abrir os cartões de pendentes/concluídos e verificar o filtro. As alterações de atendimento continuam no gerenciador. Ver [contrato](../../docs/portal/ACOMPANHAMENTO.md). A auditoria do Claude fica para depois da conferência funcional solicitada pelo responsável.
+
+
+## Fila e histórico do Trancamento Total (rodada 148)
+
+A nova revisão acumula as rodadas anteriores e acrescenta busca automática, período em Brasília e histórico com responsáveis no gerenciador. Usar a revisão fixada mais recente com o mesmo `-AtualizarPortais`, uma vez para os dois portais. O operador e suas verificações de alvo/custódia não mudaram; não repetir importação ou migrations.
+
+Conferir no ensaio do mestre: busca/datas, abrir e voltar conservando filtros, concluir/reabrir e histórico refletido na fila e em Meus pedidos. Ver [contrato](../../docs/formularios/GERENCIADOR_TRANCAMENTO.md). A publicação segue pendente no PC autenticado, com auditoria do Claude após a conferência funcional.

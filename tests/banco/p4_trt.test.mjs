@@ -69,7 +69,7 @@ test('TRT: solicitações próprias não vazam entre contas; aluno não lê a fi
  const c=await criar(t);const d=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);
  const outro=await entrar(c,{sub:'sub-novo-trt',email:'novo-trt@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(outro.status,200);
  const boot=await c.chamar('TRT.FORMULARIO.CONSULTAR',{},novo(),outro.enviar);assert.equal(boot.corpo.resultado.pedidos.length,0);assert.equal(boot.corpo.resultado.pendente,0);
- for(const codigo of ['TRT.PEDIDOS.LISTAR','TRT.PEDIDO.ABRIR','TRT.PEDIDO.CONCLUIR']){const r=await c.chamar(codigo,{id:d.id,versao:1});assert.equal(r.status,403);}
+ for(const codigo of ['TRT.PEDIDOS.LISTAR','TRT.PEDIDO.ABRIR','TRT.PEDIDO.CONCLUIR']){const r=await c.chamar(codigo,codigo==='TRT.PEDIDOS.LISTAR'?{}:{id:d.id,versao:1});assert.equal(r.status,403);}
  const nenhuma=await pedir(c.api,'POST','/api/operacoes/TRT.FORMULARIO.CONSULTAR',{corpo:{execucao_id:novo(),dados:{}},origem:ORIGEM_ALUNO});assert.equal(nenhuma.status,401);
 });
 

@@ -269,3 +269,10 @@ A publicação fica para o PC já autenticado do responsável, reunindo o novo l
 Após o primeiro bloco de Pessoas, o responsável autorizou com “manda bala” reunir Meus pedidos no aluno e o resumo de atendimento dos servidores. Começar pelo trancamento total; preservar o ensaio exclusivo da identidade mestre original e a base real de Pessoas. O aluno consulta os envios da própria conta; a equipe consulta o serviço conforme os acessos existentes, sem concessão implícita por ter cadastro ou cargo.
 
 Reutilizar estados, eventos e consultas do núcleo, sem novas tabelas/perfis/operações. Não ativar outros formulários, e-mails ou rotinas por inferência. O pacote fica acumulado para um deploy/conferência no PC autenticado. A auditoria do Claude permanece após a conferência funcional solicitada. Ver [rodada 147](rodadas/2026-11-29-147-meus-pedidos-resumo-atendimento.md).
+
+
+## Encaminhamento do responsável — 29/11/2026: fila e histórico de TRT
+
+Com “mmanda bala”, o responsável autorizou o bloco recomendado de busca automática por nome/USP/referência, período de recebimento e histórico de recebimento/conclusão/reabertura com data e responsável. Conservar filtros e página ao abrir/voltar e atualizar a fila após atendimento, sem uma página final vazia. Reutilizar eventos e operações existentes; manter Pessoas reais, matriz e ensaio exclusivo da identidade mestre original. Sem ativar outros serviços ou notificações.
+
+Acumular com login/e-mail alternativo, seções do aluno, conferência de Pessoas e acompanhamento para um deploy/conferência no PC autenticado. Sem operação remota nesta rodada; Claude depois da conferência funcional. Ver [rodada 148](rodadas/2026-11-29-148-fila-trancamento-busca-historico.md).

@@ -26,7 +26,7 @@ test('Acompanhamento: paginação própria, comprovante persistido, conclusão/r
  await c.db.prepare("INSERT INTO sol_eventos(solicitacao_id,tipo_codigo,tipo_evento_codigo,ocorrido_em,versao_solicitacao,visivel_titular,detalhe) VALUES(?1,'TRT','NOTA_ACRESCENTADA',?2,3,1,'NOTA_FORA_DO_ESCOPO_NAO_MOSTRAR')").bind(ids[0],AGORA).run();
  const f=(await c.proprios({pedido_id:ids[0]})).corpo.resultado.detalhe;assert.equal(f.id,ids[0]);assert.equal(f.protocolo,null);assert.equal(f.situacao,'Pendente');assert.deepEqual(f.eventos.map(e=>e.rotulo),['Pedido recebido','Atendimento concluído','Pedido reaberto']);
  const gravado=await um(c.db,'SELECT recebido_em FROM sol_solicitacoes WHERE id=?1',ids[0]);assert.equal(f.recebido_em,gravado.recebido_em);
- const texto=JSON.stringify(f);for(const segredo of ['JUSTIFICATIVA_RESTRITA','DETALHE_INTERNO','NOTA_FORA_DO_ESCOPO','email_envio','identificacao_motivo','ator_pessoa_id','execucao_id'])assert.ok(!texto.includes(segredo),segredo);
+ const texto=JSON.stringify(f);for(const segredo of ['JUSTIFICATIVA_RESTRITA','DETALHE_INTERNO','NOTA_FORA_DO_ESCOPO','email_envio','identificacao_motivo','ator_pessoa_id','execucao_id','responsavel'])assert.ok(!texto.includes(segredo),segredo);
  sucesso(await c.equipe('TRT.PEDIDO.CONCLUIR',{id:ids[1],versao:1}));const concluidos=(await c.proprios({estado:'CONCLUIDO'})).corpo.resultado;assert.equal(concluidos.total,1);assert.equal(concluidos.pedidos[0].id,ids[1]);assert.equal(concluidos.resumo.concluidos,1);assert.equal(concluidos.resumo.pendentes,20);
  assert.equal((await um(c.db,'SELECT count(*) n FROM int_mensagens')).n,mensagens);assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
 });
@@ -59,4 +59,66 @@ test('Resumo da equipe: contagens reais sem fichas; matriz e revogação são re
  const plano=await servico.preparar('TRT.PEDIDOS.LISTAR',{identidade:c.quem.equipe,execucao_id:novo(),dados:{resumo:true}});assert.ok(plano.plano);
  await c.db.prepare("UPDATE ace_portal_acessos SET regras_json='{\"gerenciador-trancamento\":0}' WHERE pessoa_id=?1").bind(P.EQUIPE).run();const negado=await servico.executar(plano.plano);assert.equal(negado.resposta,'NEGADO');assert.equal(negado.resultado,undefined);
  assert.equal((await c.chamar('TRT.PEDIDOS.LISTAR',{resumo:true})).status,403);assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
+});
+
+test('Fila TRT: busca no banco combina nome sem acento, USP, referência e dias completos de Brasília',async t=>{
+ const c=await preparar(t),ids=[];
+ for(let j=0;j<4;j++){const d=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);ids.push(d.id);}
+ await c.db.prepare("UPDATE pes_pessoas SET nome='Ágata Dávila',nome_normalizado='agata davila',numero_usp='00550066' WHERE id=?1").bind(P.ALUNO).run();
+ const datas=['2027-02-28T02:59:59.999Z','2027-02-28T03:00:00.000Z','2027-03-01T02:59:59.999Z','2027-03-01T03:00:00.000Z'];
+ for(let j=0;j<4;j++)await c.db.prepare('UPDATE sol_solicitacoes SET recebido_em=?1 WHERE id=?2').bind(datas[j],ids[j]).run();
+ await c.db.prepare("UPDATE sol_solicitacoes SET solicitante_pessoa_id=NULL,identificacao_estado='PENDENTE',identificacao_motivo_codigo='DIVERGENCIA_APONTADA',nome_informado=?1 WHERE id=?2").bind('ÓSCAR 100%_\\',ids[1]).run();
+ await c.db.prepare("UPDATE sol_solicitacoes SET protocolo='TRT-20271-00001' WHERE id=?1").bind(ids[2]).run();
+ const fila=async d=>sucesso(await c.equipe('TRT.PEDIDOS.LISTAR',d));
+ assert.equal((await fila({termo:'agata'})).total,3);assert.equal((await fila({termo:'DÁVILA'})).total,3);
+ assert.equal((await fila({termo:'OSCAR'})).pedidos[0].id,ids[1]);
+ for(const termo of ['%','_','\\']){const r=await fila({termo});assert.equal(r.total,1,termo);assert.equal(r.pedidos[0].id,ids[1]);}
+ assert.equal((await fila({termo:'00550066'})).total,3);assert.equal((await fila({termo:ids[2].slice(-12)})).pedidos[0].id,ids[2]);
+ assert.equal((await fila({termo:'20271-00001'})).pedidos[0].protocolo,'TRT-20271-00001');
+ const periodo={recebido_de:'2027-02-28',recebido_ate:'2027-02-28'};
+ assert.deepEqual((await fila(periodo)).pedidos.map(p=>p.id),ids.slice(1,3));
+ assert.equal((await fila({...periodo,termo:'agata'})).total,1);
+ assert.equal((await fila({recebido_de:'2027-03-01'})).total,1);assert.equal((await fila({recebido_ate:'2027-02-27'})).total,1);
+ assert.equal((await fila({termo:"' OR 1=1 --"})).total,0);
+ assert.equal((await fila({resumo:true,...periodo,termo:'nao encontrado'})).total,4);
+ const trilha=JSON.stringify(await sql(c.db,"SELECT detalhe_json FROM aud_eventos WHERE operacao_codigo='TRT.PEDIDOS.LISTAR'"));
+ for(const termo of ['OSCAR','DÁVILA','00550066','JUSTIFICATIVA_RESTRITA'])assert.ok(!trilha.includes(termo));
+ assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
+});
+
+test('Fila TRT: datas inválidas e parâmetros estranhos são recusados sem ampliar a consulta',async t=>{
+ const c=await preparar(t);
+ for(const d of [{recebido_de:'2027-02-29'},{recebido_ate:'2027-04-31'},{recebido_de:'2027-03-02',recebido_ate:'2027-03-01'},{recebido_de:7},{recebido_ate:null},{recebido_de:'01/03/2027'},{recebido_de:"2027-03-01' OR 1=1"}]){
+  const r=await c.equipe('TRT.PEDIDOS.LISTAR',d);assert.equal(r.resposta,'RECUSADO',JSON.stringify(d));assert.equal(r.motivo,'PERIODO_INVALIDO');assert.equal(r.resultado,undefined);
+ }
+ for(const d of [{termo:'x'.repeat(101)},{termo:3},{termo:'nome\n'},{estado:'TODOS'},{pagina:0.5},{pagina:null},{pessoa_id:P.ALUNO}])assert.equal((await c.equipe('TRT.PEDIDOS.LISTAR',d)).motivo,'CAMPO_INVALIDO');
+ assert.equal(sucesso(await c.equipe('TRT.PEDIDOS.LISTAR',{recebido_de:'2028-02-29'})).total,0);
+ assert.equal((await c.chamar('TRT.PEDIDOS.LISTAR',{termo:'Pessoa'})).status,403);
+});
+
+test('Fila TRT: paginação e total usam o mesmo filtro em mais de cinquenta registros',async t=>{
+ const c=await preparar(t),d=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);
+ const colunas=(await sql(c.db,'PRAGMA table_info(sol_solicitacoes)')).map(x=>x.name);
+ for(let j=0;j<52;j++){
+  const id=novo(),chave=novo();
+  await c.db.prepare(`INSERT INTO sol_solicitacoes(${colunas.join(',')}) SELECT ${colunas.map(x=>x==='id'?'?1':x==='chave_envio'?'?2':x).join(',')} FROM sol_solicitacoes WHERE id=?3`).bind(id,chave,d.id).run();
+  await c.db.prepare("INSERT INTO trt_pedidos(solicitacao_id,tipo_codigo,ingresso_ano_informado,email_contato,confirmou_trancamento,ciente_pedido_pendente,ensaio) VALUES(?1,'TRT',2026,'contato@exemplo.invalid',1,1,0)").bind(id).run();
+ }
+ const a=sucesso(await c.equipe('TRT.PEDIDOS.LISTAR',{termo:'Ficticia',pagina:0})),b=sucesso(await c.equipe('TRT.PEDIDOS.LISTAR',{termo:'Ficticia',pagina:1}));
+ assert.equal(a.total,53);assert.equal(a.pedidos.length,50);assert.equal(b.total,53);assert.equal(b.pedidos.length,3);assert.equal(new Set([...a.pedidos,...b.pedidos].map(p=>p.id)).size,53);
+ sucesso(await c.equipe('TRT.PEDIDO.CONCLUIR',{id:d.id,versao:1}));assert.equal(sucesso(await c.equipe('TRT.PEDIDOS.LISTAR',{termo:'Ficticia'})).total,52);assert.equal(sucesso(await c.equipe('TRT.PEDIDOS.LISTAR',{termo:'Ficticia',estado:'CONCLUIDO'})).total,1);
+});
+
+test('Histórico da equipe: responsáveis reais, versão, limite explícito e revalidação da sessão',async t=>{
+ const c=await preparar(t),d=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);
+ sucesso(await c.equipe('TRT.PEDIDO.CONCLUIR',{id:d.id,versao:1}));sucesso(await c.equipe('TRT.PEDIDO.REABRIR',{id:d.id,versao:2}));
+ await c.db.prepare("INSERT INTO sol_eventos(solicitacao_id,tipo_codigo,tipo_evento_codigo,ocorrido_em,versao_solicitacao,visivel_titular,detalhe) VALUES(?1,'TRT','NOTA_ACRESCENTADA',?2,3,0,'NOTA_INTERNA_FORA_DO_HISTORICO')").bind(d.id,AGORA).run();
+ const f=sucesso(await c.equipe('TRT.PEDIDO.ABRIR',{id:d.id}));assert.equal(f.eventos_total,3);assert.equal(f.versao,3);
+ assert.deepEqual(f.eventos.map(e=>e.rotulo),['Pedido recebido','Atendimento concluído','Pedido reaberto']);assert.deepEqual(f.eventos.map(e=>e.responsavel),['Pessoa Ficticia Um','Pessoa Ficticia Dois','Pessoa Ficticia Dois']);
+ for(const e of f.eventos){assert.ok(Number.isFinite(Date.parse(e.ocorrido_em)));assert.deepEqual(Object.keys(e).sort(),['ocorrido_em','responsavel','rotulo']);}
+ assert.ok(!JSON.stringify(f).includes('NOTA_INTERNA'));assert.ok(!JSON.stringify(f.eventos).includes(d.justificativa));
+ for(let j=0;j<101;j++)await c.db.prepare("INSERT INTO sol_eventos(solicitacao_id,tipo_codigo,tipo_evento_codigo,ocorrido_em,estado_novo_codigo,versao_solicitacao,visivel_titular) VALUES(?1,'TRT','ESTADO_ALTERADO',?2,'PENDENTE',3,1)").bind(d.id,AGORA).run();
+ const limitado=sucesso(await c.equipe('TRT.PEDIDO.ABRIR',{id:d.id}));assert.equal(limitado.eventos_total,104);assert.equal(limitado.eventos.length,100);assert.equal(limitado.eventos[99].responsavel,null);
+ const plano=await c.servico.preparar('TRT.PEDIDO.ABRIR',{identidade:c.quem.equipe,execucao_id:novo(),dados:{id:d.id}}),fila=await c.servico.preparar('TRT.PEDIDOS.LISTAR',{identidade:c.quem.equipe,execucao_id:novo(),dados:{termo:'Pessoa'}});assert.ok(plano.plano);assert.ok(fila.plano);
+ await c.db.prepare("UPDATE ace_sessoes SET encerrada_em=?1,motivo_encerramento='SAIDA' WHERE id=?2").bind(AGORA,S.EQUIPE).run();for(const p of [plano,fila]){const negado=await c.servico.executar(p.plano);assert.equal(negado.resposta,'NEGADO');assert.equal(negado.resultado,undefined);}
 });

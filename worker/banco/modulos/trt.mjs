@@ -1,12 +1,13 @@
 // Piloto P4: recebe o requerimento; nenhuma alteração automática no Júpiter.
 // Sessão, autorização, idempotência, instante e auditoria são do núcleo.
-import {mestreDaConta,nivelMenuSql} from '../portal-politica.mjs';
+import {mestreDaConta} from '../portal-politica.mjs';
 import { MARCA, INSTANTE } from '../unidade.mjs';
 import { recebimento, validarRecebimento, pedidoGravado, declaracaoAceita, mudancaDeEstado } from './sol.mjs';
 import { copiaDaMensagem } from './int.mjs';
 import { servicoAberto } from './ins.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {consultaMeusPedidos,consultaResumoAtendimento,pedidoProprio} from '../trt-acompanhamento.mjs';
+import {validarFilaTrt,parametrosFilaTrt,consultaFilaTrt,historicoEquipeTrt} from '../trt-gerenciador.mjs';
 
 export const MODULO = 'trt';
 export const DECLARACAO = 'TRT-3761-8752-20261128-v1';
@@ -76,19 +77,17 @@ export const operacoes = [
   },
   {
     codigo:'TRT.PEDIDOS.LISTAR', natureza:'LEITURA', exige:'PERFIL', entidade:'trt_pedidos', escopo:EQUIPE,
-    validar:d=>(d.estado!==undefined&&!['PENDENTE','CONCLUIDO'].includes(d.estado)) || (d.pagina!==undefined&&(!Number.isInteger(d.pagina)||d.pagina<0||d.pagina>10000)) || (d.resumo!==undefined&&typeof d.resumo!=='boolean') ? {motivo:'CAMPO_INVALIDO',campo:'filtro'} : null,
-    montar:({dados,env})=>dados.resumo===true?{escritas:[],leituras:[consultaResumoAtendimento(env.PORTAL_REAL==='1')]}:({ params:{estado:dados.estado??'PENDENTE',offset:(dados.pagina??0)*50}, escritas:[],
-      leituras:[`SELECT json_object('pedidos', json((SELECT json_group_array(json_object('id',id,'nome',nome,'numero_usp',numero_usp,'recebido_em',recebido_em,'estado',estado_codigo,'versao',versao,'identificacao',identificacao_estado)) FROM
-        (SELECT s.id, coalesce(p.nome,s.nome_informado) AS nome, coalesce(p.numero_usp,s.numero_usp_informado) AS numero_usp, s.recebido_em,s.estado_codigo,s.versao,s.identificacao_estado FROM sol_solicitacoes AS s LEFT JOIN pes_pessoas AS p ON p.id = s.solicitante_pessoa_id WHERE s.tipo_codigo='TRT' AND s.estado_codigo=$estado ORDER BY s.recebido_em,s.id LIMIT 50 OFFSET $offset))),
-        'editar',${env.PORTAL_REAL==='1'?nivelMenuSql('gerenciador-trancamento')+'>=2':'1'},'total',(SELECT count(*) FROM sol_solicitacoes WHERE tipo_codigo='TRT' AND estado_codigo=$estado)) AS dados WHERE ${MARCA}`] }),
+    validar:validarFilaTrt,
+    montar:({dados,env})=>dados.resumo===true?{escritas:[],leituras:[consultaResumoAtendimento(env.PORTAL_REAL==='1')]}:({params:parametrosFilaTrt(dados),escritas:[],
+      detalheSucesso:"json_object('pagina',$offset/50,'limite',50,'busca',$termo<>'','inicio',$inicio,'fim_exclusivo',$fim)",leituras:[consultaFilaTrt(env.PORTAL_REAL==='1')]}),
     resultado:parse,
   },
   {
     codigo:'TRT.PEDIDO.ABRIR', natureza:'LEITURA', exige:'PERFIL', entidade:'sol_solicitacoes', escopo:EQUIPE, uuids:['id'], entidadeId:d=>d.id,
     validar:d=>d.id?null:{motivo:'CAMPO_INVALIDO',campo:'id'},
     montar:()=>({ precondicao:[['pedido_trt','PEDIDO_INEXISTENTE',"EXISTS (SELECT 1 FROM trt_pedidos WHERE solicitacao_id=$entidade)"]], escritas:[],
-      leituras:[`SELECT json_object('id',s.id,'nome',coalesce(p.nome,s.nome_informado),'numero_usp',coalesce(p.numero_usp,s.numero_usp_informado),'email',s.email_envio,'email_contato',t.email_contato,'ingresso_ano',t.ingresso_ano_informado,'recebido_em',s.recebido_em,'estado',s.estado_codigo,'versao',s.versao,'identificacao',s.identificacao_estado,'declaracao_versao',s.declaracao_versao,
-        'ensaio',t.ensaio,'justificativa',(SELECT texto FROM sol_textos_restritos WHERE solicitacao_id=s.id AND campo='JUSTIFICATIVA' ORDER BY revisao DESC LIMIT 1)) AS dados FROM trt_pedidos AS t JOIN sol_solicitacoes AS s ON s.id=t.solicitacao_id LEFT JOIN pes_pessoas AS p ON p.id=s.solicitante_pessoa_id WHERE s.id=$entidade AND ${MARCA}`] }),
+      leituras:[`SELECT json_object('id',s.id,'protocolo',s.protocolo,'nome',coalesce(p.nome,s.nome_informado),'numero_usp',coalesce(p.numero_usp,s.numero_usp_informado),'email',s.email_envio,'email_contato',t.email_contato,'ingresso_ano',t.ingresso_ano_informado,'recebido_em',s.recebido_em,'estado',s.estado_codigo,'versao',s.versao,'identificacao',s.identificacao_estado,'declaracao_versao',s.declaracao_versao,
+        'ensaio',t.ensaio,${historicoEquipeTrt},'justificativa',(SELECT texto FROM sol_textos_restritos WHERE solicitacao_id=s.id AND campo='JUSTIFICATIVA' ORDER BY revisao DESC LIMIT 1)) AS dados FROM trt_pedidos AS t JOIN sol_solicitacoes AS s ON s.id=t.solicitacao_id LEFT JOIN pes_pessoas AS p ON p.id=s.solicitante_pessoa_id WHERE s.id=$entidade AND ${MARCA}`] }),
     resultado:parse,
   },
   ...[['CONCLUIR','PENDENTE','CONCLUIDO'],['REABRIR','CONCLUIDO','PENDENTE']].map(([acao,de,para])=>({

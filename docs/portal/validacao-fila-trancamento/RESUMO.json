@@ -1,0 +1,81 @@
+{
+  "rodada": 148,
+  "data": "2026-11-29",
+  "natureza": "AUTOCHECAGEM_LOCAL_DO_EXECUTOR",
+  "resultado": "OK",
+  "base": "7a07e36bf8af470191e15671c53dc80d83f11787",
+  "banco": {
+    "testes": 218,
+    "aprovados": 218,
+    "falhas": 0,
+    "novos_cenarios": 4,
+    "motor": "D1_WORKERD_LOCAL"
+  },
+  "frontend_e_operador": {
+    "testes": 122,
+    "aprovados": 122,
+    "falhas": 0,
+    "frontend": 116,
+    "operador": 6
+  },
+  "browser": {
+    "jornadas": 1,
+    "aprovadas": 1,
+    "busca_fora_de_ordem": "OK",
+    "foco_cursor_campo_estavel": "OK",
+    "periodo_invalido_sem_consulta": "OK",
+    "filtros_ao_abrir_e_voltar": "OK",
+    "historico_e_fila_apos_atendimento": "OK",
+    "ultima_pagina_vazia_ajustada": "OK",
+    "saida_descarta_consulta_em_transito": "OK",
+    "recortes_axe_novos": 4,
+    "recortes_axe_herdados": 48,
+    "violacoes_detectadas": 0,
+    "overflow_horizontal_da_pagina": false,
+    "larguras": [
+      320,
+      1280
+    ],
+    "temas": [
+      "light",
+      "dark"
+    ],
+    "dados": "FICTICIOS",
+    "google": "FIXTURE_ASSINADA",
+    "rede_externa": "BLOQUEADA_NA_JORNADA",
+    "capturas": "DESKTOP_DA_JORNADA_E_MOBILE_DO_ENSAIO_ISOLADO_MESMO_BUILD"
+  },
+  "builds": {
+    "quantidade": 4,
+    "modo": "DADOS_REAIS_E_RESERVAS_PUBLICAS"
+  },
+  "novas_migrations": 0,
+  "novas_operacoes": 0,
+  "novos_perfis": 0,
+  "nova_importacao": false,
+  "operacoes_remotas_cloudflare_d1_google": 0,
+  "deploy_real": "NAO_EXECUTADO",
+  "revisao_independente": "CLAUDE_APOS_CONFERENCIA_FUNCIONAL_DO_RESPONSAVEL",
+  "hashes_logs": {
+    "BANCO.log": "13f984bcbb37033935573fe88a69e1d3c2a7ffe7b63db7f87ec027fe0375df66",
+    "FRONTEND_E_OPERADOR.log": "926c014476fd9d5358e32c818e0253c111ae6839154e6515e3d88a5209c460fc",
+    "CHROMIUM.log": "a57ad250a6fbee556c3c067c9fd75c4a2426b1b2430dc644ca2f4d6c851a71c1",
+    "BUILD.json": "ff1dbb9f21f9f6d85ce88d114b89190e8fcaef5d9c4d43d12d7f19c036dabd03"
+  },
+  "hashes_fontes": {
+    "shared/trt-filtros.mjs": "650f7b388974e7b555edc801582e90ba9fe7aa88e402befdbae2ca683761b2e8",
+    "worker/banco/trt-gerenciador.mjs": "f4b3a943c5fff2088d73523db8860de99084119b386741b4acbdb21ed73c326f",
+    "worker/banco/modulos/trt.mjs": "5b7d929a00ccdf146cf5bbc9ca1dc106e63b91a8925b7c8e928b9acaea443f02",
+    "src/ui/trt-gerenciador.js": "1e82ef5a064cc39a4cf8882f4871c0485104186f971845a5e01e6ce2834d4336",
+    "src/modules/trancamento-total.js": "cd21039775468fc02b09bed60aa1a570c9d81a21b4d7b6c1d13371d582f07a13",
+    "src/design/trancamento-total.css": "5cf3db824147bc314341b71c5e39f9934aad7ae80a6194c22af64e79e5e6d299",
+    "tests/banco/trt_acompanhamento.test.mjs": "3682c0eb569d447c7b770073f3292fa1e0a5226251269851e6b421d8247f8a41",
+    "tests/banco/p4_trt.test.mjs": "bfc1a0d30e9a219e2680431448b1878e2076f5463b1154c78c1f77ba477129d1",
+    "tests/frontend/trancamento-total.test.mjs": "256e643ea25aa412c8699e7b85ce8702fadbcb41ee92cbd12556b90c62f257e4",
+    "laboratorio/pessoas-reais/browser.test.mjs": "873dd4ccc2998d72546884e8a165fc97b17c73745065c62f21fdf4d2a9d62d45"
+  },
+  "capturas_revisadas": {
+    "fila-capturas-final/fila-historico-1280-dark.png": "47e69441a2b56889952729fee97a4a4a5af067445236b3fedd392e7d8ae593fe",
+    "fila-repro-320.png": "97e8fdc300884165d8e610c578e942e1e42c9c81febf16c09cddf8832c3c3895"
+  }
+}

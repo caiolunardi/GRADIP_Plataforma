@@ -1,5 +1,16 @@
 # Pendências — GRADIP Plataforma
 
+## Fila de trancamento — rodada 148 e pacote acumulado
+
+- [x] Busca automática no D1, combinada com situação e período inclusivo de recebimento em Brasília.
+- [x] Histórico de recebimento/conclusão/reabertura com data e responsável, sem notas internas no histórico.
+- [x] Preservar filtros/página ao abrir e voltar; atualizar fila e histórico depois do atendimento, com ajuste da última página.
+- [x] Preservar o cadastro real, matriz e ensaio exclusivo do mestre; sem migration, importação ou concessão nova.
+- [ ] Publicar a revisão acumulada (rodadas 144–148) com um único `-AtualizarPortais` no PC autenticado; não executar os comandos antigos de cada incremento.
+- [ ] Conferir login, seções, Pessoas, acompanhamento e fila/histórico do ensaio nos dois portais publicados.
+- [ ] Depois da conferência funcional, encaminhar o pacote ao Claude para auditoria independente.
+
+
 ## Acompanhamento e atendimento — rodada 147
 
 - [x] Meus pedidos com lista paginada, filtro, detalhe, histórico público e impressão do comprovante da própria conta.
