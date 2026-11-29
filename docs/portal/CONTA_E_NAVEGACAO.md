@@ -8,7 +8,7 @@ Em telas de até 790 px, o botão de menu abre a mesma navegação em um diálog
 
 ## Menu da conta
 
-O canto direito do cabeçalho reúne a conta e as preferências. Com sessão válida, mostra iniciais, primeiro nome e, ao abrir, nome completo, e-mail, área e vínculos de cargo/setor cadastrados.
+A última posição do cabeçalho, à direita do logotipo da USP, reúne a conta e as preferências. Essa ordem é mantida no celular e na navegação por teclado. Com sessão válida, mostra iniciais, primeiro nome e, ao abrir, nome completo, e-mail, área e vínculos de cargo/setor cadastrados.
 
 | Opção | Comportamento |
 |---|---|

@@ -2,6 +2,8 @@
 
 ## Sidebar e conta nos dois portais (28/11/2026)
 
+Ajuste solicitado após o responsável publicar e aprovar o menu: conta movida para a última posição, depois do logotipo USP, em ambos os portais. Ordem do HTML e da apresentação móvel alinhadas; conteúdo e permissões do menu preservados. Atualização no mesmo PR #40.
+
 Rodada 139, autorizada pelo responsável: removido o modo global de abas nos portais Aluno e Servidores, preservando as etapas internas de Diplomas e demais fluxos. Menu móvel vertical com o controle de diálogo existente. Conta no cabeçalho com identificação/acessos somente para consulta, aparência e saída; eliminada a duplicação de identidade/saída nos módulos. Notificações ficam para etapa própria.
 
 Consulta nova da própria sessão, protegida pelas verificações de origem/cabeçalho/portal e cookie do núcleo. Não aceita alvo indicado pelo navegador e não altera permissões. Saída limpa Pessoas e TRT, incluindo rascunho e consultas pendentes. Nenhuma migration nova, importação ou operação remota nesta rodada. O responsável mostrou Pessoas funcionando e aprovou o resultado anterior; o próximo bootstrap atualiza os mesmos dois links beta a partir desse cadastro.

@@ -119,7 +119,7 @@
     },
     {
       "arquivo": "src/design/account.css",
-      "sha256": "22aaaa8de44f06a16e19bbec3fa4c1c918abea45e189d4e4adc12c57fe89558b"
+      "sha256": "5e33102846644045c089d595489bfc29a1a6579236699902ac7998d076f4411c"
     },
     {
       "arquivo": "src/main.js",
@@ -127,7 +127,7 @@
     },
     {
       "arquivo": "src/pages/render.js",
-      "sha256": "da8782a38a14b01e8dcb1e7e7cb4ef6884f22006e37c2842a3a60bd1b1a607e9"
+      "sha256": "ff7f84786a19624822216a7c75f6032478f36bb8cfc1e52283a3a7ca5b012650"
     },
     {
       "arquivo": "src/modules/trancamento-total.js",
@@ -153,5 +153,36 @@
       "arquivo": "laboratorio/trt-demo/PrepararDemonstracao.ps1",
       "sha256": "833d8fc508d622542f46bb52501e6ef7b325655cb843d5c07a43c215897ab82f"
     }
-  ]
+  ],
+  "ajuste_posicao_conta": {
+    "data_referencia": "2026-11-28",
+    "base": "8d5d0dfc7bd9ab3b382cb7ea1d344de8a5eeb409",
+    "mudanca": "Conta na última posição do cabeçalho, depois do logotipo USP, nos dois portais e no celular. Ordem HTML e CSS alinhadas.",
+    "frontend": {
+      "tests": 98,
+      "pass": 98,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 270.836221,
+      "log_sha256": "068240623c654e9038c62226cdc79a801cf7fa81c0cfcf52e554e2735529bcd0"
+    },
+    "navegacao_chromium": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 12966.039824,
+      "log_sha256": "0df9c2cac3332725d61bd7f2540a1430aab4bc2a41a2b9ddf4f0f8e428313ab0"
+    },
+    "builds_vite": 4,
+    "revisao_visual_desktop_mobile": "PASS",
+    "acessibilidade_cabecalho": {
+      "recortes": 8,
+      "violacoes_axe": 0
+    },
+    "backend": "INALTERADO; testes do banco acima pertencem à rodada anterior.",
+    "publicacao_remota": "PENDENTE_DO_RESPONSAVEL"
+  }
 }
