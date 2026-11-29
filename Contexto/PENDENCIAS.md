@@ -1,5 +1,16 @@
 # Pendências — GRADIP Plataforma
 
+## Extensão Chrome de apoio aos servidores — roadmap futuro (28/11/2026)
+
+Visão solicitada pelo responsável: uma ponte entre o Júpiter aberto pelo servidor e o portal GRADIP. [Roadmap e escopo](../docs/portal/ROADMAP.md#extensão-chrome--ponte-júpiter--gradip).
+
+- [x] Registrar a extensão no roadmap: importar informações para o portal e preencher campos no Júpiter, com decisão e cliques de confirmação sempre humanos.
+- [ ] Definir o primeiro recorte de importação assistida da ficha de aluno para Pessoas, incluindo atualização/conflitos e dados ausentes.
+- [ ] Evoluir para leitura e preenchimento assistido de estrutura curricular.
+- [ ] Acrescentar outras ferramentas para servidores conforme os fluxos forem definidos.
+
+Etapa de planejamento; nenhuma extensão implementada ou acesso ao Júpiter iniciado por este registro.
+
 ## Sidebar e conta — rodada 139
 
 - [x] Manter sidebar nos dois portais e eliminar a preferência global por abas.
