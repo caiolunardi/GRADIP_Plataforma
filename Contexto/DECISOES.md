@@ -255,3 +255,10 @@ O escopo foi concretizado em código, migration candidata, testes e roteiro de a
 O responsável declarou que o banco beta atual passa a ser a base efetiva, autorizou apagar dados fictícios e importar as planilhas reais de alunos, docentes e servidores. Autorizou também configurar, na ficha de cada pessoa e setor, quais seções/menus podem ser consultados ou alterados. Esta autorização substitui a limitação de dados fictícios do piloto, mantendo o alvo exato e os preparos privados. Não autoriza operar o D1 da campanha P3/B5.
 
 Preservar identidade mestre, fazer backup antes da carga e deixar campos ausentes/conflitos para escolha explícita. Contas importadas começam sem permissões. A apresentação usa somente a identificação do administrador em TRT marcado como ensaio, sem inventar matrícula/ingresso ou enviar mensagem. A publicação seguirá pelo PC autenticado, em comando fixado no código desta rodada. Ver [rodada 141](rodadas/2026-11-29-141-pessoas-reais-acessos.md).
+
+
+## Encaminhamento do responsável — 29/11/2026: conferência cadastral e revisão posterior
+
+Após a importação real, o responsável concordou em começar pela visão de pendências de Pessoas e em alinhar os documentos ao estado efetivo. Primeiro bloco: contatos, ingresso, cargo/setor, escolhas preservadas da importação e contas funcionais aguardando confirmação. E-mail alternativo e referência Drive ausentes são informações opcionais; nenhuma correção ou concessão é automática. O acesso aos dados e às contagens usa as permissões existentes.
+
+A publicação fica para o PC já autenticado do responsável, reunindo o novo login, as seções do aluno e este incremento. O responsável pediu a auditoria do Claude depois de conferir o funcionamento. As autochecagens do executor ficam registradas para a revisão posterior. Nenhum novo deploy, importação ou operação Google foi solicitado nesta rodada. “Meus pedidos” e o resumo de atendimento permanecem na sequência proposta, sem serem declarados implementados por esta autorização ao primeiro bloco. Ver [rodada 146](rodadas/2026-11-29-146-conferencia-cadastro-pessoas.md).

@@ -86,3 +86,9 @@ A espera pela conferência visual foi revista pelo responsável na rodada 145: l
 ## Pacote combinado: login e seções do aluno (rodada 145)
 
 O responsável autorizou reunir os dois pedidos em uma publicação e conferência. A revisão da rodada 145 já contém o novo login/e-mail alternativo da 144 e a organização do aluno por seções. Executar o comando fixado da revisão combinada com `-AtualizarPortais`; os preparos existentes são reutilizados e os cadastros reais são preservados. Ver [organização do aluno](../../docs/portal/ALUNO_POR_SECOES.md).
+
+## Conferência de Pessoas e pacote acumulado (rodada 146)
+
+A revisão da rodada 146 inclui as rodadas 144/145 e a conferência de cadastros em Pessoas. Usar a nova revisão fixada com o mesmo `-AtualizarPortais`, em uma publicação/conferência no PC autenticado. A consulta é carregada ao clicar **Conferir cadastros**, com contagens por busca/vínculo e pelo alcance da conta. A confirmação de contas é exclusiva do mestre; e-mail alternativo e pasta Drive ausentes são informações opcionais.
+
+O operador não mudou nesta rodada: atualização sem carga, migrations ou SQL de escrita. Depois da publicação, conferir login e categorias nos dois portais e abrir a conferência de Pessoas na equipe. Escolher uma pendência permite usar a ficha existente para corrigi-la; somente essa ação explícita do administrador salva dados. Ver [contrato da conferência](../../docs/pessoas/CONFERENCIA.md).

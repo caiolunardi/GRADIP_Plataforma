@@ -1,12 +1,12 @@
 # Roadmap do portal GRADIP
 
-Atualizado em 28/11/2026. O estado das implementações e publicações continua em [Contexto/ATUAL.md](../../Contexto/ATUAL.md); as tarefas abertas ficam em [PENDENCIAS.md](../../Contexto/PENDENCIAS.md). Este documento registra a evolução pretendida, sem fixar datas de entrega ou apresentar planejamento como funcionalidade disponível.
+Atualizado em 29/11/2026. O estado das implementações e publicações continua em [Contexto/ATUAL.md](../../Contexto/ATUAL.md); as tarefas abertas ficam em [PENDENCIAS.md](../../Contexto/PENDENCIAS.md). Este documento registra a evolução pretendida, sem fixar datas de entrega ou apresentar planejamento como funcionalidade disponível.
 
 ## Frentes de evolução
 
 | Frente | Próxima evolução |
 |---|---|
-| Pessoas e dados | Preparar a migração da base existente, com conferência de duplicidades, contatos, ingresso, vínculos e referências das pastas Drive. |
+| Pessoas e dados | Importação real concluída e informada pelo responsável. Conferência de campos ausentes e escolhas de contatos/pastas preparada; conferir a publicação e completar as fichas conforme necessário. |
 | Serviços acadêmicos | Expandir os formulários e gerenciadores conectados, a partir do piloto de trancamento total, e os fluxos entre Graduação, departamentos e docentes. |
 | Experiência de uso | Desenvolver notificações baseadas nos eventos reais dos atendimentos e solicitações. |
 | Apoio aos servidores no navegador | Criar uma extensão Chrome que faça a ponte entre as telas do Júpiter e o GRADIP. Visão detalhada abaixo. |

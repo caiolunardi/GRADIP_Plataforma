@@ -1,24 +1,12 @@
 # Trancamento total — primeiro formulário conectado
 
-## Clareza do requerimento — rodada 137
+## Estado vigente — 29/11/2026
 
-A interface foi reorganizada a pedido do responsável após o primeiro uso: o trancamento e sua abrangência vêm antes da identificação. Nome, número USP, ingresso e contato aparecem como resumo; correções são uma opção recolhida e abrem automaticamente se faltarem dados ou houver erro. A justificativa é apresentada como motivo do trancamento, a confirmação conserva o texto aceito e a ação principal diz “Enviar pedido de trancamento total”.
+O responsável já publicou o formulário e o gerenciador nos dois URLs existentes e depois converteu o D1 do piloto para a base real de Pessoas (624 cadastros, 17 migrations). TRT continua **ensaio exclusivo da administração**, com identificação real do administrador, sem vínculo ALUNO inventado, ato acadêmico ou e-mail. Não repetir a antiga semente fictícia. A manutenção dos portais agora usa [o operador de Pessoas reais](../../laboratorio/pessoas-reais/README.md) em modo `-AtualizarPortais`.
 
-As validações, titularidade, estado do pedido, tratamento de divergência e gravação transacional são as mesmas. Foram aprovados 29 testes locais, incluindo as jornadas e oito recortes de acessibilidade. Nenhuma migration. Ver [registro](../../Contexto/rodadas/2026-11-28-137-clareza-formulario-trancamento.md).
+As seções de implementação/ativação abaixo preservam a descrição do candidato original. Não constituem instrução para reativar serviços na homologação P3/B5 ou republicar o demonstrador antigo. O estado corrente e a autorização do responsável estão em [Contexto/ATUAL.md](../../Contexto/ATUAL.md).
 
-## Operação corrigida — rodada 136
-
-Publicação pelo PowerShell do responsável, usando o login padrão já realizado. O publicador não passa mais `--profile` ao `whoami`. Prova de conta/UUID e config privada podem ser preparadas por leitura neste PC. Gate atual: **28/28 PASS**; publicação e ensaio Google real continuam pendentes. Ver [encaminhamento](../../laboratorio/trt-demo/README.md).
-
-## Piloto da Congregação — atualização de 28/11/2026
-
-O PR #38 usa os dois URLs beta existentes com Google real, home pública e D1 exclusivo de teste. A conta institucional escolhida pelo responsável atua como aluno e equipe. Nome, número USP, e-mail e ingresso vêm do cadastro no banco; o acréscimo ao bootstrap lê o ano do vínculo ALUNO ativo. Número USP e dados acadêmicos são fictícios.
-
-A identidade nasce pelo primeiro login Google validado no núcleo. Uma confirmação nominal do operador, exclusiva desse D1, é necessária para habilitar a permissão de equipe; não existe elevação automática na rota pública de login. A configuração real permanece privada. Outros formulários continuam prévias.
-
-Gate local concluído na rodada 135: 24/24 casos, Chromium/D1 local com JWKS fictício, quatro builds e dois dry-runs aprovados. A conferência Windows e o ensaio com Google real ainda estão pendentes. O publicador só pode rodar após gate local aprovado. Nenhuma publicação ou prova remota desta atualização foi feita pelo GPT. Ver [operação](../../laboratorio/trt-demo/README.md) e [rodada 134](../../Contexto/rodadas/2026-11-28-134-google-real-piloto.md). A expiração do piloto em 02/12 às 00h BRT preserva os URLs no build de prévia.
-
-## Estado e escopo
+## Estado e escopo do incremento original
 
 Implementação candidata do piloto escolhido na D-039, preparada em 28/11/2026 a pedido do responsável: “certo, bora tornar o formulario de trancamento total utilizavel”. Base de produto: PR #27 em `68e120eab6dd33dd8c0b98de98ccf89d7db7bb3e`, que contém o banco P3 e a correção já publicada exclusivamente na homologação. A main ainda não contém esse banco; este trabalho não integra os PRs anteriores por inferência.
 

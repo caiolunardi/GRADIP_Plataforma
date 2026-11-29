@@ -17,7 +17,7 @@ A última posição do cabeçalho, à direita do logotipo da USP, reúne a conta
 | Aparência | Sistema, Claro ou Escuro. A preferência de tema continua local. |
 | Sair da conta | Usa a saída existente da API, encerra a sessão e limpa os dados mantidos na página. |
 
-Sem sessão, oferece preferências e o encaminhamento ao login Google do serviço. O cabeçalho não inicializa um segundo botão do SDK Google que poderia disputar a autenticação com o formulário. A home não força login. Em builds de prévia sem API não há identidade fictícia apresentada como autenticada.
+Sem sessão, oferece preferências e, na revisão da rodada 144, o botão oficial Google no próprio menu, com popup e retorno à tela atual. Os botões compartilham um dispatcher para não disputar o retorno de autenticação. A home não força login. Em builds de prévia sem API não há identidade fictícia apresentada como autenticada. Essa revisão ainda aguarda publicação conjunta; ver [login e contato alternativo](LOGIN_GOOGLE_E_EMAIL_ALTERNATIVO.md).
 
 Os nomes de perfil exibidos não atribuem direitos. Módulos ainda em preparação podem ter permissões cadastradas; isso não implementa seus fluxos. Alterações cadastrais e de permissões continuam nas fichas administrativas autorizadas.
 
@@ -31,10 +31,10 @@ As barras de identidade/saída de Pessoas e Trancamento foram substituídas pelo
 
 ## Publicação e verificação
 
-Esta rodada não acrescenta migration. Permanecem as 16 do candidato Pessoas. O bootstrap mantém a conta, as provas privadas e o banco beta existentes, preservando versões/exportação antes de atualizar somente os dois Workers beta. Não é um deploy da instância de auditoria P3/B5.
+A rodada original de conta/sidebar não acrescentou migrations. A importação real posterior foi concluída com 17 migrations; esse histórico permanece imutável. O alvo de Pessoas conserva os mesmos dois Workers e o UUID do preparo privado; P3/B5 permanece separado.
 
-Usar `laboratorio/trt-demo/PrepararDemonstracao.ps1` da revisão fixada da branch `feat/sidebar-conta-portais-20261128`, conforme o comando entregue com o PR. O gate da publicação inclui os cenários novos de conta e navegação, além da regressão de Pessoas e TRT.
+Na instância real atual, usar `laboratorio/pessoas-reais/ImportarPessoas.ps1 -AtualizarPortais` da revisão fixada do pacote combinado. O roteiro antigo `PrepararDemonstracao.ps1` não é o atualizador do cadastro real. O novo pacote contém login/e-mail alternativo, seções do aluno e conferência de Pessoas, para publicação/conferência no PC autenticado.
 
-Após publicar, conferir nos dois links beta: a sidebar, a conta correta, a aparência no menu, a saída e o novo login. Em Diplomas, conferir as quatro etapas. No celular, abrir e fechar o menu. Notificações serão uma etapa posterior; este pacote não cria alertas ou contagens sem fonte de dados.
+Depois de publicar, conferir conta e login nos dois portais, aparência/saída, categorias do aluno e conferência de Pessoas. Em Diplomas, as quatro etapas continuam preservadas. Notificações permanecem em etapa própria.
 
 As autochecagens estão em [RESUMO.json](validacao/RESUMO.json). São provas locais com D1/workerd e Chromium, contas e JWKS fictícios; não representam nova execução OAuth/Google remota ou fecho de critérios P3.

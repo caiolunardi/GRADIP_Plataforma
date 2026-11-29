@@ -1,5 +1,19 @@
 # Pendências — GRADIP Plataforma
 
+## Conferência de Pessoas — rodada 146 e estado consolidado
+
+- [x] Importação real concluída, conforme JSON do responsável: 624 pessoas, 625 vínculos e 17 migrations; preservar cadastros e permissões posteriores.
+- [x] Publicação/funcionamento da busca e das etiquetas confirmados pelo responsável. Não há nova prova remota independente nesta rodada.
+- [x] Conferência sob demanda, contagens autorizadas, filtros combinados e retorno da ficha com atualização.
+- [x] Separar informações opcionais e manter confirmação de contas restrita à administração.
+- [x] Alinhar README e guias de Pessoas/Conta/TRT ao estado real, identificando registros antigos como históricos.
+- [ ] Publicar a nova revisão acumulada (login, seções do aluno e conferência) com `-AtualizarPortais`, no PC autenticado, sem repetir a importação.
+- [ ] Conferir funcionamento nos portais publicados; depois encaminhar ao Claude para auditoria, conforme pedido do responsável.
+- [ ] Próximos blocos: acompanhamento “Meus pedidos” e resumo de atendimento dos servidores. Ainda não implementados nesta rodada.
+
+As listas abaixo preservam o histórico de cada rodada. O estado consolidado acima e ATUAL.md prevalecem sobre pendências operacionais antigas já superadas por execução relatada.
+
+
 ## Pacote combinado de login e seções — rodada 145
 
 - [x] Autorização para antecipar o segundo pedido e juntar os dois em um deploy/conferência, enquanto o responsável está no ROG Ally.
@@ -34,7 +48,9 @@ Visão solicitada pelo responsável: uma ponte entre o Júpiter aberto pelo serv
 
 Etapa de planejamento; nenhuma extensão implementada ou acesso ao Júpiter iniciado por este registro.
 
-## Sidebar e conta — rodada 139
+## Sidebar e conta — rodada 139 (registro histórico)
+
+Publicação posteriormente informada e aprovada pelo responsável; a linha histórica de publicação não é uma pendência operacional nova.
 
 - [x] Manter sidebar nos dois portais e eliminar a preferência global por abas.
 - [x] Preservar as abas internas; verificar clique e teclado de Diplomas.
@@ -44,7 +60,9 @@ Etapa de planejamento; nenhuma extensão implementada ou acesso ao Júpiter inic
 - [ ] Publicar a revisão fixada pelo bootstrap no PC autenticado e conferir os dois links beta.
 - [ ] Projetar notificações com eventos e contagens reais em etapa futura.
 
-## Pessoas — rodada 138
+## Pessoas — rodada 138 (registro histórico)
+
+As tarefas operacionais abaixo eram pendentes naquela rodada. A importação/publicação reais foram concluídas na rodada 141, conforme relato registrado; o estado vigente está no início deste documento.
 
 - [x] Conectar pesquisa e fichas ao banco, com gravação atômica e versão.
 - [x] Completar cargo, setor, contatos atuais, ingresso e referência Drive.
@@ -52,7 +70,7 @@ Etapa de planejamento; nenhuma extensão implementada ou acesso ao Júpiter inic
 - [x] Automatizar cenários de cadastro/edição, negações, concorrência e recuperação de resposta; manter TRT em regressão.
 - [ ] Publicar pelo bootstrap fixado no PC já autenticado e conferir a ficha da administração com Google real.
 - [ ] Ensaiar no computador da apresentação, nos mesmos URLs beta.
-- [ ] Preparar migração da planilha real: mapeamento, deduplicação, ensaio e reversão. A instância atual continua de teste.
+- [ ] Preparar migração da planilha real: mapeamento, deduplicação, ensaio e reversão. Naquela rodada, a instância ainda era de teste; a conversão real posterior está registrada na rodada 141.
 - [ ] Implementar os fluxos futuros de grade/departamento/docente, aproveitamento e financeiro; configuração de acesso não os encerra.
 
 ## Trancamento total — pedido em destaque (28/11/2026)

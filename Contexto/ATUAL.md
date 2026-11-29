@@ -1,5 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
+## Conferência de Pessoas e documentação vigente — 29/11/2026
+
+Rodada 146: o responsável concordou em começar pela conferência do cadastro importado e pediu a auditoria do Claude depois do funcionamento. Novo botão **Conferir cadastros** em Pessoas: contagens por busca/vínculo/escopo, grupos de contato USP, ingresso, cargo/setor e escolhas de e-mail/pasta, além de contas funcionais a confirmar somente para o mestre. Alternativo e pasta ausentes são informações complementares, fora do total de pendências. Filtros não corrigem dados automaticamente; a ficha existente continua responsável pelas escolhas e gravações.
+
+Busca automática e proteção contra resposta antiga preservadas. Ao voltar da ficha, mantém o filtro e atualiza as contagens. Leitores podem consultar dentro de seu escopo, sem salvar ou confirmar contas. Reutiliza PES.PESSOAS.LISTAR e suas guardas; sem operação, migration ou concessão nova. README e guias de Pessoas/Conta/TRT foram alinhados à importação concluída; estados antigos ficam identificados como históricos.
+
+Esta revisão herda o login/e-mail alternativo da 144 e as seções do aluno da 145, ainda sem publicação. O responsável fará um único `-AtualizarPortais` e uma conferência no PC autenticado; não repetir a importação nem trocar o alvo. Nenhuma operação remota pelo executor. “Meus pedidos” e o resumo de atendimento são próximos blocos, ainda não implementados. Ver [contrato](../docs/pessoas/CONFERENCIA.md) e [rodada 146](rodadas/2026-11-29-146-conferencia-cadastro-pessoas.md).
+
+
 ## Portal do aluno por seções — pacote combinado (29/11/2026)
 
 Rodada 145: o responsável está no ROG Ally e informou que não publicou a rodada 144. Autorizou antecipar o segundo pedido e realizar depois um único deploy/conferência do login e da reformulação. Esta instrução substitui a espera pela aprovação visual descrita abaixo; nenhuma publicação remota ocorreu.
