@@ -1,3 +1,4 @@
+import {etiquetaVinculo} from '../ui/vinculo.js';
 import { grade2027 } from "./grade-2027-1-snapshot.js";
 import { esc } from "../ui/escape.js";
 import { renderToggleGroup } from "../ui/toggle-group.js";
@@ -161,7 +162,7 @@ export function renderGradeModal(modal){
  const snapshot=real(d);
  const status=snapshot?"Prévia da planilha · Não oficial":"Cenário fictício";
  const dados=[["Código",d.codigo,"code"],["Semestre ideal",d.semestre+"º","semester"],["Créditos-aula",d.creditos,"credits"],["Departamento / unidade",d.aba,"dept"],["Docente(s)",d.docentes||"Não informado na planilha","teachers"],["Sala",d.sala||"Não informada na planilha","room"]];
- const campos=dados.map(([titulo,valor,key])=>'<div class="gp-ficha-item gp-ficha-'+key+'"><dt>'+esc(titulo)+'</dt><dd>'+esc(valor)+'</dd></div>').join("");
+ const campos=dados.map(([titulo,valor,key])=>'<div class="gp-ficha-item gp-ficha-'+key+'"><dt>'+(key==='teachers'?etiquetaVinculo('DOCENTE'):esc(titulo))+'</dt><dd>'+esc(valor)+'</dd></div>').join("");
  return '<div class="modal-backdrop gp-modal-backdrop" data-dismiss="modal"><section class="modal-dialog gp-detalhe-modal gp-'+tipoCss(d.tipo)+'" role="dialog" aria-modal="true" aria-labelledby="grade-modal-title">'+
  '<header class="gp-modal-header"><div><small>GRADIP · FICHA ACADÊMICA · '+esc(modal.gradeRef)+'</small><h2 id="grade-modal-title">'+esc(d.nome)+'</h2><p class="gp-modal-subtitle">'+esc(d.codigo)+' · '+esc(d.aba)+'</p></div><button type="button" class="icon-btn gp-modal-close" data-action="close-modal" aria-label="Fechar ficha">×</button></header>'+
  '<div class="modal-body gp-modal-body"><div class="gp-detalhe-hero"><div class="gp-hero-selos"><span class="gp-detalhe-badge"><span class="gp-detalhe-ponto" aria-hidden="true"></span>'+esc(d.tipo)+'</span><span class="gp-fonte-selo">'+esc(status)+'</span></div><div class="gp-horario-main"><span>Horário da aula</span><strong>'+esc(horas(d))+'</strong><small>'+esc(d.dia)+'-feira</small></div></div>'+

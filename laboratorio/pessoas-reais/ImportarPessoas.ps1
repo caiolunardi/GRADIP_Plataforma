@@ -1,11 +1,12 @@
 [CmdletBinding()]
-param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal)
+param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais)
 $ErrorActionPreference = 'Stop'
+$modoAtualizacaoGradip = $AtualizarPortal -or $AtualizarPortais
 $raizCodigo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $operacaoGradip = Join-Path $env:LOCALAPPDATA 'GRADIP\Pessoas-reais'
 $dadosGradip = Join-Path $operacaoGradip 'dados-20261129'
 $ferramentasGradip = Join-Path $operacaoGradip 'ferramentas'
-if (-not $AtualizarPortal) {
+if (-not $modoAtualizacaoGradip) {
 if (-not $Arquivo) {
   $downloadsGradip = Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads'
   $candidatoGradip = Get-ChildItem -LiteralPath $downloadsGradip -Filter 'GRADIP-importacao-pessoas-reais*.zip' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
@@ -31,7 +32,7 @@ if ([version]($versaoNodeGradip.Substring(1)) -lt [version]'22.0.0') {
   throw 'Este roteiro precisa de Node 22 ou superior.'
 }
 New-Item -ItemType Directory -Force -Path $operacaoGradip,$dadosGradip,$ferramentasGradip | Out-Null
-if (-not $AtualizarPortal) {
+if (-not $modoAtualizacaoGradip) {
 Expand-Archive -LiteralPath $Arquivo -DestinationPath $dadosGradip -Force
 $manifestoGradip = Get-Content -LiteralPath (Join-Path $dadosGradip 'manifesto-privado.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $hashGradip = (Get-FileHash -LiteralPath (Join-Path $dadosGradip 'pessoas-reais-privado.json') -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -45,7 +46,8 @@ if (-not (Test-Path -LiteralPath $cliGradip) -or -not (Test-Path -LiteralPath $v
   if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar as ferramentas.' }
 }
 $argumentosGradip = @('--no-warnings',(Join-Path $PSScriptRoot 'operacao.mjs'),'--dados',$dadosGradip,'--ferramentas',$ferramentasGradip)
-if ($AtualizarPortal) { $argumentosGradip += '--atualizar-portal' }
+if ($AtualizarPortais) { $argumentosGradip += '--atualizar-portais' }
+elseif ($AtualizarPortal) { $argumentosGradip += '--atualizar-portal' }
 if (-not $Plano) { $argumentosGradip += '--executar' }
 & node @argumentosGradip
 if ($LASTEXITCODE -ne 0) { throw 'Operacao interrompida. Preserve o preparo e envie somente o JSON final.' }

@@ -70,3 +70,9 @@ A leitura passou a usar `node --version`; a comparação é feita no próprio Po
 Após a conversão concluída, executar o bootstrap da revisão desejada com `ImportarPessoas.ps1 -AtualizarPortal`. O script utiliza os dados já extraídos e os preparos privados existentes, sem pedir o ZIP. O operador exige o marcador real e o lote concluído.
 
 Este modo publica somente EQUIPE; não aplica migrations nem executa a carga ou SQL de escrita. Mantém os dados e as permissões atuais, preserva a versão anterior no histórico privado e salva `RESUMO_ATUALIZACAO_SANITIZADO.json`, sem sobrescrever o resumo da importação. Uma conversão incompleta é recusada antes da publicação. O portal do aluno continua na versão já publicada.
+
+## Atualizar as etiquetas nos dois portais (rodada 143)
+
+`ImportarPessoas.ps1 -AtualizarPortais` (Node: `--atualizar-portais`) publica Aluno e Equipe usando a base real já convertida. Reutiliza o preparo privado, o lote extraído e o backup conferido; não pede o ZIP nem aplica migrations ou a carga. As consultas remotas são de leitura. O operador registra as versões anteriores no histórico privado e preserva o resumo original da importação. A versão publicada deve coincidir com o estado privado registrado; uma alteração externa interrompe a operação.
+
+`-AtualizarPortal` continua disponível para publicar somente Equipe. O resumo da atualização conjunta contém `atualizacao_portal: OK`, `portais_publicados: 2`, `importacao_repetida: false` e `migrations_aplicadas: 0`.

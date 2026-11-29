@@ -4,6 +4,7 @@ import { icon } from "../ui/icons.js";
 import { renderGradePreview, renderGradeModal } from "../modules/grade-preview.js";
 import { renderGradeFlowPreview } from "../modules/grade-workflow-preview.js";
 import { esc } from "../ui/escape.js";
+import {codigoVinculo,etiquetaVinculo} from '../ui/vinculo.js';
 import { renderTabs } from "../ui/tabs.js";
 import { renderDemoField } from "../ui/fields.js";
 import { renderTable } from "../ui/table.js";
@@ -20,6 +21,7 @@ const button=(label,action="demo",type="secondary",extra="")=>'<button type="but
 const note=(text,kind="info")=>'<div class="notice notice-'+kind+'">'+text+'</div>';
 const panel=(title,subtitle,body,actions="")=>'<section class="panel"><header class="panel-head"><div><h2>'+title+'</h2>'+(subtitle?'<p>'+subtitle+'</p>':"")+'</div>'+actions+'</header>'+body+'</section>';
 const tag=(status)=>{
+ if(codigoVinculo(status))return etiquetaVinculo(status);
  const s=String(status).toLocaleLowerCase("pt-BR");
  const t=s.includes("conclu")||s==="ativo"||s==="ativa"?"ok":s.includes("pendente")||s.includes("aguard")||s.includes("inativo")?"warning":"info";
  return '<span class="state state-'+t+'">'+esc(status)+'</span>';
@@ -219,7 +221,7 @@ export function renderModal(modal){
  if(modal.kind==="person") {
   const p=pessoasDemo.find(x=>x.id===modal.id);
    if(!p)return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Pessoa não encontrada"><header><h2>Pessoa não encontrada nesta prévia</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Fechar">×</button></header><div class="modal-body"><p>O registro demonstrativo solicitado não está disponível.</p></div></section></div>';
-  return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Ficha de pessoa"><header><div><small>FICHA DEMONSTRATIVA</small><h2>'+esc(p.nome)+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body"><dl class="detail-list"><div><dt>Número USP fictício</dt><dd>'+esc(p.usp)+'</dd></div><div><dt>E-mail fictício</dt><dd>'+esc(p.email)+'</dd></div><div><dt>Vínculo</dt><dd>'+esc(p.vinculo)+'</dd></div><div><dt>Situação</dt><dd>'+esc(p.situacao)+'</dd></div></dl></div><footer>'+button("Fechar","close-modal","secondary")+'</footer></section></div>';
+  return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Ficha de pessoa"><header><div><small>FICHA DEMONSTRATIVA</small><h2>'+esc(p.nome)+'</h2></div><button class="icon-btn" type="button" data-action="close-modal" aria-label="Fechar">'+icon("x",20)+'</button></header><div class="modal-body"><dl class="detail-list"><div><dt>Número USP fictício</dt><dd>'+esc(p.usp)+'</dd></div><div><dt>E-mail fictício</dt><dd>'+esc(p.email)+'</dd></div><div><dt>Vínculo</dt><dd>'+etiquetaVinculo(p.vinculo)+'</dd></div><div><dt>Situação</dt><dd>'+esc(p.situacao)+'</dd></div></dl></div><footer>'+button("Fechar","close-modal","secondary")+'</footer></section></div>';
  }
  const help=modal.kind==="help";
  const textoAjuda=trtAtivo()?'Este ambiente beta tem serviços conectados ao banco de teste, com login Google e permissões. Os demais módulos continuam como prévias.':modal.audience==="aluno"?"Esta é uma prévia do Portal do Aluno. Aqui você encontra os formulários acadêmicos, mas nenhum pedido é enviado.":modal.audience==="servidor"?"Esta é uma prévia do Portal dos Servidores, sem acesso a dados acadêmicos reais.": "Este laboratório permite experimentar os dois portais do Serviço de Graduação.";

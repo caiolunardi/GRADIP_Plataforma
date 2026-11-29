@@ -1,8 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
+## Etiquetas de vínculo compartilhadas (29/11/2026)
+
+Rodada 143: Aluno azul, Servidor amarelo/âmbar e Docente verde, usando os tokens originais do tema GAS. Componente único para Pessoas, ficha, conta/Minha identificação, prévias e campos de identificação de TRT/Grade. Vínculos simultâneos permanecem visíveis; a cor não deriva do portal nem concede acesso. Temas claro e escuro e 320/1280 px conferidos no Chromium, com contraste/acessibilidade sem violações nos recortes testados. Frontend 103/103, operador 6/6, jornada real local aprovada e quatro builds reais concluídos.
+
+Publicação preparada para os dois portais com `ImportarPessoas.ps1 -AtualizarPortais`: sem nova importação, aplicação de migrations ou SQL de escrita. Reutiliza a custódia privada e verifica as versões publicadas. Ainda depende de execução no PC autenticado. O responsável já confirmou a busca da rodada 142 funcionando; esse relato não é uma nova conferência remota independente. Ver [rodada 143](rodadas/2026-11-29-143-etiquetas-vinculos.md) e [padrão visual](../docs/portal/ETIQUETAS_VINCULOS.md).
+
 ## Busca automática em Pessoas (29/11/2026)
 
-Rodada 142: busca após 300 ms de pausa na digitação, vínculo aplicado imediatamente e retorno à primeira página ao mudar filtros. Atualização só dos resultados, com foco/cursor preservados e recusa de respostas antigas. Preparada publicação somente no portal EQUIPE com `ImportarPessoas.ps1 -AtualizarPortal`, sem nova importação ou migrations. Frontend 99/99, operador 5/5 e jornada Chromium/D1 local aprovados. Publicação desta melhoria pendente no PC autenticado; a conversão real da rodada 141 permanece concluída. Ver [rodada 142](rodadas/2026-11-29-142-busca-digitacao-pessoas.md).
+Rodada 142: busca após 300 ms de pausa na digitação, vínculo aplicado imediatamente e retorno à primeira página ao mudar filtros. Atualização só dos resultados, com foco/cursor preservados e recusa de respostas antigas. Preparada publicação somente no portal EQUIPE com `ImportarPessoas.ps1 -AtualizarPortal`, sem nova importação ou migrations. Frontend 99/99, operador 5/5 e jornada Chromium/D1 local aprovados. O responsável confirmou no chat que a busca está funcionando e responsiva; não foi fornecido um novo JSON do operador. A conversão real da rodada 141 permanece concluída. Ver [rodada 142](rodadas/2026-11-29-142-busca-digitacao-pessoas.md).
 
 ## Pessoas reais e acessos por pessoa/setor (29/11/2026)
 

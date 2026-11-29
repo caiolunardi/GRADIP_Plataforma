@@ -1,0 +1,11 @@
+# Rodada 143 — Etiquetas de vínculo consistentes
+
+O responsável aprovou a busca automática e pediu reproduzir as etiquetas dos aplicativos GAS: Aluno azul, Servidor amarelo e Docente verde. A implementação utiliza os tokens existentes, com os pares de texto/fundo/borda próprios dos temas claro e escuro.
+
+O componente `src/ui/vinculo.js` é reutilizado nas listas e fichas de Pessoas, menu da conta e Minha identificação, vínculos das prévias e identificação de aluno/docente em TRT e Grade. Rótulos legados Aluna/Servidora conservam seu texto e recebem a mesma cor correspondente. Tipos desconhecidos recebem apresentação neutra e texto escapado. Uma pessoa com vínculos simultâneos conserva todas as etiquetas; o portal ou o perfil de permissão não inventa um vínculo. O ensaio do mestre usa “Solicitante”, pois ele não é aluno cadastrado. Títulos de páginas, nomes de pessoas, opções nativas de filtro e etapas internas de fluxos permanecem texto descritivo.
+
+Frontend N2-C2; sem mudança de API, esquema ou autorização. Para publicar o componente compartilhado, o operador ganhou o modo explícito `-AtualizarPortais`/`--atualizar-portais`, mantendo `-AtualizarPortal` da rodada anterior. Ambas as atualizações exigem carga concluída e preservam cadastros, permissões e custódia privada. A atualização conjunta executa somente consultas D1 de leitura e publica os dois Workers. Nenhuma nova importação ou migration é executada.
+
+Validação local: frontend 103/103 e operador 6/6; teste integral da atualização conjunta com CLI/transporte fictícios demonstra dois deploys e nenhum SQL de escrita, carga, exportação ou aplicação de migration. Jornada Chromium/workerd/D1 aprovada com dados fictícios e rede externa bloqueada: três cores na lista, ficha e vínculo real do mestre na conta; busca incremental, edição, matriz de acessos e TRT em regressão. Oito recortes de acessibilidade (lista/matriz × 320/1280 px × claro/escuro) sem violações detectadas. Quatro builds reais aprovados, incluindo as reservas públicas dos dois portais.
+
+Nenhuma operação remota pelo GPT e nenhuma nova prova P3/B5. A publicação depende do comando fixado no PC autenticado. Branch própria empilhada sobre o PR #43, sem merge. O relato de busca funcionando confirma a rodada 142 na observação do responsável, sem substituir uma conferência remota independente.

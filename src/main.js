@@ -18,6 +18,7 @@ import "./design/a11y-p4.css";
 import './design/trancamento-total.css';
 import './design/pessoas.css';
 import './design/account.css';
+import './design/vinculos.css';
 import {criarControleConta} from './ui/account.js';
 import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
 import { trtAtivo, criarControleTrt } from './modules/trancamento-total.js';

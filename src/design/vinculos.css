@@ -1,0 +1,17 @@
+/* Mesmas cores semânticas do tema compartilhado com os aplicativos GAS. */
+.vinculo-tag[data-vinculo-tipo]{
+ display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;
+ padding:2px 8px;border:1px solid var(--vinculo-borda,var(--gradip-border));
+ border-radius:999px;background:var(--vinculo-fundo,var(--gradip-surface-2));
+ color:var(--vinculo-texto,var(--gradip-text));font-size:12px;font-weight:600;line-height:1.4;
+}
+.vinculo-tag[data-vinculo-tipo="ALUNO"]{
+ --vinculo-texto:var(--gradip-link);--vinculo-fundo:var(--gradip-info-bg);--vinculo-borda:var(--gradip-info-border);
+}
+.vinculo-tag[data-vinculo-tipo="SERVIDOR"]{
+ --vinculo-texto:var(--gradip-warning);--vinculo-fundo:var(--gradip-warning-bg);--vinculo-borda:var(--gradip-warning-border);
+}
+.vinculo-tag[data-vinculo-tipo="DOCENTE"]{
+ --vinculo-texto:var(--gradip-success);--vinculo-fundo:var(--gradip-success-bg);--vinculo-borda:var(--gradip-success-border);
+}
+.account-vinculo{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-top:3px}

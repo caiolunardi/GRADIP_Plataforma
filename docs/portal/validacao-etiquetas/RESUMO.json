@@ -1,0 +1,36 @@
+{
+  "rodada": 143,
+  "natureza": "AUTOCHECAGEM_LOCAL_DADOS_FICTICIOS",
+  "frontend": {
+    "aprovados": 103,
+    "total": 103
+  },
+  "operador": {
+    "aprovados": 6,
+    "total": 6,
+    "publicacao_conjunta": "CLI_E_TRANSPORTE_SIMULADOS",
+    "sql_de_escrita": 0,
+    "migrations_aplicadas": 0,
+    "carga_repetida": false
+  },
+  "chromium_d1_local": "PASS",
+  "cores": [
+    "ALUNO_AZUL",
+    "SERVIDOR_AMARELO",
+    "DOCENTE_VERDE"
+  ],
+  "temas": [
+    "light",
+    "dark"
+  ],
+  "larguras": [
+    320,
+    1280
+  ],
+  "recortes_axe": 8,
+  "violacoes_axe": 0,
+  "builds_reais": 4,
+  "google_real": false,
+  "operacoes_remotas": 0,
+  "publicacao": "PENDENTE_NO_PC_AUTENTICADO"
+}

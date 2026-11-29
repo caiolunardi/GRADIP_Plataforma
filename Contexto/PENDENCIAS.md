@@ -1,5 +1,12 @@
 # Pendências — GRADIP Plataforma
 
+## Etiquetas de vínculo — rodada 143
+
+- [x] Centralizar Aluno azul, Servidor amarelo e Docente verde nos temas claro/escuro.
+- [x] Reutilizar a etiqueta nas identificações de pessoas e nos dois portais; preservar vínculos simultâneos.
+- [x] Conferir busca/cadastro, conta, cores, contraste e acesso no Chromium/D1 local.
+- [ ] Publicar a revisão fixada com `-AtualizarPortais` no PC autenticado e confirmar o JSON final. A carga real está concluída; não repetir a importação.
+
 ## Extensão Chrome de apoio aos servidores — roadmap futuro (28/11/2026)
 
 Visão solicitada pelo responsável: uma ponte entre o Júpiter aberto pelo servidor e o portal GRADIP. [Roadmap e escopo](../docs/portal/ROADMAP.md#extensão-chrome--ponte-júpiter--gradip).
