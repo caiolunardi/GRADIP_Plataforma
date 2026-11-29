@@ -1,5 +1,7 @@
 # Pessoas reais e acessos do portal
 
+**Estado em 29/11/2026:** o responsável executou a revisão `8d4623c` e enviou o JSON final OK da conversão do D1 e da publicação dos dois portais. Foram conferidas 624 pessoas, 625 vínculos, 7 setores, 5 caixas e 168 referências de pastas, com mestre preservado e FK zero. Ver [registro sanitizado da operação](../../docs/pessoas/real/OPERACAO_INFORMADA_20261129.json). O roteiro abaixo fica como procedimento de manutenção/retomada; não é necessário repetir uma carga concluída.
+
 Conversão autorizada pelo responsável em 29/11/2026: o D1 atual do piloto passa a ser a base efetiva de Pessoas. Seus dados reais substituem o cadastro acadêmico fictício do administrador. As três planilhas ficam fora do Git.
 
 O alvo continua com o nome técnico `gradip-demo-congregacao-20261130` e com seu UUID original, conferido contra o preparo privado. Os dois URLs existentes continuam os mesmos. A homologação P3/B5 não é consultada nem alterada.

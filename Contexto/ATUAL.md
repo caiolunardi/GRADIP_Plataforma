@@ -2,9 +2,11 @@
 
 ## Pessoas reais e acessos por pessoa/setor (29/11/2026)
 
-Rodada 141, autorizada pelo responsável: o banco atual será a base efetiva de Pessoas. Preparados importador de 624 pessoas (625 vínculos), cadastro dos 7 setores/5 caixas institucionais e matriz de acesso por seção/menu, por pessoa ou setor. Regra individual substitui a herdada; ausência nega; conta compartilhada consulta; mestre protegido. Conflitos de pasta/e-mail são preservados para escolha na ficha.
+**Conversão e publicação concluídas no PC do responsável.** O operador da revisão `8d4623c` retornou OK em 29/11/2026: 624 pessoas, 625 vínculos, 7 setores, 5 caixas institucionais e 168 referências de pastas; 17 migrations, zero violações de FK, mestre preservado e dois portais publicados. Backup mantido privadamente; nenhum e-mail enviado ou operação no Drive. Este registro usa o JSON final fornecido pelo responsável, sem nova conferência remota independente. Ver [resultado da operação](../docs/pessoas/real/OPERACAO_INFORMADA_20261129.json).
 
-A identidade Google do administrador permanece, com número USP e vínculo reais. A apresentação de TRT fica em ensaio exclusivo dessa conta, sem e-mail nem ato acadêmico. Migration 0049 nova; as 16 anteriores permanecem. Carga completa conferida em D1 local, sem FK. Nenhuma importação ou publicação remota foi feita deste ambiente: o bootstrap no PC autenticado fará backup, conversão e publicação nos dois URLs existentes. Ver [rodada 141](rodadas/2026-11-29-141-pessoas-reais-acessos.md) e [operação](../laboratorio/pessoas-reais/README.md). Branch própria, sem merge; P3/B5 preservados.
+O D1 atual já é a base real de Pessoas: não recriar personas nem reaplicar a carga fictícia antiga. Regra individual substitui a herdada do setor; ausência nega; conta compartilhada consulta; mestre tem acesso integral protegido. Os demais usuários começam sem permissão e dependem da liberação administrativa. Conflitos de pasta/e-mail ficam para escolha na ficha.
+
+A apresentação de TRT continua como ensaio exclusivo do mestre, com identificação real, sem vínculo ALUNO inventado, e-mail ou ato acadêmico. Os demais fluxos continuam prévias/preparação. As 16 migrations anteriores foram preservadas e a 0049 expandiu o esquema. Ver [rodada 141](rodadas/2026-11-29-141-pessoas-reais-acessos.md) e [operação](../laboratorio/pessoas-reais/README.md). PR #42 aberto, sem merge; P3/B5 preservados.
 
 ## Sidebar e conta nos dois portais (28/11/2026)
 

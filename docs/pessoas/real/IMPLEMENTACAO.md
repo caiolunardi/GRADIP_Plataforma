@@ -12,6 +12,6 @@ A API usa os mesmos verificadores Google, cookies, origem/cabeçalho e auditoria
 
 A apresentação continua viável com o cadastro real do administrador: o formulário aceita exclusivamente o mestre e identifica o registro como ensaio. Não presume ano de ingresso, não cria vínculo ALUNO e não gera mensagem/tarefa de e-mail. Os campos acadêmicos reais dos demais alunos não são usados para uma apresentação pública.
 
-O operador exige backup, marcador e plano privado, com retomada do mesmo hash. O fim do prazo do piloto antigo não desativa Pessoas no modo real. A carga concluída não volta a sobrescrever cadastros em uma segunda execução. A publicação ainda depende de executar o bootstrap no PC com autenticação Cloudflare; os ensaios deste pacote são locais.
+O operador exige backup, marcador e plano privado, com retomada do mesmo hash. O fim do prazo do piloto antigo não desativa Pessoas no modo real. A carga concluída não volta a sobrescrever cadastros em uma segunda execução. O responsável executou a revisão `8d4623c` no Windows autenticado e informou o fecho OK da importação e da publicação dos dois portais. A evidência operacional sanitizada está em [resultado informado](OPERACAO_INFORMADA_20261129.json). Os testes de desenvolvimento continuam classificados como locais; esse relato não constitui revisão independente.
 
 Ver [operação](../../../laboratorio/pessoas-reais/README.md) e [autochecagens](validacao/RESUMO.json). Não foi produzido parecer independente nem prova remota nova por estas verificações.
