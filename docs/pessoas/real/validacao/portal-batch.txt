@@ -1,0 +1,15 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ Portal real: regra ausente nega, setor é herdado e negativa pessoal prevalece (8184.982223ms)
+✔ Portal real: somente consulta não escreve; seção oculta limita menus; mestre não perde acesso (741.740687ms)
+✔ Portal real: alteração de regras após preparar impede escrita no batch, com autoria e versão (780.783684ms)
+✔ Portal real: não mestre não configura, aluno não recebe perfil e regra desconhecida é rejeitada (499.599565ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11274.973836

@@ -16,6 +16,8 @@ import { MARCA, INSTANTE, ATOR } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas, primeira, lote } from '../d1.mjs';
 import { ehUuid } from '../uuid.mjs';
+import {SECOES_PORTAL,MENUS_PORTAL,validarRegrasPortal} from '../../../shared/portal-acessos.mjs';
+import {menusDaContaSql} from '../portal-politica.mjs';
 import {EQUIPE_SQL,MESTRE_ATOR,colaborador,mestre,portalEquipe,emailUsp} from '../pessoas-regras.mjs';
 
 export const MODULO = 'ace';
@@ -59,7 +61,7 @@ export const operacoes = [
     // (mandato 12): a guarda exige a admissão; a conta nova nasce com o
     // vínculo dela (MANUAL) e a admissão recebe a conta no mesmo batch, o que
     // fixa o sujeito: outra conta não a usa mais.
-    montar: ({ dados, identidade }) => ({
+    montar: ({ dados, identidade,env }) => ({
       params: { sujeito: identidade.sujeito, email: identidade.email, dominio: identidade.dominio ?? null, rota: identidade.rota, portal: dados.portal, token_hash: dados.token_hash, minutos: dados.minutos, conta_nova: dados.conta, nova: identidade.conta ? 0 : 1 },
       ator: CONTA_DO_SUJEITO,
       sessao: '(SELECT id FROM ace_sessoes WHERE id = $entidade)',
@@ -68,8 +70,8 @@ export const operacoes = [
         `INSERT INTO ace_identidades (id, provedor, sujeito, email_login, dominio_hospedado, pessoa_id, unidade_id, vinculacao, primeiro_acesso_em, ultimo_acesso_em)
       SELECT $conta_nova, 'GOOGLE', $sujeito, $email, $dominio,
         CASE WHEN $rota = 'GMAIL' THEN ${DA_ADMISSAO('pessoa_id')} ELSE ${PESSOA_DO_EMAIL} END,
-        CASE WHEN $rota = 'GMAIL' THEN ${DA_ADMISSAO('unidade_id')} END,
-        CASE WHEN $rota = 'GMAIL' THEN 'MANUAL' WHEN ${PESSOA_DO_EMAIL} IS NULL THEN 'PENDENTE' ELSE 'AUTOMATICA' END, ${INSTANTE}, ${INSTANTE}
+        CASE WHEN $rota = 'GMAIL' THEN ${DA_ADMISSAO('unidade_id')} ${env.PORTAL_REAL==='1'?"WHEN "+PESSOA_DO_EMAIL+" IS NULL THEN (SELECT unidade_id FROM ins_contatos_setor WHERE email=$email)":''} END,
+        CASE WHEN $rota = 'GMAIL' THEN 'MANUAL' ${env.PORTAL_REAL==='1'?"WHEN EXISTS(SELECT 1 FROM ins_contatos_setor WHERE email=$email) THEN 'AUTOMATICA'":''} WHEN ${PESSOA_DO_EMAIL} IS NULL THEN 'PENDENTE' ELSE 'AUTOMATICA' END, ${INSTANTE}, ${INSTANTE}
       WHERE ${MARCA} AND NOT EXISTS (SELECT 1 FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito)`,
         `UPDATE ace_admissoes SET identidade_id = ${CONTA_DO_SUJEITO}, consumida_em = ${INSTANTE}, versao = versao + 1
       WHERE $rota = 'GMAIL' AND id = ${ADMISSAO_LIVRE}
@@ -364,12 +366,44 @@ export function acessosAposRetirarVinculo(){return [
 
 // Metadados da própria conta para o cabeçalho. O alvo vem exclusivamente
 // da sessão resolvida pelo Worker; não aceita pessoa/identidade do cliente.
-export async function contaDaPropriaSessao(db,sessao,conta,portal,agora){
+export async function contaDaPropriaSessao(db,sessao,conta,portal,agora,real=false){
  const r=await primeira(db,`SELECT json_object('referencia',i.id,'nome',coalesce(p.nome,u.nome,i.email_login),'email',i.email_login,'numero_usp',p.numero_usp,'portal',s.portal,
-  'confirmada',i.vinculacao='MANUAL','mestre',EXISTS(SELECT 1 FROM ace_mestres WHERE identidade_id=i.id AND pessoa_id=i.pessoa_id),
+  'portal_acl',${real?1:0},'menus',${real?menusDaContaSql():"json('{}')"},'ensaio',${real&&portal==='ALUNO'?1:0},'confirmada',i.vinculacao='MANUAL','mestre',EXISTS(SELECT 1 FROM ace_mestres WHERE identidade_id=i.id AND pessoa_id=i.pessoa_id),
   'vinculos',(SELECT json_group_array(json_object('tipo',v.tipo_codigo,'cargo',v.cargo,'setor',un.sigla,'setor_nome',un.nome)) FROM pes_vinculos AS v LEFT JOIN ins_unidades AS un ON un.id=v.unidade_id WHERE v.pessoa_id=i.pessoa_id AND v.encerrado_em IS NULL AND (($portal='ALUNO' AND v.tipo_codigo='ALUNO') OR ($portal='EQUIPE' AND v.tipo_codigo IN ('SERVIDOR','DOCENTE')))),
   'acessos',(SELECT json_group_array(json_object('modulo',a.modulo_codigo,'nome',m.nome,'perfil',pf.nome,'setor',un.sigla)) FROM ace_atribuicoes AS a JOIN ace_perfis AS pf ON pf.modulo_codigo=a.modulo_codigo AND pf.codigo=a.perfil_codigo JOIN sis_modulos AS m ON m.codigo=a.modulo_codigo LEFT JOIN ins_unidades AS un ON un.id=coalesce(a.escopo_unidade_id,a.unidade_id) WHERE $portal='EQUIPE' AND i.vinculacao='MANUAL' AND (a.pessoa_id=i.pessoa_id OR a.unidade_id=i.unidade_id) AND a.revogada_em IS NULL AND pf.ativo=1 AND a.inicio_em<=$agora AND (a.fim_em IS NULL OR $agora<a.fim_em))) AS dados
  FROM ace_sessoes AS s JOIN ace_identidades AS i ON i.id=s.identidade_id LEFT JOIN pes_pessoas AS p ON p.id=i.pessoa_id LEFT JOIN ins_unidades AS u ON u.id=i.unidade_id
  WHERE s.id=$sessao AND i.id=$conta AND s.portal=$portal AND s.encerrada_em IS NULL AND s.expira_em>$agora AND i.bloqueada_em IS NULL AND (p.id IS NULL OR p.incorporada_por_id IS NULL)`,{sessao,conta,portal,agora});
  return r.linha?JSON.parse(r.linha.dados):null;
 }
+
+// Acesso ao portal: somente o mestre configura pessoa ou setor.
+const alvoPortal=d=>({pessoa:d.tipo==='PESSOA'?d.id:null,unidade:d.tipo==='SETOR'?d.id:null});
+const alvoConf='pessoa_id IS $pessoa AND unidade_id IS $unidade';
+const configuracaoPortalSql=()=>`SELECT json_object('tipo',CASE WHEN $pessoa IS NULL THEN 'SETOR' ELSE 'PESSOA' END,'id',$entidade,
+ 'nome',coalesce((SELECT nome FROM pes_pessoas WHERE id=$pessoa),(SELECT nome FROM ins_unidades WHERE id=$unidade)),
+ 'mestre',EXISTS(SELECT 1 FROM ace_mestres WHERE pessoa_id=$pessoa),'colaborador',($unidade IS NOT NULL OR ${colaborador('$pessoa')}),
+ 'versao',coalesce((SELECT versao FROM ace_portal_acessos WHERE ${alvoConf}),0),
+ 'regras',json(coalesce((SELECT regras_json FROM ace_portal_acessos WHERE ${alvoConf}),'{}')),
+ 'herdadas',(SELECT json_group_array(json_object('setor',u.sigla,'regras',json(a.regras_json))) FROM pes_vinculos AS v JOIN ins_unidades AS u ON u.id=v.unidade_id JOIN ace_portal_acessos AS a ON a.unidade_id=v.unidade_id WHERE v.pessoa_id=$pessoa AND v.encerrado_em IS NULL AND v.tipo_codigo IN ('SERVIDOR','DOCENTE')),
+ 'identidades',(SELECT json_group_array(json_object('id',id,'email',email_login,'vinculacao',vinculacao,'bloqueada',bloqueada_em IS NOT NULL,'versao',versao)) FROM ace_identidades WHERE ($pessoa IS NOT NULL AND pessoa_id=$pessoa) OR ($unidade IS NOT NULL AND unidade_id=$unidade)),
+ 'contatos',(SELECT json_group_array(email) FROM ins_contatos_setor WHERE unidade_id=$unidade)) AS dados WHERE ${MARCA}`;
+const validarAlvo=d=>!['PESSOA','SETOR'].includes(d.tipo)?{motivo:'CAMPO_INVALIDO'}:null;
+operacoes.push({codigo:'ACE.PORTAL.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ace_portal_acessos',uuids:['id'],entidadeId:d=>d.id,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
+ validar:validarAlvo,montar:({dados:d})=>({params:alvoPortal(d),escritas:[],leituras:[configuracaoPortalSql()]}),resultado:parse});
+operacoes.push({codigo:'ACE.PORTAL.CONFIGURAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ace_portal_acessos',uuids:['id','config_nova_id'],entidadeId:d=>d.id,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
+ validar(d){if(validarAlvo(d)||Object.keys(d).some(k=>!['id','tipo','config_nova_id','versao','regras'].includes(k))||!ehUuid(d.config_nova_id)||!Number.isInteger(d.versao)||d.versao<0||!validarRegrasPortal(d.regras))return{motivo:'CAMPO_INVALIDO'};return null;},
+ montar:({dados:d})=>{
+  const params={...alvoPortal(d),config_nova:d.config_nova_id,versao:d.versao,regras:JSON.stringify(Object.fromEntries(Object.entries(d.regras).sort()))};
+  const escritas=[
+   `INSERT INTO ace_portal_acessos(id,pessoa_id,unidade_id,regras_json,atualizada_em,atualizada_por_pessoa_id) SELECT $config_nova,$pessoa,$unidade,$regras,${INSTANTE},${ATOR} WHERE $versao=0 AND ${MARCA}`,
+   `UPDATE ace_portal_acessos SET regras_json=$regras,versao=versao+1,atualizada_em=${INSTANTE},atualizada_por_pessoa_id=${ATOR} WHERE ${alvoConf} AND $versao>0 AND ${MARCA}`,
+   alteracao({tabela:'ace_portal_acessos',registro:'(SELECT id FROM ace_portal_acessos WHERE '+alvoConf+')',campo:'regras_json',novo:'$regras'})
+  ];
+  for(const mod of [...new Set(MENUS_PORTAL.map(m=>m.modulo))]){params['acesso_'+mod]=crypto.randomUUID();escritas.push(`INSERT INTO ace_atribuicoes(id,pessoa_id,unidade_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) SELECT $acesso_${mod},$pessoa,$unidade,'${mod}','PORTAL_GERENCIADO',${INSTANTE},${INSTANTE},${ATOR} WHERE EXISTS(SELECT 1 FROM ace_perfis WHERE modulo_codigo='${mod}' AND codigo='PORTAL_GERENCIADO') AND NOT EXISTS(SELECT 1 FROM ace_atribuicoes WHERE ${alvoConf} AND modulo_codigo='${mod}' AND perfil_codigo='PORTAL_GERENCIADO' AND revogada_em IS NULL) AND ${MARCA}`);}
+  escritas.push(`UPDATE ace_sessoes SET encerrada_em=${INSTANTE},motivo_encerramento='REVOGACAO' WHERE portal='EQUIPE' AND encerrada_em IS NULL AND identidade_id IN(SELECT i.id FROM ace_identidades AS i WHERE NOT EXISTS(SELECT 1 FROM ace_mestres WHERE identidade_id=i.id) AND (($pessoa IS NOT NULL AND i.pessoa_id=$pessoa) OR ($unidade IS NOT NULL AND (i.unidade_id=$unidade OR EXISTS(SELECT 1 FROM pes_vinculos AS v WHERE v.pessoa_id=i.pessoa_id AND v.unidade_id=$unidade AND v.encerrado_em IS NULL AND v.tipo_codigo IN ('SERVIDOR','DOCENTE')))))) AND ${MARCA}`);
+  return {params,precondicao:[portalEquipe,
+   ['mestre_preservado','MESTRE_PROTEGIDO',"NOT EXISTS(SELECT 1 FROM ace_mestres WHERE pessoa_id=$pessoa)"],
+   ['alvo','DESTINO_INEXISTENTE',`(($pessoa IS NOT NULL AND ${colaborador('$pessoa')}) OR ($unidade IS NOT NULL AND EXISTS(SELECT 1 FROM ins_unidades WHERE id=$unidade AND encerrada_em IS NULL)))`],
+   ['versao','VERSAO_SUPERADA',`(($versao=0 AND NOT EXISTS(SELECT 1 FROM ace_portal_acessos WHERE ${alvoConf})) OR EXISTS(SELECT 1 FROM ace_portal_acessos WHERE ${alvoConf} AND versao=$versao))`]
+  ],escritas,leituras:[configuracaoPortalSql()]};
+ },resultado:parse});

@@ -1,0 +1,58 @@
+# Pessoas reais e acessos do portal
+
+Conversão autorizada pelo responsável em 29/11/2026: o D1 atual do piloto passa a ser a base efetiva de Pessoas. Seus dados reais substituem o cadastro acadêmico fictício do administrador. As três planilhas ficam fora do Git.
+
+O alvo continua com o nome técnico `gradip-demo-congregacao-20261130` e com seu UUID original, conferido contra o preparo privado. Os dois URLs existentes continuam os mesmos. A homologação P3/B5 não é consultada nem alterada.
+
+## Executar no Windows já autenticado
+
+Baixar o pacote privado `GRADIP-importacao-pessoas-reais.zip`. O bootstrap fixado no chat busca a branch, cria um worktree separado e executa `ImportarPessoas.ps1`. O script procura o ZIP em Downloads; se necessário, abre um seletor de arquivo. Não exige console do navegador, troca de conta ou novos logins Google.
+
+Para esta instância, publicar pelo operador; o deploy genérico da raiz não monta seu wrapper e seu binding de dados.
+
+Os preparos existentes são reutilizados em `%LOCALAPPDATA%\GRADIP\Congregacao-20261130\operacao-google-privada`. O perfil Wrangler é `default`; não usar `login --profile` nem `whoami --profile`. Node 22 ou superior e Git são necessários. Wrangler 4.162.0 e Vite 7.1.0 são instalados em pasta própria.
+
+O operador faz:
+
+1. Validação local do lote e do hash, conferência da conta, UUID e vínculos D1 dos dois Workers.
+2. Cópia privada das versões publicadas e exportação SQL verificada por hash, antes de migrations ou carga.
+3. Oito builds: Aluno/Equipe conectados e suas reservas públicas nos modos real e de regressão são conferidos no desenvolvimento; a operação remota constrói os quatro artefatos do modo real.
+4. Aplicação da migration 0049, preparação do plano privado e fechamento da API pelo marcador de manutenção.
+5. Limpeza dos pedidos fictícios do piloto e importação com IDs estáveis; preservação de todas as pastas/e-mails candidatos.
+6. Conferência dos dados completos, identidade mestre, ausência de direitos aos demais usuários e FK. Só então conclui o lote e ativa o marcador real.
+7. Publicação dos dois Workers e smoke anônimo. O formulário de TRT fica como ensaio exclusivo do mestre, sem e-mails e sem ato acadêmico.
+
+Sem `--executar`, `operacao.mjs` apenas valida o pacote local e imprime o plano, sem chamar Wrangler. `ImportarPessoas.ps1 -Plano` seleciona esse modo.
+
+## Retomada e recuperação
+
+Arquivos SQL remotos são divididos em blocos. Não se presume atomicidade da execução inteira pelo CLI. Se uma etapa da carga falhar, a API permanece fechada; o mesmo lote e o plano privado permitem retomá-la. Um lote diferente ou um backup/plano divergente é recusado. Depois do fecho, repetir o comando não recarrega cadastros nem sobrescreve edições ou permissões feitas posteriormente.
+
+A pasta `%LOCALAPPDATA%\GRADIP\Pessoas-reais\operacao-privada` guarda exportação, versões, plano e logs. Somente `RESUMO_SANITIZADO.json` pode ser enviado para acompanhamento. O operador não restaura banco nem versões automaticamente: uma restauração exige usar o backup conferido no UUID original, com os portais em manutenção. Restaurar somente o Worker antigo deixaria o marcador incompatível e a API fechada.
+
+## Conteúdo e decisões de migração
+
+- 624 pessoas, 625 vínculos: 541 alunos, 81 docentes e 3 servidores; uma pessoa tem mais de um vínculo.
+- 7 setores e 5 caixas institucionais, sem criar pessoas fictícias para esses endereços.
+- 168 IDs de pastas preservados para 164 pessoas. Quatro possuem duas candidatas e ficam sem principal até a escolha pela administração.
+- Uma pessoa com dois e-mails USP fica sem endereço institucional canônico escolhido. Ambos são preservados e apresentados na ficha. Não há login por uma escolha arbitrária.
+- Cargo e departamento ausentes na fonte permanecem vazios; campos podem ser completados na ficha. O número USP foi normalizado exatamente a partir dos valores numéricos das planilhas.
+- A identidade Google do mestre e seu ID pessoal permanecem. Seu número USP passa a ser o real e seu vínculo fica de servidor, conforme a origem; nenhum vínculo de aluno é inventado para a apresentação.
+
+Personas antigas referenciadas pela auditoria imutável são desidentificadas e arquivadas tecnicamente, com seus contatos removidos e identidades bloqueadas. Não aparecem na lista nem no login. A auditoria e seus atores não são apagados ou atribuídos artificialmente ao mestre. Cadastros fora da fonte que não sejam reconhecidamente fictícios interrompem o plano, sem exclusão arbitrária.
+
+## Permissões
+
+Na ficha da pessoa: **Acessos → seções e menus → Salvar permissões**. Na lista: **Gerenciar setores e departamentos → Configurar acessos**.
+
+| Nível | Navegação | Operações conectadas |
+| --- | --- | --- |
+| Sem acesso | Menu oculto | Leitura e escrita recusadas |
+| Consultar | Menu disponível | Leitura permitida; escrita recusada |
+| Consultar e editar | Menu disponível | Leitura e escrita permitidas |
+
+Regras individuais explícitas substituem as herdadas do setor. Sem regra individual, prevalece a maior concessão dos setores ativos da pessoa. A seção limita seus menus, sem concedê-los por si só. Regra ausente de menu nega acesso. O painel inicial continua disponível como entrada/identificação da própria conta, mesmo quando seu item é oculto da sidebar.
+
+Cargo e vínculo não concedem direitos. Só servidor/docente pode receber matriz pessoal; aluno sem vínculo funcional é recusado na equipe. A confirmação administrativa da conta Google continua separada das permissões. Caixas compartilhadas dos setores são limitadas a consulta; alterações devem ser feitas pela conta nominal de uma pessoa. O mestre tem acesso integral protegido.
+
+Concessões do setor abrangem os menus selecionados e são herdadas por seus colaboradores ativos. Perfis legados com escopo explícito continuam limitados por esse escopo. Retirar acesso revoga as sessões afetadas; a guarda é repetida no batch, cobrindo alterações ocorridas entre a preparação e a gravação. Apenas Pessoas e TRT têm operações conectadas neste pacote; os outros fluxos continuam prévias/preparação.

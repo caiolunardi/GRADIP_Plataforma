@@ -65,7 +65,7 @@ try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dir
  if(antes!==Boolean(acesso?.confirmada)&&state.audience==='servidor'&&state.view!=='painel-servidores')queueMicrotask(()=>paintPage());
 }});}catch{console.warn('GRADIP: cadastro de pessoas indisponível.');}
 function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return;
- document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);a.toggleAttribute('data-acesso-oculto',!podeAbrirEquipe(state.equipeAcesso,v));});
+ document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);const c=state.equipeAcesso,liberado=c?.portal_acl&&v==='painel-servidores'?Boolean(c.confirmada&&(c.mestre||c.menus?.[v]>=1)):podeAbrirEquipe(c,v);a.toggleAttribute('data-acesso-oculto',!liberado);});
  document.querySelectorAll('.nav-section').forEach(g=>{const n=g.querySelectorAll('.nav-item:not([data-acesso-oculto])').length;g.toggleAttribute('data-acesso-oculto',n===0);const count=g.querySelector('.nav-section-total');if(count){count.textContent=n;count.setAttribute('aria-label',n+' módulos');}});
 }
 window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;filtrarAcessos();queueMicrotask(()=>paintPage());});

@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {validarPessoa,novaPessoa,renderPessoas,podeAbrirEquipe} from '../../src/modules/pessoas.js';
-test('Pessoas: campos exigidos e vínculos de equipe são validados; número USP conserva zeros',()=>{
+test('Pessoas: dados de identificação são validados; cargo ausente na fonte pode ser completado depois',()=>{
  const d=novaPessoa(()=> 'id-ficticio');assert.ok(validarPessoa(d).length);Object.assign(d,{nome:'Nome de teste',numero_usp:'000987',email_usp:'teste@usp.br'});assert.deepEqual(validarPessoa(d),[]);
- d.vinculos.push({tipo_codigo:'DOCENTE',cargo:'',unidade_id:''});assert.ok(validarPessoa(d).some(x=>x.includes('cargo')));Object.assign(d.vinculos[1],{cargo:'Professor',unidade_id:'setor'});assert.deepEqual(validarPessoa(d),[]);
+ d.vinculos.push({tipo_codigo:'DOCENTE',cargo:'',unidade_id:''});assert.deepEqual(validarPessoa(d),[]);Object.assign(d.vinculos[1],{cargo:'Professor',unidade_id:'setor'});assert.deepEqual(validarPessoa(d),[]);
  const encerrada={...d,versao:1,vinculos:[]};assert.deepEqual(validarPessoa(encerrada),[]);d.email_alternativo=d.email_usp;assert.ok(validarPessoa(d).length);d.email_alternativo='';d.drive_pasta_id='https://drive.google.com/drive/folders/x';assert.ok(validarPessoa(d).length);
 });
 test('Pessoas: nome, contato e texto externo não viram HTML; só mestre vê configuração de acessos',()=>{
@@ -21,3 +21,6 @@ test('Cliente: confirmação repetida de uma recusa não vira sucesso',async()=>
  const {criarClienteTrt}=await import('../../src/modules/trancamento-total.js');const api=criarClienteTrt('https://fixture.invalid',{fetchImpl:async()=>Response.json({resposta:'REPETICAO',registrado:'CONFLITO',motivo:'VERSAO_SUPERADA'})});
  await assert.rejects(()=>api.operacao('PES.FICHA.SALVAR',{}),e=>e.codigo==='VERSAO_SUPERADA');
 });
+
+test('Portal real: matriz prevalece sobre perfil antigo e preserva bloqueio de conta não confirmada',()=>{
+const c={portal_acl:1,confirmada:1,acessos:[{modulo:'pes',perfil:'ADMINISTRADOR'}],menus:{pessoas:0,diplomas:1}};assert.equal(podeAbrirEquipe(c,'pessoas'),false);assert.equal(podeAbrirEquipe(c,'diplomas'),true);assert.equal(podeAbrirEquipe({...c,confirmada:0},'diplomas'),false);});

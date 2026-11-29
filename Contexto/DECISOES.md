@@ -248,3 +248,10 @@ A autorização operacional desta rodada cobre a criação do D1 vazio `gradip-h
 Após a decisão de continuar o desenvolvimento isolado enquanto a homologação P3 segue, o responsável declarou: “certo, bora tornar o formulario de trancamento total utilizavel”. Implementar a jornada sobre o banco já existente, preservando a D-039 e o fluxo de revisão da D-015. Interface N2-C2; sessão, dados restritos e transação N3-C2. Reutilizar os mecanismos de acesso e auditoria aprovados; não iniciar outra campanha geral.
 
 O escopo foi concretizado em código, migration candidata, testes e roteiro de ativação. Não altera a decisão de preservar o runtime do B5 nem concede merge, deploy, envio adicional de e-mail ou operação no D1 compartilhado nesta rodada. Os 25 critérios abertos conservam seus estados. Referência: [rodada 131](rodadas/2026-11-28-131-p4-trancamento-total-piloto.md).
+
+
+## Encaminhamento do responsável — 29/11/2026: base real e permissões por menu
+
+O responsável declarou que o banco beta atual passa a ser a base efetiva, autorizou apagar dados fictícios e importar as planilhas reais de alunos, docentes e servidores. Autorizou também configurar, na ficha de cada pessoa e setor, quais seções/menus podem ser consultados ou alterados. Esta autorização substitui a limitação de dados fictícios do piloto, mantendo o alvo exato e os preparos privados. Não autoriza operar o D1 da campanha P3/B5.
+
+Preservar identidade mestre, fazer backup antes da carga e deixar campos ausentes/conflitos para escolha explícita. Contas importadas começam sem permissões. A apresentação usa somente a identificação do administrador em TRT marcado como ensaio, sem inventar matrícula/ingresso ou enviar mensagem. A publicação seguirá pelo PC autenticado, em comando fixado no código desta rodada. Ver [rodada 141](rodadas/2026-11-29-141-pessoas-reais-acessos.md).

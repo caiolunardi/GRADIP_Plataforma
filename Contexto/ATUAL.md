@@ -1,5 +1,11 @@
 # Estado atual — GRADIP Plataforma
 
+## Pessoas reais e acessos por pessoa/setor (29/11/2026)
+
+Rodada 141, autorizada pelo responsável: o banco atual será a base efetiva de Pessoas. Preparados importador de 624 pessoas (625 vínculos), cadastro dos 7 setores/5 caixas institucionais e matriz de acesso por seção/menu, por pessoa ou setor. Regra individual substitui a herdada; ausência nega; conta compartilhada consulta; mestre protegido. Conflitos de pasta/e-mail são preservados para escolha na ficha.
+
+A identidade Google do administrador permanece, com número USP e vínculo reais. A apresentação de TRT fica em ensaio exclusivo dessa conta, sem e-mail nem ato acadêmico. Migration 0049 nova; as 16 anteriores permanecem. Carga completa conferida em D1 local, sem FK. Nenhuma importação ou publicação remota foi feita deste ambiente: o bootstrap no PC autenticado fará backup, conversão e publicação nos dois URLs existentes. Ver [rodada 141](rodadas/2026-11-29-141-pessoas-reais-acessos.md) e [operação](../laboratorio/pessoas-reais/README.md). Branch própria, sem merge; P3/B5 preservados.
+
 ## Sidebar e conta nos dois portais (28/11/2026)
 
 Ajuste solicitado após o responsável publicar e aprovar o menu: conta movida para a última posição, depois do logotipo USP, em ambos os portais. Ordem do HTML e da apresentação móvel alinhadas; conteúdo e permissões do menu preservados. Atualização no mesmo PR #40.

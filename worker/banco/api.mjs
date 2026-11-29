@@ -107,7 +107,7 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
     const s=await resolverSessao(request,portal);
     if(s.erro)return erro(s.erro[0],s.erro[1],cors(origem));
     if(!s.aberta)return erro(401,'SESSAO_INVALIDA',cors(origem));
-    const conta=await contaDaPropriaSessao(db,s.sessao.sessao,s.sessao.conta,portal,agora());
+    const conta=await contaDaPropriaSessao(db,s.sessao.sessao,s.sessao.conta,portal,agora(),env.PORTAL_REAL==='1');
     return conta?json({resposta:'SUCESSO',conta},200,cors(origem)):erro(401,'SESSAO_INVALIDA',cors(origem));
   }
 
