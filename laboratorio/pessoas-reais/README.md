@@ -81,4 +81,8 @@ Este modo publica somente EQUIPE; não aplica migrations nem executa a carga ou 
 
 A revisão habilita `LOGIN_EMAIL_ALTERNATIVO=1` nos dois Workers da base real. Publicar pelo mesmo `-AtualizarPortais`; não executar uma nova carga para instalar a mudança. O usuário passa a iniciar o Google pelo próprio menu da conta. A nova conta alternativa precisa de contato atual cadastrado e continua sujeita à confirmação e aos menus permitidos. Ver [contrato de login](../../docs/portal/LOGIN_GOOGLE_E_EMAIL_ALTERNATIVO.md).
 
-A reorganização do aluno por seções foi adiada pelo responsável até a conferência visual do botão. Esta publicação preserva a navegação atual.
+A espera pela conferência visual foi revista pelo responsável na rodada 145: login e reorganização do aluno serão publicados e conferidos em um pacote único, conforme a seção seguinte.
+
+## Pacote combinado: login e seções do aluno (rodada 145)
+
+O responsável autorizou reunir os dois pedidos em uma publicação e conferência. A revisão da rodada 145 já contém o novo login/e-mail alternativo da 144 e a organização do aluno por seções. Executar o comando fixado da revisão combinada com `-AtualizarPortais`; os preparos existentes são reutilizados e os cadastros reais são preservados. Ver [organização do aluno](../../docs/portal/ALUNO_POR_SECOES.md).

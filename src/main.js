@@ -20,10 +20,13 @@ import './design/pessoas.css';
 import './design/account.css';
 import './design/vinculos.css';
 import './design/google-login.css';
+import './design/aluno-secoes.css';
 import {criarControleConta} from './ui/account.js';
 import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
 import { trtAtivo, criarControleTrt } from './modules/trancamento-total.js';
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
+import {itemAtivoAluno} from './modules/aluno-secoes.js';
+import {filtrarServicosAluno} from './ui/aluno-secoes.js';
 import { resolveRoute } from "./modules/routes.js";
 import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";
 import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
@@ -115,10 +118,11 @@ function paintPage(){
  if(shell)shell.dataset.pageKind=pageKindFor(state.view,byId);
  const sourceChip=document.querySelector(".chip-test");
  const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','pessoas'].includes(state.view);
- if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':sourceLabel(state);
- const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':'PRÉVIA VISUAL';
- const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
- const footer=document.querySelector('.footer');if(footer)footer.textContent=conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
+ const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
+ if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state);
+ const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL';
+ const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':catalogoAluno?'Portal do aluno<br><small>Serviços em versão beta</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
+ const footer=document.querySelector('.footer');if(footer)footer.textContent=conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?'GRADIP · Serviço de Graduação · Serviços em versão beta · Nenhuma alteração acadêmica':'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
  const heading=document.querySelector(".page-heading");
  if(heading){
   heading.querySelector("h1").textContent=pageTitle();
@@ -126,7 +130,7 @@ function paintPage(){
   heading.querySelector(".eyebrow").textContent="SERVIÇO DE GRADUAÇÃO / "+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL");
  }
  document.querySelectorAll(".nav-item").forEach(a=>{
-  const active=a.getAttribute("href")===rotaModulo(state.view);
+  const active=a.getAttribute("href")===rotaModulo(state.audience==="aluno"?itemAtivoAluno(state.view):state.view);
   a.classList.toggle("active",active);
   if(active)a.setAttribute("aria-current","page");
   else a.removeAttribute("aria-current");
@@ -294,6 +298,7 @@ document.addEventListener("click",event=>{
  paintPage();
 });
 document.addEventListener("input",event=>{
+ if(event.target.matches("[data-aluno-search]")){filtrarServicosAluno(event.target.closest("[data-aluno-portal]"),event.target.value);return;}
  if(event.target.closest?.("#demo-form")){demoDirty.mark();clearDemoFieldError(event.target);}
  if(event.target.closest?.("#wf-docente-form"))clearWorkflowFieldError(event.target);
  if(event.target.matches("[data-audit-filter='busca']")&&state.view==="auditoria"&&state.audience==="servidor"){

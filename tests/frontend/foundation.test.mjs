@@ -29,7 +29,7 @@ test("escape central cobre caracteres críticos de texto e atributos",()=>{
   "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&amp;&#39;");
 });
 
-test("20 rotas demonstrativas produzem marcação sem depender de DOM",()=>{
+test("Rotas do catálogo produzem marcação sem depender de DOM",()=>{
  for(const m of modulos){
   const state=sampleState(m.id);
   assert.equal(typeof renderPage(state),"string",m.id);

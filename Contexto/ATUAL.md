@@ -1,5 +1,15 @@
 # Estado atual — GRADIP Plataforma
 
+## Portal do aluno por seções — pacote combinado (29/11/2026)
+
+Rodada 145: o responsável está no ROG Ally e informou que não publicou a rodada 144. Autorizou antecipar o segundo pedido e realizar depois um único deploy/conferência do login e da reformulação. Esta instrução substitui a espera pela aprovação visual descrita abaixo; nenhuma publicação remota ocorreu.
+
+O aluno passa a navegar por Matrícula e disciplinas, Formação e conclusão, Benefícios e serviços, Intercambistas / Exchange Students e Atendimento online. Os formulários ficam no quadro central, com busca local em todas as seções. Limpar a busca volta à seção escolhida; links antigos continuam válidos e o menu marca a seção do formulário. Grade mantém o atalho direto e Ajuda permanece como estava.
+
+BUSP, intercâmbio e contagem de créditos foram acrescentados como prévias informativas, sem envio ou cálculo. Atendimento online é uma página de apresentação, sem abrir WhatsApp. O trancamento total continua sendo o único formulário conectado, nos limites do ensaio vigente. Cadastro, permissões e backend da rodada 144 são herdados integralmente.
+
+Publicação preparada pelo mesmo `-AtualizarPortais` e pela nova revisão fixada, que reúne os dois pedidos; não executar uma nova importação. Ver [rodada 145](rodadas/2026-11-29-145-portal-aluno-secoes.md) e [organização](../docs/portal/ALUNO_POR_SECOES.md).
+
 ## Login Google no menu e e-mail alternativo (29/11/2026)
 
 Rodada 144: primeiro pedido dos dois PDFs, com a inclusão do e-mail alternativo autorizada explicitamente no chat. O menu da conta contém o botão oficial Google, com popup e retorno para a tela atual. Os pontos de login dos dois portais compartilham botão arredondado, tema claro/escuro e espaçamento. Dispatcher por botão impede misturar o retorno do menu com o do formulário; uma leitura de sessão ausente não remonta o botão durante o login.

@@ -1,3 +1,4 @@
+import {secoesAluno,secaoDoAluno} from './aluno-secoes.js';
 // Dados de demonstração derivados dos rótulos e fluxos visuais do legado GRADIP.
 // NÃO são formulários operacionais. Nenhuma gravação, envio ou consulta real.
 const campo=(label,type="text",extra={})=>({label,type,...extra});
@@ -45,7 +46,7 @@ export const secoesMenu=[
 export const modulos=[
  {id:"inicio",title:"Painel GRADIP",short:"Início",icon:"layout-dashboard",type:"home",subtitle:"Uma única plataforma, com navegação e identidade visual compartilhadas.",source:"Painel dos Servidores / Painel de Solicitações"},
  {id:"painel-solicitacoes",title:"Painel de Solicitações",short:"Solicitações",icon:"clipboard-list",type:"requests",subtitle:"Porta de entrada para os formulários acadêmicos.",source:"sistemas/painel-solicitacoes/src/Painel.html"},
- {id:"abertura-form",title:"Pedido de Abertura de Habilitação",short:"Abertura de Habilitação",icon:"book-open",type:"form",subtitle:"Prévia do formulário do estudante.",source:"sistemas/abertura-habilitacoes/formulario/src/HabilitacaoFormApp.html",sections:[
+ {id:"abertura-form",title:"Pedido de Abertura de Habilitação",short:"Abertura de Habilitação",icon:"book-open",type:"form",subtitle:"Abertura de Bacharelado e/ou Licenciatura em Psicologia.",source:"sistemas/abertura-habilitacoes/formulario/src/HabilitacaoFormApp.html",sections:[
   {title:"1. Sobre a solicitação",text:"Apresentação do procedimento e das condições para o pedido."},
   {title:"2. Declaração de Ciência",fields:[ciencia("Declaro estar ciente das orientações do pedido *")]},
   {title:"3. Identificação",fields:identificacao},
@@ -77,12 +78,16 @@ export const modulos=[
   {title:"3. Justificativa",fields:[texto("Justificativa (opcional)")]},
   {title:"4. Confirmação",fields:[ciencia("Confirmo que li as informações sobre o pedido."),ciencia("Sei que já tenho um pedido pendente e quero enviar um novo mesmo assim.")]}
  ]},
- {id:"colacao-form",title:"Pedido de Colação de Grau",short:"Pedido de Colação",icon:"graduation-cap",type:"form",subtitle:"Prévia da solicitação do formando.",source:"sistemas/pedido-colacao-grau/src/ColacaoApp.html",sections:[
+ {id:"colacao-form",title:"Pedido de Colação de Grau",short:"Pedido de Colação",icon:"graduation-cap",type:"form",subtitle:"Pedido de colação de grau para quem concluiu o curso.",source:"sistemas/pedido-colacao-grau/src/ColacaoApp.html",sections:[
   {title:"Dados do Aluno",fields:identificacao},
   {title:"Documentos",fields:[campo("Nº RG/CIN *"),arquivo("CIN / RG *"),arquivo("Certidão de Nascimento *")]},
   {title:"Curso Concluído",fields:[select("Habilitação concluída",["Formação de Psicólogo(a)","Bacharelado em Psicologia","Licenciatura em Psicologia"])]},
   {title:"Dados Complementares",fields:[campo("Telefone celular *","tel"),select("No próximo semestre você permanecerá matriculado no IPUSP?",["Sim","Não"])]}
  ]},
+ ...secoesAluno.filter(s=>s.view!=='painel-solicitacoes').map(s=>({id:s.view,title:s.titulo,short:s.titulo,icon:s.icon,type:'requests',subtitle:s.descricao,source:'sistemas/painel-solicitacoes/src/Codigo.gs'})),
+ {id:'busp-form',title:'2ª via do BUSP',short:'2ª via do BUSP',icon:'ticket',type:'service-preview',subtitle:'Segunda via do Bilhete Único USP em caso de defeito, roubo/furto ou perda/extravio.',source:'sistemas/painel-solicitacoes/src/Codigo.gs — formulário externo',previewSteps:[['Identificação do estudante','Dados do cadastro necessários para identificar a solicitação.'],['Motivo da segunda via','Defeito, roubo/furto ou perda/extravio, conforme o serviço do portal antigo.'],['Orientações e documentos','Os campos específicos e as orientações serão integrados antes da abertura deste formulário.']]},
+ {id:'intercambio-form',title:'Inclusão e exclusão de disciplinas / Course Add & Drop',short:'Course Add & Drop',icon:'globe',type:'service-preview',subtitle:'Solicitações de disciplinas para estudantes intercambistas. For exchange students.',source:'sistemas/painel-solicitacoes/src/Codigo.gs — formulário externo',previewSteps:[['Identificação / Student identification','Identificação do estudante intercambista.'],['Inclusão ou exclusão / Add or drop','As duas modalidades do serviço permanecem identificadas separadamente.'],['Disciplinas / Courses','Os campos e períodos serão integrados antes da abertura deste formulário.']]},
+ {id:'contagem-creditos',title:'Contagem de créditos',short:'Contagem de créditos',icon:'calculator',type:'service-preview',subtitle:'Planejamento dos créditos e horas necessários à conclusão do curso.',source:'sistemas/painel-solicitacoes/src/PainelContagemUI.html',previewSteps:[['Habilitações abertas','Seleção das habilitações que o estudante está cursando.'],['Estrutura curricular','Identificação do currículo que será utilizado na contagem.'],['Créditos e horas cumpridos','Os campos e o cálculo serão integrados em uma etapa própria. Esta prévia não calcula resultados.']]},
  {id:"pessoas",title:"Comunidade IPUSP — Gerenciador de Pessoas",short:"Pessoas",icon:"users",type:"people",subtitle:"Pesquisa, vínculos e fichas em uma única interface.",source:"sistemas/busca-alunos/src/BuscaAlunosApp.html"},
  {id:"gerenciador-habilitacoes",title:"Gerenciador de Abertura de Habilitações",short:"Gerenc. Habilitações",icon:"clipboard-check",type:"manager",subtitle:"Pendentes, concluídos, histórico e atendimento.",source:"sistemas/abertura-habilitacoes/gerenciador/src/GerenciadorApp.html"},
  {id:"gerenciador-trancamento",title:"Gerenciador de Trancamento Total",short:"Gerenc. Trancamento",icon:"file-check-2",type:"manager",subtitle:"Acompanhamento e tratamento das solicitações.",source:"sistemas/trancamento-total/gerenciador/src/TrancamentoApp.html"},
@@ -104,9 +109,8 @@ export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
 // Segmentação visual de demonstração, sem qualquer função de segurança.
 export const perfisDemo={
  aluno:{titulo:"Painel do Aluno",inicial:"painel-solicitacoes",menus:[
-  {title:"Área do aluno",ids:["painel-solicitacoes"]},
-  {title:"Formulários acadêmicos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
-  {title:"Consultas acadêmicas",ids:["grade-aluno"]}]},
+  {title:'Categorias',ids:secoesAluno.map(s=>s.view)},
+  {title:'Consultas acadêmicas',ids:['grade-aluno']}]},
  servidor:{titulo:"Painel dos Servidores",inicial:"painel-servidores",menus:[
   {id:"painel-controle",title:"Painel e auditoria",icon:"layout-dashboard",ids:["painel-servidores","auditoria"]},
   {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["pessoas","gerenciador-trancamento"]},
@@ -114,6 +118,6 @@ export const perfisDemo={
   {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["estrutura","grade"]},
   {id:"grade-colaborativa",title:"Grade colaborativa · prévia",icon:"clipboard-list",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]}]}
 };
-export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id)))||null;
+export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id))||(perfil==='aluno'&&Boolean(secaoDoAluno(id))))||null;
 export const podeVisualizar=(perfil,id)=>perfilDoModulo(id)===perfil;
 export const rotaModulo=id=>{const perfil=perfilDoModulo(id);return perfil?"#/"+perfil+"/"+id:"#/inicio";};

@@ -1,11 +1,20 @@
 # Pendências — GRADIP Plataforma
 
+## Pacote combinado de login e seções — rodada 145
+
+- [x] Autorização para antecipar o segundo pedido e juntar os dois em um deploy/conferência, enquanto o responsável está no ROG Ally.
+- [x] Cinco seções do aluno, busca global, retorno à seção, links antigos e menu móvel.
+- [x] BUSP, intercâmbio e contagem como prévias informativas; Atendimento em preparação, Grade direta e Ajuda preservada.
+- [ ] Publicar a revisão combinada nos dois portais com `-AtualizarPortais` e conferir login, e-mail alternativo e categorias em uma rodada.
+
+O bloqueio visual da rodada 144 foi substituído por esta autorização expressa. A rodada 144 ainda não foi publicada isoladamente.
+
 ## Login e próximo pedido visual — rodada 144
 
 - [x] Botão Google no próprio menu da conta e visual compartilhado em claro/escuro, com espaçamento.
 - [x] Implementar acesso pelo e-mail alternativo Google atual, autorizado explicitamente pelo responsável; preservar confirmação e matriz de acesso.
 - [ ] Publicar a revisão fixada nos dois portais com `-AtualizarPortais` e conferir o login/visual pelo responsável.
-- [ ] Só depois da conferência visual, reformular o portal do aluno por seções conforme o segundo PDF. Preservar Grade como acesso direto e Ajuda como está; formulários adicionais apenas como prévia. Não iniciar esta mudança nesta rodada.
+- [x] Na rodada 145, o responsável autorizou antecipar a reformulação por seções e juntar a publicação/conferência dos dois pedidos. Grade e Ajuda preservadas; serviços adicionais como prévias.
 
 ## Etiquetas de vínculo — rodada 143
 
