@@ -1,5 +1,16 @@
 # Pendências — GRADIP Plataforma
 
+## Acompanhamento e atendimento — rodada 147
+
+- [x] Meus pedidos com lista paginada, filtro, detalhe, histórico público e impressão do comprovante da própria conta.
+- [x] Resumo da equipe com contagens reais e atalhos para a fila filtrada, condicionado ao acesso ao gerenciador.
+- [x] Preservar o ensaio de envio exclusivo da identidade mestre, o cadastro real e a matriz de acessos.
+- [x] Reutilizar operações do catálogo; sem nova migration, perfil ou concessão.
+- [ ] Publicar a nova revisão acumulada no PC autenticado com um único `-AtualizarPortais`, sem repetir a importação.
+- [ ] Conferir login, categorias, conferência de Pessoas e acompanhamento/atendimento nos portais publicados.
+- [ ] Depois da conferência funcional, encaminhar o pacote ao Claude para auditoria.
+
+
 ## Conferência de Pessoas — rodada 146 e estado consolidado
 
 - [x] Importação real concluída, conforme JSON do responsável: 624 pessoas, 625 vínculos e 17 migrations; preservar cadastros e permissões posteriores.
@@ -9,7 +20,7 @@
 - [x] Alinhar README e guias de Pessoas/Conta/TRT ao estado real, identificando registros antigos como históricos.
 - [ ] Publicar a nova revisão acumulada (login, seções do aluno e conferência) com `-AtualizarPortais`, no PC autenticado, sem repetir a importação.
 - [ ] Conferir funcionamento nos portais publicados; depois encaminhar ao Claude para auditoria, conforme pedido do responsável.
-- [ ] Próximos blocos: acompanhamento “Meus pedidos” e resumo de atendimento dos servidores. Ainda não implementados nesta rodada.
+- [x] Próximos blocos da rodada 146: acompanhamento e resumo implementados na rodada 147; ainda aguardam publicação conjunta.
 
 As listas abaixo preservam o histórico de cada rodada. O estado consolidado acima e ATUAL.md prevalecem sobre pendências operacionais antigas já superadas por execução relatada.
 

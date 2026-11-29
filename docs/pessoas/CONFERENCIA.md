@@ -1,6 +1,6 @@
 # Conferência do cadastro de Pessoas
 
-Incremento autorizado em 29/11/2026, após a importação real. Disponível nesta branch, ainda sem publicação. É o primeiro bloco da sequência proposta; “Meus pedidos” e o resumo de atendimento permanecem como próximas evoluções.
+Incremento autorizado em 29/11/2026, após a importação real. Disponível nesta branch, ainda sem publicação. Foi o primeiro bloco da sequência proposta. A rodada 147 acrescentou [Meus pedidos e resumo de atendimento](../portal/ACOMPANHAMENTO.md) ao pacote acumulado.
 
 ## Uso
 

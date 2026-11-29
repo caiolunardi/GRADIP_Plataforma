@@ -46,6 +46,7 @@ export const secoesMenu=[
 export const modulos=[
  {id:"inicio",title:"Painel GRADIP",short:"Início",icon:"layout-dashboard",type:"home",subtitle:"Uma única plataforma, com navegação e identidade visual compartilhadas.",source:"Painel dos Servidores / Painel de Solicitações"},
  {id:"painel-solicitacoes",title:"Painel de Solicitações",short:"Solicitações",icon:"clipboard-list",type:"requests",subtitle:"Porta de entrada para os formulários acadêmicos.",source:"sistemas/painel-solicitacoes/src/Painel.html"},
+ {id:'meus-pedidos',title:'Meus pedidos',short:'Meus pedidos',icon:'clipboard-list',type:'own-requests',subtitle:'Acompanhe suas solicitações e consulte os comprovantes de recebimento.',source:'Acompanhamento protegido dos pedidos da própria conta no GRADIP'},
  {id:"abertura-form",title:"Pedido de Abertura de Habilitação",short:"Abertura de Habilitação",icon:"book-open",type:"form",subtitle:"Abertura de Bacharelado e/ou Licenciatura em Psicologia.",source:"sistemas/abertura-habilitacoes/formulario/src/HabilitacaoFormApp.html",sections:[
   {title:"1. Sobre a solicitação",text:"Apresentação do procedimento e das condições para o pedido."},
   {title:"2. Declaração de Ciência",fields:[ciencia("Declaro estar ciente das orientações do pedido *")]},
@@ -109,6 +110,7 @@ export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
 // Segmentação visual de demonstração, sem qualquer função de segurança.
 export const perfisDemo={
  aluno:{titulo:"Painel do Aluno",inicial:"painel-solicitacoes",menus:[
+  {title:'Acompanhamento',ids:['meus-pedidos']},
   {title:'Categorias',ids:secoesAluno.map(s=>s.view)},
   {title:'Consultas acadêmicas',ids:['grade-aluno']}]},
  servidor:{titulo:"Painel dos Servidores",inicial:"painel-servidores",menus:[

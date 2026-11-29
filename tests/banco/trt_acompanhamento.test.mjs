@@ -1,0 +1,62 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {cenarioP3,ENV_P3,entrar,pedir,ORIGEM_ALUNO} from './apoio/p3.mjs';
+import {P,I,S,uuid,um,sql,AGORA} from './apoio/cenario.mjs';
+import {DECLARACAO} from '../../worker/banco/modulos/trt.mjs';
+import {criarServico} from '../../worker/banco/servico.mjs';
+let n=790000;const novo=()=>uuid(++n);
+const dados=()=>({id:novo(),chave_envio:novo(),nome_informado:'Pessoa Ficticia Um',numero_usp_informado:'1000001',ingresso_ano:2026,email_contato:'contato@exemplo.invalid',justificativa:'JUSTIFICATIVA_RESTRITA_NAO_MOSTRAR',confirmou:true,ciente_pendente:true,declaracao_versao:DECLARACAO});
+async function preparar(t,real=false){const c=await cenarioP3({env:{...ENV_P3,MODULOS_HABILITADOS:ENV_P3.MODULOS_HABILITADOS+',trt',...(real?{PORTAL_REAL:'1'}:{})}});t.after(()=>c.fechar());
+ await c.db.prepare("INSERT INTO ins_servicos(codigo,nome,regime,modulo_codigo,ativo,criado_em) VALUES('TRT_ENSAIO','Ensaio de acompanhamento','CONTINUO','trt',1,?1)").bind(AGORA).run();
+ c.cookie=(await entrar(c,{sub:'sub-ficticio-1',email:'um@exemplo.invalid'},{origem:ORIGEM_ALUNO})).enviar;
+ c.chamar=(codigo,d={},cookie=c.cookie)=>pedir(c.api,'POST','/api/operacoes/'+codigo,{corpo:{execucao_id:novo(),dados:d},cookie,origem:ORIGEM_ALUNO});
+ c.proprios=(d={},cookie=c.cookie)=>c.chamar('TRT.FORMULARIO.CONSULTAR',{acompanhamento:true,...d},cookie);
+ await c.db.prepare("UPDATE ace_sessoes SET portal='EQUIPE' WHERE id IN (?1,?2)").bind(S.EQUIPE,S.LEITOR).run();
+ c.atribuicao=novo();await c.db.prepare("INSERT INTO ace_atribuicoes(id,pessoa_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) VALUES(?1,?2,'trt','ADMINISTRADOR',?3,?3,?4)").bind(c.atribuicao,P.EQUIPE,'2027-01-01T00:00:00.000Z',P.GESTOR).run();
+ c.equipe=(codigo,d={})=>c.servico.alterar(codigo,{identidade:c.quem.equipe,execucao_id:novo(),dados:d});return c;
+}
+const sucesso=r=>{assert.equal(r.resposta,'SUCESSO',JSON.stringify(r));return r.resultado;};
+
+test('Acompanhamento: paginação própria, comprovante persistido, conclusão/reabertura e histórico público',async t=>{
+ const c=await preparar(t),ids=[];for(let j=0;j<21;j++){const d=dados();const r=await c.chamar('TRT.PEDIDO.ENVIAR',d);assert.equal(r.status,200,JSON.stringify(r.corpo));ids.push(d.id);}
+ const mensagens=(await um(c.db,'SELECT count(*) n FROM int_mensagens')).n;
+ const a=await c.proprios(),b=await c.proprios({pagina:1});assert.equal(a.status,200);assert.equal(a.corpo.resultado.total,21);assert.equal(a.corpo.resultado.pedidos.length,20);assert.equal(b.corpo.resultado.pedidos.length,1);assert.equal(new Set([...a.corpo.resultado.pedidos,...b.corpo.resultado.pedidos].map(p=>p.id)).size,21);
+ sucesso(await c.equipe('TRT.PEDIDO.CONCLUIR',{id:ids[0],versao:1}));sucesso(await c.equipe('TRT.PEDIDO.REABRIR',{id:ids[0],versao:2}));
+ await c.db.prepare("INSERT INTO sol_eventos(solicitacao_id,tipo_codigo,tipo_evento_codigo,ocorrido_em,versao_solicitacao,visivel_titular,detalhe) VALUES(?1,'TRT','RECIBO_ENVIADO',?2,3,0,'DETALHE_INTERNO_NAO_MOSTRAR')").bind(ids[0],AGORA).run();
+ await c.db.prepare("INSERT INTO sol_eventos(solicitacao_id,tipo_codigo,tipo_evento_codigo,ocorrido_em,versao_solicitacao,visivel_titular,detalhe) VALUES(?1,'TRT','NOTA_ACRESCENTADA',?2,3,1,'NOTA_FORA_DO_ESCOPO_NAO_MOSTRAR')").bind(ids[0],AGORA).run();
+ const f=(await c.proprios({pedido_id:ids[0]})).corpo.resultado.detalhe;assert.equal(f.id,ids[0]);assert.equal(f.protocolo,null);assert.equal(f.situacao,'Pendente');assert.deepEqual(f.eventos.map(e=>e.rotulo),['Pedido recebido','Atendimento concluído','Pedido reaberto']);
+ const gravado=await um(c.db,'SELECT recebido_em FROM sol_solicitacoes WHERE id=?1',ids[0]);assert.equal(f.recebido_em,gravado.recebido_em);
+ const texto=JSON.stringify(f);for(const segredo of ['JUSTIFICATIVA_RESTRITA','DETALHE_INTERNO','NOTA_FORA_DO_ESCOPO','email_envio','identificacao_motivo','ator_pessoa_id','execucao_id'])assert.ok(!texto.includes(segredo),segredo);
+ sucesso(await c.equipe('TRT.PEDIDO.CONCLUIR',{id:ids[1],versao:1}));const concluidos=(await c.proprios({estado:'CONCLUIDO'})).corpo.resultado;assert.equal(concluidos.total,1);assert.equal(concluidos.pedidos[0].id,ids[1]);assert.equal(concluidos.resumo.concluidos,1);assert.equal(concluidos.resumo.pendentes,20);
+ assert.equal((await um(c.db,'SELECT count(*) n FROM int_mensagens')).n,mensagens);assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
+});
+
+test('Acompanhamento: outra conta, portal errado, parâmetros injetados e revogação não expõem pedidos',async t=>{
+ const c=await preparar(t),d=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);
+ const outro=await entrar(c,{sub:'outro-acompanhamento',email:'outro-acompanhamento@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(outro.status,200);
+ assert.equal((await c.proprios({},outro.enviar)).corpo.resultado.total,0);
+ const indisponivel=await c.proprios({pedido_id:d.id},outro.enviar),inexistente=await c.proprios({pedido_id:novo()},outro.enviar);assert.equal(indisponivel.status,403);assert.equal(indisponivel.corpo.motivo,inexistente.corpo.motivo);assert.ok(!indisponivel.corpo.resultado);
+ for(const extra of [{identidade_id:I.ALUNO},{pessoa_id:P.ALUNO},{acompanhamento:'true'},{acompanhamento:false,pedido_id:d.id},{pedido_id:'invalido'},{estado:"' OR 1=1"},{pagina:-1}])assert.equal((await c.proprios(extra)).status,422);
+ const semSessao=await pedir(c.api,'POST','/api/operacoes/TRT.FORMULARIO.CONSULTAR',{corpo:{execucao_id:novo(),dados:{acompanhamento:true}},origem:ORIGEM_ALUNO});assert.equal(semSessao.status,401);
+ await c.db.prepare("UPDATE ace_sessoes SET portal='ALUNO' WHERE id=?1").bind(S.ALUNO).run();
+ const plano=await c.servico.preparar('TRT.FORMULARIO.CONSULTAR',{identidade:c.quem.aluno,execucao_id:novo(),dados:{acompanhamento:true,pedido_id:d.id}});assert.ok(plano.plano);
+ await c.db.prepare("UPDATE ace_sessoes SET encerrada_em=?1,motivo_encerramento='SAIDA' WHERE id=?2").bind(AGORA,S.ALUNO).run();const revogado=await c.servico.executar(plano.plano);assert.equal(revogado.resposta,'NEGADO');assert.equal(revogado.resultado,undefined);
+ const equipe=await c.servico.alterar('TRT.FORMULARIO.CONSULTAR',{identidade:c.quem.equipe,execucao_id:novo(),dados:{acompanhamento:true}});assert.equal(equipe.resposta,'NEGADO');
+});
+
+test('Acompanhamento: aluno da base real pode consultar vazio e continua impedido de abrir/enviar o ensaio',async t=>{
+ const c=await preparar(t,true),r=await c.proprios();assert.equal(r.status,200);assert.equal(r.corpo.resultado.total,0);assert.equal(r.corpo.resultado.pode_solicitar,0);
+ assert.equal((await c.chamar('TRT.FORMULARIO.CONSULTAR')).corpo.motivo,'CONTA_NAO_ADMITIDA');const envio=await c.chamar('TRT.PEDIDO.ENVIAR',dados());assert.notEqual(envio.status,200);assert.ok(!envio.corpo.resultado);assert.equal((await um(c.db,"SELECT count(*) n FROM sol_solicitacoes WHERE tipo_codigo='TRT'")).n,0);
+});
+
+test('Resumo da equipe: contagens reais sem fichas; matriz e revogação são reconferidas no batch',async t=>{
+ const c=await preparar(t),d=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);
+ const r=sucesso(await c.equipe('TRT.PEDIDOS.LISTAR',{resumo:true}));assert.equal(r.pendentes,1);assert.equal(r.concluidos,0);assert.equal(r.total,1);assert.ok(!JSON.stringify(r).includes('Pessoa'));assert.ok(!('pedidos' in r));
+ sucesso(await c.equipe('TRT.PEDIDO.CONCLUIR',{id:d.id,versao:1}));assert.equal(sucesso(await c.equipe('TRT.PEDIDOS.LISTAR',{resumo:true})).concluidos,1);
+ const servico=criarServico({env:{...c.env,PORTAL_REAL:'1'},db:c.db,agora:()=>AGORA});const ler=()=>servico.alterar('TRT.PEDIDOS.LISTAR',{identidade:c.quem.equipe,execucao_id:novo(),dados:{resumo:true}});
+ assert.equal((await ler()).motivo,'ACESSO_NAO_LIBERADO');
+ await c.db.prepare("INSERT INTO ace_portal_acessos(id,pessoa_id,regras_json,atualizada_em,atualizada_por_pessoa_id) VALUES(?1,?2,'{\"gerenciador-trancamento\":1}',?3,?4)").bind(novo(),P.EQUIPE,AGORA,P.GESTOR).run();assert.equal(sucesso(await ler()).concluidos,1);
+ const plano=await servico.preparar('TRT.PEDIDOS.LISTAR',{identidade:c.quem.equipe,execucao_id:novo(),dados:{resumo:true}});assert.ok(plano.plano);
+ await c.db.prepare("UPDATE ace_portal_acessos SET regras_json='{\"gerenciador-trancamento\":0}' WHERE pessoa_id=?1").bind(P.EQUIPE).run();const negado=await servico.executar(plano.plano);assert.equal(negado.resposta,'NEGADO');assert.equal(negado.resultado,undefined);
+ assert.equal((await c.chamar('TRT.PEDIDOS.LISTAR',{resumo:true})).status,403);assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
+});

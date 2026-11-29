@@ -1,0 +1,79 @@
+{
+  "rodada": 147,
+  "data": "2026-11-29",
+  "natureza": "AUTOCHECAGEM_LOCAL_DO_EXECUTOR",
+  "resultado": "OK",
+  "base": "c0cf5ce4ab5f81056decb0e5e85c6ffd2dfaa4ee",
+  "banco": {
+    "testes": 214,
+    "aprovados": 214,
+    "falhas": 0,
+    "novos_cenarios": 4,
+    "motor": "D1_WORKERD_LOCAL"
+  },
+  "frontend_e_operador": {
+    "testes": 119,
+    "aprovados": 119,
+    "falhas": 0,
+    "frontend": 113,
+    "operador": 6
+  },
+  "browser": {
+    "jornadas": 1,
+    "aprovadas": 1,
+    "fluxo_envio_acompanhamento_conclusao_reabertura": "OK",
+    "filtro_da_fila_preservado_na_recarga": "OK",
+    "lista_vazia_de_outra_conta": "OK",
+    "resposta_atrasada_apos_saida_descartada": "OK",
+    "sem_acesso_ao_menu_sem_consulta_de_resumo": "OK",
+    "impressao": "CHAMADA_DO_BROWSER_E_CSS_DE_COMPROVANTE_CONFERIDOS",
+    "recortes_axe_novos": 8,
+    "recortes_axe_herdados": 40,
+    "violacoes_detectadas": 0,
+    "overflow_horizontal_da_pagina": false,
+    "larguras": [
+      320,
+      1280
+    ],
+    "temas": [
+      "light",
+      "dark"
+    ],
+    "dados": "FICTICIOS",
+    "google": "FIXTURE_ASSINADA",
+    "rede_externa": "BLOQUEADA_NA_JORNADA"
+  },
+  "builds": {
+    "quantidade": 4,
+    "modo": "DADOS_REAIS_E_RESERVAS_PUBLICAS"
+  },
+  "novas_migrations": 0,
+  "novas_operacoes": 0,
+  "novos_perfis": 0,
+  "nova_importacao": false,
+  "operacoes_remotas_cloudflare_d1_google": 0,
+  "deploy_real": "NAO_EXECUTADO",
+  "revisao_independente": "CLAUDE_APOS_CONFERENCIA_FUNCIONAL_DO_RESPONSAVEL",
+  "hashes_logs": {
+    "BANCO.log": "9c56075e80a3bebb2289302267ed1ee339b879ba6a8088b9a0c0dec772bc5608",
+    "FRONTEND_E_OPERADOR.log": "e0f5694ac693521149deb53dbcc2b2bf2a990dd1dea036e2eb92dfd2dc1fc19d",
+    "CHROMIUM.log": "2bb8deb9b1628a9e827e26dabec96ad3b725d6b6049192bc0c493fa139fd6db2",
+    "BUILD.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "hashes_fontes": {
+    "worker/banco/trt-acompanhamento.mjs": "1b7c3b91944dbc2886212e10e88b01ef687c8696b6e6f8dba1644453db60d425",
+    "worker/banco/modulos/trt.mjs": "c77bf422bdece968b9c015bb828e39b158ecdcb1bc01d076256915b75d5a48ac",
+    "src/modules/meus-pedidos.js": "c86eb2da891818c3b893c51c8124bc94d431c602a5ac72ec7f973b8b66ca5293",
+    "src/ui/acompanhamento.js": "347f5062e748e2f2efeaf745f8a345dc74c6c526c5ef7c67eaa2670e44c76fc8",
+    "src/design/acompanhamento.css": "f63b43437d1a8c9c0acf50b621c6c24aa01211b4334d305ba7934d81b62b45fa",
+    "src/modules/pessoas.js": "97e01fa5187e0ee640740afd08ba7adf18e8fd15bf6a195b5a54ed148e67bc42",
+    "src/modules/trancamento-total.js": "67dcbd1d243819cd2c200e80161bc9d1d9d10a901bc8c84c6a6381085e7f5dcc",
+    "src/modules/catalog.js": "a973b09bfd908c1d6d3f7cc718ec09690189b8ccbf02ee48f8f9f2fac618fff0",
+    "src/modules/routes.js": "884a611bb427d0d5649b28b68e198546c0122fe6e786b167aa097fbe9270b2e1",
+    "src/pages/render.js": "8087e062e3ac26331c9bda08cb7df0dfe9175fbce0f0a1c0a2135f9f748a86e3",
+    "src/main.js": "a0db1c54fcbf2f4ba87b36a535ae47d9c84a498cf75a2e8075f59930b12ad8d1",
+    "tests/banco/trt_acompanhamento.test.mjs": "27fc1b255e6213250949bb213afcc76a8c274fd8fe3294465d785a53923199d5",
+    "tests/frontend/acompanhamento.test.mjs": "4be32bddc2cc81c0cf3a7f335c7ede70e745f56a3a3d195b67455112ef36b8a0",
+    "laboratorio/pessoas-reais/browser.test.mjs": "4c2cc7393547d3a8fddb63794e13e5ed30048baa748ef16b559ab2fbd38bacd9"
+  }
+}

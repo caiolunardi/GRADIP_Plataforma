@@ -1,5 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
+## Meus pedidos e resumo de atendimento — rodada 147 (29/11/2026)
+
+O responsável autorizou o próximo bloco conjunto: acompanhamento no aluno e resumo da equipe, inicialmente para TRT. Novo item **Meus pedidos** na sidebar, com lista de envios da própria conta, filtro, páginas de 20, detalhes, histórico público e impressão do comprovante. O botão do comprovante após enviar abre essa página. As cinco seções do aluno, Grade e Ajuda permanecem preservadas; catálogo com 28 rotas (15 aluno, 12 equipe e uma entrada de laboratório).
+
+Na página inicial da equipe, **Atendimento** consulta totais de pendentes/concluídos somente se a conta tem acesso confirmado ao gerenciador. Cartões abrem a fila no filtro correspondente, preservado na recarga. Não há contagens inventadas para serviços em preparação. Concluir/reabrir continua no gerenciador com as permissões e a versão existentes.
+
+Reutiliza operações de leitura de TRT, com revalidação de titularidade/escopo no batch. Os pedidos continuam vinculados à identidade Google que os enviou; outro endereço da mesma pessoa não junta históricos nesta etapa. Justificativa, notas livres e dados internos não integram o acompanhamento do aluno. Sessão/troca de conta invalidam respostas atrasadas. Aluno ativo cadastrado pode consultar vazio; envio e formulário de TRT continuam no ensaio exclusivo da identidade mestre original. Sem migration, operação, perfil ou concessão nova.
+
+A revisão inclui login/e-mail alternativo, seções do aluno e conferência de Pessoas. Publicação/conferência serão feitas de uma vez pelo responsável no PC autenticado, usando `-AtualizarPortais` da nova revisão fixada. Não repetir a importação real nem usar o antigo demonstrador. Nenhuma operação remota em Cloudflare, D1 ou Google pelo executor; P3/B5 preservados. Auditoria do Claude solicitada após a conferência funcional. Ver [contrato](../docs/portal/ACOMPANHAMENTO.md) e [rodada 147](rodadas/2026-11-29-147-meus-pedidos-resumo-atendimento.md).
+
+
 ## Conferência de Pessoas e documentação vigente — 29/11/2026
 
 Rodada 146: o responsável concordou em começar pela conferência do cadastro importado e pediu a auditoria do Claude depois do funcionamento. Novo botão **Conferir cadastros** em Pessoas: contagens por busca/vínculo/escopo, grupos de contato USP, ingresso, cargo/setor e escolhas de e-mail/pasta, além de contas funcionais a confirmar somente para o mestre. Alternativo e pasta ausentes são informações complementares, fora do total de pendências. Filtros não corrigem dados automaticamente; a ficha existente continua responsável pelas escolhas e gravações.

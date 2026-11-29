@@ -7,7 +7,7 @@ Atualizado em 29/11/2026. O estado das implementações e publicações continua
 | Frente | Próxima evolução |
 |---|---|
 | Pessoas e dados | Importação real concluída e informada pelo responsável. Conferência de campos ausentes e escolhas de contatos/pastas preparada; conferir a publicação e completar as fichas conforme necessário. |
-| Serviços acadêmicos | Expandir os formulários e gerenciadores conectados, a partir do piloto de trancamento total, e os fluxos entre Graduação, departamentos e docentes. |
+| Serviços acadêmicos | Meus pedidos e resumo de atendimento preparados para TRT. Expandir gradualmente os formulários conectados e os fluxos entre Graduação, departamentos e docentes. |
 | Experiência de uso | Desenvolver notificações baseadas nos eventos reais dos atendimentos e solicitações. |
 | Apoio aos servidores no navegador | Criar uma extensão Chrome que faça a ponte entre as telas do Júpiter e o GRADIP. Visão detalhada abaixo. |
 | Outros setores | Incorporar progressivamente serviços como aproveitamento de estudos e trâmites financeiros, com acessos definidos pela administração. |

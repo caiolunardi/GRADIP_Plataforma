@@ -12,6 +12,7 @@ import { renderEmptyState } from "../ui/empty-state.js";
 import { sourceLabel } from "../ui/source-label.js";
 import { pageKindFor } from "../ui/page-kind.js";
 import { trtAtivo, trtHost } from '../modules/trancamento-total.js';
+import {meusPedidosHost} from '../modules/meus-pedidos.js';
 import {pessoasAtivo,pessoasHost,podeAbrirEquipe} from '../modules/pessoas.js';
 import {secoesAluno,secaoDoAluno,itemAtivoAluno} from '../modules/aluno-secoes.js';
 import {contaHost} from '../ui/account.js';
@@ -56,7 +57,7 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','pessoas'].includes(state.view);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','pessoas','meus-pedidos','painel-servidores'].includes(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  const side=renderNavigation(state);
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
@@ -213,6 +214,7 @@ export function renderPage(state){
  switch(m.type){
   case "home":return renderHome();
   case "requests":return renderRequests(state);
+  case 'own-requests':return trtAtivo()?meusPedidosHost():'<section class="panel"><h2>Acompanhe suas solicitações</h2><p>O acompanhamento dos próprios pedidos fica disponível ao entrar na versão conectada do portal.</p></section>';
   case "service-preview":return renderServicePreview(m);
   case "form":return renderForm(m);
   case "people":return pessoasAtivo()?pessoasHost():renderPeople();

@@ -262,3 +262,10 @@ Preservar identidade mestre, fazer backup antes da carga e deixar campos ausente
 Após a importação real, o responsável concordou em começar pela visão de pendências de Pessoas e em alinhar os documentos ao estado efetivo. Primeiro bloco: contatos, ingresso, cargo/setor, escolhas preservadas da importação e contas funcionais aguardando confirmação. E-mail alternativo e referência Drive ausentes são informações opcionais; nenhuma correção ou concessão é automática. O acesso aos dados e às contagens usa as permissões existentes.
 
 A publicação fica para o PC já autenticado do responsável, reunindo o novo login, as seções do aluno e este incremento. O responsável pediu a auditoria do Claude depois de conferir o funcionamento. As autochecagens do executor ficam registradas para a revisão posterior. Nenhum novo deploy, importação ou operação Google foi solicitado nesta rodada. “Meus pedidos” e o resumo de atendimento permanecem na sequência proposta, sem serem declarados implementados por esta autorização ao primeiro bloco. Ver [rodada 146](rodadas/2026-11-29-146-conferencia-cadastro-pessoas.md).
+
+
+## Encaminhamento do responsável — 29/11/2026: acompanhamento e resumo de atendimento
+
+Após o primeiro bloco de Pessoas, o responsável autorizou com “manda bala” reunir Meus pedidos no aluno e o resumo de atendimento dos servidores. Começar pelo trancamento total; preservar o ensaio exclusivo da identidade mestre original e a base real de Pessoas. O aluno consulta os envios da própria conta; a equipe consulta o serviço conforme os acessos existentes, sem concessão implícita por ter cadastro ou cargo.
+
+Reutilizar estados, eventos e consultas do núcleo, sem novas tabelas/perfis/operações. Não ativar outros formulários, e-mails ou rotinas por inferência. O pacote fica acumulado para um deploy/conferência no PC autenticado. A auditoria do Claude permanece após a conferência funcional solicitada. Ver [rodada 147](rodadas/2026-11-29-147-meus-pedidos-resumo-atendimento.md).

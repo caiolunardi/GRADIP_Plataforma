@@ -33,8 +33,8 @@ As barras de identidade/saída de Pessoas e Trancamento foram substituídas pelo
 
 A rodada original de conta/sidebar não acrescentou migrations. A importação real posterior foi concluída com 17 migrations; esse histórico permanece imutável. O alvo de Pessoas conserva os mesmos dois Workers e o UUID do preparo privado; P3/B5 permanece separado.
 
-Na instância real atual, usar `laboratorio/pessoas-reais/ImportarPessoas.ps1 -AtualizarPortais` da revisão fixada do pacote combinado. O roteiro antigo `PrepararDemonstracao.ps1` não é o atualizador do cadastro real. O novo pacote contém login/e-mail alternativo, seções do aluno e conferência de Pessoas, para publicação/conferência no PC autenticado.
+Na instância real atual, usar `laboratorio/pessoas-reais/ImportarPessoas.ps1 -AtualizarPortais` da revisão fixada do pacote combinado. O roteiro antigo `PrepararDemonstracao.ps1` não é o atualizador do cadastro real. O novo pacote contém login/e-mail alternativo, seções do aluno, conferência de Pessoas e acompanhamento de pedidos/atendimento, para publicação/conferência no PC autenticado.
 
-Depois de publicar, conferir conta e login nos dois portais, aparência/saída, categorias do aluno e conferência de Pessoas. Em Diplomas, as quatro etapas continuam preservadas. Notificações permanecem em etapa própria.
+Depois de publicar, conferir conta e login nos dois portais, aparência/saída, categorias do aluno e conferência de Pessoas. Em Diplomas, as quatro etapas continuam preservadas. Acompanhamento e resumo de atendimento são consultas dos registros existentes; notificações permanecem em etapa própria. Ver [contrato do acompanhamento](ACOMPANHAMENTO.md).
 
 As autochecagens estão em [RESUMO.json](validacao/RESUMO.json). São provas locais com D1/workerd e Chromium, contas e JWKS fictícios; não representam nova execução OAuth/Google remota ou fecho de critérios P3.

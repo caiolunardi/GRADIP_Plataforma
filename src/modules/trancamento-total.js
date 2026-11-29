@@ -86,7 +86,7 @@ export function renderTrt(s,modo='aluno') {
       <section class="panel trt-confirmation"><h2>Confirme seu pedido de trancamento</h2><label class="trt-check"><input type="checkbox" name="confirmou" ${d.confirmou?'checked':''} aria-describedby="trt-error-confirmou"> Li as orientações e solicito o trancamento total de matrícula a partir do semestre vigente.</label><p id="trt-error-confirmou" class="trt-field-error">${esc(e.confirmou??'')}</p>${c.pendente?`<div class="notice notice-warning"><p>Já existe um pedido de trancamento total pendente nesta conta.</p><label class="trt-check"><input type="checkbox" name="ciente_pendente" ${d.ciente_pendente?'checked':''}> Estou ciente e desejo enviar outro pedido.</label></div>`:''}<div class="trt-submit"><p>Após o envio, você receberá um comprovante na tela e poderá acompanhar o pedido neste portal.</p><button class="btn btn-primary" type="submit">${s.busy?'Enviando pedido…':'Enviar pedido de trancamento total'}</button></div></section>
     </fieldset></form>
     ${s.incerto?`<section class="notice notice-warning"><p>A resposta do envio não foi confirmada. O pedido pode ter sido recebido. A tentativa abaixo usa a mesma referência para evitar duplicação.</p>${btn('Confirmar o mesmo envio','repetir',s.busy?'disabled':'')}</section>`:''}
-    <section class="panel"><h2>Meus pedidos de trancamento total</h2>${own?`<ul class="trt-history">${own}</ul>`:'<p>Você ainda não tem pedidos de trancamento registrados.</p>'}<p class="trt-section-hint">São mostrados até 20 pedidos recentes desta conta.</p>${btn('Atualizar meus pedidos','carregar',locked?'disabled':'')}</section>`;
+    <section class="panel"><h2>Meus pedidos de trancamento total</h2>${own?`<ul class="trt-history">${own}</ul>`:'<p>Você ainda não tem pedidos de trancamento registrados.</p>'}<p class="trt-section-hint">São mostrados até 20 pedidos recentes desta conta.</p>${btn('Atualizar meus pedidos','carregar',locked?'disabled':'')} <a class="btn btn-secondary" href="#/aluno/meus-pedidos">Acompanhar todos os meus pedidos</a></section>`;
 }
 
 export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
@@ -126,7 +126,7 @@ export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
   }
   async function acao(event){const b=event.target.closest('[data-trt]');if(!b||b.disabled||s.busy)return;const a=b.dataset.trt;
     if(a==='carregar'){await carregar();return;}if(a==='repetir'){await enviar(true);return;}
-    if(a==='pedidos'){s.recibo=null;await carregar();return;}
+    if(a==='pedidos'){globalThis.location.hash='#/aluno/meus-pedidos';return;}
     if(a==='imprimir'){globalThis.print();return;}
     if(a==='sair'){if(s.busy)return;try{await api.sair();s={carregando:false,draft:{},filtro:'PENDENTE',pagina:0};onDirty(false);globalThis.google?.accounts?.id?.disableAutoSelect();paint();}catch(e){s.erro='Não foi possível confirmar a saída. Tente sair novamente.';paint();}return;}
     if(a==='anterior'||a==='proxima'){s.pagina+=a==='anterior'?-1:1;await carregar();return;}
@@ -137,18 +137,19 @@ export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
   }
   return {
     operacaoPendente:()=>Boolean(s.busy||s.incerto),
-    montar(element,novoModo='aluno'){
+    montar(element,novoModo='aluno',filtroInicial=null){
       if(element===host&&modo===novoModo)return;
       const mudouModo=modo&&modo!==novoModo;
       abort?.abort();geracao++;host=element;modo=novoModo;
       if(mudouModo){s={carregando:true,draft:{},filtro:'PENDENTE',pagina:0};onDirty(false);}
       if(!host){s={carregando:true,draft:{},filtro:'PENDENTE',pagina:0};return;}
+      if(modo==='equipe'){s.filtro=['PENDENTE','CONCLUIDO'].includes(filtroInicial)?filtroInicial:'PENDENTE';s.pagina=0;s.ficha=null;}
       abort=new AbortController();const options={signal:abort.signal};
       host.addEventListener('click',event=>{void acao(event);},options);
       host.addEventListener('submit',event=>{if(event.target.id==='trt-form'){event.preventDefault();void enviar();}},options);
       host.addEventListener('input',event=>{const t=event.target;if(!t.name)return;s.draft[t.name]=t.type==='checkbox'?t.checked:t.value;onDirty(true);
         if(t.name==='justificativa')host.querySelector('[data-trt-counter]').textContent=t.value.length+' de 4.000 caracteres';},options);
-      host.addEventListener('change',event=>{const t=event.target;if(t.matches('[data-trt-filter]')){s.filtro=t.value;s.pagina=0;void carregar();return;}
+      host.addEventListener('change',event=>{const t=event.target;if(t.matches('[data-trt-filter]')){s.filtro=t.value;s.pagina=0;s.ficha=null;globalThis.history?.replaceState(null,'','#/servidor/gerenciador-trancamento?estado='+s.filtro);void carregar();return;}
         if(t.name==='divergencia')for(const name of ['nome_informado','numero_usp_informado']){const el=host.querySelector(`[name="${name}"]`);el.readOnly=!t.checked&&Boolean(s.context[name==='nome_informado'?'nome':'numero_usp']);}
       },options);
       void carregar();

@@ -14,6 +14,7 @@ O Gerenciador de Pessoas já utiliza a base real autorizada pelo responsável: *
 | Login e menu da conta | Login institucional existente. Nesta branch, novo botão Google no menu e acesso pelo contato alternativo atual preparados, ainda aguardando publicação/conferência. |
 | Portal do aluno por seções | Cinco seções, busca global e links antigos preservados; preparado junto com o login. |
 | Conferência de Pessoas | Visão de pendências e informações opcionais, preparada nesta branch e ainda não publicada. |
+| Acompanhamento | Meus pedidos no aluno e resumo de atendimento na equipe, preparados nesta branch para o trancamento total. |
 | Outros serviços | Prévias ou páginas informativas; as permissões configuradas não implementam os fluxos. |
 
 O estado mais recente desta branch está em [Contexto/ATUAL.md](Contexto/ATUAL.md). Publicação informada pelo responsável, teste local e funcionalidade apenas planejada são registrados separadamente. Os relatos de importação/publicação não equivalem a nova verificação remota independente.
@@ -27,7 +28,7 @@ O estado mais recente desta branch está em [Contexto/ATUAL.md](Contexto/ATUAL.m
 
 A navegação principal usa **somente sidebar**. Abas internas de fluxos como Diplomas são preservadas. O menu da conta fica depois do logotipo USP, com identificação/acessos para consulta, aparência e saída. Etiquetas compartilhadas: Aluno azul, Servidor âmbar e Docente verde.
 
-O catálogo desta branch tem 27 rotas: 14 do aluno, 12 da equipe e uma entrada de laboratório. A API e a matriz de acessos determinam o que cada pessoa pode consultar ou alterar.
+O catálogo desta branch tem 28 rotas: 15 do aluno, 12 da equipe e uma entrada de laboratório. A API e a matriz de acessos determinam o que cada pessoa pode consultar ou alterar.
 
 ## Publicação da instância com dados reais
 
@@ -60,7 +61,7 @@ O responsável pediu a auditoria do Claude depois da conferência funcional. As 
 
 ## Próximas evoluções
 
-Acompanhamento dos pedidos no portal do aluno; resumo de atendimento da equipe; expansão gradual dos serviços acadêmicos conectados; notificações por eventos reais e extensão Chrome de apoio no Júpiter. Ver [roadmap](docs/portal/ROADMAP.md) e [pendências](Contexto/PENDENCIAS.md).
+Acompanhamento dos pedidos e resumo de atendimento já estão preparados nesta branch; ver [contrato](docs/portal/ACOMPANHAMENTO.md). Próximas evoluções: expansão gradual dos serviços acadêmicos conectados, notificações por eventos reais e extensão Chrome de apoio no Júpiter. Ver [roadmap](docs/portal/ROADMAP.md) e [pendências](Contexto/PENDENCIAS.md).
 
 ## Histórico das prévias visuais
 

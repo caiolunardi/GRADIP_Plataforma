@@ -5,6 +5,8 @@ import { MARCA, INSTANTE } from '../unidade.mjs';
 import { recebimento, validarRecebimento, pedidoGravado, declaracaoAceita, mudancaDeEstado } from './sol.mjs';
 import { copiaDaMensagem } from './int.mjs';
 import { servicoAberto } from './ins.mjs';
+import {ehUuid} from '../uuid.mjs';
+import {consultaMeusPedidos,consultaResumoAtendimento,pedidoProprio} from '../trt-acompanhamento.mjs';
 
 export const MODULO = 'trt';
 export const DECLARACAO = 'TRT-3761-8752-20261128-v1';
@@ -36,8 +38,12 @@ const HISTORICO_PROPRIO = `SELECT s.id, s.protocolo, e.rotulo_publico AS situaca
 export const operacoes = [
   {
     codigo:'TRT.FORMULARIO.CONSULTAR', natureza:'LEITURA', exige:'CONTA_INSTITUCIONAL', entidade:'trt_pedidos',
-    titular: ALUNO,
-    montar: ({env}) => ({ params:{ declaracao:DECLARACAO }, precondicao:env.PORTAL_REAL==='1'?[['ensaio_mestre','CONTA_NAO_ADMITIDA',mestreDaConta]]:[], escritas:[],
+    titular: `${ALUNO} AND ${pedidoProprio}`,entidadeId:d=>d.acompanhamento===true?(d.pedido_id??null):null,
+    conteudo:d=>d.acompanhamento===true?{acompanhamento:true,pagina:d.pagina??0,estado:d.estado??'',pedido_id:d.pedido_id??null}:{},
+    validar(d){if(Object.keys(d).some(k=>!['acompanhamento','pagina','estado','pedido_id'].includes(k))||(d.acompanhamento!==undefined&&typeof d.acompanhamento!=='boolean'))return{motivo:'CAMPO_INVALIDO'};
+     if(d.acompanhamento!==true&&Object.keys(d).some(k=>k!=='acompanhamento'))return{motivo:'CAMPO_INVALIDO'};
+     if(!Number.isInteger(d.pagina??0)||(d.pagina??0)<0||(d.pagina??0)>10000||!['','PENDENTE','CONCLUIDO'].includes(d.estado??'')||(d.pedido_id!==undefined&&d.pedido_id!==null&&!ehUuid(d.pedido_id)))return{motivo:'CAMPO_INVALIDO'};return null;},
+    montar: ({env,dados:d}) => d.acompanhamento===true?{params:{pedido_proprio:d.pedido_id??null,estado:d.estado??'',offset:(d.pagina??0)*20},escritas:[],leituras:[consultaMeusPedidos(env.PORTAL_REAL==='1')]}:({ params:{ declaracao:DECLARACAO,pedido_proprio:null }, precondicao:env.PORTAL_REAL==='1'?[['ensaio_mestre','CONTA_NAO_ADMITIDA',mestreDaConta]]:[], escritas:[],
       leituras:[`SELECT json_object('declaracao_versao', $declaracao, 'aberto', ${servicoAberto("'trt'")}, 'ano_atual', CAST(strftime('%Y', ${INSTANTE}, '-3 hours') AS INTEGER),
         'ensaio',${env.PORTAL_REAL==='1'?1:0},'email', i.email_login, 'nome', p.nome, 'numero_usp', p.numero_usp,
         'ingresso_ano', (SELECT a.ingresso_ano FROM pes_vinculos AS v JOIN pes_vinculos_aluno AS a ON a.vinculo_id=v.id WHERE v.pessoa_id=p.id AND v.tipo_codigo='ALUNO' AND v.encerrado_em IS NULL),
@@ -70,8 +76,8 @@ export const operacoes = [
   },
   {
     codigo:'TRT.PEDIDOS.LISTAR', natureza:'LEITURA', exige:'PERFIL', entidade:'trt_pedidos', escopo:EQUIPE,
-    validar:d=>(d.estado!==undefined&&!['PENDENTE','CONCLUIDO'].includes(d.estado)) || (d.pagina!==undefined&&(!Number.isInteger(d.pagina)||d.pagina<0||d.pagina>10000)) ? {motivo:'CAMPO_INVALIDO',campo:'filtro'} : null,
-    montar:({dados,env})=>({ params:{estado:dados.estado??'PENDENTE',offset:(dados.pagina??0)*50}, escritas:[],
+    validar:d=>(d.estado!==undefined&&!['PENDENTE','CONCLUIDO'].includes(d.estado)) || (d.pagina!==undefined&&(!Number.isInteger(d.pagina)||d.pagina<0||d.pagina>10000)) || (d.resumo!==undefined&&typeof d.resumo!=='boolean') ? {motivo:'CAMPO_INVALIDO',campo:'filtro'} : null,
+    montar:({dados,env})=>dados.resumo===true?{escritas:[],leituras:[consultaResumoAtendimento(env.PORTAL_REAL==='1')]}:({ params:{estado:dados.estado??'PENDENTE',offset:(dados.pagina??0)*50}, escritas:[],
       leituras:[`SELECT json_object('pedidos', json((SELECT json_group_array(json_object('id',id,'nome',nome,'numero_usp',numero_usp,'recebido_em',recebido_em,'estado',estado_codigo,'versao',versao,'identificacao',identificacao_estado)) FROM
         (SELECT s.id, coalesce(p.nome,s.nome_informado) AS nome, coalesce(p.numero_usp,s.numero_usp_informado) AS numero_usp, s.recebido_em,s.estado_codigo,s.versao,s.identificacao_estado FROM sol_solicitacoes AS s LEFT JOIN pes_pessoas AS p ON p.id = s.solicitante_pessoa_id WHERE s.tipo_codigo='TRT' AND s.estado_codigo=$estado ORDER BY s.recebido_em,s.id LIMIT 50 OFFSET $offset))),
         'editar',${env.PORTAL_REAL==='1'?nivelMenuSql('gerenciador-trancamento')+'>=2':'1'},'total',(SELECT count(*) FROM sol_solicitacoes WHERE tipo_codigo='TRT' AND estado_codigo=$estado)) AS dados WHERE ${MARCA}`] }),

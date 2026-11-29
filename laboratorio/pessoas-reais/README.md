@@ -92,3 +92,10 @@ O responsável autorizou reunir os dois pedidos em uma publicação e conferênc
 A revisão da rodada 146 inclui as rodadas 144/145 e a conferência de cadastros em Pessoas. Usar a nova revisão fixada com o mesmo `-AtualizarPortais`, em uma publicação/conferência no PC autenticado. A consulta é carregada ao clicar **Conferir cadastros**, com contagens por busca/vínculo e pelo alcance da conta. A confirmação de contas é exclusiva do mestre; e-mail alternativo e pasta Drive ausentes são informações opcionais.
 
 O operador não mudou nesta rodada: atualização sem carga, migrations ou SQL de escrita. Depois da publicação, conferir login e categorias nos dois portais e abrir a conferência de Pessoas na equipe. Escolher uma pendência permite usar a ficha existente para corrigi-la; somente essa ação explícita do administrador salva dados. Ver [contrato da conferência](../../docs/pessoas/CONFERENCIA.md).
+
+
+## Acompanhamento do aluno e resumo da equipe (rodada 147)
+
+A nova revisão inclui as anteriores e acrescenta Meus pedidos no aluno e Atendimento na página inicial da equipe, usando apenas leituras das operações de TRT existentes. A criação de pedidos permanece no ensaio exclusivo da administração. Publicar a revisão acumulada pelo mesmo `-AtualizarPortais`, sem repetir a carga e sem migrations.
+
+Conferência agrupada após publicar: abrir Meus pedidos na conta original, conferir um registro e seu comprovante; na equipe, abrir os cartões de pendentes/concluídos e verificar o filtro. As alterações de atendimento continuam no gerenciador. Ver [contrato](../../docs/portal/ACOMPANHAMENTO.md). A auditoria do Claude fica para depois da conferência funcional solicitada pelo responsável.

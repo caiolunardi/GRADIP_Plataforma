@@ -17,6 +17,7 @@ import "./design/v3-pages.css";
 import "./design/a11y-p4.css";
 import './design/trancamento-total.css';
 import './design/pessoas.css';
+import './design/acompanhamento.css';
 import './design/account.css';
 import './design/vinculos.css';
 import './design/google-login.css';
@@ -24,6 +25,7 @@ import './design/aluno-secoes.css';
 import {criarControleConta} from './ui/account.js';
 import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
 import { trtAtivo, criarControleTrt } from './modules/trancamento-total.js';
+import {criarControleMeusPedidos} from './modules/meus-pedidos.js';
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import {itemAtivoAluno} from './modules/aluno-secoes.js';
 import {filtrarServicosAluno} from './ui/aluno-secoes.js';
@@ -63,7 +65,10 @@ let gradeVisualExplicit=false;
 const demoDirty=createDirtyGuard(()=>window.confirm("Você preencheu campos deste formulário. Deseja descartá-los e sair?"));
 let trtController=null;
 try{if(trtAtivo())trtController=criarControleTrt({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: serviço de trancamento indisponível; configuração não exibida.');}
-function mountTrt(){const host=document.querySelector('[data-trt-host]');if(host&&!trtController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}trtController?.montar(host,state.view==='gerenciador-trancamento'?'equipe':'aluno');}
+function mountTrt(){const host=document.querySelector('[data-trt-host]');if(host&&!trtController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');trtController?.montar(host,state.view==='gerenciador-trancamento'?'equipe':'aluno',filtro);}
+let meusPedidosController=null;
+try{if(trtAtivo())meusPedidosController=criarControleMeusPedidos();}catch{console.warn('GRADIP: acompanhamento indisponível.');}
+function mountMeusPedidos(){meusPedidosController?.montar(document.querySelector('[data-meus-pedidos-host]'));}
 let pessoasController=null;
 try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear(),onAcesso:acesso=>{
  const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;filtrarAcessos();
@@ -100,6 +105,7 @@ function initShell(){
  if(select&&window.GradipTheme)select.value=window.GradipTheme.getPreference();
  applyRouteLifecycle(document,pageTitle(),state.audience);
  mountTrt();
+ mountMeusPedidos();
  mountPessoas();
  mountConta();
 }
@@ -117,7 +123,7 @@ function paintPage(){
  const shell=document.querySelector(".app-shell");
  if(shell)shell.dataset.pageKind=pageKindFor(state.view,byId);
  const sourceChip=document.querySelector(".chip-test");
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','pessoas'].includes(state.view);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','pessoas','meus-pedidos','painel-servidores'].includes(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state);
  const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL';
@@ -142,6 +148,7 @@ function paintPage(){
   if(current&&!group.open)group.open=true;
  });
  mountTrt();
+ mountMeusPedidos();
  mountPessoas();
  mountConta();
 }

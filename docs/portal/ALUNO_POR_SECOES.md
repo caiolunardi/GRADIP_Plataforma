@@ -36,3 +36,8 @@ Reaproveitados os ícones vetoriais e os tokens existentes do portal. Nenhum lin
 ## Publicação conjunta
 
 A revisão desta rodada inclui o login e e-mail alternativo da rodada 144, ainda não publicados pelo responsável. Usar somente a revisão combinada com `ImportarPessoas.ps1 -AtualizarPortais`. O operador atualiza os dois Workers e preserva os cadastros reais e as permissões, sem nova carga ou migrations. A conferência visual e do login será feita depois pelo responsável, no PC autenticado.
+
+
+## Acompanhamento dos pedidos — rodada 147
+
+A sidebar passa a ter também **Meus pedidos**, num grupo de acompanhamento separado das cinco seções. A rota abre a consulta protegida da própria conta, inicialmente para TRT, com situação, detalhes, histórico público e comprovante. As categorias, Grade direta e Ajuda permanecem preservadas. O catálogo passa a 28 rotas (15 aluno, 12 equipe e uma entrada de laboratório). Ver [contrato do acompanhamento](ACOMPANHAMENTO.md). Este incremento é publicado junto dos anteriores pelo mesmo operador de atualização.

@@ -10,7 +10,7 @@ As seções de implementação/ativação abaixo preservam a descrição do cand
 
 Implementação candidata do piloto escolhido na D-039, preparada em 28/11/2026 a pedido do responsável: “certo, bora tornar o formulario de trancamento total utilizavel”. Base de produto: PR #27 em `68e120eab6dd33dd8c0b98de98ccf89d7db7bb3e`, que contém o banco P3 e a correção já publicada exclusivamente na homologação. A main ainda não contém esse banco; este trabalho não integra os PRs anteriores por inferência.
 
-O formulário passa a receber requerimentos, não a efetivar automaticamente trancamentos no Júpiter. O incremento também permite à equipe autorizada listar, abrir, concluir o atendimento e reabrir pedidos. Histórico avançado, relatórios, notas e aviso manual continuam fora deste incremento. Nenhum pedido legado foi migrado.
+O formulário passa a receber requerimentos, não a efetivar automaticamente trancamentos no Júpiter. O incremento também permite à equipe autorizada listar, abrir, concluir o atendimento e reabrir pedidos. O acompanhamento público foi acrescentado na rodada 147; relatórios, notas e aviso manual continuam fora deste incremento. Nenhum pedido legado foi migrado.
 
 **Calibração aplicada:** N2-C2 na interface e N3-C2 na sessão, autorização, escrita transacional e justificativa restrita. O perfil é do incremento, não uma nova classificação uniforme de todo o GRADIP. Controles: núcleo de acesso existente; validação nos dois lados; guarda no batch; idempotência; texto restrito separado; testes D1 e jornada no navegador; revisão independente e aceite antes da ativação compartilhada. Encerrar ao demonstrar esta jornada; não reabrir os critérios P3 já encerrados nem construir outro verificador.
 
@@ -24,7 +24,7 @@ O formulário passa a receber requerimentos, não a efetivar automaticamente tra
 2. Conferir nome/número USP e informar ingresso e contato. Dados do cadastro são inicialmente somente leitura; a opção de correção registra divergência para a equipe, sem modificar o cadastro.
 3. Ler as orientações e confirmar o pedido. A justificativa é opcional e limitada a 4.000 caracteres. Havendo pedido pendente, há confirmação adicional explícita, reconferida dentro do batch.
 4. Enviar e receber comprovante com a referência efetivamente gravada e o horário. Se o catálogo não atribui protocolo, mostrar o UUID do pedido como identificador, sem inventar sequência ou chamá-lo de protocolo.
-5. Consultar até 20 pedidos recentes da própria conta e sair pelo botão de saída. Dados e credenciais não são guardados em localStorage/sessionStorage ou na URL.
+5. Consultar até 20 pedidos recentes no formulário ou abrir **Meus pedidos** para a lista paginada, detalhes, andamento público e impressão do comprovante. O escopo continua sendo a própria conta Google. Sair pelo menu da conta. Dados e credenciais não são guardados em localStorage/sessionStorage ou na URL.
 
 Perda de resposta ou HTTP 5xx mantém a intenção em memória e bloqueia novo preenchimento até a confirmação da mesma tentativa. A repetição usa os mesmos identificadores e o mesmo conteúdo. Não há retry automático. Serviço fechado não aceita envio. Falha/negativa nunca aparece como sucesso.
 
