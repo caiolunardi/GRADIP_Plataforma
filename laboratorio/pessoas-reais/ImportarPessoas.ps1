@@ -19,8 +19,15 @@ if (-not $Arquivo) {
   $Arquivo = $seletorGradip.FileName
 }
 if (-not (Test-Path -LiteralPath $Arquivo -PathType Leaf)) { throw 'Pacote privado nao localizado.' }
-$versaoNodeGradip = & node -p 'process.versions.node.split(".")[0]'
-if ($LASTEXITCODE -ne 0 -or [int]$versaoNodeGradip -lt 22) { throw 'Este roteiro precisa de Node 22 ou superior.' }
+# Conferir a versao sem JavaScript inline: o PowerShell 5.1 remove aspas
+# internas ao repassar argumentos para executaveis nativos.
+$versaoNodeGradip = & node --version
+if ($LASTEXITCODE -ne 0 -or $versaoNodeGradip -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
+  throw 'Nao foi possivel consultar a versao do Node.'
+}
+if ([version]($versaoNodeGradip.Substring(1)) -lt [version]'22.0.0') {
+  throw 'Este roteiro precisa de Node 22 ou superior.'
+}
 New-Item -ItemType Directory -Force -Path $operacaoGradip,$dadosGradip,$ferramentasGradip | Out-Null
 Expand-Archive -LiteralPath $Arquivo -DestinationPath $dadosGradip -Force
 $manifestoGradip = Get-Content -LiteralPath (Join-Path $dadosGradip 'manifesto-privado.json') -Raw -Encoding UTF8 | ConvertFrom-Json

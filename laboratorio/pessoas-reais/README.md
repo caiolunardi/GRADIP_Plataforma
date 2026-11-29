@@ -56,3 +56,9 @@ Regras individuais explícitas substituem as herdadas do setor. Sem regra indivi
 Cargo e vínculo não concedem direitos. Só servidor/docente pode receber matriz pessoal; aluno sem vínculo funcional é recusado na equipe. A confirmação administrativa da conta Google continua separada das permissões. Caixas compartilhadas dos setores são limitadas a consulta; alterações devem ser feitas pela conta nominal de uma pessoa. O mestre tem acesso integral protegido.
 
 Concessões do setor abrangem os menus selecionados e são herdadas por seus colaboradores ativos. Perfis legados com escopo explícito continuam limitados por esse escopo. Retirar acesso revoga as sessões afetadas; a guarda é repetida no batch, cobrindo alterações ocorridas entre a preparação e a gravação. Apenas Pessoas e TRT têm operações conectadas neste pacote; os outros fluxos continuam prévias/preparação.
+
+## Correção de compatibilidade com Windows PowerShell 5.1
+
+A primeira tentativa remota informada pelo responsável parou na leitura da versão local: o PowerShell 5.1 retirou aspas do JavaScript passado a `node -p`. O Node instalado era 24.18.0 e atendia ao requisito. Esse erro ocorreu antes da extração do pacote, instalação de ferramentas ou chamada ao operador Cloudflare.
+
+A leitura passou a usar `node --version`; a comparação é feita no próprio PowerShell. Reutilizar o mesmo ZIP e o preparo existentes, com o bootstrap atualizado. A verificação da versão não exige trocar ou reinstalar o Node.

@@ -11,3 +11,7 @@ A matriz individual substitui a herdada do setor. Seção limita os menus. Ausê
 O operador reutiliza o preparo institucional do piloto, confere conta/UUID/vínculos dos Workers, guarda exportação e versões, fecha a API durante a carga e permite retomada. Repetição de carga concluída preserva edições posteriores. O nome técnico do D1 e os URLs continuam os atuais. P3/B5 e Google não são alterados. TRT permanece ensaio exclusivo do mestre, sem inventar vínculo de aluno ou emitir e-mails.
 
 A carga completa foi conferida em D1 temporário local, com os 624 registros e zero FK. Resumo final das verificações em [validação](../../docs/pessoas/real/validacao/RESUMO.json). A importação/publicação remota ainda será executada pelo responsável no Windows já autenticado; não declarar base remota convertida apenas com os resultados locais.
+
+## Correção após a primeira tentativa no Windows
+
+O responsável informou falha repetida em `node -p` com Windows PowerShell 5.1 e Node 24.18.0. O erro foi do escape de aspas do bootstrap, antes do operador remoto. A consulta agora usa `node --version` e compara a versão no PowerShell. O mesmo pacote de dados continua válido. Testes locais do operador foram repetidos; não houve execução do PowerShell 5.1 neste ambiente Linux nem nova operação remota.
