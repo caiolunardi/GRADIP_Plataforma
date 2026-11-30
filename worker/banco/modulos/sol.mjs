@@ -31,7 +31,11 @@ const PERIODO = /^[0-9]{4}[12]$/;
 const EMAIL_DA_SESSAO = '(SELECT email_login FROM ace_identidades WHERE id = $conta)';
 const PROTOCOLO = '(SELECT protocolo FROM sol_solicitacoes WHERE id = $entidade)';
 // O recibo diz só que o pedido foi recebido e o protocolo; nunca a situação da identificação (SOL-R06).
-const corpoDoRecibo = `'Recebemos o seu pedido de ' || (SELECT t.nome FROM sol_tipos AS t JOIN sol_solicitacoes AS s ON s.tipo_codigo = t.codigo WHERE s.id = $entidade) || '.' || coalesce(' Protocolo: ' || ${PROTOCOLO} || '.', '') || ' Esta mensagem é automática; não responda.'`;
+// Texto aprovado pelo responsável em 30/11/2026 (B1).
+const corpoDoRecibo = `'Recebemos o seu pedido de ' || (SELECT t.nome FROM sol_tipos AS t JOIN sol_solicitacoes AS s ON s.tipo_codigo = t.codigo WHERE s.id = $entidade) || '.' || coalesce(' Protocolo: ' || ${PROTOCOLO} || '.', '')
+  || char(10) || 'Você receberá um aviso assim que seu pedido for processado.'
+  || char(10) || char(10) || 'Esta mensagem é automática, por favor não responda.'
+  || char(10) || char(10) || 'Atenciosamente,' || char(10) || 'Equipe do Serviço de Graduação' || char(10) || 'Instituto de Psicologia da USP'`;
 const recibo = (modulo) => [
   ...instrucoesDeMensagem({ modulo, finalidade: 'SOL.RECIBO', destinatario: 'SELECT email_login AS endereco, pessoa_id FROM ace_identidades WHERE id = $conta',
     assunto: `'Pedido recebido' || coalesce(' — ' || ${PROTOCOLO}, '')`, corpo: corpoDoRecibo }),

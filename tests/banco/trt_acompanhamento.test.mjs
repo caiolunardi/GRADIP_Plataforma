@@ -170,7 +170,9 @@ test('Aviso ao aluno (B1, TRT.ALUNO.AVISAR): separado do Concluir, sem "atendido
  await c.db.prepare("UPDATE sol_notificacoes SET criada_em='2026-01-01T00:00:00.000Z' WHERE solicitacao_id=?1").bind(d.id).run();
  sucesso(await c.equipe('TRT.ALUNO.AVISAR',{id:d.id,versao:2,modelo:'ATENDIDO'}));
  const atendido=await um(c.db,"SELECT m.corpo_texto AS corpo FROM sol_notificacoes AS n JOIN int_mensagens AS m ON m.id=n.mensagem_id WHERE n.solicitacao_id=?1 AND n.finalidade='AVISO_CONCLUSAO'",d.id);
- assert.ok(atendido.corpo.includes('foi atendido pelo Serviço de Graduação'),atendido.corpo);assert.ok(!/trancad[ao]/i.test(atendido.corpo.replace('trancamento','')),atendido.corpo);
+ assert.ok(atendido.corpo.includes('foi atendido pelo Serviço de Graduação'),atendido.corpo);assert.match(atendido.corpo,/enviado em \d{2}\/\d{2}\/\d{4}, foi atendido/);assert.ok(atendido.corpo.includes('Jupiterweb (https://uspdigital.usp.br/jupiterweb/)'),atendido.corpo);assert.ok(!atendido.corpo.includes(d.id),atendido.corpo);
+ const recibo=await um(c.db,"SELECT m.assunto,m.corpo_texto AS corpo FROM sol_notificacoes AS n JOIN int_mensagens AS m ON m.id=n.mensagem_id WHERE n.solicitacao_id=?1 AND n.finalidade='RECIBO'",d.id);
+ assert.ok(recibo,'sem recibo');{assert.equal(recibo.assunto,'Pedido recebido');for(const trecho of ['Recebemos o seu pedido de Trancamento total de matrícula.','Você receberá um aviso assim que seu pedido for processado.','Esta mensagem é automática, por favor não responda.','Instituto de Psicologia da USP'])assert.ok(recibo.corpo.includes(trecho),recibo.corpo);}assert.ok(!/trancad[ao]/i.test(atendido.corpo.replace('trancamento','')),atendido.corpo);
  await c.db.prepare("UPDATE sol_notificacoes SET criada_em='2026-01-01T00:00:00.000Z' WHERE solicitacao_id=?1").bind(d.id).run();
  assert.equal((await c.equipe('TRT.ALUNO.AVISAR',{id:d.id,versao:2,modelo:'ATENDIDO'})).motivo,'AVISO_JA_ENVIADO');
  sucesso(await c.equipe('TRT.ALUNO.AVISAR',{id:d.id,versao:2,modelo:'ATENDIDO',reenviar:true}));

@@ -22,3 +22,9 @@
 ## Validação
 
 Banco 232/232, frontend 124/124, laboratório (sem navegador) 29/29, formulários no Chromium 1/1. O teste "Portal real no Chromium" já falhava no `main` (texto "Cadastros reais" não encontrado), antes desta rodada; fica registrado para correção à parte. A jornada `tests/trt/browser.test.mjs` também falha no `main` neste container (o login fictício não abre a sessão entre portas diferentes); as telas novas foram conferidas por renderização e captura. Nenhuma operação remota, migration ou publicação.
+
+## Depois da publicação (30/11, noite)
+
+- Primeiro e-mail real pelo adaptador de produção (teste para o responsável), depois de corrigir o aud publicado (`1` lido no lugar de `l`). O ciclo passa a registrar no log a recusa do Worker.
+- Histórico do TT carregado no D1 real pelo responsável: 20 pedidos concluídos, backup preservado, nenhum e-mail.
+- Textos aprovados pelo responsável: a confirmação ganha a linha "Você receberá um aviso assim que seu pedido for processado." e a assinatura; o aviso de atendimento troca o identificador interno pela data do pedido e orienta a conferir a matrícula no Jupiterweb.
