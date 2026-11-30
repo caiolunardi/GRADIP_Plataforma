@@ -81,3 +81,20 @@ test('Operador: envios-privado.json é validado e a conta de envio entra com aud
  assert.equal((await db.prepare("SELECT count(*) n FROM aud_eventos WHERE operacao_codigo='INT.CLIENTE.SALVAR'").first()).n,1);
  const alt=await db.prepare("SELECT count(*) n,max(valor_omitido) o,max(valor_novo) v FROM aud_alteracoes WHERE tabela='int_clientes'").first();assert.equal(alt.n,1);assert.equal(alt.o,1);assert.equal(alt.v,null);
 });
+
+test('Operador: mensagem de teste opcional entra uma vez na fila e o adaptador a recebe',{timeout:120000},async t=>{
+ const {validarEnvios,sqlMensagemTeste}=await import('./envios.mjs');const {idEstavel}=await import('./importacao.mjs');
+ const e=validarEnvios({adaptador_audiencia:'123-abc.apps.googleusercontent.com',conta_execucao:'envios.fixture@usp.br',responder_para:'graduacao.fixture@usp.br',teste_para:'Mestre.Fixture@usp.br'});
+ assert.deepEqual(sqlMensagemTeste({...e,teste_para:null},{tarefa:'x',mensagem:'y'}),[]);
+ assert.throws(()=>validarEnvios({...e,teste_para:'nao-e-email'}),/TESTE_PARA/);
+ const {db,g,worker,env}=await cenario(t,undefined);const ids={tarefa:idEstavel('tarefa-t'),mensagem:idEstavel('mensagem-t')};
+ for(let i=0;i<2;i++)for(const l of sqlMensagemTeste(e,ids))await db.prepare(l).run();
+ const r=await db.prepare("SELECT t.estado,m.assunto,d.endereco,d.papel FROM int_tarefas AS t JOIN int_mensagens AS m ON m.tarefa_id=t.id JOIN int_mensagem_destinatarios AS d ON d.mensagem_id=m.id WHERE t.id=?1").bind(ids.tarefa).all();
+ assert.equal(r.results.length,1);assert.equal(r.results[0].estado,'PENDENTE');assert.equal(r.results[0].endereco,'mestre.fixture@usp.br');
+ await db.prepare("UPDATE int_clientes SET conta_execucao='envios.fixture@usp.br' WHERE codigo='ADAPTADOR_WORKSPACE'").run();
+ const chamar=async(rota,corpo)=>{const tok=await g.token({aud:e.adaptador_audiencia,email:'envios.fixture@usp.br',sub:'conta-execucao',hd:'usp.br'});const r=await worker.fetch(new Request('https://equipe.fixture.invalid/api/adaptador/'+rota,{method:'POST',headers:{authorization:'Bearer '+tok,'x-gradip-cliente':'ADAPTADOR_WORKSPACE','content-type':'application/json'},body:JSON.stringify(corpo)}),{...env,DEMO_PORTAL:'EQUIPE',ADAPTADOR_AUDIENCIAS:e.adaptador_audiencia});return r.json();};
+ const res=await chamar('reservar',{execucao_id:crypto.randomUUID()});const x=res.tarefas.find(y=>y.id===ids.tarefa);assert.ok(x,JSON.stringify(res));assert.equal(x.mensagem.responder_para,'graduacao.fixture@usp.br');
+ const c=await chamar('concluir',{execucao_id:crypto.randomUUID(),tarefa_id:x.id,reserva_id:x.reserva_id,resultado:'SUCESSO',retorno:{gmail_mensagem_id:'g1'},erro:null});assert.equal(c.resposta,'SUCESSO',JSON.stringify(c));
+ assert.equal((await db.prepare('SELECT estado FROM int_tarefas WHERE id=?1').bind(ids.tarefa).first()).estado,'CONCLUIDA');
+ assert.deepEqual((await db.prepare('PRAGMA foreign_key_check').all()).results,[]);
+});

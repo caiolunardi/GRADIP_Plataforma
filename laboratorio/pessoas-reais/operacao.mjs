@@ -8,7 +8,7 @@ import {construir,RAIZ} from '../trt-demo/construir.mjs';
 import {MARCA as MARCA_ANTIGA} from '../trt-demo/worker.mjs';
 import {MARCA_REAL,MARCA_MANUTENCAO,MESTRE,hash,validarLote,planejar,TABELAS_RETRATO,sqlInicio,sqlLimpeza,montarCarga,conferirCarga,sqlFecho,sqlValor as q} from './importacao.mjs';
 import {conferirMigrations,atualizarFormularios} from './atualizar-formularios.mjs';
-import {lerEnvios,varsEnvios,sqlContaExecucao} from './envios.mjs';
+import {lerEnvios,varsEnvios,sqlContaExecucao,sqlMensagemTeste} from './envios.mjs';
 import {idEstavel} from './importacao.mjs';
 export const BANCO='gradip-demo-congregacao-20261130';
 export const WORKERS={ALUNO:'gradip-plataforma-beta',EQUIPE:'gradip-servidores-beta'};
@@ -85,6 +85,7 @@ export async function executar(a=process.argv.slice(2)){
    if(atualizar||!estado.publicacoes[p]){console.log('Publicando o portal '+p.toLowerCase()+'...');const log=wr(['deploy','--secrets-file',segredos,'--no-autoconfig','--old-asset-ttl','604800','--tag','pessoas-reais-20261129']);if(!log.includes(URLS[p]))fail('URL_PUBLICADA_DIVERGENTE');estado.publicacoes[p]=current(p);if(atualizar){estado.atualizacoes??=[];estado.atualizacoes.push({portal:p,anterior:versao,publicada:estado.publicacoes[p],registrada_em:new Date().toISOString()});}save();}
   }
   if(envios){etapa='envios';console.log('Registrando a conta que envia os e-mails do portal...');sql('05-envios',sqlContaExecucao(envios,{identidadeMestre:root[0].identidade_id,pessoaMestre:MESTRE,execucao:idEstavel('envios:'+envios.conta_execucao+':'+envios.adaptador_audiencia)}));
+   if(envios.teste_para){const chave='teste:'+envios.teste_para+':'+envios.conta_execucao;sql('06-envio-teste',sqlMensagemTeste(envios,{tarefa:idEstavel('tarefa-'+chave),mensagem:idEstavel('mensagem-'+chave)}));}
    const cli=consulta("SELECT conta_execucao,ativo FROM int_clientes WHERE codigo='ADAPTADOR_WORKSPACE'");if(cli.length!==1||cli[0].conta_execucao!==envios.conta_execucao||cli[0].ativo!==1)fail('CONTA_DE_ENVIO_NAO_CONFIRMADA');
    const r=await fetch(URLS.EQUIPE+'/api/adaptador/reservar',{method:'POST',headers:{'content-type':'application/json','x-gradip-cliente':'ADAPTADOR_WORKSPACE'},body:'{}',signal:AbortSignal.timeout(30000)});if(r.status!==401)fail('ROTA_DO_ADAPTADOR_NAO_CONFIRMADA');}
   etapa='smoke';for(const p of ['ALUNO','EQUIPE']){const r=await fetch(URLS[p]+'/__demo/contexto',{signal:AbortSignal.timeout(30000)}),c=await r.json();if(!r.ok||c.cadastro!=='PESSOAS_REAIS'||c.portal!==p||c.trancamento!=='ENSAIO_EXCLUSIVO_DO_MESTRE')fail('CONTEXTO_REAL_NAO_CONFIRMADO');const sem=await fetch(URLS[p]+'/api/operacoes/PES.PESSOAS.LISTAR',{method:'POST',headers:{origin:URLS[p],'content-type':'application/json','x-gradip-requisicao':'1'},body:'{}',signal:AbortSignal.timeout(30000)});if(![401,404].includes(sem.status))fail('LEITURA_SEM_LOGIN_NAO_RECUSADA');}

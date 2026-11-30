@@ -123,4 +123,6 @@ Com o arquivo `envios-privado.json` na pasta privada do operador (`%LOCALAPPDATA
 - Depois da publicação, o operador grava a conta remetente em `int_clientes` (equivale a `INT.CLIENTE.SALVAR` pelo mestre, com evento de auditoria e o e-mail omitido da alteração). É a única escrita do `-AtualizarPortais` e não se repete na retomada.
 - A conferência final exige 401 sem token em `/api/adaptador/reservar`, o que prova que a rota existe.
 
+A chave opcional `teste_para` põe na fila uma única mensagem de teste para esse endereço, já que o ensaio do TT não manda e-mail. Ela serve para conferir o adaptador antes da virada.
+
 Sem o arquivo, nada muda no envio. O TT continua em ensaio do mestre: a chave `TRT_LIBERADO` não entra por este modo. Instalação do Apps Script em [adaptador/producao-email/LEIA-ME.md](../../adaptador/producao-email/LEIA-ME.md).

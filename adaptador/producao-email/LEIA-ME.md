@@ -58,9 +58,9 @@ Tudo o que estiver `PENDENTE` será enviado quando o adaptador começar.
 
 1. Com `AMBIENTE = homologacao`, o adaptador só envia para os endereços de
    `DESTINOS_PERMITIDOS`; qualquer outro destino falha sem envio
-   (`DESTINO_NAO_PERMITIDO`). Fazer um pedido de ensaio de TT pela conta do
-   mestre e executar `cicloDoAdaptador` à mão. O recibo deve chegar, e a
-   linha do tempo do pedido mostra "Confirmação enviada por e-mail".
+   (`DESTINO_NAO_PERMITIDO`). O ensaio do TT não manda e-mail; por isso o
+   `envios-privado.json` aceita `teste_para`, que põe na fila uma mensagem
+   de teste. Executar `cicloDoAdaptador` à mão: a mensagem deve chegar.
 2. Se o Gmail recusar por permissão, o erro diz o escopo que falta: anotar
    e ajustar o manifesto antes de seguir.
 3. Virada: `AMBIENTE = producao` (a lista de destinos deixa de valer) e um
