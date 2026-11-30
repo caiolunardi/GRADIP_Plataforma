@@ -126,3 +126,12 @@ Com o arquivo `envios-privado.json` na pasta privada do operador (`%LOCALAPPDATA
 A chave opcional `teste_para` põe na fila uma única mensagem de teste para esse endereço, já que o ensaio do TT não manda e-mail. Ela serve para conferir o adaptador antes da virada.
 
 Sem o arquivo, nada muda no envio. O TT continua em ensaio do mestre: a chave `TRT_LIBERADO` não entra por este modo. Instalação do Apps Script em [adaptador/producao-email/LEIA-ME.md](../../adaptador/producao-email/LEIA-ME.md).
+
+## Histórico do Trancamento Total (rodada 155)
+
+`ImportarPessoas.ps1 -HistoricoTrt <arquivo.csv> -Plano` lê a aba de respostas do gerenciador v1.0, exportada em CSV pelo Planilhas Google (Arquivo > Fazer download > CSV). Também lê o cadastro atual (só leitura) e grava o plano e as divergências na pasta privada. Sem `-Plano`, o modo faz um backup do D1, importa os pedidos como `MIGRACAO` e confere a carga. Ele não publica Workers e não põe nada na fila de e-mails.
+
+- **ID:** o Registro ID do legado, quando válido e único. Sem ele, o ID sai de um HMAC da linha com o segredo da migração, que nasce uma vez em `segredo-migracao-privado.txt`. Por isso, repetir o mesmo CSV não duplica nada.
+- **Identificação:** primeiro pelo Nº USP, depois pelo e-mail (atual ou antigo) do cadastro. Se os dois discordam, o pedido fica com `CONFLITO_NUSP`. Sem nenhum dos dois, fica com `SEM_CADASTRO` e o nome informado. Nada é corrigido em silêncio.
+- **Linha do tempo:** cada pedido ganha recebido, concluído (com nota quando a planilha não tem a data), aviso enviado (quando há data em "E-mail Enviado") e o evento `MIGRADA`, que traz a linha e o lote sem copiar conteúdo.
+- **Recusa:** linha sem confirmação "SIM", com carimbo inválido ou com e-mail inválido não entra e aparece no plano.

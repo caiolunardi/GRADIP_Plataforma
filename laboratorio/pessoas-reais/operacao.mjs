@@ -10,6 +10,7 @@ import {MARCA_REAL,MARCA_MANUTENCAO,MESTRE,hash,validarLote,planejar,TABELAS_RET
 import {conferirMigrations,atualizarFormularios} from './atualizar-formularios.mjs';
 import {lerEnvios,varsEnvios,sqlContaExecucao,sqlMensagemTeste} from './envios.mjs';
 import {idEstavel} from './importacao.mjs';
+import {importarHistoricoTrt} from './historico-trt-operacao.mjs';
 export const BANCO='gradip-demo-congregacao-20261130';
 export const WORKERS={ALUNO:'gradip-plataforma-beta',EQUIPE:'gradip-servidores-beta'};
 const URLS={ALUNO:'https://gradip-plataforma-beta.gradip-usp.workers.dev',EQUIPE:'https://gradip-servidores-beta.gradip-usp.workers.dev'};
@@ -25,7 +26,7 @@ export function conferirAlvo(estado,prova,bancos,conta){
  const alvo=bancos.filter(x=>x.name===BANCO);if(alvo.length!==1||alvo[0].uuid!==estado.id)fail('UUID_DO_BANCO_DIVERGENTE');return {conta:estado.conta,id:estado.id};
 }
 export async function executar(a=process.argv.slice(2)){
- const v=k=>a.includes(k)?a[a.indexOf(k)+1]:null,migrarFormularios=a.includes('--atualizar-formularios'),atualizarAmbos=migrarFormularios||a.includes('--atualizar-portais'),atualizar=atualizarAmbos||a.includes('--atualizar-portal');
+ const v=k=>a.includes(k)?a[a.indexOf(k)+1]:null,historico=v('--historico-trt'),migrarFormularios=a.includes('--atualizar-formularios'),atualizarAmbos=migrarFormularios||a.includes('--atualizar-portais'),atualizar=atualizarAmbos||a.includes('--atualizar-portal');
  const privada=resolve(v('--privada')??join(process.env.LOCALAPPDATA??'.','GRADIP','Congregacao-20261130','operacao-google-privada'));
  const dados=resolve(v('--dados')??'.'),saida=resolve(v('--saida')??join(process.env.LOCALAPPDATA??'.','GRADIP','Pessoas-reais','operacao-privada'));
  let etapa='leitura_local',seq=0;
@@ -33,7 +34,7 @@ export async function executar(a=process.argv.slice(2)){
   const loteArquivo=join(dados,'pessoas-reais-privado.json'),bytes=readFileSync(loteArquivo),loteHash=hash(bytes),manifesto=ler(join(dados,'manifesto-privado.json'));
   if(manifesto.schema!==1||manifesto.sha256!==loteHash||manifesto.arquivo!=='pessoas-reais-privado.json')fail('LOTE_PRIVADO_NAO_CONFERE');
   const lote=JSON.parse(bytes.toString('utf8')),contagem=validarLote(lote);
-  if(!a.includes('--executar')){console.log(JSON.stringify({importacao_pessoas:'PLANO',...contagem,banco:BANCO,backup_obrigatorio:true,modo:migrarFormularios?'FORMULARIOS':atualizar?'PORTAIS':'IMPORTACAO',efeitos_remotos:0,contas_google_e_pastas:'PRESERVADAS'}));return;}
+  if(!a.includes('--executar')&&!historico){console.log(JSON.stringify({importacao_pessoas:'PLANO',...contagem,banco:BANCO,backup_obrigatorio:true,modo:migrarFormularios?'FORMULARIOS':atualizar?'PORTAIS':'IMPORTACAO',efeitos_remotos:0,contas_google_e_pastas:'PRESERVADAS'}));return;}
   mkdirSync(saida,{recursive:true});
   const legado=ler(join(privada,'estado-privado.json')),google=ler(join(privada,'config-google-privada.json')),segredos=join(privada,'segredos-google-privados.json');
   if(!/^[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(google.google_client_id??'')||typeof google.email!=='string'||!google.email.endsWith('@usp.br')||typeof ler(segredos).IMPRESSAO_CHAVE!=='string'||ler(segredos).IMPRESSAO_CHAVE.length<32)fail('CONFIGURACAO_PRIVADA_INVALIDA');
@@ -55,9 +56,10 @@ export async function executar(a=process.argv.slice(2)){
   if(estado.loteHash!==loteHash||estado.conta!==legado.conta||estado.id!==legado.id||estado.banco!==BANCO)fail('RETOMADA_COM_ALVO_OU_LOTE_DIFERENTE');
   const save=()=>gravar(statePath,estado);save();
   const marca=consulta('SELECT marca FROM demo_congregacao WHERE id=1');if(marca.length!==1||![MARCA_ANTIGA,MARCA_MANUTENCAO,MARCA_REAL].includes(marca[0].marca))fail('MARCADOR_DO_BANCO_DIVERGENTE');
-  if(atualizar&&(marca[0].marca!==MARCA_REAL||consulta('SELECT estado FROM pes_importacoes WHERE id='+q(loteHash))[0]?.estado!=='CONCLUIDA'))fail('ATUALIZACAO_EXIGE_CONVERSAO_CONCLUIDA');
+  if((atualizar||historico)&&(marca[0].marca!==MARCA_REAL||consulta('SELECT estado FROM pes_importacoes WHERE id='+q(loteHash))[0]?.estado!=='CONCLUIDA'))fail('ATUALIZACAO_EXIGE_CONVERSAO_CONCLUIDA');
   if(marca[0].marca!==MARCA_ANTIGA&&!estado.backup)fail('CONVERSAO_SEM_CUSTODIA_PRIVADA');
-  if(atualizar){etapa='schema';conferirMigrations(consulta,RAIZ,{aceitarAnterior:migrarFormularios});}
+  if(atualizar||historico){etapa='schema';conferirMigrations(consulta,RAIZ,{aceitarAnterior:migrarFormularios});}
+  if(historico){etapa='historico_trt';console.log('Importando o histórico do Trancamento Total (sem e-mail e sem publicar)...');const r=await importarHistoricoTrt({csvPath:resolve(historico),privada,saida,consulta,sql,wr,executar:a.includes('--executar')});gravar(join(saida,'RESUMO_HISTORICO_TRT_SANITIZADO.json'),{...r,plano_privado:undefined});console.log(JSON.stringify({...r,plano_privado:undefined}));return;}
   const current=p=>{const arr=jsonWrangler(wr(['deployments','list','--name',WORKERS[p],'--json']));const d=arr.toSorted((a,b)=>String(a.created_on).localeCompare(String(b.created_on))).at(-1);if(d?.versions?.length!==1||d.versions[0].percentage!==100||!uuid(d.versions[0].version_id))fail('IMPLANTACAO_NAO_UNITARIA');return d.versions[0].version_id;};
   etapa='backup';console.log('Preservando o banco e as versões dos dois portais...');
   for(const p of ['ALUNO','EQUIPE'])if(!estado.backups[p]||migrarFormularios){const versao=current(p);if(migrarFormularios&&versao!==estado.backups[p]&&versao!==estado.publicacoes[p])fail('WORKER_MUDOU_DURANTE_CONVERSAO');const detalhe=jsonWrangler(wr(['versions','view',versao,'--name',WORKERS[p],'--json']));const binding=detalhe.resources?.bindings?.find(b=>b.name==='BANCO'&&b.type==='d1');if(detalhe.id!==versao||(binding?.id??binding?.database_id)!==legado.id)fail('WORKER_NAO_APONTA_PARA_O_BANCO_PROVADO');gravar(join(saida,(migrarFormularios?'backup-formularios-worker-':'backup-worker-')+p.toLowerCase()+(migrarFormularios?'-'+versao:'')+'-privado.json'),detalhe);if(!estado.backups[p])estado.backups[p]=versao;save();}

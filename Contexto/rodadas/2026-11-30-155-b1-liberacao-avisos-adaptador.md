@@ -12,10 +12,11 @@
 
 6. **Telas do gerenciador.** Na ficha do pedido, "Avisar o aluno por e-mail": aviso de atendimento (só com o pedido concluído), mensagem livre e a lista dos avisos com a situação do envio; repetir o mesmo aviso pede um segundo clique. Abaixo da fila, "Relatórios": totais e tabelas por ingresso, ano e mês. Fora do ensaio e só para quem edita.
 7. **Operador.** `envios-privado.json` (fora do Git) faz o `-AtualizarPortais` configurar o Worker da equipe e gravar a conta remetente em `int_clientes`, com evento de auditoria. É a única escrita desse modo; sem o arquivo, nada muda.
+8. **Histórico do TT.** `historico-trt.mjs` (plano e SQL) e o modo `-HistoricoTrt` do operador (plano sem escrita; execução com backup, carga por pedidos inteiros e conferência). Ensaio no container com a planilha real enviada pelo responsável (20 linhas, todas concluídas; 17 sem data de conclusão), sem gravar nada no repositório nem no D1. A identificação só pode ser medida na base real.
 
 ## Falta no B1
 
-- Importador do histórico da planilha do gerenciador v1.0 (com dados fictícios no repositório).
+- Rodar `-HistoricoTrt` no PC de casa: primeiro com `-Plano`, depois para valer.
 - Publicar e ligar o adaptador (o clasp push e as propriedades do script já foram feitos pelo responsável em 30/11), primeiro envio com `DESTINOS_PERMITIDOS` e virada para `producao` com gatilho de 1 minuto.
 
 ## Validação

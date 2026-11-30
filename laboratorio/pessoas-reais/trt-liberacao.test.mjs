@@ -98,3 +98,16 @@ test('Operador: mensagem de teste opcional entra uma vez na fila e o adaptador a
  assert.equal((await db.prepare('SELECT estado FROM int_tarefas WHERE id=?1').bind(ids.tarefa).first()).estado,'CONCLUIDA');
  assert.deepEqual((await db.prepare('PRAGMA foreign_key_check').all()).results,[]);
 });
+
+test('Histórico importado aparece na fila de concluídos, abre na ficha e entra nos relatórios',{timeout:120000},async t=>{
+ const {planejarHistorico,sqlPedidoHistorico}=await import('./historico-trt.mjs');
+ const {db,login,op}=await cenario(t,undefined);
+ const csv='Situação,Carimbo de data/hora,Endereço de e-mail,Nome Completo,Número USP,Ano de Ingresso,E-mail para contato,Justificativa,Está ciente?,Registro ID,Versão,E-mail Enviado,Data de Conclusão\nConcluído,10/03/2026 09:00:00,sem.cadastro@exemplo.invalid,Pessoa Histórica,9900098,2021,,Texto restrito fictício.,SIM,00000000-0000-4000-8000-000000000201,1,,11/03/2026 10:00:00';
+ const p=planejarHistorico(csv,{segredo:'segredo-ficticio-da-migracao-0000000000',retrato:{pessoas:[],emails:[]},lote:'l'});
+ for(const s of sqlPedidoHistorico(p.pedidos[0],{lote:'l',agora:'2026-11-30T20:00:00.000Z'}))await db.prepare(s).run();
+ const root=await login(cadastroFicticio.email,'sujeito-local-ficticio');assert.equal(root.status,200,JSON.stringify(root));
+ const fila=await op('TRT.PEDIDOS.LISTAR',{estado:'CONCLUIDO',pagina:0},root.cookie);assert.equal(fila.status,200,JSON.stringify(fila.json));
+ const item=fila.json.resultado.pedidos.find(x=>x.id===p.pedidos[0].id);assert.ok(item,JSON.stringify(fila.json.resultado));assert.equal(item.nome,'Pessoa Histórica');
+ const ficha=await op('TRT.PEDIDO.ABRIR',{id:item.id},root.cookie);assert.equal(ficha.status,200,JSON.stringify(ficha.json));assert.equal(ficha.json.resultado.justificativa,'Texto restrito fictício.');assert.equal(ficha.json.resultado.ingresso_ano,2021);
+ const rel=await op('TRT.RELATORIO.GERAR',{},root.cookie);assert.equal(rel.status,200,JSON.stringify(rel.json));assert.ok(rel.json.resultado.relatorio.por_ingresso.some(x=>x.chave==='2021'));
+});
