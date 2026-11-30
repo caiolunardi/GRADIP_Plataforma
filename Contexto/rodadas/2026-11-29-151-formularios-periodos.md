@@ -43,3 +43,10 @@ Testes usam D1 efêmero, pessoas inventadas e Google local com assinatura fictí
 5. Receber o JSON sanitizado do operador e, após a conferência funcional, encaminhar o pacote acumulado ao Claude.
 
 Reversão de UI usa as versões anteriores registradas privadamente; não restaurar todo o D1 sobre dados posteriores. Ver [contrato operacional](../../docs/portal/FORMULARIOS_E_PERIODOS.md).
+
+
+## Retorno do responsável após publicar
+
+Revisão funcional publicada informada: `057eb8a3aaf2f5122e21fb83621b585e3522f55d`. [JSON do operador](../../docs/portal/FORMULARIOS_E_PERIODOS_PUBLICACAO_INFORMADA_20261129.json): atualização OK nos dois portais, uma migration aplicada, total 18, banco/mestre/backup preservados, importação não repetida, FK zero, sem e-mail ou operação no Drive.
+
+O responsável confirmou que as configurações estão funcionando e anexou captura de TRT contínuo com recebimento habilitado. Evidência classificada como relato do operador e confirmação visual/funcional do responsável. Não houve acesso remoto independente a Cloudflare/D1/Google por este agente, novo ensaio ou alteração de produto neste registro. Continua pendente a auditoria do Claude, e os outros formulários mantêm o roteiro de migração próprio.

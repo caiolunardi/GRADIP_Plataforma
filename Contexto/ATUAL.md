@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Publicação informada e uso confirmado — 29/11/2026
+
+O responsável executou a revisão funcional `057eb8a3aaf2f5122e21fb83621b585e3522f55d` no PC autenticado e enviou o [JSON final do operador](../docs/portal/FORMULARIOS_E_PERIODOS_PUBLICACAO_INFORMADA_20261129.json). Resultado informado: dois portais publicados, uma migration aplicada (total 18), FK zero, banco e identidade mestre preservados, sem repetir a importação, enviar e-mail ou operar o Drive. Backup preservado privadamente.
+
+Também informou “As configurações tao rolando” e enviou captura da tela Formulários e períodos, com TRT no regime Contínuo e Recebimento habilitado. Registrar como publicação e funcionamento **informados pelo responsável**; a captura comprova a tela em uso, sem constituir nova leitura independente do D1 ou comprovação isolada de todos os limites do calendário. O ensaio exclusivo da administração continua explícito na tela.
+
+O próximo encaminhamento é a auditoria independente do Claude sobre o pacote acumulado. Os demais formulários continuam no bloco seguinte. Este registro só altera documentação e não exige novo deploy.
+
 ## Formulários e períodos — rodada 151 (29/11/2026)
 
 O responsável autorizou o primeiro bloco do plano 150. Implementados menu Configurações → Formulários e períodos, calendário contínuo/sazonal por ano/semestre, habilitação explícita, prévia e histórico, consulta/edição pela matriz e projeção pública mínima do catálogo. TRT continua ensaio exclusivo da identidade mestre original; os Apps Scripts em produção permanecem com PERIODOS. Colação, Exclusão e modalidades de Intercâmbio ficam para a migração de cada formulário.

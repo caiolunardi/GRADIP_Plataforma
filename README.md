@@ -16,8 +16,10 @@ O Gerenciador de Pessoas já utiliza a base real autorizada pelo responsável: *
 | Conferência de Pessoas | Visão de pendências e informações opcionais, preparada nesta branch e ainda não publicada. |
 | Acompanhamento | Meus pedidos no aluno e resumo de atendimento na equipe, preparados nesta branch para o trancamento total. |
 | Fila de trancamento | Busca automática, período de recebimento e histórico com responsáveis, preparados para a publicação conjunta. |
-| Formulários e períodos | Primeiro bloco funcional: calendário contínuo/sazonal do TRT, permissões, auditoria e situação no aluno; aguarda atualização controlada. |
+| Formulários e períodos | Primeiro bloco publicado nos dois portais e funcionamento confirmado pelo responsável: calendário contínuo/sazonal do TRT, permissões, auditoria e situação no aluno. Total informado de 18 migrations e FK zero. |
 | Outros serviços | Prévias ou páginas informativas; as permissões configuradas não implementam os fluxos. |
+
+A publicação do controle de formulários na revisão `057eb8a3` foi informada pelo responsável. Ver [JSON final do operador](docs/portal/FORMULARIOS_E_PERIODOS_PUBLICACAO_INFORMADA_20261129.json).
 
 O estado mais recente desta branch está em [Contexto/ATUAL.md](Contexto/ATUAL.md). Publicação informada pelo responsável, teste local e funcionalidade apenas planejada são registrados separadamente. Os relatos de importação/publicação não equivalem a nova verificação remota independente.
 

@@ -5,8 +5,8 @@
 - [x] Primeiro bloco do plano 150: API agregada, menu/editor, matriz, situação no aluno e integração TRT.
 - [x] Migration aditiva 0050 sem concessões; atualização explícita com backup adicional e comparação de preservação.
 - [x] Preservar People real, calendário existente, histórico e ensaio exclusivo da identidade mestre original.
-- [ ] Publicar a revisão fixada da rodada 151 com -AtualizarFormularios, uma vez para os dois portais; não repetir importação de Pessoas.
-- [ ] Conferir visual/funcional e receber o JSON final do operador. -AtualizarPortais só serve depois que as 18 migrations estiverem aplicadas.
+- [x] Publicação da revisão 057eb8a3 nos dois portais informada pelo responsável: 0050 aplicada, total 18 migrations e FK zero; importação não repetida.
+- [x] JSON final recebido e funcionamento das configurações confirmado pelo responsável, com captura de TRT contínuo habilitado. Ver [resultado informado](../docs/portal/FORMULARIOS_E_PERIODOS_PUBLICACAO_INFORMADA_20261129.json). Registro não equivale a nova leitura remota independente.
 - [ ] Auditoria independente pelo Claude após a conferência funcional.
 - [ ] Migrar os formulários seguintes com calendários próprios; não declarar que o D1 já controla os Apps Scripts que leem PERIODOS.
 
