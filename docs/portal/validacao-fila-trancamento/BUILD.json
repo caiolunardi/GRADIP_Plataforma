@@ -1,0 +1,26 @@
+{
+  "resultado": "OK",
+  "quantidade": 4,
+  "cliente_google": "FICTICIO_LOCAL",
+  "dados_reais_no_build": true,
+  "entradas": {
+    "aluno/index.html": {
+      "bytes": 1240,
+      "sha256": "ccbf500fe3c79bee49534cbab384e398cc4b3ff5b553a8921ba7733ecdc81176"
+    },
+    "aluno/__beta_fallback/index.html": {
+      "bytes": 680,
+      "sha256": "7521c0117c607da7aabb610b208dca57f71809b12858dc0a9cfb3b356c57c251"
+    },
+    "equipe/index.html": {
+      "bytes": 1241,
+      "sha256": "85661265be2bab905efc09004e26476b00d947386df8bce9a4c98df9fa3d6e7b"
+    },
+    "equipe/__beta_fallback/index.html": {
+      "bytes": 680,
+      "sha256": "015599dee40a27a46ae8e30173cfff2ecf7cf10e567a7f012b279f091b462de4"
+    }
+  },
+  "migrations_copiadas_para_teste_local": 17,
+  "deploy": false
+}

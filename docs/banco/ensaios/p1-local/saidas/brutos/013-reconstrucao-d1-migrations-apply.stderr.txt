@@ -1,0 +1,7 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✘ [ERROR] CHECK constraint failed: natureza IN ('CRIACAO', 'EXPANSAO', 'CONTRACAO', 'RECONSTRUCAO', 'DADOS_REFERENCIA', 'TRANSFORMACAO_DADOS'): SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)
+
+
+🪵  Logs were written to "<trabalho>/logs-wrangler/wrangler-2026-11-16_16-10-25_927.log"

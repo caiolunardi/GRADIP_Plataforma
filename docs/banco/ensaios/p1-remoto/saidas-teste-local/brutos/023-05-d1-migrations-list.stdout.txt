@@ -1,0 +1,13 @@
+
+ ⛅️ wrangler 4.162.0 (update available 4.163.0)
+───────────────────────────────────────────────
+Resource location: local 
+
+Use --remote if you want to access the remote instance.
+
+Migrations to be applied:
+┌──────────────────────────────┐
+│ Name                         │
+├──────────────────────────────┤
+│ 0043_ensaio_falha_tardia.sql │
+└──────────────────────────────┘

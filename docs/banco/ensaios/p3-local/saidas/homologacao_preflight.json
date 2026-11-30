@@ -1,0 +1,13 @@
+{
+  "tem_0042": 0,
+  "em_execucao": 0,
+  "vigentes": 0,
+  "vencidas": 0,
+  "emails": 0,
+  "ultima_reserva_ate": null,
+  "tratamento_registrado": 0,
+  "agora": "2026-11-22T16:55:07.640Z",
+  "situacao": "OK",
+  "saida": 0,
+  "orientacao": "Nenhuma tarefa EM_EXECUCAO: as migrations pendentes, da 0041 em diante, podem ser aplicadas."
+}

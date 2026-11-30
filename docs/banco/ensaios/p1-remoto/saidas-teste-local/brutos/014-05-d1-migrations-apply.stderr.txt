@@ -1,0 +1,7 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✘ [ERROR] FOREIGN KEY constraint failed: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_FOREIGNKEY)
+
+
+🪵  Logs were written to "<trabalho>/logs-wrangler/wrangler-2026-11-16_17-21-45_806.log"

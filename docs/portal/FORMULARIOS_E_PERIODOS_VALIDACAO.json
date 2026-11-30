@@ -1,0 +1,34 @@
+{
+  "natureza": "VALIDACAO_LOCAL",
+  "base_commit": "7a1e40e427c598c2fc6d0e06f46c6e9b7bdbcc45",
+  "alvos": "D1_EFEMERO_E_GOOGLE_FICTICIO_ASSINADO",
+  "banco": {
+    "testes": 229,
+    "pass": 229,
+    "fail": 0
+  },
+  "frontend_operadores": {
+    "testes": 131,
+    "pass": 131,
+    "fail": 0
+  },
+  "migrations": {
+    "itens": 97,
+    "pass": 97,
+    "registros": 18,
+    "violacoes_fk": 0
+  },
+  "builds": 4,
+  "chromium": {
+    "jornadas": 2,
+    "pass": 2,
+    "axe_combinacoes": 56,
+    "fuso_nova_jornada": "Asia/Tokyo",
+    "locale": "pt-BR"
+  },
+  "migrations_anteriores_alteradas": false,
+  "importacao_repetida": false,
+  "efeitos_remotos": 0,
+  "publicacao": "PENDENTE_PC_AUTENTICADO",
+  "auditoria_claude": "PENDENTE_APOS_CONFERENCIA_FUNCIONAL"
+}

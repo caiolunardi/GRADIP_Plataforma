@@ -158,14 +158,6 @@ tr:hover td{background:var(--gradip-surface-2)}
 .detail-list dd{margin:0;font-size:13px;font-weight:700;overflow-wrap:anywhere}
 .help-items h3{margin-top:20px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:22000;background:var(--gradip-surface-elevated);color:var(--gradip-text);border:1px solid var(--gradip-border-strong);box-shadow:var(--gradip-shadow);padding:11px 18px;border-radius:10px;font-size:13px;max-width:min(90vw,600px)}
-.app-shell[data-nav-mode="tabs"]{grid-template-columns:minmax(0,1fr)}
-.app-shell[data-nav-mode="tabs"] .sidebar{position:relative;max-height:none;min-height:0;padding:10px 20px;display:flex;flex-direction:row;align-items:center;gap:20px;overflow-x:auto}
-.app-shell[data-nav-mode="tabs"] .platform-brand{padding:0;flex-shrink:0}
-.app-shell[data-nav-mode="tabs"] .sidebar-nav{flex-direction:row;gap:6px;align-items:center}
-.app-shell[data-nav-mode="tabs"] .nav-group{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.app-shell[data-nav-mode="tabs"] .nav-group-label{display:none}
-.app-shell[data-nav-mode="tabs"] .nav-item{width:auto;flex-shrink:0;white-space:nowrap}
-.app-shell[data-nav-mode="tabs"] .side-foot{display:none}
 @media(max-width:1170px){
  .app-shell{grid-template-columns:230px minmax(0,1fr)}
  .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -176,11 +168,11 @@ tr:hover td{background:var(--gradip-surface-2)}
 }
 @media(max-width:790px){
  .app-shell{grid-template-columns:1fr}
- .sidebar,.app-shell[data-nav-mode="tabs"] .sidebar{position:relative;max-height:none;min-height:0;padding:11px;display:block;overflow-x:auto}
- .platform-brand,.app-shell[data-nav-mode="tabs"] .platform-brand{padding:0 4px 10px}
+ .sidebar{position:relative;max-height:none;min-height:0;padding:11px;display:block;overflow-x:auto}
+ .platform-brand{padding:0 4px 10px}
  .platform-mark{width:38px;height:38px;flex-basis:38px}
- .sidebar-nav,.app-shell[data-nav-mode="tabs"] .sidebar-nav{display:flex;flex-direction:row;gap:8px;align-items:center;overflow-x:auto;padding-bottom:4px}
- .nav-group,.app-shell[data-nav-mode="tabs"] .nav-group{display:flex;gap:5px;flex-shrink:0}
+ .sidebar-nav{display:flex;flex-direction:row;gap:8px;align-items:center;overflow-x:auto;padding-bottom:4px}
+ .nav-group{display:flex;gap:5px;flex-shrink:0}
  .nav-group-label,.side-foot{display:none}
  .nav-item{white-space:nowrap}
  .topbar{padding:10px 14px;min-height:68px;flex-wrap:wrap}

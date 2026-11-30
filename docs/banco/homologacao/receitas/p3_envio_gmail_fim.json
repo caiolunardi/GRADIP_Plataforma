@@ -1,0 +1,16 @@
+{
+  "nome": "P3 mandato 13: fim dos H-51 a H-56, revogação da admissão do Gmail do envio direto",
+  "contas": {
+    "gestor": "Gmail do responsável, como na p3_envio_gmail.json",
+    "gmail_envio": "a mesma conta da p3_envio_gmail.json"
+  },
+  "valores": {
+    "ADMISSAO_ENVIO": "o mesmo UUID usado na p3_envio_gmail.json"
+  },
+  "passos": [
+    { "id": "E-1", "conta": "gestor", "acao": "entrar", "esperado": { "status": 200 } },
+    { "id": "H-56f1", "conta": "gestor", "acao": "operacao", "codigo": "ACE.ADMISSAO.REVOGAR", "dados": { "id": "{{ADMISSAO_ENVIO}}", "versao": 2, "motivo": "Fim do ensaio do envio direto" }, "esperado": { "status": 200, "resposta": "SUCESSO" } },
+    { "id": "H-56f2", "conta": "gmail_envio", "acao": "entrar", "esperado": { "status": 403, "resposta": "NEGADO", "motivo": "CONTA_BLOQUEADA" } },
+    { "id": "H-10", "conta": "gestor", "acao": "sair", "esperado": { "status": 200 } }
+  ]
+}

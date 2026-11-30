@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="tabs: rótulos, relação 1:1 aria-controls/tabpanel e roving tabindex" time="0.001286" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="tabs: teclado segue setas, Home/End e dá volta" time="0.000280" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="tabs: scope hostil e label de conteúdo são escapados" time="0.000238" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="as três telas de gestão expõem tablist e tabpanel" time="0.001162" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="campos obrigatórios trazem required, label e associação de erro" time="0.000156" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="checkbox exige ciência e não interpreta HTML do rótulo" time="0.000170" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="formulário demonstra erro, foco no primeiro campo e recuperação" time="0.000348" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="table: caption, scope col e região rolável acessível" time="0.000166" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="table: vazio real não inventa linhas de dados" time="0.000652" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="diálogo: focus trap calcula wrap sem capturar Tab intermediário" time="0.000380" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="diálogo: inércia do fundo, scroll lock, Escape e retorno de foco" time="0.001025" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="toast: mensagem textual sem markup e papel semântico apropriado" time="0.000433" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="modal de ajuda e ficha de aluno preservam nome acessível" time="0.000330" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="relatório e auditoria identificam regiões tabulares e ação de linha" time="0.008586" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="visual de mapa tem contraste textual mínimo calculado" time="0.000256" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="ToggleGroup expõe seleção aria-pressed e atributo da ação" time="0.000289" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="EmptyState diferencia erro, permissão e filtro sem inventar registros" time="0.000146" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="Grade e Auditoria usam ToggleGroup e estado sem resultados" time="0.002410" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="gerenciadores não fabricam linha DEMO-006 quando fixture é vazia" time="0.000181" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="dirty guard exige confirmação para descartar campos alterados" time="0.000195" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="ID de pessoa inexistente nunca exibe a ficha de outro exemplo" time="0.000104" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="falta de catálogo no docente gera estado vazio sem exceção" time="0.000359" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="falha docente associa erro a controles e foco" time="0.000319" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="chip de fonte é coerente e o alternador tem nome acessível" time="0.002151" classname="test" file="/work/produto/tests/frontend/components-p2.test.mjs"/>
+	<testcase name="V3: quatro folhas especializadas carregadas por último na ordem contratual" time="0.001125" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: opt-in explícito e identificação do arquétipo em Shell" time="0.001442" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: catálogo continua com 20 módulos sem migração de rotas" time="0.000276" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: tokens não sobrescrevem a paleta fonte --gradip- e são temas dinâmicos" time="0.000858" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: cores de texto e ação primária do tema institucional têm contraste >=4.5:1" time="0.001604" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: navegação usa sidebar real existente sem substituir links de módulos" time="0.000267" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: marcas IPUSP e USP permanecem nos arquivos originais, com tema correspondente" time="0.000418" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: não modifica semântica ARIA de modais, tabs nem campos em CSS" time="0.003292" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: respeita movimento reduzido e largura mobile com estratégia por arquétipo" time="0.000804" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: tabelas preservam scroll em região focável e cabeçalhos" time="0.000829" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: arquivo de laboratório não adiciona endpoint de coleta" time="0.001907" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: laboratório permite claro/escuro e sistema, sem mexer no armazenamento do usuário" time="0.000289" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: catálogo visual inclui formulário, gestão, Grade e exemplos institucionais" time="0.000254" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: laboratório mantém regiões e controles rotulados" time="0.000234" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: sem importação de bibliotecas visuais, fontes ou rastreadores remotos" time="0.000524" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="V3: CSS reversible com uma marca e folhas aditivas" time="0.000451" classname="test" file="/work/produto/tests/frontend/design-v3.test.mjs"/>
+	<testcase name="escape central cobre caracteres críticos de texto e atributos" time="0.001336" classname="test" file="/work/produto/tests/frontend/foundation.test.mjs"/>
+	<testcase name="20 rotas demonstrativas produzem marcação sem depender de DOM" time="0.019121" classname="test" file="/work/produto/tests/frontend/foundation.test.mjs"/>
+	<testcase name="shell preserva a entrada acadêmica e o aviso de não persistência" time="0.000616" classname="test" file="/work/produto/tests/frontend/foundation.test.mjs"/>
+	<testcase name="ID sintético hostil de pessoa não é inserido como HTML/atributo cru" time="0.000243" classname="test" file="/work/produto/tests/frontend/foundation.test.mjs"/>
+	<testcase name="ID hostil no catálogo transitório do fluxo da Grade é escapado" time="0.000438" classname="test" file="/work/produto/tests/frontend/foundation.test.mjs"/>
+	<testcase name="erro de render não expõe stack nem identifica dados internos" time="0.000292" classname="test" file="/work/produto/tests/frontend/foundation.test.mjs"/>
+	<testcase name="estado efêmero mantém somente dependências injetadas e modo válido" time="0.000799" classname="test" file="/work/produto/tests/frontend/foundation.test.mjs"/>
+	<testcase name="título de rota identifica tela e público de maneira distinta" time="0.000335" classname="test" file="/work/produto/tests/frontend/foundation.test.mjs"/>
+	<testcase name="foco reencontra equivalente recriado usando data-* e cursor" time="0.000592" classname="test" file="/work/produto/tests/frontend/foundation.test.mjs"/>
+	<testcase name="navegação pode mover foco para main sem depender de framework" time="0.000338" classname="test" file="/work/produto/tests/frontend/foundation.test.mjs"/>
+	<testcase name="safeHtml interpola somente texto e não ativa markup arbitrário" time="0.000424" classname="test" file="/work/produto/tests/frontend/foundation.test.mjs"/>
+	<testcase name="estados de UI são semânticos, contextuais e escapam mensagens" time="0.000425" classname="test" file="/work/produto/tests/frontend/foundation.test.mjs"/>
+	<testcase name="P4-RN01 Grade: nomes de botões vêm de seus textos visíveis, sem aria-label divergente" time="0.005061" classname="test" file="/work/produto/tests/frontend/p4-a11y-regressions.test.mjs"/>
+	<testcase name="P4-RN02 a folha corretiva carrega depois da V3 e não modifica tokens globais" time="0.000774" classname="test" file="/work/produto/tests/frontend/p4-a11y-regressions.test.mjs"/>
+	<testcase name="P4-RN03 Auditoria: grid minmax(0,1fr) e tabela com overflow interno" time="0.000323" classname="test" file="/work/produto/tests/frontend/p4-a11y-regressions.test.mjs"/>
+	<testcase name="P4-RN04 correções de contraste são específicas aos temas" time="0.000258" classname="test" file="/work/produto/tests/frontend/p4-a11y-regressions.test.mjs"/>
+	<testcase name="P4-RN05 cores corretivas têm contraste de texto >= 4.5 nos fundos representativos" time="0.000440" classname="test" file="/work/produto/tests/frontend/p4-a11y-regressions.test.mjs"/>
+	<testcase name="P4-RN06 fluxo colaborativo: tipos e chip informativo no claro têm contraste AA" time="0.000509" classname="test" file="/work/produto/tests/frontend/p4-a11y-regressions.test.mjs"/>
+	<testcase name="P4: 19 rotas de público, 20 incluindo laboratório e arquétipos válidos" time="0.001231" classname="test" file="/work/produto/tests/frontend/p4-contracts.test.mjs"/>
+	<testcase name="P4: rota desconhecida ou catálogo incompleto recebe arquétipo neutro" time="0.000175" classname="test" file="/work/produto/tests/frontend/p4-contracts.test.mjs"/>
+	<testcase name="P4: repaint da SPA atualiza o arquétipo a partir da fonte única" time="0.001971" classname="test" file="/work/produto/tests/frontend/p4-contracts.test.mjs"/>
+	<testcase name="P4: etapa de formulário move o foco para o título e respeita movimento reduzido" time="0.000920" classname="test" file="/work/produto/tests/frontend/p4-contracts.test.mjs"/>
+	<testcase name="P4: etapa com movimento permitido mantém rolagem suave e destino válido" time="0.000255" classname="test" file="/work/produto/tests/frontend/p4-contracts.test.mjs"/>
+	<testcase name="P4: etapa inexistente não altera foco" time="0.000274" classname="test" file="/work/produto/tests/frontend/p4-contracts.test.mjs"/>
+	<testcase name="P4: remover linha recupera foco no próximo campo conectado" time="0.000306" classname="test" file="/work/produto/tests/frontend/p4-contracts.test.mjs"/>
+	<testcase name="P4: última linha removida retorna o foco ao botão Adicionar" time="0.000212" classname="test" file="/work/produto/tests/frontend/p4-contracts.test.mjs"/>
+	<testcase name="P4: linha inexistente não é removida" time="0.000202" classname="test" file="/work/produto/tests/frontend/p4-contracts.test.mjs"/>
+	<testcase name="P4: contratos de foco conectados sem nova lógica acadêmica" time="0.000521" classname="test" file="/work/produto/tests/frontend/p4-contracts.test.mjs"/>
+	<testcase name="P4: testes de browser só usam localhost nas portas fixas" time="0.000718" classname="test" file="/work/produto/tests/frontend/p4-contracts.test.mjs"/>
+	<testcase name="P4: navegador e axe possuem versões fixas e scripts separados do npm test" time="0.000316" classname="test" file="/work/produto/tests/frontend/p4-contracts.test.mjs"/>
+	<testcase name="P3: acentos e facetas buscam sem confundir valor parcial" time="0.001372" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: pesquisa aplica filtro somente ao escopo, com contagem e vazio" time="0.001025" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: origem de dados depende da Grade e da referência atual" time="0.000399" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: viewport respeita seleção explícita de visão da Grade" time="0.000166" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: URL inválida dá fallback identificável e rota canônica" time="0.000450" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: catálogo preserva 20 rotas e todas renderizam sem exceção" time="0.025107" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: Pessoas têm faceta real, cinco itens e ação identificável" time="0.000358" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: gerenciadores filtram sem linha fabricada na aba concluídos" time="0.000236" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: Estrutura só oferece filtro com dado real na amostra" time="0.000294" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: Painel dos Servidores inclui 7 tiles pesquisáveis" time="0.000305" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: título da Grade é neutro e aviso 2027/1 permanece" time="0.000678" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: Auditoria e Fluxo evitam duplicação de títulos" time="0.000759" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: Workflow tem contagem e ausência de resultados anunciáveis" time="0.000347" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: quatro ícones institucionais funcionais não são o fallback info" time="0.000227" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: favicon e regra de leitura de cartões estão versionados" time="0.001284" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<testcase name="P3: o shell identifica prévia e dados fictícios após alterar período" time="0.001062" classname="test" file="/work/produto/tests/frontend/pages-p3.test.mjs"/>
+	<!-- tests 86 -->
+	<!-- suites 0 -->
+	<!-- pass 86 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 130.958632 -->
+</testsuites>

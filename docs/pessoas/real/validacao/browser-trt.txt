@@ -1,0 +1,13 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+{"origem":"LOCAL_CHROMIUM_WORKER_D1","google":"FICTICIO","jornadas":["envio","preservacao_rascunho","confirmacao_pendente","resposta_perdida_idempotente","troca_conta_sem_vazamento_rascunho","consulta_equipe","conclusao","saida"],"measurements":[{"width":320,"theme":"light","axe_violations":0},{"width":320,"theme":"dark","axe_violations":0},{"width":1280,"theme":"light","axe_violations":0},{"width":1280,"theme":"dark","axe_violations":0},{"tela":"equipe","width":320,"theme":"light","axe_violations":0},{"tela":"equipe","width":320,"theme":"dark","axe_violations":0},{"tela":"equipe","width":1280,"theme":"light","axe_violations":0},{"tela":"equipe","width":1280,"theme":"dark","axe_violations":0}]}
+✔ TRT no Chromium: aluno, resposta perdida, equipe, reflow e acessibilidade (23745.316539ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25437.776056

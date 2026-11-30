@@ -15,7 +15,23 @@ import "./design/v3-components.css";
 import "./design/v3-pages.css";
 // P4 — correções de acessibilidade rastreáveis, sem alterar a paleta da V3.
 import "./design/a11y-p4.css";
+import './design/trancamento-total.css';
+import './design/pessoas.css';
+import './design/acompanhamento.css';
+import './design/account.css';
+import './design/vinculos.css';
+import './design/google-login.css';
+import './design/aluno-secoes.css';
+import './design/formularios.css';
+import {criarControleConta} from './ui/account.js';
+import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
+import { trtAtivo, criarControleTrt } from './modules/trancamento-total.js';
+import {criarControleMeusPedidos} from './modules/meus-pedidos.js';
+import {criarControleFormularios} from './modules/formularios.js';
+import {criarControleCatalogo} from './modules/catalogo-formularios.js';
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
+import {itemAtivoAluno} from './modules/aluno-secoes.js';
+import {filtrarServicosAluno} from './ui/aluno-secoes.js';
 import { resolveRoute } from "./modules/routes.js";
 import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";
 import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
@@ -37,21 +53,42 @@ import { pageKindFor } from "./ui/page-kind.js";
 import { focusFormSection, focusAfterRemovingRow } from "./ui/interaction-recovery.js";
 
 const root=document.getElementById("app");
-const storeKey="gradip-beta-nav-mode";
-function loadMode(){
- try{return localStorage.getItem(storeKey)==="tabs"?"tabs":"sidebar";}catch{return "sidebar";}
-}
+// Desconsiderar a preferência antiga: a navegação global é sempre lateral.
+try{localStorage.removeItem('gradip-beta-nav-mode');}catch{}
 // Os builds --mode aluno/servidores fixam a experiência ao perfil de destino.
 const fixedAudience=import.meta.env.MODE==="aluno"?"aluno":import.meta.env.MODE==="servidores"?"servidor":null;
 const state=makePreviewUiState({
- fixedAudience,navMode:loadMode(),
+ fixedAudience,
  grade:gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches),
  workflow:makeGradeFlowState(),audit:makeAuditPreviewState()
 });
 const dialogController=createDialogController(root,document,()=>closeModal());
 const toastController=createToastController(()=>document.getElementById("toast"));
 let gradeVisualExplicit=false;
-const demoDirty=createDirtyGuard(()=>window.confirm("Você preencheu campos desta demonstração. Deseja descartá-los e sair?"));
+const demoDirty=createDirtyGuard(()=>window.confirm("Você preencheu campos deste formulário. Deseja descartá-los e sair?"));
+let trtController=null;
+try{if(trtAtivo())trtController=criarControleTrt({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: serviço de trancamento indisponível; configuração não exibida.');}
+function mountTrt(){const host=document.querySelector('[data-trt-host]');if(host&&!trtController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');trtController?.montar(host,state.view==='gerenciador-trancamento'?'equipe':'aluno',filtro);}
+let meusPedidosController=null;
+try{if(trtAtivo())meusPedidosController=criarControleMeusPedidos();}catch{console.warn('GRADIP: acompanhamento indisponível.');}
+function mountMeusPedidos(){meusPedidosController?.montar(document.querySelector('[data-meus-pedidos-host]'));}
+let formulariosController=null,catalogoController=null;
+try{if(trtAtivo()){formulariosController=criarControleFormularios({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});catalogoController=criarControleCatalogo();}}catch{console.warn('GRADIP: configuração de formulários indisponível.');}
+function mountFormularios(){formulariosController?.montar(document.querySelector('[data-formularios-host]'));catalogoController?.montar(document.querySelector('[data-aluno-portal]'));}
+let pessoasController=null;
+try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear(),onAcesso:acesso=>{
+ const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;filtrarAcessos();
+ if(antes!==Boolean(acesso?.confirmada)&&state.audience==='servidor'&&state.view!=='painel-servidores')queueMicrotask(()=>paintPage());
+}});}catch{console.warn('GRADIP: cadastro de pessoas indisponível.');}
+function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return;
+ document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);const c=state.equipeAcesso,liberado=c?.portal_acl&&v==='painel-servidores'?Boolean(c.confirmada&&(c.mestre||c.menus?.[v]>=1)):podeAbrirEquipe(c,v);a.toggleAttribute('data-acesso-oculto',!liberado);});
+ document.querySelectorAll('.nav-section').forEach(g=>{const n=g.querySelectorAll('.nav-item:not([data-acesso-oculto])').length;g.toggleAttribute('data-acesso-oculto',n===0);const count=g.querySelector('.nav-section-total');if(count){count.textContent=n;count.setAttribute('aria-label',n+' módulos');}});
+}
+window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;filtrarAcessos();queueMicrotask(()=>paintPage());});
+const contaController=criarControleConta({antesDeSair:()=>{if(trtController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
+window.addEventListener('gradip-sessao-iniciada',()=>{state.equipeAcesso=null;queueMicrotask(()=>paintPage());});
+function mountConta(){contaController.montar(document.querySelector('[data-account-host]'));}
+function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');pessoasController?.montar(el);filtrarAcessos();}
 function route(){return resolveRoute(location.hash,fixedAudience);}
 function pageTitle(){
  const m=byId[state.view]||byId.inicio;
@@ -73,6 +110,11 @@ function initShell(){
  const select=document.getElementById("theme-control");
  if(select&&window.GradipTheme)select.value=window.GradipTheme.getPreference();
  applyRouteLifecycle(document,pageTitle(),state.audience);
+ mountTrt();
+ mountMeusPedidos();
+ mountFormularios();
+ mountPessoas();
+ mountConta();
 }
 function paintPage(){
  const m=byId[state.view]||byId.inicio;
@@ -88,7 +130,12 @@ function paintPage(){
  const shell=document.querySelector(".app-shell");
  if(shell)shell.dataset.pageKind=pageKindFor(state.view,byId);
  const sourceChip=document.querySelector(".chip-test");
- if(sourceChip)sourceChip.textContent=sourceLabel(state);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','pessoas','meus-pedidos','painel-servidores','formularios'].includes(state.view);
+ const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
+ if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state);
+ const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL';
+ const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':catalogoAluno?'Portal do aluno<br><small>Serviços em versão beta</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
+ const footer=document.querySelector('.footer');if(footer)footer.textContent=conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?'GRADIP · Serviço de Graduação · Serviços em versão beta · Nenhuma alteração acadêmica':'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
  const heading=document.querySelector(".page-heading");
  if(heading){
   heading.querySelector("h1").textContent=pageTitle();
@@ -96,7 +143,7 @@ function paintPage(){
   heading.querySelector(".eyebrow").textContent="SERVIÇO DE GRADUAÇÃO / "+(state.audience==="aluno"?"ÁREA DO ALUNO":state.audience==="servidor"?"ÁREA DOS SERVIDORES":"LABORATÓRIO VISUAL");
  }
  document.querySelectorAll(".nav-item").forEach(a=>{
-  const active=a.getAttribute("href")===rotaModulo(state.view);
+  const active=a.getAttribute("href")===rotaModulo(state.audience==="aluno"?itemAtivoAluno(state.view):state.view);
   a.classList.toggle("active",active);
   if(active)a.setAttribute("aria-current","page");
   else a.removeAttribute("aria-current");
@@ -107,11 +154,17 @@ function paintPage(){
   group.classList.toggle("nav-section--active",current);
   if(current&&!group.open)group.open=true;
  });
+ mountTrt();
+ mountMeusPedidos();
+ mountFormularios();
+ mountPessoas();
+ mountConta();
 }
 function navigate(){
  const next=route();
  const changed=state.audience!==next.audience;
  const routeChanged=changed||state.view!==next.view;
+ if(routeChanged&&formulariosController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a gravação do calendário antes de sair.','alert');return;}
  if(routeChanged&&!demoDirty.confirmLeave()){
   history.replaceState(null,"",rotaModulo(state.view));
   return;
@@ -130,7 +183,7 @@ function closeModal({restoreFocus=true}={}){
 }
 function openModal(kind,id){
  closeModal({restoreFocus:false});
- state.modal={kind,id,audience:state.audience,gradeRef:state.grade.ref};
+ state.modal={kind,id,audience:state.audience,gradeRef:state.grade.ref,...(kind==='navigation'?{navigationState:{audience:state.audience,view:state.view,equipeAcesso:state.equipeAcesso}}:{})};
  if(!dialogController.open(renderModal(state.modal)))state.modal=null;
 }
 function toast(message,kind="status"){
@@ -162,6 +215,7 @@ function addDemoDiscipline(){
  input.focus();
 }
 document.addEventListener("click",event=>{
+ if(event.target.closest('a.nav-item')&&state.modal?.kind==='navigation'){closeModal({restoreFocus:false});focusPageMain(document);}
  const backdrop=event.target.closest("[data-dismiss='modal']");
  if(backdrop&&event.target===backdrop){closeModal();return;}
  const gradeDay=event.target.closest("[data-grade-day]");
@@ -217,16 +271,7 @@ document.addEventListener("click",event=>{
  const name=action.dataset.action;
  if(name==="skip-main"){document.getElementById("main-content")?.focus();return;}
  if(name==="retry-render"){paintPage();return;}
- if(name==="toggle-layout"){
-  state.navMode=state.navMode==="sidebar"?"tabs":"sidebar";
-  try{localStorage.setItem(storeKey,state.navMode);}catch{}
-  document.querySelector(".app-shell").dataset.navMode=state.navMode;
-  action.setAttribute("aria-pressed",String(state.navMode==="tabs"));
-  action.setAttribute("aria-label",state.navMode==="sidebar"?"Abas — ativar navegação em abas":"Menu — ativar menu lateral");
-  const label=action.querySelector(".hide-small");
-  if(label)label.textContent=state.navMode==="sidebar"?"Abas":"Menu";
-  return;
- }
+ if(name==='open-navigation'){openModal('navigation');filtrarAcessos();return;}
  if(name==="open-help"){openModal("help");return;}
  if(name==="close-modal"){closeModal();return;}
  if(name==="person"){openModal("person",action.dataset.id);return;}
@@ -269,6 +314,7 @@ document.addEventListener("click",event=>{
  paintPage();
 });
 document.addEventListener("input",event=>{
+ if(event.target.matches("[data-aluno-search]")){filtrarServicosAluno(event.target.closest("[data-aluno-portal]"),event.target.value);return;}
  if(event.target.closest?.("#demo-form")){demoDirty.mark();clearDemoFieldError(event.target);}
  if(event.target.closest?.("#wf-docente-form"))clearWorkflowFieldError(event.target);
  if(event.target.matches("[data-audit-filter='busca']")&&state.view==="auditoria"&&state.audience==="servidor"){

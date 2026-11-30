@@ -1,0 +1,139 @@
+// Serviço de alteração do Worker (pacotes P2 e P3 do banco). Cada chamada
+// passa, nesta ordem, por: catálogo do código (a operação existe e é de um
+// módulo conhecido), identidade emitida pelo próprio Worker (ACE-R01;
+// identidade.mjs: sessão, entrada, adaptador, rotina ou, só no teste local,
+// a injetada), identidade adequada à classe da operação, UUIDs (CL-3),
+// módulo habilitado no ambiente (ADR-B009), validação da entrada, impressão
+// digital do conteúdo (I-1), checagem prévia da autorização com a hora do
+// Worker e, por fim, o batch único da unidade de trabalho, que decide de novo
+// no estado da transação e no instante do banco (ACE-R09). As recusas antes
+// do batch são gravadas num batch próprio, com a hora do Worker.
+// Classes (ace_operacoes.exige): PERFIL e CONTA_INSTITUCIONAL vêm de uma
+// sessão; PUBLICO é só o login (ACE.SESSAO.INICIAR, identidade de entrada);
+// SISTEMA vem do adaptador (chamador: 'adaptador') ou de rotina agendada
+// (chamador: 'rotina'). Leituras de dado restrito (le_dado_restrito = 1)
+// passam pelo mesmo caminho: o evento e a leitura saem do mesmo batch.
+import { lote, primeira, todas } from './d1.mjs';
+import { ehUuid, primeiroUuidInvalido } from './uuid.mjs';
+import { impressao } from './impressao.mjs';
+import { unidadeDeTrabalho, decidir, recusaPrevia, autorizacaoPerfil, autorizacaoConta, autorizacaoRotina, autorizacaoAdaptador, autorizacaoEntrada } from './unidade.mjs';
+import { montarCatalogo, modulosHabilitados } from './catalogo.mjs';
+import { identidadeValida } from './identidade.mjs';
+import {DONO_DA_ATRIBUICAO,guardaPortal} from './portal-politica.mjs';
+
+const TESTE_LOCAL = 'teste-local';
+const CANAL = { sessao: 'API', 'teste-local': 'API', entrada: 'API', adaptador: 'ADAPTADOR', rotina: 'ROTINA_AGENDADA' };
+// Quem pode chamar cada classe.
+function adequada(def, identidade) {
+  const o = identidade.origem;
+  if (def.exige === 'PERFIL' || def.exige === 'CONTA_INSTITUCIONAL') return o === 'sessao' || o === 'teste-local';
+  if (def.exige === 'PUBLICO') return o === 'entrada';
+  if (def.exige === 'SISTEMA') return o === (def.chamador ?? 'rotina');
+  return false;
+}
+
+export function criarServico({ env, db, extras = [], agora = () => new Date().toISOString(), novoUuid = () => crypto.randomUUID() }) {
+  if (extras.length && env.AMBIENTE !== TESTE_LOCAL) throw new Error('módulos extras só no ambiente de teste local');
+  const catalogo = montarCatalogo(extras);
+  const habilitados = modulosHabilitados(env, extras);
+
+  // A recusa antes do batch é gravada quando há quem a cite: uma conta (API)
+  // ou o canal sem conta (adaptador, rotina). No login sem conta ainda
+  // criada, a recusa volta só na resposta (o token já foi conferido).
+  async function registrarRecusa(def, base, resultado, motivo, detalhe, canal) {
+    if (canal === 'API' && !base.conta) return { resposta: resultado, motivo, antesDoBatch: true, registrada: false, instante: base.agora };
+    const r = await lote(db, recusaPrevia({ operacao: def.codigo, resultado, motivo, entidade: def.entidade, p: base, detalhe, canal }));
+    return { resposta: resultado, motivo, antesDoBatch: true, registrada: r.ok, instante: base.agora, custo: r.custo };
+  }
+
+  // Primeira fase: tudo o que o Worker confere antes do batch. Devolve o
+  // plano (a unidade de trabalho montada) ou a resposta de uma recusa.
+  async function preparar(codigo, { identidade, execucao_id, dados = {} }, opcoes = {}) {
+    const def = catalogo.get(codigo);
+    if (!def) return { resposta: 'FALHA', motivo: 'OPERACAO_DESCONHECIDA' };
+    if (!identidadeValida(env, identidade)) return { resposta: 'FALHA', motivo: 'IDENTIDADE_NAO_RESOLVIDA' };
+    if (!adequada(def, identidade)) return { resposta: 'FALHA', motivo: 'IDENTIDADE_INADEQUADA' };
+    if (opcoes.forcar && env.AMBIENTE !== TESTE_LOCAL) throw new Error('opções forçadas só no ambiente de teste local');
+    const canal = CANAL[identidade.origem];
+    const horaDoWorker = opcoes.forcar?.agora ?? agora();
+    const outra = novoUuid();
+    const base = { exec: ehUuid(execucao_id) ? execucao_id : outra, exec_pedida: execucao_id ?? null, conta: identidade.conta ?? null, sessao: identidade.sessao ?? null, agora: horaDoWorker, outra: novoUuid(), impressao: null, entidade: null };
+    if (identidade.origem === 'adaptador') Object.assign(base, { cliente: identidade.cliente, conta_execucao: identidade.contaExecucao });
+    const recusar = (resultado, motivo, detalhe = {}) => registrarRecusa(def, base, resultado, motivo, detalhe, canal);
+    if (!ehUuid(execucao_id)) return recusar('RECUSADO', 'UUID_INVALIDO', { campo: 'execucao_id' });
+    const campo = primeiroUuidInvalido(dados, def.uuids ?? []);
+    if (campo) return recusar('RECUSADO', 'UUID_INVALIDO', { campo });
+    base.entidade = def.entidadeId ? def.entidadeId(dados) ?? null : null;
+    if (!habilitados.has(def.modulo)) return recusar('NEGADO', 'MODULO_NAO_HABILITADO', { modulo: def.modulo });
+    const invalido = def.validar ? await def.validar(dados) : null;
+    if (invalido) return recusar('RECUSADO', invalido.motivo, invalido.campo ? { campo: invalido.campo } : {});
+    base.impressao = await impressao(env.IMPRESSAO_CHAVE, codigo, def.conteudo ? await def.conteudo(dados) : dados);
+    const p = { ...base };
+    delete p.agora; delete p.exec_pedida;
+    const classe = { modulo: def.modulo, natureza: def.natureza };
+    let autorizacao; let candidatas = [];
+    if (def.exige === 'PERFIL') {
+      autorizacao = autorizacaoPerfil(codigo, def.escopo, classe);
+      if(env.PORTAL_REAL==='1')autorizacao.push(guardaPortal(def));
+      // Candidatas: as atribuições não revogadas da conta cujo perfil inclui a
+      // operação, de qualquer módulo, da mais recente para a mais antiga. A
+      // escolhida é a primeira que passa em todas as condições com a hora do
+      // Worker (vigência, perfil ativo, escopo do recurso); a guarda do batch
+      // a confere de novo no instante do banco.
+      candidatas = opcoes.forcar?.atribuicao ? [opcoes.forcar.atribuicao] : (await todas(db, `SELECT a.id FROM ace_atribuicoes AS a JOIN ace_identidades AS i ON i.id = $conta
+          JOIN ace_perfil_operacoes AS po ON po.modulo_codigo = a.modulo_codigo AND po.perfil_codigo = a.perfil_codigo AND po.operacao_codigo = $operacao
+          WHERE ${DONO_DA_ATRIBUICAO} AND a.revogada_em IS NULL ORDER BY a.inicio_em DESC, a.id`, { conta: p.conta, operacao: codigo })).linhas.map((l) => l.id);
+      if (!candidatas.length) return recusar('NEGADO', 'PERFIL_SEM_OPERACAO');
+      p.atribuicao = candidatas[0];
+    } else if (def.exige === 'CONTA_INSTITUCIONAL') {
+      autorizacao = autorizacaoConta(codigo, def.titular, classe);
+    } else if (def.exige === 'PUBLICO') {
+      autorizacao = autorizacaoEntrada(codigo, classe, env);
+    } else if (identidade.origem === 'adaptador') {
+      autorizacao = autorizacaoAdaptador(codigo, classe, def.autorizacao ?? []);
+    } else {
+      autorizacao = autorizacaoRotina(codigo, classe);
+    }
+    const montado = await def.montar({ dados, p, extras, db, identidade, env, agora: horaDoWorker });
+    Object.assign(p, montado.params ?? {});
+    // Checagem prévia: as mesmas condições, com a hora do Worker. Serve para
+    // responder logo e escolher a atribuição; nunca autoriza no lugar da guarda.
+    const previaSql = `SELECT ${autorizacao.map(([nome, , f]) => `${f('$agora')} AS ${nome}`).join(', ')}`;
+    let primeiraFalsa = null;
+    for (const atribuicao of def.exige === 'PERFIL' ? candidatas : [undefined]) {
+      if (atribuicao !== undefined) p.atribuicao = atribuicao;
+      const previa = (await primeira(db, previaSql, { ...p, agora: horaDoWorker })).linha;
+      const falsa = autorizacao.find(([nome]) => previa[nome] !== 1);
+      if (!falsa) { primeiraFalsa = null; break; }
+      primeiraFalsa ??= { falsa, atribuicao };
+    }
+    if (primeiraFalsa) {
+      // Nenhuma candidata vale: a recusa aponta a condição falsa da mais recente.
+      if (primeiraFalsa.atribuicao !== undefined) p.atribuicao = primeiraFalsa.atribuicao;
+      return recusar('NEGADO', primeiraFalsa.falsa[1], { checagem_previa: true, condicao: primeiraFalsa.falsa[0], ...(candidatas.length > 1 ? { candidatas: candidatas.length } : {}) });
+    }
+    const { params: _params, devolver, ...opcoesDaUnidade } = montado;
+    const uw = unidadeDeTrabalho({ operacao: codigo, autorizacao, entidade: def.entidade, envio: !!def.envio, p, canal, ...opcoesDaUnidade });
+    return { plano: { def, uw, horaDoWorker, devolver } };
+  }
+
+  // Segunda fase: o batch único, a decisão pela classificação e, num
+  // sucesso ou numa repetição, a releitura do que ficou gravado (SOL-R05).
+  async function executar(plano) {
+    const { def, uw } = plano;
+    const res = await lote(db, uw.instrucoes);
+    const d = decidir(res, uw);
+    const saida = { ...d, custo: res.custo ?? null };
+    if (d.resposta === 'SUCESSO' && plano.devolver) saida.devolvido = plano.devolver;
+    if (def.resultado && (d.resposta === 'SUCESSO' || (d.resposta === 'REPETICAO' && d.registrado === 'SUCESSO'))) {
+      saida.resultado = await def.resultado(db, d.entidade ?? uw.p.entidade, d.leituras);
+    }
+    return saida;
+  }
+
+  async function alterar(codigo, pedido, opcoes) {
+    const r = await preparar(codigo, pedido, opcoes);
+    return r.plano ? executar(r.plano) : r;
+  }
+  return { preparar, executar, alterar, catalogo, novoUuid, agora };
+}

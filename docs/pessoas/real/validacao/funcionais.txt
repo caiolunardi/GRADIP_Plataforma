@@ -1,0 +1,50 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ Importação: atualiza mestre sem trocar identidade, preserva conflitos, retoma e não repete após fecho (11152.112236ms)
+✔ Importação: alvos ambíguos, dados inválidos e cadastro desconhecido param antes de montar escrita (501.091508ms)
+✔ Operador: exige prova de conta, UUID e os dois Workers exatos; não adota banco por nome (2.143137ms)
+✔ Operador: saída incompleta do Wrangler não é sucesso (2.341586ms)
+✔ Operador integrado: exportação recusada ou vazia impede migrations, carga e deploy (1694.381648ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ Conta: consulta somente a própria identidade e não aceita alvo fornecido pelo navegador (11157.013146ms)
+✔ Conta: sessão revogada, vencida ou bloqueada não devolve identificação nem acessos (1125.169963ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ TRT: pré-carrega o ingresso do vínculo de aluno ativo do titular (11392.692876ms)
+✔ TRT: envio HTTP atômico, declaração, titular, recibo/CC e justificativa restrita (959.973852ms)
+✔ TRT: perda de resposta e repetição mantêm um só pedido, evento de recebimento e mensagem (1540.91023ms)
+✔ TRT: dois envios concorrentes exigem ciência do pedido pendente dentro do batch (858.250901ms)
+✔ TRT: confirmação, versão da declaração, ano, campos injetados e limites são conferidos no servidor (1169.88313ms)
+✔ TRT: serviço fechado e sessão revogada entre preparação e batch impedem qualquer gravação (777.353033ms)
+✔ TRT: solicitações próprias não vazam entre contas; aluno não lê a fila nem justificativas da equipe (833.244698ms)
+✔ TRT: equipe autorizada lê com auditoria e conclui/reabre com controle de versão (882.795418ms)
+✔ TRT: falha no subtipo desfaz pedido, texto restrito, auditoria e recibo no mesmo batch (549.084077ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ Pessoas: ficha completa, atualização, histórico de contatos e repetição sem duplicar (11478.151649ms)
+✔ Pessoas: cargo/setor, aluno e docente simultâneos; duplicidade e concorrência não deixam ficha parcial (1860.040694ms)
+✔ Pessoas: escopo por setor e só leitura são aplicados no servidor, aluno não acessa fichas (874.155427ms)
+✔ Pessoas: somente mestre concede módulos; perfil não vai a aluno; troca de acesso revoga sessão (1481.755007ms)
+✔ Pessoas: mestre não perde vínculo/e-mail e alteração de e-mail revoga acesso anterior (650.60792ms)
+✔ Pessoas: revogação após preparar e falha interna não deixam edição nem contato parcial (634.414054ms)
+✔ Pessoas: não concede por e-mail, remoção do último vínculo encerra somente as sessões da equipe (929.741571ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ Portal real: regra ausente nega, setor é herdado e negativa pessoal prevalece (11245.411205ms)
+✔ Portal real: somente consulta não escreve; seção oculta limita menus; mestre não perde acesso (988.919887ms)
+✔ Portal real: alteração de regras após preparar impede escrita no batch, com autoria e versão (1169.702524ms)
+✔ Portal real: não mestre não configura, aluno não recebe perfil e regra desconhecida é rejeitada (549.821247ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20452.12052

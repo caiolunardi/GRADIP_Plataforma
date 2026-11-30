@@ -1,0 +1,112 @@
+# Pessoas reais e acessos do portal
+
+**Estado em 29/11/2026:** o responsável executou a revisão `8d4623c` e enviou o JSON final OK da conversão do D1 e da publicação dos dois portais. Foram conferidas 624 pessoas, 625 vínculos, 7 setores, 5 caixas e 168 referências de pastas, com mestre preservado e FK zero. Ver [registro sanitizado da operação](../../docs/pessoas/real/OPERACAO_INFORMADA_20261129.json). O roteiro abaixo fica como procedimento de manutenção/retomada; não é necessário repetir uma carga concluída.
+
+Conversão autorizada pelo responsável em 29/11/2026: o D1 atual do piloto passa a ser a base efetiva de Pessoas. Seus dados reais substituem o cadastro acadêmico fictício do administrador. As três planilhas ficam fora do Git.
+
+O alvo continua com o nome técnico `gradip-demo-congregacao-20261130` e com seu UUID original, conferido contra o preparo privado. Os dois URLs existentes continuam os mesmos. A homologação P3/B5 não é consultada nem alterada.
+
+## Instalar Formulários e períodos — rodada 151
+
+Para a base real já importada: `ImportarPessoas.ps1 -AtualizarFormularios`. Confere a custódia e os 17/18 nomes/checksums, faz backup adicional da base real, aplica somente 0050 e publica os dois portais. Preserva pessoas e permissões; não concede o menu à equipe automaticamente. Repetir o comando retoma com o mesmo preparo, sem reaplicar 0050 já conferida. O modo comum `-AtualizarPortais` permanece sem escrita no D1 e agora exige 18 migrations antes do deploy. Não executar novamente o modo de importação para obter esta funcionalidade. Ver [contrato e conferência](../../docs/portal/FORMULARIOS_E_PERIODOS.md).
+
+## Executar no Windows já autenticado
+
+Baixar o pacote privado `GRADIP-importacao-pessoas-reais.zip`. O bootstrap fixado no chat busca a branch, cria um worktree separado e executa `ImportarPessoas.ps1`. O script procura o ZIP em Downloads; se necessário, abre um seletor de arquivo. Não exige console do navegador, troca de conta ou novos logins Google.
+
+Para esta instância, publicar pelo operador; o deploy genérico da raiz não monta seu wrapper e seu binding de dados.
+
+Os preparos existentes são reutilizados em `%LOCALAPPDATA%\GRADIP\Congregacao-20261130\operacao-google-privada`. O perfil Wrangler é `default`; não usar `login --profile` nem `whoami --profile`. Node 22 ou superior e Git são necessários. Wrangler 4.162.0 e Vite 7.1.0 são instalados em pasta própria.
+
+O operador faz:
+
+1. Validação local do lote e do hash, conferência da conta, UUID e vínculos D1 dos dois Workers.
+2. Cópia privada das versões publicadas e exportação SQL verificada por hash, antes de migrations ou carga.
+3. Oito builds: Aluno/Equipe conectados e suas reservas públicas nos modos real e de regressão são conferidos no desenvolvimento; a operação remota constrói os quatro artefatos do modo real.
+4. Aplicação da migration 0049, preparação do plano privado e fechamento da API pelo marcador de manutenção.
+5. Limpeza dos pedidos fictícios do piloto e importação com IDs estáveis; preservação de todas as pastas/e-mails candidatos.
+6. Conferência dos dados completos, identidade mestre, ausência de direitos aos demais usuários e FK. Só então conclui o lote e ativa o marcador real.
+7. Publicação dos dois Workers e smoke anônimo. O formulário de TRT fica como ensaio exclusivo do mestre, sem e-mails e sem ato acadêmico.
+
+Sem `--executar`, `operacao.mjs` apenas valida o pacote local e imprime o plano, sem chamar Wrangler. `ImportarPessoas.ps1 -Plano` seleciona esse modo.
+
+## Retomada e recuperação
+
+Arquivos SQL remotos são divididos em blocos. Não se presume atomicidade da execução inteira pelo CLI. Se uma etapa da carga falhar, a API permanece fechada; o mesmo lote e o plano privado permitem retomá-la. Um lote diferente ou um backup/plano divergente é recusado. Depois do fecho, repetir o comando não recarrega cadastros nem sobrescreve edições ou permissões feitas posteriormente.
+
+A pasta `%LOCALAPPDATA%\GRADIP\Pessoas-reais\operacao-privada` guarda exportação, versões, plano e logs. Somente `RESUMO_SANITIZADO.json` pode ser enviado para acompanhamento. O operador não restaura banco nem versões automaticamente: uma restauração exige usar o backup conferido no UUID original, com os portais em manutenção. Restaurar somente o Worker antigo deixaria o marcador incompatível e a API fechada.
+
+## Conteúdo e decisões de migração
+
+- 624 pessoas, 625 vínculos: 541 alunos, 81 docentes e 3 servidores; uma pessoa tem mais de um vínculo.
+- 7 setores e 5 caixas institucionais, sem criar pessoas fictícias para esses endereços.
+- 168 IDs de pastas preservados para 164 pessoas. Quatro possuem duas candidatas e ficam sem principal até a escolha pela administração.
+- Uma pessoa com dois e-mails USP fica sem endereço institucional canônico escolhido. Ambos são preservados e apresentados na ficha. Não há login por uma escolha arbitrária.
+- Cargo e departamento ausentes na fonte permanecem vazios; campos podem ser completados na ficha. O número USP foi normalizado exatamente a partir dos valores numéricos das planilhas.
+- A identidade Google do mestre e seu ID pessoal permanecem. Seu número USP passa a ser o real e seu vínculo fica de servidor, conforme a origem; nenhum vínculo de aluno é inventado para a apresentação.
+
+Personas antigas referenciadas pela auditoria imutável são desidentificadas e arquivadas tecnicamente, com seus contatos removidos e identidades bloqueadas. Não aparecem na lista nem no login. A auditoria e seus atores não são apagados ou atribuídos artificialmente ao mestre. Cadastros fora da fonte que não sejam reconhecidamente fictícios interrompem o plano, sem exclusão arbitrária.
+
+## Permissões
+
+Na ficha da pessoa: **Acessos → seções e menus → Salvar permissões**. Na lista: **Gerenciar setores e departamentos → Configurar acessos**.
+
+| Nível | Navegação | Operações conectadas |
+| --- | --- | --- |
+| Sem acesso | Menu oculto | Leitura e escrita recusadas |
+| Consultar | Menu disponível | Leitura permitida; escrita recusada |
+| Consultar e editar | Menu disponível | Leitura e escrita permitidas |
+
+Regras individuais explícitas substituem as herdadas do setor. Sem regra individual, prevalece a maior concessão dos setores ativos da pessoa. A seção limita seus menus, sem concedê-los por si só. Regra ausente de menu nega acesso. O painel inicial continua disponível como entrada/identificação da própria conta, mesmo quando seu item é oculto da sidebar.
+
+Cargo e vínculo não concedem direitos. Só servidor/docente pode receber matriz pessoal; aluno sem vínculo funcional é recusado na equipe. A confirmação administrativa da conta Google continua separada das permissões. Caixas compartilhadas dos setores são limitadas a consulta; alterações devem ser feitas pela conta nominal de uma pessoa. O mestre tem acesso integral protegido.
+
+Concessões do setor abrangem os menus selecionados e são herdadas por seus colaboradores ativos. Perfis legados com escopo explícito continuam limitados por esse escopo. Retirar acesso revoga as sessões afetadas; a guarda é repetida no batch, cobrindo alterações ocorridas entre a preparação e a gravação. Apenas Pessoas e TRT têm operações conectadas neste pacote; os outros fluxos continuam prévias/preparação.
+
+## Correção de compatibilidade com Windows PowerShell 5.1
+
+A primeira tentativa remota informada pelo responsável parou na leitura da versão local: o PowerShell 5.1 retirou aspas do JavaScript passado a `node -p`. O Node instalado era 24.18.0 e atendia ao requisito. Esse erro ocorreu antes da extração do pacote, instalação de ferramentas ou chamada ao operador Cloudflare.
+
+A leitura passou a usar `node --version`; a comparação é feita no próprio PowerShell. Reutilizar o mesmo ZIP e o preparo existentes, com o bootstrap atualizado. A verificação da versão não exige trocar ou reinstalar o Node.
+
+## Atualizar apenas o portal dos servidores
+
+Após a conversão concluída, executar o bootstrap da revisão desejada com `ImportarPessoas.ps1 -AtualizarPortal`. O script utiliza os dados já extraídos e os preparos privados existentes, sem pedir o ZIP. O operador exige o marcador real e o lote concluído.
+
+Este modo publica somente EQUIPE; não aplica migrations nem executa a carga ou SQL de escrita. Mantém os dados e as permissões atuais, preserva a versão anterior no histórico privado e salva `RESUMO_ATUALIZACAO_SANITIZADO.json`, sem sobrescrever o resumo da importação. Uma conversão incompleta é recusada antes da publicação. O portal do aluno continua na versão já publicada.
+
+## Atualizar as etiquetas nos dois portais (rodada 143)
+
+`ImportarPessoas.ps1 -AtualizarPortais` (Node: `--atualizar-portais`) publica Aluno e Equipe usando a base real já convertida. Reutiliza o preparo privado, o lote extraído e o backup conferido; não pede o ZIP nem aplica migrations ou a carga. As consultas remotas são de leitura. O operador registra as versões anteriores no histórico privado e preserva o resumo original da importação. A versão publicada deve coincidir com o estado privado registrado; uma alteração externa interrompe a operação.
+
+`-AtualizarPortal` continua disponível para publicar somente Equipe. O resumo da atualização conjunta contém `atualizacao_portal: OK`, `portais_publicados: 2`, `importacao_repetida: false` e `migrations_aplicadas: 0`.
+
+## Login Google e contato alternativo (rodada 144)
+
+A revisão habilita `LOGIN_EMAIL_ALTERNATIVO=1` nos dois Workers da base real. Publicar pelo mesmo `-AtualizarPortais`; não executar uma nova carga para instalar a mudança. O usuário passa a iniciar o Google pelo próprio menu da conta. A nova conta alternativa precisa de contato atual cadastrado e continua sujeita à confirmação e aos menus permitidos. Ver [contrato de login](../../docs/portal/LOGIN_GOOGLE_E_EMAIL_ALTERNATIVO.md).
+
+A espera pela conferência visual foi revista pelo responsável na rodada 145: login e reorganização do aluno serão publicados e conferidos em um pacote único, conforme a seção seguinte.
+
+## Pacote combinado: login e seções do aluno (rodada 145)
+
+O responsável autorizou reunir os dois pedidos em uma publicação e conferência. A revisão da rodada 145 já contém o novo login/e-mail alternativo da 144 e a organização do aluno por seções. Executar o comando fixado da revisão combinada com `-AtualizarPortais`; os preparos existentes são reutilizados e os cadastros reais são preservados. Ver [organização do aluno](../../docs/portal/ALUNO_POR_SECOES.md).
+
+## Conferência de Pessoas e pacote acumulado (rodada 146)
+
+A revisão da rodada 146 inclui as rodadas 144/145 e a conferência de cadastros em Pessoas. Usar a nova revisão fixada com o mesmo `-AtualizarPortais`, em uma publicação/conferência no PC autenticado. A consulta é carregada ao clicar **Conferir cadastros**, com contagens por busca/vínculo e pelo alcance da conta. A confirmação de contas é exclusiva do mestre; e-mail alternativo e pasta Drive ausentes são informações opcionais.
+
+O operador não mudou nesta rodada: atualização sem carga, migrations ou SQL de escrita. Depois da publicação, conferir login e categorias nos dois portais e abrir a conferência de Pessoas na equipe. Escolher uma pendência permite usar a ficha existente para corrigi-la; somente essa ação explícita do administrador salva dados. Ver [contrato da conferência](../../docs/pessoas/CONFERENCIA.md).
+
+
+## Acompanhamento do aluno e resumo da equipe (rodada 147)
+
+A nova revisão inclui as anteriores e acrescenta Meus pedidos no aluno e Atendimento na página inicial da equipe, usando apenas leituras das operações de TRT existentes. A criação de pedidos permanece no ensaio exclusivo da administração. Publicar a revisão acumulada pelo mesmo `-AtualizarPortais`, sem repetir a carga e sem migrations.
+
+Conferência agrupada após publicar: abrir Meus pedidos na conta original, conferir um registro e seu comprovante; na equipe, abrir os cartões de pendentes/concluídos e verificar o filtro. As alterações de atendimento continuam no gerenciador. Ver [contrato](../../docs/portal/ACOMPANHAMENTO.md). A auditoria do Claude fica para depois da conferência funcional solicitada pelo responsável.
+
+
+## Fila e histórico do Trancamento Total (rodada 148)
+
+A nova revisão acumula as rodadas anteriores e acrescenta busca automática, período em Brasília e histórico com responsáveis no gerenciador. Usar a revisão fixada mais recente com o mesmo `-AtualizarPortais`, uma vez para os dois portais. O operador e suas verificações de alvo/custódia não mudaram; não repetir importação ou migrations.
+
+Conferir no ensaio do mestre: busca/datas, abrir e voltar conservando filtros, concluir/reabrir e histórico refletido na fila e em Meus pedidos. Ver [contrato](../../docs/formularios/GERENCIADOR_TRANCAMENTO.md). A publicação segue pendente no PC autenticado, com auditoria do Claude após a conferência funcional.

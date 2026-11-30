@@ -1,0 +1,41 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: adaptador: cada tipo repetido produz um efeito só no Google (pela propriedade gradipTarefa, pelas marcas do e-mail e pela linha da âncora)
+ok 1 - adaptador: cada tipo repetido produz um efeito só no Google (pela propriedade gradipTarefa, pelas marcas do e-mail e pela linha da âncora)
+  ---
+  duration_ms: 4.015037
+  type: 'test'
+  ...
+# Subtest: adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA é INCERTO e não reenvia; só com reenvio_autorizado; destino fora da lista de teste não sai
+ok 2 - adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA é INCERTO e não reenvia; só com reenvio_autorizado; destino fora da lista de teste não sai
+  ---
+  duration_ms: 0.435704
+  type: 'test'
+  ...
+# Subtest: adaptador: âncora com outro hash no mesmo seq é ANCORA_DIVERGENTE (nunca sobrescreve); a conferência devolve ausente, lixeira e fora do lugar; erro de cota volta à fila
+ok 3 - adaptador: âncora com outro hash no mesmo seq é ANCORA_DIVERGENTE (nunca sobrescreve); a conferência devolve ausente, lixeira e fora do lugar; erro de cota volta à fila
+  ---
+  duration_ms: 0.687657
+  type: 'test'
+  ...
+# Subtest: adaptador de ponta a ponta com o Worker: um ciclo conclui pasta, envio, e-mail e âncora; a conclusão perdida é retomada sem duplicar no Google; o e-mail perdido fica ENVIO_INCERTO
+ok 4 - adaptador de ponta a ponta com o Worker: um ciclo conclui pasta, envio, e-mail e âncora; a conclusão perdida é retomada sem duplicar no Google; o e-mail perdido fica ENVIO_INCERTO
+  ---
+  duration_ms: 3115.478966
+  type: 'test'
+  ...
+# Subtest: DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o efeito vale uma vez
+ok 5 - DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o efeito vale uma vez
+  ---
+  duration_ms: 1800.224928
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6393.430656

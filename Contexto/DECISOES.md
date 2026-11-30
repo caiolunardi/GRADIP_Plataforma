@@ -158,3 +158,137 @@ O responsável aprovou expressamente as Rodadas 1 e 2 de QA manual, destacou zoo
 Após autorização expressa do responsável, PR #9 foi marcado pronto para revisão e integrado por **merge commit** `32edc2eac8bf694c66e8229514f9e2ee7d3dadc7`, confirmado como HEAD da `main`. GitHub relata `merged=true`, `state=closed`; comparação posterior da branch de P4 com `main` não encontrou diferenças de arquivos. Preservaram-se commits/decisões originais da P4. Este registro é apenas documental.
 
 **Decisão:** considerar a **P4 técnica finalizada e integrada**. Manter explícitas as limitações de rastreabilidade do QA manual e da autorização externa do snapshot. **Não executar deploy Cloudflare**, Worker, banco, login ou operação acadêmica sob esta autorização; publicação requer decisão e plano de reversão próprios. P5 só inicia em rodada específica.
+
+## D-039 — Base do banco escolhida na P0 (16/11/2026)
+
+Após a revisão independente, o responsável declarou “aceito a recomendação do claude, bora continuar”. **A base escolhida é a proposta Claude do [PR #13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13), em `fb9d6077b6e125e7a6c6544e8e51586762b07a1e`**, com CL-1 a CL-4 e I-1 a I-4 nos pacotes indicados. A arquitetura modular e os princípios da proposta passam a orientar a implementação. [Recomendação da seção 7](https://github.com/caiolunardi/GRADIP_Plataforma/blob/eef7ec788dac1b65f7ac1fd5e68c4308ab74f906/docs/banco-comparativo/PARECER.md#7-decisões-para-fechar-o-p0) · [Revisão independente](https://github.com/caiolunardi/GRADIP_Plataforma/blob/4097d233d1852800fbdc9ee9a31911afa2085392/docs/auditorias/banco-claude-p0-20261115/REVISAO_INDEPENDENTE_CONFRONTO.md)
+
+Para encaminhar o trabalho, a recomendação aceita é aplicada assim.
+
+| Item | Encaminhamento |
+|---|---|
+| DN-1 | Atribuição e sessão válidas no instante de decisão do banco, dentro da unidade de trabalho. |
+| DP-01 | Adotar o fluxo da seção 2 de `GOVERNANCA.md` e a conferência automatizada de migrations no PR a partir do P2 do banco. |
+| ADRs | B001, B002, B005, B008, B009 e B010 aprovados. B003 aprovado com CL-3 e B006 com I-4 como condições de implementação. B004 e B007 ficam propostos até as provas correspondentes do P1. |
+| DN-2 e DN-3 | Ensaiar no P1 o registro de recusa e conflito de versão dentro do batch. Se for preciso registrar em segundo batch, documentar a janela de perda da trilha e a evidência da prova. |
+| DN-4 | I-5 continua opcional. Avaliar o custo da reconstrução antes de adotar proteções geradas e limitar eventual adoção às proteções estruturais. |
+| DN-5 | Decidir DP-10 e DP-21 antes do P3, com a instituição. |
+| Ordem do P4 do banco | Trancamento Total como primeiro piloto de escrita. Grade pública antes ou junto. |
+
+**Estado da P0.** O autor aplica CL-4 e registra as decisões na documentação do PR #13. O revisor confere o diff e a ferramenta no SHA final. A P1 local vem em seguida. O plano reserva o D1 remoto, as medições e a recuperação para os ensaios apropriados da P1, com autorização expressa para a parte remota. [Rodada 031 e Mandato 04](rodadas/2026-11-16-031-banco-p0-aceite-e-mandato-04.md)
+
+## D-040 — Execução das migrations D1 (16/11/2026)
+
+O responsável confirmou a divisão de trabalho para as migrations do GRADIP.
+
+- **Claude** prepara e versiona os arquivos SQL no Git.
+- **ChatGPT** audita as migrations, testa a aplicação em D1 local com dados fictícios e entrega o comando exato para o banco e o ambiente aprovados.
+- **Responsável** executa o comando do Wrangler no PowerShell, autenticado na conta institucional. O registro da aplicação vincula o resultado ao ambiente e ao commit das migrations.
+
+A execução segue o plano do banco e a D-015. [Aceite da arquitetura e Mandato 04](rodadas/2026-11-16-031-banco-p0-aceite-e-mandato-04.md)
+
+## D-041 — Aceite do P1 do banco e preparação local do P2 (17/11/2026)
+
+O responsável declarou “Aprovo essas decisões e autorizo a preparação local do P2”. O P1 foi aceito para iniciar o P2 local, após 55 de 55 verificações remotas e confirmação da exclusão do banco descartável. [Evidências](rodadas/2026-11-17-045-banco-p1-encerramento-ensaio-remoto.md)
+
+| Decisão | Encaminhamento aprovado |
+|---|---|
+| ADR-B004 e DN-2/DN-3 | Batch único por alteração, com autorização e pré-condição verificadas no estado da transação e no instante capturado pelo D1. Gravar alteração e auditoria juntas. Registrar recusa e conflito de versão no mesmo batch, com o mesmo instante. |
+| ADR-B007 e CL-2 | DDL anotado como fonte e corpo SQL das migrations na forma A, comprovada pela rota real do Wrangler. O P2 acrescenta registro e checksum ao final de cada migration e confere o esquema gerado contra o DDL. Tratar os comentários nas instruções isoladas preparadas pelo binding. |
+| DP-16 | Usar Workers Free na homologação com dados fictícios e Workers Paid como referência de capacidade para produção. Decidir contratação na preparação da produção, com as medições da homologação e aval institucional. |
+| RI-17 e ajuste do plano | Medir CPU das operações pesadas em homologação conforme cada rotina estiver implementada e antes de habilitá-la para uso real. Se a rotina ficar sem folga no plano escolhido, dividir em etapas retomáveis e medir novamente. |
+| DP-07 | Código de habilitação com quatro dígitos do Júpiter. Preservar zeros à esquerda e registrar equivalências dos formatos do legado na etapa de migração correspondente. |
+| DP-22 | Um vínculo ativo por pessoa e por tipo, com histórico preservado. |
+| DP-23 | Cada endereço pertence a uma pessoa. A troca conserva o endereço anterior como secundário e registra o anterior na decisão. Endereço repetido no legado vira divergência para tratamento humano. |
+| DP-26 | Reapontar referências de estado atual para a pessoa que fica, no mesmo batch, por reação declarada pelos módulos. Preservar o histórico no cadastro incorporado e recusar a unidade inteira se houver conflito de unicidade. |
+
+O mandato 08 autoriza preparar e validar localmente as migrations `0001` a `0008`, a unidade de trabalho e as verificações do P2, em branch própria com PR em rascunho. A aplicação em D1 de homologação segue a autorização operacional e a divisão de trabalho da D-040. [Rodada 046 e mandato 08](rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md)
+
+## D-042 — Aceite local do P2, validação local e criação do D1 de homologação (17/11/2026)
+
+O responsável aceitou o P2 local do banco no PR #21, com as migrations auditadas em `f0af3233a302e9132b16ca34ab0998e0d3ba85ba`. A reauditoria reproduziu a aplicação das oito migrations, a reaplicação sem pendências, 86 testes, 47 verificações da pasta e cinco do catálogo. [Rodada 050](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f5b17407a20b85f312b28dfeb92ce71bfb60de33/Contexto/rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
+
+O responsável decidiu trabalhar sem GitHub Actions. Na DP-01, a validação do PR passa a ser a execução local dos verificadores e dos testes, com SHA e resultados registrados no PR ou no parecer de revisão. O [roteiro do P2](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f0af3233a302e9132b16ca34ab0998e0d3ba85ba/docs/banco/ensaios/p2-local/reproduzir.sh) reproduz a conferência e os testes em D1 local. A revisão independente e o aceite do responsável seguem a governança da D-015.
+
+A autorização operacional desta rodada cobre a criação do D1 vazio `gradip-homologacao` na conta institucional da Cloudflare, para a futura homologação com dados fictícios. Pela D-040, o responsável executa o comando do Wrangler no PowerShell. A aplicação das migrations e a carga fictícia serão tratadas após conferir o banco criado.
+
+## Registro do mandato 12: escolhas de implementação do autor para a D-048 (22/11/2026)
+
+**Não é decisão do responsável.** As decisões D-043 a D-048 estão registradas na branch de auditoria (`audit/chatgpt-p0-banco-claude-20261115`, [DECISOES.md em `d46b771`](https://github.com/caiolunardi/GRADIP_Plataforma/blob/d46b7710c8cca957740afb0143e3850f8197cd58/Contexto/DECISOES.md)); a D-048 é a do responsável: contas `@gmail.com` admitidas pelo GRADIP, além da rota Workspace permitida. O que segue é a forma como o Claude a implementou no PR #22 (mandato 12, [rodada 073](rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md)), como recomendação do autor, para a reauditoria independente. Nada aqui aprova prazo, configuração remota, publicação ou titularidade.
+
+| Escolha | Recomendação do autor | Por quê |
+|---|---|---|
+| Estrutura da admissão | tabela nova `ace_admissoes` (migration 0046), em vez de pré-criar a conta | a conta é `(provedor, sujeito)` e o sujeito só se conhece no primeiro login; a admissão guarda o e-mail e o vínculo e recebe a conta no mesmo batch |
+| Política de entrada | `CONTAS_GMAIL` em `vars` (`ADMITIDAS` ou `RECUSADAS`, ausente = recusadas); `gmail.com` nunca em `DOMINIOS_PERMITIDOS` | política, não segredo; a rota do Gmail fica fechada onde não há contas Gmail, e a configuração ambígua recusa |
+| Vínculo para perfil | operação de PERFIL só com conta MANUAL (`VINCULO_NAO_CONFIRMADO`) | a inclusão de um e-mail nos contatos de uma pessoa não dá a ninguém os perfis dela; a AUTOMATICA mantém as operações da própria conta |
+| Revogação | `ACE.ADMISSAO.REVOGAR` bloqueia a conta que já entrou e encerra as sessões, pelo bloqueio existente | reaproveita a guarda de `conta_ativa`; readmitir é desbloquear |
+| Registro da recusa | Gmail sem admissão: NEGADO `CONTA_NAO_ADMITIDA`, sem evento, e linha em `ace_entradas_recusadas` com `DOMINIO_NAO_PERMITIDO` e o domínio vazio | a 0041 só aceita cinco motivos e não pode mudar; não há conta para citar em `aud_eventos` |
+| Nome `CONTA_INSTITUCIONAL` | mantido no catálogo, com o sentido de conta admitida pela instituição por uma das rotas | não se renomeia código aplicado só por terminologia |
+| Admissão inicial | manutenção direta gerada fora do Git (`p3_admissao_inicial.mjs`), com `admitida_por` NULL só nesse caso | a primeira conta com `ace.ADMINISTRADOR` não tem quem a admita pela API |
+| Normalização do e-mail | nenhuma (pontos e `+` contam) | o mandato pede decisão e teste próprios para qualquer equivalência |
+
+## Registro do mandato 13: escolhas de implementação do autor (22/11/2026)
+
+**Não é decisão do responsável.** O mandato 13 (branch de auditoria, [`MANDATO_13.md` em `ceaa6f3`](https://github.com/caiolunardi/GRADIP_Plataforma/blob/ceaa6f387696d2bc5bc5ba75c3ca5d6ee7105f49/docs/auditorias/banco-p3-20261122/MANDATO_13.md), depois da reauditoria da rodada 074) pediu o envio direto compatível com Gmail (P3-M12-B-01), a correção do C13g (N-01), o roteiro Google unificado (N-03) e a resposta à N-02. O que segue é como o Claude o fez no PR #22 ([rodada 075](rodadas/2026-11-22-075-banco-p3-envio-gmail-mandato-13.md)), como recomendação do autor, para a reauditoria. Nada aqui aprova publicação, política do Workspace, titularidade nem os prazos propostos; nada foi provado no Google.
+
+| Escolha | Recomendação do autor | Por quê |
+|---|---|---|
+| Acesso do Web App | `ANYONE_ANONYMOUS` ("Qualquer pessoa"), executando como a conta de execução | `DOMAIN` exclui o Gmail; `ANYONE` exige o cookie do Google, que o `fetch` entre sites só leva com credenciais, e o Google responde com `Access-Control-Allow-Origin: *`, incompatível com credenciais |
+| Autorização do envio | só o bilhete, conferido pelo Worker; o acesso ao Google não autoriza nada | o bilhete tem 32 bytes aleatórios, vai uma vez à sessão que o emitiu, e o banco guarda só o hash |
+| Trabalho nas recusas | conferência barata antes da trava, do Worker e do Drive (`Nucleo.conferirEnvio`); formato e tamanho decodificado sob a trava, ainda sem Worker | o endpoint fica alcançável por qualquer pessoa: cada pedido malformado custa só a leitura do corpo |
+| Interruptor | propriedade `ENVIO_DIRETO` = `ABERTO`; ausente, `ENVIO_DESLIGADO` | o responsável abre o envio só durante o ensaio, sem reimplantar |
+| Se a política do Workspace impedir | parar, registrar e levar à DP-08 (a), R2 com expiração curta, com a DP-17 | não presumir permissão de administrador; a opção (a) já era a alternativa da DP-08 |
+| Projetos do Google | login no projeto pessoal G-1 (D-047), só escopos básicos; adaptador no projeto automático do Apps Script institucional, a provar pelo `diagnosticoIdentidade`, ou num projeto padrão institucional se houver permissão; nunca o G-1 | a D-047 já separou a titularidade; o `aud` do adaptador continua diferente de `GOOGLE_CLIENTES` |
+| C13g | o instante do banco conferido entre leituras do próprio relógio do SQLite; controle determinístico com o relógio do JavaScript ±5 s | elimina a comparação entre dois relógios sem afrouxar a asserção nem pôr a hora do Worker na guarda |
+| N-02 | sem migration; documentar que `DOMINIO_NAO_PERMITIDO` com domínio NULL junta três causas | a 0041 é imutável; recriar a tabela não reclassificaria as linhas antigas |
+
+
+## Encaminhamento do responsável — 28/11/2026: formulário de trancamento total
+
+Após a decisão de continuar o desenvolvimento isolado enquanto a homologação P3 segue, o responsável declarou: “certo, bora tornar o formulario de trancamento total utilizavel”. Implementar a jornada sobre o banco já existente, preservando a D-039 e o fluxo de revisão da D-015. Interface N2-C2; sessão, dados restritos e transação N3-C2. Reutilizar os mecanismos de acesso e auditoria aprovados; não iniciar outra campanha geral.
+
+O escopo foi concretizado em código, migration candidata, testes e roteiro de ativação. Não altera a decisão de preservar o runtime do B5 nem concede merge, deploy, envio adicional de e-mail ou operação no D1 compartilhado nesta rodada. Os 25 critérios abertos conservam seus estados. Referência: [rodada 131](rodadas/2026-11-28-131-p4-trancamento-total-piloto.md).
+
+
+## Encaminhamento do responsável — 29/11/2026: base real e permissões por menu
+
+O responsável declarou que o banco beta atual passa a ser a base efetiva, autorizou apagar dados fictícios e importar as planilhas reais de alunos, docentes e servidores. Autorizou também configurar, na ficha de cada pessoa e setor, quais seções/menus podem ser consultados ou alterados. Esta autorização substitui a limitação de dados fictícios do piloto, mantendo o alvo exato e os preparos privados. Não autoriza operar o D1 da campanha P3/B5.
+
+Preservar identidade mestre, fazer backup antes da carga e deixar campos ausentes/conflitos para escolha explícita. Contas importadas começam sem permissões. A apresentação usa somente a identificação do administrador em TRT marcado como ensaio, sem inventar matrícula/ingresso ou enviar mensagem. A publicação seguirá pelo PC autenticado, em comando fixado no código desta rodada. Ver [rodada 141](rodadas/2026-11-29-141-pessoas-reais-acessos.md).
+
+
+## Encaminhamento do responsável — 29/11/2026: conferência cadastral e revisão posterior
+
+Após a importação real, o responsável concordou em começar pela visão de pendências de Pessoas e em alinhar os documentos ao estado efetivo. Primeiro bloco: contatos, ingresso, cargo/setor, escolhas preservadas da importação e contas funcionais aguardando confirmação. E-mail alternativo e referência Drive ausentes são informações opcionais; nenhuma correção ou concessão é automática. O acesso aos dados e às contagens usa as permissões existentes.
+
+A publicação fica para o PC já autenticado do responsável, reunindo o novo login, as seções do aluno e este incremento. O responsável pediu a auditoria do Claude depois de conferir o funcionamento. As autochecagens do executor ficam registradas para a revisão posterior. Nenhum novo deploy, importação ou operação Google foi solicitado nesta rodada. “Meus pedidos” e o resumo de atendimento permanecem na sequência proposta, sem serem declarados implementados por esta autorização ao primeiro bloco. Ver [rodada 146](rodadas/2026-11-29-146-conferencia-cadastro-pessoas.md).
+
+
+## Encaminhamento do responsável — 29/11/2026: acompanhamento e resumo de atendimento
+
+Após o primeiro bloco de Pessoas, o responsável autorizou com “manda bala” reunir Meus pedidos no aluno e o resumo de atendimento dos servidores. Começar pelo trancamento total; preservar o ensaio exclusivo da identidade mestre original e a base real de Pessoas. O aluno consulta os envios da própria conta; a equipe consulta o serviço conforme os acessos existentes, sem concessão implícita por ter cadastro ou cargo.
+
+Reutilizar estados, eventos e consultas do núcleo, sem novas tabelas/perfis/operações. Não ativar outros formulários, e-mails ou rotinas por inferência. O pacote fica acumulado para um deploy/conferência no PC autenticado. A auditoria do Claude permanece após a conferência funcional solicitada. Ver [rodada 147](rodadas/2026-11-29-147-meus-pedidos-resumo-atendimento.md).
+
+
+## Encaminhamento do responsável — 29/11/2026: fila e histórico de TRT
+
+Com “mmanda bala”, o responsável autorizou o bloco recomendado de busca automática por nome/USP/referência, período de recebimento e histórico de recebimento/conclusão/reabertura com data e responsável. Conservar filtros e página ao abrir/voltar e atualizar a fila após atendimento, sem uma página final vazia. Reutilizar eventos e operações existentes; manter Pessoas reais, matriz e ensaio exclusivo da identidade mestre original. Sem ativar outros serviços ou notificações.
+
+Acumular com login/e-mail alternativo, seções do aluno, conferência de Pessoas e acompanhamento para um deploy/conferência no PC autenticado. Sem operação remota nesta rodada; Claude depois da conferência funcional. Ver [rodada 148](rodadas/2026-11-29-148-fila-trancamento-busca-historico.md).
+
+
+## Encaminhamento do responsável — 29/11/2026: controle de formulários
+
+Após o plano 150, o responsável autorizou a implementação do bloco 1 com “pode prosseguir com a implementação”. Reutilizar o núcleo institucional e a matriz; configurar primeiro o TRT, sem liberar o ensaio a alunos nem alterar PERIODOS dos Apps Scripts. Esforço proporcional: interface/projeção N2-C2 e gravação/delegação/preservação N3-C2.
+
+A desativação é explícita e preserva dados. O cancelamento de programação futura sem pedidos é uma exceção restrita à proibição geral de exclusão de registros de negócio: somente ins_janelas, com guarda de futuro/ausência de referência e exclusão auditada em batch. Não autoriza apagar pedido, documento, período ou histórico da auditoria. A verificação arquitetural enumera esta única exceção e o ensaio D1 prova a guarda e os valores auditados.
+
+Instalação usa -AtualizarFormularios, com backup adicional, somente migration 0050 e dois portais. Preservar o modo -AtualizarPortais sem escrita e os cadastros reais existentes. Sem operação remota nesta rodada; publicação/conferência no PC autenticado e Claude depois. Ver [rodada 151](rodadas/2026-11-29-151-formularios-periodos.md).
+
+
+## Encaminhamento do responsável — 30/11/2026: migração por pares completos
+
+O responsável pediu a leitura das regras do repositório Apps Script e um cronograma para tornar todos os formulários e gerenciadores funcionais. Requisito explícito: **ao implementar cada formulário, seu respectivo gerenciador deve ficar funcional também**. Receber pedido sem oferecer atendimento completo à equipe não conclui a entrega.
+
+Planejar migração gradual por serviço com cadastro/identidade, período, comprovante, fila, decisões, acompanhamento, comunicação/documentos pertinentes e histórico. Reaproveitar a arquitetura de dados existente e separar fonte disponível de lacuna; não inventar regras dos gerenciadores fora do Git. O pedido atual é de planejamento, não de iniciar implementação, publicar, remover o ensaio do mestre, migrar dados ou ativar e-mails. Ver [cronograma](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md) e [rodada 152](rodadas/2026-11-30-152-plano-migracao-pares.md).

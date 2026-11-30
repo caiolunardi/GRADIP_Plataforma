@@ -1,0 +1,55 @@
+import {MARCA} from './unidade.mjs';
+import {nivelMenuSql} from './portal-politica.mjs';
+import {validarPeriodoTrt,limitesPeriodoTrt} from '../../shared/trt-filtros.mjs';
+
+const campos = new Set(['estado','pagina','resumo','termo','recebido_de','recebido_ate']);
+export function validarFilaTrt(d) {
+  const extra = Object.keys(d).find(k => !campos.has(k));
+  if (extra) return {motivo:'CAMPO_INVALIDO',campo:extra};
+  if ((d.estado !== undefined && !['PENDENTE','CONCLUIDO'].includes(d.estado)) ||
+      !Number.isInteger(d.pagina === undefined ? 0 : d.pagina) || (d.pagina ?? 0) < 0 || (d.pagina ?? 0) > 10000 ||
+      (d.resumo !== undefined && typeof d.resumo !== 'boolean') ||
+      (d.termo !== undefined && (typeof d.termo !== 'string' || d.termo.length > 100 || /[\u0000-\u001f\u007f]/.test(d.termo)))) return {motivo:'CAMPO_INVALIDO',campo:'filtro'};
+  const campo = validarPeriodoTrt(d.recebido_de === undefined ? '' : d.recebido_de,d.recebido_ate === undefined ? '' : d.recebido_ate);
+  return campo ? {motivo:'PERIODO_INVALIDO',campo} : null;
+}
+
+const escaparLike = s => s.replace(/[\\%_]/g,x => '\\' + x);
+export function parametrosFilaTrt(d) {
+  const termo = (d.termo ?? '').trim().toLowerCase();
+  const nome = termo.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+  const limites = limitesPeriodoTrt(d.recebido_de ?? '',d.recebido_ate ?? '');
+  return {estado:d.estado ?? 'PENDENTE',offset:(d.pagina ?? 0)*50,termo,padrao:'%'+escaparLike(termo)+'%',nome:'%'+escaparLike(nome)+'%',inicio:limites.inicio,fim:limites.fim};
+}
+
+// O cadastro já tem nome normalizado. Pedidos ainda sem pessoa conservam o
+// nome informado; esta expressão cobre os acentos do português sem migration.
+// Mantém a profundidade abaixo do limite de expressão do D1.
+let nomeInformado = 'lower(s.nome_informado)';
+for (const grupo of ['aáàâã','eéê','ií','oóôõ','uú','cç']) {
+  for (const letra of grupo.slice(1)) for (const forma of [letra,letra.toUpperCase()]) {
+    nomeInformado = `replace(${nomeInformado},'${forma}','${grupo[0]}')`;
+  }
+}
+const origem = 'FROM sol_solicitacoes AS s LEFT JOIN pes_pessoas AS p ON p.id=s.solicitante_pessoa_id';
+const filtro = `s.tipo_codigo='TRT' AND s.estado_codigo=$estado
+ AND ($inicio IS NULL OR s.recebido_em >= $inicio) AND ($fim IS NULL OR s.recebido_em < $fim)
+ AND ($termo='' OR coalesce(p.nome_normalizado,${nomeInformado}) LIKE $nome ESCAPE '\\'
+ OR coalesce(p.numero_usp,s.numero_usp_informado) LIKE $padrao ESCAPE '\\'
+ OR lower(s.id) LIKE $padrao ESCAPE '\\' OR lower(s.protocolo) LIKE $padrao ESCAPE '\\')`;
+
+export function consultaFilaTrt(real) {
+  return `SELECT json_object('pedidos',json((SELECT json_group_array(json_object('id',id,'protocolo',protocolo,'nome',nome,'numero_usp',numero_usp,'recebido_em',recebido_em,'estado',estado_codigo,'versao',versao,'identificacao',identificacao_estado)) FROM
+   (SELECT s.id,s.protocolo,coalesce(p.nome,s.nome_informado) AS nome,coalesce(p.numero_usp,s.numero_usp_informado) AS numero_usp,s.recebido_em,s.estado_codigo,s.versao,s.identificacao_estado
+    ${origem} WHERE ${filtro} ORDER BY s.recebido_em,s.id LIMIT 50 OFFSET $offset))),
+   'editar',${real?nivelMenuSql('gerenciador-trancamento')+'>=2':'1'},'total',(SELECT count(*) ${origem} WHERE ${filtro})) AS dados WHERE ${MARCA}`;
+}
+
+const eventos = `x.solicitacao_id=s.id AND x.tipo_codigo='TRT' AND (x.tipo_evento_codigo='RECEBIDA' OR
+ (x.tipo_evento_codigo='ESTADO_ALTERADO' AND x.estado_novo_codigo IN ('PENDENTE','CONCLUIDO')))`;
+export const historicoEquipeTrt = `'eventos_total',(SELECT count(*) FROM sol_eventos AS x WHERE ${eventos}),
+ 'eventos',json((SELECT json_group_array(json(evento)) FROM (SELECT json_object('ocorrido_em',x.ocorrido_em,
+  'rotulo',CASE WHEN x.tipo_evento_codigo='RECEBIDA' THEN 'Pedido recebido' WHEN x.estado_novo_codigo='CONCLUIDO' THEN 'Atendimento concluído' ELSE 'Pedido reaberto' END,
+  'responsavel',a.nome) AS evento FROM
+   (SELECT x.* FROM sol_eventos AS x WHERE ${eventos} ORDER BY x.id DESC LIMIT 100) AS x
+   LEFT JOIN pes_pessoas AS a ON a.id=x.ator_pessoa_id ORDER BY x.id ASC)))`;

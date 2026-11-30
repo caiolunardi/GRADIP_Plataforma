@@ -1,0 +1,22 @@
+{
+  "aviso": "HIPÓTESE, A VALIDAR. Linhas por ano tiradas do cenário base do segundo parecer (11/11/2026: em dez anos, 5.000 pessoas, 20.000 pedidos, 15.000 textos restritos, 80.000 eventos, 400.000 registros de auditoria e 60.000 tarefas), divididas por dez. É suposição generosa, não levantamento. Três proporções são do ensaio: uma linha de aud_alteracoes, uma de aud_selos e uma de int_mensagens por evento ou tarefa. As frequências diárias do pico também são do ensaio. Substituir pelos números do diagnóstico das planilhas ou do Serviço de Graduação antes de tirar conclusão. O cenário 10x multiplica tudo por dez.",
+  "fonte": "segundo parecer de 11/11/2026, seção de volumes (cenário base); MODELO_LOGICO.md, seção 7",
+  "anos": 10,
+  "fator_de_ocupacao_das_paginas": 0.7,
+  "linhas_por_ano": {
+    "pes_pessoas": 500,
+    "sol_solicitacoes": 2000,
+    "sol_textos_restritos": 1500,
+    "sol_eventos": 8000,
+    "aud_eventos": 40000,
+    "aud_alteracoes": 40000,
+    "aud_selos": 40000,
+    "int_tarefas": 6000,
+    "int_mensagens": 6000
+  },
+  "por_dia_no_pico": {
+    "consultas": { "Pedidos de uma pessoa (Meus pedidos)": 3000, "Fila de um tipo e estado": 2000, "Pedido pelo protocolo": 1000, "Sessão pelo resumo do token": 20000, "Perfil vigente da pessoa no módulo": 20000, "Uma aba da grade": 2000, "Próximas tarefas do adaptador": 3000 },
+    "batch_tipico": 2000
+  },
+  "limites": { "free_bytes": 500000000, "paid_bytes": 10000000000, "free_linhas_lidas_por_dia": 5000000 }
+}

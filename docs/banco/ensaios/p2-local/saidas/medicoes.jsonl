@@ -1,0 +1,13 @@
+{"origem":"D1 local do Wrangler (getPlatformProxy), meta.rows_read e meta.rows_written somados no batch","wrangler":"4.162.0","node":"v22.23.4"}
+{"operacao":"TST.PEDIDO.ENVIAR (recebimento com protocolo, texto, subtipo, recibo)","resposta":"SUCESSO","motivo":null,"etapa":"batch da unidade de trabalho","instrucoes":19,"linhas_lidas":123,"linhas_escritas":56}
+{"operacao":"TST.PEDIDO.ENVIAR repetido (mesma chave de envio)","resposta":"REPETICAO","motivo":null,"etapa":"batch da unidade de trabalho","instrucoes":19,"linhas_lidas":65,"linhas_escritas":4}
+{"operacao":"TST.PEDIDO.CONCLUIR (mudança de estado)","resposta":"SUCESSO","motivo":null,"etapa":"batch da unidade de trabalho","instrucoes":11,"linhas_lidas":98,"linhas_escritas":23}
+{"operacao":"TST.PEDIDO.CONCLUIR com versão superada (CONFLITO no batch)","resposta":"CONFLITO","motivo":"VERSAO_SUPERADA","etapa":"batch da unidade de trabalho","instrucoes":11,"linhas_lidas":99,"linhas_escritas":12}
+{"operacao":"TST.PEDIDO.CONCLUIR repetido (mesma execução)","resposta":"REPETICAO","motivo":null,"etapa":"batch da unidade de trabalho","instrucoes":11,"linhas_lidas":84,"linhas_escritas":4}
+{"operacao":"SOL.RECIBO.REENVIAR cedo (CONFLITO)","resposta":"CONFLITO","motivo":"RECIBO_RECENTE","etapa":"batch da unidade de trabalho","instrucoes":12,"linhas_lidas":61,"linhas_escritas":12}
+{"operacao":"PES.PESSOA.SALVAR (criação)","resposta":"SUCESSO","motivo":null,"etapa":"batch da unidade de trabalho","instrucoes":10,"linhas_lidas":83,"linhas_escritas":20}
+{"operacao":"PES.EMAIL.SALVAR (troca do principal)","resposta":"SUCESSO","motivo":null,"etapa":"batch da unidade de trabalho","instrucoes":13,"linhas_lidas":94,"linhas_escritas":24}
+{"operacao":"DOC.ARQUIVO.RECEBER (um PDF)","resposta":"SUCESSO","motivo":null,"etapa":"batch da unidade de trabalho","instrucoes":10,"linhas_lidas":55,"linhas_escritas":25}
+{"operacao":"PES.PESSOA.INCORPORAR (com as reações de ace, doc e sol)","resposta":"SUCESSO","motivo":null,"etapa":"batch da unidade de trabalho","instrucoes":26,"linhas_lidas":122,"linhas_escritas":30}
+{"operacao":"ACE.ATRIBUICAO.REVOGAR (com encerramento das sessões)","resposta":"SUCESSO","motivo":null,"etapa":"batch da unidade de trabalho","instrucoes":11,"linhas_lidas":97,"linhas_escritas":19}
+{"operacao":"TST.PEDIDO.CONCLUIR depois da revogação (NEGADO)","resposta":"NEGADO","motivo":"ATRIBUICAO_REVOGADA","etapa":"antes_do_batch (batch só do evento)","instrucoes":1,"linhas_lidas":4,"linhas_escritas":8}

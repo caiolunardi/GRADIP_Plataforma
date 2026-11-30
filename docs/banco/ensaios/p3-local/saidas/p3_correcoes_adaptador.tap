@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: P3-B-01: falha logo depois da cópia (abertura do documento): a retomada completa a mesma cópia e só então devolve SUCESSO
+ok 1 - P3-B-01: falha logo depois da cópia (abertura do documento): a retomada completa a mesma cópia e só então devolve SUCESSO
+  ---
+  duration_ms: 8.075295
+  type: 'test'
+  ...
+# Subtest: P3-B-01: falha depois de parte das substituições: a retomada completa a mesma cópia e só então devolve SUCESSO
+ok 2 - P3-B-01: falha depois de parte das substituições: a retomada completa a mesma cópia e só então devolve SUCESSO
+  ---
+  duration_ms: 1.843606
+  type: 'test'
+  ...
+# Subtest: P3-B-01: falha depois de preencher, ao marcar PRONTO: a retomada completa a mesma cópia e só então devolve SUCESSO
+ok 3 - P3-B-01: falha depois de preencher, ao marcar PRONTO: a retomada completa a mesma cópia e só então devolve SUCESSO
+  ---
+  duration_ms: 1.646786
+  type: 'test'
+  ...
+# Subtest: P3-B-01: finalizado e com a resposta ao Worker perdida, a repetição devolve o mesmo documento sem copiar, abrir nem preencher de novo
+ok 4 - P3-B-01: finalizado e com a resposta ao Worker perdida, a repetição devolve o mesmo documento sem copiar, abrir nem preencher de novo
+  ---
+  duration_ms: 1.62678
+  type: 'test'
+  ...
+# Subtest: P3-B-04: a fachada real passa PARA no primeiro argumento e CC e CCO nas opções cc e bcc; o CCO não aparece nos campos visíveis
+ok 5 - P3-B-04: a fachada real passa PARA no primeiro argumento e CC e CCO nas opções cc e bcc; o CCO não aparece nos campos visíveis
+  ---
+  duration_ms: 2.028382
+  type: 'test'
+  ...
+# Subtest: P3-B-04: CC ou CCO fora da lista de teste, mensagem sem PARA e papel desconhecido são recusados antes de qualquer envio; o envio incerto não se repete
+ok 6 - P3-B-04: CC ou CCO fora da lista de teste, mensagem sem PARA e papel desconhecido são recusados antes de qualquer envio; o envio incerto não se repete
+  ---
+  duration_ms: 2.014812
+  type: 'test'
+  ...
+# Subtest: P3-NB-01: formato pelos primeiros bytes com Buffer (sem sinal) e com Byte[] do Apps Script (com sinal); PNG exige a assinatura inteira
+ok 7 - P3-NB-01: formato pelos primeiros bytes com Buffer (sem sinal) e com Byte[] do Apps Script (com sinal); PNG exige a assinatura inteira
+  ---
+  duration_ms: 1.642105
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159.903594

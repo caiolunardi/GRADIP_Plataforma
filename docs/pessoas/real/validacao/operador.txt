@@ -1,0 +1,11 @@
+✔ Operador: exige prova de conta, UUID e os dois Workers exatos; não adota banco por nome (1.585696ms)
+✔ Operador: saída incompleta do Wrangler não é sucesso (0.486419ms)
+✔ Operador integrado: exportação recusada ou vazia impede migrations, carga e deploy (1074.869091ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1168.561064

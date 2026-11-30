@@ -1,0 +1,13 @@
+✔ Atualização: publica somente EQUIPE e não aplica migrations, carga ou SQL de escrita (884.915097ms)
+✔ Atualização: conversão pendente impede publicação e qualquer escrita remota (241.905887ms)
+✔ Operador: exige prova de conta, UUID e os dois Workers exatos; não adota banco por nome (2.683163ms)
+✔ Operador: saída incompleta do Wrangler não é sucesso (0.802665ms)
+✔ Operador integrado: exportação recusada ou vazia impede migrations, carga e deploy (1229.131536ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1398.914105

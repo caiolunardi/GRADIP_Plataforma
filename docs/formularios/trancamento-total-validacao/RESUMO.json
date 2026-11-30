@@ -1,0 +1,174 @@
+{
+  "schema": "gradip-trt-local-validation/1",
+  "date": "2026-11-28T11:55:08.309896+00:00",
+  "base_sha": "68e120eab6dd33dd8c0b98de98ccf89d7db7bb3e",
+  "origin": "LOCAL_NATIVE",
+  "environment": {
+    "node": "24.22.3",
+    "wrangler": "4.162.0",
+    "vite": "7.1.0",
+    "playwright": "1.62.1",
+    "chromium": "143.0.4 (distribuição @sparticuz/chromium)",
+    "axe": "4.10.3"
+  },
+  "results": {
+    "banco": {
+      "status": "PASS",
+      "counts": {
+        "tests": 192,
+        "pass": 192,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log_sha256": "41695be64a4ac979555d21d1c8e4502336397d73a9c307f24fe6efcbceef1ee0",
+      "log_bytes": 67564
+    },
+    "frontend": {
+      "status": "PASS",
+      "counts": {
+        "tests": 92,
+        "pass": 92,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log_sha256": "9e02cfe8c1c68cad88a9466a5b8bfa49d586a66bc2c3b8e7e550515160d971b8",
+      "log_bytes": 7822
+    },
+    "trt_agrupado": {
+      "status": "PASS",
+      "counts": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log_sha256": "d9e9642c423df15ee2bfee4e40d239a6fcc278d00fc6762299ed6a45ce11a903",
+      "log_bytes": 3046
+    },
+    "ddl": {
+      "status": "PASS",
+      "counts": {},
+      "log_sha256": "3788a7d04f8d95bd0bd9754ec924bc79dd8f5beaa5f05041786100260f99338b",
+      "log_bytes": 15210
+    },
+    "migrations": {
+      "status": "PASS",
+      "counts": {},
+      "log_sha256": "f6f45b8941dc6d1945db96f8eb9741261321effb03eb834dcb17f7170c509e7c",
+      "log_bytes": 13672
+    },
+    "build_aluno": {
+      "status": "PASS",
+      "log_sha256": "d76c70e33a26e8b9b21b7f7c3a0ea028dd39f955defcce48b974e8269c23b051",
+      "log_bytes": 341
+    },
+    "build_servidores": {
+      "status": "PASS",
+      "log_sha256": "4cff09aee38a26a7665ce4efe916568e386664c4a6f6493b632aa8bc74131d0f",
+      "log_bytes": 361
+    },
+    "build_laboratorio": {
+      "status": "PASS",
+      "log_sha256": "228847aae408ecce79157022111236fe64e19a62735d1731213ecddc6621efcc",
+      "log_bytes": 364
+    }
+  },
+  "browser_journey": {
+    "origem": "LOCAL_CHROMIUM_WORKER_D1",
+    "google": "FICTICIO",
+    "jornadas": [
+      "envio",
+      "preservacao_rascunho",
+      "confirmacao_pendente",
+      "resposta_perdida_idempotente",
+      "troca_conta_sem_vazamento_rascunho",
+      "consulta_equipe",
+      "conclusao",
+      "saida"
+    ],
+    "measurements": [
+      {
+        "width": 320,
+        "theme": "light",
+        "axe_violations": 0
+      },
+      {
+        "width": 320,
+        "theme": "dark",
+        "axe_violations": 0
+      },
+      {
+        "width": 1280,
+        "theme": "light",
+        "axe_violations": 0
+      },
+      {
+        "width": 1280,
+        "theme": "dark",
+        "axe_violations": 0
+      },
+      {
+        "tela": "equipe",
+        "width": 320,
+        "theme": "light",
+        "axe_violations": 0
+      },
+      {
+        "tela": "equipe",
+        "width": 320,
+        "theme": "dark",
+        "axe_violations": 0
+      },
+      {
+        "tela": "equipe",
+        "width": 1280,
+        "theme": "light",
+        "axe_violations": 0
+      },
+      {
+        "tela": "equipe",
+        "width": 1280,
+        "theme": "dark",
+        "axe_violations": 0
+      }
+    ]
+  },
+  "original_migrations_preserved": 14,
+  "new_migration": "0047_trt_trancamento_total.sql",
+  "code_sha256": {
+    "package.json": "22aadf62cb13282f1e8e4918d91ec12a2814f852fc921405aa1d11ca365f4e33",
+    "src/main.js": "e34352011d3ab728ad75b0a870ee22299954b92b6745f84039076f835e87d383",
+    "src/pages/render.js": "8bb7c837a403b090dbde908257ae95194bccad649f19241ab593961521348c83",
+    "src/modules/trancamento-total.js": "957d1455801cd4c85615c95779609582eeb036c34a2004f103014bea95498ce3",
+    "src/design/trancamento-total.css": "c25ba33100616b876b4b7c87670a0532d1396518f9c5823ffb41ab0fbeb1706d",
+    "worker/banco/catalogo.mjs": "12fffcc5a9aedcefacd041b0e7befa6ab9a9c31d29f3de7423c12f423c470636",
+    "worker/banco/modulos/trt.mjs": "d373bbdcc0cd2a35dbb29a93bb00d8629557245d9f01e2d1550f16097814c49e",
+    "worker/banco/modulos/sol.mjs": "c6a3f6df3d8ac15a9c39bafa8863afd46f15b6389863c2c05cf34f9f74b66874",
+    "worker/banco/modulos/int.mjs": "16a39fee1bf7ff15ef367c62eb66b09423128ac82c188e349b272ade66664142",
+    "docs/banco/ddl/proposta/22_trt.sql": "c73565fd15784d50862b8a9ee7983c50231e814095acc74d724d7b712f83776e",
+    "docs/banco/ferramentas/migracoes.mjs": "f29ad4a47c9549449083d005f36628d2e75b2f7f9fb8ce4a277619e28047fd0c",
+    "migrations/0047_trt_trancamento_total.sql": "f2386790733d871c3828e2a1d6f84a295289a220da05de6f3d5ac9b20563cfbe",
+    "tests/banco/p3_gmail_0046.test.mjs": "2d2138c5c0cc09e5aea3b1d175eec6a35e07c625a879b1ff8fef78213cab1a86",
+    "tests/banco/p3_transicao_0042.test.mjs": "964b408610bbf2d188db2987c8e7b8927607e21ba0947f6311b81d0dfd6e98ad",
+    "tests/banco/p4_trt.test.mjs": "c60ee73054ff2a2c2582f839d83c14b354e6c7a8b1a2c200959888068677b004",
+    "tests/frontend/trancamento-total.test.mjs": "b1ae25eb6c34da2725afb502389e05331cf56047b543254b8fc6aad89acf0369",
+    "tests/trt/browser.test.mjs": "8e8bf7892537368714151e1add74043371e74d1d7890f522f7bcdc855c61d520"
+  },
+  "limits": [
+    "Google/JWKS fictícios, D1/workerd local",
+    "Sem e-mail, migration remota, deploy, merge ou mudança no B5",
+    "Sem recibo Docker oficial ou revisão independente nova",
+    "Não substitui a matriz visual histórica inteira nem fecha critérios remotos P3"
+  ],
+  "intermediate_attempts": [
+    "7/8 no teste novo: expectativa HTTP corrigida de 409 para o contrato original 422/CONTEUDO_DIVERGENTE",
+    "190/192: export sem objeto histórico Git e fixture antiga de upgrade; objetos originais por SHA recuperados e fixture da 0046 isolada antes do avanço para 0047",
+    "Browser: importação CJS; transição CSS aguardada antes de medir; seleção do pedido com justificativa tornou-se determinística; oito combinações finais aprovadas"
+  ]
+}

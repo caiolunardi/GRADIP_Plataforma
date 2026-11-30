@@ -1,0 +1,22 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {conferirAlvo,WORKERS,BANCO,jsonWrangler} from './operacao.mjs';
+const conta='a'.repeat(32),id='00000000-0000-4000-8000-000000000001',prova={conta_esperada:conta,nome:'gradip-homologacao',id:'00000000-0000-4000-8000-000000000002'},estado={marca:'GRADIP-CONGREGACAO-20261130-ISOLADO',banco:BANCO,conta,id,workers:WORKERS},bancos=[{name:BANCO,uuid:id}];
+test('Operador: exige prova de conta, UUID e os dois Workers exatos; não adota banco por nome',()=>{
+ assert.deepEqual(conferirAlvo(estado,prova,bancos,{accounts:[{id:conta}]}),{conta,id});
+ for(const [e,p,b,c] of [[{...estado,id:prova.id},prova,bancos,{accounts:[{id:conta}]}],[estado,{...prova,conta_esperada:'b'.repeat(32)},bancos,{accounts:[{id:conta}]}],[estado,prova,[{name:BANCO,uuid:prova.id}],{accounts:[{id:conta}]}],[estado,prova,bancos,{accounts:[]}],[{...estado,workers:{ALUNO:'outro',EQUIPE:WORKERS.EQUIPE}},prova,bancos,{accounts:[{id:conta}]}]])assert.throws(()=>conferirAlvo(e,p,b,c));
+});
+test('Operador: saída incompleta do Wrangler não é sucesso',()=>{assert.deepEqual(jsonWrangler('aviso\n[{"success":true,"results":[]}]'),[{success:true,results:[]}]);assert.throws(()=>jsonWrangler('aviso\n{"success":true'),/INVALIDA/);});
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {loteFicticio,cadastroFicticio} from './fixture-local.mjs';
+import {hash} from './importacao.mjs';
+test('Operador integrado: exportação recusada ou vazia impede migrations, carga e deploy',t=>{
+ for(const vazio of [false,true]){const dir=mkdtempSync(join(tmpdir(),'gradip-operacao-')),privada=join(dir,'privada'),dados=join(dir,'dados'),tools=join(dir,'tools'),pkg=join(tools,'node_modules','wrangler'),audit=join(dir,'comandos.jsonl');t.after(()=>rmSync(dir,{recursive:true,force:true}));for(const p of [privada,dados,join(pkg,'bin')])mkdirSync(p,{recursive:true});
+ const put=(p,x)=>writeFileSync(p,JSON.stringify(x));put(join(privada,'estado-privado.json'),estado);put(join(privada,'prova-conta-piloto-privada.json'),prova);put(join(privada,'config-google-privada.json'),cadastroFicticio);put(join(privada,'segredos-google-privados.json'),{IMPRESSAO_CHAVE:'ficticio-nao-utilizavel-em-producao-00000'});const bytes=Buffer.from(JSON.stringify(loteFicticio));writeFileSync(join(dados,'pessoas-reais-privado.json'),bytes);put(join(dados,'manifesto-privado.json'),{schema:1,arquivo:'pessoas-reais-privado.json',sha256:hash(bytes)});put(join(pkg,'package.json'),{name:'wrangler',version:'4.162.0'});
+ writeFileSync(join(pkg,'bin','wrangler.js'),`const fs=require('node:fs'),a=process.argv.slice(2);fs.appendFileSync(${JSON.stringify(audit)},JSON.stringify(a)+'\\n');if(process.env.CLOUDFLARE_API_TOKEN||process.env.CLOUDFLARE_AUTH_PROFILE!=='default')process.exit(95);if(a[0]==='whoami')console.log(JSON.stringify({accounts:[{id:'${conta}'}]}));else if(a[0]==='d1'&&a[1]==='list')console.log(JSON.stringify([{name:'${BANCO}',uuid:'${id}'}]));else if(a[0]==='d1'&&a[1]==='execute')console.log(JSON.stringify([{success:true,results:[{marca:'GRADIP-CONGREGACAO-20261130-ISOLADO'}]}]));else if(a[0]==='deployments')console.log(JSON.stringify([{created_on:'2026-11-29T00:00:00Z',versions:[{version_id:'${id}',percentage:100}]}]));else if(a[0]==='versions')console.log(JSON.stringify({id:'${id}',resources:{bindings:[{name:'BANCO',type:'d1',id:'${id}'}]}}));else if(a[0]==='d1'&&a[1]==='export'){${vazio?"fs.writeFileSync(a[a.indexOf('--output')+1],'');":"process.exit(93);"}}else process.exit(94);`);
+ const r=spawnSync(process.execPath,[fileURLToPath(new URL('./operacao.mjs',import.meta.url)),'--privada',privada,'--dados',dados,'--saida',join(dir,'saida'),'--ferramentas',tools,'--executar'],{encoding:'utf8',env:{...process.env,CLOUDFLARE_API_TOKEN:'fixture-removida'}});assert.equal(r.status,2,r.stdout+r.stderr);assert.ok(r.stdout.includes(vazio?'BACKUP_VAZIO_OU_INCOMPLETO':'WRANGLER_FALHOU_BACKUP'),r.stdout+r.stderr);const cmds=readFileSync(audit,'utf8').trim().split('\n').map(JSON.parse);assert.ok(cmds.some(a=>a.includes('export')));assert.ok(cmds.every(a=>!a.includes('deploy')&&!a.includes('apply')&&!a.includes('--file')));assert.ok(!r.stdout.includes(cadastroFicticio.email));}
+});

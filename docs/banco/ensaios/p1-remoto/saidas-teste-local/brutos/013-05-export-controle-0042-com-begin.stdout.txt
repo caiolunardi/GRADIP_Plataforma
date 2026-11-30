@@ -1,0 +1,11 @@
+
+ ⛅️ wrangler 4.162.0 (update available 4.163.0)
+───────────────────────────────────────────────
+Resource location: local 
+
+Use --remote if you want to access the remote instance.
+
+🌀 Exporting local database gradip-ensaio-p1-descartavel (<id-do-banco>) from .wrangler/state/v3/d1:
+🌀 To export your remote database, add a --remote flag to your wrangler command.
+🌀 Exporting SQL to <trabalho>/exportacoes/04-05-controle-0042-com-begin.sql...
+Done!

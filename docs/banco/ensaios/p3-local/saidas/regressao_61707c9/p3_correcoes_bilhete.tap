@@ -1,0 +1,218 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: P3-B-02: resposta do USAR perdida; a repetição enquanto a transferência vale ouve TRANSFERENCIA_EM_CURSO e, depois dela, retoma e conclui com um arquivo
+not ok 1 - P3-B-02: resposta do USAR perdida; a repetição enquanto a transferência vale ouve TRANSFERENCIA_EM_CURSO e, depois dela, retoma e conclui com um arquivo
+  ---
+  duration_ms: 10798.19301
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:53:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   erro: 'BILHETE_USADO',
+    -   erro: 'TRANSFERENCIA_EM_CURSO',
+        ok: false
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    ok: false
+    erro: 'TRANSFERENCIA_EM_CURSO'
+  actual:
+    ok: false
+    erro: 'BILHETE_USADO'
+  operator: 'deepStrictEqual'
+  stack: |-
+    file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:58:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:51:77)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: P3-B-02: falha do Drive antes de criar e criação com a resposta perdida; a retomada acha o arquivo pela propriedade gradipDocumento e não cria outro
+not ok 2 - P3-B-02: falha do Drive antes de criar e criação com a resposta perdida; a retomada acha o arquivo pela propriedade gradipDocumento e não cria outro
+  ---
+  duration_ms: 1170.9312
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:66:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:72:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:51:77)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-B-02: conclusão com a resposta perdida e repetição depois do sucesso; a repetição só confirma; CONCLUIR repetido é idempotente e com outro arquivo é recusado
+not ok 3 - P3-B-02: conclusão com a resposta perdida e repetição depois do sucesso; a repetição só confirma; CONCLUIR repetido é idempotente e com outro arquivo é recusado
+  ---
+  duration_ms: 1187.56641
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:87:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   erro: 'BILHETE_USADO',
+    +   ok: false
+    -   documento_id: '00000000-0000-4000-8000-000000005001',
+    -   erro: null,
+    -   ja_concluido: true,
+    -   ok: true
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    ok: true
+    erro: ~
+    documento_id: '00000000-0000-4000-8000-000000005001'
+    ja_concluido: true
+  actual:
+    ok: false
+    erro: 'BILHETE_USADO'
+  operator: 'deepStrictEqual'
+  stack: |-
+    file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:93:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:51:77)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-B-02: duas chamadas ao mesmo tempo com o mesmo bilhete: uma conclui, a outra ouve TRANSFERENCIA_EM_CURSO; um arquivo
+not ok 4 - P3-B-02: duas chamadas ao mesmo tempo com o mesmo bilhete: uma conclui, a outra ouve TRANSFERENCIA_EM_CURSO; um arquivo
+  ---
+  duration_ms: 1263.682189
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:105:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'BILHETE_USADO',
+    -   'TRANSFERENCIA_EM_CURSO',
+        null
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'TRANSFERENCIA_EM_CURSO'
+    1: ~
+  actual:
+    0: 'BILHETE_USADO'
+    1: ~
+  operator: 'deepStrictEqual'
+  stack: |-
+    file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:108:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:51:77)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-B-02: prazo vencido sem conclusão: BILHETE_VENCIDO, conclusão atrasada recusada, a rotina leva o documento a FALHA_TRANSFERENCIA e a reconciliação lista o arquivo órfão
+not ok 5 - P3-B-02: prazo vencido sem conclusão: BILHETE_VENCIDO, conclusão atrasada recusada, a rotina leva o documento a FALHA_TRANSFERENCIA e a reconciliação lista o arquivo órfão
+  ---
+  duration_ms: 1111.768918
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:113:1'
+  failureType: 'testCodeFailure'
+  error: 'D1_ERROR: no such column: tentativas at offset 7: SQLITE_ERROR'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async sql (file://<worktree-61707c9>/tests/banco/apoio/cenario.mjs:79:44)
+    async um (file://<worktree-61707c9>/tests/banco/apoio/cenario.mjs:80:43)
+    async file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:117:32
+    async TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:51:77)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-B-02: negativos: conteúdo divergente (com e sem arquivo certo já no Drive), transferência de outro documento, limite de tentativas; o bilhete não fica no banco
+not ok 6 - P3-B-02: negativos: conteúdo divergente (com e sem arquivo certo já no Drive), transferência de outro documento, limite de tentativas; o bilhete não fica no banco
+  ---
+  duration_ms: 1537.142489
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:136:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   erro: 'BILHETE_USADO',
+    -   documento_id: '00000000-0000-4000-8000-000000005006',
+    -   erro: 'CONTEUDO_DIVERGENTE',
+        ok: false
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    ok: false
+    erro: 'CONTEUDO_DIVERGENTE'
+    documento_id: '00000000-0000-4000-8000-000000005006'
+  actual:
+    ok: false
+    erro: 'BILHETE_USADO'
+  operator: 'deepStrictEqual'
+  stack: |-
+    file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:148:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:51:77)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-B-02: limite de tentativas por bilhete: a sexta apresentação depois de cinco transferências vencidas é recusada
+not ok 7 - P3-B-02: limite de tentativas por bilhete: a sexta apresentação depois de cinco transferências vencidas é recusada
+  ---
+  duration_ms: 1139.932492
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:165:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    tentativa 2: {"resposta":"CONFLITO","motivo":"BILHETE_USADO","instante":"2027-03-01T12:00:31.000Z"}
+    + actual - expected
+    
+    + 'CONFLITO'
+    - 'SUCESSO'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'SUCESSO'
+  actual: 'CONFLITO'
+  operator: 'strictEqual'
+  stack: |-
+    com (file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:169:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_correcoes_bilhete.test.mjs:51:77)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 0
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19457.740426

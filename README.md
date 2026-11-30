@@ -1,103 +1,77 @@
-# GRADIP Plataforma — Laboratório visual beta
+# GRADIP Plataforma
 
-Nova interface integrada dos sistemas do Serviço de Graduação do Instituto de Psicologia da USP.
+Portal do Aluno e Portal dos Servidores do Serviço de Graduação do Instituto de Psicologia da USP.
 
-**Estado:** V1.6 — **14 prévias navegáveis de módulos**, inspiradas nos frontends do [repositório Apps Script](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript). Dados inteiramente fictícios. Nenhum módulo foi migrado funcionalmente e nenhum sistema de produção foi modificado.
+## Estado atual — 29/11/2026
 
-## Dois portais GRADIP — URLs distintas
+O Gerenciador de Pessoas já utiliza a base real autorizada pelo responsável: **624 pessoas, 625 vínculos, 7 setores, 5 caixas institucionais e 168 referências de pastas**. O resultado informado da importação registra 17 migrations, zero violações de FK e preservação da administração mestre. Ver [registro da operação](docs/pessoas/real/OPERACAO_INFORMADA_20261129.json).
 
-**A distribuição acordada é de apenas dois sites; o antigo laboratório foi destinado ao Portal do Aluno.**
+| Parte | Situação |
+| --- | --- |
+| Pessoas | Cadastro conectado ao D1, com busca durante a digitação, ficha, contatos, ingresso, vínculos, cargo/setor e referência Drive. Publicação informada pelo responsável. |
+| Acessos | Configuração por pessoa e setor, com níveis por seção/menu conferidos no servidor. Cadastro e cargo não concedem direitos. |
+| Trancamento total | Formulário e gerenciador conectados, no ensaio exclusivo da administração, sem ato acadêmico ou e-mail. |
+| Login e menu da conta | Login institucional existente. Nesta branch, novo botão Google no menu e acesso pelo contato alternativo atual preparados, ainda aguardando publicação/conferência. |
+| Portal do aluno por seções | Cinco seções, busca global e links antigos preservados; preparado junto com o login. |
+| Conferência de Pessoas | Visão de pendências e informações opcionais, preparada nesta branch e ainda não publicada. |
+| Acompanhamento | Meus pedidos no aluno e resumo de atendimento na equipe, preparados nesta branch para o trancamento total. |
+| Fila de trancamento | Busca automática, período de recebimento e histórico com responsáveis, preparados para a publicação conjunta. |
+| Formulários e períodos | Primeiro bloco publicado nos dois portais e funcionamento confirmado pelo responsável: calendário contínuo/sazonal do TRT, permissões, auditoria e situação no aluno. Total informado de 18 migrations e FK zero. |
+| Outros serviços | Prévias ou páginas informativas; as permissões configuradas não implementam os fluxos. |
+
+A publicação do controle de formulários na revisão `057eb8a3` foi informada pelo responsável. Ver [JSON final do operador](docs/portal/FORMULARIOS_E_PERIODOS_PUBLICACAO_INFORMADA_20261129.json).
+
+O estado mais recente desta branch está em [Contexto/ATUAL.md](Contexto/ATUAL.md). Publicação informada pelo responsável, teste local e funcionalidade apenas planejada são registrados separadamente. Os relatos de importação/publicação não equivalem a nova verificação remota independente.
+
+## Dois portais, código compartilhado
 
 | Portal | Worker Cloudflare | Endereço |
 | --- | --- | --- |
 | Aluno | `gradip-plataforma-beta` | https://gradip-plataforma-beta.gradip-usp.workers.dev |
-| Servidores | `gradip-servidores-beta` | https://gradip-servidores-beta.gradip-usp.workers.dev (publicado em 12/11/2026) |
+| Servidores | `gradip-servidores-beta` | https://gradip-servidores-beta.gradip-usp.workers.dev |
 
-**Mesmo código-fonte:** `src/`, estilos, identidade IPUSP/USP e componentes são compartilhados. O build Vite por modo fixa o público:
-- `npm run build` / `npm run build:aluno` → `dist/aluno` → `wrangler.jsonc` (Worker existente).
-- `npm run build:servidores` → `dist/servidores` → `wrangler.servidores.jsonc` (novo Worker).
+A navegação principal usa **somente sidebar**. Abas internas de fluxos como Diplomas são preservadas. O menu da conta fica depois do logotipo USP, com identificação/acessos para consulta, aparência e saída. Etiquetas compartilhadas: Aluno azul, Servidor âmbar e Docente verde.
 
-Não usamos mais o Worker `gradip-alunos-beta` previsto anteriormente. O arquivo redundante `wrangler.aluno.jsonc` foi retirado; `wrangler.jsonc` agora é a configuração canônica do **Portal do Aluno**. Assim `npm run build` seguido de `npx wrangler deploy` publica o aluno, não o seletor antigo.
+O catálogo desta branch tem 29 rotas: 15 do aluno, 13 da equipe e uma entrada de laboratório. A API e a matriz de acessos determinam o que cada pessoa pode consultar ou alterar.
 
-### Publicar no computador do trabalho
+## Publicação da instância com dados reais
 
-Verifique `npx wrangler whoami`: conta `gradip@usp.br`.
+Usar o operador fixado na revisão entregue no chat: [laboratorio/pessoas-reais/README.md](laboratorio/pessoas-reais/README.md). Ele confere o alvo, reutiliza a custódia privada e publica os dois Workers com o binding existente.
 
-```powershell
-cd D:\Projetos\GRADIP_Plataforma
-git pull origin main
-npm run deploy:aluno
-npm run deploy:servidores
+**Para instalar o controle de formulários pela primeira vez, usar `ImportarPessoas.ps1 -AtualizarFormularios`**: backup novo, apenas a migration 0050 de metadados e publicação dos dois portais, sem reimportar pessoas. O total passa de 17 para 18 migrations. Ver [operação e contrato](docs/portal/FORMULARIOS_E_PERIODOS.md).
+
+**Para atualizar a interface e o código dos portais após a importação, usar `ImportarPessoas.ps1 -AtualizarPortais`.** Este modo não repete a carga nem aplica migrations; nesta revisão, exige as 18 migrations antes de publicar. O deploy genérico da raiz monta apenas a distribuição estática e não substitui esse operador da instância real. Não trocar de branch com `git pull origin main` por inferência: usar a revisão fixada do pacote vigente.
+
+A execução ocorre no PC autenticado do responsável. Wrangler usa o perfil padrão: `wrangler login` e `wrangler whoami`, sem `--profile`. Os preparos, fontes reais e segredos ficam fora do Git. A homologação P3/B5 é outro alvo e permanece preservada.
+
+## Desenvolvimento e verificação local
+
+Com Node 22 ou superior e as dependências instaladas:
+
+```sh
+npm run dev:aluno
+npm run dev:servidores
+npm run test:frontend
+npm run test:banco
 ```
 
-O primeiro comando de deploy atualiza o endereço que já existe para abrir **diretamente no Portal do Aluno**. O segundo cria/publica **um novo endereço para os servidores**, sem alterar o primeiro.
+Os comandos `dev` sem configuração de API exibem as prévias. Para testar a integração sem credenciais externas, os testes de `laboratorio/pessoas-reais/` usam fixtures fictícias e D1/workerd local. O [guia do operador](laboratorio/pessoas-reais/README.md) e os guias de cada incremento registram os pré-requisitos e os resultados reproduzíveis.
 
-### Testar localmente
+Arquivos centrais: `src/` (interface compartilhada), `shared/` (contratos compartilhados), `worker/banco/` (núcleo e módulos), `migrations/` (histórico imutável), `laboratorio/` (operação e testes), `docs/` (contratos e evidências) e `Contexto/` (estado e decisões).
 
-```powershell
-npm install
-npm run dev               # Aluno (padrão)
-npm run dev:servidores    # Servidores
-npm run dev:laboratorio   # Seleção de público, apenas diagnóstico local
-```
+## Método de trabalho
 
-Os builds dedicados ocultam a troca de público e redirecionam URLs incompatíveis para o início do painel correspondente. Esta divisão da interface não implementa autenticação. Não há dados nem funções reais até esta fase.
+Calibrar o esforço antes da implementação: interface N2-C2; autenticação, autorização e escrita cadastral N3-C2 nos recortes que exigem esses controles. Reutilizar as regras existentes e executar verificações proporcionais ao que mudou. Sem GitHub Actions: validação local e registros vinculados à revisão. Alterações candidatas ficam em branches e PRs próprios, sem merge implícito.
 
-## O que dá para experimentar
+O responsável pediu a auditoria do Claude depois da conferência funcional. As autochecagens do executor ficam disponíveis para essa revisão e não a substituem.
 
-- Navegação entre 14 telas sem recarregar todo o aplicativo.
-- Modo **Menu lateral / Abas**, inclusive em telas pequenas.
-- Tema **Sistema / Claro / Escuro** com a implementação de preferência reaproveitada do legado GRADIP.
-- Logos IPUSP oficiais em SVG, com variante específica para cada tema.
-- Catálogo central de módulos, cards, campos, tabelas, badges, botões, abas e modais.
-- Cinco formulários estudantis com etapas e campos adaptados.
-- Gerenciadores de Pessoas, Habilitações, Trancamento, Diplomas, Estrutura Curricular e Grade Horária.
-- Busca por nome e vínculo, ficha fictícia, abas de processos e ações **simuladas**.
-- Ajuda geral compartilhada.
+## Próximas evoluções
 
-Os botões ilustrativos não enviam pedidos, e-mails, arquivos, nem produzem documentos. **Não há login ou autorização real:** ninguém deve usar esta demonstração para atender alunos.
+Acompanhamento dos pedidos e resumo de atendimento já estão preparados nesta branch; ver [contrato](docs/portal/ACOMPANHAMENTO.md). Próximas evoluções: expansão gradual dos serviços acadêmicos conectados, notificações por eventos reais e extensão Chrome de apoio no Júpiter. Ver [roadmap](docs/portal/ROADMAP.md) e [pendências](Contexto/PENDENCIAS.md).
 
-## Arquitetura visual
+## Histórico das prévias visuais
 
-```text
-src/
-├── main.js                     # Inicialização, rotas e interações globais
-├── styles.css                  # Layout e componentes de uso comum
-├── design/
-│   ├── legacy-theme.js         # Mecanismo de tema adaptado do Apps Script
-│   └── legacy-theme.css        # Tokens originais GRADIP
-├── modules/catalog.js         # Módulos, rotas e formulários de exemplo
-├── pages/render.js            # Páginas usando os componentes comuns
-└── ui/icons.js                # Ícones de interface comuns
-public/assets/                  # Logos SVG oficiais IPUSP/USP
-docs/
-├── ARQUITETURA.md
-└── INVENTARIO_FRONTENDS.md    # Fontes consultadas e cobertura
-Contexto/
-├── ATUAL.md
-├── DECISOES.md
-├── PENDENCIAS.md
-└── rodadas/
-```
-
-A ideia é **um shell, uma folha de estilos e um sistema de tema**. Os módulos alteram somente o conteúdo. Não existem múltiplos HTMLs independentes, nem duplicação do mesmo tema para cada formulário.
-
-## Método leve, por decisão do responsável
-
-- Desenvolvimento diretamente na `main`, sem PR obrigatório.
-- Sem GitHub Actions, CI ou suíte de testes obrigatória neste beta.
-- **Contexto curto, porém atualizado** em `Contexto/` após mudanças relevantes.
-- Mudanças no banco de dados, autenticação, integrações ou tratamento de dados reais exigem planejamento próprio.
-
-## Futuro — ainda não implementado
-
-1. Refinar identidade visual após navegar por todas as prévias.
-2. Modelar banco relacional beta com dados fictícios (D1).
-3. Integrar Worker e serviços Apps Script auxiliares para e-mail, documentos e auditorias.
-4. Avaliar Google Sites como portal institucional de entrada.
-5. Validar segurança, homologação e migração gradual, sem tocar nos sistemas atuais até decisão específica.
-
-**Referências:** [inventário dos frontends](docs/INVENTARIO_FRONTENDS.md) · [estado atual](Contexto/ATUAL.md) · [decisões](Contexto/DECISOES.md).
+Os registros abaixo descrevem incrementos anteriores. Não substituem o estado atual, os acessos ou o procedimento de publicação acima.
 
 ## Identidade visual V1.6
 
@@ -128,7 +102,7 @@ Quatro novas telas demonstrativas no **Portal dos Servidores**, com seleção li
 
 Detalhes, limitações e pendências: `docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`. O código está isolado em `src/modules/grade-workflow-preview.js` e `src/design/grade-workflow-preview.css`.
 
-Como publicar o **Portal dos Servidores** após verificação local: `npm run deploy:servidores`. Nenhum deploy é realizado ao comitar.
+Na instância atual com Pessoas reais, a publicação segue o operador descrito acima. Nenhum deploy é realizado ao comitar.
 
 
 ## Prévia da Central de Auditoria
@@ -136,4 +110,4 @@ No Portal dos Servidores, rota `#/servidor/auditoria`: eventos sintéticos de fo
 
 
 ## Navegação categorizada — Portal dos Servidores
-A sidebar dos servidores possui cinco seções recolhíveis: Painel e auditoria; Atendimento e solicitações; Formação e conclusão; Planejamento acadêmico; Grade colaborativa (prévia). A seção da página atual abre automaticamente. Nenhuma rota mudou, e os modos Menu/Abas foram preservados. O Portal do Aluno continua inalterado. Documentação: docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md.
+A sidebar dos servidores possui cinco seções recolhíveis: Painel e auditoria; Atendimento e solicitações; Formação e conclusão; Planejamento acadêmico; Grade colaborativa (prévia). A seção da página atual abre automaticamente. Naquela rodada, os modos Menu/Abas foram preservados e o Portal do Aluno não mudou. Depois, a rodada 139 retirou as abas globais e a rodada 145 reorganizou o aluno por seções. Documentação: docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md.

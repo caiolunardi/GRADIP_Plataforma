@@ -1,0 +1,61 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: P3-NB-03: configuração de homologação gerada fora do Git com o alvo da prova e o endereço escolhido; recusas; o deploy --dry-run local aceita
+ok 1 - P3-NB-03: configuração de homologação gerada fora do Git com o alvo da prova e o endereço escolhido; recusas; o deploy --dry-run local aceita
+  ---
+  duration_ms: 1169.309168
+  type: 'test'
+  ...
+# Subtest: P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabeçalhos de página, sem token no relatório
+ok 2 - P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabeçalhos de página, sem token no relatório
+  ---
+  duration_ms: 11375.585905
+  type: 'test'
+  ...
+# Subtest: P3-NB-03: o mesmo público no login dos portais e no adaptador é erro de configuração; as duas entradas falham fechadas
+not ok 3 - P3-NB-03: o mesmo público no login dos portais e no adaptador é erro de configuração; as duas entradas falham fechadas
+  ---
+  duration_ms: 860.955941
+  type: 'test'
+  location: '<worktree-61707c9>/tests/banco/p3_ensaio_homologacao.test.mjs:72:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   200,
+    +   undefined
+    -   500,
+    -   'CONFIGURACAO_INVALIDA'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 500
+    1: 'CONFIGURACAO_INVALIDA'
+  actual:
+    0: 200
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-61707c9>/tests/banco/p3_ensaio_homologacao.test.mjs:78:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P3-NB-03: a página de login do ensaio não traz ID de cliente nem envia o token a lugar nenhum
+ok 4 - P3-NB-03: a página de login do ensaio não traz ID de cliente nem envia o token a lugar nenhum
+  ---
+  duration_ms: 0.932167
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14700.90457

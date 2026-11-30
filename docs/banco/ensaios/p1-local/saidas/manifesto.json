@@ -1,0 +1,451 @@
+[
+ {
+  "variante": "A",
+  "arquivo": "A/0001_sis_registro.sql",
+  "origem": "docs/banco/ddl/proposta/01_sis.sql",
+  "origem_sha256": "6833e38f6af798dca0e1a9649b47b7186ffc039e0327da800de49aea7a88014d",
+  "arquivo_sha256": "6833e38f6af798dca0e1a9649b47b7186ffc039e0327da800de49aea7a88014d",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0001_sis_registro.sql",
+  "origem": "docs/banco/ddl/proposta/01_sis.sql",
+  "origem_sha256": "6833e38f6af798dca0e1a9649b47b7186ffc039e0327da800de49aea7a88014d",
+  "arquivo_sha256": "5b35d90cfc714dea9957fd15d96e541d08cc4717989578771a7c7bd6c8abb04d",
+  "corpo_sha256": "9bcc51c0091e177336c2d319485d0cd37cfc1b19cc067d8e68ae5c80ce8e8b02",
+  "transformacoes": [
+   "1 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0002_ins_estrutura_institucional.sql",
+  "origem": "docs/banco/ddl/proposta/02_ins.sql",
+  "origem_sha256": "1193173b786188ad402a88b358c6c904ef49f63353128dfb62c8f8d2802af56a",
+  "arquivo_sha256": "1193173b786188ad402a88b358c6c904ef49f63353128dfb62c8f8d2802af56a",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0002_ins_estrutura_institucional.sql",
+  "origem": "docs/banco/ddl/proposta/02_ins.sql",
+  "origem_sha256": "1193173b786188ad402a88b358c6c904ef49f63353128dfb62c8f8d2802af56a",
+  "arquivo_sha256": "7ec6a1b7e25e3b6e9dc95ca82b73c11beeb6bd8c461b41637e419efb4abc60fe",
+  "corpo_sha256": "c8fde63e810f380c0094bed2fa2bb7346d7d6a5a2e96f496b9c4f664e723f094",
+  "transformacoes": [
+   "9 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0003_pes_cadastro_unico.sql",
+  "origem": "docs/banco/ddl/proposta/03_pes.sql",
+  "origem_sha256": "e00e3680982512c8bd6f380c65e79863545951ff4b44f80d8826fd6367a7dc5d",
+  "arquivo_sha256": "e00e3680982512c8bd6f380c65e79863545951ff4b44f80d8826fd6367a7dc5d",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0003_pes_cadastro_unico.sql",
+  "origem": "docs/banco/ddl/proposta/03_pes.sql",
+  "origem_sha256": "e00e3680982512c8bd6f380c65e79863545951ff4b44f80d8826fd6367a7dc5d",
+  "arquivo_sha256": "4bbc3a0d22f3d96217c0ce7566943e0fb68a2f6bdfbe5a4fcc2bcc10795966ad",
+  "corpo_sha256": "60c6367233f089359980d8722dd42c64c4a25b6dfce24b4a2db009b9ca42b1b0",
+  "transformacoes": [
+   "10 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0004_ace_identidade_e_permissoes.sql",
+  "origem": "docs/banco/ddl/proposta/04_ace.sql",
+  "origem_sha256": "8b1417d85515ae7e04cf5fd5ef7b893b6426752877835df16af1fe8d97feff62",
+  "arquivo_sha256": "8b1417d85515ae7e04cf5fd5ef7b893b6426752877835df16af1fe8d97feff62",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0004_ace_identidade_e_permissoes.sql",
+  "origem": "docs/banco/ddl/proposta/04_ace.sql",
+  "origem_sha256": "8b1417d85515ae7e04cf5fd5ef7b893b6426752877835df16af1fe8d97feff62",
+  "arquivo_sha256": "2a2c0cd7f74dc56f290538aa7e76f643e5ea9332f7e7c4269a48322be3276956",
+  "corpo_sha256": "e757c43e994ae481eef2c4200b125b4b2319d16fda221a7f91281c9dbf2d14ad",
+  "transformacoes": [
+   "13 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0005_int_fila_de_tarefas.sql",
+  "origem": "docs/banco/ddl/proposta/05_int.sql",
+  "origem_sha256": "2713d6e6be96770c5fd6fa8c352bf67139f1d914a5ce6fe57f2a1674b8785770",
+  "arquivo_sha256": "2713d6e6be96770c5fd6fa8c352bf67139f1d914a5ce6fe57f2a1674b8785770",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0005_int_fila_de_tarefas.sql",
+  "origem": "docs/banco/ddl/proposta/05_int.sql",
+  "origem_sha256": "2713d6e6be96770c5fd6fa8c352bf67139f1d914a5ce6fe57f2a1674b8785770",
+  "arquivo_sha256": "684288d74c9afa578c6ed0940847756862bbda5f94b818f062d881b42979ceec",
+  "corpo_sha256": "d77d246f2f383cedaee233c21164347a758b49476e141ded9eb72cf6db3d782f",
+  "transformacoes": [
+   "13 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0006_aud_auditoria.sql",
+  "origem": "docs/banco/ddl/proposta/06_aud.sql",
+  "origem_sha256": "af03837be331585ef6c8a6436812239a01d6d4006f4bc0e78d1f4eab0a91ddb0",
+  "arquivo_sha256": "af03837be331585ef6c8a6436812239a01d6d4006f4bc0e78d1f4eab0a91ddb0",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0006_aud_auditoria.sql",
+  "origem": "docs/banco/ddl/proposta/06_aud.sql",
+  "origem_sha256": "af03837be331585ef6c8a6436812239a01d6d4006f4bc0e78d1f4eab0a91ddb0",
+  "arquivo_sha256": "dd5fa4e94996500938467497a1bb8cc7d3bd1a788582288a4832940137926d44",
+  "corpo_sha256": "8379cc10801be0daef0af89bd1250e8e3062af79b62c647df22156482197db04",
+  "transformacoes": [
+   "12 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0007_doc_documentos.sql",
+  "origem": "docs/banco/ddl/proposta/07_doc.sql",
+  "origem_sha256": "9ae3e67238b45bbabe220d6fa06ad0eaf61c4c8b35750b8bd736060204f8b336",
+  "arquivo_sha256": "9ae3e67238b45bbabe220d6fa06ad0eaf61c4c8b35750b8bd736060204f8b336",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0007_doc_documentos.sql",
+  "origem": "docs/banco/ddl/proposta/07_doc.sql",
+  "origem_sha256": "9ae3e67238b45bbabe220d6fa06ad0eaf61c4c8b35750b8bd736060204f8b336",
+  "arquivo_sha256": "4c2f1d3d6ff901246e890c065a2a9e539e0f36b6f581a9a25f78daf2050d09b0",
+  "corpo_sha256": "a0bdff1202992754c2a5bb57ae3c3cfe8ee409dc62280b5e41d296a4081b405b",
+  "transformacoes": [
+   "13 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0008_sol_nucleo_solicitacoes.sql",
+  "origem": "docs/banco/ddl/proposta/08_sol.sql",
+  "origem_sha256": "80df4085a3b9666ece1d36a4f04cdfdbcd5ffa90a3db06d42d324e5abb1c073e",
+  "arquivo_sha256": "80df4085a3b9666ece1d36a4f04cdfdbcd5ffa90a3db06d42d324e5abb1c073e",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0008_sol_nucleo_solicitacoes.sql",
+  "origem": "docs/banco/ddl/proposta/08_sol.sql",
+  "origem_sha256": "80df4085a3b9666ece1d36a4f04cdfdbcd5ffa90a3db06d42d324e5abb1c073e",
+  "arquivo_sha256": "9977bf36fc149425d16a367ec50f699239cc23de82038033b078d6b38edfb2cb",
+  "corpo_sha256": "c87d2c11fac11300f0a0018eadb131b73f994d825af37a44c1cf054f0d5faa2c",
+  "transformacoes": [
+   "21 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0010_ec_estrutura_curricular.sql",
+  "origem": "docs/banco/ddl/proposta/10_ec.sql",
+  "origem_sha256": "f0569ac926702e69e56aa38aa08ef8d7e8c5063d00174b02225dbc8291ff145d",
+  "arquivo_sha256": "f0569ac926702e69e56aa38aa08ef8d7e8c5063d00174b02225dbc8291ff145d",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0010_ec_estrutura_curricular.sql",
+  "origem": "docs/banco/ddl/proposta/10_ec.sql",
+  "origem_sha256": "f0569ac926702e69e56aa38aa08ef8d7e8c5063d00174b02225dbc8291ff145d",
+  "arquivo_sha256": "01913c44c543d7573d77f9fe9dbe19ae548bea3a9e02bacbcbcf96ea01065e1b",
+  "corpo_sha256": "11f2a60ac063215b883ecb97fa0cc91bf1add711e207d7a242bff2cc5787cfb0",
+  "transformacoes": [
+   "27 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0011_rc_regras_curriculares.sql",
+  "origem": "docs/banco/ddl/proposta/11_rc.sql",
+  "origem_sha256": "eb2a3478301b81a1e39146f13bc83d780ca0d2b1260e830b683ea0a6ddc820cc",
+  "arquivo_sha256": "eb2a3478301b81a1e39146f13bc83d780ca0d2b1260e830b683ea0a6ddc820cc",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0011_rc_regras_curriculares.sql",
+  "origem": "docs/banco/ddl/proposta/11_rc.sql",
+  "origem_sha256": "eb2a3478301b81a1e39146f13bc83d780ca0d2b1260e830b683ea0a6ddc820cc",
+  "arquivo_sha256": "b2198614fdbb23483ae10e2a887ae00d9e71c54a245cf8003527808c4d316a68",
+  "corpo_sha256": "ce44d8d179d3a2cd981fc8b3fba7e280e2240350fff8a733528b2374f1f14e94",
+  "transformacoes": [
+   "13 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0020_exc_exclusao_disciplinas.sql",
+  "origem": "docs/banco/ddl/proposta/20_exc.sql",
+  "origem_sha256": "075c2f950785357bca5d8271968c6f1fca9d17b4d1a748c95a295ee127fe7b2a",
+  "arquivo_sha256": "075c2f950785357bca5d8271968c6f1fca9d17b4d1a748c95a295ee127fe7b2a",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0020_exc_exclusao_disciplinas.sql",
+  "origem": "docs/banco/ddl/proposta/20_exc.sql",
+  "origem_sha256": "075c2f950785357bca5d8271968c6f1fca9d17b4d1a748c95a295ee127fe7b2a",
+  "arquivo_sha256": "a32f201944cdfee0f616e9aa3be198ef61f42b83b9c1aeb328807e9eae2853fd",
+  "corpo_sha256": "33a59863c6bcd65ed307cfaa3024cfdbdd0b452cd35741324092048870ea256a",
+  "transformacoes": [
+   "4 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0021_trp_trancamento_parcial.sql",
+  "origem": "docs/banco/ddl/proposta/21_trp.sql",
+  "origem_sha256": "1cac2eaf14d45a3398cb0ea2f902b516fa7ae9e2fd4be7395ff49aaae8c70d59",
+  "arquivo_sha256": "1cac2eaf14d45a3398cb0ea2f902b516fa7ae9e2fd4be7395ff49aaae8c70d59",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0021_trp_trancamento_parcial.sql",
+  "origem": "docs/banco/ddl/proposta/21_trp.sql",
+  "origem_sha256": "1cac2eaf14d45a3398cb0ea2f902b516fa7ae9e2fd4be7395ff49aaae8c70d59",
+  "arquivo_sha256": "3d344d3b5fbd4a1dbf764e526dc64729fff8bf62b5b24f9c1a8c3f0371e02bfe",
+  "corpo_sha256": "cb151902615d38e3b6c8c42477fb67ccade03a0b700f201f7df14264d2bc7be0",
+  "transformacoes": [
+   "2 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0022_trt_trancamento_total.sql",
+  "origem": "docs/banco/ddl/proposta/22_trt.sql",
+  "origem_sha256": "cdc3d5245fcf15575360b9bb1b09cbadda555f3f42f8e4f4e61cdf900db1246d",
+  "arquivo_sha256": "cdc3d5245fcf15575360b9bb1b09cbadda555f3f42f8e4f4e61cdf900db1246d",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0022_trt_trancamento_total.sql",
+  "origem": "docs/banco/ddl/proposta/22_trt.sql",
+  "origem_sha256": "cdc3d5245fcf15575360b9bb1b09cbadda555f3f42f8e4f4e61cdf900db1246d",
+  "arquivo_sha256": "2db2ba1f30cb5f9c0334e3cf680795ae26d1d23d7e9659c9621dcd3e37434549",
+  "corpo_sha256": "cdc3d5245fcf15575360b9bb1b09cbadda555f3f42f8e4f4e61cdf900db1246d",
+  "transformacoes": [
+   "0 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0023_hab_abertura_habilitacoes.sql",
+  "origem": "docs/banco/ddl/proposta/23_hab.sql",
+  "origem_sha256": "c4a8961c34e244ec75e372e773672ea04aa98770bb15ab1bd02986e18ffc003e",
+  "arquivo_sha256": "c4a8961c34e244ec75e372e773672ea04aa98770bb15ab1bd02986e18ffc003e",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0023_hab_abertura_habilitacoes.sql",
+  "origem": "docs/banco/ddl/proposta/23_hab.sql",
+  "origem_sha256": "c4a8961c34e244ec75e372e773672ea04aa98770bb15ab1bd02986e18ffc003e",
+  "arquivo_sha256": "f8c2c37975dd68ef5641d04b68d6690bf85a81fba294e9a11c450b95e168ba5c",
+  "corpo_sha256": "7e41a273dd5d7794ecb39547e2acdea26557e7bc7bc02058a7678da1a558d2f3",
+  "transformacoes": [
+   "1 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0024_col_pedido_colacao.sql",
+  "origem": "docs/banco/ddl/proposta/24_col.sql",
+  "origem_sha256": "d37803e7536659ad96e187dca849d42123ef7961e866c57ac3711f3c620b639a",
+  "arquivo_sha256": "d37803e7536659ad96e187dca849d42123ef7961e866c57ac3711f3c620b639a",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0024_col_pedido_colacao.sql",
+  "origem": "docs/banco/ddl/proposta/24_col.sql",
+  "origem_sha256": "d37803e7536659ad96e187dca849d42123ef7961e866c57ac3711f3c620b639a",
+  "arquivo_sha256": "21dd5d04242b103d4c53d787ae8045374f538597a10410838f13f24f9207bbf6",
+  "corpo_sha256": "72d59944a04a36bbdbfe8473f3014af5a06579e642b584d42703e7309d26e5d0",
+  "transformacoes": [
+   "6 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0025_dip_processos_diploma.sql",
+  "origem": "docs/banco/ddl/proposta/25_dip.sql",
+  "origem_sha256": "88b15d46726d72aa46047328af1c38f4edc6c9fd01dd42d470046ecee2f8bfa4",
+  "arquivo_sha256": "88b15d46726d72aa46047328af1c38f4edc6c9fd01dd42d470046ecee2f8bfa4",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0025_dip_processos_diploma.sql",
+  "origem": "docs/banco/ddl/proposta/25_dip.sql",
+  "origem_sha256": "88b15d46726d72aa46047328af1c38f4edc6c9fd01dd42d470046ecee2f8bfa4",
+  "arquivo_sha256": "98f954592b19988aa218126932a37ee91fb09ad74a85ec06af20e200b32bb547",
+  "corpo_sha256": "80e6d10cf3f7fffac4eed01b1d241f1ab7dfa47edf2e4a0794fa1f61c8822ac2",
+  "transformacoes": [
+   "23 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0030_gh_grade_horaria.sql",
+  "origem": "docs/banco/ddl/proposta/30_gh.sql",
+  "origem_sha256": "06d710bd771f53fb240863d7a6a6bc8cf31f7e2e780d98fef779141a7ac7de57",
+  "arquivo_sha256": "06d710bd771f53fb240863d7a6a6bc8cf31f7e2e780d98fef779141a7ac7de57",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0030_gh_grade_horaria.sql",
+  "origem": "docs/banco/ddl/proposta/30_gh.sql",
+  "origem_sha256": "06d710bd771f53fb240863d7a6a6bc8cf31f7e2e780d98fef779141a7ac7de57",
+  "arquivo_sha256": "486ca1f8a7ac6f76eaa4eb83e60a0bac614e9001aab5a425f40fe8e691ea4d56",
+  "corpo_sha256": "510f0ade6bab68e151e51fb54003e99d22f2d637ededa0d69457f651d828b9e2",
+  "transformacoes": [
+   "18 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "A",
+  "arquivo": "A/0040_mig_migracao_legado.sql",
+  "origem": "docs/banco/ddl/proposta/40_mig.sql",
+  "origem_sha256": "f7f2d7c39d725638a9db27642c534d1f0d8118430f650383b8a17435b848b688",
+  "arquivo_sha256": "f7f2d7c39d725638a9db27642c534d1f0d8118430f650383b8a17435b848b688",
+  "transformacoes": []
+ },
+ {
+  "variante": "B",
+  "arquivo": "B/0040_mig_migracao_legado.sql",
+  "origem": "docs/banco/ddl/proposta/40_mig.sql",
+  "origem_sha256": "f7f2d7c39d725638a9db27642c534d1f0d8118430f650383b8a17435b848b688",
+  "arquivo_sha256": "f5a2ccea13c004d9d2b20035d71c5e9bd49f49318a674d814a923d8f55c41ef2",
+  "corpo_sha256": "cc00db146e729a1f28cc1769ad7dbc308daefeb14a8901e76b2893aec153d2dd",
+  "transformacoes": [
+   "12 comentários depois do \";\" movidos para a linha de cima",
+   "registro do ensaio acrescentado depois da marca"
+  ]
+ },
+ {
+  "variante": "0041-expansao",
+  "arquivo": "variantes/0041-expansao/0041_pes_nome_social.sql",
+  "origem": "docs/banco/ddl/simulacao/91_pes_nome_social_simulacao.sql",
+  "arquivo_sha256": "29540fa2651adc2c411736f4a6244ca9eaa95bd6ae39cde6c2921eb649dda381",
+  "corpo_sha256": "e4d90e12a4fa750fe24299d6c66b6f26e27748ead205af08563ceaca15afe6f2",
+  "transformacoes": [
+   "registro fixo da simulação trocado pelo do ensaio",
+   "1 comentário reposicionado"
+  ]
+ },
+ {
+  "variante": "0042-com-begin",
+  "arquivo": "variantes/0042-com-begin/0042_gh_grupos_sem_departamento.sql",
+  "origem": "docs/banco/ddl/simulacao/92_gh_reconstrucao_simulacao.sql",
+  "arquivo_sha256": "53e9e3c381459a5118a43c85d6f21b37585227faaa39f3b97985f712bfa5dfab",
+  "transformacoes": [
+   "nenhuma: a simulação como está, com BEGIN; e COMMIT;"
+  ]
+ },
+ {
+  "variante": "0042-secao6",
+  "arquivo": "variantes/0042-secao6/0042_gh_grupos_sem_departamento.sql",
+  "origem": "docs/banco/ddl/simulacao/92_gh_reconstrucao_simulacao.sql",
+  "arquivo_sha256": "d06775dcc889ddf7bf4383fbe860aac6af2c547a07a675ef3ca30696067acbac",
+  "corpo_sha256": "fc7f5bc58211354a129ab45ca3cc0115001e6c02f8b22adbbc71c831d2d2ed72",
+  "transformacoes": [
+   "linhas BEGIN; e COMMIT; retiradas: a transação é a da migration",
+   "registro fixo trocado pelo do ensaio",
+   "1 comentários reposicionados"
+  ]
+ },
+ {
+  "variante": "0042-sem-defer",
+  "arquivo": "variantes/0042-sem-defer/0042_gh_grupos_sem_departamento.sql",
+  "origem": "docs/banco/ddl/simulacao/92_gh_reconstrucao_simulacao.sql",
+  "arquivo_sha256": "91cd294339f2ffdfbb740d6d703aabb7edff66c59ce499a0a9e9ad5ccd88d3cc",
+  "corpo_sha256": "449ab7cd9ad35652dc68837ca7ec34241016d59b1de8d2c6fe61151392d849e7",
+  "transformacoes": [
+   "como 0042-secao6, sem a linha PRAGMA defer_foreign_keys = ON;"
+  ]
+ },
+ {
+  "variante": "0042-receita-comum",
+  "arquivo": "variantes/0042-receita-comum/0042_gh_grupos_sem_departamento.sql",
+  "origem": "receita do cenário C9 do ddl.mjs",
+  "arquivo_sha256": "727113ef8e39e2796e9595cd1bc04031f58186f58ad732754c47e3ab90218a4d",
+  "corpo_sha256": "2318592260aaf6b96eeb9ac6edc142d47167afcb2ebc273a7f0582642c48dbe5",
+  "transformacoes": [
+   "corpo escrito pelo ensaio"
+  ]
+ },
+ {
+  "variante": "0043-falha-tardia",
+  "arquivo": "variantes/0043-falha-tardia/0043_ensaio_falha_tardia.sql",
+  "origem": "escrita pelo ensaio",
+  "arquivo_sha256": "e775488e3af0d22650eba3f51212319e3d137b563701e768609872e4380aea30",
+  "corpo_sha256": "a8a3f7cfb4578191cd6bf7ac1cf741627922949fd9249c24ac2ee81972e2aa14",
+  "transformacoes": [
+   "corpo escrito pelo ensaio; registro do ensaio; depois dele, a instrução que falha"
+  ]
+ },
+ {
+  "variante": "0050-ordem",
+  "arquivo": "variantes/0050-ordem/0050_ensaio_ordem_b.sql",
+  "origem": "escrita pelo ensaio",
+  "arquivo_sha256": "d015df12a0e9dec9b35ace10e190fde920468c6effda2fdcde85d46612658ddb",
+  "corpo_sha256": "68a969e0376d0771bda85c67f02dd9c485ba4e4761a2796889bd0240afcc99e8",
+  "transformacoes": [
+   "corpo escrito pelo ensaio"
+  ]
+ },
+ {
+  "variante": "0045-ordem",
+  "arquivo": "variantes/0045-ordem/0045_ensaio_ordem_a.sql",
+  "origem": "escrita pelo ensaio",
+  "arquivo_sha256": "b3df520b8a391c9fcf88000ff5d32ae3ea13907fb1f619652f9aff9102dfdc41",
+  "corpo_sha256": "674038c89b0d7948fe34c57d2fca58a008a835c8de65a2149783326f31fc493b",
+  "transformacoes": [
+   "corpo escrito pelo ensaio"
+  ]
+ },
+ {
+  "variante": "dados",
+  "arquivo": "dados_ensaio.sql",
+  "origem": "dadosFicticios do ddl.mjs e linhas do cenário C8",
+  "arquivo_sha256": "006bdb93f41ad652abd46589da3bb05de8ac3f168034c3bf188a41b6990b285c",
+  "transformacoes": []
+ }
+]

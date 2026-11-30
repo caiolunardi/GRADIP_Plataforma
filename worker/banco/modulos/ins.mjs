@@ -1,0 +1,115 @@
+// Módulo ins (Institucional). Cadastro institucional e serviços com
+// janelas. Neste pacote: a habilitação com o código de quatro dígitos
+// (DP-07), a regra de serviço aberto (INS-R02, INS-R04, INS-R06), usada
+// pelo recebimento de pedidos no mesmo batch, e a consulta do aluno, que
+// fecha o serviço quando a leitura falha (INS-R05).
+import { MARCA, INSTANTE } from '../unidade.mjs';
+import { alteracao } from './aud.mjs';
+import { todas } from '../d1.mjs';
+import {EQUIPE_SQL,MESTRE_ATOR} from '../pessoas-regras.mjs';
+import {servicoAberto,janelaVigente} from '../janelas-servicos.mjs';
+import {validarConfiguracao,consultaConfiguracao} from '../ins-formularios.mjs';
+import {normalizarJanela} from '../../../shared/formularios-periodos.mjs';
+export {servicoAberto,janelaVigente};
+
+export const MODULO = 'ins';
+
+// DP-07 (D-041): quatro dígitos do Júpiter, como texto, com os zeros à
+// esquerda. Número ou forma curta do legado (0, 100, 200) é recusado aqui;
+// a equivalência dessas formas é da migração de dados (pacote P5).
+export const CODIGO_HABILITACAO = /^[0-9]{4}$/;
+
+// INS-R04 e INS-R02: serviço CONTINUO aberto enquanto ativo; SAZONAL só
+// dentro de uma janela, inclusiva nas duas pontas, no instante t. INS-R06:
+// o serviço é achado pelo módulo do tipo de pedido.
+
+const parse=(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null;
+const foraDaLista="EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND modulo_codigo='trt')";
+const operacoesFormularios=[{
+ codigo:'INS.CADASTROS.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ins_servicos',escopo:EQUIPE_SQL,
+ validar:d=>Object.keys(d).some(k=>k!=='ano')||(d.ano!==undefined&&(!Number.isInteger(d.ano)||d.ano<1900||d.ano>2200))?{motivo:'CAMPO_INVALIDO',campo:'ano'}:null,
+ montar:({dados,env,agora})=>({params:{ano:dados.ano??Number(new Date(Date.parse(agora)-10800000).getUTCFullYear())},escritas:[],leituras:[consultaConfiguracao(env.PORTAL_REAL==='1')]}),resultado:parse,
+},{
+ codigo:'INS.SERVICO.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ins_servicos',entidadeId:d=>d.codigo,escopo:EQUIPE_SQL,validar:validarConfiguracao,
+ montar:({dados:d,env})=>{
+  const js=d.janelas.map(j=>({...j,...(j.remover?{}:normalizarJanela(j))})),params={versao:d.versao,regime:d.regime,ativo:d.ativo?1:0,ano:d.ano,ids:JSON.stringify(js.map(j=>j.id)),janelas:JSON.stringify(js)};
+  const precondicao=[['servico_configuravel','FORMULARIO_NAO_CONFIGURAVEL',foraDaLista],['versao','VERSAO_SUPERADA','EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND versao=$versao)']];
+  const escritas=[];
+  for(let i=0;i<js.length;i++){
+   const j=js[i],p='j'+i;
+   Object.assign(params,{[p+'_id']:j.id,[p+'_periodo']:j.periodo,[p+'_versao']:j.versao,[p+'_ano']:Number(j.periodo.slice(0,4)),[p+'_semestre']:Number(j.periodo[4])});
+   const id='$'+p+'_id',periodo='$'+p+'_periodo',ver='$'+p+'_versao';
+   precondicao.push([p+'_versao','VERSAO_SUPERADA',j.versao===0?`NOT EXISTS(SELECT 1 FROM ins_janelas WHERE id=${id} OR (servico_codigo=$entidade AND periodo_letivo_id=${periodo}))`:`EXISTS(SELECT 1 FROM ins_janelas WHERE id=${id} AND servico_codigo=$entidade AND periodo_letivo_id=${periodo} AND versao=${ver})`]);
+   if(j.remover){
+    precondicao.push([p+'_remocao','JANELA_COM_HISTORICO',`EXISTS(SELECT 1 FROM ins_janelas WHERE id=${id} AND abre_em>${INSTANTE}) AND NOT EXISTS(SELECT 1 FROM sol_solicitacoes WHERE janela_id=${id})`]);
+    for(const campo of ['abre_em','fecha_em','periodo_letivo_id'])escritas.push(alteracao({tabela:'ins_janelas',registro:id,campo,operacao:'EXCLUSAO',anterior:campo,de:'ins_janelas',condicao:`id=${id}`}));
+    escritas.push(`DELETE FROM ins_janelas WHERE id=${id} AND ${MARCA}`);continue;
+   }
+   Object.assign(params,{[p+'_abre']:j.abre_em,[p+'_fecha']:j.fecha_em});const abre='$'+p+'_abre',fecha='$'+p+'_fecha';
+   precondicao.push([p+'_sobreposicao','JANELAS_SOBREPOSTAS',`NOT EXISTS(SELECT 1 FROM ins_janelas WHERE servico_codigo=$entidade AND id NOT IN (SELECT value FROM json_each($ids)) AND abre_em<=${fecha} AND ${abre}<=fecha_em)`]);
+   escritas.push(alteracao({tabela:'ins_periodos_letivos',registro:periodo,campo:'id',operacao:'INCLUSAO',novo:periodo,condicao:`NOT EXISTS(SELECT 1 FROM ins_periodos_letivos WHERE id=${periodo})`}),
+    `INSERT INTO ins_periodos_letivos(id,ano,semestre,criado_em) SELECT ${periodo},$${p}_ano,$${p}_semestre,${INSTANTE} WHERE NOT EXISTS(SELECT 1 FROM ins_periodos_letivos WHERE id=${periodo}) AND ${MARCA}`);
+   if(j.versao===0){
+    for(const [campo,novo]of [['abre_em',abre],['fecha_em',fecha],['periodo_letivo_id',periodo]])escritas.push(alteracao({tabela:'ins_janelas',registro:id,campo,operacao:'INCLUSAO',novo}));
+    escritas.push(`INSERT INTO ins_janelas(id,servico_codigo,periodo_letivo_id,abre_em,fecha_em,criada_em,atualizada_em) SELECT ${id},$entidade,${periodo},${abre},${fecha},${INSTANTE},${INSTANTE} WHERE ${MARCA}`);
+   }else{
+    for(const[campo,novo]of [['abre_em',abre],['fecha_em',fecha]])escritas.push(alteracao({tabela:'ins_janelas',registro:id,campo,anterior:campo,novo,de:'ins_janelas',condicao:`id=${id} AND ${campo}<>${novo}`}));
+    escritas.push(`UPDATE ins_janelas SET abre_em=${abre},fecha_em=${fecha},atualizada_em=${INSTANTE},versao=versao+1 WHERE id=${id} AND ${MARCA}`);
+   }
+  }
+  precondicao.push(['calendario_sazonal','JANELA_OBRIGATORIA',`($ativo=0 OR $regime='CONTINUO' OR EXISTS(SELECT 1 FROM json_each($janelas) WHERE coalesce(json_extract(value,'$.remover'),0)=0) OR EXISTS(SELECT 1 FROM ins_janelas WHERE servico_codigo=$entidade AND substr(periodo_letivo_id,1,4)=CAST(CAST($ano AS INTEGER) AS TEXT) AND id NOT IN (SELECT value FROM json_each($ids))))`]);
+  for(const[campo,novo]of [['regime','$regime'],['ativo','$ativo']])escritas.push(alteracao({tabela:'ins_servicos',registro:'$entidade',campo,anterior:campo,novo,de:'ins_servicos',condicao:`codigo=$entidade AND ${campo}<>${novo}`}));
+  escritas.push(`UPDATE ins_servicos SET regime=$regime,ativo=$ativo,versao=versao+1 WHERE codigo=$entidade AND ${MARCA}`);
+  return{params,precondicao,escritas,detalheSucesso:"json_object('regime',$regime,'ativo',$ativo,'ano',$ano)",leituras:[consultaConfiguracao(env.PORTAL_REAL==='1')]};
+ },resultado:parse,
+}];
+
+export const operacoes = [
+  ...operacoesFormularios,
+  {
+    codigo: 'INS.HABILITACAO.SALVAR', natureza: 'ALTERACAO', exige: 'PERFIL', entidade: 'ins_habilitacoes',
+    uuids: ['id', 'curso_id'], entidadeId: (d) => d.id,
+    validar(d) {
+      if (d.codigo_jupiter !== null && d.codigo_jupiter !== undefined && !(typeof d.codigo_jupiter === 'string' && CODIGO_HABILITACAO.test(d.codigo_jupiter))) return { motivo: 'HABILITACAO_CODIGO_INVALIDO', campo: 'codigo_jupiter' };
+      if (typeof d.nome !== 'string' || d.nome.length < 2 || d.nome.length > 200) return { motivo: 'CAMPO_INVALIDO', campo: 'nome' };
+      if (typeof d.nome_curto !== 'string' || d.nome_curto.length < 2 || d.nome_curto.length > 60) return { motivo: 'CAMPO_INVALIDO', campo: 'nome_curto' };
+      return null;
+    },
+    montar: ({ dados }) => ({
+      params: { curso: dados.curso_id, codigo: dados.codigo_jupiter ?? null, nome: dados.nome, nome_curto: dados.nome_curto },
+      precondicao: [
+        ['curso_existe', 'CURSO_INEXISTENTE', 'EXISTS (SELECT 1 FROM ins_cursos WHERE id = $curso)'],
+        ['habilitacao_nova', 'HABILITACAO_EXISTENTE', 'NOT EXISTS (SELECT 1 FROM ins_habilitacoes WHERE id = $entidade)'],
+        ['codigo_livre', 'HABILITACAO_CODIGO_EM_USO', '($codigo IS NULL OR NOT EXISTS (SELECT 1 FROM ins_habilitacoes WHERE curso_id = $curso AND codigo_jupiter = $codigo))'],
+      ],
+      escritas: [
+        `INSERT INTO ins_habilitacoes (id, curso_id, codigo_jupiter, nome, nome_curto, criada_em) SELECT $entidade, $curso, $codigo, $nome, $nome_curto, ${INSTANTE} WHERE ${MARCA}`,
+        alteracao({ tabela: 'ins_habilitacoes', registro: '$entidade', campo: 'codigo_jupiter', operacao: 'INCLUSAO', novo: '$codigo' }),
+      ],
+    }),
+    resultado: async (db, id) => (await todas(db, 'SELECT id, codigo_jupiter, typeof(codigo_jupiter) AS tipo FROM ins_habilitacoes WHERE id = $id', { id })).linhas[0] ?? null,
+  },
+];
+
+operacoes.push({codigo:'INS.SETOR.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ins_unidades',uuids:['id'],entidadeId:d=>d.id,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
+ validar(d){if(Object.keys(d).some(k=>!['id','sigla','nome','tipo','versao'].includes(k))||typeof d.sigla!=='string'||!d.sigla.trim()||d.sigla.length>40||typeof d.nome!=='string'||d.nome.trim().length<2||d.nome.length>200||!['SETOR','DEPARTAMENTO','SERVICO'].includes(d.tipo)||!Number.isInteger(d.versao)||d.versao<0)return{motivo:'CAMPO_INVALIDO'};return null;},
+ montar:({dados:d})=>({params:{sigla:d.sigla.trim().toUpperCase(),nome:d.nome.trim(),tipo:d.tipo,versao:d.versao},precondicao:[
+  ['versao','VERSAO_SUPERADA',"(($versao=0 AND NOT EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade)) OR EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade AND versao=$versao AND encerrada_em IS NULL))"],
+  ['sigla_livre','SETOR_EXISTENTE',"NOT EXISTS(SELECT 1 FROM ins_unidades WHERE sigla=$sigla AND ambito='IPUSP' AND id<>$entidade)"]
+ ],escritas:[
+  `INSERT INTO ins_tipos_unidade(codigo,nome) SELECT $tipo,CASE $tipo WHEN 'DEPARTAMENTO' THEN 'Departamento' WHEN 'SERVICO' THEN 'Serviço' ELSE 'Setor' END WHERE ${MARCA} AND NOT EXISTS(SELECT 1 FROM ins_tipos_unidade WHERE codigo=$tipo)`,
+  `INSERT INTO ins_unidades(id,sigla,nome,ambito,tipo_codigo,criada_em,atualizada_em) SELECT $entidade,$sigla,$nome,'IPUSP',$tipo,${INSTANTE},${INSTANTE} WHERE $versao=0 AND ${MARCA}`,
+  `UPDATE ins_unidades SET sigla=$sigla,nome=$nome,tipo_codigo=$tipo,atualizada_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND $versao>0 AND ${MARCA}`,
+  alteracao({tabela:'ins_unidades',registro:'$entidade',campo:'sigla'})
+ ],leituras:[`SELECT id,sigla,nome,tipo_codigo,versao FROM ins_unidades WHERE id=$entidade AND ${MARCA}`]}),resultado:(_db,_id,l)=>l?.[0]??null});
+
+// INS.SERVICOS.CONSULTAR (leitura): os serviços dos módulos e se cada um
+// está aberto no instante dado. Falha ao ler as janelas fecha tudo (INS-R05).
+export async function servicosParaAluno(db, instante) {
+  try {
+    const { linhas } = await todas(db, `SELECT s.codigo, s.modulo_codigo, ${servicoAberto('s.modulo_codigo', '$instante')} AS aberto FROM ins_servicos AS s WHERE s.ativo = 1 AND s.modulo_codigo IS NOT NULL ORDER BY s.codigo`, { instante });
+    return { leitura: 'OK', servicos: linhas.map((l) => ({ codigo: l.codigo, modulo: l.modulo_codigo, aberto: l.aberto === 1 })) };
+  } catch {
+    return { leitura: 'FALHOU', servicos: [] };
+  }
+}

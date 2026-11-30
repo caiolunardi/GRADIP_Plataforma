@@ -1,0 +1,20 @@
+{
+  "nome": "P3 mandato 13: preparo dos H-51 a H-56, admissão do Gmail do envio direto pela API",
+  "contas": {
+    "gestor": "Gmail do responsável, admitido pela manutenção do passo 5, com ace.ADMINISTRADOR e pes.ADMINISTRADOR",
+    "gmail_envio": "terceira conta Gmail de teste, a que envia o arquivo na envio_ensaio.html; sem admissão nem conta no GRADIP antes desta receita e sem nenhum acesso ao projeto Apps Script, ao Drive institucional ou à pasta de recebidos"
+  },
+  "valores": {
+    "GMAIL_ENVIO": "e-mail da conta gmail_envio, em minúsculas, como o Google mostra (fica omitido na trilha)",
+    "PESSOA_ENVIO": "um UUID novo para a pessoa fictícia (o mesmo na p3_envio_gmail_fim.json)",
+    "ADMISSAO_ENVIO": "um UUID novo para a admissão (o mesmo na p3_envio_gmail_fim.json)"
+  },
+  "passos": [
+    { "id": "E-1", "conta": "gestor", "acao": "entrar", "esperado": { "status": 200 } },
+    { "id": "H-51p1", "conta": "gestor", "acao": "operacao", "codigo": "PES.PESSOA.SALVAR", "dados": { "id": "{{PESSOA_ENVIO}}", "nome": "Pessoa Ficticia do Envio por Gmail" }, "esperado": { "status": 200, "resposta": "SUCESSO" } },
+    { "id": "H-51p2", "conta": "gestor", "acao": "operacao", "codigo": "ACE.ADMISSAO.CONCEDER", "dados": { "id": "{{ADMISSAO_ENVIO}}", "email": "{{GMAIL_ENVIO}}", "pessoa_id": "{{PESSOA_ENVIO}}" }, "esperado": { "status": 200, "resposta": "SUCESSO" } },
+    { "id": "H-51p3", "conta": "gmail_envio", "acao": "entrar", "esperado": { "status": 200 } },
+    { "id": "H-51p4", "conta": "gmail_envio", "acao": "sair", "esperado": { "status": 200 } },
+    { "id": "H-10", "conta": "gestor", "acao": "sair", "esperado": { "status": 200 } }
+  ]
+}

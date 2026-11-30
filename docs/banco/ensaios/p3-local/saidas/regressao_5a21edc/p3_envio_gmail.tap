@@ -1,0 +1,167 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: M13 B-01 1: o manifesto publica o Web App para qualquer pessoa (ANYONE_ANONYMOUS), executando como a conta de execução, com os mesmos escopos; o roteiro não manda voltar a DOMAIN e o login pessoal não pede Drive nem Gmail
+not ok 1 - M13 B-01 1: o manifesto publica o Web App para qualquer pessoa (ANYONE_ANONYMOUS), executando como a conta de execução, com os mesmos escopos; o roteiro não manda voltar a DOMAIN e o login pessoal não pede Drive nem Gmail
+  ---
+  duration_ms: 3.167293
+  type: 'test'
+  location: '<worktree-5a21edc>/tests/banco/p3_envio_gmail.test.mjs:86:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    DOMAIN exclui o Gmail; ANYONE exige sessão do Google e cookie, que o fetch entre sites não leva
+    + actual - expected
+    
+      {
+    +   access: 'DOMAIN',
+    -   access: 'ANYONE_ANONYMOUS',
+        executeAs: 'USER_DEPLOYING'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    executeAs: 'USER_DEPLOYING'
+    access: 'ANYONE_ANONYMOUS'
+  actual:
+    executeAs: 'USER_DEPLOYING'
+    access: 'DOMAIN'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-5a21edc>/tests/banco/p3_envio_gmail.test.mjs:88:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: M13 B-01 2: Gmail admitido emite o bilhete e o envio pela fachada real (receberEnvio_) grava um arquivo só na pasta institucional, NO_DRIVE; a repetição só confirma (ja_concluido) sem criar outro
+not ok 2 - M13 B-01 2: Gmail admitido emite o bilhete e o envio pela fachada real (receberEnvio_) grava um arquivo só na pasta institucional, NO_DRIVE; a repetição só confirma (ja_concluido) sem criar outro
+  ---
+  duration_ms: 13453.618304
+  type: 'test'
+  location: '<worktree-5a21edc>/tests/banco/p3_envio_gmail.test.mjs:109:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   erro: 'FALHA_TEMPORARIA',
+    +   ok: false
+    -   documento_id: '00000000-0000-4000-8000-000000013003',
+    -   erro: null,
+    -   ok: true
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    ok: true
+    erro: ~
+    documento_id: '00000000-0000-4000-8000-000000013003'
+  actual:
+    ok: false
+    erro: 'FALHA_TEMPORARIA'
+  operator: 'deepStrictEqual'
+  stack: |-
+    file://<worktree-5a21edc>/tests/banco/p3_envio_gmail.test.mjs:114:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file://<worktree-5a21edc>/tests/banco/p3_envio_gmail.test.mjs:84:69)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M13 B-01 3: recusas baratas pelo doPost real, antes da trava, do Worker, do token e do Drive; formato e tamanho decodificado recusados depois da trava, sem Worker
+not ok 3 - M13 B-01 3: recusas baratas pelo doPost real, antes da trava, do Worker, do token e do Drive; formato e tamanho decodificado recusados depois da trava, sem Worker
+  ---
+  duration_ms: 2.801479
+  type: 'test'
+  location: '<worktree-5a21edc>/tests/banco/p3_envio_gmail.test.mjs:127:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   erro: 'FALHA_TEMPORARIA',
+    -   erro: 'ENVIO_DESLIGADO',
+        ok: false
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    ok: false
+    erro: 'ENVIO_DESLIGADO'
+  actual:
+    ok: false
+    erro: 'FALHA_TEMPORARIA'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<worktree-5a21edc>/tests/banco/p3_envio_gmail.test.mjs:133:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M13 B-01 4: o doPost real só apresenta o bilhete ao Worker (bilhetes/usar), com o token da conta de execução e o cliente no cabeçalho; a recusa do Worker volta sem token, bilhete nem arquivo
+ok 4 - M13 B-01 4: o doPost real só apresenta o bilhete ao Worker (bilhetes/usar), com o token da conta de execução e o cliente no cabeçalho; a recusa do Worker volta sem token, bilhete nem arquivo
+  ---
+  duration_ms: 3.008833
+  type: 'test'
+  ...
+# Subtest: M13 B-01 5: bilhete desconhecido, vencido, encerrado pela rotina e conteúdo divergente (inclusive o de outro documento) são recusados pelo Worker sem nenhum arquivo indevido; o bilhete certo do outro documento ainda vale
+not ok 5 - M13 B-01 5: bilhete desconhecido, vencido, encerrado pela rotina e conteúdo divergente (inclusive o de outro documento) são recusados pelo Worker sem nenhum arquivo indevido; o bilhete certo do outro documento ainda vale
+  ---
+  duration_ms: 1255.884215
+  type: 'test'
+  location: '<worktree-5a21edc>/tests/banco/p3_envio_gmail.test.mjs:192:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   erro: 'FALHA_TEMPORARIA',
+    -   erro: 'BILHETE_INEXISTENTE',
+        ok: false
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    ok: false
+    erro: 'BILHETE_INEXISTENTE'
+  actual:
+    ok: false
+    erro: 'FALHA_TEMPORARIA'
+  operator: 'deepStrictEqual'
+  stack: |-
+    file://<worktree-5a21edc>/tests/banco/p3_envio_gmail.test.mjs:195:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file://<worktree-5a21edc>/tests/banco/p3_envio_gmail.test.mjs:84:69)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M13 B-01 6: as receitas do preparo e do fim dos H-51 a H-56 (p3_envio_gmail e p3_envio_gmail_fim) passam no local: o Gmail do envio é admitido, entra MANUAL e, no fim, fica bloqueado; o relatório não tem token nem e-mail
+ok 6 - M13 B-01 6: as receitas do preparo e do fim dos H-51 a H-56 (p3_envio_gmail e p3_envio_gmail_fim) passam no local: o Gmail do envio é admitido, entra MANUAL e, no fim, fica bloqueado; o relatório não tem token nem e-mail
+  ---
+  duration_ms: 1919.286683
+  type: 'test'
+  ...
+# Subtest: M13 B-01 7: a página do envio do ensaio só fala com o Worker (com a sessão) e com o Web App (text/plain, sem cookie); não guarda, não mostra e não registra token, cookie nem bilhete
+ok 7 - M13 B-01 7: a página do envio do ensaio só fala com o Worker (com a sessão) e com o Web App (text/plain, sem cookie); não guarda, não mostra e não registra token, cookie nem bilhete
+  ---
+  duration_ms: 0.825117
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 3
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18201.330479
+saida 1

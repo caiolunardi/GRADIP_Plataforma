@@ -1,0 +1,12 @@
+{
+  "nome": "P3 mandato 12: H-04g e H-04h, recusas de entrada que não dependem de admissão",
+  "contas": {
+    "gmail_outro": "conta Gmail de teste sem admissão (pode ser a gmail_teste antes da receita p3_gmail.json)",
+    "workspace_outro": "conta Google Workspace de um domínio que não está em DOMINIOS_PERMITIDOS"
+  },
+  "valores": {},
+  "passos": [
+    { "id": "H-04g", "conta": "gmail_outro", "acao": "entrar", "esperado": { "status": 403, "resposta": "NEGADO", "motivo": "CONTA_NAO_ADMITIDA" } },
+    { "id": "H-04h", "conta": "workspace_outro", "acao": "entrar", "esperado": { "status": 401, "motivo": "DOMINIO_NAO_PERMITIDO" } }
+  ]
+}

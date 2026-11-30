@@ -1,0 +1,66 @@
+// Banco da GRADIP Plataforma (pacote P2, mandato 08, D-041; pacote P3,
+// mandato 09, D-045). O Worker tem a camada de dados, a API com login
+// Google e sessão por cookie, as rotas do adaptador e as rotinas agendadas.
+// As migrations ficam em migrations/ e são as mesmas em todos os ambientes
+// (docs/banco/MIGRACOES.md, seção 9).
+//
+// Nenhum valor real fica aqui. Os clientes OAuth, os domínios, as origens
+// dos portais, o público do adaptador e a chave da impressão digital vão
+// pelo canal de configuração do Worker (`wrangler secret put`, pelo
+// responsável; docs/banco/ensaios/P3_HOMOLOGACAO.md): GOOGLE_CLIENTES,
+// DOMINIOS_PERMITIDOS, ORIGENS, ADAPTADOR_AUDIENCIAS e IMPRESSAO_CHAVE.
+// Os prazos de sessão abaixo: equipe 8 h e aluno 12 h, absolutos, aprovados
+// (D-046); último uso a cada 5 min, bilhete e transferência, propostos.
+// CONTAS_GMAIL (mandato 12, D-048) não é segredo, é política: ADMITIDAS
+// abre a rota das contas @gmail.com, que só entram com admissão no banco
+// (ace_admissoes); ausente ou RECUSADAS, a rota fica fechada; outro valor,
+// ou gmail.com em DOMINIOS_PERMITIDOS, recusa todo login (CONFIGURACAO_INVALIDA).
+//
+// Local (teste e revisão): `wrangler d1 migrations apply BANCO --local
+// --config wrangler.banco.jsonc --persist-to <pasta temporária>`. O
+// database_id abaixo é fictício e só serve ao modo local.
+//
+// Homologação: o responsável cria o D1 de homologação, troca o
+// database_id do ambiente "homologacao" pelo UUID dele e aplica com
+// `--env homologacao --remote`, depois da revisão e da autorização
+// operacional (D-040). Enquanto o UUID for o fictício, o comando remoto
+// falha sem tocar em nada.
+{
+  "name": "gradip-banco",
+  "main": "worker/banco/index.mjs",
+  "compatibility_date": "2026-11-13",
+  "workers_dev": false,
+  "d1_databases": [
+    { "binding": "BANCO", "database_name": "gradip-banco-local", "database_id": "00000000-0000-4000-8000-0000000000d2", "migrations_dir": "migrations" }
+  ],
+  "triggers": { "crons": ["*/5 * * * *", "15 9 * * *"] },
+  "vars": {
+    "AMBIENTE": "local",
+    "MODULOS_HABILITADOS": "sis,ins,pes,ace,int,aud,doc,sol",
+    "SESSAO_EQUIPE_MINUTOS": "480",
+    "SESSAO_ALUNO_MINUTOS": "720",
+    "SESSAO_ULTIMO_USO_MINUTOS": "5",
+    "BILHETE_MINUTOS": "10",
+    "BILHETE_TRANSFERENCIA_SEGUNDOS": "120"
+  },
+  "env": {
+    "homologacao": {
+      "name": "gradip-banco-homologacao",
+      "workers_dev": false,
+      "d1_databases": [
+        { "binding": "BANCO", "database_name": "gradip-homologacao", "database_id": "00000000-0000-4000-8000-0000000000d3", "migrations_dir": "migrations" }
+      ],
+      "triggers": { "crons": ["*/5 * * * *", "15 9 * * *"] },
+      "vars": {
+        "AMBIENTE": "homologacao",
+        "MODULOS_HABILITADOS": "sis,ins,pes,ace,int,aud,doc,sol",
+        "CONTAS_GMAIL": "ADMITIDAS",
+        "SESSAO_EQUIPE_MINUTOS": "480",
+        "SESSAO_ALUNO_MINUTOS": "720",
+        "SESSAO_ULTIMO_USO_MINUTOS": "5",
+        "BILHETE_MINUTOS": "10",
+        "BILHETE_TRANSFERENCIA_SEGUNDOS": "120"
+      }
+    }
+  }
+}

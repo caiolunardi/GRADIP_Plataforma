@@ -1,0 +1,28 @@
+{
+  "data": "2026-11-29",
+  "revisao_executada": "8d4623cd53ea6481afdf25d9e9ce153de31bdae8",
+  "origem": "JSON_FINAL_DO_OPERADOR_FORNECIDO_PELO_RESPONSAVEL",
+  "verificacao_independente_nesta_coleta": false,
+  "resultado": {
+    "importacao_pessoas": "OK",
+    "banco": "BANCO_ATUAL_CONVERTIDO",
+    "pessoas": 624,
+    "vinculos": 625,
+    "setores": 7,
+    "caixas": 5,
+    "pastas": 168,
+    "migrations": 17,
+    "violacoes_fk": 0,
+    "mestre_preservado": true,
+    "permissoes": "PADRAO_NEGADO; CONFIGURAR_NA_FICHA_OU_SETOR",
+    "trancamento": "ENSAIO_EXCLUSIVO_DO_MESTRE",
+    "emails_enviados": 0,
+    "operacoes_drive": 0,
+    "portais_publicados": 2,
+    "urls": {
+      "ALUNO": "https://gradip-plataforma-beta.gradip-usp.workers.dev",
+      "EQUIPE": "https://gradip-servidores-beta.gradip-usp.workers.dev"
+    },
+    "backup": "PRESERVADO_PRIVADAMENTE"
+  }
+}

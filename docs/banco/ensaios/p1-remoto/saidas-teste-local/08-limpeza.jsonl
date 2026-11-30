@@ -1,0 +1,2 @@
+{"passo":"alvo-confirmado","modo":"local","antes_de":"excluir o banco","conta":null,"nome":true,"uuid":true,"observacao":"modo local: sem conta; o ID é o fictício da prova"}
+{"passo":"limpeza","modo":"local","apagado":true,"observacao":"modo local: apaga a pasta de estado do D1 local"}

@@ -1,0 +1,8 @@
+/* O SDK mantém o G e o botão oficial; o portal controla tema e espaçamento.
+   O canvas do iframe usa esquema claro; o tema do botão continua no SDK.
+   Assim o navegador não pinta um retângulo opaco ao redor da pílula. */
+.google-login{width:100%;max-width:320px;min-height:44px;margin-block:20px 24px;color-scheme:light;background:transparent}
+.google-login iframe{color-scheme:light;background:transparent}
+.google-login>div{max-width:100%}
+.google-login .btn{margin-top:12px}
+.account-popover .google-login{max-width:none;margin-block:14px 20px}

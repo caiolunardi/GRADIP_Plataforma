@@ -1,0 +1,70 @@
+// Rotinas agendadas do Worker do banco (pacote P3; DP-09, DP-10, I-4, ACE-R06).
+// Só este arquivo emite a identidade de rotina (teste de arquitetura). Cada
+// rotina passa pelo serviço como qualquer operação: a guarda do batch, o
+// evento e o canal ROTINA_AGENDADA.
+//   frequente (a cada 5 minutos): sela os eventos novos (aud-selo/1) e
+//     encerra as sessões vencidas com o motivo EXPIRACAO;
+//   diária: cria a âncora do último selo (tarefa AUD.ANCORA.EXPORTAR para a
+//     planilha externa), roda a reconciliação e apaga a navegação vencida.
+import { identidadeDeRotina } from './identidade.mjs';
+import { loteParaSelar } from './modulos/aud.mjs';
+import { haSessoesVencidas } from './modulos/ace.mjs';
+import { primeira } from './d1.mjs';
+
+export const CRON_FREQUENTE = '*/5 * * * *';
+export const CRON_DIARIO = '15 9 * * *';
+const RODADAS_DE_SELO = 20;
+
+const resumo = (codigo, r) => ({ operacao: codigo, resposta: r.resposta, motivo: r.motivo ?? null });
+
+export async function selar(servico, db, rodadas = RODADAS_DE_SELO) {
+  const saida = [];
+  for (let i = 0; i < rodadas; i++) {
+    const l = await loteParaSelar(db);
+    if (!l) break;
+    const r = await servico.alterar('AUD.SELO.GERAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: l });
+    saida.push(resumo('AUD.SELO.GERAR', r));
+    if (r.resposta !== 'SUCESSO') break;
+  }
+  return saida;
+}
+
+export async function expirarSessoes(servico, db) {
+  if (!(await haSessoesVencidas(db, servico.agora()))) return [];
+  return [resumo('ACE.SESSOES.EXPIRAR', await servico.alterar('ACE.SESSOES.EXPIRAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: {} }))];
+}
+
+// A âncora sai do último selo; repetir no mesmo seq dá CONFLITO
+// ANCORA_EXISTENTE e não cria outra tarefa (DP-09).
+export async function ancorar(servico, db) {
+  const s = (await primeira(db, 'SELECT evento_seq, hash FROM aud_selos ORDER BY evento_seq DESC LIMIT 1')).linha;
+  if (!s) return [];
+  return [resumo('AUD.ANCORA.CRIAR', await servico.alterar('AUD.ANCORA.CRIAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: { evento_seq: s.evento_seq, hash: s.hash, tarefa: servico.novoUuid() } }))];
+}
+
+export async function reconciliar(servico) {
+  return [resumo('INT.RECONCILIACAO.EXECUTAR', await servico.alterar('INT.RECONCILIACAO.EXECUTAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: { tarefa: servico.novoUuid() } }))];
+}
+
+// Destino das transferências do envio direto que não podem mais ser
+// retomadas (bilhete vencido sem conclusão; P3-B-02).
+export async function encerrarBilhetes(servico) {
+  return [resumo('DOC.BILHETES.ENCERRAR', await servico.alterar('DOC.BILHETES.ENCERRAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: {} }))];
+}
+
+export async function expurgarNavegacao(servico) {
+  return [resumo('AUD.NAVEGACAO.EXPURGAR', await servico.alterar('AUD.NAVEGACAO.EXPURGAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: {} }))];
+}
+
+export async function rotinaFrequente(servico, db) {
+  return [...(await selar(servico, db)), ...(await expirarSessoes(servico, db))];
+}
+// A âncora vem depois do selo do dia, para ancorar o último evento selado.
+export async function rotinaDiaria(servico, db) {
+  return [...(await selar(servico, db)), ...(await ancorar(servico, db)), ...(await encerrarBilhetes(servico)), ...(await reconciliar(servico)), ...(await expurgarNavegacao(servico))];
+}
+
+export async function rodarAgendada(servico, db, cron) {
+  if (cron === CRON_DIARIO) return rotinaDiaria(servico, db);
+  return rotinaFrequente(servico, db);
+}

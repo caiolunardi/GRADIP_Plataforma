@@ -2,6 +2,8 @@
 
 **Situação em 12/11/2026 — referência inicial para desenvolver uma visualização executiva posteriormente.**
 
+**Adendo de 28/11/2026:** a evolução do produto, incluindo a extensão Chrome para apoiar os servidores no Júpiter, está registrada no [roadmap do portal](../docs/portal/ROADMAP.md). As descrições de maturidade de 12/11 abaixo são históricas; o estado vigente deve ser conferido em [Contexto/ATUAL.md](../Contexto/ATUAL.md).
+
 **Importante:** este é um roteiro **proposto**, não cronograma oficial, promessa de implantação ou decisão arquitetural aprovada. Confirmar novamente o status de cada linha na semana de 30/11.
 
 ## Visão de evolução
@@ -33,6 +35,12 @@ Implantação progressiva em produção institucional
 | **Funcionalização modular** | Autenticação Google, permissões por perfil, módulos de solicitações, departamentos, grade/estrutura curricular e integração Workspace | **Proposta futura**, dependente de requisitos, autorização e homologação |
 | **Migração e validação** | Reconciliação das planilhas, preservação de históricos, testes, segurança e plano de rollback | **Proposta futura**; dados reais não migrados neste protótipo |
 | **Produção** | Liberação institucional progressiva após validação, suporte e governança operacional | **Meta condicionada** a auditorias, responsabilidade institucional, infraestrutura e decisões administrativas |
+
+## Evolução futura — extensão de apoio aos servidores (28/11/2026)
+
+Extensão Chrome para aproximar o Júpiter e o GRADIP: importar dados de uma ficha de aluno para o portal, trazer informações acadêmicas e preencher campos de estrutura curricular. A pessoa opera a sessão do Júpiter e conserva todas as decisões e cliques de confirmação; a extensão não efetiva atos acadêmicos.
+
+**Planejada, não implementada.** A sequência proposta começa pela importação assistida para Pessoas e depois avança para estrutura curricular e outros fluxos. Ver [escopo e limites](../docs/portal/ROADMAP.md#extensão-chrome--ponte-júpiter--gradip). Não apresentar esta visão como funcionalidade já disponível.
 
 ## Possível visual para o último slide
 Quatro macroetapas com identificação de maturidade, sem datas de entrega:

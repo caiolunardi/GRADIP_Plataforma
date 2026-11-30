@@ -1,0 +1,28 @@
+{
+  "rodada": 145,
+  "natureza": "AUTOCHECAGEM_LOCAL_DADOS_FICTICIOS",
+  "frontend": {
+    "aprovados": 109,
+    "total": 109
+  },
+  "operador": {
+    "aprovados": 6,
+    "total": 6
+  },
+  "chromium_d1_local": "PASS",
+  "secoes_aluno": 5,
+  "rotas": 27,
+  "rotas_aluno": 14,
+  "rotas_equipe": 12,
+  "recortes_axe_secoes": 20,
+  "recortes_axe_total_jornada": 36,
+  "violacoes_axe": 0,
+  "overflow_detectado": false,
+  "operacoes_negocio_no_percurso_catalogo": 0,
+  "builds_reais": 4,
+  "backend": "PRESERVADO_DA_RODADA_144",
+  "cadastros_reais": "SEM_OPERACAO_REMOTA",
+  "login_e_email_alternativo": "INCLUIDOS_POR_HERANCA_DA_144",
+  "novas_ativacoes_de_servico": 0,
+  "publicacao": "PENDENTE_UNICA_NO_PC_AUTENTICADO"
+}

@@ -1,0 +1,21 @@
+{"passo":"alvo-confirmado","modo":"local","antes_de":"rodar as medições","conta":null,"nome":true,"uuid":true,"observacao":"modo local: sem conta; o ID é o fictício da prova"}
+{"passo":"latencia-batch-minimo","decorrido_ms":{"n":20,"min":5,"mediana":7,"p90":11,"max":18},"sql_duration_ms":{"n":20,"min":0,"mediana":0,"p90":0,"max":0},"regiao":[null],"primario":[true]}
+{"passo":"latencia-batch-tipico","operacao":"TRT.PEDIDO.CONCLUIR (unidade de trabalho da ferramenta)","instrucoes":8,"decorrido_ms":{"n":20,"min":49,"mediana":55,"p90":60,"max":61},"sql_ms_somado":{"n":20,"min":0,"mediana":1,"p90":2,"max":2},"respostas":{"SUCESSO":1,"CONFLITO":19},"linhas_por_batch":{"lidas":{"n":20,"min":33,"mediana":33,"p90":33,"max":46},"escritas":{"n":20,"min":3,"mediana":3,"p90":3,"max":22}}}
+{"passo":"consulta-frequente","nome":"Pedido pelo protocolo","rows_read":0,"rows_written":0,"sql_duration_ms":0,"decorrido_ms":[9,8,8]}
+{"passo":"consulta-frequente","nome":"Pedidos de uma pessoa (Meus pedidos)","rows_read":2,"rows_written":0,"sql_duration_ms":0,"decorrido_ms":[7,10,7]}
+{"passo":"consulta-frequente","nome":"Fila de um tipo e estado","rows_read":0,"rows_written":0,"sql_duration_ms":0,"decorrido_ms":[9,8,8]}
+{"passo":"consulta-frequente","nome":"Pessoa pelo Nº USP","rows_read":0,"rows_written":0,"sql_duration_ms":0,"decorrido_ms":[9,9,12]}
+{"passo":"consulta-frequente","nome":"Pessoa pelo e-mail","rows_read":0,"rows_written":0,"sql_duration_ms":0,"decorrido_ms":[9,8,9]}
+{"passo":"consulta-frequente","nome":"Conta pelo sujeito do Google","rows_read":1,"rows_written":0,"sql_duration_ms":0,"decorrido_ms":[10,10,10]}
+{"passo":"consulta-frequente","nome":"Sessão pelo resumo do token","rows_read":1,"rows_written":0,"sql_duration_ms":0,"decorrido_ms":[9,8,11]}
+{"passo":"consulta-frequente","nome":"Perfil vigente da pessoa no módulo","rows_read":1,"rows_written":0,"sql_duration_ms":0,"decorrido_ms":[9,9,9]}
+{"passo":"consulta-frequente","nome":"Disciplina pelo código","rows_read":1,"rows_written":0,"sql_duration_ms":1,"decorrido_ms":[9,9,9]}
+{"passo":"consulta-frequente","nome":"Uma aba da grade","rows_read":1,"rows_written":0,"sql_duration_ms":1,"decorrido_ms":[9,10,9]}
+{"passo":"consulta-frequente","nome":"Próximas tarefas do adaptador","rows_read":1,"rows_written":0,"sql_duration_ms":0,"decorrido_ms":[18,14,13]}
+{"passo":"consulta-frequente","nome":"Eventos de auditoria de um registro","rows_read":1,"rows_written":0,"sql_duration_ms":0,"decorrido_ms":[9,9,7]}
+{"passo":"consulta-frequente","nome":"Processos de diploma de uma colação","rows_read":0,"rows_written":0,"sql_duration_ms":0,"decorrido_ms":[9,12,10]}
+{"passo":"guarda","nome":"Guarda da escrita TRT.PEDIDO.CONCLUIR (autorização, pré-condição, execução nova)","por_instrucao":[{"i":1,"rows_read":0,"rows_written":2},{"i":2,"rows_read":14,"rows_written":0},{"i":3,"rows_read":14,"rows_written":0},{"i":4,"rows_read":1,"rows_written":0},{"i":5,"rows_read":2,"rows_written":0},{"i":6,"rows_read":1,"rows_written":0},{"i":7,"rows_read":0,"rows_written":0},{"i":8,"rows_read":1,"rows_written":1}],"guarda":{"rows_read":14},"total":{"rows_read":33,"rows_written":3}}
+{"passo":"guarda","nome":"Guarda da escrita GH.LINHA.SALVAR, com o escopo da secretaria","por_instrucao":[{"i":1,"rows_read":0,"rows_written":2},{"i":2,"rows_read":7,"rows_written":0},{"i":3,"rows_read":18,"rows_written":0},{"i":4,"rows_read":1,"rows_written":0},{"i":5,"rows_read":0,"rows_written":0},{"i":6,"rows_read":2,"rows_written":0},{"i":7,"rows_read":1,"rows_written":1}],"guarda":{"rows_read":7},"total":{"rows_read":29,"rows_written":3}}
+{"passo":"batch-de-60-instrucoes","ok":true,"resultados":60,"decorrido_ms":6,"observacao":"fora de um Worker não há o limite por invocação; a prova do limite fica para a etapa \"worker\""}
+{"passo":"calibracao-do-volume","tamanho_informado_pelo_d1":null,"tamanho_do_arquivo_local":2674688,"linhas":436,"exportacao":{"status":0,"ms":1834,"bytes":260878,"sha256":"edf1d7db01d72adb1d73c0d7111eb8c67a79b34e9876b5a94a9bed3b509170ec","bruto":"036-06-export-para-o-volume"},"observacao":"a projeção de 10 anos sai de volume.mjs (local, mesmo formato de arquivo); este ponto compara o tamanho real do banco com o do mesmo estado no SQLite"}
+{"passo":"projecao","status":0,"arquivo":"06b-volume.jsonl","volumes":"volumes_hipotese.json (HIPÓTESE, a validar)"}

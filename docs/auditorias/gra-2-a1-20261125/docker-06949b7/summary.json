@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "candidato": "06949b7beeba4d1d2211ad755722e541b3b74e52",
+  "int_mjs_sha256": {
+    "candidato": "6a459d0865840b4f96525b974073f2b88f142007222043940ce16665f24c9048",
+    "original_5c8376c": "9aaeeaede7cd73fb6df08ceee34381a6983664d392fe76ed6d4013b59909f6b3"
+  },
+  "test_banco": {
+    "testes": 184,
+    "passam": 184,
+    "falham": 0,
+    "cancelados": 0,
+    "pulados": 0,
+    "todo": 0,
+    "exit": 0
+  },
+  "test_frontend": {
+    "testes": 86,
+    "passam": 86,
+    "falham": 0,
+    "cancelados": 0,
+    "pulados": 0,
+    "todo": 0,
+    "exit": 0
+  },
+  "testes_gra2a1_passando": 6,
+  "docker": {
+    "rede": "none",
+    "credenciais": "NAO_CARREGADAS",
+    "d1": "LOCAL",
+    "google": "SIMULADO",
+    "deploy": false
+  },
+  "resultado": "PASS"
+}

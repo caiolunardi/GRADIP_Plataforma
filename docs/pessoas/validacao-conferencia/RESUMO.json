@@ -1,0 +1,79 @@
+{
+  "rodada": 146,
+  "data": "2026-11-29",
+  "natureza": "AUTOCHECAGEM_LOCAL_DO_EXECUTOR",
+  "resultado": "OK",
+  "base": "e898530fe056a1a4fbf84ef786b3e7833854dbef",
+  "escopo": "CONFERENCIA_DE_PESSOAS_E_DOCUMENTACAO",
+  "banco": {
+    "testes": 210,
+    "aprovados": 210,
+    "falhas": 0,
+    "novos_cenarios_de_conferencia": 3,
+    "motor": "D1_WORKERD_LOCAL"
+  },
+  "frontend_e_operador": {
+    "testes": 117,
+    "aprovados": 117,
+    "falhas": 0,
+    "frontend": 111,
+    "operador": 6
+  },
+  "browser": {
+    "jornadas": 1,
+    "aprovadas": 1,
+    "conferencia_pessoas": "OK",
+    "escolha_de_pasta_e_atualizacao_de_contagem": "OK",
+    "consulta_sem_edicao": "OK",
+    "login_secoes_e_trt_regressao": "OK",
+    "recortes_axe_novos": 4,
+    "recortes_axe_herdados": 36,
+    "violacoes_detectadas": 0,
+    "overflow_horizontal_da_pagina": false,
+    "larguras": [
+      320,
+      1280
+    ],
+    "temas": [
+      "light",
+      "dark"
+    ],
+    "dados": "FICTICIOS",
+    "google": "FIXTURE_ASSINADA",
+    "rede_externa": "BLOQUEADA_NA_JORNADA",
+    "pagina_final_recalculada": "OK"
+  },
+  "builds": {
+    "quantidade": 4,
+    "modo": "DADOS_REAIS_E_RESERVAS_PUBLICAS"
+  },
+  "operacoes_remotas": 0,
+  "nova_importacao": false,
+  "novas_migrations": 0,
+  "novos_perfis": 0,
+  "deploy_real": "NAO_EXECUTADO",
+  "revisao_independente": "CLAUDE_APOS_CONFERENCIA_FUNCIONAL_PELO_RESPONSAVEL",
+  "fontes": [
+    "BANCO.log",
+    "FRONTEND_E_OPERADOR.log",
+    "CHROMIUM.log",
+    "BUILD.log"
+  ],
+  "hashes_logs": {
+    "BANCO.log": "edda5fa30c98a4c93feeb17a907acd958ce98bd40b7cd47ba46aeb901175b267",
+    "FRONTEND_E_OPERADOR.log": "7f5b426e75053a07305ac4c6dd8d1af4c3bf7e5c5f01c0bf3abf2fed37416c14",
+    "CHROMIUM.log": "22528726b8e1d5f6df311b5ed1efd094af0cf72cc7a8b52ded904dfe417a2ed1",
+    "BUILD.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "hashes_fontes": {
+    "shared/pessoas-conferencia.mjs": "f16ecc3f82fed39570631e784d031e689c812ecc91689650b4aaaa2bb3d26719",
+    "worker/banco/pessoas-conferencia.mjs": "4e2f24b19cde772d70346098edbed05f29919a42ca94a1be17787aa43fbd07e1",
+    "worker/banco/modulos/pes.mjs": "df5aad3c8b844d2ff4407e7c28cb61452d5ecb629e821ff93702cfceb3c9539c",
+    "src/modules/pessoas.js": "a7d05276c4822de11a15f7d3bdbe830226f805081b815a3ff074c3a67a55dd9b",
+    "src/ui/pessoas-conferencia.js": "a0adcef9aa538c68398753a4026f4ffad9d9b986d015cc78a102296e97d5812e",
+    "src/design/pessoas.css": "bd7bbfbd60ae66fb7c99ad952992fe16bd6dc8c86bd7dfbffc7dd3892889ce07",
+    "tests/banco/pessoas_conferencia.test.mjs": "858658b837e85ca2bbe220b0053a4be8f918384e25224ac27feb1f0a3c26361c",
+    "tests/frontend/pessoas-conferencia.test.mjs": "a9848a14451d6177d08bfecc7d50d5dfbe225153959fc3754f895cd2ec82664c",
+    "laboratorio/pessoas-reais/browser.test.mjs": "1896f47b5185efd4e130de5c2e5c5ba191b149fa7a00313b396115d2ef61359e"
+  }
+}

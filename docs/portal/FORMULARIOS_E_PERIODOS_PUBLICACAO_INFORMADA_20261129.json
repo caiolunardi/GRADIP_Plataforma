@@ -1,0 +1,18 @@
+{
+  "atualizacao_portal": "OK",
+  "portais_publicados": 2,
+  "urls": {
+    "ALUNO": "https://gradip-plataforma-beta.gradip-usp.workers.dev",
+    "EQUIPE": "https://gradip-servidores-beta.gradip-usp.workers.dev"
+  },
+  "banco": "PRESERVADO",
+  "importacao_repetida": false,
+  "migrations_aplicadas": 1,
+  "migrations": 18,
+  "formularios": "ATIVOS",
+  "backup": "PRESERVADO_PRIVADAMENTE",
+  "violacoes_fk": 0,
+  "mestre_preservado": true,
+  "emails_enviados": 0,
+  "operacoes_drive": 0
+}

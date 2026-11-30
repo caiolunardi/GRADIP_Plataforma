@@ -1,0 +1,504 @@
+# Registro de regras de negócio
+
+> **Estado: PROPOSTO (rodada 1, 12/11/2026).** Este registro reúne as regras que o banco e a futura API precisam respeitar, cada uma com ID estável, procedência e confiança. Nenhuma regra foi inventada (princípio P11): o que não tem fonte é lacuna ou decisão pendente, numerada em [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md). A ferramenta de conferência recusa um ID de regra citado no DDL ou na documentação que não esteja definido aqui.
+>
+> **Revisão de 16/11/2026 (mandato 04 da P0).** A decisão D-039 do repositório escolheu esta proposta como base da implementação, depois da revisão independente do confronto das três propostas; o estado de cada regra continua o da sua linha. A correção CL-4 do confronto mudou a confiança de `EXC-R07` para Indiciária (seção 5.8) e a de `AUD-R04` para Parcial, com o escopo delimitado (seção 5.4). A `ACE-R09` passou a decidida pela DN-1 da mesma decisão (seção 4).
+
+## 1. Padrão de documentação
+
+Toda regra tem uma linha no registro por domínio (seção 5). Regras críticas, cuja falha causa dano difícil de desfazer, têm também ficha completa (seção 4), com os campos exigidos pelo mandato (seção 6.2):
+
+| Campo | O que registrar |
+|---|---|
+| ID | `XXX-Rnn`, com o prefixo do módulo; nunca reaproveitado |
+| Nome | frase curta |
+| Objetivo administrativo | por que a regra existe para o Serviço de Graduação |
+| Domínio | módulo dono |
+| Fonte | documento ou código do legado (seção 2), decisão registrada com data ou mandato |
+| Condições de aplicação | quando vale |
+| Entradas | dados que a regra lê |
+| Validações | o que é conferido |
+| Resultado esperado | o que acontece quando passa |
+| Efeitos colaterais | o que mais muda (linha do tempo, tarefa, auditoria) |
+| Estados e transições | estados envolvidos |
+| Exceções | quando não vale |
+| Mensagens de erro | códigos de recusa (os do legado, quando existem) |
+| Entidades afetadas | tabelas |
+| Operações | `MODULO.OBJETO.ACAO` |
+| Testes | cenário da ferramenta (C1 a C13), restrição do DDL ou pacote em que o teste será escrito |
+| Estado de aprovação | vigente no legado, decidida e não implementada, proposta ou pendente |
+| Histórico | mudanças da regra, com data |
+
+**Classes.** RA: regra administrativa com fonte normativa. DR: decisão registrada do responsável, com data. CI: comportamento implementado no legado sem fonte normativa conhecida. DH: depende de decisão humana (vira DP-nn). IP: invariante da plataforma proposto nesta rodada. As classes PT (problema técnico) e RP (risco potencial) do legado não são regras: vão para [RISCOS_E_LACUNAS.md](RISCOS_E_LACUNAS.md).
+
+**Confiança.** Confirmado: visto no código ou em decisão registrada. Documentado: escrito na documentação do legado, sem conferência no código nesta rodada. Relatado: dito pelo responsável, sem registro escrito. Proposto: criado nesta rodada e pendente de aprovação. Desconhecido: a regra existe, mas o conteúdo não é conhecido. Indiciária: o comportamento foi inferido da ausência de uma condição no código examinado, o que não prova que nenhuma outra camada o limite; o teste do pacote indicado e a confirmação com o setor fecham a regra. Parcial: a equivalência ao legado vale só no escopo escrito na linha; o que fica fora dele é diferença deliberada, ligada a uma decisão pendente e ao teste que confere a decisão tomada.
+
+Uma regra CI é o que o legado faz, não necessariamente o que deve ser feito. Ela só muda por decisão humana registrada (princípio P11).
+
+## 2. Fontes citadas
+
+Repositório legado `Sistemas_IPUSP_GoogleScript`, main `a08959c` (11/11/2026), lido sem alteração.
+
+| Código | Fonte |
+|---|---|
+| F01 | `docs/ARQUITETURA_GERAL.md` (ID_INDEX, PERIODOS, contadores do Painel) |
+| F02 | `sistemas/painel-servidores/src/ConfigFormulariosCore.gs`, `ConfigFormularioColacaoGrau.gs`, `ConfigFormularioExclusaoDisciplinas.gs` (planilha PERIODOS) |
+| F03 | `docs/sistemas/busca-alunos/` (README, DADOS_E_SEGURANCA, FILA_CADASTRO) e `sistemas/busca-alunos/src/PessoasAcesso.gs`, `PessoasFilaCadastro.gs` |
+| F04 | `docs/auditoria/README.md`, `docs/auditoria/MODELO.md`, `shared/auditoria/Auditoria.gs` |
+| F05 | `docs/seguranca/CLASSIFICACAO_DE_DADOS.md`, `docs/seguranca/LGPD_E_PRIVACIDADE.md` |
+| F06 | `docs/sistemas/exclusao-disciplinas/README.md`, `sistemas/exclusao-disciplinas/formulario/src/Codigo.gs` |
+| F07 | `docs/sistemas/trancamento-parcial/README.md`, `sistemas/trancamento-parcial/formulario/src/Codigo.gs` |
+| F08 | `docs/sistemas/trancamento-total/README.md`, `DADOS_E_SEGURANCA_GERENCIADOR.md`, `sistemas/trancamento-total/` (formulário e gerenciador) |
+| F09 | `docs/sistemas/abertura-habilitacoes/` (REGRAS_E_CONTRATOS, INVENTARIO_LEGADO, VERSOES_E_DECISOES, AUDITORIA, MODELO_DE_DADOS) e `sistemas/abertura-habilitacoes/` |
+| F10 | `docs/sistemas/pedido-colacao-grau/` (FLUXOS_E_REGRAS, DECISOES, MODELO_DE_DADOS, RECEBIMENTO_2_0, CONTRATO_INTEGRACAO) e `sistemas/pedido-colacao-grau/src/` |
+| F11 | `docs/sistemas/emissao-diplomas/` (README, ENCAMINHADOR_COLACAO, REVISAO_4.0.1) e `sistemas/emissao-diplomas/src/` (DiplomasEncaminhador.gs, HistoricoConfig.gs, HistoricoMotor.gs) |
+| F12 | `docs/sistemas/estrutura-curricular/` (BASE_DISCIPLINAS, CONTRATOS_E_FLUXOS, MODELO_DE_DADOS, REGRAS, ARQUITETURA, README) e `sistemas/estrutura-curricular/src/` (EnvioGrade.gs, BaseDisciplinas.gs, Importacao.gs, Gravacao.gs, Preparacao.gs, Acesso.gs, AuditoriaGrade.gs, PainelAuditoria.html) |
+| F13 | `sistemas/painel-servidores/src/ConfigRegrasCurriculares.gs`, `ConfigRegrasCurricularesValidacao.gs`, `ConfigRegrasCurricularesRepository.gs`, `docs/sistemas/painel-solicitacoes/CONTAGEM_DE_CREDITOS.md` |
+| F14 | `docs/sistemas/planilha-grade-secretarias/README.md`, `sistemas/estrutura-curricular/planilha-grade/Validacoes.gs`, `Protecao.gs` |
+| F15 | `docs/sistemas/grade-horaria-visual/README.md`, `DADOS_E_SEGURANCA.md` |
+| F16 | `docs/arquitetura/GUIA_DE_MIGRACAO_TECNOLOGICA.md` |
+| F17 | `docs/sistemas/painel-servidores/README.md`, `docs/sistemas/painel-solicitacoes/README.md` |
+| PLAT | repositório GRADIP_Plataforma: `Contexto/DECISOES.md` (D-013), o mandato de arquitetura de dados de 12/11/2026, o mandato 01 da P0 do banco (15/11/2026), que corrige o achado B-01 da auditoria independente, e o mandato 02 da P0 (15/11/2026), que corrige o resíduo dele apontado pela reauditoria; a decisão D-039 (16/11/2026), que escolhe a base e decide a DN-1, e o mandato 04 da P0 (16/11/2026), que aplica a correção CL-4 |
+
+**Testes.** C1 a C13: cenários da ferramenta (`ddl.mjs conferir`), já executados com dados fictícios. DDL: restrição do esquema, carregada e conferida pela ferramenta. P2 a P5: pacote do [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md) em que o teste será escrito (P2, operações e unidade de trabalho; P3, acesso e adaptador; P4, módulo e páginas; P5, migração); ainda não existe.
+
+## 3. Rastreabilidade
+
+A cadeia exigida pelo mandato é `REGRA → OPERAÇÃO → ENTIDADES/TABELAS → MIGRATION → TESTES`. Ela é mantida assim:
+
+| Elo | Onde fica | Conferência |
+|---|---|---|
+| Regra → operação | coluna "Operações" do registro; descrição da operação em `ace_operacoes` cita o ID | revisão |
+| Regra → tabela | coluna "Tabelas"; a anotação da tabela ou da coluna cita o ID | `ddl.mjs conferir` recusa ID citado e não definido |
+| Tabela → migration | cabeçalho `Futura migration` do arquivo do DDL; `sis_migracoes_registro.regras` na migration real | dicionário gerado |
+| Regra → teste | coluna "Testes" | pacote P2: cada teste de operação cita o ID da regra no nome |
+
+Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENVIAR`) → `sol_solicitacoes.chave_envio` (`UNIQUE`) → `0008_sol_nucleo_solicitacoes.sql` → cenário C3b.
+
+## 4. Fichas das regras críticas
+
+### SOL-R03 — mesma chave de envio, mesmo pedido
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | o aluno nunca recebe dois protocolos por um envio só (clique duplo, rede que cai, página recarregada) |
+| Domínio | `sol` |
+| Fonte | F10 (Recebimento 2.0: "chave de envio" sorteada pela página; mesma conta retoma, outra conta é recusada); classe CI, confiança Confirmado |
+| Condições | todo envio de pedido pelo portal |
+| Entradas | `chave_envio` da página, conta da sessão, conteúdo do pedido |
+| Validações | a chave tem 8 a 64 caracteres; se já existe pedido com a chave, ele é da mesma conta |
+| Resultado | primeira chegada: pedido criado e protocolo emitido; repetição da mesma conta: devolve o mesmo pedido e protocolo, sem gravar nada; outra conta: recusa |
+| Efeitos colaterais | na primeira chegada, evento de auditoria, linha do tempo RECEBIDA, tarefa de recibo |
+| Estados | estado inicial do tipo (ou AGUARDANDO_IDENTIFICACAO na colação sem cadastro confirmado) |
+| Exceções | pedido migrado recebe chave derivada da linha de origem (nunca colide com chave da página) |
+| Mensagens | recusa para outra conta: RECUSADO `CHAVE_EM_USO`, com evento de auditoria e sem devolver pedido nem protocolo (P2, rodada 048; o legado recusa sem código próprio); a mesma conta com outro conteúdo: RECUSADO `CHAVE_ENVIO_DIVERGENTE` (I-1) |
+| Entidades | `sol_solicitacoes`, `sol_sequencias_protocolo`, `aud_eventos`, `sol_eventos`, `int_tarefas` |
+| Operações | `COL.PEDIDO.ENVIAR`, `EXC.PEDIDO.ENVIAR`, `TRP.PEDIDO.ENVIAR`, `TRT.PEDIDO.ENVIAR`, `HAB.PEDIDO.ENVIAR` |
+| Testes | C3b (reenvio recusado sem consumir número); P2: repetição da mesma conta devolve o mesmo protocolo; outra conta é recusada (`SOL-R03 rodada 048`, em sequência e em corrida) |
+| Estado | vigente no legado (colação 2.0, não implantada); proposta para todos os tipos |
+| Histórico | 12/11/2026: registrada (rodada 1) |
+
+### COL-R02 — correção só com prazo aberto e conferência não iniciada
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | o aluno corrige o próprio pedido enquanto a equipe ainda não começou a conferir; depois disso, a correção não pode mudar o que a equipe já conferiu |
+| Domínio | `col`; a marca de conferência iniciada é gravada por `dip` (DIP-R02) |
+| Fonte | F10 (decisão D3 do plano v2 da colação) e F11 (encaminhador 4.1.0); classe DR, confiança Confirmado |
+| Condições | pedido ativo da conta na colação, com janela aberta |
+| Entradas | pedido, com a marca `conferencia_iniciada_em`; janela do serviço |
+| Validações | instante do servidor dentro da janela; `col_pedidos.conferencia_iniciada_em` vazia, porque a primeira linha da etapa DADOS_PESSOAIS do processo de diploma a preenche no mesmo batch (DIP-R02; [ARQUITETURA.md](ARQUITETURA.md), seção 4, R5); a correção muda pelo menos um campo (COL-R03) |
+| Resultado | nova versão em `col_versoes`; o pedido continua com o mesmo protocolo |
+| Efeitos colaterais | linha do tempo CORRIGIDA; documentos não trocados ficam como REUTILIZADO (DOC-R02); publica o fato `col.VERSAO_RECEBIDA`, e o novo encaminhamento (COL-R09) é a reação de `dip` (DP-19) ou a operação do administrador |
+| Estados | não muda o estado; se a conferência começou entre a correção e o encaminhamento, a correção fica retida (COL-R14) |
+| Exceções | nenhuma |
+| Mensagens | `PRAZO_ENCERRADO`, `CONFERENCIA_INICIADA`, `SEM_ALTERACAO` (propostas; o legado mostra mensagens de texto) |
+| Entidades | `col_pedidos` (marca), `col_versoes`, `col_versao_habilitacoes`, `col_documentos`, `sol_eventos` |
+| Operações | `COL.PEDIDO.CORRIGIR`; a marca vem de `DIP.ETAPA.SALVAR` |
+| Testes | C11c (a guarda lê só `col_pedidos`); P2 |
+| Estado | vigente no legado (colação 2.0 e encaminhador 4.1.0, no main desde 11/11/2026, não implantados) |
+| Histórico | 12/11/2026: registrada; na revisão da mesma rodada, a conferência passou a ser lida da marca em `col_pedidos`, gravada por `dip`, em vez de `col` ler a tabela de etapas de `dip` (o ciclo `col → dip → col` contrariava as regras R2 e R5) |
+
+### COL-R11 — um processo de diploma por pessoa e colação
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | evitar dois registros da mesma pessoa na mesma colação, que no legado levou a pasta e dados errados (revisão 4.0.1) |
+| Domínio | `dip` |
+| Fonte | F11 (REVISAO_4.0.1: `adicionarAluno` recusa duplicata); classe DR, confiança Confirmado |
+| Condições | criação de processo (manual ou por encaminhamento) |
+| Entradas | pessoa, colação |
+| Validações | não existe processo não cancelado da pessoa na colação |
+| Resultado | processo criado; ou recusa |
+| Efeitos colaterais | nenhum na recusa, além do evento de auditoria |
+| Estados | processo cancelado não conta |
+| Exceções | nenhuma |
+| Mensagens | `DUPLICIDADE_DIPLOMAS` (código do legado) |
+| Entidades | `dip_processos` (índice único parcial `dip_processos_pessoa_colacao`) |
+| Operações | `DIP.PROCESSO.ADICIONAR`, `DIP.ENCAMINHAMENTO.EXECUTAR` |
+| Testes | DDL; P2 |
+| Estado | vigente no legado (4.0.1, no main, não implantada) |
+| Histórico | 12/11/2026: registrada |
+
+### EXC-R05 — pedido de exclusão pendente enquanto alguma disciplina falta
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | a equipe vê o pedido como pendente até tratar todas as disciplinas pedidas |
+| Domínio | `exc` |
+| Fonte | F06 (critério do formulário, igual ao do Painel dos servidores: pendente se alguma linha do pedido não tem "conclu" na coluna T); classe CI, confiança Confirmado |
+| Condições | pedidos de exclusão |
+| Entradas | situação de cada item |
+| Validações | ao concluir um item, conferir se ainda há item não concluído |
+| Resultado | o último item concluído passa o pedido a CONCLUIDO no mesmo batch |
+| Efeitos colaterais | linha do tempo; evento de auditoria por item |
+| Estados | PENDENTE → CONCLUIDO; sem volta (EXC-R08) |
+| Exceções | pedidos antigos sem Pedido ID: uma linha por pedido (regra de migração) |
+| Mensagens | `ITEM_JA_CONCLUIDO` (proposta) |
+| Entidades | `exc_itens`, `sol_solicitacoes`, `sol_eventos` |
+| Operações | `EXC.ITEM.CONCLUIR` |
+| Testes | P2 |
+| Estado | vigente no legado |
+| Histórico | 12/11/2026: registrada |
+
+### GH-R02 — conflito de horário com obrigatória
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | o aluno conseguir cursar as obrigatórias do seu semestre ideal: uma eletiva ou livre não pode cair no mesmo horário |
+| Domínio | `gh` |
+| Fonte | F14 (`Validacoes.gs` da planilha das secretarias, versão 1.1); classe CI, confiança Confirmado |
+| Condições | gravação de dia ou horário numa linha Eletiva ou Livre da grade atual |
+| Entradas | tipo, semestre ideal, dia, início e fim da linha e das obrigatórias do mesmo semestre ideal |
+| Validações | sobreposição de intervalo no mesmo dia; encostar (fim de uma = início da outra) não é conflito |
+| Resultado | no legado, nota na célula e apaga dia e início; na plataforma, a gravação é recusada com a disciplina obrigatória em conflito |
+| Efeitos colaterais | evento de auditoria RECUSADO |
+| Estados | não se aplica |
+| Exceções | obrigatórias entre si e optativas entre si não são conferidas (GH-R03) |
+| Mensagens | `CONFLITO_COM_OBRIGATORIA` (proposta) |
+| Entidades | `gh_linhas` |
+| Operações | `GH.LINHA.SALVAR` |
+| Testes | P2 |
+| Estado | vigente no legado (validação na planilha; a colagem no Google estava pendente em 20/10/2026) |
+| Histórico | 12/11/2026: registrada |
+
+### AUD-R01 — sem auditoria, sem alteração
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | toda alteração ter registro de quem, quando, o quê e com que resultado |
+| Domínio | `aud` |
+| Fonte | F04 (decisão 1 de 20/10/2026: alteração recusada se a auditoria não abre); classe DR, confiança Confirmado |
+| Condições | toda operação de natureza ALTERACAO |
+| Entradas | a operação inteira |
+| Validações | o evento de auditoria é instrução do mesmo batch da alteração |
+| Resultado | ou alteração e auditoria, ou nenhuma das duas |
+| Efeitos colaterais | o selo é calculado depois, por rotina (AUD-R03) |
+| Estados | não se aplica |
+| Exceções | nenhuma; manutenção direta também gera evento (canal MANUTENCAO) |
+| Mensagens | falha do batch: `FALHA` (o Worker responde erro e nada foi gravado) |
+| Entidades | `aud_eventos`, `aud_alteracoes`, `sis_execucoes_em_curso` |
+| Operações | todas as de alteração |
+| Testes | C1a a C1d; portão G-D1-01 no D1 |
+| Estado | vigente no legado de forma não atômica; proposta atômica |
+| Histórico | 12/11/2026: registrada |
+
+### ACE-R09 — autorização válida dentro da escrita
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | quem perdeu o acesso não altera mais nada, mesmo com a tela ainda aberta e mesmo que a conferência feita antes da revogação tenha passado |
+| Domínio | `ace`, aplicada pela unidade de trabalho (`sis`) |
+| Fonte | PLAT: achado B-01 da auditoria independente da P0, mandato 01 da P0 e mandato 02 da P0, depois da reauditoria (15/11/2026); decidida pelo responsável na D-039 (16/11/2026, DN-1: atribuição e sessão válidas no instante de decisão do banco, dentro da unidade de trabalho); classe DR, confiança Confirmado |
+| Condições | toda operação de alteração das classes que escrevem (PERFIL, CONTA_INSTITUCIONAL, SISTEMA) |
+| Entradas | sessão e conta conferidas pelo Worker; atribuição achada pela checagem prévia; o instante da decisão, lido do relógio do banco pela primeira instrução do batch (a hora do Worker só serve à checagem prévia); o recurso da operação |
+| Validações | conta não bloqueada; atribuição da pessoa (ou unidade) dona da conta, não revogada e vigente no instante da decisão (início inclusivo, fim exclusivo); perfil ativo com a operação; operação ativa; escopo do módulo; sessão aberta e não expirada no instante da decisão (expiração exclusiva); na conta institucional, a titularidade; no adaptador, cliente e reserva ([AUTENTICACAO_E_PERMISSOES.md](AUTENTICACAO_E_PERMISSOES.md), seção 3.1) |
+| Resultado | a guarda da unidade de trabalho só admite a marca com todas as condições verdadeiras no estado da transação que grava e no instante da decisão; sem a marca admitida, nada do batch é gravado; a classificação e a recusa usam o mesmo instante |
+| Efeitos colaterais | na recusa, um evento `ACE.ACESSO.NEGAR` com o motivo, a operação e a chave pedidas e o instante da decisão, num segundo batch; nenhuma alteração, linha do tempo, evento de sucesso, tarefa ou mensagem |
+| Estados | não muda estado de negócio |
+| Exceções | operação PUBLICO não escreve; a manutenção direta no banco, fora da API, segue o procedimento próprio, com o canal MANUTENCAO ([GOVERNANCA.md](GOVERNANCA.md), seção 6) |
+| Mensagens | NEGADO, com CONTA_BLOQUEADA, OPERACAO_DIVERGENTE_DO_CATALOGO (rodada 048), ATRIBUICAO_DE_OUTRA_CONTA, ATRIBUICAO_REVOGADA, ATRIBUICAO_FORA_DA_VIGENCIA, PERFIL_SEM_OPERACAO, FORA_DO_ESCOPO, OPERACAO_INATIVA ou SESSAO_INVALIDA (códigos propostos) |
+| Entidades | `sis_execucoes_em_curso`, `ace_sessoes`, `ace_identidades`, `ace_atribuicoes`, `ace_perfis`, `ace_perfil_operacoes`, `ace_operacoes`, `aud_eventos` |
+| Operações | todas as de alteração |
+| Testes | C12a a C12l, C13a a C13h e C3c, no SQLite local; portão G-D1-01 no D1; pacotes P2 e P3 |
+| Estado | decidida (D-039, DN-1), não implementada |
+| Histórico | 15/11/2026: registrada (mandato 01 da P0); revista no mesmo dia (mandato 02 da P0): vigência e sessão no instante da decisão, pelo relógio do banco; 16/11/2026: decidida pelo responsável (D-039, DN-1), sem mudança de conteúdo (mandato 04 da P0) |
+
+## 5. Registro por domínio
+
+### 5.1 Institucional (`ins`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| INS-R01 | Semestre no formato AAAAS; "AAAA/S" só é aceito na leitura da migração | F02, F10 | CI | Documentado | vigente (formato) | INS.PERIODO.SALVAR | ins_periodos_letivos | DDL |
+| INS-R02 | Janela inclusiva nas duas pontas, com precisão de minuto (agora ≥ abertura e agora ≤ fechamento) | F02 | CI | Confirmado | vigente | INS.SERVICOS.CONSULTAR, *.PEDIDO.ENVIAR | ins_janelas | P2 |
+| INS-R03 | Uma janela por serviço e semestre | PLAT | IP | Proposto | proposta | INS.JANELA.SALVAR | ins_janelas (índice único) | DDL |
+| INS-R04 | Serviço CONTINUO fica aberto enquanto ativo; SAZONAL só aceita pedido dentro de uma janela | F02 | CI | Documentado | vigente | INS.SERVICOS.CONSULTAR, *.PEDIDO.ENVIAR | ins_servicos, ins_janelas | P2 |
+| INS-R05 | Falha ao ler as janelas fecha o serviço (o Painel do aluno do legado abre) | F17 | IP | Proposto | proposta | INS.SERVICOS.CONSULTAR | ins_janelas | P2 |
+| INS-R06 | Um módulo da plataforma atende no máximo um serviço, e o envio de um pedido acha a janela pelo serviço do módulo do tipo, como cada formulário do legado acha a sua linha da PERIODOS pelo texto; sem serviço ativo cadastrado no ambiente, o tipo não recebe pedido | F01, F02, PLAT | IP | Proposto | proposta | INS.SERVICO.SALVAR, *.PEDIDO.ENVIAR | ins_servicos (índice único parcial) | C5d |
+
+### 5.2 Pessoas (`pes`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| PES-R01 | Nº USP só com dígitos, até 15, único entre pessoas e opcional | F03, F10 | CI | Documentado | vigente (formato); unicidade proposta | PES.PESSOA.SALVAR, SOL.IDENTIFICACAO.DECIDIR | pes_pessoas | DDL |
+| PES-R02 | E-mail em minúsculas; um endereço pertence a uma pessoa só; um principal por pessoa | F03 | IP | Proposto | proposta (DP-23) | PES.EMAIL.SALVAR | pes_emails | DDL |
+| PES-R03 | "Mesma pessoa" = Nº USP e nome (alunos) ou nome e e-mail (docentes): usado para achar duplicidade e para vincular na migração, nunca como chave | F03 | CI | Confirmado | vigente | PES.PESSOA.SALVAR, SOL.IDENTIFICACAO.DECIDIR, MIG.LOTE.EXECUTAR | pes_pessoas, mig_divergencias | P5 |
+| PES-R04 | Cadastro duplicado é incorporado ao que fica, nunca apagado | PLAT (princípio P9) | IP | Proposto | proposta | PES.PESSOA.INCORPORAR | pes_pessoas | P2 |
+| PES-R05 | Nome não vazio, até 500 caracteres | F03 | CI | Confirmado | vigente | PES.PESSOA.SALVAR | pes_pessoas | DDL |
+| PES-R06 | Ingresso como ano e semestre (AAAA/1 ou AAAA/2) | F03 | CI | Confirmado | vigente | PES.VINCULO.SALVAR | pes_vinculos_aluno | DDL |
+| PES-R07 | Gênero gramatical M ou F, usado na concordância dos documentos | F03, F11 | CI | Confirmado | vigente; forma neutra é DP-04 | PES.PESSOA.SALVAR, DIP.DOCUMENTO.GERAR | pes_generos_gramaticais, pes_pessoas | DDL |
+| PES-R08 | Só o módulo de Pessoas grava o cadastro; a decisão de identificação chama o serviço dele | F10 (PCG-DEC-008), F03 | DR | Confirmado | vigente | PES.*, SOL.IDENTIFICACAO.DECIDIR | pes_* | P2 (teste de arquitetura) |
+
+### 5.3 Acesso (`ace`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| ACE-R01 | A identidade vem só da sessão autenticada no servidor; a página nunca diz quem é | F03, PLAT (D-013) | DR | Confirmado | vigente; D-013 | ACE.SESSAO.INICIAR | ace_identidades, ace_sessoes | P3 |
+| ACE-R02 | Entram só contas Workspace de domínio permitido (`hd`) ou, pela D-048, contas `@gmail.com` admitidas pela equipe em `ace_admissoes`; as demais são recusadas | F06, F03, PLAT (D-013, D-048) | CI | Confirmado | vigente; ampliada pela D-048 (mandato 12, implementação a reauditar) | ACE.SESSAO.INICIAR, ACE.ADMISSAO.CONCEDER, ACE.ADMISSAO.REVOGAR | ace_identidades, ace_admissoes | P3, M12 |
+| ACE-R03 | Acesso da equipe por lista explícita (LEITOR, ADMINISTRADOR); coringa, grupo, valor que não é e-mail ou perfil inválido não dão acesso; falha fechada | F03, F11 | CI | Confirmado | vigente | ACE.ATRIBUICAO.CONCEDER e toda operação de PERFIL | ace_atribuicoes, ace_perfis | P3 |
+| ACE-R04 | No legado, e-mail repetido na lista fica com o menor perfil; na plataforma, um perfil vigente por pessoa e módulo | F03 | CI | Confirmado | substituída por unicidade (proposta) | ACE.ATRIBUICAO.CONCEDER | ace_atribuicoes | C5b, C5c |
+| ACE-R05 | Autorização conferida no servidor em toda operação; esconder menu não é segurança | PLAT (mandato, seção 10; D-013), F17 | DR | Confirmado | decidida | todas | ace_perfil_operacoes | P3 |
+| ACE-R06 | Revogar perfil encerra as sessões da pessoa no mesmo batch | PLAT | IP | Proposto | proposta | ACE.ATRIBUICAO.REVOGAR | ace_atribuicoes, ace_sessoes | P3 |
+| ACE-R07 | Conta Google vinculada sozinha à pessoa só quando o e-mail verificado pertence a exatamente uma pessoa; senão, vinculação manual. Mandato 12 (recomendação do autor): só na rota Workspace, e a conta vinculada sozinha não usa operações de perfil até a equipe confirmar o vínculo; a conta Gmail nasce com o vínculo da admissão (MANUAL) e nunca vincula pelo e-mail | PLAT | IP | Proposto | proposta | ACE.SESSAO.INICIAR, ACE.IDENTIDADE.VINCULAR | ace_identidades, pes_emails, ace_admissoes | P3, M12 |
+| ACE-R08 | Sem senha própria | PLAT (mandato, seção 10; D-013) | DR | Confirmado | decidida | — | nenhuma coluna de senha | revisão |
+| ACE-R09 | A escrita só é admitida se a autorização (sessão, conta, atribuição, perfil, operação e escopo) vale no estado da transação que grava e no instante da decisão, lido do relógio do banco; a checagem prévia do Worker não basta | PLAT (achado B-01 da auditoria independente da P0 e reauditoria; D-039, DN-1) | DR | Confirmado | decidida (D-039, DN-1, 16/11/2026), não implementada | todas as de alteração | sis_execucoes_em_curso, ace_sessoes, ace_identidades, ace_atribuicoes | C12, C13, C3c |
+
+### 5.4 Auditoria (`aud`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| AUD-R01 | Sem auditoria, sem alteração (ficha na seção 4) | F04 | DR | Confirmado | vigente, não atômica no legado | todas de alteração | aud_eventos | C1 |
+| AUD-R02 | A auditoria só aceita inclusão | F04 | CI | Confirmado | vigente | — | aud_eventos, aud_alteracoes, aud_selos | C4a, C4b |
+| AUD-R03 | Selo SHA-256 encadeado (sequência e hash), conferível de ponta a ponta | F04 | CI | Confirmado | vigente; adotado na plataforma pela DP-09 (D-045), formato `aud-selo/1` e âncora diária fora do D1 | AUD.SELO.GERAR, AUD.SELO.CONFERIR, AUD.ANCORA.CRIAR | aud_selos, aud_ancoras | P3 (`p3_auditoria`, `p3_adaptador`) |
+| AUD-R04 | Nome, Nº USP e e-mail do aluno, como campos estruturados de identificação, não são copiados para `aud_alteracoes`: fica só a marca de que o campo mudou (`valor_omitido = 1`); valor N3 nunca é copiado. A equivalência ao legado vale só para esses campos; termos de busca e navegação (DP-10) e texto livre (DP-21) são diferenças deliberadas, decididas na D-045 (nota abaixo da tabela) | F04, F09 | CI | Parcial | vigente; DP-21 (D-045): antes e depois só de campo estruturado habilitado, N2 pessoal omitido até a DP-11 | todas de alteração | aud_alteracoes (valor_omitido) | P2; P3 (`DP-21` em `p3_auditoria`) |
+| AUD-R05 | Texto de observação gravado antes e depois (decisão de 22/10/2026, Habilitações) | F09 | DR | Confirmado | substituída na plataforma pela DP-21 (D-045): o texto livre, inclusive nas observações de Habilitações, fica só com a marca da alteração (`valor_omitido = 1`); vale no legado até a virada | HAB.NOTA.ACRESCENTAR | aud_alteracoes | P3 (`DP-21`) |
+| AUD-R06 | Navegação e termos de busca registrados ("tudo é registrado" no legado) | F04 | DH | Documentado | DP-10 (D-045): navegação por 30 dias com módulo, código e sessão; a busca registra ocorrência e quantidade, nunca o termo; a abertura da ficha fica na trilha administrativa | AUD.NAVEGACAO.REGISTRAR, AUD.NAVEGACAO.EXPURGAR | aud_navegacao | P3 (`DP-10` em `p3_auditoria`) |
+| AUD-R07 | Nada é apagado automaticamente; prazo de guarda a validar | F04, F05 | DR | Confirmado | vigente; prazo é DP-11 | AUD.EXPURGO.EXECUTAR (desligada) | aud_alteracoes | C4c, C4d |
+| AUD-R08 | Código de evento nunca é reaproveitado; operação descontinuada fica inativa | F04 | CI | Confirmado | vigente | — | ace_operacoes | revisão |
+| AUD-R09 | Evento de navegação tem a identidade tirada da sessão, nunca da página | F04 | CI | Confirmado | vigente | AUD.NAVEGACAO.REGISTRAR | aud_navegacao | P3 |
+| AUD-R10 | Só conta institucional com perfil abre a auditoria (decisão 5 do legado) | F04 | DR | Confirmado | vigente | AUD.EVENTOS.CONSULTAR | ace_perfis | P3 |
+
+**Escopo de `AUD-R04` (16/11/2026, mandato 04 da P0, correção CL-4).** A confiança passou de Confirmado para Parcial, como pedem o achado N-01 e a condição C3 do [parecer da P0](https://github.com/caiolunardi/GRADIP_Plataforma/blob/45263ac171efa0c523a98908f713f8d2ca216365/docs/auditorias/banco-claude-p0-20261115/PARECER_P0.md) e a [seção 5 do `FIDELIDADE_LEGADO.md`](https://github.com/caiolunardi/GRADIP_Plataforma/blob/eef7ec788dac1b65f7ac1fd5e68c4308ab74f906/docs/banco-comparativo/FIDELIDADE_LEGADO.md#5-força-da-evidência-e-escopo-exc-r07-e-aud-r04) do confronto das propostas (PR #18 @ `eef7ec7`). A fonte é `docs/sistemas/abertura-habilitacoes/AUDITORIA.md` @ `a08959c` (F09). Na L28, o pedido é identificado pelo Registro ID, e nome, Nº USP e e-mail do aluno não são copiados para a auditoria, com duas exceções confirmadas pelo responsável. Nas L55–64 estão as quatro escolhas confirmadas em 22/10/2026:
+
+| Escolha do legado | Na proposta | Decisão e teste |
+|---|---|---|
+| 1. Os termos de busca (histórico, filtro de pendentes, ajuda) são gravados e podem ser um nome ou um Nº USP | diferença deliberada: a recomendação é registrar que houve busca e quantos resultados vieram, sem o termo | DP-10 (D-045): ocorrência e contagem, sem o termo; teste `DP-10` do P3 |
+| 2. O texto das observações vai inteiro, antes e depois, para `ALTERACOES` | diferença deliberada no texto livre: o texto da observação vale nas Habilitações (`AUD-R05`); a extensão aos outros módulos e o tratamento de identificação escrita dentro do texto são da DP-21 | DP-21 (D-045): só a marca da alteração no texto livre, também nas Habilitações; teste `DP-21` do P3 |
+| 3. Abrir as listas gera um evento por carregamento | diferença deliberada: navegação curta, em `aud_navegacao`, sem selo (`AUD-R06`) | DP-10 (D-045): 30 dias, expurgo próprio; teste `DP-10 retenção` do P3 |
+| 4. O e-mail do aluno avisado não é gravado | equivalente: o e-mail não vai para a auditoria, e o registro leva a ele | coberta por `AUD-R04`; teste do P2 |
+
+O evento (`aud_eventos`) também não guarda nome, Nº USP nem e-mail do aluno, mas isso é desenho da proposta ([ADR-B005](adr/ADR-B005-auditoria-so-acrescimo-e-selo.md)), não equivalência ao legado, e os termos de busca dependem da DP-10. As duas decisões saíram na D-045 (17/11/2026), com o aval institucional previsto na DN-5 da D-039: as escolhas 1 a 3 são diferença deliberada decidida.
+
+### 5.5 Integrações (`int`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| INT-R01 | Toda tarefa no Google nasce no mesmo batch do fato, é idempotente e nunca é presumida feita junto com a transação | PLAT | IP | Proposto | proposta | INT.TAREFA.RESERVAR, INT.TAREFA.CONCLUIR | int_tarefas, int_tipos_tarefa | P4 |
+| INT-R02 | Recibo ao aluno sai como "não responder", e nenhum e-mail automático vai à caixa do Serviço | F06, F07, F08, F09, F10 | DR | Confirmado | vigente (recibos dos formulários) | *.PEDIDO.ENVIAR, SOL.RECIBO.REENVIAR | int_mensagens (responder_para vazio) | P4 |
+| INT-R03 | Falha no envio do recibo não cancela o pedido nem o protocolo; vira evento | F06, F07, F08, F09, F10 | CI | Confirmado | vigente | *.PEDIDO.ENVIAR | sol_eventos, int_mensagens | P4 |
+| INT-R04 | Reenvio de recibo no máximo a cada 2 minutos, ao e-mail da sessão | F10 | CI | Confirmado | vigente | SOL.RECIBO.REENVIAR | sol_notificacoes, int_mensagens | P2 |
+| INT-R05 | Envio com reserva; reserva parada há mais de 10 minutos pede confirmação; na plataforma, ENVIO_INCERTO e só a equipe decide reenviar | F08, F09 | CI | Confirmado | vigente | INT.TAREFA.REPROCESSAR | int_mensagens | P4 |
+| INT-R06 | A plataforma nunca manda arquivo à lixeira nem renomeia arquivo existente; move preservando o ID | F10, F11 | DR | Confirmado | vigente (colação 2.0) | DOC.*, DIP.DOCUMENTO.* | doc_documentos | P4 |
+| INT-R07 | O aviso que a equipe manda ao aluno aceita resposta, no endereço institucional do Serviço | F08, F09, F11 | CI | Confirmado | vigente (gerenciadores do trancamento total e das habilitações, Gerenciador de Diplomas) | *.ALUNO.AVISAR | int_mensagens (responder_para) | P4 |
+
+### 5.6 Documentos (`doc`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| DOC-R01 | Arquivo aceito pelo conteúdo (PDF, JPEG, PNG), até 10 MB, até 5 por envio, com SHA-256 | F10 | CI | Confirmado | vigente | DOC.ARQUIVO.RECEBER | doc_formatos, doc_tipo_formatos, doc_documentos | P2 |
+| DOC-R02 | Documento não trocado numa correção é mantido (REUTILIZADO, aponta o mesmo documento) | F10 | CI | Confirmado | vigente | COL.PEDIDO.CORRIGIR | col_documentos | P2 |
+| DOC-R03 | Reutilizar documento de outra colação só com escolha do aluno, sem apagar evidência anterior | F10 (PCG-DEC-002, PCG-DEC-003) | DR | Documentado | decidida, não implementada | — | col_documentos | — |
+| DOC-R04 | Excluir ou cancelar registro não apaga pasta nem arquivo | F11 (4.0.1) | DR | Confirmado | vigente | DIP.PROCESSO.CANCELAR, DIP.DOCUMENTO.DESVINCULAR | doc_pastas, doc_documentos | P2 |
+
+### 5.7 Solicitações (`sol`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| SOL-R01 | Protocolado não é cadastro aprovado nem colação deferida; o aluno nunca lê "deferido" no formulário | F10 (PCG-DEC-007, 06/11/2026) | DR | Confirmado | vigente | COL.*, SOL.PROPRIAS.CONSULTAR | sol_estados (rotulo_publico) | P2 |
+| SOL-R02 | Falta de cadastro não impede protocolar no prazo (colação); nos demais tipos, DP-06 | F10 (PCG-DEC-007) | DR | Confirmado | vigente (colação); pendente (demais) | COL.PEDIDO.ENVIAR | sol_tipos, sol_solicitacoes | P2 |
+| SOL-R03 | Mesma chave de envio devolve o mesmo pedido (ficha na seção 4) | F10 | CI | Confirmado | vigente | *.PEDIDO.ENVIAR | sol_solicitacoes | C3b |
+| SOL-R04 | Prazo conferido uma vez, com o instante do servidor no recebimento, nunca reescrito | F10 | CI | Confirmado | vigente | *.PEDIDO.ENVIAR | sol_solicitacoes (recebido_em, janela_id) | P2 |
+| SOL-R05 | O protocolo só aparece ao aluno depois de gravado e relido | F10 | CI | Confirmado | vigente | COL.PEDIDO.ENVIAR | sol_solicitacoes | P2 |
+| SOL-R06 | O motivo da identificação pendente nunca vai à página nem ao recibo; a tela é a mesma para conflito e para falta de cadastro | F10 | DR | Confirmado | vigente | COL.FORMULARIO.ABRIR, SOL.PROPRIAS.CONSULTAR | sol_motivos_identificacao | P2 |
+| SOL-R07 | Pendência da equipe = estado com `requer_acao_equipe = 1`, critério único para todos os tipos | PLAT | IP | Proposto | proposta (DP-14) | SOL.PENDENCIAS.CONSULTAR | sol_estados, sol_vw_pendencias | C7b |
+| SOL-R08 | Identificação rejeitada mostra o motivo ao aluno e permite novo pedido (decisão de 11/11/2026) | F10, F03 | DR | Confirmado | vigente | SOL.IDENTIFICACAO.DECIDIR | sol_decisoes_identificacao | P2 |
+| SOL-R09 | Texto livre até 4.000 caracteres (2.000 nas observações da habilitação, como no legado); acima é recusado, nunca cortado | F06, F07, F08, F09 | CI | Confirmado | vigente | *.PEDIDO.ENVIAR | sol_textos_restritos | P2 |
+| SOL-R10 | Neutralizar fórmula (= + - @ no início) só ao escrever em planilha; o banco guarda o texto como veio | F06, F10 | IP | Proposto | proposta | tarefas de planilha | int_tarefas | P4 |
+
+### 5.8 Exclusão de disciplinas (`exc`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| EXC-R01 | Um pedido tem várias disciplinas (no legado, uma linha por disciplina com o mesmo Pedido ID) | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_pedidos, exc_itens | P2 |
+| EXC-R02 | De 1 a 6 disciplinas por pedido | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens | P2 |
+| EXC-R03 | Disciplina repetida no mesmo pedido é recusada | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens (índice único) | DDL |
+| EXC-R04 | Nome vem do cadastro; código antigo vira o atual; código fora do cadastro aceita o nome digitado | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens, ec_codigos_anteriores | P2 |
+| EXC-R05 | Pendente enquanto alguma disciplina não foi concluída (ficha na seção 4) | F06 | CI | Confirmado | vigente | EXC.ITEM.CONCLUIR | exc_itens, sol_solicitacoes | P2 |
+| EXC-R06 | Aviso, sem bloqueio, se a disciplina já está em pedido pendente | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens | P2 |
+| EXC-R07 | Sem limite de pedidos por aluno: o formulário mostra o histórico de vários pedidos do mesmo aluno e aceita novo envio, e nenhum trecho examinado impõe limite (evidência por ausência; nota abaixo da tabela) | F06 | CI | Indiciária | vigente no legado; confirmar com o Serviço de Graduação no P4 de Exclusão | EXC.PEDIDO.ENVIAR | — | P4 (Exclusão) |
+| EXC-R08 | Pedido processado não volta; atendimento em ordem de chegada | F06 | CI | Documentado | vigente | EXC.ITEM.CONCLUIR, EXC.PEDIDOS.LISTAR | sol_estados | P2 |
+| EXC-R09 | Turma é texto de até 20 caracteres | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens | DDL |
+| EXC-R10 | Ano de ingresso de 1950 até o ano atual | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_pedidos | P2 |
+| EXC-R11 | O aviso "Atenção" mostra a hora de encerramento com a data de fim da retificação (confirmado com o Serviço de Graduação na versão 1.0) | F06 | DR | Confirmado | vigente | EXC.PEDIDO.ENVIAR (página) | ins_periodos_letivos | P4 |
+
+**Confiança de `EXC-R07` (16/11/2026, mandato 04 da P0, correção CL-4).** A confiança passou de Confirmado para Indiciária, como pedem o achado N-01 e a condição C3 do [parecer da P0](https://github.com/caiolunardi/GRADIP_Plataforma/blob/45263ac171efa0c523a98908f713f8d2ca216365/docs/auditorias/banco-claude-p0-20261115/PARECER_P0.md) e a [seção 5 do `FIDELIDADE_LEGADO.md`](https://github.com/caiolunardi/GRADIP_Plataforma/blob/eef7ec788dac1b65f7ac1fd5e68c4308ab74f906/docs/banco-comparativo/FIDELIDADE_LEGADO.md#5-força-da-evidência-e-escopo-exc-r07-e-aud-r04) do confronto das propostas (PR #18 @ `eef7ec7`). O recorte examinado é `sistemas/exclusao-disciplinas/formulario/src/Codigo.gs` @ `a08959c` (F06): L567 (um pedido fica pendente enquanto alguma disciplina não foi concluída), L613–624 (agrupamento das linhas em pedidos), L632 (`buscarHistorico_`) e L698 (o histórico volta à página). O arquivo limita as disciplinas de cada pedido (L96 e L799, `EXC-R02`), mas nenhum trecho examinado proíbe um novo pedido nem conta os anteriores. É evidência por ausência de condição, não prova de que nenhuma outra camada limite os pedidos (uma orientação dada à equipe fora do código, por exemplo). No P4 de Exclusão, a confirmação com o Serviço de Graduação fica registrada no levantamento do módulo, e o teste com o ID da regra confere que a plataforma aceita mais de um pedido do mesmo aluno. Se o Serviço informar um limite, a regra muda no registro, com histórico, antes do código ([PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md), seção 12).
+
+### 5.9 Trancamento parcial (`trp`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| TRP-R01 | Até 6 disciplinas, em ordem de preferência | F07 | CI | Confirmado | vigente | TRP.PEDIDO.ENVIAR | trp_itens | P2 |
+| TRP-R02 | Créditos-aula matriculados de 1 a 99 | F07 | CI | Confirmado | vigente | TRP.PEDIDO.ENVIAR | trp_pedidos | DDL |
+| TRP-R03 | Mais de um pedido por aluno até o fim do prazo | F07 | CI | Documentado | vigente | TRP.PEDIDO.ENVIAR | — | P2 |
+| TRP-R04 | Justificativa opcional, até 4.000 caracteres, tratada como sensível | F07 | CI | Confirmado | vigente | TRP.PEDIDO.ENVIAR | sol_textos_restritos | P2 |
+| TRP-R05 | Declaração de ciência obrigatória; o texto muda a cada semestre e a versão aceita é guardada | F07 | CI | Confirmado | vigente | TRP.PEDIDO.ENVIAR | sol_solicitacoes (declaracao_versao) | P2 |
+| TRP-R06 | Os estados além de "pendente" não são conhecidos (gerenciador fora do repositório) | F07 | DH | Desconhecido | pendente (L-01) | — | sol_estados | — |
+| TRP-R07 | Recibo ao aluno; nada é enviado à caixa do Serviço | F07 | DR | Confirmado | vigente (1.1) | TRP.PEDIDO.ENVIAR | int_mensagens | P4 |
+
+### 5.10 Trancamento total (`trt`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| TRT-R01 | Havendo pedido pendente da mesma conta, o novo pedido exige confirmação explícita, conferida na mesma transação | F08 | CI | Confirmado | vigente | TRT.PEDIDO.ENVIAR | trt_pedidos | P2 |
+| TRT-R02 | O pedido pode ser concluído e reaberto; reabrir apaga a data de conclusão atual e o histórico guarda a anterior | F08 (gerenciador 1.1, não implantado) | CI | Documentado | no main, não implantada | TRT.PEDIDO.CONCLUIR, TRT.PEDIDO.REABRIR | sol_solicitacoes, sol_eventos | C1 |
+| TRT-R03 | Concluir exige a versão lida | F08 | CI | Confirmado | vigente | TRT.PEDIDO.CONCLUIR | sol_solicitacoes | C1b |
+| TRT-R04 | Ano de ingresso de 2000 até o ano atual | F08 | CI | Confirmado | vigente | TRT.PEDIDO.ENVIAR | trt_pedidos | P2 |
+| TRT-R05 | Resposta SIM à pergunta de ciência e confirmação é obrigatória | F08 | CI | Confirmado | vigente | TRT.PEDIDO.ENVIAR | trt_pedidos | DDL |
+| TRT-R06 | As regras mostradas ao aluno reproduzem a Resolução CoG 3761/1990 e alterações | F08 | RA | Documentado (texto normativo não conferido nesta rodada) | vigente | TRT.PEDIDO.ENVIAR (página) | sol_solicitacoes (declaracao_versao) | P4 |
+| TRT-R07 | Aviso por e-mail com reserva; aviso já enviado ou incerto exige confirmação | F08 | CI | Confirmado | vigente | TRT.ALUNO.AVISAR | sol_notificacoes, int_mensagens | P4 |
+| TRT-R08 | E-mail para contato obrigatório, com até 200 caracteres e formato de e-mail | F08 | CI | Confirmado | vigente | TRT.PEDIDO.ENVIAR | trt_pedidos | P2 |
+| TRT-R09 | O recibo vai ao e-mail do login, com cópia para o e-mail de contato quando for outro | F08 | CI | Confirmado | vigente (formulário 1.2 em diante) | TRT.PEDIDO.ENVIAR | int_mensagem_destinatarios | P4 |
+
+### 5.11 Abertura de habilitações (`hab`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| HAB-R01 | No legado, concluído = situação contém "conclu" (sem distinção de maiúsculas) e o resto é pendente; o Painel conta só "pendente" exato (divergência DH-6 do legado). Na plataforma vale só para ler o legado | F09 | CI | Confirmado | vigente | HAB.PEDIDOS.LISTAR, MIG.LOTE.EXECUTAR | sol_estados, mig_equivalencias | P5 |
+| HAB-R02 | Linha sem Nome não é pedido | F09 | CI | Confirmado | vigente | MIG.LOTE.EXECUTAR | mig_lotes | P5 |
+| HAB-R03 | Confirmação de pedido repetido só se já houver pedido pendente do mesmo programa | F09 (formulário 2.0) | CI | Confirmado | vigente | HAB.PEDIDO.ENVIAR | hab_pedido_habilitacoes | P2 |
+| HAB-R04 | Bacharelado aparece antes de Licenciatura; no legado as duas vão na mesma célula, separadas por ", " | F09 | CI | Confirmado | vigente | HAB.OFERTA.SALVAR | hab_habilitacoes_ofertadas | P2 |
+| HAB-R05 | O que acontece com a data de conclusão ao reabrir e ao concluir de novo (DH-3 e DH-4 do legado) | F09 | DH | Documentado | pendente (DP-15) | HAB.PEDIDO.CONCLUIR, HAB.PEDIDO.REABRIR | sol_solicitacoes, sol_eventos | — |
+| HAB-R06 | Aviso por e-mail independe de concluir; já avisado exige confirmação; reserva com menos de 10 minutos bloqueia | F09 | CI | Confirmado | vigente | HAB.ALUNO.AVISAR | sol_notificacoes, int_mensagens | P4 |
+| HAB-R07 | No legado, a coluna J é dividida entre aluno e equipe; a plataforma separa o texto do aluno da nota da equipe, e na migração a célula inteira vai para o texto restrito, sem separar autores | F09 | IP | Proposto | proposta | HAB.NOTA.ACRESCENTAR | sol_textos_restritos, sol_notas | P5 |
+| HAB-R08 | A aba "2021 - 2022" é histórica e só leitura | F09 | DR | Confirmado | vigente | HAB.HISTORICO.BUSCAR, MIG.LOTE.EXECUTAR | sol_solicitacoes (origem MIGRACAO) | P5 |
+| HAB-R09 | Abrir a página não atribui Registro ID; na plataforma o ID nasce no envio | F09 | CI | Confirmado | vigente | HAB.PEDIDO.ENVIAR | sol_solicitacoes | P2 |
+
+### 5.12 Pedido de colação (`col`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| COL-R01 | Protocolo PCG-AAAAS-NNNNN, sequencial por colação, nunca reaproveitado | F10 | CI | Confirmado | no main, não implantada | COL.PEDIDO.ENVIAR | sol_sequencias_protocolo, sol_solicitacoes | C3a |
+| COL-R02 | Correção só com prazo aberto e conferência não iniciada (ficha na seção 4) | F10, F11 | DR | Confirmado | no main, não implantada | COL.PEDIDO.CORRIGIR | col_versoes | P2 |
+| COL-R03 | Correção sem nenhuma mudança é recusada | F10 | CI | Confirmado | no main, não implantada | COL.PEDIDO.CORRIGIR | col_versoes | P2 |
+| COL-R04 | Havendo pedido ativo da conta na colação, o envio é correção; senão, protocolo novo | F10 | CI | Confirmado | no main, não implantada | COL.PEDIDO.ENVIAR | col_pedidos, sol_solicitacoes | P2 |
+| COL-R05 | Pelo menos um curso concluído entre Formação de Psicólogo(a), Bacharelado e Licenciatura; habilitação pendente não pode ser declarada concluída | F10 | CI | Confirmado | vigente | COL.PEDIDO.ENVIAR, COL.PEDIDO.CORRIGIR | col_versao_habilitacoes | DDL, P2 |
+| COL-R06 | Colação por procuração exige nome e RG do procurador | F10 | CI | Confirmado | vigente | COL.PEDIDO.ENVIAR | col_versoes | DDL |
+| COL-R07 | Telefone celular e e-mail alternativo obrigatórios (no legado, conferidos só no navegador) | F10 | CI | Confirmado | vigente; conferência no servidor proposta | COL.PEDIDO.ENVIAR | col_versoes | P2 |
+| COL-R08 | Ano de ingresso de 1950 até o ano seguinte | F10 | CI | Confirmado | vigente | COL.PEDIDO.ENVIAR | col_versoes | P2 |
+| COL-R09 | Elegível para encaminhar: recebido, identificação confirmada (ou decisão aprovada) e a maior versão recebida ainda não encaminhada nem retida | F11 | CI | Confirmado | no main, não implantada | DIP.ENCAMINHAMENTO.EXECUTAR, DIP.ENCAMINHAMENTO.AUTOMATICO | dip_encaminhamentos, col_versoes | P2 |
+| COL-R10 | O nome no processo é o do cadastro central, não o digitado (decisão de 11/11/2026) | F11 | DR | Confirmado | no main, não implantada | DIP.ENCAMINHAMENTO.EXECUTAR | dip_processos | P2 |
+| COL-R11 | Um processo por pessoa e colação (ficha na seção 4) | F11 | DR | Confirmado | no main, não implantada | DIP.PROCESSO.ADICIONAR, DIP.ENCAMINHAMENTO.EXECUTAR | dip_processos | DDL |
+| COL-R12 | O recibo não leva RG nem anexos | F10 | CI | Confirmado | no main, não implantada | COL.PEDIDO.ENVIAR | int_mensagens | P4 |
+| COL-R13 | Identificação rejeitada: aviso com protocolo e motivo; novo pedido permitido (decisão de 11/11/2026) | F10, F03 | DR | Confirmado | no main, não implantada | SOL.IDENTIFICACAO.DECIDIR | sol_decisoes_identificacao, sol_estados (identificacao_rejeitada) | C11b, P2 |
+| COL-R14 | Correção retida quando a equipe já começou a conferir (STATUS_PREENCHIDO) ou o aluno apontou divergência (DIVERGENCIA_APONTADA, 10/11/2026) | F11 | DR | Confirmado | no main, não implantada | DIP.ENCAMINHAMENTO.EXECUTAR, DIP.ENCAMINHAMENTO.AUTOMATICO | dip_encaminhamentos, sol_eventos (CORRECAO_RETIDA) | P2 |
+
+### 5.13 Colação e diplomas (`dip`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| DIP-R01 | A etapa atual é a primeira ainda não OK: Dados Pessoais, Histórico Escolar, Colação e Encerramento, emissão | F11 | CI | Confirmado | vigente (4.0.0) | DIP.ETAPA.SALVAR, DIP.PROCESSOS.LISTAR | dip_etapas, dip_processo_etapas | P2 |
+| DIP-R02 | Qualquer valor em "Status — Dados Pessoais" significa que a equipe começou e bloqueia a correção do aluno; na plataforma, a primeira linha da etapa marca o pedido de colação no mesmo batch | F11, F10 | DR | Confirmado | vigente | DIP.ETAPA.SALVAR, COL.PEDIDO.CORRIGIR | dip_processo_etapas, col_pedidos (conferencia_iniciada_em) | C11c, P2 |
+| DIP-R03 | Pasta por pessoa, compartilhada entre colações; cancelar processo não apaga a pasta | F11 (4.0.1) | DR | Confirmado | no main, não implantada | DIP.PROCESSO.CANCELAR | doc_pastas | DDL, P4 |
+| DIP-R04 | LEITOR vê; ADMINISTRADOR grava, gera, envia e exclui (decisão de 05/11/2026) | F11 | DR | Confirmado | vigente | DIP.* | ace_perfis, ace_perfil_operacoes | P3 |
+| DIP-R05 | Resultado da análise: APTO, NAO_APTO ou CONFERIR; valor ausente nunca vira zero nem cumprido | F11 | CI | Confirmado | vigente | DIP.HISTORICO.ANALISAR | dip_analises_historico | P2 |
+| DIP-R06 | O conjunto de regras é escolhido pelo curso do PDF, pela habilitação e pelo estado ATIVO; nenhum ou mais de um ATIVO = sem decisão automática | F11 | CI | Confirmado | vigente | DIP.HISTORICO.ANALISAR | dip_analises_historico, rc_conjuntos | P2 |
+| DIP-R07 | Uma linha por habilitação e execução, só acrescentada; a confirmação da equipe é manual | F11 | CI | Confirmado | vigente | DIP.HISTORICO.CONFIRMAR | dip_analises_historico | P2 |
+| DIP-R08 | No legado, upload com o mesmo nome manda o arquivo antigo à lixeira sem confirmação; na plataforma, upload nunca substitui: cria registro novo que aponta o anterior | F11 | IP | Proposto | proposta (o legado tem o risco aberto) | DIP.DOCUMENTO.ENVIAR | dip_processo_documentos, doc_documentos | P4 |
+| DIP-R09 | Concordância de gênero nos documentos gerados, inclusive do(a) Secretário(a) Geral | F11 | CI | Confirmado | vigente | DIP.DOCUMENTO.GERAR | dip_signatarios, pes_generos_gramaticais | P4 |
+| DIP-R10 | A análise automática do histórico da Licenciatura não existe no legado | F11 | CI | Confirmado | vigente | DIP.HISTORICO.ANALISAR | rc_conjuntos | — |
+
+### 5.14 Estrutura curricular (`ec`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| EC-R01 | `disciplina_id` = "disc_" + UUID, nunca editado nem reaproveitado; os outros módulos guardam o ID, não o código (decisão de 15/10/2026) | F12 | DR | Confirmado | decidida; formulários do legado ainda gravam texto | EC.* | ec_disciplinas | DDL |
+| EC-R02 | Código único entre as disciplinas não substituídas | F12 | CI | Confirmado | vigente | EC.DISCIPLINA.SALVAR, EC.DISCIPLINA.TROCAR_CODIGO, EC.LISTA_UNIDADE.INCLUIR, EC.IMPORTACAO.APLICAR | ec_disciplinas | DDL |
+| EC-R03 | Troca de código como "mesma disciplina" (mantém o ID, guarda o código antigo) ou "disciplina nova" (a antiga fica Substituída e aponta a nova) | F12 | DR | Confirmado | decidida (15/10/2026) | EC.DISCIPLINA.TROCAR_CODIGO | ec_disciplinas, ec_codigos_anteriores | P2 |
+| EC-R04 | `uso_grade` calculado pelo universo: só EXTERNA fica fora da grade | F12 | CI | Confirmado | vigente | — | ec_disciplinas | C7a |
+| EC-R05 | Carga horária = 15 h por crédito-aula + 30 h por crédito-trabalho | F12 | CI | Documentado | vigente | EC.IMPORTACAO.APLICAR | ec_disciplinas | P2 |
+| EC-R06 | Tipo e semestre ideal "principais", tirados da oferta efetiva, pela precedência Formação de Psicólogo(a), Bacharelado, Licenciatura | F12 | CI | Confirmado | vigente | GH.ENVIO.PREVIA, EC.DISCIPLINAS.CONSULTAR | ins_habilitacoes, ec_ofertas, ec_ajustes_oferta | P4 |
+| EC-R07 | Semestre de oferecimento pelo período ideal da oferta efetiva: ímpar = 1º, par = 2º; nos dois quando a disciplina aparece nos dois; o escolhido na ficha prevalece; a disciplina do IP para outros cursos, que não tem oferta, usa o informado no cadastro | F12 | CI | Confirmado | vigente | EC.DISCIPLINAS.CONSULTAR, GH.ENVIO.PREVIA | ec_ofertas, ec_ajustes_disciplina, ec_disciplinas | DDL, P4 |
+| EC-R08 | Observação interna nunca vai a secretarias nem a alunos | F12 | CI | Confirmado | vigente | EC.CATALOGO.CONSULTAR, GH.GRADE.CONSULTAR | ec_disciplinas | P2 |
+| EC-R09 | Dado do Júpiter nunca é sobrescrito por ajuste; o ajuste fica em camada própria | F12 | CI | Confirmado | vigente | EC.DISCIPLINA.SALVAR, EC.IMPORTACAO.APLICAR | ec_ajustes_disciplina, ec_ajustes_oferta, ec_vw_disciplinas_efetivas | C7c |
+| EC-R10 | Importação em três passos: prévia validada no servidor, confirmação da mesma prévia (assinatura), aplicação | F12 | CI | Confirmado | vigente | EC.IMPORTACAO.PREVIA, EC.IMPORTACAO.APLICAR | ec_importacoes | P2 |
+| EC-R11 | Requisitos do mesmo grupo são alternativos ("ou"); grupos diferentes valem todos ("e") | F12 | CI | Confirmado | vigente | EC.IMPORTACAO.APLICAR | ec_requisitos | P2 |
+| EC-R12 | Código de currículo com 12 dígitos: curso (5), habilitação (4), ano e semestre de cadastro (3) | F12 | CI | Documentado | vigente | EC.IMPORTACAO.APLICAR | ec_curriculos | DDL |
+| EC-R13 | Zero não é vazio: número ausente fica NULL | F12 | CI | Confirmado | vigente | EC.IMPORTACAO.APLICAR | ec_disciplinas | DDL |
+| EC-R14 | Oferta ajustada é uma lista de vínculos (currículo, tipo, período) que substitui a oferta do Júpiter inteira; lista vazia retira a disciplina de todas as habilitações. A lista guardada não é reescrita: o vínculo de currículo substituído segue a cadeia de sucessão, do mesmo curso e da mesma habilitação, até o currículo em uso. Vínculo sem sucessor, de outro curso ou habilitação, em cadeia circular ou em conflito com outro fica a revisar e não conta; disciplina só com vínculos a revisar fica sem oferta efetiva, sem voltar sozinha ao Júpiter; voltar ao Júpiter é ação explícita da ficha | F12 | CI | Confirmado | vigente (1.8.9 e 1.8.10) | EC.DISCIPLINA.SALVAR, EC.DISCIPLINAS.CONSULTAR, GH.ENVIO.PREVIA | ec_ajustes_oferta, ec_ajustes_disciplina, ec_curriculos | P4 |
+| EC-R15 | Valores que só o PDF traz, lidos por OCR (EXT, versões, informações dos currículos), só são gravados depois que quem importa confirma ter conferido a lista inteira, com a página ao lado de cada valor; acima de 7.000 valores a prévia é bloqueada, nunca cortada; número sem coerência aritmética conferida não é gravado | F12 | CI | Confirmado | vigente | EC.IMPORTACAO.PREVIA, EC.IMPORTACAO.APLICAR | ec_importacoes | P4 |
+| EC-R16 | Lista de disciplinas por unidade: só CSV; a prévia mostra só códigos ainda não usados na base (inclusive excluídas e fora da estrutura) e as linhas ignoradas, com o motivo; a inclusão confere a assinatura da prévia e grava num batch as escolhidas, fora da grade | F12 | CI | Confirmado | vigente (1.8.1 a 1.8.3) | EC.LISTA_UNIDADE.PREVIA, EC.LISTA_UNIDADE.INCLUIR | ec_disciplinas | P4 |
+| EC-R17 | Excluir uma disciplina não apaga nada: marca a situação Excluída e a tira da lista e da grade em preparação; restaurar desfaz; leitores não veem as excluídas | F12 | CI | Confirmado | vigente | EC.DISCIPLINA.SALVAR, EC.DISCIPLINAS.MARCAR, EC.DISCIPLINAS.CONSULTAR | ec_disciplinas | P4 |
+
+### 5.15 Regras curriculares (`rc`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| RC-R01 | Só conjuntos ATIVO entram na contagem do aluno e na análise de histórico (decisão de 14/10/2026) | F13 | DR | Confirmado | vigente | RC.CONTAGEM.CONSULTAR, DIP.HISTORICO.ANALISAR | rc_conjuntos | P2 |
+| RC-R02 | Na contagem do aluno, valor em branco conta zero | F13 | DR | Confirmado | vigente | RC.CONTAGEM.CONSULTAR | — | P2 |
+| RC-R03 | Eletivas excedentes compensam livres quando o conjunto diz SIM | F13 | DR | Confirmado | vigente | RC.CONTAGEM.CONSULTAR | rc_conjuntos | P2 |
+| RC-R04 | Booleanos SIM/NAO do legado viram 1/0, com leitura tolerante sem acento | F13 | CI | Confirmado | vigente | MIG.LOTE.EXECUTAR | mig_equivalencias | P5 |
+| RC-R05 | Colunas novas só no fim, nunca reordenadas (precedente de expandir e contrair) | F13 | CI | Confirmado | vigente | — | — | revisão |
+| RC-R06 | Correção de conjunto ATIVO guarda cópia antes e depois (decisão 4 da auditoria do legado) | F13 | DR | Confirmado | vigente | RC.CONJUNTO.SALVAR | rc_revisoes | P2 |
+| RC-R07 | Na contagem de créditos, nada do aluno vai ao servidor | F13 | DR | Confirmado | vigente | RC.CONTAGEM.CONSULTAR | — | P4 |
+| RC-R08 | Ativar exige conjunto em RASCUNHO, válido e com currículo, e inativa no mesmo passo o ATIVO da mesma habilitação e do mesmo currículo; currículos diferentes da mesma habilitação podem ter ATIVO ao mesmo tempo | F13 | CI | Confirmado | vigente | RC.CONJUNTO.ATIVAR, RC.CONJUNTO.VALIDAR | rc_conjuntos | DDL, P4 |
+| RC-R09 | Só conjunto em RASCUNHO é editado; o ATIVO, só por correção com motivo, sem mudar currículo, seleção automática nem critério de seleção; o INATIVO, nunca. Mudar um conjunto que não é rascunho é criar outro por cópia (nova versão ou outro currículo), com identificadores novos e seleção automática desligada, sem tocar no de origem | F13 | CI | Confirmado | vigente | RC.CONJUNTO.SALVAR, RC.CONJUNTO.COPIAR, RC.CONJUNTO.INATIVAR | rc_conjuntos, rc_revisoes | P4 |
+| RC-R10 | No máximo um requisito numérico ativo por critério no mesmo conjunto | F13 | CI | Confirmado | vigente | RC.CONJUNTO.SALVAR | rc_requisitos_numericos | DDL |
+
+### 5.16 Grade horária (`gh`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| GH-R01 | Modalidade Prática leva a Horário Variável, sem início | F14 | CI | Confirmado | vigente | GH.LINHA.SALVAR | gh_linhas | P2 |
+| GH-R02 | Conflito de Eletiva ou Livre com Obrigatória do mesmo semestre ideal (ficha na seção 4) | F14 | CI | Confirmado | vigente | GH.LINHA.SALVAR | gh_linhas | P2 |
+| GH-R03 | No legado, obrigatórias entre si, optativas entre si e colagens de mais de 50 linhas não são conferidas; na plataforma toda gravação é conferida | F14 | CI | Confirmado | vigente | GH.LINHA.SALVAR | gh_linhas | P2 |
+| GH-R04 | 1 crédito-aula = 1 hora: fim = início + créditos-aula | F14 | CI | Confirmado | vigente | GH.LINHA.SALVAR | gh_linhas | P2 |
+| GH-R05 | Início aceito de 08:00 a 12:00 e de 13:30 a 17:30, de meia em meia hora | F14 | CI | Confirmado | vigente | GH.LINHA.SALVAR | gh_linhas | P2 |
+| GH-R06 | Envio da estrutura para a grade com prévia canônica ("grade-horaria-envio/1") e SHA-256 | F12 | CI | Confirmado | vigente | GH.ENVIO.PREVIA, GH.ENVIO.APLICAR | gh_envios | P2 |
+| GH-R07 | Cada secretaria edita só as suas abas | F14 | CI | Confirmado | vigente | GH.LINHA.SALVAR, GH.ESCOPO.SALVAR | gh_escopos_edicao | P3 |
+| GH-R08 | Grade pública sem login e sem IDs de arquivo; abre na grade atual durante o preenchimento; docentes divulgados (o legado pede confirmar com o responsável funcional) | F15 | CI | Confirmado | vigente; mostrar só a versão publicada é a DP-29 | GH.GRADE.CONSULTAR | gh_linhas, gh_linha_docentes | P4 |
+| GH-R09 | O semestre da grade é a chave do semestre, não o nome do arquivo | F14, F15 | IP | Proposto | proposta (L-16) | GH.ENVIO.APLICAR | gh_grades | DDL |
+| GH-R10 | Aba pelo prefixo do código: PSA, PSC, PSE, PST; 470 = Interdepartamentais; demais = Outras Unidades | F12 | CI | Confirmado | vigente | GH.ENVIO.APLICAR | gh_grupos | P2 |
+| GH-R11 | A pré-carga a partir de grade anterior copia modalidade, se será oferecida, docentes, dia, início, vagas, observações e colunas de práticas, mas não a sala (decisão de 15/10/2026) | F12 | DR | Documentado | decidida, não implementada | GH.ENVIO.APLICAR | gh_envios | P2 |
+| GH-R12 | O quadro público mostra só linhas que serão oferecidas, não Práticas, com semestre ideal de 1 a 10, de segunda a sexta e com fim depois do início; quadro de 08:00 a 12:00 e de 13:30 a 18:00; sala vazia aparece como "A definir" | F15 | CI | Confirmado | vigente | GH.GRADE.CONSULTAR | gh_linhas | P4 |
+| GH-R13 | Envio: uma linha por disciplina; tipo e semestre ideal da habilitação de menor código (0, 100, 200); disciplinas para outros cursos sem tipo e sem semestre; nome seguido da observação da grade; ordem Obrigatórias, Eletivas, Livres, sem tipo, depois semestre ideal e código | F12 | CI | Confirmado | vigente | GH.ENVIO.PREVIA, GH.ENVIO.APLICAR | gh_linhas | DDL, P2 |
+| GH-R14 | A auditoria da grade (edições com o valor anterior e o novo, histórico de cada disciplina, aberturas da planilha das secretarias) é só leitura e fica aberta a administradores e leitores da Estrutura (Comissão de Graduação); as aberturas dependem do registro de navegação (DP-10) | F12 | CI | Confirmado | vigente (1.7.0 a 1.11.3) | GH.AUDITORIA.CONSULTAR | aud_eventos, aud_alteracoes, aud_navegacao | P4 |
+
+### 5.17 Migração do legado (`mig`)
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| MIG-R01 | Correção silenciosa de histórico é proibida; toda mudança de dado na migração é divergência com decisão registrada | F16 | DR | Confirmado | vigente (guia do legado) | MIG.DIVERGENCIA.RESOLVER | mig_divergencias | P5 |
+| MIG-R02 | Invariante não é comportamento antigo: o que o legado fazia por limitação da planilha não vira regra | F16 | DR | Confirmado | vigente (guia do legado) | — | — | revisão |
+| MIG-R03 | Todo registro migrado aponta a fonte, o lote e a linha de origem | PLAT | IP | Proposto | proposta | MIG.LOTE.EXECUTAR | mig_origens | P5 |
+| MIG-R04 | Dado ambíguo vira divergência para decisão humana; nunca é adivinhado | F16, PLAT | IP | Proposto | proposta | MIG.LOTE.EXECUTAR | mig_divergencias | P5 |
+| MIG-R05 | Formatos do legado aceitos na leitura (ingresso "AAAA/S" ou "AAAAS"; disciplina "PSA0101 - Nome" ou "PSA0101 Nome") | F16 | CI | Documentado | vigente (guia do legado) | MIG.LOTE.EXECUTAR | mig_equivalencias | P5 |
+| MIG-R06 | Uma fonte tem no máximo um lote em andamento e uma execução concluída por instantâneo; refazer é um lote novo que substitui o anterior e só grava o que falta | PLAT | IP | Proposto | proposta | MIG.LOTE.EXECUTAR | mig_lotes | C10a, C10b |
+| MIG-R07 | Registro migrado tem ID estável: o Registro ID do legado, quando existe; senão, um ID derivado da fonte e da chave estável da linha, para que importar de novo nunca duplique | PLAT | IP | Proposto | proposta | MIG.LOTE.EXECUTAR | mig_origens, sol_solicitacoes, pes_pessoas | P5 |
+
+## 6. Histórico do registro
+
+| Data | Mudança |
+|---|---|
+| 12/11/2026 | Criação do registro na rodada 1: 149 regras em 17 domínios, 6 fichas completas |
+| 12/11/2026 | Revisão na mesma rodada: fontes de INT-R02 e INT-R03 ampliadas, porque os formulários da exclusão, dos trancamentos e da habilitação também enviam recibo "não responder" e mantêm o pedido quando o recibo falha |
+| 12/11/2026 | Revisão na mesma rodada: INS-R06 registrada. O tipo de pedido deixou de apontar um serviço no catálogo, porque o serviço é dado de cada ambiente (ADR-B009); o vínculo passou a ser o módulo |
+| 12/11/2026 | Revisão na mesma rodada: TRT-R08 e TRT-R09 registradas, lidas no formulário 1.3 do trancamento total |
+| 12/11/2026 | Revisão na mesma rodada: INT-R02 restrita aos recibos e INT-R07 registrada, porque os avisos dos gerenciadores aceitam resposta no endereço do Serviço (153 regras) |
+| 12/11/2026 | Revisão na mesma rodada: COL-R02, COL-R09, COL-R13, COL-R14 e DIP-R02 ajustadas à regra R5 da [ARQUITETURA.md](ARQUITETURA.md), seção 4 (leitura e composição na direção das dependências): a conferência iniciada passou a ser uma marca em `col_pedidos`, gravada por `dip`; o encaminhamento automático, uma reação de `dip`; a rejeição da identificação, um papel em `sol_estados`. Nenhuma regra nova |
+| 13/11/2026 | Revisão na mesma rodada, ao escrever o README de currículos contra o código do legado: EC-R14 a EC-R17 e RC-R08 a RC-R10 registradas (oferta ajustada e sucessão de currículos; conferência dos valores lidos por OCR; lista de disciplinas por unidade; exclusão; ativação, edição e cópia de conjuntos; um requisito ativo por critério). EC-R06, EC-R07 e EC-R09 passaram a apontar o serviço da oferta efetiva e a ficha gravada numa operação só; fontes F12 e F13 ampliadas (160 regras) |
+| 13/11/2026 | Revisão na mesma rodada, ao escrever o README da grade horária contra o código do legado: GH-R14 registrada (auditoria da grade aberta a leitores e administradores da Estrutura), com a operação `GH.AUDITORIA.CONSULTAR`; fonte F12 ampliada (161 regras) |
+| 15/11/2026 | Revisão na mesma rodada, ao comparar a proposta com as prévias visuais do main: o estado de GH-R08 passou a citar a DP-29 (grade pública na hora ou só a versão publicada). Nenhuma regra nova (161 regras) |
+| 15/11/2026 | Mandato 01 da P0 do banco, depois do achado B-01 da auditoria independente: ACE-R09 registrada, com ficha (a autorização vale dentro da transação que grava, não só na checagem prévia do Worker); fonte PLAT ampliada; cenários C1 a C12 (162 regras, 7 fichas) |
+| 15/11/2026 | Mandato 02 da P0 do banco, depois da reauditoria: ficha da ACE-R09 revista (a vigência da atribuição e a expiração da sessão valem no instante da decisão, lido do relógio do banco; início inclusivo, fim e expiração exclusivos); cenários C1 a C13. Nenhuma regra nova (162 regras, 7 fichas) |
+| 22/11/2026 | Mandato 12 do P3 (D-048): ACE-R02 ampliada às contas `@gmail.com` admitidas em `ace_admissoes` (migration 0046); ACE-R07 restrita à rota Workspace, com a conta vinculada sozinha sem operações de perfil até a confirmação (recomendação do autor). Nenhuma regra nova |

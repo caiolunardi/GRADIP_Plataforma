@@ -1,0 +1,81 @@
+{
+  "rodada": 141,
+  "data": "2026-11-29",
+  "natureza": "AUTOCHECAGEM_LOCAL; NAO E PARECER INDEPENDENTE",
+  "resultados": {
+    "importacao.txt": {
+      "testes": 3,
+      "pass": 3,
+      "fail": 0
+    },
+    "banco.txt": {
+      "testes": 206,
+      "pass": 206,
+      "fail": 0
+    },
+    "frontend.txt": {
+      "testes": 99,
+      "pass": 99,
+      "fail": 0
+    },
+    "funcionais.txt": {
+      "testes": 27,
+      "pass": 27,
+      "fail": 0
+    },
+    "browser-real.txt": {
+      "testes": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "browser-pessoas.txt": {
+      "testes": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "browser-trt.txt": {
+      "testes": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "portal-batch.txt": {
+      "testes": 4,
+      "pass": 4,
+      "fail": 0
+    },
+    "operador.txt": {
+      "testes": 3,
+      "pass": 3,
+      "fail": 0
+    }
+  },
+  "migrations": 17,
+  "migrations_anteriores_identicas": 16,
+  "conferencias_migrations": 92,
+  "campos_gerados": 485,
+  "carga_completa": {
+    "validacao_carga_completa": "OK",
+    "pessoas": 624,
+    "vinculos": 625,
+    "setores": 7,
+    "caixas": 5,
+    "pastas": 168,
+    "violacoes_fk": 0,
+    "alvo": "D1_LOCAL_TEMPORARIO",
+    "dados_pessoais_no_relatorio": false,
+    "rede_remota": 0
+  },
+  "builds_vite": 8,
+  "dry_runs_wranger": 2,
+  "acessibilidade": {
+    "matriz": 4,
+    "pessoas_regressao": 4,
+    "trt_regressao": 8,
+    "violacoes": 0
+  },
+  "google_nos_testes": "CHAVES_E_CONTAS_FICTICIAS",
+  "publicacao_remota": "PENDENTE_DO_PC_AUTENTICADO",
+  "operacoes_remotas_d1": 0,
+  "operacoes_google": 0,
+  "docker_executado": false
+}

@@ -1,5 +1,309 @@
 # Estado atual — GRADIP Plataforma
 
+## Consolidação da pilha no main — rodada 154 (30/11/2026)
+
+B0 escolhido pelo responsável. A branch `consolidacao/main-20261130` leva ao `main` toda a linha principal (#13 … #53: 81 commits, sem conflito) e corrige a prova 9 do `p3_gmail_0046`, que deixa de depender do histórico do git. Os 25 PRs fora da linha têm destino proposto em [PRS_FORA_DA_LINHA_PRINCIPAL.md](../docs/auditorias/PRS_FORA_DA_LINHA_PRINCIPAL.md). Nenhum PR foi fechado. Merge e fechamentos dependem do responsável. Em seguida, B1 (Trancamento Total completo) direto a partir do `main`. Ver [rodada 154](rodadas/2026-11-30-154-consolidacao-main.md).
+
+## Auditoria do pacote 144–151 e correções — rodada 153 (30/11/2026)
+
+A cota semanal do Codex acabou; o Claude assumiu. Auditoria independente do pacote publicado `057eb8a` (rodadas 144–151): **aprovado** ([parecer](../docs/auditorias/claude-pacote-144-151-20261130/PARECER.md)). Correções pedidas pelo responsável na rodada 153: (A1) trocar só o e-mail USP não bloqueia mais o login pelo alternativo; (Meus pedidos) os pedidos são da pessoa, e qualquer login dela vê os mesmos. Decisão do responsável sobre A2: os e-mails da base são confiáveis e o login pelo alternativo segue automático. Sem migration; aguarda revisão do PR, publicação com `-AtualizarPortais` e conferência pelo responsável. Ver [rodada 153](rodadas/2026-11-30-153-correcoes-auditoria-login-meus-pedidos.md).
+
+## Plano de migração dos formulários e gerenciadores — rodada 152 (30/11/2026)
+
+O responsável pediu leitura do repositório Apps Script e cronograma para tornar todos os formulários e gerenciadores funcionais, com **entrega conjunta do par**. Plano e matriz em [CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md) e [MATRIZ_REGRAS_MIGRACAO.md](../docs/portal/MATRIZ_REGRAS_MIGRACAO.md). Fontes: legado main 01f944dd; portal 9a614428 (produto publicado informado 057eb8a3).
+
+Sequência: revisão/fecho TRT → Habilitações → catálogo mínimo e complemento de Pessoas → Exclusão → Parcial → Regras/simulador → Colação/Diplomas e fila de identificação → BUSP/Intercâmbio conforme levantamento → Estrutura/Grade completas → consolidação. Primeiras entregas não esperam migrar o catálogo curricular completo nem todos os outros sistemas. Gerenciadores EXC/TRP e as duas pontas BUSP/Intercâmbio não têm fonte completa no legado: levantar estados/processos antes de fechar esses pares; não inventar requisitos ou apresentá-los como migrados.
+
+Estimativa inicial 22–36 rodadas completas, condicionada às fontes/integrações/revisão e recalibrada após TRT/HAB. Não equivale a dias ou tempo de IA garantido. Próxima implementação recomendada: B0+B1, para encerrar a condição de ensaio do TRT quando o par estiver pronto. Só documentação nesta rodada; sem código de produto, migration, alteração do calendário/contas, dados reais, Google/Cloudflare, deploy ou merge. Ver [rodada 152](rodadas/2026-11-30-152-plano-migracao-pares.md).
+
+
+## Publicação informada e uso confirmado — 29/11/2026
+
+O responsável executou a revisão funcional `057eb8a3aaf2f5122e21fb83621b585e3522f55d` no PC autenticado e enviou o [JSON final do operador](../docs/portal/FORMULARIOS_E_PERIODOS_PUBLICACAO_INFORMADA_20261129.json). Resultado informado: dois portais publicados, uma migration aplicada (total 18), FK zero, banco e identidade mestre preservados, sem repetir a importação, enviar e-mail ou operar o Drive. Backup preservado privadamente.
+
+Também informou “As configurações tao rolando” e enviou captura da tela Formulários e períodos, com TRT no regime Contínuo e Recebimento habilitado. Registrar como publicação e funcionamento **informados pelo responsável**; a captura comprova a tela em uso, sem constituir nova leitura independente do D1 ou comprovação isolada de todos os limites do calendário. O ensaio exclusivo da administração continua explícito na tela.
+
+O próximo encaminhamento é a auditoria independente do Claude sobre o pacote acumulado. Os demais formulários continuam no bloco seguinte. Este registro só altera documentação e não exige novo deploy.
+
+## Formulários e períodos — rodada 151 (29/11/2026)
+
+O responsável autorizou o primeiro bloco do plano 150. Implementados menu Configurações → Formulários e períodos, calendário contínuo/sazonal por ano/semestre, habilitação explícita, prévia e histórico, consulta/edição pela matriz e projeção pública mínima do catálogo. TRT continua ensaio exclusivo da identidade mestre original; os Apps Scripts em produção permanecem com PERIODOS. Colação, Exclusão e modalidades de Intercâmbio ficam para a migração de cada formulário.
+
+Gravação agregada com versões, relógio do banco e auditoria; falha no segundo semestre desfaz o conjunto. Troca de regime/desativação preserva calendário/pedidos; cancelamento só de janela futura sem pedidos, explicitamente auditado. Migration 0050 acrescenta apenas perfil gerenciado INS e dois mapeamentos, sem conceder direitos. Modo novo -AtualizarFormularios faz backup adicional, aplica só 0050 e publica os dois portais sem reimportar Pessoas. Modo -AtualizarPortais continua sem escrita no D1 e exige 18 migrations corretas antes do deploy.
+
+Validação local registrada na [rodada 151](rodadas/2026-11-29-151-formularios-periodos.md). Código e roteiro preparados para o PC autenticado; sem publicação, consulta/escrita remota em D1/Cloudflare/Google, e-mail ou merge nesta rodada. Próximo passo: atualização única e conferência funcional; Claude após a conferência. Ver [operação e contrato](../docs/portal/FORMULARIOS_E_PERIODOS.md).
+
+
+## Plano de formulários e períodos — rodada 150 (29/11/2026)
+
+O responsável confirmou a correção do botão Google (149) e pediu leitura do repositório dos Apps Scripts para planejar a migração do controle de abertura. Plano preparado em [PLANO_FORMULARIOS_E_PERIODOS.md](../docs/portal/PLANO_FORMULARIOS_E_PERIODOS.md), comparando o painel antigo na revisão 01f944dd com a plataforma 7291bbd7. Somente documentação; nenhuma API, tela, migration, dado ou publicação alterada nesta rodada.
+
+Proposta: Configurações → Formulários e períodos, regime contínuo/sazonal, calendário por ano/semestre, desativação explícita, matriz de acesso e gravação agregada auditada. Reutilizar ins_servicos/ins_janelas/ins_periodos_letivos e a guarda de prazo existente, acrescentando integração de API/catálogo/permissões e metadados necessários. Primeiro bloco funcional com TRT, mantendo o ensaio do mestre; Colação, Exclusão e modalidades de intercâmbio preservam editores/regras próprios ao migrarem. D1 não altera um Apps Script que ainda lê PERIODOS. Operador precisa tratar a nova migration sem repetir a carga real nem romper o modo de atualização sem escrita. Implementação aguarda encaminhamento do responsável.
+
+
+## Fundo do botão Google — rodada 149 (29/11/2026)
+
+Após receber o comando de publicação da rodada 148, o responsável enviou uma captura do formulário com uma faixa branca em volta do botão Google e pediu sua remoção. Correção somente em `src/design/google-login.css`: esquema claro e fundo transparente no contêiner/iframe, mantendo tema escuro/claro, formato e autenticação oficiais já existentes. Componente compartilhado dos dois portais e menu da conta; sem alteração de JavaScript de login ou backend.
+
+Conferência local do canvas entre origens reproduziu a faixa branca no escuro e a transparência após a correção, em 320/1280 px; claro preservado. Frontend/operador 122/122 e quatro builds aprovados. Sem novo ensaio de banco, migração, importação ou operação remota. A correção fica na continuação do PR #49, aguardando atualização e conferência visual do SDK real pelo responsável. A captura não substitui o JSON final do operador. Ver [rodada 149](rodadas/2026-11-29-149-fundo-botao-google.md).
+
+
+## Fila e histórico do Trancamento Total — rodada 148 (29/11/2026)
+
+O responsável autorizou mais um bloco conjunto: busca automática por nome, número USP e referência, período de recebimento em Brasília e histórico com responsável. Filtros e totais são consultados no D1, com páginas de 50; buscas antigas não substituem a atual. Abrir/voltar conserva filtros e página. Concluir/reabrir atualiza fila e detalhe; página final vazia volta à última válida. Histórico usa eventos existentes, com data e nome atual da pessoa registrada como ator, até 100 e total indicado quando houver mais. O acompanhamento do aluno continua sem responsáveis ou justificativa.
+
+Reutiliza operações e guardas de TRT. Sem migration, perfil, concessão ou importação nova. Pessoas reais, permissões, identidade mestre e ensaio exclusivo do mestre preservados. Somente a situação vai na URL; pesquisa/datas ficam na memória da tela. Nenhuma operação remota em Cloudflare, D1 ou Google. O pacote inclui os incrementos anteriores para um único `-AtualizarPortais` no PC autenticado; publicação/conferência continuam pendentes e a auditoria do Claude vem depois. Ver [contrato](../docs/formularios/GERENCIADOR_TRANCAMENTO.md), [rodada](rodadas/2026-11-29-148-fila-trancamento-busca-historico.md) e [validação local](../docs/portal/validacao-fila-trancamento/RESUMO.json).
+
+
+## Meus pedidos e resumo de atendimento — rodada 147 (29/11/2026)
+
+O responsável autorizou o próximo bloco conjunto: acompanhamento no aluno e resumo da equipe, inicialmente para TRT. Novo item **Meus pedidos** na sidebar, com lista de envios da própria conta, filtro, páginas de 20, detalhes, histórico público e impressão do comprovante. O botão do comprovante após enviar abre essa página. As cinco seções do aluno, Grade e Ajuda permanecem preservadas; catálogo com 28 rotas (15 aluno, 12 equipe e uma entrada de laboratório).
+
+Na página inicial da equipe, **Atendimento** consulta totais de pendentes/concluídos somente se a conta tem acesso confirmado ao gerenciador. Cartões abrem a fila no filtro correspondente, preservado na recarga. Não há contagens inventadas para serviços em preparação. Concluir/reabrir continua no gerenciador com as permissões e a versão existentes.
+
+Reutiliza operações de leitura de TRT, com revalidação de titularidade/escopo no batch. Os pedidos continuam vinculados à identidade Google que os enviou; outro endereço da mesma pessoa não junta históricos nesta etapa. Justificativa, notas livres e dados internos não integram o acompanhamento do aluno. Sessão/troca de conta invalidam respostas atrasadas. Aluno ativo cadastrado pode consultar vazio; envio e formulário de TRT continuam no ensaio exclusivo da identidade mestre original. Sem migration, operação, perfil ou concessão nova.
+
+A revisão inclui login/e-mail alternativo, seções do aluno e conferência de Pessoas. Publicação/conferência serão feitas de uma vez pelo responsável no PC autenticado, usando `-AtualizarPortais` da nova revisão fixada. Não repetir a importação real nem usar o antigo demonstrador. Nenhuma operação remota em Cloudflare, D1 ou Google pelo executor; P3/B5 preservados. Auditoria do Claude solicitada após a conferência funcional. Ver [contrato](../docs/portal/ACOMPANHAMENTO.md) e [rodada 147](rodadas/2026-11-29-147-meus-pedidos-resumo-atendimento.md).
+
+
+## Conferência de Pessoas e documentação vigente — 29/11/2026
+
+Rodada 146: o responsável concordou em começar pela conferência do cadastro importado e pediu a auditoria do Claude depois do funcionamento. Novo botão **Conferir cadastros** em Pessoas: contagens por busca/vínculo/escopo, grupos de contato USP, ingresso, cargo/setor e escolhas de e-mail/pasta, além de contas funcionais a confirmar somente para o mestre. Alternativo e pasta ausentes são informações complementares, fora do total de pendências. Filtros não corrigem dados automaticamente; a ficha existente continua responsável pelas escolhas e gravações.
+
+Busca automática e proteção contra resposta antiga preservadas. Ao voltar da ficha, mantém o filtro e atualiza as contagens. Leitores podem consultar dentro de seu escopo, sem salvar ou confirmar contas. Reutiliza PES.PESSOAS.LISTAR e suas guardas; sem operação, migration ou concessão nova. README e guias de Pessoas/Conta/TRT foram alinhados à importação concluída; estados antigos ficam identificados como históricos.
+
+Esta revisão herda o login/e-mail alternativo da 144 e as seções do aluno da 145, ainda sem publicação. O responsável fará um único `-AtualizarPortais` e uma conferência no PC autenticado; não repetir a importação nem trocar o alvo. Nenhuma operação remota pelo executor. “Meus pedidos” e o resumo de atendimento são próximos blocos, ainda não implementados. Ver [contrato](../docs/pessoas/CONFERENCIA.md) e [rodada 146](rodadas/2026-11-29-146-conferencia-cadastro-pessoas.md).
+
+
+## Portal do aluno por seções — pacote combinado (29/11/2026)
+
+Rodada 145: o responsável está no ROG Ally e informou que não publicou a rodada 144. Autorizou antecipar o segundo pedido e realizar depois um único deploy/conferência do login e da reformulação. Esta instrução substitui a espera pela aprovação visual descrita abaixo; nenhuma publicação remota ocorreu.
+
+O aluno passa a navegar por Matrícula e disciplinas, Formação e conclusão, Benefícios e serviços, Intercambistas / Exchange Students e Atendimento online. Os formulários ficam no quadro central, com busca local em todas as seções. Limpar a busca volta à seção escolhida; links antigos continuam válidos e o menu marca a seção do formulário. Grade mantém o atalho direto e Ajuda permanece como estava.
+
+BUSP, intercâmbio e contagem de créditos foram acrescentados como prévias informativas, sem envio ou cálculo. Atendimento online é uma página de apresentação, sem abrir WhatsApp. O trancamento total continua sendo o único formulário conectado, nos limites do ensaio vigente. Cadastro, permissões e backend da rodada 144 são herdados integralmente.
+
+Publicação preparada pelo mesmo `-AtualizarPortais` e pela nova revisão fixada, que reúne os dois pedidos; não executar uma nova importação. Ver [rodada 145](rodadas/2026-11-29-145-portal-aluno-secoes.md) e [organização](../docs/portal/ALUNO_POR_SECOES.md).
+
+## Login Google no menu e e-mail alternativo (29/11/2026)
+
+Rodada 144: primeiro pedido dos dois PDFs, com a inclusão do e-mail alternativo autorizada explicitamente no chat. O menu da conta contém o botão oficial Google, com popup e retorno para a tela atual. Os pontos de login dos dois portais compartilham botão arredondado, tema claro/escuro e espaçamento. Dispatcher por botão impede misturar o retorno do menu com o do formulário; uma leitura de sessão ausente não remonta o botão durante o login.
+
+A base real passa a aceitar o e-mail USP e o contato alternativo atual, quando Gmail ou Workspace validado pelo Google. A identidade aponta para a mesma pessoa e nasce AUTOMATICA; confirmação da equipe e matriz de acessos continuam obrigatórias. Nenhum perfil ou privilégio mestre é concedido pelo login. Trocar/retirar o alternativo revoga seu acesso; contato histórico é recusado. A guarda revalida o cadastro no batch. O opt-in é exclusivo de `PORTAL_REAL=1` + `LOGIN_EMAIL_ALTERNATIVO=1`; P3 conserva sua política de admissão.
+
+Publicação preparada para os dois Workers pelo operador existente `-AtualizarPortais`, sem reaplicar importação ou migrations. Sem operações remotas pelo GPT. A organização do aluno por seções, segundo pedido, fica pendente da conferência visual deste login. O responsável confirmou as etiquetas da rodada 143 funcionando. Ver [rodada 144](rodadas/2026-11-29-144-login-google-menu-alternativo.md) e [contrato e operação](../docs/portal/LOGIN_GOOGLE_E_EMAIL_ALTERNATIVO.md).
+
+## Etiquetas de vínculo compartilhadas (29/11/2026)
+
+Rodada 143: Aluno azul, Servidor amarelo/âmbar e Docente verde, usando os tokens originais do tema GAS. Componente único para Pessoas, ficha, conta/Minha identificação, prévias e campos de identificação de TRT/Grade. Vínculos simultâneos permanecem visíveis; a cor não deriva do portal nem concede acesso. Temas claro e escuro e 320/1280 px conferidos no Chromium, com contraste/acessibilidade sem violações nos recortes testados. Frontend 103/103, operador 6/6, jornada real local aprovada e quatro builds reais concluídos.
+
+Publicação preparada para os dois portais com `ImportarPessoas.ps1 -AtualizarPortais`: sem nova importação, aplicação de migrations ou SQL de escrita. Reutiliza a custódia privada e verifica as versões publicadas. O responsável confirmou esta publicação funcionando no chat, antes de enviar os pedidos da rodada 144. O responsável já confirmou a busca da rodada 142 funcionando; esse relato não é uma nova conferência remota independente. Ver [rodada 143](rodadas/2026-11-29-143-etiquetas-vinculos.md) e [padrão visual](../docs/portal/ETIQUETAS_VINCULOS.md).
+
+## Busca automática em Pessoas (29/11/2026)
+
+Rodada 142: busca após 300 ms de pausa na digitação, vínculo aplicado imediatamente e retorno à primeira página ao mudar filtros. Atualização só dos resultados, com foco/cursor preservados e recusa de respostas antigas. Preparada publicação somente no portal EQUIPE com `ImportarPessoas.ps1 -AtualizarPortal`, sem nova importação ou migrations. Frontend 99/99, operador 5/5 e jornada Chromium/D1 local aprovados. O responsável confirmou no chat que a busca está funcionando e responsiva; não foi fornecido um novo JSON do operador. A conversão real da rodada 141 permanece concluída. Ver [rodada 142](rodadas/2026-11-29-142-busca-digitacao-pessoas.md).
+
+## Pessoas reais e acessos por pessoa/setor (29/11/2026)
+
+**Conversão e publicação concluídas no PC do responsável.** O operador da revisão `8d4623c` retornou OK em 29/11/2026: 624 pessoas, 625 vínculos, 7 setores, 5 caixas institucionais e 168 referências de pastas; 17 migrations, zero violações de FK, mestre preservado e dois portais publicados. Backup mantido privadamente; nenhum e-mail enviado ou operação no Drive. Este registro usa o JSON final fornecido pelo responsável, sem nova conferência remota independente. Ver [resultado da operação](../docs/pessoas/real/OPERACAO_INFORMADA_20261129.json).
+
+O D1 atual já é a base real de Pessoas: não recriar personas nem reaplicar a carga fictícia antiga. Regra individual substitui a herdada do setor; ausência nega; conta compartilhada consulta; mestre tem acesso integral protegido. Os demais usuários começam sem permissão e dependem da liberação administrativa. Conflitos de pasta/e-mail ficam para escolha na ficha.
+
+A apresentação de TRT continua como ensaio exclusivo do mestre, com identificação real, sem vínculo ALUNO inventado, e-mail ou ato acadêmico. Os demais fluxos continuam prévias/preparação. As 16 migrations anteriores foram preservadas e a 0049 expandiu o esquema. Ver [rodada 141](rodadas/2026-11-29-141-pessoas-reais-acessos.md) e [operação](../laboratorio/pessoas-reais/README.md). PR #42 aberto, sem merge; P3/B5 preservados.
+
+## Sidebar e conta nos dois portais (28/11/2026)
+
+Ajuste solicitado após o responsável publicar e aprovar o menu: conta movida para a última posição, depois do logotipo USP, em ambos os portais. Ordem do HTML e da apresentação móvel alinhadas; conteúdo e permissões do menu preservados. Atualização no mesmo PR #40.
+
+Rodada 139, autorizada pelo responsável: removido o modo global de abas nos portais Aluno e Servidores, preservando as etapas internas de Diplomas e demais fluxos. Menu móvel vertical com o controle de diálogo existente. Conta no cabeçalho com identificação/acessos somente para consulta, aparência e saída; eliminada a duplicação de identidade/saída nos módulos. Notificações ficam para etapa própria.
+
+Consulta nova da própria sessão, protegida pelas verificações de origem/cabeçalho/portal e cookie do núcleo. Não aceita alvo indicado pelo navegador e não altera permissões. Saída limpa Pessoas e TRT, incluindo rascunho e consultas pendentes. Nenhuma migration nova, importação ou operação remota nesta rodada. O responsável mostrou Pessoas funcionando e aprovou o resultado anterior; o próximo bootstrap atualiza os mesmos dois links beta a partir desse cadastro.
+
+Ver [contrato](../docs/portal/CONTA_E_NAVEGACAO.md), [rodada 139](rodadas/2026-11-28-139-sidebar-conta-portais.md) e [autochecagens](../docs/portal/validacao/RESUMO.json). Branch própria empilhada sobre o PR #39, sem merge. Publicação pelo PC autenticado; saldo remoto P3 inalterado.
+
+## Pessoas — cadastro funcional e acessos individuais (28/11/2026)
+
+Rodada 138, solicitada pelo responsável: gerenciador conectado ao D1, com pesquisa/filtro/paginação, ficha editável, contatos atuais, ingresso, vínculos simultâneos, cargo/setor e referência da pasta Drive. Administração mestre configurada a partir da conta nominal já validada pelo Google e da prova privada; sem regra de e-mail na interface. Aluno sem vínculo funcional é recusado no login da equipe. Perfis por módulo e setor são conferidos no servidor. Grade, aproveitamento e financeiro recebem configuração; seus fluxos não foram implementados neste pacote.
+
+Migration nova 0048: as 15 anteriores permanecem byte a byte. O operador exporta o D1 beta antes da expansão, preserva as versões e reaproveita a identidade/pedidos existentes. Pessoas continua ativo na equipe após o prazo do TRT. Nenhuma importação de planilha real e nenhuma operação remota pelo GPT. Conta e segredos fora do Git. A publicação ocorrerá pelo bootstrap no PC já autenticado, na branch própria empilhada sobre #38; sem merge.
+
+Validação automatizada local com D1/workerd e Chromium, incluindo campos/duplicidades, concorrência, rollback, escopo, negações, troca de conta e resposta perdida. O detalhe e os números finais estão em [validação](../docs/pessoas/validacao/RESUMO.json). Ver [rodada 138](rodadas/2026-11-28-138-gerenciador-pessoas.md) e [operação vigente](../laboratorio/trt-demo/README.md). O saldo remoto P3 não muda por estes testes.
+
+## Trancamento total — pedido em destaque (28/11/2026)
+
+Rodada 137: o responsável confirmou o funcionamento do formulário autenticado e pediu uma apresentação mais clara do requerimento. A tela passa a destacar trancamento total, abrangência e semestre vigente. A identificação pré-carregada fica em resumo; campos de correção ficam recolhidos, abrindo automaticamente quando faltam dados ou há erros. Justificativa, confirmação e botão citam explicitamente o trancamento.
+
+**Verificação:** 29/29 testes locais, incluindo as duas jornadas Chromium, perda de resposta/idempotência, troca de conta e acessibilidade sem violações nos oito recortes de aluno/equipe, 320/1280 px e claro/escuro. Quatro builds Vite aprovados e revisão visual desktop/mobile. Nenhuma mudança no backend, cadastro, declaração aceita ou regras do requerimento. A revisão de interface ainda precisa ser publicada no PC já autenticado; os registros do piloto devem ser reaproveitados. Ver [rodada 137](rodadas/2026-11-28-137-clareza-formulario-trancamento.md).
+
+## Piloto — publicação pelo responsável com login padrão (28/11/2026)
+
+**Rodada 136, encaminhamento vigente.** O responsável já está autenticado no Wrangler como a conta institucional, no PC de casa. A indicação anterior de `--profile` em `login` e `whoami` estava errada. O pacote foi corrigido para usar `default` por ambiente, conferir conta/UUID e preparar a configuração privada neste PC sem depender das pastas do trabalho. Não é necessário Grok para operar o piloto.
+
+Gate atual **28/28 PASS**, incluindo Chromium/D1 local e recusas de conta/perfil/preparo. O bootstrap faz o gate, quatro builds e dois dry-runs antes da publicação e pode guiar o primeiro login Google/confirmar o vínculo nominal de teste. Cliente Web é reaproveitado por metadados públicos; se oculto, pede o ID público existente, sem ler segredos.
+
+O deploy genérico informado pelo responsável republicou os assets antigos do aluno; o próximo deploy deve usar o bootstrap fixado, que preserva essa versão e atualiza os dois portais. Publicação deste pacote e ensaio real ainda pendentes. Ver [rodada 136](rodadas/2026-11-28-136-publicacao-login-padrao.md) e [roteiro operacional](../laboratorio/trt-demo/README.md).
+
+## Congregação — Google real e cadastro acadêmico de teste (28/11/2026)
+
+**Encaminhamento vigente, substitui o acesso por código/personas descrito abaixo.** O responsável confirmou sua conta institucional de teste e a mesma conta para os dois portais. A home permanece pública; o formulário de trancamento total pede Google e carrega nome, número USP fictício, e-mail e ingresso do cadastro no D1 exclusivo do piloto. Outros formulários permanecem prévias.
+
+A identidade não é semeada: o primeiro login Google validado pelo núcleo cria o sujeito verdadeiro e vínculo AUTOMATICA. O operador confirma explicitamente essa única identidade de teste antes do uso do gerenciador. Não há elevação automática de perfil na rota de login. A preparação fica registrada na tabela técnica do piloto, sem fabricar evento de auditoria do produto.
+
+PR #38 permanece empilhado sobre #37, sem merge. Alvos: os dois Workers beta existentes e `gradip-demo-congregacao-20261130`; nenhuma alteração no banco/Worker do B5. Janela termina em 02/12 às 00h BRT, com prévias públicas preservadas. Classificação N3-C2 localizada em acesso/vínculo/escrita e N2-C2 na interface.
+
+**Gate local concluído na rodada 135:** 24/24 testes passaram, incluindo Chromium e D1 local real com JWKS fictício; quatro builds, dois dry-runs e 14 conferências Node de sintaxe também passaram. Foi corrigida apenas uma espera do teste de navegador. A conferência Windows e o ensaio Google real ainda cabem ao operador. O link ao vivo foi inspecionado sem login e ainda exibia a prévia antiga com “Simular envio”; não é evidência de bypass de autenticação. O bootstrap mantém seu gate antes da publicação. Ver [rodada 135](rodadas/2026-11-28-135-gate-google-e-versao-publicada.md).
+
+Próximo passo: executar o [encaminhamento único do Grok](../laboratorio/trt-demo/README.md), verificar a jornada e sair dos dois portais. Depois ensaiar no outro computador que será usado na Congregação. Conta/config/IDs privados fora do Git. Ver [rodada 134](rodadas/2026-11-28-134-google-real-piloto.md).
+
+## Congregação — usar os dois URLs beta existentes (28/11/2026)
+
+O responsável determinou operar o formulário e o gerenciador ao vivo nos links já publicados: `gradip-plataforma-beta.gradip-usp.workers.dev` e `gradip-servidores-beta.gradip-usp.workers.dev`, com dados fictícios e indicação BETA. O portal será o encerramento da apresentação, depois dos Apps Scripts. O encaminhamento de criação de novos URLs da rodada 132 está substituído.
+
+Publicador do PR #38 retargetado somente aos dois Workers beta, com preservação das versões anteriores, D1 fictício separado, código do piloto e smoke completo. Demais módulos continuam prévias públicas. Após 02/12 às 00h BRT, os URLs continuam acessíveis no build visual de reserva. Nenhuma mudança no B5 ou em dados institucionais. Ver [rodada 133](rodadas/2026-11-28-133-piloto-nos-links-beta.md) e [operação do Grok](../laboratorio/trt-demo/README.md). Publicação e smoke remotos ainda aguardam o PC autorizado; não declarar os links atualizados antes da conferência.
+
+## Congregação de 30/11 — demonstração isolada (28/11/2026)
+
+O responsável precisa apresentar, em 15 minutos e em outro computador, o formulário de trancamento total e o gerenciador funcionando juntos. Preparado laboratório exclusivo sobre o PR #37: duas personas fictícias, frontend e núcleo de pedidos reais, D1 separado, dois hosts para cookies independentes, acesso demonstrativo identificado e protegido por senha, sem efeito no Google ou no B5. Recursos novos com nomes fixos; expiração em 02/12 às 00h BRT. Perfil N2-C2 deste demonstrador, reutilizando os controles do produto.
+
+[Operação para o Grok](../laboratorio/trt-demo/README.md) e [roteiro dos 15 minutos](../apresentação/ROTEIRO_30NOV_PILOTO.md). Publicador e smoke preparados; publicação remota e ensaio no computador de apresentação ainda dependem da execução no PC autorizado. Não declarar URLs online antes de confirmar o resultado. Não incorporar o verificador fictício ao produto. O saldo P3 permanece inalterado.
+
+## P4 do banco — piloto de trancamento total conectado (28/11/2026)
+
+A pedido do responsável, a jornada de trancamento total foi implementada em branch própria sobre o produto do PR #27 (`68e120ea`), sem integrar os PRs anteriores ou publicar. Perfil localizado: N2-C2 na interface; N3-C2 na sessão, justificativa restrita e escrita. A D-039 já escolhia este piloto; o responsável agora autorizou sua implementação. Não reabrir a P4 visual anterior.
+
+Entrega: login Google pelo núcleo existente, dados do aluno, confirmação de pedido pendente, envio atômico/idempotente, comprovante e consulta própria; consulta/conclusão/reabertura pela equipe com autorização/versão/auditoria. Migration nova 0047, gerada; as 14 anteriores permanecem byte a byte. TRT continua desligado por padrão no Worker e o build requer configuração explícita.
+
+Verificação local: banco 192/192; frontend 92/92; pacote agrupado TRT 15/15; Chromium com Worker/D1 locais, oito combinações tela/largura/tema sem violação axe detectada ou overflow; três builds Vite. Google e dados fictícios, nenhum e-mail enviado. São autochecagens locais, não prova Google remota ou parecer independente.
+
+Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativação em homologação no alvo autorizado. Preservar runtime B5, teto de e-mails e o saldo oficial de 25 critérios abertos do parecer de 28/11 (20 H + 5 E); nenhum foi encerrado por este incremento. Sem merge, migration remota ou deploy nesta rodada.
+
+[Guia funcional e ativação](../docs/formularios/TRANCAMENTO_TOTAL.md) · [Rodada 131](rodadas/2026-11-28-131-p4-trancamento-total-piloto.md) · [Validação](../docs/formularios/trancamento-total-validacao/RESUMO.json).
+
+## Histórico anterior ao piloto de formulário
+
+## Banco P3, mandato 13: envio direto para Gmail, C13g e roteiro Google (22/11/2026, São Paulo)
+
+**Entrega:** o mesmo PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**. A reauditoria do mandato 12 ([rodada 074](https://github.com/caiolunardi/GRADIP_Plataforma/blob/ceaa6f387696d2bc5bc5ba75c3ca5d6ee7105f49/Contexto/rodadas/2026-11-22-074-banco-p3-reauditoria-mandato-12.md), branch de auditoria) aprovou o núcleo Gmail e a 0046 e deixou o envio direto preso ao domínio. O código `d60b798`, testado com a árvore limpa (178 de 178, verificador geral com saída 0), trata os quatro pontos:
+- **Envio por Gmail (P3-M12-B-01):** Web App em "Qualquer pessoa", executando como a conta de execução; o bilhete continua sendo a única autorização, e o `doPost` recusa o que não é um envio antes da trava, do Worker e do Drive. Página e receitas do ensaio real (H-51 a H-56). Nada foi provado no Google.
+- **C13g (N-01):** conferido pelo próprio relógio do banco; controle com o relógio do JavaScript ±5 s.
+- **Roteiro Google (N-03):** login pessoal separado do adaptador institucional. **N-02:** leitura do motivo documentada, sem migration.
+
+Nenhuma migration nova. As escolhas são recomendação do autor (DECISOES.md, registro do mandato 13); o registro está na [rodada 075](rodadas/2026-11-22-075-banco-p3-envio-gmail-mandato-13.md), e o detalhe, na seção 0 de `docs/banco/ensaios/P3.md`.
+
+**Próximo:** reauditoria independente. Depois, com a D-040, o responsável aplica só a 0046 e segue o roteiro (`P3_HOMOLOGACAO.md`, seções 0, 0.1 e 1.1). Se a política do Workspace não deixar implantar para "Qualquer pessoa", registrar e levar à DP-08 (a).
+
+## Banco P3, mandato 12: contas Gmail admitidas (22/11/2026, São Paulo)
+
+**Entrega:** o mesmo PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**. A D-048 do responsável (contas `@gmail.com` admitidas pelo GRADIP, além do Workspace permitido) está implementada em `803dc8b`, que o roteiro local testou com a árvore limpa (171 de 171):
+- **Entrada:** conferência do token separada da política; rota Gmail só com `CONTAS_GMAIL=ADMITIDAS` e admissão em `ace_admissoes` (migration nova `0046`, as 13 aplicadas sem mudança).
+- **Admissão:** pelo e-mail, antes da conta; o primeiro login fixa o sujeito; a revogação bloqueia a conta e encerra as sessões.
+- **Perfil:** só com vínculo MANUAL; um e-mail de contato não dá a ninguém os perfis de uma pessoa.
+
+As escolhas técnicas são recomendação do autor, para a reauditoria. O registro está na [rodada 073](rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md), e o detalhe, na seção 0 de `docs/banco/ensaios/P3.md`.
+
+**Próximo:** reauditoria independente. Depois, com a D-040, o responsável aplica só a 0046 e segue o roteiro (`P3_HOMOLOGACAO.md`, seção 0). Não publicar `2a904de` para testar Gmail.
+
+## Banco P3, mandato 11: resíduos da reauditoria do mandato 10 (17/11/2026, São Paulo)
+
+**Entrega:** o mesmo PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**. A [rodada 059](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0ef2484ebb3c4db0498ddbb314630c4bbf90466e/Contexto/rodadas/2026-11-17-059-banco-p3-reauditoria-mandato-10.md) encerrou P3-B-02 a B-04, NB-01 e NB-03 e deixou dois resíduos e uma ressalva, corrigidos em `fdcc057`, que o roteiro local testou com a árvore limpa:
+- **P3-B-01:** o documento só fica PRONTO sem nenhum marcador do corpo do modelo pendente; um marcador sem valor dá `CAMPOS_AUSENTES` e a cópia fica COPIA.
+- **P3-NB-02:** o preflight da 0042 só libera com uma leitura válida e coerente; as outras dão `RECUSADO`, saída 2.
+- **P3-NB-04:** a fixture I-3 serializa o caminho em JSON.
+
+Nenhuma migration mudou. O registro está na [rodada 060](rodadas/2026-11-17-060-banco-p3-residuos-mandato-11.md), e o detalhe, na seção 0 de `docs/banco/ensaios/P3.md`.
+
+**Próximo:** reauditoria final. Os passos remotos do P3 continuam com o responsável (D-040), começando pelo preflight. Os prazos propostos seguem sem decisão.
+
+## Banco P3, mandato 10: correções da auditoria do mandato 09 (17/11/2026, São Paulo)
+
+**Entrega:** o mesmo PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**. As correções dos achados P3-B-01 a P3-B-04 e as respostas a P3-NB-01 a P3-NB-03 da [rodada 057](https://github.com/caiolunardi/GRADIP_Plataforma/blob/bd45ee1d41639d74de7f487d8e1697e40dbc225e/Contexto/rodadas/2026-11-17-057-banco-p3-auditoria-mandato-09.md) estão em `28ba8ca`, que o roteiro local testou com a árvore limpa. Entram a migration `0045` (transferência do bilhete), o preflight da 0042 com o tratamento das reservas antigas e a preparação executável da homologação (configuração com alvo e endereço, cliente de ensaio, página de login). O registro está na [rodada 058](rodadas/2026-11-17-058-banco-p3-correcoes-mandato-10.md), e o detalhe, na seção 0 de `docs/banco/ensaios/P3.md`.
+
+**Próximo:** reauditoria. Os passos remotos do P3 continuam com o responsável (D-040), começando pelo preflight. Os prazos propostos seguem sem decisão.
+
+## Banco P3, mandato 09: acesso, adaptador e auditoria validados no D1 local (17/11/2026, São Paulo)
+
+**Entrega:** PR rascunho [#22](https://github.com/caiolunardi/GRADIP_Plataforma/pull/22), **sem merge**, da branch `claude/p3-acesso-adaptador` para `claude/p2-migrations-nucleo`, a partir de `0179512`. Traz as migrations `0041` a `0044`, o login Google e a sessão por cookie, a autorização no servidor com a DP-02, a fila com a reserva da I-4, o adaptador Apps Script de teste em `adaptador/apps-script/`, as rotinas do selo, da âncora, da reconciliação e do expurgo, e a DP-10 e a DP-21. O relatório está em `docs/banco/ensaios/P3.md`, e o roteiro de homologação, em `docs/banco/ensaios/P3_HOMOLOGACAO.md`. O registro está na [rodada 056](rodadas/2026-11-17-056-banco-p3-local-mandato-09.md).
+
+**Resultado:** sem conta e sem nada na Cloudflare ou no Google, o roteiro local rodou com saída 0 em `86db1aa`: 128 de 128 testes (86 do P2 e 42 do P3), 46 casos na matriz, a pasta 67 de 67 e o catálogo 5 de 5. O HMAC não foi adotado, e o token de identidade do Apps Script atende ao contrato na suíte local.
+
+**Próximo:** revisão independente. Depois, o responsável prepara o Google de teste e os segredos e, com a autorização da D-040, aplica 0041 a 0044 na homologação e roda os cenários H-01 a H-40.
+
+## Banco — P2 local aceito e criação do D1 autorizada (17/11/2026)
+
+O responsável aceitou o P2 local do PR #21 a partir da reauditoria em `f0af323`. A validação passa a ser executada localmente, com registro de SHA e resultados no PR ou parecer. [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026) · [Rodada 050](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f5b17407a20b85f312b28dfeb92ce71bfb60de33/Contexto/rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
+
+O responsável autorizou criar o banco vazio `gradip-homologacao` na conta institucional. A execução é pelo Wrangler no PowerShell, conforme D-040. [Roteiro de criação](../docs/banco/homologacao/criar_d1.mjs)
+
+## Banco P2: correções da auditoria da rodada 048 (17/11/2026, São Paulo)
+
+**Entrega:** o mesmo PR [#21](https://github.com/caiolunardi/GRADIP_Plataforma/pull/21), em rascunho e **sem merge**. As correções estão em `196d911`, que foi testado num clone limpo. O registro está na [rodada 049](rodadas/2026-11-17-049-banco-p2-correcoes-rodada-048.md), e o detalhe, na seção 10 de `docs/banco/ensaios/P2.md`. O pedido é a [rodada 048](rodadas/2026-11-17-048-banco-p2-auditoria-mandato-08.md).
+
+**Resultado:** a correção foi feita sem conta, e nada rodou na Cloudflare. Ela cobre:
+- SOL-R03: outra conta com a mesma chave recebe a recusa `CHAVE_EM_USO`.
+- ACE-R09: a classe da operação no catálogo é conferida no batch.
+- A atribuição válida é escolhida entre as candidatas e revalidada no batch.
+- SOL-R08: a rejeição da pendência com pessoa provável passou a ser aceita. Isso mudou o CHECK no DDL 08 e na migration `0008`.
+- R-05: o conferidor exige o envelope de sucesso.
+
+As seis regressões novas falham no código auditado e passam no corrigido. O roteiro completo, num clone limpo, deu 86 de 86.
+
+A reauditoria foi concluída na rodada 050. [Parecer](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f5b17407a20b85f312b28dfeb92ce71bfb60de33/Contexto/rodadas/2026-11-17-050-banco-p2-reauditoria-local.md)
+
+## Banco P2, mandato 08: migrations do núcleo e unidade de trabalho validadas no D1 local (17/11/2026, São Paulo)
+
+**Entrega:** PR rascunho, **sem merge**, da branch `claude/p2-migrations-nucleo` para `audit/p1-retomada-binding-20261116`, a partir de `6828248`. Traz `migrations/0001` a `0008`, a ferramenta `docs/banco/ferramentas/migracoes.mjs`, a camada de dados em `worker/banco/`, os testes em `tests/banco/`, a CI `.github/workflows/banco.yml`, o modo de leitura do esquema e os dados fictícios de homologação em `docs/banco/homologacao/`, e o relatório `docs/banco/ensaios/P2.md`, com as saídas em `p2-local/saidas/`. O registro está na [rodada 047](rodadas/2026-11-17-047-banco-p2-local-mandato-08.md). O mandato é o da [rodada 046](rodadas/2026-11-17-046-banco-p1-aceite-e-mandato-08.md), com a [D-041](DECISOES.md).
+
+**Resultado:** tudo foi feito sem conta, e nada rodou na Cloudflare. As oito migrations aplicam limpas num D1 local vazio, e a segunda aplicação não tem pendência. O catálogo, os dois registros, os checksums e as chaves estrangeiras conferem (5 de 5, e 47 de 47 na pasta). Os 80 testes passam no D1 local: as regras P2 do núcleo, C1 a C13 sobre o tipo fictício, os controles negativos e a arquitetura. ADR-B004 e ADR-B007 estão APROVADOS pela D-041. A DP-25 continua aberta, e a DP-16 foi ajustada pela D-041.
+
+**Próximo:** auditoria independente da entrega (ChatGPT, D-040). Depois, a autorização do responsável para criar o D1 de homologação, aplicar as migrations e carregar os dados fictícios, e as medições na homologação.
+
+
+## Banco P1, mandato 07: roteiro remoto corrigido e controles provados no local (16/11/2026, 14h26, São Paulo)
+
+**Entrega:** o mesmo PR [#20](https://github.com/caiolunardi/GRADIP_Plataforma/pull/20), ensaio em rascunho e **sem merge**, na branch `claude/p1-prova-remota`, a partir de `2655abb`. As correções estão em `0341563` e `10d3ab7`; o SHA testado é `10d3ab73b8de68b1a2bff601bfe51409863ab704`. O relatório é a seção 17 de `docs/banco/ensaios/P1_REMOTO.md`, e as evidências estão em `p1-remoto/saidas-teste-local/` e em `p1-remoto/saidas-controle-remoto/`. O registro está na [rodada 038](rodadas/2026-11-16-038-banco-p1-mandato-07-roteiro-remoto-corrigido.md), e o SHA final, na descrição do PR. O mandato é o da rodada 037, na branch `audit/chatgpt-p0-banco-claude-20261115` (`285def6`).
+
+**Resultado:** a correção foi feita sem conta e nada rodou na Cloudflare. A conta, o nome e o UUID passam a ser comparados na saída original do Wrangler, e só o que é gravado sai sem os identificadores. O alvo é reconfirmado antes de escrever, restaurar e excluir, também na retomada. A restauração só roda com a mudança de controle confirmada antes. A limpeza exige a exclusão confirmada e uma nova listagem válida. A matriz agora falha com saída vazia ou registro ausente. Os controles com respostas fictícias do Wrangler deram 32 de 32. O ensaio local deu 41 de 41, com controle 10 de 10, e o roteiro rodou as dez etapas com a matriz em 55 de 55.
+
+**Próximo:** auditoria independente da correção. Depois, o registro do G0 e a autorização própria. Aí o responsável roda o modo remoto (D-040).
+
+
+
+## Banco P1, mandato 06: roteiro da prova remota preparado e testado no local (16/11/2026, 13h26, São Paulo)
+
+**Entrega:** PR [#20](https://github.com/caiolunardi/GRADIP_Plataforma/pull/20), ensaio em rascunho e **sem merge**, da branch `claude/p1-prova-remota` para a do PR #19 (`claude/p1-ensaio-local-d1`), a partir de `e50aa5b`. Traz o relatório `docs/banco/ensaios/P1_REMOTO.md`, o roteiro PowerShell, as etapas e a matriz em `docs/banco/ensaios/p1-remoto/`, e as correções em `p1-local/` (`4c57bf3687e950a7d57b3826194468a9051241b3`). O registro está na [rodada 036](rodadas/2026-11-16-036-banco-p1-prova-remota-mandato-06.md), e o SHA final, na descrição do PR. O mandato é o da rodada 035, na branch `audit/chatgpt-p0-banco-claude-20261115` (`5186231`).
+
+**Resultado:** preparação sem conta, nada rodou na Cloudflare. As três correções da auditoria estão feitas: o código de saída da matriz, os avisos separados do erro de SQL com o log bruto, e o C9 pelo efeito em cada motor. O controle de falha da matriz deu 10 de 10, e o ensaio local refeito deu 41 de 41. O roteiro `prova_remota.ps1` rodou inteiro no modo local, com 48 de 48 itens na matriz. O G0 não está registrado, e o modo remoto para na parada 0. Os recursos remotos são o D1 descartável, a sessão remota do Wrangler e, opcional, um Worker temporário para a CPU e o H-P1-08. Dois achados vão para o responsável. A exportação do D1 só recarrega num D1 vazio depois de reordenada, quando houve reconstrução de tabela (DP-25). A projeção de volume com os volumes do segundo parecer fica acima do critério (756 MB em 10 anos), o que é preliminar e depende da calibração no remoto.
+
+**Próximo:** auditoria independente do roteiro. Depois, o registro do G0 e a autorização própria. Aí o responsável roda o modo remoto (D-040), e os resultados entram em outra rodada.
+
+
+
+## Banco P1 local, mandato 05: o esquema aplicado como migrations no D1 local (16/11/2026, 09h21, São Paulo)
+
+**Entrega:** PR [#19](https://github.com/caiolunardi/GRADIP_Plataforma/pull/19), ensaio em rascunho e **sem merge**, da branch `claude/p1-ensaio-local-d1` para a do PR #13 (`claude/arquitetura-banco-rodada-1`), a partir de `743a406`: relatório em `docs/banco/ensaios/P1.md`, roteiro reproduzível e saídas em `docs/banco/ensaios/p1-local/` (`f98b04c`) e registro na [rodada 034](rodadas/2026-11-16-034-banco-p1-local-mandato-05.md); o SHA final está na descrição do PR. O mandato é o da [rodada 033](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0dcb73b734449c534a3a195c23ab50b3b198005f/Contexto/rodadas/2026-11-16-033-banco-p0-encerramento-e-mandato-05.md), no PR #15.
+
+**Resultado:** com o Wrangler 4.162.0 só em modo local, sem conta e com dados fictícios, os portões locais do P1 passaram: matriz de 41 itens, todos com o critério atendido. Os 18 arquivos da proposta entram como estão por `wrangler d1 migrations apply --local`, com os 198 comentários depois do `;`, e o banco fica igual ao da ferramenta; C1 a C13 dão o mesmo resultado do SQLite, menos a mensagem do C9, que tem o mesmo efeito; o batch desfaz tudo e o relógio do banco, medido de dentro de um Worker local, serve ao instante da decisão; a migration que falha não deixa nada, e a reconstrução do C8d preserva as referências; o registro das migrations e o checksum de ensaio conferem; NEGADO e CONFLITO podem ser registrados no próprio batch.
+
+**ADRs e CL-2:** ADR-B004 e ADR-B007 continuam PROPOSTOS até a parte remota. A CL-2 não é necessária na rota local; a recomendação é reposicionar no gerador do P2 mesmo assim, e a decisão é do responsável.
+
+**Próximo:** reexecução independente do roteiro no SHA final. A parte remota (D1 descartável, medições e recuperação) só começa com a autorização específica do responsável, que roda o Wrangler (D-040).
+
+
+
+## Banco P0, mandato 04: CL-4 aplicada e decisões da P0 registradas no PR #13 (16/11/2026, 01h40, São Paulo)
+
+**Entrega:** PR [#13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13), rascunho e **sem merge**, a partir de `fb9d607`: documentação em `72a9797` e registro na [rodada 032](rodadas/2026-11-16-032-banco-p0-cl4-e-decisoes.md); o SHA final está na descrição do PR. A base foi aceita pelo responsável na [D-039](https://github.com/caiolunardi/GRADIP_Plataforma/blob/45263ac171efa0c523a98908f713f8d2ca216365/Contexto/DECISOES.md#d-039--base-do-banco-escolhida-na-p0-16112026) (PR #15), depois da revisão independente do confronto do PR #18.
+
+**Classificação (CL-4):** `EXC-R07` passa à confiança Indiciária: a ausência de limite foi observada no formulário de exclusão em `a08959c`, e a confirmação com o Serviço de Graduação fica para o P4 de Exclusão. `AUD-R04` passa à confiança Parcial: a equivalência ao legado vale só para os campos estruturados de identificação em `aud_alteracoes`; navegação e termos de busca (DP-10) e texto livre (DP-21) são diferenças deliberadas, decididas antes do P3, com a instituição.
+
+**Decisões registradas (D-039):** princípios adotados; DP-01 fechada (fluxo da seção 2 da governança e conferência automatizada das migrations no PR a partir do P2); B001, B002, B005, B008, B009 e B010 aprovados, B003 com a CL-3 e B006 com a I-4, B004 e B007 propostos até as provas do P1; ACE-R09 decidida (DN-1); DN-2 a DN-5; Trancamento Total como primeiro piloto de escrita, com a Grade pública antes ou junto; marcos das correções e incorporações nos pacotes P1 a P4. Os papéis da D-040 entraram na governança.
+
+**Resultados:** `ddl.mjs conferir` e `ddl.mjs dicionario --conferir` com código 0 e 0 (51 verificações, 15 planos), com saída igual à de `fb9d607`. Esquema e dados semeados iguais: o DDL mudou só em duas anotações.
+
+**Pendências do P1:** sem conta, a rota real das migrations com a CL-2 e o ensaio da recusa e do conflito no batch; depois, com autorização específica, o D1 descartável, as medições e a recuperação. **Próximo:** conferência independente do SHA final.
+
+
+
 ## P4 — CONCLUÍDA E INTEGRADA À MAIN (13/11/2026 23h08, São Paulo)
 
 **Estado real confirmado no GitHub:** PR [#9](https://github.com/caiolunardi/GRADIP_Plataforma/pull/9) foi integrado com método **merge** e histórico preservado. Commit Git `32edc2eac8bf694c66e8229514f9e2ee7d3dadc7` (14/11/2026 02:08:12 UTC), após autorização explícita do responsável. A branch `main` recebeu integralmente o PR e seu histórico; o diff do código P4 contra `main` está zerado. Este fechamento posterior é **apenas documental**, sem alterar o código/testes auditados.
@@ -334,6 +638,11 @@ O responsável compartilhou a saída do Windows PowerShell 5.1, após atualizar 
 
 - Usuário conferiu no navegador o deploy da sidebar de **cinco categorias recolhíveis** do Portal dos Servidores; os dois portais seguem **beta visual com dados fictícios** e sem funcionalidade institucional. Os trechos históricos abaixo que dizem "servidor a publicar" não são o estado atual.
 - **Banco não aprovado:** Claude em `claude/arquitetura-banco-rodada-1` (SHA visto `4b9227bc`), Grok em `grok/arquitetura-banco-independente` (SHA visto `6cc7ba7c`), nenhum PR aberto ao consultar em 13/11. O Claude teve limite de contexto; Grok avançou até checkpoint próprio e verificações locais, mas **ambos aguardam entregas finais/pareceres para auditoria**. Nenhuma migration autorizada.
+- **Atualização de 15/11/2026 (banco):** a rodada 1 do Claude foi concluída no PR [#13](https://github.com/caiolunardi/GRADIP_Plataforma/pull/13), rascunho e sem merge, com o veredito do autor APTA COM RESSALVAS (pronta para a auditoria do P0, não para implementação). Ver [MANDATOS](MANDATOS_BANCO_CLAUDE_GROK.md), seção B, e a [rodada 026](rodadas/2026-11-15-026-arquitetura-banco-rodada-1.md).
+- **Atualização de 15/11/2026, 14h15 (banco, P0):** a auditoria independente do PR [#15](https://github.com/caiolunardi/GRADIP_Plataforma/pull/15) não aprovou a P0 sobre `0bfa1b9` e apontou o bloqueante B-01: a concessão de acesso não entrava no predicado da escrita. O mandato 01 da P0 corrigiu o B-01 no mesmo PR #13, ainda rascunho e sem merge (`892b2b2` e `ee9f299`): a marca da unidade de trabalho só entra se a autorização vale no estado da transação que grava (ACE-R09, proposta; ADR-B004 revisto, continua PROPOSTO). Nos cenários C12a a C12l e C3c, com dados fictícios no SQLite local, a conclusão de um pedido ainda na versão esperada é recusada depois de confirmada a revogação, sem nenhum efeito de negócio, e o molde auditado concluía o mesmo pedido (C12d). Ferramenta com código 0 e 0 (43 verificações, 15 planos). **A P0 continua sem aceite:** faltam a nova revisão independente, com a reexecução B-02, e a decisão do responsável. Ver a [rodada 027](rodadas/2026-11-15-027-banco-p0-b01-corrigido.md).
+- **Atualização de 15/11/2026, 16h38 (banco, P0, mandato 02):** a reauditoria do PR [#15](https://github.com/caiolunardi/GRADIP_Plataforma/pull/15) encerrou o B-02 e apontou um resíduo do B-01: em `a5e58d5`, o fim da atribuição e a expiração da sessão eram comparados com a hora que o Worker capturava antes do batch. A correção está no PR #13, ainda rascunho e sem merge (`17d3b7d`, sobre a base `a5e58d5`): o instante da decisão é lido do relógio do banco pela primeira instrução do batch, em UTC e com milissegundos, e a guarda, a classificação, as datas gravadas e a recusa usam esse mesmo instante (início inclusivo; fim e expiração exclusivos). Com relógio controlado e dados fictícios no SQLite local, a atribuição que vence e a sessão que expira entre a checagem prévia e a decisão dão NEGADO (ATRIBUICAO_FORA_DA_VIGENCIA; SESSAO_INVALIDA), sem nenhum efeito de negócio; no instante exato, a guarda recusa; o controle positivo conclui uma vez; e o molde de `a5e58d5` concluía o mesmo pedido (C13a a C13h). Ferramenta com código 0 e 0 (51 verificações, 15 planos). **A P0 continua sem aceite:** faltam a nova revisão independente sobre o SHA de entrega e a decisão do responsável; o D1 continua no P1. Ver a [rodada 028](rodadas/2026-11-15-028-banco-p0-vigencia-relogio.md).
+- **Atualização de 16/11/2026, 01h40 (banco, P0, mandato 04):** o responsável aceitou a base Claude `fb9d607` (D-039), e o PR #13, ainda rascunho e sem merge, recebeu a correção CL-4 e o registro das decisões da P0. Ver a seção no topo deste arquivo e a [rodada 032](rodadas/2026-11-16-032-banco-p0-cl4-e-decisoes.md).
+- **Atualização de 16/11/2026, 09h21 (banco, P1 local, mandato 05):** o PR de ensaio [#19](https://github.com/caiolunardi/GRADIP_Plataforma/pull/19), rascunho e sem merge, traz a prova local do P1 no D1 via Wrangler, com dados fictícios e sem conta: os portões locais passaram (41 de 41 itens da matriz). Ver a seção no topo deste arquivo e a [rodada 034](rodadas/2026-11-16-034-banco-p1-local-mandato-05.md).
 - Decisão de referência: **Cloudflare D1 Free** como alvo provisório da rodada, comparação Supabase/PostgreSQL, 10 ms de CPU e leituras/escritas como riscos para medição no P1; Free/Paid continua **DP-16** pendente. Não colocar D1 em produção.
 - **Norma Frontend/UX ratificada:** `Context/lunaris-dev/v1/FRONTEND_UX_STANDARD.md` por DEC-003 em 13/11, commit `1bf1b6b9`. Nova linha de trabalho: receitas de construção → auditoria dos **componentes** → das **páginas** → das **jornadas**, sem reescrita automática e sem afirmar conformidade.
 - Estratégia Git: visual e demonstrativo direto na main com verificação proporcional; banco, segurança, API, dados reais e migrations somente branch/PR/auditoria/aceite humano. Deploy sempre manual e separado da gravação no GitHub.
@@ -485,3 +794,4 @@ Saída do PowerShell fornecida pelo responsável:
 - Adaptação da navegação categorizada no Painel de Solicitações GAS, preservando links internos de cada seção.
 - Todos os 12 links e os modos Menu e Abas continuam; portal dos alunos e Apps Scripts não foram alterados.
 - Código publicado na main, sem deploy ou backend. Ver docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md e rodada 013.
+

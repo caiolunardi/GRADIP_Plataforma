@@ -1,0 +1,11 @@
+import {sqlCadastro} from '../trt-demo/cadastro-google.mjs';
+import {sqlVinculoAdministrador} from '../trt-demo/pessoas-admin.mjs';
+import {TABELAS_RETRATO,MESTRE,idEstavel} from './importacao.mjs';
+const agora='2026-11-29T12:00:00.000Z';
+export const cadastroFicticio={google_client_id:'ficticio-local.apps.googleusercontent.com',email:'mestre.ensaio@usp.br',nome:'Pessoa Administradora Fictícia',numero_usp:'9900003',ingresso_ano:2024,ingresso_semestre:1};
+export const loteFicticio={schema:1,setores:[{sigla:'GRADIP',nome:'Serviço fictício',tipo:'SETOR',emails:['setor.ensaio@usp.br']}],pessoas:[
+ {numero_usp:'001234',nome:'Pessoa Administradora Fictícia',emails_usp:[cadastroFicticio.email],emails_outros:[],pastas:[],fontes:[],vinculos:[{tipo_codigo:'SERVIDOR',unidade_sigla:'GRADIP',cargo:null}]},
+ {numero_usp:'000002',nome:'Aluna Fictícia',emails_usp:['aluna.ensaio@usp.br'],emails_outros:['alt@exemplo.invalid'],pastas:['pasta-ficticia-00001','pasta-ficticia-00002'],fontes:[],vinculos:[{tipo_codigo:'ALUNO',unidade_sigla:null,cargo:null,ingresso_ano:2023,ingresso_semestre:null}]},
+ {numero_usp:'000003',nome:'Docente Fictícia',emails_usp:[],emails_outros:[],pastas:['pasta-ficticia-00003'],fontes:[],vinculos:[{tipo_codigo:'DOCENTE',unidade_sigla:null,cargo:null}]}]};
+export async function fixture(b){const d=b.db,run=async a=>{for(let j=0;j<a.length;j+=30)await d.batch(a.slice(j,j+30).map(q=>d.prepare(q)));};
+ await run(["CREATE TABLE demo_congregacao(id INTEGER PRIMARY KEY,marca TEXT NOT NULL)","INSERT INTO demo_congregacao VALUES(1,'GRADIP-CONGREGACAO-20261130-ISOLADO')",...sqlCadastro(cadastroFicticio),...sqlVinculoAdministrador(),`INSERT INTO ace_identidades(id,provedor,sujeito,email_login,dominio_hospedado,pessoa_id,vinculacao,primeiro_acesso_em,ultimo_acesso_em) VALUES('${idEstavel('identity')}','GOOGLE','sujeito-local-ficticio','${cadastroFicticio.email}','usp.br','${MESTRE}','MANUAL','${agora}','${agora}')`,`INSERT INTO ace_mestres VALUES('${MESTRE}','${idEstavel('identity')}','${agora}')`]);return {run,retrato:async()=>Object.fromEntries(await Promise.all([...TABELAS_RETRATO,'doc_pastas_importadas','ins_contatos_setor'].map(async t=>[t,(await d.prepare('SELECT * FROM '+t).all()).results])))};}

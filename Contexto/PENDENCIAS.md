@@ -1,5 +1,224 @@
 # Pendências — GRADIP Plataforma
 
+## Consolidação no main — rodada 154
+
+- [x] Branch de consolidação da linha principal (#13 … #53) e varredura de segredos e dados reais.
+- [x] Prova 9 do `p3_gmail_0046` sem depender do histórico do git.
+- [x] Índice com o destino proposto para os 25 PRs fora da linha.
+- [ ] Merge do PR de consolidação no `main` (merge commit), pelo responsável.
+- [ ] Fechar os degraus #13, #19–#22, #27 e #37–#53 com comentário apontando a consolidação.
+- [ ] Decidir os grupos 1 e 2 do índice; grupo 3 (P3) quando a homologação P3 for encerrada.
+- [ ] B1: Trancamento Total completo, em PR direto para o `main`.
+
+## Auditoria do pacote 144–151 e correções — rodada 153
+
+- [x] Auditoria independente do Claude do pacote publicado `057eb8a` ([parecer](../docs/auditorias/claude-pacote-144-151-20261130/PARECER.md)): aprovado.
+- [x] A1: preservar o login alternativo quando só o e-mail USP muda.
+- [x] Meus pedidos, histórico e aviso de pendente do TT por pessoa (todas as contas de login dela).
+- [x] A2 decidido pelo responsável: e-mails da base confiáveis; login alternativo segue automático.
+- [ ] Revisão do PR, publicação com `-AtualizarPortais` (sem reimportar) e conferência no PC autenticado.
+- [ ] A3 (baixa): ao migrar serviços sazonais, impedir que a janela com pedidos deixe de conter a data deles (por exemplo, permitir só prorrogar o encerramento).
+- [ ] Alinhar `SOL.RECIBO.REENVIAR` e `propriosDaConta` à regra por pessoa quando o módulo SOL entrar no portal.
+
+## Migração funcional por pares — rodada 152
+
+- [x] Mapear regras/dependências do legado 01f944dd e estado do portal 9a614428; documentar cronograma e lacunas.
+- [x] Registrar a diretriz do responsável: formulário e gerenciador são uma entrega operacional conjunta.
+- [ ] Executar o primeiro pacote combinado de revisão/fecho TRT (B0+B1) após encaminhamento de implementação; não remover o ensaio ou ativar e-mails por inferência do plano.
+- [ ] Levantar em lista única os gerenciadores EXC/TRP e os processos/formulários BUSP/Intercâmbio, em paralelo ao calendário dos pares conhecidos.
+- [ ] Seguir B2–B12 conforme [cronograma](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md), revisando o esforço depois de TRT/HAB.
+- [ ] Conferir/migrar pendentes e histórico por serviço, com uma fonte de escrita e sem nova carga geral de Pessoas.
+
+O registro de publicação de 151 e a auditoria do pacote continuam abaixo; este plano não representa nova homologação nem implantação.
+
+
+## Formulários e períodos — rodada 151
+
+- [x] Primeiro bloco do plano 150: API agregada, menu/editor, matriz, situação no aluno e integração TRT.
+- [x] Migration aditiva 0050 sem concessões; atualização explícita com backup adicional e comparação de preservação.
+- [x] Preservar People real, calendário existente, histórico e ensaio exclusivo da identidade mestre original.
+- [x] Publicação da revisão 057eb8a3 nos dois portais informada pelo responsável: 0050 aplicada, total 18 migrations e FK zero; importação não repetida.
+- [x] JSON final recebido e funcionamento das configurações confirmado pelo responsável, com captura de TRT contínuo habilitado. Ver [resultado informado](../docs/portal/FORMULARIOS_E_PERIODOS_PUBLICACAO_INFORMADA_20261129.json). Registro não equivale a nova leitura remota independente.
+- [x] Auditoria independente pelo Claude após a conferência funcional (rodada 153).
+- [ ] Migrar os formulários seguintes com calendários próprios; não declarar que o D1 já controla os Apps Scripts que leem PERIODOS.
+
+Este bloco substitui os comandos antigos pendentes para uma atualização acumulada; os registros das rodadas anteriores abaixo são históricos.
+
+
+## Fila de trancamento — rodada 148 e pacote acumulado
+
+- [x] Busca automática no D1, combinada com situação e período inclusivo de recebimento em Brasília.
+- [x] Histórico de recebimento/conclusão/reabertura com data e responsável, sem notas internas no histórico.
+- [x] Preservar filtros/página ao abrir e voltar; atualizar fila e histórico depois do atendimento, com ajuste da última página.
+- [x] Preservar o cadastro real, matriz e ensaio exclusivo do mestre; sem migration, importação ou concessão nova.
+- [x] Publicar a revisão acumulada (rodadas 144–148): incluída na publicação acumulada de `057eb8a` (rodada 151).
+- [ ] Conferir login, seções, Pessoas, acompanhamento e fila/histórico do ensaio nos dois portais publicados.
+- [ ] Depois da conferência funcional, encaminhar o pacote ao Claude para auditoria independente.
+
+
+## Acompanhamento e atendimento — rodada 147
+
+- [x] Meus pedidos com lista paginada, filtro, detalhe, histórico público e impressão do comprovante da própria conta.
+- [x] Resumo da equipe com contagens reais e atalhos para a fila filtrada, condicionado ao acesso ao gerenciador.
+- [x] Preservar o ensaio de envio exclusivo da identidade mestre, o cadastro real e a matriz de acessos.
+- [x] Reutilizar operações do catálogo; sem nova migration, perfil ou concessão.
+- [ ] Publicar a nova revisão acumulada no PC autenticado com um único `-AtualizarPortais`, sem repetir a importação.
+- [ ] Conferir login, categorias, conferência de Pessoas e acompanhamento/atendimento nos portais publicados.
+- [ ] Depois da conferência funcional, encaminhar o pacote ao Claude para auditoria.
+
+
+## Conferência de Pessoas — rodada 146 e estado consolidado
+
+- [x] Importação real concluída, conforme JSON do responsável: 624 pessoas, 625 vínculos e 17 migrations; preservar cadastros e permissões posteriores.
+- [x] Publicação/funcionamento da busca e das etiquetas confirmados pelo responsável. Não há nova prova remota independente nesta rodada.
+- [x] Conferência sob demanda, contagens autorizadas, filtros combinados e retorno da ficha com atualização.
+- [x] Separar informações opcionais e manter confirmação de contas restrita à administração.
+- [x] Alinhar README e guias de Pessoas/Conta/TRT ao estado real, identificando registros antigos como históricos.
+- [ ] Publicar a nova revisão acumulada (login, seções do aluno e conferência) com `-AtualizarPortais`, no PC autenticado, sem repetir a importação.
+- [ ] Conferir funcionamento nos portais publicados; depois encaminhar ao Claude para auditoria, conforme pedido do responsável.
+- [x] Próximos blocos da rodada 146: acompanhamento e resumo implementados na rodada 147; ainda aguardam publicação conjunta.
+
+As listas abaixo preservam o histórico de cada rodada. O estado consolidado acima e ATUAL.md prevalecem sobre pendências operacionais antigas já superadas por execução relatada.
+
+
+## Pacote combinado de login e seções — rodada 145
+
+- [x] Autorização para antecipar o segundo pedido e juntar os dois em um deploy/conferência, enquanto o responsável está no ROG Ally.
+- [x] Cinco seções do aluno, busca global, retorno à seção, links antigos e menu móvel.
+- [x] BUSP, intercâmbio e contagem como prévias informativas; Atendimento em preparação, Grade direta e Ajuda preservada.
+- [ ] Publicar a revisão combinada nos dois portais com `-AtualizarPortais` e conferir login, e-mail alternativo e categorias em uma rodada.
+
+O bloqueio visual da rodada 144 foi substituído por esta autorização expressa. A rodada 144 ainda não foi publicada isoladamente.
+
+## Login e próximo pedido visual — rodada 144
+
+- [x] Botão Google no próprio menu da conta e visual compartilhado em claro/escuro, com espaçamento.
+- [x] Implementar acesso pelo e-mail alternativo Google atual, autorizado explicitamente pelo responsável; preservar confirmação e matriz de acesso.
+- [ ] Publicar a revisão fixada nos dois portais com `-AtualizarPortais` e conferir o login/visual pelo responsável.
+- [x] Na rodada 145, o responsável autorizou antecipar a reformulação por seções e juntar a publicação/conferência dos dois pedidos. Grade e Ajuda preservadas; serviços adicionais como prévias.
+
+## Etiquetas de vínculo — rodada 143
+
+- [x] Centralizar Aluno azul, Servidor amarelo e Docente verde nos temas claro/escuro.
+- [x] Reutilizar a etiqueta nas identificações de pessoas e nos dois portais; preservar vínculos simultâneos.
+- [x] Conferir busca/cadastro, conta, cores, contraste e acesso no Chromium/D1 local.
+- [ ] Publicar a revisão fixada com `-AtualizarPortais` no PC autenticado e confirmar o JSON final. A carga real está concluída; não repetir a importação.
+
+## Extensão Chrome de apoio aos servidores — roadmap futuro (28/11/2026)
+
+Visão solicitada pelo responsável: uma ponte entre o Júpiter aberto pelo servidor e o portal GRADIP. [Roadmap e escopo](../docs/portal/ROADMAP.md#extensão-chrome--ponte-júpiter--gradip).
+
+- [x] Registrar a extensão no roadmap: importar informações para o portal e preencher campos no Júpiter, com decisão e cliques de confirmação sempre humanos.
+- [ ] Definir o primeiro recorte de importação assistida da ficha de aluno para Pessoas, incluindo atualização/conflitos e dados ausentes.
+- [ ] Evoluir para leitura e preenchimento assistido de estrutura curricular.
+- [ ] Acrescentar outras ferramentas para servidores conforme os fluxos forem definidos.
+
+Etapa de planejamento; nenhuma extensão implementada ou acesso ao Júpiter iniciado por este registro.
+
+## Sidebar e conta — rodada 139 (registro histórico)
+
+Publicação posteriormente informada e aprovada pelo responsável; a linha histórica de publicação não é uma pendência operacional nova.
+
+- [x] Manter sidebar nos dois portais e eliminar a preferência global por abas.
+- [x] Preservar as abas internas; verificar clique e teclado de Diplomas.
+- [x] Centralizar identificação/acessos somente para leitura, aparência e saída no cabeçalho.
+- [x] Proteger a leitura da conta pelo cookie, sem alvo fornecido pelo navegador; limpar dados na saída/troca.
+- [x] Verificar D1 local, Chromium, acessibilidade e regressão de Pessoas/Trancamento; ver resumo da rodada.
+- [ ] Publicar a revisão fixada pelo bootstrap no PC autenticado e conferir os dois links beta.
+- [ ] Projetar notificações com eventos e contagens reais em etapa futura.
+
+## Pessoas — rodada 138 (registro histórico)
+
+As tarefas operacionais abaixo eram pendentes naquela rodada. A importação/publicação reais foram concluídas na rodada 141, conforme relato registrado; o estado vigente está no início deste documento.
+
+- [x] Conectar pesquisa e fichas ao banco, com gravação atômica e versão.
+- [x] Completar cargo, setor, contatos atuais, ingresso e referência Drive.
+- [x] Implementar configuração individual por módulo/setor, confirmação de identidade e proteção do administrador mestre.
+- [x] Automatizar cenários de cadastro/edição, negações, concorrência e recuperação de resposta; manter TRT em regressão.
+- [ ] Publicar pelo bootstrap fixado no PC já autenticado e conferir a ficha da administração com Google real.
+- [ ] Ensaiar no computador da apresentação, nos mesmos URLs beta.
+- [ ] Preparar migração da planilha real: mapeamento, deduplicação, ensaio e reversão. Naquela rodada, a instância ainda era de teste; a conversão real posterior está registrada na rodada 141.
+- [ ] Implementar os fluxos futuros de grade/departamento/docente, aproveitamento e financeiro; configuração de acesso não os encerra.
+
+## Trancamento total — pedido em destaque (28/11/2026)
+
+Rodada 137: o responsável confirmou o funcionamento do formulário autenticado e pediu uma apresentação mais clara do requerimento. A tela passa a destacar trancamento total, abrangência e semestre vigente. A identificação pré-carregada fica em resumo; campos de correção ficam recolhidos, abrindo automaticamente quando faltam dados ou há erros. Justificativa, confirmação e botão citam explicitamente o trancamento.
+
+**Verificação:** 29/29 testes locais, incluindo as duas jornadas Chromium, perda de resposta/idempotência, troca de conta e acessibilidade sem violações nos oito recortes de aluno/equipe, 320/1280 px e claro/escuro. Quatro builds Vite aprovados e revisão visual desktop/mobile. Nenhuma mudança no backend, cadastro, declaração aceita ou regras do requerimento. A revisão de interface ainda precisa ser publicada no PC já autenticado; os registros do piloto devem ser reaproveitados. Ver [rodada 137](rodadas/2026-11-28-137-clareza-formulario-trancamento.md).
+
+## Piloto — publicação pelo responsável com login padrão (28/11/2026)
+
+**Rodada 136, encaminhamento vigente.** O responsável já está autenticado no Wrangler como a conta institucional, no PC de casa. A indicação anterior de `--profile` em `login` e `whoami` estava errada. O pacote foi corrigido para usar `default` por ambiente, conferir conta/UUID e preparar a configuração privada neste PC sem depender das pastas do trabalho. Não é necessário Grok para operar o piloto.
+
+Gate atual **28/28 PASS**, incluindo Chromium/D1 local e recusas de conta/perfil/preparo. O bootstrap faz o gate, quatro builds e dois dry-runs antes da publicação e pode guiar o primeiro login Google/confirmar o vínculo nominal de teste. Cliente Web é reaproveitado por metadados públicos; se oculto, pede o ID público existente, sem ler segredos.
+
+O deploy genérico informado pelo responsável republicou os assets antigos do aluno; o próximo deploy deve usar o bootstrap fixado, que preserva essa versão e atualiza os dois portais. Publicação deste pacote e ensaio real ainda pendentes. Ver [rodada 136](rodadas/2026-11-28-136-publicacao-login-padrao.md) e [roteiro operacional](../laboratorio/trt-demo/README.md).
+
+## Congregação — Google real e cadastro acadêmico de teste (28/11/2026)
+
+**Encaminhamento vigente, substitui o acesso por código/personas descrito abaixo.** O responsável confirmou sua conta institucional de teste e a mesma conta para os dois portais. A home permanece pública; o formulário de trancamento total pede Google e carrega nome, número USP fictício, e-mail e ingresso do cadastro no D1 exclusivo do piloto. Outros formulários permanecem prévias.
+
+A identidade não é semeada: o primeiro login Google validado pelo núcleo cria o sujeito verdadeiro e vínculo AUTOMATICA. O operador confirma explicitamente essa única identidade de teste antes do uso do gerenciador. Não há elevação automática de perfil na rota de login. A preparação fica registrada na tabela técnica do piloto, sem fabricar evento de auditoria do produto.
+
+PR #38 permanece empilhado sobre #37, sem merge. Alvos: os dois Workers beta existentes e `gradip-demo-congregacao-20261130`; nenhuma alteração no banco/Worker do B5. Janela termina em 02/12 às 00h BRT, com prévias públicas preservadas. Classificação N3-C2 localizada em acesso/vínculo/escrita e N2-C2 na interface.
+
+**Gate local concluído na rodada 135:** 24/24 testes passaram, incluindo Chromium e D1 local real com JWKS fictício; quatro builds, dois dry-runs e 14 conferências Node de sintaxe também passaram. Foi corrigida apenas uma espera do teste de navegador. A conferência Windows e o ensaio Google real ainda cabem ao operador. O link ao vivo foi inspecionado sem login e ainda exibia a prévia antiga com “Simular envio”; não é evidência de bypass de autenticação. O bootstrap mantém seu gate antes da publicação. Ver [rodada 135](rodadas/2026-11-28-135-gate-google-e-versao-publicada.md).
+
+Próximo passo: executar o [encaminhamento único do Grok](../laboratorio/trt-demo/README.md), verificar a jornada e sair dos dois portais. Depois ensaiar no outro computador que será usado na Congregação. Conta/config/IDs privados fora do Git. Ver [rodada 134](rodadas/2026-11-28-134-google-real-piloto.md).
+
+## Congregação — usar os dois URLs beta existentes (28/11/2026)
+
+O responsável determinou operar o formulário e o gerenciador ao vivo nos links já publicados: `gradip-plataforma-beta.gradip-usp.workers.dev` e `gradip-servidores-beta.gradip-usp.workers.dev`, com dados fictícios e indicação BETA. O portal será o encerramento da apresentação, depois dos Apps Scripts. O encaminhamento de criação de novos URLs da rodada 132 está substituído.
+
+Publicador do PR #38 retargetado somente aos dois Workers beta, com preservação das versões anteriores, D1 fictício separado, código do piloto e smoke completo. Demais módulos continuam prévias públicas. Após 02/12 às 00h BRT, os URLs continuam acessíveis no build visual de reserva. Nenhuma mudança no B5 ou em dados institucionais. Ver [rodada 133](rodadas/2026-11-28-133-piloto-nos-links-beta.md) e [operação do Grok](../laboratorio/trt-demo/README.md). Publicação e smoke remotos ainda aguardam o PC autorizado; não declarar os links atualizados antes da conferência.
+
+## Congregação de 30/11 — demonstração isolada (28/11/2026)
+
+O responsável precisa apresentar, em 15 minutos e em outro computador, o formulário de trancamento total e o gerenciador funcionando juntos. Preparado laboratório exclusivo sobre o PR #37: duas personas fictícias, frontend e núcleo de pedidos reais, D1 separado, dois hosts para cookies independentes, acesso demonstrativo identificado e protegido por senha, sem efeito no Google ou no B5. Recursos novos com nomes fixos; expiração em 02/12 às 00h BRT. Perfil N2-C2 deste demonstrador, reutilizando os controles do produto.
+
+[Operação para o Grok](../laboratorio/trt-demo/README.md) e [roteiro dos 15 minutos](../apresentação/ROTEIRO_30NOV_PILOTO.md). Publicador e smoke preparados; publicação remota e ensaio no computador de apresentação ainda dependem da execução no PC autorizado. Não declarar URLs online antes de confirmar o resultado. Não incorporar o verificador fictício ao produto. O saldo P3 permanece inalterado.
+
+## P4 do banco — piloto de trancamento total conectado (28/11/2026)
+
+A pedido do responsável, a jornada de trancamento total foi implementada em branch própria sobre o produto do PR #27 (`68e120ea`), sem integrar os PRs anteriores ou publicar. Perfil localizado: N2-C2 na interface; N3-C2 na sessão, justificativa restrita e escrita. A D-039 já escolhia este piloto; o responsável agora autorizou sua implementação. Não reabrir a P4 visual anterior.
+
+Entrega: login Google pelo núcleo existente, dados do aluno, confirmação de pedido pendente, envio atômico/idempotente, comprovante e consulta própria; consulta/conclusão/reabertura pela equipe com autorização/versão/auditoria. Migration nova 0047, gerada; as 14 anteriores permanecem byte a byte. TRT continua desligado por padrão no Worker e o build requer configuração explícita.
+
+Verificação local: banco 192/192; frontend 92/92; pacote agrupado TRT 15/15; Chromium com Worker/D1 locais, oito combinações tela/largura/tema sem violação axe detectada ou overflow; três builds Vite. Google e dados fictícios, nenhum e-mail enviado. São autochecagens locais, não prova Google remota ou parecer independente.
+
+Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativação em homologação no alvo autorizado. Preservar runtime B5, teto de e-mails e o saldo oficial de 25 critérios abertos do parecer de 28/11 (20 H + 5 E); nenhum foi encerrado por este incremento. Sem merge, migration remota ou deploy nesta rodada.
+
+[Guia funcional e ativação](../docs/formularios/TRANCAMENTO_TOTAL.md) · [Rodada 131](rodadas/2026-11-28-131-p4-trancamento-total-piloto.md) · [Validação](../docs/formularios/trancamento-total-validacao/RESUMO.json).
+
+## Histórico anterior ao piloto de formulário
+
+## Banco — entrega local do P3 (17/11/2026, atualizada em 22/11/2026, mandato 13)
+
+- [x] Claude entregar o P3 local conforme o mandato 09 (rodada 055): PR rascunho da branch `claude/p3-acesso-adaptador` para `claude/p2-migrations-nucleo`, [rodada 056](rodadas/2026-11-17-056-banco-p3-local-mandato-09.md).
+- [x] Revisão independente do PR do P3: [rodada 057](https://github.com/caiolunardi/GRADIP_Plataforma/blob/bd45ee1d41639d74de7f487d8e1697e40dbc225e/Contexto/rodadas/2026-11-17-057-banco-p3-auditoria-mandato-09.md), com quatro achados e três ressalvas.
+- [x] Claude corrigir os achados P3-B-01 a P3-B-04 e responder P3-NB-01 a P3-NB-03 (mandato 10) no mesmo PR: [rodada 058](rodadas/2026-11-17-058-banco-p3-correcoes-mandato-10.md).
+- [x] Reauditoria das correções do mandato 10: [rodada 059](https://github.com/caiolunardi/GRADIP_Plataforma/blob/0ef2484ebb3c4db0498ddbb314630c4bbf90466e/Contexto/rodadas/2026-11-17-059-banco-p3-reauditoria-mandato-10.md), com P3-B-02 a B-04, NB-01 e NB-03 encerrados e dois resíduos (P3-B-01 e P3-NB-02) e a fixture I-3 no Windows (P3-NB-04).
+- [x] Claude corrigir os resíduos e a fixture (mandato 11) no mesmo PR: [rodada 060](rodadas/2026-11-17-060-banco-p3-residuos-mandato-11.md).
+- [x] Reauditoria do mandato 11: aceite técnico local em `2a904de` (rodada 061, na branch de auditoria). O preflight, as 13 migrations e o catálogo da homologação foram feitos pelo responsável (rodadas 063 a 068, branch de auditoria).
+- [x] Claude implementar a rota das contas Gmail admitidas (D-048, mandato 12) no mesmo PR: [rodada 073](rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md), código testado em `803dc8b`, migration 0046.
+- [x] Reauditoria independente do mandato 12: parecer favorável ao núcleo Gmail e à 0046, com P3-M12-B-01 (envio direto em `DOMAIN`) e as ressalvas N-01 a N-03 ([rodada 074](https://github.com/caiolunardi/GRADIP_Plataforma/blob/ceaa6f387696d2bc5bc5ba75c3ca5d6ee7105f49/Contexto/rodadas/2026-11-22-074-banco-p3-reauditoria-mandato-12.md), branch de auditoria).
+- [x] Claude preparar o envio direto compatível com Gmail, corrigir o C13g, unificar o roteiro Google e responder à N-02 (mandato 13) no mesmo PR: [rodada 075](rodadas/2026-11-22-075-banco-p3-envio-gmail-mandato-13.md).
+- [ ] Reauditoria independente do mandato 13, antes de qualquer novo comando remoto. O próximo comando remoto usa o SHA reauditado.
+- [ ] Responsável terminar o Google de teste conforme `docs/banco/ensaios/P3_HOMOLOGACAO.md`, seção 1.1: do lado pessoal, Branding e cliente Web do login (G-1 a G-3, D-047); do lado institucional, o projeto Apps Script do adaptador (G-4, com o projeto automático a avaliar), a implantação do Web App para "Qualquer pessoa" (G-4a), pastas, planilha das âncoras e destino de e-mail (G-5 a G-10); uma terceira conta Gmail de teste para o envio (G-9). Provisionar os cinco segredos do Worker; nenhum segredo novo.
+- [ ] Depois da reauditoria e da autorização (D-040): aplicar só a 0046 (passo 2), conferir o catálogo com 14 migrations, publicar o Worker, fazer a admissão inicial do responsável (passo 5), o `diagnosticoIdentidade` e o Web App (passos 7 e 8) e executar H-01 a H-56 (H-04a a H-04h no lugar do H-04) e E-1 a E-7. Se a política do Workspace não oferecer "Qualquer pessoa" no H-51, registrar e levar à DP-08 (a). Não publicar `2a904de` nem `5a21edc` para testar o envio por Gmail.
+- [ ] Decisões abertas: último uso a cada 5 min, bilhete de 10 min e transferência de 120 s (propostas, fora da D-046); as escolhas do autor nos mandatos 12 e 13 (DECISOES.md, registros dos mandatos 12 e 13) dependem da reauditoria; o acesso do Web App ("Qualquer pessoa" com `ENVIO_DIRETO`) depende do H-51 e da política do Workspace.
+- [ ] Decidir os prazos de sessão (equipe 480 min, aluno 720 min, último uso 5 min), do bilhete (10 min) e da transferência do bilhete (120 s) propostos.
+- [ ] Decidir HMAC no adaptador só se o ensaio E-6 justificar (proposta: não adotar).
+
+## Banco — P2 local aceito e homologação (17/11/2026)
+
+- [x] Correções do P2 reavaliadas e aceite local registrado. [Rodada 050](https://github.com/caiolunardi/GRADIP_Plataforma/blob/f5b17407a20b85f312b28dfeb92ce71bfb60de33/Contexto/rodadas/2026-11-17-050-banco-p2-reauditoria-local.md) · [D-042](DECISOES.md#d-042--aceite-local-do-p2-validação-local-e-criação-do-d1-de-homologação-17112026)
+- [x] Fluxo do banco ajustado para executar a validação localmente e registrar SHA e resultados no PR.
+- [ ] Responsável criar e conferir o D1 vazio `gradip-homologacao` na conta institucional.
+- [ ] Após confirmar o alvo, tratar a autorização de aplicação das oito migrations e carga fictícia. Depois, verificar o catálogo remoto e medir consumo para a DP-16.
+- [ ] Aferir CPU das rotinas pesadas à medida que forem implementadas, antes do uso real.
+- [ ] Decidir o procedimento de exportação e restauração da DP-25.
+
 ## P4 — encerramento corrente (13/11/2026 23h08, São Paulo)
 
 - [x] 86/86 Node, 286/286 Playwright/axe e 3/3 builds na base P4 testada.
@@ -388,3 +607,4 @@
 - [x] Abrir o grupo da página atual automaticamente; preservar modo Abas e Portal do Aluno.
 - [ ] Testar Vite build e navegador Chrome/Brave (desktop/celular, temas, teclado e troca de seções).
 - [ ] Publicar manualmente somente Worker servidores após revisão.
+
