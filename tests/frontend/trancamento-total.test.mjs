@@ -27,3 +27,21 @@ test('Fila TRT: busca em andamento e falha não apresentam resultados antigos co
  const state={filtro:'PENDENTE',pagina:0,context:{total:1,pedidos:[{id:'referencia-antiga',nome:'Resultado antigo'}]}};
  for(const extra of [{buscando:true},{erroBusca:'Período inválido'}]){const html=renderTrt({...state,...extra},'equipe');assert.ok(!html.includes('Resultado antigo'));assert.ok(!html.includes('referencia-antiga'));}
 });
+
+test('Gerenciador TRT (B1): aviso ao aluno só fora do ensaio e com edição; atendimento só com o pedido concluído; texto escapado',()=>{
+ const ficha={id:'p1',estado:'PENDENTE',versao:2,identificacao:'CONFIRMADA',nome:'Pessoa',eventos:[],avisos:[{finalidade:'AVISO',criado_em:'2026-11-30T12:00:00.000Z',estado:'CONCLUIDA'}]};
+ const base={filtro:'PENDENTE',pagina:0,context:{total:0,editar:1,pedidos:[]},avisoTexto:'<img src=x onerror=1>'};
+ const html=renderTrt({...base,ficha},'equipe');
+ assert.ok(html.includes('Avisar o aluno por e-mail'));assert.ok(html.includes('Mensagem da equipe'));assert.ok(html.includes('Enviado'));assert.ok(!html.includes('<img src=x'));
+ assert.match(html,/data-modelo="ATENDIDO" disabled/);assert.ok(html.includes('depois de registrar a conclusão'));
+ const concluido=renderTrt({...base,ficha:{...ficha,estado:'CONCLUIDO'},reenvio:'ATENDIDO'},'equipe');assert.doesNotMatch(concluido,/data-modelo="ATENDIDO" disabled/);assert.ok(concluido.includes('Confirmar novo aviso de atendimento'));
+ assert.ok(!renderTrt({...base,ficha:{...ficha,ensaio:1}},'equipe').includes('Avisar o aluno'));
+ assert.ok(!renderTrt({...base,context:{...base.context,editar:0},ficha},'equipe').includes('Avisar o aluno'));
+});
+
+test('Gerenciador TRT (B1): relatórios com totais e tabelas, mês no formato brasileiro',()=>{
+ const base={filtro:'PENDENTE',pagina:0,context:{total:0,editar:1,pedidos:[]}};
+ assert.ok(renderTrt(base,'equipe').includes('Gerar relatórios'));
+ const html=renderTrt({...base,relatorio:{ensaio:0,total:3,pendentes:1,concluidos:2,por_ingresso:[{chave:'2024',total:2},{chave:'<b>x</b>',total:1}],por_ano:[{chave:'2026',total:3}],por_mes:[{chave:'2026-11',total:3}]}},'equipe');
+ assert.ok(html.includes('Atualizar relatórios'));assert.ok(html.includes('Pedidos por ano de ingresso'));assert.ok(html.includes('11/2026'));assert.ok(!html.includes('<b>x</b>'));assert.ok(!html.includes('pedidos de ensaio entram'));
+});

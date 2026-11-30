@@ -10,12 +10,13 @@
 4. **Adaptador no Worker real.** `POST /api/adaptador/reservar` e `/concluir` existem só com `PORTAL_REAL=1` e `ADAPTADOR_AUDIENCIAS` preenchido. O token é o da conta de execução, conferido contra `int_clientes.conta_execucao`; o público dos portais não serve. O envio direto (bilhetes) continua fechado.
 5. **Adaptador de produção só de e-mail (`adaptador/producao-email/`).** Mesmo Codigo.js e Nucleo.js, com manifesto mínimo (identidade, chamada externa, Gmail), sem Drive e sem Web App. `montar.mjs` monta a pasta do clasp fora do repositório; o ID do script entra só pela linha de comando. `LEIA-ME.md` tem a instalação, a conferência da fila antes de ligar o gatilho e o primeiro envio com `DESTINOS_PERMITIDOS`. `diagnosticoIdentidade` passa a rodar também com `AMBIENTE=producao`.
 
+6. **Telas do gerenciador.** Na ficha do pedido, "Avisar o aluno por e-mail": aviso de atendimento (só com o pedido concluído), mensagem livre e a lista dos avisos com a situação do envio; repetir o mesmo aviso pede um segundo clique. Abaixo da fila, "Relatórios": totais e tabelas por ingresso, ano e mês. Fora do ensaio e só para quem edita.
+
 ## Falta no B1
 
-- Telas do gerenciador para relatórios e aviso.
 - Importador do histórico da planilha do gerenciador v1.0 (com dados fictícios no repositório).
 - Instalar o adaptador (clasp push, propriedades, `INT.CLIENTE.SALVAR`, `ADAPTADOR_AUDIENCIAS`, `RESPONDER_PARA_GRADUACAO`), com o responsável (D-040).
 
 ## Validação
 
-Banco 232/232, frontend 122/122, laboratório (sem navegador) 29/29, formulários no Chromium 1/1. O teste "Portal real no Chromium" já falhava no `main` (texto "Cadastros reais" não encontrado), antes desta rodada; fica registrado para correção à parte. Nenhuma operação remota, migration ou publicação.
+Banco 232/232, frontend 124/124, laboratório (sem navegador) 29/29, formulários no Chromium 1/1. O teste "Portal real no Chromium" já falhava no `main` (texto "Cadastros reais" não encontrado), antes desta rodada; fica registrado para correção à parte. A jornada `tests/trt/browser.test.mjs` também falha no `main` neste container (o login fictício não abre a sessão entre portas diferentes); as telas novas foram conferidas por renderização e captura. Nenhuma operação remota, migration ou publicação.
