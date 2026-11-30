@@ -285,3 +285,10 @@ Após o plano 150, o responsável autorizou a implementação do bloco 1 com “
 A desativação é explícita e preserva dados. O cancelamento de programação futura sem pedidos é uma exceção restrita à proibição geral de exclusão de registros de negócio: somente ins_janelas, com guarda de futuro/ausência de referência e exclusão auditada em batch. Não autoriza apagar pedido, documento, período ou histórico da auditoria. A verificação arquitetural enumera esta única exceção e o ensaio D1 prova a guarda e os valores auditados.
 
 Instalação usa -AtualizarFormularios, com backup adicional, somente migration 0050 e dois portais. Preservar o modo -AtualizarPortais sem escrita e os cadastros reais existentes. Sem operação remota nesta rodada; publicação/conferência no PC autenticado e Claude depois. Ver [rodada 151](rodadas/2026-11-29-151-formularios-periodos.md).
+
+
+## Encaminhamento do responsável — 30/11/2026: migração por pares completos
+
+O responsável pediu a leitura das regras do repositório Apps Script e um cronograma para tornar todos os formulários e gerenciadores funcionais. Requisito explícito: **ao implementar cada formulário, seu respectivo gerenciador deve ficar funcional também**. Receber pedido sem oferecer atendimento completo à equipe não conclui a entrega.
+
+Planejar migração gradual por serviço com cadastro/identidade, período, comprovante, fila, decisões, acompanhamento, comunicação/documentos pertinentes e histórico. Reaproveitar a arquitetura de dados existente e separar fonte disponível de lacuna; não inventar regras dos gerenciadores fora do Git. O pedido atual é de planejamento, não de iniciar implementação, publicar, remover o ensaio do mestre, migrar dados ou ativar e-mails. Ver [cronograma](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md) e [rodada 152](rodadas/2026-11-30-152-plano-migracao-pares.md).

@@ -1,5 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
+## Plano de migração dos formulários e gerenciadores — rodada 152 (30/11/2026)
+
+O responsável pediu leitura do repositório Apps Script e cronograma para tornar todos os formulários e gerenciadores funcionais, com **entrega conjunta do par**. Plano e matriz em [CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md) e [MATRIZ_REGRAS_MIGRACAO.md](../docs/portal/MATRIZ_REGRAS_MIGRACAO.md). Fontes: legado main 01f944dd; portal 9a614428 (produto publicado informado 057eb8a3).
+
+Sequência: revisão/fecho TRT → Habilitações → catálogo mínimo e complemento de Pessoas → Exclusão → Parcial → Regras/simulador → Colação/Diplomas e fila de identificação → BUSP/Intercâmbio conforme levantamento → Estrutura/Grade completas → consolidação. Primeiras entregas não esperam migrar o catálogo curricular completo nem todos os outros sistemas. Gerenciadores EXC/TRP e as duas pontas BUSP/Intercâmbio não têm fonte completa no legado: levantar estados/processos antes de fechar esses pares; não inventar requisitos ou apresentá-los como migrados.
+
+Estimativa inicial 22–36 rodadas completas, condicionada às fontes/integrações/revisão e recalibrada após TRT/HAB. Não equivale a dias ou tempo de IA garantido. Próxima implementação recomendada: B0+B1, para encerrar a condição de ensaio do TRT quando o par estiver pronto. Só documentação nesta rodada; sem código de produto, migration, alteração do calendário/contas, dados reais, Google/Cloudflare, deploy ou merge. Ver [rodada 152](rodadas/2026-11-30-152-plano-migracao-pares.md).
+
+
 ## Publicação informada e uso confirmado — 29/11/2026
 
 O responsável executou a revisão funcional `057eb8a3aaf2f5122e21fb83621b585e3522f55d` no PC autenticado e enviou o [JSON final do operador](../docs/portal/FORMULARIOS_E_PERIODOS_PUBLICACAO_INFORMADA_20261129.json). Resultado informado: dois portais publicados, uma migration aplicada (total 18), FK zero, banco e identidade mestre preservados, sem repetir a importação, enviar e-mail ou operar o Drive. Backup preservado privadamente.

@@ -1,0 +1,23 @@
+{
+  "natureza": "VERIFICACAO_DOCUMENTAL",
+  "produto_alterado": false,
+  "legado_ref": "01f944dd429880365e681a8cfb2c3746f5243930",
+  "portal_ref": "9a614428a52633b1e2cddfd76ecf8285fca39d17",
+  "fontes_referenciadas_conferidas": 29,
+  "links_locais_conferidos": 9,
+  "itens_matriz_regras_e_lacunas": 52,
+  "blocos_cronograma": 13,
+  "estimativa_rodadas": {
+    "minima": 22,
+    "maxima": 36,
+    "ate_B9_minima": 15,
+    "ate_B9_maxima": 25,
+    "natureza": "ESTIMATIVA_REVISAVEL_COM_LACUNAS_CONDICIONAIS"
+  },
+  "implementacao_iniciada": false,
+  "testes_produto_repetidos": false,
+  "efeitos_google_cloudflare": 0,
+  "deploy": false,
+  "merge": false,
+  "resultado": "OK"
+}

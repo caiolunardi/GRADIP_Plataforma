@@ -2,6 +2,12 @@
 
 Atualizado em 29/11/2026. O estado das implementações e publicações continua em [Contexto/ATUAL.md](../../Contexto/ATUAL.md); as tarefas abertas ficam em [PENDENCIAS.md](../../Contexto/PENDENCIAS.md). Este documento registra a evolução pretendida, sem fixar datas de entrega ou apresentar planejamento como funcionalidade disponível.
 
+## Migração funcional — cronograma de 30/11/2026
+
+O plano detalhado está em [CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md](CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md), com a [matriz de regras e fontes](MATRIZ_REGRAS_MIGRACAO.md). Diretriz do responsável: **cada formulário entra junto com seu gerenciador funcional**, incluindo atendimento e acompanhamento, em vez de publicar apenas recepção de pedidos.
+
+Ordem: fechar TRT → Habilitações → catálogo mínimo/Pessoas → Exclusão → Parcial → Regras Curriculares/simulador → Colação/Diplomas/Pessoas → BUSP e Intercâmbio conforme levantamento → Estrutura/Grade completas. Existem gerenciadores fora do repositório e serviços externos sem fonte; essas lacunas são explícitas e não travam os pares com regra conhecida. A estimativa é por rodada completa, revisável depois dos primeiros pares; não é data garantida. O pedido atual é de planejamento, sem nova implementação ou publicação.
+
 ## Frentes de evolução
 
 | Frente | Próxima evolução |

@@ -1,5 +1,17 @@
 # Pendências — GRADIP Plataforma
 
+## Migração funcional por pares — rodada 152
+
+- [x] Mapear regras/dependências do legado 01f944dd e estado do portal 9a614428; documentar cronograma e lacunas.
+- [x] Registrar a diretriz do responsável: formulário e gerenciador são uma entrega operacional conjunta.
+- [ ] Executar o primeiro pacote combinado de revisão/fecho TRT (B0+B1) após encaminhamento de implementação; não remover o ensaio ou ativar e-mails por inferência do plano.
+- [ ] Levantar em lista única os gerenciadores EXC/TRP e os processos/formulários BUSP/Intercâmbio, em paralelo ao calendário dos pares conhecidos.
+- [ ] Seguir B2–B12 conforme [cronograma](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md), revisando o esforço depois de TRT/HAB.
+- [ ] Conferir/migrar pendentes e histórico por serviço, com uma fonte de escrita e sem nova carga geral de Pessoas.
+
+O registro de publicação de 151 e a auditoria do pacote continuam abaixo; este plano não representa nova homologação nem implantação.
+
+
 ## Formulários e períodos — rodada 151
 
 - [x] Primeiro bloco do plano 150: API agregada, menu/editor, matriz, situação no aluno e integração TRT.
