@@ -133,6 +133,13 @@ function fachada_() {
     },
   };
 }
+// Uma recusa do Worker (token, conta, rota) aparece no registro; sem isto o
+// ciclo só mostraria uma fila vazia. Só a rota e o código: nada de pessoa.
+function chamarComRegistro_(rota, corpo) {
+  var r = chamarWorker_(rota, corpo);
+  if (!r || r.resposta !== 'SUCESSO') console.warn(JSON.stringify({ rota: rota, resposta: (r && r.resposta) || null, motivo: (r && r.motivo) || null }));
+  return r;
+}
 
 // Gatilho de tempo (criado pelo responsável na homologação, com o intervalo
 // a medir: INTEGRACOES_GOOGLE.md, seção 9). Um ciclo por vez (LockService).
@@ -140,7 +147,7 @@ function cicloDoAdaptador() {
   var trava = LockService.getScriptLock();
   if (!trava.tryLock(1000)) return;
   try {
-    var resumo = Nucleo.ciclo(fachada_(), chamarWorker_, Utilities.getUuid);
+    var resumo = Nucleo.ciclo(fachada_(), chamarComRegistro_, Utilities.getUuid);
     console.log(JSON.stringify({ ciclo: new Date().toISOString(), tarefas: resumo }));
   } finally { trava.releaseLock(); }
 }
