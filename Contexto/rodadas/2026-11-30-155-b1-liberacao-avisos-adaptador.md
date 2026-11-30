@@ -11,11 +11,12 @@
 5. **Adaptador de produção só de e-mail (`adaptador/producao-email/`).** Mesmo Codigo.js e Nucleo.js, com manifesto mínimo (identidade, chamada externa, Gmail), sem Drive e sem Web App. `montar.mjs` monta a pasta do clasp fora do repositório; o ID do script entra só pela linha de comando. `LEIA-ME.md` tem a instalação, a conferência da fila antes de ligar o gatilho e o primeiro envio com `DESTINOS_PERMITIDOS`. `diagnosticoIdentidade` passa a rodar também com `AMBIENTE=producao`.
 
 6. **Telas do gerenciador.** Na ficha do pedido, "Avisar o aluno por e-mail": aviso de atendimento (só com o pedido concluído), mensagem livre e a lista dos avisos com a situação do envio; repetir o mesmo aviso pede um segundo clique. Abaixo da fila, "Relatórios": totais e tabelas por ingresso, ano e mês. Fora do ensaio e só para quem edita.
+7. **Operador.** `envios-privado.json` (fora do Git) faz o `-AtualizarPortais` configurar o Worker da equipe e gravar a conta remetente em `int_clientes`, com evento de auditoria. É a única escrita desse modo; sem o arquivo, nada muda.
 
 ## Falta no B1
 
 - Importador do histórico da planilha do gerenciador v1.0 (com dados fictícios no repositório).
-- Instalar o adaptador (clasp push, propriedades, `INT.CLIENTE.SALVAR`, `ADAPTADOR_AUDIENCIAS`, `RESPONDER_PARA_GRADUACAO`), com o responsável (D-040).
+- Publicar e ligar o adaptador (o clasp push e as propriedades do script já foram feitos pelo responsável em 30/11), primeiro envio com `DESTINOS_PERMITIDOS` e virada para `producao` com gatilho de 1 minuto.
 
 ## Validação
 

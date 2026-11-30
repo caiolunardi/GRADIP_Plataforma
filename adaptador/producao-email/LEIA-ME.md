@@ -37,11 +37,14 @@ três arquivos: Codigo.js, Nucleo.js e appsscript.json.
 
 ## 3. Ligar o Worker real (operador, D-040)
 
-1. No Worker da equipe: variável `ADAPTADOR_AUDIENCIAS` = o `aud` do passo 2.
-   Ele não pode ser igual a nenhum valor de `GOOGLE_CLIENTES`.
-2. No D1 real: `INT.CLIENTE.SALVAR` com `codigo = ADAPTADOR_WORKSPACE`,
-   `conta_execucao` = o e-mail da conta remetente e `ativo = true`.
-   Sem esse e-mail, o Worker recusa toda reserva (falha fechada).
+1. Criar `envios-privado.json` na pasta privada do operador, com o `aud`, a
+   conta remetente e o endereço de resposta dos avisos
+   ([laboratorio/pessoas-reais/README.md](../../laboratorio/pessoas-reais/README.md),
+   rodada 155).
+2. Publicar a revisão com `ImportarPessoas.ps1 -AtualizarPortais`. O
+   operador põe `ADAPTADOR_AUDIENCIAS` e `RESPONDER_PARA_GRADUACAO` no Worker
+   da equipe e grava a conta remetente em `int_clientes` (equivale a
+   `INT.CLIENTE.SALVAR`). Sem a conta, o Worker recusa toda reserva.
 3. Antes de ligar o gatilho, conferir o que já está na fila:
 
 ```

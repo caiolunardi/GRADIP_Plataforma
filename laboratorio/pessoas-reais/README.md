@@ -110,3 +110,17 @@ Conferência agrupada após publicar: abrir Meus pedidos na conta original, conf
 A nova revisão acumula as rodadas anteriores e acrescenta busca automática, período em Brasília e histórico com responsáveis no gerenciador. Usar a revisão fixada mais recente com o mesmo `-AtualizarPortais`, uma vez para os dois portais. O operador e suas verificações de alvo/custódia não mudaram; não repetir importação ou migrations.
 
 Conferir no ensaio do mestre: busca/datas, abrir e voltar conservando filtros, concluir/reabrir e histórico refletido na fila e em Meus pedidos. Ver [contrato](../../docs/formularios/GERENCIADOR_TRANCAMENTO.md). A publicação segue pendente no PC autenticado, com auditoria do Claude após a conferência funcional.
+
+## Envio de e-mails do portal (rodada 155)
+
+Com o arquivo `envios-privado.json` na pasta privada do operador (`%LOCALAPPDATA%\GRADIP\Congregacao-20261130\operacao-google-privada`), o `-AtualizarPortais` também liga o adaptador de e-mail:
+
+```json
+{ "adaptador_audiencia": "<aud do diagnosticoIdentidade>", "conta_execucao": "<conta remetente @usp.br>", "responder_para": "<endereço de resposta dos avisos>" }
+```
+
+- O Worker da equipe recebe `ADAPTADOR_AUDIENCIAS` e `RESPONDER_PARA_GRADUACAO`. O público precisa ser diferente do cliente de login dos portais.
+- Depois da publicação, o operador grava a conta remetente em `int_clientes` (equivale a `INT.CLIENTE.SALVAR` pelo mestre, com evento de auditoria e o e-mail omitido da alteração). É a única escrita do `-AtualizarPortais` e não se repete na retomada.
+- A conferência final exige 401 sem token em `/api/adaptador/reservar`, o que prova que a rota existe.
+
+Sem o arquivo, nada muda no envio. O TT continua em ensaio do mestre: a chave `TRT_LIBERADO` não entra por este modo. Instalação do Apps Script em [adaptador/producao-email/LEIA-ME.md](../../adaptador/producao-email/LEIA-ME.md).

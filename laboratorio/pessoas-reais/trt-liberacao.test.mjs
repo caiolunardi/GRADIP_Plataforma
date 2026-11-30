@@ -66,3 +66,18 @@ test('Adaptador de e-mail no Worker real: reserva o recibo, conclui e marca o en
  const ev=await db.prepare("SELECT count(*) n FROM sol_eventos WHERE solicitacao_id=?1 AND tipo_evento_codigo='RECIBO_ENVIADO'").bind(d.id).first();assert.equal(ev.n,1);
  assert.equal((await chamar('reservar',{execucao_id:crypto.randomUUID()},cfg)).json.tarefas.length,0,'nada a repetir');
 });
+
+test('Operador: envios-privado.json é validado e a conta de envio entra com auditoria, sem repetir',{timeout:120000},async t=>{
+ const {validarEnvios,varsEnvios,sqlContaExecucao}=await import('./envios.mjs');const {idEstavel}=await import('./importacao.mjs');
+ const ok={adaptador_audiencia:'123-abc.apps.googleusercontent.com',conta_execucao:'Envios.Fixture@usp.br',responder_para:'graduacao.fixture@usp.br'};
+ assert.equal(validarEnvios(ok).conta_execucao,'envios.fixture@usp.br');
+ assert.throws(()=>validarEnvios(ok,{clientePortais:ok.adaptador_audiencia}),/IGUAL_AO_LOGIN/);
+ assert.throws(()=>validarEnvios({...ok,extra:1}),/CHAVES/);assert.throws(()=>validarEnvios({...ok,conta_execucao:'x@gmail.com'}),/CONTA/);
+ assert.deepEqual(varsEnvios(null),{});assert.equal(varsEnvios(validarEnvios(ok)).ADAPTADOR_AUDIENCIAS,ok.adaptador_audiencia);
+ const {db}=await cenario(t,undefined);const m=await db.prepare('SELECT identidade_id FROM ace_mestres').first();
+ const e=validarEnvios(ok),exec=idEstavel('envios:'+e.conta_execucao),linhas=sqlContaExecucao(e,{identidadeMestre:m.identidade_id,pessoaMestre:MESTRE,execucao:exec});
+ for(let i=0;i<2;i++)for(const l of linhas)await db.prepare(l).run();
+ assert.equal((await db.prepare("SELECT conta_execucao FROM int_clientes WHERE codigo='ADAPTADOR_WORKSPACE'").first()).conta_execucao,'envios.fixture@usp.br');
+ assert.equal((await db.prepare("SELECT count(*) n FROM aud_eventos WHERE operacao_codigo='INT.CLIENTE.SALVAR'").first()).n,1);
+ const alt=await db.prepare("SELECT count(*) n,max(valor_omitido) o,max(valor_novo) v FROM aud_alteracoes WHERE tabela='int_clientes'").first();assert.equal(alt.n,1);assert.equal(alt.o,1);assert.equal(alt.v,null);
+});
