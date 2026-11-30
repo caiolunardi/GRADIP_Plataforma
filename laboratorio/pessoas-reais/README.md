@@ -135,3 +135,7 @@ Sem o arquivo, nada muda no envio. O TT continua em ensaio do mestre: a chave `T
 - **Identificação:** primeiro pelo Nº USP, depois pelo e-mail (atual ou antigo) do cadastro. Se os dois discordam, o pedido fica com `CONFLITO_NUSP`. Sem nenhum dos dois, fica com `SEM_CADASTRO` e o nome informado. Nada é corrigido em silêncio.
 - **Linha do tempo:** cada pedido ganha recebido, concluído (com nota quando a planilha não tem a data), aviso enviado (quando há data em "E-mail Enviado") e o evento `MIGRADA`, que traz a linha e o lote sem copiar conteúdo.
 - **Recusa:** linha sem confirmação "SIM", com carimbo inválido ou com e-mail inválido não entra e aparece no plano.
+
+## Migrations aditivas no `-AtualizarPortais`
+
+Migrations posteriores à 0050 que só acrescentam dados de referência (lista `MIGRATIONS_ADITIVAS` em `atualizar-formularios.mjs`; hoje, a `0051_trt_indeferimento.sql`) são aplicadas pelo próprio `-AtualizarPortais`, antes da publicação: backup novo do D1, pasta isolada só com as pendentes, `d1 migrations apply`, conferência dos checksums e de que cadastros, acessos e calendário não mudaram. Repetir o comando não reaplica. Qualquer outra diferença entre o banco remoto e o repositório interrompe sem publicar.

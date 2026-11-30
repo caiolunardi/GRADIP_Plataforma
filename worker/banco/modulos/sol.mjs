@@ -45,6 +45,9 @@ const recibo = (modulo) => [
 // Validação dos textos livres de um envio (SOL-R09). limites: { CAMPO: n }.
 // Notificação de um pedido ligada à mensagem $mensagem da fila (aviso da
 // equipe); a reação à conclusão da tarefa registra AVISO_ENVIADO/FALHOU.
+// Nota da equipe visível ao titular (motivo do indeferimento, TRT-R10), no
+// mesmo batch da decisão; conta de setor sem pessoa não grava a nota.
+export const notaAoTitular = () => [`INSERT INTO sol_notas (solicitacao_id, texto, autor_pessoa_id, visivel_titular, registrada_em) SELECT $entidade, $nota, ${ATOR}, 1, ${INSTANTE} WHERE ${ATOR} IS NOT NULL AND ${MARCA}`];
 export const notificacaoDoPedido = () => [`INSERT INTO sol_notificacoes (solicitacao_id, mensagem_id, finalidade, criada_em) SELECT $entidade, $mensagem, $finalidade, ${INSTANTE} WHERE ${MARCA}`];
 export function validarTextos(textos = {}, limites = {}) {
   if (textos === null || typeof textos !== 'object' || Array.isArray(textos)) return { motivo: 'CAMPO_INVALIDO', campo: 'textos' };

@@ -4,12 +4,12 @@ import {mestreDaConta} from '../portal-politica.mjs';
 import {CONTAS_DA_PESSOA} from '../pessoas-regras.mjs';
 import {modoTrt,emEnsaio,podeSolicitarSql} from '../trt-modo.mjs';
 import { MARCA, INSTANTE } from '../unidade.mjs';
-import { recebimento, validarRecebimento, pedidoGravado, declaracaoAceita, mudancaDeEstado } from './sol.mjs';
+import { recebimento, validarRecebimento, pedidoGravado, declaracaoAceita, mudancaDeEstado, notaAoTitular } from './sol.mjs';
 import { copiaDaMensagem } from './int.mjs';
 import { servicoAberto } from './ins.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {todas} from '../d1.mjs';
-import {validarAviso,montarAviso,avisosEquipeTrt} from '../trt-aviso.mjs';
+import {validarAviso,montarAviso,avisosEquipeTrt,validarIndeferimento,mensagemDoIndeferimento} from '../trt-aviso.mjs';
 import {consultaMeusPedidos,consultaResumoAtendimento,pedidoProprio} from '../trt-acompanhamento.mjs';
 import {validarFilaTrt,parametrosFilaTrt,consultaFilaTrt,historicoEquipeTrt,consultaRelatorioTrt} from '../trt-gerenciador.mjs';
 
@@ -47,7 +47,7 @@ export const operacoes = [
     conteudo:d=>d.acompanhamento===true?{acompanhamento:true,pagina:d.pagina??0,estado:d.estado??'',pedido_id:d.pedido_id??null}:{},
     validar(d){if(Object.keys(d).some(k=>!['acompanhamento','pagina','estado','pedido_id'].includes(k))||(d.acompanhamento!==undefined&&typeof d.acompanhamento!=='boolean'))return{motivo:'CAMPO_INVALIDO'};
      if(d.acompanhamento!==true&&Object.keys(d).some(k=>k!=='acompanhamento'))return{motivo:'CAMPO_INVALIDO'};
-     if(!Number.isInteger(d.pagina??0)||(d.pagina??0)<0||(d.pagina??0)>10000||!['','PENDENTE','CONCLUIDO'].includes(d.estado??'')||(d.pedido_id!==undefined&&d.pedido_id!==null&&!ehUuid(d.pedido_id)))return{motivo:'CAMPO_INVALIDO'};return null;},
+     if(!Number.isInteger(d.pagina??0)||(d.pagina??0)<0||(d.pagina??0)>10000||!['','PENDENTE','CONCLUIDO','INDEFERIDO'].includes(d.estado??'')||(d.pedido_id!==undefined&&d.pedido_id!==null&&!ehUuid(d.pedido_id)))return{motivo:'CAMPO_INVALIDO'};return null;},
     montar: ({env,dados:d}) => d.acompanhamento===true?{params:{pedido_proprio:d.pedido_id??null,estado:d.estado??'',offset:(d.pagina??0)*20},escritas:[],leituras:[consultaMeusPedidos(modoTrt(env))]}:({ params:{ declaracao:DECLARACAO,pedido_proprio:null }, precondicao:modoTrt(env)==='P3'?[]:[['pode_solicitar','CONTA_NAO_ADMITIDA',podeSolicitarSql(modoTrt(env))]], escritas:[],
       leituras:[`SELECT json_object('declaracao_versao', $declaracao, 'aberto', ${servicoAberto("'trt'")}, 'ano_atual', CAST(strftime('%Y', ${INSTANTE}, '-3 hours') AS INTEGER),
         'ensaio',${emEnsaio(env)?1:0},'email', i.email_login, 'nome', p.nome, 'numero_usp', p.numero_usp,
@@ -98,7 +98,7 @@ export const operacoes = [
     validar:d=>d.id?null:{motivo:'CAMPO_INVALIDO',campo:'id'},
     montar:()=>({ precondicao:[['pedido_trt','PEDIDO_INEXISTENTE',"EXISTS (SELECT 1 FROM trt_pedidos WHERE solicitacao_id=$entidade)"]], escritas:[],
       leituras:[`SELECT json_object('id',s.id,'protocolo',s.protocolo,'nome',coalesce(p.nome,s.nome_informado),'numero_usp',coalesce(p.numero_usp,s.numero_usp_informado),'email',s.email_envio,'email_contato',t.email_contato,'ingresso_ano',t.ingresso_ano_informado,'recebido_em',s.recebido_em,'estado',s.estado_codigo,'versao',s.versao,'identificacao',s.identificacao_estado,'declaracao_versao',s.declaracao_versao,
-        'ensaio',t.ensaio,${historicoEquipeTrt},${avisosEquipeTrt},'justificativa',(SELECT texto FROM sol_textos_restritos WHERE solicitacao_id=s.id AND campo='JUSTIFICATIVA' ORDER BY revisao DESC LIMIT 1)) AS dados FROM trt_pedidos AS t JOIN sol_solicitacoes AS s ON s.id=t.solicitacao_id LEFT JOIN pes_pessoas AS p ON p.id=s.solicitante_pessoa_id WHERE s.id=$entidade AND ${MARCA}`] }),
+        'ensaio',t.ensaio,'motivo_indeferimento',CASE WHEN s.estado_codigo='INDEFERIDO' THEN (SELECT texto FROM sol_notas WHERE solicitacao_id=s.id AND visivel_titular=1 ORDER BY id DESC LIMIT 1) END,${historicoEquipeTrt},${avisosEquipeTrt},'justificativa',(SELECT texto FROM sol_textos_restritos WHERE solicitacao_id=s.id AND campo='JUSTIFICATIVA' ORDER BY revisao DESC LIMIT 1)) AS dados FROM trt_pedidos AS t JOIN sol_solicitacoes AS s ON s.id=t.solicitacao_id LEFT JOIN pes_pessoas AS p ON p.id=s.solicitante_pessoa_id WHERE s.id=$entidade AND ${MARCA}`] }),
     resultado:parse,
   },
   {
@@ -107,10 +107,24 @@ export const operacoes = [
     validar:validarAviso, montar:montarAviso,
     resultado:async(db,id)=>({avisos:(await todas(db,"SELECT count(*) AS n FROM sol_notificacoes WHERE solicitacao_id = $id AND finalidade IN ('AVISO','AVISO_CONCLUSAO')",{id})).linhas[0].n}),
   },
-  ...[['CONCLUIR','PENDENTE','CONCLUIDO'],['REABRIR','CONCLUIDO','PENDENTE']].map(([acao,de,para])=>({
+  {
+    // Indeferimento com motivo (TRT-R10, 0051): estado e e-mail no mesmo batch.
+    codigo:'TRT.PEDIDO.INDEFERIR', natureza:'ALTERACAO', exige:'PERFIL', entidade:'sol_solicitacoes', escopo:EQUIPE, uuids:['id'], entidadeId:d=>d.id,
+    validar:validarIndeferimento,
+    montar:async({dados,env,db})=>{
+      const r=mudancaDeEstado({tipo:'TRT',de:['PENDENTE'],para:'INDEFERIDO'});r.params.versao=dados.versao;r.params.nota=dados.motivo.trim();r.escritas.push(...notaAoTitular());
+      r.precondicao.push(['identificacao_confirmada','IDENTIFICACAO_PENDENTE',"EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id=$entidade AND identificacao_estado='CONFIRMADA')"]);
+      const ensaio=(await todas(db,'SELECT ensaio FROM trt_pedidos WHERE solicitacao_id = $id',{id:dados.id})).linhas[0]?.ensaio===1;
+      if(ensaio)return r;
+      const m=mensagemDoIndeferimento({dados,env});
+      return {params:{...r.params,...m.params},precondicao:[...r.precondicao,...m.precondicao],escritas:[...r.escritas,...m.escritas]};
+    },
+    resultado:pedidoGravado,
+  },
+  ...[['CONCLUIR',['PENDENTE'],'CONCLUIDO'],['REABRIR',['CONCLUIDO','INDEFERIDO'],'PENDENTE']].map(([acao,de,para])=>({
     codigo:`TRT.PEDIDO.${acao}`, natureza:'ALTERACAO', exige:'PERFIL', entidade:'sol_solicitacoes', escopo:EQUIPE, uuids:['id'], entidadeId:d=>d.id,
     validar:d=>d.id&&Number.isInteger(d.versao)&&d.versao>0?null:{motivo:'CAMPO_INVALIDO',campo:'versao'},
-    montar:({dados})=>{ const r=mudancaDeEstado({tipo:'TRT',de:[de],para});r.params.versao=dados.versao;
+    montar:({dados})=>{ const r=mudancaDeEstado({tipo:'TRT',de,para});r.params.versao=dados.versao;
       r.precondicao.push(['identificacao_confirmada','IDENTIFICACAO_PENDENTE',"EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id=$entidade AND identificacao_estado='CONFIRMADA')"]);return r;},
     resultado:pedidoGravado,
   })),

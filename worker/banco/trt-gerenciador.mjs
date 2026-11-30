@@ -6,7 +6,7 @@ const campos = new Set(['estado','pagina','resumo','termo','recebido_de','recebi
 export function validarFilaTrt(d) {
   const extra = Object.keys(d).find(k => !campos.has(k));
   if (extra) return {motivo:'CAMPO_INVALIDO',campo:extra};
-  if ((d.estado !== undefined && !['PENDENTE','CONCLUIDO'].includes(d.estado)) ||
+  if ((d.estado !== undefined && !['PENDENTE','CONCLUIDO','INDEFERIDO'].includes(d.estado)) ||
       !Number.isInteger(d.pagina === undefined ? 0 : d.pagina) || (d.pagina ?? 0) < 0 || (d.pagina ?? 0) > 10000 ||
       (d.resumo !== undefined && typeof d.resumo !== 'boolean') ||
       (d.termo !== undefined && (typeof d.termo !== 'string' || d.termo.length > 100 || /[\u0000-\u001f\u007f]/.test(d.termo)))) return {motivo:'CAMPO_INVALIDO',campo:'filtro'};
@@ -46,10 +46,10 @@ export function consultaFilaTrt(real) {
 }
 
 const eventos = `x.solicitacao_id=s.id AND x.tipo_codigo='TRT' AND (x.tipo_evento_codigo='RECEBIDA' OR
- (x.tipo_evento_codigo='ESTADO_ALTERADO' AND x.estado_novo_codigo IN ('PENDENTE','CONCLUIDO')))`;
+ (x.tipo_evento_codigo='ESTADO_ALTERADO' AND x.estado_novo_codigo IN ('PENDENTE','CONCLUIDO','INDEFERIDO')))`;
 export const historicoEquipeTrt = `'eventos_total',(SELECT count(*) FROM sol_eventos AS x WHERE ${eventos}),
  'eventos',json((SELECT json_group_array(json(evento)) FROM (SELECT json_object('ocorrido_em',x.ocorrido_em,
-  'rotulo',CASE WHEN x.tipo_evento_codigo='RECEBIDA' THEN 'Pedido recebido' WHEN x.estado_novo_codigo='CONCLUIDO' THEN 'Atendimento concluído' ELSE 'Pedido reaberto' END,
+  'rotulo',CASE WHEN x.tipo_evento_codigo='RECEBIDA' THEN 'Pedido recebido' WHEN x.estado_novo_codigo='CONCLUIDO' THEN 'Atendimento concluído' WHEN x.estado_novo_codigo='INDEFERIDO' THEN 'Pedido indeferido' ELSE 'Pedido reaberto' END,
   'responsavel',a.nome) AS evento FROM
    (SELECT x.* FROM sol_eventos AS x WHERE ${eventos} ORDER BY x.id DESC LIMIT 100) AS x
    LEFT JOIN pes_pessoas AS a ON a.id=x.ator_pessoa_id ORDER BY x.id ASC)))`;
@@ -67,5 +67,6 @@ export function consultaRelatorioTrt(ensaio) {
     'total',(SELECT count(*) FROM (${base})),
     'pendentes',(SELECT count(*) FROM (${base}) WHERE estado='PENDENTE'),
     'concluidos',(SELECT count(*) FROM (${base}) WHERE estado='CONCLUIDO'),
+    'indeferidos',(SELECT count(*) FROM (${base}) WHERE estado='INDEFERIDO'),
     'por_ingresso',${grupo('ingresso')},'por_ano',${grupo('ano')},'por_mes',${grupo('mes')})) AS dados WHERE ${MARCA}`;
 }

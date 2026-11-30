@@ -32,8 +32,12 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [44_doc.sql](ddl/proposta/44_doc.sql) | 0044_doc_bilhetes_de_envio.sql | 1 | 0 | 0 |
 | [45_doc.sql](ddl/proposta/45_doc.sql) | 0045_doc_transferencia_do_bilhete.sql | 0 | 0 | 0 |
 | [46_ace.sql](ddl/proposta/46_ace.sql) | 0046_ace_admissoes_gmail.sql | 1 | 0 | 0 |
+| [48_pes_gerenciador.sql](ddl/proposta/48_pes_gerenciador.sql) | 0048_pes_gerenciador.sql | 2 | 0 | 0 |
+| [49_ace_portal_real.sql](ddl/proposta/49_ace_portal_real.sql) | 0049_ace_portal_real.sql | 4 | 0 | 0 |
+| [50_ins_formularios.sql](ddl/proposta/50_ins_formularios.sql) | 0050_ins_formularios.sql | 0 | 0 | 0 |
+| [51_trt_indeferimento.sql](ddl/proposta/51_trt_indeferimento.sql) | 0051_trt_indeferimento.sql | 0 | 0 | 0 |
 
-Total: 106 tabelas, 206 índices criados explicitamente, 2 visões e 8 gatilhos.
+Total: 112 tabelas, 213 índices criados explicitamente, 2 visões e 8 gatilhos.
 
 ## Dependências entre módulos
 
@@ -41,8 +45,8 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 
 | De | Para | Chaves estrangeiras |
 |---|---|---|
-| ace (NUCLEO) | ins (NUCLEO) | ace_admissoes (unidade_id) → ins_unidades; ace_atribuicoes (unidade_id) → ins_unidades; ace_identidades (unidade_id) → ins_unidades |
-| ace (NUCLEO) | pes (NUCLEO) | ace_admissoes (revogada_por_pessoa_id) → pes_pessoas; ace_admissoes (admitida_por_pessoa_id) → pes_pessoas; ace_admissoes (pessoa_id) → pes_pessoas; ace_atribuicoes (revogada_por_pessoa_id) → pes_pessoas; ace_atribuicoes (concedida_por_pessoa_id) → pes_pessoas; ace_atribuicoes (pessoa_id) → pes_pessoas; ace_identidades (pessoa_id) → pes_pessoas |
+| ace (NUCLEO) | ins (NUCLEO) | ace_admissoes (unidade_id) → ins_unidades; ace_atribuicoes (escopo_unidade_id) → ins_unidades; ace_atribuicoes (unidade_id) → ins_unidades; ace_identidades (unidade_id) → ins_unidades; ace_portal_acessos (unidade_id) → ins_unidades |
+| ace (NUCLEO) | pes (NUCLEO) | ace_admissoes (revogada_por_pessoa_id) → pes_pessoas; ace_admissoes (admitida_por_pessoa_id) → pes_pessoas; ace_admissoes (pessoa_id) → pes_pessoas; ace_atribuicoes (revogada_por_pessoa_id) → pes_pessoas; ace_atribuicoes (concedida_por_pessoa_id) → pes_pessoas; ace_atribuicoes (pessoa_id) → pes_pessoas; ace_identidades (pessoa_id) → pes_pessoas; ace_mestres (pessoa_id) → pes_pessoas; ace_portal_acessos (atualizada_por_pessoa_id) → pes_pessoas; ace_portal_acessos (pessoa_id) → pes_pessoas |
 | ace (NUCLEO) | sis (TRANSVERSAL) | ace_operacoes (modulo_codigo) → sis_modulos; ace_perfis (modulo_codigo) → sis_modulos |
 | aud (TRANSVERSAL) | ace (NUCLEO) | aud_eventos (sessao_id) → ace_sessoes; aud_eventos (ator_identidade_id) → ace_identidades; aud_eventos (operacao_codigo) → ace_operacoes; aud_navegacao (sessao_id) → ace_sessoes |
 | aud (TRANSVERSAL) | int (TRANSVERSAL) | aud_ancoras (tarefa_id) → int_tarefas |
@@ -59,7 +63,7 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | dip (DOMINIO) | int (TRANSVERSAL) | dip_comunicacoes (mensagem_id) → int_mensagens |
 | dip (DOMINIO) | pes (NUCLEO) | dip_analises_historico (confirmado_por_pessoa_id) → pes_pessoas; dip_notas (autor_pessoa_id) → pes_pessoas; dip_processo_documentos (vinculado_por_pessoa_id) → pes_pessoas; dip_processo_etapas (atualizada_por_pessoa_id) → pes_pessoas; dip_processos (criado_por_pessoa_id) → pes_pessoas; dip_processos (pessoa_id) → pes_pessoas; dip_signatarios (registrado_por_pessoa_id) → pes_pessoas; dip_signatarios (genero_gramatical) → pes_generos_gramaticais |
 | dip (DOMINIO) | rc (DOMINIO) | dip_analises_historico (conjunto_id) → rc_conjuntos |
-| doc (TRANSVERSAL) | pes (NUCLEO) | doc_documentos (conferido_por_pessoa_id) → pes_pessoas; doc_documentos (pessoa_id) → pes_pessoas; doc_pastas (pessoa_id) → pes_pessoas |
+| doc (TRANSVERSAL) | pes (NUCLEO) | doc_documentos (conferido_por_pessoa_id) → pes_pessoas; doc_documentos (pessoa_id) → pes_pessoas; doc_pastas (pessoa_id) → pes_pessoas; doc_pastas_importadas (pessoa_id) → pes_pessoas |
 | doc (TRANSVERSAL) | sis (TRANSVERSAL) | doc_finalidades_pasta (modulo_codigo) → sis_modulos |
 | ec (DOMINIO) | ins (NUCLEO) | ec_ajustes_disciplina (departamento_id) → ins_unidades; ec_curriculos (habilitacao_id) → ins_habilitacoes; ec_curriculos (curso_id) → ins_cursos; ec_disciplinas (unidade_atendida_id) → ins_unidades; ec_disciplinas (departamento_id) → ins_unidades; ec_disciplinas (unidade_id) → ins_unidades |
 | ec (DOMINIO) | pes (NUCLEO) | ec_ajustes_disciplina (alterado_por_pessoa_id) → pes_pessoas; ec_ajustes_oferta (alterado_por_pessoa_id) → pes_pessoas; ec_disciplinas (atualizada_por_pessoa_id) → pes_pessoas; ec_disciplinas (criada_por_pessoa_id) → pes_pessoas; ec_importacoes (realizada_por_pessoa_id) → pes_pessoas |
@@ -265,7 +269,7 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 | Atualização | Operação INS.UNIDADE.SALVAR, auditada. Mudança de sigla é alteração da mesma linha (o id não muda). |
 | Exclusão | Nunca; encerramento por encerrada_em. |
 | Migration | 0002_ins_estrutura_institucional.sql (proposta) |
-| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (unidade_atendida_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), gh_grupos (departamento_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
+| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (escopo_unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ace_portal_acessos (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (unidade_atendida_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), gh_grupos (departamento_id), ins_contatos_setor (unidade_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -611,7 +615,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (concluida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_emails (pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (concluida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -626,6 +630,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | `criada_em` | TEXT | não |  |  | N1 | Instante do cadastro (UTC). |
 | `atualizada_em` | TEXT | não |  |  | N1 | Instante da última alteração (UTC). |
 | `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+| `arquivada_em` | TEXT | sim |  |  | N1 acrescida em 0049_ace_portal_real.sql | Arquivo técnico de persona fictícia referenciada por auditoria imutável. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -668,7 +673,7 @@ Regras citadas: PES-R01, PES-R04, PES-R05, PES-R08. Decisões pendentes e lacuna
 | Atualização | Operações PES.EMAIL.SALVAR e PES.EMAIL.REMOVER, auditadas; a troca de e-mail na decisão de identificação (D7 do plano da colação) também passa por aqui. |
 | Exclusão | Permitida pela operação PES.EMAIL.REMOVER; o valor anterior fica na auditoria. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | — |
+| Referenciada por | pes_contatos (email_alternativo, pessoa_id), pes_contatos (email_usp, pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -730,6 +735,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 | `origem` | TEXT | não |  |  | N1 | Como o vínculo nasceu. |
 | `registrado_em` | TEXT | não |  |  | N1 | Instante do registro (UTC). |
 | `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+| `cargo` | TEXT | sim |  |  | N2 texto livre acrescida em 0048_pes_gerenciador.sql | Cargo ou função no vínculo; sem efeito automático nas permissões. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -740,6 +746,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 - `origem`: `origem IN ('MIGRACAO', 'EQUIPE', 'DECISAO_IDENTIFICACAO')`
 - `registrado_em`: `registrado_em GLOB '????-??-??T??:??:??.???Z'`
 - `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `cargo`: `cargo IS NULL OR length(cargo) BETWEEN 1 AND 200`
 - tabela: `CHECK (inicio IS NULL OR encerrado_em IS NULL OR inicio <= encerrado_em)`
 - tabela: `CHECK ((encerrado_em IS NULL) OR (motivo_encerramento IS NOT NULL) OR (origem = 'MIGRACAO'))`
 
@@ -818,7 +825,7 @@ Futura migration: `0004_ace_identidade_e_permissoes.sql`. Linhas de referência 
 | Atualização | Criada no primeiro login (ACE.SESSAO.INICIAR); vínculo manual e bloqueio pelas operações ACE.IDENTIDADE.VINCULAR e ACE.IDENTIDADE.BLOQUEAR. |
 | Exclusão | Não. |
 | Migration | 0004_ace_identidade_e_permissoes.sql (proposta) |
-| Referenciada por | ace_admissoes (identidade_id), ace_sessoes (identidade_id), aud_eventos (ator_identidade_id), col_versoes (identidade_id), sol_solicitacoes (identidade_id) |
+| Referenciada por | ace_admissoes (identidade_id), ace_mestres (identidade_id), ace_sessoes (identidade_id), aud_eventos (ator_identidade_id), col_versoes (identidade_id), sol_solicitacoes (identidade_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -1074,6 +1081,7 @@ Regras citadas: AUD-R08. Decisões pendentes e lacunas citadas: —.
 | `revogada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem revogou. |
 | `motivo_revogacao` | TEXT | sim |  |  | N1 | Motivo da revogação. |
 | `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+| `escopo_unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N1 acrescida em 0048_pes_gerenciador.sql | Setor que limita o acesso individual; distinto da unidade destinatária da atribuição. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -1094,6 +1102,7 @@ Regras citadas: AUD-R08. Decisões pendentes e lacunas citadas: —.
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
 |---|---|---|---|
 | (modulo_codigo, perfil_codigo) | ace_perfis (modulo_codigo, codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (escopo_unidade_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (revogada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (concedida_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (unidade_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
@@ -3801,6 +3810,7 @@ Futura migration: `0047_trt_trancamento_total.sql`. Linhas de referência semead
 | `email_contato` | TEXT | sim |  |  | N2 | "E-mail para contato": obrigatório no formulário (TRT-R08), recebe cópia do recibo quando é outro endereço (TRT-R09); NULL só em linha migrada sem o valor. |
 | `confirmou_trancamento` | INTEGER | não |  |  | N1 | Resposta SIM à pergunta de ciência e confirmação (TRT-R05); o pedido não existe sem ela. |
 | `ciente_pedido_pendente` | INTEGER | não | 0 |  | N1 | 1 = havia pedido pendente e o aluno confirmou que quer enviar outro (TRT-R01). |
+| `ensaio` | INTEGER | não | 0 |  | N1 acrescida em 0049_ace_portal_real.sql | Requerimento de apresentação, sem ato acadêmico. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -5443,3 +5453,223 @@ Futura migration: `0046_ace_admissoes_gmail.sql`. Linhas de referência semeadas
 | `ace_admissoes_revogada_por` | não | revogada_por_pessoa_id | revogada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
 
 Regras citadas: —. Decisões pendentes e lacunas citadas: DP-02, DP-11, DP-26.
+
+## 48_pes_gerenciador.sql
+
+Futura migration: `0048_pes_gerenciador.sql`. Linhas de referência semeadas: ace_operacoes (8), ace_perfil_operacoes (17), ace_perfis (13), ins_tipos_unidade (1), sis_modulos (2).
+
+### pes_contatos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Pessoas |
+| Módulo | pes |
+| Finalidade | Define os contatos atuais sem apagar os endereços históricos. |
+| Classe | N2 |
+| Retenção | Permanente enquanto o cadastro existir; retenção institucional a validar. |
+| Origem | Gerenciador de Pessoas; complemento da arquitetura de cadastro único. |
+| Consumidores | Gerenciador de Pessoas e admissão ao portal beta. |
+| Atualização | PES.FICHA.SALVAR no batch auditado. |
+| Exclusão | Não. |
+| Migration | 0048_pes_gerenciador.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `pessoa_id` | TEXT | não |  | PK; FK → pes_emails.pessoa_id, pes_pessoas.id; única | N1 | Pessoa dona dos contatos. |
+| `email_usp` | TEXT | não |  | FK → pes_emails.endereco | N2 | E-mail institucional atual, pertencente à mesma pessoa. |
+| `email_alternativo` | TEXT | sim |  | FK → pes_emails.endereco | N2 | E-mail alternativo atual; NULL quando não informado. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- tabela: `FOREIGN KEY (email_usp, pessoa_id) REFERENCES pes_emails (endereco, pessoa_id)`
+- tabela: `FOREIGN KEY (email_alternativo, pessoa_id) REFERENCES pes_emails (endereco, pessoa_id)`
+- tabela: `CHECK (email_usp IS NOT email_alternativo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (email_alternativo, pessoa_id) | pes_emails (endereco, pessoa_id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (email_usp, pessoa_id) | pes_emails (endereco, pessoa_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `pes_contatos_email_usp` | não | email_usp, pessoa_id | — | FK do contato institucional; procura pelo e-mail atual. |
+| `pes_contatos_email_alternativo` | não | email_alternativo, pessoa_id | — | FK do contato alternativo. |
+
+### ace_mestres
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Acesso |
+| Módulo | ace |
+| Finalidade | Fixa pessoa e identidade verificadas da administração mestre, protegidas contra remoção acidental. |
+| Classe | N2 |
+| Retenção | Permanente enquanto o cadastro existir; retenção institucional a validar. |
+| Origem | Gerenciador de Pessoas; complemento da arquitetura de cadastro único. |
+| Consumidores | Guarda de perfis, ficha e preparo administrativo. |
+| Atualização | Somente preparo explícito do operador após login Google conferido. |
+| Exclusão | Não. |
+| Migration | 0048_pes_gerenciador.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `pessoa_id` | TEXT | não |  | PK; FK → pes_pessoas.id; única | N1 | Pessoa administradora da instância. |
+| `identidade_id` | TEXT | não |  | FK → ace_identidades.id; única | N1 | Identidade Google conferida; não é credencial. |
+| `registrada_em` | TEXT | não |  |  | N1 | Instante do preparo explícito, UTC. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `registrada_em`: `registrada_em GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (identidade_id) | ace_identidades (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+## 49_ace_portal_real.sql
+
+Futura migration: `0049_ace_portal_real.sql`. Linhas de referência semeadas: ace_operacoes (4), ace_perfil_operacoes (65), ace_perfis (9).
+
+### ace_portal_acessos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Acesso |
+| Módulo | ace |
+| Finalidade | Configuração de seções e menus por pessoa ou setor. |
+| Classe | N2 |
+| Retenção | Permanente; versões e autoria na auditoria. |
+| Origem | Administração mestre. |
+| Consumidores | Guarda das operações e menu do portal. |
+| Atualização | ACE.PORTAL.CONFIGURAR. |
+| Exclusão | Não; regra ausente no JSON significa herdar. |
+| Migration | 0049_ace_portal_real.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | UUID da configuração. |
+| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id; única | N1 | Alvo pessoal. |
+| `unidade_id` | TEXT | sim |  | FK → ins_unidades.id; única | N1 | Alvo institucional. |
+| `regras_json` | TEXT | não |  |  | N1 | Mapa de recursos para nível 0, 1 ou 2. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+| `atualizada_em` | TEXT | não |  |  | N1 | Instante do batch. |
+| `atualizada_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Administração autora. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- tabela: `CHECK((pessoa_id IS NOT NULL)+(unidade_id IS NOT NULL)=1)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (atualizada_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | 1:1, 0..1 | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | 1:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ace_portal_acessos_autor` | não | atualizada_por_pessoa_id | — | Consulta do responsável pela configuração. |
+
+### ins_contatos_setor
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Institucional |
+| Módulo | ins |
+| Finalidade | Caixa institucional de um setor, distinta de pessoa. |
+| Classe | N2 |
+| Retenção | Enquanto a unidade existir. |
+| Origem | Planilha de servidores. |
+| Consumidores | Ficha do setor e autenticação institucional. |
+| Atualização | Importação conferida pelo operador. |
+| Exclusão | Não. |
+| Migration | 0049_ace_portal_real.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `email` | TEXT | não |  | PK; única | N2 | Endereço institucional verificado no cadastro. |
+| `unidade_id` | TEXT | não |  | FK → ins_unidades.id | N1 | Setor dono da caixa. |
+| `registrado_em` | TEXT | não |  |  | N1 | Instante da importação. |
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ins_contatos_setor_unidade` | não | unidade_id | — | Consulta dos contatos de um setor. |
+
+### doc_pastas_importadas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Documentos |
+| Módulo | doc |
+| Finalidade | Preserva todas as pastas candidatas do legado, sem escolher divergências. |
+| Classe | N2 |
+| Retenção | Permanente, como a referência da pasta. |
+| Origem | Planilhas fornecidas pelo responsável. |
+| Consumidores | Ficha administrativa e conferência da migração. |
+| Atualização | Importação conferida; escolha da principal pela ficha. |
+| Exclusão | Não. |
+| Migration | 0049_ace_portal_real.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `pessoa_id` | TEXT | não |  | PK; FK → pes_pessoas.id | N1 | Titular. |
+| `drive_pasta_id` | TEXT | não |  | PK | N2 | Referência do Drive, sem acesso ao arquivo. |
+| `fonte_json` | TEXT | não |  |  | N2 | Referências das linhas de origem. |
+| `registrada_em` | TEXT | não |  |  | N1 | Instante da carga. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- tabela: `PRIMARY KEY(pessoa_id,drive_pasta_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+### pes_importacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Pessoas |
+| Módulo | pes |
+| Finalidade | Identifica o lote privado e permite retomar a importação sem duplicar. |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Operador da migração. |
+| Consumidores | Conferência e retomada do operador. |
+| Atualização | Operador, com prova do alvo e backup anterior. |
+| Exclusão | Não. |
+| Migration | 0049_ace_portal_real.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N1 | SHA-256 do lote privado. |
+| `estado` | TEXT | não |  |  | N1 | Estado da carga. |
+| `pessoas` | INTEGER | não |  |  | N1 | Quantidade esperada. |
+| `registrada_em` | TEXT | não |  |  | N1 | Início da carga. |
+| `concluida_em` | TEXT | sim |  |  | N1 | Fecho conferido. |
+| `responsavel_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Mestre preservado. |
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (responsavel_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `pes_importacoes_responsavel` | não | responsavel_pessoa_id | — | Consulta dos lotes do responsável. |
+
+## 50_ins_formularios.sql
+
+Futura migration: `0050_ins_formularios.sql`. Linhas de referência semeadas: ace_perfil_operacoes (2), ace_perfis (1).
+
+## 51_trt_indeferimento.sql
+
+Futura migration: `0051_trt_indeferimento.sql`. Linhas de referência semeadas: ace_operacoes (1), ace_perfil_operacoes (2), sol_estados (1).

@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {construir,RAIZ} from '../trt-demo/construir.mjs';
 import {MARCA as MARCA_ANTIGA} from '../trt-demo/worker.mjs';
 import {MARCA_REAL,MARCA_MANUTENCAO,MESTRE,hash,validarLote,planejar,TABELAS_RETRATO,sqlInicio,sqlLimpeza,montarCarga,conferirCarga,sqlFecho,sqlValor as q} from './importacao.mjs';
-import {conferirMigrations,atualizarFormularios} from './atualizar-formularios.mjs';
+import {conferirMigrations,atualizarFormularios,aplicarMigrationsAditivas} from './atualizar-formularios.mjs';
 import {lerEnvios,varsEnvios,sqlContaExecucao,sqlMensagemTeste} from './envios.mjs';
 import {idEstavel} from './importacao.mjs';
 import {importarHistoricoTrt} from './historico-trt-operacao.mjs';
@@ -58,7 +58,7 @@ export async function executar(a=process.argv.slice(2)){
   const marca=consulta('SELECT marca FROM demo_congregacao WHERE id=1');if(marca.length!==1||![MARCA_ANTIGA,MARCA_MANUTENCAO,MARCA_REAL].includes(marca[0].marca))fail('MARCADOR_DO_BANCO_DIVERGENTE');
   if((atualizar||historico)&&(marca[0].marca!==MARCA_REAL||consulta('SELECT estado FROM pes_importacoes WHERE id='+q(loteHash))[0]?.estado!=='CONCLUIDA'))fail('ATUALIZACAO_EXIGE_CONVERSAO_CONCLUIDA');
   if(marca[0].marca!==MARCA_ANTIGA&&!estado.backup)fail('CONVERSAO_SEM_CUSTODIA_PRIVADA');
-  if(atualizar||historico){etapa='schema';conferirMigrations(consulta,RAIZ,{aceitarAnterior:migrarFormularios});}
+  if(atualizar||historico){etapa='schema';conferirMigrations(consulta,RAIZ,{aceitarAnterior:migrarFormularios,aceitarAditivas:true});}
   if(historico){etapa='historico_trt';console.log('Importando o histórico do Trancamento Total (sem e-mail e sem publicar)...');const r=await importarHistoricoTrt({csvPath:resolve(historico),privada,saida,consulta,sql,wr,executar:a.includes('--executar')});gravar(join(saida,'RESUMO_HISTORICO_TRT_SANITIZADO.json'),{...r,plano_privado:undefined});console.log(JSON.stringify({...r,plano_privado:undefined}));return;}
   const current=p=>{const arr=jsonWrangler(wr(['deployments','list','--name',WORKERS[p],'--json']));const d=arr.toSorted((a,b)=>String(a.created_on).localeCompare(String(b.created_on))).at(-1);if(d?.versions?.length!==1||d.versions[0].percentage!==100||!uuid(d.versions[0].version_id))fail('IMPLANTACAO_NAO_UNITARIA');return d.versions[0].version_id;};
   etapa='backup';console.log('Preservando o banco e as versões dos dois portais...');
@@ -67,6 +67,7 @@ export async function executar(a=process.argv.slice(2)){
   if(!existsSync(estado.backup.arquivo)||hash(readFileSync(estado.backup.arquivo))!==estado.backup.sha256)fail('BACKUP_PRIVADO_DIVERGENTE');
   const artefatos=join(saida,'artefatos');etapa='build';console.log('Construindo os portais com cadastro real e permissões por menu...');await construir(artefatos,{ferramentas,googleClient:google.google_client_id,dadosReais:true});
   let migrationsAplicadas=0;if(migrarFormularios){etapa='migrations_formularios';console.log('Acrescentando o catálogo de permissões dos formulários, sem reimportar pessoas...');migrationsAplicadas=atualizarFormularios({consulta,wr,raiz:RAIZ,saida,estado,save,controle,gravar});}
+  if(atualizar){etapa='migrations_aditivas';const n=aplicarMigrationsAditivas({consulta,wr,raiz:RAIZ,saida,estado,save,controle,gravar});if(n)console.log('Migration nova aplicada com backup: '+n+'.');migrationsAplicadas+=n;}
   if(!atualizar){etapa='migrations';wr(['d1','migrations','apply','BANCO','--remote']);}
   const registro=consulta('SELECT * FROM pes_importacoes WHERE id='+q(loteHash));const concluida=registro[0]?.estado==='CONCLUIDA';
   const planoPath=join(saida,'plano-importacao-privado.json');let plano;

@@ -30,6 +30,32 @@ const DATA_DO_PEDIDO="strftime('%d/%m/%Y',(SELECT recebido_em FROM sol_solicitac
 export const CORPO_ATENDIDO=`'Olá, '||${PRIMEIRO_NOME}||'.'||char(10)||char(10)||'Seu pedido de trancamento total de matrícula, enviado em '||${DATA_DO_PEDIDO}||', foi atendido pelo Serviço de Graduação.'||char(10)||'Por favor, confira a situação da sua matrícula no sistema Jupiterweb (https://uspdigital.usp.br/jupiterweb/).'||${ASSINATURA}`;
 export const CORPO_LIVRE=`'Olá, '||${PRIMEIRO_NOME}||'.'||char(10)||char(10)||$texto||${ASSINATURA}`;
 
+// Indeferimento (TRT-R10, decisão de 30/11/2026): o motivo é obrigatório e
+// vai ao aluno no mesmo batch da mudança de estado.
+export const CORPO_INDEFERIDO=`'Olá, '||${PRIMEIRO_NOME}||'.'||char(10)||char(10)||'Seu pedido de trancamento total de matrícula, enviado em '||${DATA_DO_PEDIDO}||', foi indeferido pelo Serviço de Graduação.'||char(10)||char(10)||'Motivo: '||$texto||${ASSINATURA}`;
+export function validarIndeferimento(d){
+ if(Object.keys(d).some(k=>!['id','versao','motivo'].includes(k)))return{motivo:'CAMPO_INVALIDO'};
+ if(!ehUuid(d.id)||!Number.isInteger(d.versao)||d.versao<1)return{motivo:'CAMPO_INVALIDO',campo:'versao'};
+ if(typeof d.motivo!=='string'||d.motivo.trim().length<10)return{motivo:'CAMPO_INVALIDO',campo:'motivo'};
+ if(d.motivo.length>LIMITE_AVISO)return{motivo:'TEXTO_LONGO_DEMAIS',campo:'motivo'};
+ return null;
+}
+// Mensagem do indeferimento; o pedido de ensaio muda de estado sem e-mail.
+export function mensagemDoIndeferimento({dados:d,env}){
+ const responder=EMAIL.test(env.RESPONDER_PARA_GRADUACAO??'')?env.RESPONDER_PARA_GRADUACAO.toLowerCase():null;
+ return {
+  params:{tarefa:crypto.randomUUID(),mensagem:crypto.randomUUID(),finalidade:'AVISO_REJEICAO',texto:d.motivo.trim(),responder},
+  precondicao:[['destinatario','SEM_EMAIL','EXISTS(SELECT 1 FROM sol_solicitacoes WHERE id=$entidade AND nullif(trim(email_envio),\'\') IS NOT NULL)']],
+  escritas:[
+   ...instrucoesDeMensagem({modulo:'trt',finalidade:'TRT.AVISO',destinatario:'SELECT email_envio AS endereco, solicitante_pessoa_id AS pessoa_id FROM sol_solicitacoes WHERE id = $entidade',
+    assunto:"'Trancamento Total de Matrícula'",corpo:CORPO_INDEFERIDO}),
+   ...responderParaDaMensagem(),
+   ...copiaDaMensagemPor("SELECT t.email_contato AS endereco FROM trt_pedidos AS t JOIN sol_solicitacoes AS s ON s.id=t.solicitacao_id WHERE t.solicitacao_id=$entidade AND nullif(trim(t.email_contato),'') IS NOT NULL AND lower(t.email_contato)<>lower(s.email_envio)"),
+   ...notificacaoDoPedido(),
+  ],
+ };
+}
+
 export function montarAviso({dados:d,env}){
  const finalidade=MODELOS_AVISO[d.modelo];
  const responder=EMAIL.test(env.RESPONDER_PARA_GRADUACAO??'')?env.RESPONDER_PARA_GRADUACAO.toLowerCase():null;
@@ -54,4 +80,4 @@ export function montarAviso({dados:d,env}){
 }
 
 // Estado do aviso para o detalhe da equipe: última mensagem e seu resultado.
-export const avisosEquipeTrt=`'avisos',json((SELECT json_group_array(json_object('finalidade',n.finalidade,'criado_em',n.criada_em,'estado',t.estado)) FROM sol_notificacoes AS n JOIN int_mensagens AS m ON m.id=n.mensagem_id LEFT JOIN int_tarefas AS t ON t.id=m.tarefa_id WHERE n.solicitacao_id=s.id AND n.finalidade IN ('AVISO','AVISO_CONCLUSAO') ORDER BY n.criada_em))`;
+export const avisosEquipeTrt=`'avisos',json((SELECT json_group_array(json_object('finalidade',n.finalidade,'criado_em',n.criada_em,'estado',t.estado)) FROM sol_notificacoes AS n JOIN int_mensagens AS m ON m.id=n.mensagem_id LEFT JOIN int_tarefas AS t ON t.id=m.tarefa_id WHERE n.solicitacao_id=s.id AND n.finalidade IN ('AVISO','AVISO_CONCLUSAO','AVISO_REJEICAO') ORDER BY n.criada_em))`;

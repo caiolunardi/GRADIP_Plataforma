@@ -45,3 +45,18 @@ test('Gerenciador TRT (B1): relatórios com totais e tabelas, mês no formato br
  const html=renderTrt({...base,relatorio:{ensaio:0,total:3,pendentes:1,concluidos:2,por_ingresso:[{chave:'2024',total:2},{chave:'<b>x</b>',total:1}],por_ano:[{chave:'2026',total:3}],por_mes:[{chave:'2026-11',total:3}]}},'equipe');
  assert.ok(html.includes('Atualizar relatórios'));assert.ok(html.includes('Pedidos por ano de ingresso'));assert.ok(html.includes('11/2026'));assert.ok(!html.includes('<b>x</b>'));assert.ok(!html.includes('pedidos de ensaio entram'));
 });
+
+test('Gerenciador TRT (TRT-R10): indeferir só com o pedido pendente e edição; motivo escapado e visível depois',()=>{
+ const ficha={id:'p1',estado:'PENDENTE',versao:2,identificacao:'CONFIRMADA',nome:'Pessoa',eventos:[],avisos:[]};
+ const base={filtro:'PENDENTE',pagina:0,context:{total:0,editar:1,pedidos:[]},motivoIndeferimento:'<img src=x onerror=1>'};
+ const html=renderTrt({...base,ficha},'equipe');
+ assert.ok(html.includes('Indeferir o pedido'));assert.ok(html.includes('Motivo do indeferimento'));assert.ok(html.includes('vai ao aluno por e-mail'));assert.ok(!html.includes('<img src=x'));assert.match(html,/data-trt="indeferir" >/);
+ assert.ok(renderTrt({...base,ficha,confirmarIndeferir:true},'equipe').includes('Confirmar o indeferimento'));
+ assert.ok(renderTrt({...base,ficha:{...ficha,ensaio:1}},'equipe').includes('nenhum e-mail é enviado'));
+ assert.match(renderTrt({...base,ficha:{...ficha,identificacao:'PENDENTE'}},'equipe'),/data-trt="indeferir" disabled/);
+ assert.ok(!renderTrt({...base,context:{...base.context,editar:0},ficha},'equipe').includes('Indeferir o pedido'));
+ const indeferido=renderTrt({...base,ficha:{...ficha,estado:'INDEFERIDO',motivo_indeferimento:'Falta <b>assinatura</b>.',avisos:[{finalidade:'AVISO_REJEICAO',criado_em:'2026-11-30T12:00:00.000Z',estado:'PENDENTE'}]}},'equipe');
+ assert.ok(!indeferido.includes('Indeferir o pedido'));assert.ok(indeferido.includes('<dd>Indeferido</dd>'));assert.ok(indeferido.includes('Falta &lt;b&gt;assinatura&lt;/b&gt;.'));assert.ok(indeferido.includes('Aviso de indeferimento'));assert.ok(indeferido.includes('Reabrir pedido'));
+ assert.ok(renderTrt(base,'equipe').includes('<option value="INDEFERIDO" >Indeferidos</option>'));
+ assert.ok(renderTrt({...base,relatorio:{ensaio:0,total:3,pendentes:1,concluidos:1,indeferidos:1,por_ingresso:[],por_ano:[],por_mes:[]}},'equipe').includes('<dt>Indeferidos</dt><dd>1</dd>'));
+});
