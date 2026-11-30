@@ -1,5 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
+## Plano de formulários e períodos — rodada 150 (29/11/2026)
+
+O responsável confirmou a correção do botão Google (149) e pediu leitura do repositório dos Apps Scripts para planejar a migração do controle de abertura. Plano preparado em [PLANO_FORMULARIOS_E_PERIODOS.md](../docs/portal/PLANO_FORMULARIOS_E_PERIODOS.md), comparando o painel antigo na revisão 01f944dd com a plataforma 7291bbd7. Somente documentação; nenhuma API, tela, migration, dado ou publicação alterada nesta rodada.
+
+Proposta: Configurações → Formulários e períodos, regime contínuo/sazonal, calendário por ano/semestre, desativação explícita, matriz de acesso e gravação agregada auditada. Reutilizar ins_servicos/ins_janelas/ins_periodos_letivos e a guarda de prazo existente, acrescentando integração de API/catálogo/permissões e metadados necessários. Primeiro bloco funcional com TRT, mantendo o ensaio do mestre; Colação, Exclusão e modalidades de intercâmbio preservam editores/regras próprios ao migrarem. D1 não altera um Apps Script que ainda lê PERIODOS. Operador precisa tratar a nova migration sem repetir a carga real nem romper o modo de atualização sem escrita. Implementação aguarda encaminhamento do responsável.
+
+
 ## Fundo do botão Google — rodada 149 (29/11/2026)
 
 Após receber o comando de publicação da rodada 148, o responsável enviou uma captura do formulário com uma faixa branca em volta do botão Google e pediu sua remoção. Correção somente em `src/design/google-login.css`: esquema claro e fundo transparente no contêiner/iframe, mantendo tema escuro/claro, formato e autenticação oficiais já existentes. Componente compartilhado dos dois portais e menu da conta; sem alteração de JavaScript de login ou backend.
