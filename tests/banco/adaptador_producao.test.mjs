@@ -8,10 +8,10 @@ import { servicosGoogle, carregarAdaptador, simples } from './apoio/google_apps.
 const mensagem = (id) => ({ id: 't-' + id, tipo_codigo: 'GMAIL.MENSAGEM.ENVIAR', payload: {}, mensagem: { id: 'm-' + id, assunto: 'Ficticio', corpo_texto: 'Texto', responder_para: 'resposta@exemplo.invalid', destinatarios: [{ endereco: 'aluno@exemplo.invalid', papel: 'PARA' }] } });
 
 test('Produção: NOME_REMETENTE vira o nome de exibição; sem ele, o Gmail usa o nome da conta', () => {
-  const com = servicosGoogle({ props: { AMBIENTE: 'producao', NOME_REMETENTE: 'Serviço de Graduação - IFUSP' } });
+  const com = servicosGoogle({ props: { AMBIENTE: 'producao', NOME_REMETENTE: 'Serviço de Graduação - IPUSP' } });
   const a = carregarAdaptador(com);
   assert.equal(simples(a.N.executar(a.g, mensagem(1))).resultado, 'SUCESSO');
-  assert.equal(com.rascunhos[0].opcoes.name, 'Serviço de Graduação - IFUSP');
+  assert.equal(com.rascunhos[0].opcoes.name, 'Serviço de Graduação - IPUSP');
   assert.equal(com.rascunhos[0].opcoes.replyTo, 'resposta@exemplo.invalid');
   const sem = servicosGoogle({ props: { AMBIENTE: 'producao' } });
   const b = carregarAdaptador(sem);

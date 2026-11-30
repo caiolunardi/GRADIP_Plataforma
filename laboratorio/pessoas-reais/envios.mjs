@@ -46,7 +46,7 @@ export function sqlContaExecucao(e,{identidadeMestre,pessoaMestre,execucao}){
 export function sqlMensagemTeste(e,{tarefa,mensagem}){
  if(!e?.teste_para)return [];
  const now="strftime('%Y-%m-%dT%H:%M:%fZ','now')",t=q(tarefa),m=q(mensagem);
- const corpo=q('Olá.\n\nEsta é uma mensagem de teste do envio de e-mails do portal GRADIP, enviada pela conta '+e.conta_execucao+'.\nSe ela chegou, o adaptador está funcionando.\n\nServiço de Graduação\nInstituto de Física da USP');
+ const corpo=q('Olá.\n\nEsta é uma mensagem de teste do envio de e-mails do portal GRADIP, enviada pela conta '+e.conta_execucao+'.\nSe ela chegou, o adaptador está funcionando.\n\nServiço de Graduação\nInstituto de Psicologia da USP');
  return [
   `INSERT INTO int_tarefas(id,tipo_codigo,modulo_codigo,entidade_tabela,entidade_id,chave_deduplicacao,estado,disponivel_em,criada_em) SELECT ${t},'GMAIL.MENSAGEM.ENVIAR','int','int_mensagens',${m},'mensagem-'||${m},'PENDENTE',${now},${now} WHERE NOT EXISTS(SELECT 1 FROM int_tarefas WHERE id=${t})`,
   `INSERT INTO int_mensagens(id,modulo_codigo,finalidade,estado,assunto,corpo_texto,responder_para,tarefa_id,criada_em) SELECT ${m},'int','INT.TESTE_DE_ENVIO','PRONTA','Teste do envio de e-mails do portal GRADIP',${corpo},${q(e.responder_para)},${t},${now} WHERE NOT EXISTS(SELECT 1 FROM int_mensagens WHERE id=${m})`,

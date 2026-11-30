@@ -24,7 +24,7 @@ export function validarAviso(d){
 const NOME="coalesce((SELECT p.nome FROM pes_pessoas AS p WHERE p.id=(SELECT solicitante_pessoa_id FROM sol_solicitacoes WHERE id=$entidade)),(SELECT nome_informado FROM sol_solicitacoes WHERE id=$entidade))";
 const PRIMEIRO_NOME=`CASE WHEN instr(trim(${NOME}),' ')>0 THEN substr(trim(${NOME}),1,instr(trim(${NOME}),' ')-1) ELSE trim(${NOME}) END`;
 const REFERENCIA="coalesce((SELECT protocolo FROM sol_solicitacoes WHERE id=$entidade),(SELECT id FROM sol_solicitacoes WHERE id=$entidade))";
-const ASSINATURA="char(10)||char(10)||'Atenciosamente,'||char(10)||'Equipe do Serviço de Graduação'||char(10)||'Instituto de Física da USP'";
+const ASSINATURA="char(10)||char(10)||'Atenciosamente,'||char(10)||'Equipe do Serviço de Graduação'||char(10)||'Instituto de Psicologia da USP'";
 export const CORPO_ATENDIDO=`'Olá, '||${PRIMEIRO_NOME}||'.'||char(10)||char(10)||'Seu pedido de trancamento total de matrícula (referência '||${REFERENCIA}||') foi atendido pelo Serviço de Graduação.'||${ASSINATURA}`;
 export const CORPO_LIVRE=`'Olá, '||${PRIMEIRO_NOME}||'.'||char(10)||char(10)||$texto||${ASSINATURA}`;
 

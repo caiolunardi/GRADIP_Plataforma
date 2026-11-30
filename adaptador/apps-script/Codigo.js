@@ -116,7 +116,7 @@ function fachada_() {
         // no recibo "não responder" (INT-R02) é medido na homologação.
         // PARA no primeiro argumento; CC e CCO nas opções próprias (P3-B-04).
         var opcoes = { htmlBody: m.html || undefined, replyTo: m.responderPara || undefined };
-        // Nome de exibição do remetente (ex.: "Serviço de Graduação - IFUSP"),
+        // Nome de exibição do remetente (ex.: "Serviço de Graduação - IPUSP"),
         // opcional; sem a propriedade, vale o nome da conta.
         var nome = props.getProperty('NOME_REMETENTE');
         if (nome) opcoes.name = nome;
