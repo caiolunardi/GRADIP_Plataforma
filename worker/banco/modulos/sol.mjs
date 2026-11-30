@@ -39,6 +39,9 @@ const recibo = (modulo) => [
 ];
 
 // Validação dos textos livres de um envio (SOL-R09). limites: { CAMPO: n }.
+// Notificação de um pedido ligada à mensagem $mensagem da fila (aviso da
+// equipe); a reação à conclusão da tarefa registra AVISO_ENVIADO/FALHOU.
+export const notificacaoDoPedido = () => [`INSERT INTO sol_notificacoes (solicitacao_id, mensagem_id, finalidade, criada_em) SELECT $entidade, $mensagem, $finalidade, ${INSTANTE} WHERE ${MARCA}`];
 export function validarTextos(textos = {}, limites = {}) {
   if (textos === null || typeof textos !== 'object' || Array.isArray(textos)) return { motivo: 'CAMPO_INVALIDO', campo: 'textos' };
   for (const [campo, texto] of Object.entries(textos)) {

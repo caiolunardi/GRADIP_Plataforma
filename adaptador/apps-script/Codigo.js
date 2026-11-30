@@ -4,7 +4,8 @@
 // (Configurações do projeto > Propriedades do script) guardam, por ambiente:
 //   WORKER_URL           endereço do Worker de homologação (https://...)
 //   CLIENTE              código do cliente em int_clientes (ADAPTADOR_WORKSPACE)
-//   AMBIENTE             homologacao (produção só depois do aceite do P3)
+//   AMBIENTE             homologacao ou producao (a produção só de e-mail
+//                        usa o manifesto de adaptador/producao-email)
 //   PLANILHA_ANCORAS_ID  planilha restrita das âncoras (DP-09)
 //   PASTA_RECEBIDOS_ID   pasta de teste do envio direto (DP-08 c)
 //   DESTINOS_PERMITIDOS  e-mails de teste que podem receber (lista fechada)
@@ -184,11 +185,13 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify(receberEnvio_(e, chamarWorker_))).setMimeType(ContentService.MimeType.JSON);
 }
 
-// Só na homologação, executada à mão (P3_HOMOLOGACAO.md, seção 1.2): mostra
-// no log o público (aud), o emissor, a validade e se o e-mail é verificado,
-// para preencher ADAPTADOR_AUDIENCIAS. Nunca registra o token nem o e-mail.
+// Executada à mão pelo editor, na homologação (P3_HOMOLOGACAO.md, seção
+// 1.2) e na instalação da produção (adaptador/producao-email/LEIA-ME.md):
+// mostra no log o público (aud), o emissor, a validade e se o e-mail é
+// verificado, para preencher ADAPTADOR_AUDIENCIAS. Nunca registra o token
+// nem o e-mail.
 function diagnosticoIdentidade() {
-  if (propriedade_('AMBIENTE') !== 'homologacao') throw new Error('Diagnóstico só na homologação.');
+  if (['homologacao', 'producao'].indexOf(propriedade_('AMBIENTE')) < 0) throw new Error('AMBIENTE deve ser homologacao ou producao.');
   var partes = ScriptApp.getIdentityToken().split('.');
   var dados = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(partes[1])).getDataAsString());
   console.log(JSON.stringify({ aud: dados.aud, iss: dados.iss, exp: dados.exp, email_verified: dados.email_verified, tem_hd: !!dados.hd }));

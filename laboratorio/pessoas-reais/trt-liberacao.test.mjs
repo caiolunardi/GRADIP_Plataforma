@@ -1,0 +1,68 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {novoBanco} from '../../tests/banco/apoio/d1_local.mjs';
+import {fixtureGoogle} from '../../tests/trt/piloto-google-fixture.mjs';
+import {criarDemonstracao,MARCA_REAL} from '../trt-demo/worker.mjs';
+import {fixture,loteFicticio,cadastroFicticio} from './fixture-local.mjs';
+import {planejar,hash,sqlInicio,sqlLimpeza,montarCarga,sqlFecho,MESTRE} from './importacao.mjs';
+import {criarServico} from '../../worker/banco/servico.mjs';
+import {identidadeDeEntrada} from '../../worker/banco/identidade.mjs';
+import {politicaDeEntrada,rotaDeEntrada} from '../../worker/banco/google.mjs';
+
+import {DECLARACAO} from '../../worker/banco/modulos/trt.mjs';
+
+// B1: a chave TRT_LIBERADO tira o TRT do ensaio do mestre na base real.
+async function cenario(t,liberado){
+ const banco=await novoBanco();t.after(()=>banco.fechar());const db=banco.db,g=await fixtureGoogle(),z=await fixture({db}),lote=structuredClone(loteFicticio);lote.pessoas[1].emails_outros=['aluna.fixture@gmail.com'];lote.pessoas[2].emails_usp=['docente.fixture@usp.br'];lote.pessoas[2].emails_outros=['docente.fixture@gmail.com'];const plano=planejar(lote,await z.retrato(),{emailMestre:cadastroFicticio.email,loteHash:hash(JSON.stringify(lote))});await z.run(sqlInicio(plano));await z.run(sqlLimpeza(plano));await z.run(montarCarga(plano));await z.run(sqlFecho(plano));
+ for(const m of (await db.prepare("SELECT modulo_codigo FROM ace_perfis WHERE codigo='ADMINISTRADOR'").all()).results)await db.prepare("INSERT INTO ace_atribuicoes(id,pessoa_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) SELECT ?1,?2,?3,'ADMINISTRADOR',?4,?4,?2 WHERE NOT EXISTS(SELECT 1 FROM ace_atribuicoes WHERE pessoa_id=?2 AND modulo_codigo=?3 AND revogada_em IS NULL)").bind(crypto.randomUUID(),MESTRE,m.modulo_codigo,'2026-01-01T00:00:00.000Z').run();
+ const env={AMBIENTE:MARCA_REAL,PORTAL_REAL:'1',TRT_LIBERADO:liberado,LOGIN_EMAIL_ALTERNATIVO:'1',PESSOAS_ATIVO:'1',GOOGLE_CLIENTES:cadastroFicticio.google_client_id,PILOTO_CONTAS:cadastroFicticio.email,DOMINIOS_PERMITIDOS:'usp.br',IMPRESSAO_CHAVE:'chave-exclusiva-da-fixture-local-0000000000000',BANCO:db};const worker=criarDemonstracao({buscarChaves:g.g.buscar});
+ async function req(portal,path,body,cookie){const host=portal==='ALUNO'?'https://aluno.fixture.invalid':'https://equipe.fixture.invalid';const r=await worker.fetch(new Request(host+path,{method:'POST',headers:{origin:host,'content-type':'application/json','x-gradip-requisicao':'1',...(cookie?{cookie}:{})},body:JSON.stringify(body)}),{...env,DEMO_PORTAL:portal});return {status:r.status,json:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};}
+ async function login(email,sub,portal='EQUIPE',extra={}){return req(portal,'/api/sessao',{credencial:await g.token({aud:cadastroFicticio.google_client_id,email,sub,hd:email.endsWith('@usp.br')?'usp.br':undefined,...extra})});}
+ const conta=(cookie,portal='EQUIPE')=>req(portal,'/api/sessao/consultar',{},cookie);const op=(codigo,dados,cookie,portal='EQUIPE')=>req(portal,'/api/operacoes/'+codigo,{execucao_id:crypto.randomUUID(),dados},cookie);
+ await db.prepare("INSERT INTO ins_servicos(codigo,nome,regime,modulo_codigo,ativo,criado_em) VALUES('TRT_B1','Trancamento total de matrícula','CONTINUO','trt',1,strftime('%Y-%m-%dT%H:%M:%fZ','now'))").run();
+ return {db,login,conta,op,g,worker,env};
+}
+const envio=(f)=>({id:crypto.randomUUID(),chave_envio:crypto.randomUUID(),nome_informado:f.nome,numero_usp_informado:f.numero_usp,ingresso_ano:2024,email_contato:'contato.fixture@exemplo.invalid',confirmou:true,ciente_pendente:true,declaracao_versao:DECLARACAO});
+
+test('TRT em ensaio (sem a chave): aluno ativo entra, consulta Meus pedidos, mas não envia',{timeout:120000},async t=>{
+ const {login,op}=await cenario(t,undefined);
+ const aluna=await login('aluna.fixture@gmail.com','aluna-alt','ALUNO');assert.equal(aluna.status,200,JSON.stringify(aluna));
+ const form=await op('TRT.FORMULARIO.CONSULTAR',{},aluna.cookie,'ALUNO');assert.equal(form.status,409);assert.equal(form.json.motivo,'CONTA_NAO_ADMITIDA');
+ const meus=await op('TRT.FORMULARIO.CONSULTAR',{acompanhamento:true},aluna.cookie,'ALUNO');assert.equal(meus.status,200);assert.equal(meus.json.resultado.ensaio,1);assert.equal(meus.json.resultado.pode_solicitar,0);
+});
+
+test('TRT liberado (TRT_LIBERADO=1): aluno ativo envia, o pedido não é ensaio e o recibo entra na fila',{timeout:120000},async t=>{
+ const {db,login,op}=await cenario(t,'1');
+ const aluna=await login('aluna.fixture@gmail.com','aluna-alt','ALUNO');assert.equal(aluna.status,200,JSON.stringify(aluna));
+ const form=await op('TRT.FORMULARIO.CONSULTAR',{},aluna.cookie,'ALUNO');assert.equal(form.status,200,JSON.stringify(form.json));assert.equal(form.json.resultado.ensaio,0);
+ const meus=await op('TRT.FORMULARIO.CONSULTAR',{acompanhamento:true},aluna.cookie,'ALUNO');assert.equal(meus.json.resultado.pode_solicitar,1);assert.equal(meus.json.resultado.ensaio,0);
+ const mensagens=(await db.prepare('SELECT count(*) n FROM int_mensagens').first()).n;
+ const d=envio(form.json.resultado);const r=await op('TRT.PEDIDO.ENVIAR',d,aluna.cookie,'ALUNO');assert.equal(r.status,200,JSON.stringify(r.json));
+ const p=await db.prepare('SELECT t.ensaio,t.ingresso_ano_informado AS ingresso FROM trt_pedidos AS t WHERE solicitacao_id=?1').bind(d.id).first();assert.equal(p.ensaio,0);assert.equal(p.ingresso,2024);
+ assert.equal((await db.prepare('SELECT count(*) n FROM int_mensagens').first()).n,mensagens+1);
+ const dest=(await db.prepare("SELECT group_concat(papel||':'||endereco) l FROM int_mensagem_destinatarios WHERE mensagem_id=(SELECT mensagem_id FROM sol_notificacoes WHERE solicitacao_id=?1)").bind(d.id).first()).l;assert.ok(dest.includes('PARA:aluna.fixture@gmail.com'),dest);assert.ok(dest.includes('CC:contato.fixture@exemplo.invalid'),dest);
+ const semIngresso=await op('TRT.PEDIDO.ENVIAR',{...envio(form.json.resultado),ingresso_ano:null},aluna.cookie,'ALUNO');assert.equal(semIngresso.status,409,JSON.stringify(semIngresso.json));assert.equal(semIngresso.json.motivo,'ANO_INGRESSO_INVALIDO');
+ assert.deepEqual((await db.prepare('PRAGMA foreign_key_check').all()).results,[]);
+});
+
+// B1: o adaptador de produção (só e-mail) entra pelo Worker real, sem cookie,
+// com o token da conta de execução; reserva o recibo e conclui o envio.
+test('Adaptador de e-mail no Worker real: reserva o recibo, conclui e marca o envio; sem configuração a rota não existe',{timeout:120000},async t=>{
+ const {db,login,op,g,worker,env}=await cenario(t,'1');
+ const aluna=await login('aluna.fixture@gmail.com','aluna-alt','ALUNO');
+ const form=await op('TRT.FORMULARIO.CONSULTAR',{},aluna.cookie,'ALUNO');const d=envio(form.json.resultado);assert.equal((await op('TRT.PEDIDO.ENVIAR',d,aluna.cookie,'ALUNO')).status,200);
+ const AUD='adaptador-ficticio.apps.googleusercontent.com',CONTA='envios.fixture@usp.br';
+ const chamar=async(rota,corpo,extraEnv={},claims={})=>{const tok=await g.token({aud:AUD,email:CONTA,sub:'conta-execucao',hd:'usp.br',...claims});const r=await worker.fetch(new Request('https://equipe.fixture.invalid/api/adaptador/'+rota,{method:'POST',headers:{authorization:'Bearer '+tok,'x-gradip-cliente':'ADAPTADOR_WORKSPACE','content-type':'application/json'},body:JSON.stringify(corpo)}),{...env,DEMO_PORTAL:'EQUIPE',...extraEnv});return {status:r.status,json:await r.json()};};
+ assert.equal((await chamar('reservar',{execucao_id:crypto.randomUUID()})).status,404,'sem ADAPTADOR_AUDIENCIAS a rota fica fechada');
+ const cfg={ADAPTADOR_AUDIENCIAS:AUD};
+ {const b=await chamar('bilhetes/usar',{execucao_id:crypto.randomUUID()},cfg);assert.ok([401,403,404].includes(b.status),'o envio direto continua fechado: '+b.status);}
+ const semConta=await chamar('reservar',{execucao_id:crypto.randomUUID()},cfg);assert.notEqual(semConta.json.resposta,'SUCESSO','sem conta_execucao no banco, nada é reservado');
+ await db.prepare("UPDATE int_clientes SET conta_execucao=?1 WHERE codigo='ADAPTADOR_WORKSPACE'").bind(CONTA).run();
+ const outra=await chamar('reservar',{execucao_id:crypto.randomUUID()},cfg,{email:'outra.conta@usp.br'});assert.notEqual(outra.json.resposta,'SUCESSO','outra conta Google não reserva');
+ const portal=await chamar('reservar',{execucao_id:crypto.randomUUID()},cfg,{aud:cadastroFicticio.google_client_id});assert.equal(portal.status,401,'o público dos portais não serve ao adaptador');
+ const r=await chamar('reservar',{execucao_id:crypto.randomUUID()},cfg);assert.equal(r.status,200,JSON.stringify(r.json));assert.equal(r.json.resposta,'SUCESSO');
+ const recibo=r.json.tarefas.find(x=>x.tipo_codigo==='GMAIL.MENSAGEM.ENVIAR');assert.ok(recibo,JSON.stringify(r.json.tarefas));assert.ok(recibo.mensagem.destinatarios.some(x=>x.papel==='PARA'&&x.endereco==='aluna.fixture@gmail.com'));
+ const c=await chamar('concluir',{execucao_id:crypto.randomUUID(),tarefa_id:recibo.id,reserva_id:recibo.reserva_id,resultado:'SUCESSO',retorno:{gmail_mensagem_id:'gmail-ficticio-1'},erro:null},cfg);assert.equal(c.json.resposta,'SUCESSO',JSON.stringify(c.json));
+ const ev=await db.prepare("SELECT count(*) n FROM sol_eventos WHERE solicitacao_id=?1 AND tipo_evento_codigo='RECIBO_ENVIADO'").bind(d.id).first();assert.equal(ev.n,1);
+ assert.equal((await chamar('reservar',{execucao_id:crypto.randomUUID()},cfg)).json.tarefas.length,0,'nada a repetir');
+});

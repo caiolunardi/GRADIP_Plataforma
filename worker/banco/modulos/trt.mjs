@@ -2,13 +2,16 @@
 // Sessão, autorização, idempotência, instante e auditoria são do núcleo.
 import {mestreDaConta} from '../portal-politica.mjs';
 import {CONTAS_DA_PESSOA} from '../pessoas-regras.mjs';
+import {modoTrt,emEnsaio,podeSolicitarSql} from '../trt-modo.mjs';
 import { MARCA, INSTANTE } from '../unidade.mjs';
 import { recebimento, validarRecebimento, pedidoGravado, declaracaoAceita, mudancaDeEstado } from './sol.mjs';
 import { copiaDaMensagem } from './int.mjs';
 import { servicoAberto } from './ins.mjs';
 import {ehUuid} from '../uuid.mjs';
+import {todas} from '../d1.mjs';
+import {validarAviso,montarAviso,avisosEquipeTrt} from '../trt-aviso.mjs';
 import {consultaMeusPedidos,consultaResumoAtendimento,pedidoProprio} from '../trt-acompanhamento.mjs';
-import {validarFilaTrt,parametrosFilaTrt,consultaFilaTrt,historicoEquipeTrt} from '../trt-gerenciador.mjs';
+import {validarFilaTrt,parametrosFilaTrt,consultaFilaTrt,historicoEquipeTrt,consultaRelatorioTrt} from '../trt-gerenciador.mjs';
 
 export const MODULO = 'trt';
 export const DECLARACAO = 'TRT-3761-8752-20261128-v1';
@@ -45,9 +48,9 @@ export const operacoes = [
     validar(d){if(Object.keys(d).some(k=>!['acompanhamento','pagina','estado','pedido_id'].includes(k))||(d.acompanhamento!==undefined&&typeof d.acompanhamento!=='boolean'))return{motivo:'CAMPO_INVALIDO'};
      if(d.acompanhamento!==true&&Object.keys(d).some(k=>k!=='acompanhamento'))return{motivo:'CAMPO_INVALIDO'};
      if(!Number.isInteger(d.pagina??0)||(d.pagina??0)<0||(d.pagina??0)>10000||!['','PENDENTE','CONCLUIDO'].includes(d.estado??'')||(d.pedido_id!==undefined&&d.pedido_id!==null&&!ehUuid(d.pedido_id)))return{motivo:'CAMPO_INVALIDO'};return null;},
-    montar: ({env,dados:d}) => d.acompanhamento===true?{params:{pedido_proprio:d.pedido_id??null,estado:d.estado??'',offset:(d.pagina??0)*20},escritas:[],leituras:[consultaMeusPedidos(env.PORTAL_REAL==='1')]}:({ params:{ declaracao:DECLARACAO,pedido_proprio:null }, precondicao:env.PORTAL_REAL==='1'?[['ensaio_mestre','CONTA_NAO_ADMITIDA',mestreDaConta]]:[], escritas:[],
+    montar: ({env,dados:d}) => d.acompanhamento===true?{params:{pedido_proprio:d.pedido_id??null,estado:d.estado??'',offset:(d.pagina??0)*20},escritas:[],leituras:[consultaMeusPedidos(modoTrt(env))]}:({ params:{ declaracao:DECLARACAO,pedido_proprio:null }, precondicao:modoTrt(env)==='P3'?[]:[['pode_solicitar','CONTA_NAO_ADMITIDA',podeSolicitarSql(modoTrt(env))]], escritas:[],
       leituras:[`SELECT json_object('declaracao_versao', $declaracao, 'aberto', ${servicoAberto("'trt'")}, 'ano_atual', CAST(strftime('%Y', ${INSTANTE}, '-3 hours') AS INTEGER),
-        'ensaio',${env.PORTAL_REAL==='1'?1:0},'email', i.email_login, 'nome', p.nome, 'numero_usp', p.numero_usp,
+        'ensaio',${emEnsaio(env)?1:0},'email', i.email_login, 'nome', p.nome, 'numero_usp', p.numero_usp,
         'ingresso_ano', (SELECT a.ingresso_ano FROM pes_vinculos AS v JOIN pes_vinculos_aluno AS a ON a.vinculo_id=v.id WHERE v.pessoa_id=p.id AND v.tipo_codigo='ALUNO' AND v.encerrado_em IS NULL),
         'pendente', ${PENDENTE}, 'pedidos', json((SELECT json_group_array(json_object('id', id, 'protocolo', protocolo, 'situacao', situacao, 'recebido_em', recebido_em)) FROM (${HISTORICO_PROPRIO})))) AS dados
         FROM ace_identidades AS i LEFT JOIN pes_pessoas AS p ON p.id = i.pessoa_id WHERE i.id = $conta AND ${MARCA}`] }),
@@ -57,7 +60,7 @@ export const operacoes = [
     codigo:'TRT.PEDIDO.ENVIAR', natureza:'ALTERACAO', exige:'CONTA_INSTITUCIONAL', entidade:'sol_solicitacoes', envio:true,
     titular:ALUNO, uuids:['id'], entidadeId:d=>d.id, validar:validarEnvio,
     montar:({dados,env})=>{
-      const ensaio=env.PORTAL_REAL==='1';
+      const ensaio=emEnsaio(env),modo=modoTrt(env);
       const textos = dados.justificativa?.trim() ? { JUSTIFICATIVA:dados.justificativa } : {};
       const r = recebimento({ tipo:'TRT', modulo:'trt', estadoPendente:'PENDENTE', emitirRecibo:!ensaio,dados:{...dados,textos} });
       Object.assign(r.params,{ ensaio:ensaio?1:0,ingresso:ensaio?null:dados.ingresso_ano, email_contato:dados.email_contato.toLowerCase(), ciente_pendente:dados.ciente_pendente?1:0, declaracao:DECLARACAO });
@@ -66,7 +69,7 @@ export const operacoes = [
         ['pendencia_confirmada','PEDIDO_PENDENTE',`($ciente_pendente = 1 OR NOT ${PENDENTE})`],
         ['cadastro_conferido','CADASTRO_DIVERGENTE',`($divergencia = 1 OR NOT EXISTS (SELECT 1 FROM ace_identidades WHERE id = $conta AND pessoa_id IS NOT NULL) OR EXISTS (SELECT 1 FROM ace_identidades AS i JOIN pes_pessoas AS p ON p.id = i.pessoa_id WHERE i.id = $conta AND p.nome = $nome_informado AND (p.numero_usp IS NULL OR p.numero_usp = $numero_usp_informado)))`]
       );
-      if(ensaio)r.precondicao.push(['ensaio_mestre','CONTA_NAO_ADMITIDA',mestreDaConta]);
+      if(modo!=='P3')r.precondicao.push(['pode_solicitar','CONTA_NAO_ADMITIDA',podeSolicitarSql(modo)]);
       r.escritas.push(
         `INSERT INTO trt_pedidos (solicitacao_id, tipo_codigo, ingresso_ano_informado, email_contato, confirmou_trancamento, ciente_pedido_pendente,ensaio) SELECT $entidade, 'TRT', $ingresso, $email_contato, 1, $ciente_pendente,$ensaio WHERE ${MARCA}`,
         ...declaracaoAceita(), ...(ensaio?[]:copiaDaMensagem())
@@ -79,8 +82,15 @@ export const operacoes = [
   {
     codigo:'TRT.PEDIDOS.LISTAR', natureza:'LEITURA', exige:'PERFIL', entidade:'trt_pedidos', escopo:EQUIPE,
     validar:validarFilaTrt,
-    montar:({dados,env})=>dados.resumo===true?{escritas:[],leituras:[consultaResumoAtendimento(env.PORTAL_REAL==='1')]}:({params:parametrosFilaTrt(dados),escritas:[],
+    montar:({dados,env})=>dados.resumo===true?{escritas:[],leituras:[consultaResumoAtendimento(emEnsaio(env))]}:({params:parametrosFilaTrt(dados),escritas:[],
       detalheSucesso:"json_object('pagina',$offset/50,'limite',50,'busca',$termo<>'','inicio',$inicio,'fim_exclusivo',$fim)",leituras:[consultaFilaTrt(env.PORTAL_REAL==='1')]}),
+    resultado:parse,
+  },
+  {
+    // Relatórios do gerenciador (B1): operação já prevista no catálogo (0047).
+    codigo:'TRT.RELATORIO.GERAR', natureza:'LEITURA', exige:'PERFIL', entidade:'trt_pedidos', escopo:EQUIPE, entidadeId:()=>null,
+    validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
+    montar:({env})=>({escritas:[],leituras:[consultaRelatorioTrt(emEnsaio(env))]}),
     resultado:parse,
   },
   {
@@ -88,8 +98,14 @@ export const operacoes = [
     validar:d=>d.id?null:{motivo:'CAMPO_INVALIDO',campo:'id'},
     montar:()=>({ precondicao:[['pedido_trt','PEDIDO_INEXISTENTE',"EXISTS (SELECT 1 FROM trt_pedidos WHERE solicitacao_id=$entidade)"]], escritas:[],
       leituras:[`SELECT json_object('id',s.id,'protocolo',s.protocolo,'nome',coalesce(p.nome,s.nome_informado),'numero_usp',coalesce(p.numero_usp,s.numero_usp_informado),'email',s.email_envio,'email_contato',t.email_contato,'ingresso_ano',t.ingresso_ano_informado,'recebido_em',s.recebido_em,'estado',s.estado_codigo,'versao',s.versao,'identificacao',s.identificacao_estado,'declaracao_versao',s.declaracao_versao,
-        'ensaio',t.ensaio,${historicoEquipeTrt},'justificativa',(SELECT texto FROM sol_textos_restritos WHERE solicitacao_id=s.id AND campo='JUSTIFICATIVA' ORDER BY revisao DESC LIMIT 1)) AS dados FROM trt_pedidos AS t JOIN sol_solicitacoes AS s ON s.id=t.solicitacao_id LEFT JOIN pes_pessoas AS p ON p.id=s.solicitante_pessoa_id WHERE s.id=$entidade AND ${MARCA}`] }),
+        'ensaio',t.ensaio,${historicoEquipeTrt},${avisosEquipeTrt},'justificativa',(SELECT texto FROM sol_textos_restritos WHERE solicitacao_id=s.id AND campo='JUSTIFICATIVA' ORDER BY revisao DESC LIMIT 1)) AS dados FROM trt_pedidos AS t JOIN sol_solicitacoes AS s ON s.id=t.solicitacao_id LEFT JOIN pes_pessoas AS p ON p.id=s.solicitante_pessoa_id WHERE s.id=$entidade AND ${MARCA}`] }),
     resultado:parse,
+  },
+  {
+    // Aviso ao aluno (B1): operação já prevista no catálogo (0047, TRT-R07).
+    codigo:'TRT.ALUNO.AVISAR', natureza:'ALTERACAO', exige:'PERFIL', entidade:'sol_solicitacoes', escopo:EQUIPE, uuids:['id'], entidadeId:d=>d.id,
+    validar:validarAviso, montar:montarAviso,
+    resultado:async(db,id)=>({avisos:(await todas(db,"SELECT count(*) AS n FROM sol_notificacoes WHERE solicitacao_id = $id AND finalidade IN ('AVISO','AVISO_CONCLUSAO')",{id})).linhas[0].n}),
   },
   ...[['CONCLUIR','PENDENTE','CONCLUIDO'],['REABRIR','CONCLUIDO','PENDENTE']].map(([acao,de,para])=>({
     codigo:`TRT.PEDIDO.${acao}`, natureza:'ALTERACAO', exige:'PERFIL', entidade:'sol_solicitacoes', escopo:EQUIPE, uuids:['id'], entidadeId:d=>d.id,
