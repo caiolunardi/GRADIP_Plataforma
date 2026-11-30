@@ -1,6 +1,7 @@
 // Piloto P4: recebe o requerimento; nenhuma alteração automática no Júpiter.
 // Sessão, autorização, idempotência, instante e auditoria são do núcleo.
 import {mestreDaConta} from '../portal-politica.mjs';
+import {CONTAS_DA_PESSOA} from '../pessoas-regras.mjs';
 import { MARCA, INSTANTE } from '../unidade.mjs';
 import { recebimento, validarRecebimento, pedidoGravado, declaracaoAceita, mudancaDeEstado } from './sol.mjs';
 import { copiaDaMensagem } from './int.mjs';
@@ -14,7 +15,7 @@ export const DECLARACAO = 'TRT-3761-8752-20261128-v1';
 const EMAIL = /^[^\s@<>\u0000-\u001f\u007f]+@[^\s@<>\u0000-\u001f\u007f]+\.[^\s@<>\u0000-\u001f\u007f]+$/;
 const ALUNO = "EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND portal = 'ALUNO')";
 const EQUIPE = "EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND portal = 'EQUIPE')";
-const PENDENTE = "EXISTS (SELECT 1 FROM sol_solicitacoes AS s JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo WHERE s.tipo_codigo = 'TRT' AND s.identidade_id = $conta AND e.classe = 'ABERTA')";
+const PENDENTE = `EXISTS (SELECT 1 FROM sol_solicitacoes AS s JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo WHERE s.tipo_codigo = 'TRT' AND s.identidade_id IN ${CONTAS_DA_PESSOA} AND e.classe = 'ABERTA')`;
 const parse = (_db, _id, leituras) => leituras?.[0] ? JSON.parse(leituras[0].dados) : null;
 const campos = new Set(['id','chave_envio','nome_informado','numero_usp_informado','ingresso_ano','email_contato','justificativa','confirmou','ciente_pendente','declaracao_versao','divergencia']);
 
@@ -34,7 +35,7 @@ function validarEnvio(d) {
   return validarRecebimento({ ...d, textos: {} });
 }
 
-const HISTORICO_PROPRIO = `SELECT s.id, s.protocolo, e.rotulo_publico AS situacao, s.recebido_em FROM sol_solicitacoes AS s JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo WHERE s.tipo_codigo = 'TRT' AND s.identidade_id = $conta ORDER BY s.recebido_em DESC, s.id DESC LIMIT 20`;
+const HISTORICO_PROPRIO = `SELECT s.id, s.protocolo, e.rotulo_publico AS situacao, s.recebido_em FROM sol_solicitacoes AS s JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo WHERE s.tipo_codigo = 'TRT' AND s.identidade_id IN ${CONTAS_DA_PESSOA} ORDER BY s.recebido_em DESC, s.id DESC LIMIT 20`;
 
 export const operacoes = [
   {

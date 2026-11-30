@@ -356,11 +356,16 @@ const operacoesPerfis=[
 
 operacoes.push(...operacoesPerfis);
 
+// Roda antes de gravar os contatos novos: emailUsp/emailAlternativo ainda são
+// os antigos. Quando algum contato muda, perde o acesso só a conta cujo login
+// não é mais nenhum dos contatos atuais; trocar o USP não derruba o alternativo
+// que continua igual (auditoria de 30/11/2026, A1).
 export function acessosAposTrocaEmail(){
- const alterado=`((${emailUsp('$entidade')}) IS NOT $email OR (email_login=(${emailAlternativo('$entidade')}) AND (${emailAlternativo('$entidade')}) IS NOT $alt))`;
+ const alterado=`((${emailUsp('$entidade')}) IS NOT $email OR (${emailAlternativo('$entidade')}) IS NOT $alt)`;
+ const foraDosContatos='email_login IS NOT $email AND email_login IS NOT $alt';
  return [
-`UPDATE ace_sessoes SET encerrada_em=${INSTANTE},motivo_encerramento='REVOGACAO' WHERE encerrada_em IS NULL AND identidade_id IN (SELECT id FROM ace_identidades WHERE pessoa_id=$entidade AND email_login IS NOT $email AND ${alterado}) AND $versao>0 AND ${MARCA}`,
-`UPDATE ace_identidades SET bloqueada_em=${INSTANTE},bloqueio_motivo='E-mail de acesso alterado pela administração.',versao=versao+1 WHERE pessoa_id=$entidade AND bloqueada_em IS NULL AND email_login IS NOT $email AND $versao>0 AND ${alterado} AND ${MARCA}`
+`UPDATE ace_sessoes SET encerrada_em=${INSTANTE},motivo_encerramento='REVOGACAO' WHERE encerrada_em IS NULL AND identidade_id IN (SELECT id FROM ace_identidades WHERE pessoa_id=$entidade AND ${foraDosContatos}) AND $versao>0 AND ${alterado} AND ${MARCA}`,
+`UPDATE ace_identidades SET bloqueada_em=${INSTANTE},bloqueio_motivo='E-mail de acesso alterado pela administração.',versao=versao+1 WHERE pessoa_id=$entidade AND bloqueada_em IS NULL AND ${foraDosContatos} AND $versao>0 AND ${alterado} AND ${MARCA}`
 ];}
 
 export function acessosAposRetirarVinculo(){return [

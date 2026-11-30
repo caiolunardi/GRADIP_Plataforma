@@ -1,5 +1,15 @@
 # Pendências — GRADIP Plataforma
 
+## Auditoria do pacote 144–151 e correções — rodada 153
+
+- [x] Auditoria independente do Claude do pacote publicado `057eb8a` ([parecer](../docs/auditorias/claude-pacote-144-151-20261130/PARECER.md)): aprovado.
+- [x] A1: preservar o login alternativo quando só o e-mail USP muda.
+- [x] Meus pedidos, histórico e aviso de pendente do TT por pessoa (todas as contas de login dela).
+- [x] A2 decidido pelo responsável: e-mails da base confiáveis; login alternativo segue automático.
+- [ ] Revisão do PR, publicação com `-AtualizarPortais` (sem reimportar) e conferência no PC autenticado.
+- [ ] A3 (baixa): ao migrar serviços sazonais, impedir que a janela com pedidos deixe de conter a data deles (por exemplo, permitir só prorrogar o encerramento).
+- [ ] Alinhar `SOL.RECIBO.REENVIAR` e `propriosDaConta` à regra por pessoa quando o módulo SOL entrar no portal.
+
 ## Migração funcional por pares — rodada 152
 
 - [x] Mapear regras/dependências do legado 01f944dd e estado do portal 9a614428; documentar cronograma e lacunas.
@@ -19,7 +29,7 @@ O registro de publicação de 151 e a auditoria do pacote continuam abaixo; este
 - [x] Preservar People real, calendário existente, histórico e ensaio exclusivo da identidade mestre original.
 - [x] Publicação da revisão 057eb8a3 nos dois portais informada pelo responsável: 0050 aplicada, total 18 migrations e FK zero; importação não repetida.
 - [x] JSON final recebido e funcionamento das configurações confirmado pelo responsável, com captura de TRT contínuo habilitado. Ver [resultado informado](../docs/portal/FORMULARIOS_E_PERIODOS_PUBLICACAO_INFORMADA_20261129.json). Registro não equivale a nova leitura remota independente.
-- [ ] Auditoria independente pelo Claude após a conferência funcional.
+- [x] Auditoria independente pelo Claude após a conferência funcional (rodada 153).
 - [ ] Migrar os formulários seguintes com calendários próprios; não declarar que o D1 já controla os Apps Scripts que leem PERIODOS.
 
 Este bloco substitui os comandos antigos pendentes para uma atualização acumulada; os registros das rodadas anteriores abaixo são históricos.
@@ -31,7 +41,7 @@ Este bloco substitui os comandos antigos pendentes para uma atualização acumul
 - [x] Histórico de recebimento/conclusão/reabertura com data e responsável, sem notas internas no histórico.
 - [x] Preservar filtros/página ao abrir e voltar; atualizar fila e histórico depois do atendimento, com ajuste da última página.
 - [x] Preservar o cadastro real, matriz e ensaio exclusivo do mestre; sem migration, importação ou concessão nova.
-- [ ] Publicar a revisão acumulada (rodadas 144–148) com um único `-AtualizarPortais` no PC autenticado; não executar os comandos antigos de cada incremento.
+- [x] Publicar a revisão acumulada (rodadas 144–148): incluída na publicação acumulada de `057eb8a` (rodada 151).
 - [ ] Conferir login, seções, Pessoas, acompanhamento e fila/histórico do ensaio nos dois portais publicados.
 - [ ] Depois da conferência funcional, encaminhar o pacote ao Claude para auditoria independente.
 

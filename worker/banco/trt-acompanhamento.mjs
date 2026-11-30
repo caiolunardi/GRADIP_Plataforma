@@ -1,11 +1,13 @@
 // Leituras do acompanhamento. Não alteram pedidos nem acessos.
 import {MARCA,INSTANTE} from './unidade.mjs';
 import {mestreDaConta} from './portal-politica.mjs';
+import {CONTAS_DA_PESSOA} from './pessoas-regras.mjs';
 
-const meus="s.tipo_codigo='TRT' AND s.identidade_id=$conta";
+// Pedidos da pessoa, por qualquer das contas de login dela.
+const meus=`s.tipo_codigo='TRT' AND s.identidade_id IN ${CONTAS_DA_PESSOA}`;
 const propriedades="'id',s.id,'tipo','Trancamento total','protocolo',s.protocolo,'situacao',e.rotulo_publico,'estado',s.estado_codigo,'recebido_em',s.recebido_em,'alterado_em',s.estado_alterado_em,'ensaio',t.ensaio";
 const origem="FROM sol_solicitacoes AS s JOIN trt_pedidos AS t ON t.solicitacao_id=s.id JOIN sol_estados AS e ON e.tipo_codigo=s.tipo_codigo AND e.codigo=s.estado_codigo";
-export const pedidoProprio="($pedido_proprio IS NULL OR EXISTS(SELECT 1 FROM sol_solicitacoes WHERE id=$pedido_proprio AND tipo_codigo='TRT' AND identidade_id=$conta))";
+export const pedidoProprio=`($pedido_proprio IS NULL OR EXISTS(SELECT 1 FROM sol_solicitacoes WHERE id=$pedido_proprio AND tipo_codigo='TRT' AND identidade_id IN ${CONTAS_DA_PESSOA}))`;
 
 export function consultaMeusPedidos(real){
  const evento=`CASE x.tipo_evento_codigo

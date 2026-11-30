@@ -122,3 +122,16 @@ test('Histórico da equipe: responsáveis reais, versão, limite explícito e re
  const plano=await c.servico.preparar('TRT.PEDIDO.ABRIR',{identidade:c.quem.equipe,execucao_id:novo(),dados:{id:d.id}}),fila=await c.servico.preparar('TRT.PEDIDOS.LISTAR',{identidade:c.quem.equipe,execucao_id:novo(),dados:{termo:'Pessoa'}});assert.ok(plano.plano);assert.ok(fila.plano);
  await c.db.prepare("UPDATE ace_sessoes SET encerrada_em=?1,motivo_encerramento='SAIDA' WHERE id=?2").bind(AGORA,S.EQUIPE).run();for(const p of [plano,fila]){const negado=await c.servico.executar(p.plano);assert.equal(negado.resposta,'NEGADO');assert.equal(negado.resultado,undefined);}
 });
+
+test('Acompanhamento: as contas de login da mesma pessoa veem os mesmos pedidos (auditoria 30/11, Meus pedidos)',async t=>{
+ const c=await preparar(t),d=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);
+ const dona=await um(c.db,"SELECT identidade_id,(SELECT pessoa_id FROM ace_identidades WHERE id=s.identidade_id) AS pessoa_id FROM sol_solicitacoes AS s WHERE id=?1",d.id);assert.ok(dona.pessoa_id);
+ const segunda=await entrar(c,{sub:'segunda-conta-mesma-pessoa',email:'segunda-conta@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(segunda.status,200);
+ const estranha=await entrar(c,{sub:'conta-de-outra-pessoa',email:'conta-de-outra@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(estranha.status,200);
+ assert.equal((await c.proprios({},segunda.enviar)).corpo.resultado.total,0);
+ await c.db.prepare("UPDATE ace_identidades SET pessoa_id=?1,vinculacao='AUTOMATICA' WHERE sujeito='segunda-conta-mesma-pessoa'").bind(dona.pessoa_id).run();
+ const lista=(await c.proprios({},segunda.enviar)).corpo.resultado;assert.equal(lista.total,1);assert.equal(lista.pedidos[0].id,d.id);assert.equal(lista.resumo.pendentes,1);
+ const detalhe=await c.proprios({pedido_id:d.id},segunda.enviar);assert.equal(detalhe.status,200,JSON.stringify(detalhe.corpo));assert.equal(detalhe.corpo.resultado.detalhe.id,d.id);
+ assert.equal((await c.proprios({},estranha.enviar)).corpo.resultado.total,0);assert.equal((await c.proprios({pedido_id:d.id},estranha.enviar)).status,403);
+ assert.equal((await c.proprios({})).corpo.resultado.total,1);
+});

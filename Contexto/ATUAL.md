@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Auditoria do pacote 144–151 e correções — rodada 153 (30/11/2026)
+
+A cota semanal do Codex acabou; o Claude assumiu. Auditoria independente do pacote publicado `057eb8a` (rodadas 144–151): **aprovado** ([parecer](../docs/auditorias/claude-pacote-144-151-20261130/PARECER.md)). Correções pedidas pelo responsável na rodada 153: (A1) trocar só o e-mail USP não bloqueia mais o login pelo alternativo; (Meus pedidos) os pedidos são da pessoa, e qualquer login dela vê os mesmos. Decisão do responsável sobre A2: os e-mails da base são confiáveis e o login pelo alternativo segue automático. Sem migration; aguarda revisão do PR, publicação com `-AtualizarPortais` e conferência pelo responsável. Ver [rodada 153](rodadas/2026-11-30-153-correcoes-auditoria-login-meus-pedidos.md).
+
 ## Plano de migração dos formulários e gerenciadores — rodada 152 (30/11/2026)
 
 O responsável pediu leitura do repositório Apps Script e cronograma para tornar todos os formulários e gerenciadores funcionais, com **entrega conjunta do par**. Plano e matriz em [CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md) e [MATRIZ_REGRAS_MIGRACAO.md](../docs/portal/MATRIZ_REGRAS_MIGRACAO.md). Fontes: legado main 01f944dd; portal 9a614428 (produto publicado informado 057eb8a3).
