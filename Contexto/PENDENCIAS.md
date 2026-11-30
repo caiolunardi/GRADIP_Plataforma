@@ -1,5 +1,18 @@
 # Pendências — GRADIP Plataforma
 
+## Formulários e períodos — rodada 151
+
+- [x] Primeiro bloco do plano 150: API agregada, menu/editor, matriz, situação no aluno e integração TRT.
+- [x] Migration aditiva 0050 sem concessões; atualização explícita com backup adicional e comparação de preservação.
+- [x] Preservar People real, calendário existente, histórico e ensaio exclusivo da identidade mestre original.
+- [ ] Publicar a revisão fixada da rodada 151 com -AtualizarFormularios, uma vez para os dois portais; não repetir importação de Pessoas.
+- [ ] Conferir visual/funcional e receber o JSON final do operador. -AtualizarPortais só serve depois que as 18 migrations estiverem aplicadas.
+- [ ] Auditoria independente pelo Claude após a conferência funcional.
+- [ ] Migrar os formulários seguintes com calendários próprios; não declarar que o D1 já controla os Apps Scripts que leem PERIODOS.
+
+Este bloco substitui os comandos antigos pendentes para uma atualização acumulada; os registros das rodadas anteriores abaixo são históricos.
+
+
 ## Fila de trancamento — rodada 148 e pacote acumulado
 
 - [x] Busca automática no D1, combinada com situação e período inclusivo de recebimento em Brasília.

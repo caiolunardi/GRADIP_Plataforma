@@ -6,7 +6,7 @@ export function filtrarServicosAluno(host,termo){
  host.dataset.buscando=String(Boolean(q));
  for(const grupo of host.querySelectorAll('[data-aluno-grupo]')){
   let visiveis=0;for(const item of grupo.querySelectorAll('[data-aluno-servico]')){
-   const mostrar=!q||normalizeQuery(item.dataset.searchable).includes(q);item.hidden=!mostrar;if(mostrar)visiveis++;
+   const mostrar=item.dataset.catalogoOculto!=='true'&&(!q||normalizeQuery(item.dataset.searchable).includes(q));item.hidden=!mostrar;if(mostrar)visiveis++;
   }
   grupo.hidden=q?visiveis===0:grupo.dataset.alunoGrupo!==host.dataset.secao;
   if(!grupo.hidden)total+=visiveis;

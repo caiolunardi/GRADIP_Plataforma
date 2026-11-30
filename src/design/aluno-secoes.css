@@ -32,3 +32,6 @@ a.aluno-service:focus-visible,.aluno-back:focus-visible{outline:3px solid var(--
 .aluno-group[hidden],.aluno-group-header[hidden],.aluno-service[hidden],[data-aluno-vazio][hidden]{display:none!important}
 @media(max-width:600px){.aluno-service{grid-template-columns:36px minmax(0,1fr) 18px;gap:11px;padding:16px}.aluno-service-icon{width:36px;height:36px}.aluno-service-main{grid-column:2;grid-row:1}.aluno-service-status{grid-column:2;grid-row:2;justify-self:start}.aluno-service-arrow{grid-column:3;grid-row:1}.aluno-contact{padding:18px}.aluno-group-header h2{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.aluno-service{transition:none}}
+.aluno-calendario{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:1rem}
+.aluno-calendario p{font-size:.875rem}
+.aluno-service[aria-disabled="true"]{cursor:default}

@@ -5,12 +5,12 @@ import {modulos,byId,perfilDoModulo} from "../../src/modules/catalog.js";
 import {pageKindFor} from "../../src/ui/page-kind.js";
 import {focusFormSection,focusAfterRemovingRow} from "../../src/ui/interaction-recovery.js";
 
-test("P4: 27 rotas de público, 28 incluindo laboratório e arquétipos válidos",()=>{
- assert.equal(modulos.length,28);
+test("P4: 28 rotas de público, 29 incluindo laboratório e arquétipos válidos",()=>{
+ assert.equal(modulos.length,29);
  const routes=modulos.filter(m=>m.id!=="inicio");
- assert.equal(routes.length,27);
+ assert.equal(routes.length,28);
  assert.equal(routes.filter(m=>perfilDoModulo(m.id)==="aluno").length,15);
- assert.equal(routes.filter(m=>perfilDoModulo(m.id)==="servidor").length,12);
+ assert.equal(routes.filter(m=>perfilDoModulo(m.id)==="servidor").length,13);
  for(const m of routes)assert.equal(pageKindFor(m.id,byId),m.type);
 });
 test("P4: rota desconhecida ou catálogo incompleto recebe arquétipo neutro",()=>{

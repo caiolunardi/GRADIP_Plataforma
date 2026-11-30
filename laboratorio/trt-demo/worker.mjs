@@ -3,12 +3,14 @@ import {criarApi} from '../../worker/banco/api.mjs';
 import {criarVerificador,lista} from '../../worker/banco/google.mjs';
 import {emailUsp,colaborador,pessoaDoEmailAtual} from '../../worker/banco/pessoas-regras.mjs';
 import {tokenDoCookie,resumoDoToken} from '../../worker/banco/sessao.mjs';
+import {catalogoPublico} from '../../worker/banco/ins-formularios.mjs';
 export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
 export const ENCERRA_EM='2026-12-02T03:00:00.000Z';
 export const PESSOA_TESTE='00000000-0000-4000-8000-000000090003';
 const OPS=new Set(['TRT.FORMULARIO.CONSULTAR','TRT.PEDIDO.ENVIAR','TRT.PEDIDOS.LISTAR','TRT.PEDIDO.ABRIR','TRT.PEDIDO.CONCLUIR','TRT.PEDIDO.REABRIR']);
 const PESSOAS_OPS=new Set(['PES.PORTAL.CONSULTAR','PES.GERENCIADOR.CONSULTAR','PES.PESSOAS.LISTAR','PES.FICHA.ABRIR','PES.FICHA.SALVAR','ACE.PERFIS.CONSULTAR','ACE.PERFIL.SALVAR','ACE.IDENTIDADE.VINCULAR','INS.SETOR.SALVAR','ACE.PORTAL.CONSULTAR','ACE.PORTAL.CONFIGURAR']);
+const FORMULARIOS_OPS=new Set(['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR']);
 const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':'no-store'}});
 export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChaves}={}){
  const google=criarVerificador({...(buscarChaves?{buscar:buscarChaves}:{}),agora:()=>Date.parse(agora())});
@@ -28,10 +30,15 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   if(origem&&origem!==u.origin)return erro('ORIGEM_NAO_PERMITIDA',403);
   let marca;try{marca=await env.BANCO.prepare('SELECT marca FROM demo_congregacao WHERE id=1').first();}catch{}
   if(marca?.marca!==marcaEsperada)return erro('BANCO_DO_PILOTO_NAO_CONFIRMADO',503);
+  if(u.pathname==='/api/catalogo/formularios'&&env.FORMULARIOS_ATIVO==='1'&&env.DEMO_PORTAL==='ALUNO'){
+   if(request.method!=='GET')return erro('METODO_NAO_PERMITIDO',405);
+   if(u.search)return erro('PEDIDO_INVALIDO',400);
+   try{return Response.json(await catalogoPublico(env.BANCO,agora(),{ensaio:real}),{headers:{'cache-control':'no-store'}});}catch{return erro('CATALOGO_INDISPONIVEL',503);}
+  }
   if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?'ENSAIO_EXCLUSIVO_DO_MESTRE':'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO'},{headers:{'cache-control':'no-store'}});
   const login=u.pathname==='/api/sessao'&&request.method==='POST';
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
-  if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&PESSOAS_OPS.has(op)))))return erro('OPERACAO_FORA_DO_PILOTO',404);
+  if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
   if(OPS.has(op)&&!real&&agora()>=ENCERRA_EM)return erro('DEMONSTRACAO_ENCERRADA',410);
   const permitidas=lista(env.PILOTO_CONTAS),alternativo=real&&env.LOGIN_EMAIL_ALTERNATIVO==='1';
   const apta=async(email)=>{

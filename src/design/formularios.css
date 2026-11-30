@@ -1,0 +1,19 @@
+[data-formularios-host]{display:grid;gap:1.25rem;min-width:0}
+[data-formularios-host] .panel{padding:clamp(1rem,3vw,1.5rem);min-width:0}
+.formularios-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.formularios-ano{max-width:14rem;margin-bottom:1rem}
+.formularios-list{display:grid;gap:.75rem}
+.formulario-card{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem;border:1px solid var(--gradip-border);border-radius:.75rem}
+.formulario-card h3{margin:0 0 .3rem;font-size:1rem}
+.formulario-card small,.formularios-hint{color:var(--gradip-text-muted);font-size:.875rem;line-height:1.6}
+.formularios-hint{margin-top:1rem}
+.formularios-fields{margin:1rem 0 0;padding:0;border:0;min-width:0;display:grid;gap:1rem}
+.formularios-fields input,.formularios-fields select{min-width:0;width:100%}
+.formularios-check{display:flex;align-items:flex-start;gap:.65rem;line-height:1.6}
+.formularios-check input{flex:none;width:1.2rem;height:1.2rem;margin-top:.2rem}
+.formulario-semestre{border:1px solid var(--gradip-border);border-radius:.75rem;padding:1rem;min-width:0;display:grid;gap:.85rem}
+.formularios-history{padding-left:1.25rem;margin-bottom:0}
+.formularios-history li{padding:.4rem 0;overflow-wrap:anywhere}
+.formularios-history span,.formularios-history small{display:block;color:var(--gradip-text-muted);font-size:.875rem}
+@media(max-width:600px){.formulario-semestre .field-grid{grid-template-columns:minmax(0,1fr)}.formularios-heading .btn,.formulario-card .btn{max-width:100%;white-space:normal}}
+.formularios-filtros{margin-bottom:1rem}

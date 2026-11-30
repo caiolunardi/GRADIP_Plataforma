@@ -16,6 +16,7 @@ O Gerenciador de Pessoas já utiliza a base real autorizada pelo responsável: *
 | Conferência de Pessoas | Visão de pendências e informações opcionais, preparada nesta branch e ainda não publicada. |
 | Acompanhamento | Meus pedidos no aluno e resumo de atendimento na equipe, preparados nesta branch para o trancamento total. |
 | Fila de trancamento | Busca automática, período de recebimento e histórico com responsáveis, preparados para a publicação conjunta. |
+| Formulários e períodos | Primeiro bloco funcional: calendário contínuo/sazonal do TRT, permissões, auditoria e situação no aluno; aguarda atualização controlada. |
 | Outros serviços | Prévias ou páginas informativas; as permissões configuradas não implementam os fluxos. |
 
 O estado mais recente desta branch está em [Contexto/ATUAL.md](Contexto/ATUAL.md). Publicação informada pelo responsável, teste local e funcionalidade apenas planejada são registrados separadamente. Os relatos de importação/publicação não equivalem a nova verificação remota independente.
@@ -29,13 +30,15 @@ O estado mais recente desta branch está em [Contexto/ATUAL.md](Contexto/ATUAL.m
 
 A navegação principal usa **somente sidebar**. Abas internas de fluxos como Diplomas são preservadas. O menu da conta fica depois do logotipo USP, com identificação/acessos para consulta, aparência e saída. Etiquetas compartilhadas: Aluno azul, Servidor âmbar e Docente verde.
 
-O catálogo desta branch tem 28 rotas: 15 do aluno, 12 da equipe e uma entrada de laboratório. A API e a matriz de acessos determinam o que cada pessoa pode consultar ou alterar.
+O catálogo desta branch tem 29 rotas: 15 do aluno, 13 da equipe e uma entrada de laboratório. A API e a matriz de acessos determinam o que cada pessoa pode consultar ou alterar.
 
 ## Publicação da instância com dados reais
 
 Usar o operador fixado na revisão entregue no chat: [laboratorio/pessoas-reais/README.md](laboratorio/pessoas-reais/README.md). Ele confere o alvo, reutiliza a custódia privada e publica os dois Workers com o binding existente.
 
-**Para atualizar a interface e o código dos portais após a importação, usar `ImportarPessoas.ps1 -AtualizarPortais`.** Este modo não repete a carga nem aplica migrations. O deploy genérico da raiz monta apenas a distribuição estática e não substitui esse operador da instância real. Não trocar de branch com `git pull origin main` por inferência: usar a revisão fixada do pacote vigente.
+**Para instalar o controle de formulários pela primeira vez, usar `ImportarPessoas.ps1 -AtualizarFormularios`**: backup novo, apenas a migration 0050 de metadados e publicação dos dois portais, sem reimportar pessoas. O total passa de 17 para 18 migrations. Ver [operação e contrato](docs/portal/FORMULARIOS_E_PERIODOS.md).
+
+**Para atualizar a interface e o código dos portais após a importação, usar `ImportarPessoas.ps1 -AtualizarPortais`.** Este modo não repete a carga nem aplica migrations; nesta revisão, exige as 18 migrations antes de publicar. O deploy genérico da raiz monta apenas a distribuição estática e não substitui esse operador da instância real. Não trocar de branch com `git pull origin main` por inferência: usar a revisão fixada do pacote vigente.
 
 A execução ocorre no PC autenticado do responsável. Wrangler usa o perfil padrão: `wrangler login` e `wrangler whoami`, sem `--profile`. Os preparos, fontes reais e segredos ficam fora do Git. A homologação P3/B5 é outro alvo e permanece preservada.
 

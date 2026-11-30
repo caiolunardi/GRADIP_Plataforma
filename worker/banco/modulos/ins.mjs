@@ -7,6 +7,10 @@ import { MARCA, INSTANTE } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import {EQUIPE_SQL,MESTRE_ATOR} from '../pessoas-regras.mjs';
+import {servicoAberto,janelaVigente} from '../janelas-servicos.mjs';
+import {validarConfiguracao,consultaConfiguracao} from '../ins-formularios.mjs';
+import {normalizarJanela} from '../../../shared/formularios-periodos.mjs';
+export {servicoAberto,janelaVigente};
 
 export const MODULO = 'ins';
 
@@ -18,13 +22,50 @@ export const CODIGO_HABILITACAO = /^[0-9]{4}$/;
 // INS-R04 e INS-R02: serviço CONTINUO aberto enquanto ativo; SAZONAL só
 // dentro de uma janela, inclusiva nas duas pontas, no instante t. INS-R06:
 // o serviço é achado pelo módulo do tipo de pedido.
-export const servicoAberto = (modulo, t = INSTANTE) => `EXISTS (SELECT 1 FROM ins_servicos AS sv WHERE sv.modulo_codigo = ${modulo} AND sv.ativo = 1
-      AND (sv.regime = 'CONTINUO' OR EXISTS (SELECT 1 FROM ins_janelas AS jn WHERE jn.servico_codigo = sv.codigo AND jn.abre_em <= ${t} AND ${t} <= jn.fecha_em)))`;
-// A janela que vale no instante t (NULL no serviço contínuo).
-export const janelaVigente = (modulo, t = INSTANTE) => `(SELECT jn.id FROM ins_janelas AS jn JOIN ins_servicos AS sv ON sv.codigo = jn.servico_codigo
-      WHERE sv.modulo_codigo = ${modulo} AND sv.ativo = 1 AND sv.regime = 'SAZONAL' AND jn.abre_em <= ${t} AND ${t} <= jn.fecha_em ORDER BY jn.abre_em DESC LIMIT 1)`;
+
+const parse=(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null;
+const foraDaLista="EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND modulo_codigo='trt')";
+const operacoesFormularios=[{
+ codigo:'INS.CADASTROS.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ins_servicos',escopo:EQUIPE_SQL,
+ validar:d=>Object.keys(d).some(k=>k!=='ano')||(d.ano!==undefined&&(!Number.isInteger(d.ano)||d.ano<1900||d.ano>2200))?{motivo:'CAMPO_INVALIDO',campo:'ano'}:null,
+ montar:({dados,env,agora})=>({params:{ano:dados.ano??Number(new Date(Date.parse(agora)-10800000).getUTCFullYear())},escritas:[],leituras:[consultaConfiguracao(env.PORTAL_REAL==='1')]}),resultado:parse,
+},{
+ codigo:'INS.SERVICO.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ins_servicos',entidadeId:d=>d.codigo,escopo:EQUIPE_SQL,validar:validarConfiguracao,
+ montar:({dados:d,env})=>{
+  const js=d.janelas.map(j=>({...j,...(j.remover?{}:normalizarJanela(j))})),params={versao:d.versao,regime:d.regime,ativo:d.ativo?1:0,ano:d.ano,ids:JSON.stringify(js.map(j=>j.id)),janelas:JSON.stringify(js)};
+  const precondicao=[['servico_configuravel','FORMULARIO_NAO_CONFIGURAVEL',foraDaLista],['versao','VERSAO_SUPERADA','EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND versao=$versao)']];
+  const escritas=[];
+  for(let i=0;i<js.length;i++){
+   const j=js[i],p='j'+i;
+   Object.assign(params,{[p+'_id']:j.id,[p+'_periodo']:j.periodo,[p+'_versao']:j.versao,[p+'_ano']:Number(j.periodo.slice(0,4)),[p+'_semestre']:Number(j.periodo[4])});
+   const id='$'+p+'_id',periodo='$'+p+'_periodo',ver='$'+p+'_versao';
+   precondicao.push([p+'_versao','VERSAO_SUPERADA',j.versao===0?`NOT EXISTS(SELECT 1 FROM ins_janelas WHERE id=${id} OR (servico_codigo=$entidade AND periodo_letivo_id=${periodo}))`:`EXISTS(SELECT 1 FROM ins_janelas WHERE id=${id} AND servico_codigo=$entidade AND periodo_letivo_id=${periodo} AND versao=${ver})`]);
+   if(j.remover){
+    precondicao.push([p+'_remocao','JANELA_COM_HISTORICO',`EXISTS(SELECT 1 FROM ins_janelas WHERE id=${id} AND abre_em>${INSTANTE}) AND NOT EXISTS(SELECT 1 FROM sol_solicitacoes WHERE janela_id=${id})`]);
+    for(const campo of ['abre_em','fecha_em','periodo_letivo_id'])escritas.push(alteracao({tabela:'ins_janelas',registro:id,campo,operacao:'EXCLUSAO',anterior:campo,de:'ins_janelas',condicao:`id=${id}`}));
+    escritas.push(`DELETE FROM ins_janelas WHERE id=${id} AND ${MARCA}`);continue;
+   }
+   Object.assign(params,{[p+'_abre']:j.abre_em,[p+'_fecha']:j.fecha_em});const abre='$'+p+'_abre',fecha='$'+p+'_fecha';
+   precondicao.push([p+'_sobreposicao','JANELAS_SOBREPOSTAS',`NOT EXISTS(SELECT 1 FROM ins_janelas WHERE servico_codigo=$entidade AND id NOT IN (SELECT value FROM json_each($ids)) AND abre_em<=${fecha} AND ${abre}<=fecha_em)`]);
+   escritas.push(alteracao({tabela:'ins_periodos_letivos',registro:periodo,campo:'id',operacao:'INCLUSAO',novo:periodo,condicao:`NOT EXISTS(SELECT 1 FROM ins_periodos_letivos WHERE id=${periodo})`}),
+    `INSERT INTO ins_periodos_letivos(id,ano,semestre,criado_em) SELECT ${periodo},$${p}_ano,$${p}_semestre,${INSTANTE} WHERE NOT EXISTS(SELECT 1 FROM ins_periodos_letivos WHERE id=${periodo}) AND ${MARCA}`);
+   if(j.versao===0){
+    for(const [campo,novo]of [['abre_em',abre],['fecha_em',fecha],['periodo_letivo_id',periodo]])escritas.push(alteracao({tabela:'ins_janelas',registro:id,campo,operacao:'INCLUSAO',novo}));
+    escritas.push(`INSERT INTO ins_janelas(id,servico_codigo,periodo_letivo_id,abre_em,fecha_em,criada_em,atualizada_em) SELECT ${id},$entidade,${periodo},${abre},${fecha},${INSTANTE},${INSTANTE} WHERE ${MARCA}`);
+   }else{
+    for(const[campo,novo]of [['abre_em',abre],['fecha_em',fecha]])escritas.push(alteracao({tabela:'ins_janelas',registro:id,campo,anterior:campo,novo,de:'ins_janelas',condicao:`id=${id} AND ${campo}<>${novo}`}));
+    escritas.push(`UPDATE ins_janelas SET abre_em=${abre},fecha_em=${fecha},atualizada_em=${INSTANTE},versao=versao+1 WHERE id=${id} AND ${MARCA}`);
+   }
+  }
+  precondicao.push(['calendario_sazonal','JANELA_OBRIGATORIA',`($ativo=0 OR $regime='CONTINUO' OR EXISTS(SELECT 1 FROM json_each($janelas) WHERE coalesce(json_extract(value,'$.remover'),0)=0) OR EXISTS(SELECT 1 FROM ins_janelas WHERE servico_codigo=$entidade AND substr(periodo_letivo_id,1,4)=CAST(CAST($ano AS INTEGER) AS TEXT) AND id NOT IN (SELECT value FROM json_each($ids))))`]);
+  for(const[campo,novo]of [['regime','$regime'],['ativo','$ativo']])escritas.push(alteracao({tabela:'ins_servicos',registro:'$entidade',campo,anterior:campo,novo,de:'ins_servicos',condicao:`codigo=$entidade AND ${campo}<>${novo}`}));
+  escritas.push(`UPDATE ins_servicos SET regime=$regime,ativo=$ativo,versao=versao+1 WHERE codigo=$entidade AND ${MARCA}`);
+  return{params,precondicao,escritas,detalheSucesso:"json_object('regime',$regime,'ativo',$ativo,'ano',$ano)",leituras:[consultaConfiguracao(env.PORTAL_REAL==='1')]};
+ },resultado:parse,
+}];
 
 export const operacoes = [
+  ...operacoesFormularios,
   {
     codigo: 'INS.HABILITACAO.SALVAR', natureza: 'ALTERACAO', exige: 'PERFIL', entidade: 'ins_habilitacoes',
     uuids: ['id', 'curso_id'], entidadeId: (d) => d.id,

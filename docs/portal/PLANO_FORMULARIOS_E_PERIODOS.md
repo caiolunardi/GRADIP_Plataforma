@@ -1,6 +1,6 @@
 # Plano — configuração de formulários e períodos
 
-**Estado:** proposta de implementação, sem código funcional alterado nesta rodada. Pedido do responsável: migrar para o portal novo o controle de abertura dos formulários usado no Painel dos Servidores do Apps Script. A correção visual do botão Google da rodada 149 foi confirmada pelo responsável antes deste pedido.
+**Estado do plano (rodada 150):** proposta, sem código funcional alterado naquela rodada. **Encaminhamento posterior:** o responsável autorizou a implementação; o primeiro bloco foi desenvolvido na rodada 151. Ver [operação e contrato](FORMULARIOS_E_PERIODOS.md). Colação/Exclusão/Intercâmbio continuam no bloco seguinte. Pedido do responsável: migrar para o portal novo o controle de abertura dos formulários usado no Painel dos Servidores do Apps Script. A correção visual do botão Google da rodada 149 foi confirmada pelo responsável antes deste pedido.
 
 **Bases lidas:** legado `Sistemas_IPUSP_GoogleScript`, revisão `01f944dd429880365e681a8cfb2c3746f5243930`; plataforma nova, revisão `7291bbd773b630516ea51580030fe2f14b665fa2`. A documentação do legado distingue versão publicada e versão no Git; esta análise de código não atesta qual implantação está executando no Google.
 

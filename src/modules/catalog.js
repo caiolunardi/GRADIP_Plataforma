@@ -94,6 +94,7 @@ export const modulos=[
  {id:"gerenciador-trancamento",title:"Gerenciador de Trancamento Total",short:"Gerenc. Trancamento",icon:"file-check-2",type:"manager",subtitle:"Acompanhamento e tratamento das solicitações.",source:"sistemas/trancamento-total/gerenciador/src/TrancamentoApp.html"},
  {id:"diplomas",title:"Gerenciador de Emissão de Diplomas",short:"Diplomas",icon:"award",type:"diplomas",subtitle:"Colações, formandos, histórico e emissão documental.",source:"sistemas/emissao-diplomas/src/DiplomasApp.html"},
  {id:"painel-servidores",title:"Painel dos Servidores",short:"Servidores",icon:"briefcase-business",type:"servers",subtitle:"Acesso aos gerenciadores e às configurações.",source:"sistemas/painel-servidores/src/Painel.html"},
+ {id:'formularios',title:'Formulários e períodos',short:'Formulários e períodos',icon:'calendar-days',type:'forms-config',subtitle:'Regime de recebimento e calendário dos formulários do novo portal.',source:'sistemas/painel-servidores/src/ConfigFormulariosUI.html'},
  {id:"estrutura",title:"Estrutura Curricular",short:"Estrutura Curricular",icon:"network",type:"curriculum",subtitle:"Disciplinas, currículos, preparação e auditoria.",source:"sistemas/estrutura-curricular/src/Painel.html"},
  {id:"grade",title:"Grade Horária Visual",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta demonstrativa; edição e publicação ficam para a fase funcional.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
  {id:"grade-aluno",title:"Grade Horária",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta semanal e agenda responsiva com disciplinas fictícias.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
@@ -118,7 +119,8 @@ export const perfisDemo={
   {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["pessoas","gerenciador-trancamento"]},
   {id:"formacao",title:"Formação e conclusão",icon:"graduation-cap",ids:["gerenciador-habilitacoes","diplomas"]},
   {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["estrutura","grade"]},
-  {id:"grade-colaborativa",title:"Grade colaborativa · prévia",icon:"clipboard-list",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]}]}
+  {id:"grade-colaborativa",title:"Grade colaborativa · prévia",icon:"clipboard-list",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]},
+  {id:'configuracoes',title:'Configurações',icon:'calendar-days',ids:['formularios']}]}
 };
 export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id))||(perfil==='aluno'&&Boolean(secaoDoAluno(id))))||null;
 export const podeVisualizar=(perfil,id)=>perfilDoModulo(id)===perfil;

@@ -1,5 +1,14 @@
 # Estado atual — GRADIP Plataforma
 
+## Formulários e períodos — rodada 151 (29/11/2026)
+
+O responsável autorizou o primeiro bloco do plano 150. Implementados menu Configurações → Formulários e períodos, calendário contínuo/sazonal por ano/semestre, habilitação explícita, prévia e histórico, consulta/edição pela matriz e projeção pública mínima do catálogo. TRT continua ensaio exclusivo da identidade mestre original; os Apps Scripts em produção permanecem com PERIODOS. Colação, Exclusão e modalidades de Intercâmbio ficam para a migração de cada formulário.
+
+Gravação agregada com versões, relógio do banco e auditoria; falha no segundo semestre desfaz o conjunto. Troca de regime/desativação preserva calendário/pedidos; cancelamento só de janela futura sem pedidos, explicitamente auditado. Migration 0050 acrescenta apenas perfil gerenciado INS e dois mapeamentos, sem conceder direitos. Modo novo -AtualizarFormularios faz backup adicional, aplica só 0050 e publica os dois portais sem reimportar Pessoas. Modo -AtualizarPortais continua sem escrita no D1 e exige 18 migrations corretas antes do deploy.
+
+Validação local registrada na [rodada 151](rodadas/2026-11-29-151-formularios-periodos.md). Código e roteiro preparados para o PC autenticado; sem publicação, consulta/escrita remota em D1/Cloudflare/Google, e-mail ou merge nesta rodada. Próximo passo: atualização única e conferência funcional; Claude após a conferência. Ver [operação e contrato](../docs/portal/FORMULARIOS_E_PERIODOS.md).
+
+
 ## Plano de formulários e períodos — rodada 150 (29/11/2026)
 
 O responsável confirmou a correção do botão Google (149) e pediu leitura do repositório dos Apps Scripts para planejar a migração do controle de abertura. Plano preparado em [PLANO_FORMULARIOS_E_PERIODOS.md](../docs/portal/PLANO_FORMULARIOS_E_PERIODOS.md), comparando o painel antigo na revisão 01f944dd com a plataforma 7291bbd7. Somente documentação; nenhuma API, tela, migration, dado ou publicação alterada nesta rodada.

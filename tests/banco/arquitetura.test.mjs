@@ -35,9 +35,12 @@ test('ADR-B004: fora dos módulos, só a unidade de trabalho escreve, e só a ma
   assert.deepEqual([...tabelas].sort(), ['unidade.mjs: DELETE FROM sis_execucoes_em_curso', 'unidade.mjs: INSERT INTO aud_eventos', 'unidade.mjs: INSERT INTO sis_execucoes_em_curso', 'unidade.mjs: UPDATE sis_execucoes_em_curso']);
 });
 
-test('DOC-R04 AUD-R07: nenhuma instrução do Worker apaga pasta, documento ou registro de negócio; só a marca e a navegação vencida (DP-10)', () => {
+test('DOC-R04 AUD-R07: nenhuma pasta, documento ou pedido é apagado; cancelamento de janela futura tem guarda e auditoria', () => {
   const apagam = arquivos(WORKER).flatMap((f) => escritas(readFileSync(f, 'utf8')).filter((e) => e.verbo === 'DELETE FROM').map((e) => `${basename(f)}: ${e.tabela}`));
-  assert.deepEqual([...new Set(apagam)].sort(), ['aud.mjs: aud_navegacao', 'unidade.mjs: sis_execucoes_em_curso']);
+  assert.deepEqual([...new Set(apagam)].sort(), ['aud.mjs: aud_navegacao', 'ins.mjs: ins_janelas', 'unidade.mjs: sis_execucoes_em_curso']);
+  // Exceção aprovada no plano 150: apenas programação futura, sem pedido, com exclusão auditada.
+  const ins=readFileSync(join(WORKER,'modulos','ins.mjs'),'utf8');
+  assert.ok(ins.includes("'JANELA_COM_HISTORICO'"));assert.ok(ins.includes('abre_em>${INSTANTE}'));assert.ok(ins.includes('NOT EXISTS(SELECT 1 FROM sol_solicitacoes WHERE janela_id=${id})'));assert.ok(ins.includes("operacao:'EXCLUSAO'"));
 });
 
 test('DP-26: as reações à incorporação são declaradas pelos módulos (ace, doc, sol), cada uma com as próprias escritas presas à marca', () => {

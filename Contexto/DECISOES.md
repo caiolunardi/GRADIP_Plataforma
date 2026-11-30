@@ -276,3 +276,12 @@ Reutilizar estados, eventos e consultas do núcleo, sem novas tabelas/perfis/ope
 Com “mmanda bala”, o responsável autorizou o bloco recomendado de busca automática por nome/USP/referência, período de recebimento e histórico de recebimento/conclusão/reabertura com data e responsável. Conservar filtros e página ao abrir/voltar e atualizar a fila após atendimento, sem uma página final vazia. Reutilizar eventos e operações existentes; manter Pessoas reais, matriz e ensaio exclusivo da identidade mestre original. Sem ativar outros serviços ou notificações.
 
 Acumular com login/e-mail alternativo, seções do aluno, conferência de Pessoas e acompanhamento para um deploy/conferência no PC autenticado. Sem operação remota nesta rodada; Claude depois da conferência funcional. Ver [rodada 148](rodadas/2026-11-29-148-fila-trancamento-busca-historico.md).
+
+
+## Encaminhamento do responsável — 29/11/2026: controle de formulários
+
+Após o plano 150, o responsável autorizou a implementação do bloco 1 com “pode prosseguir com a implementação”. Reutilizar o núcleo institucional e a matriz; configurar primeiro o TRT, sem liberar o ensaio a alunos nem alterar PERIODOS dos Apps Scripts. Esforço proporcional: interface/projeção N2-C2 e gravação/delegação/preservação N3-C2.
+
+A desativação é explícita e preserva dados. O cancelamento de programação futura sem pedidos é uma exceção restrita à proibição geral de exclusão de registros de negócio: somente ins_janelas, com guarda de futuro/ausência de referência e exclusão auditada em batch. Não autoriza apagar pedido, documento, período ou histórico da auditoria. A verificação arquitetural enumera esta única exceção e o ensaio D1 prova a guarda e os valores auditados.
+
+Instalação usa -AtualizarFormularios, com backup adicional, somente migration 0050 e dois portais. Preservar o modo -AtualizarPortais sem escrita e os cadastros reais existentes. Sem operação remota nesta rodada; publicação/conferência no PC autenticado e Claude depois. Ver [rodada 151](rodadas/2026-11-29-151-formularios-periodos.md).

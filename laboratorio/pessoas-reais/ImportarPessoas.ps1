@@ -1,7 +1,7 @@
 [CmdletBinding()]
-param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais)
+param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais, [switch]$AtualizarFormularios)
 $ErrorActionPreference = 'Stop'
-$modoAtualizacaoGradip = $AtualizarPortal -or $AtualizarPortais
+$modoAtualizacaoGradip = $AtualizarPortal -or $AtualizarPortais -or $AtualizarFormularios
 $raizCodigo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $operacaoGradip = Join-Path $env:LOCALAPPDATA 'GRADIP\Pessoas-reais'
 $dadosGradip = Join-Path $operacaoGradip 'dados-20261129'
@@ -46,7 +46,8 @@ if (-not (Test-Path -LiteralPath $cliGradip) -or -not (Test-Path -LiteralPath $v
   if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar as ferramentas.' }
 }
 $argumentosGradip = @('--no-warnings',(Join-Path $PSScriptRoot 'operacao.mjs'),'--dados',$dadosGradip,'--ferramentas',$ferramentasGradip)
-if ($AtualizarPortais) { $argumentosGradip += '--atualizar-portais' }
+if ($AtualizarFormularios) { $argumentosGradip += '--atualizar-formularios' }
+elseif ($AtualizarPortais) { $argumentosGradip += '--atualizar-portais' }
 elseif ($AtualizarPortal) { $argumentosGradip += '--atualizar-portal' }
 if (-not $Plano) { $argumentosGradip += '--executar' }
 & node @argumentosGradip

@@ -6,6 +6,10 @@ Conversão autorizada pelo responsável em 29/11/2026: o D1 atual do piloto pass
 
 O alvo continua com o nome técnico `gradip-demo-congregacao-20261130` e com seu UUID original, conferido contra o preparo privado. Os dois URLs existentes continuam os mesmos. A homologação P3/B5 não é consultada nem alterada.
 
+## Instalar Formulários e períodos — rodada 151
+
+Para a base real já importada: `ImportarPessoas.ps1 -AtualizarFormularios`. Confere a custódia e os 17/18 nomes/checksums, faz backup adicional da base real, aplica somente 0050 e publica os dois portais. Preserva pessoas e permissões; não concede o menu à equipe automaticamente. Repetir o comando retoma com o mesmo preparo, sem reaplicar 0050 já conferida. O modo comum `-AtualizarPortais` permanece sem escrita no D1 e agora exige 18 migrations antes do deploy. Não executar novamente o modo de importação para obter esta funcionalidade. Ver [contrato e conferência](../../docs/portal/FORMULARIOS_E_PERIODOS.md).
+
 ## Executar no Windows já autenticado
 
 Baixar o pacote privado `GRADIP-importacao-pessoas-reais.zip`. O bootstrap fixado no chat busca a branch, cria um worktree separado e executa `ImportarPessoas.ps1`. O script procura o ZIP em Downloads; se necessário, abre um seletor de arquivo. Não exige console do navegador, troca de conta ou novos logins Google.

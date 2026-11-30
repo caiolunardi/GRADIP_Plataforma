@@ -1,0 +1,41 @@
+import {MARCA,INSTANTE} from './unidade.mjs';
+import {nivelMenuSql} from './portal-politica.mjs';
+import {ehUuid} from './uuid.mjs';
+import {normalizarJanela,FORMULARIOS} from '../../shared/formularios-periodos.mjs';
+import {estadoServico} from './janelas-servicos.mjs';
+
+const anoValido=a=>Number.isInteger(a)&&a>=1900&&a<=2200;
+const extra=(d,campos)=>Object.keys(d).some(k=>!campos.includes(k));
+export function validarConfiguracao(d){
+ if(extra(d,['codigo','versao','regime','ativo','ano','janelas'])||typeof d.codigo!=='string'||!/^[A-Z0-9_]{2,40}$/.test(d.codigo)||!Number.isInteger(d.versao)||d.versao<1||!['CONTINUO','SAZONAL'].includes(d.regime)||typeof d.ativo!=='boolean'||!anoValido(d.ano)||!Array.isArray(d.janelas)||d.janelas.length>2)return{motivo:'CAMPO_INVALIDO'};
+ if(d.regime==='CONTINUO'&&d.janelas.length)return{motivo:'CAMPO_INVALIDO',campo:'janelas'};
+ const ids=new Set(),periodos=new Set(),intervalos=[];
+ for(const j of d.janelas){
+  if(!j||typeof j!=='object'||Array.isArray(j)||extra(j,['id','periodo','versao','abertura','encerramento','remover'])||!ehUuid(j.id)||!new RegExp('^'+d.ano+'[12]$').test(j.periodo??'')||!Number.isInteger(j.versao)||j.versao<0||(j.remover!==undefined&&typeof j.remover!=='boolean')||ids.has(j.id)||periodos.has(j.periodo))return{motivo:'CAMPO_INVALIDO',campo:'janelas'};
+  ids.add(j.id);periodos.add(j.periodo);
+  if(j.remover){if(j.versao<1||j.abertura!==undefined||j.encerramento!==undefined)return{motivo:'CAMPO_INVALIDO',campo:'janelas'};continue;}
+  try{const x=normalizarJanela(j);for(const p of intervalos)if(x.abre_em<=p.fecha_em&&p.abre_em<=x.fecha_em)return{motivo:'JANELAS_SOBREPOSTAS'};intervalos.push(x);}catch(e){return{motivo:e.message==='HORARIO_AMBIGUO'?'HORARIO_AMBIGUO':'PERIODO_INVALIDO',campo:'janelas'};}
+ }
+ return null;
+}
+
+export function consultaConfiguracao(real){
+ return `SELECT json_object('agora',${INSTANTE},'ano',$ano,'editar',${real?nivelMenuSql('formularios')+'>=2':'1'},'ensaio',${real?1:0},
+ 'formularios',json((SELECT json_group_array(json(formulario)) FROM (SELECT json_object('id','trancamento-total','codigo',s.codigo,'nome',s.nome,'regime',s.regime,'ativo',s.ativo,'versao',s.versao,'estado',${estadoServico('s',INSTANTE)},
+ 'proxima_abertura',(SELECT min(abre_em) FROM ins_janelas WHERE servico_codigo=s.codigo AND abre_em>${INSTANTE}),'encerra_em',(SELECT fecha_em FROM ins_janelas WHERE servico_codigo=s.codigo AND abre_em<=${INSTANTE} AND ${INSTANTE}<=fecha_em ORDER BY abre_em DESC LIMIT 1),
+ 'janelas',json((SELECT json_group_array(json_object('id',j.id,'periodo',j.periodo_letivo_id,'abre_em',j.abre_em,'fecha_em',j.fecha_em,'versao',j.versao,'pode_remover',j.abre_em>${INSTANTE} AND NOT EXISTS(SELECT 1 FROM sol_solicitacoes WHERE janela_id=j.id)))
+ FROM (SELECT * FROM ins_janelas WHERE servico_codigo=s.codigo AND substr(periodo_letivo_id,1,4)=CAST(CAST($ano AS INTEGER) AS TEXT) ORDER BY periodo_letivo_id) AS j)),
+ 'outras_janelas',json((SELECT json_group_array(json_object('id',j.id,'abre_em',j.abre_em,'fecha_em',j.fecha_em)) FROM ins_janelas AS j WHERE j.servico_codigo=s.codigo AND substr(j.periodo_letivo_id,1,4)<>CAST(CAST($ano AS INTEGER) AS TEXT))),
+ 'historico',json((SELECT json_group_array(json(evento)) FROM (SELECT json_object('ocorrido_em',e.ocorrido_em,'responsavel',p.nome,
+ 'regime',json_extract(e.detalhe_json,'$.regime'),'ativo',json_extract(e.detalhe_json,'$.ativo'),'ano',json_extract(e.detalhe_json,'$.ano')) AS evento
+ FROM aud_eventos AS e LEFT JOIN pes_pessoas AS p ON p.id=e.ator_pessoa_id WHERE e.operacao_codigo='INS.SERVICO.SALVAR' AND e.entidade_tabela='ins_servicos' AND e.entidade_id=s.codigo AND e.resultado='SUCESSO' ORDER BY e.seq DESC LIMIT 10)))) AS formulario
+ FROM ins_servicos AS s WHERE s.modulo_codigo='trt' ORDER BY s.codigo)))) AS dados WHERE ${MARCA}`;
+}
+// Projeção pública explícita: nenhuma identidade, e-mail, contagem ou URL operacional.
+export async function catalogoPublico(db,agora,{ensaio=true}={}){
+ const r=await db.prepare(`SELECT s.regime,s.ativo,${estadoServico('s','?1')} AS estado,
+ (SELECT min(abre_em) FROM ins_janelas WHERE servico_codigo=s.codigo AND abre_em>?1) AS proxima_abertura,
+ (SELECT fecha_em FROM ins_janelas WHERE servico_codigo=s.codigo AND abre_em<=?1 AND ?1<=fecha_em ORDER BY abre_em DESC LIMIT 1) AS encerra_em
+ FROM ins_servicos AS s WHERE s.modulo_codigo='trt'`).bind(agora).first();
+ return{leitura:'OK',agora,formularios:FORMULARIOS.map(f=>!f.configuravel?{id:f.id,nome:f.nome,estado:'EM_PREPARACAO',visivel:true}:{id:f.id,nome:f.nome,estado:r?(r.estado==='ABERTO'&&ensaio?'ENSAIO_RESTRITO':r.estado):'SEM_CONFIGURACAO',visivel:r?.ativo!==0,regime:r?.regime??null,proxima_abertura:r?.regime==='SAZONAL'?r.proxima_abertura:null,encerra_em:r?.regime==='SAZONAL'?r.encerra_em:null,ensaio})};
+}
