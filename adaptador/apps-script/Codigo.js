@@ -9,6 +9,7 @@
 //   PLANILHA_ANCORAS_ID  planilha restrita das âncoras (DP-09)
 //   PASTA_RECEBIDOS_ID   pasta de teste do envio direto (DP-08 c)
 //   DESTINOS_PERMITIDOS  e-mails de teste que podem receber (lista fechada)
+//   NOME_REMETENTE       nome de exibição dos e-mails (opcional)
 //   ENVIO_DIRETO         ABERTO liga o envio direto pelo Web App (doPost);
 //                        ausente ou outro valor, todo envio ouve
 //                        ENVIO_DESLIGADO antes da trava e do Worker
@@ -115,6 +116,10 @@ function fachada_() {
         // no recibo "não responder" (INT-R02) é medido na homologação.
         // PARA no primeiro argumento; CC e CCO nas opções próprias (P3-B-04).
         var opcoes = { htmlBody: m.html || undefined, replyTo: m.responderPara || undefined };
+        // Nome de exibição do remetente (ex.: "Serviço de Graduação - IFUSP"),
+        // opcional; sem a propriedade, vale o nome da conta.
+        var nome = props.getProperty('NOME_REMETENTE');
+        if (nome) opcoes.name = nome;
         if (m.cc && m.cc.length) opcoes.cc = m.cc.join(',');
         if (m.cco && m.cco.length) opcoes.bcc = m.cco.join(',');
         var rascunho = GmailApp.createDraft(m.para.join(','), m.assunto, m.texto || '', opcoes);

@@ -31,6 +31,8 @@ três arquivos: Codigo.js, Nucleo.js e appsscript.json.
    - `CLIENTE`: `ADAPTADOR_WORKSPACE`;
    - `AMBIENTE`: veja o passo 4 (começa em `homologacao`).
    - `DESTINOS_PERMITIDOS`: o seu e-mail, só para o primeiro teste.
+   - `NOME_REMETENTE` (opcional): o nome que o aluno vê como remetente,
+     por exemplo "Serviço de Graduação - IFUSP".
 2. Executar `diagnosticoIdentidade` uma vez. O Google pede a autorização
    (identidade, chamadas externas e Gmail). O log mostra `aud`: esse é o
    valor de `ADAPTADOR_AUDIENCIAS`.
