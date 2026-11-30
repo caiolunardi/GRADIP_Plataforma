@@ -29,3 +29,10 @@ O operador de Pessoas reais configura a opção nos dois Workers existentes. Pub
 Testes locais usam banco D1/workerd e tokens assinados pela fixture, sem Google real. O navegador exercita o login pelo menu e a permanência na rota, temas, larguras, cadastro, permissões e TRT. A aparência do SDK nas capturas é representada pela fixture; a janela Google real deve ser conferida depois da publicação. Isso não substitui prova remota ou revisão independente.
 
 Fontes oficiais consultadas: [integração do Sign in with Google](https://developers.google.com/identity/gsi/web/guides/integrate), [referência JavaScript](https://developers.google.com/identity/gsi/web/reference/js-reference) e [diretrizes visuais](https://developers.google.com/identity/branding-guidelines). O fluxo é iniciado pelo botão do SDK, sem simular clique em iframe ou substituí-lo por um gatilho programático.
+
+
+## Fundo do iframe — rodada 149
+
+O componente compartilhado fixa `color-scheme: light` e `background: transparent` no contêiner e no iframe do botão. Isso evita a pintura de canvas opaco por incompatibilidade de esquemas, sem alterar o `theme` enviado ao SDK, a marca, o contorno ou a área de clique. Sem recorte/overflow oculto, interceptação de clique ou alteração do conteúdo interno do iframe. A [especificação CSS de ajuste de cores](https://www.w3.org/TR/css-color-adjust-1/Overview.html#color-scheme-effect) descreve o canvas opaco quando o esquema do iframe e o do documento incorporado diferem.
+
+O ensaio local usa um iframe de outra origem com canvas transparente, sem Google ou autenticação reais. Reproduz o fundo branco e confere o pixel externo após a correção em 320/1280 px e claro/escuro. A aparência no SDK real permanece para a conferência do responsável após atualizar os portais.

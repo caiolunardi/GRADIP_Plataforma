@@ -1,5 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
+## Fundo do botão Google — rodada 149 (29/11/2026)
+
+Após receber o comando de publicação da rodada 148, o responsável enviou uma captura do formulário com uma faixa branca em volta do botão Google e pediu sua remoção. Correção somente em `src/design/google-login.css`: esquema claro e fundo transparente no contêiner/iframe, mantendo tema escuro/claro, formato e autenticação oficiais já existentes. Componente compartilhado dos dois portais e menu da conta; sem alteração de JavaScript de login ou backend.
+
+Conferência local do canvas entre origens reproduziu a faixa branca no escuro e a transparência após a correção, em 320/1280 px; claro preservado. Frontend/operador 122/122 e quatro builds aprovados. Sem novo ensaio de banco, migração, importação ou operação remota. A correção fica na continuação do PR #49, aguardando atualização e conferência visual do SDK real pelo responsável. A captura não substitui o JSON final do operador. Ver [rodada 149](rodadas/2026-11-29-149-fundo-botao-google.md).
+
+
 ## Fila e histórico do Trancamento Total — rodada 148 (29/11/2026)
 
 O responsável autorizou mais um bloco conjunto: busca automática por nome, número USP e referência, período de recebimento em Brasília e histórico com responsável. Filtros e totais são consultados no D1, com páginas de 50; buscas antigas não substituem a atual. Abrir/voltar conserva filtros e página. Concluir/reabrir atualiza fila e detalhe; página final vazia volta à última válida. Histórico usa eventos existentes, com data e nome atual da pessoa registrada como ator, até 100 e total indicado quando houver mais. O acompanhamento do aluno continua sem responsáveis ou justificativa.

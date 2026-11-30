@@ -1,0 +1,167 @@
+{
+  "rodada": 149,
+  "data": "2026-11-29",
+  "natureza": "AUTOCHECAGEM_LOCAL_DO_EXECUTOR",
+  "resultado": "OK",
+  "base": "34d13c643c039c6b3a2981208da1314f2d5cb163",
+  "escopo_codigo": [
+    "src/design/google-login.css"
+  ],
+  "frontend_operador": {
+    "testes": 122,
+    "aprovados": 122,
+    "falhas": 0
+  },
+  "builds": 4,
+  "ensaio_iframe": {
+    "origens_distintas": true,
+    "google_real": false,
+    "antes_depois": true,
+    "amostras": 8,
+    "medidas": [
+      {
+        "largura": 320,
+        "tema": "light",
+        "correcao": false,
+        "esquema": "light",
+        "overflow": false
+      },
+      {
+        "largura": 320,
+        "tema": "light",
+        "correcao": true,
+        "esquema": "light",
+        "overflow": false
+      },
+      {
+        "largura": 320,
+        "tema": "dark",
+        "correcao": false,
+        "esquema": "dark",
+        "overflow": false
+      },
+      {
+        "largura": 320,
+        "tema": "dark",
+        "correcao": true,
+        "esquema": "light",
+        "overflow": false
+      },
+      {
+        "largura": 1280,
+        "tema": "light",
+        "correcao": false,
+        "esquema": "light",
+        "overflow": false
+      },
+      {
+        "largura": 1280,
+        "tema": "light",
+        "correcao": true,
+        "esquema": "light",
+        "overflow": false
+      },
+      {
+        "largura": 1280,
+        "tema": "dark",
+        "correcao": false,
+        "esquema": "dark",
+        "overflow": false
+      },
+      {
+        "largura": 1280,
+        "tema": "dark",
+        "correcao": true,
+        "esquema": "light",
+        "overflow": false
+      }
+    ],
+    "pixels": [
+      {
+        "largura": 320,
+        "tema": "light",
+        "pixel_antes": [
+          245,
+          246,
+          247
+        ],
+        "pixel_depois": [
+          245,
+          246,
+          247
+        ],
+        "esperado": [
+          245,
+          246,
+          247
+        ]
+      },
+      {
+        "largura": 320,
+        "tema": "dark",
+        "pixel_antes": [
+          255,
+          255,
+          255
+        ],
+        "pixel_depois": [
+          16,
+          30,
+          40
+        ],
+        "esperado": [
+          16,
+          30,
+          40
+        ]
+      },
+      {
+        "largura": 1280,
+        "tema": "light",
+        "pixel_antes": [
+          245,
+          246,
+          247
+        ],
+        "pixel_depois": [
+          245,
+          246,
+          247
+        ],
+        "esperado": [
+          245,
+          246,
+          247
+        ]
+      },
+      {
+        "largura": 1280,
+        "tema": "dark",
+        "pixel_antes": [
+          255,
+          255,
+          255
+        ],
+        "pixel_depois": [
+          16,
+          30,
+          40
+        ],
+        "esperado": [
+          16,
+          30,
+          40
+        ]
+      }
+    ]
+  },
+  "hashes": {
+    "css": "94dd8aa09349d7467116f4c3cdf2186ccba9aeab15d14b40565110cc1ba1fc90",
+    "frontend_operador_log": "b5492e2a88c14beb0c00e53f813323bd315d52a72835ee4ed78f520673e6d804"
+  },
+  "banco": "NAO_REEXECUTADO_MUDANCA_SOMENTE_VISUAL",
+  "backend_alterado": false,
+  "deploy_executado": false,
+  "operacoes_remotas_cloudflare_d1_google": 0,
+  "conferencia_sdk_real": "PENDENTE_APOS_PUBLICACAO"
+}
