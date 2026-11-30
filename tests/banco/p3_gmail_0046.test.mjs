@@ -13,9 +13,9 @@
 // fictícia, e as contas Workspace que já existiam continuam as mesmas.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { RAIZ, wranglerLocal, pastaTemporaria, abrirProxy, configComMigrations } from './apoio/d1_local.mjs';
 import { DADOS, P, I, S, uuid } from './apoio/cenario.mjs';
 import { googleFicticio, pedir, devolverCookie, CLIENTE_OAUTH, CONTA_EXECUCAO, ORIGEM_EQUIPE, ENV_GMAIL } from './apoio/p3.mjs';
@@ -29,6 +29,24 @@ const registrar = (linha) => { if (process.env.GRADIP_MATRIZ) appendFileSync(pro
 const BASE_SHA = '2a904de';
 const APLICADAS = readdirSync(join(RAIZ, 'migrations')).filter((f) => /^(000[1-8]|004[1-5])_.*\.sql$/.test(f)).sort();
 const NOVA = '0046_ace_admissoes_gmail.sql';
+// SHA-256 das 13 migrations no commit 2a904de, fixados aqui para a prova não
+// depender do histórico do git (falhava em clone raso). Conferidos com
+// `git show 2a904de:migrations/<arquivo> | sha256sum` em 30/11/2026.
+const SHA256_NO_2A904DE = {
+  '0001_sis_registro.sql': '649572796fa9b9dd213b7ffe848ffc3a64989ee91a4c6197d68c08a9d231dd2a',
+  '0002_ins_estrutura_institucional.sql': '09581766c281c53457723fa0d0e10459e6a2c7a1f3489e1654a902a28d9450a9',
+  '0003_pes_cadastro_unico.sql': 'ee202fb34926634fc37605d68e17dc0355440827485344d669bff9ed83494e1d',
+  '0004_ace_identidade_e_permissoes.sql': 'a92da9b85539aff012f29989743834df2e8084236d0df117e953616fbfd6fc0b',
+  '0005_int_fila_de_tarefas.sql': 'd803ab05064108b587da18b138367ebd122fb5f69b70cb1a41c519c715d931d6',
+  '0006_aud_auditoria.sql': '59f9e849937373e8472a4e659d56e77e4fb83fc410e2ac374cca0680a65a4d68',
+  '0007_doc_documentos.sql': '6ce0027c9bd3500acc2a2d4ae365a91c4bada7b4494ecfdda91fb7d2372e247d',
+  '0008_sol_nucleo_solicitacoes.sql': 'e74764d6945b356f88c82ccc719d113c1d792bbc0c76837f2904cdc0eb735649',
+  '0041_ace_sessoes_e_entradas.sql': '231986992ac74028fb8cd0e4a54fe0c96a591dc9bfd0b8a877dbe4eb3f02a32b',
+  '0042_int_reserva_por_tentativa.sql': 'f0bd2b9aa23ab6be491d78b85b691a5b0c4322f796a24b8773637c6ae3a498aa',
+  '0043_aud_expurgo_da_navegacao.sql': '02d9fee08ed87f2c77ddaa3d6bb2af42b783e7fc62465bbcc2caba6903feca01',
+  '0044_doc_bilhetes_de_envio.sql': '2ddce17918a918051501ee27ab234dc8b00ead6707b1a1721d4a75768ff3f99c',
+  '0045_doc_transferencia_do_bilhete.sql': '951e291272f02b2c64b89b07ede5064b660dc4fdbab65207d9b41e7e667b0438',
+};
 
 // Dados do P2 (os do cenário, sem os objetos só de teste: tabela do subtipo
 // fictício e relógio controlado, que não são do esquema) e do P3.
@@ -64,12 +82,12 @@ test('M12 prova 9: a 0046 expande um P3 povoado com as 13 migrations sem mudar o
   try {
     // As 13 migrations aplicadas são as do commit de partida, byte a byte.
     assert.equal(APLICADAS.length, 13);
+    assert.deepEqual(APLICADAS, Object.keys(SHA256_NO_2A904DE).sort());
     for (const f of APLICADAS) {
-      const g = spawnSync('git', ['show', `${BASE_SHA}:migrations/${f}`], { cwd: RAIZ, maxBuffer: 1 << 26 });
-      assert.equal(g.status, 0, `git show ${BASE_SHA}:migrations/${f}`);
-      assert.ok(Buffer.compare(g.stdout, readFileSync(join(RAIZ, 'migrations', f))) === 0, `${f} mudou desde ${BASE_SHA}`);
+      const atual = createHash('sha256').update(readFileSync(join(RAIZ, 'migrations', f))).digest('hex');
+      assert.equal(atual, SHA256_NO_2A904DE[f], `${f} mudou desde ${BASE_SHA}`);
     }
-    assert.equal(spawnSync('git', ['cat-file', '-e', `${BASE_SHA}:migrations/${NOVA}`], { cwd: RAIZ }).status !== 0, true, 'a 0046 não existe no 2a904de');
+    assert.ok(!(NOVA in SHA256_NO_2A904DE), 'a 0046 não existe no 2a904de');
     registrar({ suite: 'gmail0046', caso: 'M12-9 13 migrations aplicadas iguais às do 2a904de', esperado: 'byte a byte', obtido: 'iguais' });
 
     // P3 povoado: só as 13 migrations (configuração temporária), mais os dados.

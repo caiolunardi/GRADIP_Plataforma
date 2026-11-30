@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Consolidação da pilha no main — rodada 154 (30/11/2026)
+
+B0 escolhido pelo responsável. A branch `consolidacao/main-20261130` leva ao `main` toda a linha principal (#13 … #53: 81 commits, sem conflito) e corrige a prova 9 do `p3_gmail_0046`, que deixa de depender do histórico do git. Os 25 PRs fora da linha têm destino proposto em [PRS_FORA_DA_LINHA_PRINCIPAL.md](../docs/auditorias/PRS_FORA_DA_LINHA_PRINCIPAL.md). Nenhum PR foi fechado. Merge e fechamentos dependem do responsável. Em seguida, B1 (Trancamento Total completo) direto a partir do `main`. Ver [rodada 154](rodadas/2026-11-30-154-consolidacao-main.md).
+
 ## Auditoria do pacote 144–151 e correções — rodada 153 (30/11/2026)
 
 A cota semanal do Codex acabou; o Claude assumiu. Auditoria independente do pacote publicado `057eb8a` (rodadas 144–151): **aprovado** ([parecer](../docs/auditorias/claude-pacote-144-151-20261130/PARECER.md)). Correções pedidas pelo responsável na rodada 153: (A1) trocar só o e-mail USP não bloqueia mais o login pelo alternativo; (Meus pedidos) os pedidos são da pessoa, e qualquer login dela vê os mesmos. Decisão do responsável sobre A2: os e-mails da base são confiáveis e o login pelo alternativo segue automático. Sem migration; aguarda revisão do PR, publicação com `-AtualizarPortais` e conferência pelo responsável. Ver [rodada 153](rodadas/2026-11-30-153-correcoes-auditoria-login-meus-pedidos.md).

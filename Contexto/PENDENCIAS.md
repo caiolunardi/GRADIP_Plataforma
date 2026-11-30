@@ -1,5 +1,15 @@
 # Pendências — GRADIP Plataforma
 
+## Consolidação no main — rodada 154
+
+- [x] Branch de consolidação da linha principal (#13 … #53) e varredura de segredos e dados reais.
+- [x] Prova 9 do `p3_gmail_0046` sem depender do histórico do git.
+- [x] Índice com o destino proposto para os 25 PRs fora da linha.
+- [ ] Merge do PR de consolidação no `main` (merge commit), pelo responsável.
+- [ ] Fechar os degraus #13, #19–#22, #27 e #37–#53 com comentário apontando a consolidação.
+- [ ] Decidir os grupos 1 e 2 do índice; grupo 3 (P3) quando a homologação P3 for encerrada.
+- [ ] B1: Trancamento Total completo, em PR direto para o `main`.
+
 ## Auditoria do pacote 144–151 e correções — rodada 153
 
 - [x] Auditoria independente do Claude do pacote publicado `057eb8a` ([parecer](../docs/auditorias/claude-pacote-144-151-20261130/PARECER.md)): aprovado.
