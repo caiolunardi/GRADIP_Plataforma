@@ -29,6 +29,7 @@ import {criarControleNotificacoes} from './modules/notificacoes.js';
 import {totalPorModulo} from './ui/notificacoes.js';
 import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
 import { trtAtivo, criarControleTrt } from './modules/trancamento-total.js';
+import { criarControleHab } from './modules/abertura-habilitacoes.js';
 import {criarControleMeusPedidos} from './modules/meus-pedidos.js';
 import {criarControleFormularios} from './modules/formularios.js';
 import {criarControleCatalogo} from './modules/catalogo-formularios.js';
@@ -72,6 +73,9 @@ const demoDirty=createDirtyGuard(()=>window.confirm("Você preencheu campos dest
 let trtController=null;
 try{if(trtAtivo())trtController=criarControleTrt({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: serviço de trancamento indisponível; configuração não exibida.');}
 function mountTrt(){const host=document.querySelector('[data-trt-host]');if(host&&!trtController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');trtController?.montar(host,state.view==='gerenciador-trancamento'?'equipe':'aluno',filtro);}
+let habController=null;
+try{if(trtAtivo())habController=criarControleHab({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: serviço de abertura de habilitações indisponível.');}
+function mountHab(){const host=document.querySelector('[data-hab-host]');if(host&&!habController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');habController?.montar(host,state.view==='gerenciador-habilitacoes'?'equipe':'aluno',filtro);}
 let meusPedidosController=null;
 try{if(trtAtivo())meusPedidosController=criarControleMeusPedidos();}catch{console.warn('GRADIP: acompanhamento indisponível.');}
 function mountMeusPedidos(){meusPedidosController?.montar(document.querySelector('[data-meus-pedidos-host]'));}
@@ -100,8 +104,8 @@ function aplicarSelosNav(n=notificacoesController?.estado()){
   g.toggleAttribute('data-pendencias',q>0);let aviso=g.querySelector('.nav-section-pendencias');
   if(!q){aviso?.remove();return;}if(!aviso){aviso=document.createElement('span');aviso.className='nav-section-pendencias visually-hidden';g.querySelector('.nav-section-label')?.after(aviso);}aviso.textContent=` (${q} ${q===1?'pendência':'pendências'})`;});
 }
-try{if(trtAtivo())notificacoesController=criarControleNotificacoes({aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);if(['gerenciador-trancamento','meus-pedidos'].includes(state.view))queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
-const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(trtController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
+try{if(trtAtivo())notificacoesController=criarControleNotificacoes({aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);if(['gerenciador-trancamento','gerenciador-habilitacoes','meus-pedidos'].includes(state.view))queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
+const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(trtController?.operacaoPendente?.()||habController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
 window.addEventListener('gradip-sessao-iniciada',()=>{state.equipeAcesso=null;queueMicrotask(()=>paintPage());});
 function mountConta(){contaController.montar(document.querySelector('[data-account-host]'));}
 function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');pessoasController?.montar(el);filtrarAcessos();}
@@ -127,6 +131,7 @@ function initShell(){
  if(select&&window.GradipTheme)select.value=window.GradipTheme.getPreference();
  applyRouteLifecycle(document,pageTitle(),state.audience);
  mountTrt();
+ mountHab();
  mountMeusPedidos();
  mountFormularios();
  mountPessoas();
@@ -134,7 +139,7 @@ function initShell(){
  notificacoesController&&contaController.definirNotificacoes(notificacoesController.estado());
  aposPintar();
 }
-function aposPintar(){aplicarSelosNav();if(['gerenciador-trancamento','meus-pedidos'].includes(state.view))notificacoesController?.marcarVisto();}
+function aposPintar(){aplicarSelosNav();if(['gerenciador-trancamento','gerenciador-habilitacoes','meus-pedidos'].includes(state.view))notificacoesController?.marcarVisto();}
 function paintPage(){
  const m=byId[state.view]||byId.inicio;
  const content=document.querySelector(".content-body");
@@ -149,7 +154,7 @@ function paintPage(){
  const shell=document.querySelector(".app-shell");
  if(shell)shell.dataset.pageKind=pageKindFor(state.view,byId);
  const sourceChip=document.querySelector(".chip-test");
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','pessoas','meus-pedidos','painel-servidores','formularios'].includes(state.view);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','pessoas','meus-pedidos','painel-servidores','formularios'].includes(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state);
  const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL';
@@ -174,6 +179,7 @@ function paintPage(){
   if(current&&!group.open)group.open=true;
  });
  mountTrt();
+ mountHab();
  mountMeusPedidos();
  mountFormularios();
  mountPessoas();

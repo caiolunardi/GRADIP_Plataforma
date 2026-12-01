@@ -31,8 +31,8 @@
 | DP-11 | Base legal e prazos de guarda | levantar com a instituição; nada é apagado até lá | instituição | P6 |
 | DP-12 | Planilhas de auditoria do legado | arquivar no Drive, sem importar | responsável | P5 |
 | DP-13 | Grades de semestres anteriores | indexar na migração do semestre corrente; importar as colunas públicas antes de a página da plataforma substituir a do legado | responsável | P5 (Grade) |
-| DP-14 | Critério único de pendência | adotar `requer_acao_equipe` | responsável | P4 |
-| DP-15 | Data de conclusão depois de reabrir | mostrar a conclusão vigente e guardar todas | responsável e Serviço de Graduação | P4 (Habilitações) |
+| DP-14 | Critério único de pendência | **Decidida** pelo responsável em 01/12/2026 para as Habilitações: pendente é o estado PENDENTE, igual no painel e no gerenciador (HAB-R11) | responsável | P4 |
+| DP-15 | Data de conclusão depois de reabrir | **Decidida** pelo responsável em 01/12/2026: vale o instante em que a equipe registra a conclusão; reabrir é exceção e a nova conclusão vale; o histórico guarda todas (HAB-R05) | responsável e Serviço de Graduação | P4 (Habilitações) |
 | DP-16 | Plano Free ou Paid da Cloudflare | **Ajustada** pela D-041 em 17/11/2026: Workers Free na homologação, com dados fictícios; Workers Paid como referência de capacidade para a produção; contratação decidida na preparação da produção, com as medições da homologação e aval institucional | responsável e instituição | P6 |
 | DP-17 | Jurisdição e local dos dados | validar com a instituição antes de criar o banco de produção | instituição | P6 |
 | DP-18 | Banco separado para ensaiar a migração | sim, separado da homologação | responsável e instituição | P5 |
@@ -158,6 +158,7 @@
 - **Recomendação.** Pendência é estado com `requer_acao_equipe = 1` (SOL-R07), igual para todos os tipos, calculada pela visão `sol_vw_pendencias`.
 - **Se aprovada.** Os números do painel novo podem diferir dos do painel antigo durante a transição. A diferença é esperada e precisa ser explicada à equipe.
 - **Se não.** Cada tipo precisa do seu critério em código, e a divergência do legado continua.
+- **Decisão (01/12/2026, B2).** "Temos que unificar os critérios." Nas Habilitações, o único estado com `requer_acao_equipe = 1` é PENDENTE, então a recomendação e a decisão coincidem: painel, central de notificações e gerenciador contam o mesmo estado. Situação vazia ou ambígua do legado vira divergência no plano de importação, nunca pendente ou concluído por omissão (HAB-R11).
 
 #### DP-15 Data de conclusão depois de reabrir
 
@@ -165,6 +166,7 @@
 - **Recomendação.** Mostrar a data da conclusão vigente (a última) e guardar todas na linha do tempo, nos dois tipos.
 - **Se aprovada.** O Trancamento total fica como no legado; as Habilitações mudam de comportamento, e isso precisa do ok do Serviço de Graduação.
 - **Se não.** Cada tipo mantém a regra do legado, implementada no código do módulo.
+- **Decisão (01/12/2026, B2).** Adotada a recomendação. O responsável: "um pedido concluído não tem que ser reaberto e concluído de novo; o que deve valer é a data que o servidor marca como concluído e avisa o aluno". A data é a do clique em "Registrar conclusão"; o aviso ao aluno é ação separada e não muda a data (HAB-R05).
 
 #### DP-16 Plano da Cloudflare
 

@@ -1,37 +1,51 @@
 -- =====================================================================
 -- PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO
--- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
+-- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026), revista no B2 (01/12/2026)
 -- Módulo hab (Abertura de habilitações) · camada DOMINIO
--- Estado: PROPOSTO. Futura migration: 0023_hab_abertura_habilitacoes.sql
+-- Migration: migrations/0052_hab_abertura_habilitacoes.sql
+-- Natureza: CRIACAO · Pacote: P4 · ADR: ADR-B007 · Regras: HAB-R03, HAB-R04, HAB-R05, HAB-R06, HAB-R08, HAB-R10, HAB-R11
+-- Registro: Cria o subtipo, os programas e o catálogo da abertura de habilitações e o serviço contínuo HAB, sem atribuir perfis a pessoas; preserva as migrations 0001–0051 aplicadas.
 -- Subtipo de sol_solicitacoes. Nenhum documento normativo do processo
 -- foi fornecido: as regras são comportamento implementado (CI) ou
--- proposta, como registra o próprio legado. A coluna J, que o aluno e a
--- equipe dividem, vira texto do aluno (sol_textos_restritos) e notas da
--- equipe (sol_notas).
+-- decisão do responsável (01/12/2026). A coluna J, que o aluno e a
+-- equipe dividem no legado, vira texto do aluno (sol_textos_restritos,
+-- campo OBSERVACOES) e notas da equipe (sol_notas). A data de conclusão
+-- é encerrado_em de sol_solicitacoes: o instante em que a equipe
+-- registra a conclusão; reabrir apaga a atual e a nova conclusão vale,
+-- com todas no histórico (HAB-R05). Pendente é só o estado PENDENTE,
+-- igual no painel e no gerenciador (HAB-R11).
 -- =====================================================================
 
 INSERT INTO sol_tipos (codigo, nome, modulo_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
-  ('HAB', 'Abertura de habilitação', 'hab', NULL, 1, 'Pedido de abertura de habilitação (Bacharelado em Psicologia, Licenciatura em Psicologia).', 1);
+  ('HAB', 'Abertura de habilitação', 'hab', NULL, 1, 'Pedido de abertura de habilitação (Bacharelado em Psicologia e/ou Licenciatura em Psicologia). Pedido pendente do mesmo programa exige confirmação explícita (HAB-R03).', 1);
 
 INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, requer_acao_equipe, inicial, ordem, descricao, ativo) VALUES
-  ('HAB', 'PENDENTE', 'Pendente', 'Pendente', 'ABERTA', 1, 1, 1, 'Recebido e não concluído. No legado, qualquer situação que não contém "conclu" é pendente para o gerenciador (HAB-R01).', 1),
-  ('HAB', 'CONCLUIDO', 'Concluído', 'Concluído', 'ENCERRADA', 0, 0, 2, 'Concluído pela equipe. Reabrir e concluir de novo: o que se mostra como data de conclusão é a decisão DP-15; o histórico guarda todas.', 1);
+  ('HAB', 'PENDENTE', 'Pendente', 'Pendente', 'ABERTA', 1, 1, 1, 'Recebido e aguardando a equipe. Único critério de pendência, no painel e no gerenciador (HAB-R11).', 1),
+  ('HAB', 'CONCLUIDO', 'Concluído', 'Concluído', 'ENCERRADA', 0, 0, 2, 'Concluído pela equipe; a data é a do registro da conclusão. Reabrir é exceção para corrigir engano e vale a nova conclusão; o histórico guarda todas (HAB-R05).', 1),
+  ('HAB', 'INDEFERIDO', 'Indeferido', 'Indeferido', 'ENCERRADA', 0, 0, 3, 'Indeferido pela equipe; o motivo vai ao aluno por e-mail na mesma transação (HAB-R10). Pode ser reaberto.', 1);
 
--- @tabela hab_habilitacoes_ofertadas
+-- @tabela hab_programas
 -- @dominio Habilitações
 -- @modulo hab
--- @finalidade Habilitações que o aluno pode pedir e a ordem em que aparecem (Bacharelado antes de Licenciatura, HAB-R04). Hoje as opções estão escritas no formulário.
+-- @finalidade Programas que o aluno pode pedir e a ordem em que aparecem (Bacharelado antes de Licenciatura, HAB-R04). habilitacao_id liga ao cadastro institucional quando ele existir.
 -- @classe N0
 -- @retencao Permanente.
--- @origem Formulário 2.0 (opções da pergunta "Deseja solicitar a abertura de qual programa?").
--- @consumidores Formulário, hab_pedido_habilitacoes, relatórios.
--- @alteracao HAB.OFERTA.SALVAR.
--- @exclusao Nunca; opção retirada fica com ativa = 0.
-CREATE TABLE hab_habilitacoes_ofertadas (
-  habilitacao_id TEXT NOT NULL PRIMARY KEY REFERENCES ins_habilitacoes (id), -- N0 | Habilitação oferecida.
+-- @origem Formulário 2.0 (opções da pergunta "Deseja solicitar a abertura de qual programa?"); códigos 100 e 200 do Júpiter nos links das grades.
+-- @consumidores Formulário, hab_pedido_programas, gerenciador, relatórios.
+-- @alteracao Migration de dados de referência.
+-- @exclusao Nunca; programa retirado fica com ativo = 0.
+CREATE TABLE hab_programas (
+  codigo TEXT NOT NULL PRIMARY KEY CHECK (length(codigo) BETWEEN 3 AND 30 AND codigo NOT GLOB '*[^A-Z_]*'), -- N0 | Código estável (BACHARELADO, LICENCIATURA).
+  nome TEXT NOT NULL CHECK (length(nome) BETWEEN 3 AND 200), -- N0 | Nome exibido e usado no e-mail (texto do legado).
   ordem INTEGER NOT NULL UNIQUE CHECK (typeof(ordem) = 'integer' AND ordem >= 1), -- N0 | Ordem de exibição e de gravação.
-  ativa INTEGER NOT NULL DEFAULT 1 CHECK (ativa IN (0, 1)) -- N0 | 0 = não aparece mais no formulário.
+  habilitacao_id TEXT NULL REFERENCES ins_habilitacoes (id), -- N0 | Habilitação do cadastro institucional, quando cadastrada.
+  ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)) -- N0 | 0 = não aparece mais no formulário.
 );
+CREATE INDEX hab_programas_habilitacao ON hab_programas (habilitacao_id); -- Chave estrangeira.
+
+INSERT INTO hab_programas (codigo, nome, ordem, ativo) VALUES
+  ('BACHARELADO', 'Bacharelado em Psicologia', 1, 1),
+  ('LICENCIATURA', 'Licenciatura em Psicologia', 2, 1);
 
 -- @tabela hab_pedidos
 -- @dominio Habilitações
@@ -39,56 +53,72 @@ CREATE TABLE hab_habilitacoes_ofertadas (
 -- @finalidade Dados próprios do pedido de abertura de habilitação (subtipo de sol_solicitacoes).
 -- @classe N2
 -- @retencao A mesma do pedido (DP-11).
--- @origem Aba "Respostas ao formulário 2" de ABERTURA_HABILITACOES: F ("E-mail USP", destino do aviso), G ("Ano de ingresso"), H ("Realizou trancamento total de matrícula em algum semestre?"). L (Registro ID) vira o id do pedido; M (Versão) a versão; K (Situação) o estado; O (Data de Conclusão) encerrado_em; N (E-mail Enviado) sol_notificacoes. Aba "2021 - 2022" entra só para leitura (HAB-R08, títulos reais não vistos: L-03).
--- @consumidores Gerenciador de Abertura de Habilitações, relatórios.
--- @alteracao Só na criação (HAB.PEDIDO.ENVIAR).
+-- @origem Aba "Respostas ao formulário 2" de ABERTURA_HABILITACOES: G ("Ano de ingresso"), H ("Realizou trancamento total de matrícula em algum semestre?"). Nome, Nº USP e F ("E-mail USP") vão para sol_solicitacoes; J para sol_textos_restritos; K (Situação) para o estado; Data de Conclusão para encerrado_em. Aba "2021 - 2022" entra só para leitura (HAB-R08).
+-- @consumidores Gerenciador de Abertura de Habilitações, relatórios, Meus pedidos.
+-- @alteracao Só na criação (HAB.PEDIDO.ENVIAR ou importação do histórico).
 -- @exclusao Não.
 CREATE TABLE hab_pedidos (
-  solicitacao_id TEXT NOT NULL PRIMARY KEY, -- N1 | Pedido (Registro ID do legado).
+  solicitacao_id TEXT NOT NULL PRIMARY KEY, -- N1 | Pedido (Registro ID do legado, quando houver).
   tipo_codigo TEXT NOT NULL DEFAULT 'HAB' CHECK (tipo_codigo = 'HAB'), -- N0 | Fixo (chave composta).
-  email_aviso TEXT NULL CHECK (email_aviso IS NULL OR (length(email_aviso) BETWEEN 6 AND 254 AND email_aviso = lower(email_aviso))), -- N2 | Coluna F ("E-mail USP"), destino do aviso no legado; o formulário 2.0 grava nela o e-mail do login. Preenchido só em pedido migrado: no pedido novo, o aviso vai ao e-mail do pedido (sol_solicitacoes.email_envio).
-  ingresso_ano_informado INTEGER NULL CHECK (ingresso_ano_informado IS NULL OR (typeof(ingresso_ano_informado) = 'integer' AND ingresso_ano_informado BETWEEN 1900 AND 2200)), -- N2 | Ano de ingresso declarado.
-  realizou_trancamento_total INTEGER NULL CHECK (realizou_trancamento_total IS NULL OR realizou_trancamento_total IN (0, 1)), -- N2 | Resposta Sim/Não.
-  origem_aba TEXT NOT NULL DEFAULT 'ATUAL' CHECK (origem_aba IN ('ATUAL', 'HISTORICO_2021_2022')), -- N1 | HISTORICO_2021_2022 = pedido migrado da aba histórica, só leitura.
+  ingresso_ano_informado INTEGER NULL CHECK (ingresso_ano_informado IS NULL OR (typeof(ingresso_ano_informado) = 'integer' AND ingresso_ano_informado BETWEEN 1900 AND 2200)), -- N2 | Ano de ingresso declarado (o formulário aceita de 2000 ao ano atual).
+  realizou_trancamento_total INTEGER NULL CHECK (realizou_trancamento_total IS NULL OR realizou_trancamento_total IN (0, 1)), -- N2 | Resposta Sim/Não; NULL só em linha migrada sem o valor.
+  declarou_ciencia INTEGER NOT NULL DEFAULT 0 CHECK (declarou_ciencia IN (0, 1)), -- N1 | 1 = declarou ter lido as normas e prazos (sempre 1 no portal; o legado não guardava em todas as linhas).
+  ciente_pedido_pendente INTEGER NOT NULL DEFAULT 0 CHECK (ciente_pedido_pendente IN (0, 1)), -- N1 | 1 = havia pedido pendente do mesmo programa e o aluno confirmou o novo envio (HAB-R03).
+  origem_planilha TEXT NULL CHECK (origem_planilha IS NULL OR origem_planilha IN ('ATUAL', 'HISTORICO_2021_2022')), -- N1 | Aba de origem do pedido importado; NULL no pedido do portal. HISTORICO_2021_2022 é só leitura (HAB-R08).
+  ensaio INTEGER NOT NULL DEFAULT 0 CHECK (ensaio IN (0, 1)), -- N1 | Requerimento de apresentação, sem ato acadêmico.
   FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)
 );
 
--- @tabela hab_pedido_habilitacoes
+-- @tabela hab_pedido_programas
 -- @dominio Habilitações
 -- @modulo hab
--- @finalidade Habilitações pedidas (a coluna I do legado guarda as duas na mesma célula, separadas por ", ").
+-- @finalidade Programas pedidos (a coluna I do legado guarda os dois na mesma célula, separados por ", ").
 -- @classe N2
 -- @retencao A mesma do pedido.
 -- @origem Coluna I de ABERTURA_HABILITACOES.
--- @consumidores Gerenciador, relatórios (contagem por habilitação), conferência de pedido repetido do mesmo programa (HAB-R03).
+-- @consumidores Gerenciador, relatórios (contagem por programa, que pode passar do total de pedidos), conferência de pedido pendente do mesmo programa (HAB-R03).
 -- @alteracao Só na criação.
 -- @exclusao Não.
-CREATE TABLE hab_pedido_habilitacoes (
+CREATE TABLE hab_pedido_programas (
   solicitacao_id TEXT NOT NULL REFERENCES hab_pedidos (solicitacao_id), -- N1 | Pedido.
-  habilitacao_id TEXT NOT NULL REFERENCES hab_habilitacoes_ofertadas (habilitacao_id), -- N0 | Habilitação pedida.
-  PRIMARY KEY (solicitacao_id, habilitacao_id)
+  programa_codigo TEXT NOT NULL REFERENCES hab_programas (codigo), -- N0 | Programa pedido.
+  PRIMARY KEY (solicitacao_id, programa_codigo)
 );
-CREATE INDEX hab_pedido_habilitacoes_habilitacao ON hab_pedido_habilitacoes (habilitacao_id); -- Chave estrangeira; relatório por habilitação.
+CREATE INDEX hab_pedido_programas_programa ON hab_pedido_programas (programa_codigo); -- Chave estrangeira; relatório por programa.
+
+-- @seed serviço contínuo do módulo. O envio continua em ensaio (só a
+-- identidade mestre) até HAB_LIBERADO=1 na configuração do Worker.
+INSERT INTO ins_servicos (codigo, nome, regime, modulo_codigo, ativo, criado_em) VALUES
+  ('HAB', 'Abertura de habilitação', 'CONTINUO', 'hab', 1, '2026-12-01T00:00:00.000Z');
 
 -- @seed operações e perfis do módulo hab (aba GERENCIADOR_HABILITACOES
 -- de PERMISSOES_DE_ACESSO no legado: LEITOR e ADMINISTRADOR).
+-- O ADMINISTRADOR genérico de hab já nasce na 0048 (perfil sem
+-- operações); aqui só se cria se faltar, e ele recebe as operações.
 INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo) VALUES
-  ('hab', 'LEITOR', 'Leitor da abertura de habilitações', 'Consulta pedidos, histórico e relatórios.', 1),
-  ('hab', 'ADMINISTRADOR', 'Equipe da abertura de habilitações', 'Conclui, reabre, acrescenta notas e avisa o aluno.', 1);
+  ('hab', 'LEITOR', 'Leitor da abertura de habilitações', 'Consulta pedidos, histórico e relatórios.', 1);
+INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo)
+  SELECT 'hab', 'ADMINISTRADOR', 'Equipe da abertura de habilitações', 'Conclui, reabre, indefere, acrescenta notas e avisa o aluno.', 1
+  WHERE NOT EXISTS (SELECT 1 FROM ace_perfis WHERE modulo_codigo = 'hab' AND codigo = 'ADMINISTRADOR');
 
 INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, le_dado_restrito, descricao, desde, ativa) VALUES
-  ('HAB.PEDIDO.ENVIAR', 'hab', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Recebe o pedido; confirmação só se já houver pedido pendente do mesmo programa (HAB-R03).', '0.1.0', 1),
-  ('HAB.PEDIDOS.LISTAR', 'hab', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Listas de pendentes e concluídos (PENDENTES.LISTAR e CONCLUIDOS.LISTAR do legado).', '0.1.0', 1),
-  ('HAB.PEDIDO.ABRIR', 'hab', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Abre um pedido (PEDIDO.ABRIR do legado).', '0.1.0', 1),
-  ('HAB.HISTORICO.BUSCAR', 'hab', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Busca no histórico, inclusive na aba 2021–2022.', '0.1.0', 1),
-  ('HAB.RELATORIO.GERAR', 'hab', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Relatório com contagem por habilitação (cada habilitação pedida conta, por isso a soma pode passar do total).', '0.1.0', 1),
-  ('HAB.PEDIDO.CONCLUIR', 'hab', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Conclui o pedido conferindo a versão.', '0.1.0', 1),
-  ('HAB.PEDIDO.REABRIR', 'hab', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Reabre o pedido concluído.', '0.1.0', 1),
-  ('HAB.NOTA.ACRESCENTAR', 'hab', 'ALTERACAO', 'PERFIL', 'BAIXA', 0, 'Acrescenta nota da equipe (no legado, edição da coluna J).', '0.1.0', 1),
-  ('HAB.ALUNO.AVISAR', 'hab', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Cria o aviso por e-mail; independe de concluir; aviso já enviado exige confirmação (HAB-R06).', '0.1.0', 1),
-  ('HAB.OFERTA.SALVAR', 'hab', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Altera as habilitações oferecidas no formulário e a ordem.', '0.1.0', 1);
+  ('HAB.FORMULARIO.CONSULTAR', 'hab', 'LEITURA', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Consulta a disponibilidade, os próprios dados, os programas com pedido pendente e os vinte pedidos mais recentes da pessoa no portal do aluno.', '0.1.0', 1),
+  ('HAB.PEDIDO.ENVIAR', 'hab', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Recebe o pedido; havendo pedido pendente do mesmo programa, exige a confirmação explícita, conferida na mesma transação (HAB-R03).', '0.1.0', 1),
+  ('HAB.PEDIDOS.LISTAR', 'hab', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Fila de pedidos pendentes, concluídos e indeferidos, com busca e período; resumo de contagens para a central de notificações.', '0.1.0', 1),
+  ('HAB.PEDIDO.ABRIR', 'hab', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Abre um pedido, inclusive as observações do aluno e as notas da equipe.', '0.1.0', 1),
+  ('HAB.RELATORIO.GERAR', 'hab', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Relatório com a contagem total, por programa (a soma pode passar do total), por ano de ingresso e por ano e mês do pedido, sem dado pessoal.', '0.1.0', 1),
+  ('HAB.PEDIDO.CONCLUIR', 'hab', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Conclui o pedido conferindo a versão; o instante do registro é a data de conclusão (HAB-R05).', '0.1.0', 1),
+  ('HAB.PEDIDO.REABRIR', 'hab', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Reabre o pedido concluído ou indeferido para corrigir engano; a data atual é apagada e a anterior fica no histórico (HAB-R05).', '0.1.0', 1),
+  ('HAB.PEDIDO.INDEFERIR', 'hab', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Indefere o pedido pendente conferindo a versão; o motivo, obrigatório, vai ao aluno por e-mail na mesma transação (HAB-R10).', '0.1.0', 1),
+  ('HAB.NOTA.ACRESCENTAR', 'hab', 'ALTERACAO', 'PERFIL', 'BAIXA', 0, 'Acrescenta nota interna da equipe (no legado, edição da coluna J); o aluno não vê.', '0.1.0', 1),
+  ('HAB.ALUNO.AVISAR', 'hab', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Cria o aviso por e-mail; independe de concluir e não muda a data de conclusão; aviso já enviado exige confirmação (HAB-R06).', '0.1.0', 1);
 
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'hab', 'ADMINISTRADOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'hab' AND exige = 'PERFIL';
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'hab', 'LEITOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'hab' AND exige = 'PERFIL' AND natureza = 'LEITURA';
+-- O perfil gerenciado pela matriz do portal (0049) já existe para hab,
+-- ainda sem operações; no DDL completo, a 49 vem depois e as acrescenta.
+INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
+  SELECT p.modulo_codigo, p.codigo, o.codigo FROM ace_perfis AS p JOIN ace_operacoes AS o ON o.modulo_codigo = p.modulo_codigo AND o.exige = 'PERFIL'
+  WHERE p.modulo_codigo = 'hab' AND p.codigo = 'PORTAL_GERENCIADO';

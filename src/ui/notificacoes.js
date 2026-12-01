@@ -5,6 +5,14 @@ import {esc} from './escape.js';
 
 const ROTA_TRT='#/servidor/gerenciador-trancamento';
 export const rotaTrt=estado=>ROTA_TRT+'?estado='+(['CONCLUIDO','INDEFERIDO'].includes(estado)?estado:'PENDENTE');
+const ROTA_HAB='#/servidor/gerenciador-habilitacoes';
+export const rotaHab=estado=>ROTA_HAB+'?estado='+(['CONCLUIDO','INDEFERIDO'].includes(estado)?estado:'PENDENTE');
+// Serviços com central de tarefas: trancamento total (B1) e abertura de
+// habilitações (B2). O resumo da habilitação traz servico:'HAB'.
+const SERVICOS={
+ TRT:{prefixo:'trt',modulo:'gerenciador-trancamento',rota:rotaTrt,um:'pedido de trancamento total',varios:'pedidos de trancamento total',fazer:'Abra o pedido, confira os dados e registre a conclusão ou indefira com o motivo.'},
+ HAB:{prefixo:'hab',modulo:'gerenciador-habilitacoes',rota:rotaHab,um:'pedido de abertura de habilitação',varios:'pedidos de abertura de habilitação',fazer:'Abra o pedido, abra o programa no Júpiter e registre a conclusão ou indefira com o motivo.'},
+};
 const plural=(n,um,varios)=>`${n} ${n===1?um:varios}`;
 const inteiro=v=>Number.isInteger(v)&&v>=0?v:0;
 
@@ -18,35 +26,36 @@ export function haQuanto(iso,agora=Date.now()){
 }
 export const dataCurta=iso=>{const t=Date.parse(iso??'');return Number.isFinite(t)?new Date(t).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';};
 
-// Tarefas do Trancamento total, da mais urgente para a informativa.
+// Tarefas de um serviço, da mais urgente para a informativa.
 // nivel: 'acao' (cabe à equipe agir) ou 'atencao' (algo impede o trabalho).
 export function tarefasAtendimento(r,{visto=null,agora=Date.now()}={}){
  if(!r||!Number.isInteger(r.pendentes))return [];
+ const sv=SERVICOS[r.servico]??SERVICOS.TRT,id=x=>sv.prefixo+'-'+x;
  const t=[],pend=inteiro(r.pendentes),semId=Math.min(pend,inteiro(r.pendentes_sem_identificacao)),semAviso=inteiro(r.concluidos_sem_aviso),falhas=inteiro(r.avisos_nao_entregues);
  if(pend){
   const quando=r.pendente_mais_antigo_em?`O ${pend===1?'pedido chegou':'mais antigo chegou'} ${haQuanto(r.pendente_mais_antigo_em,agora)} (${dataCurta(r.pendente_mais_antigo_em)}).`:'';
-  t.push({id:'trt-pendentes',modulo:'gerenciador-trancamento',nivel:'acao',quantidade:pend,
+  t.push({id:id('pendentes'),modulo:sv.modulo,nivel:'acao',quantidade:pend,
    novo:Boolean(visto&&r.pendente_mais_recente_em&&r.pendente_mais_recente_em>visto),
-   titulo:pend===1?'1 pedido de trancamento total aguarda atendimento':`${pend} pedidos de trancamento total aguardam atendimento`,
-   detalhe:`${quando} Abra o pedido, confira os dados e registre a conclusão ou indefira com o motivo.`.trim(),
-   acao:pend===1?'Atender o pedido':'Atender a partir do mais antigo',rota:rotaTrt('PENDENTE')});
+   titulo:pend===1?`1 ${sv.um} aguarda atendimento`:`${pend} ${sv.varios} aguardam atendimento`,
+   detalhe:`${quando} ${sv.fazer}`.trim(),
+   acao:pend===1?'Atender o pedido':'Atender a partir do mais antigo',rota:sv.rota('PENDENTE')});
  }
- if(semId)t.push({id:'trt-identificacao',modulo:'gerenciador-trancamento',nivel:'atencao',quantidade:semId,
-  titulo:`${plural(semId,'pedido precisa','pedidos precisam')} da identificação conferida`,
+ if(semId)t.push({id:id('identificacao'),modulo:sv.modulo,nivel:'atencao',quantidade:semId,
+  titulo:`${plural(semId,'pedido precisa','pedidos precisam')} da identificação conferida${sv.prefixo==='hab'?' (habilitação)':''}`,
   detalhe:'Enquanto a identificação não for confirmada, não dá para concluir nem indeferir. Procure a administração do GRADIP.',
-  acao:'Ver pedidos pendentes',rota:rotaTrt('PENDENTE')});
- if(falhas)t.push({id:'trt-avisos-falhos',modulo:'gerenciador-trancamento',nivel:'atencao',quantidade:falhas,
-  titulo:falhas===1?'1 e-mail ao aluno não foi entregue':`${falhas} e-mails a alunos não foram entregues`,
+  acao:'Ver pedidos pendentes',rota:sv.rota('PENDENTE')});
+ if(falhas)t.push({id:id('avisos-falhos'),modulo:sv.modulo,nivel:'atencao',quantidade:falhas,
+  titulo:(falhas===1?'1 e-mail ao aluno não foi entregue':`${falhas} e-mails a alunos não foram entregues`)+(sv.prefixo==='hab'?' (habilitação)':''),
   detalhe:'No pedido, o aviso aparece como "Não enviado" ou "Envio não confirmado". Confira o contato e envie de novo.',
-  acao:'Abrir os pedidos',rota:rotaTrt(r.avisos_nao_entregues_estado)});
- if(semAviso)t.push({id:'trt-sem-aviso',modulo:'gerenciador-trancamento',nivel:'acao',quantidade:semAviso,
-  titulo:semAviso===1?'1 atendimento concluído sem aviso ao aluno':`${semAviso} atendimentos concluídos sem aviso ao aluno`,
-  detalhe:'Abra o pedido em Concluídos e use "Avisar que o pedido foi atendido". Conta os últimos 30 dias.',
-  acao:'Ver concluídos',rota:rotaTrt('CONCLUIDO')});
+  acao:'Abrir os pedidos',rota:sv.rota(r.avisos_nao_entregues_estado)});
+ if(semAviso)t.push({id:id('sem-aviso'),modulo:sv.modulo,nivel:'acao',quantidade:semAviso,
+  titulo:(semAviso===1?'1 atendimento concluído sem aviso ao aluno':`${semAviso} atendimentos concluídos sem aviso ao aluno`)+(sv.prefixo==='hab'?' (habilitação)':''),
+  detalhe:`Abra o pedido em Concluídos e use "${sv.prefixo==='hab'?'Avisar que a habilitação foi aberta':'Avisar que o pedido foi atendido'}". Conta os últimos 30 dias.`,
+  acao:'Ver concluídos',rota:sv.rota('CONCLUIDO')});
  return t;
 }
 // A conferência de identificação é um subconjunto dos pendentes: não soma.
-const contaNoTotal=x=>x.id!=='trt-identificacao';
+const contaNoTotal=x=>!x.id.endsWith('-identificacao');
 export const totalTarefas=tarefas=>tarefas.filter(contaNoTotal).reduce((n,x)=>n+x.quantidade,0);
 export function totalPorModulo(tarefas){const m={};for(const x of tarefas.filter(contaNoTotal))m[x.modulo]=(m[x.modulo]??0)+x.quantidade;return m;}
 
@@ -87,11 +96,13 @@ export function proximoPassoTrt(f,{editar=true,proximo=null}={}){
 const ROTA_MEUS_PEDIDOS='#/aluno/meus-pedidos';
 const JANELA_ALUNO=30*24*3600*1000;
 const DECISAO={CONCLUIDO:{titulo:'Seu pedido de trancamento total foi atendido',detalhe:'O Serviço de Graduação registrou o atendimento em',acao:'Ver o pedido'},INDEFERIDO:{titulo:'Seu pedido de trancamento total foi indeferido',detalhe:'O Serviço de Graduação registrou a decisão em',acao:'Ver o motivo'}};
+const DECISAO_HAB={CONCLUIDO:{...DECISAO.CONCLUIDO,titulo:'Seu pedido de abertura de habilitação foi atendido'},INDEFERIDO:{...DECISAO.INDEFERIDO,titulo:'Seu pedido de abertura de habilitação foi indeferido'}};
+const decisao=p=>(p.servico==='HAB'?DECISAO_HAB:DECISAO)[p.estado];
 export function novidadesAluno(c,{visto=null,agora=Date.now()}={}){
  const desde=visto??new Date(agora-JANELA_ALUNO).toISOString();
  return (c?.pedidos??[]).filter(p=>DECISAO[p.estado]&&p.alterado_em&&p.alterado_em>desde)
   .sort((a,b)=>b.alterado_em.localeCompare(a.alterado_em))
   .map(p=>({id:'aluno-'+p.id,modulo:'meus-pedidos',nivel:p.estado==='INDEFERIDO'?'atencao':'acao',quantidade:1,novo:false,
-   titulo:DECISAO[p.estado].titulo,detalhe:`${DECISAO[p.estado].detalhe} ${dataCurta(p.alterado_em)} (${haQuanto(p.alterado_em,agora)}).`,acao:DECISAO[p.estado].acao,rota:ROTA_MEUS_PEDIDOS}));
+   titulo:decisao(p).titulo,detalhe:`${decisao(p).detalhe} ${dataCurta(p.alterado_em)} (${haQuanto(p.alterado_em,agora)}).`,acao:decisao(p).acao,rota:ROTA_MEUS_PEDIDOS}));
 }
 export const ultimaDecisaoAluno=c=>(c?.pedidos??[]).filter(p=>DECISAO[p.estado]&&p.alterado_em).map(p=>p.alterado_em).sort().at(-1)??null;

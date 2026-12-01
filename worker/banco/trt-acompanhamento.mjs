@@ -3,11 +3,15 @@ import {MARCA,INSTANTE} from './unidade.mjs';
 import {podeSolicitarSql} from './trt-modo.mjs';
 import {CONTAS_DA_PESSOA} from './pessoas-regras.mjs';
 
-// Pedidos da pessoa, por qualquer das contas de login dela.
-const meus=`s.tipo_codigo='TRT' AND s.identidade_id IN ${CONTAS_DA_PESSOA}`;
-const propriedades="'id',s.id,'tipo','Trancamento total','protocolo',s.protocolo,'situacao',e.rotulo_publico,'estado',s.estado_codigo,'recebido_em',s.recebido_em,'alterado_em',s.estado_alterado_em,'ensaio',t.ensaio,'motivo_indeferimento',CASE WHEN s.estado_codigo='INDEFERIDO' THEN (SELECT texto FROM sol_notas WHERE solicitacao_id=s.id AND visivel_titular=1 ORDER BY id DESC LIMIT 1) END";
-const origem="FROM sol_solicitacoes AS s JOIN trt_pedidos AS t ON t.solicitacao_id=s.id JOIN sol_estados AS e ON e.tipo_codigo=s.tipo_codigo AND e.codigo=s.estado_codigo";
-export const pedidoProprio=`($pedido_proprio IS NULL OR EXISTS(SELECT 1 FROM sol_solicitacoes WHERE id=$pedido_proprio AND tipo_codigo='TRT' AND identidade_id IN ${CONTAS_DA_PESSOA}))`;
+// Pedidos da pessoa, por qualquer das contas de login dela: trancamento total
+// e abertura de habilitações (B2). Na habilitação, o pedido importado da
+// planilha vale pela pessoa, como no formulário (HAB-R03).
+const CONTAS_HAB=`(s.identidade_id IN ${CONTAS_DA_PESSOA} OR s.solicitante_pessoa_id=(SELECT pessoa_id FROM ace_identidades WHERE id=$conta))`;
+const meus=`((s.tipo_codigo='TRT' AND s.identidade_id IN ${CONTAS_DA_PESSOA}) OR (s.tipo_codigo='HAB' AND ${CONTAS_HAB}))`;
+const PROGRAMAS="(SELECT group_concat(nome,', ') FROM (SELECT g.nome FROM hab_pedido_programas AS pp JOIN hab_programas AS g ON g.codigo=pp.programa_codigo WHERE pp.solicitacao_id=s.id ORDER BY g.ordem))";
+const propriedades=`'id',s.id,'servico',s.tipo_codigo,'tipo',CASE s.tipo_codigo WHEN 'HAB' THEN 'Abertura de habilitação' ELSE 'Trancamento total' END,'programas',CASE WHEN s.tipo_codigo='HAB' THEN ${PROGRAMAS} END,'protocolo',s.protocolo,'situacao',e.rotulo_publico,'estado',s.estado_codigo,'recebido_em',s.recebido_em,'alterado_em',s.estado_alterado_em,'ensaio',coalesce(t.ensaio,h.ensaio),'motivo_indeferimento',CASE WHEN s.estado_codigo='INDEFERIDO' THEN (SELECT texto FROM sol_notas WHERE solicitacao_id=s.id AND visivel_titular=1 ORDER BY id DESC LIMIT 1) END`;
+const origem="FROM sol_solicitacoes AS s LEFT JOIN trt_pedidos AS t ON t.solicitacao_id=s.id LEFT JOIN hab_pedidos AS h ON h.solicitacao_id=s.id JOIN sol_estados AS e ON e.tipo_codigo=s.tipo_codigo AND e.codigo=s.estado_codigo";
+export const pedidoProprio=`($pedido_proprio IS NULL OR EXISTS(SELECT 1 FROM sol_solicitacoes AS s WHERE s.id=$pedido_proprio AND ${meus}))`;
 
 export function consultaMeusPedidos(modo){
  const evento=`CASE x.tipo_evento_codigo
@@ -22,7 +26,7 @@ export function consultaMeusPedidos(modo){
   'pedidos',json((SELECT json_group_array(json(pedido)) FROM (SELECT json_object(${propriedades}) AS pedido ${origem} WHERE ${meus} AND ($estado='' OR s.estado_codigo=$estado) ORDER BY s.recebido_em DESC,s.id DESC LIMIT 20 OFFSET $offset))),
   'detalhe',json((SELECT json_object(${propriedades},'eventos',json((SELECT json_group_array(json(evento)) FROM (
    SELECT json_object('ocorrido_em',x.ocorrido_em,'rotulo',${evento}) AS evento FROM
-    (SELECT * FROM sol_eventos WHERE solicitacao_id=$pedido_proprio AND tipo_codigo='TRT' AND visivel_titular=1
+    (SELECT * FROM sol_eventos WHERE solicitacao_id=$pedido_proprio AND tipo_codigo IN ('TRT','HAB') AND visivel_titular=1
      AND tipo_evento_codigo IN ('RECEBIDA','ESTADO_ALTERADO','IDENTIFICACAO_DECIDIDA','RECIBO_ENVIADO','AVISO_ENVIADO') ORDER BY id DESC LIMIT 50) AS x ORDER BY x.id ASC))))
    ${origem} WHERE ${meus} AND s.id=$pedido_proprio))) AS dados WHERE ${MARCA}`;
 }

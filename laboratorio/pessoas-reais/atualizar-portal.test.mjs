@@ -33,7 +33,7 @@ test('Atualização comum: schema antigo impede deploy; atualização de formul�
  for(const opcoes of [{quantidade:17},{quantidade:17,formularios:true,checksumErrado:true}]){const f=fixture(t,true,true,opcoes);assert.equal(f.r.status,2);assert.ok(f.r.stdout.includes('MIGRATIONS_OU_CHECKSUMS_DIVERGENTES'));assert.ok(f.cmds().every(a=>!a.includes('apply')&&!a.includes('export')&&a[0]!=='deploy'));}
 });
 
-test('Atualização dos portais: migration aditiva (0051) com backup antes, pasta só com ela, antes do deploy, e retomada sem reaplicar',t=>{
+test('Atualização dos portais: migrations aditivas (0051 e 0052) com backup antes, pasta só com elas, antes do deploy, e retomada sem reaplicar',t=>{
  const f=fixture(t,true,true,{quantidade:18});assert.equal(f.r.status,0,f.r.stdout+f.r.stderr);const cmds=f.cmds(),j=JSON.parse(f.r.stdout.trim().split('\n').at(-1));
  assert.equal(j.migrations_aplicadas,MIGRATIONS_ADITIVAS.length);assert.equal(j.migrations,18+MIGRATIONS_ADITIVAS.length);assert.equal(cmds.filter(a=>a.includes('apply')).length,1);assert.equal(cmds.filter(a=>a.includes('export')).length,1);
  const exp=cmds.findIndex(a=>a.includes('export')),apl=cmds.findIndex(a=>a.includes('apply')),dep=cmds.findIndex(a=>a[0]==='deploy');assert.ok(exp<apl&&apl<dep,JSON.stringify(cmds));assert.ok(cmds.every(a=>!a.includes('--file')));
