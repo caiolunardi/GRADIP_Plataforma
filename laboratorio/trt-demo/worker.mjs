@@ -7,6 +7,7 @@ import {catalogoPublico} from '../../worker/banco/ins-formularios.mjs';
 import {emEnsaio} from '../../worker/banco/trt-modo.mjs';
 import {modoHab} from '../../worker/banco/hab-modo.mjs';
 import {modoExc} from '../../worker/banco/exc-modo.mjs';
+import {modoTrp} from '../../worker/banco/trp-modo.mjs';
 export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
 export const ENCERRA_EM='2026-12-02T03:00:00.000Z';
@@ -17,11 +18,12 @@ const OPS=new Set(['TRT.FORMULARIO.CONSULTAR','TRT.PEDIDO.ENVIAR','TRT.PEDIDOS.L
  // B3: consulta restrita do catálogo de disciplinas, para os formulários.
  'EC.CATALOGO.CONSULTAR',
  // B4: Exclusão de disciplinas, com o mesmo login e a mesma política.
- 'EXC.FORMULARIO.CONSULTAR','EXC.PEDIDO.ENVIAR','EXC.PEDIDOS.LISTAR','EXC.PEDIDO.ABRIR','EXC.RELATORIO.GERAR','EXC.ITEM.DECIDIR','EXC.ITEM.REABRIR','EXC.NOTA.ACRESCENTAR','EXC.ALUNO.AVISAR']);
+ 'EXC.FORMULARIO.CONSULTAR','EXC.PEDIDO.ENVIAR','EXC.PEDIDOS.LISTAR','EXC.PEDIDO.ABRIR','EXC.RELATORIO.GERAR','EXC.ITEM.DECIDIR','EXC.ITEM.REABRIR','EXC.NOTA.ACRESCENTAR','EXC.ALUNO.AVISAR',
+ 'TRP.FORMULARIO.CONSULTAR','TRP.PEDIDO.ENVIAR','TRP.PEDIDOS.LISTAR','TRP.PEDIDO.ABRIR','TRP.RELATORIO.GERAR','TRP.ITEM.DECIDIR','TRP.ITEM.REABRIR','TRP.NOTA.ACRESCENTAR','TRP.ALUNO.AVISAR']);
 const PESSOAS_OPS=new Set(['PES.PORTAL.CONSULTAR','PES.GERENCIADOR.CONSULTAR','PES.PESSOAS.LISTAR','PES.PESSOAS.EXPORTAR','EC.DISCIPLINAS.CONSULTAR','EC.DISCIPLINA.SALVAR','PES.FICHA.ABRIR','PES.FICHA.SALVAR','ACE.PERFIS.CONSULTAR','ACE.PERFIL.SALVAR','ACE.IDENTIDADE.VINCULAR','INS.SETOR.SALVAR','ACE.PORTAL.CONSULTAR','ACE.PORTAL.CONFIGURAR']);
 const FORMULARIOS_OPS=new Set(['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR']);
 const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':'no-store'}});
-const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc',CONTAS_GMAIL:'RECUSADAS',ORIGENS:u.origin+'='+env.DEMO_PORTAL,SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
+const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp',CONTAS_GMAIL:'RECUSADAS',ORIGENS:u.origin+'='+env.DEMO_PORTAL,SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
 export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChaves}={}){
  const google=criarVerificador({...(buscarChaves?{buscar:buscarChaves}:{}),agora:()=>Date.parse(agora())});
  return {async fetch(request,env){
@@ -43,7 +45,7 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   if(u.pathname==='/api/catalogo/formularios'&&env.FORMULARIOS_ATIVO==='1'&&env.DEMO_PORTAL==='ALUNO'){
    if(request.method!=='GET')return erro('METODO_NAO_PERMITIDO',405);
    if(u.search)return erro('PEDIDO_INVALIDO',400);
-   try{return Response.json(await catalogoPublico(env.BANCO,agora(),{ensaio:emEnsaio(env),ensaios:{trt:emEnsaio(env),hab:modoHab(env)==='ENSAIO',exc:modoExc(env)==='ENSAIO'}}),{headers:{'cache-control':'no-store'}});}catch{return erro('CATALOGO_INDISPONIVEL',503);}
+   try{return Response.json(await catalogoPublico(env.BANCO,agora(),{ensaio:emEnsaio(env),ensaios:{trt:emEnsaio(env),hab:modoHab(env)==='ENSAIO',exc:modoExc(env)==='ENSAIO',trp:modoTrp(env)==='ENSAIO'}}),{headers:{'cache-control':'no-store'}});}catch{return erro('CATALOGO_INDISPONIVEL',503);}
   }
   // B1: o adaptador Apps Script de produção (só e-mail) busca e conclui as
   // tarefas da fila. Só na base real e com ADAPTADOR_AUDIENCIAS configurado;
@@ -54,7 +56,7 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
    if(!real||request.method!=='POST'||!env.ADAPTADOR_AUDIENCIAS)return erro('ROTA_INDISPONIVEL',404);
    return criarApi({env:ambienteDaApi(env,u),verificador:google,agora}).fetch(request);
   }
-  if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO'},{headers:{'cache-control':'no-store'}});
+  if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',trancamento_parcial:real?(modoTrp(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO'},{headers:{'cache-control':'no-store'}});
   const login=u.pathname==='/api/sessao'&&request.method==='POST';
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
   if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);

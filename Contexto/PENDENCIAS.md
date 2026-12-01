@@ -1,5 +1,13 @@
 # Pendências — GRADIP Plataforma
 
+## Trancamento parcial — rodada 160
+
+- [ ] Revisar e fazer o merge do PR do B5.
+- [ ] PC de casa: `-AtualizarPortais` (0056 e 0057), carga das disciplinas (`-Disciplinas <xlsx> -Plano`, depois sem `-Plano`) e publicação única.
+- [ ] Programar a janela do Trancamento parcial em Formulários e períodos.
+- [ ] Março de 2027: `TRP_LIBERADO=1` no Worker do portal real.
+- [ ] Importador do histórico da planilha TRANCAMENTO_PARCIAL_MATRICULA (com plano), em rodada própria.
+
 ## Exclusão de disciplinas — rodada 159
 
 - [ ] Revisar e fazer o merge do PR do B4.

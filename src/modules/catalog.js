@@ -40,7 +40,7 @@ const disciplinas=[
 export const secoesMenu=[
  {title:"Início",ids:["inicio","painel-solicitacoes"]},
  {title:"Formulários dos alunos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
- {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","gerenciador-exclusao","diplomas","painel-servidores"]},
+ {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","gerenciador-exclusao","gerenciador-trancamento-parcial","diplomas","painel-servidores"]},
  {title:"Planejamento acadêmico",ids:["disciplinas","estrutura","grade"]}
 ];
 export const modulos=[
@@ -92,6 +92,7 @@ export const modulos=[
  {id:"pessoas",title:"Comunidade IPUSP — Gerenciador de Pessoas",short:"Pessoas",icon:"users",type:"people",subtitle:"Pesquisa, vínculos e fichas em uma única interface.",source:"sistemas/busca-alunos/src/BuscaAlunosApp.html"},
  {id:"gerenciador-habilitacoes",title:"Gerenciador de Abertura de Habilitações",short:"Gerenc. Habilitações",icon:"clipboard-check",type:"manager",subtitle:"Pendentes, concluídos, histórico e atendimento.",source:"sistemas/abertura-habilitacoes/gerenciador/src/GerenciadorApp.html"},
  {id:"gerenciador-trancamento",title:"Gerenciador de Trancamento Total",short:"Gerenc. Trancamento",icon:"file-check-2",type:"manager",subtitle:"Acompanhamento e tratamento das solicitações.",source:"sistemas/trancamento-total/gerenciador/src/TrancamentoApp.html"},
+ {id:"gerenciador-trancamento-parcial",title:"Gerenciador de Trancamento Parcial",short:"Gerenc. Trancamento Parcial",icon:"calendar-minus",type:"manager",subtitle:"Decisão por disciplina, aviso ao aluno e relatórios.",source:"Formulário de trancamento parcial do portal (B5)"},
  {id:"gerenciador-exclusao",title:"Gerenciador de Exclusão de Disciplinas",short:"Gerenc. Exclusão",icon:"list-x",type:"manager",subtitle:"Decisão por disciplina, aviso ao aluno e relatórios.",source:"Formulário de exclusão de disciplinas do portal (B4)"},
  {id:"diplomas",title:"Gerenciador de Emissão de Diplomas",short:"Diplomas",icon:"award",type:"diplomas",subtitle:"Colações, formandos, histórico e emissão documental.",source:"sistemas/emissao-diplomas/src/DiplomasApp.html"},
  {id:"painel-servidores",title:"Painel dos Servidores",short:"Servidores",icon:"briefcase-business",type:"servers",subtitle:"Acesso aos gerenciadores e às configurações.",source:"sistemas/painel-servidores/src/Painel.html"},
@@ -118,7 +119,7 @@ export const perfisDemo={
   {title:'Consultas acadêmicas',ids:['grade-aluno']}]},
  servidor:{titulo:"Painel dos Servidores",inicial:"painel-servidores",menus:[
   {id:"painel-controle",title:"Painel e auditoria",icon:"layout-dashboard",ids:["painel-servidores","auditoria"]},
-  {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["pessoas","gerenciador-trancamento","gerenciador-exclusao"]},
+  {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["pessoas","gerenciador-trancamento","gerenciador-exclusao","gerenciador-trancamento-parcial"]},
   {id:"formacao",title:"Formação e conclusão",icon:"graduation-cap",ids:["gerenciador-habilitacoes","diplomas"]},
   {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["disciplinas","estrutura","grade"]},
   {id:"grade-colaborativa",title:"Grade colaborativa · prévia",icon:"clipboard-list",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]},

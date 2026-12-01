@@ -48,7 +48,7 @@ O que o gerenciador do legado faz além disso não é conhecido, porque ele est�
 
 O aluno informa os créditos-aula em que está matriculado (de 1 a 99, TRP-R02), se ficará com menos de 12 créditos-aula depois do trancamento (o número é texto da pergunta do formulário, não regra do banco), se concluirá o curso no semestre, a justificativa (opcional, N3, até 4.000 caracteres, TRP-R04), até 6 disciplinas em ordem de preferência (TRP-R01) e a declaração de ciência, cujo texto muda por semestre e cuja versão aceita fica no pedido (TRP-R05). Pode enviar mais de um pedido até o fim do prazo (TRP-R03).
 
-Depois do envio, a proposta só tem as leituras da equipe (`TRP.PEDIDOS.LISTAR`, `TRP.PEDIDO.ABRIR`). O formulário grava "pendente", e o que o gerenciador grava depois não é conhecido (TRP-R06, L-01). Sem os estados seguintes, um pedido ficaria pendente para sempre: por isso o DDL é incompleto de propósito e o módulo não entra em desenvolvimento antes do levantamento dos estados, da conclusão, do aviso e dos perfis da equipe.
+Decisão do responsável (01/12/2026, B5): como na Exclusão, a equipe decide cada disciplina (`TRP.ITEM.DECIDIR`, trancada ou indeferida com motivo ao aluno, TRP-R06), na ordem de preferência do aluno; a última decisão conclui o pedido no mesmo batch. Reabrir uma disciplina (`TRP.ITEM.REABRIR`) é exceção para corrigir engano, porque o formulário avisa que o trancamento é irreversível (TRP-R08). O aviso com o resultado de cada disciplina é ação separada (`TRP.ALUNO.AVISAR`, TRP-R09). O serviço TRP nasce sazonal e fechado (migration 0057) e fica em ensaio do mestre até `TRP_LIBERADO=1`.
 
 ### 3.3 Trancamento total
 
@@ -66,7 +66,8 @@ O aluno informa o ano de ingresso (de 2000 ao ano atual, TRT-R04), o e-mail para
 |---|---|---|---|---|---|
 | EXC | PENDENTE (inicial) | aberta | sim | `EXC.PEDIDO.ENVIAR` | conclusão do último item |
 | EXC | CONCLUIDO | encerrada | não | `EXC.ITEM.DECIDIR` do último item | `EXC.ITEM.REABRIR` de uma disciplina volta a PENDENTE (EXC-R13) |
-| TRP | PENDENTE (inicial) | aberta | sim | `TRP.PEDIDO.ENVIAR` | desconhecido (L-01) |
+| TRP | PENDENTE (inicial) | aberta | sim | `TRP.PEDIDO.ENVIAR` | conclusão do último item |
+| TRP | CONCLUIDO | encerrada | não | `TRP.ITEM.DECIDIR` do último item | `TRP.ITEM.REABRIR` de uma disciplina volta a PENDENTE (TRP-R08) |
 | TRT | PENDENTE (inicial) | aberta | sim | `TRT.PEDIDO.ENVIAR`, `TRT.PEDIDO.REABRIR` | `TRT.PEDIDO.CONCLUIR` |
 | TRT | CONCLUIDO | encerrada | não | `TRT.PEDIDO.CONCLUIR` | `TRT.PEDIDO.REABRIR` |
 
@@ -94,7 +95,8 @@ No diagrama, TRT_PENDENTE e TRT_CONCLUIDO são os estados PENDENTE e CONCLUIDO d
 | `EXC.PEDIDO.ENVIAR`, `TRP.PEDIDO.ENVIAR`, `TRT.PEDIDO.ENVIAR` | alteração | conta institucional | o próprio aluno |
 | `EXC.PEDIDOS.LISTAR`, `EXC.PEDIDO.ABRIR` | leitura de dado restrito | perfil | `exc.LEITOR`, `exc.ADMINISTRADOR` |
 | `EXC.ITEM.DECIDIR`, `EXC.ITEM.REABRIR`, `EXC.NOTA.ACRESCENTAR`, `EXC.ALUNO.AVISAR` | alteração | perfil | `exc.ADMINISTRADOR` |
-| `TRP.PEDIDOS.LISTAR`, `TRP.PEDIDO.ABRIR` | leitura de dado restrito | perfil | `trp.LEITOR` |
+| `TRP.PEDIDOS.LISTAR`, `TRP.PEDIDO.ABRIR` | leitura de dado restrito | perfil | `trp.LEITOR`, `trp.ADMINISTRADOR` |
+| `TRP.ITEM.DECIDIR`, `TRP.ITEM.REABRIR`, `TRP.NOTA.ACRESCENTAR`, `TRP.ALUNO.AVISAR` | alteração | perfil | `trp.ADMINISTRADOR` |
 | `TRT.PEDIDOS.LISTAR`, `TRT.PEDIDO.ABRIR`, `TRT.HISTORICO.BUSCAR` | leitura de dado restrito | perfil | `trt.LEITOR`, `trt.ADMINISTRADOR` |
 | `TRT.RELATORIO.GERAR` | leitura, só contagens | perfil | `trt.LEITOR`, `trt.ADMINISTRADOR` |
 | `TRT.PEDIDO.CONCLUIR`, `TRT.PEDIDO.REABRIR`, `TRT.ALUNO.AVISAR`, `TRT.NOTA.ACRESCENTAR` | alteração | perfil | `trt.ADMINISTRADOR` |

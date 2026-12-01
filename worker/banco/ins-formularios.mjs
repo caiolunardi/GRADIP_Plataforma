@@ -21,7 +21,8 @@ export function validarConfiguracao(d){
 
 // Formulários integrados ao portal (B1: trancamento total; B2: abertura de
 // habilitações). O ensaio é por módulo: cada um tem a própria chave de
-// liberação (TRT_LIBERADO, HAB_LIBERADO, EXC_LIBERADO).
+// liberação (TRT_LIBERADO, HAB_LIBERADO, EXC_LIBERADO,
+// TRP_LIBERADO).
 const CONFIGURAVEIS=FORMULARIOS.filter(f=>f.configuravel);
 const idDoModulo=`CASE s.modulo_codigo ${CONFIGURAVEIS.map(f=>`WHEN '${f.modulo}' THEN '${f.id}'`).join(' ')} END`;
 const MODULOS=`(${CONFIGURAVEIS.map(f=>`'${f.modulo}'`).join(',')})`;

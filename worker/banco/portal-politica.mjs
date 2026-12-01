@@ -7,7 +7,7 @@ function valor(k,padrao){const path=q('$."'+k+'"');return `coalesce((SELECT json
 export function nivelMenuSql(id){const m=MENUS_PORTAL.find(m=>m.id===id);if(!m)throw new Error('MENU_DESCONHECIDO');return `(CASE WHEN ${mestreDaConta} THEN 2 ELSE min(${valor(id,0)},${valor('secao:'+m.secao,2)},CASE WHEN EXISTS(SELECT 1 FROM ace_identidades WHERE id=$conta AND unidade_id IS NOT NULL) THEN 1 ELSE 2 END) END)`;}
 export const menusDaContaSql=()=>`json_object(${MENUS_PORTAL.map(m=>q(m.id)+','+nivelMenuSql(m.id)).join(',')})`;
 export function guardaPortal(def){
- const menu=def.modulo==='pes'?'pessoas':def.modulo==='trt'?'gerenciador-trancamento':def.modulo==='hab'?'gerenciador-habilitacoes':def.modulo==='exc'?'gerenciador-exclusao':def.modulo==='ec'?'disciplinas':['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR'].includes(def.codigo)?'formularios':null;
+ const menu=def.modulo==='pes'?'pessoas':def.modulo==='trt'?'gerenciador-trancamento':def.modulo==='hab'?'gerenciador-habilitacoes':def.modulo==='exc'?'gerenciador-exclusao':def.modulo==='trp'?'gerenciador-trancamento-parcial':def.modulo==='ec'?'disciplinas':['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR'].includes(def.codigo)?'formularios':null;
  // Administração do catálogo/contas/setores continua exclusiva do mestre.
  const sql=menu?`${nivelMenuSql(menu)}>=${def.natureza==='LEITURA'?1:2}`:mestreDaConta;
  return ['menu_portal','ACESSO_NAO_LIBERADO',()=>sql];
