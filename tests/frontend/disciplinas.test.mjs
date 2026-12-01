@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {renderDisciplinas,dadosDaFicha,novaDisciplina,rascunhoDaFicha} from '../../src/modules/disciplinas.js';
+import {renderDisciplinas,dadosDaFicha,novaDisciplina,rascunhoDaFicha,textoRequisitos} from '../../src/modules/disciplinas.js';
 import {filtroIngresso,csvPessoas,paginaImpressao,descricaoFiltros,nomeArquivo} from '../../src/ui/pessoas-exportacao.js';
 import {resolveRoute} from '../../src/modules/routes.js';
 import {RECURSOS_PORTAL} from '../../shared/portal-acessos.mjs';
@@ -39,6 +39,19 @@ test('Disciplinas: ficha mostra histórico escapado, total de créditos e respei
  const hs=renderDisciplinas({...lista(),ficha:sub,draft:rascunhoDaFicha(sub)});
  assert.match(hs,/substituída por PSA0002/);assert.ok(!hs.includes('Salvar ficha'));
  const inc=renderDisciplinas({...s,incerto:true});assert.match(inc,/Confirmar a mesma gravação/);assert.match(inc,/<fieldset class="pes-fields" disabled>/);
+});
+test('Disciplinas: ficha mostra os dados da planilha, a oferta por habilitação e os requisitos',()=>{
+ const f=ficha({completo:{departamento_tipo:'DEPARTAMENTO',ce_estagio:30,cp_praticas:null,ext_extensao:15,atpa:null,modalidade:'PRATICA',na_estrutura_atual:1,selecionada_para_grade:0,observacao_interna:'<i>só equipe</i>',ativacao_jupiter:'01/01/2020'},
+  ofertas:[{curriculo:'470120000271',habilitacao:'Psicólogo',tipo:'OBRIGATORIA',periodo_ideal:3,semestre:'PRIMEIRO',requisitos:[{codigo:'PSA0001',grupo:1,relacao:'OU',nome:'A'},{codigo:'PSA0002',grupo:1,relacao:'OU',nome:null},{codigo:'PSA0003',grupo:2,relacao:'E',nome:'C'}]},{curriculo:'470120100271',habilitacao:'Bacharelado',tipo:'ELETIVA',periodo_ideal:null,semestre:null,requisitos:[]}],
+  historico:[{operacao:'ALTERADA',campo:'modalidade',antes:'TEORICA',depois:'PRATICA',origem:'IMPORTACAO',registrado_em:'2026-12-01T12:00:00.000Z'}]});
+ const h=renderDisciplinas({...lista(),ficha:f,draft:rascunhoDaFicha(f)});
+ assert.match(h,/Dados da planilha/);assert.match(h,/Estágio<\/dt><dd>30 h/);assert.match(h,/Extensão<\/dt><dd>15 h/);assert.ok(!h.includes('Práticas</dt>'));
+ assert.match(h,/Modalidade<\/dt><dd>Prática/);assert.match(h,/Na estrutura atual do Júpiter<\/dt><dd>Sim/);assert.match(h,/Adicionada à grade horária<\/dt><dd>Não/);
+ assert.ok(!h.includes('<i>só equipe</i>'));assert.match(h,/Psicólogo/);assert.match(h,/3º período/);assert.match(h,/1º semestre/);assert.match(h,/Optativa eletiva/);assert.match(h,/Sem requisitos/);
+ assert.match(h,/\(PSA0001 \(A\) ou PSA0002\) e PSA0003 \(C\)/);
+ assert.match(h,/<strong>Modalidade<\/strong><span>Teórica → Prática/);
+ assert.equal(textoRequisitos([{codigo:'X1',grupo:1}]),'X1');
+ assert.match(renderDisciplinas({...lista(),ficha:ficha(),draft:rascunhoDaFicha(ficha())}),/Nenhuma oferta por habilitação registrada/);
 });
 test('Disciplinas: dados da ficha normalizam código, créditos e códigos anteriores',()=>{
  const d=novaDisciplina(()=>'00000000-0000-4000-8000-000000000002');

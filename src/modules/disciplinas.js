@@ -11,7 +11,8 @@ const POR_PAGINA=50;
 const data=v=>v?new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'';
 const opt=(v,t,sel)=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(t)}</option>`;
 const btn=(t,a,extra='')=>`<button type="button" class="btn btn-secondary" data-disc="${a}" ${extra}>${esc(t)}</button>`;
-const ROTULOS_CAMPO={codigo:'Código',nome:'Nome',universo:'Universo',departamento:'Departamento',creditos_aula:'Créditos-aula',creditos_trabalho:'Créditos-trabalho',situacao:'Situação',link_jupiter:'Link do Júpiter',codigos_anteriores:'Códigos anteriores'};
+const ROTULOS_CAMPO={codigo:'Código',nome:'Nome',universo:'Universo',departamento:'Departamento',creditos_aula:'Créditos-aula',creditos_trabalho:'Créditos-trabalho',situacao:'Situação',link_jupiter:'Link do Júpiter',codigos_anteriores:'Códigos anteriores',
+ departamento_tipo:'Tipo de departamento',ce_estagio:'Estágio (h)',cp_praticas:'Práticas (h)',ext_extensao:'Extensão (h)',atpa:'ATPA (h)',semestre_oferecimento:'Semestre de oferecimento',na_estrutura_atual:'Na estrutura atual do Júpiter',selecionada_para_grade:'Adicionada à grade horária',curso_atendido:'Curso atendido',modalidade:'Modalidade',observacao_grade:'Observação para a grade',observacao_interna:'Observação interna',ativacao_jupiter:'Ativação no Júpiter',desativacao_jupiter:'Desativação no Júpiter',oferta:'Oferta por habilitação',requisitos:'Requisitos'};
 const MENSAGENS={
  CODIGO_INVALIDO:'Confira o código: use de 3 a 12 letras ou números, sem espaços.',
  CREDITOS_INVALIDOS:'Os créditos devem ser números inteiros de 0 a 99.',
@@ -62,8 +63,31 @@ function renderLista(s){
 function renderHistorico(f){
  const h=f.historico??[];
  if(!h.length)return '<p>Nenhuma alteração registrada.</p>';
- const valor=(campo,v)=>v===null||v===undefined||v===''?'vazio':campo==='universo'?UNIVERSOS[v]??v:campo==='situacao'?SITUACOES[v]??v:v;
+ const valor=(campo,v)=>v===null||v===undefined||v===''?'vazio':campo==='universo'?UNIVERSOS[v]??v:campo==='situacao'?SITUACOES[v]??v:['na_estrutura_atual','selecionada_para_grade'].includes(campo)?(Number(v)?'Sim':'Não'):campo==='modalidade'?MODALIDADES[v]??v:campo==='semestre_oferecimento'?SEMESTRES[v]??v:campo==='departamento_tipo'?TIPOS_DEPARTAMENTO[v]??v:v;
  return `<ol class="formularios-history">${h.map(x=>`<li><strong>${x.operacao==='CRIADA'?'Disciplina cadastrada':esc(ROTULOS_CAMPO[x.campo]??x.campo)}</strong>${x.operacao==='ALTERADA'?`<span>${esc(valor(x.campo,x.antes))} → ${esc(valor(x.campo,x.depois))}</span>`:''}<small>${esc(data(x.registrado_em))} · ${x.origem==='IMPORTACAO'?'Carga da planilha':esc(x.responsavel??'Responsável não registrado')}</small></li>`).join('')}</ol>`;
+}
+// Dados que vêm só da planilha (migration 0055): só leitura na ficha. A
+// planilha continua sendo a fonte; a carga seguinte os atualiza.
+const TIPOS_DEPARTAMENTO={DEPARTAMENTO:'Departamento do IP',INTERDEPARTAMENTAL:'Interdepartamental',OUTRA_UNIDADE:'Outra unidade'};
+const SEMESTRES={PRIMEIRO:'1º semestre',SEGUNDO:'2º semestre',AMBOS:'1º e 2º semestres'};
+const TIPOS_OFERTA={OBRIGATORIA:'Obrigatória',ELETIVA:'Optativa eletiva',LIVRE:'Optativa livre'};
+const MODALIDADES={TEORICA:'Teórica',PRATICA:'Prática'};
+const horas=v=>v===null||v===undefined?null:`${v} h`;
+// Requisitos de uma oferta: grupos "ou" entre parênteses, ligados por "e".
+export function textoRequisitos(lista){
+ const grupos=new Map();for(const r of lista??[]){const g=grupos.get(r.grupo)??[];g.push(r);grupos.set(r.grupo,g);}
+ const nome=r=>r.nome?`${r.codigo} (${r.nome})`:r.codigo;
+ return [...grupos.values()].map(g=>g.length>1?'('+g.map(nome).join(' ou ')+')':nome(g[0])).join(' e ');
+}
+function renderPlanilha(f){
+ const c=f.completo??{},o=f.ofertas??[];
+ const itens=[['Tipo de departamento',TIPOS_DEPARTAMENTO[c.departamento_tipo]],['Estágio',horas(c.ce_estagio)],['Práticas',horas(c.cp_praticas)],['Extensão',horas(c.ext_extensao)],['ATPA',horas(c.atpa)],
+  ['Modalidade',MODALIDADES[c.modalidade]],['Semestre de oferecimento',SEMESTRES[c.semestre_oferecimento]],['Curso atendido',c.curso_atendido],
+  ['Na estrutura atual do Júpiter',c.na_estrutura_atual?'Sim':'Não'],['Adicionada à grade horária',c.selecionada_para_grade?'Sim':'Não'],
+  ['Ativação no Júpiter',c.ativacao_jupiter],['Desativação no Júpiter',c.desativacao_jupiter],['Observação para a grade',c.observacao_grade],['Observação interna',c.observacao_interna]].filter(([,v])=>v!==null&&v!==undefined&&v!=='');
+ const lista=`<dl class="disc-dados">${itens.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+ const ofertas=o.length?`<div class="table-scroll"><table><caption>Oferta por habilitação</caption><thead><tr><th scope="col">Habilitação</th><th scope="col">Tipo</th><th scope="col">Período ideal</th><th scope="col">Requisitos</th></tr></thead><tbody>${o.map(x=>`<tr><td>${esc(x.habilitacao)}<small class="muted-block mono">${esc(x.curriculo)}</small></td><td>${esc(TIPOS_OFERTA[x.tipo]??x.tipo)}</td><td>${x.periodo_ideal?esc(x.periodo_ideal+'º período')+(x.semestre?`<small class="muted-block">${esc(SEMESTRES[x.semestre]??x.semestre)}</small>`:''):'—'}</td><td>${x.requisitos?.length?esc(textoRequisitos(x.requisitos)):'Sem requisitos'}</td></tr>`).join('')}</tbody></table></div>`:'<p>Nenhuma oferta por habilitação registrada.</p>';
+ return `<section class="panel"><h2>Dados da planilha</h2><p>Vêm da carga da planilha DISCIPLINAS e são atualizados por ela.</p>${lista}${ofertas}</section>`;
 }
 function renderFicha(s){
  const d=s.draft,f=s.ficha,nova=!d.versao,substituida=f?.situacao==='SUBSTITUIDA';
@@ -81,7 +105,7 @@ function renderFicha(s){
  ${campo('codigos_anteriores','Códigos anteriores',{max:300,hint:'Separe por vírgula. Pedidos antigos com esses códigos continuam localizando a disciplina.'})}</div>
  <p data-disc-calculo aria-live="polite">${total===null?'Informe os créditos-aula e os créditos-trabalho para calcular o total.':`Total: ${total} crédito(s) · ${ch} h (15 h por crédito-aula e 30 h por crédito-trabalho).`}</p>
  ${pode?`<div class="pes-actions"><button type="submit" class="btn btn-primary" ${locked?'disabled':''}>${s.busy?'Salvando…':nova?'Cadastrar disciplina':'Salvar ficha'}</button><span>Campos com * são obrigatórios.</span></div>`:''}</fieldset></form></section>
- ${nova?'':`<section class="panel"><h2>Histórico da disciplina</h2>${renderHistorico(f)}</section>`}`;
+ ${nova?'':renderPlanilha(f)}${nova?'':`<section class="panel"><h2>Histórico da disciplina</h2>${renderHistorico(f)}</section>`}`;
 }
 export function renderDisciplinas(s){
  if(s.carregando)return '<p role="status">Carregando o catálogo…</p>';

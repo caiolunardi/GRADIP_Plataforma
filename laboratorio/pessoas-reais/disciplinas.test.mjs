@@ -44,7 +44,7 @@ test('Disciplinas: plano com novas, divergências sem correção silenciosa e av
 });
 
 test('Disciplinas: repetir a planilha não muda nada; mudança vira ALTERADA com antes e depois; troca de código guarda o anterior',()=>{
- const base={id:id(1),versao:3,codigo:'PSA9001',versao_jupiter:2,nome:'Disciplina Fictícia 1',universo:'IP',departamento:'PSA',prefixo:'PSA',creditos_aula:4,creditos_trabalho:1,creditos_total:5,ch_total:90,situacao:'ATIVA',substituida_por_id:null,link_jupiter:'https://uspdigital.usp.br/jupiterweb/obterDisciplina?sgldis=PSA9001',origem_registro:'Estrutura curricular (Júpiter)'};
+ const base={id:id(1),versao:3,codigo:'PSA9001',versao_jupiter:2,nome:'Disciplina Fictícia 1',universo:'IP',departamento:'PSA',prefixo:'PSA',creditos_aula:4,creditos_trabalho:1,creditos_total:5,ch_total:90,situacao:'ATIVA',substituida_por_id:null,link_jupiter:'https://uspdigital.usp.br/jupiterweb/obterDisciplina?sgldis=PSA9001',origem_registro:'Estrutura curricular (Júpiter)',departamento_tipo:'DEPARTAMENTO'};
  const igual=planejarDisciplinas([CAB,linha(1,'PSA9001')].join('\n'),{retrato:{disciplinas:[base],anteriores:[]},lote:'l'});assert.equal(igual.resumo.iguais,1);assert.equal(igual.resumo.alteradas,0);
  const outra=planejarDisciplinas([CAB,linha(1,'PSA9101',{nome:'Nome Novo'})].join('\n'),{retrato:{disciplinas:[base,{...base,id:id(99),codigo:'PSA9999'}],anteriores:[]},lote:'l'});
  const x=outra.disciplinas[0];assert.equal(x.acao,'ALTERADA');assert.deepEqual(x.anteriores_novos,['PSA9001']);

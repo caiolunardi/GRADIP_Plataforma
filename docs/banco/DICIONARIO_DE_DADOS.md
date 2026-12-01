@@ -17,7 +17,8 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [07_doc.sql](ddl/proposta/07_doc.sql) | 0007_doc_documentos.sql | 6 | 0 | 0 |
 | [08_sol.sql](ddl/proposta/08_sol.sql) | 0008_sol_nucleo_solicitacoes.sql | 12 | 1 | 0 |
 | [09_ec_catalogo_disciplinas.sql](ddl/proposta/09_ec_catalogo_disciplinas.sql) | 0053_ec_catalogo_disciplinas.sql | 4 | 0 | 0 |
-| [10_ec.sql](ddl/proposta/10_ec.sql) | — | 8 | 1 | 0 |
+| [09_ec_disciplinas_completas.sql](ddl/proposta/09_ec_disciplinas_completas.sql) | 0055_ec_disciplinas_completas.sql | 3 | 0 | 0 |
+| [10_ec.sql](ddl/proposta/10_ec.sql) | — | 5 | 1 | 0 |
 | [11_rc.sql](ddl/proposta/11_rc.sql) | 0011_rc_regras_curriculares.sql | 6 | 0 | 0 |
 | [20_exc.sql](ddl/proposta/20_exc.sql) | 0020_exc_exclusao_disciplinas.sql | 3 | 0 | 0 |
 | [21_trp.sql](ddl/proposta/21_trp.sql) | 0021_trp_trancamento_parcial.sql | 2 | 0 | 0 |
@@ -67,7 +68,7 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | dip (DOMINIO) | rc (DOMINIO) | dip_analises_historico (conjunto_id) → rc_conjuntos |
 | doc (TRANSVERSAL) | pes (NUCLEO) | doc_documentos (conferido_por_pessoa_id) → pes_pessoas; doc_documentos (pessoa_id) → pes_pessoas; doc_pastas (pessoa_id) → pes_pessoas; doc_pastas_importadas (pessoa_id) → pes_pessoas |
 | doc (TRANSVERSAL) | sis (TRANSVERSAL) | doc_finalidades_pasta (modulo_codigo) → sis_modulos |
-| ec (DOMINIO) | ins (NUCLEO) | ec_ajustes_disciplina (departamento_id) → ins_unidades; ec_curriculos (habilitacao_id) → ins_habilitacoes; ec_curriculos (curso_id) → ins_cursos; ec_disciplinas (unidade_atendida_id) → ins_unidades; ec_disciplinas (departamento_id) → ins_unidades; ec_disciplinas (unidade_id) → ins_unidades |
+| ec (DOMINIO) | ins (NUCLEO) | ec_ajustes_disciplina (departamento_id) → ins_unidades; ec_curriculos (habilitacao_id) → ins_habilitacoes; ec_curriculos (curso_id) → ins_cursos; ec_disciplinas (departamento_id) → ins_unidades; ec_disciplinas (unidade_id) → ins_unidades; ec_disciplinas (unidade_atendida_id) → ins_unidades |
 | ec (DOMINIO) | pes (NUCLEO) | ec_ajustes_disciplina (alterado_por_pessoa_id) → pes_pessoas; ec_ajustes_oferta (alterado_por_pessoa_id) → pes_pessoas; ec_disciplinas (atualizada_por_pessoa_id) → pes_pessoas; ec_disciplinas (criada_por_pessoa_id) → pes_pessoas; ec_historico (pessoa_id) → pes_pessoas; ec_importacoes (realizada_por_pessoa_id) → pes_pessoas |
 | exc (DOMINIO) | ec (DOMINIO) | exc_itens (disciplina_id) → ec_disciplinas |
 | exc (DOMINIO) | ins (NUCLEO) | exc_pedido_habilitacoes (habilitacao_id) → ins_habilitacoes |
@@ -271,7 +272,7 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 | Atualização | Operação INS.UNIDADE.SALVAR, auditada. Mudança de sigla é alteração da mesma linha (o id não muda). |
 | Exclusão | Nunca; encerramento por encerrada_em. |
 | Migration | 0002_ins_estrutura_institucional.sql (proposta) |
-| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (escopo_unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ace_portal_acessos (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (unidade_atendida_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), gh_grupos (departamento_id), ins_contatos_setor (unidade_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
+| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (escopo_unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ace_portal_acessos (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), ec_disciplinas (unidade_atendida_id), gh_grupos (departamento_id), ins_contatos_setor (unidade_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -2711,24 +2712,24 @@ Regras citadas: EC-R20. Decisões pendentes e lacunas citadas: —.
 | `atualizada_em` | TEXT | não |  |  | N0 | Última alteração (UTC). |
 | `atualizada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem alterou por último pela ficha; NULL na importação. |
 | `versao` | INTEGER | não | 1 |  | N0 | Quem vai gravar confere se ainda é a que leu; a importação também sobe a versão. |
+| `departamento_tipo` | TEXT | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | Coluna departamento do legado: PSA/PSC/PSE/PST (DEPARTAMENTO), Interdepartamental ou Outra unidade. |
+| `ce_estagio` | INTEGER | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | Carga de estágio (horas presumidas, L-14). |
+| `cp_praticas` | INTEGER | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | Carga de práticas (horas presumidas, L-14). |
+| `ext_extensao` | INTEGER | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | Carga de extensão (horas presumidas, L-14). |
+| `atpa` | INTEGER | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | ATPA (horas presumidas, L-14). |
+| `semestre_oferecimento` | TEXT | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | Só na disciplina do IP para outros cursos, que não tem oferta: semestre do ano informado no cadastro ("disciplina de semestre"). Na disciplina da estrutura, o semestre sai da oferta efetiva pelo período ideal, ou do ajuste da ficha (EC-R07, EC-R14). |
+| `na_estrutura_atual` | INTEGER | não | 0 |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | 1 = veio na última importação do Júpiter. |
+| `selecionada_para_grade` | INTEGER | não | 0 |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | "Adicionada à grade horária" (antes "Selecionada para a grade"). Só entra com semestre de oferecimento em vigor; excluir tira a marca (EC-R17). |
+| `unidade_atendida_id` | TEXT | sim |  | FK → ins_unidades.id | N0 acrescida em 0055_ec_disciplinas_completas.sql | Só IP_PARA_OUTRAS: unidade para a qual é ministrada. |
+| `curso_atendido` | TEXT | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | Só IP_PARA_OUTRAS: curso da outra unidade (texto; cursos de outras unidades não são cadastrados). |
+| `modalidade` | TEXT | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | Teórica ou Prática (coluna Modalidade da grade); NULL = não informada. |
+| `observacao_grade` | TEXT | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | Vai para a grade das secretarias junto do nome. |
+| `observacao_interna` | TEXT | sim |  |  | N1 acrescida em 0055_ec_disciplinas_completas.sql | Só para a equipe; nunca vai a secretarias nem alunos (EC-R08). |
+| `ativacao_jupiter` | TEXT | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | Ativação no Júpiter, no formato de origem (L-18). |
+| `desativacao_jupiter` | TEXT | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | Desativação no Júpiter, no formato de origem (L-18). |
 | `uso_grade` | INTEGER (gerada) | sim |  |  | N0 acrescida em 10_ec.sql | Calculado pelo universo: só EXTERNA fica fora da grade horária (EC-R04). |
 | `unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N0 acrescida em 10_ec.sql | Unidade da USP que oferece a disciplina (unidade_sigla do legado); NULL = não informada. |
-| `departamento_tipo` | TEXT | sim |  |  | N0 acrescida em 10_ec.sql | Coluna departamento do legado: PSA/PSC/PSE/PST (DEPARTAMENTO), Interdepartamental ou Outra unidade. |
 | `departamento_id` | TEXT | sim |  | FK → ins_unidades.id | N0 acrescida em 10_ec.sql | Departamento, quando departamento_tipo = DEPARTAMENTO. |
-| `ce_estagio` | INTEGER | sim |  |  | N0 acrescida em 10_ec.sql | Carga de estágio (horas presumidas, L-14). |
-| `cp_praticas` | INTEGER | sim |  |  | N0 acrescida em 10_ec.sql | Carga de práticas (horas presumidas, L-14). |
-| `ext_extensao` | INTEGER | sim |  |  | N0 acrescida em 10_ec.sql | Carga de extensão (horas presumidas, L-14). |
-| `atpa` | INTEGER | sim |  |  | N0 acrescida em 10_ec.sql | ATPA (horas presumidas, L-14). |
-| `semestre_oferecimento` | TEXT | sim |  |  | N0 acrescida em 10_ec.sql | Só na disciplina do IP para outros cursos, que não tem oferta: semestre do ano informado no cadastro ("disciplina de semestre"). Na disciplina da estrutura, o semestre sai da oferta efetiva pelo período ideal, ou do ajuste da ficha (EC-R07, EC-R14). |
-| `na_estrutura_atual` | INTEGER | não | 0 |  | N0 acrescida em 10_ec.sql | 1 = veio na última importação do Júpiter. |
-| `selecionada_para_grade` | INTEGER | não | 0 |  | N0 acrescida em 10_ec.sql | "Adicionada à grade horária" (antes "Selecionada para a grade"). Só entra com semestre de oferecimento em vigor; excluir tira a marca (EC-R17). |
-| `unidade_atendida_id` | TEXT | sim |  | FK → ins_unidades.id | N0 acrescida em 10_ec.sql | Só IP_PARA_OUTRAS: unidade para a qual é ministrada. |
-| `curso_atendido` | TEXT | sim |  |  | N0 acrescida em 10_ec.sql | Só IP_PARA_OUTRAS: curso da outra unidade (texto; cursos de outras unidades não são cadastrados). |
-| `modalidade` | TEXT | sim |  |  | N0 acrescida em 10_ec.sql | Teórica ou Prática (coluna Modalidade da grade); NULL = não informada. |
-| `observacao_grade` | TEXT | sim |  |  | N0 acrescida em 10_ec.sql | Vai para a grade das secretarias junto do nome. |
-| `observacao_interna` | TEXT | sim |  |  | N1 acrescida em 10_ec.sql | Só para a equipe; nunca vai a secretarias nem alunos (EC-R08). |
-| `ativacao_jupiter` | TEXT | sim |  |  | N0 acrescida em 10_ec.sql | Ativação no Júpiter, no formato de origem (L-18). |
-| `desativacao_jupiter` | TEXT | sim |  |  | N0 acrescida em 10_ec.sql | Desativação no Júpiter, no formato de origem (L-18). |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -2751,7 +2752,6 @@ Regras citadas: EC-R20. Decisões pendentes e lacunas citadas: —.
 - `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
 - `versao`: `typeof(versao) = 'integer' AND versao >= 1`
 - `departamento_tipo`: `departamento_tipo IS NULL OR departamento_tipo IN ('DEPARTAMENTO', 'INTERDEPARTAMENTAL', 'OUTRA_UNIDADE')`
-- `departamento_id`: `departamento_id IS NULL OR departamento_tipo = 'DEPARTAMENTO'`
 - `ce_estagio`: `ce_estagio IS NULL OR (typeof(ce_estagio) = 'integer' AND ce_estagio >= 0)`
 - `cp_praticas`: `cp_praticas IS NULL OR (typeof(cp_praticas) = 'integer' AND cp_praticas >= 0)`
 - `ext_extensao`: `ext_extensao IS NULL OR (typeof(ext_extensao) = 'integer' AND ext_extensao >= 0)`
@@ -2766,13 +2766,14 @@ Regras citadas: EC-R20. Decisões pendentes e lacunas citadas: —.
 - `observacao_interna`: `observacao_interna IS NULL OR length(observacao_interna) <= 2000`
 - `ativacao_jupiter`: `ativacao_jupiter IS NULL OR length(ativacao_jupiter) <= 20`
 - `desativacao_jupiter`: `desativacao_jupiter IS NULL OR length(desativacao_jupiter) <= 20`
+- `departamento_id`: `departamento_id IS NULL OR departamento_tipo = 'DEPARTAMENTO'`
 - tabela: `CHECK ((situacao = 'SUBSTITUIDA') = (substituida_por_id IS NOT NULL))`
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
 |---|---|---|---|
-| (unidade_atendida_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (departamento_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (unidade_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (unidade_atendida_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (atualizada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (criada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (importacao_id) | ec_cargas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
@@ -2880,9 +2881,9 @@ Regras citadas: EC-R03, EXC-R04. Decisões pendentes e lacunas citadas: —.
 | `ec_historico_importacao` | não | importacao_id | importacao_id IS NOT NULL | Chave estrangeira. |
 | `ec_historico_pessoa` | não | pessoa_id | pessoa_id IS NOT NULL | Chave estrangeira. |
 
-## 10_ec.sql
+## 09_ec_disciplinas_completas.sql
 
-Futura migration: `—`. Linhas de referência semeadas: ace_operacoes (6), ace_perfil_operacoes (6).
+Futura migration: `0055_ec_disciplinas_completas.sql`. Linhas de referência semeadas: ins_cursos (1), ins_habilitacoes (3).
 
 ### ec_curriculos
 
@@ -2897,7 +2898,7 @@ Futura migration: `—`. Linhas de referência semeadas: ace_operacoes (6), ace_
 | Consumidores | ec_ofertas, ec_requisitos, ec_ajustes_oferta (cadeia de sucessão, EC-R14), rc_conjuntos, contagem de créditos (por rc). |
 | Atualização | Só pela importação (EC.IMPORTACAO.APLICAR). |
 | Exclusão | Nunca. |
-| Migration |  (proposta) |
+| Migration | 0055_ec_disciplinas_completas.sql (proposta) |
 | Referenciada por | ec_ajustes_oferta (curriculo_codigo), ec_alteracoes_importacao (curriculo_codigo), ec_curriculos (substituido_por_codigo), ec_importacao_curriculos (curriculo_codigo), ec_ofertas (curriculo_codigo), ec_requisitos (curriculo_codigo), rc_conjuntos (curriculo_codigo) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
@@ -3002,7 +3003,7 @@ Regras citadas: EC-R12, EC-R14. Decisões pendentes e lacunas citadas: —.
 | Consumidores | Serviço da oferta efetiva de ec (tipo e semestre ideal principais, EC-R06; semestre de oferecimento, EC-R07; EC-R14), formulários. |
 | Atualização | Só pela importação; correção manual fica em ec_ajustes_oferta. |
 | Exclusão | Pela importação, quando o Júpiter tira a disciplina do currículo (registrada em ec_alteracoes_importacao). |
-| Migration |  (proposta) |
+| Migration | 0055_ec_disciplinas_completas.sql (proposta) |
 | Referenciada por | ec_requisitos (curriculo_codigo, disciplina_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
@@ -3029,6 +3030,62 @@ Regras citadas: EC-R12, EC-R14. Decisões pendentes e lacunas citadas: —.
 | `ec_ofertas_disciplina` | não | disciplina_id | — | Chave estrangeira; currículos em que a disciplina aparece. |
 
 Regras citadas: EC-R06, EC-R07, EC-R14. Decisões pendentes e lacunas citadas: —.
+
+### ec_requisitos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Requisitos de cada disciplina em cada currículo. Requisitos com o mesmo grupo são alternativos ("ou"); grupos diferentes valem todos ("e") (EC-R11). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba Requisitos da ESTRUTURA_CURRICULAR. |
+| Consumidores | Fichas de disciplina, formulários futuros. |
+| Atualização | Só pela importação. |
+| Exclusão | Pela importação. |
+| Migration | 0055_ec_disciplinas_completas.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
+| `curriculo_codigo` | TEXT | não |  | FK → ec_ofertas.curriculo_codigo, ec_curriculos.codigo | N0 | Currículo. |
+| `disciplina_id` | TEXT | não |  | FK → ec_ofertas.disciplina_id, ec_disciplinas.id | N0 | Disciplina que tem o requisito. |
+| `requisito_codigo` | TEXT | não |  |  | N0 | Código do requisito como veio do Júpiter. |
+| `requisito_disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina requisito, quando está na base ("Requisito na estrutura?" = Sim). |
+| `tipo_requisito` | TEXT | não |  |  | N0 | Como o Júpiter chama o vínculo (ex.: Requisito, Requisito fraco). |
+| `versao_requisito` | INTEGER | sim |  |  | N0 | Versão do requisito. |
+| `grupo` | INTEGER | sim |  |  | N0 | Grupo de alternativas; NULL = o arquivo não informou. |
+| `relacao` | TEXT | não |  |  | N0 | Único; "ou"; "e"; não informado (só CSV importado). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `requisito_codigo`: `length(requisito_codigo) BETWEEN 3 AND 12 AND requisito_codigo NOT GLOB '*[^A-Z0-9]*'`
+- `tipo_requisito`: `length(tipo_requisito) BETWEEN 3 AND 60`
+- `versao_requisito`: `versao_requisito IS NULL OR versao_requisito >= 0`
+- `grupo`: `grupo IS NULL OR (typeof(grupo) = 'integer' AND grupo >= 0)`
+- `relacao`: `relacao IN ('UNICO', 'OU', 'E', 'NAO_INFORMADO')`
+- tabela: `FOREIGN KEY (curriculo_codigo, disciplina_id) REFERENCES ec_ofertas (curriculo_codigo, disciplina_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (curriculo_codigo, disciplina_id) | ec_ofertas (curriculo_codigo, disciplina_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (requisito_disciplina_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (disciplina_id) | ec_disciplinas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (curriculo_codigo) | ec_curriculos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_requisitos_oferta` | não | curriculo_codigo, disciplina_id | — | Chave estrangeira; requisitos de uma oferta. |
+| `ec_requisitos_disciplina` | não | disciplina_id | — | Chave estrangeira. |
+| `ec_requisitos_requisito` | não | requisito_disciplina_id | requisito_disciplina_id IS NOT NULL | Chave estrangeira; de quem esta disciplina é requisito. |
+
+Regras citadas: EC-R11. Decisões pendentes e lacunas citadas: —.
+
+## 10_ec.sql
+
+Futura migration: `—`. Linhas de referência semeadas: ace_operacoes (6), ace_perfil_operacoes (6).
 
 ### ec_ajustes_oferta
 
@@ -3139,58 +3196,6 @@ Regras citadas: EC-R14. Decisões pendentes e lacunas citadas: —.
 | `ec_ajustes_disciplina_autor` | não | alterado_por_pessoa_id | alterado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
 
 Regras citadas: EC-R03, EC-R07, EC-R09, EC-R14. Decisões pendentes e lacunas citadas: —.
-
-### ec_requisitos
-
-| Atributo | Valor |
-|---|---|
-| Domínio | Estrutura Curricular |
-| Módulo | ec |
-| Finalidade | Requisitos de cada disciplina em cada currículo. Requisitos com o mesmo grupo são alternativos ("ou"); grupos diferentes valem todos ("e") (EC-R11). |
-| Classe | N0 |
-| Retenção | Permanente. |
-| Origem | Aba Requisitos da ESTRUTURA_CURRICULAR. |
-| Consumidores | Fichas de disciplina, formulários futuros. |
-| Atualização | Só pela importação. |
-| Exclusão | Pela importação. |
-| Migration |  (proposta) |
-| Referenciada por | — |
-
-| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
-|---|---|---|---|---|---|---|
-| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
-| `curriculo_codigo` | TEXT | não |  | FK → ec_ofertas.curriculo_codigo, ec_curriculos.codigo | N0 | Currículo. |
-| `disciplina_id` | TEXT | não |  | FK → ec_ofertas.disciplina_id, ec_disciplinas.id | N0 | Disciplina que tem o requisito. |
-| `requisito_codigo` | TEXT | não |  |  | N0 | Código do requisito como veio do Júpiter. |
-| `requisito_disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina requisito, quando está na base ("Requisito na estrutura?" = Sim). |
-| `tipo_requisito` | TEXT | não |  |  | N0 | Como o Júpiter chama o vínculo (ex.: Requisito, Requisito fraco). |
-| `versao_requisito` | INTEGER | sim |  |  | N0 | Versão do requisito. |
-| `grupo` | INTEGER | sim |  |  | N0 | Grupo de alternativas; NULL = o arquivo não informou. |
-| `relacao` | TEXT | não |  |  | N0 | Único; "ou"; "e"; não informado (só CSV importado). |
-
-**Restrições (CHECK, UNIQUE e chaves compostas):**
-
-- `requisito_codigo`: `length(requisito_codigo) BETWEEN 3 AND 12 AND requisito_codigo NOT GLOB '*[^A-Z0-9]*'`
-- `tipo_requisito`: `length(tipo_requisito) BETWEEN 3 AND 60`
-- `versao_requisito`: `versao_requisito IS NULL OR versao_requisito >= 0`
-- `grupo`: `grupo IS NULL OR (typeof(grupo) = 'integer' AND grupo >= 0)`
-- `relacao`: `relacao IN ('UNICO', 'OU', 'E', 'NAO_INFORMADO')`
-- tabela: `FOREIGN KEY (curriculo_codigo, disciplina_id) REFERENCES ec_ofertas (curriculo_codigo, disciplina_id)`
-
-| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
-|---|---|---|---|
-| (curriculo_codigo, disciplina_id) | ec_ofertas (curriculo_codigo, disciplina_id) | N:1, obrigatória | NO ACTION / NO ACTION |
-| (requisito_disciplina_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
-| (disciplina_id) | ec_disciplinas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
-| (curriculo_codigo) | ec_curriculos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
-
-| Índice | Único | Colunas | Condição | Motivo |
-|---|---|---|---|---|
-| `ec_requisitos_oferta` | não | curriculo_codigo, disciplina_id | — | Chave estrangeira; requisitos de uma oferta. |
-| `ec_requisitos_disciplina` | não | disciplina_id | — | Chave estrangeira. |
-| `ec_requisitos_requisito` | não | requisito_disciplina_id | requisito_disciplina_id IS NOT NULL | Chave estrangeira; de quem esta disciplina é requisito. |
-
-Regras citadas: EC-R11. Decisões pendentes e lacunas citadas: —.
 
 ### ec_importacoes
 

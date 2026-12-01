@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## B3 — Disciplinas completas no catálogo — rodada 158 (01/12/2026)
+
+Migration 0055 (aditiva, pelo `-AtualizarPortais`): cargas de estágio, práticas, extensão e ATPA, modalidade, semestre, grade, observações e ativação no Júpiter em `ec_disciplinas`, mais currículos, oferta por habilitação e requisitos, com Psicologia (47012) e as três habilitações como referência. O operador `-Disciplinas` passa a ler o .xlsx inteiro (abas DISCIPLINAS, OFERTA_HABILITACAO e HISTORICO); o ensaio com a planilha real deu 217 disciplinas, 399 ofertas, 236 requisitos e 0 divergências. A ficha mostra os dados da planilha e a oferta com requisitos. Detalhes na [rodada 158](rodadas/2026-12-01-158-b3-disciplinas-completas.md). Sem publicação, carga remota ou merge nesta rodada.
+
 ## B3 — Catálogo de disciplinas e complemento de Pessoas — rodada 157 (01/12/2026)
 
 Catálogo mínimo de disciplinas no portal dos servidores (Planejamento acadêmico → Catálogo de disciplinas): lista com busca e filtros, ficha com histórico, cadastro manual e troca de código que preserva o antigo. Migrations 0053 (catálogo) e 0054 (exportação de Pessoas), aditivas, pelo `-AtualizarPortais`. A planilha DISCIPLINAS entra pelo operador (`-Disciplinas <csv> -Plano`); o ensaio local com a planilha real deu 217 novas e 0 divergências. Pessoas ganhou filtro por ano/semestre de ingresso e exportação CSV/PDF. Os formulários consultam o catálogo pela `EC.CATALOGO.CONSULTAR` (B4/B5). Detalhes na [rodada 157](rodadas/2026-12-01-157-b3-catalogo-disciplinas.md). Sem publicação, migração remota ou merge nesta rodada.

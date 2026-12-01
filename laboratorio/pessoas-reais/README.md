@@ -147,18 +147,21 @@ Mesmo molde do TT. Antes, o `-AtualizarPortais` precisa ter aplicado a migration
 - Colunas lidas pelo título (Carimbo, Endereço de e-mail, Declaro..., Nº USP, Nome, E-mail USP, Ano de ingresso, ...trancamento..., ...programa..., Situação, Registro ID, E-mail Enviado, Data de Conclusão). Na aba de respostas, J (observações) e K (situação) são lidas pela posição quando o título está vazio.
 - Programas: "Bacharelado" e "Licenciatura" na mesma célula viram duas linhas. Sem nenhum dos dois, o pedido entra sem programa e aparece no plano.
 
-## Catálogo de disciplinas (rodada 157, B3)
+## Catálogo de disciplinas (rodadas 157 e 158, B3)
 
-Antes, o `-AtualizarPortais` precisa ter aplicado a migration 0053 (o modo recusa com `MIGRATION_0053_AUSENTE_RODE_ATUALIZAR_PORTAIS`).
+Antes, o `-AtualizarPortais` precisa ter aplicado as migrations 0053 e 0055 (o modo recusa com `MIGRATION_0053_AUSENTE_RODE_ATUALIZAR_PORTAIS` ou `MIGRATION_0055_AUSENTE_RODE_ATUALIZAR_PORTAIS`).
 
-- Exporte a aba DISCIPLINAS em CSV (Arquivo > Fazer download > CSV, com a aba aberta).
-- `ImportarPessoas.ps1 -Disciplinas <arquivo.csv> -Plano`: compara com a base e grava `disciplinas-plano-<hash>-privado.json` na pasta privada, com novas, alteradas (campo a campo), iguais, divergências e avisos. Não escreve nada.
-- Sem `-Plano`: backup do D1, carga em grupos de 40 disciplinas inteiras e conferência (`BASE_MUDOU_DURANTE_A_CARGA_REFACA_O_PLANO` se alguém editou no meio). Sem e-mail e sem publicar.
-- Colunas lidas pelo título: obrigatórias `disciplina_id`, `codigo`, `nome`, `universo`, `situacao`, `creditos_aula`, `creditos_trabalho`; as demais (departamento, prefixo, versão do Júpiter, total de créditos, carga horária, códigos anteriores, link) quando existirem.
-- Linha com problema (código inválido ou repetido, universo ou situação desconhecidos, créditos que não fecham) fica de fora e aparece no plano. As outras entram.
+- Baixe a planilha inteira em Excel (Arquivo > Fazer download > Microsoft Excel (.xlsx)). O operador lê as abas DISCIPLINAS, OFERTA_HABILITACAO e HISTORICO. Um CSV só da aba DISCIPLINAS continua aceito, mas aí a oferta e os requisitos não são mexidos.
+- `ImportarPessoas.ps1 -Disciplinas <arquivo.xlsx> -Plano`: compara com a base e grava `disciplinas-plano-<hash>-privado.json` na pasta privada, com novas, alteradas (campo a campo, inclusive oferta e requisitos), iguais, currículos novos, divergências e avisos. Não escreve nada.
+- Sem `-Plano`: backup do D1, carga em grupos de 40 disciplinas inteiras, requisitos por último e conferência (`BASE_MUDOU_DURANTE_A_CARGA_REFACA_O_PLANO` se alguém editou no meio, `OFERTA_NAO_CONFERE_REFACA_O_PLANO` se a oferta não ficou como no arquivo). Sem e-mail e sem publicar.
+- Aba DISCIPLINAS, colunas lidas pelo título: obrigatórias `disciplina_id`, `codigo`, `nome`, `universo`, `situacao`, `creditos_aula`, `creditos_trabalho`; as demais quando existirem: departamento, prefixo, versão do Júpiter, total de créditos, carga horária, códigos anteriores, link, cargas de estágio, práticas, extensão e ATPA, semestre de oferecimento, na estrutura atual, na grade, curso atendido, modalidade, observações (grade e interna) e ativação/desativação no Júpiter. Coluna ausente não apaga o valor da base.
+- Aba OFERTA_HABILITACAO: currículo, habilitação, tipo (obrigatória, optativa eletiva ou livre), período ideal e requisitos (`A`, `A e B`, `(A ou B) e C`). Substitui a oferta e os requisitos de cada disciplina nos currículos presentes no arquivo; outros currículos ficam como estão (EC-R23). O currículo novo é criado ligado à habilitação já cadastrada (a 0055 traz Psicologia 47012 com 0000, 0100 e 0200).
+- Aba HISTORICO: só conferida. Alterações registradas na planilha aparecem como aviso; o histórico do portal começa na carga.
+- Linha com problema (código inválido ou repetido, universo ou situação desconhecidos, créditos que não fecham, sim/não, modalidade ou semestre desconhecidos, requisito ilegível) fica de fora e aparece no plano. Disciplina com alguma linha de oferta recusada mantém a oferta que já tinha.
 - Códigos anteriores só são acrescentados, nunca apagados. Trocar o código na planilha guarda o antigo entre os anteriores, e pedidos antigos continuam achando a disciplina.
-- Repetir o mesmo CSV não muda nada: as linhas aparecem como iguais.
+- Repetir o mesmo arquivo não muda nada: as linhas aparecem como iguais.
+- Ensaio local com a planilha real (01/12/2026, fora do Git): 217 disciplinas, 3 currículos, 399 ofertas, 236 requisitos, 0 divergências.
 
 ## Migrations aditivas no `-AtualizarPortais`
 
-Migrations posteriores à 0050 que só acrescentam dados de referência (lista `MIGRATIONS_ADITIVAS` em `atualizar-formularios.mjs`; hoje, a `0051_trt_indeferimento.sql`, a `0052_hab_abertura_habilitacoes.sql`, a `0053_ec_catalogo_disciplinas.sql` e a `0054_pes_exportacao.sql`) são aplicadas pelo próprio `-AtualizarPortais`, antes da publicação: backup novo do D1, pasta isolada só com as pendentes, `d1 migrations apply`, conferência dos checksums e de que cadastros, acessos e calendário não mudaram (o serviço novo `HAB` da 0052 é a única linha nova aceita em `ins_servicos`). A 0052 cria tabelas novas (habilitações) e não altera as existentes. Repetir o comando não reaplica. Qualquer outra diferença entre o banco remoto e o repositório interrompe sem publicar.
+Migrations posteriores à 0050 que só acrescentam dados de referência (lista `MIGRATIONS_ADITIVAS` em `atualizar-formularios.mjs`; hoje, a `0051_trt_indeferimento.sql`, a `0052_hab_abertura_habilitacoes.sql`, a `0053_ec_catalogo_disciplinas.sql`, a `0054_pes_exportacao.sql` e a `0055_ec_disciplinas_completas.sql`) são aplicadas pelo próprio `-AtualizarPortais`, antes da publicação: backup novo do D1, pasta isolada só com as pendentes, `d1 migrations apply`, conferência dos checksums e de que cadastros, acessos e calendário não mudaram (o serviço novo `HAB` da 0052 é a única linha nova aceita em `ins_servicos`). A 0052 cria tabelas novas (habilitações) e não altera as existentes. Repetir o comando não reaplica. Qualquer outra diferença entre o banco remoto e o repositório interrompe sem publicar.

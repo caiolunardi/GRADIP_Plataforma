@@ -53,13 +53,25 @@ export function consultaLista(real){
   'editar',${real?nivelMenuSql('disciplinas')+'>=2':'1'},'ultima_carga',json(${ULTIMA_CARGA}),
   'contagens',json_object('total',(SELECT count(*) FROM ec_disciplinas),'situacao',${contagem('situacao',Object.keys(SITUACOES))},'universo',${contagem('universo',Object.keys(UNIVERSOS))})) AS dados WHERE ${MARCA}`;
 }
+// Campos da planilha completa (migration 0055) e a oferta por habilitação,
+// com os requisitos, para a ficha (EC-R06, EC-R07, EC-R11).
+const COMPLETO=`json_object('departamento_tipo',d.departamento_tipo,'ce_estagio',d.ce_estagio,'cp_praticas',d.cp_praticas,'ext_extensao',d.ext_extensao,'atpa',d.atpa,
+  'semestre_oferecimento',d.semestre_oferecimento,'na_estrutura_atual',d.na_estrutura_atual,'selecionada_para_grade',d.selecionada_para_grade,'curso_atendido',d.curso_atendido,
+  'modalidade',d.modalidade,'observacao_grade',d.observacao_grade,'observacao_interna',d.observacao_interna,'ativacao_jupiter',d.ativacao_jupiter,'desativacao_jupiter',d.desativacao_jupiter)`;
+const OFERTAS=`(SELECT json_group_array(json_object('curriculo',curriculo_codigo,'habilitacao',habilitacao,'tipo',tipo,'periodo_ideal',periodo_ideal,'semestre',semestre_oferecimento,'requisitos',json(requisitos))) FROM
+  (SELECT o.curriculo_codigo,coalesce(h.nome_curto,o.curriculo_codigo) AS habilitacao,o.tipo,o.periodo_ideal,o.semestre_oferecimento,
+    (SELECT json_group_array(json_object('codigo',requisito_codigo,'grupo',grupo,'relacao',relacao,'nome',nome)) FROM
+     (SELECT r.requisito_codigo,r.grupo,r.relacao,rd.nome FROM ec_requisitos AS r LEFT JOIN ec_disciplinas AS rd ON rd.id=r.requisito_disciplina_id
+      WHERE r.curriculo_codigo=o.curriculo_codigo AND r.disciplina_id=o.disciplina_id ORDER BY r.grupo,r.requisito_codigo)) AS requisitos
+   FROM ec_ofertas AS o JOIN ec_curriculos AS c ON c.codigo=o.curriculo_codigo LEFT JOIN ins_habilitacoes AS h ON h.id=c.habilitacao_id
+   WHERE o.disciplina_id=d.id ORDER BY coalesce(h.ordem_principal,99),o.curriculo_codigo))`;
 export function consultaFicha(real){
  return `SELECT json_object('id',d.id,'codigo',d.codigo,'versao_jupiter',d.versao_jupiter,'nome',d.nome,'universo',d.universo,'departamento',d.departamento,'prefixo',d.prefixo,
   'creditos_aula',d.creditos_aula,'creditos_trabalho',d.creditos_trabalho,'creditos_total',d.creditos_total,'ch_total',d.ch_total,'situacao',d.situacao,
   'substituida_por',(SELECT codigo FROM ec_disciplinas WHERE id=d.substituida_por_id),'link_jupiter',d.link_jupiter,'origem_registro',d.origem_registro,
   'criada_em',d.criada_em,'atualizada_em',d.atualizada_em,'atualizada_por',(SELECT nome FROM pes_pessoas WHERE id=d.atualizada_por_pessoa_id),'versao',d.versao,
   'carga',json((SELECT json_object('importada_em',importada_em) FROM ec_cargas WHERE id=d.importacao_id)),'codigos_anteriores',${ANTERIORES('d.id')},
-  'editar',${real?nivelMenuSql('disciplinas')+'>=2':'1'},
+  'editar',${real?nivelMenuSql('disciplinas')+'>=2':'1'},'completo',${COMPLETO},'ofertas',json(${OFERTAS}),
   'historico',json((SELECT json_group_array(json_object('operacao',operacao,'campo',campo,'antes',valor_anterior,'depois',valor_novo,'origem',origem,'responsavel',responsavel,'registrado_em',registrado_em)) FROM
    (SELECT h.*,p.nome AS responsavel FROM ec_historico AS h LEFT JOIN pes_pessoas AS p ON p.id=h.pessoa_id WHERE h.disciplina_id=d.id ORDER BY h.id DESC LIMIT 100)))) AS dados
   FROM ec_disciplinas AS d WHERE d.id=$entidade AND ${MARCA}`;
