@@ -608,3 +608,13 @@ Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativ
 - [ ] Testar Vite build e navegador Chrome/Brave (desktop/celular, temas, teclado e troca de seções).
 - [ ] Publicar manualmente somente Worker servidores após revisão.
 
+
+## B1 — Trancamento Total: virada (março de 2027)
+
+Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingressantes de março de 2027. Até lá, o TT fica no ensaio do mestre e o adaptador de e-mail roda só à mão.
+
+- [x] Liberação (chave `TRT_LIBERADO`), relatórios, aviso, indeferimento com motivo (0051), histórico da v1.0 carregado (20 pedidos) e primeiro e-mail real pelo adaptador de produção.
+- [ ] Merge do PR #55 (responsável).
+- [ ] Chave do operador para publicar com `TRT_LIBERADO=1` e conferência final (smoke) aceitando o modo liberado.
+- [ ] Na virada: fechar ou abrir o TT na tela de Formulários; publicar com a chave; no Apps Script, `AMBIENTE=producao`, apagar `DESTINOS_PERMITIDOS` e criar o gatilho de 1 minuto em `cicloDoAdaptador`.
+- [ ] Recarregar o histórico da v1.0 com os pedidos recebidos até a virada (`-HistoricoTrt`; os já importados não se repetem).
