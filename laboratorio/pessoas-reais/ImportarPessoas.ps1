@@ -1,7 +1,7 @@
 [CmdletBinding()]
-param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais, [switch]$AtualizarFormularios, [string]$HistoricoTrt)
+param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais, [switch]$AtualizarFormularios, [string]$HistoricoTrt, [string]$HistoricoHab, [switch]$AbaHistorica, [switch]$ConcluirSemSituacao)
 $ErrorActionPreference = 'Stop'
-$modoAtualizacaoGradip = $AtualizarPortal -or $AtualizarPortais -or $AtualizarFormularios -or [bool]$HistoricoTrt
+$modoAtualizacaoGradip = $AtualizarPortal -or $AtualizarPortais -or $AtualizarFormularios -or [bool]$HistoricoTrt -or [bool]$HistoricoHab
 $raizCodigo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $operacaoGradip = Join-Path $env:LOCALAPPDATA 'GRADIP\Pessoas-reais'
 $dadosGradip = Join-Path $operacaoGradip 'dados-20261129'
@@ -49,6 +49,12 @@ $argumentosGradip = @('--no-warnings',(Join-Path $PSScriptRoot 'operacao.mjs'),'
 if ($HistoricoTrt) {
   if (-not (Test-Path -LiteralPath $HistoricoTrt -PathType Leaf)) { throw 'CSV do historico nao localizado.' }
   $argumentosGradip += @('--historico-trt',(Resolve-Path -LiteralPath $HistoricoTrt).Path)
+}
+elseif ($HistoricoHab) {
+  if (-not (Test-Path -LiteralPath $HistoricoHab -PathType Leaf)) { throw 'CSV do historico nao localizado.' }
+  $argumentosGradip += @('--historico-hab',(Resolve-Path -LiteralPath $HistoricoHab).Path)
+  if ($AbaHistorica) { $argumentosGradip += '--aba-2021-2022' }
+  if ($ConcluirSemSituacao) { $argumentosGradip += '--concluir-sem-situacao' }
 }
 elseif ($AtualizarFormularios) { $argumentosGradip += '--atualizar-formularios' }
 elseif ($AtualizarPortais) { $argumentosGradip += '--atualizar-portais' }

@@ -21,7 +21,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [20_exc.sql](ddl/proposta/20_exc.sql) | 0020_exc_exclusao_disciplinas.sql | 3 | 0 | 0 |
 | [21_trp.sql](ddl/proposta/21_trp.sql) | 0021_trp_trancamento_parcial.sql | 2 | 0 | 0 |
 | [22_trt.sql](ddl/proposta/22_trt.sql) | 0047_trt_trancamento_total.sql | 1 | 0 | 0 |
-| [23_hab.sql](ddl/proposta/23_hab.sql) | 0023_hab_abertura_habilitacoes.sql | 3 | 0 | 0 |
+| [23_hab.sql](ddl/proposta/23_hab.sql) | 0052_hab_abertura_habilitacoes.sql | 3 | 0 | 0 |
 | [24_col.sql](ddl/proposta/24_col.sql) | 0024_col_pedido_colacao.sql | 4 | 0 | 0 |
 | [25_dip.sql](ddl/proposta/25_dip.sql) | 0025_dip_processos_diploma.sql | 10 | 0 | 0 |
 | [30_gh.sql](ddl/proposta/30_gh.sql) | 0030_gh_grade_horaria.sql | 6 | 0 | 0 |
@@ -37,7 +37,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [50_ins_formularios.sql](ddl/proposta/50_ins_formularios.sql) | 0050_ins_formularios.sql | 0 | 0 | 0 |
 | [51_trt_indeferimento.sql](ddl/proposta/51_trt_indeferimento.sql) | 0051_trt_indeferimento.sql | 0 | 0 | 0 |
 
-Total: 112 tabelas, 213 índices criados explicitamente, 2 visões e 8 gatilhos.
+Total: 112 tabelas, 214 índices criados explicitamente, 2 visões e 8 gatilhos.
 
 ## Dependências entre módulos
 
@@ -76,7 +76,7 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | gh (DOMINIO) | ec (DOMINIO) | gh_linhas (disciplina_id) → ec_disciplinas |
 | gh (DOMINIO) | ins (NUCLEO) | gh_envios (periodo_letivo_id) → ins_periodos_letivos; gh_grades (periodo_letivo_id) → ins_periodos_letivos; gh_grupos (departamento_id) → ins_unidades |
 | gh (DOMINIO) | pes (NUCLEO) | gh_envios (aplicado_por_pessoa_id) → pes_pessoas; gh_escopos_edicao (definido_por_pessoa_id) → pes_pessoas; gh_linha_docentes (pessoa_id) → pes_pessoas; gh_linhas (atualizada_por_pessoa_id) → pes_pessoas |
-| hab (DOMINIO) | ins (NUCLEO) | hab_habilitacoes_ofertadas (habilitacao_id) → ins_habilitacoes |
+| hab (DOMINIO) | ins (NUCLEO) | hab_programas (habilitacao_id) → ins_habilitacoes |
 | hab (DOMINIO) | sol (TRANSVERSAL) | hab_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
 | ins (NUCLEO) | sis (TRANSVERSAL) | ins_servicos (modulo_codigo) → sis_modulos |
 | int (TRANSVERSAL) | pes (NUCLEO) | int_divergencias (resolvida_por_pessoa_id) → pes_pessoas; int_mensagem_destinatarios (pessoa_id) → pes_pessoas |
@@ -364,7 +364,7 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 | Atualização | Operação INS.HABILITACAO.SALVAR, auditada. |
 | Exclusão | Nunca. |
 | Migration | 0002_ins_estrutura_institucional.sql (proposta) |
-| Referenciada por | col_versao_habilitacoes (habilitacao_id), dip_analises_historico (habilitacao_id), dip_habilitacoes (habilitacao_id), ec_curriculos (habilitacao_id), exc_pedido_habilitacoes (habilitacao_id), hab_habilitacoes_ofertadas (habilitacao_id), rc_conjuntos (habilitacao_id) |
+| Referenciada por | col_versao_habilitacoes (habilitacao_id), dip_analises_historico (habilitacao_id), dip_habilitacoes (habilitacao_id), ec_curriculos (habilitacao_id), exc_pedido_habilitacoes (habilitacao_id), hab_programas (habilitacao_id), rc_conjuntos (habilitacao_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -3829,38 +3829,46 @@ Regras citadas: TRT-R01, TRT-R04, TRT-R05, TRT-R08, TRT-R09. Decisões pendentes
 
 ## 23_hab.sql
 
-Futura migration: `0023_hab_abertura_habilitacoes.sql`. Linhas de referência semeadas: ace_operacoes (10), ace_perfil_operacoes (13), ace_perfis (2), sol_estados (2), sol_tipos (1).
+Futura migration: `0052_hab_abertura_habilitacoes.sql`. Linhas de referência semeadas: ace_operacoes (10), ace_perfil_operacoes (11), ace_perfis (2), hab_programas (2), ins_servicos (1), sol_estados (3), sol_tipos (1).
 
-### hab_habilitacoes_ofertadas
+### hab_programas
 
 | Atributo | Valor |
 |---|---|
 | Domínio | Habilitações |
 | Módulo | hab |
-| Finalidade | Habilitações que o aluno pode pedir e a ordem em que aparecem (Bacharelado antes de Licenciatura, HAB-R04). Hoje as opções estão escritas no formulário. |
+| Finalidade | Programas que o aluno pode pedir e a ordem em que aparecem (Bacharelado antes de Licenciatura, HAB-R04). habilitacao_id liga ao cadastro institucional quando ele existir. |
 | Classe | N0 |
 | Retenção | Permanente. |
-| Origem | Formulário 2.0 (opções da pergunta "Deseja solicitar a abertura de qual programa?"). |
-| Consumidores | Formulário, hab_pedido_habilitacoes, relatórios. |
-| Atualização | HAB.OFERTA.SALVAR. |
-| Exclusão | Nunca; opção retirada fica com ativa = 0. |
-| Migration | 0023_hab_abertura_habilitacoes.sql (proposta) |
-| Referenciada por | hab_pedido_habilitacoes (habilitacao_id) |
+| Origem | Formulário 2.0 (opções da pergunta "Deseja solicitar a abertura de qual programa?"); códigos 100 e 200 do Júpiter nos links das grades. |
+| Consumidores | Formulário, hab_pedido_programas, gerenciador, relatórios. |
+| Atualização | Migration de dados de referência. |
+| Exclusão | Nunca; programa retirado fica com ativo = 0. |
+| Migration | 0052_hab_abertura_habilitacoes.sql (proposta) |
+| Referenciada por | hab_pedido_programas (programa_codigo) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
-| `habilitacao_id` | TEXT | não |  | PK; FK → ins_habilitacoes.id; única | N0 | Habilitação oferecida. |
+| `codigo` | TEXT | não |  | PK; única | N0 | Código estável (BACHARELADO, LICENCIATURA). |
+| `nome` | TEXT | não |  |  | N0 | Nome exibido e usado no e-mail (texto do legado). |
 | `ordem` | INTEGER | não |  | única | N0 | Ordem de exibição e de gravação. |
-| `ativa` | INTEGER | não | 1 |  | N0 | 0 = não aparece mais no formulário. |
+| `habilitacao_id` | TEXT | sim |  | FK → ins_habilitacoes.id | N0 | Habilitação do cadastro institucional, quando cadastrada. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não aparece mais no formulário. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
+- `codigo`: `length(codigo) BETWEEN 3 AND 30 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(nome) BETWEEN 3 AND 200`
 - `ordem`: `typeof(ordem) = 'integer' AND ordem >= 1`
-- `ativa`: `ativa IN (0, 1)`
+- `ativo`: `ativo IN (0, 1)`
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
 |---|---|---|---|
-| (habilitacao_id) | ins_habilitacoes (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+| (habilitacao_id) | ins_habilitacoes (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `hab_programas_habilitacao` | não | habilitacao_id | — | Chave estrangeira. |
 
 Regras citadas: HAB-R04. Decisões pendentes e lacunas citadas: —.
 
@@ -3873,70 +3881,74 @@ Regras citadas: HAB-R04. Decisões pendentes e lacunas citadas: —.
 | Finalidade | Dados próprios do pedido de abertura de habilitação (subtipo de sol_solicitacoes). |
 | Classe | N2 |
 | Retenção | A mesma do pedido (DP-11). |
-| Origem | Aba "Respostas ao formulário 2" de ABERTURA_HABILITACOES: F ("E-mail USP", destino do aviso), G ("Ano de ingresso"), H ("Realizou trancamento total de matrícula em algum semestre?"). L (Registro ID) vira o id do pedido; M (Versão) a versão; K (Situação) o estado; O (Data de Conclusão) encerrado_em; N (E-mail Enviado) sol_notificacoes. Aba "2021 - 2022" entra só para leitura (HAB-R08, títulos reais não vistos: L-03). |
-| Consumidores | Gerenciador de Abertura de Habilitações, relatórios. |
-| Atualização | Só na criação (HAB.PEDIDO.ENVIAR). |
+| Origem | Aba "Respostas ao formulário 2" de ABERTURA_HABILITACOES: G ("Ano de ingresso"), H ("Realizou trancamento total de matrícula em algum semestre?"). Nome, Nº USP e F ("E-mail USP") vão para sol_solicitacoes; J para sol_textos_restritos; K (Situação) para o estado; Data de Conclusão para encerrado_em. Aba "2021 - 2022" entra só para leitura (HAB-R08). |
+| Consumidores | Gerenciador de Abertura de Habilitações, relatórios, Meus pedidos. |
+| Atualização | Só na criação (HAB.PEDIDO.ENVIAR ou importação do histórico). |
 | Exclusão | Não. |
-| Migration | 0023_hab_abertura_habilitacoes.sql (proposta) |
-| Referenciada por | hab_pedido_habilitacoes (solicitacao_id) |
+| Migration | 0052_hab_abertura_habilitacoes.sql (proposta) |
+| Referenciada por | hab_pedido_programas (solicitacao_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
-| `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id; única | N1 | Pedido (Registro ID do legado). |
+| `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id; única | N1 | Pedido (Registro ID do legado, quando houver). |
 | `tipo_codigo` | TEXT | não | 'HAB' | FK → sol_solicitacoes.tipo_codigo | N0 | Fixo (chave composta). |
-| `email_aviso` | TEXT | sim |  |  | N2 | Coluna F ("E-mail USP"), destino do aviso no legado; o formulário 2.0 grava nela o e-mail do login. Preenchido só em pedido migrado: no pedido novo, o aviso vai ao e-mail do pedido (sol_solicitacoes.email_envio). |
-| `ingresso_ano_informado` | INTEGER | sim |  |  | N2 | Ano de ingresso declarado. |
-| `realizou_trancamento_total` | INTEGER | sim |  |  | N2 | Resposta Sim/Não. |
-| `origem_aba` | TEXT | não | 'ATUAL' |  | N1 | HISTORICO_2021_2022 = pedido migrado da aba histórica, só leitura. |
+| `ingresso_ano_informado` | INTEGER | sim |  |  | N2 | Ano de ingresso declarado (o formulário aceita de 2000 ao ano atual). |
+| `realizou_trancamento_total` | INTEGER | sim |  |  | N2 | Resposta Sim/Não; NULL só em linha migrada sem o valor. |
+| `declarou_ciencia` | INTEGER | não | 0 |  | N1 | 1 = declarou ter lido as normas e prazos (sempre 1 no portal; o legado não guardava em todas as linhas). |
+| `ciente_pedido_pendente` | INTEGER | não | 0 |  | N1 | 1 = havia pedido pendente do mesmo programa e o aluno confirmou o novo envio (HAB-R03). |
+| `origem_planilha` | TEXT | sim |  |  | N1 | Aba de origem do pedido importado; NULL no pedido do portal. HISTORICO_2021_2022 é só leitura (HAB-R08). |
+| `ensaio` | INTEGER | não | 0 |  | N1 | Requerimento de apresentação, sem ato acadêmico. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
 - `tipo_codigo`: `tipo_codigo = 'HAB'`
-- `email_aviso`: `email_aviso IS NULL OR (length(email_aviso) BETWEEN 6 AND 254 AND email_aviso = lower(email_aviso))`
 - `ingresso_ano_informado`: `ingresso_ano_informado IS NULL OR (typeof(ingresso_ano_informado) = 'integer' AND ingresso_ano_informado BETWEEN 1900 AND 2200)`
 - `realizou_trancamento_total`: `realizou_trancamento_total IS NULL OR realizou_trancamento_total IN (0, 1)`
-- `origem_aba`: `origem_aba IN ('ATUAL', 'HISTORICO_2021_2022')`
+- `declarou_ciencia`: `declarou_ciencia IN (0, 1)`
+- `ciente_pedido_pendente`: `ciente_pedido_pendente IN (0, 1)`
+- `origem_planilha`: `origem_planilha IS NULL OR origem_planilha IN ('ATUAL', 'HISTORICO_2021_2022')`
+- `ensaio`: `ensaio IN (0, 1)`
 - tabela: `FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)`
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
 |---|---|---|---|
 | (solicitacao_id, tipo_codigo) | sol_solicitacoes (id, tipo_codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
 
-Regras citadas: HAB-R08. Decisões pendentes e lacunas citadas: DP-11, L-03.
+Regras citadas: HAB-R03, HAB-R08. Decisões pendentes e lacunas citadas: DP-11.
 
-### hab_pedido_habilitacoes
+### hab_pedido_programas
 
 | Atributo | Valor |
 |---|---|
 | Domínio | Habilitações |
 | Módulo | hab |
-| Finalidade | Habilitações pedidas (a coluna I do legado guarda as duas na mesma célula, separadas por ", "). |
+| Finalidade | Programas pedidos (a coluna I do legado guarda os dois na mesma célula, separados por ", "). |
 | Classe | N2 |
 | Retenção | A mesma do pedido. |
 | Origem | Coluna I de ABERTURA_HABILITACOES. |
-| Consumidores | Gerenciador, relatórios (contagem por habilitação), conferência de pedido repetido do mesmo programa (HAB-R03). |
+| Consumidores | Gerenciador, relatórios (contagem por programa, que pode passar do total de pedidos), conferência de pedido pendente do mesmo programa (HAB-R03). |
 | Atualização | Só na criação. |
 | Exclusão | Não. |
-| Migration | 0023_hab_abertura_habilitacoes.sql (proposta) |
+| Migration | 0052_hab_abertura_habilitacoes.sql (proposta) |
 | Referenciada por | — |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
 | `solicitacao_id` | TEXT | não |  | PK; FK → hab_pedidos.solicitacao_id | N1 | Pedido. |
-| `habilitacao_id` | TEXT | não |  | PK; FK → hab_habilitacoes_ofertadas.habilitacao_id | N0 | Habilitação pedida. |
+| `programa_codigo` | TEXT | não |  | PK; FK → hab_programas.codigo | N0 | Programa pedido. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- tabela: `PRIMARY KEY (solicitacao_id, habilitacao_id)`
+- tabela: `PRIMARY KEY (solicitacao_id, programa_codigo)`
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
 |---|---|---|---|
-| (habilitacao_id) | hab_habilitacoes_ofertadas (habilitacao_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (programa_codigo) | hab_programas (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
 | (solicitacao_id) | hab_pedidos (solicitacao_id) | N:1, obrigatória | NO ACTION / NO ACTION |
 
 | Índice | Único | Colunas | Condição | Motivo |
 |---|---|---|---|---|
-| `hab_pedido_habilitacoes_habilitacao` | não | habilitacao_id | — | Chave estrangeira; relatório por habilitação. |
+| `hab_pedido_programas_programa` | não | programa_codigo | — | Chave estrangeira; relatório por programa. |
 
 Regras citadas: HAB-R03. Decisões pendentes e lacunas citadas: —.
 
@@ -5530,7 +5542,7 @@ Futura migration: `0048_pes_gerenciador.sql`. Linhas de referência semeadas: ac
 
 ## 49_ace_portal_real.sql
 
-Futura migration: `0049_ace_portal_real.sql`. Linhas de referência semeadas: ace_operacoes (4), ace_perfil_operacoes (65), ace_perfis (9).
+Futura migration: `0049_ace_portal_real.sql`. Linhas de referência semeadas: ace_operacoes (4), ace_perfil_operacoes (64), ace_perfis (9).
 
 ### ace_portal_acessos
 

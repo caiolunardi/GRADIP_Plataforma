@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## B2 — Abertura de Habilitações no portal — rodada 156 (01/12/2026)
+
+Formulário do aluno e gerenciador da equipe da Abertura de Habilitações, no molde do TT: migration 0052 (aditiva, pelo `-AtualizarPortais`), pendência por programa, concluir e avisar separados (vale a data da última conclusão), indeferir com motivo, notas internas, relatórios por programa, Meus pedidos e centrais de notificação. Histórico pela planilha com `-HistoricoHab` (aba de respostas) e `-HistoricoHab -AbaHistorica` (2021–2022, só consulta). Na base real, ensaio do mestre até `HAB_LIBERADO=1`. Sem publicação, D1 remoto, e-mail ou merge nesta rodada. Ver [rodada 156](rodadas/2026-12-01-156-b2-abertura-habilitacoes.md).
+
 ## Consolidação da pilha no main — rodada 154 (30/11/2026)
 
 B0 escolhido pelo responsável. A branch `consolidacao/main-20261130` leva ao `main` toda a linha principal (#13 … #53: 81 commits, sem conflito) e corrige a prova 9 do `p3_gmail_0046`, que deixa de depender do histórico do git. Os 25 PRs fora da linha têm destino proposto em [PRS_FORA_DA_LINHA_PRINCIPAL.md](../docs/auditorias/PRS_FORA_DA_LINHA_PRINCIPAL.md). Nenhum PR foi fechado. Merge e fechamentos dependem do responsável. Em seguida, B1 (Trancamento Total completo) direto a partir do `main`. Ver [rodada 154](rodadas/2026-11-30-154-consolidacao-main.md).

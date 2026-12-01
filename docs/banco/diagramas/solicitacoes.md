@@ -20,17 +20,18 @@ erDiagram
     TEXT solicitacao_id PK, FK
     TEXT tipo_codigo FK
   }
-  hab_habilitacoes_ofertadas {
-    TEXT habilitacao_id PK, FK
-    INTEGER ordem UK
-  }
-  hab_pedido_habilitacoes {
+  hab_pedido_programas {
     TEXT solicitacao_id PK, FK
-    TEXT habilitacao_id PK, FK
+    TEXT programa_codigo PK, FK
   }
   hab_pedidos {
     TEXT solicitacao_id PK, FK
     TEXT tipo_codigo FK
+  }
+  hab_programas {
+    TEXT codigo PK
+    INTEGER ordem UK
+    TEXT habilitacao_id FK
   }
   sol_campos_texto {
     TEXT codigo PK
@@ -116,10 +117,10 @@ erDiagram
   ins_habilitacoes ||--o{ exc_pedido_habilitacoes : "habilitacao_id"
   exc_pedidos ||--o{ exc_pedido_habilitacoes : "solicitacao_id"
   sol_solicitacoes ||--o{ exc_pedidos : "solicitacao_id, tipo_codigo"
-  ins_habilitacoes ||--o| hab_habilitacoes_ofertadas : "habilitacao_id"
-  hab_habilitacoes_ofertadas ||--o{ hab_pedido_habilitacoes : "habilitacao_id"
-  hab_pedidos ||--o{ hab_pedido_habilitacoes : "solicitacao_id"
+  hab_programas ||--o{ hab_pedido_programas : "programa_codigo"
+  hab_pedidos ||--o{ hab_pedido_programas : "solicitacao_id"
   sol_solicitacoes ||--o{ hab_pedidos : "solicitacao_id, tipo_codigo"
+  ins_habilitacoes |o--o{ hab_programas : "habilitacao_id"
   pes_pessoas |o--o{ sol_decisoes_identificacao : "decidida_por_pessoa_id"
   pes_pessoas |o--o{ sol_decisoes_identificacao : "pessoa_id"
   sol_solicitacoes ||--o{ sol_decisoes_identificacao : "solicitacao_id"
