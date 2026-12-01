@@ -19,6 +19,6 @@ export function resolveRoute(hash, fixedAudience=null){
  const allowed=Boolean(byId[view]&&podeVisualizar(audience,view));
  const id=allowed?view:perfisDemo[audience].inicial;
  const estado=audience==='servidor'&&id==='gerenciador-trancamento'?new URLSearchParams(String(hash).split('?')[1]??'').get('estado'):null;
- const filtro=estado==='PENDENTE'||estado==='CONCLUIDO'?'?estado='+estado:'';
+ const filtro=['PENDENTE','CONCLUIDO','INDEFERIDO'].includes(estado)?'?estado='+estado:'';
  return {view:id,audience,canonical:rotaModulo(id)+filtro,...(allowed?{}:{invalid:true})};
 }

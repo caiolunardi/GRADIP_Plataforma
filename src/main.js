@@ -23,7 +23,10 @@ import './design/vinculos.css';
 import './design/google-login.css';
 import './design/aluno-secoes.css';
 import './design/formularios.css';
+import './design/notificacoes.css';
 import {criarControleConta} from './ui/account.js';
+import {criarControleNotificacoes} from './modules/notificacoes.js';
+import {totalPorModulo} from './ui/notificacoes.js';
 import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
 import { trtAtivo, criarControleTrt } from './modules/trancamento-total.js';
 import {criarControleMeusPedidos} from './modules/meus-pedidos.js';
@@ -85,7 +88,20 @@ function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return
  document.querySelectorAll('.nav-section').forEach(g=>{const n=g.querySelectorAll('.nav-item:not([data-acesso-oculto])').length;g.toggleAttribute('data-acesso-oculto',n===0);const count=g.querySelector('.nav-section-total');if(count){count.textContent=n;count.setAttribute('aria-label',n+' módulos');}});
 }
 window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;filtrarAcessos();queueMicrotask(()=>paintPage());});
-const contaController=criarControleConta({antesDeSair:()=>{if(trtController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
+// Central de notificações: popup do perfil e selos do menu lateral.
+let notificacoesController=null;
+function aplicarSelosNav(n=notificacoesController?.estado()){
+ const por=n?.ativo?totalPorModulo(n.tarefas??[]):{};
+ document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('?')[0].split('/').at(-1),q=por[v]??0;let selo=a.querySelector('.nav-selo');
+  if(!q){selo?.remove();a.querySelector('.nav-selo-texto')?.remove();return;}
+  if(!selo){selo=document.createElement('span');selo.className='nav-selo';selo.setAttribute('aria-hidden','true');const texto=document.createElement('span');texto.className='nav-selo-texto visually-hidden';a.append(selo,texto);}
+  selo.textContent=q>99?'99+':String(q);a.querySelector('.nav-selo-texto').textContent=` (${q} ${q===1?'pendência':'pendências'})`;});
+ document.querySelectorAll('.nav-section').forEach(g=>{const q=[...g.querySelectorAll('a.nav-item')].reduce((t,a)=>t+(por[a.getAttribute('href')?.split('?')[0].split('/').at(-1)]??0),0);
+  g.toggleAttribute('data-pendencias',q>0);let aviso=g.querySelector('.nav-section-pendencias');
+  if(!q){aviso?.remove();return;}if(!aviso){aviso=document.createElement('span');aviso.className='nav-section-pendencias visually-hidden';g.querySelector('.nav-section-label')?.after(aviso);}aviso.textContent=` (${q} ${q===1?'pendência':'pendências'})`;});
+}
+try{if(trtAtivo()&&fixedAudience!=='aluno')notificacoesController=criarControleNotificacoes({aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);if(state.view==='gerenciador-trancamento')queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
+const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(state.audience==='servidor'?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(trtController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
 window.addEventListener('gradip-sessao-iniciada',()=>{state.equipeAcesso=null;queueMicrotask(()=>paintPage());});
 function mountConta(){contaController.montar(document.querySelector('[data-account-host]'));}
 function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');pessoasController?.montar(el);filtrarAcessos();}
@@ -115,7 +131,10 @@ function initShell(){
  mountFormularios();
  mountPessoas();
  mountConta();
+ notificacoesController&&contaController.definirNotificacoes(notificacoesController.estado());
+ aposPintar();
 }
+function aposPintar(){aplicarSelosNav();if(state.view==='gerenciador-trancamento')notificacoesController?.marcarVisto();}
 function paintPage(){
  const m=byId[state.view]||byId.inicio;
  const content=document.querySelector(".content-body");
@@ -159,6 +178,8 @@ function paintPage(){
  mountFormularios();
  mountPessoas();
  mountConta();
+ aposPintar();
+ void notificacoesController?.atualizar();
 }
 function navigate(){
  const next=route();
@@ -271,7 +292,7 @@ document.addEventListener("click",event=>{
  const name=action.dataset.action;
  if(name==="skip-main"){document.getElementById("main-content")?.focus();return;}
  if(name==="retry-render"){paintPage();return;}
- if(name==='open-navigation'){openModal('navigation');filtrarAcessos();return;}
+ if(name==='open-navigation'){openModal('navigation');filtrarAcessos();aplicarSelosNav();return;}
  if(name==="open-help"){openModal("help");return;}
  if(name==="close-modal"){closeModal();return;}
  if(name==="person"){openModal("person",action.dataset.id);return;}

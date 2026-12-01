@@ -27,8 +27,27 @@ export function consultaMeusPedidos(modo){
    ${origem} WHERE ${meus} AND s.id=$pedido_proprio))) AS dados WHERE ${MARCA}`;
 }
 
+// Resumo da equipe: só contagens e instantes, nunca nome ou ficha. Alimenta a
+// central de notificações (popup do perfil, menu lateral e Painel).
+// - pendentes_sem_identificacao: pendentes que não podem ser concluídos ainda;
+// - concluidos_sem_aviso: concluídos no portal nos últimos 30 dias, fora do
+//   ensaio, sem o aviso de atendimento ao aluno;
+// - avisos_nao_entregues: pedidos cujo último e-mail ao aluno falhou ou ficou
+//   sem confirmação; o estado do mais antigo orienta o link da central.
+const AVISOS="('AVISO','AVISO_CONCLUSAO','AVISO_REJEICAO')";
+const ultimoAvisoFalhou=`n.finalidade IN ${AVISOS} AND (m.estado IN ('FALHOU','ENVIO_INCERTO') OR tk.estado='FALHA_DEFINITIVA')
+  AND n.criada_em=(SELECT max(y.criada_em) FROM sol_notificacoes AS y WHERE y.solicitacao_id=n.solicitacao_id AND y.finalidade IN ${AVISOS})`;
+const falhas=`FROM sol_notificacoes AS n JOIN sol_solicitacoes AS x ON x.id=n.solicitacao_id AND x.tipo_codigo='TRT' JOIN int_mensagens AS m ON m.id=n.mensagem_id LEFT JOIN int_tarefas AS tk ON tk.id=m.tarefa_id WHERE ${ultimoAvisoFalhou}`;
 export function consultaResumoAtendimento(ensaio){
  return `SELECT (SELECT json_object('ensaio',${ensaio?1:0},'atualizado_em',${INSTANTE},'total',count(*),
-  'pendentes',coalesce(sum(estado_codigo='PENDENTE'),0),'concluidos',coalesce(sum(estado_codigo='CONCLUIDO'),0),'indeferidos',coalesce(sum(estado_codigo='INDEFERIDO'),0)) AS dados
-  FROM sol_solicitacoes WHERE tipo_codigo='TRT') AS dados WHERE ${MARCA}`;
+  'pendentes',coalesce(sum(s.estado_codigo='PENDENTE'),0),'concluidos',coalesce(sum(s.estado_codigo='CONCLUIDO'),0),'indeferidos',coalesce(sum(s.estado_codigo='INDEFERIDO'),0),
+  'pendente_mais_antigo_em',min(CASE WHEN s.estado_codigo='PENDENTE' THEN s.recebido_em END),
+  'pendente_mais_recente_em',max(CASE WHEN s.estado_codigo='PENDENTE' THEN s.recebido_em END),
+  'pendentes_sem_identificacao',coalesce(sum(s.estado_codigo='PENDENTE' AND s.identificacao_estado<>'CONFIRMADA'),0),
+  'concluidos_sem_aviso',coalesce(sum(s.estado_codigo='CONCLUIDO' AND s.origem='PORTAL' AND coalesce(t.ensaio,0)=0
+   AND s.estado_alterado_em>=strftime('%Y-%m-%dT%H:%M:%fZ',${INSTANTE},'-30 days')
+   AND NOT EXISTS(SELECT 1 FROM sol_notificacoes AS n WHERE n.solicitacao_id=s.id AND n.finalidade='AVISO_CONCLUSAO')),0),
+  'avisos_nao_entregues',(SELECT count(DISTINCT n.solicitacao_id) ${falhas}),
+  'avisos_nao_entregues_estado',(SELECT x.estado_codigo ${falhas} ORDER BY n.criada_em LIMIT 1)) AS dados
+  FROM sol_solicitacoes AS s LEFT JOIN trt_pedidos AS t ON t.solicitacao_id=s.id WHERE s.tipo_codigo='TRT') AS dados WHERE ${MARCA}`;
 }
