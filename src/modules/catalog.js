@@ -41,7 +41,7 @@ export const secoesMenu=[
  {title:"Início",ids:["inicio","painel-solicitacoes"]},
  {title:"Formulários dos alunos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
  {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","painel-servidores"]},
- {title:"Planejamento acadêmico",ids:["estrutura","grade"]}
+ {title:"Planejamento acadêmico",ids:["disciplinas","estrutura","grade"]}
 ];
 export const modulos=[
  {id:"inicio",title:"Painel GRADIP",short:"Início",icon:"layout-dashboard",type:"home",subtitle:"Uma única plataforma, com navegação e identidade visual compartilhadas.",source:"Painel dos Servidores / Painel de Solicitações"},
@@ -95,6 +95,7 @@ export const modulos=[
  {id:"diplomas",title:"Gerenciador de Emissão de Diplomas",short:"Diplomas",icon:"award",type:"diplomas",subtitle:"Colações, formandos, histórico e emissão documental.",source:"sistemas/emissao-diplomas/src/DiplomasApp.html"},
  {id:"painel-servidores",title:"Painel dos Servidores",short:"Servidores",icon:"briefcase-business",type:"servers",subtitle:"Acesso aos gerenciadores e às configurações.",source:"sistemas/painel-servidores/src/Painel.html"},
  {id:'formularios',title:'Formulários e períodos',short:'Formulários e períodos',icon:'calendar-days',type:'forms-config',subtitle:'Regime de recebimento e calendário dos formulários do novo portal.',source:'sistemas/painel-servidores/src/ConfigFormulariosUI.html'},
+ {id:'disciplinas',title:'Catálogo de disciplinas',short:'Disciplinas',icon:'book-open',type:'disciplinas',subtitle:'Código, nome, créditos, situação e códigos anteriores das disciplinas usadas pelos formulários.',source:'Planilha DISCIPLINAS (carga pelo operador) e cadastro manual'},
  {id:"estrutura",title:"Estrutura Curricular",short:"Estrutura Curricular",icon:"network",type:"curriculum",subtitle:"Disciplinas, currículos, preparação e auditoria.",source:"sistemas/estrutura-curricular/src/Painel.html"},
  {id:"grade",title:"Grade Horária Visual",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta demonstrativa; edição e publicação ficam para a fase funcional.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
  {id:"grade-aluno",title:"Grade Horária",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta semanal e agenda responsiva com disciplinas fictícias.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
@@ -118,7 +119,7 @@ export const perfisDemo={
   {id:"painel-controle",title:"Painel e auditoria",icon:"layout-dashboard",ids:["painel-servidores","auditoria"]},
   {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["pessoas","gerenciador-trancamento"]},
   {id:"formacao",title:"Formação e conclusão",icon:"graduation-cap",ids:["gerenciador-habilitacoes","diplomas"]},
-  {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["estrutura","grade"]},
+  {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["disciplinas","estrutura","grade"]},
   {id:"grade-colaborativa",title:"Grade colaborativa · prévia",icon:"clipboard-list",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]},
   {id:'configuracoes',title:'Configurações',icon:'calendar-days',ids:['formularios']}]}
 };

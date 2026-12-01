@@ -26,7 +26,8 @@ const LIMITE_CORPO = 64 * 1024;
 const LIMITE_NAVEGACAO = 50;
 const STATUS = { SUCESSO: 200, REPETICAO: 200, NEGADO: 403, CONFLITO: 409, RECUSADO: 422, FALHA: 400 };
 const CLIENTE = /^[A-Z][A-Z0-9_]{2,59}$/;
-const CODIGO = /^[A-Z]{3}\.[A-Z0-9_]+\.[A-Z0-9_]+$/;
+// Prefixo do módulo com 2 ou 3 letras (EC, PES, TRT...).
+const CODIGO = /^[A-Z]{2,3}\.[A-Z0-9_]+\.[A-Z0-9_]+$/;
 
 let verificadorPadrao = null;
 

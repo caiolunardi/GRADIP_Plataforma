@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## B3 — Catálogo de disciplinas e complemento de Pessoas — rodada 157 (01/12/2026)
+
+Catálogo mínimo de disciplinas no portal dos servidores (Planejamento acadêmico → Catálogo de disciplinas): lista com busca e filtros, ficha com histórico, cadastro manual e troca de código que preserva o antigo. Migrations 0053 (catálogo) e 0054 (exportação de Pessoas), aditivas, pelo `-AtualizarPortais`. A planilha DISCIPLINAS entra pelo operador (`-Disciplinas <csv> -Plano`); o ensaio local com a planilha real deu 217 novas e 0 divergências. Pessoas ganhou filtro por ano/semestre de ingresso e exportação CSV/PDF. Os formulários consultam o catálogo pela `EC.CATALOGO.CONSULTAR` (B4/B5). Detalhes na [rodada 157](rodadas/2026-12-01-157-b3-catalogo-disciplinas.md). Sem publicação, migração remota ou merge nesta rodada.
+
 ## B2 — Abertura de Habilitações no portal — rodada 156 (01/12/2026)
 
 Formulário do aluno e gerenciador da equipe da Abertura de Habilitações, no molde do TT: migration 0052 (aditiva, pelo `-AtualizarPortais`), pendência por programa, concluir e avisar separados (vale a data da última conclusão), indeferir com motivo, notas internas, relatórios por programa, Meus pedidos e centrais de notificação. Histórico pela planilha com `-HistoricoHab` (aba de respostas) e `-HistoricoHab -AbaHistorica` (2021–2022, só consulta). Na base real, ensaio do mestre até `HAB_LIBERADO=1`. Sem publicação, D1 remoto, e-mail ou merge nesta rodada. Ver [rodada 156](rodadas/2026-12-01-156-b2-abertura-habilitacoes.md).

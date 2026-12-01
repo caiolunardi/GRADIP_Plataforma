@@ -1,7 +1,7 @@
 [CmdletBinding()]
-param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais, [switch]$AtualizarFormularios, [string]$HistoricoTrt, [string]$HistoricoHab, [switch]$AbaHistorica, [ValidateSet('','Pendente','Concluido')][string]$SemSituacao = '')
+param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais, [switch]$AtualizarFormularios, [string]$HistoricoTrt, [string]$HistoricoHab, [string]$Disciplinas, [switch]$AbaHistorica, [ValidateSet('','Pendente','Concluido')][string]$SemSituacao = '')
 $ErrorActionPreference = 'Stop'
-$modoAtualizacaoGradip = $AtualizarPortal -or $AtualizarPortais -or $AtualizarFormularios -or [bool]$HistoricoTrt -or [bool]$HistoricoHab
+$modoAtualizacaoGradip = $AtualizarPortal -or $AtualizarPortais -or $AtualizarFormularios -or [bool]$HistoricoTrt -or [bool]$HistoricoHab -or [bool]$Disciplinas
 $raizCodigo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $operacaoGradip = Join-Path $env:LOCALAPPDATA 'GRADIP\Pessoas-reais'
 $dadosGradip = Join-Path $operacaoGradip 'dados-20261129'
@@ -56,6 +56,10 @@ elseif ($HistoricoHab) {
   if ($AbaHistorica) { $argumentosGradip += '--aba-2021-2022' }
   if ($SemSituacao -eq 'Pendente') { $argumentosGradip += '--sem-situacao-pendente' }
   elseif ($SemSituacao -eq 'Concluido') { $argumentosGradip += '--sem-situacao-concluido' }
+}
+elseif ($Disciplinas) {
+  if (-not (Test-Path -LiteralPath $Disciplinas -PathType Leaf)) { throw 'CSV das disciplinas nao localizado.' }
+  $argumentosGradip += @('--disciplinas',(Resolve-Path -LiteralPath $Disciplinas).Path)
 }
 elseif ($AtualizarFormularios) { $argumentosGradip += '--atualizar-formularios' }
 elseif ($AtualizarPortais) { $argumentosGradip += '--atualizar-portais' }

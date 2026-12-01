@@ -15,6 +15,7 @@ import { trtAtivo, trtHost } from '../modules/trancamento-total.js';
 import { habHost } from '../modules/abertura-habilitacoes.js';
 import {meusPedidosHost} from '../modules/meus-pedidos.js';
 import {formulariosHost} from '../modules/formularios.js';
+import {disciplinasHost} from '../modules/disciplinas.js';
 import {pessoasAtivo,pessoasHost,podeAbrirEquipe} from '../modules/pessoas.js';
 import {secoesAluno,secaoDoAluno,itemAtivoAluno} from '../modules/aluno-secoes.js';
 import {contaHost} from '../ui/account.js';
@@ -219,6 +220,7 @@ export function renderPage(state){
   case "home":return renderHome();
   case "requests":return renderRequests(state);
   case 'own-requests':return trtAtivo()?meusPedidosHost():'<section class="panel"><h2>Acompanhe suas solicitações</h2><p>O acompanhamento dos próprios pedidos fica disponível ao entrar na versão conectada do portal.</p></section>';
+  case 'disciplinas':return trtAtivo()?disciplinasHost():'<section class="panel"><h2>Catálogo de disciplinas</h2><p>O catálogo fica disponível na versão conectada do portal dos servidores.</p></section>';
   case 'forms-config':return trtAtivo()?formulariosHost():'<section class="panel"><h2>Formulários e períodos</h2><p>A configuração fica disponível na versão conectada do portal dos servidores.</p></section>';
   case "service-preview":return renderServicePreview(m);
   case "form":return renderForm(m);
