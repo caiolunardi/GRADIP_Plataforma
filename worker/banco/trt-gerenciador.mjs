@@ -6,7 +6,7 @@ const campos = new Set(['estado','pagina','resumo','termo','recebido_de','recebi
 export function validarFilaTrt(d) {
   const extra = Object.keys(d).find(k => !campos.has(k));
   if (extra) return {motivo:'CAMPO_INVALIDO',campo:extra};
-  if ((d.estado !== undefined && !['PENDENTE','CONCLUIDO'].includes(d.estado)) ||
+  if ((d.estado !== undefined && !['PENDENTE','CONCLUIDO','INDEFERIDO'].includes(d.estado)) ||
       !Number.isInteger(d.pagina === undefined ? 0 : d.pagina) || (d.pagina ?? 0) < 0 || (d.pagina ?? 0) > 10000 ||
       (d.resumo !== undefined && typeof d.resumo !== 'boolean') ||
       (d.termo !== undefined && (typeof d.termo !== 'string' || d.termo.length > 100 || /[\u0000-\u001f\u007f]/.test(d.termo)))) return {motivo:'CAMPO_INVALIDO',campo:'filtro'};
@@ -46,10 +46,27 @@ export function consultaFilaTrt(real) {
 }
 
 const eventos = `x.solicitacao_id=s.id AND x.tipo_codigo='TRT' AND (x.tipo_evento_codigo='RECEBIDA' OR
- (x.tipo_evento_codigo='ESTADO_ALTERADO' AND x.estado_novo_codigo IN ('PENDENTE','CONCLUIDO')))`;
+ (x.tipo_evento_codigo='ESTADO_ALTERADO' AND x.estado_novo_codigo IN ('PENDENTE','CONCLUIDO','INDEFERIDO')))`;
 export const historicoEquipeTrt = `'eventos_total',(SELECT count(*) FROM sol_eventos AS x WHERE ${eventos}),
  'eventos',json((SELECT json_group_array(json(evento)) FROM (SELECT json_object('ocorrido_em',x.ocorrido_em,
-  'rotulo',CASE WHEN x.tipo_evento_codigo='RECEBIDA' THEN 'Pedido recebido' WHEN x.estado_novo_codigo='CONCLUIDO' THEN 'Atendimento concluído' ELSE 'Pedido reaberto' END,
+  'rotulo',CASE WHEN x.tipo_evento_codigo='RECEBIDA' THEN 'Pedido recebido' WHEN x.estado_novo_codigo='CONCLUIDO' THEN 'Atendimento concluído' WHEN x.estado_novo_codigo='INDEFERIDO' THEN 'Pedido indeferido' ELSE 'Pedido reaberto' END,
   'responsavel',a.nome) AS evento FROM
    (SELECT x.* FROM sol_eventos AS x WHERE ${eventos} ORDER BY x.id DESC LIMIT 100) AS x
    LEFT JOIN pes_pessoas AS a ON a.id=x.ator_pessoa_id ORDER BY x.id ASC)))`;
+
+// Relatórios do atendimento (B1), com a paridade do gerenciador v1.0 do
+// legado: total e contagens por ano de ingresso e por ano/mês do pedido, do
+// mais recente para o mais antigo, mais a situação. Datas em Brasília. Fora do
+// ensaio, os pedidos de ensaio do mestre não entram nas contagens.
+export function consultaRelatorioTrt(ensaio) {
+  const ingresso = "coalesce(t.ingresso_ano_informado,(SELECT a.ingresso_ano FROM pes_vinculos AS v JOIN pes_vinculos_aluno AS a ON a.vinculo_id=v.id WHERE v.pessoa_id=s.solicitante_pessoa_id AND v.tipo_codigo='ALUNO' ORDER BY v.encerrado_em IS NULL DESC LIMIT 1))";
+  const base = `SELECT s.estado_codigo AS estado, ${ingresso} AS ingresso, strftime('%Y', s.recebido_em, '-3 hours') AS ano, strftime('%Y-%m', s.recebido_em, '-3 hours') AS mes
+    FROM sol_solicitacoes AS s JOIN trt_pedidos AS t ON t.solicitacao_id=s.id WHERE s.tipo_codigo='TRT'${ensaio ? '' : ' AND t.ensaio=0'}`;
+  const grupo = (campo) => `json((SELECT json_group_array(json_object('chave',chave,'total',total)) FROM (SELECT coalesce(CAST(${campo} AS TEXT),'Não informado') AS chave,count(*) AS total FROM (${base}) GROUP BY ${campo} ORDER BY ${campo} IS NULL, ${campo} DESC)))`;
+  return `SELECT json_object('relatorio',json_object('ensaio',${ensaio ? 1 : 0},
+    'total',(SELECT count(*) FROM (${base})),
+    'pendentes',(SELECT count(*) FROM (${base}) WHERE estado='PENDENTE'),
+    'concluidos',(SELECT count(*) FROM (${base}) WHERE estado='CONCLUIDO'),
+    'indeferidos',(SELECT count(*) FROM (${base}) WHERE estado='INDEFERIDO'),
+    'por_ingresso',${grupo('ingresso')},'por_ano',${grupo('ano')},'por_mes',${grupo('mes')})) AS dados WHERE ${MARCA}`;
+}

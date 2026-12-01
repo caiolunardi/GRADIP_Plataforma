@@ -19,7 +19,7 @@ const data = value => value ? new Date(value).toLocaleString('pt-BR',{timeZone:'
 const btn = (label,action,extra='') => `<button type="button" class="btn btn-secondary" data-trt="${action}" ${extra}>${label}</button>`;
 const msg = {
   SESSAO_AUSENTE:'Entre com sua conta para continuar.', SESSAO_INVALIDA:'Sua sessão terminou. Entre novamente para continuar.', TOKEN_EXPIRADO:'A autenticação expirou. Entre novamente.',
-  CONTA_BLOQUEADA:'Esta conta está bloqueada. Procure o Serviço de Graduação.', CONTA_NAO_ADMITIDA:'Esta conta não está habilitada para o serviço.', DOMINIO_NAO_PERMITIDO:'Use uma conta institucional habilitada.',
+  CONTA_BLOQUEADA:'Esta conta está bloqueada. Procure o Serviço de Graduação.', CONTA_NAO_ADMITIDA:'Esta conta não está habilitada para o serviço.', ALUNO_NAO_CADASTRADO:'Você não está cadastrado na base de dados de alunos do IPUSP com este e-mail. Favor contatar o Serviço de Graduação diretamente pelo e-mail gradip@usp.br.', DOMINIO_NAO_PERMITIDO:'Use uma conta institucional habilitada.',
   CONTA_DE_SETOR:'O pedido deve ser feito pela conta pessoal do aluno.', PERFIL_SEM_OPERACAO:'Sua conta não tem permissão para esta ação.', VINCULO_NAO_CONFIRMADO:'O vínculo desta conta precisa ser confirmado pela equipe.',
   PORTAL_DIVERGENTE:'A sessão pertence ao outro portal. Saia daquela sessão e entre nesta área.',
   MODULO_NAO_HABILITADO:'O formulário ainda não foi habilitado neste ambiente.', OPERACAO_DESCONHECIDA:'O formulário ainda não foi disponibilizado neste ambiente.',
@@ -29,6 +29,8 @@ const msg = {
   NUMERO_USP_EM_USO:'Este número USP já está cadastrado.', EMAIL_DE_OUTRA_PESSOA:'Este e-mail pertence a outro cadastro.', PASTA_DE_OUTRA_PESSOA:'Esta pasta já está vinculada a outra pessoa.', EMAIL_INSTITUCIONAL_INVALIDO:'Informe um e-mail institucional @usp.br válido.', EMAIL_INVALIDO:'Confira o e-mail alternativo.', EMAIL_REPETIDO:'Os e-mails devem ser diferentes.', CARGO_SETOR_OBRIGATORIO:'Informe o cargo e o setor de cada vínculo de equipe.', INGRESSO_INVALIDO:'Confira o ano de ingresso.', SETOR_INEXISTENTE:'Selecione um setor cadastrado.', MESTRE_PROTEGIDO:'O acesso da administração mestre é protegido.', VINCULO_DE_EQUIPE_OBRIGATORIO:'Esta ação exige vínculo ativo de servidor ou docente.', ESCOPO_INVALIDO:'Confira o setor permitido para este perfil.', PASTA_ID_INVALIDO:'Informe apenas o ID válido da pasta no Drive.',
   ESTADO_NAO_PERMITE:'O pedido já está em outra situação. Atualize os dados.',
   PERIODO_INVALIDO:'Confira o período de recebimento. A data final deve ser igual ou posterior à inicial.',
+  AVISO_JA_ENVIADO:'Este aviso já foi enviado. Clique de novo no botão para confirmar um novo envio.', AVISO_RECENTE:'Um aviso deste pedido saiu há menos de 2 minutos. Aguarde antes de enviar outro.',
+  AVISO_EM_ENSAIO:'Pedidos de ensaio não enviam e-mail.', SEM_EMAIL:'O pedido não tem e-mail para o aviso.', PEDIDO_NAO_CONCLUIDO:'Registre a conclusão antes de enviar o aviso de atendimento.', TEXTO_LONGO_DEMAIS:'A mensagem passa de 2.000 caracteres.',
 };
 export function validarTrt(d,ano=new Date().getFullYear(),ensaio=false) {
   const e={};
@@ -151,10 +153,25 @@ export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
     if(a==='sair'){if(s.busy)return;try{await api.sair();s={...estadoInicial(),carregando:false};onDirty(false);globalThis.google?.accounts?.id?.disableAutoSelect();paint();}catch(e){s.erro='Não foi possível confirmar a saída. Tente sair novamente.';paint();}return;}
     if(a==='limpar'){s.termo='';s.recebido_de='';s.recebido_ate='';buscar(true);paint();return;}
     if(a==='voltar'){consultaFicha++;s.ficha=null;s.abrindo=null;atualizarFicha();host.querySelector(`[data-trt="abrir"][data-id="${s.ultimoPedido}"]`)?.focus();if(!host.contains(document.activeElement))host.querySelector('#trt-termo')?.focus();return;}
+    if(a==='relatorio'){if(s.gerandoRelatorio)return;const stamp=geracao;s.gerandoRelatorio=true;s.erro='';s.ok='';paint();
+      try{const r=await api.operacao('TRT.RELATORIO.GERAR',{});if(stamp!==geracao)return;s.relatorio=r.resultado?.relatorio??null;if(!s.relatorio)s.erro='O serviço não devolveu os relatórios.';}
+      catch(e){if(stamp===geracao){s.erro=e.message;if(acessoNegado(e))retirarDados(e);}}finally{if(stamp===geracao){s.gerandoRelatorio=false;paint();host.querySelector('[data-trt-error], #trt-relatorio-titulo')?.focus?.();}}return;}
     if(a==='anterior'||a==='proxima'){consultaFicha++;s.ficha=null;s.abrindo=null;atualizarFicha();s.pagina=Math.max(0,s.pagina+(a==='anterior'?-1:1));await carregar();return;}
     const stamp=geracao;
     const fichaAtual=++consultaFicha;
-    try{if(a==='abrir'){s.ultimoPedido=b.dataset.id;s.abrindo=b.dataset.id;s.erro='';s.ok='';atualizarFicha();const r=await api.operacao('TRT.PEDIDO.ABRIR',{id:b.dataset.id});if(stamp!==geracao||fichaAtual!==consultaFicha)return;s.ficha=r.resultado;}
+    try{if(a==='abrir'){if(s.ficha?.id!==b.dataset.id){s.reenvio=null;s.avisoTexto='';s.motivoIndeferimento='';s.confirmarIndeferir=false;}s.ultimoPedido=b.dataset.id;s.abrindo=b.dataset.id;s.erro='';s.ok='';atualizarFicha();const r=await api.operacao('TRT.PEDIDO.ABRIR',{id:b.dataset.id});if(stamp!==geracao||fichaAtual!==consultaFicha)return;s.ficha=r.resultado;}
+      if(a==='avisar'&&s.ficha&&!s.busy){const f=s.ficha,modelo=b.dataset.modelo==='LIVRE'?'LIVRE':'ATENDIDO',texto=(s.avisoTexto??'').trim();
+        if(modelo==='LIVRE'&&texto.length<10){s.erro='Escreva a mensagem ao aluno, com pelo menos 10 caracteres.';return;}
+        s.busy=true;s.erro='';s.ok='';paint();
+        try{await api.operacao('TRT.ALUNO.AVISAR',{id:f.id,versao:f.versao,modelo,...(modelo==='LIVRE'?{texto}:{}),...(s.reenvio===modelo?{reenviar:true}:{})});s.reenvio=null;if(modelo==='LIVRE')s.avisoTexto='';s.ok='Aviso colocado na fila de envio.';}
+        catch(e){if(e.codigo!=='AVISO_JA_ENVIADO')throw e;s.reenvio=modelo;s.erro=e.message;}
+        if(stamp!==geracao)return;const r=await api.operacao('TRT.PEDIDO.ABRIR',{id:f.id});if(stamp!==geracao||fichaAtual!==consultaFicha)return;s.ficha=r.resultado;}
+      if(a==='indeferir'&&s.ficha&&!s.busy){const f=s.ficha,motivo=(s.motivoIndeferimento??'').trim();
+        if(motivo.length<10){s.erro='Escreva o motivo do indeferimento, com pelo menos 10 caracteres.';s.confirmarIndeferir=false;return;}
+        if(!s.confirmarIndeferir){s.confirmarIndeferir=true;s.erro='';s.ok=f.ensaio?'Confira o motivo e clique de novo para indeferir.':'Confira o motivo e clique de novo: o aluno recebe este texto por e-mail.';return;}
+        cancelarBusca();s.busy=true;s.erro='';s.ok='';paint();
+        try{await api.operacao('TRT.PEDIDO.INDEFERIR',{id:f.id,versao:f.versao,motivo});}finally{s.confirmarIndeferir=false;}
+        if(stamp!==geracao)return;s.motivoIndeferimento='';s.ok=f.ensaio?'Pedido indeferido.':'Pedido indeferido. O aviso ao aluno está na fila de envio.';await carregar();if(stamp!==geracao||!s.context)return;const r=await api.operacao('TRT.PEDIDO.ABRIR',{id:f.id});if(stamp!==geracao||fichaAtual!==consultaFicha)return;s.ficha=r.resultado;}
       if(a==='mudar'&&s.ficha&&!s.busy){cancelarBusca();s.busy=true;s.erro='';s.ok='';paint();const f=s.ficha;await api.operacao('TRT.PEDIDO.'+(f.estado==='PENDENTE'?'CONCLUIR':'REABRIR'),{id:f.id,versao:f.versao});if(stamp!==geracao)return;s.ok=f.estado==='PENDENTE'?'Atendimento concluído.':'Pedido reaberto.';await carregar();if(stamp!==geracao||!s.context)return;const r=await api.operacao('TRT.PEDIDO.ABRIR',{id:f.id});if(stamp!==geracao||fichaAtual!==consultaFicha)return;s.ficha=r.resultado;}
     }catch(e){if(stamp===geracao&&fichaAtual===consultaFicha){s.erro=e.message;if(acessoNegado(e))retirarDados(e);}}finally{if(stamp===geracao&&fichaAtual===consultaFicha){s.busy=false;s.abrindo=null;paint();host.querySelector('[data-trt-error], [data-trt-detail]')?.focus();}}
   }
@@ -166,11 +183,11 @@ export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
       abort?.abort();geracao++;consultaFicha++;cancelarBusca();focoFila=null;host=element;modo=novoModo;
       if(mudouModo){s=estadoInicial();onDirty(false);}
       if(!host){s=estadoInicial();return;}
-      if(modo==='equipe'){s.filtro=['PENDENTE','CONCLUIDO'].includes(filtroInicial)?filtroInicial:'PENDENTE';s.pagina=0;s.ficha=null;}
+      if(modo==='equipe'){s.filtro=['PENDENTE','CONCLUIDO','INDEFERIDO'].includes(filtroInicial)?filtroInicial:'PENDENTE';s.pagina=0;s.ficha=null;}
       abort=new AbortController();const options={signal:abort.signal};
       host.addEventListener('click',event=>{void acao(event);},options);
       host.addEventListener('submit',event=>{if(event.target.id==='trt-busca'){event.preventDefault();if(!s.busy)buscar(true);return;}if(event.target.id==='trt-form'){event.preventDefault();void enviar();}},options);
-      host.addEventListener('input',event=>{const t=event.target;if(modo==='equipe'){if(t.name==='termo'&&!s.busy){s.termo=t.value;if(!event.isComposing)buscar();else cancelarBusca();}return;}if(!t.name)return;s.draft[t.name]=t.type==='checkbox'?t.checked:t.value;onDirty(true);
+      host.addEventListener('input',event=>{const t=event.target;if(modo==='equipe'){if(t.name==='aviso_texto'){s.avisoTexto=t.value;return;}if(t.name==='indeferir_motivo'){s.motivoIndeferimento=t.value;if(s.confirmarIndeferir){s.confirmarIndeferir=false;}return;}if(t.name==='termo'&&!s.busy){s.termo=t.value;if(!event.isComposing)buscar();else cancelarBusca();}return;}if(!t.name)return;s.draft[t.name]=t.type==='checkbox'?t.checked:t.value;onDirty(true);
         if(t.name==='justificativa')host.querySelector('[data-trt-counter]').textContent=t.value.length+' de 4.000 caracteres';},options);
       host.addEventListener('compositionend',event=>{if(modo==='equipe'&&event.target.name==='termo'&&!s.busy){s.termo=event.target.value;buscar();}},options);
       host.addEventListener('change',event=>{const t=event.target;if(modo==='equipe'){if(s.busy)return;if(t.matches('[data-trt-filter]')){s.filtro=t.value;globalThis.history?.replaceState(null,'','#/servidor/gerenciador-trancamento?estado='+s.filtro);buscar(true);}else if(['recebido_de','recebido_ate'].includes(t.name)){s[t.name]=t.value;buscar(true);}return;}

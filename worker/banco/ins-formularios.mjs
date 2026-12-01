@@ -19,8 +19,8 @@ export function validarConfiguracao(d){
  return null;
 }
 
-export function consultaConfiguracao(real){
- return `SELECT json_object('agora',${INSTANTE},'ano',$ano,'editar',${real?nivelMenuSql('formularios')+'>=2':'1'},'ensaio',${real?1:0},
+export function consultaConfiguracao(real,ensaio=real){
+ return `SELECT json_object('agora',${INSTANTE},'ano',$ano,'editar',${real?nivelMenuSql('formularios')+'>=2':'1'},'ensaio',${ensaio?1:0},
  'formularios',json((SELECT json_group_array(json(formulario)) FROM (SELECT json_object('id','trancamento-total','codigo',s.codigo,'nome',s.nome,'regime',s.regime,'ativo',s.ativo,'versao',s.versao,'estado',${estadoServico('s',INSTANTE)},
  'proxima_abertura',(SELECT min(abre_em) FROM ins_janelas WHERE servico_codigo=s.codigo AND abre_em>${INSTANTE}),'encerra_em',(SELECT fecha_em FROM ins_janelas WHERE servico_codigo=s.codigo AND abre_em<=${INSTANTE} AND ${INSTANTE}<=fecha_em ORDER BY abre_em DESC LIMIT 1),
  'janelas',json((SELECT json_group_array(json_object('id',j.id,'periodo',j.periodo_letivo_id,'abre_em',j.abre_em,'fecha_em',j.fecha_em,'versao',j.versao,'pode_remover',j.abre_em>${INSTANTE} AND NOT EXISTS(SELECT 1 FROM sol_solicitacoes WHERE janela_id=j.id)))

@@ -230,7 +230,8 @@ test('SOL-R01: a consulta do aluno mostra o rótulo público, e nenhum rótulo p
   await enviar(c, c.quem.aluno, uuid(540));
   const p = await propriosDaConta(c.db, I.ALUNO);
   assert.deepEqual(p, [{ protocolo: 'TST-20271-00001', tipo: 'Pedido fictício', situacao: 'Recebido', recebido_em: AGORA, motivo_da_rejeicao: null }]);
-  assert.equal((await um(c.db, "SELECT count(*) AS n FROM sol_estados WHERE lower(rotulo_publico) LIKE '%deferid%'")).n, 0);
+  // "Indeferido" (TRT-R10, 0051) é negativa explícita e não se confunde com deferimento.
+  assert.equal((await um(c.db, "SELECT count(*) AS n FROM sol_estados WHERE lower(rotulo_publico) LIKE '%deferid%' AND lower(rotulo_publico) NOT LIKE '%indeferid%'")).n, 0);
 }));
 
 test('SOL-R02: sem cadastro, o tipo que aceita identificação pendente recebe; o que não aceita recusa', comCenario(async (c) => {

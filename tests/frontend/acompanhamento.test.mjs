@@ -17,3 +17,10 @@ test('Atendimento: resumo só quando autorizado, sem zeros fabricados e links co
  const s={context:{portal_acl:1,confirmada:1,menus:{pessoas:1}}};assert.ok(!renderPessoas(s,'portal').includes('Resumo de atendimento'));s.context.menus['gerenciador-trancamento']=1;s.atendimento=r;assert.ok(renderPessoas(s,'portal').includes('Resumo de atendimento'));
  const link=rotaAtendimento('CONCLUIDO');assert.equal(resolveRoute(link,'servidor').canonical,link);assert.equal(resolveRoute(link+'&pessoa=outra','servidor').canonical,link);assert.equal(resolveRoute('#/servidor/gerenciador-trancamento?estado=FORJADO','servidor').canonical,'#/servidor/gerenciador-trancamento');
 });
+
+test('Meus pedidos (TRT-R10): pedido indeferido mostra o motivo escapado; filtro de indeferidos',()=>{
+ const p={id:'00000000-0000-4000-8000-000000000001',tipo:'Trancamento total',protocolo:null,situacao:'Indeferido',estado:'INDEFERIDO',motivo_indeferimento:'Falta <b>assinatura</b>.',recebido_em:'2026-11-30T12:00:00.000Z',alterado_em:'2026-11-30T13:00:00.000Z',ensaio:0};
+ const html=renderMeusPedidos({filtro:'',pagina:0,context:{total:1,pedidos:[p],detalhe:{...p,eventos:[{rotulo:'Pedido indeferido',ocorrido_em:'2026-11-30T13:00:00.000Z'}]}}});
+ assert.ok(html.includes('Motivo do indeferimento'));assert.ok(html.includes('Falta &lt;b&gt;assinatura&lt;/b&gt;.'));assert.ok(html.includes('Pedido indeferido'));assert.ok(html.includes('value="INDEFERIDO"'));
+ assert.ok(!renderMeusPedidos({filtro:'',pagina:0,context:{total:1,pedidos:[{...p,estado:'PENDENTE',situacao:'Pendente'}],detalhe:null}}).includes('Motivo do indeferimento'));
+});

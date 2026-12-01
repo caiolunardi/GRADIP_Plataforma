@@ -9,6 +9,7 @@ import { todas } from '../d1.mjs';
 import {EQUIPE_SQL,MESTRE_ATOR} from '../pessoas-regras.mjs';
 import {servicoAberto,janelaVigente} from '../janelas-servicos.mjs';
 import {validarConfiguracao,consultaConfiguracao} from '../ins-formularios.mjs';
+import {emEnsaio} from '../trt-modo.mjs';
 import {normalizarJanela} from '../../../shared/formularios-periodos.mjs';
 export {servicoAberto,janelaVigente};
 
@@ -28,7 +29,7 @@ const foraDaLista="EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND 
 const operacoesFormularios=[{
  codigo:'INS.CADASTROS.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ins_servicos',escopo:EQUIPE_SQL,
  validar:d=>Object.keys(d).some(k=>k!=='ano')||(d.ano!==undefined&&(!Number.isInteger(d.ano)||d.ano<1900||d.ano>2200))?{motivo:'CAMPO_INVALIDO',campo:'ano'}:null,
- montar:({dados,env,agora})=>({params:{ano:dados.ano??Number(new Date(Date.parse(agora)-10800000).getUTCFullYear())},escritas:[],leituras:[consultaConfiguracao(env.PORTAL_REAL==='1')]}),resultado:parse,
+ montar:({dados,env,agora})=>({params:{ano:dados.ano??Number(new Date(Date.parse(agora)-10800000).getUTCFullYear())},escritas:[],leituras:[consultaConfiguracao(env.PORTAL_REAL==='1',emEnsaio(env))]}),resultado:parse,
 },{
  codigo:'INS.SERVICO.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ins_servicos',entidadeId:d=>d.codigo,escopo:EQUIPE_SQL,validar:validarConfiguracao,
  montar:({dados:d,env})=>{
@@ -60,7 +61,7 @@ const operacoesFormularios=[{
   precondicao.push(['calendario_sazonal','JANELA_OBRIGATORIA',`($ativo=0 OR $regime='CONTINUO' OR EXISTS(SELECT 1 FROM json_each($janelas) WHERE coalesce(json_extract(value,'$.remover'),0)=0) OR EXISTS(SELECT 1 FROM ins_janelas WHERE servico_codigo=$entidade AND substr(periodo_letivo_id,1,4)=CAST(CAST($ano AS INTEGER) AS TEXT) AND id NOT IN (SELECT value FROM json_each($ids))))`]);
   for(const[campo,novo]of [['regime','$regime'],['ativo','$ativo']])escritas.push(alteracao({tabela:'ins_servicos',registro:'$entidade',campo,anterior:campo,novo,de:'ins_servicos',condicao:`codigo=$entidade AND ${campo}<>${novo}`}));
   escritas.push(`UPDATE ins_servicos SET regime=$regime,ativo=$ativo,versao=versao+1 WHERE codigo=$entidade AND ${MARCA}`);
-  return{params,precondicao,escritas,detalheSucesso:"json_object('regime',$regime,'ativo',$ativo,'ano',$ano)",leituras:[consultaConfiguracao(env.PORTAL_REAL==='1')]};
+  return{params,precondicao,escritas,detalheSucesso:"json_object('regime',$regime,'ativo',$ativo,'ano',$ano)",leituras:[consultaConfiguracao(env.PORTAL_REAL==='1',emEnsaio(env))]};
  },resultado:parse,
 }];
 

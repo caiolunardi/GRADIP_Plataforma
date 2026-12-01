@@ -16,6 +16,8 @@ flowchart BT
     col
     dip
     gh
+    apr
+    fin
   end
   subgraph TRANSVERSAL
     sis
@@ -30,8 +32,8 @@ flowchart BT
     pes
     ace
   end
-  ace -->|3| ins
-  ace -->|7| pes
+  ace -->|5| ins
+  ace -->|10| pes
   aud -->|4| ace
   aud -->|1| int
   aud -->|1| pes
@@ -45,7 +47,7 @@ flowchart BT
   dip -->|1| int
   dip -->|8| pes
   dip -->|1| rc
-  doc -->|3| pes
+  doc -->|4| pes
   ec -->|6| ins
   ec -->|5| pes
   exc -->|1| ec

@@ -135,3 +135,81 @@ test('Acompanhamento: as contas de login da mesma pessoa veem os mesmos pedidos 
  assert.equal((await c.proprios({},estranha.enviar)).corpo.resultado.total,0);assert.equal((await c.proprios({pedido_id:d.id},estranha.enviar)).status,403);
  assert.equal((await c.proprios({})).corpo.resultado.total,1);
 });
+
+test('Relatórios da equipe (B1, TRT.RELATORIO.GERAR): total, situação, ingresso e ano/mês em Brasília; pedidos de ensaio fora das contagens',async t=>{
+ const c=await preparar(t),ids=[];
+ for(const ingresso of [2024,2024,2025]){const d={...dados(),ingresso_ano:ingresso};assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);ids.push(d.id);}
+ sucesso(await c.equipe('TRT.PEDIDO.CONCLUIR',{id:ids[0],versao:1}));
+ // Recebido às 01:00Z de 1º/12 = 22:00 de 30/11 em Brasília.
+ await c.db.prepare("UPDATE sol_solicitacoes SET recebido_em='2026-12-01T01:00:00.000Z' WHERE id=?1").bind(ids[2]).run();
+ const r=sucesso(await c.equipe('TRT.RELATORIO.GERAR',{})).relatorio;
+ assert.equal(r.total,3);assert.equal(r.pendentes,2);assert.equal(r.concluidos,1);
+ assert.deepEqual(r.por_ingresso,[{chave:'2025',total:1},{chave:'2024',total:2}]);
+ assert.ok(r.por_mes.some(m=>m.chave==='2026-11'),JSON.stringify(r.por_mes));assert.ok(!r.por_mes.some(m=>m.chave==='2026-12'),JSON.stringify(r.por_mes));
+ assert.ok(!JSON.stringify(r).includes('Pessoa Ficticia'));
+ await c.db.prepare('UPDATE trt_pedidos SET ensaio=1 WHERE solicitacao_id=?1').bind(ids[1]).run();
+ assert.equal(sucesso(await c.equipe('TRT.RELATORIO.GERAR',{})).relatorio.total,2);
+ assert.equal((await c.equipe('TRT.RELATORIO.GERAR',{termo:'x'})).resposta,'RECUSADO');
+ assert.equal((await c.chamar('TRT.RELATORIO.GERAR',{})).status,403);
+});
+
+test('Aviso ao aluno (B1, TRT.ALUNO.AVISAR): separado do Concluir, sem "atendido" antes da conclusão, reenvio só confirmado',async t=>{
+ const c=await preparar(t),d=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);
+ const aviso=(x)=>c.equipe('TRT.ALUNO.AVISAR',{id:d.id,versao:1,...x});
+ // Pendente: o aviso de atendimento é recusado (defeito G6 do legado); o livre é aceito.
+ const cedo=await aviso({modelo:'ATENDIDO'});assert.equal(cedo.resposta,'CONFLITO',JSON.stringify(cedo));assert.equal(cedo.motivo,'PEDIDO_NAO_CONCLUIDO');
+ for(const ruim of [{modelo:'LIVRE'},{modelo:'LIVRE',texto:'curto'},{modelo:'LIVRE',texto:'x'.repeat(2001)},{modelo:'OUTRO'},{modelo:'ATENDIDO',texto:'não cabe'},{modelo:'ATENDIDO',destinatario:'outro@exemplo.invalid'}])assert.equal((await aviso(ruim)).resposta,'RECUSADO',JSON.stringify(ruim));
+ sucesso(await aviso({modelo:'LIVRE',texto:'Falta assinar o requerimento na secretaria.'}));
+ const livre=await um(c.db,"SELECT m.assunto,m.corpo_texto AS corpo,m.responder_para,(SELECT group_concat(papel||':'||endereco) FROM int_mensagem_destinatarios WHERE mensagem_id=m.id) AS dest FROM sol_notificacoes AS n JOIN int_mensagens AS m ON m.id=n.mensagem_id WHERE n.solicitacao_id=?1 AND n.finalidade='AVISO'",d.id);
+ assert.equal(livre.assunto,'Trancamento Total de Matrícula');assert.ok(livre.corpo.startsWith('Olá, Pessoa.'),livre.corpo);assert.ok(livre.corpo.includes('Falta assinar o requerimento'));assert.ok(!livre.corpo.includes('JUSTIFICATIVA'));
+ assert.ok(livre.dest.includes('PARA:um@exemplo.invalid'),livre.dest);assert.ok(livre.dest.includes('CC:contato@exemplo.invalid'),livre.dest);
+ // Concluir e então avisar o atendimento; a versão do pedido sobe só com o Concluir.
+ sucesso(await c.equipe('TRT.PEDIDO.CONCLUIR',{id:d.id,versao:1}));
+ assert.equal((await aviso({modelo:'ATENDIDO'})).motivo,'VERSAO_SUPERADA');
+ const recente=await c.equipe('TRT.ALUNO.AVISAR',{id:d.id,versao:2,modelo:'ATENDIDO'});assert.equal(recente.motivo,'AVISO_RECENTE');
+ await c.db.prepare("UPDATE sol_notificacoes SET criada_em='2026-01-01T00:00:00.000Z' WHERE solicitacao_id=?1").bind(d.id).run();
+ sucesso(await c.equipe('TRT.ALUNO.AVISAR',{id:d.id,versao:2,modelo:'ATENDIDO'}));
+ const atendido=await um(c.db,"SELECT m.corpo_texto AS corpo FROM sol_notificacoes AS n JOIN int_mensagens AS m ON m.id=n.mensagem_id WHERE n.solicitacao_id=?1 AND n.finalidade='AVISO_CONCLUSAO'",d.id);
+ assert.ok(atendido.corpo.includes('foi atendido pelo Serviço de Graduação'),atendido.corpo);assert.match(atendido.corpo,/enviado em \d{2}\/\d{2}\/\d{4}, foi atendido/);assert.ok(atendido.corpo.includes('Jupiterweb (https://uspdigital.usp.br/jupiterweb/)'),atendido.corpo);assert.ok(!atendido.corpo.includes(d.id),atendido.corpo);
+ const recibo=await um(c.db,"SELECT m.assunto,m.corpo_texto AS corpo FROM sol_notificacoes AS n JOIN int_mensagens AS m ON m.id=n.mensagem_id WHERE n.solicitacao_id=?1 AND n.finalidade='RECIBO'",d.id);
+ assert.ok(recibo,'sem recibo');{assert.equal(recibo.assunto,'Pedido recebido');for(const trecho of ['Recebemos o seu pedido de Trancamento total de matrícula.','Você receberá um aviso assim que seu pedido for processado.','Esta mensagem é automática, por favor não responda.','Instituto de Psicologia da USP'])assert.ok(recibo.corpo.includes(trecho),recibo.corpo);}assert.ok(!/trancad[ao]/i.test(atendido.corpo.replace('trancamento','')),atendido.corpo);
+ await c.db.prepare("UPDATE sol_notificacoes SET criada_em='2026-01-01T00:00:00.000Z' WHERE solicitacao_id=?1").bind(d.id).run();
+ assert.equal((await c.equipe('TRT.ALUNO.AVISAR',{id:d.id,versao:2,modelo:'ATENDIDO'})).motivo,'AVISO_JA_ENVIADO');
+ sucesso(await c.equipe('TRT.ALUNO.AVISAR',{id:d.id,versao:2,modelo:'ATENDIDO',reenviar:true}));
+ const det=sucesso(await c.equipe('TRT.PEDIDO.ABRIR',{id:d.id}));assert.equal(det.avisos.length,3);assert.equal(det.versao,2);
+ // Aluno não avisa; pedido de ensaio não recebe aviso.
+ assert.equal((await c.chamar('TRT.ALUNO.AVISAR',{id:d.id,versao:2,modelo:'LIVRE',texto:'Tentativa do aluno.'})).status,403);
+ await c.db.prepare('UPDATE trt_pedidos SET ensaio=1 WHERE solicitacao_id=?1').bind(d.id).run();
+ await c.db.prepare("UPDATE sol_notificacoes SET criada_em='2026-01-01T00:00:00.000Z' WHERE solicitacao_id=?1").bind(d.id).run();
+ assert.equal((await c.equipe('TRT.ALUNO.AVISAR',{id:d.id,versao:2,modelo:'LIVRE',texto:'Mensagem de teste em ensaio.'})).motivo,'AVISO_EM_ENSAIO');
+ assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
+});
+
+test('Indeferimento (TRT-R10, 0051): motivo obrigatório vai por e-mail e fica visível ao aluno; reabrir volta a pendente',async t=>{
+ const c=await preparar(t),d=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);
+ const motivo='Falta a assinatura do orientador no requerimento.';
+ for(const ruim of [{},{motivo:'curto'},{motivo:'x'.repeat(2001)},{motivo,extra:1},{motivo,versao:0}])assert.equal((await c.equipe('TRT.PEDIDO.INDEFERIR',{id:d.id,versao:1,...ruim})).resposta,'RECUSADO',JSON.stringify(ruim));
+ assert.equal((await c.chamar('TRT.PEDIDO.INDEFERIR',{id:d.id,versao:1,motivo})).status,403);
+ sucesso(await c.equipe('TRT.PEDIDO.INDEFERIR',{id:d.id,versao:1,motivo:'  '+motivo+'  '}));
+ assert.equal((await um(c.db,'SELECT estado_codigo e,encerrado_em IS NOT NULL fim,versao FROM sol_solicitacoes WHERE id=?1',d.id)).e,'INDEFERIDO');
+ const m=await um(c.db,"SELECT m.assunto,m.corpo_texto AS corpo,(SELECT group_concat(papel||':'||endereco) FROM int_mensagem_destinatarios WHERE mensagem_id=m.id) AS dest,t.estado FROM sol_notificacoes AS n JOIN int_mensagens AS m ON m.id=n.mensagem_id JOIN int_tarefas AS t ON t.id=m.tarefa_id WHERE n.solicitacao_id=?1 AND n.finalidade='AVISO_REJEICAO'",d.id);
+ assert.equal(m.assunto,'Trancamento Total de Matrícula');assert.equal(m.estado,'PENDENTE');
+ assert.match(m.corpo,/^Olá, Pessoa\.\n\nSeu pedido de trancamento total de matrícula, enviado em \d{2}\/\d{2}\/\d{4}, foi indeferido pelo Serviço de Graduação\.\n\nMotivo: Falta a assinatura do orientador no requerimento\.\n\nAtenciosamente,/);
+ assert.ok(m.dest.includes('PARA:um@exemplo.invalid')&&m.dest.includes('CC:contato@exemplo.invalid'),m.dest);
+ // Indeferido não conclui; o aluno vê a situação e o motivo; a equipe vê o motivo e o aviso.
+ assert.equal((await c.equipe('TRT.PEDIDO.CONCLUIR',{id:d.id,versao:2})).motivo,'ESTADO_NAO_PERMITE');
+ assert.equal((await c.equipe('TRT.PEDIDO.INDEFERIR',{id:d.id,versao:2,motivo})).motivo,'ESTADO_NAO_PERMITE');
+ const f=(await c.proprios({pedido_id:d.id})).corpo.resultado.detalhe;assert.equal(f.situacao,'Indeferido');assert.equal(f.motivo_indeferimento,motivo);assert.deepEqual(f.eventos.map(e=>e.rotulo),['Pedido recebido','Pedido indeferido']);
+ assert.equal((await c.proprios({estado:'INDEFERIDO'})).corpo.resultado.resumo.indeferidos,1);
+ const ficha=sucesso(await c.equipe('TRT.PEDIDO.ABRIR',{id:d.id}));assert.equal(ficha.motivo_indeferimento,motivo);assert.deepEqual(ficha.avisos.map(a=>a.finalidade),['AVISO_REJEICAO']);assert.equal(ficha.eventos.at(-1).rotulo,'Pedido indeferido');
+ assert.equal(sucesso(await c.equipe('TRT.RELATORIO.GERAR',{})).relatorio.indeferidos,1);
+ assert.equal(sucesso(await c.equipe('TRT.PEDIDOS.LISTAR',{estado:'INDEFERIDO'})).total,1);
+ // Reabrir o indeferido volta a pendente e some o motivo da tela do aluno.
+ sucesso(await c.equipe('TRT.PEDIDO.REABRIR',{id:d.id,versao:2}));
+ const reaberto=(await c.proprios({pedido_id:d.id})).corpo.resultado.detalhe;assert.equal(reaberto.situacao,'Pendente');assert.equal(reaberto.motivo_indeferimento,null);
+ // Pedido de ensaio: muda de estado e guarda o motivo, sem e-mail.
+ const e=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',e)).status,200);await c.db.prepare('UPDATE trt_pedidos SET ensaio=1 WHERE solicitacao_id=?1').bind(e.id).run();
+ const antes=(await um(c.db,'SELECT count(*) n FROM int_mensagens')).n;sucesso(await c.equipe('TRT.PEDIDO.INDEFERIR',{id:e.id,versao:1,motivo}));
+ assert.equal((await um(c.db,'SELECT count(*) n FROM int_mensagens')).n,antes);assert.equal((await um(c.db,'SELECT estado_codigo e FROM sol_solicitacoes WHERE id=?1',e.id)).e,'INDEFERIDO');
+ assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
+});

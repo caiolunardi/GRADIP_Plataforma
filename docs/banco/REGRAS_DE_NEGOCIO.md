@@ -315,7 +315,7 @@ O evento (`aud_eventos`) também não guarda nome, Nº USP nem e-mail do aluno, 
 
 | ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
 |---|---|---|---|---|---|---|---|---|
-| SOL-R01 | Protocolado não é cadastro aprovado nem colação deferida; o aluno nunca lê "deferido" no formulário | F10 (PCG-DEC-007, 06/11/2026) | DR | Confirmado | vigente | COL.*, SOL.PROPRIAS.CONSULTAR | sol_estados (rotulo_publico) | P2 |
+| SOL-R01 | Protocolado não é cadastro aprovado nem colação deferida; o aluno nunca lê "deferido" no formulário ("indeferido", negativa explícita do TRT-R10, não conta) | F10 (PCG-DEC-007, 06/11/2026) | DR | Confirmado | vigente | COL.*, SOL.PROPRIAS.CONSULTAR | sol_estados (rotulo_publico) | P2 |
 | SOL-R02 | Falta de cadastro não impede protocolar no prazo (colação); nos demais tipos, DP-06 | F10 (PCG-DEC-007) | DR | Confirmado | vigente (colação); pendente (demais) | COL.PEDIDO.ENVIAR | sol_tipos, sol_solicitacoes | P2 |
 | SOL-R03 | Mesma chave de envio devolve o mesmo pedido (ficha na seção 4) | F10 | CI | Confirmado | vigente | *.PEDIDO.ENVIAR | sol_solicitacoes | C3b |
 | SOL-R04 | Prazo conferido uma vez, com o instante do servidor no recebimento, nunca reescrito | F10 | CI | Confirmado | vigente | *.PEDIDO.ENVIAR | sol_solicitacoes (recebido_em, janela_id) | P2 |
@@ -369,6 +369,7 @@ O evento (`aud_eventos`) também não guarda nome, Nº USP nem e-mail do aluno, 
 | TRT-R07 | Aviso por e-mail com reserva; aviso já enviado ou incerto exige confirmação | F08 | CI | Confirmado | vigente | TRT.ALUNO.AVISAR | sol_notificacoes, int_mensagens | P4 |
 | TRT-R08 | E-mail para contato obrigatório, com até 200 caracteres e formato de e-mail | F08 | CI | Confirmado | vigente | TRT.PEDIDO.ENVIAR | trt_pedidos | P2 |
 | TRT-R09 | O recibo vai ao e-mail do login, com cópia para o e-mail de contato quando for outro | F08 | CI | Confirmado | vigente (formulário 1.2 em diante) | TRT.PEDIDO.ENVIAR | int_mensagem_destinatarios | P4 |
+| TRT-R10 | O pedido pendente pode ser indeferido com motivo obrigatório (10 a 2.000 caracteres), que vai ao aluno por e-mail na mesma transação; exige a versão lida, e o indeferido pode ser reaberto | Decisão do responsável, 30/11/2026 | DR | Confirmado | decidida, implementada no B1 | TRT.PEDIDO.INDEFERIR, TRT.PEDIDO.REABRIR | sol_solicitacoes, sol_notificacoes, int_mensagens | P4 |
 
 ### 5.11 Abertura de habilitações (`hab`)
 

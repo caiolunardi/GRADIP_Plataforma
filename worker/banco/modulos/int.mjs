@@ -48,6 +48,11 @@ export function instrucoesDeMensagem({ modulo, finalidade, destinatario, entidad
       SELECT $mensagem, d.endereco, 'PARA', d.pessoa_id FROM (${destinatario}) AS d WHERE ${MARCA}`,
   ];
 }
+// Aviso da equipe (não é recibo): "responder para" opcional ($responder,
+// NULL deixa sem) e cópia a um segundo endereço, dado por SQL que devolve
+// uma coluna endereco (ou nenhuma linha).
+export const responderParaDaMensagem = () => [`UPDATE int_mensagens SET responder_para = $responder WHERE id = $mensagem AND $responder IS NOT NULL AND ${MARCA}`];
+export const copiaDaMensagemPor = (enderecoSql) => [`INSERT INTO int_mensagem_destinatarios (mensagem_id, endereco, papel, pessoa_id) SELECT $mensagem, c.endereco, 'CC', NULL FROM (${enderecoSql}) AS c WHERE ${MARCA}`];
 // Tarefa de outro tipo, presa à marca. A chave de deduplicação é a intenção
 // (INTEGRACOES_GOOGLE.md, seção 4): repetir o fato não cria outra tarefa.
 export function instrucoesDeTarefa({ id = '$tarefa', tipo, modulo, entidadeTabela, entidadeId = '$entidade', chave, payload = 'NULL', condicao = '' }) {

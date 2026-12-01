@@ -31,7 +31,11 @@ const PERIODO = /^[0-9]{4}[12]$/;
 const EMAIL_DA_SESSAO = '(SELECT email_login FROM ace_identidades WHERE id = $conta)';
 const PROTOCOLO = '(SELECT protocolo FROM sol_solicitacoes WHERE id = $entidade)';
 // O recibo diz só que o pedido foi recebido e o protocolo; nunca a situação da identificação (SOL-R06).
-const corpoDoRecibo = `'Recebemos o seu pedido de ' || (SELECT t.nome FROM sol_tipos AS t JOIN sol_solicitacoes AS s ON s.tipo_codigo = t.codigo WHERE s.id = $entidade) || '.' || coalesce(' Protocolo: ' || ${PROTOCOLO} || '.', '') || ' Esta mensagem é automática; não responda.'`;
+// Texto aprovado pelo responsável em 30/11/2026 (B1).
+const corpoDoRecibo = `'Recebemos o seu pedido de ' || (SELECT t.nome FROM sol_tipos AS t JOIN sol_solicitacoes AS s ON s.tipo_codigo = t.codigo WHERE s.id = $entidade) || '.' || coalesce(' Protocolo: ' || ${PROTOCOLO} || '.', '')
+  || char(10) || 'Você receberá um aviso assim que seu pedido for processado.'
+  || char(10) || char(10) || 'Esta mensagem é automática, por favor não responda.'
+  || char(10) || char(10) || 'Atenciosamente,' || char(10) || 'Equipe do Serviço de Graduação' || char(10) || 'Instituto de Psicologia da USP'`;
 const recibo = (modulo) => [
   ...instrucoesDeMensagem({ modulo, finalidade: 'SOL.RECIBO', destinatario: 'SELECT email_login AS endereco, pessoa_id FROM ace_identidades WHERE id = $conta',
     assunto: `'Pedido recebido' || coalesce(' — ' || ${PROTOCOLO}, '')`, corpo: corpoDoRecibo }),
@@ -39,6 +43,12 @@ const recibo = (modulo) => [
 ];
 
 // Validação dos textos livres de um envio (SOL-R09). limites: { CAMPO: n }.
+// Notificação de um pedido ligada à mensagem $mensagem da fila (aviso da
+// equipe); a reação à conclusão da tarefa registra AVISO_ENVIADO/FALHOU.
+// Nota da equipe visível ao titular (motivo do indeferimento, TRT-R10), no
+// mesmo batch da decisão; conta de setor sem pessoa não grava a nota.
+export const notaAoTitular = () => [`INSERT INTO sol_notas (solicitacao_id, texto, autor_pessoa_id, visivel_titular, registrada_em) SELECT $entidade, $nota, ${ATOR}, 1, ${INSTANTE} WHERE ${ATOR} IS NOT NULL AND ${MARCA}`];
+export const notificacaoDoPedido = () => [`INSERT INTO sol_notificacoes (solicitacao_id, mensagem_id, finalidade, criada_em) SELECT $entidade, $mensagem, $finalidade, ${INSTANTE} WHERE ${MARCA}`];
 export function validarTextos(textos = {}, limites = {}) {
   if (textos === null || typeof textos !== 'object' || Array.isArray(textos)) return { motivo: 'CAMPO_INVALIDO', campo: 'textos' };
   for (const [campo, texto] of Object.entries(textos)) {

@@ -62,6 +62,10 @@ erDiagram
     TEXT pasta_superior_id FK
     TEXT drive_pasta_id UK
   }
+  doc_pastas_importadas {
+    TEXT pessoa_id PK, FK
+    TEXT drive_pasta_id PK
+  }
   doc_tipo_formatos {
     TEXT tipo_codigo PK, FK
     TEXT formato_codigo PK, FK
@@ -163,6 +167,7 @@ erDiagram
   doc_pastas |o--o{ doc_pastas : "pasta_superior_id"
   pes_pessoas |o--o{ doc_pastas : "pessoa_id"
   doc_finalidades_pasta ||--o{ doc_pastas : "finalidade"
+  pes_pessoas ||--o{ doc_pastas_importadas : "pessoa_id"
   doc_formatos ||--o{ doc_tipo_formatos : "formato_codigo"
   doc_tipos ||--o{ doc_tipo_formatos : "tipo_codigo"
   int_tipos_tarefa ||--o{ int_cliente_tipos : "tipo_codigo"
