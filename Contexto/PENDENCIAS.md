@@ -634,6 +634,8 @@ Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingress
 - [x] Filtro por ingresso e exportação CSV/PDF de Pessoas (migration 0054).
 - [ ] Revisão e merge do PR (responsável).
 - [ ] Publicar com `-AtualizarPortais` (aplica 0053 e 0054 com backup).
-- [ ] `-Disciplinas <csv> -Plano` com a aba DISCIPLINAS; conferido o plano, o mesmo sem `-Plano`.
+- [ ] `-Disciplinas <planilha.xlsx> -Plano` com a planilha inteira (rodada 158); conferido o plano, o mesmo sem `-Plano`.
 - [ ] Conceder o menu Catálogo de disciplinas a quem vai usar.
-- [ ] Abas OFERTA_HABILITACAO e HISTORICO da planilha: no B10.
+- [x] Abas OFERTA_HABILITACAO e HISTORICO da planilha, cargas e demais colunas (migration 0055, rodada 158).
+- [ ] Revisão e merge do PR da rodada 158 (responsável); publicar com `-AtualizarPortais` (aplica a 0055).
+- [ ] B10: unidade atendida (cadastro de unidades), ajustes de oferta por semestre e edição da oferta pela tela.

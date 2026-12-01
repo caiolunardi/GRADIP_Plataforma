@@ -130,6 +130,7 @@ tr:last-child td{border-bottom:0}
 tr:hover td{background:var(--gradip-surface-2)}
 .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .muted-block{display:block;color:var(--gradip-text-muted)}
+.disc-dados{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.5rem 1rem;margin:0 0 1rem}.disc-dados dt{font-size:.85rem;color:var(--gradip-text-muted)}.disc-dados dd{margin:0;overflow-wrap:anywhere}
 .state{display:inline-block;border:1px solid var(--gradip-info-border);background:var(--gradip-info-bg);color:var(--gradip-link);font-size:11px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .state-ok{border-color:var(--gradip-success-border);background:var(--gradip-success-bg);color:var(--gradip-success)}
 .state-warning{border-color:var(--gradip-warning-border);background:var(--gradip-warning-bg);color:var(--gradip-warning)}

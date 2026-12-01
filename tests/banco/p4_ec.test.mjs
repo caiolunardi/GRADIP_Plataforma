@@ -103,3 +103,23 @@ test('PES: filtro por ano e semestre de ingresso e exportação inteira com os m
  const ev=await um(c.db,"SELECT detalhe_json FROM aud_eventos WHERE operacao_codigo='PES.PESSOAS.EXPORTAR' AND resultado='SUCESSO'");assert.deepEqual(JSON.parse(ev.detalhe_json),{total:2,tipo:'ALUNO',ingresso_ano:2025,ingresso_semestre:null,busca:0});
  assert.equal((await c.chamar('PES.PESSOAS.EXPORTAR',{pagina:0})).motivo,'CAMPO_INVALIDO','a exportação não é paginada');
 });
+
+test('EC: migration 0055 traz o curso e as três habilitações; a ficha mostra cargas, oferta por habilitação e requisitos',async t=>{
+ const c=await criar(t);
+ assert.deepEqual(await sql(c.db,"SELECT h.codigo_jupiter,h.nome_curto,h.ordem_principal FROM ins_habilitacoes AS h JOIN ins_cursos AS u ON u.id=h.curso_id WHERE u.codigo_jupiter='47012' ORDER BY 3"),
+  [{codigo_jupiter:'0000',nome_curto:'Psicólogo',ordem_principal:1},{codigo_jupiter:'0100',nome_curto:'Bacharelado',ordem_principal:2},{codigo_jupiter:'0200',nome_curto:'Licenciatura',ordem_principal:3}]);
+ const a=ficha(),b=ficha({codigo:'PSA8801'});passou(await c.chamar('EC.DISCIPLINA.SALVAR',a));passou(await c.chamar('EC.DISCIPLINA.SALVAR',b));
+ const hab=async cod=>(await um(c.db,"SELECT h.id,h.curso_id FROM ins_habilitacoes AS h JOIN ins_cursos AS u ON u.id=h.curso_id WHERE u.codigo_jupiter='47012' AND h.codigo_jupiter=?1",cod));
+ for(const [cur,cod] of [['470120000271','0000'],['470120100271','0100']]){const h=await hab(cod);await c.db.prepare("INSERT INTO ec_curriculos (codigo,curso_id,habilitacao_id,vigente,atualizado_em) VALUES (?1,?2,?3,1,?4)").bind(cur,h.curso_id,h.id,AGORA).run();}
+ await c.db.batch([
+  c.db.prepare("UPDATE ec_disciplinas SET cp_praticas=30,na_estrutura_atual=1,selecionada_para_grade=1,modalidade='PRATICA' WHERE id=?1").bind(a.id),
+  c.db.prepare("INSERT INTO ec_ofertas (curriculo_codigo,disciplina_id,tipo,periodo_ideal) VALUES ('470120100271',?1,'ELETIVA',4),('470120000271',?1,'OBRIGATORIA',3)").bind(a.id),
+  c.db.prepare("INSERT INTO ec_requisitos (curriculo_codigo,disciplina_id,requisito_codigo,requisito_disciplina_id,tipo_requisito,grupo,relacao) VALUES ('470120000271',?1,'PSA8801',?2,'Não informado',1,'OU'),('470120000271',?1,'XYZ0001',NULL,'Não informado',1,'OU')").bind(a.id,b.id)]);
+ const f=passou(await c.chamar('EC.DISCIPLINAS.CONSULTAR',{id:a.id}));
+ assert.equal(f.completo.cp_praticas,30);assert.equal(f.completo.modalidade,'PRATICA');assert.equal(f.completo.selecionada_para_grade,1);
+ assert.deepEqual(f.ofertas.map(o=>[o.habilitacao,o.tipo,o.periodo_ideal,o.semestre]),[['Psicólogo','OBRIGATORIA',3,1],['Bacharelado','ELETIVA',4,2]],'pela precedência das habilitações (EC-R06)');
+ assert.deepEqual(f.ofertas[0].requisitos,[{codigo:'PSA8801',grupo:1,relacao:'OU',nome:b.nome},{codigo:'XYZ0001',grupo:1,relacao:'OU',nome:null}]);
+ // A ficha salva pela equipe não apaga os campos que vieram da planilha.
+ passou(await c.chamar('EC.DISCIPLINA.SALVAR',{...a,versao:1,nome:'Nome Alterado na Ficha'}));
+ assert.deepEqual(await um(c.db,'SELECT cp_praticas,modalidade FROM ec_disciplinas WHERE id=?1',a.id),{cp_praticas:30,modalidade:'PRATICA'});
+});

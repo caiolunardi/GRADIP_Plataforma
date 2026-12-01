@@ -41,9 +41,9 @@ erDiagram
     TEXT importacao_id FK
     TEXT criada_por_pessoa_id FK
     TEXT atualizada_por_pessoa_id FK
+    TEXT unidade_atendida_id FK
     TEXT unidade_id FK
     TEXT departamento_id FK
-    TEXT unidade_atendida_id FK
   }
   ec_historico {
     INTEGER id PK
@@ -113,9 +113,9 @@ erDiagram
   ec_curriculos |o--o{ ec_curriculos : "substituido_por_codigo"
   ins_habilitacoes ||--o{ ec_curriculos : "habilitacao_id"
   ins_cursos ||--o{ ec_curriculos : "curso_id"
-  ins_unidades |o--o{ ec_disciplinas : "unidade_atendida_id"
   ins_unidades |o--o{ ec_disciplinas : "departamento_id"
   ins_unidades |o--o{ ec_disciplinas : "unidade_id"
+  ins_unidades |o--o{ ec_disciplinas : "unidade_atendida_id"
   pes_pessoas |o--o{ ec_disciplinas : "atualizada_por_pessoa_id"
   pes_pessoas |o--o{ ec_disciplinas : "criada_por_pessoa_id"
   ec_cargas |o--o{ ec_disciplinas : "importacao_id"

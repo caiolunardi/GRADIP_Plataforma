@@ -58,7 +58,7 @@ elseif ($HistoricoHab) {
   elseif ($SemSituacao -eq 'Concluido') { $argumentosGradip += '--sem-situacao-concluido' }
 }
 elseif ($Disciplinas) {
-  if (-not (Test-Path -LiteralPath $Disciplinas -PathType Leaf)) { throw 'CSV das disciplinas nao localizado.' }
+  if (-not (Test-Path -LiteralPath $Disciplinas -PathType Leaf)) { throw 'Arquivo das disciplinas (.xlsx ou .csv) nao localizado.' }
   $argumentosGradip += @('--disciplinas',(Resolve-Path -LiteralPath $Disciplinas).Path)
 }
 elseif ($AtualizarFormularios) { $argumentosGradip += '--atualizar-formularios' }
