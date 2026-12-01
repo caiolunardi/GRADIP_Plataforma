@@ -627,3 +627,13 @@ Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingress
 - [ ] Publicar com `-AtualizarPortais` (aplica a 0052 com backup) e conferir no ensaio do mestre.
 - [ ] `-HistoricoHab -Plano` nas duas abas; decidir as linhas sem situação (ficam de fora; `-SemSituacao Pendente` ou `-SemSituacao Concluido` as inclui).
 - [ ] Virada (março de 2027): chave `HAB_LIBERADO=1` no operador e conferência final.
+
+## B3 — Catálogo de disciplinas e complemento de Pessoas (rodada 157)
+
+- [x] Catálogo mínimo (migration 0053), tela, histórico, consulta dos formulários e importador da planilha DISCIPLINAS.
+- [x] Filtro por ingresso e exportação CSV/PDF de Pessoas (migration 0054).
+- [ ] Revisão e merge do PR (responsável).
+- [ ] Publicar com `-AtualizarPortais` (aplica 0053 e 0054 com backup).
+- [ ] `-Disciplinas <csv> -Plano` com a aba DISCIPLINAS; conferido o plano, o mesmo sem `-Plano`.
+- [ ] Conceder o menu Catálogo de disciplinas a quem vai usar.
+- [ ] Abas OFERTA_HABILITACAO e HISTORICO da planilha: no B10.

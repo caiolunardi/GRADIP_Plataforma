@@ -33,6 +33,7 @@ import { criarControleHab } from './modules/abertura-habilitacoes.js';
 import {criarControleMeusPedidos} from './modules/meus-pedidos.js';
 import {criarControleFormularios} from './modules/formularios.js';
 import {criarControleCatalogo} from './modules/catalogo-formularios.js';
+import {criarControleDisciplinas} from './modules/disciplinas.js';
 import { byId, perfisDemo, podeVisualizar, rotaModulo } from "./modules/catalog.js";
 import {itemAtivoAluno} from './modules/aluno-secoes.js';
 import {filtrarServicosAluno} from './ui/aluno-secoes.js';
@@ -81,6 +82,9 @@ try{if(trtAtivo())meusPedidosController=criarControleMeusPedidos();}catch{consol
 function mountMeusPedidos(){meusPedidosController?.montar(document.querySelector('[data-meus-pedidos-host]'));}
 let formulariosController=null,catalogoController=null;
 try{if(trtAtivo()){formulariosController=criarControleFormularios({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});catalogoController=criarControleCatalogo();}}catch{console.warn('GRADIP: configuração de formulários indisponível.');}
+let disciplinasController=null;
+try{if(trtAtivo())disciplinasController=criarControleDisciplinas({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: catálogo de disciplinas indisponível.');}
+function mountDisciplinas(){disciplinasController?.montar(document.querySelector('[data-disciplinas-host]'));}
 function mountFormularios(){formulariosController?.montar(document.querySelector('[data-formularios-host]'));catalogoController?.montar(document.querySelector('[data-aluno-portal]'));}
 let pessoasController=null;
 try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear(),onAcesso:acesso=>{
@@ -105,7 +109,7 @@ function aplicarSelosNav(n=notificacoesController?.estado()){
   if(!q){aviso?.remove();return;}if(!aviso){aviso=document.createElement('span');aviso.className='nav-section-pendencias visually-hidden';g.querySelector('.nav-section-label')?.after(aviso);}aviso.textContent=` (${q} ${q===1?'pendência':'pendências'})`;});
 }
 try{if(trtAtivo())notificacoesController=criarControleNotificacoes({aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);if(['gerenciador-trancamento','gerenciador-habilitacoes','meus-pedidos'].includes(state.view))queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
-const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(trtController?.operacaoPendente?.()||habController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
+const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(trtController?.operacaoPendente?.()||habController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()||disciplinasController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
 window.addEventListener('gradip-sessao-iniciada',()=>{state.equipeAcesso=null;queueMicrotask(()=>paintPage());});
 function mountConta(){contaController.montar(document.querySelector('[data-account-host]'));}
 function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');pessoasController?.montar(el);filtrarAcessos();}
@@ -134,6 +138,7 @@ function initShell(){
  mountHab();
  mountMeusPedidos();
  mountFormularios();
+ mountDisciplinas();
  mountPessoas();
  mountConta();
  notificacoesController&&contaController.definirNotificacoes(notificacoesController.estado());
@@ -154,7 +159,7 @@ function paintPage(){
  const shell=document.querySelector(".app-shell");
  if(shell)shell.dataset.pageKind=pageKindFor(state.view,byId);
  const sourceChip=document.querySelector(".chip-test");
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','pessoas','meus-pedidos','painel-servidores','formularios'].includes(state.view);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','pessoas','meus-pedidos','painel-servidores','formularios','disciplinas'].includes(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state);
  const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL';
@@ -182,6 +187,7 @@ function paintPage(){
  mountHab();
  mountMeusPedidos();
  mountFormularios();
+ mountDisciplinas();
  mountPessoas();
  mountConta();
  aposPintar();
@@ -191,6 +197,7 @@ function navigate(){
  const next=route();
  const changed=state.audience!==next.audience;
  const routeChanged=changed||state.view!==next.view;
+ if(routeChanged&&disciplinasController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a gravação da disciplina antes de sair.','alert');return;}
  if(routeChanged&&formulariosController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a gravação do calendário antes de sair.','alert');return;}
  if(routeChanged&&!demoDirty.confirmLeave()){
   history.replaceState(null,"",rotaModulo(state.view));

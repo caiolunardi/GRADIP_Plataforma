@@ -147,6 +147,18 @@ Mesmo molde do TT. Antes, o `-AtualizarPortais` precisa ter aplicado a migration
 - Colunas lidas pelo título (Carimbo, Endereço de e-mail, Declaro..., Nº USP, Nome, E-mail USP, Ano de ingresso, ...trancamento..., ...programa..., Situação, Registro ID, E-mail Enviado, Data de Conclusão). Na aba de respostas, J (observações) e K (situação) são lidas pela posição quando o título está vazio.
 - Programas: "Bacharelado" e "Licenciatura" na mesma célula viram duas linhas. Sem nenhum dos dois, o pedido entra sem programa e aparece no plano.
 
+## Catálogo de disciplinas (rodada 157, B3)
+
+Antes, o `-AtualizarPortais` precisa ter aplicado a migration 0053 (o modo recusa com `MIGRATION_0053_AUSENTE_RODE_ATUALIZAR_PORTAIS`).
+
+- Exporte a aba DISCIPLINAS em CSV (Arquivo > Fazer download > CSV, com a aba aberta).
+- `ImportarPessoas.ps1 -Disciplinas <arquivo.csv> -Plano`: compara com a base e grava `disciplinas-plano-<hash>-privado.json` na pasta privada, com novas, alteradas (campo a campo), iguais, divergências e avisos. Não escreve nada.
+- Sem `-Plano`: backup do D1, carga em grupos de 40 disciplinas inteiras e conferência (`BASE_MUDOU_DURANTE_A_CARGA_REFACA_O_PLANO` se alguém editou no meio). Sem e-mail e sem publicar.
+- Colunas lidas pelo título: obrigatórias `disciplina_id`, `codigo`, `nome`, `universo`, `situacao`, `creditos_aula`, `creditos_trabalho`; as demais (departamento, prefixo, versão do Júpiter, total de créditos, carga horária, códigos anteriores, link) quando existirem.
+- Linha com problema (código inválido ou repetido, universo ou situação desconhecidos, créditos que não fecham) fica de fora e aparece no plano. As outras entram.
+- Códigos anteriores só são acrescentados, nunca apagados. Trocar o código na planilha guarda o antigo entre os anteriores, e pedidos antigos continuam achando a disciplina.
+- Repetir o mesmo CSV não muda nada: as linhas aparecem como iguais.
+
 ## Migrations aditivas no `-AtualizarPortais`
 
-Migrations posteriores à 0050 que só acrescentam dados de referência (lista `MIGRATIONS_ADITIVAS` em `atualizar-formularios.mjs`; hoje, a `0051_trt_indeferimento.sql` e a `0052_hab_abertura_habilitacoes.sql`) são aplicadas pelo próprio `-AtualizarPortais`, antes da publicação: backup novo do D1, pasta isolada só com as pendentes, `d1 migrations apply`, conferência dos checksums e de que cadastros, acessos e calendário não mudaram (o serviço novo `HAB` da 0052 é a única linha nova aceita em `ins_servicos`). A 0052 cria tabelas novas (habilitações) e não altera as existentes. Repetir o comando não reaplica. Qualquer outra diferença entre o banco remoto e o repositório interrompe sem publicar.
+Migrations posteriores à 0050 que só acrescentam dados de referência (lista `MIGRATIONS_ADITIVAS` em `atualizar-formularios.mjs`; hoje, a `0051_trt_indeferimento.sql`, a `0052_hab_abertura_habilitacoes.sql`, a `0053_ec_catalogo_disciplinas.sql` e a `0054_pes_exportacao.sql`) são aplicadas pelo próprio `-AtualizarPortais`, antes da publicação: backup novo do D1, pasta isolada só com as pendentes, `d1 migrations apply`, conferência dos checksums e de que cadastros, acessos e calendário não mudaram (o serviço novo `HAB` da 0052 é a única linha nova aceita em `ins_servicos`). A 0052 cria tabelas novas (habilitações) e não altera as existentes. Repetir o comando não reaplica. Qualquer outra diferença entre o banco remoto e o repositório interrompe sem publicar.

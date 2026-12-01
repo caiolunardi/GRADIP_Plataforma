@@ -22,6 +22,9 @@ erDiagram
     TEXT disciplina_id FK
     TEXT curriculo_codigo FK
   }
+  ec_cargas {
+    TEXT id PK
+  }
   ec_codigos_anteriores {
     TEXT disciplina_id PK, FK
     TEXT codigo PK
@@ -34,12 +37,19 @@ erDiagram
   }
   ec_disciplinas {
     TEXT id PK
+    TEXT substituida_por_id FK
+    TEXT importacao_id FK
+    TEXT criada_por_pessoa_id FK
+    TEXT atualizada_por_pessoa_id FK
     TEXT unidade_id FK
     TEXT departamento_id FK
     TEXT unidade_atendida_id FK
-    TEXT substituida_por_id FK
-    TEXT criada_por_pessoa_id FK
-    TEXT atualizada_por_pessoa_id FK
+  }
+  ec_historico {
+    INTEGER id PK
+    TEXT disciplina_id FK
+    TEXT importacao_id FK
+    TEXT pessoa_id FK
   }
   ec_importacao_curriculos {
     TEXT importacao_id PK, FK
@@ -103,12 +113,16 @@ erDiagram
   ec_curriculos |o--o{ ec_curriculos : "substituido_por_codigo"
   ins_habilitacoes ||--o{ ec_curriculos : "habilitacao_id"
   ins_cursos ||--o{ ec_curriculos : "curso_id"
-  pes_pessoas |o--o{ ec_disciplinas : "atualizada_por_pessoa_id"
-  pes_pessoas |o--o{ ec_disciplinas : "criada_por_pessoa_id"
-  ec_disciplinas |o--o{ ec_disciplinas : "substituida_por_id"
   ins_unidades |o--o{ ec_disciplinas : "unidade_atendida_id"
   ins_unidades |o--o{ ec_disciplinas : "departamento_id"
   ins_unidades |o--o{ ec_disciplinas : "unidade_id"
+  pes_pessoas |o--o{ ec_disciplinas : "atualizada_por_pessoa_id"
+  pes_pessoas |o--o{ ec_disciplinas : "criada_por_pessoa_id"
+  ec_cargas |o--o{ ec_disciplinas : "importacao_id"
+  ec_disciplinas |o--o{ ec_disciplinas : "substituida_por_id"
+  pes_pessoas |o--o{ ec_historico : "pessoa_id"
+  ec_cargas |o--o{ ec_historico : "importacao_id"
+  ec_disciplinas ||--o{ ec_historico : "disciplina_id"
   ec_curriculos ||--o{ ec_importacao_curriculos : "curriculo_codigo"
   ec_importacoes ||--o{ ec_importacao_curriculos : "importacao_id"
   pes_pessoas |o--o{ ec_importacoes : "realizada_por_pessoa_id"

@@ -49,7 +49,7 @@ flowchart BT
   dip -->|1| rc
   doc -->|4| pes
   ec -->|6| ins
-  ec -->|5| pes
+  ec -->|6| pes
   exc -->|1| ec
   exc -->|1| ins
   exc -->|1| pes
