@@ -1,0 +1,56 @@
+/* Central de notificações dos servidores: popup do perfil, selos do menu,
+   guia da fila e próximo passo do pedido. Usa só os tokens da V3. */
+.account-avatar{position:relative}
+.account-badge{position:absolute;top:-9px;right:-13px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:grid;place-items:center;font-size:10.5px;font-weight:750;line-height:1;background:var(--v3-critical);color:#fff;border:2px solid var(--v3-paper);box-sizing:content-box}
+.notif-central{padding:6px 4px 10px;border-bottom:1px solid var(--v3-outline);margin-bottom:6px}
+.notif-cabeca{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.notif-cabeca h2{display:flex;align-items:center;gap:8px;font-size:14px!important;margin:4px 4px 8px!important}
+.notif-total{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;font-size:11px;background:var(--v3-critical);color:#fff}
+.notif-atualizar{border:0;background:transparent;color:var(--v3-accent);font-size:12px;font-weight:650;cursor:pointer;padding:6px 8px;border-radius:6px}
+.notif-atualizar:hover{background:var(--v3-paper-muted)}
+.notif-atualizar[aria-disabled="true"]{opacity:.6;cursor:progress}
+.notif-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.notif-item a{display:flex;gap:10px;padding:10px;border-radius:10px;border:1px solid var(--v3-outline);background:var(--v3-paper-muted);color:var(--v3-ink);text-decoration:none}
+.notif-item a:hover{border-color:var(--v3-accent-outline);background:var(--v3-accent-soft)}
+.notif-item a:focus-visible{outline:2px solid var(--v3-focus);outline-offset:2px}
+.notif-marca{flex:0 0 4px;border-radius:4px;background:var(--v3-accent)}
+.notif-atencao .notif-marca{background:var(--v3-caution)}
+.notif-texto{display:grid;gap:4px;min-width:0}
+.notif-texto strong{font-size:13px;line-height:1.35}
+.notif-texto small{font-weight:400;font-size:12px;line-height:1.45;color:var(--v3-ink-secondary)}
+.notif-acao{font-size:12px;font-weight:700;color:var(--v3-accent)}
+.notif-novo{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:750;letter-spacing:.02em;background:var(--v3-accent);color:var(--v3-accent-on);vertical-align:1px}
+.notif-vazio{margin:0;padding:10px;font-size:12.5px;color:var(--v3-ink-secondary);display:grid;gap:3px}
+.notif-em-dia strong{color:var(--v3-affirm);font-size:13px}
+.notif-rodape{margin:8px 4px 0;font-size:11px;color:var(--v3-ink-secondary)}
+/* Painel dos Servidores */
+.notif-painel{margin:4px 0 16px}
+.notif-painel h3{font-size:14px;margin:0 0 8px}
+.notif-painel .notif-lista{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.notif-painel-vazio{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;padding:10px 12px;border-radius:10px;border:1px solid var(--v3-outline);background:var(--v3-paper-muted);font-size:13px}
+.notif-painel-vazio strong{color:var(--v3-affirm)}
+/* Menu lateral */
+.nav-item{position:relative}
+.nav-selo{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:inline-grid;place-items:center;font-size:11px;font-weight:750;background:var(--v3-critical);color:#fff;flex:0 0 auto}
+.nav-section[data-pendencias] .nav-section-symbol{position:relative}
+.nav-section[data-pendencias] .nav-section-symbol::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--v3-critical);border:2px solid var(--v3-paper)}
+/* Gerenciador: guia da fila e próximo passo */
+.trt-guia{margin:0 0 18px;padding:18px 20px;border-radius:var(--v3-r-lg,14px);border:1px solid var(--v3-accent-outline);background:var(--v3-accent-soft);color:var(--v3-ink)}
+.trt-guia-cabeca{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.trt-guia-kicker{margin:0;font-size:11px;font-weight:750;letter-spacing:.08em;color:var(--v3-accent)}
+.trt-guia h2{margin:4px 0;font-size:20px}
+.trt-guia p{margin:0}
+.trt-guia-passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:14px 0 0;padding:0;list-style:none;counter-reset:passo}
+.trt-guia-passos li{counter-increment:passo;display:flex;gap:9px;align-items:flex-start;padding:10px;border-radius:10px;background:var(--v3-paper);border:1px solid var(--v3-outline);font-size:13px;line-height:1.4}
+.trt-guia-passos li::before{content:counter(passo);flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:750;background:var(--v3-accent);color:var(--v3-accent-on)}
+.trt-guia-em-dia{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;border-color:var(--v3-outline);background:var(--v3-paper-muted)}
+.trt-guia-em-dia strong{color:var(--v3-affirm)}
+.trt-proximo{margin:14px 0;padding:12px 14px;border-radius:10px;border:1px solid var(--v3-outline);border-left:4px solid var(--v3-accent);background:var(--v3-paper-muted)}
+.trt-proximo strong{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--v3-accent)}
+.trt-proximo p{margin:6px 0 0}
+.trt-proximo .trt-actions{margin-top:10px}
+.trt-proximo-atencao{border-left-color:var(--v3-caution)}
+.trt-proximo-atencao strong{color:var(--v3-ink)}
+.trt-proximo-feito{border-left-color:var(--v3-affirm)}
+.trt-proximo-feito strong{color:var(--v3-affirm)}
+@media (prefers-reduced-motion:no-preference){.notif-item a{transition:background var(--v3-dur-fast,.12s),border-color var(--v3-dur-fast,.12s)}}

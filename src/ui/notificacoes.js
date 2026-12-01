@@ -1,0 +1,82 @@
+// Central de notificações do portal dos servidores.
+// As tarefas saem do resumo do atendimento (só contagens e instantes, sem
+// nomes): cada uma diz o que aconteceu, o que fazer e leva ao lugar certo.
+import {esc} from './escape.js';
+
+const ROTA_TRT='#/servidor/gerenciador-trancamento';
+export const rotaTrt=estado=>ROTA_TRT+'?estado='+(['CONCLUIDO','INDEFERIDO'].includes(estado)?estado:'PENDENTE');
+const plural=(n,um,varios)=>`${n} ${n===1?um:varios}`;
+const inteiro=v=>Number.isInteger(v)&&v>=0?v:0;
+
+export function haQuanto(iso,agora=Date.now()){
+ const t=Date.parse(iso??'');if(!Number.isFinite(t))return '';
+ const min=Math.max(0,Math.floor((agora-t)/60000));
+ if(min<2)return 'agora há pouco';
+ if(min<60)return `há ${min} minutos`;
+ const h=Math.floor(min/60);if(h<24)return h===1?'há 1 hora':`há ${h} horas`;
+ const d=Math.floor(h/24);return d===1?'há 1 dia':`há ${d} dias`;
+}
+export const dataCurta=iso=>{const t=Date.parse(iso??'');return Number.isFinite(t)?new Date(t).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';};
+
+// Tarefas do Trancamento total, da mais urgente para a informativa.
+// nivel: 'acao' (cabe à equipe agir) ou 'atencao' (algo impede o trabalho).
+export function tarefasAtendimento(r,{visto=null,agora=Date.now()}={}){
+ if(!r||!Number.isInteger(r.pendentes))return [];
+ const t=[],pend=inteiro(r.pendentes),semId=Math.min(pend,inteiro(r.pendentes_sem_identificacao)),semAviso=inteiro(r.concluidos_sem_aviso),falhas=inteiro(r.avisos_nao_entregues);
+ if(pend){
+  const quando=r.pendente_mais_antigo_em?`O ${pend===1?'pedido chegou':'mais antigo chegou'} ${haQuanto(r.pendente_mais_antigo_em,agora)} (${dataCurta(r.pendente_mais_antigo_em)}).`:'';
+  t.push({id:'trt-pendentes',modulo:'gerenciador-trancamento',nivel:'acao',quantidade:pend,
+   novo:Boolean(visto&&r.pendente_mais_recente_em&&r.pendente_mais_recente_em>visto),
+   titulo:pend===1?'1 pedido de trancamento total aguarda atendimento':`${pend} pedidos de trancamento total aguardam atendimento`,
+   detalhe:`${quando} Abra o pedido, confira os dados e registre a conclusão ou indefira com o motivo.`.trim(),
+   acao:pend===1?'Atender o pedido':'Atender a partir do mais antigo',rota:rotaTrt('PENDENTE')});
+ }
+ if(semId)t.push({id:'trt-identificacao',modulo:'gerenciador-trancamento',nivel:'atencao',quantidade:semId,
+  titulo:`${plural(semId,'pedido precisa','pedidos precisam')} da identificação conferida`,
+  detalhe:'Enquanto a identificação não for confirmada, não dá para concluir nem indeferir. Procure a administração do GRADIP.',
+  acao:'Ver pedidos pendentes',rota:rotaTrt('PENDENTE')});
+ if(falhas)t.push({id:'trt-avisos-falhos',modulo:'gerenciador-trancamento',nivel:'atencao',quantidade:falhas,
+  titulo:falhas===1?'1 e-mail ao aluno não foi entregue':`${falhas} e-mails a alunos não foram entregues`,
+  detalhe:'No pedido, o aviso aparece como "Não enviado" ou "Envio não confirmado". Confira o contato e envie de novo.',
+  acao:'Abrir os pedidos',rota:rotaTrt(r.avisos_nao_entregues_estado)});
+ if(semAviso)t.push({id:'trt-sem-aviso',modulo:'gerenciador-trancamento',nivel:'acao',quantidade:semAviso,
+  titulo:semAviso===1?'1 atendimento concluído sem aviso ao aluno':`${semAviso} atendimentos concluídos sem aviso ao aluno`,
+  detalhe:'Abra o pedido em Concluídos e use "Avisar que o pedido foi atendido". Conta os últimos 30 dias.',
+  acao:'Ver concluídos',rota:rotaTrt('CONCLUIDO')});
+ return t;
+}
+// A conferência de identificação é um subconjunto dos pendentes: não soma.
+const contaNoTotal=x=>x.id!=='trt-identificacao';
+export const totalTarefas=tarefas=>tarefas.filter(contaNoTotal).reduce((n,x)=>n+x.quantidade,0);
+export function totalPorModulo(tarefas){const m={};for(const x of tarefas.filter(contaNoTotal))m[x.modulo]=(m[x.modulo]??0)+x.quantidade;return m;}
+
+const item=(x,extra='')=>`<li class="notif-item notif-${x.nivel}"><a href="${esc(x.rota)}" ${extra}><span class="notif-marca" aria-hidden="true"></span><span class="notif-texto"><strong>${esc(x.titulo)}${x.novo?' <span class="notif-novo">Novo</span>':''}</strong><small>${esc(x.detalhe)}</small><span class="notif-acao">${esc(x.acao)} →</span></span></a></li>`;
+
+// Seção do popup do perfil.
+export function renderCentralConta(n){
+ if(!n?.ativo)return '';
+ const tarefas=n.tarefas??[],total=totalTarefas(tarefas);
+ const corpo=n.erro&&!n.resumo?`<p class="notif-vazio" role="alert">${esc(n.erro)}</p>`:n.carregando&&!n.resumo?'<p class="notif-vazio" role="status">Consultando o que precisa de você…</p>':tarefas.length?`<ul class="notif-lista">${tarefas.map(x=>item(x,'data-notif-link')).join('')}</ul>`:'<p class="notif-vazio notif-em-dia"><strong>Tudo em dia</strong><small>Nenhum pedido aguarda a equipe agora.</small></p>';
+ const quando=n.resumo?.atualizado_em?`Atualizado às ${esc(new Date(n.resumo.atualizado_em).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}))}`:'';
+ return `<section class="notif-central" aria-labelledby="notif-titulo"><header class="notif-cabeca"><h2 id="notif-titulo">Para fazer${total?` <span class="notif-total">${total}</span>`:''}</h2><button type="button" class="notif-atualizar" data-notif="atualizar" aria-disabled="${Boolean(n.carregando)}">${n.carregando?'Atualizando…':'Atualizar'}</button></header>${corpo}${quando?`<p class="notif-rodape">${quando}${n.resumo?.ensaio?' · ensaio de apresentação':''}</p>`:''}</section>`;
+}
+
+// Bloco "O que precisa de você" do Painel dos Servidores.
+export function renderTarefasPainel(tarefas){
+ if(!tarefas.length)return '<div class="notif-painel notif-painel-vazio"><strong>Tudo em dia</strong><span>Nenhum pedido aguarda a equipe agora.</span></div>';
+ return `<div class="notif-painel"><h3>O que precisa de você</h3><ul class="notif-lista">${tarefas.map(x=>item(x)).join('')}</ul></div>`;
+}
+
+// Próximo passo de um pedido aberto no gerenciador.
+export function proximoPassoTrt(f,{editar=true,proximo=null}={}){
+ if(!f)return null;
+ const avisos=f.avisos??[],ultimo=avisos.at(-1),falhou=['FALHOU','ENVIO_INCERTO','FALHA_DEFINITIVA'].includes(ultimo?.estado);
+ const atendido=avisos.some(a=>a.finalidade==='AVISO_CONCLUSAO');
+ if(!editar)return {nivel:'info',texto:'Seu acesso permite consultar este pedido. O atendimento é feito por quem tem permissão de edição.'};
+ if(f.estado==='PENDENTE'&&f.identificacao!=='CONFIRMADA')return {nivel:'atencao',texto:'A identificação deste pedido ainda não foi confirmada. Enquanto isso, não dá para concluir nem indeferir. Procure a administração do GRADIP.'};
+ if(f.estado==='PENDENTE')return {nivel:'acao',texto:'Confira os dados e a justificativa, efetive o trancamento conforme o procedimento da equipe e clique em "Registrar conclusão". Se o pedido não puder ser atendido, indefira com o motivo.'};
+ if(falhou)return {nivel:'atencao',texto:'O último e-mail ao aluno não foi entregue. Confira o contato e envie de novo pelo quadro "Avisar o aluno por e-mail".',proximo};
+ if(f.estado==='CONCLUIDO'&&!f.ensaio&&!atendido)return {nivel:'acao',texto:'Atendimento registrado. Falta avisar o aluno de que o pedido foi atendido.',botaoAviso:true,proximo};
+ if(f.estado==='INDEFERIDO')return {nivel:'feito',texto:f.ensaio?'Pedido de ensaio indeferido. Nenhum e-mail é enviado no ensaio.':'Pedido indeferido. O motivo foi enviado ao aluno por e-mail. Reabra só se a decisão mudar.',proximo};
+ return {nivel:'feito',texto:f.ensaio?'Ensaio concluído. Pedidos de ensaio não enviam e-mail.':'Atendimento concluído e aluno avisado. Nada mais a fazer neste pedido.',proximo};
+}

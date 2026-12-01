@@ -213,3 +213,22 @@ test('Indeferimento (TRT-R10, 0051): motivo obrigatório vai por e-mail e fica v
  assert.equal((await um(c.db,'SELECT count(*) n FROM int_mensagens')).n,antes);assert.equal((await um(c.db,'SELECT estado_codigo e FROM sol_solicitacoes WHERE id=?1',e.id)).e,'INDEFERIDO');
  assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
 });
+
+test('Central de notificações: o resumo orienta o trabalho só com contagens e instantes',async t=>{
+ const c=await preparar(t),d1=dados(),d2=dados();for(const d of [d1,d2])assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);
+ const resumo=async()=>sucesso(await c.equipe('TRT.PEDIDOS.LISTAR',{resumo:true}));
+ let r=await resumo();assert.equal(r.pendentes,2);assert.match(r.pendente_mais_antigo_em,/^\d{4}-\d{2}-\d{2}T/);assert.ok(r.pendente_mais_recente_em>=r.pendente_mais_antigo_em);
+ assert.equal(r.pendentes_sem_identificacao,0);assert.equal(r.concluidos_sem_aviso,0);assert.equal(r.avisos_nao_entregues,0);assert.equal(r.avisos_nao_entregues_estado,null);
+ for(const segredo of ['Pessoa','JUSTIFICATIVA','contato@',d1.id,d2.id])assert.ok(!JSON.stringify(r).includes(segredo),segredo);
+ // Concluído sem o aviso de atendimento vira tarefa; o aviso a encerra.
+ sucesso(await c.equipe('TRT.PEDIDO.CONCLUIR',{id:d1.id,versao:1}));r=await resumo();assert.equal(r.pendentes,1);assert.equal(r.concluidos_sem_aviso,1);
+ sucesso(await c.equipe('TRT.ALUNO.AVISAR',{id:d1.id,versao:2,modelo:'ATENDIDO'}));r=await resumo();assert.equal(r.concluidos_sem_aviso,0);
+ // O último e-mail ao aluno falhou: a central aponta a situação do pedido.
+ await c.db.prepare("UPDATE int_mensagens SET estado='FALHOU' WHERE id IN (SELECT mensagem_id FROM sol_notificacoes WHERE solicitacao_id=?1 AND finalidade='AVISO_CONCLUSAO')").bind(d1.id).run();
+ r=await resumo();assert.equal(r.avisos_nao_entregues,1);assert.equal(r.avisos_nao_entregues_estado,'CONCLUIDO');
+ // Pedido concluído há mais de 30 dias sem aviso não volta a cobrar a equipe.
+ await c.db.prepare("DELETE FROM sol_notificacoes WHERE solicitacao_id=?1 AND finalidade='AVISO_CONCLUSAO'").bind(d1.id).run();
+ r=await resumo();assert.equal(r.avisos_nao_entregues,0);assert.equal(r.concluidos_sem_aviso,1);
+ await c.db.prepare("UPDATE sol_solicitacoes SET estado_alterado_em='2026-01-01T00:00:00.000Z' WHERE id=?1").bind(d1.id).run();
+ r=await resumo();assert.equal(r.concluidos_sem_aviso,0);
+});
