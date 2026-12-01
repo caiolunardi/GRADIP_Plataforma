@@ -100,8 +100,8 @@ function aplicarSelosNav(n=notificacoesController?.estado()){
   g.toggleAttribute('data-pendencias',q>0);let aviso=g.querySelector('.nav-section-pendencias');
   if(!q){aviso?.remove();return;}if(!aviso){aviso=document.createElement('span');aviso.className='nav-section-pendencias visually-hidden';g.querySelector('.nav-section-label')?.after(aviso);}aviso.textContent=` (${q} ${q===1?'pendência':'pendências'})`;});
 }
-try{if(trtAtivo()&&fixedAudience!=='aluno')notificacoesController=criarControleNotificacoes({aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);if(state.view==='gerenciador-trancamento')queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
-const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(state.audience==='servidor'?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(trtController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
+try{if(trtAtivo())notificacoesController=criarControleNotificacoes({aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);if(['gerenciador-trancamento','meus-pedidos'].includes(state.view))queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
+const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(trtController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
 window.addEventListener('gradip-sessao-iniciada',()=>{state.equipeAcesso=null;queueMicrotask(()=>paintPage());});
 function mountConta(){contaController.montar(document.querySelector('[data-account-host]'));}
 function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');pessoasController?.montar(el);filtrarAcessos();}
@@ -134,7 +134,7 @@ function initShell(){
  notificacoesController&&contaController.definirNotificacoes(notificacoesController.estado());
  aposPintar();
 }
-function aposPintar(){aplicarSelosNav();if(state.view==='gerenciador-trancamento')notificacoesController?.marcarVisto();}
+function aposPintar(){aplicarSelosNav();if(['gerenciador-trancamento','meus-pedidos'].includes(state.view))notificacoesController?.marcarVisto();}
 function paintPage(){
  const m=byId[state.view]||byId.inicio;
  const content=document.querySelector(".content-body");
