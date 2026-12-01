@@ -40,7 +40,7 @@ O aluno informa o ano de ingresso (de 1950 ao ano atual, EXC-R10), o curso e as 
 
 Cada disciplina é procurada na base pelo código: o nome vem do cadastro, um código antigo é trocado pelo atual e um código fora do cadastro aceita o nome digitado (EXC-R04). O item guarda o código e o nome como ficaram, e a referência à disciplina quando ela existe. A mesma disciplina duas vezes no pedido é recusada pelo índice único (EXC-R03). Se a disciplina já está num pedido pendente do mesmo aluno, a página avisa e deixa enviar (EXC-R06); não há limite de pedidos por aluno (EXC-R07).
 
-A equipe atende em ordem de chegada (EXC-R08). Concluir é por disciplina (`EXC.ITEM.CONCLUIR`, com a versão do item): quando a última disciplina pendente é concluída, o mesmo batch passa o pedido a CONCLUIDO, com o evento na linha do tempo (EXC-R05, ficha na seção 4 do [REGRAS_DE_NEGOCIO.md](../../REGRAS_DE_NEGOCIO.md)). Pedido processado não volta: não há operação de reabrir (EXC-R08).
+A equipe atende em ordem de chegada (EXC-R08). Decidir é por disciplina (`EXC.ITEM.DECIDIR`, excluída ou indeferida com motivo, com a versão do item, EXC-R12): quando a última disciplina pendente é concluída, o mesmo batch passa o pedido a CONCLUIDO, com o evento na linha do tempo (EXC-R05, ficha na seção 4 do [REGRAS_DE_NEGOCIO.md](../../REGRAS_DE_NEGOCIO.md)). Pedido processado não volta: não há operação de reabrir (EXC-R08).
 
 O que o gerenciador do legado faz além disso não é conhecido, porque ele está fora do repositório (L-01): se a equipe pode recusar uma disciplina, se avisa o aluno na conclusão, se há outras situações além de "concluído". A proposta não inventa nenhuma delas, e o levantamento com o Serviço de Graduação vem antes do pacote P4 do módulo (RI-07).
 
@@ -65,7 +65,7 @@ O aluno informa o ano de ingresso (de 2000 ao ano atual, TRT-R04), o e-mail para
 | Tipo | Estado | Classe | Pendência da equipe | Entra por | Sai por |
 |---|---|---|---|---|---|
 | EXC | PENDENTE (inicial) | aberta | sim | `EXC.PEDIDO.ENVIAR` | conclusão do último item |
-| EXC | CONCLUIDO | encerrada | não | `EXC.ITEM.CONCLUIR` do último item | nenhuma (EXC-R08) |
+| EXC | CONCLUIDO | encerrada | não | `EXC.ITEM.DECIDIR` do último item | `EXC.ITEM.REABRIR` de uma disciplina volta a PENDENTE (EXC-R13) |
 | TRP | PENDENTE (inicial) | aberta | sim | `TRP.PEDIDO.ENVIAR` | desconhecido (L-01) |
 | TRT | PENDENTE (inicial) | aberta | sim | `TRT.PEDIDO.ENVIAR`, `TRT.PEDIDO.REABRIR` | `TRT.PEDIDO.CONCLUIR` |
 | TRT | CONCLUIDO | encerrada | não | `TRT.PEDIDO.CONCLUIR` | `TRT.PEDIDO.REABRIR` |
@@ -93,7 +93,7 @@ No diagrama, TRT_PENDENTE e TRT_CONCLUIDO são os estados PENDENTE e CONCLUIDO d
 |---|---|---|---|
 | `EXC.PEDIDO.ENVIAR`, `TRP.PEDIDO.ENVIAR`, `TRT.PEDIDO.ENVIAR` | alteração | conta institucional | o próprio aluno |
 | `EXC.PEDIDOS.LISTAR`, `EXC.PEDIDO.ABRIR` | leitura de dado restrito | perfil | `exc.LEITOR`, `exc.ADMINISTRADOR` |
-| `EXC.ITEM.CONCLUIR`, `EXC.NOTA.ACRESCENTAR` | alteração | perfil | `exc.ADMINISTRADOR` |
+| `EXC.ITEM.DECIDIR`, `EXC.ITEM.REABRIR`, `EXC.NOTA.ACRESCENTAR`, `EXC.ALUNO.AVISAR` | alteração | perfil | `exc.ADMINISTRADOR` |
 | `TRP.PEDIDOS.LISTAR`, `TRP.PEDIDO.ABRIR` | leitura de dado restrito | perfil | `trp.LEITOR` |
 | `TRT.PEDIDOS.LISTAR`, `TRT.PEDIDO.ABRIR`, `TRT.HISTORICO.BUSCAR` | leitura de dado restrito | perfil | `trt.LEITOR`, `trt.ADMINISTRADOR` |
 | `TRT.RELATORIO.GERAR` | leitura, só contagens | perfil | `trt.LEITOR`, `trt.ADMINISTRADOR` |

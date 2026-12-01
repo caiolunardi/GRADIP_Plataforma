@@ -269,3 +269,21 @@ export const reacoes = [
     ],
   },
 ];
+
+// Pedido com partes decididas uma a uma (EXC, B4): o módulo diz a condição e
+// o sol grava o evento e o estado, mantendo a escrita em sol_* neste módulo.
+// Evento interno de uma parte (visível só à equipe); o estado não muda.
+export const eventoInterno = (detalhe) => `INSERT INTO sol_eventos (solicitacao_id, tipo_codigo, tipo_evento_codigo, ocorrido_em, estado_anterior_codigo, estado_novo_codigo, detalhe, versao_solicitacao, ator_pessoa_id, execucao_id, visivel_titular)
+ SELECT id, tipo_codigo, 'ESTADO_ALTERADO', ${INSTANTE}, estado_codigo, estado_codigo, ${detalhe}, versao + 1, ${ATOR}, $exec, 0 FROM sol_solicitacoes WHERE id = $entidade AND ${MARCA}`;
+// Troca de estado só quando a condição vale; a versão sobe sempre.
+export function mudancaCondicional({ de, para, condicao = '1' }) {
+  return [
+    alteracao({ tabela: 'sol_solicitacoes', registro: '$entidade', campo: 'estado_codigo', anterior: 'estado_codigo', novo: `'${para}'`, de: 'sol_solicitacoes', condicao: `id = $entidade AND estado_codigo = '${de}' AND ${condicao}` }),
+    `INSERT INTO sol_eventos (solicitacao_id, tipo_codigo, tipo_evento_codigo, ocorrido_em, estado_anterior_codigo, estado_novo_codigo, versao_solicitacao, ator_pessoa_id, execucao_id, visivel_titular)
+ SELECT id, tipo_codigo, 'ESTADO_ALTERADO', ${INSTANTE}, estado_codigo, '${para}', versao + 1, ${ATOR}, $exec, 1 FROM sol_solicitacoes WHERE id = $entidade AND estado_codigo = '${de}' AND ${condicao} AND ${MARCA}`,
+    `UPDATE sol_solicitacoes SET estado_alterado_em = CASE WHEN estado_codigo = '${de}' AND ${condicao} THEN ${INSTANTE} ELSE estado_alterado_em END,
+      encerrado_em = CASE WHEN estado_codigo = '${de}' AND ${condicao} THEN CASE WHEN (SELECT classe FROM sol_estados WHERE tipo_codigo = sol_solicitacoes.tipo_codigo AND codigo = '${para}') = 'ENCERRADA' THEN ${INSTANTE} ELSE NULL END ELSE encerrado_em END,
+      estado_codigo = CASE WHEN estado_codigo = '${de}' AND ${condicao} THEN '${para}' ELSE estado_codigo END,
+      versao = versao + 1 WHERE id = $entidade AND ${MARCA}`,
+  ];
+}

@@ -31,7 +31,9 @@ const msg = {
   PERIODO_INVALIDO:'Confira o período de recebimento. A data final deve ser igual ou posterior à inicial.',
   AVISO_JA_ENVIADO:'Este aviso já foi enviado. Clique de novo no botão para confirmar um novo envio.', AVISO_RECENTE:'Um aviso deste pedido saiu há menos de 2 minutos. Aguarde antes de enviar outro.',
   PROGRAMA_INDISPONIVEL:'Um dos programas escolhidos não está disponível. Atualize a página.', ANO_INGRESSO_INVALIDO:'Confira o ano de ingresso.', CONFIRMACAO_NECESSARIA:'Confirme a declaração de ciência.',
-  PEDIDO_SOMENTE_LEITURA:'Pedidos do histórico 2021–2022 são só para consulta.', PEDIDO_INEXISTENTE:'O pedido não foi encontrado. Atualize a fila.',
+  PEDIDO_SOMENTE_LEITURA:'Pedidos do histórico 2021–2022 são só para consulta.',
+  DISCIPLINA_SEM_NOME:'Uma das disciplinas não está no catálogo. Digite o nome dela.', DISCIPLINA_REPETIDA:'A mesma disciplina aparece mais de uma vez no pedido.', QUANTIDADE_DE_DISCIPLINAS:'Informe de 1 a 6 disciplinas.', CODIGO_INVALIDO:'Confira o código da disciplina: de 3 a 12 letras ou números, sem espaços.', TURMA_INVALIDA:'Informe a turma de cada disciplina (até 20 caracteres).',
+  HABILITACAO_INDISPONIVEL:'Uma das habilitações escolhidas não está disponível. Atualize a página.', ITEM_JA_DECIDIDO:'Esta disciplina já foi decidida. Atualize o pedido.', ITEM_PENDENTE:'Esta disciplina ainda não foi decidida.', ITEM_INEXISTENTE:'A disciplina não foi encontrada no pedido. Atualize o pedido.', PEDIDO_INEXISTENTE:'O pedido não foi encontrado. Atualize a fila.',
   AVISO_EM_ENSAIO:'Pedidos de ensaio não enviam e-mail.', SEM_EMAIL:'O pedido não tem e-mail para o aviso.', PEDIDO_NAO_CONCLUIDO:'Registre a conclusão antes de enviar o aviso de atendimento.', TEXTO_LONGO_DEMAIS:'A mensagem passa de 2.000 caracteres.',
 };
 export function validarTrt(d,ano=new Date().getFullYear(),ensaio=false) {

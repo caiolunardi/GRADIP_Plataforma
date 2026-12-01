@@ -10,7 +10,7 @@ erDiagram
     TEXT solicitacao_id PK, FK
     INTEGER ordem PK
     TEXT disciplina_id FK
-    TEXT concluida_por_pessoa_id FK
+    TEXT decidida_por_pessoa_id FK
   }
   exc_pedido_habilitacoes {
     TEXT solicitacao_id PK, FK
@@ -111,7 +111,7 @@ erDiagram
     TEXT solicitacao_id PK, FK
     TEXT tipo_codigo FK
   }
-  pes_pessoas |o--o{ exc_itens : "concluida_por_pessoa_id"
+  pes_pessoas |o--o{ exc_itens : "decidida_por_pessoa_id"
   ec_disciplinas |o--o{ exc_itens : "disciplina_id"
   exc_pedidos ||--o{ exc_itens : "solicitacao_id"
   ins_habilitacoes ||--o{ exc_pedido_habilitacoes : "habilitacao_id"

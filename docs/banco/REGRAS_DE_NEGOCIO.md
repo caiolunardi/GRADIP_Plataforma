@@ -149,14 +149,14 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | Fonte | F06 (critério do formulário, igual ao do Painel dos servidores: pendente se alguma linha do pedido não tem "conclu" na coluna T); classe CI, confiança Confirmado |
 | Condições | pedidos de exclusão |
 | Entradas | situação de cada item |
-| Validações | ao concluir um item, conferir se ainda há item não concluído |
-| Resultado | o último item concluído passa o pedido a CONCLUIDO no mesmo batch |
+| Validações | ao decidir um item, conferir se ainda há item pendente |
+| Resultado | a última disciplina decidida (excluída ou indeferida, EXC-R12) passa o pedido a CONCLUIDO no mesmo batch |
 | Efeitos colaterais | linha do tempo; evento de auditoria por item |
-| Estados | PENDENTE → CONCLUIDO; sem volta (EXC-R08) |
+| Estados | PENDENTE → CONCLUIDO; volta a PENDENTE só pela correção de uma disciplina (EXC-R13) |
 | Exceções | pedidos antigos sem Pedido ID: uma linha por pedido (regra de migração) |
-| Mensagens | `ITEM_JA_CONCLUIDO` (proposta) |
+| Mensagens | `ITEM_JA_DECIDIDO`, `VERSAO_SUPERADA` |
 | Entidades | `exc_itens`, `sol_solicitacoes`, `sol_eventos` |
-| Operações | `EXC.ITEM.CONCLUIR` |
+| Operações | `EXC.ITEM.DECIDIR`, `EXC.ITEM.REABRIR` |
 | Testes | P2 |
 | Estado | vigente no legado |
 | Histórico | 12/11/2026: registrada |
@@ -335,13 +335,16 @@ O evento (`aud_eventos`) também não guarda nome, Nº USP nem e-mail do aluno, 
 | EXC-R02 | De 1 a 6 disciplinas por pedido | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens | P2 |
 | EXC-R03 | Disciplina repetida no mesmo pedido é recusada | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens (índice único) | DDL |
 | EXC-R04 | Nome vem do cadastro; código antigo vira o atual; código fora do cadastro aceita o nome digitado | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens, ec_codigos_anteriores | P2 |
-| EXC-R05 | Pendente enquanto alguma disciplina não foi concluída (ficha na seção 4) | F06 | CI | Confirmado | vigente | EXC.ITEM.CONCLUIR | exc_itens, sol_solicitacoes | P2 |
+| EXC-R05 | Pendente enquanto alguma disciplina não foi decidida (ficha na seção 4) | F06 | CI | Confirmado | vigente | EXC.ITEM.DECIDIR | exc_itens, sol_solicitacoes | P2 |
 | EXC-R06 | Aviso, sem bloqueio, se a disciplina já está em pedido pendente | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens | P2 |
 | EXC-R07 | Sem limite de pedidos por aluno: o formulário mostra o histórico de vários pedidos do mesmo aluno e aceita novo envio, e nenhum trecho examinado impõe limite (evidência por ausência; nota abaixo da tabela) | F06 | CI | Indiciária | vigente no legado; confirmar com o Serviço de Graduação no P4 de Exclusão | EXC.PEDIDO.ENVIAR | — | P4 (Exclusão) |
-| EXC-R08 | Pedido processado não volta; atendimento em ordem de chegada | F06 | CI | Documentado | vigente | EXC.ITEM.CONCLUIR, EXC.PEDIDOS.LISTAR | sol_estados | P2 |
+| EXC-R08 | Atendimento em ordem de chegada; o pedido decidido só volta pela correção de uma disciplina (EXC-R13) | F06 | CI | Documentado | vigente (revista no B4, 01/12/2026) | EXC.ITEM.DECIDIR, EXC.PEDIDOS.LISTAR | sol_estados | P4 (Exclusão) |
 | EXC-R09 | Turma é texto de até 20 caracteres | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_itens | DDL |
 | EXC-R10 | Ano de ingresso de 1950 até o ano atual | F06 | CI | Confirmado | vigente | EXC.PEDIDO.ENVIAR | exc_pedidos | P2 |
 | EXC-R11 | O aviso "Atenção" mostra a hora de encerramento com a data de fim da retificação (confirmado com o Serviço de Graduação na versão 1.0) | F06 | DR | Confirmado | vigente | EXC.PEDIDO.ENVIAR (página) | ins_periodos_letivos | P4 |
+| EXC-R12 | A equipe decide cada disciplina: excluída ou indeferida; o indeferimento exige motivo (10 a 2.000 caracteres), que o aluno vê no aviso e em Meus pedidos | Decisão do responsável (01/12/2026) | DR | Confirmado | vigente | EXC.ITEM.DECIDIR | exc_itens | P4 (Exclusão) |
+| EXC-R13 | Reabrir uma disciplina decidida é exceção para corrigir engano: apaga a decisão (a anterior fica no histórico) e devolve o pedido concluído a pendente no mesmo batch | Decisão do responsável (01/12/2026), como HAB-R05 | DR | Confirmado | vigente | EXC.ITEM.REABRIR | exc_itens, sol_solicitacoes, aud_alteracoes | P4 (Exclusão) |
+| EXC-R14 | O aviso ao aluno é ação separada da decisão: com o pedido concluído, lista o resultado de cada disciplina (e o motivo das indeferidas); mensagem livre a qualquer momento; aviso já enviado exige confirmação | Decisão do responsável (01/12/2026), molde de TRT/HAB | DR | Confirmado | vigente | EXC.ALUNO.AVISAR | sol_notificacoes, int_mensagens | P4 (Exclusão) |
 
 **Confiança de `EXC-R07` (16/11/2026, mandato 04 da P0, correção CL-4).** A confiança passou de Confirmado para Indiciária, como pedem o achado N-01 e a condição C3 do [parecer da P0](https://github.com/caiolunardi/GRADIP_Plataforma/blob/45263ac171efa0c523a98908f713f8d2ca216365/docs/auditorias/banco-claude-p0-20261115/PARECER_P0.md) e a [seção 5 do `FIDELIDADE_LEGADO.md`](https://github.com/caiolunardi/GRADIP_Plataforma/blob/eef7ec788dac1b65f7ac1fd5e68c4308ab74f906/docs/banco-comparativo/FIDELIDADE_LEGADO.md#5-força-da-evidência-e-escopo-exc-r07-e-aud-r04) do confronto das propostas (PR #18 @ `eef7ec7`). O recorte examinado é `sistemas/exclusao-disciplinas/formulario/src/Codigo.gs` @ `a08959c` (F06): L567 (um pedido fica pendente enquanto alguma disciplina não foi concluída), L613–624 (agrupamento das linhas em pedidos), L632 (`buscarHistorico_`) e L698 (o histórico volta à página). O arquivo limita as disciplinas de cada pedido (L96 e L799, `EXC-R02`), mas nenhum trecho examinado proíbe um novo pedido nem conta os anteriores. É evidência por ausência de condição, não prova de que nenhuma outra camada limite os pedidos (uma orientação dada à equipe fora do código, por exemplo). No P4 de Exclusão, a confirmação com o Serviço de Graduação fica registrada no levantamento do módulo, e o teste com o ID da regra confere que a plataforma aceita mais de um pedido do mesmo aluno. Se o Serviço informar um limite, a regra muda no registro, com histórico, antes do código ([PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md), seção 12).
 
@@ -512,3 +515,4 @@ O evento (`aud_eventos`) também não guarda nome, Nº USP nem e-mail do aluno, 
 | 22/11/2026 | Mandato 12 do P3 (D-048): ACE-R02 ampliada às contas `@gmail.com` admitidas em `ace_admissoes` (migration 0046); ACE-R07 restrita à rota Workspace, com a conta vinculada sozinha sem operações de perfil até a confirmação (recomendação do autor). Nenhuma regra nova |
 | 01/12/2026 | B3 do cronograma de migração: EC-R20 a EC-R22 e PES-R09 registradas (carga da planilha DISCIPLINAS com plano, consulta restrita dos formulários, pedido histórico preservado; exportação inteira da lista de pessoas) |
 | 01/12/2026 | Segunda parte do B3, a pedido do responsável (carga completa da planilha): EC-R23 registrada (oferta por habilitação e requisitos vindos da planilha) |
+| 01/12/2026 | B4 do cronograma (Exclusão de disciplinas): decisão por disciplina escolhida pelo responsável; EXC-R12 a EXC-R14 registradas; EXC-R05 e EXC-R08 revistas (a correção de uma disciplina devolve o pedido a pendente) |

@@ -2,7 +2,7 @@ import {trtConfig} from './trancamento-total.js';
 import {rotulosPeriodo} from '../../shared/formularios-periodos.mjs';
 import {filtrarServicosAluno} from '../ui/aluno-secoes.js';
 // Formulários integrados ao portal: trancamento total (B1) e abertura de habilitação (B2).
-const NATIVOS=['trancamento-total','abertura-form'];
+const NATIVOS=['trancamento-total','abertura-form','exclusao-form'];
 export function criarControleCatalogo({config=trtConfig,fetchImpl=globalThis.fetch}={}){
  let host,abort,geracao=0,consulta=0,timer;
  const data=v=>new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});

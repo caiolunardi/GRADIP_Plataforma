@@ -1,5 +1,15 @@
 # Pendências — GRADIP Plataforma
 
+## Exclusão de disciplinas — rodada 159
+
+- [ ] Revisar e fazer o merge do PR do B4.
+- [ ] Aprovar os textos do formulário e do e-mail de resultado (rascunho do Claude).
+- [ ] PC de casa: `-AtualizarPortais` (0056) e publicação única.
+- [ ] Programar a janela de Exclusão (retificação de matrícula) em Formulários e períodos.
+- [ ] Março de 2027: `EXC_LIBERADO=1` no Worker do portal real.
+- [ ] Importador do histórico da planilha de respostas (`-HistoricoExc`, com plano), em rodada própria.
+- [ ] Depois de todos os formulários (incluindo grade horária): sistema de chamados, aberto também a usuários externos (dito em 01/12/2026).
+
 ## Consolidação no main — rodada 154
 
 - [x] Branch de consolidação da linha principal (#13 … #53) e varredura de segredos e dados reais.

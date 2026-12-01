@@ -1,21 +1,26 @@
 -- =====================================================================
 -- PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO
--- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
+-- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026), revista no B4 (01/12/2026)
 -- Módulo exc (Exclusão de disciplinas) · camada DOMINIO
--- Estado: PROPOSTO. Futura migration: 0020_exc_exclusao_disciplinas.sql
+-- Migration: migrations/0056_exc_exclusao_disciplinas.sql
+-- Natureza: CRIACAO · Pacote: P4 · ADR: ADR-B007 · Regras: EXC-R01, EXC-R02, EXC-R03, EXC-R04, EXC-R05, EXC-R06, EXC-R08, EXC-R09, EXC-R12, EXC-R13, EXC-R14
+-- Registro: Cria o subtipo, as disciplinas do pedido com decisão por disciplina, o catálogo da exclusão de disciplinas e o serviço sazonal EXC (fechado até a equipe programar a janela), sem atribuir perfis a pessoas; preserva as migrations 0001–0055 aplicadas.
 -- Subtipo de sol_solicitacoes. O legado grava uma linha por disciplina
 -- (colunas A–T por posição) com o mesmo Pedido ID; aqui o pedido é uma
--- linha e cada disciplina é um item com situação própria. O gerenciador
--- do legado está fora do repositório (L-01): estados além de pendente e
--- concluído não são conhecidos e não foram inventados.
+-- linha e cada disciplina é um item com decisão própria: excluída ou
+-- indeferida, com o motivo ao aluno (EXC-R12). O pedido fica PENDENTE
+-- enquanto alguma disciplina falta e passa a CONCLUIDO quando a última é
+-- decidida (EXC-R05). Reabrir uma disciplina é exceção para corrigir
+-- engano e devolve o pedido a PENDENTE (EXC-R13). O aviso ao aluno é ação
+-- separada, com o resultado de cada disciplina (EXC-R14).
 -- =====================================================================
 
 INSERT INTO sol_tipos (codigo, nome, modulo_codigo, prefixo_protocolo, aceita_identificacao_pendente, descricao, ativo) VALUES
-  ('EXC', 'Exclusão de disciplinas', 'exc', NULL, 1, 'Pedido de exclusão de matrícula em uma ou mais disciplinas do semestre. No legado qualquer conta @usp.br envia, sem conferência de vínculo (DP-06).', 1);
+  ('EXC', 'Exclusão de disciplinas', 'exc', NULL, 1, 'Pedido de exclusão de matrícula em uma ou mais disciplinas do semestre, de 1 a 6 (EXC-R02), cada uma decidida pela equipe (EXC-R12).', 1);
 
 INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, requer_acao_equipe, inicial, ordem, descricao, ativo) VALUES
-  ('EXC', 'PENDENTE', 'Pendente', 'Pendente', 'ABERTA', 1, 1, 1, 'Alguma disciplina do pedido ainda não foi concluída pela equipe (EXC-R05).', 1),
-  ('EXC', 'CONCLUIDO', 'Concluído', 'Concluído', 'ENCERRADA', 0, 0, 2, 'Todas as disciplinas do pedido foram concluídas. Depois de processado, o pedido não volta (EXC-R08).', 1);
+  ('EXC', 'PENDENTE', 'Pendente', 'Pendente', 'ABERTA', 1, 1, 1, 'Alguma disciplina do pedido ainda não foi decidida pela equipe (EXC-R05). Único critério de pendência, no painel e no gerenciador.', 1),
+  ('EXC', 'CONCLUIDO', 'Concluído', 'Concluído', 'ENCERRADA', 0, 0, 2, 'Todas as disciplinas do pedido foram decididas (excluídas ou indeferidas). Reabrir uma disciplina para corrigir engano devolve o pedido a pendente (EXC-R13).', 1);
 
 -- @tabela exc_pedidos
 -- @dominio Matrículas e Trancamentos
@@ -24,14 +29,17 @@ INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, re
 -- @classe N2
 -- @retencao A mesma do pedido (DP-11).
 -- @origem Aba "Respostas ao formulário 1" de EXCLUSAO_DISCIPLINAS: F (ano de ingresso), H (concluirá o curso), I (ciente → declaração em sol_solicitacoes), P (observações → sol_textos_restritos), L (Pedido ID → id do pedido).
--- @consumidores exc_itens, gerenciador da exclusão (fila da equipe).
--- @alteracao Só na criação (EXC.PEDIDO.ENVIAR).
+-- @consumidores exc_itens, gerenciador da exclusão (fila da equipe), Meus pedidos.
+-- @alteracao Só na criação (EXC.PEDIDO.ENVIAR ou importação do histórico).
 -- @exclusao Não.
 CREATE TABLE exc_pedidos (
   solicitacao_id TEXT NOT NULL PRIMARY KEY, -- N1 | Pedido (o Pedido ID do legado, quando houver).
   tipo_codigo TEXT NOT NULL DEFAULT 'EXC' CHECK (tipo_codigo = 'EXC'), -- N0 | Fixo: garante, pela chave composta, que o pedido é de exclusão.
   ingresso_ano_informado INTEGER NULL CHECK (ingresso_ano_informado IS NULL OR (typeof(ingresso_ano_informado) = 'integer' AND ingresso_ano_informado BETWEEN 1900 AND 2200)), -- N2 | Ano de ingresso declarado (o formulário aceita de 1950 ao ano atual, EXC-R10).
-  concluira_curso_no_semestre INTEGER NULL CHECK (concluira_curso_no_semestre IS NULL OR concluira_curso_no_semestre IN (0, 1)), -- N2 | "Concluirá o curso neste semestre?" (Sim/Não).
+  concluira_curso_no_semestre INTEGER NULL CHECK (concluira_curso_no_semestre IS NULL OR concluira_curso_no_semestre IN (0, 1)), -- N2 | "Concluirá o curso neste semestre?" (Sim/Não); NULL só em linha migrada sem o valor.
+  declarou_ciencia INTEGER NOT NULL DEFAULT 0 CHECK (declarou_ciencia IN (0, 1)), -- N1 | 1 = declarou estar ciente das condições (sempre 1 no portal).
+  origem_planilha INTEGER NOT NULL DEFAULT 0 CHECK (origem_planilha IN (0, 1)), -- N1 | 1 = pedido importado da planilha de respostas do legado.
+  ensaio INTEGER NOT NULL DEFAULT 0 CHECK (ensaio IN (0, 1)), -- N1 | Requerimento de apresentação, sem ato acadêmico.
   FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)
 );
 
@@ -55,45 +63,66 @@ CREATE INDEX exc_pedido_habilitacoes_habilitacao ON exc_pedido_habilitacoes (hab
 -- @tabela exc_itens
 -- @dominio Matrículas e Trancamentos
 -- @modulo exc
--- @finalidade Cada disciplina pedida, com turma e situação própria. O código e o nome são os do envio (código antigo já trocado pelo atual; nome do cadastro quando o código existe, senão o digitado, EXC-R04).
+-- @finalidade Cada disciplina pedida, com turma e decisão própria. O código e o nome são os do envio (código antigo já trocado pelo atual; nome do catálogo quando o código existe, senão o digitado, EXC-R04).
 -- @classe N2
 -- @retencao A mesma do pedido.
 -- @origem Colunas J ("CÓDIGO - Nome"), K (turma) e T (Situação) de cada linha do legado; linhas com o mesmo Pedido ID formam um pedido; linhas antigas sem Pedido ID são um pedido cada.
--- @consumidores Gerenciador da exclusão, Meus pedidos, aviso de disciplina já pedida (EXC-R06).
--- @alteracao Criação no envio; conclusão por EXC.ITEM.CONCLUIR. Quando o último item é concluído, o mesmo batch passa o pedido a CONCLUIDO (EXC-R05).
+-- @consumidores Gerenciador da exclusão, Meus pedidos, aviso ao aluno, aviso de disciplina já pedida (EXC-R06).
+-- @alteracao Criação no envio; decisão por EXC.ITEM.DECIDIR e correção por EXC.ITEM.REABRIR, no mesmo batch da situação do pedido (EXC-R05, EXC-R13).
 -- @exclusao Não.
 CREATE TABLE exc_itens (
   solicitacao_id TEXT NOT NULL REFERENCES exc_pedidos (solicitacao_id), -- N1 | Pedido.
-  ordem INTEGER NOT NULL CHECK (typeof(ordem) = 'integer' AND ordem >= 1), -- N1 | Posição no pedido (o limite de 6 disciplinas, EXC-R02, fica na API).
-  disciplina_id TEXT NULL REFERENCES ec_disciplinas (id), -- N0 | Disciplina da base; NULL quando o código não estava no cadastro.
+  ordem INTEGER NOT NULL CHECK (typeof(ordem) = 'integer' AND ordem BETWEEN 1 AND 6), -- N1 | Posição no pedido (de 1 a 6 disciplinas, EXC-R02).
+  disciplina_id TEXT NULL REFERENCES ec_disciplinas (id), -- N0 | Disciplina do catálogo; NULL quando o código não estava no catálogo.
   codigo_no_envio TEXT NOT NULL CHECK (length(codigo_no_envio) BETWEEN 3 AND 12 AND codigo_no_envio NOT GLOB '*[^A-Z0-9]*'), -- N1 | Código como ficou no envio.
   nome_no_envio TEXT NOT NULL CHECK (length(nome_no_envio) BETWEEN 1 AND 300), -- N1 | Nome como ficou no envio.
-  turma TEXT NULL CHECK (turma IS NULL OR length(turma) <= 20), -- N1 | Turma (texto até 20, EXC-R09).
-  situacao TEXT NOT NULL CHECK (situacao IN ('PENDENTE', 'CONCLUIDA')), -- N1 | Coluna T do legado ("concluído" = resolvido).
-  concluida_em TEXT NULL CHECK (concluida_em IS NULL OR concluida_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Conclusão (UTC).
-  concluida_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem concluiu; NULL em item migrado.
-  versao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao) = 'integer' AND versao >= 1), -- N1 | Concorrência otimista.
+  turma TEXT NULL CHECK (turma IS NULL OR length(turma) BETWEEN 1 AND 20), -- N1 | Turma (texto até 20, EXC-R09).
+  situacao TEXT NOT NULL DEFAULT 'PENDENTE' CHECK (situacao IN ('PENDENTE', 'EXCLUIDA', 'INDEFERIDA')), -- N1 | Decisão da equipe sobre a disciplina (EXC-R12); "concluído" do legado = EXCLUIDA.
+  decidida_em TEXT NULL CHECK (decidida_em IS NULL OR decidida_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Instante do registro da decisão (UTC); a correção apaga e a nova decisão vale (EXC-R13).
+  decidida_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem decidiu; NULL em item migrado ou decidido por conta de setor.
+  motivo TEXT NULL CHECK (motivo IS NULL OR length(motivo) BETWEEN 10 AND 2000), -- N2 | Motivo do indeferimento, mostrado ao aluno no aviso e em Meus pedidos.
+  versao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao) = 'integer' AND versao >= 1), -- N1 | Concorrência otimista da disciplina.
   PRIMARY KEY (solicitacao_id, ordem),
-  CHECK ((situacao = 'CONCLUIDA') = (concluida_em IS NOT NULL))
+  CHECK ((situacao = 'PENDENTE') = (decidida_em IS NULL)),
+  CHECK ((situacao = 'INDEFERIDA') = (motivo IS NOT NULL))
 );
 CREATE UNIQUE INDEX exc_itens_codigo ON exc_itens (solicitacao_id, codigo_no_envio); -- Disciplina repetida no mesmo pedido é recusada (EXC-R03).
 CREATE INDEX exc_itens_disciplina ON exc_itens (disciplina_id, situacao) WHERE disciplina_id IS NOT NULL; -- Chave estrangeira; aviso de disciplina em pedido pendente.
-CREATE INDEX exc_itens_autor ON exc_itens (concluida_por_pessoa_id) WHERE concluida_por_pessoa_id IS NOT NULL; -- Chave estrangeira.
+CREATE INDEX exc_itens_autor ON exc_itens (decidida_por_pessoa_id) WHERE decidida_por_pessoa_id IS NOT NULL; -- Chave estrangeira.
 
--- @seed operações e perfis do módulo exc. O gerenciador do legado está
--- fora do repositório: perfis e operações da equipe são propostos.
+-- @seed serviço sazonal do módulo: fechado até a equipe programar a
+-- janela da retificação em Formulários e períodos. O envio continua em
+-- ensaio (só a identidade mestre) até EXC_LIBERADO=1 no Worker.
+INSERT INTO ins_servicos (codigo, nome, regime, modulo_codigo, ativo, criado_em) VALUES
+  ('EXC', 'Exclusão de disciplinas', 'SAZONAL', 'exc', 1, '2026-12-01T00:00:00.000Z');
+
+-- @seed operações e perfis do módulo exc. O ADMINISTRADOR genérico de
+-- exc já nasce na 0048 (perfil sem operações); aqui só se cria se faltar,
+-- e ele recebe as operações. O perfil gerenciado pela matriz do portal
+-- (0049 não o criou para exc) nasce aqui.
 INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo) VALUES
-  ('exc', 'LEITOR', 'Leitor da exclusão de disciplinas', 'Consulta os pedidos de exclusão.', 1),
-  ('exc', 'ADMINISTRADOR', 'Equipe da exclusão de disciplinas', 'Conclui disciplinas e acrescenta notas.', 1);
+  ('exc', 'LEITOR', 'Leitor da exclusão de disciplinas', 'Consulta pedidos, histórico e relatórios.', 1);
+INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo)
+  SELECT 'exc', 'ADMINISTRADOR', 'Equipe da exclusão de disciplinas', 'Decide as disciplinas, corrige decisões, acrescenta notas e avisa o aluno.', 1
+  WHERE NOT EXISTS (SELECT 1 FROM ace_perfis WHERE modulo_codigo = 'exc' AND codigo = 'ADMINISTRADOR');
+INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo)
+  SELECT 'exc', 'PORTAL_GERENCIADO', 'Acesso por seção e menu', 'Operações condicionadas à matriz individual e do setor, conferida no batch.', 1
+  WHERE NOT EXISTS (SELECT 1 FROM ace_perfis WHERE modulo_codigo = 'exc' AND codigo = 'PORTAL_GERENCIADO');
 
 INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, le_dado_restrito, descricao, desde, ativa) VALUES
-  ('EXC.PEDIDO.ENVIAR', 'exc', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Recebe o pedido do aluno dentro da janela, com 1 a 6 disciplinas, idempotente pela chave de envio.', '0.1.0', 1),
-  ('EXC.PEDIDOS.LISTAR', 'exc', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Fila de pedidos de exclusão, em ordem de chegada.', '0.1.0', 1),
-  ('EXC.PEDIDO.ABRIR', 'exc', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Abre um pedido, inclusive as observações do aluno.', '0.1.0', 1),
-  ('EXC.ITEM.CONCLUIR', 'exc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Conclui uma disciplina do pedido; o último item conclui o pedido.', '0.1.0', 1),
-  ('EXC.NOTA.ACRESCENTAR', 'exc', 'ALTERACAO', 'PERFIL', 'BAIXA', 0, 'Acrescenta nota da equipe ao pedido.', '0.1.0', 1);
+  ('EXC.FORMULARIO.CONSULTAR', 'exc', 'LEITURA', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Consulta a disponibilidade, o encerramento da janela, os próprios dados, as habilitações e os vinte pedidos mais recentes da pessoa no portal do aluno.', '0.1.0', 1),
+  ('EXC.PEDIDO.ENVIAR', 'exc', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Recebe o pedido do aluno dentro da janela, com 1 a 6 disciplinas distintas pelo catálogo, idempotente pela chave de envio.', '0.1.0', 1),
+  ('EXC.PEDIDOS.LISTAR', 'exc', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Fila de pedidos pendentes e concluídos, em ordem de chegada, com busca e período; resumo de contagens para a central de notificações.', '0.1.0', 1),
+  ('EXC.PEDIDO.ABRIR', 'exc', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Abre um pedido com as disciplinas e decisões, as observações do aluno e as notas da equipe.', '0.1.0', 1),
+  ('EXC.RELATORIO.GERAR', 'exc', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Relatório com a contagem de pedidos e de disciplinas por decisão, por disciplina e por ano e mês do pedido, sem dado pessoal.', '0.1.0', 1),
+  ('EXC.ITEM.DECIDIR', 'exc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Registra a disciplina como excluída ou indeferida (motivo obrigatório), conferindo a versão; a última decisão conclui o pedido no mesmo batch (EXC-R05, EXC-R12).', '0.1.0', 1),
+  ('EXC.ITEM.REABRIR', 'exc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Devolve a disciplina decidida a pendente para corrigir engano; o pedido concluído volta a pendente no mesmo batch (EXC-R13).', '0.1.0', 1),
+  ('EXC.NOTA.ACRESCENTAR', 'exc', 'ALTERACAO', 'PERFIL', 'BAIXA', 0, 'Acrescenta nota interna da equipe ao pedido; o aluno não vê.', '0.1.0', 1),
+  ('EXC.ALUNO.AVISAR', 'exc', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Cria o aviso por e-mail com o resultado de cada disciplina (pedido concluído) ou uma mensagem livre; aviso já enviado exige confirmação (EXC-R14).', '0.1.0', 1);
 
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'exc', 'ADMINISTRADOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'exc' AND exige = 'PERFIL';
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'exc', 'LEITOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'exc' AND exige = 'PERFIL' AND natureza = 'LEITURA';
+INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
+  SELECT 'exc', 'PORTAL_GERENCIADO', codigo FROM ace_operacoes WHERE modulo_codigo = 'exc' AND exige = 'PERFIL';
