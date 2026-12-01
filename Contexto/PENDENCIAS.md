@@ -3,7 +3,7 @@
 ## Exclusão de disciplinas — rodada 159
 
 - [ ] Revisar e fazer o merge do PR do B4.
-- [ ] Aprovar os textos do formulário e do e-mail de resultado (rascunho do Claude).
+- [x] Textos do formulário e do e-mail de resultado aprovados (01/12/2026); recibo sem promessa de e-mail de confirmação.
 - [ ] PC de casa: `-AtualizarPortais` (0056) e publicação única.
 - [ ] Programar a janela de Exclusão (retificação de matrícula) em Formulários e períodos.
 - [ ] Março de 2027: `EXC_LIBERADO=1` no Worker do portal real.
