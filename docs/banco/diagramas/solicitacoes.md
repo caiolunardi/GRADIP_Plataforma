@@ -102,6 +102,7 @@ erDiagram
     TEXT solicitacao_id PK, FK
     INTEGER ordem PK
     TEXT disciplina_id FK
+    TEXT decidida_por_pessoa_id FK
   }
   trp_pedidos {
     TEXT solicitacao_id PK, FK
@@ -146,6 +147,7 @@ erDiagram
   sol_campos_texto ||--o{ sol_textos_restritos : "campo"
   sol_solicitacoes ||--o{ sol_textos_restritos : "solicitacao_id"
   sis_modulos ||--o{ sol_tipos : "modulo_codigo"
+  pes_pessoas |o--o{ trp_itens : "decidida_por_pessoa_id"
   ec_disciplinas |o--o{ trp_itens : "disciplina_id"
   trp_pedidos ||--o{ trp_itens : "solicitacao_id"
   sol_solicitacoes ||--o{ trp_pedidos : "solicitacao_id, tipo_codigo"

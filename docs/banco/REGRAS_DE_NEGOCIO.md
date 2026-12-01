@@ -357,8 +357,10 @@ O evento (`aud_eventos`) também não guarda nome, Nº USP nem e-mail do aluno, 
 | TRP-R03 | Mais de um pedido por aluno até o fim do prazo | F07 | CI | Documentado | vigente | TRP.PEDIDO.ENVIAR | — | P2 |
 | TRP-R04 | Justificativa opcional, até 4.000 caracteres, tratada como sensível | F07 | CI | Confirmado | vigente | TRP.PEDIDO.ENVIAR | sol_textos_restritos | P2 |
 | TRP-R05 | Declaração de ciência obrigatória; o texto muda a cada semestre e a versão aceita é guardada | F07 | CI | Confirmado | vigente | TRP.PEDIDO.ENVIAR | sol_solicitacoes (declaracao_versao) | P2 |
-| TRP-R06 | Os estados além de "pendente" não são conhecidos (gerenciador fora do repositório) | F07 | DH | Desconhecido | pendente (L-01) | — | sol_estados | — |
+| TRP-R06 | A equipe decide cada disciplina: trancada ou indeferida; o indeferimento exige motivo (10 a 2.000 caracteres), que vai ao aluno. O pedido fica pendente enquanto alguma disciplina falta e a última decisão o conclui no mesmo batch | F07 + decisão do responsável (01/12/2026, B5) | DH | Confirmado | vigente (portal) | TRP.ITEM.DECIDIR | trp_itens, sol_solicitacoes | P2 |
 | TRP-R07 | Recibo ao aluno; nada é enviado à caixa do Serviço | F07 | DR | Confirmado | vigente (1.1) | TRP.PEDIDO.ENVIAR | int_mensagens | P4 |
+| TRP-R08 | Reabrir uma disciplina decidida é exceção para corrigir engano (o legado avisa que o trancamento é irreversível): apaga a decisão (a anterior fica na auditoria e na linha do tempo) e devolve o pedido concluído a pendente no mesmo batch | decisão do responsável (01/12/2026, B5) | DH | Confirmado | vigente (portal) | TRP.ITEM.REABRIR | trp_itens, sol_solicitacoes | P2 |
+| TRP-R09 | O aviso ao aluno é ação separada da decisão: com o pedido concluído, lista o resultado de cada disciplina e o motivo das indeferidas; mensagem livre a qualquer momento; aviso já enviado exige confirmação | decisão do responsável (01/12/2026, B5) | DH | Confirmado | vigente (portal) | TRP.ALUNO.AVISAR | sol_notificacoes, int_mensagens | P2 |
 
 ### 5.10 Trancamento total (`trt`)
 
@@ -516,3 +518,4 @@ O evento (`aud_eventos`) também não guarda nome, Nº USP nem e-mail do aluno, 
 | 01/12/2026 | B3 do cronograma de migração: EC-R20 a EC-R22 e PES-R09 registradas (carga da planilha DISCIPLINAS com plano, consulta restrita dos formulários, pedido histórico preservado; exportação inteira da lista de pessoas) |
 | 01/12/2026 | Segunda parte do B3, a pedido do responsável (carga completa da planilha): EC-R23 registrada (oferta por habilitação e requisitos vindos da planilha) |
 | 01/12/2026 | B4 do cronograma (Exclusão de disciplinas): decisão por disciplina escolhida pelo responsável; EXC-R12 a EXC-R14 registradas; EXC-R05 e EXC-R08 revistas (a correção de uma disciplina devolve o pedido a pendente) |
+| 01/12/2026 | B5 do cronograma (Trancamento parcial): TRP-R06 deixa de ser lacuna (decisão por disciplina, trancada ou indeferida, como na Exclusão); novas TRP-R08 (reabrir para corrigir engano) e TRP-R09 (aviso separado com o resultado de cada disciplina); migration 0057. |

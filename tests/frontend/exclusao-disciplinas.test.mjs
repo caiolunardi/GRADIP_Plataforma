@@ -65,8 +65,8 @@ test('Meus pedidos: exclusão mostra cada disciplina com a decisão e o motivo',
  assert.ok(html.includes('exclusão de disciplinas'));
 });
 
-test('EXC: recibo não promete e-mail de confirmação (só o resultado é enviado)',()=>{
+test('EXC: recibo avisa do e-mail de recibo do envio e do resultado depois',()=>{
  const html=renderExc({context:contexto,draft:d,catalogo:{},recibo:{id:'00000000-0000-4000-8000-000000000003',recebido_em:'2027-03-01T12:00:00Z'},disciplinasEnviadas:['PSA9001']});
- assert.ok(html.includes('Você receberá no seu e-mail USP o resultado de cada disciplina.'));
- assert.ok(!renderExc({context:contexto,draft:d,catalogo:{}}).includes('e-mail de confirmação'));assert.ok(!html.includes('e-mail de confirmação'));
+ assert.ok(html.includes('Você receberá agora um e-mail de recibo e, depois, outro com o resultado de cada disciplina.'));
+ assert.ok(!renderExc({context:{...contexto,ensaio:1},draft:d,catalogo:{},recibo:{id:'00000000-0000-4000-8000-000000000003',recebido_em:'2027-03-01T12:00:00Z'}}).includes('e-mail de recibo'),'no ensaio não há e-mail');
 });

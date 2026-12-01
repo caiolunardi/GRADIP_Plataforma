@@ -71,6 +71,7 @@ flowchart BT
   sol -->|1| int
   sol -->|6| pes
   trp -->|1| ec
+  trp -->|1| pes
   trp -->|1| sol
   trt -->|1| sol
 ```

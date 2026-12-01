@@ -3,7 +3,7 @@ import {tarefasAtendimento,renderTarefasPainel} from './notificacoes.js';
 
 export const dataPedido=value=>value?new Date(value).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'';
 export const rotaAtendimento=(estado,menu='gerenciador-trancamento')=>'#/servidor/'+menu+'?estado='+(estado==='CONCLUIDO'?'CONCLUIDO':'PENDENTE');
-const SERVICO={TRT:{nome:'Trancamento total',menu:'gerenciador-trancamento',campo:'atendimento'},HAB:{nome:'Abertura de habilitação',menu:'gerenciador-habilitacoes',campo:'atendimentoHab'},EXC:{nome:'Exclusão de disciplinas',menu:'gerenciador-exclusao',campo:'atendimentoExc'}};
+const SERVICO={TRT:{nome:'Trancamento total',menu:'gerenciador-trancamento',campo:'atendimento'},HAB:{nome:'Abertura de habilitação',menu:'gerenciador-habilitacoes',campo:'atendimentoHab'},EXC:{nome:'Exclusão de disciplinas',menu:'gerenciador-exclusao',campo:'atendimentoExc'},TRP:{nome:'Trancamento parcial',menu:'gerenciador-trancamento-parcial',campo:'atendimentoTrp'}};
 const contagensValidas=r=>r&&['total','pendentes','concluidos'].every(k=>Number.isInteger(r[k])&&r[k]>=0);
 export function renderResumoAtendimento(s,servico='TRT'){
  const sv=SERVICO[servico]??SERVICO.TRT,r=s[sv.campo],erro=s[sv.campo+'Erro'];

@@ -21,7 +21,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [10_ec.sql](ddl/proposta/10_ec.sql) | — | 5 | 1 | 0 |
 | [11_rc.sql](ddl/proposta/11_rc.sql) | 0011_rc_regras_curriculares.sql | 6 | 0 | 0 |
 | [20_exc.sql](ddl/proposta/20_exc.sql) | 0056_exc_exclusao_disciplinas.sql | 3 | 0 | 0 |
-| [21_trp.sql](ddl/proposta/21_trp.sql) | 0021_trp_trancamento_parcial.sql | 2 | 0 | 0 |
+| [21_trp.sql](ddl/proposta/21_trp.sql) | 0057_trp_trancamento_parcial.sql | 2 | 0 | 0 |
 | [22_trt.sql](ddl/proposta/22_trt.sql) | 0047_trt_trancamento_total.sql | 1 | 0 | 0 |
 | [23_hab.sql](ddl/proposta/23_hab.sql) | 0052_hab_abertura_habilitacoes.sql | 3 | 0 | 0 |
 | [24_col.sql](ddl/proposta/24_col.sql) | 0024_col_pedido_colacao.sql | 4 | 0 | 0 |
@@ -40,7 +40,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [51_trt_indeferimento.sql](ddl/proposta/51_trt_indeferimento.sql) | 0051_trt_indeferimento.sql | 0 | 0 | 0 |
 | [54_pes_exportacao.sql](ddl/proposta/54_pes_exportacao.sql) | 0054_pes_exportacao.sql | 0 | 0 | 0 |
 
-Total: 114 tabelas, 218 índices criados explicitamente, 2 visões e 8 gatilhos.
+Total: 114 tabelas, 219 índices criados explicitamente, 2 visões e 8 gatilhos.
 
 ## Dependências entre módulos
 
@@ -98,6 +98,7 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | sol (TRANSVERSAL) | pes (NUCLEO) | sol_decisoes_identificacao (decidida_por_pessoa_id) → pes_pessoas; sol_decisoes_identificacao (pessoa_id) → pes_pessoas; sol_eventos (ator_pessoa_id) → pes_pessoas; sol_notas (autor_pessoa_id) → pes_pessoas; sol_solicitacoes (pessoa_provavel_id) → pes_pessoas; sol_solicitacoes (solicitante_pessoa_id) → pes_pessoas |
 | sol (TRANSVERSAL) | sis (TRANSVERSAL) | sol_tipos (modulo_codigo) → sis_modulos |
 | trp (DOMINIO) | ec (DOMINIO) | trp_itens (disciplina_id) → ec_disciplinas |
+| trp (DOMINIO) | pes (NUCLEO) | trp_itens (decidida_por_pessoa_id) → pes_pessoas |
 | trp (DOMINIO) | sol (TRANSVERSAL) | trp_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
 | trt (DOMINIO) | sol (TRANSVERSAL) | trt_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
 
@@ -618,7 +619,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -3815,7 +3816,7 @@ Regras citadas: EXC-R02, EXC-R04, EXC-R05, EXC-R06, EXC-R09, EXC-R12, EXC-R13. D
 
 ## 21_trp.sql
 
-Futura migration: `0021_trp_trancamento_parcial.sql`. Linhas de referência semeadas: ace_operacoes (3), ace_perfil_operacoes (2), ace_perfis (1), sol_estados (1), sol_tipos (1).
+Futura migration: `0057_trp_trancamento_parcial.sql`. Linhas de referência semeadas: ace_operacoes (9), ace_perfil_operacoes (17), ace_perfis (3), ins_servicos (1), sol_estados (2), sol_tipos (1).
 
 ### trp_pedidos
 
@@ -3827,26 +3828,32 @@ Futura migration: `0021_trp_trancamento_parcial.sql`. Linhas de referência seme
 | Classe | N2 |
 | Retenção | A mesma do pedido (DP-11). |
 | Origem | Primeira aba de TRANCAMENTO_PARCIAL_MATRICULA, colunas pelo título: "Número de créditos-aula em que está matriculado(a)", "Após o trancamento, você ficará com menos de 12 créditos-aula?", "Você concluirá o curso neste semestre?". Justificativa vai para sol_textos_restritos; declaração "Declaro estar ciente..." para sol_solicitacoes. |
-| Consumidores | trp_itens, gerenciador do trancamento parcial. |
-| Atualização | Só na criação (TRP.PEDIDO.ENVIAR). |
+| Consumidores | trp_itens, gerenciador do trancamento parcial, Meus pedidos. |
+| Atualização | Só na criação (TRP.PEDIDO.ENVIAR ou importação do histórico). |
 | Exclusão | Não. |
-| Migration | 0021_trp_trancamento_parcial.sql (proposta) |
+| Migration | 0057_trp_trancamento_parcial.sql (proposta) |
 | Referenciada por | trp_itens (solicitacao_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
 | `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id; única | N1 | Pedido. |
-| `tipo_codigo` | TEXT | não | 'TRP' | FK → sol_solicitacoes.tipo_codigo | N0 | Fixo (chave composta). |
-| `creditos_matriculados` | INTEGER | não |  |  | N2 | Créditos-aula em que está matriculado (1 a 99, TRP-R02). |
-| `ficara_abaixo_minimo_creditos` | INTEGER | não |  |  | N2 | Resposta à pergunta do formulário sobre ficar com menos de 12 créditos-aula (o número é texto da pergunta, não regra do banco). |
-| `concluira_curso_no_semestre` | INTEGER | não |  |  | N2 | "Você concluirá o curso neste semestre?". |
+| `tipo_codigo` | TEXT | não | 'TRP' | FK → sol_solicitacoes.tipo_codigo | N0 | Fixo: garante, pela chave composta, que o pedido é de trancamento parcial. |
+| `creditos_matriculados` | INTEGER | sim |  |  | N2 | Créditos-aula em que está matriculado antes do trancamento (1 a 99, TRP-R02); NULL só em linha migrada sem o valor. |
+| `ficara_abaixo_minimo_creditos` | INTEGER | sim |  |  | N2 | Resposta do aluno: ficará com menos de 12 créditos-aula (o número é texto da pergunta, não regra do banco). |
+| `concluira_curso_no_semestre` | INTEGER | sim |  |  | N2 | "Você concluirá o curso neste semestre?". |
+| `declarou_ciencia` | INTEGER | não | 0 |  | N1 | 1 = marcou "Ciente" na declaração (sempre 1 no portal). |
+| `origem_planilha` | INTEGER | não | 0 |  | N1 | 1 = pedido importado da planilha do legado. |
+| `ensaio` | INTEGER | não | 0 |  | N1 | Requerimento de apresentação, sem ato acadêmico. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
 - `tipo_codigo`: `tipo_codigo = 'TRP'`
-- `creditos_matriculados`: `typeof(creditos_matriculados) = 'integer' AND creditos_matriculados BETWEEN 1 AND 99`
-- `ficara_abaixo_minimo_creditos`: `ficara_abaixo_minimo_creditos IN (0, 1)`
-- `concluira_curso_no_semestre`: `concluira_curso_no_semestre IN (0, 1)`
+- `creditos_matriculados`: `creditos_matriculados IS NULL OR (typeof(creditos_matriculados) = 'integer' AND creditos_matriculados BETWEEN 1 AND 99)`
+- `ficara_abaixo_minimo_creditos`: `ficara_abaixo_minimo_creditos IS NULL OR ficara_abaixo_minimo_creditos IN (0, 1)`
+- `concluira_curso_no_semestre`: `concluira_curso_no_semestre IS NULL OR concluira_curso_no_semestre IN (0, 1)`
+- `declarou_ciencia`: `declarou_ciencia IN (0, 1)`
+- `origem_planilha`: `origem_planilha IN (0, 1)`
+- `ensaio`: `ensaio IN (0, 1)`
 - tabela: `FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)`
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
@@ -3861,42 +3868,55 @@ Regras citadas: TRP-R02. Decisões pendentes e lacunas citadas: DP-11.
 |---|---|
 | Domínio | Matrículas e Trancamentos |
 | Módulo | trp |
-| Finalidade | Disciplinas pedidas, em ordem de preferência. O legado guarda em colunas repetidas (Disciplina 1 a 6, "CÓDIGO - Nome"); aqui é uma linha por disciplina, sem limite estrutural. |
+| Finalidade | Cada disciplina pedida, na ordem de preferência, com decisão própria. O código e o nome são os do envio (código antigo já trocado pelo atual; nome do catálogo quando o código existe, senão o digitado). |
 | Classe | N2 |
 | Retenção | A mesma do pedido. |
-| Origem | Colunas "Disciplina 1" a "Disciplina 6" de TRANCAMENTO_PARCIAL_MATRICULA. |
-| Consumidores | Gerenciador do trancamento parcial. |
-| Atualização | Só na criação. |
+| Origem | Colunas "Disciplina 1" a "Disciplina 6" ("CÓDIGO - Nome") de TRANCAMENTO_PARCIAL_MATRICULA. |
+| Consumidores | Gerenciador do trancamento parcial, Meus pedidos, aviso ao aluno. |
+| Atualização | Criação no envio; decisão por TRP.ITEM.DECIDIR e correção por TRP.ITEM.REABRIR, no mesmo batch da situação do pedido (TRP-R06, TRP-R08). |
 | Exclusão | Não. |
-| Migration | 0021_trp_trancamento_parcial.sql (proposta) |
+| Migration | 0057_trp_trancamento_parcial.sql (proposta) |
 | Referenciada por | — |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
 | `solicitacao_id` | TEXT | não |  | PK; FK → trp_pedidos.solicitacao_id | N1 | Pedido. |
-| `ordem` | INTEGER | não |  | PK | N1 | Ordem de preferência (o limite de 6, TRP-R01, fica na API). |
-| `disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina da base; NULL quando o código não estava no cadastro. |
+| `ordem` | INTEGER | não |  | PK | N1 | Ordem de preferência (1 a 6, TRP-R01). |
+| `disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina do catálogo; NULL quando o código não estava no catálogo. |
 | `codigo_no_envio` | TEXT | não |  |  | N1 | Código como ficou no envio. |
 | `nome_no_envio` | TEXT | não |  |  | N1 | Nome como ficou no envio. |
+| `situacao` | TEXT | não | 'PENDENTE' |  | N1 | Decisão da equipe sobre a disciplina (TRP-R06). |
+| `decidida_em` | TEXT | sim |  |  | N1 | Instante do registro da decisão (UTC); a correção apaga e a nova decisão vale (TRP-R08). |
+| `decidida_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem decidiu; NULL em item migrado ou decidido por conta de setor. |
+| `motivo` | TEXT | sim |  |  | N2 | Motivo do indeferimento, mostrado ao aluno no aviso e em Meus pedidos. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista da disciplina. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 1`
+- `ordem`: `typeof(ordem) = 'integer' AND ordem BETWEEN 1 AND 6`
 - `codigo_no_envio`: `length(codigo_no_envio) BETWEEN 3 AND 12 AND codigo_no_envio NOT GLOB '*[^A-Z0-9]*'`
 - `nome_no_envio`: `length(nome_no_envio) BETWEEN 1 AND 300`
+- `situacao`: `situacao IN ('PENDENTE', 'TRANCADA', 'INDEFERIDA')`
+- `decidida_em`: `decidida_em IS NULL OR decidida_em GLOB '????-??-??T??:??:??.???Z'`
+- `motivo`: `motivo IS NULL OR length(motivo) BETWEEN 10 AND 2000`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
 - tabela: `PRIMARY KEY (solicitacao_id, ordem)`
+- tabela: `CHECK ((situacao = 'PENDENTE') = (decidida_em IS NULL))`
+- tabela: `CHECK ((situacao = 'INDEFERIDA') = (motivo IS NOT NULL))`
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
 |---|---|---|---|
+| (decidida_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (disciplina_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (solicitacao_id) | trp_pedidos (solicitacao_id) | N:1, obrigatória | NO ACTION / NO ACTION |
 
 | Índice | Único | Colunas | Condição | Motivo |
 |---|---|---|---|---|
-| `trp_itens_codigo` | sim | solicitacao_id, codigo_no_envio | — | A mesma disciplina não aparece duas vezes no pedido. |
-| `trp_itens_disciplina` | não | disciplina_id | disciplina_id IS NOT NULL | Chave estrangeira. |
+| `trp_itens_codigo` | sim | solicitacao_id, codigo_no_envio | — | A mesma disciplina não aparece duas vezes no pedido (TRP-R01). |
+| `trp_itens_disciplina` | não | disciplina_id, situacao | disciplina_id IS NOT NULL | Chave estrangeira; aviso de disciplina em pedido pendente. |
+| `trp_itens_autor` | não | decidida_por_pessoa_id | decidida_por_pessoa_id IS NOT NULL | Chave estrangeira. |
 
-Regras citadas: TRP-R01. Decisões pendentes e lacunas citadas: —.
+Regras citadas: TRP-R01, TRP-R06, TRP-R08. Decisões pendentes e lacunas citadas: —.
 
 ## 22_trt.sql
 
@@ -5584,7 +5604,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-02, DP-11, DP-26.
 
 ## 48_pes_gerenciador.sql
 
-Futura migration: `0048_pes_gerenciador.sql`. Linhas de referência semeadas: ace_operacoes (8), ace_perfil_operacoes (17), ace_perfis (13), ins_tipos_unidade (1), sis_modulos (2).
+Futura migration: `0048_pes_gerenciador.sql`. Linhas de referência semeadas: ace_operacoes (8), ace_perfil_operacoes (15), ace_perfis (12), ins_tipos_unidade (1), sis_modulos (2).
 
 ### pes_contatos
 

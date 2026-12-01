@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## B5 — Trancamento parcial no portal — rodada 160 (01/12/2026)
+
+Formulário do aluno (textos do formulário anterior, com as datas da janela) e gerenciador da equipe do Trancamento parcial, com **decisão por disciplina** (trancada ou indeferida com motivo), na ordem de preferência do aluno; o pedido conclui na última decisão e o aviso traz o resultado de cada uma. Migration 0057 (aditiva, pelo `-AtualizarPortais`); serviço fechado até a janela ser programada; ensaio do mestre até `TRP_LIBERADO=1`. Detalhes na [rodada 160](rodadas/2026-12-01-160-b5-trancamento-parcial.md). Sem publicação, D1 remoto, e-mail ou merge nesta rodada.
+
 ## B4 — Exclusão de disciplinas no portal — rodada 159 (01/12/2026)
 
 Formulário do aluno e gerenciador da equipe da Exclusão de disciplinas, com **decisão por disciplina** (excluída, ou indeferida com motivo ao aluno); o pedido conclui quando a última disciplina é decidida e o aviso ao aluno traz o resultado de cada uma. Migration 0056 (aditiva, pelo `-AtualizarPortais`); serviço fechado até a janela ser programada; ensaio do mestre até `EXC_LIBERADO=1`. Nome da disciplina pelo catálogo do B3. Textos aprovados pelo responsável. Detalhes na [rodada 159](rodadas/2026-12-01-159-b4-exclusao-disciplinas.md). Sem publicação, D1 remoto, e-mail ou merge nesta rodada.

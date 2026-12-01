@@ -5,6 +5,7 @@
 // fecha o serviço quando a leitura falha (INS-R05).
 import {emEnsaioHab} from '../hab-modo.mjs';
 import {emEnsaioExc} from '../exc-modo.mjs';
+import {emEnsaioTrp} from '../trp-modo.mjs';
 import { MARCA, INSTANTE } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
@@ -27,8 +28,8 @@ export const CODIGO_HABILITACAO = /^[0-9]{4}$/;
 // o serviço é achado pelo módulo do tipo de pedido.
 
 const parse=(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null;
-const foraDaLista="EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND modulo_codigo IN ('trt','hab','exc'))";
-const ensaios=env=>({trt:emEnsaio(env),hab:emEnsaioHab(env),exc:emEnsaioExc(env)});
+const foraDaLista="EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND modulo_codigo IN ('trt','hab','exc','trp'))";
+const ensaios=env=>({trt:emEnsaio(env),hab:emEnsaioHab(env),exc:emEnsaioExc(env),trp:emEnsaioTrp(env)});
 const operacoesFormularios=[{
  codigo:'INS.CADASTROS.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ins_servicos',escopo:EQUIPE_SQL,
  validar:d=>Object.keys(d).some(k=>k!=='ano')||(d.ano!==undefined&&(!Number.isInteger(d.ano)||d.ano<1900||d.ano>2200))?{motivo:'CAMPO_INVALIDO',campo:'ano'}:null,
