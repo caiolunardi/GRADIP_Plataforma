@@ -13,7 +13,7 @@ import {mestreDaConta} from '../portal-politica.mjs';
 import {CONTAS_DA_PESSOA} from '../pessoas-regras.mjs';
 import {modoHab,emEnsaioHab,podeSolicitarSql} from '../hab-modo.mjs';
 import {MARCA,INSTANTE,ATOR} from '../unidade.mjs';
-import {recebimento,validarRecebimento,pedidoGravado,declaracaoAceita,mudancaDeEstado,notaAoTitular} from './sol.mjs';
+import {recebimento,validarRecebimento,pedidoGravado,declaracaoAceita,mudancaDeEstado,notaAoTitular,notaInterna} from './sol.mjs';
 import {servicoAberto} from './ins.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {todas} from '../d1.mjs';
@@ -131,11 +131,7 @@ export const operacoes=[
    return d.texto.length>LIMITE_NOTA?{motivo:'TEXTO_LONGO_DEMAIS',campo:'texto'}:null;},
   montar:({dados})=>({params:{nota:dados.texto.trim()},
    precondicao:[PEDIDO_HAB,SOMENTE_LEITURA,['autor_identificado','CONTA_DE_SETOR',`${ATOR} IS NOT NULL`]],
-   escritas:[
-    `INSERT INTO sol_notas (solicitacao_id, texto, autor_pessoa_id, visivel_titular, registrada_em) SELECT $entidade, $nota, ${ATOR}, 0, ${INSTANTE} WHERE ${MARCA}`,
-    `INSERT INTO sol_eventos (solicitacao_id, tipo_codigo, tipo_evento_codigo, ocorrido_em, versao_solicitacao, ator_pessoa_id, execucao_id, visivel_titular)
-      SELECT id, tipo_codigo, 'NOTA_ACRESCENTADA', ${INSTANTE}, versao, ${ATOR}, $exec, 0 FROM sol_solicitacoes WHERE id = $entidade AND ${MARCA}`,
-   ]}),
+   escritas:notaInterna()}),
   resultado:async(db,id)=>({notas:(await todas(db,'SELECT count(*) AS n FROM sol_notas WHERE solicitacao_id = $id AND visivel_titular = 0',{id})).linhas[0].n}),
  },
  {
