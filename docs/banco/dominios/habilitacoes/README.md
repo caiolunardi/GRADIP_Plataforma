@@ -89,7 +89,7 @@ Só e-mail: recibo, aviso e indeferimento, pelo adaptador de produção. Falha n
 Pelo importador do operador, no molde do TT: `ImportarPessoas.ps1 -HistoricoHab <csv>` (aba de respostas) ou `-HistoricoHab <csv> -AbaHistorica` (aba "2021 - 2022"), primeiro com `-Plano`. Código em [historico-hab.mjs](../../../../laboratorio/pessoas-reais/historico-hab.mjs).
 
 - **Identificador.** Registro ID válido e único vira o `id`; senão, ID derivado (HMAC) da linha. Linha sem Nome não é pedido (HAB-R02).
-- **Situação.** "conclu"/"atendid"/"aberta" é concluído, "indefer" é indeferido, "pendente" é pendente; outro texto fica de fora como divergência. Em branco: na aba atual, pendente com aviso no plano (como o gerenciador anterior tratava); na aba 2021–2022, fica de fora, salvo `-ConcluirSemSituacao`.
+- **Situação.** "conclu"/"atendid"/"aberta" é concluído, "indefer" é indeferido, "pendente" é pendente; outro texto fica de fora como divergência. Em branco: a linha fica de fora como divergência no plano, para o responsável decidir (regra 3 de 01/12/2026); `-SemSituacao Pendente` ou `-SemSituacao Concluido` a inclui assim.
 - **Coluna I.** O texto vira linhas em `hab_pedido_programas`; sem programa reconhecível, entra sem programa e aparece no plano e no relatório.
 - **Coluna J.** A célula inteira vira o texto restrito do aluno (OBSERVACOES), sem separar autores (HAB-R07).
 - **Data de Conclusão e E-mail Enviado.** Viram `encerrado_em` e os eventos da linha do tempo; sem data, usa a do pedido e avisa no plano.

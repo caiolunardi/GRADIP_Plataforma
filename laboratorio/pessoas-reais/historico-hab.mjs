@@ -7,10 +7,10 @@
 // Regras: leitura pelo título da coluna (com a posição do legado só para
 // Situação, K, e Observações, J, quando o título vier vazio); ID estável =
 // Registro ID quando válido e único, senão HMAC da linha; dado ambíguo vira
-// divergência no plano, nunca correção silenciosa. Situação em branco: na aba
-// atual é pendente (como no gerenciador anterior, com aviso no plano); na aba
-// 2021–2022 a linha fica de fora, salvo se o responsável mandar tratá-la como
-// concluída (concluirSemSituacao). Nenhum e-mail sai.
+// divergência no plano, nunca correção silenciosa. Situação em branco
+// (decisão de 01/12/2026): a linha fica de fora como divergência, para o
+// responsável decidir; só entra se ele mandar tratá-la como pendente ou
+// concluída (semSituacao). Nenhum e-mail sai.
 import {createHash,createHmac} from 'node:crypto';
 import {sqlValor as q} from './importacao.mjs';
 import {lerCsv,instante} from './historico-trt.mjs';
@@ -71,9 +71,10 @@ const idDerivado=(segredo,partes)=>{const h=createHmac('sha256',segredo).update(
 
 // Plano: linhas -> pedidos e divergências. retrato = {pessoas:[{id,numero_usp}],
 // emails:[{endereco,pessoa_id}], existentes:[ids já no banco]}.
-export function planejarHistoricoHab(csv,{segredo,retrato,lote,aba='ATUAL',concluirSemSituacao=false}){
+export function planejarHistoricoHab(csv,{segredo,retrato,lote,aba='ATUAL',semSituacao=null}){
  if(typeof segredo!=='string'||segredo.length<32)throw new Error('SEGREDO_DA_MIGRACAO_AUSENTE');
  if(!ABAS[aba])throw new Error('ABA_DESCONHECIDA');
+ if(![null,'PENDENTE','CONCLUIDO'].includes(semSituacao))throw new Error('SEM_SITUACAO_INVALIDO');
  const [cab,...corpo]=lerCsv(csv);if(!cab)throw new Error('CSV_VAZIO');
  const col=mapearCabecalhoHab(cab,aba),val=(l,k)=>col[k]===undefined?'':String(l[col[k]]??'').trim();
  const porNusp=new Map(retrato.pessoas.filter(p=>p.numero_usp).map(p=>[p.numero_usp,p.id]));
@@ -84,11 +85,11 @@ export function planejarHistoricoHab(csv,{segredo,retrato,lote,aba='ATUAL',concl
  const div=(linha,codigo,extra={})=>divergencias.push({linha,codigo,...extra});
  corpo.forEach((l,i)=>{const linha=i+2;
   const nome=val(l,'nome');if(!nome){ignoradas++;return;}
-  let estado=estadoDaSituacao(val(l,'situacao')),semSituacao=false;
+  let estado=estadoDaSituacao(val(l,'situacao')),vazia=false;
   if(estado===null)return div(linha,'SITUACAO_DESCONHECIDA');
   if(estado==='VAZIA'){
-   if(aba==='ATUAL'){estado='PENDENTE';div(linha,'SITUACAO_VAZIA_TRATADA_COMO_PENDENTE',{aviso:true});}
-   else if(concluirSemSituacao){estado='CONCLUIDO';semSituacao=true;div(linha,'SITUACAO_VAZIA_TRATADA_COMO_CONCLUIDA',{aviso:true});}
+   if(semSituacao==='PENDENTE'){estado='PENDENTE';div(linha,'SITUACAO_VAZIA_TRATADA_COMO_PENDENTE',{aviso:true});}
+   else if(semSituacao==='CONCLUIDO'){estado='CONCLUIDO';vazia=true;div(linha,'SITUACAO_VAZIA_TRATADA_COMO_CONCLUIDA',{aviso:true});}
    else return div(linha,'SITUACAO_VAZIA');
   }
   const recebido=instante(val(l,'carimbo'));if(!recebido)return div(linha,'CARIMBO_INVALIDO');
@@ -116,7 +117,7 @@ export function planejarHistoricoHab(csv,{segredo,retrato,lote,aba='ATUAL',concl
   usados.add(id);
   let encerrado=null,semData=false,aviso=null;
   if(estado!=='PENDENTE'){encerrado=instante(val(l,'conclusao'));
-   if(!encerrado){if(!semSituacao)div(linha,'CONCLUSAO_SEM_DATA',{aviso:true});encerrado=recebido;semData=true;}
+   if(!encerrado){if(!vazia)div(linha,'CONCLUSAO_SEM_DATA',{aviso:true});encerrado=recebido;semData=true;}
    if(encerrado<recebido){div(linha,'CONCLUSAO_ANTES_DO_PEDIDO',{aviso:true});encerrado=recebido;}}
   const env=val(l,'enviado');
   if(env){aviso=instante(env.replace(/^enviando.*$/i,''));if(!aviso)div(linha,/^enviando/i.test(env)?'AVISO_INTERROMPIDO':'AVISO_SEM_DATA',{aviso:true});}

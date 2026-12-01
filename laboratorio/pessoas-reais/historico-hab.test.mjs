@@ -39,15 +39,17 @@ const segredo='segredo-ficticio-da-migracao-0000000000';
 
 test('Histórico HAB: aba atual com programas, observações, indeferido e divergências; SQL idempotente e sem e-mail',{timeout:120000},async t=>{
  const {db,retrato}=await cenario(t);
- const p=planejarHistoricoHab(CSV,{segredo,retrato,lote:'lote-ficticio',aba:'ATUAL'});
- assert.deepEqual([p.resumo.a_importar,p.resumo.concluidos,p.resumo.pendentes,p.resumo.indeferidos,p.resumo.recusadas,p.resumo.ignoradas_sem_nome],[3,1,1,1,1,1]);
+ const p0=planejarHistoricoHab(CSV,{segredo,retrato,lote:'lote-ficticio',aba:'ATUAL'});
+ const p=planejarHistoricoHab(CSV,{segredo,retrato,lote:'lote-ficticio',aba:'ATUAL',semSituacao:'PENDENTE'});
+ assert.deepEqual([p0.resumo.a_importar,p0.resumo.concluidos,p0.resumo.pendentes,p0.resumo.indeferidos,p0.resumo.recusadas,p0.resumo.ignoradas_sem_nome],[2,1,0,1,2,1],'situação em branco fica de fora para decisão');
+ const q0=planejarHistoricoHab(CSV,{segredo,retrato,lote:'lote-ficticio',aba:'ATUAL',semSituacao:'PENDENTE'});assert.equal(q0.resumo.pendentes,1);
+ assert.deepEqual(p0.divergencias.filter(d=>!d.aviso).map(d=>d.codigo).sort(),['SITUACAO_DESCONHECIDA','SITUACAO_VAZIA']);
  assert.deepEqual([p.resumo.bacharelado,p.resumo.licenciatura,p.resumo.sem_programa],[1,2,1]);
  const [a,b,c]=p.pedidos;
  assert.equal(a.id,'00000000-0000-4000-8000-000000000201');assert.ok(a.pessoa);assert.deepEqual(a.programas,['BACHARELADO','LICENCIATURA']);assert.equal(a.trancamento,0);assert.equal(a.observacoes,'Observação fictícia, com vírgula');
  assert.equal(b.estado,'PENDENTE');assert.equal(b.motivo,'SEM_CADASTRO');assert.equal(b.trancamento,1);
  assert.equal(c.estado,'INDEFERIDO');assert.equal(c.trancamento,null);assert.deepEqual(c.programas,[]);
  for(const codigo of ['SITUACAO_VAZIA_TRATADA_COMO_PENDENTE','PROGRAMA_NAO_IDENTIFICADO','TRANCAMENTO_AMBIGUO','CONCLUSAO_SEM_DATA'])assert.ok(p.divergencias.some(d=>d.codigo===codigo),codigo);
- assert.deepEqual(p.divergencias.filter(d=>!d.aviso).map(d=>d.codigo),['SITUACAO_DESCONHECIDA']);
  const filas=async()=>(await db.prepare('SELECT (SELECT count(*) FROM int_tarefas)+(SELECT count(*) FROM int_mensagens) n').first()).n,antes=await filas();
  for(let i=0;i<2;i++)for(const x of p.pedidos)for(const s of sqlPedidoHistoricoHab(x,{lote:'lote-ficticio',agora:'2026-12-01T20:00:00.000Z'}))await db.prepare(s).run();
  assert.equal(await filas(),antes,'nenhum e-mail na fila');
@@ -57,14 +59,14 @@ test('Histórico HAB: aba atual com programas, observações, indeferido e diver
  assert.deepEqual([ra.estado_codigo,ra.encerrado_em,ra.versao,ra.origem_planilha],['CONCLUIDO','2026-03-11T18:00:00.000Z',2,'ATUAL']);
  assert.equal((await db.prepare("SELECT texto FROM sol_textos_restritos WHERE solicitacao_id=?1 AND campo='OBSERVACOES'").bind(a.id).first()).texto,a.observacoes);
  assert.deepEqual((await db.prepare('PRAGMA foreign_key_check').all()).results,[]);
- assert.equal(planejarHistoricoHab(CSV,{segredo,retrato:{...retrato,existentes:p.pedidos.map(x=>x.id)},lote:'x'}).resumo.ja_importadas,3);
+ assert.equal(planejarHistoricoHab(CSV,{segredo,retrato:{...retrato,existentes:p.pedidos.map(x=>x.id)},lote:'x',semSituacao:'PENDENTE'}).resumo.ja_importadas,3);
 });
 
 test('Histórico HAB: aba 2021–2022 sem situação fica de fora, salvo ordem expressa; entra só para consulta',{timeout:120000},async t=>{
  const {db,retrato}=await cenario(t);
  const p=planejarHistoricoHab(CSV_2122,{segredo,retrato,lote:'l',aba:'HISTORICO_2021_2022'});
  assert.equal(p.resumo.a_importar,1);assert.deepEqual(p.divergencias.filter(d=>!d.aviso).map(d=>d.codigo),['SITUACAO_VAZIA']);
- const q=planejarHistoricoHab(CSV_2122,{segredo,retrato,lote:'l',aba:'HISTORICO_2021_2022',concluirSemSituacao:true});
+ const q=planejarHistoricoHab(CSV_2122,{segredo,retrato,lote:'l',aba:'HISTORICO_2021_2022',semSituacao:'CONCLUIDO'});
  assert.equal(q.resumo.a_importar,2);assert.ok(q.divergencias.some(d=>d.codigo==='SITUACAO_VAZIA_TRATADA_COMO_CONCLUIDA'));
  for(const x of q.pedidos)for(const s of sqlPedidoHistoricoHab(x,{lote:'l',agora:'2026-12-01T20:00:00.000Z'}))await db.prepare(s).run();
  assert.equal((await db.prepare("SELECT count(*) n FROM hab_pedidos WHERE origem_planilha='HISTORICO_2021_2022'").first()).n,2);
@@ -76,7 +78,7 @@ test('Histórico HAB no operador: plano sem escrita; execução com backup e ret
  const {db}=await cenario(t);
  const dir=mkdtempSync(join(tmpdir(),'gradip-historico-hab-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));const csv=join(dir,'hab.csv');writeFileSync(csv,CSV);
  let escritas=0,backups=0;
- const ctx={csvPath:csv,privada:dir,saida:dir,agora:()=>'2026-12-01T20:00:00.000Z',
+ const ctx={csvPath:csv,semSituacao:'PENDENTE',privada:dir,saida:dir,agora:()=>'2026-12-01T20:00:00.000Z',
   consulta:async s=>(await db.prepare(s).all()).results,
   sql:async(nome,linhas)=>{escritas++;for(const l of linhas)await db.prepare(l).run();},
   wr:async args=>{assert.equal(args[1],'export');backups++;writeFileSync(args[5],'-- backup ficticio sol_solicitacoes '+'x'.repeat(1200));}};

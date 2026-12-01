@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais, [switch]$AtualizarFormularios, [string]$HistoricoTrt, [string]$HistoricoHab, [switch]$AbaHistorica, [switch]$ConcluirSemSituacao)
+param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais, [switch]$AtualizarFormularios, [string]$HistoricoTrt, [string]$HistoricoHab, [switch]$AbaHistorica, [ValidateSet('','Pendente','Concluido')][string]$SemSituacao = '')
 $ErrorActionPreference = 'Stop'
 $modoAtualizacaoGradip = $AtualizarPortal -or $AtualizarPortais -or $AtualizarFormularios -or [bool]$HistoricoTrt -or [bool]$HistoricoHab
 $raizCodigo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -54,7 +54,8 @@ elseif ($HistoricoHab) {
   if (-not (Test-Path -LiteralPath $HistoricoHab -PathType Leaf)) { throw 'CSV do historico nao localizado.' }
   $argumentosGradip += @('--historico-hab',(Resolve-Path -LiteralPath $HistoricoHab).Path)
   if ($AbaHistorica) { $argumentosGradip += '--aba-2021-2022' }
-  if ($ConcluirSemSituacao) { $argumentosGradip += '--concluir-sem-situacao' }
+  if ($SemSituacao -eq 'Pendente') { $argumentosGradip += '--sem-situacao-pendente' }
+  elseif ($SemSituacao -eq 'Concluido') { $argumentosGradip += '--sem-situacao-concluido' }
 }
 elseif ($AtualizarFormularios) { $argumentosGradip += '--atualizar-formularios' }
 elseif ($AtualizarPortais) { $argumentosGradip += '--atualizar-portais' }

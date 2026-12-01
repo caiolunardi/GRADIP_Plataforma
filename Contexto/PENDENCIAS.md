@@ -625,5 +625,5 @@ Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingress
 - [ ] Revisão e merge do PR (responsável).
 - [ ] Aprovar os textos do aviso de atendimento e do indeferimento.
 - [ ] Publicar com `-AtualizarPortais` (aplica a 0052 com backup) e conferir no ensaio do mestre.
-- [ ] `-HistoricoHab -Plano` nas duas abas; decidir as linhas sem situação da aba 2021–2022 (`-ConcluirSemSituacao` ou não).
+- [ ] `-HistoricoHab -Plano` nas duas abas; decidir as linhas sem situação (ficam de fora; `-SemSituacao Pendente` ou `-SemSituacao Concluido` as inclui).
 - [ ] Virada (março de 2027): chave `HAB_LIBERADO=1` no operador e conferência final.

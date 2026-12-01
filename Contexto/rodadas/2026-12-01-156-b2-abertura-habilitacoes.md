@@ -9,7 +9,7 @@
 3. **Meus pedidos.** A mesma leitura do TT passou a reunir os pedidos de habilitação (com os programas); o pedido importado vale pela pessoa.
 4. **Telas.** Formulário do aluno (textos do formulário anterior, aviso de pendente por programa, comprovante) e gerenciador da equipe (fila, ficha, notas, aviso, indeferimento, reabertura com segundo clique, relatórios). A habilitação aparece em Formulários e períodos e no catálogo do aluno.
 5. **Centrais de notificação e Painel.** Tarefas da habilitação na central da equipe (com selo no menu) e no resumo do Painel; novidades do aluno com o título do serviço.
-6. **Histórico por planilha.** `historico-hab.mjs` e o modo `-HistoricoHab [-AbaHistorica] [-ConcluirSemSituacao]` do operador, com plano e divergências antes de gravar.
+6. **Histórico por planilha.** `historico-hab.mjs` e o modo `-HistoricoHab [-AbaHistorica] [-SemSituacao Pendente|Concluido]` do operador, com plano e divergências antes de gravar.
 7. **Documentação.** Regras HAB-R01–R11, DP-14 e DP-15 decididas, domínio de habilitações reescrito, dicionário e diagramas regenerados.
 
 ## Textos que dependem de aprovação
@@ -21,5 +21,5 @@
 
 - Revisão e merge do PR (responsável).
 - Publicar com `-AtualizarPortais` (aplica a 0052 com backup) e conferir o formulário no ensaio do mestre.
-- Rodar `-HistoricoHab ... -Plano` nas duas abas e decidir as linhas sem situação da aba 2021–2022.
+- Rodar `-HistoricoHab ... -Plano` nas duas abas e decidir as linhas sem situação, que ficam de fora do plano até a decisão (regra 3 de 01/12/2026).
 - Na virada de março de 2027: `HAB_LIBERADO=1` (a chave ainda não entra pelo operador, como a do TT).

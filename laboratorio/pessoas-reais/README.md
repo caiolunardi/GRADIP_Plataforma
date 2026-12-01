@@ -140,8 +140,9 @@ Sem o arquivo, nada muda no envio. O TT continua em ensaio do mestre: a chave `T
 
 Mesmo molde do TT. Antes, o `-AtualizarPortais` precisa ter aplicado a migration 0052 (o modo recusa com `MIGRATION_0052_AUSENTE_RODE_ATUALIZAR_PORTAIS`).
 
-- `ImportarPessoas.ps1 -HistoricoHab <arquivo.csv> -Plano`: aba de respostas do formulário (pedidos do portal anterior). Situação em branco vira pendente, com aviso no plano.
-- `ImportarPessoas.ps1 -HistoricoHab <arquivo.csv> -AbaHistorica -Plano`: aba "2021 - 2022", que entra só para consulta. Linha sem situação fica de fora; com `-ConcluirSemSituacao`, entra como concluída (com aviso no plano).
+- `ImportarPessoas.ps1 -HistoricoHab <arquivo.csv> -Plano`: aba de respostas do formulário (pedidos do portal anterior). 
+- `ImportarPessoas.ps1 -HistoricoHab <arquivo.csv> -AbaHistorica -Plano`: aba "2021 - 2022", que entra só para consulta. 
+- Situação em branco (nas duas abas): a linha fica de fora, como divergência no plano, para o responsável decidir. `-SemSituacao Pendente` ou `-SemSituacao Concluido` inclui essas linhas assim, com aviso no plano.
 - Sem `-Plano`: backup do D1, carga por pedidos inteiros e conferência. Sem e-mail e sem publicar.
 - Colunas lidas pelo título (Carimbo, Endereço de e-mail, Declaro..., Nº USP, Nome, E-mail USP, Ano de ingresso, ...trancamento..., ...programa..., Situação, Registro ID, E-mail Enviado, Data de Conclusão). Na aba de respostas, J (observações) e K (situação) são lidas pela posição quando o título está vazio.
 - Programas: "Bacharelado" e "Licenciatura" na mesma célula viram duas linhas. Sem nenhum dos dois, o pedido entra sem programa e aparece no plano.
