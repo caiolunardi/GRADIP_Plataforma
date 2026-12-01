@@ -13,6 +13,7 @@ import {idEstavel} from './importacao.mjs';
 import {importarHistoricoTrt} from './historico-trt-operacao.mjs';
 import {importarHistoricoHab} from './historico-hab-operacao.mjs';
 import {importarDisciplinas} from './disciplinas-operacao.mjs';
+import {importarRegras} from './regras-operacao.mjs';
 export const BANCO='gradip-demo-congregacao-20261130';
 export const WORKERS={ALUNO:'gradip-plataforma-beta',EQUIPE:'gradip-servidores-beta'};
 const URLS={ALUNO:'https://gradip-plataforma-beta.gradip-usp.workers.dev',EQUIPE:'https://gradip-servidores-beta.gradip-usp.workers.dev'};
@@ -28,7 +29,7 @@ export function conferirAlvo(estado,prova,bancos,conta){
  const alvo=bancos.filter(x=>x.name===BANCO);if(alvo.length!==1||alvo[0].uuid!==estado.id)fail('UUID_DO_BANCO_DIVERGENTE');return {conta:estado.conta,id:estado.id};
 }
 export async function executar(a=process.argv.slice(2)){
- const v=k=>a.includes(k)?a[a.indexOf(k)+1]:null,historicoHab=v('--historico-hab'),disciplinas=v('--disciplinas'),historico=v('--historico-trt')??historicoHab??disciplinas,migrarFormularios=a.includes('--atualizar-formularios'),atualizarAmbos=migrarFormularios||a.includes('--atualizar-portais'),atualizar=atualizarAmbos||a.includes('--atualizar-portal');
+ const v=k=>a.includes(k)?a[a.indexOf(k)+1]:null,historicoHab=v('--historico-hab'),disciplinas=v('--disciplinas'),regras=v('--regras'),historico=v('--historico-trt')??historicoHab??disciplinas??regras,migrarFormularios=a.includes('--atualizar-formularios'),atualizarAmbos=migrarFormularios||a.includes('--atualizar-portais'),atualizar=atualizarAmbos||a.includes('--atualizar-portal');
  const privada=resolve(v('--privada')??join(process.env.LOCALAPPDATA??'.','GRADIP','Congregacao-20261130','operacao-google-privada'));
  const dados=resolve(v('--dados')??'.'),saida=resolve(v('--saida')??join(process.env.LOCALAPPDATA??'.','GRADIP','Pessoas-reais','operacao-privada'));
  let etapa='leitura_local',seq=0;
@@ -61,6 +62,7 @@ export async function executar(a=process.argv.slice(2)){
   if((atualizar||historico)&&(marca[0].marca!==MARCA_REAL||consulta('SELECT estado FROM pes_importacoes WHERE id='+q(loteHash))[0]?.estado!=='CONCLUIDA'))fail('ATUALIZACAO_EXIGE_CONVERSAO_CONCLUIDA');
   if(marca[0].marca!==MARCA_ANTIGA&&!estado.backup)fail('CONVERSAO_SEM_CUSTODIA_PRIVADA');
   if(atualizar||historico){etapa='schema';conferirMigrations(consulta,RAIZ,{aceitarAnterior:migrarFormularios,aceitarAditivas:true});}
+  if(regras){etapa='regras';console.log('Carregando a planilha REGRAS_CURRICULARES (sem e-mail e sem publicar)...');const r=await importarRegras({arquivo:resolve(regras),saida,consulta,sql,wr,executar:a.includes('--executar')});gravar(join(saida,'RESUMO_REGRAS_SANITIZADO.json'),{...r,plano_privado:undefined});console.log(JSON.stringify({...r,plano_privado:undefined}));return;}
   if(disciplinas){etapa='disciplinas';console.log('Carregando a planilha DISCIPLINAS no catálogo (sem e-mail e sem publicar)...');const r=await importarDisciplinas({csvPath:resolve(disciplinas),saida,consulta,sql,wr,executar:a.includes('--executar')});gravar(join(saida,'RESUMO_DISCIPLINAS_SANITIZADO.json'),{...r,plano_privado:undefined});console.log(JSON.stringify({...r,plano_privado:undefined}));return;}
   if(historicoHab){etapa='historico_hab';console.log('Importando o histórico da Abertura de Habilitações (sem e-mail e sem publicar)...');const r=await importarHistoricoHab({csvPath:resolve(historicoHab),aba:a.includes('--aba-2021-2022')?'HISTORICO_2021_2022':'ATUAL',semSituacao:a.includes('--sem-situacao-concluido')?'CONCLUIDO':a.includes('--sem-situacao-pendente')?'PENDENTE':null,privada,saida,consulta,sql,wr,executar:a.includes('--executar')});gravar(join(saida,'RESUMO_HISTORICO_HAB_SANITIZADO.json'),{...r,plano_privado:undefined});console.log(JSON.stringify({...r,plano_privado:undefined}));return;}
   if(historico){etapa='historico_trt';console.log('Importando o histórico do Trancamento Total (sem e-mail e sem publicar)...');const r=await importarHistoricoTrt({csvPath:resolve(historico),privada,saida,consulta,sql,wr,executar:a.includes('--executar')});gravar(join(saida,'RESUMO_HISTORICO_TRT_SANITIZADO.json'),{...r,plano_privado:undefined});console.log(JSON.stringify({...r,plano_privado:undefined}));return;}

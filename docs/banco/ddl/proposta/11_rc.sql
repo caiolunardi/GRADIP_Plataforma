@@ -1,14 +1,18 @@
 -- =====================================================================
 -- PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO
--- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026)
+-- GRADIP Plataforma · docs/banco · rodada 1 (12/11/2026), revista no B6 (01/12/2026)
 -- Módulo rc (Regras curriculares) · camada DOMINIO
--- Estado: PROPOSTO. Futura migration: 0011_rc_regras_curriculares.sql
+-- Migration: migrations/0058_rc_regras_curriculares.sql
+-- Natureza: CRIACAO · Pacote: P4 · ADR: ADR-B007 · Regras: RC-R01, RC-R02, RC-R03, RC-R06, RC-R07, RC-R08, RC-R09, RC-R10, RC-R11, RC-R12
+-- Registro: Cria os conjuntos de regras de integralização (requisitos numéricos, grupos e disciplinas de regra), o histórico de revisões e os campos do leitor de histórico, com as operações do gerenciador e da contagem de créditos do aluno; não importa regras nem atribui perfis.
 -- Conjuntos de regras de integralização (rulesets) usados na contagem
--- de créditos do aluno e na análise de histórico do Gerenciador de
--- Diplomas. A aba DICIONARIO do legado (tabela única de domínios) é
+-- de créditos do aluno e, no B7, na análise de histórico da colação e
+-- dos diplomas. A aba DICIONARIO do legado (tabela única de domínios) é
 -- substituída por CHECK nos domínios fechados e por rc_campos_parser no
--- único domínio aberto; ANALISE_HISTORICO passa ao módulo dip, que é
--- quem a grava no legado.
+-- único domínio aberto; o rótulo do critério passa a ficar no próprio
+-- requisito. ANALISE_HISTORICO passa ao módulo dip, que é quem a grava
+-- no legado. A carga da planilha REGRAS_CURRICULARES é do operador, com
+-- plano (RC-R12).
 -- =====================================================================
 
 -- @tabela rc_campos_parser
@@ -22,9 +26,10 @@
 -- @alteracao Só por migration, junto com a versão do leitor que produz o campo.
 -- @exclusao Nunca.
 CREATE TABLE rc_campos_parser (
-  codigo TEXT NOT NULL PRIMARY KEY CHECK (length(codigo) BETWEEN 2 AND 60 AND codigo NOT GLOB '*[^a-zA-Z0-9_]*'), -- N0 | Nome do campo como o leitor devolve (formato preservado do legado).
+  codigo TEXT NOT NULL PRIMARY KEY CHECK (length(codigo) BETWEEN 2 AND 60 AND codigo NOT GLOB '*[^a-zA-Z0-9_.]*'), -- N0 | Nome do campo como o leitor devolve, com o caminho por pontos do legado (creditosPorTipo.eletivas.aula).
   rotulo TEXT NOT NULL CHECK (length(rotulo) BETWEEN 2 AND 120), -- N0 | Rótulo para a equipe.
   descricao TEXT NULL CHECK (descricao IS NULL OR length(descricao) <= 500), -- N0 | O que o campo mede.
+  tipo_credito TEXT NULL CHECK (tipo_credito IS NULL OR tipo_credito IN ('OBRIGATORIA', 'ELETIVA', 'LIVRE')), -- N0 | Tipo de crédito que o campo mede, quando é um dos três que compensam entre si (RC-R03); NULL para horas, médias e totais.
   desde_leitor TEXT NULL CHECK (desde_leitor IS NULL OR length(desde_leitor) <= 20), -- N0 | Versão do leitor que passou a produzir o campo.
   ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)) -- N0 | 0 = não pode ser usado em regra nova.
 );
@@ -37,7 +42,7 @@ CREATE TABLE rc_campos_parser (
 -- @retencao Permanente; conjunto nunca é apagado.
 -- @origem Aba CURRICULOS de REGRAS_CURRICULARES (ruleset_id e demais colunas). O ruleset_id do legado é preservado como id (formato a confirmar, L-12).
 -- @consumidores Contagem de créditos do aluno (só ATIVO, RC-R01), análise de histórico (DIP-R06), Painel da equipe (edição).
--- @alteracao RC.CONJUNTO.SALVAR (rascunho; conjunto ATIVO só por correção com motivo, RC-R09), RC.CONJUNTO.COPIAR, RC.CONJUNTO.ATIVAR (inativa o ATIVO do mesmo currículo, RC-R08) e RC.CONJUNTO.INATIVAR, auditadas; correção de conjunto ATIVO grava revisão com cópia antes e depois (RC-R06).
+-- @alteracao RC.CONJUNTO.SALVAR (rascunho; conjunto ATIVO só por correção com motivo, RC-R09), RC.CONJUNTO.COPIAR, RC.CONJUNTO.ATIVAR (inativa o ATIVO do mesmo currículo, RC-R08) e RC.CONJUNTO.INATIVAR (também descarta rascunho, RC-R11), auditadas; correção de conjunto ATIVO grava revisão com cópia antes e depois (RC-R06). Carga da planilha pelo operador (RC-R12).
 -- @exclusao Nunca.
 CREATE TABLE rc_conjuntos (
   id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 80 AND id = trim(id)), -- N0 | ruleset_id do legado (preservado) ou UUID para conjunto novo.
@@ -52,7 +57,11 @@ CREATE TABLE rc_conjuntos (
   semestres_minimos INTEGER NULL CHECK (semestres_minimos IS NULL OR semestres_minimos >= 1), -- N0 | Semestres mínimos.
   semestres_maximos INTEGER NULL CHECK (semestres_maximos IS NULL OR semestres_maximos >= 1), -- N0 | Semestres máximos.
   excedente_eletivas_compensa_livres INTEGER NULL CHECK (excedente_eletivas_compensa_livres IS NULL OR excedente_eletivas_compensa_livres IN (0, 1)), -- N0 | SIM/NAO/vazio do legado: eletivas excedentes viram livres (RC-R03).
-  observacao TEXT NULL CHECK (observacao IS NULL OR length(observacao) <= 2000), -- N0 | Observação.
+  observacao TEXT NULL CHECK (observacao IS NULL OR length(observacao) <= 2000), -- N0 | Observação interna da equipe; não vai ao aluno.
+  origem TEXT NOT NULL CHECK (origem IN ('PLANILHA', 'PORTAL')), -- N0 | Onde o conjunto nasceu: carga da planilha REGRAS_CURRICULARES (RC-R12) ou gerenciador do portal.
+  copiado_de_id TEXT NULL REFERENCES rc_conjuntos (id), -- N0 | Conjunto de origem, quando criado por cópia (RC-R09).
+  criado_em TEXT NOT NULL CHECK (criado_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Criação (UTC).
+  criado_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem criou; NULL na carga da planilha.
   revisao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(revisao) = 'integer' AND revisao >= 1), -- N0 | Revisão do conjunto (sobe a cada correção; base do histórico de revisões).
   ultima_revisao_em TEXT NOT NULL CHECK (ultima_revisao_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Última revisão (UTC).
   ultima_revisao_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem revisou; NULL na migração se o e-mail do legado não for de nenhuma pessoa.
@@ -66,6 +75,8 @@ CREATE INDEX rc_conjuntos_habilitacao ON rc_conjuntos (habilitacao_id, estado); 
 CREATE UNIQUE INDEX rc_conjuntos_ativo ON rc_conjuntos (habilitacao_id, curriculo_codigo) WHERE estado = 'ATIVO'; -- Um ATIVO por habilitação e currículo: ativar outro inativa este no mesmo batch (RC-R08). Currículos diferentes podem ter ATIVO ao mesmo tempo.
 CREATE INDEX rc_conjuntos_curriculo ON rc_conjuntos (curriculo_codigo) WHERE curriculo_codigo IS NOT NULL; -- Chave estrangeira.
 CREATE INDEX rc_conjuntos_revisor ON rc_conjuntos (ultima_revisao_por_pessoa_id) WHERE ultima_revisao_por_pessoa_id IS NOT NULL; -- Chave estrangeira.
+CREATE INDEX rc_conjuntos_copia ON rc_conjuntos (copiado_de_id) WHERE copiado_de_id IS NOT NULL; -- Chave estrangeira.
+CREATE INDEX rc_conjuntos_criador ON rc_conjuntos (criado_por_pessoa_id) WHERE criado_por_pessoa_id IS NOT NULL; -- Chave estrangeira.
 
 -- @tabela rc_requisitos_numericos
 -- @dominio Estrutura Curricular — Regras
@@ -80,12 +91,13 @@ CREATE INDEX rc_conjuntos_revisor ON rc_conjuntos (ultima_revisao_por_pessoa_id)
 CREATE TABLE rc_requisitos_numericos (
   id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 80), -- N0 | requisito_id do legado ou UUID.
   conjunto_id TEXT NOT NULL REFERENCES rc_conjuntos (id), -- N0 | Conjunto.
-  criterio TEXT NOT NULL CHECK (length(criterio) BETWEEN 1 AND 200), -- N0 | Nome do critério.
+  criterio TEXT NOT NULL CHECK (length(criterio) BETWEEN 1 AND 60 AND criterio NOT GLOB '*[^A-Z0-9_]*'), -- N0 | Código do critério (CRITERIO_NUMERICO do DICIONARIO no legado, por exemplo ELETIVAS_AULA).
+  rotulo TEXT NOT NULL CHECK (length(rotulo) BETWEEN 2 AND 120), -- N0 | Rótulo do critério mostrado à equipe e ao aluno (rótulo do DICIONARIO no legado).
   campo_parser_codigo TEXT NOT NULL REFERENCES rc_campos_parser (codigo), -- N0 | Campo comparado.
   operador TEXT NOT NULL CHECK (operador IN ('>=', '>', '=', '<=', '<')), -- N0 | Comparação.
   valor REAL NOT NULL, -- N0 | Valor exigido.
-  unidade TEXT NULL CHECK (unidade IS NULL OR length(unidade) <= 30), -- N0 | Unidade do valor (domínio do legado a levantar, L-13).
-  obrigatorio INTEGER NOT NULL CHECK (obrigatorio IN (0, 1)), -- N0 | SIM/NAO.
+  unidade TEXT NULL CHECK (unidade IS NULL OR length(unidade) <= 30), -- N0 | Unidade do valor, como texto (créditos, horas).
+  obrigatorio INTEGER NOT NULL DEFAULT 1 CHECK (obrigatorio IN (0, 1)), -- N0 | SIM/NAO do legado.
   descricao TEXT NULL CHECK (descricao IS NULL OR length(descricao) <= 500), -- N0 | Descrição.
   ordem INTEGER NOT NULL DEFAULT 1 CHECK (ordem >= 0), -- N0 | Ordem de exibição.
   ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)), -- N0 | SIM/NAO.
@@ -110,9 +122,9 @@ CREATE TABLE rc_grupos (
   conjunto_id TEXT NOT NULL REFERENCES rc_conjuntos (id), -- N0 | Conjunto.
   nome TEXT NOT NULL CHECK (length(nome) BETWEEN 1 AND 200), -- N0 | nome_grupo.
   tipo_regra TEXT NOT NULL CHECK (tipo_regra IN ('ONE_OF', 'MIN_COUNT', 'MIN_CREDITS')), -- N0 | Tipo de regra do grupo.
-  valor_minimo REAL NULL CHECK (valor_minimo IS NULL OR valor_minimo >= 0), -- N0 | Mínimo exigido (quantidade ou créditos).
+  valor_minimo REAL NULL CHECK (valor_minimo IS NULL OR valor_minimo > 0), -- N0 | Mínimo exigido (quantidade ou créditos); ONE_OF sem valor vale 1.
   unidade TEXT NULL CHECK (unidade IS NULL OR length(unidade) <= 30), -- N0 | Unidade do mínimo.
-  campo_soma TEXT NULL CHECK (campo_soma IS NULL OR length(campo_soma) <= 60), -- N0 | Campo somado (créditos-aula, créditos-trabalho...), como no legado.
+  campo_soma TEXT NULL CHECK (campo_soma IS NULL OR campo_soma IN ('AULA', 'TRABALHO')), -- N0 | Créditos somados no grupo MIN_CREDITS: créditos-aula ou créditos-trabalho (o motor do legado só distingue estes dois).
   ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)), -- N0 | SIM/NAO.
   observacao TEXT NULL CHECK (observacao IS NULL OR length(observacao) <= 1000), -- N0 | Observação.
   UNIQUE (id, conjunto_id),
@@ -138,7 +150,7 @@ CREATE TABLE rc_disciplinas_regra (
   nome_informado TEXT NULL CHECK (nome_informado IS NULL OR length(nome_informado) <= 300), -- N0 | Nome escrito na regra (só quando disciplina_id é NULL).
   tipo_regra TEXT NOT NULL CHECK (tipo_regra IN ('OBRIGATORIA', 'GRUPO')), -- N0 | Obrigatória exata ou parte de grupo.
   grupo_id TEXT NULL, -- N0 | Grupo, quando tipo_regra = GRUPO (do mesmo conjunto: chave estrangeira composta).
-  status_aceitos TEXT NULL CHECK (status_aceitos IS NULL OR length(status_aceitos) <= 100), -- N0 | Situações do histórico aceitas para cumprir a regra, como no legado (formato a levantar, L-13).
+  status_aceitos TEXT NULL CHECK (status_aceitos IS NULL OR length(status_aceitos) <= 100), -- N0 | Situações do histórico aceitas para cumprir a regra, como no legado; usado pela análise de histórico (B7), não pela contagem do aluno.
   ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)), -- N0 | SIM/NAO.
   ordem INTEGER NOT NULL DEFAULT 1 CHECK (ordem >= 0), -- N0 | Ordem de exibição.
   observacao TEXT NULL CHECK (observacao IS NULL OR length(observacao) <= 1000), -- N0 | Observação.
@@ -149,6 +161,7 @@ CREATE TABLE rc_disciplinas_regra (
 CREATE INDEX rc_disciplinas_regra_conjunto ON rc_disciplinas_regra (conjunto_id); -- Chave estrangeira.
 CREATE INDEX rc_disciplinas_regra_grupo ON rc_disciplinas_regra (grupo_id, conjunto_id) WHERE grupo_id IS NOT NULL; -- Chave estrangeira composta.
 CREATE INDEX rc_disciplinas_regra_disciplina ON rc_disciplinas_regra (disciplina_id) WHERE disciplina_id IS NOT NULL; -- Chave estrangeira; regras que citam a disciplina.
+CREATE UNIQUE INDEX rc_disciplinas_regra_codigo ON rc_disciplinas_regra (conjunto_id, codigo) WHERE ativo = 1; -- A mesma disciplina aparece uma vez só, ativa, no conjunto (obrigatória ou num grupo).
 
 -- @tabela rc_revisoes
 -- @dominio Estrutura Curricular — Regras
@@ -177,21 +190,48 @@ CREATE TABLE rc_revisoes (
 CREATE INDEX rc_revisoes_autor ON rc_revisoes (registrada_por_pessoa_id) WHERE registrada_por_pessoa_id IS NOT NULL; -- Chave estrangeira.
 CREATE INDEX rc_revisoes_execucao ON rc_revisoes (execucao_id) WHERE execucao_id IS NOT NULL; -- Chave estrangeira.
 
--- @seed operações e perfis do módulo rc.
+-- @seed campos que o leitor de histórico do Gerenciador de Diplomas
+-- extrai do PDF (HistoricoParser do legado, objeto "totais"). Só estes
+-- podem ser citados por requisito numérico.
+INSERT INTO rc_campos_parser (codigo, rotulo, descricao, tipo_credito, desde_leitor, ativo) VALUES
+  ('creditosPorTipo.obrigatorias.aula', 'Créditos-aula obrigatórios', 'Créditos-aula cumpridos em disciplinas obrigatórias.', 'OBRIGATORIA', 'legado', 1),
+  ('creditosPorTipo.obrigatorias.trabalho', 'Créditos-trabalho obrigatórios', 'Créditos-trabalho cumpridos em disciplinas obrigatórias.', NULL, 'legado', 1),
+  ('creditosPorTipo.eletivas.aula', 'Créditos-aula eletivos', 'Créditos-aula cumpridos em optativas eletivas.', 'ELETIVA', 'legado', 1),
+  ('creditosPorTipo.eletivas.trabalho', 'Créditos-trabalho eletivos', 'Créditos-trabalho cumpridos em optativas eletivas.', NULL, 'legado', 1),
+  ('creditosPorTipo.livres.aula', 'Créditos-aula livres', 'Créditos-aula cumpridos em optativas livres.', 'LIVRE', 'legado', 1),
+  ('creditosPorTipo.livres.trabalho', 'Créditos-trabalho livres', 'Créditos-trabalho cumpridos em optativas livres.', NULL, 'legado', 1),
+  ('creditosObtidos.aula', 'Créditos-aula obtidos (total)', 'Total de créditos-aula obtidos.', NULL, 'legado', 1),
+  ('creditosObtidos.trabalho', 'Créditos-trabalho obtidos (total)', 'Total de créditos-trabalho obtidos.', NULL, 'legado', 1),
+  ('creditosObtidos.total', 'Créditos obtidos (total)', 'Total de créditos obtidos.', NULL, 'legado', 1),
+  ('cargaHorariaTotal', 'Carga horária total (h)', 'Carga horária total cumprida.', NULL, 'legado', 1),
+  ('cargaHorariaEstagio', 'Carga horária de estágio (h)', 'Horas de estágio cumpridas.', NULL, 'legado', 1),
+  ('cargaHorariaAAC', 'Atividades Acadêmicas Complementares (h)', 'Horas de AAC cumpridas.', NULL, 'legado', 1),
+  ('cargaHorariaEXT', 'Atividades de extensão (h)', 'Horas de extensão cumpridas.', NULL, 'legado', 1),
+  ('cargaHorariaCP', 'Componentes práticos (h)', 'Horas de práticas cumpridas.', NULL, 'legado', 1),
+  ('mediaPonderadaFinal', 'Média ponderada final', 'Média ponderada do histórico.', NULL, 'legado', 1);
+
+-- @seed operações e perfis do módulo rc. ADMINISTRADOR e o perfil
+-- gerenciado pela matriz do portal só se criam se faltarem.
 INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo) VALUES
-  ('rc', 'LEITOR', 'Leitor das regras curriculares', 'Consulta conjuntos de regras e o histórico de revisões.', 1),
-  ('rc', 'ADMINISTRADOR', 'Administrador das regras curriculares', 'Edita, ativa e inativa conjuntos de regras (papel do Painel dos servidores sobre REGRAS_CURRICULARES no legado).', 1);
+  ('rc', 'LEITOR', 'Leitor das regras curriculares', 'Consulta conjuntos de regras e o histórico de revisões.', 1);
+INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo)
+  SELECT 'rc', 'ADMINISTRADOR', 'Administrador das regras curriculares', 'Edita, copia, ativa e inativa conjuntos de regras (papel do Painel dos servidores sobre REGRAS_CURRICULARES no legado).', 1
+  WHERE NOT EXISTS (SELECT 1 FROM ace_perfis WHERE modulo_codigo = 'rc' AND codigo = 'ADMINISTRADOR');
+INSERT INTO ace_perfis (modulo_codigo, codigo, nome, descricao, ativo)
+  SELECT 'rc', 'PORTAL_GERENCIADO', 'Acesso por seção e menu', 'Operações condicionadas à matriz individual e do setor, conferida no batch.', 1
+  WHERE NOT EXISTS (SELECT 1 FROM ace_perfis WHERE modulo_codigo = 'rc' AND codigo = 'PORTAL_GERENCIADO');
 
 INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, le_dado_restrito, descricao, desde, ativa) VALUES
-  ('RC.CONJUNTOS.CONSULTAR', 'rc', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Lista conjuntos, requisitos, grupos e revisões.', '0.1.0', 1),
-  ('RC.CONJUNTO.VALIDAR', 'rc', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Confere se o conjunto pode ser ativado e devolve a lista de erros, sem gravar; a ativação confere de novo (RC-R08).', '0.1.0', 1),
-  ('RC.CONTAGEM.CONSULTAR', 'rc', 'LEITURA', 'CONTA_INSTITUCIONAL', 'BAIXA', 0, 'Entrega ao navegador do aluno os conjuntos ATIVO para a contagem de créditos, feita no navegador; nada do aluno vai ao servidor (RC-R07).', '0.1.0', 1),
-  ('RC.CONJUNTO.SALVAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cria ou altera conjunto em RASCUNHO, com requisitos, grupos e disciplinas de regra; em conjunto ATIVO, só correção com motivo, sem mudar currículo, seleção automática nem critério, e com revisão (RC-R06, RC-R09).', '0.1.0', 1),
+  ('RC.CONJUNTOS.CONSULTAR', 'rc', 'LEITURA', 'PERFIL', 'BAIXA', 0, 'Lista os conjuntos por habilitação e estado, ou abre um conjunto com requisitos, grupos, disciplinas, a lista de erros que impedem a ativação e o histórico de revisões.', '0.1.0', 1),
+  ('RC.CONTAGEM.CONSULTAR', 'rc', 'LEITURA', 'CONTA_INSTITUCIONAL', 'BAIXA', 0, 'Entrega ao navegador do aluno os conjuntos ATIVO, sem observações internas, para a contagem de créditos feita no navegador; nada do aluno vai ao servidor (RC-R01, RC-R07).', '0.1.0', 1),
+  ('RC.CONJUNTO.SALVAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cria ou altera conjunto em RASCUNHO, com requisitos, grupos e disciplinas de regra, conferindo a versão; em conjunto ATIVO, só correção com motivo, sem mudar habilitação nem currículo, e com revisão (RC-R06, RC-R09).', '0.1.0', 1),
   ('RC.CONJUNTO.COPIAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cria um conjunto em RASCUNHO copiando outro, como nova versão ou para outro currículo, com identificadores novos e seleção automática desligada; o de origem não muda (RC-R09).', '0.1.0', 1),
   ('RC.CONJUNTO.ATIVAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Passa a ATIVO um RASCUNHO válido e com currículo, e inativa no mesmo batch o ATIVO da mesma habilitação e do mesmo currículo (RC-R08).', '0.1.0', 1),
-  ('RC.CONJUNTO.INATIVAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Passa um conjunto ATIVO a INATIVO; conjunto INATIVO não volta nem se edita (RC-R09).', '0.1.0', 1);
+  ('RC.CONJUNTO.INATIVAR', 'rc', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Passa um conjunto ATIVO a INATIVO, ou descarta um RASCUNHO; conjunto INATIVO não volta nem se edita (RC-R09, RC-R11).', '0.1.0', 1);
 
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'rc', 'ADMINISTRADOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'rc' AND exige = 'PERFIL';
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'rc', 'LEITOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'rc' AND exige = 'PERFIL' AND natureza = 'LEITURA';
+INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
+  SELECT 'rc', 'PORTAL_GERENCIADO', codigo FROM ace_operacoes WHERE modulo_codigo = 'rc' AND exige = 'PERFIL';

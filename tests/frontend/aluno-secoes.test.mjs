@@ -14,7 +14,8 @@ test('Aluno: categorias no menu e no móvel, com formulários antigos acessívei
  const modal=renderModal({kind:'navigation',navigationState:s});assert.ok(modal.includes('Formação e conclusão'));assert.ok(!modal.includes('href="#/aluno/trancamento-total"'));
 });
 test('Aluno: serviços adicionais são prévias sem formulário, envio, cálculo ou link operacional externo',()=>{
- for(const id of ['busp-form','intercambio-form','contagem-creditos']){const html=renderPage({view:id,audience:'aluno'});assert.equal(byId[id].type,'service-preview');assert.ok(html.includes('Serviço em preparação'));assert.ok(html.includes('aluno-back'));assert.ok(!/<form|data-trt-host|data-action="demo-submit"|https:\/\//.test(html));}
+ assert.equal(byId['contagem-creditos'].type,'contagem');
+ for(const id of ['busp-form','intercambio-form','contagem-creditos']){const html=renderPage({view:id,audience:'aluno'});if(id!=='contagem-creditos')assert.equal(byId[id].type,'service-preview');assert.ok(html.includes('Serviço em preparação'));assert.ok(html.includes('aluno-back'));assert.ok(!/<form|data-trt-host|data-action="demo-submit"|https:\/\//.test(html));}
  const h=renderPage({view:'atendimento-online',audience:'aluno'});assert.ok(h.includes('WhatsApp'));assert.ok(!h.includes('wa.me'));assert.ok(h.includes('Em preparação'));
 });
 test('Aluno: busca em todas as seções reconhece acentos e limpar retorna à seção escolhida',()=>{

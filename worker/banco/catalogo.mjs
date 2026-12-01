@@ -19,9 +19,10 @@ import * as hab from './modulos/hab.mjs';
 import * as ec from './modulos/ec.mjs';
 import * as exc from './modulos/exc.mjs';
 import * as trp from './modulos/trp.mjs';
+import * as rc from './modulos/rc.mjs';
 
 export const MODULOS_DO_NUCLEO = [sis, ins, pes, ace, int, aud, doc, sol];
-export const MODULOS_DE_DOMINIO = [trt, hab, ec, exc, trp];
+export const MODULOS_DE_DOMINIO = [trt, hab, ec, exc, trp, rc];
 
 export function montarCatalogo(extras = []) {
   const m = new Map();

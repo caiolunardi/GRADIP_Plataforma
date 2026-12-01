@@ -77,6 +77,8 @@ erDiagram
     TEXT id PK
     TEXT habilitacao_id FK
     TEXT curriculo_codigo FK
+    TEXT copiado_de_id FK
+    TEXT criado_por_pessoa_id FK
     TEXT ultima_revisao_por_pessoa_id FK
   }
   rc_disciplinas_regra {
@@ -133,6 +135,8 @@ erDiagram
   ec_disciplinas ||--o{ ec_requisitos : "disciplina_id"
   ec_curriculos ||--o{ ec_requisitos : "curriculo_codigo"
   pes_pessoas |o--o{ rc_conjuntos : "ultima_revisao_por_pessoa_id"
+  pes_pessoas |o--o{ rc_conjuntos : "criado_por_pessoa_id"
+  rc_conjuntos |o--o{ rc_conjuntos : "copiado_de_id"
   ec_curriculos |o--o{ rc_conjuntos : "curriculo_codigo"
   ins_habilitacoes ||--o{ rc_conjuntos : "habilitacao_id"
   rc_grupos |o--o{ rc_disciplinas_regra : "grupo_id, conjunto_id"

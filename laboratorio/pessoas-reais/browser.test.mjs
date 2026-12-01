@@ -35,7 +35,7 @@ test('Portal real no Chromium: busca incremental, pessoa/setor, consulta sem edi
  }
  // O menu móvel mostra as seções, sem repor os links diretos de formulários.
  await p.setViewportSize({width:320,height:900});await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();const menuAluno=p.getByRole('dialog',{name:'Menu de navegação'});assert.equal(await menuAluno.getByRole('link',{name:'Trancamento Total',exact:true}).count(),0);await menuAluno.getByRole('link',{name:'Formação e conclusão',exact:true}).click();await p.locator('[data-aluno-portal][data-secao=formacao-conclusao]').waitFor();await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();await p.getByRole('dialog',{name:'Menu de navegação'}).getByRole('link',{name:'Grade Horária',exact:true}).click();await p.locator('.gp-preview').waitFor();assert.ok(p.url().endsWith('/grade-aluno'));
- p.off('request',vigiarCatalogo);assert.deepEqual(chamadasCatalogo,[]);await p.setViewportSize({width:1440,height:1000});
+ p.off('request',vigiarCatalogo);assert.deepEqual(chamadasCatalogo.filter(u=>!u.endsWith('/api/operacoes/RC.CONTAGEM.CONSULTAR')),[],'só a contagem de créditos (B6) consulta as regras, sem gravar');await p.setViewportSize({width:1440,height:1000});
  // Login no próprio menu da conta, sem salto de rota ou segundo clique no formulário.
  const loginTools=createRequire(join(process.env.GRADIP_UI_FERRAMENTAS??RAIZ,'package.json'));
  for(const [area,url] of [['aluno','http://127.0.0.1:4488/#/aluno/trancamento-total'],['equipe',equipe+'/#/servidor/pessoas']]){

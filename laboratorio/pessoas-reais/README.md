@@ -165,3 +165,17 @@ Antes, o `-AtualizarPortais` precisa ter aplicado as migrations 0053 e 0055 (o m
 ## Migrations aditivas no `-AtualizarPortais`
 
 Migrations posteriores à 0050 que só acrescentam dados de referência (lista `MIGRATIONS_ADITIVAS` em `atualizar-formularios.mjs`; hoje, a `0051_trt_indeferimento.sql`, a `0052_hab_abertura_habilitacoes.sql`, a `0053_ec_catalogo_disciplinas.sql`, a `0054_pes_exportacao.sql` e a `0055_ec_disciplinas_completas.sql`) são aplicadas pelo próprio `-AtualizarPortais`, antes da publicação: backup novo do D1, pasta isolada só com as pendentes, `d1 migrations apply`, conferência dos checksums e de que cadastros, acessos e calendário não mudaram (o serviço novo `HAB` da 0052 é a única linha nova aceita em `ins_servicos`). A 0052 cria tabelas novas (habilitações) e não altera as existentes. Repetir o comando não reaplica. Qualquer outra diferença entre o banco remoto e o repositório interrompe sem publicar.
+
+## Regras curriculares (rodada 161, B6)
+
+Antes, o `-AtualizarPortais` precisa ter aplicado a migration 0058 (o modo recusa com `MIGRATION_0058_AUSENTE_RODE_ATUALIZAR_PORTAIS`) e o `-Disciplinas` precisa ter carregado os currículos.
+
+- Baixe a planilha REGRAS_CURRICULARES inteira em Excel (.xlsx). O operador lê as abas CURRICULOS, REQUISITOS_NUMERICOS, DISCIPLINAS, GRUPOS_REGRAS e DICIONARIO, pelos títulos das colunas.
+- `ImportarPessoas.ps1 -Regras <arquivo.xlsx> -Plano`: grava `regras-plano-<hash>-privado.json` na pasta privada com cada conjunto (novo, já na base ou recusado, com os motivos) e mostra na tela só as contagens e os motivos. Não escreve nada.
+- Sem `-Plano`: backup do D1, carga dos conjuntos novos em grupos de 10 e conferência (`BASE_MUDOU_DURANTE_A_CARGA_REFACA_O_PLANO`). Sem e-mail e sem publicar.
+- Cada `ruleset_id` vira um conjunto com o mesmo id. Curso + `habilitacao_codigo` (0, 100, 200…) apontam a habilitação; `estrutura_curricular` precisa ser o código de 12 dígitos de um currículo já carregado e da mesma habilitação.
+- Campo do histórico: o `campo_parser` da linha, o `campo_parser=` da descrição do critério no DICIONARIO ou, para OBRIGATORIAS_AULA, ELETIVAS_AULA, LIVRES_AULA, ESTAGIO, AAC e EXT, o campo do leitor do legado. Campo desconhecido recusa o conjunto.
+- Operador por código ou rótulo do DICIONARIO (GTE, `>=`, "Maior ou igual"…); `campo_soma` vazio, `au` ou `creditos_aula` = créditos-aula, `tr` ou `creditos_trabalho` = créditos-trabalho; SIM/NAO viram 1/0; datas dd/mm/aaaa ou do Excel.
+- Conjunto com qualquer linha inválida fica inteiro de fora. ATIVO com pendência (por exemplo, sem resposta sobre a compensação de eletivas) entra como RASCUNHO, para a equipe completar e ativar na tela. Dois ATIVOS do mesmo currículo, ou um ATIVO que colidiria com outro já na base, ficam de fora. Linhas com `ativo` = NAO não entram.
+- Conjunto que já está na base não é tocado: mudanças depois da carga são feitas na tela (correção com motivo ou nova versão). Repetir o mesmo arquivo dá `NADA_A_IMPORTAR`.
+

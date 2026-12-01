@@ -1,7 +1,7 @@
 [CmdletBinding()]
-param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais, [switch]$AtualizarFormularios, [string]$HistoricoTrt, [string]$HistoricoHab, [string]$Disciplinas, [switch]$AbaHistorica, [ValidateSet('','Pendente','Concluido')][string]$SemSituacao = '')
+param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais, [switch]$AtualizarFormularios, [string]$HistoricoTrt, [string]$HistoricoHab, [string]$Disciplinas, [string]$Regras, [switch]$AbaHistorica, [ValidateSet('','Pendente','Concluido')][string]$SemSituacao = '')
 $ErrorActionPreference = 'Stop'
-$modoAtualizacaoGradip = $AtualizarPortal -or $AtualizarPortais -or $AtualizarFormularios -or [bool]$HistoricoTrt -or [bool]$HistoricoHab -or [bool]$Disciplinas
+$modoAtualizacaoGradip = $AtualizarPortal -or $AtualizarPortais -or $AtualizarFormularios -or [bool]$HistoricoTrt -or [bool]$HistoricoHab -or [bool]$Disciplinas -or [bool]$Regras
 $raizCodigo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $operacaoGradip = Join-Path $env:LOCALAPPDATA 'GRADIP\Pessoas-reais'
 $dadosGradip = Join-Path $operacaoGradip 'dados-20261129'
@@ -60,6 +60,10 @@ elseif ($HistoricoHab) {
 elseif ($Disciplinas) {
   if (-not (Test-Path -LiteralPath $Disciplinas -PathType Leaf)) { throw 'Arquivo das disciplinas (.xlsx ou .csv) nao localizado.' }
   $argumentosGradip += @('--disciplinas',(Resolve-Path -LiteralPath $Disciplinas).Path)
+}
+elseif ($Regras) {
+  if (-not (Test-Path -LiteralPath $Regras -PathType Leaf)) { throw 'Arquivo das regras curriculares (.xlsx) nao localizado.' }
+  $argumentosGradip += @('--regras',(Resolve-Path -LiteralPath $Regras).Path)
 }
 elseif ($AtualizarFormularios) { $argumentosGradip += '--atualizar-formularios' }
 elseif ($AtualizarPortais) { $argumentosGradip += '--atualizar-portais' }
