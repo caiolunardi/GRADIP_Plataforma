@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {tarefasAtendimento,totalTarefas,totalPorModulo,renderCentralConta,renderTarefasPainel,proximoPassoTrt,haQuanto,rotaTrt} from '../../src/ui/notificacoes.js';
+import {tarefasAtendimento,totalTarefas,totalPorModulo,renderCentralConta,renderTarefasPainel,proximoPassoTrt,haQuanto,rotaTrt,novidadesAluno,ultimaDecisaoAluno} from '../../src/ui/notificacoes.js';
 import {renderConta} from '../../src/ui/account.js';
 import {renderGuiaTrt,renderFichaTrt} from '../../src/ui/trt-gerenciador.js';
 import {renderResumoAtendimento} from '../../src/ui/acompanhamento.js';
@@ -50,4 +50,16 @@ test('Gerenciador: guia da fila e próximo passo do pedido',()=>{
  assert.equal(proximoPassoTrt({...concl,avisos:[{finalidade:'AVISO_CONCLUSAO',estado:'CONCLUIDA'}]}).nivel,'feito');assert.equal(proximoPassoTrt({...concl,avisos:[{finalidade:'AVISO_CONCLUSAO',estado:'FALHA_DEFINITIVA'}]}).nivel,'atencao');
  assert.equal(proximoPassoTrt(ficha,{editar:false}).nivel,'info');
  const html=renderFichaTrt({...s,ficha:concl});assert.ok(html.includes('Próximo passo'));assert.ok(html.includes('Falta avisar o aluno'));assert.ok(html.includes('Abrir o próximo pendente'));assert.ok(html.includes(`data-id="${pedidos[1].id}"`));
+});
+
+test('Aluno: novidades de pedidos atendidos ou indeferidos, lidas ao abrir Meus pedidos',()=>{
+ const pedido=(id,estado,alterado_em)=>({id,estado,alterado_em,recebido_em:'2026-11-20T12:00:00.000Z',ensaio:0});
+ const c={atualizado_em:'2026-12-01T12:00:00.000Z',pedidos:[pedido('a','CONCLUIDO','2026-11-30T12:00:00.000Z'),pedido('b','INDEFERIDO','2026-12-01T10:00:00.000Z'),pedido('c','PENDENTE','2026-12-01T11:00:00.000Z'),pedido('d','CONCLUIDO','2026-09-01T12:00:00.000Z')]};
+ const n=novidadesAluno(c,{agora:AGORA});assert.deepEqual(n.map(x=>x.id),['aluno-b','aluno-a']);assert.equal(n[0].titulo,'Seu pedido de trancamento total foi indeferido');assert.equal(n[0].acao,'Ver o motivo');assert.equal(n[1].titulo,'Seu pedido de trancamento total foi atendido');
+ for(const x of n){assert.equal(x.rota,'#/aluno/meus-pedidos');assert.equal(resolveRoute(x.rota,'aluno').canonical,x.rota);}
+ assert.deepEqual(totalPorModulo(n),{'meus-pedidos':2});assert.equal(ultimaDecisaoAluno(c),'2026-12-01T10:00:00.000Z');
+ assert.deepEqual(novidadesAluno(c,{visto:ultimaDecisaoAluno(c),agora:AGORA}),[]);assert.deepEqual(novidadesAluno(null),[]);
+ const conta={nome:'Aluna Ficticia',email:'aluna@example.invalid',portal:'ALUNO',vinculos:[],acessos:[]};
+ const html=renderConta({conta,painel:'',notificacoes:{ativo:true,publico:'ALUNO',resumo:c,tarefas:n}});assert.ok(html.includes('Novidades'));assert.ok(html.includes('2 novidades'));assert.ok(!html.includes('Para fazer'));
+ assert.ok(renderCentralConta({ativo:true,publico:'ALUNO',resumo:c,tarefas:[]}).includes('Nenhuma novidade'));
 });

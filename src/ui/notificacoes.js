@@ -52,13 +52,14 @@ export function totalPorModulo(tarefas){const m={};for(const x of tarefas.filter
 
 const item=(x,extra='')=>`<li class="notif-item notif-${x.nivel}"><a href="${esc(x.rota)}" ${extra}><span class="notif-marca" aria-hidden="true"></span><span class="notif-texto"><strong>${esc(x.titulo)}${x.novo?' <span class="notif-novo">Novo</span>':''}</strong><small>${esc(x.detalhe)}</small><span class="notif-acao">${esc(x.acao)} →</span></span></a></li>`;
 
-// Seção do popup do perfil.
+// Seção do popup do perfil. No aluno, "Novidades"; na equipe, "Para fazer".
 export function renderCentralConta(n){
  if(!n?.ativo)return '';
- const tarefas=n.tarefas??[],total=totalTarefas(tarefas);
- const corpo=n.erro&&!n.resumo?`<p class="notif-vazio" role="alert">${esc(n.erro)}</p>`:n.carregando&&!n.resumo?'<p class="notif-vazio" role="status">Consultando o que precisa de você…</p>':tarefas.length?`<ul class="notif-lista">${tarefas.map(x=>item(x,'data-notif-link')).join('')}</ul>`:'<p class="notif-vazio notif-em-dia"><strong>Tudo em dia</strong><small>Nenhum pedido aguarda a equipe agora.</small></p>';
+ const aluno=n.publico==='ALUNO',tarefas=n.tarefas??[],total=totalTarefas(tarefas);
+ const vazio=aluno?'<p class="notif-vazio"><strong>Nenhuma novidade</strong><small>Quando o Serviço de Graduação responder um pedido seu, o aviso aparece aqui.</small></p>':'<p class="notif-vazio notif-em-dia"><strong>Tudo em dia</strong><small>Nenhum pedido aguarda a equipe agora.</small></p>';
+ const corpo=n.erro&&!n.resumo?`<p class="notif-vazio" role="alert">${esc(n.erro)}</p>`:n.carregando&&!n.resumo?`<p class="notif-vazio" role="status">${aluno?'Consultando seus pedidos…':'Consultando o que precisa de você…'}</p>`:tarefas.length?`<ul class="notif-lista">${tarefas.map(x=>item(x,'data-notif-link')).join('')}</ul>`:vazio;
  const quando=n.resumo?.atualizado_em?`Atualizado às ${esc(new Date(n.resumo.atualizado_em).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}))}`:'';
- return `<section class="notif-central" aria-labelledby="notif-titulo"><header class="notif-cabeca"><h2 id="notif-titulo">Para fazer${total?` <span class="notif-total">${total}</span>`:''}</h2><button type="button" class="notif-atualizar" data-notif="atualizar" aria-disabled="${Boolean(n.carregando)}">${n.carregando?'Atualizando…':'Atualizar'}</button></header>${corpo}${quando?`<p class="notif-rodape">${quando}${n.resumo?.ensaio?' · ensaio de apresentação':''}</p>`:''}</section>`;
+ return `<section class="notif-central" aria-labelledby="notif-titulo"><header class="notif-cabeca"><h2 id="notif-titulo">${aluno?'Novidades':'Para fazer'}${total?` <span class="notif-total">${total}</span>`:''}</h2><button type="button" class="notif-atualizar" data-notif="atualizar" aria-disabled="${Boolean(n.carregando)}">${n.carregando?'Atualizando…':'Atualizar'}</button></header>${corpo}${quando?`<p class="notif-rodape">${quando}${n.resumo?.ensaio&&!aluno?' · ensaio de apresentação':''}</p>`:''}</section>`;
 }
 
 // Bloco "O que precisa de você" do Painel dos Servidores.
@@ -80,3 +81,17 @@ export function proximoPassoTrt(f,{editar=true,proximo=null}={}){
  if(f.estado==='INDEFERIDO')return {nivel:'feito',texto:f.ensaio?'Pedido de ensaio indeferido. Nenhum e-mail é enviado no ensaio.':'Pedido indeferido. O motivo foi enviado ao aluno por e-mail. Reabra só se a decisão mudar.',proximo};
  return {nivel:'feito',texto:f.ensaio?'Ensaio concluído. Pedidos de ensaio não enviam e-mail.':'Atendimento concluído e aluno avisado. Nada mais a fazer neste pedido.',proximo};
 }
+
+// Portal do aluno: novidades dos próprios pedidos (atendido ou indeferido).
+// Sem visita registrada, mostra as decisões dos últimos 30 dias.
+const ROTA_MEUS_PEDIDOS='#/aluno/meus-pedidos';
+const JANELA_ALUNO=30*24*3600*1000;
+const DECISAO={CONCLUIDO:{titulo:'Seu pedido de trancamento total foi atendido',detalhe:'O Serviço de Graduação registrou o atendimento em',acao:'Ver o pedido'},INDEFERIDO:{titulo:'Seu pedido de trancamento total foi indeferido',detalhe:'O Serviço de Graduação registrou a decisão em',acao:'Ver o motivo'}};
+export function novidadesAluno(c,{visto=null,agora=Date.now()}={}){
+ const desde=visto??new Date(agora-JANELA_ALUNO).toISOString();
+ return (c?.pedidos??[]).filter(p=>DECISAO[p.estado]&&p.alterado_em&&p.alterado_em>desde)
+  .sort((a,b)=>b.alterado_em.localeCompare(a.alterado_em))
+  .map(p=>({id:'aluno-'+p.id,modulo:'meus-pedidos',nivel:p.estado==='INDEFERIDO'?'atencao':'acao',quantidade:1,novo:false,
+   titulo:DECISAO[p.estado].titulo,detalhe:`${DECISAO[p.estado].detalhe} ${dataCurta(p.alterado_em)} (${haQuanto(p.alterado_em,agora)}).`,acao:DECISAO[p.estado].acao,rota:ROTA_MEUS_PEDIDOS}));
+}
+export const ultimaDecisaoAluno=c=>(c?.pedidos??[]).filter(p=>DECISAO[p.estado]&&p.alterado_em).map(p=>p.alterado_em).sort().at(-1)??null;
