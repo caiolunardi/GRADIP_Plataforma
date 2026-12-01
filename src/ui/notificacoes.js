@@ -7,10 +7,13 @@ const ROTA_TRT='#/servidor/gerenciador-trancamento';
 export const rotaTrt=estado=>ROTA_TRT+'?estado='+(['CONCLUIDO','INDEFERIDO'].includes(estado)?estado:'PENDENTE');
 const ROTA_HAB='#/servidor/gerenciador-habilitacoes';
 export const rotaHab=estado=>ROTA_HAB+'?estado='+(['CONCLUIDO','INDEFERIDO'].includes(estado)?estado:'PENDENTE');
+const ROTA_EXC='#/servidor/gerenciador-exclusao';
+export const rotaExc=estado=>ROTA_EXC+'?estado='+(estado==='CONCLUIDO'?'CONCLUIDO':'PENDENTE');
 // Serviços com central de tarefas: trancamento total (B1) e abertura de
 // habilitações (B2). O resumo da habilitação traz servico:'HAB'.
 const SERVICOS={
  TRT:{prefixo:'trt',modulo:'gerenciador-trancamento',rota:rotaTrt,um:'pedido de trancamento total',varios:'pedidos de trancamento total',fazer:'Abra o pedido, confira os dados e registre a conclusão ou indefira com o motivo.'},
+ EXC:{prefixo:'exc',modulo:'gerenciador-exclusao',rota:rotaExc,sufixo:' (exclusão)',um:'pedido de exclusão de disciplinas',varios:'pedidos de exclusão de disciplinas',fazer:'Abra o pedido, faça a exclusão no Júpiter e registre cada disciplina como excluída ou indeferida.',aviso:'Avisar o resultado ao aluno'},
  HAB:{prefixo:'hab',modulo:'gerenciador-habilitacoes',rota:rotaHab,um:'pedido de abertura de habilitação',varios:'pedidos de abertura de habilitação',fazer:'Abra o pedido, abra o programa no Júpiter e registre a conclusão ou indefira com o motivo.'},
 };
 const plural=(n,um,varios)=>`${n} ${n===1?um:varios}`;
@@ -41,16 +44,16 @@ export function tarefasAtendimento(r,{visto=null,agora=Date.now()}={}){
    acao:pend===1?'Atender o pedido':'Atender a partir do mais antigo',rota:sv.rota('PENDENTE')});
  }
  if(semId)t.push({id:id('identificacao'),modulo:sv.modulo,nivel:'atencao',quantidade:semId,
-  titulo:`${plural(semId,'pedido precisa','pedidos precisam')} da identificação conferida${sv.prefixo==='hab'?' (habilitação)':''}`,
+  titulo:`${plural(semId,'pedido precisa','pedidos precisam')} da identificação conferida${sv.prefixo==='hab'?' (habilitação)':sv.sufixo??''}`,
   detalhe:'Enquanto a identificação não for confirmada, não dá para concluir nem indeferir. Procure a administração do GRADIP.',
   acao:'Ver pedidos pendentes',rota:sv.rota('PENDENTE')});
  if(falhas)t.push({id:id('avisos-falhos'),modulo:sv.modulo,nivel:'atencao',quantidade:falhas,
-  titulo:(falhas===1?'1 e-mail ao aluno não foi entregue':`${falhas} e-mails a alunos não foram entregues`)+(sv.prefixo==='hab'?' (habilitação)':''),
+  titulo:(falhas===1?'1 e-mail ao aluno não foi entregue':`${falhas} e-mails a alunos não foram entregues`)+(sv.prefixo==='hab'?' (habilitação)':sv.sufixo??''),
   detalhe:'No pedido, o aviso aparece como "Não enviado" ou "Envio não confirmado". Confira o contato e envie de novo.',
   acao:'Abrir os pedidos',rota:sv.rota(r.avisos_nao_entregues_estado)});
  if(semAviso)t.push({id:id('sem-aviso'),modulo:sv.modulo,nivel:'acao',quantidade:semAviso,
-  titulo:(semAviso===1?'1 atendimento concluído sem aviso ao aluno':`${semAviso} atendimentos concluídos sem aviso ao aluno`)+(sv.prefixo==='hab'?' (habilitação)':''),
-  detalhe:`Abra o pedido em Concluídos e use "${sv.prefixo==='hab'?'Avisar que a habilitação foi aberta':'Avisar que o pedido foi atendido'}". Conta os últimos 30 dias.`,
+  titulo:(semAviso===1?'1 atendimento concluído sem aviso ao aluno':`${semAviso} atendimentos concluídos sem aviso ao aluno`)+(sv.prefixo==='hab'?' (habilitação)':sv.sufixo??''),
+  detalhe:`Abra o pedido em Concluídos e use "${sv.prefixo==='hab'?'Avisar que a habilitação foi aberta':sv.aviso??'Avisar que o pedido foi atendido'}". Conta os últimos 30 dias.`,
   acao:'Ver concluídos',rota:sv.rota('CONCLUIDO')});
  return t;
 }
@@ -97,7 +100,8 @@ const ROTA_MEUS_PEDIDOS='#/aluno/meus-pedidos';
 const JANELA_ALUNO=30*24*3600*1000;
 const DECISAO={CONCLUIDO:{titulo:'Seu pedido de trancamento total foi atendido',detalhe:'O Serviço de Graduação registrou o atendimento em',acao:'Ver o pedido'},INDEFERIDO:{titulo:'Seu pedido de trancamento total foi indeferido',detalhe:'O Serviço de Graduação registrou a decisão em',acao:'Ver o motivo'}};
 const DECISAO_HAB={CONCLUIDO:{...DECISAO.CONCLUIDO,titulo:'Seu pedido de abertura de habilitação foi atendido'},INDEFERIDO:{...DECISAO.INDEFERIDO,titulo:'Seu pedido de abertura de habilitação foi indeferido'}};
-const decisao=p=>(p.servico==='HAB'?DECISAO_HAB:DECISAO)[p.estado];
+const DECISAO_EXC={CONCLUIDO:{titulo:'Seu pedido de exclusão de disciplinas foi analisado',detalhe:'O Serviço de Graduação registrou o resultado em',acao:'Ver o resultado'}};
+const decisao=p=>(p.servico==='HAB'?DECISAO_HAB:p.servico==='EXC'?DECISAO_EXC:DECISAO)[p.estado];
 export function novidadesAluno(c,{visto=null,agora=Date.now()}={}){
  const desde=visto??new Date(agora-JANELA_ALUNO).toISOString();
  return (c?.pedidos??[]).filter(p=>DECISAO[p.estado]&&p.alterado_em&&p.alterado_em>desde)

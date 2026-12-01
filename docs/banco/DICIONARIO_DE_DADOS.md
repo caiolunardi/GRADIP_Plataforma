@@ -20,7 +20,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [09_ec_disciplinas_completas.sql](ddl/proposta/09_ec_disciplinas_completas.sql) | 0055_ec_disciplinas_completas.sql | 3 | 0 | 0 |
 | [10_ec.sql](ddl/proposta/10_ec.sql) | — | 5 | 1 | 0 |
 | [11_rc.sql](ddl/proposta/11_rc.sql) | 0011_rc_regras_curriculares.sql | 6 | 0 | 0 |
-| [20_exc.sql](ddl/proposta/20_exc.sql) | 0020_exc_exclusao_disciplinas.sql | 3 | 0 | 0 |
+| [20_exc.sql](ddl/proposta/20_exc.sql) | 0056_exc_exclusao_disciplinas.sql | 3 | 0 | 0 |
 | [21_trp.sql](ddl/proposta/21_trp.sql) | 0021_trp_trancamento_parcial.sql | 2 | 0 | 0 |
 | [22_trt.sql](ddl/proposta/22_trt.sql) | 0047_trt_trancamento_total.sql | 1 | 0 | 0 |
 | [23_hab.sql](ddl/proposta/23_hab.sql) | 0052_hab_abertura_habilitacoes.sql | 3 | 0 | 0 |
@@ -72,7 +72,7 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | ec (DOMINIO) | pes (NUCLEO) | ec_ajustes_disciplina (alterado_por_pessoa_id) → pes_pessoas; ec_ajustes_oferta (alterado_por_pessoa_id) → pes_pessoas; ec_disciplinas (atualizada_por_pessoa_id) → pes_pessoas; ec_disciplinas (criada_por_pessoa_id) → pes_pessoas; ec_historico (pessoa_id) → pes_pessoas; ec_importacoes (realizada_por_pessoa_id) → pes_pessoas |
 | exc (DOMINIO) | ec (DOMINIO) | exc_itens (disciplina_id) → ec_disciplinas |
 | exc (DOMINIO) | ins (NUCLEO) | exc_pedido_habilitacoes (habilitacao_id) → ins_habilitacoes |
-| exc (DOMINIO) | pes (NUCLEO) | exc_itens (concluida_por_pessoa_id) → pes_pessoas |
+| exc (DOMINIO) | pes (NUCLEO) | exc_itens (decidida_por_pessoa_id) → pes_pessoas |
 | exc (DOMINIO) | sol (TRANSVERSAL) | exc_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
 | gh (DOMINIO) | ace (NUCLEO) | gh_escopos_edicao (atribuicao_id) → ace_atribuicoes |
 | gh (DOMINIO) | aud (TRANSVERSAL) | gh_envios (execucao_id) → aud_eventos |
@@ -618,7 +618,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (concluida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -3677,7 +3677,7 @@ Regras citadas: RC-R06. Decisões pendentes e lacunas citadas: —.
 
 ## 20_exc.sql
 
-Futura migration: `0020_exc_exclusao_disciplinas.sql`. Linhas de referência semeadas: ace_operacoes (5), ace_perfil_operacoes (6), ace_perfis (2), sol_estados (2), sol_tipos (1).
+Futura migration: `0056_exc_exclusao_disciplinas.sql`. Linhas de referência semeadas: ace_operacoes (9), ace_perfil_operacoes (17), ace_perfis (3), ins_servicos (1), sol_estados (2), sol_tipos (1).
 
 ### exc_pedidos
 
@@ -3689,10 +3689,10 @@ Futura migration: `0020_exc_exclusao_disciplinas.sql`. Linhas de referência sem
 | Classe | N2 |
 | Retenção | A mesma do pedido (DP-11). |
 | Origem | Aba "Respostas ao formulário 1" de EXCLUSAO_DISCIPLINAS: F (ano de ingresso), H (concluirá o curso), I (ciente → declaração em sol_solicitacoes), P (observações → sol_textos_restritos), L (Pedido ID → id do pedido). |
-| Consumidores | exc_itens, gerenciador da exclusão (fila da equipe). |
-| Atualização | Só na criação (EXC.PEDIDO.ENVIAR). |
+| Consumidores | exc_itens, gerenciador da exclusão (fila da equipe), Meus pedidos. |
+| Atualização | Só na criação (EXC.PEDIDO.ENVIAR ou importação do histórico). |
 | Exclusão | Não. |
-| Migration | 0020_exc_exclusao_disciplinas.sql (proposta) |
+| Migration | 0056_exc_exclusao_disciplinas.sql (proposta) |
 | Referenciada por | exc_itens (solicitacao_id), exc_pedido_habilitacoes (solicitacao_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
@@ -3700,13 +3700,19 @@ Futura migration: `0020_exc_exclusao_disciplinas.sql`. Linhas de referência sem
 | `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id; única | N1 | Pedido (o Pedido ID do legado, quando houver). |
 | `tipo_codigo` | TEXT | não | 'EXC' | FK → sol_solicitacoes.tipo_codigo | N0 | Fixo: garante, pela chave composta, que o pedido é de exclusão. |
 | `ingresso_ano_informado` | INTEGER | sim |  |  | N2 | Ano de ingresso declarado (o formulário aceita de 1950 ao ano atual, EXC-R10). |
-| `concluira_curso_no_semestre` | INTEGER | sim |  |  | N2 | "Concluirá o curso neste semestre?" (Sim/Não). |
+| `concluira_curso_no_semestre` | INTEGER | sim |  |  | N2 | "Concluirá o curso neste semestre?" (Sim/Não); NULL só em linha migrada sem o valor. |
+| `declarou_ciencia` | INTEGER | não | 0 |  | N1 | 1 = declarou estar ciente das condições (sempre 1 no portal). |
+| `origem_planilha` | INTEGER | não | 0 |  | N1 | 1 = pedido importado da planilha de respostas do legado. |
+| `ensaio` | INTEGER | não | 0 |  | N1 | Requerimento de apresentação, sem ato acadêmico. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
 - `tipo_codigo`: `tipo_codigo = 'EXC'`
 - `ingresso_ano_informado`: `ingresso_ano_informado IS NULL OR (typeof(ingresso_ano_informado) = 'integer' AND ingresso_ano_informado BETWEEN 1900 AND 2200)`
 - `concluira_curso_no_semestre`: `concluira_curso_no_semestre IS NULL OR concluira_curso_no_semestre IN (0, 1)`
+- `declarou_ciencia`: `declarou_ciencia IN (0, 1)`
+- `origem_planilha`: `origem_planilha IN (0, 1)`
+- `ensaio`: `ensaio IN (0, 1)`
 - tabela: `FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)`
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
@@ -3728,7 +3734,7 @@ Regras citadas: EXC-R10. Decisões pendentes e lacunas citadas: DP-11.
 | Consumidores | Gerenciador da exclusão. |
 | Atualização | Só na criação. |
 | Exclusão | Não. |
-| Migration | 0020_exc_exclusao_disciplinas.sql (proposta) |
+| Migration | 0056_exc_exclusao_disciplinas.sql (proposta) |
 | Referenciada por | — |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
@@ -3755,44 +3761,47 @@ Regras citadas: EXC-R10. Decisões pendentes e lacunas citadas: DP-11.
 |---|---|
 | Domínio | Matrículas e Trancamentos |
 | Módulo | exc |
-| Finalidade | Cada disciplina pedida, com turma e situação própria. O código e o nome são os do envio (código antigo já trocado pelo atual; nome do cadastro quando o código existe, senão o digitado, EXC-R04). |
+| Finalidade | Cada disciplina pedida, com turma e decisão própria. O código e o nome são os do envio (código antigo já trocado pelo atual; nome do catálogo quando o código existe, senão o digitado, EXC-R04). |
 | Classe | N2 |
 | Retenção | A mesma do pedido. |
 | Origem | Colunas J ("CÓDIGO - Nome"), K (turma) e T (Situação) de cada linha do legado; linhas com o mesmo Pedido ID formam um pedido; linhas antigas sem Pedido ID são um pedido cada. |
-| Consumidores | Gerenciador da exclusão, Meus pedidos, aviso de disciplina já pedida (EXC-R06). |
-| Atualização | Criação no envio; conclusão por EXC.ITEM.CONCLUIR. Quando o último item é concluído, o mesmo batch passa o pedido a CONCLUIDO (EXC-R05). |
+| Consumidores | Gerenciador da exclusão, Meus pedidos, aviso ao aluno, aviso de disciplina já pedida (EXC-R06). |
+| Atualização | Criação no envio; decisão por EXC.ITEM.DECIDIR e correção por EXC.ITEM.REABRIR, no mesmo batch da situação do pedido (EXC-R05, EXC-R13). |
 | Exclusão | Não. |
-| Migration | 0020_exc_exclusao_disciplinas.sql (proposta) |
+| Migration | 0056_exc_exclusao_disciplinas.sql (proposta) |
 | Referenciada por | — |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
 | `solicitacao_id` | TEXT | não |  | PK; FK → exc_pedidos.solicitacao_id | N1 | Pedido. |
-| `ordem` | INTEGER | não |  | PK | N1 | Posição no pedido (o limite de 6 disciplinas, EXC-R02, fica na API). |
-| `disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina da base; NULL quando o código não estava no cadastro. |
+| `ordem` | INTEGER | não |  | PK | N1 | Posição no pedido (de 1 a 6 disciplinas, EXC-R02). |
+| `disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina do catálogo; NULL quando o código não estava no catálogo. |
 | `codigo_no_envio` | TEXT | não |  |  | N1 | Código como ficou no envio. |
 | `nome_no_envio` | TEXT | não |  |  | N1 | Nome como ficou no envio. |
 | `turma` | TEXT | sim |  |  | N1 | Turma (texto até 20, EXC-R09). |
-| `situacao` | TEXT | não |  |  | N1 | Coluna T do legado ("concluído" = resolvido). |
-| `concluida_em` | TEXT | sim |  |  | N1 | Conclusão (UTC). |
-| `concluida_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem concluiu; NULL em item migrado. |
-| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+| `situacao` | TEXT | não | 'PENDENTE' |  | N1 | Decisão da equipe sobre a disciplina (EXC-R12); "concluído" do legado = EXCLUIDA. |
+| `decidida_em` | TEXT | sim |  |  | N1 | Instante do registro da decisão (UTC); a correção apaga e a nova decisão vale (EXC-R13). |
+| `decidida_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem decidiu; NULL em item migrado ou decidido por conta de setor. |
+| `motivo` | TEXT | sim |  |  | N2 | Motivo do indeferimento, mostrado ao aluno no aviso e em Meus pedidos. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista da disciplina. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 1`
+- `ordem`: `typeof(ordem) = 'integer' AND ordem BETWEEN 1 AND 6`
 - `codigo_no_envio`: `length(codigo_no_envio) BETWEEN 3 AND 12 AND codigo_no_envio NOT GLOB '*[^A-Z0-9]*'`
 - `nome_no_envio`: `length(nome_no_envio) BETWEEN 1 AND 300`
-- `turma`: `turma IS NULL OR length(turma) <= 20`
-- `situacao`: `situacao IN ('PENDENTE', 'CONCLUIDA')`
-- `concluida_em`: `concluida_em IS NULL OR concluida_em GLOB '????-??-??T??:??:??.???Z'`
+- `turma`: `turma IS NULL OR length(turma) BETWEEN 1 AND 20`
+- `situacao`: `situacao IN ('PENDENTE', 'EXCLUIDA', 'INDEFERIDA')`
+- `decidida_em`: `decidida_em IS NULL OR decidida_em GLOB '????-??-??T??:??:??.???Z'`
+- `motivo`: `motivo IS NULL OR length(motivo) BETWEEN 10 AND 2000`
 - `versao`: `typeof(versao) = 'integer' AND versao >= 1`
 - tabela: `PRIMARY KEY (solicitacao_id, ordem)`
-- tabela: `CHECK ((situacao = 'CONCLUIDA') = (concluida_em IS NOT NULL))`
+- tabela: `CHECK ((situacao = 'PENDENTE') = (decidida_em IS NULL))`
+- tabela: `CHECK ((situacao = 'INDEFERIDA') = (motivo IS NOT NULL))`
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
 |---|---|---|---|
-| (concluida_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (decidida_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (disciplina_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (solicitacao_id) | exc_pedidos (solicitacao_id) | N:1, obrigatória | NO ACTION / NO ACTION |
 
@@ -3800,9 +3809,9 @@ Regras citadas: EXC-R10. Decisões pendentes e lacunas citadas: DP-11.
 |---|---|---|---|---|
 | `exc_itens_codigo` | sim | solicitacao_id, codigo_no_envio | — | Disciplina repetida no mesmo pedido é recusada (EXC-R03). |
 | `exc_itens_disciplina` | não | disciplina_id, situacao | disciplina_id IS NOT NULL | Chave estrangeira; aviso de disciplina em pedido pendente. |
-| `exc_itens_autor` | não | concluida_por_pessoa_id | concluida_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `exc_itens_autor` | não | decidida_por_pessoa_id | decidida_por_pessoa_id IS NOT NULL | Chave estrangeira. |
 
-Regras citadas: EXC-R02, EXC-R04, EXC-R05, EXC-R06, EXC-R09. Decisões pendentes e lacunas citadas: —.
+Regras citadas: EXC-R02, EXC-R04, EXC-R05, EXC-R06, EXC-R09, EXC-R12, EXC-R13. Decisões pendentes e lacunas citadas: —.
 
 ## 21_trp.sql
 

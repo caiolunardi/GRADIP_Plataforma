@@ -6,7 +6,7 @@ import {hash} from './importacao.mjs';
 export const MIGRATION_FORMULARIOS='0050_ins_formularios.sql';
 // Migrations posteriores à 0050, só de dados de referência, que o
 // -AtualizarPortais aplica com backup e conferência de preservação.
-export const MIGRATIONS_ADITIVAS=['0051_trt_indeferimento.sql','0052_hab_abertura_habilitacoes.sql','0053_ec_catalogo_disciplinas.sql','0054_pes_exportacao.sql','0055_ec_disciplinas_completas.sql'];
+export const MIGRATIONS_ADITIVAS=['0051_trt_indeferimento.sql','0052_hab_abertura_habilitacoes.sql','0053_ec_catalogo_disciplinas.sql','0054_pes_exportacao.sql','0055_ec_disciplinas_completas.sql','0056_exc_exclusao_disciplinas.sql'];
 const falhar=m=>{throw new Error(m);};
 export function migrationsEsperadas(raiz){
  const nomes=readdirSync(join(raiz,'migrations')).filter(n=>n.endsWith('.sql')).sort();
@@ -22,9 +22,10 @@ export function conferirMigrations(consulta,raiz,{aceitarAnterior=false,aceitarA
  return d1.length;
 }
 const preservadas=['pes_pessoas','pes_emails','pes_contatos','pes_vinculos','pes_vinculos_aluno','doc_pastas','doc_pastas_importadas','ins_unidades','ins_contatos_setor','ace_mestres','ace_identidades','ace_portal_acessos','ace_atribuicoes','ins_servicos','ins_janelas','ins_periodos_letivos'];
-// A 0052 cadastra o serviço novo 'HAB' (Abertura de habilitação); a
+// A 0052 cadastra o serviço novo 'HAB' (Abertura de habilitação) e a 0056,
+// o 'EXC' (Exclusão de disciplinas, fechado até programarem a janela); a
 // conferência de preservação vale para todos os outros serviços.
-const SERVICOS_NOVOS="('HAB')";
+const SERVICOS_NOVOS="('HAB','EXC')";
 const leituraPreservada=t=>t==='ins_servicos'?'SELECT * FROM ins_servicos WHERE codigo NOT IN '+SERVICOS_NOVOS+' ORDER BY 1,2':'SELECT * FROM '+t+' ORDER BY 1,2';
 export function atualizarFormularios({consulta,wr,raiz,saida,estado,save,controle,gravar}){
  if(conferirMigrations(consulta,raiz,{aceitarAnterior:true})>=18)return 0;

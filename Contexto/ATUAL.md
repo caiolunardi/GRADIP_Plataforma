@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## B4 — Exclusão de disciplinas no portal — rodada 159 (01/12/2026)
+
+Formulário do aluno e gerenciador da equipe da Exclusão de disciplinas, com **decisão por disciplina** (excluída, ou indeferida com motivo ao aluno); o pedido conclui quando a última disciplina é decidida e o aviso ao aluno traz o resultado de cada uma. Migration 0056 (aditiva, pelo `-AtualizarPortais`); serviço fechado até a janela ser programada; ensaio do mestre até `EXC_LIBERADO=1`. Nome da disciplina pelo catálogo do B3. Textos do formulário e do e-mail aguardam aprovação. Detalhes na [rodada 159](rodadas/2026-12-01-159-b4-exclusao-disciplinas.md). Sem publicação, D1 remoto, e-mail ou merge nesta rodada.
+
 ## B3 — Disciplinas completas no catálogo — rodada 158 (01/12/2026)
 
 Migration 0055 (aditiva, pelo `-AtualizarPortais`): cargas de estágio, práticas, extensão e ATPA, modalidade, semestre, grade, observações e ativação no Júpiter em `ec_disciplinas`, mais currículos, oferta por habilitação e requisitos, com Psicologia (47012) e as três habilitações como referência. O operador `-Disciplinas` passa a ler o .xlsx inteiro (abas DISCIPLINAS, OFERTA_HABILITACAO e HISTORICO); o ensaio com a planilha real deu 217 disciplinas, 399 ofertas, 236 requisitos e 0 divergências. A ficha mostra os dados da planilha e a oferta com requisitos. Detalhes na [rodada 158](rodadas/2026-12-01-158-b3-disciplinas-completas.md). Sem publicação, carga remota ou merge nesta rodada.

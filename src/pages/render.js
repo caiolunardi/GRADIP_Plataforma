@@ -13,6 +13,7 @@ import { sourceLabel } from "../ui/source-label.js";
 import { pageKindFor } from "../ui/page-kind.js";
 import { trtAtivo, trtHost } from '../modules/trancamento-total.js';
 import { habHost } from '../modules/abertura-habilitacoes.js';
+import { excHost } from '../modules/exclusao-disciplinas.js';
 import {meusPedidosHost} from '../modules/meus-pedidos.js';
 import {formulariosHost} from '../modules/formularios.js';
 import {disciplinasHost} from '../modules/disciplinas.js';
@@ -60,7 +61,7 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','pessoas','meus-pedidos','painel-servidores'].includes(state.view);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','pessoas','meus-pedidos','painel-servidores'].includes(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  const side=renderNavigation(state);
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
@@ -84,7 +85,7 @@ export function renderShell(state,body){
 function modulesGrid(ids){
  return '<div class="module-grid">'+ids.map(id=>{
  const m=byId[id];
- return '<a class="module-tile" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">'+(['trancamento-total','abertura-form'].includes(id)&&trtAtivo()?'Abrir formulário':'Abrir prévia')+' '+icon("arrow-right",16)+'</span></a>';
+ return '<a class="module-tile" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">'+(['trancamento-total','abertura-form','exclusao-form'].includes(id)&&trtAtivo()?'Abrir formulário':'Abrir prévia')+' '+icon("arrow-right",16)+'</span></a>';
  }).join("")+'</div>';
 }
 function renderHome(){
@@ -97,7 +98,7 @@ function renderHome(){
 function alunoBack(id){const secao=secaoDoAluno(id);return secao?`<a class="aluno-back" href="${link(secao.view)}">${icon('chevron-right',16)}Voltar a ${esc(secao.titulo)}</a>`:'';}
 function renderRequests(state){
  const selected=secaoDoAluno(state.view)??secoesAluno[0],inicial=state.view==='painel-solicitacoes';
- const card=(m,secao)=>{const teste=['trancamento-total','abertura-form'].includes(m.id)&&trtAtivo(),consulta=m.id==='grade-aluno';const estado=teste?'Consultando prazo…':consulta?'Consulta':'Em preparação';
+ const card=(m,secao)=>{const teste=['trancamento-total','abertura-form','exclusao-form'].includes(m.id)&&trtAtivo(),consulta=m.id==='grade-aluno';const estado=teste?'Consultando prazo…':consulta?'Consulta':'Em preparação';
   return `<a class="aluno-service" data-aluno-servico data-id="${esc(m.id)}" ${teste?'aria-disabled="true"':''} data-searchable="${esc([m.id,m.title,m.short,m.subtitle,secao.titulo].join(' '))}" href="${link(m.id)}"><span class="aluno-service-icon">${icon(m.icon,21)}</span><span class="aluno-service-main"><strong>${esc(m.title)}</strong><small>${esc(m.subtitle)}</small>${teste?'<small data-servico-periodo></small>':''}</span><span class="aluno-service-status${teste?' aluno-service-status--teste':consulta?' aluno-service-status--consulta':''}">${estado}</span><span class="aluno-service-arrow">${icon('arrow-right',17)}</span></a>`;
  };
  const grupos=secoesAluno.map(secao=>`<section class="aluno-group" data-aluno-grupo="${esc(secao.view)}" aria-label="${esc(secao.titulo)}" ${secao.view===selected.view?'':'hidden'}><header class="aluno-group-header" data-aluno-titulo ${inicial?'':'hidden'}><span class="aluno-section-icon">${icon(secao.icon,23)}</span><div><h2>${esc(secao.titulo)}</h2><p>${esc(secao.descricao)}</p></div></header>${secao.ids.length?secao.ids.map(id=>card(byId[id],secao)).join(''):`<article class="aluno-service aluno-contact" data-aluno-servico data-id="atendimento-online" data-searchable="atendimento online whatsapp contato falar conversar mensagem duvidas secretaria serviço de graduação"><h2>Fale com o Serviço de Graduação</h2><p>Um espaço para orientações e dúvidas, sem substituir os pedidos formais dos formulários.</p><ul><li>O atendimento por WhatsApp será integrado nesta seção.</li><li>Pedidos acadêmicos continuam separados por serviço.</li></ul><span class="aluno-service-status">Em preparação</span></article>`}</section>`).join('');
@@ -111,6 +112,7 @@ const renderField=renderDemoField;
 function renderForm(m){
  if(m.id==='trancamento-total'&&trtAtivo())return alunoBack(m.id)+trtHost();
  if(m.id==='abertura-form'&&trtAtivo())return alunoBack(m.id)+habHost();
+ if(m.id==='exclusao-form'&&trtAtivo())return alunoBack(m.id)+excHost();
  return alunoBack(m.id)+'<div class="form-layout"><div class="form-main">'+
  note("<strong>Formulário demonstrativo.</strong> Campos inspirados no sistema original. Não use para pedidos reais.","warning")+
  '<div class="form-progress" aria-label="Etapas do formulário">'+m.sections.map((s,i)=>'<button type="button" data-action="scroll-section" data-section="sec-'+i+'"><span>'+(i+1)+'</span>'+esc(s.title.replace(/^\d+\.\s*/,""))+'</button>').join("")+'</div>'+
@@ -137,6 +139,7 @@ function renderPeople(){
 function renderManager(m,state){
  if(m.id==='gerenciador-trancamento'&&trtAtivo())return trtHost();
  if(m.id==='gerenciador-habilitacoes'&&trtAtivo())return habHost();
+ if(m.id==='gerenciador-exclusao')return trtAtivo()?excHost():'<section class="panel"><h2>Exclusão de disciplinas</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
  const tabs=[{id:"pendentes",label:"Pendentes"},{id:"concluidos",label:"Concluídos"},{id:"relatorios",label:"Relatórios"}];
  const tab=tabs.some(t=>t.id===state.tab)?state.tab:"pendentes";
  const title=m.id==="gerenciador-habilitacoes"?"Abertura de Habilitação":"Trancamento Total";
