@@ -136,6 +136,17 @@ Sem o arquivo, nada muda no envio. O TT continua em ensaio do mestre: a chave `T
 - **Linha do tempo:** cada pedido ganha recebido, concluído (com nota quando a planilha não tem a data), aviso enviado (quando há data em "E-mail Enviado") e o evento `MIGRADA`, que traz a linha e o lote sem copiar conteúdo.
 - **Recusa:** linha sem confirmação "SIM", com carimbo inválido ou com e-mail inválido não entra e aparece no plano.
 
+## Histórico da Abertura de Habilitações (rodada 156, B2)
+
+Mesmo molde do TT. Antes, o `-AtualizarPortais` precisa ter aplicado a migration 0052 (o modo recusa com `MIGRATION_0052_AUSENTE_RODE_ATUALIZAR_PORTAIS`).
+
+- `ImportarPessoas.ps1 -HistoricoHab <arquivo.csv> -Plano`: aba de respostas do formulário (pedidos do portal anterior). 
+- `ImportarPessoas.ps1 -HistoricoHab <arquivo.csv> -AbaHistorica -Plano`: aba "2021 - 2022", que entra só para consulta. 
+- Situação em branco (nas duas abas): a linha fica de fora, como divergência no plano, para o responsável decidir. `-SemSituacao Pendente` ou `-SemSituacao Concluido` inclui essas linhas assim, com aviso no plano.
+- Sem `-Plano`: backup do D1, carga por pedidos inteiros e conferência. Sem e-mail e sem publicar.
+- Colunas lidas pelo título (Carimbo, Endereço de e-mail, Declaro..., Nº USP, Nome, E-mail USP, Ano de ingresso, ...trancamento..., ...programa..., Situação, Registro ID, E-mail Enviado, Data de Conclusão). Na aba de respostas, J (observações) e K (situação) são lidas pela posição quando o título está vazio.
+- Programas: "Bacharelado" e "Licenciatura" na mesma célula viram duas linhas. Sem nenhum dos dois, o pedido entra sem programa e aparece no plano.
+
 ## Migrations aditivas no `-AtualizarPortais`
 
-Migrations posteriores à 0050 que só acrescentam dados de referência (lista `MIGRATIONS_ADITIVAS` em `atualizar-formularios.mjs`; hoje, a `0051_trt_indeferimento.sql`) são aplicadas pelo próprio `-AtualizarPortais`, antes da publicação: backup novo do D1, pasta isolada só com as pendentes, `d1 migrations apply`, conferência dos checksums e de que cadastros, acessos e calendário não mudaram. Repetir o comando não reaplica. Qualquer outra diferença entre o banco remoto e o repositório interrompe sem publicar.
+Migrations posteriores à 0050 que só acrescentam dados de referência (lista `MIGRATIONS_ADITIVAS` em `atualizar-formularios.mjs`; hoje, a `0051_trt_indeferimento.sql` e a `0052_hab_abertura_habilitacoes.sql`) são aplicadas pelo próprio `-AtualizarPortais`, antes da publicação: backup novo do D1, pasta isolada só com as pendentes, `d1 migrations apply`, conferência dos checksums e de que cadastros, acessos e calendário não mudaram (o serviço novo `HAB` da 0052 é a única linha nova aceita em `ins_servicos`). A 0052 cria tabelas novas (habilitações) e não altera as existentes. Repetir o comando não reaplica. Qualquer outra diferença entre o banco remoto e o repositório interrompe sem publicar.

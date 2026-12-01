@@ -6,7 +6,7 @@ import {hash} from './importacao.mjs';
 export const MIGRATION_FORMULARIOS='0050_ins_formularios.sql';
 // Migrations posteriores à 0050, só de dados de referência, que o
 // -AtualizarPortais aplica com backup e conferência de preservação.
-export const MIGRATIONS_ADITIVAS=['0051_trt_indeferimento.sql'];
+export const MIGRATIONS_ADITIVAS=['0051_trt_indeferimento.sql','0052_hab_abertura_habilitacoes.sql'];
 const falhar=m=>{throw new Error(m);};
 export function migrationsEsperadas(raiz){
  const nomes=readdirSync(join(raiz,'migrations')).filter(n=>n.endsWith('.sql')).sort();
@@ -22,9 +22,13 @@ export function conferirMigrations(consulta,raiz,{aceitarAnterior=false,aceitarA
  return d1.length;
 }
 const preservadas=['pes_pessoas','pes_emails','pes_contatos','pes_vinculos','pes_vinculos_aluno','doc_pastas','doc_pastas_importadas','ins_unidades','ins_contatos_setor','ace_mestres','ace_identidades','ace_portal_acessos','ace_atribuicoes','ins_servicos','ins_janelas','ins_periodos_letivos'];
+// A 0052 cadastra o serviço novo 'HAB' (Abertura de habilitação); a
+// conferência de preservação vale para todos os outros serviços.
+const SERVICOS_NOVOS="('HAB')";
+const leituraPreservada=t=>t==='ins_servicos'?'SELECT * FROM ins_servicos WHERE codigo NOT IN '+SERVICOS_NOVOS+' ORDER BY 1,2':'SELECT * FROM '+t+' ORDER BY 1,2';
 export function atualizarFormularios({consulta,wr,raiz,saida,estado,save,controle,gravar}){
  if(conferirMigrations(consulta,raiz,{aceitarAnterior:true})>=18)return 0;
- const retrato=()=>hash(JSON.stringify(Object.fromEntries(preservadas.map(t=>[t,consulta('SELECT * FROM '+t+' ORDER BY 1,2')]))));
+ const retrato=()=>hash(JSON.stringify(Object.fromEntries(preservadas.map(t=>[t,consulta(leituraPreservada(t))]))));
  const antes=retrato();
  estado.formularios??={};const f=estado.formularios;
  if(f.backup){if(!existsSync(f.backup.arquivo)||hash(readFileSync(f.backup.arquivo))!==f.backup.sha256)falhar('BACKUP_FORMULARIOS_DIVERGENTE');
@@ -51,14 +55,14 @@ export function atualizarFormularios({consulta,wr,raiz,saida,estado,save,control
 }
 
 // Aplica as migrations aditivas que faltam no banco remoto (estado novo do
-// TT, 0051): backup próprio antes, pasta isolada só com as pendentes, e
+// TT, 0051; Abertura de Habilitações, 0052): backup próprio antes, pasta isolada só com as pendentes, e
 // conferência de que cadastros, acessos e calendário não mudaram. Retomada:
 // o backup só é reaproveitado se a base continuar a mesma.
 export function aplicarMigrationsAditivas({consulta,wr,raiz,saida,estado,save,controle,gravar}){
  const todas=migrationsEsperadas(raiz),feitas=conferirMigrations(consulta,raiz,{aceitarAditivas:true});
  const pendentes=todas.slice(feitas).map(m=>m.nome);if(!pendentes.length)return 0;
  if(!pendentes.every(n=>MIGRATIONS_ADITIVAS.includes(n)))falhar('MIGRATION_NAO_ADITIVA');
- const retrato=()=>hash(JSON.stringify(Object.fromEntries(preservadas.map(t=>[t,consulta('SELECT * FROM '+t+' ORDER BY 1,2')]))));
+ const retrato=()=>hash(JSON.stringify(Object.fromEntries(preservadas.map(t=>[t,consulta(leituraPreservada(t))]))));
  const antes=retrato(),chave=pendentes.join(',');
  estado.aditivas??={};const a=estado.aditivas[chave]??={};
  if(a.backup){if(!existsSync(a.backup.arquivo)||hash(readFileSync(a.backup.arquivo))!==a.backup.sha256)falhar('BACKUP_ADITIVAS_DIVERGENTE');if(a.preservacao!==antes)falhar('BASE_MUDOU_APOS_BACKUP_ADITIVAS');}

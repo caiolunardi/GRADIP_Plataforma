@@ -48,6 +48,13 @@ const recibo = (modulo) => [
 // Nota da equipe visível ao titular (motivo do indeferimento, TRT-R10), no
 // mesmo batch da decisão; conta de setor sem pessoa não grava a nota.
 export const notaAoTitular = () => [`INSERT INTO sol_notas (solicitacao_id, texto, autor_pessoa_id, visivel_titular, registrada_em) SELECT $entidade, $nota, ${ATOR}, 1, ${INSTANTE} WHERE ${ATOR} IS NOT NULL AND ${MARCA}`];
+// Nota interna da equipe (B2, HAB.NOTA.ACRESCENTAR): só acrescentada, com
+// autor; o titular não vê. Não muda a versão nem a situação do pedido.
+export const notaInterna = () => [
+  `INSERT INTO sol_notas (solicitacao_id, texto, autor_pessoa_id, visivel_titular, registrada_em) SELECT $entidade, $nota, ${ATOR}, 0, ${INSTANTE} WHERE ${MARCA}`,
+  `INSERT INTO sol_eventos (solicitacao_id, tipo_codigo, tipo_evento_codigo, ocorrido_em, versao_solicitacao, ator_pessoa_id, execucao_id, visivel_titular)
+    SELECT id, tipo_codigo, 'NOTA_ACRESCENTADA', ${INSTANTE}, versao, ${ATOR}, $exec, 0 FROM sol_solicitacoes WHERE id = $entidade AND ${MARCA}`,
+];
 export const notificacaoDoPedido = () => [`INSERT INTO sol_notificacoes (solicitacao_id, mensagem_id, finalidade, criada_em) SELECT $entidade, $mensagem, $finalidade, ${INSTANTE} WHERE ${MARCA}`];
 export function validarTextos(textos = {}, limites = {}) {
   if (textos === null || typeof textos !== 'object' || Array.isArray(textos)) return { motivo: 'CAMPO_INVALIDO', campo: 'textos' };

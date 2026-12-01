@@ -618,3 +618,12 @@ Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingress
 - [ ] Chave do operador para publicar com `TRT_LIBERADO=1` e conferência final (smoke) aceitando o modo liberado.
 - [ ] Na virada: fechar ou abrir o TT na tela de Formulários; publicar com a chave; no Apps Script, `AMBIENTE=producao`, apagar `DESTINOS_PERMITIDOS` e criar o gatilho de 1 minuto em `cicloDoAdaptador`.
 - [ ] Recarregar o histórico da v1.0 com os pedidos recebidos até a virada (`-HistoricoTrt`; os já importados não se repetem).
+
+## B2 — Abertura de Habilitações (rodada 156)
+
+- [x] Formulário, gerenciador, migration 0052, Meus pedidos, centrais e importador do histórico.
+- [ ] Revisão e merge do PR (responsável).
+- [ ] Aprovar os textos do aviso de atendimento e do indeferimento.
+- [ ] Publicar com `-AtualizarPortais` (aplica a 0052 com backup) e conferir no ensaio do mestre.
+- [ ] `-HistoricoHab -Plano` nas duas abas; decidir as linhas sem situação (ficam de fora; `-SemSituacao Pendente` ou `-SemSituacao Concluido` as inclui).
+- [ ] Virada (março de 2027): chave `HAB_LIBERADO=1` no operador e conferência final.
