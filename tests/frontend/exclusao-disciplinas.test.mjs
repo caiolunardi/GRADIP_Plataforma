@@ -64,3 +64,9 @@ test('Meus pedidos: exclusão mostra cada disciplina com a decisão e o motivo',
  assert.ok(html.includes('PSA9001'));assert.ok(html.includes('Excluída'));assert.ok(html.includes('Não excluída (indeferida). Motivo: Turma &lt;b&gt;única&lt;/b&gt;'));
  assert.ok(html.includes('exclusão de disciplinas'));
 });
+
+test('EXC: recibo não promete e-mail de confirmação (só o resultado é enviado)',()=>{
+ const html=renderExc({context:contexto,draft:d,catalogo:{},recibo:{id:'00000000-0000-4000-8000-000000000003',recebido_em:'2027-03-01T12:00:00Z'},disciplinasEnviadas:['PSA9001']});
+ assert.ok(html.includes('Você receberá no seu e-mail USP o resultado de cada disciplina.'));
+ assert.ok(!renderExc({context:contexto,draft:d,catalogo:{}}).includes('e-mail de confirmação'));assert.ok(!html.includes('e-mail de confirmação'));
+});
