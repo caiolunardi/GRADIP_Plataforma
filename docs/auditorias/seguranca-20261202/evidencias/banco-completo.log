@@ -1,0 +1,391 @@
+✔ Produção: NOME_REMETENTE vira o nome de exibição; sem ele, o Gmail usa o nome da conta (3.621304ms)
+✔ Produção: o manifesto pede identidade, chamada externa, Gmail e Drive (anexos na pasta do aluno, DOC-R10), com o Web App do envio direto (1.065718ms)
+✔ PES-R08: cada módulo do Worker só escreve nas tabelas do próprio módulo; o cadastro só é gravado por pes (3.765267ms)
+✔ ADR-B004: fora dos módulos, só a unidade de trabalho escreve, e só a marca (sis) e o evento de auditoria (aud) (0.970157ms)
+✔ DOC-R04 AUD-R07: nenhuma pasta, documento ou pedido é apagado; cancelamento de janela futura tem guarda e auditoria (1.963779ms)
+✔ DP-26: as reações à incorporação são declaradas pelos módulos (ace, doc, sol), cada uma com as próprias escritas presas à marca (0.565738ms)
+✔ ACE-R09: a unidade de trabalho recusa escrita sem a marca e não usa a hora do Worker dentro do batch (1.136143ms)
+✔ catálogo do código: cada operação do núcleo pertence ao próprio módulo, sem repetição (0.606729ms)
+✔ P3 ACE-R01: a configuração publicada (local e homologação) não permite identidade injetada nem tem segredo em vars (0.440042ms)
+✔ P3: o ponto de entrada só responde em /api, e a página de outra origem (ou sem o cabeçalho) é recusada antes de qualquer leitura (5.273051ms)
+✔ P3 ACE-R01: só api.mjs emite as identidades de sessão, de entrada e do adaptador, e só rotinas.mjs a de rotina (2.919494ms)
+✔ P3: a configuração publicada tem as rotinas agendadas e os prazos propostos, e nenhum cliente, domínio ou origem real (0.712345ms)
+✔ dados fictícios: nada de teste nas migrations (tipo fictício, identidades, relógio) (1.880536ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Conta: consulta somente a própria identidade e não aceita alvo fornecido pelo navegador (970.117385ms)
+✔ Conta: sessão revogada, vencida ou bloqueada não devolve identificação nem acessos (901.777002ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Formulários: consulta delegada e gravação agregada por semestre com UTC, autoria e histórico preservado (940.659457ms)
+✔ Formulários: calendário inválido é recusado antes de qualquer alteração (597.571603ms)
+✔ Formulários: sobreposição inclusive com outro ano, remoção de histórico e injeção de serviço são impedidas (825.186962ms)
+✔ Formulários: cancelamento futuro é explícito, preserva o outro semestre e mantém auditoria (531.638725ms)
+✔ Formulários: duas edições disputam versão; repetição confirma a mesma gravação (653.585399ms)
+✔ Formulários: falha no segundo semestre desfaz calendário, semestre institucional e sucesso auditado (519.042893ms)
+✔ Formulários: leitura, escrita e demais operações ins mantêm escopos distintos; revogação vale no batch (617.80778ms)
+✔ Catálogo público: projeção mínima, ensaio explícito, guardas de alvo/origem/rota e falha fechada (427.827986ms)
+✔ Calendário aplicado ao envio: minuto final, recusa após o prazo, histórico preservado e ensaio só do mestre (973.500667ms)
+✔ Catálogo: distingue programação futura, ausência de configuração e falha de leitura sem liberar recebimento (480.951218ms)
+✔ Formulários: conta de setor com atribuição gerenciada consulta, mas continua impedida de escrever (447.817593ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+{"evidencia":"controles_negativos_pasta","obtidos":{"corpo":["M-03","M-04","M-06","M-08","M-09"],"registro":["M-03","M-06"],"checksum":["M-03","M-06"],"a_mais":["M-02","M-08","M-09","M-11"],"a_menos":["M-02","M-03","M-09","M-10"],"renomeado":["M-02","M-03","M-11"],"crlf":["M-07","M-08","M-10"]}}
+{"evidencia":"controle_negativo_catalogo","caso":"indice_a_mais","falhos":["R-01"]}
+{"evidencia":"controle_negativo_catalogo","caso":"sql_alterado","falhos":["R-01"]}
+{"evidencia":"controle_negativo_catalogo","caso":"checksum_errado","falhos":["R-04"]}
+{"evidencia":"controle_negativo_catalogo","caso":"nome_sem_registro","falhos":["R-03"]}
+{"evidencia":"controle_negativo_catalogo","caso":"d1_migrations_a_menos","falhos":["R-02","R-03"]}
+{"evidencia":"controle_negativo_catalogo","caso":"fk_violada","falhos":["R-05"]}
+{"evidencia":"controles_negativos_r05","obtidos":{"sucesso":{"saida":0,"r05":true,"erro":null},"sem_sucesso":{"saida":1,"r05":false,"erro":"INSTRUCAO_SEM_SUCESSO"},"vazia":{"saida":1,"r05":false,"erro":"SAIDA_SEM_JSON"},"erro":{"saida":1,"r05":false,"erro":"SAIDA_DE_ERRO"},"lista_vazia":{"saida":1,"r05":false,"erro":"SAIDA_SEM_ENVELOPE"},"sem_results":{"saida":1,"r05":false,"erro":"ENVELOPE_SEM_RESULTS"},"dois_envelopes":{"saida":1,"r05":false,"erro":"SAIDA_COM_MAIS_DE_UM_ENVELOPE"},"violacao":{"saida":1,"r05":false,"erro":null}}}
+✔ MIGRACOES-9 ADR-B007: aplicação limpa das oito migrations e segunda aplicação sem pendência (22795.94318ms)
+✔ R-01 a R-05: o catálogo do D1 é o esquema das migrations; d1_migrations e sis_migracoes_registro conferem; sem violação de FK (1566.7015ms)
+✔ M-01 a M-12: a pasta migrations/ confere com o DDL anotado (corpo, registro, checksum, LF, CL-2, esquema) (244.089456ms)
+✔ I-3: alteração de uma migration depois de aplicada é detectada pelo checksum, que o Wrangler não confere (7782.164842ms)
+✔ P3-NB-04: a configuração temporária da fixture I-3 serializa um caminho do Windows; o Wrangler lê o caminho exato (1032.904225ms)
+✔ controles negativos da pasta: corpo, registro e checksum alterados; arquivo a mais, a menos e renomeado; CRLF (1650.727839ms)
+✔ controles negativos do catálogo: índice a mais, SQL alterado, checksum errado, nome sem registro, FK violada (304.436671ms)
+✔ R-05 rodada 048: zero linhas do foreign_key_check só valem num envelope de sucesso; saída vazia, de erro ou sem sucesso reprova o catálogo (1307.199855ms)
+✔ CL-2: o prepare() do D1 recusa o comentário depois do ";"; a rota sem comentários monta o mesmo catálogo do Wrangler (3997.195611ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ adaptador: cada tipo repetido produz um efeito só no Google (pela propriedade gradipTarefa, pelas marcas do e-mail e pela linha da âncora) (3.077178ms)
+✔ adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA é INCERTO e não reenvia; só com reenvio_autorizado; destino fora da lista de teste não sai (0.3781ms)
+✔ adaptador: âncora com outro hash no mesmo seq é ANCORA_DIVERGENTE (nunca sobrescreve); a conferência devolve ausente, lixeira e fora do lugar; erro de cota volta à fila (0.453752ms)
+✔ adaptador de ponta a ponta com o Worker: um ciclo conclui pasta, envio, e-mail e âncora; a conclusão perdida é retomada sem duplicar no Google; o e-mail perdido fica ENVIO_INCERTO (1774.411361ms)
+✔ DP-08 (c) de ponta a ponta: a página manda o arquivo ao adaptador com o bilhete; formato pelos primeiros bytes e SHA-256 conferidos; o efeito vale uma vez (996.084703ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ DP-09 aud-selo/1: a rotina sela cada evento em ordem, a corrente refeita fora do Worker confere, e sem evento novo a rotina não faz nada (1123.819653ms)
+✔ DP-09: duas rodadas de selo ao mesmo tempo gravam uma corrente só (SELO_CONCORRENTE na outra) (1001.916663ms)
+✔ DP-09 âncora: a rotina diária cria uma âncora e a tarefa de exportação; repetir no mesmo seq não cria outra; a conferência acusa evento alterado depois do selo (1507.766013ms)
+✔ DP-09 restauração: o banco restaurado de antes não alcança a âncora mais nova (INALCANCADA) e confere a antiga (1872.022102ms)
+✔ DP-10 navegação: só os campos do contrato, com a sessão do servidor; termo, URL, token e e-mail são descartados e contados (1080.948609ms)
+✔ DP-10 retenção: a navegação fica 30 dias contados da recepção no servidor (no instante exato, ainda fica) e o expurgo tem evento próprio (605.376594ms)
+✔ DP-10: a busca registra a ocorrência e a contagem, nunca o termo; abrir a ficha é evento com o id técnico da pessoa (969.401507ms)
+✔ DP-21: nome, e-mail, N2 pessoal e texto livre ficam com valor_omitido = 1; o campo de estado tem a trilha inteira com antes e depois (846.867441ms)
+✔ DP-21: Nº USP e N3 ficam omitidos mesmo quando a instrução passa o valor; campo sem classe no DDL é recusado ao montar (468.89753ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ ACE-R09 matriz de recusas pela API: perfil sem a operação, atribuição revogada ou vencida, conta bloqueada, sessão encerrada ou expirada; nada grava, a recusa fica com o instante (1974.29039ms)
+✔ DP-02: conta de setor não escreve, nem com atribuição de ADMINISTRADOR dada por engano; a recusa CONTA_DE_SETOR fica auditada (762.034432ms)
+✔ DP-02 ACE-R09: a guarda do batch recusa CONTA_DE_SETOR mesmo quando a conta vira de setor depois da checagem prévia (503.209013ms)
+✔ DP-02: a guarda de toda operação de escrita de perfil ou de conta tem a condição conta_pessoal; a de leitura, não (480.922949ms)
+✔ DP-02: a conta de setor lê só as pessoas com vínculo ativo na unidade (ficha e busca) (1131.1936ms)
+✔ C12 pela API: a atribuição revogada entre a checagem prévia e o batch é NEGADA no batch (ATRIBUICAO_REVOGADA); só o evento entra (615.470601ms)
+✔ C13 pela API: a atribuição termina às 12:00:00 e a sessão às 12:00:00; checagem prévia às 11:59:59 (Worker) e decisão às 12:00:01 (banco): NEGADO no batch (630.879856ms)
+✔ P3-B-01: falha logo depois da cópia (abertura do documento): a retomada completa a mesma cópia e só então devolve SUCESSO (4.149806ms)
+✔ P3-B-01: falha depois de parte das substituições: a retomada completa a mesma cópia e só então devolve SUCESSO (1.032409ms)
+✔ P3-B-01: falha depois de preencher, ao marcar PRONTO: a retomada completa a mesma cópia e só então devolve SUCESSO (0.934093ms)
+✔ P3-B-01: finalizado e com a resposta ao Worker perdida, a repetição devolve o mesmo documento sem copiar, abrir nem preencher de novo (1.570086ms)
+✔ P3-B-04: a fachada real passa PARA no primeiro argumento e CC e CCO nas opções cc e bcc; o CCO não aparece nos campos visíveis (1.084366ms)
+✔ P3-B-04: CC ou CCO fora da lista de teste, mensagem sem PARA e papel desconhecido são recusados antes de qualquer envio; o envio incerto não se repete (0.901295ms)
+✔ P3-NB-01: formato pelos primeiros bytes com Buffer (sem sinal) e com Byte[] do Apps Script (com sinal); PNG exige a assinatura inteira (0.955395ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ P3-B-02: resposta do USAR perdida; a repetição enquanto a transferência vale ouve TRANSFERENCIA_EM_CURSO e, depois dela, retoma e conclui com um arquivo (995.205988ms)
+✔ P3-B-02: falha do Drive antes de criar e criação com a resposta perdida; a retomada acha o arquivo pela propriedade gradipDocumento e não cria outro (1084.542438ms)
+✔ P3-B-02: conclusão com a resposta perdida e repetição depois do sucesso; a repetição só confirma; CONCLUIR repetido é idempotente e com outro arquivo é recusado (951.729443ms)
+✔ P3-B-02: duas chamadas ao mesmo tempo com o mesmo bilhete: uma conclui, a outra ouve TRANSFERENCIA_EM_CURSO; um arquivo (1024.892635ms)
+✔ P3-B-02: prazo vencido sem conclusão: BILHETE_VENCIDO, conclusão atrasada recusada, a rotina leva o documento a FALHA_TRANSFERENCIA e a reconciliação lista o arquivo órfão (941.221205ms)
+✔ P3-B-02: negativos: conteúdo divergente (com e sem arquivo certo já no Drive), transferência de outro documento, limite de tentativas; o bilhete não fica no banco (1351.88736ms)
+✔ P3-B-02: limite de tentativas por bilhete: a sexta apresentação depois de cinco transferências vencidas é recusada (960.630293ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ P3-B-03: rodízio persistido: 101 documentos e 3 pastas com datas empatadas, página não concluída repetida, inclusões no meio do ciclo, fim e reinício do ciclo; a divergência do item 101 aparece (1944.978175ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ P3-NB-03: configuração de homologação gerada fora do Git com o alvo da prova e o endereço escolhido; recusas; o deploy --dry-run local aceita (4712.965245ms)
+✔ P3-NB-03: o cliente de ensaio exerce as receitas (H-20, H-21, H-10 e o passo 2.5) pela API, com cookie e cabeçalhos de página, sem token no relatório (1440.959105ms)
+✔ P3-NB-03: o mesmo público no login dos portais e no adaptador é erro de configuração; as duas entradas falham fechadas (460.241978ms)
+✔ P3-NB-03: a página de login do ensaio não traz ID de cliente nem envia o token a lugar nenhum (0.676122ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ M13 B-01 1: o manifesto publica o Web App para qualquer pessoa (ANYONE_ANONYMOUS), executando como a conta de execução, com os mesmos escopos; o roteiro não manda voltar a DOMAIN e o login pessoal não pede Drive nem Gmail (4.32055ms)
+✔ M13 B-01 2: Gmail admitido emite o bilhete e o envio pela fachada real (receberEnvio_) grava um arquivo só na pasta institucional, NO_DRIVE; a repetição só confirma (ja_concluido) sem criar outro (1021.037002ms)
+✔ M13 B-01 3: recusas baratas pelo doPost real, antes da trava, do Worker, do token e do Drive; formato e tamanho decodificado recusados depois da trava, sem Worker (494.782864ms)
+✔ M13 B-01 4: o doPost real só apresenta o bilhete ao Worker (bilhetes/usar), com o token da conta de execução e o cliente no cabeçalho; a recusa do Worker volta sem token, bilhete nem arquivo (1.982696ms)
+✔ M13 B-01 5: bilhete desconhecido, vencido, encerrado pela rotina e conteúdo divergente (inclusive o de outro documento) são recusados pelo Worker sem nenhum arquivo indevido; o bilhete certo do outro documento ainda vale (1779.709124ms)
+✔ M13 B-01 6: as receitas do preparo e do fim dos H-51 a H-56 (p3_envio_gmail e p3_envio_gmail_fim) passam no local: o Gmail do envio é admitido, entra MANUAL e, no fim, fica bloqueado; o relatório não tem token nem e-mail (1214.542931ms)
+✔ M13 B-01 7: a página do envio do ensaio só fala com o Worker (com a sessão) e com o Web App (text/plain, sem cookie); não guarda, não mostra e não registra token, cookie nem bilhete (0.739865ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ INTEGRACOES §2: o adaptador entra com o token da conta de execução; outro público, outra conta, cliente sem conta configurada ou sem o cabeçalho são recusados (907.362341ms)
+✔ I-4 e todos os tipos: cada tipo é reservado com identificador da tentativa, concluído com o efeito no módulo dono, e a conclusão repetida produz um efeito só (3692.975014ms)
+✔ I-4 disputa de reservas: dois ciclos ao mesmo tempo reservam cada tarefa uma vez; a candidata já reservada não volta ao segundo (815.148524ms)
+✔ I-4 reserva errada, vencida e retomada: a tentativa vencida fecha como RESERVA_VENCIDA, a nova tem outro identificador e a antiga não conclui mais (1428.514375ms)
+✔ I-4 falha reprocessável: espera crescente pelo relógio do banco; esgotadas as tentativas, FALHA_DEFINITIVA e divergência na reconciliação (2030.767639ms)
+✔ INT-R05: o e-mail com desfecho incerto ou reserva vencida fica ENVIO_INCERTO, nunca é reenviado sozinho, e só volta com a confirmação da equipe (1432.778059ms)
+✔ reconciliação diária: uma conferência por dia, divergências sem repetição (reserva parada e marca que sobrou), e o arquivo movido à mão aparece como divergência (1457.622288ms)
+✔ DP-08 (c) ensaio local: bilhete de uso único com prazo, conferência do SHA-256 pelo adaptador; o bilhete não fica no banco nem no evento (1508.118169ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ M12 prova 1: Gmail desconhecido é recusado sem conta nem sessão; admitido, entra sem hd, fica vinculado à pessoa da admissão (MANUAL) e só tem o próprio perfil (1658.089285ms)
+✔ M12 prova 2: as recusas do token valem para o Gmail admitido; e-mail sem hd de outro provedor, googlemail e variação de pontos não entram por omissão (815.999189ms)
+✔ M12 prova 3: Workspace permitido continua entrando e o não permitido é recusado; rota Gmail fechada e configuração ambígua recusam (1035.928369ms)
+✔ M12 prova 4: o dono do cliente OAuth é uma conta como as outras; conta de setor Gmail não escreve, nem com atribuição dada por engano (1225.438477ms)
+✔ M12 prova 5: o mesmo sujeito conserva a conta; outra conta não usa a admissão, nem a de outra pessoa, nem a já usada (1589.060338ms)
+✔ M12 prova 6: incluir um Gmail nos contatos de uma pessoa privilegiada não deixa a conta entrar nem assumir os perfis; o vínculo automático do Workspace não usa perfil (888.567124ms)
+✔ M12 prova 6b: um e-mail institucional incluído nos contatos de uma pessoa privilegiada vincula a conta Workspace sozinho, mas ela não usa os perfis até a equipe confirmar o vínculo (1315.702932ms)
+✔ M12 prova 7: admissão revogada ou conta bloqueada entre a checagem e o batch não abre sessão; revogação entre a preparação e a escrita impede a escrita, com a trilha (2130.780867ms)
+✔ M12 prova 8: a sessão do Gmail tem o mesmo cookie, a mesma proteção de origem, o prazo absoluto e o portal; o token do Gmail não serve ao adaptador (1339.220311ms)
+✔ M12: a incorporação de cadastro (DP-26) leva a admissão ainda não usada ao cadastro que fica (1277.207887ms)
+✔ M12 preparação da homologação: a admissão inicial do responsável (manutenção gerada fora do Git) e as receitas do Gmail pela API, sem e-mail nem token no relatório (1703.605056ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ M12 prova 9: a 0046 expande um P3 povoado com as 13 migrations sem mudar os dados; reaplicar não tem pendência; catálogo, checksums e FK conferem; as 13 migrations são as do 2a904de; a 0046 se aplica num D1 vazio (66484.591865ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ GRA-2-A1: 41 diferenças pelo adaptador real (Nucleo.ciclo): a página conclui, as 41 viram divergências sem duplicar, resultado_json fica no limite, a repetição é idempotente e a página seguinte avança (2347.659831ms)
+✔ GRA-2-A1: 100 diferenças (o maior código, página cheia) persistidas integralmente; o ciclo seguinte reconfere a mesma página sem duplicar as divergências abertas (1851.120676ms)
+✔ GRA-2-A1: na fronteira, a maior página que cabe em 4000 e o retorno inteiro continua em resultado_json (comportamento original); diferença repetida num retorno pequeno vira uma divergência só (1758.667131ms)
+✔ GRA-2-A1: recusas da exceção: forma, tamanho, item fora da página, conferidos divergente e falha com retorno grande não gravam nada; a reserva continua válida e a conclusão correta passa depois (2371.78028ms)
+✔ GRA-2-A1: os demais tipos conservam o limite de 4000; a forma da conferência num e-mail é recusada pelo tipo gravado no D1; o CHECK de resultado_json continua 4000 (1406.419667ms)
+✔ GRA-2-A1: atomicidade: uma falha no meio do batch (gatilho de teste que aborta a 77ª divergência) não deixa tarefa concluída, divergência, resumo nem efeito; sem o gatilho, a mesma reserva conclui com as 100 (1544.995943ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ ACE-R02: o login abre a sessão com cookie __Host-, HttpOnly, Secure e SameSite=Strict; o banco guarda só o SHA-256 do token (997.981923ms)
+✔ ACE-R07: conta nova vincula sozinha só com e-mail de exatamente uma pessoa; sem isso fica PENDENTE e vincula no login seguinte (1175.565529ms)
+✔ ACE-R01: token de outro cliente, de outro domínio, vencido, sem e-mail verificado ou de outro emissor é recusado sem conta nem sessão; a recusa assinada fica em ace_entradas_recusadas (775.380993ms)
+✔ ACE-R01: token forjado, de chave desconhecida, de algoritmo não aceito ou malformado não chega ao banco; o JWKS é buscado no máximo uma vez por minuto (762.042787ms)
+✔ ACE-R06: conta bloqueada não abre sessão; a recusa é registrada com a conta (ACE.ACESSO.NEGAR) (514.387762ms)
+✔ ACE-R02: a sessão vale só no portal em que foi aberta; requisição sem o cabeçalho, de outra origem ou sem cookie não chega ao serviço (700.892314ms)
+✔ ACE-R06: a saída encerra a sessão (SAIDA) e apaga o cookie; o cookie antigo é recusado e a recusa registrada (949.12854ms)
+✔ ACE-R02 com relógio controlado: a sessão da equipe vale até o fim exclusivo de 480 min; a rotina encerra a vencida com EXPIRACAO (1132.131115ms)
+✔ ACE-R02: o último uso é gravado no máximo a cada 5 min, com a hora do Worker, e não prolonga a sessão (993.743796ms)
+✔ ACE-R06: revogar a atribuição encerra a sessão aberta (REVOGACAO), e a próxima operação dela é negada e registrada (717.096059ms)
+✔ prazos de sessão: parâmetros do ambiente, com os valores propostos quando faltam ou saem dos limites (0.405931ms)
+✔ Login Workspace legado continua funcionando sem a tabela nova de contatos (711.805684ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ P3-B-01 resíduo: payload parcial (só NOME): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca (4.459415ms)
+✔ P3-B-01 resíduo: payload vazio: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca (1.043175ms)
+✔ P3-B-01 resíduo: sem campos no payload: FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca (0.89774ms)
+✔ P3-B-01 resíduo: campo omitido depois de um preenchido (NOME e ANO, sem CURSO): FALHA_DEFINITIVA CAMPOS_AUSENTES, cópia única mantida como COPIA, corpo sem troca (0.8172ms)
+✔ P3-B-01 resíduo: preenchimento completo fica PRONTO; a repetição devolve o mesmo documento (1.152987ms)
+✔ P3-B-01 resíduo: retomada depois de falha no meio das trocas completa a mesma cópia; a falha por campo ausente não vira PRONTO depois (1.117646ms)
+✔ P3-B-01 resíduo: contrato explícito: marcador de outra forma no modelo e valor ou nome inválido no payload são recusados; sobra depois da troca não vira PRONTO (2.306336ms)
+✔ P3-NB-02 resíduo: o preflight recusa (saída 2) toda leitura inválida ou incoerente e preserva OK, JA_APLICADA, PARADA e TRATAR (1.155241ms)
+✔ P3-NB-02 resíduo: a linha de comando --resultado devolve o código de saída e a orientação mostrada ao responsável (2032.304342ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem preflight; o preflight para com reserva vigente e manda tratar as vencidas; o tratamento preserva tentativas e o e-mail incerto; 0041 a 0046 se aplicam (88815.123596ms)
+✔ P3-NB-02: avaliação do preflight (unidade) (2.151686ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ 0059: pasta dos alunos (uma só), tipo DOCUMENTO_ALUNO e consulta dos próprios documentos (785.408997ms)
+✔ DOC-R10: sem pasta, o adaptador cria "Nome completo Nº USP" na pasta dos alunos, registra a pasta e o segundo envio usa a mesma (1229.596811ms)
+✔ DOC-R10: a pasta do legado com o Nº USP no nome é reaproveitada; número parecido não conta; duas candidatas recusam sem gravar (695.857036ms)
+✔ DOC-R10: duas pastas do legado com o mesmo Nº USP: PASTA_DO_ALUNO_AMBIGUA, nada criado nem registrado (701.71904ms)
+✔ DOC-R10: pasta registrada recebe o arquivo; cadastro com duas pastas espera a equipe; pasta indisponível recusa (1081.251481ms)
+✔ DOC-R10: conclusão com pasta de outra pessoa ou divergente da registrada é recusada (761.115769ms)
+✔ Sem a pasta dos alunos configurada, vale o ensaio do P3 (pasta de teste do adaptador) (847.2081ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ DOC-R11: validação dos anexos pelo campo do formulário (1.646449ms)
+✔ DOC-R11: o envio grava o pedido e os anexos com o nome definitivo; o bilhete de cada um leva o arquivo à pasta do aluno com esse nome (1580.208241ms)
+✔ DOC-R11: nome do anexo sem caracteres proibidos; um anexo só do campo fica sem número (606.191615ms)
+✔ DOC-R11: o envio recusa o anexo fora do campo e o pedido com a pasta do aluno a escolher, sem gravar nada (1128.559807ms)
+✔ DOC.ANEXO.LIBERAR: só o titular; nova chamada troca o bilhete; fora do prazo recusa e a rotina encerra o anexo esquecido (1363.904438ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ EC: migration 0053 cria o catálogo vazio, as operações e os perfis (LEITOR só consulta) (473.239903ms)
+✔ EC: cadastro manual, alteração com histórico, troca de código guarda o anterior e repetição não duplica (1191.168857ms)
+✔ EC-R02: código único, inclusive contra código anterior de outra disciplina; concorrência grava uma só (1037.768261ms)
+✔ EC: lista com busca sem acento, código anterior e filtros; leitor consulta e não grava (1199.122419ms)
+✔ EC-R21: consulta dos formulários devolve só o necessário e traduz o código anterior (707.533963ms)
+✔ PES: filtro por ano e semestre de ingresso e exportação inteira com os mesmos filtros (PES-R09) (1024.96395ms)
+✔ EC: migration 0055 traz o curso e as três habilitações; a ficha mostra cargas, oferta por habilitação e requisitos (920.415383ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ EXC: migration cria o serviço sazonal fechado, os estados e os perfis (LEITOR só consulta) (993.397149ms)
+✔ EXC: envio resolve as disciplinas pelo catálogo (código anterior vira o atual), grava turma, habilitação e observação restrita (864.547329ms)
+✔ EXC: recusa fora do catálogo sem nome, disciplina repetida (inclusive pelo código anterior) e mais de 6 (902.342622ms)
+✔ EXC: decisão por disciplina, conclusão automática, correção e aviso com o resultado de cada uma (1448.732037ms)
+✔ EXC: LEITOR consulta e não decide; decisões simultâneas das duas últimas concluem uma vez (1057.623788ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ HAB: migration cria o serviço contínuo, os dois programas em ordem e os estados com Indeferido (580.159857ms)
+✔ HAB: envio atômico com programas, observação restrita, recibo e consulta própria (966.98039ms)
+✔ HAB: pendente do mesmo programa exige ciência no batch; de outro programa, não (HAB-R03) (1788.310764ms)
+✔ HAB: declaração, versão, ano, programas, campos injetados e limites conferidos no servidor (1681.050897ms)
+✔ HAB: pedidos não vazam entre contas e aluno não lê a fila (1058.446836ms)
+✔ HAB: data de conclusão é a do registro; reabrir apaga e a nova vale; histórico guarda todas (HAB-R05) (1049.502831ms)
+✔ HAB: nota interna só acrescenta, com autor, sem mudar versão nem aparecer ao aluno (1586.548735ms)
+✔ HAB: aviso separado do concluir, com os programas no texto; indeferir manda o motivo (1246.861827ms)
+✔ HAB: pedido da planilha 2021–2022 é só leitura (HAB-R08) (780.598348ms)
+✔ HAB: fila, resumo e relatórios contam só o estado PENDENTE e somam por programa (1273.447262ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ RC: migration 0058 cria tabelas vazias, campos do leitor, operações e perfis (LEITOR só consulta) (583.925949ms)
+✔ RC: rascunho salvo incompleto, lista de pendências, ativação e contagem do aluno só com o ATIVO (1253.299657ms)
+✔ RC-R06/R09: correção do ATIVO exige motivo, mantém escopo, guarda revisão e não deixa incompleto (1238.939177ms)
+✔ RC-R08/R09: cópia como nova versão; ativar a nova inativa a anterior; currículos diferentes convivem (1342.531302ms)
+✔ RC: LEITOR só consulta; campo do leitor inexistente e id de outro conjunto são recusados (772.774349ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ TRP: migration cria o serviço sazonal fechado, os estados e os perfis (LEITOR só consulta) (977.855229ms)
+✔ TRP: envio guarda a ordem de preferência pelo catálogo, as respostas do aluno, a justificativa restrita e permite novo pedido (1088.27514ms)
+✔ TRP: recusa créditos fora de 1 a 99, resposta ausente, fora do catálogo sem nome, repetida (inclusive pelo código anterior) e mais de 6 (935.895389ms)
+✔ TRP: decisão por disciplina, conclusão automática, correção e aviso com o resultado de cada uma (1535.959887ms)
+✔ TRP: LEITOR consulta e não decide; decisões simultâneas das duas últimas concluem uma vez (986.756772ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ TRT: pré-carrega o ingresso do vínculo de aluno ativo do titular (905.544067ms)
+✔ TRT: envio HTTP atômico, declaração, titular, recibo/CC e justificativa restrita (1248.36217ms)
+✔ TRT: perda de resposta e repetição mantêm um só pedido, evento de recebimento e mensagem (1101.489477ms)
+✔ TRT: dois envios concorrentes exigem ciência do pedido pendente dentro do batch (1076.786169ms)
+✔ TRT: confirmação, versão da declaração, ano, campos injetados e limites são conferidos no servidor (1144.872029ms)
+✔ TRT: serviço fechado e sessão revogada entre preparação e batch impedem qualquer gravação (996.763401ms)
+✔ TRT: solicitações próprias não vazam entre contas; aluno não lê a fila nem justificativas da equipe (840.956745ms)
+✔ TRT: equipe autorizada lê com auditoria e conclui/reabre com controle de versão (1193.02428ms)
+✔ TRT: falha no subtipo desfaz pedido, texto restrito, auditoria e recibo no mesmo batch (836.391618ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Conferência: pendências reais, opcionais separados, vínculos ativos e candidatos preservados (1731.266129ms)
+✔ Conferência: contagens respeitam setor, busca e vínculo; confirmação de conta só para mestre (840.710082ms)
+✔ Conferência: paginação, parâmetros inválidos e revogação entre preparo e leitura (2761.057462ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Pessoas: ficha completa, atualização, histórico de contatos e repetição sem duplicar (1173.686952ms)
+✔ Pessoas: cargo/setor, aluno e docente simultâneos; duplicidade e concorrência não deixam ficha parcial (1481.524852ms)
+✔ Pessoas: escopo por setor e só leitura são aplicados no servidor, aluno não acessa fichas (868.058231ms)
+✔ Pessoas: somente mestre concede módulos; perfil não vai a aluno; troca de acesso revoga sessão (1237.83022ms)
+✔ Pessoas: mestre não perde vínculo/e-mail e alteração de e-mail revoga acesso anterior (629.806005ms)
+✔ Pessoas: revogação após preparar e falha interna não deixam edição nem contato parcial (721.465992ms)
+✔ Pessoas: não concede por e-mail, remoção do último vínculo encerra somente as sessões da equipe (855.576716ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Portal real: regra ausente nega, setor é herdado e negativa pessoal prevalece (1147.815852ms)
+✔ Portal real: somente consulta não escreve; seção oculta limita menus; mestre não perde acesso (873.489158ms)
+✔ Portal real: alteração de regras após preparar impede escrita no batch, com autoria e versão (798.651574ms)
+✔ Portal real: não mestre não configura, aluno não recebe perfil e regra desconhecida é rejeitada (561.610582ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ INS-R02: janela inclusiva nas duas pontas, no instante da decisão (885.915693ms)
+✔ INS-R04: serviço CONTINUO aberto enquanto ativo; SAZONAL só dentro de uma janela; inativo fecha (582.13036ms)
+✔ INS-R06: o envio acha a janela pelo serviço do módulo do tipo; sem serviço do módulo, o tipo não recebe (551.296147ms)
+✔ INS-R05: falha ao ler as janelas fecha o serviço na consulta do aluno (354.709836ms)
+✔ DP-07 D-041: código da habilitação com quatro dígitos, como texto; número ou forma curta é recusado (577.316113ms)
+✔ DP-22 D-041: um vínculo ativo por pessoa e por tipo; outro tipo e, depois do encerramento, o mesmo tipo são aceitos (687.085889ms)
+✔ DP-23 D-041 PES-R02 AUD-R04: um titular por endereço; o novo principal conserva o anterior como secundário; o endereço não vai à auditoria (635.980569ms)
+✔ PES-R04 DP-26 D-041: a incorporação reaponta, no mesmo batch, o estado atual de pes, ace, doc e sol; o histórico fica com o incorporado (947.520078ms)
+✔ PES-R04 DP-26: conflito de unicidade no reapontamento recusa a incorporação inteira e diz qual é (871.109301ms)
+✔ PES-R08: a decisão de identificação muda o cadastro pelas instruções de pes (vinculada com troca de e-mail) (585.709166ms)
+✔ PES-R08 DP-23: vincular sem troca não mexe no cadastro; com e-mail de outra pessoa é CONFLITO (576.12852ms)
+✔ ACE-R06: revogar encerra no mesmo batch as sessões da pessoa (522.117392ms)
+✔ ACE-R04 C5b C5c: um perfil vigente por pessoa e módulo; depois de revogar, o novo é aceito e o antigo fica (612.661616ms)
+✔ DOC-R01: formato pelo conteúdo, até 10 MB e o limite do tipo, até 5 por envio, com SHA-256 (2033.276571ms)
+✔ DOC-R04: nenhuma operação apaga pasta ou documento; a incorporação move, não apaga (554.608158ms)
+✔ SOL-R01: a consulta do aluno mostra o rótulo público, e nenhum rótulo público diz "deferido" (424.821651ms)
+✔ SOL-R02: sem cadastro, o tipo que aceita identificação pendente recebe; o que não aceita recusa (705.226242ms)
+✔ SOL-R04: o prazo é conferido uma vez, no recebimento; a repetição depois do fechamento devolve o pedido, e recebido_em não muda (594.450486ms)
+✔ SOL-R05: o protocolo devolvido é o relido do banco depois do batch (408.00505ms)
+✔ SOL-R06: o motivo da pendência nunca vai à consulta do aluno nem ao recibo (389.803339ms)
+✔ SOL-R08: a rejeição encerra o pedido, mostra o motivo ao aluno e permite novo pedido; sem estado de rejeição no tipo, CONFLITO (702.337936ms)
+✔ SOL-R08 rodada 048: a pendência por divergência (pessoa provável, sem nome informado) é rejeitada, mostra o motivo e permite novo pedido (722.747765ms)
+✔ SOL-R09: texto acima do limite é recusado, nunca cortado (4.000; 2.000 nas observações do tipo) (441.712836ms)
+✔ INT-R04 INT-R02: reenvio do recibo no máximo a cada 2 minutos, ao e-mail da sessão, só pelo titular (727.758835ms)
+✔ SOL-R07 C7b: a visão de pendências conta o pedido pelo critério requer_acao_equipe (647.315249ms)
+✔ C4a C4b C4c C4d AUD-R02 AUD-R07: a auditoria só aceita inclusão; só o expurgo dos valores é aceito (534.819516ms)
+✔ C5d INS-R06: segundo serviço do mesmo módulo é recusado; serviço sem módulo é aceito (374.00558ms)
+✔ C6 ADR-B002: o subtipo do tipo fictício não se prende a pedido de outro tipo (447.374174ms)
+✔ C11a C11b: evento de reação exige a causa (e só ele a tem); cada tipo tem no máximo um estado de rejeição, encerrado (454.66737ms)
+e = workerd/util/sqlite.c++:1827: failed: SQLite failed; dbErrorMessage(err, db) = FOREIGN KEY constraint failed: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_FOREIGNKEY)
+stack: /workspace/scratch/09cb13c7441c/teste-base/trabalho/ferramentas/node_modules/@cloudflare/workerd-linux-64/bin/workerd@4484dc7 /workspace/scratch/09cb13c7441c/teste-base/trabalho/ferramentas/node_modules/@cloudflare/workerd-linux-64/bin/workerd@4496c35 /workspace/scratch/09cb13c7441c/teste-base/trabalho/ferramentas/node_modules/@cloudflare/workerd-linux-64/bin/workerd@2a212cf /workspace/scratch/09cb13c7441c/teste-base/trabalho/ferramentas/node_modules/@cloudflare/workerd-linux-64/bin/workerd@43e44b3 /workspace/scratch/09cb13c7441c/teste-base/trabalho/ferramentas/node_modules/@cloudflare/workerd-linux-64/bin/workerd@43e3e56 /workspace/scratch/09cb13c7441c/teste-base/trabalho/ferramentas/node_modules/@cloudflare/workerd-linux-64/bin/workerd@3cd211a /workspace/scratch/09cb13c7441c/teste-base/trabalho/ferramentas/node_modules/@cloudflare/workerd-linux-64/bin/workerd@3d2903d /workspace/scratch/09cb13c7441c/teste-base/trabalho/ferramentas/node_modules/@cloudflare/workerd-linux-64/bin/workerd@4844128; sentryErrorContext = jsgInternalError; wdErrId = iagmquq2qd4e3o69rtqk98ds; sentryTag = SENTRY_DO
+✔ C9 MIGRACOES-6: a receita comum de reconstrução de tabela referenciada falha no D1 mesmo com defer_foreign_keys, e nada muda (528.085673ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Acompanhamento: paginação própria, comprovante persistido, conclusão/reabertura e histórico público (3547.250508ms)
+✔ Acompanhamento: outra conta, portal errado, parâmetros injetados e revogação não expõem pedidos (1268.811401ms)
+✔ Acompanhamento: aluno da base real pode consultar vazio e continua impedido de abrir/enviar o ensaio (829.136328ms)
+✔ Resumo da equipe: contagens reais sem fichas; matriz e revogação são reconferidas no batch (1103.089439ms)
+✔ Fila TRT: busca no banco combina nome sem acento, USP, referência e dias completos de Brasília (1790.336948ms)
+✔ Fila TRT: datas inválidas e parâmetros estranhos são recusados sem ampliar a consulta (681.051569ms)
+✔ Fila TRT: paginação e total usam o mesmo filtro em mais de cinquenta registros (1866.957437ms)
+✔ Histórico da equipe: responsáveis reais, versão, limite explícito e revalidação da sessão (1871.274082ms)
+✔ Acompanhamento: as contas de login da mesma pessoa veem os mesmos pedidos (auditoria 30/11, Meus pedidos) (1199.716624ms)
+✔ Relatórios da equipe (B1, TRT.RELATORIO.GERAR): total, situação, ingresso e ano/mês em Brasília; pedidos de ensaio fora das contagens (1260.85235ms)
+✔ Aviso ao aluno (B1, TRT.ALUNO.AVISAR): separado do Concluir, sem "atendido" antes da conclusão, reenvio só confirmado (1683.366503ms)
+✔ Indeferimento (TRT-R10, 0051): motivo obrigatório vai por e-mail e fica visível ao aluno; reabrir volta a pendente (1636.749751ms)
+✔ Central de notificações: o resumo orienta o trabalho só com contagens e instantes (1291.576856ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ C1a ACE-R09 AUD-R01: conclusão autorizada com a versão lida grava tudo num batch, com o instante da decisão (844.545904ms)
+✔ C1b P8: versão superada dá CONFLITO registrado no mesmo batch, com o instante e o perfil, e nada do negócio muda (666.873962ms)
+✔ C1c CL-1: repetir a mesma execução devolve o registrado, sem reaplicar nada (SUCESSO e CONFLITO) (699.024669ms)
+✔ C1d: estado final CONCLUIDO, versão 2, um sucesso por execução e nenhuma marca (570.63603ms)
+✔ I-1 CL-1 em sequência: a mesma chave com outro conteúdo, outra conta ou outra operação é recusada com tipo (1164.60933ms)
+✔ I-1 CL-1 em corrida: duas chamadas com a mesma execução, ao mesmo tempo (661.512496ms)
+✔ SOL-R03 I-1 em sequência: a mesma chave de envio devolve o mesmo pedido; com outro conteúdo, é recusada (632.908998ms)
+✔ SOL-R03 I-1 em corrida: dois envios com a mesma chave ao mesmo tempo (1021.29465ms)
+✔ C3a SOL-R05: dois recebimentos geram TST-20271-00001 e TST-20271-00002, relidos do banco (473.056356ms)
+✔ C3c C12k: envio com a sessão encerrada entre a checagem prévia e o batch é NEGADO no batch; nada nasce, nem tarefa (459.447737ms)
+✔ C12k INT-R01: o recebimento cria a mensagem e a tarefa de envio no mesmo batch (recibo sem responder para, INT-R02) (404.260584ms)
+✔ C2 C13f: escrita recusada depois de a guarda admitir desfaz o batch inteiro, inclusive a marca e o evento (858.119411ms)
+✔ CL-3: execucao_id e UUIDs dos dados fora da forma são recusados antes do batch, com evento na chave nova (469.301642ms)
+✔ I-1: HMAC-SHA-256 com chave fictícia, canônico e gravado na marca e no evento (476.25328ms)
+✔ ADR-B009: controle positivo, com o módulo tst habilitado no ambiente o envio passa (372.343528ms)
+✔ ADR-B009: sem tst em MODULOS_HABILITADOS, a operação do módulo é NEGADA (MODULO_NAO_HABILITADO) (490.501505ms)
+✔ ADR-B009 AUD-R08: operação inativa em ace_operacoes é recusada na checagem prévia e, se desativada depois dela, no batch (657.27284ms)
+✔ ADR-B009: o catálogo do código confere com ace_operacoes, e a divergência é apontada (299.600143ms)
+✔ C12a: controle positivo com sessão aberta, conta ativa e atribuição vigente (431.309445ms)
+✔ C12b ACE-R06 ACE-R09: revogação confirmada entre a checagem prévia e o batch; a conclusão é NEGADA no batch e só o evento entra (623.577764ms)
+✔ C12e: repetição antes da revogação devolve o registrado; depois, NEGADO na chave livre, sem devolver nada (764.570592ms)
+✔ C12f: atribuição vencida e atribuição que ainda não começou, no instante da decisão (499.246772ms)
+✔ C12g: sessão encerrada pela pessoa e sessão expirada (510.128199ms)
+✔ C12h: conta bloqueada com a sessão ainda aberta (486.78406ms)
+✔ C12i: perfil LEITOR, sem a operação, é NEGADO (antes do batch e dentro dele) (668.972952ms)
+✔ C12l: outra conta apresentando a atribuição vigente de outra pessoa (405.678032ms)
+✔ C12j: escopo por recurso; o pedido RESERVADO fica fora (FORA_DO_ESCOPO) (409.384181ms)
+✔ C13a C13h: atribuição vigente na checagem prévia (12:59:59, hora do Worker), fim às 13:00:00, decisão às 13:00:01 pelo relógio do banco (423.965445ms)
+✔ C13b: a sessão expira às 13:00:00, entre a checagem prévia e a decisão, na conclusão e no envio do aluno (500.577784ms)
+✔ C13c: no instante exato da expiração da sessão e do fim da atribuição, NEGADO (fim exclusivo) (795.244941ms)
+✔ C13d: a atribuição começa no instante da decisão (início inclusivo): SUCESSO (420.75096ms)
+✔ C13e: as mesmas guardas nos caminhos de escrita do núcleo (pes, ace, ins e doc; o envio de sol está no C13b) (412.934892ms)
+✔ C13g: sem o relógio controlado, o instante vem do relógio do banco (entre leituras do mesmo relógio, não a hora do Worker), em UTC com milissegundos, igual na classificação e nas datas gravadas (479.0135ms)
+✔ ACE-R01 P3: sem identidade emitida pelo teste local, o serviço não escreve nada (747.967601ms)
+✔ catálogo do código: módulos fictícios ficam fora sem extras e são recusados fora do teste local (1.121746ms)
+✔ SOL-R03 rodada 048: a chave de envio de outra conta é RECUSADA (CHAVE_EM_USO), com evento e sem devolver pedido nem protocolo; a mesma conta repete (761.973488ms)
+✔ SOL-R03 rodada 048 em corrida: a mesma chave por duas contas ao mesmo tempo dá um pedido e uma recusa CHAVE_EM_USO (484.312442ms)
+✔ ACE-R09 rodada 048: a classe da operação em ace_operacoes diferente da do código recusa no batch, mesmo mudada depois da preparação (941.529407ms)
+✔ ACE-R09 rodada 048: a preparação escolhe a atribuição válida quando convive com uma candidata futura ou fora do escopo; o batch revalida (678.991674ms)
+ℹ tests 280
+ℹ suites 0
+ℹ pass 280
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167661.778032

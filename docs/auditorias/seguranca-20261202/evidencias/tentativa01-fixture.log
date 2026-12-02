@@ -1,0 +1,63 @@
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ SEG-001 REPRODUZ: portal real sem scheduled e operador desliga todos os crons (1.280336ms)
+✖ SEG-002 REPRODUZ: bilhete inventado toma a trava global e usa credencial institucional (3.791165ms)
+{"prova":"SEG-002-D1","bilhetes_inexistentes":8,"eventos_persistidos":8}
+✔ SEG-002 REPRODUZ: cada bilhete inexistente encaminhado cria evento na trilha D1 (11205.347006ms)
+{"prova":"SEG-003","bytes_de_texto_livre_persistidos":2032}
+✔ SEG-003 REPRODUZ: execucao_id inválido grava texto livre literal no evento (654.660268ms)
+{"prova":"SEG-004","mesmo_instante":true,"requisicoes":5,"buscas_jwks":5}
+✔ SEG-004 REPRODUZ: cache JWKS não limita renovação quando a busca falha (60.341368ms)
+✔ SEG-004 REPRODUZ: cinco logins concorrentes em cache frio fazem cinco buscas (63.398769ms)
+✔ SEG-005 REPRODUZ: cliente do adaptador errado recebe sucesso quando a fila está vazia (435.887062ms)
+✔ SEG-006 REPRODUZ: resposta estática real não acrescenta CSP ou nosniff (0.942223ms)
+✔ CONTROLE: origem adversária, falta do cabeçalho e cookie de outro portal são recusados (445.806284ms)
+✖ CONTROLE: conta bloqueada depois do login não consulta uma ficha (472.284836ms)
+✔ CONTROLE: aluno não usa operação administrativa nem credencial do portal como adaptador (549.345878ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14987.019212
+
+✖ failing tests:
+
+test at docs/auditorias/seguranca-20261202/testes/fronteiras.test.mjs:27:1
+✖ SEG-002 REPRODUZ: bilhete inventado toma a trava global e usa credencial institucional (3.791165ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  3 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-audit/docs/auditorias/seguranca-20261202/testes/fronteiras.test.mjs:37:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at docs/auditorias/seguranca-20261202/testes/fronteiras.test.mjs:104:1
+✖ CONTROLE: conta bloqueada depois do login não consulta uma ficha (472.284836ms)
+  Error: D1_ERROR: CHECK constraint failed: (bloqueada_em IS NULL) = (bloqueio_motivo IS NULL): SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///workspace/scratch/06da8a90130d/GRADIP-audit/docs/auditorias/seguranca-20261202/testes/fronteiras.test.mjs:106:2
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-audit/docs/auditorias/seguranca-20261202/testes/fronteiras.test.mjs:15:55)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    [cause]: Error: CHECK constraint failed: (bloqueada_em IS NULL) = (bloqueio_motivo IS NULL): SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)
+        at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:192:24)
+        at async cloudflare-internal:d1-api:451:19 {
+      [cause]: undefined
+    }
+  }
