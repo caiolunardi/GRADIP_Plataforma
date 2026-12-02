@@ -65,7 +65,7 @@ flowchart BT
   pes -->|2| ins
   rc -->|2| ec
   rc -->|1| ins
-  rc -->|2| pes
+  rc -->|3| pes
   sol -->|1| ace
   sol -->|2| ins
   sol -->|1| int

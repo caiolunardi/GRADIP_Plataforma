@@ -1,6 +1,6 @@
 # Currículos: estrutura curricular e regras curriculares
 
-> **Estado: PROPOSTO (rodada 1, 12/11/2026; revisado em 13/11/2026 contra o código do legado).** Nada deste domínio está implementado: o DDL é proposta, nunca aplicada em banco nenhum. Cobre dois módulos da camada Domínio: `ec` (Estrutura curricular), dono do registro de disciplinas que os outros módulos citam, e `rc` (Regras curriculares), os conjuntos de regras de integralização. A grade horária, que recebe o envio da estrutura, está em [grade horária](../grade-horaria/README.md). Cursos e habilitações são do núcleo Institucional ([pessoas](../pessoas/README.md)). A análise de histórico, que usa as regras, está em [diplomas](../diplomas/README.md).
+> **Estado: `rc` IMPLEMENTADO no B6 (01/12/2026, migration 0058); `ec` com o catálogo do B3 (0053 e 0055) e o resto PROPOSTO para o B10.** O desenho é da rodada 1 (12/11/2026), revisado em 13/11/2026 contra o código do legado. Cobre dois módulos da camada Domínio: `ec` (Estrutura curricular), dono do registro de disciplinas que os outros módulos citam, e `rc` (Regras curriculares), os conjuntos de regras de integralização. A grade horária, que recebe o envio da estrutura, está em [grade horária](../grade-horaria/README.md). Cursos e habilitações são do núcleo Institucional ([pessoas](../pessoas/README.md)). A análise de histórico, que usa as regras, está em [diplomas](../diplomas/README.md).
 
 ## 1. Estado
 
@@ -84,7 +84,7 @@ A oferta efetiva é calculada por uma função do repositório de `ec`, sem tabe
 
 ### 3.7 Regras curriculares
 
-Um conjunto nasce em RASCUNHO, pela tela ou por cópia, e só o RASCUNHO é editado à vontade (`RC.CONJUNTO.SALVAR`). `RC.CONJUNTO.VALIDAR` devolve a lista de erros sem gravar. `RC.CONJUNTO.ATIVAR` exige conjunto válido e com currículo e, no mesmo batch, inativa o ATIVO da mesma habilitação e do mesmo currículo; currículos diferentes da mesma habilitação podem ter ATIVO ao mesmo tempo (RC-R08). O ATIVO só muda por correção com motivo, sem mudar currículo, seleção automática nem critério de seleção, e cada correção guarda a cópia do conjunto inteiro antes e depois (RC-R06, RC-R09). O INATIVO nunca é editado nem volta. Mudar um conjunto que não é rascunho é criar outro com `RC.CONJUNTO.COPIAR`, como nova versão ou para outro currículo, com identificadores novos e seleção automática desligada, sem tocar no de origem (RC-R09). No máximo um requisito numérico ativo por critério (RC-R10).
+Um conjunto nasce em RASCUNHO, pela tela ou por cópia, e só o RASCUNHO é editado à vontade (`RC.CONJUNTO.SALVAR`). A abertura do conjunto (`RC.CONJUNTOS.CONSULTAR`) devolve a lista de erros que impedem a ativação, sem gravar. `RC.CONJUNTO.ATIVAR` exige conjunto válido e com currículo e, no mesmo batch, inativa o ATIVO da mesma habilitação e do mesmo currículo; currículos diferentes da mesma habilitação podem ter ATIVO ao mesmo tempo (RC-R08). O ATIVO só muda por correção com motivo, sem mudar currículo, seleção automática nem critério de seleção, e cada correção guarda a cópia do conjunto inteiro antes e depois (RC-R06, RC-R09). O INATIVO nunca é editado nem volta. Mudar um conjunto que não é rascunho é criar outro com `RC.CONJUNTO.COPIAR`, como nova versão ou para outro currículo, com identificadores novos e seleção automática desligada, sem tocar no de origem (RC-R09). No máximo um requisito numérico ativo por critério (RC-R10).
 
 ### 3.8 Contagem de créditos
 
@@ -100,7 +100,7 @@ O Gerenciador de Diplomas escolhe o conjunto pelo curso do PDF, pela habilitaç�
 
 | Estado | Entra por | Sai por | Edição |
 |---|---|---|---|
-| RASCUNHO | `RC.CONJUNTO.SALVAR` (novo), `RC.CONJUNTO.COPIAR` | `RC.CONJUNTO.ATIVAR` | livre |
+| RASCUNHO | `RC.CONJUNTO.SALVAR` (novo), `RC.CONJUNTO.COPIAR`, carga da planilha (RC-R12) | `RC.CONJUNTO.ATIVAR`, ou descarte por `RC.CONJUNTO.INATIVAR` (RC-R11) | livre |
 | ATIVO | `RC.CONJUNTO.ATIVAR` | `RC.CONJUNTO.INATIVAR`, ou ativação de outro do mesmo currículo | só correção com motivo e revisão |
 | INATIVO | `RC.CONJUNTO.INATIVAR` ou ativação de outro | — | nenhuma |
 
@@ -129,7 +129,7 @@ stateDiagram-v2
 | `EC.CATALOGO.CONSULTAR` | leitura reduzida (código, nome, créditos-aula) | conta institucional | formulários dos alunos |
 | `EC.IMPORTACAO.PREVIA`, `EC.LISTA_UNIDADE.PREVIA` | leitura | perfil | `ec.ADMINISTRADOR` |
 | `EC.IMPORTACAO.APLICAR`, `EC.LISTA_UNIDADE.INCLUIR`, `EC.DISCIPLINA.SALVAR`, `EC.DISCIPLINA.TROCAR_CODIGO`, `EC.DISCIPLINAS.MARCAR` | alteração | perfil | `ec.ADMINISTRADOR` |
-| `RC.CONJUNTOS.CONSULTAR`, `RC.CONJUNTO.VALIDAR` | leitura | perfil | `rc.LEITOR`, `rc.ADMINISTRADOR` |
+| `RC.CONJUNTOS.CONSULTAR` | leitura | perfil | `rc.LEITOR`, `rc.ADMINISTRADOR` |
 | `RC.CONTAGEM.CONSULTAR` | leitura | conta institucional | o aluno |
 | `RC.CONJUNTO.SALVAR`, `RC.CONJUNTO.COPIAR`, `RC.CONJUNTO.ATIVAR`, `RC.CONJUNTO.INATIVAR` | alteração | perfil | `rc.ADMINISTRADOR` |
 
@@ -152,7 +152,7 @@ Nenhuma tarefa para o Google. O arquivo do Júpiter não vai ao servidor nem ao 
 - Toda operação de alteração gera evento; os ajustes da ficha e a lista da oferta ajustada vão para `aud_alteracoes` com o antes e o depois. Não há dado pessoal neste domínio além de quem fez (N1).
 - O que cada importação mudou, campo a campo, fica em `ec_alteracoes_importacao`, que é o histórico da estrutura que a equipe consulta; a auditoria registra o evento da importação.
 - A correção de conjunto ATIVO guarda a cópia do conjunto inteiro antes e depois em `rc_revisoes`, em JSON, porque é uma foto imutável de quatro tabelas, nunca consultada por campo ([MODELO_LOGICO.md](../../MODELO_LOGICO.md), seção 2.10).
-- As leituras deste domínio não leem dado restrito e não geram evento. No legado, a validação de um conjunto é auditada (RULESET.VALIDAR); na proposta, `RC.CONJUNTO.VALIDAR` é leitura sem evento.
+- As leituras deste domínio não leem dado restrito e não geram evento. No legado, a validação de um conjunto é auditada (RULESET.VALIDAR); no portal, a lista de erros vem com a abertura do conjunto, leitura sem evento.
 
 ## 9. Dependências
 

@@ -1,9 +1,16 @@
 # Pendências — GRADIP Plataforma
 
+## Regras curriculares e contagem de créditos — rodada 161
+
+- [ ] Revisar e fazer o merge do PR do B6.
+- [ ] PC de casa: `-AtualizarPortais` (0058), `-Regras <REGRAS_CURRICULARES.xlsx> -Plano`, conferência do plano, carga sem `-Plano` e publicação.
+- [ ] Conferir com a equipe os conjuntos carregados e ativar os que entraram como rascunho.
+- [ ] B7: análise do histórico (colação e diplomas) com os conjuntos ATIVOS.
+
 ## Trancamento parcial — rodada 160
 
-- [ ] Revisar e fazer o merge do PR do B5.
-- [ ] PC de casa: `-AtualizarPortais` (0056 e 0057), carga das disciplinas (`-Disciplinas <xlsx> -Plano`, depois sem `-Plano`) e publicação única.
+- [x] Revisar e fazer o merge do PR do B5.
+- [x] PC de casa: `-AtualizarPortais` (0056 e 0057), carga das disciplinas (`-Disciplinas <xlsx> -Plano`, depois sem `-Plano`) e publicação única (feito em 01/12/2026: 217 disciplinas, 399 ofertas, 236 requisitos).
 - [ ] Programar a janela do Trancamento parcial em Formulários e períodos.
 - [ ] Março de 2027: `TRP_LIBERADO=1` no Worker do portal real.
 - [ ] Importador do histórico da planilha TRANCAMENTO_PARCIAL_MATRICULA (com plano), em rodada própria.

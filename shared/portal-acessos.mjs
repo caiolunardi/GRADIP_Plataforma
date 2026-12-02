@@ -3,7 +3,7 @@ export const SECOES_PORTAL=[
  {id:'painel-controle',nome:'Painel e auditoria',menus:[['painel-servidores','Painel dos servidores','pes'],['auditoria','Auditoria','aud']]},
  {id:'atendimento',nome:'Atendimento e solicitações',menus:[['pessoas','Pessoas','pes'],['gerenciador-trancamento','Trancamento total','trt'],['gerenciador-exclusao','Exclusão de disciplinas','exc'],['gerenciador-trancamento-parcial','Trancamento parcial','trp']]},
  {id:'formacao',nome:'Formação e conclusão',menus:[['gerenciador-habilitacoes','Habilitações','hab'],['diplomas','Diplomas','dip']]},
- {id:'planejamento',nome:'Planejamento acadêmico',menus:[['disciplinas','Catálogo de disciplinas','ec'],['estrutura','Estrutura curricular','ec'],['grade','Grade horária','gh']]},
+ {id:'planejamento',nome:'Planejamento acadêmico',menus:[['disciplinas','Catálogo de disciplinas','ec'],['regras-curriculares','Regras curriculares','rc'],['estrutura','Estrutura curricular','ec'],['grade','Grade horária','gh']]},
  {id:'grade-colaborativa',nome:'Grade colaborativa',menus:[['fluxo-grade','Secretaria de departamento','gh'],['fluxo-grade-docente','Visão docente','gh'],['fluxo-grade-revisao','Conferência e ratificação','gh'],['fluxo-grade-consolidacao','Consolidação','gh']]},
  {id:'outros-servicos',nome:'Serviços em preparação',menus:[['aproveitamento','Aproveitamento de estudos','apr'],['financeiro','Rotinas financeiras','fin']]},
  {id:'configuracoes',nome:'Configurações',menus:[['formularios','Formulários e períodos','ins']]},

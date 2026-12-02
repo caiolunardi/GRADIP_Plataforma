@@ -1,0 +1,16 @@
+/* B6: gerenciador de regras curriculares e contagem de créditos do aluno. */
+:is([data-regras-host],[data-contagem-host]){min-width:0}
+:is([data-regras-host],[data-contagem-host]) .panel{min-width:0}
+:is([data-regras-host],[data-contagem-host]) .table-scroll{max-width:100%;min-width:0;overflow-x:auto}
+:is([data-regras-host],[data-contagem-host]) fieldset{min-width:0}
+[data-regras-host] .table-scroll td{vertical-align:top}
+[data-regras-host] .table-scroll :is(input,select){min-width:7rem;width:100%}
+[data-regras-host] .muted-block{display:block;margin-top:.25rem;color:var(--gradip-text-muted)}
+[data-contagem-host] .cc-etapa{margin-top:1.5rem}
+[data-contagem-host] .cc-itens{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
+[data-contagem-host] .cc-itens li{padding:.6rem .8rem;border:1px solid var(--gradip-border);border-left-width:4px;border-radius:.5rem;overflow-wrap:anywhere}
+[data-contagem-host] .cc-itens .cc-ok{border-left-color:var(--gradip-success)}
+[data-contagem-host] .cc-itens .cc-falta{border-left-color:var(--gradip-warning)}
+[data-contagem-host] .cc-itens small{display:block;color:var(--gradip-text-muted)}
+[data-regras-host] fieldset+fieldset{margin-top:1.75rem}
+[data-regras-host] .table-scroll select{min-width:10rem}

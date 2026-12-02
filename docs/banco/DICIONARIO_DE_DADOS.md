@@ -19,7 +19,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [09_ec_catalogo_disciplinas.sql](ddl/proposta/09_ec_catalogo_disciplinas.sql) | 0053_ec_catalogo_disciplinas.sql | 4 | 0 | 0 |
 | [09_ec_disciplinas_completas.sql](ddl/proposta/09_ec_disciplinas_completas.sql) | 0055_ec_disciplinas_completas.sql | 3 | 0 | 0 |
 | [10_ec.sql](ddl/proposta/10_ec.sql) | — | 5 | 1 | 0 |
-| [11_rc.sql](ddl/proposta/11_rc.sql) | 0011_rc_regras_curriculares.sql | 6 | 0 | 0 |
+| [11_rc.sql](ddl/proposta/11_rc.sql) | 0058_rc_regras_curriculares.sql | 6 | 0 | 0 |
 | [20_exc.sql](ddl/proposta/20_exc.sql) | 0056_exc_exclusao_disciplinas.sql | 3 | 0 | 0 |
 | [21_trp.sql](ddl/proposta/21_trp.sql) | 0057_trp_trancamento_parcial.sql | 2 | 0 | 0 |
 | [22_trt.sql](ddl/proposta/22_trt.sql) | 0047_trt_trancamento_total.sql | 1 | 0 | 0 |
@@ -40,7 +40,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [51_trt_indeferimento.sql](ddl/proposta/51_trt_indeferimento.sql) | 0051_trt_indeferimento.sql | 0 | 0 | 0 |
 | [54_pes_exportacao.sql](ddl/proposta/54_pes_exportacao.sql) | 0054_pes_exportacao.sql | 0 | 0 | 0 |
 
-Total: 114 tabelas, 219 índices criados explicitamente, 2 visões e 8 gatilhos.
+Total: 114 tabelas, 222 índices criados explicitamente, 2 visões e 8 gatilhos.
 
 ## Dependências entre módulos
 
@@ -90,7 +90,7 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | rc (DOMINIO) | aud (TRANSVERSAL) | rc_revisoes (execucao_id) → aud_eventos |
 | rc (DOMINIO) | ec (DOMINIO) | rc_conjuntos (curriculo_codigo) → ec_curriculos; rc_disciplinas_regra (disciplina_id) → ec_disciplinas |
 | rc (DOMINIO) | ins (NUCLEO) | rc_conjuntos (habilitacao_id) → ins_habilitacoes |
-| rc (DOMINIO) | pes (NUCLEO) | rc_conjuntos (ultima_revisao_por_pessoa_id) → pes_pessoas; rc_revisoes (registrada_por_pessoa_id) → pes_pessoas |
+| rc (DOMINIO) | pes (NUCLEO) | rc_conjuntos (ultima_revisao_por_pessoa_id) → pes_pessoas; rc_conjuntos (criado_por_pessoa_id) → pes_pessoas; rc_revisoes (registrada_por_pessoa_id) → pes_pessoas |
 | sol (TRANSVERSAL) | ace (NUCLEO) | sol_solicitacoes (identidade_id) → ace_identidades |
 | sol (TRANSVERSAL) | aud (TRANSVERSAL) | sol_eventos (execucao_id) → aud_eventos |
 | sol (TRANSVERSAL) | ins (NUCLEO) | sol_solicitacoes (janela_id) → ins_janelas; sol_solicitacoes (periodo_letivo_id) → ins_periodos_letivos |
@@ -619,7 +619,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -3352,7 +3352,7 @@ Campos de cada disciplina como a equipe os vê: Júpiter + ajustes (EC-R09). A o
 
 ## 11_rc.sql
 
-Futura migration: `0011_rc_regras_curriculares.sql`. Linhas de referência semeadas: ace_operacoes (7), ace_perfil_operacoes (8), ace_perfis (2).
+Futura migration: `0058_rc_regras_curriculares.sql`. Linhas de referência semeadas: ace_operacoes (6), ace_perfil_operacoes (11), ace_perfis (3), rc_campos_parser (15).
 
 ### rc_campos_parser
 
@@ -3367,24 +3367,28 @@ Futura migration: `0011_rc_regras_curriculares.sql`. Linhas de referência semea
 | Consumidores | rc_requisitos_numericos, rc_grupos, leitor de histórico. |
 | Atualização | Só por migration, junto com a versão do leitor que produz o campo. |
 | Exclusão | Nunca. |
-| Migration | 0011_rc_regras_curriculares.sql (proposta) |
+| Migration | 0058_rc_regras_curriculares.sql (proposta) |
 | Referenciada por | rc_requisitos_numericos (campo_parser_codigo) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
-| `codigo` | TEXT | não |  | PK; única | N0 | Nome do campo como o leitor devolve (formato preservado do legado). |
+| `codigo` | TEXT | não |  | PK; única | N0 | Nome do campo como o leitor devolve, com o caminho por pontos do legado (creditosPorTipo.eletivas.aula). |
 | `rotulo` | TEXT | não |  |  | N0 | Rótulo para a equipe. |
 | `descricao` | TEXT | sim |  |  | N0 | O que o campo mede. |
+| `tipo_credito` | TEXT | sim |  |  | N0 | Tipo de crédito que o campo mede, quando é um dos três que compensam entre si (RC-R03); NULL para horas, médias e totais. |
 | `desde_leitor` | TEXT | sim |  |  | N0 | Versão do leitor que passou a produzir o campo. |
 | `ativo` | INTEGER | não | 1 |  | N0 | 0 = não pode ser usado em regra nova. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
-- `codigo`: `length(codigo) BETWEEN 2 AND 60 AND codigo NOT GLOB '*[^a-zA-Z0-9_]*'`
+- `codigo`: `length(codigo) BETWEEN 2 AND 60 AND codigo NOT GLOB '*[^a-zA-Z0-9_.]*'`
 - `rotulo`: `length(rotulo) BETWEEN 2 AND 120`
 - `descricao`: `descricao IS NULL OR length(descricao) <= 500`
+- `tipo_credito`: `tipo_credito IS NULL OR tipo_credito IN ('OBRIGATORIA', 'ELETIVA', 'LIVRE')`
 - `desde_leitor`: `desde_leitor IS NULL OR length(desde_leitor) <= 20`
 - `ativo`: `ativo IN (0, 1)`
+
+Regras citadas: RC-R03. Decisões pendentes e lacunas citadas: —.
 
 ### rc_conjuntos
 
@@ -3397,10 +3401,10 @@ Futura migration: `0011_rc_regras_curriculares.sql`. Linhas de referência semea
 | Retenção | Permanente; conjunto nunca é apagado. |
 | Origem | Aba CURRICULOS de REGRAS_CURRICULARES (ruleset_id e demais colunas). O ruleset_id do legado é preservado como id (formato a confirmar, L-12). |
 | Consumidores | Contagem de créditos do aluno (só ATIVO, RC-R01), análise de histórico (DIP-R06), Painel da equipe (edição). |
-| Atualização | RC.CONJUNTO.SALVAR (rascunho; conjunto ATIVO só por correção com motivo, RC-R09), RC.CONJUNTO.COPIAR, RC.CONJUNTO.ATIVAR (inativa o ATIVO do mesmo currículo, RC-R08) e RC.CONJUNTO.INATIVAR, auditadas; correção de conjunto ATIVO grava revisão com cópia antes e depois (RC-R06). |
+| Atualização | RC.CONJUNTO.SALVAR (rascunho; conjunto ATIVO só por correção com motivo, RC-R09), RC.CONJUNTO.COPIAR, RC.CONJUNTO.ATIVAR (inativa o ATIVO do mesmo currículo, RC-R08) e RC.CONJUNTO.INATIVAR (também descarta rascunho, RC-R11), auditadas; correção de conjunto ATIVO grava revisão com cópia antes e depois (RC-R06). Carga da planilha pelo operador (RC-R12). |
 | Exclusão | Nunca. |
-| Migration | 0011_rc_regras_curriculares.sql (proposta) |
-| Referenciada por | dip_analises_historico (conjunto_id), rc_disciplinas_regra (conjunto_id), rc_grupos (conjunto_id), rc_requisitos_numericos (conjunto_id), rc_revisoes (conjunto_id) |
+| Migration | 0058_rc_regras_curriculares.sql (proposta) |
+| Referenciada por | dip_analises_historico (conjunto_id), rc_conjuntos (copiado_de_id), rc_disciplinas_regra (conjunto_id), rc_grupos (conjunto_id), rc_requisitos_numericos (conjunto_id), rc_revisoes (conjunto_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -3416,7 +3420,11 @@ Futura migration: `0011_rc_regras_curriculares.sql`. Linhas de referência semea
 | `semestres_minimos` | INTEGER | sim |  |  | N0 | Semestres mínimos. |
 | `semestres_maximos` | INTEGER | sim |  |  | N0 | Semestres máximos. |
 | `excedente_eletivas_compensa_livres` | INTEGER | sim |  |  | N0 | SIM/NAO/vazio do legado: eletivas excedentes viram livres (RC-R03). |
-| `observacao` | TEXT | sim |  |  | N0 | Observação. |
+| `observacao` | TEXT | sim |  |  | N0 | Observação interna da equipe; não vai ao aluno. |
+| `origem` | TEXT | não |  |  | N0 | Onde o conjunto nasceu: carga da planilha REGRAS_CURRICULARES (RC-R12) ou gerenciador do portal. |
+| `copiado_de_id` | TEXT | sim |  | FK → rc_conjuntos.id | N0 | Conjunto de origem, quando criado por cópia (RC-R09). |
+| `criado_em` | TEXT | não |  |  | N0 | Criação (UTC). |
+| `criado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem criou; NULL na carga da planilha. |
 | `revisao` | INTEGER | não | 1 |  | N0 | Revisão do conjunto (sobe a cada correção; base do histórico de revisões). |
 | `ultima_revisao_em` | TEXT | não |  |  | N0 | Última revisão (UTC). |
 | `ultima_revisao_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem revisou; NULL na migração se o e-mail do legado não for de nenhuma pessoa. |
@@ -3435,6 +3443,8 @@ Futura migration: `0011_rc_regras_curriculares.sql`. Linhas de referência semea
 - `semestres_maximos`: `semestres_maximos IS NULL OR semestres_maximos >= 1`
 - `excedente_eletivas_compensa_livres`: `excedente_eletivas_compensa_livres IS NULL OR excedente_eletivas_compensa_livres IN (0, 1)`
 - `observacao`: `observacao IS NULL OR length(observacao) <= 2000`
+- `origem`: `origem IN ('PLANILHA', 'PORTAL')`
+- `criado_em`: `criado_em GLOB '????-??-??T??:??:??.???Z'`
 - `revisao`: `typeof(revisao) = 'integer' AND revisao >= 1`
 - `ultima_revisao_em`: `ultima_revisao_em GLOB '????-??-??T??:??:??.???Z'`
 - `versao`: `typeof(versao) = 'integer' AND versao >= 1`
@@ -3446,6 +3456,8 @@ Futura migration: `0011_rc_regras_curriculares.sql`. Linhas de referência semea
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
 |---|---|---|---|
 | (ultima_revisao_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (criado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (copiado_de_id) | rc_conjuntos (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (curriculo_codigo) | ec_curriculos (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (habilitacao_id) | ins_habilitacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
 
@@ -3455,8 +3467,10 @@ Futura migration: `0011_rc_regras_curriculares.sql`. Linhas de referência semea
 | `rc_conjuntos_ativo` | sim | habilitacao_id, curriculo_codigo | estado = 'ATIVO' | Um ATIVO por habilitação e currículo: ativar outro inativa este no mesmo batch (RC-R08). Currículos diferentes podem ter ATIVO ao mesmo tempo. |
 | `rc_conjuntos_curriculo` | não | curriculo_codigo | curriculo_codigo IS NOT NULL | Chave estrangeira. |
 | `rc_conjuntos_revisor` | não | ultima_revisao_por_pessoa_id | ultima_revisao_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `rc_conjuntos_copia` | não | copiado_de_id | copiado_de_id IS NOT NULL | Chave estrangeira. |
+| `rc_conjuntos_criador` | não | criado_por_pessoa_id | criado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
 
-Regras citadas: DIP-R06, RC-R01, RC-R03, RC-R06, RC-R08, RC-R09. Decisões pendentes e lacunas citadas: L-12.
+Regras citadas: DIP-R06, RC-R01, RC-R03, RC-R06, RC-R08, RC-R09, RC-R11, RC-R12. Decisões pendentes e lacunas citadas: L-12.
 
 ### rc_requisitos_numericos
 
@@ -3471,19 +3485,20 @@ Regras citadas: DIP-R06, RC-R01, RC-R03, RC-R06, RC-R08, RC-R09. Decisões pende
 | Consumidores | Contagem de créditos, análise de histórico. |
 | Atualização | RC.CONJUNTO.SALVAR (revisão do conjunto). |
 | Exclusão | Não; requisito retirado fica com ativo = 0. |
-| Migration | 0011_rc_regras_curriculares.sql (proposta) |
+| Migration | 0058_rc_regras_curriculares.sql (proposta) |
 | Referenciada por | — |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
 | `id` | TEXT | não |  | PK; única | N0 | requisito_id do legado ou UUID. |
 | `conjunto_id` | TEXT | não |  | FK → rc_conjuntos.id | N0 | Conjunto. |
-| `criterio` | TEXT | não |  |  | N0 | Nome do critério. |
+| `criterio` | TEXT | não |  |  | N0 | Código do critério (CRITERIO_NUMERICO do DICIONARIO no legado, por exemplo ELETIVAS_AULA). |
+| `rotulo` | TEXT | não |  |  | N0 | Rótulo do critério mostrado à equipe e ao aluno (rótulo do DICIONARIO no legado). |
 | `campo_parser_codigo` | TEXT | não |  | FK → rc_campos_parser.codigo | N0 | Campo comparado. |
 | `operador` | TEXT | não |  |  | N0 | Comparação. |
 | `valor` | REAL | não |  |  | N0 | Valor exigido. |
-| `unidade` | TEXT | sim |  |  | N0 | Unidade do valor (domínio do legado a levantar, L-13). |
-| `obrigatorio` | INTEGER | não |  |  | N0 | SIM/NAO. |
+| `unidade` | TEXT | sim |  |  | N0 | Unidade do valor, como texto (créditos, horas). |
+| `obrigatorio` | INTEGER | não | 1 |  | N0 | SIM/NAO do legado. |
 | `descricao` | TEXT | sim |  |  | N0 | Descrição. |
 | `ordem` | INTEGER | não | 1 |  | N0 | Ordem de exibição. |
 | `ativo` | INTEGER | não | 1 |  | N0 | SIM/NAO. |
@@ -3492,7 +3507,8 @@ Regras citadas: DIP-R06, RC-R01, RC-R03, RC-R06, RC-R08, RC-R09. Decisões pende
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
 - `id`: `length(id) BETWEEN 1 AND 80`
-- `criterio`: `length(criterio) BETWEEN 1 AND 200`
+- `criterio`: `length(criterio) BETWEEN 1 AND 60 AND criterio NOT GLOB '*[^A-Z0-9_]*'`
+- `rotulo`: `length(rotulo) BETWEEN 2 AND 120`
 - `operador`: `operador IN ('>=', '>', '=', '<=', '<')`
 - `unidade`: `unidade IS NULL OR length(unidade) <= 30`
 - `obrigatorio`: `obrigatorio IN (0, 1)`
@@ -3512,8 +3528,6 @@ Regras citadas: DIP-R06, RC-R01, RC-R03, RC-R06, RC-R08, RC-R09. Decisões pende
 | `rc_requisitos_numericos_campo` | não | campo_parser_codigo | — | Chave estrangeira. |
 | `rc_requisitos_numericos_criterio` | sim | conjunto_id, criterio | ativo = 1 | No máximo um requisito ativo por critério no conjunto (RC-R10). |
 
-Regras citadas: —. Decisões pendentes e lacunas citadas: L-13.
-
 ### rc_grupos
 
 | Atributo | Valor |
@@ -3527,7 +3541,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: L-13.
 | Consumidores | rc_disciplinas_regra, contagem de créditos, análise de histórico. |
 | Atualização | RC.CONJUNTO.SALVAR. |
 | Exclusão | Não; grupo retirado fica com ativo = 0. |
-| Migration | 0011_rc_regras_curriculares.sql (proposta) |
+| Migration | 0058_rc_regras_curriculares.sql (proposta) |
 | Referenciada por | rc_disciplinas_regra (grupo_id, conjunto_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
@@ -3536,9 +3550,9 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: L-13.
 | `conjunto_id` | TEXT | não |  | FK → rc_conjuntos.id | N0 | Conjunto. |
 | `nome` | TEXT | não |  |  | N0 | nome_grupo. |
 | `tipo_regra` | TEXT | não |  |  | N0 | Tipo de regra do grupo. |
-| `valor_minimo` | REAL | sim |  |  | N0 | Mínimo exigido (quantidade ou créditos). |
+| `valor_minimo` | REAL | sim |  |  | N0 | Mínimo exigido (quantidade ou créditos); ONE_OF sem valor vale 1. |
 | `unidade` | TEXT | sim |  |  | N0 | Unidade do mínimo. |
-| `campo_soma` | TEXT | sim |  |  | N0 | Campo somado (créditos-aula, créditos-trabalho...), como no legado. |
+| `campo_soma` | TEXT | sim |  |  | N0 | Créditos somados no grupo MIN_CREDITS: créditos-aula ou créditos-trabalho (o motor do legado só distingue estes dois). |
 | `ativo` | INTEGER | não | 1 |  | N0 | SIM/NAO. |
 | `observacao` | TEXT | sim |  |  | N0 | Observação. |
 
@@ -3547,9 +3561,9 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: L-13.
 - `id`: `length(id) BETWEEN 1 AND 80`
 - `nome`: `length(nome) BETWEEN 1 AND 200`
 - `tipo_regra`: `tipo_regra IN ('ONE_OF', 'MIN_COUNT', 'MIN_CREDITS')`
-- `valor_minimo`: `valor_minimo IS NULL OR valor_minimo >= 0`
+- `valor_minimo`: `valor_minimo IS NULL OR valor_minimo > 0`
 - `unidade`: `unidade IS NULL OR length(unidade) <= 30`
-- `campo_soma`: `campo_soma IS NULL OR length(campo_soma) <= 60`
+- `campo_soma`: `campo_soma IS NULL OR campo_soma IN ('AULA', 'TRABALHO')`
 - `ativo`: `ativo IN (0, 1)`
 - `observacao`: `observacao IS NULL OR length(observacao) <= 1000`
 - tabela: `UNIQUE (id, conjunto_id)`
@@ -3576,7 +3590,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: L-13.
 | Consumidores | Contagem de créditos, análise de histórico. |
 | Atualização | RC.CONJUNTO.SALVAR. |
 | Exclusão | Não; regra retirada fica com ativo = 0. |
-| Migration | 0011_rc_regras_curriculares.sql (proposta) |
+| Migration | 0058_rc_regras_curriculares.sql (proposta) |
 | Referenciada por | — |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
@@ -3588,7 +3602,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: L-13.
 | `nome_informado` | TEXT | sim |  |  | N0 | Nome escrito na regra (só quando disciplina_id é NULL). |
 | `tipo_regra` | TEXT | não |  |  | N0 | Obrigatória exata ou parte de grupo. |
 | `grupo_id` | TEXT | sim |  | FK → rc_grupos.id | N0 | Grupo, quando tipo_regra = GRUPO (do mesmo conjunto: chave estrangeira composta). |
-| `status_aceitos` | TEXT | sim |  |  | N0 | Situações do histórico aceitas para cumprir a regra, como no legado (formato a levantar, L-13). |
+| `status_aceitos` | TEXT | sim |  |  | N0 | Situações do histórico aceitas para cumprir a regra, como no legado; usado pela análise de histórico (B7), não pela contagem do aluno. |
 | `ativo` | INTEGER | não | 1 |  | N0 | SIM/NAO. |
 | `ordem` | INTEGER | não | 1 |  | N0 | Ordem de exibição. |
 | `observacao` | TEXT | sim |  |  | N0 | Observação. |
@@ -3618,8 +3632,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: L-13.
 | `rc_disciplinas_regra_conjunto` | não | conjunto_id | — | Chave estrangeira. |
 | `rc_disciplinas_regra_grupo` | não | grupo_id, conjunto_id | grupo_id IS NOT NULL | Chave estrangeira composta. |
 | `rc_disciplinas_regra_disciplina` | não | disciplina_id | disciplina_id IS NOT NULL | Chave estrangeira; regras que citam a disciplina. |
-
-Regras citadas: —. Decisões pendentes e lacunas citadas: L-13.
+| `rc_disciplinas_regra_codigo` | sim | conjunto_id, codigo | ativo = 1 | A mesma disciplina aparece uma vez só, ativa, no conjunto (obrigatória ou num grupo). |
 
 ### rc_revisoes
 
@@ -3634,7 +3647,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: L-13.
 | Consumidores | Tela de histórico de revisões. |
 | Atualização | Só inserção, no mesmo batch da correção. |
 | Exclusão | Nunca. |
-| Migration | 0011_rc_regras_curriculares.sql (proposta) |
+| Migration | 0058_rc_regras_curriculares.sql (proposta) |
 | Referenciada por | — |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |

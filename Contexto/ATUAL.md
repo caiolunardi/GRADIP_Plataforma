@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## B6 — Regras curriculares e contagem de créditos — rodada 161 (01/12/2026)
+
+Gerenciador das regras curriculares para a equipe (conjuntos por habilitação e currículo, com rascunho, ativação, correção com motivo e histórico, nova versão e cópia para outro currículo) e contagem de créditos do aluno, calculada no navegador, sem envio. Migration 0058 (aditiva, pelo `-AtualizarPortais`). A planilha REGRAS_CURRICULARES entra pelo operador `-Regras <xlsx> -Plano`, sem sobrescrever conjunto existente. As mesmas regras servirão ao B7 (colação e diplomas). Detalhes na [rodada 161](rodadas/2026-12-01-161-b6-regras-curriculares.md). Sem publicação, D1 remoto, e-mail ou merge nesta rodada.
+
 ## B5 — Trancamento parcial no portal — rodada 160 (01/12/2026)
 
 Formulário do aluno (textos do formulário anterior, com as datas da janela) e gerenciador da equipe do Trancamento parcial, com **decisão por disciplina** (trancada ou indeferida com motivo), na ordem de preferência do aluno; o pedido conclui na última decisão e o aviso traz o resultado de cada uma. Migration 0057 (aditiva, pelo `-AtualizarPortais`); serviço fechado até a janela ser programada; ensaio do mestre até `TRP_LIBERADO=1`. Detalhes na [rodada 160](rodadas/2026-12-01-160-b5-trancamento-parcial.md). Sem publicação, D1 remoto, e-mail ou merge nesta rodada.
