@@ -96,5 +96,6 @@ Resultado: **7 testes, 7 passaram**, cerca de 12 s, no mesmo D1 local. Cobre S-1
 |---|---|---|
 | Partida (`main`) | `d40dfe4a17aefa8da3ea748d3662c379bb5ed397` | `dbb7badc25ae415d3cb10f11d925bb0110d9bda7` |
 | Commit do parecer | `c15f2de84ba8c79b340730691684f15ce8dc5090` | `5b9997d0acc26683a8fc819e0eb38058bd481ab3` |
+| Segunda passada | `a58d4b09fe8c6e0c6d1592030761b235f5762312` | o tip seguinte só registra esta linha |
 
 O commit seguinte nesta branch só registra esta tabela. O tip da branch é esse registro. Working tree na partida estava limpa; no fim, fora deste commit, só resta `package-lock.json` local, não versionado.
