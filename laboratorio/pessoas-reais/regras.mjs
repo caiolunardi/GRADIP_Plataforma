@@ -159,7 +159,8 @@ export function planejarRegras(bytes,{retrato}){
   const ordenadas=doConjunto(t.disciplinas,id).filter(x=>{if(ativoLinha(x.get('ativo')))return true;ignoradas.disciplinas++;return false;})
    .sort((a,b)=>(numero(a.get('ordem'))||0)-(numero(b.get('ordem'))||0)||a.get('sigla').localeCompare(b.get('sigla'),'pt-BR'));
   for(const [i,x] of ordenadas.entries()){
-   const codigo=normalizarCodigo(x.get('sigla')),tipo=x.get('tipo_regra').toUpperCase(),grupo=tipo==='GRUPO'?x.get('grupo_id')||null:null;
+   // Sigla só de dígitos vem do .xlsx como número (4701784.0).
+   const codigo=normalizarCodigo(x.get('sigla').replace(/^(\d+)\.0+$/,'$1')),tipo=x.get('tipo_regra').toUpperCase(),grupo=tipo==='GRUPO'?x.get('grupo_id')||null:null;
    if(grupo&&gruposInativos.has(grupo))m('DISCIPLINA_EM_GRUPO_INATIVO',{linha_disciplina:x.linha,codigo});
    const disciplina_id=porCodigo.get(codigo)??null;
    d.disciplinas.push({id:x.get('regra_disciplina_id'),codigo,tipo,grupo_id:grupo,disciplina_id,nome_informado:disciplina_id?null:txt(x.get('nome')),status_aceitos:txt(x.get('status_aceitos')),ordem:i+1,observacao:txt(x.get('observacao'))});

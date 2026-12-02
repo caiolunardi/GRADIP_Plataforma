@@ -41,6 +41,7 @@ const DISCIPLINAS=[CD,
  l(CD,{regra_disciplina_id:'D3',ruleset_id:'RS-A-V2',sigla:'TST0010',nome:'Optativa A',tipo_regra:'GRUPO',grupo_id:'G1',ativo:'SIM'}),
  l(CD,{regra_disciplina_id:'D4',ruleset_id:'RS-A-V2',sigla:'TST0011',nome:'Optativa B',tipo_regra:'GRUPO',grupo_id:'G1',ativo:'SIM'}),
  l(CD,{regra_disciplina_id:'D6',ruleset_id:'RS-A-V2',sigla:'TST0099',nome:'Inativa',tipo_regra:'OBRIGATORIA',ativo:'NAO'}),
+ l(CD,{regra_disciplina_id:'D8',ruleset_id:'RS-B-V1',sigla:'4701784.0',nome:'Trabalho fictício',tipo_regra:'OBRIGATORIA',ativo:'SIM'}),
  l(CD,{regra_disciplina_id:'D7',ruleset_id:'RS-A-V2',sigla:'TST0020',nome:'Prática',tipo_regra:'GRUPO',grupo_id:'G2',ativo:'SIM'})];
 const GRUPOS=[CG,
  l(CG,{grupo_id:'G1',ruleset_id:'RS-A-V2',nome_grupo:'Optativas de teste',tipo_regra:'MIN_COUNT',valor_minimo:2,unidade:'disciplinas',ativo:'SIM'}),
@@ -76,7 +77,7 @@ test('Regras: plano com novos, recusados pelo motivo e ativo incompleto como ras
  assert.equal(a.grupos.find(g=>g.id==='G2').campo_soma,'AULA');
  assert.equal(por['RS-A-V1'].estado,'INATIVO');
  assert.equal(por['RS-A2-V1'].estado,'RASCUNHO','sem resposta da compensação não ativa');assert.equal(por['RS-A2-V1'].avisos[0].aviso,'ATIVO_INCOMPLETO_ENTRA_COMO_RASCUNHO');
- assert.equal(por['RS-B-V1'].estado,'ATIVO');
+ assert.equal(por['RS-B-V1'].estado,'ATIVO');assert.deepEqual(por['RS-B-V1'].dados.disciplinas.map(d=>d.codigo),['4701784'],'sigla numérica do .xlsx');
  assert.deepEqual(por['RS-C-V1'].motivos.map(m=>m.motivo),['HABILITACAO_NAO_CADASTRADA','CURRICULO_NAO_CADASTRADO']);
  assert.deepEqual(por['RS-D-V1'].motivos.map(m=>m.motivo),['ESTRUTURA_CURRICULAR_NAO_E_CODIGO_DE_12_DIGITOS']);
  assert.deepEqual(por['RS-E-V1'].motivos.map(m=>m.motivo),['CAMPO_DO_HISTORICO_DESCONHECIDO','OPERADOR_NAO_RECONHECIDO']);
