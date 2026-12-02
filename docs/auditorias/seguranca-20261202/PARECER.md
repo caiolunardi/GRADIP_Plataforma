@@ -8,6 +8,8 @@
 
 Não é seguro liberar a virada para os alunos com o envio real de e-mail ligado do jeito que está. O núcleo de identidade, sessão, autorização no batch e o isolamento do pedido do aluno se sustentam no que foi provado em D1 local. O caminho que falta fechar é o do e-mail institucional e, junto, o de erros do motor e o de cabeçalhos do HTML.
 
+A segunda passada (mesmo dia, à noite) não mudou esse veredito. Confirmou o S-01 e estreitou o alcance: o CC livre é do trancamento total, não de HAB, EXC ou TRP. Acrescentou duas médias: o ano de ingresso do TRT é o inteiro que o aluno manda (S-12), e a API do banco, sem a lista do portal, ainda emite bilhete avulso com nome escolhido pelo cliente, inclusive `../` (S-14). Detalhe em `RELATORIO_COMPLEMENTAR.md`.
+
 Este parecer não homologa produção, Google, Drive, Gmail nem os portais publicados. Nada disso foi acessado.
 
 ## Resposta ao objetivo
@@ -85,6 +87,8 @@ O teste de navegador `tests/navigation/browser.test.mjs`, depois do build local 
 3. **S-03**, antes da virada: CSP, `X-Content-Type-Options: nosniff` e proibição de frame no HTML dos dois portais, inclusive no fallback.
 4. Não publicar `worker/banco/index.mjs` como origem do navegador. Esse entrypoint não tem a lista de operações do `laboratorio/trt-demo/worker.mjs`. Os scripts de publicação que li apontam o portal para o worker do laboratório. Isso é o desenho atual, não uma homologação de que o deploy real está assim: não consultei a Cloudflare.
 5. Operação: com `PORTAL_REAL=1` e `LOGIN_EMAIL_ALTERNATIVO=1`, o e-mail alternativo atual é credencial de login (Gmail ou qualquer Workspace cujo endereço esteja no contato). É a decisão já registrada em 30/11 (A2). Não é achado novo. Quem grava a ficha está emitindo acesso.
+6. Segunda passada, antes de confiar no ano escrito no pedido de trancamento: gravar o ano do vínculo (S-12).
+7. Segunda passada, se a URL do worker do banco puder ser chamada por um navegador: desligar `DOC.BILHETE.EMITIR` (S-14). No portal que passa pela lista de operações, essa chamada já não entra.
 
 ## Decisão, recomendação e prova
 

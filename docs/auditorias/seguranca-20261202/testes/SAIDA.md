@@ -80,6 +80,16 @@ node --test --test-concurrency=1 tests/navigation/browser.test.mjs tests/trt/bro
 | 11 | janela sazonal fechada | controle |
 | 12 | banco migrado tem PK e o índice | S-06 |
 
+## Segunda passada
+
+```
+node --test docs/auditorias/seguranca-20261202/testes/passada2.test.mjs
+```
+
+Resultado: **7 testes, 7 passaram**, cerca de 12 s, no mesmo D1 local. Cobre S-12 a S-18 (S-17 só a concatenação; S-19 é o `npm audit`, fora deste arquivo de teste).
+
+`npm audit` (registro público de avisos, sem Cloudflare nem Google de produto): 3 altas, 0 críticas, todas na cadeia `wrangler` → `miniflare` → `ws`. Não é dependência do bundle do aluno.
+
 ## Fim
 
 | | SHA | Árvore |
