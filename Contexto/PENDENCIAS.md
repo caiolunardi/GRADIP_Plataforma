@@ -1,5 +1,10 @@
 # Pendências — GRADIP Plataforma
 
+## Anexos (antes do B7)
+
+- [x] Regras de armazenamento decididas (01/12/2026): DOC-R05 a DOC-R08 em `docs/banco/REGRAS_DE_NEGOCIO.md`.
+- [ ] Confirmar DOC-R09 (Contabilidade anexa pelo portal no BUSP, sem acesso ao Drive do GRADIP).
+
 ## Regras curriculares e contagem de créditos — rodada 161
 
 - [ ] Revisar e fazer o merge do PR do B6.
