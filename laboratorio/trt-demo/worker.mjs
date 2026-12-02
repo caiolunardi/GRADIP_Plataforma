@@ -22,9 +22,10 @@ const OPS=new Set(['TRT.FORMULARIO.CONSULTAR','TRT.PEDIDO.ENVIAR','TRT.PEDIDOS.L
  // B4: Exclusão de disciplinas, com o mesmo login e a mesma política.
  'EXC.FORMULARIO.CONSULTAR','EXC.PEDIDO.ENVIAR','EXC.PEDIDOS.LISTAR','EXC.PEDIDO.ABRIR','EXC.RELATORIO.GERAR','EXC.ITEM.DECIDIR','EXC.ITEM.REABRIR','EXC.NOTA.ACRESCENTAR','EXC.ALUNO.AVISAR',
  'TRP.FORMULARIO.CONSULTAR','TRP.PEDIDO.ENVIAR','TRP.PEDIDOS.LISTAR','TRP.PEDIDO.ABRIR','TRP.RELATORIO.GERAR','TRP.ITEM.DECIDIR','TRP.ITEM.REABRIR','TRP.NOTA.ACRESCENTAR','TRP.ALUNO.AVISAR',
- // Anexos (DOC-R05 a R10): o aluno consulta os próprios documentos e pede o
- // bilhete do envio direto; o arquivo vai da página ao adaptador.
- 'DOC.DOCUMENTOS.CONSULTAR','DOC.BILHETE.EMITIR']);
+ // Anexos (DOC-R05 a R11): o aluno consulta os próprios documentos e pede o
+ // bilhete de cada anexo do pedido que enviou (só pelo campo do formulário);
+ // o arquivo vai da página ao adaptador. O envio avulso não entra.
+ 'DOC.DOCUMENTOS.CONSULTAR','DOC.ANEXO.LIBERAR']);
 // Envio direto aberto: base real, portal do aluno com o endereço do Web App
 // do adaptador (ENVIO_DIRETO_URL). A pasta dos alunos entra junto, pelo
 // operador; sem ela o banco não manda o arquivo para pasta de aluno nenhuma.
@@ -74,7 +75,7 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
   if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
   if(OPS.has(op)&&!real&&agora()>=ENCERRA_EM)return erro('DEMONSTRACAO_ENCERRADA',410);
-  if(op==='DOC.BILHETE.EMITIR'&&!envioAberto(env,real))return erro('OPERACAO_FORA_DO_PILOTO',404);
+  if(op==='DOC.ANEXO.LIBERAR'&&!envioAberto(env,real))return erro('OPERACAO_FORA_DO_PILOTO',404);
   const permitidas=lista(env.PILOTO_CONTAS),alternativo=real&&env.LOGIN_EMAIL_ALTERNATIVO==='1';
   const apta=async(email)=>{
    if(!pessoas)return null;

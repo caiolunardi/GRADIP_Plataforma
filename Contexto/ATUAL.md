@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Anexos dos formulários — rodada 163 (02/12/2026)
+
+O anexo só entra pelo campo do formulário (DOC-R11): o envio do pedido grava cada anexo com o nome "Rótulo do campo - Nome completo - protocolo.ext" e a ligação ao pedido; a página pede o bilhete de cada anexo (`DOC.ANEXO.LIBERAR`, migration 0060) e manda o arquivo ao adaptador. "Meus documentos" ficou só leitura; o envio avulso saiu do portal real. A equipe vê os anexos na ficha com "Visualizar" (prévia do Drive no app) e "Abrir no Drive". Os componentes ficam prontos e entram no primeiro formulário com anexo (B7). Detalhes em [rodadas/2026-12-02-163-anexos-dos-formularios.md](rodadas/2026-12-02-163-anexos-dos-formularios.md).
+
 ## Anexos na pasta do aluno (conexão com o Drive) — rodada 162 (01/12/2026)
 
 Antes do B7, a pedido do responsável: o anexo do aluno vai da página direto ao adaptador do GRADIP (bilhete de uso único, DP-08 c) e é gravado na pasta do aluno dentro da pasta dos alunos do Drive do GRADIP: a registrada, a do legado com o Nº USP no nome ou uma nova "Nome completo Nº USP" (DOC-R10). Migration 0059 (pasta dos alunos, tipo DOCUMENTO_ALUNO, ligação anexo-pedido, `DOC.DOCUMENTOS.CONSULTAR`). "Meus documentos" na página Meus pedidos. O portal real só abre o envio com o Web App e a pasta dos alunos configurados pelo operador. Detalhes em [rodadas/2026-12-01-162-anexos-pasta-do-aluno.md](rodadas/2026-12-01-162-anexos-pasta-do-aluno.md).

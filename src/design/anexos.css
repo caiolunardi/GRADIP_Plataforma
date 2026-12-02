@@ -1,4 +1,4 @@
-/* Meus documentos (anexos do aluno, DOC-R08). */
+/* Meus documentos (anexos do aluno, DOC-R08, só leitura). */
 [data-documentos-host] .anexos { margin-top: 1.5rem; }
 .anexos-lista { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .5rem; }
 .anexos-lista li { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; padding: .6rem .75rem; border: 1px solid var(--gradip-border); border-radius: 8px; overflow-wrap: anywhere; }
@@ -6,5 +6,23 @@
 .anexos-situacao { font-size: .875rem; font-weight: 600; }
 .anexos-no_drive { color: var(--gradip-success); }
 .anexos-falha_transferencia, .anexos-indisponivel { color: var(--gradip-danger); }
-.anexos-envio { margin: 1rem 0; }
-.anexos-envio input[type=file] { max-width: 100%; }
+
+/* Campo de anexo dos formulários (DOC-R11). */
+.anexo-campo input[type=file] { max-width: 100%; }
+.anexo-ajuda { display: block; color: var(--gradip-text-muted); margin-top: .25rem; }
+
+/* Anexos na ficha do pedido (equipe) e visualizador. */
+.anexos-do-pedido { margin-top: 1.25rem; }
+.anexos-do-pedido h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.anexos-campo { flex-basis: 100%; font-size: .8125rem; color: var(--gradip-text-muted); }
+.anexos-acoes { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .35rem; }
+.anexo-visualizador { width: min(1100px, 100%); height: min(900px, calc(100dvh - 32px)); }
+.anexo-visualizador > header h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-size: 1.05rem; }
+.anexo-visualizador-acoes { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
+.anexo-visualizador-corpo { flex: 1; min-height: 0; background: var(--gradip-surface-2); }
+.anexo-visualizador-corpo iframe { width: 100%; height: 100%; border: 0; display: block; }
+.anexo-visualizador-nota { margin: 0; padding: .5rem 1rem; font-size: .8125rem; color: var(--gradip-text-muted); border-top: 1px solid var(--gradip-border); }
+@media (max-width: 780px) {
+  .anexo-visualizador-fundo { padding: 0; }
+  .anexo-visualizador { width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+}

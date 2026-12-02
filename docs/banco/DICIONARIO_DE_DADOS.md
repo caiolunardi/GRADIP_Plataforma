@@ -40,6 +40,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [51_trt_indeferimento.sql](ddl/proposta/51_trt_indeferimento.sql) | 0051_trt_indeferimento.sql | 0 | 0 | 0 |
 | [54_pes_exportacao.sql](ddl/proposta/54_pes_exportacao.sql) | 0054_pes_exportacao.sql | 0 | 0 | 0 |
 | [59_doc.sql](ddl/proposta/59_doc.sql) | 0059_doc_anexos_na_pasta_do_aluno.sql | 1 | 0 | 0 |
+| [60_doc.sql](ddl/proposta/60_doc.sql) | 0060_doc_anexos_dos_formularios.sql | 0 | 0 | 0 |
 
 Total: 115 tabelas, 224 índices criados explicitamente, 2 visões e 8 gatilhos.
 
@@ -5884,3 +5885,7 @@ Futura migration: `0059_doc_anexos_na_pasta_do_aluno.sql`. Linhas de referência
 | `doc_solicitacao_documentos_documento` | não | documento_id | — | Chave estrangeira. |
 
 Regras citadas: DOC-R04, DOC-R09. Decisões pendentes e lacunas citadas: —.
+
+## 60_doc.sql
+
+Futura migration: `0060_doc_anexos_dos_formularios.sql`. Linhas de referência semeadas: ace_operacoes (1).

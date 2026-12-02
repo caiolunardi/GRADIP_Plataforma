@@ -4,10 +4,9 @@
 
 - [x] Regras de armazenamento decididas (01/12/2026): DOC-R05 a DOC-R08 em `docs/banco/REGRAS_DE_NEGOCIO.md`.
 - [x] DOC-R09 confirmada pelo responsável (01/12/2026, 22h08).
-- [ ] Conexão com o Drive (rodada 162): revisar e fazer o merge do PR.
-- [ ] Apps Script do adaptador (gradip@usp.br): código e manifesto novos, reautorizar com o Drive, `ENVIO_DIRETO = ABERTO`, implantar como App da Web (Qualquer pessoa) e conferir a resposta sem login (LEIA-ME do adaptador, seção 5).
-- [ ] PC de casa: `envio_direto_url` e `pasta_alunos_drive_id` no `envios-privado.json`; `-AtualizarPortais` (0059); teste com um PDF fictício em Meus pedidos > Meus documentos.
-- [ ] B7: ligar os anexos ao pedido (`doc_solicitacao_documentos`) e mostrar os anexos com o link do Drive no gerenciador.
+- [x] Conexão com o Drive (rodada 162): PR #68 no main; adaptador, Web App e `-AtualizarPortais` (0059) feitos pelo responsável em 01/12/2026; primeiro PDF real gravado na pasta do aluno.
+- [ ] Anexos dos formulários (rodada 163, DOC-R11): revisar e fazer o merge do PR; depois `-AtualizarPortais` no PC de casa (aplica a 0060 e publica "Meus documentos" só leitura).
+- [ ] B7: usar `campoAnexo`/`enviarAnexosDoPedido` no formulário da colação e `anexosDoPedido`/`renderAnexosDoPedido` na ficha do gerenciador, com os tipos de documento dos campos na migration do B7.
 
 ## Regras curriculares e contagem de créditos — rodada 161
 
