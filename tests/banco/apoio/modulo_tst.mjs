@@ -4,13 +4,18 @@
 // serviço, que é recusado fora do AMBIENTE "teste-local".
 import { MARCA } from '../../../worker/banco/unidade.mjs';
 import { recebimento, mudancaDeEstado, validarRecebimento, pedidoGravado } from '../../../worker/banco/modulos/sol.mjs';
+import { validarAnexos, anexosNoEnvio } from '../../../worker/banco/modulos/doc.mjs';
 
-const enviar = ({ codigo, tipo, modulo, estadoPendente, subtipo, limites }) => ({
+// Campo de anexo fictício do TST (DOC-R11): até dois "Documento enviado pelo aluno".
+export const CAMPOS_TST = { DOCUMENTO_ALUNO: { obrigatorio: false, maximo: 2 } };
+
+const enviar = ({ codigo, tipo, modulo, estadoPendente, subtipo, limites, anexos }) => ({
   codigo, natureza: 'ALTERACAO', exige: 'CONTA_INSTITUCIONAL', entidade: 'sol_solicitacoes', envio: true,
   uuids: ['id'], entidadeId: (d) => d.id,
-  validar: (d) => (d.id ? validarRecebimento(d, limites) : { motivo: 'CAMPO_INVALIDO', campo: 'id' }),
+  validar: (d) => (d.id ? validarRecebimento(d, limites) ?? (anexos ? validarAnexos(d.anexos, anexos) : null) : { motivo: 'CAMPO_INVALIDO', campo: 'id' }),
   montar: ({ dados }) => {
     const r = recebimento({ tipo, modulo, estadoPendente, dados });
+    if (anexos) anexosNoEnvio(r, dados.anexos);
     if (subtipo) {
       r.params.detalhe = dados.detalhe ?? null;
       r.escritas.push(`INSERT INTO tst_pedidos (solicitacao_id, tipo_codigo, detalhe) SELECT $entidade, '${tipo}', $detalhe WHERE ${MARCA}`);
@@ -33,7 +38,7 @@ const mudar = (codigo, para) => ({
 export const tst = {
   MODULO: 'tst',
   operacoes: [
-    enviar({ codigo: 'TST.PEDIDO.ENVIAR', tipo: 'TST', modulo: 'tst', estadoPendente: 'AGUARDANDO_IDENTIFICACAO', subtipo: true, limites: { OBSERVACOES: 2000 } }),
+    enviar({ codigo: 'TST.PEDIDO.ENVIAR', tipo: 'TST', modulo: 'tst', estadoPendente: 'AGUARDANDO_IDENTIFICACAO', subtipo: true, limites: { OBSERVACOES: 2000 }, anexos: CAMPOS_TST }),
     mudar('TST.PEDIDO.CONCLUIR', 'CONCLUIDO'),
     // Estado que não existe no tipo: a chave estrangeira composta recusa a
     // escrita depois de a guarda admitir (C2, C13f).

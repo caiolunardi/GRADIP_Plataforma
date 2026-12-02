@@ -113,9 +113,11 @@ pastas com o mesmo Nº USP recusam o envio até a equipe escolher na ficha.
    registra a pasta dos alunos, liga `ENVIO_DIRETO` no Worker da equipe e
    o endereço do Web App no Worker do aluno. O resumo mostra
    `"anexos":"ABERTOS"`.
-8. Teste: entrar no portal do aluno, Meus pedidos > Meus documentos, e
-   enviar um PDF fictício. O arquivo deve aparecer na sua pasta (achada pelo
-   Nº USP ou criada) dentro da pasta dos alunos. A plataforma nunca apaga
+8. Teste: enviar, pelo portal do aluno, um pedido de formulário com campo
+   de anexo (a partir do B7; não há envio avulso, DOC-R11) com um PDF
+   fictício. O arquivo deve aparecer na sua pasta (achada pelo Nº USP ou
+   criada) dentro da pasta dos alunos, com o nome "Rótulo do campo - Nome
+   completo - protocolo.pdf". A plataforma nunca apaga
    pasta nem arquivo (DOC-R04): se não quiser manter o teste, apague no Drive.
 
 Para fechar o envio direto sem publicar nada: `ENVIO_DIRETO` diferente de

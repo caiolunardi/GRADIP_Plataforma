@@ -266,7 +266,10 @@ operacoes.push(
     // O titular envia de novo com outro bilhete e outro documento.
     codigo: 'DOC.BILHETES.ENCERRAR', natureza: 'MANUTENCAO', exige: 'SISTEMA', chamador: 'rotina', entidade: null,
     montar: () => {
-      const vencidos = `SELECT b.documento_id FROM doc_bilhetes AS b WHERE b.concluido_em IS NULL AND b.expira_em <= ${INSTANTE}`;
+      // Anexo de pedido (DOC-R11) que nunca pediu bilhete: encerra no fim do prazo do anexo.
+      const vencidos = `SELECT b.documento_id FROM doc_bilhetes AS b WHERE b.concluido_em IS NULL AND b.expira_em <= ${INSTANTE}
+        UNION SELECT l.documento_id FROM doc_solicitacao_documentos AS l JOIN doc_documentos AS d ON d.id = l.documento_id
+        WHERE NOT EXISTS (SELECT 1 FROM doc_bilhetes WHERE documento_id = d.id) AND strftime('%Y-%m-%dT%H:%M:%fZ', d.recebido_em, '+${PRAZO_DO_ANEXO_HORAS} hours') <= ${INSTANTE}`;
       return {
         params: {},
         detalheSucesso: `json_object('encerrados', (SELECT count(*) FROM doc_documentos WHERE estado = 'AGUARDANDO_TRANSFERENCIA' AND id IN (${vencidos})))`,
@@ -278,6 +281,123 @@ operacoes.push(
     },
   },
 );
+
+// ---- Anexos dos formulários (DOC-R11, rodada 163) ----
+// O anexo só entra pelo campo do formulário: cada campo é um tipo de
+// documento (doc_tipos; o nome do tipo é o rótulo do campo). O envio do
+// pedido registra, no mesmo batch, cada documento declarado pela página
+// (tipo, formato, tamanho e SHA-256), o nome que ele terá no Drive e a
+// ligação ao pedido (doc_solicitacao_documentos). O nome é dado aqui, uma
+// vez, e não muda depois (DOC-R04): "Rótulo do campo - Nome completo -
+// protocolo.ext", sem os caracteres que o Drive e o Windows recusam. Depois
+// de o pedido gravado, a página pede o bilhete de cada anexo
+// (DOC.ANEXO.LIBERAR) e manda o arquivo direto ao adaptador.
+export const PRAZO_DO_ANEXO_HORAS = 24;
+const EXTENSAO = { PDF: 'pdf', PNG: 'png', JPEG: 'jpg' };
+const CAMPOS_DO_ANEXO = ['id', 'tipo_codigo', 'formato', 'tamanho_bytes', 'sha256'];
+const LIMPAR = (x) => `trim(replace(replace(${['/', '\\', ':', '*', '?', '"', '<', '>', '|'].reduce((s, c) => `replace(${s}, '${c}', ' ')`, `replace(replace(replace(${x}, char(10), ' '), char(13), ' '), char(9), ' ')`)}, '  ', ' '), '  ', ' '))`;
+// Nome do arquivo no Drive; $entidade é o pedido, já inserido no batch.
+const NOME_DO_ANEXO = (i) => `substr(${LIMPAR('t.nome')}, 1, 80) || ' - ' || substr(coalesce(nullif(${LIMPAR(`(SELECT nome FROM pes_pessoas WHERE id = ${ATOR})`)}, ''), nullif(${LIMPAR('s.nome_informado')}, ''), 'Sem nome'), 1, 120)
+      || ' - ' || coalesce(s.protocolo, substr(s.id, 1, 8)) || $anexo_sufixo${i} || '.' || $anexo_ext${i}`;
+
+// campos: { TIPO_CODIGO: { obrigatorio, maximo } }, declarados pelo
+// formulário. Devolve o erro de validação ou null.
+export function validarAnexos(anexos, campos) {
+  if (anexos === undefined) anexos = [];
+  if (!Array.isArray(anexos)) return { motivo: 'CAMPO_INVALIDO', campo: 'anexos' };
+  const total = Object.values(campos).reduce((n, c) => n + (c.maximo ?? 1), 0);
+  if (anexos.length > Math.min(total, 20)) return { motivo: 'ARQUIVOS_DEMAIS', campo: 'anexos' };
+  const ids = new Set(); const porTipo = {};
+  for (const [i, a] of anexos.entries()) {
+    if (!a || typeof a !== 'object' || Array.isArray(a) || Object.keys(a).some((k) => !CAMPOS_DO_ANEXO.includes(k))) return { motivo: 'CAMPO_INVALIDO', campo: `anexos[${i}]` };
+    if (!ehUuid(a.id) || ids.has(a.id)) return { motivo: 'UUID_INVALIDO', campo: `anexos[${i}].id` };
+    ids.add(a.id);
+    if (!Object.hasOwn(campos, a.tipo_codigo)) return { motivo: 'CAMPO_INVALIDO', campo: `anexos[${i}].tipo_codigo` };
+    if (!FORMATOS.has(a.formato)) return { motivo: 'FORMATO_NAO_ACEITO', campo: `anexos[${i}].formato` };
+    if (!Number.isInteger(a.tamanho_bytes) || a.tamanho_bytes < 1 || a.tamanho_bytes > LIMITE_BYTES) return { motivo: 'ARQUIVO_GRANDE_DEMAIS', campo: `anexos[${i}].tamanho_bytes` };
+    if (typeof a.sha256 !== 'string' || !HASH.test(a.sha256)) return { motivo: 'CAMPO_INVALIDO', campo: `anexos[${i}].sha256` };
+    porTipo[a.tipo_codigo] = (porTipo[a.tipo_codigo] ?? 0) + 1;
+    if (porTipo[a.tipo_codigo] > (campos[a.tipo_codigo].maximo ?? 1)) return { motivo: 'ARQUIVOS_DEMAIS', campo: `anexos.${a.tipo_codigo}` };
+  }
+  for (const [tipo, c] of Object.entries(campos)) if (c.obrigatorio && !porTipo[tipo]) return { motivo: 'ANEXO_OBRIGATORIO', campo: `anexos.${tipo}` };
+  return null;
+}
+
+// Acrescenta ao recebimento do pedido (sol.recebimento) os anexos já
+// validados: precondições do tipo e da pasta do aluno (DOC-R10), o
+// documento com o nome definitivo e a ligação ao pedido. Sem anexos, nada.
+export function anexosNoEnvio(r, anexos = []) {
+  if (!anexos.length) return r;
+  const vistos = {};
+  const ordem = anexos.map((a) => { vistos[a.tipo_codigo] = (vistos[a.tipo_codigo] ?? 0) + 1; return vistos[a.tipo_codigo]; });
+  const repetidos = new Set(Object.keys(vistos).filter((t) => vistos[t] > 1));
+  anexos.forEach((a, i) => {
+    Object.assign(r.params, { [`anexo${i}`]: a.id, [`anexo_tipo${i}`]: a.tipo_codigo, [`anexo_formato${i}`]: a.formato, [`anexo_tamanho${i}`]: a.tamanho_bytes, [`anexo_sha${i}`]: a.sha256,
+      [`anexo_ext${i}`]: EXTENSAO[a.formato], [`anexo_sufixo${i}`]: repetidos.has(a.tipo_codigo) ? ` (${ordem[i]})` : '' });
+    r.precondicao.push(
+      [`anexo_novo_${i}`, 'DOCUMENTO_EXISTENTE', `NOT EXISTS (SELECT 1 FROM doc_documentos WHERE id = $anexo${i})`],
+      [`anexo_formato_${i}`, 'FORMATO_NAO_ACEITO_PELO_TIPO', `EXISTS (SELECT 1 FROM doc_tipos AS t JOIN doc_tipo_formatos AS tf ON tf.tipo_codigo = t.codigo JOIN doc_formatos AS f ON f.codigo = tf.formato_codigo AND f.ativo = 1 AND f.nativo_google = 0 WHERE t.codigo = $anexo_tipo${i} AND t.ativo = 1 AND tf.formato_codigo = $anexo_formato${i})`],
+      [`anexo_tamanho_${i}`, 'ARQUIVO_GRANDE_DEMAIS', `EXISTS (SELECT 1 FROM doc_tipos WHERE codigo = $anexo_tipo${i} AND (tamanho_maximo_bytes IS NULL OR $anexo_tamanho${i} <= tamanho_maximo_bytes))`],
+    );
+    r.escritas.push(
+      `INSERT INTO doc_documentos (id, tipo_codigo, pessoa_id, origem, nome_arquivo, formato, tamanho_bytes, sha256, estado, armazenamento_temporario_ref, recebido_em)
+      SELECT $anexo${i}, t.codigo, ${ATOR}, 'ENVIO_TITULAR', ${NOME_DO_ANEXO(i)}, $anexo_formato${i}, $anexo_tamanho${i}, $anexo_sha${i}, 'AGUARDANDO_TRANSFERENCIA', 'pedido:' || $entidade, ${INSTANTE}
+      FROM doc_tipos AS t JOIN sol_solicitacoes AS s ON s.id = $entidade WHERE t.codigo = $anexo_tipo${i} AND ${MARCA}`,
+      alteracao({ tabela: 'doc_documentos', registro: `$anexo${i}`, campo: 'sha256', operacao: 'INCLUSAO', novo: `$anexo_sha${i}` }),
+      `INSERT INTO doc_solicitacao_documentos (solicitacao_id, documento_id, ordem, ligado_em) SELECT $entidade, $anexo${i}, ${i + 1}, ${INSTANTE} WHERE ${MARCA}`,
+    );
+  });
+  r.precondicao.push(...precondicoesDaPasta());
+  return r;
+}
+
+// Anexos de um pedido para a ficha da equipe (DOC-R11): rótulo do campo,
+// nome, situação e o ID do arquivo no Drive, para visualizar e abrir lá
+// (o arquivo nunca passa pelo Worker, DOC-R05). Fragmento de json_object.
+export const anexosDoPedido = (solicitacao) => `'anexos', json((SELECT json_group_array(json(x)) FROM (
+    SELECT json_object('id', d.id, 'campo', t.nome, 'nome_arquivo', d.nome_arquivo, 'formato', d.formato, 'tamanho_bytes', d.tamanho_bytes,
+      'estado', d.estado, 'recebido_em', d.recebido_em, 'drive_arquivo_id', CASE WHEN d.estado = 'NO_DRIVE' THEN d.drive_arquivo_id END) AS x
+    FROM doc_solicitacao_documentos AS l JOIN doc_documentos AS d ON d.id = l.documento_id JOIN doc_tipos AS t ON t.codigo = d.tipo_codigo
+    WHERE l.solicitacao_id = ${solicitacao} ORDER BY l.ordem)))`;
+// Anexos de um pedido para o titular (DOC-R08): sem o ID do Drive.
+export const anexosDoTitular = (solicitacao) => `'anexos', json((SELECT json_group_array(json(x)) FROM (
+    SELECT json_object('id', d.id, 'campo', t.nome, 'nome_arquivo', d.nome_arquivo, 'estado', d.estado) AS x
+    FROM doc_solicitacao_documentos AS l JOIN doc_documentos AS d ON d.id = l.documento_id JOIN doc_tipos AS t ON t.codigo = d.tipo_codigo
+    WHERE l.solicitacao_id = ${solicitacao} ORDER BY l.ordem)))`;
+
+operacoes.push({
+  // Bilhete do anexo de um pedido já gravado (DOC-R11). Vale para o
+  // titular, enquanto o documento aguarda e dentro do prazo do anexo; uma
+  // nova chamada troca o bilhete (o anterior deixa de valer), salvo durante
+  // uma transferência em curso. O documento, o nome e o SHA-256 não mudam.
+  codigo: 'DOC.ANEXO.LIBERAR', natureza: 'ALTERACAO', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', uuids: ['documento_id'], entidadeId: (d) => d.documento_id,
+  titular: `EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND pessoa_id = ${ATOR})`,
+  validar: (d) => (Object.keys(d).some((k) => k !== 'documento_id') ? { motivo: 'CAMPO_INVALIDO', campo: Object.keys(d).find((k) => k !== 'documento_id') } : null),
+  montar: async ({ env }) => {
+    const bilhete = novoBilhete();
+    const minutos = Number(env?.BILHETE_MINUTOS ?? BILHETE_MINUTOS_PADRAO);
+    const expira = `strftime('%Y-%m-%dT%H:%M:%fZ', ${INSTANTE}, '+' || $minutos || ' minutes')`;
+    const B = 'doc_bilhetes WHERE documento_id = $entidade';
+    return {
+      params: { bilhete_id: crypto.randomUUID(), token_hash: await resumoDoBilhete(bilhete), minutos, prazo: PRAZO_DO_ANEXO_HORAS, limite: LIMITE_TENTATIVAS_BILHETE },
+      precondicao: [
+        ['anexo_de_pedido', 'DOCUMENTO_INEXISTENTE', 'EXISTS (SELECT 1 FROM doc_solicitacao_documentos WHERE documento_id = $entidade)'],
+        ['documento_aguardando', 'DOCUMENTO_NAO_AGUARDA', "EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA')"],
+        ['dentro_do_prazo', 'PRAZO_DO_ANEXO_ENCERRADO', `EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND ${INSTANTE} < strftime('%Y-%m-%dT%H:%M:%fZ', recebido_em, '+' || $prazo || ' hours'))`],
+        ['sem_transferencia_em_curso', 'TRANSFERENCIA_EM_CURSO', `NOT EXISTS (SELECT 1 FROM ${B} AND concluido_em IS NULL AND transferencia_ate IS NOT NULL AND ${INSTANTE} < transferencia_ate)`],
+        ['dentro_do_limite', 'BILHETE_TENTATIVAS_ESGOTADAS', `NOT EXISTS (SELECT 1 FROM ${B} AND tentativas >= $limite)`],
+        ...precondicoesDaPasta(),
+      ],
+      escritas: [
+        `UPDATE doc_bilhetes SET token_hash = $token_hash, emitido_em = ${INSTANTE}, expira_em = ${expira} WHERE documento_id = $entidade AND concluido_em IS NULL AND ${MARCA}`,
+        `INSERT INTO doc_bilhetes (id, documento_id, token_hash, emitido_em, expira_em) SELECT $bilhete_id, $entidade, $token_hash, ${INSTANTE}, ${expira}
+      WHERE NOT EXISTS (SELECT 1 FROM ${B}) AND ${MARCA}`,
+      ],
+      devolver: { bilhete },
+    };
+  },
+  resultado: async (db, id) => (await todas(db, 'SELECT d.id AS documento_id, b.expira_em FROM doc_documentos AS d JOIN doc_bilhetes AS b ON b.documento_id = d.id WHERE d.id = $id', { id })).linhas[0] ?? null,
+});
 
 // DOC-R08: o titular vê os próprios documentos (nome, tipo, situação), nunca
 // o ID do Drive; e a situação da pasta dele para receber anexos (DOC-R10).
