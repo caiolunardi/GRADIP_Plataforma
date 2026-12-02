@@ -66,6 +66,10 @@ erDiagram
     TEXT pessoa_id PK, FK
     TEXT drive_pasta_id PK
   }
+  doc_solicitacao_documentos {
+    TEXT solicitacao_id PK, FK
+    TEXT documento_id PK, FK
+  }
   doc_tipo_formatos {
     TEXT tipo_codigo PK, FK
     TEXT formato_codigo PK, FK
@@ -168,6 +172,8 @@ erDiagram
   pes_pessoas |o--o{ doc_pastas : "pessoa_id"
   doc_finalidades_pasta ||--o{ doc_pastas : "finalidade"
   pes_pessoas ||--o{ doc_pastas_importadas : "pessoa_id"
+  doc_documentos ||--o| doc_solicitacao_documentos : "documento_id"
+  sol_solicitacoes ||--o{ doc_solicitacao_documentos : "solicitacao_id"
   doc_formatos ||--o{ doc_tipo_formatos : "formato_codigo"
   doc_tipos ||--o{ doc_tipo_formatos : "tipo_codigo"
   int_tipos_tarefa ||--o{ int_cliente_tipos : "tipo_codigo"

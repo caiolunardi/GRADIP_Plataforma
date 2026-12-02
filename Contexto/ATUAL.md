@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Anexos na pasta do aluno (conexão com o Drive) — rodada 162 (01/12/2026)
+
+Antes do B7, a pedido do responsável: o anexo do aluno vai da página direto ao adaptador do GRADIP (bilhete de uso único, DP-08 c) e é gravado na pasta do aluno dentro da pasta dos alunos do Drive do GRADIP: a registrada, a do legado com o Nº USP no nome ou uma nova "Nome completo Nº USP" (DOC-R10). Migration 0059 (pasta dos alunos, tipo DOCUMENTO_ALUNO, ligação anexo-pedido, `DOC.DOCUMENTOS.CONSULTAR`). "Meus documentos" na página Meus pedidos. O portal real só abre o envio com o Web App e a pasta dos alunos configurados pelo operador. Detalhes em [rodadas/2026-12-01-162-anexos-pasta-do-aluno.md](rodadas/2026-12-01-162-anexos-pasta-do-aluno.md).
+
 ## B6 — Regras curriculares e contagem de créditos — rodada 161 (01/12/2026)
 
 Gerenciador das regras curriculares para a equipe (conjuntos por habilitação e currículo, com rascunho, ativação, correção com motivo e histórico, nova versão e cópia para outro currículo) e contagem de créditos do aluno, calculada no navegador, sem envio. Migration 0058 (aditiva, pelo `-AtualizarPortais`). A planilha REGRAS_CURRICULARES entra pelo operador `-Regras <xlsx> -Plano`, sem sobrescrever conjunto existente. As mesmas regras servirão ao B7 (colação e diplomas). Detalhes na [rodada 161](rodadas/2026-12-01-161-b6-regras-curriculares.md). Sem publicação, D1 remoto, e-mail ou merge nesta rodada.

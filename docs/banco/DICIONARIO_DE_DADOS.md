@@ -39,8 +39,9 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [50_ins_formularios.sql](ddl/proposta/50_ins_formularios.sql) | 0050_ins_formularios.sql | 0 | 0 | 0 |
 | [51_trt_indeferimento.sql](ddl/proposta/51_trt_indeferimento.sql) | 0051_trt_indeferimento.sql | 0 | 0 | 0 |
 | [54_pes_exportacao.sql](ddl/proposta/54_pes_exportacao.sql) | 0054_pes_exportacao.sql | 0 | 0 | 0 |
+| [59_doc.sql](ddl/proposta/59_doc.sql) | 0059_doc_anexos_na_pasta_do_aluno.sql | 1 | 0 | 0 |
 
-Total: 114 tabelas, 222 índices criados explicitamente, 2 visões e 8 gatilhos.
+Total: 115 tabelas, 224 índices criados explicitamente, 2 visões e 8 gatilhos.
 
 ## Dependências entre módulos
 
@@ -68,6 +69,7 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | dip (DOMINIO) | rc (DOMINIO) | dip_analises_historico (conjunto_id) → rc_conjuntos |
 | doc (TRANSVERSAL) | pes (NUCLEO) | doc_documentos (conferido_por_pessoa_id) → pes_pessoas; doc_documentos (pessoa_id) → pes_pessoas; doc_pastas (pessoa_id) → pes_pessoas; doc_pastas_importadas (pessoa_id) → pes_pessoas |
 | doc (TRANSVERSAL) | sis (TRANSVERSAL) | doc_finalidades_pasta (modulo_codigo) → sis_modulos |
+| doc (TRANSVERSAL) | sol (TRANSVERSAL) | doc_solicitacao_documentos (solicitacao_id) → sol_solicitacoes |
 | ec (DOMINIO) | ins (NUCLEO) | ec_ajustes_disciplina (departamento_id) → ins_unidades; ec_curriculos (habilitacao_id) → ins_habilitacoes; ec_curriculos (curso_id) → ins_cursos; ec_disciplinas (departamento_id) → ins_unidades; ec_disciplinas (unidade_id) → ins_unidades; ec_disciplinas (unidade_atendida_id) → ins_unidades |
 | ec (DOMINIO) | pes (NUCLEO) | ec_ajustes_disciplina (alterado_por_pessoa_id) → pes_pessoas; ec_ajustes_oferta (alterado_por_pessoa_id) → pes_pessoas; ec_disciplinas (atualizada_por_pessoa_id) → pes_pessoas; ec_disciplinas (criada_por_pessoa_id) → pes_pessoas; ec_historico (pessoa_id) → pes_pessoas; ec_importacoes (realizada_por_pessoa_id) → pes_pessoas |
 | exc (DOMINIO) | ec (DOMINIO) | exc_itens (disciplina_id) → ec_disciplinas |
@@ -1997,7 +1999,7 @@ Regras citadas: DOC-R04. Decisões pendentes e lacunas citadas: —.
 | Atualização | Só o módulo doc: registro no envio, conclusão da transferência, conferência pela equipe, mudança de pasta (tarefa DRIVE.ARQUIVO.MOVER). |
 | Exclusão | Não (DOC-R04 e INT-R06). |
 | Migration | 0007_doc_documentos.sql (proposta) |
-| Referenciada por | col_documentos (documento_id), dip_analises_historico (documento_id), dip_processo_documentos (documento_id), doc_bilhetes (documento_id), doc_documentos (substitui_documento_id) |
+| Referenciada por | col_documentos (documento_id), dip_analises_historico (documento_id), dip_processo_documentos (documento_id), doc_bilhetes (documento_id), doc_documentos (substitui_documento_id), doc_solicitacao_documentos (documento_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -2274,7 +2276,7 @@ Regras citadas: COL-R01. Decisões pendentes e lacunas citadas: —.
 | Atualização | Criação pelo serviço de sol a pedido do módulo; estado mudado só pelo módulo dono do tipo, por operação auditada, com evento em sol_eventos no mesmo batch. Enquanto a identificação está pendente, a correção do módulo do tipo atualiza os dados informados (nome, Nº USP, ano de ingresso) pelo serviço de sol, e a versão sobe. |
 | Exclusão | Não. |
 | Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
-| Referenciada por | col_pedidos (solicitacao_id, tipo_codigo), exc_pedidos (solicitacao_id, tipo_codigo), hab_pedidos (solicitacao_id, tipo_codigo), sol_decisoes_identificacao (solicitacao_id), sol_eventos (solicitacao_id, tipo_codigo), sol_notas (solicitacao_id), sol_notificacoes (solicitacao_id), sol_textos_restritos (solicitacao_id), trp_pedidos (solicitacao_id, tipo_codigo), trt_pedidos (solicitacao_id, tipo_codigo) |
+| Referenciada por | col_pedidos (solicitacao_id, tipo_codigo), doc_solicitacao_documentos (solicitacao_id), exc_pedidos (solicitacao_id, tipo_codigo), hab_pedidos (solicitacao_id, tipo_codigo), sol_decisoes_identificacao (solicitacao_id), sol_eventos (solicitacao_id, tipo_codigo), sol_notas (solicitacao_id), sol_notificacoes (solicitacao_id), sol_textos_restritos (solicitacao_id), trp_pedidos (solicitacao_id, tipo_codigo), trt_pedidos (solicitacao_id, tipo_codigo) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -5838,3 +5840,47 @@ Futura migration: `0051_trt_indeferimento.sql`. Linhas de referência semeadas: 
 ## 54_pes_exportacao.sql
 
 Futura migration: `0054_pes_exportacao.sql`. Linhas de referência semeadas: ace_operacoes (1), ace_perfil_operacoes (3).
+
+## 59_doc.sql
+
+Futura migration: `0059_doc_anexos_na_pasta_do_aluno.sql`. Linhas de referência semeadas: ace_operacoes (1), doc_finalidades_pasta (1), doc_tipo_formatos (3), doc_tipos (1).
+
+### doc_solicitacao_documentos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Transversal — Documentos |
+| Módulo | doc |
+| Finalidade | Anexos de cada pedido: o documento que o aluno (ou um setor parceiro, DOC-R09) enviou para um pedido. O módulo do formulário liga os anexos no envio do pedido; a equipe abre o pedido e vê os anexos. |
+| Classe | N1 |
+| Retenção | A mesma do pedido. |
+| Origem | Novo. No legado, o formulário grava o arquivo na pasta do pedido ou do aluno e guarda o ID na linha da planilha. |
+| Consumidores | Módulos dos formulários (envio e abertura do pedido), gerenciadores. |
+| Atualização | Inserção pelo módulo do formulário, na mesma escrita do pedido. |
+| Exclusão | Não (DOC-R04). |
+| Migration | 0059_doc_anexos_na_pasta_do_aluno.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id | N1 | Pedido. |
+| `documento_id` | TEXT | não |  | PK; FK → doc_documentos.id; única | N1 | Anexo; cada documento pertence a um pedido só. |
+| `ordem` | INTEGER | não |  |  | N1 | Ordem em que o anexo aparece no pedido. |
+| `ligado_em` | TEXT | não |  |  | N1 | Instante da ligação (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `ordem`: `typeof(ordem) = 'integer' AND ordem BETWEEN 1 AND 50`
+- `ligado_em`: `ligado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `PRIMARY KEY (solicitacao_id, documento_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (documento_id) | doc_documentos (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+| (solicitacao_id) | sol_solicitacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `doc_solicitacao_documentos_documento` | não | documento_id | — | Chave estrangeira. |
+
+Regras citadas: DOC-R04, DOC-R09. Decisões pendentes e lacunas citadas: —.

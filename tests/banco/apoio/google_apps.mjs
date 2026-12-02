@@ -37,7 +37,8 @@ export function servicosGoogle({ props: inicial = {} } = {}) {
         const pai = /'([^']+)' in parents/.exec(q)?.[1];
         const k = /key='([^']+)' and value='([^']+)'/.exec(q);
         const soPastas = q.includes("mimeType = 'application/vnd.google-apps.folder'");
-        const files = [...arquivos.values()].filter((a) => a.pai === pai && !a.lixeira && (!k || a.appProperties?.[k[1]] === k[2]) && (!soPastas || a.pasta)).map((a) => ({ id: a.id }));
+        const trecho = /name contains '([^']*)'/.exec(q)?.[1];
+        const files = [...arquivos.values()].filter((a) => a.pai === pai && !a.lixeira && (!k || a.appProperties?.[k[1]] === k[2]) && (!soPastas || a.pasta) && (trecho === undefined || String(a.nome ?? '').includes(trecho))).map((a) => ({ id: a.id, name: a.nome }));
         return { files };
       },
       // criarAntes: falha sem criar; criarDepois: cria e a resposta se perde.

@@ -206,6 +206,29 @@ var Nucleo = (function () {
   // arquivo é achado pela propriedade gradipDocumento antes de criar, e o
   // SHA-256 enviado ao Worker é o do que está no Drive, não o da memória.
   // Bilhete já concluído só confirma, sem gravar nada de novo.
+  // DOC-R10: a pasta do aluno dentro da pasta dos alunos. Com a pasta já
+  // registrada no banco, é ela. Senão: a que este adaptador já criou para a
+  // pessoa (propriedade gradipPessoa, retomada sem duplicar); a do legado
+  // com o Nº USP no nome (uma só; mais de uma espera a equipe escolher);
+  // ou uma nova, "Nome completo Nº USP". Só cria com o conteúdo conferido.
+  // Sem destino (ensaio do P3), a pasta de teste PASTA_RECEBIDOS_ID.
+  function pastaDoAluno(g, destino, confere) {
+    if (!destino) return { pasta: g.propriedades.ler('PASTA_RECEBIDOS_ID') };
+    if (destino.pasta_drive_id) return { pasta: destino.pasta_drive_id, nova: false };
+    var raiz = destino.pasta_superior_drive_id;
+    if (!raiz) return { erro: 'PASTA_DOS_ALUNOS_INDISPONIVEL' };
+    var achada = destino.pessoa_id ? g.drive.acharPorPropriedade(raiz, 'gradipPessoa', destino.pessoa_id, 'PASTA') : null;
+    if (achada) return { pasta: achada, nova: true };
+    if (destino.numero_usp) {
+      var numero = new RegExp('(^|[^0-9])' + destino.numero_usp + '([^0-9]|$)');
+      var candidatas = g.drive.pastasComTrecho(raiz, destino.numero_usp).filter(function (p) { return numero.test(p.nome); });
+      if (candidatas.length > 1) return { erro: 'PASTA_DO_ALUNO_AMBIGUA' };
+      if (candidatas.length === 1) return { pasta: candidatas[0].id, nova: true };
+    }
+    if (!confere) return { pasta: null, nova: false };
+    return { pasta: g.drive.criarPasta(raiz, destino.pasta_nome, { gradipPessoa: destino.pessoa_id }), nova: true };
+  }
+
   function receberArquivo(g, chamar, novoId, pedido) {
     if (!pedido || typeof pedido.bilhete !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(pedido.bilhete)) return { ok: false, erro: 'BILHETE_INVALIDO' };
     var bytes = g.deBase64(pedido.conteudo_base64 || '');
@@ -219,13 +242,17 @@ var Nucleo = (function () {
       var resumo = g.sha256(bytes);
       var confere = doc.formato === formato && doc.tamanho_bytes === bytes.length && doc.sha256 === resumo;
       if (doc.concluido) return { ok: doc.estado === 'NO_DRIVE' && confere, erro: confere ? (doc.estado === 'NO_DRIVE' ? null : 'TRANSFERENCIA_FALHOU') : 'CONTEUDO_DIVERGENTE', documento_id: doc.documento_id, ja_concluido: true };
-      var pasta = g.propriedades.ler('PASTA_RECEBIDOS_ID');
-      var id = g.drive.acharPorPropriedade(pasta, 'gradipDocumento', doc.documento_id, 'ARQUIVO');
+      var destino = pastaDoAluno(g, doc.destino, confere);
+      if (destino.erro) return { ok: false, erro: destino.erro, documento_id: doc.documento_id };
+      var pasta = destino.pasta;
+      var id = pasta ? g.drive.acharPorPropriedade(pasta, 'gradipDocumento', doc.documento_id, 'ARQUIVO') : null;
       var gravado = null;
       if (id) gravado = g.sha256(g.drive.bytes(id));
-      else if (confere) { id = g.drive.criarArquivo(pasta, doc.nome_arquivo, bytes, { gradipDocumento: doc.documento_id }); gravado = g.sha256(g.drive.bytes(id)); }
+      else if (confere && pasta) { id = g.drive.criarArquivo(pasta, doc.nome_arquivo, bytes, { gradipDocumento: doc.documento_id }); gravado = g.sha256(g.drive.bytes(id)); }
       var final = gravado || resumo;
-      return depois(chamar('bilhetes/concluir', { execucao_id: novoId(), documento_id: doc.documento_id, transferencia_id: doc.transferencia_id, sha256: final, drive_arquivo_id: gravado === doc.sha256 ? id : null }), function (c) {
+      var conclusao = { execucao_id: novoId(), documento_id: doc.documento_id, transferencia_id: doc.transferencia_id, sha256: final, drive_arquivo_id: gravado === doc.sha256 ? id : null };
+      if (doc.destino && gravado === doc.sha256) { conclusao.drive_pasta_id = pasta; if (destino.nova) conclusao.pasta_nova = novoId(); }
+      return depois(chamar('bilhetes/concluir', conclusao), function (c) {
         // Com o arquivo certo já no Drive (criado por uma tentativa anterior),
         // a conclusão vale; quem mandou conteúdo diferente ouve CONTEUDO_DIVERGENTE.
         var concluiu = !!c && c.resposta === 'SUCESSO';

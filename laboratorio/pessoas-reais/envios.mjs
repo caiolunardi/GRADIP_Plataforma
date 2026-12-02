@@ -11,9 +11,20 @@ const AUD=/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/;
 export const ARQUIVO_ENVIOS='envios-privado.json';
 const fail=m=>{throw new Error(m);};
 
+// Anexos (DOC-R10), opcionais e sempre juntos: o endereço /exec do Web App
+// do adaptador (o mesmo projeto, implantado como app da Web) e o ID da
+// pasta dos alunos no Drive do GRADIP.
+const OPCIONAIS=['teste_para','envio_direto_url','pasta_alunos_drive_id'];
+const WEBAPP=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,120}\/exec$/;
+const PASTA=/^[A-Za-z0-9_-]{10,200}$/;
 export function validarEnvios(e,{clientePortais}={}){
  if(!e||typeof e!=='object'||Array.isArray(e))fail('ENVIOS_INVALIDOS');
- const chaves=Object.keys(e).filter(k=>k!=='teste_para').sort().join(',');if(chaves!=='adaptador_audiencia,conta_execucao,responder_para')fail('ENVIOS_CHAVES_DIVERGENTES');
+ const chaves=Object.keys(e).filter(k=>!OPCIONAIS.includes(k)).sort().join(',');if(chaves!=='adaptador_audiencia,conta_execucao,responder_para')fail('ENVIOS_CHAVES_DIVERGENTES');
+ const vazio=v=>v===undefined||v===null||v==='';
+ if(vazio(e.envio_direto_url)!==vazio(e.pasta_alunos_drive_id))fail('ENVIOS_ANEXOS_INCOMPLETOS');
+ const anexos=vazio(e.envio_direto_url)?null:{envio_direto_url:String(e.envio_direto_url).trim(),pasta_alunos_drive_id:String(e.pasta_alunos_drive_id).trim()};
+ if(anexos&&!WEBAPP.test(anexos.envio_direto_url))fail('ENVIOS_WEBAPP_INVALIDO');
+ if(anexos&&!PASTA.test(anexos.pasta_alunos_drive_id))fail('ENVIOS_PASTA_ALUNOS_INVALIDA');
  const teste=e.teste_para===undefined||e.teste_para===null||e.teste_para===''?null:String(e.teste_para).trim().toLowerCase();if(teste!==null&&!EMAIL.test(teste))fail('ENVIOS_TESTE_PARA_INVALIDO');
  const aud=String(e.adaptador_audiencia).trim(),conta=String(e.conta_execucao).trim().toLowerCase(),responder=String(e.responder_para).trim().toLowerCase();
  if(!AUD.test(aud))fail('ENVIOS_AUDIENCIA_INVALIDA');
@@ -21,12 +32,23 @@ export function validarEnvios(e,{clientePortais}={}){
  if(clientePortais&&aud===clientePortais)fail('ENVIOS_AUDIENCIA_IGUAL_AO_LOGIN');
  if(!EMAIL.test(conta)||!conta.endsWith('@usp.br'))fail('ENVIOS_CONTA_INVALIDA');
  if(!EMAIL.test(responder))fail('ENVIOS_RESPONDER_PARA_INVALIDO');
- return {adaptador_audiencia:aud,conta_execucao:conta,responder_para:responder,teste_para:teste};
+ return {adaptador_audiencia:aud,conta_execucao:conta,responder_para:responder,teste_para:teste,...(anexos?{anexos}:{})};
 }
 export function lerEnvios(privada,opcoes){const p=join(privada,ARQUIVO_ENVIOS);if(!existsSync(p))return null;return validarEnvios(JSON.parse(readFileSync(p,'utf8').replace(/^﻿/,'')),opcoes);}
 
-// Só o Worker da equipe recebe o adaptador e manda avisos.
-export const varsEnvios=e=>e?{ADAPTADOR_AUDIENCIAS:e.adaptador_audiencia,RESPONDER_PARA_GRADUACAO:e.responder_para}:{};
+// Só o Worker da equipe recebe o adaptador e manda avisos; com os anexos,
+// ele também aceita o bilhete (ENVIO_DIRETO) e o do aluno mostra o envio.
+export const varsEnvios=e=>e?{ADAPTADOR_AUDIENCIAS:e.adaptador_audiencia,RESPONDER_PARA_GRADUACAO:e.responder_para,...(e.anexos?{ENVIO_DIRETO:'1'}:{})}:{};
+export const varsAnexosAluno=e=>e?.anexos?{ENVIO_DIRETO_URL:e.anexos.envio_direto_url}:{};
+
+// A pasta dos alunos (RAIZ_ALUNOS), uma por ambiente. Entra uma vez; trocar
+// por outra exige decisão (as pastas dos alunos ficam dentro dela), então
+// uma pasta já registrada com outro ID para a publicação.
+export function sqlPastaAlunos(e,{id}){
+ if(!e?.anexos)return [];
+ const now="strftime('%Y-%m-%dT%H:%M:%fZ','now')",drive=q(e.anexos.pasta_alunos_drive_id);
+ return [`INSERT INTO doc_pastas(id,finalidade,nome,drive_pasta_id,estado,criada_em) SELECT ${q(id)},'RAIZ_ALUNOS','Pasta dos alunos',${drive},'NO_DRIVE',${now} WHERE NOT EXISTS(SELECT 1 FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS')`];
+}
 
 // Equivale a INT.CLIENTE.SALVAR feito pelo mestre: evento de auditoria,
 // alteração com o valor omitido (campos.mjs: OMITE_IDENTIFICACAO) e a conta

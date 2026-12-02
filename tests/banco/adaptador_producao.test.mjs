@@ -1,4 +1,4 @@
-// Adaptador de produção só de e-mail (rodada 155): manifesto mínimo e nome
+// Adaptador de produção (rodada 155; anexos em 01/12/2026): manifesto e nome
 // de exibição opcional do remetente, com a fachada real (Codigo.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,9 +19,12 @@ test('Produção: NOME_REMETENTE vira o nome de exibição; sem ele, o Gmail usa
   assert.equal('name' in sem.rascunhos[0].opcoes, false);
 });
 
-test('Produção: o manifesto só pede identidade, chamada externa e Gmail, sem Web App nem Drive', () => {
+test('Produção: o manifesto pede identidade, chamada externa, Gmail e Drive (anexos na pasta do aluno, DOC-R10), com o Web App do envio direto', () => {
   const m = JSON.parse(readFileSync(new URL('../../adaptador/producao-email/appsscript.json', import.meta.url), 'utf8'));
-  assert.deepEqual(m.oauthScopes, ['openid', 'https://www.googleapis.com/auth/userinfo.email', 'https://www.googleapis.com/auth/script.external_request', 'https://www.googleapis.com/auth/gmail.compose']);
-  assert.equal(m.webapp, undefined);
-  assert.equal(m.dependencies, undefined);
+  assert.deepEqual(m.oauthScopes, ['openid', 'https://www.googleapis.com/auth/userinfo.email', 'https://www.googleapis.com/auth/script.external_request', 'https://www.googleapis.com/auth/gmail.compose', 'https://www.googleapis.com/auth/drive']);
+  // Executa como a conta do GRADIP; a autorização é o bilhete, conferido pelo Worker.
+  assert.deepEqual(m.webapp, { executeAs: 'USER_DEPLOYING', access: 'ANYONE_ANONYMOUS' });
+  assert.deepEqual(m.dependencies, { enabledAdvancedServices: [{ userSymbol: 'Drive', serviceId: 'drive', version: 'v3' }] });
+  // Sem Documentos nem Planilhas: a produção não gera documento nem lê âncoras.
+  assert.ok(!m.oauthScopes.some((x) => /documents|spreadsheets|script\.scriptapp/.test(x)));
 });

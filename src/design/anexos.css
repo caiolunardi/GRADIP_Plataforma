@@ -1,0 +1,10 @@
+/* Meus documentos (anexos do aluno, DOC-R08). */
+[data-documentos-host] .anexos { margin-top: 1.5rem; }
+.anexos-lista { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .5rem; }
+.anexos-lista li { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; padding: .6rem .75rem; border: 1px solid var(--gradip-border); border-radius: 8px; overflow-wrap: anywhere; }
+.anexos-lista small { flex-basis: 100%; color: var(--gradip-text-muted); }
+.anexos-situacao { font-size: .875rem; font-weight: 600; }
+.anexos-no_drive { color: var(--gradip-success); }
+.anexos-falha_transferencia, .anexos-indisponivel { color: var(--gradip-danger); }
+.anexos-envio { margin: 1rem 0; }
+.anexos-envio input[type=file] { max-width: 100%; }

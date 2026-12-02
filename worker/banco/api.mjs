@@ -180,7 +180,7 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
       return resposta(r);
     }
     if (rota === 'bilhetes/concluir') {
-      const r = await servico.alterar('DOC.BILHETE.CONCLUIR', { identidade, execucao_id: b.execucao_id, dados: { documento_id: b.documento_id, transferencia_id: b.transferencia_id, sha256: b.sha256, drive_arquivo_id: b.drive_arquivo_id ?? null } });
+      const r = await servico.alterar('DOC.BILHETE.CONCLUIR', { identidade, execucao_id: b.execucao_id, dados: { documento_id: b.documento_id, transferencia_id: b.transferencia_id, sha256: b.sha256, drive_arquivo_id: b.drive_arquivo_id ?? null, ...(b.drive_pasta_id !== undefined ? { drive_pasta_id: b.drive_pasta_id } : {}), ...(b.pasta_nova !== undefined ? { pasta_nova: b.pasta_nova } : {}) } });
       return resposta(r);
     }
     return erro(404, 'ROTA_DESCONHECIDA');

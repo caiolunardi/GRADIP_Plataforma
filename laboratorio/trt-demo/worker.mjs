@@ -21,7 +21,14 @@ const OPS=new Set(['TRT.FORMULARIO.CONSULTAR','TRT.PEDIDO.ENVIAR','TRT.PEDIDOS.L
  'RC.CONTAGEM.CONSULTAR',
  // B4: Exclusão de disciplinas, com o mesmo login e a mesma política.
  'EXC.FORMULARIO.CONSULTAR','EXC.PEDIDO.ENVIAR','EXC.PEDIDOS.LISTAR','EXC.PEDIDO.ABRIR','EXC.RELATORIO.GERAR','EXC.ITEM.DECIDIR','EXC.ITEM.REABRIR','EXC.NOTA.ACRESCENTAR','EXC.ALUNO.AVISAR',
- 'TRP.FORMULARIO.CONSULTAR','TRP.PEDIDO.ENVIAR','TRP.PEDIDOS.LISTAR','TRP.PEDIDO.ABRIR','TRP.RELATORIO.GERAR','TRP.ITEM.DECIDIR','TRP.ITEM.REABRIR','TRP.NOTA.ACRESCENTAR','TRP.ALUNO.AVISAR']);
+ 'TRP.FORMULARIO.CONSULTAR','TRP.PEDIDO.ENVIAR','TRP.PEDIDOS.LISTAR','TRP.PEDIDO.ABRIR','TRP.RELATORIO.GERAR','TRP.ITEM.DECIDIR','TRP.ITEM.REABRIR','TRP.NOTA.ACRESCENTAR','TRP.ALUNO.AVISAR',
+ // Anexos (DOC-R05 a R10): o aluno consulta os próprios documentos e pede o
+ // bilhete do envio direto; o arquivo vai da página ao adaptador.
+ 'DOC.DOCUMENTOS.CONSULTAR','DOC.BILHETE.EMITIR']);
+// Envio direto aberto: base real, portal do aluno com o endereço do Web App
+// do adaptador (ENVIO_DIRETO_URL). A pasta dos alunos entra junto, pelo
+// operador; sem ela o banco não manda o arquivo para pasta de aluno nenhuma.
+const envioAberto=(env,real)=>real&&env.DEMO_PORTAL==='ALUNO'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,120}\/exec$/.test(env.ENVIO_DIRETO_URL??'');
 const PESSOAS_OPS=new Set(['PES.PORTAL.CONSULTAR','PES.GERENCIADOR.CONSULTAR','PES.PESSOAS.LISTAR','PES.PESSOAS.EXPORTAR','EC.DISCIPLINAS.CONSULTAR','EC.DISCIPLINA.SALVAR','RC.CONJUNTOS.CONSULTAR','RC.CONJUNTO.SALVAR','RC.CONJUNTO.COPIAR','RC.CONJUNTO.ATIVAR','RC.CONJUNTO.INATIVAR','PES.FICHA.ABRIR','PES.FICHA.SALVAR','ACE.PERFIS.CONSULTAR','ACE.PERFIL.SALVAR','ACE.IDENTIDADE.VINCULAR','INS.SETOR.SALVAR','ACE.PORTAL.CONSULTAR','ACE.PORTAL.CONFIGURAR']);
 const FORMULARIOS_OPS=new Set(['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR']);
 const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':'no-store'}});
@@ -54,15 +61,20 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   // sem cookie, autenticado pelo token de identidade da conta de execução
   // (público do adaptador, nunca o dos portais) e conferido no banco contra
   // int_clientes.conta_execucao. O envio direto (bilhetes) fica fechado.
-  if(u.pathname==='/api/adaptador/reservar'||u.pathname==='/api/adaptador/concluir'){
-   if(!real||request.method!=='POST'||!env.ADAPTADOR_AUDIENCIAS)return erro('ROTA_INDISPONIVEL',404);
+  // Anexos: o mesmo adaptador apresenta o bilhete e conclui o envio direto,
+  // só no Worker da equipe com ENVIO_DIRETO=1 (posto pelo operador junto com
+  // a pasta dos alunos).
+  const bilhetes=u.pathname==='/api/adaptador/bilhetes/usar'||u.pathname==='/api/adaptador/bilhetes/concluir';
+  if(u.pathname==='/api/adaptador/reservar'||u.pathname==='/api/adaptador/concluir'||bilhetes){
+   if(!real||request.method!=='POST'||!env.ADAPTADOR_AUDIENCIAS||(bilhetes&&env.ENVIO_DIRETO!=='1'))return erro('ROTA_INDISPONIVEL',404);
    return criarApi({env:ambienteDaApi(env,u),verificador:google,agora}).fetch(request);
   }
-  if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',trancamento_parcial:real?(modoTrp(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO'},{headers:{'cache-control':'no-store'}});
+  if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',trancamento_parcial:real?(modoTrp(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO',anexos:envioAberto(env,real)?'ATIVO':'INATIVO',...(envioAberto(env,real)?{envio_url:env.ENVIO_DIRETO_URL}:{})},{headers:{'cache-control':'no-store'}});
   const login=u.pathname==='/api/sessao'&&request.method==='POST';
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
   if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
   if(OPS.has(op)&&!real&&agora()>=ENCERRA_EM)return erro('DEMONSTRACAO_ENCERRADA',410);
+  if(op==='DOC.BILHETE.EMITIR'&&!envioAberto(env,real))return erro('OPERACAO_FORA_DO_PILOTO',404);
   const permitidas=lista(env.PILOTO_CONTAS),alternativo=real&&env.LOGIN_EMAIL_ALTERNATIVO==='1';
   const apta=async(email)=>{
    if(!pessoas)return null;
