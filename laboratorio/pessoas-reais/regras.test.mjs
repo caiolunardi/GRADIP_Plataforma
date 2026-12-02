@@ -90,6 +90,14 @@ test('Regras: plano com novos, recusados pelo motivo e ativo incompleto como ras
  // Dois ATIVOS do mesmo currículo no arquivo: os dois ficam de fora.
  const dois=planejarRegras(planilha({CURRICULOS:[...CURRICULOS,cur('RS-B-V2',{habilitacao_codigo:'200',estrutura_curricular:CUR.b,excedente_eletivas_compensa_livres:'NAO'})],REQUISITOS_NUMERICOS:[...REQUISITOS,req('R20','RS-B-V2','ELETIVAS_AULA',5)]}),{retrato:retrato()});
  assert.deepEqual(dois.conjuntos.filter(x=>x.motivos.some(m=>m.motivo==='DOIS_ATIVOS_PARA_O_MESMO_CURRICULO')).map(x=>x.id),['RS-B-V1','RS-B-V2']);
+ // Estrutura como o texto do Júpiter (planilha do legado): liga ao único currículo da habilitação.
+ const txt=planejarRegras(planilha({CURRICULOS:[CC,cur('RS-B-V1',{habilitacao_codigo:'200',estrutura_curricular:'47999 - 200 (Fictício - Licenciatura) - 01/01/2022',excedente_eletivas_compensa_livres:'NAO'}),
+  cur('RS-A-V2',{habilitacao_codigo:'100',estrutura_curricular:'47999 - 100 (Fictício - Bacharelado) - 01/01/2022'}),cur('RS-X-V1',{habilitacao_codigo:'200',estrutura_curricular:'47999 - 100 (Outra) - 01/01/2022'})]}),{retrato:retrato()});
+ const pt=Object.fromEntries(txt.conjuntos.map(x=>[x.id,x]));
+ assert.equal(pt['RS-B-V1'].acao,'NOVO');assert.equal(pt['RS-B-V1'].dados.curriculo_codigo,CUR.b);assert.deepEqual(pt['RS-B-V1'].avisos.map(a=>a.aviso),['ESTRUTURA_EM_TEXTO_LIGADA_AO_CURRICULO']);
+ assert.deepEqual(pt['RS-A-V2'].motivos.map(m=>m.motivo),['ESTRUTURA_EM_TEXTO_COM_MAIS_DE_UM_CURRICULO'],'Bacharelado fictício tem dois currículos: não adivinha');
+ assert.deepEqual(pt['RS-X-V1'].motivos.map(m=>m.motivo),['ESTRUTURA_CURRICULAR_DE_OUTRA_HABILITACAO']);
+ assert.equal(txt.resumo.estruturas_em_texto,1);assert.equal(txt.resumo.ativos_rebaixados_a_rascunho,0);
  assert.throws(()=>planejarRegras(criarXlsx({CURRICULOS}),{retrato:retrato()}),/XLSX_SEM_ABA_REQUISITOS_NUMERICOS/);
  assert.throws(()=>planejarRegras(Buffer.from('a,b\n1,2'),{retrato:retrato()}),/REGRAS_EXIGE_XLSX/);
 });

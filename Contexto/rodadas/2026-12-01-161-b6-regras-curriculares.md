@@ -15,6 +15,10 @@
 
 Frontend 166/166 (novo `regras-curriculares.test.mjs`), banco 268/268 (novo `p4_rc.test.mjs`; o único ajuste nos existentes foi a lista de migrations da transição 0042), laboratório 40/40 sem navegador (novo `regras.test.mjs`) e jornada no Chromium (`regras.browser.test.mjs`: a equipe cria, salva e ativa; o aluno simula e nenhuma requisição é feita no cálculo; sem rolagem lateral em 320 px). `migracoes.mjs conferir` e `ddl.mjs conferir` sem pendências.
 
+## Ajuste depois do merge
+
+O plano com a planilha real ("Regras Curriculares — Colação de Grau — IPUSP", 3 conjuntos) recusou os três por `ESTRUTURA_CURRICULAR_NAO_E_CODIGO_DE_12_DIGITOS`: a coluna traz o texto do Júpiter (`47012 - 100 (Psicologia - Bacharelado) - 01/01/2022`). O operador passou a aceitar esse texto quando curso e habilitação conferem e a habilitação tem um único currículo no catálogo, mostrando a ligação no plano.
+
 ## Falta
 
 - Revisão e merge do PR (responsável).

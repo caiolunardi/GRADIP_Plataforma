@@ -28,7 +28,8 @@ export async function importarRegras({arquivo,saida,consulta,sql,wr,executar,ago
  const plano=planejarRegras(bytes,{retrato:await lerRetratoRegras(consulta)});
  const privado=join(saida,'regras-plano-'+lote.slice(0,12)+'-privado.json');
  writeFileSync(privado,JSON.stringify(plano,null,2),{mode:0o600});
- const tela={recusados:plano.conjuntos.filter(x=>x.acao==='RECUSADO').map(x=>({linha:x.linha,motivos:x.motivos.map(m=>m.motivo)}))};
+ const tela={recusados:plano.conjuntos.filter(x=>x.acao==='RECUSADO').map(x=>({linha:x.linha,motivos:x.motivos.map(m=>m.motivo)})),
+  ligacoes:plano.conjuntos.flatMap(x=>x.avisos.filter(a=>a.aviso==='ESTRUTURA_EM_TEXTO_LIGADA_AO_CURRICULO').map(a=>({conjunto:x.id,curriculo:a.curriculo})))};
  if(!executar)return {regras:'PLANO',...plano.resumo,...tela,escritas_remotas:0,emails_enviados:0,plano_privado:privado};
  const novos=plano.conjuntos.filter(x=>x.acao==='NOVO');
  if(!novos.length)return {regras:'NADA_A_IMPORTAR',...plano.resumo,...tela,escritas_remotas:0,emails_enviados:0};

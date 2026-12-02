@@ -112,7 +112,19 @@ export function planejarRegras(bytes,{retrato}){
   if(!hab)m('HABILITACAO_NAO_CADASTRADA',{curso,habilitacao:c.get('habilitacao_codigo')});
   item.habilitacao=hab?.nome_curto??txt(c.get('habilitacao_nome'));
   const est=c.get('estrutura_curricular').replace(/\.0+$/,'');let curriculo=null;
-  if(est){if(!/^\d{12}$/.test(est))m('ESTRUTURA_CURRICULAR_NAO_E_CODIGO_DE_12_DIGITOS',{estrutura:est});
+  // A planilha do legado pode trazer a estrutura como o texto do Júpiter,
+  // "47012 - 100 (Psicologia - Bacharelado) - 01/01/2022": vale quando curso
+  // e habilitação conferem com as colunas da linha e a habilitação tem um
+  // único currículo no catálogo; o plano mostra a ligação feita.
+  const texto=/^(\d{5})\s*-\s*(\d{1,4})\b/.exec(est);
+  if(est&&!/^\d{12}$/.test(est)&&texto){
+   const doHab=hab?retrato.curriculos.filter(x=>x.habilitacao_id===hab.id):[];
+   if(!hab||texto[1]!==curso||texto[2].padStart(4,'0')!==hab.codigo_jupiter)m('ESTRUTURA_CURRICULAR_DE_OUTRA_HABILITACAO',{estrutura:est});
+   else if(!doHab.length)m('CURRICULO_NAO_CADASTRADO',{estrutura:est});
+   else if(doHab.length>1)m('ESTRUTURA_EM_TEXTO_COM_MAIS_DE_UM_CURRICULO',{estrutura:est,curriculos:doHab.map(x=>x.codigo)});
+   else{curriculo=doHab[0].codigo;item.avisos.push({aviso:'ESTRUTURA_EM_TEXTO_LIGADA_AO_CURRICULO',estrutura:est,curriculo});}
+  }
+  else if(est){if(!/^\d{12}$/.test(est))m('ESTRUTURA_CURRICULAR_NAO_E_CODIGO_DE_12_DIGITOS',{estrutura:est});
    else if(!curriculos.has(est))m('CURRICULO_NAO_CADASTRADO',{estrutura:est});
    else if(hab&&curriculos.get(est).habilitacao_id!==hab.id)m('CURRICULO_DE_OUTRA_HABILITACAO',{estrutura:est});
    else curriculo=est;}
@@ -183,7 +195,7 @@ export function planejarRegras(bytes,{retrato}){
  const novos=conjuntos.filter(x=>x.acao==='NOVO');
  const resumo={conjuntos_na_planilha:conjuntos.length,novos:n('NOVO'),ja_na_base:n('JA_EXISTE'),recusados:n('RECUSADO'),
   novos_ativos:novos.filter(x=>x.estado==='ATIVO').length,novos_rascunhos:novos.filter(x=>x.estado==='RASCUNHO').length,novos_inativos:novos.filter(x=>x.estado==='INATIVO').length,
-  ativos_rebaixados_a_rascunho:novos.filter(x=>x.avisos.length).length,linhas_inativas_ignoradas:ignoradas,
+  ativos_rebaixados_a_rascunho:novos.filter(x=>x.avisos.some(a=>a.aviso==='ATIVO_INCOMPLETO_ENTRA_COMO_RASCUNHO')).length,estruturas_em_texto:conjuntos.filter(x=>x.avisos.some(a=>a.aviso==='ESTRUTURA_EM_TEXTO_LIGADA_AO_CURRICULO')).length,linhas_inativas_ignoradas:ignoradas,
   requisitos:novos.reduce((s,x)=>s+x.contagem.requisitos,0),grupos:novos.reduce((s,x)=>s+x.contagem.grupos,0),disciplinas:novos.reduce((s,x)=>s+x.contagem.disciplinas,0),
   disciplinas_fora_do_catalogo:novos.reduce((s,x)=>s+x.contagem.fora_do_catalogo,0)};
  return {resumo,conjuntos};
