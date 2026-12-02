@@ -82,4 +82,9 @@ node --test --test-concurrency=1 tests/navigation/browser.test.mjs tests/trt/bro
 
 ## Fim
 
-O SHA do commit que introduz esta pasta e a árvore correspondente entram no commit imediatamente seguinte desta branch. A partida continua `d40dfe4a17aefa8da3ea748d3662c379bb5ed397`, árvore `dbb7badc25ae415d3cb10f11d925bb0110d9bda7`.
+| | SHA | Árvore |
+|---|---|---|
+| Partida (`main`) | `d40dfe4a17aefa8da3ea748d3662c379bb5ed397` | `dbb7badc25ae415d3cb10f11d925bb0110d9bda7` |
+| Commit do parecer | `c15f2de84ba8c79b340730691684f15ce8dc5090` | `5b9997d0acc26683a8fc819e0eb38058bd481ab3` |
+
+O commit seguinte nesta branch só registra esta tabela. O tip da branch é esse registro. Working tree na partida estava limpa; no fim, fora deste commit, só resta `package-lock.json` local, não versionado.

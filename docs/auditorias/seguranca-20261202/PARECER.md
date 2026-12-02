@@ -38,7 +38,8 @@ Quem lê e quem altera, em uma frase por salto: o navegador só fala com a orige
 | Repositório | `caiolunardi/GRADIP_Plataforma` |
 | Partida | `main` em `d40dfe4a17aefa8da3ea748d3662c379bb5ed397` (01/12/2026 23:36 -0300), árvore `dbb7badc25ae415d3cb10f11d925bb0110d9bda7`, working tree limpa, 0 commits à frente desse SHA |
 | Migrations no SHA | 0001–0008 e 0041–0060 (28 arquivos) |
-| Fim | o SHA e a árvore desta branch estão em `testes/SAIDA.md`, depois do commit |
+| Commit do parecer | `c15f2de84ba8c79b340730691684f15ce8dc5090`, árvore `5b9997d0acc26683a8fc819e0eb38058bd481ab3` |
+| Registro | o commit seguinte nesta branch só grava essa linha; o tip é esse registro |
 
 O runtime informado da homologação P3 (`06949b7`) não foi lido nem comparado. Esta auditoria é do `main` acima, que já passou desse ponto.
 
