@@ -67,6 +67,22 @@ test('Adaptador de e-mail no Worker real: reserva o recibo, conclui e marca o en
  assert.equal((await chamar('reservar',{execucao_id:crypto.randomUUID()},cfg)).json.tarefas.length,0,'nada a repetir');
 });
 
+test('Operador: anexos em envios-privado.json (Web App e pasta dos alunos) vêm juntos e registram a pasta dos alunos uma vez',{timeout:120000},async t=>{
+ const {validarEnvios,varsEnvios,varsAnexosAluno,sqlPastaAlunos}=await import('./envios.mjs');const {idEstavel}=await import('./importacao.mjs');
+ const ok={adaptador_audiencia:'123-abc.apps.googleusercontent.com',conta_execucao:'envios.fixture@usp.br',responder_para:'graduacao.fixture@usp.br'};
+ const url='https://script.google.com/macros/s/AKfycbFicticioFicticioFicticio123/exec';
+ assert.equal(validarEnvios(ok).anexos,undefined);assert.deepEqual(varsAnexosAluno(validarEnvios(ok)),{});assert.equal(varsEnvios(validarEnvios(ok)).ENVIO_DIRETO,undefined);assert.deepEqual(sqlPastaAlunos(validarEnvios(ok),{id:'x'}),[]);
+ assert.throws(()=>validarEnvios({...ok,envio_direto_url:url}),/ANEXOS_INCOMPLETOS/);
+ assert.throws(()=>validarEnvios({...ok,envio_direto_url:'https://exemplo.invalid/exec',pasta_alunos_drive_id:'pasta-alunos-ficticia'}),/WEBAPP_INVALIDO/);
+ assert.throws(()=>validarEnvios({...ok,envio_direto_url:url,pasta_alunos_drive_id:"x' OR 1"}),/PASTA_ALUNOS_INVALIDA/);
+ const e=validarEnvios({...ok,envio_direto_url:url,pasta_alunos_drive_id:'pasta-alunos-ficticia'});
+ assert.equal(varsEnvios(e).ENVIO_DIRETO,'1');assert.deepEqual(varsAnexosAluno(e),{ENVIO_DIRETO_URL:url});
+ const {db}=await cenario(t,undefined);
+ for(let i=0;i<2;i++)for(const l of sqlPastaAlunos(e,{id:idEstavel('pasta-alunos:raiz')}))await db.prepare(l).run();
+ for(const l of sqlPastaAlunos({anexos:{pasta_alunos_drive_id:'outra-pasta-ficticia'}},{id:idEstavel('pasta-alunos:outra')}))await db.prepare(l).run();
+ assert.deepEqual((await db.prepare("SELECT drive_pasta_id,estado FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS'").all()).results,[{drive_pasta_id:'pasta-alunos-ficticia',estado:'NO_DRIVE'}]);
+});
+
 test('Operador: envios-privado.json é validado e a conta de envio entra com auditoria, sem repetir',{timeout:120000},async t=>{
  const {validarEnvios,varsEnvios,sqlContaExecucao}=await import('./envios.mjs');const {idEstavel}=await import('./importacao.mjs');
  const ok={adaptador_audiencia:'123-abc.apps.googleusercontent.com',conta_execucao:'Envios.Fixture@usp.br',responder_para:'graduacao.fixture@usp.br'};

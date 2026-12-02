@@ -17,6 +17,7 @@ import "./design/v3-pages.css";
 import "./design/a11y-p4.css";
 import './design/trancamento-total.css';
 import './design/regras-curriculares.css';
+import './design/anexos.css';
 import './design/pessoas.css';
 import './design/acompanhamento.css';
 import './design/account.css';
@@ -34,6 +35,7 @@ import { criarControleHab } from './modules/abertura-habilitacoes.js';
 import { criarControleExc } from './modules/exclusao-disciplinas.js';
 import { criarControleTrp } from './modules/trancamento-parcial.js';
 import {criarControleMeusPedidos} from './modules/meus-pedidos.js';
+import {criarControleDocumentos} from './modules/anexos.js';
 import {criarControleFormularios} from './modules/formularios.js';
 import {criarControleCatalogo} from './modules/catalogo-formularios.js';
 import {criarControleDisciplinas} from './modules/disciplinas.js';
@@ -89,8 +91,10 @@ try{if(trtAtivo())trpController=criarControleTrp({onDirty:dirty=>dirty?demoDirty
 function mountExc(){const host=document.querySelector('[data-exc-host]');if(host&&!excController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');excController?.montar(host,state.view==='gerenciador-exclusao'?'equipe':'aluno',filtro);}
 function mountTrp(){const host=document.querySelector('[data-trp-host]');if(host&&!trpController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');trpController?.montar(host,state.view==='gerenciador-trancamento-parcial'?'equipe':'aluno',filtro);}
 let meusPedidosController=null;
+let documentosController=null;
 try{if(trtAtivo())meusPedidosController=criarControleMeusPedidos();}catch{console.warn('GRADIP: acompanhamento indisponível.');}
-function mountMeusPedidos(){meusPedidosController?.montar(document.querySelector('[data-meus-pedidos-host]'));}
+try{if(trtAtivo())documentosController=criarControleDocumentos();}catch{console.warn('GRADIP: documentos indisponíveis.');}
+function mountMeusPedidos(){meusPedidosController?.montar(document.querySelector('[data-meus-pedidos-host]'));documentosController?.montar(document.querySelector('[data-documentos-host]'));}
 let formulariosController=null,catalogoController=null;
 try{if(trtAtivo()){formulariosController=criarControleFormularios({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});catalogoController=criarControleCatalogo();}}catch{console.warn('GRADIP: configuração de formulários indisponível.');}
 let disciplinasController=null;

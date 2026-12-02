@@ -48,6 +48,7 @@ flowchart BT
   dip -->|8| pes
   dip -->|1| rc
   doc -->|4| pes
+  doc -->|1| sol
   ec -->|6| ins
   ec -->|6| pes
   exc -->|1| ec

@@ -16,6 +16,7 @@ import { habHost } from '../modules/abertura-habilitacoes.js';
 import { excHost } from '../modules/exclusao-disciplinas.js';
 import { trpHost } from '../modules/trancamento-parcial.js';
 import {meusPedidosHost} from '../modules/meus-pedidos.js';
+import {documentosHost} from '../modules/anexos.js';
 import {formulariosHost} from '../modules/formularios.js';
 import {disciplinasHost} from '../modules/disciplinas.js';
 import {regrasHost} from '../modules/regras-curriculares.js';
@@ -227,7 +228,7 @@ export function renderPage(state){
  switch(m.type){
   case "home":return renderHome();
   case "requests":return renderRequests(state);
-  case 'own-requests':return trtAtivo()?meusPedidosHost():'<section class="panel"><h2>Acompanhe suas solicitações</h2><p>O acompanhamento dos próprios pedidos fica disponível ao entrar na versão conectada do portal.</p></section>';
+  case 'own-requests':return trtAtivo()?meusPedidosHost()+documentosHost():'<section class="panel"><h2>Acompanhe suas solicitações</h2><p>O acompanhamento dos próprios pedidos fica disponível ao entrar na versão conectada do portal.</p></section>';
   case 'regras':return trtAtivo()?regrasHost():'<section class="panel"><h2>Regras curriculares</h2><p>As regras ficam disponíveis na versão conectada do portal dos servidores.</p></section>';
   case 'contagem':return trtAtivo()?alunoBack(m.id)+contagemHost():renderServicePreview(m);
   case 'disciplinas':return trtAtivo()?disciplinasHost():'<section class="panel"><h2>Catálogo de disciplinas</h2><p>O catálogo fica disponível na versão conectada do portal dos servidores.</p></section>';

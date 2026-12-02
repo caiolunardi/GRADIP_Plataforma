@@ -102,6 +102,35 @@ export const resumoDoBilhete = async (b) => sha256Hex(new TextEncoder().encode(b
 const ADAPTADOR_ENVIA = ['cliente_envia_arquivo', 'TIPO_NAO_PERMITIDO_AO_CLIENTE', () => "EXISTS (SELECT 1 FROM int_cliente_tipos WHERE cliente_codigo = $cliente AND tipo_codigo = 'DRIVE.ARQUIVO.ENVIAR')"];
 export async function bilhetePeloResumo(db, h) { return (await todas(db, 'SELECT id, documento_id FROM doc_bilhetes WHERE token_hash = $h', { h })).linhas[0] ?? null; }
 
+// DOC-R10: com a pasta dos alunos configurada (RAIZ_ALUNOS), o envio só é
+// aceito se o arquivo tiver para onde ir: a pasta do aluno já registrada e
+// no Drive, ou nenhuma registrada (o adaptador acha pelo Nº USP ou cria).
+// Mais de uma pasta candidata no cadastro importado espera a equipe
+// escolher na ficha. Sem a pasta dos alunos, vale o ensaio do P3 (a pasta
+// de teste do adaptador).
+const RAIZ_ALUNOS = "EXISTS (SELECT 1 FROM doc_pastas WHERE finalidade = 'RAIZ_ALUNOS')";
+const PASTA_DO_ATOR = `SELECT 1 FROM doc_pastas WHERE finalidade = 'PESSOA' AND pessoa_id = ${ATOR}`;
+// Destino que o adaptador recebe no uso do bilhete (DOC-R10), só com a
+// pasta dos alunos configurada: a pasta do aluno, se já registrada; senão a
+// pasta dos alunos, o Nº USP (para achar uma pasta do legado) e o nome da
+// pasta nova. O aluno nunca vê nada disso.
+const NOME_DA_PASTA = (p) => `substr(trim(${p}.nome), 1, 180) || coalesce(' ' || ${p}.numero_usp, '')`;
+const DESTINO = `(SELECT CASE WHEN NOT ${RAIZ_ALUNOS} OR d.pessoa_id IS NULL THEN NULL
+          WHEN EXISTS (SELECT 1 FROM doc_pastas WHERE finalidade = 'PESSOA' AND pessoa_id = d.pessoa_id)
+            THEN json_object('pasta_drive_id', (SELECT drive_pasta_id FROM doc_pastas WHERE finalidade = 'PESSOA' AND pessoa_id = d.pessoa_id AND estado = 'NO_DRIVE'))
+          ELSE json_object('pasta_superior_drive_id', (SELECT drive_pasta_id FROM doc_pastas WHERE finalidade = 'RAIZ_ALUNOS' AND estado = 'NO_DRIVE'),
+            'numero_usp', p.numero_usp, 'pasta_nome', ${NOME_DA_PASTA('p')}, 'pessoa_id', p.id) END
+        FROM pes_pessoas AS p WHERE p.id = d.pessoa_id)`;
+const DRIVE_ID = /^[A-Za-z0-9_-]{10,200}$/;
+function precondicoesDaPasta() {
+  return [
+    ['pasta_dos_alunos_pronta', 'PASTA_DOS_ALUNOS_INDISPONIVEL', `(NOT ${RAIZ_ALUNOS} OR EXISTS (SELECT 1 FROM doc_pastas WHERE finalidade = 'RAIZ_ALUNOS' AND estado = 'NO_DRIVE'))`],
+    ['pasta_do_aluno_disponivel', 'PASTA_DO_ALUNO_INDISPONIVEL', `(NOT ${RAIZ_ALUNOS} OR NOT EXISTS (${PASTA_DO_ATOR} AND estado <> 'NO_DRIVE'))`],
+    ['pasta_do_aluno_definida', 'PASTA_DO_ALUNO_A_ESCOLHER', `(NOT ${RAIZ_ALUNOS} OR EXISTS (${PASTA_DO_ATOR}) OR (SELECT count(*) FROM doc_pastas_importadas WHERE pessoa_id = ${ATOR}) <= 1)`],
+    ['aluno_com_numero_usp', 'NUMERO_USP_AUSENTE', `(NOT ${RAIZ_ALUNOS} OR EXISTS (${PASTA_DO_ATOR}) OR EXISTS (SELECT 1 FROM pes_pessoas WHERE id = ${ATOR} AND numero_usp IS NOT NULL))`],
+  ];
+}
+
 operacoes.push(
   {
     codigo: 'DOC.BILHETE.EMITIR', natureza: 'ALTERACAO', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', uuids: ['id', 'bilhete_id'], entidadeId: (d) => d.id,
@@ -122,6 +151,7 @@ operacoes.push(
           ['documento_novo', 'DOCUMENTO_EXISTENTE', 'NOT EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade)'],
           ['tipo_aceita_formato', 'FORMATO_NAO_ACEITO_PELO_TIPO', 'EXISTS (SELECT 1 FROM doc_tipos AS t JOIN doc_tipo_formatos AS tf ON tf.tipo_codigo = t.codigo JOIN doc_formatos AS f ON f.codigo = tf.formato_codigo AND f.ativo = 1 AND f.nativo_google = 0 WHERE t.codigo = $tipo AND t.ativo = 1 AND tf.formato_codigo = $formato)'],
           ['tamanho_do_tipo', 'ARQUIVO_GRANDE_DEMAIS', 'EXISTS (SELECT 1 FROM doc_tipos WHERE codigo = $tipo AND (tamanho_maximo_bytes IS NULL OR $tamanho <= tamanho_maximo_bytes))'],
+          ...precondicoesDaPasta(),
         ],
         escritas: [
           `INSERT INTO doc_documentos (id, tipo_codigo, pessoa_id, origem, nome_arquivo, formato, tamanho_bytes, sha256, estado, armazenamento_temporario_ref, recebido_em)
@@ -163,11 +193,16 @@ operacoes.push(
       WHERE token_hash = $token_hash AND concluido_em IS NULL AND ${MARCA}`],
         leituras: [`SELECT json_object('documento_id', d.id, 'tipo_codigo', d.tipo_codigo, 'nome_arquivo', d.nome_arquivo, 'formato', d.formato, 'tamanho_bytes', d.tamanho_bytes, 'sha256', d.sha256,
           'transferencia_id', CASE WHEN b.concluido_em IS NULL THEN b.transferencia_id END, 'transferencia_ate', CASE WHEN b.concluido_em IS NULL THEN b.transferencia_ate END,
-          'concluido', b.concluido_em IS NOT NULL, 'estado', d.estado) AS documento
+          'concluido', b.concluido_em IS NOT NULL, 'estado', d.estado) AS documento,
+          ${DESTINO} AS destino
       FROM doc_bilhetes AS b JOIN doc_documentos AS d ON d.id = b.documento_id WHERE b.token_hash = $token_hash AND ${MARCA}`],
       };
     },
-    resultado: async (db, id, leituras) => (leituras?.[0]?.documento ? JSON.parse(leituras[0].documento) : null),
+    resultado: async (db, id, leituras) => {
+      if (!leituras?.[0]?.documento) return null;
+      const doc = JSON.parse(leituras[0].documento);
+      return leituras[0].destino ? { ...doc, destino: JSON.parse(leituras[0].destino) } : doc;
+    },
   },
   {
     // Conclusão pela transferência ativa. Uma resposta atrasada de
@@ -179,14 +214,25 @@ operacoes.push(
     validar(d) {
       if (typeof d.sha256 !== 'string' || !HASH.test(d.sha256)) return { motivo: 'CAMPO_INVALIDO', campo: 'sha256' };
       if (d.drive_arquivo_id !== null && !(typeof d.drive_arquivo_id === 'string' && d.drive_arquivo_id.length >= 10 && d.drive_arquivo_id.length <= 200)) return { motivo: 'CAMPO_INVALIDO', campo: 'drive_arquivo_id' };
+      // DOC-R10: a pasta do aluno onde o arquivo ficou (achada ou criada).
+      if (d.drive_pasta_id != null && !(typeof d.drive_pasta_id === 'string' && DRIVE_ID.test(d.drive_pasta_id))) return { motivo: 'CAMPO_INVALIDO', campo: 'drive_pasta_id' };
+      if (d.pasta_nova != null && (!ehUuid(d.pasta_nova) || d.drive_pasta_id == null)) return { motivo: 'CAMPO_INVALIDO', campo: 'pasta_nova' };
       return null;
     },
     montar: ({ dados }) => {
       const confere = '(sha256 = $sha AND $drive IS NOT NULL)';
       const aberta = "EXISTS (SELECT 1 FROM doc_bilhetes WHERE documento_id = $entidade AND transferencia_id = $transf AND concluido_em IS NULL)";
+      const pastaDoTitular = "(SELECT id FROM doc_pastas WHERE finalidade = 'PESSOA' AND pessoa_id = (SELECT pessoa_id FROM doc_documentos WHERE id = $entidade))";
+      // Pasta nova do aluno: só na conclusão que vale (arquivo conferido),
+      // sem pasta já registrada e com a pasta dos alunos configurada.
+      const criaPasta = `$pdrive IS NOT NULL AND $pnova IS NOT NULL AND ${RAIZ_ALUNOS} AND ${aberta} AND ${pastaDoTitular} IS NULL
+        AND EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND pessoa_id IS NOT NULL AND ${confere})`;
       return {
-        params: { sha: dados.sha256, drive: dados.drive_arquivo_id, transf: dados.transferencia_id },
+        params: { sha: dados.sha256, drive: dados.drive_arquivo_id, transf: dados.transferencia_id, pdrive: dados.drive_pasta_id ?? null, pnova: dados.pasta_nova ?? null },
         precondicao: [
+          ['pasta_do_titular', 'PASTA_DIVERGENTE', `(NOT ${aberta} OR $pdrive IS NULL OR ${pastaDoTitular} IS NULL OR EXISTS (SELECT 1 FROM doc_pastas WHERE id = ${pastaDoTitular} AND drive_pasta_id = $pdrive))`],
+          ['pasta_de_outra_pessoa', 'PASTA_DE_OUTRA_PESSOA', `(NOT ${aberta} OR $pdrive IS NULL OR NOT EXISTS (SELECT 1 FROM doc_pastas WHERE drive_pasta_id = $pdrive AND id IS NOT ${pastaDoTitular}))`],
+          ['pasta_nova_informada', 'PASTA_NOVA_AUSENTE', `(NOT ${aberta} OR $pdrive IS NULL OR $pnova IS NOT NULL OR ${pastaDoTitular} IS NOT NULL OR NOT ${RAIZ_ALUNOS})`],
           ['transferencia_do_documento', 'TRANSFERENCIA_DIVERGENTE', 'EXISTS (SELECT 1 FROM doc_bilhetes WHERE documento_id = $entidade AND transferencia_id = $transf)'],
           ['transferencia_vigente', 'TRANSFERENCIA_VENCIDA', `EXISTS (SELECT 1 FROM doc_bilhetes WHERE documento_id = $entidade AND transferencia_id = $transf AND (concluido_em IS NOT NULL OR ${INSTANTE} < transferencia_ate))`],
           ['documento_aguardando', 'DOCUMENTO_NAO_AGUARDA', `(NOT ${aberta} OR EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA'))`],
@@ -194,8 +240,14 @@ operacoes.push(
         ],
         detalheSucesso: `json_object('sha256_confere', (SELECT sha256 = $sha FROM doc_documentos WHERE id = $entidade), 'repeticao', NOT ${aberta})`,
         escritas: [
+          alteracao({ tabela: 'doc_pastas', registro: '$pnova', campo: 'drive_pasta_id', operacao: 'INCLUSAO', novo: '$pdrive', condicao: criaPasta }),
+          `INSERT INTO doc_pastas (id, finalidade, pessoa_id, pasta_superior_id, nome, drive_pasta_id, estado, criada_em)
+      SELECT $pnova, 'PESSOA', p.id, (SELECT id FROM doc_pastas WHERE finalidade = 'RAIZ_ALUNOS'), ${NOME_DA_PASTA('p')}, $pdrive, 'NO_DRIVE', ${INSTANTE}
+      FROM pes_pessoas AS p WHERE p.id = (SELECT pessoa_id FROM doc_documentos WHERE id = $entidade) AND ${criaPasta} AND ${MARCA}`,
+          alteracao({ tabela: 'doc_documentos', registro: '$entidade', campo: 'pasta_id', anterior: 'pasta_id', novo: pastaDoTitular, de: 'doc_documentos', condicao: `id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${aberta} AND ${confere} AND $pdrive IS NOT NULL AND pasta_id IS NOT ${pastaDoTitular}` }),
           alteracao({ tabela: 'doc_documentos', registro: '$entidade', campo: 'estado', anterior: 'estado', novo: `CASE WHEN ${confere} THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END`, de: 'doc_documentos', condicao: `id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${aberta}` }),
           `UPDATE doc_documentos SET estado = CASE WHEN ${confere} THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END,
+        pasta_id = CASE WHEN ${confere} AND $pdrive IS NOT NULL THEN coalesce(${pastaDoTitular}, pasta_id) ELSE pasta_id END,
         drive_arquivo_id = CASE WHEN ${confere} THEN $drive END, transferido_em = CASE WHEN ${confere} THEN ${INSTANTE} END,
         armazenamento_temporario_ref = CASE WHEN ${confere} THEN NULL ELSE armazenamento_temporario_ref END, versao = versao + 1
       WHERE id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${aberta} AND ${MARCA}`,
@@ -226,6 +278,28 @@ operacoes.push(
     },
   },
 );
+
+// DOC-R08: o titular vê os próprios documentos (nome, tipo, situação), nunca
+// o ID do Drive; e a situação da pasta dele para receber anexos (DOC-R10).
+const SITUACAO_DA_PASTA = `CASE WHEN NOT ${RAIZ_ALUNOS} THEN 'NAO_CONFIGURADA'
+    WHEN NOT EXISTS (SELECT 1 FROM doc_pastas WHERE finalidade = 'RAIZ_ALUNOS' AND estado = 'NO_DRIVE') THEN 'INDISPONIVEL'
+    WHEN EXISTS (${PASTA_DO_ATOR} AND estado = 'NO_DRIVE') THEN 'PRONTA'
+    WHEN EXISTS (${PASTA_DO_ATOR}) THEN 'INDISPONIVEL'
+    WHEN (SELECT count(*) FROM doc_pastas_importadas WHERE pessoa_id = ${ATOR}) > 1 THEN 'A_ESCOLHER'
+    WHEN NOT EXISTS (SELECT 1 FROM pes_pessoas WHERE id = ${ATOR} AND numero_usp IS NOT NULL) THEN 'SEM_NUMERO_USP'
+    ELSE 'SERA_CRIADA' END`;
+export const CONSULTA_DOCUMENTOS = `SELECT json_object('pasta', ${SITUACAO_DA_PASTA}, 'documentos', json((SELECT json_group_array(json(x)) FROM (
+    SELECT json_object('id', d.id, 'tipo', t.nome, 'nome_arquivo', d.nome_arquivo, 'formato', d.formato, 'tamanho_bytes', d.tamanho_bytes, 'estado', d.estado,
+      'recebido_em', d.recebido_em, 'conferido', d.conferido_em IS NOT NULL, 'protocolo', s.protocolo) AS x
+    FROM doc_documentos AS d JOIN doc_tipos AS t ON t.codigo = d.tipo_codigo
+    LEFT JOIN doc_solicitacao_documentos AS l ON l.documento_id = d.id LEFT JOIN sol_solicitacoes AS s ON s.id = l.solicitacao_id
+    WHERE d.pessoa_id = ${ATOR} ORDER BY d.recebido_em DESC, d.id LIMIT 50)))) AS dados WHERE ${MARCA}`;
+operacoes.push({
+  codigo: 'DOC.DOCUMENTOS.CONSULTAR', natureza: 'LEITURA', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', entidadeId: () => null,
+  validar: (d) => (Object.keys(d).length ? { motivo: 'CAMPO_INVALIDO', campo: Object.keys(d)[0] } : null),
+  montar: () => ({ escritas: [], leituras: [CONSULTA_DOCUMENTOS] }),
+  resultado: (_db, _id, leituras) => (leituras?.[0] ? JSON.parse(leituras[0].dados) : null),
+});
 
 // Reações à conclusão das tarefas que doc pediu (fato int.TAREFA_CONCLUIDA,
 // R5): o efeito no Google só aparece aqui depois de o adaptador confirmar.

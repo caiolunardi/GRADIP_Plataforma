@@ -7,7 +7,8 @@
 //   AMBIENTE             homologacao ou producao (a produção só de e-mail
 //                        usa o manifesto de adaptador/producao-email)
 //   PLANILHA_ANCORAS_ID  planilha restrita das âncoras (DP-09)
-//   PASTA_RECEBIDOS_ID   pasta de teste do envio direto (DP-08 c)
+//   PASTA_RECEBIDOS_ID   pasta de teste do envio direto (DP-08 c), só
+//                        sem a pasta dos alunos configurada no Worker
 //   DESTINOS_PERMITIDOS  e-mails de teste que podem receber (lista fechada)
 //   NOME_REMETENTE       nome de exibição dos e-mails (opcional)
 //   ENVIO_DIRETO         ABERTO liga o envio direto pelo Web App (doPost);
@@ -68,6 +69,13 @@ function fachada_() {
         var q = "'" + pasta + "' in parents and trashed = false and appProperties has { key='" + chave + "' and value='" + valor + "' }" + (tipo === 'PASTA' ? " and mimeType = 'application/vnd.google-apps.folder'" : '');
         var r = Drive.Files.list({ q: q, fields: 'files(id)', pageSize: 2, supportsAllDrives: true, includeItemsFromAllDrives: true });
         return r.files && r.files.length ? r.files[0].id : null;
+      },
+      // Pastas cujo nome contém o trecho (o Nº USP), para achar a pasta do
+      // aluno criada no legado. Até 10, com o nome, para a conferência exata.
+      pastasComTrecho: function (pai, trecho) {
+        var q = "'" + pai + "' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder' and name contains '" + String(trecho).replace(/[^0-9]/g, '') + "'";
+        var r = Drive.Files.list({ q: q, fields: 'files(id,name)', pageSize: 10, supportsAllDrives: true, includeItemsFromAllDrives: true });
+        return (r.files || []).map(function (f) { return { id: f.id, nome: f.name }; });
       },
       criarPasta: function (pai, nome, props_) {
         return Drive.Files.create({ name: nome, mimeType: 'application/vnd.google-apps.folder', parents: [pai], appProperties: props_ }, null, { supportsAllDrives: true, fields: 'id' }).id;
