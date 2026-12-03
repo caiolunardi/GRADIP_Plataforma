@@ -1,0 +1,285 @@
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ 0059: pasta dos alunos (uma só), tipo DOCUMENTO_ALUNO e consulta dos próprios documentos (885.000818ms)
+✔ DOC-R10: sem pasta, o adaptador cria "Nome completo Nº USP" na pasta dos alunos, registra a pasta e o segundo envio usa a mesma (1295.735569ms)
+✔ DOC-R10: a pasta do legado com o Nº USP no nome é reaproveitada; número parecido não conta; duas candidatas recusam sem gravar (770.282926ms)
+✔ DOC-R10: duas pastas do legado com o mesmo Nº USP: PASTA_DO_ALUNO_AMBIGUA, nada criado nem registrado (787.127399ms)
+✖ SEG-007: pasta exata na página seguinte é reutilizada sem duplicar (768.396205ms)
+✖ SEG-007: pasta exata na página seguinte revela ambiguidade (722.196542ms)
+✖ SEG-007: busca incompleta não cria pasta nem arquivo (833.649195ms)
+✖ SEG-007: busca token_repetido não cria pasta nem arquivo (676.587644ms)
+✖ SEG-007: busca limite não cria pasta nem arquivo (699.015114ms)
+✖ SEG-007: página vazia com token continua até a pasta exata (733.309846ms)
+✔ DOC-R10: pasta registrada recebe o arquivo; cadastro com duas pastas espera a equipe; pasta indisponível recusa (930.142461ms)
+✔ DOC-R10: conclusão com pasta de outra pessoa ou divergente da registrada é recusada (723.961858ms)
+✔ Sem a pasta dos alunos configurada, vale o ensaio do P3 (pasta de teste do adaptador) (759.980377ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✖ S-01: recibo, aviso e indeferimento não copiam contato livre (1445.410406ms)
+✖ S-01: recibo, aviso e indeferimento não copiam contato outra_pessoa (919.188645ms)
+✖ S-01: recibo, aviso e indeferimento não copiam contato historico (869.196345ms)
+✔ S-01: contato alternativo atual da mesma pessoa recebe as três cópias, sem restrição de domínio (910.542247ms)
+✔ S-01: e-mail do login não recebe cópia duplicada (783.617687ms)
+✖ S-01: alteração de contato entre preparação e batch impede a cópia (675.327905ms)
+✖ S-01: reserva filtra CC revogado depois do recebimento e o adaptador de produção só recebe destinatários autorizados (777.212971ms)
+✖ S-01: reserva filtra CC antigo da fila e o adaptador de produção só recebe destinatários autorizados (766.401908ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 9
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12068.871463
+
+✖ failing tests:
+
+test at tests/banco/p4_doc_anexos.test.mjs:98:35
+✖ SEG-007: pasta exata na página seguinte é reutilizada sem duplicar (768.396205ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(paginas.length>=2)
+
+      at file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:104:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:98:35
+✖ SEG-007: pasta exata na página seguinte revela ambiguidade (722.196542ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(paginas.length>=2)
+
+      at file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:104:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:114:60
+✖ SEG-007: busca incompleta não cria pasta nem arquivo (833.649195ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + null
+  - 'BUSCA_DA_PASTA_INCOMPLETA'
+
+      at file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:122:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'BUSCA_DA_PASTA_INCOMPLETA',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:114:60
+✖ SEG-007: busca token_repetido não cria pasta nem arquivo (676.587644ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + null
+  - 'BUSCA_DA_PASTA_INCOMPLETA'
+
+      at file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:122:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'BUSCA_DA_PASTA_INCOMPLETA',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:114:60
+✖ SEG-007: busca limite não cria pasta nem arquivo (699.015114ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + null
+  - 'BUSCA_DA_PASTA_INCOMPLETA'
+
+      at file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:122:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'BUSCA_DA_PASTA_INCOMPLETA',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:127:1
+✖ SEG-007: página vazia com token continua até a pasta exata (733.309846ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 2
+
+      at file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:134:86
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:29:56
+✖ S-01: recibo, aviso e indeferimento não copiam contato livre (1445.410406ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  6 !== 3
+
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:35:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:29:56
+✖ S-01: recibo, aviso e indeferimento não copiam contato outra_pessoa (919.188645ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  6 !== 3
+
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:35:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:29:56
+✖ S-01: recibo, aviso e indeferimento não copiam contato historico (869.196345ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  6 !== 3
+
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:35:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:50:1
+✖ S-01: alteração de contato entre preparação e batch impede a cópia (675.327905ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:56:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:59:34
+✖ S-01: reserva filtra CC revogado depois do recebimento e o adaptador de produção só recebe destinatários autorizados (777.212971ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+  +     endereco: 'contato@provedor.invalid',
+  +     papel: 'CC'
+  +   },
+  +   {
+        endereco: 'um@exemplo.invalid',
+        papel: 'PARA'
+      }
+    ]
+
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:68:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { endereco: 'contato@provedor.invalid', papel: 'CC' }, { endereco: 'um@exemplo.invalid', papel: 'PARA' } ],
+    expected: [ { endereco: 'um@exemplo.invalid', papel: 'PARA' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:59:34
+✖ S-01: reserva filtra CC antigo da fila e o adaptador de produção só recebe destinatários autorizados (766.401908ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+  +     endereco: 'contato@provedor.invalid',
+  +     papel: 'CC'
+  +   },
+  +   {
+        endereco: 'um@exemplo.invalid',
+        papel: 'PARA'
+      }
+    ]
+
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:68:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { endereco: 'contato@provedor.invalid', papel: 'CC' }, { endereco: 'um@exemplo.invalid', papel: 'PARA' } ],
+    expected: [ { endereco: 'um@exemplo.invalid', papel: 'PARA' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

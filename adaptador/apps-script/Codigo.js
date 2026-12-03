@@ -71,11 +71,27 @@ function fachada_() {
         return r.files && r.files.length ? r.files[0].id : null;
       },
       // Pastas cujo nome contém o trecho (o Nº USP), para achar a pasta do
-      // aluno criada no legado. Até 10, com o nome, para a conferência exata.
+      // aluno criada no legado. Só decide ausência/unicidade com a busca
+      // completa; página vazia ainda pode ter nextPageToken (Drive v3).
       pastasComTrecho: function (pai, trecho) {
         var q = "'" + pai + "' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder' and name contains '" + String(trecho).replace(/[^0-9]/g, '') + "'";
-        var r = Drive.Files.list({ q: q, fields: 'files(id,name)', pageSize: 10, supportsAllDrives: true, includeItemsFromAllDrives: true });
-        return (r.files || []).map(function (f) { return { id: f.id, nome: f.name }; });
+        var pastas = [], ids = Object.create(null), tokens = [], token = null;
+        for (var pagina = 0; pagina < 100; pagina++) {
+          var opcoes = { q: q, fields: 'nextPageToken,incompleteSearch,files(id,name)', pageSize: 100, supportsAllDrives: true, includeItemsFromAllDrives: true };
+          if (token) opcoes.pageToken = token;
+          var r = Drive.Files.list(opcoes);
+          if (r.incompleteSearch) throw new Error('BUSCA_DA_PASTA_INCOMPLETA');
+          (r.files || []).forEach(function (f) {
+            if (!ids[f.id]) { ids[f.id] = true; pastas.push({ id: f.id, nome: f.name }); }
+          });
+          token = r.nextPageToken;
+          if (!token) return pastas;
+          if (tokens.indexOf(token) >= 0) throw new Error('BUSCA_DA_PASTA_INCOMPLETA');
+          tokens.push(token);
+        }
+        // Limite operacional não significa que não existe pasta. Nenhuma
+        // escrita deve ocorrer quando a busca não pôde ser concluída.
+        throw new Error('BUSCA_DA_PASTA_INCOMPLETA');
       },
       criarPasta: function (pai, nome, props_) {
         return Drive.Files.create({ name: nome, mimeType: 'application/vnd.google-apps.folder', parents: [pai], appProperties: props_ }, null, { supportsAllDrives: true, fields: 'id' }).id;

@@ -9,6 +9,7 @@ let serial=600000;
 const novo=()=>uuid(++serial);
 const dados=(extra={})=>({id:novo(),chave_envio:novo(),nome_informado:'Pessoa Ficticia Um',numero_usp_informado:'1000001',ingresso_ano:2026,email_contato:'contato@exemplo.invalid',justificativa:'TEXTO_RESTRITO_FICTICIO_NAO_COPIAR',confirmou:true,ciente_pendente:false,declaracao_versao:DECLARACAO,divergencia:false,...extra});
 async function criar(t){const c=await cenarioP3({env});t.after(()=>c.fechar());await c.db.prepare("INSERT INTO ins_servicos (codigo,nome,regime,modulo_codigo,ativo,criado_em) VALUES ('TRT_SERVICO','Trancamento total','CONTINUO','trt',1,'2027-01-01T00:00:00.000Z')").run();
+ await c.db.prepare("INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) VALUES('contato@exemplo.invalid',?1,'OUTRO',0,'EQUIPE','2027-01-01T00:00:00.000Z')").bind(P.ALUNO).run();
  const login=await entrar(c,{sub:'sub-ficticio-1',email:'um@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(login.status,200);c.cookie=login.enviar;
  c.chamar=(codigo,d={},exec=novo(),cookie=c.cookie,origem=ORIGEM_ALUNO)=>pedir(c.api,'POST','/api/operacoes/'+codigo,{corpo:{execucao_id:exec,dados:d},cookie,origem});return c;}
 const quantidade=async c=>(await um(c.db,"SELECT count(*) AS n FROM sol_solicitacoes WHERE tipo_codigo='TRT'")).n;

@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Correções S-01 e SEG-007 — rodada 164 (02/12/2026)
+
+Preparadas em branch própria, sem merge ou publicação: CC do TRT somente para contato atual da mesma pessoa, conferido no batch e novamente na remessa ao adaptador (inclui fila anterior); busca de pasta legada paginada, com recusa se incompleta, ambígua ou acima do limite operacional. Login alternativo e Gmail preservados; sem migration. O ponto de entrada produzido pelo operador continua filtrando o bilhete avulso (S-14); isso não comprova a configuração publicada. Revisão independente proposta ao Grok antes da integração. [Rodada 164](rodadas/2026-12-02-164-correcoes-envios-pastas.md) e [pacote de revisão](../docs/correcoes/seguranca-envios-pastas-20261202/RELATORIO.md).
+
 ## Anexos dos formulários — rodada 163 (02/12/2026)
 
 O anexo só entra pelo campo do formulário (DOC-R11): o envio do pedido grava cada anexo com o nome "Rótulo do campo - Nome completo - protocolo.ext" e a ligação ao pedido; a página pede o bilhete de cada anexo (`DOC.ANEXO.LIBERAR`, migration 0060) e manda o arquivo ao adaptador. "Meus documentos" ficou só leitura; o envio avulso saiu do portal real. A equipe vê os anexos na ficha com "Visualizar" (prévia do Drive no app) e "Abrir no Drive". Os componentes ficam prontos e entram no primeiro formulário com anexo (B7). Detalhes em [rodadas/2026-12-02-163-anexos-dos-formularios.md](rodadas/2026-12-02-163-anexos-dos-formularios.md).

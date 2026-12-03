@@ -7,6 +7,7 @@ import {criarServico} from '../../worker/banco/servico.mjs';
 let n=790000;const novo=()=>uuid(++n);
 const dados=()=>({id:novo(),chave_envio:novo(),nome_informado:'Pessoa Ficticia Um',numero_usp_informado:'1000001',ingresso_ano:2026,email_contato:'contato@exemplo.invalid',justificativa:'JUSTIFICATIVA_RESTRITA_NAO_MOSTRAR',confirmou:true,ciente_pendente:true,declaracao_versao:DECLARACAO});
 async function preparar(t,real=false){const c=await cenarioP3({env:{...ENV_P3,MODULOS_HABILITADOS:ENV_P3.MODULOS_HABILITADOS+',trt',...(real?{PORTAL_REAL:'1'}:{})}});t.after(()=>c.fechar());
+ await c.db.prepare("INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) VALUES('contato@exemplo.invalid',?1,'OUTRO',0,'EQUIPE',?2)").bind(P.ALUNO,AGORA).run();
  await c.db.prepare("INSERT INTO ins_servicos(codigo,nome,regime,modulo_codigo,ativo,criado_em) VALUES('TRT_ENSAIO','Ensaio de acompanhamento','CONTINUO','trt',1,?1)").bind(AGORA).run();
  c.cookie=(await entrar(c,{sub:'sub-ficticio-1',email:'um@exemplo.invalid'},{origem:ORIGEM_ALUNO})).enviar;
  c.chamar=(codigo,d={},cookie=c.cookie)=>pedir(c.api,'POST','/api/operacoes/'+codigo,{corpo:{execucao_id:novo(),dados:d},cookie,origem:ORIGEM_ALUNO});

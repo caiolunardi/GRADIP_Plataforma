@@ -1,0 +1,51 @@
+✔ Atualização: publica somente EQUIPE e não aplica migrations, carga ou SQL de escrita (1532.974239ms)
+✔ Atualização: conversão pendente impede publicação e qualquer escrita remota (349.20649ms)
+✔ Atualização: os dois portais são publicados sem carga, migrations ou SQL de escrita (1438.530172ms)
+✔ Atualização de formulários: backup novo, somente 0050, preservação de dados e retomada sem reaplicar (8949.257075ms)
+✔ Atualização de formulários: falha de backup recusa metadata e publicação (2231.758583ms)
+✔ Atualização comum: schema antigo impede deploy; atualização de formulários recusa checksum divergente (1117.531549ms)
+✔ Atualização dos portais: migrations aditivas (0051 e 0052) com backup antes, pasta só com elas, antes do deploy, e retomada sem reaplicar (5404.00386ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Login cadastrado: a rota é exclusiva da base real e não modifica a política P3 (0.829527ms)
+✔ Login alternativo real: mesma pessoa, negativas, confirmação separada e revogação ao trocar o Gmail (5660.406511ms)
+✔ Login alternativo real: corrigir só o e-mail USP mantém o alternativo e bloqueia o USP antigo (auditoria 30/11, A1) (2708.209439ms)
+✔ Operador: exige prova de conta, UUID e os dois Workers exatos; não adota banco por nome (2.116301ms)
+✔ Operador: saída incompleta do Wrangler não é sucesso (0.666486ms)
+✔ Operador integrado: exportação recusada ou vazia impede migrations, carga e deploy (1452.705667ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ TRT em ensaio (sem a chave): aluno ativo entra, consulta Meus pedidos, mas não envia (1548.096903ms)
+✖ TRT liberado (TRT_LIBERADO=1): aluno ativo envia, o pedido não é ensaio e o recibo entra na fila (1482.407534ms)
+✔ Adaptador de e-mail no Worker real: reserva o recibo, conclui e marca o envio; sem configuração a rota não existe (1648.39883ms)
+✔ Operador: anexos em envios-privado.json (Web App e pasta dos alunos) vêm juntos e registram a pasta dos alunos uma vez (942.297266ms)
+✔ Operador: envios-privado.json é validado e a conta de envio entra com auditoria, sem repetir (818.317707ms)
+✔ Operador: mensagem de teste opcional entra uma vez na fila e o adaptador a recebe (1258.824873ms)
+✔ Histórico importado aparece na fila de concluídos, abre na ficha e entra nos relatórios (1234.464877ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 19
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21875.252357
+
+✖ failing tests:
+
+test at laboratorio/pessoas-reais/trt-liberacao.test.mjs:34:1
+✖ TRT liberado (TRT_LIBERADO=1): aluno ativo envia, o pedido não é ensaio e o recibo entra na fila (1482.407534ms)
+  AssertionError [ERR_ASSERTION]: PARA:[EMAIL_FICTICIO_SUPRIMIDO]
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/laboratorio/pessoas-reais/trt-liberacao.test.mjs:43:286)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

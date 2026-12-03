@@ -20,10 +20,13 @@ import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import { ehUuid } from '../uuid.mjs';
 import { reacoesDe } from '../catalogo.mjs';
+import { pessoaDoEmailAtual } from '../pessoas-regras.mjs';
 
 export const MODULO = 'int';
-// TRT-R09: uma cópia apenas quando o contato difere do e-mail da sessão.
-export const copiaDaMensagem = () => [`INSERT INTO int_mensagem_destinatarios (mensagem_id, endereco, papel, pessoa_id) SELECT $mensagem, $email_contato, 'CC', NULL WHERE lower($email_contato) <> (SELECT lower(email_login) FROM ace_identidades WHERE id = $conta) AND ${MARCA}`];
+// TRT-R09/S-01: contato declarado não autoriza um destinatário. O cadastro
+// atual da mesma pessoa é conferido no próprio batch, sem limitar domínio.
+export const copiaDaMensagem = () => [`INSERT INTO int_mensagem_destinatarios (mensagem_id, endereco, papel, pessoa_id) SELECT $mensagem, $email_contato, 'CC', NULL WHERE lower($email_contato) <> (SELECT lower(email_login) FROM ace_identidades WHERE id = $conta)
+  AND ${pessoaDoEmailAtual('lower($email_contato)')} = (SELECT pessoa_id FROM ace_identidades WHERE id = $conta) AND ${MARCA}`];
 export const FATO_CONCLUSAO = 'int.TAREFA_CONCLUIDA';
 export const GMAIL = 'GMAIL.MENSAGEM.ENVIAR';
 export const LIMITE_RESERVA = 10;
@@ -85,7 +88,13 @@ export async function reservadas(db, reservas) {
     t.payload = t.payload_json ? JSON.parse(t.payload_json) : {}; delete t.payload_json;
     if (t.tipo_codigo === GMAIL) {
       const m = (await todas(db, 'SELECT id, assunto, corpo_texto, corpo_html, responder_para, estado FROM int_mensagens WHERE tarefa_id = $id', { id: t.id })).linhas[0] ?? null;
-      if (m) m.destinatarios = (await todas(db, 'SELECT endereco, papel FROM int_mensagem_destinatarios WHERE mensagem_id = $id ORDER BY papel, endereco', { id: m.id })).linhas;
+      // S-01: também protege a fila já existente e contatos removidos após
+      // enfileirar. Não muda o histórico nem a política dos outros módulos.
+      if (m) m.destinatarios = (await todas(db, `SELECT d.endereco, d.papel FROM int_mensagem_destinatarios AS d WHERE d.mensagem_id = $id
+        AND (d.papel <> 'CC' OR NOT EXISTS (SELECT 1 FROM int_mensagens WHERE id = d.mensagem_id AND modulo_codigo = 'trt')
+          OR EXISTS (SELECT 1 FROM sol_notificacoes AS n JOIN sol_solicitacoes AS s ON s.id = n.solicitacao_id
+            WHERE n.mensagem_id = d.mensagem_id AND s.tipo_codigo = 'TRT' AND s.solicitante_pessoa_id = ${pessoaDoEmailAtual('lower(d.endereco)')}))
+        ORDER BY d.papel, d.endereco`, { id: m.id })).linhas;
       t.mensagem = m;
     }
   }

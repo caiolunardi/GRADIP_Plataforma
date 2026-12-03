@@ -40,7 +40,12 @@ test('TRT liberado (TRT_LIBERADO=1): aluno ativo envia, o pedido não é ensaio 
  const d=envio(form.json.resultado);const r=await op('TRT.PEDIDO.ENVIAR',d,aluna.cookie,'ALUNO');assert.equal(r.status,200,JSON.stringify(r.json));
  const p=await db.prepare('SELECT t.ensaio,t.ingresso_ano_informado AS ingresso FROM trt_pedidos AS t WHERE solicitacao_id=?1').bind(d.id).first();assert.equal(p.ensaio,0);assert.equal(p.ingresso,2024);
  assert.equal((await db.prepare('SELECT count(*) n FROM int_mensagens').first()).n,mensagens+1);
- const dest=(await db.prepare("SELECT group_concat(papel||':'||endereco) l FROM int_mensagem_destinatarios WHERE mensagem_id=(SELECT mensagem_id FROM sol_notificacoes WHERE solicitacao_id=?1)").bind(d.id).first()).l;assert.ok(dest.includes('PARA:aluna.fixture@gmail.com'),dest);assert.ok(dest.includes('CC:contato.fixture@exemplo.invalid'),dest);
+ const destinos=async id=>(await db.prepare("SELECT group_concat(papel||':'||endereco) l FROM int_mensagem_destinatarios WHERE mensagem_id=(SELECT mensagem_id FROM sol_notificacoes WHERE solicitacao_id=?1)").bind(id).first()).l;
+ // S-01: o contato livre continua no pedido, mas não autoriza cópia.
+ assert.equal(await destinos(d.id),'PARA:aluna.fixture@gmail.com');
+ const atual=await db.prepare("SELECT c.email_usp FROM pes_contatos c JOIN pes_emails e ON e.pessoa_id=c.pessoa_id WHERE e.endereco='aluna.fixture@gmail.com'").first();assert.ok(atual?.email_usp);
+ const proprio={...envio(form.json.resultado),email_contato:atual.email_usp};assert.equal((await op('TRT.PEDIDO.ENVIAR',proprio,aluna.cookie,'ALUNO')).status,200);
+ const copia=await destinos(proprio.id);assert.ok(copia.includes('PARA:aluna.fixture@gmail.com'),copia);assert.ok(copia.includes('CC:'+atual.email_usp),copia);
  const semIngresso=await op('TRT.PEDIDO.ENVIAR',{...envio(form.json.resultado),ingresso_ano:null},aluna.cookie,'ALUNO');assert.equal(semIngresso.status,409,JSON.stringify(semIngresso.json));assert.equal(semIngresso.json.motivo,'ANO_INGRESSO_INVALIDO');
  assert.deepEqual((await db.prepare('PRAGMA foreign_key_check').all()).results,[]);
 });
