@@ -1,0 +1,65 @@
+# Colação de grau e Diplomas — B7
+
+Estado: implementação em branch; validação local em andamento. Não integrado nem publicado. Base do desenvolvimento: main `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c` (03/12/2026).
+
+## Escopo
+
+Um único lançamento operacional: formulário, versões e anexos; fila de identificação em Pessoas; encaminhamento; quatro etapas do gerenciador; parser e motor de créditos; documentos, comunicações, lista de formandos e operações em lote. A conta do GRADIP continua usando a raiz institucional já configurada. Drive por secretaria pertence à B11.
+
+O parser e o motor determinista foram adaptados do repositório `Sistemas_IPUSP_GoogleScript`, revisão `01f944dd429880365e681a8cfb2c3746f5243930`. Os originais usados nas comparações estão em `tests/colacao/legado`, com proveniência e SHA-256. PDF.js 6.5.438 tem versão fixada no lockfile e é empacotado com o portal, sem CDN. Licença Apache-2.0 em `public/licenses/pdfjs-dist-LICENSE`.
+
+## Recebimento e identidade
+
+- O semestre de referência AAAAS é configurado explicitamente pela equipe; não é inferido do mês da cerimônia. O calendário usa as janelas institucionais em hora civil de Brasília.
+- A produção nasce em ensaio restrito ao mestre, sem e-mail. `COL_LIBERADO=1` é uma configuração de publicação posterior, fora desta implementação.
+- Quando liberada, a exceção sem cadastro admite conta Workspace USP verificada para Colação e acompanhamento próprio. Não admite conta de setor, não cria cadastro, não dá acesso à equipe nem aos outros formulários. Login por contato alternativo já cadastrado conserva a política anterior.
+- A identificação pode ser confirmada pelo vínculo atual de aluno; divergência ou falta de vínculo vai para a fila humana. O número USP digitado nunca escolhe pessoa ou pasta automaticamente.
+- Vincular, criar ou rejeitar exige versão atual e motivo. A opção de tornar o login contato principal é explícita; a declaração de contato alternativo não autoriza e-mail. Sem confirmação do semestre de ingresso, grava-se NULL.
+- Correções conservam protocolo, acrescentam versão imutável e exigem prazo aberto e conferência ainda não iniciada. O início da conferência é permanente, inclusive após retorno de etapa.
+
+## Anexos e leitura
+
+PDF/JPEG/PNG pelo conteúdo, até 10 MiB por arquivo e cinco arquivos novos por versão. Históricos aceitam somente PDF. RG e certidão são obrigatórios; o histórico pode ser acrescentado pela equipe depois. Reutilização é escolha explícita e restrita à própria pessoa/pedido.
+
+Os bytes vão diretamente ao Apps Script. Pedido sem pessoa confirmada usa pasta do protocolo, nunca a pasta de um número declarado. Após identificação, documentos transferidos recebem a pessoa confirmada e movimentação em fila; uma transferência aberta conserva seu destino até concluir. Pastas importadas e ambíguas mantêm a decisão humana já existente.
+
+Uma transferência interrompida pode ser retomada com o mesmo arquivo: o SHA-256, tamanho e formato registrados continuam obrigatórios. Renovar bilhete não troca documento nem cria nova versão. Arquivos antigos e suas relações históricas não são apagados.
+
+Leitura pela equipe usa bilhete aleatório de uso único, prazo de dois minutos, hash persistido e autorização revalidada no consumo. Confere sessão, perfil/menu, vínculo atual do documento e sua versão. Não recebe ID arbitrário do Drive. A leitura da fila de identificação é distinta da leitura dos processos e versões históricas.
+
+## Gerenciador e análise
+
+Etapas: Dados Pessoais → Histórico Escolar → Colação → Diploma. A confirmação de Dados Pessoais grava as edições e a conferência documental no mesmo batch; documento pendente não é tratado como recebido. A lista tem paginação, filtros e permissões atuais no servidor.
+
+A análise lê o Histórico Escolar Completo do Júpiter com PDF.js e reutiliza o motor legado. APTO/NAO_APTO/CONFERIR são apoio à conferência: a equipe precisa confirmar e avançar a etapa explicitamente. NULL não vira zero; semestres válidos são recalculados. Sem texto, PDF não reconhecido, extração insuficiente, nenhuma regra ativa ou mais de uma aplicável ficam para conferência. O limite de leitura é 200 páginas/10 MiB. Não há OCR.
+
+A Licenciatura mantém conferência manual, como no motor anterior. A combinação Psicólogo+Bacharelado admite o mesmo PDF de Psicólogo somente quando as duas habilitações constam do processo e a equipe escolhe os dois alvos. Curso e habilitação vêm do PDF e das regras, sem selecionar silenciosamente o conjunto mais recente.
+
+Cada análise conserva motor, parser/PDF.js, extração, pessoa/versão, documento/SHA-256, conjuntos e revisões. O servidor aplica novamente as regras e confere a estabilidade da captura no batch. Mudanças entre análise, confirmação e conclusão da conferência impedem usar um resultado superado. Substituir histórico exige a etapa correspondente e nova conferência; decisão manual motivada fica identificada separadamente.
+
+Encaminhamento não duplica processo vigente por pessoa/colação. A ficha de pedidos mostra versões e bloqueios. Resolver processo incluído previamente pela equipe exige vinculação explícita da mesma pessoa e colação, com motivo; conferência iniciada conserva o trabalho existente. Incorporação de Pessoas impede colisão de processos vigentes.
+
+## Documentos e comunicações
+
+Certificado na etapa Colação; ofício na etapa Diploma. Modelos Google Docs, dados da cerimônia, signatário e concordância M/F são configurados pela equipe. Não há inferência pelo nome nem signatário real embutido no código.
+
+Marcadores obrigatórios nos modelos:
+
+- Certificado: `{{NOME}}`, `{{RG}}`, `{{GRAUS}}`, `{{CONCORDANCIA}}`, `{{DATA_POR_EXTENSO}}`.
+- Ofício: os anteriores e `{{SECRETARIO_NOME}}`, `{{SECRETARIO_PREZADO}}`, `{{SECRETARIO_CARGO}}`, `{{SECRETARIO_TRATAMENTO}}`, `{{SECRETARIO_PROF_DR}}`.
+
+O modelo antigo com assinatura fixa precisa ser adaptado antes da configuração. Geração usa cópia própria e exportação PDF; só a confirmação do adaptador marca o arquivo como recebido e o processo como documento gerado. Repetição e retomada conservam a mesma tarefa/arquivo. Regeneração exige motivo e preserva o anterior.
+
+Convocação e aviso usam o contato institucional corrente da pessoa, sem cópia para endereço apenas declarado. A fila distingue solicitação, conclusão e falha; não apresenta uma solicitação como entrega. Lote conserva execução e resultado por aluno e interrompe diante de resposta incerta. CSV e impressão usam nova leitura autorizada dos filtros, com teto explícito de 5.000 processos.
+
+Cancelamento motivado preserva arquivos e histórico, encerra o pedido público e cancela tarefas ainda não reservadas. Se uma tarefa correspondente estiver em execução, o cancelamento aguarda sua conclusão. Retorno de etapa invalida as etapas posteriores e as tarefas pendentes correspondentes; expedição já registrada precisa ser revisada explicitamente antes de retornar.
+
+## Publicação posterior
+
+As migrations 0061–0063 são aditivas. O operador inclui as três na atualização com backup e conferência de preservação de Pessoas, permissões e calendário. Não refaz a importação de pessoas nem altera acionadores.
+
+O mesmo Web App/adaptador precisa receber o código da B7 e a autorização de Google Docs, além dos escopos já existentes; o Worker da equipe recebe também a URL do envio/leitura. Não criar outro acionador. Modelos, cerimônia, signatário e regra curricular reais são configuração operacional privada. A branch não altera recursos publicados.
+
+## Validação
+
+Evidências e comandos da rodada serão consolidados após os testes locais e a revisão do conjunto. Aprovação local e teste com Google simulado não equivalem à homologação institucional dos modelos, regras e contas reais.

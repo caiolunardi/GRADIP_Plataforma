@@ -86,6 +86,7 @@ export function servicosGoogle({ props: inicial = {} } = {}) {
   const Utilities = {
     DigestAlgorithm: { SHA_256: 'SHA_256' },
     computeDigest: (_, bytes) => comSinal(createHash('sha256').update(semSinal(bytes)).digest()),
+    base64Encode: b=>semSinal(b).toString('base64'),
     base64Decode: (s) => comSinal(Buffer.from(s, 'base64')),
     newBlob: (bytes, tipo, nome) => ({ bytes: semSinal(bytes), nome }),
     getUuid: () => `0000aaaa-0000-4000-8000-${String(++uuids).padStart(12, '0')}`,
@@ -107,7 +108,7 @@ export function servicosGoogle({ props: inicial = {} } = {}) {
     return { getContentText: () => JSON.stringify(r), getResponseCode: () => 200 };
   } };
   const ScriptApp = { getIdentityToken: () => { web.tokens++; return `token-ficticio-${web.tokens}`; } };
-  const DriveApp = { getFileById: (id) => ({ getBlob: () => ({ getBytes: () => comSinal(arquivos.get(id).bytes) }) }) };
+  const DriveApp = {getFolderById:id=>{if(!arquivos.get(id)?.pasta)throw new Error('File not found');return {getId:()=>id};},getFileById:id=>{const a=arquivos.get(id);if(!a)throw new Error('File not found');return {getBlob:()=>({getBytes:()=>comSinal(a.bytes)}),getAs:()=>({getBytes:()=>comSinal(a.bytes??Buffer.from('%PDF-1.4\n'+(a.corpo??'')))}),moveTo:p=>{a.pai=p.getId();}};}};
   const PropertiesService = { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, String(v)) }) };
   return { servicos: { Drive, DocumentApp, GmailApp, Utilities, DriveApp, PropertiesService, LockService, ContentService, UrlFetchApp, ScriptApp }, arquivos, rascunhos, falhas, conta, props, trava, web, listagens };
 }

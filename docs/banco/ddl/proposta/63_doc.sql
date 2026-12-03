@@ -34,6 +34,7 @@ CREATE TABLE doc_pastas_solicitacoes(
 CREATE TABLE doc_leituras(
  id TEXT PRIMARY KEY, -- N1 | Identificador da leitura.
  documento_id TEXT NOT NULL REFERENCES doc_documentos(id), -- N1 | Arquivo autorizado.
+ operacao_codigo TEXT NOT NULL REFERENCES ace_operacoes(codigo), -- N1 | Permissão que precisa continuar vigente no uso.
  documento_versao INTEGER NOT NULL, -- N1 | Alteração de vínculo ou estado invalida a leitura pendente.
  identidade_id TEXT NOT NULL REFERENCES ace_identidades(id), -- N1 | Conta autorizada na emissão.
  sessao_id TEXT NOT NULL REFERENCES ace_sessoes(id), -- N1 | Sessão que precisa continuar aberta no uso.
@@ -53,3 +54,8 @@ INSERT INTO doc_tipo_formatos(tipo_codigo,formato_codigo) VALUES('HISTORICO_PSI'
 INSERT INTO doc_tipo_formatos(tipo_codigo,formato_codigo) VALUES('OFICIO_COLACAO','PDF'),('CERTIFICADO_CONCLUSAO','PDF');
 INSERT INTO ace_operacoes(codigo,modulo_codigo,natureza,exige,criticidade,le_dado_restrito,descricao,desde,ativa) VALUES
  ('DOC.LEITURA.USAR','doc','INTEGRACAO','SISTEMA','ALTA',1,'O adaptador consome bilhete de leitura emitido à equipe, com sessão e autorização ainda válidas.','0.1.0',1);
+
+INSERT INTO ace_operacoes(codigo,modulo_codigo,natureza,exige,criticidade,le_dado_restrito,descricao,desde,ativa) VALUES
+ ('SOL.IDENTIFICACAO.ANEXO_ABRIR','sol','LEITURA','PERFIL','ALTA',1,'Lê um anexo atual do pedido pendente de identificação, sem escolher pessoa pela declaração.','0.1.0',1);
+INSERT INTO ace_perfil_operacoes(modulo_codigo,perfil_codigo,operacao_codigo) VALUES
+ ('pes','ADMINISTRADOR','SOL.IDENTIFICACAO.ANEXO_ABRIR'),('pes','PORTAL_GERENCIADO','SOL.IDENTIFICACAO.ANEXO_ABRIR');

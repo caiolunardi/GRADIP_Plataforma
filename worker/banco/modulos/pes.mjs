@@ -39,6 +39,12 @@ export function instrucoesDeEmailPrincipal({ pessoa = '$pessoa', endereco = '$en
     `UPDATE pes_emails SET principal = 1, versao = versao + 1 WHERE endereco = ${endereco} AND pessoa_id = ${pessoa} AND principal = 0 AND ${MARCA}`,
   ];
 }
+// B7: decisão explícita de identificação também atualiza o contato corrente,
+// que é a fonte usada pelo login e pelos avisos. Não reaproveita o e-mail
+// alternativo declarado no formulário e não elimina contatos históricos.
+export function contatoDaIdentificacao(pessoa,endereco){return [
+ `INSERT INTO pes_contatos(pessoa_id,email_usp,email_alternativo) SELECT ${pessoa},${endereco},NULL WHERE ${MARCA} ON CONFLICT(pessoa_id) DO UPDATE SET email_usp=excluded.email_usp`,
+];}
 // O endereço é livre ou já é desta pessoa (DP-23: um endereço, uma pessoa).
 export const emailDisponivel = (pessoa = '$pessoa', endereco = '$endereco') => `NOT EXISTS (SELECT 1 FROM pes_emails WHERE endereco = ${endereco} AND pessoa_id <> ${pessoa})`;
 // Cadastro criado exclusivamente pela conferência humana da identificação.
@@ -323,6 +329,7 @@ const operacoesFicha=[
    const escritas=[
     `INSERT INTO pes_pessoas(id,nome,nome_normalizado,numero_usp,genero_gramatical,origem,criada_em,atualizada_em) SELECT $entidade,$nome,$normalizado,$nusp,$genero,'EQUIPE',${INSTANTE},${INSTANTE} WHERE $versao=0 AND ${MARCA}`,
     alteracao({tabela:'pes_pessoas',registro:'$entidade',campo:'nome',condicao:'$versao>0'}),
+    alteracao({tabela:'pes_pessoas',registro:'$entidade',campo:'genero_gramatical',novo:'$genero',condicao:'$versao>0 AND $genero_informado=1'}),
     `UPDATE pes_pessoas SET nome=$nome,nome_normalizado=$normalizado,numero_usp=$nusp,genero_gramatical=CASE WHEN $genero_informado=1 THEN $genero ELSE genero_gramatical END,atualizada_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND $versao>0 AND ${MARCA}`,
     ...acessosAposTrocaEmail(),
     `UPDATE pes_emails SET principal=0,versao=versao+1 WHERE pessoa_id=$entidade AND principal=1 AND endereco<>$email AND ${MARCA}`,

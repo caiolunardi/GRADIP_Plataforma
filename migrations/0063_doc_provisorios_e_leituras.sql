@@ -1,7 +1,7 @@
 -- =====================================================================
 -- MIGRATION 0063_doc_provisorios_e_leituras.sql · GRADIP Plataforma · banco, pacote P4
 -- Gerada por docs/banco/ferramentas/migracoes.mjs a partir do DDL anotado
--- docs/banco/ddl/proposta/63_doc.sql (sha256 0dc86e9abfde47e0b75b30a4bae5bdd97a06244f1c31eef9785cf658b54d59b5).
+-- docs/banco/ddl/proposta/63_doc.sql (sha256 293b30ecdc55a8d4534f489770198a1c71c6f93613f2906c38f751e88540e548).
 -- Não edite à mão: mude o DDL anotado e gere de novo, no mesmo commit.
 -- Migration aplicada em banco compartilhado nunca é editada nem
 -- renumerada; correção é migration nova (MIGRACOES.md, seção 2).
@@ -38,6 +38,7 @@ CREATE TABLE doc_pastas_solicitacoes(
 CREATE TABLE doc_leituras(
  id TEXT PRIMARY KEY, -- N1 | Identificador da leitura.
  documento_id TEXT NOT NULL REFERENCES doc_documentos(id), -- N1 | Arquivo autorizado.
+ operacao_codigo TEXT NOT NULL REFERENCES ace_operacoes(codigo), -- N1 | Permissão que precisa continuar vigente no uso.
  documento_versao INTEGER NOT NULL, -- N1 | Alteração de vínculo ou estado invalida a leitura pendente.
  identidade_id TEXT NOT NULL REFERENCES ace_identidades(id), -- N1 | Conta autorizada na emissão.
  sessao_id TEXT NOT NULL REFERENCES ace_sessoes(id), -- N1 | Sessão que precisa continuar aberta no uso.
@@ -57,5 +58,10 @@ INSERT INTO doc_tipo_formatos(tipo_codigo,formato_codigo) VALUES('HISTORICO_PSI'
 INSERT INTO doc_tipo_formatos(tipo_codigo,formato_codigo) VALUES('OFICIO_COLACAO','PDF'),('CERTIFICADO_CONCLUSAO','PDF');
 INSERT INTO ace_operacoes(codigo,modulo_codigo,natureza,exige,criticidade,le_dado_restrito,descricao,desde,ativa) VALUES
  ('DOC.LEITURA.USAR','doc','INTEGRACAO','SISTEMA','ALTA',1,'O adaptador consome bilhete de leitura emitido à equipe, com sessão e autorização ainda válidas.','0.1.0',1);
+
+INSERT INTO ace_operacoes(codigo,modulo_codigo,natureza,exige,criticidade,le_dado_restrito,descricao,desde,ativa) VALUES
+ ('SOL.IDENTIFICACAO.ANEXO_ABRIR','sol','LEITURA','PERFIL','ALTA',1,'Lê um anexo atual do pedido pendente de identificação, sem escolher pessoa pela declaração.','0.1.0',1);
+INSERT INTO ace_perfil_operacoes(modulo_codigo,perfil_codigo,operacao_codigo) VALUES
+ ('pes','ADMINISTRADOR','SOL.IDENTIFICACAO.ANEXO_ABRIR'),('pes','PORTAL_GERENCIADO','SOL.IDENTIFICACAO.ANEXO_ABRIR');
 -- ==== registro da migration (I-3): checksum_sha256 = SHA-256 deste arquivo, com fins de linha LF e este valor trocado por 64 zeros ====
-INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0063_doc_provisorios_e_leituras.sql', 'doc', 'EXPANSAO', 0, 'Pastas de pedidos ainda sem pessoa confirmada e bilhetes de leitura da equipe com uso único e prazo curto; tipos dos históricos completos por habilitação.', 'ADR-B006', 'DOC-R02, DOC-R04, DOC-R08, COL-R05', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), '3c45288dbd200135198ecaa614835ecda2ecc9956ca1012307206a196833bf91');
+INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0063_doc_provisorios_e_leituras.sql', 'doc', 'EXPANSAO', 0, 'Pastas de pedidos ainda sem pessoa confirmada e bilhetes de leitura da equipe com uso único e prazo curto; tipos dos históricos completos por habilitação.', 'ADR-B006', 'DOC-R02, DOC-R04, DOC-R08, COL-R05', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), '46906635f5d7511fef1a1a44508f922cae79e717f91f01d4b9c2ff10d9d7df5e');

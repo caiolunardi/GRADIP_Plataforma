@@ -60,15 +60,19 @@
   }
 
   async function reconstruirTexto(bytes, pdfjsLib) {
-    var pdf = await pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
-    var textoCompleto = "";
-    for (var p = 1; p <= pdf.numPages; p++) {
-      var pagina = await pdf.getPage(p);
-      var conteudo = await pagina.getTextContent();
-      var linhas = agruparItensEmLinhas(conteudo.items);
-      textoCompleto += linhas.join("\n") + "\n";
-    }
-    return textoCompleto;
+    var pdf;
+    try {
+      pdf = await pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+      if (pdf.numPages > 200) throw new Error('HISTORICO_EXTENSO_DEMAIS');
+      var textoCompleto = "";
+      for (var p = 1; p <= pdf.numPages; p++) {
+        var pagina = await pdf.getPage(p);
+        var conteudo = await pagina.getTextContent();
+        var linhas = agruparItensEmLinhas(conteudo.items);
+        textoCompleto += linhas.join("\n") + "\n";
+      }
+      return textoCompleto;
+    } finally { if (pdf && typeof pdf.destroy === 'function') await pdf.destroy(); }
   }
 
   /*=====================================================

@@ -2,23 +2,27 @@
 // estado persistido; chamadas diretas obedecem às mesmas guardas da tela.
 import {MARCA,INSTANTE,ATOR} from '../unidade.mjs';
 import {todas} from '../d1.mjs';
+import {nivelMenuSql} from '../portal-politica.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {ensaioCol} from '../col-modo.mjs';
 import {iniciarConferencia} from './col.mjs';
-import {encaminharPedido} from '../dip-encaminhamento.mjs';
-import {etapaSql,processoNaVersao,fichaSql,listaSql,filtroSql,linhaLista} from '../dip-consultas.mjs';
-import {operacoesHistorico} from '../dip-historico.mjs';
-import {operacoesDocumentos,reacoesDocumentos} from '../dip-documentos.mjs';
-import {operacoesConfiguracao} from '../dip-configuracao.mjs';
+import {encaminharPedido} from './dip/dip-encaminhamento.mjs';
+import {etapaSql,processoNaVersao,fichaSql,listaSql,filtroSql,linhaLista} from './dip/dip-consultas.mjs';
+import {operacoesHistorico,analisesVigentes} from './dip/dip-historico.mjs';
+import {operacoesDocumentos,reacoesDocumentos} from './dip/dip-documentos.mjs';
+import {operacoesConfiguracao} from './dip/dip-configuracao.mjs';
 import {invalidarLeituras} from './doc.mjs';
-import {conferirDocumentos} from '../doc-escritas.mjs';
-import {EQUIPE,parse,atualizarProcesso,validarIdVersao,BASE_DIP,dataISO} from '../dip-comum.mjs';
+import {andamentoColacao} from './sol.mjs';
+import {cancelarTarefas} from './int.mjs';
+import {conferirDocumentos,cancelarGerados} from './doc/doc-escritas.mjs';
+import {EQUIPE,parse,atualizarProcesso,validarIdVersao,BASE_DIP,dataISO} from './dip/dip-comum.mjs';
 
 export const MODULO='dip';
 const base=BASE_DIP;
 const pedidoSql='(SELECT solicitacao_id FROM dip_processos WHERE id=$entidade)';
 const extras=(d,campos)=>Object.keys(d).some(k=>!campos.includes(k));
 const etapaAtual=(alvo)=>`EXISTS(SELECT 1 FROM dip_processos p WHERE p.id=$entidade AND ${etapaSql()}='${alvo}')`;
+const tarefasDoProcesso="SELECT t.id FROM int_tarefas t WHERE (t.id IN(SELECT m.tarefa_id FROM dip_comunicacoes c JOIN int_mensagens m ON m.id=c.mensagem_id WHERE c.processo_id=$entidade) OR (t.tipo_codigo='DOCS.DOCUMENTO.GERAR' AND t.entidade_tabela='doc_documentos' AND t.entidade_id IN(SELECT documento_id FROM dip_processo_documentos WHERE processo_id=$entidade)))";
 const HAB_CONCLUIDA="processo_id=$entidade AND ativa=1 AND situacao_declarada='CONCLUIDA'";
 function dadosTrabalho(d){
  const permitidos=['rg_numero','telefone_celular','email_alternativo','por_procuracao','procurador_nome','procurador_documento','colacao_antecipada','permanecera_matriculado'];
@@ -37,6 +41,11 @@ const validarFiltro=d=>extras(d,['periodo','etapa','busca','pagina'])||(d.period
 export const parametrosFiltro=d=>({periodo:d.periodo??null,etapa:d.etapa??null,busca:(d.busca??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),offset:(d.pagina??0)*50});
 
 export const operacoes=[
+ {...base,codigo:'DIP.RESUMO.CONSULTAR',natureza:'LEITURA',entidadeId:()=>null,validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
+  montar:({env})=>({escritas:[],leituras:[`SELECT json_object('servico','COL','atualizado_em',${INSTANTE},'ensaio',${ensaioCol(env)?1:0},'pendentes',(SELECT count(*) FROM dip_processos WHERE cancelado_em IS NULL AND diploma_expedido=0),
+   'identificacoes',${env.PORTAL_REAL==='1'?"CASE WHEN "+nivelMenuSql('pessoas')+">=2 THEN (SELECT count(*) FROM sol_solicitacoes WHERE tipo_codigo='COL' AND identificacao_estado='PENDENTE') ELSE 0 END":"(SELECT count(*) FROM sol_solicitacoes WHERE tipo_codigo='COL' AND identificacao_estado='PENDENTE')"},
+   'bloqueados',(SELECT count(*) FROM sol_solicitacoes WHERE tipo_codigo='COL' AND estado_codigo='BLOQUEADO'),
+   'falhas',(SELECT count(DISTINCT t.id) FROM int_tarefas t WHERE t.modulo_codigo='dip' AND t.estado='FALHA_DEFINITIVA')) dados WHERE ${MARCA}`]}),resultado:parse},
  {...base,codigo:'DIP.PROCESSOS.LISTAR',natureza:'LEITURA',entidadeId:()=>null,validar:validarFiltro,
   montar:({dados,env})=>({params:parametrosFiltro(dados),escritas:[],leituras:[listaSql(env.PORTAL_REAL==='1')]}),resultado:parse},
  {...base,codigo:'DIP.PROCESSO.ABRIR',natureza:'LEITURA',validar:d=>extras(d,['id'])||!d.id?{motivo:'CAMPO_INVALIDO'}:null,
@@ -46,6 +55,8 @@ export const operacoes=[
    ['pessoa_existe','PESSOA_NAO_CADASTRADA',"EXISTS(SELECT 1 FROM pes_pessoas WHERE numero_usp=$nusp AND incorporada_por_id IS NULL AND arquivada_em IS NULL)"],
    ['periodo','PERIODO_INEXISTENTE','EXISTS(SELECT 1 FROM ins_periodos_letivos WHERE id=$periodo)'],
    ['sem_duplicata','PROCESSO_JA_EXISTE',"NOT EXISTS(SELECT 1 FROM dip_processos WHERE pessoa_id=(SELECT id FROM pes_pessoas WHERE numero_usp=$nusp) AND colacao_periodo_id=$periodo AND cancelado_em IS NULL)"],
+   ['habilitacoes_ativas','HABILITACAO_INDISPONIVEL',`NOT EXISTS(SELECT 1 FROM json_each($habs) x WHERE NOT EXISTS(SELECT 1 FROM ins_habilitacoes h JOIN ins_cursos c ON c.id=h.curso_id WHERE c.codigo_jupiter='47012' AND h.codigo_jupiter=json_extract(x.value,'$.codigo') AND h.ativa=1))`],
+   ['anos_de_conclusao','ANO_CONCLUSAO_INVALIDO',`NOT EXISTS(SELECT 1 FROM json_each($habs) WHERE json_extract(value,'$.ano')>CAST(strftime('%Y',${INSTANTE},'-3 hours') AS INTEGER)+1)`],
    ['id_livre','PROCESSO_JA_EXISTE','NOT EXISTS(SELECT 1 FROM dip_processos WHERE id=$entidade)'],
   ],escritas:[`INSERT INTO dip_processos(id,pessoa_id,colacao_periodo_id,origem,criado_em,criado_por_pessoa_id,atualizado_em) SELECT $entidade,id,$periodo,'EQUIPE',${INSTANTE},${ATOR},${INSTANTE} FROM pes_pessoas WHERE numero_usp=$nusp AND ${MARCA}`,
    `INSERT INTO dip_habilitacoes(processo_id,habilitacao_id,situacao_declarada,ano_conclusao,atualizada_em) SELECT $entidade,h.id,'CONCLUIDA',json_extract(x.value,'$.ano'),${INSTANTE} FROM json_each($habs) x JOIN ins_habilitacoes h ON h.codigo_jupiter=json_extract(x.value,'$.codigo') JOIN ins_cursos c ON c.id=h.curso_id AND c.codigo_jupiter='47012' WHERE ${MARCA}`]}),
@@ -59,6 +70,9 @@ export const operacoes=[
    const params={versao:d.versao,etapa:d.etapa,obs:d.observacao.trim()||null,documentos:JSON.stringify(d.documentos_conferidos??[]),trabalho:d.dados?JSON.stringify(d.dados):null};
    const escrita=[];
    if(d.acao==='RETORNAR'){
+    pre.push(['expedicao_preservada','DIPLOMA_JA_EXPEDIDO','NOT EXISTS(SELECT 1 FROM dip_processos WHERE id=$entidade AND diploma_expedido=1)'],['sem_tarefa_em_curso','TAREFA_EM_EXECUCAO',`NOT EXISTS(SELECT 1 FROM int_tarefas WHERE id IN(${tarefasDoProcesso}) AND estado='EM_EXECUCAO')`]);
+    escrita.push(...cancelarTarefas(tarefasDoProcesso,'CONFERENCIA_REABERTA'),cancelarGerados('SELECT documento_id FROM dip_processo_documentos WHERE processo_id=$entidade'));
+
     pre.push(['etapa_anterior','RETORNO_NAO_PERMITIDO',`EXISTS(SELECT 1 FROM dip_processos p WHERE p.id=$entidade AND CASE ${etapaSql()} WHEN 'DADOS_PESSOAIS' THEN 1 WHEN 'HISTORICO_ESCOLAR' THEN 2 WHEN 'COLACAO_ENCERRAMENTO' THEN 3 ELSE 4 END>${ordem[d.etapa]})`]);
     escrita.push(`UPDATE dip_processo_etapas SET situacao='EM_ANDAMENTO',concluida_em=NULL,observacao=$obs,versao=versao+1,atualizada_por_pessoa_id=${ATOR} WHERE processo_id=$entidade AND etapa_codigo IN(SELECT codigo FROM dip_etapas WHERE ordem>=${ordem[d.etapa]}) AND ${MARCA}`);
    }else{
@@ -74,7 +88,7 @@ export const operacoes=[
       escrita.push(conferirDocumentos());
      }
     }
-    if(d.acao==='AVANCAR'&&d.etapa==='HISTORICO_ESCOLAR')pre.push(['requisitos_conferidos','REQUISITOS_PENDENTES',`EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA}) AND NOT EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA} AND coalesce(cumpre_requisitos,'CONFERIR')<>'APTO')`]);
+    if(d.acao==='AVANCAR'&&d.etapa==='HISTORICO_ESCOLAR')pre.push(['analises_vigentes','ANALISE_DESATUALIZADA',analisesVigentes],['requisitos_conferidos','REQUISITOS_PENDENTES',`EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA}) AND NOT EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA} AND coalesce(cumpre_requisitos,'CONFERIR')<>'APTO')`]);
     if(d.acao==='AVANCAR'&&d.etapa==='COLACAO_ENCERRAMENTO')pre.push(['colacao_conferida','COLACAO_PENDENTE',`EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA}) AND NOT EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA} AND colacao_realizada=0)`]);
     escrita.push(`INSERT INTO dip_processo_etapas(processo_id,etapa_codigo,situacao,observacao,iniciada_em,concluida_em,atualizada_por_pessoa_id)
      SELECT $entidade,$etapa,'${d.acao==='AVANCAR'?'OK':'EM_ANDAMENTO'}',$obs,${INSTANTE},${d.acao==='AVANCAR'?INSTANTE:'NULL'},${ATOR} WHERE ${MARCA}
@@ -87,13 +101,19 @@ export const operacoes=[
    precondicao:[['versao','VERSAO_SUPERADA',processoNaVersao],['habilitacao_ativa','HABILITACAO_INDISPONIVEL',`EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA} AND habilitacao_id=$hab)`],['etapa','ETAPA_NAO_PERMITE',etapaAtual({cumpre_requisitos:'HISTORICO_ESCOLAR',colacao_realizada:'COLACAO_ENCERRAMENTO',diploma_emitido:'DIPLOMA'}[d.campo])],
     ...(d.campo==='diploma_emitido'?[['colacao_realizada','COLACAO_PENDENTE',`EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA} AND habilitacao_id=$hab AND colacao_realizada=1)`]]:[])],
    detalheSucesso:`json_object('campo','${d.campo}','habilitacao',$hab)`,escritas:[
-    `UPDATE dip_habilitacoes SET ${d.campo}=$valor,atualizada_em=${INSTANTE},versao=versao+1 WHERE processo_id=$entidade AND habilitacao_id=$hab AND ${MARCA}`,
+    `UPDATE dip_habilitacoes SET ${d.campo}=$valor,${d.campo==='cumpre_requisitos'?'analise_confirmada_id=NULL,':''}atualizada_em=${INSTANTE},versao=versao+1 WHERE processo_id=$entidade AND habilitacao_id=$hab AND ${MARCA}`,
     `INSERT INTO dip_notas(processo_id,texto,autor_pessoa_id,registrada_em) SELECT $entidade,'Conferência manual — ${d.campo}: '||$motivo,${ATOR},${INSTANTE} WHERE ${MARCA}`,
-    ...(d.campo==='diploma_emitido'?[`UPDATE dip_processos SET diploma_expedido=CASE WHEN NOT EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA} AND diploma_emitido=0) THEN 1 ELSE 0 END,diploma_expedido_em=CASE WHEN NOT EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA} AND diploma_emitido=0) THEN $data END WHERE id=$entidade AND ${MARCA}`]:[]),atualizarProcesso]})},
+    ...(d.campo==='diploma_emitido'?[`UPDATE dip_processos SET diploma_expedido=CASE WHEN NOT EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA} AND diploma_emitido=0) THEN 1 ELSE 0 END,diploma_expedido_em=CASE WHEN NOT EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA} AND diploma_emitido=0) THEN $data END WHERE id=$entidade AND ${MARCA}`,...andamentoColacao(pedidoSql,"(SELECT CASE WHEN diploma_expedido=1 THEN 'CONCLUIDO' ELSE 'ENCAMINHADO' END FROM dip_processos WHERE id=$entidade)")]:[]),atualizarProcesso]})},
  {...base,codigo:'DIP.PROCESSO.CANCELAR',validar:d=>validarIdVersao(d)??(extras(d,['id','versao','motivo'])||typeof d.motivo!=='string'||d.motivo.trim().length<3||d.motivo.length>300?{motivo:'CAMPO_INVALIDO'}:null),
-  montar:({dados:d})=>({params:{versao:d.versao,motivo:d.motivo.trim()},precondicao:[['versao','VERSAO_SUPERADA',processoNaVersao]],escritas:[`UPDATE dip_processos SET cancelado_em=${INSTANTE},motivo_cancelamento=$motivo,versao=versao+1,atualizado_em=${INSTANTE} WHERE id=$entidade AND ${MARCA}`]})},
+  montar:({dados:d})=>({params:{versao:d.versao,motivo:d.motivo.trim()},precondicao:[['versao','VERSAO_SUPERADA',processoNaVersao],['sem_tarefa_em_curso','TAREFA_EM_EXECUCAO',`NOT EXISTS(SELECT 1 FROM int_tarefas WHERE id IN(${tarefasDoProcesso}) AND estado='EM_EXECUCAO')`]],escritas:[...cancelarTarefas(tarefasDoProcesso),cancelarGerados('SELECT documento_id FROM dip_processo_documentos WHERE processo_id=$entidade'),...andamentoColacao(pedidoSql,"'CANCELADO'"),`UPDATE dip_processos SET cancelado_em=${INSTANTE},motivo_cancelamento=$motivo,versao=versao+1,atualizado_em=${INSTANTE} WHERE id=$entidade AND ${MARCA}`]})},
  {...base,codigo:'DIP.NOTA.ACRESCENTAR',validar:d=>!ehUuid(d.id)||extras(d,['id','texto'])||typeof d.texto!=='string'||!d.texto.trim()||d.texto.length>4000?{motivo:'CAMPO_INVALIDO'}:null,
   montar:({dados:d})=>({params:{texto:d.texto.trim()},precondicao:[['processo_existe','PROCESSO_INEXISTENTE','EXISTS(SELECT 1 FROM dip_processos WHERE id=$entidade)']],escritas:[`INSERT INTO dip_notas(processo_id,texto,autor_pessoa_id,registrada_em) SELECT $entidade,$texto,${ATOR},${INSTANTE} WHERE ${MARCA}`]})},
+ {...base,codigo:'DIP.PEDIDO.VINCULAR',uuids:['id','solicitacao_id'],validar:d=>validarIdVersao(d)??(extras(d,['id','versao','solicitacao_id','versao_pedido','motivo'])||!ehUuid(d.solicitacao_id)||!Number.isInteger(d.versao_pedido)||d.versao_pedido<1||typeof d.motivo!=='string'||d.motivo.trim().length<3||d.motivo.length>1000?{motivo:'CAMPO_INVALIDO'}:null),
+  montar:({dados:d})=>({params:{versao:d.versao,pedido:d.solicitacao_id,vpedido:d.versao_pedido,motivo:d.motivo.trim()},precondicao:[['versao','VERSAO_SUPERADA',processoNaVersao],
+   ['mesma_pessoa_colacao','PEDIDO_DE_OUTRA_PESSOA',"EXISTS(SELECT 1 FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id JOIN dip_processos p ON p.id=$entidade WHERE s.id=$pedido AND s.versao=$vpedido AND s.identificacao_estado='CONFIRMADA' AND s.solicitante_pessoa_id=p.pessoa_id AND c.colacao_periodo_id=p.colacao_periodo_id)"],
+   ['processo_sem_outro_pedido','PROCESSO_JA_VINCULADO','EXISTS(SELECT 1 FROM dip_processos WHERE id=$entidade AND solicitacao_id IS NULL)'],['pedido_sem_processo','PEDIDO_JA_VINCULADO','NOT EXISTS(SELECT 1 FROM dip_processos WHERE solicitacao_id=$pedido)']],
+   escritas:[`UPDATE dip_processos SET solicitacao_id=$pedido WHERE id=$entidade AND ${MARCA}`,iniciarConferencia('$pedido','EXISTS(SELECT 1 FROM dip_processos WHERE id=$entidade AND versao>1)'),...encaminharPedido().map(q=>q.replaceAll('$entidade','$pedido')),
+    `INSERT INTO dip_notas(processo_id,texto,autor_pessoa_id,registrada_em) SELECT $entidade,'Vinculação explícita do pedido: '||$motivo,${ATOR},${INSTANTE} WHERE ${MARCA}`,atualizarProcesso]})},
  {...base,codigo:'DIP.ENCAMINHAMENTO.EXECUTAR',entidade:'col_pedidos',validar:d=>!ehUuid(d.id)||extras(d,['id'])?{motivo:'CAMPO_INVALIDO'}:null,
   montar:()=>({precondicao:[['pedido_existe','PEDIDO_INEXISTENTE','EXISTS(SELECT 1 FROM col_pedidos WHERE solicitacao_id=$entidade)']],escritas:encaminharPedido()}),resultado:async(db,id)=>(await todas(db,'SELECT resultado,motivo_codigo,processo_id FROM dip_encaminhamentos WHERE solicitacao_id=$id ORDER BY id DESC LIMIT 1',{id})).linhas[0]??null},
  {...base,codigo:'DIP.RELATORIO.GERAR',natureza:'LEITURA',entidadeId:()=>null,validar:validarFiltro,
@@ -102,6 +122,9 @@ export const operacoes=[
 ];
 
 export const reacoes=[
+ {fato:'pes.PESSOA_INCORPORADA',conflitos:[['processos_sem_colisao','PROCESSO_COLACAO_DUPLICADO',"NOT EXISTS(SELECT 1 FROM dip_processos a JOIN dip_processos b ON b.pessoa_id=$fica AND b.colacao_periodo_id=a.colacao_periodo_id AND b.cancelado_em IS NULL WHERE a.pessoa_id=$entidade AND a.cancelado_em IS NULL)"]],instrucoes:()=>[
+ `UPDATE dip_processos SET pessoa_id=$fica,versao=versao+1,atualizado_em=${INSTANTE} WHERE pessoa_id=$entidade AND ${MARCA}`,
+ ]},
  ...['col.VERSAO_RECEBIDA','sol.IDENTIFICACAO_CONFIRMADA'].map(fato=>({fato,conflitos:[],instrucoes:encaminharPedido})),
  ...reacoesDocumentos,
 ];

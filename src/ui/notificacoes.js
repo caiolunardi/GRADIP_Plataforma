@@ -35,6 +35,12 @@ export const dataCurta=iso=>{const t=Date.parse(iso??'');return Number.isFinite(
 // Tarefas de um serviço, da mais urgente para a informativa.
 // nivel: 'acao' (cabe à equipe agir) ou 'atencao' (algo impede o trabalho).
 export function tarefasAtendimento(r,{visto=null,agora=Date.now()}={}){
+ if(r?.servico==='COL')return [
+  [r.pendentes,'diplomas','col-processos','Processos de colação aguardam conferência','Abra as fichas e prossiga pelas quatro etapas.'],
+  [r.identificacoes,'pessoas','col-identificacoes','Pedidos de colação aguardam identificação','Confira a pessoa e registre a decisão na fila de identificação.'],
+  [r.bloqueados,'diplomas','col-bloqueados','Pedidos de colação têm encaminhamento bloqueado','Abra Pedidos recebidos para conferir o bloqueio e resolver a vinculação.'],
+  [r.falhas,'diplomas','col-falhas','Tarefas de documentos ou avisos falharam','Confira a situação da tarefa na ficha antes de solicitar outra versão ou envio.'],
+ ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,modulo,id,titulo,detalhe])=>({id,modulo,nivel:'acao',quantidade:n,novo:false,titulo:n+' — '+titulo,detalhe,acao:'Conferir pendências',rota:'#/servidor/'+modulo}));
  if(!r||!Number.isInteger(r.pendentes))return [];
  const sv=SERVICOS[r.servico]??SERVICOS.TRT,id=x=>sv.prefixo+'-'+x;
  const t=[],pend=inteiro(r.pendentes),semId=Math.min(pend,inteiro(r.pendentes_sem_identificacao)),semAviso=inteiro(r.concluidos_sem_aviso),falhas=inteiro(r.avisos_nao_entregues);

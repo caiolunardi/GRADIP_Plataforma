@@ -1,0 +1,18 @@
+.b7 {min-width:0}
+.b7-fields {border:0;padding:0;margin:0;min-width:0}
+.b7-fields>legend {font-weight:700;margin-block:1rem}
+.b7 .field-grid {align-items:end}
+.b7 .panel {margin-block:1rem}
+.b7 form {display:grid;gap:1rem}
+.b7 form+form {margin-top:1.5rem}
+.b7-actions {display:flex;gap:.65rem;flex-wrap:wrap;align-items:center;margin-block:1rem}
+.b7-documento,.b7-analise {border:1px solid var(--border,#b9c3ce);border-radius:.6rem;padding:1rem;margin-block:1rem;overflow-wrap:anywhere;min-width:0}
+.b7-docs {list-style:none;padding:0}
+.b7-docs li {display:grid;gap:.5rem;border-bottom:1px solid var(--border,#b9c3ce);padding-block:1rem}
+.b7-etapas {display:flex;flex-wrap:wrap;gap:1rem;padding-left:1.5rem;margin-block:1.5rem}
+.b7-etapas [aria-current] {font-weight:800;text-decoration:underline;text-underline-offset:.3em}
+.b7-json {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;max-height:24rem;overflow:auto}
+.b7 input[type=file] {width:100%;min-width:0;padding:.5rem}
+.b7 .trt-check {padding-block:.45rem}
+.b7 td,.b7 dd {overflow-wrap:anywhere}
+@media(max-width:700px){.b7 .panel-head{display:block}.b7 .field-grid{grid-template-columns:1fr}.b7 .b7-actions>.btn{max-width:100%}.b7-etapas{display:grid}}

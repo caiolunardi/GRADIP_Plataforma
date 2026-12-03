@@ -20,9 +20,11 @@ import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import { servicoAberto, janelaVigente } from './ins.mjs';
 import { instrucoesDeMensagem } from './int.mjs';
-import { instrucoesDeEmailPrincipal, emailDisponivel, pessoaDaIdentificacao } from './pes.mjs';
+import { instrucoesDeEmailPrincipal, emailDisponivel, pessoaDaIdentificacao, contatoDaIdentificacao } from './pes.mjs';
 import {reacoesDe} from '../catalogo.mjs';
+import {emailUsp,mestre} from '../pessoas-regras.mjs';
 import {nivelMenuSql} from '../portal-politica.mjs';
+import {emitirLeitura} from './doc/doc-leitura.mjs';
 import {ensaioCol} from '../col-modo.mjs';
 
 export const MODULO = 'sol';
@@ -42,6 +44,13 @@ export function registrarEncaminhamento(estadoSql,condicao='1',tipoEvento='ENCAM
  `INSERT INTO sol_eventos(solicitacao_id,tipo_codigo,tipo_evento_codigo,ocorrido_em,estado_anterior_codigo,estado_novo_codigo,versao_solicitacao,ator_pessoa_id,execucao_id,visivel_titular)
  SELECT id,tipo_codigo,'${tipoEvento}',${INSTANTE},estado_codigo,${estadoSql},versao+1,${ATOR},$exec,1 FROM sol_solicitacoes WHERE id=$entidade AND ${condicao} AND ${MARCA}`,
  `UPDATE sol_solicitacoes SET estado_codigo=${estadoSql},estado_alterado_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND ${condicao} AND ${MARCA}`,
+];}
+// Estado público do pedido acompanha cancelamento e expedição do processo.
+// O seletor vem do domínio, nunca de SQL enviado pelo navegador.
+export function andamentoColacao(pedido,estado){return [
+ `INSERT INTO sol_eventos(solicitacao_id,tipo_codigo,tipo_evento_codigo,ocorrido_em,estado_anterior_codigo,estado_novo_codigo,versao_solicitacao,ator_pessoa_id,execucao_id,visivel_titular)
+ SELECT id,'COL','ESTADO_ALTERADO',${INSTANTE},estado_codigo,${estado},versao+1,${ATOR},$exec,1 FROM sol_solicitacoes WHERE id=${pedido} AND estado_codigo<>${estado} AND ${MARCA}`,
+ `UPDATE sol_solicitacoes SET estado_codigo=${estado},estado_alterado_em=${INSTANTE},encerrado_em=CASE WHEN ${estado} IN ('CONCLUIDO','CANCELADO') THEN ${INSTANTE} ELSE NULL END,versao=versao+1 WHERE id=${pedido} AND estado_codigo<>${estado} AND ${MARCA}`,
 ];}
 export const LIMITE_TEXTO = 4000;
 // Escrita compartilhada pelos domínios, sem estes escreverem tabelas sol.
@@ -166,12 +175,17 @@ const EMAIL_DO_PEDIDO = '(SELECT email_envio FROM sol_solicitacoes WHERE id = $e
 const PRINCIPAL_DA_PESSOA = '(SELECT endereco FROM pes_emails WHERE pessoa_id = $pessoa AND principal = 1)';
 
 export const operacoes = [
+ {codigo:'SOL.IDENTIFICACAO.ANEXO_ABRIR',natureza:'LEITURA',exige:'PERFIL',entidade:'sol_solicitacoes',uuids:['id','documento_id'],entidadeId:d=>d.id,
+  escopo:"EXISTS(SELECT 1 FROM ace_sessoes WHERE id=$sessao AND portal='EQUIPE')",
+  validar:d=>!d.id||!d.documento_id||Object.keys(d).some(k=>!['id','documento_id'].includes(k))?{motivo:'CAMPO_INVALIDO'}:null,
+  montar:async({dados:d})=>{const r=await emitirLeitura('$doc','SOL.IDENTIFICACAO.ANEXO_ABRIR');return {...r,params:{...r.params,doc:d.documento_id},precondicao:[['anexo_pendente','DOCUMENTO_INDISPONIVEL',"EXISTS(SELECT 1 FROM col_documentos c JOIN col_pedidos p ON p.solicitacao_id=c.solicitacao_id JOIN sol_solicitacoes s ON s.id=p.solicitacao_id JOIN doc_documentos d ON d.id=c.documento_id WHERE c.solicitacao_id=$entidade AND c.versao=p.versao_conteudo_atual AND s.identificacao_estado='PENDENTE' AND d.id=$doc AND d.estado='NO_DRIVE')"]],leituras:[`SELECT json_object('documento_id',id,'versao',versao,'sha256',sha256,'formato',formato,'nome_arquivo',nome_arquivo,'tamanho_bytes',tamanho_bytes) dados FROM doc_documentos WHERE id=$doc AND ${MARCA}`]};},resultado:(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null},
   {
     codigo:'SOL.IDENTIFICACAO.FILA_CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'sol_solicitacoes',entidadeId:d=>d.id??null,
     escopo:"EXISTS(SELECT 1 FROM ace_sessoes WHERE id=$sessao AND (portal='EQUIPE' OR portal IS NULL))",
     validar:d=>Object.keys(d).some(k=>!['pagina','id'].includes(k))||(d.pagina!==undefined&&(!Number.isInteger(d.pagina)||d.pagina<0||d.pagina>10000))||(d.id!==undefined&&!/^[0-9a-f-]{36}$/.test(d.id))?{motivo:'CAMPO_INVALIDO'}:null,
     montar:({dados:d})=>({params:{offset:(d.pagina??0)*50,pedido:d.id??null},escritas:[],leituras:[`SELECT json_object('total',(SELECT count(*) FROM sol_solicitacoes WHERE identificacao_estado='PENDENTE'),
      'pendentes',json((SELECT json_group_array(json(x)) FROM (SELECT json_object('id',s.id,'protocolo',s.protocolo,'tipo',t.nome,'recebido_em',s.recebido_em,'versao',s.versao,'nome_informado',s.nome_informado,'numero_usp_informado',s.numero_usp_informado,'ingresso_ano_informado',s.ingresso_ano_informado,'email_envio',s.email_envio,'motivo',s.identificacao_motivo_codigo,
+     'anexos',json((SELECT json_group_array(json_object('id',d.id,'nome',t.nome,'nome_arquivo',d.nome_arquivo,'estado',d.estado)) FROM col_documentos cd JOIN col_pedidos cp ON cp.solicitacao_id=cd.solicitacao_id JOIN doc_documentos d ON d.id=cd.documento_id JOIN doc_tipos t ON t.codigo=d.tipo_codigo WHERE cd.solicitacao_id=s.id AND cd.versao=cp.versao_conteudo_atual)),
      'candidato',json((SELECT json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp) FROM pes_pessoas p WHERE p.numero_usp=s.numero_usp_informado AND p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL))) x
      FROM sol_solicitacoes s JOIN sol_tipos t ON t.codigo=s.tipo_codigo WHERE s.identificacao_estado='PENDENTE' AND ($pedido IS NULL OR s.id=$pedido) ORDER BY s.recebido_em,s.id LIMIT 50 OFFSET $offset))),
      'pagina',$offset/50) dados WHERE ${MARCA}`]}),resultado:(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null,
@@ -227,12 +241,14 @@ export const operacoes = [
             ['pendente_na_versao', 'VERSAO_SUPERADA', PENDENTE_NA_VERSAO],
             ...(criar?[['pessoa_nova','PESSOA_EXISTENTE','NOT EXISTS(SELECT 1 FROM pes_pessoas WHERE id=$pessoa)'],['numero_usp_livre','NUMERO_USP_EM_USO','NOT EXISTS(SELECT 1 FROM pes_pessoas WHERE numero_usp=$cad_nusp)'],['ingresso_valido','ANO_INGRESSO_INVALIDO',`$cad_ano<=CAST(strftime('%Y',${INSTANTE},'-3 hours') AS INTEGER)+1`]]:[['pessoa_ativa', 'PESSOA_INEXISTENTE_OU_INCORPORADA', 'EXISTS (SELECT 1 FROM pes_pessoas WHERE id = $pessoa AND incorporada_por_id IS NULL AND arquivada_em IS NULL)']]),
             ...(tipo==='COL'?[['motivo','MOTIVO_OBRIGATORIO','$motivo_texto IS NOT NULL']]:[]),
+            ...(trocar&&tipo==='COL'?[['mestre_preservado','MESTRE_PROTEGIDO',`(NOT ${mestre('$pessoa')} OR ${EMAIL_DO_PEDIDO}=(${emailUsp('$pessoa')}))`]]:[]),
             ...(trocar ? [['email_livre_para_a_pessoa', 'EMAIL_DE_OUTRA_PESSOA', emailDisponivel('$pessoa', EMAIL_DO_PEDIDO)]] : []),
           ],
           escritas: [
             ...(criar?pessoaDaIdentificacao():[]),
             decisao('$pessoa', trocar&&!criar ? `${PRINCIPAL_DA_PESSOA}, ${EMAIL_DO_PEDIDO}` : 'NULL, NULL', '$motivo_texto'),
             ...(trocar ? instrucoesDeEmailPrincipal({ pessoa: '$pessoa', endereco: EMAIL_DO_PEDIDO, tipo: '$tipo_email', origem: "'DECISAO_IDENTIFICACAO'" }) : []),
+            ...(trocar&&tipo==='COL'?contatoDaIdentificacao('$pessoa',EMAIL_DO_PEDIDO):[]),
             evento(inicial),
             alteracao({ tabela: 'sol_solicitacoes', registro: '$entidade', campo: 'identificacao_estado', anterior: "'PENDENTE'", novo: "'CONFIRMADA'" }),
             `UPDATE sol_solicitacoes SET solicitante_pessoa_id = $pessoa, identificacao_estado = 'CONFIRMADA', identificacao_motivo_codigo = NULL, pessoa_provavel_id = NULL,

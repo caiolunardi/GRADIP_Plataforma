@@ -83,6 +83,12 @@ export async function transferirAnexo({api,preparado,envioUrl,fetchImpl=globalTh
  const documento_id=preparado.anexo.id;
  const r=await api.operacao('DOC.ANEXO.LIBERAR',{documento_id});
  const bilhete=r.devolvido?.bilhete;if(!bilhete)throw falha('RESPOSTA_INVALIDA');
+ return transferirComBilhete({preparado,bilhete,envioUrl,fetchImpl,esperar});
+}
+export async function transferirComBilhete({preparado,bilhete,envioUrl,fetchImpl=globalThis.fetch,esperar=ms=>new Promise(r=>setTimeout(r,ms))}){
+ if(!envioUrl)throw falha('ENVIO_DESLIGADO');
+ if(typeof bilhete!=='string')throw falha('RESPOSTA_INVALIDA');
+ const documento_id=preparado.anexo.id;
  const corpo=JSON.stringify({bilhete,conteudo_base64:base64(preparado.bytes)});
  for(let tentativa=0;;tentativa++){
   let j=null;

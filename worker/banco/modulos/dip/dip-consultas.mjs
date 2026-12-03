@@ -1,5 +1,5 @@
-import {MARCA,INSTANTE} from './unidade.mjs';
-import {nivelMenuSql} from './portal-politica.mjs';
+import {MARCA,INSTANTE} from '../../unidade.mjs';
+import {nivelMenuSql} from '../../portal-politica.mjs';
 
 export const etapaSql=(p='p')=>`CASE WHEN NOT EXISTS(SELECT 1 FROM dip_processo_etapas WHERE processo_id=${p}.id AND etapa_codigo='DADOS_PESSOAIS' AND situacao='OK') THEN 'DADOS_PESSOAIS'
  WHEN NOT EXISTS(SELECT 1 FROM dip_processo_etapas WHERE processo_id=${p}.id AND etapa_codigo='HISTORICO_ESCOLAR' AND situacao='OK') THEN 'HISTORICO_ESCOLAR'

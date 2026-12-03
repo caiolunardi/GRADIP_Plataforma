@@ -1,7 +1,7 @@
 -- =====================================================================
 -- MIGRATION 0061_col_pedidos_colacao.sql · GRADIP Plataforma · banco, pacote P4
 -- Gerada por docs/banco/ferramentas/migracoes.mjs a partir do DDL anotado
--- docs/banco/ddl/proposta/61_col.sql (sha256 e5da2c45326b9d060e914ba440df5a48fa5f352061cce79126dc07ba234b7abd).
+-- docs/banco/ddl/proposta/61_col.sql (sha256 95346f4b18880447ba8a5bfb48cba7fba042c07b1ab953eb5622a0bb38b40226).
 -- Não edite à mão: mude o DDL anotado e gere de novo, no mesmo commit.
 -- Migration aplicada em banco compartilhado nunca é editada nem
 -- renumerada; correção é migration nova (MIGRACOES.md, seção 2).
@@ -17,6 +17,8 @@ INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, re
   ('COL', 'RECEBIDO', 'Recebido', 'Recebido', 'ABERTA', 0, 1, 0, 1, 'Protocolado com identificação confirmada, ainda não levado ao Gerenciador de Diplomas. Com a DP-19 aprovada, dura até a reação do encaminhamento, logo depois do batch do fato (R5); pedido que fica aqui com a identificação confirmada é reação que falhou, retomada por DIP.ENCAMINHAMENTO.EXECUTAR.', 1),
   ('COL', 'AGUARDANDO_IDENTIFICACAO', 'Aguardando identificação', 'Cadastro em conferência', 'ABERTA', 1, 0, 0, 2, 'Protocolado com identificação pendente; está na fila do módulo Pessoas.', 1),
   ('COL', 'ENCAMINHADO', 'Encaminhado ao Gerenciador de Diplomas', 'Em análise pela equipe', 'ABERTA', 0, 0, 0, 3, 'Ligado a um processo de diploma; o andamento passa a ser o do processo.', 1),
+  ('COL','CONCLUIDO','Diploma expedido','Atendimento concluído','ENCERRADA',0,0,0,6,'Todas as habilitações concluídas tiveram expedição confirmada pela equipe.',1),
+  ('COL','CANCELADO','Processo cancelado','Processo cancelado pela equipe','ENCERRADA',0,0,0,7,'Cancelamento motivado do processo; documentos e histórico preservados.',1),
   ('COL', 'BLOQUEADO', 'Encaminhamento bloqueado', 'Em conferência', 'ABERTA', 1, 0, 0, 4, 'Não pôde ser encaminhado sozinho (por exemplo, já existe processo da pessoa nesta colação sem pedido); a equipe resolve.', 1),
   ('COL', 'REJEITADO_IDENTIFICACAO', 'Identificação rejeitada', 'Encerrado: você pode enviar um novo pedido', 'ENCERRADA', 0, 0, 1, 5, 'A equipe rejeitou a identificação com motivo, mostrado ao aluno (decisão de 11/11/2026, COL-R13).', 1);
 
@@ -132,6 +134,8 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('COL.PEDIDO.ENVIAR', 'col', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Protocola o pedido: prazo conferido uma vez com o instante do servidor, identificação, documentos e recibo; mesma chave devolve o mesmo protocolo. Publica o fato col.VERSAO_RECEBIDA (R5).', '0.1.0', 1),
   ('COL.PEDIDO.CORRIGIR', 'col', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Nova versão do pedido ativo da conta nesta colação, só com prazo aberto e conferência não iniciada (col_pedidos.conferencia_iniciada_em vazia); correção sem mudança é recusada. Publica o fato col.VERSAO_RECEBIDA (R5).', '0.1.0', 1),
   ('COL.PEDIDOS.LISTAR', 'col', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Lista os pedidos de colação para a equipe.', '0.1.0', 1),
+  ('COL.DOCUMENTO.ABRIR','col','LEITURA','PERFIL','ALTA',1,'Lê um anexo do pedido e das suas versões, com autorização atual da equipe de diplomas.','0.1.0',1),
+  ('COL.PEDIDO.VERSAO.ABRIR','col','LEITURA','PERFIL','MEDIA',1,'Lê uma versão imutável do pedido e a relação de anexos daquela versão.','0.1.0',1),
   ('COL.PEDIDO.ABRIR', 'col', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Abre um pedido com versões, documentos e eventos.', '0.1.0', 1);
 
 -- @tabela col_configuracao
@@ -155,4 +159,4 @@ INSERT INTO ace_operacoes(codigo,modulo_codigo,natureza,exige,criticidade,le_dad
  ('COL.CONFIGURACAO.CONSULTAR','col','LEITURA','PERFIL','MEDIA',0,'Consulta o semestre de referência da colação.','0.1.0',1),
  ('COL.CONFIGURACAO.SALVAR','col','ALTERACAO','PERFIL','ALTA',0,'Configura o semestre de referência com versão, preservando os pedidos anteriores.','0.1.0',1);
 -- ==== registro da migration (I-3): checksum_sha256 = SHA-256 deste arquivo, com fins de linha LF e este valor trocado por 64 zeros ====
-INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0061_col_pedidos_colacao.sql', 'col', 'EXPANSAO', 0, 'Pedido e versões de colação, com identificação provisória, documentos e prazo por semestre de referência.', 'ADR-B006', 'COL-R01, COL-R02, COL-R03, COL-R05, SOL-R02', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'd53e45508d1b735927983543d71737c35cfa2515bbd2e502f4475f86236e157d');
+INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0061_col_pedidos_colacao.sql', 'col', 'EXPANSAO', 0, 'Pedido e versões de colação, com identificação provisória, documentos e prazo por semestre de referência.', 'ADR-B006', 'COL-R01, COL-R02, COL-R03, COL-R05, SOL-R02', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'df4a02b77d874317dd5567fe469af85eebc13f552579054dc9cdf3700dfcf4ff');

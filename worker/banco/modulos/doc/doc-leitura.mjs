@@ -1,14 +1,14 @@
-import {MARCA,INSTANTE} from './unidade.mjs';
-import {sha256Hex} from './impressao.mjs';
-import {todas} from './d1.mjs';
-import {nivelMenuSql,DONO_DA_ATRIBUICAO} from './portal-politica.mjs';
+import {MARCA,INSTANTE} from '../../unidade.mjs';
+import {sha256Hex} from '../../impressao.mjs';
+import {todas} from '../../d1.mjs';
+import {nivelMenuSql,DONO_DA_ATRIBUICAO} from '../../portal-politica.mjs';
 
 const resumo=s=>sha256Hex(new TextEncoder().encode(s));
-export async function emitirLeitura(documentoSql){
+export async function emitirLeitura(documentoSql,operacao='DIP.DOCUMENTO.ABRIR'){
  const token=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
- return {params:{leitura_id:crypto.randomUUID(),leitura_hash:await resumo(token)},devolver:{leitura:token},escritas:[
-  `INSERT INTO doc_leituras(id,documento_id,documento_versao,identidade_id,sessao_id,token_hash,emitido_em,expira_em)
-   SELECT $leitura_id,${documentoSql},(SELECT versao FROM doc_documentos WHERE id=${documentoSql}),$conta,$sessao,$leitura_hash,${INSTANTE},strftime('%Y-%m-%dT%H:%M:%fZ',${INSTANTE},'+2 minutes') WHERE ${MARCA}`,
+ return {params:{leitura_id:crypto.randomUUID(),leitura_hash:await resumo(token),leitura_operacao:operacao},devolver:{leitura:token},escritas:[
+  `INSERT INTO doc_leituras(id,documento_id,operacao_codigo,documento_versao,identidade_id,sessao_id,token_hash,emitido_em,expira_em)
+   SELECT $leitura_id,${documentoSql},$leitura_operacao,(SELECT versao FROM doc_documentos WHERE id=${documentoSql}),$conta,$sessao,$leitura_hash,${INSTANTE},strftime('%Y-%m-%dT%H:%M:%fZ',${INSTANTE},'+2 minutes') WHERE ${MARCA}`,
  ]};
 }
 export async function leituraPeloToken(db,token){
@@ -18,14 +18,18 @@ export async function leituraPeloToken(db,token){
 // O bilhete não substitui sessão nem autorização: revogar acesso entre a
 // emissão e o uso impede a leitura. Não transporta ID do Drive do cliente.
 const permissao=`EXISTS(SELECT 1 FROM ace_atribuicoes a JOIN ace_identidades i ON i.id=l.identidade_id JOIN ace_perfis p ON p.modulo_codigo=a.modulo_codigo AND p.codigo=a.perfil_codigo AND p.ativo=1
- JOIN ace_perfil_operacoes po ON po.modulo_codigo=a.modulo_codigo AND po.perfil_codigo=a.perfil_codigo AND po.operacao_codigo='DIP.DOCUMENTO.ABRIR'
+ JOIN ace_perfil_operacoes po ON po.modulo_codigo=a.modulo_codigo AND po.perfil_codigo=a.perfil_codigo AND po.operacao_codigo=l.operacao_codigo
  WHERE ${DONO_DA_ATRIBUICAO} AND a.revogada_em IS NULL AND a.inicio_em<=${INSTANTE} AND (a.fim_em IS NULL OR ${INSTANTE}<a.fim_em))`;
 export const operacaoLeitura={
  codigo:'DOC.LEITURA.USAR',natureza:'INTEGRACAO',exige:'SISTEMA',chamador:'adaptador',entidade:'doc_leituras',uuids:['leitura_id'],entidadeId:d=>d.leitura_id,
  validar:d=>!d.leitura_id||Object.keys(d).some(k=>!['leitura_id'].includes(k))?{motivo:'CAMPO_INVALIDO'}:null,
  montar:({env})=>({precondicao:[['leitura_autorizada','LEITURA_INDISPONIVEL',`EXISTS(SELECT 1 FROM doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id JOIN ace_identidades i ON i.id=l.identidade_id JOIN ace_sessoes s ON s.id=l.sessao_id AND s.identidade_id=i.id
  WHERE l.id=$entidade AND l.usado_em IS NULL AND ${INSTANTE}<l.expira_em AND d.estado='NO_DRIVE' AND d.versao=l.documento_versao AND i.bloqueada_em IS NULL AND i.vinculacao='MANUAL' AND s.encerrada_em IS NULL AND ${INSTANTE}<s.expira_em AND s.portal='EQUIPE' AND ${permissao}
- ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('diplomas').replaceAll('$conta','l.identidade_id')+'>=1':''})`]],
+ AND ((l.operacao_codigo='DIP.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM dip_processo_documentos v JOIN dip_processos p ON p.id=v.processo_id WHERE v.documento_id=d.id AND v.retirado_em IS NULL AND p.cancelado_em IS NULL AND p.pessoa_id=d.pessoa_id)
+ ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('diplomas').replaceAll('$conta','l.identidade_id')+'>=1':''})
+ OR (l.operacao_codigo='COL.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM col_documentos c WHERE c.documento_id=d.id) ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('diplomas').replaceAll('$conta','l.identidade_id')+'>=1':''})
+ OR (l.operacao_codigo='SOL.IDENTIFICACAO.ANEXO_ABRIR' AND EXISTS(SELECT 1 FROM col_documentos c JOIN col_pedidos p ON p.solicitacao_id=c.solicitacao_id JOIN sol_solicitacoes z ON z.id=p.solicitacao_id WHERE c.documento_id=d.id AND c.versao=p.versao_conteudo_atual AND z.identificacao_estado='PENDENTE')
+ ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('pessoas').replaceAll('$conta','l.identidade_id')+'>=2':''})))`]],
  escritas:[`UPDATE doc_leituras SET usado_em=${INSTANTE} WHERE id=$entidade AND ${MARCA}`],
  leituras:[`SELECT json_object('documento_id',d.id,'drive_arquivo_id',d.drive_arquivo_id,'formato',d.formato,'sha256',d.sha256,'tamanho_bytes',d.tamanho_bytes,'nome_arquivo',d.nome_arquivo) dados FROM doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id WHERE l.id=$entidade AND ${MARCA}`]}),
  resultado:(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null,

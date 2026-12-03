@@ -56,6 +56,12 @@ export function instrucoesDeMensagem({ modulo, finalidade, destinatario, entidad
 // uma coluna endereco (ou nenhuma linha).
 export const responderParaDaMensagem = () => [`UPDATE int_mensagens SET responder_para = $responder WHERE id = $mensagem AND $responder IS NOT NULL AND ${MARCA}`];
 export const copiaDaMensagemPor = (enderecoSql) => [`INSERT INTO int_mensagem_destinatarios (mensagem_id, endereco, papel, pessoa_id) SELECT $mensagem, c.endereco, 'CC', NULL FROM (${enderecoSql}) AS c WHERE ${MARCA}`];
+// Cancelamento motivado pelo domínio antes de o adaptador reservar a tarefa.
+// Tarefa em execução precisa ser concluída antes (guarda no domínio).
+export function cancelarTarefas(tarefas,codigo='PROCESSO_CANCELADO'){return [
+ `UPDATE int_mensagens SET estado='CANCELADA' WHERE tarefa_id IN(${tarefas}) AND estado IN ('RASCUNHO','PRONTA') AND ${MARCA}`,
+ `UPDATE int_tarefas SET estado='CANCELADA',concluida_em=${INSTANTE},erro_codigo='${codigo}',erro_mensagem='Cancelamento motivado pela equipe.' WHERE id IN(${tarefas}) AND estado IN ('PENDENTE','FALHA_REPROCESSAVEL') AND ${MARCA}`,
+];}
 // Tarefa de outro tipo, presa à marca. A chave de deduplicação é a intenção
 // (INTEGRACOES_GOOGLE.md, seção 4): repetir o fato não cria outra tarefa.
 export function instrucoesDeTarefa({ id = '$tarefa', tipo, modulo, entidadeTabela, entidadeId = '$entidade', chave, payload = 'NULL', condicao = '', de = '' }) {

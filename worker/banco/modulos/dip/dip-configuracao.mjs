@@ -1,5 +1,5 @@
-import {MARCA,INSTANTE,ATOR} from './unidade.mjs';
-import {ehUuid} from './uuid.mjs';
+import {MARCA,INSTANTE,ATOR} from '../../unidade.mjs';
+import {ehUuid} from '../../uuid.mjs';
 import {BASE_DIP,parse,dataISO} from './dip-comum.mjs';
 import {editavel} from './dip-consultas.mjs';
 const drive=v=>v===null||(typeof v==='string'&&/^[A-Za-z0-9_-]{10,200}$/.test(v));

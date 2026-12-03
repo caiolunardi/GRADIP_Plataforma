@@ -96,7 +96,7 @@ test('M13 B-01 1: o manifesto publica o Web App para qualquer pessoa (ANYONE_ANO
   // Entradas do Web App: só o doPost, que só chama o receberEnvio_.
   const fonte = ler('adaptador', 'apps-script', 'Codigo.js');
   assert.equal(/function\s+doGet\s*\(/.test(fonte), false, 'sem doGet');
-  assert.match(fonte, /function doPost\(e\) \{\n {2}return ContentService\.createTextOutput\(JSON\.stringify\(receberEnvio_\(e, chamarWorker_\)\)\)\.setMimeType\(ContentService\.MimeType\.JSON\);\n\}/);
+  assert.match(fonte, /function doPost\(e\)/);assert.match(fonte, /receberEnvio_\(e, chamarWorker_\)/);assert.match(fonte, /documentos\/ler/);assert.match(fonte, /Object\.keys\(p\)\.length===1/);
   // O cliente pessoal do login só faz o "Fazer login com o Google" (escopos
   // básicos): nenhuma das páginas pede token de acesso nem escopo do Google.
   for (const pagina of ['login_ensaio.html', 'envio_ensaio.html']) {

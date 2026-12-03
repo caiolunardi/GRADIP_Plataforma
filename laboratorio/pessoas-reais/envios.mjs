@@ -38,7 +38,7 @@ export function lerEnvios(privada,opcoes){const p=join(privada,ARQUIVO_ENVIOS);i
 
 // Só o Worker da equipe recebe o adaptador e manda avisos; com os anexos,
 // ele também aceita o bilhete (ENVIO_DIRETO) e o do aluno mostra o envio.
-export const varsEnvios=e=>e?{ADAPTADOR_AUDIENCIAS:e.adaptador_audiencia,RESPONDER_PARA_GRADUACAO:e.responder_para,...(e.anexos?{ENVIO_DIRETO:'1'}:{})}:{};
+export const varsEnvios=e=>e?{ADAPTADOR_AUDIENCIAS:e.adaptador_audiencia,RESPONDER_PARA_GRADUACAO:e.responder_para,...(e.anexos?{ENVIO_DIRETO:'1',ENVIO_DIRETO_URL:e.anexos.envio_direto_url}:{})}:{};
 export const varsAnexosAluno=e=>e?.anexos?{ENVIO_DIRETO_URL:e.anexos.envio_direto_url}:{};
 
 // A pasta dos alunos (RAIZ_ALUNOS), uma por ambiente. Entra uma vez; trocar

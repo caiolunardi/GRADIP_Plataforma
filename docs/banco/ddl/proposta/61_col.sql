@@ -13,6 +13,8 @@ INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, re
   ('COL', 'RECEBIDO', 'Recebido', 'Recebido', 'ABERTA', 0, 1, 0, 1, 'Protocolado com identificação confirmada, ainda não levado ao Gerenciador de Diplomas. Com a DP-19 aprovada, dura até a reação do encaminhamento, logo depois do batch do fato (R5); pedido que fica aqui com a identificação confirmada é reação que falhou, retomada por DIP.ENCAMINHAMENTO.EXECUTAR.', 1),
   ('COL', 'AGUARDANDO_IDENTIFICACAO', 'Aguardando identificação', 'Cadastro em conferência', 'ABERTA', 1, 0, 0, 2, 'Protocolado com identificação pendente; está na fila do módulo Pessoas.', 1),
   ('COL', 'ENCAMINHADO', 'Encaminhado ao Gerenciador de Diplomas', 'Em análise pela equipe', 'ABERTA', 0, 0, 0, 3, 'Ligado a um processo de diploma; o andamento passa a ser o do processo.', 1),
+  ('COL','CONCLUIDO','Diploma expedido','Atendimento concluído','ENCERRADA',0,0,0,6,'Todas as habilitações concluídas tiveram expedição confirmada pela equipe.',1),
+  ('COL','CANCELADO','Processo cancelado','Processo cancelado pela equipe','ENCERRADA',0,0,0,7,'Cancelamento motivado do processo; documentos e histórico preservados.',1),
   ('COL', 'BLOQUEADO', 'Encaminhamento bloqueado', 'Em conferência', 'ABERTA', 1, 0, 0, 4, 'Não pôde ser encaminhado sozinho (por exemplo, já existe processo da pessoa nesta colação sem pedido); a equipe resolve.', 1),
   ('COL', 'REJEITADO_IDENTIFICACAO', 'Identificação rejeitada', 'Encerrado: você pode enviar um novo pedido', 'ENCERRADA', 0, 0, 1, 5, 'A equipe rejeitou a identificação com motivo, mostrado ao aluno (decisão de 11/11/2026, COL-R13).', 1);
 
@@ -128,6 +130,8 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('COL.PEDIDO.ENVIAR', 'col', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Protocola o pedido: prazo conferido uma vez com o instante do servidor, identificação, documentos e recibo; mesma chave devolve o mesmo protocolo. Publica o fato col.VERSAO_RECEBIDA (R5).', '0.1.0', 1),
   ('COL.PEDIDO.CORRIGIR', 'col', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Nova versão do pedido ativo da conta nesta colação, só com prazo aberto e conferência não iniciada (col_pedidos.conferencia_iniciada_em vazia); correção sem mudança é recusada. Publica o fato col.VERSAO_RECEBIDA (R5).', '0.1.0', 1),
   ('COL.PEDIDOS.LISTAR', 'col', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Lista os pedidos de colação para a equipe.', '0.1.0', 1),
+  ('COL.DOCUMENTO.ABRIR','col','LEITURA','PERFIL','ALTA',1,'Lê um anexo do pedido e das suas versões, com autorização atual da equipe de diplomas.','0.1.0',1),
+  ('COL.PEDIDO.VERSAO.ABRIR','col','LEITURA','PERFIL','MEDIA',1,'Lê uma versão imutável do pedido e a relação de anexos daquela versão.','0.1.0',1),
   ('COL.PEDIDO.ABRIR', 'col', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Abre um pedido com versões, documentos e eventos.', '0.1.0', 1);
 
 -- @tabela col_configuracao

@@ -1,9 +1,9 @@
 // Reação ao recebimento/correção e à identificação: no mesmo batch do
 // fato. A reação não emite identidade nem abre outra autorização.
-import {MARCA,INSTANTE,ATOR} from './unidade.mjs';
-import {UUID_SQL} from './modulos/int.mjs';
-import {documentosParaPessoa} from './modulos/doc.mjs';
-import {registrarEncaminhamento} from './modulos/sol.mjs';
+import {MARCA,INSTANTE,ATOR} from '../../unidade.mjs';
+import {UUID_SQL} from '../int.mjs';
+import {documentosParaPessoa} from '../doc.mjs';
+import {registrarEncaminhamento} from '../sol.mjs';
 
 export const processoDoPedido="(SELECT id FROM dip_processos WHERE solicitacao_id=$entidade AND cancelado_em IS NULL)";
 const PESSOA="(SELECT solicitante_pessoa_id FROM sol_solicitacoes WHERE id=$entidade AND identificacao_estado='CONFIRMADA')";
@@ -17,13 +17,13 @@ export function encaminharPedido(){return [
  `INSERT INTO dip_processos(id,pessoa_id,colacao_periodo_id,solicitacao_id,origem,criado_em,criado_por_pessoa_id,atualizado_em)
  SELECT ${UUID_SQL},s.solicitante_pessoa_id,c.colacao_periodo_id,s.id,'ENCAMINHAMENTO',${INSTANTE},${ATOR},${INSTANTE}
  FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id WHERE s.id=$entidade AND ${elegivel}
- AND NOT EXISTS(SELECT 1 FROM dip_processos p WHERE p.pessoa_id=s.solicitante_pessoa_id AND p.colacao_periodo_id=c.colacao_periodo_id) AND ${MARCA}`,
+ AND NOT EXISTS(SELECT 1 FROM dip_processos p WHERE p.pessoa_id=s.solicitante_pessoa_id AND p.colacao_periodo_id=c.colacao_periodo_id AND p.cancelado_em IS NULL) AND NOT EXISTS(SELECT 1 FROM dip_processos WHERE solicitacao_id=$entidade) AND ${MARCA}`,
  `INSERT INTO dip_encaminhamentos(solicitacao_id,versao,resultado,motivo_codigo,processo_id,origem,ocorrido_em,execucao_id)
  SELECT c.solicitacao_id,c.versao_conteudo_atual,
  CASE WHEN ${processoDoPedido} IS NULL THEN 'BLOQUEADO' WHEN c.conferencia_iniciada_em IS NOT NULL THEN 'CORRECAO_RETIDA'
  WHEN EXISTS(SELECT 1 FROM dip_encaminhamentos WHERE solicitacao_id=c.solicitacao_id AND resultado IN ('ENCAMINHADO','CORRECAO_APLICADA')) THEN 'CORRECAO_APLICADA' ELSE 'ENCAMINHADO' END,
  CASE WHEN ${processoDoPedido} IS NULL THEN 'PROCESSO_DA_PESSOA_JA_EXISTENTE' WHEN c.conferencia_iniciada_em IS NOT NULL THEN 'CONFERENCIA_INICIADA' END,
- ${processoDoPedido},CASE WHEN (SELECT operacao_codigo FROM aud_eventos WHERE execucao_id=$exec)='DIP.ENCAMINHAMENTO.EXECUTAR' THEN 'ADMINISTRADOR' ELSE 'AUTOMATICO' END,${INSTANTE},$exec
+ ${processoDoPedido},CASE WHEN (SELECT operacao_codigo FROM aud_eventos WHERE execucao_id=$exec) IN ('DIP.ENCAMINHAMENTO.EXECUTAR','DIP.PEDIDO.VINCULAR') THEN 'ADMINISTRADOR' ELSE 'AUTOMATICO' END,${INSTANTE},$exec
  FROM col_pedidos c WHERE c.solicitacao_id=$entidade AND ${elegivel} AND ${MARCA}`,
  `UPDATE dip_processos SET rg_numero=v.rg_numero,telefone_celular=v.telefone_celular,email_alternativo=v.email_alternativo,por_procuracao=v.por_procuracao,
  procurador_nome=v.procurador_nome,procurador_documento=v.procurador_documento,colacao_antecipada=v.colacao_antecipada,permanecera_matriculado=v.permanecera_matriculado,atualizado_em=${INSTANTE},

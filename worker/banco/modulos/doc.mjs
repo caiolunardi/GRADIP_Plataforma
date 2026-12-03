@@ -13,7 +13,7 @@ import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import { sha256Hex } from '../impressao.mjs';
 import { ehUuid } from '../uuid.mjs';
-import {operacaoLeitura} from '../doc-leitura.mjs';
+import {operacaoLeitura} from './doc/doc-leitura.mjs';
 import {instrucoesDeTarefa,UUID_SQL} from './int.mjs';
 
 export const MODULO = 'doc';

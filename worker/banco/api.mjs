@@ -21,7 +21,7 @@ import { limparEventoDeNavegacao, instrucoesDeNavegacao } from './modulos/aud.mj
 import { candidatas, reservadas, LIMITE_RESERVA } from './modulos/int.mjs';
 import { resumoDoBilhete, bilhetePeloResumo } from './modulos/doc.mjs';
 import { lote } from './d1.mjs';
-import {leituraPeloToken} from './doc-leitura.mjs';
+import {leituraPeloToken} from './modulos/doc/doc-leitura.mjs';
 
 const LIMITE_CORPO = 64 * 1024;
 const LIMITE_NAVEGACAO = 50;

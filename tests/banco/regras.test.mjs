@@ -220,7 +220,7 @@ test('DOC-R01: formato pelo conteúdo, até 10 MB e o limite do tipo, até 5 por
 
 test('DOC-R04: nenhuma operação apaga pasta ou documento; a incorporação move, não apaga', comCenario(async (c) => {
   const doc = [...c.servico.catalogo.values()].filter((o) => o.modulo === 'doc').map((o) => o.codigo);
-  assert.deepEqual(doc, ['DOC.ARQUIVO.RECEBER', 'DOC.BILHETE.EMITIR', 'DOC.BILHETE.USAR', 'DOC.BILHETE.CONCLUIR', 'DOC.BILHETES.ENCERRAR', 'DOC.ANEXO.LIBERAR', 'DOC.DOCUMENTOS.CONSULTAR']);
+  assert.deepEqual(doc, ['DOC.ARQUIVO.RECEBER', 'DOC.BILHETE.EMITIR', 'DOC.BILHETE.USAR', 'DOC.BILHETE.CONCLUIR', 'DOC.BILHETES.ENCERRAR', 'DOC.ANEXO.LIBERAR', 'DOC.LEITURA.USAR', 'DOC.DOCUMENTOS.CONSULTAR']);
   assert.equal((await alterar(c, 'DOC.ARQUIVO.RECEBER', c.quem.dup, uuid(530), { arquivos: [{ id: uuid(610), tipo_codigo: 'RG', nome_arquivo: 'rg.pdf', conteudo_base64: pdf() }] })).resposta, 'SUCESSO');
   await alterar(c, 'PES.PESSOA.INCORPORAR', c.quem.equipe, uuid(531), { id: P.DUP, fica_id: P.ALUNO, versao: 1, versao_fica: 1 });
   assert.equal((await um(c.db, 'SELECT count(*) AS n FROM doc_documentos')).n, 1);
@@ -289,7 +289,7 @@ test('SOL-R08: a rejeição encerra o pedido, mostra o motivo ao aluno e permite
   const novo = await enviar(c, c.quem.sem, uuid(583), { id: uuid(114), chave_envio: 'chave-ficticia-nova', nome_informado: 'Pessoa Ficticia Sem Cadastro' });
   assert.equal(novo.resposta, 'SUCESSO');
   const fora = await alterar(c, 'SOL.IDENTIFICACAO.DECIDIR', c.quem.equipe, uuid(584), { id: uuid(188), solicitacao_id: PEDIDO, decisao: 'PESSOA_CRIADA', versao: 2 });
-  assert.equal(fora.motivo, 'DECISAO_FORA_DO_P2');
+  assert.equal(fora.motivo, 'CAMPO_INVALIDO');
 }));
 
 test('SOL-R08 rodada 048: a pendência por divergência (pessoa provável, sem nome informado) é rejeitada, mostra o motivo e permite novo pedido', comCenario(async (c) => {

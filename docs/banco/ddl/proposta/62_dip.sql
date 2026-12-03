@@ -106,6 +106,7 @@ CREATE TABLE dip_habilitacoes (
   habilitacao_id TEXT NOT NULL REFERENCES ins_habilitacoes (id), -- N0 | Habilitação.
   situacao_declarada TEXT NOT NULL CHECK (situacao_declarada IN ('CONCLUIDA', 'PENDENTE')), -- N2 | O que o pedido declarou (ou a equipe registrou).
   ano_conclusao INTEGER NULL CHECK (ano_conclusao IS NULL OR (typeof(ano_conclusao) = 'integer' AND ano_conclusao BETWEEN 1900 AND 2200)), -- N2 | Ano de conclusão.
+  analise_confirmada_id INTEGER NULL REFERENCES dip_analises_historico(id), -- N1 | Análise que sustenta a decisão; NULL na conferência manual motivada.
   cumpre_requisitos TEXT NULL CHECK (cumpre_requisitos IS NULL OR cumpre_requisitos IN ('APTO', 'NAO_APTO', 'CONFERIR')), -- N2 | Conclusão da conferência de requisitos (resultado da análise confirmado pela equipe).
   colacao_realizada INTEGER NOT NULL DEFAULT 0 CHECK (colacao_realizada IN (0, 1)), -- N2 | "Colação {…} Realizada".
   diploma_emitido INTEGER NOT NULL DEFAULT 0 CHECK (diploma_emitido IN (0, 1)), -- N2 | "Diploma {…} Emitido".
@@ -182,6 +183,8 @@ CREATE TABLE dip_analises_historico (
   execucao_analise_id TEXT NOT NULL CHECK (length(execucao_analise_id) BETWEEN 8 AND 64), -- N1 | Execução da análise (agrupa as habilitações de uma mesma leitura); execucao_id do legado.
   sessao_analise_id TEXT NULL CHECK (sessao_analise_id IS NULL OR length(sessao_analise_id) <= 64), -- N1 | Sessão de análise ligada ao id e à versão do processo (sem preenchimento retroativo no legado).
   processo_id TEXT NOT NULL REFERENCES dip_processos (id), -- N1 | Processo (registro_id do legado).
+  pessoa_id TEXT NOT NULL REFERENCES pes_pessoas(id), -- N1 | Identidade canônica observada na análise, preservada após incorporação.
+  pessoa_versao INTEGER NOT NULL CHECK(pessoa_versao>=1), -- N1 | Mudança de cadastro entre análise e confirmação exige nova leitura.
   versao_processo INTEGER NOT NULL CHECK (typeof(versao_processo) = 'integer' AND versao_processo >= 1), -- N1 | Versão do processo analisada.
   habilitacao_id TEXT NOT NULL REFERENCES ins_habilitacoes (id), -- N0 | Habilitação analisada.
   conjunto_id TEXT NULL REFERENCES rc_conjuntos (id), -- N0 | Conjunto de regras usado; NULL quando nenhum ou mais de um ATIVO (sem decisão automática, DIP-R06).
@@ -304,12 +307,14 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('DIP.PROCESSO.CANCELAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Cancela o processo com motivo; nada é apagado no Drive.', '0.1.0', 1),
   ('DIP.ETAPA.SALVAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Grava a situação de uma etapa; a primeira linha de DADOS_PESSOAIS marca no mesmo batch, pelo repositório de col, o início da conferência no pedido de colação ligado (COL-R02, R5).', '0.1.0', 1),
   ('DIP.HABILITACAO.SALVAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Grava conclusão, requisitos, colação realizada e diploma emitido de uma habilitação.', '0.1.0', 1),
+  ('DIP.DOCUMENTO.RETOMAR','dip','ALTERACAO','PERFIL','ALTA',0,'Renova o bilhete de arquivo pendente do processo sem mudar bytes, documento ou versão.','0.1.0',1),
   ('DIP.DOCUMENTO.ENVIAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Equipe envia documento; nunca substitui o existente: cria registro novo que aponta para o anterior.', '0.1.0', 1),
   ('DIP.DOCUMENTO.DESVINCULAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Retira a ligação de um documento com o processo; o arquivo fica no Drive.', '0.1.0', 1),
   ('DIP.DOCUMENTO.GERAR', 'dip', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Pede a geração de ofício ou certificado pelo modelo (tarefa DOCS.DOCUMENTO.GERAR).', '0.1.0', 1),
   ('DIP.ALUNO.AVISAR', 'dip', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Cria o e-mail de colação ou de diploma e a tarefa de envio.', '0.1.0', 1),
   ('DIP.HISTORICO.ANALISAR', 'dip', 'ALTERACAO', 'PERFIL', 'MEDIA', 0, 'Lê o histórico em PDF e grava o resultado por habilitação.', '0.1.0', 1),
   ('DIP.HISTORICO.CONFIRMAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Confirma o resultado de uma análise.', '0.1.0', 1),
+  ('DIP.PEDIDO.VINCULAR','dip','ALTERACAO','PERFIL','ALTA',0,'Resolve encaminhamento bloqueado vinculando explicitamente pedido confirmado ao processo da mesma pessoa e colação, preservando conferência iniciada.','0.1.0',1),
   ('DIP.ENCAMINHAMENTO.EXECUTAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Leva ao processo os pedidos de colação elegíveis (identificação confirmada ou aprovada, maior versão recebida). Com a DP-19, reprocessa o que a reação automática não fez.', '0.1.0', 1),
   ('DIP.SIGNATARIO.SALVAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Troca o signatário dos documentos gerados.', '0.1.0', 1),
   ('DIP.NOTA.ACRESCENTAR', 'dip', 'ALTERACAO', 'PERFIL', 'BAIXA', 0, 'Acrescenta nota ao processo.', '0.1.0', 1);
@@ -341,12 +346,13 @@ CREATE TABLE dip_configuracao (
 );
 INSERT INTO dip_configuracao(id) VALUES(1);
 INSERT INTO ace_operacoes(codigo,modulo_codigo,natureza,exige,criticidade,le_dado_restrito,descricao,desde,ativa) VALUES
+ ('DIP.RESUMO.CONSULTAR','dip','LEITURA','PERFIL','BAIXA',0,'Conta pendências operacionais sem transportar nomes ou documentos.','0.1.0',1),
  ('DIP.CONFIGURACAO.CONSULTAR','dip','LEITURA','PERFIL','MEDIA',0,'Consulta modelos e dados aprovados para a cerimônia.','0.1.0',1),
  ('DIP.CONFIGURACAO.SALVAR','dip','ALTERACAO','PERFIL','ALTA',0,'Configura modelos e cerimônia com versão, sem gerar nem enviar documentos.','0.1.0',1),
  ('DIP.RELATORIO.GERAR','dip','LEITURA','PERFIL','MEDIA',1,'Dados para lista de formandos e relatórios, sob a autorização atual.','0.1.0',1);
 INSERT INTO ace_perfil_operacoes(modulo_codigo,perfil_codigo,operacao_codigo)
- SELECT 'dip','ADMINISTRADOR',codigo FROM ace_operacoes WHERE codigo IN ('DIP.CONFIGURACAO.CONSULTAR','DIP.CONFIGURACAO.SALVAR','DIP.RELATORIO.GERAR');
-INSERT INTO ace_perfil_operacoes(modulo_codigo,perfil_codigo,operacao_codigo) VALUES('dip','LEITOR','DIP.CONFIGURACAO.CONSULTAR');
+ SELECT 'dip','ADMINISTRADOR',codigo FROM ace_operacoes WHERE codigo IN ('DIP.RESUMO.CONSULTAR','DIP.CONFIGURACAO.CONSULTAR','DIP.CONFIGURACAO.SALVAR','DIP.RELATORIO.GERAR');
+INSERT INTO ace_perfil_operacoes(modulo_codigo,perfil_codigo,operacao_codigo) VALUES('dip','LEITOR','DIP.CONFIGURACAO.CONSULTAR'),('dip','LEITOR','DIP.RESUMO.CONSULTAR'),('dip','LEITOR','DIP.RELATORIO.GERAR');
 INSERT INTO ace_perfil_operacoes(modulo_codigo,perfil_codigo,operacao_codigo)
  SELECT 'dip','PORTAL_GERENCIADO',codigo FROM ace_operacoes WHERE modulo_codigo IN ('dip','col') AND exige='PERFIL';
 INSERT INTO ace_perfil_operacoes(modulo_codigo,perfil_codigo,operacao_codigo)

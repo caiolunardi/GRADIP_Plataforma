@@ -21,10 +21,10 @@ test('Produção: NOME_REMETENTE vira o nome de exibição; sem ele, o Gmail usa
 
 test('Produção: o manifesto pede identidade, chamada externa, Gmail e Drive (anexos na pasta do aluno, DOC-R10), com o Web App do envio direto', () => {
   const m = JSON.parse(readFileSync(new URL('../../adaptador/producao-email/appsscript.json', import.meta.url), 'utf8'));
-  assert.deepEqual(m.oauthScopes, ['openid', 'https://www.googleapis.com/auth/userinfo.email', 'https://www.googleapis.com/auth/script.external_request', 'https://www.googleapis.com/auth/gmail.compose', 'https://www.googleapis.com/auth/drive']);
+  assert.deepEqual(m.oauthScopes, ['openid', 'https://www.googleapis.com/auth/userinfo.email', 'https://www.googleapis.com/auth/script.external_request', 'https://www.googleapis.com/auth/gmail.compose', 'https://www.googleapis.com/auth/drive', 'https://www.googleapis.com/auth/documents']);
   // Executa como a conta do GRADIP; a autorização é o bilhete, conferido pelo Worker.
   assert.deepEqual(m.webapp, { executeAs: 'USER_DEPLOYING', access: 'ANYONE_ANONYMOUS' });
   assert.deepEqual(m.dependencies, { enabledAdvancedServices: [{ userSymbol: 'Drive', serviceId: 'drive', version: 'v3' }] });
-  // Sem Documentos nem Planilhas: a produção não gera documento nem lê âncoras.
-  assert.ok(!m.oauthScopes.some((x) => /documents|spreadsheets|script\.scriptapp/.test(x)));
+  // B7 gera PDFs a partir de modelos Docs; não lê planilhas nem cria acionadores.
+  assert.ok(!m.oauthScopes.some((x) => /spreadsheets|script\.scriptapp/.test(x)));
 });
