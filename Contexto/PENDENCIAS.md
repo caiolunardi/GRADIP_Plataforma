@@ -1,5 +1,11 @@
 # Pendências — GRADIP Plataforma
 
+## Google Drive por setor — futuro B11
+
+- [x] Registrar a necessidade informada pelo responsável: opção de conectar/configurar o Drive de cada setor na área das secretarias.
+- [ ] Definir o mecanismo de conexão e os responsáveis autorizados por unidade; proposta inicial de pasta/Drive compartilhado ao adaptador institucional.
+- [ ] Implementar configuração e validação do destino, isolamento entre setores e preservação das referências dos arquivos anteriores, junto com a área das secretarias. [Roadmap](../docs/portal/ROADMAP.md#google-drive-por-setor--área-das-secretarias).
+
 ## Correções prioritárias — rodada 164
 
 - [x] Implementação local de S-01 (destinatários do TRT) e SEG-007 (paginação de pastas), com regressões.

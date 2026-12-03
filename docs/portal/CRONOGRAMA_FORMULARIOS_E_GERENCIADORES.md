@@ -66,7 +66,7 @@ As quantidades abaixo são **estimativas de engenharia iniciais**, não mediçõ
 | B8 | **2ª via BUSP + gerenciador.** | Levantamento externo concluído; integrações exigidas pelo processo. | 1–2 depois de dimensionar | Fluxo real completo da solicitação à entrega/encerramento, com comprovantes se aplicáveis. |
 | B9 | **Intercâmbio: inclusão e exclusão + gerenciador das modalidades.** | Levantamento, público/autenticação e calendário de cada modalidade. | 2–3 depois de dimensionar | Cada modalidade tem prazo, campos, decisões e acompanhamento próprios; sem mistura de inclusão e exclusão. |
 | B10 | **Estrutura Curricular completa + preparação da grade.** | B3/B6. | 3–5 | CSV/PDF/OCR, prévia confirmada, alterações/ajustes separados, currículos e oferta efetiva; grade preparada sem perder dados anteriores. |
-| B11 | **Preenchimento das secretarias + gerenciador da grade + grade pública.** | B10; escopos e fluxos departamentais confirmados. | 3–5 | Secretaria preenche seu escopo; Graduação administra/confere; aluno consulta grade e versões/PDF. Rotinas existentes de conflitos e práticas preservadas. |
+| B11 | **Preenchimento das secretarias + gerenciador da grade + grade pública.** | B10; escopos e fluxos departamentais confirmados; mecanismo de armazenamento por setor definido. | 3–5, a recalibrar com a conexão setorial | Secretaria preenche seu escopo e configura seu destino Google Drive com validação e autorização por unidade; Graduação administra/confere; aluno consulta grade e versões/PDF. Rotinas existentes de conflitos e práticas preservadas. |
 | B12 | Fechamento da migração e operação. | Pares publicados; pendências de fonte resolvidas. | 1 | Contadores coerentes, fontes antigas identificadas como arquivo/legado, rotinas/recuperação conferidas e saldo explícito do que é evolução nova. |
 
 **Faixa inicial:** 22–36 rodadas para o conjunto, sendo 15–25 até os pedidos B1–B9, incluindo as bases compartilhadas. BUSP/Intercâmbio têm faixa provisória: sem regras/código não há estimativa fechada. Pendência de um deles não paralisa os demais.
@@ -146,6 +146,8 @@ Intercâmbio precisa separar inclusão/exclusão: prazos, listas de disciplinas,
 Se a fonte externa não chegar, manter o link/fluxo antigo identificado como legado e o item como bloqueado; não chamar isso de migração concluída nem bloquear HAB/TRT/Colação.
 
 ### B10/B11 — Estrutura e Grade
+
+**Acréscimo solicitado em 02/12/2026:** a futura área das secretarias deve oferecer configuração do Google Drive do próprio setor, com validação de pasta/acesso, responsáveis autorizados e separação por unidade. A raiz já configurada do GRADIP permanece independente. A forma de conexão (pasta compartilhada ao adaptador ou autorização de outra conta) será definida no desenho do pacote; [requisito e proposta inicial no roadmap](ROADMAP.md#google-drive-por-setor--área-das-secretarias).
 
 Estrutura completa: importação CSV preferencial e complemento PDF/OCR conforme o contrato; prévia assinada/conferida, aliases/currículos/habilitações, ajustes manuais separados da origem e disciplinas de outras unidades. Trocar currículo/oferta não pode apagar o que foi ajustado ou preparado sem uma decisão explícita.
 

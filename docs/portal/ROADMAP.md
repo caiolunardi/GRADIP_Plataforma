@@ -1,6 +1,6 @@
 # Roadmap do portal GRADIP
 
-Atualizado em 29/11/2026. O estado das implementações e publicações continua em [Contexto/ATUAL.md](../../Contexto/ATUAL.md); as tarefas abertas ficam em [PENDENCIAS.md](../../Contexto/PENDENCIAS.md). Este documento registra a evolução pretendida, sem fixar datas de entrega ou apresentar planejamento como funcionalidade disponível.
+Atualizado em 02/12/2026. O estado das implementações e publicações continua em [Contexto/ATUAL.md](../../Contexto/ATUAL.md); as tarefas abertas ficam em [PENDENCIAS.md](../../Contexto/PENDENCIAS.md). Este documento registra a evolução pretendida, sem fixar datas de entrega ou apresentar planejamento como funcionalidade disponível.
 
 ## Migração funcional — cronograma de 30/11/2026
 
@@ -17,6 +17,22 @@ Ordem: fechar TRT → Habilitações → catálogo mínimo/Pessoas → Exclusão
 | Experiência de uso | Desenvolver notificações baseadas nos eventos reais dos atendimentos e solicitações. |
 | Apoio aos servidores no navegador | Criar uma extensão Chrome que faça a ponte entre as telas do Júpiter e o GRADIP. Visão detalhada abaixo. |
 | Outros setores | Incorporar progressivamente serviços como aproveitamento de estudos e trâmites financeiros, com acessos definidos pela administração. |
+
+## Google Drive por setor — área das secretarias
+
+**Requisito informado pelo responsável em 02/12/2026. Planejado para B11, sem implementação nesta rodada.** Hoje o Drive do GRADIP está configurado no adaptador institucional e no preparo privado do operador; a raiz dos alunos é registrada na base. Não existe uma tela de conexão de armazenamento por secretaria.
+
+Quando as secretarias tiverem sua área, cada setor deve poder configurar o próprio destino de documentos por uma opção de armazenamento/Google Drive. Ponto de entrada proposto: **Área do setor → Configurações → Google Drive**.
+
+- Vincular a pasta ou o Drive compartilhado destinado ao setor e visualizar o destino e a situação do acesso.
+- Validar o destino e as permissões necessárias antes de confirmar a configuração.
+- Permitir alteração somente ao responsável autorizado pelo setor ou à administração, com autoria e histórico.
+- Isolar a configuração por unidade: uma secretaria não configura o destino de outra, e os destinos setoriais não substituem a raiz de alunos do GRADIP.
+- Preservar as referências dos arquivos já gravados quando o destino mudar, sem mover/apagar documentos automaticamente.
+
+**Proposta técnica inicial, a validar no desenho de B11:** aproveitar pastas/Drives compartilhados com acesso concedido à conta institucional do adaptador. Se o requisito for executar pela conta Google própria de cada setor, será necessária uma autorização de Drive específica; o login do portal não concede esse acesso por si só. A escolha do mecanismo ainda não está fechada. Referência pública de permissões: https://developers.google.com/workspace/drive/api/guides/manage-sharing .
+
+Critérios previstos: configurar e consultar apenas o próprio setor; recusar pasta inacessível; preservar arquivos/destinos históricos; impedir que alteração setorial afete anexos do GRADIP ou arquivos de outra unidade. O esforço será dimensionado junto com a área das secretarias.
 
 ## Extensão Chrome — ponte Júpiter ↔ GRADIP
 

@@ -40,7 +40,7 @@ O responsável confirmou que a nova versão do Web App já está implantada, ap�
 
 Antes, a captura enviada mostrou execução manual de `cicloDoAdaptador` concluída sem erro e `tarefas: []`. Essa captura demonstra o resultado daquela consulta, não um envio real nem a versão do Web App. A confirmação posterior do responsável é a evidência recebida da implantação.
 
-Se o acionador automático foi removido durante a atualização, sua recriação com a frequência anterior permanece parte do roteiro operacional; a retomada não foi confirmada separadamente. O teste do campo de anexo no portal depende do B7, que ainda não usa os componentes nesta revisão.
+Em esclarecimento posterior, o responsável informou que não alterou os acionadores; permaneceram como estavam. Portanto, a etapa condicional de recriação não se aplica a esta publicação. O teste do campo de anexo no portal depende do B7, que ainda não usa os componentes nesta revisão.
 
 ## Alcance
 
