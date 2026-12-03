@@ -32,6 +32,7 @@ export const MENSAGENS={
  PASTA_DO_ALUNO_A_ESCOLHER:'Sua pasta de documentos precisa ser conferida pelo Serviço de Graduação antes do primeiro envio. Procure o Serviço de Graduação.',
  PASTA_DO_ALUNO_INDISPONIVEL:'Sua pasta de documentos está indisponível. Procure o Serviço de Graduação.',PASTA_DO_ALUNO_AMBIGUA:'Sua pasta de documentos precisa ser conferida pelo Serviço de Graduação. Procure o Serviço de Graduação.',
  PASTA_DOS_ALUNOS_INDISPONIVEL:'O recebimento de documentos está indisponível no momento. Tente mais tarde.',NUMERO_USP_AUSENTE:'Seu cadastro está sem Nº USP. Procure o Serviço de Graduação.',
+ BUSCA_DA_PASTA_INCOMPLETA:'Não foi possível confirmar sua pasta de documentos. Tente mais tarde. Se continuar, procure o Serviço de Graduação.',
  ENVIO_DESLIGADO:'O recebimento de documentos está fechado no momento.',ADAPTADOR_OCUPADO:'O recebimento está ocupado. Tente de novo em instantes.',TRANSFERENCIA_EM_CURSO:'O envio anterior ainda está sendo gravado. Confira em instantes.',
  CONTEUDO_DIVERGENTE:'O arquivo chegou diferente do que foi lido nesta página.',BILHETE_VENCIDO:'O prazo deste envio terminou.',
  PRAZO_DO_ANEXO_ENCERRADO:'O prazo para enviar este anexo terminou. Procure o Serviço de Graduação.',DOCUMENTO_NAO_AGUARDA:'Este anexo já foi recebido.',

@@ -221,7 +221,12 @@ var Nucleo = (function () {
     if (achada) return { pasta: achada, nova: true };
     if (destino.numero_usp) {
       var numero = new RegExp('(^|[^0-9])' + destino.numero_usp + '([^0-9]|$)');
-      var candidatas = g.drive.pastasComTrecho(raiz, destino.numero_usp).filter(function (p) { return numero.test(p.nome); });
+      var candidatas;
+      try { candidatas = g.drive.pastasComTrecho(raiz, destino.numero_usp).filter(function (p) { return numero.test(p.nome); }); }
+      catch (e) {
+        if (e && e.message === 'BUSCA_DA_PASTA_INCOMPLETA') return { erro: 'BUSCA_DA_PASTA_INCOMPLETA' };
+        throw e;
+      }
       if (candidatas.length > 1) return { erro: 'PASTA_DO_ALUNO_AMBIGUA' };
       if (candidatas.length === 1) return { pasta: candidatas[0].id, nova: true };
     }

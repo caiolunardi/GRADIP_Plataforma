@@ -1,5 +1,12 @@
 # Pendências — GRADIP Plataforma
 
+## Correções prioritárias — rodada 164
+
+- [x] Implementação local de S-01 (destinatários do TRT) e SEG-007 (paginação de pastas), com regressões.
+- [ ] Auditoria independente do Grok e aceite da correção antes de integrar a branch.
+- [ ] Depois da integração e revisão: publicação do Worker e atualização do código/versão do Web App Apps Script pelo operador; sem aplicação nesta rodada.
+- [ ] Demais achados: manter para a consolidação final conforme prioridade acordada; esta rodada não implementa os crons nem encerra toda a auditoria.
+
 ## Anexos (antes do B7)
 
 - [x] Regras de armazenamento decididas (01/12/2026): DOC-R05 a DOC-R08 em `docs/banco/REGRAS_DE_NEGOCIO.md`.

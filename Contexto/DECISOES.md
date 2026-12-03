@@ -292,3 +292,8 @@ Instalação usa -AtualizarFormularios, com backup adicional, somente migration 
 O responsável pediu a leitura das regras do repositório Apps Script e um cronograma para tornar todos os formulários e gerenciadores funcionais. Requisito explícito: **ao implementar cada formulário, seu respectivo gerenciador deve ficar funcional também**. Receber pedido sem oferecer atendimento completo à equipe não conclui a entrega.
 
 Planejar migração gradual por serviço com cadastro/identidade, período, comprovante, fila, decisões, acompanhamento, comunicação/documentos pertinentes e histórico. Reaproveitar a arquitetura de dados existente e separar fonte disponível de lacuna; não inventar regras dos gerenciadores fora do Git. O pedido atual é de planejamento, não de iniciar implementação, publicar, remover o ensaio do mestre, migrar dados ou ativar e-mails. Ver [cronograma](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md) e [rodada 152](rodadas/2026-11-30-152-plano-migracao-pares.md).
+
+
+## Encaminhamento do responsável — 02/12/2026: correções prioritárias da auditoria
+
+Após priorizar S-01 e SEG-007 e adiar os refinamentos para depois da implementação dos formulários, o responsável pediu que o ChatGPT implementasse as correções enquanto o Claude está sem cota, com possibilidade de auditoria pelo Grok. Escopo concretizado: CC do TRT limitado aos contatos atuais da mesma pessoa e busca completa/paginada da pasta legada; testes locais, branch/PR próprios. A limitação do CC refina a TRT-R09: declarar outro contato no pedido não o transforma em destinatário automático nem altera o cadastro. Preservar login alternativo (A2), Gmail e Web App anônimo com bilhete. Sem merge, deploy, dados reais ou outra campanha de auditoria nesta rodada.

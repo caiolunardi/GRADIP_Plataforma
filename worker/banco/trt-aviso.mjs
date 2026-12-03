@@ -6,10 +6,16 @@ import {MARCA,INSTANTE} from './unidade.mjs';
 import {instrucoesDeMensagem,responderParaDaMensagem,copiaDaMensagemPor} from './modulos/int.mjs';
 import {notificacaoDoPedido} from './modulos/sol.mjs';
 import {ehUuid} from './uuid.mjs';
+import {pessoaDoEmailAtual} from './pessoas-regras.mjs';
 
 export const MODELOS_AVISO=Object.freeze({ATENDIDO:'AVISO_CONCLUSAO',LIVRE:'AVISO'});
 export const LIMITE_AVISO=2000;
 const EMAIL=/^[^\s@<>\u0000-\u001f\u007f]+@[^\s@<>\u0000-\u001f\u007f]+\.[^\s@<>\u0000-\u001f\u007f]+$/;
+// O remetente da operação é a equipe; o dono do contato é o solicitante.
+// A consulta roda no batch, inclusive para pedido antigo com contato livre.
+const CONTATO_DO_PEDIDO=`SELECT lower(t.email_contato) AS endereco FROM trt_pedidos AS t JOIN sol_solicitacoes AS s ON s.id=t.solicitacao_id
+ WHERE t.solicitacao_id=$entidade AND lower(t.email_contato)<>lower(s.email_envio)
+ AND ${pessoaDoEmailAtual('lower(t.email_contato)')}=s.solicitante_pessoa_id`;
 
 export function validarAviso(d){
  if(Object.keys(d).some(k=>!['id','versao','modelo','texto','reenviar'].includes(k)))return{motivo:'CAMPO_INVALIDO'};
@@ -50,7 +56,7 @@ export function mensagemDoIndeferimento({dados:d,env}){
    ...instrucoesDeMensagem({modulo:'trt',finalidade:'TRT.AVISO',destinatario:'SELECT email_envio AS endereco, solicitante_pessoa_id AS pessoa_id FROM sol_solicitacoes WHERE id = $entidade',
     assunto:"'Trancamento Total de Matrícula'",corpo:CORPO_INDEFERIDO}),
    ...responderParaDaMensagem(),
-   ...copiaDaMensagemPor("SELECT t.email_contato AS endereco FROM trt_pedidos AS t JOIN sol_solicitacoes AS s ON s.id=t.solicitacao_id WHERE t.solicitacao_id=$entidade AND nullif(trim(t.email_contato),'') IS NOT NULL AND lower(t.email_contato)<>lower(s.email_envio)"),
+   ...copiaDaMensagemPor(CONTATO_DO_PEDIDO),
    ...notificacaoDoPedido(),
   ],
  };
@@ -73,7 +79,7 @@ export function montarAviso({dados:d,env}){
   ...instrucoesDeMensagem({modulo:'trt',finalidade:'TRT.AVISO',destinatario:'SELECT email_envio AS endereco, solicitante_pessoa_id AS pessoa_id FROM sol_solicitacoes WHERE id = $entidade',
    assunto:"'Trancamento Total de Matrícula'",corpo:d.modelo==='LIVRE'?CORPO_LIVRE:CORPO_ATENDIDO}),
   ...responderParaDaMensagem(),
-  ...copiaDaMensagemPor("SELECT t.email_contato AS endereco FROM trt_pedidos AS t JOIN sol_solicitacoes AS s ON s.id=t.solicitacao_id WHERE t.solicitacao_id=$entidade AND nullif(trim(t.email_contato),'') IS NOT NULL AND lower(t.email_contato)<>lower(s.email_envio)"),
+  ...copiaDaMensagemPor(CONTATO_DO_PEDIDO),
   ...notificacaoDoPedido(),
  ];
  return {params,precondicao,escritas,detalheSucesso:"json_object('finalidade',$finalidade,'reenvio',$reenviar)"};

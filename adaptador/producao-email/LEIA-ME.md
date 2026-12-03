@@ -122,3 +122,10 @@ pastas com o mesmo Nº USP recusam o envio até a equipe escolher na ficha.
 
 Para fechar o envio direto sem publicar nada: `ENVIO_DIRETO` diferente de
 `ABERTO` no projeto (o portal continua de pé; o envio é recusado).
+
+
+## Correção de 02/12/2026 — destinatários e pastas
+
+S-01 é corrigido no Worker: só contato atual da pessoa entra em CC do TRT; a remessa também filtra CC antigos ou desatualizados. A lista de homologação não substitui esse vínculo e não se torna uma restrição global de domínio. A busca de pastas (SEG-007) é corrigida nos dois arquivos do adaptador: percorre as páginas e recusa busca incompleta.
+
+Após revisão independente e integração, os dois componentes precisam ser atualizados pelo operador: Worker e código/versão implantada do Web App. Atualizar só o Apps Script não aplica S-01. A rechecagem acontece ao entregar a tarefa ao adaptador; ela não recolhe mensagem já entregue ao adaptador/Gmail. Conferir tarefas em andamento antes de retomar o consumo na atualização. Não reenviar mensagens para compensar a mudança; o histórico permanece. Esta rodada apenas prepara o código e não executa essa atualização.

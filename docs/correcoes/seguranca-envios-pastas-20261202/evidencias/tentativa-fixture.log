@@ -1,0 +1,259 @@
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ 0059: pasta dos alunos (uma só), tipo DOCUMENTO_ALUNO e consulta dos próprios documentos (778.110513ms)
+✔ DOC-R10: sem pasta, o adaptador cria "Nome completo Nº USP" na pasta dos alunos, registra a pasta e o segundo envio usa a mesma (1073.075407ms)
+✔ DOC-R10: a pasta do legado com o Nº USP no nome é reaproveitada; número parecido não conta; duas candidatas recusam sem gravar (747.630018ms)
+✔ DOC-R10: duas pastas do legado com o mesmo Nº USP: PASTA_DO_ALUNO_AMBIGUA, nada criado nem registrado (701.527279ms)
+✖ SEG-007: pasta exata na página seguinte é reutilizada sem duplicar (749.241038ms)
+✖ SEG-007: pasta exata na página seguinte revela ambiguidade (693.094104ms)
+✖ SEG-007: busca incompleta não cria pasta nem arquivo (716.907585ms)
+✖ SEG-007: busca token_repetido não cria pasta nem arquivo (816.821518ms)
+✖ SEG-007: busca limite não cria pasta nem arquivo (763.73168ms)
+✖ SEG-007: página vazia com token continua até a pasta exata (686.659557ms)
+✔ DOC-R10: pasta registrada recebe o arquivo; cadastro com duas pastas espera a equipe; pasta indisponível recusa (922.853665ms)
+✔ DOC-R10: conclusão com pasta de outra pessoa ou divergente da registrada é recusada (690.478112ms)
+✔ Sem a pasta dos alunos configurada, vale o ensaio do P3 (pasta de teste do adaptador) (848.686814ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✖ S-01: recibo, aviso e indeferimento não copiam contato livre (1037.829612ms)
+✖ S-01: recibo, aviso e indeferimento não copiam contato outra_pessoa (606.806995ms)
+✖ S-01: recibo, aviso e indeferimento não copiam contato historico (546.00389ms)
+✖ S-01: contato alternativo atual da mesma pessoa recebe as três cópias, sem restrição de domínio (544.485155ms)
+✔ S-01: e-mail do login não recebe cópia duplicada (827.954362ms)
+✖ S-01: alteração de contato entre preparação e batch impede a cópia (591.067358ms)
+✖ S-01: reserva filtra CC revogado depois do recebimento e o adaptador de produção só recebe destinatários autorizados (582.314491ms)
+✖ S-01: reserva filtra CC antigo da fila e o adaptador de produção só recebe destinatários autorizados (674.465315ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 8
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11107.545244
+
+✖ failing tests:
+
+test at tests/banco/p4_doc_anexos.test.mjs:98:35
+✖ SEG-007: pasta exata na página seguinte é reutilizada sem duplicar (749.241038ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(paginas.length>=2)
+
+      at file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:104:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:98:35
+✖ SEG-007: pasta exata na página seguinte revela ambiguidade (693.094104ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(paginas.length>=2)
+
+      at file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:104:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:114:60
+✖ SEG-007: busca incompleta não cria pasta nem arquivo (716.907585ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + null
+  - 'BUSCA_DA_PASTA_INCOMPLETA'
+
+      at file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:122:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'BUSCA_DA_PASTA_INCOMPLETA',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:114:60
+✖ SEG-007: busca token_repetido não cria pasta nem arquivo (816.821518ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + null
+  - 'BUSCA_DA_PASTA_INCOMPLETA'
+
+      at file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:122:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'BUSCA_DA_PASTA_INCOMPLETA',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:114:60
+✖ SEG-007: busca limite não cria pasta nem arquivo (763.73168ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + null
+  - 'BUSCA_DA_PASTA_INCOMPLETA'
+
+      at file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:122:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'BUSCA_DA_PASTA_INCOMPLETA',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:127:1
+✖ SEG-007: página vazia com token continua até a pasta exata (686.659557ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 2
+
+      at file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:134:86
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:73)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:29:56
+✖ S-01: recibo, aviso e indeferimento não copiam contato livre (1037.829612ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  6 !== 3
+
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:35:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:29:56
+✖ S-01: recibo, aviso e indeferimento não copiam contato outra_pessoa (606.806995ms)
+  Error: D1_ERROR: NOT NULL constraint failed: pes_emails.origem: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_NOTNULL)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:31:27)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    [cause]: Error: NOT NULL constraint failed: pes_emails.origem: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_NOTNULL)
+        at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:192:24)
+        at async cloudflare-internal:d1-api:451:19 {
+      [cause]: undefined
+    }
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:29:56
+✖ S-01: recibo, aviso e indeferimento não copiam contato historico (546.00389ms)
+  Error: D1_ERROR: NOT NULL constraint failed: pes_emails.origem: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_NOTNULL)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:32:25)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    [cause]: Error: NOT NULL constraint failed: pes_emails.origem: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_NOTNULL)
+        at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:192:24)
+        at async cloudflare-internal:d1-api:451:19 {
+      [cause]: undefined
+    }
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:38:1
+✖ S-01: contato alternativo atual da mesma pessoa recebe as três cópias, sem restrição de domínio (544.485155ms)
+  Error: D1_ERROR: NOT NULL constraint failed: pes_emails.origem: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_NOTNULL)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:39:65)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    [cause]: Error: NOT NULL constraint failed: pes_emails.origem: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_NOTNULL)
+        at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:192:24)
+        at async cloudflare-internal:d1-api:451:19 {
+      [cause]: undefined
+    }
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:50:1
+✖ S-01: alteração de contato entre preparação e batch impede a cópia (591.067358ms)
+  Error: D1_ERROR: NOT NULL constraint failed: pes_emails.origem: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_NOTNULL)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:51:65)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    [cause]: Error: NOT NULL constraint failed: pes_emails.origem: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_NOTNULL)
+        at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:192:24)
+        at async cloudflare-internal:d1-api:451:19 {
+      [cause]: undefined
+    }
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:59:34
+✖ S-01: reserva filtra CC revogado depois do recebimento e o adaptador de produção só recebe destinatários autorizados (582.314491ms)
+  Error: D1_ERROR: NOT NULL constraint failed: pes_emails.origem: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_NOTNULL)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:61:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    [cause]: Error: NOT NULL constraint failed: pes_emails.origem: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_NOTNULL)
+        at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:192:24)
+        at async cloudflare-internal:d1-api:451:19 {
+      [cause]: undefined
+    }
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:59:34
+✖ S-01: reserva filtra CC antigo da fila e o adaptador de produção só recebe destinatários autorizados (674.465315ms)
+  Error: D1_ERROR: UNIQUE constraint failed: int_mensagem_destinatarios.mensagem_id, int_mensagem_destinatarios.endereco, int_mensagem_destinatarios.papel: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_PRIMARYKEY)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:64:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    [cause]: Error: UNIQUE constraint failed: int_mensagem_destinatarios.mensagem_id, int_mensagem_destinatarios.endereco, int_mensagem_destinatarios.papel: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_PRIMARYKEY)
+        at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:192:24)
+        at async cloudflare-internal:d1-api:451:19 {
+      [cause]: undefined
+    }
+  }

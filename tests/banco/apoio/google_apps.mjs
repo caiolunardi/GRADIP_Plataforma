@@ -22,6 +22,7 @@ export function servicosGoogle({ props: inicial = {} } = {}) {
   const props = new Map(Object.entries({ AMBIENTE: 'homologacao', ...inicial }));
   const arquivos = new Map();
   const rascunhos = [];
+  const listagens = [];
   const falhas = { abrir: 0, substituirNa: 0, marcar: 0, rascunho: 0, criarAntes: 0, criarDepois: 0 };
   const conta = { copias: 0, aberturas: 0, substituicoes: 0, salvos: 0, enviados: 0, criados: 0 };
   let n = 0;
@@ -33,13 +34,19 @@ export function servicosGoogle({ props: inicial = {} } = {}) {
 
   const Drive = {
     Files: {
-      list: ({ q }) => {
+      list: (opcoes) => {
+        const { q, pageSize = 100, pageToken, fields } = opcoes;
+        listagens.push({ ...opcoes });
         const pai = /'([^']+)' in parents/.exec(q)?.[1];
         const k = /key='([^']+)' and value='([^']+)'/.exec(q);
         const soPastas = q.includes("mimeType = 'application/vnd.google-apps.folder'");
         const trecho = /name contains '([^']*)'/.exec(q)?.[1];
         const files = [...arquivos.values()].filter((a) => a.pai === pai && !a.lixeira && (!k || a.appProperties?.[k[1]] === k[2]) && (!soPastas || a.pasta) && (trecho === undefined || String(a.nome ?? '').includes(trecho))).map((a) => ({ id: a.id, name: a.nome }));
-        return { files };
+        // Drive v3 pode limitar a resposta mesmo com mais correspondências.
+        // O token só aparece se solicitado na máscara fields.
+        const inicio = Number(pageToken ?? 0);
+        const fim = inicio + pageSize;
+        return { files: files.slice(inicio, fim), ...(fim < files.length && (!fields || fields.includes('nextPageToken')) ? { nextPageToken: String(fim) } : {}) };
       },
       // criarAntes: falha sem criar; criarDepois: cria e a resposta se perde.
       create: (meta, blob) => { if (falhas.criarAntes > 0) { falhas.criarAntes--; throw new Error('Service unavailable: ficticio'); } conta.criados++; const id = novoId(); arquivos.set(id, { id, pasta: meta.mimeType === 'application/vnd.google-apps.folder', pai: meta.parents[0], nome: meta.name, lixeira: false, appProperties: { ...(meta.appProperties ?? {}) }, bytes: blob ? blob.bytes : null }); if (falhas.criarDepois > 0) { falhas.criarDepois--; throw new Error('Timeout ficticio depois de criar'); } return { id }; },
@@ -102,7 +109,7 @@ export function servicosGoogle({ props: inicial = {} } = {}) {
   const ScriptApp = { getIdentityToken: () => { web.tokens++; return `token-ficticio-${web.tokens}`; } };
   const DriveApp = { getFileById: (id) => ({ getBlob: () => ({ getBytes: () => comSinal(arquivos.get(id).bytes) }) }) };
   const PropertiesService = { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, String(v)) }) };
-  return { servicos: { Drive, DocumentApp, GmailApp, Utilities, DriveApp, PropertiesService, LockService, ContentService, UrlFetchApp, ScriptApp }, arquivos, rascunhos, falhas, conta, props, trava, web };
+  return { servicos: { Drive, DocumentApp, GmailApp, Utilities, DriveApp, PropertiesService, LockService, ContentService, UrlFetchApp, ScriptApp }, arquivos, rascunhos, falhas, conta, props, trava, web, listagens };
 }
 
 // O núcleo e a fachada reais no mesmo contexto, como no projeto Apps Script.

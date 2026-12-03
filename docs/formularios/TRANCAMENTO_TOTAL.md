@@ -32,7 +32,7 @@ Perda de resposta ou HTTP 5xx mantém a intenção em memória e bloqueia novo p
 
 `TRT.PEDIDO.ENVIAR` usa `sol.recebimento`: pedido, subtipo, justificativa restrita, evento, auditoria, mensagem e tarefa nascem no mesmo batch. Os campos extras (inclusive tentativas de fornecer titular ou e-mail de login) são recusados. Sessão/conta são revalidadas no instante da decisão. O ano de ingresso não pode ultrapassar o ano desse instante, em BRT.
 
-O recibo é enfileirado para o e-mail da sessão, com uma cópia ao contato somente quando os endereços diferem. A justificativa não entra no recibo nem na trilha de alterações. E-mail é processamento posterior: a interface não promete entrega, `noReply` efetivo ou desfazimento do pedido por falha da mensagem. O comprovante pode ser impresso sem a justificativa.
+O recibo é enfileirado para o e-mail da sessão. A cópia só é incluída quando o contato informado é diferente e é um contato atual da mesma pessoa no cadastro (S-01, rodada 164). O endereço declarado permanece no pedido, mas não altera o cadastro nem autoriza envio por si. A mesma regra vale para aviso e indeferimento; a remessa ao adaptador reconfere os CC do TRT, inclusive os já existentes na fila. A justificativa não entra no recibo nem na trilha de alterações. E-mail é processamento posterior: a interface não promete entrega, `noReply` efetivo ou desfazimento do pedido por falha da mensagem. O comprovante pode ser impresso sem a justificativa.
 
 As leituras da equipe exigem perfil local `trt.LEITOR`/`trt.ADMINISTRADOR`, vínculo confirmado e portal EQUIPE; abrir o texto restrito é auditado. Concluir/reabrir conferem versão e identificação confirmada. A conclusão registra atendimento no GRADIP, sem operação automática no sistema acadêmico.
 

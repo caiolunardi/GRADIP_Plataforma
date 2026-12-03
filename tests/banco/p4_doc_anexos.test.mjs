@@ -95,6 +95,62 @@ test('DOC-R10: duas pastas do legado com o mesmo Nº USP: PASTA_DO_ALUNO_AMBIGUA
   assert.equal((await um(x.c.db, 'SELECT estado FROM doc_documentos WHERE id = ?1', a.id)).estado, 'AGUARDANDO_TRANSFERENCIA');
 }));
 
+for(const ambigua of [false,true])test(`SEG-007: pasta exata na página seguinte ${ambigua?'revela ambiguidade':'é reutilizada sem duplicar'}`,com(async x=>{
+  if(ambigua)x.pastaLegado('pasta-exata-primeira','Pessoa Ficticia Um 1000001');
+  for(let i=0;i<100;i++)x.pastaLegado('pasta-parcial-'+i,'Outra Pessoa 91000001'+i);
+  x.pastaLegado('pasta-exata-seguinte','Pessoa Ficticia Um 1000001');
+  const a=await x.emitir(),r=await x.receber(a.bilhete);
+  const paginas=x.s.listagens.filter(q=>q.q.includes('name contains'));
+  assert.ok(paginas.length>=2);assert.ok(paginas[1].pageToken);
+  if(ambigua){
+    assert.equal(r.erro,'PASTA_DO_ALUNO_AMBIGUA');assert.equal(x.s.conta.criados,0);
+    assert.equal((await sql(x.c.db,"SELECT 1 FROM doc_pastas WHERE finalidade='PESSOA'")).length,0);
+  }else{
+    assert.equal(r.ok,true);assert.equal(x.s.conta.criados,1);
+    assert.equal((await um(x.c.db,"SELECT drive_pasta_id FROM doc_pastas WHERE finalidade='PESSOA' AND pessoa_id=?1",P.ALUNO)).drive_pasta_id,'pasta-exata-seguinte');
+  }
+}));
+
+for(const modo of ['incompleta','token_repetido','limite'])test(`SEG-007: busca ${modo} não cria pasta nem arquivo`,com(async x=>{
+  const listar=x.s.servicos.Drive.Files.list;let pagina=0;
+  x.s.servicos.Drive.Files.list=op=>{
+    if(!op.q.includes('name contains'))return listar(op);
+    pagina++;
+    return modo==='incompleta'?{files:[],incompleteSearch:true}:{files:[],nextPageToken:modo==='token_repetido'?'mesmo-token':String(pagina)};
+  };
+  const a=await x.emitir(),r=await x.receber(a.bilhete);
+  assert.equal(r.erro,'BUSCA_DA_PASTA_INCOMPLETA');assert.equal(x.s.conta.criados,0);assert.ok(pagina<=100);
+  assert.equal((await sql(x.c.db,"SELECT 1 FROM doc_pastas WHERE finalidade='PESSOA'")).length,0);
+  assert.equal((await um(x.c.db,'SELECT estado FROM doc_documentos WHERE id=?1',a.id)).estado,'AGUARDANDO_TRANSFERENCIA');
+}));
+
+test('SEG-007: página vazia com token continua até a pasta exata',com(async x=>{
+  x.pastaLegado('pasta-depois-da-vazia','Pessoa Ficticia Um 1000001');
+  const listar=x.s.servicos.Drive.Files.list;let paginas=0;
+  x.s.servicos.Drive.Files.list=op=>{
+    if(!op.q.includes('name contains'))return listar(op);
+    paginas++;return paginas===1?{files:[],nextPageToken:'segunda'}:{files:[{id:'pasta-depois-da-vazia',name:'Pessoa Ficticia Um 1000001'}]};
+  };
+  const a=await x.emitir();assert.equal((await x.receber(a.bilhete)).ok,true);assert.equal(paginas,2);assert.equal(x.s.conta.criados,1);
+}));
+
+test('SEG-007: só cria pasta depois de percorrer todas as páginas sem candidato exato',com(async x=>{
+  for(let i=0;i<101;i++)x.pastaLegado('pasta-parcial-'+i,'Outra Pessoa 91000001'+i);
+  const a=await x.emitir();assert.equal((await x.receber(a.bilhete)).ok,true);
+  assert.ok(x.s.listagens.filter(q=>q.q.includes('name contains')).length>=2);
+  assert.equal(x.s.conta.criados,2);assert.equal(x.pastasDe(RAIZ_DRIVE).length,102);
+}));
+
+test('SEG-007: mesmo ID reapresentado em outra página não é uma segunda pasta',com(async x=>{
+  x.pastaLegado('pasta-unica-repetida','Pessoa Ficticia Um 1000001');
+  const listar=x.s.servicos.Drive.Files.list;let paginas=0;
+  x.s.servicos.Drive.Files.list=op=>{
+    if(!op.q.includes('name contains'))return listar(op);
+    paginas++;return{files:[{id:'pasta-unica-repetida',name:'Pessoa Ficticia Um 1000001'}],...(paginas===1?{nextPageToken:'segunda'}:{})};
+  };
+  const a=await x.emitir();assert.equal((await x.receber(a.bilhete)).ok,true);assert.equal(paginas,2);assert.equal(x.s.conta.criados,1);
+}));
+
 test('DOC-R10: pasta registrada recebe o arquivo; cadastro com duas pastas espera a equipe; pasta indisponível recusa', com(async (x) => {
   await x.c.db.prepare("INSERT INTO doc_pastas_importadas (pessoa_id, drive_pasta_id, fonte_json, registrada_em) VALUES (?1, 'importada-um', '[]', ?2), (?1, 'importada-dois', '[]', ?2)").bind(P.ALUNO, INICIO).run();
   assert.equal((await x.op('DOC.DOCUMENTOS.CONSULTAR', {})).corpo.resultado.pasta, 'A_ESCOLHER');

@@ -1,0 +1,436 @@
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✖ 0059: pasta dos alunos (uma só), tipo DOCUMENTO_ALUNO e consulta dos próprios documentos (1.953695ms)
+✖ DOC-R10: sem pasta, o adaptador cria "Nome completo Nº USP" na pasta dos alunos, registra a pasta e o segundo envio usa a mesma (0.312591ms)
+✖ DOC-R10: a pasta do legado com o Nº USP no nome é reaproveitada; número parecido não conta; duas candidatas recusam sem gravar (0.258141ms)
+✖ DOC-R10: duas pastas do legado com o mesmo Nº USP: PASTA_DO_ALUNO_AMBIGUA, nada criado nem registrado (0.23701ms)
+✖ SEG-007: pasta exata na página seguinte é reutilizada sem duplicar (0.462312ms)
+✖ SEG-007: pasta exata na página seguinte revela ambiguidade (0.239764ms)
+✖ SEG-007: busca incompleta não cria pasta nem arquivo (0.332291ms)
+✖ SEG-007: busca token_repetido não cria pasta nem arquivo (0.202158ms)
+✖ SEG-007: busca limite não cria pasta nem arquivo (0.430535ms)
+✖ SEG-007: página vazia com token continua até a pasta exata (0.366842ms)
+✖ DOC-R10: pasta registrada recebe o arquivo; cadastro com duas pastas espera a equipe; pasta indisponível recusa (0.279593ms)
+✖ DOC-R10: conclusão com pasta de outra pessoa ou divergente da registrada é recusada (0.398218ms)
+✖ Sem a pasta dos alunos configurada, vale o ensaio do P3 (pasta de teste do adaptador) (0.310388ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✖ S-01: recibo, aviso e indeferimento não copiam contato livre (1.966423ms)
+✖ S-01: recibo, aviso e indeferimento não copiam contato outra_pessoa (0.273684ms)
+✖ S-01: recibo, aviso e indeferimento não copiam contato historico (0.349666ms)
+✖ S-01: contato alternativo atual da mesma pessoa recebe as três cópias, sem restrição de domínio (0.267014ms)
+✖ S-01: e-mail do login não recebe cópia duplicada (0.228167ms)
+✖ S-01: alteração de contato entre preparação e batch impede a cópia (0.71127ms)
+✖ S-01: reserva filtra CC revogado depois do recebimento e o adaptador de produção só recebe destinatários autorizados (0.556421ms)
+✖ S-01: reserva filtra CC antigo da fila e o adaptador de produção só recebe destinatários autorizados (0.179766ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 0
+ℹ fail 21
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1126.832652
+
+✖ failing tests:
+
+test at tests/banco/p4_doc_anexos.test.mjs:42:1
+✖ 0059: pasta dos alunos (uma só), tipo DOCUMENTO_ALUNO e consulta dos próprios documentos (1.953695ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:49:1
+✖ DOC-R10: sem pasta, o adaptador cria "Nome completo Nº USP" na pasta dos alunos, registra a pasta e o segundo envio usa a mesma (0.312591ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:79:1
+✖ DOC-R10: a pasta do legado com o Nº USP no nome é reaproveitada; número parecido não conta; duas candidatas recusam sem gravar (0.258141ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:88:1
+✖ DOC-R10: duas pastas do legado com o mesmo Nº USP: PASTA_DO_ALUNO_AMBIGUA, nada criado nem registrado (0.23701ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:98:35
+✖ SEG-007: pasta exata na página seguinte é reutilizada sem duplicar (0.462312ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:98:35
+✖ SEG-007: pasta exata na página seguinte revela ambiguidade (0.239764ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:114:60
+✖ SEG-007: busca incompleta não cria pasta nem arquivo (0.332291ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:114:60
+✖ SEG-007: busca token_repetido não cria pasta nem arquivo (0.202158ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:114:60
+✖ SEG-007: busca limite não cria pasta nem arquivo (0.430535ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:127:1
+✖ SEG-007: página vazia com token continua até a pasta exata (0.366842ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:137:1
+✖ DOC-R10: pasta registrada recebe o arquivo; cadastro com duas pastas espera a equipe; pasta indisponível recusa (0.279593ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:155:1
+✖ DOC-R10: conclusão com pasta de outra pessoa ou divergente da registrada é recusada (0.398218ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_doc_anexos.test.mjs:163:1
+✖ Sem a pasta dos alunos configurada, vale o ensaio do P3 (pasta de teste do adaptador) (0.310388ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:19:19)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_doc_anexos.test.mjs:40:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:29:56
+✖ S-01: recibo, aviso e indeferimento não copiam contato livre (1.966423ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:12:16)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:30:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:29:56
+✖ S-01: recibo, aviso e indeferimento não copiam contato outra_pessoa (0.273684ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:12:16)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:30:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:29:56
+✖ S-01: recibo, aviso e indeferimento não copiam contato historico (0.349666ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:12:16)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:30:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:38:1
+✖ S-01: contato alternativo atual da mesma pessoa recebe as três cópias, sem restrição de domínio (0.267014ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:12:16)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:39:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:45:1
+✖ S-01: e-mail do login não recebe cópia duplicada (0.228167ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:12:16)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:46:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:50:1
+✖ S-01: alteração de contato entre preparação e batch impede a cópia (0.71127ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:12:16)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:51:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:59:34
+✖ S-01: reserva filtra CC revogado depois do recebimento e o adaptador de produção só recebe destinatários autorizados (0.556421ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:12:16)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:60:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
+
+test at tests/banco/p4_trt_destinatarios.test.mjs:59:34
+✖ S-01: reserva filtra CC antigo da fila e o adaptador de produção só recebe destinatários autorizados (0.179766ms)
+  Error: ENOENT: no such file or directory, lstat '/tmp/gradip-modelo-f3dc35'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3252:3)
+      at novoBanco (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/d1_local.mjs:50:3)
+      at cenario (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/cenario.mjs:84:19)
+      at cenarioP3 (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/apoio/p3.mjs:61:19)
+      at preparar (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:12:16)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-correcoes/tests/banco/p4_trt_destinatarios.test.mjs:60:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/tmp/gradip-modelo-f3dc35'
+  }
