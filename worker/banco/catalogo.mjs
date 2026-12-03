@@ -40,8 +40,8 @@ export function modulosHabilitados(env) {
 }
 // Reações a um fato, na ordem dos módulos. O módulo que publica o fato não
 // nomeia quem reage: cada módulo declara as suas em `reacoes`.
-export function reacoesDe(fato, extras = []) {
-  return [...MODULOS_DO_NUCLEO, ...MODULOS_DE_DOMINIO, ...extras].flatMap((mod) => (mod.reacoes ?? []).filter((r) => r.fato === fato).map((r) => ({ ...r, modulo: mod.MODULO })));
+export function reacoesDe(fato, extras = [], modo = 'NO_BATCH') {
+  return [...MODULOS_DO_NUCLEO, ...MODULOS_DE_DOMINIO, ...extras].flatMap((mod) => (mod.reacoes ?? []).filter((r) => r.fato === fato && (r.modo ?? 'NO_BATCH') === modo).map((r) => ({ ...r, modulo: mod.MODULO })));
 }
 // Confere o catálogo do código contra ace_operacoes.
 export async function conferirCatalogo(db, catalogo) {

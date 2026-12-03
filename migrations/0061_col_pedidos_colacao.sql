@@ -1,7 +1,7 @@
 -- =====================================================================
 -- MIGRATION 0061_col_pedidos_colacao.sql · GRADIP Plataforma · banco, pacote P4
 -- Gerada por docs/banco/ferramentas/migracoes.mjs a partir do DDL anotado
--- docs/banco/ddl/proposta/61_col.sql (sha256 95346f4b18880447ba8a5bfb48cba7fba042c07b1ab953eb5622a0bb38b40226).
+-- docs/banco/ddl/proposta/61_col.sql (sha256 e56ea22c494c9249ac2f7ea0f64063dc7b9befb966e5a204a808bfbf86cbd478).
 -- Não edite à mão: mude o DDL anotado e gere de novo, no mesmo commit.
 -- Migration aplicada em banco compartilhado nunca é editada nem
 -- renumerada; correção é migration nova (MIGRACOES.md, seção 2).
@@ -35,6 +35,7 @@ INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, re
 CREATE TABLE col_pedidos (
   solicitacao_id TEXT NOT NULL PRIMARY KEY, -- N1 | Pedido (Protocolo ID do legado).
   tipo_codigo TEXT NOT NULL DEFAULT 'COL' CHECK (tipo_codigo = 'COL'), -- N0 | Fixo (chave composta).
+  ensaio INTEGER NOT NULL DEFAULT 0 CHECK(ensaio IN (0,1)), -- N1 | Marca imutável de ensaio do recebimento; liberação posterior não o converte em pedido real.
   colacao_periodo_id TEXT NOT NULL REFERENCES ins_periodos_letivos (id), -- N0 | Colação pedida (semestre AAAAS).
   pasta_id TEXT NULL REFERENCES doc_pastas (id), -- N1 | Pasta provisória do pedido ("<protocolo> · <8 primeiros do id>", decisão de 11/11/2026).
   versao_conteudo_atual INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao_conteudo_atual) = 'integer' AND versao_conteudo_atual >= 1), -- N1 | Última versão do conteúdo enviada pelo aluno.
@@ -135,7 +136,7 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('COL.PEDIDO.CORRIGIR', 'col', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Nova versão do pedido ativo da conta nesta colação, só com prazo aberto e conferência não iniciada (col_pedidos.conferencia_iniciada_em vazia); correção sem mudança é recusada. Publica o fato col.VERSAO_RECEBIDA (R5).', '0.1.0', 1),
   ('COL.PEDIDOS.LISTAR', 'col', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Lista os pedidos de colação para a equipe.', '0.1.0', 1),
   ('COL.DOCUMENTO.ABRIR','col','LEITURA','PERFIL','ALTA',1,'Lê um anexo do pedido e das suas versões, com autorização atual da equipe de diplomas.','0.1.0',1),
-  ('COL.PEDIDO.VERSAO.ABRIR','col','LEITURA','PERFIL','MEDIA',1,'Lê uma versão imutável do pedido e a relação de anexos daquela versão.','0.1.0',1),
+  ('COL.VERSAO.ABRIR','col','LEITURA','PERFIL','MEDIA',1,'Lê uma versão imutável do pedido e a relação de anexos daquela versão.','0.1.0',1),
   ('COL.PEDIDO.ABRIR', 'col', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Abre um pedido com versões, documentos e eventos.', '0.1.0', 1);
 
 -- @tabela col_configuracao
@@ -149,14 +150,15 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
 -- @alteracao COL.CONFIGURACAO.SALVAR com versão.
 -- @exclusao Nunca.
 CREATE TABLE col_configuracao (
- id INTEGER PRIMARY KEY CHECK(id=1), -- N0 | Uma configuração por ambiente.
- periodo_letivo_id TEXT NULL REFERENCES ins_periodos_letivos(id), -- N0 | Colação de referência; NULL até configurar.
- versao INTEGER NOT NULL DEFAULT 1 CHECK(versao>=1) -- N1 | Concorrência.
+  id INTEGER PRIMARY KEY CHECK(id=1), -- N0 | Uma configuração por ambiente.
+  periodo_letivo_id TEXT NULL REFERENCES ins_periodos_letivos(id), -- N0 | Colação de referência; NULL até configurar.
+  versao INTEGER NOT NULL DEFAULT 1 CHECK(versao>=1) -- N1 | Concorrência.
 );
+CREATE INDEX col_configuracao_periodo ON col_configuracao (periodo_letivo_id); -- Chave estrangeira da colação de referência.
 INSERT INTO col_configuracao(id) VALUES(1);
 INSERT INTO ins_servicos(codigo,nome,modulo_codigo,regime,ativo,criado_em) VALUES('COL','Pedido de Colação de Grau','col','SAZONAL',0,'2026-12-03T00:00:00.000Z');
 INSERT INTO ace_operacoes(codigo,modulo_codigo,natureza,exige,criticidade,le_dado_restrito,descricao,desde,ativa) VALUES
  ('COL.CONFIGURACAO.CONSULTAR','col','LEITURA','PERFIL','MEDIA',0,'Consulta o semestre de referência da colação.','0.1.0',1),
  ('COL.CONFIGURACAO.SALVAR','col','ALTERACAO','PERFIL','ALTA',0,'Configura o semestre de referência com versão, preservando os pedidos anteriores.','0.1.0',1);
 -- ==== registro da migration (I-3): checksum_sha256 = SHA-256 deste arquivo, com fins de linha LF e este valor trocado por 64 zeros ====
-INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0061_col_pedidos_colacao.sql', 'col', 'EXPANSAO', 0, 'Pedido e versões de colação, com identificação provisória, documentos e prazo por semestre de referência.', 'ADR-B006', 'COL-R01, COL-R02, COL-R03, COL-R05, SOL-R02', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'df4a02b77d874317dd5567fe469af85eebc13f552579054dc9cdf3700dfcf4ff');
+INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0061_col_pedidos_colacao.sql', 'col', 'EXPANSAO', 0, 'Pedido e versões de colação, com identificação provisória, documentos e prazo por semestre de referência.', 'ADR-B006', 'COL-R01, COL-R02, COL-R03, COL-R05, SOL-R02', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), '6d6c3de8c7e6d012a44bb70942c569d8af594e7e8dfc2c79f9cc1f32a1240432');

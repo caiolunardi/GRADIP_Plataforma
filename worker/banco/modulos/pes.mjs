@@ -10,7 +10,7 @@ import { MARCA, INSTANTE, ATOR } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import { reacoesDe } from '../catalogo.mjs';
-import {pastaDaPessoaInformada} from './doc.mjs';
+import {pastaDaPessoaInformada,precondicoesPastaInformada} from './doc.mjs';
 import {acessosAposTrocaEmail,acessosAposRetirarVinculo} from './ace.mjs';
 import {EQUIPE_SQL,ESCOPO_UNIDADE,MESTRE_ATOR,colaborador,mestre,noSetor,emailUsp,emailAlternativo,portalEquipe} from '../pessoas-regras.mjs';
 import {ehUuid} from '../uuid.mjs';
@@ -40,10 +40,11 @@ export function instrucoesDeEmailPrincipal({ pessoa = '$pessoa', endereco = '$en
   ];
 }
 // B7: decisão explícita de identificação também atualiza o contato corrente,
-// que é a fonte usada pelo login e pelos avisos. Não reaproveita o e-mail
-// alternativo declarado no formulário e não elimina contatos históricos.
+// institucional, que é a fonte dos avisos. Um login alternativo continua
+// alternativo: não ocupa o campo institucional nem muda seu destinatário.
+// Não reaproveita o e-mail declarado no formulário nem elimina o histórico.
 export function contatoDaIdentificacao(pessoa,endereco){return [
- `INSERT INTO pes_contatos(pessoa_id,email_usp,email_alternativo) SELECT ${pessoa},${endereco},NULL WHERE ${MARCA} ON CONFLICT(pessoa_id) DO UPDATE SET email_usp=excluded.email_usp`,
+ `INSERT INTO pes_contatos(pessoa_id,email_usp,email_alternativo) SELECT ${pessoa},${endereco},NULL WHERE ${MARCA} AND substr(${endereco},-7)='@usp.br' ON CONFLICT(pessoa_id) DO UPDATE SET email_usp=excluded.email_usp,email_alternativo=CASE WHEN pes_contatos.email_alternativo=excluded.email_usp THEN NULL ELSE pes_contatos.email_alternativo END`,
 ];}
 // O endereço é livre ou já é desta pessoa (DP-23: um endereço, uma pessoa).
 export const emailDisponivel = (pessoa = '$pessoa', endereco = '$endereco') => `NOT EXISTS (SELECT 1 FROM pes_emails WHERE endereco = ${endereco} AND pessoa_id <> ${pessoa})`;
@@ -315,7 +316,7 @@ const operacoesFicha=[
    const vinculos=d.vinculos.map(v=>({...v,cargo:v.tipo_codigo==='ALUNO'?null:(v.cargo?.trim()||null),unidade_id:v.tipo_codigo==='ALUNO'?null:(v.unidade_id||null)}));
    const j="json_each($vinculos)";
    const params={genero:d.genero_gramatical||null,genero_informado:d.genero_gramatical!==undefined?1:0,nome:d.nome.trim(),normalizado:NOME(d.nome),nusp:d.numero_usp,email,alt,drive:d.drive_pasta_id||null,pasta_nova:d.pasta_nova_id,versao:d.versao,vinculos:JSON.stringify(vinculos)};
-   const precondicao=[portalEquipe,
+   const precondicao=[portalEquipe,...precondicoesPastaInformada(),
     ['versao','VERSAO_SUPERADA',"(($versao=0 AND NOT EXISTS(SELECT 1 FROM pes_pessoas WHERE id=$entidade)) OR EXISTS(SELECT 1 FROM pes_pessoas WHERE id=$entidade AND versao=$versao AND incorporada_por_id IS NULL))"],
     ['escopo_mantido','FORA_DO_ESCOPO',`(${ESCOPO_UNIDADE} IS NULL OR EXISTS(SELECT 1 FROM ${j} WHERE json_extract(value,'$.unidade_id')=${ESCOPO_UNIDADE}))`],
     ['nusp_livre','NUMERO_USP_EM_USO','NOT EXISTS(SELECT 1 FROM pes_pessoas WHERE numero_usp=$nusp AND id<>$entidade)'],

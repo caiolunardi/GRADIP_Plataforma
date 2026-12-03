@@ -297,3 +297,12 @@ Planejar migração gradual por serviço com cadastro/identidade, período, comp
 ## Encaminhamento do responsável — 02/12/2026: correções prioritárias da auditoria
 
 Após priorizar S-01 e SEG-007 e adiar os refinamentos para depois da implementação dos formulários, o responsável pediu que o ChatGPT implementasse as correções enquanto o Claude está sem cota, com possibilidade de auditoria pelo Grok. Escopo concretizado: CC do TRT limitado aos contatos atuais da mesma pessoa e busca completa/paginada da pasta legada; testes locais, branch/PR próprios. A limitação do CC refina a TRT-R09: declarar outro contato no pedido não o transforma em destinatário automático nem altera o cadastro. Preservar login alternativo (A2), Gmail e Web App anônimo com bilhete. Sem merge, deploy, dados reais ou outra campanha de auditoria nesta rodada.
+
+
+## Encaminhamento do responsável — 03/12/2026: B7 completa, com reaproveitamento do parser
+
+Após confirmar a publicação das correções prioritárias, o responsável autorizou a implementação de Colação/Diplomas de ponta a ponta, incluindo parser e leitura de anexos, em quantas rodadas internas fossem necessárias: “nao precisa fazer numa rodada só, pode fazer em quantas achar necessario, mas quero bem feito de ponta a ponta”. A implementação reaproveita o motor e o parser deterministas do Apps Script, com adaptações de persistência e autorização, preservando a conferência humana e as regras curriculares do B6.
+
+A autorização abrange formulário e gerenciador juntos, identificação humana, anexos, etapas, documentos e avisos, em branch/PR com testes locais. Preserva as decisões de login alternativo e de não substituir valor ausente por zero; não inventa regra acadêmica, signatário ou configuração real. DP-19: o encaminhamento ocorre após confirmar o fato, sem desfazer protocolo ou identificação se falhar. A conta do GRADIP usa o Drive institucional já configurado; conectar Drive de cada secretaria fica para B11, conforme solicitado.
+
+Esta candidata não autoriza merge, deploy, e-mail real nem operação no banco compartilhado; segue a revisão independente/aceite da D-015. A configuração e a homologação Google são posteriores. [Rodada 165](rodadas/2026-12-03-165-b7-colacao-diplomas.md).

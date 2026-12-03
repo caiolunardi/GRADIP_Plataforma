@@ -103,9 +103,9 @@ test('P3 ACE-R01: só api.mjs emite as identidades de sessão, de entrada e do a
   const emissores = {};
   for (const f of arquivos(WORKER).filter((x) => basename(x) !== 'identidade.mjs')) {
     const t = readFileSync(f, 'utf8');
-    for (const fn of ['identidadeDaSessao', 'identidadeDeEntrada', 'identidadeDoAdaptador', 'identidadeDeRotina', 'identidadeDeTeste']) if (new RegExp(`\\b${fn}\\(`).test(t)) (emissores[fn] ??= []).push(basename(f));
+    for (const fn of ['identidadeDaSessao', 'identidadeDeEntrada', 'identidadeDoAdaptador', 'identidadeDeRotina', 'identidadeDeReacao', 'identidadeDeTeste']) if (new RegExp(`\\b${fn}\\(`).test(t)) (emissores[fn] ??= []).push(basename(f));
   }
-  assert.deepEqual(emissores, { identidadeDaSessao: ['api.mjs'], identidadeDeEntrada: ['api.mjs'], identidadeDoAdaptador: ['api.mjs'], identidadeDeRotina: ['rotinas.mjs'] });
+  assert.deepEqual(emissores, { identidadeDaSessao: ['api.mjs'], identidadeDeEntrada: ['api.mjs'], identidadeDoAdaptador: ['api.mjs'], identidadeDeRotina: ['rotinas.mjs'], identidadeDeReacao:['servico.mjs'] });
 });
 
 test('P3: a configuração publicada tem as rotinas agendadas e os prazos propostos, e nenhum cliente, domínio ou origem real', async () => {

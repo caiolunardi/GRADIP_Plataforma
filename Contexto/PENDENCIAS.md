@@ -1,5 +1,18 @@
 # Pendências — GRADIP Plataforma
 
+## B7 — candidata para revisão independente — rodada 165
+
+- [x] Formulário de Colação, versões e anexos conectados ao atendimento da equipe.
+- [x] Fila humana de identificação, quatro etapas, parser/motor reaproveitados, confirmação humana e emissão/avisos em fila.
+- [x] Recuperação de transferência/resposta perdida e falha de encaminhamento testadas localmente.
+- [ ] Revisão independente e aceite do PR da branch `feat/b7-colacao-diplomas-20261203` antes da integração (D-015).
+- [ ] Após integração: publicar pela revisão aprovada, atualizar código/manifesto e versão do Web App existente, conceder Docs e preservar o acionador atual.
+- [ ] Conferir modelos, signatário, concordância, cerimônia por colação, conjuntos curriculares ativos e ensaio com recursos Google reais autorizados.
+- [ ] Programar a janela e liberar novos pedidos reais de Colação somente após a conferência operacional. Os registros de ensaio continuam ensaio.
+- [ ] Migração dos processos e documentos antigos das planilhas: rodada própria, com plano, validação e preservação; não foi executada nesta implementação.
+
+[Contrato](../docs/formularios/COLACAO_DIPLOMAS.md) · [Evidências](../docs/formularios/validacao-b7/RELATORIO.md).
+
 ## Google Drive por setor — futuro B11
 
 - [x] Registrar a necessidade informada pelo responsável: opção de conectar/configurar o Drive de cada setor na área das secretarias.
@@ -18,15 +31,15 @@
 - [x] Regras de armazenamento decididas (01/12/2026): DOC-R05 a DOC-R08 em `docs/banco/REGRAS_DE_NEGOCIO.md`.
 - [x] DOC-R09 confirmada pelo responsável (01/12/2026, 22h08).
 - [x] Conexão com o Drive (rodada 162): PR #68 no main; adaptador, Web App e `-AtualizarPortais` (0059) feitos pelo responsável em 01/12/2026; primeiro PDF real gravado na pasta do aluno.
-- [x] Anexos dos formulários (rodada 163, DOC-R11) incorporados ao main e publicação informada em `3c69a14`, com 28 migrations conferidas (até 0060). Uso nos campos do B7 continua pendente.
-- [ ] B7: usar `campoAnexo`/`enviarAnexosDoPedido` no formulário da colação e `anexosDoPedido`/`renderAnexosDoPedido` na ficha do gerenciador, com os tipos de documento dos campos na migration do B7.
+- [x] Anexos dos formulários (rodada 163, DOC-R11) incorporados ao main e publicação informada em `3c69a14`, com 28 migrations conferidas (até 0060). Uso nos campos do B7 implementado na candidata da rodada 165; integração/publicação ainda pendentes.
+- [x] B7 candidato: preparação e transferência pelos componentes de anexos existentes, com tipos/campos por habilitação e leitura privada da equipe, sem apagar o histórico.
 
 ## Regras curriculares e contagem de créditos — rodada 161
 
 - [ ] Revisar e fazer o merge do PR do B6.
 - [ ] PC de casa: `-AtualizarPortais` (0058), `-Regras <REGRAS_CURRICULARES.xlsx> -Plano`, conferência do plano, carga sem `-Plano` e publicação.
 - [ ] Conferir com a equipe os conjuntos carregados e ativar os que entraram como rascunho.
-- [ ] B7: análise do histórico (colação e diplomas) com os conjuntos ATIVOS.
+- [x] B7 candidato: análise do histórico com os conjuntos ATIVOS e confirmação humana; calibração/conferência dos conjuntos reais permanece operacional.
 
 ## Trancamento parcial — rodada 160
 

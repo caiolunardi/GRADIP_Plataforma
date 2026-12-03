@@ -14,7 +14,7 @@ import { todas } from '../d1.mjs';
 import { sha256Hex } from '../impressao.mjs';
 import { ehUuid } from '../uuid.mjs';
 import {operacaoLeitura} from './doc/doc-leitura.mjs';
-import {instrucoesDeTarefa,UUID_SQL} from './int.mjs';
+import {instrucoesDeTarefa,UUID_SQL,cancelarTarefas} from './int.mjs';
 
 export const MODULO = 'doc';
 // Após a identificação, só os anexos já concluídos recebem titularidade.
@@ -32,10 +32,10 @@ export function documentosParaPessoa(pedido,pessoa){
    FROM pes_pessoas p WHERE p.id=${pessoa} AND p.numero_usp IS NOT NULL AND EXISTS(SELECT 1 FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS' AND estado='NO_DRIVE')
    AND NOT EXISTS(SELECT 1 FROM doc_pastas WHERE finalidade='PESSOA' AND pessoa_id=p.id) AND (SELECT count(*) FROM doc_pastas_importadas WHERE pessoa_id=p.id)<=1
    AND EXISTS(SELECT 1 FROM doc_documentos WHERE id IN (${alvo}) AND pessoa_id=p.id AND estado='NO_DRIVE') AND ${MARCA}`,
-  instrucoesDeTarefa({id:UUID_SQL,tipo:'DRIVE.ARQUIVO.MOVER',modulo:'doc',entidadeTabela:'doc_documentos',entidadeId:'d.id',chave:"'mover-documento-'||d.id||'-'||pasta.id",
+  instrucoesDeTarefa({id:UUID_SQL,tipo:'DRIVE.ARQUIVO.MOVER',modulo:'doc',entidadeTabela:'doc_documentos',entidadeId:'d.id',chave:"'mover-documento-'||d.id||'-'||pasta.id||'-v'||pasta.versao",
    de:`doc_documentos d JOIN doc_pastas pasta ON pasta.id=${pasta} JOIN pes_pessoas p ON p.id=pasta.pessoa_id`,
    condicao:`d.id IN (${alvo}) AND d.pessoa_id=${pessoa} AND d.estado='NO_DRIVE' AND d.pasta_id IS NOT pasta.id AND pasta.estado IN ('NO_DRIVE','AGUARDANDO_CRIACAO')`,
-   payload:`json_object('drive_arquivo_id',d.drive_arquivo_id,'pasta_id',pasta.id,'destino',CASE WHEN pasta.estado='NO_DRIVE' THEN json_object('pasta_drive_id',pasta.drive_pasta_id) ELSE json_object('pasta_superior_drive_id',(SELECT drive_pasta_id FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS' AND estado='NO_DRIVE'),'pessoa_id',p.id,'numero_usp',p.numero_usp,'pasta_nome',pasta.nome) END)`}),
+   payload:`json_object('drive_arquivo_id',d.drive_arquivo_id,'pasta_id',pasta.id,'pasta_versao',pasta.versao,'destino',CASE WHEN pasta.estado='NO_DRIVE' THEN json_object('pasta_drive_id',pasta.drive_pasta_id) ELSE json_object('pasta_superior_drive_id',(SELECT drive_pasta_id FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS' AND estado='NO_DRIVE'),'pessoa_id',p.id,'numero_usp',p.numero_usp,'pasta_nome',pasta.nome) END)`}),
  ];
 }
 export const invalidarLeituras=(doc)=>`UPDATE doc_documentos SET versao=versao+1 WHERE id=${doc} AND ${MARCA}`;
@@ -512,12 +512,20 @@ export const reacoes = [
   },
 ];
 
-// Referência de pasta informada pela administração na ficha; não chama o
-// Google e não cria, move ou apaga arquivos. DOC continua sendo o escritor.
+// Referência de pasta informada pela administração na ficha. DOC grava o
+// destino e enfileira a transferência dos anexos provisórios dessa pessoa;
+// o adaptador executa a movimentação, sem apagar os arquivos históricos.
 export function pastaDaPessoaInformada(){return [
  `INSERT INTO doc_pastas(id,finalidade,pessoa_id,nome,drive_pasta_id,estado,criada_em)
   SELECT $pasta_nova,'PESSOA',$entidade,substr($nome,1,200),$drive,'NO_DRIVE',${INSTANTE}
   WHERE ${MARCA} AND $drive IS NOT NULL AND NOT EXISTS(SELECT 1 FROM doc_pastas WHERE finalidade='PESSOA' AND pessoa_id=$entidade)`,
  alteracao({tabela:'doc_pastas',registro:'id',campo:'drive_pasta_id',de:'doc_pastas',condicao:"finalidade='PESSOA' AND pessoa_id=$entidade AND drive_pasta_id IS NOT $drive"}),
- `UPDATE doc_pastas SET drive_pasta_id=$drive,estado=CASE WHEN $drive IS NULL THEN 'AGUARDANDO_CRIACAO' ELSE 'NO_DRIVE' END,versao=versao+1 WHERE finalidade='PESSOA' AND pessoa_id=$entidade AND drive_pasta_id IS NOT $drive AND ${MARCA}`
+ `UPDATE doc_pastas SET drive_pasta_id=$drive,estado=CASE WHEN $drive IS NULL THEN 'AGUARDANDO_CRIACAO' ELSE 'NO_DRIVE' END,versao=versao+1 WHERE finalidade='PESSOA' AND pessoa_id=$entidade AND drive_pasta_id IS NOT $drive AND ${MARCA}`,
+ ...cancelarTarefas(`SELECT t.id FROM int_tarefas t JOIN doc_documentos d ON d.id=t.entidade_id JOIN doc_pastas_solicitacoes o ON o.pasta_id=d.pasta_id JOIN doc_pastas pasta ON pasta.finalidade='PESSOA' AND pasta.pessoa_id=d.pessoa_id
+ WHERE t.tipo_codigo='DRIVE.ARQUIVO.MOVER' AND t.entidade_tabela='doc_documentos' AND d.pessoa_id=$entidade AND (json_extract(t.payload_json,'$.pasta_versao') IS NOT pasta.versao OR json_extract(t.payload_json,'$.pasta_id') IS NOT pasta.id)`,'PASTA_ATUALIZADA'),
+ instrucoesDeTarefa({id:UUID_SQL,tipo:'DRIVE.ARQUIVO.MOVER',modulo:'doc',entidadeTabela:'doc_documentos',entidadeId:'d.id',chave:"'mover-documento-'||d.id||'-'||pasta.id||'-v'||pasta.versao",
+ de:"doc_documentos d JOIN doc_pastas_solicitacoes o ON o.pasta_id=d.pasta_id JOIN doc_pastas pasta ON pasta.finalidade='PESSOA' AND pasta.pessoa_id=d.pessoa_id",
+ condicao:"d.pessoa_id=$entidade AND d.estado='NO_DRIVE' AND pasta.estado='NO_DRIVE' AND $drive IS NOT NULL AND d.pasta_id IS NOT pasta.id",
+ payload:"json_object('drive_arquivo_id',d.drive_arquivo_id,'pasta_id',pasta.id,'pasta_versao',pasta.versao,'destino',json_object('pasta_drive_id',pasta.drive_pasta_id))"}),
 ];}
+export const precondicoesPastaInformada=()=>[['pasta_sem_transferencia','PASTA_EM_TRANSFERENCIA',`($drive IS (SELECT drive_pasta_id FROM doc_pastas WHERE finalidade='PESSOA' AND pessoa_id=$entidade) OR NOT EXISTS(SELECT 1 FROM int_tarefas t JOIN doc_documentos d ON d.id=t.entidade_id WHERE t.tipo_codigo='DRIVE.ARQUIVO.MOVER' AND t.entidade_tabela='doc_documentos' AND t.estado='EM_EXECUCAO' AND d.pessoa_id=$entidade))`]];

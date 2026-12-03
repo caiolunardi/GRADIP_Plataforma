@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## B7 — Colação, Diplomas, identificação e parser — rodada 165 (03/12/2026)
+
+Candidata em `feat/b7-colacao-diplomas-20261203`, sobre `main` `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c`. Implementados os dois portais: pedido/versionamento/anexos, fila humana em Pessoas, encaminhamento após o fato com recuperação (DP-19), quatro etapas, parser e motor acadêmico adaptados do legado, conferência humana, certificado/ofício em PDF, avisos, lista e lote. Migrations candidatas 0061–0063; as 28 anteriores permanecem intactas.
+
+A análise usa os conjuntos ativos do B6, sem desempate de currículo e sem transformar ausência em zero. Drive do GRADIP é o já configurado; Drive por secretaria segue B11. Login alternativo continua válido. Ensaio fica marcado por registro e não se torna processo real depois da liberação.
+
+Validação local e evidências no [relatório](../docs/formularios/validacao-b7/RELATORIO.md); [contrato](../docs/formularios/COLACAO_DIPLOMAS.md) e [rodada 165](rodadas/2026-12-03-165-b7-colacao-diplomas.md). A jornada Chromium usa PDF.js real e serviços Google simulados. **Sem merge, deploy, D1 remoto, e-mail real ou alteração de acionadores.** Próximo passo: revisão independente do PR; depois, configuração e homologação dos recursos institucionais pelo operador antes de abrir o recebimento.
+
 ## Correções S-01 e SEG-007 — rodada 164 (02/12/2026)
 
 Implementadas em `8adacc5`, aprovadas pela revisão independente do Grok (`903b2bb`) e integradas pelo PR #72 no merge `3c69a1457884d148e95d64a21d4b6a9701726e34`. O responsável executou a publicação fixada desse merge: dois portais OK, banco/mestre preservados, 28 migrations conferidas, zero migrations aplicadas, zero violações FK e sem repetir a importação. Também confirmou a atualização da versão implantada do Web App Apps Script. Publicação registrada como informada pelo operador, sem nova consulta remota do agente ou homologação geral de produção.

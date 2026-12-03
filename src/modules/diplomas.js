@@ -10,7 +10,7 @@ const trabalho=f=>Object.fromEntries(['rg_numero','telefone_celular','email_alte
 const base=c=>({id:c.s.ficha.processo.id,versao:c.s.ficha.processo.versao});
 async function abrirFicha(c,id){c.s.ficha=await c.consultar('DIP.PROCESSO.ABRIR',{id});c.s.config=null;c.marcar(false);}
 async function lista(c){c.s.lista=await c.consultar('DIP.PROCESSOS.LISTAR',filtro(c.s));c.s.ficha=null;c.s.config=null;c.s.pedidosCol=null;c.s.pedidoCol=null;c.s.versaoCol=null;c.s.selecionados=[];}
-async function config(c){[c.s.config,c.s.colConfig]=await Promise.all([c.consultar('DIP.CONFIGURACAO.CONSULTAR'),c.consultar('COL.CONFIGURACAO.CONSULTAR')]);c.s.ficha=null;}
+async function config(c,periodo){[c.s.config,c.s.colConfig]=await Promise.all([c.consultar('DIP.CONFIGURACAO.CONSULTAR',periodo?{periodo}:{}),c.consultar('COL.CONFIGURACAO.CONSULTAR')]);c.s.ficha=null;}
 const aposFicha=async(_r,c)=>abrirFicha(c,c.s.ficha.processo.id);
 const validarMotivo=f=>{const m=String(f.get('motivo')??'').trim();if(m.length<3)throw new Error('Informe o motivo (ao menos três caracteres).');return m;};
 export function criarControleDiplomas(options={}){
@@ -37,12 +37,13 @@ export function criarControleDiplomas(options={}){
    if(a==='repetir-lote'){await executarLote(c);}
   },
   async submit(c,form){if(!form.reportValidity())return;const f=new FormData(form),a=form.dataset.dipForm;
-   if(a==='versao-col'){c.s.numeroVersaoCol=Number(f.get('versao'));c.s.versaoCol=await c.consultar('COL.PEDIDO.VERSAO.ABRIR',{id:c.s.pedidoCol.id,versao:c.s.numeroVersaoCol});c.pintar();return;}
+   if(a==='versao-col'){c.s.numeroVersaoCol=Number(f.get('versao'));c.s.versaoCol=await c.consultar('COL.VERSAO.ABRIR',{id:c.s.pedidoCol.id,versao:c.s.numeroVersaoCol});c.pintar();return;}
    if(a==='vincular-pedido'){const candidato=c.s.pedidoCol.processos_candidatos.find(x=>x.id===f.get('processo'));if(!candidato)throw new Error('Selecione o processo da mesma pessoa.');await c.gravar('DIP.PEDIDO.VINCULAR',{id:candidato.id,versao:candidato.versao,solicitacao_id:c.s.pedidoCol.id,versao_pedido:c.s.pedidoCol.versao,motivo:validarMotivo(f)},async(_r,ctx)=>{ctx.s.pedidosCol=null;await abrirFicha(ctx,candidato.id);});return;}
    if(a==='filtros'){c.s.filtros={periodo:String(f.get('periodo')),etapa:String(f.get('etapa')),busca:String(f.get('busca')),pagina:0};await lista(c);c.pintar();return;}
    if(a==='novo'){const habs=HABILITACOES_COLACAO.filter(([cod])=>f.has('hab-'+cod)).map(([codigo])=>({codigo,ano:Number(f.get('ano-'+codigo))}));await c.gravar('DIP.PROCESSO.ADICIONAR',{id:crypto.randomUUID(),numero_usp:String(f.get('numero_usp')),periodo:String(f.get('periodo')),habilitacoes:habs},async(r,ctx)=>{ctx.s.novo=false;await abrirFicha(ctx,r.resultado.id);});return;}
+   if(a==='periodo-cerimonia'){await config(c,String(f.get('periodo')));c.marcar(false);c.pintar();return;}
    if(a==='referencia'){await c.gravar('COL.CONFIGURACAO.SALVAR',{periodo:String(f.get('periodo')),versao:c.s.colConfig.versao},async(_r,ctx)=>config(ctx));return;}
-   if(a==='config'){const d={versao:c.s.config.configuracao.versao};for(const k of ['modelo_certificado','modelo_oficio','data_colacao','hora_colacao','local_colacao','instrucoes'])d[k]=String(f.get(k)??'').trim()||null;await c.gravar('DIP.CONFIGURACAO.SALVAR',d,async(_r,ctx)=>config(ctx));return;}
+   if(a==='config'){const d={versao:c.s.config.configuracao.versao,periodo:c.s.config.configuracao.periodo,cerimonia_versao:c.s.config.configuracao.cerimonia_versao};for(const k of ['modelo_certificado','modelo_oficio','data_colacao','hora_colacao','local_colacao','instrucoes'])d[k]=String(f.get(k)??'').trim()||null;await c.gravar('DIP.CONFIGURACAO.SALVAR',d,async(_r,ctx)=>config(ctx,d.periodo));return;}
    if(a==='signatario'){await c.gravar('DIP.SIGNATARIO.SALVAR',{id:crypto.randomUUID(),nome:String(f.get('nome')),genero:String(f.get('genero')),anterior_id:c.s.config.signatario?.id??null},async(_r,ctx)=>config(ctx));return;}
    if(a==='lote'){if(!c.s.selecionados.length)throw new Error('Selecione ao menos um aluno desta página.');c.s.lote=c.s.lista.processos.filter(p=>c.s.selecionados.includes(p.id)).map(p=>({id:p.id,nome:p.nome,operacao:String(f.get('operacao')),resultado:'Aguardando',exec:crypto.randomUUID()}));await executarLote(c);return;}
    const p=c.s.ficha.processo;

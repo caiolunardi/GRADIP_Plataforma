@@ -14,8 +14,8 @@ const elegivel=`EXISTS(SELECT 1 FROM col_pedidos c JOIN sol_solicitacoes s ON s.
 const sucesso="EXISTS(SELECT 1 FROM dip_encaminhamentos WHERE solicitacao_id=$entidade AND versao="+ULTIMA+" AND execucao_id=$exec AND resultado IN ('ENCAMINHADO','CORRECAO_APLICADA'))";
 const registro="EXISTS(SELECT 1 FROM dip_encaminhamentos WHERE solicitacao_id=$entidade AND versao="+ULTIMA+" AND execucao_id=$exec)";
 export function encaminharPedido(){return [
- `INSERT INTO dip_processos(id,pessoa_id,colacao_periodo_id,solicitacao_id,origem,criado_em,criado_por_pessoa_id,atualizado_em)
- SELECT ${UUID_SQL},s.solicitante_pessoa_id,c.colacao_periodo_id,s.id,'ENCAMINHAMENTO',${INSTANTE},${ATOR},${INSTANTE}
+ `INSERT INTO dip_processos(id,pessoa_id,colacao_periodo_id,solicitacao_id,ensaio,origem,criado_em,criado_por_pessoa_id,atualizado_em)
+ SELECT ${UUID_SQL},s.solicitante_pessoa_id,c.colacao_periodo_id,s.id,c.ensaio,'ENCAMINHAMENTO',${INSTANTE},${ATOR},${INSTANTE}
  FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id WHERE s.id=$entidade AND ${elegivel}
  AND NOT EXISTS(SELECT 1 FROM dip_processos p WHERE p.pessoa_id=s.solicitante_pessoa_id AND p.colacao_periodo_id=c.colacao_periodo_id AND p.cancelado_em IS NULL) AND NOT EXISTS(SELECT 1 FROM dip_processos WHERE solicitacao_id=$entidade) AND ${MARCA}`,
  `INSERT INTO dip_encaminhamentos(solicitacao_id,versao,resultado,motivo_codigo,processo_id,origem,ocorrido_em,execucao_id)

@@ -88,6 +88,10 @@ export const autorizacaoConta = (operacao, titular, classe) => [
 // da tarefa e a reserva entram como condição de cada operação.
 const operacaoAtiva = (operacao) => ['operacao_ativa', 'OPERACAO_INATIVA', () => `EXISTS (SELECT 1 FROM ace_operacoes WHERE codigo = '${operacao}' AND ativa = 1)`];
 export const autorizacaoRotina = (operacao, classe) => [operacaoConforme(operacao, 'SISTEMA', classe), operacaoAtiva(operacao)];
+export const autorizacaoReacao = (operacao, classe, causas = []) => [
+  ...autorizacaoRotina(operacao,classe),
+  ['causa_confirmada','CAUSA_DA_REACAO_INVALIDA',()=>`EXISTS(SELECT 1 FROM aud_eventos WHERE execucao_id=$causa AND resultado='SUCESSO' AND operacao_codigo=$causa_operacao AND operacao_codigo IN (${causas.map(c=>`'${c}'`).join(',')||'NULL'}) AND entidade_tabela='sol_solicitacoes' AND entidade_id=$entidade AND entidade_id=$causa_entidade)`],
+];
 export const CLIENTE_ATIVO = ['cliente_ativo', 'CLIENTE_NAO_AUTORIZADO', () => 'EXISTS (SELECT 1 FROM int_clientes WHERE codigo = $cliente AND ativo = 1 AND conta_execucao IS NOT NULL AND conta_execucao = $conta_execucao)'];
 export const autorizacaoAdaptador = (operacao, classe, extra = []) => [operacaoConforme(operacao, 'SISTEMA', classe), operacaoAtiva(operacao), CLIENTE_ATIVO, ...extra];
 // Login (ACE.SESSAO.INICIAR, PUBLICO): a conta ainda pode não existir; vale
@@ -112,7 +116,7 @@ export const autorizacaoEntrada = (operacao, classe, env={}) => [
   env.PORTAL_REAL==='1'&&env.LOGIN_EMAIL_ALTERNATIVO==='1'?CONTA_CADASTRADA:CONTA_ADMITIDA,
   operacaoConforme(operacao, 'PUBLICO', classe), operacaoAtiva(operacao),
 ];
-const CANAIS = new Set(['API', 'ADAPTADOR', 'ROTINA_AGENDADA', 'MANUTENCAO']);
+const CANAIS = new Set(['API', 'ADAPTADOR', 'ROTINA_AGENDADA', 'MANUTENCAO', 'REACAO']);
 
 const CODIGO = /^[A-Z][A-Z0-9_]*\.[A-Z0-9_]+\.[A-Z0-9_]+$/;
 const TABELA = /^[a-z]+_[a-z0-9_]+$/;
@@ -144,6 +148,7 @@ export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], ent
   if (envio && p.chave === undefined) throw new Error('envio sem $chave');
   if ([...antesDoEvento, ...escritas].some((sql) => !sql.includes(MARCA))) throw new Error(`${operacao}: escrita sem a marca admitida na condição`);
   if (leituras.some((sql) => !/^\s*SELECT\b/.test(sql) || !sql.includes(MARCA))) throw new Error(`${operacao}: leitura fora da forma (SELECT preso à marca)`);
+  const causa = p.causa === undefined ? 'NULL' : '$causa';
   const ent = entidade === null ? 'NULL' : `CASE WHEN $entidade IS NULL THEN NULL ELSE '${entidade}' END`;
   const atorPessoa = `(SELECT pessoa_id FROM ace_identidades WHERE id = ${ator})`;
   const auth = autorizacao.map(([nome, motivo, f]) => [nome, motivo, f(INSTANTE)]);
@@ -160,15 +165,15 @@ export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], ent
         json_extract(e.detalhe_json, '$.operacao') AS anterior_pedida
       FROM sis_execucoes_em_curso AS m LEFT JOIN aud_eventos AS e ON e.execucao_id = m.execucao_id
       WHERE m.execucao_id = $exec`;
-  const sucesso = `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, ator_identidade_id, ator_pessoa_id, perfil_codigo, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json)
-      SELECT $exec, ${INSTANTE}, '${operacao}', 'SUCESSO', ${ator}, ${atorPessoa}, ${perfil}, ${sessao}, '${canal}', ${ent}, $entidade, ${IMPRESSAO}, ${detalheSucesso ?? 'NULL'} WHERE ${MARCA}`;
+  const sucesso = `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, ator_identidade_id, ator_pessoa_id, perfil_codigo, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json, causa_execucao_id)
+      SELECT $exec, ${INSTANTE}, '${operacao}', 'SUCESSO', ${ator}, ${atorPessoa}, ${perfil}, ${sessao}, '${canal}', ${ent}, $entidade, ${IMPRESSAO}, ${detalheSucesso ?? 'NULL'}, ${causa} WHERE ${MARCA}`;
   // NEGADO: na chave pedida, se ela ainda não tem evento; senão, na chave nova ($outra), que aponta a pedida.
   const chaveDaRecusa = 'CASE WHEN EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec) THEN $outra ELSE $exec END';
   const motivoAuth = `CASE ${auth.map(([, m, s]) => `WHEN NOT (${s}) THEN '${m}'`).join(' ')} END`;
   const falsasAuth = `'[' || substr(${auth.map(([n, , s]) => `CASE WHEN NOT (${s}) THEN ',"${n}"' ELSE '' END`).join(' || ')}, 2) || ']'`;
-  const negado = `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, motivo_codigo, ator_identidade_id, ator_pessoa_id, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json)
+  const negado = `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, motivo_codigo, ator_identidade_id, ator_pessoa_id, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json, causa_execucao_id)
       SELECT ${chaveDaRecusa}, ${INSTANTE}, 'ACE.ACESSO.NEGAR', 'NEGADO', ${motivoAuth}, ${ator}, ${atorPessoa}, ${sessao}, '${canal}', ${ent}, $entidade, ${IMPRESSAO},
-             json_object('operacao', '${operacao}', 'execucao_pedida', $exec, 'condicoes_falsas', json(${falsasAuth}))
+             json_object('operacao', '${operacao}', 'execucao_pedida', $exec, 'condicoes_falsas', json(${falsasAuth})), ${causa}
       WHERE ${NAO_ADMITIDA} AND NOT (${autorizada})${canal === 'API' ? `
         AND ${ator} IS NOT NULL` : ''}
         AND NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = ${chaveDaRecusa})`;
@@ -179,9 +184,9 @@ export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], ent
   // CONFLITO: autorizado, execução nova, chave de envio livre e pré-condição falsa; na chave pedida.
   const motivoPre = pre.length ? `CASE ${pre.map(([, m, s]) => `WHEN NOT (${s}) THEN '${m}'`).join(' ')} END` : 'NULL';
   const falsasPre = pre.length ? `'[' || substr(${pre.map(([n, , s]) => `CASE WHEN NOT (${s}) THEN ',"${n.slice(4)}"' ELSE '' END`).join(' || ')}, 2) || ']'` : "'[]'";
-  const conflito = `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, motivo_codigo, ator_identidade_id, ator_pessoa_id, perfil_codigo, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json)
+  const conflito = `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, motivo_codigo, ator_identidade_id, ator_pessoa_id, perfil_codigo, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json, causa_execucao_id)
       SELECT $exec, ${INSTANTE}, '${operacao}', 'CONFLITO', ${motivoPre}, ${ator}, ${atorPessoa}, ${perfil}, ${sessao}, '${canal}', ${ent}, $entidade, ${IMPRESSAO},
-             json_object('condicoes_falsas', json(${falsasPre})${detalheConflito ? `, 'conflitos', json(${detalheConflito})` : ''})
+             json_object('condicoes_falsas', json(${falsasPre})${detalheConflito ? `, 'conflitos', json(${detalheConflito})` : ''}), ${causa}
       WHERE ${NAO_ADMITIDA} AND ${autorizada} AND ${EXECUCAO_NOVA}${envio ? ` AND ${CHAVE_LIVRE}` : ''}
         AND NOT (${preValida})`;
   // RECUSADO: autorizado, mas a chave já tem evento de outra conta ou operação,
@@ -192,10 +197,10 @@ export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], ent
   const mesmaOrigem = `EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec AND ator_identidade_id IS ${ator} AND (operacao_codigo = '${operacao}' OR (operacao_codigo = 'ACE.ACESSO.NEGAR' AND json_extract(detalhe_json, '$.operacao') = '${operacao}')))`;
   const mesmoConteudo = `EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec AND impressao_conteudo IS ${IMPRESSAO})`;
   const chaveDivergente = envio ? `(${EXECUCAO_NOVA} AND NOT ${CHAVE_LIVRE} AND NOT EXISTS (SELECT 1 FROM ${tabelaEnvio} WHERE chave_envio = $chave AND identidade_id IS $conta AND envio_impressao IS ${IMPRESSAO}))` : '0';
-  const recusado = `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, motivo_codigo, ator_identidade_id, ator_pessoa_id, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json)
+  const recusado = `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, motivo_codigo, ator_identidade_id, ator_pessoa_id, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json, causa_execucao_id)
       SELECT $outra, ${INSTANTE}, '${operacao}', 'RECUSADO',
              CASE WHEN NOT ${EXECUCAO_NOVA} AND NOT ${mesmaOrigem} THEN 'CHAVE_REAPROVEITADA' WHEN NOT ${EXECUCAO_NOVA} THEN 'CONTEUDO_DIVERGENTE'${envio ? ` WHEN NOT ${CHAVE_DA_CONTA} THEN 'CHAVE_EM_USO'` : ''} ELSE 'CHAVE_ENVIO_DIVERGENTE' END,
-             ${ator}, ${atorPessoa}, ${sessao}, '${canal}', ${ent}, $entidade, ${IMPRESSAO}, json_object('operacao', '${operacao}', 'execucao_pedida', $exec)
+             ${ator}, ${atorPessoa}, ${sessao}, '${canal}', ${ent}, $entidade, ${IMPRESSAO}, json_object('operacao', '${operacao}', 'execucao_pedida', $exec), ${causa}
       WHERE ${NAO_ADMITIDA} AND ${autorizada}
         AND ((NOT ${EXECUCAO_NOVA} AND NOT (${mesmaOrigem} AND ${mesmoConteudo})) OR ${chaveDivergente})
         AND NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $outra)`;
@@ -254,9 +259,10 @@ export async function executar(db, uw) {
 export function recusaPrevia({ operacao, resultado, motivo, entidade, p, detalhe = {}, canal = 'API' }) {
   if (!CANAIS.has(canal)) throw new Error(`canal fora da lista: ${canal}`);
   const negar = resultado === 'NEGADO';
+  const causa = p.causa === undefined ? 'NULL' : '$causa';
   const chave = 'CASE WHEN EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec) THEN $outra ELSE $exec END';
-  return [[`INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, motivo_codigo, ator_identidade_id, ator_pessoa_id, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json)
-      SELECT ${chave}, $agora, '${negar ? 'ACE.ACESSO.NEGAR' : operacao}', '${resultado}', '${motivo}', $conta, ${ATOR}, (SELECT id FROM ace_sessoes WHERE id = $sessao), '${canal}', ${entidade && p.entidade != null ? `'${entidade}', $entidade` : 'NULL, NULL'}, $impressao, $detalhe
+  return [[`INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, motivo_codigo, ator_identidade_id, ator_pessoa_id, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json, causa_execucao_id)
+      SELECT ${chave}, $agora, '${negar ? 'ACE.ACESSO.NEGAR' : operacao}', '${resultado}', '${motivo}', $conta, ${ATOR}, (SELECT id FROM ace_sessoes WHERE id = $sessao), '${canal}', ${entidade && p.entidade != null ? `'${entidade}', $entidade` : 'NULL, NULL'}, $impressao, $detalhe, ${causa}
       WHERE NOT EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = ${chave})`,
   { ...p, detalhe: JSON.stringify({ operacao, execucao_pedida: p.exec_pedida ?? null, etapa: 'antes_do_batch', ...detalhe }) }]];
 }

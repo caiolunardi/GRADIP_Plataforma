@@ -4,8 +4,8 @@
 // (Configurações do projeto > Propriedades do script) guardam, por ambiente:
 //   WORKER_URL           endereço do Worker de homologação (https://...)
 //   CLIENTE              código do cliente em int_clientes (ADAPTADOR_WORKSPACE)
-//   AMBIENTE             homologacao ou producao (a produção só de e-mail
-//                        usa o manifesto de adaptador/producao-email)
+//   AMBIENTE             homologacao ou producao (e-mail, anexos e Docs
+//                        usam o manifesto de adaptador/producao-email)
 //   PLANILHA_ANCORAS_ID  planilha restrita das âncoras (DP-09)
 //   PASTA_RECEBIDOS_ID   pasta de teste do envio direto (DP-08 c), só
 //                        sem a pasta dos alunos configurada no Worker

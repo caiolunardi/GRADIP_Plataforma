@@ -1,11 +1,12 @@
-# Adaptador de produção: envio de e-mails do portal
+# Adaptador de produção: e-mails, anexos e documentos do portal
 
 Um único projeto Apps Script envia todos os e-mails do portal (TT, HAB e os
 próximos formulários). Ele roda na conta institucional que é a remetente,
 busca a fila do Worker real a cada minuto e conclui cada envio. É o mesmo
 código de `adaptador/apps-script` (Codigo.js e Nucleo.js), com outro
-manifesto: identidade, chamada externa, Gmail e Drive, sem Docs nem
-Planilhas. Desde 01/12/2026 o mesmo projeto também grava os anexos dos
+manifesto: identidade, chamada externa, Gmail, Drive e Google Docs.
+O manifesto não concede acesso a Planilhas. A B7 acrescenta o escopo de
+Docs para gerar certificados e ofícios a partir de modelos configurados. Desde 01/12/2026 o mesmo projeto também grava os anexos dos
 alunos na pasta de cada aluno no Drive do GRADIP (seção 5), pelo Web App
 do envio direto; o Worker real só abre esse caminho quando o operador
 configura o Web App e a pasta dos alunos.
@@ -36,7 +37,7 @@ três arquivos: Codigo.js, Nucleo.js e appsscript.json.
    - `NOME_REMETENTE` (opcional): o nome que o aluno vê como remetente,
      por exemplo "Serviço de Graduação - IPUSP".
 2. Executar `diagnosticoIdentidade` uma vez. O Google pede a autorização
-   (identidade, chamadas externas e Gmail). O log mostra `aud`: esse é o
+   (identidade, chamadas externas, Gmail, Drive e Docs). O log mostra `aud`: esse é o
    valor de `ADAPTADOR_AUDIENCIAS`.
 
 ## 3. Ligar o Worker real (operador, D-040)
@@ -94,9 +95,11 @@ pastas com o mesmo Nº USP recusam o envio até a equipe escolher na ficha.
    autorização, agora com o Drive.
 3. Propriedade do script `ENVIO_DIRETO = ABERTO`. Sem ela, todo envio ouve
    `ENVIO_DESLIGADO` antes de chegar ao Worker.
-4. Implantar > Nova implantação > Tipo: App da Web. Executar como: eu
-   (a conta do GRADIP). Quem pode acessar: Qualquer pessoa. Copiar o
-   endereço que termina em `/exec`.
+4. Na primeira instalação: Implantar > Nova implantação > Tipo: App da Web.
+   Executar como: eu (a conta do GRADIP). Quem pode acessar: Qualquer pessoa.
+   Copiar o endereço que termina em `/exec`. Em uma atualização, usar
+   Implantar > Gerenciar implantações > editar a implantação existente >
+   Nova versão > Implantar, preservando o mesmo endereço `/exec`.
 5. Conferir que o Web App responde sem login (a autorização é o bilhete):
 
    ```
@@ -109,9 +112,10 @@ pastas com o mesmo Nº USP recusam o envio até a equipe escolher na ficha.
 6. No `envios-privado.json` do operador, acrescentar `envio_direto_url`
    (o endereço /exec) e `pasta_alunos_drive_id` (o ID da pasta dos alunos,
    o trecho depois de `/folders/` no endereço da pasta). Os dois vêm juntos.
-7. Publicar com `ImportarPessoas.ps1 -AtualizarPortais`: aplica a 0059,
+7. Publicar com `ImportarPessoas.ps1 -AtualizarPortais`: aplica as migrations
+   pendentes,
    registra a pasta dos alunos, liga `ENVIO_DIRETO` no Worker da equipe e
-   o endereço do Web App no Worker do aluno. O resumo mostra
+   o endereço do Web App nos dois Workers (aluno e equipe). O resumo mostra
    `"anexos":"ABERTOS"`.
 8. Teste: enviar, pelo portal do aluno, um pedido de formulário com campo
    de anexo (a partir do B7; não há envio avulso, DOC-R11) com um PDF
@@ -129,3 +133,42 @@ Para fechar o envio direto sem publicar nada: `ENVIO_DIRETO` diferente de
 S-01 é corrigido no Worker: só contato atual da pessoa entra em CC do TRT; a remessa também filtra CC antigos ou desatualizados. A lista de homologação não substitui esse vínculo e não se torna uma restrição global de domínio. A busca de pastas (SEG-007) é corrigida nos dois arquivos do adaptador: percorre as páginas e recusa busca incompleta.
 
 Após revisão independente e integração, os dois componentes precisam ser atualizados pelo operador: Worker e código/versão implantada do Web App. Atualizar só o Apps Script não aplica S-01. A rechecagem acontece ao entregar a tarefa ao adaptador; ela não recolhe mensagem já entregue ao adaptador/Gmail. Conferir tarefas em andamento antes de retomar o consumo na atualização. Não reenviar mensagens para compensar a mudança; o histórico permanece. Esta rodada apenas prepara o código e não executa essa atualização.
+
+
+## 6. B7 — Colação, leitura privada e geração de PDF
+
+Este roteiro se aplica depois da revisão e integração da B7. O código candidato
+não altera o que está publicado. Contrato e validação local em
+[COLACAO_DIPLOMAS.md](../../docs/formularios/COLACAO_DIPLOMAS.md) e
+[relatório de validação](../../docs/formularios/validacao-b7/RELATORIO.md).
+
+1. Atualizar **os dois arquivos e o manifesto** no projeto existente do GRADIP.
+   Executar uma função do projeto pelo editor com a conta de execução para
+   conceder o novo escopo de Google Docs. O acionador existente continua o mesmo;
+   não criar outro acionador para a B7.
+2. Atualizar a **versão da implantação existente** do Web App, preservando sua URL.
+   Salvar o código no editor, sem atualizar essa versão, não atualiza o `doPost`
+   usado pelos portais. O ciclo do adaptador também precisa usar o código novo.
+3. Publicar os Workers pela revisão integrada, com `-AtualizarPortais`: inclui
+   0061–0063, preserva o banco e não repete a importação. A URL do envio/leitura
+   passa também ao Worker da equipe. Usar o mesmo cliente/audiência/conta de
+   execução e a raiz dos alunos já configurados, sem copiar valores para o Git.
+4. Na equipe, configurar o período acadêmico explícito em Colação/Diplomas e a
+   janela em Formulários e períodos. Configurar os modelos e os dados da cerimônia
+   **do período correspondente**, o signatário e a concordância na ficha de Pessoas.
+   Conferir os conjuntos curriculares ativos. A data da cerimônia pode cair no
+   ano seguinte sem mudar o período do pedido.
+5. Homologar com dados e recursos de ensaio autorizados: arquivo com texto,
+   conferência humana, emissão de certificado e ofício, acesso ao PDF e destinatário
+   institucional esperado. O teste local simula Drive/Gmail e não substitui essa
+   conferência dos modelos, permissões, quotas e contas reais.
+6. Só abrir o recebimento após essa conferência operacional. Ausente
+   `COL_LIBERADO=1`, o portal real mantém ensaio restrito ao mestre. Pedidos criados
+   como ensaio continuam assim depois da liberação: não geram documento oficial,
+   não enviam aviso e não entram na lista de formandos. Não reutilizar esses
+   registros como processo real.
+
+A leitura pela equipe apresenta apenas um bilhete privado de uso único. O Worker
+reconfere a sessão, a permissão, a versão e o vínculo do arquivo; o Web App não
+aceita um ID de arquivo escolhido pelo navegador. Conteúdo e bilhetes não devem
+ser copiados para logs ou documentos de suporte.

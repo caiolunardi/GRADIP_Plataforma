@@ -18,6 +18,8 @@
     "test": "node --test tests/frontend/*.test.mjs",
     "test:frontend": "node --test tests/frontend/*.test.mjs",
     "test:banco": "node --test tests/banco/*.test.mjs",
+    "test:b7": "node scripts/testar-b7.mjs",
+    "test:b7:e2e": "node scripts/testar-b7.mjs --navegador",
     "test:trt": "node --test tests/frontend/trancamento-total.test.mjs tests/banco/p4_trt.test.mjs",
     "test:trt:e2e": "node --test tests/trt/browser.test.mjs",
     "test:trt:all": "node --test --test-concurrency=1 tests/frontend/trancamento-total.test.mjs tests/banco/p4_trt.test.mjs tests/trt/browser.test.mjs",

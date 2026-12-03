@@ -34,6 +34,7 @@ CREATE TABLE dip_etapas (
 -- @exclusao Não; cancelamento por cancelado_em (a exclusão do legado não apagava a pasta, DIP-R03).
 CREATE TABLE dip_processos (
   id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N1 | Registro ID (UUID), preservado do legado.
+  ensaio INTEGER NOT NULL DEFAULT 0 CHECK(ensaio IN (0,1)), -- N1 | Ensaio permanece isolado mesmo após liberar o recebimento real.
   pessoa_id TEXT NOT NULL REFERENCES pes_pessoas (id), -- N1 | Formando.
   colacao_periodo_id TEXT NOT NULL REFERENCES ins_periodos_letivos (id), -- N0 | Colação (AAAAS).
   solicitacao_id TEXT NULL UNIQUE REFERENCES col_pedidos (solicitacao_id), -- N1 | Pedido de colação que originou o processo; NULL quando a equipe incluiu sem pedido.
@@ -213,6 +214,8 @@ CREATE INDEX dip_analises_historico_processo ON dip_analises_historico (processo
 CREATE INDEX dip_analises_historico_conjunto ON dip_analises_historico (conjunto_id) WHERE conjunto_id IS NOT NULL; -- Chave estrangeira.
 CREATE INDEX dip_analises_historico_documento ON dip_analises_historico (documento_id) WHERE documento_id IS NOT NULL; -- Chave estrangeira.
 CREATE INDEX dip_analises_historico_confirmador ON dip_analises_historico (confirmado_por_pessoa_id) WHERE confirmado_por_pessoa_id IS NOT NULL; -- Chave estrangeira.
+CREATE INDEX dip_analises_historico_pessoa ON dip_analises_historico (pessoa_id); -- Chave estrangeira; cadastro observado pela análise.
+CREATE INDEX dip_habilitacoes_analise ON dip_habilitacoes (analise_confirmada_id) WHERE analise_confirmada_id IS NOT NULL; -- Chave estrangeira da decisão acadêmica confirmada.
 CREATE INDEX dip_analises_historico_habilitacao ON dip_analises_historico (habilitacao_id); -- Chave estrangeira.
 
 -- @tabela dip_comunicacoes
@@ -316,6 +319,7 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('DIP.HISTORICO.CONFIRMAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Confirma o resultado de uma análise.', '0.1.0', 1),
   ('DIP.PEDIDO.VINCULAR','dip','ALTERACAO','PERFIL','ALTA',0,'Resolve encaminhamento bloqueado vinculando explicitamente pedido confirmado ao processo da mesma pessoa e colação, preservando conferência iniciada.','0.1.0',1),
   ('DIP.ENCAMINHAMENTO.EXECUTAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Leva ao processo os pedidos de colação elegíveis (identificação confirmada ou aprovada, maior versão recebida). Com a DP-19, reprocessa o que a reação automática não fez.', '0.1.0', 1),
+  ('DIP.ENCAMINHAMENTO.AUTOMATICO','dip','ALTERACAO','SISTEMA','ALTA',0,'Encaminhamento após confirmar o fato, com causa de sucesso conferida, sem desfazer protocolo nem identificação (DP-19).','0.1.0',1),
   ('DIP.SIGNATARIO.SALVAR', 'dip', 'ALTERACAO', 'PERFIL', 'ALTA', 0, 'Troca o signatário dos documentos gerados.', '0.1.0', 1),
   ('DIP.NOTA.ACRESCENTAR', 'dip', 'ALTERACAO', 'PERFIL', 'BAIXA', 0, 'Acrescenta nota ao processo.', '0.1.0', 1);
 
@@ -335,14 +339,28 @@ INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
 -- @alteracao DIP.CONFIGURACAO.SALVAR com versão.
 -- @exclusao Nunca.
 CREATE TABLE dip_configuracao (
- id INTEGER PRIMARY KEY CHECK(id=1), -- N0 | Uma configuração por ambiente.
- modelo_certificado TEXT NULL, -- N1 | ID do modelo Google Docs autorizado.
- modelo_oficio TEXT NULL, -- N1 | ID do modelo Google Docs autorizado.
- data_colacao TEXT NULL CHECK(data_colacao IS NULL OR data_colacao GLOB '????-??-??'), -- N0 | Data aprovada da cerimônia.
- hora_colacao TEXT NULL CHECK(hora_colacao IS NULL OR hora_colacao GLOB '??:??'), -- N0 | Hora local.
- local_colacao TEXT NULL CHECK(local_colacao IS NULL OR length(local_colacao)<=500), -- N0 | Local aprovado.
- instrucoes TEXT NULL CHECK(instrucoes IS NULL OR length(instrucoes)<=2000), -- N0 | Orientações da convocação.
- versao INTEGER NOT NULL DEFAULT 1 CHECK(versao>=1) -- N1 | Concorrência.
+  id INTEGER PRIMARY KEY CHECK(id=1), -- N0 | Modelos globais do ambiente.
+  modelo_certificado TEXT NULL, -- N1 | ID do modelo Google Docs autorizado.
+  modelo_oficio TEXT NULL, -- N1 | ID do modelo Google Docs autorizado.
+  versao INTEGER NOT NULL DEFAULT 1 CHECK(versao>=1) -- N1 | Concorrência dos modelos.
+);
+-- @tabela dip_cerimonias
+-- @dominio Diplomas
+-- @modulo dip
+-- @finalidade Dados aprovados da cerimônia por colação; uma mudança na colação atual não altera os dados usados por processos de outra colação.
+-- @classe N0
+-- @retencao Permanente, com trilha de configuração.
+-- @origem Configuração explícita da equipe, sem inferir o semestre da data.
+-- @consumidores Certificados, ofícios e convocação do período correspondente.
+-- @alteracao DIP.CONFIGURACAO.SALVAR com versões de modelo e cerimônia.
+-- @exclusao Nunca.
+CREATE TABLE dip_cerimonias (
+  periodo_id TEXT PRIMARY KEY REFERENCES ins_periodos_letivos(id), -- N0 | Colação acadêmica, que pode ter cerimônia no ano seguinte.
+  data_colacao TEXT NULL CHECK(data_colacao IS NULL OR data_colacao GLOB '????-??-??'), -- N0 | Data aprovada.
+  hora_colacao TEXT NULL CHECK(hora_colacao IS NULL OR hora_colacao GLOB '??:??'), -- N0 | Hora civil de Brasília.
+  local_colacao TEXT NULL CHECK(local_colacao IS NULL OR length(local_colacao)<=500), -- N0 | Local aprovado.
+  instrucoes TEXT NULL CHECK(instrucoes IS NULL OR length(instrucoes)<=2000), -- N0 | Orientações da convocação.
+  versao INTEGER NOT NULL DEFAULT 1 CHECK(versao>=1) -- N1 | Concorrência da cerimônia.
 );
 INSERT INTO dip_configuracao(id) VALUES(1);
 INSERT INTO ace_operacoes(codigo,modulo_codigo,natureza,exige,criticidade,le_dado_restrito,descricao,desde,ativa) VALUES

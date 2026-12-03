@@ -55,6 +55,14 @@ erDiagram
   doc_formatos {
     TEXT codigo PK
   }
+  doc_leituras {
+    TEXT id PK
+    TEXT documento_id FK
+    TEXT operacao_codigo FK
+    TEXT identidade_id FK
+    TEXT sessao_id FK
+    TEXT token_hash UK
+  }
   doc_pastas {
     TEXT id PK
     TEXT finalidade FK
@@ -65,6 +73,10 @@ erDiagram
   doc_pastas_importadas {
     TEXT pessoa_id PK, FK
     TEXT drive_pasta_id PK
+  }
+  doc_pastas_solicitacoes {
+    TEXT solicitacao_id PK, FK
+    TEXT pasta_id FK, UK
   }
   doc_solicitacao_documentos {
     TEXT solicitacao_id PK, FK
@@ -168,10 +180,16 @@ erDiagram
   pes_pessoas |o--o{ doc_documentos : "pessoa_id"
   doc_tipos ||--o{ doc_documentos : "tipo_codigo"
   sis_modulos |o--o{ doc_finalidades_pasta : "modulo_codigo"
+  ace_sessoes ||--o{ doc_leituras : "sessao_id"
+  ace_identidades ||--o{ doc_leituras : "identidade_id"
+  ace_operacoes ||--o{ doc_leituras : "operacao_codigo"
+  doc_documentos ||--o{ doc_leituras : "documento_id"
   doc_pastas |o--o{ doc_pastas : "pasta_superior_id"
   pes_pessoas |o--o{ doc_pastas : "pessoa_id"
   doc_finalidades_pasta ||--o{ doc_pastas : "finalidade"
   pes_pessoas ||--o{ doc_pastas_importadas : "pessoa_id"
+  doc_pastas ||--o| doc_pastas_solicitacoes : "pasta_id"
+  sol_solicitacoes |o--o| doc_pastas_solicitacoes : "solicitacao_id"
   doc_documentos ||--o| doc_solicitacao_documentos : "documento_id"
   sol_solicitacoes ||--o{ doc_solicitacao_documentos : "solicitacao_id"
   doc_formatos ||--o{ doc_tipo_formatos : "formato_codigo"

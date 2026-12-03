@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import {contextoCol,envioCol,novoIdCol as id} from './colacao.mjs';
 import {um,sql,P,AGORA} from './cenario.mjs';
 const ok=r=>{assert.equal(r.resposta,'SUCESSO',JSON.stringify(r));return r.resultado;};
-export async function prepararDip(t){
+export async function prepararDip(t,{historico='HISTORICO_BACH',habilitacoes}={}){
  const c=await contextoCol(t),d=envioCol();
- d.anexos.push({id:id(),tipo_codigo:'HISTORICO_BACH',formato:'PDF',tamanho_bytes:100,sha256:'b'.repeat(64)});
+ if(habilitacoes)d.dados.habilitacoes=habilitacoes;
+ d.anexos.push({id:id(),tipo_codigo:historico,formato:'PDF',tamanho_bytes:100,sha256:'b'.repeat(64)});
  const recebido=ok(await c.op('COL.PEDIDO.ENVIAR',d));c.envio=d;c.recebido=recebido;
  c.processo=(await um(c.db,'SELECT id FROM dip_processos WHERE solicitacao_id=?1',d.id)).id;
  c.ficha=()=>c.op('DIP.PROCESSO.ABRIR',{id:c.processo},c.quem.equipe).then(ok);

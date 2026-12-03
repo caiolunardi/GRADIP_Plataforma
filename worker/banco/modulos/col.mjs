@@ -26,7 +26,7 @@ const conteudoVersao=(s,v)=>`(SELECT json_object('nome_informado',nome_informado
  'habilitacoes',json((SELECT json_group_array(json_object('codigo',h.codigo_jupiter,'situacao',x.situacao_declarada,'ano',x.ano_conclusao)) FROM col_versao_habilitacoes x JOIN ins_habilitacoes h ON h.id=x.habilitacao_id WHERE x.solicitacao_id=${s} AND x.versao=${v}))) FROM col_versoes WHERE solicitacao_id=${s} AND versao=${v})`;
 export const documentosDaVersao=(s,v,equipe=false)=>`json((SELECT json_group_array(json_object('id',d.id,'tipo_codigo',d.tipo_codigo,'campo',t.nome,'nome_arquivo',d.nome_arquivo,'formato',d.formato,'tamanho_bytes',d.tamanho_bytes,'sha256',d.sha256,'estado',d.estado,'origem',c.origem,'conferido',d.conferido_em IS NOT NULL${equipe?",'drive_arquivo_id',d.drive_arquivo_id":''}))
  FROM col_documentos c JOIN doc_documentos d ON d.id=c.documento_id JOIN doc_tipos t ON t.codigo=d.tipo_codigo WHERE c.solicitacao_id=${s} AND c.versao=${v}))`;
-const retornoPedido=(s,equipe=false)=>`(SELECT json_object('id',s.id,'protocolo',s.protocolo,'recebido_em',s.recebido_em,'periodo',c.colacao_periodo_id,'estado',s.estado_codigo,'situacao',e.rotulo_publico,'versao',s.versao,'versao_conteudo',c.versao_conteudo_atual,'identificacao',s.identificacao_estado,'conferencia_iniciada',c.conferencia_iniciada_em IS NOT NULL,
+const retornoPedido=(s,equipe=false)=>`(SELECT json_object('id',s.id,'protocolo',s.protocolo,'recebido_em',s.recebido_em,'periodo',c.colacao_periodo_id,'ensaio',c.ensaio,'estado',s.estado_codigo,'situacao',e.rotulo_publico,'versao',s.versao,'versao_conteudo',c.versao_conteudo_atual,'identificacao',s.identificacao_estado,'conferencia_iniciada',c.conferencia_iniciada_em IS NOT NULL,
  'dados',json(${conteudoVersao('s.id','c.versao_conteudo_atual')}),'anexos',${documentosDaVersao('s.id','c.versao_conteudo_atual',equipe)},
  'motivo_rejeicao',(SELECT motivo FROM sol_decisoes_identificacao WHERE solicitacao_id=s.id AND decisao='REJEITADA' ORDER BY decidida_em DESC LIMIT 1))
  FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id JOIN sol_estados e ON e.tipo_codigo=s.tipo_codigo AND e.codigo=s.estado_codigo WHERE s.id=${s})`;
@@ -58,7 +58,7 @@ async function montarEnvio(ctx,corrigir){
  const reutilizados=(await todas(db,'SELECT id,sha256 FROM doc_documentos WHERE id IN(SELECT value FROM json_each($ids))',{ids:JSON.stringify(d.reutilizados.map(x=>x.documento_id))})).linhas;
  const refs=[...(d.anexos??[]).map(a=>({tipo:a.tipo_codigo,sha:a.sha256})),...d.reutilizados.map(x=>({tipo:x.tipo_codigo,sha:reutilizados.find(a=>a.id===x.documento_id)?.sha256??x.documento_id}))].sort((a,b)=>(a.tipo+a.sha).localeCompare(b.tipo+b.sha));
  const hash=await impressao(env.IMPRESSAO_CHAVE,'COL.CONTEUDO',{dados:v,documentos:refs});
- Object.assign(base.params,{chave:d.chave_envio,periodo:d.periodo,versao:d.versao??0,conteudo_hash:hash,declaracoes:JSON.stringify(v),reutilizados:JSON.stringify(d.reutilizados),ingresso:v.ingresso_ano_informado,nome_informado:v.nome_informado,numero_usp_informado:v.numero_usp_informado,observacoes:v.observacoes});
+ Object.assign(base.params,{ensaio:ensaioCol(env)?1:0,chave:d.chave_envio,periodo:d.periodo,versao:d.versao??0,conteudo_hash:hash,declaracoes:JSON.stringify(v),reutilizados:JSON.stringify(d.reutilizados),ingresso:v.ingresso_ano_informado,nome_informado:v.nome_informado,numero_usp_informado:v.numero_usp_informado,observacoes:v.observacoes});
  base.precondicao.push(
   ['pode_protocolar','COL_ENSAIO_RESTRITO',podeProtocolarCol(env)],
   ['servico_aberto','SERVICO_FECHADO',servicoAberto("'col'")],
@@ -78,7 +78,7 @@ async function montarEnvio(ctx,corrigir){
   Object.assign(base.params,{['reuse'+i]:x.documento_id,['reuse_tipo'+i]:x.tipo_codigo});
   base.precondicao.push(['reuso_titular_'+i,'DOCUMENTO_NAO_REUTILIZAVEL',`EXISTS(SELECT 1 FROM doc_documentos WHERE id=$reuse${i} AND tipo_codigo=$reuse_tipo${i} AND (${documentoDaPessoa('$reuse'+i)} OR EXISTS(SELECT 1 FROM col_documentos WHERE solicitacao_id=$entidade AND documento_id=$reuse${i} AND ${pedidoDaConta()})))`]);
  });
- if(!corrigir)base.escritas.push(`INSERT INTO col_pedidos(solicitacao_id,colacao_periodo_id) SELECT $entidade,$periodo WHERE ${MARCA}`);
+ if(!corrigir)base.escritas.push(`INSERT INTO col_pedidos(solicitacao_id,colacao_periodo_id,ensaio) SELECT $entidade,$periodo,$ensaio WHERE ${MARCA}`);
  else base.escritas.push(`UPDATE col_pedidos SET versao_conteudo_atual=versao_conteudo_atual+1 WHERE solicitacao_id=$entidade AND ${MARCA}`);
  base.escritas.push(ingressoDeclarado(),
   `INSERT INTO col_versoes(solicitacao_id,versao,chave_envio,envio_impressao,conteudo_impressao,enviada_em,identidade_id,email_sessao,nome_informado,numero_usp_informado,ingresso_ano_informado,rg_numero,telefone_celular,email_alternativo,por_procuracao,procurador_nome,procurador_documento,colacao_antecipada,permanecera_matriculado,observacoes,divergencia)
@@ -94,6 +94,7 @@ async function montarEnvio(ctx,corrigir){
  for(const [i,a] of (d.anexos??[]).entries())base.escritas.push(`INSERT INTO col_documentos(solicitacao_id,versao,tipo_codigo,ordem,documento_id,origem) SELECT $entidade,versao_conteudo_atual,$anexo_tipo${i},${i+1},$anexo${i},'ENVIADO' FROM col_pedidos WHERE solicitacao_id=$entidade AND ${MARCA}`);
  for(const [i,x] of d.reutilizados.entries())base.escritas.push(`INSERT INTO col_documentos(solicitacao_id,versao,tipo_codigo,ordem,documento_id,origem) SELECT $entidade,versao_conteudo_atual,$reuse_tipo${i},${(d.anexos??[]).length+i+1},$reuse${i},'REUTILIZADO' FROM col_pedidos WHERE solicitacao_id=$entidade AND ${MARCA}`);
  base.escritas.push(...reacoesDe('col.VERSAO_RECEBIDA',extras).flatMap(r=>r.instrucoes()));
+ base.fatosPublicados=['col.VERSAO_RECEBIDA'];
  return base;
 }
 
@@ -115,7 +116,7 @@ export const operacoes=[
  {codigo:'COL.DOCUMENTO.ABRIR',natureza:'LEITURA',exige:'PERFIL',entidade:'col_pedidos',escopo:EQUIPE,uuids:['id','documento_id'],entidadeId:d=>d.id,
   validar:d=>!ehUuid(d.id)||!ehUuid(d.documento_id)||Object.keys(d).some(k=>!['id','documento_id'].includes(k))?{motivo:'CAMPO_INVALIDO'}:null,
   montar:async({dados:d})=>{const r=await emitirLeitura('$doc','COL.DOCUMENTO.ABRIR');return {...r,params:{...r.params,doc:d.documento_id},precondicao:[['documento_do_pedido','DOCUMENTO_INDISPONIVEL',"EXISTS(SELECT 1 FROM col_documentos c JOIN doc_documentos d ON d.id=c.documento_id WHERE c.solicitacao_id=$entidade AND d.id=$doc AND d.estado='NO_DRIVE')"]],leituras:[`SELECT json_object('documento_id',id,'versao',versao,'sha256',sha256,'formato',formato,'nome_arquivo',nome_arquivo,'tamanho_bytes',tamanho_bytes) dados FROM doc_documentos WHERE id=$doc AND ${MARCA}`]};},resultado:parse},
- {codigo:'COL.PEDIDO.VERSAO.ABRIR',natureza:'LEITURA',exige:'PERFIL',entidade:'col_versoes',escopo:EQUIPE,uuids:['id'],entidadeId:d=>d.id,
+ {codigo:'COL.VERSAO.ABRIR',natureza:'LEITURA',exige:'PERFIL',entidade:'col_versoes',escopo:EQUIPE,uuids:['id'],entidadeId:d=>d.id,
   validar:d=>!ehUuid(d.id)||Object.keys(d).some(k=>!['id','versao'].includes(k))||!Number.isInteger(d.versao)||d.versao<1?{motivo:'CAMPO_INVALIDO'}:null,
   montar:({dados:d})=>({params:{versao:d.versao},precondicao:[['versao_existe','VERSAO_INEXISTENTE','EXISTS(SELECT 1 FROM col_versoes WHERE solicitacao_id=$entidade AND versao=$versao)']],escritas:[],leituras:[`SELECT json_object('dados',json(${conteudoVersao('$entidade','$versao')}),'anexos',${documentosDaVersao('$entidade','$versao',true)}) dados WHERE ${MARCA}`]}),resultado:parse},
  {codigo:'COL.CONFIGURACAO.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'col_configuracao',escopo:EQUIPE,validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,

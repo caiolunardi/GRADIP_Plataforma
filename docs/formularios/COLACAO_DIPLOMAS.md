@@ -1,6 +1,6 @@
 # Colação de grau e Diplomas — B7
 
-Estado: implementação em branch; validação local em andamento. Não integrado nem publicado. Base do desenvolvimento: main `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c` (03/12/2026).
+Estado: candidata implementada e validada localmente em branch, aguardando revisão independente. Não integrado nem publicado. Base do desenvolvimento: main `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c` (03/12/2026).
 
 ## Escopo
 
@@ -11,17 +11,17 @@ O parser e o motor determinista foram adaptados do repositório `Sistemas_IPUSP_
 ## Recebimento e identidade
 
 - O semestre de referência AAAAS é configurado explicitamente pela equipe; não é inferido do mês da cerimônia. O calendário usa as janelas institucionais em hora civil de Brasília.
-- A produção nasce em ensaio restrito ao mestre, sem e-mail. `COL_LIBERADO=1` é uma configuração de publicação posterior, fora desta implementação.
+- O portal real nasce em ensaio restrito ao mestre, sem e-mail. A marca de ensaio é persistida por pedido/processo e continua valendo após a liberação; não produz documento oficial nem entra na lista de formandos. `COL_LIBERADO=1` é uma configuração de publicação posterior, fora desta implementação.
 - Quando liberada, a exceção sem cadastro admite conta Workspace USP verificada para Colação e acompanhamento próprio. Não admite conta de setor, não cria cadastro, não dá acesso à equipe nem aos outros formulários. Login por contato alternativo já cadastrado conserva a política anterior.
 - A identificação pode ser confirmada pelo vínculo atual de aluno; divergência ou falta de vínculo vai para a fila humana. O número USP digitado nunca escolhe pessoa ou pasta automaticamente.
-- Vincular, criar ou rejeitar exige versão atual e motivo. A opção de tornar o login contato principal é explícita; a declaração de contato alternativo não autoriza e-mail. Sem confirmação do semestre de ingresso, grava-se NULL.
+- Vincular, criar ou rejeitar exige versão atual e motivo. A opção de tornar o login contato principal é explícita. Login alternativo/Gmail cadastrado não ocupa o campo de e-mail USP; os avisos institucionais preservam esse contato. A declaração de contato alternativo não autoriza e-mail; sem confirmação do semestre de ingresso, grava-se NULL.
 - Correções conservam protocolo, acrescentam versão imutável e exigem prazo aberto e conferência ainda não iniciada. O início da conferência é permanente, inclusive após retorno de etapa.
 
 ## Anexos e leitura
 
 PDF/JPEG/PNG pelo conteúdo, até 10 MiB por arquivo e cinco arquivos novos por versão. Históricos aceitam somente PDF. RG e certidão são obrigatórios; o histórico pode ser acrescentado pela equipe depois. Reutilização é escolha explícita e restrita à própria pessoa/pedido.
 
-Os bytes vão diretamente ao Apps Script. Pedido sem pessoa confirmada usa pasta do protocolo, nunca a pasta de um número declarado. Após identificação, documentos transferidos recebem a pessoa confirmada e movimentação em fila; uma transferência aberta conserva seu destino até concluir. Pastas importadas e ambíguas mantêm a decisão humana já existente.
+Os bytes vão diretamente ao Apps Script. Pedido sem pessoa confirmada usa pasta do protocolo, nunca a pasta de um número declarado. Após identificação, documentos transferidos recebem a pessoa confirmada e movimentação em fila; uma transferência aberta conserva seu destino até concluir. Pastas importadas e ambíguas mantêm a decisão humana já existente. Ao escolher a pasta em Pessoas, os anexos provisórios já identificados entram na fila de transferência para o destino escolhido. Não se troca esse destino enquanto uma movimentação está em execução; tarefas antigas ainda não reservadas são substituídas.
 
 Uma transferência interrompida pode ser retomada com o mesmo arquivo: o SHA-256, tamanho e formato registrados continuam obrigatórios. Renovar bilhete não troca documento nem cria nova versão. Arquivos antigos e suas relações históricas não são apagados.
 
@@ -37,11 +37,11 @@ A Licenciatura mantém conferência manual, como no motor anterior. A combinaç�
 
 Cada análise conserva motor, parser/PDF.js, extração, pessoa/versão, documento/SHA-256, conjuntos e revisões. O servidor aplica novamente as regras e confere a estabilidade da captura no batch. Mudanças entre análise, confirmação e conclusão da conferência impedem usar um resultado superado. Substituir histórico exige a etapa correspondente e nova conferência; decisão manual motivada fica identificada separadamente.
 
-Encaminhamento não duplica processo vigente por pessoa/colação. A ficha de pedidos mostra versões e bloqueios. Resolver processo incluído previamente pela equipe exige vinculação explícita da mesma pessoa e colação, com motivo; conferência iniciada conserva o trabalho existente. Incorporação de Pessoas impede colisão de processos vigentes.
+O encaminhamento ocorre depois de confirmar o fato, em transação própria (DP-19), com causa de sucesso revalidada e auditada. Uma falha não desfaz protocolo nem identificação; fica visível como pendência em Pedidos recebidos, com reprocessamento explícito. Repetir uma resposta perdida também pode recuperar a reação, sem duplicar o processo vigente por pessoa/colação. A ficha de pedidos mostra versões e bloqueios. Resolver processo incluído previamente pela equipe exige vinculação explícita da mesma pessoa e colação, com motivo; conferência iniciada conserva o trabalho existente. Incorporação de Pessoas impede colisão de processos vigentes.
 
 ## Documentos e comunicações
 
-Certificado na etapa Colação; ofício na etapa Diploma. Modelos Google Docs, dados da cerimônia, signatário e concordância M/F são configurados pela equipe. Não há inferência pelo nome nem signatário real embutido no código.
+Certificado na etapa Colação; ofício na etapa Diploma. Modelos Google Docs, dados da cerimônia, signatário e concordância M/F são configurados pela equipe. A cerimônia é guardada por período acadêmico; mudar a referência atual não altera a data dos processos antigos. Não há inferência pelo nome nem signatário real embutido no código.
 
 Marcadores obrigatórios nos modelos:
 
@@ -50,7 +50,7 @@ Marcadores obrigatórios nos modelos:
 
 O modelo antigo com assinatura fixa precisa ser adaptado antes da configuração. Geração usa cópia própria e exportação PDF; só a confirmação do adaptador marca o arquivo como recebido e o processo como documento gerado. Repetição e retomada conservam a mesma tarefa/arquivo. Regeneração exige motivo e preserva o anterior.
 
-Convocação e aviso usam o contato institucional corrente da pessoa, sem cópia para endereço apenas declarado. A fila distingue solicitação, conclusão e falha; não apresenta uma solicitação como entrega. Lote conserva execução e resultado por aluno e interrompe diante de resposta incerta. CSV e impressão usam nova leitura autorizada dos filtros, com teto explícito de 5.000 processos.
+Convocação e aviso usam o contato institucional corrente da pessoa, sem cópia para endereço apenas declarado. A fila conserva o conteúdo montado ao solicitar o documento ou aviso; alteração posterior de cadastro/modelo/cerimônia não recompõe uma tarefa já preparada. Conferir a necessidade de regeneração ou reenvio explícito nesses casos. A fila distingue solicitação, conclusão e falha; não apresenta uma solicitação como entrega. Lote conserva execução e resultado por aluno e interrompe diante de resposta incerta. CSV e impressão usam nova leitura autorizada dos filtros, com teto explícito de 5.000 processos.
 
 Cancelamento motivado preserva arquivos e histórico, encerra o pedido público e cancela tarefas ainda não reservadas. Se uma tarefa correspondente estiver em execução, o cancelamento aguarda sua conclusão. Retorno de etapa invalida as etapas posteriores e as tarefas pendentes correspondentes; expedição já registrada precisa ser revisada explicitamente antes de retornar.
 
@@ -62,4 +62,4 @@ O mesmo Web App/adaptador precisa receber o código da B7 e a autorização de G
 
 ## Validação
 
-Evidências e comandos da rodada serão consolidados após os testes locais e a revisão do conjunto. Aprovação local e teste com Google simulado não equivalem à homologação institucional dos modelos, regras e contas reais.
+Resultados, limites e comandos reproduzíveis estão no [relatório de validação](validacao-b7/RELATORIO.md). Aprovação local e teste com Google simulado não equivalem à homologação institucional dos modelos, regras e contas reais.

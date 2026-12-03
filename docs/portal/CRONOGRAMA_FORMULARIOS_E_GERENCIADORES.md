@@ -2,6 +2,8 @@
 
 **Data:** 30/11/2026. **Estado:** planejamento solicitado pelo responsável; não é autorização de publicação nem declaração de funcionalidades já entregues.
 
+**Atualização B7 — 03/12/2026:** implementação candidata em `feat/b7-colacao-diplomas-20261203`, sobre `main` `4a566b5`. Formulário, gerenciador, identificação, parser/motor, anexos, emissão e avisos estão conectados e testados localmente. Revisão independente e configuração/homologação Google ainda pendentes; não publicado. [Contrato](../formularios/COLACAO_DIPLOMAS.md) e [validação](../formularios/validacao-b7/RELATORIO.md). As descrições abaixo conservam a base histórica do planejamento de 30/11.
+
 **Diretriz do responsável:** ao implementar cada formulário, seu respectivo gerenciador deve ficar funcional também. Uma tela que só recebe pedidos, sem permitir que a equipe os atenda, não é uma entrega concluída.
 
 ## 1. Base desta proposta

@@ -16,9 +16,9 @@
 -- @consumidores Envio direto e encaminhamento após identificação.
 -- @alteracao Módulo doc; apenas inclusão.
 -- @exclusao Nunca.
-CREATE TABLE doc_pastas_solicitacoes(
- solicitacao_id TEXT PRIMARY KEY REFERENCES sol_solicitacoes(id), -- N1 | Pedido dono.
- pasta_id TEXT NOT NULL UNIQUE REFERENCES doc_pastas(id) -- N1 | Pasta provisória, nunca a de um número declarado.
+CREATE TABLE doc_pastas_solicitacoes (
+  solicitacao_id TEXT PRIMARY KEY REFERENCES sol_solicitacoes(id), -- N1 | Pedido dono.
+  pasta_id TEXT NOT NULL UNIQUE REFERENCES doc_pastas(id) -- N1 | Pasta provisória, nunca a de um número declarado.
 );
 
 -- @tabela doc_leituras
@@ -31,21 +31,22 @@ CREATE TABLE doc_pastas_solicitacoes(
 -- @consumidores Adaptador institucional, depois de conferir sessão, perfil e prazo.
 -- @alteracao Criação pelo módulo doc; consumo único pelo adaptador.
 -- @exclusao Não nesta entrega.
-CREATE TABLE doc_leituras(
- id TEXT PRIMARY KEY, -- N1 | Identificador da leitura.
- documento_id TEXT NOT NULL REFERENCES doc_documentos(id), -- N1 | Arquivo autorizado.
- operacao_codigo TEXT NOT NULL REFERENCES ace_operacoes(codigo), -- N1 | Permissão que precisa continuar vigente no uso.
- documento_versao INTEGER NOT NULL, -- N1 | Alteração de vínculo ou estado invalida a leitura pendente.
- identidade_id TEXT NOT NULL REFERENCES ace_identidades(id), -- N1 | Conta autorizada na emissão.
- sessao_id TEXT NOT NULL REFERENCES ace_sessoes(id), -- N1 | Sessão que precisa continuar aberta no uso.
- token_hash TEXT NOT NULL UNIQUE CHECK(length(token_hash)=64), -- N1 | SHA-256 do bilhete aleatório.
- emitido_em TEXT NOT NULL, -- N1 | Instante do banco.
- expira_em TEXT NOT NULL, -- N1 | Prazo exclusivo.
- usado_em TEXT NULL -- N1 | Consumo único, mesmo que a leitura no Drive falhe.
+CREATE TABLE doc_leituras (
+  id TEXT PRIMARY KEY, -- N1 | Identificador da leitura.
+  documento_id TEXT NOT NULL REFERENCES doc_documentos(id), -- N1 | Arquivo autorizado.
+  operacao_codigo TEXT NOT NULL REFERENCES ace_operacoes(codigo), -- N1 | Permissão que precisa continuar vigente no uso.
+  documento_versao INTEGER NOT NULL, -- N1 | Alteração de vínculo ou estado invalida a leitura pendente.
+  identidade_id TEXT NOT NULL REFERENCES ace_identidades(id), -- N1 | Conta autorizada na emissão.
+  sessao_id TEXT NOT NULL REFERENCES ace_sessoes(id), -- N1 | Sessão que precisa continuar aberta no uso.
+  token_hash TEXT NOT NULL UNIQUE CHECK(length(token_hash)=64), -- N1 | SHA-256 do bilhete aleatório.
+  emitido_em TEXT NOT NULL, -- N1 | Instante do banco.
+  expira_em TEXT NOT NULL, -- N1 | Prazo exclusivo.
+  usado_em TEXT NULL -- N1 | Consumo único, mesmo que a leitura no Drive falhe.
 );
-CREATE INDEX doc_leituras_documento ON doc_leituras(documento_id);
-CREATE INDEX doc_leituras_identidade ON doc_leituras(identidade_id);
-CREATE INDEX doc_leituras_sessao ON doc_leituras(sessao_id);
+CREATE INDEX doc_leituras_documento ON doc_leituras (documento_id); -- Chave estrangeira; leituras de um documento.
+CREATE INDEX doc_leituras_identidade ON doc_leituras (identidade_id); -- Chave estrangeira; leituras de uma conta.
+CREATE INDEX doc_leituras_sessao ON doc_leituras (sessao_id); -- Chave estrangeira; revogação e prazo da sessão.
+CREATE INDEX doc_leituras_operacao ON doc_leituras (operacao_codigo); -- Chave estrangeira da permissão revalidada no consumo.
 INSERT INTO doc_tipos(codigo,nome,tamanho_maximo_bytes,classe_conteudo,ativo) VALUES
  ('HISTORICO_PSI','Histórico Escolar Completo USP (Psicólogo)',10485760,'N3',1),
  ('HISTORICO_BACH','Histórico Escolar Completo USP (Bacharelado)',10485760,'N3',1),

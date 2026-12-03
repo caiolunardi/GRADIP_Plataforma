@@ -24,7 +24,7 @@ export const operacoesHistorico=[
    const resultados=[];
    for(const hab of habs.filter(h=>d.habilitacoes.includes(h.habilitacao_id))){
     const chave=chaveHabilitacao(hab.codigo_jupiter);if(!chave)continue;
-    const combo=chave==='bach'&&r.tipo==='HISTORICO_PSI'&&habs.some(h=>h.codigo_jupiter==='0000');
+    const combo=chave==='bach'&&r.tipo==='HISTORICO_PSI'&&/^0+$/.test(String(extracao.documento?.habilitacaoCodigoDocumento??''))&&habs.some(h=>h.codigo_jupiter==='0000'&&d.habilitacoes.includes(h.habilitacao_id));
     resultados.push({habilitacao_id:hab.habilitacao_id,resultado:analisarComConjuntos({chaveHabilitacao:chave,nuspRegistro:r.nusp,dadosExtraidos:extracao,documentoDeOutraHabilitacao:combo},conjuntos)});
    }
    return {params:{pessoa:r.pessoa_id??null,pessoa_versao:r.pessoa_versao??0,versao:d.versao,doc:d.documento_id,docversao:d.documento_versao??null,regras:r.captura,extracao:JSON.stringify(extracao),resultados:JSON.stringify(resultados),habs:JSON.stringify(d.habilitacoes),engine:ENGINE_VERSION,parser:PARSER_VERSION,pdfjs:PDFJS_VERSION},

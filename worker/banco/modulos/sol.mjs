@@ -224,8 +224,9 @@ export const operacoes = [
       return null;
     },
     montar: async ({ dados, extras, db, env }) => {
-      const tipo=(await todas(db,'SELECT tipo_codigo FROM sol_solicitacoes WHERE id=$id',{id:dados.solicitacao_id})).linhas[0]?.tipo_codigo;
-      const avisarRejeicao=tipo==='COL'&&dados.decisao==='REJEITADA'&&!ensaioCol(env);
+      const pedido=(await todas(db,'SELECT s.tipo_codigo,c.ensaio FROM sol_solicitacoes s LEFT JOIN col_pedidos c ON c.solicitacao_id=s.id WHERE s.id=$id',{id:dados.solicitacao_id})).linhas[0];
+      const tipo=pedido?.tipo_codigo;
+      const avisarRejeicao=tipo==='COL'&&dados.decisao==='REJEITADA'&&!pedido.ensaio&&!ensaioCol(env);
       const base = { decisao_id: dados.id, versao: dados.versao, motivo_texto:dados.motivo?.trim()??null };
       const decisao = (pessoa, emails, motivo) => `INSERT INTO sol_decisoes_identificacao (id, solicitacao_id, decisao, pessoa_id, email_anterior, email_novo, motivo, versao_solicitacao, origem, decidida_em, decidida_por_pessoa_id)
       SELECT $decisao_id, $entidade, '${dados.decisao}', ${pessoa}, ${emails}, ${motivo}, $versao, 'EQUIPE', ${INSTANTE}, ${ATOR} WHERE ${MARCA}`;
@@ -236,6 +237,7 @@ export const operacoes = [
         const trocar = dados.trocar_email === true||criar;
         const inicial = '(SELECT e.codigo FROM sol_estados AS e JOIN sol_solicitacoes AS s ON s.tipo_codigo = e.tipo_codigo WHERE s.id = $entidade AND e.inicial = 1)';
         return {
+          fatosPublicados:tipo==='COL'?['sol.IDENTIFICACAO_CONFIRMADA']:[],
           params: { ...base, pessoa: dados.pessoa_id, tipo_email: 'INSTITUCIONAL',...(criar?{cad_nome:dados.cadastro.nome.trim(),cad_nome_normalizado:dados.cadastro.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),cad_nusp:dados.cadastro.numero_usp,cad_ano:dados.cadastro.ingresso_ano,cad_semestre:dados.cadastro.ingresso_semestre,cad_vinculo:crypto.randomUUID()}:{} )},
           precondicao: [
             ['pendente_na_versao', 'VERSAO_SUPERADA', PENDENTE_NA_VERSAO],

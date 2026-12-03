@@ -18,7 +18,7 @@ export async function leituraPeloToken(db,token){
 // O bilhete não substitui sessão nem autorização: revogar acesso entre a
 // emissão e o uso impede a leitura. Não transporta ID do Drive do cliente.
 const permissao=`EXISTS(SELECT 1 FROM ace_atribuicoes a JOIN ace_identidades i ON i.id=l.identidade_id JOIN ace_perfis p ON p.modulo_codigo=a.modulo_codigo AND p.codigo=a.perfil_codigo AND p.ativo=1
- JOIN ace_perfil_operacoes po ON po.modulo_codigo=a.modulo_codigo AND po.perfil_codigo=a.perfil_codigo AND po.operacao_codigo=l.operacao_codigo
+ JOIN ace_operacoes o ON o.codigo=l.operacao_codigo AND o.ativa=1 JOIN ace_perfil_operacoes po ON po.modulo_codigo=a.modulo_codigo AND po.perfil_codigo=a.perfil_codigo AND po.operacao_codigo=l.operacao_codigo
  WHERE ${DONO_DA_ATRIBUICAO} AND a.revogada_em IS NULL AND a.inicio_em<=${INSTANTE} AND (a.fim_em IS NULL OR ${INSTANTE}<a.fim_em))`;
 export const operacaoLeitura={
  codigo:'DOC.LEITURA.USAR',natureza:'INTEGRACAO',exige:'SISTEMA',chamador:'adaptador',entidade:'doc_leituras',uuids:['leitura_id'],entidadeId:d=>d.leitura_id,

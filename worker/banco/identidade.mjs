@@ -12,7 +12,8 @@
 //               testes põem; nenhum ambiente da configuração publicada
 //               (wrangler.banco.jsonc) as tem, e um teste confere isso.
 // Um teste de arquitetura confere que só api.mjs emite as identidades de
-// sessão, de entrada e do adaptador, e só rotinas.mjs a de rotina.
+// sessão, de entrada e do adaptador, só rotinas.mjs a de rotina e só
+// servico.mjs a de reação confirmada depois do batch (DP-19).
 const emitidas = new WeakSet();
 const emitir = (id) => { const v = Object.freeze(id); emitidas.add(v); return v; };
 
@@ -38,6 +39,9 @@ export const identidadeDeEntrada = ({ sujeito, email, dominio, rota, portal, con
 // banco que é a conta registrada do cliente ativo).
 export const identidadeDoAdaptador = ({ cliente, contaExecucao }) => emitir({ cliente, contaExecucao, conta: null, sessao: null, origem: 'adaptador' });
 export const identidadeDeRotina = () => emitir({ conta: null, sessao: null, origem: 'rotina' });
+// Emitida só pelo serviço depois de comprovar o evento de sucesso que
+// publicou o fato. Não há rota de API para obter esta identidade.
+export const identidadeDeReacao = ({causa,origemOperacao,entidade}) => emitir({conta:null,sessao:null,origem:'reacao',causa,origemOperacao,entidade});
 
 // Só vale a identidade emitida por este módulo; a injetada, só no ambiente que a permite.
 export const identidadeValida = (env, identidade) => !!identidade && emitidas.has(identidade) && (identidade.origem !== 'teste-local' || injecaoPermitida(env));

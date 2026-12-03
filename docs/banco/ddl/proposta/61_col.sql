@@ -31,6 +31,7 @@ INSERT INTO sol_estados (tipo_codigo, codigo, rotulo, rotulo_publico, classe, re
 CREATE TABLE col_pedidos (
   solicitacao_id TEXT NOT NULL PRIMARY KEY, -- N1 | Pedido (Protocolo ID do legado).
   tipo_codigo TEXT NOT NULL DEFAULT 'COL' CHECK (tipo_codigo = 'COL'), -- N0 | Fixo (chave composta).
+  ensaio INTEGER NOT NULL DEFAULT 0 CHECK(ensaio IN (0,1)), -- N1 | Marca imutável de ensaio do recebimento; liberação posterior não o converte em pedido real.
   colacao_periodo_id TEXT NOT NULL REFERENCES ins_periodos_letivos (id), -- N0 | Colação pedida (semestre AAAAS).
   pasta_id TEXT NULL REFERENCES doc_pastas (id), -- N1 | Pasta provisória do pedido ("<protocolo> · <8 primeiros do id>", decisão de 11/11/2026).
   versao_conteudo_atual INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao_conteudo_atual) = 'integer' AND versao_conteudo_atual >= 1), -- N1 | Última versão do conteúdo enviada pelo aluno.
@@ -131,7 +132,7 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
   ('COL.PEDIDO.CORRIGIR', 'col', 'ALTERACAO', 'CONTA_INSTITUCIONAL', 'MEDIA', 0, 'Nova versão do pedido ativo da conta nesta colação, só com prazo aberto e conferência não iniciada (col_pedidos.conferencia_iniciada_em vazia); correção sem mudança é recusada. Publica o fato col.VERSAO_RECEBIDA (R5).', '0.1.0', 1),
   ('COL.PEDIDOS.LISTAR', 'col', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Lista os pedidos de colação para a equipe.', '0.1.0', 1),
   ('COL.DOCUMENTO.ABRIR','col','LEITURA','PERFIL','ALTA',1,'Lê um anexo do pedido e das suas versões, com autorização atual da equipe de diplomas.','0.1.0',1),
-  ('COL.PEDIDO.VERSAO.ABRIR','col','LEITURA','PERFIL','MEDIA',1,'Lê uma versão imutável do pedido e a relação de anexos daquela versão.','0.1.0',1),
+  ('COL.VERSAO.ABRIR','col','LEITURA','PERFIL','MEDIA',1,'Lê uma versão imutável do pedido e a relação de anexos daquela versão.','0.1.0',1),
   ('COL.PEDIDO.ABRIR', 'col', 'LEITURA', 'PERFIL', 'MEDIA', 1, 'Abre um pedido com versões, documentos e eventos.', '0.1.0', 1);
 
 -- @tabela col_configuracao
@@ -145,10 +146,11 @@ INSERT INTO ace_operacoes (codigo, modulo_codigo, natureza, exige, criticidade, 
 -- @alteracao COL.CONFIGURACAO.SALVAR com versão.
 -- @exclusao Nunca.
 CREATE TABLE col_configuracao (
- id INTEGER PRIMARY KEY CHECK(id=1), -- N0 | Uma configuração por ambiente.
- periodo_letivo_id TEXT NULL REFERENCES ins_periodos_letivos(id), -- N0 | Colação de referência; NULL até configurar.
- versao INTEGER NOT NULL DEFAULT 1 CHECK(versao>=1) -- N1 | Concorrência.
+  id INTEGER PRIMARY KEY CHECK(id=1), -- N0 | Uma configuração por ambiente.
+  periodo_letivo_id TEXT NULL REFERENCES ins_periodos_letivos(id), -- N0 | Colação de referência; NULL até configurar.
+  versao INTEGER NOT NULL DEFAULT 1 CHECK(versao>=1) -- N1 | Concorrência.
 );
+CREATE INDEX col_configuracao_periodo ON col_configuracao (periodo_letivo_id); -- Chave estrangeira da colação de referência.
 INSERT INTO col_configuracao(id) VALUES(1);
 INSERT INTO ins_servicos(codigo,nome,modulo_codigo,regime,ativo,criado_em) VALUES('COL','Pedido de Colação de Grau','col','SAZONAL',0,'2026-12-03T00:00:00.000Z');
 INSERT INTO ace_operacoes(codigo,modulo_codigo,natureza,exige,criticidade,le_dado_restrito,descricao,desde,ativa) VALUES
