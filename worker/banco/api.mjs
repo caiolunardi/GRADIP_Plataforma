@@ -21,6 +21,7 @@ import { limparEventoDeNavegacao, instrucoesDeNavegacao } from './modulos/aud.mj
 import { candidatas, reservadas, LIMITE_RESERVA } from './modulos/int.mjs';
 import { resumoDoBilhete, bilhetePeloResumo } from './modulos/doc.mjs';
 import { lote } from './d1.mjs';
+import {leituraPeloToken} from './doc-leitura.mjs';
 
 const LIMITE_CORPO = 64 * 1024;
 const LIMITE_NAVEGACAO = 50;
@@ -41,9 +42,9 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
   const cors = (origem) => (origem ? { 'access-control-allow-origin': origem, 'access-control-allow-credentials': 'true', vary: 'Origin' } : {});
   const resposta = (r, extra = {}, cabecalhos = {}) => json({ resposta: r.resposta, motivo: r.motivo ?? null, instante: r.instante ?? null, ...(r.resultado !== undefined ? { resultado: r.resultado } : {}), ...(r.registrado ? { registrado: r.registrado } : {}), ...(r.devolvido ? { devolvido: r.devolvido } : {}), ...extra }, STATUS[r.resposta] ?? 500, cabecalhos);
 
-  async function corpo(request) {
+  async function corpo(request,limite=LIMITE_CORPO) {
     const texto = await request.text();
-    if (texto.length > LIMITE_CORPO) return { erro: 'CORPO_GRANDE_DEMAIS' };
+    if (texto.length > limite) return { erro: 'CORPO_GRANDE_DEMAIS' };
     if (!texto) return { valor: {} };
     try { const v = JSON.parse(texto); return v && typeof v === 'object' && !Array.isArray(v) ? { valor: v } : { erro: 'CORPO_INVALIDO' }; } catch { return { erro: 'CORPO_INVALIDO' }; }
   }
@@ -124,7 +125,7 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
     if (!def || !(def.exige === 'PERFIL' || def.exige === 'CONTA_INSTITUCIONAL')) return erro(404, 'OPERACAO_DESCONHECIDA', cors(origem));
     const s = await resolverSessao(request, portal);
     if (s.erro) return erro(s.erro[0], s.erro[1], cors(origem));
-    const c = await corpo(request);
+    const c = await corpo(request,codigo==='DIP.HISTORICO.ANALISAR'?256*1024:LIMITE_CORPO);
     if (c.erro) return erro(400, c.erro, cors(origem));
     const r = await servico.alterar(codigo, { identidade: s.identidade, execucao_id: c.valor.execucao_id, dados: c.valor.dados ?? {} });
     return resposta(r, {}, cors(origem));
@@ -160,6 +161,12 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
     const c = await corpo(request);
     if (c.erro) return erro(400, c.erro);
     const b = c.valor;
+    if(rota==='documentos/ler'){
+      if(Object.keys(b).some(k=>!['execucao_id','leitura'].includes(k)))return erro(400,'CAMPO_INVALIDO');
+      const leitura=await leituraPeloToken(db,b.leitura);
+      if(!leitura)return erro(403,'LEITURA_INDISPONIVEL');
+      return resposta(await servico.alterar('DOC.LEITURA.USAR',{identidade,execucao_id:b.execucao_id,dados:{leitura_id:leitura.id}}));
+    }
     if (rota === 'reservar') {
       const limite = Number.isInteger(b.limite) && b.limite >= 1 && b.limite <= LIMITE_RESERVA ? b.limite : LIMITE_RESERVA;
       const lista_ = await candidatas(db, cliente, agora(), limite);

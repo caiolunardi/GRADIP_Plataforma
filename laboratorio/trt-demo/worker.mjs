@@ -7,12 +7,14 @@ import {catalogoPublico} from '../../worker/banco/ins-formularios.mjs';
 import {emEnsaio} from '../../worker/banco/trt-modo.mjs';
 import {modoHab} from '../../worker/banco/hab-modo.mjs';
 import {modoExc} from '../../worker/banco/exc-modo.mjs';
+import {modoCol} from '../../worker/banco/col-modo.mjs';
 import {modoTrp} from '../../worker/banco/trp-modo.mjs';
 export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
 export const ENCERRA_EM='2026-12-02T03:00:00.000Z';
 export const PESSOA_TESTE='00000000-0000-4000-8000-000000090003';
-const OPS=new Set(['TRT.FORMULARIO.CONSULTAR','TRT.PEDIDO.ENVIAR','TRT.PEDIDOS.LISTAR','TRT.PEDIDO.ABRIR','TRT.PEDIDO.CONCLUIR','TRT.PEDIDO.REABRIR','TRT.RELATORIO.GERAR','TRT.ALUNO.AVISAR','TRT.PEDIDO.INDEFERIR',
+const COL_ALUNO=new Set(['COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIGIR','DOC.ANEXO.LIBERAR','DOC.DOCUMENTOS.CONSULTAR']);
+const OPS=new Set(['COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIGIR','TRT.FORMULARIO.CONSULTAR','TRT.PEDIDO.ENVIAR','TRT.PEDIDOS.LISTAR','TRT.PEDIDO.ABRIR','TRT.PEDIDO.CONCLUIR','TRT.PEDIDO.REABRIR','TRT.RELATORIO.GERAR','TRT.ALUNO.AVISAR','TRT.PEDIDO.INDEFERIR',
  // B2: Abertura de Habilitações, com o mesmo login e a mesma política do TT.
  'HAB.FORMULARIO.CONSULTAR','HAB.PEDIDO.ENVIAR','HAB.PEDIDOS.LISTAR','HAB.PEDIDO.ABRIR','HAB.RELATORIO.GERAR','HAB.PEDIDO.CONCLUIR','HAB.PEDIDO.REABRIR','HAB.PEDIDO.INDEFERIR','HAB.NOTA.ACRESCENTAR','HAB.ALUNO.AVISAR',
  // B3: consulta restrita do catálogo de disciplinas, para os formulários.
@@ -29,11 +31,11 @@ const OPS=new Set(['TRT.FORMULARIO.CONSULTAR','TRT.PEDIDO.ENVIAR','TRT.PEDIDOS.L
 // Envio direto aberto: base real, portal do aluno com o endereço do Web App
 // do adaptador (ENVIO_DIRETO_URL). A pasta dos alunos entra junto, pelo
 // operador; sem ela o banco não manda o arquivo para pasta de aluno nenhuma.
-const envioAberto=(env,real)=>real&&env.DEMO_PORTAL==='ALUNO'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,120}\/exec$/.test(env.ENVIO_DIRETO_URL??'');
+const envioAberto=(env,real)=>real&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,120}\/exec$/.test(env.ENVIO_DIRETO_URL??'');
 const PESSOAS_OPS=new Set(['PES.PORTAL.CONSULTAR','PES.GERENCIADOR.CONSULTAR','PES.PESSOAS.LISTAR','PES.PESSOAS.EXPORTAR','EC.DISCIPLINAS.CONSULTAR','EC.DISCIPLINA.SALVAR','RC.CONJUNTOS.CONSULTAR','RC.CONJUNTO.SALVAR','RC.CONJUNTO.COPIAR','RC.CONJUNTO.ATIVAR','RC.CONJUNTO.INATIVAR','PES.FICHA.ABRIR','PES.FICHA.SALVAR','ACE.PERFIS.CONSULTAR','ACE.PERFIL.SALVAR','ACE.IDENTIDADE.VINCULAR','INS.SETOR.SALVAR','ACE.PORTAL.CONSULTAR','ACE.PORTAL.CONFIGURAR']);
 const FORMULARIOS_OPS=new Set(['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR']);
 const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':'no-store'}});
-const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp,rc',CONTAS_GMAIL:'RECUSADAS',ORIGENS:u.origin+'='+env.DEMO_PORTAL,SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
+const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp,rc,col,dip',CONTAS_GMAIL:'RECUSADAS',ORIGENS:u.origin+'='+env.DEMO_PORTAL,SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
 export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChaves}={}){
  const google=criarVerificador({...(buscarChaves?{buscar:buscarChaves}:{}),agora:()=>Date.parse(agora())});
  return {async fetch(request,env){
@@ -55,7 +57,7 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   if(u.pathname==='/api/catalogo/formularios'&&env.FORMULARIOS_ATIVO==='1'&&env.DEMO_PORTAL==='ALUNO'){
    if(request.method!=='GET')return erro('METODO_NAO_PERMITIDO',405);
    if(u.search)return erro('PEDIDO_INVALIDO',400);
-   try{return Response.json(await catalogoPublico(env.BANCO,agora(),{ensaio:emEnsaio(env),ensaios:{trt:emEnsaio(env),hab:modoHab(env)==='ENSAIO',exc:modoExc(env)==='ENSAIO',trp:modoTrp(env)==='ENSAIO'}}),{headers:{'cache-control':'no-store'}});}catch{return erro('CATALOGO_INDISPONIVEL',503);}
+   try{return Response.json(await catalogoPublico(env.BANCO,agora(),{ensaio:emEnsaio(env),ensaios:{trt:emEnsaio(env),hab:modoHab(env)==='ENSAIO',exc:modoExc(env)==='ENSAIO',trp:modoTrp(env)==='ENSAIO',col:modoCol(env)==='ENSAIO'}}),{headers:{'cache-control':'no-store'}});}catch{return erro('CATALOGO_INDISPONIVEL',503);}
   }
   // B1: o adaptador Apps Script de produção (só e-mail) busca e conclui as
   // tarefas da fila. Só na base real e com ADAPTADOR_AUDIENCIAS configurado;
@@ -65,15 +67,16 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   // Anexos: o mesmo adaptador apresenta o bilhete e conclui o envio direto,
   // só no Worker da equipe com ENVIO_DIRETO=1 (posto pelo operador junto com
   // a pasta dos alunos).
+  const leitura=u.pathname==='/api/adaptador/documentos/ler';
   const bilhetes=u.pathname==='/api/adaptador/bilhetes/usar'||u.pathname==='/api/adaptador/bilhetes/concluir';
-  if(u.pathname==='/api/adaptador/reservar'||u.pathname==='/api/adaptador/concluir'||bilhetes){
-   if(!real||request.method!=='POST'||!env.ADAPTADOR_AUDIENCIAS||(bilhetes&&env.ENVIO_DIRETO!=='1'))return erro('ROTA_INDISPONIVEL',404);
+  if(u.pathname==='/api/adaptador/reservar'||u.pathname==='/api/adaptador/concluir'||bilhetes||leitura){
+   if(!real||request.method!=='POST'||!env.ADAPTADOR_AUDIENCIAS||env.DEMO_PORTAL!=='EQUIPE'||((bilhetes||leitura)&&env.ENVIO_DIRETO!=='1'))return erro('ROTA_INDISPONIVEL',404);
    return criarApi({env:ambienteDaApi(env,u),verificador:google,agora}).fetch(request);
   }
-  if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',trancamento_parcial:real?(modoTrp(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO',anexos:envioAberto(env,real)?'ATIVO':'INATIVO',...(envioAberto(env,real)?{envio_url:env.ENVIO_DIRETO_URL}:{})},{headers:{'cache-control':'no-store'}});
+  if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',trancamento_parcial:real?(modoTrp(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',colacao:real?(modoCol(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO',anexos:envioAberto(env,real)?'ATIVO':'INATIVO',...(envioAberto(env,real)?{envio_url:env.ENVIO_DIRETO_URL}:{})},{headers:{'cache-control':'no-store'}});
   const login=u.pathname==='/api/sessao'&&request.method==='POST';
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
-  if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
+  if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||/^(DIP\.|COL\.(PEDIDOS\.LISTAR|PEDIDO\.ABRIR|CONFIGURACAO\.)|SOL\.IDENTIFICACAO\.)/.test(op??'')||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
   if(OPS.has(op)&&!real&&agora()>=ENCERRA_EM)return erro('DEMONSTRACAO_ENCERRADA',410);
   if(op==='DOC.ANEXO.LIBERAR'&&!envioAberto(env,real))return erro('OPERACAO_FORA_DO_PILOTO',404);
   const permitidas=lista(env.PILOTO_CONTAS),alternativo=real&&env.LOGIN_EMAIL_ALTERNATIVO==='1';
@@ -82,14 +85,29 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
    const aluno="EXISTS(SELECT 1 FROM pes_vinculos WHERE pessoa_id=p.id AND tipo_codigo='ALUNO' AND encerrado_em IS NULL)";
    const cond=equipe?colaborador('p.id'):real?("(EXISTS(SELECT 1 FROM ace_mestres WHERE pessoa_id=p.id)"+(alternativo?" OR "+aluno:"")+")"):"EXISTS(SELECT 1 FROM pes_vinculos WHERE pessoa_id=p.id AND tipo_codigo='ALUNO' AND encerrado_em IS NULL)";
    const p=await env.BANCO.prepare(`SELECT p.id AS pessoa_id,NULL AS unidade_id FROM pes_pessoas AS p WHERE p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL AND ${alternativo?'p.id='+pessoaDoEmailAtual('?1'):'('+emailUsp('p.id')+')=?1'} AND ${cond}`).bind(email).first();
-   if(p||!real||!equipe)return p;
+   if(p)return p;
+   if(real&&!equipe&&env.COL_LIBERADO==='1'&&email.endsWith('@usp.br')){
+    // B7 é a única entrada sem vínculo de aluno. Contas de setor continuam
+    // próprias da equipe; o cadastro nunca é criado pelo formulário.
+    const setor=await env.BANCO.prepare('SELECT 1 FROM ins_contatos_setor WHERE email=?1').bind(email).first();if(setor)return null;
+    const pessoa=await env.BANCO.prepare(`SELECT p.id FROM pes_pessoas p WHERE p.id=${pessoaDoEmailAtual('?1')} AND p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL`).bind(email).first();
+    return {pessoa_id:pessoa?.id??null,unidade_id:null,col_only:true};
+   }
+   if(!real||!equipe)return null;
    return env.BANCO.prepare('SELECT NULL AS pessoa_id,u.id AS unidade_id FROM ins_contatos_setor AS c JOIN ins_unidades AS u ON u.id=c.unidade_id WHERE c.email=?1 AND u.encerrada_em IS NULL').bind(email).first();
   };
   if(!login&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')){
    const token=tokenDoCookie(request.headers.get('cookie'));if(!token)return erro('SESSAO_AUSENTE',401);
-   const i=await env.BANCO.prepare('SELECT i.email_login,i.pessoa_id,i.unidade_id FROM ace_sessoes AS s JOIN ace_identidades AS i ON i.id=s.identidade_id WHERE s.token_hash=?1').bind(await resumoDoToken(token)).first();
+   const i=await env.BANCO.prepare('SELECT i.email_login,i.pessoa_id,i.unidade_id,i.vinculacao FROM ace_sessoes AS s JOIN ace_identidades AS i ON i.id=s.identidade_id WHERE s.token_hash=?1').bind(await resumoDoToken(token)).first();
    if(!i)return erro('SESSAO_INVALIDA',401);
-   if(pessoas){const a=await apta(i.email_login.toLowerCase());if(!a||a.pessoa_id!==i.pessoa_id||(a.unidade_id??null)!==(i.unidade_id??null))return erro('CONTA_NAO_ADMITIDA',403);}
+   if(pessoas){const a=await apta(i.email_login.toLowerCase());const pendente=i.vinculacao==='PENDENTE'&&i.pessoa_id===null&&i.unidade_id===null;
+    if(!a||(!pendente&&a.pessoa_id!==i.pessoa_id)||(a.unidade_id??null)!==(i.unidade_id??null))return erro('CONTA_NAO_ADMITIDA',403);
+    if((a.col_only||pendente)&&op&&!COL_ALUNO.has(op)){
+     // Acompanhamento continua limitado aos pedidos da própria conta.
+     let acompanhamento=false;if(op==='TRT.FORMULARIO.CONSULTAR')try{acompanhamento=(await request.clone().json()).dados?.acompanhamento===true;}catch{}
+     if(!acompanhamento)return erro('ACESSO_RESTRITO_A_COLACAO',403);
+    }
+   }
    else if(i.pessoa_id!==PESSOA_TESTE||!permitidas.has(i.email_login.toLowerCase()))return erro('SESSAO_INVALIDA',401);
   }
   const verificador={verificar:async(token,opcoes)=>{
@@ -97,10 +115,11 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
    if(!pessoas&&!permitidas.has(v.email))return {ok:false,motivo:'CONTA_NAO_ADMITIDA'};
    const esperada=pessoas?await apta(v.email):{pessoa_id:PESSOA_TESTE,unidade_id:null};
    // Portal do aluno: estar na base de alunos é pré-requisito (decisão de 30/11/2026).
+   if(esperada?.col_only&&(!v.dominio||v.dominio!=='usp.br'))return {ok:false,motivo:'CONTA_NAO_ADMITIDA'};
    if(!esperada)return {ok:false,motivo:pessoas&&!equipe?'ALUNO_NAO_CADASTRADO':'CONTA_NAO_ADMITIDA'};
    if(esperada.pessoa_id){const p=await env.BANCO.prepare('SELECT pessoa_id FROM pes_emails WHERE endereco=?1').bind(v.email).first();if(p?.pessoa_id!==esperada.pessoa_id)return {ok:false,motivo:'CONTA_NAO_ADMITIDA'};}
-   const i=await env.BANCO.prepare("SELECT sujeito,pessoa_id,unidade_id,email_login,bloqueada_em FROM ace_identidades WHERE provedor='GOOGLE' AND (sujeito=?1 OR email_login=?2)").bind(v.sujeito,v.email).all();
-   if(i.results.some(x=>x.sujeito!==v.sujeito||x.pessoa_id!==esperada.pessoa_id||(x.unidade_id??null)!==(esperada.unidade_id??null)||x.email_login!==v.email||x.bloqueada_em!==null))return {ok:false,motivo:'CONTA_NAO_ADMITIDA'};
+   const i=await env.BANCO.prepare("SELECT sujeito,pessoa_id,unidade_id,email_login,bloqueada_em,vinculacao FROM ace_identidades WHERE provedor='GOOGLE' AND (sujeito=?1 OR email_login=?2)").bind(v.sujeito,v.email).all();
+   if(i.results.some(x=>x.sujeito!==v.sujeito||(x.pessoa_id!==esperada.pessoa_id&&!(x.vinculacao==='PENDENTE'&&x.pessoa_id===null&&x.unidade_id===null))||(x.unidade_id??null)!==(esperada.unidade_id??null)||x.email_login!==v.email||x.bloqueada_em!==null))return {ok:false,motivo:'CONTA_NAO_ADMITIDA'};
    // O primeiro login cria a identidade pelo núcleo, com vínculo AUTOMATICA.
    // A confirmação MANUAL para a equipe é uma etapa explícita do operador.
    return v;

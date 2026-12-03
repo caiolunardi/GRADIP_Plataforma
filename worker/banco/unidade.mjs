@@ -129,7 +129,14 @@ const ou = (lista) => lista.map((s) => `(${s})`).join(' AND ') || '1';
 // (contagens, sem dado pessoal); canal, ator e sessao: SQL do canal, da conta
 // que agiu e da sessão do evento (o adaptador e as rotinas não têm conta).
 // entidade null: operação sem registro principal (rotina que sela, por exemplo).
-export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], entidade, envio = false, escritas, antesDoEvento = [], leituras = [], p, detalheConflito, detalheSucesso = null, canal = 'API', ator = '$conta', sessao = '$sessao' }) {
+export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], entidade, envio = false, registroEnvio = 'SOL', escritas, antesDoEvento = [], leituras = [], p, detalheConflito, detalheSucesso = null, canal = 'API', ator = '$conta', sessao = '$sessao' }) {
+  // Uma correção de Colação é um envio versionado. Mantém a mesma guarda
+  // de idempotência e titularidade do núcleo, inclusive entre execuções.
+  if(!['SOL','COL_VERSAO'].includes(registroEnvio))throw new Error('registro de envio desconhecido');
+  const tabelaEnvio=registroEnvio==='COL_VERSAO'?'col_versoes':'sol_solicitacoes';
+  const idEnvio=registroEnvio==='COL_VERSAO'?'solicitacao_id':'id';
+  const CHAVE_LIVRE=`NOT EXISTS (SELECT 1 FROM ${tabelaEnvio} WHERE chave_envio = $chave)`;
+  const CHAVE_DA_CONTA=`EXISTS (SELECT 1 FROM ${tabelaEnvio} WHERE chave_envio = $chave AND identidade_id IS $conta)`;
   if (!CODIGO.test(operacao)) throw new Error(`código de operação fora da forma: ${operacao}`);
   if (entidade !== null && !TABELA.test(entidade)) throw new Error(`tabela da entidade fora da forma: ${entidade}`);
   if (!CANAIS.has(canal)) throw new Error(`canal fora da lista: ${canal}`);
@@ -147,7 +154,7 @@ export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], ent
   const perfil = p.atribuicao !== undefined ? PERFIL_USADO : 'NULL';
   const classificacao = `SELECT m.admitida, m.iniciada_em AS instante, m.impressao AS impressao,
         ${[...auth, ...pre].map(([nome, , s]) => `${s} AS ${nome}`).join(',\n        ')},
-        ${envio ? `${CHAVE_LIVRE} AS chave_livre, ${CHAVE_DA_CONTA} AS chave_da_conta, (SELECT envio_impressao FROM sol_solicitacoes WHERE chave_envio = $chave AND identidade_id IS $conta) AS chave_impressao, (SELECT id FROM sol_solicitacoes WHERE chave_envio = $chave AND identidade_id IS $conta) AS chave_entidade,` : ''}
+        ${envio ? `${CHAVE_LIVRE} AS chave_livre, ${CHAVE_DA_CONTA} AS chave_da_conta, (SELECT envio_impressao FROM ${tabelaEnvio} WHERE chave_envio = $chave AND identidade_id IS $conta) AS chave_impressao, (SELECT ${idEnvio} FROM ${tabelaEnvio} WHERE chave_envio = $chave AND identidade_id IS $conta) AS chave_entidade,` : ''}
         e.operacao_codigo AS anterior_operacao, e.resultado AS anterior_resultado, e.motivo_codigo AS anterior_motivo,
         e.ator_identidade_id AS anterior_conta, e.impressao_conteudo AS anterior_impressao, e.entidade_id AS anterior_entidade,
         json_extract(e.detalhe_json, '$.operacao') AS anterior_pedida
@@ -184,7 +191,7 @@ export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], ent
   // pedido da chave é copiado.
   const mesmaOrigem = `EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec AND ator_identidade_id IS ${ator} AND (operacao_codigo = '${operacao}' OR (operacao_codigo = 'ACE.ACESSO.NEGAR' AND json_extract(detalhe_json, '$.operacao') = '${operacao}')))`;
   const mesmoConteudo = `EXISTS (SELECT 1 FROM aud_eventos WHERE execucao_id = $exec AND impressao_conteudo IS ${IMPRESSAO})`;
-  const chaveDivergente = envio ? `(${EXECUCAO_NOVA} AND NOT ${CHAVE_LIVRE} AND NOT EXISTS (SELECT 1 FROM sol_solicitacoes WHERE chave_envio = $chave AND identidade_id IS $conta AND envio_impressao IS ${IMPRESSAO}))` : '0';
+  const chaveDivergente = envio ? `(${EXECUCAO_NOVA} AND NOT ${CHAVE_LIVRE} AND NOT EXISTS (SELECT 1 FROM ${tabelaEnvio} WHERE chave_envio = $chave AND identidade_id IS $conta AND envio_impressao IS ${IMPRESSAO}))` : '0';
   const recusado = `INSERT INTO aud_eventos (execucao_id, ocorrido_em, operacao_codigo, resultado, motivo_codigo, ator_identidade_id, ator_pessoa_id, sessao_id, canal, entidade_tabela, entidade_id, impressao_conteudo, detalhe_json)
       SELECT $outra, ${INSTANTE}, '${operacao}', 'RECUSADO',
              CASE WHEN NOT ${EXECUCAO_NOVA} AND NOT ${mesmaOrigem} THEN 'CHAVE_REAPROVEITADA' WHEN NOT ${EXECUCAO_NOVA} THEN 'CONTEUDO_DIVERGENTE'${envio ? ` WHEN NOT ${CHAVE_DA_CONTA} THEN 'CHAVE_EM_USO'` : ''} ELSE 'CHAVE_ENVIO_DIVERGENTE' END,

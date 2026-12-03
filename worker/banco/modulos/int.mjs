@@ -58,9 +58,9 @@ export const responderParaDaMensagem = () => [`UPDATE int_mensagens SET responde
 export const copiaDaMensagemPor = (enderecoSql) => [`INSERT INTO int_mensagem_destinatarios (mensagem_id, endereco, papel, pessoa_id) SELECT $mensagem, c.endereco, 'CC', NULL FROM (${enderecoSql}) AS c WHERE ${MARCA}`];
 // Tarefa de outro tipo, presa à marca. A chave de deduplicação é a intenção
 // (INTEGRACOES_GOOGLE.md, seção 4): repetir o fato não cria outra tarefa.
-export function instrucoesDeTarefa({ id = '$tarefa', tipo, modulo, entidadeTabela, entidadeId = '$entidade', chave, payload = 'NULL', condicao = '' }) {
+export function instrucoesDeTarefa({ id = '$tarefa', tipo, modulo, entidadeTabela, entidadeId = '$entidade', chave, payload = 'NULL', condicao = '', de = '' }) {
   return `INSERT INTO int_tarefas (id, tipo_codigo, modulo_codigo, entidade_tabela, entidade_id, chave_deduplicacao, estado, payload_json, disponivel_em, criada_em)
-      SELECT ${id}, '${tipo}', '${modulo}', '${entidadeTabela}', ${entidadeId}, ${chave}, 'PENDENTE', ${payload}, ${INSTANTE}, ${INSTANTE}
+      SELECT ${id}, '${tipo}', '${modulo}', '${entidadeTabela}', ${entidadeId}, ${chave}, 'PENDENTE', ${payload}, ${INSTANTE}, ${INSTANTE}${de?' FROM '+de:''}
       WHERE ${MARCA} AND NOT EXISTS (SELECT 1 FROM int_tarefas WHERE chave_deduplicacao = ${chave})${condicao ? ` AND ${condicao}` : ''}`;
 }
 
@@ -235,6 +235,8 @@ export const operacoes = [
           ['reserva_ativa', 'RESERVA_DIVERGENTE', "EXISTS (SELECT 1 FROM int_tarefas WHERE id = $entidade AND estado = 'EM_EXECUCAO' AND reserva_id = $reserva AND reservada_por = $cliente)"],
           ['reserva_vigente', 'RESERVA_VENCIDA', `EXISTS (SELECT 1 FROM int_tarefas WHERE id = $entidade AND reserva_id = $reserva AND ${INSTANTE} < reservada_ate)`],
           ['retorno_completo', 'RETORNO_INCOMPLETO', retornoCompleto],
+          ['pdf_com_resumo','RETORNO_PDF_INCOMPLETO',`($efeito<>'CONCLUIDA' OR NOT EXISTS(SELECT 1 FROM int_tarefas WHERE id=$entidade AND tipo_codigo='DOCS.DOCUMENTO.GERAR' AND json_extract(payload_json,'$.formato_saida')='PDF') OR
+           (json_type($retorno,'$.sha256')='text' AND length(json_extract($retorno,'$.sha256'))=64 AND json_extract($retorno,'$.sha256') NOT GLOB '*[^0-9a-f]*' AND json_type($retorno,'$.tamanho_bytes')='integer' AND json_extract($retorno,'$.tamanho_bytes') BETWEEN 1 AND 10485760))`],
           ['retorno_no_limite_do_tipo', 'RETORNO_ACIMA_DO_LIMITE', RETORNO_NO_LIMITE_DO_TIPO],
         ],
         detalheSucesso: "json_object('resultado', $resultado, 'efeito', $efeito)",

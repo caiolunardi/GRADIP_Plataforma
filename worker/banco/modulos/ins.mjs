@@ -29,7 +29,8 @@ export const CODIGO_HABILITACAO = /^[0-9]{4}$/;
 
 const parse=(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null;
 const foraDaLista="EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND modulo_codigo IN ('trt','hab','exc','trp'))";
-const ensaios=env=>({trt:emEnsaio(env),hab:emEnsaioHab(env),exc:emEnsaioExc(env),trp:emEnsaioTrp(env)});
+const ensaioCol=env=>env.PORTAL_REAL==='1'&&env.COL_LIBERADO!=='1';
+const ensaios=env=>({trt:emEnsaio(env),hab:emEnsaioHab(env),exc:emEnsaioExc(env),trp:emEnsaioTrp(env),col:ensaioCol(env)});
 const operacoesFormularios=[{
  codigo:'INS.CADASTROS.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ins_servicos',escopo:EQUIPE_SQL,
  validar:d=>Object.keys(d).some(k=>k!=='ano')||(d.ano!==undefined&&(!Number.isInteger(d.ano)||d.ano<1900||d.ano>2200))?{motivo:'CAMPO_INVALIDO',campo:'ano'}:null,

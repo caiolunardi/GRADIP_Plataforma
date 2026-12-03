@@ -113,7 +113,7 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
       return recusar('NEGADO', primeiraFalsa.falsa[1], { checagem_previa: true, condicao: primeiraFalsa.falsa[0], ...(candidatas.length > 1 ? { candidatas: candidatas.length } : {}) });
     }
     const { params: _params, devolver, ...opcoesDaUnidade } = montado;
-    const uw = unidadeDeTrabalho({ operacao: codigo, autorizacao, entidade: def.entidade, envio: !!def.envio, p, canal, ...opcoesDaUnidade });
+    const uw = unidadeDeTrabalho({ operacao: codigo, autorizacao, entidade: def.entidade, envio: !!def.envio, registroEnvio:def.registroEnvio??'SOL', p, canal, ...opcoesDaUnidade });
     return { plano: { def, uw, horaDoWorker, devolver } };
   }
 

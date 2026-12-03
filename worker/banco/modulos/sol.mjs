@@ -20,9 +20,29 @@ import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import { servicoAberto, janelaVigente } from './ins.mjs';
 import { instrucoesDeMensagem } from './int.mjs';
-import { instrucoesDeEmailPrincipal, emailDisponivel } from './pes.mjs';
+import { instrucoesDeEmailPrincipal, emailDisponivel, pessoaDaIdentificacao } from './pes.mjs';
+import {reacoesDe} from '../catalogo.mjs';
+import {nivelMenuSql} from '../portal-politica.mjs';
+import {ensaioCol} from '../col-modo.mjs';
 
 export const MODULO = 'sol';
+export const ingressoDeclarado=()=>`UPDATE sol_solicitacoes SET ingresso_ano_informado=$ingresso WHERE id=$entidade AND identificacao_estado='PENDENTE' AND ${MARCA}`;
+// COL-R04: correção acrescenta versão e texto; mantém o protocolo e a
+// identificação já decidida. Dip recebe o fato depois destas escritas.
+export function registrarCorrecao(){return [
+ `UPDATE sol_solicitacoes SET nome_informado=CASE WHEN identificacao_estado='PENDENTE' THEN $nome_informado ELSE nome_informado END,
+ numero_usp_informado=CASE WHEN identificacao_estado='PENDENTE' THEN $numero_usp_informado ELSE numero_usp_informado END,
+ ingresso_ano_informado=CASE WHEN identificacao_estado='PENDENTE' THEN $ingresso ELSE ingresso_ano_informado END,versao=versao+1 WHERE id=$entidade AND ${MARCA}`,
+ `INSERT INTO sol_textos_restritos(solicitacao_id,campo,revisao,texto,registrado_em) SELECT $entidade,'OBSERVACOES',coalesce((SELECT max(revisao) FROM sol_textos_restritos WHERE solicitacao_id=$entidade AND campo='OBSERVACOES'),0)+1,$observacoes,${INSTANTE} WHERE $observacoes<>'' AND ${MARCA}`,
+ `INSERT INTO sol_eventos(solicitacao_id,tipo_codigo,tipo_evento_codigo,ocorrido_em,versao_solicitacao,ator_pessoa_id,execucao_id,visivel_titular) SELECT id,tipo_codigo,'CORRIGIDA',${INSTANTE},versao,${ATOR},$exec,1 FROM sol_solicitacoes WHERE id=$entidade AND ${MARCA}`,
+];}
+// O domínio informa a situação do encaminhamento; sol mantém seu próprio
+// estado e a linha do tempo no mesmo batch do fato.
+export function registrarEncaminhamento(estadoSql,condicao='1',tipoEvento='ENCAMINHADA'){return [
+ `INSERT INTO sol_eventos(solicitacao_id,tipo_codigo,tipo_evento_codigo,ocorrido_em,estado_anterior_codigo,estado_novo_codigo,versao_solicitacao,ator_pessoa_id,execucao_id,visivel_titular)
+ SELECT id,tipo_codigo,'${tipoEvento}',${INSTANTE},estado_codigo,${estadoSql},versao+1,${ATOR},$exec,1 FROM sol_solicitacoes WHERE id=$entidade AND ${condicao} AND ${MARCA}`,
+ `UPDATE sol_solicitacoes SET estado_codigo=${estadoSql},estado_alterado_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND ${condicao} AND ${MARCA}`,
+];}
 export const LIMITE_TEXTO = 4000;
 // Escrita compartilhada pelos domínios, sem estes escreverem tabelas sol.
 export const declaracaoAceita = () => [`UPDATE sol_solicitacoes SET declaracao_versao = $declaracao, declaracao_aceita_em = ${INSTANTE} WHERE id = $entidade AND ${MARCA}`];
@@ -147,6 +167,16 @@ const PRINCIPAL_DA_PESSOA = '(SELECT endereco FROM pes_emails WHERE pessoa_id = 
 
 export const operacoes = [
   {
+    codigo:'SOL.IDENTIFICACAO.FILA_CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'sol_solicitacoes',entidadeId:d=>d.id??null,
+    escopo:"EXISTS(SELECT 1 FROM ace_sessoes WHERE id=$sessao AND (portal='EQUIPE' OR portal IS NULL))",
+    validar:d=>Object.keys(d).some(k=>!['pagina','id'].includes(k))||(d.pagina!==undefined&&(!Number.isInteger(d.pagina)||d.pagina<0||d.pagina>10000))||(d.id!==undefined&&!/^[0-9a-f-]{36}$/.test(d.id))?{motivo:'CAMPO_INVALIDO'}:null,
+    montar:({dados:d})=>({params:{offset:(d.pagina??0)*50,pedido:d.id??null},escritas:[],leituras:[`SELECT json_object('total',(SELECT count(*) FROM sol_solicitacoes WHERE identificacao_estado='PENDENTE'),
+     'pendentes',json((SELECT json_group_array(json(x)) FROM (SELECT json_object('id',s.id,'protocolo',s.protocolo,'tipo',t.nome,'recebido_em',s.recebido_em,'versao',s.versao,'nome_informado',s.nome_informado,'numero_usp_informado',s.numero_usp_informado,'ingresso_ano_informado',s.ingresso_ano_informado,'email_envio',s.email_envio,'motivo',s.identificacao_motivo_codigo,
+     'candidato',json((SELECT json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp) FROM pes_pessoas p WHERE p.numero_usp=s.numero_usp_informado AND p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL))) x
+     FROM sol_solicitacoes s JOIN sol_tipos t ON t.codigo=s.tipo_codigo WHERE s.identificacao_estado='PENDENTE' AND ($pedido IS NULL OR s.id=$pedido) ORDER BY s.recebido_em,s.id LIMIT 50 OFFSET $offset))),
+     'pagina',$offset/50) dados WHERE ${MARCA}`]}),resultado:(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null,
+  },
+  {
     codigo: 'SOL.RECIBO.REENVIAR', natureza: 'ALTERACAO', exige: 'CONTA_INSTITUCIONAL', entidade: 'sol_solicitacoes',
     uuids: ['solicitacao_id'], entidadeId: (d) => d.solicitacao_id,
     titular: 'EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id = $entidade AND identidade_id = $conta)',
@@ -161,47 +191,59 @@ export const operacoes = [
   {
     // PES-R08: o cadastro (e-mail principal) muda pelas instruções de pes.
     codigo: 'SOL.IDENTIFICACAO.DECIDIR', natureza: 'ALTERACAO', exige: 'PERFIL', entidade: 'sol_solicitacoes',
+    escopo:"EXISTS(SELECT 1 FROM ace_sessoes WHERE id=$sessao AND (portal='EQUIPE' OR portal IS NULL))",
     uuids: ['id', 'solicitacao_id', 'pessoa_id'], entidadeId: (d) => d.solicitacao_id,
     validar(d) {
       if (!d.id || !d.solicitacao_id) return { motivo: 'CAMPO_INVALIDO', campo: d.id ? 'solicitacao_id' : 'id' };
       if (!Number.isInteger(d.versao)) return { motivo: 'CAMPO_INVALIDO', campo: 'versao' };
-      if (d.decisao === 'VINCULADA') {
+      if (d.motivo!==undefined&&(typeof d.motivo!=='string'||d.motivo.trim().length<3||d.motivo.length>300))return {motivo:'CAMPO_INVALIDO',campo:'motivo'};
+      if (d.decisao === 'VINCULADA' || d.decisao==='PESSOA_CRIADA') {
         if (!d.pessoa_id) return { motivo: 'CAMPO_INVALIDO', campo: 'pessoa_id' };
         if (d.trocar_email !== undefined && typeof d.trocar_email !== 'boolean') return { motivo: 'CAMPO_INVALIDO', campo: 'trocar_email' };
+        if(d.decisao==='PESSOA_CRIADA'){
+          const c=d.cadastro;
+          if(!c||typeof c.nome!=='string'||c.nome.trim().length<3||c.nome.length>500||!/^\d{1,15}$/.test(c.numero_usp??'')||!Number.isInteger(c.ingresso_ano)||c.ingresso_ano<1950||c.ingresso_ano>2200||![null,1,2].includes(c.ingresso_semestre))return {motivo:'CAMPO_INVALIDO',campo:'cadastro'};
+        }
       } else if (d.decisao === 'REJEITADA') {
         if (typeof d.motivo !== 'string' || d.motivo.trim().length < 3 || d.motivo.length > 300) return { motivo: 'CAMPO_INVALIDO', campo: 'motivo' };
       } else return { motivo: 'DECISAO_FORA_DO_P2', campo: 'decisao' };
       return null;
     },
-    montar: ({ dados }) => {
-      const base = { decisao_id: dados.id, versao: dados.versao };
+    montar: async ({ dados, extras, db, env }) => {
+      const tipo=(await todas(db,'SELECT tipo_codigo FROM sol_solicitacoes WHERE id=$id',{id:dados.solicitacao_id})).linhas[0]?.tipo_codigo;
+      const avisarRejeicao=tipo==='COL'&&dados.decisao==='REJEITADA'&&!ensaioCol(env);
+      const base = { decisao_id: dados.id, versao: dados.versao, motivo_texto:dados.motivo?.trim()??null };
       const decisao = (pessoa, emails, motivo) => `INSERT INTO sol_decisoes_identificacao (id, solicitacao_id, decisao, pessoa_id, email_anterior, email_novo, motivo, versao_solicitacao, origem, decidida_em, decidida_por_pessoa_id)
       SELECT $decisao_id, $entidade, '${dados.decisao}', ${pessoa}, ${emails}, ${motivo}, $versao, 'EQUIPE', ${INSTANTE}, ${ATOR} WHERE ${MARCA}`;
       const evento = (estado) => `INSERT INTO sol_eventos (solicitacao_id, tipo_codigo, tipo_evento_codigo, ocorrido_em, estado_anterior_codigo, estado_novo_codigo, versao_solicitacao, ator_pessoa_id, execucao_id, visivel_titular)
       SELECT id, tipo_codigo, 'IDENTIFICACAO_DECIDIDA', ${INSTANTE}, estado_codigo, ${estado}, versao + 1, ${ATOR}, $exec, 1 FROM sol_solicitacoes WHERE id = $entidade AND ${MARCA}`;
-      if (dados.decisao === 'VINCULADA') {
-        const trocar = dados.trocar_email === true;
+      if (dados.decisao === 'VINCULADA' || dados.decisao==='PESSOA_CRIADA') {
+        const criar=dados.decisao==='PESSOA_CRIADA';
+        const trocar = dados.trocar_email === true||criar;
         const inicial = '(SELECT e.codigo FROM sol_estados AS e JOIN sol_solicitacoes AS s ON s.tipo_codigo = e.tipo_codigo WHERE s.id = $entidade AND e.inicial = 1)';
         return {
-          params: { ...base, pessoa: dados.pessoa_id, tipo_email: 'INSTITUCIONAL' },
+          params: { ...base, pessoa: dados.pessoa_id, tipo_email: 'INSTITUCIONAL',...(criar?{cad_nome:dados.cadastro.nome.trim(),cad_nome_normalizado:dados.cadastro.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),cad_nusp:dados.cadastro.numero_usp,cad_ano:dados.cadastro.ingresso_ano,cad_semestre:dados.cadastro.ingresso_semestre,cad_vinculo:crypto.randomUUID()}:{} )},
           precondicao: [
             ['pendente_na_versao', 'VERSAO_SUPERADA', PENDENTE_NA_VERSAO],
-            ['pessoa_ativa', 'PESSOA_INEXISTENTE_OU_INCORPORADA', 'EXISTS (SELECT 1 FROM pes_pessoas WHERE id = $pessoa AND incorporada_por_id IS NULL)'],
+            ...(criar?[['pessoa_nova','PESSOA_EXISTENTE','NOT EXISTS(SELECT 1 FROM pes_pessoas WHERE id=$pessoa)'],['numero_usp_livre','NUMERO_USP_EM_USO','NOT EXISTS(SELECT 1 FROM pes_pessoas WHERE numero_usp=$cad_nusp)'],['ingresso_valido','ANO_INGRESSO_INVALIDO',`$cad_ano<=CAST(strftime('%Y',${INSTANTE},'-3 hours') AS INTEGER)+1`]]:[['pessoa_ativa', 'PESSOA_INEXISTENTE_OU_INCORPORADA', 'EXISTS (SELECT 1 FROM pes_pessoas WHERE id = $pessoa AND incorporada_por_id IS NULL AND arquivada_em IS NULL)']]),
+            ...(tipo==='COL'?[['motivo','MOTIVO_OBRIGATORIO','$motivo_texto IS NOT NULL']]:[]),
             ...(trocar ? [['email_livre_para_a_pessoa', 'EMAIL_DE_OUTRA_PESSOA', emailDisponivel('$pessoa', EMAIL_DO_PEDIDO)]] : []),
           ],
           escritas: [
-            decisao('$pessoa', trocar ? `${PRINCIPAL_DA_PESSOA}, ${EMAIL_DO_PEDIDO}` : 'NULL, NULL', 'NULL'),
+            ...(criar?pessoaDaIdentificacao():[]),
+            decisao('$pessoa', trocar&&!criar ? `${PRINCIPAL_DA_PESSOA}, ${EMAIL_DO_PEDIDO}` : 'NULL, NULL', '$motivo_texto'),
             ...(trocar ? instrucoesDeEmailPrincipal({ pessoa: '$pessoa', endereco: EMAIL_DO_PEDIDO, tipo: '$tipo_email', origem: "'DECISAO_IDENTIFICACAO'" }) : []),
             evento(inicial),
             alteracao({ tabela: 'sol_solicitacoes', registro: '$entidade', campo: 'identificacao_estado', anterior: "'PENDENTE'", novo: "'CONFIRMADA'" }),
             `UPDATE sol_solicitacoes SET solicitante_pessoa_id = $pessoa, identificacao_estado = 'CONFIRMADA', identificacao_motivo_codigo = NULL, pessoa_provavel_id = NULL,
         nome_informado = NULL, estado_codigo = ${inicial}, estado_alterado_em = ${INSTANTE}, versao = versao + 1 WHERE id = $entidade AND ${MARCA}`,
+            ...reacoesDe('sol.IDENTIFICACAO_CONFIRMADA',extras).flatMap(r=>r.instrucoes()),
           ],
         };
       }
       const rejeitado = '(SELECT e.codigo FROM sol_estados AS e JOIN sol_solicitacoes AS s ON s.tipo_codigo = e.tipo_codigo WHERE s.id = $entidade AND e.identificacao_rejeitada = 1)';
       return {
-        params: { ...base, motivo_texto: dados.motivo },
+        params: { ...base, motivo_texto: dados.motivo,...(avisarRejeicao?{mensagem:crypto.randomUUID(),tarefa:crypto.randomUUID()}:{} ) },
         precondicao: [
           ['pendente_na_versao', 'VERSAO_SUPERADA', PENDENTE_NA_VERSAO],
           ['tipo_tem_estado_de_rejeicao', 'TIPO_SEM_ESTADO_DE_REJEICAO', `${rejeitado} IS NOT NULL`],
@@ -218,6 +260,7 @@ export const operacoes = [
           alteracao({ tabela: 'sol_solicitacoes', registro: 'id', campo: 'pessoa_provavel_id', anterior: 'pessoa_provavel_id', novo: 'NULL', de: 'sol_solicitacoes', condicao: 'id = $entidade AND pessoa_provavel_id IS NOT NULL' }),
           `UPDATE sol_solicitacoes SET identificacao_estado = 'REJEITADA', identificacao_motivo_codigo = NULL, pessoa_provavel_id = NULL,
         estado_codigo = ${rejeitado}, estado_alterado_em = ${INSTANTE}, encerrado_em = ${INSTANTE}, versao = versao + 1 WHERE id = $entidade AND ${MARCA}`,
+          ...(avisarRejeicao?[...instrucoesDeMensagem({modulo:'sol',finalidade:'SOL.IDENTIFICACAO_REJEITADA',destinatario:'SELECT email_envio endereco,NULL pessoa_id FROM sol_solicitacoes WHERE id=$entidade',assunto:"'Conferência de identificação — pedido de colação'",corpo:`'A identificação do pedido '||(SELECT protocolo FROM sol_solicitacoes WHERE id=$entidade)||' não foi confirmada pela equipe.'||char(10)||$motivo_texto||char(10)||'Isso encerra este protocolo de identificação. Consulte o Serviço de Graduação sobre o novo envio e o prazo.'`}),`INSERT INTO sol_notificacoes(solicitacao_id,mensagem_id,finalidade,criada_em) SELECT $entidade,$mensagem,'AVISO',${INSTANTE} WHERE ${MARCA}`]:[]),
         ],
       };
     },

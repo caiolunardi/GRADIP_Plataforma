@@ -41,6 +41,13 @@ export function instrucoesDeEmailPrincipal({ pessoa = '$pessoa', endereco = '$en
 }
 // O endereço é livre ou já é desta pessoa (DP-23: um endereço, uma pessoa).
 export const emailDisponivel = (pessoa = '$pessoa', endereco = '$endereco') => `NOT EXISTS (SELECT 1 FROM pes_emails WHERE endereco = ${endereco} AND pessoa_id <> ${pessoa})`;
+// Cadastro criado exclusivamente pela conferência humana da identificação.
+// O semestre permanece NULL quando a equipe não o informou.
+export function pessoaDaIdentificacao(){return [
+ `INSERT INTO pes_pessoas(id,nome,nome_normalizado,numero_usp,origem,criada_em,atualizada_em) SELECT $pessoa,$cad_nome,$cad_nome_normalizado,$cad_nusp,'DECISAO_IDENTIFICACAO',${INSTANTE},${INSTANTE} WHERE ${MARCA}`,
+ `INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,origem,registrado_em) SELECT $cad_vinculo,$pessoa,'ALUNO','DECISAO_IDENTIFICACAO',${INSTANTE} WHERE ${MARCA}`,
+ `INSERT INTO pes_vinculos_aluno(vinculo_id,ingresso_ano,ingresso_semestre,ingresso_semestre_confirmado) SELECT $cad_vinculo,$cad_ano,$cad_semestre,CASE WHEN $cad_semestre IS NULL THEN 0 ELSE 1 END WHERE ${MARCA}`,
+];}
 
 // Conflitos que a própria pes confere na incorporação (DP-22).
 const CONFLITOS_PES = [
@@ -238,8 +245,8 @@ const NOME=normalizarNome;
 const EMAIL_FICHA=/^[^\s@<>\u0000-\u001f\u007f]+@[^\s@<>\u0000-\u001f\u007f]+\.[^\s@<>\u0000-\u001f\u007f]+$/;
 const ATIVA=p=>`EXISTS(SELECT 1 FROM pes_pessoas WHERE id=${p} AND incorporada_por_id IS NULL)`;
 const ESCOPO=`${EQUIPE_SQL} AND (${colaborador(ATOR)} OR EXISTS(SELECT 1 FROM ace_identidades AS i JOIN ins_unidades AS u ON u.id=i.unidade_id WHERE i.id=$conta AND u.encerrada_em IS NULL))`;
-const CAMPOS=new Set(['id','versao','nome','numero_usp','email_usp','email_alternativo','drive_pasta_id','pasta_nova_id','vinculos']);
-export const fichaSql=p=>`SELECT json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'versao',p.versao,
+const CAMPOS=new Set(['id','versao','nome','numero_usp','email_usp','email_alternativo','drive_pasta_id','pasta_nova_id','vinculos','genero_gramatical']);
+export const fichaSql=p=>`SELECT json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'genero_gramatical',p.genero_gramatical,'versao',p.versao,
  'email_usp',${emailUsp('p.id')},'email_alternativo',${emailAlternativo('p.id')},
  'drive_pasta_id',(SELECT drive_pasta_id FROM doc_pastas WHERE pessoa_id=p.id AND finalidade='PESSOA'),
  'pastas_importadas',(SELECT json_group_array(drive_pasta_id) FROM doc_pastas_importadas WHERE pessoa_id=p.id),
@@ -284,6 +291,7 @@ const operacoesFicha=[
  {codigo:'PES.FICHA.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'pes_pessoas',uuids:['id','pasta_nova_id'],entidadeId:d=>d.id,escopo:`${ESCOPO} AND ${noSetor('$entidade')}`,
   validar(d){
    if(Object.keys(d).some(k=>!CAMPOS.has(k)))return{motivo:'CAMPO_INVALIDO'};
+   if(d.genero_gramatical!==undefined&&d.genero_gramatical!==null&&!['','M','F'].includes(d.genero_gramatical))return{motivo:'CAMPO_INVALIDO',campo:'genero_gramatical'};
    if(typeof d.nome!=='string'||!d.nome.trim()||d.nome.length>500||/[\u0000-\u001f]/.test(d.nome))return{motivo:'CAMPO_INVALIDO',campo:'nome'};
    if(typeof d.numero_usp!=='string'||!/^[0-9]{1,15}$/.test(d.numero_usp))return{motivo:'CAMPO_INVALIDO',campo:'numero_usp'};
    if(d.email_usp&&(typeof d.email_usp!=='string'||!EMAIL_FICHA.test(d.email_usp)||d.email_usp.length>254||!d.email_usp.toLowerCase().endsWith('@usp.br')))return{motivo:'EMAIL_INSTITUCIONAL_INVALIDO',campo:'email_usp'};
@@ -300,7 +308,7 @@ const operacoesFicha=[
    const email=d.email_usp?.trim().toLowerCase()||null,alt=d.email_alternativo?.trim().toLowerCase()||null;
    const vinculos=d.vinculos.map(v=>({...v,cargo:v.tipo_codigo==='ALUNO'?null:(v.cargo?.trim()||null),unidade_id:v.tipo_codigo==='ALUNO'?null:(v.unidade_id||null)}));
    const j="json_each($vinculos)";
-   const params={nome:d.nome.trim(),normalizado:NOME(d.nome),nusp:d.numero_usp,email,alt,drive:d.drive_pasta_id||null,pasta_nova:d.pasta_nova_id,versao:d.versao,vinculos:JSON.stringify(vinculos)};
+   const params={genero:d.genero_gramatical||null,genero_informado:d.genero_gramatical!==undefined?1:0,nome:d.nome.trim(),normalizado:NOME(d.nome),nusp:d.numero_usp,email,alt,drive:d.drive_pasta_id||null,pasta_nova:d.pasta_nova_id,versao:d.versao,vinculos:JSON.stringify(vinculos)};
    const precondicao=[portalEquipe,
     ['versao','VERSAO_SUPERADA',"(($versao=0 AND NOT EXISTS(SELECT 1 FROM pes_pessoas WHERE id=$entidade)) OR EXISTS(SELECT 1 FROM pes_pessoas WHERE id=$entidade AND versao=$versao AND incorporada_por_id IS NULL))"],
     ['escopo_mantido','FORA_DO_ESCOPO',`(${ESCOPO_UNIDADE} IS NULL OR EXISTS(SELECT 1 FROM ${j} WHERE json_extract(value,'$.unidade_id')=${ESCOPO_UNIDADE}))`],
@@ -313,9 +321,9 @@ const operacoesFicha=[
     ['mestre_preservado','MESTRE_PROTEGIDO',`(NOT ${mestre('$entidade')} OR ($email=(${emailUsp('$entidade')}) AND EXISTS(SELECT 1 FROM ${j} WHERE json_extract(value,'$.tipo_codigo') IN ('SERVIDOR','DOCENTE'))))`]
    ];
    const escritas=[
-    `INSERT INTO pes_pessoas(id,nome,nome_normalizado,numero_usp,origem,criada_em,atualizada_em) SELECT $entidade,$nome,$normalizado,$nusp,'EQUIPE',${INSTANTE},${INSTANTE} WHERE $versao=0 AND ${MARCA}`,
+    `INSERT INTO pes_pessoas(id,nome,nome_normalizado,numero_usp,genero_gramatical,origem,criada_em,atualizada_em) SELECT $entidade,$nome,$normalizado,$nusp,$genero,'EQUIPE',${INSTANTE},${INSTANTE} WHERE $versao=0 AND ${MARCA}`,
     alteracao({tabela:'pes_pessoas',registro:'$entidade',campo:'nome',condicao:'$versao>0'}),
-    `UPDATE pes_pessoas SET nome=$nome,nome_normalizado=$normalizado,numero_usp=$nusp,atualizada_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND $versao>0 AND ${MARCA}`,
+    `UPDATE pes_pessoas SET nome=$nome,nome_normalizado=$normalizado,numero_usp=$nusp,genero_gramatical=CASE WHEN $genero_informado=1 THEN $genero ELSE genero_gramatical END,atualizada_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND $versao>0 AND ${MARCA}`,
     ...acessosAposTrocaEmail(),
     `UPDATE pes_emails SET principal=0,versao=versao+1 WHERE pessoa_id=$entidade AND principal=1 AND endereco<>$email AND ${MARCA}`,
     `INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) SELECT $email,$entidade,'INSTITUCIONAL',1,'EQUIPE',${INSTANTE} WHERE $email IS NOT NULL AND ${MARCA} AND NOT EXISTS(SELECT 1 FROM pes_emails WHERE endereco=$email)`,

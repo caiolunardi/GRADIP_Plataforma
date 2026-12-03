@@ -1,0 +1,9 @@
+{
+  "repositorio": "caiolunardi/Sistemas_IPUSP_GoogleScript",
+  "commit": "01f944dd429880365e681a8cfb2c3746f5243930",
+  "sha256": {
+    "HistoricoConfig.gs": "54b3801c6552ee11dbf9f23e6f5a151c5293bdf85f79420e4249a9dea4a6cbc7",
+    "HistoricoMotor.gs": "2944942ec725634bda82cebc516ee45715c804306343a9a1e9c0bc558bf05ed8",
+    "HistoricoParser.html": "c8fbeddffeb8a8397b2055f470c85f5905b8f83792330efffd9a58fa27c345bf"
+  }
+}
