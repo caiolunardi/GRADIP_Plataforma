@@ -1,0 +1,6 @@
+node v24.22.3
+npm 11.19.1
+wrangler 4.170.0
+playwright 1.65.0
+pdfjs 6.5.438
+workerd 1.20261129.1
