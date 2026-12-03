@@ -1,0 +1,57 @@
+node v22.23.5
+wrangler 4.162.0
+vite 7.1.0
+SHA revisado 8adacc5ea47fb8bd8fad45c61ea4ee6c4764616a
+base d40dfe4a17aefa8da3ea748d3662c379bb5ed397
+head do PR 72 conferido na API em 2026-12-03: 8adacc5ea47fb8bd8fad45c61ea4ee6c4764616a
+
+## suítes 8adacc5
+banco exit 0 # tests 298
+# pass 298
+# fail 0
+
+frontend exit 0 # tests 171
+# pass 171
+# fail 0
+
+operador exit 0 # tests 20
+# pass 20
+# fail 0
+
+migracoes exit 0 {"id":"M-06 0060_doc_anexos_dos_formularios.sql: checksum declarado = calculado","ok":true,"declarado":"df18759106ddde0e411da789f029460b31faca4d2ef866975c21286c231d1800","calculado":"df18759106ddde0e411da789f029460b31faca4d2ef866975c21286c231d1800"}
+{"id":"M-07 0060_doc_anexos_dos_formularios.sql: fins de linha LF no arquivo","ok":true}
+{"id":"M-08 esquema das migrations = esquema do mesmo recorte do DDL","ok":true,"objetos":246,"so_no_primeiro":[],"so_no_segundo":[],"sql_diferente":[]}
+{"id":"M-09 dados de referência iguais, em valor e tipo","ok":true,"linhas":463,"tabelas_com_diferenca":[]}
+{"id":"M-11 sis_migracoes_registro: uma linha por arquivo, com o checksum do arquivo","ok":true,"registros":28}
+{"id":"M-12 chaves estrangeiras conferem","ok":true}
+{"id":"M-10 rota do prepare() (CL-2): mesmo esquema e mesmos dados","ok":true,"instrucoes":416}
+{"resumo":{"itens":147,"ok":147,"falhos":[]}}
+
+sintaxe exit 0 
+nucleo exit 0
+
+## suítes d40dfe4
+banco exit 0 # tests 280
+# pass 280
+# fail 0
+
+frontend exit 0 # tests 171
+# pass 171
+# fail 0
+
+operador exit 0 # tests 20
+# pass 20
+# fail 0
+
+migracoes exit 0 {"id":"M-06 0060_doc_anexos_dos_formularios.sql: checksum declarado = calculado","ok":true,"declarado":"df18759106ddde0e411da789f029460b31faca4d2ef866975c21286c231d1800","calculado":"df18759106ddde0e411da789f029460b31faca4d2ef866975c21286c231d1800"}
+{"id":"M-07 0060_doc_anexos_dos_formularios.sql: fins de linha LF no arquivo","ok":true}
+{"id":"M-08 esquema das migrations = esquema do mesmo recorte do DDL","ok":true,"objetos":246,"so_no_primeiro":[],"so_no_segundo":[],"sql_diferente":[]}
+{"id":"M-09 dados de referência iguais, em valor e tipo","ok":true,"linhas":463,"tabelas_com_diferenca":[]}
+{"id":"M-11 sis_migracoes_registro: uma linha por arquivo, com o checksum do arquivo","ok":true,"registros":28}
+{"id":"M-12 chaves estrangeiras conferem","ok":true}
+{"id":"M-10 rota do prepare() (CL-2): mesmo esquema e mesmos dados","ok":true,"instrucoes":416}
+{"resumo":{"itens":147,"ok":147,"falhos":[]}}
+
+sintaxe exit 0 
+nucleo exit 0
+

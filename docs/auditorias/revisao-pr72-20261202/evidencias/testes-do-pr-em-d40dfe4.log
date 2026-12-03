@@ -1,0 +1,582 @@
+TAP version 13
+# Subtest: 0059: pasta dos alunos (uma só), tipo DOCUMENTO_ALUNO e consulta dos próprios documentos
+ok 1 - 0059: pasta dos alunos (uma só), tipo DOCUMENTO_ALUNO e consulta dos próprios documentos
+  ---
+  duration_ms: 831.728746
+  type: 'test'
+  ...
+# Subtest: DOC-R10: sem pasta, o adaptador cria "Nome completo Nº USP" na pasta dos alunos, registra a pasta e o segundo envio usa a mesma
+ok 2 - DOC-R10: sem pasta, o adaptador cria "Nome completo Nº USP" na pasta dos alunos, registra a pasta e o segundo envio usa a mesma
+  ---
+  duration_ms: 1543.092433
+  type: 'test'
+  ...
+# Subtest: DOC-R10: a pasta do legado com o Nº USP no nome é reaproveitada; número parecido não conta; duas candidatas recusam sem gravar
+ok 3 - DOC-R10: a pasta do legado com o Nº USP no nome é reaproveitada; número parecido não conta; duas candidatas recusam sem gravar
+  ---
+  duration_ms: 754.551389
+  type: 'test'
+  ...
+# Subtest: DOC-R10: duas pastas do legado com o mesmo Nº USP: PASTA_DO_ALUNO_AMBIGUA, nada criado nem registrado
+ok 4 - DOC-R10: duas pastas do legado com o mesmo Nº USP: PASTA_DO_ALUNO_AMBIGUA, nada criado nem registrado
+  ---
+  duration_ms: 708.113504
+  type: 'test'
+  ...
+# Subtest: SEG-007: pasta exata na página seguinte é reutilizada sem duplicar
+not ok 5 - SEG-007: pasta exata na página seguinte é reutilizada sem duplicar
+  ---
+  duration_ms: 860.116716
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:98:35'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(paginas.length>=2)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:104:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:40:73)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: pasta exata na página seguinte revela ambiguidade
+not ok 6 - SEG-007: pasta exata na página seguinte revela ambiguidade
+  ---
+  duration_ms: 806.248057
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:98:35'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(paginas.length>=2)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:104:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:40:73)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: busca incompleta não cria pasta nem arquivo
+not ok 7 - SEG-007: busca incompleta não cria pasta nem arquivo
+  ---
+  duration_ms: 835.967248
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:114:60'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'BUSCA_DA_PASTA_INCOMPLETA'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'BUSCA_DA_PASTA_INCOMPLETA'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:122:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:40:73)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: busca token_repetido não cria pasta nem arquivo
+not ok 8 - SEG-007: busca token_repetido não cria pasta nem arquivo
+  ---
+  duration_ms: 793.403459
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:114:60'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'BUSCA_DA_PASTA_INCOMPLETA'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'BUSCA_DA_PASTA_INCOMPLETA'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:122:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:40:73)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: busca limite não cria pasta nem arquivo
+not ok 9 - SEG-007: busca limite não cria pasta nem arquivo
+  ---
+  duration_ms: 886.198425
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:114:60'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'BUSCA_DA_PASTA_INCOMPLETA'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'BUSCA_DA_PASTA_INCOMPLETA'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:122:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:40:73)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: página vazia com token continua até a pasta exata
+not ok 10 - SEG-007: página vazia com token continua até a pasta exata
+  ---
+  duration_ms: 755.788228
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:127:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:134:86
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:40:73)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: só cria pasta depois de percorrer todas as páginas sem candidato exato
+not ok 11 - SEG-007: só cria pasta depois de percorrer todas as páginas sem candidato exato
+  ---
+  duration_ms: 765.262386
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:137:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(x.s.listagens.filter(q=>q.q.includes('name contains')).length>=2)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:140:10
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:40:73)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: mesmo ID reapresentado em outra página não é uma segunda pasta
+not ok 12 - SEG-007: mesmo ID reapresentado em outra página não é uma segunda pasta
+  ---
+  duration_ms: 811.124932
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:144:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:151:86
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_doc_anexos.test.mjs:40:73)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: DOC-R10: pasta registrada recebe o arquivo; cadastro com duas pastas espera a equipe; pasta indisponível recusa
+ok 13 - DOC-R10: pasta registrada recebe o arquivo; cadastro com duas pastas espera a equipe; pasta indisponível recusa
+  ---
+  duration_ms: 1157.648703
+  type: 'test'
+  ...
+# Subtest: DOC-R10: conclusão com pasta de outra pessoa ou divergente da registrada é recusada
+ok 14 - DOC-R10: conclusão com pasta de outra pessoa ou divergente da registrada é recusada
+  ---
+  duration_ms: 733.485825
+  type: 'test'
+  ...
+# Subtest: Sem a pasta dos alunos configurada, vale o ensaio do P3 (pasta de teste do adaptador)
+ok 15 - Sem a pasta dos alunos configurada, vale o ensaio do P3 (pasta de teste do adaptador)
+  ---
+  duration_ms: 772.147105
+  type: 'test'
+  ...
+# Subtest: Portal real: operador publica a entrada filtrada e ela recusa bilhete avulso antes de chegar à API do banco
+ok 16 - Portal real: operador publica a entrada filtrada e ela recusa bilhete avulso antes de chegar à API do banco
+  ---
+  duration_ms: 18.178175
+  type: 'test'
+  ...
+# Subtest: TRT: pré-carrega o ingresso do vínculo de aluno ativo do titular
+ok 17 - TRT: pré-carrega o ingresso do vínculo de aluno ativo do titular
+  ---
+  duration_ms: 949.939312
+  type: 'test'
+  ...
+# Subtest: TRT: envio HTTP atômico, declaração, titular, recibo/CC e justificativa restrita
+ok 18 - TRT: envio HTTP atômico, declaração, titular, recibo/CC e justificativa restrita
+  ---
+  duration_ms: 1024.277592
+  type: 'test'
+  ...
+# Subtest: TRT: perda de resposta e repetição mantêm um só pedido, evento de recebimento e mensagem
+ok 19 - TRT: perda de resposta e repetição mantêm um só pedido, evento de recebimento e mensagem
+  ---
+  duration_ms: 1085.628725
+  type: 'test'
+  ...
+# Subtest: TRT: dois envios concorrentes exigem ciência do pedido pendente dentro do batch
+ok 20 - TRT: dois envios concorrentes exigem ciência do pedido pendente dentro do batch
+  ---
+  duration_ms: 907.073673
+  type: 'test'
+  ...
+# Subtest: TRT: confirmação, versão da declaração, ano, campos injetados e limites são conferidos no servidor
+ok 21 - TRT: confirmação, versão da declaração, ano, campos injetados e limites são conferidos no servidor
+  ---
+  duration_ms: 1091.346674
+  type: 'test'
+  ...
+# Subtest: TRT: serviço fechado e sessão revogada entre preparação e batch impedem qualquer gravação
+ok 22 - TRT: serviço fechado e sessão revogada entre preparação e batch impedem qualquer gravação
+  ---
+  duration_ms: 861.74034
+  type: 'test'
+  ...
+# Subtest: TRT: solicitações próprias não vazam entre contas; aluno não lê a fila nem justificativas da equipe
+ok 23 - TRT: solicitações próprias não vazam entre contas; aluno não lê a fila nem justificativas da equipe
+  ---
+  duration_ms: 925.888622
+  type: 'test'
+  ...
+# Subtest: TRT: equipe autorizada lê com auditoria e conclui/reabre com controle de versão
+ok 24 - TRT: equipe autorizada lê com auditoria e conclui/reabre com controle de versão
+  ---
+  duration_ms: 1088.929276
+  type: 'test'
+  ...
+# Subtest: TRT: falha no subtipo desfaz pedido, texto restrito, auditoria e recibo no mesmo batch
+ok 25 - TRT: falha no subtipo desfaz pedido, texto restrito, auditoria e recibo no mesmo batch
+  ---
+  duration_ms: 685.019298
+  type: 'test'
+  ...
+# Subtest: S-01: recibo, aviso e indeferimento não copiam contato livre
+not ok 26 - S-01: recibo, aviso e indeferimento não copiam contato livre
+  ---
+  duration_ms: 1088.223653
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_trt_destinatarios.test.mjs:29:56'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    6 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 6
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_trt_destinatarios.test.mjs:35:9)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: S-01: recibo, aviso e indeferimento não copiam contato outra_pessoa
+not ok 27 - S-01: recibo, aviso e indeferimento não copiam contato outra_pessoa
+  ---
+  duration_ms: 933.756388
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_trt_destinatarios.test.mjs:29:56'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    6 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 6
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_trt_destinatarios.test.mjs:35:9)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S-01: recibo, aviso e indeferimento não copiam contato historico
+not ok 28 - S-01: recibo, aviso e indeferimento não copiam contato historico
+  ---
+  duration_ms: 959.678832
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_trt_destinatarios.test.mjs:29:56'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    6 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 6
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_trt_destinatarios.test.mjs:35:9)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S-01: contato alternativo atual da mesma pessoa recebe as três cópias, sem restrição de domínio
+ok 29 - S-01: contato alternativo atual da mesma pessoa recebe as três cópias, sem restrição de domínio
+  ---
+  duration_ms: 1096.772742
+  type: 'test'
+  ...
+# Subtest: S-01: e-mail do login não recebe cópia duplicada
+ok 30 - S-01: e-mail do login não recebe cópia duplicada
+  ---
+  duration_ms: 917.960513
+  type: 'test'
+  ...
+# Subtest: S-01: alteração de contato entre preparação e batch impede a cópia
+not ok 31 - S-01: alteração de contato entre preparação e batch impede a cópia
+  ---
+  duration_ms: 813.165824
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_trt_destinatarios.test.mjs:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_trt_destinatarios.test.mjs:60:9)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S-01: reserva filtra CC revogado depois do recebimento e o adaptador de produção só recebe destinatários autorizados
+not ok 32 - S-01: reserva filtra CC revogado depois do recebimento e o adaptador de produção só recebe destinatários autorizados
+  ---
+  duration_ms: 1027.940746
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_trt_destinatarios.test.mjs:63:34'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+    +     endereco: 'contato@provedor.invalid',
+    +     papel: 'CC'
+    +   },
+    +   {
+          endereco: 'um@exemplo.invalid',
+          papel: 'PARA'
+        }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  actual:
+    0:
+      endereco: 'contato@provedor.invalid'
+      papel: 'CC'
+    1:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_trt_destinatarios.test.mjs:72:9)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S-01: reserva filtra CC antigo da fila e o adaptador de produção só recebe destinatários autorizados
+not ok 33 - S-01: reserva filtra CC antigo da fila e o adaptador de produção só recebe destinatários autorizados
+  ---
+  duration_ms: 894.674522
+  type: 'test'
+  location: '/tmp/gradip-base/tests/banco/p4_trt_destinatarios.test.mjs:63:34'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+    +     endereco: 'contato@provedor.invalid',
+    +     papel: 'CC'
+    +   },
+    +   {
+          endereco: 'um@exemplo.invalid',
+          papel: 'PARA'
+        }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  actual:
+    0:
+      endereco: 'contato@provedor.invalid'
+      papel: 'CC'
+    1:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/tests/banco/p4_trt_destinatarios.test.mjs:72:9)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S-01: filtro de remessa do TRT não altera a política de cópia dos outros módulos
+ok 34 - S-01: filtro de remessa do TRT não altera a política de cópia dos outros módulos
+  ---
+  duration_ms: 893.748656
+  type: 'test'
+  ...
+# Subtest: Acompanhamento: paginação própria, comprovante persistido, conclusão/reabertura e histórico público
+ok 35 - Acompanhamento: paginação própria, comprovante persistido, conclusão/reabertura e histórico público
+  ---
+  duration_ms: 4140.326211
+  type: 'test'
+  ...
+# Subtest: Acompanhamento: outra conta, portal errado, parâmetros injetados e revogação não expõem pedidos
+ok 36 - Acompanhamento: outra conta, portal errado, parâmetros injetados e revogação não expõem pedidos
+  ---
+  duration_ms: 1350.473081
+  type: 'test'
+  ...
+# Subtest: Acompanhamento: aluno da base real pode consultar vazio e continua impedido de abrir/enviar o ensaio
+ok 37 - Acompanhamento: aluno da base real pode consultar vazio e continua impedido de abrir/enviar o ensaio
+  ---
+  duration_ms: 810.965113
+  type: 'test'
+  ...
+# Subtest: Resumo da equipe: contagens reais sem fichas; matriz e revogação são reconferidas no batch
+ok 38 - Resumo da equipe: contagens reais sem fichas; matriz e revogação são reconferidas no batch
+  ---
+  duration_ms: 1132.404623
+  type: 'test'
+  ...
+# Subtest: Fila TRT: busca no banco combina nome sem acento, USP, referência e dias completos de Brasília
+ok 39 - Fila TRT: busca no banco combina nome sem acento, USP, referência e dias completos de Brasília
+  ---
+  duration_ms: 1941.084686
+  type: 'test'
+  ...
+# Subtest: Fila TRT: datas inválidas e parâmetros estranhos são recusados sem ampliar a consulta
+ok 40 - Fila TRT: datas inválidas e parâmetros estranhos são recusados sem ampliar a consulta
+  ---
+  duration_ms: 706.027047
+  type: 'test'
+  ...
+# Subtest: Fila TRT: paginação e total usam o mesmo filtro em mais de cinquenta registros
+ok 41 - Fila TRT: paginação e total usam o mesmo filtro em mais de cinquenta registros
+  ---
+  duration_ms: 1916.244109
+  type: 'test'
+  ...
+# Subtest: Histórico da equipe: responsáveis reais, versão, limite explícito e revalidação da sessão
+ok 42 - Histórico da equipe: responsáveis reais, versão, limite explícito e revalidação da sessão
+  ---
+  duration_ms: 1994.824895
+  type: 'test'
+  ...
+# Subtest: Acompanhamento: as contas de login da mesma pessoa veem os mesmos pedidos (auditoria 30/11, Meus pedidos)
+ok 43 - Acompanhamento: as contas de login da mesma pessoa veem os mesmos pedidos (auditoria 30/11, Meus pedidos)
+  ---
+  duration_ms: 1312.861399
+  type: 'test'
+  ...
+# Subtest: Relatórios da equipe (B1, TRT.RELATORIO.GERAR): total, situação, ingresso e ano/mês em Brasília; pedidos de ensaio fora das contagens
+ok 44 - Relatórios da equipe (B1, TRT.RELATORIO.GERAR): total, situação, ingresso e ano/mês em Brasília; pedidos de ensaio fora das contagens
+  ---
+  duration_ms: 1147.846855
+  type: 'test'
+  ...
+# Subtest: Aviso ao aluno (B1, TRT.ALUNO.AVISAR): separado do Concluir, sem "atendido" antes da conclusão, reenvio só confirmado
+ok 45 - Aviso ao aluno (B1, TRT.ALUNO.AVISAR): separado do Concluir, sem "atendido" antes da conclusão, reenvio só confirmado
+  ---
+  duration_ms: 1507.047712
+  type: 'test'
+  ...
+# Subtest: Indeferimento (TRT-R10, 0051): motivo obrigatório vai por e-mail e fica visível ao aluno; reabrir volta a pendente
+ok 46 - Indeferimento (TRT-R10, 0051): motivo obrigatório vai por e-mail e fica visível ao aluno; reabrir volta a pendente
+  ---
+  duration_ms: 1784.925259
+  type: 'test'
+  ...
+# Subtest: Central de notificações: o resumo orienta o trabalho só com contagens e instantes
+ok 47 - Central de notificações: o resumo orienta o trabalho só com contagens e instantes
+  ---
+  duration_ms: 1271.43587
+  type: 'test'
+  ...
+1..47
+# tests 47
+# suites 0
+# pass 33
+# fail 14
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35990.843231

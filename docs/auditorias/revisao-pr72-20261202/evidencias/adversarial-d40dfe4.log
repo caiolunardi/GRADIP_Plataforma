@@ -1,0 +1,484 @@
+TAP version 13
+# Subtest: S-01: fila anterior com cópia livre não sai em produção nem na homologação
+not ok 1 - S-01: fila anterior com cópia livre não sai em produção nem na homologação
+  ---
+  duration_ms: 968.867385
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:103:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+    +     endereco: 'terceiro.fila@provedor.invalid',
+    +     papel: 'CC'
+    +   },
+    +   {
+          endereco: 'um@exemplo.invalid',
+          papel: 'PARA'
+        }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  actual:
+    0:
+      endereco: 'terceiro.fila@provedor.invalid'
+      papel: 'CC'
+    1:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:110:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: S-01: contato removido ou trocado entre o pedido e a reserva não é copiado nem substituído
+not ok 2 - S-01: contato removido ou trocado entre o pedido e a reserva não é copiado nem substituído
+  ---
+  duration_ms: 1023.040111
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:122:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+    +     endereco: 'removido.ficticio@provedor.invalid',
+    +     papel: 'CC'
+    +   },
+    +   {
+          endereco: 'um@exemplo.invalid',
+          papel: 'PARA'
+        }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  actual:
+    0:
+      endereco: 'removido.ficticio@provedor.invalid'
+      papel: 'CC'
+    1:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:141:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S-01: Gmail que não é contato atual não entra em cópia; o que é contato sai em produção e a lista da homologação continua valendo
+not ok 3 - S-01: Gmail que não é contato atual não entra em cópia; o que é contato sai em produção e a lista da homologação continua valendo
+  ---
+  duration_ms: 828.270233
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:151:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+    +     endereco: 'livre.ficticio@gmail.com',
+    +     papel: 'CC'
+    +   },
+    +   {
+          endereco: 'um@exemplo.invalid',
+          papel: 'PARA'
+        }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  actual:
+    0:
+      endereco: 'livre.ficticio@gmail.com'
+      papel: 'CC'
+    1:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:159:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S-01: recibo, aviso e indeferimento não copiam contato da equipe, histórico, pessoa arquivada ou incorporada
+not ok 4 - S-01: recibo, aviso e indeferimento não copiam contato da equipe, histórico, pessoa arquivada ou incorporada
+  ---
+  duration_ms: 951.300926
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:187:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     endereco: 'dois@exemplo.invalid',
+    +     papel: 'CC'
+    +   },
+    +   {
+    +     endereco: 'dois@exemplo.invalid',
+    +     papel: 'CC'
+    +   },
+    +   {
+    +     endereco: 'dois@exemplo.invalid',
+    +     papel: 'CC'
+    +   },
+    +   {
+    +     endereco: 'historico.ficticio@provedor.invalid',
+    +     papel: 'CC'
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      endereco: 'dois@exemplo.invalid'
+      papel: 'CC'
+    1:
+      endereco: 'dois@exemplo.invalid'
+      papel: 'CC'
+    2:
+      endereco: 'dois@exemplo.invalid'
+      papel: 'CC'
+    3:
+      endereco: 'historico.ficticio@provedor.invalid'
+      papel: 'CC'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:197:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S-01: identificação pendente não entrega a cópia; a releitura depois da confirmação só mantém contato ainda atual
+not ok 5 - S-01: identificação pendente não entrega a cópia; a releitura depois da confirmação só mantém contato ainda atual
+  ---
+  duration_ms: 782.871913
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:224:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+    +     endereco: 'pendente.ficticio@provedor.invalid',
+    +     papel: 'CC'
+    +   },
+    +   {
+          endereco: 'um@exemplo.invalid',
+          papel: 'PARA'
+        }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  actual:
+    0:
+      endereco: 'pendente.ficticio@provedor.invalid'
+      papel: 'CC'
+    1:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:236:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S-01: payload já montado não é recolhido; uma leitura nova, após a troca, omite a cópia
+not ok 6 - S-01: payload já montado não é recolhido; uma leitura nova, após a troca, omite a cópia
+  ---
+  duration_ms: 860.781818
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:239:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+    +     endereco: 'janela.ficticio@provedor.invalid',
+    +     papel: 'CC'
+    +   },
+    +   {
+          endereco: 'um@exemplo.invalid',
+          papel: 'PARA'
+        }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  actual:
+    0:
+      endereco: 'janela.ficticio@provedor.invalid'
+      papel: 'CC'
+    1:
+      endereco: 'um@exemplo.invalid'
+      papel: 'PARA'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:254:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S-01: o filtro da remessa não altera cópia de hab, exc, trp nem a sessão
+ok 7 - S-01: o filtro da remessa não altera cópia de hab, exc, trp nem a sessão
+  ---
+  duration_ms: 1092.825437
+  type: 'test'
+  ...
+# Subtest: SEG-007: pasta exata só na terceira página é reutilizada; duas exatas, uma depois da página 2, recusam
+not ok 8 - SEG-007: pasta exata só na terceira página é reutilizada; duas exatas, uma depois da página 2, recusam
+  ---
+  duration_ms: 666.133205
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:277:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    10 !== 100
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 100
+  actual: 10
+  operator: 'strictEqual'
+  stack: |-
+    file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:286:14
+    s.servicos.Drive.Files.list (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:90:75)
+    Object.pastasComTrecho (evalmachine.<anonymous>:373:29)
+    pastaDoAluno (evalmachine.<anonymous>:224:32)
+    evalmachine.<anonymous>:245:21
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:295:15)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: o simulador e o código percorrem a terceira página antes de criar ou escolher
+not ok 9 - SEG-007: o simulador e o código percorrem a terceira página antes de criar ou escolher
+  ---
+  duration_ms: 856.622995
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:308:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'filter')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:314:33)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: página vazia no meio não encerra; o mesmo id repetido não esconde outra pasta exata
+not ok 10 - SEG-007: página vazia no meio não encerra; o mesmo id repetido não esconde outra pasta exata
+  ---
+  duration_ms: 764.013719
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:322:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'PASTA_DO_ALUNO_AMBIGUA'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'PASTA_DO_ALUNO_AMBIGUA'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:335:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: busca incompleta_com_candidato não escolhe a pasta já vista nem cria outra
+not ok 11 - SEG-007: busca incompleta_com_candidato não escolhe a pasta já vista nem cria outra
+  ---
+  duration_ms: 674.863207
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:341:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:363:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: busca token_repetido_com_candidato não escolhe a pasta já vista nem cria outra
+not ok 12 - SEG-007: busca token_repetido_com_candidato não escolhe a pasta já vista nem cria outra
+  ---
+  duration_ms: 717.700975
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:341:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:363:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: busca token_antigo não escolhe a pasta já vista nem cria outra
+not ok 13 - SEG-007: busca token_antigo não escolhe a pasta já vista nem cria outra
+  ---
+  duration_ms: 723.505297
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:341:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:363:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: busca limite_com_candidato não escolhe a pasta já vista nem cria outra
+not ok 14 - SEG-007: busca limite_com_candidato não escolhe a pasta já vista nem cria outra
+  ---
+  duration_ms: 695.068167
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:341:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:363:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: falha no meio, depois de uma candidata, não cria nem escolhe pasta
+not ok 15 - SEG-007: falha no meio, depois de uma candidata, não cria nem escolhe pasta
+  ---
+  duration_ms: 715.342213
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:370:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'rejects'
+  stack: |-
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:379:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: SEG-007: busca incompleta deixa o bilhete retomável e a pasta registrada não depende dessa busca
+not ok 16 - SEG-007: busca incompleta deixa o bilhete retomável e a pasta registrada não depende dessa busca
+  ---
+  duration_ms: 679.708305
+  type: 'test'
+  location: '/tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:408:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'BUSCA_DA_PASTA_INCOMPLETA'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'BUSCA_DA_PASTA_INCOMPLETA'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gradip-base/docs/auditorias/revisao-pr72-20261202/testes/adversarial.test.mjs:417:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 1
+# fail 15
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14016.640291

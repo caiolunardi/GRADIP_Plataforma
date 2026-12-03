@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: S-01: fila anterior com cópia livre não sai em produção nem na homologação
+ok 1 - S-01: fila anterior com cópia livre não sai em produção nem na homologação
+  ---
+  duration_ms: 922.126889
+  type: 'test'
+  ...
+# Subtest: S-01: contato removido ou trocado entre o pedido e a reserva não é copiado nem substituído
+ok 2 - S-01: contato removido ou trocado entre o pedido e a reserva não é copiado nem substituído
+  ---
+  duration_ms: 1045.769473
+  type: 'test'
+  ...
+# Subtest: S-01: Gmail que não é contato atual não entra em cópia; o que é contato sai em produção e a lista da homologação continua valendo
+ok 3 - S-01: Gmail que não é contato atual não entra em cópia; o que é contato sai em produção e a lista da homologação continua valendo
+  ---
+  duration_ms: 1103.946415
+  type: 'test'
+  ...
+# Subtest: S-01: recibo, aviso e indeferimento não copiam contato da equipe, histórico, pessoa arquivada ou incorporada
+ok 4 - S-01: recibo, aviso e indeferimento não copiam contato da equipe, histórico, pessoa arquivada ou incorporada
+  ---
+  duration_ms: 1654.60301
+  type: 'test'
+  ...
+# Subtest: S-01: identificação pendente não entrega a cópia; a releitura depois da confirmação só mantém contato ainda atual
+ok 5 - S-01: identificação pendente não entrega a cópia; a releitura depois da confirmação só mantém contato ainda atual
+  ---
+  duration_ms: 805.2864
+  type: 'test'
+  ...
+# Subtest: S-01: payload já montado não é recolhido; uma leitura nova, após a troca, omite a cópia
+ok 6 - S-01: payload já montado não é recolhido; uma leitura nova, após a troca, omite a cópia
+  ---
+  duration_ms: 869.92283
+  type: 'test'
+  ...
+# Subtest: S-01: o filtro da remessa não altera cópia de hab, exc, trp nem a sessão
+ok 7 - S-01: o filtro da remessa não altera cópia de hab, exc, trp nem a sessão
+  ---
+  duration_ms: 1131.430579
+  type: 'test'
+  ...
+# Subtest: SEG-007: pasta exata só na terceira página é reutilizada; duas exatas, uma depois da página 2, recusam
+ok 8 - SEG-007: pasta exata só na terceira página é reutilizada; duas exatas, uma depois da página 2, recusam
+  ---
+  duration_ms: 1457.303273
+  type: 'test'
+  ...
+# Subtest: SEG-007: o simulador e o código percorrem a terceira página antes de criar ou escolher
+ok 9 - SEG-007: o simulador e o código percorrem a terceira página antes de criar ou escolher
+  ---
+  duration_ms: 737.608961
+  type: 'test'
+  ...
+# Subtest: SEG-007: página vazia no meio não encerra; o mesmo id repetido não esconde outra pasta exata
+ok 10 - SEG-007: página vazia no meio não encerra; o mesmo id repetido não esconde outra pasta exata
+  ---
+  duration_ms: 665.18861
+  type: 'test'
+  ...
+# Subtest: SEG-007: busca incompleta_com_candidato não escolhe a pasta já vista nem cria outra
+ok 11 - SEG-007: busca incompleta_com_candidato não escolhe a pasta já vista nem cria outra
+  ---
+  duration_ms: 701.850821
+  type: 'test'
+  ...
+# Subtest: SEG-007: busca token_repetido_com_candidato não escolhe a pasta já vista nem cria outra
+ok 12 - SEG-007: busca token_repetido_com_candidato não escolhe a pasta já vista nem cria outra
+  ---
+  duration_ms: 806.706232
+  type: 'test'
+  ...
+# Subtest: SEG-007: busca token_antigo não escolhe a pasta já vista nem cria outra
+ok 13 - SEG-007: busca token_antigo não escolhe a pasta já vista nem cria outra
+  ---
+  duration_ms: 715.598641
+  type: 'test'
+  ...
+# Subtest: SEG-007: busca limite_com_candidato não escolhe a pasta já vista nem cria outra
+ok 14 - SEG-007: busca limite_com_candidato não escolhe a pasta já vista nem cria outra
+  ---
+  duration_ms: 767.460066
+  type: 'test'
+  ...
+# Subtest: SEG-007: falha no meio, depois de uma candidata, não cria nem escolhe pasta
+ok 15 - SEG-007: falha no meio, depois de uma candidata, não cria nem escolhe pasta
+  ---
+  duration_ms: 1316.521823
+  type: 'test'
+  ...
+# Subtest: SEG-007: busca incompleta deixa o bilhete retomável e a pasta registrada não depende dessa busca
+ok 16 - SEG-007: busca incompleta deixa o bilhete retomável e a pasta registrada não depende dessa busca
+  ---
+  duration_ms: 1650.808015
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17350.149924
