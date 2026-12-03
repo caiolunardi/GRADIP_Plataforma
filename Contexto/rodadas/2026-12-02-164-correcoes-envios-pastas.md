@@ -9,3 +9,9 @@ SEG-007: busca paginada da pasta legada, com deduplicação por ID e recusa por 
 S-08/S-14: teste local do manifesto/Worker confirma a entrada filtrada e a recusa de bilhete avulso por ela. Não foi consultada a implantação efetiva. Nenhuma correção adicional da API direta foi incluída.
 
 Sem migration, dado real, Google/Cloudflare de produto, merge ou deploy. Revisão independente antes da integração, conforme D-015. Resultados e instruções para o Grok em [RELATORIO.md](../../docs/correcoes/seguranca-envios-pastas-20261202/RELATORIO.md) e [REVISAO_GROK.md](../../docs/correcoes/seguranca-envios-pastas-20261202/REVISAO_GROK.md).
+
+## Fechamento: revisão, integração e publicação informada
+
+O Grok aprovou S-01 e SEG-007 na revisão `903b2bb`. PR #72 integrado pelo merge `3c69a14`, com árvore idêntica à implementação revisada. O responsável enviou JSON de publicação dos dois portais OK (28 migrations conferidas, zero aplicadas, banco/mestre preservados e sem reimportação) e confirmou a nova versão implantada do Web App. O número da versão do Apps Script não foi fornecido. [Registro completo](../../docs/correcoes/seguranca-envios-pastas-20261202/PUBLICACAO_INFORMADA.md).
+
+A publicação foi informada pelo operador, sem nova homologação remota do agente. Os outros achados seguem para consolidação posterior. Este registro é somente documental e não pede nova publicação.

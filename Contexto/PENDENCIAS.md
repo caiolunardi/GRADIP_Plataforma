@@ -3,8 +3,8 @@
 ## Correções prioritárias — rodada 164
 
 - [x] Implementação local de S-01 (destinatários do TRT) e SEG-007 (paginação de pastas), com regressões.
-- [ ] Auditoria independente do Grok e aceite da correção antes de integrar a branch.
-- [ ] Depois da integração e revisão: publicação do Worker e atualização do código/versão do Web App Apps Script pelo operador; sem aplicação nesta rodada.
+- [x] Auditoria independente do Grok aprovada em `903b2bb`; PR #72 integrado no merge `3c69a14`.
+- [x] Publicação dos dois Workers confirmada pelo JSON do operador e atualização da versão do Web App confirmada pelo responsável. [Registro](../docs/correcoes/seguranca-envios-pastas-20261202/PUBLICACAO_INFORMADA.md).
 - [ ] Demais achados: manter para a consolidação final conforme prioridade acordada; esta rodada não implementa os crons nem encerra toda a auditoria.
 
 ## Anexos (antes do B7)
@@ -12,7 +12,7 @@
 - [x] Regras de armazenamento decididas (01/12/2026): DOC-R05 a DOC-R08 em `docs/banco/REGRAS_DE_NEGOCIO.md`.
 - [x] DOC-R09 confirmada pelo responsável (01/12/2026, 22h08).
 - [x] Conexão com o Drive (rodada 162): PR #68 no main; adaptador, Web App e `-AtualizarPortais` (0059) feitos pelo responsável em 01/12/2026; primeiro PDF real gravado na pasta do aluno.
-- [ ] Anexos dos formulários (rodada 163, DOC-R11): revisar e fazer o merge do PR; depois `-AtualizarPortais` no PC de casa (aplica a 0060 e publica "Meus documentos" só leitura).
+- [x] Anexos dos formulários (rodada 163, DOC-R11) incorporados ao main e publicação informada em `3c69a14`, com 28 migrations conferidas (até 0060). Uso nos campos do B7 continua pendente.
 - [ ] B7: usar `campoAnexo`/`enviarAnexosDoPedido` no formulário da colação e `anexosDoPedido`/`renderAnexosDoPedido` na ficha do gerenciador, com os tipos de documento dos campos na migration do B7.
 
 ## Regras curriculares e contagem de créditos — rodada 161

@@ -2,7 +2,9 @@
 
 ## Correções S-01 e SEG-007 — rodada 164 (02/12/2026)
 
-Preparadas em branch própria, sem merge ou publicação: CC do TRT somente para contato atual da mesma pessoa, conferido no batch e novamente na remessa ao adaptador (inclui fila anterior); busca de pasta legada paginada, com recusa se incompleta, ambígua ou acima do limite operacional. Login alternativo e Gmail preservados; sem migration. O ponto de entrada produzido pelo operador continua filtrando o bilhete avulso (S-14); isso não comprova a configuração publicada. Revisão independente proposta ao Grok antes da integração. [Rodada 164](rodadas/2026-12-02-164-correcoes-envios-pastas.md) e [pacote de revisão](../docs/correcoes/seguranca-envios-pastas-20261202/RELATORIO.md).
+Implementadas em `8adacc5`, aprovadas pela revisão independente do Grok (`903b2bb`) e integradas pelo PR #72 no merge `3c69a1457884d148e95d64a21d4b6a9701726e34`. O responsável executou a publicação fixada desse merge: dois portais OK, banco/mestre preservados, 28 migrations conferidas, zero migrations aplicadas, zero violações FK e sem repetir a importação. Também confirmou a atualização da versão implantada do Web App Apps Script. Publicação registrada como informada pelo operador, sem nova consulta remota do agente ou homologação geral de produção.
+
+S-01 restringe o CC do TRT aos contatos atuais da mesma pessoa, inclusive na remessa da fila anterior; SEG-007 percorre a busca de pasta legada e recusa resultado incompleto/ambíguo. Login alternativo e Gmail preservados, sem migration nova deste pacote. Os demais achados ficam para a consolidação final; o próximo bloco de formulários segue B7, sem implementação iniciada nesta rodada. [Rodada 164](rodadas/2026-12-02-164-correcoes-envios-pastas.md), [parecer do Grok](https://github.com/caiolunardi/GRADIP_Plataforma/blob/903b2bb/docs/auditorias/revisao-pr72-20261202/PARECER.md) e [publicação informada](../docs/correcoes/seguranca-envios-pastas-20261202/PUBLICACAO_INFORMADA.md).
 
 ## Anexos dos formulários — rodada 163 (02/12/2026)
 
