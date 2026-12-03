@@ -1,0 +1,42 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ DOC: a restrição de titularidade da Colação preserva a recusa do bilhete avulso por DOC-R11 (1163.738636ms)
+✔ B7-AUD-004: confirmação revoga correção e novo bilhete do remetente; titular confirma e remetente só acompanha protocolo (2377.574808ms)
+✔ B7-AUD-002: início da conferência entre commit da correção e reação mantém trabalho da equipe e avisa a retenção (1425.735949ms)
+✔ B7-AUD-005: correção divergente tem motivo e evento públicos, mantém habilitações e anexos da ficha e repete sem duplicar (1763.561088ms)
+✔ COL: confirmação humana da primeira versão elegível após correção pendente continua encaminhando normalmente (1298.216089ms)
+✔ B7-AUD-001: consumo da leitura no Worker exige resumo e tamanho, sem gastar o bilhete em uma recusa (1146.115359ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ B7: anexo pendente vai à pasta do protocolo; identificação posterior só agenda a mudança para a pessoa confirmada (2506.947319ms)
+✔ B7: identificação durante o envio não muda a pasta da transferência aberta e move o arquivo somente após a conclusão (1725.131559ms)
+✔ B7: leitura é de uso único, vinculada ao documento e revogada ao sair da sessão (1538.056962ms)
+▶ B7: leitura recusa vencimento, perfil revogado, documento retirado, outro processo e cancelamento
+  ✔ prazo (1368.802179ms)
+  ✔ perfil (1230.978581ms)
+  ✔ retirada (1150.606869ms)
+  ✔ cancelamento (1269.754816ms)
+✔ B7: leitura recusa vencimento, perfil revogado, documento retirado, outro processo e cancelamento (5021.532415ms)
+✔ B7: fila de identificação lê somente anexos da versão atual e perde a leitura após decisão (917.246828ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ DOC-R11: validação dos anexos pelo campo do formulário (1.779404ms)
+✔ DOC-R11: o envio grava o pedido e os anexos com o nome definitivo; o bilhete de cada um leva o arquivo à pasta do aluno com esse nome (2159.069242ms)
+✔ DOC-R11: nome do anexo sem caracteres proibidos; um anexo só do campo fica sem número (1122.92896ms)
+✔ DOC-R11: o envio recusa o anexo fora do campo e o pedido com a pasta do aluno a escolher, sem gravar nada (1183.520411ms)
+✔ DOC.ANEXO.LIBERAR: só o titular; nova chamada troca o bilhete; fora do prazo recusa e a rotina encerra o anexo esquecido (1953.674461ms)
+✔ B7: Web App lê somente o arquivo devolvido pela autorização e entrega os bytes com hash sem expor o ID do Drive (6.158561ms)
+✔ B7: leitura recusada, conteúdo alterado e arquivo acima do limite não entregam bytes (1507.454158ms)
+✔ B7: leitor não aceita referência direta de arquivo nem mistura campos de envio e leitura (2.769493ms)
+✔ B7-AUD-001: autorização sem tamanho válido, resumo malformado ou tamanho divergente não entrega bytes (2.854829ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13295.072543

@@ -1,13 +1,14 @@
 // Só usa D1 local e serviços Google simulados. Não publica nem configura conta.
 import {spawn} from 'node:child_process';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {mkdtempSync,rmSync,readdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {modeloMigrado} from '../tests/banco/apoio/d1_local.mjs';
 import {construir} from '../laboratorio/trt-demo/construir.mjs';
 
 const navegador=process.argv.includes('--navegador');
-if(process.argv.slice(2).some(a=>a!=='--navegador'))throw new Error('Uso: node scripts/testar-b7.mjs [--navegador]');
+const auditoria=process.argv.includes('--auditoria');
+if((navegador&&auditoria)||process.argv.slice(2).some(a=>!['--navegador','--auditoria'].includes(a)))throw new Error('Uso: node scripts/testar-b7.mjs [--navegador | --auditoria]');
 const modelo=modeloMigrado(),modeloProprio=!process.env.GRADIP_MODELO;
 let portais;
 try{
@@ -15,9 +16,10 @@ try{
   portais=mkdtempSync(join(tmpdir(),'gradip-b7-portais-'));
   await construir(portais,{googleClient:'ficticio-local.apps.googleusercontent.com',dadosReais:true});
  }
- const suites=navegador?['tests/colacao/browser.test.mjs']:[
+ const suites=auditoria?readdirSync('tests/auditoria-b7').filter(f=>f.endsWith('.test.mjs')).sort().map(f=>'tests/auditoria-b7/'+f):navegador?['tests/colacao/browser.test.mjs']:[
   'tests/colacao/motor-parser.test.mjs','tests/colacao/acesso.test.mjs','tests/colacao/adaptador-leitura.test.mjs',
   'tests/banco/p4_col.test.mjs','tests/banco/p4_col_documentos.test.mjs','tests/banco/p4_col_encaminhamento.test.mjs','tests/banco/p4_dip.test.mjs',
+  'tests/banco/p4_col_correcoes_auditoria.test.mjs',
   'tests/banco/p4_dip_emissao.test.mjs','tests/banco/p4_dip_proveniencia.test.mjs',
  ];
  const resultado=await new Promise((resolve,reject)=>{

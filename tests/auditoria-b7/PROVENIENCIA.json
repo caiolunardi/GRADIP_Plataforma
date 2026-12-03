@@ -1,0 +1,33 @@
+{
+  "repositorio": "caiolunardi/GRADIP_Plataforma",
+  "branch": "audit/b7-pr73-fa74994-20261203",
+  "commit": "5d819f0cfc626393cec78794639e12497873aec9",
+  "head_auditado": "fa74994d038ccd99829295c61c6f7e47b54b1893",
+  "nota": "Cópias integrais dos arquivos originais, sem alterar asserções. LEIA-ME descreve o resultado histórico no head auditado. Para o resultado após as correções, consultar docs/correcoes/b7-pr73-20261203/RELATORIO.md.",
+  "arquivos": [
+    {
+      "caminho": "tests/auditoria-b7/LEIA-ME.md",
+      "git_blob_sha1": "0b1f0461b6ac894fc2db90b144eddb68e035286d"
+    },
+    {
+      "caminho": "tests/auditoria-b7/correcao-retida.test.mjs",
+      "git_blob_sha1": "c417f8164b97628547a140d7227ef65082047eea"
+    },
+    {
+      "caminho": "tests/auditoria-b7/csv-formula.test.mjs",
+      "git_blob_sha1": "f9c08ce6eb2ba38c1ad2dd0b6150c214998dc351"
+    },
+    {
+      "caminho": "tests/auditoria-b7/jornada-worker.test.mjs",
+      "git_blob_sha1": "0934beb3fd665ad5a1a5120f594624723dabc1d8"
+    },
+    {
+      "caminho": "tests/auditoria-b7/leitura-sem-resumo.test.mjs",
+      "git_blob_sha1": "ace65e8f1dbad289f802f7e3c0176057fce37741"
+    },
+    {
+      "caminho": "tests/auditoria-b7/regras-ambiguas.test.mjs",
+      "git_blob_sha1": "cfe5e9984707f0090c748446bab3bb2043d4fc91"
+    }
+  ]
+}

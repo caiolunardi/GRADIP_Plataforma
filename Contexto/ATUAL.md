@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## B7 — correções da auditoria do PR #73 — rodada 166 (03/12/2026)
+
+Sobre o head auditado `fa74994d038ccd99829295c61c6f7e47b54b1893`: corrigidos B7-AUD-004 (escrita pela pessoa confirmada; remetente só acompanha), 005 (divergência retida sem reescrever a ficha), 002 (resultado de retenção explícito na API e nos portais), 001 (leitura exige resumo e tamanho válidos) e 003 (documentação aponta para 0061/0062). Nenhuma migration foi criada ou alterada nesta correção. A autorização é revalidada no batch; a conferência iniciada continua preservada.
+
+Os 14 testes originais do Grok foram copiados integralmente da auditoria `5d819f0`, com hashes de proveniência: os mesmos quatro casos que falham em `fa74994` passam depois das correções. Regressões adicionais cobrem a decisão entre preparação/escrita, a conferência entre commit/reação, retorno explícito de retenção, idempotência e a jornada no Chromium. Resultados e limites no [relatório](../docs/correcoes/b7-pr73-20261203/RELATORIO.md) e na [rodada 166](rodadas/2026-12-03-166-b7-correcoes-auditoria.md).
+
+O parecer independente de aptidão com ressalvas vale para `fa74994`, não constitui aprovação deste novo head. Próximo passo: rechecagem das correções e aceite do PR; depois homologação institucional real antes de abrir a Colação. **Sem merge, deploy, D1 remoto, e-mail real ou mudança de acionadores nesta rodada.**
+
 ## B7 — Colação, Diplomas, identificação e parser — rodada 165 (03/12/2026)
 
 Candidata em `feat/b7-colacao-diplomas-20261203`, sobre `main` `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c`. Implementados os dois portais: pedido/versionamento/anexos, fila humana em Pessoas, encaminhamento após o fato com recuperação (DP-19), quatro etapas, parser e motor acadêmico adaptados do legado, conferência humana, certificado/ofício em PDF, avisos, lista e lote. Migrations candidatas 0061–0063; as 28 anteriores permanecem intactas.

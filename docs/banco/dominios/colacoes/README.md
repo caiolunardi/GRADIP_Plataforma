@@ -31,7 +31,7 @@ As três últimas peças entram juntas no legado (virada única, D13). A propost
 
 Do núcleo e da camada transversal, o pedido usa o supertipo e a linha do tempo de `sol`, os textos do aluno em `sol_textos_restritos` (OBSERVACOES e DIVERGENCIA_APONTADA), os documentos e pastas de `doc` e o recibo de `int`. `col` não tem perfil próprio: a equipe da colação é a do Gerenciador de Diplomas (seção 5).
 
-DDL: [24_col.sql](../../ddl/proposta/24_col.sql); migration futura `0024_col_pedido_colacao`, no pacote P4, sexta na ordem sugerida, junto com `0011` (`rc`) e `0025` (`dip`) ([PLANO_IMPLEMENTACAO.md](../../PLANO_IMPLEMENTACAO.md), seção 7.1). Depende das migrations do núcleo e da camada transversal (`0002` a `0004`, `0007`, `0008`). Diagramas: [diagramas/solicitacoes.md](../../diagramas/solicitacoes.md) e [diagramas/colacao-e-diplomas.md](../../diagramas/colacao-e-diplomas.md).
+DDL vigente da B7: [61_col.sql](../../ddl/proposta/61_col.sql); migration `0061_col_pedidos_colacao.sql`, junto de `0062_dip_processos_diplomas.sql` e `0063_doc_provisorios_e_leituras.sql`. Regras curriculares: `0058_rc_regras_curriculares.sql` (B6). A antiga proposta 24 está preservada em [histórico](../../ddl/historico/b7/24_col.sql); não é migration a aplicar. [Plano](../../PLANO_IMPLEMENTACAO.md), seção 7.1, e [diagrama](../../diagramas/colacao-e-diplomas.md).
 
 ## 3. Fluxo
 

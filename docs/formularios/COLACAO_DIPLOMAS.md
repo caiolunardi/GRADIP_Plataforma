@@ -1,6 +1,6 @@
 # Colação de grau e Diplomas — B7
 
-Estado: candidata implementada e validada localmente em branch, aguardando revisão independente. Não integrado nem publicado. Base do desenvolvimento: main `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c` (03/12/2026).
+Estado: candidata do PR #73, com correções da auditoria independente sobre `fa74994`, aguardando rechecagem e aceite. Não integrado nem publicado. Base do desenvolvimento: main `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c` (03/12/2026). As correções e a revalidação estão no [relatório da rodada 166](../correcoes/b7-pr73-20261203/RELATORIO.md).
 
 ## Escopo
 
@@ -16,6 +16,9 @@ O parser e o motor determinista foram adaptados do repositório `Sistemas_IPUSP_
 - A identificação pode ser confirmada pelo vínculo atual de aluno; divergência ou falta de vínculo vai para a fila humana. O número USP digitado nunca escolhe pessoa ou pasta automaticamente.
 - Vincular, criar ou rejeitar exige versão atual e motivo. A opção de tornar o login contato principal é explícita. Login alternativo/Gmail cadastrado não ocupa o campo de e-mail USP; os avisos institucionais preservam esse contato. A declaração de contato alternativo não autoriza e-mail; sem confirmação do semestre de ingresso, grava-se NULL.
 - Correções conservam protocolo, acrescentam versão imutável e exigem prazo aberto e conferência ainda não iniciada. O início da conferência é permanente, inclusive após retorno de etapa.
+- Enquanto a identificação está pendente, somente a conta remetente pode corrigir ou obter novo bilhete de anexo. Após a confirmação, essas escritas exigem uma conta vinculada à pessoa confirmada, inclusive login alternativo admitido. O remetente que não representa essa pessoa conserva apenas o acompanhamento do protocolo; o formulário não devolve a ele dados nem anexos da versão atual. A decisão sobre o pedido não vincula silenciosamente a identidade do remetente ao cadastro.
+- Uma correção que declara divergência fica retida quando já houve encaminhamento ao processo. A ficha, as habilitações e os documentos em uso pela equipe são preservados. A primeira identificação humana de um pedido pendente continua encaminhando a primeira versão elegível, mesmo que ela não seja a versão 1.
+- Se a conferência começar entre o recebimento e a reação DP-19, a nova versão permanece no histórico e fica retida. A resposta, o formulário e Meus pedidos informam que ela foi recebida sem ser aplicada à ficha, com o motivo da retenção. Uma tentativa iniciada depois de a conferência começar continua sendo recusada.
 
 ## Anexos e leitura
 
@@ -25,7 +28,7 @@ Os bytes vão diretamente ao Apps Script. Pedido sem pessoa confirmada usa pasta
 
 Uma transferência interrompida pode ser retomada com o mesmo arquivo: o SHA-256, tamanho e formato registrados continuam obrigatórios. Renovar bilhete não troca documento nem cria nova versão. Arquivos antigos e suas relações históricas não são apagados.
 
-Leitura pela equipe usa bilhete aleatório de uso único, prazo de dois minutos, hash persistido e autorização revalidada no consumo. Confere sessão, perfil/menu, vínculo atual do documento e sua versão. Não recebe ID arbitrário do Drive. A leitura da fila de identificação é distinta da leitura dos processos e versões históricas.
+Leitura pela equipe usa bilhete aleatório de uso único, prazo de dois minutos, hash persistido e autorização revalidada no consumo. Confere sessão, perfil/menu, vínculo atual do documento, sua versão, SHA-256 válido e tamanho positivo de até 10 MiB. Metadados ausentes impedem o consumo; o Apps Script também exige esses metadados e compara resumo e tamanho antes de devolver os bytes. Não recebe ID arbitrário do Drive. A leitura da fila de identificação é distinta da leitura dos processos e versões históricas.
 
 ## Gerenciador e análise
 
@@ -62,4 +65,4 @@ O mesmo Web App/adaptador precisa receber o código da B7 e a autorização de G
 
 ## Validação
 
-Resultados, limites e comandos reproduzíveis estão no [relatório de validação](validacao-b7/RELATORIO.md). Aprovação local e teste com Google simulado não equivalem à homologação institucional dos modelos, regras e contas reais.
+Resultados originais estão no [relatório de validação](validacao-b7/RELATORIO.md). A [revalidação após a auditoria](../correcoes/b7-pr73-20261203/RELATORIO.md) conserva os testes independentes originais e separa seus resultados das regressões adicionais. Aprovação local e teste com Google simulado não equivalem à homologação institucional dos modelos, regras e contas reais.

@@ -16,8 +16,8 @@ async function preparar(t,pendente=false){
  ok(await c.op('COL.PEDIDO.ENVIAR',c.envio,pendente?c.quem.sem:c.quem.aluno));
  await c.db.prepare("INSERT INTO doc_pastas(id,finalidade,nome,drive_pasta_id,estado,criada_em) VALUES(?1,'RAIZ_ALUNOS','Alunos','raiz-ficticia-b7','NO_DRIVE',?2)").bind(id(),AGORA).run();
  c.google=servicosGoogle();c.google.arquivos.set('raiz-ficticia-b7',{id:'raiz-ficticia-b7',pasta:true,pai:null,lixeira:false,appProperties:{}});Object.assign(c,carregarAdaptador(c.google));
- c.receber=async(a,concluirDepois)=>{
-  const r=await c.op('DOC.ANEXO.LIBERAR',{documento_id:a.id},pendente?c.quem.sem:c.quem.aluno);ok(r);
+ c.receber=async(a,concluirDepois,conta=pendente?c.quem.sem:c.quem.aluno)=>{
+  const r=await c.op('DOC.ANEXO.LIBERAR',{documento_id:a.id},conta);ok(r);
   const chamar=async(rota,d)=>{
    if(rota==='bilhetes/usar'){const b=await um(c.db,'SELECT id FROM doc_bilhetes WHERE token_hash=?1',await resumoDoBilhete(d.bilhete));return c.sistema('DOC.BILHETE.USAR',{bilhete_id:b.id,token_hash:await resumoDoBilhete(d.bilhete),transferencia:id()});}
    if(concluirDepois)await concluirDepois();return c.sistema('DOC.BILHETE.CONCLUIR',d);
@@ -35,7 +35,8 @@ test('B7: anexo pendente vai à pasta do protocolo; identificação posterior s�
  assert.equal((await um(c.db,'SELECT pessoa_id FROM doc_documentos WHERE id=?1',a.id)).pessoa_id,P.ALUNO);
  assert.equal((await um(c.db,"SELECT count(*) n FROM int_tarefas WHERE tipo_codigo='DRIVE.ARQUIVO.MOVER'")).n,1);
  assert.equal((await um(c.db,'SELECT pessoa_id FROM doc_documentos WHERE id=?1',c.envio.anexos[1].id)).pessoa_id,null,'anexo ainda não transferido conserva o destino provisório');
- await c.receber(c.envio.anexos[1]);assert.equal((await um(c.db,'SELECT pessoa_id FROM doc_documentos WHERE id=?1',c.envio.anexos[1].id)).pessoa_id,P.ALUNO);
+ assert.equal((await c.op('DOC.ANEXO.LIBERAR',{documento_id:c.envio.anexos[1].id},c.quem.sem)).motivo,'FORA_DO_ESCOPO');
+ await c.receber(c.envio.anexos[1],null,c.quem.aluno);assert.equal((await um(c.db,'SELECT pessoa_id FROM doc_documentos WHERE id=?1',c.envio.anexos[1].id)).pessoa_id,P.ALUNO);
  assert.equal((await um(c.db,"SELECT count(*) n FROM int_tarefas WHERE tipo_codigo='DRIVE.ARQUIVO.MOVER'")).n,2);
 });
 test('B7: identificação durante o envio não muda a pasta da transferência aberta e move o arquivo somente após a conclusão',async t=>{

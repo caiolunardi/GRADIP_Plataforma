@@ -1,17 +1,19 @@
 # Pendências — GRADIP Plataforma
 
-## B7 — candidata para revisão independente — rodada 165
+## B7 — candidata com correções da auditoria — rodadas 165–166
 
 - [x] Formulário de Colação, versões e anexos conectados ao atendimento da equipe.
 - [x] Fila humana de identificação, quatro etapas, parser/motor reaproveitados, confirmação humana e emissão/avisos em fila.
 - [x] Recuperação de transferência/resposta perdida e falha de encaminhamento testadas localmente.
-- [ ] Revisão independente e aceite do PR da branch `feat/b7-colacao-diplomas-20261203` antes da integração (D-015).
+- [x] Revisão independente de `fa74994`: apto para integração local com ressalvas não bloqueantes; abertura real ainda pendente. [Parecer do Grok](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5d819f0cfc626393cec78794639e12497873aec9/docs/auditorias/b7-pr73-20261203/PARECER.md).
+- [x] Correções locais de B7-AUD-001 a 005 e revalidação dos testes independentes, sem aceitar formalmente os defeitos. [Relatório](../docs/correcoes/b7-pr73-20261203/RELATORIO.md).
+- [ ] Rechecagem do novo head e aceite do PR #73 antes da integração (D-015). O parecer de `fa74994` não homologa as correções posteriores.
 - [ ] Após integração: publicar pela revisão aprovada, atualizar código/manifesto e versão do Web App existente, conceder Docs e preservar o acionador atual.
 - [ ] Conferir modelos, signatário, concordância, cerimônia por colação, conjuntos curriculares ativos e ensaio com recursos Google reais autorizados.
 - [ ] Programar a janela e liberar novos pedidos reais de Colação somente após a conferência operacional. Os registros de ensaio continuam ensaio.
 - [ ] Migração dos processos e documentos antigos das planilhas: rodada própria, com plano, validação e preservação; não foi executada nesta implementação.
 
-[Contrato](../docs/formularios/COLACAO_DIPLOMAS.md) · [Evidências](../docs/formularios/validacao-b7/RELATORIO.md).
+[Contrato](../docs/formularios/COLACAO_DIPLOMAS.md) · [Evidências originais](../docs/formularios/validacao-b7/RELATORIO.md) · [Correções e revalidação](../docs/correcoes/b7-pr73-20261203/RELATORIO.md).
 
 ## Google Drive por setor — futuro B11
 

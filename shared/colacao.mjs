@@ -3,6 +3,10 @@
 export const HABILITACOES_COLACAO=[['0000','Formação de Psicólogo(a)'],['0100','Bacharelado'],['0200','Licenciatura']];
 export const CAMPOS_COLACAO={RG:{obrigatorio:false,maximo:2},CERTIDAO:{obrigatorio:false,maximo:2},HISTORICO_PSI:{obrigatorio:false,maximo:1},HISTORICO_BACH:{obrigatorio:false,maximo:1},HISTORICO_LIC:{obrigatorio:false,maximo:1}};
 export const ETAPAS_DIPLOMAS=[['DADOS_PESSOAIS','Dados pessoais'],['HISTORICO_ESCOLAR','Histórico escolar'],['COLACAO_ENCERRAMENTO','Colação'],['DIPLOMA','Diploma']];
+export function avisoCorrecaoRetida(motivo){
+ const causa=motivo==='DIVERGENCIA_APONTADA'?'Você marcou uma divergência que precisa ser conferida.':motivo==='CONFERENCIA_INICIADA'?'A equipe já iniciou a conferência.':'A equipe precisa conferir esta versão.';
+ return 'A nova versão foi recebida, mas não foi aplicada à ficha. '+causa+' Procure o Serviço de Graduação para acompanhar o ajuste.';
+}
 const email=/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 const texto=(v,min,max)=>typeof v==='string'&&v.trim().length>=min&&v.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v);
 export function validarDadosColacao(d,anoAtual) {

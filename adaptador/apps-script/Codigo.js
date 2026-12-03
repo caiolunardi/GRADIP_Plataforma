@@ -236,9 +236,12 @@ function doPost(e) {
     try {
       var u=chamarWorker_('documentos/ler',{execucao_id:Utilities.getUuid(),leitura:leitura});
       if(u&&u.resposta==='SUCESSO'&&u.resultado){
-        var d=u.resultado,arquivo=fachada_().drive.base64(d.drive_arquivo_id,d.formato);
-        if(d.sha256&&arquivo.sha256!==d.sha256)r={ok:false,erro:'CONTEUDO_DIVERGENTE'};
-        else r={ok:true,documento_id:d.documento_id,sha256:arquivo.sha256,tamanho_bytes:arquivo.tamanho_bytes,conteudo_base64:arquivo.conteudo_base64};
+        var d=u.resultado;
+        if(typeof d.sha256==='string'&&/^[0-9a-f]{64}$/.test(d.sha256)&&typeof d.tamanho_bytes==='number'&&d.tamanho_bytes%1===0&&d.tamanho_bytes>0&&d.tamanho_bytes<=10*1024*1024){
+          var arquivo=fachada_().drive.base64(d.drive_arquivo_id,d.formato);
+          if(arquivo.sha256!==d.sha256||arquivo.tamanho_bytes!==d.tamanho_bytes)r={ok:false,erro:'CONTEUDO_DIVERGENTE'};
+          else r={ok:true,documento_id:d.documento_id,sha256:arquivo.sha256,tamanho_bytes:arquivo.tamanho_bytes,conteudo_base64:arquivo.conteudo_base64};
+        }
       }
     } catch(ignorarLeitura) {}
     return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);

@@ -1,5 +1,5 @@
-// Reação ao recebimento/correção e à identificação: no mesmo batch do
-// fato. A reação não emite identidade nem abre outra autorização.
+// Encaminhamento depois de confirmar recebimento/correção/identificação
+// (DP-19), em batch próprio. A vinculação manual usa as mesmas escritas.
 import {MARCA,INSTANTE,ATOR} from '../../unidade.mjs';
 import {UUID_SQL} from '../int.mjs';
 import {documentosParaPessoa} from '../doc.mjs';
@@ -12,6 +12,7 @@ const elegivel=`EXISTS(SELECT 1 FROM col_pedidos c JOIN sol_solicitacoes s ON s.
  WHERE s.id=$entidade AND s.identificacao_estado='CONFIRMADA' AND p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL AND p.numero_usp IS NOT NULL
  AND NOT EXISTS(SELECT 1 FROM dip_encaminhamentos e WHERE e.solicitacao_id=s.id AND e.versao=c.versao_conteudo_atual AND e.resultado IN ('ENCAMINHADO','CORRECAO_APLICADA','CORRECAO_RETIDA')))`;
 const sucesso="EXISTS(SELECT 1 FROM dip_encaminhamentos WHERE solicitacao_id=$entidade AND versao="+ULTIMA+" AND execucao_id=$exec AND resultado IN ('ENCAMINHADO','CORRECAO_APLICADA'))";
+const divergenciaDaCorrecao="EXISTS(SELECT 1 FROM col_versoes v WHERE v.solicitacao_id=c.solicitacao_id AND v.versao=c.versao_conteudo_atual AND v.divergencia=1 AND EXISTS(SELECT 1 FROM dip_encaminhamentos anterior WHERE anterior.solicitacao_id=v.solicitacao_id AND anterior.versao<v.versao AND anterior.resultado IN ('ENCAMINHADO','CORRECAO_APLICADA')))";
 const registro="EXISTS(SELECT 1 FROM dip_encaminhamentos WHERE solicitacao_id=$entidade AND versao="+ULTIMA+" AND execucao_id=$exec)";
 export function encaminharPedido(){return [
  `INSERT INTO dip_processos(id,pessoa_id,colacao_periodo_id,solicitacao_id,ensaio,origem,criado_em,criado_por_pessoa_id,atualizado_em)
@@ -20,9 +21,9 @@ export function encaminharPedido(){return [
  AND NOT EXISTS(SELECT 1 FROM dip_processos p WHERE p.pessoa_id=s.solicitante_pessoa_id AND p.colacao_periodo_id=c.colacao_periodo_id AND p.cancelado_em IS NULL) AND NOT EXISTS(SELECT 1 FROM dip_processos WHERE solicitacao_id=$entidade) AND ${MARCA}`,
  `INSERT INTO dip_encaminhamentos(solicitacao_id,versao,resultado,motivo_codigo,processo_id,origem,ocorrido_em,execucao_id)
  SELECT c.solicitacao_id,c.versao_conteudo_atual,
- CASE WHEN ${processoDoPedido} IS NULL THEN 'BLOQUEADO' WHEN c.conferencia_iniciada_em IS NOT NULL THEN 'CORRECAO_RETIDA'
+ CASE WHEN ${processoDoPedido} IS NULL THEN 'BLOQUEADO' WHEN c.conferencia_iniciada_em IS NOT NULL OR ${divergenciaDaCorrecao} THEN 'CORRECAO_RETIDA'
  WHEN EXISTS(SELECT 1 FROM dip_encaminhamentos WHERE solicitacao_id=c.solicitacao_id AND resultado IN ('ENCAMINHADO','CORRECAO_APLICADA')) THEN 'CORRECAO_APLICADA' ELSE 'ENCAMINHADO' END,
- CASE WHEN ${processoDoPedido} IS NULL THEN 'PROCESSO_DA_PESSOA_JA_EXISTENTE' WHEN c.conferencia_iniciada_em IS NOT NULL THEN 'CONFERENCIA_INICIADA' END,
+ CASE WHEN ${processoDoPedido} IS NULL THEN 'PROCESSO_DA_PESSOA_JA_EXISTENTE' WHEN c.conferencia_iniciada_em IS NOT NULL THEN 'CONFERENCIA_INICIADA' WHEN ${divergenciaDaCorrecao} THEN 'DIVERGENCIA_APONTADA' END,
  ${processoDoPedido},CASE WHEN (SELECT operacao_codigo FROM aud_eventos WHERE execucao_id=$exec) IN ('DIP.ENCAMINHAMENTO.EXECUTAR','DIP.PEDIDO.VINCULAR') THEN 'ADMINISTRADOR' ELSE 'AUTOMATICO' END,${INSTANTE},$exec
  FROM col_pedidos c WHERE c.solicitacao_id=$entidade AND ${elegivel} AND ${MARCA}`,
  `UPDATE dip_processos SET rg_numero=v.rg_numero,telefone_celular=v.telefone_celular,email_alternativo=v.email_alternativo,por_procuracao=v.por_procuracao,
@@ -38,5 +39,6 @@ export function encaminharPedido(){return [
  SELECT ${processoDoPedido},documento_id,'PEDIDO',${INSTANTE},${ATOR} FROM col_documentos WHERE solicitacao_id=$entidade AND versao=${ULTIMA} AND ${sucesso} AND ${MARCA}
  ON CONFLICT(processo_id,documento_id) DO UPDATE SET retirado_em=NULL`,
  ...documentosParaPessoa('$entidade',PESSOA),
- ...registrarEncaminhamento(`CASE WHEN ${processoDoPedido} IS NULL THEN 'BLOQUEADO' ELSE 'ENCAMINHADO' END`,registro),
+ ...registrarEncaminhamento(`CASE WHEN ${processoDoPedido} IS NULL THEN 'BLOQUEADO' ELSE 'ENCAMINHADO' END`,`${registro} AND NOT EXISTS(SELECT 1 FROM dip_encaminhamentos WHERE solicitacao_id=$entidade AND execucao_id=$exec AND resultado='CORRECAO_RETIDA')`),
+ ...registrarEncaminhamento(`'ENCAMINHADO'`,`${registro} AND EXISTS(SELECT 1 FROM dip_encaminhamentos WHERE solicitacao_id=$entidade AND execucao_id=$exec AND resultado='CORRECAO_RETIDA')`,'CORRECAO_RETIDA'),
  ];}

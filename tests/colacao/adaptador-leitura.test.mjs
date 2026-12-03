@@ -30,3 +30,10 @@ test('B7: leitor não aceita referência direta de arquivo nem mistura campos de
   const c=preparar(),r=c.post(d);assert.equal(r.ok,false);assert.equal(c.sim.web.chamadas.length,0);
  }
 });
+
+test('B7-AUD-001: autorização sem tamanho válido, resumo malformado ou tamanho divergente não entrega bytes',()=>{
+ for(const dados of [{sha256:'curto'},{tamanho_bytes:null},{tamanho_bytes:0},{tamanho_bytes:bytes.length+1}]){
+  const c=preparar();c.sim.web.responder=()=>({resposta:'SUCESSO',resultado:{documento_id:'documento-ficticio',drive_arquivo_id:'arquivo-ficticio-leitura',formato:'PDF',sha256:hash(bytes),tamanho_bytes:bytes.length,...dados}});
+  const r=c.post({leitura});assert.equal(r.ok,false,JSON.stringify(dados));assert.equal(Object.hasOwn(r,'conteudo_base64'),false);
+ }
+});

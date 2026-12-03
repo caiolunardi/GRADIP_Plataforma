@@ -228,7 +228,7 @@ As duas primeiras posições foram decididas pelo responsável no pacote P0 (D-0
 | 3 | Exclusão de disciplinas | 0020 | `ec` | DP-05, DP-06, DP-28; confirmar `EXC-R07` com o Serviço de Graduação | L-01, L-19 |
 | 4 | Abertura de habilitações | 0023 | núcleo | DP-05, DP-06, DP-15, DP-28 | L-19 |
 | 5 | Trancamento parcial | 0021 | `ec` | DP-05, DP-06, DP-28 | L-01 (o DDL é incompleto de propósito) |
-| 6 | Pedido de colação e processo de diploma | 0024 (`col`), 0011 (`rc`), 0025 (`dip`) | `ec` | DP-04, DP-08, DP-19, DP-20, DP-27 | L-11, L-19, L-23 |
+| 6 | Pedido de colação e processo de diploma | 0061 (`col`), 0058 (`rc`, B6), 0062 (`dip`), 0063 (`doc`) | `ec` | DP-04, DP-08, DP-19, DP-20, DP-27 | L-11, L-19, L-23 |
 | 7 | Estrutura curricular completa e regras curriculares | — (já criadas) | `ec`, `rc` | — | L-14, L-18, L-24 |
 | 8 | Grade horária: preenchimento pelas secretarias e envio | — (já criada) | `ec`, `gh` | DP-24, DP-29 | L-21 |
 | 9 | Telas da equipe para Pessoas, Institucional e pendências | — (núcleo) | núcleo | DP-03, DP-14 | L-06, L-22 |
@@ -291,8 +291,9 @@ Cada arquivo da proposta vira uma migration ([MIGRACOES.md](MIGRACOES.md), seç�
 | 0021_trp_trancamento_parcial | [21_trp.sql](ddl/proposta/21_trp.sql) | `trp` | P4, depois da L-01 | 0008, 0010 |
 | 0022_trt_trancamento_total | [22_trt.sql](ddl/proposta/22_trt.sql) | `trt` | P4 | 0008 |
 | 0023_hab_abertura_habilitacoes | [23_hab.sql](ddl/proposta/23_hab.sql) | `hab` | P4 | 0002, 0008 |
-| 0024_col_pedido_colacao | [24_col.sql](ddl/proposta/24_col.sql) | `col` | P4 | 0002, 0004, 0007, 0008 |
-| 0025_dip_processos_diploma | [25_dip.sql](ddl/proposta/25_dip.sql) | `dip` | P4 | 0002, 0003, 0005, 0006, 0007, 0011, 0024 |
+| 0061_col_pedidos_colacao | [61_col.sql](ddl/proposta/61_col.sql) | `col` | P4/B7 | núcleo e estado até 0060 |
+| 0062_dip_processos_diplomas | [62_dip.sql](ddl/proposta/62_dip.sql) | `dip` | P4/B7 | 0058, 0061 |
+| 0063_doc_provisorios_e_leituras | [63_doc.sql](ddl/proposta/63_doc.sql) | `doc` | P4/B7 | 0061, 0062; pacote publicado em conjunto |
 | 0030_gh_grade_horaria | [30_gh.sql](ddl/proposta/30_gh.sql) | `gh` | P4 | 0002, 0003, 0004, 0006, 0010 |
 | 0040_mig_migracao_legado | [40_mig.sql](ddl/proposta/40_mig.sql) | `mig` | P5, na primeira vez | 0001, 0003 |
 | 0041_ace_sessoes_e_entradas | [41_ace.sql](ddl/proposta/41_ace.sql) | `ace` | P3 | 0004 |

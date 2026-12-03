@@ -7,7 +7,8 @@ import {ehUuid} from '../uuid.mjs';
 import {nivelMenuSql} from '../portal-politica.mjs';
 import {servicoAberto,janelaVigente} from '../janelas-servicos.mjs';
 import {podeProtocolarCol,ensaioCol} from '../col-modo.mjs';
-import {recebimento,pedidoGravado,registrarCorrecao,ingressoDeclarado} from './sol.mjs';
+import {recebimento,registrarCorrecao,ingressoDeclarado} from './sol.mjs';
+import {podeAlterarColacao} from '../col-titularidade.mjs';
 import {validarAnexos,anexosNoEnvio} from './doc.mjs';
 import {validarDadosColacao,dadosNormalizados,CAMPOS_COLACAO} from '../../../shared/colacao.mjs';
 import {emitirLeitura} from './doc/doc-leitura.mjs';
@@ -17,7 +18,7 @@ export const MODULO='col';
 const EQUIPE="EXISTS(SELECT 1 FROM ace_sessoes WHERE id=$sessao AND portal='EQUIPE')";
 const parse=(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null;
 const REFERENCIA='(SELECT periodo_letivo_id FROM col_configuracao WHERE id=1)';
-export const pedidoDaConta=(id='$entidade')=>`EXISTS(SELECT 1 FROM sol_solicitacoes WHERE id=${id} AND tipo_codigo='COL' AND (identidade_id=$conta OR (identificacao_estado='CONFIRMADA' AND solicitante_pessoa_id=${ATOR} AND ${ATOR} IS NOT NULL)))`;
+const encaminhamentoAtual=(pedido,campo)=>`(SELECT ${campo} FROM dip_encaminhamentos WHERE solicitacao_id=${pedido} AND versao=(SELECT versao_conteudo_atual FROM col_pedidos WHERE solicitacao_id=${pedido}) ORDER BY id DESC LIMIT 1)`;
 const documentoDaPessoa=id=>`EXISTS(SELECT 1 FROM doc_documentos WHERE id=${id} AND pessoa_id=${ATOR} AND ${ATOR} IS NOT NULL AND estado='NO_DRIVE')`;
 const HABS="SELECT h.id,h.codigo_jupiter FROM ins_habilitacoes h JOIN ins_cursos c ON c.id=h.curso_id WHERE c.codigo_jupiter='47012' AND h.ativa=1";
 const habId=c=>`(SELECT id FROM (${HABS}) WHERE codigo_jupiter=${c})`;
@@ -27,9 +28,16 @@ const conteudoVersao=(s,v)=>`(SELECT json_object('nome_informado',nome_informado
 export const documentosDaVersao=(s,v,equipe=false)=>`json((SELECT json_group_array(json_object('id',d.id,'tipo_codigo',d.tipo_codigo,'campo',t.nome,'nome_arquivo',d.nome_arquivo,'formato',d.formato,'tamanho_bytes',d.tamanho_bytes,'sha256',d.sha256,'estado',d.estado,'origem',c.origem,'conferido',d.conferido_em IS NOT NULL${equipe?",'drive_arquivo_id',d.drive_arquivo_id":''}))
  FROM col_documentos c JOIN doc_documentos d ON d.id=c.documento_id JOIN doc_tipos t ON t.codigo=d.tipo_codigo WHERE c.solicitacao_id=${s} AND c.versao=${v}))`;
 const retornoPedido=(s,equipe=false)=>`(SELECT json_object('id',s.id,'protocolo',s.protocolo,'recebido_em',s.recebido_em,'periodo',c.colacao_periodo_id,'ensaio',c.ensaio,'estado',s.estado_codigo,'situacao',e.rotulo_publico,'versao',s.versao,'versao_conteudo',c.versao_conteudo_atual,'identificacao',s.identificacao_estado,'conferencia_iniciada',c.conferencia_iniciada_em IS NOT NULL,
+ 'encaminhamento',${encaminhamentoAtual('s.id','resultado')},'motivo_encaminhamento',${encaminhamentoAtual('s.id','motivo_codigo')},
  'dados',json(${conteudoVersao('s.id','c.versao_conteudo_atual')}),'anexos',${documentosDaVersao('s.id','c.versao_conteudo_atual',equipe)},
  'motivo_rejeicao',(SELECT motivo FROM sol_decisoes_identificacao WHERE solicitacao_id=s.id AND decisao='REJEITADA' ORDER BY decidida_em DESC LIMIT 1))
  FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id JOIN sol_estados e ON e.tipo_codigo=s.tipo_codigo AND e.codigo=s.estado_codigo WHERE s.id=${s})`;
+
+// A reação roda depois do recebimento (DP-19). Relê também o resultado da
+// versão atual, sem chamar de aplicada uma correção apenas protocolada.
+async function pedidoColacaoGravado(db,id){return (await todas(db,`SELECT s.id,s.tipo_codigo,s.protocolo,s.identificacao_estado,s.estado_codigo,s.recebido_em,s.janela_id,s.versao,c.versao_conteudo_atual AS versao_conteudo,
+ ${encaminhamentoAtual('s.id','resultado')} AS encaminhamento,${encaminhamentoAtual('s.id','motivo_codigo')} AS motivo_encaminhamento
+ FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id WHERE s.id=$id`,{id})).linhas[0]??null;}
 
 function validarEnvio(d,corrigir=false){
  const campos=['id','chave_envio','periodo','dados','anexos','reutilizados',...(corrigir?['versao']:[])];
@@ -69,14 +77,14 @@ async function montarEnvio(ctx,corrigir){
   ['habilitacoes_ativas','HABILITACAO_INDISPONIVEL',`NOT EXISTS(SELECT 1 FROM json_each(json_extract($declaracoes,'$.habilitacoes')) x WHERE ${habId("json_extract(x.value,'$.codigo')")} IS NULL)`],
  );
  if(corrigir)base.precondicao.push(
-  ['pedido_na_versao','VERSAO_SUPERADA',"EXISTS(SELECT 1 FROM sol_solicitacoes WHERE id=$entidade AND tipo_codigo='COL' AND versao=$versao AND identificacao_estado<>'REJEITADA')"],
+  ['pedido_na_versao','VERSAO_SUPERADA',"EXISTS(SELECT 1 FROM sol_solicitacoes WHERE id=$entidade AND tipo_codigo='COL' AND versao=$versao AND identificacao_estado<>'REJEITADA' AND estado_codigo NOT IN ('CANCELADO','CONCLUIDO'))"],
   ['conferencia_nao_iniciada','CONFERENCIA_INICIADA','EXISTS(SELECT 1 FROM col_pedidos WHERE solicitacao_id=$entidade AND conferencia_iniciada_em IS NULL AND colacao_periodo_id=$periodo)'],
   ['conteudo_alterado','SEM_ALTERACOES','NOT EXISTS(SELECT 1 FROM col_versoes v JOIN col_pedidos c ON c.solicitacao_id=v.solicitacao_id AND c.versao_conteudo_atual=v.versao WHERE v.solicitacao_id=$entidade AND v.conteudo_impressao=$conteudo_hash)'],
  );
  else base.precondicao.push(['um_pedido_ativo','PEDIDO_ATIVO_EXISTENTE',`NOT EXISTS(SELECT 1 FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id WHERE c.colacao_periodo_id=$periodo AND s.identificacao_estado<>'REJEITADA' AND s.estado_codigo<>'CANCELADO' AND (s.identidade_id=$conta OR (s.solicitante_pessoa_id=${ATOR} AND ${ATOR} IS NOT NULL)))`]);
  d.reutilizados.forEach((x,i)=>{
   Object.assign(base.params,{['reuse'+i]:x.documento_id,['reuse_tipo'+i]:x.tipo_codigo});
-  base.precondicao.push(['reuso_titular_'+i,'DOCUMENTO_NAO_REUTILIZAVEL',`EXISTS(SELECT 1 FROM doc_documentos WHERE id=$reuse${i} AND tipo_codigo=$reuse_tipo${i} AND (${documentoDaPessoa('$reuse'+i)} OR EXISTS(SELECT 1 FROM col_documentos WHERE solicitacao_id=$entidade AND documento_id=$reuse${i} AND ${pedidoDaConta()})))`]);
+  base.precondicao.push(['reuso_titular_'+i,'DOCUMENTO_NAO_REUTILIZAVEL',`EXISTS(SELECT 1 FROM doc_documentos WHERE id=$reuse${i} AND tipo_codigo=$reuse_tipo${i} AND (${documentoDaPessoa('$reuse'+i)} OR EXISTS(SELECT 1 FROM col_documentos WHERE solicitacao_id=$entidade AND documento_id=$reuse${i} AND ${podeAlterarColacao()})))`]);
  });
  if(!corrigir)base.escritas.push(`INSERT INTO col_pedidos(solicitacao_id,colacao_periodo_id,ensaio) SELECT $entidade,$periodo,$ensaio WHERE ${MARCA}`);
  else base.escritas.push(`UPDATE col_pedidos SET versao_conteudo_atual=versao_conteudo_atual+1 WHERE solicitacao_id=$entidade AND ${MARCA}`);
@@ -104,10 +112,11 @@ export const operacoes=[
   validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
   montar:({env})=>({escritas:[],leituras:[`SELECT json_object('periodo',${REFERENCIA},'aberto',${servicoAberto("'col'")},'ensaio',${ensaioCol(env)?1:0},'pode_enviar',${podeProtocolarCol(env)},'agora',${INSTANTE},
    'identidade',(SELECT json_object('nome',p.nome,'numero_usp',p.numero_usp,'ingresso_ano',a.ingresso_ano) FROM pes_pessoas p LEFT JOIN pes_vinculos v ON v.pessoa_id=p.id AND v.tipo_codigo='ALUNO' AND v.encerrado_em IS NULL LEFT JOIN pes_vinculos_aluno a ON a.vinculo_id=v.id WHERE p.id=${ATOR}),
-   'pedido',json(${retornoPedido(`(SELECT s.id FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id WHERE c.colacao_periodo_id=${REFERENCIA} AND s.identificacao_estado<>'REJEITADA' AND s.estado_codigo<>'CANCELADO' AND ${pedidoDaConta('s.id')} ORDER BY s.recebido_em DESC LIMIT 1)`)}),
+   'pedido',json(${retornoPedido(`(SELECT s.id FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id WHERE c.colacao_periodo_id=${REFERENCIA} AND s.identificacao_estado<>'REJEITADA' AND s.estado_codigo<>'CANCELADO' AND ${podeAlterarColacao('s.id')} ORDER BY s.recebido_em DESC LIMIT 1)`)}),
+   'pedido_somente_acompanhamento',json((SELECT json_object('id',s.id,'protocolo',s.protocolo,'situacao',e.rotulo_publico) FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id JOIN sol_estados e ON e.tipo_codigo=s.tipo_codigo AND e.codigo=s.estado_codigo WHERE c.colacao_periodo_id=${REFERENCIA} AND s.identidade_id=$conta AND s.identificacao_estado='CONFIRMADA' AND NOT ${podeAlterarColacao('s.id')} ORDER BY s.recebido_em DESC LIMIT 1)),
    'reutilizaveis',json((SELECT json_group_array(json_object('documento_id',d.id,'tipo_codigo',d.tipo_codigo,'nome_arquivo',d.nome_arquivo,'recebido_em',d.recebido_em)) FROM doc_documentos d WHERE d.pessoa_id=${ATOR} AND ${ATOR} IS NOT NULL AND d.estado='NO_DRIVE' AND d.tipo_codigo IN ('RG','CERTIDAO','HISTORICO_PSI','HISTORICO_BACH','HISTORICO_LIC')))) AS dados WHERE ${MARCA}`]}),resultado:parse},
- {codigo:'COL.PEDIDO.ENVIAR',natureza:'ALTERACAO',exige:'CONTA_INSTITUCIONAL',entidade:'sol_solicitacoes',uuids:['id'],entidadeId:d=>d.id,envio:true,validar:d=>validarEnvio(d),montar:c=>montarEnvio(c,false),resultado:pedidoGravado},
- {codigo:'COL.PEDIDO.CORRIGIR',natureza:'ALTERACAO',exige:'CONTA_INSTITUCIONAL',entidade:'sol_solicitacoes',uuids:['id'],entidadeId:d=>d.id,titular:pedidoDaConta(),envio:true,registroEnvio:'COL_VERSAO',validar:d=>validarEnvio(d,true),montar:c=>montarEnvio(c,true),resultado:pedidoGravado},
+ {codigo:'COL.PEDIDO.ENVIAR',natureza:'ALTERACAO',exige:'CONTA_INSTITUCIONAL',entidade:'sol_solicitacoes',uuids:['id'],entidadeId:d=>d.id,envio:true,validar:d=>validarEnvio(d),montar:c=>montarEnvio(c,false),resultado:pedidoColacaoGravado},
+ {codigo:'COL.PEDIDO.CORRIGIR',natureza:'ALTERACAO',exige:'CONTA_INSTITUCIONAL',entidade:'sol_solicitacoes',uuids:['id'],entidadeId:d=>d.id,titular:podeAlterarColacao(),envio:true,registroEnvio:'COL_VERSAO',validar:d=>validarEnvio(d,true),montar:c=>montarEnvio(c,true),resultado:pedidoColacaoGravado},
  {codigo:'COL.PEDIDOS.LISTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'col_pedidos',escopo:EQUIPE,
   validar:d=>Object.keys(d).some(k=>!['pagina','periodo','estado'].includes(k))||!Number.isInteger(d.pagina??0)||(d.pagina??0)<0||(d.pagina??0)>10000||(d.periodo!==undefined&&!/^\d{4}[12]$/.test(d.periodo))||(d.estado!==undefined&&!['RECEBIDO','AGUARDANDO_IDENTIFICACAO','ENCAMINHADO','BLOQUEADO','REJEITADO_IDENTIFICACAO','CANCELADO','CONCLUIDO'].includes(d.estado))?{motivo:'CAMPO_INVALIDO'}:null,
   montar:({dados:d})=>{const filtro="s.tipo_codigo='COL' AND ($periodo IS NULL OR c.colacao_periodo_id=$periodo) AND ($estado IS NULL OR s.estado_codigo=$estado)";return {params:{offset:(d.pagina??0)*50,periodo:d.periodo??null,estado:d.estado??null},escritas:[],leituras:[`SELECT json_object('total',(SELECT count(*) FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id WHERE ${filtro}),'pagina',$offset/50,'pedidos',json((SELECT json_group_array(json(x)) FROM (SELECT ${retornoPedido('s.id',true)} x FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id WHERE ${filtro} ORDER BY s.recebido_em DESC,s.id LIMIT 50 OFFSET $offset)))) dados WHERE ${MARCA}`]};},resultado:parse},
