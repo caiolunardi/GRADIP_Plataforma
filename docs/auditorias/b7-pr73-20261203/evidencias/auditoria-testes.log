@@ -1,28 +1,29 @@
-✖ auditoria: correção retida preserva a ficha e a resposta não explica a retenção (1317.267624ms)
-✔ auditoria: nome e número iniciados por sinal de fórmula saem neutralizados e entre aspas (1.472722ms)
-✔ auditoria: conta sem cadastro protocola a própria colação e não alcança outro serviço nem outro pedido (1970.16501ms)
-✔ auditoria: a mesma chave com outro conteúdo não altera o protocolo (1484.669832ms)
-✔ auditoria: Gmail cadastrado não vira destinatário institucional; o e-mail só declarado não entra na mensagem (2692.381268ms)
-✔ auditoria: arquivo ainda pendente não libera a etapa; ensaio não vira processo real ao liberar o serviço (2449.499883ms)
-✔ auditoria: leitura com resumo conferido entrega os bytes e não o identificador do arquivo (4.405148ms)
-✔ auditoria: resumo divergente não entrega bytes (0.926291ms)
-✖ auditoria: autorização sem resumo não entrega bytes (1.471261ms)
-✔ auditoria: o corpo não escolhe o arquivo; identificador solto não é lido (0.757881ms)
-✔ auditoria: um conjunto ativo apto continua apto; zero não é ausência (3.209937ms)
-✔ auditoria: dois conjuntos ativos não desempatam pelo mais novo nem pelo primeiro (0.677108ms)
-ℹ tests 12
+✖ auditoria: correção retida preserva a ficha e a resposta não explica a retenção (811.353387ms)
+✔ auditoria: nome e número iniciados por sinal de fórmula saem neutralizados e entre aspas (0.823746ms)
+✔ auditoria: conta sem cadastro protocola a própria colação e não alcança outro serviço nem outro pedido (1292.003209ms)
+✔ auditoria: a mesma chave com outro conteúdo não altera o protocolo (1154.174684ms)
+✔ auditoria: Gmail cadastrado não vira destinatário institucional; o e-mail só declarado não entra na mensagem (1852.84044ms)
+✔ auditoria: arquivo ainda pendente não libera a etapa; ensaio não vira processo real ao liberar o serviço (1661.942632ms)
+✖ auditoria: vincular o pedido a outra pessoa tira da conta que enviou o poder de alterar a ficha (1432.205521ms)
+✔ auditoria: leitura com resumo conferido entrega os bytes e não o identificador do arquivo (4.088453ms)
+✔ auditoria: resumo divergente não entrega bytes (0.859677ms)
+✖ auditoria: autorização sem resumo não entrega bytes (1.357995ms)
+✔ auditoria: o corpo não escolhe o arquivo; identificador solto não é lido (0.879198ms)
+✔ auditoria: um conjunto ativo apto continua apto; zero não é ausência (3.048427ms)
+✔ auditoria: dois conjuntos ativos não desempatam pelo mais novo nem pelo primeiro (0.554341ms)
+ℹ tests 13
 ℹ suites 0
 ℹ pass 10
-ℹ fail 2
+ℹ fail 3
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 11739.288852
+ℹ duration_ms 9688.550871
 
 ✖ failing tests:
 
 test at tests/auditoria-b7/correcao-retida.test.mjs:9:1
-✖ auditoria: correção retida preserva a ficha e a resposta não explica a retenção (1317.267624ms)
+✖ auditoria: correção retida preserva a ficha e a resposta não explica a retenção (811.353387ms)
   AssertionError [ERR_ASSERTION]: a resposta ao aluno precisa dizer que a correção não entrou na ficha
   
   false !== true
@@ -39,8 +40,23 @@ test at tests/auditoria-b7/correcao-retida.test.mjs:9:1
     diff: 'simple'
   }
 
+test at tests/auditoria-b7/jornada-worker.test.mjs:166:1
+✖ auditoria: vincular o pedido a outra pessoa tira da conta que enviou o poder de alterar a ficha (1432.205521ms)
+  AssertionError [ERR_ASSERTION]: {"antes":"RG-FICTICIO","ficha":"RG ALTERADO PELO REMETENTE","resposta":"SUCESSO"}
+      at TestContext.<anonymous> (file:///agent/repos/GRADIP_Plataforma/tests/auditoria-b7/jornada-worker.test.mjs:189:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'SUCESSO',
+    expected: 'SUCESSO',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
 test at tests/auditoria-b7/leitura-sem-resumo.test.mjs:35:1
-✖ auditoria: autorização sem resumo não entrega bytes (1.471261ms)
+✖ auditoria: autorização sem resumo não entrega bytes (1.357995ms)
   AssertionError [ERR_ASSERTION]: {"sha":null,"r":{"ok":true,"documento_id":"documento-ficticio","sha256":"caf8c1b06d7bd8ccecdac33a62e9e3f4c6c8c601e3126c5f312a8769c20a9c45","tamanho_bytes":40,"conteudo_base64":"JVBERi0xLjQKRG9jdW1lbnRvIGZpY3RpY2lvIGRhIGF1ZGl0b3JpYQ=="}}
   
   true !== false
@@ -59,4 +75,3 @@ test at tests/auditoria-b7/leitura-sem-resumo.test.mjs:35:1
     operator: 'strictEqual',
     diff: 'simple'
   }
-EXIT:1

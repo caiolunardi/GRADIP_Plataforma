@@ -6,10 +6,10 @@ Simulação comum: D1/SQLite local do Wrangler, contas e arquivos fictícios, Go
 
 | Bloco | Resultado | O que rodou | Lacuna |
 |---|---|---|---|
-| A. Entrada e autorização | PASS | Suíte de banco 340/340, que inclui guarda de sessão, perfil e revogação. Teste próprio: conta sem cadastro, restrição à Colação, saída da sessão, análise de histórico recusada no portal do aluno. | Não reabri cada combinação histórica de perfil fora dessa suíte. |
+| A. Entrada e autorização | PASS com ressalva B7-AUD-004 | Suíte de banco 340/340, que inclui guarda de sessão, perfil e revogação. Teste próprio: conta sem cadastro, restrição à Colação, saída da sessão, análise de histórico recusada no portal do aluno. Outro teste próprio: depois da vinculação a outra pessoa, a conta que enviou ainda grava a ficha. | Não reabri cada combinação histórica de perfil fora dessa suíte. |
 | B. Protocolo, prazo e versões | PASS | Suíte B7 71/71 e teste próprio da chave reaproveitada com conteúdo diferente. | Cerimônia no ano seguinte está no caso de períodos da suíte de emissão, reexecutada. |
 | C. Identificação e contato | PASS | Teste próprio do login alternativo: contato institucional preservado, tipo do alternativo preservado, semestre nulo coberto pela suíte B7. | Incorporação de duas pessoas com processos de colação ficou na suíte de banco, não num caso novo. |
-| D. Encaminhamento | PASS com ressalva B7-AUD-002 | A falha forçada que preserva protocolo está na suíte reexecutada. O teste próprio mostra retenção sem aviso. | A janela foi aberta por gatilho, não por dois clientes simultâneos. |
+| D. Encaminhamento | PASS com ressalvas B7-AUD-002 e B7-AUD-005 | A falha forçada que preserva protocolo está na suíte reexecutada. O teste próprio mostra retenção sem aviso quando a conferência nasce na janela, e aplicação da correção quando o aluno aponta divergência. | A janela da conferência foi aberta por gatilho, não por dois clientes simultâneos. |
 | E. Arquivos e leitura | PASS com ressalva B7-AUD-001 | Arquivo pendente não avança a etapa. Resumo divergente não entrega bytes. Identificador solto não é lido. Bilhete de uso único está na suíte B7. | Documento legível sem resumo não foi obtido pelo fluxo de geração; a fachada mesmo assim entrega se o resumo vier vazio. |
 | F. Parser e regras | PASS no sintético; NÃO AVALIADO no Júpiter real | 16 casos de paridade na suíte B7. Teste próprio: zero contra nulo, dois conjuntos sem desempate, contagem de semestres recalculada. | Não houve amostra real do Júpiter nem OCR. Licenciatura manual segue o motor. |
 | G. Proveniência | PASS | Casos de proveniência dentro dos 340. A extração enviada pela equipe é recalculada no servidor quanto a semestres e decisão; os totais numéricos vêm da extração. A confirmação humana é exigida para avançar. | Não mede autenticidade do PDF. |
@@ -22,12 +22,12 @@ Simulação comum: D1/SQLite local do Wrangler, contas e arquivos fictícios, Go
 
 ## Testes próprios
 
-Pasta `tests/auditoria-b7/`. Na execução final: 12 testes, 10 aprovações, 2 falhas. As falhas são os achados B7-AUD-001 e B7-AUD-002, não erro de ambiente.
+Pasta `tests/auditoria-b7/`. Na execução final: 14 testes, 10 aprovações, 4 falhas. As falhas são os achados B7-AUD-001, B7-AUD-002, B7-AUD-004 e B7-AUD-005, não erro de ambiente.
 
 | Arquivo | Papel |
 |---|---|
 | `regras-ambiguas.test.mjs` | Zero, nulo e dois conjuntos. PASS. |
 | `csv-formula.test.mjs` | Exportação da lista. PASS. |
 | `leitura-sem-resumo.test.mjs` | Fachada real. Resumo certo e divergente passam. Sem resumo falha de propósito. |
-| `jornada-worker.test.mjs` | Wrapper real: sem cadastro, chave, Gmail, pendência e ensaio. PASS. |
-| `correcao-retida.test.mjs` | Ficha preservada e encaminhamento retido; a resposta não explica. A última asserção falha de propósito. |
+| `jornada-worker.test.mjs` | Wrapper real: sem cadastro, chave, Gmail, pendência e ensaio passam. A vinculação a outra pessoa falha de propósito. |
+| `correcao-retida.test.mjs` | Retenção sem aviso ao aluno, e divergência que reescreve a ficha. As duas asserções de contrato falham de propósito. |

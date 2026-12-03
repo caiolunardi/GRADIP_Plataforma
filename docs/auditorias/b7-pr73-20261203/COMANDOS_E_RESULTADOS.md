@@ -61,9 +61,9 @@ node --test laboratorio/trt-demo/operador.test.mjs laboratorio/pessoas-reais/atu
 | `node --check` em 269 arquivos `.js`/`.mjs` de adaptador, shared, src, worker, laboratorio, scripts e tests | saída 0 |
 | SHA-256 das 28 migrations anteriores, base contra head | 28 idênticas, 0 alteradas; só entram 0061, 0062 e 0063 |
 | Cópias em `tests/colacao/legado/` contra o commit `01f944dd429880365e681a8cfb2c3746f5243930` | os três SHA-256 batem com os arquivos remotos e com `PROVENIENCIA.json` |
-| `node --test --test-concurrency=1 tests/auditoria-b7/*.test.mjs` | saída 1; 12 testes, 10 aprovações, 2 falhas de contrato (B7-AUD-001 e B7-AUD-002) |
+| `node --test --test-concurrency=1 tests/auditoria-b7/*.test.mjs` | saída 1; 14 testes, 10 aprovações, 4 falhas de contrato (B7-AUD-001, B7-AUD-002, B7-AUD-004 e B7-AUD-005) |
 
-As 2 falhas da auditoria não são falha de ambiente: o Node, o D1 e a fachada responderam. O teste pede o comportamento corrigido e o código atual não faz isso.
+As 4 falhas da auditoria não são falha de ambiente: o Node, o D1 e a fachada responderam. O teste pede o comportamento corrigido e o código atual não faz isso.
 
 ## Base `4a566b5`
 
@@ -92,6 +92,6 @@ O head passa de 298 para 340 testes de banco e de 147 para 162 itens de migratio
 - 340 é a suíte de banco inteira do head, numa execução.
 - 12 de emissão estão dentro desses 340.
 - 71 da B7 repetem parte do banco e acrescentam parser, acesso e adaptador.
-- 12 da auditoria são casos novos, fora da suíte do produto. 10 passaram e 2 documentam achado.
+- 14 da auditoria são casos novos, fora da suíte do produto. 10 passaram e 4 documentam achado.
 - 171 de interface e 28 de operador não entram na conta do banco.
 - 1 de Chromium é uma jornada, não a matriz visual.

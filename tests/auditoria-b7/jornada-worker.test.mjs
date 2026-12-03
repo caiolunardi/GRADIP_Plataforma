@@ -162,3 +162,30 @@ test('auditoria: arquivo ainda pendente não libera a etapa; ensaio não vira pr
  assert.equal((await c.db.prepare('SELECT solicitacao_id FROM dip_processos WHERE id=?1').bind(manual).first()).solicitacao_id,null);
  assert.equal((await c.db.prepare('SELECT count(*) n FROM int_mensagens').first()).n,0);
 });
+
+test('auditoria: vincular o pedido a outra pessoa tira da conta que enviou o poder de alterar a ficha',async t=>{
+ const c=await preparar(t);
+ const a=await c.login('remetente.auditoria@usp.br','auditoria-remetente');
+ assert.equal(a.status,200,JSON.stringify(a));
+ const d=pedido();
+ assert.equal((await c.op('COL.PEDIDO.ENVIAR',d,a.cookie)).status,200);
+ const root=await c.login(cadastroFicticio.email,'sujeito-local-ficticio','EQUIPE');
+ const pessoa=(await c.db.prepare("SELECT id FROM pes_pessoas WHERE numero_usp='000002'").first()).id;
+ const s=await c.db.prepare('SELECT versao FROM sol_solicitacoes WHERE id=?1').bind(d.id).first();
+ const dec=await c.op('SOL.IDENTIFICACAO.DECIDIR',{id:crypto.randomUUID(),solicitacao_id:d.id,versao:s.versao,decisao:'VINCULADA',pessoa_id:pessoa,motivo:'Pedido conferido como de outra pessoa'},root.cookie,'EQUIPE');
+ assert.equal(dec.status,200,JSON.stringify(dec));
+ const antes=await c.db.prepare('SELECT rg_numero FROM dip_processos WHERE solicitacao_id=?1').bind(d.id).first();
+ const aluno=await c.login(USP,'aluna-titular-auditoria');
+ assert.equal(aluno.status,200,JSON.stringify(aluno));
+ const visto=await c.op('COL.FORMULARIO.ABRIR',{},aluno.cookie);
+ assert.equal(visto.status,200,JSON.stringify(visto));
+ assert.equal(visto.json.resultado.pedido?.id,d.id);
+ const consulta=await c.op('DOC.DOCUMENTOS.CONSULTAR',{},a.cookie);
+ assert.equal(consulta.status,200,JSON.stringify(consulta));
+ assert.equal(JSON.stringify(consulta.json).includes('000002'),false);
+ const versao=(await c.db.prepare('SELECT versao FROM sol_solicitacoes WHERE id=?1').bind(d.id).first()).versao;
+ const correcao=await c.op('COL.PEDIDO.CORRIGIR',{...d,chave_envio:'correcao-remetente-auditoria',versao,anexos:[],reutilizados:d.anexos.map(x=>({documento_id:x.id,tipo_codigo:x.tipo_codigo})),dados:{...d.dados,rg_numero:'RG ALTERADO PELO REMETENTE'}},a.cookie);
+ const ficha=await c.db.prepare('SELECT rg_numero FROM dip_processos WHERE solicitacao_id=?1').bind(d.id).first();
+ assert.notEqual(correcao.json.resposta,'SUCESSO',JSON.stringify({antes:antes.rg_numero,ficha:ficha.rg_numero,resposta:correcao.json.resposta}));
+ assert.equal(ficha.rg_numero,antes.rg_numero);
+});

@@ -19,11 +19,11 @@ O head do PR no GitHub, lido no início e de novo ao fechar, permaneceu nesse SH
 
 **Integração local do PR:** APTO COM RESSALVAS NÃO BLOQUEANTES.
 
-Não há bloqueante comprovado de mistura de identidade, pasta ou destinatário, de perda de protocolo, de exposição de pedido alheio ou de aprovação acadêmica sem confirmação humana. A suíte do produto, reexecutada nesta revisão, passou. Dois achados de código ficam para correção ou aceite explícito; nenhum deles, sozinho, impede integrar o SHA auditado.
+Não há bloqueante comprovado de perda de protocolo, de leitura dos outros documentos da pessoa ou de aprovação acadêmica sem confirmação humana. A suíte do produto, reexecutada nesta revisão, passou. Quatro achados de código ficam para correção ou aceite explícito. Nenhum deles, sozinho, impede integrar o SHA auditado. A conta que só enviou o pedido, porém, continua podendo alterar a ficha depois que a equipe vincula esse pedido a outra pessoa (B7-AUD-004).
 
 **Abertura aos alunos com e-mail real:** não abrir com este parecer.
 
-A homologação dos recursos reais continua por fazer: implantação do Worker e da versão do Web App, escopo Docs, modelos, signatário, cerimônia, conjuntos ativos e uma amostra de históricos reais. Os simuladores não substituem isso. Além disso, o achado B7-AUD-002 deve ser corrigido ou aceito pelo responsável antes da abertura, porque a versão nova do pedido e a ficha podem divergir sem aviso ao aluno.
+A homologação dos recursos reais continua por fazer: implantação do Worker e da versão do Web App, escopo Docs, modelos, signatário, cerimônia, conjuntos ativos e uma amostra de históricos reais. Os simuladores não substituem isso. Antes da abertura, o responsável precisa corrigir ou aceitar B7-AUD-002, B7-AUD-004 e B7-AUD-005: a ficha oficial pode ficar diferente do que o aluno vê, e a conta que apenas enviou o pedido ainda grava nela depois da vinculação.
 
 ## Achados
 
@@ -71,9 +71,55 @@ Não há achado bloqueante.
 
 **Limite.** O gatilho força a janela dentro do lote da correção. Em produção a janela real é o intervalo entre o commit da correção e a transação da reação. O ramo exercitado é o da reação real. Não foi uma corrida com dois clientes HTTP ao mesmo tempo. Se a conferência já estava marcada antes do pedido de correção, a correção é recusada; isso passou na suíte do produto e não é este achado.
 
-**Correção.** Incluir o resultado do encaminhamento na resposta da correção e mostrá-lo ao aluno quando a ficha não absorver a versão. Esforço pequeno. Depende só do contrato já existente de `dip_encaminhamentos`.
+A mesma função grava o evento visível ao aluno como encaminhamento genérico, não como correção retida (`registrarEncaminhamento` em `worker/banco/modulos/sol.mjs`, linhas 43–46). O contrato pede o evento de correção retida na linha do tempo.
+
+**Correção.** Incluir o resultado do encaminhamento na resposta e na linha do tempo quando a ficha não absorver a versão. Esforço pequeno. Depende só do contrato já existente de `dip_encaminhamentos`.
 
 **Como verificar.** O teste de correção retida passa na última asserção, e a ficha continua com o valor anterior.
+
+### B7-AUD-004 — A conta que enviou continua alterando a ficha depois da vinculação a outra pessoa
+
+- **Prioridade:** Importante.
+- **Evidência:** provado por teste local.
+- **Origem:** introduzido pela B7, sobre a titularidade que o núcleo já usava.
+- **Efeito no PR:** não bloqueia a integração. Deve ser corrigido ou aceito antes da abertura.
+
+**Cenário.** Uma conta Workspace sem cadastro protocola Colação informando o número USP de uma aluna já cadastrada. A equipe vincula o pedido a essa aluna. A conta que enviou não é a conta da aluna.
+
+**Esperado.** Depois da vinculação, só a pessoa confirmada, ou uma conta já ligada a ela, grava nova versão na ficha. A conta que enviou não passa a ler os outros documentos dessa pessoa.
+
+**Observado.** A aluna passa a ver o protocolo. A consulta de documentos da conta que enviou não traz o número da aluna. Essa mesma conta, porém, grava uma correção com sucesso, e o RG da ficha muda de `RG-FICTICIO` para o valor novo. A titularidade aceita a conta gravada no pedido mesmo depois que `solicitante_pessoa_id` aponta para outra pessoa, e a identificação não troca essa conta.
+
+**Onde.** `worker/banco/modulos/col.mjs`, linha 20; `worker/banco/modulos/sol.mjs`, linhas 256–257; o bilhete de anexo repete a mesma conta em `worker/banco/modulos/doc.mjs`, linha 410. Teste: `tests/auditoria-b7/jornada-worker.test.mjs`.
+
+**Contrato.** Identidade confirmada, solicitante e pessoa do processo precisam permanecer consistentes. Declarar um número não autoriza assumir a pessoa; o inverso também importa: confirmar a pessoa não deve deixar outra conta escrevendo a ficha.
+
+**Limite.** O alcance provado é este pedido. Não houve leitura da lista geral de documentos da aluna nem de outro protocolo dela. A conta é Workspace verificada, não anônima.
+
+**Correção.** Depois da confirmação, correção e bilhete de anexo exigem a pessoa confirmada ou uma conta já vinculada a ela. O acompanhamento somente leitura da conta que enviou pode permanecer, se o responsável quiser. Esforço médio, porque o mesmo predicado aparece na Colação, no acompanhamento e no anexo.
+
+**Como verificar.** O caso “vincular o pedido a outra pessoa” passa: a correção da conta remetente não é sucesso e o RG da ficha permanece o anterior. A aluna continua vendo o próprio protocolo.
+
+### B7-AUD-005 — Correção com divergência apontada reescreve a ficha
+
+- **Prioridade:** Importante.
+- **Evidência:** provado por teste local.
+- **Origem:** introduzido pela B7.
+- **Efeito no PR:** não bloqueia a integração. Deve ser corrigido ou aceito antes da abertura, junto com a regra COL-R14.
+
+**Cenário.** O pedido já está confirmado e encaminhado, e a conferência ainda não começou. O aluno envia outra versão com a divergência marcada e um RG diferente.
+
+**Esperado.** A versão fica registrada e a ficha não muda. O encaminhamento dessa versão fica retido. É o que a COL-R14 descreve para divergência apontada, além do caso em que a conferência já começou.
+
+**Observado.** A operação tem sucesso e o RG da ficha passa a ser o da correção. O encaminhamento não fica retido.
+
+**Onde.** `worker/banco/modulos/dip/dip-encaminhamento.mjs`, linhas 23–25, que só retém quando `conferencia_iniciada_em` está preenchido. Teste: `tests/auditoria-b7/correcao-retida.test.mjs`. Regra: `docs/banco/REGRAS_DE_NEGOCIO.md`, COL-R14.
+
+**Limite.** Vale antes de a equipe marcar a conferência. Depois disso, a própria correção é recusada; esse outro caso passou na suíte do produto.
+
+**Correção.** Incluir a divergência da versão nova na condição de retenção, sem aplicar os campos à ficha, e registrar o evento correspondente. Esforço pequeno.
+
+**Como verificar.** O caso “correção que aponta divergência” passa com a ficha inalterada e o encaminhamento retido.
 
 ### B7-AUD-003 — Textos de domínio ainda apontam as propostas 24 e 25 como definição futura
 
@@ -135,7 +181,7 @@ Estes pontos foram vistos em código e em teste local, com contas fictícias:
 - Implantar Worker e a versão existente do Web App, conceder Docs e conservar o acionador e a URL, como o roteiro de produção descreve. Isso não foi feito aqui e não é defeito de código.
 - Configurar período, cerimônia, modelos, signatário e concordância com material institucional, fora deste repositório.
 - Conferir conjuntos ativos e uma amostra de históricos reais do Júpiter. Licenciatura e PDF sem texto seguem conferência manual.
-- Corrigir ou aceitar B7-AUD-002, para o aluno não tomar a versão retida como já aplicada à ficha.
+- Corrigir ou aceitar B7-AUD-002, B7-AUD-004 e B7-AUD-005 antes de abrir. Os três mudam o que a ficha oficial guarda ou quem ainda pode gravá-la.
 
 **Primeiras semanas**
 

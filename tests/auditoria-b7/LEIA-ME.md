@@ -14,9 +14,11 @@ node --test --test-concurrency=1 tests/auditoria-b7/*.test.mjs
 
 Os arquivos `regras-ambiguas`, `csv-formula` e `leitura-sem-resumo` não abrem banco. `jornada-worker` e `correcao-retida` abrem um D1 local novo a cada caso e o descartam ao final.
 
-Nesta revisão, dois casos falham de propósito: são a regressão dos achados, não um erro de ambiente.
+Nesta revisão, quatro casos falham de propósito: são a regressão dos achados, não um erro de ambiente.
 
 - `autorização sem resumo não entrega bytes` — a fachada real devolve o arquivo quando a autorização não traz o resumo. Deve passar quando a fachada recusar esse caso.
 - `correção retida preserva a ficha e a resposta não explica a retenção` — a ficha antiga permanece e o encaminhamento fica retido, mas a resposta de sucesso não diz isso. Deve passar quando a resposta explicar a retenção.
+- `vincular o pedido a outra pessoa tira da conta que enviou o poder de alterar a ficha` — hoje a correção tem sucesso e o dado da ficha muda. Deve passar quando essa conta deixar de gravar.
+- `correção que aponta divergência não reescreve a ficha` — hoje a ficha recebe o valor novo. Deve passar quando o encaminhamento ficar retido.
 
 Os demais casos desta pasta devem passar.
