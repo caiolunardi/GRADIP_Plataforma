@@ -323,3 +323,8 @@ Cada entrega registra a revisão testada, as etapas executadas, o resultado e as
 O responsável determinou no pedido enviado por PDF que a configuração COL tenha somente início, fim e semestre acadêmico da colação. O prazo pode atravessar semestres e anos; não dividir a tela em duas programações semestrais. O ano de conclusão do aluno deriva do semestre configurado e não é perguntado no formulário.
 
 O aluno marca as habilitações em **Curso concluído**, responde Sim/Não sobre permanecer matriculado e escolhe quais habilitações continuarão abertas. Uma habilitação concluída não pode estar também entre as pendentes; o comportamento vale na interface e no servidor. A solicitação preserva a conferência humana, os demais dados e anexos e os recursos já existentes. Prazo e semestre são salvos juntos pela equipe no app. Não foi autorizada liberação geral, migração de dados antigos ou alteração das decisões anteriores de identidade, contato e Drive.
+
+
+## Colação — documentos do aluno e históricos da equipe (03/12/2026)
+
+O responsável corrigiu expressamente a implementação: o aluno **não anexa históricos escolares no formulário**; os históricos são de responsabilidade da equipe. O formulário deve manter os campos do Apps Script anterior. Aluno envia RG/CIN e certidão; equipe anexa, substitui e analisa os históricos pelo gerenciador. Aplicar a separação na interface e no servidor, preservando documentos e versões já registrados. O e-mail de acesso permanece em leitura e a descrição da divergência cadastral do legado deve chegar à equipe. [Mapa dos campos](../docs/correcoes/b7-campos-aluno-20261203/CAMPOS_LEGADO.md).

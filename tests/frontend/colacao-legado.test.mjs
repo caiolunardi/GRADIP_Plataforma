@@ -32,3 +32,10 @@ test('COL: configuração sem permissão fica somente leitura e Diplomas aponta 
  const context={editar:1,agora:'2027-01-01T12:00:00.000Z',formularios:[{codigo:'COL',ensaio:1}]},h=renderFormularios({context,colacao:{...config,editar_recebimento:0},draft:rascunhoRecebimentoColacao(config),incerto:true});assert.doesNotMatch(h,/type="submit"/);assert.match(h,/Confirmar a mesma gravação/);assert.match(h,/disabled/);
  const dip=renderConfigDiplomas({config:{editar:1,configuracao:{},periodos:[],signatario:null}});assert.match(dip,/#\/servidor\/formularios/);assert.doesNotMatch(dip,/data-dip-form="referencia"|Salvar referência/);assert.match(dip,/Salvar configurações/);
 });
+
+test('COL: formulário oferece só RG e certidão, e-mail em leitura e descrição de divergência como no legado',()=>{
+ const s=estado({...novoRascunhoCol(),divergencia_apontada:'Nome <b>declarado</b>'});s.context.email='conta@exemplo.invalid';const h=renderColacao(s);assert.equal((h.match(/data-col-tipo=/g)||[]).length,2);assert.match(h,/data-col-tipo="RG"/);assert.match(h,/data-col-tipo="CERTIDAO"/);assert.doesNotMatch(h,/HISTORICO_|Histórico completo|PDFs completos/);assert.match(h,/name="email_acesso"[^>]*readonly/);assert.match(h,/value="conta@exemplo.invalid"/);assert.match(h,/name="divergencia_apontada" maxlength="1000"/);assert.match(h,/name="observacoes" maxlength="2000"/);assert.ok(h.includes('Nome &lt;b&gt;declarado&lt;/b&gt;'));assert.doesNotMatch(h,/name="divergencia"/);
+});
+test('COL: resposta antiga em cache não cria campo de reuso ou retomada para histórico',()=>{
+ const d=novoRascunhoCol(),a={id:'historico-antigo',tipo_codigo:'HISTORICO_BACH',campo:'Histórico completo',nome_arquivo:'nao-oferecer.pdf',estado:'AGUARDANDO_TRANSFERENCIA'},s=estado(d);s.context.pedido={protocolo:'FICTICIO',periodo:'20262',anexos:[a]};s.context.reutilizaveis=[{documento_id:a.id,...a}];const h=renderColacao(s);assert.doesNotMatch(h,/historico-antigo|nao-oferecer.pdf|Histórico completo|data-col-retomar/);
+});

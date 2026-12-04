@@ -29,6 +29,9 @@ import {ensaioCol} from '../col-modo.mjs';
 
 export const MODULO = 'sol';
 export const ingressoDeclarado=()=>`UPDATE sol_solicitacoes SET ingresso_ano_informado=$ingresso WHERE id=$entidade AND identificacao_estado='PENDENTE' AND ${MARCA}`;
+// Texto restrito associado à versão do conteúdo, inclusive após uma correção
+// que limpa o campo: não ter linha naquela revisão significa texto vazio.
+export const registrarTextoDaVersao=({campo,versao,texto})=>`INSERT INTO sol_textos_restritos(solicitacao_id,campo,revisao,texto,registrado_em) SELECT $entidade,${campo},${versao},${texto},${INSTANTE} WHERE ${texto}<>'' AND ${MARCA}`;
 // COL-R04: correção acrescenta versão e texto; mantém o protocolo e a
 // identificação já decidida. Dip recebe o fato depois destas escritas.
 export function registrarCorrecao(){return [
@@ -184,7 +187,7 @@ export const operacoes = [
     escopo:"EXISTS(SELECT 1 FROM ace_sessoes WHERE id=$sessao AND (portal='EQUIPE' OR portal IS NULL))",
     validar:d=>Object.keys(d).some(k=>!['pagina','id'].includes(k))||(d.pagina!==undefined&&(!Number.isInteger(d.pagina)||d.pagina<0||d.pagina>10000))||(d.id!==undefined&&!/^[0-9a-f-]{36}$/.test(d.id))?{motivo:'CAMPO_INVALIDO'}:null,
     montar:({dados:d})=>({params:{offset:(d.pagina??0)*50,pedido:d.id??null},escritas:[],leituras:[`SELECT json_object('total',(SELECT count(*) FROM sol_solicitacoes WHERE identificacao_estado='PENDENTE'),
-     'pendentes',json((SELECT json_group_array(json(x)) FROM (SELECT json_object('id',s.id,'protocolo',s.protocolo,'tipo',t.nome,'recebido_em',s.recebido_em,'versao',s.versao,'nome_informado',s.nome_informado,'numero_usp_informado',s.numero_usp_informado,'ingresso_ano_informado',s.ingresso_ano_informado,'email_envio',s.email_envio,'motivo',s.identificacao_motivo_codigo,
+     'pendentes',json((SELECT json_group_array(json(x)) FROM (SELECT json_object('id',s.id,'protocolo',s.protocolo,'tipo',t.nome,'recebido_em',s.recebido_em,'versao',s.versao,'nome_informado',s.nome_informado,'numero_usp_informado',s.numero_usp_informado,'ingresso_ano_informado',s.ingresso_ano_informado,'email_envio',s.email_envio,'motivo',s.identificacao_motivo_codigo,'divergencia_apontada',coalesce((SELECT texto FROM sol_textos_restritos WHERE solicitacao_id=s.id AND campo='DIVERGENCIA_APONTADA' AND revisao=(SELECT versao_conteudo_atual FROM col_pedidos WHERE solicitacao_id=s.id)),''),
      'anexos',json((SELECT json_group_array(json_object('id',d.id,'nome',t.nome,'nome_arquivo',d.nome_arquivo,'estado',d.estado)) FROM col_documentos cd JOIN col_pedidos cp ON cp.solicitacao_id=cd.solicitacao_id JOIN doc_documentos d ON d.id=cd.documento_id JOIN doc_tipos t ON t.codigo=d.tipo_codigo WHERE cd.solicitacao_id=s.id AND cd.versao=cp.versao_conteudo_atual)),
      'candidato',json((SELECT json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp) FROM pes_pessoas p WHERE p.numero_usp=s.numero_usp_informado AND p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL))) x
      FROM sol_solicitacoes s JOIN sol_tipos t ON t.codigo=s.tipo_codigo WHERE s.identificacao_estado='PENDENTE' AND ($pedido IS NULL OR s.id=$pedido) ORDER BY s.recebido_em,s.id LIMIT 50 OFFSET $offset))),

@@ -1,0 +1,48 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ COL: aluno não envia nenhum dos três históricos pelo pedido, nem junto dos documentos pessoais válidos (684.81982ms)
+✔ COL: correção recusa histórico novo, reuso explícito e reuso de histórico declarado como RG (895.850683ms)
+✔ COL: consulta do aluno lista só RG/certidão e bilhete de histórico fica a cargo da equipe (996.31226ms)
+✔ COL: correção de RG conserva o histórico anexado pela equipe e seus bytes (951.863386ms)
+✔ COL: histórico aceito pela versão anterior permanece na equipe, sem reuso ou retomada pelo aluno (1069.526003ms)
+✔ COL: descrição da divergência fica na versão e na fila; alterar, repetir e limpar conserva as versões anteriores (1183.76049ms)
+✔ COL: campo de divergência vazio mantém a igualdade do conteúdo antigo e não fabrica nova versão (579.826464ms)
+✔ COL: descrição maior que mil caracteres ou de tipo inválido é recusada sem registrar pedido (333.50134ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ DIP: encaminhamento automático único, ficha/lista e retorno não saltam etapas (1291.563829ms)
+✔ DIP: confirmar dados salva as edições no mesmo batch e exige documentos recebidos (901.664651ms)
+✔ DIP: análise usa regras do banco, congela versão e só a confirmação humana altera requisitos (1667.508052ms)
+✔ DIP: correção de regras entre preparo e batch impede registrar mistura de versões (1075.651646ms)
+✔ DIP: leitor consulta, mas não altera; aluno não abre processo interno (701.882995ms)
+✔ Identificação: criar cadastro é decisão humana atômica e não inventa semestre (708.479837ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ DIP: mudança de cadastro entre extração e confirmação não aplica análise antiga (1234.333467ms)
+✔ DIP: decisão confirmada conserva origem; regra alterada antes de concluir a etapa exige nova conferência (1455.16277ms)
+✔ DIP: duas análises da mesma habilitação não são confirmadas juntas (1145.459443ms)
+✔ DIP: substituir histórico invalida o resultado anterior; registro anterior e seus bytes continuam referenciados no histórico (1351.360642ms)
+✔ DIP: bloqueio por processo manual tem resolução explícita; pessoa e colação diferentes são recusadas (868.879935ms)
+✔ DIP: processo manual com conferência iniciada recebe vínculo, conserva dados de trabalho e retém o conteúdo do pedido (699.312278ms)
+✔ DIP: usar o PDF de Psicólogo para Bacharelado exige os dois alvos e o cabeçalho correto (1163.14612ms)
+✔ DIP: anexo da equipe não é registrado enquanto a pasta ainda aguarda criação (721.030575ms)
+✔ COL: semestre é acadêmico e o ano é calculado sem alterar a versão recebida (1.07506ms)
+✔ COL: concluídas e pendentes se excluem e a conclusão recebe o ano da colação (0.89238ms)
+✔ COL: formulário inicial exige respostas explícitas e não pede ano de conclusão ao aluno (0.822637ms)
+✔ COL: dados retornados como 0 e 1 restauram as respostas sem perder a exclusão dos cursos (0.264341ms)
+✔ COL: editor único guarda dezembro a janeiro junto com semestre e versões independentes (1.254535ms)
+✔ COL: trocar referência carrega a janela correspondente e mantém o histórico no contexto original (0.801335ms)
+✔ COL: configuração sem permissão fica somente leitura e Diplomas aponta para o único editor de recebimento (0.522202ms)
+✔ COL: formulário oferece só RG e certidão, e-mail em leitura e descrição de divergência como no legado (0.370317ms)
+✔ COL: resposta antiga em cache não cria campo de reuso ou retomada para histórico (0.353563ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24734.386639

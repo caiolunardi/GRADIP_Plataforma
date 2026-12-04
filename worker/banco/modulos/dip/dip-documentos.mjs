@@ -9,7 +9,7 @@ import {arquivoDaEquipe,documentoGerado,retomarArquivo} from '../doc/doc-escrita
 import {instrucoesDeTarefa,instrucoesDeMensagem,responderParaDaMensagem} from '../int.mjs';
 import {emailUsp} from '../../pessoas-regras.mjs';
 import {ensaioCol} from '../../col-modo.mjs';
-import {CAMPOS_COLACAO} from '../../../../shared/colacao.mjs';
+import {CAMPOS_DOCUMENTOS_DIPLOMAS} from '../../../../shared/colacao.mjs';
 import {camposDocumento} from '../../../../shared/diplomas-documentos.mjs';
 
 const PESSOA='(SELECT pessoa_id FROM dip_processos WHERE id=$entidade)';
@@ -28,7 +28,7 @@ export const operacoesDocumentos=[
    leituras:[`SELECT json_object('documento_id',id,'versao',versao,'sha256',sha256,'formato',formato,'nome_arquivo',nome_arquivo,'tamanho_bytes',tamanho_bytes) dados FROM doc_documentos WHERE id=$doc AND ${MARCA}`]};},resultado:parse},
  {...BASE_DIP,codigo:'DIP.DOCUMENTO.RETOMAR',uuids:['id','documento_id'],validar:d=>validarIdVersao(d)??(!d.documento_id||Object.keys(d).some(k=>!['id','versao','documento_id'].includes(k))?{motivo:'CAMPO_INVALIDO'}:null),
   montar:async({dados:d})=>{const r=await retomarArquivo('$doc');return {...r,params:{...r.params,doc:d.documento_id,versao:d.versao},precondicao:[['versao','VERSAO_SUPERADA',processoNaVersao],['documento_do_processo','DOCUMENTO_INDISPONIVEL',doProcesso],...r.precondicao]};}},
- {...BASE_DIP,codigo:'DIP.DOCUMENTO.ENVIAR',validar:d=>validarIdVersao(d)??(Object.keys(d).some(k=>!['id','versao','anexo','substitui_documento_id'].includes(k))||(d.substitui_documento_id!=null&&!ehUuid(d.substitui_documento_id))?{motivo:'CAMPO_INVALIDO'}:validarAnexos([d.anexo],CAMPOS_COLACAO)),
+ {...BASE_DIP,codigo:'DIP.DOCUMENTO.ENVIAR',validar:d=>validarIdVersao(d)??(Object.keys(d).some(k=>!['id','versao','anexo','substitui_documento_id'].includes(k))||(d.substitui_documento_id!=null&&!ehUuid(d.substitui_documento_id))?{motivo:'CAMPO_INVALIDO'}:validarAnexos([d.anexo],CAMPOS_DOCUMENTOS_DIPLOMAS)),
   montar:async({dados:d,db})=>{
    const p=(await todas(db,'SELECT s.nome,p.colacao_periodo_id FROM dip_processos p JOIN pes_pessoas s ON s.id=p.pessoa_id WHERE p.id=$id',{id:d.id})).linhas[0];
    const nome=limpo(d.anexo.tipo_codigo+' - '+(p?.nome??'Documento')+' - '+(p?.colacao_periodo_id??'')+' - '+d.anexo.id.slice(0,8))+'.'+ext[d.anexo.formato];

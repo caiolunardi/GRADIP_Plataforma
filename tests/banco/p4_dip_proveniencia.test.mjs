@@ -4,9 +4,9 @@ import {prepararDip,confirmarDados,regrasDip,extracao} from './apoio/diplomas.mj
 import {contextoCol,envioCol,novoIdCol as id} from './apoio/colacao.mjs';
 import {P,AGORA,um,sql} from './apoio/cenario.mjs';
 const ok=r=>{assert.equal(r.resposta,'SUCESSO',JSON.stringify(r));return r.resultado;};
-async function preparar(t){const c=await prepararDip(t);await regrasDip(c);await confirmarDados(c);c.doc=c.envio.anexos.find(a=>a.tipo_codigo==='HISTORICO_BACH');c.analisar=async()=>{const d=await um(c.db,'SELECT versao FROM doc_documentos WHERE id=?1',c.doc.id);return ok(await c.mudar('DIP.HISTORICO.ANALISAR',{documento_id:c.doc.id,documento_versao:d.versao,extracao:extracao(),habilitacoes:[c.hab]}));};c.confirmar=r=>c.mudar('DIP.HISTORICO.CONFIRMAR',{analises:r.analises.map(a=>a.id),observacao:'Documento e regras conferidos no teste'});return c;}
+async function preparar(t){const c=await prepararDip(t);await regrasDip(c);await confirmarDados(c);c.doc=c.historico;c.analisar=async()=>{const d=await um(c.db,'SELECT versao FROM doc_documentos WHERE id=?1',c.doc.id);return ok(await c.mudar('DIP.HISTORICO.ANALISAR',{documento_id:c.doc.id,documento_versao:d.versao,extracao:extracao(),habilitacoes:[c.hab]}));};c.confirmar=r=>c.mudar('DIP.HISTORICO.CONFIRMAR',{analises:r.analises.map(a=>a.id),observacao:'Documento e regras conferidos no teste'});return c;}
 test('DIP: mudança de cadastro entre extração e confirmação não aplica análise antiga',async t=>{
- const c=await preparar(t),r=await c.analisar();await c.db.prepare("UPDATE pes_pessoas SET numero_usp='1000099',versao=versao+1 WHERE id=?1").bind(P.ALUNO).run();assert.equal((await c.confirmar(r)).motivo,'ANALISE_DESATUALIZADA');assert.equal((await um(c.db,'SELECT confirmado FROM dip_analises_historico')).confirmado,0);assert.equal((await um(c.db,'SELECT cumpre_requisitos FROM dip_habilitacoes')).cumpre_requisitos,null);
+ const c=await preparar(t),r=await c.analisar();await c.db.prepare("UPDATE pes_pessoas SET numero_usp='1000099',versao=versao+1 WHERE id=?1").bind(P.ALUNO).run();assert.equal((await c.confirmar(r)).motivo,'ANALISE_DESATUALIZADA');assert.equal((await um(c.db,'SELECT confirmado FROM dip_analises_historico')).confirmado,0);assert.equal((await um(c.db,'SELECT cumpre_requisitos FROM dip_habilitacoes')).cumpre_requisitos,'CONFERIR');
 });
 test('DIP: decisão confirmada conserva origem; regra alterada antes de concluir a etapa exige nova conferência',async t=>{
  const c=await preparar(t),r=await c.analisar();ok(await c.confirmar(r));assert.equal((await um(c.db,'SELECT analise_confirmada_id FROM dip_habilitacoes')).analise_confirmada_id,r.analises[0].id);
@@ -41,8 +41,8 @@ test('DIP: usar o PDF de Psicólogo para Bacharelado exige os dois alvos e o cab
 });
 
 test('DIP: anexo da equipe não é registrado enquanto a pasta ainda aguarda criação',async t=>{
- const c=await prepararDip(t),antes=(await um(c.db,'SELECT count(*) n FROM doc_documentos')).n;
+ const c=await prepararDip(t),antes=(await um(c.db,'SELECT count(*) n FROM doc_documentos')).n,bilhetesAntes=(await um(c.db,'SELECT count(*) n FROM doc_bilhetes')).n;
  await c.db.prepare("UPDATE doc_pastas SET drive_pasta_id=NULL,estado='AGUARDANDO_CRIACAO' WHERE pessoa_id=?1").bind(P.ALUNO).run();
  const r=await c.mudar('DIP.DOCUMENTO.ENVIAR',{anexo:{id:id(),tipo_codigo:'HISTORICO_BACH',formato:'PDF',tamanho_bytes:50,sha256:'d'.repeat(64)},substitui_documento_id:null});assert.equal(r.motivo,'PASTA_DO_ALUNO_INDISPONIVEL');
- assert.equal((await um(c.db,'SELECT count(*) n FROM doc_documentos')).n,antes);assert.equal((await um(c.db,'SELECT count(*) n FROM doc_bilhetes')).n,0);
+ assert.equal((await um(c.db,'SELECT count(*) n FROM doc_documentos')).n,antes);assert.equal((await um(c.db,'SELECT count(*) n FROM doc_bilhetes')).n,bilhetesAntes);
 });

@@ -2,6 +2,7 @@
 // (DP-19), em batch próprio. A vinculação manual usa as mesmas escritas.
 import {MARCA,INSTANTE,ATOR} from '../../unidade.mjs';
 import {UUID_SQL} from '../int.mjs';
+import {anexoDoAlunoColacaoSql} from '../../col-titularidade.mjs';
 import {documentosParaPessoa} from '../doc.mjs';
 import {registrarEncaminhamento} from '../sol.mjs';
 
@@ -34,7 +35,7 @@ export function encaminharPedido(){return [
  `INSERT INTO dip_habilitacoes(processo_id,habilitacao_id,situacao_declarada,ano_conclusao,atualizada_em)
  SELECT ${processoDoPedido},habilitacao_id,situacao_declarada,ano_conclusao,${INSTANTE} FROM col_versao_habilitacoes WHERE solicitacao_id=$entidade AND versao=${ULTIMA} AND ${sucesso} AND ${MARCA}
  ON CONFLICT(processo_id,habilitacao_id) DO UPDATE SET ativa=1,situacao_declarada=excluded.situacao_declarada,ano_conclusao=excluded.ano_conclusao,atualizada_em=excluded.atualizada_em,versao=dip_habilitacoes.versao+1`,
- `UPDATE dip_processo_documentos SET retirado_em=${INSTANTE} WHERE processo_id=${processoDoPedido} AND origem='PEDIDO' AND documento_id NOT IN(SELECT documento_id FROM col_documentos WHERE solicitacao_id=$entidade AND versao=${ULTIMA}) AND ${sucesso} AND ${MARCA}`,
+ `UPDATE dip_processo_documentos SET retirado_em=${INSTANTE} WHERE processo_id=${processoDoPedido} AND origem='PEDIDO' AND EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=dip_processo_documentos.documento_id AND ${anexoDoAlunoColacaoSql()}) AND documento_id NOT IN(SELECT documento_id FROM col_documentos WHERE solicitacao_id=$entidade AND versao=${ULTIMA}) AND ${sucesso} AND ${MARCA}`,
  `INSERT INTO dip_processo_documentos(processo_id,documento_id,origem,vinculado_em,vinculado_por_pessoa_id)
  SELECT ${processoDoPedido},documento_id,'PEDIDO',${INSTANTE},${ATOR} FROM col_documentos WHERE solicitacao_id=$entidade AND versao=${ULTIMA} AND ${sucesso} AND ${MARCA}
  ON CONFLICT(processo_id,documento_id) DO UPDATE SET retirado_em=NULL`,

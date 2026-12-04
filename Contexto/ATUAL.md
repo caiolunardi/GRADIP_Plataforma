@@ -1,5 +1,11 @@
 # Estado atual — GRADIP Plataforma
 
+## B7 — campos do aluno e históricos exclusivos da equipe — rodada 169 (03/12/2026)
+
+O responsável identificou que a página do aluno ainda oferecia os três históricos escolares, contrariando o formulário antigo. Corrigida a separação: aluno envia/reutiliza/retoma apenas RG/CIN e certidão; equipe continua anexando, substituindo e analisando os históricos em Diplomas. A recusa também vale no servidor e em novo bilhete de envio, preservando arquivos e versões anteriores. Histórico já associado ao pedido por código antigo permanece no processo após correção de dados pessoais.
+
+Conferência dos campos do legado também restaurou o e-mail de acesso em leitura e a descrição de divergência cadastral, versionada no armazenamento de textos restritos já existente e visível à equipe. Sem migration, DDL, Apps Script ou dependência nova. Fonte de verdade dos campos em [CAMPOS_LEGADO.md](../docs/correcoes/b7-campos-aluno-20261203/CAMPOS_LEGADO.md); validação e limites no [relatório](../docs/correcoes/b7-campos-aluno-20261203/RELATORIO.md). PR #73 continua em avaliação, sem merge ou deploy pelo agente.
+
 ## B7 — recebimento e formulário nos moldes do legado — rodada 168 (03/12/2026)
 
 Atendendo ao pedido do responsável enviado por PDF: COL passa a ter um único prazo (abertura/encerramento) e semestre acadêmico, salvos juntos em Formulários e períodos. Datas podem atravessar o ano; o servidor deriva o ano das habilitações concluídas da referência atual. O aluno marca cursos concluídos, responde Sim/Não e escolhe pendências sem sobrepor a mesma habilitação. Diplomas conserva modelos, cerimônia e signatário e aponta para o editor único. Calendários, pedidos e versões anteriores são preservados.

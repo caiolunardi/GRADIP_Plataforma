@@ -26,11 +26,11 @@ test('DIP: confirmar dados salva as edições no mesmo batch e exige documentos 
 
 test('DIP: análise usa regras do banco, congela versão e só a confirmação humana altera requisitos',async t=>{
  const c=await preparar(t);await regras(c);await confirmarDados(c);
- const a=c.envio.anexos.find(x=>x.tipo_codigo==='HISTORICO_BACH'),doc=await um(c.db,'SELECT versao FROM doc_documentos WHERE id=?1',a.id);
+ const a=c.historico,doc=await um(c.db,'SELECT versao FROM doc_documentos WHERE id=?1',a.id);
  const r=ok(await c.mudar('DIP.HISTORICO.ANALISAR',{documento_id:a.id,documento_versao:doc.versao,extracao:extracao(),habilitacoes:[c.hab]}));
  assert.equal(r.analises[0].resultado.resultado,'APTO');
  const armazenado=await um(c.db,'SELECT * FROM dip_analises_historico');assert.equal(JSON.parse(armazenado.dados_extraidos_json).semestresValidos,8);assert.equal(JSON.parse(armazenado.regras_json)[0].revisao,1);
- assert.equal((await um(c.db,'SELECT cumpre_requisitos FROM dip_habilitacoes')).cumpre_requisitos,null);
+ assert.equal((await um(c.db,'SELECT cumpre_requisitos FROM dip_habilitacoes')).cumpre_requisitos,'CONFERIR');
  assert.equal((await c.mudar('DIP.ETAPA.SALVAR',{etapa:'HISTORICO_ESCOLAR',acao:'AVANCAR',observacao:''})).motivo,'REQUISITOS_PENDENTES');
  ok(await c.mudar('DIP.HISTORICO.CONFIRMAR',{analises:r.analises.map(a=>a.id),observacao:'Resultado e documento conferidos'}));
  assert.equal((await um(c.db,'SELECT cumpre_requisitos FROM dip_habilitacoes')).cumpre_requisitos,'APTO');
@@ -43,7 +43,7 @@ test('DIP: análise usa regras do banco, congela versão e só a confirmação h
 
 test('DIP: correção de regras entre preparo e batch impede registrar mistura de versões',async t=>{
  const c=await preparar(t);await regras(c);await confirmarDados(c);
- const a=c.envio.anexos.find(x=>x.tipo_codigo==='HISTORICO_BACH'),doc=await um(c.db,'SELECT versao FROM doc_documentos WHERE id=?1',a.id),f=await c.ficha();
+ const a=c.historico,doc=await um(c.db,'SELECT versao FROM doc_documentos WHERE id=?1',a.id),f=await c.ficha();
  const preparado=await c.servico.preparar('DIP.HISTORICO.ANALISAR',{identidade:c.quem.equipe,execucao_id:id(),dados:{id:c.processo,versao:f.processo.versao,documento_id:a.id,documento_versao:doc.versao,extracao:extracao(),habilitacoes:[c.hab]}});assert.ok(preparado.plano,JSON.stringify(preparado));
  ok(await c.op('RC.CONJUNTO.SALVAR',{...c.regras,versao:2,motivo:'Correção fictícia concorrente',requisitos:c.regras.requisitos.map((r,i)=>i===0?{...r,valor:101}:r)},c.quem.equipe));
  assert.equal((await c.servico.executar(preparado.plano)).motivo,'REGRAS_MUDARAM_DURANTE_ANALISE');assert.equal((await um(c.db,'SELECT count(*) n FROM dip_analises_historico')).n,0);

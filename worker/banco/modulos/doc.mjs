@@ -13,7 +13,7 @@ import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import { sha256Hex } from '../impressao.mjs';
 import { ehUuid } from '../uuid.mjs';
-import {podeAlterarColacao} from '../col-titularidade.mjs';
+import {podeAlterarColacao,anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '../col-titularidade.mjs';
 import {operacaoLeitura} from './doc/doc-leitura.mjs';
 import {instrucoesDeTarefa,UUID_SQL,cancelarTarefas} from './int.mjs';
 
@@ -408,10 +408,10 @@ operacoes.push({
   // nova chamada troca o bilhete (o anterior deixa de valer), salvo durante
   // uma transferência em curso. O documento, o nome e o SHA-256 não mudam.
   codigo: 'DOC.ANEXO.LIBERAR', natureza: 'ALTERACAO', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', uuids: ['documento_id'], entidadeId: (d) => d.documento_id,
-  titular: `EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=$entidade AND (
+  titular: `EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=$entidade AND NOT (${historicoDaEquipeSql()}) AND (
     (d.pessoa_id=${ATOR} AND NOT EXISTS(SELECT 1 FROM doc_solicitacao_documentos l JOIN sol_solicitacoes s ON s.id=l.solicitacao_id WHERE l.documento_id=d.id AND s.tipo_codigo='COL'))
     OR EXISTS(SELECT 1 FROM doc_solicitacao_documentos l JOIN sol_solicitacoes s ON s.id=l.solicitacao_id WHERE l.documento_id=d.id AND (
-      (s.tipo_codigo='COL' AND ${podeAlterarColacao('s.id')} AND s.estado_codigo NOT IN ('CANCELADO','CONCLUIDO') AND (d.pessoa_id IS NULL OR d.pessoa_id=${ATOR}))
+      (s.tipo_codigo='COL' AND ${anexoDoAlunoColacaoSql()} AND ${podeAlterarColacao('s.id')} AND s.estado_codigo NOT IN ('CANCELADO','CONCLUIDO') AND (d.pessoa_id IS NULL OR d.pessoa_id=${ATOR}))
       OR (s.tipo_codigo<>'COL' AND (d.pessoa_id=${ATOR} OR (s.identidade_id=$conta AND s.identificacao_estado<>'REJEITADA' AND (d.pessoa_id IS NULL OR d.pessoa_id=s.solicitante_pessoa_id))))))))`,
   validar: (d) => (Object.keys(d).some((k) => k !== 'documento_id') ? { motivo: 'CAMPO_INVALIDO', campo: Object.keys(d).find((k) => k !== 'documento_id') } : null),
   montar: async ({ env }) => {

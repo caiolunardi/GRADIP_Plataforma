@@ -5,7 +5,7 @@ const ok=r=>{assert.equal(r.resposta,'SUCESSO',JSON.stringify(r));return r.resul
 export async function prepararDip(t,{historico='HISTORICO_BACH',habilitacoes}={}){
  const c=await contextoCol(t),d=envioCol();
  if(habilitacoes)d.dados.habilitacoes=habilitacoes;
- d.anexos.push({id:id(),tipo_codigo:historico,formato:'PDF',tamanho_bytes:100,sha256:'b'.repeat(64)});
+ c.historico={id:id(),tipo_codigo:historico,formato:'PDF',tamanho_bytes:100,sha256:'b'.repeat(64)};
  const recebido=ok(await c.op('COL.PEDIDO.ENVIAR',d));c.envio=d;c.recebido=recebido;
  c.processo=(await um(c.db,'SELECT id FROM dip_processos WHERE solicitacao_id=?1',d.id)).id;
  c.ficha=()=>c.op('DIP.PROCESSO.ABRIR',{id:c.processo},c.quem.equipe).then(ok);
@@ -13,6 +13,9 @@ export async function prepararDip(t,{historico='HISTORICO_BACH',habilitacoes}={}
  await c.db.prepare("UPDATE pes_pessoas SET genero_gramatical='F' WHERE id=?1").bind(P.ALUNO).run();
  const pasta=id();await c.db.prepare("INSERT INTO doc_pastas(id,finalidade,pessoa_id,nome,drive_pasta_id,estado,criada_em) VALUES(?1,'PESSOA',?2,'Pasta fictícia','PASTA_FICTICIA_B7_ALUNO','NO_DRIVE',?3)").bind(pasta,P.ALUNO,AGORA).run();
  for(const a of d.anexos)await c.db.prepare("UPDATE doc_documentos SET estado='NO_DRIVE',drive_arquivo_id=?1,transferido_em=?2,armazenamento_temporario_ref=NULL,pasta_id=?3,versao=versao+1 WHERE id=?4").bind('ARQUIVO_FICTICIO_'+a.id,AGORA,pasta,a.id).run();
+ // O histórico é registrado pela equipe; o pedido do aluno contém só RG e certidão.
+ ok(await c.mudar('DIP.DOCUMENTO.ENVIAR',{anexo:c.historico,substitui_documento_id:null}));
+ await c.db.prepare("UPDATE doc_documentos SET estado='NO_DRIVE',drive_arquivo_id=?1,transferido_em=?2,armazenamento_temporario_ref=NULL,pasta_id=?3,versao=versao+1 WHERE id=?4").bind('HISTORICO_FICTICIO_'+c.historico.id,AGORA,pasta,c.historico.id).run();
  return c;
 }
 export async function confirmarDados(c,extra={}){return ok(await c.mudar('DIP.ETAPA.SALVAR',{etapa:'DADOS_PESSOAIS',acao:'AVANCAR',observacao:'Conferido localmente',documentos_conferidos:c.envio.anexos.filter(a=>['RG','CERTIDAO'].includes(a.tipo_codigo)).map(a=>a.id),...extra}));}
