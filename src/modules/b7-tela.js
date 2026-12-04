@@ -33,9 +33,18 @@ export function criarTelaB7({exibirLogin=true,config=trtConfig,onDirty=()=>{},in
  async function gravarIntencao(){const i=s.intencao;if(!i||s.busy)return;const stamp=geracao;s.busy=true;s.erro='';pintar();try{const r=await api.operacao(i.op,i.d,i.exec);if(stamp!==geracao)return;s.intencao=null;ctx.marcar(false);s.ok='Alteração registrada.';globalThis.dispatchEvent?.(new Event('gradip-atendimento-alterado'));if(i.apos)await i.apos(r,contexto());}catch(e){if(stamp!==geracao)return;if(e.codigo!=='TRANSPORTE')s.intencao=null;s.erro=mensagemB7(e);}finally{if(stamp===geracao){s.busy=false;pintar();host?.querySelector('[data-b7-error]')?.focus();}}}
  async function evento(fn,event){if(!fn||s.busy||s.intencao||acaoEmCurso)return;
   if(s.lote?.some(x=>x.incerto)&&event.dataset?.b7!=='repetir-lote')return;
-  if(dirty&&['lista','ficha','config','anterior','proxima','carregar','atualizar'].includes(event.dataset?.b7)&&!globalThis.confirm('Há alterações não salvas. Deseja descartá-las?'))return;
-  const stamp=geracao;acaoEmCurso=true;try{await fn(contexto(),event);}catch(e){if(stamp===geracao){s.erro=mensagemB7(e);pintar();host?.querySelector('[data-b7-error]')?.focus();}}finally{if(stamp===geracao)acaoEmCurso=false;}}
- const reset=()=>{geracao++;limpar(s);s=inicial();dirty=false;acaoEmCurso=false;onDirty(false);pintar();};
+  if(dirty&&['lista','ficha','config','anterior','proxima','carregar','atualizar','pedidos-col','pedido-col','col-anterior','col-proxima','atualizar-pedido','entrada-anterior','entrada-proxima'].includes(event.dataset?.b7)&&!globalThis.confirm('Há alterações não salvas. Deseja descartá-las?'))return;
+  const stamp=geracao,el=host,foco=captureFocus(host);acaoEmCurso=true;
+  try{
+   // O manipulador captura os dados do formulário antes de suspender. Durante
+   // a espera, a interface precisa refletir o bloqueio já aplicado aos eventos;
+   // assim um segundo clique não some enquanto a consulta anterior termina.
+   const pendente=fn(contexto(),event);el?.setAttribute('inert','');el?.setAttribute('aria-busy','true');await pendente;
+  }catch(e){if(stamp===geracao){s.erro=mensagemB7(e);pintar();}}
+  finally{if(stamp===geracao){acaoEmCurso=false;el?.removeAttribute('inert');el?.removeAttribute('aria-busy');restoreFocus(el,foco);host?.querySelector('[data-b7-error]')?.focus();}}
+ }
+
+ const reset=()=>{host?.removeAttribute('inert');host?.removeAttribute('aria-busy');geracao++;limpar(s);s=inicial();dirty=false;acaoEmCurso=false;onDirty(false);pintar();};
  globalThis.addEventListener?.('gradip-sessao-encerrada',reset);
  globalThis.addEventListener?.('gradip-sessao-iniciada',()=>{reset();if(host)void recarregar();});
  return {operacaoPendente:()=>Boolean(s.busy||s.intencao||acaoEmCurso||s.lote?.some(x=>x.incerto)),montar(el){if(host===el)return;abort?.abort();reset();host=el;if(!host)return;abort=new AbortController();const o={signal:abort.signal};host.addEventListener('click',e=>{const b=e.target.closest('[data-b7]');if(!b||!host.contains(b))return;e.preventDefault();if(b.dataset.b7==='repetir'){void gravarIntencao();return;}void evento(acao,b);},o);host.addEventListener('submit',e=>{e.preventDefault();void evento(submit,e.target);},o);for(const name of ['input','change'])host.addEventListener(name,e=>{if(!s.busy&&!s.intencao)input?.(ctx,e.target,e.type);},o);void recarregar();},estado:()=>s};

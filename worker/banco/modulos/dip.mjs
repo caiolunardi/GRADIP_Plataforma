@@ -2,7 +2,6 @@
 // estado persistido; chamadas diretas obedecem às mesmas guardas da tela.
 import {MARCA,INSTANTE,ATOR} from '../unidade.mjs';
 import {todas} from '../d1.mjs';
-import {nivelMenuSql} from '../portal-politica.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {ensaioCol} from '../col-modo.mjs';
 import {iniciarConferencia} from './col.mjs';
@@ -43,7 +42,7 @@ export const parametrosFiltro=d=>({periodo:d.periodo??null,etapa:d.etapa??null,b
 export const operacoes=[
  {...base,codigo:'DIP.RESUMO.CONSULTAR',natureza:'LEITURA',entidadeId:()=>null,validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
   montar:({env})=>({escritas:[],leituras:[`SELECT json_object('servico','COL','atualizado_em',${INSTANTE},'ensaio',${ensaioCol(env)?1:0},'pendentes',(SELECT count(*) FROM dip_processos WHERE cancelado_em IS NULL AND diploma_expedido=0),
-   'identificacoes',${env.PORTAL_REAL==='1'?"CASE WHEN "+nivelMenuSql('pessoas')+">=2 THEN (SELECT count(*) FROM sol_solicitacoes WHERE tipo_codigo='COL' AND identificacao_estado='PENDENTE') ELSE 0 END":"(SELECT count(*) FROM sol_solicitacoes WHERE tipo_codigo='COL' AND identificacao_estado='PENDENTE')"},
+   'identificacoes',(SELECT count(*) FROM sol_solicitacoes WHERE tipo_codigo='COL' AND identificacao_estado='PENDENTE' AND estado_codigo='AGUARDANDO_IDENTIFICACAO'),
    'bloqueados',(SELECT count(*) FROM sol_solicitacoes WHERE tipo_codigo='COL' AND estado_codigo='BLOQUEADO'),
    'falhas',(SELECT count(DISTINCT t.id) FROM int_tarefas t WHERE t.modulo_codigo='dip' AND t.estado='FALHA_DEFINITIVA')) dados WHERE ${MARCA}`]}),resultado:parse},
  {...base,codigo:'DIP.PROCESSOS.LISTAR',natureza:'LEITURA',entidadeId:()=>null,validar:validarFiltro,

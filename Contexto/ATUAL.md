@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## B7 — entrada correta no gerenciador — rodada 170 (04/12/2026)
+
+O responsável mostrou no PDF que o pedido chegava à notificação, mas o clique abria a Comunidade, o selo não aparecia em Diplomas e o filtro da colação mostrava zero processos. Corrigidos destino/selos das notificações COL e a entrada do gerenciador: pedidos ainda sem processo aparecem junto aos filtros, com acesso ao detalhe e à conferência de identificação no próprio Diplomas. A decisão reutiliza a fila e as permissões de Pessoas; não confirma cadastro automaticamente nem amplia autorização.
+
+Também corrigida a consulta que repetia o primeiro pedido nas várias linhas/páginas e a contagem da fila filtrada por pedido. A tela B7 sinaliza e bloqueia interação enquanto uma ação termina, evitando perder cliques. Validação: banco 371/371, B7 103/103, interface 186/186, auditoria original 14/14, operador/login 28/28, Chromium 2/2, migrations 162/162 e sintaxe 329/329. Os dez testes novos dão 1/10 na base anterior e 10/10 depois. Jornadas agora percorrem notificação, selo, filtros, detalhe e decisão, inclusive conta mestre em ensaio. [Relatório e evidências](../docs/correcoes/b7-gerenciador-20261204/RELATORIO.md).
+
+Sem migration, Apps Script, dependência ou recurso externo alterado. PR #73 segue aberto; publicação dos Workers e conferência pelo responsável continuam pendentes. A aprovação independente de `7c19378` não aprova automaticamente este head posterior.
+
 ## B7 — campos do aluno e históricos exclusivos da equipe — rodada 169 (03/12/2026)
 
 O responsável identificou que a página do aluno ainda oferecia os três históricos escolares, contrariando o formulário antigo. Corrigida a separação: aluno envia/reutiliza/retoma apenas RG/CIN e certidão; equipe continua anexando, substituindo e analisando os históricos em Diplomas. A recusa também vale no servidor e em novo bilhete de envio, preservando arquivos e versões anteriores. Histórico já associado ao pedido por código antigo permanece no processo após correção de dados pessoais.

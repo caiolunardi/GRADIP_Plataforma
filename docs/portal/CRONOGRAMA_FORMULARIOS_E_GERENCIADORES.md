@@ -134,7 +134,7 @@ No simulador: branco vale zero; obrigatórias são exatas; excedente eletivo com
 Subetapas internas de desenvolvimento, sem liberar só o formulário:
 
 1. Recebimento/versões/documentos e prazo de colação com **semestre de referência explícito**, mesmo atravessando ano.
-2. Fila restrita de identificação em Pessoas: vincular/criar/rejeitar com versão e motivo, sem cadastrar a pessoa automaticamente pelo formulário.
+2. Conferência de identificação acessível pelo pedido em Diplomas, reutilizando a fila restrita e a permissão de edição de Pessoas: vincular/criar/rejeitar com versão e motivo, sem cadastrar a pessoa automaticamente pelo formulário. Notificação, selo do menu e entrada com filtros também fazem parte da jornada.
 3. Encaminhamento idempotente e quatro etapas do gerenciador: **Dados Pessoais → Histórico Escolar → Colação → Diploma**, incluindo retornos permitidos.
 4. Reuso de documentos da própria pessoa e proveniência por pedido/versão; upload novo não apaga evidência de colação anterior. Pastas de Pessoas já importadas são referências a preservar, não pastas a recriar.
 5. Motor de análise, PDF/extração, conjuntos/revisões estáveis, resultados **APTO/NAO_APTO/CONFERIR**, relatórios e revisão humana.

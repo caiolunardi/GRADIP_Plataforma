@@ -1,0 +1,42 @@
+✔ Atualização: publica somente EQUIPE e não aplica migrations, carga ou SQL de escrita (3306.381112ms)
+✔ Atualização: conversão pendente impede publicação e qualquer escrita remota (1318.780305ms)
+✔ Atualização: os dois portais são publicados sem carga, migrations ou SQL de escrita (2977.606132ms)
+✔ Atualização de formulários: backup novo, somente 0050, preservação de dados e retomada sem reaplicar (15121.270574ms)
+✔ Atualização de formulários: falha de backup recusa metadata e publicação (3536.932459ms)
+✔ Atualização comum: schema antigo impede deploy; atualização de formulários recusa checksum divergente (1844.445775ms)
+✔ Atualização dos portais: migrations aditivas (0051 e 0052) com backup antes, pasta só com elas, antes do deploy, e retomada sem reaplicar (9001.157781ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ Login cadastrado: a rota é exclusiva da base real e não modifica a política P3 (0.878049ms)
+✔ Login alternativo real: mesma pessoa, negativas, confirmação separada e revogação ao trocar o Gmail (32018.474127ms)
+✔ Login alternativo real: corrigir só o e-mail USP mantém o alternativo e bloqueia o USP antigo (auditoria 30/11, A1) (4109.235223ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ TRT em ensaio (sem a chave): aluno ativo entra, consulta Meus pedidos, mas não envia (23982.836035ms)
+✔ TRT liberado (TRT_LIBERADO=1): aluno ativo envia, o pedido não é ensaio e o recibo entra na fila (3318.948311ms)
+✔ Adaptador de e-mail no Worker real: reserva o recibo, conclui e marca o envio; sem configuração a rota não existe (2855.387676ms)
+✔ Operador: anexos em envios-privado.json (Web App e pasta dos alunos) vêm juntos e registram a pasta dos alunos uma vez (1342.257788ms)
+✔ Operador: envios-privado.json é validado e a conta de envio entra com auditoria, sem repetir (1768.053416ms)
+✔ Operador: mensagem de teste opcional entra uma vez na fila e o adaptador a recebe (2168.795294ms)
+✔ Histórico importado aparece na fila de concluídos, abre na ficha e entra nos relatórios (2718.465299ms)
+✔ plano fixa os dois Workers beta; não cria pasta e não chama o Wrangler (194.555805ms)
+✔ prova inválida é recusada antes do Wrangler (379.565454ms)
+✔ conta divergente é recusada; tokens do ambiente não chegam ao CLI (518.12143ms)
+✔ banco existente sem prova privada não é adotado nem recebe escrita (685.703649ms)
+✔ sem versão beta preservável, recusa antes de criar D1 ou publicar (1009.900648ms)
+✔ tráfego dividido não é sobrescrito pelo piloto (1400.981782ms)
+✔ confirmação de vínculo exige --executar e não vira escrita por uma consulta (171.557692ms)
+✔ perfil nomeado usa ambiente e não passa --profile ao whoami (540.067802ms)
+✔ preparo reutiliza default, lê metadados e registra prova/config somente locais (1401.42198ms)
+✔ preparo recusa conta errada antes de buscar recursos ou salvar cadastro (277.90113ms)
+✔ cliente Google oculto ou ausente fica pendente sem inventar credencial (862.238678ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40139.82978

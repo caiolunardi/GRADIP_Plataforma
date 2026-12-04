@@ -328,3 +328,8 @@ O aluno marca as habilitações em **Curso concluído**, responde Sim/Não sobre
 ## Colação — documentos do aluno e históricos da equipe (03/12/2026)
 
 O responsável corrigiu expressamente a implementação: o aluno **não anexa históricos escolares no formulário**; os históricos são de responsabilidade da equipe. O formulário deve manter os campos do Apps Script anterior. Aluno envia RG/CIN e certidão; equipe anexa, substitui e analisa os históricos pelo gerenciador. Aplicar a separação na interface e no servidor, preservando documentos e versões já registrados. O e-mail de acesso permanece em leitura e a descrição da divergência cadastral do legado deve chegar à equipe. [Mapa dos campos](../docs/correcoes/b7-campos-aluno-20261203/CAMPOS_LEGADO.md).
+
+
+## Aplicação da diretriz de ponta a ponta — gerenciador COL (04/12/2026)
+
+No PDF “Tem outro bug no formulário”, o responsável reiterou que a entrega deve funcionar tanto para aluno quanto para servidor. A correção da rodada 170 inclui entrada pelos avisos e pelo menu, filtros, pedidos pendentes e transição ao processo. A conferência humana é oferecida no detalhe de Diplomas, reutilizando as operações e a autorização de Pessoas. Isto muda o acesso pela interface, sem modificar quem pode confirmar uma identidade. Pedidos já registrados não precisam ser reenviados. [Rodada 170](rodadas/2026-12-04-170-b7-gerenciador.md).

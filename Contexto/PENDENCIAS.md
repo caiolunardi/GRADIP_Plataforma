@@ -1,6 +1,6 @@
 # Pendências — GRADIP Plataforma
 
-## B7 — homologação e formulário completo — rodadas 165–169
+## B7 — homologação e formulário completo — rodadas 165–170
 
 - [x] Formulário de Colação, versões e anexos conectados ao atendimento da equipe.
 - [x] Fila humana de identificação, quatro etapas, parser/motor reaproveitados, confirmação humana e emissão/avisos em fila.
@@ -13,6 +13,7 @@
 - [x] Unificar prazo e semestre da Colação na configuração do app e ajustar escolhas do aluno aos moldes do legado; ano calculado no servidor, sem duplicar o editor em Diplomas. [Relatório da rodada 168](../docs/correcoes/b7-formulario-legado-20261203/RELATORIO.md).
 - [x] Jornada local sem configuração inicial, da tela de recebimento até as quatro etapas e acompanhamento; confirmação após resposta perdida, escolhas exclusivas e desativação/reabertura.
 - [x] Corrigir os campos do aluno: somente RG/CIN e certidão; históricos enviados/analisados pela equipe. Descrição da divergência e e-mail de acesso em leitura conferidos com o legado. [Rodada 169](rodadas/2026-12-03-169-b7-campos-aluno.md).
+- [x] Corrigir notificação e selo COL em Diplomas, entrada filtrável dos pedidos sem processo, detalhe/conferência no gerenciador, correspondência das linhas/páginas e bloqueio de interação durante consultas. [Rodada 170](rodadas/2026-12-04-170-b7-gerenciador.md).
 - [ ] Publicar o novo head e repetir a configuração única de prazo/semestre e o envio de ensaio pela interface. Nenhuma alteração adicional de Apps Script, migrations ou dependências desta correção.
 - [ ] Aceite do PR #73 antes da integração (D-015); parecer independente de `7c19378` não é aprovação automática do código posterior.
 - [ ] Confirmar versão do Web App existente e escopo Docs na homologação real, preservando o acionador atual.

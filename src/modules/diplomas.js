@@ -1,4 +1,5 @@
 import {criarTelaB7,mensagemB7} from './b7-tela.js';
+import {carregarFilaIdentificacao,acaoIdentificacao,enviarIdentificacao} from './identificacao.js';
 import {renderDiplomas} from '../ui/diplomas.js';
 import {prepararAnexo,transferirComBilhete,urlDeEnvio} from './anexos.js';
 import {lerDocumentoDiplomas,extrairPdfNoNavegador,baixarArquivo,csvDiplomas} from './b7-documentos.js';
@@ -8,22 +9,35 @@ export const diplomasHost=()=>'<section data-diplomas-host class="b7" aria-label
 const filtro=s=>({...(s.filtros.periodo?{periodo:s.filtros.periodo}:{}),...(s.filtros.etapa?{etapa:s.filtros.etapa}:{}),busca:s.filtros.busca,pagina:s.filtros.pagina});
 const trabalho=f=>Object.fromEntries(['rg_numero','telefone_celular','email_alternativo','procurador_nome','procurador_documento'].map(k=>[k,String(f.get(k)??'')]).concat(['por_procuracao','colacao_antecipada','permanecera_matriculado'].map(k=>[k,f.has(k)])));
 const base=c=>({id:c.s.ficha.processo.id,versao:c.s.ficha.processo.versao});
-async function abrirFicha(c,id){c.s.ficha=await c.consultar('DIP.PROCESSO.ABRIR',{id});c.s.config=null;c.marcar(false);}
-async function lista(c){c.s.lista=await c.consultar('DIP.PROCESSOS.LISTAR',filtro(c.s));c.s.ficha=null;c.s.config=null;c.s.pedidosCol=null;c.s.pedidoCol=null;c.s.versaoCol=null;c.s.selecionados=[];}
-async function config(c,periodo){c.s.config=await c.consultar('DIP.CONFIGURACAO.CONSULTAR',periodo?{periodo}:{});c.s.ficha=null;}
+const filtroCol=(s,{entrada=false}={})=>({...(s.filtros.periodo?{periodo:s.filtros.periodo}:{}),busca:s.filtros.busca,pagina:entrada?s.paginaEntrada??0:s.paginaCol??0,...(entrada?{sem_processo:true}:s.estadoCol?{estado:s.estadoCol}:{})});
+async function atualizarListas(c){
+ const [lista,entrada]=await Promise.all([c.consultar('DIP.PROCESSOS.LISTAR',filtro(c.s)),c.consultar('COL.PEDIDOS.LISTAR',filtroCol(c.s,{entrada:true}))]);
+ c.s.lista=lista;c.s.entradaCol=entrada;
+}
+async function abrirFicha(c,id){c.s.ficha=await c.consultar('DIP.PROCESSO.ABRIR',{id});c.s.config=null;c.s.pedidosCol=null;c.s.pedidoCol=null;c.s.identificando=false;c.marcar(false);}
+async function lista(c){await atualizarListas(c);c.s.ficha=null;c.s.config=null;c.s.pedidosCol=null;c.s.pedidoCol=null;c.s.versaoCol=null;c.s.identificando=false;c.s.selecionados=[];}
+async function pedidosCol(c){c.s.pedidosCol=await c.consultar('COL.PEDIDOS.LISTAR',filtroCol(c.s));c.s.ficha=null;c.s.config=null;c.s.pedidoCol=null;c.s.identificando=false;}
+async function abrirPedido(c,id){if(!c.s.pedidosCol)await pedidosCol(c);c.s.pedidoCol=await c.consultar('COL.PEDIDO.ABRIR',{id});c.s.versaoCol=null;c.s.numeroVersaoCol=null;c.s.identificando=false;c.marcar(false);}
+async function aposPedido(_r,c){const id=c.s.pedidoCol.id;await atualizarListas(c);await pedidosCol(c);await abrirPedido(c,id);}
+async function config(c,periodo){c.s.config=await c.consultar('DIP.CONFIGURACAO.CONSULTAR',periodo?{periodo}:{});c.s.ficha=null;c.s.pedidosCol=null;}
+function inicial(){const q=new URLSearchParams(globalThis.location?.hash.split('?')[1]??'');return {filtros:{periodo:'',etapa:'',busca:'',pagina:0},selecionados:[],paginaCol:0,paginaEntrada:0,estadoCol:q.get('estado')??'',abrirPedidos:q.get('aba')==='pedidos',abrirPedidoId:q.get('pedido'),pagina:0,buscas:{}};}
 const aposFicha=async(_r,c)=>abrirFicha(c,c.s.ficha.processo.id);
 const validarMotivo=f=>{const m=String(f.get('motivo')??'').trim();if(m.length<3)throw new Error('Informe o motivo (ao menos três caracteres).');return m;};
 export function criarControleDiplomas(options={}){
- return criarTelaB7({...options,inicial:()=>({filtros:{periodo:'',etapa:'',busca:'',pagina:0},selecionados:[]}),render:renderDiplomas,
-  async carregar(c){await lista(c);c.s.envioUrl=await urlDeEnvio({config:options.config});},
-  input(c,t){if(t.dataset.selecao){const a=c.s.selecionados.filter(x=>x!==t.dataset.selecao);if(t.checked)a.push(t.dataset.selecao);c.s.selecionados=a;return;}if(t.closest('form')&&!['filtros','lote','analisar'].includes(t.closest('form').dataset.dipForm))c.marcar();},
+ return criarTelaB7({...options,inicial,render:renderDiplomas,
+  async carregar(c){await lista(c);c.s.envioUrl=await urlDeEnvio({config:options.config});if(c.s.abrirPedidos||c.s.abrirPedidoId)await pedidosCol(c);if(c.s.abrirPedidoId)await abrirPedido(c,c.s.abrirPedidoId);},
+  input(c,t){if(t.closest('[data-identificacao=buscar]'))return;if(t.dataset.selecao){const a=c.s.selecionados.filter(x=>x!==t.dataset.selecao);if(t.checked)a.push(t.dataset.selecao);c.s.selecionados=a;return;}if(t.closest('form')&&!['filtros','filtros-col','versao-col','lote','analisar'].includes(t.closest('form').dataset.dipForm))c.marcar();},
   async acao(c,b){const a=b.dataset.b7;
-   if(a==='pedidos-col'||a==='col-anterior'||a==='col-proxima'){if(a==='col-anterior'||a==='col-proxima')c.s.paginaCol=(c.s.paginaCol??0)+(a==='col-proxima'?1:-1);c.s.pedidosCol=await c.consultar('COL.PEDIDOS.LISTAR',{pagina:c.s.paginaCol??0});c.s.ficha=null;c.s.config=null;c.s.pedidoCol=null;c.pintar();}
-   if(a==='pedido-col'){c.s.pedidoCol=await c.consultar('COL.PEDIDO.ABRIR',{id:b.dataset.id});c.s.versaoCol=null;c.s.numeroVersaoCol=null;c.pintar();}
-   if(a==='encaminhar')await c.gravar('DIP.ENCAMINHAMENTO.EXECUTAR',{id:c.s.pedidoCol.id},async(_r,ctx)=>{ctx.s.pedidoCol=await ctx.consultar('COL.PEDIDO.ABRIR',{id:ctx.s.pedidoCol.id});});
+   if(b.closest('[data-dip-identificacao]')){await acaoIdentificacao(c,b,{id:c.s.pedidoCol.id});return;}
+   if(a==='identificar-col'){c.s.pagina=0;c.s.buscas={};await carregarFilaIdentificacao(c,c.s.pedidoCol.id);c.s.identificando=true;c.pintar();return;}
+   if(a==='entrada-anterior'||a==='entrada-proxima'){c.s.paginaEntrada+=(a==='entrada-proxima'?1:-1);await atualizarListas(c);c.pintar();return;}
+   if(a==='pedidos-col'||a==='col-anterior'||a==='col-proxima'){if(a==='pedidos-col'){c.s.paginaCol=0;c.s.estadoCol='';}else c.s.paginaCol+=(a==='col-proxima'?1:-1);await pedidosCol(c);c.pintar();}
+   if(a==='pedido-col'){await abrirPedido(c,b.dataset.id);c.pintar();const titulo=c.host.querySelector('[data-dip-pedido] h2');titulo?.focus();titulo?.scrollIntoView({block:'start'});}
+   if(a==='atualizar-pedido'){await aposPedido(null,c);c.pintar();}
+   if(a==='encaminhar')await c.gravar('DIP.ENCAMINHAMENTO.EXECUTAR',{id:c.s.pedidoCol.id},aposPedido);
    if(a==='col-documento'){const {bytes,documento}=await lerDocumentoDiplomas({api:c.api,id:c.s.pedidoCol.id,documento_id:b.dataset.id,envioUrl:c.s.envioUrl,operacao:'COL.DOCUMENTO.ABRIR'});if(c.atual())baixarArquivo(bytes,documento.nome_arquivo,{PDF:'application/pdf',JPEG:'image/jpeg',PNG:'image/png'}[documento.formato]);}
-   if(a==='lista'){await lista(c);c.marcar(false);c.pintar();}
-   if(a==='ficha'){await abrirFicha(c,b.dataset.id);c.pintar();}
+   if(a==='lista'){await lista(c);globalThis.history?.replaceState(null,'','#/servidor/diplomas');c.marcar(false);c.pintar();}
+   if(a==='ficha'){await abrirFicha(c,b.dataset.id);globalThis.history?.replaceState(null,'','#/servidor/diplomas');c.pintar();}
    if(a==='config'){await config(c);c.pintar();}
    if(a==='anterior'||a==='proxima'){c.s.filtros.pagina+=a==='proxima'?1:-1;await lista(c);c.pintar();}
    if(a==='novo'){c.s.novo=!c.s.novo;c.pintar();}
@@ -36,10 +50,11 @@ export function criarControleDiplomas(options={}){
    }
    if(a==='repetir-lote'){await executarLote(c);}
   },
-  async submit(c,form){if(!form.reportValidity())return;const f=new FormData(form),a=form.dataset.dipForm;
+  async submit(c,form){if(form.dataset.identificacao){await enviarIdentificacao(c,form,{id:c.s.pedidoCol.id,apos:aposPedido});return;}if(!form.reportValidity())return;const f=new FormData(form),a=form.dataset.dipForm;
    if(a==='versao-col'){c.s.numeroVersaoCol=Number(f.get('versao'));c.s.versaoCol=await c.consultar('COL.VERSAO.ABRIR',{id:c.s.pedidoCol.id,versao:c.s.numeroVersaoCol});c.pintar();return;}
    if(a==='vincular-pedido'){const candidato=c.s.pedidoCol.processos_candidatos.find(x=>x.id===f.get('processo'));if(!candidato)throw new Error('Selecione o processo da mesma pessoa.');await c.gravar('DIP.PEDIDO.VINCULAR',{id:candidato.id,versao:candidato.versao,solicitacao_id:c.s.pedidoCol.id,versao_pedido:c.s.pedidoCol.versao,motivo:validarMotivo(f)},async(_r,ctx)=>{ctx.s.pedidosCol=null;await abrirFicha(ctx,candidato.id);});return;}
-   if(a==='filtros'){c.s.filtros={periodo:String(f.get('periodo')),etapa:String(f.get('etapa')),busca:String(f.get('busca')),pagina:0};await lista(c);c.pintar();return;}
+   if(a==='filtros-col'){c.s.filtros.periodo=String(f.get('periodo'));c.s.filtros.busca=String(f.get('busca'));c.s.paginaCol=0;c.s.paginaEntrada=0;c.s.estadoCol=String(f.get('estado'));await pedidosCol(c);c.pintar();return;}
+   if(a==='filtros'){c.s.paginaEntrada=0;c.s.filtros={periodo:String(f.get('periodo')),etapa:String(f.get('etapa')),busca:String(f.get('busca')),pagina:0};await lista(c);c.pintar();return;}
    if(a==='novo'){const habs=HABILITACOES_COLACAO.filter(([cod])=>f.has('hab-'+cod)).map(([codigo])=>({codigo,ano:Number(f.get('ano-'+codigo))}));await c.gravar('DIP.PROCESSO.ADICIONAR',{id:crypto.randomUUID(),numero_usp:String(f.get('numero_usp')),periodo:String(f.get('periodo')),habilitacoes:habs},async(r,ctx)=>{ctx.s.novo=false;await abrirFicha(ctx,r.resultado.id);});return;}
    if(a==='periodo-cerimonia'){await config(c,String(f.get('periodo')));c.marcar(false);c.pintar();return;}
    if(a==='config'){const d={versao:c.s.config.configuracao.versao,periodo:c.s.config.configuracao.periodo,cerimonia_versao:c.s.config.configuracao.cerimonia_versao};for(const k of ['modelo_certificado','modelo_oficio','data_colacao','hora_colacao','local_colacao','instrucoes'])d[k]=String(f.get(k)??'').trim()||null;await c.gravar('DIP.CONFIGURACAO.SALVAR',d,async(_r,ctx)=>config(ctx,d.periodo));return;}

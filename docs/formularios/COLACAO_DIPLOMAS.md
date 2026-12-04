@@ -4,7 +4,7 @@ Estado: PR #73 em avaliação pelo responsável, antes do aceite/merge. O head `
 
 ## Escopo
 
-Um único lançamento operacional: formulário, versões e anexos; fila de identificação em Pessoas; encaminhamento; quatro etapas do gerenciador; parser e motor de créditos; documentos, comunicações, lista de formandos e operações em lote. A conta do GRADIP continua usando a raiz institucional já configurada. Drive por secretaria pertence à B11.
+Um único lançamento operacional: formulário, versões e anexos; conferência de identificação em Diplomas, reutilizando a fila e as permissões de Pessoas; encaminhamento; quatro etapas do gerenciador; parser e motor de créditos; documentos, comunicações, lista de formandos e operações em lote. A conta do GRADIP continua usando a raiz institucional já configurada. Drive por secretaria pertence à B11.
 
 O parser e o motor determinista foram adaptados do repositório `Sistemas_IPUSP_GoogleScript`, revisão `01f944dd429880365e681a8cfb2c3746f5243930`. Os originais usados nas comparações estão em `tests/colacao/legado`, com proveniência e SHA-256. PDF.js 6.5.438 tem versão fixada no lockfile e é empacotado com o portal, sem CDN. Licença Apache-2.0 em `public/licenses/pdfjs-dist-LICENSE`.
 
@@ -22,6 +22,16 @@ O parser e o motor determinista foram adaptados do repositório `Sistemas_IPUSP_
 - Enquanto a identificação está pendente, somente a conta remetente pode corrigir ou obter novo bilhete de anexo. Após a confirmação, essas escritas exigem uma conta vinculada à pessoa confirmada, inclusive login alternativo admitido. O remetente que não representa essa pessoa conserva apenas o acompanhamento do protocolo; o formulário não devolve a ele dados nem anexos da versão atual. A decisão sobre o pedido não vincula silenciosamente a identidade do remetente ao cadastro.
 - Uma correção que declara divergência fica retida quando já houve encaminhamento ao processo. A ficha, as habilitações e os documentos em uso pela equipe são preservados. A primeira identificação humana de um pedido pendente continua encaminhando a primeira versão elegível, mesmo que ela não seja a versão 1.
 - Se a conferência começar entre o recebimento e a reação DP-19, a nova versão permanece no histórico e fica retida. A resposta, o formulário e Meus pedidos informam que ela foi recebida sem ser aplicada à ficha, com o motivo da retenção. Uma tentativa iniciada depois de a conferência começar continua sendo recusada.
+
+## Entrada do gerenciador e pendências
+
+Em Formação e conclusão → Diplomas, a tela principal mostra **Pedidos aguardando encaminhamento** antes dos processos. São pedidos recebidos que ainda dependem da identificação ou da resolução de bloqueio; não são dados perdidos nem processos criados automaticamente. Os filtros de colação e busca valem para essa entrada e para os processos. O filtro de etapa vale apenas para processos. As duas listas têm paginação própria.
+
+**Pedidos recebidos** permite consultar também os pedidos encaminhados, concluídos, rejeitados e cancelados, filtrando colação, situação e nome/número USP. Cada linha mantém seu protocolo e seu pedido; o detalhe oferece **Abrir processo do pedido** quando há processo ativo. As notificações COL e os selos pertencem a **Diplomas**, na categoria Formação e conclusão. As de identificação e bloqueio abrem a lista com a situação correspondente.
+
+No detalhe de um pedido pendente, **Conferir identificação** reutiliza a mesma busca e decisão explícita da fila de Pessoas, restrita àquele pedido. A ação exige a permissão já existente de edição de Pessoas; acesso somente a Diplomas permite consultar o pedido, mas não confirmar identidade. Vincular, criar ou rejeitar continua exigindo versão e motivo. Depois da decisão, o detalhe relê o resultado e oferece o processo, se o encaminhamento aconteceu; bloqueio permanece explícito.
+
+Enquanto uma ação ou consulta está em andamento, a tela B7 sinaliza ocupação e impede outro clique antes de terminar. [Correção, provas e limites](../correcoes/b7-gerenciador-20261204/RELATORIO.md).
 
 ## Anexos e leitura
 
