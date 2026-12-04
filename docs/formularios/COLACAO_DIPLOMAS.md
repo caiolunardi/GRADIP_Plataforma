@@ -1,6 +1,6 @@
 # Colação de grau e Diplomas — B7
 
-Estado: candidata do PR #73, com correções da auditoria independente sobre `fa74994`, aguardando rechecagem e aceite. Não integrado nem publicado. Base do desenvolvimento: main `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c` (03/12/2026). As correções e a revalidação estão no [relatório da rodada 166](../correcoes/b7-pr73-20261203/RELATORIO.md).
+Estado: PR #73 em avaliação pelo responsável, antes do aceite/merge. O head `7c19378` foi revalidado como APTO pelo Grok e publicado para teste segundo o log do operador. A primeira configuração revelou um bloqueio do calendário COL, corrigido posteriormente com novos testes. Base do desenvolvimento: main `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c` (03/12/2026). [Correções da auditoria](../correcoes/b7-pr73-20261203/RELATORIO.md) e [correção do calendário](../correcoes/b7-calendario-20261203/RELATORIO.md).
 
 ## Escopo
 
@@ -58,6 +58,8 @@ Convocação e aviso usam o contato institucional corrente da pessoa, sem cópia
 Cancelamento motivado preserva arquivos e histórico, encerra o pedido público e cancela tarefas ainda não reservadas. Se uma tarefa correspondente estiver em execução, o cancelamento aguarda sua conclusão. Retorno de etapa invalida as etapas posteriores e as tarefas pendentes correspondentes; expedição já registrada precisa ser revisada explicitamente antes de retornar.
 
 ## Publicação posterior
+
+Na primeira configuração, habilitar COL e programar a janela em Formulários e períodos; depois salvar o mesmo semestre em Colação e Diplomas → Configurações → Colação de referência. O formulário de ensaio também respeita o calendário. Consulta, catálogo público e gravação usam a mesma lista de módulos configuráveis. Configurar datas não muda a restrição de envio ao mestre.
 
 As migrations 0061–0063 são aditivas. O operador inclui as três na atualização com backup e conferência de preservação de Pessoas, permissões e calendário. Não refaz a importação de pessoas nem altera acionadores.
 

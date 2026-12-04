@@ -1,14 +1,18 @@
 # Pendências — GRADIP Plataforma
 
-## B7 — candidata com correções da auditoria — rodadas 165–166
+## B7 — homologação e correção do calendário — rodadas 165–167
 
 - [x] Formulário de Colação, versões e anexos conectados ao atendimento da equipe.
 - [x] Fila humana de identificação, quatro etapas, parser/motor reaproveitados, confirmação humana e emissão/avisos em fila.
 - [x] Recuperação de transferência/resposta perdida e falha de encaminhamento testadas localmente.
 - [x] Revisão independente de `fa74994`: apto para integração local com ressalvas não bloqueantes; abertura real ainda pendente. [Parecer do Grok](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5d819f0cfc626393cec78794639e12497873aec9/docs/auditorias/b7-pr73-20261203/PARECER.md).
 - [x] Correções locais de B7-AUD-001 a 005 e revalidação dos testes independentes, sem aceitar formalmente os defeitos. [Relatório](../docs/correcoes/b7-pr73-20261203/RELATORIO.md).
-- [ ] Rechecagem do novo head e aceite do PR #73 antes da integração (D-015). O parecer de `fa74994` não homologa as correções posteriores.
-- [ ] Após integração: publicar pela revisão aprovada, atualizar código/manifesto e versão do Web App existente, conceder Docs e preservar o acionador atual.
+- [x] Rechecagem independente de `7c19378`: APTO em `47f470a`; nenhum achado novo reproduzido pelo revisor.
+- [x] Publicação de `7c19378` para avaliação prévia informada pelo responsável: dois portais e 31 migrations, três novas, sem reimportação, FK zero. Atualização do Apps Script informada; execução concluída sem tarefas na captura.
+- [x] Reproduzir e corrigir bloqueio do calendário COL descoberto na avaliação: lista da consulta e lista da escrita divergiam. Testes anteriores preparavam diretamente o recebimento e não cobriam esse primeiro passo.
+- [ ] Publicar a correção posterior do calendário e repetir configuração/referência/envio de ensaio pela interface. Esta correção não muda Apps Script, migrations ou dependências.
+- [ ] Aceite do PR #73 antes da integração (D-015); parecer independente de `7c19378` não é aprovação automática do código posterior.
+- [ ] Confirmar versão do Web App existente e escopo Docs na homologação real, preservando o acionador atual.
 - [ ] Conferir modelos, signatário, concordância, cerimônia por colação, conjuntos curriculares ativos e ensaio com recursos Google reais autorizados.
 - [ ] Programar a janela e liberar novos pedidos reais de Colação somente após a conferência operacional. Os registros de ensaio continuam ensaio.
 - [ ] Migração dos processos e documentos antigos das planilhas: rodada própria, com plano, validação e preservação; não foi executada nesta implementação.

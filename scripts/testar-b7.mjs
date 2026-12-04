@@ -19,7 +19,7 @@ try{
  const suites=auditoria?readdirSync('tests/auditoria-b7').filter(f=>f.endsWith('.test.mjs')).sort().map(f=>'tests/auditoria-b7/'+f):navegador?['tests/colacao/browser.test.mjs']:[
   'tests/colacao/motor-parser.test.mjs','tests/colacao/acesso.test.mjs','tests/colacao/adaptador-leitura.test.mjs',
   'tests/banco/p4_col.test.mjs','tests/banco/p4_col_documentos.test.mjs','tests/banco/p4_col_encaminhamento.test.mjs','tests/banco/p4_dip.test.mjs',
-  'tests/banco/p4_col_correcoes_auditoria.test.mjs',
+  'tests/banco/p4_col_correcoes_auditoria.test.mjs','tests/banco/p4_col_calendario.test.mjs',
   'tests/banco/p4_dip_emissao.test.mjs','tests/banco/p4_dip_proveniencia.test.mjs',
  ];
  const resultado=await new Promise((resolve,reject)=>{

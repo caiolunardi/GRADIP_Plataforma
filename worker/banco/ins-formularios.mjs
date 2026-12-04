@@ -19,13 +19,11 @@ export function validarConfiguracao(d){
  return null;
 }
 
-// Formulários integrados ao portal (B1: trancamento total; B2: abertura de
-// habilitações). O ensaio é por módulo: cada um tem a própria chave de
-// liberação (TRT_LIBERADO, HAB_LIBERADO, EXC_LIBERADO,
-// TRP_LIBERADO).
+// Consulta, catálogo público e gravação usam a mesma lista de formulários
+// integrados. Cada módulo conserva sua própria chave de liberação do ensaio.
 const CONFIGURAVEIS=FORMULARIOS.filter(f=>f.configuravel);
 const idDoModulo=`CASE s.modulo_codigo ${CONFIGURAVEIS.map(f=>`WHEN '${f.modulo}' THEN '${f.id}'`).join(' ')} END`;
-const MODULOS=`(${CONFIGURAVEIS.map(f=>`'${f.modulo}'`).join(',')})`;
+export const MODULOS_CONFIGURAVEIS_SQL=`(${CONFIGURAVEIS.map(f=>`'${f.modulo}'`).join(',')})`;
 export function consultaConfiguracao(real,ensaio=real,ensaios={}){
  const ensaioDoModulo=`CASE s.modulo_codigo ${CONFIGURAVEIS.map(f=>`WHEN '${f.modulo}' THEN ${(ensaios[f.modulo]??ensaio)?1:0}`).join(' ')} END`;
  return `SELECT json_object('agora',${INSTANTE},'ano',$ano,'editar',${real?nivelMenuSql('formularios')+'>=2':'1'},'ensaio',${ensaio?1:0},
@@ -37,14 +35,14 @@ export function consultaConfiguracao(real,ensaio=real,ensaios={}){
  'historico',json((SELECT json_group_array(json(evento)) FROM (SELECT json_object('ocorrido_em',e.ocorrido_em,'responsavel',p.nome,
  'regime',json_extract(e.detalhe_json,'$.regime'),'ativo',json_extract(e.detalhe_json,'$.ativo'),'ano',json_extract(e.detalhe_json,'$.ano')) AS evento
  FROM aud_eventos AS e LEFT JOIN pes_pessoas AS p ON p.id=e.ator_pessoa_id WHERE e.operacao_codigo='INS.SERVICO.SALVAR' AND e.entidade_tabela='ins_servicos' AND e.entidade_id=s.codigo AND e.resultado='SUCESSO' ORDER BY e.seq DESC LIMIT 10)))) AS formulario
- FROM ins_servicos AS s WHERE s.modulo_codigo IN ${MODULOS} ORDER BY s.modulo_codigo DESC,s.codigo)))) AS dados WHERE ${MARCA}`;
+ FROM ins_servicos AS s WHERE s.modulo_codigo IN ${MODULOS_CONFIGURAVEIS_SQL} ORDER BY s.modulo_codigo DESC,s.codigo)))) AS dados WHERE ${MARCA}`;
 }
 // Projeção pública explícita: nenhuma identidade, e-mail, contagem ou URL operacional.
 export async function catalogoPublico(db,agora,{ensaio=true,ensaios={}}={}){
  const linhas=(await db.prepare(`SELECT s.modulo_codigo AS modulo,s.regime,s.ativo,${estadoServico('s','?1')} AS estado,
  (SELECT min(abre_em) FROM ins_janelas WHERE servico_codigo=s.codigo AND abre_em>?1) AS proxima_abertura,
  (SELECT fecha_em FROM ins_janelas WHERE servico_codigo=s.codigo AND abre_em<=?1 AND ?1<=fecha_em ORDER BY abre_em DESC LIMIT 1) AS encerra_em
- FROM ins_servicos AS s WHERE s.modulo_codigo IN ${MODULOS} ORDER BY s.codigo`).bind(agora).all()).results??[];
+ FROM ins_servicos AS s WHERE s.modulo_codigo IN ${MODULOS_CONFIGURAVEIS_SQL} ORDER BY s.codigo`).bind(agora).all()).results??[];
  return{leitura:'OK',agora,formularios:FORMULARIOS.map(f=>{
   if(!f.configuravel)return{id:f.id,nome:f.nome,estado:'EM_PREPARACAO',visivel:true};
   const r=linhas.find(x=>x.modulo===f.modulo),e=ensaios[f.modulo]??ensaio;

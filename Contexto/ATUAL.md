@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## B7 — calendário de Colação recusado na homologação — rodada 167 (03/12/2026)
+
+O Grok revalidou `7c19378` como APTO para integração, sem novo achado, em [47f470a](https://github.com/caiolunardi/GRADIP_Plataforma/blob/47f470a06801d991e23290d4e6fdbfb8faa05c4c/docs/auditorias/b7-pr73-revalidacao-20261203/PARECER.md). O responsável publicou essa revisão para ver e aceitar antes do merge: dois portais, três migrations aplicadas (31 no total), banco/cadastros/permissões preservados, sem repetir importação e FK zero. Informou também atualização do Apps Script; a captura mostra código novo e ciclo concluído sem tarefas. O agente não conferiu a versão implantada do Web App nem homologou recursos Google reais. [Registro informado](../docs/correcoes/b7-calendario-20261203/PUBLICACAO_INFORMADA.md).
+
+Na primeira configuração pela tela, foi reproduzido `FORMULARIO_NAO_CONFIGURAVEL`: a consulta incluía Colação, mas a guarda de `INS.SERVICO.SALVAR` ainda aceitava só TRT/HAB/EXC/TRP. Corrigido o código para consulta, catálogo e gravação usarem a mesma lista do catálogo compartilhado. Sem mudança de conta/perfil, modo de ensaio, migration, Apps Script ou dependência. Novos testes cobrem configuração inicial sem SQL de ativação, referência, envio do mestre, recusa das demais contas e preservação das guardas. [Correção e evidências](../docs/correcoes/b7-calendario-20261203/RELATORIO.md).
+
+O parecer de aptidão anterior continua vinculado a `7c19378`; a correção posterior não tem aprovação independente registrada. Próximo passo operacional: publicar a revisão corrigida e repetir a configuração pela interface; homologação institucional e aceite final permanecem pendentes. PR #73 continua aberto, sem merge e sem deploy executado pelo agente.
+
 ## B7 — correções da auditoria do PR #73 — rodada 166 (03/12/2026)
 
 Sobre o head auditado `fa74994d038ccd99829295c61c6f7e47b54b1893`: corrigidos B7-AUD-004 (escrita pela pessoa confirmada; remetente só acompanha), 005 (divergência retida sem reescrever a ficha), 002 (resultado de retenção explícito na API e nos portais), 001 (leitura exige resumo e tamanho válidos) e 003 (documentação aponta para 0061/0062). Nenhuma migration foi criada ou alterada nesta correção. A autorização é revalidada no batch; a conferência iniciada continua preservada.

@@ -11,7 +11,7 @@ import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import {EQUIPE_SQL,MESTRE_ATOR} from '../pessoas-regras.mjs';
 import {servicoAberto,janelaVigente} from '../janelas-servicos.mjs';
-import {validarConfiguracao,consultaConfiguracao} from '../ins-formularios.mjs';
+import {validarConfiguracao,consultaConfiguracao,MODULOS_CONFIGURAVEIS_SQL} from '../ins-formularios.mjs';
 import {emEnsaio} from '../trt-modo.mjs';
 import {normalizarJanela} from '../../../shared/formularios-periodos.mjs';
 export {servicoAberto,janelaVigente};
@@ -28,7 +28,7 @@ export const CODIGO_HABILITACAO = /^[0-9]{4}$/;
 // o serviço é achado pelo módulo do tipo de pedido.
 
 const parse=(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null;
-const foraDaLista="EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND modulo_codigo IN ('trt','hab','exc','trp'))";
+const servicoConfiguravelSql=`EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND modulo_codigo IN ${MODULOS_CONFIGURAVEIS_SQL})`;
 const ensaioCol=env=>env.PORTAL_REAL==='1'&&env.COL_LIBERADO!=='1';
 const ensaios=env=>({trt:emEnsaio(env),hab:emEnsaioHab(env),exc:emEnsaioExc(env),trp:emEnsaioTrp(env),col:ensaioCol(env)});
 const operacoesFormularios=[{
@@ -39,7 +39,7 @@ const operacoesFormularios=[{
  codigo:'INS.SERVICO.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ins_servicos',entidadeId:d=>d.codigo,escopo:EQUIPE_SQL,validar:validarConfiguracao,
  montar:({dados:d,env})=>{
   const js=d.janelas.map(j=>({...j,...(j.remover?{}:normalizarJanela(j))})),params={versao:d.versao,regime:d.regime,ativo:d.ativo?1:0,ano:d.ano,ids:JSON.stringify(js.map(j=>j.id)),janelas:JSON.stringify(js)};
-  const precondicao=[['servico_configuravel','FORMULARIO_NAO_CONFIGURAVEL',foraDaLista],['versao','VERSAO_SUPERADA','EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND versao=$versao)']];
+  const precondicao=[['servico_configuravel','FORMULARIO_NAO_CONFIGURAVEL',servicoConfiguravelSql],['versao','VERSAO_SUPERADA','EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND versao=$versao)']];
   const escritas=[];
   for(let i=0;i<js.length;i++){
    const j=js[i],p='j'+i;
