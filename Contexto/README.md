@@ -9,7 +9,8 @@ Leia, nesta ordem:
 4. [PENDENCIAS.md](PENDENCIAS.md) — prioridades ainda abertas;
 5. [MANDATOS_BANCO_CLAUDE_GROK.md](MANDATOS_BANCO_CLAUDE_GROK.md) — mandatos, referências das duas branches e condições para auditoria;
 6. [Roadmap do portal](../docs/portal/ROADMAP.md) — evolução futura, incluindo a extensão Chrome de apoio aos servidores no Júpiter;
-7. [rodadas/](rodadas/) — história datada por marco.
+7. [Servidor do IPUSP — acesso e retomada da homologação](../docs/infra/SERVIDOR_IPUSP_ACESSO_E_HOMOLOGACAO.md) — comando de login, ambiente informado e limites; acesso preparado, sem implantação;
+8. [rodadas/](rodadas/) — história datada por marco.
 
 **Política vigente por risco (D-015):** frontend demonstrativo/estático pode ser entregue direto na main com verificações proporcionais; banco, autenticação, autorização, integrações, APIs e dados reais requerem branch/PR, auditoria independente e aceite. A nova Norma Frontend/UX foi ratificada no Lunaris DEV (D-017). Handoff local é autossuficiente; norma universal não substitui contexto específico deste produto.
 

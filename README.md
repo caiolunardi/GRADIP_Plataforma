@@ -34,6 +34,10 @@ A navegação principal usa **somente sidebar**. Abas internas de fluxos como Di
 
 O catálogo desta branch tem 29 rotas: 15 do aluno, 13 da equipe e uma entrada de laboratório. A API e a matriz de acessos determinam o que cada pessoa pode consultar ou alterar.
 
+## Servidor do IPUSP — acesso preparado
+
+O acesso SSH de Caio foi testado em 04/12/2026. O [guia de acesso e retomada da homologação](docs/infra/SERVIDOR_IPUSP_ACESSO_E_HOMOLOGACAO.md) reúne o comando PowerShell, localização da chave, ambiente Podman rootless e os próximos passos. Primeiro concluir e validar o portal no ambiente atual; a adaptação e a implantação no servidor ainda serão preparadas.
+
 ## Publicação da instância com dados reais
 
 Usar o operador fixado na revisão entregue no chat: [laboratorio/pessoas-reais/README.md](laboratorio/pessoas-reais/README.md). Ele confere o alvo, reutiliza a custódia privada e publica os dois Workers com o binding existente.
