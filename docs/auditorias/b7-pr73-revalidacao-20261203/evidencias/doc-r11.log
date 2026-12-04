@@ -1,0 +1,13 @@
+✔ DOC-R11: validação dos anexos pelo campo do formulário (1.368327ms)
+✔ DOC-R11: o envio grava o pedido e os anexos com o nome definitivo; o bilhete de cada um leva o arquivo à pasta do aluno com esse nome (1051.198599ms)
+✔ DOC-R11: nome do anexo sem caracteres proibidos; um anexo só do campo fica sem número (587.349344ms)
+✔ DOC-R11: o envio recusa o anexo fora do campo e o pedido com a pasta do aluno a escolher, sem gravar nada (581.120804ms)
+✔ DOC.ANEXO.LIBERAR: só o titular; nova chamada troca o bilhete; fora do prazo recusa e a rotina encerra o anexo esquecido (991.66169ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3809.200289

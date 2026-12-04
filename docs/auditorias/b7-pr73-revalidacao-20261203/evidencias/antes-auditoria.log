@@ -1,0 +1,100 @@
+✖ auditoria: correção retida preserva a ficha e a resposta não explica a retenção (888.983475ms)
+✖ auditoria: correção que aponta divergência não reescreve a ficha (815.953318ms)
+✔ auditoria: nome e número iniciados por sinal de fórmula saem neutralizados e entre aspas (0.749485ms)
+✔ auditoria: conta sem cadastro protocola a própria colação e não alcança outro serviço nem outro pedido (1658.124974ms)
+✔ auditoria: a mesma chave com outro conteúdo não altera o protocolo (1349.401824ms)
+✔ auditoria: Gmail cadastrado não vira destinatário institucional; o e-mail só declarado não entra na mensagem (2297.722138ms)
+✔ auditoria: arquivo ainda pendente não libera a etapa; ensaio não vira processo real ao liberar o serviço (1960.314976ms)
+✖ auditoria: vincular o pedido a outra pessoa tira da conta que enviou o poder de alterar a ficha (1543.384861ms)
+✔ auditoria: leitura com resumo conferido entrega os bytes e não o identificador do arquivo (4.164774ms)
+✔ auditoria: resumo divergente não entrega bytes (0.806576ms)
+✖ auditoria: autorização sem resumo não entrega bytes (1.34798ms)
+✔ auditoria: o corpo não escolhe o arquivo; identificador solto não é lido (0.83517ms)
+✔ auditoria: um conjunto ativo apto continua apto; zero não é ausência (3.02087ms)
+✔ auditoria: dois conjuntos ativos não desempatam pelo mais novo nem pelo primeiro (0.561536ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 10
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12071.362538
+
+✖ failing tests:
+
+test at tests/auditoria-b7/correcao-retida.test.mjs:9:1
+✖ auditoria: correção retida preserva a ficha e a resposta não explica a retenção (888.983475ms)
+  AssertionError [ERR_ASSERTION]: a resposta ao aluno precisa dizer que a correção não entrou na ficha
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///tmp/gradip-antes/tests/auditoria-b7/correcao-retida.test.mjs:23:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/auditoria-b7/correcao-retida.test.mjs:26:1
+✖ auditoria: correção que aponta divergência não reescreve a ficha (815.953318ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'RG COM DIVERGENCIA'
+  - 'RG-FICTICIO'
+       ^
+  
+      at TestContext.<anonymous> (file:///tmp/gradip-antes/tests/auditoria-b7/correcao-retida.test.mjs:34:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'RG COM DIVERGENCIA',
+    expected: 'RG-FICTICIO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/auditoria-b7/jornada-worker.test.mjs:166:1
+✖ auditoria: vincular o pedido a outra pessoa tira da conta que enviou o poder de alterar a ficha (1543.384861ms)
+  AssertionError [ERR_ASSERTION]: {"antes":"RG-FICTICIO","ficha":"RG ALTERADO PELO REMETENTE","resposta":"SUCESSO"}
+      at TestContext.<anonymous> (file:///tmp/gradip-antes/tests/auditoria-b7/jornada-worker.test.mjs:189:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'SUCESSO',
+    expected: 'SUCESSO',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/auditoria-b7/leitura-sem-resumo.test.mjs:35:1
+✖ auditoria: autorização sem resumo não entrega bytes (1.34798ms)
+  AssertionError [ERR_ASSERTION]: {"sha":null,"r":{"ok":true,"documento_id":"documento-ficticio","sha256":"caf8c1b06d7bd8ccecdac33a62e9e3f4c6c8c601e3126c5f312a8769c20a9c45","tamanho_bytes":40,"conteudo_base64":"JVBERi0xLjQKRG9jdW1lbnRvIGZpY3RpY2lvIGRhIGF1ZGl0b3JpYQ=="}}
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///tmp/gradip-antes/tests/auditoria-b7/leitura-sem-resumo.test.mjs:39:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT:1

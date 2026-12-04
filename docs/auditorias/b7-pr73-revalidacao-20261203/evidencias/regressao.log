@@ -1,0 +1,30 @@
+✔ DOC: a restrição de titularidade da Colação preserva a recusa do bilhete avulso por DOC-R11 (519.236591ms)
+✔ B7-AUD-004: confirmação revoga correção e novo bilhete do remetente; titular confirma e remetente só acompanha protocolo (1018.830628ms)
+✔ B7-AUD-002: início da conferência entre commit da correção e reação mantém trabalho da equipe e avisa a retenção (829.608943ms)
+✔ B7-AUD-005: correção divergente tem motivo e evento públicos, mantém habilitações e anexos da ficha e repete sem duplicar (928.653386ms)
+✔ COL: confirmação humana da primeira versão elegível após correção pendente continua encaminhando normalmente (807.158727ms)
+✔ B7-AUD-001: consumo da leitura no Worker exige resumo e tamanho, sem gastar o bilhete em uma recusa (730.620241ms)
+✔ B7: anexo pendente vai à pasta do protocolo; identificação posterior só agenda a mudança para a pessoa confirmada (1136.425149ms)
+✔ B7: identificação durante o envio não muda a pasta da transferência aberta e move o arquivo somente após a conclusão (822.033151ms)
+✔ B7: leitura é de uso único, vinculada ao documento e revogada ao sair da sessão (888.576435ms)
+▶ B7: leitura recusa vencimento, perfil revogado, documento retirado, outro processo e cancelamento
+  ✔ prazo (785.185465ms)
+  ✔ perfil (795.647848ms)
+  ✔ retirada (750.596708ms)
+  ✔ cancelamento (755.942789ms)
+✔ B7: leitura recusa vencimento, perfil revogado, documento retirado, outro processo e cancelamento (3088.275628ms)
+✔ B7: fila de identificação lê somente anexos da versão atual e perde a leitura após decisão (797.364506ms)
+✔ B7: Web App lê somente o arquivo devolvido pela autorização e entrega os bytes com hash sem expor o ID do Drive (4.558264ms)
+✔ B7: leitura recusada, conteúdo alterado e arquivo acima do limite não entregam bytes (345.481624ms)
+✔ B7: leitor não aceita referência direta de arquivo nem mistura campos de envio e leitura (2.589934ms)
+✔ B7-AUD-001: autorização sem tamanho válido, resumo malformado ou tamanho divergente não entrega bytes (2.699984ms)
+✔ Colação: remetente de pedido confirmado a outra pessoa vê protocolo sem formulário, dados ou retomada de anexo (0.846295ms)
+✔ Colação: retenção aparece no formulário e no acompanhamento sem apresentar a versão como aplicada (0.614156ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7359.812752
