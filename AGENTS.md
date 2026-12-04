@@ -20,6 +20,12 @@ Para cada entrega funcional:
 
 Tecnologia, persistência e apresentação podem ser adaptadas mantendo o contrato funcional. Defeitos antigos não viram requisitos de reprodução. Divergências sem decisão são registradas no item afetado; decisões já aprovadas não devem ser reabertas.
 
+## Ordem vigente dos próximos pacotes
+
+Decisão do responsável em 04/12/2026: **B10 → B8 → B9**. **B11 fica para depois de B8/B9 e da especificação própria que o responsável enviará.** Os identificadores dos pacotes não definem sua prioridade numérica.
+
+B10 cobre a Estrutura Curricular e os dados necessários para preparar a grade. Não antecipar nele o fluxo de preenchimento, as áreas de secretarias/docentes, suas permissões, etapas ou ratificações. As duas áreas próprias fazem parte do futuro B11; o protótipo atual não é contrato aprovado para esse novo fluxo. A configuração de Drive por setor permanece prevista para B11.
+
 ## Acervo histórico e publicação
 
 A possível transferência das fontes do repositório antigo para este é uma intenção futura de acervo histórico, sem execução como parte da plataforma. Não mover, copiar em massa, arquivar ou desativar o repositório antigo por inferência desta premissa. Arquivamento das fontes e migração de dados operacionais são trabalhos distintos.

@@ -8,6 +8,8 @@
 
 **Premissa permanente reafirmada em 04/12/2026:** seguir os contratos, as regras de negócio e as funcionalidades já estabelecidas no legado, com as mudanças previamente autorizadas. Cada entrega registra fontes e correspondência com a implementação/testes; aviso, menu, rota, filtros e atendimento fazem parte da jornada. [Critérios de paridade com o legado](PREMISSA_DE_PARIDADE_COM_LEGADO.md).
 
+**Ordem vigente decidida em 04/12/2026: B10 → B8 → B9.** B11 fica para depois desses pacotes e da especificação que o responsável preparará para a grade, incluindo áreas próprias de secretarias e docentes, permissões e preenchimento. B10 entrega a Estrutura Curricular e sua base de preparação da grade, sem antecipar esse fluxo. Os números B8–B11 continuam sendo identificadores, não ordem de execução.
+
 ## 1. Base desta proposta
 
 - **Legado:** `caiolunardi/Sistemas_IPUSP_GoogleScript`, `main` fixado em `01f944dd429880365e681a8cfb2c3746f5243930`.
@@ -76,13 +78,13 @@ As quantidades abaixo são **estimativas de engenharia iniciais**, não mediçõ
 | B5 | **Trancamento Parcial + gerenciador.** | B3/B4; estados e resultados reais levantados. | 1–2 após levantamento | Preferência das disciplinas preservada e equipe consegue decidir/registrar resultado e comunicar. Não impor deferimento automático por créditos. |
 | B6 | **Regras Curriculares + simulador de créditos do aluno.** | B3; currículos de referência necessários às regras. | 2–3 | Equipe administra os conjuntos e o aluno simula usando somente regras ativas, sem gravar dados da simulação. Base pronta para análise do Diplomas. |
 | B7 | **Colação + gerenciador de Colação/Diplomas + fila de identificação em Pessoas.** | B0/B6; documentos/Drive/templates/contatos configurados. | 4–6 | Protocolo mesmo com cadastro pendente, anexos/versionamento, conferência cadastral, encaminhamento, quatro etapas, análise e documentos/avisos funcionais. Não liberar o formulário isolado. |
+| B10 | **Estrutura Curricular completa + dados de preparação da grade.** | B3/B6. | 3–5 | CSV/PDF/OCR, prévia confirmada, alterações/ajustes separados, currículos e oferta efetiva; dados de preparação preservados, sem implementar o preenchimento departamental ou as permissões do B11. |
 | B8 | **2ª via BUSP + gerenciador.** | Levantamento externo concluído; integrações exigidas pelo processo. | 1–2 depois de dimensionar | Fluxo real completo da solicitação à entrega/encerramento, com comprovantes se aplicáveis. |
 | B9 | **Intercâmbio: inclusão e exclusão + gerenciador das modalidades.** | Levantamento, público/autenticação e calendário de cada modalidade. | 2–3 depois de dimensionar | Cada modalidade tem prazo, campos, decisões e acompanhamento próprios; sem mistura de inclusão e exclusão. |
-| B10 | **Estrutura Curricular completa + preparação da grade.** | B3/B6. | 3–5 | CSV/PDF/OCR, prévia confirmada, alterações/ajustes separados, currículos e oferta efetiva; grade preparada sem perder dados anteriores. |
-| B11 | **Preenchimento das secretarias + gerenciador da grade + grade pública.** | B10; escopos e fluxos departamentais confirmados; mecanismo de armazenamento por setor definido. | 3–5, a recalibrar com a conexão setorial | Secretaria preenche seu escopo e configura seu destino Google Drive com validação e autorização por unidade; Graduação administra/confere; aluno consulta grade e versões/PDF. Rotinas existentes de conflitos e práticas preservadas. |
+| B11 | **Áreas de secretarias e docentes + fluxo da grade + consulta pública. Adiado.** | Após B8/B9; base B10 e nova especificação do responsável sobre áreas, permissões, preenchimento e etapas; armazenamento por setor. | A redimensionar depois da especificação | Fluxo especial da grade implementado conforme o prompt futuro, com áreas próprias de secretarias/docentes, escopos, administração/consolidação e publicação definidos; Drive por setor e preservação de versões. O protótipo não define essas decisões. |
 | B12 | Fechamento da migração e operação. | Pares publicados; pendências de fonte resolvidas. | 1 | Contadores coerentes, fontes antigas identificadas como arquivo/legado, rotinas/recuperação conferidas e saldo explícito do que é evolução nova. |
 
-**Faixa inicial:** 22–36 rodadas para o conjunto, sendo 15–25 até os pedidos B1–B9, incluindo as bases compartilhadas. BUSP/Intercâmbio têm faixa provisória: sem regras/código não há estimativa fechada. Pendência de um deles não paralisa os demais.
+**Faixa histórica inicial de 30/11, não recalculada para o novo B11:** 22–36 rodadas para o conjunto, sendo 15–25 até os pedidos B1–B9, incluindo as bases compartilhadas. BUSP/Intercâmbio têm faixa provisória: sem regras/código não há estimativa fechada. Pendência de um deles não paralisa os demais. O total deverá ser revisto após a nova especificação do B11.
 
 ### Visão de calendário para organizar o trabalho
 
@@ -93,7 +95,7 @@ Se conseguirmos sustentar **3–4 rodadas completas por semana**, sem esperar ac
 | Primeiras 3–5 rodadas | B0–B2: TRT fora da condição de mero ensaio e Habilitações com atendimento completo. |
 | Primeiras 6–11 rodadas | B3–B5 também entregues: catálogo, Exclusão e Parcial, desde que os gerenciadores ausentes tenham sido levantados. |
 | Primeiras 12–20 rodadas | Regras/simulador e Colação/Diplomas integrados, sem pendência de infraestrutura documental. |
-| Rodadas seguintes | BUSP/Intercâmbio, Estrutura/Grade completas e consolidação, conforme as faixas da tabela. |
+| Rodadas seguintes | Ordem vigente: B10 → B8 → B9. B11 depois, com a especificação do responsável para as áreas e o fluxo da grade. |
 
 Não esperar uma grande publicação no final. Cada par concluído pode entrar em operação e já economizar trabalho do setor. Se o calendário acadêmico exigir Colação antes de outro serviço, antecipar o **pacote B6+B7 inteiro**, sem separar formulário e atendimento.
 
@@ -160,6 +162,9 @@ Se a fonte externa não chegar, manter o link/fluxo antigo identificado como leg
 
 ### B10/B11 — Estrutura e Grade
 
+**Atualização de escopo — 04/12/2026:** começar por B10; depois B8 e B9. A definição e implementação de B11 aguardam o prompt do responsável para o novo fluxo da grade. Secretarias e docentes terão áreas próprias, mas permissões, dados de preenchimento, etapas e efeitos das decisões ainda serão especificados. Não tratar o desenho visual anterior como aprovação desse funcionamento, nem antecipar essas escolhas dentro do B10. Os requisitos de legado abaixo continuam como referências a confrontar com a futura especificação.
+
+
 **Acréscimo solicitado em 02/12/2026:** a futura área das secretarias deve oferecer configuração do Google Drive do próprio setor, com validação de pasta/acesso, responsáveis autorizados e separação por unidade. A raiz já configurada do GRADIP permanece independente. A forma de conexão (pasta compartilhada ao adaptador ou autorização de outra conta) será definida no desenho do pacote; [requisito e proposta inicial no roadmap](ROADMAP.md#google-drive-por-setor--área-das-secretarias).
 
 Estrutura completa: importação CSV preferencial e complemento PDF/OCR conforme o contrato; prévia assinada/conferida, aliases/currículos/habilitações, ajustes manuais separados da origem e disciplinas de outras unidades. Trocar currículo/oferta não pode apagar o que foi ajustado ou preparado sem uma decisão explícita.
@@ -223,6 +228,6 @@ Reversão operacional não é restaurar todo o D1 sobre solicitações posterior
 
 ## 10. Próximo pacote recomendado
 
-**B0+B1: revisar o que já foi publicado e fechar Trancamento Total para operação completa**, reaproveitando a implementação existente. Em paralelo de calendário, coletar as lacunas L-01 para que elas não parem Exclusão/Parcial quando chegar sua vez. Depois, **Habilitações**, cujo par e regras estão mais completos no repositório.
+**B10: completar a Estrutura Curricular e os dados de preparação da grade**, seguindo contratos e fontes do legado, enquanto o responsável testa Colação/Diplomas. Depois, **B8 (BUSP)** e **B9 (Intercâmbio)**, com o levantamento dos processos antes de implementar as regras que ainda não têm fonte completa. **B11 será retomado após B8/B9 e a especificação do responsável** para áreas próprias de secretarias/docentes e o fluxo especial da grade.
 
 Este documento não implementou módulos, mudou calendário, autorizou e-mails ou promoveu o ensaio do mestre. O pedido atual é de leitura e cronograma; a execução segue por pacotes completos, com decisões agrupadas, conferência e revisão proporcionais.

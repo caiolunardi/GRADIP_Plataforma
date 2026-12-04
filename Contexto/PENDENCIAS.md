@@ -1,5 +1,14 @@
 # Pendências — GRADIP Plataforma
 
+## Próximos pacotes — ordem vigente de 04/12/2026
+
+- [ ] **B10 primeiro:** Estrutura Curricular e dados de preparação da grade, com contratos do legado e funcionamento completo no app. Não incluir as áreas/permissões/etapas de B11.
+- [ ] **B8 depois de B10:** BUSP, com fontes/regras levantadas e formulário/configurações/gerenciador juntos.
+- [ ] **B9 depois de B8:** Intercâmbio, inclusão e exclusão com seus contratos e atendimento completos.
+- [ ] **B11 adiado para depois de B8/B9:** aguardar especificação do responsável para áreas próprias de secretarias e docentes, permissões e fluxo especial da grade. Drive setorial permanece nesse pacote.
+
+[Decisão e limites](rodadas/2026-12-04-172-ordem-b10-b8-b9.md).
+
 ## Paridade funcional e acervo — rodada 171 (04/12/2026)
 
 - [x] Registrar a premissa obrigatória de preservar regras, contratos e funcionalidades do legado, com correspondência de fontes e evidências por entrega. [Orientação](../docs/portal/PREMISSA_DE_PARIDADE_COM_LEGADO.md).

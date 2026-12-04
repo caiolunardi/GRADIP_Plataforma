@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Próximos pacotes: B10 → B8 → B9 — rodada 172 (04/12/2026)
+
+O responsável decidiu avançar com B10, B8 e B9 nessa ordem enquanto testa Diplomas. B11 fica para depois de B8/B9 e do prompt que ele preparará para a grade: áreas próprias de secretarias e docentes, permissões e fluxo especial. B10 prepara a Estrutura Curricular e os dados necessários à grade sem antecipar essas escolhas.
+
+Ordem registrada nas instruções para agentes, cronograma, roadmap e decisões. Atualização apenas documental; nenhum código/ambiente foi alterado, nem foi iniciada a implementação de B10 nesta rodada. A revisão funcional entregue para o teste de Diplomas continua `2a45207`.
+
+[Registro da rodada](rodadas/2026-12-04-172-ordem-b10-b8-b9.md).
+
 ## Premissa permanente de paridade com o legado — rodada 171 (04/12/2026)
 
 O responsável reafirmou que toda implementação nova segue os contratos, regras de negócio e funcionalidades do repositório Apps Script, respeitando as mudanças já autorizadas. Registrados [AGENTS.md](../AGENTS.md) na raiz e a [premissa de paridade](../docs/portal/PREMISSA_DE_PARIDADE_COM_LEGADO.md), ligados à entrada de contexto, README, matriz e cronograma. Cada entrega identifica fontes e a correspondência regra/funcionalidade → implementação → evidência. O circuito inclui a chegada do pedido ao lugar correto na equipe, e não apenas o envio pelo aluno.

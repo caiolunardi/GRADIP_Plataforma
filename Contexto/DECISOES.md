@@ -344,3 +344,12 @@ Cada pacote deve identificar a fonte antiga utilizada e a correspondência regra
 O responsável considera trazer futuramente o conteúdo do repositório antigo para o novo **como acervo histórico, sem função executável na plataforma**. Esta rodada registra a intenção; não inicia transferência, arquivamento/desativação dos sistemas antigos ou migração de dados.
 
 [Premissa e critério de verificação](../docs/portal/PREMISSA_DE_PARIDADE_COM_LEGADO.md) · [Instruções para agentes](../AGENTS.md) · [Rodada 171](rodadas/2026-12-04-171-premissa-paridade-legado.md).
+
+
+## Ordem dos próximos pacotes e adiamento do B11 (04/12/2026)
+
+O responsável definiu a sequência **B10 → B8 → B9** e pediu deixar B11 para depois de B8/B9. Precisa elaborar o funcionamento da área das secretarias e suas permissões; confirmou também uma área própria dos docentes para preencher informações da grade. Enviará uma especificação dedicada para o fluxo especial da grade horária.
+
+B10 mantém Estrutura Curricular e dados de preparação da grade, sem antecipar as áreas, permissões, preenchimento ou etapas do B11. O protótipo visual anterior não é aprovação dessas escolhas. Drive por setor permanece requisito do B11. BUSP/Intercâmbio seguem a premissa de preservar regras e funcionalidades conhecidas, completando as fontes faltantes antes de implementá-las.
+
+Esta decisão altera a ordem e o limite dos pacotes; não implementa o novo fluxo, não modifica Diplomas nem inicia publicação. [Rodada 172](rodadas/2026-12-04-172-ordem-b10-b8-b9.md).
