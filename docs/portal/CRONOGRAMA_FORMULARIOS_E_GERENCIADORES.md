@@ -6,6 +6,8 @@
 
 **Diretriz do responsável, reforçada em 03/12/2026:** toda implementação de formulário deve funcionar de ponta a ponta no app, das configurações às funcionalidades. Formulário, configurações operacionais, gerenciador e integrações pertinentes são uma entrega conjunta. Receber pedidos sem permitir configurar o serviço e concluir o atendimento não encerra a entrega.
 
+**Premissa permanente reafirmada em 04/12/2026:** seguir os contratos, as regras de negócio e as funcionalidades já estabelecidas no legado, com as mudanças previamente autorizadas. Cada entrega registra fontes e correspondência com a implementação/testes; aviso, menu, rota, filtros e atendimento fazem parte da jornada. [Critérios de paridade com o legado](PREMISSA_DE_PARIDADE_COM_LEGADO.md).
+
 ## 1. Base desta proposta
 
 - **Legado:** `caiolunardi/Sistemas_IPUSP_GoogleScript`, `main` fixado em `01f944dd429880365e681a8cfb2c3746f5243930`.

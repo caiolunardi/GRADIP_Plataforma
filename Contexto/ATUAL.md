@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## Premissa permanente de paridade com o legado — rodada 171 (04/12/2026)
+
+O responsável reafirmou que toda implementação nova segue os contratos, regras de negócio e funcionalidades do repositório Apps Script, respeitando as mudanças já autorizadas. Registrados [AGENTS.md](../AGENTS.md) na raiz e a [premissa de paridade](../docs/portal/PREMISSA_DE_PARIDADE_COM_LEGADO.md), ligados à entrada de contexto, README, matriz e cronograma. Cada entrega identifica fontes e a correspondência regra/funcionalidade → implementação → evidência. O circuito inclui a chegada do pedido ao lugar correto na equipe, e não apenas o envio pelo aluno.
+
+A possível transferência das fontes antigas para este repositório fica registrada como **acervo histórico futuro**, sem execução no novo app. Nenhuma transferência ou alteração funcional foi feita nesta rodada. O responsável informou estar publicando e iria conferir o caminho da Colação; isso não comprova ainda o resultado do deploy ou da conferência. A revisão funcional entregue continua sendo `2a45207260bb8505e9c34f309b3ac31fadbe2526`. Este incremento é documental e não exige repetir sua publicação.
+
+[Registro da rodada](rodadas/2026-12-04-171-premissa-paridade-legado.md).
+
 ## B7 — entrada correta no gerenciador — rodada 170 (04/12/2026)
 
 O responsável mostrou no PDF que o pedido chegava à notificação, mas o clique abria a Comunidade, o selo não aparecia em Diplomas e o filtro da colação mostrava zero processos. Corrigidos destino/selos das notificações COL e a entrada do gerenciador: pedidos ainda sem processo aparecem junto aos filtros, com acesso ao detalhe e à conferência de identificação no próprio Diplomas. A decisão reutiliza a fila e as permissões de Pessoas; não confirma cadastro automaticamente nem amplia autorização.

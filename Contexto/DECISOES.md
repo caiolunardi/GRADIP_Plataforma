@@ -333,3 +333,14 @@ O responsável corrigiu expressamente a implementação: o aluno **não anexa hi
 ## Aplicação da diretriz de ponta a ponta — gerenciador COL (04/12/2026)
 
 No PDF “Tem outro bug no formulário”, o responsável reiterou que a entrega deve funcionar tanto para aluno quanto para servidor. A correção da rodada 170 inclui entrada pelos avisos e pelo menu, filtros, pedidos pendentes e transição ao processo. A conferência humana é oferecida no detalhe de Diplomas, reutilizando as operações e a autorização de Pessoas. Isto muda o acesso pela interface, sem modificar quem pode confirmar uma identidade. Pedidos já registrados não precisam ser reenviados. [Rodada 170](rodadas/2026-12-04-170-b7-gerenciador.md).
+
+
+## Premissa permanente — contratos e funcionalidades do legado (04/12/2026)
+
+O responsável reiterou que as novas implementações devem seguir os contratos, as regras de negócio e as funcionalidades já estabelecidas em `caiolunardi/Sistemas_IPUSP_GoogleScript`. A continuidade inclui os dois lados do atendimento e a ligação entre eles: configuração, formulário, pedido, avisos/selos/rotas, filtros, gerenciador, saídas e acompanhamento. A falha do percurso do pedido de Colação até a equipe foi apresentada como exemplo do que uma entrega de ponta a ponta precisa cobrir.
+
+Cada pacote deve identificar a fonte antiga utilizada e a correspondência regra/funcionalidade → implementação → evidência. Preservar as decisões posteriores já autorizadas na plataforma; não reabrir login alternativo, contatos, identidade ou responsabilidade pelos históricos da Colação. A adaptação tecnológica não autoriza mudar silenciosamente o processo, mas também não exige reproduzir defeitos antigos. Dúvidas sem decisão ficam identificadas no item afetado.
+
+O responsável considera trazer futuramente o conteúdo do repositório antigo para o novo **como acervo histórico, sem função executável na plataforma**. Esta rodada registra a intenção; não inicia transferência, arquivamento/desativação dos sistemas antigos ou migração de dados.
+
+[Premissa e critério de verificação](../docs/portal/PREMISSA_DE_PARIDADE_COM_LEGADO.md) · [Instruções para agentes](../AGENTS.md) · [Rodada 171](rodadas/2026-12-04-171-premissa-paridade-legado.md).

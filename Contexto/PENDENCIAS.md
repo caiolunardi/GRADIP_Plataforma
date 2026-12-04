@@ -1,5 +1,12 @@
 # Pendências — GRADIP Plataforma
 
+## Paridade funcional e acervo — rodada 171 (04/12/2026)
+
+- [x] Registrar a premissa obrigatória de preservar regras, contratos e funcionalidades do legado, com correspondência de fontes e evidências por entrega. [Orientação](../docs/portal/PREMISSA_DE_PARIDADE_COM_LEGADO.md).
+- [ ] Aplicar e registrar essa correspondência nos próximos pacotes e correções; não foi declarada auditoria completa de paridade dos módulos existentes.
+- [ ] Conferência do responsável da rota da Colação no ambiente publicado após `2a45207`: ele informou estar fazendo deploy e iria testar; resultado ainda não informado.
+- [ ] Futuramente, definir a transferência das fontes e documentação antigas como acervo histórico sem execução na plataforma. Intenção registrada, trabalho não iniciado; migração de dados operacionais é assunto distinto.
+
 ## B7 — homologação e formulário completo — rodadas 165–170
 
 - [x] Formulário de Colação, versões e anexos conectados ao atendimento da equipe.
