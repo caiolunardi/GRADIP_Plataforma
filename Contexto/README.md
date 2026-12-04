@@ -14,3 +14,5 @@ Leia, nesta ordem:
 **Política vigente por risco (D-015):** frontend demonstrativo/estático pode ser entregue direto na main com verificações proporcionais; banco, autenticação, autorização, integrações, APIs e dados reais requerem branch/PR, auditoria independente e aceite. A nova Norma Frontend/UX foi ratificada no Lunaris DEV (D-017). Handoff local é autossuficiente; norma universal não substitui contexto específico deste produto.
 
 Não confundir este laboratório com os apps atuais em produção. Nenhum dado institucional real ou token deve ser usado no beta visual.
+
+**Critério obrigatório para formulários:** entregar formulário, gerenciador, funcionalidades e configurações operacionais funcionando de ponta a ponta no app. A jornada de validação começa na primeira configuração pela interface, antes de enviar e atender o pedido; SQL de preparação não substitui essa prova. Configurações ou integrações pendentes impedem declarar a entrega integralmente concluída. Ver a diretriz permanente de 03/12 em [DECISOES.md](DECISOES.md) e o [circuito obrigatório](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md#2-unidade-de-entrega-obrigatória).

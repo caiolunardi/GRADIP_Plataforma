@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Diretriz permanente — entrega completa de cada formulário (03/12/2026)
+
+O responsável reforçou que toda implementação deve funcionar de ponta a ponta no app, desde as configurações até as funcionalidades. O critério vale para todos os formulários e seus gerenciadores: configurar pela interface, enviar, atender, integrar documentos/comunicações pertinentes e acompanhar o resultado. A prova integrada deve começar sem configuração do serviço; SQL de ativação ou referência não substitui essa etapa. Pendências de configuração/homologação mantêm o estado parcial. Registrado em [DECISOES.md](DECISOES.md), no ponto de entrada [README.md](README.md) e no [circuito obrigatório](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md#2-unidade-de-entrega-obrigatória).
+
 ## B7 — calendário de Colação recusado na homologação — rodada 167 (03/12/2026)
 
 O Grok revalidou `7c19378` como APTO para integração, sem novo achado, em [47f470a](https://github.com/caiolunardi/GRADIP_Plataforma/blob/47f470a06801d991e23290d4e6fdbfb8faa05c4c/docs/auditorias/b7-pr73-revalidacao-20261203/PARECER.md). O responsável publicou essa revisão para ver e aceitar antes do merge: dois portais, três migrations aplicadas (31 no total), banco/cadastros/permissões preservados, sem repetir importação e FK zero. Informou também atualização do Apps Script; a captura mostra código novo e ciclo concluído sem tarefas. O agente não conferiu a versão implantada do Web App nem homologou recursos Google reais. [Registro informado](../docs/correcoes/b7-calendario-20261203/PUBLICACAO_INFORMADA.md).

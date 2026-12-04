@@ -306,3 +306,13 @@ Após confirmar a publicação das correções prioritárias, o responsável aut
 A autorização abrange formulário e gerenciador juntos, identificação humana, anexos, etapas, documentos e avisos, em branch/PR com testes locais. Preserva as decisões de login alternativo e de não substituir valor ausente por zero; não inventa regra acadêmica, signatário ou configuração real. DP-19: o encaminhamento ocorre após confirmar o fato, sem desfazer protocolo ou identificação se falhar. A conta do GRADIP usa o Drive institucional já configurado; conectar Drive de cada secretaria fica para B11, conforme solicitado.
 
 Esta candidata não autoriza merge, deploy, e-mail real nem operação no banco compartilhado; segue a revisão independente/aceite da D-015. A configuração e a homologação Google são posteriores. [Rodada 165](rodadas/2026-12-03-165-b7-colacao-diplomas.md).
+
+## Diretriz permanente do responsável — 03/12/2026: formulário completo inclui configurações e operação no app
+
+O responsável determinou: “em toda implementacao de formulario, ela tem que funcionar de ponta a ponta no app, desde as funcionalidades ate as configurações”. Aplica-se a todos os formulários, gerenciadores e seus fechamentos, reforçando a entrega por pares completos de 30/11.
+
+Configurações funcionais próprias do serviço fazem parte da entrega: habilitação, calendário, referência acadêmica, regras, modelos, destinos e opções pertinentes precisam funcionar no app, com autorização, validação e persistência. O circuito inclui envio do aluno, anexos, atendimento da equipe, decisões, documentos/comunicações aplicáveis, acompanhamento e histórico. Não considerar concluído um formulário cuja configuração necessária ou atendimento ainda não funcione.
+
+A prova de ponta a ponta deve começar no estado inicial, sem configurações do serviço, e percorrer a configuração pela interface antes do envio e atendimento. É permitido preparar infraestrutura e identidades fictícias; ativar o serviço, cadastrar a referência ou preencher configurações diretamente por SQL não comprova essas etapas e não pode ser a única evidência do circuito completo. Testes de domínio continuam úteis, mas não substituem a jornada integrada.
+
+Cada entrega registra a revisão testada, as etapas executadas, o resultado e as pendências. Configuração ou homologação externa pendente mantém a entrega explicitamente parcial; não anunciar prontidão integral apenas com suítes locais aprovadas. A diretriz não altera as autorizações de merge, publicação ou envio real já estabelecidas na D-015. [Critério operacional e prova mínima](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md#2-unidade-de-entrega-obrigatória).

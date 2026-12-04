@@ -2,9 +2,9 @@
 
 **Data:** 30/11/2026. **Estado:** planejamento solicitado pelo responsável; não é autorização de publicação nem declaração de funcionalidades já entregues.
 
-**Atualização B7 — 03/12/2026:** implementação candidata em `feat/b7-colacao-diplomas-20261203`, sobre `main` `4a566b5`. Formulário, gerenciador, identificação, parser/motor, anexos, emissão e avisos estão conectados e testados localmente. Revisão independente e configuração/homologação Google ainda pendentes; não publicado. [Contrato](../formularios/COLACAO_DIPLOMAS.md) e [validação](../formularios/validacao-b7/RELATORIO.md). As descrições abaixo conservam a base histórica do planejamento de 30/11.
+**Atualização B7 — 03/12/2026:** candidata em `feat/b7-colacao-diplomas-20261203`, sobre `main` `4a566b5`. O head `7c19378` foi revalidado como APTO pelo Grok e publicado para avaliação segundo o log do responsável, antes do aceite/merge. A primeira configuração revelou bloqueio do calendário COL, corrigido em `adad4a2`, com prova da configuração pela interface; aguarda republicação/reteste. A homologação institucional continua pendente. [Contrato](../formularios/COLACAO_DIPLOMAS.md) e [correção/evidências](../correcoes/b7-calendario-20261203/RELATORIO.md). As descrições abaixo conservam a base histórica do planejamento de 30/11.
 
-**Diretriz do responsável:** ao implementar cada formulário, seu respectivo gerenciador deve ficar funcional também. Uma tela que só recebe pedidos, sem permitir que a equipe os atenda, não é uma entrega concluída.
+**Diretriz do responsável, reforçada em 03/12/2026:** toda implementação de formulário deve funcionar de ponta a ponta no app, das configurações às funcionalidades. Formulário, configurações operacionais, gerenciador e integrações pertinentes são uma entrega conjunta. Receber pedidos sem permitir configurar o serviço e concluir o atendimento não encerra a entrega.
 
 ## 1. Base desta proposta
 
@@ -21,13 +21,22 @@ A arquitetura de dados nova já contém propostas de `ec`, `rc`, `exc`, `trp`, `
 
 Cada pacote termina com este circuito completo:
 
-1. Aluno autenticado abre o serviço no prazo correto; os dados confiáveis do cadastro são pré-preenchidos sem permitir assumir a identidade de outra pessoa.
-2. O servidor valida, registra uma única solicitação e devolve comprovante persistido. Repetir a mesma intenção confirma o mesmo pedido.
-3. O pedido aparece no gerenciador autorizado e no contador da equipe, com campos, anexos e ações suficientes para concluir o atendimento real.
-4. A equipe atende com controle de versão, autoria e histórico. Observações internas e comunicações ao aluno são distintas.
-5. O aluno acompanha o resultado em Meus pedidos; recibo e aviso funcionam quando fizerem parte do serviço. Falha de e-mail não apaga pedido nem decisão.
-6. Histórico/pendências do legado entram com origem e datas preservadas antes da virada daquele serviço. A fonte de escrita ativa fica inequívoca.
-7. Formulário **e** gerenciador são conferidos e publicados como um pacote. Não anunciar conclusão com o formulário funcionando e a fila ainda como prévia.
+1. A equipe configura o serviço pelo app: habilitação, períodos, referência acadêmica, regras, modelos, destinos e opções aplicáveis. As configurações são autorizadas, validadas, persistidas e continuam corretas após recarregar.
+2. Aluno autenticado abre o serviço no prazo correto; os dados confiáveis do cadastro são pré-preenchidos sem permitir assumir a identidade de outra pessoa. Calendário, permissão e modo de ensaio são respeitados.
+3. O servidor valida, registra uma única solicitação e devolve comprovante persistido. Repetir a mesma intenção confirma o mesmo pedido.
+4. O pedido aparece no gerenciador autorizado e no contador da equipe, com campos, anexos e ações suficientes para concluir o atendimento real.
+5. A equipe atende com controle de versão, autoria e histórico. Observações internas e comunicações ao aluno são distintas.
+6. O aluno acompanha o resultado em Meus pedidos; documentos, recibo e aviso funcionam quando fizerem parte do serviço. Falha de integração não apaga pedido nem decisão; retomada/reenvio seguem as regras do serviço.
+7. Histórico/pendências do legado entram com origem e datas preservadas antes da virada daquele serviço. A fonte de escrita ativa fica inequívoca.
+8. Formulário, configurações **e** gerenciador são conferidos e publicados como um pacote. Configuração ou integração ainda pendente mantém o estado de entrega parcial.
+
+### Prova mínima para encerrar cada formulário
+
+- Uma jornada integrada começa com o serviço ainda não configurado e percorre sua configuração inicial pela interface, o envio, o atendimento e o acompanhamento. Depois de salvar, recarregar para comprovar persistência.
+- Preparação de infraestrutura e identidades fictícias é permitida. SQL de ativação, calendário, referência ou modelos não substitui a etapa correspondente do teste pela interface. Asserções isoladas ou testes de um pedido já configurado não bastam para comprovar o circuito completo.
+- Conferir também conta sem permissão, serviço fechado e falha/retomada das integrações pertinentes, preservando versões, dados e histórico.
+- Registrar revisão, comandos, resultado das etapas e limitações. Separar testes locais com integrações simuladas da homologação dos recursos reais; pendências dessa homologação permanecem visíveis até a conclusão.
+- Cada mandato de implementação e revisão deve incluir expressamente configurações, formulário, gerenciador e integrações do serviço. A quantidade de testes aprovados não substitui a evidência de cada etapa.
 
 O portal organiza os processos. Concluir um atendimento registra a ação do servidor; **não efetiva automaticamente matrícula, exclusão, trancamento ou colação no Júpiter**. A extensão Chrome continua outro projeto do roadmap, com preenchimento assistido e confirmação humana.
 
