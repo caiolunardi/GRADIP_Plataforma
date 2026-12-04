@@ -57,6 +57,8 @@ exit
 
 ## 3. Ambiente disponibilizado por Rodrigo
 
+Para hardware, medições recebidas, rede, serviços, backups, continuidade e retomada pelo Claude Code, consultar o [inventário completo do servidor](INVENTARIO_SERVIDOR_IPUSP.md). Ele distingue informação administrativa de evidência do login e registra o que ainda falta conferir.
+
 | Componente | Informação recebida em 04/12/2026 |
 | --- | --- |
 | Endereço SSH | `gradip@143.107.146.33`, porta padrão 22. |

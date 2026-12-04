@@ -36,7 +36,7 @@ O catálogo desta branch tem 29 rotas: 15 do aluno, 13 da equipe e uma entrada d
 
 ## Servidor do IPUSP — acesso preparado
 
-O acesso SSH de Caio foi testado em 04/12/2026. O [guia de acesso e retomada da homologação](docs/infra/SERVIDOR_IPUSP_ACESSO_E_HOMOLOGACAO.md) reúne o comando PowerShell, localização da chave, ambiente Podman rootless e os próximos passos. Primeiro concluir e validar o portal no ambiente atual; a adaptação e a implantação no servidor ainda serão preparadas.
+O acesso SSH de Caio foi testado em 04/12/2026. O [guia de acesso e retomada da homologação](docs/infra/SERVIDOR_IPUSP_ACESSO_E_HOMOLOGACAO.md) reúne o comando PowerShell, localização da chave, ambiente Podman rootless e os próximos passos. O [inventário completo para a migração](docs/infra/INVENTARIO_SERVIDOR_IPUSP.md) consolida hardware, memória, CPU, disco, rede, serviços, backups, pendências e roteiro de retomada para o Claude Code. Primeiro concluir e validar o portal no ambiente atual; a adaptação e a implantação no servidor ainda serão preparadas.
 
 ## Publicação da instância com dados reais
 
