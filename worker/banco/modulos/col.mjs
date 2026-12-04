@@ -4,8 +4,7 @@ import {MARCA,INSTANTE,ATOR,IMPRESSAO} from '../unidade.mjs';
 import {todas} from '../d1.mjs';
 import {impressao} from '../impressao.mjs';
 import {ehUuid} from '../uuid.mjs';
-import {nivelMenuSql} from '../portal-politica.mjs';
-import {servicoAberto,janelaVigente} from '../janelas-servicos.mjs';
+import {REFERENCIA_COLACAO as REFERENCIA,recebimentoColacaoAberto,janelaDaColacao} from '../col-calendario.mjs';
 import {podeProtocolarCol,ensaioCol} from '../col-modo.mjs';
 import {recebimento,registrarCorrecao,ingressoDeclarado} from './sol.mjs';
 import {podeAlterarColacao} from '../col-titularidade.mjs';
@@ -13,11 +12,12 @@ import {validarAnexos,anexosNoEnvio} from './doc.mjs';
 import {validarDadosColacao,dadosNormalizados,CAMPOS_COLACAO} from '../../../shared/colacao.mjs';
 import {emitirLeitura} from './doc/doc-leitura.mjs';
 import {reacoesDe} from '../catalogo.mjs';
+import {dadosDoPeriodoColacao} from '../../../shared/colacao-recebimento.mjs';
+import {operacoesConfiguracaoColacao} from './col/col-configuracao.mjs';
 
 export const MODULO='col';
 const EQUIPE="EXISTS(SELECT 1 FROM ace_sessoes WHERE id=$sessao AND portal='EQUIPE')";
 const parse=(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null;
-const REFERENCIA='(SELECT periodo_letivo_id FROM col_configuracao WHERE id=1)';
 const encaminhamentoAtual=(pedido,campo)=>`(SELECT ${campo} FROM dip_encaminhamentos WHERE solicitacao_id=${pedido} AND versao=(SELECT versao_conteudo_atual FROM col_pedidos WHERE solicitacao_id=${pedido}) ORDER BY id DESC LIMIT 1)`;
 const documentoDaPessoa=id=>`EXISTS(SELECT 1 FROM doc_documentos WHERE id=${id} AND pessoa_id=${ATOR} AND ${ATOR} IS NOT NULL AND estado='NO_DRIVE')`;
 const HABS="SELECT h.id,h.codigo_jupiter FROM ins_habilitacoes h JOIN ins_cursos c ON c.id=h.curso_id WHERE c.codigo_jupiter='47012' AND h.ativa=1";
@@ -44,7 +44,7 @@ function validarEnvio(d,corrigir=false){
  const extra=Object.keys(d).find(k=>!campos.includes(k));if(extra)return {motivo:'CAMPO_INVALIDO',campo:extra};
  if(!ehUuid(d.id)||typeof d.chave_envio!=='string'||d.chave_envio.length<8||d.chave_envio.length>64||!/^\d{4}[12]$/.test(d.periodo??''))return {motivo:'CAMPO_INVALIDO'};
  if(corrigir&&(!Number.isInteger(d.versao)||d.versao<1))return {motivo:'CAMPO_INVALIDO',campo:'versao'};
- const err=validarDadosColacao(d.dados);if(err)return err;
+ const err=validarDadosColacao(dadosDoPeriodoColacao(d.dados,d.periodo));if(err)return err;
  const an=validarAnexos(d.anexos,CAMPOS_COLACAO);if(an)return an;
  if((d.anexos??[]).length>5)return {motivo:'ARQUIVOS_DEMAIS',campo:'anexos'};
  if(!Array.isArray(d.reutilizados)||d.reutilizados.length>7||d.reutilizados.some(x=>!x||Object.keys(x).some(k=>!['documento_id','tipo_codigo'].includes(k))||!ehUuid(x.documento_id)||!Object.hasOwn(CAMPOS_COLACAO,x.tipo_codigo)))return {motivo:'CAMPO_INVALIDO',campo:'reutilizados'};
@@ -57,7 +57,7 @@ function validarEnvio(d,corrigir=false){
 
 async function montarEnvio(ctx,corrigir){
  const {dados:d,env,db,p,extras}=ctx;
- const v=dadosNormalizados(d.dados);
+ const v=dadosNormalizados(dadosDoPeriodoColacao(d.dados,d.periodo));
  const pessoa=(await todas(db,"SELECT p.id,p.nome,p.numero_usp,EXISTS(SELECT 1 FROM pes_vinculos WHERE pessoa_id=p.id AND tipo_codigo='ALUNO' AND encerrado_em IS NULL) aluno FROM pes_pessoas p JOIN ace_identidades i ON i.pessoa_id=p.id WHERE i.id=$c",{c:p.conta})).linhas[0];
  // Divergência nunca confirma identidade pelo número digitado.
  const divergencia=v.divergencia||!!(pessoa&&(!pessoa.aluno||pessoa.numero_usp!==v.numero_usp_informado));
@@ -69,9 +69,9 @@ async function montarEnvio(ctx,corrigir){
  Object.assign(base.params,{ensaio:ensaioCol(env)?1:0,chave:d.chave_envio,periodo:d.periodo,versao:d.versao??0,conteudo_hash:hash,declaracoes:JSON.stringify(v),reutilizados:JSON.stringify(d.reutilizados),ingresso:v.ingresso_ano_informado,nome_informado:v.nome_informado,numero_usp_informado:v.numero_usp_informado,observacoes:v.observacoes});
  base.precondicao.push(
   ['pode_protocolar','COL_ENSAIO_RESTRITO',podeProtocolarCol(env)],
-  ['servico_aberto','SERVICO_FECHADO',servicoAberto("'col'")],
+  ['servico_aberto','SERVICO_FECHADO',recebimentoColacaoAberto()],
   ['referencia_atual','COLACAO_ALTERADA',`${REFERENCIA}=$periodo`],
-  ['janela_da_colacao','JANELA_DE_OUTRA_COLACAO',`EXISTS(SELECT 1 FROM ins_servicos WHERE modulo_codigo='col' AND (regime='CONTINUO' OR EXISTS(SELECT 1 FROM ins_janelas WHERE id=${janelaVigente("'col'")} AND periodo_letivo_id=$periodo)))`],
+  ['janela_da_colacao','JANELA_DE_OUTRA_COLACAO',`EXISTS(SELECT 1 FROM ins_servicos WHERE modulo_codigo='col' AND (regime='CONTINUO' OR EXISTS(SELECT 1 FROM ins_janelas WHERE id=${janelaDaColacao()} AND periodo_letivo_id=$periodo)))`],
   ['anos_de_conclusao','ANO_CONCLUSAO_INVALIDO',`NOT EXISTS(SELECT 1 FROM json_each(json_extract($declaracoes,'$.habilitacoes')) x WHERE json_extract(x.value,'$.situacao')='CONCLUIDA' AND json_extract(x.value,'$.ano')>CAST(strftime('%Y',${INSTANTE},'-3 hours') AS INTEGER)+1)`],
   ['ano_de_ingresso','ANO_INGRESSO_INVALIDO',`$ingresso<=CAST(strftime('%Y',${INSTANTE},'-3 hours') AS INTEGER)+1`],
   ['habilitacoes_ativas','HABILITACAO_INDISPONIVEL',`NOT EXISTS(SELECT 1 FROM json_each(json_extract($declaracoes,'$.habilitacoes')) x WHERE ${habId("json_extract(x.value,'$.codigo')")} IS NULL)`],
@@ -110,7 +110,7 @@ export const iniciarConferencia=(pedido,condicao='1')=>`UPDATE col_pedidos SET c
 export const operacoes=[
  {codigo:'COL.FORMULARIO.ABRIR',natureza:'LEITURA',exige:'CONTA_INSTITUCIONAL',entidade:'col_pedidos',entidadeId:()=>null,
   validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
-  montar:({env})=>({escritas:[],leituras:[`SELECT json_object('periodo',${REFERENCIA},'aberto',${servicoAberto("'col'")},'ensaio',${ensaioCol(env)?1:0},'pode_enviar',${podeProtocolarCol(env)},'agora',${INSTANTE},
+  montar:({env})=>({escritas:[],leituras:[`SELECT json_object('periodo',${REFERENCIA},'aberto',${recebimentoColacaoAberto()},'ensaio',${ensaioCol(env)?1:0},'pode_enviar',${podeProtocolarCol(env)},'agora',${INSTANTE},
    'identidade',(SELECT json_object('nome',p.nome,'numero_usp',p.numero_usp,'ingresso_ano',a.ingresso_ano) FROM pes_pessoas p LEFT JOIN pes_vinculos v ON v.pessoa_id=p.id AND v.tipo_codigo='ALUNO' AND v.encerrado_em IS NULL LEFT JOIN pes_vinculos_aluno a ON a.vinculo_id=v.id WHERE p.id=${ATOR}),
    'pedido',json(${retornoPedido(`(SELECT s.id FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id WHERE c.colacao_periodo_id=${REFERENCIA} AND s.identificacao_estado<>'REJEITADA' AND s.estado_codigo<>'CANCELADO' AND ${podeAlterarColacao('s.id')} ORDER BY s.recebido_em DESC LIMIT 1)`)}),
    'pedido_somente_acompanhamento',json((SELECT json_object('id',s.id,'protocolo',s.protocolo,'situacao',e.rotulo_publico) FROM sol_solicitacoes s JOIN col_pedidos c ON c.solicitacao_id=s.id JOIN sol_estados e ON e.tipo_codigo=s.tipo_codigo AND e.codigo=s.estado_codigo WHERE c.colacao_periodo_id=${REFERENCIA} AND s.identidade_id=$conta AND s.identificacao_estado='CONFIRMADA' AND NOT ${podeAlterarColacao('s.id')} ORDER BY s.recebido_em DESC LIMIT 1)),
@@ -128,9 +128,5 @@ export const operacoes=[
  {codigo:'COL.VERSAO.ABRIR',natureza:'LEITURA',exige:'PERFIL',entidade:'col_versoes',escopo:EQUIPE,uuids:['id'],entidadeId:d=>d.id,
   validar:d=>!ehUuid(d.id)||Object.keys(d).some(k=>!['id','versao'].includes(k))||!Number.isInteger(d.versao)||d.versao<1?{motivo:'CAMPO_INVALIDO'}:null,
   montar:({dados:d})=>({params:{versao:d.versao},precondicao:[['versao_existe','VERSAO_INEXISTENTE','EXISTS(SELECT 1 FROM col_versoes WHERE solicitacao_id=$entidade AND versao=$versao)']],escritas:[],leituras:[`SELECT json_object('dados',json(${conteudoVersao('$entidade','$versao')}),'anexos',${documentosDaVersao('$entidade','$versao',true)}) dados WHERE ${MARCA}`]}),resultado:parse},
- {codigo:'COL.CONFIGURACAO.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'col_configuracao',escopo:EQUIPE,validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
-  montar:({env})=>({escritas:[],leituras:[`SELECT json_object('periodo',periodo_letivo_id,'versao',versao,'editar',${env.PORTAL_REAL==='1'?nivelMenuSql('diplomas')+'>=2':'1'},'periodos',json((SELECT json_group_array(id) FROM (SELECT id FROM ins_periodos_letivos ORDER BY id DESC)))) dados FROM col_configuracao WHERE id=1 AND ${MARCA}`]}),resultado:parse},
- {codigo:'COL.CONFIGURACAO.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'col_configuracao',escopo:EQUIPE,entidadeId:()=> '1',
-  validar:d=>Object.keys(d).some(k=>!['periodo','versao'].includes(k))||!/^\d{4}[12]$/.test(d.periodo??'')||!Number.isInteger(d.versao)?{motivo:'CAMPO_INVALIDO'}:null,
-  montar:({dados:d})=>({params:{periodo:d.periodo,versao:d.versao},precondicao:[['versao','VERSAO_SUPERADA','EXISTS(SELECT 1 FROM col_configuracao WHERE id=1 AND versao=$versao)'],['periodo_existe','PERIODO_INEXISTENTE','EXISTS(SELECT 1 FROM ins_periodos_letivos WHERE id=$periodo)']],detalheSucesso:"json_object('periodo',$periodo)",escritas:[`UPDATE col_configuracao SET periodo_letivo_id=$periodo,versao=versao+1 WHERE id=1 AND ${MARCA}`]})},
+ ...operacoesConfiguracaoColacao,
 ];

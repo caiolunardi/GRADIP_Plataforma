@@ -2,7 +2,7 @@ import {MARCA,INSTANTE} from './unidade.mjs';
 import {nivelMenuSql} from './portal-politica.mjs';
 import {ehUuid} from './uuid.mjs';
 import {normalizarJanela,FORMULARIOS} from '../../shared/formularios-periodos.mjs';
-import {estadoServico} from './janelas-servicos.mjs';
+import {estadoCalendarioColacao,filtroCalendarioColacao} from './col-calendario.mjs';
 
 const anoValido=a=>Number.isInteger(a)&&a>=1900&&a<=2200;
 const extra=(d,campos)=>Object.keys(d).some(k=>!campos.includes(k));
@@ -27,8 +27,8 @@ export const MODULOS_CONFIGURAVEIS_SQL=`(${CONFIGURAVEIS.map(f=>`'${f.modulo}'`)
 export function consultaConfiguracao(real,ensaio=real,ensaios={}){
  const ensaioDoModulo=`CASE s.modulo_codigo ${CONFIGURAVEIS.map(f=>`WHEN '${f.modulo}' THEN ${(ensaios[f.modulo]??ensaio)?1:0}`).join(' ')} END`;
  return `SELECT json_object('agora',${INSTANTE},'ano',$ano,'editar',${real?nivelMenuSql('formularios')+'>=2':'1'},'ensaio',${ensaio?1:0},
- 'formularios',json((SELECT json_group_array(json(formulario)) FROM (SELECT json_object('id',${idDoModulo},'ensaio',${ensaioDoModulo},'codigo',s.codigo,'nome',s.nome,'regime',s.regime,'ativo',s.ativo,'versao',s.versao,'estado',${estadoServico('s',INSTANTE)},
- 'proxima_abertura',(SELECT min(abre_em) FROM ins_janelas WHERE servico_codigo=s.codigo AND abre_em>${INSTANTE}),'encerra_em',(SELECT fecha_em FROM ins_janelas WHERE servico_codigo=s.codigo AND abre_em<=${INSTANTE} AND ${INSTANTE}<=fecha_em ORDER BY abre_em DESC LIMIT 1),
+ 'formularios',json((SELECT json_group_array(json(formulario)) FROM (SELECT json_object('id',${idDoModulo},'ensaio',${ensaioDoModulo},'codigo',s.codigo,'nome',s.nome,'regime',s.regime,'ativo',s.ativo,'versao',s.versao,'estado',${estadoCalendarioColacao('s',INSTANTE)},
+ 'proxima_abertura',(SELECT min(jn.abre_em) FROM ins_janelas jn WHERE jn.servico_codigo=s.codigo AND ${filtroCalendarioColacao()} AND jn.abre_em>${INSTANTE}),'encerra_em',(SELECT jn.fecha_em FROM ins_janelas jn WHERE jn.servico_codigo=s.codigo AND ${filtroCalendarioColacao()} AND jn.abre_em<=${INSTANTE} AND ${INSTANTE}<=fecha_em ORDER BY abre_em DESC LIMIT 1),
  'janelas',json((SELECT json_group_array(json_object('id',j.id,'periodo',j.periodo_letivo_id,'abre_em',j.abre_em,'fecha_em',j.fecha_em,'versao',j.versao,'pode_remover',j.abre_em>${INSTANTE} AND NOT EXISTS(SELECT 1 FROM sol_solicitacoes WHERE janela_id=j.id)))
  FROM (SELECT * FROM ins_janelas WHERE servico_codigo=s.codigo AND substr(periodo_letivo_id,1,4)=CAST(CAST($ano AS INTEGER) AS TEXT) ORDER BY periodo_letivo_id) AS j)),
  'outras_janelas',json((SELECT json_group_array(json_object('id',j.id,'abre_em',j.abre_em,'fecha_em',j.fecha_em)) FROM ins_janelas AS j WHERE j.servico_codigo=s.codigo AND substr(j.periodo_letivo_id,1,4)<>CAST(CAST($ano AS INTEGER) AS TEXT))),
@@ -39,9 +39,9 @@ export function consultaConfiguracao(real,ensaio=real,ensaios={}){
 }
 // Projeção pública explícita: nenhuma identidade, e-mail, contagem ou URL operacional.
 export async function catalogoPublico(db,agora,{ensaio=true,ensaios={}}={}){
- const linhas=(await db.prepare(`SELECT s.modulo_codigo AS modulo,s.regime,s.ativo,${estadoServico('s','?1')} AS estado,
- (SELECT min(abre_em) FROM ins_janelas WHERE servico_codigo=s.codigo AND abre_em>?1) AS proxima_abertura,
- (SELECT fecha_em FROM ins_janelas WHERE servico_codigo=s.codigo AND abre_em<=?1 AND ?1<=fecha_em ORDER BY abre_em DESC LIMIT 1) AS encerra_em
+ const linhas=(await db.prepare(`SELECT s.modulo_codigo AS modulo,s.regime,s.ativo,${estadoCalendarioColacao('s','?1')} AS estado,
+ (SELECT min(jn.abre_em) FROM ins_janelas jn WHERE jn.servico_codigo=s.codigo AND ${filtroCalendarioColacao()} AND jn.abre_em>?1) AS proxima_abertura,
+ (SELECT jn.fecha_em FROM ins_janelas jn WHERE jn.servico_codigo=s.codigo AND ${filtroCalendarioColacao()} AND jn.abre_em<=?1 AND ?1<=fecha_em ORDER BY abre_em DESC LIMIT 1) AS encerra_em
  FROM ins_servicos AS s WHERE s.modulo_codigo IN ${MODULOS_CONFIGURAVEIS_SQL} ORDER BY s.codigo`).bind(agora).all()).results??[];
  return{leitura:'OK',agora,formularios:FORMULARIOS.map(f=>{
   if(!f.configuravel)return{id:f.id,nome:f.nome,estado:'EM_PREPARACAO',visivel:true};

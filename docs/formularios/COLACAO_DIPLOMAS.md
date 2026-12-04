@@ -1,6 +1,6 @@
 # Colação de grau e Diplomas — B7
 
-Estado: PR #73 em avaliação pelo responsável, antes do aceite/merge. O head `7c19378` foi revalidado como APTO pelo Grok e publicado para teste segundo o log do operador. A primeira configuração revelou um bloqueio do calendário COL, corrigido posteriormente com novos testes. Base do desenvolvimento: main `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c` (03/12/2026). [Correções da auditoria](../correcoes/b7-pr73-20261203/RELATORIO.md) e [correção do calendário](../correcoes/b7-calendario-20261203/RELATORIO.md).
+Estado: PR #73 em avaliação pelo responsável, antes do aceite/merge. O head `7c19378` foi revalidado como APTO pelo Grok e publicado para teste segundo o log do operador. A primeira configuração revelou um bloqueio do calendário COL, corrigido posteriormente com novos testes. Depois, o responsável pediu paridade do recebimento e das escolhas com o formulário legado: prazo único, semestre acadêmico e ano automático, implementados com a jornada começando sem configuração. Base do desenvolvimento: main `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c` (03/12/2026). [Correções da auditoria](../correcoes/b7-pr73-20261203/RELATORIO.md) e [correção do calendário](../correcoes/b7-calendario-20261203/RELATORIO.md).
 
 ## Escopo
 
@@ -10,7 +10,9 @@ O parser e o motor determinista foram adaptados do repositório `Sistemas_IPUSP_
 
 ## Recebimento e identidade
 
-- O semestre de referência AAAAS é configurado explicitamente pela equipe; não é inferido do mês da cerimônia. O calendário usa as janelas institucionais em hora civil de Brasília.
+- Em Configurações → Formulários e períodos → Pedido de Colação de Grau, a equipe salva **uma abertura, um encerramento e o semestre da colação** na mesma operação. Não há divisão da tela COL em primeiro e segundo semestre; o prazo pode atravessar semestres ou anos, inclusive dezembro a janeiro. As datas usam a hora civil de Brasília e incluem o minuto de encerramento.
+- O semestre de referência AAAAS (apresentado como AAAA/S) é acadêmico: não é inferido das datas de inscrição nem do mês da cerimônia. O servidor deriva dele o ano das habilitações concluídas; o aluno não informa esse ano. Um ano divergente recebido de cliente antigo é substituído pelo ano da referência, validada novamente no batch. Versões históricas não são reescritas.
+- A página pergunta **Curso concluído**, com checklist de Psicólogo(a), Bacharelado e Licenciatura, e exige Sim/Não para permanecer matriculado, procuração e antecipação. As habilitações que permanecerão abertas aparecem após Sim; concluir uma habilitação a desmarca e oculta das pendentes. Não pode haver a mesma habilitação nos dois grupos, também na validação do servidor. Não foi criada obrigação de escolher pendência quando a resposta é Sim.
 - O portal real nasce em ensaio restrito ao mestre, sem e-mail. A marca de ensaio é persistida por pedido/processo e continua valendo após a liberação; não produz documento oficial nem entra na lista de formandos. `COL_LIBERADO=1` é uma configuração de publicação posterior, fora desta implementação.
 - Quando liberada, a exceção sem cadastro admite conta Workspace USP verificada para Colação e acompanhamento próprio. Não admite conta de setor, não cria cadastro, não dá acesso à equipe nem aos outros formulários. Login por contato alternativo já cadastrado conserva a política anterior.
 - A identificação pode ser confirmada pelo vínculo atual de aluno; divergência ou falta de vínculo vai para a fila humana. O número USP digitado nunca escolhe pessoa ou pasta automaticamente.
@@ -59,7 +61,9 @@ Cancelamento motivado preserva arquivos e histórico, encerra o pedido público 
 
 ## Publicação posterior
 
-Na primeira configuração, habilitar COL e programar a janela em Formulários e períodos; depois salvar o mesmo semestre em Colação e Diplomas → Configurações → Colação de referência. O formulário de ensaio também respeita o calendário. Consulta, catálogo público e gravação usam a mesma lista de módulos configuráveis. Configurar datas não muda a restrição de envio ao mestre.
+Na primeira configuração, abrir Formulários e períodos → Pedido de Colação de Grau, informar semestre da colação, abertura e encerramento, habilitar o recebimento e salvar. Referência e calendário são atômicos: uma falha não deixa só metade configurada. A edição exige as permissões atuais de Formulários e de Diplomas; elas são revalidadas na execução. Diplomas → Configurações conserva modelos, cerimônia e signatário e aponta para esse único editor de recebimento.
+
+Calendários e pedidos anteriores são preservados. Consulta, catálogo e envio consideram a janela da referência atual, de modo que uma janela antiga ainda aberta não abre a colação de outro semestre. A operação antiga de salvar apenas a referência é mantida por compatibilidade, mas não é oferecida como segunda configuração pela interface. O formulário de ensaio também respeita o calendário. Configurar datas não muda a restrição de envio ao mestre.
 
 As migrations 0061–0063 são aditivas. O operador inclui as três na atualização com backup e conferência de preservação de Pessoas, permissões e calendário. Não refaz a importação de pessoas nem altera acionadores.
 
@@ -68,3 +72,10 @@ O mesmo Web App/adaptador precisa receber o código da B7 e a autorização de G
 ## Validação
 
 Resultados originais estão no [relatório de validação](validacao-b7/RELATORIO.md). A [revalidação após a auditoria](../correcoes/b7-pr73-20261203/RELATORIO.md) conserva os testes independentes originais e separa seus resultados das regressões adicionais. Aprovação local e teste com Google simulado não equivalem à homologação institucional dos modelos, regras e contas reais.
+
+
+## Configuração completa do recebimento — contrato da API
+
+`COL.CONFIGURACAO.SALVAR` aceita `{periodo, versao, recebimento: {versao, ativo, janela: {id, versao, abertura, encerramento}}}`. As três versões correspondem à referência COL, ao serviço e à janela. Datas são valores `datetime-local` de Brasília; período é AAAAS. A operação reutiliza a validação e a escrita de calendário INS dentro do batch COL e cria o período institucional ausente. Omitir `recebimento` mantém o contrato anterior de referência.
+
+Conflito de versão, sobreposição, datas inválidas, falta de permissão ou falha em qualquer escrita recusam o conjunto. A mesma execução perdida pode ser confirmada sem novo evento nem janela duplicada. A leitura devolve referência, recebimento, versões e histórico autorizado; a página restaura tudo após recarregar. [Correção e evidências](../correcoes/b7-formulario-legado-20261203/RELATORIO.md).

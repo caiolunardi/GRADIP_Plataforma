@@ -82,3 +82,8 @@ Na instalação sobre a base real de 17 migrations, usar **`ImportarPessoas.ps1 
 Reversão de publicação: recuperar as versões anteriores registradas privadamente, conferindo Workers/binding. A adição de metadados pode permanecer sem ser usada; não apagar perfis nem restaurar todo o banco sobre alterações posteriores. Correções de calendário são feitas pela API com versão/auditoria. O backup é custódia para recuperação avaliada, não uma instrução de restauração automática.
 
 Colação, Exclusão/retificação e modalidades de Intercâmbio permanecem no próximo bloco, junto da migração dos respectivos formulários. Não há integração de escrita com a planilha `PERIODOS` nesta entrega.
+
+
+## Exceção de apresentação: Colação de Grau (B7)
+
+A tela COL não usa as duas seções semestrais do editor genérico: apresenta **um prazo de recebimento e o semestre acadêmico da colação**, salvos juntos. O prazo pode atravessar o ano, e o ano de conclusão é derivado do semestre pelo servidor. O editor é Formulários e períodos → Pedido de Colação de Grau; Diplomas conserva somente modelos, cerimônia e signatário. A configuração completa exige edição nos dois recursos, sem ampliar os acessos existentes. Janelas anteriores ficam preservadas e o catálogo só considera a janela da referência atual. Contrato e validação em [Colação/Diplomas](../formularios/COLACAO_DIPLOMAS.md#configuração-completa-do-recebimento--contrato-da-api). As regras e o editor genérico dos demais formulários permanecem.

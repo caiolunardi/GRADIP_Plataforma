@@ -14,5 +14,10 @@
 .b7-json {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;max-height:24rem;overflow:auto}
 .b7 input[type=file] {width:100%;min-width:0;padding:.5rem}
 .b7 .trt-check {padding-block:.45rem}
+[data-colacao-host] .trt-check {display:flex;align-items:flex-start;gap:.65rem;line-height:1.5}
+[data-colacao-host] .trt-check>input {flex:none;width:1.2rem;height:1.2rem;margin-top:.15rem}
+.b7-sim-nao {border:0;padding:0;margin-block:1rem;min-width:0}
+.b7-sim-nao>legend {font-weight:600;margin-bottom:.5rem}
+.b7-escolhas {display:grid;gap:.25rem}
 .b7 td,.b7 dd {overflow-wrap:anywhere}
 @media(max-width:700px){.b7 .panel-head{display:block}.b7 .field-grid{grid-template-columns:1fr}.b7 .b7-actions>.btn{max-width:100%}.b7-etapas{display:grid}}

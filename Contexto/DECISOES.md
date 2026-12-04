@@ -316,3 +316,10 @@ Configurações funcionais próprias do serviço fazem parte da entrega: habilit
 A prova de ponta a ponta deve começar no estado inicial, sem configurações do serviço, e percorrer a configuração pela interface antes do envio e atendimento. É permitido preparar infraestrutura e identidades fictícias; ativar o serviço, cadastrar a referência ou preencher configurações diretamente por SQL não comprova essas etapas e não pode ser a única evidência do circuito completo. Testes de domínio continuam úteis, mas não substituem a jornada integrada.
 
 Cada entrega registra a revisão testada, as etapas executadas, o resultado e as pendências. Configuração ou homologação externa pendente mantém a entrega explicitamente parcial; não anunciar prontidão integral apenas com suítes locais aprovadas. A diretriz não altera as autorizações de merge, publicação ou envio real já estabelecidas na D-015. [Critério operacional e prova mínima](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md#2-unidade-de-entrega-obrigatória).
+
+
+## Colação — paridade com o formulário anterior (03/12/2026)
+
+O responsável determinou no pedido enviado por PDF que a configuração COL tenha somente início, fim e semestre acadêmico da colação. O prazo pode atravessar semestres e anos; não dividir a tela em duas programações semestrais. O ano de conclusão do aluno deriva do semestre configurado e não é perguntado no formulário.
+
+O aluno marca as habilitações em **Curso concluído**, responde Sim/Não sobre permanecer matriculado e escolhe quais habilitações continuarão abertas. Uma habilitação concluída não pode estar também entre as pendentes; o comportamento vale na interface e no servidor. A solicitação preserva a conferência humana, os demais dados e anexos e os recursos já existentes. Prazo e semestre são salvos juntos pela equipe no app. Não foi autorizada liberação geral, migração de dados antigos ou alteração das decisões anteriores de identidade, contato e Drive.

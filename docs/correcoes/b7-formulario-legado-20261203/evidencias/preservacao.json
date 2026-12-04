@@ -1,0 +1,13 @@
+{
+  "base_remota": "9400aa8b9dd5d900a44bd68168b052f792bde032",
+  "grupos_conferidos": [
+    "migrations",
+    "docs/banco/ddl",
+    "adaptador",
+    "package.json",
+    "package-lock.json",
+    "tests/auditoria-b7"
+  ],
+  "resultado": "sem diferenças",
+  "teste_diferencial_copiado_identico": true
+}

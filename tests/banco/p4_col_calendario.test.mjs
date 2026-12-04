@@ -19,7 +19,7 @@ async function preparar(t){
 
 test('COL: configuração inicial por operação salva calendário e referência e mantém o envio em ensaio exclusivo do mestre',async t=>{
  const c=await preparar(t);assert.equal((await um(c.db,"SELECT ativo FROM ins_servicos WHERE codigo='COL'")).ativo,0);assert.equal((await um(c.db,'SELECT periodo_letivo_id FROM col_configuracao WHERE id=1')).periodo_letivo_id,null);
- const d=dados('COL'),r=ok(await c.op('INS.SERVICO.SALVAR',d)),f=r.formularios.find(x=>x.codigo==='COL');assert.equal(f.estado,'ABERTO');assert.equal(f.ensaio,1);assert.equal(f.janelas[0].abre_em,'2027-03-01T11:00:00.000Z');assert.equal(f.historico[0].responsavel,'Pessoa Ficticia Dois');
+ const d=dados('COL'),r=ok(await c.op('INS.SERVICO.SALVAR',d)),f=r.formularios.find(x=>x.codigo==='COL');assert.equal(f.estado,'SEM_PERIODO','Sem referência, o calendário ainda não abre a Colação');assert.equal(f.ensaio,1);assert.equal(f.janelas[0].abre_em,'2027-03-01T11:00:00.000Z');assert.equal(f.historico[0].responsavel,'Pessoa Ficticia Dois');
  ok(await c.op('COL.CONFIGURACAO.SALVAR',{periodo:'20271',versao:1}));
  await c.db.prepare('INSERT INTO ace_mestres VALUES(?1,?2,?3)').bind(P.ALUNO,I.ALUNO,AGORA).run();
  const mestre=ok(await c.op('COL.FORMULARIO.ABRIR',{},c.quem.aluno));assert.equal(mestre.periodo,'20271');assert.equal(mestre.aberto,1);assert.equal(mestre.pode_enviar,1);assert.equal(mestre.ensaio,1);

@@ -1,5 +1,13 @@
 # Estado atual — GRADIP Plataforma
 
+## B7 — recebimento e formulário nos moldes do legado — rodada 168 (03/12/2026)
+
+Atendendo ao pedido do responsável enviado por PDF: COL passa a ter um único prazo (abertura/encerramento) e semestre acadêmico, salvos juntos em Formulários e períodos. Datas podem atravessar o ano; o servidor deriva o ano das habilitações concluídas da referência atual. O aluno marca cursos concluídos, responde Sim/Não e escolhe pendências sem sobrepor a mesma habilitação. Diplomas conserva modelos, cerimônia e signatário e aponta para o editor único. Calendários, pedidos e versões anteriores são preservados.
+
+A jornada completa no Chromium começa sem calendário nem referência e configura pela tela antes de percorrer pedido, anexos, identificação, quatro etapas, parser, emissão e acompanhamento; outra jornada cobre resposta perdida, recarga, escolhas, desativação/reabertura e ensaio restrito. Validação local: banco 357/357, B7 89/89, interface 180/180, auditoria original 14/14, operador/login 28/28, Chromium 2/2, migrations 162/162, DDL 51 cenários e 15 planos; sintaxe 326/326. As suites se sobrepõem. Serviços Google simulados; sem homologação institucional real.
+
+Sem migration, DDL, Apps Script, dependência ou acionador alterado. O mapa gerado de campos de auditoria foi atualizado a partir do DDL já existente. PR #73 continua aberto; o parecer independente de `7c19378` não aprova automaticamente este acréscimo. [Relatório e evidências](../docs/correcoes/b7-formulario-legado-20261203/RELATORIO.md), [contrato](../docs/formularios/COLACAO_DIPLOMAS.md) e [rodada 168](rodadas/2026-12-03-168-b7-formulario-legado.md). Próximo passo: publicar o head fixado para avaliação e repetir a configuração/ensaio no app. Nenhuma publicação ou integração à main executada pelo agente.
+
 ## Diretriz permanente — entrega completa de cada formulário (03/12/2026)
 
 O responsável reforçou que toda implementação deve funcionar de ponta a ponta no app, desde as configurações até as funcionalidades. O critério vale para todos os formulários e seus gerenciadores: configurar pela interface, enviar, atender, integrar documentos/comunicações pertinentes e acompanhar o resultado. A prova integrada deve começar sem configuração do serviço; SQL de ativação ou referência não substitui essa etapa. Pendências de configuração/homologação mantêm o estado parcial. Registrado em [DECISOES.md](DECISOES.md), no ponto de entrada [README.md](README.md) e no [circuito obrigatório](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md#2-unidade-de-entrega-obrigatória).

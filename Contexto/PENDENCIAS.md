@@ -1,6 +1,6 @@
 # Pendências — GRADIP Plataforma
 
-## B7 — homologação e correção do calendário — rodadas 165–167
+## B7 — homologação e formulário completo — rodadas 165–168
 
 - [x] Formulário de Colação, versões e anexos conectados ao atendimento da equipe.
 - [x] Fila humana de identificação, quatro etapas, parser/motor reaproveitados, confirmação humana e emissão/avisos em fila.
@@ -10,7 +10,9 @@
 - [x] Rechecagem independente de `7c19378`: APTO em `47f470a`; nenhum achado novo reproduzido pelo revisor.
 - [x] Publicação de `7c19378` para avaliação prévia informada pelo responsável: dois portais e 31 migrations, três novas, sem reimportação, FK zero. Atualização do Apps Script informada; execução concluída sem tarefas na captura.
 - [x] Reproduzir e corrigir bloqueio do calendário COL descoberto na avaliação: lista da consulta e lista da escrita divergiam. Testes anteriores preparavam diretamente o recebimento e não cobriam esse primeiro passo.
-- [ ] Publicar a correção posterior do calendário e repetir configuração/referência/envio de ensaio pela interface. Esta correção não muda Apps Script, migrations ou dependências.
+- [x] Unificar prazo e semestre da Colação na configuração do app e ajustar escolhas do aluno aos moldes do legado; ano calculado no servidor, sem duplicar o editor em Diplomas. [Relatório da rodada 168](../docs/correcoes/b7-formulario-legado-20261203/RELATORIO.md).
+- [x] Jornada local sem configuração inicial, da tela de recebimento até as quatro etapas e acompanhamento; confirmação após resposta perdida, escolhas exclusivas e desativação/reabertura.
+- [ ] Publicar o novo head e repetir a configuração única de prazo/semestre e o envio de ensaio pela interface. Nenhuma alteração adicional de Apps Script, migrations ou dependências desta correção.
 - [ ] Aceite do PR #73 antes da integração (D-015); parecer independente de `7c19378` não é aprovação automática do código posterior.
 - [ ] Confirmar versão do Web App existente e escopo Docs na homologação real, preservando o acionador atual.
 - [ ] Conferir modelos, signatário, concordância, cerimônia por colação, conjuntos curriculares ativos e ensaio com recursos Google reais autorizados.
