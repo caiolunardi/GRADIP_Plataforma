@@ -1,13 +1,9 @@
 -- =====================================================================
--- MIGRATION 0066_mix_matricula_intercambistas.sql · GRADIP Plataforma · banco, pacote P4
--- Gerada por docs/banco/ferramentas/migracoes.mjs a partir do DDL anotado
--- docs/banco/ddl/proposta/66_mix.sql (sha256 77d06dbd1d8038b825230067cbd115c974bdf5bf9c163278d97427e65d2045dc).
--- Não edite à mão: mude o DDL anotado e gere de novo, no mesmo commit.
--- Migration aplicada em banco compartilhado nunca é editada nem
--- renumerada; correção é migration nova (MIGRACOES.md, seção 2).
--- Corpo na forma A (D-041, CL-2): o DDL sem o cabeçalho, com os
--- comentários depois do ";". Última instrução: o registro desta migration
--- em sis_migracoes_registro, com o checksum (MIGRACOES.md, seção 3.1).
+-- DDL ANOTADO — FONTE DE MIGRATION · B9
+-- Módulo mix · Matrícula dos intercambistas.
+-- Estado: PROPOSTO. Migration: migrations/0067_mix_matricula_intercambistas.sql
+-- Natureza: CRIACAO · Pacote: P4 · ADR: ADR-B007 · Regras: —
+-- Registro: Matrícula dos intercambistas com duas janelas independentes (inclusão e exclusão) no módulo mix, pedidos por disciplina e decisão da equipe. As migrations 0065 e 0066 são da B8.
 -- =====================================================================
 
 -- A unicidade de um serviço por módulo impedia duas janelas. O módulo mix é
@@ -97,5 +93,3 @@ INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'mix', 'LEITOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'mix' AND exige = 'PERFIL' AND natureza = 'LEITURA';
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'mix', 'PORTAL_GERENCIADO', codigo FROM ace_operacoes WHERE modulo_codigo = 'mix' AND exige = 'PERFIL';
--- ==== registro da migration (I-3): checksum_sha256 = SHA-256 deste arquivo, com fins de linha LF e este valor trocado por 64 zeros ====
-INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0066_mix_matricula_intercambistas.sql', 'mix', 'CRIACAO', 0, 'Matrícula dos intercambistas com duas janelas independentes (inclusão e exclusão) no módulo mix, pedidos por disciplina e decisão da equipe. A migration 0065 fica reservada para a B8.', 'ADR-B007', '—', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), '8a9346fa4955a08a72babacd30fe7ce95c26aeb4b6854e831b5e5cca788f0cd7');

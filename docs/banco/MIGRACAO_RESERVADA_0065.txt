@@ -1,3 +1,0 @@
-0065
-# A B8 (2ª via do BUSP), em implementação paralela, ocupa a migration 0065.
-# A B9 começa em 0066. Apague este arquivo no rebase, quando 0065 existir.

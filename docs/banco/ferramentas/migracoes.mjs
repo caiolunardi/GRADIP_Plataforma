@@ -49,12 +49,12 @@ export const PASTA_MIGRATIONS = join(RAIZ, 'migrations');
 // (0010 a 0040) só entram com o módulo, no P4.
 const PRIMEIRA = 1; const ULTIMA = 8; const POSTERIORES = 41;
 const noRecorte = (n) => (n >= PRIMEIRA && n <= ULTIMA) || n >= POSTERIORES;
-// Números ausentes de propósito, um por linha de quatro dígitos. A migration
-// 0065 está reservada para a B8 (2ª via do BUSP), em paralelo. Quando o
-// arquivo existir, apague a reserva: um número reservado que já tem migration
-// reprova a contiguidade, para o buraco não continuar escondido.
+// Números ausentes de propósito, um por linha de quatro dígitos. As migrations
+// 0065 e 0066 são da B8 (PR #80): pedido e trâmite do BUSP, e telefones.
+// Quando esses arquivos existirem, apague a reserva: um número reservado que
+// já tem migration reprova a contiguidade, para o buraco não continuar escondido.
 export function numerosReservados(raiz = BANCO) {
-  const caminho = join(raiz, 'MIGRACAO_RESERVADA_0065.txt');
+  const caminho = join(raiz, 'MIGRACOES_RESERVADAS_B8.txt');
   if (!existsSync(caminho)) return [];
   return [...new Set(normalizar(readFileSync(caminho, 'utf8')).split('\n').map((l) => l.trim()).filter((l) => /^[0-9]{4}$/.test(l)).map(Number))].sort((a, b) => a - b);
 }

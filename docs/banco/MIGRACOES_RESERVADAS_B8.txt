@@ -1,0 +1,4 @@
+0065
+0066
+# A B8 (PR #80) ocupa a 0065 (pedido e trâmite do BUSP) e a 0066 (telefones).
+# A B9 é a 0067. Apague este arquivo no rebase sobre a #80, quando as duas existirem.

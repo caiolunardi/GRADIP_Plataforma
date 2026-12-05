@@ -45,7 +45,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [62_dip.sql](ddl/proposta/62_dip.sql) | 0062_dip_processos_diplomas.sql | 12 | 0 | 0 |
 | [63_doc.sql](ddl/proposta/63_doc.sql) | 0063_doc_provisorios_e_leituras.sql | 2 | 0 | 0 |
 | [64_ec.sql](ddl/proposta/64_ec.sql) | 0064_ec_estrutura_curricular.sql | 8 | 1 | 21 |
-| [66_mix.sql](ddl/proposta/66_mix.sql) | 0066_mix_matricula_intercambistas.sql | 2 | 0 | 0 |
+| [67_mix.sql](ddl/proposta/67_mix.sql) | 0067_mix_matricula_intercambistas.sql | 2 | 0 | 0 |
 
 Total: 125 tabelas, 236 índices criados explicitamente, 2 visões e 29 gatilhos.
 
@@ -6273,9 +6273,9 @@ AFTER UPDATE em `ec_codigos_anteriores`.
 
 AFTER DELETE em `ec_codigos_anteriores`.
 
-## 66_mix.sql
+## 67_mix.sql
 
-Futura migration: `0066_mix_matricula_intercambistas.sql`. Linhas de referência semeadas: ace_operacoes (5), ace_perfil_operacoes (8), ace_perfis (3), ins_servicos (2), sis_modulos (1), sol_estados (2), sol_tipos (1).
+Futura migration: `0067_mix_matricula_intercambistas.sql`. Linhas de referência semeadas: ace_operacoes (5), ace_perfil_operacoes (8), ace_perfis (3), ins_servicos (2), sis_modulos (1), sol_estados (2), sol_tipos (1).
 
 ### mix_pedidos
 
@@ -6290,7 +6290,7 @@ Futura migration: `0066_mix_matricula_intercambistas.sql`. Linhas de referência
 | Consumidores | mix_itens, formulário do intercambista, gerenciador da equipe, Meus pedidos. |
 | Atualização | Só na criação. |
 | Exclusão | Não. |
-| Migration | 0066_mix_matricula_intercambistas.sql (proposta) |
+| Migration | 0067_mix_matricula_intercambistas.sql (proposta) |
 | Referenciada por | mix_itens (solicitacao_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
@@ -6331,7 +6331,7 @@ Futura migration: `0066_mix_matricula_intercambistas.sql`. Linhas de referência
 | Consumidores | Formulário (lista do próprio aluno), gerenciador, aviso ao aluno. |
 | Atualização | Criação no envio; decisão pela equipe, só enquanto pendente. |
 | Exclusão | Não. |
-| Migration | 0066_mix_matricula_intercambistas.sql (proposta) |
+| Migration | 0067_mix_matricula_intercambistas.sql (proposta) |
 | Referenciada por | — |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
