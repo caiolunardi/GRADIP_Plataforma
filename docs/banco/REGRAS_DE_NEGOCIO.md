@@ -508,10 +508,28 @@ O evento (`aud_eventos`) também não guarda nome, Nº USP nem e-mail do aluno, 
 | MIG-R06 | Uma fonte tem no máximo um lote em andamento e uma execução concluída por instantâneo; refazer é um lote novo que substitui o anterior e só grava o que falta | PLAT | IP | Proposto | proposta | MIG.LOTE.EXECUTAR | mig_lotes | C10a, C10b |
 | MIG-R07 | Registro migrado tem ID estável: o Registro ID do legado, quando existe; senão, um ID derivado da fonte e da chave estável da linha, para que importar de novo nunca duplique | PLAT | IP | Proposto | proposta | MIG.LOTE.EXECUTAR | mig_origens, sol_solicitacoes, pes_pessoas | P5 |
 
+### 5.18 2ª via do BUSP (`busp`)
+
+Lidas do contrato do legado (commit `c06c569`, pasta `docs/sistemas/segunda-via-busp`) e ajustadas onde aquele contrato registra um defeito. O administrador do portal concede as permissões; a Contabilidade não concede acesso.
+
+| ID | Regra | Fonte | Classe | Confiança | Estado | Operações | Tabelas | Testes |
+|---|---|---|---|---|---|---|---|---|
+| BUSP-R01 | Defeito no cartão não grava pedido nem anexo. A tela só orienta o balcão. | contrato legado, fluxo 1 | CI | Documentado | vigente no legado | BUSP.PEDIDO.ENVIAR | busp_pedidos | B8 |
+| BUSP-R02 | Roubo ou furto exige boletim PDF, JPG ou PNG e nasce em Pendente de Análise. | contrato legado, fluxo 2 | CI | Documentado | vigente no legado | BUSP.PEDIDO.ENVIAR | busp_pedidos, doc_documentos | B8 |
+| BUSP-R03 | Perda ou extravio não pede anexo do aluno, nasce aguardando a Contabilidade e avisa o e-mail configurado. Se o e-mail falta, o pedido permanece e a falha fica visível para a Graduação. | contrato legado, fluxo 3; achado F6 | CI | Documentado | vigente no legado, com a falha de aviso visível | BUSP.PEDIDO.ENVIAR | busp_pedidos, busp_configuracao, int_mensagens | B8 |
+| BUSP-R04 | O pedido usa o nome e o número USP do cadastro confirmado da sessão. O número digitado não escolhe pasta nem altera o cadastro. | contrato legado, achado F4 | CI | Documentado | correção do achado | BUSP.PEDIDO.ENVIAR | sol_solicitacoes, pes_pessoas | B8 |
+| BUSP-R05 | Cancelar só existe na análise de roubo ou furto. A linha não é apagada e o aluno não recebe e-mail. Perda ou extravio não se cancela por esta tela. | contrato legado, D10 | CI | Documentado | vigente no legado | BUSP.PEDIDO.CANCELAR | busp_pedidos, sol_solicitacoes | B8 |
+| BUSP-R06 | Emitir exige o par caso e estado: roubo ou furto só na análise; perda ou extravio só depois da Contabilidade. | contrato legado, achado G9 | CI | Documentado | correção do achado | BUSP.PEDIDO.EMITIR | busp_pedidos, sol_solicitacoes | B8 |
+| BUSP-R07 | A Contabilidade confirma só perda ou extravio ainda aguardando, com recibo e recolhimento, no mesmo batch do estado Pendente de Emissão, de quem confirmou e do e-mail ao aluno. | contrato legado, fluxo do painel; achados R1, R2, R10; DOC-R07, DOC-R09 | CI | Documentado | correção dos achados | BUSP.FINANCEIRO.CONFIRMAR | busp_pedidos, doc_documentos, doc_solicitacao_documentos | B8 |
+| BUSP-R08 | O aviso de retirada só vale com o pedido emitido. Reenvio é explícito. O carimbo guarda quem enviou. Não há estado preso entre reservar e gravar. | contrato legado, achados G2 e G6 | CI | Documentado | correção dos achados | BUSP.PEDIDO.AVISAR | busp_pedidos, int_mensagens | B8 |
+| BUSP-R09 | O painel conta análise e emissão como pendência da Graduação, o aguardando financeiro à parte e os emitidos sem aviso de retirada à parte. A ordem das listas é a data real. | contrato legado, painel dos servidores; achados G4 e R6 | CI | Documentado | vigente no legado, com o aviso de retirada visível | BUSP.PAINEL.RESUMO, BUSP.PEDIDOS.LISTAR | sol_solicitacoes, busp_pedidos | B8 |
+| BUSP-R10 | A operação da Contabilidade exige o perfil CONTABILIDADE. A da Graduação exige o perfil GRADUACAO. O administrador mestre passa sem esses perfis. Quem não tem o perfil é recusado no worker. A Contabilidade não recebe identificador de arquivo. | orientação do responsável em 05/12/2026; DOC-R09 | DR | Confirmado | decidida para esta entrega | BUSP.FINANCEIRO.LISTAR, BUSP.FINANCEIRO.ABRIR, BUSP.FINANCEIRO.CONFIRMAR, BUSP.PEDIDO.EMITIR | ace_perfil_operacoes, doc_documentos | B8 |
+
 ## 6. Histórico do registro
 
 | Data | Mudança |
 |---|---|
+| 05/12/2026 | B8: BUSP-R01 a BUSP-R10, lidas do contrato da 2ª via e da orientação de acesso da Contabilidade |
 | 12/11/2026 | Criação do registro na rodada 1: 149 regras em 17 domínios, 6 fichas completas |
 | 12/11/2026 | Revisão na mesma rodada: fontes de INT-R02 e INT-R03 ampliadas, porque os formulários da exclusão, dos trancamentos e da habilitação também enviam recibo "não responder" e mantêm o pedido quando o recibo falha |
 | 12/11/2026 | Revisão na mesma rodada: INS-R06 registrada. O tipo de pedido deixou de apontar um serviço no catálogo, porque o serviço é dado de cada ambiente (ADR-B009); o vínculo passou a ser o módulo |

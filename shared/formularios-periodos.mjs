@@ -6,7 +6,7 @@ export const FORMULARIOS = [
  {id:'exclusao-form',nome:'Exclusão de disciplinas',modulo:'exc',configuravel:true},
  {id:'abertura-form',nome:'Abertura de habilitação',modulo:'hab',configuravel:true},
  {id:'colacao-form',nome:'Colação de grau',modulo:'col',configuravel:true},
- {id:'busp-form',nome:'2ª via do BUSP',configuravel:false},
+ {id:'busp-form',nome:'2ª via do BUSP',modulo:'busp',configuravel:true},
  {id:'intercambio-form',nome:'Intercâmbio — inclusão e exclusão',configuravel:false},
 ];
 const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});

@@ -363,6 +363,16 @@ export function validarAnexos(anexos, campos) {
 // Acrescenta ao recebimento do pedido (sol.recebimento) os anexos já
 // validados: precondições do tipo e da pasta do aluno (DOC-R10), o
 // documento com o nome definitivo e a ligação ao pedido. Sem anexos, nada.
+// Anexo gravado pela equipe na pasta do aluno (DOC-R09). O SQL fica neste
+// módulo; o domínio só escolhe o rótulo e os parâmetros já validados.
+export function anexoDaEquipe({prefixo,rotulo,ordem}){
+ const ext=`$${prefixo}_ext`,id=`$${prefixo}`;
+ return [
+  `INSERT INTO doc_documentos (id, tipo_codigo, pessoa_id, origem, nome_arquivo, formato, tamanho_bytes, sha256, estado, armazenamento_temporario_ref, recebido_em) SELECT ${id}, $${prefixo}_tipo, s.solicitante_pessoa_id, 'ENVIO_EQUIPE', '${rotulo} - ' || substr(coalesce(p.nome,'aluno'),1,80) || ' - ' || substr(s.id,1,8) || '.' || ${ext}, $${prefixo}_formato, $${prefixo}_tamanho, $${prefixo}_sha, 'AGUARDANDO_TRANSFERENCIA', 'bilhete:' || $${prefixo}_bilhete, ${INSTANTE} FROM sol_solicitacoes AS s LEFT JOIN pes_pessoas AS p ON p.id=s.solicitante_pessoa_id WHERE s.id=$entidade AND ${MARCA}`,
+  `INSERT INTO doc_bilhetes (id, documento_id, token_hash, emitido_em, expira_em) SELECT $${prefixo}_bilhete, ${id}, $${prefixo}_hash, ${INSTANTE}, strftime('%Y-%m-%dT%H:%M:%fZ', ${INSTANTE}, '+10 minutes') WHERE ${MARCA}`,
+  `INSERT INTO doc_solicitacao_documentos (solicitacao_id, documento_id, ordem, ligado_em) SELECT $entidade, ${id}, ${ordem}, ${INSTANTE} WHERE ${MARCA}`,
+ ];
+}
 export function anexosNoEnvio(r, anexos = [], {pessoaSql=ATOR,exigirPasta=true}={}) {
   if (!anexos.length) return r;
   const vistos = {};

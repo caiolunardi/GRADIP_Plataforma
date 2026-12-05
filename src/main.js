@@ -34,6 +34,8 @@ import {criarControleNotificacoes} from './modules/notificacoes.js';
 import {totalPorModulo} from './ui/notificacoes.js';
 import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
 import { trtAtivo, criarControleTrt } from './modules/trancamento-total.js';
+import {criarControleBusp} from './modules/busp.js';
+import {destinoDoPortal} from '../shared/portal-acessos.mjs';
 import { criarControleHab } from './modules/abertura-habilitacoes.js';
 import { criarControleExc } from './modules/exclusao-disciplinas.js';
 import {criarControleColacao} from './modules/colacao.js';
@@ -96,6 +98,10 @@ try{if(trtAtivo())excController=criarControleExc({onDirty:dirty=>dirty?demoDirty
 try{if(trtAtivo())trpController=criarControleTrp({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: serviço de trancamento parcial indisponível.');}
 function mountExc(){const host=document.querySelector('[data-exc-host]');if(host&&!excController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');excController?.montar(host,state.view==='gerenciador-exclusao'?'equipe':'aluno',filtro);}
 function mountTrp(){const host=document.querySelector('[data-trp-host]');if(host&&!trpController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');trpController?.montar(host,state.view==='gerenciador-trancamento-parcial'?'equipe':'aluno',filtro);}
+let buspController=null;
+try{if(trtAtivo())buspController=criarControleBusp({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: 2ª via do BUSP indisponível.');}
+function modoBusp(){return state.view==='painel-financeiro'?'financeiro':state.view==='area-contabilidade'?'area':state.view==='gerenciador-busp'?'graduacao':'aluno';}
+function mountBusp(){const host=document.querySelector('[data-busp-host]');if(host&&!buspController){host.innerHTML='<p role="alert">Não foi possível abrir a 2ª via do BUSP. Tente novamente mais tarde.</p>';return;}buspController?.montar(host,modoBusp());}
 let colacaoController=null,diplomasController=null,identificacaoController=null;
 try{if(trtAtivo()){
  const options={onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()};
@@ -121,11 +127,11 @@ function mountRegras(){regrasController?.montar(document.querySelector('[data-re
 function mountFormularios(){formulariosController?.montar(document.querySelector('[data-formularios-host]'));catalogoController?.montar(document.querySelector('[data-aluno-portal]'));}
 let pessoasController=null;
 try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear(),onAcesso:acesso=>{
- const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;filtrarAcessos();
+ const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;const destino=destinoDoPortal(acesso??{});if(state.audience==='servidor'&&state.view==='painel-servidores'&&destino!=='painel-servidores'){history.replaceState(null,'',rotaModulo(destino));state.view=destino;}filtrarAcessos();
  if(antes!==Boolean(acesso?.confirmada)&&state.audience==='servidor'&&state.view!=='painel-servidores')queueMicrotask(()=>paintPage());
 }});}catch{console.warn('GRADIP: cadastro de pessoas indisponível.');}
 function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return;
- document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);const c=state.equipeAcesso,liberado=c?.portal_acl&&v==='painel-servidores'?Boolean(c.confirmada&&(c.mestre||c.menus?.[v]>=1)):podeAbrirEquipe(c,v);a.toggleAttribute('data-acesso-oculto',!liberado);});
+ document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);a.toggleAttribute('data-acesso-oculto',!podeAbrirEquipe(state.equipeAcesso,v));});
  document.querySelectorAll('.nav-section').forEach(g=>{const n=g.querySelectorAll('.nav-item:not([data-acesso-oculto])').length;g.toggleAttribute('data-acesso-oculto',n===0);const count=g.querySelector('.nav-section-total');if(count){count.textContent=n;count.setAttribute('aria-label',n+' módulos');}});
 }
 window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;filtrarAcessos();queueMicrotask(()=>paintPage());});
@@ -171,6 +177,7 @@ function initShell(){
  mountHab();
  mountExc();
  mountTrp();
+ mountBusp();
  mountB7();
  mountMeusPedidos();
  mountFormularios();
@@ -196,7 +203,7 @@ function paintPage(){
  const shell=document.querySelector(".app-shell");
  if(shell)shell.dataset.pageKind=pageKindFor(state.view,byId);
  const sourceChip=document.querySelector(".chip-test");
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','pessoas','meus-pedidos','painel-servidores','formularios','disciplinas','estrutura','regras-curriculares','contagem-creditos'].includes(state.view);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','area-contabilidade','painel-financeiro','pessoas','meus-pedidos','painel-servidores','formularios','disciplinas','estrutura','regras-curriculares','contagem-creditos'].includes(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state);
  const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL';
@@ -224,6 +231,7 @@ function paintPage(){
  mountHab();
  mountExc();
  mountTrp();
+ mountBusp();
  mountB7();
  mountMeusPedidos();
  mountFormularios();
