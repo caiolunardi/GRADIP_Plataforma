@@ -235,7 +235,7 @@ Exemplo completo: **SOL-R03** → `COL.PEDIDO.ENVIAR` (e os demais `*.PEDIDO.ENV
 | INS-R03 | Uma janela por serviço e semestre | PLAT | IP | Proposto | proposta | INS.JANELA.SALVAR | ins_janelas (índice único) | DDL |
 | INS-R04 | Serviço CONTINUO fica aberto enquanto ativo; SAZONAL só aceita pedido dentro de uma janela | F02 | CI | Documentado | vigente | INS.SERVICOS.CONSULTAR, *.PEDIDO.ENVIAR | ins_servicos, ins_janelas | P2 |
 | INS-R05 | Falha ao ler as janelas fecha o serviço (o Painel do aluno do legado abre) | F17 | IP | Proposto | proposta | INS.SERVICOS.CONSULTAR | ins_janelas | P2 |
-| INS-R06 | Um módulo da plataforma atende no máximo um serviço, e o envio de um pedido acha a janela pelo serviço do módulo do tipo, como cada formulário do legado acha a sua linha da PERIODOS pelo texto; sem serviço ativo cadastrado no ambiente, o tipo não recebe pedido | F01, F02, PLAT | IP | Proposto | proposta | INS.SERVICO.SALVAR, *.PEDIDO.ENVIAR | ins_servicos (índice único parcial) | C5d |
+| INS-R06 | Um módulo da plataforma atende no máximo um serviço, e o envio de um pedido acha a janela pelo serviço do módulo do tipo, como cada formulário do legado acha a sua linha da PERIODOS pelo texto; sem serviço ativo cadastrado no ambiente, o tipo não recebe pedido. Exceção explícita, ainda proposta: o módulo mix tem dois serviços (inclusão e exclusão de intercambistas), e o envio acha a janela pelo código do serviço, não pela do módulo | F01, F02, PLAT | IP | Proposto | proposta | INS.SERVICO.SALVAR, *.PEDIDO.ENVIAR | ins_servicos (índice único parcial, exceto mix) | C5d |
 
 ### 5.2 Pessoas (`pes`)
 

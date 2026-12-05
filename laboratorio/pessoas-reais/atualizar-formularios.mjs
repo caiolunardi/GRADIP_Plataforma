@@ -6,7 +6,7 @@ import {hash} from './importacao.mjs';
 export const MIGRATION_FORMULARIOS='0050_ins_formularios.sql';
 // Migrations posteriores à 0050, só de dados de referência, que o
 // -AtualizarPortais aplica com backup e conferência de preservação.
-export const MIGRATIONS_ADITIVAS=['0051_trt_indeferimento.sql','0052_hab_abertura_habilitacoes.sql','0053_ec_catalogo_disciplinas.sql','0054_pes_exportacao.sql','0055_ec_disciplinas_completas.sql','0056_exc_exclusao_disciplinas.sql','0057_trp_trancamento_parcial.sql','0058_rc_regras_curriculares.sql','0059_doc_anexos_na_pasta_do_aluno.sql','0060_doc_anexos_dos_formularios.sql','0061_col_pedidos_colacao.sql','0062_dip_processos_diplomas.sql','0063_doc_provisorios_e_leituras.sql','0064_ec_estrutura_curricular.sql'];
+export const MIGRATIONS_ADITIVAS=['0051_trt_indeferimento.sql','0052_hab_abertura_habilitacoes.sql','0053_ec_catalogo_disciplinas.sql','0054_pes_exportacao.sql','0055_ec_disciplinas_completas.sql','0056_exc_exclusao_disciplinas.sql','0057_trp_trancamento_parcial.sql','0058_rc_regras_curriculares.sql','0059_doc_anexos_na_pasta_do_aluno.sql','0060_doc_anexos_dos_formularios.sql','0061_col_pedidos_colacao.sql','0062_dip_processos_diplomas.sql','0063_doc_provisorios_e_leituras.sql','0064_ec_estrutura_curricular.sql','0066_mix_matricula_intercambistas.sql'];
 const falhar=m=>{throw new Error(m);};
 export function migrationsEsperadas(raiz){
  const nomes=readdirSync(join(raiz,'migrations')).filter(n=>n.endsWith('.sql')).sort();

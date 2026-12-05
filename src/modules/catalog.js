@@ -40,7 +40,7 @@ const disciplinas=[
 export const secoesMenu=[
  {title:"Início",ids:["inicio","painel-solicitacoes"]},
  {title:"Formulários dos alunos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
- {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","gerenciador-exclusao","gerenciador-trancamento-parcial","diplomas","painel-servidores"]},
+ {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","gerenciador-exclusao","gerenciador-trancamento-parcial","gerenciador-intercambio","diplomas","painel-servidores"]},
  {title:"Planejamento acadêmico",ids:["disciplinas","regras-curriculares","estrutura","grade"]}
 ];
 export const modulos=[
@@ -87,13 +87,14 @@ export const modulos=[
  ]},
  ...secoesAluno.filter(s=>s.view!=='painel-solicitacoes').map(s=>({id:s.view,title:s.titulo,short:s.titulo,icon:s.icon,type:'requests',subtitle:s.descricao,source:'sistemas/painel-solicitacoes/src/Codigo.gs'})),
  {id:'busp-form',title:'2ª via do BUSP',short:'2ª via do BUSP',icon:'ticket',type:'service-preview',subtitle:'Segunda via do Bilhete Único USP em caso de defeito, roubo/furto ou perda/extravio.',source:'sistemas/painel-solicitacoes/src/Codigo.gs — formulário externo',previewSteps:[['Identificação do estudante','Dados do cadastro necessários para identificar a solicitação.'],['Motivo da segunda via','Defeito, roubo/furto ou perda/extravio, conforme o serviço do portal antigo.'],['Orientações e documentos','Os campos específicos e as orientações serão integrados antes da abertura deste formulário.']]},
- {id:'intercambio-form',title:'Inclusão e exclusão de disciplinas / Course Add & Drop',short:'Course Add & Drop',icon:'globe',type:'service-preview',subtitle:'Solicitações de disciplinas para estudantes intercambistas. For exchange students.',source:'sistemas/painel-solicitacoes/src/Codigo.gs — formulário externo',previewSteps:[['Identificação / Student identification','Identificação do estudante intercambista.'],['Inclusão ou exclusão / Add or drop','As duas modalidades do serviço permanecem identificadas separadamente.'],['Disciplinas / Courses','Os campos e períodos serão integrados antes da abertura deste formulário.']]},
+ {id:'intercambio-form',title:'Inclusão e exclusão de disciplinas / Course Add & Drop',short:'Course Add & Drop',icon:'globe',type:'form',subtitle:'Para estudantes intercambistas. For exchange students.',source:'docs/sistemas/matricula-intercambistas no repositório legado, commit 9ecced4'},
  {id:'contagem-creditos',title:'Contagem de créditos',short:'Contagem de créditos',icon:'calculator',type:'contagem',subtitle:'Planejamento dos créditos e horas necessários à conclusão do curso.',source:'sistemas/painel-solicitacoes/src/PainelContagemUI.html',previewSteps:[['Habilitações abertas','Seleção das habilitações que o estudante está cursando.'],['Estrutura curricular','Identificação do currículo que será utilizado na contagem.'],['Créditos e horas cumpridos','Os campos e o cálculo serão integrados em uma etapa própria. Esta prévia não calcula resultados.']]},
  {id:"pessoas",title:"Comunidade IPUSP — Gerenciador de Pessoas",short:"Pessoas",icon:"users",type:"people",subtitle:"Pesquisa, vínculos e fichas em uma única interface.",source:"sistemas/busca-alunos/src/BuscaAlunosApp.html"},
  {id:"gerenciador-habilitacoes",title:"Gerenciador de Abertura de Habilitações",short:"Gerenc. Habilitações",icon:"clipboard-check",type:"manager",subtitle:"Pendentes, concluídos, histórico e atendimento.",source:"sistemas/abertura-habilitacoes/gerenciador/src/GerenciadorApp.html"},
  {id:"gerenciador-trancamento",title:"Gerenciador de Trancamento Total",short:"Gerenc. Trancamento",icon:"file-check-2",type:"manager",subtitle:"Acompanhamento e tratamento das solicitações.",source:"sistemas/trancamento-total/gerenciador/src/TrancamentoApp.html"},
  {id:"gerenciador-trancamento-parcial",title:"Gerenciador de Trancamento Parcial",short:"Gerenc. Trancamento Parcial",icon:"calendar-minus",type:"manager",subtitle:"Decisão por disciplina, aviso ao aluno e relatórios.",source:"Formulário de trancamento parcial do portal (B5)"},
  {id:"gerenciador-exclusao",title:"Gerenciador de Exclusão de Disciplinas",short:"Gerenc. Exclusão",icon:"list-x",type:"manager",subtitle:"Decisão por disciplina, aviso ao aluno e relatórios.",source:"Formulário de exclusão de disciplinas do portal (B4)"},
+ {id:'gerenciador-intercambio',title:'Gerenciador de Matrícula dos Intercambistas',short:'Gerenc. Intercambistas',icon:'globe',type:'manager',subtitle:'Inclusão e exclusão de disciplinas de intercambistas, com decisão por disciplina.',source:'Gerenciador de Matrícula dos Intercambistas do legado, documentado em 29/11/2026'},
  {id:"diplomas",title:"Gerenciador de Emissão de Diplomas",short:"Diplomas",icon:"award",type:"diplomas",subtitle:"Colações, formandos, histórico e emissão documental.",source:"sistemas/emissao-diplomas/src/DiplomasApp.html"},
  {id:"painel-servidores",title:"Painel dos Servidores",short:"Servidores",icon:"briefcase-business",type:"servers",subtitle:"Acesso aos gerenciadores e às configurações.",source:"sistemas/painel-servidores/src/Painel.html"},
  {id:'formularios',title:'Formulários e períodos',short:'Formulários e períodos',icon:'calendar-days',type:'forms-config',subtitle:'Regime de recebimento e calendário dos formulários do novo portal.',source:'sistemas/painel-servidores/src/ConfigFormulariosUI.html'},
@@ -120,7 +121,7 @@ export const perfisDemo={
   {title:'Consultas acadêmicas',ids:['grade-aluno']}]},
  servidor:{titulo:"Painel dos Servidores",inicial:"painel-servidores",menus:[
   {id:"painel-controle",title:"Painel e auditoria",icon:"layout-dashboard",ids:["painel-servidores","auditoria"]},
-  {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["pessoas","gerenciador-trancamento","gerenciador-exclusao","gerenciador-trancamento-parcial"]},
+  {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["pessoas","gerenciador-trancamento","gerenciador-exclusao","gerenciador-trancamento-parcial","gerenciador-intercambio"]},
   {id:"formacao",title:"Formação e conclusão",icon:"graduation-cap",ids:["gerenciador-habilitacoes","diplomas"]},
   {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["disciplinas","regras-curriculares","estrutura","grade"]},
   {id:"grade-colaborativa",title:"Grade colaborativa · prévia",icon:"clipboard-list",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]},

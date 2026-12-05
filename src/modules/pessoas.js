@@ -10,7 +10,7 @@ import {criarClienteTrt,trtConfig} from './trancamento-total.js';
 import {filtroIngresso,descricaoFiltros,paginaImpressao,baixarCsv} from '../ui/pessoas-exportacao.js';
 export const pessoasAtivo=()=>Boolean(trtConfig.api)&&import.meta.env?.VITE_PESSOAS_ATIVO==='1';
 export const pessoasHost=(modo='pessoas')=>`<section data-pessoas-host data-modo="${modo}" aria-label="${modo==='portal'?'Acesso aos servidores':'Gerenciador de Pessoas'}"><p role="status">Carregando…</p></section>${modo==='pessoas'?identificacaoHost():''}`;
-const ROTAS={pessoas:'pes',disciplinas:'ec','regras-curriculares':'rc','gerenciador-trancamento':'trt','gerenciador-habilitacoes':'hab','gerenciador-exclusao':'exc','gerenciador-trancamento-parcial':'trp',diplomas:'dip',grade:'gh','fluxo-grade':'gh','fluxo-grade-docente':'gh','fluxo-grade-revisao':'gh','fluxo-grade-consolidacao':'gh'};
+const ROTAS={pessoas:'pes',disciplinas:'ec','regras-curriculares':'rc','gerenciador-trancamento':'trt','gerenciador-habilitacoes':'hab','gerenciador-exclusao':'exc','gerenciador-trancamento-parcial':'trp','gerenciador-intercambio':'mix',diplomas:'dip',grade:'gh','fluxo-grade':'gh','fluxo-grade-docente':'gh','fluxo-grade-revisao':'gh','fluxo-grade-consolidacao':'gh'};
 export function podeAbrirEquipe(acesso,view){
  if(acesso?.portal_acl){if(view==='painel-servidores')return true;return Boolean(acesso.confirmada&&(acesso.mestre||acesso.menus?.[view]>=1));}
  if(view==='painel-servidores')return true;
