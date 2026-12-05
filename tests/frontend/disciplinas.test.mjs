@@ -31,7 +31,7 @@ test('Disciplinas: ficha mostra histórico escapado, total de créditos e respei
  const f=ficha(),s={...lista(),ficha:f,draft:rascunhoDaFicha(f)};
  const h=renderDisciplinas(s);
  assert.ok(!h.includes('<script>a</script>'));assert.ok(!h.includes('<svg onload=1>'));
- assert.match(h,/Carga da planilha/);assert.match(h,/Total: 4 crédito\(s\) · 60 h/);assert.match(h,/Salvar ficha/);
+ assert.match(h,/Carga da planilha/);assert.match(h,/Créditos-aula: 4/);assert.match(h,/Carga horária: não informada/);assert.match(h,/Estrutura Curricular/);assert.equal(h.includes('name="creditos_aula"'),false);assert.match(h,/Salvar ficha/);
  assert.match(h,/value="PSA0100"/);
  const l={...lista(),ficha:ficha({editar:0}),draft:rascunhoDaFicha(ficha())};
  const hl=renderDisciplinas(l);assert.ok(!hl.includes('Salvar ficha'));assert.match(hl,/<fieldset class="pes-fields" disabled>/);
@@ -57,28 +57,26 @@ test('Disciplinas: dados da ficha normalizam código, créditos e códigos anter
  const d=novaDisciplina(()=>'00000000-0000-4000-8000-000000000002');
  Object.assign(d,{codigo:' psa 0002 ',nome:' Nova ',creditos_aula:'2',creditos_trabalho:'',departamento:' ',codigos_anteriores:'psa0200; PSA0200, psa0201'});
  const r=dadosDaFicha(d);
- assert.deepEqual(r.dados,{id:'disc_00000000-0000-4000-8000-000000000002',versao:0,codigo:'PSA0002',nome:'Nova',universo:'IP',departamento:null,creditos_aula:2,creditos_trabalho:null,situacao:'ATIVA',link_jupiter:null,codigos_anteriores:['PSA0200','PSA0201']});
- assert.match(dadosDaFicha({...d,creditos_aula:'2,5'}).erro,/inteiros/);
+ assert.deepEqual(r.dados,{id:'disc_00000000-0000-4000-8000-000000000002',versao:0,codigo:'PSA0002',nome:'Nova',universo:'IP',departamento:null,situacao:'ATIVA',link_jupiter:null,codigos_anteriores:['PSA0200','PSA0201']});
+ assert.equal(dadosDaFicha({...d,creditos_aula:'2,5',ch_total:45}).dados.creditos_aula,undefined);
  assert.match(dadosDaFicha({...d,codigo:'P-1'}).erro,/código/);
  assert.match(dadosDaFicha({...d,codigos_anteriores:'PSA0002'}).erro,/código atual/);
  assert.match(dadosDaFicha({...d,link_jupiter:'javascript:alert(1)'}).erro,/https/);
  assert.match(dadosDaFicha({...d,nome:''}).erro,/Nome/);
 });
-test('Disciplinas: a ficha mostra a carga gravada e um crédito legado não bloqueia o nome',()=>{
+test('Disciplinas: créditos e carga são só leitura e mostram o valor armazenado',()=>{
  const f=ficha({creditos_aula:4,creditos_trabalho:0,ch_total:47});
  const h=renderDisciplinas({...lista(),ficha:f,draft:rascunhoDaFicha(f)});
- assert.match(h,/47 h gravadas/);
- assert.match(h,/seriam 60 h/);
- assert.equal(textoCargaHoraria(rascunhoDaFicha(ficha()),ficha()),'Total: 4 crédito(s) · 60 h (15 h por crédito-aula e 30 h por crédito-trabalho).');
- const legado=ficha({creditos_aula:100,creditos_trabalho:0,ch_total:47});
- const draft=rascunhoDaFicha(legado);
- assert.match(renderDisciplinas({...lista(),ficha:legado,draft}),/value="100"/);
- assert.match(renderDisciplinas({...lista(),ficha:legado,draft}),/maxlength="4"/);
- const salvo=dadosDaFicha({...draft,nome:'Nome novo'},{creditos_aula:100,creditos_trabalho:0});
- assert.equal(salvo.dados.nome,'Nome novo');
- assert.equal(salvo.dados.creditos_aula,100);
- assert.match(dadosDaFicha({...draft,creditos_aula:'101'},{creditos_aula:100,creditos_trabalho:0}).erro,/0 a 99/);
- assert.match(dadosDaFicha({...draft,creditos_aula:'100'}).erro,/0 a 99/);
+ assert.match(h,/Créditos-aula: 4/);
+ assert.match(h,/Créditos-trabalho: 0/);
+ assert.match(h,/Carga horária: 47 h/);
+ assert.match(h,/Estrutura Curricular/);
+ assert.equal(h.includes('name="creditos_aula"'),false);
+ assert.equal(h.includes('name="creditos_trabalho"'),false);
+ assert.equal(textoCargaHoraria({},ficha({creditos_aula:100,creditos_trabalho:0,ch_total:47})),'Créditos-aula: 100. Créditos-trabalho: 0. Carga horária: 47 h. A edição de créditos e da carga horária é feita na Estrutura Curricular.');
+ const novo=renderDisciplinas({...lista(),ficha:null,draft:novaDisciplina(()=>'00000000-0000-4000-8000-000000000009')});
+ assert.equal(novo.includes('name="creditos_aula"'),false);
+ assert.match(novo,/não são editados nesta ficha/);
 });
 test('Pessoas: filtro de ingresso exige ano válido e semestre só com ano',()=>{
  assert.deepEqual(filtroIngresso('',''),{dados:{}});

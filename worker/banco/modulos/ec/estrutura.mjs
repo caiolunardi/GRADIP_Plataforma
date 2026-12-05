@@ -96,7 +96,10 @@ export const operacoesEstrutura=[
    return {editar:admin,detalhes,base:r.estado.revisao,config:{...r.estado,periodo},total,pagina,filtradas:lista.filter(x=>x.situacao!=='SUBSTITUIDA').map(({id,versao})=>({id,versao})),disciplinas:d.id?[]:lista.slice(pagina*50,(pagina+1)*50).map(resumo),ficha,curriculos:r.ec_curriculos,habilitacoes:r.ins_habilitacoes,importacoes:historico.map(({detalhes_json,...x})=>x),contagens:{total:modelos.length,selecionadas:modelos.filter(x=>x.selecionada_para_grade&&x.situacao!=='EXCLUIDA'&&x.situacao!=='SUBSTITUIDA').length,a_revisar:modelos.filter(x=>x.oferta.pendentes.length).length}};};
   return {params:{...paramsBase(r),admin:JSON.stringify(formar(true)),leitor:JSON.stringify(formar(false))},precondicao:[baseIgual],escritas:[],leituras:['SELECT CASE WHEN '+editor+' THEN $admin ELSE $leitor END AS dados WHERE '+MARCA]};
  },resultado:parseEc},
- {...BASE_EC,codigo:'EC.ESTRUTURA.SALVAR',natureza:'ALTERACAO',entidade:'ec_disciplinas',entidadeId:d=>d.id,validar:validarEdicao,montar:montarEdicao,resultado:resultadoSalvar},
+ {...BASE_EC,codigo:'EC.ESTRUTURA.SALVAR',natureza:'ALTERACAO',entidade:'ec_disciplinas',entidadeId:d=>d.id,validar:async(d,ctx)=>{
+  let gravados;if(ctx?.db&&typeof d?.id==='string'){const linha=(await todas(ctx.db,'SELECT creditos_aula,creditos_trabalho FROM ec_vw_disciplinas_efetivas WHERE id=$id',{id:d.id})).linhas[0];if(linha)gravados=linha;}
+  return validarEdicao(d,{gravados});
+ },montar:montarEdicao,resultado:resultadoSalvar},
  {...BASE_EC,codigo:'EC.DISCIPLINAS.MARCAR',natureza:'ALTERACAO',entidade:'ec_disciplinas',entidadeId:()=>null,
  validar:d=>simples(d,['itens','acao'])||!['SELECIONAR','REMOVER','EXCLUIR','RESTAURAR'].includes(d.acao)||!Array.isArray(d.itens)||!d.itens.length||d.itens.length>5000||new Set(d.itens.map(x=>x.id)).size!==d.itens.length||d.itens.some(x=>!x||Object.keys(x).some(k=>!['id','versao'].includes(k))||!ID_DISCIPLINA.test(x.id??'')||!Number.isInteger(x.versao))?invalido():null,
  montar:async c=>{

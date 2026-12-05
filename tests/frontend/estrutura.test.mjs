@@ -24,4 +24,10 @@ test('B10: curso atendido só entra na ficha e no envio de disciplina para outra
  assert.equal(enviado.nome,'Nome novo');
  assert.equal(enviado.observacao_grade,'Para a grade');
  assert.equal(camposEnviados({curso_atendido:'Curso fictício'},outras).curso_atendido,'Curso fictício');
+ const ampla=disciplina({universo:'IP',creditos_aula:100,creditos_trabalho:0,ch_total:47});
+ const htmlAmpla=renderEstrutura({...base,ficha:ampla,draft:{...ampla,oferta:[]}});
+ assert.match(htmlAmpla,/name="creditos_aula"[^>]*max="100"|max="100"[^>]*name="creditos_aula"/);
+ assert.match(htmlAmpla,/name="ch_total"/);
+ const comum=disciplina({universo:'IP',creditos_aula:4});
+ assert.match(renderEstrutura({...base,ficha:comum,draft:{...comum,oferta:[]}}),/name="creditos_aula"[^>]*max="99"|max="99"[^>]*name="creditos_aula"/);
 });

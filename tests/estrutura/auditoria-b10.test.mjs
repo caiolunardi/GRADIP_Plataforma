@@ -1,7 +1,7 @@
-// Regressão dos achados B10-AUD-001 e B10-AUD-002. Dados fictícios.
+// Regressão dos achados B10-AUD-001 e B10-AUD-002, com a faixa decidida em 05/12/2026.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {cargaNaGravacaoDoCatalogo,creditoAceitoNaFicha} from '../../shared/disciplinas.mjs';
+import {validarEdicao} from '../../shared/estrutura/ficha.mjs';
 import {contexto,pacote,id,um} from './apoio.mjs';
 
 const ok=r=>{assert.equal(r.resposta,'SUCESSO',JSON.stringify({resposta:r.resposta,motivo:r.motivo}));return r.resultado;};
@@ -13,52 +13,51 @@ async function importar(c,p=pacote()){
  return ok(await c.op('EC.ESTRUTURA.CONSULTAR',{})).disciplinas[0];
 }
 function salvarCatalogo(vista,extra={}){
- return {id:vista.id,versao:vista.versao,codigo:vista.codigo,nome:vista.nome,universo:vista.universo,departamento:vista.departamento,creditos_aula:vista.creditos_aula,creditos_trabalho:vista.creditos_trabalho,situacao:vista.situacao,link_jupiter:null,codigos_anteriores:[],...extra};
+ return {id:vista.id,versao:vista.versao,codigo:vista.codigo,nome:vista.nome,universo:vista.universo,departamento:vista.departamento,situacao:vista.situacao,link_jupiter:null,codigos_anteriores:[],...extra};
 }
 
-test('B10-AUD-001: carga derivada acompanha o crédito; carga própria e crédito legado não se perdem',async t=>{
- assert.deepEqual(cargaNaGravacaoDoCatalogo(60,{aula:4,trabalho:0},{aula:3,trabalho:0}),{ch:45,recalcular:true});
- assert.deepEqual(cargaNaGravacaoDoCatalogo(47,{aula:4,trabalho:0},{aula:3,trabalho:0}),{ch:47,recalcular:false});
- assert.equal(creditoAceitoNaFicha(100,100),true);
- assert.equal(creditoAceitoNaFicha(100,4),false);
- assert.equal(creditoAceitoNaFicha(100,undefined),false);
+test('B10: catálogo não grava crédito nem carga; a Estrutura aceita 99, recusa 100 alterado e conserva legado e 47 h',async t=>{
+ assert.equal(validarEdicao({id:'disc_00000000-0000-4000-8000-000000000001',versao:1,campos:{creditos_aula:99}}),null);
+ assert.equal(validarEdicao({id:'disc_00000000-0000-4000-8000-000000000001',versao:1,campos:{creditos_aula:100}}).motivo,'CREDITOS_FORA_DA_FAIXA');
+ assert.equal(validarEdicao({id:'disc_00000000-0000-4000-8000-000000000001',versao:1,campos:{creditos_aula:100,nome:'Nome'}},{gravados:{creditos_aula:100}}),null);
  const c=await contexto(t);
  let f=await importar(c);
- const vistaInicial=ok(await c.op('EC.DISCIPLINAS.CONSULTAR',{id:f.id}));
- ok(await c.op('EC.DISCIPLINA.SALVAR',salvarCatalogo(vistaInicial,{creditos_aula:3})));
- f=await ficha(c,f);
- assert.equal(f.creditos_aula,3);
- assert.equal(f.ch_total,45,'carga que era a conta dos créditos acompanha a troca');
- ok(await c.op('EC.ESTRUTURA.SALVAR',{id:f.id,versao:f.versao,campos:{creditos_aula:4,ch_total:47,nome:'Nome da estrutura'}}));
+ ok(await c.op('EC.ESTRUTURA.SALVAR',{id:f.id,versao:f.versao,campos:{ch_total:47}}));
  f=await ficha(c,f);
  assert.equal(f.ch_total,47);
- assert.equal((await um(c.db,'SELECT ch_total FROM ec_disciplinas WHERE id=?1',f.id)).ch_total,60);
- let catalogo=ok(await c.op('EC.DISCIPLINAS.CONSULTAR',{id:f.id}));
+ assert.equal(f.creditos_aula,4);
+ const catalogo=ok(await c.op('EC.DISCIPLINAS.CONSULTAR',{id:f.id}));
  assert.equal(catalogo.ch_total,47);
- ok(await c.op('EC.DISCIPLINA.SALVAR',salvarCatalogo(catalogo,{nome:'Nome só pelo catálogo'})));
- assert.equal((await ficha(c,f.id)).ch_total,47);
+ assert.equal(catalogo.creditos_aula,4);
+ const pedido=ok(await c.op('EC.DISCIPLINA.SALVAR',salvarCatalogo(catalogo,{nome:'Nome só pelo catálogo',creditos_aula:3,creditos_trabalho:1,ch_total:45})));
+ assert.equal(pedido.recusa.motivo,'CREDITOS_SO_NA_ESTRUTURA');
+ assert.deepEqual(pedido.recusa.campos,['creditos_aula','creditos_trabalho','ch_total']);
  f=await ficha(c,f);
- catalogo=ok(await c.op('EC.DISCIPLINAS.CONSULTAR',{id:f.id}));
- ok(await c.op('EC.DISCIPLINA.SALVAR',salvarCatalogo(catalogo,{creditos_aula:3})));
- f=await ficha(c,f);
- assert.equal(f.creditos_aula,3);
- assert.equal(f.ch_total,47,'trocar o crédito no catálogo não apaga a carga gravada pela estrutura');
+ assert.equal(f.nome,'Nome só pelo catálogo');
+ assert.equal(f.creditos_aula,4);
+ assert.equal(f.creditos_trabalho,0);
+ assert.equal(f.ch_total,47,'a carga de 47 h permanece');
  assert.equal((await um(c.db,'SELECT ch_total FROM ec_disciplinas WHERE id=?1',f.id)).ch_total,60);
- ok(await c.op('EC.ESTRUTURA.SALVAR',{id:f.id,versao:f.versao,campos:{creditos_aula:100,ch_total:47}}));
+ ok(await c.op('EC.ESTRUTURA.SALVAR',{id:f.id,versao:f.versao,campos:{creditos_aula:99}}));
  f=await ficha(c,f);
- assert.equal(f.creditos_aula,100);
- const ampla=ok(await c.op('EC.DISCIPLINAS.CONSULTAR',{id:f.id}));
- assert.equal(ampla.creditos_aula,100);
- assert.equal(ampla.ch_total,47);
- const gravado=ok(await c.op('EC.DISCIPLINA.SALVAR',salvarCatalogo(ampla,{nome:'Nome que o catálogo consegue gravar',creditos_aula:100,creditos_trabalho:0})));
- f=await ficha(c,f);
- assert.equal(f.nome,'Nome que o catálogo consegue gravar');
- assert.equal(f.creditos_aula,100);
+ assert.equal(f.creditos_aula,99);
  assert.equal(f.ch_total,47);
- assert.equal(gravado.versao>ampla.versao,true);
- const recusa=await c.op('EC.DISCIPLINA.SALVAR',salvarCatalogo({...ampla,versao:f.versao,nome:f.nome},{creditos_aula:101}));
- assert.equal(recusa.motivo,'CREDITOS_INVALIDOS');
- assert.equal((await ficha(c,f.id)).nome,'Nome que o catálogo consegue gravar');
+ const recusa=await c.op('EC.ESTRUTURA.SALVAR',{id:f.id,versao:f.versao,campos:{creditos_aula:100,nome:'Não entra'}});
+ assert.equal(recusa.motivo,'CREDITOS_FORA_DA_FAIXA');
+ f=await ficha(c,f);
+ assert.equal(f.creditos_aula,99);
+ assert.equal(f.nome,'Nome só pelo catálogo');
+ assert.equal(f.ch_total,47);
+ await c.db.prepare('UPDATE ec_disciplinas SET creditos_aula=100 WHERE id=?1').bind(f.id).run();
+ await c.db.prepare('UPDATE ec_ajustes_disciplina SET creditos_aula=NULL WHERE disciplina_id=?1').bind(f.id).run();
+ f=await ficha(c,f);
+ assert.equal(f.creditos_aula,100);
+ ok(await c.op('EC.ESTRUTURA.SALVAR',{id:f.id,versao:f.versao,campos:{creditos_aula:100,nome:'Nome com crédito legado',observacao_grade:'Observação junto do legado'}}));
+ f=await ficha(c,f);
+ assert.equal(f.creditos_aula,100);
+ assert.equal(f.nome,'Nome com crédito legado');
+ assert.equal(f.observacao_grade,'Observação junto do legado');
+ assert.equal(f.ch_total,47);
 });
 
 test('B10-AUD-002: curso atendido fora do universo permitido não desfaz o resto da ficha',async t=>{

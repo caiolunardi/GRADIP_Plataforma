@@ -15,7 +15,7 @@ import {operacoesImportacao} from './ec/importacao-estrutura.mjs';
 import {MARCA,INSTANTE,ATOR} from '../unidade.mjs';
 import {nivelMenuSql} from '../portal-politica.mjs';
 import {todas} from '../d1.mjs';
-import {validarFicha,normalizarCodigo,CODIGO,ID_DISCIPLINA,UNIVERSOS,SITUACOES,LIMITE_CONSULTA,cargaHoraria,totalCreditos,cargaNaGravacaoDoCatalogo} from '../../../shared/disciplinas.mjs';
+import {validarFicha,normalizarCodigo,CODIGO,ID_DISCIPLINA,UNIVERSOS,SITUACOES,LIMITE_CONSULTA,cargaHoraria,totalCreditos} from '../../../shared/disciplinas.mjs';
 
 export const MODULO='ec';
 const EQUIPE="EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND portal = 'EQUIPE')";
@@ -86,13 +86,15 @@ const PARAMETRO={codigo:'$codigo',nome:'$nome',universo:'$universo',departamento
 const ANTERIORES_TEXTO=id=>`(SELECT group_concat(codigo,', ') FROM (SELECT codigo FROM ec_codigos_anteriores WHERE disciplina_id=${id} ORDER BY codigo))`;
 const NOVOS_ANTERIORES_TEXTO="(SELECT group_concat(value,', ') FROM (SELECT value FROM json_each($anteriores) ORDER BY value))";
 
-export function montarFicha({dados,anteriores,ch}){
+export function montarFicha({dados,anteriores,ch,preservarCreditos=false}){
  const aula=dados.creditos_aula,trabalho=dados.creditos_trabalho;
  const params={versao:dados.versao,codigo:dados.codigo,nome:dados.nome.trim().replace(/\s+/g,' '),universo:dados.universo,departamento:dados.departamento?.trim()||null,
-  aula,trabalho,total:totalCreditos(aula,trabalho),ch:ch===undefined?cargaHoraria(aula,trabalho):ch,situacao:dados.situacao,link:dados.link_jupiter||null,anteriores:JSON.stringify([...anteriores].sort())};
+  aula:preservarCreditos?null:aula,trabalho:preservarCreditos?null:trabalho,total:preservarCreditos?null:totalCreditos(aula,trabalho),ch:preservarCreditos?null:(ch===undefined?cargaHoraria(aula,trabalho):ch),situacao:dados.situacao,link:dados.link_jupiter||null,anteriores:JSON.stringify([...anteriores].sort())};
  const existente='$versao>0';
- const historico=CAMPOS_HISTORICO.map(c=>`INSERT INTO ec_historico (disciplina_id,operacao,campo,valor_anterior,valor_novo,origem,pessoa_id,registrado_em)
+ const historico=CAMPOS_HISTORICO.filter(c=>!preservarCreditos||!['creditos_aula','creditos_trabalho','creditos_total','ch_total'].includes(c)).map(c=>`INSERT INTO ec_historico (disciplina_id,operacao,campo,valor_anterior,valor_novo,origem,pessoa_id,registrado_em)
    SELECT id,'ALTERADA','${c}',CAST(${c} AS TEXT),CAST(${PARAMETRO[c]} AS TEXT),'FICHA',${ATOR},${INSTANTE} FROM ec_disciplinas WHERE id=$entidade AND ${existente} AND ${c} IS NOT ${PARAMETRO[c]} AND ${MARCA}`);
+ const creditoInsert=preservarCreditos?'NULL,NULL,NULL,NULL':'$aula,$trabalho,$total,$ch';
+ const creditoUpdate=preservarCreditos?'':',creditos_aula=$aula,creditos_trabalho=$trabalho,creditos_total=$total,ch_total=$ch';
  return {params,
   precondicao:[
    ['versao','VERSAO_SUPERADA',"(($versao=0 AND NOT EXISTS (SELECT 1 FROM ec_disciplinas WHERE id=$entidade)) OR EXISTS (SELECT 1 FROM ec_disciplinas WHERE id=$entidade AND versao=$versao))"],
@@ -105,12 +107,12 @@ export function montarFicha({dados,anteriores,ch}){
   detalheSucesso:"json_object('nova',CASE WHEN $versao=0 THEN 1 ELSE 0 END)",
   escritas:[
    `INSERT INTO ec_disciplinas (id,codigo,nome,universo,departamento,creditos_aula,creditos_trabalho,creditos_total,ch_total,situacao,link_jupiter,origem_registro,criada_em,criada_por_pessoa_id,atualizada_em,atualizada_por_pessoa_id,versao)
-    SELECT $entidade,$codigo,$nome,$universo,$departamento,$aula,$trabalho,$total,$ch,$situacao,$link,'Cadastro manual',${INSTANTE},${ATOR},${INSTANTE},${ATOR},1 WHERE $versao=0 AND ${MARCA}`,
+    SELECT $entidade,$codigo,$nome,$universo,$departamento,${creditoInsert},$situacao,$link,'Cadastro manual',${INSTANTE},${ATOR},${INSTANTE},${ATOR},1 WHERE $versao=0 AND ${MARCA}`,
    `INSERT INTO ec_historico (disciplina_id,operacao,campo,origem,pessoa_id,registrado_em) SELECT $entidade,'CRIADA',NULL,'FICHA',${ATOR},${INSTANTE} WHERE $versao=0 AND ${MARCA}`,
    ...historico,
    `INSERT INTO ec_historico (disciplina_id,operacao,campo,valor_anterior,valor_novo,origem,pessoa_id,registrado_em)
     SELECT $entidade,'ALTERADA','codigos_anteriores',${ANTERIORES_TEXTO('$entidade')},${NOVOS_ANTERIORES_TEXTO},'FICHA',${ATOR},${INSTANTE} WHERE ${existente} AND ${ANTERIORES_TEXTO('$entidade')} IS NOT ${NOVOS_ANTERIORES_TEXTO} AND ${MARCA}`,
-   `UPDATE ec_disciplinas SET codigo=$codigo,nome=$nome,universo=$universo,departamento=$departamento,creditos_aula=$aula,creditos_trabalho=$trabalho,creditos_total=$total,ch_total=$ch,situacao=$situacao,link_jupiter=$link,
+   `UPDATE ec_disciplinas SET codigo=$codigo,nome=$nome,universo=$universo,departamento=$departamento${creditoUpdate},situacao=$situacao,link_jupiter=$link,
     atualizada_em=${INSTANTE},atualizada_por_pessoa_id=${ATOR},versao=versao+1 WHERE id=$entidade AND ${existente} AND ${MARCA}`,
    `DELETE FROM ec_codigos_anteriores WHERE disciplina_id=$entidade AND codigo NOT IN (SELECT value FROM json_each($anteriores)) AND ${MARCA}`,
    `INSERT INTO ec_codigos_anteriores (disciplina_id,codigo,registrado_em) SELECT $entidade,value,${INSTANTE} FROM json_each($anteriores) WHERE ${MARCA} ON CONFLICT DO NOTHING`,
@@ -130,29 +132,30 @@ export const operacoes=[
  },
  {
   codigo:'EC.DISCIPLINA.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ec_disciplinas',escopo:EQUIPE,entidadeId:d=>d.id,
-  validar:async(d,ctx)=>{
-   let gravados;
-   if(ctx?.db&&d&&typeof d==='object'&&typeof d.id==='string'&&ID_DISCIPLINA.test(d.id)){
-    const linha=(await todas(ctx.db,'SELECT creditos_aula,creditos_trabalho FROM ec_vw_disciplinas_efetivas WHERE id=$id',{id:d.id})).linhas[0];
-    if(linha)gravados=linha;
-   }
-   return validarFicha(d,{gravados});
-  },
+  validar:validarFicha,
   // Troca de código pela ficha (EC-R03, mesma disciplina): o código que
-  // está gravado entra nos anteriores. Se a disciplina mudou depois desta
-  // leitura, a versão recusa o batch. A carga horária própria não é
-  // substituída pela fórmula quando o catálogo não edita esse campo.
+  // está gravado entra nos anteriores. Créditos e carga horária não são
+  // gravados por esta ficha; se o pedido os altera, a resposta nomeia a
+  // recusa e os outros campos seguem.
   montar:async({dados,db})=>{
    const registro=(await todas(db,'SELECT * FROM ec_vw_disciplinas_efetivas WHERE id=$id',{id:dados.id})).linhas[0],atual=registro?.codigo;
    const anteriores=new Set(dados.codigos_anteriores);if(atual&&atual!==dados.codigo)anteriores.add(atual);
-   const decisao=registro?cargaNaGravacaoDoCatalogo(registro.ch_total,{aula:registro.creditos_aula,trabalho:registro.creditos_trabalho},{aula:dados.creditos_aula,trabalho:dados.creditos_trabalho}):null;
-   const ficha=montarFicha({dados,anteriores,ch:decisao?decisao.ch:undefined});
-   if(!registro?.dados_jupiter)return ficha;
-   const campos=Object.fromEntries(['nome','departamento','creditos_aula','creditos_trabalho'].map(k=>[k,dados[k]]));if(decisao.recalcular)campos.ch_total=decisao.ch;
+   const diferem=['creditos_aula','creditos_trabalho','ch_total'].filter(k=>dados[k]!==undefined&&dados[k]!==(registro?.[k]??null));
+   const recusa=diferem.length?{campo:diferem[0],motivo:'CREDITOS_SO_NA_ESTRUTURA',campos:diferem}:null;
+   const leitura=["SELECT json_object('recusa',json($recusa_creditos)) AS dados WHERE "+MARCA];
+   const ficha=montarFicha({dados,anteriores,preservarCreditos:true});
+   const comRecusa=base=>({...base,params:{...base.params,recusa_creditos:recusa?JSON.stringify(recusa):null},leituras:leitura});
+   if(!registro?.dados_jupiter)return comRecusa(ficha);
+   const campos=Object.fromEntries(['nome','departamento'].map(k=>[k,dados[k]]));
    const edicao=await montarEdicao({db,dados:{id:dados.id,versao:dados.versao,campos}});
-   return {...edicao,params:{...ficha.params,...edicao.params,codigo:dados.codigo},precondicao:[...edicao.precondicao,...ficha.precondicao,['universo','ORIGEM_JUPITER_PRESERVADA',dados.universo===registro.universo?'1':'0']],escritas:[...edicao.escritas,...ficha.escritas.filter(x=>['codigo','situacao','link_jupiter'].some(k=>x.includes("'ALTERADA','"+k+"'"))),`UPDATE ec_disciplinas SET codigo=$codigo,situacao=$situacao,link_jupiter=$link,selecionada_para_grade=CASE WHEN $situacao='EXCLUIDA' THEN 0 ELSE selecionada_para_grade END WHERE id=$entidade AND ${MARCA}`,...ficha.escritas.filter(x=>x.startsWith('DELETE FROM ec_codigos_anteriores')||x.startsWith('INSERT INTO ec_codigos_anteriores')||x.includes("'codigos_anteriores'"))]};
+   return comRecusa({...edicao,params:{...ficha.params,...edicao.params,codigo:dados.codigo},precondicao:[...edicao.precondicao,...ficha.precondicao,['universo','ORIGEM_JUPITER_PRESERVADA',dados.universo===registro.universo?'1':'0']],escritas:[...edicao.escritas,...ficha.escritas.filter(x=>['codigo','situacao','link_jupiter'].some(k=>x.includes("'ALTERADA','"+k+"'"))),`UPDATE ec_disciplinas SET codigo=$codigo,situacao=$situacao,link_jupiter=$link,selecionada_para_grade=CASE WHEN $situacao='EXCLUIDA' THEN 0 ELSE selecionada_para_grade END WHERE id=$entidade AND ${MARCA}`,...ficha.escritas.filter(x=>x.startsWith('DELETE FROM ec_codigos_anteriores')||x.startsWith('INSERT INTO ec_codigos_anteriores')||x.includes("'codigos_anteriores'"))]});
   },
-  resultado:async(db,id)=>(await todas(db,'SELECT id,codigo,versao FROM ec_disciplinas WHERE id=$id',{id})).linhas[0]??null,
+  resultado:async(db,id,leituras)=>{
+   const row=(await todas(db,'SELECT id,codigo,versao FROM ec_disciplinas WHERE id=$id',{id})).linhas[0]??null;
+   if(!row)return null;
+   const aviso=leituras?.[0]?.dados?JSON.parse(leituras[0].dados):{};
+   return aviso.recusa?{...row,recusa:aviso.recusa}:row;
+  },
  },
  {
   // Consulta restrita dos formulários (EC-R21): até dez códigos; devolve
