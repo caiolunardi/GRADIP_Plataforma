@@ -1,5 +1,8 @@
 # GRADIP Plataforma
 
+**B10 — Estrutura Curricular candidata:** configuração, importação CSV/PDF/OCR, revisão, ajustes e preparação da grade no portal da equipe. [Contrato, paridade com o legado e validação](docs/estrutura/README.md). Publicação/homologação real pendentes; o fluxo especial da grade e as áreas de secretarias/docentes permanecem no B11 adiado.
+
+
 Portal do Aluno e Portal dos Servidores do Serviço de Graduação do Instituto de Psicologia da USP.
 
 ## Premissa de implementação

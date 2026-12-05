@@ -1,0 +1,68 @@
+{
+  "banco": {
+    "testes": 371,
+    "falhas": 0
+  },
+  "b10": {
+    "testes": 40,
+    "falhas": 0
+  },
+  "b7": {
+    "testes": 103,
+    "falhas": 0
+  },
+  "interface": {
+    "testes": 189,
+    "falhas": 0
+  },
+  "operador": {
+    "testes": 36,
+    "falhas": 0
+  },
+  "auditoria-b7": {
+    "testes": 14,
+    "falhas": 0
+  },
+  "chromium-b10": {
+    "testes": 2,
+    "falhas": 0
+  },
+  "chromium-b7": {
+    "testes": 2,
+    "falhas": 0
+  },
+  "ddl": {
+    "resultado": "tudo conferido",
+    "cenarios": 51,
+    "planos": 15
+  },
+  "dicionario": {
+    "saida": 0,
+    "resumo": "Dicionário e 8 diagramas de acordo com o DDL."
+  },
+  "migrations": {
+    "itens": 167,
+    "ok": 167,
+    "falhos": []
+  },
+  "paridade": {
+    "comparacoes": 14,
+    "resultado": "IDENTICO",
+    "commit_legado": "01f944dd429880365e681a8cfb2c3746f5243930",
+    "adaptadores": [
+      "hash retornado como conteúdo canônico para comparação",
+      "formatadores de data Intl",
+      "índice de códigos do catálogo"
+    ]
+  },
+  "build-aluno": {
+    "saida": 0
+  },
+  "build-servidores": {
+    "saida": 0
+  },
+  "sintaxe": {
+    "arquivos": 358,
+    "erros": []
+  }
+}

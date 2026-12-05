@@ -122,3 +122,10 @@ export async function servicosParaAluno(db, instante) {
     return { leitura: 'FALHOU', servicos: [] };
   }
 }
+
+// Referência acadêmica compartilhada: o consumidor compõe estas instruções no
+// próprio batch; a escrita institucional permanece sob responsabilidade de ins.
+export function instrucoesPeriodo({id='$periodo',ano='$ano',semestre='$semestre'}={}){
+ return [alteracao({tabela:'ins_periodos_letivos',registro:id,campo:'id',operacao:'INCLUSAO',novo:id,condicao:`NOT EXISTS(SELECT 1 FROM ins_periodos_letivos WHERE id=${id})`}),
+  `INSERT INTO ins_periodos_letivos(id,ano,semestre,criado_em) SELECT ${id},${ano},${semestre},${INSTANTE} WHERE NOT EXISTS(SELECT 1 FROM ins_periodos_letivos WHERE id=${id}) AND ${MARCA}`];
+}

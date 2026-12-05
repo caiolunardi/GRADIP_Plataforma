@@ -1,0 +1,56 @@
+✔ Atualização: publica somente EQUIPE e não aplica migrations, carga ou SQL de escrita (1297.486075ms)
+✔ Atualização: conversão pendente impede publicação e qualquer escrita remota (301.89673ms)
+✔ Atualização: os dois portais são publicados sem carga, migrations ou SQL de escrita (1312.795655ms)
+✔ Atualização de formulários: backup novo, somente 0050, preservação de dados e retomada sem reaplicar (7255.567314ms)
+✔ Atualização de formulários: falha de backup recusa metadata e publicação (1867.122276ms)
+✔ Atualização comum: schema antigo impede deploy; atualização de formulários recusa checksum divergente (1232.477132ms)
+✔ Atualização dos portais: migrations aditivas (0051 e 0052) com backup antes, pasta só com elas, antes do deploy, e retomada sem reaplicar (4711.316542ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ Disciplinas completas: leitor de .xlsx e requisitos com "e" e "ou" (4.551689ms)
+✔ Disciplinas completas: plano com todas as colunas, oferta por habilitação e divergências sem correção silenciosa (7.274916ms)
+✔ Disciplinas completas no operador: carga, repetição sem mudança e oferta alterada com histórico (716.640251ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ Disciplinas: cabeçalho pelo título, números da planilha e aba errada (1.91596ms)
+✔ Disciplinas: plano com novas, divergências sem correção silenciosa e avisos (EC-R20) (3.297318ms)
+✔ Disciplinas: repetir a planilha não muda nada; mudança vira ALTERADA com antes e depois; troca de código guarda o anterior (1.054363ms)
+✔ Disciplinas no operador: plano sem escrita; execução com backup, histórico e repetição sem duplicar (586.289461ms)
+✔ Disciplinas: versão mudada entre o plano e a carga não grava meia alteração (319.547486ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ Login cadastrado: a rota é exclusiva da base real e não modifica a política P3 (0.832173ms)
+✔ Login alternativo real: mesma pessoa, negativas, confirmação separada e revogação ao trocar o Gmail (3499.044087ms)
+✔ Login alternativo real: corrigir só o e-mail USP mantém o alternativo e bloqueia o USP antigo (auditoria 30/11, A1) (1421.008091ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ TRT em ensaio (sem a chave): aluno ativo entra, consulta Meus pedidos, mas não envia (1044.291512ms)
+✔ TRT liberado (TRT_LIBERADO=1): aluno ativo envia, o pedido não é ensaio e o recibo entra na fila (1299.960028ms)
+✔ Adaptador de e-mail no Worker real: reserva o recibo, conclui e marca o envio; sem configuração a rota não existe (1033.506266ms)
+✔ Operador: anexos em envios-privado.json (Web App e pasta dos alunos) vêm juntos e registram a pasta dos alunos uma vez (647.167866ms)
+✔ Operador: envios-privado.json é validado e a conta de envio entra com auditoria, sem repetir (656.905092ms)
+✔ Operador: mensagem de teste opcional entra uma vez na fila e o adaptador a recebe (806.002205ms)
+✔ Histórico importado aparece na fila de concluídos, abre na ficha e entra nos relatórios (988.847948ms)
+✔ plano fixa os dois Workers beta; não cria pasta e não chama o Wrangler (105.723413ms)
+✔ prova inválida é recusada antes do Wrangler (108.386095ms)
+✔ conta divergente é recusada; tokens do ambiente não chegam ao CLI (161.808231ms)
+✔ banco existente sem prova privada não é adotado nem recebe escrita (224.567908ms)
+✔ sem versão beta preservável, recusa antes de criar D1 ou publicar (272.626506ms)
+✔ tráfego dividido não é sobrescrito pelo piloto (274.186309ms)
+✔ confirmação de vínculo exige --executar e não vira escrita por uma consulta (106.542076ms)
+✔ perfil nomeado usa ambiente e não passa --profile ao whoami (162.636763ms)
+✔ preparo reutiliza default, lê metadados e registra prova/config somente locais (600.625844ms)
+✔ preparo recusa conta errada antes de buscar recursos ou salvar cadastro (107.179276ms)
+✔ cliente Google oculto ou ausente fica pendente sem inventar credencial (345.799327ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37097.381376

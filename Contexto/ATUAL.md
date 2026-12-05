@@ -1,5 +1,16 @@
 # Estado atual — GRADIP Plataforma
 
+## B10 — Estrutura Curricular candidata — rodada 173 (iniciada em 04/12/2026)
+
+Implementada a Estrutura Curricular no portal da equipe: configuração de ano/semestre, leitura CSV/PDF/OCR, prévia e confirmação assinadas, revisão humana inteira, currículos, livro de importações, ficha/ajustes, catálogo efetivo, lista por unidade, exclusão/restauração, troca de código/identidade, seleção e prévia dos seis grupos da grade. As fontes do legado foram fixadas em `01f944dd429880365e681a8cfb2c3746f5243930`; quatorze comparações observáveis com as funções originais deram resultados idênticos, com adaptadores de plataforma explicitados.
+
+A migration candidata 0064 expande o banco; nenhuma migration publicada ou Apps Script foi alterado. A jornada local começa sem referência configurada, usa a tela para salvar/importar/editar/preparar e confirma persistência após recarregar. Também interrompe uma resposta após a gravação, exige a mesma execução e bloqueia fuga de rota enquanto a confirmação está incerta. Os testes identificaram e corrigiram o vínculo dos temporizadores do aviso e o bloqueio da interação durante a retomada.
+
+**Candidata para revisão; não publicada nem homologada com relatório real.** O PR próprio depende da branch B7/PR #73 ainda aberta, sem merge automático. A migração das planilhas/ajustes operacionais antigos não foi executada. [Contrato, matriz e resultados](../docs/estrutura/README.md) · [Registro da rodada](rodadas/2026-12-04-173-b10-estrutura-curricular.md).
+
+Permanece a ordem **B10 → B8 → B9**. Áreas/permissões de secretarias e docentes, Drive por setor e o novo fluxo de preenchimento/publicação da grade continuam reservados ao **B11**, aguardando a especificação do responsável.
+
+
 ## Próximos pacotes: B10 → B8 → B9 — rodada 172 (04/12/2026)
 
 O responsável decidiu avançar com B10, B8 e B9 nessa ordem enquanto testa Diplomas. B11 fica para depois de B8/B9 e do prompt que ele preparará para a grade: áreas próprias de secretarias e docentes, permissões e fluxo especial. B10 prepara a Estrutura Curricular e os dados necessários à grade sem antecipar essas escolhas.

@@ -1,3 +1,4 @@
+import {estruturaHost} from '../modules/estrutura.js';
 import { modulos, byId, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo } from "../modules/catalog.js";
 import { renderAuditPreview } from "../modules/auditoria-preview.js";
 import { icon } from "../ui/icons.js";
@@ -67,7 +68,7 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','pessoas','meus-pedidos','painel-servidores','formularios','disciplinas','regras-curriculares','contagem-creditos'].includes(state.view);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','pessoas','meus-pedidos','painel-servidores','formularios','disciplinas','estrutura','regras-curriculares','contagem-creditos'].includes(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  const side=renderNavigation(state);
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
@@ -242,7 +243,7 @@ export function renderPage(state){
   case "people":return pessoasAtivo()?pessoasHost():renderPeople();
   case "manager":return renderManager(m,state);
   case "diplomas":return renderDiplomas(state);
-  case "curriculum":return renderCurriculum(state);
+  case "curriculum":return trtAtivo()?estruturaHost():renderCurriculum(state);
   case "timetable":return renderGrade(state);
   case "grade-workflow":return renderGradeFlowPreview(state.view,state.workflow);
   case "audit-preview":return renderAuditPreview(state.audit);

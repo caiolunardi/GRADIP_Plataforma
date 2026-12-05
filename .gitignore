@@ -13,3 +13,8 @@ Thumbs.db
 # P4 — artefatos de navegador (não versionar screenshots nem logs)
 reports/p4/
 test-results/
+
+# Recursos OCR reproduzidos das dependências fixadas pelo Vite
+public/ocr-b10/core/
+public/ocr-b10/worker.min.js
+public/ocr-b10/LICENSE.tesseract.txt

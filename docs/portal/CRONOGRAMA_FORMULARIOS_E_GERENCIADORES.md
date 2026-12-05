@@ -162,6 +162,8 @@ Se a fonte externa não chegar, manter o link/fluxo antigo identificado como leg
 
 ### B10/B11 — Estrutura e Grade
 
+**B10 implementado em candidata local (rodada 173):** configuração, CSV/PDF/OCR, prévia assinada e revisão humana, currículos/livro, ajustes, lista por unidade, catálogo compartilhado, seleção e preparação em seis grupos. A entrega aguarda revisão/aceite e homologação com relatório real; não houve publicação nem migração das planilhas operacionais. [Contrato, matriz de paridade e testes](../estrutura/README.md). O B11 abaixo continua fora desta candidata.
+
 **Atualização de escopo — 04/12/2026:** começar por B10; depois B8 e B9. A definição e implementação de B11 aguardam o prompt do responsável para o novo fluxo da grade. Secretarias e docentes terão áreas próprias, mas permissões, dados de preenchimento, etapas e efeitos das decisões ainda serão especificados. Não tratar o desenho visual anterior como aprovação desse funcionamento, nem antecipar essas escolhas dentro do B10. Os requisitos de legado abaixo continuam como referências a confrontar com a futura especificação.
 
 

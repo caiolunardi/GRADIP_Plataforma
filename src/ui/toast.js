@@ -1,5 +1,5 @@
 /** Status transitório somente para mensagens não essenciais da prévia. */
-export function createToastController(getElement, timers={setTimeout,clearTimeout}) {
+export function createToastController(getElement, timers={setTimeout:(...args)=>globalThis.setTimeout(...args),clearTimeout:id=>globalThis.clearTimeout(id)}) {
  let pending=null;
  function show(message,{kind="status",duration=4500}={}){
   const el=getElement();

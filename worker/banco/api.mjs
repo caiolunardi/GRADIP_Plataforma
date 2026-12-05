@@ -125,7 +125,7 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
     if (!def || !(def.exige === 'PERFIL' || def.exige === 'CONTA_INSTITUCIONAL')) return erro(404, 'OPERACAO_DESCONHECIDA', cors(origem));
     const s = await resolverSessao(request, portal);
     if (s.erro) return erro(s.erro[0], s.erro[1], cors(origem));
-    const c = await corpo(request,codigo==='DIP.HISTORICO.ANALISAR'?256*1024:LIMITE_CORPO);
+    const c = await corpo(request,/^EC\.(IMPORTACAO\.(PREVIA|REVISAO|APLICAR)|LISTA_UNIDADE\.(PREVIA|INCLUIR))$/.test(codigo)?16*1024*1024:codigo==='DIP.HISTORICO.ANALISAR'?256*1024:LIMITE_CORPO);
     if (c.erro) return erro(400, c.erro, cors(origem));
     const r = await servico.alterar(codigo, { identidade: s.identidade, execucao_id: c.valor.execucao_id, dados: c.valor.dados ?? {} });
     return resposta(r, {}, cors(origem));

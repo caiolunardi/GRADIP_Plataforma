@@ -50,7 +50,8 @@ flowchart BT
   doc -->|3| ace
   doc -->|4| pes
   doc -->|2| sol
-  ec -->|6| ins
+  ec -->|1| ace
+  ec -->|7| ins
   ec -->|6| pes
   exc -->|1| ec
   exc -->|1| ins
