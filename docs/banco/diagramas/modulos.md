@@ -19,6 +19,7 @@ flowchart BT
     apr
     fin
     busp
+    mix
   end
   subgraph TRANSVERSAL
     sis
@@ -68,6 +69,9 @@ flowchart BT
   hab -->|1| sol
   int -->|2| pes
   mig -->|3| pes
+  mix -->|1| ins
+  mix -->|1| pes
+  mix -->|1| sol
   pes -->|2| ins
   rc -->|2| ec
   rc -->|1| ins

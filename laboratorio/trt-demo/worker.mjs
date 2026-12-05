@@ -35,7 +35,7 @@ const envioAberto=(env,real)=>real&&/^https:\/\/script\.google\.com\/macros\/s\/
 const PESSOAS_OPS=new Set(['EC.ESTRUTURA.CONSULTAR','EC.ESTRUTURA.SALVAR','EC.IMPORTACAO.PREVIA','EC.IMPORTACAO.REVISAO','EC.IMPORTACAO.APLICAR','EC.LISTA_UNIDADE.PREVIA','EC.LISTA_UNIDADE.INCLUIR','EC.DISCIPLINAS.MARCAR','EC.DISCIPLINA.TROCAR_CODIGO','EC.PREPARACAO.PREVIA','EC.CONFIGURACAO.SALVAR','PES.PORTAL.CONSULTAR','PES.GERENCIADOR.CONSULTAR','PES.PESSOAS.LISTAR','PES.PESSOAS.EXPORTAR','EC.DISCIPLINAS.CONSULTAR','EC.DISCIPLINA.SALVAR','RC.CONJUNTOS.CONSULTAR','RC.CONJUNTO.SALVAR','RC.CONJUNTO.COPIAR','RC.CONJUNTO.ATIVAR','RC.CONJUNTO.INATIVAR','PES.FICHA.ABRIR','PES.FICHA.SALVAR','ACE.PERFIS.CONSULTAR','ACE.PERFIL.SALVAR','ACE.IDENTIDADE.VINCULAR','INS.SETOR.SALVAR','ACE.PORTAL.CONSULTAR','ACE.PORTAL.CONFIGURAR']);
 const FORMULARIOS_OPS=new Set(['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR']);
 const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':'no-store'}});
-const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp,rc,col,dip',CONTAS_GMAIL:'RECUSADAS',ORIGENS:u.origin+'='+env.DEMO_PORTAL,SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
+const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp,rc,col,dip,busp,mix',CONTAS_GMAIL:'RECUSADAS',ORIGENS:u.origin+'='+env.DEMO_PORTAL,SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
 export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChaves}={}){
  const google=criarVerificador({...(buscarChaves?{buscar:buscarChaves}:{}),agora:()=>Date.parse(agora())});
  return {async fetch(request,env){

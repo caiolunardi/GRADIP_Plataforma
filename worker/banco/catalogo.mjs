@@ -23,9 +23,10 @@ import * as rc from './modulos/rc.mjs';
 import * as col from './modulos/col.mjs';
 import * as dip from './modulos/dip.mjs';
 import * as busp from './modulos/busp.mjs';
+import * as mix from './modulos/mix.mjs';
 
 export const MODULOS_DO_NUCLEO = [sis, ins, pes, ace, int, aud, doc, sol];
-export const MODULOS_DE_DOMINIO = [trt, hab, ec, exc, trp, rc, col, dip, busp];
+export const MODULOS_DE_DOMINIO = [trt, hab, ec, exc, trp, rc, col, dip, busp, mix];
 
 export function montarCatalogo(extras = []) {
   const m = new Map();

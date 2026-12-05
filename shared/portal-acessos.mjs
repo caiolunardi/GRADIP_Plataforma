@@ -1,7 +1,7 @@
 // Catálogo público: rótulos e rotas, sem concessões ou identidade do usuário.
 export const SECOES_PORTAL=[
  {id:'painel-controle',nome:'Painel e auditoria',menus:[['painel-servidores','Painel dos servidores','pes'],['auditoria','Auditoria','aud']]},
- {id:'atendimento',nome:'Atendimento e solicitações',menus:[['pessoas','Pessoas','pes'],['gerenciador-trancamento','Trancamento total','trt'],['gerenciador-exclusao','Exclusão de disciplinas','exc'],['gerenciador-trancamento-parcial','Trancamento parcial','trp'],['gerenciador-busp','2ª via do BUSP','busp']]},
+ {id:'atendimento',nome:'Atendimento e solicitações',menus:[['pessoas','Pessoas','pes'],['gerenciador-trancamento','Trancamento total','trt'],['gerenciador-exclusao','Exclusão de disciplinas','exc'],['gerenciador-trancamento-parcial','Trancamento parcial','trp'],['gerenciador-busp','2ª via do BUSP','busp'],['gerenciador-intercambio','Matrícula dos intercambistas','mix']]},
  {id:'formacao',nome:'Formação e conclusão',menus:[['gerenciador-habilitacoes','Habilitações','hab'],['diplomas','Diplomas','dip']]},
  {id:'planejamento',nome:'Planejamento acadêmico',menus:[['disciplinas','Catálogo de disciplinas','ec'],['regras-curriculares','Regras curriculares','rc'],['estrutura','Estrutura curricular','ec'],['grade','Grade horária','gh']]},
  {id:'grade-colaborativa',nome:'Grade colaborativa',menus:[['fluxo-grade','Secretaria de departamento','gh'],['fluxo-grade-docente','Visão docente','gh'],['fluxo-grade-revisao','Conferência e ratificação','gh'],['fluxo-grade-consolidacao','Consolidação','gh']]},
