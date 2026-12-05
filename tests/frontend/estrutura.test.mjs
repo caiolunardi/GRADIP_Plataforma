@@ -1,6 +1,27 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {renderEstrutura,csvEstrutura} from '../../src/modules/estrutura.js';
+import {renderEstrutura,csvEstrutura,camposEnviados,cursoAtendidoNaFicha} from '../../src/modules/estrutura.js';
 const c={editar:false,disciplinas:[],curriculos:[],habilitacoes:[],importacoes:[],config:{config_versao:1},contagens:{selecionadas:0},total:0,pagina:0};
 test('B10: leitor só recebe navegação de consulta, sem importação, preparação ou configuração oferecidas',()=>{const html=renderEstrutura({c,aba:'disciplinas',filtros:{},escolhas:new Map()});for(const texto of ['Importar Júpiter','Preparação da grade','Configurações','Cadastrar para outros cursos','Adicionar à grade'])assert.equal(html.includes(texto),false,texto);assert.match(html,/Currículos/);assert.match(html,/Importações/);});
 test('B10: lista escapa nomes e mantém ação/filtro no próprio módulo',()=>{const d={id:'disc_ficticia',codigo:'PSA9001',nome:'Nome <com marcação>',universo:'IP',situacao:'ATIVA',oferta:{ofertas:[],pendentes:[]},versao:1};const html=renderEstrutura({c:{...c,editar:true,disciplinas:[d],total:1},aba:'disciplinas',filtros:{},escolhas:new Map()});assert.match(html,/Nome &lt;com marcação&gt;/);assert.equal(html.includes('Nome <com marcação>'),false);assert.match(html,/data-b7="ficha"/);assert.equal(html.includes('#/servidor/comunidade'),false);});
 test('B10: CSV informa origem, curso e seleção sem exportar observação interna ou iniciar fórmula',()=>{const csv=csvEstrutura([{codigo:'PSA9001',nome:'=Nome fictício',origem:'estrutura',universo:'IP',unidade_atendida_texto:'Unidade fictícia',curso_atendido:'Curso fictício',semestre_efetivo:'AMBOS',selecionada_para_grade:1,observacao_grade:'Observação publicável',observacao_interna:'MARCADOR_RESERVADO'}]);assert.equal(csv.includes('MARCADOR_RESERVADO'),false);assert.match(csv,/"'=Nome fictício"/);assert.match(csv,/Unidade fictícia/);assert.match(csv,/Observação publicável/);});
+test('B10: curso atendido só entra na ficha e no envio de disciplina para outras unidades',()=>{
+ const base={c:{...c,editar:true,curriculos:[],habilitacoes:[]},aba:'disciplinas',filtros:{},escolhas:new Map()};
+ const disciplina=extra=>({codigo:'PSA9001',nome:'Disciplina fictícia',situacao:'ATIVA',dados_jupiter:1,selecionada_para_grade:0,anteriores:[],requisitos:[],jupiter:{nome:'Origem'},oferta:{ofertas:[],pendentes:[]},...extra});
+ const ip=disciplina({universo:'IP'});
+ const htmlIp=renderEstrutura({...base,ficha:ip,draft:{...ip,oferta:[]}});
+ assert.equal(htmlIp.includes('name="curso_atendido"'),false);
+ assert.match(htmlIp,/só pode ser informado em disciplina do IP para outras unidades/);
+ assert.match(htmlIp,/name="observacao_grade"/);
+ const outras=disciplina({universo:'IP_PARA_OUTRAS',dados_jupiter:null});
+ const htmlOutras=renderEstrutura({...base,ficha:outras,draft:{...outras,oferta:[]}});
+ assert.match(htmlOutras,/name="curso_atendido"/);
+ const nova=renderEstrutura({...base,ficha:null,draft:{versao:0,id:'disc_ficticia',nome:'',novo_codigo:'',oferta:[]}});
+ assert.match(nova,/name="curso_atendido"/);
+ assert.equal(cursoAtendidoNaFicha(ip),false);
+ assert.equal(cursoAtendidoNaFicha(null),true);
+ const enviado=camposEnviados({nome:'Nome novo',observacao_grade:'Para a grade',curso_atendido:'Não deve seguir'},ip);
+ assert.equal(Object.hasOwn(enviado,'curso_atendido'),false);
+ assert.equal(enviado.nome,'Nome novo');
+ assert.equal(enviado.observacao_grade,'Para a grade');
+ assert.equal(camposEnviados({curso_atendido:'Curso fictício'},outras).curso_atendido,'Curso fictício');
+});

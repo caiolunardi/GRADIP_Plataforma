@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {renderDisciplinas,dadosDaFicha,novaDisciplina,rascunhoDaFicha,textoRequisitos} from '../../src/modules/disciplinas.js';
+import {renderDisciplinas,dadosDaFicha,novaDisciplina,rascunhoDaFicha,textoRequisitos,textoCargaHoraria} from '../../src/modules/disciplinas.js';
 import {filtroIngresso,csvPessoas,paginaImpressao,descricaoFiltros,nomeArquivo} from '../../src/ui/pessoas-exportacao.js';
 import {resolveRoute} from '../../src/modules/routes.js';
 import {RECURSOS_PORTAL} from '../../shared/portal-acessos.mjs';
@@ -63,6 +63,22 @@ test('Disciplinas: dados da ficha normalizam código, créditos e códigos anter
  assert.match(dadosDaFicha({...d,codigos_anteriores:'PSA0002'}).erro,/código atual/);
  assert.match(dadosDaFicha({...d,link_jupiter:'javascript:alert(1)'}).erro,/https/);
  assert.match(dadosDaFicha({...d,nome:''}).erro,/Nome/);
+});
+test('Disciplinas: a ficha mostra a carga gravada e um crédito legado não bloqueia o nome',()=>{
+ const f=ficha({creditos_aula:4,creditos_trabalho:0,ch_total:47});
+ const h=renderDisciplinas({...lista(),ficha:f,draft:rascunhoDaFicha(f)});
+ assert.match(h,/47 h gravadas/);
+ assert.match(h,/seriam 60 h/);
+ assert.equal(textoCargaHoraria(rascunhoDaFicha(ficha()),ficha()),'Total: 4 crédito(s) · 60 h (15 h por crédito-aula e 30 h por crédito-trabalho).');
+ const legado=ficha({creditos_aula:100,creditos_trabalho:0,ch_total:47});
+ const draft=rascunhoDaFicha(legado);
+ assert.match(renderDisciplinas({...lista(),ficha:legado,draft}),/value="100"/);
+ assert.match(renderDisciplinas({...lista(),ficha:legado,draft}),/maxlength="4"/);
+ const salvo=dadosDaFicha({...draft,nome:'Nome novo'},{creditos_aula:100,creditos_trabalho:0});
+ assert.equal(salvo.dados.nome,'Nome novo');
+ assert.equal(salvo.dados.creditos_aula,100);
+ assert.match(dadosDaFicha({...draft,creditos_aula:'101'},{creditos_aula:100,creditos_trabalho:0}).erro,/0 a 99/);
+ assert.match(dadosDaFicha({...draft,creditos_aula:'100'}).erro,/0 a 99/);
 });
 test('Pessoas: filtro de ingresso exige ano válido e semestre só com ano',()=>{
  assert.deepEqual(filtroIngresso('',''),{dados:{}});

@@ -67,7 +67,7 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     if (campo) return recusar('RECUSADO', 'UUID_INVALIDO', { campo });
     base.entidade = def.entidadeId ? def.entidadeId(dados) ?? null : null;
     if (!habilitados.has(def.modulo)) return recusar('NEGADO', 'MODULO_NAO_HABILITADO', { modulo: def.modulo });
-    const invalido = def.validar ? await def.validar(dados) : null;
+    const invalido = def.validar ? await def.validar(dados, {db}) : null;
     if (invalido) return recusar('RECUSADO', invalido.motivo, invalido.campo ? { campo: invalido.campo } : {});
     base.impressao = await impressao(env.IMPRESSAO_CHAVE, codigo, def.conteudo ? await def.conteudo(dados) : dados);
     const p = { ...base };
