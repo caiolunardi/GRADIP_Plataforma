@@ -1,10 +1,10 @@
 // 2ª via do BUSP: aluno, Graduação, Contabilidade, recusas e permissões.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {cenario,ENV_TESTE,P,I,S,sql,um} from './apoio/cenario.mjs';
+import {cenario,ENV_TESTE,P,I,S,UNIDADE,AGORA,sql,um} from './apoio/cenario.mjs';
 import {uuid} from './apoio/cenario.mjs';
 
-const env={...ENV_TESTE,MODULOS_HABILITADOS:ENV_TESTE.MODULOS_HABILITADOS+',busp'};
+const env={...ENV_TESTE,MODULOS_HABILITADOS:ENV_TESTE.MODULOS_HABILITADOS+',busp',ORIGENS:'https://equipe.exemplo.invalid=EQUIPE'};
 let n=880000;const id=()=>uuid(++n);
 const sha='ab'.repeat(32);
 const anexo=(tipo,i)=> ({id:id(),tipo_codigo:tipo,formato:'PDF',tamanho_bytes:1200+i,sha256:sha});
@@ -25,6 +25,11 @@ const ok=r=>{assert.equal(r.resposta,'SUCESSO',JSON.stringify(r));return r.resul
 
 test('BUSP: roubo segue análise, emissão e retirada; perda passa pela Contabilidade',async t=>{
  const c=await criar(t);
+ const inicio=ok(await c.op('aluno','BUSP.FORMULARIO.CONSULTAR',{}));
+ assert.equal(inicio.taxa,'R$ 18,38');assert.equal(inicio.local,null);assert.equal(inicio.horario,null);assert.equal(inicio.prazo,null);assert.equal(inicio.dica,null);
+ const cfg=ok(await c.op('equipe','BUSP.CONFIGURACAO.SALVAR',{versao:1,email_financeiro:'contabilidade@exemplo.invalid',taxa:'R$ 18,38',local:'',horario:'',prazo:'',dica:''}));
+ assert.equal(cfg.taxa,'R$ 18,38');assert.equal(cfg.dica,null);
+ assert.equal((ok(await c.op('aluno','BUSP.FORMULARIO.CONSULTAR',{}))).taxa,'R$ 18,38');
  const roubo=base({caso:'ROUBO_FURTO',anexos:[anexo('BUSP_BO',1)]});
  const r=ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',roubo));
  assert.equal(r.estado_codigo,'PENDENTE_ANALISE');assert.equal(r.protocolo_curto,roubo.id.slice(0,8));
@@ -57,9 +62,13 @@ test('BUSP: roubo segue análise, emissão e retirada; perda passa pela Contabil
  const msgs=await sql(c.db,'SELECT assunto,corpo_texto FROM int_mensagens ORDER BY criada_em');
  assert.ok(msgs.some(m=>m.assunto.includes('Emissão concluída')));
  assert.ok(msgs.some(m=>m.assunto.includes('Disponível para retirada')));
- assert.ok(msgs.some(m=>m.assunto.includes('Recolhimento confirmado')));
- assert.ok(msgs.some(m=>m.assunto.includes('Recolhimento e Recibo')));
- assert.ok(!JSON.stringify(msgs).includes('529'));
+ assert.ok(msgs.some(m=>m.assunto.includes('Recolhimento confirmado')&&m.corpo_texto.includes('Serviço Técnico de Apoio Financeiro')));
+ const avisoFin=msgs.find(m=>m.assunto.includes('Recolhimento e Recibo'));
+ assert.match(avisoFin.corpo_texto,/529\.982\.247-25/);
+ assert.match(avisoFin.corpo_texto,/N\.USP: 1000001/);
+ assert.match(avisoFin.corpo_texto,/https:\/\/equipe\.exemplo\.invalid\/#\/servidor\/painel-financeiro/);
+ assert.ok(msgs.filter(m=>!m.assunto.includes('Recolhimento e Recibo')).every(m=>!m.corpo_texto.includes('529')));
+ assert.match(msgs.find(m=>m.corpo_texto.includes('QR Code')).corpo_texto,/Serviço Técnico de Apoio Financeiro/);
  const resumo=ok(await c.op('equipe','BUSP.PAINEL.RESUMO',{}));
  assert.equal(resumo.analise,0);assert.equal(resumo.sem_aviso,0);
 });
@@ -85,13 +94,30 @@ test('BUSP: recusa defeito, CPF, cadastro trocado, repetição, cancelamento de 
  assert.equal((await c.op('aluno','BUSP.FINANCEIRO.LISTAR',{})).motivo,'PERFIL_SEM_OPERACAO');
 });
 
-test('BUSP: sem o perfil da Contabilidade o worker recusa; o administrador mestre passa',async t=>{
+test('BUSP: o administrador opera os dois lados; usuário comum não recebe os dois perfis',async t=>{
  const c=await criar(t);
  await c.db.prepare('DELETE FROM ace_atribuicoes WHERE modulo_codigo=?1 AND pessoa_id=?2').bind('busp',P.GESTOR).run();
  assert.equal((await c.op('gestor','BUSP.FINANCEIRO.LISTAR',{})).motivo,'PERFIL_SEM_OPERACAO');
+ assert.equal((await c.op('gestor','BUSP.PEDIDO.CANCELAR',{id:id(),versao:1})).motivo,'PERFIL_SEM_OPERACAO');
  await c.db.prepare('INSERT INTO ace_mestres (pessoa_id,identidade_id,registrada_em) VALUES (?1,?2,?3)').bind(P.GESTOR,I.GESTOR,'2027-01-01T00:00:00.000Z').run();
- const r=ok(await c.op('gestor','BUSP.FINANCEIRO.LISTAR',{}));
- assert.equal(r.aba,'pendentes');
+ const roubo=base({caso:'ROUBO_FURTO',anexos:[anexo('BUSP_BO',1)]});
+ ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',roubo));
+ assert.equal((ok(await c.op('gestor','BUSP.PEDIDO.CANCELAR',{id:roubo.id,versao:1,motivo:'Análise fictícia do administrador.'}))).estado_codigo,'CANCELADO');
+ const perda=base({caso:'PERDA_EXTRAVIO'});
+ ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',perda));
+ const conf=await c.op('gestor','BUSP.FINANCEIRO.CONFIRMAR',{id:perda.id,versao:1,recibo:anexo('BUSP_RECIBO',2),recolhimento:anexo('BUSP_RECOLHIMENTO',3)});
+ assert.equal(conf.resposta,'SUCESSO',JSON.stringify(conf));
+ assert.equal(conf.resultado.estado_codigo,'PENDENTE_EMISSAO');
+ await c.db.prepare("INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,origem,registrado_em) VALUES(?1,?2,'SERVIDOR',?3,'EQUIPE',?4)").bind(id(),P.LEITOR,UNIDADE,AGORA).run();
+ await c.db.prepare('DELETE FROM ace_atribuicoes WHERE modulo_codigo=?1 AND pessoa_id=?2').bind('busp',P.LEITOR).run();
+ const umPerfil=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:0,regras:{'gerenciador-busp':2,'secao:atendimento':2}});
+ assert.equal(umPerfil.resposta,'SUCESSO',JSON.stringify(umPerfil));
+ assert.equal((await um(c.db,"SELECT perfil_codigo FROM ace_atribuicoes WHERE pessoa_id=?1 AND modulo_codigo='busp' AND revogada_em IS NULL",P.LEITOR)).perfil_codigo,'GRADUACAO');
+ const ambos=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'gerenciador-busp':2,'painel-financeiro':2,'secao:atendimento':2,'secao:contabilidade':2}});
+ assert.equal(ambos.motivo,'PERFIL_JA_VIGENTE');
+ const soFinanceiro=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'painel-financeiro':2,'secao:contabilidade':2}});
+ assert.equal(soFinanceiro.motivo,'PERFIL_JA_VIGENTE');
+ assert.equal((await um(c.db,"SELECT count(*) n FROM ace_atribuicoes WHERE pessoa_id=?1 AND modulo_codigo='busp' AND perfil_codigo='CONTABILIDADE' AND revogada_em IS NULL",P.LEITOR)).n,0);
 });
 
 test('BUSP: serviço sazonal sem janela não recebe pedido',async t=>{

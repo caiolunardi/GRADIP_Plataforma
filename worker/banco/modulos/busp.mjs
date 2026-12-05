@@ -60,16 +60,24 @@ function filaEmail({tarefa,mensagem,finalidade,assunto,corpo,destinatario,respon
  return [...instrucoesDeMensagem({modulo:'busp',finalidade,destinatario,assunto,corpo,tarefa,mensagem,responder,condicao}),...notificacaoDoPedido(mensagem,`'${finalidade}'`,condicao)];
 }
 
+function linkDoPainel(env){
+ for(const item of String(env?.ORIGENS??'').split(',')){
+  const [origem,portal]=item.split('=').map(s=>s?.trim());
+  if(portal==='EQUIPE'&&/^https:\/\/[A-Za-z0-9.-]+(?::[0-9]+)?$/.test(origem??''))return `${origem}/#/servidor/painel-financeiro`;
+ }
+ return '';
+}
 function emailsDoEnvio(caso,ensaio){
  if(ensaio)return [];
  const protocolo=`'Protocolo: ' || ${PROTO}`;
  const aluno=caso==='ROUBO_FURTO'
   ? `'Seu pedido foi registrado. A equipe do Serviço de Graduação vai analisar o seu B.O. e, estando tudo certo, emitir a 2ª via. Você vai receber um e-mail quando o cartão estiver disponível para retirada.' || char(10) || ${protocolo}`
-  : `'Seu pedido foi registrado. O Serviço de Apoio Financeiro vai gerar um QR Code/código Pix e enviar para o seu e-mail para pagamento.' || char(10) || ${protocolo}`;
+  : `'Seu pedido foi registrado. O Serviço Técnico de Apoio Financeiro vai gerar um QR Code/código Pix e enviar para o seu e-mail para pagamento.' || char(10) || ${protocolo}`;
  const saida=filaEmail({tarefa:'$tarefa',mensagem:'$mensagem',finalidade:'RECIBO',assunto:`'2ª via do BUSP — pedido registrado'`,corpo:aluno,destinatario:`SELECT email_login AS endereco, pessoa_id FROM ace_identidades WHERE id=$conta`});
  if(caso!=='PERDA_EXTRAVIO')return saida;
- const corpo=`$saudacao || '.' || char(10) || char(10) || 'Segue solicitação de Bilhete Único USP para geração de recibo e recolhimento:' || char(10) || 'Nome: ' || ${NOME_PESSOA} || char(10) || 'N.USP: ' || (SELECT numero_usp FROM pes_pessoas WHERE id=(SELECT solicitante_pessoa_id FROM sol_solicitacoes WHERE id=$entidade)) || char(10) || 'E-mail: ' || (SELECT email_envio FROM sol_solicitacoes WHERE id=$entidade) || char(10) || char(10) || 'Pedimos por favor que, assim que o recibo e o recolhimento sejam feitos, acessem o Painel do BUSP (Contabilidade) para anexar os documentos e confirmar o processamento.' || char(10) || char(10) || 'Atenciosamente,' || char(10) || 'Equipe do Serviço de Graduação.'`;
-  saida.push(...filaEmail({tarefa:'$tarefa_fin',mensagem:'$mensagem_fin',finalidade:'AVISO',assunto:`'Solicitação de 2ª via BUSP — Recolhimento e Recibo'`,corpo,destinatario:`SELECT email_financeiro AS endereco, NULL AS pessoa_id FROM busp_configuracao WHERE id=1 AND email_financeiro IS NOT NULL`,responder:`(SELECT email_envio FROM sol_solicitacoes WHERE id=$entidade)`,condicao:`EXISTS (SELECT 1 FROM busp_configuracao WHERE id=1 AND email_financeiro IS NOT NULL)`}));
+ const cpf=`(SELECT texto FROM sol_textos_restritos WHERE solicitacao_id=$entidade AND campo='CPF' ORDER BY revisao DESC LIMIT 1)`;
+ const corpo=`$saudacao || '.' || char(10) || char(10) || 'Segue solicitação de Bilhete Único USP para geração de recibo e recolhimento:' || char(10) || 'Nome: ' || ${NOME_PESSOA} || char(10) || 'N.USP: ' || (SELECT numero_usp FROM pes_pessoas WHERE id=(SELECT solicitante_pessoa_id FROM sol_solicitacoes WHERE id=$entidade)) || char(10) || 'CPF: ' || coalesce(${cpf},'') || char(10) || 'E-mail: ' || (SELECT email_envio FROM sol_solicitacoes WHERE id=$entidade) || CASE WHEN length($link)>0 THEN char(10) || 'Painel: ' || $link ELSE '' END || char(10) || char(10) || 'Pedimos por favor que, assim que o recibo e o recolhimento sejam feitos, acessem o Painel do BUSP (Contabilidade) para anexar os documentos e confirmar o processamento.' || char(10) || char(10) || 'Atenciosamente,' || char(10) || 'Equipe do Serviço de Graduação.'`;
+ saida.push(...filaEmail({tarefa:'$tarefa_fin',mensagem:'$mensagem_fin',finalidade:'AVISO',assunto:`'Solicitação de 2ª via BUSP — Recolhimento e Recibo'`,corpo,destinatario:`SELECT email_financeiro AS endereco, NULL AS pessoa_id FROM busp_configuracao WHERE id=1 AND email_financeiro IS NOT NULL`,responder:`(SELECT email_envio FROM sol_solicitacoes WHERE id=$entidade)`,condicao:`EXISTS (SELECT 1 FROM busp_configuracao WHERE id=1 AND email_financeiro IS NOT NULL)`}));
  return saida;
 }
 
@@ -80,7 +88,7 @@ export const operacoes=[
  {codigo:'BUSP.FORMULARIO.CONSULTAR',natureza:'LEITURA',exige:'CONTA_INSTITUCIONAL',entidade:'busp_pedidos',titular:ALUNO,entidadeId:()=>null,
   validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
   montar:({env})=>({escritas:[],leituras:[`SELECT json_object('aberto',${servicoAberto("'busp'")},'abre_em',${ABRE},'encerra_em',${FECHA},'ensaio',${emEnsaio(env)?1:0},'email',i.email_login,'nome',p.nome,'numero_usp',p.numero_usp,
-    'taxa',c.taxa_texto,'local',c.local_texto,'horario',c.horario_texto,'prazo',c.prazo_texto,
+    'taxa',c.taxa_texto,'local',c.local_texto,'horario',c.horario_texto,'prazo',c.prazo_texto,'dica',c.dica_catraca_texto,
     'pedidos',json((SELECT json_group_array(json_object('id',s.id,'protocolo',substr(s.id,1,8),'situacao',e.rotulo_publico,'estado',s.estado_codigo,'caso',b.caso,'recebido_em',s.recebido_em,'aviso_retirada_em',b.aviso_retirada_em)) FROM sol_solicitacoes AS s JOIN busp_pedidos AS b ON b.solicitacao_id=s.id JOIN sol_estados AS e ON e.tipo_codigo=s.tipo_codigo AND e.codigo=s.estado_codigo WHERE s.tipo_codigo='BUSP' AND (s.identidade_id=$conta OR s.solicitante_pessoa_id=i.pessoa_id) ORDER BY s.recebido_em DESC LIMIT 20))) AS dados
     FROM ace_identidades AS i LEFT JOIN pes_pessoas AS p ON p.id=i.pessoa_id LEFT JOIN busp_configuracao AS c ON c.id=1 WHERE i.id=$conta AND ${MARCA}`]}),
   resultado:parse},
@@ -89,7 +97,7 @@ export const operacoes=[
    const ensaio=emEnsaio(env),caso=dados.caso,textos={CPF:formatarCpf(dados.cpf)};
    const obs=textoSeguro(dados.observacoes,1000);if(obs)textos.OBSERVACOES=obs;
    const r=recebimento({tipo:'BUSP',modulo:'busp',estadoPendente:'PENDENTE_ANALISE',estadoConfirmado:caso==='ROUBO_FURTO'?'PENDENTE_ANALISE':'AGUARDANDO_FINANCEIRO',dados:{...dados,divergencia:false,textos},emitirRecibo:false});
-   Object.assign(r.params,{caso,ensaio:ensaio?1:0,saudacao:saudacaoBrasilia(new Date().toISOString()),tarefa_fin:crypto.randomUUID(),mensagem_fin:crypto.randomUUID()});
+   Object.assign(r.params,{caso,ensaio:ensaio?1:0,saudacao:saudacaoBrasilia(new Date().toISOString()),link:linkDoPainel(env),tarefa_fin:crypto.randomUUID(),mensagem_fin:crypto.randomUUID()});
    r.precondicao.push(
     ['cadastro_com_nusp','NUMERO_USP_AUSENTE',`EXISTS (SELECT 1 FROM ace_identidades AS i JOIN pes_pessoas AS p ON p.id=i.pessoa_id WHERE i.id=$conta AND p.numero_usp IS NOT NULL)`],
     ['cadastro_confere','CADASTRO_DIVERGENTE',`EXISTS (SELECT 1 FROM ace_identidades AS i JOIN pes_pessoas AS p ON p.id=i.pessoa_id WHERE i.id=$conta AND p.nome=$nome_informado AND p.numero_usp=$numero_usp_informado)`],
@@ -132,14 +140,14 @@ export const operacoes=[
   resultado:parse},
  {codigo:'BUSP.CONFIGURACAO.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'busp_configuracao',escopo:EQUIPE,menu:'gerenciador-busp',entidadeId:()=>null,
   validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
-  montar:()=>({escritas:[],leituras:[`SELECT json_object('email_financeiro',email_financeiro,'taxa',taxa_texto,'local',local_texto,'horario',horario_texto,'prazo',prazo_texto,'versao',versao) AS dados FROM busp_configuracao WHERE id=1 AND ${MARCA}`]}),
+  montar:()=>({escritas:[],leituras:[`SELECT json_object('email_financeiro',email_financeiro,'taxa',taxa_texto,'local',local_texto,'horario',horario_texto,'prazo',prazo_texto,'dica',dica_catraca_texto,'versao',versao) AS dados FROM busp_configuracao WHERE id=1 AND ${MARCA}`]}),
   resultado:parse},
  {codigo:'BUSP.CONFIGURACAO.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'busp_configuracao',escopo:EQUIPE,menu:'gerenciador-busp',entidadeId:()=>1,
-  validar(d){if(Object.keys(d).some(k=>!['versao','email_financeiro','taxa','local','horario','prazo'].includes(k))||!Number.isInteger(d.versao)||d.versao<1)return {motivo:'CAMPO_INVALIDO'};for(const [k,n] of [['taxa',200],['local',300],['horario',200],['prazo',200]])if(d[k]!=null&&d[k]!==''&&textoSeguro(d[k],n)===null)return {motivo:'CAMPO_INVALIDO',campo:k};if(d.email_financeiro!=null&&d.email_financeiro!==''&&(typeof d.email_financeiro!=='string'||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email_financeiro)||d.email_financeiro.length>254))return {motivo:'EMAIL_INVALIDO',campo:'email_financeiro'};return null;},
-  montar:({dados})=>({params:{versao:dados.versao,email:dados.email_financeiro?.trim().toLowerCase()||null,taxa:textoSeguro(dados.taxa,200)||null,local:textoSeguro(dados.local,300)||null,horario:textoSeguro(dados.horario,200)||null,prazo:textoSeguro(dados.prazo,200)||null},
+  validar(d){if(Object.keys(d).some(k=>!['versao','email_financeiro','taxa','local','horario','prazo','dica'].includes(k))||!Number.isInteger(d.versao)||d.versao<1)return {motivo:'CAMPO_INVALIDO'};for(const [k,n] of [['taxa',200],['local',300],['horario',200],['prazo',200],['dica',500]])if(d[k]!=null&&d[k]!==''&&textoSeguro(d[k],n)===null)return {motivo:'CAMPO_INVALIDO',campo:k};if(d.email_financeiro!=null&&d.email_financeiro!==''&&(typeof d.email_financeiro!=='string'||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email_financeiro)||d.email_financeiro.length>254))return {motivo:'EMAIL_INVALIDO',campo:'email_financeiro'};return null;},
+  montar:({dados})=>({params:{versao:dados.versao,email:dados.email_financeiro?.trim().toLowerCase()||null,taxa:textoSeguro(dados.taxa,200)||null,local:textoSeguro(dados.local,300)||null,horario:textoSeguro(dados.horario,200)||null,prazo:textoSeguro(dados.prazo,200)||null,dica:textoSeguro(dados.dica,500)||null},
    precondicao:[['versao','VERSAO_SUPERADA','EXISTS (SELECT 1 FROM busp_configuracao WHERE id=1 AND versao=$versao)']],
-   escritas:[`UPDATE busp_configuracao SET email_financeiro=$email, taxa_texto=$taxa, local_texto=$local, horario_texto=$horario, prazo_texto=$prazo, versao=versao+1, atualizada_em=${INSTANTE}, atualizada_por_pessoa_id=${ATOR} WHERE id=1 AND ${MARCA}`],
-   leituras:[`SELECT json_object('email_financeiro',email_financeiro,'taxa',taxa_texto,'local',local_texto,'horario',horario_texto,'prazo',prazo_texto,'versao',versao) AS dados FROM busp_configuracao WHERE id=1 AND ${MARCA}`]}),
+   escritas:[`UPDATE busp_configuracao SET email_financeiro=$email, taxa_texto=$taxa, local_texto=$local, horario_texto=$horario, prazo_texto=$prazo, dica_catraca_texto=$dica, versao=versao+1, atualizada_em=${INSTANTE}, atualizada_por_pessoa_id=${ATOR} WHERE id=1 AND ${MARCA}`],
+   leituras:[`SELECT json_object('email_financeiro',email_financeiro,'taxa',taxa_texto,'local',local_texto,'horario',horario_texto,'prazo',prazo_texto,'dica',dica_catraca_texto,'versao',versao) AS dados FROM busp_configuracao WHERE id=1 AND ${MARCA}`]}),
   resultado:parse},
  {codigo:'BUSP.FINANCEIRO.LISTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'busp_pedidos',escopo:EQUIPE,menu:'painel-financeiro',
   validar(d){if(d.aba!=null&&!['pendentes','processados'].includes(d.aba))return {motivo:'CAMPO_INVALIDO',campo:'aba'};return null;},
@@ -154,7 +162,7 @@ export const operacoes=[
   montar:async({dados})=>{const m=mudancaDeEstado({tipo:'BUSP',de:['AGUARDANDO_FINANCEIRO'],para:'PENDENTE_EMISSAO'});const recibo=await bilheteDe(dados.recibo,'Recibo'),rec=await bilheteDe(dados.recolhimento,'Recolhimento');
    m.params={...m.params,...recibo.params,...rec.params,versao:dados.versao,saudacao:saudacaoBrasilia(new Date().toISOString()),tarefa:crypto.randomUUID(),mensagem:crypto.randomUUID()};
    m.precondicao.push(['perda','ESTADO_NAO_PERMITE',`EXISTS (SELECT 1 FROM busp_pedidos WHERE solicitacao_id=$entidade AND caso='PERDA_EXTRAVIO')`],...recibo.pre,...rec.pre);
-   m.escritas.push(...recibo.sql,...rec.sql,`UPDATE busp_pedidos SET confirmado_em=${INSTANTE}, confirmado_por_pessoa_id=${ATOR} WHERE solicitacao_id=$entidade AND ${MARCA}`,...filaEmail({tarefa:'$tarefa',mensagem:'$mensagem',finalidade:'AVISO',assunto:`'2ª via BUSP — Recolhimento confirmado'`,corpo:`$saudacao || ', ' || ${PRIMEIRO} || '.' || char(10) || char(10) || 'Informamos que o Serviço de Apoio Financeiro já fez o recolhimento da sua taxa do BUSP. O andamento do seu pedido agora é:' || char(10) || char(10) || '- Em emissão pelo Serviço de Graduação' || char(10) || char(10) || 'O recibo e o recolhimento ficam registrados no seu pedido.' || char(10) || char(10) || 'Atenciosamente,' || char(10) || 'Equipe do Serviço de Graduação.'`,destinatario:`SELECT email_envio AS endereco, solicitante_pessoa_id AS pessoa_id FROM sol_solicitacoes WHERE id=$entidade`,responder:`'gradip@usp.br'`}));
+   m.escritas.push(...recibo.sql,...rec.sql,`UPDATE busp_pedidos SET confirmado_em=${INSTANTE}, confirmado_por_pessoa_id=${ATOR} WHERE solicitacao_id=$entidade AND ${MARCA}`,...filaEmail({tarefa:'$tarefa',mensagem:'$mensagem',finalidade:'AVISO',assunto:`'2ª via BUSP — Recolhimento confirmado'`,corpo:`$saudacao || ', ' || ${PRIMEIRO} || '.' || char(10) || char(10) || 'Informamos que o Serviço Técnico de Apoio Financeiro já fez o recolhimento da sua taxa do BUSP. O andamento do seu pedido agora é:' || char(10) || char(10) || '- Em emissão pelo Serviço de Graduação' || char(10) || char(10) || 'O recibo e o recolhimento ficam registrados no seu pedido.' || char(10) || char(10) || 'Atenciosamente,' || char(10) || 'Equipe do Serviço de Graduação.'`,destinatario:`SELECT email_envio AS endereco, solicitante_pessoa_id AS pessoa_id FROM sol_solicitacoes WHERE id=$entidade`,responder:`'gradip@usp.br'`}));
    m.devolver={bilhetes:{recibo:recibo.token,recolhimento:rec.token}};return m;},
   resultado:pedidoGravado},
 ];

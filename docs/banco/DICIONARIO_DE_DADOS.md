@@ -6358,12 +6358,12 @@ Regras citadas: BUSP-R01, BUSP-R05, BUSP-R07, BUSP-R08. Decisões pendentes e la
 |---|---|
 | Domínio | Benefícios e serviços |
 | Módulo | busp |
-| Finalidade | Uma linha com o que muda sem publicação: e-mail que recebe o aviso de perda, e os textos de taxa, balcão e prazo quando a equipe os informar. |
+| Finalidade | Uma linha só com o que muda sem publicação: e-mail do aviso de perda, taxa, local, horário, prazo e a dica da catraca. O formulário e os e-mails leem daqui; o valor não se repete no código. |
 | Classe | N0 |
-| Retenção | Permanente. A linha não é apagada; os textos podem ficar vazios. |
-| Origem | Célula F2 da aba Permissoes e os textos repetidos de taxa, local, horário e prazo no formulário legado. Os valores não vieram no contrato versionado e nascem vazios. |
-| Consumidores | Formulário do aluno, aviso à Contabilidade, tela de defeito. |
-| Atualização | BUSP.CONFIGURACAO.SALVAR, só pelo Serviço de Graduação. |
+| Retenção | Permanente. A linha não é apagada; local, horário, prazo e dica podem ficar vazios. |
+| Origem | Célula F2 da aba Permissoes e os textos repetidos no formulário legado (achado F13). Em 05/12/2026 o responsável confirmou a taxa de R$ 18,38 para perda ou extravio. Local, horário, prazo e dica nascem vazios. |
+| Consumidores | Formulário do aluno, aviso ao Serviço Técnico de Apoio Financeiro, tela de defeito. |
+| Atualização | BUSP.CONFIGURACAO.SALVAR, pelo Serviço de Graduação ou pelo administrador. |
 | Exclusão | Não. |
 | Migration | 0065_busp_segunda_via.sql (proposta) |
 | Referenciada por | — |
@@ -6372,10 +6372,11 @@ Regras citadas: BUSP-R01, BUSP-R05, BUSP-R07, BUSP-R08. Decisões pendentes e la
 |---|---|---|---|---|---|---|
 | `id` | INTEGER | não |  | PK | N0 | Linha única. |
 | `email_financeiro` | TEXT | sim |  |  | N2 | Destino do aviso de perda ou extravio. Vazio: o pedido fica gravado e o gerenciador mostra que o aviso não saiu. |
-| `taxa_texto` | TEXT | sim |  |  | N0 | Texto da taxa mostrado ao aluno. NULL enquanto a equipe não informar. |
-| `local_texto` | TEXT | sim |  |  | N0 | Onde retirar e onde tratar defeito. NULL enquanto não informado. |
-| `horario_texto` | TEXT | sim |  |  | N0 | Horário do balcão. NULL enquanto não informado. |
-| `prazo_texto` | TEXT | sim |  |  | N0 | Prazo médio informado ao aluno. NULL enquanto não informado. |
+| `taxa_texto` | TEXT | sim |  |  | N0 | Taxa de perda ou extravio mostrada ao aluno. O inicial é R$ 18,38. Roubo ou furto com boletim que menciona o BUSP é isento e não usa este valor. |
+| `local_texto` | TEXT | sim |  |  | N0 | Onde retirar e onde tratar defeito. NULL enquanto a Graduação não informar. |
+| `horario_texto` | TEXT | sim |  |  | N0 | Horário do balcão. NULL enquanto a Graduação não informar. |
+| `prazo_texto` | TEXT | sim |  |  | N0 | Prazo médio informado ao aluno. NULL enquanto a Graduação não informar. |
+| `dica_catraca_texto` | TEXT | sim |  |  | N0 | Dica da catraca. NULL até a Graduação gravar o texto. Não nasce preenchida. |
 | `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
 | `atualizada_em` | TEXT | não |  |  | N0 | Última gravação (UTC). |
 | `atualizada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem gravou por último. NULL na criação da linha. |
@@ -6388,6 +6389,7 @@ Regras citadas: BUSP-R01, BUSP-R05, BUSP-R07, BUSP-R08. Decisões pendentes e la
 - `local_texto`: `local_texto IS NULL OR length(local_texto) BETWEEN 1 AND 300`
 - `horario_texto`: `horario_texto IS NULL OR length(horario_texto) BETWEEN 1 AND 200`
 - `prazo_texto`: `prazo_texto IS NULL OR length(prazo_texto) BETWEEN 1 AND 200`
+- `dica_catraca_texto`: `dica_catraca_texto IS NULL OR length(dica_catraca_texto) BETWEEN 1 AND 500`
 - `versao`: `typeof(versao) = 'integer' AND versao >= 1`
 - `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
 

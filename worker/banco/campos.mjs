@@ -131,6 +131,7 @@ export const CAMPOS = Object.freeze({
   'aud_selos.selado_em': 'COPIA',
   'busp_configuracao.atualizada_em': 'COPIA',
   'busp_configuracao.atualizada_por_pessoa_id': 'COPIA',
+  'busp_configuracao.dica_catraca_texto': 'OMITE_TEXTO_LIVRE',
   'busp_configuracao.email_financeiro': 'OMITE_N2',
   'busp_configuracao.horario_texto': 'OMITE_TEXTO_LIVRE',
   'busp_configuracao.id': 'COPIA',

@@ -1,6 +1,6 @@
 // Regras da 2ª via do BUSP compartilhadas pelo Worker e pela interface.
-// O texto da taxa, do balcão e do prazo não está no contrato versionado:
-// a tela só mostra o que a equipe gravar em busp_configuracao.
+// Taxa, local, horário, prazo e dica da catraca vêm de busp_configuracao.
+// O valor inicial da taxa é dado da migration, não uma constante da tela.
 export const CASOS={
  DEFEITO:'Defeito no cartão',
  ROUBO_FURTO:'Roubo/Furto',

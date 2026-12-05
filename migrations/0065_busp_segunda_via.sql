@@ -1,7 +1,7 @@
 -- =====================================================================
 -- MIGRATION 0065_busp_segunda_via.sql · GRADIP Plataforma · banco, pacote P4
 -- Gerada por docs/banco/ferramentas/migracoes.mjs a partir do DDL anotado
--- docs/banco/ddl/proposta/65_busp.sql (sha256 8fd9d62124dc041a9de6beabeb0f754f5b4d8017063661f0b4ff69ce4262a05d).
+-- docs/banco/ddl/proposta/65_busp.sql (sha256 9bee05129f568aa361938da1b1629dfea53f7a7165bb28eeaaec0b3f2961f249).
 -- Não edite à mão: mude o DDL anotado e gere de novo, no mesmo commit.
 -- Migration aplicada em banco compartilhado nunca é editada nem
 -- renumerada; correção é migration nova (MIGRACOES.md, seção 2).
@@ -77,27 +77,28 @@ CREATE INDEX busp_pedidos_caso ON busp_pedidos (caso, solicitacao_id); -- Filas 
 -- @tabela busp_configuracao
 -- @dominio Benefícios e serviços
 -- @modulo busp
--- @finalidade Uma linha com o que muda sem publicação: e-mail que recebe o aviso de perda, e os textos de taxa, balcão e prazo quando a equipe os informar.
+-- @finalidade Uma linha só com o que muda sem publicação: e-mail do aviso de perda, taxa, local, horário, prazo e a dica da catraca. O formulário e os e-mails leem daqui; o valor não se repete no código.
 -- @classe N0
--- @retencao Permanente. A linha não é apagada; os textos podem ficar vazios.
--- @origem Célula F2 da aba Permissoes e os textos repetidos de taxa, local, horário e prazo no formulário legado. Os valores não vieram no contrato versionado e nascem vazios.
--- @consumidores Formulário do aluno, aviso à Contabilidade, tela de defeito.
--- @alteracao BUSP.CONFIGURACAO.SALVAR, só pelo Serviço de Graduação.
+-- @retencao Permanente. A linha não é apagada; local, horário, prazo e dica podem ficar vazios.
+-- @origem Célula F2 da aba Permissoes e os textos repetidos no formulário legado (achado F13). Em 05/12/2026 o responsável confirmou a taxa de R$ 18,38 para perda ou extravio. Local, horário, prazo e dica nascem vazios.
+-- @consumidores Formulário do aluno, aviso ao Serviço Técnico de Apoio Financeiro, tela de defeito.
+-- @alteracao BUSP.CONFIGURACAO.SALVAR, pelo Serviço de Graduação ou pelo administrador.
 -- @exclusao Não.
 CREATE TABLE busp_configuracao (
   id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1), -- N0 | Linha única.
   email_financeiro TEXT NULL CHECK (email_financeiro IS NULL OR (length(email_financeiro) BETWEEN 6 AND 254 AND email_financeiro = lower(email_financeiro) AND instr(email_financeiro, '@') > 1)), -- N2 | Destino do aviso de perda ou extravio. Vazio: o pedido fica gravado e o gerenciador mostra que o aviso não saiu.
-  taxa_texto TEXT NULL CHECK (taxa_texto IS NULL OR length(taxa_texto) BETWEEN 1 AND 200), -- N0 | Texto da taxa mostrado ao aluno. NULL enquanto a equipe não informar.
-  local_texto TEXT NULL CHECK (local_texto IS NULL OR length(local_texto) BETWEEN 1 AND 300), -- N0 | Onde retirar e onde tratar defeito. NULL enquanto não informado.
-  horario_texto TEXT NULL CHECK (horario_texto IS NULL OR length(horario_texto) BETWEEN 1 AND 200), -- N0 | Horário do balcão. NULL enquanto não informado.
-  prazo_texto TEXT NULL CHECK (prazo_texto IS NULL OR length(prazo_texto) BETWEEN 1 AND 200), -- N0 | Prazo médio informado ao aluno. NULL enquanto não informado.
+  taxa_texto TEXT NULL CHECK (taxa_texto IS NULL OR length(taxa_texto) BETWEEN 1 AND 200), -- N0 | Taxa de perda ou extravio mostrada ao aluno. O inicial é R$ 18,38. Roubo ou furto com boletim que menciona o BUSP é isento e não usa este valor.
+  local_texto TEXT NULL CHECK (local_texto IS NULL OR length(local_texto) BETWEEN 1 AND 300), -- N0 | Onde retirar e onde tratar defeito. NULL enquanto a Graduação não informar.
+  horario_texto TEXT NULL CHECK (horario_texto IS NULL OR length(horario_texto) BETWEEN 1 AND 200), -- N0 | Horário do balcão. NULL enquanto a Graduação não informar.
+  prazo_texto TEXT NULL CHECK (prazo_texto IS NULL OR length(prazo_texto) BETWEEN 1 AND 200), -- N0 | Prazo médio informado ao aluno. NULL enquanto a Graduação não informar.
+  dica_catraca_texto TEXT NULL CHECK (dica_catraca_texto IS NULL OR length(dica_catraca_texto) BETWEEN 1 AND 500), -- N0 | Dica da catraca. NULL até a Graduação gravar o texto. Não nasce preenchida.
   versao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao) = 'integer' AND versao >= 1), -- N1 | Concorrência otimista.
   atualizada_em TEXT NOT NULL CHECK (atualizada_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Última gravação (UTC).
   atualizada_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id) -- N1 | Quem gravou por último. NULL na criação da linha.
 );
 CREATE INDEX busp_configuracao_autor ON busp_configuracao (atualizada_por_pessoa_id) WHERE atualizada_por_pessoa_id IS NOT NULL; -- Chave estrangeira.
 
-INSERT INTO busp_configuracao (id, versao, atualizada_em) VALUES (1, 1, '2026-12-05T00:00:00.000Z');
+INSERT INTO busp_configuracao (id, taxa_texto, versao, atualizada_em) VALUES (1, 'R$ 18,38', 1, '2026-12-05T00:00:00.000Z');
 
 INSERT INTO ins_servicos (codigo, nome, regime, modulo_codigo, ativo, criado_em) VALUES
   ('BUSP', '2ª via do BUSP', 'SAZONAL', 'busp', 1, '2026-12-05T00:00:00.000Z');
@@ -132,4 +133,4 @@ INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
 INSERT INTO ace_perfil_operacoes (modulo_codigo, perfil_codigo, operacao_codigo)
   SELECT 'busp', 'LEITOR', codigo FROM ace_operacoes WHERE modulo_codigo = 'busp' AND codigo IN ('BUSP.PEDIDOS.LISTAR', 'BUSP.PEDIDO.ABRIR', 'BUSP.PAINEL.RESUMO');
 -- ==== registro da migration (I-3): checksum_sha256 = SHA-256 deste arquivo, com fins de linha LF e este valor trocado por 64 zeros ====
-INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0065_busp_segunda_via.sql', 'busp', 'CRIACAO', 0, 'Cria o pedido da 2ª via do BUSP, os estados do trâmite, a configuração operacional e o serviço sazonal fechado até a equipe programar o período.', 'ADR-B007', 'BUSP-R01, BUSP-R02, BUSP-R03, BUSP-R04, BUSP-R05, BUSP-R06, BUSP-R07, BUSP-R08, BUSP-R09, BUSP-R10, DOC-R07, DOC-R09', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), '82d9eeb7126695484e11f7ce82ee92c803765a0e02b2958119c10ab536aade5d');
+INSERT INTO sis_migracoes_registro (nome, modulo_codigo, natureza, reversivel, descricao, adr, regras, aplicada_em, checksum_sha256) VALUES ('0065_busp_segunda_via.sql', 'busp', 'CRIACAO', 0, 'Cria o pedido da 2ª via do BUSP, os estados do trâmite, a configuração operacional e o serviço sazonal fechado até a equipe programar o período.', 'ADR-B007', 'BUSP-R01, BUSP-R02, BUSP-R03, BUSP-R04, BUSP-R05, BUSP-R06, BUSP-R07, BUSP-R08, BUSP-R09, BUSP-R10, DOC-R07, DOC-R09', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'c229c32e6e57cbbb375ebf8ae3a9d00b60ab95e1245436baf5e22f935b4466ed');
