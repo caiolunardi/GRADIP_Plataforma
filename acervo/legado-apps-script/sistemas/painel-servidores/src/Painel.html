@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+
+<!-- GRADIP UI — tema (Sistema/Claro/Escuro). Incluído antes de qualquer
+     <style> que use var(--gradip-...) e antes do iniciar(), para o tema
+     certo já aparecer no primeiro desenho da página. Não chama o
+     servidor: a preferência fica só no navegador ("gradip-theme"). -->
+<?!= include_('GradipTema'); ?>
+
+<style>
+
+/*=====================================================
+  PAINEL DOS SERVIDORES — estilos da casca.
+
+  GRADIP UI: as cores literais do código anterior (#f5f5f5, #333,
+  #005AA9, #d9d9d9, #eaf2fa, #fdecea...) foram trocadas pelos tokens
+  semânticos de GradipTema.html. Claro e Escuro saem do MESMO CSS;
+  tamanhos, espaçamentos e classes foram preservados.
+=====================================================*/
+
+body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--gradip-bg);
+    color:var(--gradip-text);
+}
+
+#headerSistema{
+    background:var(--gradip-header-bg);
+    min-height:72px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:0 22px;
+    border-bottom:1px solid var(--gradip-border);
+}
+
+.logoEsquerda{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    min-width:0;
+}
+
+.logoEsquerda .marcaIpuspSvg{
+    height:52px;
+    flex:0 0 auto;
+}
+
+/* Saudação de quem abriu (SaudacaoPainel.gs); o período vem do relógio do navegador. */
+.saudacaoUsuario{
+    flex:1 1 auto;
+    min-width:0;
+    text-align:center;
+    font-size:16px;
+    font-weight:bold;
+    color:var(--gradip-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+/* Sem espaço ao lado dos botões: a saudação desce para uma linha própria. */
+@media (max-width:1279px){
+    #headerSistema{ flex-wrap:wrap; row-gap:4px; padding-top:8px; padding-bottom:8px; }
+    .saudacaoUsuario{ order:3; flex:1 1 100%; text-align:left; font-size:15px; }
+}
+
+.logoUSP{
+    height:44px;
+    width:auto;
+    flex:0 0 auto;
+}
+
+.logoUSPWrap{
+    display:flex;
+    align-items:center;
+    flex:0 0 auto;
+}
+
+.tituloSistema{
+    font-size:17px;
+    font-weight:bold;
+    color:var(--gradip-text);
+}
+
+.subtituloSistema{
+    font-size:13px;
+    color:var(--gradip-text-muted);
+    margin-top:2px;
+}
+
+.barraAzul{
+    height:6px;
+    background:var(--gradip-header-accent);
+}
+
+/* Perfil LEITOR: aviso fixo. Quem protege é o servidor (AcessoPainel.gs). */
+.avisoSomenteLeitura{
+    max-width:900px;
+    margin:16px auto 0;
+    padding:12px 16px;
+    border:1px solid var(--gradip-info-border);
+    border-left-width:4px;
+    border-radius:8px;
+    background:var(--gradip-info-bg);
+    color:var(--gradip-text);
+    font-size:14px;
+    line-height:1.45;
+    box-sizing:border-box;
+}
+.avisoSomenteLeitura[hidden]{ display:none; }
+@media (max-width: 940px){
+    .avisoSomenteLeitura{ margin:12px 16px 0; }
+}
+
+#conteudo{
+    max-width:900px;
+    margin:32px auto 60px auto;
+    padding:0 20px;
+}
+
+.cardResumo{
+    background:var(--gradip-surface);
+    border:1px solid var(--gradip-border);
+    border-radius:6px;
+    padding:18px 22px;
+    margin-bottom:22px;
+    box-shadow:var(--gradip-shadow);
+}
+
+.cardResumo h1{
+    font-size:19px;
+    margin:0;
+    color:var(--gradip-text);
+}
+
+.cardResumo p{
+    margin:6px 0 0 0;
+    font-size:13px;
+    color:var(--gradip-text-muted);
+}
+
+.caixaBusca{
+    width:100%;
+    padding:11px 14px;
+    border:1px solid var(--gradip-border-strong);
+    border-radius:6px;
+    font-size:14px;
+    box-sizing:border-box;
+    margin-bottom:18px;
+    background:var(--gradip-input-bg);
+    color:var(--gradip-input-text);
+}
+
+.grupoCategoria{
+    margin-bottom:28px;
+}
+
+.tituloCategoria{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--gradip-link);
+    font-weight:bold;
+    margin:0 0 10px 4px;
+}
+
+.listaSistemas{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.cardSistema{
+    background:var(--gradip-surface);
+    border:1px solid var(--gradip-border);
+    border-radius:6px;
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    cursor:pointer;
+    transition:.15s;
+    box-shadow:var(--gradip-shadow);
+}
+
+.cardSistema:hover{
+    border-color:var(--gradip-link);
+    background:var(--gradip-surface-2);
+}
+
+.cardSistema.desabilitado{
+    cursor:default;
+    opacity:.55;
+}
+
+.cardSistema.desabilitado:hover{
+    border-color:var(--gradip-border);
+    background:var(--gradip-surface);
+}
+
+.iconeSistema{
+    flex:0 0 46px;
+    width:46px;
+    height:46px;
+    border-radius:8px;
+    background:var(--gradip-info-bg);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+}
+
+.infoSistema{
+    flex:1;
+    min-width:0;
+    text-align:left;
+}
+
+.infoSistema strong{
+    display:block;
+    font-size:15px;
+    color:var(--gradip-text);
+}
+
+.infoSistema div{
+    font-size:12px;
+    color:var(--gradip-text-muted);
+    margin-top:3px;
+}
+
+.setaSistema{
+    flex:0 0 auto;
+    font-size:18px;
+    color:var(--gradip-link);
+}
+
+.badgeEmBreve{
+    font-size:11px;
+    font-weight:bold;
+    padding:4px 10px;
+    border-radius:12px;
+    background:var(--gradip-disabled-bg);
+    color:var(--gradip-disabled-text);
+    border:1px solid var(--gradip-border);
+    white-space:nowrap;
+    flex:0 0 auto;
+}
+
+.gruposBadges{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    flex:0 0 auto;
+    align-items:flex-end;
+}
+
+.badgePendencia{
+    display:none;
+    font-size:11px;
+    font-weight:bold;
+    padding:4px 10px;
+    border-radius:12px;
+    background:var(--gradip-danger-bg);
+    color:var(--gradip-danger);
+    border:1px solid var(--gradip-danger-border);
+    white-space:nowrap;
+    flex:0 0 auto;
+}
+
+.badgePendencia.aguardando{
+    background:var(--gradip-warning-bg);
+    color:var(--gradip-warning);
+    border-color:var(--gradip-warning-border);
+}
+
+.vazio{
+    text-align:center;
+    color:var(--gradip-text-muted);
+    padding:40px 20px;
+    font-size:14px;
+}
+
+.rodape{
+    text-align:center;
+    color:var(--gradip-text-muted);
+    font-size:12px;
+    margin-top:30px;
+}
+
+/*=================================
+    BOTÃO "⚙️ CONFIGURAÇÕES" (header)
+==================================*/
+
+.botaoConfiguracoes{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-height:44px;
+    min-width:44px;
+    justify-content:center;
+    padding:9px 16px;
+    background:var(--gradip-surface);
+    border:1.5px solid var(--gradip-link);
+    color:var(--gradip-link);
+    border-radius:6px;
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+    white-space:nowrap;
+}
+
+.botaoConfiguracoes:hover{
+    background:var(--gradip-info-bg);
+}
+
+.grupoDireitaHeader{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex:0 0 auto;
+}
+
+/* Botão global da Central de Ajuda (mesmo padrão dos outros sistemas). */
+.botaoAjuda{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    background:var(--gradip-info-bg);
+    border:1px solid var(--gradip-info-border);
+    color:var(--gradip-link);
+    font:inherit;
+    font-size:13px;
+    font-weight:bold;
+    padding:8px 14px;
+    border-radius:20px;
+    cursor:pointer;
+    white-space:nowrap;
+    min-width:44px;
+    min-height:44px;
+}
+
+.botaoAjuda:hover{
+    background:var(--gradip-surface-2);
+    border-color:var(--gradip-link);
+}
+
+/* Gatilhos contextuais "?" que abrem a Central na seção certa. */
+.linhaAjudaContextual{
+    margin:-8px 0 18px 0;
+}
+
+.linkAjudaContextual{
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+    padding:0 4px;
+    background:none;
+    border:0;
+    color:var(--gradip-link);
+    font:inherit;
+    font-size:13px;
+    font-weight:bold;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    cursor:pointer;
+}
+
+.linkAjudaContextual:hover{
+    color:var(--gradip-link-hover);
+}
+
+/* Conteúdo próprio da Central de Ajuda do painel (o restante vem de
+   PainelAjudaEstilos, cópia sem alteração de shared/ajuda). */
+.painelAjudaAtalhos{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+    gap:8px;
+    margin:0;
+    padding:0;
+    list-style:none;
+}
+
+.painelAjudaAtalhos .painelAjudaLink{
+    width:100%;
+    min-height:44px;
+    padding:8px 12px;
+    border:1px solid var(--gradip-info-border);
+    border-radius:8px;
+    background:var(--gradip-info-bg);
+    text-align:left;
+    text-decoration:none;
+}
+
+/* Link dentro do texto: alvo do tamanho da linha (exceção de texto
+   corrido do WCAG 2.5.8); nos atalhos acima ganha 44 px. */
+.painelAjudaLink{
+    padding:0;
+    background:none;
+    border:0;
+    color:var(--gradip-link);
+    font:inherit;
+    font-weight:bold;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    cursor:pointer;
+}
+
+.painelAjudaLink:hover{
+    color:var(--gradip-link-hover);
+}
+
+.painelAjudaBotao{
+    min-height:44px;
+    padding:8px 14px;
+    border:1px solid var(--gradip-primary);
+    border-radius:8px;
+    background:var(--gradip-primary);
+    color:var(--gradip-on-primary);
+    font:inherit;
+    font-weight:bold;
+    text-align:left;
+    cursor:pointer;
+}
+
+.painelAjudaBotao:hover{
+    background:var(--gradip-primary-hover);
+    border-color:var(--gradip-primary-hover);
+}
+
+.painelAjudaLink:focus-visible,
+.painelAjudaBotao:focus-visible{
+    outline:3px solid var(--gradip-focus);
+    outline-offset:2px;
+}
+
+.painelAjudaTabela{
+    max-width:100%;
+    overflow-x:auto;
+    margin:8px 0;
+    border:1px solid var(--gradip-border);
+    border-radius:8px;
+}
+
+.painelAjudaTabela table{
+    width:100%;
+    min-width:420px;
+    border-collapse:collapse;
+    font-size:13.5px;
+}
+
+.painelAjudaTabela th,
+.painelAjudaTabela td{
+    padding:8px 10px;
+    border-bottom:1px solid var(--gradip-border);
+    text-align:left;
+    vertical-align:top;
+}
+
+.painelAjudaTabela th{
+    background:var(--gradip-surface-2);
+    color:var(--gradip-text);
+}
+
+.painelAjudaTabela tbody tr:last-child td{
+    border-bottom:0;
+}
+
+/*=================================
+    CABEÇALHO DE SUB-TELA + VOLTAR
+    (compartilhado por Formulários e
+    Regras Curriculares)
+==================================*/
+
+.cabecalhoTelaConfig{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:22px;
+}
+
+.botaoVoltar{
+    min-height:44px;
+    padding:9px 16px;
+    background:var(--gradip-surface);
+    border:1px solid var(--gradip-border-strong);
+    color:var(--gradip-text);
+    border-radius:6px;
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.botaoVoltar:hover{
+    border-color:var(--gradip-link);
+    color:var(--gradip-link);
+}
+
+/*=================================
+    CAMPO DE DATA/HORA COM ÍCONE
+    (compartilhado por Formulários e
+    Regras Curriculares — qualquer
+    tela que precise digitar data
+    dd/mm/aaaa ou hora hh:mm com
+    seletor nativo do navegador)
+==================================*/
+
+.linhaSubcampo{
+    font-size:11px;
+    color:var(--gradip-text-muted);
+    font-weight:bold;
+    margin-bottom:5px;
+}
+
+.linhaCampoDuplo{
+    display:flex;
+    gap:10px;
+    margin-bottom:12px;
+}
+
+.linhaCampoDuplo:last-child{
+    margin-bottom:0;
+}
+
+.grupoCampoIcone{
+    position:relative;
+    flex:1;
+    min-width:0;
+}
+
+.grupoCampoIcone input[type=text]{
+    width:100%;
+    padding:9px 34px 9px 10px;
+    border:1px solid var(--gradip-border-strong);
+    border-radius:4px;
+    font-size:13px;
+    box-sizing:border-box;
+    background:var(--gradip-input-bg);
+    color:var(--gradip-input-text);
+}
+
+.grupoCampoIcone .botaoIconeCampo{
+    position:absolute;
+    right:3px;
+    top:50%;
+    transform:translateY(-50%);
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-size:16px;
+    padding:5px 6px;
+    color:var(--gradip-link);
+    border-radius:4px;
+}
+
+.grupoCampoIcone .botaoIconeCampo:hover{
+    background:var(--gradip-info-bg);
+}
+
+.grupoCampoIcone input[type=date],
+.grupoCampoIcone input[type=time]{
+    position:absolute;
+    opacity:0;
+    pointer-events:none;
+    width:1px;
+    height:1px;
+    right:0;
+    top:0;
+}
+
+input::placeholder,
+textarea::placeholder{
+    color:var(--gradip-input-placeholder);
+}
+
+/*=================================
+    MODAL — sistema genérico
+    (compartilhado por Formulários e
+    Regras Curriculares)
+==================================*/
+
+.modalFundo{
+    display:none;
+    position:fixed;
+    z-index:9999;
+    left:0;
+    top:0;
+    width:100%;
+    height:100%;
+    background:var(--gradip-overlay);
+    align-items:center;
+    justify-content:center;
+    overflow-y:auto;
+    padding:24px 0;
+    box-sizing:border-box;
+}
+
+.modalCaixaConfig{
+    background:var(--gradip-surface-elevated);
+    color:var(--gradip-text);
+    border:1px solid var(--gradip-border);
+    width:560px;
+    max-width:92vw;
+    max-height:90vh;
+    border-radius:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    margin:auto;
+}
+
+.modalCaixaConfig.larga{
+    width:720px;
+}
+
+.modalCabecalhoConfig{
+    background:var(--gradip-primary);
+    color:var(--gradip-on-primary);
+    padding:16px 22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-shrink:0;
+}
+
+.modalCabecalhoConfig h2{
+    margin:0;
+    font-size:16px;
+}
+
+.modalCabecalhoConfig .fechar{
+    cursor:pointer;
+    font-size:22px;
+    line-height:1;
+}
+
+.modalCorpoConfig{
+    padding:20px 22px;
+    overflow-y:auto;
+}
+
+.avisoValidacaoConfig{
+    color:var(--gradip-danger);
+    font-size:12px;
+    margin:-6px 0 14px 0;
+    display:none;
+    white-space:pre-line;
+}
+
+.modalRodapeConfig{
+    padding:14px 22px;
+    border-top:1px solid var(--gradip-border);
+    display:flex;
+    gap:10px;
+    justify-content:space-between;
+    align-items:center;
+    flex-shrink:0;
+}
+
+.botaoPrimarioConfig{
+    padding:11px 20px;
+    background:var(--gradip-primary);
+    color:var(--gradip-on-primary);
+    border:none;
+    border-radius:6px;
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.botaoPrimarioConfig:hover{
+    background:var(--gradip-primary-hover);
+}
+
+.botaoPrimarioConfig:disabled{
+    background:var(--gradip-disabled-bg);
+    color:var(--gradip-disabled-text);
+    cursor:default;
+}
+
+.botaoSecundarioConfig{
+    padding:11px 20px;
+    background:var(--gradip-surface);
+    border:1px solid var(--gradip-border-strong);
+    color:var(--gradip-text);
+    border-radius:6px;
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.botaoSecundarioConfig:hover{
+    border-color:var(--gradip-link);
+    color:var(--gradip-link);
+}
+
+.botaoDesativarConfig{
+    padding:11px 16px;
+    background:var(--gradip-surface);
+    border:1.5px solid var(--gradip-danger);
+    color:var(--gradip-danger);
+    border-radius:6px;
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.botaoDesativarConfig:hover{
+    background:var(--gradip-danger-bg);
+}
+
+.botaoDesativarConfig:disabled{
+    opacity:.5;
+    cursor:default;
+}
+
+.grupoBotoesDireita{
+    display:flex;
+    gap:10px;
+}
+
+/* Foco por teclado visível nos dois temas (antes dependia do padrão do
+   navegador, que some sobre o azul do cabeçalho dos modais). */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+.cardSistema:focus-visible,
+[role="button"]:focus-visible{
+    outline:3px solid var(--gradip-focus);
+    outline-offset:2px;
+}
+
+.modalCabecalhoConfig :focus-visible{
+    outline-color:var(--gradip-on-primary);
+}
+
+/*=================================
+    ⚙️ TELA "CONFIGURAÇÕES" — casca
+    genérica onde as sub-telas
+    (Formulários / Regras
+    Curriculares) entram por cima
+==================================*/
+
+#telaConfiguracoes{
+    display:none;
+}
+
+.subTelaConfig{
+    display:none;
+}
+
+/*=================================
+    CABEÇALHO EM TELAS ESTREITAS
+    (duas faixas: marca + título;
+    Aparência, Ajuda, Configurações
+    e USP) — sem rolagem horizontal
+==================================*/
+
+@media (max-width:760px){
+    #headerSistema{
+        flex-wrap:wrap;
+        padding:10px 14px;
+        row-gap:8px;
+    }
+    .logoEsquerda{
+        flex:1 1 100%;
+    }
+    .saudacaoUsuario{
+        order:1;
+    }
+    .grupoDireitaHeader{
+        order:2;
+        flex:1 1 100%;
+        justify-content:flex-end;
+        flex-wrap:wrap;
+        gap:8px;
+    }
+    #conteudo{
+        margin-top:20px;
+        padding:0 14px;
+    }
+}
+
+@media (max-width:480px){
+    .logoEsquerda{
+        gap:8px;
+    }
+    .logoEsquerda .marcaIpuspSvg{
+        height:38px;
+    }
+    .logoUSP{
+        height:32px;
+    }
+    .tituloSistema{
+        font-size:14px;
+    }
+    .subtituloSistema{
+        font-size:11px;
+    }
+    .grupoDireitaHeader{
+        justify-content:space-between;
+        gap:6px;
+    }
+    .botaoAjuda .textoAjuda,
+    .botaoConfiguracoes .textoBotaoHeader{
+        display:none;
+    }
+    .botaoAjuda{
+        padding:8px;
+        border-radius:50%;
+    }
+    .botaoConfiguracoes{
+        padding:8px 12px;
+    }
+    .gradip-theme-control__select{
+        padding:0 26px 0 8px;
+    }
+    .cabecalhoTelaConfig{
+        flex-wrap:wrap;
+        gap:10px;
+    }
+    .cardSistema{
+        padding:14px;
+        gap:12px;
+        flex-wrap:wrap;
+    }
+    /* Ícone, nome e seta na 1ª linha; avisos de pendência na linha de
+       baixo, alinhados ao texto (sem espremer o nome em uma palavra
+       por linha). */
+    .infoSistema{
+        flex:1 1 calc(100% - 100px);
+    }
+    .setaSistema{
+        order:2;
+    }
+    .cardSistema > .badgePendencia,
+    .cardSistema > .gruposBadges,
+    .cardSistema > .badgeEmBreve{
+        order:3;
+        margin-left:58px;
+    }
+    .gruposBadges{
+        align-items:flex-start;
+    }
+    .badgePendencia{
+        white-space:normal;
+    }
+}
+
+</style>
+
+<?!= include_('PainelNavegacaoEstilos'); ?>
+<?!= include_('PainelAjudaEstilos'); ?>
+
+</head>
+<body>
+
+<header id="headerSistema">
+    <div class="logoEsquerda">
+        <?!= include_('GradipMarcaIPUSP'); ?>
+        <div>
+            <div class="tituloSistema">Painel de Sistemas</div>
+            <div class="subtituloSistema">Serviço de Graduação — Instituto de Psicologia</div>
+        </div>
+    </div>
+    <div id="saudacaoUsuario" class="saudacaoUsuario"></div>
+    <div class="grupoDireitaHeader">
+        <?!= include_('GradipTemaControle'); ?>
+        <button type="button" class="botaoAjuda" data-gradip-help-open="ajuda-inicio" aria-haspopup="dialog" aria-label="Ajuda">
+            <span aria-hidden="true">❓</span>
+            <span class="textoAjuda">Ajuda</span>
+        </button>
+        <button type="button" class="botaoConfiguracoes" onclick="abrirTelaConfiguracoes()" aria-label="Configurações"><span aria-hidden="true">⚙️</span><span class="textoBotaoHeader">Configurações</span></button>
+        <span class="logoUSPWrap">
+            <?!= include_('GradipMarcaUSP'); ?>
+        </span>
+    </div>
+</header>
+
+<div class="barraAzul"></div>
+
+<div id="avisoSomenteLeitura" class="avisoSomenteLeitura" role="note" hidden>
+    <strong>Somente leitura.</strong> Você pode ver tudo, mas não pode salvar, excluir, ativar nem desativar nada. Para fazer alterações, peça o perfil de administrador ao Serviço de Graduação.
+</div>
+
+<!-- NAVEGAÇÃO: menu lateral (padrão ao abrir) ou abas. Os mesmos botões
+     servem aos dois modos; trocar de modo só muda a apresentação — não
+     recarrega listas, não fecha modais e não chama o servidor. Ver
+     PainelNavegacaoUI.html. -->
+<div class="painelNavegacaoModos">
+    <p class="painelNavegacaoModos__rotulo" id="painelModoRotulo">Navegação</p>
+    <div class="painelNavegacaoModos__grupo" role="group" aria-labelledby="painelModoRotulo">
+        <button type="button" class="painelModo" data-painel-modo="sidebar" data-icone="panel-left" aria-pressed="true"><span>Menu lateral</span></button>
+        <button type="button" class="painelModo" data-painel-modo="abas" data-icone="panels-top-left" aria-pressed="false"><span>Abas</span></button>
+    </div>
+    <span class="somenteLeitor" id="painelModoStatus" role="status" aria-live="polite"></span>
+</div>
+
+<div id="painelLayout" class="painelLayout" data-navegacao="sidebar">
+
+    <aside id="painelSidebar" class="painelSidebar" aria-label="Navegação do painel">
+        <div class="painelSidebar__topo">
+            <p class="painelSidebar__titulo">Áreas do painel</p>
+            <button type="button" id="painelMenuMovel" class="painelMenuMovel" aria-controls="painelMenu" aria-expanded="true">Recolher menu</button>
+        </div>
+        <nav id="painelMenu" class="painelMenu" aria-label="Áreas do painel">
+            <button type="button" class="painelNavItem" id="navPainelSistemas" data-pagina="sistemas" data-icone="layout-grid" aria-controls="conteudo"><span class="painelNavTexto">Sistemas</span></button>
+            <button type="button" class="painelNavItem" id="navPainelConfiguracoes" data-pagina="configuracoes" data-icone="settings" aria-controls="conteudo"><span class="painelNavTexto">Configurações</span></button>
+            <button type="button" class="painelNavItem painelNavItem--sub" id="navPainelFormularios" data-pagina="formularios" data-icone="calendar-days" aria-controls="conteudo"><span class="painelNavTexto">Formulários</span></button>
+            <button type="button" class="painelNavItem painelNavItem--sub" id="navPainelRegras" data-pagina="regras" data-icone="graduation-cap" aria-controls="conteudo"><span class="painelNavTexto">Regras Curriculares</span></button>
+        </nav>
+        <div class="painelSidebar__apoio">
+            <button type="button" class="painelNavItem painelNavItem--apoio" data-gradip-help-open="ajuda-inicio" data-icone="circle-help" aria-haspopup="dialog"><span class="painelNavTexto">Ajuda e perguntas frequentes</span></button>
+        </div>
+    </aside>
+
+<div id="conteudo">
+
+    <!-- TELA 1: LISTA DE SISTEMAS -->
+    <div id="telaListaSistemas">
+
+        <div class="cardResumo">
+            <h1>Sistemas do Serviço de Graduação</h1>
+            <p>Escolha abaixo o sistema que você quer acessar</p>
+        </div>
+
+        <label for="caixaBusca" class="somenteLeitor">Buscar sistema</label>
+        <input type="text" class="caixaBusca" id="caixaBusca" placeholder="Buscar sistema..." oninput="filtrarSistemas()">
+
+        <div class="linhaAjudaContextual">
+            <button type="button" class="linkAjudaContextual" data-gradip-help-open="ajuda-pendencias">? Entenda os avisos de pendência</button>
+        </div>
+
+        <div id="listaCategorias"></div>
+
+        <div class="rodape">IPUSP — Assistência Acadêmica</div>
+
+    </div>
+
+    <!-- TELA 2: ⚙️ CONFIGURAÇÕES — landing com os cards + sub-telas
+         (cada sub-tela entra/sai via .subTelaConfig, dentro do
+         mesmo #telaConfiguracoes, pra Voltar sempre devolver aqui) -->
+    <div id="telaConfiguracoes">
+
+        <?!= include_('ConfigHomeUI'); ?>
+        <?!= include_('ConfigFormulariosUI'); ?>
+        <?!= include_('ConfigRegrasCurricularesUI'); ?>
+
+    </div>
+
+</div>
+
+</div>
+
+<?!= include_('ConfigRegrasCurricularesEstilos'); ?>
+<?!= include_('ConfigRegrasCurricularesAjudaEstilos'); ?>
+<?!= include_('ConfigRegrasCurricularesAjuda'); ?>
+
+<script>
+
+// Cada sistema é um mini Apps Script independente (ver relatório do
+// projeto). Pra adicionar um novo, basta incluir um objeto novo neste
+// array — nenhuma outra parte do arquivo precisa mudar.
+// Painel dos SERVIDORES (equipe) — só os sistemas de gerenciamento
+// interno. O formulário de "Abertura de Habilitações" (e demais
+// formulários que os próprios alunos preenchem) fica de fora daqui:
+// mora na outra dashboard, a dos alunos, que é um projeto separado.
+//
+// "chaveContador" (opcional) liga o card a uma chave do objeto que
+// obterContadoresPendencias() devolve lá do Code.gs — é o que faz o
+// badge vermelho de "X solicitações pendentes" aparecer. Um sistema
+// pode ter mais de um badge (ex: BUSP) usando "chavesContador"
+// (array) em vez de "chaveContador" (singular) — ver mais abaixo.
+// As URLs /exec vêm do servidor (Script Property URLS_SISTEMAS_EQUIPE,
+// ver Code.gs) e não ficam no repositório. Card sem URL = "Em breve".
+const URLS_SISTEMAS = <?!= urlsSistemasParaPagina_() ?>;
+
+// Perfil de quem abriu ("admin" ou "leitor"), conferido no servidor pela
+// aba PAINEL_SERVIDORES (AcessoPainel.gs). Só mostra o aviso: as
+// gravações de quem é leitor são recusadas pelo próprio servidor.
+const PAPEL_USUARIO = <?!= papelParaPagina_() ?>;
+if (PAPEL_USUARIO !== "admin") document.getElementById("avisoSomenteLeitura").hidden = false;
+
+// "Bom dia, {nome}": nome lido no servidor pelo e-mail de quem abriu
+// (SaudacaoPainel.gs; "" se não estiver nos cadastros). O período segue
+// o relógio do computador e é conferido de minuto em minuto.
+const NOME_USUARIO = <?!= saudacaoParaPagina_() ?>;
+
+// Identificador desta aba aberta, para a auditoria agrupar as ações
+// numa sessão (AuditoriaPainel.gs; AuditoriaPainelUI.html envia).
+const SESSAO_AUDITORIA = <?!= sessaoAuditoriaParaPagina_() ?>;
+function atualizarSaudacao_() {
+    const hora = new Date().getHours();
+    const periodo = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
+    const el = document.getElementById("saudacaoUsuario");
+    el.textContent = NOME_USUARIO ? periodo + ", " + NOME_USUARIO : periodo;
+    el.title = el.textContent;
+}
+atualizarSaudacao_();
+setInterval(atualizarSaudacao_, 60000);
+
+const SISTEMAS = [
+    // "Pessoas do IPUSP" é o nome da área, não de uma busca específica:
+    // hoje o link abre a busca de alunos; consultas de docentes e
+    // servidores devem entrar no mesmo sistema no futuro, sem mudar o
+    // nome do card. Sem contador de pendência (não há fila a atender).
+    {
+        categoria: "Pessoas",
+        nome: "Pessoas do IPUSP",
+        descricao: "Consulta de pessoas do Instituto de Psicologia. Por enquanto, reúne a busca de alunos",
+        icone: "👥",
+        url: URLS_SISTEMAS.PESSOAS_IPUSP || "",
+        ativo: true
+    },
+    {
+        categoria: "Diplomas e Colação de Grau",
+        nome: "Emissão de Diplomas",
+        descricao: "Conferência de dados pessoais, histórico escolar, colação de grau e emissão de diploma",
+        icone: "🎓",
+        url: URLS_SISTEMAS.EMISSAO_DIPLOMAS || "",
+        ativo: true,
+        chaveContador: "diplomas"
+    },
+    {
+        categoria: "Habilitações e Matrícula",
+        nome: "Gerenciador de Abertura de Habilitações",
+        descricao: "Processamento dos pedidos de abertura de habilitação vindos do formulário dos alunos",
+        icone: "🗂️",
+        url: URLS_SISTEMAS.GERENCIADOR_HABILITACOES || "",
+        ativo: true,
+        chaveContador: "habilitacoes"
+    },
+    {
+        categoria: "Habilitações e Matrícula",
+        nome: "Gerenciador de Trancamento Total de Matrícula",
+        descricao: "Processamento dos pedidos de trancamento total de matrícula vindos do formulário dos alunos",
+        icone: "📕",
+        url: URLS_SISTEMAS.GERENCIADOR_TRANCAMENTO_TOTAL || "",
+        ativo: true,
+        chaveContador: "trancamentoTotal"
+    },
+    {
+        categoria: "Habilitações e Matrícula",
+        nome: "Gerenciador de Trancamento Parcial de Matrícula",
+        descricao: "Processamento dos pedidos de trancamento parcial de matrícula (disciplinas) vindos do formulário dos alunos",
+        icone: "📗",
+        url: URLS_SISTEMAS.GERENCIADOR_TRANCAMENTO_PARCIAL || "",
+        ativo: true,
+        chaveContador: "trancamentoParcial"
+    },
+    {
+        categoria: "Outros Serviços",
+        nome: "Gerenciador de 2ª Via do BUSP",
+        descricao: "Processamento dos pedidos de 2ª via do Bilhete Único USP (defeito, roubo/furto e perda/extravio)",
+        icone: "🚌",
+        url: URLS_SISTEMAS.GERENCIADOR_BUSP || "",
+        ativo: true,
+        chavesContador: [
+            { chave: "busp", rotuloSingular: "1 solicitação pendente de análise", rotuloPlural: "{n} solicitações pendentes de análise" },
+            { chave: "buspAguardando", estilo: "aguardando", rotuloSingular: "1 aguardando financeiro", rotuloPlural: "{n} aguardando financeiro" }
+        ]
+    },
+    {
+        categoria: "Habilitações e Matrícula",
+        nome: "Gerenciador de Matrícula de Intercambistas",
+        descricao: "Processamento dos pedidos de inclusão/exclusão de disciplinas de alunos intercambistas",
+        icone: "🌐",
+        url: URLS_SISTEMAS.GERENCIADOR_INTERCAMBISTAS || "",
+        ativo: true,
+        chavesContador: [
+            { chave: "intercambistasInclusao", rotuloSingular: "1 pedido pendente de inclusão", rotuloPlural: "{n} pedidos pendentes de inclusão" },
+            { chave: "intercambistasExclusao", rotuloSingular: "1 pedido pendente de exclusão", rotuloPlural: "{n} pedidos pendentes de exclusão" }
+        ]
+    },
+    {
+        categoria: "Habilitações e Matrícula",
+        nome: "Gerenciador de Exclusão de Disciplinas",
+        descricao: "Processamento dos pedidos de exclusão de disciplinas vindos do formulário dos alunos",
+        icone: "📙",
+        url: URLS_SISTEMAS.GERENCIADOR_EXCLUSAO_DISCIPLINAS || "",
+        ativo: true,
+        chavesContador: [
+            { chave: "exclusaoDisciplinas", rotuloSingular: "1 aluno com pedido pendente", rotuloPlural: "{n} alunos com pedidos pendentes" }
+        ]
+    },
+    // Configurações de grade horária — sistema de configuração, sem fila
+    // de pedidos, por isso sem contador de pendência.
+    {
+        categoria: "Grade Horária",
+        nome: "Configurações de Grade Horária",
+        descricao: "Configurações usadas na preparação da grade horária",
+        icone: "🗓️",
+        url: URLS_SISTEMAS.CONFIGURACOES_GRADE_HORARIA || "",
+        ativo: true
+    }
+    // Exemplo de sistema ainda não publicado — deixe "ativo: false" e
+    // sem "url" até o mini sistema estar pronto. Ele aparece na lista
+    // como "Em breve" e não é clicável.
+    // {
+    //     categoria: "Matrícula e Requerimentos",
+    //     nome: "Trancamento de Matrícula",
+    //     descricao: "Solicitação e acompanhamento de trancamento",
+    //     icone: "📋",
+    //     url: "",
+    //     ativo: false
+    // }
+];
+
+function iniciar() {
+    renderizarSistemas(SISTEMAS);
+    // Contagem de pendências busca as planilhas no servidor — roda em
+    // paralelo, sem travar o carregamento inicial da lista. Se algo
+    // falhar (planilha fora do ar etc.), os badges simplesmente
+    // continuam ocultos em vez de quebrar a página.
+    google.script.run
+        .withSuccessHandler(aplicarContadoresPendencia)
+        .withFailureHandler(err => console.log("Falha ao buscar pendências:", err))
+        .obterContadoresPendencias();
+}
+
+// Monta, a partir do array SISTEMAS, um mapa chave -> {rotuloSingular,
+// rotuloPlural} pra badges que definiram texto customizado — os que
+// não definiram (chaveContador simples) caem no fallback genérico.
+function montarMapaRotulosBadges_() {
+    const mapa = {};
+    SISTEMAS.forEach(sistema => {
+        if (sistema.chavesContador) {
+            sistema.chavesContador.forEach(def => {
+                if (def.rotuloSingular || def.rotuloPlural) mapa[def.chave] = def;
+            });
+        }
+    });
+    return mapa;
+}
+
+// Só mexe nos badges que existem na tela (sistema.chaveContador ou
+// alguma entrada de sistema.chavesContador correspondente) — chaves
+// desconhecidas ou sem card são ignoradas.
+// Guarda a última contagem para reaplicá-la quando a busca redesenha
+// os cards (antes, digitar na busca apagava os avisos até recarregar).
+let ultimosContadoresPendencia = null;
+
+function aplicarContadoresPendencia(contadores) {
+
+    if (!contadores) return;
+    ultimosContadoresPendencia = contadores;
+
+    const mapaRotulos = montarMapaRotulosBadges_();
+
+    Object.keys(contadores).forEach(chave => {
+
+        const badge = document.getElementById("badge-" + chave);
+        if (!badge) return;
+
+        const qtd = Number(contadores[chave]) || 0;
+        if (qtd === 0) return;
+
+        const def = mapaRotulos[chave];
+
+        if (def) {
+            badge.textContent = qtd === 1
+                ? def.rotuloSingular
+                : def.rotuloPlural.replace("{n}", qtd);
+        } else {
+            badge.textContent = qtd === 1
+                ? "1 solicitação pendente"
+                : `${qtd} solicitações pendentes`;
+        }
+
+        badge.style.display = "inline-block";
+
+    });
+
+}
+
+function abrirSistema(url) {
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function filtrarSistemas() {
+
+    const termo = document.getElementById("caixaBusca").value.trim().toLowerCase();
+
+    if (!termo) {
+        renderizarSistemas(SISTEMAS);
+        aplicarContadoresPendencia(ultimosContadoresPendencia);
+        return;
+    }
+
+    const filtrados = SISTEMAS.filter(s =>
+        s.nome.toLowerCase().includes(termo) ||
+        s.descricao.toLowerCase().includes(termo) ||
+        s.categoria.toLowerCase().includes(termo)
+    );
+
+    renderizarSistemas(filtrados);
+    aplicarContadoresPendencia(ultimosContadoresPendencia);
+
+}
+
+// Monta tudo via createElement/textContent — nome, descrição e
+// categoria de cada sistema nunca viram HTML bruto, mesmo vindo de
+// um array editado à mão por qualquer pessoa da equipe no futuro.
+function renderizarSistemas(sistemas) {
+
+    const container = document.getElementById("listaCategorias");
+    container.innerHTML = "";
+
+    if (sistemas.length === 0) {
+        const vazio = document.createElement("div");
+        vazio.className = "vazio";
+        vazio.textContent = "Nenhum sistema encontrado.";
+        container.appendChild(vazio);
+        return;
+    }
+
+    const categorias = [];
+    sistemas.forEach(s => {
+        if (categorias.indexOf(s.categoria) === -1) categorias.push(s.categoria);
+    });
+
+    categorias.forEach(categoria => {
+
+        const grupo = document.createElement("div");
+        grupo.className = "grupoCategoria";
+
+        const tituloCategoria = document.createElement("div");
+        tituloCategoria.className = "tituloCategoria";
+        tituloCategoria.textContent = categoria;
+        grupo.appendChild(tituloCategoria);
+
+        const lista = document.createElement("div");
+        lista.className = "listaSistemas";
+
+        sistemas.filter(s => s.categoria === categoria).forEach(sistema => {
+
+            const card = document.createElement("div");
+            card.className = "cardSistema" + (sistema.ativo ? "" : " desabilitado");
+
+            const icone = document.createElement("div");
+            icone.className = "iconeSistema";
+            icone.textContent = sistema.icone || "🔗";
+
+            const info = document.createElement("div");
+            info.className = "infoSistema";
+
+            const nomeEl = document.createElement("strong");
+            nomeEl.textContent = sistema.nome;
+            info.appendChild(nomeEl);
+
+            const descEl = document.createElement("div");
+            descEl.textContent = sistema.descricao || "";
+            info.appendChild(descEl);
+
+            card.appendChild(icone);
+            card.appendChild(info);
+
+            if (sistema.chavesContador) {
+                const grupoBadges = document.createElement("div");
+                grupoBadges.className = "gruposBadges";
+                sistema.chavesContador.forEach(def => {
+                    const badgePendencia = document.createElement("div");
+                    badgePendencia.className = "badgePendencia" + (def.estilo ? " " + def.estilo : "");
+                    badgePendencia.id = "badge-" + def.chave;
+                    grupoBadges.appendChild(badgePendencia);
+                });
+                card.appendChild(grupoBadges);
+            } else if (sistema.chaveContador) {
+                const badgePendencia = document.createElement("div");
+                badgePendencia.className = "badgePendencia";
+                badgePendencia.id = "badge-" + sistema.chaveContador;
+                card.appendChild(badgePendencia);
+            }
+
+            if (sistema.ativo && sistema.url) {
+                const seta = document.createElement("div");
+                seta.className = "setaSistema";
+                seta.textContent = "→";
+                card.appendChild(seta);
+                card.onclick = () => abrirSistema(sistema.url);
+            } else {
+                const badge = document.createElement("div");
+                badge.className = "badgeEmBreve";
+                badge.textContent = "Em breve";
+                card.appendChild(badge);
+            }
+
+            lista.appendChild(card);
+
+        });
+
+        grupo.appendChild(lista);
+        container.appendChild(grupo);
+
+    });
+
+}
+
+iniciar();
+
+/*=====================================================
+  NAVEGAÇÃO ⚙️ CONFIGURAÇÕES
+  (landing com 2 cards -> Formulários / Regras Curriculares
+  — cada sub-tela mora no seu próprio partial e usa
+  .subTelaConfig pra entrar/sair dentro do mesmo container,
+  então "Voltar" de qualquer sub-tela sempre devolve pro
+  landing de Configurações, não direto pro dashboard)
+=====================================================*/
+
+function abrirTelaConfiguracoes() {
+    document.getElementById("telaListaSistemas").style.display = "none";
+    document.getElementById("telaConfiguracoes").style.display = "block";
+    abrirSubTelaConfig("configHome");
+}
+
+function fecharTelaConfiguracoes() {
+    document.getElementById("telaConfiguracoes").style.display = "none";
+    document.getElementById("telaListaSistemas").style.display = "block";
+    sincronizarNavegacaoPainel_();
+}
+
+// idSubTela: "configHome" | "configFormularios" | "configRegrasCurriculares"
+function abrirSubTelaConfig(idSubTela) {
+    document.querySelectorAll(".subTelaConfig").forEach(el => {
+        el.style.display = (el.id === idSubTela) ? "block" : "none";
+    });
+    sincronizarNavegacaoPainel_();
+}
+
+// Menu lateral/abas (PainelNavegacaoUI.html) só marca a área atual —
+// os botões "Voltar" e os cards continuam chamando as funções acima,
+// e é daqui que o destaque do menu acompanha qualquer caminho usado.
+function sincronizarNavegacaoPainel_() {
+    if (window.PainelNavegacao) window.PainelNavegacao.sincronizar();
+}
+
+// Botão "Abrir o Manual e FAQ das Regras Curriculares", dentro da
+// Central de Ajuda do painel: fecha a Central (para não empilhar duas
+// telas de ajuda) e abre o manual completo que já existia.
+document.addEventListener("click", event => {
+    const botao = event.target.closest ? event.target.closest("[data-painel-abrir-manual-regras]") : null;
+    if (!botao) return;
+    if (window.GradipHelp) window.GradipHelp.close();
+    if (window.RegrasCurricularesAjuda) window.RegrasCurricularesAjuda.abrir(botao.getAttribute("data-painel-abrir-manual-regras") || undefined);
+});
+
+/*=====================================================
+  CAMPOS DE DATA/HORA — digitação com máscara + ícone que
+  abre o seletor nativo do navegador (input date/time
+  escondido, só usado como picker). Compartilhado por
+  Formulários e Regras Curriculares.
+=====================================================*/
+
+function aplicarMascaraData(input) {
+    let digitos = input.value.replace(/\D/g, "").slice(0, 8);
+    let formatado = digitos;
+    if (digitos.length > 4) formatado = `${digitos.slice(0,2)}/${digitos.slice(2,4)}/${digitos.slice(4)}`;
+    else if (digitos.length > 2) formatado = `${digitos.slice(0,2)}/${digitos.slice(2)}`;
+    input.value = formatado;
+}
+
+function aplicarMascaraHora(input) {
+    let digitos = input.value.replace(/\D/g, "").slice(0, 4);
+    let formatado = digitos;
+    if (digitos.length > 2) formatado = `${digitos.slice(0,2)}:${digitos.slice(2)}`;
+    input.value = formatado;
+}
+
+function abrirSeletor(idInputOculto) {
+    const input = document.getElementById(idInputOculto);
+    if (!input) return;
+    if (typeof input.showPicker === "function") {
+        try { input.showPicker(); return; } catch (e) { /* cai no fallback abaixo */ }
+    }
+    input.focus();
+    input.click();
+}
+
+// input[type=date] devolve sempre aaaa-mm-dd — convertemos pro
+// formato dd/mm/aaaa que o campo de texto usa.
+function aplicarDataDoPicker(idCampoTexto, valorIso) {
+    if (!valorIso) return;
+    const [ano, mes, dia] = valorIso.split("-");
+    document.getElementById(idCampoTexto).value = `${dia}/${mes}/${ano}`;
+}
+
+// input[type=time] já devolve hh:mm — só repassa pro campo de texto.
+function aplicarHoraDoPicker(idCampoTexto, valorHora) {
+    if (!valorHora) return;
+    document.getElementById(idCampoTexto).value = valorHora;
+}
+
+/*=====================================================
+  HELPERS GENÉRICOS DE MODAL — aviso de erro e estado de
+  botão "Salvando..." — reaproveitados por Formulários e
+  por Regras Curriculares pra manter o mesmo padrão de UX
+  (Instruções.txt item 27).
+=====================================================*/
+
+function mostrarAvisoModal_(idElementoAviso, texto) {
+    const el = document.getElementById(idElementoAviso);
+    if (!el) return;
+    el.textContent = texto;
+    el.style.display = "block";
+}
+
+function esconderAvisoModal_(idElementoAviso) {
+    const el = document.getElementById(idElementoAviso);
+    if (el) el.style.display = "none";
+}
+
+function extrairMensagemErro_(erro) {
+    return (erro && erro.message) || String(erro);
+}
+
+// Desabilita um botão e troca seu texto (ex: "Salvando..."); devolve
+// uma função "restaurar" que volta o botão ao estado original —
+// chame-a tanto no sucesso quanto no erro.
+function travarBotao_(botao, textoEnquantoTrava) {
+    const textoOriginal = botao.textContent;
+    botao.disabled = true;
+    botao.textContent = textoEnquantoTrava;
+    return () => {
+        botao.disabled = false;
+        botao.textContent = textoOriginal;
+    };
+}
+
+</script>
+
+<?!= include_('PainelIcones'); ?>
+<?!= include_('PainelAjuda'); ?>
+<?!= include_('PainelAjudaUI'); ?>
+<?!= include_('PainelNavegacaoUI'); ?>
+<?!= include_('AuditoriaPainelUI'); ?>
+
+</body>
+</html>

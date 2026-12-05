@@ -1,0 +1,1406 @@
+<base target="_top">
+
+<!-- GRADIP UI — tema (Light/Dark/Sistema). Incluído o mais cedo
+     possível, antes de qualquer <style> que consuma var(--gradip-...),
+     e antes de window.onload/google.script.run: o tema é 100%
+     client-side e não depende dos dados carregados pelo Painel. Isso
+     minimiza o "flash" de tema errado ao carregar a página. -->
+<?!= include_('GradipTema') ?>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--gradip-bg);
+    color:var(--gradip-text);
+}
+
+#headerSistema{
+    background:var(--gradip-header-bg);
+    height:72px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px;
+    border-bottom:1px solid var(--gradip-border);
+    gap:12px;
+}
+
+.logoEsquerda{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    min-width:0;
+}
+
+.logoEsquerda img,
+.logoEsquerda .marcaIpuspSvg{
+    height:52px;
+    flex:0 0 auto;
+}
+
+.textoHeaderEsquerda{
+    min-width:0;
+}
+
+.logoUSP{
+    height:44px;
+    width:auto;
+    flex:0 0 auto;
+}
+
+/* HISTÓRICO (v1.1): a marca USP só existia como PNG azul institucional,
+   reaproveitado nos dois temas. Em Dark Mode isso exigia uma pequena
+   superfície clara atrás dela (.logoUSPWrap com background:#ffffff só
+   em Dark) só para não perder contraste/legibilidade contra o fundo
+   escuro do header — a imagem em si nunca foi alterada, só o que
+   existia atrás dela.
+   CORREÇÃO v1.2: a marca USP branca institucional (vetor oficial,
+   incorporado localmente ao projeto — ver GradipMarcaUSP.html) agora
+   substitui essa solução em Dark Mode. Ela já nasce branca sobre fundo
+   transparente, então a "tarja"/superfície clara deixou de ser
+   necessária e foi removida: nos dois temas .logoUSPWrap agora fica
+   sempre transparente (Light continua com o PNG azul, idêntico a
+   antes; Dark mostra o SVG branco direto sobre o header escuro). Só o
+   background muda de comportamento — display/align-items/flex/padding/
+   border-radius abaixo são os MESMOS de antes, propositalmente, pra
+   não deslocar nada no layout nem mudar a área ocupada pelo bloco. */
+.logoUSPWrap{
+    display:flex;
+    align-items:center;
+    flex:0 0 auto;
+    padding:4px 6px;
+    border-radius:6px;
+    background:transparent;
+}
+
+.headerDireita{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex:0 0 auto;
+}
+
+.botaoAjuda{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    background:var(--gradip-info-bg);
+    border:1px solid var(--gradip-info-border);
+    color:var(--gradip-link);
+    font:inherit;
+    font-size:13px;
+    font-weight:bold;
+    padding:8px 14px;
+    border-radius:20px;
+    cursor:pointer;
+    white-space:nowrap;
+    min-width:44px;
+    min-height:44px;
+    box-sizing:border-box;
+}
+
+.botaoAjuda:hover{
+    background:var(--gradip-surface-2);
+    border-color:var(--gradip-link);
+}
+
+.botaoAjuda:focus-visible{
+    outline:2px solid var(--gradip-focus);
+    outline-offset:2px;
+}
+
+.tituloSistema{
+    font-size:17px;
+    font-weight:bold;
+    color:var(--gradip-text);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.subtituloSistema{
+    font-size:13px;
+    color:var(--gradip-text-muted);
+    margin-top:2px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.barraAzul{
+    height:6px;
+    background:var(--gradip-header-accent);
+}
+
+.avisoLogin{
+    background:var(--gradip-warning-bg);
+    border:1px solid var(--gradip-warning-border);
+    border-radius:8px;
+    padding:13px 18px;
+    margin-bottom:22px;
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    font-size:13.5px;
+    color:var(--gradip-text);
+}
+
+.avisoLogin .iconeAviso{
+    font-size:16px;
+    line-height:1.4;
+    flex:0 0 auto;
+}
+
+.avisoLogin strong{
+    color:var(--gradip-warning);
+}
+
+.ajudaContextualLinha{
+    margin-top:8px;
+}
+
+.linkAjudaContextual{
+    display:inline-block;
+    background:none;
+    border:none;
+    /* Padding + margem negativa iguais: aumenta a área realmente
+       clicável (alvo de toque) pra perto de 44px de altura sem mudar
+       a posição visual do texto no layout — o texto fica exatamente
+       onde estava, só a área ao redor dele passa a responder ao toque. */
+    padding:15px 4px;
+    margin:-15px -4px;
+    font:inherit;
+    font-size:12.5px;
+    font-weight:bold;
+    text-decoration:underline;
+    cursor:pointer;
+    color:var(--gradip-link);
+}
+
+.linkAjudaContextual:hover{
+    color:var(--gradip-link-hover);
+}
+
+#conteudo{
+    max-width:900px;
+    margin:36px auto;
+    padding:0 20px;
+}
+
+.cardResumo{
+    margin-bottom:22px;
+}
+
+.cardResumo h1{
+    font-size:20px;
+    margin:0;
+    color:var(--gradip-text);
+}
+
+.cardResumo p{
+    margin:6px 0 0 0;
+    font-size:14px;
+    color:var(--gradip-text-muted);
+}
+
+.cardResumo .linkAjudaContextual{
+    margin-top:10px;
+}
+
+.caixaBusca{
+    width:100%;
+    padding:11px 14px;
+    /* CORREÇÃO v1.1 (bordas de controles interativos): --gradip-border
+       (usada nos separadores/cards decorativos) tem só ~1.4:1 contra o
+       fundo do input — insuficiente pra marcar o limite de um campo de
+       busca. --gradip-border-strong é o token já dedicado a controles
+       (já usado no <select> de tema), então a caixa de busca passa a
+       consumi-lo também, em vez de introduzir um token novo. Ver
+       GradipTema.html para o ajuste de valor desse token (necessário
+       pra ele próprio alcançar 3:1) e o relatório desta rodada para a
+       medição completa. */
+    border:1px solid var(--gradip-border-strong);
+    border-radius:6px;
+    font-size:14px;
+    box-sizing:border-box;
+    margin-bottom:18px;
+    background:var(--gradip-input-bg);
+    color:var(--gradip-input-text);
+    font-family:inherit;
+}
+
+.caixaBusca::placeholder{
+    /* CORREÇÃO v1.1 (placeholder): --gradip-input-placeholder mede
+       ~3.87:1 no Light contra o fundo do input, abaixo de 4.5:1 pra
+       texto. Correção LOCAL: usar var(--gradip-text-muted), token já
+       existente que atinge >=4.5:1 contra --gradip-input-bg nos dois
+       temas (medido nesta rodada) — sem alterar nenhum token
+       compartilhado do GradipTema.html. */
+    color:var(--gradip-text-muted);
+}
+
+.caixaBusca:focus-visible{
+    outline:2px solid var(--gradip-focus);
+    outline-offset:1px;
+}
+
+.avisoEscolhaCategoria{
+    text-align:center;
+    color:var(--gradip-text-muted);
+    font-size:13px;
+    padding:2px 4px 18px;
+}
+
+.categoriaSistemas{
+    background:var(--gradip-surface);
+    border:1px solid var(--gradip-border);
+    border-radius:10px;
+    margin-bottom:12px;
+    overflow:hidden;
+}
+
+.cabecalhoCategoria{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 18px;
+    background:var(--gradip-surface);
+    border:none;
+    cursor:pointer;
+    text-align:left;
+    font:inherit;
+    color:inherit;
+    box-sizing:border-box;
+}
+
+.cabecalhoCategoria:hover{
+    background:var(--gradip-surface-2);
+}
+
+.cabecalhoCategoria:focus-visible{
+    outline:2px solid var(--gradip-focus);
+    outline-offset:-2px;
+}
+
+.iconeCategoria{
+    font-size:24px;
+    flex:0 0 auto;
+    width:44px;
+    height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--gradip-info-bg);
+    border-radius:10px;
+}
+
+.textoCategoria{
+    flex:1;
+    min-width:0;
+    text-align:left;
+}
+
+.textoCategoria strong{
+    display:block;
+    font-size:15.5px;
+    color:var(--gradip-text);
+}
+
+.textoCategoria div{
+    font-size:12.5px;
+    color:var(--gradip-text-muted);
+    margin-top:3px;
+}
+
+.textoCategoriaEn{
+    font-size:11.5px;
+    color:var(--gradip-text-muted);
+    font-style:italic;
+    margin-top:2px !important;
+}
+
+.metaCategoria{
+    flex:0 0 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:3px;
+}
+
+.contadorCategoria{
+    font-size:11px;
+    color:var(--gradip-text-muted);
+    white-space:nowrap;
+}
+
+.verFormularios{
+    font-size:12.5px;
+    font-weight:bold;
+    color:var(--gradip-link);
+    display:flex;
+    align-items:center;
+    gap:4px;
+    white-space:nowrap;
+}
+
+.chevronCategoria{
+    display:inline-block;
+    transition:transform .15s;
+}
+
+.cabecalhoCategoria[aria-expanded="true"] .chevronCategoria{
+    transform:rotate(180deg);
+}
+
+.painelCategoria{
+    padding:0 18px 18px;
+    border-top:1px solid var(--gradip-border);
+    box-sizing:border-box;
+}
+
+.painelCategoria .listaSistemas{
+    margin-top:14px;
+}
+
+.listaSistemas{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.cardSistema{
+    background:var(--gradip-surface);
+    border:1px solid var(--gradip-border);
+    border-radius:8px;
+    padding:18px 20px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    cursor:pointer;
+    transition:.15s;
+    box-shadow:var(--gradip-shadow);
+    text-decoration:none;
+    color:inherit;
+    width:100%;
+    box-sizing:border-box;
+}
+
+.cardSistema:hover{
+    border-color:var(--gradip-link);
+}
+
+/* CORREÇÃO v1.1 (card fechado — Correção 1): a v1 usava opacity:.5 em
+   Light (e .85 em Dark) sobre o CARD INTEIRO. Isso esmaecia texto e
+   badge junto com tudo o mais, e no Light o resultado media
+   ~2.07:1-3.06:1 — bem abaixo de 4.5:1 (auditoria independente pós-v1;
+   a própria RELATORIO_TEMA_GRADIP_PAINEL_SOLICITACOES.txt da v1 já
+   media e documentava esse número, mas o deixava sem correção). A
+   partir da v1.1 o card fechado NÃO aplica mais opacity a si mesmo:
+   título, descrição e badge permanecem exatamente nos mesmos tokens
+   de cor do card aberto, então herdam o mesmo contraste (>=4.5:1,
+   ver relatório desta rodada) nos dois temas — o estado nunca dependeu
+   só de cor, mas agora além do texto "Fechado" no badge, o card
+   fechado também fica visualmente diferenciado por: fundo
+   ligeiramente distinto (--gradip-surface-2, em vez de
+   --gradip-surface), ausência da seta "→" (a seta só existe pra
+   cards abertos, por comportamento já existente do script), sem
+   destaque de borda no hover (abaixo) e o selo do ícone esmaecido
+   (ver .iconeSistema logo adiante — só o glifo decorativo, nunca
+   texto, então sem exigência de contraste). Isso também unifica Light
+   e Dark num único mecanismo (a v1 tinha valores de opacity
+   DIFERENTES por tema, .5 e .85, que este comentário antigo já
+   descrevia como uma correção pontual só pro Dark). */
+.cardSistema.fechado{
+    cursor:default;
+    background:var(--gradip-surface-2);
+}
+
+.cardSistema.fechado .iconeSistema{
+    /* Só o selo do ícone (glifo decorativo, sem texto) recebe leve
+       esmaecimento — reforça "estado inativo" sem tocar em nenhum
+       texto/badge, que precisam permanecer em contraste normal. Troca
+       também o tom do selo de --gradip-info-bg (mesmo azul usado nos
+       cards abertos) para --gradip-disabled-bg, token do design
+       system já reservado pra estado desabilitado e que, até esta
+       rodada, não estava em uso em nenhum lugar da aplicação. */
+    background:var(--gradip-disabled-bg);
+    opacity:.6;
+}
+
+.cardSistema.fechado:hover{
+    border-color:var(--gradip-border);
+}
+
+.avisoReabertura{
+    font-size:11.5px;
+    color:var(--gradip-danger);
+    margin-top:4px;
+    font-weight:bold;
+}
+
+.iconeSistema{
+    font-size:26px;
+    flex:0 0 auto;
+    width:46px;
+    height:46px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--gradip-info-bg);
+    border-radius:10px;
+}
+
+.infoSistema{
+    flex:1;
+    min-width:0;
+    text-align:left;
+}
+
+.infoSistema strong{
+    display:block;
+    font-size:15px;
+    color:var(--gradip-text);
+}
+
+.infoSistema div{
+    font-size:12.5px;
+    color:var(--gradip-text-muted);
+    margin-top:3px;
+    white-space:pre-line;
+}
+
+.setaSistema{
+    font-size:18px;
+    color:var(--gradip-link);
+    flex:0 0 auto;
+}
+
+.badgeStatusForm{
+    font-size:10.5px;
+    font-weight:bold;
+    padding:4px 10px;
+    border-radius:12px;
+    white-space:nowrap;
+    flex:0 0 auto;
+}
+
+.badgeStatusForm.aberto{
+    background:var(--gradip-success-bg);
+    color:var(--gradip-success);
+}
+
+.badgeStatusForm.fechado{
+    background:var(--gradip-danger-bg);
+    color:var(--gradip-danger);
+}
+
+.vazio{
+    text-align:center;
+    color:var(--gradip-text-muted);
+    padding:60px 20px;
+    font-size:14px;
+}
+
+.vazioDica{
+    /* CORREÇÃO v1.1 (Correção 3): opacity:.8 removida — misturada com
+       --gradip-text-muted ela reduzia o contraste efetivo pra ~3.38:1
+       no Light (abaixo de 4.5:1; gap da própria auditoria de contraste
+       da v1, que mediu o token puro sem aplicar essa opacity real).
+       Sem a opacity, o token muted sozinho já mede >=4.5:1 nos dois
+       temas contra o fundo onde este texto aparece — não é preciso
+       nenhum token novo. */
+    color:var(--gradip-text-muted);
+    font-size:12.5px;
+    margin-top:6px;
+}
+
+.painelCategoria .vazio{
+    padding:18px 4px;
+    font-size:13px;
+}
+
+/*=================================
+        LOADING
+==================================*/
+
+#loadingOverlay{
+    display:none;
+    position:fixed;
+    z-index:10000;
+    left:0;
+    top:0;
+    width:100%;
+    height:100%;
+    background:var(--gradip-overlay);
+    align-items:center;
+    justify-content:center;
+}
+
+#loadingBox{
+    background:var(--gradip-surface-elevated);
+    border-radius:10px;
+    box-shadow:var(--gradip-shadow);
+    padding:30px 40px;
+    text-align:center;
+}
+
+#loadingLogoWrap{
+    display:block;
+}
+
+#loadingLogoWrap .marcaIpuspSvg{
+    height:46px;
+    margin-bottom:12px;
+}
+
+#loadingTitulo{
+    font-weight:bold;
+    color:var(--gradip-text);
+    font-size:15px;
+}
+
+#loadingTexto{
+    color:var(--gradip-text-muted);
+    font-size:12px;
+    margin-top:4px;
+}
+
+/*=================================
+        RESPONSIVO — TELAS ESTREITAS
+==================================*/
+
+@media (max-width:480px){
+    /* CORREÇÃO v1.1 (Correção 5 — header mobile): a v1 mantinha o
+       header numa única faixa de altura fixa (72px, herdada do
+       desktop) mesmo em telas estreitas. Sem overflow horizontal, mas
+       o título "Painel de Solicitações" e o subtítulo ficavam
+       truncados cedo demais (title-overflow:ellipsis + espaço
+       insuficiente), a ponto de o título virar praticamente "P...".
+       A partir de <=480px o header passa a ocupar DUAS faixas
+       (flex-wrap): a marca IPUSP + título/subtítulo na primeira linha
+       inteira, e o controle de tema + Ajuda + logo USP na segunda —
+       cada bloco (.logoEsquerda/.headerDireita) força a própria
+       quebra de linha ao assumir 100% da largura. A altura fixa dá
+       lugar a "auto" só nesta faixa (o desktop continua com
+       height:72px, essa regra de altura não é tocada fora deste
+       media query). Título e subtítulo deixam de truncar em uma
+       linha (white-space:normal) e passam a quebrar texto
+       normalmente, então o texto completo continua legível, só que
+       eventualmente em mais de uma linha. */
+    #headerSistema{
+        height:auto;
+        flex-wrap:wrap;
+        padding:10px 12px;
+        gap:8px;
+        row-gap:8px;
+    }
+    .logoEsquerda{
+        gap:8px;
+        flex:1 1 100%;
+        width:100%;
+    }
+    .logoEsquerda img,
+    .logoEsquerda .marcaIpuspSvg{
+        height:38px;
+    }
+    .logoUSP{
+        height:32px;
+    }
+    .logoUSPWrap{
+        padding:2px 3px;
+    }
+    .tituloSistema{
+        font-size:14px;
+        white-space:normal;
+        overflow:visible;
+        text-overflow:clip;
+    }
+    .subtituloSistema{
+        font-size:11px;
+        white-space:normal;
+        overflow:visible;
+        text-overflow:clip;
+    }
+    .headerDireita{
+        gap:6px;
+        flex:1 1 100%;
+        width:100%;
+    }
+    .botaoAjuda .textoAjuda{
+        display:none;
+    }
+    .botaoAjuda{
+        padding:8px;
+        border-radius:50%;
+    }
+    /* O controle de tema compartilhado (GradipTemaControle.html) já
+       esconde o próprio rótulo "Aparência" em <=480px (visualmente,
+       mantendo-o acessível a leitor de tela) — aqui só reduzimos o gap
+       externo pra caber ao lado do botão Ajuda e da logo USP sem
+       expulsar nada da viewport nem criar rolagem horizontal. */
+    .gradip-theme-control{
+        gap:0;
+    }
+    .gradip-theme-control__select{
+        padding:0 26px 0 8px;
+        font-size:12px;
+    }
+
+    /* Cards: em telas estreitas o layout de linha única (ícone + nome/
+       descrição + badge + seta, tudo lado a lado) pode estourar a
+       largura — principalmente o badge do Intercambistas, que chega a
+       ter frases como "Fechado para inclusão e exclusão de
+       disciplinas". Em vez de abreviar texto ou diminuir fonte, o
+       badge passa a ocupar uma linha própria (flex-basis:100% força o
+       quebra de linha no flex-wrap), enquanto ícone + nome/descrição +
+       seta continuam juntos na primeira linha, exatamente como no
+       desktop. */
+    .cardSistema{
+        flex-wrap:wrap;
+        row-gap:8px;
+    }
+    .iconeSistema{
+        order:1;
+    }
+    .infoSistema{
+        order:2;
+        flex:1 1 140px;
+    }
+    .setaSistema{
+        order:3;
+    }
+    .badgeStatusForm{
+        order:4;
+        flex:1 1 100%;
+        white-space:normal;
+        text-align:center;
+        line-height:1.4;
+    }
+}
+
+@media (max-width:420px){
+    .cabecalhoCategoria{
+        flex-wrap:wrap;
+        row-gap:8px;
+    }
+    .metaCategoria{
+        flex-basis:100%;
+        flex-direction:row;
+        align-items:center;
+        justify-content:space-between;
+        text-align:left;
+    }
+}
+
+/*=================================
+   CATEGORIA ABERTA E BUSCA (menu lateral/abas)
+   O título da categoria escolhida no menu fica no topo da área
+   principal, no lugar do antigo "Formulários disponíveis". Mesmos
+   tokens dos cabeçalhos de categoria da v1.2.
+==================================*/
+
+.tituloArea{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin:4px 0 16px;
+}
+
+.tituloArea h1{
+    font-size:20px;
+    margin:0;
+    color:var(--gradip-text);
+}
+
+.tituloArea p{
+    margin:4px 0 0 0;
+    font-size:13.5px;
+    color:var(--gradip-text-muted);
+}
+
+.tituloArea .textoCategoriaEn{
+    margin-top:2px;
+}
+
+.grupoBusca + .grupoBusca{
+    margin-top:22px;
+}
+
+.grupoBusca h2{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:15px;
+    margin:0 0 10px 0;
+    color:var(--gradip-text);
+}
+
+.grupoBusca h2 .contadorCategoria{
+    font-weight:normal;
+}
+
+.rodapeArea{
+    margin-top:14px;
+}
+
+/* Card de ferramenta (ex.: contagem de créditos): mesmo visual do
+   card de formulário aberto, mas é um <button> que abre uma janela
+   no próprio painel em vez de navegar. */
+button.cardSistema{
+    font:inherit;
+    text-align:left;
+}
+
+.cardSistema:focus-visible{
+    outline:2px solid var(--gradip-focus);
+    outline-offset:2px;
+}
+
+.badgeStatusForm.ferramenta{
+    background:var(--gradip-info-bg);
+    color:var(--gradip-link);
+}
+
+@media (max-width:480px){
+    .tituloArea{
+        align-items:flex-start;
+    }
+    .tituloArea h1{
+        font-size:18px;
+    }
+}
+
+</style>
+
+<?!= include_('PainelAjudaEstilos') ?>
+<?!= include_('PainelNavegacaoEstilos') ?>
+<?!= include_('PainelContagemEstilos') ?>
+<?!= include_('PainelAtendimentoEstilos') ?>
+
+<header id="headerSistema">
+    <div class="logoEsquerda">
+        <?!= include_('GradipMarcaIPUSP') ?>
+        <div class="textoHeaderEsquerda">
+            <div class="tituloSistema">Painel de Solicitações</div>
+            <div class="subtituloSistema">Serviço de Graduação — Instituto de Psicologia</div>
+        </div>
+    </div>
+    <div class="headerDireita">
+        <?!= include_('GradipTemaControle') ?>
+        <button type="button" id="botaoAjuda" class="botaoAjuda" aria-haspopup="dialog" aria-label="Ajuda">
+            <span aria-hidden="true">❓</span>
+            <span class="textoAjuda">Ajuda</span>
+        </button>
+        <!-- .logoUSPWrap é só contêiner de layout (padding/border-radius/
+             background) — não leva role/aria-label próprio de propósito.
+             A acessibilidade da marca é resolvida DENTRO de
+             GradipMarcaUSP.html: cada variante (img clara / svg escura)
+             já carrega seu próprio nome acessível "Universidade de São
+             Paulo" (ver comentário nesse arquivo). Adicionar role="img"
+             + aria-label aqui duplicaria o nome acessível (wrapper +
+             variante visível anunciados como duas imagens em vez de
+             uma). -->
+        <span class="logoUSPWrap">
+            <?!= include_('GradipMarcaUSP') ?>
+        </span>
+    </div>
+</header>
+
+<div class="barraAzul"></div>
+
+<!-- Navegação por menu lateral ou abas (mesmo modelo do Painel dos
+     servidores). Cada item do menu é uma categoria; os itens são criados
+     pelo script do Painel a partir de CATEGORIAS_SISTEMAS (Codigo.gs).
+     O comportamento fica em PainelNavegacaoUI.html. -->
+<div class="painelNavegacaoModos">
+    <p class="painelNavegacaoModos__rotulo" id="painelModoRotulo">Navegação</p>
+    <div class="painelNavegacaoModos__grupo" role="group" aria-labelledby="painelModoRotulo">
+        <button type="button" class="painelModo" data-painel-modo="sidebar" data-icone="panel-left" aria-pressed="true"><span>Menu lateral</span></button>
+        <button type="button" class="painelModo" data-painel-modo="abas" data-icone="panels-top-left" aria-pressed="false"><span>Abas</span></button>
+    </div>
+    <span class="somenteLeitor" id="painelModoStatus" role="status" aria-live="polite"></span>
+</div>
+
+<div id="painelLayout" class="painelLayout" data-navegacao="sidebar">
+
+    <aside id="painelSidebar" class="painelSidebar" aria-label="Categorias de formulários">
+        <div class="painelSidebar__topo">
+            <p class="painelSidebar__titulo">Categorias</p>
+            <button type="button" id="painelMenuMovel" class="painelMenuMovel" aria-controls="painelMenu" aria-expanded="true">Recolher menu</button>
+        </div>
+        <nav id="painelMenu" class="painelMenu" aria-label="Categorias de formulários"></nav>
+        <div class="painelSidebar__apoio">
+            <button type="button" id="navAjuda" class="painelNavItem" data-icone="circle-help" aria-haspopup="dialog"><span class="painelNavTexto">Ajuda e perguntas frequentes</span></button>
+        </div>
+    </aside>
+
+<div id="conteudo">
+
+    <div class="avisoLogin">
+        <span class="iconeAviso">⚠️</span>
+        <div>
+            <strong>Atenção:</strong> antes de abrir qualquer formulário, confirme que você está logado no navegador com o seu e-mail <strong>@usp.br</strong>. Sem esse login, o formulário não vai identificar você corretamente e pode bloquear o envio da solicitação.
+            <div class="ajudaContextualLinha">
+                <button type="button" class="linkAjudaContextual" data-abrir-ajuda-secao="conta-usp">Problemas para acessar um formulário?</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="text" class="caixaBusca" id="caixaBusca" placeholder="Buscar formulário em todas as categorias..." aria-label="Buscar formulário em todas as categorias" oninput="filtrarSistemas()">
+
+    <div id="listaSistemasContainer"></div>
+    <span class="somenteLeitor" id="statusBusca" role="status" aria-live="polite"></span>
+
+    <div class="rodapeArea">
+        <button type="button" class="linkAjudaContextual" data-abrir-ajuda-secao="qual-formulario">Não sabe qual formulário escolher?</button>
+    </div>
+
+</div>
+
+</div>
+
+<!-- LOADING -->
+
+<div id="loadingOverlay">
+    <div id="loadingBox">
+        <div id="loadingLogoWrap"><?!= include_('GradipMarcaIPUSP') ?></div>
+        <div id="loadingTitulo">Painel de Solicitações</div>
+        <div id="loadingTexto">Carregando<span id="loadingPontos"></span></div>
+    </div>
+</div>
+
+<?!= include_('PainelAjuda') ?>
+
+<script>
+
+// Metadados das categorias (título, ícone, descrição, ordem) — única
+// fonte de verdade é CATEGORIAS_SISTEMAS em Codigo.gs. Isso NÃO é uma
+// chamada google.script.run: é lido direto do servidor no momento em
+// que a página é montada, via scriptlet do template (mesma técnica já
+// usada por include_ neste projeto), então não adiciona nenhuma
+// chamada assíncrona nova nem muda o contrato de obterSistemas().
+const CATEGORIAS_SISTEMAS = <?!= JSON.stringify(obterCategoriasParaFrontend_()) ?>;
+
+// Ferramentas do painel que não são formulários (ex.: contagem de
+// créditos). Mesma fonte de verdade: FERRAMENTAS_PAINEL em Codigo.gs.
+const FERRAMENTAS_PAINEL = <?!= JSON.stringify(obterFerramentasParaFrontend_()) ?>;
+
+// Número, horário e mensagem do Atendimento online (v1.5). Mesma fonte
+// de verdade: ATENDIMENTO_ONLINE em Codigo.gs.
+const ATENDIMENTO_ONLINE = <?!= JSON.stringify(obterAtendimentoParaFrontend_()) ?>;
+
+// Páginas de texto do menu (categorias com "pagina" em Codigo.gs). Cada
+// arquivo de página registra aqui a função que desenha o conteúdo
+// (ex.: PAGINAS_PAINEL.atendimento em PainelAtendimento.html).
+const PAGINAS_PAINEL = {};
+
+let sistemasCarregados = [];
+let loadingTimer;
+
+// Categoria aberta na área principal (escolhida no menu lateral ou nas
+// abas). O painel sempre abre na primeira categoria. Durante a busca a
+// categoria continua guardada aqui: ao limpar a busca, ela volta.
+let categoriaSelecionada = CATEGORIAS_SISTEMAS.length ? CATEGORIAS_SISTEMAS[0].id : null;
+
+window.onload = function () {
+    mostrarLoading("Carregando sistemas");
+    google.script.run
+        .withSuccessHandler(receberSistemas)
+        .withFailureHandler(mostrarErro)
+        .obterSistemas();
+};
+
+function receberSistemas(sistemas) {
+    esconderLoading();
+    sistemasCarregados = sistemas || [];
+    renderizarPainel();
+}
+
+function filtrarSistemas() {
+    renderizarPainel();
+    if (window.PainelNavegacao) window.PainelNavegacao.sincronizar();
+}
+
+function termoDeBusca() {
+    return document.getElementById("caixaBusca").value.trim();
+}
+
+// Normalização de texto só para a BUSCA do Painel (minúsculas + sem
+// acento) — mecanismo independente e completamente separado do
+// normalizarNome_ do backend (que casa formulário com linha da
+// planilha de Períodos). Aqui é só pra "colação" encontrar "colacao".
+function normalizarTextoBusca(texto) {
+    return String(texto || "")
+        .toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function sistemaCasaBusca(sistema, categoria, termoNormalizado) {
+    const alvo = normalizarTextoBusca(sistema.nome) + " " +
+                 normalizarTextoBusca(sistema.descricao || "") + " " +
+                 normalizarTextoBusca(sistema.palavrasChave || "") + " " +
+                 normalizarTextoBusca(categoria.titulo);
+    return alvo.includes(termoNormalizado);
+}
+
+// Itens de uma categoria, na ordem em que aparecem: os formulários (na
+// ordem de SISTEMAS) e depois as ferramentas da categoria.
+function itensDaCategoria(categoriaId) {
+    const formularios = sistemasCarregados.filter(s => s.categoria === categoriaId);
+    const ferramentas = FERRAMENTAS_PAINEL
+        .filter(f => f.categoria === categoriaId)
+        .map(f => Object.assign({ ferramenta: true }, f));
+    return formularios.concat(ferramentas);
+}
+
+/*-----------------------------------
+  Contrato com PainelNavegacaoUI.html
+  (menu lateral / abas). O menu só pergunta qual categoria está
+  aberta e pede para abrir outra; quem desenha é este script.
+-----------------------------------*/
+
+// Durante a busca nenhuma categoria fica marcada no menu: o resultado
+// mistura todas.
+function categoriaAtual() {
+    return termoDeBusca() ? null : categoriaSelecionada;
+}
+
+function selecionarCategoria(id) {
+    if (!CATEGORIAS_SISTEMAS.some(c => c.id === id)) return;
+    categoriaSelecionada = id;
+    // Escolher uma categoria encerra a busca, para a área principal
+    // mostrar exatamente o que foi escolhido.
+    document.getElementById("caixaBusca").value = "";
+    renderizarPainel();
+}
+
+window.PainelSolicitacoes = Object.freeze({
+    categoriaAtual: categoriaAtual,
+    selecionarCategoria: selecionarCategoria
+});
+
+// Itens do menu: um botão por categoria, na ordem de
+// CATEGORIAS_SISTEMAS. Criados aqui, antes de PainelNavegacaoUI.html
+// carregar, que é quem liga os cliques, os ícones e os papéis ARIA.
+(function montarMenuCategorias() {
+    const menu = document.getElementById("painelMenu");
+    if (!menu) return;
+    CATEGORIAS_SISTEMAS.forEach(categoria => {
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "painelNavItem";
+        botao.id = "navCategoria-" + categoria.id;
+        botao.setAttribute("data-pagina", categoria.id);
+        if (categoria.iconeMenu) botao.setAttribute("data-icone", categoria.iconeMenu);
+        else botao.setAttribute("data-icone", "");
+        botao.setAttribute("data-icone-texto", categoria.icone || "📁");
+        botao.setAttribute("aria-controls", "conteudo");
+        const texto = document.createElement("span");
+        texto.className = "painelNavTexto";
+        texto.textContent = categoria.titulo;
+        botao.appendChild(texto);
+        menu.appendChild(botao);
+    });
+    const ajuda = document.getElementById("navAjuda");
+    if (ajuda) ajuda.addEventListener("click", () => painelAjudaAbrir());
+
+    // Atalhos de consulta externa (FERRAMENTAS_PAINEL com link e
+    // atalhoMenu) no rodapé do menu, acima da Ajuda. Abrem em nova aba.
+    const apoio = ajuda ? ajuda.parentNode : null;
+    if (!apoio) return;
+    FERRAMENTAS_PAINEL.filter(f => f.link && f.atalhoMenu).forEach(f => {
+        const atalho = document.createElement("a");
+        atalho.className = "painelNavItem painelNavItem--externo";
+        atalho.id = "navAtalho-" + f.id;
+        atalho.href = f.link;
+        atalho.target = "_blank";
+        atalho.rel = "noopener noreferrer";
+        atalho.setAttribute("data-icone", f.iconeMenu || "");
+        atalho.setAttribute("data-icone-texto", f.icone || "🔗");
+        const texto = document.createElement("span");
+        texto.className = "painelNavTexto";
+        texto.textContent = f.nome;
+        const seta = document.createElement("span");
+        seta.className = "painelNavExterno";
+        seta.setAttribute("aria-hidden", "true");
+        seta.textContent = "↗";
+        atalho.appendChild(texto);
+        atalho.appendChild(seta);
+        atalho.appendChild(criarAvisoNovaAba());
+        apoio.insertBefore(atalho, ajuda);
+    });
+})();
+
+// Ponto único de renderização da área principal.
+//   - Sem busca: título da categoria escolhida + seus cards.
+//   - Com busca: resultados de TODAS as categorias, agrupados.
+function renderizarPainel() {
+
+    const termoBruto = termoDeBusca();
+    const container = document.getElementById("listaSistemasContainer");
+    const status = document.getElementById("statusBusca");
+    container.innerHTML = "";
+
+    if (termoBruto) {
+        renderizarBusca(container, status, normalizarTextoBusca(termoBruto));
+        return;
+    }
+
+    if (status) status.textContent = "";
+
+    const categoria = CATEGORIAS_SISTEMAS.find(c => c.id === categoriaSelecionada);
+    if (!categoria) return;
+
+    container.appendChild(criarTituloArea(categoria));
+
+    // Página de texto (ex.: Atendimento online): sem cards.
+    if (categoria.pagina) {
+        const desenhar = PAGINAS_PAINEL[categoria.pagina];
+        if (typeof desenhar === "function") desenhar(container);
+        return;
+    }
+
+    const itens = itensDaCategoria(categoria.id);
+    if (itens.length === 0) {
+        const vazio = document.createElement("div");
+        vazio.className = "vazio";
+        vazio.textContent = "Nenhum formulário nesta categoria no momento.";
+        container.appendChild(vazio);
+        return;
+    }
+    container.appendChild(criarListaCards(itens));
+
+}
+
+function renderizarBusca(container, status, termoNormalizado) {
+
+    const grupos = CATEGORIAS_SISTEMAS.map(categoria => ({
+        categoria: categoria,
+        itens: itensDaCategoria(categoria.id).filter(s => sistemaCasaBusca(s, categoria, termoNormalizado))
+    })).filter(g => g.itens.length > 0);
+
+    const total = grupos.reduce((soma, g) => soma + g.itens.length, 0);
+    if (status) status.textContent = total === 0
+        ? "Nenhum formulário encontrado."
+        : (total === 1 ? "1 resultado encontrado." : `${total} resultados encontrados.`);
+
+    const titulo = document.createElement("div");
+    titulo.className = "tituloArea";
+    const textos = document.createElement("div");
+    const h1 = document.createElement("h1");
+    h1.textContent = "Resultados da busca";
+    const p = document.createElement("p");
+    p.textContent = "Em todas as categorias. Apague a busca para voltar à categoria escolhida no menu.";
+    textos.appendChild(h1);
+    textos.appendChild(p);
+    titulo.appendChild(textos);
+    container.appendChild(titulo);
+
+    if (total === 0) {
+        const vazio = document.createElement("div");
+        vazio.className = "vazio";
+        vazio.textContent = "Nenhum formulário encontrado para essa busca.";
+        const dica = document.createElement("div");
+        dica.className = "vazioDica";
+        dica.textContent = "Tente outro termo ou escolha uma categoria no menu.";
+        vazio.appendChild(dica);
+        container.appendChild(vazio);
+        return;
+    }
+
+    grupos.forEach(grupo => {
+        const secao = document.createElement("section");
+        secao.className = "grupoBusca";
+        const idTitulo = "busca-categoria-" + grupo.categoria.id;
+        secao.setAttribute("aria-labelledby", idTitulo);
+        const h2 = document.createElement("h2");
+        h2.id = idTitulo;
+        const icone = document.createElement("span");
+        icone.setAttribute("aria-hidden", "true");
+        icone.textContent = grupo.categoria.icone || "📁";
+        const nome = document.createElement("span");
+        nome.textContent = grupo.categoria.titulo;
+        const contador = document.createElement("span");
+        contador.className = "contadorCategoria";
+        contador.textContent = grupo.itens.length === 1 ? "· 1 resultado" : `· ${grupo.itens.length} resultados`;
+        h2.appendChild(icone);
+        h2.appendChild(nome);
+        h2.appendChild(contador);
+        secao.appendChild(h2);
+        secao.appendChild(criarListaCards(grupo.itens));
+        container.appendChild(secao);
+    });
+
+}
+
+// Título da categoria aberta: ícone, nome, descrição (e a linha em
+// inglês, quando a categoria tiver — hoje só Intercambistas) e o total
+// de formulários.
+function criarTituloArea(categoria) {
+
+    const titulo = document.createElement("div");
+    titulo.className = "tituloArea";
+
+    const icone = document.createElement("div");
+    icone.className = "iconeCategoria";
+    icone.setAttribute("aria-hidden", "true");
+    icone.textContent = categoria.icone || "📁";
+
+    const textos = document.createElement("div");
+    const h1 = document.createElement("h1");
+    h1.textContent = categoria.titulo;
+    textos.appendChild(h1);
+
+    if (categoria.descricao) {
+        const desc = document.createElement("p");
+        desc.textContent = categoria.descricao;
+        textos.appendChild(desc);
+    }
+    if (categoria.descricaoEn) {
+        const descEn = document.createElement("p");
+        descEn.className = "textoCategoriaEn";
+        descEn.textContent = categoria.descricaoEn;
+        textos.appendChild(descEn);
+    }
+
+    titulo.appendChild(icone);
+    titulo.appendChild(textos);
+    return titulo;
+
+}
+
+function criarListaCards(itens) {
+    const lista = document.createElement("div");
+    lista.className = "listaSistemas";
+    itens.forEach(item => lista.appendChild(item.ferramenta ? criarCardFerramenta(item) : criarCardSistema(item)));
+    return lista;
+}
+
+// Card de ferramenta: abre uma janela no próprio painel (não navega).
+// Consulta externa (com "link", ex.: grade horária): é um <a> que abre
+// a página em nova aba, sem AccountChooser, porque ela é pública e o
+// aluno costuma consultá-la enquanto preenche um formulário.
+// Atalho de página (com "irPara", ex.: Atendimento online): abre a
+// página do menu no frame principal; aparece nos resultados da busca.
+function criarCardFerramenta(ferramenta) {
+
+    const externo = Boolean(ferramenta.link);
+    const card = document.createElement(externo ? "a" : "button");
+    card.className = "cardSistema";
+    if (externo) {
+        card.href = ferramenta.link;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+    } else {
+        card.type = "button";
+        if (!ferramenta.irPara) card.setAttribute("aria-haspopup", "dialog");
+    }
+
+    const icone = document.createElement("div");
+    icone.className = "iconeSistema";
+    icone.setAttribute("aria-hidden", "true");
+    icone.textContent = ferramenta.icone || "🧮";
+
+    const info = document.createElement("div");
+    info.className = "infoSistema";
+    const nomeEl = document.createElement("strong");
+    nomeEl.textContent = ferramenta.nome;
+    info.appendChild(nomeEl);
+    if (ferramenta.descricao) {
+        const descEl = document.createElement("div");
+        descEl.textContent = ferramenta.descricao;
+        info.appendChild(descEl);
+    }
+    if (externo) info.appendChild(criarAvisoNovaAba());
+
+    const badge = document.createElement("div");
+    badge.className = "badgeStatusForm ferramenta";
+    badge.textContent = ferramenta.selo || "Abre aqui no painel";
+
+    const seta = document.createElement("div");
+    seta.className = "setaSistema";
+    seta.setAttribute("aria-hidden", "true");
+    seta.textContent = externo ? "↗" : "→";
+
+    card.appendChild(icone);
+    card.appendChild(info);
+    card.appendChild(badge);
+    card.appendChild(seta);
+
+    if (ferramenta.irPara) card.onclick = () => abrirPagina(ferramenta.irPara);
+    else if (!externo) card.onclick = () => abrirFerramenta(ferramenta.id, card);
+    return card;
+
+}
+
+// Texto só para leitor de tela: avisa que o link abre outra aba.
+function criarAvisoNovaAba() {
+    const aviso = document.createElement("span");
+    aviso.className = "somenteLeitor";
+    aviso.textContent = " (abre em nova aba)";
+    return aviso;
+}
+
+// Cada ferramenta registra sua função de abertura em
+// FERRAMENTAS_ABRIR (ex.: PainelContagemUI.html).
+const FERRAMENTAS_ABRIR = {};
+
+function abrirFerramenta(id, origem) {
+    const abrir = FERRAMENTAS_ABRIR[id];
+    if (typeof abrir === "function") abrir(origem);
+}
+
+// Abre uma entrada do menu pelo mesmo caminho do clique no menu (marca
+// o item, recolhe o menu no celular, volta ao topo) e leva o foco ao
+// título da página, para o leitor de tela anunciar onde o aluno chegou.
+function abrirPagina(id) {
+    if (window.PainelNavegacao) window.PainelNavegacao.irPara(id);
+    else selecionarCategoria(id);
+    const titulo = document.querySelector("#listaSistemasContainer .tituloArea h1");
+    if (titulo) {
+        titulo.tabIndex = -1;
+        titulo.focus();
+    }
+}
+
+// Cada card é montado só com createElement/textContent — nome,
+// descrição e ícone vêm da configuração do backend (SISTEMAS), mas
+// seguimos o mesmo padrão de nunca inserir esses dados como HTML
+// bruto na página.
+function criarCardSistema(sistema) {
+
+    const aberto = sistema.aberto !== false; // undefined também conta como aberto (fail-open)
+
+    // Quando aberto, o card é um <a> de verdade que navega na
+    // MESMA aba (sem target="_blank" — evita o problema já
+    // conhecido de perder contexto ao abrir aba nova).
+    //
+    // Além disso, o link passa pelo AccountChooser do Google
+    // (accounts.google.com/AccountChooser?continue=...) em vez de
+    // apontar direto pro Web App. A causa real do erro genérico
+    // do Drive era outra: quando o navegador já tem UMA conta
+    // Google logada (mesmo que não seja @usp.br), o Google não
+    // pergunta "qual conta usar" — ele simplesmente nega acesso
+    // como se o arquivo não existisse, porque o deploy é
+    // restrito ao domínio usp.br e não mostra esse erro pra não
+    // vazar a existência do recurso. Forçando a passagem pelo
+    // AccountChooser, o aluno vê a tela de escolha/adição de
+    // conta ANTES de chegar no formulário, mesmo já tendo outra
+    // conta ativa no aparelho.
+    const card = document.createElement(aberto ? "a" : "div");
+    card.className = "cardSistema" + (aberto ? "" : " fechado");
+
+    if (aberto) {
+        card.href = "https://accounts.google.com/AccountChooser?continue=" + encodeURIComponent(sistema.link);
+    }
+
+    const icone = document.createElement("div");
+    icone.className = "iconeSistema";
+    icone.textContent = sistema.icone || "🔗";
+
+    const info = document.createElement("div");
+    info.className = "infoSistema";
+
+    const nomeEl = document.createElement("strong");
+    nomeEl.textContent = sistema.nome;
+    info.appendChild(nomeEl);
+
+    if (sistema.descricao) {
+        const descEl = document.createElement("div");
+        descEl.textContent = sistema.descricao;
+        info.appendChild(descEl);
+    }
+
+    if (!aberto && sistema.proximaAbertura) {
+        const avisoEl = document.createElement("div");
+        avisoEl.className = "avisoReabertura";
+        avisoEl.textContent = `Reabre em ${sistema.proximaAbertura}`;
+        info.appendChild(avisoEl);
+    }
+
+    // Formulários "simples" mostram o texto padrão "Aberto/Fechado
+    // para respostas". Formulários COMPOSTOS (com subPeriodos no
+    // backend, ex: Matrícula dos Intercambistas) chegam com um
+    // "statusTexto" já pronto (ex: "Aberto somente para inclusão
+    // de disciplinas") — quando presente, usamos ele no lugar do
+    // texto padrão.
+    const badge = document.createElement("div");
+    badge.className = "badgeStatusForm " + (aberto ? "aberto" : "fechado");
+    badge.textContent = sistema.statusTexto || (aberto ? "Aberto para respostas" : "Fechado para respostas");
+
+    card.appendChild(icone);
+    card.appendChild(info);
+    card.appendChild(badge);
+
+    if (aberto) {
+        const seta = document.createElement("div");
+        seta.className = "setaSistema";
+        seta.textContent = "→";
+        card.appendChild(seta);
+    } else {
+        // Fechado: o card fica visível (mais opaco) mas não navega
+        // pra lugar nenhum — só avisa por que está indisponível.
+        card.onclick = () => {
+            let msg = `⏳ Esse formulário está fechado para respostas no momento.`;
+            if (sistema.proximaAbertura) msg += `\nReabre em ${sistema.proximaAbertura}.`;
+            alert(msg);
+        };
+        // Também pelo teclado (Enter/Espaço), como os cards abertos.
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.addEventListener("keydown", evento => {
+            if (evento.key === "Enter" || evento.key === " ") {
+                evento.preventDefault();
+                card.click();
+            }
+        });
+    }
+
+    return card;
+
+}
+
+//-----------------------------------
+// Loading
+//-----------------------------------
+
+function mostrarLoading(texto) {
+
+    if (loadingTimer) clearInterval(loadingTimer);
+
+    document.getElementById("loadingTitulo").textContent = texto || "Carregando";
+    document.getElementById("loadingOverlay").style.display = "flex";
+
+    let pontos = 0;
+    loadingTimer = setInterval(() => {
+        pontos = (pontos + 1) % 4;
+        document.getElementById("loadingPontos").textContent = ".".repeat(pontos);
+    }, 350);
+
+}
+
+function esconderLoading() {
+    if (loadingTimer) clearInterval(loadingTimer);
+    document.getElementById("loadingOverlay").style.display = "none";
+}
+
+function mostrarErro(erro) {
+    esconderLoading();
+    alert("❌ Erro: " + ((erro && erro.message) || erro));
+}
+
+</script>
+
+<?!= include_('PainelAjudaUI') ?>
+
+<?!= include_('PainelContagemMotor') ?>
+<?!= include_('PainelContagemUI') ?>
+
+<?!= include_('PainelAtendimentoQR') ?>
+<?!= include_('PainelAtendimento') ?>
+
+<?!= include_('PainelIcones') ?>
+<?!= include_('PainelNavegacaoUI') ?>
