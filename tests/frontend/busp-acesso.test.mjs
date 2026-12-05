@@ -21,6 +21,8 @@ test('Telas da 2ª via mostram aluno, gerenciador, painel e a área sem dados re
  assert.match(aluno,/Cartão com defeito/);assert.match(aluno,/não gera pedido/);assert.ok(!aluno.includes('id="busp-form"'));
  const perda=renderBusp({modo:'aluno',context:{aberto:1,nome:'Pessoa Fictícia Um',numero_usp:'1000001',email:'um@exemplo.invalid',taxa:'R$ 18,38',pedidos:[]},caso:'PERDA_EXTRAVIO'});
  assert.match(perda,/R\$ 18,38/);assert.match(perda,/Serviço Técnico de Apoio Financeiro/);assert.ok(!perda.includes('5 minutos'));assert.ok(!perda.includes('1 minuto'));
+ const comPedido=renderBusp({modo:'aluno',context:{aberto:1,nome:'Pessoa Fictícia Um',numero_usp:'1000001',email:'um@exemplo.invalid',pedidos:[{id:'abcdef12-0000-4000-8000-000000000001',situacao:'Aguardando o Serviço Técnico de Apoio Financeiro',estado:'AGUARDANDO_FINANCEIRO',caso:'PERDA_EXTRAVIO',versao:1}]},caso:null});
+ assert.match(comPedido,/Declaro que não realizei o pagamento \(Pix\)/);assert.match(comPedido,/não faz devolução/);
  const fin=renderBusp({modo:'financeiro',aba:'pendentes',context:{pedidos:[]}});
  assert.match(fin,/Painel do BUSP \(Contabilidade\)/);
  const area=renderAreaContabilidade({menus:{'painel-financeiro':2}});

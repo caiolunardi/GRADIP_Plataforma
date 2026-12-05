@@ -83,12 +83,12 @@ test('BUSP: recusa defeito, CPF, cadastro trocado, repetição, cancelamento de 
  ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',pedido));
  assert.equal((await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'PERDA_EXTRAVIO'}))).motivo,'PEDIDO_EM_ABERTO');
  assert.equal((await c.op('gestor','BUSP.PEDIDO.CANCELAR',{id:pedido.id,versao:1,motivo:'Boletim sem o cartão.'})).motivo,'PERFIL_SEM_OPERACAO');
- assert.equal((await c.op('leitor','BUSP.PEDIDO.CANCELAR',{id:pedido.id,versao:1})).motivo,'PERFIL_SEM_OPERACAO');
+ assert.equal((await c.op('leitor','BUSP.PEDIDO.CANCELAR',{id:pedido.id,versao:1,motivo:'Leitor não decide.'})).motivo,'PERFIL_SEM_OPERACAO');
  const cancelado=ok(await c.op('equipe','BUSP.PEDIDO.CANCELAR',{id:pedido.id,versao:1,motivo:'Boletim sem o cartão.'}));
  assert.equal(cancelado.estado_codigo,'CANCELADO');
  assert.equal((await um(c.db,'SELECT count(*) n FROM busp_pedidos WHERE solicitacao_id=?1',pedido.id)).n,1);
  const perda=ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'PERDA_EXTRAVIO'})));
- assert.equal((await c.op('equipe','BUSP.PEDIDO.CANCELAR',{id:perda.id,versao:1})).motivo,'ESTADO_NAO_PERMITE');
+ assert.equal((await c.op('equipe','BUSP.PEDIDO.CANCELAR',{id:perda.id,versao:1})).motivo,'CAMPO_INVALIDO');
  const lista=ok(await c.op('leitor','BUSP.PEDIDOS.LISTAR',{lista:'CANCELADO'}));
  assert.equal(lista.total,1);assert.equal(lista.pedidos[0].protocolo,pedido.id.slice(0,8));
  assert.equal((await c.op('aluno','BUSP.FINANCEIRO.LISTAR',{})).motivo,'PERFIL_SEM_OPERACAO');
@@ -98,7 +98,7 @@ test('BUSP: o administrador opera os dois lados; usuário comum não recebe os d
  const c=await criar(t);
  await c.db.prepare('DELETE FROM ace_atribuicoes WHERE modulo_codigo=?1 AND pessoa_id=?2').bind('busp',P.GESTOR).run();
  assert.equal((await c.op('gestor','BUSP.FINANCEIRO.LISTAR',{})).motivo,'PERFIL_SEM_OPERACAO');
- assert.equal((await c.op('gestor','BUSP.PEDIDO.CANCELAR',{id:id(),versao:1})).motivo,'PERFIL_SEM_OPERACAO');
+ assert.equal((await c.op('gestor','BUSP.PEDIDO.CANCELAR',{id:id(),versao:1,motivo:'Sem perfil.'})).motivo,'PERFIL_SEM_OPERACAO');
  await c.db.prepare('INSERT INTO ace_mestres (pessoa_id,identidade_id,registrada_em) VALUES (?1,?2,?3)').bind(P.GESTOR,I.GESTOR,'2027-01-01T00:00:00.000Z').run();
  const roubo=base({caso:'ROUBO_FURTO',anexos:[anexo('BUSP_BO',1)]});
  ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',roubo));
@@ -118,6 +118,41 @@ test('BUSP: o administrador opera os dois lados; usuário comum não recebe os d
  const soFinanceiro=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'painel-financeiro':2,'secao:contabilidade':2}});
  assert.equal(soFinanceiro.motivo,'PERFIL_JA_VIGENTE');
  assert.equal((await um(c.db,"SELECT count(*) n FROM ace_atribuicoes WHERE pessoa_id=?1 AND modulo_codigo='busp' AND perfil_codigo='CONTABILIDADE' AND revogada_em IS NULL",P.LEITOR)).n,0);
+});
+
+test('BUSP: cancelamento do aluno, aviso, reativação e cancelamento da equipe',async t=>{
+ const c=await criar(t);
+ const perda=ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'PERDA_EXTRAVIO'})));
+ assert.equal((await c.op('aluno','BUSP.ALUNO.CANCELAR',{id:perda.id,versao:1,declaracao:false})).motivo,'DECLARACAO_AUSENTE');
+ assert.equal((await c.op('aluno','BUSP.ALUNO.CANCELAR',{id:perda.id,versao:1})).motivo,'DECLARACAO_AUSENTE');
+ const fora=ok(await c.op('gestor','BUSP.FINANCEIRO.CONFIRMAR',{id:perda.id,versao:1,recibo:anexo('BUSP_RECIBO',1),recolhimento:anexo('BUSP_RECOLHIMENTO',2)}));
+ assert.equal((await c.op('aluno','BUSP.ALUNO.CANCELAR',{id:perda.id,versao:fora.versao,declaracao:true})).motivo,'ESTADO_NAO_PERMITE');
+ const outra=ok(await c.op('equipe','BUSP.PEDIDO.CANCELAR',{id:perda.id,versao:fora.versao,motivo:'Pedido fictício encerrado pela Graduação.'}));
+ assert.equal(outra.estado_codigo,'CANCELADO');
+ assert.equal((await um(c.db,'SELECT motivo_cancelamento AS m FROM busp_pedidos WHERE solicitacao_id=?1',perda.id)).m,'Pedido fictício encerrado pela Graduação.');
+ assert.equal((await c.op('gestor','BUSP.FINANCEIRO.CONFIRMAR',{id:perda.id,versao:outra.versao,recibo:anexo('BUSP_RECIBO',3),recolhimento:anexo('BUSP_RECOLHIMENTO',4)})).motivo,'ESTADO_NAO_PERMITE');
+ const aberta=ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'PERDA_EXTRAVIO'})));
+ const cancelada=ok(await c.op('aluno','BUSP.ALUNO.CANCELAR',{id:aberta.id,versao:1,declaracao:true}));
+ assert.equal(cancelada.estado_codigo,'CANCELADO');
+ const aviso=await um(c.db,"SELECT corpo_texto FROM int_mensagens WHERE assunto LIKE '%pedido cancelado pelo aluno%'");
+ assert.match(aviso.corpo_texto,/não gerar \/ desconsiderar o QR Code/);
+ assert.match(aviso.corpo_texto,/529\.982\.247-25/);
+ assert.match(aviso.corpo_texto,/N\.USP: 1000001/);
+ assert.match(aviso.corpo_texto,/Protocolo: /);
+ const fila=ok(await c.op('gestor','BUSP.FINANCEIRO.LISTAR',{aba:'pendentes'}));
+ assert.equal(fila.pedidos.find(p=>p.id===aberta.id).cancelado_pelo_aluno,1);
+ const reativada=ok(await c.op('gestor','BUSP.FINANCEIRO.CONFIRMAR',{id:aberta.id,versao:cancelada.versao,recibo:anexo('BUSP_RECIBO',5),recolhimento:anexo('BUSP_RECOLHIMENTO',6)}));
+ assert.equal(reativada.estado_codigo,'PENDENTE_EMISSAO');
+ const trilha=await um(c.db,"SELECT valor_anterior,valor_novo FROM aud_alteracoes WHERE tabela='sol_solicitacoes' AND registro_id=?1 AND campo='estado_codigo' ORDER BY id DESC",aberta.id);
+ assert.equal(trilha.valor_anterior,'CANCELADO');assert.equal(trilha.valor_novo,'PENDENTE_EMISSAO');
+ ok(await c.op('equipe','BUSP.PEDIDO.CANCELAR',{id:aberta.id,versao:reativada.versao,motivo:'Encerra o pedido reativado neste teste.'}));
+ const roubo=ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'ROUBO_FURTO',anexos:[anexo('BUSP_BO',7)]})));
+ assert.equal((ok(await c.op('aluno','BUSP.ALUNO.CANCELAR',{id:roubo.id,versao:1}))).estado_codigo,'CANCELADO');
+ assert.equal((await um(c.db,"SELECT count(*) n FROM int_mensagens WHERE assunto LIKE '%pedido cancelado pelo aluno%'")).n,1);
+ const emitido=ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'ROUBO_FURTO',anexos:[anexo('BUSP_BO',8)]})));
+ const pronto=ok(await c.op('equipe','BUSP.PEDIDO.EMITIR',{id:emitido.id,versao:1,avisar:false}));
+ assert.equal((await c.op('equipe','BUSP.PEDIDO.CANCELAR',{id:emitido.id,versao:pronto.versao,motivo:'Tarde demais.'})).motivo,'ESTADO_NAO_PERMITE');
+ assert.equal((await c.op('aluno','BUSP.ALUNO.CANCELAR',{id:emitido.id,versao:pronto.versao})).motivo,'ESTADO_NAO_PERMITE');
 });
 
 test('BUSP: serviço sazonal sem janela não recebe pedido',async t=>{
