@@ -307,13 +307,15 @@ Considerar **todo o intervalo da aula**, não apenas o início. Excluir os horá
 
 **FATO DA PLANILHA 2027/1.** Na aba Interdepartamentais, linhas 4–7 da tabela principal: quatro códigos `470` distintos. Três linhas têm modalidade teórica e oferta “SIM”, cada uma com código distinto; a quarta não tem modalidade nem oferta preenchidas. A amostra é compatível com uma linha/turma por disciplina teórica, não garante que sempre seja assim. O bloco de práticas é separado e fora desta conferência.
 
-**PROPOSTA (Caio), aguardando fechar o contrato.** Atribuir a conferência da **mesma oferta/turma** aos departamentos dos docentes que se declararam ministrantes. Um docente do PST e um do PSC → uma ficha compartilhada, com PST e PSC conferindo. Três departamentos representados → três avais. Dois docentes do mesmo departamento contam como um aval departamental. A oferta só segue para consolidação quando **todos os departamentos envolvidos** deram aval. Consolidar uma vez, ainda que a ficha seja visível em várias filas. Não confundir co-docência (quem ministra/edita) com conferência (quem dá o aval).
+**DECIDIDO (Caio).** Atribuir a conferência da **mesma oferta/turma** aos departamentos dos docentes que se declararam ministrantes. Um docente do PST e um do PSC → uma ficha compartilhada, com PST e PSC conferindo. Três departamentos representados → três avais. Dois docentes do mesmo departamento contam como um aval departamental. A oferta só segue para consolidação quando **todos os departamentos envolvidos** deram aval. Consolidar uma vez, ainda que a ficha seja visível em várias filas. Não confundir co-docência (quem ministra/edita) com conferência (quem dá o aval).
 
-**PROPOSTA (autor).** A ficha pode dizer “PSC conferiu · falta PST”. Se mudar um dado que altera a oferta (dia/horário, vagas, ministrantes ou decisão de oferta), registrar os avais na versão que foi conferida e voltar a pedir validação sobre a nova versão, sem reabrir por conta própria a edição departamental após entrega. Se a turma não tiver ministrante, ou se a proposta for não ofertá-la, não deixá-la invisível por falta de associação: levar o caso a uma fila da Graduação para atribuir a conferência, mantendo a exigência de justificativa quando aplicável.
+**DECIDIDO (Caio).** Uma mudança de horário, vagas, ministrantes ou decisão de oferta exige aval sobre a versão nova. Isso não reabre a edição da secretaria após o envio: correções passam à Graduação (§4). Se uma `470` ficar sem ministrante ou for declarada não ofertada, a Graduação deve enxergar a pendência e definir quem responde pela conferência; manter a justificativa quando aplicável.
 
-**EM ABERTO:** quem responde pelas `470` sem docente ou não ofertadas; como identificar docentes de outra unidade ou com múltiplos vínculos e turmas paralelas; sincronizar o aval da oferta compartilhada com entregas departamentais fechadas (§4) e definir os efeitos de correções posteriores. Não exigir que um departamento tenha acesso aos demais registros de outro departamento.
+**PROPOSTA de interface:** mostrar “PSC conferiu · falta PST” e identificar a versão conferida, sem expor as demais turmas de outro departamento.
 
-O diagrama representa a **proposta de conferência**, não estados persistidos ou um contrato já aprovado.
+**EM ABERTO:** como a Graduação atribui a conferência quando não há ministrante ou oferta; como identificar turmas paralelas e departamentos dos docentes com múltiplos vínculos ou de fora da unidade; como registrar os avais sobre versões e sincronizá-los com entregas departamentais fechadas (§4). **PROPOSTA:** a secretaria consegue enviar suas demais turmas sem aguardar o aval de outro departamento numa `470`; a ficha compartilhada permanece pendente na consolidação até ter todos os avais. Não tornar invisível a pendência nem liberar a ficha antes do último aval.
+
+O diagrama representa a conferência **decidida**, não estados persistidos ou contratos de operação já definidos.
 
 ```mermaid
 flowchart LR
@@ -421,7 +423,7 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 2. A secretaria confere e encaminha; deliberação em Conselho é política interna. O encaminhamento basta para registrar o aval no sistema ou será necessário algum registro adicional?
 3. A grade em edição é distinta da grade publicada / visível ao aluno? Quando a consulta pública passa a mostrar o que foi gravado? (DP-29 na proposta de domínio; também em `docs/GRADE_HORARIA_PREVIA.md`)
 4. Qual o contrato de turmas práticas, colaboradores, docente responsável, vagas e sala?
-5. Nas `470`, validar a proposta de conferência pelos departamentos dos ministrantes e definir quem responde quando não houver ministrante ou oferta (§9.10).
+5. Nas `470`, formalizar a atribuição da conferência pela Graduação quando não houver ministrante, e se aguardar aval de outra unidade impede o envio das demais turmas do departamento (§9.10).
 6. Envio fecha a edição departamental; correções passam à Graduação. Como a secretaria solicita ajuste, como fica o registro e quais avais são exigidos quando a versão validada mudar?
 7. Chefia participa? Em que momento?
 8. Quais e-mails o sistema envia, para quem, e em que idioma?
@@ -452,6 +454,7 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | Segunda-feira, 13h30–18h, bloqueada para horários de aulas, salvo cadastro pela Graduação mediante autorização especial da CG. | Caio explicou a reserva para CG, Congregação e CTA. | **DECIDIDO (Caio)**, §9.9. |
 | 06/12/2026 (America/Sao_Paulo) | Primeiro ciclo abre com dias e horários das obrigatórias cadastrados pela Graduação e ministrantes em branco. Grade considera Formação de Psicólogo e Licenciatura, com preferência da primeira quando a mesma disciplina diverge do Bacharelado. | Caio respondeu sobre a carga inicial de 2027/2 e a referência curricular. | **DECIDIDO (Caio)**, §§4, 6 e 9.1. |
 | 06/12/2026 (America/Sao_Paulo) | Depois de enviar, a entrega fica só para leitura; a secretaria solicita correções à Graduação, em vez de reabrir a própria edição. | Caio confirmou leitura após o envio e atribuiu correções ao Serviço de Graduação. | **DECIDIDO (Caio)**, §4. |
+| 06/12/2026 (America/Sao_Paulo) | `470`: uma ficha por turma, um aval por departamento representado, consolidação só após todos os avais da mesma versão. Mudança relevante exige novo aval; oferta sem ministrante ou não ofertada aparece como pendência da Graduação. | Caio aprovou o desenho discutido para as interdepartamentais. | **DECIDIDO (Caio)**, §9.10; detalhes de sincronização e atribuição ainda em aberto. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
@@ -608,6 +611,13 @@ O exemplo de resultados representa o filtro só por quarta, sem hora mínima pre
 
 **PROPOSTA — ver mudanças desde a última conferência.** Após correção pela Graduação, oferecer à secretaria e à Graduação uma visão “O que mudou?” com o essencial, por exemplo “quarta 08h → quinta 10h” ou “20 → 22 vagas”. Mostrar alterações sob demanda, não pôr histórico no meio da ficha. Depende dos contratos de revisão e do histórico (§§4, 9.7, 12).
 
-### 14.8 Como passar isto para o agente de código
+### 14.8 Recorte recomendado para o piloto de teóricas (PROPOSTA)
+
+- **Implementável com dados fictícios a partir das decisões registradas:** abertura pela Graduação, seleção docente, confirmação de obrigatória, ficha compartilhada de optativa, declaração de não oferta, validações de horário, quadro visual, conferência departamental, aval das `470` e entrega somente para leitura, com correção pela Graduação. A funcionalidade opcional de sugestões (§9.8) pode vir após a validação do calendário de horários.
+- **Fechar antes da primeira entrega real (2027/2):** (1) entrada oficial das disciplinas/turmas do ciclo e fonte das vagas fixas; (2) identidade e permissões de turma pelo cadastro de pessoas, incluindo vários vínculos, turmas paralelas e `470`; (3) efeito de uma `470` pendente ou corrigida sobre as demais entregas e sobre os avais; (4) **grade de horários do ciclo**: inícios válidos e limite do turno, sem tratar 18h como automaticamente liberado só porque a reserva da segunda terminou. O bloqueio de segunda 13h30–18h continua valendo independentemente disso.
+- **Não condicionar o piloto** ao refinamento do mapa de calor, histórico visual, encontros divididos, módulo de aprovação da CG ou ao fluxo completo das práticas. Não presumir publicação oficial, integração de escrita com o Júpiter ou permissões não formalizadas.
+- Antes de passar para uso real, revisar contratos de dados e operações (§§6–8), prever teste de autorização no servidor e executar o roteiro de ponta a ponta dos §§11 e 14.5 com secretarias e docentes.
+
+### 14.9 Como passar isto para o agente de código
 
 Para cada tela, parear o desenho com as decisões aprovadas: **quem vê**, **o que vem preenchido**, **o que pode editar**, **o que cada botão faz** e **o que aparece no sucesso, na falha ou quando não há dados**. Os exemplos de wireframe não preenchem lacunas do contrato nem substituem os diagramas de fluxo e estados.
