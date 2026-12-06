@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cenarioP3, ENV_P3, entrar, pedir, ORIGEM_ALUNO } from './apoio/p3.mjs';
-import { uuid, P, S, sql, um } from './apoio/cenario.mjs';
+import { uuid, P, S, AGORA, sql, um } from './apoio/cenario.mjs';
 import { DECLARACAO } from '../../worker/banco/modulos/hab.mjs';
 
 const env={...ENV_P3,MODULOS_HABILITADOS:ENV_P3.MODULOS_HABILITADOS+',trt,hab'};
@@ -73,7 +73,8 @@ test('HAB: declaração, versão, ano, programas, campos injetados e limites con
 
 test('HAB: pedidos não vazam entre contas e aluno não lê a fila',async t=>{
  const c=await criar(t);const d=dados();assert.equal((await c.chamar('HAB.PEDIDO.ENVIAR',d)).status,200);
- const outro=await entrar(c,{sub:'sub-novo-hab',email:'novo-hab@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(outro.status,200);
+ await c.db.prepare("INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) VALUES('novo-hab@exemplo.invalid',?1,'OUTRO',0,'EQUIPE',?2)").bind(P.OUTRA,AGORA).run();
+ const outro=await entrar(c,{sub:'sub-novo-hab',email:'novo-hab@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(outro.status,200,JSON.stringify(outro.corpo));
  const boot=await c.chamar('HAB.FORMULARIO.CONSULTAR',{},novo(),outro.enviar);assert.equal(boot.corpo.resultado.pedidos.length,0);assert.deepEqual(boot.corpo.resultado.pendentes,[]);
  for(const codigo of ['HAB.PEDIDOS.LISTAR','HAB.PEDIDO.ABRIR','HAB.PEDIDO.CONCLUIR','HAB.NOTA.ACRESCENTAR']){const r=await c.chamar(codigo,codigo==='HAB.PEDIDOS.LISTAR'?{}:codigo==='HAB.NOTA.ACRESCENTAR'?{id:d.id,texto:'nota'}:codigo==='HAB.PEDIDO.ABRIR'?{id:d.id}:{id:d.id,versao:1});assert.equal(r.status,403,codigo);}
  const nenhuma=await pedir(c.api,'POST','/api/operacoes/HAB.FORMULARIO.CONSULTAR',{corpo:{execucao_id:novo(),dados:{}},origem:ORIGEM_ALUNO});assert.equal(nenhuma.status,401);

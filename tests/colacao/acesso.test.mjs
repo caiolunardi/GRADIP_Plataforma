@@ -16,24 +16,16 @@ test('B7: exceção de entrada depende de liberação, Workspace verificado e co
  const c=await preparar(t);
  const fechado=await c.login('nova.ensaio@usp.br','sem-cadastro','ALUNO',{COL_LIBERADO:'0'});assert.equal(fechado.status,401);assert.equal(fechado.json.erro,'ALUNO_NAO_CADASTRADO');
  for(const [email,portal,claims] of [['desconhecido@gmail.com','ALUNO',{}],['nova.ensaio@usp.br','EQUIPE',{}],['setor.ensaio@usp.br','ALUNO',{}],['falsa.ensaio@usp.br','ALUNO',{hd:undefined}],['invalida.ensaio@usp.br','ALUNO',{email_verified:false}]]){const r=await c.login(email,email,portal,{},claims);assert.equal(r.status,401,JSON.stringify(r));assert.equal(r.cookie,undefined);}
- const a=await c.login('nova.ensaio@usp.br','sem-cadastro');assert.equal(a.status,200,JSON.stringify(a));assert.equal(a.json.vinculacao,'PENDENTE');assert.equal(a.json.vinculada,false);
- const r=await c.op('COL.FORMULARIO.ABRIR',{},a.cookie);assert.equal(r.status,200,JSON.stringify(r));assert.equal(r.json.resultado.pedido,null);
- const outro=await c.op('TRT.FORMULARIO.CONSULTAR',{},a.cookie);assert.equal(outro.status,403);assert.equal(outro.json.erro,'ACESSO_RESTRITO_A_COLACAO');
- for(const op of ['DOC.ARQUIVO.RECEBER','COL.PEDIDO.ABRIR','DIP.PROCESSOS.LISTAR','PES.FICHA.ABRIR'])assert.equal((await c.op(op,{},a.cookie)).status,404);
+ const a=await c.login('nova.ensaio@usp.br','sem-cadastro');assert.equal(a.status,403,JSON.stringify(a));assert.equal(a.json.motivo,'CONTA_NAO_ADMITIDA');assert.equal(a.cookie,undefined);
+ assert.equal((await c.db.prepare("SELECT count(*) n FROM ace_identidades WHERE email_login='nova.ensaio@usp.br'").first()).n,0);
 });
-test('B7: número declarado não identifica pessoa; outra conta não vê o pedido, nem cria cadastro ou acessos',async t=>{
- const c=await preparar(t),a=await c.login('nova.ensaio@usp.br','nova-a'),b=await c.login('outra.ensaio@usp.br','nova-b'),antes=await c.db.prepare('SELECT count(*) n FROM pes_pessoas').first();
- const d=envioCol({periodo:'20262'});d.dados.numero_usp_informado='000002';d.dados.ingresso_ano_informado=2023;d.dados.habilitacoes[0].ano=2026;
- const r=await c.op('COL.PEDIDO.ENVIAR',d,a.cookie);assert.equal(r.status,200,JSON.stringify(r));assert.equal((await c.db.prepare('SELECT identificacao_estado FROM sol_solicitacoes WHERE id=?1').bind(d.id).first()).identificacao_estado,'PENDENTE');assert.equal((await c.db.prepare('SELECT count(*) n FROM pes_pessoas').first()).n,antes.n);assert.equal((await c.db.prepare('SELECT count(*) n FROM dip_processos').first()).n,0);
- assert.equal((await c.op('COL.FORMULARIO.ABRIR',{},b.cookie)).json.resultado.pedido,null);const leitura=await c.op('TRT.FORMULARIO.CONSULTAR',{acompanhamento:true,pedido_id:d.id},b.cookie);assert.notEqual(leitura.status,200);assert.ok(!JSON.stringify(leitura.json).includes(d.dados.rg_numero));
- assert.equal((await c.op('DOC.ANEXO.LIBERAR',{documento_id:d.anexos[0].id},b.cookie)).status,403);
-});
-test('B7: decisão de criar pessoa conserva semestre desconhecido e o próximo login passa a usar o cadastro atual',async t=>{
- const c=await preparar(t),a=await c.login('nova.ensaio@usp.br','nova-confirmada'),root=await c.login(cadastroFicticio.email,'sujeito-local-ficticio','EQUIPE');assert.equal(root.status,200,JSON.stringify(root));
- const d=envioCol({periodo:'20262'});d.dados.numero_usp_informado='000099';d.dados.ingresso_ano_informado=2023;d.dados.habilitacoes[0].ano=2026;assert.equal((await c.op('COL.PEDIDO.ENVIAR',d,a.cookie)).status,200);
- const s=await c.db.prepare('SELECT versao FROM sol_solicitacoes WHERE id=?1').bind(d.id).first(),pessoa=crypto.randomUUID();const decisao=await c.op('SOL.IDENTIFICACAO.DECIDIR',{id:crypto.randomUUID(),solicitacao_id:d.id,versao:s.versao,decisao:'PESSOA_CRIADA',pessoa_id:pessoa,motivo:'Documentos e titularidade conferidos no teste',cadastro:{nome:'Nova Pessoa Fictícia',numero_usp:'000099',ingresso_ano:2023,ingresso_semestre:null}},root.cookie,'EQUIPE');assert.equal(decisao.status,200,JSON.stringify(decisao));
- const novo=await c.login('nova.ensaio@usp.br','nova-confirmada');assert.equal(novo.status,200,JSON.stringify(novo));assert.equal((await c.db.prepare("SELECT pessoa_id FROM ace_identidades WHERE sujeito='nova-confirmada'").first()).pessoa_id,pessoa);assert.equal(novo.json.vinculacao,'AUTOMATICA');assert.equal((await c.db.prepare('SELECT count(*) n FROM ace_atribuicoes WHERE pessoa_id=?1').bind(pessoa).first()).n,0);assert.equal((await c.db.prepare('SELECT ingresso_semestre FROM pes_vinculos_aluno a JOIN pes_vinculos v ON v.id=a.vinculo_id WHERE v.pessoa_id=?1').bind(pessoa).first()).ingresso_semestre,null);
- assert.equal((await c.login('nova.ensaio@usp.br','nova-confirmada','EQUIPE')).status,401);assert.deepEqual((await c.db.prepare('PRAGMA foreign_key_check').all()).results,[]);
+test('B7: e-mail institucional fora do cadastro não protocola colação nem cria pessoa',async t=>{
+ const c=await preparar(t),antes=await c.db.prepare('SELECT count(*) n FROM pes_pessoas').first(),pedidos=await c.db.prepare('SELECT count(*) n FROM sol_solicitacoes').first();
+ const a=await c.login('nova.ensaio@usp.br','nova-a'),b=await c.login('outra.ensaio@usp.br','nova-b');
+ assert.equal(a.status,403);assert.equal(a.json.motivo,'CONTA_NAO_ADMITIDA');assert.equal(b.status,403);
+ assert.equal((await c.db.prepare('SELECT count(*) n FROM pes_pessoas').first()).n,antes.n);
+ assert.equal((await c.db.prepare('SELECT count(*) n FROM sol_solicitacoes').first()).n,pedidos.n);
+ assert.equal((await c.db.prepare('SELECT count(*) n FROM dip_processos').first()).n,0);
 });
 
 test('B7: confirmação de pedido feito pelo Gmail cadastrado preserva o contato USP dos avisos',async t=>{

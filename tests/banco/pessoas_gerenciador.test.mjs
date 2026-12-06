@@ -8,13 +8,13 @@ async function criar(t){const c=await cenario({env:{...ENV_TESTE,MODULOS_HABILIT
  for(const p of [P.EQUIPE,P.GESTOR,P.LEITOR])await c.db.prepare("INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,cargo,origem,registrado_em) VALUES (?1,?2,'SERVIDOR',?3,'Cargo fictício','EQUIPE',?4)").bind(novo(),p,UNIDADE,AGORA).run();
  await c.db.prepare('INSERT INTO ace_mestres VALUES (?1,?2,?3)').bind(P.GESTOR,I.GESTOR,AGORA).run();
  await c.db.prepare("INSERT INTO ace_atribuicoes(id,pessoa_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) VALUES (?1,?2,'ins','ADMINISTRADOR',?3,?3,?2)").bind(novo(),P.GESTOR,AGORA).run();
- c.chamar=(op,d={},quem=c.quem.equipe,exec=novo())=>c.servico.alterar(op,{identidade:quem,execucao_id:exec,dados:d});return c;}
+ c.chamar=(op,d={},quem=c.quem.gestor,exec=novo())=>c.servico.alterar(op,{identidade:quem,execucao_id:exec,dados:d});return c;}
 const passou=r=>{assert.equal(r.resposta,'SUCESSO',JSON.stringify(r));return r.resultado;};
 
 test('Pessoas: ficha completa, atualização, histórico de contatos e repetição sem duplicar',async t=>{
  const c=await criar(t),d=ficha({numero_usp:'0009876',email_alternativo:'alternativo@example.invalid',drive_pasta_id:'pasta-ficticia-12345'}),exec=novo();
- const f=passou(await c.chamar('PES.FICHA.SALVAR',d,c.quem.equipe,exec));assert.equal(f.numero_usp,'0009876');assert.equal(f.vinculos[0].ingresso_ano,2024);assert.equal(f.drive_pasta_id,d.drive_pasta_id);assert.equal(f.versao,1);
- const repetido=await c.chamar('PES.FICHA.SALVAR',d,c.quem.equipe,exec);assert.equal(repetido.resposta,'REPETICAO');assert.equal(repetido.resultado.id,d.id);
+ const f=passou(await c.chamar('PES.FICHA.SALVAR',d,c.quem.gestor,exec));assert.equal(f.numero_usp,'0009876');assert.equal(f.vinculos[0].ingresso_ano,2024);assert.equal(f.drive_pasta_id,d.drive_pasta_id);assert.equal(f.versao,1);
+ const repetido=await c.chamar('PES.FICHA.SALVAR',d,c.quem.gestor,exec);assert.equal(repetido.resposta,'REPETICAO');assert.equal(repetido.resultado.id,d.id);
  await c.db.prepare('UPDATE pes_vinculos SET unidade_id=?1 WHERE pessoa_id=?2').bind(UNIDADE,d.id).run();
  const e=passou(await c.chamar('PES.FICHA.SALVAR',{...d,versao:f.versao,nome:'Nome editado',email_alternativo:'',drive_pasta_id:'',vinculos:f.vinculos}));assert.equal(e.versao,2);assert.equal(e.email_alternativo,null);assert.equal(e.vinculos[0].unidade_id,UNIDADE,'edição preserva unidade do vínculo de aluno anterior');assert.equal(e.drive_pasta_id,null);
  assert.equal((await um(c.db,'SELECT count(*) n FROM pes_emails WHERE pessoa_id=?1',d.id)).n,2);assert.equal((await um(c.db,'SELECT count(*) n FROM doc_pastas WHERE pessoa_id=?1',d.id)).n,1);
@@ -37,7 +37,7 @@ test('Pessoas: escopo por setor e só leitura são aplicados no servidor, aluno 
  const l=passou(await c.chamar('PES.PESSOAS.LISTAR',{},c.quem.leitor));assert.ok(l.pessoas.some(p=>p.id===b.id));assert.ok(!l.pessoas.some(p=>p.id===a.id));
  assert.notEqual((await c.chamar('PES.FICHA.ABRIR',{id:a.id},c.quem.leitor)).resposta,'SUCESSO');assert.equal(passou(await c.chamar('PES.FICHA.ABRIR',{id:b.id},c.quem.leitor)).id,b.id);
  assert.equal((await c.chamar('PES.FICHA.SALVAR',ficha(),c.quem.leitor)).motivo,'PERFIL_SEM_OPERACAO');assert.equal((await c.chamar('PES.FICHA.ABRIR',{id:b.id},c.quem.aluno)).resposta,'NEGADO');
- assert.equal((await c.chamar('ACE.PERFIS.CONSULTAR',{id:b.id})).resposta,'NEGADO');
+ assert.equal((await c.chamar('ACE.PERFIS.CONSULTAR',{id:b.id},c.quem.equipe)).resposta,'NEGADO');
 });
 
 test('Pessoas: somente mestre concede módulos; perfil não vai a aluno; troca de acesso revoga sessão',async t=>{
@@ -59,9 +59,9 @@ test('Pessoas: mestre não perde vínculo/e-mail e alteração de e-mail revoga 
 });
 
 test('Pessoas: revogação após preparar e falha interna não deixam edição nem contato parcial',async t=>{
- const c=await criar(t),d=ficha();const plano=await c.servico.preparar('PES.FICHA.SALVAR',{identidade:c.quem.equipe,execucao_id:novo(),dados:d});assert.ok(plano.plano);
- await c.db.prepare("UPDATE ace_atribuicoes SET revogada_em=?1,revogada_por_pessoa_id=?2,motivo_revogacao='Ensaio de concorrência' WHERE pessoa_id=?3 AND modulo_codigo='pes'").bind(AGORA,P.GESTOR,P.EQUIPE).run();const r=await c.servico.executar(plano.plano);assert.equal(r.resposta,'NEGADO');assert.equal(await um(c.db,'SELECT id FROM pes_pessoas WHERE id=?1',d.id),null);
- await c.db.prepare("UPDATE ace_atribuicoes SET revogada_em=NULL,revogada_por_pessoa_id=NULL,motivo_revogacao=NULL WHERE pessoa_id=?1 AND modulo_codigo='pes'").bind(P.EQUIPE).run();
+ const c=await criar(t),d=ficha();const plano=await c.servico.preparar('PES.FICHA.SALVAR',{identidade:c.quem.gestor,execucao_id:novo(),dados:d});assert.ok(plano.plano,JSON.stringify(plano));
+ await c.db.prepare('DELETE FROM ace_mestres WHERE pessoa_id=?1').bind(P.GESTOR).run();const r=await c.servico.executar(plano.plano);assert.equal(r.resposta,'NEGADO');assert.equal(await um(c.db,'SELECT id FROM pes_pessoas WHERE id=?1',d.id),null);
+ await c.db.prepare('INSERT INTO ace_mestres (pessoa_id,identidade_id,registrada_em) VALUES (?1,?2,?3)').bind(P.GESTOR,I.GESTOR,AGORA).run();
  await c.db.prepare("CREATE TRIGGER fixture_falha_contato BEFORE INSERT ON pes_contatos BEGIN SELECT RAISE(ABORT,'falha ficticia'); END").run();const x=ficha();assert.equal((await c.chamar('PES.FICHA.SALVAR',x)).resposta,'FALHA');assert.equal(await um(c.db,'SELECT id FROM pes_pessoas WHERE id=?1',x.id),null);assert.equal((await um(c.db,'SELECT count(*) n FROM pes_emails WHERE endereco=?1',x.email_usp)).n,0);assert.equal((await um(c.db,'SELECT count(*) n FROM sis_execucoes_em_curso')).n,0);
 });
 
@@ -69,7 +69,7 @@ test('Pessoas: não concede por e-mail, remoção do último vínculo encerra so
  const c=await criar(t);const grant={id:P.EQUIPE,modulo:'gh',perfil:'DEPARTAMENTO',escopo_unidade_id:UNIDADE,versao:0,atribuicao_nova_id:novo()};passou(await c.chamar('ACE.PERFIL.SALVAR',grant,c.quem.gestor));
  assert.equal((await um(c.db,'SELECT motivo_encerramento FROM ace_sessoes WHERE id=?1',S.EQUIPE)).motivo_encerramento,'REVOGACAO');
  // Revogada, a sessão não consegue usar uma atribuição que ainda existe.
- assert.equal((await c.chamar('PES.GERENCIADOR.CONSULTAR')).motivo,'SESSAO_INVALIDA');
+ assert.equal((await c.chamar('PES.GERENCIADOR.CONSULTAR',{},c.quem.equipe)).motivo,'SESSAO_INVALIDA');
  await c.db.prepare("UPDATE ace_sessoes SET encerrada_em=NULL,motivo_encerramento=NULL WHERE id=?1").bind(S.EQUIPE).run();
  await c.db.prepare("INSERT INTO ace_atribuicoes(id,pessoa_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) VALUES (?1,?2,'pes','ADMINISTRADOR',?3,?3,?2)").bind(novo(),P.GESTOR,AGORA).run();
  const remove=ficha({id:P.EQUIPE,versao:1,email_usp:'nova-pessoa@usp.br',vinculos:[]});passou(await c.chamar('PES.FICHA.SALVAR',remove,c.quem.gestor));assert.equal((await um(c.db,'SELECT count(*) n FROM ace_atribuicoes WHERE pessoa_id=?1 AND revogada_em IS NULL',P.EQUIPE)).n,0);assert.equal((await um(c.db,"SELECT count(*) n FROM ace_sessoes WHERE identidade_id=?1 AND portal='EQUIPE' AND encerrada_em IS NULL",I.EQUIPE)).n,0);

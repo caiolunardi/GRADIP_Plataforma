@@ -12,6 +12,7 @@ async function criar(t){const c=await cenario({env:{...ENV_TESTE,MODULOS_HABILIT
  for(const p of [P.EQUIPE,P.GESTOR,P.LEITOR])await c.db.prepare("INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,cargo,origem,registrado_em) VALUES (?1,?2,'SERVIDOR',?3,'Cargo fictício','EQUIPE',?4)").bind(novo(),p,UNIDADE,AGORA).run();
  const atribuir=(p,m,perfil)=>c.db.prepare("INSERT INTO ace_atribuicoes(id,pessoa_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) VALUES (?1,?2,?3,?4,?5,?5,?6)").bind(novo(),p,m,perfil,AGORA,P.GESTOR).run();
  await atribuir(P.EQUIPE,'ec','ADMINISTRADOR');await atribuir(P.LEITOR,'ec','LEITOR');
+ await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.EQUIPE, I.EQUIPE, AGORA).run();
  c.chamar=(op,d={},quem=c.quem.equipe,exec=novo())=>c.servico.alterar(op,{identidade:quem,execucao_id:exec,dados:d});return c;}
 const passou=r=>{assert.equal(r.resposta,'SUCESSO',JSON.stringify(r));return r.resultado;};
 

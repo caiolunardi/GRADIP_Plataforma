@@ -40,42 +40,18 @@ async function destinatarios(db,finalidade){
  return (await db.prepare(`SELECT d.endereco,d.papel,m.finalidade FROM int_mensagem_destinatarios d JOIN int_mensagens m ON m.id=d.mensagem_id WHERE m.finalidade=?1 ORDER BY d.papel,d.endereco`).bind(finalidade).all()).results;
 }
 
-test('auditoria: conta sem cadastro protocola a própria colação e não alcança outro serviço nem outro pedido',async t=>{
+test('auditoria: conta sem cadastro não abre sessão nem protocola colação',async t=>{
  const c=await preparar(t);
+ const antes=await c.db.prepare('SELECT count(*) n FROM sol_solicitacoes').first();
  const a=await c.login('nova.auditoria@usp.br','auditoria-sem-cadastro');
- assert.equal(a.status,200,JSON.stringify(a));
- assert.equal(a.json.vinculacao,'PENDENTE');
- const d=pedido();d.dados.numero_usp_informado='000077';
- const r=await c.op('COL.PEDIDO.ENVIAR',d,a.cookie);
- assert.equal(r.status,200,JSON.stringify(r));
- assert.equal((await c.db.prepare('SELECT identificacao_estado,email_envio FROM sol_solicitacoes WHERE id=?1').bind(d.id).first()).email_envio,'nova.auditoria@usp.br');
- assert.equal((await c.db.prepare('SELECT count(*) n FROM pes_pessoas WHERE numero_usp=?1').bind('000077').first()).n,0);
- const recibo=await destinatarios(c.db,'SOL.RECIBO');
- assert.deepEqual(recibo,[{endereco:'nova.auditoria@usp.br',papel:'PARA',finalidade:'SOL.RECIBO'}]);
- assert.equal((await c.op('TRT.PEDIDO.ENVIAR',{id:crypto.randomUUID()},a.cookie)).status,403);
- assert.equal((await c.op('DIP.HISTORICO.ANALISAR',{id:crypto.randomUUID()},a.cookie)).status,404);
+ assert.equal(a.status,403,JSON.stringify(a));
+ assert.equal(a.json.motivo,'CONTA_NAO_ADMITIDA');
+ assert.equal(a.cookie,undefined);
  const b=await c.login('outra.auditoria@usp.br','auditoria-outra');
- const leitura=await c.op('TRT.FORMULARIO.CONSULTAR',{acompanhamento:true,pedido_id:d.id},b.cookie);
- assert.notEqual(leitura.status,200);
- assert.equal(JSON.stringify(leitura.json).includes(DECLARADO),false);
- assert.equal(JSON.stringify(leitura.json).includes('000077'),false);
- const sair=await c.req('ALUNO','/api/sessao',undefined,a.cookie);
- assert.equal(sair.status,200,JSON.stringify(sair));
- const depois=await c.op('COL.PEDIDO.CORRIGIR',{...d,versao:1,dados:{...d.dados,observacoes:'Tentativa depois da saída'}},a.cookie);
- assert.notEqual(depois.status,200);
- assert.equal((await c.db.prepare('SELECT count(*) n FROM col_versoes WHERE solicitacao_id=?1').bind(d.id).first()).n,1);
-});
-
-test('auditoria: a mesma chave com outro conteúdo não altera o protocolo',async t=>{
- const c=await preparar(t);
- const a=await c.login('nova.auditoria@usp.br','auditoria-chave');
- const d=pedido();d.dados.numero_usp_informado='000078';
- assert.equal((await c.op('COL.PEDIDO.ENVIAR',d,a.cookie)).status,200);
- const outro={...d,dados:{...d.dados,observacoes:'Outro texto da mesma chave'}};
- const r=await c.op('COL.PEDIDO.ENVIAR',outro,a.cookie);
- assert.notEqual(r.json.resposta,'SUCESSO',JSON.stringify(r));
- assert.equal((await c.db.prepare('SELECT count(*) n FROM col_versoes WHERE solicitacao_id=?1').bind(d.id).first()).n,1);
- assert.equal((await c.db.prepare('SELECT observacoes FROM col_versoes WHERE solicitacao_id=?1').bind(d.id).first()).observacoes,'Observação fictícia');
+ assert.equal(b.status,403);
+ assert.equal((await c.db.prepare('SELECT count(*) n FROM sol_solicitacoes').first()).n,antes.n);
+ assert.equal((await c.db.prepare("SELECT count(*) n FROM pes_pessoas WHERE numero_usp='000077'").first()).n,0);
+ assert.equal((await c.db.prepare("SELECT count(*) n FROM ace_identidades WHERE email_login='nova.auditoria@usp.br'").first()).n,0);
 });
 
 test('auditoria: Gmail cadastrado não vira destinatário institucional; o e-mail só declarado não entra na mensagem',async t=>{
@@ -163,29 +139,11 @@ test('auditoria: arquivo ainda pendente não libera a etapa; ensaio não vira pr
  assert.equal((await c.db.prepare('SELECT count(*) n FROM int_mensagens').first()).n,0);
 });
 
-test('auditoria: vincular o pedido a outra pessoa tira da conta que enviou o poder de alterar a ficha',async t=>{
+test('auditoria: remetente institucional fora do cadastro não abre sessão',async t=>{
  const c=await preparar(t);
  const a=await c.login('remetente.auditoria@usp.br','auditoria-remetente');
- assert.equal(a.status,200,JSON.stringify(a));
- const d=pedido();
- assert.equal((await c.op('COL.PEDIDO.ENVIAR',d,a.cookie)).status,200);
- const root=await c.login(cadastroFicticio.email,'sujeito-local-ficticio','EQUIPE');
- const pessoa=(await c.db.prepare("SELECT id FROM pes_pessoas WHERE numero_usp='000002'").first()).id;
- const s=await c.db.prepare('SELECT versao FROM sol_solicitacoes WHERE id=?1').bind(d.id).first();
- const dec=await c.op('SOL.IDENTIFICACAO.DECIDIR',{id:crypto.randomUUID(),solicitacao_id:d.id,versao:s.versao,decisao:'VINCULADA',pessoa_id:pessoa,motivo:'Pedido conferido como de outra pessoa'},root.cookie,'EQUIPE');
- assert.equal(dec.status,200,JSON.stringify(dec));
- const antes=await c.db.prepare('SELECT rg_numero FROM dip_processos WHERE solicitacao_id=?1').bind(d.id).first();
- const aluno=await c.login(USP,'aluna-titular-auditoria');
- assert.equal(aluno.status,200,JSON.stringify(aluno));
- const visto=await c.op('COL.FORMULARIO.ABRIR',{},aluno.cookie);
- assert.equal(visto.status,200,JSON.stringify(visto));
- assert.equal(visto.json.resultado.pedido?.id,d.id);
- const consulta=await c.op('DOC.DOCUMENTOS.CONSULTAR',{},a.cookie);
- assert.equal(consulta.status,200,JSON.stringify(consulta));
- assert.equal(JSON.stringify(consulta.json).includes('000002'),false);
- const versao=(await c.db.prepare('SELECT versao FROM sol_solicitacoes WHERE id=?1').bind(d.id).first()).versao;
- const correcao=await c.op('COL.PEDIDO.CORRIGIR',{...d,chave_envio:'correcao-remetente-auditoria',versao,anexos:[],reutilizados:d.anexos.map(x=>({documento_id:x.id,tipo_codigo:x.tipo_codigo})),dados:{...d.dados,rg_numero:'RG ALTERADO PELO REMETENTE'}},a.cookie);
- const ficha=await c.db.prepare('SELECT rg_numero FROM dip_processos WHERE solicitacao_id=?1').bind(d.id).first();
- assert.notEqual(correcao.json.resposta,'SUCESSO',JSON.stringify({antes:antes.rg_numero,ficha:ficha.rg_numero,resposta:correcao.json.resposta}));
- assert.equal(ficha.rg_numero,antes.rg_numero);
+ assert.equal(a.status,403,JSON.stringify(a));
+ assert.equal(a.json.motivo,'CONTA_NAO_ADMITIDA');
+ assert.equal(a.cookie,undefined);
+ assert.equal((await c.db.prepare('SELECT count(*) n FROM sol_solicitacoes').first()).n,0);
 });

@@ -45,7 +45,7 @@ test('ACE-R02: o login abre a sessão com cookie __Host-, HttpOnly, Secure e Sam
   assert.deepEqual([aluno.corpo.portal, aluno.corpo.expira_em], ['ALUNO', mais(AGORA, 720 * MIN)]);
 }));
 
-test('ACE-R07: conta nova vincula sozinha só com e-mail de exatamente uma pessoa; sem isso fica PENDENTE e vincula no login seguinte', comP3(async (c) => {
+test('ACE-R07: conta nova vincula sozinha só com e-mail de exatamente uma pessoa; e-mail desconhecido é recusado e o login seguinte, depois do cadastro, vincula', comP3(async (c) => {
   const auto = await entrar(c, { sub: 'sub-novo-seis', email: 'seis@exemplo.invalid' });
   assert.deepEqual([auto.status, auto.corpo.vinculacao, auto.corpo.vinculada], [200, 'AUTOMATICA', true]);
   const contaAuto = await um(c.db, "SELECT * FROM ace_identidades WHERE sujeito = 'sub-novo-seis'");
@@ -54,20 +54,17 @@ test('ACE-R07: conta nova vincula sozinha só com e-mail de exatamente uma pesso
   assert.deepEqual(alts, [{ campo: 'pessoa_id', operacao_registro: 'INCLUSAO', valor_novo: P.OUTRA, valor_omitido: 0 }, { campo: 'vinculacao', operacao_registro: 'INCLUSAO', valor_novo: 'AUTOMATICA', valor_omitido: 0 }]);
 
   const pend = await entrar(c, { sub: 'sub-novo-7', email: 'sete@exemplo.invalid' });
-  assert.deepEqual([pend.status, pend.corpo.vinculacao, pend.corpo.vinculada], [200, 'PENDENTE', false]);
-  const contaPend = await um(c.db, "SELECT * FROM ace_identidades WHERE sujeito = 'sub-novo-7'");
-  assert.equal(contaPend.pessoa_id, null);
-  // Conta pendente não tem perfil: a busca é negada e registrada.
-  const negada = await buscar(c, pend.enviar, uuid(700));
-  assert.deepEqual([negada.status, negada.corpo.motivo], [403, 'PERFIL_SEM_OPERACAO']);
-  // A equipe cadastra o e-mail para uma pessoa; o próximo login vincula.
+  assert.deepEqual([pend.status, pend.corpo.resposta, pend.corpo.motivo], [403, 'NEGADO', 'CONTA_NAO_ADMITIDA']);
+  assert.equal((await um(c.db, "SELECT count(*) AS n FROM ace_identidades WHERE sujeito = 'sub-novo-7'")).n, 0);
+  assert.equal((await um(c.db, "SELECT count(*) AS n FROM ace_sessoes WHERE identidade_id IN (SELECT id FROM ace_identidades WHERE sujeito = 'sub-novo-7')")).n, 0);
+  await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.EQUIPE, I.EQUIPE, AGORA).run();
   const salvo = await c.servico.alterar('PES.EMAIL.SALVAR', { identidade: c.quem.equipe, execucao_id: uuid(701), dados: { pessoa_id: P.LEITOR, endereco: 'sete@exemplo.invalid', tipo: 'OUTRO' } });
   assert.equal(salvo.resposta, 'SUCESSO');
   const de_novo = await entrar(c, { sub: 'sub-novo-7', email: 'sete@exemplo.invalid' });
-  assert.deepEqual([de_novo.corpo.vinculacao, de_novo.corpo.vinculada], ['AUTOMATICA', true]);
-  assert.equal((await um(c.db, 'SELECT pessoa_id FROM ace_identidades WHERE id = ?1', contaPend.id)).pessoa_id, P.LEITOR);
+  assert.deepEqual([de_novo.status, de_novo.corpo.vinculacao, de_novo.corpo.vinculada], [200, 'AUTOMATICA', true]);
+  const contaPend = await um(c.db, "SELECT * FROM ace_identidades WHERE sujeito = 'sub-novo-7'");
+  assert.equal(contaPend.pessoa_id, P.LEITOR);
   assert.equal((await um(c.db, "SELECT count(*) AS n FROM ace_identidades WHERE sujeito = 'sub-novo-7'")).n, 1, 'mesma conta: provedor e sujeito');
-  // A troca do e-mail no Google não cria conta nova (a conta é o sujeito); o e-mail fica omitido na auditoria (DP-21).
   await entrar(c, { sub: 'sub-novo-7', email: 'sete.novo@exemplo.invalid' });
   assert.equal((await um(c.db, 'SELECT email_login FROM ace_identidades WHERE id = ?1', contaPend.id)).email_login, 'sete.novo@exemplo.invalid');
   const altEmail = await um(c.db, "SELECT * FROM aud_alteracoes WHERE registro_id = ?1 AND campo = 'email_login'", contaPend.id);
@@ -92,7 +89,7 @@ test('ACE-R01: token de outro cliente, de outro domínio, vencido, sem e-mail ve
     registrar({ suite: 'login', caso: `token ${JSON.stringify(extra)}`, esperado: motivo, obtido: r.corpo.erro, http: r.status, conta_ou_sessao_criada: false });
   }
   // Margem de 60 s no vencimento: 59 s depois do exp ainda vale.
-  assert.equal((await entrar(c, { sub: 'sub-margem', exp: Math.floor(Date.parse(AGORA) / 1000) - 59 })).status, 200);
+  assert.equal((await entrar(c, { sub: 'sub-margem', email: 'seis@exemplo.invalid', exp: Math.floor(Date.parse(AGORA) / 1000) - 59 })).status, 200);
   const depois = await contagens(c.db);
   assert.deepEqual([depois.recusadas - antes.recusadas, depois.identidades - antes.identidades, depois.sessoes - antes.sessoes], [casos.length, 1, 1]);
   const rec = await sql(c.db, 'SELECT portal, motivo_codigo, dominio_hospedado FROM ace_entradas_recusadas ORDER BY id');

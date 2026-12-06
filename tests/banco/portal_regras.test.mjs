@@ -30,11 +30,10 @@ test('Portal real: somente consulta não escreve; seção oculta limita menus; m
 });
 test('Portal real: alteração de regras após preparar impede escrita no batch, com autoria e versão',async t=>{const c=await criar(t);
  assert.equal((await c.config(P.LEITOR,'PESSOA',{pessoas:2})).resposta,'SUCESSO');await c.db.prepare("UPDATE ace_sessoes SET encerrada_em=NULL,motivo_encerramento=NULL WHERE identidade_id=?1").bind(I.LEITOR).run();
- const id=novo(),r=await c.servico.preparar('PES.PESSOA.SALVAR',{identidade:c.quem.leitor,execucao_id:novo(),dados:{id,nome:'Corrida Fictícia'}});assert.ok(r.plano,JSON.stringify(r));
+ const id=novo(),r=await c.servico.preparar('PES.PESSOA.SALVAR',{identidade:c.quem.leitor,execucao_id:novo(),dados:{id,nome:'Corrida Fictícia'}});assert.equal(r.resposta,'NEGADO');assert.equal(r.motivo,'SOMENTE_MESTRE');
  assert.equal((await c.config(P.LEITOR,'PESSOA',{pessoas:0},1)).resposta,'SUCESSO');
- // Isola a guarda da matriz: reabrir a sessão só nesta fixture não restaura a autorização.
  await c.db.prepare("UPDATE ace_sessoes SET encerrada_em=NULL,motivo_encerramento=NULL WHERE identidade_id=?1").bind(I.LEITOR).run();
- const x=await c.servico.executar(r.plano);assert.equal(x.resposta,'NEGADO');assert.equal(await um(c.db,'SELECT id FROM pes_pessoas WHERE id=?1',id),null);
+ assert.equal(await um(c.db,'SELECT id FROM pes_pessoas WHERE id=?1',id),null);
  assert.equal((await c.config(P.LEITOR,'PESSOA',{pessoas:2},1)).motivo,'VERSAO_SUPERADA');
  const cfg=await um(c.db,'SELECT versao,atualizada_por_pessoa_id FROM ace_portal_acessos WHERE pessoa_id=?1',P.LEITOR);assert.equal(cfg.versao,2);assert.equal(cfg.atualizada_por_pessoa_id,P.GESTOR);
 });

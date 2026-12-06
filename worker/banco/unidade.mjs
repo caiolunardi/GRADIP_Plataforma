@@ -113,10 +113,17 @@ export const autorizacaoAdaptador = (operacao, classe, extra = []) => [operacaoC
 // uma admissão vigente e ainda não usada para o e-mail verificado do token.
 // A condição está na guarda do batch: revogar a admissão depois da checagem
 // prévia impede a abertura da sessão.
-export const CONTA_ADMITIDA = ['conta_admitida', 'CONTA_NAO_ADMITIDA', () => `($rota = 'WORKSPACE'
+// pes_emails e pes_pessoas existem desde o P3. pes_contatos é da base real e não entra nesta guarda.
+const pessoaPeloEmail = `EXISTS(SELECT 1 FROM pes_emails AS e JOIN pes_pessoas AS p ON p.id=e.pessoa_id WHERE e.endereco=$email AND p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL)`;
+const contaDePessoaVigente = `EXISTS(SELECT 1 FROM ace_identidades AS i JOIN pes_pessoas AS p ON p.id=i.pessoa_id WHERE i.provedor='GOOGLE' AND i.sujeito=$sujeito AND p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL)`;
+const contaArquivada = `EXISTS(SELECT 1 FROM ace_identidades AS i JOIN pes_pessoas AS p ON p.id=i.pessoa_id WHERE i.provedor='GOOGLE' AND i.sujeito=$sujeito AND (p.arquivada_em IS NOT NULL OR p.incorporada_por_id IS NOT NULL))`;
+const contaDeSetor = `EXISTS(SELECT 1 FROM ace_identidades AS i JOIN ins_unidades AS u ON u.id=i.unidade_id WHERE i.provedor='GOOGLE' AND i.sujeito=$sujeito AND u.encerrada_em IS NULL) OR EXISTS(SELECT 1 FROM ins_contatos_setor AS c JOIN ins_unidades AS u ON u.id=c.unidade_id WHERE c.email=$email AND u.encerrada_em IS NULL)`;
+// E-mail fora do cadastro vigente não abre sessão. Conta já ligada a pessoa
+// arquivada também não, mesmo que o vínculo seja MANUAL.
+export const CONTA_ADMITIDA = ['conta_admitida', 'CONTA_NAO_ADMITIDA', () => `(NOT ${contaArquivada} AND (($rota = 'WORKSPACE' AND (${pessoaPeloEmail} OR ${contaDePessoaVigente} OR ${contaDeSetor}))
     OR ($rota='GMAIL' AND (EXISTS (SELECT 1 FROM ace_admissoes AS a JOIN ace_identidades AS i ON i.id = a.identidade_id WHERE i.provedor = 'GOOGLE' AND i.sujeito = $sujeito)
     OR (NOT EXISTS (SELECT 1 FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito)
-        AND EXISTS (SELECT 1 FROM ace_admissoes WHERE email = $email AND identidade_id IS NULL AND revogada_em IS NULL)))))`];
+        AND EXISTS (SELECT 1 FROM ace_admissoes WHERE email = $email AND identidade_id IS NULL AND revogada_em IS NULL))))))`];
 // CADASTRO é opt-in da base real: exige contato atual no instante do batch.
 // Só o modo novo gera SQL que depende das tabelas da base real (0048/0049).
 const CONTA_CADASTRADA=['conta_admitida','CONTA_NAO_ADMITIDA',()=>`(${CONTA_ADMITIDA[2]()}

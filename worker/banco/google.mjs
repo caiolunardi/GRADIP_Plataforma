@@ -114,7 +114,11 @@ export function politicaDeEntrada(env) {
 // A rota de uma identidade conferida por verificar(), ou a recusa.
 export function rotaDeEntrada(v, politica) {
   if (v.dominio) {
-    if (politica.dominios.has(v.dominio) && v.email.endsWith(`@${v.dominio}`)) return { ok: true, rota: 'WORKSPACE' };
+    if (politica.dominios.has(v.dominio) && v.email.endsWith(`@${v.dominio}`)) {
+      // No cadastro real o domínio institucional não abre conta pendente: a guarda exige pessoa vigente.
+      if (politica.cadastro) return { ok: true, rota: 'CADASTRO' };
+      return { ok: true, rota: 'WORKSPACE' };
+    }
     if(politica.cadastro&&v.email.endsWith(`@${v.dominio}`))return {ok:true,rota:'CADASTRO'};
     return { ok: false, motivo: 'DOMINIO_NAO_PERMITIDO', dominio: v.dominio };
   }
