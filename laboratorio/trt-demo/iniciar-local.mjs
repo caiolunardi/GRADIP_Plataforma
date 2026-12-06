@@ -10,7 +10,7 @@ import {RAIZ} from './construir.mjs';
 import {conferirCadastro,sqlCadastro} from './cadastro-google.mjs';
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png'};
 
-export async function iniciarLocal({saida=join(RAIZ,'dist/congregacao'),cadastro,buscarChaves,portaAluno=4288,portaEquipe=4289,dadosReais=false,prepararBanco,variaveis={}}={}){
+export async function iniciarLocal({saida=join(RAIZ,'dist/congregacao'),cadastro,buscarChaves,portaAluno=4288,portaEquipe=4289,dadosReais=false,prepararBanco,variaveis={},agora}={}){
   cadastro=conferirCadastro(cadastro);
   for(const p of ['aluno','equipe'])if(!existsSync(join(saida,p,'index.html')))throw new Error('Execute construir.mjs antes de iniciar.');
   const banco=await novoBanco(),servidores=[];
@@ -22,7 +22,7 @@ export async function iniciarLocal({saida=join(RAIZ,'dist/congregacao'),cadastro
     await banco.db.batch(sqlVinculoAdministrador().map(s=>banco.db.prepare(s)));
     }
     for(const [portal,port] of [['ALUNO',portaAluno],['EQUIPE',portaEquipe]]){
-      const directory=join(saida,portal.toLowerCase()),worker=criarDemonstracao({buscarChaves});
+      const directory=join(saida,portal.toLowerCase()),worker=criarDemonstracao({buscarChaves,...(agora?{agora}:{})});
       const assets={fetch:async request=>{
         const u=new URL(request.url),path=resolve(directory,'.'+decodeURIComponent(u.pathname));
         const trecho=relative(directory,path);

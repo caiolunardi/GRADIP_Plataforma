@@ -22,6 +22,7 @@ import {buspHost,renderAreaContabilidade} from '../modules/busp.js';
 import {meusPedidosHost} from '../modules/meus-pedidos.js';
 import {documentosHost} from '../modules/anexos.js';
 import {formulariosHost} from '../modules/formularios.js';
+import {setoresHost} from '../modules/setores.js';
 import {disciplinasHost} from '../modules/disciplinas.js';
 import {regrasHost} from '../modules/regras-curriculares.js';
 import {contagemHost} from '../modules/contagem-creditos.js';
@@ -69,7 +70,7 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','area-contabilidade','painel-financeiro','pessoas','meus-pedidos','painel-servidores','formularios','disciplinas','estrutura','regras-curriculares','contagem-creditos'].includes(state.view);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','area-contabilidade','painel-financeiro','pessoas','meus-pedidos','painel-servidores','formularios','setores','disciplinas','estrutura','regras-curriculares','contagem-creditos'].includes(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  const side=renderNavigation(state);
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
@@ -240,6 +241,7 @@ export function renderPage(state){
   case 'contagem':return trtAtivo()?alunoBack(m.id)+contagemHost():renderServicePreview(m);
   case 'disciplinas':return trtAtivo()?disciplinasHost():'<section class="panel"><h2>Catálogo de disciplinas</h2><p>O catálogo fica disponível na versão conectada do portal dos servidores.</p></section>';
   case 'forms-config':return trtAtivo()?formulariosHost():'<section class="panel"><h2>Formulários e períodos</h2><p>A configuração fica disponível na versão conectada do portal dos servidores.</p></section>';
+  case 'setores':return pessoasAtivo()?setoresHost():'<section class="panel"><h2>Setores</h2><p>O cadastro de setores fica com o administrador, na versão conectada do portal.</p></section>';
   case 'busp':return m.id==='area-contabilidade'?renderAreaContabilidade(state.equipeAcesso):trtAtivo()?buspHost(m.id==='painel-financeiro'?'financeiro':'graduacao'):'<section class="panel"><h2>'+esc(m.title)+'</h2><p>Disponível na versão conectada do portal dos servidores.</p></section>';
   case "service-preview":return m.id==='busp-form'&&trtAtivo()?alunoBack(m.id)+buspHost('aluno'):renderServicePreview(m);
   case "form":return renderForm(m);

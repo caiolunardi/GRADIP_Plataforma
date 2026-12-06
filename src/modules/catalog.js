@@ -100,6 +100,7 @@ export const modulos=[
  {id:"diplomas",title:"Gerenciador de Emissão de Diplomas",short:"Diplomas",icon:"award",type:"diplomas",subtitle:"Colações, formandos, histórico e emissão documental.",source:"sistemas/emissao-diplomas/src/DiplomasApp.html"},
  {id:"painel-servidores",title:"Painel dos Servidores",short:"Servidores",icon:"briefcase-business",type:"servers",subtitle:"Acesso aos gerenciadores e às configurações.",source:"sistemas/painel-servidores/src/Painel.html"},
  {id:'formularios',title:'Formulários e períodos',short:'Formulários e períodos',icon:'calendar-days',type:'forms-config',subtitle:'Regime de recebimento e calendário dos formulários do novo portal.',source:'sistemas/painel-servidores/src/ConfigFormulariosUI.html'},
+ {id:'setores',title:'Setores',short:'Setores',icon:'building-2',type:'setores',subtitle:'Cadastro do administrador sobre as unidades já usadas pelos vínculos.',source:'Pedido do administrador em 06/12/2026'},
  {id:'disciplinas',title:'Catálogo de disciplinas',short:'Disciplinas',icon:'book-open',type:'disciplinas',subtitle:'Código, nome, créditos, situação e códigos anteriores das disciplinas usadas pelos formulários.',source:'Planilha DISCIPLINAS (carga pelo operador) e cadastro manual'},
  {id:'regras-curriculares',title:'Regras curriculares',short:'Regras curriculares',icon:'clipboard-check',type:'regras',subtitle:'Exigências de cada habilitação e currículo para a formatura, usadas na contagem de créditos dos alunos.',source:'Planilha REGRAS_CURRICULARES (carga pelo operador) e edição pela equipe'},
  {id:"estrutura",title:"Estrutura Curricular",short:"Estrutura Curricular",icon:"network",type:"curriculum",subtitle:"Disciplinas, currículos, preparação e auditoria.",source:"sistemas/estrutura-curricular/src/Painel.html"},
@@ -128,7 +129,7 @@ export const perfisDemo={
   {id:"formacao",title:"Formação e conclusão",icon:"graduation-cap",ids:["gerenciador-habilitacoes","diplomas"]},
   {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["disciplinas","regras-curriculares","estrutura","grade"]},
   {id:"grade-colaborativa",title:"Grade colaborativa · prévia",icon:"clipboard-list",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]},
-  {id:'configuracoes',title:'Configurações',icon:'calendar-days',ids:['formularios']}]}
+  {id:'configuracoes',title:'Configurações',icon:'calendar-days',ids:['formularios','setores']}]}
 };
 export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id))||(perfil==='aluno'&&Boolean(secaoDoAluno(id))))||null;
 export const podeVisualizar=(perfil,id)=>perfilDoModulo(id)===perfil;
