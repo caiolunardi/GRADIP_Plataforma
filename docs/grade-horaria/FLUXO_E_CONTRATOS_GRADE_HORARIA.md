@@ -74,9 +74,11 @@ Prompt: quem elabora a grade, em que período, e o que a plataforma passa a faze
 
 **DECIDIDO (Caio), 06/12/2026:** no fluxo novo, o docente preenche direto na plataforma; a secretaria confere os mesmos dados, sem duplicação da digitação, e encaminha a grade à Graduação. A submissão só é permitida com 100% dos dados obrigatórios aplicáveis preenchidos (§9.4). A Graduação dá a decisão final. Se o departamento quiser levar a grade ao seu Conselho antes de encaminhá-la, isso é política interna: não impor reunião ou aprovação do Conselho como etapa do sistema.
 
-**DECIDIDO (Caio):** antes do preenchimento, a Graduação prepara e confere os horários das obrigatórias, fixa a data-limite de entrega e libera o ciclo. A secretaria pode corrigir os dados dentro desse prazo e resolve a falta de ministrante em disciplina do seu departamento. A Graduação recebe os conjuntos preenchidos e validados, organizados por departamento, sem exigir cópias de abas.
+**DECIDIDO (Caio):** antes do preenchimento, a Graduação prepara e confere os horários das obrigatórias, fixa a data-limite de entrega e libera o ciclo com os ministrantes ainda em branco. A secretaria pode corrigir os dados dentro desse prazo e resolve a falta de ministrante em disciplina do seu departamento. A Graduação recebe os conjuntos preenchidos e validados, organizados por departamento, sem exigir cópias de abas.
 
-**Avaliação da CG:** vem depois de confeccionar a grade. Caio propôs a ordem **consolidar → levar à CG → lançar manualmente no Júpiter**. **EM ABERTO:** se haverá registro ou trava de aprovação no sistema, o que fazer com mudanças após a reunião, envio docente separado, devolução, reabertura, estados persistidos e publicação.
+**Depois do envio (DECIDIDO).** A entrega departamental fica **somente para leitura** para o departamento. Se precisar de correção, a secretaria solicita à Graduação, que faz o ajuste. Não inferir reabertura para a secretaria nem obrigatoriedade de ratificar novamente. O canal do pedido, o registro de quem alterou e os efeitos sobre avaliações e sobre um lançamento já realizado no Júpiter permanecem **EM ABERTO**.
+
+**Avaliação da CG:** vem depois de confeccionar a grade. Caio propôs a ordem **consolidar → levar à CG → lançar manualmente no Júpiter**. **EM ABERTO:** se haverá registro ou trava de aprovação no sistema, o que fazer com mudanças após a reunião, envio docente separado, devolução antes do envio, estados persistidos e publicação.
 
 Há um protótipo visual de quatro telas no Portal dos Servidores (**FATO DO CÓDIGO**, §10). O próprio documento do protótipo declara que **não constitui regra de negócio aprovada** (`docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`). Não copiar esses estados para o código funcional sem o Caio marcar DECIDIDO.
 
@@ -120,6 +122,8 @@ flowchart TD
     J -->|Sim| L["Servidor revalida; secretaria encaminha a grade conferida"]
     L --> I["Graduação recebe as entregas validadas e consolida"]
     I --> X["CG avalia a grade confeccionada e as justificativas"]
+    L -.-> K1["Entrega departamental fica somente para leitura"]
+    K1 -.-> K2["Se precisar corrigir, secretaria solicita ajuste à Graduação"]
     X -.-> W["Graduação lança manualmente no Júpiter"]
 ```
 
@@ -129,7 +133,7 @@ O retorno indica nova conferência quando a pendência for resolvida. A linha po
 
 **DECIDIDO (Caio).** Primeiro ciclo na plataforma: **2027/2**. A Graduação abre o preenchimento depois de conferir os horários fixos e já define a data-limite de envio departamental. A secretaria pode corrigir e deve enviar a grade validada dentro desse prazo.
 
-**EM ABERTO:** datas concretas, prazo intermediário para docentes (se houver), prorrogação, exceções, reabertura após envio ou vencimento e relação com o calendário de formulários (`formularios` / `ins`).
+**EM ABERTO:** datas concretas, prazo intermediário para docentes (se houver), prorrogação, tratamento do vencimento quando a entrega ainda não ocorreu e relação com o calendário de formulários (`formularios` / `ins`).
 
 ## 6. Dados
 
@@ -143,8 +147,8 @@ O retorno indica nova conferência quando a pendência for resolvida. A linha po
 
 Notas para o Caio preencher (não são regras):
 
-- **DECIDIDO (Caio):** em **2027/2**, Caio consulta as ofertas de **2026/2** no Júpiter e cadastra os dias e horários das obrigatórias manualmente. Quando houver histórico no sistema, usar o **mesmo semestre letivo do ano anterior** como preenchimento inicial: **2028/1** puxa **2027/1**, não 2027/2. Caio sempre confere antes de liberar para docentes e secretarias. Isso não é sincronização com o Júpiter, liberação automática ou autorização para copiar vagas, docentes, optativas ou decisões antigas.
-- **FATO DO CÓDIGO no candidato B10 (PR #77, revisão `57776d8`, não na base da §10):** [preparação da Estrutura Curricular](https://github.com/caiolunardi/GRADIP_Plataforma/blob/57776d8d83f3c0992149e716f55e63d867cd3860/docs/estrutura/CONTRATO.md#seleção-e-preparação) agrupa as disciplinas selecionadas por PSA, PSC, PSE, PST, prefixo `470` e Outras Unidades. A preparação carrega oferta/tipo/período efetivos; a Estrutura distingue créditos-aula, créditos-trabalho, carga horária e modalidade. O agrupamento não concede acesso docente. Ainda falta decidir como a seleção vira o ciclo da grade, de onde vêm as vagas fixas das obrigatórias e qual oferta usar quando houver semestres ideais distintos por habilitação.
+- **DECIDIDO (Caio):** em **2027/2**, Caio consulta as ofertas de **2026/2** no Júpiter e cadastra os dias e horários das obrigatórias manualmente; não traz os docentes do semestre de referência e libera inicialmente com ministrantes em branco. Quando houver histórico no sistema, usar o **mesmo semestre letivo do ano anterior** como preenchimento inicial: **2028/1** puxa **2027/1**, não 2027/2. Caio sempre confere antes de liberar para docentes e secretarias. Isso não é sincronização com o Júpiter, liberação automática ou autorização para copiar vagas, docentes, optativas ou decisões antigas.
+- **FATO DO CÓDIGO no candidato B10 (PR #77, revisão `57776d8`, não na base da §10):** [preparação da Estrutura Curricular](https://github.com/caiolunardi/GRADIP_Plataforma/blob/57776d8d83f3c0992149e716f55e63d867cd3860/docs/estrutura/CONTRATO.md#seleção-e-preparação) agrupa as disciplinas selecionadas por PSA, PSC, PSE, PST, prefixo `470` e Outras Unidades. A preparação carrega oferta/tipo/período efetivos; a Estrutura distingue créditos-aula, créditos-trabalho, carga horária e modalidade. O agrupamento não concede acesso docente. Ainda falta decidir como a seleção vira o ciclo da grade, de onde vêm as vagas fixas das obrigatórias e o que fazer com disciplina exclusiva do Bacharelado ou com semestres diferentes entre Formação de Psicólogo e Licenciatura. A preferência Psicólogo × Bacharelado está definida no §9.1.
 - A estrutura curricular já existente alimenta o envio da grade? (Há **PROPOSTA** em `docs/banco/dominios/grade-horaria/README.md`; não aplicada.)
 - Sala, vagas, docentes, turmas práticas: origem e obrigatoriedade?
 
@@ -202,6 +206,8 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 
 **Proveniência do cálculo.** A [planilha legada](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript/blob/01f944dd429880365e681a8cfb2c3746f5243930/docs/sistemas/planilha-grade-secretarias/README.md) usa a coluna **Créditos Aula**, não créditos totais nem a carga horária total do semestre. Ela também permite que um intervalo comece no exato fim do outro, sem sobreposição. O legado apaga campos de horários ao detectar conflito; isso não é decisão de interface para o portal novo.
 
+**DECIDIDO (Caio) — referência curricular para grade e conflitos.** A grade usa **Formação de Psicólogo** como referência principal e contempla também **Licenciatura**. Quando a mesma disciplina é comum à Formação de Psicólogo e ao Bacharelado, mas tem semestres ideais divergentes, usar o semestre ideal da **Formação de Psicólogo** na grade e na validação de conflito; não somar um segundo bloqueio por causa do semestre do Bacharelado. As sugestões de horário seguem o mesmo recorte. **EM ABERTO:** tratamento de disciplina exclusiva do Bacharelado, casos com divergência Psicólogo × Licenciatura e quais registros curriculares correspondem a cada turma na preparação.
+
 ### 9.2 Práticas: regras confirmadas, fluxo separado
 
 **DECIDIDO (Caio), 06/12/2026.** No Instituto de Psicologia, as práticas têm **dia e horário variáveis**. O docente informa somente o número de vagas. Se declarar **0 vagas**, não se abre turma para aquela disciplina. Não solicitar dia, hora de início, hora de fim ou confirmação separada de abertura. Ausência de preenchimento não é zero declarado.
@@ -239,7 +245,7 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 
 **PROPOSTA (autor), pendente de aceite.** Abrir o quadro junto ao formulário de optativa, já filtrado pelo semestre ideal da disciplina, com “Todos” para ver concentração geral. Mostrar separadamente “Obrigatória deste semestre: bloqueia”, “Optativa informada: pode coincidir” e “Sem aulas registradas neste recorte”, sem prometer disponibilidade de sala, docente ou turma. Incluir botão “Atualizar” e horário da última leitura; atualizar também o quadro de quem acabou de salvar. Se a leitura falhar, avisar que o quadro está desatualizado, sem apresentar ausência de dados como horários livres. Validar a regra de conflito no servidor quando confirmar o horário; a visualização sozinha não garante consistência.
 
-**EM ABERTO:** quais dados de outras unidades e departamentos ficam visíveis e com qual nível de detalhe; em que momento persistir/exibir uma oferta provisória (por exemplo, ao salvar um dia e horário válidos mesmo que faltem vagas), ou removê-la; atualização com o quadro já aberto; alcance dos filtros por semestre ideal/habilitação e comportamento de correções. Nada aqui cria um estado persistido chamado “pré-reservado” nem altera as permissões de edição.
+**EM ABERTO:** quais dados de outras unidades e departamentos ficam visíveis e com qual nível de detalhe; em que momento persistir/exibir uma oferta provisória (por exemplo, ao salvar um dia e horário válidos mesmo que faltem vagas), ou removê-la; atualização com o quadro já aberto; apresentação dos filtros por semestre ideal/habilitação, respeitando a referência do §9.1 e comportamento de correções. Nada aqui cria um estado persistido chamado “pré-reservado” nem altera as permissões de edição.
 
 ### 9.6 Não oferta de optativas ativas no período
 
@@ -296,6 +302,16 @@ Considerar **todo o intervalo da aula**, não apenas o início. Excluir os horá
 **DECIDIDO (Caio).** Toda segunda-feira, **das 13h30 às 18h**, fica reservada para reuniões institucionais (CG, Congregação e CTA). Docentes e secretarias não podem cadastrar ou alterar horários de modo que uma aula ocupe qualquer parte desse intervalo. Excluir a faixa da sugestão e bloquear também a tentativa de informar horário manualmente, com aviso imediato sem apagar a digitação e verificação no servidor. Ex.: segunda das 13h às 15h cruza a faixa e é inválida, mesmo começando antes das 13h30. Terminar exatamente às 13h30 não é cruzar a faixa; começar às 18h não é impedido **por esta regra**, mas depende dos demais horários permitidos.
 
 **Exceção (DECIDIDO).** Somente o Serviço de Graduação cadastra aula nesse intervalo, mediante autorização especial da **Comissão de Graduação**. Não criar um botão de exceção para docentes ou secretarias; não tratar a existência de uma aula autorizada como liberação da faixa para outras ofertas. A exceção à faixa não dispensa as demais regras. **EM ABERTO:** como comprovar, registrar e auditar a autorização, como representar exceções históricas no carregamento e como a Graduação trata correções de exceções já cadastradas.
+
+### 9.10 Conferência das interdepartamentais `470`
+
+**FATO DA PLANILHA 2027/1.** Na aba Interdepartamentais, linhas 4–7 da tabela principal: quatro códigos `470` distintos. Três linhas têm modalidade teórica e oferta “SIM”, cada uma com código distinto; a quarta não tem modalidade nem oferta preenchidas. A amostra é compatível com uma linha/turma por disciplina teórica, não garante que sempre seja assim. O bloco de práticas é separado e fora desta conferência.
+
+**PROPOSTA (Caio), aguardando fechar o contrato.** Atribuir a conferência da **mesma oferta/turma** aos departamentos dos docentes que se declararam ministrantes. Um docente do PST e um do PSC → uma ficha compartilhada, com PST e PSC conferindo. Três departamentos representados → três avais. Dois docentes do mesmo departamento contam como um aval departamental. A oferta só segue para consolidação quando **todos os departamentos envolvidos** deram aval. Consolidar uma vez, ainda que a ficha seja visível em várias filas. Não confundir co-docência (quem ministra/edita) com conferência (quem dá o aval).
+
+**PROPOSTA (autor).** A ficha pode dizer “PSC conferiu · falta PST”. Se mudar um dado que altera a oferta (dia/horário, vagas, ministrantes ou decisão de oferta), registrar os avais na versão que foi conferida e voltar a pedir validação sobre a nova versão, sem reabrir por conta própria a edição departamental após entrega. Se a turma não tiver ministrante, ou se a proposta for não ofertá-la, não deixá-la invisível por falta de associação: levar o caso a uma fila da Graduação para atribuir a conferência, mantendo a exigência de justificativa quando aplicável.
+
+**EM ABERTO:** quem responde pelas `470` sem docente ou não ofertadas; como identificar docentes de outra unidade ou com múltiplos vínculos e turmas paralelas; sincronizar o aval da oferta compartilhada com entregas departamentais fechadas (§4) e definir os efeitos de correções posteriores. Não exigir que um departamento tenha acesso aos demais registros de outro departamento.
 
 ## 10. Integração com o que já existe (FATO DO CÓDIGO)
 
@@ -370,6 +386,10 @@ Cenários de aceite propostos para as regras já decididas (não encerram o chec
 - O filtro “quarta” só sugere horários de quarta que acomodam a aula inteira; “a partir das 16h” só sugere inícios às 16h ou depois. Obrigatória do mesmo semestre exclui candidato; sobreposição com optativa muda a preferência, sem tornar o horário inválido.
 - Sugestão e cadastro manual rejeitam um horário que cruza segunda 13h30–18h, mesmo se começa antes da faixa; tentativa por docente ou secretaria também é rejeitada no servidor. O cadastro excepcional fica restrito à Graduação com autorização da CG.
 
+- Em 2027/2, quando a grade abre, os horários fixos das obrigatórias aparecem e o ministrante fica em branco. O sistema não copia ministrantes de 2026/2.
+- Para uma disciplina comum que é 6º na Formação de Psicólogo e 8º no Bacharelado, usar o 6º na grade e na validação, mantendo a Licenciatura no escopo conforme seu currículo.
+- Depois da entrega, secretaria consulta mas não edita. Se precisar de alteração, solicita à Graduação; não há reabertura automática.
+
 Outros tópicos propostos (não são critérios ainda):
 
 - [ ] Autorização no servidor por operação, perfil e escopo (não só menu visível)
@@ -389,8 +409,8 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 2. A secretaria confere e encaminha; deliberação em Conselho é política interna. O encaminhamento basta para registrar o aval no sistema ou será necessário algum registro adicional?
 3. A grade em edição é distinta da grade publicada / visível ao aluno? Quando a consulta pública passa a mostrar o que foi gravado? (DP-29 na proposta de domínio; também em `docs/GRADE_HORARIA_PREVIA.md`)
 4. Qual o contrato de turmas práticas, colaboradores, docente responsável, vagas e sala?
-5. Como tratar disciplinas interdepartamentais e docentes de outro departamento?
-6. A secretaria corrige até o prazo. Quando devolver ao docente em vez de corrigir diretamente? Após encaminhamento ou vencimento, quem pode reabrir e precisa validar/enviar de novo?
+5. Nas `470`, validar a proposta de conferência pelos departamentos dos ministrantes e definir quem responde quando não houver ministrante ou oferta (§9.10).
+6. Envio fecha a edição departamental; correções passam à Graduação. Como a secretaria solicita ajuste, como fica o registro e quais avais são exigidos quando a versão validada mudar?
 7. Chefia participa? Em que momento?
 8. Quais e-mails o sistema envia, para quem, e em que idioma?
 9. A CG avalia depois da consolidação, idealmente antes do lançamento manual. Como levar grade e justificativas à reunião e registrar o resultado? Haverá trava de aprovação ou só controle operacional?
@@ -418,6 +438,8 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | Avisar quando editar o mesmo dado simultaneamente para não sobrescrever uma alteração recente sem aviso, preservando o que foi digitado e sem travar a ficha. | Caio concordou com a proteção sugerida para a ficha de co-docência. | **DECIDIDO (Caio)**, §9.7. |
 | 06/12/2026 (America/Sao_Paulo) | Sugestões para optativas a partir do dia disponível ou do horário mínimo; considerar a duração inteira, excluir choque com obrigatórias do mesmo semestre e preferir menos sobreposição com optativas. | Caio deu os exemplos “só vou de quarta” e “só posso a partir das 16h”. | **DECIDIDO (Caio)**, §9.8. |
 | 06/12/2026 (America/Sao_Paulo) | Segunda-feira, 13h30–18h, bloqueada para horários de aulas, salvo cadastro pela Graduação mediante autorização especial da CG. | Caio explicou a reserva para CG, Congregação e CTA. | **DECIDIDO (Caio)**, §9.9. |
+| 06/12/2026 (America/Sao_Paulo) | Primeiro ciclo abre com dias e horários das obrigatórias cadastrados pela Graduação e ministrantes em branco. Grade considera Formação de Psicólogo e Licenciatura, com preferência da primeira quando a mesma disciplina diverge do Bacharelado. | Caio respondeu sobre a carga inicial de 2027/2 e a referência curricular. | **DECIDIDO (Caio)**, §§4, 6 e 9.1. |
+| 06/12/2026 (America/Sao_Paulo) | Depois de enviar, a entrega fica só para leitura; a secretaria solicita correções à Graduação, em vez de reabrir a própria edição. | Caio confirmou leitura após o envio e atribuiu correções ao Serviço de Graduação. | **DECIDIDO (Caio)**, §4. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
@@ -572,7 +594,7 @@ Posso começar a partir de [__:__]  Ex.: 16:00
 
 O exemplo de resultados representa o filtro só por quarta, sem hora mínima preenchida. Se o intervalo reservado aparecer no quadro semanal ou mapa, distinguir visualmente **“Reservado para reuniões”** de **“sem aulas registradas”**. Se houver aula autorizada, ela aparece conforme as regras normais de visibilidade sem tornar a faixa disponível para edição docente.
 
-**PROPOSTA — ver mudanças desde a última conferência.** Após edição/reabertura, oferecer a secretaria e Graduação uma visão “O que mudou?” com o essencial, por exemplo “quarta 08h → quinta 10h” ou “20 → 22 vagas”. Mostrar alterações sob demanda, não pôr histórico no meio da ficha. Depende dos contratos de revisão e do histórico (§§4, 9.7, 12).
+**PROPOSTA — ver mudanças desde a última conferência.** Após correção pela Graduação, oferecer à secretaria e à Graduação uma visão “O que mudou?” com o essencial, por exemplo “quarta 08h → quinta 10h” ou “20 → 22 vagas”. Mostrar alterações sob demanda, não pôr histórico no meio da ficha. Depende dos contratos de revisão e do histórico (§§4, 9.7, 12).
 
 ### 14.8 Como passar isto para o agente de código
 
