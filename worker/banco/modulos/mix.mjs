@@ -2,6 +2,13 @@
 // independentes, formulário do aluno e gerenciador da equipe.
 // O e-mail gravado é o da sessão. A consulta só devolve o que é da conta.
 // A decisão só altera disciplina ainda pendente do próprio pedido.
+// Comportamento confirmado pelo Caio em 06/12/2026: a conta do portal não
+// cria pessoa; a contagem oficial é por disciplina e o número de alunos
+// também aparece; cada envio tem de 1 a 15 disciplinas; inclusão repetida é
+// recusada; exclusão só vale depois de inclusão deferida vigente, sem linha
+// livre; turma vazia é omitida; a busca de concluídos devolve no máximo 50
+// e a lista inicial traz 10; esta versão não reabre; o protocolo é
+// INT-AAAAS-NNNNN. A saudação dos e-mails está em intercambio-texto.mjs.
 import { MARCA, INSTANTE, ATOR } from '../unidade.mjs';
 import { CONTAS_DA_PESSOA } from '../pessoas-regras.mjs';
 import { recebimento, validarRecebimento, pedidoGravado, eventoInterno, mudancaCondicional, notificacaoDoPedido } from './sol.mjs';

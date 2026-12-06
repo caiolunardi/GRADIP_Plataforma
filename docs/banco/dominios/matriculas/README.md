@@ -137,7 +137,22 @@ Os três dependem de `sol` (pela chave composta do subtipo). `exc` e `trp` depen
 
 DP-05, DP-06, DP-10, DP-11, DP-14 e DP-28; lacunas L-01, L-08 e L-19; risco RI-07. Fichas em [RISCOS_E_LACUNAS.md](../../RISCOS_E_LACUNAS.md).
 
-## 12. Evoluções previstas
+## 12. Matrícula dos intercambistas
+
+O módulo `mix` usa este documento como ficha (`docs/banco/dominios/matriculas/README.md` no registro do módulo). As dez decisões abaixo foram confirmadas pelo Caio em 06/12/2026:
+
+1. A conta do portal identifica o pedido. O envio não cria pessoa automaticamente.
+2. A saudação dos e-mails, na hora de São Paulo, é 0–11h "Bom dia" / "Good morning", 12–17h "Boa tarde" / "Good afternoon" e 18–23h "Boa noite" / "Good evening", iguais aos outros e-mails da Graduação.
+3. A contagem oficial é por disciplina, e o número de alunos também fica visível.
+4. Cada envio leva de 1 a 15 disciplinas.
+5. Inclusão repetida da mesma disciplina é recusada.
+6. A exclusão só entra depois de uma inclusão deferida vigente. Não há linha livre.
+7. "Turma" é omitida quando está vazia.
+8. A busca de concluídos devolve no máximo 50, e a lista inicial traz 10.
+9. Esta versão não reabre decisão.
+10. O protocolo é `INT-AAAAS-NNNNN`.
+
+## 13. Evoluções previstas
 
 - **Trancamento parcial completo:** estados, operações e perfis da equipe por migration de dados de referência, depois do levantamento (L-01), sem mudar as tabelas.
 - **Recusa de disciplina na exclusão, aviso de conclusão:** se o levantamento mostrar que existem, um estado novo do pedido e a operação entram por migration de dados de referência; uma situação nova do item exige reconstruir `exc_itens`, porque a situação do item é lista fechada por CHECK, o que é aceitável porque a mudança já traz código novo ([MODELO_LOGICO.md](../../MODELO_LOGICO.md), seção 2.5).

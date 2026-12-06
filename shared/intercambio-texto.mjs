@@ -19,12 +19,12 @@ export function primeiroNome(nome) {
   const parte = String(nome ?? '').trim().split(/\s+/)[0];
   return parte || 'Aluno(a)';
 }
-// TODO-CAIO: o legado só diz que a saudação usa a hora de São Paulo.
-// As faixas 5–11, 12–17 e o restante não estão no contrato.
+// Faixas confirmadas pelo Caio em 06/12/2026, iguais aos outros e-mails da
+// Graduação: 0–11 Bom dia, 12–17 Boa tarde, 18–23 Boa noite, em São Paulo.
 export function saudacao(ms) {
   const hora = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(new Date(ms)));
-  if (hora >= 5 && hora < 12) return ['Bom dia', 'Good morning'];
-  if (hora >= 12 && hora < 18) return ['Boa tarde', 'Good afternoon'];
+  if (hora < 12) return ['Bom dia', 'Good morning'];
+  if (hora < 18) return ['Boa tarde', 'Good afternoon'];
   return ['Boa noite', 'Good evening'];
 }
 export function linhaDisciplina(codigo, turma) {

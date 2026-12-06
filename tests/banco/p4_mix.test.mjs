@@ -63,7 +63,7 @@ test('MIX: inclusão e exclusão seguem o resultado, a conta e a decisão penden
   assert.equal(mensagem.responder_para, 'gradip@usp.br');
   assert.match(mensagem.assunto, /Course Inclusion Request/);
   assert.match(mensagem.corpo_texto, new RegExp(enviado.protocolo));
-  assert.match(mensagem.corpo_texto, /Good morning|Good afternoon|Good evening/);
+  assert.match(mensagem.corpo_texto, /Good morning/);
   assert.equal((await um(c.db, 'SELECT email_envio AS email FROM sol_solicitacoes WHERE id = ?1', enviado.id)).email, 'um@exemplo.invalid');
   const equipe = await c.equipe();
   const fila = (await equipe('MIX.PEDIDOS.LISTAR', { aba: 'INCLUSAO' })).resultado;
