@@ -29,7 +29,7 @@
 
 ## 1. Objetivo e escopo
 
-**EM ABERTO.** O Caio descreve aqui o que a primeira versão funcional deve cobrir.
+**DECIDIDO (Caio), 06/12/2026:** priorizar neste recorte o fluxo das disciplinas teóricas, com dia e horário. O fluxo de práticas será detalhado separadamente após a leitura da planilha atual; suas regras básicas já confirmadas estão no §9.2. O restante do escopo da primeira versão funcional segue **EM ABERTO**.
 
 Prompt: quem elabora a grade, em que período, e o que a plataforma passa a fazer no lugar da planilha.
 
@@ -86,9 +86,15 @@ O diagrama representa responsabilidades e a bifurcação do preenchimento, **nã
 ```mermaid
 flowchart TD
     A["Docente abre a grade: seu departamento + 470"] --> B["Vê disciplinas teóricas e práticas"]
-    B --> C{"Qual é o tipo da disciplina?"}
+    B --> M{"Qual é a modalidade?"}
+    M -->|Teórica: recorte prioritário| C{"Qual é o tipo da disciplina?"}
     C -->|Obrigatória| D["Informa somente se vai ministrar; dia, horários e vagas são fixos"]
     C -->|Optativa eletiva ou livre| E["Informa dia, início e vagas por público; sistema calcula fim"]
+    M -->|Prática: fluxo separado| P["Docente informa somente o número de vagas"]
+    P --> Q{"Quantidade informada é zero?"}
+    Q -->|Sim| R["Não abre turma"]
+    Q -->|Não, há vagas| S["Oferta de prática: dia e horário variáveis"]
+    S --> T["Conferência e envio da prática: a detalhar"]
     E --> F{"Sobrepõe obrigatória do mesmo semestre ideal?"}
     F -->|Sim| G["Horário da optativa não é válido"]
     F -->|Não| H["Segue para conferência departamental"]
@@ -171,23 +177,30 @@ Há uma **PROPOSTA (autor da arquitetura de banco, revisão de 13/11/2026)** em 
 
 ## 9. Regras de negócio e validações
 
-### 9.1 Preenchimento docente (DECIDIDO por Caio, 06/12/2026)
+### 9.1 Teóricas: preenchimento docente (DECIDIDO por Caio, 06/12/2026)
 
 | Tipo | O docente informa | O sistema mostra ou calcula |
 | --- | --- | --- |
 | Obrigatória | Se vai ministrar a disciplina ou não. A informação identifica quem vai dar aula para o cadastro no Júpiter. | Dia, horário e vagas já fixados, sem edição pelo docente. |
 | Optativa eletiva ou livre | Dia, horário inicial e vagas para cada público: alunos de Psicologia, alunos de fora, intercambistas e Programa 60+. | Horário de fim automático. No encontro semanal único, fim = início + horas correspondentes aos **créditos-aula**. Ex.: quatro créditos-aula, início às 08:00, fim às 12:00. |
 
-A entrada contempla teóricas e práticas no recorte do §3. A regra geral acima não resolve ainda o tratamento de uma prática sem horário fixo.
+A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, mas seguem regras próprias (§9.2); não solicitar dia ou hora nem aplicar o cálculo de fim a uma prática.
 
 **Conflito (DECIDIDO).** Optativa livre ou eletiva não pode ocupar horário que se sobreponha ao de uma obrigatória **do mesmo semestre ideal**. Comparar pelo dia e pela interseção dos horários. Uma obrigatória de outro semestre ideal não invalida a optativa por esse critério; optativas eletivas e livres podem coincidir entre si. Ex.: uma optativa do 6º semestre não pode coincidir com uma obrigatória do 6º, mas a coincidência com uma obrigatória do 2º não aciona essa regra.
 
 **Proveniência do cálculo.** A [planilha legada](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript/blob/01f944dd429880365e681a8cfb2c3746f5243930/docs/sistemas/planilha-grade-secretarias/README.md) usa a coluna **Créditos Aula**, não créditos totais nem a carga horária total do semestre. Ela também permite que um intervalo comece no exato fim do outro, sem sobreposição. O legado apaga campos de horários ao detectar conflito; isso não é decisão de interface para o portal novo.
 
-### 9.2 Pontos ainda em aberto
+### 9.2 Práticas: regras confirmadas, fluxo separado
+
+**DECIDIDO (Caio), 06/12/2026.** No Instituto de Psicologia, as práticas têm **dia e horário variáveis**. O docente informa somente o número de vagas. Se declarar **0 vagas**, não se abre turma para aquela disciplina. Não solicitar dia, hora de início, hora de fim ou confirmação separada de abertura. Ausência de preenchimento não é zero declarado.
+
+**Operação atual informada pelo Caio.** A Graduação cadastra no Júpiter as turmas práticas que têm vagas, sem informar dia ou horário. No campo **Atividade didática**, indica **aulas práticas com horário variável** e define a carga horária que vai para o currículo do docente. Esse relato não autoriza o portal a lançar no Júpiter nem a calcular automaticamente a carga da atividade.
+
+**EM ABERTO:** conferir com a planilha como a prática é apresentada, como se organiza quando também há componente teórico e como passa por conferência, envio e consolidação. Não aplicar às práticas, por inferência, a divisão de vagas por público prevista para optativas teóricas.
+
+### 9.3 Pontos ainda em aberto
 
 - **PROPOSTA (Caio):** oferecer opção para dividir a carga em mais de um encontro semanal, mantendo encontro único como caminho comum. Ex.: quarta-feira e segunda-feira com duas horas cada para quatro créditos-aula. Se aprovada, fechar como indicar duração de cada encontro, validar a soma semanal e avaliar conflito por encontro. Não incluir como exigência do primeiro recorte.
-- **Práticas:** a planilha legada marca “Horário Variável”; confirmar quando o professor informa só vagas e quando há dia e horário fixos. Confirmar como registrar teórica/prática da mesma disciplina quando ambas tiverem oferta.
 - **Obrigatórias:** definir fonte dos dias, horários e vagas fixas; quem pode corrigir a origem; como tratar mais de um professor indicando que vai ministrar, ou nenhuma indicação.
 - **Escopo:** definir atribuição por disciplina/turma, coautoria, unidade responsável por `470`, docentes de outro departamento e permissão de edição por registro. Não usar a visibilidade da lista como permissão irrestrita de escrita.
 - **Validação:** definir aviso imediato, tratamento de rascunho e ponto de bloqueio; esclarecer casos de várias habilitações, sem horário, e conflitos de sala, docente ou entre obrigatórias. Não converter em regra aprovada apenas por existir em proposta antiga.
@@ -279,6 +292,7 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | Só o administrador mestre cadastra pessoas e concede permissões; e-mail fora do cadastro é recusado. | Confirmação do Caio sobre o modelo de acesso da plataforma. | **DECIDIDO (Caio)** — vale para a plataforma; o recorte fino do fluxo da grade ainda é **EM ABERTO** (§3 e §8). |
 | 06/12/2026 (America/Sao_Paulo) | Docentes veem o próprio departamento e as disciplinas interdepartamentais `470`, teóricas e práticas. Nas obrigatórias, indicam apenas se ministrarão; dia, horário e vagas são fixos. | Mensagem de Caio sobre a primeira etapa docente. | **DECIDIDO (Caio)**, §§3–4 e 9. |
 | 06/12/2026 (America/Sao_Paulo) | Docentes informam dia, início e vagas por público nas optativas eletivas e livres. Fim automático pelas horas de aula; não pode haver sobreposição com obrigatória do mesmo semestre ideal. Optativas podem coincidir entre si. | Mensagem de Caio, cotejada com a fórmula de créditos-aula do legado. | **DECIDIDO (Caio)**, §9. Divisão em encontros fica como **PROPOSTA**. |
+| 06/12/2026 (America/Sao_Paulo) | Nas práticas, o docente informa somente vagas. Zero não abre turma; dia e horário são sempre variáveis. A Graduação usa a atividade didática de prática com horário variável no Júpiter e informa a carga do docente. Teóricas são o primeiro recorte; o fluxo das práticas será detalhado à parte. | Esclarecimento de Caio sobre práticas e o cadastro atual no Júpiter. | **DECIDIDO (Caio)**, §§1, 4 e 9.2. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
@@ -295,7 +309,7 @@ GRADE HORÁRIA · [período letivo]
 [Meu departamento] [Interdepartamentais · 470]
 [Disciplinas teóricas e práticas do grupo]
 
-OBRIGATÓRIA                           OPTATIVA ELETIVA OU LIVRE
+TEÓRICA OBRIGATÓRIA                  TEÓRICA ELETIVA OU LIVRE
 ┌───────────────────────────────┐     ┌───────────────────────────────┐
 │ [Código · disciplina · turma]│     │ [Código · disciplina · turma]│
 │ Dia, horário e vagas fixos   │     │ [Dia] [Início] [Fim calculado]│
@@ -308,7 +322,8 @@ OBRIGATÓRIA                           OPTATIVA ELETIVA OU LIVRE
 
 - Os dois cartões exemplificam tipos diferentes, não duas colunas obrigatórias. No celular, organizar tudo em coluna. Deixar os dados fixos na própria ficha, sem parecerem editáveis.
 - O aviso pode identificar a obrigatória, seu semestre e horário sem apagar o que o professor digitou. **PROPOSTA de UX**; o ponto de validação segue em aberto.
-- Não mostrar campos extras de divisão de encontros no caminho comum. Se a opção for aprovada, revelar o segundo encontro só depois de acionada. O caso das práticas ainda não está fechado.
+- Não mostrar campos extras de divisão de encontros no caminho comum. Se a opção for aprovada, revelar o segundo encontro só depois de acionada.
+- O cartão de prática fica fora deste wireframe de teóricas. Esboço mínimo para retomar após a leitura da planilha: `[Disciplina] · Prática (horário variável) · [Número de vagas]`. Sem campos de dia/hora; se o docente informar zero, a prática não abre turma (§9.2).
 
 ### 14.2 Departamento: conferir sem copiar e colar
 
