@@ -101,13 +101,14 @@ flowchart TD
     C -->|Optativa eletiva ou livre que vai ministrar| V["Consulta a grade visual atual para escolher o horário"]
     B -.->|Não oferta decidida, em fluxo separado da seleção pessoal| N["Registra justificativa obrigatória; não ocupa horário no quadro"]
     N --> H
-    V --> E["Informa dia, início e vagas por público; sistema calcula fim"]
+    V --> A2["Se quiser, informa dia disponível ou horário mínimo para ver sugestões"]
+    A2 --> E["Escolhe dia e início, informa vagas; sistema calcula fim"]
     M -->|Prática: fluxo separado| P["Docente informa somente o número de vagas"]
     P --> Q{"Quantidade informada é zero?"}
     Q -->|Sim| R["Não abre turma"]
     Q -->|Não, há vagas| S["Oferta de prática: dia e horário variáveis"]
     S --> T["Conferência e envio da prática: a detalhar"]
-    E --> F{"Sobrepõe obrigatória do mesmo semestre ideal?"}
+    E --> F{"Cruza obrigatória do mesmo semestre ideal ou segunda 13h30–18h?"}
     F -->|Sim| G["Avisa na hora e mantém os campos digitados para correção"]
     G --> E
     F -->|Não| H["Secretaria confere os dados que o docente registrou na plataforma"]
@@ -231,7 +232,7 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 **DECIDIDO (Caio), 06/12/2026.**
 
 - O docente tem acesso à **grade visual do ciclo em elaboração** para escolher o dia e o horário de uma optativa. Ao abrir a visualização, vê os **últimos horários já registrados** no ciclo. Alteração já salva por outro docente antes da abertura deve aparecer, mesmo antes da conferência departamental ou da decisão da Graduação. Não depender de uma cópia ou de um snapshot antigo.
-- Uma optativa com horário informado passa a aparecer como **oferta provisória**: “pré-reservado” quer dizer que o horário fica visível para os demais. **Não** é exclusividade, trava de edição, reserva de sala ou aprovação. Optativas podem coincidir entre si; o bloqueio acadêmico continua sendo cruzar uma obrigatória do mesmo semestre ideal (§9.1). A grade ajuda a distribuir ofertas e a evitar concentração, por exemplo na quarta-feira, sem impor preferência por um dia.
+- Uma optativa com horário informado passa a aparecer como **oferta provisória**: “pré-reservado” quer dizer que o horário fica visível para os demais. **Não** é exclusividade, trava de edição, reserva de sala ou aprovação. Optativas podem coincidir entre si; o cruzamento com obrigatória do mesmo semestre ideal (§9.1) e a faixa institucional reservada (§9.9) são bloqueios distintos. A grade ajuda a distribuir ofertas e a evitar concentração, por exemplo na quarta-feira, sem impor preferência por um dia.
 - Práticas de horário variável não ocupam bloco no quadro semanal (§9.2). A consulta de planejamento do docente não decide o que ou quando publicar para alunos (§12).
 
 **FATO DO CÓDIGO — Apps Script legado, v2.1 versionada.** [`Codigo.gs`, `obterGrade` e filtro de linhas](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript/blob/01f944dd429880365e681a8cfb2c3746f5243930/sistemas/grade-horaria-visual/src/Codigo.gs#L121-L216): a consulta atual abre a planilha central das secretarias pelo `ID_INDEX` e lê seu conteúdo a cada carregamento, sem cache de conteúdo (a referência da planilha continua em cache por 10 min). Só entram linhas das seis abas previstas com oferta “SIM”, sem modalidade prática, semestre ideal de 1 a 10 e dia e horários válidos. [`GradeGrid.html`, carga do quadro](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript/blob/01f944dd429880365e681a8cfb2c3746f5243930/sistemas/grade-horaria-visual/src/GradeGrid.html#L2016-L2048): a interface busca a grade ao carregar/trocar a grade consultada, e desenha cartões em colunas por dia e altura pela duração. Não confundir releitura ao abrir/recarregar com atualização contínua em outra aba já aberta. Como o leitor consulta a planilha central, **não lê as cópias departamentais**: um horário digitado em uma cópia não aparece antes de chegar à central. A documentação do legado não confirma que a v2.1 tenha sido implantada no `/exec`. Na plataforma, a prévia atual usa snapshot (§10.3), não dados de edição.
@@ -276,6 +277,25 @@ flowchart LR
       F --> H["Secretaria confere os dados da turma e seus ministrantes"]
     end
 ```
+
+### 9.8 Sugestões de dia e horário para optativas teóricas
+
+**DECIDIDO (Caio).** Oferecer uma ação opcional de sugestão em dois sentidos:
+
+| O docente informa | O sistema sugere |
+| --- | --- |
+| Dia em que pode ir ao Instituto (ex.: quarta) | Horários que cabem naquele dia, ordenados com preferência pelos de menor sobreposição com outras optativas. |
+| Hora a partir da qual pode começar (ex.: 16h) | Dias e horários com início nessa hora ou depois, dentro das faixas válidas do ciclo, com preferência pelos de menor sobreposição com outras optativas. |
+
+Considerar **todo o intervalo da aula**, não apenas o início. Excluir os horários que cruzam obrigatória do mesmo semestre ideal (§9.1) ou a faixa institucional de segunda à tarde (§9.9). Sobreposição com outra optativa ajuda a ordenar, mas **não invalida** a opção. Ler os horários já registrados no ciclo, incluindo as ofertas provisórias nas condições do §9.5. Quem escolhe o horário é o docente; a sugestão não grava nem reserva por conta própria, não garante sala nem substitui a validação ao salvar/enviar.
+
+**PROPOSTA (UX):** permitir combinar dia e hora mínima, exibir só algumas opções na primeira tela com o motivo (“sem optativas sobrepostas”, “cruza 1 optativa”) e avisar quando a carga inteira não cabe no recorte, sem mudar o filtro automaticamente. **EM ABERTO:** conjunto de inícios permitidos, limite da janela letiva, regras de desempate e quais optativas usar no cálculo, inclusive habilitações. Tratar encontros divididos apenas se a divisão for aprovada.
+
+### 9.9 Horário institucional reservado: segunda-feira à tarde
+
+**DECIDIDO (Caio).** Toda segunda-feira, **das 13h30 às 18h**, fica reservada para reuniões institucionais (CG, Congregação e CTA). Docentes e secretarias não podem cadastrar ou alterar horários de modo que uma aula ocupe qualquer parte desse intervalo. Excluir a faixa da sugestão e bloquear também a tentativa de informar horário manualmente, com aviso imediato sem apagar a digitação e verificação no servidor. Ex.: segunda das 13h às 15h cruza a faixa e é inválida, mesmo começando antes das 13h30. Terminar exatamente às 13h30 não é cruzar a faixa; começar às 18h não é impedido **por esta regra**, mas depende dos demais horários permitidos.
+
+**Exceção (DECIDIDO).** Somente o Serviço de Graduação cadastra aula nesse intervalo, mediante autorização especial da **Comissão de Graduação**. Não criar um botão de exceção para docentes ou secretarias; não tratar a existência de uma aula autorizada como liberação da faixa para outras ofertas. A exceção à faixa não dispensa as demais regras. **EM ABERTO:** como comprovar, registrar e auditar a autorização, como representar exceções históricas no carregamento e como a Graduação trata correções de exceções já cadastradas.
 
 ## 10. Integração com o que já existe (FATO DO CÓDIGO)
 
@@ -347,6 +367,9 @@ Cenários de aceite propostos para as regras já decididas (não encerram o chec
 
 - Ao marcar uma obrigatória, a indicação chega à secretaria sem abrir formulário de horário ou vagas. Não selecionar uma optativa na lista pessoal não é declaração de não oferta. Quatro co-docentes editam a mesma optativa sem assumir titularidade; o ajuste de 20 para 22 vagas altera um único total. A mesma disciplina em duas turmas tem edições independentes; quem só vê uma turma na lista não ganha edição.
 
+- O filtro “quarta” só sugere horários de quarta que acomodam a aula inteira; “a partir das 16h” só sugere inícios às 16h ou depois. Obrigatória do mesmo semestre exclui candidato; sobreposição com optativa muda a preferência, sem tornar o horário inválido.
+- Sugestão e cadastro manual rejeitam um horário que cruza segunda 13h30–18h, mesmo se começa antes da faixa; tentativa por docente ou secretaria também é rejeitada no servidor. O cadastro excepcional fica restrito à Graduação com autorização da CG.
+
 Outros tópicos propostos (não são critérios ainda):
 
 - [ ] Autorização no servidor por operação, perfil e escopo (não só menu visível)
@@ -393,6 +416,8 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | Docente marca as disciplinas que vai ministrar e passa para uma lista filtrada. Obrigatórias ficam sem ação adicional de horário/vagas; seguem para preenchimento detalhado apenas as optativas teóricas aplicáveis, com práticas separadas. | Caio aprovou a triagem inicial e pediu sugestão para turmas com vários docentes. | **DECIDIDO (Caio)** para a triagem, §9.7. A proposta levantada na ocasião foi substituída pela decisão de edição compartilhada abaixo. |
 | 06/12/2026 (America/Sao_Paulo) | Uma ficha por turma, sem dono. Todos que marcarem que ministram aquela turma podem editar os campos compartilhados da optativa. Obrigatórias continuam com horários e vagas fixos. | Caio descartou “Assumir preenchimento” e pediu edição pelos co-docentes, inclusive ajuste do total de vagas. | **DECIDIDO (Caio)**, §9.7. |
 | 06/12/2026 (America/Sao_Paulo) | Avisar quando editar o mesmo dado simultaneamente para não sobrescrever uma alteração recente sem aviso, preservando o que foi digitado e sem travar a ficha. | Caio concordou com a proteção sugerida para a ficha de co-docência. | **DECIDIDO (Caio)**, §9.7. |
+| 06/12/2026 (America/Sao_Paulo) | Sugestões para optativas a partir do dia disponível ou do horário mínimo; considerar a duração inteira, excluir choque com obrigatórias do mesmo semestre e preferir menos sobreposição com optativas. | Caio deu os exemplos “só vou de quarta” e “só posso a partir das 16h”. | **DECIDIDO (Caio)**, §9.8. |
+| 06/12/2026 (America/Sao_Paulo) | Segunda-feira, 13h30–18h, bloqueada para horários de aulas, salvo cadastro pela Graduação mediante autorização especial da CG. | Caio explicou a reserva para CG, Congregação e CTA. | **DECIDIDO (Caio)**, §9.9. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
@@ -517,9 +542,9 @@ Optativa B · Turma 01
 
 Manter “Rever seleção” disponível para voltar à lista completa; não obrigar o docente a marcar “Não” para cada disciplina que não vai ministrar. Exibir os mesmos dados para todos os co-docentes; não pedir que cada professor envie separadamente nem esconder campos atrás de um botão para assumir. Nome, ações e posicionamento são ilustrativos.
 
-### 14.7 Mapa de concentração e melhorias opcionais (PROPOSTA)
+### 14.7 Mapa de concentração e melhorias da grade
 
-**Mapa de calor enxuto.** Continuar como modo separado, ao lado de Semana/Agenda, com o mesmo recorte de semestre ideal e opção “Todos”; não ocupar espaço no formulário de optativa por padrão. Ordenar o conteúdo: filtro na primeira linha, matriz semanal no centro, uma legenda curta. Remover o selo de pico e as barras laterais da visão padrão. Detalhes só ao abrir uma célula, abaixo da matriz ou em painel no celular. Exibir o número além da cor; zero significa “nenhuma turma registrada neste recorte”, não “horário garantidamente disponível”.
+**PROPOSTA — mapa de calor enxuto.** Continuar como modo separado, ao lado de Semana/Agenda, com o mesmo recorte de semestre ideal e opção “Todos”; não ocupar espaço no formulário de optativa por padrão. Ordenar o conteúdo: filtro na primeira linha, matriz semanal no centro, uma legenda curta. Remover o selo de pico e as barras laterais da visão padrão. Detalhes só ao abrir uma célula, abaixo da matriz ou em painel no celular. Exibir o número além da cor; zero significa “nenhuma turma registrada neste recorte”, não “horário garantidamente disponível”.
 
 ```text
 GRADE · [Semana] [Agenda] [Mapa de calor]
@@ -534,10 +559,20 @@ Semestre ideal: [6º ▾]
 
 **Proposta de contagem:** blocos de 30 min alinhados à grade e faixas de cor fixas com legenda (por exemplo, 1 / 2–3 / 4+), para que a mesma contagem não troque de cor ao mudar de filtro. Usar a grade do ciclo e contar cada turma com aula naquele intervalo, incluindo ofertas provisórias conforme §9.5; não contar um bloco por ministrante, práticas sem horário ou ofertas retiradas. Rotular “turmas no intervalo”, não “simultâneas”, se os inícios e fins puderem cair dentro do bloco. Não usar o mapa para acusar conflito ou inferir disponibilidade de sala.
 
-**Mais duas melhorias para discutir:**
+**Sugestões de horário (funcionalidade decidida; desenho proposto):**
 
-1. **Ver horários que encaixam.** Uma ação opcional no campo de horário destaca alguns inícios em que cabe a carga inteira da optativa sem cruzar obrigatória do mesmo semestre ideal. Entre horários válidos, pode destacar os menos concentrados. Optativa sobreposta não impede a sugestão, nada é preenchido sem escolha do docente e a validação do servidor permanece. Não supor disponibilidade de sala e docente.
-2. **Ver mudanças desde a última conferência.** Após edição/reabertura, oferecer a secretaria e Graduação uma visão “O que mudou?” com o essencial, por exemplo “quarta 08h → quinta 10h” ou “20 → 22 vagas”. Mostrar alterações sob demanda, não pôr histórico no meio da ficha. Depende dos contratos de revisão e do histórico (§§4, 9.7, 12).
+```text
+[Ver horários que encaixam]
+Dia disponível  [Qualquer dia ▾]  Ex.: quarta
+Posso começar a partir de [__:__]  Ex.: 16:00
+[Mostrar opções]
+  Qua 08:00–11:00 · sem optativa sobreposta      [Escolher]
+  Qua 09:00–12:00 · cruza 1 optativa              [Escolher]
+```
+
+O exemplo de resultados representa o filtro só por quarta, sem hora mínima preenchida. Se o intervalo reservado aparecer no quadro semanal ou mapa, distinguir visualmente **“Reservado para reuniões”** de **“sem aulas registradas”**. Se houver aula autorizada, ela aparece conforme as regras normais de visibilidade sem tornar a faixa disponível para edição docente.
+
+**PROPOSTA — ver mudanças desde a última conferência.** Após edição/reabertura, oferecer a secretaria e Graduação uma visão “O que mudou?” com o essencial, por exemplo “quarta 08h → quinta 10h” ou “20 → 22 vagas”. Mostrar alterações sob demanda, não pôr histórico no meio da ficha. Depende dos contratos de revisão e do histórico (§§4, 9.7, 12).
 
 ### 14.8 Como passar isto para o agente de código
 
