@@ -94,7 +94,7 @@ export function renderShell(state,body){
 function modulesGrid(ids){
  return '<div class="module-grid">'+ids.map(id=>{
  const m=byId[id];
- return '<a class="module-tile" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">'+(['trancamento-total','abertura-form','exclusao-form','trancamento-parcial','intercambio-form'].includes(id)&&trtAtivo()?'Abrir formulário':'Abrir prévia')+' '+icon("arrow-right",16)+'</span></a>';
+ return '<a class="module-tile" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">'+(id==='intercambio-form'?(trtAtivo()?'Abrir formulário / Open form':'Abrir prévia / Open preview'):(['trancamento-total','abertura-form','exclusao-form','trancamento-parcial'].includes(id)&&trtAtivo()?'Abrir formulário':'Abrir prévia'))+' '+icon("arrow-right",16)+'</span></a>';
  }).join("")+'</div>';
 }
 function renderHome(){

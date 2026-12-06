@@ -73,13 +73,19 @@ test('MIX no Chromium: janela, envio, decisão e capturas', { timeout: 180000 },
   await aluno.locator('[data-mix-form]').waitFor();
   assert.match(await aluno.locator('[data-mix-host]').innerText(), /Aberto para inclusão e exclusão de disciplinas/);
   assert.match(await aluno.locator('[data-mix-host]').innerText(), /Course enrollment/);
+  assert.match(await aluno.locator('[data-mix-host]').innerText(), /Full name/);
+  assert.match(await aluno.locator('[data-mix-host]').innerText(), /Submit/);
   const pasta = process.env.GRADIP_MIX_REPORT_DIR;
-  if (pasta) { mkdirSync(pasta, { recursive: true }); await aluno.screenshot({ path: join(pasta, 'formulario-intercambista.png'), fullPage: true }); }
+  if (pasta) { mkdirSync(pasta, { recursive: true }); await aluno.screenshot({ path: join(pasta, 'formulario-intercambista.png'), fullPage: true }); await aluno.locator('[value="EXCLUSAO"]').check(); await aluno.locator('[data-mix-form]').waitFor(); await aluno.screenshot({ path: join(pasta, 'formulario-exclusao-intercambista.png'), fullPage: true }); await aluno.locator('[value="INCLUSAO"]').check(); }
   await aluno.locator('[name="codigo"]').fill('PSA0001');
   await aluno.locator('[name="turma"]').fill('1');
   await aluno.getByRole('button', { name: 'Enviar / Submit' }).click();
   await aluno.locator('[data-mix-receipt]').waitFor();
   assert.match(await aluno.locator('[data-mix-receipt]').innerText(), /INT-20271-/);
+  assert.match(await aluno.locator('[data-mix-receipt]').innerText(), /Under review/);
+  const confirmacao = await um(c.db, "SELECT corpo_texto AS corpo, assunto FROM int_mensagens WHERE finalidade = 'MIX.CONFIRMACAO'");
+  assert.match(confirmacao.assunto, /Course Inclusion Request/);
+  if (pasta) await capturarEmail(browser, confirmacao.assunto, confirmacao.corpo, join(pasta, 'email-intercambista.png'));
   const equipe = await pagina('sub-ficticio-2', 'dois@exemplo.invalid', EQUIPE + '/#/servidor/gerenciador-intercambio');
   await equipe.getByRole('button', { name: 'Decidir / Decide' }).waitFor();
   assert.match(await equipe.locator('[data-mix-host]').innerText(), /PSA0001/);
@@ -90,4 +96,16 @@ test('MIX no Chromium: janela, envio, decisão e capturas', { timeout: 180000 },
   await equipe.getByRole('button', { name: 'Salvar / Save' }).click();
   await equipe.getByText('Decisão registrada').waitFor();
   assert.equal((await um(c.db, "SELECT estado_codigo AS e FROM sol_solicitacoes WHERE tipo_codigo='MIX'")).e, 'CONCLUIDO');
+  const resultado = await um(c.db, "SELECT corpo_texto AS corpo, assunto FROM int_mensagens WHERE finalidade = 'MIX.RESULTADO'");
+  assert.match(resultado.assunto, /Update on Your Enrollment/);
+  assert.match(resultado.corpo.split('------------------------------')[1], /Best regards/);
+  if (pasta) await capturarEmail(browser, resultado.assunto, resultado.corpo, join(pasta, 'email-resultado-intercambista.png'));
 });
+
+async function capturarEmail(browser, assunto, corpo, caminho) {
+  const page = await browser.newPage();
+  const texto = `${assunto}\n\n${corpo}`.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  await page.setContent(`<!doctype html><meta charset="utf-8"><title>${assunto}</title><body style="font:16px/1.5 Georgia, serif; max-width:720px; margin:32px auto; white-space:pre-wrap; color:#172033">${texto}</body>`);
+  await page.screenshot({ path: caminho, fullPage: true });
+  await page.close();
+}

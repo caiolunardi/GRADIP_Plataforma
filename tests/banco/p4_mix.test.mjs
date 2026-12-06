@@ -64,6 +64,11 @@ test('MIX: inclusão e exclusão seguem o resultado, a conta e a decisão penden
   assert.match(mensagem.assunto, /Course Inclusion Request/);
   assert.match(mensagem.corpo_texto, new RegExp(enviado.protocolo));
   assert.match(mensagem.corpo_texto, /Good morning/);
+  const confirmacaoEn = mensagem.corpo_texto.split('------------------------------')[1];
+  assert.match(confirmacaoEn, /class 1/);
+  assert.match(confirmacaoEn, /Protocol: /);
+  assert.match(confirmacaoEn, /Best regards/);
+  assert.doesNotMatch(confirmacaoEn, /\bturma\b/);
   assert.equal((await um(c.db, 'SELECT email_envio AS email FROM sol_solicitacoes WHERE id = ?1', enviado.id)).email, 'um@exemplo.invalid');
   const equipe = await c.equipe();
   const fila = (await equipe('MIX.PEDIDOS.LISTAR', { aba: 'INCLUSAO' })).resultado;
@@ -82,6 +87,12 @@ test('MIX: inclusão e exclusão seguem o resultado, a conta e a decisão penden
   assert.match(aviso.corpo_texto, /PSA0001/);
   assert.match(aviso.corpo_texto, /Turma sem vagas/);
   assert.match(aviso.corpo_texto, /Reason: Turma sem vagas/);
+  const resultadoEn = aviso.corpo_texto.split('------------------------------')[1];
+  assert.match(resultadoEn, /Good morning/);
+  assert.match(resultadoEn, /class 1/);
+  assert.match(resultadoEn, /Protocol:/);
+  assert.match(resultadoEn, /Best regards/);
+  assert.doesNotMatch(resultadoEn, /\bturma\b/);
   assert.doesNotMatch(aviso.corpo_texto, /PSE0003 — turma 2\n\nAtenciosamente/);
   const depois = await corpo(await c.chamar('MIX.FORMULARIO.CONSULTAR'));
   assert.deepEqual(depois.matriculadas.map((x) => x.codigo), ['PSA0001']);

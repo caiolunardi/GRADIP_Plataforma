@@ -4,14 +4,14 @@ import { esc } from '../ui/escape.js';
 import { montarLoginGoogle } from '../ui/google-login.js';
 import { captureFocus, restoreFocus } from '../ui/focus.js';
 import { criarClienteTrt, trtConfig } from './trancamento-total.js';
-import { LIMITE_DISCIPLINAS } from '../../shared/intercambio-texto.mjs';
+import { LIMITE_DISCIPLINAS, TEXTOS_ALUNO as T, junto, mensagemAluno } from '../../shared/intercambio-texto.mjs';
 
-export const mixHost = (modo = 'aluno') => `<section data-mix-host data-modo="${modo}" aria-label="Matrícula dos intercambistas / Exchange course requests"><p role="status">Carregando a matrícula dos intercambistas… / Loading course requests…</p></section>`;
+export const mixHost = (modo = 'aluno') => `<section data-mix-host data-modo="${modo}" aria-label="${junto(T.titulo)}"><p role="status">${junto(T.carregando)}</p></section>`;
 const btn = (rotulo, acao, extra = '') => `<button type="button" class="btn btn-secondary" data-mix="${acao}" ${extra}>${rotulo}</button>`;
 const data = (v) => (v ? new Date(v).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '');
 
 export function renderMixEstatico() {
-  return `<section class="panel" lang="pt"><h2>Inclusão e exclusão de disciplinas / Course Add &amp; Drop</h2><p>Para estudantes intercambistas. For exchange students.</p><p>As janelas de inclusão e de exclusão são independentes. Cada uma abre e fecha no calendário do Serviço de Graduação.</p><p>Inclusion and removal have separate deadlines.</p></section>`;
+  return `<section class="panel" lang="pt"><h2>${junto(T.titulo).replace('&', '&amp;')}</h2><p>${T.publico.pt} ${T.publico.en}</p><p>${T.janelas.pt}</p><p>${T.janelas.en}</p></section>`;
 }
 
 function aviso(s) {
@@ -22,9 +22,11 @@ function ok(s) {
 }
 
 export function renderMix(s, modo = 'aluno') {
-  if (s.carregando) return '<p role="status">Carregando a matrícula dos intercambistas… / Loading course requests…</p>';
+  if (s.carregando) return `<p role="status">${junto(T.carregando)}</p>`;
   if (!s.context) {
-    return `${aviso(s)}<section class="panel"><h2>${modo === 'aluno' ? 'Entre para pedir disciplinas / Sign in to request courses' : 'Acesso da equipe / Staff access'}</h2><p>Use a conta habilitada no GRADIP. Use your enabled GRADIP account.</p><div data-mix-google></div>${btn('Tentar de novo / Try again', 'carregar')}</section>`;
+    const titulo = modo === 'aluno' ? junto(T.entrar) : 'Acesso da equipe';
+    const ajuda = modo === 'aluno' ? `${T.entrarAjuda.pt} ${T.entrarAjuda.en}` : 'Use a conta habilitada no GRADIP.';
+    return `${aviso(s)}<section class="panel"><h2>${titulo}</h2><p>${ajuda}</p><div data-mix-google></div>${btn(modo === 'aluno' ? junto(T.tentar) : 'Tentar de novo', 'carregar')}</section>`;
   }
   return modo === 'equipe' ? renderEquipe(s) : renderAluno(s);
 }
@@ -33,27 +35,28 @@ function renderAluno(s) {
   const c = s.context;
   const d = s.draft;
   const aberto = d.modalidade === 'EXCLUSAO' ? c.exclusao_aberta === 1 : c.inclusao_aberta === 1;
-  const linhas = (d.disciplinas ?? []).map((item, i) => `<div class="field-grid"><label class="field"><span>Disciplina ${i + 1} / Course ${i + 1}</span><input name="codigo" data-linha="${i}" maxlength="80" value="${esc(item.codigo)}" required></label><label class="field"><span>Turma / Class</span><input name="turma" data-linha="${i}" maxlength="20" value="${esc(item.turma)}"></label>${btn('Remover / Remove', 'remover', `data-linha="${i}"`)}</div>`).join('');
-  const caixas = (c.matriculadas ?? []).map((m) => `<label class="field"><input type="checkbox" name="excluir" value="${esc(m.chave)}" data-codigo="${esc(m.codigo)}" data-turma="${esc(m.turma ?? '')}" ${m.exclusao_pendente ? 'disabled' : ''} ${(d.excluir ?? []).includes(m.chave) ? 'checked' : ''}> ${esc(m.codigo)}${m.turma ? ` — turma ${esc(m.turma)}` : ''}${m.exclusao_pendente ? ' — Solicitação de exclusão em análise pelo Serviço de Graduação / Removal request under review' : ''}</label>`).join('') || '<p>Nenhuma disciplina com inclusão deferida. / No approved course to remove.</p>';
-  const recibo = s.recibo ? `<section class="panel" data-mix-receipt tabindex="-1"><h2>Pedido registrado / Request received</h2><p>Protocolo / Protocol <strong class="mono">${esc(s.recibo.protocolo ?? s.recibo.id)}</strong></p><p>A confirmação segue para o e-mail da sua conta. / The confirmation goes to your account email.</p>${btn('Novo pedido / New request', 'novo')}</section>` : '';
+  const linhas = (d.disciplinas ?? []).map((item, i) => `<div class="field-grid"><label class="field"><span>${T.disciplina.pt} ${i + 1} / ${T.disciplina.en} ${i + 1}</span><input name="codigo" data-linha="${i}" maxlength="80" value="${esc(item.codigo)}" placeholder="${junto(T.codigoPlaceholder)}" required></label><label class="field"><span>${junto(T.turma)}</span><input name="turma" data-linha="${i}" maxlength="20" value="${esc(item.turma)}" placeholder="${junto(T.turmaPlaceholder)}"></label>${btn(junto(T.remover), 'remover', `data-linha="${i}"`)}</div>`).join('');
+  const caixas = (c.matriculadas ?? []).map((m) => `<label class="field"><input type="checkbox" name="excluir" value="${esc(m.chave)}" data-codigo="${esc(m.codigo)}" data-turma="${esc(m.turma ?? '')}" ${m.exclusao_pendente ? 'disabled' : ''} ${(d.excluir ?? []).includes(m.chave) ? 'checked' : ''}> ${esc(m.codigo)}${m.turma ? ` — ${T.turmaMin.pt} ${esc(m.turma)} / ${T.turmaMin.en} ${esc(m.turma)}` : ''}${m.exclusao_pendente ? ` — ${junto(T.exclusaoPendente)}` : ''}</label>`).join('') || `<p>${junto(T.semMatricula)}</p>`;
+  const itensRecibo = (s.recibo?.disciplinas ?? []).map((item) => `<li>${esc(item.codigo)}${item.turma ? ` — ${T.turmaMin.pt} ${esc(item.turma)} / ${T.turmaMin.en} ${esc(item.turma)}` : ''} · ${junto(T.emAnalise)}</li>`).join('');
+  const recibo = s.recibo ? `<section class="panel" data-mix-receipt tabindex="-1"><h2>${junto(T.reciboTitulo)}</h2><p>${junto(T.protocolo)} <strong class="mono">${esc(s.recibo.protocolo ?? s.recibo.id)}</strong></p>${itensRecibo ? `<ul>${itensRecibo}</ul>` : ''}<p>${T.reciboAjuda.pt} ${T.reciboAjuda.en}</p>${btn(junto(T.novo), 'novo')}</section>` : '';
   return `${aviso(s)}${ok(s)}${recibo}<p class="notice notice-info" role="status">${esc(c.selo?.statusTexto ?? '')}<br>${esc(c.selo?.statusTextoEn ?? '')}</p>
     <form data-mix-form novalidate><fieldset ${s.busy ? 'disabled' : ''}>
-      <section class="panel"><h2>Identificação / Student identification</h2>
-        <p>E-mail / Email <strong>${esc(c.email ?? '')}</strong></p>
-        <label class="field"><span>Nome completo / Full name</span><input name="nome" maxlength="200" value="${esc(d.nome)}" ${c.cadastro && c.nome ? 'readonly' : ''} required></label>
-        <label class="field"><span>Número USP / USP number</span><input name="numero_usp" inputmode="numeric" maxlength="15" value="${esc(d.numero)}" ${c.numero_usp ? 'readonly' : ''} required></label>
+      <section class="panel"><h2>${junto(T.identificacao)}</h2>
+        <p>${junto(T.email)} <strong>${esc(c.email ?? '')}</strong></p>
+        <label class="field"><span>${junto(T.nome)}</span><input name="nome" maxlength="200" value="${esc(d.nome)}" placeholder="${junto(T.nomePlaceholder)}" ${c.cadastro && c.nome ? 'readonly' : ''} required></label>
+        <label class="field"><span>${junto(T.numero)}</span><input name="numero_usp" inputmode="numeric" maxlength="15" value="${esc(d.numero)}" placeholder="${junto(T.numeroPlaceholder)}" ${c.numero_usp ? 'readonly' : ''} required></label>
       </section>
-      <section class="panel"><h2>Tipo / Request type</h2>
-        <label class="field"><input type="radio" name="modalidade" value="INCLUSAO" ${d.modalidade !== 'EXCLUSAO' ? 'checked' : ''}> Matrícula em disciplinas / Course enrollment</label>
-        <label class="field"><input type="radio" name="modalidade" value="EXCLUSAO" ${d.modalidade === 'EXCLUSAO' ? 'checked' : ''}> Exclusão de disciplinas / Course removal</label>
+      <section class="panel"><h2>${junto(T.tipo)}</h2>
+        <label class="field"><input type="radio" name="modalidade" value="INCLUSAO" ${d.modalidade !== 'EXCLUSAO' ? 'checked' : ''}> ${junto(T.inclusao)}</label>
+        <label class="field"><input type="radio" name="modalidade" value="EXCLUSAO" ${d.modalidade === 'EXCLUSAO' ? 'checked' : ''}> ${junto(T.exclusao)}</label>
       </section>
-      <section class="panel"><h2>Disciplinas / Courses</h2>
-        ${d.modalidade === 'EXCLUSAO' ? caixas : `${linhas}${btn('Adicionar disciplina / Add course', 'adicionar')}`}
-        ${(c.pendentes_inclusao ?? []).length && d.modalidade !== 'EXCLUSAO' ? `<p>Já em análise / Already under review: ${esc(c.pendentes_inclusao.join(', '))}</p>` : ''}
-        <label class="field"><span>Observações / Notes</span><textarea name="observacoes" maxlength="2000">${esc(d.observacoes ?? '')}</textarea></label>
-        <p>Depois do envio, o Serviço de Graduação analisa cada disciplina e avisa o resultado neste e-mail. / After you submit, the office reviews each course and writes to this email.</p>
+      <section class="panel"><h2>${junto(T.disciplinas)}</h2>
+        ${d.modalidade === 'EXCLUSAO' ? caixas : `${linhas}${btn(junto(T.adicionar), 'adicionar')}`}
+        ${(c.pendentes_inclusao ?? []).length && d.modalidade !== 'EXCLUSAO' ? `<p>${junto(T.jaEmAnalise)}: ${esc(c.pendentes_inclusao.join(', '))}</p>` : ''}
+        <label class="field"><span>${junto(T.observacoes)}</span><textarea name="observacoes" maxlength="2000" placeholder="${junto(T.notasPlaceholder)}">${esc(d.observacoes ?? '')}</textarea></label>
+        <p>${T.ajuda.pt} ${T.ajuda.en}</p>
       </section>
-      <div class="form-footer">${btn(aberto ? 'Enviar / Submit' : 'Fora do período / Outside the deadline', 'enviar', aberto && !s.busy ? '' : 'disabled')}</div>
+      <div class="form-footer">${btn(aberto ? junto(T.enviar) : junto(T.fechado), 'enviar', aberto && !s.busy ? '' : 'disabled')}</div>
     </fieldset></form>`;
 }
 
@@ -91,10 +94,10 @@ export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}
     const alvo = host?.querySelector('[data-mix-google]');
     if (!alvo || !api) return;
     const stamp = geracao;
-    await montarLoginGoogle(alvo, config.googleClient, async (credential) => { try { await api.entrar(credential); if (stamp === geracao) await carregar(); } catch (e) { if (stamp === geracao) { s.erro = e.message; paint(); } } }, () => stamp === geracao);
+    await montarLoginGoogle(alvo, config.googleClient, async (credential) => { try { await api.entrar(credential); if (stamp === geracao) await carregar(); } catch (e) { if (stamp === geracao) { s.erro = modo === 'aluno' ? mensagemAluno(e.codigo) : e.message; paint(); } } }, () => stamp === geracao);
   }
   async function carregar() {
-    if (!api) { s.carregando = false; s.erro = 'O serviço conectado não está disponível neste ambiente.'; paint(); return; }
+    if (!api) { s.carregando = false; s.erro = modo === 'aluno' ? junto(T.indisponivel) : 'O serviço conectado não está disponível neste ambiente.'; paint(); return; }
     const stamp = geracao;
     s.carregando = !s.context;
     s.erro = '';
@@ -111,7 +114,7 @@ export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}
       }
     } catch (e) {
       if (stamp !== geracao) return;
-      s.erro = e.message;
+      s.erro = modo === 'aluno' ? mensagemAluno(e.codigo) : e.message;
       if (['SESSAO_AUSENTE', 'SESSAO_INVALIDA'].includes(e.codigo)) s.context = null;
     } finally { if (stamp === geracao) { s.carregando = false; paint(); } }
   }
@@ -136,10 +139,10 @@ export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}
     try {
       const r = await api.operacao('MIX.PEDIDO.ENVIAR', s.intencao.dados, s.intencao.execucao_id);
       if (stamp !== geracao) return;
-      s.recibo = r.resultado; s.intencao = null; s.draft = { modalidade: d.modalidade, disciplinas: [{ codigo: '', turma: '' }], excluir: [], nome: s.context.nome || d.nome, numero: s.context.numero_usp || d.numero };
+      s.recibo = { ...r.resultado, disciplinas }; s.intencao = null; s.draft = { modalidade: d.modalidade, disciplinas: [{ codigo: '', turma: '' }], excluir: [], nome: s.context.nome || d.nome, numero: s.context.numero_usp || d.numero };
       onDirty(false);
       await carregar();
-    } catch (e) { if (stamp === geracao) { s.erro = e.message; if (e.codigo !== 'TRANSPORTE') s.intencao = null; } }
+    } catch (e) { if (stamp === geracao) { s.erro = mensagemAluno(e.codigo); if (e.codigo !== 'TRANSPORTE') s.intencao = null; } }
     finally { if (stamp === geracao) { s.busy = false; paint(); host.querySelector('[data-mix-receipt], [data-mix-error]')?.focus(); } }
   }
   async function salvar() {
@@ -184,7 +187,7 @@ export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}
         else if (a === 'enviar') void enviar();
         else if (a === 'novo') { s.recibo = null; paint(); }
         else if (a === 'aba') { s.aba = b.dataset.aba; s.ficha = null; s.termo = ''; void carregar(); }
-        else if (a === 'abrir') void (async () => { try { s.ficha = (await api.operacao('MIX.PEDIDO.ABRIR', { id: b.dataset.id })).resultado; s.erro = ''; paint(); host.querySelector('[data-mix-dialog]')?.focus(); } catch (err) { s.erro = err.message; paint(); } })();
+        else if (a === 'abrir') void (async () => { try { s.ficha = (await api.operacao('MIX.PEDIDO.ABRIR', { id: b.dataset.id })).resultado; s.erro = ''; paint(); host.querySelector('[data-mix-dialog]')?.focus(); } catch (err) { s.erro = modo === 'aluno' ? mensagemAluno(err.codigo) : err.message; paint(); } })();
         else if (a === 'fechar') { s.ficha = null; paint(); }
         else if (a === 'salvar' || a === 'buscar') { if (a === 'buscar') s.termo = host.querySelector('[name="termo"]')?.value ?? ''; if (a === 'salvar') void salvar(); else void carregar(); }
       }, o);
