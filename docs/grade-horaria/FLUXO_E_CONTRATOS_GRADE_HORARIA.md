@@ -29,7 +29,7 @@
 
 ## 1. Objetivo e escopo
 
-**DECIDIDO (Caio), 06/12/2026:** priorizar neste recorte o fluxo das disciplinas teóricas, com dia e horário. O fluxo de práticas será detalhado separadamente após a leitura da planilha atual; suas regras básicas já confirmadas estão no §9.2. O restante do escopo da primeira versão funcional segue **EM ABERTO**.
+**DECIDIDO (Caio), 06/12/2026:** priorizar neste recorte o fluxo das disciplinas teóricas, com dia e horário. O fluxo de práticas será detalhado separadamente, usando como referência a planilha atual; suas regras básicas já confirmadas estão no §9.2. O restante do escopo da primeira versão funcional segue **EM ABERTO**.
 
 Prompt: quem elabora a grade, em que período, e o que a plataforma passa a fazer no lugar da planilha.
 
@@ -58,9 +58,9 @@ Prompt: quem elabora a grade, em que período, e o que a plataforma passa a faze
 | Ator | O que faz neste fluxo | Perfil no sistema (quando DECIDIDO) | Situação |
 | --- | --- | --- | --- |
 | Administrador mestre | | | **DECIDIDO (Caio), 06/12/2026 (America/Sao_Paulo):** só o administrador mestre cadastra pessoas e concede ou revoga permissões. O detalhe operacional do fluxo da grade (o que o mestre faz na elaboração) permanece **EM ABERTO**. |
-| Secretaria de departamento | | | **EM ABERTO.** Há perfil `gh.DEPARTAMENTO` no banco (**FATO DO CÓDIGO**, ver §10). Isso não define ainda as ações do fluxo. |
+| Secretaria de departamento | Confere os dados preenchidos pelos docentes na própria plataforma e encaminha a grade conferida à Graduação. Não repete a digitação em outro arquivo. | Mapeamento técnico **EM ABERTO**; existe `gh.DEPARTAMENTO` (**FATO DO CÓDIGO**, §10). | **DECIDIDO (Caio)** para conferência e encaminhamento. Possibilidade de corrigir ou devolver ainda **EM ABERTO**. |
 | Docente | Na entrada da grade, vê disciplinas do próprio departamento e as interdepartamentais (`470`), incluindo teóricas e práticas. O que informa em cada tipo está no §9. | Mapeamento técnico **EM ABERTO**; existe `gh.DOCENTE` (**FATO DO CÓDIGO**, §10). | **DECIDIDO (Caio), 06/12/2026**, para o recorte da entrada. Lotação, atribuição, coautoria e revisão de interdepartamentais ainda precisam de contrato. |
-| Serviço de Graduação | | | **EM ABERTO.** Há perfil `gh.OPERADOR` no banco (**FATO DO CÓDIGO**, ver §10). |
+| Serviço de Graduação | Recebe a grade conferida pela secretaria e dá a decisão final. | Mapeamento técnico **EM ABERTO**; existe `gh.OPERADOR` (**FATO DO CÓDIGO**, §10). | **DECIDIDO (Caio)** para recebimento e decisão final. |
 | Aluno | | | **EM ABERTO.** Hoje existe só a consulta demonstrativa `grade-aluno` (**FATO DO CÓDIGO**, ver §10). |
 | Chefia? | | | **EM ABERTO.** Confirmar se existe este ator e o que decide. |
 | Outro (completar): | | | **EM ABERTO.** |
@@ -69,17 +69,20 @@ Prompt: quem elabora a grade, em que período, e o que a plataforma passa a faze
 
 ## 4. Fluxo ponta a ponta, etapas e estados
 
-**DECIDIDO (Caio), 06/12/2026:** na primeira parte, o docente acessa as disciplinas do seu departamento e as interdepartamentais e preenche conforme o tipo. O fluxo geral é docente preenche → departamento confere → GRADIP decide. **EM ABERTO:** abertura do ciclo, estados persistidos, condições de entrega, devolução, ratificação formal, encerramento e relação com a publicação.
+**Como funciona hoje (relato confirmado do Caio).** A Graduação compartilha a planilha-mãe com as secretarias. Cada secretaria faz uma cópia, exclui as abas dos outros departamentos e compartilha com os docentes a sua aba e a de Interdepartamentais. Os docentes preenchem a cópia; a secretaria confere e redigita na planilha-mãe. As validações da planilha não impedem que chegue à Graduação, por exemplo, uma oferta sem vagas informadas ou sem ministrante.
+
+**DECIDIDO (Caio), 06/12/2026:** no fluxo novo, o docente preenche direto na plataforma; a secretaria confere os mesmos dados, sem duplicação da digitação, e encaminha a grade à Graduação. A submissão só é permitida com 100% dos dados obrigatórios aplicáveis preenchidos (§9.4). A Graduação dá a decisão final. Se o departamento quiser levar a grade ao seu Conselho antes de encaminhá-la, isso é política interna: não impor reunião ou aprovação do Conselho como etapa do sistema.
+
+**EM ABERTO:** abertura do ciclo, envio docente como ato separado, estados persistidos, regra de devolução/correção, registro do aval além do encaminhamento, encerramento e relação com a publicação.
 
 Há um protótipo visual de quatro telas no Portal dos Servidores (**FATO DO CÓDIGO**, §10). O próprio documento do protótipo declara que **não constitui regra de negócio aprovada** (`docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`). Não copiar esses estados para o código funcional sem o Caio marcar DECIDIDO.
 
 | Ordem | Etapa | Quem age | Estado de entrada | Estado de saída | Situação |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | **EM ABERTO** |
-| 2 | | | | | **EM ABERTO** |
-| 3 | | | | | **EM ABERTO** |
-| 4 | | | | | **EM ABERTO** |
-| 5 | | | | | **EM ABERTO** |
+| 1 | Preencher diretamente na plataforma | Docente | **EM ABERTO** | **EM ABERTO** | Responsabilidade **DECIDIDA** |
+| 2 | Conferir os mesmos dados da plataforma | Secretaria | **EM ABERTO** | **EM ABERTO** | Responsabilidade **DECIDIDA** |
+| 3 | Encaminhar a grade conferida; bloquear se faltarem dados obrigatórios | Secretaria / sistema | **EM ABERTO** | **EM ABERTO** | Responsabilidade e trava de completude **DECIDIDAS** |
+| 4 | Receber e dar a decisão final | Graduação | **EM ABERTO** | **EM ABERTO** | Responsabilidade **DECIDIDA** |
 
 O diagrama representa responsabilidades e a bifurcação do preenchimento, **não** nomes de estados, rotas ou botões aprovados.
 
@@ -97,12 +100,16 @@ flowchart TD
     S --> T["Conferência e envio da prática: a detalhar"]
     E --> F{"Sobrepõe obrigatória do mesmo semestre ideal?"}
     F -->|Sim| G["Horário da optativa não é válido"]
-    F -->|Não| H["Segue para conferência departamental"]
+    F -->|Não| H["Secretaria confere os dados que o docente registrou na plataforma"]
     D --> H
-    H --> I["GRADIP decide"]
+    H --> J{"Todos os dados obrigatórios estão completos?"}
+    J -->|Não| K["Envio bloqueado até completar as pendências"]
+    K --> H
+    J -->|Sim| L["Secretaria encaminha a grade conferida"]
+    L --> I["Graduação recebe e dá a decisão final"]
 ```
 
-O que fazer na interface após detectar conflito, em que etapa barrar a passagem, e se haverá divisão em encontros continuam nos pontos em aberto do §9.
+O retorno do diagrama indica nova conferência após resolver pendências, sem definir quem corrige ou como se devolve. Decidir ainda a experiência de aviso de conflito e a divisão em encontros (§9).
 
 ## 5. Calendário e prazos
 
@@ -196,14 +203,24 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 
 **Operação atual informada pelo Caio.** A Graduação cadastra no Júpiter as turmas práticas que têm vagas, sem informar dia ou horário. No campo **Atividade didática**, indica **aulas práticas com horário variável** e define a carga horária que vai para o currículo do docente. Esse relato não autoriza o portal a lançar no Júpiter nem a calcular automaticamente a carga da atividade.
 
-**EM ABERTO:** conferir com a planilha como a prática é apresentada, como se organiza quando também há componente teórico e como passa por conferência, envio e consolidação. Não aplicar às práticas, por inferência, a divisão de vagas por público prevista para optativas teóricas.
+**FATO DA PLANILHA 2027/1 (estrutura confirmada pelo Caio):** há um bloco separado para as práticas nas abas de departamento e de Interdepartamentais, com colunas para docente ministrante e turma, e uma coluna de vagas para cada prática. Isso descreve a planilha, não define campos adicionais a preencher no portal.
+
+**EM ABERTO:** definir como apresentar a prática, como organizar quando também há componente teórico e como passa por conferência, envio e consolidação. Não aplicar às práticas, por inferência, a divisão de vagas por público prevista para optativas teóricas.
 
 ### 9.3 Pontos ainda em aberto
 
 - **PROPOSTA (Caio):** oferecer opção para dividir a carga em mais de um encontro semanal, mantendo encontro único como caminho comum. Ex.: quarta-feira e segunda-feira com duas horas cada para quatro créditos-aula. Se aprovada, fechar como indicar duração de cada encontro, validar a soma semanal e avaliar conflito por encontro. Não incluir como exigência do primeiro recorte.
 - **Obrigatórias:** definir fonte dos dias, horários e vagas fixas; quem pode corrigir a origem; como tratar mais de um professor indicando que vai ministrar, ou nenhuma indicação.
 - **Escopo:** definir atribuição por disciplina/turma, coautoria, unidade responsável por `470`, docentes de outro departamento e permissão de edição por registro. Não usar a visibilidade da lista como permissão irrestrita de escrita.
-- **Validação:** definir aviso imediato, tratamento de rascunho e ponto de bloqueio; esclarecer casos de várias habilitações, sem horário, e conflitos de sala, docente ou entre obrigatórias. Não converter em regra aprovada apenas por existir em proposta antiga.
+- **Validação:** a entrega à Graduação é bloqueada se incompleta (§9.4). Definir o aviso imediato, tratamento de rascunho, eventual envio separado do docente e em que outros momentos barrar conflito. Esclarecer casos de várias habilitações, sem horário, e conflitos de sala, docente ou entre obrigatórias. Não converter em regra aprovada apenas por existir em proposta antiga.
+
+### 9.4 Completude antes do envio à Graduação
+
+**DECIDIDO (Caio), 06/12/2026.** O encaminhamento da grade conferida só acontece com **100% dos dados obrigatórios aplicáveis**. Uma oferta marcada para ocorrer não pode seguir sem ministrante identificado nem sem vagas informadas. Para a teórica obrigatória, isso não cria um campo de vagas para o docente: a vaga vem do que já está fixado (§9.1). Para a optativa teórica, os dados de horário e vagas seguem o §9.1. Não contar campo vazio como resposta ou como zero declarado; não exigir campos que não se aplicam ao tipo de disciplina.
+
+**EM ABERTO:** quais disciplinas entram na contagem dos 100%; como cada disciplina sem oferta fica explicitamente resolvida; como identificar o ministrante de cada oferta; quais campos adicionais, como sala ou observações, entram na lista; se e como separar entrega docente da entrega departamental; quem corrige cada pendência, inclusive em `470`. Não exigir novos campos ou inventar o significado de zero em todos os públicos de uma optativa.
+
+**PROPOSTA (autor):** feedback em tempo real no site, sem apagar o que foi digitado, e revalidação no servidor ao encaminhar (completude e regras de conflito confirmadas). Se estiver incompleta, mostrar o código da disciplina e o motivo acionável, por exemplo “Falta informar o ministrante” ou “Faltam vagas para 60+”. O rascunho pode ficar incompleto, sem chegar à Graduação. Uma única verificação na interface não garante a integridade da entrega.
 
 ## 10. Integração com o que já existe (FATO DO CÓDIGO)
 
@@ -258,7 +275,13 @@ Encontradas na busca na `main`. Não foram editadas. Não tratar rodada antiga c
 
 **EM ABERTO.** O Caio lista o que precisa passar para a implementação ser aceita. Enquanto estiver vazio, agente não declara a implementação concluída.
 
-Sugestões de tópicos (não são critérios ainda):
+Cenários de aceite propostos para as regras já decididas (não encerram o checklist):
+
+- Uma teórica ofertada sem ministrante, ou sem alguma vaga obrigatória, não pode ser encaminhada à Graduação.
+- O dado registrado pelo docente aparece na conferência sem redigitação; após conferir uma grade completa, a secretaria pode encaminhá-la sem marcar reunião do Conselho no sistema.
+- Uma obrigatória com vagas fixas não exige que o docente digite essas vagas.
+
+Outros tópicos propostos (não são critérios ainda):
 
 - [ ] Autorização no servidor por operação, perfil e escopo (não só menu visível)
 - [ ] Estados e transições do §4
@@ -274,11 +297,11 @@ Sugestões de tópicos (não são critérios ainda):
 Além das lacunas das seções anteriores, estas perguntas já aparecem na documentação existente ou neste pedido de guia. O Caio responde aqui (ou na seção 13, com data).
 
 1. O escopo será a unidade do vínculo, a regra do setor, ou os dois? (§8)
-2. Quem ratifica cada proposta? Há deliberação, assinatura ou só registro no sistema? (pendência já escrita em `docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`)
+2. A secretaria confere e encaminha; deliberação em Conselho é política interna. O encaminhamento basta para registrar o aval no sistema ou será necessário algum registro adicional?
 3. A grade em edição é distinta da grade publicada / visível ao aluno? Quando a consulta pública passa a mostrar o que foi gravado? (DP-29 na proposta de domínio; também em `docs/GRADE_HORARIA_PREVIA.md`)
 4. Qual o contrato de turmas práticas, colaboradores, docente responsável, vagas e sala?
 5. Como tratar disciplinas interdepartamentais e docentes de outro departamento?
-6. Há reenvio, devolução, retificação e versão depois do envio? O que acontece com o que a secretaria já preencheu?
+6. Se faltar informação ou houver erro, a secretaria pode corrigir na mesma ficha, devolver ao docente ou ambos? E após o encaminhamento à Graduação, quem pode retificar e como se mantém o histórico?
 7. Chefia participa? Em que momento?
 8. Quais e-mails o sistema envia, para quem, e em que idioma?
 9. Outras:
@@ -293,6 +316,8 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | Docentes veem o próprio departamento e as disciplinas interdepartamentais `470`, teóricas e práticas. Nas obrigatórias, indicam apenas se ministrarão; dia, horário e vagas são fixos. | Mensagem de Caio sobre a primeira etapa docente. | **DECIDIDO (Caio)**, §§3–4 e 9. |
 | 06/12/2026 (America/Sao_Paulo) | Docentes informam dia, início e vagas por público nas optativas eletivas e livres. Fim automático pelas horas de aula; não pode haver sobreposição com obrigatória do mesmo semestre ideal. Optativas podem coincidir entre si. | Mensagem de Caio, cotejada com a fórmula de créditos-aula do legado. | **DECIDIDO (Caio)**, §9. Divisão em encontros fica como **PROPOSTA**. |
 | 06/12/2026 (America/Sao_Paulo) | Nas práticas, o docente informa somente vagas. Zero não abre turma; dia e horário são sempre variáveis. A Graduação usa a atividade didática de prática com horário variável no Júpiter e informa a carga do docente. Teóricas são o primeiro recorte; o fluxo das práticas será detalhado à parte. | Esclarecimento de Caio sobre práticas e o cadastro atual no Júpiter. | **DECIDIDO (Caio)**, §§1, 4 e 9.2. |
+| 06/12/2026 (America/Sao_Paulo) | Docente preenche direto na plataforma; secretaria confere os mesmos dados e encaminha à Graduação, que dá a decisão final. Conselho é política interna, não uma etapa obrigatória da plataforma. | Relato de Caio sobre a cópia departamental e o fim da dupla digitação. | **DECIDIDO (Caio)**, §§3–4. |
+| 06/12/2026 (America/Sao_Paulo) | A secretaria não consegue encaminhar a grade enquanto houver informações obrigatórias faltando; nenhuma oferta chega à Graduação sem vagas informadas ou ministrante. | Pedido de trava de 100% e exemplos reais de pendências no cadastro no Júpiter. | **DECIDIDO (Caio)**, §§4 e 9.4. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
@@ -300,7 +325,7 @@ Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aq
 
 ## 14. Esboços de tela para discussão
 
-**PROPOSTA (UX), não autorizada para implementação.** Estes wireframes propõem a posição e a prioridade dos componentes, não novos estados, campos, permissões ou transições. Textos e ações são ilustrativos. Revisar com a planilha atual e com as decisões dos §§3–9. A ordem geral usada como referência é: docente preenche → departamento confere → GRADIP decide.
+**PROPOSTA (UX), não autorizada para implementação.** Estes wireframes propõem a posição e a prioridade dos componentes, não novos estados, campos, permissões ou transições. Textos e ações são ilustrativos. Revisar conforme as próximas decisões dos §§3–9; a estrutura da planilha 2027/1 já foi confirmada pelo Caio. A ordem geral usada como referência é: docente preenche → departamento confere → GRADIP decide.
 
 ### 14.1 Docente: um caminho curto por tipo de disciplina
 
@@ -323,25 +348,27 @@ TEÓRICA OBRIGATÓRIA                  TEÓRICA ELETIVA OU LIVRE
 - Os dois cartões exemplificam tipos diferentes, não duas colunas obrigatórias. No celular, organizar tudo em coluna. Deixar os dados fixos na própria ficha, sem parecerem editáveis.
 - O aviso pode identificar a obrigatória, seu semestre e horário sem apagar o que o professor digitou. **PROPOSTA de UX**; o ponto de validação segue em aberto.
 - Não mostrar campos extras de divisão de encontros no caminho comum. Se a opção for aprovada, revelar o segundo encontro só depois de acionada.
-- O cartão de prática fica fora deste wireframe de teóricas. Esboço mínimo para retomar após a leitura da planilha: `[Disciplina] · Prática (horário variável) · [Número de vagas]`. Sem campos de dia/hora; se o docente informar zero, a prática não abre turma (§9.2).
+- O cartão de prática fica fora deste wireframe de teóricas. Esboço mínimo para discutir o fluxo separado: `[Disciplina] · Prática (horário variável) · [Número de vagas]`. Sem campos de dia/hora; se o docente informar zero, a prática não abre turma (§9.2).
 
 ### 14.2 Departamento: conferir sem copiar e colar
 
 ```text
 GRADE HORÁRIA · [período] · [departamento]
-[Resumo de andamento]
-[Busca] [Filtro de turmas que pedem atenção]
+[Completude: 18 de 20 registros aptos · exemplo]
+[Busca] [Ver somente pendências]
+[Pendências: falta ministrante em X; faltam vagas em Y]
 
 ┌─ Turmas ─────────────────┬─ Turma em conferência ─────┐
 │ [Disciplina / situação]  │ [Dados que o docente enviou]│
 │ [Disciplina / situação]  │ [Diferenças ou pendências]  │
 │ [Disciplina / situação]  │ [Ações permitidas na turma] │
 └──────────────────────────┴────────────────────────────┘
-[Ação do lote departamental, se definida no contrato]
+[Encaminhar à Graduação]
+[Enquanto houver dados obrigatórios faltando: envio bloqueado]
 ```
 
-- Separar visualmente a ação sobre uma turma da ação sobre o lote. Em tela estreita, abrir o detalhe a partir da lista e conservar os filtros ao voltar.
-- A existência de ações de editar, devolver, ratificar ou submeter depende do contrato aprovado. O desenho não pressupõe assinatura, deliberação nem edição pela secretaria.
+- O resumo e o filtro de pendências ficam no topo; a ação do departamento, no rodapé. A lista de pendências deve indicar onde olhar, não exigir que a secretaria inspecione cada registro. Em tela estreita, abrir o detalhe a partir da lista e conservar os filtros ao voltar.
+- O botão ilustra o encaminhamento já decidido; texto, posição e contadores são **PROPOSTA**. Editar, devolver ou registrar aval separado continuam **EM ABERTO**. Não acrescentar uma confirmação obrigatória de Conselho.
 
 ### 14.3 GRADIP: comparar departamentos antes da decisão final
 
