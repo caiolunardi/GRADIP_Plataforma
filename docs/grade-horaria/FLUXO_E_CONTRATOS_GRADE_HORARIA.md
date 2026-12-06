@@ -61,6 +61,7 @@ Prompt: quem elabora a grade, em que período, e o que a plataforma passa a faze
 | Secretaria de departamento | Confere os dados preenchidos pelos docentes na própria plataforma e encaminha a grade conferida à Graduação. Não repete a digitação em outro arquivo. | Mapeamento técnico **EM ABERTO**; existe `gh.DEPARTAMENTO` (**FATO DO CÓDIGO**, §10). | **DECIDIDO (Caio)** para conferência e encaminhamento. Possibilidade de corrigir ou devolver ainda **EM ABERTO**. |
 | Docente | Na entrada da grade, vê disciplinas do próprio departamento e as interdepartamentais (`470`), incluindo teóricas e práticas. O que informa em cada tipo está no §9. | Mapeamento técnico **EM ABERTO**; existe `gh.DOCENTE` (**FATO DO CÓDIGO**, §10). | **DECIDIDO (Caio), 06/12/2026**, para o recorte da entrada. Lotação, atribuição, coautoria e revisão de interdepartamentais ainda precisam de contrato. |
 | Serviço de Graduação | Recebe a grade conferida pela secretaria e dá a decisão final. | Mapeamento técnico **EM ABERTO**; existe `gh.OPERADOR` (**FATO DO CÓDIGO**, §10). | **DECIDIDO (Caio)** para recebimento e decisão final. |
+| Comissão de Graduação (CG) | Avalia em reunião as justificativas de não oferta das optativas ativas. | Perfil, acesso direto e formato de encaminhamento **EM ABERTO**. | **DECIDIDO (Caio)** para a avaliação das justificativas. |
 | Aluno | | | **EM ABERTO.** Hoje existe só a consulta demonstrativa `grade-aluno` (**FATO DO CÓDIGO**, ver §10). |
 | Chefia? | | | **EM ABERTO.** Confirmar se existe este ator e o que decide. |
 | Outro (completar): | | | **EM ABERTO.** |
@@ -92,7 +93,10 @@ flowchart TD
     B --> M{"Qual é a modalidade?"}
     M -->|Teórica: recorte prioritário| C{"Qual é o tipo da disciplina?"}
     C -->|Obrigatória| D["Informa somente se vai ministrar; dia, horários e vagas são fixos"]
-    C -->|Optativa eletiva ou livre| V["Consulta a grade visual atual para escolher o horário"]
+    C -->|Optativa eletiva ou livre| O{"Será oferecida no período?"}
+    O -->|Sim| V["Consulta a grade visual atual para escolher o horário"]
+    O -->|Não| N["Informa justificativa obrigatória; não ocupa horário no quadro"]
+    N --> H
     V --> E["Informa dia, início e vagas por público; sistema calcula fim"]
     M -->|Prática: fluxo separado| P["Docente informa somente o número de vagas"]
     P --> Q{"Quantidade informada é zero?"}
@@ -100,17 +104,19 @@ flowchart TD
     Q -->|Não, há vagas| S["Oferta de prática: dia e horário variáveis"]
     S --> T["Conferência e envio da prática: a detalhar"]
     E --> F{"Sobrepõe obrigatória do mesmo semestre ideal?"}
-    F -->|Sim| G["Horário da optativa não é válido"]
+    F -->|Sim| G["Avisa na hora e mantém os campos digitados para correção"]
+    G --> E
     F -->|Não| H["Secretaria confere os dados que o docente registrou na plataforma"]
     D --> H
     H --> J{"Todos os dados obrigatórios estão completos?"}
     J -->|Não| K["Envio bloqueado até completar as pendências"]
     K --> H
-    J -->|Sim| L["Secretaria encaminha a grade conferida"]
+    J -->|Sim| L["Servidor revalida; secretaria encaminha a grade conferida"]
+    L -.-> X["Justificativas de não oferta seguem para avaliação em reunião da CG"]
     L --> I["Graduação recebe e dá a decisão final"]
 ```
 
-O retorno do diagrama indica nova conferência após resolver pendências, sem definir quem corrige ou como se devolve. Decidir ainda a experiência de aviso de conflito e a divisão em encontros (§9).
+O retorno do diagrama indica nova conferência após resolver pendências, sem definir quem corrige ou como se devolve. O ramo para a CG indica o destino da justificativa, não um novo estado ou uma ordem formal na decisão final.
 
 ## 5. Calendário e prazos
 
@@ -213,15 +219,15 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 - **PROPOSTA (Caio):** oferecer opção para dividir a carga em mais de um encontro semanal, mantendo encontro único como caminho comum. Ex.: quarta-feira e segunda-feira com duas horas cada para quatro créditos-aula. Se aprovada, fechar como indicar duração de cada encontro, validar a soma semanal e avaliar conflito por encontro. Não incluir como exigência do primeiro recorte.
 - **Obrigatórias:** definir fonte dos dias, horários e vagas fixas; quem pode corrigir a origem; como tratar mais de um professor indicando que vai ministrar, ou nenhuma indicação.
 - **Escopo:** definir atribuição por disciplina/turma, coautoria, unidade responsável por `470`, docentes de outro departamento e permissão de edição por registro. Não usar a visibilidade da lista como permissão irrestrita de escrita.
-- **Validação:** a entrega à Graduação é bloqueada se incompleta (§9.4). Definir o aviso imediato, tratamento de rascunho, eventual envio separado do docente e em que outros momentos barrar conflito. Esclarecer casos de várias habilitações, sem horário, e conflitos de sala, docente ou entre obrigatórias. Não converter em regra aprovada apenas por existir em proposta antiga.
+- **Validação:** aviso imediato sem apagar os dados e nova validação pelo servidor no envio à Graduação estão decididos (§9.4). Definir tratamento de rascunho e eventual envio separado do docente. Esclarecer casos de várias habilitações, sem horário, e conflitos de sala, docente ou entre obrigatórias.
 
 ### 9.4 Completude antes do envio à Graduação
 
 **DECIDIDO (Caio), 06/12/2026.** O encaminhamento da grade conferida só acontece com **100% dos dados obrigatórios aplicáveis**. Uma oferta marcada para ocorrer não pode seguir sem ministrante identificado nem sem vagas informadas. Para a teórica obrigatória, isso não cria um campo de vagas para o docente: a vaga vem do que já está fixado (§9.1). Para a optativa teórica, os dados de horário e vagas seguem o §9.1. Não contar campo vazio como resposta ou como zero declarado; não exigir campos que não se aplicam ao tipo de disciplina.
 
-**EM ABERTO:** quais disciplinas entram na contagem dos 100%; como cada disciplina sem oferta fica explicitamente resolvida; como identificar o ministrante de cada oferta; quais campos adicionais, como sala ou observações, entram na lista; se e como separar entrega docente da entrega departamental; quem corrige cada pendência, inclusive em `470`. Não exigir novos campos ou inventar o significado de zero em todos os públicos de uma optativa.
+**EM ABERTO:** como identificar todas as disciplinas ativas aplicáveis ao ciclo e o responsável por informar cada uma, incluindo `470`; como identificar o ministrante de cada oferta; se sala ou observações adicionais entram na lista; se haverá entrega docente separada e quem corrige cada pendência. A optativa ativa declarada não ofertada só está completa com justificativa (§9.6); não basta deixar a ficha em branco.
 
-**PROPOSTA (autor):** feedback em tempo real no site, sem apagar o que foi digitado, e revalidação no servidor ao encaminhar (completude e regras de conflito confirmadas). Se estiver incompleta, mostrar o código da disciplina e o motivo acionável, por exemplo “Falta informar o ministrante” ou “Faltam vagas para 60+”. O rascunho pode ficar incompleto, sem chegar à Graduação. Uma única verificação na interface não garante a integridade da entrega.
+**DECIDIDO (Caio), 06/12/2026.** A interface avisa na hora, sem apagar o que a pessoa digitou. No envio à Graduação, o servidor revalida a completude e as regras de conflito confirmadas, e bloqueia o envio se houver pendência. A tela da secretaria mostra **o que falta por disciplina**, sem substituir a lista por um percentual: “Falta informar o ministrante”, “Faltam vagas para 60+” ou “Falta justificar a não oferta”.
 
 ### 9.5 Grade visual para escolher horário durante o preenchimento
 
@@ -236,6 +242,16 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 **PROPOSTA (autor), pendente de aceite.** Abrir o quadro junto ao formulário de optativa, já filtrado pelo semestre ideal da disciplina, com “Todos” para ver concentração geral. Mostrar separadamente “Obrigatória deste semestre: bloqueia”, “Optativa informada: pode coincidir” e “Sem aulas registradas neste recorte”, sem prometer disponibilidade de sala, docente ou turma. Incluir botão “Atualizar” e horário da última leitura; atualizar também o quadro de quem acabou de salvar. Se a leitura falhar, avisar que o quadro está desatualizado, sem apresentar ausência de dados como horários livres. Validar a regra de conflito no servidor quando confirmar o horário; a visualização sozinha não garante consistência.
 
 **EM ABERTO:** quais dados de outras unidades e departamentos ficam visíveis e com qual nível de detalhe; em que momento persistir/exibir uma oferta provisória (por exemplo, ao salvar um dia e horário válidos mesmo que faltem vagas), ou removê-la; atualização com o quadro já aberto; alcance dos filtros por semestre ideal/habilitação e comportamento de correções. Nada aqui cria um estado persistido chamado “pré-reservado” nem altera as permissões de edição.
+
+### 9.6 Não oferta de optativas ativas no período
+
+**DECIDIDO (Caio), 06/12/2026.**
+
+- **Obrigatórias:** são sempre ofertadas quando fazem parte do período em elaboração. Não existe opção de marcar “Não será oferecida” nem campo de justificativa nesse fluxo. O docente dizer “Não vou ministrar” é somente uma resposta sobre sua participação, não o cancelamento da oferta.
+- **Optativas eletivas e livres ativas:** ao marcar “Não será oferecida” no período, é obrigatório registrar o motivo. Justificativa em branco não resolve a pendência e impede o encaminhamento à Graduação. Nessa opção, não exigir horário, vagas ou ministrante relativos a uma turma que não vai abrir.
+- A não oferta não aparece como bloco na grade visual, inclusive se já havia um horário provisório registrado. A disciplina e a justificativa continuam no fluxo de conferência para o período e seguem para a **Comissão de Graduação avaliar em reunião**. Isso não é a reunião de Conselho de Departamento, que permanece política interna (§4).
+
+**EM ABERTO:** quem registra a justificativa quando houver mais de um docente, o que acontece se a decisão de não oferta for revertida, como a CG recebe e registra a avaliação (lista, exportação ou acesso próprio), prazos e consequências da avaliação. O tratamento das práticas continua separado (§9.2); não inferir de uma indicação de zero vagas para uma turma prática que a disciplina inteira não será ofertada.
 
 ## 10. Integração com o que já existe (FATO DO CÓDIGO)
 
@@ -297,6 +313,9 @@ Cenários de aceite propostos para as regras já decididas (não encerram o chec
 - Uma obrigatória com vagas fixas não exige que o docente digite essas vagas.
 - Um docente abre a grade visual após outro registrar um horário de optativa: vê o novo bloco antes de qualquer aval da secretaria. Duas optativas sobrepostas continuam permitidas; sobreposição com obrigatória do mesmo semestre ideal continua inválida. Prática de horário variável não aparece no quadro semanal.
 
+- Não oferta de optativa ativa sem justificativa impede envio; com justificativa, não exige horário, vagas ou ministrante. Se havia bloco provisório, ele não aparece após a não oferta registrada. O motivo permanece no fluxo de conferência para avaliação pela CG.
+- A interface informa conflito sem limpar os valores; o servidor revalida no encaminhamento. A secretaria vê a disciplina e o motivo de cada pendência. Uma resposta docente “Não vou ministrar” nunca converte uma obrigatória em não oferta.
+
 Outros tópicos propostos (não são critérios ainda):
 
 - [ ] Autorização no servidor por operação, perfil e escopo (não só menu visível)
@@ -320,8 +339,9 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 6. Se faltar informação ou houver erro, a secretaria pode corrigir na mesma ficha, devolver ao docente ou ambos? E após o encaminhamento à Graduação, quem pode retificar e como se mantém o histórico?
 7. Chefia participa? Em que momento?
 8. Quais e-mails o sistema envia, para quem, e em que idioma?
-9. Outras:
-   -
+9. Como as justificativas de não oferta chegam à reunião da CG, e como se registra a decisão da comissão (§9.6)?
+10. Outras:
+    -
 
 ## 13. Registro de decisões
 
@@ -335,6 +355,8 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | Docente preenche direto na plataforma; secretaria confere os mesmos dados e encaminha à Graduação, que dá a decisão final. Conselho é política interna, não uma etapa obrigatória da plataforma. | Relato de Caio sobre a cópia departamental e o fim da dupla digitação. | **DECIDIDO (Caio)**, §§3–4. |
 | 06/12/2026 (America/Sao_Paulo) | A secretaria não consegue encaminhar a grade enquanto houver informações obrigatórias faltando; nenhuma oferta chega à Graduação sem vagas informadas ou ministrante. | Pedido de trava de 100% e exemplos reais de pendências no cadastro no Júpiter. | **DECIDIDO (Caio)**, §§4 e 9.4. |
 | 06/12/2026 (America/Sao_Paulo) | Docente consulta a grade visual ao escolher o horário de uma optativa. O quadro reflete, na abertura, os últimos horários registrados, inclusive ofertas provisórias. Horário visível não é horário exclusivo. | Pedido de Caio para recuperar a grade visual do Apps Script no fluxo docente, com o exemplo da concentração de aulas na quarta. | **DECIDIDO (Caio)**, §§4 e 9.5; detalhes técnicos e wireframe permanecem em proposta. |
+| 06/12/2026 (America/Sao_Paulo) | Aviso imediato no site sem limpar a digitação; revalidação no servidor e pendências específicas por disciplina para a secretaria, não percentual. | Caio concordou com as duas validações e pediu a lista do que falta preencher. | **DECIDIDO (Caio)**, §§4 e 9.4. |
+| 06/12/2026 (America/Sao_Paulo) | Optativa eletiva ou livre ativa não ofertada exige justificativa para a CG e fica fora da grade visual. Obrigatória sempre é ofertada; o docente não cancela a oferta ao dizer que não vai ministrar. | Regra de Caio para não oferta e avaliação da justificativa em reunião da Comissão de Graduação. | **DECIDIDO (Caio)**, §§3–4 e 9.6. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
@@ -354,6 +376,7 @@ GRADE HORÁRIA · [período letivo]
 TEÓRICA OBRIGATÓRIA                  TEÓRICA ELETIVA OU LIVRE
 ┌───────────────────────────────┐     ┌───────────────────────────────┐
 │ [Código · disciplina · turma]│     │ [Código · disciplina · turma]│
+│                               │     │ Será oferecida? [Sim] [Não] │
 │ Dia, horário e vagas fixos   │     │ [Dia] [Início] [Fim calculado]│
 │ Vou ministrar?   [Sim] [Não]  │     │ Vagas: [Psicologia] [De fora]│
 │                               │     │   [Intercambistas] [60+]     │
@@ -363,7 +386,8 @@ TEÓRICA OBRIGATÓRIA                  TEÓRICA ELETIVA OU LIVRE
 ```
 
 - Os dois cartões exemplificam tipos diferentes, não duas colunas obrigatórias. No celular, organizar tudo em coluna. Deixar os dados fixos na própria ficha, sem parecerem editáveis.
-- O aviso pode identificar a obrigatória, seu semestre e horário sem apagar o que o professor digitou. **PROPOSTA de UX**; o ponto de validação segue em aberto.
+- **DECIDIDO:** avisar na hora e manter os dados digitados. **PROPOSTA de texto:** identificar no aviso a obrigatória, o semestre e o horário que gerou o conflito.
+- Optativa ativa marcada “Não”: no lugar de horário, vagas e ministrante, mostrar `[Justificativa obrigatória: por que não será oferecida?]`. A posição e o texto são ilustrativos; a exigência consta no §9.6.
 - Não mostrar campos extras de divisão de encontros no caminho comum. Se a opção for aprovada, revelar o segundo encontro só depois de acionada.
 - O cartão de prática fica fora deste wireframe de teóricas. Esboço mínimo para discutir o fluxo separado: `[Disciplina] · Prática (horário variável) · [Número de vagas]`. Sem campos de dia/hora; se o docente informar zero, a prática não abre turma (§9.2).
 
@@ -371,9 +395,10 @@ TEÓRICA OBRIGATÓRIA                  TEÓRICA ELETIVA OU LIVRE
 
 ```text
 GRADE HORÁRIA · [período] · [departamento]
-[Completude: 18 de 20 registros aptos · exemplo]
 [Busca] [Ver somente pendências]
-[Pendências: falta ministrante em X; faltam vagas em Y]
+[PSA0001: falta ministrante]
+[PST0002: faltam vagas para 60+]
+[PSE0003: falta justificativa de não oferta]
 
 ┌─ Turmas ─────────────────┬─ Turma em conferência ─────┐
 │ [Disciplina / situação]  │ [Dados que o docente enviou]│
@@ -385,14 +410,14 @@ GRADE HORÁRIA · [período] · [departamento]
 ```
 
 - O resumo e o filtro de pendências ficam no topo; a ação do departamento, no rodapé. A lista de pendências deve indicar onde olhar, não exigir que a secretaria inspecione cada registro. Em tela estreita, abrir o detalhe a partir da lista e conservar os filtros ao voltar.
-- O botão ilustra o encaminhamento já decidido; texto, posição e contadores são **PROPOSTA**. Editar, devolver ou registrar aval separado continuam **EM ABERTO**. Não acrescentar uma confirmação obrigatória de Conselho.
+- O botão ilustra o encaminhamento já decidido; texto e posição são **PROPOSTA**. Editar, devolver ou registrar aval separado continuam **EM ABERTO**. Não acrescentar uma confirmação obrigatória de Conselho.
 
 ### 14.3 GRADIP: comparar departamentos antes da decisão final
 
 ```text
 GRADE HORÁRIA · Consolidação · [período]
 [Andamento por departamento] [Filtro]
-[Lista consolidada]     [Visão semanal]
+[Lista consolidada] [Visão semanal] [Justificativas para a CG · proposta]
 
 ┌─ Ofertas / pontos de atenção ─┬─ Detalhe ───────────────┐
 │ [Disciplina · turma · setor]  │ [Versão e origem]      │
