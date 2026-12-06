@@ -268,3 +268,74 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
+
+
+## 14. Esboços de tela para discussão
+
+**PROPOSTA (UX), não autorizada para implementação.** Estes wireframes propõem a posição e a prioridade dos componentes, não novos estados, campos, permissões ou transições. Textos e ações são ilustrativos. Revisar com a planilha atual e com as decisões dos §§3–9. A ordem geral usada como referência é: docente preenche → departamento confere → GRADIP decide.
+
+### 14.1 Docente: ver a própria turma e preencher sem procurar
+
+```text
+GRADE HORÁRIA · [período letivo]
+Minhas turmas
+┌─────────────────────────────────────────┐
+│ [Disciplina e turma]        [indicação] │
+│ [Resumo do que já estiver preenchido]   │
+│                           [Abrir turma] │
+└─────────────────────────────────────────┘
+
+DETALHE DA TURMA
+┌─────────────────────────────────────────┐
+│ [Disciplina, código e turma]            │
+│ [Dados de referência, quando houver]    │
+├─────────────────────────────────────────┤
+│ [Só os campos que cabem ao docente]      │
+│ [Aviso ou pedido de ajuste, se houver]   │
+├─────────────────────────────────────────┤
+│ [Voltar]             [Ação principal]  │
+└─────────────────────────────────────────┘
+```
+
+- No topo, identificar o semestre e a turma; no centro, mostrar só o que precisa de atenção; no rodapé, uma ação principal claramente rotulada.
+- Propor preenchimento automático apenas para dados de fonte definida e confirmada. Não obrigar o docente a digitar de novo código, nome ou informação institucional que já exista e esteja conferida.
+- No celular, usar cartões e campos em coluna; evitar tabela larga. Mostrar erros ao lado do campo e o resultado da ação sem depender só de cor.
+
+### 14.2 Departamento: conferir sem copiar e colar
+
+```text
+GRADE HORÁRIA · [período] · [departamento]
+[Resumo de andamento]
+[Busca] [Filtro de turmas que pedem atenção]
+
+┌─ Turmas ─────────────────┬─ Turma em conferência ─────┐
+│ [Disciplina / situação]  │ [Dados que o docente enviou]│
+│ [Disciplina / situação]  │ [Diferenças ou pendências]  │
+│ [Disciplina / situação]  │ [Ações permitidas na turma] │
+└──────────────────────────┴────────────────────────────┘
+[Ação do lote departamental, se definida no contrato]
+```
+
+- Separar visualmente a ação sobre uma turma da ação sobre o lote. Em tela estreita, abrir o detalhe a partir da lista e conservar os filtros ao voltar.
+- A existência de ações de editar, devolver, ratificar ou submeter depende do contrato aprovado. O desenho não pressupõe assinatura, deliberação nem edição pela secretaria.
+
+### 14.3 GRADIP: comparar departamentos antes da decisão final
+
+```text
+GRADE HORÁRIA · Consolidação · [período]
+[Andamento por departamento] [Filtro]
+[Lista consolidada]     [Visão semanal]
+
+┌─ Ofertas / pontos de atenção ─┬─ Detalhe ───────────────┐
+│ [Disciplina · turma · setor]  │ [Versão e origem]      │
+│ [Outra oferta relacionada]    │ [Dados para conferência]│
+└────────────────────────────────┴────────────────────────┘
+[Ações de decisão definidas no contrato]
+```
+
+- Exibir o panorama geral antes do detalhe. Usar a visão semanal como apoio à conferência; não rotular sobreposições como conflito sem a regra correspondente.
+- Não tratar conferência da turma, decisão final, lançamento no Júpiter e publicação para alunos como sinônimos. A relação entre esses atos ainda depende dos §§2, 4 e 12.
+
+### 14.4 Como passar isto para o agente de código
+
+Para cada tela, parear o desenho com as decisões aprovadas: **quem vê**, **o que vem preenchido**, **o que pode editar**, **o que cada botão faz** e **o que aparece no sucesso, na falha ou quando não há dados**. Os exemplos de wireframe não preenchem lacunas do contrato nem substituem os diagramas de fluxo e estados.
