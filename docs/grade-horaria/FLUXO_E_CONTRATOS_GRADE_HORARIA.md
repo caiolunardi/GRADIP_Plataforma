@@ -1,0 +1,270 @@
+# Fluxo e contratos para implementação da Grade Horária
+
+**Status:** RASCUNHO — em construção pelo Caio.
+
+**Propósito.** Este arquivo é o guia de referência para implementar o fluxo da grade horária na plataforma GRADIP (área do departamento, com secretarias e docentes). Qualquer agente de código — e o próprio Caio — deve seguir o que estiver escrito aqui, e só isso.
+
+**Como usar.** O Caio alimenta este documento ao longo do tempo. Quando um ponto deixar de estar em aberto, o Caio (ou quem ele autorizar) marca o item como **DECIDIDO** e registra a data na seção 13. Agentes não alteram o status de uma decisão nem preenchem regra no lugar do Caio.
+
+**Base lida (somente a `main`, só leitura):** commit `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c` (03/12/2026). As citações de arquivo e linha deste esqueleto referem-se a esse ponto. Nada deste documento altera `Contexto/`, a `main` ou os PRs #1 e #11.
+
+## Regra de ouro para agentes
+
+1. Implementar **somente** o que estiver marcado **DECIDIDO**.
+2. **Nunca inventar regra** de negócio, contrato, permissão, prazo, e-mail ou estado.
+3. O que estiver **EM ABERTO**, **PROPOSTA** ou apenas **FATO DO CÓDIGO** não autoriza implementação daquele ponto.
+4. Na dúvida, **perguntar ao Caio** e esperar a resposta neste guia (ou em mensagem expressa dele).
+5. Não tratar prévia visual, DDL proposto ou documentação de domínio como contrato aprovado.
+
+## Legenda de marcadores
+
+| Marcador | Significado |
+| --- | --- |
+| **DECIDIDO (Caio)** | O Caio decidiu. Pode ser implementado, nos termos registrados. |
+| **PROPOSTA (autor)** | Sugestão documentada (arquitetura, prévia ou autor deste esqueleto). Não implementar até o Caio marcar DECIDIDO. |
+| **EM ABERTO** | Falta decisão do Caio. Agente pergunta; não completa o vazio. |
+| **FATO DO CÓDIGO** | O que já existe na `main` no commit citado. Descreve o presente; não é aceite nem regra nova. |
+
+---
+
+## 1. Objetivo e escopo
+
+**EM ABERTO.** O Caio descreve aqui o que a primeira versão funcional deve cobrir.
+
+Prompt: quem elabora a grade, em que período, e o que a plataforma passa a fazer no lugar da planilha.
+
+- Objetivo da 1ª versão funcional:
+  -
+- Recorte (o que entra agora):
+  -
+- Resultado esperado para cada ator:
+  -
+
+## 2. Fora do escopo
+
+**EM ABERTO**, com os itens abaixo já estacionados ou documentados — não implementar por conta própria.
+
+- [ ] **EM ABERTO / já reservado pelo Caio:** o recurso administrativo “ver como” (painel mestre) fica para um PR posterior, fora deste fluxo.
+- [ ] **FATO DO CÓDIGO / documentação existente:** a prévia visual e o protótipo colaborativo **não** autenticam, **não** persistem, **não** enviam e-mail e **não** lançam no Júpiter (`docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`).
+- [ ] **PROPOSTA já escrita, não aprovada como regra:** o lançamento no Júpiter permanece manual até decisão e autorização institucionais (`docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`, seção “Regras de UX para avaliação”).
+- [ ] Não modificar nem republicar os Apps Scripts da grade legada (`docs/GRADE_HORARIA_PREVIA.md`, “Próxima etapa e limites”).
+- Outros itens fora do escopo (o Caio completa):
+  -
+
+## 3. Atores e perfis
+
+**EM ABERTO.** Preencher papéis, o que cada um faz e o perfil de acesso correspondente. Não assumir correspondência automática entre os perfis já gravados no banco e os papéis do fluxo novo.
+
+| Ator | O que faz neste fluxo | Perfil no sistema (quando DECIDIDO) | Situação |
+| --- | --- | --- | --- |
+| Administrador mestre | | | **DECIDIDO (Caio), 06/12/2026 (America/Sao_Paulo):** só o administrador mestre cadastra pessoas e concede ou revoga permissões. O detalhe operacional do fluxo da grade (o que o mestre faz na elaboração) permanece **EM ABERTO**. |
+| Secretaria de departamento | | | **EM ABERTO.** Há perfil `gh.DEPARTAMENTO` no banco (**FATO DO CÓDIGO**, ver §10). Isso não define ainda as ações do fluxo. |
+| Docente | | | **EM ABERTO.** Há perfil `gh.DOCENTE` no banco (**FATO DO CÓDIGO**, ver §10). |
+| Serviço de Graduação | | | **EM ABERTO.** Há perfil `gh.OPERADOR` no banco (**FATO DO CÓDIGO**, ver §10). |
+| Aluno | | | **EM ABERTO.** Hoje existe só a consulta demonstrativa `grade-aluno` (**FATO DO CÓDIGO**, ver §10). |
+| Chefia? | | | **EM ABERTO.** Confirmar se existe este ator e o que decide. |
+| Outro (completar): | | | **EM ABERTO.** |
+
+**Atenção (FATO DO CÓDIGO vs PROPOSTA).** Os perfis aplicados no banco (`gh.DEPARTAMENTO`, `gh.DOCENTE`, `gh.OPERADOR` em `migrations/0048_pes_gerenciador.sql`) **não são os mesmos** da proposta de DDL ainda não aplicada (`gh.LEITOR`, `gh.SECRETARIA`, `gh.ADMINISTRADOR` em `docs/banco/ddl/proposta/30_gh.sql`). Agente não escolhe um conjunto no lugar do Caio.
+
+## 4. Fluxo ponta a ponta, etapas e estados
+
+**EM ABERTO.** O Caio descreve a ordem real do trabalho e os estados de cada objeto (grade, proposta, linha, departamento — a definir).
+
+Há um protótipo visual de quatro telas no Portal dos Servidores (**FATO DO CÓDIGO**, §10). O próprio documento do protótipo declara que **não constitui regra de negócio aprovada** (`docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`). Não copiar esses estados para o código funcional sem o Caio marcar DECIDIDO.
+
+| Ordem | Etapa | Quem age | Estado de entrada | Estado de saída | Situação |
+| --- | --- | --- | --- | --- | --- |
+| 1 | | | | | **EM ABERTO** |
+| 2 | | | | | **EM ABERTO** |
+| 3 | | | | | **EM ABERTO** |
+| 4 | | | | | **EM ABERTO** |
+| 5 | | | | | **EM ABERTO** |
+
+```mermaid
+stateDiagram-v2
+    %% Placeholder. O Caio preenche quando os estados forem DECIDIDOS.
+    [*] --> A_DEFINIR
+```
+
+## 5. Calendário e prazos
+
+**EM ABERTO.**
+
+- Período letivo de referência:
+  -
+- Quando a grade abre para preenchimento:
+  -
+- Prazos por ator (docente, secretaria, Graduação):
+  -
+- O que acontece se o prazo vencer:
+  -
+- Relação com o calendário já existente de formulários (`formularios` / módulo `ins`):
+  -
+
+## 6. Dados
+
+**EM ABERTO**, com o que já existe citado em **FATO DO CÓDIGO** ou **PROPOSTA**. Não criar tabelas `gh_*` enquanto o modelo não estiver DECIDIDO.
+
+| Entidade | Campos essenciais | Origem dos dados | Situação |
+| --- | --- | --- | --- |
+| | | Ex.: Júpiter, estrutura curricular (`ec`), cadastro de pessoas (`pes`), preenchimento na plataforma, outro | **EM ABERTO** |
+| | | | **EM ABERTO** |
+| | | | **EM ABERTO** |
+
+Notas para o Caio preencher (não são regras):
+
+- Quais dados vêm do Júpiter, e quem importa ou confere?
+- A estrutura curricular já existente alimenta o envio da grade? (Há **PROPOSTA** em `docs/banco/dominios/grade-horaria/README.md`; não aplicada.)
+- Sala, vagas, docentes, turmas práticas: origem e obrigatoriedade?
+
+**FATO DO CÓDIGO.** A consulta demonstrativa do aluno e do servidor usa dados estáticos no front (`src/modules/grade-preview.js`, snapshot `src/modules/grade-2027-1-snapshot.js` para 2027/1; 2026/2 é cenário fictício). Não há leitura de D1 nem de planilha em produção nessa prévia (`docs/GRADE_HORARIA_PREVIA.md`).
+
+## 7. Contratos (operações do worker)
+
+**EM ABERTO.** Nenhuma operação `GH.*` está implementada no Worker da `main` (**FATO DO CÓDIGO**, §10). Agente não cria operação, payload, e-mail ou código de erro até o Caio decidir.
+
+Há uma **PROPOSTA (autor da arquitetura de banco, revisão de 13/11/2026)** em `docs/banco/dominios/grade-horaria/README.md` e `docs/banco/ddl/proposta/30_gh.sql`, com os nomes `GH.GRADE.CONSULTAR`, `GH.LINHAS.CONSULTAR`, `GH.LINHA.SALVAR`, `GH.ENVIO.PREVIA`, `GH.ENVIO.APLICAR`, `GH.ESCOPO.SALVAR` e `GH.AUDITORIA.CONSULTAR`. Essa lista **não está aplicada** em `migrations/` e **não entra no catálogo do Worker**. Não implementar esses nomes só porque existem no texto.
+
+| Operação (`GH.*`) | Natureza (leitura/alteração) | Entradas | Saídas | Pré-condições | Erros | E-mails / notificações | Situação |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | **EM ABERTO** |
+| | | | | | | | **EM ABERTO** |
+| | | | | | | | **EM ABERTO** |
+
+## 8. Permissões e escopo por setor / departamento
+
+### Já decidido pelo Caio (plataforma, não só este fluxo)
+
+- **DECIDIDO (Caio), 06/12/2026 (America/Sao_Paulo):** só o administrador mestre cadastra pessoas (nome, nº USP, e-mail, telefones) e concede permissões por módulo no painel Pessoas. Ninguém além dele edita esse cadastro.
+- **DECIDIDO (Caio), 06/12/2026 (America/Sao_Paulo):** o login vale para a conta Google USP ou para o Gmail alternativo já cadastrado (importação feita pelo administrador). Qualquer e-mail que não esteja no cadastro é recusado.
+
+### Decisão pendente deste fluxo
+
+- **EM ABERTO:** o escopo da grade será a unidade do vínculo (`pes_vinculos.unidade_id`), a regra do setor (`ace_portal_acessos` por setor), ou os dois?
+
+### Fatos do código (não fecham a pergunta acima)
+
+- `pes_vinculos.unidade_id` — departamento ou setor do vínculo; pode ser nulo (`migrations/0003_pes_cadastro_unico.sql`, linhas 111 e 122).
+- `ace_atribuicoes.escopo_unidade_id` — setor que limita o acesso individual, distinto da unidade destinatária da atribuição (`migrations/0048_pes_gerenciador.sql`, linhas 36–37).
+- `ace_portal_acessos` — configuração de seções e menus por pessoa **ou** por setor, um alvo por linha (`migrations/0049_ace_portal_real.sql`, linhas 23–32). A política atual (`worker/banco/portal-politica.mjs`, função `valor`, linha 6) lê primeiro a regra da pessoa e, se não houver, a do setor (vínculo `SERVIDOR`/`DOCENTE` vigente ou identidade com `unidade_id`).
+- Contas de setor (identidade com `unidade_id` preenchido) têm o nível de menu limitado a consulta (1), não a edição (2) (`worker/banco/portal-politica.mjs`, `nivelMenuSql`, linha 7).
+- Os menus da grade no portal já apontam para o módulo `gh` (`shared/portal-acessos.mjs`, linhas 6–7), mas **não há operação `GH.*` no Worker**. A guarda `guardaPortal` (`worker/banco/portal-politica.mjs`, linhas 9–13) não mapeia o módulo `gh` a menu nenhum: uma operação `GH.*` que fosse criada hoje, com o código atual, cairia na regra residual (somente mestre). Isso é o presente do código, não o desenho aprovado do fluxo.
+- A tela de equipe, quando o gerenciador de pessoas está ativo, só abre rota de `gh` se o acesso tiver sido concedido; perfil `DOCENTE` só abre `fluxo-grade-docente` (`src/modules/pessoas.js`, linhas 12–18). URLs de servidor sem permissão caem em “Acesso não liberado” (`src/pages/render.js`, linhas 222–225).
+
+### Cadastro de setores
+
+- **FATO DO CÓDIGO.** Já existe a operação `INS.SETOR.SALVAR` (“Cadastra ou edita um setor/departamento para os vínculos das pessoas.”) em `migrations/0048_pes_gerenciador.sql`, linha 83. Isso não descreve a tela completa nem o fluxo da grade.
+- **Em andamento, fora desta branch:** um cadastro de setores nas configurações do administrador está sendo construído em PR separado. Não duplicar esse trabalho aqui e não presumir que ele já esteja na `main`.
+
+## 9. Regras de negócio e validações
+
+**EM ABERTO.** Os itens abaixo são só perguntas para o Caio. Nenhuma é regra.
+
+- Conflito de horário (docente, turma, aluno, obrigatória do mesmo semestre ideal?):
+  -
+- Conflito ou reserva de sala:
+  -
+- Carga horária e créditos-aula (o fim do horário é calculado?):
+  -
+- Disciplinas práticas / horário variável:
+  -
+- Disciplinas interdepartamentais e docentes de outro departamento:
+  -
+- Mais de uma oferta / mais de uma linha por disciplina:
+  -
+- Quem pode alterar depois de enviada, conferida ou ratificada:
+  -
+- Outras validações:
+  -
+
+Há **PROPOSTA** de conferências (prática, faixa de horário, conflito com obrigatória, escopo da secretaria) em `docs/banco/dominios/grade-horaria/README.md` e `docs/banco/REGRAS_DE_NEGOCIO.md`. Continua proposta, não DECIDIDO.
+
+## 10. Integração com o que já existe (FATO DO CÓDIGO)
+
+Leitura da `main` em `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c`. Nada do que segue está homologado como fluxo funcional da grade.
+
+### 10.1 Menus e prévias no front, sem operação de backend `GH.*`
+
+- Portal dos servidores, seção Planejamento: menu `grade` (“Grade horária”), módulo `gh`. Seção Grade colaborativa: `fluxo-grade` (secretaria de departamento), `fluxo-grade-docente` (visão docente), `fluxo-grade-revisao` (conferência e ratificação), `fluxo-grade-consolidacao` (consolidação) — todos módulo `gh` (`shared/portal-acessos.mjs`, linhas 6–7; `src/modules/catalog.js`, linhas 103–109 e 125–126).
+- O Worker **não** declara módulo `gh`: `worker/banco/catalogo.mjs` importa `sis`, `ins`, `pes`, `ace`, `int`, `aud`, `doc`, `sol`, `trt`, `hab`, `ec`, `exc`, `trp` e `rc` (linhas 9–22). `MODULOS_DE_DOMINIO` é `[trt, hab, ec, exc, trp, rc]` (linha 25). Não existe `worker/banco/modulos/gh.mjs`.
+- A pasta `migrations/` da `main` **não** contém a migration proposta `0030_gh_grade_horaria`. Não há tabelas `gh_*` criadas por migration aplicada.
+- Com o gerenciador de pessoas ativo, o portal dos servidores só entrega a página se o acesso da equipe estiver confirmado e `podeAbrirEquipe` liberar a rota; caso contrário, mostra “Acesso não liberado” (`src/pages/render.js`, linhas 222–225). As quatro telas colaborativas e a grade visual, quando liberadas, ainda são prévia (`type` `timetable` / `grade-workflow`, linhas 242–243).
+
+### 10.2 Perfis e registro do módulo `gh`
+
+- O módulo `gh` está registrado em `sis_modulos` como “Grade horária”, camada `DOMINIO`, estado `PLANEJADO`, documentação `docs/banco/dominios/grade-horaria/README.md` (`migrations/0001_sis_registro.sql`, linha 94). O comentário da migration 0048 diz que módulos futuros podem receber configuração de perfil **sem** implementar o fluxo nem habilitar operações inexistentes (`migrations/0048_pes_gerenciador.sql`, antes dos `INSERT` de perfis).
+- Perfis aplicados (`migrations/0048_pes_gerenciador.sql`, linhas 66–68):
+  - `gh.DEPARTAMENTO` — “Secretaria de departamento. Grade na perspectiva do departamento, limitada ao setor atribuído.”
+  - `gh.DOCENTE` — “Docente. Participação docente na grade, limitada ao setor atribuído.”
+  - `gh.OPERADOR` — “Serviço de Graduação. Operação da grade no Serviço de Graduação.”
+- A migration 0049 inclui `gh` no perfil `PORTAL_GERENCIADO` (`migrations/0049_ace_portal_real.sql`, linhas 94–96), mas, como não há linhas em `ace_operacoes` do módulo `gh` nas migrations aplicadas, esse `INSERT` de operações do perfil não cria contrato `GH.*`.
+
+### 10.3 Consulta do aluno (“Grade Horária”)
+
+- O cartão e o atalho `grade-aluno` estão na seção “Matrícula e disciplinas” e também no grupo “Consultas acadêmicas” (`src/modules/aluno-secoes.js`, linhas 3 e 10; `src/modules/catalog.js`, linhas 104 e 120).
+- É consulta demonstrativa (`type: "timetable"`), com o aviso de que edição e publicação ficam para a fase funcional no item do servidor (`src/modules/catalog.js`, linha 103). Documentação: `docs/GRADE_HORARIA_PREVIA.md` e `docs/portal/ALUNO_POR_SECOES.md`.
+- A organização visual das seções do aluno “não define autorização nem prazos” (`src/modules/aluno-secoes.js`, linha 1).
+
+### 10.4 Protótipo do fluxo colaborativo
+
+- Quatro rotas no Portal dos Servidores, estado só em memória, dados fictícios, sem rede, sem banco, sem e-mail: documentado em `docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`. Implementação em `src/modules/grade-workflow-preview.js` e `src/design/grade-workflow-preview.css`. O documento pede, antes da fase funcional, definir quem ratifica, contratos de turmas práticas, validações, autenticação e autorização no backend.
+
+### 10.5 Proposta de domínio (não aplicada)
+
+- `docs/banco/dominios/grade-horaria/README.md` — estado **PROPOSTO** (rodada 1, revisado em 13/11/2026). Declara que o DDL nunca foi aplicado em banco nenhum.
+- `docs/banco/ddl/proposta/30_gh.sql` — cabeçalho: “PROPOSTA DE DDL — NÃO EXECUTAR EM NENHUM BANCO.”
+- `docs/banco/diagramas/grade-horaria.md` — diagrama gerado do DDL proposto; “Estado: PROPOSTO, não aplicado em nenhum banco.”
+
+### 10.6 Menções em `docs/` e `Contexto/` (somente leitura)
+
+Encontradas na busca na `main`. Não foram editadas. Não tratar rodada antiga como decisão vigente sem o Caio confirmar.
+
+- `docs/GRADE_HORARIA_PREVIA.md` — prévia da consulta (V1.7–V1.9), limites e origem do snapshot 2027/1.
+- `docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md` — teaser do fluxo colaborativo; não é regra aprovada.
+- `docs/NAVEGACAO_SERVIDORES_CATEGORIAS.md` — grupos visuais do menu, inclusive “Grade colaborativa (prévia)”.
+- `docs/portal/ALUNO_POR_SECOES.md` — Grade na seção Matrícula e disciplinas e atalho na sidebar.
+- `docs/banco/dominios/grade-horaria/README.md`, `docs/banco/ddl/proposta/30_gh.sql`, `docs/banco/diagramas/grade-horaria.md` — proposta de domínio, não implementada.
+- `Contexto/rodadas/2026-11-12-008-grade-horaria-web-previa.md`, `2026-11-12-009-grade-calor-abas-semestres.md`, `2026-11-12-010-grade-snapshot-cards-modais.md`, `2026-11-12-011-teaser-fluxo-grade-departamental.md` — registros das prévias.
+- `Contexto/ATUAL.md` e `Contexto/PENDENCIAS.md` mencionam as entregas visuais da grade (V1.7–V2.0) e pendências de homologação visual; não descrevem um fluxo funcional em produção. Em `PENDENCIAS.md` há ainda um item futuro de “sistema de chamados” depois de todos os formulários, “incluindo grade horária”.
+- `Contexto/DECISOES.md`, na busca por “grade horária” / “grade-hor” / fluxo da secretaria, **não** devolveu menções nesta leitura da `main`.
+
+## 11. Critérios de aceite e testes
+
+**EM ABERTO.** O Caio lista o que precisa passar para a implementação ser aceita. Enquanto estiver vazio, agente não declara a implementação concluída.
+
+Sugestões de tópicos (não são critérios ainda):
+
+- [ ] Autorização no servidor por operação, perfil e escopo (não só menu visível)
+- [ ] Estados e transições do §4
+- [ ] Validações do §9 que forem DECIDIDAS
+- [ ] E-mails e notificações do §7
+- [ ] Consulta do aluno (o que pode ver, e quando)
+- [ ] Testes locais em D1 com dados fictícios; o que não fazer (remoto, produção, legado)
+- [ ] Roteiro de auditoria visual e funcional do Caio
+  -
+
+## 12. Perguntas em aberto
+
+Além das lacunas das seções anteriores, estas perguntas já aparecem na documentação existente ou neste pedido de guia. O Caio responde aqui (ou na seção 13, com data).
+
+1. O escopo será a unidade do vínculo, a regra do setor, ou os dois? (§8)
+2. Quem ratifica cada proposta? Há deliberação, assinatura ou só registro no sistema? (pendência já escrita em `docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`)
+3. A grade em edição é distinta da grade publicada / visível ao aluno? Quando a consulta pública passa a mostrar o que foi gravado? (DP-29 na proposta de domínio; também em `docs/GRADE_HORARIA_PREVIA.md`)
+4. Qual o contrato de turmas práticas, colaboradores, docente responsável, vagas e sala?
+5. Como tratar disciplinas interdepartamentais e docentes de outro departamento?
+6. Há reenvio, devolução, retificação e versão depois do envio? O que acontece com o que a secretaria já preencheu?
+7. Chefia participa? Em que momento?
+8. Quais e-mails o sistema envia, para quem, e em que idioma?
+9. Outras:
+   -
+
+## 13. Registro de decisões
+
+| Data | Decisão | Fonte (mensagem / trecho) | Situação |
+| --- | --- | --- | --- |
+| 06/12/2026 (America/Sao_Paulo) | Este arquivo passa a ser o guia que o Caio alimenta, e que qualquer agente de código segue, para implementar a grade horária. | Pedido do Caio para criar o guia de fluxo e contratos. | **DECIDIDO (Caio)** — refere-se ao processo de documentação, não ao fluxo acadêmico em si. |
+| 06/12/2026 (America/Sao_Paulo) | Só o administrador mestre cadastra pessoas e concede permissões; e-mail fora do cadastro é recusado. | Confirmação do Caio sobre o modelo de acesso da plataforma. | **DECIDIDO (Caio)** — vale para a plataforma; o recorte fino do fluxo da grade ainda é **EM ABERTO** (§3 e §8). |
+| | | | |
+
+Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
