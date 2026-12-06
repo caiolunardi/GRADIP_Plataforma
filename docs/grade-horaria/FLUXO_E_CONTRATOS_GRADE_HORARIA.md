@@ -313,6 +313,18 @@ Considerar **todo o intervalo da aula**, não apenas o início. Excluir os horá
 
 **EM ABERTO:** quem responde pelas `470` sem docente ou não ofertadas; como identificar docentes de outra unidade ou com múltiplos vínculos e turmas paralelas; sincronizar o aval da oferta compartilhada com entregas departamentais fechadas (§4) e definir os efeitos de correções posteriores. Não exigir que um departamento tenha acesso aos demais registros de outro departamento.
 
+O diagrama representa a **proposta de conferência**, não estados persistidos ou um contrato já aprovado.
+
+```mermaid
+flowchart LR
+    A["Uma ficha 470 por turma"] --> B{"Há ministrantes declarados?"}
+    B -->|Sim| C["Uma conferência por departamento representado"]
+    C --> D{"Todos validaram a mesma versão?"}
+    D -->|Sim| E["Graduação consolida a ficha uma vez"]
+    D -->|Não| F["Mostrar departamentos ainda pendentes"]
+    B -->|Não| G["Sinalizar à Graduação; não aprovar por falta de participantes"]
+```
+
 ## 10. Integração com o que já existe (FATO DO CÓDIGO)
 
 Leitura da `main` em `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c`. Nada do que segue está homologado como fluxo funcional da grade.
