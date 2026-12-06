@@ -59,7 +59,7 @@ Prompt: quem elabora a grade, em que período, e o que a plataforma passa a faze
 | --- | --- | --- | --- |
 | Administrador mestre | | | **DECIDIDO (Caio), 06/12/2026 (America/Sao_Paulo):** só o administrador mestre cadastra pessoas e concede ou revoga permissões. O detalhe operacional do fluxo da grade (o que o mestre faz na elaboração) permanece **EM ABERTO**. |
 | Secretaria de departamento | | | **EM ABERTO.** Há perfil `gh.DEPARTAMENTO` no banco (**FATO DO CÓDIGO**, ver §10). Isso não define ainda as ações do fluxo. |
-| Docente | | | **EM ABERTO.** Há perfil `gh.DOCENTE` no banco (**FATO DO CÓDIGO**, ver §10). |
+| Docente | Na entrada da grade, vê disciplinas do próprio departamento e as interdepartamentais (`470`), incluindo teóricas e práticas. O que informa em cada tipo está no §9. | Mapeamento técnico **EM ABERTO**; existe `gh.DOCENTE` (**FATO DO CÓDIGO**, §10). | **DECIDIDO (Caio), 06/12/2026**, para o recorte da entrada. Lotação, atribuição, coautoria e revisão de interdepartamentais ainda precisam de contrato. |
 | Serviço de Graduação | | | **EM ABERTO.** Há perfil `gh.OPERADOR` no banco (**FATO DO CÓDIGO**, ver §10). |
 | Aluno | | | **EM ABERTO.** Hoje existe só a consulta demonstrativa `grade-aluno` (**FATO DO CÓDIGO**, ver §10). |
 | Chefia? | | | **EM ABERTO.** Confirmar se existe este ator e o que decide. |
@@ -69,7 +69,7 @@ Prompt: quem elabora a grade, em que período, e o que a plataforma passa a faze
 
 ## 4. Fluxo ponta a ponta, etapas e estados
 
-**EM ABERTO.** O Caio descreve a ordem real do trabalho e os estados de cada objeto (grade, proposta, linha, departamento — a definir).
+**DECIDIDO (Caio), 06/12/2026:** na primeira parte, o docente acessa as disciplinas do seu departamento e as interdepartamentais e preenche conforme o tipo. O fluxo geral é docente preenche → departamento confere → GRADIP decide. **EM ABERTO:** abertura do ciclo, estados persistidos, condições de entrega, devolução, ratificação formal, encerramento e relação com a publicação.
 
 Há um protótipo visual de quatro telas no Portal dos Servidores (**FATO DO CÓDIGO**, §10). O próprio documento do protótipo declara que **não constitui regra de negócio aprovada** (`docs/FLUXO_GRADE_DEPARTAMENTAL_PREVIA.md`). Não copiar esses estados para o código funcional sem o Caio marcar DECIDIDO.
 
@@ -81,11 +81,22 @@ Há um protótipo visual de quatro telas no Portal dos Servidores (**FATO DO CÓ
 | 4 | | | | | **EM ABERTO** |
 | 5 | | | | | **EM ABERTO** |
 
+O diagrama representa responsabilidades e a bifurcação do preenchimento, **não** nomes de estados, rotas ou botões aprovados.
+
 ```mermaid
-stateDiagram-v2
-    %% Placeholder. O Caio preenche quando os estados forem DECIDIDOS.
-    [*] --> A_DEFINIR
+flowchart TD
+    A["Docente abre a grade: seu departamento + 470"] --> B["Vê disciplinas teóricas e práticas"]
+    B --> C{"Qual é o tipo da disciplina?"}
+    C -->|Obrigatória| D["Informa somente se vai ministrar; dia, horários e vagas são fixos"]
+    C -->|Optativa eletiva ou livre| E["Informa dia, início e vagas por público; sistema calcula fim"]
+    E --> F{"Sobrepõe obrigatória do mesmo semestre ideal?"}
+    F -->|Sim| G["Horário da optativa não é válido"]
+    F -->|Não| H["Segue para conferência departamental"]
+    D --> H
+    H --> I["GRADIP decide"]
 ```
+
+O que fazer na interface após detectar conflito, em que etapa barrar a passagem, e se haverá divisão em encontros continuam nos pontos em aberto do §9.
 
 ## 5. Calendário e prazos
 
@@ -115,6 +126,7 @@ stateDiagram-v2
 Notas para o Caio preencher (não são regras):
 
 - Quais dados vêm do Júpiter, e quem importa ou confere?
+- **FATO DO CÓDIGO no candidato B10 (PR #77, revisão `57776d8`, não na base da §10):** [preparação da Estrutura Curricular](https://github.com/caiolunardi/GRADIP_Plataforma/blob/57776d8d83f3c0992149e716f55e63d867cd3860/docs/estrutura/CONTRATO.md#seleção-e-preparação) agrupa as disciplinas selecionadas por PSA, PSC, PSE, PST, prefixo `470` e Outras Unidades. A preparação carrega oferta/tipo/período efetivos; a Estrutura distingue créditos-aula, créditos-trabalho, carga horária e modalidade. O agrupamento não concede acesso docente. Ainda falta decidir como a seleção vira o ciclo da grade, de onde vêm os horários/vagas fixos das obrigatórias e qual oferta usar quando houver semestres ideais distintos por habilitação.
 - A estrutura curricular já existente alimenta o envio da grade? (Há **PROPOSTA** em `docs/banco/dominios/grade-horaria/README.md`; não aplicada.)
 - Sala, vagas, docentes, turmas práticas: origem e obrigatoriedade?
 
@@ -159,26 +171,26 @@ Há uma **PROPOSTA (autor da arquitetura de banco, revisão de 13/11/2026)** em 
 
 ## 9. Regras de negócio e validações
 
-**EM ABERTO.** Os itens abaixo são só perguntas para o Caio. Nenhuma é regra.
+### 9.1 Preenchimento docente (DECIDIDO por Caio, 06/12/2026)
 
-- Conflito de horário (docente, turma, aluno, obrigatória do mesmo semestre ideal?):
-  -
-- Conflito ou reserva de sala:
-  -
-- Carga horária e créditos-aula (o fim do horário é calculado?):
-  -
-- Disciplinas práticas / horário variável:
-  -
-- Disciplinas interdepartamentais e docentes de outro departamento:
-  -
-- Mais de uma oferta / mais de uma linha por disciplina:
-  -
-- Quem pode alterar depois de enviada, conferida ou ratificada:
-  -
-- Outras validações:
-  -
+| Tipo | O docente informa | O sistema mostra ou calcula |
+| --- | --- | --- |
+| Obrigatória | Se vai ministrar a disciplina ou não. A informação identifica quem vai dar aula para o cadastro no Júpiter. | Dia, horário e vagas já fixados, sem edição pelo docente. |
+| Optativa eletiva ou livre | Dia, horário inicial e vagas para cada público: alunos de Psicologia, alunos de fora, intercambistas e Programa 60+. | Horário de fim automático. No encontro semanal único, fim = início + horas correspondentes aos **créditos-aula**. Ex.: quatro créditos-aula, início às 08:00, fim às 12:00. |
 
-Há **PROPOSTA** de conferências (prática, faixa de horário, conflito com obrigatória, escopo da secretaria) em `docs/banco/dominios/grade-horaria/README.md` e `docs/banco/REGRAS_DE_NEGOCIO.md`. Continua proposta, não DECIDIDO.
+A entrada contempla teóricas e práticas no recorte do §3. A regra geral acima não resolve ainda o tratamento de uma prática sem horário fixo.
+
+**Conflito (DECIDIDO).** Optativa livre ou eletiva não pode ocupar horário que se sobreponha ao de uma obrigatória **do mesmo semestre ideal**. Comparar pelo dia e pela interseção dos horários. Uma obrigatória de outro semestre ideal não invalida a optativa por esse critério; optativas eletivas e livres podem coincidir entre si. Ex.: uma optativa do 6º semestre não pode coincidir com uma obrigatória do 6º, mas a coincidência com uma obrigatória do 2º não aciona essa regra.
+
+**Proveniência do cálculo.** A [planilha legada](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript/blob/01f944dd429880365e681a8cfb2c3746f5243930/docs/sistemas/planilha-grade-secretarias/README.md) usa a coluna **Créditos Aula**, não créditos totais nem a carga horária total do semestre. Ela também permite que um intervalo comece no exato fim do outro, sem sobreposição. O legado apaga campos de horários ao detectar conflito; isso não é decisão de interface para o portal novo.
+
+### 9.2 Pontos ainda em aberto
+
+- **PROPOSTA (Caio):** oferecer opção para dividir a carga em mais de um encontro semanal, mantendo encontro único como caminho comum. Ex.: quarta-feira e segunda-feira com duas horas cada para quatro créditos-aula. Se aprovada, fechar como indicar duração de cada encontro, validar a soma semanal e avaliar conflito por encontro. Não incluir como exigência do primeiro recorte.
+- **Práticas:** a planilha legada marca “Horário Variável”; confirmar quando o professor informa só vagas e quando há dia e horário fixos. Confirmar como registrar teórica/prática da mesma disciplina quando ambas tiverem oferta.
+- **Obrigatórias:** definir fonte dos dias, horários e vagas fixas; quem pode corrigir a origem; como tratar mais de um professor indicando que vai ministrar, ou nenhuma indicação.
+- **Escopo:** definir atribuição por disciplina/turma, coautoria, unidade responsável por `470`, docentes de outro departamento e permissão de edição por registro. Não usar a visibilidade da lista como permissão irrestrita de escrita.
+- **Validação:** definir aviso imediato, tratamento de rascunho e ponto de bloqueio; esclarecer casos de várias habilitações, sem horário, e conflitos de sala, docente ou entre obrigatórias. Não converter em regra aprovada apenas por existir em proposta antiga.
 
 ## 10. Integração com o que já existe (FATO DO CÓDIGO)
 
@@ -265,6 +277,8 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | --- | --- | --- | --- |
 | 06/12/2026 (America/Sao_Paulo) | Este arquivo passa a ser o guia que o Caio alimenta, e que qualquer agente de código segue, para implementar a grade horária. | Pedido do Caio para criar o guia de fluxo e contratos. | **DECIDIDO (Caio)** — refere-se ao processo de documentação, não ao fluxo acadêmico em si. |
 | 06/12/2026 (America/Sao_Paulo) | Só o administrador mestre cadastra pessoas e concede permissões; e-mail fora do cadastro é recusado. | Confirmação do Caio sobre o modelo de acesso da plataforma. | **DECIDIDO (Caio)** — vale para a plataforma; o recorte fino do fluxo da grade ainda é **EM ABERTO** (§3 e §8). |
+| 06/12/2026 (America/Sao_Paulo) | Docentes veem o próprio departamento e as disciplinas interdepartamentais `470`, teóricas e práticas. Nas obrigatórias, indicam apenas se ministrarão; dia, horário e vagas são fixos. | Mensagem de Caio sobre a primeira etapa docente. | **DECIDIDO (Caio)**, §§3–4 e 9. |
+| 06/12/2026 (America/Sao_Paulo) | Docentes informam dia, início e vagas por público nas optativas eletivas e livres. Fim automático pelas horas de aula; não pode haver sobreposição com obrigatória do mesmo semestre ideal. Optativas podem coincidir entre si. | Mensagem de Caio, cotejada com a fórmula de créditos-aula do legado. | **DECIDIDO (Caio)**, §9. Divisão em encontros fica como **PROPOSTA**. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
@@ -274,32 +288,27 @@ Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aq
 
 **PROPOSTA (UX), não autorizada para implementação.** Estes wireframes propõem a posição e a prioridade dos componentes, não novos estados, campos, permissões ou transições. Textos e ações são ilustrativos. Revisar com a planilha atual e com as decisões dos §§3–9. A ordem geral usada como referência é: docente preenche → departamento confere → GRADIP decide.
 
-### 14.1 Docente: ver a própria turma e preencher sem procurar
+### 14.1 Docente: um caminho curto por tipo de disciplina
 
 ```text
 GRADE HORÁRIA · [período letivo]
-Minhas turmas
-┌─────────────────────────────────────────┐
-│ [Disciplina e turma]        [indicação] │
-│ [Resumo do que já estiver preenchido]   │
-│                           [Abrir turma] │
-└─────────────────────────────────────────┘
+[Meu departamento] [Interdepartamentais · 470]
+[Disciplinas teóricas e práticas do grupo]
 
-DETALHE DA TURMA
-┌─────────────────────────────────────────┐
-│ [Disciplina, código e turma]            │
-│ [Dados de referência, quando houver]    │
-├─────────────────────────────────────────┤
-│ [Só os campos que cabem ao docente]      │
-│ [Aviso ou pedido de ajuste, se houver]   │
-├─────────────────────────────────────────┤
-│ [Voltar]             [Ação principal]  │
-└─────────────────────────────────────────┘
+OBRIGATÓRIA                           OPTATIVA ELETIVA OU LIVRE
+┌───────────────────────────────┐     ┌───────────────────────────────┐
+│ [Código · disciplina · turma]│     │ [Código · disciplina · turma]│
+│ Dia, horário e vagas fixos   │     │ [Dia] [Início] [Fim calculado]│
+│ Vou ministrar?   [Sim] [Não]  │     │ Vagas: [Psicologia] [De fora]│
+│                               │     │   [Intercambistas] [60+]     │
+│            [Ação principal]   │     │ [Conflito, se houver]        │
+└───────────────────────────────┘     │            [Ação principal]  │
+                                      └───────────────────────────────┘
 ```
 
-- No topo, identificar o semestre e a turma; no centro, mostrar só o que precisa de atenção; no rodapé, uma ação principal claramente rotulada.
-- Propor preenchimento automático apenas para dados de fonte definida e confirmada. Não obrigar o docente a digitar de novo código, nome ou informação institucional que já exista e esteja conferida.
-- No celular, usar cartões e campos em coluna; evitar tabela larga. Mostrar erros ao lado do campo e o resultado da ação sem depender só de cor.
+- Os dois cartões exemplificam tipos diferentes, não duas colunas obrigatórias. No celular, organizar tudo em coluna. Deixar os dados fixos na própria ficha, sem parecerem editáveis.
+- O aviso pode identificar a obrigatória, seu semestre e horário sem apagar o que o professor digitou. **PROPOSTA de UX**; o ponto de validação segue em aberto.
+- Não mostrar campos extras de divisão de encontros no caminho comum. Se a opção for aprovada, revelar o segundo encontro só depois de acionada. O caso das práticas ainda não está fechado.
 
 ### 14.2 Departamento: conferir sem copiar e colar
 
