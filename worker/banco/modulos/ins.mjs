@@ -112,6 +112,63 @@ operacoes.push({codigo:'INS.SETOR.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',en
   alteracao({tabela:'ins_unidades',registro:'$entidade',campo:'sigla'})
  ],leituras:[`SELECT id,sigla,nome,tipo_codigo,versao FROM ins_unidades WHERE id=$entidade AND ${MARCA}`]}),resultado:(_db,_id,l)=>l?.[0]??null});
 
+// Cadastro do administrador sobre a unidade que já existe (ins_unidades).
+// Ativo é encerrada_em nulo. O e-mail opcional é a caixa de ins_contatos_setor.
+// O vínculo da pessoa continua em pes_vinculos.unidade_id. Esta operação não
+// mexe na herança das regras do setor.
+const TIPOS_SETOR=['ADMINISTRATIVO','DEPARTAMENTO_ACADEMICO'];
+const SIGLA_SETOR=/^[A-Z0-9-]{1,40}$/;
+const EMAIL_SETOR=/^[^\s@<>]+@usp\.br$/;
+const DATA_FIM=`CASE WHEN $ativo=1 THEN NULL ELSE coalesce(encerrada_em, substr(${INSTANTE},1,10)) END`;
+const EMAIL_ATUAL=`(SELECT email FROM ins_contatos_setor WHERE unidade_id=u.id ORDER BY registrado_em, email LIMIT 1)`;
+const SETOR_JSON=`json_object('id',u.id,'nome',u.nome,'sigla',u.sigla,'tipo',u.tipo_codigo,'email_institucional',${EMAIL_ATUAL},'ativo',CASE WHEN u.encerrada_em IS NULL THEN 1 ELSE 0 END,'encerrada_em',u.encerrada_em,'versao',u.versao)`;
+function normalizarSetor(d){
+  if(!d||typeof d!=='object'||Object.keys(d).some(k=>!['id','nome','sigla','tipo','email_institucional','ativo','versao'].includes(k)))return null;
+  if(typeof d.nome!=='string'||d.nome.trim().length<2||d.nome.trim().length>200||/[\u0000-\u001f]/.test(d.nome))return null;
+  if(typeof d.sigla!=='string'||!SIGLA_SETOR.test(d.sigla.trim().toUpperCase()))return null;
+  if(typeof d.tipo!=='string'||!/^[A-Za-z0-9_]{2,40}$/.test(d.tipo.trim())||typeof d.ativo!=='boolean'||!Number.isInteger(d.versao)||d.versao<0)return null;
+  const email=d.email_institucional==null||d.email_institucional===''?null:String(d.email_institucional).trim().toLowerCase();
+  if(email!==null&&(email.length>254||!EMAIL_SETOR.test(email)))return null;
+  return {nome:d.nome.trim(),sigla:d.sigla.trim().toUpperCase(),tipo:d.tipo.trim().toUpperCase(),email,ativo:d.ativo?1:0,versao:d.versao};
+}
+operacoes.push({codigo:'INS.SETORES.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ins_unidades',entidadeId:()=>null,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
+ validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
+ montar:()=>({escritas:[],leituras:[`SELECT json_object('setores',json(coalesce((SELECT json_group_array(${SETOR_JSON}) FROM (SELECT * FROM ins_unidades ORDER BY CASE WHEN encerrada_em IS NULL THEN 0 ELSE 1 END, sigla, id) AS u),json_array()))) AS dados WHERE ${MARCA}`]}),resultado:parse});
+operacoes.push({codigo:'INS.SETORES.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ins_unidades',uuids:['id'],entidadeId:d=>d.id,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
+ async validar(d,{db}){
+  const s=normalizarSetor(d);if(!s)return{motivo:'CAMPO_INVALIDO'};
+  if(TIPOS_SETOR.includes(s.tipo))return null;
+  if(s.versao===0)return{motivo:'CAMPO_INVALIDO',campo:'tipo'};
+  const atual=(await todas(db,'SELECT tipo_codigo FROM ins_unidades WHERE id=$id',{id:d.id})).linhas[0];
+  return atual?.tipo_codigo===s.tipo?null:{motivo:'CAMPO_INVALIDO',campo:'tipo'};
+ },
+ montar({dados}){const s=normalizarSetor(dados);
+  const params={nome:s.nome,sigla:s.sigla,tipo:s.tipo,email:s.email,ativo:s.ativo,versao:s.versao};
+  const fimNovo=`CASE WHEN $ativo=1 THEN NULL ELSE substr(${INSTANTE},1,10) END`;
+  const precondicao=[
+   ['versao','VERSAO_SUPERADA',"(($versao=0 AND NOT EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade)) OR EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade AND versao=$versao))"],
+   ['sigla_livre','SIGLA_EM_USO',"NOT EXISTS(SELECT 1 FROM ins_unidades WHERE sigla=$sigla AND ambito='IPUSP' AND id<>$entidade)"],
+   ['email_livre','EMAIL_EM_USO','($email IS NULL OR NOT EXISTS(SELECT 1 FROM ins_contatos_setor WHERE email=$email AND unidade_id<>$entidade))'],
+   ['email_preservado','CONTATO_NAO_REMOVIDO','($email IS NOT NULL OR NOT EXISTS(SELECT 1 FROM ins_contatos_setor WHERE unidade_id=$entidade))'],
+  ];
+  const escritas=[
+   `INSERT INTO ins_tipos_unidade(codigo,nome) SELECT $tipo,CASE $tipo WHEN 'DEPARTAMENTO_ACADEMICO' THEN 'Departamento acadêmico' WHEN 'ADMINISTRATIVO' THEN 'Administrativo' ELSE $tipo END WHERE ${MARCA} AND NOT EXISTS(SELECT 1 FROM ins_tipos_unidade WHERE codigo=$tipo)`,
+  ];
+  for(const [campo,novo] of [['nome','$nome'],['sigla','$sigla'],['tipo_codigo','$tipo']]){
+   escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo,operacao:'INCLUSAO',novo,condicao:'$versao=0'}));
+   escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo,anterior:campo,novo,de:'ins_unidades',condicao:`id=$entidade AND $versao>0 AND ${campo} IS NOT ${novo}`}));
+  }
+  escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo:'encerrada_em',operacao:'INCLUSAO',novo:fimNovo,condicao:'$versao=0 AND $ativo=0'}));
+  escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo:'encerrada_em',anterior:'encerrada_em',novo:DATA_FIM,de:'ins_unidades',condicao:`id=$entidade AND $versao>0 AND encerrada_em IS NOT ${DATA_FIM}`}));
+  escritas.push(`INSERT INTO ins_unidades(id,sigla,nome,ambito,tipo_codigo,encerrada_em,criada_em,atualizada_em) SELECT $entidade,$sigla,$nome,'IPUSP',$tipo,${fimNovo},${INSTANTE},${INSTANTE} WHERE $versao=0 AND ${MARCA}`);
+  escritas.push(`UPDATE ins_unidades SET sigla=$sigla,nome=$nome,tipo_codigo=$tipo,encerrada_em=${DATA_FIM},atualizada_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND $versao>0 AND ${MARCA}`);
+  escritas.push(alteracao({tabela:'ins_contatos_setor',registro:'$email',campo:'unidade_id',operacao:'INCLUSAO',novo:'$entidade',condicao:'$email IS NOT NULL AND NOT EXISTS(SELECT 1 FROM ins_contatos_setor WHERE unidade_id=$entidade)'}));
+  escritas.push(`INSERT INTO ins_contatos_setor(email,unidade_id,registrado_em) SELECT $email,$entidade,${INSTANTE} WHERE $email IS NOT NULL AND NOT EXISTS(SELECT 1 FROM ins_contatos_setor WHERE unidade_id=$entidade) AND ${MARCA}`);
+  escritas.push(alteracao({tabela:'ins_contatos_setor',registro:'email',campo:'email',anterior:'email',novo:'$email',de:'ins_contatos_setor',condicao:'unidade_id=$entidade AND $email IS NOT NULL AND email<>$email AND email=(SELECT email FROM ins_contatos_setor WHERE unidade_id=$entidade ORDER BY registrado_em, email LIMIT 1)'}));
+  escritas.push(`UPDATE ins_contatos_setor SET email=$email WHERE unidade_id=$entidade AND $email IS NOT NULL AND email<>$email AND email=(SELECT email FROM ins_contatos_setor WHERE unidade_id=$entidade ORDER BY registrado_em, email LIMIT 1) AND ${MARCA}`);
+  return {params,precondicao,escritas,detalheSucesso:`json_object('sigla',$sigla,'tipo',$tipo,'ativo',$ativo,'desativado',CASE WHEN $versao>0 AND $ativo=0 AND EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade AND encerrada_em IS NULL) THEN 1 ELSE 0 END)`,leituras:[`SELECT ${SETOR_JSON} AS dados FROM ins_unidades AS u WHERE u.id=$entidade AND ${MARCA}`]};
+ },resultado:parse});
+
 // INS.SERVICOS.CONSULTAR (leitura): os serviços dos módulos e se cada um
 // está aberto no instante dado. Falha ao ler as janelas fecha tudo (INS-R05).
 export async function servicosParaAluno(db, instante) {
