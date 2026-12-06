@@ -84,7 +84,7 @@ Há um protótipo visual de quatro telas no Portal dos Servidores (**FATO DO CÓ
 | 3 | Encaminhar a grade conferida; bloquear se faltarem dados obrigatórios | Secretaria / sistema | **EM ABERTO** | **EM ABERTO** | Responsabilidade e trava de completude **DECIDIDAS** |
 | 4 | Receber e dar a decisão final | Graduação | **EM ABERTO** | **EM ABERTO** | Responsabilidade **DECIDIDA** |
 
-O diagrama representa responsabilidades e a bifurcação do preenchimento, **não** nomes de estados, rotas ou botões aprovados.
+O diagrama representa responsabilidades e a bifurcação do preenchimento, **não** nomes de estados, rotas ou botões aprovados. A grade visual acompanha a escolha de horário das optativas, sem substituir a validação (§9.5).
 
 ```mermaid
 flowchart TD
@@ -92,7 +92,8 @@ flowchart TD
     B --> M{"Qual é a modalidade?"}
     M -->|Teórica: recorte prioritário| C{"Qual é o tipo da disciplina?"}
     C -->|Obrigatória| D["Informa somente se vai ministrar; dia, horários e vagas são fixos"]
-    C -->|Optativa eletiva ou livre| E["Informa dia, início e vagas por público; sistema calcula fim"]
+    C -->|Optativa eletiva ou livre| V["Consulta a grade visual atual para escolher o horário"]
+    V --> E["Informa dia, início e vagas por público; sistema calcula fim"]
     M -->|Prática: fluxo separado| P["Docente informa somente o número de vagas"]
     P --> Q{"Quantidade informada é zero?"}
     Q -->|Sim| R["Não abre turma"]
@@ -222,6 +223,20 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 
 **PROPOSTA (autor):** feedback em tempo real no site, sem apagar o que foi digitado, e revalidação no servidor ao encaminhar (completude e regras de conflito confirmadas). Se estiver incompleta, mostrar o código da disciplina e o motivo acionável, por exemplo “Falta informar o ministrante” ou “Faltam vagas para 60+”. O rascunho pode ficar incompleto, sem chegar à Graduação. Uma única verificação na interface não garante a integridade da entrega.
 
+### 9.5 Grade visual para escolher horário durante o preenchimento
+
+**DECIDIDO (Caio), 06/12/2026.**
+
+- O docente tem acesso à **grade visual do ciclo em elaboração** para escolher o dia e o horário de uma optativa. Ao abrir a visualização, vê os **últimos horários já registrados** no ciclo. Alteração já salva por outro docente antes da abertura deve aparecer, mesmo antes da conferência departamental ou da decisão da Graduação. Não depender de uma cópia ou de um snapshot antigo.
+- Uma optativa com horário informado passa a aparecer como **oferta provisória**: “pré-reservado” quer dizer que o horário fica visível para os demais. **Não** é exclusividade, trava de edição, reserva de sala ou aprovação. Optativas podem coincidir entre si; o bloqueio acadêmico continua sendo cruzar uma obrigatória do mesmo semestre ideal (§9.1). A grade ajuda a distribuir ofertas e a evitar concentração, por exemplo na quarta-feira, sem impor preferência por um dia.
+- Práticas de horário variável não ocupam bloco no quadro semanal (§9.2). A consulta de planejamento do docente não decide o que ou quando publicar para alunos (§12).
+
+**FATO DO CÓDIGO — Apps Script legado, v2.1 versionada.** [`Codigo.gs`, `obterGrade` e filtro de linhas](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript/blob/01f944dd429880365e681a8cfb2c3746f5243930/sistemas/grade-horaria-visual/src/Codigo.gs#L121-L216): a consulta atual abre a planilha central das secretarias pelo `ID_INDEX` e lê seu conteúdo a cada carregamento, sem cache de conteúdo (a referência da planilha continua em cache por 10 min). Só entram linhas das seis abas previstas com oferta “SIM”, sem modalidade prática, semestre ideal de 1 a 10 e dia e horários válidos. [`GradeGrid.html`, carga do quadro](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript/blob/01f944dd429880365e681a8cfb2c3746f5243930/sistemas/grade-horaria-visual/src/GradeGrid.html#L2016-L2048): a interface busca a grade ao carregar/trocar a grade consultada, e desenha cartões em colunas por dia e altura pela duração. Não confundir releitura ao abrir/recarregar com atualização contínua em outra aba já aberta. Como o leitor consulta a planilha central, **não lê as cópias departamentais**: um horário digitado em uma cópia não aparece antes de chegar à central. A documentação do legado não confirma que a v2.1 tenha sido implantada no `/exec`. Na plataforma, a prévia atual usa snapshot (§10.3), não dados de edição.
+
+**PROPOSTA (autor), pendente de aceite.** Abrir o quadro junto ao formulário de optativa, já filtrado pelo semestre ideal da disciplina, com “Todos” para ver concentração geral. Mostrar separadamente “Obrigatória deste semestre: bloqueia”, “Optativa informada: pode coincidir” e “Sem aulas registradas neste recorte”, sem prometer disponibilidade de sala, docente ou turma. Incluir botão “Atualizar” e horário da última leitura; atualizar também o quadro de quem acabou de salvar. Se a leitura falhar, avisar que o quadro está desatualizado, sem apresentar ausência de dados como horários livres. Validar a regra de conflito no servidor quando confirmar o horário; a visualização sozinha não garante consistência.
+
+**EM ABERTO:** quais dados de outras unidades e departamentos ficam visíveis e com qual nível de detalhe; em que momento persistir/exibir uma oferta provisória (por exemplo, ao salvar um dia e horário válidos mesmo que faltem vagas), ou removê-la; atualização com o quadro já aberto; alcance dos filtros por semestre ideal/habilitação e comportamento de correções. Nada aqui cria um estado persistido chamado “pré-reservado” nem altera as permissões de edição.
+
 ## 10. Integração com o que já existe (FATO DO CÓDIGO)
 
 Leitura da `main` em `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c`. Nada do que segue está homologado como fluxo funcional da grade.
@@ -280,6 +295,7 @@ Cenários de aceite propostos para as regras já decididas (não encerram o chec
 - Uma teórica ofertada sem ministrante, ou sem alguma vaga obrigatória, não pode ser encaminhada à Graduação.
 - O dado registrado pelo docente aparece na conferência sem redigitação; após conferir uma grade completa, a secretaria pode encaminhá-la sem marcar reunião do Conselho no sistema.
 - Uma obrigatória com vagas fixas não exige que o docente digite essas vagas.
+- Um docente abre a grade visual após outro registrar um horário de optativa: vê o novo bloco antes de qualquer aval da secretaria. Duas optativas sobrepostas continuam permitidas; sobreposição com obrigatória do mesmo semestre ideal continua inválida. Prática de horário variável não aparece no quadro semanal.
 
 Outros tópicos propostos (não são critérios ainda):
 
@@ -318,6 +334,7 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | Nas práticas, o docente informa somente vagas. Zero não abre turma; dia e horário são sempre variáveis. A Graduação usa a atividade didática de prática com horário variável no Júpiter e informa a carga do docente. Teóricas são o primeiro recorte; o fluxo das práticas será detalhado à parte. | Esclarecimento de Caio sobre práticas e o cadastro atual no Júpiter. | **DECIDIDO (Caio)**, §§1, 4 e 9.2. |
 | 06/12/2026 (America/Sao_Paulo) | Docente preenche direto na plataforma; secretaria confere os mesmos dados e encaminha à Graduação, que dá a decisão final. Conselho é política interna, não uma etapa obrigatória da plataforma. | Relato de Caio sobre a cópia departamental e o fim da dupla digitação. | **DECIDIDO (Caio)**, §§3–4. |
 | 06/12/2026 (America/Sao_Paulo) | A secretaria não consegue encaminhar a grade enquanto houver informações obrigatórias faltando; nenhuma oferta chega à Graduação sem vagas informadas ou ministrante. | Pedido de trava de 100% e exemplos reais de pendências no cadastro no Júpiter. | **DECIDIDO (Caio)**, §§4 e 9.4. |
+| 06/12/2026 (America/Sao_Paulo) | Docente consulta a grade visual ao escolher o horário de uma optativa. O quadro reflete, na abertura, os últimos horários registrados, inclusive ofertas provisórias. Horário visível não é horário exclusivo. | Pedido de Caio para recuperar a grade visual do Apps Script no fluxo docente, com o exemplo da concentração de aulas na quarta. | **DECIDIDO (Caio)**, §§4 e 9.5; detalhes técnicos e wireframe permanecem em proposta. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
@@ -340,7 +357,7 @@ TEÓRICA OBRIGATÓRIA                  TEÓRICA ELETIVA OU LIVRE
 │ Dia, horário e vagas fixos   │     │ [Dia] [Início] [Fim calculado]│
 │ Vou ministrar?   [Sim] [Não]  │     │ Vagas: [Psicologia] [De fora]│
 │                               │     │   [Intercambistas] [60+]     │
-│            [Ação principal]   │     │ [Conflito, se houver]        │
+│            [Ação principal]   │     │ [Ver grade visual] [Aviso]   │
 └───────────────────────────────┘     │            [Ação principal]  │
                                       └───────────────────────────────┘
 ```
@@ -387,6 +404,24 @@ GRADE HORÁRIA · Consolidação · [período]
 - Exibir o panorama geral antes do detalhe. Usar a visão semanal como apoio à conferência; não rotular sobreposições como conflito sem a regra correspondente.
 - Não tratar conferência da turma, decisão final, lançamento no Júpiter e publicação para alunos como sinônimos. A relação entre esses atos ainda depende dos §§2, 4 e 12.
 
-### 14.4 Como passar isto para o agente de código
+### 14.4 Grade visual junto da escolha de horário (PROPOSTA)
+
+```text
+[Optativa em edição · código / nome]
+┌─ Escolher horário ────┬─ Grade visual do ciclo em elaboração ───┐
+│ Dia      [    ▾]      │ [Meu semestre ideal] [Todos]            │
+│ Início   [    ▾]      │ Vista às 14:32                   [Atualizar]
+│ Fim      [automático] │ Hora     Seg   Ter   Qua   Qui   Sex   │
+│ [Aviso contextual]    │ 08–10    [O]    ·    [P]    ·     ·    │
+│ [Campos de vagas…]    │ 10–12     ·     ·   [P][P]  ·     ·    │
+└───────────────────────┴─────────────────────────────────────────┘
+O = obrigatória deste semestre  ·  P = optativa informada
+· = sem aulas registradas neste recorte
+```
+
+- No computador, quadro ao lado da escolha. No celular, comando “Ver grade visual” junto aos campos de dia/horário, sem perder o preenchimento ao voltar. Legendas em texto, não só cor, e cartões simultâneos legíveis.
+- O desenho não implica clique para reservar, atualização automática contínua ou publicação de rascunhos. A grade é uma ajuda à escolha, não a lista definitiva de todos os horários utilizáveis.
+
+### 14.5 Como passar isto para o agente de código
 
 Para cada tela, parear o desenho com as decisões aprovadas: **quem vê**, **o que vem preenchido**, **o que pode editar**, **o que cada botão faz** e **o que aparece no sucesso, na falha ou quando não há dados**. Os exemplos de wireframe não preenchem lacunas do contrato nem substituem os diagramas de fluxo e estados.
