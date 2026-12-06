@@ -63,7 +63,7 @@ Prompt: quem elabora a grade, em que período, e o que a plataforma passa a faze
 | Serviço de Graduação | Prepara e confere horários fixos, define o prazo e libera o ciclo. Recebe as grades departamentais validadas, consolida e lança manualmente no Júpiter. | Mapeamento técnico **EM ABERTO**; existe `gh.OPERADOR` (**FATO DO CÓDIGO**, §10). | **DECIDIDO (Caio)**; formalização da avaliação pela CG **EM ABERTO**. |
 | Comissão de Graduação (CG) | Avalia em reunião as justificativas de não oferta das optativas ativas. | Perfil, acesso direto e formato de encaminhamento **EM ABERTO**. | **DECIDIDO (Caio)** para a avaliação das justificativas. |
 | Aluno | | | **EM ABERTO.** Hoje existe só a consulta demonstrativa `grade-aluno` (**FATO DO CÓDIGO**, ver §10). |
-| Chefia? | | | **EM ABERTO.** Confirmar se existe este ator e o que decide. |
+| Chefia do departamento | Ajuda a secretaria a resolver pendências com o docente responsável antes do encaminhamento. | Não foi definido perfil próprio, acesso ou botão de aprovação. | **DECIDIDO (Caio)** para a atuação na resolução; procedimento interno do departamento. |
 | Outro (completar): | | | **EM ABERTO.** |
 
 **Atenção (FATO DO CÓDIGO vs PROPOSTA).** Os perfis aplicados no banco (`gh.DEPARTAMENTO`, `gh.DOCENTE`, `gh.OPERADOR` em `migrations/0048_pes_gerenciador.sql`) **não são os mesmos** da proposta de DDL ainda não aplicada (`gh.LEITOR`, `gh.SECRETARIA`, `gh.ADMINISTRADOR` em `docs/banco/ddl/proposta/30_gh.sql`). Agente não escolhe um conjunto no lugar do Caio.
@@ -111,13 +111,13 @@ flowchart TD
     Q -->|Não, há vagas| S["Oferta de prática: dia e horário variáveis"]
     S --> T["Conferência e envio da prática: a detalhar"]
     E --> F{"Cruza obrigatória do mesmo semestre ideal ou segunda 13h30–18h?"}
-    F -->|Sim| G["Avisa na hora e mantém os campos digitados para correção"]
+    F -->|Sim| G["Bloqueia o salvamento do horário e avisa sem limpar a digitação"]
     G --> E
     F -->|Não| H["Secretaria confere os dados que o docente registrou na plataforma"]
     D --> H
     H --> Y["Secretaria corrige e resolve ministrante ausente no departamento"]
     Y --> J{"Todos os dados obrigatórios estão completos?"}
-    J -->|Não| K["Envio bloqueado até completar as pendências"]
+    J -->|Não| K["Envio bloqueado; secretaria resolve com chefia e docente"]
     K --> H
     J -->|Sim| L["Servidor revalida; secretaria encaminha a grade conferida"]
     L --> I["Graduação recebe as entregas validadas e consolida"]
@@ -208,6 +208,10 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 
 **DECIDIDO (Caio) — referência curricular para grade e conflitos.** A grade usa **Formação de Psicólogo** como referência principal e contempla também **Licenciatura**. Quando a mesma disciplina é comum à Formação de Psicólogo e ao Bacharelado, mas tem semestres ideais divergentes, usar o semestre ideal da **Formação de Psicólogo** na grade e na validação de conflito; não somar um segundo bloqueio por causa do semestre do Bacharelado. As sugestões de horário seguem o mesmo recorte. **EM ABERTO:** tratamento de disciplina exclusiva do Bacharelado, casos com divergência Psicólogo × Licenciatura e quais registros curriculares correspondem a cada turma na preparação.
 
+**DECIDIDO (Caio) — horário em conflito não é gravado.** Ao informar o horário de uma optativa de qualquer tipo, a interface mostra imediatamente a obrigatória do mesmo semestre ideal que cruza o intervalo, identificando a disciplina e o departamento. O servidor rejeita salvar esse horário como horário da oferta. Enquanto não houver horário válido salvo, a digitação conflitante não vira oferta provisória e não substitui o último horário válido já registrado. Manter o valor digitado no formulário para correção segue a decisão anterior (§9.4); **não** significa gravá-lo como horário da turma.
+
+**PROPOSTA (autor) — sugerir alternativas no aviso.** Oferecer “Ver horários que encaixam” junto ao conflito, reaproveitando a lógica do §9.8 e as preferências de dia/horário já informadas. Ao escolher uma alternativa, preservar vagas e os demais dados digitados e validar novamente. Ex.: se uma **obrigatória** do 6º semestre ocupa 08h–12h, uma **optativa** do 6º não pode ficar 10h–12h no mesmo dia. Se as duas forem **optativas**, a sobreposição por si só é permitida.
+
 ### 9.2 Práticas: regras confirmadas, fluxo separado
 
 **DECIDIDO (Caio), 06/12/2026.** No Instituto de Psicologia, as práticas têm **dia e horário variáveis**. O docente informa somente o número de vagas. Se declarar **0 vagas**, não se abre turma para aquela disciplina. Não solicitar dia, hora de início, hora de fim ou confirmação separada de abertura. Ausência de preenchimento não é zero declarado.
@@ -232,6 +236,8 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 **EM ABERTO:** como identificar todas as disciplinas ativas aplicáveis ao ciclo e as turmas correspondentes, inclusive `470`; quem registra a não oferta; se sala ou observações adicionais entram na lista; se haverá entrega docente separada e quem corrige cada pendência. A optativa ativa declarada não ofertada só está completa com justificativa (§9.6); não basta deixar a ficha em branco.
 
 **DECIDIDO (Caio), 06/12/2026.** A interface avisa na hora, sem apagar o que a pessoa digitou. No envio à Graduação, o servidor revalida a completude e as regras de conflito confirmadas, e bloqueia o envio se houver pendência. A tela da secretaria mostra **o que falta por disciplina**, sem substituir a lista por um percentual: “Falta informar o ministrante”, “Faltam vagas para 60+” ou “Falta justificar a não oferta”.
+
+**DECIDIDO (Caio) — pendências se resolvem no departamento.** Oferta incompleta, optativa ativa sem resposta e não oferta sem justificativa impedem o envio. A secretaria vê a pendência, articula a solução com a chefia e consulta o docente responsável; registra ou confere a correção na própria ficha e encaminha quando tudo estiver válido. Não repassar à Graduação a tarefa de buscar os dados que faltam, nem acrescentar um aval formal da chefia no sistema.
 
 ### 9.5 Grade visual para escolher horário durante o preenchimento
 
@@ -390,7 +396,7 @@ Cenários de aceite propostos para as regras já decididas (não encerram o chec
 - Um docente abre a grade visual após outro registrar um horário de optativa: vê o novo bloco antes de qualquer aval da secretaria. Duas optativas sobrepostas continuam permitidas; sobreposição com obrigatória do mesmo semestre ideal continua inválida. Prática de horário variável não aparece no quadro semanal.
 
 - Não oferta de optativa ativa sem justificativa impede envio; com justificativa, não exige horário, vagas ou ministrante. Se havia bloco provisório, ele não aparece após a não oferta registrada. O motivo permanece no fluxo de conferência para avaliação pela CG.
-- A interface informa conflito sem limpar os valores; o servidor revalida no encaminhamento. A secretaria vê a disciplina e o motivo de cada pendência. Uma resposta docente “Não vou ministrar” nunca converte uma obrigatória em não oferta.
+- A interface informa conflito sem limpar os valores, identifica a obrigatória e seu departamento, e o servidor rejeita o horário inválido ao salvar e revalida no encaminhamento. O horário tentado não ocupa a grade visual nem substitui um horário válido anterior. A secretaria vê a disciplina e o motivo de cada pendência. Uma resposta docente “Não vou ministrar” nunca converte uma obrigatória em não oferta.
 
 - Antes de liberar 2027/2, a Graduação confere dias e horários cadastrados manualmente a partir de 2026/2. Em 2028/1, a preparação traz horários de 2027/1, não 2027/2. Nada é liberado automaticamente.
 - Diante de disciplina sem ministrante, a secretaria consegue localizar e resolver a pendência do seu departamento. A Graduação recebe a entrega validada, separada por departamento.
@@ -403,6 +409,8 @@ Cenários de aceite propostos para as regras já decididas (não encerram o chec
 - Em 2027/2, quando a grade abre, os horários fixos das obrigatórias aparecem e o ministrante fica em branco. O sistema não copia ministrantes de 2026/2.
 - Para uma disciplina comum que é 6º na Formação de Psicólogo e 8º no Bacharelado, usar o 6º na grade e na validação, mantendo a Licenciatura no escopo conforme seu currículo.
 - Depois da entrega, secretaria consulta mas não edita. Se precisar de alteração, solicita à Graduação; não há reabertura automática.
+
+- A secretaria não consegue encaminhar enquanto uma oferta estiver incompleta ou uma optativa ativa não tiver resposta/justificativa. A correção é feita na ficha do departamento; a Graduação só recebe a entrega válida.
 
 Outros tópicos propostos (não são critérios ainda):
 
@@ -425,7 +433,7 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 4. Qual o contrato de turmas práticas, colaboradores, docente responsável, vagas e sala?
 5. Nas `470`, formalizar a atribuição da conferência pela Graduação quando não houver ministrante, e se aguardar aval de outra unidade impede o envio das demais turmas do departamento (§9.10).
 6. Envio fecha a edição departamental; correções passam à Graduação. Como a secretaria solicita ajuste, como fica o registro e quais avais são exigidos quando a versão validada mudar?
-7. Chefia participa? Em que momento?
+7. Chefia ajuda a secretaria a resolver pendências antes do envio; nenhum perfil de acesso ou aprovação formal da chefia foi definido.
 8. Quais e-mails o sistema envia, para quem, e em que idioma?
 9. A CG avalia depois da consolidação, idealmente antes do lançamento manual. Como levar grade e justificativas à reunião e registrar o resultado? Haverá trava de aprovação ou só controle operacional?
 10. Outras:
@@ -455,6 +463,8 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | Primeiro ciclo abre com dias e horários das obrigatórias cadastrados pela Graduação e ministrantes em branco. Grade considera Formação de Psicólogo e Licenciatura, com preferência da primeira quando a mesma disciplina diverge do Bacharelado. | Caio respondeu sobre a carga inicial de 2027/2 e a referência curricular. | **DECIDIDO (Caio)**, §§4, 6 e 9.1. |
 | 06/12/2026 (America/Sao_Paulo) | Depois de enviar, a entrega fica só para leitura; a secretaria solicita correções à Graduação, em vez de reabrir a própria edição. | Caio confirmou leitura após o envio e atribuiu correções ao Serviço de Graduação. | **DECIDIDO (Caio)**, §4. |
 | 06/12/2026 (America/Sao_Paulo) | `470`: uma ficha por turma, um aval por departamento representado, consolidação só após todos os avais da mesma versão. Mudança relevante exige novo aval; oferta sem ministrante ou não ofertada aparece como pendência da Graduação. | Caio aprovou o desenho discutido para as interdepartamentais. | **DECIDIDO (Caio)**, §9.10; detalhes de sincronização e atribuição ainda em aberto. |
+| 06/12/2026 (America/Sao_Paulo) | Incompletude, optativa ativa sem resposta e não oferta sem justificativa bloqueiam o envio. A secretaria resolve com a chefia e o docente antes de encaminhar. | Caio explicou que a Graduação não deve correr atrás dos dados faltantes. | **DECIDIDO (Caio)**, §§3–4 e 9.4. |
+| 06/12/2026 (America/Sao_Paulo) | Horário com conflito de optativa × obrigatória do mesmo semestre não é salvo; o aviso identifica a obrigatória e o departamento. | Caio pediu bloqueio já ao gravar e sugeriu oferecer alternativas. Mantida a decisão anterior de não apagar a digitação; alternativas no aviso como **PROPOSTA**. | **DECIDIDO (Caio)** para o bloqueio e aviso, §9.1. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
