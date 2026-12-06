@@ -58,7 +58,7 @@ Prompt: quem elabora a grade, em que período, e o que a plataforma passa a faze
 | Ator | O que faz neste fluxo | Perfil no sistema (quando DECIDIDO) | Situação |
 | --- | --- | --- | --- |
 | Administrador mestre | | | **DECIDIDO (Caio), 06/12/2026 (America/Sao_Paulo):** só o administrador mestre cadastra pessoas e concede ou revoga permissões. O detalhe operacional do fluxo da grade (o que o mestre faz na elaboração) permanece **EM ABERTO**. |
-| Secretaria de departamento | Confere e corrige os dados na plataforma. Se ninguém indicar quem ministra uma disciplina do departamento, a secretaria resolve a pendência. Encaminha a grade departamental validada dentro do prazo definido pela Graduação. | Mapeamento técnico **EM ABERTO**; existe `gh.DEPARTAMENTO` (**FATO DO CÓDIGO**, §10). | **DECIDIDO (Caio)**. Devolução, co-docência, responsabilidade por `470` e reabertura continuam **EM ABERTO**. |
+| Secretaria de departamento | Confere e corrige os dados na plataforma. Se ninguém indicar quem ministra uma disciplina do departamento, a secretaria resolve a pendência. Encaminha a grade departamental validada dentro do prazo definido pela Graduação. | Mapeamento técnico **EM ABERTO**; existe `gh.DEPARTAMENTO` (**FATO DO CÓDIGO**, §10). | **DECIDIDO (Caio)**. Devolução, responsabilidade por `470` e reabertura continuam **EM ABERTO**. Edição compartilhada pelos co-docentes está no §9.7. |
 | Docente | Na entrada da grade, vê disciplinas do próprio departamento e as interdepartamentais (`470`), incluindo teóricas e práticas. O que informa em cada tipo está no §9. | Mapeamento técnico **EM ABERTO**; existe `gh.DOCENTE` (**FATO DO CÓDIGO**, §10). | **DECIDIDO (Caio), 06/12/2026**, para o recorte da entrada. Lotação, atribuição, coautoria e revisão de interdepartamentais ainda precisam de contrato. |
 | Serviço de Graduação | Prepara e confere horários fixos, define o prazo e libera o ciclo. Recebe as grades departamentais validadas, consolida e lança manualmente no Júpiter. | Mapeamento técnico **EM ABERTO**; existe `gh.OPERADOR` (**FATO DO CÓDIGO**, §10). | **DECIDIDO (Caio)**; formalização da avaliação pela CG **EM ABERTO**. |
 | Comissão de Graduação (CG) | Avalia em reunião as justificativas de não oferta das optativas ativas. | Perfil, acesso direto e formato de encaminhamento **EM ABERTO**. | **DECIDIDO (Caio)** para a avaliação das justificativas. |
@@ -214,15 +214,15 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 ### 9.3 Pontos ainda em aberto
 
 - **PROPOSTA (Caio):** oferecer opção para dividir a carga em mais de um encontro semanal, mantendo encontro único como caminho comum. Ex.: quarta-feira e segunda-feira com duas horas cada para quatro créditos-aula. Se aprovada, fechar como indicar duração de cada encontro, validar a soma semanal e avaliar conflito por encontro. Não incluir como exigência do primeiro recorte.
-- **Obrigatórias:** a Graduação informa e confere dias e horários; a secretaria resolve ausência de indicação de ministrante. Em aberto: fonte das vagas fixas, correção de horário após a abertura, vínculo entre turmas antigas e novas, falta de histórico para uma obrigatória nova e co-docência.
-- **Escopo:** definir atribuição por disciplina/turma, coautoria, unidade responsável por `470`, docentes de outro departamento e permissão de edição por registro. Não usar a visibilidade da lista como permissão irrestrita de escrita.
+- **Obrigatórias:** a Graduação informa e confere dias e horários; a secretaria resolve ausência de indicação de ministrante. Em aberto: fonte das vagas fixas, correção de horário após a abertura, vínculo entre turmas antigas e novas, falta de histórico para uma obrigatória nova e identificação de turmas paralelas.
+- **Escopo:** definir como identificar a turma na marcação, qual unidade responde por `470` e como tratar docentes externos ao departamento. Para a ficha compartilhada, o direito de edição é de quem se declarou ministrante daquela turma (§9.7); só enxergar uma disciplina na lista não concede edição.
 - **Validação:** aviso imediato sem apagar os dados e nova validação pelo servidor no envio à Graduação estão decididos (§9.4). Definir tratamento de rascunho e eventual envio separado do docente. Esclarecer casos de várias habilitações, sem horário, e conflitos de sala, docente ou entre obrigatórias.
 
 ### 9.4 Completude antes do envio à Graduação
 
 **DECIDIDO (Caio), 06/12/2026.** O encaminhamento da grade conferida só acontece com **100% dos dados obrigatórios aplicáveis**. Uma oferta marcada para ocorrer não pode seguir sem ministrante identificado nem sem vagas informadas. Para a teórica obrigatória, isso não cria um campo de vagas para o docente: a vaga vem do que já está fixado (§9.1). Para a optativa teórica, os dados de horário e vagas seguem o §9.1. Não contar campo vazio como resposta ou como zero declarado; não exigir campos que não se aplicam ao tipo de disciplina.
 
-**EM ABERTO:** como identificar todas as disciplinas ativas aplicáveis ao ciclo e o responsável por informar cada uma, incluindo `470`; como identificar o ministrante de cada oferta; se sala ou observações adicionais entram na lista; se haverá entrega docente separada e quem corrige cada pendência. A optativa ativa declarada não ofertada só está completa com justificativa (§9.6); não basta deixar a ficha em branco.
+**EM ABERTO:** como identificar todas as disciplinas ativas aplicáveis ao ciclo e as turmas correspondentes, inclusive `470`; quem registra a não oferta; se sala ou observações adicionais entram na lista; se haverá entrega docente separada e quem corrige cada pendência. A optativa ativa declarada não ofertada só está completa com justificativa (§9.6); não basta deixar a ficha em branco.
 
 **DECIDIDO (Caio), 06/12/2026.** A interface avisa na hora, sem apagar o que a pessoa digitou. No envio à Graduação, o servidor revalida a completude e as regras de conflito confirmadas, e bloqueia o envio se houver pendência. A tela da secretaria mostra **o que falta por disciplina**, sem substituir a lista por um percentual: “Falta informar o ministrante”, “Faltam vagas para 60+” ou “Falta justificar a não oferta”.
 
@@ -256,9 +256,11 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 
 **Importante:** não marcar uma disciplina significa não declará-la como participação pessoal nessa seleção. **Não** marca a disciplina como não ofertada, não altera a resposta de outro docente e não retira a disciplina da conferência da secretaria. A decisão de não ofertar uma optativa ativa continua explícita e exige justificativa (§9.6). A indicação de ministrante deve continuar recuperável na conferência.
 
-**PROPOSTA (autor) — co-docência sem duplicação.** Uma ficha compartilhada **por oferta/turma**, não uma por docente. Todos os docentes que lecionam juntos podem indicar sua participação na mesma turma; a secretaria confere a lista final. Para obrigatória, não há um responsável por redigitar dados fixos. Para optativa, um docente assume o preenchimento de dia, horário e vagas **uma única vez**; os demais confirmam que ministram, consultam a ficha e leem “Fulana está preenchendo”. A secretaria pode intervir se ninguém assumir ou se o responsável precisar ser trocado. Ter três ou quatro docentes na mesma turma não multiplica a oferta ou as vagas. Turmas paralelas reais da mesma disciplina têm fichas próprias.
+**DECIDIDO (Caio) — co-docência.** Uma ficha compartilhada **por oferta/turma**, sem dono e sem botão “Assumir preenchimento”. Todos que marcarem que vão ministrar **aquela turma** podem editar os mesmos campos de oferta que se aplicam ao tipo de disciplina. Em uma optativa teórica, qualquer co-docente pode preencher ou ajustar dia, horário e vagas. As vagas são os totais da turma por público, não cotas separadas por professor: se o primeiro informou 20 vagas de Psicologia e o segundo acrescentar duas, a ficha fica com 22. A secretaria confere e corrige como de costume. Nas obrigatórias, cada docente registra sua participação e dia, horário e vagas continuam fixos. Turmas paralelas reais ficam em fichas distintas. Não exigir aprovação de um docente sobre o outro nem reunião do departamento como etapa do sistema.
 
-**EM ABERTO:** como identificar a turma na primeira seleção quando houver mais de uma; se um docente pode indicar colegas ou só a si mesmo; como escolher e trocar quem preenche (sugestão: alguém assume explicitamente, com a secretaria podendo ajustar); quais alterações os demais podem fazer e como ratificar a lista de ministrantes; qual secretaria responde pelas `470`. Não dar a vários docentes o mesmo poder de sobrescrever horário por inferência. A proposta não cria permissões nem define o cadastro de turmas.
+**EM ABERTO:** como identificar a turma quando houver mais de uma; se um docente pode indicar colegas ou só a si; qual secretaria responde pelas `470`; como tratar edições simultâneas e quais alterações ficam no histórico. Uma declaração de participação não decide a não oferta, nem muda os limites da autorização por turma.
+
+**PROPOSTA (autor) para evitar perda de edição:** se dois docentes alterarem ao mesmo tempo o mesmo dado, não deixar um salvamento antigo sobrescrever o novo sem aviso. Mostrar o valor atual, preservar a edição local e deixar a pessoa revisar e confirmar. Não criar dono, fila de aprovação ou bloqueio enquanto alguém está com a ficha aberta.
 
 ```mermaid
 flowchart LR
@@ -268,12 +270,10 @@ flowchart LR
       B -->|Optativa teórica| D["Abre a ficha de oferta"]
       B -->|Prática| P["Segue fluxo próprio"]
     end
-    subgraph T["Co-docência: proposta"]
-      D -.-> E["Uma ficha para a turma"]
-      E --> F["Um docente preenche horários e vagas"]
-      E --> G["Demais confirmam participação"]
-      F --> H["Secretaria confere a ficha e os ministrantes"]
-      G --> H
+    subgraph T["Co-docência: edição compartilhada"]
+      D --> E["Uma ficha por turma, sem dono"]
+      E --> F["Quem marcou que vai ministrar pode editar horário e vagas da mesma optativa"]
+      F --> H["Secretaria confere os dados da turma e seus ministrantes"]
     end
 ```
 
@@ -343,7 +343,7 @@ Cenários de aceite propostos para as regras já decididas (não encerram o chec
 - Antes de liberar 2027/2, a Graduação confere dias e horários cadastrados manualmente a partir de 2026/2. Em 2028/1, a preparação traz horários de 2027/1, não 2027/2. Nada é liberado automaticamente.
 - Diante de disciplina sem ministrante, a secretaria consegue localizar e resolver a pendência do seu departamento. A Graduação recebe a entrega validada, separada por departamento.
 
-- Ao marcar uma obrigatória, a indicação chega à secretaria sem abrir formulário de horário ou vagas. Não selecionar uma optativa na lista pessoal não é declaração de não oferta. Como cenário da proposta de co-docência, quatro docentes na mesma turma devem produzir uma só oferta com um único total de vagas e quatro ministrantes, nunca quatro ofertas.
+- Ao marcar uma obrigatória, a indicação chega à secretaria sem abrir formulário de horário ou vagas. Não selecionar uma optativa na lista pessoal não é declaração de não oferta. Quatro co-docentes editam a mesma optativa sem assumir titularidade; o ajuste de 20 para 22 vagas altera um único total. A mesma disciplina em duas turmas tem edições independentes; quem só vê uma turma na lista não ganha edição.
 
 Outros tópicos propostos (não são critérios ainda):
 
@@ -388,7 +388,8 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | Optativa eletiva ou livre ativa não ofertada exige justificativa para a CG e fica fora da grade visual. Obrigatória sempre é ofertada; o docente não cancela a oferta ao dizer que não vai ministrar. | Regra de Caio para não oferta e avaliação da justificativa em reunião da Comissão de Graduação. | **DECIDIDO (Caio)**, §§3–4 e 9.6. |
 | 06/12/2026 (America/Sao_Paulo) | Graduação confere e libera com prazo. Horários de 2027/2 entram manualmente com base em 2026/2 no Júpiter; com histórico, usar o mesmo semestre do ano anterior, sempre com conferência antes da liberação. | Caio descreveu a estreia e deu o exemplo 2028/1 ← 2027/1. | **DECIDIDO (Caio)**, §§4–6. |
 | 06/12/2026 (America/Sao_Paulo) | Secretarias corrigem, resolvem ausência de ministrante e enviam dentro do prazo. Graduação recebe as entregas validadas, consolida e lança manualmente no Júpiter. | Resposta de Caio sobre ministrante, correções, prazo e recebimento. | **DECIDIDO (Caio)**; ordem desejada e detalhes da CG no §4. |
-| 06/12/2026 (America/Sao_Paulo) | Docente marca as disciplinas que vai ministrar e passa para uma lista filtrada. Obrigatórias ficam sem ação adicional de horário/vagas; seguem para preenchimento detalhado apenas as optativas teóricas aplicáveis, com práticas separadas. | Caio aprovou a triagem inicial e pediu sugestão para turmas com vários docentes. | **DECIDIDO (Caio)** para a triagem, §9.7. Ficha compartilhada e divisão da responsabilidade na co-docência ficam como **PROPOSTA**. |
+| 06/12/2026 (America/Sao_Paulo) | Docente marca as disciplinas que vai ministrar e passa para uma lista filtrada. Obrigatórias ficam sem ação adicional de horário/vagas; seguem para preenchimento detalhado apenas as optativas teóricas aplicáveis, com práticas separadas. | Caio aprovou a triagem inicial e pediu sugestão para turmas com vários docentes. | **DECIDIDO (Caio)** para a triagem, §9.7. A proposta levantada na ocasião foi substituída pela decisão de edição compartilhada abaixo. |
+| 06/12/2026 (America/Sao_Paulo) | Uma ficha por turma, sem dono. Todos que marcarem que ministram aquela turma podem editar os campos compartilhados da optativa. Obrigatórias continuam com horários e vagas fixos. | Caio descartou “Assumir preenchimento” e pediu edição pelos co-docentes, inclusive ajuste do total de vagas. | **DECIDIDO (Caio)**, §9.7. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
@@ -493,7 +494,7 @@ O = obrigatória deste semestre  ·  P = optativa informada
 
 ### 14.6 Seleção inicial e ficha de co-docência
 
-Formato **PROPOSTO** para a triagem decidida e para a co-docência ainda não aprovada:
+Formato **PROPOSTO** para as decisões de triagem e edição compartilhada:
 
 ```text
 ETAPA 1 · O que você vai ministrar?
@@ -507,11 +508,11 @@ ETAPA 2 · O que ainda precisa preencher?
 Obrigatórias: 1 participação registrada [Rever seleção]
 Optativa B · Turma 01
   Ministrantes: [Você], [Docente B], [Docente C]
-  [Docente B está preenchendo] [Ver ficha]
-  Se você for responsável: [Dia] [Início] [Fim automático] [Vagas…]
+  Ficha compartilhada pelos ministrantes da turma
+  [Dia] [Início] [Fim automático] [Vagas totais por público…]
 ```
 
-Manter “Rever seleção” disponível para voltar à lista completa; não obrigar o docente a marcar “Não” para cada disciplina que não vai ministrar. A ficha de turma não deve parecer pendente para todos os co-docentes quando só falta o preenchimento do responsável. Nome, ações e posicionamento são ilustrativos.
+Manter “Rever seleção” disponível para voltar à lista completa; não obrigar o docente a marcar “Não” para cada disciplina que não vai ministrar. Exibir os mesmos dados para todos os co-docentes; não pedir que cada professor envie separadamente nem esconder campos atrás de um botão para assumir. Nome, ações e posicionamento são ilustrativos.
 
 ### 14.7 Como passar isto para o agente de código
 
