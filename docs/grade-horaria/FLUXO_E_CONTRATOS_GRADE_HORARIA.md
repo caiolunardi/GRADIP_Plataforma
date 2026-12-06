@@ -133,7 +133,9 @@ O retorno indica nova conferência quando a pendência for resolvida. A linha po
 
 **DECIDIDO (Caio).** Primeiro ciclo na plataforma: **2027/2**. A Graduação abre o preenchimento depois de conferir os horários fixos e já define a data-limite de envio departamental. A secretaria pode corrigir e deve enviar a grade validada dentro desse prazo.
 
-**EM ABERTO:** datas concretas, prazo intermediário para docentes (se houver), prorrogação, tratamento do vencimento quando a entrega ainda não ocorreu e relação com o calendário de formulários (`formularios` / `ins`).
+**DECIDIDO (Caio) — prorrogação.** A Graduação pode estender a data-limite. A entrega segue o prazo vigente; se ele já venceu, a secretaria só volta a poder enviar quando a Graduação prorrogar. A eventual tratativa do atraso com a CG é institucional; não automatizar encaminhamento, penalidade ou mensagem à comissão.
+
+**EM ABERTO:** datas concretas, prazo intermediário para docentes (se houver), se a prorrogação é geral ou por departamento, e relação com o calendário de formulários (`formularios` / `ins`). A prorrogação não reabre entrega já enviada (§4).
 
 ## 6. Dados
 
@@ -147,8 +149,8 @@ O retorno indica nova conferência quando a pendência for resolvida. A linha po
 
 Notas para o Caio preencher (não são regras):
 
-- **DECIDIDO (Caio):** em **2027/2**, Caio consulta as ofertas de **2026/2** no Júpiter e cadastra os dias e horários das obrigatórias manualmente; não traz os docentes do semestre de referência e libera inicialmente com ministrantes em branco. Quando houver histórico no sistema, usar o **mesmo semestre letivo do ano anterior** como preenchimento inicial: **2028/1** puxa **2027/1**, não 2027/2. Caio sempre confere antes de liberar para docentes e secretarias. Isso não é sincronização com o Júpiter, liberação automática ou autorização para copiar vagas, docentes, optativas ou decisões antigas.
-- **FATO DO CÓDIGO no candidato B10 (PR #77, revisão `57776d8`, não na base da §10):** [preparação da Estrutura Curricular](https://github.com/caiolunardi/GRADIP_Plataforma/blob/57776d8d83f3c0992149e716f55e63d867cd3860/docs/estrutura/CONTRATO.md#seleção-e-preparação) agrupa as disciplinas selecionadas por PSA, PSC, PSE, PST, prefixo `470` e Outras Unidades. A preparação carrega oferta/tipo/período efetivos; a Estrutura distingue créditos-aula, créditos-trabalho, carga horária e modalidade. O agrupamento não concede acesso docente. Ainda falta decidir como a seleção vira o ciclo da grade, de onde vêm as vagas fixas das obrigatórias e o que fazer com disciplina exclusiva do Bacharelado ou com semestres diferentes entre Formação de Psicólogo e Licenciatura. A preferência Psicólogo × Bacharelado está definida no §9.1.
+- **DECIDIDO (Caio):** para **2027/2**, a Graduação monta e cadastra manualmente a pré-grade, usando a grade **2026/2** do Júpiter como referência. A carga inicial de disciplinas, turmas e dados fixos das obrigatórias (dia, horário e vagas) é preparada pela Graduação; os ministrantes começam em branco. Conferir antes de liberar às secretarias e aos docentes. Quando houver histórico no sistema, o reaproveitamento aprovado é dos **horários fixos** do mesmo semestre do ano anterior (por exemplo, **2028/1 ← 2027/1**), sempre com revisão antes da abertura. Não estender essa automação a vagas, ministrantes, optativas ou decisões antigas.
+- **FATO DO CÓDIGO no candidato B10 (PR #77, revisão `57776d8`, não na base da §10):** [preparação da Estrutura Curricular](https://github.com/caiolunardi/GRADIP_Plataforma/blob/57776d8d83f3c0992149e716f55e63d867cd3860/docs/estrutura/CONTRATO.md#seleção-e-preparação) agrupa as disciplinas selecionadas por PSA, PSC, PSE, PST, prefixo `470` e Outras Unidades. A preparação carrega oferta/tipo/período efetivos; a Estrutura distingue créditos-aula, créditos-trabalho, carga horária e modalidade. O agrupamento não concede acesso docente. Ainda falta decidir como a seleção vira o ciclo da grade, como representar a carga manual ao relacioná-la à Estrutura Curricular e o que fazer com disciplina exclusiva do Bacharelado ou com semestres diferentes entre Formação de Psicólogo e Licenciatura. A preferência Psicólogo × Bacharelado está definida no §9.1.
 - A estrutura curricular já existente alimenta o envio da grade? (Há **PROPOSTA** em `docs/banco/dominios/grade-horaria/README.md`; não aplicada.)
 - Sala, vagas, docentes, turmas práticas: origem e obrigatoriedade?
 
@@ -225,7 +227,7 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 ### 9.3 Pontos ainda em aberto
 
 - **PROPOSTA (Caio):** oferecer opção para dividir a carga em mais de um encontro semanal, mantendo encontro único como caminho comum. Ex.: quarta-feira e segunda-feira com duas horas cada para quatro créditos-aula. Se aprovada, fechar como indicar duração de cada encontro, validar a soma semanal e avaliar conflito por encontro. Não incluir como exigência do primeiro recorte.
-- **Obrigatórias:** a Graduação informa e confere dias e horários; a secretaria resolve ausência de indicação de ministrante. Em aberto: fonte das vagas fixas, correção de horário após a abertura, vínculo entre turmas antigas e novas, falta de histórico para uma obrigatória nova e identificação de turmas paralelas.
+- **Obrigatórias:** a Graduação informa e confere dias e horários; a secretaria resolve ausência de indicação de ministrante. Em aberto: correção de horário após a abertura, vínculo entre turmas antigas e novas, falta de histórico para uma obrigatória nova e identificação de turmas paralelas.
 - **Escopo:** definir como identificar a turma na marcação, qual unidade responde por `470` e como tratar docentes externos ao departamento. Para a ficha compartilhada, o direito de edição é de quem se declarou ministrante daquela turma (§9.7); só enxergar uma disciplina na lista não concede edição.
 - **Validação:** aviso imediato sem apagar os dados e nova validação pelo servidor no envio à Graduação estão decididos (§9.4). Definir tratamento de rascunho e eventual envio separado do docente. Esclarecer casos de várias habilitações, sem horário, e conflitos de sala, docente ou entre obrigatórias.
 
@@ -301,7 +303,7 @@ flowchart LR
 
 Considerar **todo o intervalo da aula**, não apenas o início. Excluir os horários que cruzam obrigatória do mesmo semestre ideal (§9.1) ou a faixa institucional de segunda à tarde (§9.9). Sobreposição com outra optativa ajuda a ordenar, mas **não invalida** a opção. Ler os horários já registrados no ciclo, incluindo as ofertas provisórias nas condições do §9.5. Quem escolhe o horário é o docente; a sugestão não grava nem reserva por conta própria, não garante sala nem substitui a validação ao salvar/enviar.
 
-**PROPOSTA (UX):** permitir combinar dia e hora mínima, exibir só algumas opções na primeira tela com o motivo (“sem optativas sobrepostas”, “cruza 1 optativa”) e avisar quando a carga inteira não cabe no recorte, sem mudar o filtro automaticamente. **EM ABERTO:** conjunto de inícios permitidos, limite da janela letiva, regras de desempate e quais optativas usar no cálculo, inclusive habilitações. Tratar encontros divididos apenas se a divisão for aprovada.
+**PROPOSTA (UX):** permitir combinar dia e hora mínima, exibir só algumas opções na primeira tela com o motivo (“sem optativas sobrepostas”, “cruza 1 optativa”) e avisar quando a carga inteira não cabe no recorte, sem mudar o filtro automaticamente. **EM ABERTO:** granularidade das opções de início dentro das janelas (§9.11), regras de desempate e quais optativas usar no cálculo, inclusive habilitações. Tratar encontros divididos apenas se a divisão for aprovada.
 
 ### 9.9 Horário institucional reservado: segunda-feira à tarde
 
@@ -319,7 +321,9 @@ Considerar **todo o intervalo da aula**, não apenas o início. Excluir os horá
 
 **PROPOSTA de interface:** mostrar “PSC conferiu · falta PST” e identificar a versão conferida, sem expor as demais turmas de outro departamento.
 
-**EM ABERTO:** como a Graduação atribui a conferência quando não há ministrante ou oferta; como identificar turmas paralelas e departamentos dos docentes com múltiplos vínculos ou de fora da unidade; como registrar os avais sobre versões e sincronizá-los com entregas departamentais fechadas (§4). **PROPOSTA:** a secretaria consegue enviar suas demais turmas sem aguardar o aval de outro departamento numa `470`; a ficha compartilhada permanece pendente na consolidação até ter todos os avais. Não tornar invisível a pendência nem liberar a ficha antes do último aval.
+**DECIDIDO (Caio) — encaminhamento independente.** Se faltar aval de outro departamento para uma `470`, a secretaria pode encaminhar as demais turmas válidas do seu departamento. Só a ficha compartilhada permanece pendente na consolidação até o último aval à mesma versão; isso não libera uma oferta incompleta nem dispensa o aval do próprio departamento. A Graduação pode acompanhar e cobrar a secretaria pendente fora da plataforma; não criar notificações automáticas por inferência.
+
+**EM ABERTO:** como a Graduação atribui a conferência quando não há ministrante ou oferta; como identificar turmas paralelas e departamentos dos docentes com múltiplos vínculos ou de fora da unidade; como registrar os avais sobre versões e operacionalizar correções depois da entrega (§4).
 
 O diagrama representa a conferência **decidida**, não estados persistidos ou contratos de operação já definidos.
 
@@ -332,6 +336,14 @@ flowchart LR
     D -->|Não| F["Mostrar departamentos ainda pendentes"]
     B -->|Não| G["Sinalizar à Graduação; não aprovar por falta de participantes"]
 ```
+
+### 9.11 Janelas de aula
+
+**DECIDIDO (Caio).** As aulas com dia e horário fixos acontecem **das 08h às 12h** ou **das 13h30 às 18h**, como no quadro visual. Cada aula precisa caber inteira em uma das janelas; não começar fora delas, ultrapassar o fim do turno ou atravessar o almoço de 12h a 13h30. Pode terminar exatamente às 12h ou às 18h. A regra vale para a carga da pré-grade, o preenchimento manual e as sugestões. A faixa de segunda à tarde é uma restrição a mais (§9.9): uma exceção autorizada pela CG não permite sair da janela regular.
+
+**Exemplos:** 10h–12h e 16h–18h cabem na janela; 11h–13h e 16h–19h não cabem. Segunda 16h–18h continua reservada, salvo exceção formal. Práticas de horário variável não ganham horário fixo por esta regra (§9.2).
+
+**PROPOSTA de interface:** oferecer inícios em meia hora no seletor, no mesmo ritmo da grade visual; isso não define sem confirmação eventual suporte a inícios fora dessa malha. Em qualquer granularidade, validar pelo início e fim reais da oferta.
 
 ## 10. Integração com o que já existe (FATO DO CÓDIGO)
 
@@ -412,6 +424,9 @@ Cenários de aceite propostos para as regras já decididas (não encerram o chec
 
 - A secretaria não consegue encaminhar enquanto uma oferta estiver incompleta ou uma optativa ativa não tiver resposta/justificativa. A correção é feita na ficha do departamento; a Graduação só recebe a entrega válida.
 
+- A pré-grade de 2027/2 é cadastrada pela Graduação com referência em 2026/2. Um horário que cruza 12h–13h30 ou termina após 18h é recusado, sem oferta de sugestão inválida.
+- Uma `470` pendente de aval do PSC fica fora da consolidação, mas não impede o PST de enviar suas demais turmas válidas. Prazo vencido bloqueia envio novo até a Graduação prorrogar, sem reabrir o que já foi enviado.
+
 Outros tópicos propostos (não são critérios ainda):
 
 - [ ] Autorização no servidor por operação, perfil e escopo (não só menu visível)
@@ -431,7 +446,7 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 2. A secretaria confere e encaminha; deliberação em Conselho é política interna. O encaminhamento basta para registrar o aval no sistema ou será necessário algum registro adicional?
 3. A grade em edição é distinta da grade publicada / visível ao aluno? Quando a consulta pública passa a mostrar o que foi gravado? (DP-29 na proposta de domínio; também em `docs/GRADE_HORARIA_PREVIA.md`)
 4. Qual o contrato de turmas práticas, colaboradores, docente responsável, vagas e sala?
-5. Nas `470`, formalizar a atribuição da conferência pela Graduação quando não houver ministrante, e se aguardar aval de outra unidade impede o envio das demais turmas do departamento (§9.10).
+5. Nas `470`, formalizar a atribuição da conferência pela Graduação quando não houver ministrante e a identificação de turmas paralelas. Aguardar aval de outro departamento não impede encaminhar as demais turmas válidas (§9.10).
 6. Envio fecha a edição departamental; correções passam à Graduação. Como a secretaria solicita ajuste, como fica o registro e quais avais são exigidos quando a versão validada mudar?
 7. Chefia ajuda a secretaria a resolver pendências antes do envio; nenhum perfil de acesso ou aprovação formal da chefia foi definido.
 8. Quais e-mails o sistema envia, para quem, e em que idioma?
@@ -465,6 +480,8 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | `470`: uma ficha por turma, um aval por departamento representado, consolidação só após todos os avais da mesma versão. Mudança relevante exige novo aval; oferta sem ministrante ou não ofertada aparece como pendência da Graduação. | Caio aprovou o desenho discutido para as interdepartamentais. | **DECIDIDO (Caio)**, §9.10; detalhes de sincronização e atribuição ainda em aberto. |
 | 06/12/2026 (America/Sao_Paulo) | Incompletude, optativa ativa sem resposta e não oferta sem justificativa bloqueiam o envio. A secretaria resolve com a chefia e o docente antes de encaminhar. | Caio explicou que a Graduação não deve correr atrás dos dados faltantes. | **DECIDIDO (Caio)**, §§3–4 e 9.4. |
 | 06/12/2026 (America/Sao_Paulo) | Horário com conflito de optativa × obrigatória do mesmo semestre não é salvo; o aviso identifica a obrigatória e o departamento. | Caio pediu bloqueio já ao gravar e sugeriu oferecer alternativas. Mantida a decisão anterior de não apagar a digitação; alternativas no aviso como **PROPOSTA**. | **DECIDIDO (Caio)** para o bloqueio e aviso, §9.1. |
+| 06/12/2026 (America/Sao_Paulo) | Graduação cadastra manualmente a pré-grade de 2027/2 a partir da referência de 2026/2 no Júpiter. Aulas fixas cabem integralmente em 08h–12h ou 13h30–18h. | Caio fechou a carga inicial e as janelas de aula. | **DECIDIDO (Caio)**, §§6 e 9.11. |
+| 06/12/2026 (America/Sao_Paulo) | Aval externo pendente segura só a ficha da `470`; Graduação pode prorrogar o prazo de envio. | Caio confirmou envio independente das demais turmas e possibilidade de prorrogação. | **DECIDIDO (Caio)**, §§5 e 9.10. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
@@ -624,7 +641,7 @@ O exemplo de resultados representa o filtro só por quarta, sem hora mínima pre
 ### 14.8 Recorte recomendado para o piloto de teóricas (PROPOSTA)
 
 - **Implementável com dados fictícios a partir das decisões registradas:** abertura pela Graduação, seleção docente, confirmação de obrigatória, ficha compartilhada de optativa, declaração de não oferta, validações de horário, quadro visual, conferência departamental, aval das `470` e entrega somente para leitura, com correção pela Graduação. A funcionalidade opcional de sugestões (§9.8) pode vir após a validação do calendário de horários.
-- **Fechar antes da primeira entrega real (2027/2):** (1) entrada oficial das disciplinas/turmas do ciclo e fonte das vagas fixas; (2) identidade e permissões de turma pelo cadastro de pessoas, incluindo vários vínculos, turmas paralelas e `470`; (3) efeito de uma `470` pendente ou corrigida sobre as demais entregas e sobre os avais; (4) **grade de horários do ciclo**: inícios válidos e limite do turno, sem tratar 18h como automaticamente liberado só porque a reserva da segunda terminou. O bloqueio de segunda 13h30–18h continua valendo independentemente disso.
+- **Fechar ao detalhar os contratos para uso real:** identidade e permissões da turma no cadastro de pessoas (dois vínculos, turmas paralelas, atribuição de `470` sem ministrante); formato da autorização da CG para segunda à tarde; registro e alcance de prorrogação; granularidade do seletor de horário. A carga inicial, os turnos e o efeito de aval externo pendente já estão decididos (§§5–6 e 9.10–9.11).
 - **Não condicionar o piloto** ao refinamento do mapa de calor, histórico visual, encontros divididos, módulo de aprovação da CG ou ao fluxo completo das práticas. Não presumir publicação oficial, integração de escrita com o Júpiter ou permissões não formalizadas.
 - Antes de passar para uso real, revisar contratos de dados e operações (§§6–8), prever teste de autorização no servidor e executar o roteiro de ponta a ponta dos §§11 e 14.5 com secretarias e docentes.
 
