@@ -94,9 +94,10 @@ O diagrama representa responsabilidades e a bifurcação do preenchimento, **nã
 flowchart TD
     Z["Graduação confere horários fixos, dá prazo e libera"] --> A["Docente abre a grade: seu departamento + 470"]
     A --> B["Vê disciplinas teóricas e práticas"]
-    B --> M{"Qual é a modalidade?"}
+    B --> A1["Na etapa docente, marca as disciplinas que vai ministrar"]
+    A1 --> M{"Qual é a modalidade da disciplina marcada?"}
     M -->|Teórica: recorte prioritário| C{"Qual é o tipo da disciplina?"}
-    C -->|Obrigatória| D["Informa somente se vai ministrar; dia, horários e vagas são fixos"]
+    C -->|Obrigatória| D["Registra o docente; sem formulário de dia, horário ou vagas"]
     C -->|Optativa eletiva ou livre| O{"Será oferecida no período?"}
     O -->|Sim| V["Consulta a grade visual atual para escolher o horário"]
     O -->|Não| N["Informa justificativa obrigatória; não ocupa horário no quadro"]
@@ -250,6 +251,33 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 
 **EM ABERTO:** quem registra a justificativa quando houver mais de um docente, o que acontece se a decisão de não oferta for revertida, como a CG recebe e registra a avaliação (lista, exportação ou acesso próprio), prazos e consequências da avaliação. O tratamento das práticas continua separado (§9.2); não inferir de uma indicação de zero vagas para uma turma prática que a disciplina inteira não será ofertada.
 
+### 9.7 Seleção docente e co-docência
+
+**DECIDIDO (Caio).** Na entrada, o docente vê as disciplinas de seu departamento e as interdepartamentais `470` e marca apenas as que vai ministrar. A etapa seguinte filtra a lista pela participação indicada. Nas obrigatórias, a própria indicação já informa o ministrante: não entram na fila de preenchimento de horário e vagas, pois os dados são fixos. Para as optativas teóricas livres e eletivas que o docente marcou, aplicar dia, horário e vagas da oferta (§9.1). Práticas seguem caminho separado (§9.2).
+
+**Importante:** não marcar uma disciplina significa não declará-la como participação pessoal nessa seleção. **Não** marca a disciplina como não ofertada, não altera a resposta de outro docente e não retira a disciplina da conferência da secretaria. A decisão de não ofertar uma optativa ativa continua explícita e exige justificativa (§9.6). A indicação de ministrante deve continuar recuperável na conferência.
+
+**PROPOSTA (autor) — co-docência sem duplicação.** Uma ficha compartilhada **por oferta/turma**, não uma por docente. Todos os docentes que lecionam juntos podem indicar sua participação na mesma turma; a secretaria confere a lista final. Para obrigatória, não há um responsável por redigitar dados fixos. Para optativa, um docente assume o preenchimento de dia, horário e vagas **uma única vez**; os demais confirmam que ministram, consultam a ficha e leem “Fulana está preenchendo”. A secretaria pode intervir se ninguém assumir ou se o responsável precisar ser trocado. Ter três ou quatro docentes na mesma turma não multiplica a oferta ou as vagas. Turmas paralelas reais da mesma disciplina têm fichas próprias.
+
+**EM ABERTO:** como identificar a turma na primeira seleção quando houver mais de uma; se um docente pode indicar colegas ou só a si mesmo; como escolher e trocar quem preenche (sugestão: alguém assume explicitamente, com a secretaria podendo ajustar); quais alterações os demais podem fazer e como ratificar a lista de ministrantes; qual secretaria responde pelas `470`. Não dar a vários docentes o mesmo poder de sobrescrever horário por inferência. A proposta não cria permissões nem define o cadastro de turmas.
+
+```mermaid
+flowchart LR
+    subgraph S["Seleção e fila pessoal"]
+      A["Marca as disciplinas que vai ministrar"] --> B{"Tipo"}
+      B -->|Obrigatória| C["Indicação registrada; sem formulário de horário e vagas"]
+      B -->|Optativa teórica| D["Abre a ficha de oferta"]
+      B -->|Prática| P["Segue fluxo próprio"]
+    end
+    subgraph T["Co-docência: proposta"]
+      D -.-> E["Uma ficha para a turma"]
+      E --> F["Um docente preenche horários e vagas"]
+      E --> G["Demais confirmam participação"]
+      F --> H["Secretaria confere a ficha e os ministrantes"]
+      G --> H
+    end
+```
+
 ## 10. Integração com o que já existe (FATO DO CÓDIGO)
 
 Leitura da `main` em `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c`. Nada do que segue está homologado como fluxo funcional da grade.
@@ -316,6 +344,8 @@ Cenários de aceite propostos para as regras já decididas (não encerram o chec
 - Antes de liberar 2027/2, a Graduação confere dias e horários cadastrados manualmente a partir de 2026/2. Em 2028/1, a preparação traz horários de 2027/1, não 2027/2. Nada é liberado automaticamente.
 - Diante de disciplina sem ministrante, a secretaria consegue localizar e resolver a pendência do seu departamento. A Graduação recebe a entrega validada, separada por departamento.
 
+- Ao marcar uma obrigatória, a indicação chega à secretaria sem abrir formulário de horário ou vagas. Não selecionar uma optativa na lista pessoal não é declaração de não oferta. Como cenário da proposta de co-docência, quatro docentes na mesma turma devem produzir uma só oferta com um único total de vagas e quatro ministrantes, nunca quatro ofertas.
+
 Outros tópicos propostos (não são critérios ainda):
 
 - [ ] Autorização no servidor por operação, perfil e escopo (não só menu visível)
@@ -359,6 +389,7 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | Optativa eletiva ou livre ativa não ofertada exige justificativa para a CG e fica fora da grade visual. Obrigatória sempre é ofertada; o docente não cancela a oferta ao dizer que não vai ministrar. | Regra de Caio para não oferta e avaliação da justificativa em reunião da Comissão de Graduação. | **DECIDIDO (Caio)**, §§3–4 e 9.6. |
 | 06/12/2026 (America/Sao_Paulo) | Graduação confere e libera com prazo. Horários de 2027/2 entram manualmente com base em 2026/2 no Júpiter; com histórico, usar o mesmo semestre do ano anterior, sempre com conferência antes da liberação. | Caio descreveu a estreia e deu o exemplo 2028/1 ← 2027/1. | **DECIDIDO (Caio)**, §§4–6. |
 | 06/12/2026 (America/Sao_Paulo) | Secretarias corrigem, resolvem ausência de ministrante e enviam dentro do prazo. Graduação recebe as entregas validadas, consolida e lança manualmente no Júpiter. | Resposta de Caio sobre ministrante, correções, prazo e recebimento. | **DECIDIDO (Caio)**; ordem desejada e detalhes da CG no §4. |
+| 06/12/2026 (America/Sao_Paulo) | Docente marca as disciplinas que vai ministrar e passa para uma lista filtrada. Obrigatórias ficam sem ação adicional de horário/vagas; seguem para preenchimento detalhado apenas as optativas teóricas aplicáveis, com práticas separadas. | Caio aprovou a triagem inicial e pediu sugestão para turmas com vários docentes. | **DECIDIDO (Caio)** para a triagem, §9.7. Ficha compartilhada e divisão da responsabilidade na co-docência ficam como **PROPOSTA**. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
@@ -461,6 +492,28 @@ O = obrigatória deste semestre  ·  P = optativa informada
 
 **Teste de usabilidade proposto:** observar docentes e secretaria de um departamento, com dados fictícios e sem tutorial. Pedir a um docente que confirme uma obrigatória, escolha o horário e as vagas de uma optativa e justifique uma não oferta. Pedir à secretaria que localize um ministrante ausente, corrija e encaminhe. Testar em celular e computador e corrigir onde alguém precisou de ajuda antes de expandir o piloto.
 
-### 14.6 Como passar isto para o agente de código
+### 14.6 Seleção inicial e ficha de co-docência
+
+Formato **PROPOSTO** para a triagem decidida e para a co-docência ainda não aprovada:
+
+```text
+ETAPA 1 · O que você vai ministrar?
+[Meu departamento] [Interdepartamentais 470] [Buscar disciplina]
+[✓] Obrigatória A · Turma 01 · qua 08–12
+[✓] Optativa B    · Turma 01
+[ ] Optativa C    · Turma 01
+[Continuar]
+
+ETAPA 2 · O que ainda precisa preencher?
+Obrigatórias: 1 participação registrada [Rever seleção]
+Optativa B · Turma 01
+  Ministrantes: [Você], [Docente B], [Docente C]
+  [Docente B está preenchendo] [Ver ficha]
+  Se você for responsável: [Dia] [Início] [Fim automático] [Vagas…]
+```
+
+Manter “Rever seleção” disponível para voltar à lista completa; não obrigar o docente a marcar “Não” para cada disciplina que não vai ministrar. A ficha de turma não deve parecer pendente para todos os co-docentes quando só falta o preenchimento do responsável. Nome, ações e posicionamento são ilustrativos.
+
+### 14.7 Como passar isto para o agente de código
 
 Para cada tela, parear o desenho com as decisões aprovadas: **quem vê**, **o que vem preenchido**, **o que pode editar**, **o que cada botão faz** e **o que aparece no sucesso, na falha ou quando não há dados**. Os exemplos de wireframe não preenchem lacunas do contrato nem substituem os diagramas de fluxo e estados.
