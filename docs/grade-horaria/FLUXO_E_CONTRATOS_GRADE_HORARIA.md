@@ -98,9 +98,8 @@ flowchart TD
     A1 --> M{"Qual é a modalidade da disciplina marcada?"}
     M -->|Teórica: recorte prioritário| C{"Qual é o tipo da disciplina?"}
     C -->|Obrigatória| D["Registra o docente; sem formulário de dia, horário ou vagas"]
-    C -->|Optativa eletiva ou livre| O{"Será oferecida no período?"}
-    O -->|Sim| V["Consulta a grade visual atual para escolher o horário"]
-    O -->|Não| N["Informa justificativa obrigatória; não ocupa horário no quadro"]
+    C -->|Optativa eletiva ou livre que vai ministrar| V["Consulta a grade visual atual para escolher o horário"]
+    B -.->|Não oferta decidida, em fluxo separado da seleção pessoal| N["Registra justificativa obrigatória; não ocupa horário no quadro"]
     N --> H
     V --> E["Informa dia, início e vagas por público; sistema calcula fim"]
     M -->|Prática: fluxo separado| P["Docente informa somente o número de vagas"]
