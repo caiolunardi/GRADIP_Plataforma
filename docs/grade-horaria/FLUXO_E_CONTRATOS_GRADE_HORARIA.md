@@ -258,9 +258,9 @@ A tabela acima vale para as teóricas. As práticas aparecem no recorte do §3, 
 
 **DECIDIDO (Caio) — co-docência.** Uma ficha compartilhada **por oferta/turma**, sem dono e sem botão “Assumir preenchimento”. Todos que marcarem que vão ministrar **aquela turma** podem editar os mesmos campos de oferta que se aplicam ao tipo de disciplina. Em uma optativa teórica, qualquer co-docente pode preencher ou ajustar dia, horário e vagas. As vagas são os totais da turma por público, não cotas separadas por professor: se o primeiro informou 20 vagas de Psicologia e o segundo acrescentar duas, a ficha fica com 22. A secretaria confere e corrige como de costume. Nas obrigatórias, cada docente registra sua participação e dia, horário e vagas continuam fixos. Turmas paralelas reais ficam em fichas distintas. Não exigir aprovação de um docente sobre o outro nem reunião do departamento como etapa do sistema.
 
-**EM ABERTO:** como identificar a turma quando houver mais de uma; se um docente pode indicar colegas ou só a si; qual secretaria responde pelas `470`; como tratar edições simultâneas e quais alterações ficam no histórico. Uma declaração de participação não decide a não oferta, nem muda os limites da autorização por turma.
+**EM ABERTO:** como identificar a turma quando houver mais de uma; se um docente pode indicar colegas ou só a si; qual secretaria responde pelas `470`; como implementar o aviso de edições simultâneas e quais alterações ficam no histórico. Uma declaração de participação não decide a não oferta, nem muda os limites da autorização por turma.
 
-**PROPOSTA (autor) para evitar perda de edição:** se dois docentes alterarem ao mesmo tempo o mesmo dado, não deixar um salvamento antigo sobrescrever o novo sem aviso. Mostrar o valor atual, preservar a edição local e deixar a pessoa revisar e confirmar. Não criar dono, fila de aprovação ou bloqueio enquanto alguém está com a ficha aberta.
+**DECIDIDO (Caio) — proteção de edição simultânea:** se dois docentes mexerem no mesmo dado ao mesmo tempo, o sistema avisa antes de sobrescrever uma alteração mais recente, preservando o que a pessoa digitou. Isso não cria dono, fila de aprovação ou bloqueio enquanto alguém está com a ficha aberta. O mecanismo de detecção e a apresentação da revisão (por exemplo, valor atual ao lado da edição local) continuam **EM ABERTO**.
 
 ```mermaid
 flowchart LR
@@ -302,6 +302,8 @@ Leitura da `main` em `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c`. Nada do que seg
 - O cartão e o atalho `grade-aluno` estão na seção “Matrícula e disciplinas” e também no grupo “Consultas acadêmicas” (`src/modules/aluno-secoes.js`, linhas 3 e 10; `src/modules/catalog.js`, linhas 104 e 120).
 - É consulta demonstrativa (`type: "timetable"`), com o aviso de que edição e publicação ficam para a fase funcional no item do servidor (`src/modules/catalog.js`, linha 103). Documentação: `docs/GRADE_HORARIA_PREVIA.md` e `docs/portal/ALUNO_POR_SECOES.md`.
 - A organização visual das seções do aluno “não define autorização nem prazos” (`src/modules/aluno-secoes.js`, linha 1).
+
+**Mapa de calor existente (prévia).** [`calcularMapaCalor` e a exibição](https://github.com/caiolunardi/GRADIP_Plataforma/blob/main/src/modules/grade-preview.js#L95-L135) contam as linhas filtradas que cruzam cada faixa de 1 h, das 08:00 às 18:00, e mostram a lista ao selecionar a célula. Incluem paleta azul relativa ao pico do filtro atual, selo de pico e barras de disciplinas por dia. A faixa pode incluir aulas em metades diferentes (08:00–08:30 e 08:30–09:00 contam duas no intervalo 08:00–09:00, mas não são simultâneas). Não usa dados de edição em tempo real nem mede conflito acadêmico.
 
 ### 10.4 Protótipo do fluxo colaborativo
 
@@ -390,6 +392,7 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | Secretarias corrigem, resolvem ausência de ministrante e enviam dentro do prazo. Graduação recebe as entregas validadas, consolida e lança manualmente no Júpiter. | Resposta de Caio sobre ministrante, correções, prazo e recebimento. | **DECIDIDO (Caio)**; ordem desejada e detalhes da CG no §4. |
 | 06/12/2026 (America/Sao_Paulo) | Docente marca as disciplinas que vai ministrar e passa para uma lista filtrada. Obrigatórias ficam sem ação adicional de horário/vagas; seguem para preenchimento detalhado apenas as optativas teóricas aplicáveis, com práticas separadas. | Caio aprovou a triagem inicial e pediu sugestão para turmas com vários docentes. | **DECIDIDO (Caio)** para a triagem, §9.7. A proposta levantada na ocasião foi substituída pela decisão de edição compartilhada abaixo. |
 | 06/12/2026 (America/Sao_Paulo) | Uma ficha por turma, sem dono. Todos que marcarem que ministram aquela turma podem editar os campos compartilhados da optativa. Obrigatórias continuam com horários e vagas fixos. | Caio descartou “Assumir preenchimento” e pediu edição pelos co-docentes, inclusive ajuste do total de vagas. | **DECIDIDO (Caio)**, §9.7. |
+| 06/12/2026 (America/Sao_Paulo) | Avisar quando editar o mesmo dado simultaneamente para não sobrescrever uma alteração recente sem aviso, preservando o que foi digitado e sem travar a ficha. | Caio concordou com a proteção sugerida para a ficha de co-docência. | **DECIDIDO (Caio)**, §9.7. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
@@ -514,6 +517,28 @@ Optativa B · Turma 01
 
 Manter “Rever seleção” disponível para voltar à lista completa; não obrigar o docente a marcar “Não” para cada disciplina que não vai ministrar. Exibir os mesmos dados para todos os co-docentes; não pedir que cada professor envie separadamente nem esconder campos atrás de um botão para assumir. Nome, ações e posicionamento são ilustrativos.
 
-### 14.7 Como passar isto para o agente de código
+### 14.7 Mapa de concentração e melhorias opcionais (PROPOSTA)
+
+**Mapa de calor enxuto.** Continuar como modo separado, ao lado de Semana/Agenda, com o mesmo recorte de semestre ideal e opção “Todos”; não ocupar espaço no formulário de optativa por padrão. Ordenar o conteúdo: filtro na primeira linha, matriz semanal no centro, uma legenda curta. Remover o selo de pico e as barras laterais da visão padrão. Detalhes só ao abrir uma célula, abaixo da matriz ou em painel no celular. Exibir o número além da cor; zero significa “nenhuma turma registrada neste recorte”, não “horário garantidamente disponível”.
+
+```text
+GRADE · [Semana] [Agenda] [Mapa de calor]
+Semestre ideal: [6º ▾]
+            Seg   Ter   Qua   Qui   Sex
+08:00–08:30  1     ·     3     1     ·
+08:30–09:00  2     1     3     1     ·
+09:00–09:30  ·     1     4     ·     1
+ · = nenhuma turma neste recorte   |   Azul mais forte = mais turmas
+ [Ao tocar em Qua 09:00–09:30, lista das 4 turmas]
+```
+
+**Proposta de contagem:** blocos de 30 min alinhados à grade e faixas de cor fixas com legenda (por exemplo, 1 / 2–3 / 4+), para que a mesma contagem não troque de cor ao mudar de filtro. Usar a grade do ciclo e contar cada turma com aula naquele intervalo, incluindo ofertas provisórias conforme §9.5; não contar um bloco por ministrante, práticas sem horário ou ofertas retiradas. Rotular “turmas no intervalo”, não “simultâneas”, se os inícios e fins puderem cair dentro do bloco. Não usar o mapa para acusar conflito ou inferir disponibilidade de sala.
+
+**Mais duas melhorias para discutir:**
+
+1. **Ver horários que encaixam.** Uma ação opcional no campo de horário destaca alguns inícios em que cabe a carga inteira da optativa sem cruzar obrigatória do mesmo semestre ideal. Entre horários válidos, pode destacar os menos concentrados. Optativa sobreposta não impede a sugestão, nada é preenchido sem escolha do docente e a validação do servidor permanece. Não supor disponibilidade de sala e docente.
+2. **Ver mudanças desde a última conferência.** Após edição/reabertura, oferecer a secretaria e Graduação uma visão “O que mudou?” com o essencial, por exemplo “quarta 08h → quinta 10h” ou “20 → 22 vagas”. Mostrar alterações sob demanda, não pôr histórico no meio da ficha. Depende dos contratos de revisão e do histórico (§§4, 9.7, 12).
+
+### 14.8 Como passar isto para o agente de código
 
 Para cada tela, parear o desenho com as decisões aprovadas: **quem vê**, **o que vem preenchido**, **o que pode editar**, **o que cada botão faz** e **o que aparece no sucesso, na falha ou quando não há dados**. Os exemplos de wireframe não preenchem lacunas do contrato nem substituem os diagramas de fluxo e estados.
