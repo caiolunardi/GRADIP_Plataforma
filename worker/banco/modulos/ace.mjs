@@ -102,7 +102,16 @@ export const operacoes = [
   {
     codigo: 'ACE.SESSAO.ENCERRAR', natureza: 'ACESSO', exige: 'CONTA_INSTITUCIONAL', entidade: 'ace_sessoes', uuids: ['sessao'], entidadeId: (d) => d.sessao,
     titular: '$entidade = $sessao',
-    montar: () => ({ escritas: [`UPDATE ace_sessoes SET encerrada_em = ${INSTANTE}, motivo_encerramento = 'SAIDA' WHERE id = $sessao AND encerrada_em IS NULL AND ${MARCA}`] }),
+    // S-13 (decisão de 07/12/2026): "sair de todos os lugares" encerra também
+    // as outras sessões abertas da mesma conta e das outras contas da mesma
+    // pessoa. Conta de setor não alcança as contas de outras pessoas.
+    validar: (d) => (Object.keys(d).some((k) => !['sessao', 'todas'].includes(k)) || (d.todas !== undefined && d.todas !== true) ? { motivo: 'CAMPO_INVALIDO' } : null),
+    montar: ({ dados }) => ({
+      escritas: [dados.todas
+        ? `UPDATE ace_sessoes SET encerrada_em = ${INSTANTE}, motivo_encerramento = 'SAIDA' WHERE encerrada_em IS NULL AND identidade_id IN (SELECT id FROM ace_identidades WHERE id = $conta OR (pessoa_id IS NOT NULL AND pessoa_id = (SELECT pessoa_id FROM ace_identidades WHERE id = $conta))) AND ${MARCA}`
+        : `UPDATE ace_sessoes SET encerrada_em = ${INSTANTE}, motivo_encerramento = 'SAIDA' WHERE id = $sessao AND encerrada_em IS NULL AND ${MARCA}`],
+      ...(dados.todas ? { detalheSucesso: "json_object('todas', 1)" } : {}),
+    }),
   },
   {
     // Rotina: a sessão vencida já é recusada pela guarda (instante); aqui ela

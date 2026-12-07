@@ -28,6 +28,14 @@ import {emitirLeitura} from './doc/doc-leitura.mjs';
 import {ensaioCol} from '../col-modo.mjs';
 
 export const MODULO = 'sol';
+// Identificação do envio conferida com o cadastro (nome, Nº USP e, quando
+// pedido, o ano de ingresso do vínculo de aluno ativo). Só a divergência
+// marcada pelo aluno deixa passar um valor diferente, e aí a identificação
+// fica pendente para a equipe (auditoria de 02/12, S-12; decisão de 07/12).
+const ingressoDoCadastroConfere = (pessoa) => `($ingresso IS NULL
+  OR NOT EXISTS (SELECT 1 FROM pes_vinculos AS v JOIN pes_vinculos_aluno AS a ON a.vinculo_id = v.id WHERE v.pessoa_id = ${pessoa} AND v.tipo_codigo = 'ALUNO' AND v.encerrado_em IS NULL AND a.ingresso_ano IS NOT NULL)
+  OR EXISTS (SELECT 1 FROM pes_vinculos AS v JOIN pes_vinculos_aluno AS a ON a.vinculo_id = v.id WHERE v.pessoa_id = ${pessoa} AND v.tipo_codigo = 'ALUNO' AND v.encerrado_em IS NULL AND a.ingresso_ano = $ingresso))`;
+export const cadastroConferido = ({ ingresso = false } = {}) => ['cadastro_conferido', 'CADASTRO_DIVERGENTE', `($divergencia = 1 OR NOT EXISTS (SELECT 1 FROM ace_identidades WHERE id = $conta AND pessoa_id IS NOT NULL) OR EXISTS (SELECT 1 FROM ace_identidades AS i JOIN pes_pessoas AS p ON p.id = i.pessoa_id WHERE i.id = $conta AND p.nome = $nome_informado AND (p.numero_usp IS NULL OR p.numero_usp = $numero_usp_informado)${ingresso ? ` AND ${ingressoDoCadastroConfere('p.id')}` : ''}))`];
 export const ingressoDeclarado=()=>`UPDATE sol_solicitacoes SET ingresso_ano_informado=$ingresso WHERE id=$entidade AND identificacao_estado='PENDENTE' AND ${MARCA}`;
 // Texto restrito associado à versão do conteúdo, inclusive após uma correção
 // que limpa o campo: não ter linha naquela revisão significa texto vazio.

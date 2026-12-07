@@ -13,7 +13,7 @@ import {mestreDaConta} from '../portal-politica.mjs';
 import {CONTAS_DA_PESSOA} from '../pessoas-regras.mjs';
 import {modoHab,emEnsaioHab,podeSolicitarSql} from '../hab-modo.mjs';
 import {MARCA,INSTANTE,ATOR} from '../unidade.mjs';
-import {recebimento,validarRecebimento,pedidoGravado,declaracaoAceita,mudancaDeEstado,notaAoTitular,notaInterna} from './sol.mjs';
+import {recebimento,validarRecebimento,pedidoGravado,declaracaoAceita,mudancaDeEstado,notaAoTitular,notaInterna,cadastroConferido} from './sol.mjs';
 import {servicoAberto} from './ins.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {todas} from '../d1.mjs';
@@ -83,7 +83,7 @@ export const operacoes=[
     ['programas_oferecidos','PROGRAMA_INDISPONIVEL',"NOT EXISTS (SELECT 1 FROM json_each($programas) AS j WHERE NOT EXISTS (SELECT 1 FROM hab_programas WHERE codigo=j.value AND ativo=1))"],
     ['ano_ingresso_valido','ANO_INGRESSO_INVALIDO',`(($ensaio=1 AND ${mestreDaConta} AND ($ingresso IS NULL OR $ingresso <= CAST(strftime('%Y', ${INSTANTE}, '-3 hours') AS INTEGER))) OR ($ensaio=0 AND $ingresso IS NOT NULL AND $ingresso <= CAST(strftime('%Y', ${INSTANTE}, '-3 hours') AS INTEGER)))`],
     ['pendencia_confirmada','PEDIDO_PENDENTE',`($ciente_pendente = 1 OR NOT EXISTS (SELECT 1 FROM (${PENDENTES_DA_PESSOA}) AS x WHERE x.programa_codigo IN (SELECT value FROM json_each($programas))))`],
-    ['cadastro_conferido','CADASTRO_DIVERGENTE',`($divergencia = 1 OR NOT EXISTS (SELECT 1 FROM ace_identidades WHERE id = $conta AND pessoa_id IS NOT NULL) OR EXISTS (SELECT 1 FROM ace_identidades AS i JOIN pes_pessoas AS p ON p.id = i.pessoa_id WHERE i.id = $conta AND p.nome = $nome_informado AND (p.numero_usp IS NULL OR p.numero_usp = $numero_usp_informado)))`],
+    cadastroConferido({ ingresso: true }),
    );
    if(modo!=='P3')r.precondicao.push(['pode_solicitar','CONTA_NAO_ADMITIDA',podeSolicitarSql(modo)]);
    r.escritas.push(
