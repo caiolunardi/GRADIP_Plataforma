@@ -1,6 +1,6 @@
 # Correções de 07/12/2026 — o que mudou em cada achado
 
-Base: main `5f9153e`. Branch `claude/seguranca-correcoes-20261207`. Nada aqui é dado real.
+Base: main `5f9153e`, branch `claude/seguranca-correcoes-20261207` (PR #91, mesclado). S-12 e S-13 vieram depois, num segundo PR sobre a main `f48d61c`. Nada aqui é dado real.
 
 Os testes de `testes/` reproduzem o defeito no commit auditado (`d40dfe4`). Ficam como registro da auditoria e **não** foram invertidos: o comportamento novo é provado em `tests/banco/seguranca_correcoes_20261207.test.mjs` (18 testes) e `tests/estrutura/browser-csp.test.mjs` (PDF.js e OCR no Chromium com a CSP ligada). O MANDATO_CORRECOES permite atualizar os testes desta pasta; preferi não reescrever a prova original.
 
