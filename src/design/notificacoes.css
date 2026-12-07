@@ -77,3 +77,11 @@
 .central-alerta{color:var(--v3-ink);font-weight:700}
 .central-mais{margin:10px 0 0;font-size:13px}
 .pes-indice{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+/* Nº USP e código de disciplina copiáveis (portal dos servidores). */
+.copiavel{display:inline-flex;align-items:center;gap:.25em;margin:0;padding:.05em .55em;border:1px solid var(--v3-accent-outline);border-radius:999px;background:var(--v3-accent-soft);color:var(--v3-ink);font:inherit;font-family:var(--v3-font-mono,ui-monospace,monospace);font-size:.92em;line-height:1.5;cursor:copy;white-space:nowrap;vertical-align:baseline}
+.copiavel:hover{border-color:var(--v3-accent);color:var(--v3-accent)}
+.copiavel:focus-visible{outline:2px solid var(--v3-focus);outline-offset:2px}
+.copiavel[data-copiado="true"]{border-color:var(--v3-affirm);color:var(--v3-affirm)}
+.copiavel[data-copiado="true"]::after{content:"✓";font-size:.9em}
+.pes-nusp{margin:.25rem 0 0;color:var(--v3-ink-secondary)}

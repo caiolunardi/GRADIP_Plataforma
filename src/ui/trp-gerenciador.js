@@ -4,6 +4,7 @@
 // com motivo; a última decisão conclui o pedido; reabrir uma disciplina
 // corrige engano (TRP-R08); o aviso com o resultado é ação separada (TRP-R09).
 import {esc} from './escape.js';
+import {nuspCopiavel,codigoCopiavel,codigosCopiaveis} from './copiar.js';
 import {haQuanto} from './notificacoes.js';
 import {renderAvisosTrt} from './trt-gerenciador.js';
 import {renderNotasHab} from './hab-gerenciador.js';
@@ -19,7 +20,7 @@ export function renderFilaTrp(s) {
   if(s.erroBusca)return `<p class="notice notice-warning" role="alert">${esc(s.erroBusca)}</p>`;
   const c=s.context,concluidos=s.filtro!=='PENDENTE';
   const situacao=p=>concluidos?`${p.itens-p.indeferidas} trancada(s)${p.indeferidas?`, ${p.indeferidas} indeferida(s)`:''}`:`${p.pendentes} de ${p.itens} a decidir`;
-  const rows=(c.pedidos??[]).map(p=>`<tr><td><code title="${esc(p.id)}">${esc(p.protocolo??p.id.slice(0,8))}</code></td><td>${esc(p.nome)}</td><td>${esc(p.numero_usp??'')}</td><td>${esc(p.disciplinas||'')}</td><td>${esc(situacao(p))}</td><td>${esc(data(p.recebido_em))}</td>${concluidos?`<td>${esc(data(p.concluido_em))}</td>`:`<td>${esc(p.identificacao)}</td>`}<td>${btn('Abrir pedido','abrir',`data-id="${esc(p.id)}" ${s.busy?'disabled':''}`)}</td></tr>`).join('');
+  const rows=(c.pedidos??[]).map(p=>`<tr><td><code title="${esc(p.id)}">${esc(p.protocolo??p.id.slice(0,8))}</code></td><td>${esc(p.nome)}</td><td>${nuspCopiavel(p.numero_usp)}</td><td>${codigosCopiaveis(p.disciplinas||'')}</td><td>${esc(situacao(p))}</td><td>${esc(data(p.recebido_em))}</td>${concluidos?`<td>${esc(data(p.concluido_em))}</td>`:`<td>${esc(p.identificacao)}</td>`}<td>${btn('Abrir pedido','abrir',`data-id="${esc(p.id)}" ${s.busy?'disabled':''}`)}</td></tr>`).join('');
   const filtrada=Boolean(s.termo||s.recebido_de||s.recebido_ate);
   return `<p role="status">${esc(c.total)} pedido(s); página ${(s.pagina??0)+1}.</p><div class="table-scroll"><table><caption>Pedidos de trancamento parcial</caption><thead><tr><th>Referência</th><th>Nome</th><th>Número USP</th><th>Disciplinas</th><th>Decisões</th><th>Recebido em</th><th>${concluidos?'Concluído em':'Identificação'}</th><th>Ação</th></tr></thead><tbody>${rows}</tbody></table></div>${!rows?`<p>${filtrada?'Nenhum pedido corresponde aos filtros.':'Nenhum pedido nesta situação.'}</p>`:''}<div class="trt-actions">${btn('Anterior','anterior',s.pagina&&!s.busy?'':'disabled')}${btn('Próxima','proxima',((s.pagina+1)*50<c.total)&&!s.busy?'':'disabled')}</div>`;
 }
@@ -41,7 +42,7 @@ function renderDisciplina(s,f,x,pode){
    <label class="field" for="trp-motivo-${x.ordem}"><span>Motivo, se for indeferir</span><textarea id="trp-motivo-${x.ordem}" name="motivo" data-ordem="${x.ordem}" maxlength="2000" rows="2" ${travado?'disabled':''}>${esc(motivo)}</textarea></label>
    <div class="trt-actions">${btn(s.confirmarIndeferir===x.ordem?'Confirmar indeferimento':'Indeferir esta disciplina','indeferir',`data-ordem="${x.ordem}" ${travado?'disabled':''}`)}</div></div>`:'';
   const reabrir=pode&&x.situacao!=='PENDENTE'?btn(s.confirmarReabrir===x.ordem?'Confirmar reabertura':'Reabrir para corrigir','reabrir',`data-ordem="${x.ordem}" ${s.busy?'disabled':''}`):'';
-  return `<li class="trp-item trp-item-${x.situacao.toLowerCase()}"><div><strong>${esc(x.codigo)} — ${esc(x.nome)}</strong><span>${x.ordem}ª preferência${x.disciplina_id?'':' · fora do catálogo'}</span></div>
+  return `<li class="trp-item trp-item-${x.situacao.toLowerCase()}"><div><strong>${codigoCopiavel(x.codigo)} — ${esc(x.nome)}</strong><span>${x.ordem}ª preferência${x.disciplina_id?'':' · fora do catálogo'}</span></div>
    <p><span class="trt-history-status">${esc(DECISAO_TRP[x.situacao]??x.situacao)}</span>${x.decidida_em?` <small>${esc(data(x.decidida_em))}${x.decidida_por?' · '+esc(x.decidida_por):''}</small>`:''}</p>${x.motivo?`<p class="trt-justificativa">Motivo: ${esc(x.motivo)}</p>`:''}${decidir}${reabrir?`<div class="trt-actions">${reabrir}</div>`:''}</li>`;
 }
 
@@ -78,7 +79,7 @@ export function renderFichaTrp(s) {
   const concluira=simNao(f.concluira_curso);
   return `<section class="panel" tabindex="-1" data-trt-detail aria-busy="${Boolean(s.busy)}"><header class="trt-detail-head"><h2>Pedido de ${esc(f.nome)}</h2>${btn('Voltar à fila','voltar',s.busy?'disabled':'')}</header>${f.ensaio?'<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>':''}${passo}
    <h3>Disciplinas pedidas</h3><ol class="trp-itens">${(f.disciplinas??[]).map(x=>renderDisciplina(s,f,x,editar)).join('')}</ol>
-   <dl><dt>Referência</dt><dd>${esc(f.protocolo??f.id)}</dd><dt>Situação</dt><dd>${esc(SITUACAO_TRP[f.estado]??f.estado)}</dd>${f.concluido_em?`<dt>Concluído em</dt><dd>${esc(data(f.concluido_em))}</dd>`:''}<dt>Créditos-aula matriculados (antes do trancamento)</dt><dd>${esc(f.creditos??'Não informado')}</dd><dt>Ficará com menos de 12 créditos-aula</dt><dd>${esc(simNao(f.abaixo_minimo))}</dd><dt>Concluirá o curso neste semestre</dt><dd>${esc(concluira)}</dd><dt>Identificação</dt><dd>${esc(f.identificacao)}</dd><dt>Número USP</dt><dd>${esc(f.numero_usp??'')}</dd><dt>E-mail</dt><dd>${esc(f.email??'Não informado')}</dd><dt>Recebido em</dt><dd>${esc(data(f.recebido_em))}</dd><dt>Origem</dt><dd>${f.origem_planilha?'Planilha do formulário anterior':'Portal'}</dd><dt>Justificativa do aluno (acesso restrito)</dt><dd class="trt-justificativa">${esc(f.justificativa??'Não informada.')}</dd></dl>
+   <dl><dt>Referência</dt><dd>${esc(f.protocolo??f.id)}</dd><dt>Situação</dt><dd>${esc(SITUACAO_TRP[f.estado]??f.estado)}</dd>${f.concluido_em?`<dt>Concluído em</dt><dd>${esc(data(f.concluido_em))}</dd>`:''}<dt>Créditos-aula matriculados (antes do trancamento)</dt><dd>${esc(f.creditos??'Não informado')}</dd><dt>Ficará com menos de 12 créditos-aula</dt><dd>${esc(simNao(f.abaixo_minimo))}</dd><dt>Concluirá o curso neste semestre</dt><dd>${esc(concluira)}</dd><dt>Identificação</dt><dd>${esc(f.identificacao)}</dd><dt>Número USP</dt><dd>${nuspCopiavel(f.numero_usp)}</dd><dt>E-mail</dt><dd>${esc(f.email??'Não informado')}</dd><dt>Recebido em</dt><dd>${esc(data(f.recebido_em))}</dd><dt>Origem</dt><dd>${f.origem_planilha?'Planilha do formulário anterior':'Portal'}</dd><dt>Justificativa do aluno (acesso restrito)</dt><dd class="trt-justificativa">${esc(f.justificativa??'Não informada.')}</dd></dl>
    <h3>Histórico do atendimento</h3><p class="trt-section-hint">Datas no horário de Brasília. Cada decisão, correção e nota fica registrada.</p>${(f.eventos_total??0)>(f.eventos?.length??0)?`<p>Exibindo os últimos ${f.eventos.length} de ${esc(f.eventos_total)} eventos.</p>`:''}${eventos?`<ol class="trt-timeline">${eventos}</ol>`:'<p>Não há eventos registrados.</p>'}
    ${renderNotasHab(s,f)}${f.ensaio||!editar?'':renderAvisoTrp(s,f)}<div class="trt-actions">${btn('Atualizar pedido','abrir',`data-id="${esc(f.id)}" ${s.busy?'disabled':''}`)}</div></section>`;
 }
