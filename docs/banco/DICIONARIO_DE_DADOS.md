@@ -47,8 +47,10 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [64_ec.sql](ddl/proposta/64_ec.sql) | 0064_ec_estrutura_curricular.sql | 8 | 1 | 21 |
 | [65_busp.sql](ddl/proposta/65_busp.sql) | 0065_busp_segunda_via.sql | 2 | 0 | 0 |
 | [66_pes_telefones.sql](ddl/proposta/66_pes_telefones.sql) | 0066_pes_telefones.sql | 0 | 0 | 0 |
+| [67_busp_cancelamento.sql](ddl/proposta/67_busp_cancelamento.sql) | 0067_busp_cancelamento.sql | 0 | 0 | 0 |
+| [68_mix.sql](ddl/proposta/68_mix.sql) | 0068_mix_matricula_intercambistas.sql | 2 | 0 | 0 |
 
-Total: 125 tabelas, 240 índices criados explicitamente, 2 visões e 29 gatilhos.
+Total: 127 tabelas, 243 índices criados explicitamente, 2 visões e 29 gatilhos.
 
 ## Dependências entre módulos
 
@@ -99,6 +101,9 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | int (TRANSVERSAL) | sis (TRANSVERSAL) | int_divergencias (modulo_codigo) → sis_modulos; int_mensagens (modulo_codigo) → sis_modulos; int_tarefas (modulo_codigo) → sis_modulos |
 | mig (TRANSVERSAL) | pes (NUCLEO) | mig_divergencias (resolvida_por_pessoa_id) → pes_pessoas; mig_equivalencias (definida_por_pessoa_id) → pes_pessoas; mig_lotes (executado_por_pessoa_id) → pes_pessoas |
 | mig (TRANSVERSAL) | sis (TRANSVERSAL) | mig_fontes (modulo_destino_codigo) → sis_modulos |
+| mix (DOMINIO) | ins (NUCLEO) | mix_pedidos (servico_codigo) → ins_servicos |
+| mix (DOMINIO) | pes (NUCLEO) | mix_itens (decidida_por_pessoa_id) → pes_pessoas |
+| mix (DOMINIO) | sol (TRANSVERSAL) | mix_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
 | pes (NUCLEO) | ins (NUCLEO) | pes_vinculos (unidade_id) → ins_unidades; pes_vinculos_aluno (curso_id) → ins_cursos |
 | rc (DOMINIO) | aud (TRANSVERSAL) | rc_revisoes (execucao_id) → aud_eventos |
 | rc (DOMINIO) | ec (DOMINIO) | rc_conjuntos (curriculo_codigo) → ec_curriculos; rc_disciplinas_regra (disciplina_id) → ec_disciplinas |
@@ -469,7 +474,7 @@ Regras citadas: EC-R06. Decisões pendentes e lacunas citadas: DP-07, L-07.
 | Atualização | Operação INS.SERVICO.SALVAR, auditada. Dado de cada ambiente: nenhuma migration do esquema grava serviço (ADR-B009); na produção, a migração do legado os cria a partir da PERIODOS. A virada de um serviço para a plataforma é trocar o endereço externo pelo módulo. |
 | Exclusão | Nunca. |
 | Migration | 0002_ins_estrutura_institucional.sql (proposta) |
-| Referenciada por | ins_janelas (servico_codigo) |
+| Referenciada por | ins_janelas (servico_codigo), mix_pedidos (servico_codigo) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -632,7 +637,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -2287,7 +2292,7 @@ Regras citadas: COL-R01. Decisões pendentes e lacunas citadas: —.
 | Atualização | Criação pelo serviço de sol a pedido do módulo; estado mudado só pelo módulo dono do tipo, por operação auditada, com evento em sol_eventos no mesmo batch. Enquanto a identificação está pendente, a correção do módulo do tipo atualiza os dados informados (nome, Nº USP, ano de ingresso) pelo serviço de sol, e a versão sobe. |
 | Exclusão | Não. |
 | Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
-| Referenciada por | busp_pedidos (solicitacao_id, tipo_codigo), col_pedidos (solicitacao_id, tipo_codigo), doc_pastas_solicitacoes (solicitacao_id), doc_solicitacao_documentos (solicitacao_id), exc_pedidos (solicitacao_id, tipo_codigo), hab_pedidos (solicitacao_id, tipo_codigo), sol_decisoes_identificacao (solicitacao_id), sol_eventos (solicitacao_id, tipo_codigo), sol_notas (solicitacao_id), sol_notificacoes (solicitacao_id), sol_textos_restritos (solicitacao_id), trp_pedidos (solicitacao_id, tipo_codigo), trt_pedidos (solicitacao_id, tipo_codigo) |
+| Referenciada por | busp_pedidos (solicitacao_id, tipo_codigo), col_pedidos (solicitacao_id, tipo_codigo), doc_pastas_solicitacoes (solicitacao_id), doc_solicitacao_documentos (solicitacao_id), exc_pedidos (solicitacao_id, tipo_codigo), hab_pedidos (solicitacao_id, tipo_codigo), mix_pedidos (solicitacao_id, tipo_codigo), sol_decisoes_identificacao (solicitacao_id), sol_eventos (solicitacao_id, tipo_codigo), sol_notas (solicitacao_id), sol_notificacoes (solicitacao_id), sol_textos_restritos (solicitacao_id), trp_pedidos (solicitacao_id, tipo_codigo), trt_pedidos (solicitacao_id, tipo_codigo) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -6404,3 +6409,105 @@ Regras citadas: BUSP-R01, BUSP-R05, BUSP-R07, BUSP-R08. Decisões pendentes e la
 ## 66_pes_telefones.sql
 
 Futura migration: `0066_pes_telefones.sql`. Linhas de referência semeadas: nenhuma.
+
+## 67_busp_cancelamento.sql
+
+Futura migration: `0067_busp_cancelamento.sql`. Linhas de referência semeadas: ace_operacoes (1).
+
+## 68_mix.sql
+
+Futura migration: `0068_mix_matricula_intercambistas.sql`. Linhas de referência semeadas: ace_operacoes (5), ace_perfil_operacoes (8), ace_perfis (3), ins_servicos (2), sis_modulos (1), sol_estados (2), sol_tipos (1).
+
+### mix_pedidos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Matrículas e Trancamentos |
+| Módulo | mix |
+| Finalidade | Subtipo do pedido de matrícula dos intercambistas: inclusão ou exclusão, ligado ao serviço da janela correspondente. |
+| Classe | N2 |
+| Retenção | A mesma do pedido (a validar institucionalmente; nenhuma peça do legado apaga linhas). |
+| Origem | Planilha dos pedidos do legado (uma linha por disciplina com o mesmo protocolo). Aqui o envio é um pedido e cada disciplina é um item. |
+| Consumidores | mix_itens, formulário do intercambista, gerenciador da equipe, Meus pedidos. |
+| Atualização | Só na criação. |
+| Exclusão | Não. |
+| Migration | 0068_mix_matricula_intercambistas.sql (proposta) |
+| Referenciada por | mix_itens (solicitacao_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id; única | N1 | Pedido. |
+| `tipo_codigo` | TEXT | não | 'MIX' | FK → sol_solicitacoes.tipo_codigo | N0 | Fixo: o pedido é de matrícula de intercambista. |
+| `modalidade` | TEXT | não |  |  | N0 | Inclusão ou exclusão, cada uma com a própria janela. |
+| `servico_codigo` | TEXT | não |  | FK → ins_servicos.codigo | N0 | Serviço cuja janela autorizou o envio. |
+| `ensaio` | INTEGER | não | 0 |  | N1 | 1 = apresentação, sem e-mail. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tipo_codigo`: `tipo_codigo = 'MIX'`
+- `modalidade`: `modalidade IN ('INCLUSAO', 'EXCLUSAO')`
+- `ensaio`: `ensaio IN (0, 1)`
+- tabela: `FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)`
+- tabela: `CHECK ((modalidade = 'INCLUSAO' AND servico_codigo = 'MIX_INC') OR (modalidade = 'EXCLUSAO' AND servico_codigo = 'MIX_EXC'))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (solicitacao_id, tipo_codigo) | sol_solicitacoes (id, tipo_codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (servico_codigo) | ins_servicos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `mix_pedidos_servico` | não | servico_codigo | — | Chave estrangeira. |
+
+### mix_itens
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Matrículas e Trancamentos |
+| Módulo | mix |
+| Finalidade | Cada disciplina do envio, com decisão própria. O identificador nasce na gravação do pedido. |
+| Classe | N2 |
+| Retenção | A mesma do pedido. |
+| Origem | Colunas H, I, L e M da planilha dos pedidos. O código ou o nome digitado fica em codigo_informado; a comparação usa a chave normalizada. |
+| Consumidores | Formulário (lista do próprio aluno), gerenciador, aviso ao aluno. |
+| Atualização | Criação no envio; decisão pela equipe, só enquanto pendente. |
+| Exclusão | Não. |
+| Migration | 0068_mix_matricula_intercambistas.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → mix_pedidos.solicitacao_id | N1 | Pedido. |
+| `ordem` | INTEGER | não |  | PK | N1 | Posição no envio. |
+| `codigo_informado` | TEXT | não |  |  | N1 | Código ou nome como ficou depois da limpeza. |
+| `chave` | TEXT | não |  |  | N1 | Forma comparável: sem acento, minúsculas, espaços simples. |
+| `turma` | TEXT | sim |  |  | N1 | Turma, quando informada. |
+| `situacao` | TEXT | não | 'PENDENTE' |  | N1 | Decisão da equipe. Pendente, deferido ou indeferido. |
+| `decidida_em` | TEXT | sim |  |  | N1 | Instante da decisão (UTC). |
+| `decidida_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem decidiu. Nulo em conta de setor sem pessoa. |
+| `motivo` | TEXT | sim |  |  | N2 | Motivo do indeferimento, mostrado ao aluno. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista da disciplina. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `ordem`: `typeof(ordem) = 'integer' AND ordem BETWEEN 1 AND 15`
+- `codigo_informado`: `length(codigo_informado) BETWEEN 1 AND 80`
+- `chave`: `length(chave) BETWEEN 1 AND 80`
+- `turma`: `turma IS NULL OR length(turma) BETWEEN 1 AND 20`
+- `situacao`: `situacao IN ('PENDENTE', 'DEFERIDO', 'INDEFERIDO')`
+- `decidida_em`: `decidida_em IS NULL OR decidida_em GLOB '????-??-??T??:??:??.???Z'`
+- `motivo`: `motivo IS NULL OR length(motivo) BETWEEN 1 AND 500`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `PRIMARY KEY (solicitacao_id, ordem)`
+- tabela: `CHECK ((situacao = 'PENDENTE') = (decidida_em IS NULL))`
+- tabela: `CHECK ((situacao = 'INDEFERIDO') = (motivo IS NOT NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (decidida_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (solicitacao_id) | mix_pedidos (solicitacao_id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `mix_itens_chave` | não | chave, situacao | — | Disciplinas já pedidas da mesma pessoa. |
+| `mix_itens_autor` | não | decidida_por_pessoa_id | decidida_por_pessoa_id IS NOT NULL | Chave estrangeira. |

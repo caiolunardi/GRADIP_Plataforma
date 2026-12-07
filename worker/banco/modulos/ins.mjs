@@ -10,11 +10,11 @@ import { MARCA, INSTANTE } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import {EQUIPE_SQL,MESTRE_ATOR} from '../pessoas-regras.mjs';
-import {servicoAberto,janelaVigente} from '../janelas-servicos.mjs';
+import {servicoAberto,janelaVigente,servicoAbertoPorCodigo,janelaVigentePorCodigo} from '../janelas-servicos.mjs';
 import {validarConfiguracao,consultaConfiguracao,MODULOS_CONFIGURAVEIS_SQL} from '../ins-formularios.mjs';
 import {emEnsaio} from '../trt-modo.mjs';
 import {normalizarJanela} from '../../../shared/formularios-periodos.mjs';
-export {servicoAberto,janelaVigente};
+export {servicoAberto,janelaVigente,servicoAbertoPorCodigo,janelaVigentePorCodigo};
 
 export const MODULO = 'ins';
 
@@ -116,7 +116,7 @@ operacoes.push({codigo:'INS.SETOR.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',en
 // está aberto no instante dado. Falha ao ler as janelas fecha tudo (INS-R05).
 export async function servicosParaAluno(db, instante) {
   try {
-    const { linhas } = await todas(db, `SELECT s.codigo, s.modulo_codigo, ${servicoAberto('s.modulo_codigo', '$instante')} AS aberto FROM ins_servicos AS s WHERE s.ativo = 1 AND s.modulo_codigo IS NOT NULL ORDER BY s.codigo`, { instante });
+    const { linhas } = await todas(db, `SELECT s.codigo, s.modulo_codigo, ${servicoAbertoPorCodigo('s.codigo', '$instante')} AS aberto FROM ins_servicos AS s WHERE s.ativo = 1 AND s.modulo_codigo IS NOT NULL ORDER BY s.codigo`, { instante });
     return { leitura: 'OK', servicos: linhas.map((l) => ({ codigo: l.codigo, modulo: l.modulo_codigo, aberto: l.aberto === 1 })) };
   } catch {
     return { leitura: 'FALHOU', servicos: [] };
