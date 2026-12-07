@@ -17,3 +17,10 @@ test('auditoria: nome e número iniciados por sinal de fórmula saem neutralizad
  assert.match(celulas[0],/'=SOMA/);
  assert.equal(csv.includes('<'),false);
 });
+
+test('auditoria: tabulação e retorno no início da célula também saem neutralizados',()=>{
+ const csv=csvDiplomas([{nome:'\t=SOMA(1)',numero_usp:'\r=1',periodo:'20271',etapa:'x',habilitacoes:[],diploma_expedido:false}]);
+ const celulas=csv.replace(/^﻿/,'').split('\r\n')[1].split(';');
+ assert.equal(celulas[0],'"\'\t=SOMA(1)"');
+ assert.equal(celulas[1].startsWith('"\'\r'),true);
+});

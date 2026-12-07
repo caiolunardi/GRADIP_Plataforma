@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Auditoria e integração das entregas de 02 a 07/12 — rodada 174 (07/12/2026)
+
+B7, B10, B8, B9, setores e o #83 foram auditados juntos. A branch `claude/integracao-auditoria-20261207` junta B9 e setores ao topo do #83 e corrige três defeitos que impediam publicar (migrations 0065–0069 no `-AtualizarPortais`, operações da B9 no worker do portal, contagens). Ficam com o responsável a herança das permissões do portal e a exceção sem cadastro da Colação. [Registro da rodada](rodadas/2026-12-07-174-auditoria-integracao.md).
+
 ## B10 — Estrutura Curricular candidata — rodada 173 (iniciada em 04/12/2026)
 
 Implementada a Estrutura Curricular no portal da equipe: configuração de ano/semestre, leitura CSV/PDF/OCR, prévia e confirmação assinadas, revisão humana inteira, currículos, livro de importações, ficha/ajustes, catálogo efetivo, lista por unidade, exclusão/restauração, troca de código/identidade, seleção e prévia dos seis grupos da grade. As fontes do legado foram fixadas em `01f944dd429880365e681a8cfb2c3746f5243930`; quatorze comparações observáveis com as funções originais deram resultados idênticos, com adaptadores de plataforma explicitados.
