@@ -2,6 +2,10 @@
 
 Atualizado em 04/12/2026. O estado das implementações e publicações continua em [Contexto/ATUAL.md](../../Contexto/ATUAL.md); as tarefas abertas ficam em [PENDENCIAS.md](../../Contexto/PENDENCIAS.md). Este documento registra a evolução pretendida, sem fixar datas de entrega ou apresentar planejamento como funcionalidade disponível.
 
+## Laravel e integrações USPdev — frente futura
+
+A pedido do responsável em 04/12/2026, o [roadmap Laravel/USPdev](ROADMAP_LARAVEL_USPDEV.md) prepara uma possível evolução tecnológica **depois de concluir e validar o portal atual**. A [pesquisa completa](USPDEV_LEVANTAMENTO_2026-12-04.md) acompanha o plano. Etapas próprias L00–L11 cobrem contratos/paridade, laboratório, identidade, dados, integrações, serviços completos, grade e operação/corte. A avaliação pode resultar em integração por API, módulo separado ou migração progressiva do backend, preservando a interface. Esta frente não inicia implementação nem altera a ordem dos pacotes funcionais vigente no cronograma.
+
 ## Migração funcional — cronograma de 30/11/2026
 
 O plano detalhado está em [CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md](CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md), com a [matriz de regras e fontes](MATRIZ_REGRAS_MIGRACAO.md). Diretriz do responsável: **cada formulário entra junto com seu gerenciador funcional**, incluindo atendimento e acompanhamento, em vez de publicar apenas recepção de pedidos.

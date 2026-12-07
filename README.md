@@ -76,6 +76,8 @@ O responsável pediu a auditoria do Claude depois da conferência funcional. As 
 
 ## Próximas evoluções
 
+**Frente futura, após concluir e validar o portal atual:** [roadmap Laravel e integrações USPdev](docs/portal/ROADMAP_LARAVEL_USPDEV.md), acompanhado do [levantamento de projetos e pacotes](docs/portal/USPDEV_LEVANTAMENTO_2026-12-04.md). Registra etapas, paridade funcional, reaproveitamento, dados, infraestrutura e virada gradual; não inicia migração nem altera a prioridade dos pacotes atuais.
+
 Acompanhamento dos pedidos e resumo de atendimento já estão preparados nesta branch; ver [contrato](docs/portal/ACOMPANHAMENTO.md). Próximas evoluções: expansão gradual dos serviços acadêmicos conectados, notificações por eventos reais e extensão Chrome de apoio no Júpiter. Ver [roadmap](docs/portal/ROADMAP.md) e [pendências](Contexto/PENDENCIAS.md).
 
 ## Histórico das prévias visuais
