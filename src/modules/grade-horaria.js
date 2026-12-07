@@ -32,7 +32,8 @@ export const MENSAGENS = Object.freeze({
   PRAZO_ENCERRADO: 'O prazo de envio terminou. Procure o Serviço de Graduação para prorrogação.',
   PENDENCIAS_NO_DEPARTAMENTO: 'Ainda há disciplinas pendentes no departamento. Resolva as pendências listadas antes de encaminhar.',
   DEPARTAMENTO_SEM_TURMAS: 'Não há disciplinas teóricas do departamento neste semestre.',
-  CICLO_JA_EXISTE: 'Já existe grade para este semestre.', ESTRUTURA_SEM_DISCIPLINAS: 'A Estrutura Curricular não tem disciplinas marcadas para a grade neste semestre.',
+  CICLO_JA_EXISTE: 'Já existe grade para este semestre.', CICLO_HISTORICO: 'Grade histórica não é liberada aos departamentos; ela serve de prévia para o ano seguinte.',
+  CICLO_JA_LIBERADO: 'A grade já foi liberada; inclua disciplinas só durante a preparação.', DISCIPLINA_JA_NA_GRADE: 'Esta disciplina já está na grade.', DISCIPLINA_FORA_DA_ESTRUTURA: 'A disciplina não está na Estrutura Curricular (ou foi excluída).', ESTRUTURA_SEM_DISCIPLINAS: 'A Estrutura Curricular não tem disciplinas marcadas para a grade neste semestre.',
   PREPARACAO_INCOMPLETA: 'A preparação ainda tem pendências (modalidade, horário ou vagas das obrigatórias).',
   PRAZO_NO_PASSADO: 'Escolha um dia e uma hora de prazo no futuro.', PRAZO_NAO_PRORROGA: 'A prorrogação precisa ser para um momento posterior ao prazo atual.',
   PRATICA_SEM_HORARIO: 'Disciplina prática não recebe dia e horário neste fluxo.', VAGAS_NAO_REGISTRADAS: 'Marque “turma aberta” só depois de registrar as vagas.',
@@ -65,7 +66,8 @@ function cabecalho(c, papel) {
   const dep = c.departamento ? ` · ${esc(c.departamento.sigla)}` : '';
   const enviado = papel === 'secretaria' ? (c.entrega ? `<p class="notice notice-info">Encaminhada em ${esc(data(c.entrega.enviada_em))} por ${esc(c.entrega.enviada_por ?? '')}. A grade do departamento agora é somente para consulta.</p>` : '')
     : papel === 'docente' && c.enviado ? '<p class="notice notice-info">O departamento já encaminhou a grade. As fichas agora são somente para consulta.</p>' : '';
-  return `<section class="panel gh-cabecalho"><header class="panel-head"><div><h2>Grade horária ${esc(periodo(c.ciclo))}${dep}</h2><p>${c.ciclo.situacao === 'LIBERADO' ? 'Liberada aos departamentos.' : 'Em preparação pelo Serviço de Graduação.'} ${esc(prazo)}</p></div>${btn('Atualizar', 'carregar')}</header>${enviado}</section>`;
+  const estado = c.ciclo.historico ? 'Grade histórica (já realizada): serve de prévia para o mesmo semestre do ano seguinte e não é liberada aos departamentos.' : c.ciclo.situacao === 'LIBERADO' ? 'Liberada aos departamentos.' : 'Em preparação pelo Serviço de Graduação.';
+  return `<section class="panel gh-cabecalho"><header class="panel-head"><div><h2>Grade horária ${esc(periodo(c.ciclo))}${dep}</h2><p>${estado} ${esc(prazo)}</p></div>${btn('Atualizar', 'carregar')}</header>${enviado}</section>`;
 }
 
 // ---------- quadro (grade visual) ----------
@@ -88,13 +90,14 @@ export function rascunhoDe(t) {
 }
 const completos = (lista) => lista.filter((e) => Number.isInteger(e.dia) && Number.isInteger(e.inicio) && Number.isInteger(e.fim));
 // Problemas do rascunho, com as mesmas regras do servidor.
-export function problemasDoRascunho(t, r, todas, papel) {
+export function problemasDoRascunho(t, r, todas, papel, { historico = false } = {}) {
   const turma = { ...t, modalidade: r.modalidade || t.modalidade };
   if (!R.ehTeorica(turma)) return [];
   if (papel !== 'graduacao' && R.ehObrigatoria(t)) return []; // horário da Graduação, não editável aqui
   if (r.oferta === 'NAO_OFERECIDA' && R.ehOptativa(turma)) return [];
   if (!r.encontros.length) return [];
   if (completos(r.encontros).length !== r.encontros.length) return [{ codigo: 'ENCONTRO_INVALIDO', mensagem: 'Complete o dia, o início e o fim de cada encontro ou retire o encontro vazio.' }];
+  if (historico) return []; // grade já realizada: registra o que aconteceu
   const excecaoCg = papel === 'graduacao' ? r.excecao_cg : Boolean(t.excecao_cg);
   // Horário gravado que só passou a cruzar uma obrigatória porque ela mudou
   // depois fica como está (07/12/2026): não impede salvar o resto.
@@ -109,7 +112,7 @@ export function renderFicha(s, papel) {
   const grad = papel === 'graduacao', obrig = R.ehObrigatoria(t), modalidade = r.modalidade || t.modalidade;
   const editavelHorario = grad || (!obrig && !(t.excecao_cg && !grad));
   const naoOferta = !obrig && r.oferta === 'NAO_OFERECIDA';
-  const problemas = problemasDoRascunho(t, r, c.turmas ?? [], papel);
+  const problemas = problemasDoRascunho(t, r, c.turmas ?? [], papel, { historico: Boolean(c.ciclo?.historico) });
   const exigida = R.duracaoExigida(t);
   const soma = completos(r.encontros).reduce((n, e) => n + e.fim - e.inicio, 0);
   const linhas = r.encontros.map((e, i) => `<div class="field-grid gh-encontro" data-linha="${i}">
@@ -218,19 +221,28 @@ function renderDocente(s) {
 }
 function renderGraduacao(s) {
   const c = s.dados;
-  const ciclos = (c.ciclos ?? []).map((x) => `<option value="${esc(x.id)}" ${x.id === c.ciclo?.id ? 'selected' : ''}>${esc(x.periodo.slice(0, 4))}/${esc(x.periodo.slice(4))} · ${x.situacao === 'LIBERADO' ? 'liberado' : 'em preparação'}</option>`).join('');
-  const novo = `<form data-gh-novo class="field-grid"><label class="field"><span>Ano</span><input name="ano" inputmode="numeric" maxlength="4" value="${esc(s.novoAno ?? '')}"></label><label class="field"><span>Semestre</span><select name="semestre"><option value="1">1º</option><option value="2">2º</option></select></label>${btn('Criar grade do semestre', 'criar')}</form>
-    <p class="muted">As disciplinas vêm da Estrutura Curricular (marcadas para a grade, do semestre escolhido). Obrigatórias entram com 70 vagas e, se houver, com o horário do mesmo semestre do ano anterior.</p>`;
+  const ciclos = (c.ciclos ?? []).map((x) => `<option value="${esc(x.id)}" ${x.id === c.ciclo?.id ? 'selected' : ''}>${esc(x.periodo.slice(0, 4))}/${esc(x.periodo.slice(4))} · ${x.historico ? 'histórico' : x.situacao === 'LIBERADO' ? 'liberado' : 'em preparação'}</option>`).join('');
+  const novo = `<form data-gh-novo class="field-grid"><label class="field"><span>Ano</span><input name="ano" inputmode="numeric" maxlength="4" value="${esc(s.novoAno ?? '')}"></label><label class="field"><span>Semestre</span><select name="semestre"><option value="1">1º</option><option value="2">2º</option></select></label>
+    <label class="field"><input type="checkbox" name="historico"> Grade já realizada (cadastrar como histórico)</label>${btn('Criar grade do semestre', 'criar')}</form>
+    <p class="muted">Se já houver grade do mesmo semestre em anos anteriores (por exemplo, 2026/2 para 2027/2), a nova parte do que foi ministrado nela: horário, vagas e ministrantes; as optativas voltam sem a resposta de oferta, para o docente confirmar. Sem grade anterior, as disciplinas vêm da Estrutura Curricular (marcadas para a grade). Nome, tipo e semestre ideal vêm sempre da Estrutura atual. Obrigatórias novas entram com 70 vagas.</p>
+    <p class="muted">Grade histórica: cadastre uma grade já realizada (dia, horário, ministrantes, vagas; nas optativas que não foram dadas, marque “não”). Ela não é liberada aos departamentos e serve de prévia para o ano seguinte.</p>`;
   if (!c.ciclo) return `${cabecalho(c, 'graduacao')}<section class="panel"><h3>Novo semestre</h3>${novo}</section>`;
   const prep = (c.preparacao ?? []).length ? `<ul>${c.preparacao.map((p) => `<li><span class="mono">${esc(p.codigo)}</span>: ${esc(p.motivo)}</li>`).join('')}</ul>` : '<p>Preparação completa.</p>';
   const pend = (c.pendencias ?? []).length ? `<ul>${c.pendencias.map((p) => `<li><span class="mono">${esc(p.codigo)}</span>: ${esc(p.motivo)}</li>`).join('')}</ul>` : '<p>Sem pendências da Graduação.</p>';
   const deps = (c.departamentos ?? []).map((d) => `<tr><th scope="row">${esc(d.sigla ?? '')}</th><td>${d.entrega ? `Encaminhada em ${esc(data(d.entrega.enviada_em))} por ${esc(d.entrega.enviada_por ?? '')}` : 'Aguardando'}</td></tr>`).join('');
+  const ehHist = Boolean(c.ciclo.historico);
+  const grupos = [[true, 'Marcadas para a grade neste semestre'], [false, 'Outras disciplinas da Estrutura']].map(([m, rot]) => {
+    const l = (c.incluiveis ?? []).filter((x) => x.marcada === m);
+    return l.length ? `<optgroup label="${rot}">${l.map((x) => `<option value="${esc(x.disciplina_id)}">${esc(x.codigo)} · ${esc(x.nome)}${x.tipo === 'OBRIGATORIA' ? ' (obrigatória)' : ''}${x.motivo ? ` (${esc(x.motivo.toLocaleLowerCase('pt-BR'))})` : ''}</option>`).join('')}</optgroup>` : '';
+  }).join('');
+  const incluir = c.ciclo.situacao === 'PREPARACAO' ? `<section class="panel"><h3>Incluir disciplina da Estrutura</h3>${grupos ? `<form data-gh-incluir class="field-grid"><label class="field"><span>Disciplina</span><select name="disciplina"><option value="">—</option>${grupos}</select></label>${btn('Incluir na grade', 'incluir')}</form>
+    <p class="muted">Use para o que não veio na prévia. Para mudar semestre ideal, nome ou créditos, ajuste a disciplina na Estrutura Curricular.</p>` : '<p>Todas as disciplinas da Estrutura já estão na grade.</p>'}</section>` : '';
   const liberar = `<form data-gh-liberar class="field-grid"><label class="field"><span>${c.ciclo.situacao === 'LIBERADO' ? 'Prorrogar prazo para' : 'Prazo de envio'}</span><input type="datetime-local" name="prazo" value="${esc(s.prazo ?? '')}"><small>Dia e hora (horário de Brasília), por exemplo 15/03 às 12:00.</small></label>${btn(c.ciclo.situacao === 'LIBERADO' ? 'Prorrogar' : 'Liberar aos departamentos', 'liberar', '', 'btn-primary')}</form>`;
   return `${cabecalho(c, 'graduacao')}<section class="panel"><div class="field-grid"><label class="field"><span>Semestre</span><select data-gh-ciclo>${ciclos}</select></label></div>
     <details><summary>Criar outro semestre</summary>${novo}</details></section>
-    <section class="panel"><h3>${c.ciclo.situacao === 'LIBERADO' ? 'Prazo' : 'Preparação e liberação'}</h3>${c.ciclo.situacao === 'LIBERADO' ? '' : prep}${liberar}</section>
-    <section class="panel"><h3>Pendências do Serviço de Graduação</h3>${pend}</section>
-    <section class="panel"><h3>Envios dos departamentos</h3><div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Departamento</th><th scope="col">Situação</th></tr></thead><tbody>${deps}</tbody></table></div></section>
+    ${ehHist ? '' : `<section class="panel"><h3>${c.ciclo.situacao === 'LIBERADO' ? 'Prazo' : 'Preparação e liberação'}</h3>${c.ciclo.situacao === 'LIBERADO' ? '' : prep}${liberar}</section>`}${incluir}
+    ${ehHist ? '' : `<section class="panel"><h3>Pendências do Serviço de Graduação</h3>${pend}</section>
+    <section class="panel"><h3>Envios dos departamentos</h3><div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Departamento</th><th scope="col">Situação</th></tr></thead><tbody>${deps}</tbody></table></div></section>`}
     <section class="panel"><h3>Disciplinas</h3>${tabela(c.turmas, 'graduacao', c, s)}</section>${renderQuadro(c.quadro, { semestre: s.semestre })}`;
 }
 // "Ver como" do mestre: escolhe um docente ou um servidor de departamento e
@@ -280,6 +292,12 @@ export function dadosDaFicha(t, r, papel) {
   return d;
 }
 
+// Mensagem da criação: de onde veio a prévia e o que ficou de fora.
+export function criada(r) {
+  const origem = r?.horarios_de ? `a partir do que foi ministrado na grade anterior do mesmo semestre (${r.turmas} disciplinas, ${r.ministrantes ?? 0} ministrante(s))` : `a partir da Estrutura Curricular (${r?.turmas ?? 0} disciplinas)`;
+  const fora = (r?.fora ?? []).length ? ` Ficaram de fora: ${r.fora.map((x) => `${x.codigo} (${x.motivo.toLocaleLowerCase('pt-BR')})`).join('; ')}.` : '';
+  return `Grade ${r?.historico ? 'histórica ' : ''}do semestre criada ${origem}.${fora}`;
+}
 export function criarControleGh({ config = trtConfig, onDirty = () => {} } = {}) {
   const api = config.api ? criarClienteTrt(config.api) : null;
   let host, papel = 'docente', abort, geracao = 0, s = { carregando: true };
@@ -318,11 +336,11 @@ export function criarControleGh({ config = trtConfig, onDirty = () => {} } = {})
     const stamp = geracao;
     s.busy = true; s.erro = ''; s.ok = ''; paint();
     try {
-      await api.operacao(codigo, comComo(codigo, dados, s.como));
+      const resposta = await api.operacao(codigo, comComo(codigo, dados, s.como));
       if (stamp !== geracao) return;
       await carregar();
       if (stamp !== geracao) return;
-      s.ok = sucesso;
+      s.ok = typeof sucesso === 'function' ? sucesso(resposta?.resultado) : sucesso;
       return true;
     } catch (e) {
       if (stamp !== geracao) return;
@@ -351,7 +369,7 @@ export function criarControleGh({ config = trtConfig, onDirty = () => {} } = {})
     lerForm();
     const t = turmaAberta(), r = s.rascunho;
     if (!t || !r) return;
-    if (problemasDoRascunho(t, r, s.dados.turmas, papel).length) { paint(); return; }
+    if (problemasDoRascunho(t, r, s.dados.turmas, papel, { historico: Boolean(s.dados.ciclo?.historico) }).length) { paint(); return; }
     const invalida = R.PUBLICOS.find(([k]) => r.vagas[k] !== null && !Number.isInteger(r.vagas[k]));
     if (invalida && !r.conforme) { s.erro = `Vagas para ${invalida[1]}: use um número inteiro de 0 a ${R.LIMITE_VAGAS}.`; paint(); return; }
     const ok = await executar(GRAVAR[papel], dadosDaFicha(t, r, papel), 'Ficha salva.', { aoFalhar: (e) => { if (e.codigo === 'VERSAO_SUPERADA') s.conflito = true; } });
@@ -384,7 +402,8 @@ export function criarControleGh({ config = trtConfig, onDirty = () => {} } = {})
         else if (a === 'preparar-envio') { s.confirmarEnvio = true; paint(); }
         else if (a === 'cancelar-envio') { s.confirmarEnvio = false; paint(); }
         else if (a === 'enviar') { s.confirmarEnvio = false; void executar('GH.ENTREGA.ENVIAR', { ciclo_id: s.dados.ciclo.id, assinatura: s.dados.assinatura }, 'Grade do departamento encaminhada ao Serviço de Graduação.'); }
-        else if (a === 'criar') { const f = host.querySelector('[data-gh-novo]'); const ano = Number(f?.ano.value), semestre = Number(f?.semestre.value); s.novoAno = f?.ano.value; const id = crypto.randomUUID(), anterior = s.ciclo; s.ciclo = id; void executar('GH.CICLO.CRIAR', { id, ano, semestre }, 'Grade do semestre criada a partir da Estrutura Curricular.').then((ok) => { if (!ok) s.ciclo = anterior; }); }
+        else if (a === 'criar') { const f = host.querySelector('[data-gh-novo]'); const ano = Number(f?.ano.value), semestre = Number(f?.semestre.value), historico = Boolean(f?.historico?.checked); s.novoAno = f?.ano.value; const id = crypto.randomUUID(), anterior = s.ciclo; s.ciclo = id; void executar('GH.CICLO.CRIAR', { id, ano, semestre, ...(historico ? { historico } : {}) }, criada).then((ok) => { if (!ok) s.ciclo = anterior; }); }
+        else if (a === 'incluir') { const sel = host.querySelector('[data-gh-incluir] [name="disciplina"]'); if (sel?.value) void executar('GH.TURMA.INCLUIR', { ciclo_id: s.dados.ciclo.id, disciplina_id: sel.value }, (x) => `${x?.codigo ?? 'Disciplina'} incluída na grade.`); }
         else if (a === 'liberar') { const f = host.querySelector('[data-gh-liberar]'); s.prazo = (f?.prazo.value ?? '').slice(0, 16); void executar('GH.CICLO.LIBERAR', { ciclo_id: s.dados.ciclo.id, versao: s.dados.ciclo.versao, prazo: s.prazo }, s.dados.ciclo.situacao === 'LIBERADO' ? 'Prazo prorrogado.' : 'Grade liberada aos departamentos.'); }
       }, o);
       host.addEventListener('change', (e) => {

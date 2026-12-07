@@ -43,8 +43,16 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  try{
  // Graduação: semestre a partir da Estrutura, horário da obrigatória e liberação.
  await p.goto(equipe+'/#/servidor/fluxo-grade-consolidacao');await p.getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();
+ // 2026/2 cadastrada como histórico: não é liberada e vira a prévia de 2027/2.
+ await p.getByLabel('Ano').fill('2026');await p.locator('[data-gh-novo] [name=semestre]').selectOption('2');await p.locator('[data-gh-novo] [name=historico]').check();
+ await p.getByRole('button',{name:'Criar grade do semestre'}).click();await ok('Grade histórica do semestre criada a partir da Estrutura');
+ assert.equal(await p.getByRole('button',{name:'Liberar aos departamentos'}).count(),0);
+ await p.getByText('Criar outro semestre').click();
  await p.getByLabel('Ano').fill('2027');await p.locator('[data-gh-novo] [name=semestre]').selectOption('2');
- await p.getByRole('button',{name:'Criar grade do semestre'}).click();await ok('Grade do semestre criada');
+ await p.getByRole('button',{name:'Criar grade do semestre'}).click();await ok('a partir do que foi ministrado na grade anterior');
+ // A optativa não respondida no histórico não vem; a Graduação inclui da Estrutura.
+ await p.locator('[data-gh-incluir] [name=disciplina]').selectOption({label:'PSA9101 · Optativa Fictícia'});
+ await p.getByRole('button',{name:'Incluir na grade'}).click();await ok('PSA9101 incluída na grade.');
  assert.match(await p.locator('[data-gh-host]').innerText(),/PSA9001: Obrigatória sem dia e horário/);
  await p.locator('[data-gh-turma]').filter({hasText:'PSA9001'}).getByRole('button',{name:'Editar'}).click();
  const ficha=p.locator('[data-gh-ficha]');
@@ -79,7 +87,7 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  await ok('Grade do departamento encaminhada');
  assert.match(await p.locator('[data-gh-host]').innerText(),/somente para consulta/);
  assert.deepEqual((await c.db.prepare('SELECT departamento_id,turmas FROM gh_entregas').all()).results,[{departamento_id:PSA,turmas:2}]);
- assert.deepEqual(JSON.parse((await c.db.prepare("SELECT encontros_json FROM gh_turmas WHERE codigo='PSA9101'").first()).encontros_json),[{dia:3,inicio:480,fim:720}]);
+ assert.deepEqual(JSON.parse((await c.db.prepare("SELECT encontros_json FROM gh_turmas WHERE codigo='PSA9101' AND ciclo_id=(SELECT id FROM gh_ciclos WHERE periodo_letivo_id='20272')").first()).encontros_json),[{dia:3,inicio:480,fim:720}]);
  for(const width of [320,1280]){await p.setViewportSize({width,height:900});const largos=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1?[]:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.table-wrap,.table-scroll')).slice(0,8).map(e=>e.tagName+'.'+e.className));assert.deepEqual(largos,[],'sem estouro em '+width+' px');
   if(process.env.GRADIP_GH_SCREENSHOT_DIR)await p.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'secretaria-'+width+'.png'),fullPage:true});}
  }catch(e){if(process.env.GRADIP_GH_SCREENSHOT_DIR)await p.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'falha.png'),fullPage:true});throw e;}

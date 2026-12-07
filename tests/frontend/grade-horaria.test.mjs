@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../../shared/grade-horaria/regras.mjs';
-import { renderGh, renderQuadro, rascunhoDe, dadosDaFicha, problemasDoRascunho, MENSAGENS, PAPEL_DA_ROTA, prazoTexto, comComo } from '../../src/modules/grade-horaria.js';
+import { renderGh, renderQuadro, rascunhoDe, dadosDaFicha, problemasDoRascunho, MENSAGENS, PAPEL_DA_ROTA, prazoTexto, comComo, criada } from '../../src/modules/grade-horaria.js';
 
 const h = (dia, ini, fim) => ({ dia, inicio: R.minutos(ini), fim: R.minutos(fim) });
 const base = { modalidade: 'TEORICA', grupo: 'PSA', departamento: 'PSA', ministrantes: [], vagas: { psicologia: null, fora: null, intercambistas: null, sessenta: null }, versao: 1, versao_departamental: 1 };
@@ -125,6 +125,22 @@ test('telas: rotas, quadro mínimo, ficha preserva o rascunho e monta a entrada 
   assert.deepEqual(comComo('GH.TURMA.SALVAR', { a: 1 }, 'p1'), { a: 1 });
   assert.deepEqual(comComo('GH.FICHA.SALVAR', { a: 1 }, null), { a: 1 });
   for (const k of ['ENTREGA_JA_ENVIADA', 'GRADE_ALTERADA', 'PRAZO_ENCERRADO', 'CONFLITO_OBRIGATORIA', 'SEGUNDA_RESERVADA']) assert.ok(MENSAGENS[k]);
+});
+
+test('Graduação: grade histórica, inclusão da Estrutura e mensagem da criação', () => {
+  const base = { ciclos: [{ id: 'h', periodo: '20262', situacao: 'PREPARACAO', historico: 1 }], turmas: [{ ...OP, oferta: 'OFERECIDA', pendencias: [] }], quadro: [], preparacao: [], pendencias: [], departamentos: [], docentes: [],
+    incluiveis: [{ disciplina_id: 'd1', codigo: 'PSA9102', nome: 'Optativa', tipo: 'ELETIVA', marcada: true }, { disciplina_id: 'd2', codigo: 'PSA9401', nome: 'Outra', tipo: 'ELETIVA', marcada: false, motivo: 'Na Estrutura atual é oferecida no outro semestre' }] };
+  const hist = renderGh({ dados: { ...base, ciclo: { id: 'h', ano: 2026, semestre: 2, situacao: 'PREPARACAO', historico: true } } }, 'graduacao');
+  assert.match(hist, /Grade histórica/); assert.match(hist, /2026\/2 · histórico/); assert.doesNotMatch(hist, /Liberar aos departamentos/);
+  assert.match(hist, /<optgroup label="Marcadas para a grade neste semestre"><option value="d1">PSA9102/); assert.match(hist, /outro semestre/);
+  // No histórico, segunda à tarde e conflito não barram: registra o que aconteceu.
+  const r = { ...rascunhoDe(OP), oferta: 'OFERECIDA', encontros: [h(1, '14:00', '18:00')] };
+  assert.equal(problemasDoRascunho(OP, r, [OB], 'graduacao', { historico: true }).length, 0);
+  assert.ok(problemasDoRascunho(OP, r, [OB], 'graduacao').length > 0);
+  const normal = renderGh({ dados: { ...base, ciclo: { id: 'n', ano: 2027, semestre: 2, situacao: 'PREPARACAO', historico: false } } }, 'graduacao');
+  assert.match(normal, /Liberar aos departamentos/); assert.match(normal, /name="historico"/);
+  assert.match(criada({ horarios_de: 'h', turmas: 5, ministrantes: 3, fora: [{ codigo: 'PSA9102', motivo: 'Na Estrutura atual é oferecida no outro semestre' }] }), /grade anterior.*5 disciplinas, 3 ministrante.*PSA9102 \(na estrutura atual/);
+  assert.match(criada({ horarios_de: null, turmas: 7, fora: [] }), /a partir da Estrutura Curricular \(7 disciplinas\)\.$/);
 });
 
 test('secretaria: encaminhamento só sem pendências; depois só consulta', () => {
