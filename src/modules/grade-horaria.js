@@ -135,7 +135,7 @@ export function renderFicha(s, papel) {
   const capacidade = r.conforme ? '' : R.avisoCapacidade(total);
   const vagas = naoOferta ? '' : `<fieldset><legend>${obrig && !grad ? 'Vagas para outros públicos (opcional)' : 'Vagas'}</legend>${anterior}
     <p class="muted">Vagas para livres USP, intercambistas e 60+ são opcionais: em branco, não há oferta para esse público.</p><div class="field-grid">${publicos.map(vagaCampo).join('')}</div>
-    ${capacidade ? `<p class="notice notice-warning" role="status" data-gh-capacidade>${esc(capacidade)}</p>` : ''}
+    <p class="notice notice-warning" role="status" data-gh-capacidade ${capacidade ? '' : 'hidden'}>${esc(capacidade)}</p>
     ${obrig ? '' : `<label class="field"><input type="checkbox" name="conforme" ${r.conforme ? 'checked' : ''}> Definir vagas conforme oferecimento anterior</label><p class="muted">Com esta marcação as vagas ficam em branco; o Serviço de Graduação confere o oferecimento anterior e registra as vagas.</p>`}</fieldset>`;
   const oferta = obrig ? (grad ? '' : `<p>Obrigatória: horário e ${t.vagas.psicologia ?? '—'} vagas de Psicologia definidos pelo Serviço de Graduação. Se quiser, ofereça vagas a outros públicos.</p>`) : `<fieldset><legend>Será oferecida neste semestre?</legend>
     <label class="field"><input type="radio" name="oferta" value="OFERECIDA" ${r.oferta === 'OFERECIDA' ? 'checked' : ''}> Sim</label>
@@ -397,7 +397,18 @@ export function criarControleGh({ config = trtConfig, onDirty = () => {} } = {})
         // Um só encontro: o fim acompanha o início pela duração dos créditos-aula.
         const t = turmaAberta();
         if (e.target.name === 'inicio' && t && s.rascunho.encontros.length === 1) { const fim = R.fimAutomatico(t, s.rascunho.encontros[0].inicio); if (fim) s.rascunho.encontros[0].fim = fim; }
-        if (['oferta', 'conforme', 'excecao_cg', 'inicio', 'fim', 'dia', 'modalidade'].includes(e.target.name) || e.target.name?.startsWith('vaga_')) paint();
+        if (['oferta', 'conforme', 'excecao_cg', 'inicio', 'fim', 'dia', 'modalidade'].includes(e.target.name)) paint();
+      }, o);
+      // Aviso de sala enquanto digita, sem redesenhar a ficha (um redesenho
+      // no blur engoliria o clique em Salvar).
+      host.addEventListener('input', (e) => {
+        if (!e.target.name?.startsWith('vaga_') || !e.target.closest('[data-gh-form]')) return;
+        lerForm(); onDirty(true);
+        const t = turmaAberta(), el = host.querySelector('[data-gh-capacidade]');
+        if (!t || !el) return;
+        const total = R.ehObrigatoria(t) && papel !== 'graduacao' ? { ...s.rascunho.vagas, psicologia: t.vagas.psicologia } : s.rascunho.vagas;
+        const texto = s.rascunho.conforme ? '' : R.avisoCapacidade(total);
+        el.textContent = texto; el.hidden = !texto;
       }, o);
       host.addEventListener('keydown', (e) => { if (e.key === 'Escape' && s.aberta) { s.aberta = null; s.rascunho = null; paint(); } }, o);
       host.addEventListener('submit', (e) => e.preventDefault(), o);

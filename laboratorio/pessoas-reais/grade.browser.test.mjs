@@ -64,7 +64,10 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  assert.equal(await ficha.getByRole('button',{name:'Salvar'}).isDisabled(),true);
  await ficha.locator('[name=dia]').selectOption('3');
  await ficha.locator('[data-gh-problemas]').waitFor({state:'detached'});
+ await ficha.locator('[name=vaga_psicologia]').fill('80');
+ await ficha.locator('[data-gh-capacidade]').filter({hasText:'Assistência Acadêmica'}).waitFor(); // aviso de sala, sem bloquear
  for(const [k,v] of [['psicologia','30'],['fora','5'],['intercambistas','2'],['sessenta','1']])await ficha.locator(`[name=vaga_${k}]`).fill(v);
+ await ficha.locator('[data-gh-capacidade]').waitFor({state:'hidden'});
  await ficha.getByRole('button',{name:'Salvar'}).click();await ok('Ficha salva.');
  // "Ver como": o mestre vê a tela da outra docente e age por ela; a autoria fica com ele.
  await p.locator('[data-gh-como]').selectOption({label:'PSA · Docente Fictícia Dois'});
