@@ -59,7 +59,7 @@ export function proximoPassoTrp(f,{editar=true}={}){
   const avisos=f.avisos??[],ultimo=avisos.at(-1),falhou=['FALHOU','ENVIO_INCERTO','FALHA_DEFINITIVA'].includes(ultimo?.estado);
   const faltam=(f.disciplinas??[]).filter(x=>x.situacao==='PENDENTE').length;
   if(!editar)return {nivel:'info',texto:'Seu acesso permite consultar este pedido. O atendimento é feito por quem tem permissão de edição.'};
-  if(f.estado==='PENDENTE'&&f.identificacao!=='CONFIRMADA')return {nivel:'atencao',texto:'A identificação deste pedido ainda não foi confirmada. Enquanto isso, não dá para decidir as disciplinas. Procure a administração do GRADIP.'};
+  if(f.estado==='PENDENTE'&&f.identificacao!=='CONFIRMADA')return {nivel:'atencao',texto:'A identificação deste pedido ainda não foi confirmada. Enquanto isso, não dá para decidir as disciplinas. A conferência fica no quadro “Pedidos aguardando identificação”, no fim desta página, para quem tem permissão de edição em Pessoas.'};
   if(f.estado==='PENDENTE')return {nivel:'acao',texto:`${faltam===1?'Falta decidir 1 disciplina':`Faltam decidir ${faltam} disciplinas`}. Faça o trancamento no Júpiter, na ordem de preferência do aluno, e registre cada disciplina aqui; se alguma não puder ser trancada, indefira com o motivo. Quando todas estiverem decididas, avise o aluno.`};
   if(falhou)return {nivel:'atencao',texto:'O último e-mail ao aluno não foi entregue. Confira o endereço e envie de novo pelo quadro "Avisar o aluno por e-mail".'};
   if(!f.ensaio&&!f.origem_planilha&&!avisos.some(a=>a.finalidade==='AVISO_CONCLUSAO'))return {nivel:'acao',texto:'Todas as disciplinas foram decididas. Falta avisar o aluno do resultado.',botaoAviso:true};

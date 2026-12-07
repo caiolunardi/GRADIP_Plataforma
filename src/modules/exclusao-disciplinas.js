@@ -3,6 +3,7 @@
 // (abertura-habilitacoes.js). As disciplinas são informadas pelo código e
 // conferidas no catálogo (EC.CATALOGO.CONSULTAR); fora do catálogo, o aluno
 // digita o nome (EXC-R04). A equipe decide cada disciplina (EXC-R12).
+import {abrirPedido,aposCarregarFila} from './gerenciador-rota.js';
 import {esc} from '../ui/escape.js';
 import {montarLoginGoogle} from '../ui/google-login.js';
 import {captureFocus,restoreFocus} from '../ui/focus.js';
@@ -98,6 +99,8 @@ export function criarControleExc({config=trtConfig,onDirty=()=>{}}={}){
   let s=estadoInicial();
   function cancelarBusca(){clearTimeout(esperaBusca);esperaBusca=null;consultaFila++;s.buscando=false;}
   globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{geracao++;consultaFicha++;cancelarBusca();s={...estadoInicial(),carregando:false};onDirty(false);paint();});
+  // Decisão de identificação no quadro desta página: a fila e a ficha mostram o novo estado.
+  globalThis.addEventListener?.('gradip-identificacao-decidida',()=>{if(modo!=='equipe'||!host?.isConnected||!s.context||s.busy)return;void listarEquipe();if(s.ficha)void abrirPedido(acao,s.ficha.id);});
   function paint(){if(host?.isConnected){const foco=captureFocus(host);host.innerHTML=renderExc(s,modo);restoreFocus(host,foco);if(!s.context&&!s.carregando&&!s.autenticada)void loginButton();}}
   function atualizarFila(){const el=host?.querySelector('[data-trt-resultados]');if(el){el.setAttribute('aria-busy',String(Boolean(s.buscando)));el.innerHTML=renderFilaExc(s);const guia=host.querySelector('[data-trt-guia]');if(guia)guia.innerHTML=renderGuiaExc(s);}const aviso=host?.querySelector('[data-trt-queue-message]');if(aviso)aviso.innerHTML=renderAvisosTrt(s);}
   function atualizarFicha(){const el=host?.querySelector('[data-trt-ficha]');if(el)el.innerHTML=renderFichaExc(s);}
@@ -225,7 +228,7 @@ export function criarControleExc({config=trtConfig,onDirty=()=>{}}={}){
           else if(['recebido_de','recebido_ate'].includes(t.name)){s[t.name]=t.value;buscar(true);}return;}
         if(t.name==='divergencia')for(const name of ['nome_informado','numero_usp_informado']){const el=host.querySelector(`[name="${name}"]`);el.readOnly=!t.checked&&Boolean(s.context[name==='nome_informado'?'nome':'numero_usp']);}
       },options);
-      void carregar();
+      if(modo==='equipe'){const el=host;aposCarregarFila(carregar(),{acao,ativo:()=>host===el&&el.isConnected,pronto:()=>Boolean(s.context)});}else void carregar();
     },
   };
 }

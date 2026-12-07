@@ -54,3 +54,26 @@
 .trt-proximo-feito{border-left-color:var(--v3-affirm)}
 .trt-proximo-feito strong{color:var(--v3-affirm)}
 @media (prefers-reduced-motion:no-preference){.notif-item a{transition:background var(--v3-dur-fast,.12s),border-color var(--v3-dur-fast,.12s)}}
+/* Popup: três primeiras e o caminho para a central */
+.notif-ver-todas{display:block;margin:8px 4px 0;font-size:12.5px;font-weight:700;color:var(--v3-accent);text-decoration:none}
+.notif-ver-todas:hover{text-decoration:underline}
+.notif-ver-todas:focus-visible{outline:2px solid var(--v3-focus);outline-offset:2px;border-radius:4px}
+/* Página da Central de notificações */
+.central-notif .panel-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+.central-notif h2{display:flex;align-items:center;gap:8px}
+.central-notif .notif-lista{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.central-filtros{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.central-filtro{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--v3-outline);background:var(--v3-paper);color:var(--v3-ink);font:inherit;font-size:13px;cursor:pointer}
+.central-filtro[aria-pressed="true"]{background:var(--v3-accent);border-color:var(--v3-accent);color:var(--v3-accent-on)}
+.central-filtro:focus-visible{outline:2px solid var(--v3-focus);outline-offset:2px}
+.central-filtro-n{font-weight:750}
+.central-contagem{margin:0 0 8px;font-size:13px;color:var(--v3-ink-secondary)}
+.central-fila{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.central-pedido a{display:grid;gap:3px;padding:12px 14px;border-radius:10px;border:1px solid var(--v3-outline);border-left:4px solid var(--v3-accent);background:var(--v3-paper-muted);color:var(--v3-ink);text-decoration:none}
+.central-pedido a:hover{border-color:var(--v3-accent-outline);background:var(--v3-accent-soft)}
+.central-pedido a:focus-visible{outline:2px solid var(--v3-focus);outline-offset:2px}
+.central-servico{font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--v3-accent)}
+.central-meta{font-size:12.5px;color:var(--v3-ink-secondary);overflow-wrap:anywhere}
+.central-alerta{color:var(--v3-ink);font-weight:700}
+.central-mais{margin:10px 0 0;font-size:13px}
+.pes-indice{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

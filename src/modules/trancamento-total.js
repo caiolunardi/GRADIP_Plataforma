@@ -1,4 +1,5 @@
 import {etiquetaVinculo} from '../ui/vinculo.js';
+import {abrirPedido,aposCarregarFila} from './gerenciador-rota.js';
 import { esc } from '../ui/escape.js';
 import {montarLoginGoogle} from '../ui/google-login.js';
 import {captureFocus,restoreFocus} from '../ui/focus.js';
@@ -102,6 +103,8 @@ export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
   let s=estadoInicial();
   function cancelarBusca(){clearTimeout(esperaBusca);esperaBusca=null;consultaFila++;s.buscando=false;}
   globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{geracao++;consultaFicha++;cancelarBusca();focoFila=null;s={...estadoInicial(),carregando:false};onDirty(false);paint();});
+  // Decisão de identificação no quadro desta página: a fila e a ficha mostram o novo estado.
+  globalThis.addEventListener?.('gradip-identificacao-decidida',()=>{if(modo!=='equipe'||!host?.isConnected||!s.context||s.busy)return;void listarEquipe();if(s.ficha)void abrirPedido(acao,s.ficha.id);});
   function paint(){if(host?.isConnected){const foco=captureFocus(host);host.innerHTML=renderTrt(s,modo);restoreFocus(host,foco);if(!s.context&&!s.carregando&&!s.autenticada)void loginButton();}}
   function atualizarFila(){const el=host?.querySelector('[data-trt-resultados]');if(el){const foco=captureFocus(el);if(foco)focoFila=foco;const recuperar=Boolean(foco)||document.activeElement===document.body;el.setAttribute('aria-busy',String(Boolean(s.buscando)));el.innerHTML=renderFilaTrt(s);const guia=host.querySelector('[data-trt-guia]');if(guia)guia.innerHTML=renderGuiaTrt(s);if(!s.buscando&&recuperar&&focoFila){if(!restoreFocus(el,focoFila))host.querySelector('#trt-termo')?.focus({preventScroll:true});focoFila=null;}}const aviso=host?.querySelector('[data-trt-queue-message]');if(aviso)aviso.innerHTML=renderAvisosTrt(s);}
   function atualizarFicha(){const el=host?.querySelector('[data-trt-ficha]');if(el)el.innerHTML=renderFichaTrt(s);}
@@ -197,7 +200,7 @@ export function criarControleTrt({config=trtConfig,onDirty=()=>{}}={}) {
       host.addEventListener('change',event=>{const t=event.target;if(modo==='equipe'){if(s.busy)return;if(t.matches('[data-trt-filter]')){s.filtro=t.value;globalThis.history?.replaceState(null,'','#/servidor/gerenciador-trancamento?estado='+s.filtro);buscar(true);}else if(['recebido_de','recebido_ate'].includes(t.name)){s[t.name]=t.value;buscar(true);}return;}
         if(t.name==='divergencia')for(const name of ['nome_informado','numero_usp_informado']){const el=host.querySelector(`[name="${name}"]`);el.readOnly=!t.checked&&Boolean(s.context[name==='nome_informado'?'nome':'numero_usp']);}
       },options);
-      void carregar();
+      if(modo==='equipe'){const el=host;aposCarregarFila(carregar(),{acao,ativo:()=>host===el&&el.isConnected,pronto:()=>Boolean(s.context)});}else void carregar();
     },
   };
 }

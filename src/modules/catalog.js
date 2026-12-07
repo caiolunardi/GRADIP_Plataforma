@@ -100,6 +100,7 @@ export const modulos=[
  {id:'gerenciador-intercambio',title:'Gerenciador de Matrícula dos Intercambistas',short:'Gerenc. Intercambistas',icon:'globe',type:'manager',subtitle:'Inclusão e exclusão de disciplinas de intercambistas, com decisão por disciplina.',source:'Gerenciador de Matrícula dos Intercambistas do legado, documentado em 29/11/2026'},
  {id:"diplomas",title:"Gerenciador de Emissão de Diplomas",short:"Diplomas",icon:"award",type:"diplomas",subtitle:"Colações, formandos, histórico e emissão documental.",source:"sistemas/emissao-diplomas/src/DiplomasApp.html"},
  {id:"painel-servidores",title:"Painel dos Servidores",short:"Servidores",icon:"briefcase-business",type:"servers",subtitle:"Acesso aos gerenciadores e às configurações.",source:"sistemas/painel-servidores/src/Painel.html"},
+ {id:"central-notificacoes",title:"Central de notificações",short:"Notificações",icon:"bell",type:"notifications",subtitle:"Tudo o que aguarda a equipe, em fila, com o caminho para o gerenciador de cada pedido.",source:"Portal GRADIP · central de notificações (07/12/2026)"},
  {id:'formularios',title:'Formulários e períodos',short:'Formulários e períodos',icon:'calendar-days',type:'forms-config',subtitle:'Regime de recebimento e calendário dos formulários do novo portal.',source:'sistemas/painel-servidores/src/ConfigFormulariosUI.html'},
  {id:'setores',title:'Setores',short:'Setores',icon:'building-2',type:'setores',subtitle:'Cadastro do administrador sobre as unidades já usadas pelos vínculos.',source:'Pedido do administrador em 06/12/2026'},
  {id:'disciplinas',title:'Catálogo de disciplinas',short:'Disciplinas',icon:'book-open',type:'disciplinas',subtitle:'Código, nome, créditos, situação e códigos anteriores das disciplinas usadas pelos formulários.',source:'Planilha DISCIPLINAS (carga pelo operador) e cadastro manual'},
@@ -124,7 +125,7 @@ export const perfisDemo={
   {title:'Categorias',ids:secoesAluno.map(s=>s.view)},
   {title:'Consultas acadêmicas',ids:['grade-aluno']}]},
  servidor:{titulo:"Painel dos Servidores",inicial:"painel-servidores",menus:[
-  {id:"painel-controle",title:"Painel e auditoria",icon:"layout-dashboard",ids:["painel-servidores","auditoria"]},
+  {id:"painel-controle",title:"Painel e auditoria",icon:"layout-dashboard",ids:["painel-servidores","central-notificacoes","auditoria"]},
   {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["pessoas","gerenciador-trancamento","gerenciador-exclusao","gerenciador-trancamento-parcial","gerenciador-busp","gerenciador-intercambio"]},
   {id:'contabilidade',title:'Contabilidade',icon:'landmark',ids:['area-contabilidade','painel-financeiro']},
   {id:"formacao",title:"Formação e conclusão",icon:"graduation-cap",ids:["gerenciador-habilitacoes","diplomas"]},

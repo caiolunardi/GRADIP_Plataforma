@@ -59,7 +59,7 @@ export function proximoPassoHab(f,{editar=true}={}){
   const avisos=f.avisos??[],ultimo=avisos.at(-1),falhou=['FALHOU','ENVIO_INCERTO','FALHA_DEFINITIVA'].includes(ultimo?.estado);
   if(f.somente_leitura)return {nivel:'info',texto:'Pedido do histórico 2021–2022, trazido da planilha só para consulta. Não dá para alterar, anotar nem avisar.'};
   if(!editar)return {nivel:'info',texto:'Seu acesso permite consultar este pedido. O atendimento é feito por quem tem permissão de edição.'};
-  if(f.estado==='PENDENTE'&&f.identificacao!=='CONFIRMADA')return {nivel:'atencao',texto:'A identificação deste pedido ainda não foi confirmada. Enquanto isso, não dá para concluir nem indeferir. Procure a administração do GRADIP.'};
+  if(f.estado==='PENDENTE'&&f.identificacao!=='CONFIRMADA')return {nivel:'atencao',texto:'A identificação deste pedido ainda não foi confirmada. Enquanto isso, não dá para concluir nem indeferir. A conferência fica no quadro “Pedidos aguardando identificação”, no fim desta página, para quem tem permissão de edição em Pessoas.'};
   if(f.estado==='PENDENTE')return {nivel:'acao',texto:'Abra o programa no Júpiter, depois clique em "Registrar conclusão" e avise o aluno. Se o pedido não puder ser atendido, indefira com o motivo.'};
   if(falhou)return {nivel:'atencao',texto:'O último e-mail ao aluno não foi entregue. Confira o endereço e envie de novo pelo quadro "Avisar o aluno por e-mail".'};
   if(f.estado==='CONCLUIDO'&&!f.ensaio&&f.origem_planilha==null&&!avisos.some(a=>a.finalidade==='AVISO_CONCLUSAO'))return {nivel:'acao',texto:'Conclusão registrada. Falta avisar o aluno de que a habilitação foi aberta.',botaoAviso:true};

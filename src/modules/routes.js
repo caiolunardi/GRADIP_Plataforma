@@ -20,6 +20,9 @@ export function resolveRoute(hash, fixedAudience=null){
  const id=allowed?view:perfisDemo[audience].inicial;
  const estado=audience==='servidor'&&['gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial'].includes(id)?new URLSearchParams(String(hash).split('?')[1]??'').get('estado'):null;
  let filtro=['PENDENTE','CONCLUIDO','INDEFERIDO'].includes(estado)?'?estado='+estado:'';
+ // A Central de notificações abre um pedido específico no gerenciador.
+ const pedido=estado!==null?new URLSearchParams(String(hash).split('?')[1]??'').get('pedido'):null;
+ if(filtro&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(pedido??''))filtro+='&pedido='+pedido;
  if(audience==='servidor'&&id==='diplomas'){
   const entrada=new URLSearchParams(String(hash).split('?')[1]??''),saida=new URLSearchParams();
   if(entrada.get('aba')==='pedidos')saida.set('aba','pedidos');

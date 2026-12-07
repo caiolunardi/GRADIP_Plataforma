@@ -191,12 +191,13 @@ export const operacoes = [
   {
     codigo:'SOL.IDENTIFICACAO.FILA_CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'sol_solicitacoes',entidadeId:d=>d.id??null,
     escopo:"EXISTS(SELECT 1 FROM ace_sessoes WHERE id=$sessao AND (portal='EQUIPE' OR portal IS NULL))",
-    validar:d=>Object.keys(d).some(k=>!['pagina','id'].includes(k))||(d.pagina!==undefined&&(!Number.isInteger(d.pagina)||d.pagina<0||d.pagina>10000))||(d.id!==undefined&&!/^[0-9a-f-]{36}$/.test(d.id))?{motivo:'CAMPO_INVALIDO'}:null,
-    montar:({dados:d})=>({params:{offset:(d.pagina??0)*50,pedido:d.id??null},escritas:[],leituras:[`SELECT json_object('total',(SELECT count(*) FROM sol_solicitacoes WHERE identificacao_estado='PENDENTE' AND ($pedido IS NULL OR id=$pedido)),
+    // tipo: cada gerenciador mostra só a conferência dos pedidos do próprio serviço.
+    validar:d=>Object.keys(d).some(k=>!['pagina','id','tipo'].includes(k))||(d.pagina!==undefined&&(!Number.isInteger(d.pagina)||d.pagina<0||d.pagina>10000))||(d.id!==undefined&&!/^[0-9a-f-]{36}$/.test(d.id))||(d.tipo!==undefined&&(typeof d.tipo!=='string'||!/^[A-Z]{2,6}$/.test(d.tipo)))?{motivo:'CAMPO_INVALIDO'}:null,
+    montar:({dados:d})=>({params:{offset:(d.pagina??0)*50,pedido:d.id??null,tipo:d.tipo??null},escritas:[],leituras:[`SELECT json_object('total',(SELECT count(*) FROM sol_solicitacoes WHERE identificacao_estado='PENDENTE' AND ($pedido IS NULL OR id=$pedido) AND ($tipo IS NULL OR tipo_codigo=$tipo)),
      'pendentes',json((SELECT json_group_array(json(x)) FROM (SELECT json_object('id',s.id,'protocolo',s.protocolo,'tipo',t.nome,'recebido_em',s.recebido_em,'versao',s.versao,'nome_informado',s.nome_informado,'numero_usp_informado',s.numero_usp_informado,'ingresso_ano_informado',s.ingresso_ano_informado,'email_envio',s.email_envio,'motivo',s.identificacao_motivo_codigo,'divergencia_apontada',coalesce((SELECT texto FROM sol_textos_restritos WHERE solicitacao_id=s.id AND campo='DIVERGENCIA_APONTADA' AND revisao=(SELECT versao_conteudo_atual FROM col_pedidos WHERE solicitacao_id=s.id)),''),
      'anexos',json((SELECT json_group_array(json_object('id',d.id,'nome',t.nome,'nome_arquivo',d.nome_arquivo,'estado',d.estado)) FROM col_documentos cd JOIN col_pedidos cp ON cp.solicitacao_id=cd.solicitacao_id JOIN doc_documentos d ON d.id=cd.documento_id JOIN doc_tipos t ON t.codigo=d.tipo_codigo WHERE cd.solicitacao_id=s.id AND cd.versao=cp.versao_conteudo_atual)),
      'candidato',json((SELECT json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp) FROM pes_pessoas p WHERE p.numero_usp=s.numero_usp_informado AND p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL))) x
-     FROM sol_solicitacoes s JOIN sol_tipos t ON t.codigo=s.tipo_codigo WHERE s.identificacao_estado='PENDENTE' AND ($pedido IS NULL OR s.id=$pedido) ORDER BY s.recebido_em,s.id LIMIT 50 OFFSET $offset))),
+     FROM sol_solicitacoes s JOIN sol_tipos t ON t.codigo=s.tipo_codigo WHERE s.identificacao_estado='PENDENTE' AND ($pedido IS NULL OR s.id=$pedido) AND ($tipo IS NULL OR s.tipo_codigo=$tipo) ORDER BY s.recebido_em,s.id LIMIT 50 OFFSET $offset))),
      'pagina',$offset/50) dados WHERE ${MARCA}`]}),resultado:(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null,
   },
   {
