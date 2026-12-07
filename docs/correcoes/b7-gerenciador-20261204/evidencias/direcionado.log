@@ -1,0 +1,21 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ COL gerenciador: pedido pendente é filtrável pela colação e nome, sem criar processo ou confirmar identidade (974.307042ms)
+✔ COL gerenciador: pedido encaminhado aponta para a ficha e sai somente da entrada sem processo (704.275947ms)
+✔ COL gerenciador: filtro e contagem da identificação apontam para o mesmo pedido (802.093252ms)
+✔ COL gerenciador real: leitor de Diplomas vê pendência e pedido, mas não ganha edição de Pessoas (592.812211ms)
+✔ COL gerenciador: filtros inválidos são recusados e não modificam pedidos (330.822587ms)
+✔ COL gerenciador: cada linha e cada página correspondem ao pedido próprio, sem repetir o primeiro (1737.429584ms)
+✔ Diplomas: notificação de identificação abre pedidos no gerenciador e conta no seu menu (1.733324ms)
+✔ Diplomas: link direto conserva somente os parâmetros válidos para pedidos (0.311571ms)
+✔ Diplomas: entrada sem processo aparece junto dos filtros do gerenciador, com protocolo e nome escapado (0.634709ms)
+✔ Diplomas: detalhe permite conferir identificação no próprio gerenciador conforme autorização (0.503335ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6187.374738

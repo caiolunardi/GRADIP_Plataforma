@@ -5,9 +5,10 @@ export const FORMULARIOS = [
  {id:'trancamento-parcial',nome:'Trancamento parcial',modulo:'trp',configuravel:true},
  {id:'exclusao-form',nome:'Exclusão de disciplinas',modulo:'exc',configuravel:true},
  {id:'abertura-form',nome:'Abertura de habilitação',modulo:'hab',configuravel:true},
- {id:'colacao-form',nome:'Colação de grau',configuravel:false},
- {id:'busp-form',nome:'2ª via do BUSP',configuravel:false},
- {id:'intercambio-form',nome:'Intercâmbio — inclusão e exclusão',configuravel:false},
+ {id:'colacao-form',nome:'Colação de grau',modulo:'col',configuravel:true},
+ {id:'busp-form',nome:'2ª via do BUSP',modulo:'busp',configuravel:true},
+ {id:'intercambio-inclusao',nome:'Matrícula dos Intercambistas - Inclusão',modulo:'mix',servico:'MIX_INC',configuravel:true},
+ {id:'intercambio-exclusao',nome:'Matrícula dos Intercambistas - Exclusão',modulo:'mix',servico:'MIX_EXC',configuravel:true},
 ];
 const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function partes(ms){const p=Object.fromEntries(fmt.formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return [p.year,p.month,p.day,p.hour,p.minute].map(Number);}

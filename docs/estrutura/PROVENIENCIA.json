@@ -1,0 +1,130 @@
+{
+  "repositorio": "caiolunardi/Sistemas_IPUSP_GoogleScript",
+  "commit": "01f944dd429880365e681a8cfb2c3746f5243930",
+  "arquivos": {
+    "shared/estrutura/legado-comum.mjs": {
+      "fonte": "sistemas/estrutura-curricular/src/LeitorComum.html",
+      "blob_sha256": "4d332fc9e4038eadd2d834b38c659a1eb09e339adc88cec3099cf5bddf50a97d"
+    },
+    "shared/estrutura/legado-csv.mjs": {
+      "fonte": "sistemas/estrutura-curricular/src/LeitorCsv.html",
+      "blob_sha256": "09e63b2052e23df1157a80545bcb8053cf371b82f761b3292cf9f9ca0ef4dcea"
+    },
+    "shared/estrutura/legado-pdf.mjs": {
+      "fonte": "sistemas/estrutura-curricular/src/LeitorPdf.html",
+      "blob_sha256": "a999c0856f9097dc36621df7202ae5f13c2c6792f42024183fea74178c31378d"
+    },
+    "shared/estrutura/legado-importacao.mjs": {
+      "fontes": [
+        "sistemas/estrutura-curricular/src/Importacao.gs",
+        "sistemas/estrutura-curricular/src/Utilidades.gs"
+      ],
+      "funcoes_preservadas": [
+        "aplicarInfoCurriculo_",
+        "chaveTitulo_",
+        "compararOfertaERequisitos_",
+        "completarDerivados_",
+        "conferirInfoCurriculo_",
+        "copiar_",
+        "departamentoDe_",
+        "descreverOferta_",
+        "ehExtZero_",
+        "ehPrefixoDe_",
+        "erroAmigavel_",
+        "limparTextoLongo_",
+        "limparTexto_",
+        "montarPrevia_",
+        "nomeCurtoHabilitacao_",
+        "nomeDe_",
+        "nomeHabPorCodigo_",
+        "nomeHab_",
+        "normalizarEspacos_",
+        "ordenarRevisao_",
+        "planejarImportacao_",
+        "semAcento_",
+        "validarInfoCurriculo_",
+        "validarPacote_"
+      ],
+      "adaptacoes": [
+        "exportacao ESM",
+        "assinatura com Web Crypto fora do planejador",
+        "formatacao Intl no fuso de Brasilia"
+      ]
+    },
+    "shared/estrutura/legado-unidade.mjs": {
+      "fonte": "sistemas/estrutura-curricular/src/Preparacao.gs",
+      "funcoes_preservadas": [
+        "lerRegistroCsv_",
+        "creditoDaUnidade_",
+        "planoUnidade_",
+        "chCalculada_"
+      ],
+      "adaptacoes": [
+        "exportação ESM",
+        "índice de códigos fornecido pelo catálogo",
+        "SHA-256 no invólucro Worker"
+      ]
+    },
+    "src/modules/estrutura-fontes-pdf.js": {
+      "fonte": "sistemas/estrutura-curricular/src/LeitorPdfFontes.html",
+      "funcoes_preservadas": [
+        "interrompido",
+        "textoDaPagina",
+        "palavrasDoTsv",
+        "ocrDaPagina",
+        "regiaoNumerica"
+      ],
+      "adaptacoes": [
+        "PDF.js local da plataforma 6.5.438",
+        "Tesseract/modelo em recursos da própria publicação",
+        "limite explícito de 300 páginas",
+        "liberação de recursos ao encerrar"
+      ]
+    }
+  },
+  "fontes": {
+    "sistemas/estrutura-curricular/src/Configuracao.gs": "23b1bfd33444dcb2039945dbb70cc441473f2c7aa79f91402483b5dcd7c0c5c8",
+    "sistemas/estrutura-curricular/src/Esquema.gs": "6516b0ff797b81fbf49ce74fc333144d8bbc7adab25ba002595f8995cd81b01b",
+    "sistemas/estrutura-curricular/src/Utilidades.gs": "fba6f8d317b727bab84f002527ebb84255233f6309e04fa336468653bbb77ff3",
+    "sistemas/estrutura-curricular/src/Importacao.gs": "50652eff445a1c8faedf69e963a80515994e45f1f8f855af2e611634d9c559e0",
+    "sistemas/estrutura-curricular/src/Preparacao.gs": "3cb40c05813b3f2d03f45668cd469729a4f327b286094e9eff159cb0a179c424",
+    "sistemas/estrutura-curricular/src/LeitorComum.html": "4d332fc9e4038eadd2d834b38c659a1eb09e339adc88cec3099cf5bddf50a97d",
+    "sistemas/estrutura-curricular/src/LeitorCsv.html": "09e63b2052e23df1157a80545bcb8053cf371b82f761b3292cf9f9ca0ef4dcea",
+    "sistemas/estrutura-curricular/src/LeitorPdf.html": "a999c0856f9097dc36621df7202ae5f13c2c6792f42024183fea74178c31378d",
+    "sistemas/estrutura-curricular/src/LeitorPdfFontes.html": "78148f1407a77ae5361ea8968d347ad259078cadf2a5b56418f2ea586ce15e5b",
+    "sistemas/estrutura-curricular/src/EnvioGrade.gs": "b334d55623a490efce5d1d84904618eae345101a4942a3fcb6c8ff42a7f4c1d9",
+    "sistemas/estrutura-curricular/testes/jupiter_sintetico.js": "ef9437791e44f2a3effeb4197f4fd28514e0dc0af9d65609cc174968265af7d3",
+    "sistemas/estrutura-curricular/testes/pacotes_sinteticos.js": "5c7ff75732da4236946bd510e668d790e426087e7ebec26dd7f75827e18622f0"
+  },
+  "recursos": {
+    "tesseract": "7.0.0",
+    "tesseract_core": "7.0.0",
+    "pdfjs": "6.5.438",
+    "modelo": {
+      "arquivo": "public/ocr-b10/por.traineddata",
+      "origem": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/por.traineddata",
+      "sha256": "c4932b937207a9514b7514d518b931a99938c02a28a5a5a553f8599ed58b7deb",
+      "licenca": "public/ocr-b10/LICENSE.modelo.txt"
+    },
+    "fonte_fixture": {
+      "arquivo": "tests/estrutura/fontes/LiberationSerif-Regular.ttf",
+      "origem": "https://archive.ubuntu.com/ubuntu/pool/main/f/fonts-liberation/fonts-liberation_2.1.5-3_all.deb",
+      "pacote_sha256": "065c2ab1abc9108b17d401016dc594b79750904390f095845c93bb06e1153acc",
+      "sha256": "705903ae1382f0150f115d6f10a30f5b2f3d6ade649c474afe6366c39174fb65",
+      "licenca": "tests/estrutura/fontes/LICENCA.txt",
+      "decisao_ambiente": "ETAPA4_TESTES_MISTOS.md, 6.1–6.3: fonte fixa e hinting desligado somente no teste determinístico"
+    }
+  },
+  "comparacao_dinamica": {
+    "script": "scripts/comparar-legado-b10.mjs",
+    "comando": "node scripts/comparar-legado-b10.mjs <checkout de caiolunardi/Sistemas_IPUSP_GoogleScript em 01f944dd429880365e681a8cfb2c3746f5243930>",
+    "comparacoes": 14,
+    "resultado": "IDENTICO",
+    "sem_servicos_google": true
+  },
+  "conferencia_hashes": {
+    "algoritmo": "SHA-256 dos bytes do blob Git, sem conversão de fim de linha",
+    "commit": "01f944dd429880365e681a8cfb2c3746f5243930",
+    "comando": "git -C <checkout de caiolunardi/Sistemas_IPUSP_GoogleScript> cat-file blob 01f944dd429880365e681a8cfb2c3746f5243930:<caminho> | sha256sum"
+  }
+}

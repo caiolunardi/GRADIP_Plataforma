@@ -1,5 +1,7 @@
 import {trtConfig} from './trancamento-total.js';
 import {rotulosPeriodo} from '../../shared/formularios-periodos.mjs';
+import {seloComposto} from '../../shared/intercambio-selo.mjs';
+import {textoReabertura} from '../../shared/intercambio-texto.mjs';
 import {filtrarServicosAluno} from '../ui/aluno-secoes.js';
 // Formulários integrados ao portal: trancamento total (B1) e abertura de habilitação (B2).
 const NATIVOS=['trancamento-total','abertura-form','exclusao-form','trancamento-parcial'];
@@ -20,6 +22,8 @@ export function criarControleCatalogo({config=trtConfig,fetchImpl=globalThis.fet
     item.querySelector('[data-servico-periodo]').textContent=f.estado==='PROGRAMADO'&&f.proxima_abertura?'Abre em '+data(f.proxima_abertura):f.encerra_em?'Recebe até '+data(f.encerra_em):f.estado==='ENSAIO_RESTRITO'?'Envio de apresentação reservado à administração.':'';
     for(const x of [f.proxima_abertura,f.encerra_em])if(x&&Date.parse(x)>=Date.parse(c.agora))limite=Math.min(limite,Date.parse(x)-Date.parse(c.agora)+1);
    }
+   const inc=c.formularios.find(f=>f?.id==='intercambio-inclusao'),exc=c.formularios.find(f=>f?.id==='intercambio-exclusao'),card=host.querySelector('[data-aluno-servico][data-id="intercambio-form"]');
+   if(card&&inc&&exc){const aberto=e=>['ABERTO','ENSAIO_RESTRITO'].includes(e);const reabre=[inc,exc].filter(f=>!aberto(f.estado)&&f.proxima_abertura).map(f=>f.proxima_abertura).sort()[0]??null;const selo=seloComposto({inclusao:aberto(inc.estado),exclusao:aberto(exc.estado),reabre});card.setAttribute('aria-disabled',String(!selo.aberto));const status=card.querySelector('.aluno-service-status');if(status)status.textContent=selo.statusTexto;const periodo=card.querySelector('[data-servico-periodo]');if(periodo)periodo.textContent=[selo.statusTextoEn,selo.reabre?textoReabertura(data(selo.reabre)):''].filter(Boolean).join(' · ');}
    filtrarServicosAluno(host,host.querySelector('[data-aluno-search]')?.value??'');const aviso=host.querySelector('[data-catalogo-status]');if(aviso)aviso.textContent='Situação consultada em '+data(c.agora)+'.';
    if(Number.isFinite(limite))timer=setTimeout(()=>{void carregar();},Math.max(50,Math.min(limite,86400000)));
   }catch{if(stamp===geracao&&n===consulta)indisponivel();}

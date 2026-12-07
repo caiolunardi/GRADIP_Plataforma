@@ -1,0 +1,83 @@
+{
+  "base_remota": "9400aa8b9dd5d900a44bd68168b052f792bde032",
+  "arvore_base": "d540270e3ff45f4e2d6795a8be59f2fa7d7f77ab",
+  "legado_referencia": "01f944dd429880365e681a8cfb2c3746f5243930",
+  "arquivos_alterados": [
+    {
+      "path": "scripts/testar-b7.mjs",
+      "sha256": "fbaff0e5b3eb91b594e306dc5d2c77ab1897910fb7fe0540acc5a4a670997749"
+    },
+    {
+      "path": "shared/colacao-recebimento.mjs",
+      "sha256": "3439c0b0fc70d8810c8d7cf322e54efe5d41b20c1137468e0a713c2d82916dab"
+    },
+    {
+      "path": "src/design/colacao-diplomas.css",
+      "sha256": "0a62e4e165a10f90bf2fc846256c16ae80f624902bc64d8f851a462f866c45de"
+    },
+    {
+      "path": "src/modules/colacao-recebimento.js",
+      "sha256": "1071c454c3bb9650a9cedeb930c00e2269f548e0f0d4a9824bf4813e0d1d1438"
+    },
+    {
+      "path": "src/modules/colacao.js",
+      "sha256": "923a66c7641a5fc58807929f0771f14bd1766c255093ecb957216bf9c6953b26"
+    },
+    {
+      "path": "src/modules/diplomas.js",
+      "sha256": "5d71cf77afad44a40720f11d55b3b239ba0e728cbbfd16b81592c97450e3ce97"
+    },
+    {
+      "path": "src/modules/formularios.js",
+      "sha256": "17dd8662bed3b6f68c36cef7195eda78b44aaad81a25bc20240cfd04e6c2c676"
+    },
+    {
+      "path": "src/ui/diplomas.js",
+      "sha256": "9499b968eeacb5f82e60330160f9463ad2236c10dd853e37bfeac14288d8992f"
+    },
+    {
+      "path": "tests/banco/p4_col_calendario.test.mjs",
+      "sha256": "2f8efef3cdfeac5e58038a6788c5a7a59e89361f7f48a0f63dcaa53962c68fa0"
+    },
+    {
+      "path": "tests/banco/p4_col_recebimento.test.mjs",
+      "sha256": "76deac61f1da1b1a4bc30ccc74d6e4234efd91118c7a3ea8ea11014cca19719b"
+    },
+    {
+      "path": "tests/colacao/browser.test.mjs",
+      "sha256": "00f145e80aa7cbd7aa512e50a206989192ae5c05bf7ddad10ab6aed3696dbfc4"
+    },
+    {
+      "path": "tests/frontend/colacao-legado.test.mjs",
+      "sha256": "0c52101a66d2097e5426d57ad3861bb12c191a2913fa745ea229a87628d62632"
+    },
+    {
+      "path": "worker/banco/campos.mjs",
+      "sha256": "fa2f701214cfd005c4f708fa49928e574ea2b90217326e714c1a8b01bcc14fbb"
+    },
+    {
+      "path": "worker/banco/col-calendario.mjs",
+      "sha256": "adedaab2a5a0896c751d2f58b6f2ebd9283c8deab60a133e05be1c9dbcb7b71d"
+    },
+    {
+      "path": "worker/banco/ins-formularios.mjs",
+      "sha256": "b0d2b8b296277be8f0e708a12e68f0f5b614324aa2d5cf5fc350c2427d0833b0"
+    },
+    {
+      "path": "worker/banco/janelas-servicos.mjs",
+      "sha256": "60d5738b8dc4edc820ab8c203a746b8ea85c5b651ece6063513fef02c515e667"
+    },
+    {
+      "path": "worker/banco/modulos/col.mjs",
+      "sha256": "debbfcc13ac1e0b2906170aba8c7e3e67ca15506cf19e8696b48ca32bfb347df"
+    },
+    {
+      "path": "worker/banco/modulos/col/col-configuracao.mjs",
+      "sha256": "94336f99260a13713b86c0f26a8dc09b0e36765b3fcc9c124daec6b46693a7a8"
+    },
+    {
+      "path": "worker/banco/modulos/ins.mjs",
+      "sha256": "96de77eee12fedd038c924c160803e7143c1b191a41aaa8af3693bf1475b97f9"
+    }
+  ]
+}

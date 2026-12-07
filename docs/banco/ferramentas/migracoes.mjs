@@ -49,6 +49,25 @@ export const PASTA_MIGRATIONS = join(RAIZ, 'migrations');
 // (0010 a 0040) só entram com o módulo, no P4.
 const PRIMEIRA = 1; const ULTIMA = 8; const POSTERIORES = 41;
 const noRecorte = (n) => (n >= PRIMEIRA && n <= ULTIMA) || n >= POSTERIORES;
+// Números ausentes de propósito, um por linha de quatro dígitos. Sem o arquivo,
+// a faixa a partir da 0041 precisa ser contínua. Um número reservado que já
+// tem migration reprova a conferência, para o buraco não continuar escondido.
+export function numerosReservados(raiz = BANCO) {
+  const caminho = join(raiz, 'MIGRACAO_RESERVADA_0065.txt');
+  if (!existsSync(caminho)) return [];
+  return [...new Set(normalizar(readFileSync(caminho, 'utf8')).split('\n').map((l) => l.trim()).filter((l) => /^[0-9]{4}$/.test(l)).map(Number))].sort((a, b) => a - b);
+}
+export function posterioresContiguos(posteriores, reservadas) {
+  const presentes = new Set(posteriores.map((f) => f.numero));
+  if (reservadas.some((n) => presentes.has(n) || n < POSTERIORES)) return false;
+  let esperado = POSTERIORES;
+  for (const f of posteriores) {
+    while (reservadas.includes(esperado)) esperado += 1;
+    if (f.numero !== esperado) return false;
+    esperado += 1;
+  }
+  return true;
+}
 const NOMES_DOS_MODULOS = { sis: 'Sistema', ins: 'Institucional', pes: 'Pessoas', ace: 'Acesso', int: 'Integrações', aud: 'Auditoria', doc: 'Documentos', sol: 'Núcleo de solicitações' };
 
 export const sha256 = (t) => createHash('sha256').update(t, 'utf8').digest('hex');
@@ -170,7 +189,8 @@ export function conferirPasta(pasta = PASTA_MIGRATIONS) {
   // ordem, sem repetição e a partir de 0041, também contíguas: um buraco
   // indicaria arquivo do DDL sem a anotação da migration.
   const nucleo = fs.filter((f) => f.numero <= ULTIMA); const posteriores = fs.filter((f) => f.numero >= POSTERIORES);
-  item('M-01 fontes do recorte', nucleo.length === ULTIMA - PRIMEIRA + 1 && nucleo.every((f, i) => f.numero === PRIMEIRA + i) && posteriores.every((f, i) => f.numero === POSTERIORES + i), { fontes: fs.map((f) => `${f.nome} -> ${f.migration}`) });
+  const reservadas = numerosReservados();
+  item('M-01 fontes do recorte', nucleo.length === ULTIMA - PRIMEIRA + 1 && nucleo.every((f, i) => f.numero === PRIMEIRA + i) && posterioresContiguos(posteriores, reservadas), { fontes: fs.map((f) => `${f.nome} -> ${f.migration}`), reservadas });
   const presentes = existsSync(pasta) ? readdirSync(pasta).sort() : [];
   item('M-02 arquivos da pasta = migrations do recorte, na ordem', JSON.stringify(presentes) === JSON.stringify(esperados), { esperados, presentes });
   for (const f of fs) {

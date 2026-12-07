@@ -1,0 +1,15 @@
+[data-estrutura-host]{min-width:0;max-width:100%;overflow-wrap:anywhere}
+[data-estrutura-host] :is(form,fieldset,.panel,.table-scroll){min-width:0;max-width:100%}
+[data-estrutura-host] fieldset{border:0;padding:0;margin:0}
+[data-estrutura-host] legend{font-weight:700;margin-block:1rem}
+[data-estrutura-host] .panel-head{flex-wrap:wrap}
+[data-estrutura-host] .pes-actions{display:flex;gap:.65rem;flex-wrap:wrap;margin-block:1rem;align-items:center}
+[data-estrutura-host] .tabs{flex-wrap:wrap;overflow:visible}
+[data-estrutura-host] .tabs .btn{white-space:normal}
+[data-estrutura-host] .tabs [aria-current=page]{color:var(--gradip-link);border-color:var(--gradip-link);font-weight:700}
+[data-estrutura-host] .table-scroll{overflow-x:auto}
+[data-estrutura-host] input[type=file]{width:100%;min-width:0}
+[data-estrutura-host] .ec-detalhes{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30rem;overflow:auto;font-size:.85rem}
+[data-estrutura-host] form{display:grid;gap:1rem}
+[data-estrutura-host] details{margin-block:1rem}
+@media(max-width:700px){[data-estrutura-host] .field-grid{grid-template-columns:minmax(0,1fr)}[data-estrutura-host] .panel-head{display:block}[data-estrutura-host] .btn{max-width:100%}}

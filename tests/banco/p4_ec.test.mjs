@@ -12,6 +12,7 @@ async function criar(t){const c=await cenario({env:{...ENV_TESTE,MODULOS_HABILIT
  for(const p of [P.EQUIPE,P.GESTOR,P.LEITOR])await c.db.prepare("INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,cargo,origem,registrado_em) VALUES (?1,?2,'SERVIDOR',?3,'Cargo fictício','EQUIPE',?4)").bind(novo(),p,UNIDADE,AGORA).run();
  const atribuir=(p,m,perfil)=>c.db.prepare("INSERT INTO ace_atribuicoes(id,pessoa_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) VALUES (?1,?2,?3,?4,?5,?5,?6)").bind(novo(),p,m,perfil,AGORA,P.GESTOR).run();
  await atribuir(P.EQUIPE,'ec','ADMINISTRADOR');await atribuir(P.LEITOR,'ec','LEITOR');
+ await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.EQUIPE, I.EQUIPE, AGORA).run();
  c.chamar=(op,d={},quem=c.quem.equipe,exec=novo())=>c.servico.alterar(op,{identidade:quem,execucao_id:exec,dados:d});return c;}
 const passou=r=>{assert.equal(r.resposta,'SUCESSO',JSON.stringify(r));return r.resultado;};
 
@@ -19,9 +20,10 @@ test('EC: migration 0053 cria o catálogo vazio, as operações e os perfis (LEI
  const c=await criar(t);
  assert.equal((await um(c.db,'SELECT count(*) n FROM ec_disciplinas')).n,0);
  const ops=async p=>(await sql(c.db,"SELECT operacao_codigo FROM ace_perfil_operacoes WHERE modulo_codigo='ec' AND perfil_codigo=?1 ORDER BY 1",p)).map(x=>x.operacao_codigo);
- assert.deepEqual(await ops('ADMINISTRADOR'),['EC.DISCIPLINA.SALVAR','EC.DISCIPLINAS.CONSULTAR']);
- assert.deepEqual(await ops('LEITOR'),['EC.DISCIPLINAS.CONSULTAR']);
- assert.deepEqual(await ops('PORTAL_GERENCIADO'),['EC.DISCIPLINA.SALVAR','EC.DISCIPLINAS.CONSULTAR']);
+ const administrativas=['EC.DISCIPLINA.SALVAR','EC.DISCIPLINAS.CONSULTAR','EC.ESTRUTURA.CONSULTAR','EC.ESTRUTURA.SALVAR','EC.IMPORTACAO.PREVIA','EC.IMPORTACAO.REVISAO','EC.IMPORTACAO.APLICAR','EC.LISTA_UNIDADE.PREVIA','EC.LISTA_UNIDADE.INCLUIR','EC.DISCIPLINAS.MARCAR','EC.DISCIPLINA.TROCAR_CODIGO','EC.PREPARACAO.PREVIA','EC.CONFIGURACAO.SALVAR'].sort();
+ assert.deepEqual(await ops('ADMINISTRADOR'),administrativas);
+ assert.deepEqual(await ops('LEITOR'),['EC.DISCIPLINAS.CONSULTAR','EC.ESTRUTURA.CONSULTAR']);
+ assert.deepEqual(await ops('PORTAL_GERENCIADO'),administrativas);
  assert.deepEqual(await um(c.db,"SELECT exige,natureza FROM ace_operacoes WHERE codigo='EC.CATALOGO.CONSULTAR'"),{exige:'CONTA_INSTITUCIONAL',natureza:'LEITURA'});
  assert.equal((await um(c.db,"SELECT count(*) n FROM ace_perfil_operacoes WHERE operacao_codigo='PES.PESSOAS.EXPORTAR'")).n>=2,true);
  assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
@@ -29,17 +31,17 @@ test('EC: migration 0053 cria o catálogo vazio, as operações e os perfis (LEI
 
 test('EC: cadastro manual, alteração com histórico, troca de código guarda o anterior e repetição não duplica',async t=>{
  const c=await criar(t),d=ficha({codigo:'PSA9001'}),exec=novo();
- const r=passou(await c.chamar('EC.DISCIPLINA.SALVAR',d,c.quem.equipe,exec));assert.deepEqual(r,{id:d.id,codigo:'PSA9001',versao:1});
+ const r=passou(await c.chamar('EC.DISCIPLINA.SALVAR',d,c.quem.equipe,exec));assert.equal(r.id,d.id);assert.equal(r.codigo,'PSA9001');assert.equal(r.versao,1);assert.equal(r.recusa.motivo,'CREDITOS_SO_NA_ESTRUTURA');
  assert.equal((await c.chamar('EC.DISCIPLINA.SALVAR',d,c.quem.equipe,exec)).resposta,'REPETICAO');
  const g=await um(c.db,'SELECT * FROM ec_disciplinas WHERE id=?1',d.id);
- assert.equal(g.creditos_total,5);assert.equal(g.ch_total,90,'EC-R05: 4×15 + 1×30');assert.equal(g.origem_registro,'Cadastro manual');assert.equal(g.criada_por_pessoa_id,P.EQUIPE);
- const e=passou(await c.chamar('EC.DISCIPLINA.SALVAR',{...d,versao:1,codigo:'PSA9002',nome:'Disciplina Fictícia Renomeada',creditos_trabalho:2}));assert.equal(e.versao,2);
+ assert.equal(g.creditos_aula,null);assert.equal(g.ch_total,null);assert.equal(g.origem_registro,'Cadastro manual');assert.equal(g.criada_por_pessoa_id,P.EQUIPE);
+ const e=passou(await c.chamar('EC.DISCIPLINA.SALVAR',{...d,versao:1,codigo:'PSA9002',nome:'Disciplina Fictícia Renomeada',creditos_trabalho:2}));assert.equal(e.versao,2);assert.equal(e.recusa.motivo,'CREDITOS_SO_NA_ESTRUTURA');assert.equal((await um(c.db,'SELECT creditos_aula FROM ec_disciplinas WHERE id=?1',d.id)).creditos_aula,null);
  assert.deepEqual((await sql(c.db,'SELECT codigo FROM ec_codigos_anteriores WHERE disciplina_id=?1',d.id)).map(x=>x.codigo),['PSA9001'],'EC-R03: o código antigo vira anterior');
  const h=await sql(c.db,"SELECT campo,valor_anterior,valor_novo FROM ec_historico WHERE disciplina_id=?1 AND operacao='ALTERADA' ORDER BY id",d.id);
- assert.deepEqual(h.map(x=>x.campo),['codigo','nome','creditos_trabalho','creditos_total','ch_total','codigos_anteriores']);
+ assert.deepEqual(h.map(x=>x.campo),['codigo','nome','codigos_anteriores']);
  assert.deepEqual(h[0],{campo:'codigo',valor_anterior:'PSA9001',valor_novo:'PSA9002'});
  assert.equal((await c.chamar('EC.DISCIPLINA.SALVAR',{...d,versao:1,nome:'Obsoleta'})).motivo,'VERSAO_SUPERADA');
- const f=passou(await c.chamar('EC.DISCIPLINAS.CONSULTAR',{id:d.id}));assert.equal(f.codigo,'PSA9002');assert.deepEqual(f.codigos_anteriores,['PSA9001']);assert.equal(f.historico.length,7);assert.equal(f.historico.at(-1).operacao,'CRIADA');assert.equal(f.editar,1);
+ const f=passou(await c.chamar('EC.DISCIPLINAS.CONSULTAR',{id:d.id}));assert.equal(f.codigo,'PSA9002');assert.deepEqual(f.codigos_anteriores,['PSA9001']);assert.equal(f.historico.length,4);assert.equal(f.historico.at(-1).operacao,'CRIADA');assert.equal(f.editar,1);
  // Retirar o anterior registrado por engano: sai da tabela e fica no histórico.
  passou(await c.chamar('EC.DISCIPLINA.SALVAR',{...d,versao:2,codigo:'PSA9002',nome:'Disciplina Fictícia Renomeada',creditos_trabalho:2,codigos_anteriores:[]}));
  assert.equal((await um(c.db,'SELECT count(*) n FROM ec_codigos_anteriores')).n,0);
@@ -80,6 +82,7 @@ test('EC-R21: consulta dos formulários devolve só o necessário e traduz o có
  const c=await criar(t);
  passou(await c.chamar('EC.DISCIPLINA.SALVAR',ficha({codigo:'PSA9401',nome:'Disciplina Atual',codigos_anteriores:['PSA0401']})));
  passou(await c.chamar('EC.DISCIPLINA.SALVAR',ficha({codigo:'PSA9402',nome:'Disciplina Fora',situacao:'FORA_DA_ESTRUTURA_ATUAL'})));
+ await c.db.prepare("UPDATE ec_disciplinas SET creditos_aula=4, creditos_trabalho=1, creditos_total=5 WHERE codigo IN ('PSA9401','PSA9402')").run();
  const r=passou(await c.chamar('EC.CATALOGO.CONSULTAR',{codigos:['psa 0401','PSA9402','XYZ9999']},c.quem.aluno));
  assert.deepEqual(r.disciplinas,[
   {codigo_informado:'PSA0401',encontrada:1,codigo:'PSA9401',nome:'Disciplina Atual',creditos_aula:4,creditos_trabalho:1,ativa:1,pelo_codigo_anterior:1},

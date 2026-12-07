@@ -1,0 +1,127 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> gradip-plataforma@0.1.0-beta test:b7
+> node scripts/testar-b7.mjs
+
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ COL: protocolo persistido, versões e anexos no mesmo batch; mesma chave não duplica (3646.296049ms)
+✔ COL: ausência de cadastro protocola no prazo e não cria pessoa nem atribui anexos ao número declarado (1364.267035ms)
+✔ COL: prazo e semestre explícito são conferidos no batch sem gravação parcial (1819.006514ms)
+✔ COL: correção cria versão; mantém anteriores e a chave idempotente; conferência fecha a correção (2145.832488ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ COL: configuração inicial por operação salva calendário e referência e mantém o envio em ensaio exclusivo do mestre (2334.146421ms)
+✔ Formulários: todo módulo configurável da consulta aceita salvar; módulo fora do catálogo continua recusado (1678.291066ms)
+✔ COL: calendário mantém permissão de edição, revogação no batch e conflito de versão (1359.324853ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ DOC: a restrição de titularidade da Colação preserva a recusa do bilhete avulso por DOC-R11 (1234.104187ms)
+✔ B7-AUD-004: confirmação revoga correção e novo bilhete do remetente; titular confirma e remetente só acompanha protocolo (2907.675061ms)
+✔ B7-AUD-002: início da conferência entre commit da correção e reação mantém trabalho da equipe e avisa a retenção (2058.809428ms)
+✔ B7-AUD-005: correção divergente tem motivo e evento públicos, mantém habilitações e anexos da ficha e repete sem duplicar (2091.795ms)
+✔ COL: confirmação humana da primeira versão elegível após correção pendente continua encaminhando normalmente (2315.821362ms)
+✔ B7-AUD-001: consumo da leitura no Worker exige resumo e tamanho, sem gastar o bilhete em uma recusa (1877.954091ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ B7: anexo pendente vai à pasta do protocolo; identificação posterior só agenda a mudança para a pessoa confirmada (3089.120521ms)
+✔ B7: identificação durante o envio não muda a pasta da transferência aberta e move o arquivo somente após a conclusão (2066.506286ms)
+✔ B7: leitura é de uso único, vinculada ao documento e revogada ao sair da sessão (2351.832423ms)
+▶ B7: leitura recusa vencimento, perfil revogado, documento retirado, outro processo e cancelamento
+  ✔ prazo (1888.930709ms)
+  ✔ perfil (1363.518161ms)
+  ✔ retirada (1250.010489ms)
+  ✔ cancelamento (1885.063772ms)
+✔ B7: leitura recusa vencimento, perfil revogado, documento retirado, outro processo e cancelamento (6389.380958ms)
+✔ B7: fila de identificação lê somente anexos da versão atual e perde a leitura após decisão (1804.186379ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ DP-19: falha no encaminhamento preserva protocolo e anexos e permite reprocessar sem novo pedido (1732.586761ms)
+✔ DP-19: falha no processo não desfaz a identificação humana; repetir a decisão recupera o encaminhamento (1614.383786ms)
+✔ DP-19: sessão não chama operação automática e causa de outro pedido não autoriza encaminhamento (807.055389ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ DIP: encaminhamento automático único, ficha/lista e retorno não saltam etapas (2447.258951ms)
+✔ DIP: confirmar dados salva as edições no mesmo batch e exige documentos recebidos (1521.917651ms)
+✔ DIP: análise usa regras do banco, congela versão e só a confirmação humana altera requisitos (2703.989741ms)
+✔ DIP: correção de regras entre preparo e batch impede registrar mistura de versões (2024.740561ms)
+✔ DIP: leitor consulta, mas não altera; aluno não abre processo interno (1259.975709ms)
+✔ Identificação: criar cadastro é decisão humana atômica e não inventa semestre (1677.820039ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ DIP: certificado só é marcado após PDF confirmado; repetição do adaptador não duplica e ofício usa signatário configurado (3698.323685ms)
+▶ DIP: exportação PDF retomada depois de preencher usa a mesma cópia, e a criação com resposta perdida não duplica o PDF
+  ✔ antes_do_pdf (2010.413409ms)
+  ✔ resposta_perdida (2130.362879ms)
+✔ DIP: exportação PDF retomada depois de preencher usa a mesma cópia, e a criação com resposta perdida não duplica o PDF (4141.738171ms)
+✔ DIP: cancelamento cancela geração e aviso ainda na fila e preserva documentos e protocolo (2622.506559ms)
+✔ DIP: cancelamento aguarda tarefa em execução; aviso só usa contato atual e nunca o alternativo declarado (2945.396009ms)
+✔ DIP: leitor pode exportar relatório, mas não gerar documentos; modelos e datas inválidas não mudam a configuração (1723.343905ms)
+✔ DIP: cerimônias de períodos diferentes conservam suas próprias datas na geração e na convocação (2122.00107ms)
+✔ DIP: alteração concorrente da cerimônia recusa a geração preparada sem criar documento nem tarefa (2092.244893ms)
+✔ DIP: marca persistida de ensaio impede documentos e avisos mesmo com serviço liberado (2012.379476ms)
+✔ DIP: retornar à conferência cancela geração e convocação pendentes sem apagar os documentos (2179.708985ms)
+✔ DIP: retorno aguarda a conclusão de documento já reservado pelo adaptador (1840.481738ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ DIP: mudança de cadastro entre extração e confirmação não aplica análise antiga (1941.491649ms)
+✔ DIP: decisão confirmada conserva origem; regra alterada antes de concluir a etapa exige nova conferência (1835.203282ms)
+✔ DIP: duas análises da mesma habilitação não são confirmadas juntas (1549.624303ms)
+✔ DIP: substituir histórico invalida o resultado anterior; registro anterior e seus bytes continuam referenciados no histórico (1824.419978ms)
+✔ DIP: bloqueio por processo manual tem resolução explícita; pessoa e colação diferentes são recusadas (1052.890657ms)
+✔ DIP: processo manual com conferência iniciada recebe vínculo, conserva dados de trabalho e retém o conteúdo do pedido (1119.191866ms)
+✔ DIP: usar o PDF de Psicólogo para Bacharelado exige os dois alvos e o cabeçalho correto (1706.688648ms)
+✔ DIP: anexo da equipe não é registrado enquanto a pasta ainda aguarda criação (658.537351ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ B7: exceção de entrada depende de liberação, Workspace verificado e conta pessoal; continua restrita à Colação (1146.559362ms)
+✔ B7: número declarado não identifica pessoa; outra conta não vê o pedido, nem cria cadastro ou acessos (1724.402171ms)
+✔ B7: decisão de criar pessoa conserva semestre desconhecido e o próximo login passa a usar o cadastro atual (1792.483167ms)
+✔ B7: confirmação de pedido feito pelo Gmail cadastrado preserva o contato USP dos avisos (1645.835964ms)
+▶ B7: pedido criado no ensaio continua ensaio após liberar o serviço, inclusive na rejeição
+  ✔ VINCULADA (1564.98643ms)
+  ✔ REJEITADA (1444.419276ms)
+✔ B7: pedido criado no ensaio continua ensaio após liberar o serviço, inclusive na rejeição (3010.257164ms)
+✔ B7: Web App lê somente o arquivo devolvido pela autorização e entrega os bytes com hash sem expor o ID do Drive (3.822622ms)
+✔ B7: leitura recusada, conteúdo alterado e arquivo acima do limite não entregam bytes (385.302723ms)
+✔ B7: leitor não aceita referência direta de arquivo nem mistura campos de envio e leitura (2.905797ms)
+✔ B7-AUD-001: autorização sem tamanho válido, resumo malformado ou tamanho divergente não entrega bytes (2.896303ms)
+✔ Paridade do motor: compensação eletivas/livres (7.76289ms)
+✔ Paridade do motor: sem compensação (1.535591ms)
+✔ Paridade do motor: créditos obrigatórios insuficientes (1.896745ms)
+✔ Paridade do motor: crédito ausente (1.160096ms)
+✔ Paridade do motor: semestre estruturalmente inconsistente (1.148288ms)
+✔ Paridade do motor: disciplina não encontrada (1.306241ms)
+✔ Paridade do motor: situação ilegível (1.234786ms)
+✔ Paridade do motor: número USP divergente (0.974921ms)
+✔ Paridade do motor: sem número USP (1.135439ms)
+✔ Paridade do motor: habilitação divergente (1.125845ms)
+✔ Paridade do motor: Licenciatura permanece manual (1.425388ms)
+✔ Paridade do motor: extração indisponível (0.952028ms)
+✔ Paridade do motor: configuração de obrigatoriedade ausente (1.074389ms)
+✔ Paridade do motor: crédito opcional ausente (1.035371ms)
+✔ Paridade do motor: operador não reconhecido (1.121528ms)
+✔ Paridade do motor: lista de situações vazia (1.270879ms)
+✔ Parser: o mesmo PDF simulado produz o mesmo objeto no legado e no módulo (3.517091ms)
+✔ Sem texto e documento não reconhecido permanecem em conferência (0.254506ms)
+✔ Contrato de extração: números finitos, semestres únicos e contagem recalculada (0.393162ms)
+ℹ tests 81
+ℹ suites 0
+ℹ pass 81
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 118861.412863

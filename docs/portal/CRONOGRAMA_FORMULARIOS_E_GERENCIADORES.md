@@ -2,7 +2,13 @@
 
 **Data:** 30/11/2026. **Estado:** planejamento solicitado pelo responsável; não é autorização de publicação nem declaração de funcionalidades já entregues.
 
-**Diretriz do responsável:** ao implementar cada formulário, seu respectivo gerenciador deve ficar funcional também. Uma tela que só recebe pedidos, sem permitir que a equipe os atenda, não é uma entrega concluída.
+**Atualização B7 — 03/12/2026:** candidata em `feat/b7-colacao-diplomas-20261203`, sobre `main` `4a566b5`. O head `7c19378` foi revalidado como APTO pelo Grok e publicado para avaliação segundo o log do responsável, antes do aceite/merge. A primeira configuração revelou bloqueio do calendário COL, corrigido em `adad4a2`, com prova da configuração pela interface; aguarda republicação/reteste. A homologação institucional continua pendente. [Contrato](../formularios/COLACAO_DIPLOMAS.md) e [correção/evidências](../correcoes/b7-calendario-20261203/RELATORIO.md). As descrições abaixo conservam a base histórica do planejamento de 30/11.
+
+**Diretriz do responsável, reforçada em 03/12/2026:** toda implementação de formulário deve funcionar de ponta a ponta no app, das configurações às funcionalidades. Formulário, configurações operacionais, gerenciador e integrações pertinentes são uma entrega conjunta. Receber pedidos sem permitir configurar o serviço e concluir o atendimento não encerra a entrega.
+
+**Premissa permanente reafirmada em 04/12/2026:** seguir os contratos, as regras de negócio e as funcionalidades já estabelecidas no legado, com as mudanças previamente autorizadas. Cada entrega registra fontes e correspondência com a implementação/testes; aviso, menu, rota, filtros e atendimento fazem parte da jornada. [Critérios de paridade com o legado](PREMISSA_DE_PARIDADE_COM_LEGADO.md).
+
+**Ordem vigente decidida em 04/12/2026: B10 → B8 → B9.** B11 fica para depois desses pacotes e da especificação que o responsável preparará para a grade, incluindo áreas próprias de secretarias e docentes, permissões e preenchimento. B10 entrega a Estrutura Curricular e sua base de preparação da grade, sem antecipar esse fluxo. Os números B8–B11 continuam sendo identificadores, não ordem de execução.
 
 ## 1. Base desta proposta
 
@@ -19,13 +25,22 @@ A arquitetura de dados nova já contém propostas de `ec`, `rc`, `exc`, `trp`, `
 
 Cada pacote termina com este circuito completo:
 
-1. Aluno autenticado abre o serviço no prazo correto; os dados confiáveis do cadastro são pré-preenchidos sem permitir assumir a identidade de outra pessoa.
-2. O servidor valida, registra uma única solicitação e devolve comprovante persistido. Repetir a mesma intenção confirma o mesmo pedido.
-3. O pedido aparece no gerenciador autorizado e no contador da equipe, com campos, anexos e ações suficientes para concluir o atendimento real.
-4. A equipe atende com controle de versão, autoria e histórico. Observações internas e comunicações ao aluno são distintas.
-5. O aluno acompanha o resultado em Meus pedidos; recibo e aviso funcionam quando fizerem parte do serviço. Falha de e-mail não apaga pedido nem decisão.
-6. Histórico/pendências do legado entram com origem e datas preservadas antes da virada daquele serviço. A fonte de escrita ativa fica inequívoca.
-7. Formulário **e** gerenciador são conferidos e publicados como um pacote. Não anunciar conclusão com o formulário funcionando e a fila ainda como prévia.
+1. A equipe configura o serviço pelo app: habilitação, períodos, referência acadêmica, regras, modelos, destinos e opções aplicáveis. As configurações são autorizadas, validadas, persistidas e continuam corretas após recarregar.
+2. Aluno autenticado abre o serviço no prazo correto; os dados confiáveis do cadastro são pré-preenchidos sem permitir assumir a identidade de outra pessoa. Calendário, permissão e modo de ensaio são respeitados.
+3. O servidor valida, registra uma única solicitação e devolve comprovante persistido. Repetir a mesma intenção confirma o mesmo pedido.
+4. O pedido aparece no gerenciador autorizado e no contador da equipe, com campos, anexos e ações suficientes para concluir o atendimento real.
+5. A equipe atende com controle de versão, autoria e histórico. Observações internas e comunicações ao aluno são distintas.
+6. O aluno acompanha o resultado em Meus pedidos; documentos, recibo e aviso funcionam quando fizerem parte do serviço. Falha de integração não apaga pedido nem decisão; retomada/reenvio seguem as regras do serviço.
+7. Histórico/pendências do legado entram com origem e datas preservadas antes da virada daquele serviço. A fonte de escrita ativa fica inequívoca.
+8. Formulário, configurações **e** gerenciador são conferidos e publicados como um pacote. Configuração ou integração ainda pendente mantém o estado de entrega parcial.
+
+### Prova mínima para encerrar cada formulário
+
+- Uma jornada integrada começa com o serviço ainda não configurado e percorre sua configuração inicial pela interface, o envio, o atendimento e o acompanhamento. Depois de salvar, recarregar para comprovar persistência.
+- Preparação de infraestrutura e identidades fictícias é permitida. SQL de ativação, calendário, referência ou modelos não substitui a etapa correspondente do teste pela interface. Asserções isoladas ou testes de um pedido já configurado não bastam para comprovar o circuito completo.
+- Conferir também conta sem permissão, serviço fechado e falha/retomada das integrações pertinentes, preservando versões, dados e histórico.
+- Registrar revisão, comandos, resultado das etapas e limitações. Separar testes locais com integrações simuladas da homologação dos recursos reais; pendências dessa homologação permanecem visíveis até a conclusão.
+- Cada mandato de implementação e revisão deve incluir expressamente configurações, formulário, gerenciador e integrações do serviço. A quantidade de testes aprovados não substitui a evidência de cada etapa.
 
 O portal organiza os processos. Concluir um atendimento registra a ação do servidor; **não efetiva automaticamente matrícula, exclusão, trancamento ou colação no Júpiter**. A extensão Chrome continua outro projeto do roadmap, com preenchimento assistido e confirmação humana.
 
@@ -63,13 +78,13 @@ As quantidades abaixo são **estimativas de engenharia iniciais**, não mediçõ
 | B5 | **Trancamento Parcial + gerenciador.** | B3/B4; estados e resultados reais levantados. | 1–2 após levantamento | Preferência das disciplinas preservada e equipe consegue decidir/registrar resultado e comunicar. Não impor deferimento automático por créditos. |
 | B6 | **Regras Curriculares + simulador de créditos do aluno.** | B3; currículos de referência necessários às regras. | 2–3 | Equipe administra os conjuntos e o aluno simula usando somente regras ativas, sem gravar dados da simulação. Base pronta para análise do Diplomas. |
 | B7 | **Colação + gerenciador de Colação/Diplomas + fila de identificação em Pessoas.** | B0/B6; documentos/Drive/templates/contatos configurados. | 4–6 | Protocolo mesmo com cadastro pendente, anexos/versionamento, conferência cadastral, encaminhamento, quatro etapas, análise e documentos/avisos funcionais. Não liberar o formulário isolado. |
+| B10 | **Estrutura Curricular completa + dados de preparação da grade.** | B3/B6. | 3–5 | CSV/PDF/OCR, prévia confirmada, alterações/ajustes separados, currículos e oferta efetiva; dados de preparação preservados, sem implementar o preenchimento departamental ou as permissões do B11. |
 | B8 | **2ª via BUSP + gerenciador.** | Levantamento externo concluído; integrações exigidas pelo processo. | 1–2 depois de dimensionar | Fluxo real completo da solicitação à entrega/encerramento, com comprovantes se aplicáveis. |
 | B9 | **Intercâmbio: inclusão e exclusão + gerenciador das modalidades.** | Levantamento, público/autenticação e calendário de cada modalidade. | 2–3 depois de dimensionar | Cada modalidade tem prazo, campos, decisões e acompanhamento próprios; sem mistura de inclusão e exclusão. |
-| B10 | **Estrutura Curricular completa + preparação da grade.** | B3/B6. | 3–5 | CSV/PDF/OCR, prévia confirmada, alterações/ajustes separados, currículos e oferta efetiva; grade preparada sem perder dados anteriores. |
-| B11 | **Preenchimento das secretarias + gerenciador da grade + grade pública.** | B10; escopos e fluxos departamentais confirmados; mecanismo de armazenamento por setor definido. | 3–5, a recalibrar com a conexão setorial | Secretaria preenche seu escopo e configura seu destino Google Drive com validação e autorização por unidade; Graduação administra/confere; aluno consulta grade e versões/PDF. Rotinas existentes de conflitos e práticas preservadas. |
+| B11 | **Áreas de secretarias e docentes + fluxo da grade + consulta pública. Adiado.** | Após B8/B9; base B10 e nova especificação do responsável sobre áreas, permissões, preenchimento e etapas; armazenamento por setor. | A redimensionar depois da especificação | Fluxo especial da grade implementado conforme o prompt futuro, com áreas próprias de secretarias/docentes, escopos, administração/consolidação e publicação definidos; Drive por setor e preservação de versões. O protótipo não define essas decisões. |
 | B12 | Fechamento da migração e operação. | Pares publicados; pendências de fonte resolvidas. | 1 | Contadores coerentes, fontes antigas identificadas como arquivo/legado, rotinas/recuperação conferidas e saldo explícito do que é evolução nova. |
 
-**Faixa inicial:** 22–36 rodadas para o conjunto, sendo 15–25 até os pedidos B1–B9, incluindo as bases compartilhadas. BUSP/Intercâmbio têm faixa provisória: sem regras/código não há estimativa fechada. Pendência de um deles não paralisa os demais.
+**Faixa histórica inicial de 30/11, não recalculada para o novo B11:** 22–36 rodadas para o conjunto, sendo 15–25 até os pedidos B1–B9, incluindo as bases compartilhadas. BUSP/Intercâmbio têm faixa provisória: sem regras/código não há estimativa fechada. Pendência de um deles não paralisa os demais. O total deverá ser revisto após a nova especificação do B11.
 
 ### Visão de calendário para organizar o trabalho
 
@@ -80,7 +95,7 @@ Se conseguirmos sustentar **3–4 rodadas completas por semana**, sem esperar ac
 | Primeiras 3–5 rodadas | B0–B2: TRT fora da condição de mero ensaio e Habilitações com atendimento completo. |
 | Primeiras 6–11 rodadas | B3–B5 também entregues: catálogo, Exclusão e Parcial, desde que os gerenciadores ausentes tenham sido levantados. |
 | Primeiras 12–20 rodadas | Regras/simulador e Colação/Diplomas integrados, sem pendência de infraestrutura documental. |
-| Rodadas seguintes | BUSP/Intercâmbio, Estrutura/Grade completas e consolidação, conforme as faixas da tabela. |
+| Rodadas seguintes | Ordem vigente: B10 → B8 → B9. B11 depois, com a especificação do responsável para as áreas e o fluxo da grade. |
 
 Não esperar uma grande publicação no final. Cada par concluído pode entrar em operação e já economizar trabalho do setor. Se o calendário acadêmico exigir Colação antes de outro serviço, antecipar o **pacote B6+B7 inteiro**, sem separar formulário e atendimento.
 
@@ -123,7 +138,7 @@ No simulador: branco vale zero; obrigatórias são exatas; excedente eletivo com
 Subetapas internas de desenvolvimento, sem liberar só o formulário:
 
 1. Recebimento/versões/documentos e prazo de colação com **semestre de referência explícito**, mesmo atravessando ano.
-2. Fila restrita de identificação em Pessoas: vincular/criar/rejeitar com versão e motivo, sem cadastrar a pessoa automaticamente pelo formulário.
+2. Conferência de identificação acessível pelo pedido em Diplomas, reutilizando a fila restrita e a permissão de edição de Pessoas: vincular/criar/rejeitar com versão e motivo, sem cadastrar a pessoa automaticamente pelo formulário. Notificação, selo do menu e entrada com filtros também fazem parte da jornada.
 3. Encaminhamento idempotente e quatro etapas do gerenciador: **Dados Pessoais → Histórico Escolar → Colação → Diploma**, incluindo retornos permitidos.
 4. Reuso de documentos da própria pessoa e proveniência por pedido/versão; upload novo não apaga evidência de colação anterior. Pastas de Pessoas já importadas são referências a preservar, não pastas a recriar.
 5. Motor de análise, PDF/extração, conjuntos/revisões estáveis, resultados **APTO/NAO_APTO/CONFERIR**, relatórios e revisão humana.
@@ -146,6 +161,11 @@ Intercâmbio precisa separar inclusão/exclusão: prazos, listas de disciplinas,
 Se a fonte externa não chegar, manter o link/fluxo antigo identificado como legado e o item como bloqueado; não chamar isso de migração concluída nem bloquear HAB/TRT/Colação.
 
 ### B10/B11 — Estrutura e Grade
+
+**B10 implementado em candidata local (rodada 173):** configuração, CSV/PDF/OCR, prévia assinada e revisão humana, currículos/livro, ajustes, lista por unidade, catálogo compartilhado, seleção e preparação em seis grupos. A entrega aguarda revisão/aceite e homologação com relatório real; não houve publicação nem migração das planilhas operacionais. [Contrato, matriz de paridade e testes](../estrutura/README.md). O B11 abaixo continua fora desta candidata.
+
+**Atualização de escopo — 04/12/2026:** começar por B10; depois B8 e B9. A definição e implementação de B11 aguardam o prompt do responsável para o novo fluxo da grade. Secretarias e docentes terão áreas próprias, mas permissões, dados de preenchimento, etapas e efeitos das decisões ainda serão especificados. Não tratar o desenho visual anterior como aprovação desse funcionamento, nem antecipar essas escolhas dentro do B10. Os requisitos de legado abaixo continuam como referências a confrontar com a futura especificação.
+
 
 **Acréscimo solicitado em 02/12/2026:** a futura área das secretarias deve oferecer configuração do Google Drive do próprio setor, com validação de pasta/acesso, responsáveis autorizados e separação por unidade. A raiz já configurada do GRADIP permanece independente. A forma de conexão (pasta compartilhada ao adaptador ou autorização de outra conta) será definida no desenho do pacote; [requisito e proposta inicial no roadmap](ROADMAP.md#google-drive-por-setor--área-das-secretarias).
 
@@ -210,6 +230,6 @@ Reversão operacional não é restaurar todo o D1 sobre solicitações posterior
 
 ## 10. Próximo pacote recomendado
 
-**B0+B1: revisar o que já foi publicado e fechar Trancamento Total para operação completa**, reaproveitando a implementação existente. Em paralelo de calendário, coletar as lacunas L-01 para que elas não parem Exclusão/Parcial quando chegar sua vez. Depois, **Habilitações**, cujo par e regras estão mais completos no repositório.
+**B10: completar a Estrutura Curricular e os dados de preparação da grade**, seguindo contratos e fontes do legado, enquanto o responsável testa Colação/Diplomas. Depois, **B8 (BUSP)** e **B9 (Intercâmbio)**, com o levantamento dos processos antes de implementar as regras que ainda não têm fonte completa. **B11 será retomado após B8/B9 e a especificação do responsável** para áreas próprias de secretarias/docentes e o fluxo especial da grade.
 
 Este documento não implementou módulos, mudou calendário, autorizou e-mails ou promoveu o ensaio do mestre. O pedido atual é de leitura e cronograma; a execução segue por pacotes completos, com decisões agrupadas, conferência e revisão proporcionais.

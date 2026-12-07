@@ -35,3 +35,6 @@ a.aluno-service:focus-visible,.aluno-back:focus-visible{outline:3px solid var(--
 .aluno-calendario{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:1rem}
 .aluno-calendario p{font-size:.875rem}
 .aluno-service[aria-disabled="true"]{cursor:default}
+
+/* Selos longos (ex.: B9, "Fechado para inclusão e exclusão de disciplinas") quebram linha no celular em vez de alargar a página. */
+@media(max-width:600px){.aluno-service-status{white-space:normal;max-width:100%;border-radius:12px}}

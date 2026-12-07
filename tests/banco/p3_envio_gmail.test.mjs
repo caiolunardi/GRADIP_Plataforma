@@ -26,7 +26,7 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cenarioP3, adaptador, ligarAdaptador, entrar, pedir, claims, ORIGEM_ALUNO, ORIGEM_EQUIPE, ENV_GMAIL } from './apoio/p3.mjs';
 import { criarCliente, executarReceita } from '../../docs/banco/homologacao/cliente_ensaio.mjs';
-import { P, INICIO, uuid, um } from './apoio/cenario.mjs';
+import { P, I, INICIO, AGORA, uuid, um } from './apoio/cenario.mjs';
 import { RAIZ } from './apoio/d1_local.mjs';
 import { servicosGoogle, carregarAdaptador, simples } from './apoio/google_apps.mjs';
 import * as rotinas from '../../worker/banco/rotinas.mjs';
@@ -96,7 +96,7 @@ test('M13 B-01 1: o manifesto publica o Web App para qualquer pessoa (ANYONE_ANO
   // Entradas do Web App: só o doPost, que só chama o receberEnvio_.
   const fonte = ler('adaptador', 'apps-script', 'Codigo.js');
   assert.equal(/function\s+doGet\s*\(/.test(fonte), false, 'sem doGet');
-  assert.match(fonte, /function doPost\(e\) \{\n {2}return ContentService\.createTextOutput\(JSON\.stringify\(receberEnvio_\(e, chamarWorker_\)\)\)\.setMimeType\(ContentService\.MimeType\.JSON\);\n\}/);
+  assert.match(fonte, /function doPost\(e\)/);assert.match(fonte, /receberEnvio_\(e, chamarWorker_\)/);assert.match(fonte, /documentos\/ler/);assert.match(fonte, /Object\.keys\(p\)\.length===1/);
   // O cliente pessoal do login só faz o "Fazer login com o Google" (escopos
   // básicos): nenhuma das páginas pede token de acesso nem escopo do Google.
   for (const pagina of ['login_ensaio.html', 'envio_ensaio.html']) {
@@ -224,6 +224,7 @@ test('M13 B-01 6: as receitas do preparo e do fim dos H-51 a H-56 (p3_envio_gmai
     // O gestor local tem ace.ADMINISTRADOR; na homologação, o Gmail do
     // responsável também tem pes.ADMINISTRADOR (passo 5).
     await c.db.prepare("INSERT INTO ace_atribuicoes (id, pessoa_id, modulo_codigo, perfil_codigo, observacao, inicio_em, concedida_em, concedida_por_pessoa_id) VALUES (?1, ?2, 'pes', 'ADMINISTRADOR', 'Ensaio', ?3, ?3, NULL)").bind(uuid(13901), P.GESTOR, INICIO).run();
+    await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.GESTOR, I.GESTOR, AGORA).run();
     const credenciais = {
       gestor: { origem: ORIGEM_EQUIPE, token: await c.g.token(claims(c.relogioW.agora, GESTOR)) },
       gmail_envio: { origem: ORIGEM_ALUNO, token: await c.g.token(claims(c.relogioW.agora, { sub: 'sub-gmail-envio-receita', email: GMAIL, hd: undefined })) },

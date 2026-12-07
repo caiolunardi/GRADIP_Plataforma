@@ -22,8 +22,9 @@ test('Disciplinas e exportação de Pessoas no Chromium: cadastro, troca de cód
  // Catálogo: cadastro manual, busca, troca de código com o antigo preservado e histórico.
  await p.goto(equipe+'/#/servidor/disciplinas');await p.getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();
  await p.getByRole('button',{name:'Nova disciplina'}).click();
- await p.getByLabel('Código *').fill('psa 9901');await p.getByLabel('Nome *').fill('Disciplina fictícia de ensaio');await p.getByLabel('Créditos-aula').fill('4');await p.getByLabel('Créditos-trabalho').fill('1');
- await p.getByText('Total: 5 crédito(s) · 90 h',{exact:false}).waitFor();
+ await p.getByLabel('Código *').fill('psa 9901');await p.getByLabel('Nome *').fill('Disciplina fictícia de ensaio');// Créditos e carga horária saíram do cadastro avulso: só a Estrutura Curricular os edita (#77).
+ assert.equal(await p.getByLabel('Créditos-aula').count(),0);
+
  await p.getByRole('button',{name:'Cadastrar disciplina'}).click();await p.getByText('Disciplina cadastrada.').waitFor();
  await p.getByLabel('Código *').fill('PSA9902');await p.getByRole('button',{name:'Salvar ficha'}).click();await p.getByText('Ficha salva.').waitFor();
  assert.equal(await p.locator('[name=codigos_anteriores]').inputValue(),'PSA9901');

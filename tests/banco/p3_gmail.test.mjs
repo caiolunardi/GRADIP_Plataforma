@@ -255,6 +255,7 @@ test('M12 prova 5: o mesmo sujeito conserva a conta; outra conta não usa a admi
 
 test('M12 prova 6: incluir um Gmail nos contatos de uma pessoa privilegiada não deixa a conta entrar nem assumir os perfis; o vínculo automático do Workspace não usa perfil', comGmail(async (c) => {
   const equipe = (await entrar(c, { sub: 'sub-ficticio-2', email: 'dois@exemplo.invalid' })).enviar; // pes.ADMINISTRADOR
+  await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.EQUIPE, I.EQUIPE, AGORA).run();
   const e1 = await op(c, 'PES.EMAIL.SALVAR', equipe, uuid(9051), { pessoa_id: P.GESTOR, endereco: G.intruso, tipo: 'OUTRO' });
   assert.equal(e1.corpo.resposta, 'SUCESSO', JSON.stringify(e1.corpo));
   const r = await gmail(c, 'sub-gmail-intruso', G.intruso);
@@ -265,6 +266,7 @@ test('M12 prova 6: incluir um Gmail nos contatos de uma pessoa privilegiada não
 
 test('M12 prova 6b: um e-mail institucional incluído nos contatos de uma pessoa privilegiada vincula a conta Workspace sozinho, mas ela não usa os perfis até a equipe confirmar o vínculo', comGmail(async (c) => {
   const equipe = (await entrar(c, { sub: 'sub-ficticio-2', email: 'dois@exemplo.invalid' })).enviar; // pes.ADMINISTRADOR
+  await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.EQUIPE, I.EQUIPE, AGORA).run();
   // Workspace: o e-mail institucional incluído vincula sozinho (ACE-R07), mas
   // a conta AUTOMATICA não usa as atribuições da pessoa (VINCULO_NAO_CONFIRMADO).
   const e2 = await op(c, 'PES.EMAIL.SALVAR', equipe, uuid(9052), { pessoa_id: P.GESTOR, endereco: 'intruso@exemplo.invalid', tipo: 'INSTITUCIONAL' });
@@ -320,6 +322,7 @@ test('M12 prova 7: admissão revogada ou conta bloqueada entre a checagem e o ba
   const sess = await gmail(c, 'sub-gmail-leitor', G.intruso);
   const contaL = await contaDe(c.db, 'sub-gmail-leitor');
   await conceder(c, g, uuid(9064), P.LEITOR, 'pes', 'ADMINISTRADOR');
+  await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.LEITOR, contaL.id, AGORA).run();
   const versao = (await admissao(c.db, uuid(9163))).versao;
   entre.acao = async () => { const rv = await op(c, 'ACE.ADMISSAO.REVOGAR', g, uuid(9066), { id: uuid(9163), versao, motivo: 'Revogação fictícia entre a preparação e a escrita.' }); assert.equal(rv.corpo.resposta, 'SUCESSO', JSON.stringify(rv.corpo)); };
   const w = await op(c, 'PES.PESSOA.SALVAR', sess.enviar, uuid(9067), SALVAR(), ORIGEM_EQUIPE, api);
@@ -374,7 +377,8 @@ test('M12: a incorporação de cadastro (DP-26) leva a admissão ainda não usad
   const g = await gestor(c);
   await admitir(c, g, uuid(9081), uuid(9181), G.dup, { pessoa_id: P.DUP });
   const equipe = (await entrar(c, { sub: 'sub-ficticio-2', email: 'dois@exemplo.invalid' })).enviar;
-  const versao = (await um(c.db, 'SELECT versao FROM pes_pessoas WHERE id = ?1', P.DUP)).versao;
+  await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.EQUIPE, I.EQUIPE, AGORA).run();
+  const versao = (await um(c.db, 'SELECT versao FROM pes_pessoas WHERE id = ?1', P.DUP)).versao
   const inc = await op(c, 'PES.PESSOA.INCORPORAR', equipe, uuid(9082), { id: P.DUP, fica_id: P.ALUNO, versao, versao_fica: (await um(c.db, 'SELECT versao FROM pes_pessoas WHERE id = ?1', P.ALUNO)).versao });
   assert.equal(inc.corpo.resposta, 'SUCESSO', JSON.stringify(inc.corpo));
   assert.equal((await admissao(c.db, uuid(9181))).pessoa_id, P.ALUNO);
@@ -419,6 +423,10 @@ test('M12 preparação da homologação: a admissão inicial do responsável (ma
     const clientes = () => Object.fromEntries(Object.entries(credenciais).map(([k, v]) => [k, criarCliente({ fetch: (req) => c.api.fetch(req), base: 'https://banco.exemplo.invalid', origem: v.origem, novoUuid })]));
     const recusas = await executarReceita({ receita: receita('p3_gmail_recusas.json'), clientes: clientes(), credenciais, novoUuid });
     assert.equal(recusas.aprovados, recusas.total, JSON.stringify(recusas.passos.filter((p) => !p.ok)));
+    const entrada = await pedir(c.api, 'POST', '/api/sessao', { corpo: { credencial: await token({ sub: 'sub-gmail-responsavel', email: RESP }) } });
+    assert.equal(entrada.status, 200, JSON.stringify(entrada.corpo));
+    const responsavel = await contaDe(c.db, 'sub-gmail-responsavel');
+    await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(ids.pessoa, responsavel.id, AGORA).run();
     const fluxo = await executarReceita({ receita: receita('p3_gmail.json'), clientes: clientes(), credenciais, valores: { GMAIL_TESTE: G.seis }, novoUuid });
     assert.equal(fluxo.aprovados, fluxo.total, JSON.stringify(fluxo.passos.filter((p) => !p.ok)));
     const conta = await contaDe(c.db, 'sub-gmail-responsavel');

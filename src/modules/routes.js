@@ -19,6 +19,13 @@ export function resolveRoute(hash, fixedAudience=null){
  const allowed=Boolean(byId[view]&&podeVisualizar(audience,view));
  const id=allowed?view:perfisDemo[audience].inicial;
  const estado=audience==='servidor'&&['gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial'].includes(id)?new URLSearchParams(String(hash).split('?')[1]??'').get('estado'):null;
- const filtro=['PENDENTE','CONCLUIDO','INDEFERIDO'].includes(estado)?'?estado='+estado:'';
+ let filtro=['PENDENTE','CONCLUIDO','INDEFERIDO'].includes(estado)?'?estado='+estado:'';
+ if(audience==='servidor'&&id==='diplomas'){
+  const entrada=new URLSearchParams(String(hash).split('?')[1]??''),saida=new URLSearchParams();
+  if(entrada.get('aba')==='pedidos')saida.set('aba','pedidos');
+  if(['RECEBIDO','AGUARDANDO_IDENTIFICACAO','ENCAMINHADO','BLOQUEADO','REJEITADO_IDENTIFICACAO','CANCELADO','CONCLUIDO'].includes(entrada.get('estado')))saida.set('estado',entrada.get('estado'));
+  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(entrada.get('pedido')??''))saida.set('pedido',entrada.get('pedido'));
+  filtro=saida.size?'?'+saida.toString():'';
+ }
  return {view:id,audience,canonical:rotaModulo(id)+filtro,...(allowed?{}:{invalid:true})};
 }

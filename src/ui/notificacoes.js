@@ -9,6 +9,8 @@ const ROTA_HAB='#/servidor/gerenciador-habilitacoes';
 export const rotaHab=estado=>ROTA_HAB+'?estado='+(['CONCLUIDO','INDEFERIDO'].includes(estado)?estado:'PENDENTE');
 const ROTA_EXC='#/servidor/gerenciador-exclusao';
 export const rotaExc=estado=>ROTA_EXC+'?estado='+(estado==='CONCLUIDO'?'CONCLUIDO':'PENDENTE');
+const ROTA_MIX='#/servidor/gerenciador-intercambio';
+export const rotaMix=()=>ROTA_MIX;
 const ROTA_TRP='#/servidor/gerenciador-trancamento-parcial';
 export const rotaTrp=estado=>ROTA_TRP+'?estado='+(estado==='CONCLUIDO'?'CONCLUIDO':'PENDENTE');
 // Serviços com central de tarefas: trancamento total (B1) e abertura de
@@ -18,6 +20,7 @@ const SERVICOS={
  EXC:{prefixo:'exc',modulo:'gerenciador-exclusao',rota:rotaExc,sufixo:' (exclusão)',um:'pedido de exclusão de disciplinas',varios:'pedidos de exclusão de disciplinas',fazer:'Abra o pedido, faça a exclusão no Júpiter e registre cada disciplina como excluída ou indeferida.',aviso:'Avisar o resultado ao aluno'},
  TRP:{prefixo:'trp',modulo:'gerenciador-trancamento-parcial',rota:rotaTrp,sufixo:' (trancamento parcial)',um:'pedido de trancamento parcial',varios:'pedidos de trancamento parcial',fazer:'Abra o pedido, faça o trancamento no Júpiter na ordem de preferência e registre cada disciplina como trancada ou indeferida.',aviso:'Avisar o resultado ao aluno'},
  HAB:{prefixo:'hab',modulo:'gerenciador-habilitacoes',rota:rotaHab,um:'pedido de abertura de habilitação',varios:'pedidos de abertura de habilitação',fazer:'Abra o pedido, abra o programa no Júpiter e registre a conclusão ou indefira com o motivo.'},
+ MIX:{prefixo:'mix',modulo:'gerenciador-intercambio',rota:()=>ROTA_MIX,um:'disciplina pendente de matrícula de intercambista',varios:'disciplinas pendentes de matrícula de intercambista',fazer:'Abra o card, decida cada disciplina e salve. O aviso ao aluno sai na mesma gravação.'},
 };
 const plural=(n,um,varios)=>`${n} ${n===1?um:varios}`;
 const inteiro=v=>Number.isInteger(v)&&v>=0?v:0;
@@ -35,6 +38,12 @@ export const dataCurta=iso=>{const t=Date.parse(iso??'');return Number.isFinite(
 // Tarefas de um serviço, da mais urgente para a informativa.
 // nivel: 'acao' (cabe à equipe agir) ou 'atencao' (algo impede o trabalho).
 export function tarefasAtendimento(r,{visto=null,agora=Date.now()}={}){
+ if(r?.servico==='COL')return [
+  [r.pendentes,'col-processos','Processos de colação aguardam conferência','Abra as fichas e prossiga pelas quatro etapas.',''],
+  [r.identificacoes,'col-identificacoes','Pedidos de colação aguardam identificação','Abra o pedido em Diplomas e confira a identificação com a permissão de edição de Pessoas.','?aba=pedidos&estado=AGUARDANDO_IDENTIFICACAO'],
+  [r.bloqueados,'col-bloqueados','Pedidos de colação têm encaminhamento bloqueado','Abra Pedidos recebidos para conferir o bloqueio e resolver a vinculação.','?aba=pedidos&estado=BLOQUEADO'],
+  [r.falhas,'col-falhas','Tarefas de documentos ou avisos falharam','Confira a situação da tarefa na ficha antes de solicitar outra versão ou envio.',''],
+ ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,id,titulo,detalhe,consulta])=>({id,modulo:'diplomas',nivel:'acao',quantidade:n,novo:false,titulo:n+' — '+titulo,detalhe,acao:'Conferir pendências',rota:'#/servidor/diplomas'+consulta}));
  if(!r||!Number.isInteger(r.pendentes))return [];
  const sv=SERVICOS[r.servico]??SERVICOS.TRT,id=x=>sv.prefixo+'-'+x;
  const t=[],pend=inteiro(r.pendentes),semId=Math.min(pend,inteiro(r.pendentes_sem_identificacao)),semAviso=inteiro(r.concluidos_sem_aviso),falhas=inteiro(r.avisos_nao_entregues);

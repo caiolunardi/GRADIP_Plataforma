@@ -1,0 +1,199 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✖ COL: aluno não envia nenhum dos três históricos pelo pedido, nem junto dos documentos pessoais válidos (1184.733756ms)
+✖ COL: correção recusa histórico novo, reuso explícito e reuso de histórico declarado como RG (1081.794376ms)
+✖ COL: consulta do aluno lista só RG/certidão e bilhete de histórico fica a cargo da equipe (968.989043ms)
+✔ COL: correção de RG conserva o histórico anexado pela equipe e seus bytes (943.832721ms)
+✖ COL: histórico aceito pela versão anterior permanece na equipe, sem reuso ou retomada pelo aluno (852.405541ms)
+✖ COL: descrição da divergência fica na versão e na fila; alterar, repetir e limpar conserva as versões anteriores (323.843695ms)
+✖ COL: campo de divergência vazio mantém a igualdade do conteúdo antigo e não fabrica nova versão (531.65007ms)
+✔ COL: descrição maior que mil caracteres ou de tipo inválido é recusada sem registrar pedido (361.397828ms)
+✔ COL: semestre é acadêmico e o ano é calculado sem alterar a versão recebida (1.019478ms)
+✔ COL: concluídas e pendentes se excluem e a conclusão recebe o ano da colação (1.075141ms)
+✔ COL: formulário inicial exige respostas explícitas e não pede ano de conclusão ao aluno (0.936627ms)
+✔ COL: dados retornados como 0 e 1 restauram as respostas sem perder a exclusão dos cursos (0.358901ms)
+✔ COL: editor único guarda dezembro a janeiro junto com semestre e versões independentes (1.421725ms)
+✔ COL: trocar referência carrega a janela correspondente e mantém o histórico no contexto original (0.908344ms)
+✔ COL: configuração sem permissão fica somente leitura e Diplomas aponta para o único editor de recebimento (0.510926ms)
+✖ COL: formulário oferece só RG e certidão, e-mail em leitura e descrição de divergência como no legado (0.934092ms)
+✖ COL: resposta antiga em cache não cria campo de reuso ou retomada para histórico (0.739815ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 9
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7603.473105
+
+✖ failing tests:
+
+test at tests/banco/p4_col_campos_aluno.test.mjs:12:1
+✖ COL: aluno não envia nenhum dos três históricos pelo pedido, nem junto dos documentos pessoais válidos (1184.733756ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'CAMPO_INVALIDO'
+
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-historicos/tests/banco/p4_col_campos_aluno.test.mjs:13:116)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'CAMPO_INVALIDO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_campos_aluno.test.mjs:16:1
+✖ COL: correção recusa histórico novo, reuso explícito e reuso de histórico declarado como RG (1081.794376ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'CAMPO_INVALIDO'
+
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-historicos/tests/banco/p4_col_campos_aluno.test.mjs:18:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'CAMPO_INVALIDO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_campos_aluno.test.mjs:24:1
+✖ COL: consulta do aluno lista só RG/certidão e bilhete de histórico fica a cargo da equipe (968.989043ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(r.reutilizaveis.every(a=>['RG','CERTIDAO'].includes(a.tipo_codigo)))
+
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-historicos/tests/banco/p4_col_campos_aluno.test.mjs:25:177)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_campos_aluno.test.mjs:33:1
+✖ COL: histórico aceito pela versão anterior permanece na equipe, sem reuso ou retomada pelo aluno (852.405541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DOCUMENTO_NAO_AGUARDA'
+  - 'FORA_DO_ESCOPO'
+
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-historicos/tests/banco/p4_col_campos_aluno.test.mjs:37:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DOCUMENTO_NAO_AGUARDA',
+    expected: 'FORA_DO_ESCOPO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_campos_aluno.test.mjs:41:1
+✖ COL: descrição da divergência fica na versão e na fila; alterar, repetir e limpar conserva as versões anteriores (323.843695ms)
+  AssertionError [ERR_ASSERTION]: {"resposta":"RECUSADO","motivo":"CAMPO_INVALIDO","antesDoBatch":true,"registrada":true,"instante":"2027-03-01T12:00:00.000Z","custo":{"instrucoes":1,"linhas_lidas":5,"linhas_escritas":8}}
+  + actual - expected
+
+  + 'RECUSADO'
+  - 'SUCESSO'
+
+      at ok (file://<workspace>/GRADIP-b7-antes-historicos/tests/banco/p4_col_campos_aluno.test.mjs:6:21)
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-historicos/tests/banco/p4_col_campos_aluno.test.mjs:42:118)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'RECUSADO',
+    expected: 'SUCESSO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_campos_aluno.test.mjs:49:1
+✖ COL: campo de divergência vazio mantém a igualdade do conteúdo antigo e não fabrica nova versão (531.65007ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'CAMPO_INVALIDO'
+  - 'SEM_ALTERACOES'
+
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-historicos/tests/banco/p4_col_campos_aluno.test.mjs:50:99)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'CAMPO_INVALIDO',
+    expected: 'SEM_ALTERACOES',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/frontend/colacao-legado.test.mjs:36:1
+✖ COL: formulário oferece só RG e certidão, e-mail em leitura e descrição de divergência como no legado (0.934092ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  5 !== 2
+
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-historicos/tests/frontend/colacao-legado.test.mjs:37:158)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 5,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/frontend/colacao-legado.test.mjs:39:1
+✖ COL: resposta antiga em cache não cria campo de reuso ou retomada para histórico (0.739815ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /historico-antigo|nao-oferecer.pdf|Histórico completo|data-col-retomar/. Input:
+
+  '<section class="panel"><h2>Pedido de colação de grau — 2026/2</h2><p>Informe seus dados e anexe o RG e a certidão. O envio inicia a conferência pela equipe; a conclusão dos requisitos será verificada no histórico escolar.</p></section><section class="panel"><h2>Seu pedido</h2><p><strong>FICTICIO</strong> · 2026/2 · versão undefined</p><p></p><p>Até o fim do prazo e antes do início da conferência, você pode enviar uma nova versão. O protocolo será mantido.</p><ul><li>Histórico completo — Aguardando envio · nao-oferecer.pdf</li></ul><button type="button" class="btn btn-secondary" data-b7="carregar" >Atualizar situação</button></section><section class="panel"><h2>Enviar anexos já registrados</h2><p>Se a página foi fechada antes de concluir o envio, escolha novamente o mesmo arquivo. O conteúdo será conferido sem criar outro pedido ou versão.</p><form data-col-retomar="historico-antigo"><label class="field"><span>Histórico completo — nao-oferecer.pdf</span><input type="file" name="arquivo" required accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" ></label><button class="btn btn-secondary" type="submit" >Enviar este anexo pendente</button></form></section>\n' +
+    ' <form id="colacao-form"><fieldset class="b7-fields" ><legend>Corrigir meu pedido</legend><div class="field-grid"><label class="field"><span>Nome completo *</span><input name="nome_informado" type="text" value="" required maxlength="500"></label><label class="field"><span>Número USP *</span><input name="numero_usp_informado" type="text" value="" required pattern="[0-9]{1,15}" maxlength="15" inputmode="numeric"></label><label class="field"><span>Ano de ingresso *</span><input name="ingresso_ano_informado" type="number" value="" required min="1950" max="2200"></label><label class="field"><span>RG *</span><input name="rg_numero" type="text" value="" required maxlength="30"></label></div><label class="trt-check"><input type="checkbox" name="divergencia" > Meu nome ou número USP difere do cadastro e precisa ser conferido.</label>\n' +
+    ' <section class="b7-documento"><h3>Curso concluído</h3><p>Marque as habilitações que conclui no semestre desta colação e para as quais deseja solicitar colação de grau.</p><div class="b7-escolhas"><label class="trt-check"><input type="checkbox" name="concluidas" value="0000" > Formação de Psicólogo(a)</label><label class="trt-check"><input type="checkbox" name="concluidas" value="0100" > Bacharelado</label><label class="trt-check"><input type="checkbox" name="concluidas" value="0200" > Licenciatura</label></div></section>\n' +
+    ' <section class="b7-documento"><fieldset class="b7-sim-nao"><legend>No próximo semestre você permanecerá matriculado no IPUSP? *</legend><div class="field-grid"><label class="trt-check"><input type="radio" name="permanecera_matriculado" value="SIM"  required> Sim</label><label class="trt-check"><input type="radio" name="permanecera_matriculado" value="NAO" > Não</label></div></fieldset><div data-col-pendentes hidden><h4>Quais habilitações permanecerá cursando no próximo semestre?</h4><label class="trt-check" data-col-pendente ><input type="checkbox" name="pendentes" value="0000"  disabled> Formação de Psicólogo(a)</label><label class="trt-check" data-col-pendente ><input type="checkbox" name="pendentes" value="0100"  disabled> Bacharelado</label><label class="trt-check" data-col-pendente ><input type="checkbox" name="pendentes" value="0200"  disabled> Licenciatura</label></div></section>\n' +
+    ' <h3>Dados complementares</h3><div class="field-grid"><label class="field"><span>Celular com DDD *</span><input name="telefone_celular" type="tel" value="" required maxlength="30"></label><label class="field"><span>E-mail alternativo *</span><input name="email_alternativo" type="email" value="" required maxlength="254"></label></div>\n' +
+    ' <h3>Participação na colação</h3><fieldset class="b7-sim-nao"><legend>A colação será por procuração? *</legend><div class="field-grid"><label class="trt-check"><input type="radio" name="por_procuracao" value="SIM"  required> Sim</label><label class="trt-check"><input type="radio" name="por_procuracao" value="NAO" > Não</label></div></fieldset><div class="field-grid" data-col-procurador hidden><label class="field"><span>Nome de quem recebe a procuração</span><input name="procurador_nome" type="text" value="" maxlength="500" ></label><label class="field"><span>Documento de quem recebe a procuração</span><input name="procurador_documento" type="text" value="" maxlength="30" ></label></div><fieldset class="b7-sim-nao"><legend>Solicita colação antecipada? *</legend><div class="field-grid"><label class="trt-check"><input type="radio" name="colacao_antecipada" value="SIM"  required> Sim</label><label class="trt-check"><input type="radio" name="colacao_antecipada" value="NAO" > Não</label></div></fieldset>\n' +
+    ' <h3>Documentos</h3><p>Até cinco arquivos novos por versão, de até 10 MB cada. RG e certidão aceitam PDF, JPEG ou PNG; históricos devem ser PDFs completos com texto selecionável.</p><section class="b7-documento"><h4>RG (frente e verso) *</h4><label class="field"><span>Escolher arquivo (até 2)</span><input type="file" data-col-tipo="RG" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple></label></section><section class="b7-documento"><h4>Certidão de nascimento ou casamento *</h4><label class="field"><span>Escolher arquivo (até 2)</span><input type="file" data-col-tipo="CERTIDAO" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple></label></section><section class="b7-documento"><h4>Histórico completo — Psicólogo(a)</h4><label class="field"><span>Escolher arquivo</span><input type="file" data-col-tipo="HISTORICO_PSI" accept=".pdf,application/pdf" ></label></section><section class="b7-documento"><h4>Histórico completo — Bacharelado</h4><label class="trt-check"><input type="checkbox" name="reuso" value="historico-antigo" data-tipo="HISTORICO_BACH" > Reutilizar nao-oferecer.pdf</label><label class="field"><span>Escolher arquivo</span><input type="file" data-col-tipo="HISTORICO_BACH" accept=".pdf,application/pdf" ></label></section><section class="b7-documento"><h4>Histórico completo — Licenciatura</h4><label class="field"><span>Escolher arquivo</span><input type="file" data-col-tipo="HISTORICO_LIC" accept=".pdf,application/pdf" ></label></section>\n' +
+    ' <label class="field"><span>Observações</span><textarea name="observacoes" maxlength="4000" rows="4"></textarea></label><button class="btn btn-primary" type="submit">Enviar nova versão</button></fieldset></form>\n' +
+    ' <p><a href="#/aluno/meus-pedidos">Acompanhar todos os meus pedidos</a></p>'
+
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-historicos/tests/frontend/colacao-legado.test.mjs:40:338)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<section class="panel"><h2>Pedido de colação de grau — 2026/2</h2><p>Informe seus dados e anexe o RG e a certidão. O envio inicia a conferência pela equipe; a conclusão dos requisitos será verificada no histórico escolar.</p></section><section class="panel"><h2>Seu pedido</h2><p><strong>FICTICIO</strong> · 2026/2 · versão undefined</p><p></p><p>Até o fim do prazo e antes do início da conferência, você pode enviar uma nova versão. O protocolo será mantido.</p><ul><li>Histórico completo — Aguardando envio · nao-oferecer.pdf</li></ul><button type="button" class="btn btn-secondary" data-b7="carregar" >Atualizar situação</button></section><section class="panel"><h2>Enviar anexos já registrados</h2><p>Se a página foi fechada antes de concluir o envio, escolha novamente o mesmo arquivo. O conteúdo será conferido sem criar outro pedido ou versão.</p><form data-col-retomar="historico-antigo"><label class="field"><span>Histórico completo — nao-oferecer.pdf</span><input type="file" name="arquivo" required accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" ></label><button class="btn btn-secondary" type="submit" >Enviar este anexo pendente</button></form></section>\n <form id="colacao-form"><fieldset class="b7-fields" ><legend>Corrigir meu pedido</legend><div class="field-grid"><label class="field"><span>Nome completo *</span><input name="nome_informado" type="text" value="" required maxlength="500"></label><label class="field"><span>Número USP *</span><input name="numero_usp_informado" type="text" value="" required pattern="[0-9]{1,15}" maxlength="15" inputmode="numeric"></label><label class="field"><span>Ano de ingresso *</span><input name="ingresso_ano_informado" type="number" value="" required min="1950" max="2200"></label><label class="field"><span>RG *</span><input name="rg_numero" type="text" value="" required maxlength="30"></label></div><label class="trt-check"><input type="checkbox" name="divergencia" > Meu nome ou número USP difere do cadastro e precisa ser conferido.</label>\n <section class="b7-documento"><h3>Curso concluído</h3><p>Marque as habilitações que conclui no semestre desta colação e para as quais deseja solicitar colação de grau.</p><div class="b7-escolhas"><label class="trt-check"><input type="checkbox" name="concluidas" value="0000" > Formação de Psicólogo(a)</label><label class="trt-check"><input type="checkbox" name="concluidas" value="0100" > Bacharelado</label><label class="trt-check"><input type="checkbox" name="concluidas" value="0200" > Licenciatura</label></div></section>\n <section class="b7-documento"><fieldset class="b7-sim-nao"><legend>No próximo semestre você permanecerá matriculado no IPUSP? *</legend><div class="field-grid"><label class="trt-check"><input type="radio" name="permanecera_matriculado" value="SIM"  required> Sim</label><label class="trt-check"><input type="radio" name="permanecera_matriculado" value="NAO" > Não</label></div></fieldset><div data-col-pendentes hidden><h4>Quais habilitações permanecerá cursando no próximo semestre?</h4><label class="trt-check" data-col-pendente ><input type="checkbox" name="pendentes" value="0000"  disabled> Formação de Psicólogo(a)</label><label class="trt-check" data-col-pendente ><input type="checkbox" name="pendentes" value="0100"  disabled> Bacharelado</label><label class="trt-check" data-col-pendente ><input type="checkbox" name="pendentes" value="0200"  disabled> Licenciatura</label></div></section>\n <h3>Dados complementares</h3><div class="field-grid"><label class="field"><span>Celular com DDD *</span><input name="telefone_celular" type="tel" value="" required maxlength="30"></label><label class="field"><span>E-mail alternativo *</span><input name="email_alternativo" type="email" value="" required maxlength="254"></label></div>\n <h3>Participação na colação</h3><fieldset class="b7-sim-nao"><legend>A colação será por procuração? *</legend><div class="field-grid"><label class="trt-check"><input type="radio" name="por_procuracao" value="SIM"  required> Sim</label><label class="trt-check"><input type="radio" name="por_procuracao" value="NAO" > Não</label></div></fieldset><div class="field-grid" data-col-procurador hidden><label class="field"><span>Nome de quem recebe a procuração</span><input name="procurador_nome" type="text" value="" maxlength="500" ></label><label class="field"><span>Documento de quem recebe a procuração</span><input name="procurador_documento" type="text" value="" maxlength="30" ></label></div><fieldset class="b7-sim-nao"><legend>Solicita colação antecipada? *</legend><div class="field-grid"><label class="trt-check"><input type="radio" name="colacao_antecipada" value="SIM"  required> Sim</label><label class="trt-check"><input type="radio" name="colacao_antecipada" value="NAO" > Não</label></div></fieldset>\n <h3>Documentos</h3><p>Até cinco arquivos novos por versão, de até 10 MB cada. RG e certidão aceitam PDF, JPEG ou PNG; históricos devem ser PDFs completos com texto selecionável.</p><section class="b7-documento"><h4>RG (frente e verso) *</h4><label class="field"><span>Escolher arquivo (até 2)</span><input type="file" data-col-tipo="RG" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple></label></section><section class="b7-documento"><h4>Certidão de nascimento ou casamento *</h4><label class="field"><span>Escolher arquivo (até 2)</span><input type="file" data-col-tipo="CERTIDAO" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple></label></section><section class="b7-documento"><h4>Histórico completo — Psicólogo(a)</h4><label class="field"><span>Escolher arquivo</span><input type="file" data-col-tipo="HISTORICO_PSI" accept=".pdf,application/pdf" ></label></section><section class="b7-documento"><h4>Histórico completo — Bacharelado</h4><label class="trt-check"><input type="checkbox" name="reuso" value="historico-antigo" data-tipo="HISTORICO_BACH" > Reutilizar nao-oferecer.pdf</label><label class="field"><span>Escolher arquivo</span><input type="file" data-col-tipo="HISTORICO_BACH" accept=".pdf,application/pdf" ></label></section><section class="b7-documento"><h4>Histórico completo — Licenciatura</h4><label class="field"><span>Escolher arquivo</span><input type="file" data-col-tipo="HISTORICO_LIC" accept=".pdf,application/pdf" ></label></section>\n <label class="field"><span>Observações</span><textarea name="observacoes" maxlength="4000" rows="4"></textarea></label><button class="btn btn-primary" type="submit">Enviar nova versão</button></fieldset></form>\n <p><a href="#/aluno/meus-pedidos">Acompanhar todos os meus pedidos</a></p>',
+    expected: /historico-antigo|nao-oferecer.pdf|Histórico completo|data-col-retomar/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }

@@ -73,7 +73,7 @@ export const operacoes = [
       SELECT $conta_nova, 'GOOGLE', $sujeito, $email, $dominio,
         CASE WHEN $rota = 'GMAIL' THEN ${DA_ADMISSAO('pessoa_id')} ELSE ${PESSOA_DO_EMAIL} END,
         CASE WHEN $rota = 'GMAIL' THEN ${DA_ADMISSAO('unidade_id')} ${env.PORTAL_REAL==='1'?"WHEN "+PESSOA_DO_EMAIL+" IS NULL THEN (SELECT unidade_id FROM ins_contatos_setor WHERE email=$email)":''} END,
-        CASE WHEN $rota = 'GMAIL' THEN 'MANUAL' ${env.PORTAL_REAL==='1'?"WHEN EXISTS(SELECT 1 FROM ins_contatos_setor WHERE email=$email) THEN 'AUTOMATICA'":''} WHEN ${PESSOA_DO_EMAIL} IS NULL THEN 'PENDENTE' ELSE 'AUTOMATICA' END, ${INSTANTE}, ${INSTANTE}
+        CASE WHEN $rota = 'GMAIL' THEN 'MANUAL' ${env.PORTAL_REAL==='1'?"WHEN EXISTS(SELECT 1 FROM ins_contatos_setor WHERE email=$email) THEN 'AUTOMATICA'":''} ELSE 'AUTOMATICA' END, ${INSTANTE}, ${INSTANTE}
       WHERE ${MARCA} AND NOT EXISTS (SELECT 1 FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito)`,
         `UPDATE ace_admissoes SET identidade_id = ${CONTA_DO_SUJEITO}, consumida_em = ${INSTANTE}, versao = versao + 1
       WHERE $rota = 'GMAIL' AND id = ${ADMISSAO_LIVRE}
@@ -157,6 +157,7 @@ export const operacoes = [
         ['atribuicao_nova', 'ATRIBUICAO_EXISTENTE', 'NOT EXISTS (SELECT 1 FROM ace_atribuicoes WHERE id = $entidade)'],
         // ACE-R04: um perfil vigente por pessoa e módulo (o índice único também barra).
         ['sem_vigente_no_modulo', 'ATRIBUICAO_VIGENTE_EXISTENTE', 'NOT EXISTS (SELECT 1 FROM ace_atribuicoes WHERE pessoa_id = $pessoa AND modulo_codigo = $modulo AND revogada_em IS NULL)'],
+        ['sem_autoconcessao', 'AUTOCONCESSAO_BLOQUEADA', 'NOT EXISTS (SELECT 1 FROM ace_identidades WHERE id = $conta AND pessoa_id IS $pessoa)'],
       ],
       escritas: [
         `INSERT INTO ace_atribuicoes (id, pessoa_id, modulo_codigo, perfil_codigo, observacao, inicio_em, fim_em, concedida_em, concedida_por_pessoa_id)
@@ -368,9 +369,9 @@ export function acessosAposTrocaEmail(){
 `UPDATE ace_identidades SET bloqueada_em=${INSTANTE},bloqueio_motivo='E-mail de acesso alterado pela administração.',versao=versao+1 WHERE pessoa_id=$entidade AND bloqueada_em IS NULL AND ${foraDosContatos} AND $versao>0 AND ${alterado} AND ${MARCA}`
 ];}
 
-export function acessosAposRetirarVinculo(){return [
-`UPDATE ace_atribuicoes SET revogada_em=${INSTANTE},revogada_por_pessoa_id=${ATOR},motivo_revogacao='Pessoa sem vínculo ativo de servidor ou docente.',versao=versao+1 WHERE pessoa_id=$entidade AND revogada_em IS NULL AND NOT ${colaborador('$entidade')} AND ${MARCA}`,
-`UPDATE ace_sessoes SET encerrada_em=${INSTANTE},motivo_encerramento='REVOGACAO' WHERE encerrada_em IS NULL AND portal='EQUIPE' AND identidade_id IN(SELECT id FROM ace_identidades WHERE pessoa_id=$entidade) AND NOT ${colaborador('$entidade')} AND ${MARCA}`
+export function acessosAposRetirarVinculo(pessoa='$entidade',extra='1'){return [
+`UPDATE ace_atribuicoes SET revogada_em=${INSTANTE},revogada_por_pessoa_id=${ATOR},motivo_revogacao='Pessoa sem vínculo ativo de servidor ou docente.',versao=versao+1 WHERE pessoa_id=${pessoa} AND revogada_em IS NULL AND NOT ${colaborador(pessoa)} AND (${extra}) AND ${MARCA}`,
+`UPDATE ace_sessoes SET encerrada_em=${INSTANTE},motivo_encerramento='REVOGACAO' WHERE encerrada_em IS NULL AND portal='EQUIPE' AND identidade_id IN(SELECT id FROM ace_identidades WHERE pessoa_id=${pessoa}) AND NOT ${colaborador(pessoa)} AND (${extra}) AND ${MARCA}`
 ];}
 
 // Metadados da própria conta para o cabeçalho. O alvo vem exclusivamente
@@ -408,9 +409,26 @@ operacoes.push({codigo:'ACE.PORTAL.CONFIGURAR',natureza:'ALTERACAO',exige:'PERFI
    `UPDATE ace_portal_acessos SET regras_json=$regras,versao=versao+1,atualizada_em=${INSTANTE},atualizada_por_pessoa_id=${ATOR} WHERE ${alvoConf} AND $versao>0 AND ${MARCA}`,
    alteracao({tabela:'ace_portal_acessos',registro:'(SELECT id FROM ace_portal_acessos WHERE '+alvoConf+')',campo:'regras_json',novo:'$regras'})
   ];
-  for(const mod of [...new Set(MENUS_PORTAL.map(m=>m.modulo))]){params['acesso_'+mod]=crypto.randomUUID();escritas.push(`INSERT INTO ace_atribuicoes(id,pessoa_id,unidade_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) SELECT $acesso_${mod},$pessoa,$unidade,'${mod}','PORTAL_GERENCIADO',${INSTANTE},${INSTANTE},${ATOR} WHERE EXISTS(SELECT 1 FROM ace_perfis WHERE modulo_codigo='${mod}' AND codigo='PORTAL_GERENCIADO') AND NOT EXISTS(SELECT 1 FROM ace_atribuicoes WHERE ${alvoConf} AND modulo_codigo='${mod}' AND perfil_codigo='PORTAL_GERENCIADO' AND revogada_em IS NULL) AND ${MARCA}`);}
+  const nivelMenu=chave=>`coalesce(json_extract($regras,'$."${chave}"'),-1)`;
+  const menuLigado=chave=>`${nivelMenu(chave)}>=1`;
+  for(const mod of [...new Set(MENUS_PORTAL.map(m=>m.modulo))].filter(mod=>mod!=='busp')){
+   const algum=`(${MENUS_PORTAL.filter(m=>m.modulo===mod).map(m=>menuLigado(m.id)).join(' OR ')})`;
+   params['acesso_'+mod]=crypto.randomUUID();
+   escritas.push(`UPDATE ace_atribuicoes SET revogada_em=${INSTANTE},revogada_por_pessoa_id=${ATOR},motivo_revogacao='Permissão retirada pelo administrador.',versao=versao+1 WHERE ${alvoConf} AND modulo_codigo='${mod}' AND perfil_codigo='PORTAL_GERENCIADO' AND revogada_em IS NULL AND NOT ${algum} AND ${MARCA}`);
+   escritas.push(`INSERT INTO ace_atribuicoes(id,pessoa_id,unidade_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) SELECT $acesso_${mod},$pessoa,$unidade,'${mod}','PORTAL_GERENCIADO',${INSTANTE},${INSTANTE},${ATOR} WHERE ${algum} AND EXISTS(SELECT 1 FROM ace_perfis WHERE modulo_codigo='${mod}' AND codigo='PORTAL_GERENCIADO') AND NOT EXISTS(SELECT 1 FROM ace_atribuicoes WHERE ${alvoConf} AND modulo_codigo='${mod}' AND revogada_em IS NULL) AND ${MARCA}`);
+  }
+  params.acesso_busp_grad=crypto.randomUUID();params.acesso_busp_cont=crypto.randomUUID();
+  const sai=perfil=>`(perfil_codigo='${perfil}' AND NOT ${menuLigado(perfil==='GRADUACAO'?'gerenciador-busp':'painel-financeiro')})`;
+  const restante=mantido=>`EXISTS(SELECT 1 FROM ace_atribuicoes WHERE ${alvoConf} AND modulo_codigo='busp' AND revogada_em IS NULL AND perfil_codigo<>'${mantido}' AND NOT ${sai('GRADUACAO')} AND NOT ${sai('CONTABILIDADE')})`;
+  escritas.push(`UPDATE ace_atribuicoes SET revogada_em=${INSTANTE},revogada_por_pessoa_id=${ATOR},motivo_revogacao='Permissão retirada pelo administrador.',versao=versao+1 WHERE ${alvoConf} AND modulo_codigo='busp' AND perfil_codigo='GRADUACAO' AND revogada_em IS NULL AND NOT ${menuLigado('gerenciador-busp')} AND ${MARCA}`);
+  escritas.push(`UPDATE ace_atribuicoes SET revogada_em=${INSTANTE},revogada_por_pessoa_id=${ATOR},motivo_revogacao='Permissão retirada pelo administrador.',versao=versao+1 WHERE ${alvoConf} AND modulo_codigo='busp' AND perfil_codigo='CONTABILIDADE' AND revogada_em IS NULL AND NOT ${menuLigado('painel-financeiro')} AND ${MARCA}`);
+  escritas.push(`INSERT INTO ace_atribuicoes(id,pessoa_id,unidade_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) SELECT $acesso_busp_grad,$pessoa,$unidade,'busp','GRADUACAO',${INSTANTE},${INSTANTE},${ATOR} WHERE ${menuLigado('gerenciador-busp')} AND EXISTS(SELECT 1 FROM ace_perfis WHERE modulo_codigo='busp' AND codigo='GRADUACAO') AND NOT EXISTS(SELECT 1 FROM ace_atribuicoes WHERE ${alvoConf} AND modulo_codigo='busp' AND revogada_em IS NULL) AND ${MARCA}`);
+  escritas.push(`INSERT INTO ace_atribuicoes(id,pessoa_id,unidade_id,modulo_codigo,perfil_codigo,inicio_em,concedida_em,concedida_por_pessoa_id) SELECT $acesso_busp_cont,$pessoa,$unidade,'busp','CONTABILIDADE',${INSTANTE},${INSTANTE},${ATOR} WHERE ${menuLigado('painel-financeiro')} AND EXISTS(SELECT 1 FROM ace_perfis WHERE modulo_codigo='busp' AND codigo='CONTABILIDADE') AND NOT EXISTS(SELECT 1 FROM ace_atribuicoes WHERE ${alvoConf} AND modulo_codigo='busp' AND revogada_em IS NULL) AND ${MARCA}`);
   escritas.push(`UPDATE ace_sessoes SET encerrada_em=${INSTANTE},motivo_encerramento='REVOGACAO' WHERE portal='EQUIPE' AND encerrada_em IS NULL AND identidade_id IN(SELECT i.id FROM ace_identidades AS i WHERE NOT EXISTS(SELECT 1 FROM ace_mestres WHERE identidade_id=i.id) AND (($pessoa IS NOT NULL AND i.pessoa_id=$pessoa) OR ($unidade IS NOT NULL AND (i.unidade_id=$unidade OR EXISTS(SELECT 1 FROM pes_vinculos AS v WHERE v.pessoa_id=i.pessoa_id AND v.unidade_id=$unidade AND v.encerrado_em IS NULL AND v.tipo_codigo IN ('SERVIDOR','DOCENTE')))))) AND ${MARCA}`);
   return {params,precondicao:[portalEquipe,
+   ['busp_menus_exclusivos','PERFIL_JA_VIGENTE',`NOT (${menuLigado('painel-financeiro')} AND ${menuLigado('gerenciador-busp')})`],
+   ['busp_contabilidade','PERFIL_JA_VIGENTE',`NOT (${menuLigado('painel-financeiro')} AND ${restante('CONTABILIDADE')})`],
+   ['busp_graduacao','PERFIL_JA_VIGENTE',`NOT (${menuLigado('gerenciador-busp')} AND ${restante('GRADUACAO')})`],
    ['mestre_preservado','MESTRE_PROTEGIDO',"NOT EXISTS(SELECT 1 FROM ace_mestres WHERE pessoa_id=$pessoa)"],
    ['alvo','DESTINO_INEXISTENTE',`(($pessoa IS NOT NULL AND ${colaborador('$pessoa')}) OR ($unidade IS NOT NULL AND EXISTS(SELECT 1 FROM ins_unidades WHERE id=$unidade AND encerrada_em IS NULL)))`],
    ['versao','VERSAO_SUPERADA',`(($versao=0 AND NOT EXISTS(SELECT 1 FROM ace_portal_acessos WHERE ${alvoConf})) OR EXISTS(SELECT 1 FROM ace_portal_acessos WHERE ${alvoConf} AND versao=$versao))`]

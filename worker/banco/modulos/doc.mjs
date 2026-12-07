@@ -13,8 +13,33 @@ import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import { sha256Hex } from '../impressao.mjs';
 import { ehUuid } from '../uuid.mjs';
+import {podeAlterarColacao,anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '../col-titularidade.mjs';
+import {operacaoLeitura} from './doc/doc-leitura.mjs';
+import {instrucoesDeTarefa,UUID_SQL,cancelarTarefas} from './int.mjs';
 
 export const MODULO = 'doc';
+// Após a identificação, só os anexos já concluídos recebem titularidade.
+// Um upload em curso conserva o destino provisório até a sua conclusão.
+export function documentosParaPessoa(pedido,pessoa){
+ const alvo=`SELECT documento_id FROM doc_solicitacao_documentos WHERE solicitacao_id=${pedido}`;
+ const pasta=`(SELECT id FROM doc_pastas WHERE finalidade='PESSOA' AND pessoa_id=${pessoa})`;
+ const referencia=`(SELECT drive_pasta_id FROM doc_pastas_importadas WHERE pessoa_id=${pessoa})`;
+ return [
+  `UPDATE doc_documentos SET pessoa_id=${pessoa},versao=versao+1 WHERE id IN (${alvo}) AND pessoa_id IS NULL AND estado='NO_DRIVE' AND ${pessoa} IS NOT NULL AND ${MARCA}`,
+  `INSERT INTO doc_pastas(id,finalidade,pessoa_id,pasta_superior_id,nome,drive_pasta_id,estado,criada_em)
+   SELECT ${UUID_SQL},'PESSOA',p.id,(SELECT id FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS'),substr(p.nome,1,180)||' '||p.numero_usp,
+    CASE WHEN (SELECT count(*) FROM doc_pastas_importadas WHERE pessoa_id=p.id)=1 THEN ${referencia} END,
+    CASE WHEN (SELECT count(*) FROM doc_pastas_importadas WHERE pessoa_id=p.id)=1 THEN 'NO_DRIVE' ELSE 'AGUARDANDO_CRIACAO' END,${INSTANTE}
+   FROM pes_pessoas p WHERE p.id=${pessoa} AND p.numero_usp IS NOT NULL AND EXISTS(SELECT 1 FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS' AND estado='NO_DRIVE')
+   AND NOT EXISTS(SELECT 1 FROM doc_pastas WHERE finalidade='PESSOA' AND pessoa_id=p.id) AND (SELECT count(*) FROM doc_pastas_importadas WHERE pessoa_id=p.id)<=1
+   AND EXISTS(SELECT 1 FROM doc_documentos WHERE id IN (${alvo}) AND pessoa_id=p.id AND estado='NO_DRIVE') AND ${MARCA}`,
+  instrucoesDeTarefa({id:UUID_SQL,tipo:'DRIVE.ARQUIVO.MOVER',modulo:'doc',entidadeTabela:'doc_documentos',entidadeId:'d.id',chave:"'mover-documento-'||d.id||'-'||pasta.id||'-v'||pasta.versao",
+   de:`doc_documentos d JOIN doc_pastas pasta ON pasta.id=${pasta} JOIN pes_pessoas p ON p.id=pasta.pessoa_id`,
+   condicao:`d.id IN (${alvo}) AND d.pessoa_id=${pessoa} AND d.estado='NO_DRIVE' AND d.pasta_id IS NOT pasta.id AND pasta.estado IN ('NO_DRIVE','AGUARDANDO_CRIACAO')`,
+   payload:`json_object('drive_arquivo_id',d.drive_arquivo_id,'pasta_id',pasta.id,'pasta_versao',pasta.versao,'destino',CASE WHEN pasta.estado='NO_DRIVE' THEN json_object('pasta_drive_id',pasta.drive_pasta_id) ELSE json_object('pasta_superior_drive_id',(SELECT drive_pasta_id FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS' AND estado='NO_DRIVE'),'pessoa_id',p.id,'numero_usp',p.numero_usp,'pasta_nome',pasta.nome) END)`}),
+ ];
+}
+export const invalidarLeituras=(doc)=>`UPDATE doc_documentos SET versao=versao+1 WHERE id=${doc} AND ${MARCA}`;
 export const LIMITE_BYTES = 10 * 1024 * 1024;
 export const LIMITE_ARQUIVOS = 5;
 
@@ -115,12 +140,18 @@ const PASTA_DO_ATOR = `SELECT 1 FROM doc_pastas WHERE finalidade = 'PESSOA' AND 
 // pasta dos alunos, o Nº USP (para achar uma pasta do legado) e o nome da
 // pasta nova. O aluno nunca vê nada disso.
 const NOME_DA_PASTA = (p) => `substr(trim(${p}.nome), 1, 180) || coalesce(' ' || ${p}.numero_usp, '')`;
-const DESTINO = `(SELECT CASE WHEN NOT ${RAIZ_ALUNOS} OR d.pessoa_id IS NULL THEN NULL
+const PEDIDO_DO_DOCUMENTO="(SELECT solicitacao_id FROM doc_solicitacao_documentos WHERE documento_id=d.id)";
+const PASTA_PROVISORIA="(SELECT pasta_id FROM doc_pastas_solicitacoes WHERE solicitacao_id="+PEDIDO_DO_DOCUMENTO+")";
+const DESTINO = `CASE WHEN NOT ${RAIZ_ALUNOS} THEN NULL
+ WHEN d.pessoa_id IS NULL THEN (SELECT CASE WHEN ${PASTA_PROVISORIA} IS NOT NULL
+   THEN json_object('pasta_drive_id',(SELECT drive_pasta_id FROM doc_pastas WHERE id=${PASTA_PROVISORIA} AND estado='NO_DRIVE'))
+   ELSE json_object('pasta_superior_drive_id',(SELECT drive_pasta_id FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS' AND estado='NO_DRIVE'),'pedido_id',s.id,'pasta_nome',s.protocolo||' · '||substr(s.id,1,8)) END FROM sol_solicitacoes s WHERE s.id=${PEDIDO_DO_DOCUMENTO})
+ ELSE (SELECT CASE
           WHEN EXISTS (SELECT 1 FROM doc_pastas WHERE finalidade = 'PESSOA' AND pessoa_id = d.pessoa_id)
             THEN json_object('pasta_drive_id', (SELECT drive_pasta_id FROM doc_pastas WHERE finalidade = 'PESSOA' AND pessoa_id = d.pessoa_id AND estado = 'NO_DRIVE'))
           ELSE json_object('pasta_superior_drive_id', (SELECT drive_pasta_id FROM doc_pastas WHERE finalidade = 'RAIZ_ALUNOS' AND estado = 'NO_DRIVE'),
             'numero_usp', p.numero_usp, 'pasta_nome', ${NOME_DA_PASTA('p')}, 'pessoa_id', p.id) END
-        FROM pes_pessoas AS p WHERE p.id = d.pessoa_id)`;
+        FROM pes_pessoas AS p WHERE p.id = d.pessoa_id) END`;
 const DRIVE_ID = /^[A-Za-z0-9_-]{10,200}$/;
 function precondicoesDaPasta() {
   return [
@@ -222,11 +253,13 @@ operacoes.push(
     montar: ({ dados }) => {
       const confere = '(sha256 = $sha AND $drive IS NOT NULL)';
       const aberta = "EXISTS (SELECT 1 FROM doc_bilhetes WHERE documento_id = $entidade AND transferencia_id = $transf AND concluido_em IS NULL)";
-      const pastaDoTitular = "(SELECT id FROM doc_pastas WHERE finalidade = 'PESSOA' AND pessoa_id = (SELECT pessoa_id FROM doc_documentos WHERE id = $entidade))";
+      const pedidoDoDocumento="(SELECT solicitacao_id FROM doc_solicitacao_documentos WHERE documento_id=$entidade)";
+      const pastaDoTitular = `(CASE WHEN (SELECT pessoa_id FROM doc_documentos WHERE id=$entidade) IS NULL THEN (SELECT pasta_id FROM doc_pastas_solicitacoes WHERE solicitacao_id=${pedidoDoDocumento}) ELSE (SELECT id FROM doc_pastas WHERE finalidade = 'PESSOA' AND pessoa_id = (SELECT pessoa_id FROM doc_documentos WHERE id = $entidade)) END)`;
       // Pasta nova do aluno: só na conclusão que vale (arquivo conferido),
       // sem pasta já registrada e com a pasta dos alunos configurada.
       const criaPasta = `$pdrive IS NOT NULL AND $pnova IS NOT NULL AND ${RAIZ_ALUNOS} AND ${aberta} AND ${pastaDoTitular} IS NULL
         AND EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND pessoa_id IS NOT NULL AND ${confere})`;
+      const criaProvisoria=`$pdrive IS NOT NULL AND $pnova IS NOT NULL AND ${RAIZ_ALUNOS} AND ${aberta} AND ${pastaDoTitular} IS NULL AND ${pedidoDoDocumento} IS NOT NULL AND EXISTS(SELECT 1 FROM doc_documentos WHERE id=$entidade AND pessoa_id IS NULL AND estado='AGUARDANDO_TRANSFERENCIA' AND ${confere})`;
       return {
         params: { sha: dados.sha256, drive: dados.drive_arquivo_id, transf: dados.transferencia_id, pdrive: dados.drive_pasta_id ?? null, pnova: dados.pasta_nova ?? null },
         precondicao: [
@@ -244,6 +277,9 @@ operacoes.push(
           `INSERT INTO doc_pastas (id, finalidade, pessoa_id, pasta_superior_id, nome, drive_pasta_id, estado, criada_em)
       SELECT $pnova, 'PESSOA', p.id, (SELECT id FROM doc_pastas WHERE finalidade = 'RAIZ_ALUNOS'), ${NOME_DA_PASTA('p')}, $pdrive, 'NO_DRIVE', ${INSTANTE}
       FROM pes_pessoas AS p WHERE p.id = (SELECT pessoa_id FROM doc_documentos WHERE id = $entidade) AND ${criaPasta} AND ${MARCA}`,
+          `INSERT INTO doc_pastas(id,finalidade,pasta_superior_id,nome,drive_pasta_id,estado,criada_em)
+           SELECT $pnova,'PROVISORIA_PEDIDO',(SELECT id FROM doc_pastas WHERE finalidade='RAIZ_ALUNOS'),s.protocolo||' · '||substr(s.id,1,8),$pdrive,'NO_DRIVE',${INSTANTE} FROM sol_solicitacoes s WHERE s.id=${pedidoDoDocumento} AND ${criaProvisoria} AND ${MARCA}`,
+          `INSERT INTO doc_pastas_solicitacoes(solicitacao_id,pasta_id) SELECT ${pedidoDoDocumento},$pnova WHERE ${criaProvisoria} AND ${MARCA}`,
           alteracao({ tabela: 'doc_documentos', registro: '$entidade', campo: 'pasta_id', anterior: 'pasta_id', novo: pastaDoTitular, de: 'doc_documentos', condicao: `id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${aberta} AND ${confere} AND $pdrive IS NOT NULL AND pasta_id IS NOT ${pastaDoTitular}` }),
           alteracao({ tabela: 'doc_documentos', registro: '$entidade', campo: 'estado', anterior: 'estado', novo: `CASE WHEN ${confere} THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END`, de: 'doc_documentos', condicao: `id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${aberta}` }),
           `UPDATE doc_documentos SET estado = CASE WHEN ${confere} THEN 'NO_DRIVE' ELSE 'FALHA_TRANSFERENCIA' END,
@@ -252,6 +288,7 @@ operacoes.push(
         armazenamento_temporario_ref = CASE WHEN ${confere} THEN NULL ELSE armazenamento_temporario_ref END, versao = versao + 1
       WHERE id = $entidade AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${aberta} AND ${MARCA}`,
           `UPDATE doc_bilhetes SET concluido_em = ${INSTANTE} WHERE documento_id = $entidade AND transferencia_id = $transf AND concluido_em IS NULL AND ${MARCA}`,
+          ...documentosParaPessoa(pedidoDoDocumento,`(SELECT solicitante_pessoa_id FROM sol_solicitacoes WHERE id=${pedidoDoDocumento} AND identificacao_estado='CONFIRMADA')`),
         ],
       };
     },
@@ -326,7 +363,17 @@ export function validarAnexos(anexos, campos) {
 // Acrescenta ao recebimento do pedido (sol.recebimento) os anexos já
 // validados: precondições do tipo e da pasta do aluno (DOC-R10), o
 // documento com o nome definitivo e a ligação ao pedido. Sem anexos, nada.
-export function anexosNoEnvio(r, anexos = []) {
+// Anexo gravado pela equipe na pasta do aluno (DOC-R09). O SQL fica neste
+// módulo; o domínio só escolhe o rótulo e os parâmetros já validados.
+export function anexoDaEquipe({prefixo,rotulo,ordem}){
+ const ext=`$${prefixo}_ext`,id=`$${prefixo}`;
+ return [
+  `INSERT INTO doc_documentos (id, tipo_codigo, pessoa_id, origem, nome_arquivo, formato, tamanho_bytes, sha256, estado, armazenamento_temporario_ref, recebido_em) SELECT ${id}, $${prefixo}_tipo, s.solicitante_pessoa_id, 'ENVIO_EQUIPE', '${rotulo} - ' || substr(coalesce(p.nome,'aluno'),1,80) || ' - ' || substr(s.id,1,8) || '.' || ${ext}, $${prefixo}_formato, $${prefixo}_tamanho, $${prefixo}_sha, 'AGUARDANDO_TRANSFERENCIA', 'bilhete:' || $${prefixo}_bilhete, ${INSTANTE} FROM sol_solicitacoes AS s LEFT JOIN pes_pessoas AS p ON p.id=s.solicitante_pessoa_id WHERE s.id=$entidade AND ${MARCA}`,
+  `INSERT INTO doc_bilhetes (id, documento_id, token_hash, emitido_em, expira_em) SELECT $${prefixo}_bilhete, ${id}, $${prefixo}_hash, ${INSTANTE}, strftime('%Y-%m-%dT%H:%M:%fZ', ${INSTANTE}, '+10 minutes') WHERE ${MARCA}`,
+  `INSERT INTO doc_solicitacao_documentos (solicitacao_id, documento_id, ordem, ligado_em) SELECT $entidade, ${id}, ${ordem}, ${INSTANTE} WHERE ${MARCA}`,
+ ];
+}
+export function anexosNoEnvio(r, anexos = [], {pessoaSql=ATOR,exigirPasta=true}={}) {
   if (!anexos.length) return r;
   const vistos = {};
   const ordem = anexos.map((a) => { vistos[a.tipo_codigo] = (vistos[a.tipo_codigo] ?? 0) + 1; return vistos[a.tipo_codigo]; });
@@ -341,13 +388,13 @@ export function anexosNoEnvio(r, anexos = []) {
     );
     r.escritas.push(
       `INSERT INTO doc_documentos (id, tipo_codigo, pessoa_id, origem, nome_arquivo, formato, tamanho_bytes, sha256, estado, armazenamento_temporario_ref, recebido_em)
-      SELECT $anexo${i}, t.codigo, ${ATOR}, 'ENVIO_TITULAR', ${NOME_DO_ANEXO(i)}, $anexo_formato${i}, $anexo_tamanho${i}, $anexo_sha${i}, 'AGUARDANDO_TRANSFERENCIA', 'pedido:' || $entidade, ${INSTANTE}
+      SELECT $anexo${i}, t.codigo, ${pessoaSql}, 'ENVIO_TITULAR', ${NOME_DO_ANEXO(i)}, $anexo_formato${i}, $anexo_tamanho${i}, $anexo_sha${i}, 'AGUARDANDO_TRANSFERENCIA', 'pedido:' || $entidade, ${INSTANTE}
       FROM doc_tipos AS t JOIN sol_solicitacoes AS s ON s.id = $entidade WHERE t.codigo = $anexo_tipo${i} AND ${MARCA}`,
       alteracao({ tabela: 'doc_documentos', registro: `$anexo${i}`, campo: 'sha256', operacao: 'INCLUSAO', novo: `$anexo_sha${i}` }),
       `INSERT INTO doc_solicitacao_documentos (solicitacao_id, documento_id, ordem, ligado_em) SELECT $entidade, $anexo${i}, ${i + 1}, ${INSTANTE} WHERE ${MARCA}`,
     );
   });
-  r.precondicao.push(...precondicoesDaPasta());
+  if(exigirPasta)r.precondicao.push(...precondicoesDaPasta());
   return r;
 }
 
@@ -371,7 +418,11 @@ operacoes.push({
   // nova chamada troca o bilhete (o anterior deixa de valer), salvo durante
   // uma transferência em curso. O documento, o nome e o SHA-256 não mudam.
   codigo: 'DOC.ANEXO.LIBERAR', natureza: 'ALTERACAO', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', uuids: ['documento_id'], entidadeId: (d) => d.documento_id,
-  titular: `EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND pessoa_id = ${ATOR})`,
+  titular: `EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=$entidade AND NOT (${historicoDaEquipeSql()}) AND (
+    (d.pessoa_id=${ATOR} AND NOT EXISTS(SELECT 1 FROM doc_solicitacao_documentos l JOIN sol_solicitacoes s ON s.id=l.solicitacao_id WHERE l.documento_id=d.id AND s.tipo_codigo='COL'))
+    OR EXISTS(SELECT 1 FROM doc_solicitacao_documentos l JOIN sol_solicitacoes s ON s.id=l.solicitacao_id WHERE l.documento_id=d.id AND (
+      (s.tipo_codigo='COL' AND ${anexoDoAlunoColacaoSql()} AND ${podeAlterarColacao('s.id')} AND s.estado_codigo NOT IN ('CANCELADO','CONCLUIDO') AND (d.pessoa_id IS NULL OR d.pessoa_id=${ATOR}))
+      OR (s.tipo_codigo<>'COL' AND (d.pessoa_id=${ATOR} OR (s.identidade_id=$conta AND s.identificacao_estado<>'REJEITADA' AND (d.pessoa_id IS NULL OR d.pessoa_id=s.solicitante_pessoa_id))))))))`,
   validar: (d) => (Object.keys(d).some((k) => k !== 'documento_id') ? { motivo: 'CAMPO_INVALIDO', campo: Object.keys(d).find((k) => k !== 'documento_id') } : null),
   montar: async ({ env }) => {
     const bilhete = novoBilhete();
@@ -386,7 +437,7 @@ operacoes.push({
         ['dentro_do_prazo', 'PRAZO_DO_ANEXO_ENCERRADO', `EXISTS (SELECT 1 FROM doc_documentos WHERE id = $entidade AND ${INSTANTE} < strftime('%Y-%m-%dT%H:%M:%fZ', recebido_em, '+' || $prazo || ' hours'))`],
         ['sem_transferencia_em_curso', 'TRANSFERENCIA_EM_CURSO', `NOT EXISTS (SELECT 1 FROM ${B} AND concluido_em IS NULL AND transferencia_ate IS NOT NULL AND ${INSTANTE} < transferencia_ate)`],
         ['dentro_do_limite', 'BILHETE_TENTATIVAS_ESGOTADAS', `NOT EXISTS (SELECT 1 FROM ${B} AND tentativas >= $limite)`],
-        ...precondicoesDaPasta(),
+        ...precondicoesDaPasta().map(([n,e,s])=>[n,e,`(${s.replaceAll(ATOR,'(SELECT pessoa_id FROM doc_documentos WHERE id=$entidade)')} OR EXISTS(SELECT 1 FROM doc_documentos WHERE id=$entidade AND pessoa_id IS NULL AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos WHERE documento_id=$entidade)))`]),
       ],
       escritas: [
         `UPDATE doc_bilhetes SET token_hash = $token_hash, emitido_em = ${INSTANTE}, expira_em = ${expira} WHERE documento_id = $entidade AND concluido_em IS NULL AND ${MARCA}`,
@@ -398,6 +449,8 @@ operacoes.push({
   },
   resultado: async (db, id) => (await todas(db, 'SELECT d.id AS documento_id, b.expira_em FROM doc_documentos AS d JOIN doc_bilhetes AS b ON b.documento_id = d.id WHERE d.id = $id', { id })).linhas[0] ?? null,
 });
+
+operacoes.push(operacaoLeitura);
 
 // DOC-R08: o titular vê os próprios documentos (nome, tipo, situação), nunca
 // o ID do Drive; e a situação da pasta dele para receber anexos (DOC-R10).
@@ -441,11 +494,15 @@ const reacaoConclusao = {
         drive_arquivo_id = CASE WHEN sha256 IS NULL OR sha256 = json_extract($retorno, '$.sha256') THEN json_extract($retorno, '$.drive_arquivo_id') END,
         transferido_em = CASE WHEN sha256 IS NULL OR sha256 = json_extract($retorno, '$.sha256') THEN ${INSTANTE} END,
         armazenamento_temporario_ref = CASE WHEN sha256 IS NULL OR sha256 = json_extract($retorno, '$.sha256') THEN NULL ELSE armazenamento_temporario_ref END,
+        sha256=CASE WHEN origem='GERADO' THEN coalesce(sha256,json_extract($retorno,'$.sha256')) ELSE sha256 END,
+        tamanho_bytes=CASE WHEN origem='GERADO' THEN coalesce(tamanho_bytes,json_extract($retorno,'$.tamanho_bytes')) ELSE tamanho_bytes END,
         pasta_id = coalesce((SELECT json_extract(payload_json, '$.pasta_id') FROM int_tarefas WHERE id = $entidade), pasta_id), versao = versao + 1
       WHERE id IN (${TAREFA('DRIVE.ARQUIVO.ENVIAR')}, ${TAREFA('DOCS.DOCUMENTO.GERAR')}) AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${MARCA}`,
     `UPDATE doc_documentos SET estado = 'FALHA_TRANSFERENCIA', versao = versao + 1
       WHERE id IN (${TAREFA('DRIVE.ARQUIVO.ENVIAR', "'FALHA_DEFINITIVA'")}, ${TAREFA('DOCS.DOCUMENTO.GERAR', "'FALHA_DEFINITIVA'")}) AND estado = 'AGUARDANDO_TRANSFERENCIA' AND ${MARCA}`,
     // Arquivo movido (moveTo, o ID não muda): a pasta nova do payload.
+    `UPDATE doc_pastas SET drive_pasta_id=json_extract($retorno,'$.drive_pasta_id'),estado='NO_DRIVE',versao=versao+1
+     WHERE id=(SELECT json_extract(payload_json,'$.pasta_id') FROM int_tarefas WHERE id=$entidade AND tipo_codigo='DRIVE.ARQUIVO.MOVER' AND estado='CONCLUIDA') AND finalidade='PESSOA' AND estado='AGUARDANDO_CRIACAO' AND ${MARCA}`,
     alteracao({ tabela: 'doc_documentos', registro: 'id', campo: 'pasta_id', anterior: 'pasta_id', novo: "(SELECT json_extract(payload_json, '$.pasta_id') FROM int_tarefas WHERE id = $entidade)", de: 'doc_documentos', condicao: `id = ${TAREFA('DRIVE.ARQUIVO.MOVER')}` }),
     `UPDATE doc_documentos SET pasta_id = (SELECT json_extract(payload_json, '$.pasta_id') FROM int_tarefas WHERE id = $entidade), versao = versao + 1 WHERE id = ${TAREFA('DRIVE.ARQUIVO.MOVER')} AND ${MARCA}`,
     // Conferência da reconciliação: o que não foi achado (ou está na lixeira) fica INDISPONIVEL; nada é apagado.
@@ -470,12 +527,20 @@ export const reacoes = [
   },
 ];
 
-// Referência de pasta informada pela administração na ficha; não chama o
-// Google e não cria, move ou apaga arquivos. DOC continua sendo o escritor.
+// Referência de pasta informada pela administração na ficha. DOC grava o
+// destino e enfileira a transferência dos anexos provisórios dessa pessoa;
+// o adaptador executa a movimentação, sem apagar os arquivos históricos.
 export function pastaDaPessoaInformada(){return [
  `INSERT INTO doc_pastas(id,finalidade,pessoa_id,nome,drive_pasta_id,estado,criada_em)
   SELECT $pasta_nova,'PESSOA',$entidade,substr($nome,1,200),$drive,'NO_DRIVE',${INSTANTE}
   WHERE ${MARCA} AND $drive IS NOT NULL AND NOT EXISTS(SELECT 1 FROM doc_pastas WHERE finalidade='PESSOA' AND pessoa_id=$entidade)`,
  alteracao({tabela:'doc_pastas',registro:'id',campo:'drive_pasta_id',de:'doc_pastas',condicao:"finalidade='PESSOA' AND pessoa_id=$entidade AND drive_pasta_id IS NOT $drive"}),
- `UPDATE doc_pastas SET drive_pasta_id=$drive,estado=CASE WHEN $drive IS NULL THEN 'AGUARDANDO_CRIACAO' ELSE 'NO_DRIVE' END,versao=versao+1 WHERE finalidade='PESSOA' AND pessoa_id=$entidade AND drive_pasta_id IS NOT $drive AND ${MARCA}`
+ `UPDATE doc_pastas SET drive_pasta_id=$drive,estado=CASE WHEN $drive IS NULL THEN 'AGUARDANDO_CRIACAO' ELSE 'NO_DRIVE' END,versao=versao+1 WHERE finalidade='PESSOA' AND pessoa_id=$entidade AND drive_pasta_id IS NOT $drive AND ${MARCA}`,
+ ...cancelarTarefas(`SELECT t.id FROM int_tarefas t JOIN doc_documentos d ON d.id=t.entidade_id JOIN doc_pastas_solicitacoes o ON o.pasta_id=d.pasta_id JOIN doc_pastas pasta ON pasta.finalidade='PESSOA' AND pasta.pessoa_id=d.pessoa_id
+ WHERE t.tipo_codigo='DRIVE.ARQUIVO.MOVER' AND t.entidade_tabela='doc_documentos' AND d.pessoa_id=$entidade AND (json_extract(t.payload_json,'$.pasta_versao') IS NOT pasta.versao OR json_extract(t.payload_json,'$.pasta_id') IS NOT pasta.id)`,'PASTA_ATUALIZADA'),
+ instrucoesDeTarefa({id:UUID_SQL,tipo:'DRIVE.ARQUIVO.MOVER',modulo:'doc',entidadeTabela:'doc_documentos',entidadeId:'d.id',chave:"'mover-documento-'||d.id||'-'||pasta.id||'-v'||pasta.versao",
+ de:"doc_documentos d JOIN doc_pastas_solicitacoes o ON o.pasta_id=d.pasta_id JOIN doc_pastas pasta ON pasta.finalidade='PESSOA' AND pasta.pessoa_id=d.pessoa_id",
+ condicao:"d.pessoa_id=$entidade AND d.estado='NO_DRIVE' AND pasta.estado='NO_DRIVE' AND $drive IS NOT NULL AND d.pasta_id IS NOT pasta.id",
+ payload:"json_object('drive_arquivo_id',d.drive_arquivo_id,'pasta_id',pasta.id,'pasta_versao',pasta.versao,'destino',json_object('pasta_drive_id',pasta.drive_pasta_id))"}),
 ];}
+export const precondicoesPastaInformada=()=>[['pasta_sem_transferencia','PASTA_EM_TRANSFERENCIA',`($drive IS (SELECT drive_pasta_id FROM doc_pastas WHERE finalidade='PESSOA' AND pessoa_id=$entidade) OR NOT EXISTS(SELECT 1 FROM int_tarefas t JOIN doc_documentos d ON d.id=t.entidade_id WHERE t.tipo_codigo='DRIVE.ARQUIVO.MOVER' AND t.entidade_tabela='doc_documentos' AND t.estado='EM_EXECUCAO' AND d.pessoa_id=$entidade))`]];

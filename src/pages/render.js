@@ -1,3 +1,4 @@
+import {estruturaHost} from '../modules/estrutura.js';
 import { modulos, byId, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo } from "../modules/catalog.js";
 import { renderAuditPreview } from "../modules/auditoria-preview.js";
 import { icon } from "../ui/icons.js";
@@ -14,10 +15,15 @@ import { pageKindFor } from "../ui/page-kind.js";
 import { trtAtivo, trtHost } from '../modules/trancamento-total.js';
 import { habHost } from '../modules/abertura-habilitacoes.js';
 import { excHost } from '../modules/exclusao-disciplinas.js';
+import { mixHost, renderMixEstatico } from '../modules/intercambio.js';
+import {colacaoHost} from '../modules/colacao.js';
+import {diplomasHost} from '../modules/diplomas.js';
 import { trpHost } from '../modules/trancamento-parcial.js';
+import {buspHost,renderAreaContabilidade} from '../modules/busp.js';
 import {meusPedidosHost} from '../modules/meus-pedidos.js';
 import {documentosHost} from '../modules/anexos.js';
 import {formulariosHost} from '../modules/formularios.js';
+import {setoresHost} from '../modules/setores.js';
 import {disciplinasHost} from '../modules/disciplinas.js';
 import {regrasHost} from '../modules/regras-curriculares.js';
 import {contagemHost} from '../modules/contagem-creditos.js';
@@ -65,7 +71,7 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','pessoas','meus-pedidos','painel-servidores','formularios','disciplinas','regras-curriculares','contagem-creditos'].includes(state.view);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','area-contabilidade','painel-financeiro','intercambio-form','gerenciador-intercambio','pessoas','meus-pedidos','painel-servidores','formularios','setores','disciplinas','estrutura','regras-curriculares','contagem-creditos'].includes(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  const side=renderNavigation(state);
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
@@ -89,7 +95,7 @@ export function renderShell(state,body){
 function modulesGrid(ids){
  return '<div class="module-grid">'+ids.map(id=>{
  const m=byId[id];
- return '<a class="module-tile" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">'+(['trancamento-total','abertura-form','exclusao-form','trancamento-parcial'].includes(id)&&trtAtivo()?'Abrir formulário':'Abrir prévia')+' '+icon("arrow-right",16)+'</span></a>';
+ return '<a class="module-tile" href="'+link(id)+'"><span class="tile-icon">'+icon(m.icon,22)+'</span><strong>'+esc(m.short)+'</strong><small>'+esc(m.subtitle)+'</small><span class="go">'+(id==='intercambio-form'?(trtAtivo()?'Abrir formulário / Open form':'Abrir prévia / Open preview'):(['trancamento-total','abertura-form','exclusao-form','trancamento-parcial'].includes(id)&&trtAtivo()?'Abrir formulário':'Abrir prévia'))+' '+icon("arrow-right",16)+'</span></a>';
  }).join("")+'</div>';
 }
 function renderHome(){
@@ -102,7 +108,7 @@ function renderHome(){
 function alunoBack(id){const secao=secaoDoAluno(id);return secao?`<a class="aluno-back" href="${link(secao.view)}">${icon('chevron-right',16)}Voltar a ${esc(secao.titulo)}</a>`:'';}
 function renderRequests(state){
  const selected=secaoDoAluno(state.view)??secoesAluno[0],inicial=state.view==='painel-solicitacoes';
- const card=(m,secao)=>{const teste=['trancamento-total','abertura-form','exclusao-form','trancamento-parcial'].includes(m.id)&&trtAtivo(),consulta=m.id==='grade-aluno'||(m.id==='contagem-creditos'&&trtAtivo());const estado=teste?'Consultando prazo…':consulta?'Consulta':'Em preparação';
+ const card=(m,secao)=>{const teste=['trancamento-total','abertura-form','exclusao-form','trancamento-parcial','busp-form','intercambio-form'].includes(m.id)&&trtAtivo(),consulta=m.id==='grade-aluno'||(m.id==='contagem-creditos'&&trtAtivo());const estado=teste?'Consultando prazo…':consulta?'Consulta':'Em preparação';
   return `<a class="aluno-service" data-aluno-servico data-id="${esc(m.id)}" ${teste?'aria-disabled="true"':''} data-searchable="${esc([m.id,m.title,m.short,m.subtitle,secao.titulo].join(' '))}" href="${link(m.id)}"><span class="aluno-service-icon">${icon(m.icon,21)}</span><span class="aluno-service-main"><strong>${esc(m.title)}</strong><small>${esc(m.subtitle)}</small>${teste?'<small data-servico-periodo></small>':''}</span><span class="aluno-service-status${teste?' aluno-service-status--teste':consulta?' aluno-service-status--consulta':''}">${estado}</span><span class="aluno-service-arrow">${icon('arrow-right',17)}</span></a>`;
  };
  const grupos=secoesAluno.map(secao=>`<section class="aluno-group" data-aluno-grupo="${esc(secao.view)}" aria-label="${esc(secao.titulo)}" ${secao.view===selected.view?'':'hidden'}><header class="aluno-group-header" data-aluno-titulo ${inicial?'':'hidden'}><span class="aluno-section-icon">${icon(secao.icon,23)}</span><div><h2>${esc(secao.titulo)}</h2><p>${esc(secao.descricao)}</p></div></header>${secao.ids.length?secao.ids.map(id=>card(byId[id],secao)).join(''):`<article class="aluno-service aluno-contact" data-aluno-servico data-id="atendimento-online" data-searchable="atendimento online whatsapp contato falar conversar mensagem duvidas secretaria serviço de graduação"><h2>Fale com o Serviço de Graduação</h2><p>Um espaço para orientações e dúvidas, sem substituir os pedidos formais dos formulários.</p><ul><li>O atendimento por WhatsApp será integrado nesta seção.</li><li>Pedidos acadêmicos continuam separados por serviço.</li></ul><span class="aluno-service-status">Em preparação</span></article>`}</section>`).join('');
@@ -117,7 +123,9 @@ function renderForm(m){
  if(m.id==='trancamento-total'&&trtAtivo())return alunoBack(m.id)+trtHost();
  if(m.id==='abertura-form'&&trtAtivo())return alunoBack(m.id)+habHost();
  if(m.id==='exclusao-form'&&trtAtivo())return alunoBack(m.id)+excHost();
+ if(m.id==='colacao-form'&&trtAtivo())return alunoBack(m.id)+colacaoHost();
  if(m.id==='trancamento-parcial'&&trtAtivo())return alunoBack(m.id)+trpHost();
+ if(m.id==='intercambio-form')return alunoBack(m.id)+(trtAtivo()?mixHost('aluno'):renderMixEstatico());
  return alunoBack(m.id)+'<div class="form-layout"><div class="form-main">'+
  note("<strong>Formulário demonstrativo.</strong> Campos inspirados no sistema original. Não use para pedidos reais.","warning")+
  '<div class="form-progress" aria-label="Etapas do formulário">'+m.sections.map((s,i)=>'<button type="button" data-action="scroll-section" data-section="sec-'+i+'"><span>'+(i+1)+'</span>'+esc(s.title.replace(/^\d+\.\s*/,""))+'</button>').join("")+'</div>'+
@@ -146,6 +154,8 @@ function renderManager(m,state){
  if(m.id==='gerenciador-habilitacoes'&&trtAtivo())return habHost();
  if(m.id==='gerenciador-exclusao')return trtAtivo()?excHost():'<section class="panel"><h2>Exclusão de disciplinas</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
  if(m.id==='gerenciador-trancamento-parcial')return trtAtivo()?trpHost():'<section class="panel"><h2>Trancamento parcial</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
+ if(m.id==='gerenciador-busp')return trtAtivo()?buspHost('graduacao'):'<section class="panel"><h2>2ª via do BUSP</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
+ if(m.id==='gerenciador-intercambio')return trtAtivo()?mixHost('equipe'):'<section class="panel"><h2>Matrícula dos intercambistas</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
  const tabs=[{id:"pendentes",label:"Pendentes"},{id:"concluidos",label:"Concluídos"},{id:"relatorios",label:"Relatórios"}];
  const tab=tabs.some(t=>t.id===state.tab)?state.tab:"pendentes";
  const title=m.id==="gerenciador-habilitacoes"?"Abertura de Habilitação":"Trancamento Total";
@@ -165,6 +175,7 @@ function renderManager(m,state){
   note("Ações administrativas, permissões, notificações e gravações não foram migradas."));
 }
 function renderDiplomas(state){
+ if(trtAtivo())return diplomasHost();
  const tabs=[{id:"dados",label:"1. Dados Pessoais"},{id:"historico",label:"2. Histórico Escolar"},{id:"colacao",label:"3. Colação de Grau"},{id:"emissao",label:"4. Emissão de Diploma"}];
  const tab=tabs.some(t=>t.id===state.tab)?state.tab:"dados";
  const rows=pessoasDemo.filter(p=>["Aluna","Egresso"].includes(p.vinculo)).map(p=>'<tr><td><button type="button" class="text-action" data-action="person" data-id="'+esc(p.id)+'">'+esc(p.nome)+'</button></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.situacao)+'</td><td>'+button("Abrir ficha","person","secondary",'data-id="'+esc(p.id)+'"')+'</td></tr>').join("");
@@ -233,12 +244,14 @@ export function renderPage(state){
   case 'contagem':return trtAtivo()?alunoBack(m.id)+contagemHost():renderServicePreview(m);
   case 'disciplinas':return trtAtivo()?disciplinasHost():'<section class="panel"><h2>Catálogo de disciplinas</h2><p>O catálogo fica disponível na versão conectada do portal dos servidores.</p></section>';
   case 'forms-config':return trtAtivo()?formulariosHost():'<section class="panel"><h2>Formulários e períodos</h2><p>A configuração fica disponível na versão conectada do portal dos servidores.</p></section>';
-  case "service-preview":return renderServicePreview(m);
+  case 'setores':return pessoasAtivo()?setoresHost():'<section class="panel"><h2>Setores</h2><p>O cadastro de setores fica com o administrador, na versão conectada do portal.</p></section>';
+  case 'busp':return m.id==='area-contabilidade'?renderAreaContabilidade(state.equipeAcesso):trtAtivo()?buspHost(m.id==='painel-financeiro'?'financeiro':'graduacao'):'<section class="panel"><h2>'+esc(m.title)+'</h2><p>Disponível na versão conectada do portal dos servidores.</p></section>';
+  case "service-preview":return m.id==='busp-form'&&trtAtivo()?alunoBack(m.id)+buspHost('aluno'):renderServicePreview(m);
   case "form":return renderForm(m);
   case "people":return pessoasAtivo()?pessoasHost():renderPeople();
   case "manager":return renderManager(m,state);
   case "diplomas":return renderDiplomas(state);
-  case "curriculum":return renderCurriculum(state);
+  case "curriculum":return trtAtivo()?estruturaHost():renderCurriculum(state);
   case "timetable":return renderGrade(state);
   case "grade-workflow":return renderGradeFlowPreview(state.view,state.workflow);
   case "audit-preview":return renderAuditPreview(state.audit);

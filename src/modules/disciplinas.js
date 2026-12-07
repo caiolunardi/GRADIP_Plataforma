@@ -4,7 +4,7 @@
 // -Disciplinas), não por esta tela.
 import {criarClienteTrt,trtConfig} from './trancamento-total.js';
 import {esc} from '../ui/escape.js';
-import {UNIVERSOS,SITUACOES,SITUACOES_DA_FICHA,normalizarCodigo,codigosDoTexto,validarFicha,cargaHoraria,totalCreditos} from '../../shared/disciplinas.mjs';
+import {UNIVERSOS,SITUACOES,SITUACOES_DA_FICHA,normalizarCodigo,codigosDoTexto,validarFicha} from '../../shared/disciplinas.mjs';
 
 export const disciplinasHost=()=>'<section data-disciplinas-host aria-label="Catálogo de disciplinas"><p role="status">Carregando o catálogo…</p></section>';
 const POR_PAGINA=50;
@@ -37,10 +37,15 @@ export function rascunhoDaFicha(f){
 }
 // Converte o rascunho do formulário nos dados da operação. Devolve
 // {dados} ou {erro} com a mensagem para a pessoa.
+export function textoCargaHoraria(_draft,ficha){
+ const n=v=>v===null||v===undefined?'não informado':String(v);
+ if(!ficha)return 'Créditos e carga horária não são editados nesta ficha. A edição é feita na Estrutura Curricular.';
+ const ch=ficha.ch_total===null||ficha.ch_total===undefined?'não informada':ficha.ch_total+' h';
+ return `Créditos-aula: ${n(ficha.creditos_aula)}. Créditos-trabalho: ${n(ficha.creditos_trabalho)}. Carga horária: ${ch}. A edição de créditos e da carga horária é feita na Estrutura Curricular.`;
+}
 export function dadosDaFicha(d){
- const inteiro=v=>{const t=String(v??'').trim();return t===''?null:/^[0-9]+$/.test(t)?Number(t):NaN;};
  const texto=v=>{const t=String(v??'').trim();return t===''?null:t;};
- const dados={id:d.id,versao:d.versao,codigo:normalizarCodigo(d.codigo),nome:String(d.nome??'').trim(),universo:d.universo,departamento:texto(d.departamento),creditos_aula:inteiro(d.creditos_aula),creditos_trabalho:inteiro(d.creditos_trabalho),situacao:d.situacao,link_jupiter:texto(d.link_jupiter),codigos_anteriores:codigosDoTexto(d.codigos_anteriores)};
+ const dados={id:d.id,versao:d.versao,codigo:normalizarCodigo(d.codigo),nome:String(d.nome??'').trim(),universo:d.universo,departamento:texto(d.departamento),situacao:d.situacao,link_jupiter:texto(d.link_jupiter),codigos_anteriores:codigosDoTexto(d.codigos_anteriores)};
  const r=validarFicha(dados);
  if(!r)return {dados};
  const rotulo=ROTULOS_CAMPO[r.campo];
@@ -93,17 +98,14 @@ function renderFicha(s){
  const d=s.draft,f=s.ficha,nova=!d.versao,substituida=f?.situacao==='SUBSTITUIDA';
  const pode=Boolean((nova?s.context?.editar:f?.editar))&&!substituida,locked=!pode||s.busy||s.incerto;
  const campo=(nome,rotulo,{max=300,required=false,hint='',type='text',mode=''}={})=>`<label class="field"><span>${esc(rotulo)}${required?' *':''}</span><input name="${nome}" type="${type}" value="${esc(d[nome]??'')}" maxlength="${max}" ${required?'required':''} ${mode?`inputmode="${mode}"`:''}>${hint?`<small>${esc(hint)}</small>`:''}</label>`;
- const aula=/^[0-9]+$/.test(String(d.creditos_aula))?Number(d.creditos_aula):null,trab=/^[0-9]+$/.test(String(d.creditos_trabalho))?Number(d.creditos_trabalho):null;
- const ch=cargaHoraria(aula,trab),total=totalCreditos(aula,trab);
  const situacoes=substituida?[f.situacao]:SITUACOES_DA_FICHA;
  return `<section class="panel" tabindex="-1" data-disc-ficha><header class="panel-head"><div><h2>${nova?'Nova disciplina':esc(f.codigo+' — '+f.nome)}</h2><p>${nova?'Cadastro manual. A carga da planilha continua sendo feita pela administração.':`${esc(f.origem_registro??'')}${f.carga?' · carga de '+esc(data(f.carga.importada_em)):''}${f.atualizada_em?' · última alteração em '+esc(data(f.atualizada_em))+(f.atualizada_por?' por '+esc(f.atualizada_por):''):''}`}</p></div><div class="pes-actions">${nova?'':btn('Atualizar ficha','recarregar',s.busy||s.incerto?'disabled':'')}${btn('Voltar à lista','voltar',s.busy||s.incerto?'disabled':'')}</div></header>
  ${substituida?`<p class="notice notice-info">Disciplina substituída${f.substituida_por?' por '+esc(f.substituida_por):''}. A ficha fica só para consulta.</p>`:''}${!pode&&!substituida?'<p class="notice notice-info">Seu perfil permite consultar o catálogo.</p>':''}
  <form id="disciplina-form" novalidate><fieldset class="pes-fields" ${locked?'disabled':''}><legend class="visually-hidden">Dados da disciplina</legend><div class="field-grid">${campo('codigo','Código',{max:12,required:true,hint:nova?'Como no Júpiter, sem espaços.':'Ao trocar o código, o código atual passa para a lista de códigos anteriores.'})}${campo('nome','Nome',{required:true})}
  <label class="field"><span>Universo *</span><select name="universo">${Object.entries(UNIVERSOS).map(([v,t])=>opt(v,t,d.universo)).join('')}</select></label>${campo('departamento','Departamento',{max:60,hint:'Sigla ou nome, como na planilha.'})}
- ${campo('creditos_aula','Créditos-aula',{max:2,mode:'numeric'})}${campo('creditos_trabalho','Créditos-trabalho',{max:2,mode:'numeric'})}
  <label class="field"><span>Situação *</span><select name="situacao">${situacoes.map(v=>opt(v,SITUACOES[v],d.situacao)).join('')}</select></label>${campo('link_jupiter','Link do Júpiter',{max:500,type:'url',hint:'Opcional. Endereço https:// da página da disciplina.'})}
  ${campo('codigos_anteriores','Códigos anteriores',{max:300,hint:'Separe por vírgula. Pedidos antigos com esses códigos continuam localizando a disciplina.'})}</div>
- <p data-disc-calculo aria-live="polite">${total===null?'Informe os créditos-aula e os créditos-trabalho para calcular o total.':`Total: ${total} crédito(s) · ${ch} h (15 h por crédito-aula e 30 h por crédito-trabalho).`}</p>
+ <p data-disc-calculo aria-live="polite">${esc(textoCargaHoraria(d,f))}</p>
  ${pode?`<div class="pes-actions"><button type="submit" class="btn btn-primary" ${locked?'disabled':''}>${s.busy?'Salvando…':nova?'Cadastrar disciplina':'Salvar ficha'}</button><span>Campos com * são obrigatórios.</span></div>`:''}</fieldset></form></section>
  ${nova?'':renderPlanilha(f)}${nova?'':`<section class="panel"><h2>Histórico da disciplina</h2>${renderHistorico(f)}</section>`}`;
 }
@@ -147,11 +149,12 @@ export function criarControleDisciplinas({config=trtConfig,onDirty=()=>{}}={}){
   const i=s.intencao;if(!i||s.busy)return;
   const stamp=geracao;s.busy=true;s.erro='';s.ok='';paint();
   try{
-   await api.operacao('EC.DISCIPLINA.SALVAR',i.dados,i.exec);
+   const salvo=await api.operacao('EC.DISCIPLINA.SALVAR',i.dados,i.exec);
    if(stamp!==geracao)return;
    s.incerto=false;s.intencao=null;marcar(false);
    await abrir(i.dados.id);
-   s.ok=i.dados.versao?'Ficha salva.':'Disciplina cadastrada.';
+   if(salvo.resultado?.recusa?.motivo==='CREDITOS_SO_NA_ESTRUTURA'){s.erro='Créditos e carga horária não foram alterados. A edição é feita na Estrutura Curricular. Os outros campos foram salvos.';s.ok='';}
+   else s.ok=i.dados.versao?'Ficha salva.':'Disciplina cadastrada.';
   }catch(e){
    if(stamp!==geracao)return;
    s.erro=mensagem(e);s.incerto=e.codigo==='TRANSPORTE';
@@ -160,8 +163,7 @@ export function criarControleDisciplinas({config=trtConfig,onDirty=()=>{}}={}){
   }finally{if(stamp===geracao){s.busy=false;paint();foco('[data-disc-error]');}}
  }
  const podeSair=()=>!s.incerto&&(!dirty||globalThis.confirm('Descartar alterações ainda não salvas?'));
- function lerCampo(t){if(!s.draft||!t.name||!Object.hasOwn(s.draft,t.name))return;s.draft[t.name]=t.value;marcar(true);
-  if(['creditos_aula','creditos_trabalho'].includes(t.name)){const el=host.querySelector('[data-disc-calculo]');const a=/^[0-9]+$/.test(s.draft.creditos_aula)?Number(s.draft.creditos_aula):null,b=/^[0-9]+$/.test(s.draft.creditos_trabalho)?Number(s.draft.creditos_trabalho):null;if(el)el.textContent=a===null||b===null?'Informe os créditos-aula e os créditos-trabalho para calcular o total.':`Total: ${a+b} crédito(s) · ${cargaHoraria(a,b)} h (15 h por crédito-aula e 30 h por crédito-trabalho).`;}}
+ function lerCampo(t){if(!s.draft||!t.name||!Object.hasOwn(s.draft,t.name))return;s.draft[t.name]=t.value;marcar(true);}
  async function acao(e){
   const b=e.target.closest('[data-disc]');if(!b||b.disabled||s.busy)return;
   const a=b.dataset.disc,stamp=geracao;

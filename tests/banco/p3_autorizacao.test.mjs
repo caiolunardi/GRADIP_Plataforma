@@ -58,6 +58,7 @@ test('ACE-R09 matriz de recusas pela API: perfil sem a operação, atribuição 
     if (desfazer) await desfazer();
   }
   // Controle positivo com a mesma operação.
+  await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.EQUIPE, I.EQUIPE, AGORA).run();
   const ok = await op(c, 'PES.PESSOA.SALVAR', await equipe(), uuid(++n), SALVAR());
   assert.equal(ok.corpo.resposta, 'SUCESSO', JSON.stringify(ok.corpo));
   assert.equal(await nomeDaOutra(c.db), 'Pessoa Ficticia Seis Corrigida');
@@ -77,6 +78,7 @@ test('DP-02: conta de setor não escreve, nem com atribuição de ADMINISTRADOR 
 }));
 
 test('DP-02 ACE-R09: a guarda do batch recusa CONTA_DE_SETOR mesmo quando a conta vira de setor depois da checagem prévia', comP3(async (c) => {
+  await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.EQUIPE, I.EQUIPE, AGORA).run();
   const pl = await c.servico.preparar('PES.PESSOA.SALVAR', { identidade: c.quem.equipe, execucao_id: uuid(840), dados: SALVAR() });
   assert.ok(pl.plano, JSON.stringify(pl));
   // Estado errado de propósito: a conta pessoal passa a apontar uma unidade
@@ -137,6 +139,7 @@ test('C12 pela API: a atribuição revogada entre a checagem prévia e o batch �
   const c = await cenarioP3();
   try {
     const cookie = (await entrar(c, LOGIN.equipe)).enviar;
+    await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.EQUIPE, I.EQUIPE, AGORA).run();
     const { db, entre } = comMudancaAntesDoBatch(c);
     const api = criarApi({ env: c.env, db, extras: [tst.tst, tst.tsx], verificador: criarVerificador({ buscar: c.g.buscar, agora: () => Date.parse(AGORA) }), agora: () => AGORA, novoUuid: (() => { let n = 70000; return () => uuid(++n); })() });
     entre.acao = () => c.db.prepare("UPDATE ace_atribuicoes SET revogada_em = ?1, revogada_por_pessoa_id = ?2, motivo_revogacao = 'Revogação entre a checagem e o batch.' WHERE id = ?3").bind(AGORA, P.GESTOR, A.PES).run();
@@ -150,6 +153,7 @@ test('C12 pela API: a atribuição revogada entre a checagem prévia e o batch �
 });
 
 test('C13 pela API: a atribuição termina às 12:00:00 e a sessão às 12:00:00; checagem prévia às 11:59:59 (Worker) e decisão às 12:00:01 (banco): NEGADO no batch', comP3(async (c) => {
+  await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.EQUIPE, I.EQUIPE, AGORA).run();
   await c.mover('2027-03-01T08:00:00.000Z');
   const cookie = (await entrar(c, LOGIN.equipe)).enviar;
   await c.db.prepare("UPDATE ace_atribuicoes SET fim_em = '2027-03-01T12:00:00.000Z' WHERE id = ?1").bind(A.PES).run();

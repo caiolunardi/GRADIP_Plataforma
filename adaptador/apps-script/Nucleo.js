@@ -47,8 +47,11 @@ var Nucleo = (function () {
       var p = t.payload || {};
       var estado = g.drive.estado(p.drive_arquivo_id);
       if (!estado) return falha('FALHA_DEFINITIVA', 'OBJETO_INEXISTENTE', 'Arquivo não encontrado no Drive.');
-      if (estado.pai !== p.drive_pasta_id) g.drive.mover(p.drive_arquivo_id, p.drive_pasta_id);
-      return sucesso({ drive_pasta_id: p.drive_pasta_id, ja_estava: estado.pai === p.drive_pasta_id });
+      var destino = p.drive_pasta_id;
+      if(p.destino){var resolvida=pastaDoAluno(g,p.destino,true);if(resolvida.erro)return falha('FALHA_REPROCESSAVEL',resolvida.erro,'A pasta de destino precisa ser conferida.');destino=resolvida.pasta;}
+      if(!destino)return falha('FALHA_REPROCESSAVEL','PASTA_DO_ALUNO_INDISPONIVEL','Pasta de destino não disponível.');
+      if (estado.pai !== destino) g.drive.mover(p.drive_arquivo_id, destino);
+      return sucesso({ drive_pasta_id: destino, ja_estava: estado.pai === destino });
     },
     'GMAIL.MENSAGEM.ENVIAR': function (g, t) {
       var m = t.mensagem;
@@ -104,6 +107,10 @@ var Nucleo = (function () {
     'DOCS.DOCUMENTO.GERAR': function (g, t) {
       var p = t.payload || {};
       var campos = p.campos || {};
+      if(p.formato_saida==='PDF'){
+        var existente=g.drive.acharPorPropriedade(p.pasta_drive_id,'gradipTarefaPdf',t.id,'ARQUIVO');
+        if(existente){var existenteBytes=g.drive.bytes(existente);return sucesso({drive_arquivo_id:existente,sha256:g.sha256(existenteBytes),tamanho_bytes:existenteBytes.length,reaproveitado:true});}
+      }
       if (typeof campos !== 'object' || Array.isArray(campos)) return falha('FALHA_DEFINITIVA', 'CAMPO_INVALIDO', 'Campos do documento fora do formato.');
       var invalidos = Object.keys(campos).filter(function (k) {
         var v = campos[k];
@@ -112,13 +119,22 @@ var Nucleo = (function () {
       if (invalidos.length) return falha('FALHA_DEFINITIVA', 'CAMPO_INVALIDO', 'Campos com nome ou valor inválido: ' + invalidos.join(', ') + '.');
       var id = g.drive.acharPorPropriedade(p.pasta_drive_id, 'gradipTarefa', t.id, 'ARQUIVO');
       var retomado = !!id;
-      if (id && (g.drive.propriedades(id) || {}).gradipEstado === 'PRONTO') return sucesso({ drive_arquivo_id: id, reaproveitado: true });
+      if (id && (g.drive.propriedades(id) || {}).gradipEstado === 'PRONTO' && p.formato_saida!=='PDF') return sucesso({ drive_arquivo_id: id, reaproveitado: true });
       if (!id) id = g.docs.copiar(p.modelo, p.pasta_drive_id, p.nome || 'documento', { gradipTarefa: t.id, gradipEstado: 'COPIA' });
-      var r = g.docs.preencher(id, campos);
+      if ((g.drive.propriedades(id) || {}).gradipEstado !== 'PRONTO') {
+      var r = g.docs.preencher(id, campos, p.marcadores_obrigatorios || []);
       if (r.invalidos.length) return falha('FALHA_DEFINITIVA', 'MARCADOR_INVALIDO', 'Marcadores fora do formato no modelo: ' + r.invalidos.length + '.');
       if (r.ausentes.length) return falha('FALHA_DEFINITIVA', 'CAMPOS_AUSENTES', 'Campos sem valor: ' + r.ausentes.join(', ') + '.');
       if (r.pendentes.length) return falha('FALHA_REPROCESSAVEL', 'DOCUMENTO_INCOMPLETO', 'Marcadores que sobraram: ' + r.pendentes.length + '.');
       g.drive.marcar(id, { gradipEstado: 'PRONTO' });
+      }
+      if(p.formato_saida==='PDF'){
+        var bytes=g.docs.pdf(id);
+        if(!bytes||!bytes.length||formatoPeloConteudo(bytes)!=='PDF')return falha('FALHA_REPROCESSAVEL','PDF_INVALIDO','A exportação do documento não produziu um PDF.');
+        var pdf=g.drive.criarArquivo(p.pasta_drive_id,p.nome,bytes,{gradipTarefaPdf:t.id,gradipEstado:'PRONTO'});
+        var gravados=g.drive.bytes(pdf);
+        return sucesso({drive_arquivo_id:pdf,sha256:g.sha256(gravados),tamanho_bytes:gravados.length});
+      }
       return sucesso({ drive_arquivo_id: id, retomado: retomado });
     },
     'AUD.ANCORA.EXPORTAR': function (g, t) {
@@ -217,6 +233,14 @@ var Nucleo = (function () {
     if (destino.pasta_drive_id) return { pasta: destino.pasta_drive_id, nova: false };
     var raiz = destino.pasta_superior_drive_id;
     if (!raiz) return { erro: 'PASTA_DOS_ALUNOS_INDISPONIVEL' };
+    // Pedido ainda sem pessoa confirmada: nunca procurar pelo Nº USP
+    // declarado. A pasta é exclusiva do protocolo, com marcador próprio.
+    if (destino.pedido_id) {
+      var provisoria = g.drive.acharPorPropriedade(raiz, 'gradipPedido', destino.pedido_id, 'PASTA');
+      if (provisoria) return { pasta: provisoria, nova: true };
+      if (!confere) return { pasta: null, nova: false };
+      return { pasta: g.drive.criarPasta(raiz, destino.pasta_nome, { gradipPedido: destino.pedido_id }), nova: true };
+    }
     var achada = destino.pessoa_id ? g.drive.acharPorPropriedade(raiz, 'gradipPessoa', destino.pessoa_id, 'PASTA') : null;
     if (achada) return { pasta: achada, nova: true };
     if (destino.numero_usp) {

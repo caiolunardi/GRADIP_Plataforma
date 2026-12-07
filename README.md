@@ -1,6 +1,15 @@
 # GRADIP Plataforma
 
+**B10 — Estrutura Curricular candidata:** configuração, importação CSV/PDF/OCR, revisão, ajustes e preparação da grade no portal da equipe. [Contrato, paridade com o legado e validação](docs/estrutura/README.md). Publicação/homologação real pendentes; o fluxo especial da grade e as áreas de secretarias/docentes permanecem no B11 adiado.
+
+
 Portal do Aluno e Portal dos Servidores do Serviço de Graduação do Instituto de Psicologia da USP.
+
+## Premissa de implementação
+
+As implementações novas preservam os contratos, as regras de negócio e as funcionalidades estabelecidas em [Sistemas_IPUSP_GoogleScript](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript), respeitando as mudanças já autorizadas pelo responsável. A entrega inclui a jornada completa do aluno até o atendimento pela equipe, com configurações, avisos, menu, filtros e acompanhamento pertinentes.
+
+Agentes e mantenedores começam por [AGENTS.md](AGENTS.md) e pela [premissa de paridade com o legado](docs/portal/PREMISSA_DE_PARIDADE_COM_LEGADO.md). Cada pacote deve identificar suas fontes e ligar regras/funcionalidades aos resultados verificados. A possível transferência das fontes antigas como acervo histórico fica para etapa futura, sem execução como parte da plataforma.
 
 ## Estado atual — 29/11/2026
 

@@ -1,0 +1,28 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ Formulários: consulta delegada e gravação agregada por semestre com UTC, autoria e histórico preservado (679.188358ms)
+✔ Formulários: calendário inválido é recusado antes de qualquer alteração (465.199367ms)
+✔ Formulários: sobreposição inclusive com outro ano, remoção de histórico e injeção de serviço são impedidas (805.357663ms)
+✔ Formulários: cancelamento futuro é explícito, preserva o outro semestre e mantém auditoria (488.408381ms)
+✔ Formulários: duas edições disputam versão; repetição confirma a mesma gravação (559.678428ms)
+✔ Formulários: falha no segundo semestre desfaz calendário, semestre institucional e sucesso auditado (438.151334ms)
+✔ Formulários: leitura, escrita e demais operações ins mantêm escopos distintos; revogação vale no batch (573.198247ms)
+✔ Catálogo público: projeção mínima, ensaio explícito, guardas de alvo/origem/rota e falha fechada (368.870531ms)
+✔ Calendário aplicado ao envio: minuto final, recusa após o prazo, histórico preservado e ensaio só do mestre (804.673757ms)
+✔ Catálogo: distingue programação futura, ausência de configuração e falha de leitura sem liberar recebimento (411.23043ms)
+✔ Formulários: conta de setor com atribuição gerenciada consulta, mas continua impedida de escrever (416.224674ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ COL: configuração inicial por operação salva calendário e referência e mantém o envio em ensaio exclusivo do mestre (899.538718ms)
+✔ Formulários: todo módulo configurável da consulta aceita salvar; módulo fora do catálogo continua recusado (717.358166ms)
+✔ COL: calendário mantém permissão de edição, revogação no batch e conflito de versão (580.410232ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10211.486273

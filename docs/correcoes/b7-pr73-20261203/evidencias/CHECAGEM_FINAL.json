@@ -1,0 +1,87 @@
+{
+  "data": "2026-12-03",
+  "node": "v24.22.3",
+  "referencia_anterior": "fa74994d038ccd99829295c61c6f7e47b54b1893",
+  "tests": [
+    {
+      "log": "antes-auditoria.log",
+      "tests": 14,
+      "pass": 10,
+      "fail": 4,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "depois-auditoria.log",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "banco.log",
+      "tests": 346,
+      "pass": 346,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "b7.log",
+      "tests": 78,
+      "pass": 78,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "regressoes-adicionais.log",
+      "tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "frontend.log",
+      "tests": 173,
+      "pass": 173,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "operador-login.log",
+      "tests": 28,
+      "pass": 28,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "navegador.log",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  ],
+  "sintaxe": {
+    "total": 319,
+    "ok": 319
+  },
+  "fontes_testadas": 396,
+  "fontes_sem_alteracao_apos_testes": true,
+  "originais_da_auditoria_inalterados": true,
+  "migrations_preservadas": 31,
+  "migrations_conferidas": 162,
+  "ddl_cenarios": 51,
+  "ddl_planos": 15,
+  "builds": {
+    "aluno": 0,
+    "servidores": 0
+  },
+  "limite": "Validação local do executor. Sem homologação Google real e sem corrida HTTP concorrente do mesmo pedido."
+}

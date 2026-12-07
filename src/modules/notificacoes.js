@@ -12,7 +12,7 @@ function lerVisto(conta){try{return globalThis.localStorage?.getItem(chaveVisto(
 function gravarVisto(conta,valor){try{globalThis.localStorage?.setItem(chaveVisto(conta),valor);}catch{}}
 // Equipe: quem abre o gerenciador do trancamento total e/ou o da abertura de
 // habilitações (B2); cada resumo só é lido com o acesso ao respectivo módulo.
-const SERVICOS_EQUIPE=[['TRT','gerenciador-trancamento','TRT.PEDIDOS.LISTAR'],['HAB','gerenciador-habilitacoes','HAB.PEDIDOS.LISTAR'],['EXC','gerenciador-exclusao','EXC.PEDIDOS.LISTAR'],['TRP','gerenciador-trancamento-parcial','TRP.PEDIDOS.LISTAR']];
+const SERVICOS_EQUIPE=[['TRT','gerenciador-trancamento','TRT.PEDIDOS.LISTAR'],['HAB','gerenciador-habilitacoes','HAB.PEDIDOS.LISTAR'],['EXC','gerenciador-exclusao','EXC.PEDIDOS.LISTAR'],['TRP','gerenciador-trancamento-parcial','TRP.PEDIDOS.LISTAR'],['MIX','gerenciador-intercambio','MIX.PEDIDOS.LISTAR'],['COL','diplomas','DIP.RESUMO.CONSULTAR']];
 const servicosDa=conta=>SERVICOS_EQUIPE.filter(([,menu])=>podeAbrirEquipe(conta,menu));
 export const elegivelCentral=conta=>Boolean(conta&&((conta.portal==='EQUIPE'&&servicosDa(conta).length)||conta.portal==='ALUNO'));
 const publicoDa=conta=>conta?.portal==='ALUNO'?'ALUNO':'EQUIPE';
@@ -20,7 +20,7 @@ const publicoDa=conta=>conta?.portal==='ALUNO'?'ALUNO':'EQUIPE';
 export function criarControleNotificacoes({config=trtConfig,api=config.api?criarClienteTrt(config.api):null,aoMudar=()=>{},agora=()=>Date.now()}={}){
  let conta=null,consulta=0,ultima=0,relogio=null;
  let s={ativo:false,carregando:false,erro:'',resumo:null,tarefas:[]};
- const publicar=()=>{const opcoes={visto:lerVisto(conta),agora:agora()};s.tarefas=s.publico==='ALUNO'?novidadesAluno(s.resumo,opcoes):[...tarefasAtendimento(s.resumo,opcoes),...tarefasAtendimento(s.resumoHab,opcoes),...tarefasAtendimento(s.resumoExc,opcoes),...tarefasAtendimento(s.resumoTrp,opcoes)];aoMudar(s);};
+ const publicar=()=>{const opcoes={visto:lerVisto(conta),agora:agora()};s.tarefas=s.publico==='ALUNO'?novidadesAluno(s.resumo,opcoes):[...tarefasAtendimento(s.resumo,opcoes),...tarefasAtendimento(s.resumoHab,opcoes),...tarefasAtendimento(s.resumoExc,opcoes),...tarefasAtendimento(s.resumoTrp,opcoes),...tarefasAtendimento(s.resumoMix,opcoes),...tarefasAtendimento(s.resumoCol,opcoes)];aoMudar(s);};
  function parar(){clearInterval(relogio);relogio=null;}
  function zerar(){consulta++;parar();ultima=0;s={ativo:false,carregando:false,erro:'',resumo:null,tarefas:[]};publicar();}
  async function atualizar({forcar=false}={}){
@@ -29,9 +29,9 @@ export function criarControleNotificacoes({config=trtConfig,api=config.api?criar
   try{if(s.publico==='ALUNO'){const r=await api.operacao('TRT.FORMULARIO.CONSULTAR',{acompanhamento:true,pagina:0,estado:''});if(chamada!==consulta)return;s.resumo=r.resultado??null;}
    else{const lidos={};for(const [sv,,op] of servicosDa(conta)){let r;
      // A habilitação não derruba a central do trancamento se ainda não estiver no ambiente.
-     try{r=await api.operacao(op,{resumo:true});}catch(e){if(sv==='TRT'||['SESSAO_AUSENTE','SESSAO_INVALIDA','PORTAL_DIVERGENTE'].includes(e.codigo))throw e;r={resultado:null};}
+     try{r=await api.operacao(op,sv==='COL'?{}:{resumo:true});}catch(e){if(sv==='TRT'||['SESSAO_AUSENTE','SESSAO_INVALIDA','PORTAL_DIVERGENTE'].includes(e.codigo))throw e;r={resultado:null};}
      if(chamada!==consulta)return;lidos[sv]=r.resultado??null;}
-    s.resumo=lidos.TRT??null;s.resumoHab=lidos.HAB??null;s.resumoExc=lidos.EXC??null;s.resumoTrp=lidos.TRP??null;}
+    s.resumo=lidos.TRT??null;s.resumoHab=lidos.HAB??null;s.resumoExc=lidos.EXC??null;s.resumoTrp=lidos.TRP??null;s.resumoMix=lidos.MIX??null;s.resumoCol=lidos.COL??null;}
    s.erro='';}
   catch(e){if(chamada!==consulta)return;if(['SESSAO_AUSENTE','SESSAO_INVALIDA','PORTAL_DIVERGENTE','CONTA_NAO_ADMITIDA','ACESSO_NAO_LIBERADO','PERFIL_SEM_OPERACAO','MODULO_NAO_HABILITADO','OPERACAO_DESCONHECIDA','ALUNO_NAO_CADASTRADO'].includes(e.codigo)){zerar();return;}s.erro=s.publico==='ALUNO'?'Não foi possível consultar seus pedidos agora.':'Não foi possível consultar as pendências agora.';}
   finally{if(chamada===consulta){s.carregando=false;publicar();}}
@@ -53,6 +53,6 @@ export function criarControleNotificacoes({config=trtConfig,api=config.api?criar
   },
   // Ao abrir a fila de pendentes, o que chegou até aqui deixa de ser novo.
   // No aluno, abrir Meus pedidos dá as decisões até aqui por lidas.
-  marcarVisto(){const marco=s.publico==='ALUNO'?ultimaDecisaoAluno(s.resumo):[s.resumo?.pendente_mais_recente_em,s.resumoHab?.pendente_mais_recente_em,s.resumoExc?.pendente_mais_recente_em,s.resumoTrp?.pendente_mais_recente_em].filter(Boolean).sort().at(-1);if(!s.ativo||!marco)return;const atual=lerVisto(conta);if(!atual||marco>atual){gravarVisto(conta,marco);publicar();}},
+  marcarVisto(){const marco=s.publico==='ALUNO'?ultimaDecisaoAluno(s.resumo):[s.resumo?.pendente_mais_recente_em,s.resumoHab?.pendente_mais_recente_em,s.resumoExc?.pendente_mais_recente_em,s.resumoTrp?.pendente_mais_recente_em,s.resumoMix?.pendente_mais_recente_em].filter(Boolean).sort().at(-1);if(!s.ativo||!marco)return;const atual=lerVisto(conta);if(!atual||marco>atual){gravarVisto(conta,marco);publicar();}},
  };
 }

@@ -1,0 +1,74 @@
+{
+  "base_remota": "7ac6dc3c8aeb9b855328b555730cba6fc8e01ff2",
+  "arvore_base": "960c9afc11300fffa721caee78ed930a21cf5758",
+  "arquivos_alterados": [
+    {
+      "path": "scripts/testar-b7.mjs",
+      "sha256": "59d7cec04ea1515d69f51b74d0a4c5afd4d30abe82ccad5a87ab8d50a9796277"
+    },
+    {
+      "path": "shared/colacao.mjs",
+      "sha256": "a345380d67bb512872be655d4453733bda0a39c6e79ccbbd189b1e5c0599d7a6"
+    },
+    {
+      "path": "src/modules/colacao.js",
+      "sha256": "6c6567c8af803152744f56051af2ea3af3e7f1b29950d52ec3f6f394253cf262"
+    },
+    {
+      "path": "src/modules/identificacao.js",
+      "sha256": "f0cb4017989a25e8b78ba9255e11f5ca7e30820903373d51717bfe6625c5252a"
+    },
+    {
+      "path": "src/ui/diplomas.js",
+      "sha256": "65abbf453dc798be24199a4a47bc9a1d13eddefa52572ffa3da5947aaf2f7d9f"
+    },
+    {
+      "path": "tests/banco/apoio/diplomas.mjs",
+      "sha256": "9484bd699f8d7bbfb3bd79904ea4a87d422b1b4f957ef4330199f91a7d78ba40"
+    },
+    {
+      "path": "tests/banco/p4_col_campos_aluno.test.mjs",
+      "sha256": "75dd320f7d14383e9e6afc41b73eaf9e593e4dd827f718aa208ee3f179665fb7"
+    },
+    {
+      "path": "tests/banco/p4_dip.test.mjs",
+      "sha256": "37a9df0a49386e1d1833a93823e2968a48052b93b7b507ede0f6e5ddcf599205"
+    },
+    {
+      "path": "tests/banco/p4_dip_proveniencia.test.mjs",
+      "sha256": "dea2e9e73b2535339a9a068cc0cb025777aa6e396dff2d0270a607c161d7be4e"
+    },
+    {
+      "path": "tests/colacao/browser.test.mjs",
+      "sha256": "9db2c89e959b4245cd193e31b93beafa24d1512a0d74d848b0f4510d91dd5871"
+    },
+    {
+      "path": "tests/frontend/colacao-legado.test.mjs",
+      "sha256": "be7f6c28f5d843a2891c6b3ca502f8d918393c7d8879c2970903cc1444db7ddd"
+    },
+    {
+      "path": "worker/banco/col-titularidade.mjs",
+      "sha256": "ca168bba9e6de07daeaebccb628cec87c27f0bd343a11c53cdcffb7097094dcb"
+    },
+    {
+      "path": "worker/banco/modulos/col.mjs",
+      "sha256": "432ded047a99d962a3db96a1b17a015b49723c182356883ea0bfee17009e7100"
+    },
+    {
+      "path": "worker/banco/modulos/dip/dip-documentos.mjs",
+      "sha256": "88936300db80b5dd89cb9405496d493f99e8fec3d250dc57492cf2f7a6f5a6b0"
+    },
+    {
+      "path": "worker/banco/modulos/dip/dip-encaminhamento.mjs",
+      "sha256": "e9c3e845bb486073c55e59cac4391572e28083d28fe778a52d035ce835cf8583"
+    },
+    {
+      "path": "worker/banco/modulos/doc.mjs",
+      "sha256": "7ba82ed238b7b20745be4aee8babdf32da17a11a4e3aa2b80436baee54c55931"
+    },
+    {
+      "path": "worker/banco/modulos/sol.mjs",
+      "sha256": "f0a7967c03e79f166339ad8b620b90505d656354e1b179c3efde01005176a375"
+    }
+  ]
+}

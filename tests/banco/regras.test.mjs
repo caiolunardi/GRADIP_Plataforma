@@ -9,6 +9,7 @@ import { propriosDaConta } from '../../worker/banco/modulos/sol.mjs';
 import { sha256Hex } from '../../worker/banco/impressao.mjs';
 
 const comCenario = (fn) => async () => { const c = await cenario(); try { await fn(c); } finally { await c.fechar(); } };
+const mestre = (c) => c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.EQUIPE, I.EQUIPE, AGORA).run();
 // Para os testes que movem o relógio para longe do dia fictício: sessões que valem até 2031.
 const sessoesLongas = (c) => c.db.prepare("UPDATE ace_sessoes SET expira_em = '2031-01-01T00:00:00.000Z'").run();
 const alterar = (c, codigo, quem, exec, dados, opcoes) => c.servico.alterar(codigo, { identidade: quem, execucao_id: exec, dados }, opcoes);
@@ -51,7 +52,7 @@ test('INS-R05: falha ao ler as janelas fecha o serviço na consulta do aluno', c
   const ok = await servicosParaAluno(c.db, AGORA);
   assert.equal(ok.leitura, 'OK');
   // B2: o serviço contínuo HAB nasce com a 0052; B4/B5: os sazonais EXC (0056) e TRP (0057) nascem fechados.
-  assert.deepEqual(ok.servicos.map((s) => [s.codigo, s.aberto]), [['EXC', false], ['HAB', true], ['TRP', false], ['TST_SERVICO', true], ['TSX_SERVICO', true]]);
+  assert.deepEqual(ok.servicos.map((s) => [s.codigo, s.aberto]), [['BUSP', false], ['EXC', false], ['HAB', true], ['MIX_EXC', false], ['MIX_INC', false], ['TRP', false], ['TST_SERVICO', true], ['TSX_SERVICO', true]]);
   assert.equal((await servicosParaAluno(c.db, '2030-01-01T00:00:00.000Z')).servicos.find((s) => s.codigo === 'TST_SERVICO').aberto, false);
   const quebrado = { prepare: () => { throw new Error('D1 indisponível (simulado)'); } };
   assert.deepEqual(await servicosParaAluno(quebrado, AGORA), { leitura: 'FALHOU', servicos: [] });
@@ -75,6 +76,7 @@ test('DP-07 D-041: código da habilitação com quatro dígitos, como texto; nú
 
 // ---------------------------------------------------------------- pes
 test('DP-22 D-041: um vínculo ativo por pessoa e por tipo; outro tipo e, depois do encerramento, o mesmo tipo são aceitos', comCenario(async (c) => {
+  await mestre(c);
   const vinc = (exec, n, tipo) => alterar(c, 'PES.VINCULO.SALVAR', c.quem.equipe, exec, { id: uuid(160 + n), pessoa_id: P.ALUNO, tipo_codigo: tipo, inicio: '2027-02-01' });
   assert.equal((await vinc(uuid(450), 0, 'ALUNO')).resposta, 'SUCESSO');
   const dup = await vinc(uuid(451), 1, 'ALUNO');
@@ -86,6 +88,7 @@ test('DP-22 D-041: um vínculo ativo por pessoa e por tipo; outro tipo e, depois
 }));
 
 test('DP-23 D-041 PES-R02 AUD-R04: um titular por endereço; o novo principal conserva o anterior como secundário; o endereço não vai à auditoria', comCenario(async (c) => {
+  await mestre(c);
   const r = await alterar(c, 'PES.EMAIL.SALVAR', c.quem.equipe, uuid(460), { pessoa_id: P.ALUNO, endereco: ' Novo@Exemplo.INVALID ', tipo: 'OUTRO' });
   assert.equal(r.resposta, 'SUCESSO');
   assert.deepEqual(r.resultado.emails, [{ endereco: 'novo@exemplo.invalid', principal: 1 }, { endereco: 'um@exemplo.invalid', principal: 0 }]);
@@ -100,6 +103,7 @@ test('DP-23 D-041 PES-R02 AUD-R04: um titular por endereço; o novo principal co
 }));
 
 test('PES-R04 DP-26 D-041: a incorporação reaponta, no mesmo batch, o estado atual de pes, ace, doc e sol; o histórico fica com o incorporado', comCenario(async (c) => {
+  await mestre(c);
   // Estado fictício do duplicado: vínculo ativo, conta, atribuição vigente e revogada, documento, pasta, pedido.
   await c.db.batch([
     `INSERT INTO pes_vinculos (id, pessoa_id, tipo_codigo, origem, registrado_em) VALUES ('${uuid(170)}', '${P.DUP}', 'SERVIDOR', 'EQUIPE', '${AGORA}')`,
@@ -128,6 +132,7 @@ test('PES-R04 DP-26 D-041: a incorporação reaponta, no mesmo batch, o estado a
 }));
 
 test('PES-R04 DP-26: conflito de unicidade no reapontamento recusa a incorporação inteira e diz qual é', comCenario(async (c) => {
+  await mestre(c);
   await c.db.batch([
     `INSERT INTO pes_vinculos (id, pessoa_id, tipo_codigo, origem, registrado_em) VALUES ('${uuid(175)}', '${P.DUP}', 'ALUNO', 'EQUIPE', '${AGORA}'), ('${uuid(176)}', '${P.ALUNO}', 'ALUNO', 'EQUIPE', '${AGORA}')`,
     `INSERT INTO ace_atribuicoes (id, pessoa_id, modulo_codigo, perfil_codigo, inicio_em, concedida_em, concedida_por_pessoa_id) VALUES ('${A.DUP_TST}', '${P.DUP}', 'tst', 'LEITOR', '${AGORA}', '${AGORA}', '${P.GESTOR}'), ('${uuid(177)}', '${P.ALUNO}', 'tst', 'LEITOR', '${AGORA}', '${AGORA}', '${P.GESTOR}')`,
@@ -219,8 +224,9 @@ test('DOC-R01: formato pelo conteúdo, até 10 MB e o limite do tipo, até 5 por
 }));
 
 test('DOC-R04: nenhuma operação apaga pasta ou documento; a incorporação move, não apaga', comCenario(async (c) => {
+  await mestre(c);
   const doc = [...c.servico.catalogo.values()].filter((o) => o.modulo === 'doc').map((o) => o.codigo);
-  assert.deepEqual(doc, ['DOC.ARQUIVO.RECEBER', 'DOC.BILHETE.EMITIR', 'DOC.BILHETE.USAR', 'DOC.BILHETE.CONCLUIR', 'DOC.BILHETES.ENCERRAR', 'DOC.ANEXO.LIBERAR', 'DOC.DOCUMENTOS.CONSULTAR']);
+  assert.deepEqual(doc, ['DOC.ARQUIVO.RECEBER', 'DOC.BILHETE.EMITIR', 'DOC.BILHETE.USAR', 'DOC.BILHETE.CONCLUIR', 'DOC.BILHETES.ENCERRAR', 'DOC.ANEXO.LIBERAR', 'DOC.LEITURA.USAR', 'DOC.DOCUMENTOS.CONSULTAR']);
   assert.equal((await alterar(c, 'DOC.ARQUIVO.RECEBER', c.quem.dup, uuid(530), { arquivos: [{ id: uuid(610), tipo_codigo: 'RG', nome_arquivo: 'rg.pdf', conteudo_base64: pdf() }] })).resposta, 'SUCESSO');
   await alterar(c, 'PES.PESSOA.INCORPORAR', c.quem.equipe, uuid(531), { id: P.DUP, fica_id: P.ALUNO, versao: 1, versao_fica: 1 });
   assert.equal((await um(c.db, 'SELECT count(*) AS n FROM doc_documentos')).n, 1);
@@ -289,7 +295,7 @@ test('SOL-R08: a rejeição encerra o pedido, mostra o motivo ao aluno e permite
   const novo = await enviar(c, c.quem.sem, uuid(583), { id: uuid(114), chave_envio: 'chave-ficticia-nova', nome_informado: 'Pessoa Ficticia Sem Cadastro' });
   assert.equal(novo.resposta, 'SUCESSO');
   const fora = await alterar(c, 'SOL.IDENTIFICACAO.DECIDIR', c.quem.equipe, uuid(584), { id: uuid(188), solicitacao_id: PEDIDO, decisao: 'PESSOA_CRIADA', versao: 2 });
-  assert.equal(fora.motivo, 'DECISAO_FORA_DO_P2');
+  assert.equal(fora.motivo, 'CAMPO_INVALIDO');
 }));
 
 test('SOL-R08 rodada 048: a pendência por divergência (pessoa provável, sem nome informado) é rejeitada, mostra o motivo e permite novo pedido', comCenario(async (c) => {

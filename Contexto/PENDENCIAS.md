@@ -1,5 +1,44 @@
 # Pendências — GRADIP Plataforma
 
+## Próximos pacotes — ordem vigente de 04/12/2026
+
+- [ ] **B10 primeiro:** Estrutura Curricular e dados de preparação da grade, com contratos do legado e funcionamento completo no app. Não incluir as áreas/permissões/etapas de B11.
+- [ ] **B8 depois de B10:** BUSP, com fontes/regras levantadas e formulário/configurações/gerenciador juntos.
+- [ ] **B9 depois de B8:** Intercâmbio, inclusão e exclusão com seus contratos e atendimento completos.
+- [ ] **B11 adiado para depois de B8/B9:** aguardar especificação do responsável para áreas próprias de secretarias e docentes, permissões e fluxo especial da grade. Drive setorial permanece nesse pacote.
+
+[Decisão e limites](rodadas/2026-12-04-172-ordem-b10-b8-b9.md).
+
+## Paridade funcional e acervo — rodada 171 (04/12/2026)
+
+- [x] Registrar a premissa obrigatória de preservar regras, contratos e funcionalidades do legado, com correspondência de fontes e evidências por entrega. [Orientação](../docs/portal/PREMISSA_DE_PARIDADE_COM_LEGADO.md).
+- [ ] Aplicar e registrar essa correspondência nos próximos pacotes e correções; não foi declarada auditoria completa de paridade dos módulos existentes.
+- [ ] Conferência do responsável da rota da Colação no ambiente publicado após `2a45207`: ele informou estar fazendo deploy e iria testar; resultado ainda não informado.
+- [ ] Futuramente, definir a transferência das fontes e documentação antigas como acervo histórico sem execução na plataforma. Intenção registrada, trabalho não iniciado; migração de dados operacionais é assunto distinto.
+
+## B7 — homologação e formulário completo — rodadas 165–170
+
+- [x] Formulário de Colação, versões e anexos conectados ao atendimento da equipe.
+- [x] Fila humana de identificação, quatro etapas, parser/motor reaproveitados, confirmação humana e emissão/avisos em fila.
+- [x] Recuperação de transferência/resposta perdida e falha de encaminhamento testadas localmente.
+- [x] Revisão independente de `fa74994`: apto para integração local com ressalvas não bloqueantes; abertura real ainda pendente. [Parecer do Grok](https://github.com/caiolunardi/GRADIP_Plataforma/blob/5d819f0cfc626393cec78794639e12497873aec9/docs/auditorias/b7-pr73-20261203/PARECER.md).
+- [x] Correções locais de B7-AUD-001 a 005 e revalidação dos testes independentes, sem aceitar formalmente os defeitos. [Relatório](../docs/correcoes/b7-pr73-20261203/RELATORIO.md).
+- [x] Rechecagem independente de `7c19378`: APTO em `47f470a`; nenhum achado novo reproduzido pelo revisor.
+- [x] Publicação de `7c19378` para avaliação prévia informada pelo responsável: dois portais e 31 migrations, três novas, sem reimportação, FK zero. Atualização do Apps Script informada; execução concluída sem tarefas na captura.
+- [x] Reproduzir e corrigir bloqueio do calendário COL descoberto na avaliação: lista da consulta e lista da escrita divergiam. Testes anteriores preparavam diretamente o recebimento e não cobriam esse primeiro passo.
+- [x] Unificar prazo e semestre da Colação na configuração do app e ajustar escolhas do aluno aos moldes do legado; ano calculado no servidor, sem duplicar o editor em Diplomas. [Relatório da rodada 168](../docs/correcoes/b7-formulario-legado-20261203/RELATORIO.md).
+- [x] Jornada local sem configuração inicial, da tela de recebimento até as quatro etapas e acompanhamento; confirmação após resposta perdida, escolhas exclusivas e desativação/reabertura.
+- [x] Corrigir os campos do aluno: somente RG/CIN e certidão; históricos enviados/analisados pela equipe. Descrição da divergência e e-mail de acesso em leitura conferidos com o legado. [Rodada 169](rodadas/2026-12-03-169-b7-campos-aluno.md).
+- [x] Corrigir notificação e selo COL em Diplomas, entrada filtrável dos pedidos sem processo, detalhe/conferência no gerenciador, correspondência das linhas/páginas e bloqueio de interação durante consultas. [Rodada 170](rodadas/2026-12-04-170-b7-gerenciador.md).
+- [ ] Publicar o novo head e repetir a configuração única de prazo/semestre e o envio de ensaio pela interface. Nenhuma alteração adicional de Apps Script, migrations ou dependências desta correção.
+- [ ] Aceite do PR #73 antes da integração (D-015); parecer independente de `7c19378` não é aprovação automática do código posterior.
+- [ ] Confirmar versão do Web App existente e escopo Docs na homologação real, preservando o acionador atual.
+- [ ] Conferir modelos, signatário, concordância, cerimônia por colação, conjuntos curriculares ativos e ensaio com recursos Google reais autorizados.
+- [ ] Programar a janela e liberar novos pedidos reais de Colação somente após a conferência operacional. Os registros de ensaio continuam ensaio.
+- [ ] Migração dos processos e documentos antigos das planilhas: rodada própria, com plano, validação e preservação; não foi executada nesta implementação.
+
+[Contrato](../docs/formularios/COLACAO_DIPLOMAS.md) · [Evidências originais](../docs/formularios/validacao-b7/RELATORIO.md) · [Correções e revalidação](../docs/correcoes/b7-pr73-20261203/RELATORIO.md).
+
 ## Google Drive por setor — futuro B11
 
 - [x] Registrar a necessidade informada pelo responsável: opção de conectar/configurar o Drive de cada setor na área das secretarias.
@@ -18,15 +57,15 @@
 - [x] Regras de armazenamento decididas (01/12/2026): DOC-R05 a DOC-R08 em `docs/banco/REGRAS_DE_NEGOCIO.md`.
 - [x] DOC-R09 confirmada pelo responsável (01/12/2026, 22h08).
 - [x] Conexão com o Drive (rodada 162): PR #68 no main; adaptador, Web App e `-AtualizarPortais` (0059) feitos pelo responsável em 01/12/2026; primeiro PDF real gravado na pasta do aluno.
-- [x] Anexos dos formulários (rodada 163, DOC-R11) incorporados ao main e publicação informada em `3c69a14`, com 28 migrations conferidas (até 0060). Uso nos campos do B7 continua pendente.
-- [ ] B7: usar `campoAnexo`/`enviarAnexosDoPedido` no formulário da colação e `anexosDoPedido`/`renderAnexosDoPedido` na ficha do gerenciador, com os tipos de documento dos campos na migration do B7.
+- [x] Anexos dos formulários (rodada 163, DOC-R11) incorporados ao main e publicação informada em `3c69a14`, com 28 migrations conferidas (até 0060). Uso nos campos do B7 implementado na candidata da rodada 165; integração/publicação ainda pendentes.
+- [x] B7 candidato: preparação e transferência pelos componentes de anexos existentes, com tipos/campos por habilitação e leitura privada da equipe, sem apagar o histórico.
 
 ## Regras curriculares e contagem de créditos — rodada 161
 
 - [ ] Revisar e fazer o merge do PR do B6.
 - [ ] PC de casa: `-AtualizarPortais` (0058), `-Regras <REGRAS_CURRICULARES.xlsx> -Plano`, conferência do plano, carga sem `-Plano` e publicação.
 - [ ] Conferir com a equipe os conjuntos carregados e ativar os que entraram como rascunho.
-- [ ] B7: análise do histórico (colação e diplomas) com os conjuntos ATIVOS.
+- [x] B7 candidato: análise do histórico com os conjuntos ATIVOS e confirmação humana; calibração/conferência dos conjuntos reais permanece operacional.
 
 ## Trancamento parcial — rodada 160
 

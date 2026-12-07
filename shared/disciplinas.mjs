@@ -15,9 +15,8 @@ export function codigosDoTexto(v){const l=String(v??'').split(/[,;\n]+/).map(nor
 // EC-R05: 15 h por crédito-aula e 30 h por crédito-trabalho.
 export const cargaHoraria=(aula,trabalho)=>aula===null||trabalho===null?null:aula*15+trabalho*30;
 export const totalCreditos=(aula,trabalho)=>aula===null||trabalho===null?null:aula+trabalho;
-const credito=v=>v===null||(Number.isInteger(v)&&v>=0&&v<=99);
 const CONTROLE=/[\u0000-\u001f\u007f]/;
-const CAMPOS_FICHA=new Set(['id','versao','codigo','nome','universo','departamento','creditos_aula','creditos_trabalho','situacao','link_jupiter','codigos_anteriores']);
+const CAMPOS_FICHA=new Set(['id','versao','codigo','nome','universo','departamento','creditos_aula','creditos_trabalho','ch_total','situacao','link_jupiter','codigos_anteriores']);
 // Valida a ficha (cadastro manual ou alteração). Devolve {motivo,campo} ou null.
 export function validarFicha(d){
  if(!d||typeof d!=='object'||Array.isArray(d))return {motivo:'CAMPO_INVALIDO'};
@@ -28,8 +27,7 @@ export function validarFicha(d){
  if(typeof d.nome!=='string'||d.nome.trim().length<2||d.nome.length>300||CONTROLE.test(d.nome))return {motivo:'CAMPO_INVALIDO',campo:'nome'};
  if(!Object.hasOwn(UNIVERSOS,d.universo))return {motivo:'CAMPO_INVALIDO',campo:'universo'};
  if(d.departamento!==null&&(typeof d.departamento!=='string'||d.departamento.trim().length<2||d.departamento.length>60||CONTROLE.test(d.departamento)))return {motivo:'CAMPO_INVALIDO',campo:'departamento'};
- if(!credito(d.creditos_aula))return {motivo:'CREDITOS_INVALIDOS',campo:'creditos_aula'};
- if(!credito(d.creditos_trabalho))return {motivo:'CREDITOS_INVALIDOS',campo:'creditos_trabalho'};
+ // Créditos e carga não são editados aqui. Se vierem, a operação os ignora e nomeia a recusa.
  if(!SITUACOES_DA_FICHA.includes(d.situacao))return {motivo:'CAMPO_INVALIDO',campo:'situacao'};
  if(d.link_jupiter!==null&&(typeof d.link_jupiter!=='string'||!/^https:\/\/[^\s<>"]+$/.test(d.link_jupiter)||d.link_jupiter.length>500))return {motivo:'CAMPO_INVALIDO',campo:'link_jupiter'};
  const a=d.codigos_anteriores;

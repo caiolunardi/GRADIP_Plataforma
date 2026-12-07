@@ -10,11 +10,11 @@ import { MARCA, INSTANTE } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import {EQUIPE_SQL,MESTRE_ATOR} from '../pessoas-regras.mjs';
-import {servicoAberto,janelaVigente} from '../janelas-servicos.mjs';
-import {validarConfiguracao,consultaConfiguracao} from '../ins-formularios.mjs';
+import {servicoAberto,janelaVigente,servicoAbertoPorCodigo,janelaVigentePorCodigo} from '../janelas-servicos.mjs';
+import {validarConfiguracao,consultaConfiguracao,MODULOS_CONFIGURAVEIS_SQL} from '../ins-formularios.mjs';
 import {emEnsaio} from '../trt-modo.mjs';
 import {normalizarJanela} from '../../../shared/formularios-periodos.mjs';
-export {servicoAberto,janelaVigente};
+export {servicoAberto,janelaVigente,servicoAbertoPorCodigo,janelaVigentePorCodigo};
 
 export const MODULO = 'ins';
 
@@ -28,46 +28,50 @@ export const CODIGO_HABILITACAO = /^[0-9]{4}$/;
 // o serviço é achado pelo módulo do tipo de pedido.
 
 const parse=(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null;
-const foraDaLista="EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND modulo_codigo IN ('trt','hab','exc','trp'))";
-const ensaios=env=>({trt:emEnsaio(env),hab:emEnsaioHab(env),exc:emEnsaioExc(env),trp:emEnsaioTrp(env)});
+const servicoConfiguravelSql=`EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND modulo_codigo IN ${MODULOS_CONFIGURAVEIS_SQL})`;
+const ensaioCol=env=>env.PORTAL_REAL==='1'&&env.COL_LIBERADO!=='1';
+const ensaios=env=>({trt:emEnsaio(env),hab:emEnsaioHab(env),exc:emEnsaioExc(env),trp:emEnsaioTrp(env),col:ensaioCol(env)});
 const operacoesFormularios=[{
  codigo:'INS.CADASTROS.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ins_servicos',escopo:EQUIPE_SQL,
  validar:d=>Object.keys(d).some(k=>k!=='ano')||(d.ano!==undefined&&(!Number.isInteger(d.ano)||d.ano<1900||d.ano>2200))?{motivo:'CAMPO_INVALIDO',campo:'ano'}:null,
  montar:({dados,env,agora})=>({params:{ano:dados.ano??Number(new Date(Date.parse(agora)-10800000).getUTCFullYear())},escritas:[],leituras:[consultaConfiguracao(env.PORTAL_REAL==='1',emEnsaio(env),ensaios(env))]}),resultado:parse,
 },{
  codigo:'INS.SERVICO.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ins_servicos',entidadeId:d=>d.codigo,escopo:EQUIPE_SQL,validar:validarConfiguracao,
- montar:({dados:d,env})=>{
+ montar:montarConfiguracaoServico,resultado:parse,
+}];
+
+export function montarConfiguracaoServico({dados:d,env},{servicoSql='$entidade'}={}){
   const js=d.janelas.map(j=>({...j,...(j.remover?{}:normalizarJanela(j))})),params={versao:d.versao,regime:d.regime,ativo:d.ativo?1:0,ano:d.ano,ids:JSON.stringify(js.map(j=>j.id)),janelas:JSON.stringify(js)};
-  const precondicao=[['servico_configuravel','FORMULARIO_NAO_CONFIGURAVEL',foraDaLista],['versao','VERSAO_SUPERADA','EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=$entidade AND versao=$versao)']];
+  const precondicao=[['servico_configuravel','FORMULARIO_NAO_CONFIGURAVEL',servicoConfiguravelSql.replaceAll('$entidade',servicoSql)],['versao','VERSAO_SUPERADA',`EXISTS(SELECT 1 FROM ins_servicos WHERE codigo=${servicoSql} AND versao=$versao)`]];
   const escritas=[];
   for(let i=0;i<js.length;i++){
    const j=js[i],p='j'+i;
    Object.assign(params,{[p+'_id']:j.id,[p+'_periodo']:j.periodo,[p+'_versao']:j.versao,[p+'_ano']:Number(j.periodo.slice(0,4)),[p+'_semestre']:Number(j.periodo[4])});
    const id='$'+p+'_id',periodo='$'+p+'_periodo',ver='$'+p+'_versao';
-   precondicao.push([p+'_versao','VERSAO_SUPERADA',j.versao===0?`NOT EXISTS(SELECT 1 FROM ins_janelas WHERE id=${id} OR (servico_codigo=$entidade AND periodo_letivo_id=${periodo}))`:`EXISTS(SELECT 1 FROM ins_janelas WHERE id=${id} AND servico_codigo=$entidade AND periodo_letivo_id=${periodo} AND versao=${ver})`]);
+   precondicao.push([p+'_versao','VERSAO_SUPERADA',j.versao===0?`NOT EXISTS(SELECT 1 FROM ins_janelas WHERE id=${id} OR (servico_codigo=${servicoSql} AND periodo_letivo_id=${periodo}))`:`EXISTS(SELECT 1 FROM ins_janelas WHERE id=${id} AND servico_codigo=${servicoSql} AND periodo_letivo_id=${periodo} AND versao=${ver})`]);
    if(j.remover){
     precondicao.push([p+'_remocao','JANELA_COM_HISTORICO',`EXISTS(SELECT 1 FROM ins_janelas WHERE id=${id} AND abre_em>${INSTANTE}) AND NOT EXISTS(SELECT 1 FROM sol_solicitacoes WHERE janela_id=${id})`]);
     for(const campo of ['abre_em','fecha_em','periodo_letivo_id'])escritas.push(alteracao({tabela:'ins_janelas',registro:id,campo,operacao:'EXCLUSAO',anterior:campo,de:'ins_janelas',condicao:`id=${id}`}));
     escritas.push(`DELETE FROM ins_janelas WHERE id=${id} AND ${MARCA}`);continue;
    }
    Object.assign(params,{[p+'_abre']:j.abre_em,[p+'_fecha']:j.fecha_em});const abre='$'+p+'_abre',fecha='$'+p+'_fecha';
-   precondicao.push([p+'_sobreposicao','JANELAS_SOBREPOSTAS',`NOT EXISTS(SELECT 1 FROM ins_janelas WHERE servico_codigo=$entidade AND id NOT IN (SELECT value FROM json_each($ids)) AND abre_em<=${fecha} AND ${abre}<=fecha_em)`]);
+   precondicao.push([p+'_sobreposicao','JANELAS_SOBREPOSTAS',`NOT EXISTS(SELECT 1 FROM ins_janelas WHERE servico_codigo=${servicoSql} AND id NOT IN (SELECT value FROM json_each($ids)) AND abre_em<=${fecha} AND ${abre}<=fecha_em)`]);
    escritas.push(alteracao({tabela:'ins_periodos_letivos',registro:periodo,campo:'id',operacao:'INCLUSAO',novo:periodo,condicao:`NOT EXISTS(SELECT 1 FROM ins_periodos_letivos WHERE id=${periodo})`}),
     `INSERT INTO ins_periodos_letivos(id,ano,semestre,criado_em) SELECT ${periodo},$${p}_ano,$${p}_semestre,${INSTANTE} WHERE NOT EXISTS(SELECT 1 FROM ins_periodos_letivos WHERE id=${periodo}) AND ${MARCA}`);
    if(j.versao===0){
     for(const [campo,novo]of [['abre_em',abre],['fecha_em',fecha],['periodo_letivo_id',periodo]])escritas.push(alteracao({tabela:'ins_janelas',registro:id,campo,operacao:'INCLUSAO',novo}));
-    escritas.push(`INSERT INTO ins_janelas(id,servico_codigo,periodo_letivo_id,abre_em,fecha_em,criada_em,atualizada_em) SELECT ${id},$entidade,${periodo},${abre},${fecha},${INSTANTE},${INSTANTE} WHERE ${MARCA}`);
+    escritas.push(`INSERT INTO ins_janelas(id,servico_codigo,periodo_letivo_id,abre_em,fecha_em,criada_em,atualizada_em) SELECT ${id},${servicoSql},${periodo},${abre},${fecha},${INSTANTE},${INSTANTE} WHERE ${MARCA}`);
    }else{
     for(const[campo,novo]of [['abre_em',abre],['fecha_em',fecha]])escritas.push(alteracao({tabela:'ins_janelas',registro:id,campo,anterior:campo,novo,de:'ins_janelas',condicao:`id=${id} AND ${campo}<>${novo}`}));
     escritas.push(`UPDATE ins_janelas SET abre_em=${abre},fecha_em=${fecha},atualizada_em=${INSTANTE},versao=versao+1 WHERE id=${id} AND ${MARCA}`);
    }
   }
-  precondicao.push(['calendario_sazonal','JANELA_OBRIGATORIA',`($ativo=0 OR $regime='CONTINUO' OR EXISTS(SELECT 1 FROM json_each($janelas) WHERE coalesce(json_extract(value,'$.remover'),0)=0) OR EXISTS(SELECT 1 FROM ins_janelas WHERE servico_codigo=$entidade AND substr(periodo_letivo_id,1,4)=CAST(CAST($ano AS INTEGER) AS TEXT) AND id NOT IN (SELECT value FROM json_each($ids))))`]);
-  for(const[campo,novo]of [['regime','$regime'],['ativo','$ativo']])escritas.push(alteracao({tabela:'ins_servicos',registro:'$entidade',campo,anterior:campo,novo,de:'ins_servicos',condicao:`codigo=$entidade AND ${campo}<>${novo}`}));
-  escritas.push(`UPDATE ins_servicos SET regime=$regime,ativo=$ativo,versao=versao+1 WHERE codigo=$entidade AND ${MARCA}`);
+  precondicao.push(['calendario_sazonal','JANELA_OBRIGATORIA',`($ativo=0 OR $regime='CONTINUO' OR EXISTS(SELECT 1 FROM json_each($janelas) WHERE coalesce(json_extract(value,'$.remover'),0)=0) OR EXISTS(SELECT 1 FROM ins_janelas WHERE servico_codigo=${servicoSql} AND substr(periodo_letivo_id,1,4)=CAST(CAST($ano AS INTEGER) AS TEXT) AND id NOT IN (SELECT value FROM json_each($ids))))`]);
+  for(const[campo,novo]of [['regime','$regime'],['ativo','$ativo']])escritas.push(alteracao({tabela:'ins_servicos',registro:servicoSql,campo,anterior:campo,novo,de:'ins_servicos',condicao:`codigo=${servicoSql} AND ${campo}<>${novo}`}));
+  escritas.push(`UPDATE ins_servicos SET regime=$regime,ativo=$ativo,versao=versao+1 WHERE codigo=${servicoSql} AND ${MARCA}`);
   return{params,precondicao,escritas,detalheSucesso:"json_object('regime',$regime,'ativo',$ativo,'ano',$ano)",leituras:[consultaConfiguracao(env.PORTAL_REAL==='1',emEnsaio(env),ensaios(env))]};
- },resultado:parse,
-}];
+}
+
 
 export const operacoes = [
   ...operacoesFormularios,
@@ -108,13 +112,77 @@ operacoes.push({codigo:'INS.SETOR.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',en
   alteracao({tabela:'ins_unidades',registro:'$entidade',campo:'sigla'})
  ],leituras:[`SELECT id,sigla,nome,tipo_codigo,versao FROM ins_unidades WHERE id=$entidade AND ${MARCA}`]}),resultado:(_db,_id,l)=>l?.[0]??null});
 
+// Cadastro do administrador sobre a unidade que já existe (ins_unidades).
+// Ativo é encerrada_em nulo. O e-mail opcional é a caixa de ins_contatos_setor.
+// O vínculo da pessoa continua em pes_vinculos.unidade_id. Esta operação não
+// mexe na herança das regras do setor.
+const TIPOS_SETOR=['ADMINISTRATIVO','DEPARTAMENTO_ACADEMICO'];
+const SIGLA_SETOR=/^[A-Z0-9-]{1,40}$/;
+const EMAIL_SETOR=/^[^\s@<>]+@usp\.br$/;
+const DATA_FIM=`CASE WHEN $ativo=1 THEN NULL ELSE coalesce(encerrada_em, substr(${INSTANTE},1,10)) END`;
+const EMAIL_ATUAL=`(SELECT email FROM ins_contatos_setor WHERE unidade_id=u.id ORDER BY registrado_em, email LIMIT 1)`;
+const SETOR_JSON=`json_object('id',u.id,'nome',u.nome,'sigla',u.sigla,'tipo',u.tipo_codigo,'email_institucional',${EMAIL_ATUAL},'ativo',CASE WHEN u.encerrada_em IS NULL THEN 1 ELSE 0 END,'encerrada_em',u.encerrada_em,'versao',u.versao)`;
+function normalizarSetor(d){
+  if(!d||typeof d!=='object'||Object.keys(d).some(k=>!['id','nome','sigla','tipo','email_institucional','ativo','versao'].includes(k)))return null;
+  if(typeof d.nome!=='string'||d.nome.trim().length<2||d.nome.trim().length>200||/[\u0000-\u001f]/.test(d.nome))return null;
+  if(typeof d.sigla!=='string'||!SIGLA_SETOR.test(d.sigla.trim().toUpperCase()))return null;
+  if(typeof d.tipo!=='string'||!/^[A-Za-z0-9_]{2,40}$/.test(d.tipo.trim())||typeof d.ativo!=='boolean'||!Number.isInteger(d.versao)||d.versao<0)return null;
+  const email=d.email_institucional==null||d.email_institucional===''?null:String(d.email_institucional).trim().toLowerCase();
+  if(email!==null&&(email.length>254||!EMAIL_SETOR.test(email)))return null;
+  return {nome:d.nome.trim(),sigla:d.sigla.trim().toUpperCase(),tipo:d.tipo.trim().toUpperCase(),email,ativo:d.ativo?1:0,versao:d.versao};
+}
+operacoes.push({codigo:'INS.SETORES.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ins_unidades',entidadeId:()=>null,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
+ validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
+ montar:()=>({escritas:[],leituras:[`SELECT json_object('setores',json(coalesce((SELECT json_group_array(${SETOR_JSON}) FROM (SELECT * FROM ins_unidades ORDER BY CASE WHEN encerrada_em IS NULL THEN 0 ELSE 1 END, sigla, id) AS u),json_array()))) AS dados WHERE ${MARCA}`]}),resultado:parse});
+operacoes.push({codigo:'INS.SETORES.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ins_unidades',uuids:['id'],entidadeId:d=>d.id,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
+ async validar(d,{db}){
+  const s=normalizarSetor(d);if(!s)return{motivo:'CAMPO_INVALIDO'};
+  if(TIPOS_SETOR.includes(s.tipo))return null;
+  if(s.versao===0)return{motivo:'CAMPO_INVALIDO',campo:'tipo'};
+  const atual=(await todas(db,'SELECT tipo_codigo FROM ins_unidades WHERE id=$id',{id:d.id})).linhas[0];
+  return atual?.tipo_codigo===s.tipo?null:{motivo:'CAMPO_INVALIDO',campo:'tipo'};
+ },
+ montar({dados}){const s=normalizarSetor(dados);
+  const params={nome:s.nome,sigla:s.sigla,tipo:s.tipo,email:s.email,ativo:s.ativo,versao:s.versao};
+  const fimNovo=`CASE WHEN $ativo=1 THEN NULL ELSE substr(${INSTANTE},1,10) END`;
+  const precondicao=[
+   ['versao','VERSAO_SUPERADA',"(($versao=0 AND NOT EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade)) OR EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade AND versao=$versao))"],
+   ['sigla_livre','SIGLA_EM_USO',"NOT EXISTS(SELECT 1 FROM ins_unidades WHERE sigla=$sigla AND ambito='IPUSP' AND id<>$entidade)"],
+   ['email_livre','EMAIL_EM_USO','($email IS NULL OR NOT EXISTS(SELECT 1 FROM ins_contatos_setor WHERE email=$email AND unidade_id<>$entidade))'],
+   ['email_preservado','CONTATO_NAO_REMOVIDO','($email IS NOT NULL OR NOT EXISTS(SELECT 1 FROM ins_contatos_setor WHERE unidade_id=$entidade))'],
+  ];
+  const escritas=[
+   `INSERT INTO ins_tipos_unidade(codigo,nome) SELECT $tipo,CASE $tipo WHEN 'DEPARTAMENTO_ACADEMICO' THEN 'Departamento acadêmico' WHEN 'ADMINISTRATIVO' THEN 'Administrativo' ELSE $tipo END WHERE ${MARCA} AND NOT EXISTS(SELECT 1 FROM ins_tipos_unidade WHERE codigo=$tipo)`,
+  ];
+  for(const [campo,novo] of [['nome','$nome'],['sigla','$sigla'],['tipo_codigo','$tipo']]){
+   escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo,operacao:'INCLUSAO',novo,condicao:'$versao=0'}));
+   escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo,anterior:campo,novo,de:'ins_unidades',condicao:`id=$entidade AND $versao>0 AND ${campo} IS NOT ${novo}`}));
+  }
+  escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo:'encerrada_em',operacao:'INCLUSAO',novo:fimNovo,condicao:'$versao=0 AND $ativo=0'}));
+  escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo:'encerrada_em',anterior:'encerrada_em',novo:DATA_FIM,de:'ins_unidades',condicao:`id=$entidade AND $versao>0 AND encerrada_em IS NOT ${DATA_FIM}`}));
+  escritas.push(`INSERT INTO ins_unidades(id,sigla,nome,ambito,tipo_codigo,encerrada_em,criada_em,atualizada_em) SELECT $entidade,$sigla,$nome,'IPUSP',$tipo,${fimNovo},${INSTANTE},${INSTANTE} WHERE $versao=0 AND ${MARCA}`);
+  escritas.push(`UPDATE ins_unidades SET sigla=$sigla,nome=$nome,tipo_codigo=$tipo,encerrada_em=${DATA_FIM},atualizada_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND $versao>0 AND ${MARCA}`);
+  escritas.push(alteracao({tabela:'ins_contatos_setor',registro:'$email',campo:'unidade_id',operacao:'INCLUSAO',novo:'$entidade',condicao:'$email IS NOT NULL AND NOT EXISTS(SELECT 1 FROM ins_contatos_setor WHERE unidade_id=$entidade)'}));
+  escritas.push(`INSERT INTO ins_contatos_setor(email,unidade_id,registrado_em) SELECT $email,$entidade,${INSTANTE} WHERE $email IS NOT NULL AND NOT EXISTS(SELECT 1 FROM ins_contatos_setor WHERE unidade_id=$entidade) AND ${MARCA}`);
+  escritas.push(alteracao({tabela:'ins_contatos_setor',registro:'email',campo:'email',anterior:'email',novo:'$email',de:'ins_contatos_setor',condicao:'unidade_id=$entidade AND $email IS NOT NULL AND email<>$email AND email=(SELECT email FROM ins_contatos_setor WHERE unidade_id=$entidade ORDER BY registrado_em, email LIMIT 1)'}));
+  escritas.push(`UPDATE ins_contatos_setor SET email=$email WHERE unidade_id=$entidade AND $email IS NOT NULL AND email<>$email AND email=(SELECT email FROM ins_contatos_setor WHERE unidade_id=$entidade ORDER BY registrado_em, email LIMIT 1) AND ${MARCA}`);
+  return {params,precondicao,escritas,detalheSucesso:`json_object('sigla',$sigla,'tipo',$tipo,'ativo',$ativo,'desativado',CASE WHEN $versao>0 AND $ativo=0 AND EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade AND encerrada_em IS NULL) THEN 1 ELSE 0 END)`,leituras:[`SELECT ${SETOR_JSON} AS dados FROM ins_unidades AS u WHERE u.id=$entidade AND ${MARCA}`]};
+ },resultado:parse});
+
 // INS.SERVICOS.CONSULTAR (leitura): os serviços dos módulos e se cada um
 // está aberto no instante dado. Falha ao ler as janelas fecha tudo (INS-R05).
 export async function servicosParaAluno(db, instante) {
   try {
-    const { linhas } = await todas(db, `SELECT s.codigo, s.modulo_codigo, ${servicoAberto('s.modulo_codigo', '$instante')} AS aberto FROM ins_servicos AS s WHERE s.ativo = 1 AND s.modulo_codigo IS NOT NULL ORDER BY s.codigo`, { instante });
+    const { linhas } = await todas(db, `SELECT s.codigo, s.modulo_codigo, ${servicoAbertoPorCodigo('s.codigo', '$instante')} AS aberto FROM ins_servicos AS s WHERE s.ativo = 1 AND s.modulo_codigo IS NOT NULL ORDER BY s.codigo`, { instante });
     return { leitura: 'OK', servicos: linhas.map((l) => ({ codigo: l.codigo, modulo: l.modulo_codigo, aberto: l.aberto === 1 })) };
   } catch {
     return { leitura: 'FALHOU', servicos: [] };
   }
+}
+
+// Referência acadêmica compartilhada: o consumidor compõe estas instruções no
+// próprio batch; a escrita institucional permanece sob responsabilidade de ins.
+export function instrucoesPeriodo({id='$periodo',ano='$ano',semestre='$semestre'}={}){
+ return [alteracao({tabela:'ins_periodos_letivos',registro:id,campo:'id',operacao:'INCLUSAO',novo:id,condicao:`NOT EXISTS(SELECT 1 FROM ins_periodos_letivos WHERE id=${id})`}),
+  `INSERT INTO ins_periodos_letivos(id,ano,semestre,criado_em) SELECT ${id},${ano},${semestre},${INSTANTE} WHERE NOT EXISTS(SELECT 1 FROM ins_periodos_letivos WHERE id=${id}) AND ${MARCA}`];
 }

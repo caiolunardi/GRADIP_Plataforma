@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cenarioP3, ENV_P3, entrar, pedir, ORIGEM_ALUNO } from './apoio/p3.mjs';
-import { uuid, P, I, S, sql, um, relogio } from './apoio/cenario.mjs';
+import { uuid, P, I, S, AGORA, sql, um, relogio } from './apoio/cenario.mjs';
 import { DECLARACAO } from '../../worker/banco/modulos/trt.mjs';
 
 const env={...ENV_P3,MODULOS_HABILITADOS:ENV_P3.MODULOS_HABILITADOS+',trt'};
@@ -68,7 +68,8 @@ test('TRT: serviço fechado e sessão revogada entre preparação e batch impede
 
 test('TRT: solicitações próprias não vazam entre contas; aluno não lê a fila nem justificativas da equipe',async t=>{
  const c=await criar(t);const d=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);
- const outro=await entrar(c,{sub:'sub-novo-trt',email:'novo-trt@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(outro.status,200);
+ await c.db.prepare("INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) VALUES('novo-trt@exemplo.invalid',?1,'OUTRO',0,'EQUIPE',?2)").bind(P.OUTRA,AGORA).run();
+ const outro=await entrar(c,{sub:'sub-novo-trt',email:'novo-trt@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(outro.status,200,JSON.stringify(outro.corpo));
  const boot=await c.chamar('TRT.FORMULARIO.CONSULTAR',{},novo(),outro.enviar);assert.equal(boot.corpo.resultado.pedidos.length,0);assert.equal(boot.corpo.resultado.pendente,0);
  for(const codigo of ['TRT.PEDIDOS.LISTAR','TRT.PEDIDO.ABRIR','TRT.PEDIDO.CONCLUIR']){const r=await c.chamar(codigo,codigo==='TRT.PEDIDOS.LISTAR'?{}:{id:d.id,versao:1});assert.equal(r.status,403);}
  const nenhuma=await pedir(c.api,'POST','/api/operacoes/TRT.FORMULARIO.CONSULTAR',{corpo:{execucao_id:novo(),dados:{}},origem:ORIGEM_ALUNO});assert.equal(nenhuma.status,401);

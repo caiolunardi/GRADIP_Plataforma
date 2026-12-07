@@ -1,0 +1,24 @@
+{
+  "base_remota": "d5f3d475c41e5f219b1bb30da8b579d4a3fa266d",
+  "arvore_base": "9f4d5c3d9a9a68ef584a13909cc1fe5c1b046e72",
+  "diff_check_saida": 0,
+  "diferencas_em_arquivos_protegidos": [],
+  "auditoria_original_inalterada_sha256": {
+    "tests/auditoria-b7/LEIA-ME.md": "bea5bae5062b3b514e7dd26fa9fc21f0632b3c69f18b285b36bda3b714732833",
+    "tests/auditoria-b7/PROVENIENCIA.json": "acd735f2832cfcb127b32c622ed9572638a5f9e3a14d9f34895be9faf950eb8e",
+    "tests/auditoria-b7/correcao-retida.test.mjs": "5930115fe781be9f163493fb81ba1f03aed7bed1737063713f661a497215a30a",
+    "tests/auditoria-b7/csv-formula.test.mjs": "ed5726dceac8d15e519742f451e6c2e081b0eef8f2d11b76226c90ee7eebceff",
+    "tests/auditoria-b7/jornada-worker.test.mjs": "c45b90c58a8fa0988cda4a413842354d530e7f1019890f9efc460511c6a3c370",
+    "tests/auditoria-b7/leitura-sem-resumo.test.mjs": "8f637ea73c49f5e410a58969c7620e961d4752f3033f772ca90c19721fbf1ca0",
+    "tests/auditoria-b7/regras-ambiguas.test.mjs": "446d5feb5c05d73be527de5e43f3aa9918e18595de69d6278fff48376ae32e1c"
+  },
+  "caminhos_protegidos": [
+    "tests/auditoria-b7",
+    "migrations",
+    "docs/banco",
+    "adaptador",
+    "package.json",
+    "package-lock.json",
+    "worker/banco/campos.mjs"
+  ]
+}

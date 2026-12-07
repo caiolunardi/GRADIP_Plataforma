@@ -67,8 +67,8 @@ test("P3: URL inválida dá fallback identificável e rota canônica",()=>{
  assert.equal(resolveRoute("#/aluno/abertura-form","aluno").invalid,undefined);
  assert.equal(resolveRoute("#/%E0%A4%A","aluno").invalid,true);
 });
-test("P3: catálogo com 33 rotas renderiza todas sem exceção",()=>{
- assert.equal(modulos.length,33);
+test("P3: catálogo com 38 rotas renderiza todas sem exceção",()=>{
+ assert.equal(modulos.length,38);
  for(const m of modulos){
   const s=state(m.id);
   assert.ok(renderPage(s).length>0,m.id);

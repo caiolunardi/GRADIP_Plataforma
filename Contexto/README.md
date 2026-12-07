@@ -15,6 +15,10 @@ Leia, nesta ordem:
 
 Não confundir este laboratório com os apps atuais em produção. Nenhum dado institucional real ou token deve ser usado no beta visual.
 
+**Premissa obrigatória de implementação (04/12/2026):** preservar contratos, regras e funcionalidades do [legado Apps Script](https://github.com/caiolunardi/Sistemas_IPUSP_GoogleScript), conforme as decisões vigentes do responsável. Consultar a fonte do sistema e registrar a correspondência regra → implementação → evidência, incluindo a jornada do aluno até a equipe. Leia [AGENTS.md](../AGENTS.md) e a [premissa detalhada](../docs/portal/PREMISSA_DE_PARIDADE_COM_LEGADO.md). Transferir as fontes antigas para acervo histórico é intenção futura, não tarefa iniciada.
+
+**Critério obrigatório para formulários:** entregar formulário, gerenciador, funcionalidades e configurações operacionais funcionando de ponta a ponta no app. A jornada de validação começa na primeira configuração pela interface, antes de enviar e atender o pedido; SQL de preparação não substitui essa prova. Configurações ou integrações pendentes impedem declarar a entrega integralmente concluída. Ver a diretriz permanente de 03/12 em [DECISOES.md](DECISOES.md) e o [circuito obrigatório](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md#2-unidade-de-entrega-obrigatória).
+
 ## Planejamento futuro — Laravel/USPdev
 
 Após concluir e validar o portal atual, consultar o [roadmap Laravel/USPdev](../docs/portal/ROADMAP_LARAVEL_USPDEV.md) e o [levantamento de fontes](../docs/portal/USPDEV_LEVANTAMENTO_2026-12-04.md). A frente possui etapas L00–L11 próprias e não substitui o cronograma B vigente. Registro desta documentação: [04/12/2026](rodadas/2026-12-04-planejamento-laravel-uspdev.md). Revalidar o estado do código, das implantações e dos pacotes antes de executar.

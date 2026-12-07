@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join, dirname, basename } from 'node:path';
+import { join, dirname, basename, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { unidadeDeTrabalho, autorizacaoConta, MARCA } from '../../worker/banco/unidade.mjs';
 import { injecaoPermitida, identidadeDeTeste } from '../../worker/banco/identidade.mjs';
@@ -21,7 +21,7 @@ const escritas = (texto) => [...texto.matchAll(/\b(INSERT INTO|UPDATE|DELETE FRO
 test('PES-R08: cada módulo do Worker só escreve nas tabelas do próprio módulo; o cadastro só é gravado por pes', () => {
   const fora = [];
   for (const f of arquivos(join(WORKER, 'modulos'))) {
-    const modulo = basename(f, '.mjs');
+    const modulo = relative(join(WORKER,'modulos'),f).split(sep)[0].replace(/\.mjs$/,'');
     for (const e of escritas(readFileSync(f, 'utf8'))) if (!e.tabela.startsWith(`${modulo}_`)) fora.push(`${modulo}: ${e.verbo} ${e.tabela}`);
   }
   assert.deepEqual(fora, []);
@@ -37,8 +37,9 @@ test('ADR-B004: fora dos módulos, só a unidade de trabalho escreve, e só a ma
 
 test('DOC-R04 AUD-R07: nenhuma pasta, documento ou pedido é apagado; cancelamento de janela futura tem guarda e auditoria', () => {
   const apagam = arquivos(WORKER).flatMap((f) => escritas(readFileSync(f, 'utf8')).filter((e) => e.verbo === 'DELETE FROM').map((e) => `${basename(f)}: ${e.tabela}`));
+  // B10: apenas vínculos substituídos e recibos de revisão; catálogo, currículos, importações e histórico nunca são apagados.
   // B3: o código anterior registrado por engano sai pela ficha (a retirada fica em ec_historico).
-  assert.deepEqual([...new Set(apagam)].sort(), ['aud.mjs: aud_navegacao', 'ec.mjs: ec_codigos_anteriores', 'ins.mjs: ins_janelas', 'unidade.mjs: sis_execucoes_em_curso']);
+  assert.deepEqual([...new Set(apagam)].sort(), ['aud.mjs: aud_navegacao', 'ec.mjs: ec_codigos_anteriores', 'estrutura.mjs: ec_ajustes_disciplina', 'estrutura.mjs: ec_ajustes_oferta', 'estrutura.mjs: ec_codigos_anteriores', 'importacao-estrutura.mjs: ec_ofertas', 'importacao-estrutura.mjs: ec_requisitos', 'importacao-estrutura.mjs: ec_revisao_paginas', 'ins.mjs: ins_janelas', 'unidade.mjs: sis_execucoes_em_curso']);
   // Exceção aprovada no plano 150: apenas programação futura, sem pedido, com exclusão auditada.
   const ins=readFileSync(join(WORKER,'modulos','ins.mjs'),'utf8');
   assert.ok(ins.includes("'JANELA_COM_HISTORICO'"));assert.ok(ins.includes('abre_em>${INSTANTE}'));assert.ok(ins.includes('NOT EXISTS(SELECT 1 FROM sol_solicitacoes WHERE janela_id=${id})'));assert.ok(ins.includes("operacao:'EXCLUSAO'"));
@@ -46,9 +47,9 @@ test('DOC-R04 AUD-R07: nenhuma pasta, documento ou pedido é apagado; cancelamen
 
 test('DP-26: as reações à incorporação são declaradas pelos módulos (ace, doc, sol), cada uma com as próprias escritas presas à marca', () => {
   const r = reacoesDe('pes.PESSOA_INCORPORADA');
-  assert.deepEqual(r.map((x) => x.modulo), ['ace', 'doc', 'sol']);
+  assert.deepEqual(r.map((x) => x.modulo), ['ace', 'doc', 'sol', 'dip']);
   for (const x of r) for (const sql of x.instrucoes()) { assert.ok(sql.includes(MARCA)); for (const e of escritas(sql)) assert.ok(e.tabela.startsWith(`${x.modulo}_`) || e.tabela === 'aud_alteracoes', `${x.modulo}: ${e.tabela}`); }
-  assert.deepEqual(r.flatMap((x) => x.conflitos.map((c) => c[1])), ['ATRIBUICAO_VIGENTE_DUPLICADA', 'PASTA_DA_PESSOA_DUPLICADA']);
+  assert.deepEqual(r.flatMap((x) => x.conflitos.map((c) => c[1])), ['ATRIBUICAO_VIGENTE_DUPLICADA', 'PASTA_DA_PESSOA_DUPLICADA', 'PROCESSO_COLACAO_DUPLICADO']);
   assert.ok(readFileSync(join(WORKER, 'modulos', 'pes.mjs'), 'utf8').includes("reacoesDe(FATO_INCORPORACAO"), 'pes publica o fato sem nomear quem reage');
 });
 
@@ -103,9 +104,9 @@ test('P3 ACE-R01: só api.mjs emite as identidades de sessão, de entrada e do a
   const emissores = {};
   for (const f of arquivos(WORKER).filter((x) => basename(x) !== 'identidade.mjs')) {
     const t = readFileSync(f, 'utf8');
-    for (const fn of ['identidadeDaSessao', 'identidadeDeEntrada', 'identidadeDoAdaptador', 'identidadeDeRotina', 'identidadeDeTeste']) if (new RegExp(`\\b${fn}\\(`).test(t)) (emissores[fn] ??= []).push(basename(f));
+    for (const fn of ['identidadeDaSessao', 'identidadeDeEntrada', 'identidadeDoAdaptador', 'identidadeDeRotina', 'identidadeDeReacao', 'identidadeDeTeste']) if (new RegExp(`\\b${fn}\\(`).test(t)) (emissores[fn] ??= []).push(basename(f));
   }
-  assert.deepEqual(emissores, { identidadeDaSessao: ['api.mjs'], identidadeDeEntrada: ['api.mjs'], identidadeDoAdaptador: ['api.mjs'], identidadeDeRotina: ['rotinas.mjs'] });
+  assert.deepEqual(emissores, { identidadeDaSessao: ['api.mjs'], identidadeDeEntrada: ['api.mjs'], identidadeDoAdaptador: ['api.mjs'], identidadeDeRotina: ['rotinas.mjs'], identidadeDeReacao:['servico.mjs'] });
 });
 
 test('P3: a configuração publicada tem as rotinas agendadas e os prazos propostos, e nenhum cliente, domínio ou origem real', async () => {

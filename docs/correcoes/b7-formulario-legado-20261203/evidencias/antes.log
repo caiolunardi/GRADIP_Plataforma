@@ -1,0 +1,161 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✖ COL: abertura em dezembro, encerramento em janeiro e semestre da colação são salvos juntos sem período prévio (671.41493ms)
+✖ COL: ano da habilitação vem do semestre configurado no servidor, inclusive com ano enviado diferente ou ausente (362.643817ms)
+✖ COL: falha ao salvar a referência desfaz calendário, período novo e versão do serviço (373.879185ms)
+✖ COL: referência alterada entre preparo e execução não deixa calendário parcialmente salvo (304.920304ms)
+✖ COL: configuração completa exige edição de Formulários e de Diplomas, sem ampliar autorização (373.523939ms)
+✖ COL: trocar semestre não reutiliza a janela aberta da referência anterior; calendário antigo e pedidos ficam preservados (311.403798ms)
+✖ COL: confirmação da mesma gravação é única e permissão revogada após preparo recusa a configuração inteira (333.542338ms)
+✔ COL: prazo inválido ou semestre fora do contrato não grava parte da configuração (347.096082ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 1
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4425.079257
+
+✖ failing tests:
+
+test at tests/banco/p4_col_recebimento.test.mjs:16:1
+✖ COL: abertura em dezembro, encerramento em janeiro e semestre da colação são salvos juntos sem período prévio (671.41493ms)
+  AssertionError [ERR_ASSERTION]: {"resposta":"RECUSADO","motivo":"CAMPO_INVALIDO","antesDoBatch":true,"registrada":true,"instante":"2027-03-01T12:00:00.000Z","custo":{"instrucoes":1,"linhas_lidas":5,"linhas_escritas":8}}
+  + actual - expected
+
+  + 'RECUSADO'
+  - 'SUCESSO'
+
+      at ok (file://<workspace>/GRADIP-b7-antes-pedido/tests/banco/p4_col_recebimento.test.mjs:6:51)
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-pedido/tests/banco/p4_col_recebimento.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'RECUSADO',
+    expected: 'SUCESSO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_recebimento.test.mjs:22:1
+✖ COL: ano da habilitação vem do semestre configurado no servidor, inclusive com ano enviado diferente ou ausente (362.643817ms)
+  AssertionError [ERR_ASSERTION]: {"resposta":"RECUSADO","motivo":"CAMPO_INVALIDO","antesDoBatch":true,"registrada":true,"instante":"2027-03-01T12:00:00.000Z","custo":{"instrucoes":1,"linhas_lidas":5,"linhas_escritas":8}}
+  + actual - expected
+
+  + 'RECUSADO'
+  - 'SUCESSO'
+
+      at ok (file://<workspace>/GRADIP-b7-antes-pedido/tests/banco/p4_col_recebimento.test.mjs:6:51)
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-pedido/tests/banco/p4_col_recebimento.test.mjs:23:28)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'RECUSADO',
+    expected: 'SUCESSO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_recebimento.test.mjs:29:1
+✖ COL: falha ao salvar a referência desfaz calendário, período novo e versão do serviço (373.879185ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'RECUSADO'
+  - 'FALHA'
+
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-pedido/tests/banco/p4_col_recebimento.test.mjs:30:171)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'RECUSADO',
+    expected: 'FALHA',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_recebimento.test.mjs:33:1
+✖ COL: referência alterada entre preparo e execução não deixa calendário parcialmente salvo (304.920304ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(p.plano)
+
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-pedido/tests/banco/p4_col_recebimento.test.mjs:34:158)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_recebimento.test.mjs:37:1
+✖ COL: configuração completa exige edição de Formulários e de Diplomas, sem ampliar autorização (373.523939ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 0
+
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-pedido/tests/banco/p4_col_recebimento.test.mjs:38:176)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_recebimento.test.mjs:42:1
+✖ COL: trocar semestre não reutiliza a janela aberta da referência anterior; calendário antigo e pedidos ficam preservados (311.403798ms)
+  AssertionError [ERR_ASSERTION]: {"resposta":"RECUSADO","motivo":"CAMPO_INVALIDO","antesDoBatch":true,"registrada":true,"instante":"2027-03-01T12:00:00.000Z","custo":{"instrucoes":1,"linhas_lidas":5,"linhas_escritas":8}}
+  + actual - expected
+
+  + 'RECUSADO'
+  - 'SUCESSO'
+
+      at ok (file://<workspace>/GRADIP-b7-antes-pedido/tests/banco/p4_col_recebimento.test.mjs:6:51)
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-pedido/tests/banco/p4_col_recebimento.test.mjs:43:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'RECUSADO',
+    expected: 'SUCESSO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_recebimento.test.mjs:54:1
+✖ COL: confirmação da mesma gravação é única e permissão revogada após preparo recusa a configuração inteira (333.542338ms)
+  AssertionError [ERR_ASSERTION]: {"resposta":"RECUSADO","motivo":"CAMPO_INVALIDO","antesDoBatch":true,"registrada":true,"instante":"2027-03-01T12:00:00.000Z","custo":{"instrucoes":1,"linhas_lidas":5,"linhas_escritas":8}}
+  + actual - expected
+
+  + 'RECUSADO'
+  - 'SUCESSO'
+
+      at ok (file://<workspace>/GRADIP-b7-antes-pedido/tests/banco/p4_col_recebimento.test.mjs:6:51)
+      at TestContext.<anonymous> (file://<workspace>/GRADIP-b7-antes-pedido/tests/banco/p4_col_recebimento.test.mjs:55:59)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'RECUSADO',
+    expected: 'SUCESSO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

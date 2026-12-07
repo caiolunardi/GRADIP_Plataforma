@@ -1,0 +1,88 @@
+{
+  "base": "7c1937814ca04d735343c44b31436ca397d415d1",
+  "testes": [
+    {
+      "log": "antes.log",
+      "tests": 3,
+      "pass": 0,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "depois.log",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "banco.log",
+      "tests": 349,
+      "pass": 349,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "b7.log",
+      "tests": 81,
+      "pass": 81,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "auditoria.log",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "frontend.log",
+      "tests": 173,
+      "pass": 173,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "operador-login.log",
+      "tests": 28,
+      "pass": 28,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "log": "navegador.log",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  ],
+  "fontes_alteradas": 6,
+  "sintaxe_ok": 6,
+  "sem_alteracao": [
+    "migrations",
+    "docs/banco/ddl",
+    "adaptador",
+    "package.json",
+    "package-lock.json",
+    "tests/auditoria-b7"
+  ],
+  "migrations": {
+    "arquivos": 31,
+    "conferencias": 162
+  },
+  "builds": {
+    "aluno": 0,
+    "servidores": 0
+  },
+  "limite": "Validação local do executor; sem nova homologação independente e sem recursos Google/D1 remotos."
+}

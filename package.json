@@ -18,6 +18,9 @@
     "test": "node --test tests/frontend/*.test.mjs",
     "test:frontend": "node --test tests/frontend/*.test.mjs",
     "test:banco": "node --test tests/banco/*.test.mjs",
+    "test:b7": "node scripts/testar-b7.mjs",
+    "test:b7:auditoria": "node scripts/testar-b7.mjs --auditoria",
+    "test:b7:e2e": "node scripts/testar-b7.mjs --navegador",
     "test:trt": "node --test tests/frontend/trancamento-total.test.mjs tests/banco/p4_trt.test.mjs",
     "test:trt:e2e": "node --test tests/trt/browser.test.mjs",
     "test:trt:all": "node --test --test-concurrency=1 tests/frontend/trancamento-total.test.mjs tests/banco/p4_trt.test.mjs tests/trt/browser.test.mjs",
@@ -27,12 +30,18 @@
     "test:p4:perf": "playwright test -c playwright.p4.config.mjs --grep @perf",
     "test:p4:all": "playwright test -c playwright.p4.config.mjs",
     "test:p4:report": "node scripts/p4-report.mjs",
-    "test:p4:fix": "playwright test -c playwright.p4.config.mjs --grep @fix"
+    "test:p4:fix": "playwright test -c playwright.p4.config.mjs --grep @fix",
+    "test:b10": "node scripts/testar-b10.mjs",
+    "test:b10:e2e": "node scripts/testar-b10.mjs --navegador"
   },
   "devDependencies": {
-    "vite": "^7.1.0",
-    "wrangler": "^4.40.0",
+    "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.0",
-    "@axe-core/playwright": "4.14.0"
+    "vite": "^7.1.0",
+    "wrangler": "^4.40.0"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438",
+    "tesseract.js": "7.0.0"
   }
 }

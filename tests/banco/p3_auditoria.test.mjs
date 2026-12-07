@@ -14,7 +14,7 @@ import { conferirCorrente, canonicoDoEvento, FORMATO_SELO, ZEROS, COLUNAS_EVENTO
 import { unidadeDeTrabalho, executar } from '../../worker/banco/unidade.mjs';
 import { CAMPOS } from '../../worker/banco/campos.mjs';
 
-const comP3 = (fn) => async () => { const c = await cenarioP3(); try { await fn(c); } finally { await c.fechar(); } };
+const comP3 = (fn) => async () => { const c = await cenarioP3(); try { await c.db.prepare('INSERT INTO ace_mestres (pessoa_id, identidade_id, registrada_em) VALUES (?1, ?2, ?3)').bind(P.EQUIPE, I.EQUIPE, AGORA).run(); await fn(c); } finally { await c.fechar(); } };
 const sha = (t) => createHash('sha256').update(t).digest('hex');
 const mais = (iso, ms) => new Date(Date.parse(iso) + ms).toISOString();
 const DIA = 24 * 3600000;
@@ -206,6 +206,7 @@ test('DP-21: nome, e-mail, N2 pessoal e texto livre ficam com valor_omitido = 1;
   assert.deepEqual(estado, [{ operacao_registro: 'INCLUSAO', valor_anterior: null, valor_novo: 'RECEBIDO', valor_omitido: 0 }, { operacao_registro: 'ALTERACAO', valor_anterior: 'RECEBIDO', valor_novo: 'CONCLUIDO', valor_omitido: 0 }]);
   // Por último: a revogação encerra as sessões da equipe (ACE-R06).
   const v = (await um(c.db, 'SELECT versao FROM ace_atribuicoes WHERE id = ?1', uuid(32))).versao;
+  await c.db.prepare('DELETE FROM ace_mestres WHERE pessoa_id=?1').bind(P.EQUIPE).run();
   await c.servico.alterar('ACE.ATRIBUICAO.REVOGAR', { identidade: c.quem.gestor, execucao_id: uuid(2504), dados: { id: uuid(32), versao: v, motivo: 'Justificativa fictícia em texto livre' } });
   const rev = await trilha(uuid(2504));
   assert.deepEqual(rev.find((x) => x.campo === 'motivo_revogacao'), { tabela: 'ace_atribuicoes', campo: 'motivo_revogacao', operacao_registro: 'ALTERACAO', valor_anterior: null, valor_novo: null, valor_omitido: 1 });

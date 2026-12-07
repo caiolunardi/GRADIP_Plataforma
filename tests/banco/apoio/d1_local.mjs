@@ -19,10 +19,13 @@ const exigir = createRequire(join(FERRAMENTAS, 'package.json'));
 export const WRANGLER_BIN = join(dirname(exigir.resolve('wrangler/package.json')), 'bin', 'wrangler.js');
 export const versaoWrangler = () => exigir('wrangler/package.json').version;
 const wrangler = await import(pathToFileURL(exigir.resolve('wrangler')).href);
+// Metadados request.cf fictícios do runtime; não buscar cf.json na
+// internet durante testes. Nenhum binding remoto é necessário.
+process.env.CLOUDFLARE_CF_FETCH_ENABLED='false';
 
 // Sem conta, sem token, sem telemetria.
-export const AMBIENTE_WRANGLER = Object.fromEntries(Object.entries({ ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_SEND_ERROR_REPORTS: 'false', DO_NOT_TRACK: '1', CI: '1' })
-  .filter(([k]) => !k.startsWith('CLOUDFLARE_')));
+export const AMBIENTE_WRANGLER = {...Object.fromEntries(Object.entries({ ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_SEND_ERROR_REPORTS: 'false', DO_NOT_TRACK: '1', CI: '1' })
+  .filter(([k]) => !k.startsWith('CLOUDFLARE_'))),CLOUDFLARE_CF_FETCH_ENABLED:'false'};
 
 export function wranglerLocal(args, { persistir, config = CONFIG, cwd = RAIZ } = {}) {
   const r = spawnSync(process.execPath, [WRANGLER_BIN, ...args, '--local', '--config', config, ...(persistir ? ['--persist-to', persistir] : [])],
@@ -42,7 +45,7 @@ export function modeloMigrado() {
 }
 
 // Proxy do Wrangler sobre uma pasta de estado (vazia ou migrada).
-export const abrirProxy = (dir) => wrangler.getPlatformProxy({ configPath: CONFIG, persist: { path: join(dir, 'v3') } });
+export const abrirProxy = (dir) => wrangler.getPlatformProxy({ configPath: CONFIG, remoteBindings:false, persist: { path: join(dir, 'v3') } });
 
 // Um banco novo, cópia do modelo. fechar() encerra o proxy e apaga a cópia.
 export async function novoBanco() {

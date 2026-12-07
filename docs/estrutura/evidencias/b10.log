@@ -1,0 +1,63 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ B10 CSV: posições repetidas, zeros à esquerda e requisitos sem multiplicar oferta (5.522008ms)
+✔ B10 CSV: decodificação Windows-1252 e recusa de currículo com dígitos perdidos pelo Excel (1.655819ms)
+✔ B10 PDF: tabela com geometria reconhece ofertas, valores e requisitos alternativos (12.673086ms)
+✔ B10 unidade aceita inteiro decimal exato 3.000 (0.257822ms)
+✔ B10 unidade aceita inteiro decimal exato 0002.0000 (0.274757ms)
+✔ B10 unidade aceita inteiro decimal exato 0 (0.075672ms)
+✔ B10 unidade aceita inteiro decimal exato 9999.000 (0.104033ms)
+✔ B10 unidade recusa sem arredondar 2abc (0.160738ms)
+✔ B10 unidade recusa sem arredondar -1 (0.171143ms)
+✔ B10 unidade recusa sem arredondar 1.0000000000000000001 (0.227937ms)
+✔ B10 unidade recusa sem arredondar NaN (0.105056ms)
+✔ B10 unidade recusa sem arredondar +2 (0.095491ms)
+✔ B10 unidade recusa sem arredondar 1e1 (0.047811ms)
+✔ B10 unidade recusa sem arredondar 10000 (0.039829ms)
+✔ B10 unidade: linha dentro de aspas nunca vira disciplina; registo multilinha inteiro recusado (1.347623ms)
+✔ B10 oferta: sucessão usa vínculo antigo sem regravá-lo; conflitos e ciclos não adotam oferta oficial (0.510435ms)
+✔ B10 currículo: cálculo incoerente não é promovido a informação confirmada (0.447802ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ B10: habilitação, tipo e período dos filtros precisam coincidir na mesma oferta (1120.418397ms)
+✔ B10: seleção parcial registra as aptas e informa exatamente as recusadas sem semestre (1094.141469ms)
+✔ B10: salvar e adicionar é um único batch; falha no histórico não deixa ajuste nem seleção parcial (962.622259ms)
+✔ B10: mudança da base depois de preparar a aplicação impede a execução do plano (582.531858ms)
+✔ B10: vínculo a revisar não desaparece ao salvar observação, e restaurar exige descarte explícito (1427.24956ms)
+✔ B10: menu revogado depois de preparar consulta não entrega os dados (605.954181ms)
+✔ B10: departamento ajustado não herda um vínculo institucional incompatível (891.130717ms)
+✔ B10: importação não adota um código cadastrado como externo sem resolver sua identidade (514.444696ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ B10: ajustes separados sobrevivem à reimportação; catálogo aluno e equipe usam os mesmos valores (1591.986197ms)
+✔ B10: retirada explícita de oferta, ajuste do semestre, restauração e seleção persistida (2111.160439ms)
+✔ B10: leitor não vê excluídas, aluno não entra e versão antiga não grava (1052.12103ms)
+✔ B10: lista por unidade valida linhas, inclui só escolhidas e não reaproveita excluídas nem aliases (760.658038ms)
+✔ B10: cadastro manual, mesma identidade com alias e identidade nova sem reescrever o passado (852.927761ms)
+✔ B10: a ficha do catálogo preserva o Júpiter e mostra o mesmo semestre; cadastro manual compartilhado continua editável (1441.569558ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ B10: prévia não altera o catálogo; confirmação é atômica e conserva currículo e disciplina (849.536519ms)
+✔ B10: falha em qualquer etapa desfaz todas as escritas da importação (518.474649ms)
+✔ B10: pacote alterado e base alterada depois da prévia não são aplicados (852.548592ms)
+✔ B10: leitor e aluno não importam; permissão do menu Estrutura é conferida separadamente do Catálogo (636.568436ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ B10 OCR: 1.102 valores e doze páginas completas, recibos da mesma conta, confirmação e registro sem corte (3286.33299ms)
+✔ B10 OCR: número incerto não define estrutura; revisão expirada ou pacote alterado não aplica (970.226706ms)
+✔ B10: PDF complementa números e nome sem sobrepor CSV; grupos OU do PDF sobrevivem ao CSV seguinte (984.477839ms)
+✔ B10: sucessão de currículo preserva ID, seleção e lista ajustada antiga; currículo anterior não volta (1280.848594ms)
+✔ B10: revogação após preparação e mudança de base recusam o mesmo plano no batch (520.796022ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28790.638937
