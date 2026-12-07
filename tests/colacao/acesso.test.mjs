@@ -12,20 +12,33 @@ async function preparar(t){const c=await novoBanco();t.after(()=>c.fechar());awa
  const op=(codigo,d,cookie,portal='ALUNO')=>req(portal,'/api/operacoes/'+codigo,{execucao_id:crypto.randomUUID(),dados:d},cookie);
  return {...c,req,login,op};
 }
-test('B7: exceção de entrada depende de liberação, Workspace verificado e conta pessoal; continua restrita à Colação',async t=>{
+test('B7: entrada exige cadastro, liberação, Workspace verificado e conta pessoal',async t=>{
  const c=await preparar(t);
  const fechado=await c.login('nova.ensaio@usp.br','sem-cadastro','ALUNO',{COL_LIBERADO:'0'});assert.equal(fechado.status,401);assert.equal(fechado.json.erro,'ALUNO_NAO_CADASTRADO');
  for(const [email,portal,claims] of [['desconhecido@gmail.com','ALUNO',{}],['nova.ensaio@usp.br','EQUIPE',{}],['setor.ensaio@usp.br','ALUNO',{}],['falsa.ensaio@usp.br','ALUNO',{hd:undefined}],['invalida.ensaio@usp.br','ALUNO',{email_verified:false}]]){const r=await c.login(email,email,portal,{},claims);assert.equal(r.status,401,JSON.stringify(r));assert.equal(r.cookie,undefined);}
- const a=await c.login('nova.ensaio@usp.br','sem-cadastro');assert.equal(a.status,403,JSON.stringify(a));assert.equal(a.json.motivo,'CONTA_NAO_ADMITIDA');assert.equal(a.cookie,undefined);
+ // Decisão de 07/12/2026: liberar a Colação não abre a entrada para quem está fora do cadastro.
+ const a=await c.login('nova.ensaio@usp.br','sem-cadastro');assert.equal(a.status,401,JSON.stringify(a));assert.equal(a.json.erro,'ALUNO_NAO_CADASTRADO');assert.equal(a.cookie,undefined);
  assert.equal((await c.db.prepare("SELECT count(*) n FROM ace_identidades WHERE email_login='nova.ensaio@usp.br'").first()).n,0);
 });
 test('B7: e-mail institucional fora do cadastro não protocola colação nem cria pessoa',async t=>{
  const c=await preparar(t),antes=await c.db.prepare('SELECT count(*) n FROM pes_pessoas').first(),pedidos=await c.db.prepare('SELECT count(*) n FROM sol_solicitacoes').first();
  const a=await c.login('nova.ensaio@usp.br','nova-a'),b=await c.login('outra.ensaio@usp.br','nova-b');
- assert.equal(a.status,403);assert.equal(a.json.motivo,'CONTA_NAO_ADMITIDA');assert.equal(b.status,403);
+ assert.equal(a.status,401);assert.equal(a.json.erro,'ALUNO_NAO_CADASTRADO');assert.equal(b.status,401);assert.equal(b.json.erro,'ALUNO_NAO_CADASTRADO');
+ assert.equal((await c.db.prepare("SELECT count(*) n FROM ace_identidades WHERE email_login IN ('nova.ensaio@usp.br','outra.ensaio@usp.br')").first()).n,0);
  assert.equal((await c.db.prepare('SELECT count(*) n FROM pes_pessoas').first()).n,antes.n);
  assert.equal((await c.db.prepare('SELECT count(*) n FROM sol_solicitacoes').first()).n,pedidos.n);
  assert.equal((await c.db.prepare('SELECT count(*) n FROM dip_processos').first()).n,0);
+});
+
+test('B7: pessoa cadastrada sem vínculo de aluno ativo entra só para a Colação, e só pelo Workspace USP',async t=>{
+ const c=await preparar(t),pessoa=(await c.db.prepare("SELECT id FROM pes_pessoas WHERE numero_usp='000002'").first()).id;
+ await c.db.prepare("UPDATE pes_vinculos SET encerrado_em='2026-11-30' WHERE pessoa_id=?1 AND tipo_codigo='ALUNO'").bind(pessoa).run();
+ const fechado=await c.login('aluna.ensaio@usp.br','aluna-sem-vinculo','ALUNO',{COL_LIBERADO:'0'});assert.equal(fechado.status,401);assert.equal(fechado.json.erro,'ALUNO_NAO_CADASTRADO');
+ const falso=await c.login('aluna.ensaio@usp.br','aluna-sem-vinculo','ALUNO',{},{hd:undefined});assert.equal(falso.status,401,JSON.stringify(falso));assert.equal(falso.cookie,undefined);
+ const a=await c.login('aluna.ensaio@usp.br','aluna-sem-vinculo');assert.equal(a.status,200,JSON.stringify(a));
+ assert.equal((await c.db.prepare("SELECT pessoa_id FROM ace_identidades WHERE email_login='aluna.ensaio@usp.br'").first()).pessoa_id,pessoa);
+ assert.equal((await c.op('COL.FORMULARIO.ABRIR',{},a.cookie)).status,200);
+ const outro=await c.op('TRT.PEDIDO.ENVIAR',{},a.cookie);assert.equal(outro.status,403);assert.equal(outro.json.erro,'ACESSO_RESTRITO_A_COLACAO');
 });
 
 test('B7: confirmação de pedido feito pelo Gmail cadastrado preserva o contato USP dos avisos',async t=>{

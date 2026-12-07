@@ -43,12 +43,13 @@ async function destinatarios(db,finalidade){
 test('auditoria: conta sem cadastro não abre sessão nem protocola colação',async t=>{
  const c=await preparar(t);
  const antes=await c.db.prepare('SELECT count(*) n FROM sol_solicitacoes').first();
+ // Decisão de 07/12/2026: fora do cadastro, a recusa é a mesma dos outros formulários.
  const a=await c.login('nova.auditoria@usp.br','auditoria-sem-cadastro');
- assert.equal(a.status,403,JSON.stringify(a));
- assert.equal(a.json.motivo,'CONTA_NAO_ADMITIDA');
+ assert.equal(a.status,401,JSON.stringify(a));
+ assert.equal(a.json.erro,'ALUNO_NAO_CADASTRADO');
  assert.equal(a.cookie,undefined);
  const b=await c.login('outra.auditoria@usp.br','auditoria-outra');
- assert.equal(b.status,403);
+ assert.equal(b.status,401);
  assert.equal((await c.db.prepare('SELECT count(*) n FROM sol_solicitacoes').first()).n,antes.n);
  assert.equal((await c.db.prepare("SELECT count(*) n FROM pes_pessoas WHERE numero_usp='000077'").first()).n,0);
  assert.equal((await c.db.prepare("SELECT count(*) n FROM ace_identidades WHERE email_login='nova.auditoria@usp.br'").first()).n,0);
@@ -142,8 +143,8 @@ test('auditoria: arquivo ainda pendente não libera a etapa; ensaio não vira pr
 test('auditoria: remetente institucional fora do cadastro não abre sessão',async t=>{
  const c=await preparar(t);
  const a=await c.login('remetente.auditoria@usp.br','auditoria-remetente');
- assert.equal(a.status,403,JSON.stringify(a));
- assert.equal(a.json.motivo,'CONTA_NAO_ADMITIDA');
+ assert.equal(a.status,401,JSON.stringify(a));
+ assert.equal(a.json.erro,'ALUNO_NAO_CADASTRADO');
  assert.equal(a.cookie,undefined);
  assert.equal((await c.db.prepare('SELECT count(*) n FROM sol_solicitacoes').first()).n,0);
 });

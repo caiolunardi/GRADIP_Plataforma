@@ -90,11 +90,13 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
    const p=await env.BANCO.prepare(`SELECT p.id AS pessoa_id,NULL AS unidade_id FROM pes_pessoas AS p WHERE p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL AND ${alternativo?'p.id='+pessoaDoEmailAtual('?1'):'('+emailUsp('p.id')+')=?1'} AND ${cond}`).bind(email).first();
    if(p)return p;
    if(real&&!equipe&&env.COL_LIBERADO==='1'&&email.endsWith('@usp.br')){
-    // B7 é a única entrada sem vínculo de aluno. Contas de setor continuam
-    // próprias da equipe; o cadastro nunca é criado pelo formulário.
+    // B7 é a única entrada sem vínculo de aluno ativo, mas só para quem está
+    // no cadastro (decisão do Caio, 07/12/2026): e-mail fora do cadastro
+    // recebe ALUNO_NAO_CADASTRADO, como nos outros formulários. Contas de
+    // setor continuam próprias da equipe; o formulário nunca cria cadastro.
     const setor=await env.BANCO.prepare('SELECT 1 FROM ins_contatos_setor WHERE email=?1').bind(email).first();if(setor)return null;
     const pessoa=await env.BANCO.prepare(`SELECT p.id FROM pes_pessoas p WHERE p.id=${pessoaDoEmailAtual('?1')} AND p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL`).bind(email).first();
-    return {pessoa_id:pessoa?.id??null,unidade_id:null,col_only:true};
+    return pessoa?{pessoa_id:pessoa.id,unidade_id:null,col_only:true}:null;
    }
    if(!real||!equipe)return null;
    return env.BANCO.prepare('SELECT NULL AS pessoa_id,u.id AS unidade_id FROM ins_contatos_setor AS c JOIN ins_unidades AS u ON u.id=c.unidade_id WHERE c.email=?1 AND u.encerrada_em IS NULL').bind(email).first();
