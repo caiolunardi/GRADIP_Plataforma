@@ -49,6 +49,12 @@ function marcadores_(texto) {
   return { nomes: nomes, invalidos: invalidos };
 }
 
+// S-17: nada entra na consulta q do Drive sem a forma de um id (pasta) ou
+// de um código/UUID (propriedade). Aspas nunca chegam à consulta.
+var ID_DRIVE_ = /^[A-Za-z0-9_-]{10,200}$/;
+var VALOR_PROPRIEDADE_ = /^[A-Za-z0-9_-]{1,200}$/;
+function conferirId_(id, forma) { if (typeof id !== 'string' || !forma.test(id)) throw new Error('ID_DO_DRIVE_INVALIDO'); return id; }
+
 function hex_(bytes) {
   return bytes.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
 }
@@ -67,7 +73,7 @@ function fachada_() {
       base64: function (id, formato) { var f=DriveApp.getFileById(id); var b=formato==='GDOC'?f.getAs('application/pdf'):f.getBlob(); var bytes=b.getBytes(); if(bytes.length>10*1024*1024)throw new Error('ARQUIVO_GRANDE_DEMAIS'); return {conteudo_base64:Utilities.base64Encode(bytes),sha256:hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,bytes)),tamanho_bytes:bytes.length}; },
       // Propriedades de app do Drive (serviço avançado Drive v3).
       acharPorPropriedade: function (pasta, chave, valor, tipo) {
-        var q = "'" + pasta + "' in parents and trashed = false and appProperties has { key='" + chave + "' and value='" + valor + "' }" + (tipo === 'PASTA' ? " and mimeType = 'application/vnd.google-apps.folder'" : '');
+        var q = "'" + conferirId_(pasta, ID_DRIVE_) + "' in parents and trashed = false and appProperties has { key='" + conferirId_(chave, /^[A-Za-z]{1,40}$/) + "' and value='" + conferirId_(String(valor), VALOR_PROPRIEDADE_) + "' }" + (tipo === 'PASTA' ? " and mimeType = 'application/vnd.google-apps.folder'" : '');
         var r = Drive.Files.list({ q: q, fields: 'files(id)', pageSize: 2, supportsAllDrives: true, includeItemsFromAllDrives: true });
         return r.files && r.files.length ? r.files[0].id : null;
       },
@@ -75,7 +81,7 @@ function fachada_() {
       // aluno criada no legado. Só decide ausência/unicidade com a busca
       // completa; página vazia ainda pode ter nextPageToken (Drive v3).
       pastasComTrecho: function (pai, trecho) {
-        var q = "'" + pai + "' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder' and name contains '" + String(trecho).replace(/[^0-9]/g, '') + "'";
+        var q = "'" + conferirId_(pai, ID_DRIVE_) + "' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder' and name contains '" + String(trecho).replace(/[^0-9]/g, '') + "'";
         var pastas = [], ids = Object.create(null), tokens = [], token = null;
         for (var pagina = 0; pagina < 100; pagina++) {
           var opcoes = { q: q, fields: 'nextPageToken,incompleteSearch,files(id,name)', pageSize: 100, supportsAllDrives: true, includeItemsFromAllDrives: true };

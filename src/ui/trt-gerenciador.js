@@ -2,7 +2,7 @@ import {esc} from './escape.js';
 import {nuspCopiavel} from './copiar.js';
 import {proximoPassoTrt,haQuanto} from './notificacoes.js';
 const data = v => v ? new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}) : '';
-const btn = (rotulo,acao,extra='') => `<button type="button" class="btn btn-secondary" data-trt="${acao}" ${extra}>${rotulo}</button>`;
+const btn = (rotulo,acao,extra='') => `<button type="button" class="btn btn-secondary" data-trt="${acao}" ${extra}>${esc(rotulo)}</button>`; // S-03: rótulo escapado
 export const renderAvisosTrt = s => `${s.erro?`<div class="notice notice-warning" role="alert" tabindex="-1" data-trt-error>${esc(s.erro)}</div>`:''}${s.ok?`<p class="notice notice-info" role="status">${esc(s.ok)}</p>`:''}`;
 
 export function renderFilaTrt(s) {

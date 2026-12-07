@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Correções da auditoria de segurança de 02/12 — rodada 176 (07/12/2026)
+
+Cabeçalhos de segurança (CSP, anti-frame, nosniff) em todas as respostas do portal; erro do banco sem texto do motor; `nbf` conferido; nome de arquivo e ids do Drive filtrados; Reply-To e número de destinatários limitados no adaptador; rotinas agendadas no portal da equipe; trilha sem texto livre e sem evento por bilhete inventado. **Candidata para revisão; não publicada.** S-12 e S-13 aguardam decisão. [Mapa das correções](../docs/auditorias/seguranca-20261202/CORRECOES_20261207.md) · [Registro da rodada](rodadas/2026-12-07-176-correcoes-seguranca.md).
+
 ## B11 — grade horária das teóricas, candidata — rodada 175 (07/12/2026)
 
 A pedido do responsável, implementado o recorte das teóricas conforme o guia decidido em 06–07/12: a Graduação cria o semestre a partir da Estrutura Curricular (obrigatórias com 70 vagas e o horário do mesmo semestre do ano anterior), marca a modalidade, define os horários das obrigatórias e libera com prazo; os docentes se declaram ministrantes e preenchem a ficha das optativas (oferta, encontros, vagas por público ou a marcação “conforme oferecimento anterior”); a secretaria confere, registra ministrantes e encaminha com tudo completo; as 470 seguem por aval de cada departamento representado. Autorização por menu, pessoa e turma/departamento conferida no batch. Migration 0070 aditiva.

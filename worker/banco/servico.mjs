@@ -61,17 +61,20 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     const canal = CANAL[identidade.origem];
     const horaDoWorker = opcoes.forcar?.agora ?? agora();
     const outra = novoUuid();
-    const base = { exec: ehUuid(execucao_id) ? execucao_id : outra, exec_pedida: execucao_id ?? null, conta: identidade.conta ?? null, sessao: identidade.sessao ?? null, agora: horaDoWorker, outra: novoUuid(), impressao: null, entidade: null };
+    const base = { exec: ehUuid(execucao_id) ? execucao_id : outra, exec_pedida: ehUuid(execucao_id) ? execucao_id : null, conta: identidade.conta ?? null, sessao: identidade.sessao ?? null, agora: horaDoWorker, outra: novoUuid(), impressao: null, entidade: null };
     if (identidade.origem === 'adaptador') Object.assign(base, { cliente: identidade.cliente, conta_execucao: identidade.contaExecucao });
     if (identidade.origem === 'reacao') Object.assign(base,{causa:identidade.causa,causa_operacao:identidade.origemOperacao,causa_entidade:identidade.entidade});
     const recusar = (resultado, motivo, detalhe = {}) => registrarRecusa(def, base, resultado, motivo, detalhe, canal);
-    if (!ehUuid(execucao_id)) return recusar('RECUSADO', 'UUID_INVALIDO', { campo: 'execucao_id' });
+    // SEG-003: o valor recusado não vai para a trilha; só o tipo dele.
+    if (!ehUuid(execucao_id)) return recusar('RECUSADO', 'UUID_INVALIDO', { campo: 'execucao_id', tipo: execucao_id === null ? 'null' : typeof execucao_id });
     const campo = primeiroUuidInvalido(dados, def.uuids ?? []);
     if (campo) return recusar('RECUSADO', 'UUID_INVALIDO', { campo });
     base.entidade = def.entidadeId ? def.entidadeId(dados) ?? null : null;
     if (!habilitados.has(def.modulo)) return recusar('NEGADO', 'MODULO_NAO_HABILITADO', { modulo: def.modulo });
     const invalido = def.validar ? await def.validar(dados, {db}) : null;
-    if (invalido) return recusar('RECUSADO', invalido.motivo, invalido.campo ? { campo: invalido.campo } : {});
+    // SEG-003: alguns validadores apontam a chave extra que o cliente mandou;
+    // a trilha só guarda nome de campo com a forma dos nossos campos.
+    if (invalido) return recusar('RECUSADO', /^[A-Z][A-Z0-9_]{2,59}$/.test(invalido.motivo ?? '') ? invalido.motivo : 'CAMPO_INVALIDO', invalido.campo ? { campo: /^[a-z][a-z0-9_.[\]]{0,79}$/.test(String(invalido.campo)) ? invalido.campo : 'CAMPO_NAO_PREVISTO' } : {});
     base.impressao = await impressao(env.IMPRESSAO_CHAVE, codigo, def.conteudo ? await def.conteudo(dados) : dados);
     const p = { ...base };
     delete p.agora; delete p.exec_pedida;
@@ -138,7 +141,10 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
   async function executar(plano) {
     const { def, uw } = plano;
     const res = await lote(db, uw.instrucoes);
-    const d = decidir(res, uw);
+    const { detalheInterno, ...d } = decidir(res, uw);
+    // S-02: só o código da operação e o texto do motor, cortado; o SQL é
+    // parametrizado, então nenhum valor do pedido, e-mail ou token vai junto.
+    if (detalheInterno) console.error(JSON.stringify({ falha: d.motivo, operacao: def.codigo, erro: String(detalheInterno).slice(0, 300) }));
     const saida = { ...d, custo: res.custo ?? null };
     if (d.resposta === 'SUCESSO' && plano.devolver) saida.devolvido = plano.devolver;
     if (d.resposta === 'SUCESSO' || (d.resposta === 'REPETICAO' && d.registrado === 'SUCESSO')) await depoisDoFato(plano,d.entidade ?? uw.p.entidade);

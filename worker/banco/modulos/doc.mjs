@@ -43,6 +43,11 @@ export const invalidarLeituras=(doc)=>`UPDATE doc_documentos SET versao=versao+1
 export const LIMITE_BYTES = 10 * 1024 * 1024;
 export const LIMITE_ARQUIVOS = 5;
 
+const DRIVE_ID = /^[A-Za-z0-9_-]{10,200}$/;
+// S-14: nome de arquivo enviado pelo cliente não leva caminho nem caractere
+// de controle (barra, barra invertida, \0 a \x1f, \x7f) e não é "." nem "..".
+// eslint-disable-next-line no-control-regex
+const nomeDeArquivoValido = (n) => typeof n === 'string' && n.length >= 1 && n.length <= 255 && !/[\/\\\u0000-\u001f\u007f]/.test(n) && n.trim() !== '.' && n.trim() !== '..';
 const ASSINATURAS = [
   ['PDF', [0x25, 0x50, 0x44, 0x46, 0x2d]],
   ['PNG', [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
@@ -66,7 +71,7 @@ async function analisar(d) {
     for (const [i, a] of d.arquivos.entries()) {
       if (!ehUuid(a?.id)) { r = { erro: { motivo: 'UUID_INVALIDO', campo: `arquivos[${i}].id` } }; break; }
       if (typeof a.tipo_codigo !== 'string' || !/^[A-Z0-9_]{2,40}$/.test(a.tipo_codigo)) { r = { erro: { motivo: 'CAMPO_INVALIDO', campo: `arquivos[${i}].tipo_codigo` } }; break; }
-      if (typeof a.nome_arquivo !== 'string' || a.nome_arquivo.length < 1 || a.nome_arquivo.length > 255) { r = { erro: { motivo: 'CAMPO_INVALIDO', campo: `arquivos[${i}].nome_arquivo` } }; break; }
+      if (!nomeDeArquivoValido(a.nome_arquivo)) { r = { erro: { motivo: 'CAMPO_INVALIDO', campo: `arquivos[${i}].nome_arquivo` } }; break; }
       const bytes = typeof a.conteudo_base64 === 'string' ? deBase64(a.conteudo_base64) : null;
       if (!bytes || bytes.length === 0) { r = { erro: { motivo: 'CAMPO_INVALIDO', campo: `arquivos[${i}].conteudo_base64` } }; break; }
       if (bytes.length > LIMITE_BYTES) { r = { erro: { motivo: 'ARQUIVO_GRANDE_DEMAIS', campo: `arquivos[${i}]` } }; break; }
@@ -152,7 +157,6 @@ const DESTINO = `CASE WHEN NOT ${RAIZ_ALUNOS} THEN NULL
           ELSE json_object('pasta_superior_drive_id', (SELECT drive_pasta_id FROM doc_pastas WHERE finalidade = 'RAIZ_ALUNOS' AND estado = 'NO_DRIVE'),
             'numero_usp', p.numero_usp, 'pasta_nome', ${NOME_DA_PASTA('p')}, 'pessoa_id', p.id) END
         FROM pes_pessoas AS p WHERE p.id = d.pessoa_id) END`;
-const DRIVE_ID = /^[A-Za-z0-9_-]{10,200}$/;
 function precondicoesDaPasta() {
   return [
     ['pasta_dos_alunos_pronta', 'PASTA_DOS_ALUNOS_INDISPONIVEL', `(NOT ${RAIZ_ALUNOS} OR EXISTS (SELECT 1 FROM doc_pastas WHERE finalidade = 'RAIZ_ALUNOS' AND estado = 'NO_DRIVE'))`],
@@ -167,7 +171,7 @@ operacoes.push(
     codigo: 'DOC.BILHETE.EMITIR', natureza: 'ALTERACAO', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', uuids: ['id', 'bilhete_id'], entidadeId: (d) => d.id,
     validar(d) {
       if (typeof d.tipo_codigo !== 'string' || !/^[A-Z0-9_]{2,40}$/.test(d.tipo_codigo)) return { motivo: 'CAMPO_INVALIDO', campo: 'tipo_codigo' };
-      if (typeof d.nome_arquivo !== 'string' || d.nome_arquivo.length < 1 || d.nome_arquivo.length > 255) return { motivo: 'CAMPO_INVALIDO', campo: 'nome_arquivo' };
+      if (!nomeDeArquivoValido(d.nome_arquivo)) return { motivo: 'CAMPO_INVALIDO', campo: 'nome_arquivo' };
       if (!FORMATOS.has(d.formato)) return { motivo: 'FORMATO_NAO_ACEITO', campo: 'formato' };
       if (!Number.isInteger(d.tamanho_bytes) || d.tamanho_bytes < 1 || d.tamanho_bytes > LIMITE_BYTES) return { motivo: 'ARQUIVO_GRANDE_DEMAIS', campo: 'tamanho_bytes' };
       if (typeof d.sha256 !== 'string' || !HASH.test(d.sha256)) return { motivo: 'CAMPO_INVALIDO', campo: 'sha256' };
@@ -244,7 +248,8 @@ operacoes.push(
     autorizacao: [ADAPTADOR_ENVIA],
     validar(d) {
       if (typeof d.sha256 !== 'string' || !HASH.test(d.sha256)) return { motivo: 'CAMPO_INVALIDO', campo: 'sha256' };
-      if (d.drive_arquivo_id !== null && !(typeof d.drive_arquivo_id === 'string' && d.drive_arquivo_id.length >= 10 && d.drive_arquivo_id.length <= 200)) return { motivo: 'CAMPO_INVALIDO', campo: 'drive_arquivo_id' };
+      // S-09: o id do arquivo tem a mesma forma que o da pasta.
+      if (d.drive_arquivo_id !== null && !(typeof d.drive_arquivo_id === 'string' && DRIVE_ID.test(d.drive_arquivo_id))) return { motivo: 'CAMPO_INVALIDO', campo: 'drive_arquivo_id' };
       // DOC-R10: a pasta do aluno onde o arquivo ficou (achada ou criada).
       if (d.drive_pasta_id != null && !(typeof d.drive_pasta_id === 'string' && DRIVE_ID.test(d.drive_pasta_id))) return { motivo: 'CAMPO_INVALIDO', campo: 'drive_pasta_id' };
       if (d.pasta_nova != null && (!ehUuid(d.pasta_nova) || d.drive_pasta_id == null)) return { motivo: 'CAMPO_INVALIDO', campo: 'pasta_nova' };

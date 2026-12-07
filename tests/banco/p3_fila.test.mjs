@@ -70,8 +70,9 @@ test('INTEGRACOES §2: o adaptador entra com o token da conta de execução; out
   assert.equal((await adaptador(c, 'reservar', { execucao_id: uuid(1003) }, { aud: CLIENTE_OUTRO })).corpo.erro, 'CLIENTE_INCORRETO');
   assert.equal((await adaptador(c, 'reservar', { execucao_id: uuid(1004) }, { email: 'outra@exemplo.invalid' })).corpo.motivo, 'CLIENTE_NAO_AUTORIZADO');
   assert.equal((await adaptador(c, 'reservar', { execucao_id: uuid(1005) }, { cliente: '' })).corpo.erro, 'CLIENTE_AUSENTE');
-  // Cliente sem tipos: nenhuma candidata, nada a reservar (e nada gravado).
-  assert.deepEqual((await adaptador(c, 'reservar', { execucao_id: uuid(1006) }, { cliente: 'OUTRO_CLIENTE' })).corpo, { resposta: 'SUCESSO', tarefas: [] });
+  // Cliente que não existe em int_clientes: nenhuma candidata e, desde a
+  // correção do SEG-005 (auditoria de 02/12), também nenhum SUCESSO.
+  assert.deepEqual((await adaptador(c, 'reservar', { execucao_id: uuid(1006) }, { cliente: 'OUTRO_CLIENTE' })).corpo, { resposta: 'NEGADO', motivo: 'CLIENTE_NAO_AUTORIZADO', instante: null });
   assert.equal((await um(c.db, "SELECT count(*) AS n FROM int_tarefas WHERE estado = 'EM_EXECUCAO'")).n, 0);
   const ok = await reservar(c, uuid(1007));
   assert.deepEqual([ok.status, ok.corpo.tarefas.length], [200, 4]);

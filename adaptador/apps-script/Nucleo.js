@@ -11,6 +11,11 @@ var Nucleo = (function () {
   var TIPOS = ['DRIVE.PASTA.CRIAR', 'DRIVE.ARQUIVO.ENVIAR', 'DRIVE.ARQUIVO.MOVER', 'GMAIL.MENSAGEM.ENVIAR', 'DOCS.DOCUMENTO.GERAR', 'AUD.ANCORA.EXPORTAR', 'DRIVE.CONFERENCIA.EXECUTAR'];
   var LIMITE_BYTES = 10 * 1024 * 1024;
   var NOME_MARCADOR = /^[A-Za-z0-9_]{1,60}$/;
+  // Vírgula e ponto e vírgula separariam endereços na chamada do Gmail.
+  var EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"']+\.[^\s@,;<>"']+$/;
+  // Reply-To em produção: endereço da USP (usp.br ou um subdomínio dele).
+  var RESPOSTA_USP = /^[^\s@]+@([a-z0-9-]+\.)*usp\.br$/;
+  var LIMITE_DESTINATARIOS = 5;
 
   function sucesso(retorno) { return { resultado: 'SUCESSO', retorno: retorno, erro: null }; }
   function falha(resultado, codigo, mensagem) { return { resultado: resultado, retorno: null, erro: { codigo: codigo, mensagem: mensagem || codigo } }; }
@@ -20,6 +25,7 @@ var Nucleo = (function () {
   // até o limite de tentativas do tipo (o Worker decide a falha definitiva).
   function deErro(e) {
     var m = String((e && e.message) || e || '');
+    if (m === 'ID_DO_DRIVE_INVALIDO') return falha('FALHA_DEFINITIVA', 'ID_DO_DRIVE_INVALIDO', 'Identificador do Drive fora da forma.');
     if (/limit|quota|cota|rate/i.test(m)) return falha('FALHA_REPROCESSAVEL', 'COTA_EXCEDIDA', 'Cota do Google excedida.');
     if (/not found|não encontrado|no item/i.test(m)) return falha('FALHA_DEFINITIVA', 'OBJETO_INEXISTENTE', 'Objeto do Google não encontrado.');
     return falha('FALHA_REPROCESSAVEL', 'ERRO_GOOGLE', 'Erro do serviço do Google.');
@@ -75,17 +81,27 @@ var Nucleo = (function () {
       if (desconhecido) return falha('FALHA_DEFINITIVA', 'PAPEL_NAO_SUPORTADO', 'Destinatário com papel ou endereço inválido.');
       if (!papeis.PARA.length) return falha('FALHA_DEFINITIVA', 'SEM_DESTINATARIO_PARA', 'Mensagem sem destinatário PARA.');
       var todos = papeis.PARA.concat(papeis.CC, papeis.CCO);
+      var responder = m.responder_para ? String(m.responder_para).trim().toLowerCase() : null;
+      if (todos.some(function (d) { return !EMAIL.test(d); }) || (responder !== null && !EMAIL.test(responder))) return falha('FALHA_DEFINITIVA', 'DESTINO_INVALIDO', 'Endereço fora da forma de e-mail.');
       var permitidos = lista(g.propriedades.ler('DESTINOS_PERMITIDOS'));
       // Na homologação, só os destinos de teste (lista fechada nas
-      // propriedades), conferida em PARA, CC e CCO.
+      // propriedades), conferida em PARA, CC, CCO e no Reply-To (S-15).
       if (g.ambiente !== 'producao') {
-        var fora = todos.filter(function (d) { return permitidos.indexOf(d) < 0; });
+        var fora = todos.concat(responder ? [responder] : []).filter(function (d) { return permitidos.indexOf(d) < 0; });
         if (!permitidos.length || fora.length) return falha('FALHA_DEFINITIVA', 'DESTINO_NAO_PERMITIDO', 'Destino fora da lista de teste.');
+      } else {
+        // Produção (S-01 e S-15, defesa em profundidade): quem escolhe os
+        // destinatários é o Worker, que só copia contato do cadastro da
+        // própria pessoa. Aqui o adaptador limita o que uma tarefa forjada
+        // conseguiria: poucos destinatários por mensagem e Reply-To só de
+        // endereço da USP. Alunos com Gmail continuam recebendo.
+        if (todos.length > LIMITE_DESTINATARIOS) return falha('FALHA_DEFINITIVA', 'DESTINATARIOS_DEMAIS', 'Mensagem com destinatários demais.');
+        if (responder !== null && !RESPOSTA_USP.test(responder)) return falha('FALHA_DEFINITIVA', 'RESPONDER_PARA_NAO_PERMITIDO', 'Reply-To fora do domínio da USP.');
       }
       g.propriedades.gravar(chave, 'ENVIANDO');
       var id;
       try {
-        id = g.gmail.enviar({ para: papeis.PARA, cc: papeis.CC, cco: papeis.CCO, assunto: m.assunto, texto: m.corpo_texto, html: m.corpo_html, responderPara: m.responder_para });
+        id = g.gmail.enviar({ para: papeis.PARA, cc: papeis.CC, cco: papeis.CCO, assunto: m.assunto, texto: m.corpo_texto, html: m.corpo_html, responderPara: responder || undefined });
       } catch (e) {
         // Exceção depois de entregar ao Gmail: desfecho incerto.
         return falha('INCERTO', 'ENVIO_INCERTO', 'O Gmail não confirmou o envio.');

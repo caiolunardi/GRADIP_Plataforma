@@ -20,7 +20,7 @@ import { sessaoPeloToken, contaDoSujeito, tocarSessao, registrarEntradaRecusada,
 import { limparEventoDeNavegacao, instrucoesDeNavegacao } from './modulos/aud.mjs';
 import { candidatas, reservadas, LIMITE_RESERVA } from './modulos/int.mjs';
 import { resumoDoBilhete, bilhetePeloResumo } from './modulos/doc.mjs';
-import { lote } from './d1.mjs';
+import { lote, primeira } from './d1.mjs';
 import {leituraPeloToken} from './modulos/doc/doc-leitura.mjs';
 
 const LIMITE_CORPO = 64 * 1024;
@@ -146,6 +146,10 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
     return json({ aceitos: r.ok ? r.mudancas.reduce((a, b) => a + b, 0) : 0, descartados }, r.ok ? 202 : 500, cors(origem));
   }
 
+  // O mesmo critério de CLIENTE_ATIVO (unidade.mjs), para as respostas que
+  // saem sem batch (fila vazia, bilhete inexistente).
+  const clienteAutorizado = async (cliente, conta) => !!(await primeira(db, 'SELECT 1 AS ok FROM int_clientes WHERE codigo = $cliente AND ativo = 1 AND conta_execucao IS NOT NULL AND conta_execucao = $conta', { cliente, conta })).linha;
+
   // Adaptador: token de identidade da conta de execução (ScriptApp
   // .getIdentityToken), público em ADAPTADOR_AUDIENCIAS, sem exigir domínio;
   // a guarda confere no banco que o e-mail é a conta registrada do cliente.
@@ -170,7 +174,13 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
     if (rota === 'reservar') {
       const limite = Number.isInteger(b.limite) && b.limite >= 1 && b.limite <= LIMITE_RESERVA ? b.limite : LIMITE_RESERVA;
       const lista_ = await candidatas(db, cliente, agora(), limite);
-      if (!lista_.length) return json({ resposta: 'SUCESSO', tarefas: [] });
+      // SEG-005: fila vazia também confere o cliente e a conta de execução,
+      // para que um token de outra conta não receba SUCESSO. A guarda do
+      // batch continua sendo quem decide quando há tarefa.
+      if (!lista_.length) {
+        if (!(await clienteAutorizado(cliente, v.email))) return json({ resposta: 'NEGADO', motivo: 'CLIENTE_NAO_AUTORIZADO', instante: null }, 403);
+        return json({ resposta: 'SUCESSO', tarefas: [] });
+      }
       const reservas = lista_.map(() => novoUuid());
       const r = await servico.alterar('INT.TAREFA.RESERVAR', { identidade, execucao_id: b.execucao_id, dados: { candidatas: lista_.map((t) => ({ id: t.id, versao: t.versao })), reservas } });
       return resposta(r, r.resposta === 'SUCESSO' ? { tarefas: await reservadas(db, reservas) } : {});
@@ -183,6 +193,13 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
       if (typeof b.bilhete !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(b.bilhete)) return erro(400, 'BILHETE_INVALIDO');
       const h = await resumoDoBilhete(b.bilhete);
       const achado = await bilhetePeloResumo(db, h);
+      // SEG-002: bilhete que não existe (o Web App é aberto e qualquer um
+      // pode inventar um) não vira evento na trilha nem batch: o cliente é
+      // conferido e a recusa sai daqui. Bilhete existente segue para a guarda.
+      if (!achado) {
+        if (!(await clienteAutorizado(cliente, v.email))) return json({ resposta: 'NEGADO', motivo: 'CLIENTE_NAO_AUTORIZADO', instante: null }, 403);
+        return json({ resposta: 'CONFLITO', motivo: 'BILHETE_INEXISTENTE', instante: null }, 409);
+      }
       const r = await servico.alterar('DOC.BILHETE.USAR', { identidade, execucao_id: b.execucao_id, dados: { token_hash: h, bilhete_id: achado?.id ?? null, transferencia: novoUuid() } });
       return resposta(r);
     }

@@ -10,6 +10,7 @@ import {MARCA_REAL,MARCA_MANUTENCAO,MESTRE,hash,validarLote,planejar,TABELAS_RET
 import {conferirMigrations,atualizarFormularios,aplicarMigrationsAditivas} from './atualizar-formularios.mjs';
 import {lerEnvios,varsEnvios,varsAnexosAluno,sqlPastaAlunos,sqlContaExecucao,sqlMensagemTeste} from './envios.mjs';
 import {idEstavel} from './importacao.mjs';
+import {CRON_FREQUENTE,CRON_DIARIO} from '../../worker/banco/rotinas.mjs';
 import {importarHistoricoTrt} from './historico-trt-operacao.mjs';
 import {importarHistoricoHab} from './historico-hab-operacao.mjs';
 import {importarDisciplinas} from './disciplinas-operacao.mjs';
@@ -90,7 +91,7 @@ export async function executar(a=process.argv.slice(2)){
   const root=consulta('SELECT m.pessoa_id,m.identidade_id,i.vinculacao,i.bloqueada_em FROM ace_mestres AS m JOIN ace_identidades AS i ON i.id=m.identidade_id');if(root.length!==1||root[0].pessoa_id!==MESTRE||root[0].vinculacao!=='MANUAL'||root[0].bloqueada_em)fail('MESTRE_NAO_PRESERVADO');
   const base={account_id:legado.conta,main:join(RAIZ,'laboratorio/trt-demo/worker.mjs'),compatibility_date:'2026-11-28',workers_dev:true,preview_urls:false,d1_databases:[{binding:'BANCO',database_name:BANCO,database_id:legado.id}],assets:{binding:'ASSETS',not_found_handling:'single-page-application',run_worker_first:true},vars:{AMBIENTE:MARCA_REAL,PORTAL_REAL:'1',LOGIN_EMAIL_ALTERNATIVO:'1',PESSOAS_ATIVO:'1',FORMULARIOS_ATIVO:'1',GOOGLE_CLIENTES:google.google_client_id,DOMINIOS_PERMITIDOS:'usp.br',PILOTO_CONTAS:google.email},triggers:{crons:[]}};
   for(const p of (atualizar&&!atualizarAmbos?['EQUIPE']:['ALUNO','EQUIPE'])){etapa='deploy_'+p.toLowerCase();const versao=current(p);if(versao!==estado.backups[p]&&versao!==estado.publicacoes[p])fail('WORKER_MUDOU_DURANTE_CONVERSAO');
-   gravar(controle,{...base,name:WORKERS[p],assets:{...base.assets,directory:join(artefatos,p.toLowerCase())},vars:{...base.vars,DEMO_PORTAL:p,...(p==='EQUIPE'?varsEnvios(envios):varsAnexosAluno(envios))}});
+   gravar(controle,{...base,name:WORKERS[p],assets:{...base.assets,directory:join(artefatos,p.toLowerCase())},vars:{...base.vars,DEMO_PORTAL:p,...(p==='EQUIPE'?varsEnvios(envios):varsAnexosAluno(envios))},triggers:{crons:p==='EQUIPE'?[CRON_FREQUENTE,CRON_DIARIO]:[]}}); // SEG-001: rotinas do banco só no Worker da equipe (os dois portais usam o mesmo banco)
    if(atualizar||!estado.publicacoes[p]){console.log('Publicando o portal '+p.toLowerCase()+'...');const log=wr(['deploy','--secrets-file',segredos,'--no-autoconfig','--old-asset-ttl','604800','--tag','pessoas-reais-20261129']);if(!log.includes(URLS[p]))fail('URL_PUBLICADA_DIVERGENTE');estado.publicacoes[p]=current(p);if(atualizar){estado.atualizacoes??=[];estado.atualizacoes.push({portal:p,anterior:versao,publicada:estado.publicacoes[p],registrada_em:new Date().toISOString()});}save();}
   }
   if(envios){etapa='envios';console.log('Registrando a conta que envia os e-mails do portal...');sql('05-envios',sqlContaExecucao(envios,{identidadeMestre:root[0].identidade_id,pessoaMestre:MESTRE,execucao:idEstavel('envios:'+envios.conta_execucao+':'+envios.adaptador_audiencia)}));

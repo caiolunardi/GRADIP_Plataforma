@@ -249,8 +249,11 @@ export function unidadeDeTrabalho({ operacao, autorizacao, precondicao = [], ent
 // O que o Worker responde, só com o resultado do batch: a linha da
 // classificação (instrução 3), que traz a admissão e o instante da decisão.
 // Precedência: autorização, repetição da execução, chave de envio, pré-condição.
+// S-02: o texto do motor (gatilho, restrição, preparo) nunca vai ao cliente.
+// A resposta leva um código estável; o texto fica em detalheInterno, que a
+// API não copia para o JSON e o serviço só manda ao log do Worker.
 export function decidir(res, uw) {
-  if (!res.ok) return { resposta: 'FALHA', motivo: res.erro };
+  if (!res.ok) return { resposta: 'FALHA', motivo: res.preparo ? 'FALHA_DE_PREPARO' : 'FALHA_NO_BANCO', detalheInterno: res.erro };
   const c = res.leituras[0];
   if (!c) return { resposta: 'FALHA', motivo: 'SEM_CLASSIFICACAO' };
   const instante = c.instante;

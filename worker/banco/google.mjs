@@ -17,6 +17,10 @@ export const URL_CHAVES = 'https://www.googleapis.com/oauth2/v3/certs';
 const EMISSORES = new Set(['accounts.google.com', 'https://accounts.google.com']);
 const MARGEM_SEGUNDOS = 60;
 const RENOVAR_NO_MAXIMO_A_CADA_MS = 60000;
+// Depois de uma busca que falhou, a próxima só sai depois deste intervalo
+// (SEG-004): sem isso, cada login de um Worker de cache frio vira uma busca
+// ao Google enquanto ele estiver indisponível.
+const ESPERA_DEPOIS_DA_FALHA_MS = 10000;
 
 // Motivos de recusa. Os da segunda lista só aparecem com a assinatura do
 // Google conferida, e por isso podem ser registrados (ace_entradas_recusadas).
@@ -36,7 +40,10 @@ const maxAge = (cabecalho) => { const m = /max-age=(\d+)/.exec(cabecalho ?? '');
 
 export function criarVerificador({ buscar = (u) => fetch(u), agora = () => Date.now() } = {}) {
   let chaves = new Map(); let validoAte = 0; let ultimaBusca = -Infinity;
-  async function renovar() {
+  // SEG-004: uma busca por vez (os logins simultâneos esperam a mesma) e,
+  // depois de uma falha, nenhuma outra antes de ESPERA_DEPOIS_DA_FALHA_MS.
+  let emCurso = null; let falhouEm = -Infinity;
+  async function buscarChaves() {
     ultimaBusca = agora();
     const r = await buscar(URL_CHAVES);
     if (!r.ok) throw new Error(`JWKS ${r.status}`);
@@ -48,7 +55,14 @@ export function criarVerificador({ buscar = (u) => fetch(u), agora = () => Date.
     }
     chaves = novas; validoAte = agora() + maxAge(r.headers.get('cache-control')) * 1000;
   }
+  function renovar() {
+    if (emCurso) return emCurso;
+    if (agora() - falhouEm < ESPERA_DEPOIS_DA_FALHA_MS) return Promise.reject(new Error('JWKS em espera'));
+    emCurso = buscarChaves().catch((e) => { falhouEm = agora(); throw e; }).finally(() => { emCurso = null; });
+    return emCurso;
+  }
   async function chave(kid) {
+    if (emCurso) await emCurso.catch(() => {});
     if (agora() >= validoAte || (!chaves.has(kid) && agora() - ultimaBusca >= RENOVAR_NO_MAXIMO_A_CADA_MS)) await renovar();
     return chaves.get(kid) ?? null;
   }
@@ -73,7 +87,9 @@ export function criarVerificador({ buscar = (u) => fetch(u), agora = () => Date.
     const aud = Array.isArray(dados.aud) ? dados.aud : [dados.aud];
     if (!aud.some((x) => typeof x === 'string' && audiencias.has(x.toLowerCase()))) return recusa('CLIENTE_INCORRETO');
     const s = agora() / 1000;
-    if (!Number.isFinite(dados.exp) || s >= dados.exp + MARGEM_SEGUNDOS || (Number.isFinite(dados.iat) && dados.iat > s + MARGEM_SEGUNDOS)) return recusa('TOKEN_EXPIRADO');
+    // nbf (S-05): token que o Google marcou para valer depois não entra; a
+    // margem é a mesma do exp e do iat. O motivo é o que a 0041 já aceita.
+    if (!Number.isFinite(dados.exp) || s >= dados.exp + MARGEM_SEGUNDOS || (Number.isFinite(dados.iat) && dados.iat > s + MARGEM_SEGUNDOS) || (Number.isFinite(dados.nbf) && s < dados.nbf - MARGEM_SEGUNDOS)) return recusa('TOKEN_EXPIRADO');
     if (!(dados.email_verified === true || dados.email_verified === 'true') || typeof dados.email !== 'string' || typeof dados.sub !== 'string' || !dados.sub) return recusa('EMAIL_NAO_VERIFICADO');
     const email = dados.email.trim().toLowerCase();
     const hd = typeof dados.hd === 'string' ? dados.hd.toLowerCase() : null;
