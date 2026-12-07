@@ -6,6 +6,24 @@ Módulos: `gh`. Entidades com atributos são do grupo; as demais aparecem só pe
 
 ```mermaid
 erDiagram
+  gh_avais {
+    TEXT turma_id PK, FK
+    TEXT departamento_id PK, FK
+    INTEGER versao_departamental PK
+    TEXT registrado_por_pessoa_id FK
+  }
+  gh_ciclos {
+    TEXT id PK
+    TEXT periodo_letivo_id FK, UK
+    TEXT liberado_por_pessoa_id FK
+    TEXT horarios_de_ciclo_id FK
+    TEXT criado_por_pessoa_id FK
+  }
+  gh_entregas {
+    TEXT ciclo_id PK, FK
+    TEXT departamento_id PK, FK
+    TEXT enviada_por_pessoa_id FK
+  }
   gh_envios {
     TEXT id PK
     TEXT periodo_letivo_id FK
@@ -44,6 +62,33 @@ erDiagram
     TEXT retirada_por_envio_id FK
     TEXT atualizada_por_pessoa_id FK
   }
+  gh_ministrantes {
+    INTEGER id PK
+    TEXT turma_id FK
+    TEXT pessoa_id FK
+    TEXT departamento_id FK
+    TEXT declarado_por_pessoa_id FK
+    TEXT retirado_por_pessoa_id FK
+  }
+  gh_turmas {
+    TEXT id PK
+    TEXT ciclo_id FK
+    TEXT disciplina_id FK
+    TEXT departamento_id FK
+    TEXT vagas_registradas_por_pessoa_id FK
+    TEXT turma_aberta_por_pessoa_id FK
+    TEXT alterada_por_pessoa_id FK
+  }
+  pes_pessoas ||--o{ gh_avais : "registrado_por_pessoa_id"
+  ins_unidades ||--o{ gh_avais : "departamento_id"
+  gh_turmas ||--o{ gh_avais : "turma_id"
+  pes_pessoas |o--o{ gh_ciclos : "criado_por_pessoa_id"
+  gh_ciclos |o--o{ gh_ciclos : "horarios_de_ciclo_id"
+  pes_pessoas |o--o{ gh_ciclos : "liberado_por_pessoa_id"
+  ins_periodos_letivos ||--o| gh_ciclos : "periodo_letivo_id"
+  pes_pessoas ||--o{ gh_entregas : "enviada_por_pessoa_id"
+  ins_unidades ||--o{ gh_entregas : "departamento_id"
+  gh_ciclos ||--o{ gh_entregas : "ciclo_id"
   pes_pessoas ||--o{ gh_envios : "aplicado_por_pessoa_id"
   gh_grades |o--o{ gh_envios : "precarga_periodo_letivo_id"
   ins_periodos_letivos ||--o{ gh_envios : "periodo_letivo_id"
@@ -60,4 +105,15 @@ erDiagram
   gh_envios |o--o{ gh_linhas : "envio_id"
   gh_grupos ||--o{ gh_linhas : "grupo_codigo"
   gh_grades ||--o{ gh_linhas : "periodo_letivo_id"
+  pes_pessoas |o--o{ gh_ministrantes : "retirado_por_pessoa_id"
+  pes_pessoas |o--o{ gh_ministrantes : "declarado_por_pessoa_id"
+  ins_unidades |o--o{ gh_ministrantes : "departamento_id"
+  pes_pessoas ||--o{ gh_ministrantes : "pessoa_id"
+  gh_turmas ||--o{ gh_ministrantes : "turma_id"
+  pes_pessoas |o--o{ gh_turmas : "alterada_por_pessoa_id"
+  pes_pessoas |o--o{ gh_turmas : "turma_aberta_por_pessoa_id"
+  pes_pessoas |o--o{ gh_turmas : "vagas_registradas_por_pessoa_id"
+  ins_unidades |o--o{ gh_turmas : "departamento_id"
+  ec_disciplinas ||--o{ gh_turmas : "disciplina_id"
+  gh_ciclos ||--o{ gh_turmas : "ciclo_id"
 ```
