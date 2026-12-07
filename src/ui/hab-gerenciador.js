@@ -7,7 +7,7 @@ import {nuspCopiavel} from './copiar.js';
 import {haQuanto} from './notificacoes.js';
 import {renderAvisosTrt,renderIndeferirTrt} from './trt-gerenciador.js';
 const data = v => v ? new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}) : '';
-const btn = (rotulo,acao,extra='') => `<button type="button" class="btn btn-secondary" data-trt="${acao}" ${extra}>${rotulo}</button>`;
+const btn = (rotulo,acao,extra='') => `<button type="button" class="btn btn-secondary" data-trt="${acao}" ${extra}>${esc(rotulo)}</button>`; // S-03: rótulo escapado
 export const ROTA_HAB='#/servidor/gerenciador-habilitacoes';
 export const rotaHab=estado=>ROTA_HAB+'?estado='+(['CONCLUIDO','INDEFERIDO'].includes(estado)?estado:'PENDENTE');
 export const PROGRAMAS_HAB=[['BACHARELADO','Bacharelado em Psicologia'],['LICENCIATURA','Licenciatura em Psicologia']];

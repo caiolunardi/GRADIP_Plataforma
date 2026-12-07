@@ -32,6 +32,8 @@ export function validarEnvios(e,{clientePortais}={}){
  if(clientePortais&&aud===clientePortais)fail('ENVIOS_AUDIENCIA_IGUAL_AO_LOGIN');
  if(!EMAIL.test(conta)||!conta.endsWith('@usp.br'))fail('ENVIOS_CONTA_INVALIDA');
  if(!EMAIL.test(responder))fail('ENVIOS_RESPONDER_PARA_INVALIDO');
+ // S-15: o adaptador de produção só aceita Reply-To da USP; recusar aqui evita publicar uma configuração que faria todo aviso falhar.
+ if(!/@([a-z0-9-]+\.)*usp\.br$/.test(responder))fail('ENVIOS_RESPONDER_PARA_FORA_DA_USP');
  return {adaptador_audiencia:aud,conta_execucao:conta,responder_para:responder,teste_para:teste,...(anexos?{anexos}:{})};
 }
 export function lerEnvios(privada,opcoes){const p=join(privada,ARQUIVO_ENVIOS);if(!existsSync(p))return null;return validarEnvios(JSON.parse(readFileSync(p,'utf8').replace(/^﻿/,'')),opcoes);}

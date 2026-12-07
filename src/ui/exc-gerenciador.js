@@ -9,7 +9,7 @@ import {haQuanto} from './notificacoes.js';
 import {renderAvisosTrt} from './trt-gerenciador.js';
 import {renderNotasHab} from './hab-gerenciador.js';
 const data = v => v ? new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}) : '';
-const btn = (rotulo,acao,extra='') => `<button type="button" class="btn btn-secondary" data-trt="${acao}" ${extra}>${rotulo}</button>`;
+const btn = (rotulo,acao,extra='') => `<button type="button" class="btn btn-secondary" data-trt="${acao}" ${extra}>${esc(rotulo)}</button>`; // S-03: rótulo escapado
 export const ROTA_EXC='#/servidor/gerenciador-exclusao';
 export const rotaExc=estado=>ROTA_EXC+'?estado='+(estado==='CONCLUIDO'?'CONCLUIDO':'PENDENTE');
 export const SITUACAO_EXC={PENDENTE:'Pendente',CONCLUIDO:'Concluído'};

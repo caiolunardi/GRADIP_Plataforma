@@ -9,6 +9,8 @@ import {modoHab} from '../../worker/banco/hab-modo.mjs';
 import {modoExc} from '../../worker/banco/exc-modo.mjs';
 import {modoCol} from '../../worker/banco/col-modo.mjs';
 import {modoTrp} from '../../worker/banco/trp-modo.mjs';
+import {criarServico} from '../../worker/banco/servico.mjs';
+import {CRON_DIARIO,rotinaFrequente,selar,encerrarBilhetes,expurgarNavegacao,ancorar,reconciliar} from '../../worker/banco/rotinas.mjs';
 export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
 export const ENCERRA_EM='2026-12-02T03:00:00.000Z';
@@ -40,19 +42,52 @@ const envioAberto=(env,real)=>real&&/^https:\/\/script\.google\.com\/macros\/s\/
 const PESSOAS_OPS=new Set(['EC.ESTRUTURA.CONSULTAR','EC.ESTRUTURA.SALVAR','EC.IMPORTACAO.PREVIA','EC.IMPORTACAO.REVISAO','EC.IMPORTACAO.APLICAR','EC.LISTA_UNIDADE.PREVIA','EC.LISTA_UNIDADE.INCLUIR','EC.DISCIPLINAS.MARCAR','EC.DISCIPLINA.TROCAR_CODIGO','EC.PREPARACAO.PREVIA','EC.CONFIGURACAO.SALVAR','PES.PORTAL.CONSULTAR','PES.GERENCIADOR.CONSULTAR','PES.PESSOAS.LISTAR','PES.PESSOAS.EXPORTAR','EC.DISCIPLINAS.CONSULTAR','EC.DISCIPLINA.SALVAR','RC.CONJUNTOS.CONSULTAR','RC.CONJUNTO.SALVAR','RC.CONJUNTO.COPIAR','RC.CONJUNTO.ATIVAR','RC.CONJUNTO.INATIVAR','PES.FICHA.ABRIR','PES.FICHA.SALVAR','ACE.PERFIS.CONSULTAR','ACE.PERFIL.SALVAR','ACE.IDENTIDADE.VINCULAR','INS.SETOR.SALVAR','INS.SETORES.CONSULTAR','INS.SETORES.SALVAR','MIX.PEDIDOS.LISTAR','MIX.PEDIDO.ABRIR','MIX.DECISOES.SALVAR','ACE.PORTAL.CONSULTAR','ACE.PORTAL.CONFIGURAR','BUSP.PEDIDOS.LISTAR','BUSP.PEDIDO.ABRIR','BUSP.PEDIDO.EMITIR','BUSP.PEDIDO.CANCELAR','BUSP.PEDIDO.AVISAR','BUSP.PAINEL.RESUMO','BUSP.CONFIGURACAO.CONSULTAR','BUSP.CONFIGURACAO.SALVAR','BUSP.FINANCEIRO.LISTAR','BUSP.FINANCEIRO.ABRIR','BUSP.FINANCEIRO.CONFIRMAR','GH.DOCENTE.CONSULTAR','GH.PARTICIPACAO.SALVAR','GH.FICHA.SALVAR','GH.DEPARTAMENTO.CONSULTAR','GH.CONFERENCIA.SALVAR','GH.MINISTRANTE.SALVAR','GH.ENTREGA.ENVIAR','GH.GRADUACAO.CONSULTAR','GH.CICLO.CRIAR','GH.CICLO.LIBERAR','GH.TURMA.SALVAR','GH.TURMA.INCLUIR']);
 const FORMULARIOS_OPS=new Set(['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR']);
 const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':'no-store'}});
-const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp,rc,col,dip,busp,mix,gh',CONTAS_GMAIL:'RECUSADAS',ORIGENS:u.origin+'='+env.DEMO_PORTAL,SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
+// S-03, S-04 e SEG-006 (auditoria de 02/12): toda resposta do portal, inclusive
+// o fallback da demonstração encerrada e a API, sai com estes cabeçalhos. O
+// script de fora é só o login do Google (GIS); o envio de anexos vai ao Web
+// App do adaptador (script.google.com, que redireciona para
+// script.googleusercontent.com); a prévia do anexo é um iframe do Drive. O OCR
+// (tesseract) e o PDF.js rodam em workers da própria origem e compilam
+// WebAssembly ('wasm-unsafe-eval'). Estilos inline ficam permitidos: as telas
+// usam style="" e o GIS injeta estilo.
+export const CSP=["default-src 'self'","script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client","style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style","img-src 'self' data: blob:","font-src 'self' data:","connect-src 'self' https://accounts.google.com/gsi/ https://script.google.com https://script.googleusercontent.com","frame-src https://accounts.google.com/gsi/ https://drive.google.com","worker-src 'self' blob:","object-src 'none'","base-uri 'self'","form-action 'self'","frame-ancestors 'none'"].join('; ');
+export const CABECALHOS_DE_SEGURANCA={'content-security-policy':CSP,'x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'strict-origin-when-cross-origin','cross-origin-opener-policy':'same-origin-allow-popups','permissions-policy':'camera=(), microphone=(), geolocation=(), payment=(), usb=()'};
+export function comCabecalhosDeSeguranca(r){
+ const headers=new Headers(r.headers);
+ for(const [k,v] of Object.entries(CABECALHOS_DE_SEGURANCA))headers.set(k,v);
+ return new Response(r.body,{status:r.status,statusText:r.statusText,headers});
+}
+const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp,rc,col,dip,busp,mix,gh',CONTAS_GMAIL:'RECUSADAS',ORIGENS:u?u.origin+'='+env.DEMO_PORTAL:'',SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
+// SEG-001 (auditoria de 02/12): as rotinas do banco no portal publicado. Só o
+// Worker da equipe da base real roda (os dois portais usam o mesmo banco), e
+// só com a marca do banco confirmada (o operador troca a marca durante a
+// importação). Frequente: sela os eventos novos e encerra as sessões
+// vencidas. Diária: sela, encerra os anexos que não chegaram no prazo e
+// apaga a navegação vencida. Âncora e reconciliação criam tarefas para o
+// adaptador (planilha das âncoras, conferência do Drive) e só entram com
+// ROTINAS_INTEGRACAO=1, depois de o adaptador estar configurado para elas.
+export async function rotinasDoPortal(cron,env,agora=()=>new Date().toISOString()){
+ if(env.PORTAL_REAL!=='1'||env.DEMO_PORTAL!=='EQUIPE'||env.AMBIENTE!==MARCA_REAL||!env.BANCO||typeof env.IMPRESSAO_CHAVE!=='string'||env.IMPRESSAO_CHAVE.length<32)return {rotina:'IGNORADA',motivo:'PORTAL_SEM_ROTINAS'};
+ let marca;try{marca=await env.BANCO.prepare('SELECT marca FROM demo_congregacao WHERE id=1').first();}catch{}
+ if(marca?.marca!==MARCA_REAL)return {rotina:'IGNORADA',motivo:'BANCO_DO_PILOTO_NAO_CONFIRMADO'};
+ const servico=criarServico({env:ambienteDaApi(env,null),db:env.BANCO,agora});
+ if(cron!==CRON_DIARIO)return {rotina:'FREQUENTE',resultados:await rotinaFrequente(servico,env.BANCO)};
+ const resultados=[...(await selar(servico,env.BANCO)),...(await encerrarBilhetes(servico)),...(await expurgarNavegacao(servico))];
+ if(env.ROTINAS_INTEGRACAO==='1')resultados.push(...(await ancorar(servico,env.BANCO)),...(await reconciliar(servico)));
+ return {rotina:'DIARIA',resultados};
+}
 export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChaves}={}){
  const google=criarVerificador({...(buscarChaves?{buscar:buscarChaves}:{}),agora:()=>Date.parse(agora())});
- return {async fetch(request,env){
+ return {async fetch(request,env){return comCabecalhosDeSeguranca(await atender(request,env));},
+  // Só o código e a resposta de cada rotina vão para o log; nada de pessoa.
+  async scheduled(controller,env,ctx){ctx.waitUntil(rotinasDoPortal(controller.cron,env,agora).then(r=>console.log(JSON.stringify({cron:controller.cron,...r}))).catch(()=>console.error(JSON.stringify({cron:controller.cron,rotina:'FALHA'}))));}};
+ async function atender(request,env){
   const real=env.PORTAL_REAL==='1',marcaEsperada=real?MARCA_REAL:MARCA;
   const u=new URL(request.url),origem=request.headers.get('origin'),pessoas=env.PESSOAS_ATIVO==='1',equipe=pessoas&&env.DEMO_PORTAL==='EQUIPE';
   if(!u.pathname.startsWith('/api/')&&!u.pathname.startsWith('/__demo/')){
    if(!['GET','HEAD'].includes(request.method))return erro('METODO_NAO_PERMITIDO',405);
    if(!real&&agora()>=ENCERRA_EM&&!equipe&&!u.pathname.startsWith('/__beta_fallback/')&&(!/\.[a-z0-9]+$/i.test(u.pathname)||u.pathname.endsWith('.html')))return env.ASSETS.fetch(new Request(new URL('/__beta_fallback/index.html',u),{method:request.method,headers:request.headers}));
-   const r=await env.ASSETS.fetch(request),headers=new Headers(r.headers);
-   headers.set('cross-origin-opener-policy','same-origin-allow-popups');
-   headers.set('referrer-policy','strict-origin-when-cross-origin');
-   return new Response(r.body,{status:r.status,headers});
+   return env.ASSETS.fetch(request);
   }
   if(env.AMBIENTE!==marcaEsperada||!['ALUNO','EQUIPE'].includes(env.DEMO_PORTAL)||!env.BANCO||!env.GOOGLE_CLIENTES||!env.PILOTO_CONTAS||!env.DOMINIOS_PERMITIDOS||typeof env.IMPRESSAO_CHAVE!=='string'||env.IMPRESSAO_CHAVE.length<32)return erro('CONFIGURACAO_INVALIDA',503);
   if(!real&&agora()>=ENCERRA_EM&&!equipe)return erro('DEMONSTRACAO_ENCERRADA',410);
@@ -132,6 +167,6 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
    return v;
   }};
   return criarApi({env:{...ambienteDaApi(env,u),ADAPTADOR_AUDIENCIAS:''},verificador,agora}).fetch(request);
- }};
+ }
 }
 export default criarDemonstracao();

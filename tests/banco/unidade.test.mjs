@@ -131,7 +131,8 @@ test('C12k INT-R01: o recebimento cria a mensagem e a tarefa de envio no mesmo b
 test('C2 C13f: escrita recusada depois de a guarda admitir desfaz o batch inteiro, inclusive a marca e o evento', comPedido(async (c) => {
   const antes = await retrato(c.db);
   const r = await c.servico.alterar('TST.PEDIDO.FALHAR', { identidade: c.quem.equipe, execucao_id: uuid(240), dados: { id: PEDIDO, versao: 1 } });
-  assert.equal(r.resposta, 'FALHA'); assert.match(r.motivo, /FOREIGN KEY|internal error/);
+  // S-02 (auditoria de 02/12): o texto do motor não volta ao chamador.
+  assert.equal(r.resposta, 'FALHA'); assert.equal(r.motivo, 'FALHA_NO_BANCO'); assert.doesNotMatch(JSON.stringify(r), /FOREIGN KEY|internal error/);
   assert.deepEqual(await retrato(c.db), antes);
   assert.equal(await evento(c.db, uuid(240)), null);
   const p = await pedido(c.db); assert.deepEqual([p.estado_codigo, p.versao], ['RECEBIDO', 1]);
