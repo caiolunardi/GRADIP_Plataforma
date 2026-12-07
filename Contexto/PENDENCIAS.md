@@ -460,7 +460,7 @@ Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativ
 
 ## Gate vigente — deploy V3 institucional confirmado (13/11/2026)
 
-- [x] Conta Cloudflare correta autenticada: `gradip@usp.br` / Account ID `80fa192357019bda58d1f7812ca2d8d9` via `wrangler whoami`.
+- [x] Conta Cloudflare correta autenticada: `gradip@usp.br` / Account ID `<id da conta omitido>` via `wrangler whoami`.
 - [x] Seleção da conta por `CLOUDFLARE_ACCOUNT_ID` em sessão PowerShell e limpeza da variável após deploy.
 - [x] Aluno publicado em `gradip-plataforma-beta.gradip-usp.workers.dev`: **`4d07ceee-f550-4865-8e2c-a1a1dc64e7cf`** (segundo e último deploy).
 - [x] Servidores publicado em `gradip-servidores-beta.gradip-usp.workers.dev`: **`3223561d-b114-43ac-bf82-78ccd931852c`**.
@@ -483,7 +483,7 @@ Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativ
 - [ ] **Build Vite Laboratório** em `main`: ainda sem log (`npm run build:laboratorio`).
 - [ ] Smoke de usuário em `main` após integração: Aluno/Servidores, laboratório, temas, responsividade, campos, abas, modal, Grade e Auditoria.
 - [ ] Homologação P4 ainda aberta: teclado, zoom 200/400, axe e tecnologia assistiva quando disponível.
-- [x] **Publicação V3 de dois Workers confirmada nos logs Wrangler 4.162.0:** Aluno `b9b10bec-b933-4c56-ae14-b29840c7956a`; Servidores `16bc5cd8-98c6-4cd8-84b8-8903e9056476`. **Destino informado: `lunarisgestaodetrafego.workers.dev`, diferente de `gradip-usp.workers.dev` (P2).**
+- [x] **Publicação V3 de dois Workers confirmada nos logs Wrangler 4.162.0:** Aluno `b9b10bec-b933-4c56-ae14-b29840c7956a`; Servidores `16bc5cd8-98c6-4cd8-84b8-8903e9056476`. **Destino informado: `conta-pessoal-omitida.workers.dev`, diferente de `gradip-usp.workers.dev` (P2).**
 - [x] Bloqueador de conta resolvido: `wrangler whoami` identificou `gradip@usp.br` e o log mostrou deploy nos dois hosts `gradip-usp.workers.dev`.
 - [ ] Registrar resultado de smoke dos dois novos URLs; validar também se os antigos continuam online e com qual versão.
 - [x] Registrar versões dos dois deploys V3 e hosts retornados por Wrangler.

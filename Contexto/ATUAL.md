@@ -576,14 +576,14 @@ Próximo comando após `git fetch origin` e `git merge --ff-only origin/feat/p4-
 
 ## ✅ GRADIP V3 publicada na conta institucional — 13/11/2026
 
-**Estado vigente; substitui as anotações anteriores de incidente de subdomínio.** O responsável compartilhou `wrangler whoami` com OAuth da conta **`gradip@usp.br`** (Account ID `80fa192357019bda58d1f7812ca2d8d9`) e o log de `git pull --ff-only` da `main@bfdc59a59197f85bd5bb02be79c0dc5f6b308ef0`. Definiu na sessão `$env:CLOUDFLARE_ACCOUNT_ID` para a conta institucional, publicou os dois Workers com Wrangler 4.162.0 e removeu a variável ao final.
+**Estado vigente; substitui as anotações anteriores de incidente de subdomínio.** O responsável compartilhou `wrangler whoami` com OAuth da conta **`gradip@usp.br`** (Account ID `<id da conta omitido>`) e o log de `git pull --ff-only` da `main@bfdc59a59197f85bd5bb02be79c0dc5f6b308ef0`. Definiu na sessão `$env:CLOUDFLARE_ACCOUNT_ID` para a conta institucional, publicou os dois Workers com Wrangler 4.162.0 e removeu a variável ao final.
 
 | Portal | URL institucional **confirmada no output Wrangler** | Current Version ID **vigente pelo log** | Evidência |
 |---|---|---|---|
 | Aluno | https://gradip-plataforma-beta.gradip-usp.workers.dev/ | `4d07ceee-f550-4865-8e2c-a1a1dc64e7cf` | Vite 7.3.8, 42 módulos, build em 229 ms, deploy bem-sucedido; substitui o primeiro deploy institucional `d9b029c0-34f6-4108-b7fa-bef75fb299e0` |
 | Servidores | https://gradip-servidores-beta.gradip-usp.workers.dev/ | `3223561d-b114-43ac-bf82-78ccd931852c` | Vite 7.3.8, 42 módulos, build em 235 ms, deploy bem-sucedido |
 
-- **Incidente de destino:** resolvido para o objetivo da publicação institucional. Os hosts errados `*.lunarisgestaodetrafego.workers.dev` não são os endereços oficiais. Trabalhadores duplicados nessa outra conta podem continuar existindo; eventual exclusão requer análise e autorização separadas.
+- **Incidente de destino:** resolvido para o objetivo da publicação institucional. Os hosts errados `*.conta-pessoal-omitida.workers.dev` não são os endereços oficiais. Trabalhadores duplicados nessa outra conta podem continuar existindo; eventual exclusão requer análise e autorização separadas.
 - **Conferência de código:** builds publicados a partir de `main@bfdc59a`; os commits documentais desta atualização não mudam assets ou código frontend. Arquivos Wrangler não possuem `account_id` fixado.
 - **Resultado de testes:** o responsável havia informado que todos os testes no PowerShell passaram; não há transcript com contagem de 68. Os builds Aluno e Servidores estão agora comprovados em log.
 - **Ainda aberto:** smoke HTTP/navegador dos dois endereços institucionais, acessibilidade P4 (zoom, teclado, axe/AT), build do laboratório se necessário e proteção preventiva para não repetir confusão de conta. **Não afirmar homologação final do produto só pelo deploy.**
@@ -591,15 +591,15 @@ Próximo comando após `git fetch origin` e `git merge --ff-only origin/feat/p4-
 
 ## DECISÃO DE DESTINO INSTITUCIONAL — URGENTE (13/11/2026)
 
-O responsável **rejeitou expressamente** a publicação de referência em `*.lunarisgestaodetrafego.workers.dev` e determinou que os dois portais GRADIP continuem nos endereços `*.gradip-usp.workers.dev`, já usados na P2. Os deploys V3 feitos na conta/subdomínio Lunaris foram tecnicamente concluídos, mas **NÃO constituem cumprimento da publicação institucional solicitada**.
+O responsável **rejeitou expressamente** a publicação de referência em `*.conta-pessoal-omitida.workers.dev` e determinou que os dois portais GRADIP continuem nos endereços `*.gradip-usp.workers.dev`, já usados na P2. Os deploys V3 feitos na conta/subdomínio Lunaris foram tecnicamente concluídos, mas **NÃO constituem cumprimento da publicação institucional solicitada**.
 
 **Endereços autorizados como destino pretendido:**
 - Aluno: https://gradip-plataforma-beta.gradip-usp.workers.dev/
 - Servidores: https://gradip-servidores-beta.gradip-usp.workers.dev/
 
 **Endereços rejeitados como URL institucional:**
-- https://gradip-plataforma-beta.lunarisgestaodetrafego.workers.dev/
-- https://gradip-servidores-beta.lunarisgestaodetrafego.workers.dev/
+- https://gradip-plataforma-beta.conta-pessoal-omitida.workers.dev/
+- https://gradip-servidores-beta.conta-pessoal-omitida.workers.dev/
 
 **Remediação sem risco:** não reverter PR #7/#8, não mudar nome do Worker, não modificar subdomínio Workers da conta inteira e não apagar Workers sem confirmar. Identificar por `npx wrangler whoami` a(s) conta(s) e o ID da conta que possui `gradip-usp.workers.dev`. Selecionar a conta correta via `CLOUDFLARE_ACCOUNT_ID` no PowerShell **somente depois de conferir o vínculo do ID com o subdomínio no dashboard Cloudflare**. Reexecutar `npm run deploy:aluno` e `npm run deploy:servidores` na conta correta, obter dois novos IDs de versão e validar os endereços institucionais. Depois, decidir explicitamente sobre limpeza dos Workers duplicados na conta Lunaris, sem pressa de apagar.
 
@@ -612,10 +612,10 @@ O responsável executou `git switch main` + `git pull --ff-only origin main` em 
 
 | Destino da publicação (segundo log Wrangler) | Build Vite 7.3.8 | Worker | Version ID |
 |---|---|---|---|
-| https://gradip-plataforma-beta.lunarisgestaodetrafego.workers.dev/ | modo aluno, 42 módulos, 223ms, CSS 96.07 kB/16.88 kB gzip, JS 119.34 kB/38.04 kB gzip | `gradip-plataforma-beta` | `b9b10bec-b933-4c56-ae14-b29840c7956a` |
-| https://gradip-servidores-beta.lunarisgestaodetrafego.workers.dev/ | modo servidores, 42 módulos, 224ms, CSS 96.07 kB/16.88 kB gzip, JS 119.35 kB/38.04 kB gzip | `gradip-servidores-beta` | `16bc5cd8-98c6-4cd8-84b8-8903e9056476` |
+| https://gradip-plataforma-beta.conta-pessoal-omitida.workers.dev/ | modo aluno, 42 módulos, 223ms, CSS 96.07 kB/16.88 kB gzip, JS 119.34 kB/38.04 kB gzip | `gradip-plataforma-beta` | `b9b10bec-b933-4c56-ae14-b29840c7956a` |
+| https://gradip-servidores-beta.conta-pessoal-omitida.workers.dev/ | modo servidores, 42 módulos, 224ms, CSS 96.07 kB/16.88 kB gzip, JS 119.35 kB/38.04 kB gzip | `gradip-servidores-beta` | `16bc5cd8-98c6-4cd8-84b8-8903e9056476` |
 
-**ALERTA DE DESTINO — não encerrar como substituição confirmada dos sites anteriores:** as URLs publicadas mudaram de `*.gradip-usp.workers.dev` (P2, 13/11) para `*.lunarisgestaodetrafego.workers.dev` (V3). Os arquivos `wrangler.jsonc` e `wrangler.servidores.jsonc` fixam nomes de Workers e diretórios, mas **não fixam `account_id`**. A mudança pode refletir outra conta Cloudflare autenticada (ou alteração do subdomínio da conta). Não foi confirmado se os endereços antigos mudaram, continuam P2 ou redirecionam; consulta direta a URLs via ferramenta web falhou por indisponibilidade da captura, não por HTTP. **É obrigatório verificar `npx wrangler whoami`, identificar a conta pretendida e inspecionar manualmente URLs novas e anteriores.** Não mudar configurações/account_id nem publicar novamente antes da confirmação da conta correta.
+**ALERTA DE DESTINO — não encerrar como substituição confirmada dos sites anteriores:** as URLs publicadas mudaram de `*.gradip-usp.workers.dev` (P2, 13/11) para `*.conta-pessoal-omitida.workers.dev` (V3). Os arquivos `wrangler.jsonc` e `wrangler.servidores.jsonc` fixam nomes de Workers e diretórios, mas **não fixam `account_id`**. A mudança pode refletir outra conta Cloudflare autenticada (ou alteração do subdomínio da conta). Não foi confirmado se os endereços antigos mudaram, continuam P2 ou redirecionam; consulta direta a URLs via ferramenta web falhou por indisponibilidade da captura, não por HTTP. **É obrigatório verificar `npx wrangler whoami`, identificar a conta pretendida e inspecionar manualmente URLs novas e anteriores.** Não mudar configurações/account_id nem publicar novamente antes da confirmação da conta correta.
 
 - O log não mostra erros no upload/deploy de 8 assets por Worker, e confirma os dois novos Version IDs acima.
 - O laboratório (`npm run build:laboratorio`) não está documentado nesse log. Os 68 testes Node passaram **segundo relato humano anterior**, sem log de contagem anexo.
