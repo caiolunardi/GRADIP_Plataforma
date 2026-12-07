@@ -52,7 +52,7 @@ test('INS-R05: falha ao ler as janelas fecha o serviço na consulta do aluno', c
   const ok = await servicosParaAluno(c.db, AGORA);
   assert.equal(ok.leitura, 'OK');
   // B2: o serviço contínuo HAB nasce com a 0052; B4/B5: os sazonais EXC (0056) e TRP (0057) nascem fechados.
-  assert.deepEqual(ok.servicos.map((s) => [s.codigo, s.aberto]), [['BUSP', false], ['EXC', false], ['HAB', true], ['TRP', false], ['TST_SERVICO', true], ['TSX_SERVICO', true]]);
+  assert.deepEqual(ok.servicos.map((s) => [s.codigo, s.aberto]), [['BUSP', false], ['EXC', false], ['HAB', true], ['MIX_EXC', false], ['MIX_INC', false], ['TRP', false], ['TST_SERVICO', true], ['TSX_SERVICO', true]]);
   assert.equal((await servicosParaAluno(c.db, '2030-01-01T00:00:00.000Z')).servicos.find((s) => s.codigo === 'TST_SERVICO').aberto, false);
   const quebrado = { prepare: () => { throw new Error('D1 indisponível (simulado)'); } };
   assert.deepEqual(await servicosParaAluno(quebrado, AGORA), { leitura: 'FALHOU', servicos: [] });

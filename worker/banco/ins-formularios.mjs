@@ -22,8 +22,8 @@ export function validarConfiguracao(d){
 // Consulta, catálogo público e gravação usam a mesma lista de formulários
 // integrados. Cada módulo conserva sua própria chave de liberação do ensaio.
 const CONFIGURAVEIS=FORMULARIOS.filter(f=>f.configuravel);
-const idDoModulo=`CASE s.modulo_codigo ${CONFIGURAVEIS.map(f=>`WHEN '${f.modulo}' THEN '${f.id}'`).join(' ')} END`;
-export const MODULOS_CONFIGURAVEIS_SQL=`(${CONFIGURAVEIS.map(f=>`'${f.modulo}'`).join(',')})`;
+const idDoModulo=`CASE ${CONFIGURAVEIS.filter(f=>f.servico).map(f=>`WHEN s.codigo='${f.servico}' THEN '${f.id}'`).concat(CONFIGURAVEIS.filter(f=>!f.servico).map(f=>`WHEN s.modulo_codigo='${f.modulo}' THEN '${f.id}'`)).join(' ')} END`;
+export const MODULOS_CONFIGURAVEIS_SQL=`(${[...new Set(CONFIGURAVEIS.map(f=>f.modulo))].map(m=>`'${m}'`).join(',')})`;
 export function consultaConfiguracao(real,ensaio=real,ensaios={}){
  const ensaioDoModulo=`CASE s.modulo_codigo ${CONFIGURAVEIS.map(f=>`WHEN '${f.modulo}' THEN ${(ensaios[f.modulo]??ensaio)?1:0}`).join(' ')} END`;
  return `SELECT json_object('agora',${INSTANTE},'ano',$ano,'editar',${real?nivelMenuSql('formularios')+'>=2':'1'},'ensaio',${ensaio?1:0},
@@ -39,13 +39,13 @@ export function consultaConfiguracao(real,ensaio=real,ensaios={}){
 }
 // Projeção pública explícita: nenhuma identidade, e-mail, contagem ou URL operacional.
 export async function catalogoPublico(db,agora,{ensaio=true,ensaios={}}={}){
- const linhas=(await db.prepare(`SELECT s.modulo_codigo AS modulo,s.regime,s.ativo,${estadoCalendarioColacao('s','?1')} AS estado,
+ const linhas=(await db.prepare(`SELECT s.codigo AS codigo,s.modulo_codigo AS modulo,s.regime,s.ativo,${estadoCalendarioColacao('s','?1')} AS estado,
  (SELECT min(jn.abre_em) FROM ins_janelas jn WHERE jn.servico_codigo=s.codigo AND ${filtroCalendarioColacao()} AND jn.abre_em>?1) AS proxima_abertura,
  (SELECT jn.fecha_em FROM ins_janelas jn WHERE jn.servico_codigo=s.codigo AND ${filtroCalendarioColacao()} AND jn.abre_em<=?1 AND ?1<=fecha_em ORDER BY abre_em DESC LIMIT 1) AS encerra_em
  FROM ins_servicos AS s WHERE s.modulo_codigo IN ${MODULOS_CONFIGURAVEIS_SQL} ORDER BY s.codigo`).bind(agora).all()).results??[];
  return{leitura:'OK',agora,formularios:FORMULARIOS.map(f=>{
   if(!f.configuravel)return{id:f.id,nome:f.nome,estado:'EM_PREPARACAO',visivel:true};
-  const r=linhas.find(x=>x.modulo===f.modulo),e=ensaios[f.modulo]??ensaio;
+  const r=linhas.find(x=>f.servico?x.codigo===f.servico:x.modulo===f.modulo),e=ensaios[f.modulo]??ensaio;
   return{id:f.id,nome:f.nome,estado:r?(r.estado==='ABERTO'&&e?'ENSAIO_RESTRITO':r.estado):'SEM_CONFIGURACAO',visivel:r?.ativo!==0,regime:r?.regime??null,proxima_abertura:r?.regime==='SAZONAL'?r.proxima_abertura:null,encerra_em:r?.regime==='SAZONAL'?r.encerra_em:null,ensaio:e};
  })};
 }

@@ -18,7 +18,7 @@
 import { MARCA, INSTANTE, ATOR } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
-import { servicoAberto, janelaVigente } from './ins.mjs';
+import { servicoAberto, janelaVigente, servicoAbertoPorCodigo, janelaVigentePorCodigo } from './ins.mjs';
 import { instrucoesDeMensagem } from './int.mjs';
 import { instrucoesDeEmailPrincipal, emailDisponivel, pessoaDaIdentificacao, contatoDaIdentificacao } from './pes.mjs';
 import {reacoesDe} from '../catalogo.mjs';
@@ -111,8 +111,11 @@ export function validarRecebimento(d, limites) {
 // pedido com identificação pendente (o confirmado vai ao estado inicial).
 // Devolve params, precondicao e escritas para a unidade de trabalho; o
 // módulo de domínio acrescenta as dele (subtipo, documentos).
-export function recebimento({ tipo, modulo, estadoPendente, estadoConfirmado=null, dados, emitirRecibo=true }) {
+export function recebimento({ tipo, modulo, estadoPendente, estadoConfirmado=null, dados, emitirRecibo=true, servico=null }) {
   if(estadoConfirmado&&!/^[A-Z0-9_]{2,40}$/.test(estadoConfirmado))throw new Error('ESTADO_INVALIDO');
+  if (servico !== null && !/^[A-Z0-9_]{2,40}$/.test(servico)) throw new Error('SERVICO_INVALIDO');
+  const aberto = servico ? servicoAbertoPorCodigo(`'${servico}'`) : servicoAberto(`'${modulo}'`);
+  const janela = servico ? janelaVigentePorCodigo(`'${servico}'`) : janelaVigente(`'${modulo}'`);
   const textos = Object.entries(dados.textos ?? {});
   const params = { tipo_pedido: tipo, chave: dados.chave_envio, periodo: dados.periodo ?? null, nome_informado: dados.nome_informado ?? null,
     numero_usp_informado: dados.numero_usp_informado ?? null, divergencia: dados.divergencia ? 1 : 0, estado_pendente: estadoPendente ?? null,
@@ -123,7 +126,7 @@ export function recebimento({ tipo, modulo, estadoPendente, estadoConfirmado=nul
   const estado = `CASE WHEN ${confirmada} THEN ${estadoConfirmadoSql} ELSE $estado_pendente END`;
   const precondicao = [
     ['tipo_ativo', 'TIPO_INATIVO', `EXISTS (SELECT 1 FROM sol_tipos WHERE codigo = $tipo_pedido AND ativo = 1 AND modulo_codigo = '${modulo}')`],
-    ['servico_aberto', 'SERVICO_FECHADO', servicoAberto(`'${modulo}'`)],
+    ['servico_aberto', 'SERVICO_FECHADO', aberto],
     ['pedido_novo', 'PEDIDO_EXISTENTE', 'NOT EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id = $entidade)'],
     ['identificacao_aceita', 'CADASTRO_NECESSARIO', `(${confirmada} OR EXISTS (SELECT 1 FROM sol_tipos WHERE codigo = $tipo_pedido AND aceita_identificacao_pendente = 1))`],
     ['identificacao_completa', 'IDENTIFICACAO_INCOMPLETA', `(${ATOR} IS NOT NULL OR $nome_informado IS NOT NULL)`],
@@ -145,7 +148,7 @@ export function recebimento({ tipo, modulo, estadoPendente, estadoConfirmado=nul
         CASE WHEN ${confirmada} THEN NULL WHEN ${ATOR} IS NULL THEN 'SEM_CADASTRO' ELSE 'DIVERGENCIA_APONTADA' END,
         CASE WHEN ${ATOR} IS NOT NULL AND $divergencia = 1 THEN ${ATOR} END,
         CASE WHEN ${confirmada} THEN NULL ELSE $nome_informado END, $numero_usp_informado,
-        (SELECT id FROM ins_periodos_letivos WHERE id = $periodo), ${janelaVigente(`'${modulo}'`)}, ${INSTANTE}, ${estado}, ${INSTANTE}
+        (SELECT id FROM ins_periodos_letivos WHERE id = $periodo), ${janela}, ${INSTANTE}, ${estado}, ${INSTANTE}
       WHERE ${MARCA}`,
     alteracao({ tabela: 'sol_solicitacoes', registro: '$entidade', campo: 'estado_codigo', operacao: 'INCLUSAO', novo: estado }),
     ...textos.map((_, i) => `INSERT INTO sol_textos_restritos (solicitacao_id, campo, revisao, texto, registrado_em) SELECT $entidade, $campo${i}, 1, $texto${i}, ${INSTANTE} WHERE ${MARCA}`),

@@ -126,10 +126,17 @@ export const CONTA_ADMITIDA = ['conta_admitida', 'CONTA_NAO_ADMITIDA', () => `(N
         AND EXISTS (SELECT 1 FROM ace_admissoes WHERE email = $email AND identidade_id IS NULL AND revogada_em IS NULL))))))`];
 // CADASTRO é opt-in da base real: exige contato atual no instante do batch.
 // Só o modo novo gera SQL que depende das tabelas da base real (0048/0049).
+// Conta de setor (secretaria) entra pela mesma rota: o e-mail é a caixa atual de
+// um setor aberto e a conta não está ligada a pessoa nem a outro setor. O #83 levou
+// o domínio institucional para CADASTRO e deixava essas contas sem sessão.
+const SETOR_DO_EMAIL=`(SELECT c.unidade_id FROM ins_contatos_setor AS c JOIN ins_unidades AS u ON u.id=c.unidade_id WHERE c.email=$email AND u.encerrada_em IS NULL)`;
 const CONTA_CADASTRADA=['conta_admitida','CONTA_NAO_ADMITIDA',()=>`(${CONTA_ADMITIDA[2]()}
     OR ($rota='CADASTRO' AND $email_cadastrado=1 AND ${pessoaDoEmailAtual('$email')} IS NOT NULL
       AND NOT EXISTS(SELECT 1 FROM ace_identidades WHERE provedor='GOOGLE' AND email_login=$email AND sujeito<>$sujeito)
-      AND NOT EXISTS(SELECT 1 FROM ace_identidades WHERE provedor='GOOGLE' AND sujeito=$sujeito AND (pessoa_id IS NOT ${pessoaDoEmailAtual('$email')} OR email_login<>$email))))`];
+      AND NOT EXISTS(SELECT 1 FROM ace_identidades WHERE provedor='GOOGLE' AND sujeito=$sujeito AND (pessoa_id IS NOT ${pessoaDoEmailAtual('$email')} OR email_login<>$email)))
+    OR ($rota='CADASTRO' AND $email_cadastrado=1 AND ${pessoaDoEmailAtual('$email')} IS NULL AND ${SETOR_DO_EMAIL} IS NOT NULL
+      AND NOT EXISTS(SELECT 1 FROM ace_identidades WHERE provedor='GOOGLE' AND email_login=$email AND sujeito<>$sujeito)
+      AND NOT EXISTS(SELECT 1 FROM ace_identidades WHERE provedor='GOOGLE' AND sujeito=$sujeito AND (pessoa_id IS NOT NULL OR unidade_id IS NOT ${SETOR_DO_EMAIL} OR email_login<>$email))))`];
 export const autorizacaoEntrada = (operacao, classe, env={}) => [
   ['conta_nao_bloqueada', 'CONTA_BLOQUEADA', () => "NOT EXISTS (SELECT 1 FROM ace_identidades WHERE provedor = 'GOOGLE' AND sujeito = $sujeito AND bloqueada_em IS NOT NULL)"],
   env.PORTAL_REAL==='1'&&env.LOGIN_EMAIL_ALTERNATIVO==='1'?CONTA_CADASTRADA:CONTA_ADMITIDA,

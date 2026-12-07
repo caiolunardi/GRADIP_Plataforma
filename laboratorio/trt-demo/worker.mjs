@@ -28,15 +28,17 @@ const OPS=new Set(['COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIG
  // bilhete de cada anexo do pedido que enviou (só pelo campo do formulário);
  // o arquivo vai da página ao adaptador. O envio avulso não entra.
  'DOC.DOCUMENTOS.CONSULTAR','DOC.ANEXO.LIBERAR',
- 'BUSP.FORMULARIO.CONSULTAR','BUSP.PEDIDO.ENVIAR','BUSP.ALUNO.CANCELAR']);
+ 'BUSP.FORMULARIO.CONSULTAR','BUSP.PEDIDO.ENVIAR','BUSP.ALUNO.CANCELAR',
+ // Matrícula dos intercambistas (B9): formulário do aluno.
+ 'MIX.FORMULARIO.CONSULTAR','MIX.PEDIDO.ENVIAR']);
 // Envio direto aberto: base real, portal do aluno com o endereço do Web App
 // do adaptador (ENVIO_DIRETO_URL). A pasta dos alunos entra junto, pelo
 // operador; sem ela o banco não manda o arquivo para pasta de aluno nenhuma.
 const envioAberto=(env,real)=>real&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,120}\/exec$/.test(env.ENVIO_DIRETO_URL??'');
-const PESSOAS_OPS=new Set(['EC.ESTRUTURA.CONSULTAR','EC.ESTRUTURA.SALVAR','EC.IMPORTACAO.PREVIA','EC.IMPORTACAO.REVISAO','EC.IMPORTACAO.APLICAR','EC.LISTA_UNIDADE.PREVIA','EC.LISTA_UNIDADE.INCLUIR','EC.DISCIPLINAS.MARCAR','EC.DISCIPLINA.TROCAR_CODIGO','EC.PREPARACAO.PREVIA','EC.CONFIGURACAO.SALVAR','PES.PORTAL.CONSULTAR','PES.GERENCIADOR.CONSULTAR','PES.PESSOAS.LISTAR','PES.PESSOAS.EXPORTAR','EC.DISCIPLINAS.CONSULTAR','EC.DISCIPLINA.SALVAR','RC.CONJUNTOS.CONSULTAR','RC.CONJUNTO.SALVAR','RC.CONJUNTO.COPIAR','RC.CONJUNTO.ATIVAR','RC.CONJUNTO.INATIVAR','PES.FICHA.ABRIR','PES.FICHA.SALVAR','ACE.PERFIS.CONSULTAR','ACE.PERFIL.SALVAR','ACE.IDENTIDADE.VINCULAR','INS.SETOR.SALVAR','ACE.PORTAL.CONSULTAR','ACE.PORTAL.CONFIGURAR','BUSP.PEDIDOS.LISTAR','BUSP.PEDIDO.ABRIR','BUSP.PEDIDO.EMITIR','BUSP.PEDIDO.CANCELAR','BUSP.PEDIDO.AVISAR','BUSP.PAINEL.RESUMO','BUSP.CONFIGURACAO.CONSULTAR','BUSP.CONFIGURACAO.SALVAR','BUSP.FINANCEIRO.LISTAR','BUSP.FINANCEIRO.ABRIR','BUSP.FINANCEIRO.CONFIRMAR']);
+const PESSOAS_OPS=new Set(['EC.ESTRUTURA.CONSULTAR','EC.ESTRUTURA.SALVAR','EC.IMPORTACAO.PREVIA','EC.IMPORTACAO.REVISAO','EC.IMPORTACAO.APLICAR','EC.LISTA_UNIDADE.PREVIA','EC.LISTA_UNIDADE.INCLUIR','EC.DISCIPLINAS.MARCAR','EC.DISCIPLINA.TROCAR_CODIGO','EC.PREPARACAO.PREVIA','EC.CONFIGURACAO.SALVAR','PES.PORTAL.CONSULTAR','PES.GERENCIADOR.CONSULTAR','PES.PESSOAS.LISTAR','PES.PESSOAS.EXPORTAR','EC.DISCIPLINAS.CONSULTAR','EC.DISCIPLINA.SALVAR','RC.CONJUNTOS.CONSULTAR','RC.CONJUNTO.SALVAR','RC.CONJUNTO.COPIAR','RC.CONJUNTO.ATIVAR','RC.CONJUNTO.INATIVAR','PES.FICHA.ABRIR','PES.FICHA.SALVAR','ACE.PERFIS.CONSULTAR','ACE.PERFIL.SALVAR','ACE.IDENTIDADE.VINCULAR','INS.SETOR.SALVAR','INS.SETORES.CONSULTAR','INS.SETORES.SALVAR','MIX.PEDIDOS.LISTAR','MIX.PEDIDO.ABRIR','MIX.DECISOES.SALVAR','ACE.PORTAL.CONSULTAR','ACE.PORTAL.CONFIGURAR','BUSP.PEDIDOS.LISTAR','BUSP.PEDIDO.ABRIR','BUSP.PEDIDO.EMITIR','BUSP.PEDIDO.CANCELAR','BUSP.PEDIDO.AVISAR','BUSP.PAINEL.RESUMO','BUSP.CONFIGURACAO.CONSULTAR','BUSP.CONFIGURACAO.SALVAR','BUSP.FINANCEIRO.LISTAR','BUSP.FINANCEIRO.ABRIR','BUSP.FINANCEIRO.CONFIRMAR']);
 const FORMULARIOS_OPS=new Set(['INS.CADASTROS.CONSULTAR','INS.SERVICO.SALVAR']);
 const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':'no-store'}});
-const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp,rc,col,dip,busp',CONTAS_GMAIL:'RECUSADAS',ORIGENS:u.origin+'='+env.DEMO_PORTAL,SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
+const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,aud,doc,sol,trt,hab,ec,exc,trp,rc,col,dip,busp,mix',CONTAS_GMAIL:'RECUSADAS',ORIGENS:u.origin+'='+env.DEMO_PORTAL,SESSAO_EQUIPE_MINUTOS:'480',SESSAO_ALUNO_MINUTOS:'720',SESSAO_ULTIMO_USO_MINUTOS:'5'});
 export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChaves}={}){
  const google=criarVerificador({...(buscarChaves?{buscar:buscarChaves}:{}),agora:()=>Date.parse(agora())});
  return {async fetch(request,env){
@@ -88,11 +90,13 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
    const p=await env.BANCO.prepare(`SELECT p.id AS pessoa_id,NULL AS unidade_id FROM pes_pessoas AS p WHERE p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL AND ${alternativo?'p.id='+pessoaDoEmailAtual('?1'):'('+emailUsp('p.id')+')=?1'} AND ${cond}`).bind(email).first();
    if(p)return p;
    if(real&&!equipe&&env.COL_LIBERADO==='1'&&email.endsWith('@usp.br')){
-    // B7 é a única entrada sem vínculo de aluno. Contas de setor continuam
-    // próprias da equipe; o cadastro nunca é criado pelo formulário.
+    // B7 é a única entrada sem vínculo de aluno ativo, mas só para quem está
+    // no cadastro (decisão do Caio, 07/12/2026): e-mail fora do cadastro
+    // recebe ALUNO_NAO_CADASTRADO, como nos outros formulários. Contas de
+    // setor continuam próprias da equipe; o formulário nunca cria cadastro.
     const setor=await env.BANCO.prepare('SELECT 1 FROM ins_contatos_setor WHERE email=?1').bind(email).first();if(setor)return null;
     const pessoa=await env.BANCO.prepare(`SELECT p.id FROM pes_pessoas p WHERE p.id=${pessoaDoEmailAtual('?1')} AND p.incorporada_por_id IS NULL AND p.arquivada_em IS NULL`).bind(email).first();
-    return {pessoa_id:pessoa?.id??null,unidade_id:null,col_only:true};
+    return pessoa?{pessoa_id:pessoa.id,unidade_id:null,col_only:true}:null;
    }
    if(!real||!equipe)return null;
    return env.BANCO.prepare('SELECT NULL AS pessoa_id,u.id AS unidade_id FROM ins_contatos_setor AS c JOIN ins_unidades AS u ON u.id=c.unidade_id WHERE c.email=?1 AND u.encerrada_em IS NULL').bind(email).first();

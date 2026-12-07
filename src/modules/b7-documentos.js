@@ -20,4 +20,4 @@ export async function extrairPdfNoNavegador(bytes,nome){
 export function baixarArquivo(bytes,nome,mime='application/pdf'){
  const url=URL.createObjectURL(new Blob([bytes],{type:mime})),a=document.createElement('a');a.href=url;a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-export function csvDiplomas(processos){const q=v=>'"'+String(v??'').replaceAll('"','""').replace(/^[=+@-]/,"'$&")+'"';return '\ufeff'+[['Nome','Número USP','Colação','Etapa','Habilitações','Diploma expedido'],...processos.map(p=>[p.nome,p.numero_usp,p.periodo,p.etapa,p.habilitacoes.map(h=>h.nome+' ('+h.ano+')').join('; '),p.diploma_expedido?'Sim':'Não'])].map(l=>l.map(q).join(';')).join('\r\n');}
+export function csvDiplomas(processos){const q=v=>'"'+String(v??'').replaceAll('"','""').replace(/^[=+\-@\t\r]/,"'$&")+'"';return '\ufeff'+[['Nome','Número USP','Colação','Etapa','Habilitações','Diploma expedido'],...processos.map(p=>[p.nome,p.numero_usp,p.periodo,p.etapa,p.habilitacoes.map(h=>h.nome+' ('+h.ano+')').join('; '),p.diploma_expedido?'Sim':'Não'])].map(l=>l.map(q).join(';')).join('\r\n');}
