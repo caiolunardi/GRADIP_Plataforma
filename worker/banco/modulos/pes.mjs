@@ -252,9 +252,10 @@ const NOME=normalizarNome;
 const EMAIL_FICHA=/^[^\s@<>\u0000-\u001f\u007f]+@[^\s@<>\u0000-\u001f\u007f]+\.[^\s@<>\u0000-\u001f\u007f]+$/;
 const ATIVA=p=>`EXISTS(SELECT 1 FROM pes_pessoas WHERE id=${p} AND incorporada_por_id IS NULL)`;
 const ESCOPO=`${EQUIPE_SQL} AND (${colaborador(ATOR)} OR EXISTS(SELECT 1 FROM ace_identidades AS i JOIN ins_unidades AS u ON u.id=i.unidade_id WHERE i.id=$conta AND u.encerrada_em IS NULL))`;
-const CAMPOS=new Set(['id','versao','nome','numero_usp','email_usp','email_alternativo','drive_pasta_id','pasta_nova_id','vinculos','genero_gramatical']);
+const CAMPOS=new Set(['id','versao','nome','numero_usp','email_usp','email_alternativo','telefone','telefone_secundario','drive_pasta_id','pasta_nova_id','vinculos','genero_gramatical']);
 export const fichaSql=p=>`SELECT json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'genero_gramatical',p.genero_gramatical,'versao',p.versao,
  'email_usp',${emailUsp('p.id')},'email_alternativo',${emailAlternativo('p.id')},
+ 'telefone',(SELECT telefone FROM pes_contatos WHERE pessoa_id=p.id),'telefone_secundario',(SELECT telefone_secundario FROM pes_contatos WHERE pessoa_id=p.id),
  'drive_pasta_id',(SELECT drive_pasta_id FROM doc_pastas WHERE pessoa_id=p.id AND finalidade='PESSOA'),
  'pastas_importadas',(SELECT json_group_array(drive_pasta_id) FROM doc_pastas_importadas WHERE pessoa_id=p.id),
  'emails_cadastrados',(SELECT json_group_array(endereco) FROM pes_emails WHERE pessoa_id=p.id),'mestre',${mestre('p.id')},
@@ -304,6 +305,9 @@ const operacoesFicha=[
    if(d.email_usp&&(typeof d.email_usp!=='string'||!EMAIL_FICHA.test(d.email_usp)||d.email_usp.length>254||!d.email_usp.toLowerCase().endsWith('@usp.br')))return{motivo:'EMAIL_INSTITUCIONAL_INVALIDO',campo:'email_usp'};
    if(d.email_alternativo&&(typeof d.email_alternativo!=='string'||!EMAIL_FICHA.test(d.email_alternativo)||d.email_alternativo.length>254))return{motivo:'EMAIL_INVALIDO',campo:'email_alternativo'};
    if(d.email_alternativo&&d.email_alternativo.toLowerCase()===d.email_usp?.toLowerCase())return{motivo:'EMAIL_REPETIDO',campo:'email_alternativo'};
+   for(const campo of ['telefone','telefone_secundario'])if(d[campo]!=null&&d[campo]!==''&&(typeof d[campo]!=='string'||d[campo].length>20||!/^[0-9+().\-\s]{8,20}$/.test(d[campo])||(d[campo].match(/\d/g)??[]).length<8))return{motivo:'TELEFONE_INVALIDO',campo};
+   if(d.telefone&&d.telefone_secundario&&d.telefone.trim()===d.telefone_secundario.trim())return{motivo:'TELEFONE_REPETIDO',campo:'telefone_secundario'};
+   if((d.telefone||d.telefone_secundario)&&!d.email_usp)return{motivo:'EMAIL_INSTITUCIONAL_INVALIDO',campo:'email_usp'};
    if(d.drive_pasta_id&&(typeof d.drive_pasta_id!=='string'||!/^[A-Za-z0-9_-]{10,200}$/.test(d.drive_pasta_id)))return{motivo:'PASTA_ID_INVALIDO',campo:'drive_pasta_id'};
    if(!ehUuid(d.pasta_nova_id)||!Number.isInteger(d.versao)||d.versao<0||!Array.isArray(d.vinculos)||(!d.vinculos.length&&d.versao===0)||d.vinculos.length>3)return{motivo:'CAMPO_INVALIDO'};
    const tipos=new Set();for(const v of d.vinculos){if(!v||Object.keys(v).some(k=>!['id','tipo_codigo','unidade_id','cargo','ingresso_ano','ingresso_semestre'].includes(k))||!ehUuid(v.id)||!['ALUNO','SERVIDOR','DOCENTE'].includes(v.tipo_codigo)||tipos.has(v.tipo_codigo))return{motivo:'VINCULO_INVALIDO'};tipos.add(v.tipo_codigo);
@@ -312,10 +316,10 @@ const operacoesFicha=[
    }return null;
   },
   montar:({dados:d})=>{
-   const email=d.email_usp?.trim().toLowerCase()||null,alt=d.email_alternativo?.trim().toLowerCase()||null;
+   const email=d.email_usp?.trim().toLowerCase()||null,alt=d.email_alternativo?.trim().toLowerCase()||null,telefone=d.telefone?.trim()||null,telefone2=d.telefone_secundario?.trim()||null;
    const vinculos=d.vinculos.map(v=>({...v,cargo:v.tipo_codigo==='ALUNO'?null:(v.cargo?.trim()||null),unidade_id:v.tipo_codigo==='ALUNO'?null:(v.unidade_id||null)}));
    const j="json_each($vinculos)";
-   const params={genero:d.genero_gramatical||null,genero_informado:d.genero_gramatical!==undefined?1:0,nome:d.nome.trim(),normalizado:NOME(d.nome),nusp:d.numero_usp,email,alt,drive:d.drive_pasta_id||null,pasta_nova:d.pasta_nova_id,versao:d.versao,vinculos:JSON.stringify(vinculos)};
+   const params={genero:d.genero_gramatical||null,genero_informado:d.genero_gramatical!==undefined?1:0,nome:d.nome.trim(),normalizado:NOME(d.nome),nusp:d.numero_usp,email,alt,telefone,telefone2,drive:d.drive_pasta_id||null,pasta_nova:d.pasta_nova_id,versao:d.versao,vinculos:JSON.stringify(vinculos)};
    const precondicao=[portalEquipe,...precondicoesPastaInformada(),
     ['versao','VERSAO_SUPERADA',"(($versao=0 AND NOT EXISTS(SELECT 1 FROM pes_pessoas WHERE id=$entidade)) OR EXISTS(SELECT 1 FROM pes_pessoas WHERE id=$entidade AND versao=$versao AND incorporada_por_id IS NULL))"],
     ['escopo_mantido','FORA_DO_ESCOPO',`(${ESCOPO_UNIDADE} IS NULL OR EXISTS(SELECT 1 FROM ${j} WHERE json_extract(value,'$.unidade_id')=${ESCOPO_UNIDADE}))`],
@@ -337,7 +341,7 @@ const operacoesFicha=[
     `INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) SELECT $email,$entidade,'INSTITUCIONAL',1,'EQUIPE',${INSTANTE} WHERE $email IS NOT NULL AND ${MARCA} AND NOT EXISTS(SELECT 1 FROM pes_emails WHERE endereco=$email)`,
     `UPDATE pes_emails SET tipo='INSTITUCIONAL',principal=1 WHERE endereco=$email AND pessoa_id=$entidade AND ${MARCA}`,
     `INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) SELECT $alt,$entidade,'OUTRO',0,'EQUIPE',${INSTANTE} WHERE $alt IS NOT NULL AND ${MARCA} AND NOT EXISTS(SELECT 1 FROM pes_emails WHERE endereco=$alt)`,
-    `INSERT INTO pes_contatos(pessoa_id,email_usp,email_alternativo) SELECT $entidade,$email,$alt WHERE $email IS NOT NULL AND ${MARCA} ON CONFLICT(pessoa_id) DO UPDATE SET email_usp=excluded.email_usp,email_alternativo=excluded.email_alternativo`,
+    `INSERT INTO pes_contatos(pessoa_id,email_usp,email_alternativo,telefone,telefone_secundario) SELECT $entidade,$email,$alt,$telefone,$telefone2 WHERE $email IS NOT NULL AND ${MARCA} ON CONFLICT(pessoa_id) DO UPDATE SET email_usp=excluded.email_usp,email_alternativo=excluded.email_alternativo,telefone=excluded.telefone,telefone_secundario=excluded.telefone_secundario`,
     `UPDATE pes_vinculos SET encerrado_em=substr(${INSTANTE},1,10),motivo_encerramento='Atualização da ficha pela administração.',versao=versao+1 WHERE pessoa_id=$entidade AND encerrado_em IS NULL AND tipo_codigo IN ('ALUNO','SERVIDOR','DOCENTE') AND tipo_codigo NOT IN(SELECT json_extract(value,'$.tipo_codigo') FROM ${j}) AND ${MARCA}`,
     `INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,cargo,origem,registrado_em) SELECT json_extract(value,'$.id'),$entidade,json_extract(value,'$.tipo_codigo'),json_extract(value,'$.unidade_id'),json_extract(value,'$.cargo'),'EQUIPE',${INSTANTE} FROM ${j} WHERE ${MARCA} AND NOT EXISTS(SELECT 1 FROM pes_vinculos WHERE pessoa_id=$entidade AND tipo_codigo=json_extract(value,'$.tipo_codigo') AND encerrado_em IS NULL)`,
     `UPDATE pes_vinculos SET unidade_id=CASE WHEN tipo_codigo='ALUNO' THEN unidade_id ELSE (SELECT json_extract(value,'$.unidade_id') FROM ${j} WHERE json_extract(value,'$.tipo_codigo')=pes_vinculos.tipo_codigo) END,cargo=(SELECT json_extract(value,'$.cargo') FROM ${j} WHERE json_extract(value,'$.tipo_codigo')=pes_vinculos.tipo_codigo),versao=versao+1 WHERE pessoa_id=$entidade AND encerrado_em IS NULL AND tipo_codigo IN ('ALUNO','SERVIDOR','DOCENTE') AND ${MARCA}`,

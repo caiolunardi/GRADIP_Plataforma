@@ -19,7 +19,7 @@ async function pessoa(c,chave,{tipo='ALUNO',email=true,alternativo=false,ingress
  await c.db.prepare("INSERT INTO pes_pessoas(id,nome,nome_normalizado,numero_usp,origem,criada_em,atualizada_em,arquivada_em,incorporada_por_id,incorporada_em) VALUES(?1,?2,?3,?4,'MIGRACAO',?5,?5,?6,?7,?8)").bind(id,nome,nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),String(numero),AGORA,arquivada?AGORA:null,incorporada?P.GESTOR:null,incorporada?AGORA:null).run();
  if(email){const contato=`conferencia-${numero}@usp.br`;await c.db.prepare("INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) VALUES(?1,?2,'INSTITUCIONAL',1,'MIGRACAO',?3)").bind(contato,id,AGORA).run();
   const alt=alternativo?`conferencia-${numero}@example.invalid`:null;if(alt)await c.db.prepare("INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) VALUES(?1,?2,'OUTRO',0,'MIGRACAO',?3)").bind(alt,id,AGORA).run();
-  await c.db.prepare('INSERT INTO pes_contatos VALUES(?1,?2,?3)').bind(id,contato,alt).run();
+  await c.db.prepare('INSERT INTO pes_contatos (pessoa_id,email_usp,email_alternativo) VALUES(?1,?2,?3)').bind(id,contato,alt).run();
  }
  for(const endereco of emails)await c.db.prepare("INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) VALUES(?1,?2,'OUTRO',0,'MIGRACAO',?3)").bind(endereco,id,AGORA).run();
  await c.db.prepare("INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,cargo,origem,registrado_em,encerrado_em) VALUES(?1,?2,?3,?4,?5,'MIGRACAO',?6,?7)").bind(vinculo,id,tipo,setor,cargo,AGORA,encerrado?'2027-02-01':null).run();

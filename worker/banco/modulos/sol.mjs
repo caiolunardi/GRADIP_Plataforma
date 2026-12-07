@@ -87,7 +87,8 @@ export const notaInterna = () => [
   `INSERT INTO sol_eventos (solicitacao_id, tipo_codigo, tipo_evento_codigo, ocorrido_em, versao_solicitacao, ator_pessoa_id, execucao_id, visivel_titular)
     SELECT id, tipo_codigo, 'NOTA_ACRESCENTADA', ${INSTANTE}, versao, ${ATOR}, $exec, 0 FROM sol_solicitacoes WHERE id = $entidade AND ${MARCA}`,
 ];
-export const notificacaoDoPedido = () => [`INSERT INTO sol_notificacoes (solicitacao_id, mensagem_id, finalidade, criada_em) SELECT $entidade, $mensagem, $finalidade, ${INSTANTE} WHERE ${MARCA}`];
+export const notificacaoDoPedido = (mensagem = '$mensagem', finalidade = '$finalidade', condicao = '1') => [`INSERT INTO sol_notificacoes (solicitacao_id, mensagem_id, finalidade, criada_em) SELECT $entidade, ${mensagem}, ${finalidade}, ${INSTANTE} WHERE ${MARCA} AND ${condicao}`];
+export const avancarVersaoDoPedido = () => [`UPDATE sol_solicitacoes SET versao = versao + 1, estado_alterado_em = ${INSTANTE} WHERE id = $entidade AND ${MARCA}`];
 export function validarTextos(textos = {}, limites = {}) {
   if (textos === null || typeof textos !== 'object' || Array.isArray(textos)) return { motivo: 'CAMPO_INVALIDO', campo: 'textos' };
   for (const [campo, texto] of Object.entries(textos)) {
@@ -110,14 +111,16 @@ export function validarRecebimento(d, limites) {
 // pedido com identificação pendente (o confirmado vai ao estado inicial).
 // Devolve params, precondicao e escritas para a unidade de trabalho; o
 // módulo de domínio acrescenta as dele (subtipo, documentos).
-export function recebimento({ tipo, modulo, estadoPendente, dados, emitirRecibo=true }) {
+export function recebimento({ tipo, modulo, estadoPendente, estadoConfirmado=null, dados, emitirRecibo=true }) {
+  if(estadoConfirmado&&!/^[A-Z0-9_]{2,40}$/.test(estadoConfirmado))throw new Error('ESTADO_INVALIDO');
   const textos = Object.entries(dados.textos ?? {});
   const params = { tipo_pedido: tipo, chave: dados.chave_envio, periodo: dados.periodo ?? null, nome_informado: dados.nome_informado ?? null,
     numero_usp_informado: dados.numero_usp_informado ?? null, divergencia: dados.divergencia ? 1 : 0, estado_pendente: estadoPendente ?? null,
-    tarefa: crypto.randomUUID(), mensagem: crypto.randomUUID() };
+    tarefa: crypto.randomUUID(), mensagem: crypto.randomUUID(), ...(estadoConfirmado?{estado_confirmado:estadoConfirmado}:{}) };
   textos.forEach(([campo, texto], i) => { params[`campo${i}`] = campo; params[`texto${i}`] = texto; });
   const confirmada = `(${ATOR} IS NOT NULL AND $divergencia = 0)`;
-  const estado = `CASE WHEN ${confirmada} THEN (SELECT codigo FROM sol_estados WHERE tipo_codigo = $tipo_pedido AND inicial = 1) ELSE $estado_pendente END`;
+  const estadoConfirmadoSql = estadoConfirmado ? '$estado_confirmado' : `(SELECT codigo FROM sol_estados WHERE tipo_codigo = $tipo_pedido AND inicial = 1)`;
+  const estado = `CASE WHEN ${confirmada} THEN ${estadoConfirmadoSql} ELSE $estado_pendente END`;
   const precondicao = [
     ['tipo_ativo', 'TIPO_INATIVO', `EXISTS (SELECT 1 FROM sol_tipos WHERE codigo = $tipo_pedido AND ativo = 1 AND modulo_codigo = '${modulo}')`],
     ['servico_aberto', 'SERVICO_FECHADO', servicoAberto(`'${modulo}'`)],

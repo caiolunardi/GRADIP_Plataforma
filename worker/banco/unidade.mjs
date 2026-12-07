@@ -21,7 +21,7 @@
 // leituras de dado restrito (o evento e a leitura no mesmo batch) e à regra
 // da conta de setor (DP-02).
 import { lote } from './d1.mjs';
-import {DONO_DA_ATRIBUICAO} from './portal-politica.mjs';
+import {DONO_DA_ATRIBUICAO,mestreDaConta} from './portal-politica.mjs';
 import {pessoaDoEmailAtual} from './pessoas-regras.mjs';
 
 export const RELOGIO_DO_BANCO = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
@@ -61,6 +61,18 @@ const operacaoConforme = (operacao, exige, { modulo, natureza } = {}) => ['opera
 // operações CONTA_INSTITUCIONAL da própria pessoa, mas não usa atribuição:
 // editar um e-mail em pes_emails não entrega os perfis de alguém a outra conta.
 export const VINCULO_CONFIRMADO = ['vinculo_confirmado', 'VINCULO_NAO_CONFIRMADO', () => "EXISTS (SELECT 1 FROM ace_identidades WHERE id = $conta AND vinculacao = 'MANUAL')"];
+// O administrador mestre opera qualquer funcionalidade de perfil. A trilha
+// grava perfil nulo porque não há atribuição escolhida. O "ver como" não
+// passa por aqui: continua sendo a conta de quem está logado.
+export const autorizacaoMestre = (operacao, classe) => [
+  CONTA_ATIVA,
+  VINCULO_CONFIRMADO,
+  operacaoConforme(operacao, 'PERFIL', classe),
+  ...setor(classe),
+  ['mestre', 'PERFIL_SEM_OPERACAO', () => mestreDaConta],
+  ['portal_equipe', 'PORTAL_DIVERGENTE', () => "EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND portal = 'EQUIPE')"],
+  SESSAO_ABERTA,
+];
 export const autorizacaoPerfil = (operacao, escopo, classe) => [
   CONTA_ATIVA,
   VINCULO_CONFIRMADO,

@@ -38,6 +38,8 @@ export async function montarEdicao(c){
  }
  precondicao.push(['versao','VERSAO_SUPERADA','EXISTS(SELECT 1 FROM ec_disciplinas WHERE id=$entidade AND versao=$versao)'],['editavel','DISCIPLINA_SUBSTITUIDA',atual&&atual.situacao!=='SUBSTITUIDA'?'1':'0']);
  const escritas=[],campos={...d.campos};
+ let cursoRecusado=false;
+ if(Object.hasOwn(campos,'curso_atendido')&&campos.curso_atendido!=null&&atual?.universo!=='IP_PARA_OUTRAS'){delete campos.curso_atendido;cursoRecusado=true;const pedido={...d,campos:{...campos}};params.depois=JSON.stringify(pedido);}
  let ajuste={...r.ec_ajustes_disciplina.find(x=>x.disciplina_id===d.id)},trocarOferta=false,ofertas=[];
  if(d.oferta!==undefined||d.restaurar){
   const jupiter=r.ec_ofertas.filter(o=>o.disciplina_id===d.id&&r.ec_curriculos.find(x=>x.codigo===o.curriculo_codigo)?.vigente);
@@ -65,9 +67,14 @@ export async function montarEdicao(c){
  for(const k of LOCAIS)if(Object.hasOwn(campos,k)){params[k]=campos[k];escritas.push('UPDATE ec_disciplinas SET '+k+'=$'+k+' WHERE id=$entidade AND '+MARCA);}
  if(d.adicionar_grade){const sem=atual?.dados_jupiter?ajuste.semestre_oferecimento??semestreDasOfertas(trocarOferta?ajuste.oferta_ajustada?ofertas:r.ec_ofertas.filter(o=>o.disciplina_id===d.id&&r.ec_curriculos.find(x=>x.codigo===o.curriculo_codigo)?.vigente):efetiva?.oferta.ofertas??[]):Object.hasOwn(campos,'semestre_oferecimento')?campos.semestre_oferecimento:efetiva?.semestre_efetivo;if(sem&&atual?.situacao!=='EXCLUIDA')escritas.push('UPDATE ec_disciplinas SET selecionada_para_grade=1 WHERE id=$entidade AND '+MARCA);}
  escritas.push('DELETE FROM ec_ajustes_disciplina WHERE disciplina_id=$entidade AND oferta_ajustada=0 AND '+[...AJUSTAVEIS,'departamento_tipo','departamento_id'].map(k=>k+' IS NULL').join(' AND ')+' AND '+MARCA,'UPDATE ec_disciplinas SET '+atualizar+' WHERE id=$entidade AND '+MARCA,historia('ajustes','$antes','$depois'));
- return {params,precondicao,escritas};
+ return {params,precondicao,escritas,leituras:["SELECT json_object('curso_atendido_recusado',"+(cursoRecusado?1:0)+') AS dados WHERE '+MARCA]};
 }
-const resultadoFicha=async(db,id)=>(await todas(db,'SELECT id,codigo,versao,selecionada_para_grade FROM ec_disciplinas WHERE id=$id',{id})).linhas[0]??null;
+ const resultadoFicha=async(db,id)=>(await todas(db,'SELECT id,codigo,versao,selecionada_para_grade FROM ec_disciplinas WHERE id=$id',{id})).linhas[0]??null;
+async function resultadoSalvar(db,id,leituras){
+ const row=await resultadoFicha(db,id);if(!row)return null;
+ const aviso=leituras?.[0]?.dados?JSON.parse(leituras[0].dados):{};
+ return aviso.curso_atendido_recusado?{...row,recusa:{campo:'curso_atendido',motivo:'CURSO_ATENDIDO_SO_IP_PARA_OUTRAS'}}:row;
+}
 async function unidade(c){const r=await retratoEstrutura(c.db),p=planoUnidade_({codigos:Object.fromEntries([...r.ec_disciplinas.map(d=>d.codigo),...r.ec_codigos_anteriores.map(a=>a.codigo)].map(c=>[c,true]))},c.dados.texto,c.dados.arquivo);p.assinatura=await sha256Hex(new TextEncoder().encode(p.assinatura));return {r,p};}
 const validarUnidade=(d,incluir=false)=>simples(d,incluir?['texto','arquivo','assinatura','codigos']:['texto','arquivo'])||typeof d.texto!=='string'||d.texto.length>2000000||typeof d.arquivo!=='string'||d.arquivo.length>255||incluir&&(!/^[0-9a-f]{64}$/.test(d.assinatura??'')||!Array.isArray(d.codigos)||!d.codigos.length||d.codigos.length>5000||d.codigos.some(x=>!CODIGO.test(x))||new Set(d.codigos).size!==d.codigos.length)?invalido():null;
 export const operacoesEstrutura=[
@@ -89,7 +96,10 @@ export const operacoesEstrutura=[
    return {editar:admin,detalhes,base:r.estado.revisao,config:{...r.estado,periodo},total,pagina,filtradas:lista.filter(x=>x.situacao!=='SUBSTITUIDA').map(({id,versao})=>({id,versao})),disciplinas:d.id?[]:lista.slice(pagina*50,(pagina+1)*50).map(resumo),ficha,curriculos:r.ec_curriculos,habilitacoes:r.ins_habilitacoes,importacoes:historico.map(({detalhes_json,...x})=>x),contagens:{total:modelos.length,selecionadas:modelos.filter(x=>x.selecionada_para_grade&&x.situacao!=='EXCLUIDA'&&x.situacao!=='SUBSTITUIDA').length,a_revisar:modelos.filter(x=>x.oferta.pendentes.length).length}};};
   return {params:{...paramsBase(r),admin:JSON.stringify(formar(true)),leitor:JSON.stringify(formar(false))},precondicao:[baseIgual],escritas:[],leituras:['SELECT CASE WHEN '+editor+' THEN $admin ELSE $leitor END AS dados WHERE '+MARCA]};
  },resultado:parseEc},
- {...BASE_EC,codigo:'EC.ESTRUTURA.SALVAR',natureza:'ALTERACAO',entidade:'ec_disciplinas',entidadeId:d=>d.id,validar:validarEdicao,montar:montarEdicao,resultado:resultadoFicha},
+ {...BASE_EC,codigo:'EC.ESTRUTURA.SALVAR',natureza:'ALTERACAO',entidade:'ec_disciplinas',entidadeId:d=>d.id,validar:async(d,ctx)=>{
+  let gravados;if(ctx?.db&&typeof d?.id==='string'){const linha=(await todas(ctx.db,'SELECT creditos_aula,creditos_trabalho FROM ec_vw_disciplinas_efetivas WHERE id=$id',{id:d.id})).linhas[0];if(linha)gravados=linha;}
+  return validarEdicao(d,{gravados});
+ },montar:montarEdicao,resultado:resultadoSalvar},
  {...BASE_EC,codigo:'EC.DISCIPLINAS.MARCAR',natureza:'ALTERACAO',entidade:'ec_disciplinas',entidadeId:()=>null,
  validar:d=>simples(d,['itens','acao'])||!['SELECIONAR','REMOVER','EXCLUIR','RESTAURAR'].includes(d.acao)||!Array.isArray(d.itens)||!d.itens.length||d.itens.length>5000||new Set(d.itens.map(x=>x.id)).size!==d.itens.length||d.itens.some(x=>!x||Object.keys(x).some(k=>!['id','versao'].includes(k))||!ID_DISCIPLINA.test(x.id??'')||!Number.isInteger(x.versao))?invalido():null,
  montar:async c=>{

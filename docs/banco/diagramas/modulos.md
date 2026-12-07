@@ -18,6 +18,7 @@ flowchart BT
     gh
     apr
     fin
+    busp
   end
   subgraph TRANSVERSAL
     sis
@@ -37,6 +38,8 @@ flowchart BT
   aud -->|4| ace
   aud -->|1| int
   aud -->|1| pes
+  busp -->|5| pes
+  busp -->|1| sol
   col -->|1| ace
   col -->|3| doc
   col -->|3| ins

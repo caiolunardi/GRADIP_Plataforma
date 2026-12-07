@@ -17,10 +17,10 @@
 import { lote, primeira, todas } from './d1.mjs';
 import { ehUuid, primeiroUuidInvalido } from './uuid.mjs';
 import { impressao } from './impressao.mjs';
-import { unidadeDeTrabalho, decidir, recusaPrevia, autorizacaoPerfil, autorizacaoConta, autorizacaoRotina, autorizacaoAdaptador, autorizacaoEntrada, autorizacaoReacao } from './unidade.mjs';
+import { unidadeDeTrabalho, decidir, recusaPrevia, autorizacaoPerfil, autorizacaoMestre, autorizacaoConta, autorizacaoRotina, autorizacaoAdaptador, autorizacaoEntrada, autorizacaoReacao } from './unidade.mjs';
 import { montarCatalogo, modulosHabilitados, reacoesDe } from './catalogo.mjs';
 import { identidadeValida, identidadeDeReacao } from './identidade.mjs';
-import {DONO_DA_ATRIBUICAO,guardaPortal} from './portal-politica.mjs';
+import {DONO_DA_ATRIBUICAO,guardaPortal,mestreDaConta} from './portal-politica.mjs';
 
 const TESTE_LOCAL = 'teste-local';
 const CANAL = { sessao: 'API', 'teste-local': 'API', entrada: 'API', adaptador: 'ADAPTADOR', rotina: 'ROTINA_AGENDADA', reacao:'REACAO' };
@@ -67,7 +67,7 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     if (campo) return recusar('RECUSADO', 'UUID_INVALIDO', { campo });
     base.entidade = def.entidadeId ? def.entidadeId(dados) ?? null : null;
     if (!habilitados.has(def.modulo)) return recusar('NEGADO', 'MODULO_NAO_HABILITADO', { modulo: def.modulo });
-    const invalido = def.validar ? await def.validar(dados) : null;
+    const invalido = def.validar ? await def.validar(dados, {db}) : null;
     if (invalido) return recusar('RECUSADO', invalido.motivo, invalido.campo ? { campo: invalido.campo } : {});
     base.impressao = await impressao(env.IMPRESSAO_CHAVE, codigo, def.conteudo ? await def.conteudo(dados) : dados);
     const p = { ...base };
@@ -85,8 +85,14 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
       candidatas = opcoes.forcar?.atribuicao ? [opcoes.forcar.atribuicao] : (await todas(db, `SELECT a.id FROM ace_atribuicoes AS a JOIN ace_identidades AS i ON i.id = $conta
           JOIN ace_perfil_operacoes AS po ON po.modulo_codigo = a.modulo_codigo AND po.perfil_codigo = a.perfil_codigo AND po.operacao_codigo = $operacao
           WHERE ${DONO_DA_ATRIBUICAO} AND a.revogada_em IS NULL ORDER BY a.inicio_em DESC, a.id`, { conta: p.conta, operacao: codigo })).linhas.map((l) => l.id);
-      if (!candidatas.length) return recusar('NEGADO', 'PERFIL_SEM_OPERACAO');
-      p.atribuicao = candidatas[0];
+      if (!candidatas.length) {
+        const mestre = (await primeira(db, `SELECT 1 AS ok WHERE ${mestreDaConta}`, { conta: p.conta })).linha;
+        if (!mestre) return recusar('NEGADO', 'PERFIL_SEM_OPERACAO');
+        autorizacao = autorizacaoMestre(codigo, classe);
+        if (env.PORTAL_REAL === '1') autorizacao.push(guardaPortal(def));
+        candidatas = [undefined];
+      }
+      if (candidatas[0] !== undefined) p.atribuicao = candidatas[0];
     } else if (def.exige === 'CONTA_INSTITUCIONAL') {
       autorizacao = autorizacaoConta(codigo, def.titular, classe);
     } else if (def.exige === 'PUBLICO') {

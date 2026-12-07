@@ -5,8 +5,8 @@ Candidata local, sem merge, publicação, operação no banco compartilhado ou s
 | Verificação | Resultado |
 | --- | --- |
 | Banco completo | 371/371 |
-| B10 direcionado | 40/40 |
-| Interface (inclui três casos B10) | 189/189 |
+| B10 direcionado | 42/42 |
+| Interface (inclui casos B10) | 191/191 |
 | B7 direcionado | 103/103 |
 | Auditoria original B7 | 14/14, testes originais preservados |
 | Operador, login, publicação e disciplinas | 36/36 |
@@ -17,6 +17,8 @@ Candidata local, sem merge, publicação, operação no banco compartilhado ou s
 | DDL | 51 cenários e 15 planos; dicionário sincronizado |
 | Sintaxe | 358 arquivos, zero erros |
 | Builds aluno/servidores | Saída 0 |
+
+A correção dos achados B10-AUD-001, 002 e 003 reexecutou estas suítes no mesmo ambiente local. B10 subiu de 40 para 42 e a interface de 189 para 191 por causa dos testes de regressão. As demais contagens da tabela foram reconfirmadas. A faixa foi decidida pelo responsável em 05/12/2026: só a Estrutura edita crédito e carga, com crédito novo de 0 a 99.
 
 A jornada B10 configura o semestre pela tela partindo de referência ausente, importa o CSV gerado com dados fictícios, edita dados e observações, persiste a seleção, inclui outro curso, recarrega a página, confere a prévia, navega até os pedidos de Diplomas e retorna. Também perde propositalmente uma resposta depois da gravação: o banco conserva uma única mudança, a tela bloqueia conteúdo/navegação e a retomada repete exatamente a mesma execução/conteúdo.
 
@@ -48,8 +50,11 @@ A fixture tipográfica acompanha o teste e tem SHA-256 e licença. O teste de OC
 Para comparar os algoritmos com um checkout somente de leitura do legado fixado em `01f944dd429880365e681a8cfb2c3746f5243930`:
 
 ```bash
+git -C /caminho/do/Sistemas_IPUSP_GoogleScript cat-file blob 01f944dd429880365e681a8cfb2c3746f5243930:sistemas/estrutura-curricular/src/LeitorComum.html | sha256sum
 node scripts/comparar-legado-b10.mjs /caminho/do/Sistemas_IPUSP_GoogleScript
 ```
+
+O primeiro comando é o cálculo do SHA-256 do blob, sem conversão de fim de linha. O manifesto `PROVENIENCIA.json` usa esse cálculo nos doze caminhos listados. O segundo percorre as 14 comparações.
 
 A comparação cobre CSV, PDF com geometria, normalização, planos/prévias de carga inicial/reimportação/complemento e CSV de unidade válido/malformado. Substitui apenas adaptadores de hash/data/índice do catálogo, sem Google ou Sheets. As assinaturas criptográficas e a confirmação são testadas no Worker novo separadamente.
 
@@ -58,7 +63,7 @@ A comparação cobre CSV, PDF com geometria, normalização, planos/prévias de 
 - Nenhum CSV/PDF real do Júpiter foi importado nesta rodada. Conferir um relatório real e seu complemento, em especial no Windows/navegador usados pela equipe.
 - A concorrência é exercitada com planos preparados antes de uma mudança/revogação e falhas locais no batch. Não se declara uma corrida HTTP real entre dois computadores.
 - A implantação, backup/expansão no banco publicado e preservação de dados reais continuam sendo atos do operador. O código inclui a expansão, mas teste local não comprova que ela foi aplicada no ambiente publicado.
-- A ficha mínima B3 conserva seu intervalo de créditos de 0 a 99 e seu cálculo de CH. A ficha B10 segue o intervalo de 0 a 9.999 do legado e admite CH própria; para valores fora da capacidade da ficha mínima, a edição deve ser feita pela Estrutura Curricular. Isso não amplia os limites dos formulários de alunos.
+- Decisão do responsável em 05/12/2026: o catálogo não edita créditos nem carga horária; a Estrutura é o único lugar que os edita, com crédito novo ou alterado de 0 a 99. Valor já gravado acima de 99, se não for alterado, não impede gravar os outros campos. O catálogo mostra os valores armazenados. Se créditos ou carga chegam numa gravação do catálogo, não são regravados e a resposta nomeia `CREDITOS_SO_NA_ESTRUTURA`, sem desfazer os outros campos. Curso atendido continua só para disciplina do IP para outras unidades. Isso não amplia os limites dos formulários de alunos.
 - B10 não altera Apps Script nem executa Gmail/Drive/Docs. A validação desses serviços para B7 continua independente.
 - Importações antigas da planilha e seus ajustes não foram migrados por este PR. Antes de aposentar o legado, planejar essa carga e conferir identidades, currículos ativos, ajustes/ofertas, códigos anteriores e seleção de grade. Importar relatório do Júpiter não equivale a migrar todos esses dados operacionais.
 - O fluxo especial da grade, áreas e permissões de secretarias/docentes, publicação/encerramento e Drive por setor permanecem no B11 adiado.

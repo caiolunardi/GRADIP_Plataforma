@@ -4,15 +4,15 @@
   "arquivos": {
     "shared/estrutura/legado-comum.mjs": {
       "fonte": "sistemas/estrutura-curricular/src/LeitorComum.html",
-      "blob_sha256": "80d2761d79d49ff7bce93a87283af236dec93e154838eceba77d23639b9ad308"
+      "blob_sha256": "4d332fc9e4038eadd2d834b38c659a1eb09e339adc88cec3099cf5bddf50a97d"
     },
     "shared/estrutura/legado-csv.mjs": {
       "fonte": "sistemas/estrutura-curricular/src/LeitorCsv.html",
-      "blob_sha256": "df7fa5975f3ac802256bbbf63d06475070e6e7f81086e9c9ff7a944850e583fa"
+      "blob_sha256": "09e63b2052e23df1157a80545bcb8053cf371b82f761b3292cf9f9ca0ef4dcea"
     },
     "shared/estrutura/legado-pdf.mjs": {
       "fonte": "sistemas/estrutura-curricular/src/LeitorPdf.html",
-      "blob_sha256": "0bf8aa92d05895a9b41ef51b02c871e586215204c59902cfcf3000a3f72166fc"
+      "blob_sha256": "a999c0856f9097dc36621df7202ae5f13c2c6792f42024183fea74178c31378d"
     },
     "shared/estrutura/legado-importacao.mjs": {
       "fontes": [
@@ -83,18 +83,18 @@
     }
   },
   "fontes": {
-    "sistemas/estrutura-curricular/src/Configuracao.gs": "5504ac3cb79378ac25c137a87e178274d2dd3f0608aaaede2ad914444652c28d",
-    "sistemas/estrutura-curricular/src/Esquema.gs": "eb66f29885f2415515b4d733c20edd60e0d975475e25f965f2fff8a543b5c222",
-    "sistemas/estrutura-curricular/src/Utilidades.gs": "4b0e53ab2a53e8a906e6eeac4c0868ad32d0dd0758c9825116feb520140cdf6c",
-    "sistemas/estrutura-curricular/src/Importacao.gs": "227d2314d9b638f5108711d1e1ecdc0101b7f01f7202111be41e301d6a923481",
-    "sistemas/estrutura-curricular/src/Preparacao.gs": "54bb925660e041eee243346f205b5ffb569db199ae702388821c2648ab562f9e",
-    "sistemas/estrutura-curricular/src/LeitorComum.html": "80d2761d79d49ff7bce93a87283af236dec93e154838eceba77d23639b9ad308",
-    "sistemas/estrutura-curricular/src/LeitorCsv.html": "df7fa5975f3ac802256bbbf63d06475070e6e7f81086e9c9ff7a944850e583fa",
-    "sistemas/estrutura-curricular/src/LeitorPdf.html": "0bf8aa92d05895a9b41ef51b02c871e586215204c59902cfcf3000a3f72166fc",
-    "sistemas/estrutura-curricular/src/LeitorPdfFontes.html": "6db3bd0b11397e6989862bda0f3978b9ba5710be705e041d0467e42d7537bc06",
-    "sistemas/estrutura-curricular/src/EnvioGrade.gs": "1aad016eb65bd1121492a601028f3392f005aec2ae4b92e9cfa9346fff29c4bc",
-    "sistemas/estrutura-curricular/testes/jupiter_sintetico.js": "a32f42a4f43045d35d9d0e057b4f96186736999a6eab8db5232f8242720b4d68",
-    "sistemas/estrutura-curricular/testes/pacotes_sinteticos.js": "24a0240ac1ec04230eec5971dddac3f718a67102c0080d3b169bac29571a2b5e"
+    "sistemas/estrutura-curricular/src/Configuracao.gs": "23b1bfd33444dcb2039945dbb70cc441473f2c7aa79f91402483b5dcd7c0c5c8",
+    "sistemas/estrutura-curricular/src/Esquema.gs": "6516b0ff797b81fbf49ce74fc333144d8bbc7adab25ba002595f8995cd81b01b",
+    "sistemas/estrutura-curricular/src/Utilidades.gs": "fba6f8d317b727bab84f002527ebb84255233f6309e04fa336468653bbb77ff3",
+    "sistemas/estrutura-curricular/src/Importacao.gs": "50652eff445a1c8faedf69e963a80515994e45f1f8f855af2e611634d9c559e0",
+    "sistemas/estrutura-curricular/src/Preparacao.gs": "3cb40c05813b3f2d03f45668cd469729a4f327b286094e9eff159cb0a179c424",
+    "sistemas/estrutura-curricular/src/LeitorComum.html": "4d332fc9e4038eadd2d834b38c659a1eb09e339adc88cec3099cf5bddf50a97d",
+    "sistemas/estrutura-curricular/src/LeitorCsv.html": "09e63b2052e23df1157a80545bcb8053cf371b82f761b3292cf9f9ca0ef4dcea",
+    "sistemas/estrutura-curricular/src/LeitorPdf.html": "a999c0856f9097dc36621df7202ae5f13c2c6792f42024183fea74178c31378d",
+    "sistemas/estrutura-curricular/src/LeitorPdfFontes.html": "78148f1407a77ae5361ea8968d347ad259078cadf2a5b56418f2ea586ce15e5b",
+    "sistemas/estrutura-curricular/src/EnvioGrade.gs": "b334d55623a490efce5d1d84904618eae345101a4942a3fcb6c8ff42a7f4c1d9",
+    "sistemas/estrutura-curricular/testes/jupiter_sintetico.js": "ef9437791e44f2a3effeb4197f4fd28514e0dc0af9d65609cc174968265af7d3",
+    "sistemas/estrutura-curricular/testes/pacotes_sinteticos.js": "5c7ff75732da4236946bd510e668d790e426087e7ebec26dd7f75827e18622f0"
   },
   "recursos": {
     "tesseract": "7.0.0",
@@ -117,8 +117,14 @@
   },
   "comparacao_dinamica": {
     "script": "scripts/comparar-legado-b10.mjs",
+    "comando": "node scripts/comparar-legado-b10.mjs <checkout de caiolunardi/Sistemas_IPUSP_GoogleScript em 01f944dd429880365e681a8cfb2c3746f5243930>",
     "comparacoes": 14,
     "resultado": "IDENTICO",
     "sem_servicos_google": true
+  },
+  "conferencia_hashes": {
+    "algoritmo": "SHA-256 dos bytes do blob Git, sem conversão de fim de linha",
+    "commit": "01f944dd429880365e681a8cfb2c3746f5243930",
+    "comando": "git -C <checkout de caiolunardi/Sistemas_IPUSP_GoogleScript> cat-file blob 01f944dd429880365e681a8cfb2c3746f5243930:<caminho> | sha256sum"
   }
 }

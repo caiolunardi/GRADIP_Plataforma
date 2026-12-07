@@ -45,8 +45,10 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [62_dip.sql](ddl/proposta/62_dip.sql) | 0062_dip_processos_diplomas.sql | 12 | 0 | 0 |
 | [63_doc.sql](ddl/proposta/63_doc.sql) | 0063_doc_provisorios_e_leituras.sql | 2 | 0 | 0 |
 | [64_ec.sql](ddl/proposta/64_ec.sql) | 0064_ec_estrutura_curricular.sql | 8 | 1 | 21 |
+| [65_busp.sql](ddl/proposta/65_busp.sql) | 0065_busp_segunda_via.sql | 2 | 0 | 0 |
+| [66_pes_telefones.sql](ddl/proposta/66_pes_telefones.sql) | 0066_pes_telefones.sql | 0 | 0 | 0 |
 
-Total: 123 tabelas, 233 índices criados explicitamente, 2 visões e 29 gatilhos.
+Total: 125 tabelas, 240 índices criados explicitamente, 2 visões e 29 gatilhos.
 
 ## Dependências entre módulos
 
@@ -61,6 +63,8 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | aud (TRANSVERSAL) | int (TRANSVERSAL) | aud_ancoras (tarefa_id) → int_tarefas |
 | aud (TRANSVERSAL) | pes (NUCLEO) | aud_eventos (ator_pessoa_id) → pes_pessoas |
 | aud (TRANSVERSAL) | sis (TRANSVERSAL) | aud_navegacao (modulo_codigo) → sis_modulos |
+| busp (DOMINIO) | pes (NUCLEO) | busp_configuracao (atualizada_por_pessoa_id) → pes_pessoas; busp_pedidos (confirmado_por_pessoa_id) → pes_pessoas; busp_pedidos (cancelado_por_pessoa_id) → pes_pessoas; busp_pedidos (aviso_retirada_por_pessoa_id) → pes_pessoas; busp_pedidos (emitido_por_pessoa_id) → pes_pessoas |
+| busp (DOMINIO) | sol (TRANSVERSAL) | busp_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
 | col (DOMINIO) | ace (NUCLEO) | col_versoes (identidade_id) → ace_identidades |
 | col (DOMINIO) | doc (TRANSVERSAL) | col_documentos (documento_id) → doc_documentos; col_documentos (tipo_codigo) → doc_tipos; col_pedidos (pasta_id) → doc_pastas |
 | col (DOMINIO) | ins (NUCLEO) | col_configuracao (periodo_letivo_id) → ins_periodos_letivos; col_pedidos (colacao_periodo_id) → ins_periodos_letivos; col_versao_habilitacoes (habilitacao_id) → ins_habilitacoes |
@@ -628,7 +632,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -2283,7 +2287,7 @@ Regras citadas: COL-R01. Decisões pendentes e lacunas citadas: —.
 | Atualização | Criação pelo serviço de sol a pedido do módulo; estado mudado só pelo módulo dono do tipo, por operação auditada, com evento em sol_eventos no mesmo batch. Enquanto a identificação está pendente, a correção do módulo do tipo atualiza os dados informados (nome, Nº USP, ano de ingresso) pelo serviço de sol, e a versão sobe. |
 | Exclusão | Não. |
 | Migration | 0008_sol_nucleo_solicitacoes.sql (proposta) |
-| Referenciada por | col_pedidos (solicitacao_id, tipo_codigo), doc_pastas_solicitacoes (solicitacao_id), doc_solicitacao_documentos (solicitacao_id), exc_pedidos (solicitacao_id, tipo_codigo), hab_pedidos (solicitacao_id, tipo_codigo), sol_decisoes_identificacao (solicitacao_id), sol_eventos (solicitacao_id, tipo_codigo), sol_notas (solicitacao_id), sol_notificacoes (solicitacao_id), sol_textos_restritos (solicitacao_id), trp_pedidos (solicitacao_id, tipo_codigo), trt_pedidos (solicitacao_id, tipo_codigo) |
+| Referenciada por | busp_pedidos (solicitacao_id, tipo_codigo), col_pedidos (solicitacao_id, tipo_codigo), doc_pastas_solicitacoes (solicitacao_id), doc_solicitacao_documentos (solicitacao_id), exc_pedidos (solicitacao_id, tipo_codigo), hab_pedidos (solicitacao_id, tipo_codigo), sol_decisoes_identificacao (solicitacao_id), sol_eventos (solicitacao_id, tipo_codigo), sol_notas (solicitacao_id), sol_notificacoes (solicitacao_id), sol_textos_restritos (solicitacao_id), trp_pedidos (solicitacao_id, tipo_codigo), trt_pedidos (solicitacao_id, tipo_codigo) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -4676,9 +4680,13 @@ Futura migration: `0048_pes_gerenciador.sql`. Linhas de referência semeadas: ac
 | `pessoa_id` | TEXT | não |  | PK; FK → pes_emails.pessoa_id, pes_pessoas.id; única | N1 | Pessoa dona dos contatos. |
 | `email_usp` | TEXT | não |  | FK → pes_emails.endereco | N2 | E-mail institucional atual, pertencente à mesma pessoa. |
 | `email_alternativo` | TEXT | sim |  | FK → pes_emails.endereco | N2 | E-mail alternativo atual; NULL quando não informado. |
+| `telefone` | TEXT | sim |  |  | N2 acrescida em 0066_pes_telefones.sql | Telefone informado pela administração. Opcional. |
+| `telefone_secundario` | TEXT | sim |  |  | N2 acrescida em 0066_pes_telefones.sql | Segundo telefone. Opcional e distinto do primeiro só na validação da ficha. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
+- `telefone`: `telefone IS NULL OR length(telefone) BETWEEN 8 AND 20`
+- `telefone_secundario`: `telefone_secundario IS NULL OR length(telefone_secundario) BETWEEN 8 AND 20`
 - tabela: `FOREIGN KEY (email_usp, pessoa_id) REFERENCES pes_emails (endereco, pessoa_id)`
 - tabela: `FOREIGN KEY (email_alternativo, pessoa_id) REFERENCES pes_emails (endereco, pessoa_id)`
 - tabela: `CHECK (email_usp IS NOT email_alternativo)`
@@ -6268,3 +6276,131 @@ AFTER UPDATE em `ec_codigos_anteriores`.
 ### Gatilho ec_codigos_anteriores_b10_delete
 
 AFTER DELETE em `ec_codigos_anteriores`.
+
+## 65_busp.sql
+
+Futura migration: `0065_busp_segunda_via.sql`. Linhas de referência semeadas: ace_operacoes (13), ace_perfil_operacoes (14), ace_perfis (4), busp_configuracao (1), doc_tipo_formatos (9), doc_tipos (3), ins_servicos (1), sis_modulos (1), sol_campos_texto (1), sol_estados (5), sol_tipos (1).
+
+### busp_pedidos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Benefícios e serviços |
+| Módulo | busp |
+| Finalidade | Dados do pedido de 2ª via que não cabem no núcleo: o caso, quem emitiu, quem confirmou o recolhimento e os carimbos de aviso e de cancelamento. |
+| Classe | N1 |
+| Retenção | A mesma do pedido. Nada é apagado (BUSP-R05). |
+| Origem | Aba Pedidos da planilha SEGUNDA_VIA_BUSP do legado, colunas Tipo, Status, Data Emissão/Responsável, Aviso Retirada Enviado, Data Cancelamento/Responsável e Data Confirmação Financeiro. |
+| Consumidores | Formulário do aluno, gerenciador do Serviço de Graduação, Painel do BUSP da Contabilidade, Meus pedidos. |
+| Atualização | Criação em BUSP.PEDIDO.ENVIAR. Carimbos em BUSP.PEDIDO.EMITIR, BUSP.PEDIDO.CANCELAR, BUSP.PEDIDO.AVISAR e BUSP.FINANCEIRO.CONFIRMAR, no mesmo batch do estado. |
+| Exclusão | Não. |
+| Migration | 0065_busp_segunda_via.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `solicitacao_id` | TEXT | não |  | PK; FK → sol_solicitacoes.id; única | N1 | Pedido. |
+| `tipo_codigo` | TEXT | não | 'BUSP' | FK → sol_solicitacoes.tipo_codigo | N0 | Fixo: o pedido é de 2ª via do BUSP. |
+| `caso` | TEXT | não |  |  | N0 | Roubo/furto ou perda/extravio. Defeito não é gravado (BUSP-R01). |
+| `ensaio` | INTEGER | não | 0 |  | N1 | Pedido de ensaio, sem e-mail. |
+| `emitido_em` | TEXT | sim |  |  | N1 | Instante em que a Graduação registrou a emissão (UTC). |
+| `emitido_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem registrou a emissão. |
+| `aviso_emissao_em` | TEXT | sim |  |  | N1 | Instante em que o aviso de emissão foi para a fila. NULL se a equipe não marcou o aviso. |
+| `aviso_retirada_em` | TEXT | sim |  |  | N1 | Último aviso de retirada aceito na fila. O reenvio substitui o carimbo; o anterior fica na auditoria (BUSP-R08). |
+| `aviso_retirada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem enviou o último aviso de retirada. |
+| `aviso_reenvios` | INTEGER | não | 0 |  | N1 | Quantas vezes o aviso de retirada foi reenviado. |
+| `cancelado_em` | TEXT | sim |  |  | N1 | Instante do cancelamento na análise (UTC). |
+| `cancelado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem cancelou. |
+| `motivo_cancelamento` | TEXT | sim |  |  | N2 | Motivo interno do cancelamento. O aluno não é avisado por e-mail (BUSP-R05). |
+| `confirmado_em` | TEXT | sim |  |  | N1 | Instante da confirmação do recolhimento (UTC). |
+| `confirmado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem confirmou o recolhimento na Contabilidade (BUSP-R07). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tipo_codigo`: `tipo_codigo = 'BUSP'`
+- `caso`: `caso IN ('ROUBO_FURTO', 'PERDA_EXTRAVIO')`
+- `ensaio`: `ensaio IN (0, 1)`
+- `emitido_em`: `emitido_em IS NULL OR emitido_em GLOB '????-??-??T??:??:??.???Z'`
+- `aviso_emissao_em`: `aviso_emissao_em IS NULL OR aviso_emissao_em GLOB '????-??-??T??:??:??.???Z'`
+- `aviso_retirada_em`: `aviso_retirada_em IS NULL OR aviso_retirada_em GLOB '????-??-??T??:??:??.???Z'`
+- `aviso_reenvios`: `typeof(aviso_reenvios) = 'integer' AND aviso_reenvios >= 0`
+- `cancelado_em`: `cancelado_em IS NULL OR cancelado_em GLOB '????-??-??T??:??:??.???Z'`
+- `motivo_cancelamento`: `motivo_cancelamento IS NULL OR length(motivo_cancelamento) BETWEEN 1 AND 1000`
+- `confirmado_em`: `confirmado_em IS NULL OR confirmado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `FOREIGN KEY (solicitacao_id, tipo_codigo) REFERENCES sol_solicitacoes (id, tipo_codigo)`
+- tabela: `CHECK ((emitido_em IS NULL) = (emitido_por_pessoa_id IS NULL))`
+- tabela: `CHECK ((aviso_retirada_em IS NULL) = (aviso_retirada_por_pessoa_id IS NULL))`
+- tabela: `CHECK ((cancelado_em IS NULL) = (cancelado_por_pessoa_id IS NULL))`
+- tabela: `CHECK ((confirmado_em IS NULL) = (confirmado_por_pessoa_id IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (solicitacao_id, tipo_codigo) | sol_solicitacoes (id, tipo_codigo) | 1:1, obrigatória | NO ACTION / NO ACTION |
+| (confirmado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (cancelado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (aviso_retirada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (emitido_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `busp_pedidos_tipo` | sim | solicitacao_id, tipo_codigo | — | Chave estrangeira composta com o núcleo. |
+| `busp_pedidos_emitido_por` | não | emitido_por_pessoa_id | emitido_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `busp_pedidos_aviso_por` | não | aviso_retirada_por_pessoa_id | aviso_retirada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `busp_pedidos_cancelado_por` | não | cancelado_por_pessoa_id | cancelado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `busp_pedidos_confirmado_por` | não | confirmado_por_pessoa_id | confirmado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `busp_pedidos_caso` | não | caso, solicitacao_id | — | Filas por caso, junto do estado do pedido. |
+
+Regras citadas: BUSP-R01, BUSP-R05, BUSP-R07, BUSP-R08. Decisões pendentes e lacunas citadas: —.
+
+### busp_configuracao
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Benefícios e serviços |
+| Módulo | busp |
+| Finalidade | Uma linha só com o que muda sem publicação: e-mail do aviso de perda, taxa, local, horário, prazo e a dica da catraca. O formulário e os e-mails leem daqui; o valor não se repete no código. |
+| Classe | N0 |
+| Retenção | Permanente. A linha não é apagada; local, horário, prazo e dica podem ficar vazios. |
+| Origem | Célula F2 da aba Permissoes e os textos repetidos no formulário legado (achado F13). Em 05/12/2026 o responsável confirmou a taxa de R$ 18,38 para perda ou extravio. Local, horário, prazo e dica nascem vazios. |
+| Consumidores | Formulário do aluno, aviso ao Serviço Técnico de Apoio Financeiro, tela de defeito. |
+| Atualização | BUSP.CONFIGURACAO.SALVAR, pelo Serviço de Graduação ou pelo administrador. |
+| Exclusão | Não. |
+| Migration | 0065_busp_segunda_via.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Linha única. |
+| `email_financeiro` | TEXT | sim |  |  | N2 | Destino do aviso de perda ou extravio. Vazio: o pedido fica gravado e o gerenciador mostra que o aviso não saiu. |
+| `taxa_texto` | TEXT | sim |  |  | N0 | Taxa de perda ou extravio mostrada ao aluno. O inicial é R$ 18,38. Roubo ou furto com boletim que menciona o BUSP é isento e não usa este valor. |
+| `local_texto` | TEXT | sim |  |  | N0 | Onde retirar e onde tratar defeito. NULL enquanto a Graduação não informar. |
+| `horario_texto` | TEXT | sim |  |  | N0 | Horário do balcão. NULL enquanto a Graduação não informar. |
+| `prazo_texto` | TEXT | sim |  |  | N0 | Prazo médio informado ao aluno. NULL enquanto a Graduação não informar. |
+| `dica_catraca_texto` | TEXT | sim |  |  | N0 | Dica da catraca. NULL até a Graduação gravar o texto. Não nasce preenchida. |
+| `versao` | INTEGER | não | 1 |  | N1 | Concorrência otimista. |
+| `atualizada_em` | TEXT | não |  |  | N0 | Última gravação (UTC). |
+| `atualizada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem gravou por último. NULL na criação da linha. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `id = 1`
+- `email_financeiro`: `email_financeiro IS NULL OR (length(email_financeiro) BETWEEN 6 AND 254 AND email_financeiro = lower(email_financeiro) AND instr(email_financeiro, '@') > 1)`
+- `taxa_texto`: `taxa_texto IS NULL OR length(taxa_texto) BETWEEN 1 AND 200`
+- `local_texto`: `local_texto IS NULL OR length(local_texto) BETWEEN 1 AND 300`
+- `horario_texto`: `horario_texto IS NULL OR length(horario_texto) BETWEEN 1 AND 200`
+- `prazo_texto`: `prazo_texto IS NULL OR length(prazo_texto) BETWEEN 1 AND 200`
+- `dica_catraca_texto`: `dica_catraca_texto IS NULL OR length(dica_catraca_texto) BETWEEN 1 AND 500`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (atualizada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `busp_configuracao_autor` | não | atualizada_por_pessoa_id | atualizada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+## 66_pes_telefones.sql
+
+Futura migration: `0066_pes_telefones.sql`. Linhas de referência semeadas: nenhuma.
