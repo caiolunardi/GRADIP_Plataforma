@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../../shared/grade-horaria/regras.mjs';
-import { renderGh, renderQuadro, rascunhoDe, dadosDaFicha, problemasDoRascunho, MENSAGENS, PAPEL_DA_ROTA, prazoTexto, comComo, criada } from '../../src/modules/grade-horaria.js';
+import { renderGh, renderQuadro, rascunhoDe, dadosDaFicha, problemasDoRascunho, MENSAGENS, PAPEL_DA_ROTA, prazoTexto, comComo, criada, sugerirAnterior } from '../../src/modules/grade-horaria.js';
 
 const h = (dia, ini, fim) => ({ dia, inicio: R.minutos(ini), fim: R.minutos(fim) });
 const base = { modalidade: 'TEORICA', grupo: 'PSA', departamento: 'PSA', ministrantes: [], vagas: { psicologia: null, fora: null, intercambistas: null, sessenta: null }, versao: 1, versao_departamental: 1 };
@@ -106,7 +106,7 @@ test('telas: rotas, quadro mínimo, ficha preserva o rascunho e monta a entrada 
   // Obrigatória: docente/secretaria mandam só as vagas dos demais públicos (Psicologia fica a da Graduação).
   assert.deepEqual(dadosDaFicha(OB, { ...rascunhoDe(OB), vagas: { psicologia: 3, fora: 12, intercambistas: '', sessenta: null } }, 'secretaria'), { turma_id: 'ob', versao: 1, vagas: { psicologia: OB.vagas.psicologia, fora: 12, intercambistas: null, sessenta: null } });
   const fichaOb = renderGh({ dados: { ...dados, turmas: [{ ...OB, ministro: true, pendencias: [] }] }, aberta: 'ob', rascunho: { ...rascunhoDe(OB), vagas: { ...OB.vagas, fora: 20 } } }, 'docente');
-  assert.match(fichaOb, /Vagas para outros públicos/); assert.doesNotMatch(fichaOb, /name="vaga_psicologia"/); assert.match(fichaOb, /data-gh-capacidade/);
+  assert.match(fichaOb, /Vagas para outros públicos/); assert.doesNotMatch(fichaOb, /name="vaga_psicologia"/); assert.match(fichaOb, /data-gh-capacidade >Total de 90 vagas/);
   assert.doesNotMatch(fichaOb, /data-gh="adicionar-encontro"/);
   assert.ok(Array.isArray(dadosDaFicha(OB, rascunhoDe(OB), 'graduacao').encontros));
   // Conflito de versão: o rascunho fica na tela com o aviso.
@@ -141,6 +141,18 @@ test('Graduação: grade histórica, inclusão da Estrutura e mensagem da criaç
   assert.match(normal, /Liberar aos departamentos/); assert.match(normal, /name="historico"/);
   assert.match(criada({ horarios_de: 'h', turmas: 5, ministrantes: 3, fora: [{ codigo: 'PSA9102', motivo: 'Na Estrutura atual é oferecida no outro semestre' }] }), /grade anterior.*5 disciplinas, 3 ministrante.*PSA9102 \(na estrutura atual/);
   assert.match(criada({ horarios_de: null, turmas: 7, fora: [] }), /a partir da Estrutura Curricular \(7 disciplinas\)\.$/);
+});
+
+test('optativa: ao marcar que será oferecida, sugere o oferecimento anterior; nada é gravado antes', () => {
+  const t = { ...OP, anterior: { periodo: '20262', encontros: [h(3, '08:00', '12:00')], vagas: { psicologia: 30, fora: 5, intercambistas: null, sessenta: null } } };
+  const r = sugerirAnterior(t, { ...rascunhoDe(t), oferta: 'OFERECIDA' });
+  assert.deepEqual([r.encontros, r.vagas.psicologia, r.sugerido], [[h(3, '08:00', '12:00')], 30, true]);
+  assert.equal(sugerirAnterior(t, { ...rascunhoDe(t), oferta: 'NAO_OFERECIDA' }).sugerido, undefined, 'não oferta só pede justificativa');
+  const ja = { ...rascunhoDe(t), oferta: 'OFERECIDA', encontros: [h(5, '08:00', '12:00')] };
+  assert.equal(sugerirAnterior(t, ja), ja, 'não sobrescreve o que já foi preenchido');
+  assert.equal(sugerirAnterior(OB, { ...rascunhoDe(OB), oferta: 'OFERECIDA' }).sugerido, undefined);
+  const html = renderGh({ dados: { ciclo: { id: 'c', ano: 2027, semestre: 2, situacao: 'LIBERADO' }, departamento: { id: 'd', sigla: 'PSA' }, turmas: [{ ...t, ministro: true, pendencias: [] }], quadro: [] }, aberta: 'op', rascunho: r }, 'docente');
+  assert.match(html, /data-gh-sugerido/); assert.match(html, /Oferecimento anterior \(2026\/2\): Quarta 08:00–12:00/);
 });
 
 test('secretaria: encaminhamento só sem pendências; depois só consulta', () => {

@@ -100,10 +100,11 @@ export async function retratoCiclo(db,cicloId){
   porId.get(m.turma_id)?.ministrantes.push({pessoa_id:m.pessoa_id,nome:m.nome,departamento_id:m.departamento_id,departamento:m.departamento});
  const avais=await linhas(db,'SELECT a.turma_id,a.departamento_id,a.versao_departamental,a.registrado_em,u.sigla AS departamento FROM gh_avais AS a JOIN gh_turmas AS t ON t.id=a.turma_id LEFT JOIN ins_unidades AS u ON u.id=a.departamento_id WHERE t.ciclo_id=$c',{c:cicloId});
  const entregas=await linhas(db,'SELECT e.departamento_id,e.enviada_em,e.turmas,u.sigla AS departamento,p.nome AS enviada_por FROM gh_entregas AS e LEFT JOIN ins_unidades AS u ON u.id=e.departamento_id LEFT JOIN pes_pessoas AS p ON p.id=e.enviada_por_pessoa_id WHERE e.ciclo_id=$c ORDER BY u.sigla',{c:cicloId});
- // §9.4: a partir do ano seguinte, as vagas do último oferecimento no mesmo semestre.
- const anteriores=await linhas(db,`SELECT t.disciplina_id,c.periodo_letivo_id AS periodo,t.vagas_psicologia,t.vagas_fora,t.vagas_intercambistas,t.vagas_sessenta FROM gh_turmas AS t JOIN gh_ciclos AS c ON c.id=t.ciclo_id
-  WHERE c.periodo_letivo_id<$p AND substr(c.periodo_letivo_id,5,1)=substr($p,5,1) AND t.oferta='OFERECIDA' AND (t.vagas_psicologia IS NOT NULL OR t.vagas_fora IS NOT NULL OR t.vagas_intercambistas IS NOT NULL OR t.vagas_sessenta IS NOT NULL) ORDER BY c.periodo_letivo_id DESC`,{p:ciclo.periodo_letivo_id});
- for(const a of anteriores)for(const t of turmas)if(t.disciplina_id===a.disciplina_id&&!t.anterior)t.anterior={periodo:a.periodo,vagas:{psicologia:a.vagas_psicologia,fora:a.vagas_fora,intercambistas:a.vagas_intercambistas,sessenta:a.vagas_sessenta}};
+ // §9.4: a partir do ano seguinte, o último oferecimento no mesmo semestre
+ // (vagas e horário), mostrado e sugerido na ficha (07/12/2026).
+ const anteriores=await linhas(db,`SELECT t.disciplina_id,c.periodo_letivo_id AS periodo,t.encontros_json,t.vagas_psicologia,t.vagas_fora,t.vagas_intercambistas,t.vagas_sessenta FROM gh_turmas AS t JOIN gh_ciclos AS c ON c.id=t.ciclo_id
+  WHERE c.periodo_letivo_id<$p AND substr(c.periodo_letivo_id,5,1)=substr($p,5,1) AND t.oferta='OFERECIDA' AND t.vagas_conforme_anterior=0 ORDER BY c.periodo_letivo_id DESC`,{p:ciclo.periodo_letivo_id});
+ for(const a of anteriores)for(const t of turmas)if(t.disciplina_id===a.disciplina_id&&!t.anterior)t.anterior={periodo:a.periodo,encontros:JSON.parse(a.encontros_json||'[]'),vagas:{psicologia:a.vagas_psicologia,fora:a.vagas_fora,intercambistas:a.vagas_intercambistas,sessenta:a.vagas_sessenta}};
  return {ciclo:{id:ciclo.id,periodo:ciclo.periodo_letivo_id,ano:ciclo.ano,semestre:ciclo.semestre,situacao:ciclo.situacao,historico:ciclo.historico===1,prazo_envio:ciclo.prazo_envio,liberado_em:ciclo.liberado_em,revisao:ciclo.revisao,revisao_fixos:ciclo.revisao_fixos,versao:ciclo.versao,horarios_de:ciclo.horarios_de_ciclo_id},turmas,avais,entregas};
 }
 const cicloAtual=async(db,cicloId,{liberado=false}={})=>cicloId??(await linhas(db,`SELECT id FROM gh_ciclos ${liberado?"WHERE situacao='LIBERADO' ":''}ORDER BY periodo_letivo_id DESC LIMIT 1`))[0]?.id??null;
@@ -514,10 +515,11 @@ export async function turmasDaEstrutura(db,{semestre}){
  return {turmas:turmas.sort((a,b)=>a.codigo.localeCompare(b.codigo)),fora};
 }
 // Grades seguintes (decisão de 07/12/2026): prévia com tudo o que foi
-// ministrado no último ciclo do mesmo semestre: horário, vagas, exceção da
-// CG e ministrantes que ainda têm vínculo docente. Os dados da disciplina vêm
-// da Estrutura atual. Optativa volta sem resposta de oferta: o docente
-// confirma. O que a Estrutura atual tirou do semestre fica fora, listado.
+// ministrado no último ciclo do mesmo semestre, com os ministrantes que ainda
+// têm vínculo docente. Obrigatória vem com horário, vagas e exceção da CG;
+// optativa vem em branco e o anterior é só sugestão na tela. Os dados da
+// disciplina vêm da Estrutura atual. O que a Estrutura atual tirou do
+// semestre fica fora, listado.
 export async function turmasDaGradeAnterior(db,{semestre},anterior){
  const mapa=await estruturaDoSemestre(db,{semestre}),turmas=[],fora=[];
  const vinculos=new Map((await linhas(db,"SELECT pessoa_id,unidade_id FROM pes_vinculos WHERE tipo_codigo='DOCENTE' AND encerrado_em IS NULL")).map(v=>[v.pessoa_id,v.unidade_id]));
@@ -527,10 +529,16 @@ export async function turmasDaGradeAnterior(db,{semestre},anterior){
   if(!e||e.situacao!=='SEMESTRE'){fora.push({codigo:a.codigo,motivo:e?MOTIVO_FORA[e.situacao]:'Não está mais na Estrutura Curricular'});continue;}
   const t=turmaNova(e.turma);
   if(!t.modalidade)t.modalidade=a.modalidade;
-  if(R.ehTeorica(t)&&a.encontros.length)t.encontros_json=JSON.stringify(a.encontros);
-  t.vagas_fora=a.vagas.fora;t.vagas_intercambistas=a.vagas.intercambistas;t.vagas_sessenta=a.vagas.sessenta;
-  t.vagas_psicologia=a.vagas.psicologia??t.vagas_psicologia;
-  if(a.excecao_cg){t.excecao_cg=1;t.excecao_cg_registro=a.excecao_cg_registro;}
+  // Optativa (decisão de 07/12/2026): oferta, horário e vagas em branco; ao
+  // marcar que será oferecida, a tela sugere os do oferecimento anterior
+  // (retratoCiclo, "anterior") e o docente confirma. Só fica gravado o que
+  // ele confirmou.
+  if(R.ehObrigatoria(t)){
+   if(R.ehTeorica(t)&&a.encontros.length)t.encontros_json=JSON.stringify(a.encontros);
+   t.vagas_fora=a.vagas.fora;t.vagas_intercambistas=a.vagas.intercambistas;t.vagas_sessenta=a.vagas.sessenta;
+   t.vagas_psicologia=a.vagas.psicologia??t.vagas_psicologia;
+   if(a.excecao_cg){t.excecao_cg=1;t.excecao_cg_registro=a.excecao_cg_registro;}
+  }
   t.ministrantes=a.ministrantes.filter(m=>vinculos.has(m.pessoa_id)).map(m=>({pessoa_id:m.pessoa_id,departamento_id:vinculos.get(m.pessoa_id)}));
   turmas.push(t);
  }

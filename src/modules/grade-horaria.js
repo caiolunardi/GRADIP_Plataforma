@@ -132,13 +132,13 @@ export function renderFicha(s, papel) {
   </fieldset>`;
   const extra = (k) => R.PUBLICOS_EXTRAS.includes(k);
   const vagaCampo = ([k, rotulo]) => `<label class="field"><span>Vagas: ${rotulo}${extra(k) ? ' (opcional)' : grad && obrig ? '' : ' *'}</span><input name="vaga_${k}" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${r.vagas?.[k] ?? ''}" ${r.conforme ? 'disabled' : ''}></label>`;
-  const anterior = t.anterior ? `<p>Oferecimento anterior (${esc(t.anterior.periodo.slice(0, 4))}/${esc(t.anterior.periodo.slice(4))}): ${R.PUBLICOS.map(([k, rot]) => `${rot} ${t.anterior.vagas[k] ?? '—'}`).join(' · ')}.</p>` : '';
+  const anterior = t.anterior ? `<p>Oferecimento anterior (${esc(t.anterior.periodo.slice(0, 4))}/${esc(t.anterior.periodo.slice(4))}): ${(t.anterior.encontros ?? []).length ? `${esc(t.anterior.encontros.map(R.horario).join(' e '))}; ` : ''}${R.PUBLICOS.map(([k, rot]) => `${rot} ${t.anterior.vagas[k] ?? '—'}`).join(' · ')}.</p>` : '';
   const publicos = obrig && !grad ? R.PUBLICOS.filter(([k]) => extra(k)) : R.PUBLICOS;
   const total = obrig && !grad ? { ...r.vagas, psicologia: t.vagas.psicologia } : r.vagas;
   const capacidade = r.conforme ? '' : R.avisoCapacidade(total);
   const vagas = naoOferta ? '' : `<fieldset><legend>${obrig && !grad ? 'Vagas para outros públicos (opcional)' : 'Vagas'}</legend>${anterior}
     <p class="muted">Vagas para livres USP, intercambistas e 60+ são opcionais: em branco, não há oferta para esse público.</p><div class="field-grid">${publicos.map(vagaCampo).join('')}</div>
-    ${capacidade ? `<p class="notice notice-warning" role="status" data-gh-capacidade>${esc(capacidade)}</p>` : ''}
+    <p class="notice notice-warning" role="status" data-gh-capacidade ${capacidade ? '' : 'hidden'}>${esc(capacidade)}</p>
     ${obrig ? '' : `<label class="field"><input type="checkbox" name="conforme" ${r.conforme ? 'checked' : ''}> Definir vagas conforme oferecimento anterior</label><p class="muted">Com esta marcação as vagas ficam em branco; o Serviço de Graduação confere o oferecimento anterior e registra as vagas.</p>`}</fieldset>`;
   const oferta = obrig ? (grad ? '' : `<p>Obrigatória: horário e ${t.vagas.psicologia ?? '—'} vagas de Psicologia definidos pelo Serviço de Graduação. Se quiser, ofereça vagas a outros públicos.</p>`) : `<fieldset><legend>Será oferecida neste semestre?</legend>
     <label class="field"><input type="radio" name="oferta" value="OFERECIDA" ${r.oferta === 'OFERECIDA' ? 'checked' : ''}> Sim</label>
@@ -150,12 +150,13 @@ export function renderFicha(s, papel) {
     ${r.excecao_cg ? `<label class="field"><span>Registro da autorização</span><input name="excecao_cg_registro" maxlength="300" value="${esc(r.excecao_cg_registro)}"></label>` : ''}
     <label class="field"><span>Ministrantes</span><select name="ministrantes" multiple size="6">${(c.docentes ?? []).map((d) => `<option value="${esc(d.pessoa_id)}" ${r.ministrantes.includes(d.pessoa_id) ? 'selected' : ''}>${esc(d.nome)}${d.departamento ? ` (${esc(d.departamento)})` : ''}</option>`).join('')}</select></label>
     <label class="field"><input type="checkbox" name="turma_aberta" ${r.turma_aberta ? 'checked' : ''}> Turma aberta no Júpiter</label></fieldset>` : '';
+  const sugerido = r.sugerido && !naoOferta ? `<p class="notice notice-info" role="status" data-gh-sugerido>Preenchemos o horário e as vagas do oferecimento anterior como sugestão. Confira, mude o que precisar e salve; nada fica gravado antes disso.</p>` : '';
   const conflito = s.conflito ? `<div class="notice notice-warning" role="alert">Versão atual gravada: ${esc(horarios(t))}; vagas ${R.PUBLICOS.map(([k, rot]) => `${rot} ${t.vagas[k] ?? '—'}`).join(', ')}${t.alterada_por ? `; alterada por ${esc(t.alterada_por)} em ${esc(data(t.alterada_em))}` : ''}. Salvar agora grava o que está na tela por cima dela.</div>` : '';
   const bloqueado = problemas.length > 0 || s.busy;
   return `<dialog class="panel gh-ficha" open data-gh-ficha aria-labelledby="gh-ficha-titulo"><h2 id="gh-ficha-titulo"><span class="mono">${esc(t.codigo)}</span> ${esc(t.nome)}</h2>
     <p>${esc(tipo(t))}${t.periodo_psicologo ? ` · ${t.periodo_psicologo}º semestre (Psicólogo)` : t.periodo_ideal ? ` · ${t.periodo_ideal}º semestre` : ''} · ${t.creditos_aula ?? '—'} créditos-aula · ${esc(t.departamento ?? R.ROTULO_GRUPO[t.grupo] ?? '')}</p>
     <p>Ministrantes: ${esc(nomes(t) || 'nenhum')}</p>${(t.avisos ?? []).map((a) => `<p class="notice notice-info">${esc(a)}</p>`).join('')}${conflito}
-    <form data-gh-form novalidate><fieldset ${s.busy ? 'disabled' : ''}>${oferta}${horario}${vagas}${graduacao}
+    <form data-gh-form novalidate><fieldset ${s.busy ? 'disabled' : ''}>${oferta}${sugerido}${horario}${vagas}${graduacao}
     <div class="form-footer">${btn('Salvar', 'salvar', bloqueado ? 'disabled' : '', 'btn-primary')} ${btn('Fechar', 'fechar')}</div></fieldset></form></dialog>`;
 }
 
@@ -267,6 +268,14 @@ export function renderGh(s, papel) {
   return `${aviso(s)}${renderVerComo(s, papel)}${corpo}${s.aberta ? renderFicha(s, papel) : ''}`;
 }
 
+// Optativa marcada como oferecida (07/12/2026): se a ficha está em branco,
+// sugere o horário e as vagas do oferecimento anterior; o docente confirma
+// ao salvar.
+export function sugerirAnterior(t, r) {
+  const vazia = !r.encontros.length && R.PUBLICOS.every(([k]) => r.vagas?.[k] === null || r.vagas?.[k] === undefined || r.vagas?.[k] === '');
+  if (!t.anterior || !R.ehOptativa(t) || r.oferta !== 'OFERECIDA' || !vazia || r.conforme) return r;
+  return { ...r, encontros: R.ehTeorica(t) ? (t.anterior.encontros ?? []).map((e) => ({ ...e })) : [], vagas: { ...t.anterior.vagas }, sugerido: true };
+}
 // Entrada da ficha para a operação de cada papel.
 export function dadosDaFicha(t, r, papel) {
   const d = { turma_id: t.id, versao: r.versao };
@@ -413,10 +422,22 @@ export function criarControleGh({ config = trtConfig, onDirty = () => {} } = {})
         if (e.target.matches('[data-gh-docente]') && e.target.value) { void executar('GH.MINISTRANTE.SALVAR', { turma_id: e.target.dataset.ghDocente, pessoa_id: e.target.value, ministra: true }, 'Ministrante registrado.'); return; }
         if (!e.target.closest('[data-gh-form]')) return;
         lerForm(); onDirty(true);
+        if (e.target.name === 'oferta' && turmaAberta()) s.rascunho = sugerirAnterior(turmaAberta(), s.rascunho);
         // Um só encontro: o fim acompanha o início pela duração dos créditos-aula.
         const t = turmaAberta();
         if (e.target.name === 'inicio' && t && s.rascunho.encontros.length === 1) { const fim = R.fimAutomatico(t, s.rascunho.encontros[0].inicio); if (fim) s.rascunho.encontros[0].fim = fim; }
-        if (['oferta', 'conforme', 'excecao_cg', 'inicio', 'fim', 'dia', 'modalidade'].includes(e.target.name) || e.target.name?.startsWith('vaga_')) paint();
+        if (['oferta', 'conforme', 'excecao_cg', 'inicio', 'fim', 'dia', 'modalidade'].includes(e.target.name)) paint();
+      }, o);
+      // Aviso de sala enquanto digita, sem redesenhar a ficha (um redesenho
+      // no blur engoliria o clique em Salvar).
+      host.addEventListener('input', (e) => {
+        if (!e.target.name?.startsWith('vaga_') || !e.target.closest('[data-gh-form]')) return;
+        lerForm(); onDirty(true);
+        const t = turmaAberta(), el = host.querySelector('[data-gh-capacidade]');
+        if (!t || !el) return;
+        const total = R.ehObrigatoria(t) && papel !== 'graduacao' ? { ...s.rascunho.vagas, psicologia: t.vagas.psicologia } : s.rascunho.vagas;
+        const texto = s.rascunho.conforme ? '' : R.avisoCapacidade(total);
+        el.textContent = texto; el.hidden = !texto;
       }, o);
       host.addEventListener('keydown', (e) => { if (e.key === 'Escape' && s.aberta) { s.aberta = null; s.rascunho = null; paint(); } }, o);
       host.addEventListener('submit', (e) => e.preventDefault(), o);

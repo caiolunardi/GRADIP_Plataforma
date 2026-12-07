@@ -47,15 +47,20 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  await p.getByLabel('Ano').fill('2026');await p.locator('[data-gh-novo] [name=semestre]').selectOption('2');await p.locator('[data-gh-novo] [name=historico]').check();
  await p.getByRole('button',{name:'Criar grade do semestre'}).click();await ok('Grade histórica do semestre criada a partir da Estrutura');
  assert.equal(await p.getByRole('button',{name:'Liberar aos departamentos'}).count(),0);
+ // No histórico, a Graduação registra a optativa dada em 2026/2.
+ const ficha=p.locator('[data-gh-ficha]');
+ await p.locator('[data-gh-turma]').filter({hasText:'PSA9101'}).getByRole('button',{name:'Editar'}).click();
+ await ficha.getByLabel('Sim').check();await ficha.getByRole('button',{name:'Adicionar encontro'}).click();
+ await ficha.locator('[name=dia]').selectOption('3');await ficha.locator('[name=inicio]').selectOption(String(8*60));await ficha.locator('[name=vaga_psicologia]').fill('80');
+ await ficha.locator('[data-gh-capacidade]').filter({hasText:'Assistência Acadêmica'}).waitFor(); // aviso de sala, sem bloquear
+ await ficha.locator('[name=vaga_psicologia]').fill('30');await ficha.locator('[data-gh-capacidade]').waitFor({state:'hidden'});
+ await ficha.getByRole('button',{name:'Salvar'}).click();await ok('Ficha salva.');
  await p.getByText('Criar outro semestre').click();
  await p.getByLabel('Ano').fill('2027');await p.locator('[data-gh-novo] [name=semestre]').selectOption('2');
  await p.getByRole('button',{name:'Criar grade do semestre'}).click();await ok('a partir do que foi ministrado na grade anterior');
- // A optativa não respondida no histórico não vem; a Graduação inclui da Estrutura.
- await p.locator('[data-gh-incluir] [name=disciplina]').selectOption({label:'PSA9101 · Optativa Fictícia'});
- await p.getByRole('button',{name:'Incluir na grade'}).click();await ok('PSA9101 incluída na grade.');
+ assert.match(await p.locator('[data-gh-host]').innerText(),/Todas as disciplinas da Estrutura já estão na grade/);
  assert.match(await p.locator('[data-gh-host]').innerText(),/PSA9001: Obrigatória sem dia e horário/);
  await p.locator('[data-gh-turma]').filter({hasText:'PSA9001'}).getByRole('button',{name:'Editar'}).click();
- const ficha=p.locator('[data-gh-ficha]');
  await ficha.getByRole('button',{name:'Adicionar encontro'}).click();await ficha.locator('[name=dia]').selectOption('2');await ficha.locator('[name=inicio]').selectOption(String(8*60));
  assert.equal(await ficha.locator('[name=fim]').inputValue(),String(12*60),'fim pela duração dos créditos-aula');
  await ficha.getByRole('button',{name:'Salvar'}).click();await ok('Ficha salva.');
@@ -66,8 +71,11 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  await p.goto(equipe+'/#/servidor/fluxo-grade-docente');
  for(const cod of ['PSA9001','PSA9101']){await p.locator('[data-gh-turma]').filter({hasText:cod}).getByRole('button',{name:'Vou ministrar'}).click();await ok('Participação registrada.');}
  await p.locator('[data-gh-turma]').filter({hasText:'PSA9101'}).getByRole('button',{name:'Preencher ficha'}).click();
- await ficha.getByLabel('Sim').check();await ficha.getByRole('button',{name:'Adicionar encontro'}).click();
- await ficha.locator('[name=dia]').selectOption('2');await ficha.locator('[name=inicio]').selectOption(String(8*60));
+ // Optativa vem em branco; ao marcar "Sim", a ficha sugere o oferecimento de 2026/2.
+ assert.equal(await ficha.locator('[name=dia]').count(),0);
+ await ficha.getByLabel('Sim').check();await ficha.locator('[data-gh-sugerido]').waitFor();
+ assert.equal(await ficha.locator('[name=dia]').inputValue(),'3');assert.equal(await ficha.locator('[name=vaga_psicologia]').inputValue(),'30');
+ await ficha.locator('[name=dia]').selectOption('2');
  await ficha.locator('[data-gh-problemas]').filter({hasText:'cruza a obrigatória PSA9001'}).waitFor();
  assert.equal(await ficha.getByRole('button',{name:'Salvar'}).isDisabled(),true);
  await ficha.locator('[name=dia]').selectOption('3');
