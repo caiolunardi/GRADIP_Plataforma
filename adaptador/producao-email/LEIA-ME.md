@@ -103,12 +103,15 @@ pastas com o mesmo Nº USP recusam o envio até a equipe escolher na ficha.
 5. Conferir que o Web App responde sem login (a autorização é o bilhete):
 
    ```
-   curl -sL -X POST -H "content-type: text/plain" -d "{}" "<endereço /exec>"
+   curl -sL -H "content-type: text/plain" -d "{}" "<endereço /exec>"
    ```
 
    Esperado: `{"ok":false,"erro":"PEDIDO_INVALIDO"}`. Se vier uma página de
    login do Google, o Workspace não deixa o app ser acessado sem login e o
-   envio direto não funciona assim: parar e avisar.
+   envio direto não funciona assim: parar e avisar. Não use `-X POST`: ele
+   obriga o curl a repetir o POST no redirecionamento do Google, que só
+   aceita GET, e a resposta vira "Página não encontrada". No Windows, use
+   `curl.exe`.
 6. No `envios-privado.json` do operador, acrescentar `envio_direto_url`
    (o endereço /exec) e `pasta_alunos_drive_id` (o ID da pasta dos alunos,
    o trecho depois de `/folders/` no endereço da pasta). Os dois vêm juntos.
