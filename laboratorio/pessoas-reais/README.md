@@ -164,6 +164,10 @@ Antes, o `-AtualizarPortais` precisa ter aplicado as migrations 0053 e 0055 (o m
 - Repetir o mesmo arquivo não muda nada: as linhas aparecem como iguais.
 - Ensaio local com a planilha real (01/12/2026, fora do Git): 217 disciplinas, 3 currículos, 399 ofertas, 236 requisitos, 0 divergências.
 
+## Bibliotecas dos portais
+
+Desde a Estrutura Curricular (B10), os portais levam o OCR (`tesseract.js`) e o leitor de PDF (`pdfjs-dist`), travados no `package-lock.json` da raiz. Antes de montar, o `ImportarPessoas.ps1` confere essas bibliotecas (`bibliotecas.mjs`) e, se faltarem ou estiverem em outra versão, roda `npm ci --omit=dev` na raiz. Vite e Wrangler continuam fixados na pasta de ferramentas fora do repositório. Sem elas, a montagem para com `BIBLIOTECAS_DOS_PORTAIS_AUSENTES_RODE_NPM_CI`, antes de qualquer escrita no banco ou publicação.
+
 ## Migrations aditivas no `-AtualizarPortais`
 
 Migrations posteriores à 0050 que só acrescentam dados de referência (lista `MIGRATIONS_ADITIVAS` em `atualizar-formularios.mjs`; hoje, a `0051_trt_indeferimento.sql`, a `0052_hab_abertura_habilitacoes.sql`, a `0053_ec_catalogo_disciplinas.sql`, a `0054_pes_exportacao.sql` e a `0055_ec_disciplinas_completas.sql`) são aplicadas pelo próprio `-AtualizarPortais`, antes da publicação: backup novo do D1, pasta isolada só com as pendentes, `d1 migrations apply`, conferência dos checksums e de que cadastros, acessos e calendário não mudaram (o serviço novo `HAB` da 0052 é a única linha nova aceita em `ins_servicos`). A 0052 cria tabelas novas (habilitações) e não altera as existentes. Repetir o comando não reaplica. Qualquer outra diferença entre o banco remoto e o repositório interrompe sem publicar.
