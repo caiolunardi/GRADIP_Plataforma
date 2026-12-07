@@ -2,7 +2,7 @@
 
 ## Correções da auditoria de segurança de 02/12 — rodada 176 (07/12/2026)
 
-Cabeçalhos de segurança (CSP, anti-frame, nosniff) em todas as respostas do portal; erro do banco sem texto do motor; `nbf` conferido; nome de arquivo e ids do Drive filtrados; Reply-To e número de destinatários limitados no adaptador; rotinas agendadas no portal da equipe; trilha sem texto livre e sem evento por bilhete inventado. **Candidata para revisão; não publicada.** S-12 e S-13 aguardam decisão. [Mapa das correções](../docs/auditorias/seguranca-20261202/CORRECOES_20261207.md) · [Registro da rodada](rodadas/2026-12-07-176-correcoes-seguranca.md).
+Cabeçalhos de segurança (CSP, anti-frame, nosniff) em todas as respostas do portal; erro do banco sem texto do motor; `nbf` conferido; nome de arquivo e ids do Drive filtrados; Reply-To e número de destinatários limitados no adaptador; rotinas agendadas no portal da equipe; trilha sem texto livre e sem evento por bilhete inventado. Pelas decisões de 07/12: ano de ingresso do cadastro em TRT, HAB e EXC e botão “Sair de todos os lugares”; prazos de sessão mantidos e sem HMAC. **Candidata para revisão; não publicada.** [Mapa das correções](../docs/auditorias/seguranca-20261202/CORRECOES_20261207.md) · [Registro da rodada](rodadas/2026-12-07-176-correcoes-seguranca.md).
 
 ## B11 — grade horária das teóricas, candidata — rodada 175 (07/12/2026)
 

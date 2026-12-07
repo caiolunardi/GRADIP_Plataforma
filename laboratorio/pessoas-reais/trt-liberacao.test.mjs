@@ -22,7 +22,7 @@ async function cenario(t,liberado){
  await db.prepare("INSERT INTO ins_servicos(codigo,nome,regime,modulo_codigo,ativo,criado_em) VALUES('TRT_B1','Trancamento total de matrícula','CONTINUO','trt',1,strftime('%Y-%m-%dT%H:%M:%fZ','now'))").run();
  return {db,login,conta,op,g,worker,env};
 }
-const envio=(f)=>({id:crypto.randomUUID(),chave_envio:crypto.randomUUID(),nome_informado:f.nome,numero_usp_informado:f.numero_usp,ingresso_ano:2024,email_contato:'contato.fixture@exemplo.invalid',confirmou:true,ciente_pendente:true,declaracao_versao:DECLARACAO});
+const envio=(f)=>({id:crypto.randomUUID(),chave_envio:crypto.randomUUID(),nome_informado:f.nome,numero_usp_informado:f.numero_usp,ingresso_ano:f.ingresso_ano,email_contato:'contato.fixture@exemplo.invalid',confirmou:true,ciente_pendente:true,declaracao_versao:DECLARACAO});
 
 test('TRT em ensaio (sem a chave): aluno ativo entra, consulta Meus pedidos, mas não envia',{timeout:120000},async t=>{
  const {login,op}=await cenario(t,undefined);
@@ -38,7 +38,7 @@ test('TRT liberado (TRT_LIBERADO=1): aluno ativo envia, o pedido não é ensaio 
  const meus=await op('TRT.FORMULARIO.CONSULTAR',{acompanhamento:true},aluna.cookie,'ALUNO');assert.equal(meus.json.resultado.pode_solicitar,1);assert.equal(meus.json.resultado.ensaio,0);
  const mensagens=(await db.prepare('SELECT count(*) n FROM int_mensagens').first()).n;
  const d=envio(form.json.resultado);const r=await op('TRT.PEDIDO.ENVIAR',d,aluna.cookie,'ALUNO');assert.equal(r.status,200,JSON.stringify(r.json));
- const p=await db.prepare('SELECT t.ensaio,t.ingresso_ano_informado AS ingresso FROM trt_pedidos AS t WHERE solicitacao_id=?1').bind(d.id).first();assert.equal(p.ensaio,0);assert.equal(p.ingresso,2024);
+ const p=await db.prepare('SELECT t.ensaio,t.ingresso_ano_informado AS ingresso FROM trt_pedidos AS t WHERE solicitacao_id=?1').bind(d.id).first();assert.equal(p.ensaio,0);assert.equal(p.ingresso,2023); // S-12: o ano do vínculo, não um ano livre
  assert.equal((await db.prepare('SELECT count(*) n FROM int_mensagens').first()).n,mensagens+1);
  const destinos=async id=>(await db.prepare("SELECT group_concat(papel||':'||endereco) l FROM int_mensagem_destinatarios WHERE mensagem_id=(SELECT mensagem_id FROM sol_notificacoes WHERE solicitacao_id=?1)").bind(id).first()).l;
  // S-01: o contato livre continua no pedido, mas não autoriza cópia.

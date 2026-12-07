@@ -1,8 +1,8 @@
 # Correções de 07/12/2026 — o que mudou em cada achado
 
-Base: main `5f9153e`. Branch `claude/seguranca-correcoes-20261207`. Nada aqui é dado real.
+Base: main `5f9153e`, branch `claude/seguranca-correcoes-20261207` (PR #91, mesclado). S-12 e S-13 vieram depois, num segundo PR sobre a main `f48d61c`. Nada aqui é dado real.
 
-Os testes de `testes/` reproduzem o defeito no commit auditado (`d40dfe4`). Ficam como registro da auditoria e **não** foram invertidos: o comportamento novo é provado em `tests/banco/seguranca_correcoes_20261207.test.mjs` (16 testes) e `tests/estrutura/browser-csp.test.mjs` (PDF.js e OCR no Chromium com a CSP ligada). O MANDATO_CORRECOES permite atualizar os testes desta pasta; preferi não reescrever a prova original.
+Os testes de `testes/` reproduzem o defeito no commit auditado (`d40dfe4`). Ficam como registro da auditoria e **não** foram invertidos: o comportamento novo é provado em `tests/banco/seguranca_correcoes_20261207.test.mjs` (18 testes) e `tests/estrutura/browser-csp.test.mjs` (PDF.js e OCR no Chromium com a CSP ligada). O MANDATO_CORRECOES permite atualizar os testes desta pasta; preferi não reescrever a prova original.
 
 ## Corrigidos neste PR
 
@@ -21,12 +21,18 @@ Os testes de `testes/` reproduzem o defeito no commit auditado (`d40dfe4`). Fica
 | SEG-003 | `execucao_id` inválido não vai mais para a trilha; o detalhe só diz o tipo. | SEG-003 |
 | SEG-004 | Cache das chaves do Google: uma busca por vez e espera de 10 s depois de uma falha. | SEG-004 ×2 |
 | SEG-005 | Cliente do adaptador errado recebe 403 mesmo com a fila vazia. | SEG-005 |
+| S-12 | Decisão do responsável (07/12): Trancamento total, Habilitação e Exclusão só aceitam o ano de ingresso do vínculo de aluno ativo; outro ano só com a divergência marcada, que deixa a identificação pendente. Os formulários travam o campo como nome e Nº USP. | S-12 |
+| S-13 | Decisão do responsável (07/12): as sessões simultâneas continuam; o menu da conta ganha “Sair de todos os lugares”, que encerra as sessões abertas de todas as contas da mesma pessoa (conta de setor: só a própria conta). | S-13 |
 
 ## Testes de `testes/` depois deste PR
 
-- Passam a falhar porque o defeito foi corrigido: 4, 6, 10, 13, 15, 16, 17, 18, 19, 20, 29, 30, 32.
+- Passam a falhar porque o defeito foi corrigido: 4, 6, 10, 13, 15, 16, 17, 18, 19, 20, 26, 29, 30, 32.
 - Já falhavam na main `5f9153e` antes deste PR: 5, 7, 8, 9, 21, 22.
-- Continuam passando: os controles (2, 3, 11, 12, 23–25, 28) e os itens abaixo.
+- Continuam passando: os controles (2, 3, 11, 12, 23–25, 28), o 27 (login novo não derruba a sessão anterior, mantido por decisão) e os itens abaixo.
+
+## Decisões do responsável em 07/12
+
+Prazos de sessão mantidos (equipe 8 h, aluno 12 h, bilhete 10 min, transferência 2 min). Sem HMAC entre o adaptador e o Worker: vale o token Google da conta de execução, conferido por público e conta.
 
 ## Ficam abertos, de propósito
 
@@ -34,8 +40,6 @@ Os testes de `testes/` reproduzem o defeito no commit auditado (`d40dfe4`). Fica
 |---|---|
 | S-01 (produção sem lista fechada) | Em produção o aviso precisa chegar ao aluno. O Worker só põe em CC contatos da própria pessoa; o adaptador limita a 5. |
 | SEG-002 (lado do adaptador) | O bilhete inventado ainda pega a trava e chama o Worker uma vez. Mover a trava quebra a nova tentativa da página em `TRANSFERENCIA_EM_CURSO`; o custo por bilhete falso caiu para uma chamada sem gravação. |
-| S-12 | Decisão de produto (o ano do vínculo valeria para TRT, HAB e EXC). Vai para decisão do responsável. |
-| S-13 | Encerrar as outras sessões no login muda o uso em dois aparelhos. Vai para decisão. |
 | S-16 | Troca documentada em INT-R05: na dúvida, não reenviar. |
 | S-18 | A prévia é do Drive, não do portal; o portal agora manda `nosniff`. |
 | S-19 | Só ferramenta de desenvolvimento; depende de rever a pinagem do wrangler. |
