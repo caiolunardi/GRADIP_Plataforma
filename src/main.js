@@ -41,6 +41,8 @@ import {destinoDoPortal} from '../shared/portal-acessos.mjs';
 import { criarControleHab } from './modules/abertura-habilitacoes.js';
 import { criarControleExc } from './modules/exclusao-disciplinas.js';
 import { criarControleMix } from './modules/intercambio.js';
+import { criarControleGh, PAPEL_DA_ROTA } from './modules/grade-horaria.js';
+import './design/grade-horaria.css';
 import {criarControleColacao} from './modules/colacao.js';
 import {criarControleDiplomas} from './modules/diplomas.js';
 import {criarControleIdentificacao} from './modules/identificacao.js';
@@ -103,6 +105,9 @@ try{if(trtAtivo())excController=criarControleExc({onDirty:dirty=>dirty?demoDirty
 try{if(trtAtivo())mixController=criarControleMix({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: matrícula dos intercambistas indisponível.');}
 try{if(trtAtivo())trpController=criarControleTrp({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: serviço de trancamento parcial indisponível.');}
 function mountExc(){const host=document.querySelector('[data-exc-host]');if(host&&!excController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');excController?.montar(host,state.view==='gerenciador-exclusao'?'equipe':'aluno',filtro);}
+let ghController=null;
+try{if(trtAtivo())ghController=criarControleGh({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: grade horária indisponível.');}
+function mountGh(){const host=document.querySelector('[data-gh-host]');if(host&&!ghController){host.innerHTML='<p role="alert">Não foi possível abrir a grade horária. Tente novamente mais tarde.</p>';return;}ghController?.montar(host,PAPEL_DA_ROTA[state.view]??'docente');}
 function mountMix(){const host=document.querySelector('[data-mix-host]');if(host&&!mixController){host.innerHTML='<p role="alert">Não foi possível abrir a matrícula dos intercambistas. Tente novamente mais tarde.</p>';return;}mixController?.montar(host,state.view==='gerenciador-intercambio'?'equipe':'aluno');}
 function mountTrp(){const host=document.querySelector('[data-trp-host]');if(host&&!trpController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');trpController?.montar(host,state.view==='gerenciador-trancamento-parcial'?'equipe':'aluno',filtro);}
 let buspController=null;
@@ -191,6 +196,7 @@ function initShell(){
  mountHab();
  mountExc();
  mountMix();
+ mountGh();
  mountTrp();
  mountBusp();
  mountB7();
@@ -219,7 +225,7 @@ function paintPage(){
  const shell=document.querySelector(".app-shell");
  if(shell)shell.dataset.pageKind=pageKindFor(state.view,byId);
  const sourceChip=document.querySelector(".chip-test");
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','area-contabilidade','painel-financeiro','intercambio-form','gerenciador-intercambio','pessoas','meus-pedidos','painel-servidores','formularios','setores','disciplinas','estrutura','regras-curriculares','contagem-creditos'].includes(state.view);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','area-contabilidade','painel-financeiro','intercambio-form','gerenciador-intercambio','pessoas','meus-pedidos','painel-servidores','formularios','setores','disciplinas','estrutura','regras-curriculares','contagem-creditos','fluxo-grade','fluxo-grade-docente','fluxo-grade-consolidacao'].includes(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state);
  const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL';
@@ -247,6 +253,7 @@ function paintPage(){
  mountHab();
  mountExc();
  mountMix();
+ mountGh();
  mountTrp();
  mountBusp();
  mountB7();

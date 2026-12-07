@@ -45,6 +45,18 @@ if (-not (Test-Path -LiteralPath $cliGradip) -or -not (Test-Path -LiteralPath $v
   & npm.cmd install --prefix $ferramentasGradip --no-audit --no-fund --loglevel error 'wrangler@4.162.0' 'vite@7.1.0'
   if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar as ferramentas.' }
 }
+# Bibliotecas que entram nos portais (OCR e leitor de PDF da Estrutura
+# Curricular), nas versoes do package-lock.json do repositorio. So as de
+# execucao: vite e wrangler continuam na pasta de ferramentas acima.
+& node --no-warnings (Join-Path $PSScriptRoot 'bibliotecas.mjs')
+if ($LASTEXITCODE -eq 3) {
+  Write-Host 'Instalando as bibliotecas dos portais fixadas no package-lock.json...'
+  Push-Location -LiteralPath $raizCodigo
+  try { & npm.cmd ci --omit=dev --no-audit --no-fund --loglevel error; $codigoNpmGradip = $LASTEXITCODE }
+  finally { Pop-Location }
+  if ($codigoNpmGradip -ne 0) { throw 'Falha ao instalar as bibliotecas dos portais.' }
+}
+elseif ($LASTEXITCODE -ne 0) { throw 'Falha ao conferir as bibliotecas dos portais.' }
 $argumentosGradip = @('--no-warnings',(Join-Path $PSScriptRoot 'operacao.mjs'),'--dados',$dadosGradip,'--ferramentas',$ferramentasGradip)
 if ($HistoricoTrt) {
   if (-not (Test-Path -LiteralPath $HistoricoTrt -PathType Leaf)) { throw 'CSV do historico nao localizado.' }
