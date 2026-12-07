@@ -61,7 +61,8 @@ test('Setores: quem não é administrador recebe 403; sigla, desativação e ví
  ok(await c.op('gestor','INS.SETORES.SALVAR',pedido(off,true)));
  const pessoa=novo(),antes=await um(c.db,'SELECT count(*) n FROM ace_atribuicoes WHERE pessoa_id=?1 OR escopo_unidade_id IN (?2,?3)',pessoa,a.id,b.id);
  const base={id:pessoa,versao:0,nome:'Pessoa Fictícia do Setor',numero_usp:String(n),email_usp:`setor-${n}@usp.br`,email_alternativo:'',drive_pasta_id:'',pasta_nova_id:novo()};
- const salva=ok(await c.op('equipe','PES.FICHA.SALVAR',{...base,vinculos:[
+ // Desde o #83 (06/12/2026) só o administrador mestre cria e edita Pessoas.
+ const salva=ok(await c.op('gestor','PES.FICHA.SALVAR',{...base,vinculos:[
   {id:novo(),tipo_codigo:'SERVIDOR',cargo:'Função fictícia',unidade_id:b.id},
   {id:novo(),tipo_codigo:'DOCENTE',cargo:'Docência fictícia',unidade_id:a.id},
  ]}));
