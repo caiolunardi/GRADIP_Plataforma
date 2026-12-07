@@ -100,11 +100,12 @@ export async function retratoCiclo(db,cicloId){
   porId.get(m.turma_id)?.ministrantes.push({pessoa_id:m.pessoa_id,nome:m.nome,departamento_id:m.departamento_id,departamento:m.departamento});
  const avais=await linhas(db,'SELECT a.turma_id,a.departamento_id,a.versao_departamental,a.registrado_em,u.sigla AS departamento FROM gh_avais AS a JOIN gh_turmas AS t ON t.id=a.turma_id LEFT JOIN ins_unidades AS u ON u.id=a.departamento_id WHERE t.ciclo_id=$c',{c:cicloId});
  const entregas=await linhas(db,'SELECT e.departamento_id,e.enviada_em,e.turmas,u.sigla AS departamento,p.nome AS enviada_por FROM gh_entregas AS e LEFT JOIN ins_unidades AS u ON u.id=e.departamento_id LEFT JOIN pes_pessoas AS p ON p.id=e.enviada_por_pessoa_id WHERE e.ciclo_id=$c ORDER BY u.sigla',{c:cicloId});
- // §9.4: a partir do ano seguinte, as vagas do último oferecimento no mesmo semestre.
- const anteriores=await linhas(db,`SELECT t.disciplina_id,c.periodo_letivo_id AS periodo,t.vagas_psicologia,t.vagas_fora,t.vagas_intercambistas,t.vagas_sessenta FROM gh_turmas AS t JOIN gh_ciclos AS c ON c.id=t.ciclo_id
-  WHERE c.periodo_letivo_id<$p AND substr(c.periodo_letivo_id,5,1)=substr($p,5,1) AND t.oferta='OFERECIDA' AND (t.vagas_psicologia IS NOT NULL OR t.vagas_fora IS NOT NULL OR t.vagas_intercambistas IS NOT NULL OR t.vagas_sessenta IS NOT NULL) ORDER BY c.periodo_letivo_id DESC`,{p:ciclo.periodo_letivo_id});
- for(const a of anteriores)for(const t of turmas)if(t.disciplina_id===a.disciplina_id&&!t.anterior)t.anterior={periodo:a.periodo,vagas:{psicologia:a.vagas_psicologia,fora:a.vagas_fora,intercambistas:a.vagas_intercambistas,sessenta:a.vagas_sessenta}};
- return {ciclo:{id:ciclo.id,periodo:ciclo.periodo_letivo_id,ano:ciclo.ano,semestre:ciclo.semestre,situacao:ciclo.situacao,prazo_envio:ciclo.prazo_envio,liberado_em:ciclo.liberado_em,revisao:ciclo.revisao,revisao_fixos:ciclo.revisao_fixos,versao:ciclo.versao,horarios_de:ciclo.horarios_de_ciclo_id},turmas,avais,entregas};
+ // §9.4: a partir do ano seguinte, o último oferecimento no mesmo semestre
+ // (vagas e horário), mostrado e sugerido na ficha (07/12/2026).
+ const anteriores=await linhas(db,`SELECT t.disciplina_id,c.periodo_letivo_id AS periodo,t.encontros_json,t.vagas_psicologia,t.vagas_fora,t.vagas_intercambistas,t.vagas_sessenta FROM gh_turmas AS t JOIN gh_ciclos AS c ON c.id=t.ciclo_id
+  WHERE c.periodo_letivo_id<$p AND substr(c.periodo_letivo_id,5,1)=substr($p,5,1) AND t.oferta='OFERECIDA' AND t.vagas_conforme_anterior=0 ORDER BY c.periodo_letivo_id DESC`,{p:ciclo.periodo_letivo_id});
+ for(const a of anteriores)for(const t of turmas)if(t.disciplina_id===a.disciplina_id&&!t.anterior)t.anterior={periodo:a.periodo,encontros:JSON.parse(a.encontros_json||'[]'),vagas:{psicologia:a.vagas_psicologia,fora:a.vagas_fora,intercambistas:a.vagas_intercambistas,sessenta:a.vagas_sessenta}};
+ return {ciclo:{id:ciclo.id,periodo:ciclo.periodo_letivo_id,ano:ciclo.ano,semestre:ciclo.semestre,situacao:ciclo.situacao,historico:ciclo.historico===1,prazo_envio:ciclo.prazo_envio,liberado_em:ciclo.liberado_em,revisao:ciclo.revisao,revisao_fixos:ciclo.revisao_fixos,versao:ciclo.versao,horarios_de:ciclo.horarios_de_ciclo_id},turmas,avais,entregas};
 }
 const cicloAtual=async(db,cicloId,{liberado=false}={})=>cicloId??(await linhas(db,`SELECT id FROM gh_ciclos ${liberado?"WHERE situacao='LIBERADO' ":''}ORDER BY periodo_letivo_id DESC LIMIT 1`))[0]?.id??null;
 const pessoaDaConta=async(db,conta)=>(await linhas(db,'SELECT pessoa_id FROM ace_identidades WHERE id=$conta',{conta}))[0]?.pessoa_id??null;
@@ -176,8 +177,18 @@ export function pendenciasDaGraduacao(r){
  }
  return p;
 }
+// Disciplinas da Estrutura que a Graduação pode incluir na preparação: as
+// marcadas para o semestre primeiro (podem ter ficado de fora da prévia
+// da grade anterior), depois as demais.
+async function incluiveis(db,r){
+ if(r.ciclo.situacao!=='PREPARACAO')return [];
+ const na=new Set(r.turmas.map(t=>t.disciplina_id));
+ return [...(await estruturaDoSemestre(db,{semestre:r.ciclo.semestre})).values()].filter(e=>e.situacao!=='FORA'&&!na.has(e.turma.disciplina_id))
+  .map(e=>({disciplina_id:e.turma.disciplina_id,codigo:e.turma.codigo,nome:e.turma.nome,tipo:e.turma.tipo,marcada:e.situacao==='SEMESTRE',motivo:e.situacao==='SEMESTRE'?null:MOTIVO_FORA[e.situacao]}))
+  .sort((a,b)=>Number(b.marcada)-Number(a.marcada)||(a.tipo==='OBRIGATORIA'?0:1)-(b.tipo==='OBRIGATORIA'?0:1)||a.codigo.localeCompare(b.codigo));
+}
 async function consultaGraduacao({db,dados}){
- const ciclos=await linhas(db,'SELECT c.id,c.periodo_letivo_id AS periodo,c.situacao,c.prazo_envio FROM gh_ciclos AS c ORDER BY c.periodo_letivo_id DESC');
+ const ciclos=await linhas(db,'SELECT c.id,c.periodo_letivo_id AS periodo,c.situacao,c.historico,c.prazo_envio FROM gh_ciclos AS c ORDER BY c.periodo_letivo_id DESC');
  const id=await cicloAtual(db,dados.ciclo_id),r=id?await retratoCiclo(db,id):null;
  if(!r)return vazioLeitura({resultado:JSON.stringify({papel:'GRADUACAO',ciclos,ciclo:null,turmas:[],quadro:[]})});
  const departamentos=new Map();
@@ -186,7 +197,7 @@ async function consultaGraduacao({db,dados}){
  const docentes=await linhas(db,`SELECT p.id AS pessoa_id,p.nome,u.sigla AS departamento FROM pes_vinculos AS v JOIN pes_pessoas AS p ON p.id=v.pessoa_id LEFT JOIN ins_unidades AS u ON u.id=v.unidade_id WHERE v.tipo_codigo='DOCENTE' AND v.encerrado_em IS NULL AND p.arquivada_em IS NULL AND p.incorporada_por_id IS NULL ORDER BY p.nome`);
  const res={papel:'GRADUACAO',ciclos,ciclo:r.ciclo,turmas,quadro:quadro(r),entregas:r.entregas,avais:r.avais,
   departamentos:[...departamentos].map(([id,sigla])=>({id,sigla,entrega:r.entregas.find(e=>e.departamento_id===id)??null})).sort((a,b)=>String(a.sigla).localeCompare(String(b.sigla))),
-  preparacao:pendenciasDaPreparacao(r),pendencias:pendenciasDaGraduacao(r),docentes};
+  preparacao:pendenciasDaPreparacao(r),pendencias:pendenciasDaGraduacao(r),docentes,incluiveis:await incluiveis(db,r)};
  return vazioLeitura({resultado:JSON.stringify(res)});
 }
 
@@ -334,21 +345,48 @@ const OPERACOES=[
  // §6: o universo do ciclo é a Estrutura Curricular do semestre (ímpar →
  // 1º, par → 2º), uma turma por disciplina; obrigatórias com 70 vagas e,
  // havendo histórico, os horários fixos do mesmo semestre do ano anterior.
+ // A primeira grade do semestre vem da Estrutura; as seguintes partem do que
+ // foi ministrado no último ciclo do mesmo semestre (07/12/2026). historico:
+ // grade já realizada, cadastrada pela Graduação para servir de prévia; não
+ // é liberada aos departamentos.
  {codigo:'GH.CICLO.CRIAR',natureza:'ALTERACAO',exige:'PERFIL',menu:MENU_GRADUACAO,entidade:'gh_ciclos',uuids:['id'],entidadeId:d=>d.id,resultado:parse,
-  validar:d=>so(d,['id','ano','semestre'])||!ehUuid(d.id)||!Number.isInteger(d.ano)||d.ano<2000||d.ano>2200||![1,2].includes(d.semestre)?invalido():null,
+  validar:d=>so(d,['id','ano','semestre','historico'])||!ehUuid(d.id)||!Number.isInteger(d.ano)||d.ano<2000||d.ano>2200||![1,2].includes(d.semestre)||(d.historico!==undefined&&typeof d.historico!=='boolean')?invalido():null,
   montar:async({db,dados:d})=>{
    const periodo=String(d.ano)+d.semestre;
-   const {turmas,fora}=await turmasDaEstrutura(db,d);
-   const anterior=(await linhas(db,'SELECT id FROM gh_ciclos WHERE periodo_letivo_id=$p',{p:String(d.ano-1)+d.semestre}))[0]?.id??null;
-   if(anterior){const r=await retratoCiclo(db,anterior);for(const t of turmas){const a=r.turmas.find(x=>x.disciplina_id===t.disciplina_id&&R.ehObrigatoria(x));if(t.tipo==='OBRIGATORIA'&&a)t.encontros_json=JSON.stringify(a.encontros);}}
-   return {params:{periodo,ano:d.ano,semestre:d.semestre,anterior,turmas:JSON.stringify(turmas),n:turmas.length,fora:JSON.stringify(fora)},
-    precondicao:[['ciclo_novo','CICLO_JA_EXISTE','NOT EXISTS(SELECT 1 FROM gh_ciclos WHERE periodo_letivo_id=$periodo OR id=$entidade)'],condicao('turmas','ESTRUTURA_SEM_DISCIPLINAS',turmas.length>0)],
+   const anterior=(await linhas(db,'SELECT id FROM gh_ciclos WHERE periodo_letivo_id<$p AND substr(periodo_letivo_id,5,1)=$s ORDER BY periodo_letivo_id DESC LIMIT 1',{p:periodo,s:String(d.semestre)}))[0]?.id??null;
+   const {turmas,fora}=anterior?await turmasDaGradeAnterior(db,d,await retratoCiclo(db,anterior)):await turmasDaEstrutura(db,d);
+   const COLS=['id','disciplina_id','codigo','nome','grupo','departamento_id','modalidade','tipo','periodo_ideal','tipo_psicologo','periodo_psicologo','creditos_aula','oferta','encontros_json','vagas_psicologia','vagas_fora','vagas_intercambistas','vagas_sessenta','excecao_cg','excecao_cg_registro'];
+   const ministrantes=turmas.reduce((n,t)=>n+t.ministrantes.length,0);
+   return {params:{periodo,ano:d.ano,semestre:d.semestre,anterior,historico:d.historico?1:0,turmas:JSON.stringify(turmas),n:turmas.length,fora:JSON.stringify(fora),m:ministrantes},
+    precondicao:[['ciclo_novo','CICLO_JA_EXISTE','NOT EXISTS(SELECT 1 FROM gh_ciclos WHERE periodo_letivo_id=$periodo OR id=$entidade)'],condicao('turmas','ESTRUTURA_SEM_DISCIPLINAS',turmas.length>0),
+     // A prévia foi montada sobre o ciclo anterior lido agora; outro ciclo do
+     // mesmo semestre criado no meio do caminho muda a origem.
+     ['origem','GRADE_ALTERADA',`$anterior IS (SELECT id FROM gh_ciclos WHERE periodo_letivo_id<$periodo AND substr(periodo_letivo_id,5,1)=substr($periodo,5,1) ORDER BY periodo_letivo_id DESC LIMIT 1)`]],
     escritas:[...instrucoesPeriodo(),
-     `INSERT INTO gh_ciclos(id,periodo_letivo_id,situacao,horarios_de_ciclo_id,criado_em,criado_por_pessoa_id) SELECT $entidade,$periodo,'PREPARACAO',$anterior,${INSTANTE},${ATOR} WHERE ${MARCA}`,
-     `INSERT INTO gh_turmas(id,ciclo_id,disciplina_id,codigo,nome,grupo,departamento_id,modalidade,tipo,periodo_ideal,tipo_psicologo,periodo_psicologo,creditos_aula,oferta,encontros_json,vagas_psicologia,alterada_em,alterada_por_pessoa_id)
-      SELECT ${['id'].map(k=>`json_extract(x.value,'$.${k}')`)},$entidade,${['disciplina_id','codigo','nome','grupo','departamento_id','modalidade','tipo','periodo_ideal','tipo_psicologo','periodo_psicologo','creditos_aula','oferta','encontros_json','vagas_psicologia'].map(k=>`json_extract(x.value,'$.${k}')`).join(',')},${INSTANTE},${ATOR} FROM json_each($turmas) AS x WHERE ${MARCA}`,
+     `INSERT INTO gh_ciclos(id,periodo_letivo_id,situacao,horarios_de_ciclo_id,historico,criado_em,criado_por_pessoa_id) SELECT $entidade,$periodo,'PREPARACAO',$anterior,$historico,${INSTANTE},${ATOR} WHERE ${MARCA}`,
+     `INSERT INTO gh_turmas(${COLS.join(',')},ciclo_id,alterada_em,alterada_por_pessoa_id)
+      SELECT ${COLS.map(k=>`json_extract(x.value,'$.${k}')`).join(',')},$entidade,${INSTANTE},${ATOR} FROM json_each($turmas) AS x WHERE ${MARCA}`,
+     `INSERT INTO gh_ministrantes(turma_id,pessoa_id,departamento_id,declarado_em,declarado_por_pessoa_id)
+      SELECT json_extract(x.value,'$.id'),json_extract(m.value,'$.pessoa_id'),json_extract(m.value,'$.departamento_id'),${INSTANTE},${ATOR} FROM json_each($turmas) AS x,json_each(json_extract(x.value,'$.ministrantes')) AS m WHERE ${MARCA}`,
      alteracao({tabela:'gh_ciclos',registro:'$entidade',campo:'situacao',operacao:'INCLUSAO',novo:"'PREPARACAO'"})],
-    leituras:[`SELECT json_object('id',$entidade,'periodo',$periodo,'turmas',$n,'horarios_de',$anterior,'fora',json($fora)) AS dados WHERE ${MARCA}`]};
+    leituras:[`SELECT json_object('id',$entidade,'periodo',$periodo,'turmas',$n,'ministrantes',$m,'horarios_de',$anterior,'historico',$historico,'fora',json($fora)) AS dados WHERE ${MARCA}`]};
+  }},
+ // Graduação inclui na preparação (ou na grade histórica) uma disciplina da
+ // Estrutura que não veio na prévia (07/12/2026).
+ {codigo:'GH.TURMA.INCLUIR',natureza:'ALTERACAO',exige:'PERFIL',menu:MENU_GRADUACAO,entidade:'gh_ciclos',uuids:['ciclo_id'],entidadeId:d=>d.ciclo_id,resultado:parse,
+  validar:d=>so(d,['ciclo_id','disciplina_id'])||!ehUuid(d.ciclo_id)||typeof d.disciplina_id!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(d.disciplina_id)?invalido():null,
+  montar:async({db,dados:d})=>{
+   const c=(await linhas(db,'SELECT substr(periodo_letivo_id,5,1) AS s FROM gh_ciclos WHERE id=$c',{c:d.ciclo_id}))[0];
+   const e=c?(await estruturaDoSemestre(db,{semestre:Number(c.s)})).get(d.disciplina_id):null;
+   const t=e&&e.situacao!=='FORA'?turmaNova(e.turma):null;
+   const COLS=['id','disciplina_id','codigo','nome','grupo','departamento_id','modalidade','tipo','periodo_ideal','tipo_psicologo','periodo_psicologo','creditos_aula','oferta','vagas_psicologia'];
+   return {params:{...Object.fromEntries(COLS.map(k=>['t_'+k,t?.[k]??null]))},
+    precondicao:[condicao('ciclo','CICLO_INEXISTENTE',Boolean(c)),condicao('disciplina','DISCIPLINA_FORA_DA_ESTRUTURA',Boolean(t)),
+     ['preparacao','CICLO_JA_LIBERADO',"EXISTS(SELECT 1 FROM gh_ciclos WHERE id=$entidade AND situacao='PREPARACAO')"],
+     ['nova','DISCIPLINA_JA_NA_GRADE','NOT EXISTS(SELECT 1 FROM gh_turmas WHERE ciclo_id=$entidade AND disciplina_id=$t_disciplina_id)']],
+    escritas:[`INSERT INTO gh_turmas(${COLS.join(',')},ciclo_id,alterada_em,alterada_por_pessoa_id) SELECT ${COLS.map(k=>'$t_'+k).join(',')},$entidade,${INSTANTE},${ATOR} WHERE ${MARCA}`,
+     alteracao({tabela:'gh_turmas',registro:'$t_id',campo:'disciplina_id',operacao:'INCLUSAO',novo:'$t_disciplina_id'})],
+    leituras:[`SELECT json_object('id',$t_id,'codigo',$t_codigo) AS dados WHERE ${MARCA}`]};
   }},
  // §§4–5: libera com prazo depois de conferir a preparação; prorrogar é
  // só estender o prazo, sem reabrir entrega já enviada.
@@ -360,6 +398,7 @@ const OPERACOES=[
    const prorrogacao=r?.ciclo.situacao==='LIBERADO';
    return {params:{prazo,versao:d.versao,pendencias:JSON.stringify(pend.slice(0,50).map(x=>x.codigo))},
     precondicao:[condicao('ciclo','CICLO_INEXISTENTE',Boolean(r)),['versao','VERSAO_SUPERADA','EXISTS(SELECT 1 FROM gh_ciclos WHERE id=$entidade AND versao=$versao)'],
+     ['nao_historico','CICLO_HISTORICO','EXISTS(SELECT 1 FROM gh_ciclos WHERE id=$entidade AND historico=0)'],
      ['prazo_futuro','PRAZO_NO_PASSADO',`$prazo>${INSTANTE}`],
      ...(prorrogacao?[['prorroga','PRAZO_NAO_PRORROGA',"EXISTS(SELECT 1 FROM gh_ciclos WHERE id=$entidade AND $prazo>prazo_envio)"]]:[condicao('preparacao','PREPARACAO_INCOMPLETA',!pend.length)])],
     escritas:[`UPDATE gh_ciclos SET situacao='LIBERADO',prazo_envio=$prazo,liberado_em=coalesce(liberado_em,${INSTANTE}),liberado_por_pessoa_id=coalesce(liberado_por_pessoa_id,${ATOR}),versao=versao+1 WHERE id=$entidade AND ${MARCA}`,
@@ -389,7 +428,8 @@ const OPERACOES=[
    // Horário que não mudou e passou a cruzar uma obrigatória alterada depois
    // fica como está (07/12/2026); o resto da ficha pode ser corrigido.
    const mudou=JSON.stringify(n.encontros)!==JSON.stringify(t.encontros)||tt.modalidade!==t.modalidade||Boolean(excecao)!==Boolean(t.excecao_cg);
-   const problemas=R.ehTeorica(tt)?horarioAceito(tt,n,r,{excecaoCg:excecao}).filter(x=>mudou||x.codigo!=='CONFLITO_OBRIGATORIA'):[];
+   // Grade histórica registra o que aconteceu: só a forma dos encontros vale.
+   const problemas=R.ehTeorica(tt)&&!r.ciclo.historico?horarioAceito(tt,n,r,{excecaoCg:excecao}).filter(x=>mudou||x.codigo!=='CONFLITO_OBRIGATORIA'):[];
    if(problemas.length)pre.push(condicao('horario',problemas[0].codigo,false));
    if(!R.ehTeorica(tt)&&n.encontros.length)pre.push(condicao('pratica','PRATICA_SEM_HORARIO',false)); // §9.2
    const comVagas=!n.conforme&&n.vagas.psicologia!==null; // demais públicos podem ficar em branco (07/12/2026)
@@ -435,25 +475,72 @@ export const prazoValido=s=>{const m=typeof s==='string'?PRAZO.exec(s):null;retu
 export const prazoSaoPaulo=s=>{const m=PRAZO.exec(s);return new Date(Date.parse(m[1]+(m[2]?`T${m[2]}:${m[3]}:00.000`:'T23:59:59.999')+'-03:00')).toISOString();};
 
 // Turmas do ciclo a partir da Estrutura Curricular (B10).
-export async function turmasDaEstrutura(db,{ano,semestre}){
+// Disciplinas da Estrutura Curricular atual, como turma do ciclo: código,
+// nome, grupo, departamento, tipo, semestre ideal e créditos vêm sempre daqui
+// (a Estrutura é atualizada no módulo dela). situacao diz se a disciplina
+// entra no semestre pedido: 'SEMESTRE' (marcada para a grade e oferecida no
+// semestre), 'NAO_MARCADA', 'OUTRO_SEMESTRE', 'SEM_SEMESTRE' ou 'FORA'
+// (excluída, substituída ou externa).
+export async function estruturaDoSemestre(db,{semestre}){
  const r=await retratoEstrutura(db);
  const sem=semestre===1?'PRIMEIRO':'SEGUNDO';
  const psicologo=new Set(r.ins_habilitacoes.filter(h=>h.ordem_principal===1).map(h=>h.id));
  const curriculo=new Map(r.ec_curriculos.map(c=>[c.codigo,c]));
  const unidades=new Map(r.ins_unidades.filter(u=>u.ambito==='IPUSP'&&!u.encerrada_em).map(u=>[u.sigla.toUpperCase(),u.id]));
- const turmas=[],fora=[];
+ const mapa=new Map();
  for(const d of efetivas(r)){
-  if(['EXCLUIDA','SUBSTITUIDA'].includes(d.situacao)||d.universo==='EXTERNA')continue;
-  if(!d.selecionada_para_grade)continue; // "Adicionada à grade horária" na Estrutura (B10), como a prévia EC.PREPARACAO.PREVIA.
-  if(!d.semestre_efetivo){fora.push({codigo:d.codigo,motivo:'Sem semestre de oferecimento na Estrutura'});continue;}
-  if(d.semestre_efetivo!=='AMBOS'&&d.semestre_efetivo!==sem)continue;
+  const situacao=['EXCLUIDA','SUBSTITUIDA'].includes(d.situacao)||d.universo==='EXTERNA'?'FORA':!d.selecionada_para_grade?'NAO_MARCADA':!d.semestre_efetivo?'SEM_SEMESTRE':d.semestre_efetivo!=='AMBOS'&&d.semestre_efetivo!==sem?'OUTRO_SEMESTRE':'SEMESTRE';
   const grupo=/^(PSA|PSC|PSE|PST)/.exec(d.codigo)?.[1]??(d.codigo.startsWith('470')?'INTER':'OUTRAS');
   const ps=d.oferta.ofertas.find(o=>psicologo.has(curriculo.get(o.curriculo_codigo)?.habilitacao_id));
   const tipo=d.universo==='IP_PARA_OUTRAS'?null:d.tipo_principal;
-  turmas.push({id:crypto.randomUUID(),disciplina_id:d.id,codigo:d.codigo,nome:(d.nome+(d.observacao_grade?' – '+d.observacao_grade:'')).slice(0,400),grupo,
+  mapa.set(d.id,{situacao,turma:{disciplina_id:d.id,codigo:d.codigo,nome:(d.nome+(d.observacao_grade?' – '+d.observacao_grade:'')).slice(0,400),grupo,
    departamento_id:['PSA','PSC','PSE','PST'].includes(grupo)?(d.departamento_id??unidades.get(String(d.departamento??'').toUpperCase())??unidades.get(grupo)??null):null,
    modalidade:d.modalidade??null,tipo,periodo_ideal:d.universo==='IP_PARA_OUTRAS'?null:d.periodo_ideal,tipo_psicologo:ps?.tipo??null,periodo_psicologo:ps?.periodo_ideal??null,
-   creditos_aula:Number.isInteger(d.creditos_aula)?d.creditos_aula:null,oferta:tipo==='OBRIGATORIA'?'OFERECIDA':null,encontros_json:'[]',vagas_psicologia:tipo==='OBRIGATORIA'?VAGAS_OBRIGATORIAS:null});
+   creditos_aula:Number.isInteger(d.creditos_aula)?d.creditos_aula:null}});
+ }
+ return mapa;
+}
+const MOTIVO_FORA={FORA:'Excluída, substituída ou externa na Estrutura',NAO_MARCADA:'Não está marcada para a grade na Estrutura',OUTRO_SEMESTRE:'Na Estrutura atual é oferecida no outro semestre',SEM_SEMESTRE:'Sem semestre de oferecimento na Estrutura'};
+// Turma nova a partir da Estrutura: obrigatória já oferecida, com 70 vagas.
+const turmaNova=base=>({id:crypto.randomUUID(),...base,oferta:base.tipo==='OBRIGATORIA'?'OFERECIDA':null,encontros_json:'[]',vagas_psicologia:base.tipo==='OBRIGATORIA'?VAGAS_OBRIGATORIAS:null,
+ vagas_fora:null,vagas_intercambistas:null,vagas_sessenta:null,excecao_cg:0,excecao_cg_registro:null,ministrantes:[]});
+// Primeira grade do semestre: as disciplinas marcadas “Adicionada à grade
+// horária” na Estrutura (B10), como a prévia EC.PREPARACAO.PREVIA.
+export async function turmasDaEstrutura(db,{semestre}){
+ const mapa=await estruturaDoSemestre(db,{semestre}),turmas=[],fora=[];
+ for(const {situacao,turma} of mapa.values()){
+  if(situacao==='SEMESTRE')turmas.push(turmaNova(turma));
+  else if(situacao==='SEM_SEMESTRE')fora.push({codigo:turma.codigo,motivo:MOTIVO_FORA.SEM_SEMESTRE});
+ }
+ return {turmas:turmas.sort((a,b)=>a.codigo.localeCompare(b.codigo)),fora};
+}
+// Grades seguintes (decisão de 07/12/2026): prévia com tudo o que foi
+// ministrado no último ciclo do mesmo semestre, com os ministrantes que ainda
+// têm vínculo docente. Obrigatória vem com horário, vagas e exceção da CG;
+// optativa vem em branco e o anterior é só sugestão na tela. Os dados da
+// disciplina vêm da Estrutura atual. O que a Estrutura atual tirou do
+// semestre fica fora, listado.
+export async function turmasDaGradeAnterior(db,{semestre},anterior){
+ const mapa=await estruturaDoSemestre(db,{semestre}),turmas=[],fora=[];
+ const vinculos=new Map((await linhas(db,"SELECT pessoa_id,unidade_id FROM pes_vinculos WHERE tipo_codigo='DOCENTE' AND encerrado_em IS NULL")).map(v=>[v.pessoa_id,v.unidade_id]));
+ for(const a of anterior.turmas){
+  if(a.oferta!=='OFERECIDA'&&a.modalidade!=='PRATICA')continue; // ministrada: obrigatória, optativa oferecida ou prática
+  const e=mapa.get(a.disciplina_id);
+  if(!e||e.situacao!=='SEMESTRE'){fora.push({codigo:a.codigo,motivo:e?MOTIVO_FORA[e.situacao]:'Não está mais na Estrutura Curricular'});continue;}
+  const t=turmaNova(e.turma);
+  if(!t.modalidade)t.modalidade=a.modalidade;
+  // Optativa (decisão de 07/12/2026): oferta, horário e vagas em branco; ao
+  // marcar que será oferecida, a tela sugere os do oferecimento anterior
+  // (retratoCiclo, "anterior") e o docente confirma. Só fica gravado o que
+  // ele confirmou.
+  if(R.ehObrigatoria(t)){
+   if(R.ehTeorica(t)&&a.encontros.length)t.encontros_json=JSON.stringify(a.encontros);
+   t.vagas_fora=a.vagas.fora;t.vagas_intercambistas=a.vagas.intercambistas;t.vagas_sessenta=a.vagas.sessenta;
+   t.vagas_psicologia=a.vagas.psicologia??t.vagas_psicologia;
+   if(a.excecao_cg){t.excecao_cg=1;t.excecao_cg_registro=a.excecao_cg_registro;}
+  }
+  t.ministrantes=a.ministrantes.filter(m=>vinculos.has(m.pessoa_id)).map(m=>({pessoa_id:m.pessoa_id,departamento_id:vinculos.get(m.pessoa_id)}));
+  turmas.push(t);
  }
  return {turmas:turmas.sort((a,b)=>a.codigo.localeCompare(b.codigo)),fora};
 }

@@ -24,3 +24,7 @@ Nenhuma publicação, migration remota, clasp ou dado real. Práticas, e-mails, 
 - Conflito causado por mudança posterior da obrigatória: aviso, não pendência (`CONFLITO_APOS_MUDANCA` para a Graduação).
 - "Conferência e ratificação" fora do menu conectado.
 - Testes: `p4_gh` 9/9, frontend 8/8, Chromium 1/1 (com o "ver como"), `npm test` 207/207.
+
+## Grade a partir da anterior e histórico (07/12/2026, 12h)
+
+Decisão do responsável: a primeira grade vem da Estrutura; as seguintes partem do que foi ministrado na grade anterior do mesmo semestre; antes de liberar a Graduação ajusta (ministrantes, vagas, inclui outras da Estrutura); a grade 2026/2 entra como histórico pela tela. Branch `claude/grade-historico-20261207` sobre o PR #87, migration 0071 (`gh_ciclos.historico`, `GH.TURMA.INCLUIR`).
