@@ -20,9 +20,9 @@ Três condições valem daqui para a frente:
 |---|---|---|
 | 1. Correções dos achados de 02/12 | S-01 (adaptador), S-02 a S-05, S-09, S-12 a S-15, S-17 e SEG-001 a SEG-006 (SEG-002 só no Worker) corrigidos, com teste. PRs #91 e #92 mesclados. | [CORRECOES_20261207.md](../seguranca-20261202/CORRECOES_20261207.md) · [rodada 176](../../../Contexto/rodadas/2026-12-07-176-correcoes-seguranca.md) |
 | 2. Nova passada em 0061–0071 e no código de B7 a B11, setores e grade | Sem achado bloqueante nem médio. Três informativos (I-1 a I-3). `npm audit --omit=dev`: 0 vulnerabilidades. | [PASSADA_0061_0071.md](PASSADA_0061_0071.md) |
-| 3. Saldo dos 25 critérios da P3 | 9 propostos para encerrar já (4 por prova local, 5 superados), 2 conferências de leitura em produção, 2 com data, 5 para março, 6 inativos, 1 relevante agora (E-7). E-6 encerrado como não acionado. | [CRITERIOS_P3.md](CRITERIOS_P3.md) |
+| 3. Saldo dos 25 critérios da P3 | 9 encerrados por decisão do responsável em 07/12 (4 por prova local, 5 superados), 2 conferências de leitura em produção, 2 com data, 5 para março, 6 inativos, 1 relevante agora (E-7). E-6 encerrado como não acionado. | [CRITERIOS_P3.md](CRITERIOS_P3.md) |
 | 4. Decisões do responsável | Prazos de sessão mantidos; sem HMAC; ano de ingresso do cadastro em TRT, HAB e EXC; botão "Sair de todos os lugares". | [rodada 176](../../../Contexto/rodadas/2026-12-07-176-correcoes-seguranca.md) |
-| 5. Repositório público | Nenhuma credencial em nenhum commit, branch ou PR. Subdomínio pessoal e ID de conta saíram do Contexto. O caminho de publicação é decisão do responsável. | [REPO_PUBLICO.md](REPO_PUBLICO.md) |
+| 5. Repositório público | Nenhuma credencial em nenhum commit, branch ou PR. Subdomínio pessoal e ID de conta saíram do Contexto. Abertura adiada pelo responsável. | [REPO_PUBLICO.md](REPO_PUBLICO.md) |
 
 ## Riscos que ficam, conscientemente
 
@@ -45,7 +45,6 @@ Três condições valem daqui para a frente:
 3. No Console do D1, só leitura: as duas consultas de H-01 e H-38 em [CRITERIOS_P3.md](CRITERIOS_P3.md).
 4. 31 dias depois da publicação: a linha mais antiga de `aud_navegacao` tem menos de 30 dias (H-39).
 
-## Decisões que faltam
+## Decisões do responsável nesta etapa
 
-- Aceitar o encerramento dos 9 critérios dos grupos 1 e 2 de [CRITERIOS_P3.md](CRITERIOS_P3.md).
-- Caminho para publicar o código (A, B ou C em [REPO_PUBLICO.md](REPO_PUBLICO.md)) e, em qualquer caminho, o destino dos logs de `docs/correcoes`.
+Em 07/12/2026, por cartões: os 9 critérios dos grupos 1 e 2 de [CRITERIOS_P3.md](CRITERIOS_P3.md) estão encerrados; a abertura do código ao público fica **adiada**, porque ele quer reorganizar o repositório antes (o caminho e o destino dos logs de `docs/correcoes` se decidem quando for a hora, a partir de [REPO_PUBLICO.md](REPO_PUBLICO.md)).

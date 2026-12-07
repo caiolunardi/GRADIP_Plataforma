@@ -26,6 +26,9 @@ O GitHub guarda a cabeça de todo PR (`refs/pull/N/head`) mesmo depois de fechar
 
 ## Caminhos
 
+**Decisão do responsável em 07/12/2026: adiar.** Ele quer reorganizar o repositório antes de publicar. O repositório continua privado; quando for a hora de abrir, este registro é o ponto de partida.
+
+
 | Caminho | Como | Custo |
 |---|---|---|
 | **A. Repositório público novo (recomendado)** | Criar um repositório público a partir da main atual, sem o histórico (ou com o histórico filtrado). Este continua privado como acervo completo. | O público começa sem os PRs e o histórico de discussão; o acervo privado guarda tudo. |

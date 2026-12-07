@@ -10,7 +10,7 @@ O ambiente de homologação da P3 (D1 de homologação, Worker do banco, adaptad
 
 ## Proposta de encerramento
 
-### 1. Encerrar agora por prova local, com o mesmo código em produção (4)
+### 1. Encerrados por prova local, com o mesmo código em produção (4)
 
 | Critério | Por que pode fechar | Prova |
 |---|---|---|
@@ -19,7 +19,7 @@ O ambiente de homologação da P3 (D1 de homologação, Worker do banco, adaptad
 | H-12 | Conta bloqueada: sessões encerradas e novo login `CONTA_BLOQUEADA`. | `tests/banco/p3_login.test.mjs`, `p3_autorizacao.test.mjs` |
 | H-30 | Adaptador com outro público: `401 CLIENTE_INCORRETO` **observado em produção** em 30/11/2026 (relato do responsável, aud publicado com um dígito trocado). Outra conta de execução: desde o #91 recebe 403 `CLIENTE_NAO_AUTORIZADO` mesmo com a fila vazia (SEG-005). | relato de 30/11; `seguranca_correcoes_20261207.test.mjs` (SEG-005) |
 
-### 2. Substituídos por decisões posteriores (5)
+### 2. Encerrados por substituição em decisões posteriores (5)
 
 No portal real a rota Gmail por admissão (`ace_admissoes`, mandato 12) está desligada: o worker do portal fixa `CONTAS_GMAIL: 'RECUSADAS'` e o operador liga `LOGIN_EMAIL_ALTERNATIVO=1`. Gmail só entra como e-mail alternativo da ficha (decisão A2 de 30/11: alternativos confiáveis). Os critérios do fluxo antigo não se aplicam e têm equivalentes no fluxo novo:
 
@@ -75,8 +75,8 @@ E-6 (HMAC) fica encerrado como não acionado: o responsável decidiu em 07/12 n�
 
 | Grupo | Critérios | Quantos |
 |---|---|---|
-| Encerrar agora por prova local | H-04h, H-05, H-12, H-30 | 4 |
-| Substituídos | H-04a, H-04f, H-04g, H-48, H-49 | 5 |
+| Encerrados por prova local (07/12) | H-04h, H-05, H-12, H-30 | 4 |
+| Encerrados por substituição (07/12) | H-04a, H-04f, H-04g, H-48, H-49 | 5 |
 | Conferência rápida em produção | H-01, H-38 | 2 |
 | Fecham numa data | H-03, H-39 | 2 |
 | Condição para e-mail real | H-32, H-41, E-1, E-2, E-5 | 5 |
@@ -84,4 +84,4 @@ E-6 (HMAC) fica encerrado como não acionado: o responsável decidiu em 07/12 n�
 | Relevante agora | E-7 | 1 |
 | **Total** | | **25** |
 
-O encerramento é do responsável. Com o aceite dele, os grupos 1 e 2 fecham (9), e os grupos 3 e 7 fecham com as conferências descritas (3).
+**Decisão do responsável em 07/12/2026 (cartão): os 9 critérios dos grupos 1 e 2 estão encerrados** (H-04h, H-05, H-12, H-30, H-04a, H-04f, H-04g, H-48, H-49). Ficam 16: os grupos 3 e 7 fecham com as conferências descritas (3), os demais na data ou condição de cada grupo.
