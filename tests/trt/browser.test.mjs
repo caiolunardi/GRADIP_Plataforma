@@ -73,6 +73,7 @@ test('TRT no Chromium: aluno, resposta perdida, equipe, reflow e acessibilidade'
  await page.locator('[name=justificativa]').fill('RASCUNHO_RESTRITO_DA_CONTA_ANTERIOR');
  await c.db.prepare("UPDATE ace_sessoes SET encerrada_em=?1,motivo_encerramento='EXPIRACAO' WHERE portal='ALUNO' AND encerrada_em IS NULL").bind(c.relogioW.agora).run();
  await page.getByRole('button',{name:'Atualizar meus pedidos',exact:true}).click();await page.getByRole('button',{name:'Entrar com Google fictício'}).waitFor();
+ await c.db.prepare("INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) VALUES('outra-trt@exemplo.invalid',?1,'OUTRO',0,'EQUIPE',?2)").bind(P.OUTRA,c.relogioW.agora).run();
  const outroToken=await c.g.token(claims(c.relogioW.agora,{sub:'sub-trt-outra-conta',email:'outra-trt@exemplo.invalid'}));await page.evaluate(token=>{globalThis.__fixtureGoogleCredential=token;},outroToken);
  await page.getByRole('button',{name:'Entrar com Google fictício'}).click();await page.locator('#trt-form').waitFor();assert.equal(await page.locator('[name=justificativa]').inputValue(),'');assert.equal(await page.locator('[name=email_contato]').inputValue(),'outra-trt@exemplo.invalid');
  await page.locator('[data-account-trigger]').click();await page.getByRole('button',{name:'Sair da conta',exact:true}).click();await page.getByRole('button',{name:'Entrar com Google fictício'}).waitFor();assert.equal((await um(c.db,"SELECT count(*) n FROM ace_sessoes WHERE portal='ALUNO' AND encerrada_em IS NULL")).n,0);

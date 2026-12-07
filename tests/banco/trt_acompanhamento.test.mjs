@@ -34,7 +34,8 @@ test('Acompanhamento: paginação própria, comprovante persistido, conclusão/r
 
 test('Acompanhamento: outra conta, portal errado, parâmetros injetados e revogação não expõem pedidos',async t=>{
  const c=await preparar(t),d=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);
- const outro=await entrar(c,{sub:'outro-acompanhamento',email:'outro-acompanhamento@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(outro.status,200);
+ await c.db.prepare("INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) VALUES('outro-acompanhamento@exemplo.invalid',?1,'OUTRO',0,'EQUIPE',?2)").bind(P.OUTRA,AGORA).run();
+ const outro=await entrar(c,{sub:'outro-acompanhamento',email:'outro-acompanhamento@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(outro.status,200,JSON.stringify(outro.corpo));
  assert.equal((await c.proprios({},outro.enviar)).corpo.resultado.total,0);
  const indisponivel=await c.proprios({pedido_id:d.id},outro.enviar),inexistente=await c.proprios({pedido_id:novo()},outro.enviar);assert.equal(indisponivel.status,403);assert.equal(indisponivel.corpo.motivo,inexistente.corpo.motivo);assert.ok(!indisponivel.corpo.resultado);
  for(const extra of [{identidade_id:I.ALUNO},{pessoa_id:P.ALUNO},{acompanhamento:'true'},{acompanhamento:false,pedido_id:d.id},{pedido_id:'invalido'},{estado:"' OR 1=1"},{pagina:-1}])assert.equal((await c.proprios(extra)).status,422);
@@ -127,8 +128,10 @@ test('Histórico da equipe: responsáveis reais, versão, limite explícito e re
 test('Acompanhamento: as contas de login da mesma pessoa veem os mesmos pedidos (auditoria 30/11, Meus pedidos)',async t=>{
  const c=await preparar(t),d=dados();assert.equal((await c.chamar('TRT.PEDIDO.ENVIAR',d)).status,200);
  const dona=await um(c.db,"SELECT identidade_id,(SELECT pessoa_id FROM ace_identidades WHERE id=s.identidade_id) AS pessoa_id FROM sol_solicitacoes AS s WHERE id=?1",d.id);assert.ok(dona.pessoa_id);
- const segunda=await entrar(c,{sub:'segunda-conta-mesma-pessoa',email:'segunda-conta@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(segunda.status,200);
- const estranha=await entrar(c,{sub:'conta-de-outra-pessoa',email:'conta-de-outra@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(estranha.status,200);
+ await c.db.prepare("INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) VALUES('segunda-conta@exemplo.invalid',?1,'OUTRO',0,'EQUIPE',?2)").bind(P.OUTRA,AGORA).run();
+ await c.db.prepare("INSERT INTO pes_emails(endereco,pessoa_id,tipo,principal,origem,registrado_em) VALUES('conta-de-outra@exemplo.invalid',?1,'OUTRO',0,'EQUIPE',?2)").bind(P.LEITOR,AGORA).run();
+ const segunda=await entrar(c,{sub:'segunda-conta-mesma-pessoa',email:'segunda-conta@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(segunda.status,200,JSON.stringify(segunda.corpo));
+ const estranha=await entrar(c,{sub:'conta-de-outra-pessoa',email:'conta-de-outra@exemplo.invalid'},{origem:ORIGEM_ALUNO});assert.equal(estranha.status,200,JSON.stringify(estranha.corpo));
  assert.equal((await c.proprios({},segunda.enviar)).corpo.resultado.total,0);
  await c.db.prepare("UPDATE ace_identidades SET pessoa_id=?1,vinculacao='AUTOMATICA' WHERE sujeito='segunda-conta-mesma-pessoa'").bind(dona.pessoa_id).run();
  const lista=(await c.proprios({},segunda.enviar)).corpo.resultado;assert.equal(lista.total,1);assert.equal(lista.pedidos[0].id,d.id);assert.equal(lista.resumo.pendentes,1);

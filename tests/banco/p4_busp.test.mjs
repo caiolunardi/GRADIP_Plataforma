@@ -116,8 +116,9 @@ test('BUSP: o administrador opera os dois lados; usuário comum não recebe os d
  const ambos=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'gerenciador-busp':2,'painel-financeiro':2,'secao:atendimento':2,'secao:contabilidade':2}});
  assert.equal(ambos.motivo,'PERFIL_JA_VIGENTE');
  const soFinanceiro=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'painel-financeiro':2,'secao:contabilidade':2}});
- assert.equal(soFinanceiro.motivo,'PERFIL_JA_VIGENTE');
- assert.equal((await um(c.db,"SELECT count(*) n FROM ace_atribuicoes WHERE pessoa_id=?1 AND modulo_codigo='busp' AND perfil_codigo='CONTABILIDADE' AND revogada_em IS NULL",P.LEITOR)).n,0);
+ assert.equal(soFinanceiro.resposta,'SUCESSO',JSON.stringify(soFinanceiro));
+ assert.equal((await um(c.db,"SELECT perfil_codigo FROM ace_atribuicoes WHERE pessoa_id=?1 AND modulo_codigo='busp' AND revogada_em IS NULL",P.LEITOR)).perfil_codigo,'CONTABILIDADE');
+ assert.equal((await um(c.db,"SELECT count(*) n FROM ace_atribuicoes WHERE pessoa_id=?1 AND modulo_codigo='busp' AND perfil_codigo='GRADUACAO' AND revogada_em IS NULL",P.LEITOR)).n,0);
 });
 
 test('BUSP: cancelamento do aluno, aviso, reativação e cancelamento da equipe',async t=>{

@@ -21,8 +21,11 @@ import { unidadeDeTrabalho, decidir, recusaPrevia, autorizacaoPerfil, autorizaca
 import { montarCatalogo, modulosHabilitados, reacoesDe } from './catalogo.mjs';
 import { identidadeValida, identidadeDeReacao } from './identidade.mjs';
 import {DONO_DA_ATRIBUICAO,guardaPortal,mestreDaConta} from './portal-politica.mjs';
+import {MESTRE_ATOR} from './pessoas-regras.mjs';
 
 const TESTE_LOCAL = 'teste-local';
+const ESCRITAS_DE_CADASTRO = new Set(['PES.PESSOA.SALVAR','PES.EMAIL.SALVAR','PES.VINCULO.SALVAR','PES.VINCULO.ENCERRAR','PES.PESSOA.INCORPORAR','PES.FICHA.SALVAR']);
+const exigirMestre = (autorizacao, codigo) => { if (ESCRITAS_DE_CADASTRO.has(codigo)) autorizacao.push(['somente_mestre','SOMENTE_MESTRE',() => MESTRE_ATOR]); return autorizacao; };
 const CANAL = { sessao: 'API', 'teste-local': 'API', entrada: 'API', adaptador: 'ADAPTADOR', rotina: 'ROTINA_AGENDADA', reacao:'REACAO' };
 // Quem pode chamar cada classe.
 function adequada(def, identidade) {
@@ -77,6 +80,7 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     if (def.exige === 'PERFIL') {
       autorizacao = autorizacaoPerfil(codigo, def.escopo, classe);
       if(env.PORTAL_REAL==='1')autorizacao.push(guardaPortal(def));
+      exigirMestre(autorizacao, codigo);
       // Candidatas: as atribuições não revogadas da conta cujo perfil inclui a
       // operação, de qualquer módulo, da mais recente para a mais antiga. A
       // escolhida é a primeira que passa em todas as condições com a hora do
@@ -90,7 +94,9 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
         if (!mestre) return recusar('NEGADO', 'PERFIL_SEM_OPERACAO');
         autorizacao = autorizacaoMestre(codigo, classe);
         if (env.PORTAL_REAL === '1') autorizacao.push(guardaPortal(def));
-        candidatas = [undefined];
+        exigirMestre(autorizacao, codigo);
+        // NULL liga o parâmetro e o escopo (unidade da atribuição ausente) vira o instituto inteiro.
+        candidatas = [null];
       }
       if (candidatas[0] !== undefined) p.atribuicao = candidatas[0];
     } else if (def.exige === 'CONTA_INSTITUCIONAL') {
