@@ -105,6 +105,56 @@ test('S-02: a falha do banco volta com código estável, sem o texto do motor, e
   assert.doesNotMatch(erros[0], /um@exemplo\.invalid|Pessoa Ficticia|1000001/);
 });
 
+// ---- S-12: ano de ingresso do cadastro (decisão do responsável, 07/12) ----
+test('S-12: o ano de ingresso tem de ser o do vínculo; outro ano só com a divergência marcada', { timeout: 180000 }, async (t) => {
+  const c = await aluno(t);
+  const v = novo();
+  const pessoa = (await um(c.db, "SELECT pessoa_id FROM ace_identidades WHERE email_login='um@exemplo.invalid'")).pessoa_id;
+  await c.db.prepare("INSERT INTO pes_vinculos (id,pessoa_id,tipo_codigo,origem,registrado_em) VALUES (?1,?2,'ALUNO','EQUIPE','2027-01-01T00:00:00.000Z')").bind(v, pessoa).run();
+  await c.db.prepare('INSERT INTO pes_vinculos_aluno (vinculo_id,ingresso_ano,ingresso_semestre) VALUES (?1,2024,1)').bind(v).run();
+  const outro = await c.chamar('TRT.PEDIDO.ENVIAR', pedidoTrt({ ingresso_ano: 2000 }));
+  assert.equal(outro.corpo.motivo, 'CADASTRO_DIVERGENTE', JSON.stringify(outro.corpo));
+  assert.equal((await um(c.db, 'SELECT count(*) n FROM trt_pedidos')).n, 0);
+  const certo = await c.chamar('TRT.PEDIDO.ENVIAR', pedidoTrt({ ingresso_ano: 2024 }));
+  assert.equal(certo.status, 200, JSON.stringify(certo.corpo));
+  assert.equal((await um(c.db, 'SELECT ingresso_ano_informado AS a FROM trt_pedidos WHERE solicitacao_id=?1', certo.corpo.resultado.id)).a, 2024);
+  const divergente = await c.chamar('TRT.PEDIDO.ENVIAR', pedidoTrt({ ingresso_ano: 2000, divergencia: true }));
+  assert.equal(divergente.status, 200, JSON.stringify(divergente.corpo));
+  assert.equal((await um(c.db, 'SELECT identificacao_estado AS e FROM sol_solicitacoes WHERE id=?1', divergente.corpo.resultado.id)).e, 'PENDENTE');
+  // Habilitação e Exclusão usam a mesma conferência; os formulários travam o campo como nome e Nº USP.
+  for (const m of ['hab', 'exc']) assert.match(fonte(`worker/banco/modulos/${m}.mjs`), /cadastroConferido\(\{ ingresso: true \}\)/);
+  for (const f of ['trancamento-total', 'abertura-habilitacoes', 'exclusao-disciplinas']) assert.match(fonte(`src/modules/${f}.js`), /'ingresso_ano','Ano de ingresso',d\.ingresso_ano,\{max:4,readOnly:Boolean\(c\.ingresso_ano&&!d\.divergencia\)/);
+});
+
+// ---- S-13: sair de todos os lugares (decisão do responsável, 07/12) ----
+test('S-13: "sair de todos os lugares" encerra as sessões da pessoa e não as de outra; "sair" encerra só a própria', { timeout: 180000 }, async (t) => {
+  const c = await aluno(t);
+  const segunda = await entrar(c, { sub: 'sub-ficticio-1', email: 'um@exemplo.invalid' }, { origem: ORIGEM_ALUNO });
+  const terceira = await entrar(c, { sub: 'sub-ficticio-1', email: 'um@exemplo.invalid' }, { origem: ORIGEM_ALUNO });
+  const equipe = await entrar(c, { sub: 'sub-ficticio-2', email: 'dois@exemplo.invalid' });
+  assert.deepEqual([segunda.status, terceira.status, equipe.status], [200, 200, 200]);
+  const abertas = async (email) => (await um(c.db, 'SELECT count(*) n FROM ace_sessoes s JOIN ace_identidades i ON i.id=s.identidade_id WHERE i.email_login=?1 AND s.encerrada_em IS NULL', email)).n;
+  const n0 = await abertas('um@exemplo.invalid');
+  assert.ok(n0 >= 3, String(n0));
+  // Valor estranho na opção é recusado, sem encerrar nada.
+  const estranho = await c.chamar('ACE.SESSAO.ENCERRAR', { sessao: (await um(c.db, "SELECT s.id FROM ace_sessoes s JOIN ace_identidades i ON i.id=s.identidade_id WHERE i.email_login='um@exemplo.invalid' LIMIT 1")).id, todas: 'sim' });
+  assert.equal(estranho.corpo.motivo, 'CAMPO_INVALIDO');
+  assert.equal(await abertas('um@exemplo.invalid'), n0);
+  const sair = await pedir(c.api, 'DELETE', '/api/sessao', { cookie: terceira.enviar, origem: ORIGEM_ALUNO });
+  assert.equal(sair.status, 200, JSON.stringify(sair.corpo));
+  assert.equal(await abertas('um@exemplo.invalid'), n0 - 1);
+  const todas = await pedir(c.api, 'DELETE', '/api/sessao?todas=1', { cookie: c.cookie, origem: ORIGEM_ALUNO });
+  assert.equal(todas.status, 200, JSON.stringify(todas.corpo));
+  assert.match(todas.cookie ?? '', /Max-Age=0|Expires=Thu, 01 Jan 1970/i);
+  assert.equal(await abertas('um@exemplo.invalid'), 0);
+  const depois = await c.chamar('TRT.FORMULARIO.CONSULTAR', {}, novo(), segunda.enviar);
+  assert.deepEqual([depois.status, depois.corpo.motivo], [403, 'SESSAO_INVALIDA']);
+  assert.ok(await abertas('dois@exemplo.invalid') >= 1);
+  // A interface oferece as duas saídas no menu da conta.
+  assert.match(fonte('src/ui/account.js'), /button\('Sair de todos os lugares','sair-todos'\)/);
+  assert.match(fonte('src/modules/trancamento-total.js'), /todas\?'\/api\/sessao\?todas=1':'\/api\/sessao'/);
+});
+
 // ---- SEG-003: texto livre na trilha ----
 test('SEG-003: execucao_id inválido e chave extra do cliente não vão para a trilha', { timeout: 180000 }, async (t) => {
   const c = await aluno(t);

@@ -116,7 +116,8 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
   async function sair(request, origem, portal) {
     const s = await resolverSessao(request, portal);
     if (s.erro) return erro(s.erro[0], s.erro[1], { ...cors(origem), 'set-cookie': cookieApagado() });
-    const r = await servico.alterar('ACE.SESSAO.ENCERRAR', { identidade: s.identidade, execucao_id: novoUuid(), dados: { sessao: s.sessao.sessao } });
+    const todas = new URL(request.url).searchParams.get('todas') === '1';
+    const r = await servico.alterar('ACE.SESSAO.ENCERRAR', { identidade: s.identidade, execucao_id: novoUuid(), dados: { sessao: s.sessao.sessao, ...(todas ? { todas: true } : {}) } });
     return resposta(r, {}, { ...cors(origem), 'set-cookie': cookieApagado() });
   }
 

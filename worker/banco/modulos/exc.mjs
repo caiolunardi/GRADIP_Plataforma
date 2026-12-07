@@ -17,7 +17,7 @@ import {mestreDaConta} from '../portal-politica.mjs';
 import {CONTAS_DA_PESSOA} from '../pessoas-regras.mjs';
 import {modoExc,emEnsaioExc,podeSolicitarSql} from '../exc-modo.mjs';
 import {MARCA,INSTANTE,ATOR} from '../unidade.mjs';
-import {recebimento,validarRecebimento,pedidoGravado,declaracaoAceita,notaInterna,eventoInterno,mudancaCondicional} from './sol.mjs';
+import {recebimento,validarRecebimento,pedidoGravado,declaracaoAceita,notaInterna,eventoInterno,mudancaCondicional,cadastroConferido} from './sol.mjs';
 import {alteracao} from './aud.mjs';
 import {servicoAberto} from './ins.mjs';
 import {ehUuid} from '../uuid.mjs';
@@ -123,7 +123,7 @@ export const operacoes=[
     ['ano_ingresso_valido','ANO_INGRESSO_INVALIDO',`(($ensaio=1 AND ${mestreDaConta} AND ($ingresso IS NULL OR $ingresso <= CAST(strftime('%Y', ${INSTANTE}, '-3 hours') AS INTEGER))) OR ($ingresso IS NOT NULL AND $ingresso <= CAST(strftime('%Y', ${INSTANTE}, '-3 hours') AS INTEGER)))`],
     ['nome_fora_do_catalogo','DISCIPLINA_SEM_NOME',`NOT EXISTS (SELECT 1 FROM (${ENVIADAS}) WHERE disciplina_id IS NULL AND nullif(trim(nome),'') IS NULL)`],
     ['disciplinas_distintas','DISCIPLINA_REPETIDA',`(SELECT count(DISTINCT coalesce(codigo_catalogo,codigo)) FROM (${ENVIADAS}))=json_array_length($disciplinas)`],
-    ['cadastro_conferido','CADASTRO_DIVERGENTE',`($divergencia = 1 OR NOT EXISTS (SELECT 1 FROM ace_identidades WHERE id = $conta AND pessoa_id IS NOT NULL) OR EXISTS (SELECT 1 FROM ace_identidades AS i JOIN pes_pessoas AS p ON p.id = i.pessoa_id WHERE i.id = $conta AND p.nome = $nome_informado AND (p.numero_usp IS NULL OR p.numero_usp = $numero_usp_informado)))`],
+    cadastroConferido({ ingresso: true }),
    );
    if(modo!=='P3')r.precondicao.push(['pode_solicitar','CONTA_NAO_ADMITIDA',podeSolicitarSql(modo)]);
    r.escritas.push(
