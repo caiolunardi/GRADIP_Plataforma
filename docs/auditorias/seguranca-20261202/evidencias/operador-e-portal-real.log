@@ -1,0 +1,67 @@
+✔ Atualização: publica somente EQUIPE e não aplica migrations, carga ou SQL de escrita (1269.347662ms)
+✔ Atualização: conversão pendente impede publicação e qualquer escrita remota (327.621251ms)
+✔ Atualização: os dois portais são publicados sem carga, migrations ou SQL de escrita (1499.743351ms)
+✔ Atualização de formulários: backup novo, somente 0050, preservação de dados e retomada sem reaplicar (9081.642107ms)
+✔ Atualização de formulários: falha de backup recusa metadata e publicação (2111.607632ms)
+✔ Atualização comum: schema antigo impede deploy; atualização de formulários recusa checksum divergente (1155.26217ms)
+✔ Atualização dos portais: migrations aditivas (0051 e 0052) com backup antes, pasta só com elas, antes do deploy, e retomada sem reaplicar (5969.203922ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Disciplinas completas: leitor de .xlsx e requisitos com "e" e "ou" (5.156608ms)
+✔ Disciplinas completas: plano com todas as colunas, oferta por habilitação e divergências sem correção silenciosa (8.645877ms)
+✔ Disciplinas completas no operador: carga, repetição sem mudança e oferta alterada com histórico (805.689377ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Disciplinas: cabeçalho pelo título, números da planilha e aba errada (1.928817ms)
+✔ Disciplinas: plano com novas, divergências sem correção silenciosa e avisos (EC-R20) (3.313658ms)
+✔ Disciplinas: repetir a planilha não muda nada; mudança vira ALTERADA com antes e depois; troca de código guarda o anterior (0.937158ms)
+✔ Disciplinas no operador: plano sem escrita; execução com backup, histórico e repetição sem duplicar (765.534476ms)
+✔ Disciplinas: versão mudada entre o plano e a carga não grava meia alteração (380.980951ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Histórico HAB: cabeçalho pelo título, J/K pela posição, programas da mesma célula e situação (2.317662ms)
+✔ Histórico HAB: aba atual com programas, observações, indeferido e divergências; SQL idempotente e sem e-mail (1093.277962ms)
+✔ Histórico HAB: aba 2021–2022 sem situação fica de fora, salvo ordem expressa; entra só para consulta (645.58656ms)
+✔ Histórico HAB no operador: plano sem escrita; execução com backup e retomada sem duplicar (817.147048ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Histórico TT: CSV com aspas e quebra de linha, cabeçalho pelo título e data de Brasília (3.878955ms)
+✔ Histórico TT: plano com ID do legado, ID derivado no repetido, identificação e divergências; SQL idempotente e sem e-mail (1035.850878ms)
+✔ Histórico TT no operador: plano sem escrita; execução com backup, carga, conferência e retomada sem duplicar (979.260623ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Login cadastrado: a rota é exclusiva da base real e não modifica a política P3 (1.175932ms)
+✔ Login alternativo real: mesma pessoa, negativas, confirmação separada e revogação ao trocar o Gmail (5468.460992ms)
+✔ Login alternativo real: corrigir só o e-mail USP mantém o alternativo e bloqueia o USP antigo (auditoria 30/11, A1) (2994.958993ms)
+✔ Operador: exige prova de conta, UUID e os dois Workers exatos; não adota banco por nome (2.343782ms)
+✔ Operador: saída incompleta do Wrangler não é sucesso (0.630674ms)
+✔ Operador integrado: exportação recusada ou vazia impede migrations, carga e deploy (1613.571587ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ Regras: conversões do legado (operador, campo_soma, datas, SIM/NAO) (1.710423ms)
+✔ Regras: plano com novos, recusados pelo motivo e ativo incompleto como rascunho (19.824773ms)
+✔ Regras no operador: backup, carga, repetição sem mudança e contagem com o conjunto carregado (721.476563ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ TRT em ensaio (sem a chave): aluno ativo entra, consulta Meus pedidos, mas não envia (1389.211047ms)
+✔ TRT liberado (TRT_LIBERADO=1): aluno ativo envia, o pedido não é ensaio e o recibo entra na fila (1542.150434ms)
+✔ Adaptador de e-mail no Worker real: reserva o recibo, conclui e marca o envio; sem configuração a rota não existe (1529.40683ms)
+✔ Operador: anexos em envios-privado.json (Web App e pasta dos alunos) vêm juntos e registram a pasta dos alunos uma vez (790.64991ms)
+✔ Operador: envios-privado.json é validado e a conta de envio entra com auditoria, sem repetir (784.838923ms)
+✔ Operador: mensagem de teste opcional entra uma vez na fila e o adaptador a recebe (1049.807337ms)
+✔ Histórico importado aparece na fila de concluídos, abre na ficha e entra nos relatórios (1153.658347ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31375.989994

@@ -1,0 +1,72 @@
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ adaptador: em produção o CC escolhido pelo aluno sai sem lista fechada (3.60524ms)
+✔ adaptador: fora de produção a lista fechada barra o mesmo CC (1.136038ms)
+✔ token: alg none e assinatura vazia são recusados antes de virar sessão (0.636129ms)
+✔ token: nbf no futuro é aceito se exp e iat passarem (lacuna) (32.931239ms)
+✔ rota: Workspace fora da lista só entra com o opt-in de cadastro; Yahoo não entra (0.48762ms)
+✔ portal: o HTML real não traz CSP nem frame-ancestors; o fallback pós-prazo nem copia os cabeçalhos que existem (2.280108ms)
+✖ migration 0048: o índice único não falha no esquema entregue e a PK já impede o par duplicado (9.669203ms)
+✔ API: cookie __Host-, CORS fechado, campo de outra pessoa e IDOR do pedido (1485.830613ms)
+✔ API: indeferimento copia o motivo para o CC arbitrário; repetir a execução de outro não devolve o texto (996.644793ms)
+✔ API: falha de SQL volta o texto do motor ao cliente (589.60603ms)
+✔ API: janela sazonal fechada recusa no servidor mesmo com confirmou=true (694.56866ms)
+✔ esquema migrado: pes_emails continua com PK em endereco e o índice de 0048 existe (487.253443ms)
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+✔ TRT: o ano de ingresso gravado é o do cliente, não o do vínculo (1044.883562ms)
+✔ login novo não apaga a sessão anterior (698.970214ms)
+✔ aluno não conclui pedido da equipe (636.958636ms)
+✔ API do banco: conta de aluno emite bilhete avulso com nome de caminho (727.435298ms)
+✔ adaptador: Reply-To fora da lista ainda sai; exceção depois de ENVIANDO não reenvia (1.66694ms)
+✔ adaptador: cabeçalho PDF seguido de HTML passa como PDF (0.619144ms)
+✔ consulta do Drive interpola o id da pasta sem escapar aspas (0.536091ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5758.749393
+
+✖ failing tests:
+
+test at docs/auditorias/seguranca-20261202/testes/adversarial.test.mjs:136:1
+✖ migration 0048: o índice único não falha no esquema entregue e a PK já impede o par duplicado (9.669203ms)
+  Error: spawnSync sqlite3 ENOENT
+      at Object.spawnSync (node:internal/child_process:1191:20)
+      at spawnSync (node:child_process:929:24)
+      at execFileSync (node:child_process:972:15)
+      at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-audit/docs/auditorias/seguranca-20261202/testes/adversarial.test.mjs:145:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'spawnSync sqlite3',
+    path: 'sqlite3',
+    spawnargs: [ '/tmp/gradip-audit-0048.sqlite', "CREATE TABLE pes_pessoas (id TEXT PRIMARY KEY);\n    INSERT INTO pes_pessoas VALUES ('p1'), ('p2');CREATE TABLE pes_emails (\n      endereco TEXT NOT NULL PRIMARY KEY,\n      pessoa_id TEXT NOT NULL REFERENCES pes_pessoas(id));INSERT INTO pes_emails VALUES ('um@exemplo.invalid','p1');CREATE UNIQUE INDEX pes_emails_endereco_pessoa ON pes_emails (endereco, pessoa_id);" ],
+    error: Error: spawnSync sqlite3 ENOENT
+        at Object.spawnSync (node:internal/child_process:1191:20)
+        at spawnSync (node:child_process:929:24)
+        at execFileSync (node:child_process:972:15)
+        at TestContext.<anonymous> (file:///workspace/scratch/06da8a90130d/GRADIP-audit/docs/auditorias/seguranca-20261202/testes/adversarial.test.mjs:145:3)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+        at Test.postRun (node:internal/test_runner/test:1542:19)
+        at Test.run (node:internal/test_runner/test:1467:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    status: null,
+    signal: null,
+    output: null,
+    pid: 0,
+    stdout: undefined,
+    stderr: undefined
+  }

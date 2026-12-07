@@ -1,0 +1,169 @@
+{
+  "source": "d40dfe4a17aefa8da3ea748d3662c379bb5ed397",
+  "tree": "d40dfe4a17aefa8da3ea748d3662c379bb5ed397",
+  "inicio_utc": "2026-12-02T18:59:16.835Z",
+  "encerramento_utc": "2026-12-02T19:39:33.413863+00:00",
+  "main_no_encerramento": "d40dfe4a17aefa8da3ea748d3662c379bb5ed397",
+  "tree_no_encerramento": "d40dfe4a17aefa8da3ea748d3662c379bb5ed397",
+  "blobs": 899,
+  "alteracoes_de_produto": 0,
+  "historico_completo": false,
+  "open_prs": [
+    {
+      "number": 69,
+      "title": "LEIA-ME do adaptador: conferência do Web App sem -X POST",
+      "sha": "89948e2c28ccfb45bbdfd204f2ecc6b2964fb87a",
+      "base": "main"
+    },
+    {
+      "number": 36,
+      "title": "docs(p3): complementos t82u do t49u — E-7 recontagem, versão/plano, extratos D1 e helpers",
+      "sha": "fff2a3ebd31aa9e91241474e73a055cd474abfef",
+      "base": "audit/chatgpt-p3-la-revisao-20261126"
+    },
+    {
+      "number": 35,
+      "title": "docs(p3): revisar LA/t49u/PR36 e preparar correções/CPU; saldo25",
+      "sha": "9c89a63ff5597ff899f4b33442fa2b12660bd622",
+      "base": "audit/p3-la-evidencias-20261126"
+    },
+    {
+      "number": 34,
+      "title": "docs(auditoria): evidências sanitizadas do lote LA, gate local e inventário",
+      "sha": "69298a2498d9411f5d529124b1ccb2154519950c",
+      "base": "audit/chatgpt-p3-la-20261126"
+    },
+    {
+      "number": 33,
+      "title": "lab(p3): LA agrupado para bloqueio, escopo e admissão; 53 testes locais",
+      "sha": "55c9deec094d7aa20981cd99b324e7b49a68de3d",
+      "base": "audit/chatgpt-p3-pos-t26u-20261126"
+    },
+    {
+      "number": 32,
+      "title": "docs(auditoria): pacote sanitizado B4 e proposta de fecho H-31 7/7",
+      "sha": "38b3aa894b34598df14d6157f439919bb881f149",
+      "base": "main"
+    },
+    {
+      "number": 31,
+      "title": "docs(p3): fechar H31 e quatro critérios B4; saldo integral 31",
+      "sha": "7ead9e74c96450ca6c0c723cad62886845f9c7e2",
+      "base": "audit/chatgpt-p3-revisao-fechos-20261125"
+    },
+    {
+      "number": 30,
+      "title": "docs(p3): aceitar H11/H13/H43, revisar PR27 e reconciliar saldo integral",
+      "sha": "436c5d61d640c28cbffea08d6e21917222131ff2",
+      "base": "audit/grokbot-p3-consolidado-20261125"
+    },
+    {
+      "number": 29,
+      "title": "docs(p3): relatório consolidado do executor até 25/11 (para revisão externa)",
+      "sha": "c84ce22f3f1ca39d63f3b3bacd500c7eefa46bfc",
+      "base": "audit/grokbot-p3-resultados-20261125-a1"
+    },
+    {
+      "number": 28,
+      "title": "docs(p3): H43 consolidado, B1 executado (PASS) e continuidade 25/11",
+      "sha": "cf4196d4a2a60e146b485b7118d88d9bad68daf4",
+      "base": "audit/chatgpt-p3-continuidade-20261125"
+    },
+    {
+      "number": 26,
+      "title": "P3: continuidade autorizada, revisão dos executores e consolidação H43",
+      "sha": "8ba843835c41e0cb1b91b1485a3497846c598ff0",
+      "base": "audit/grokbot-p3-drivers-20261124-a1"
+    },
+    {
+      "number": 25,
+      "title": "lab(p3-externo): drivers B1/B4/B5 preparados e testados localmente (sem fecho, execução real bloqueada)",
+      "sha": "fd1a872df0932017103ec79a2cb865e209d473aa",
+      "base": "audit/grokbot-p3-docker-20261124-a1"
+    },
+    {
+      "number": 24,
+      "title": "docs(p3): relatório Grokbot da Fase A do laboratório Docker (PASS local; fases B e C bloqueadas)",
+      "sha": "b48f4b7b04fc682b5b11acc328ebf99fe28b95e6",
+      "base": "audit/chatgpt-p3-docker-20261124"
+    },
+    {
+      "number": 23,
+      "title": "P3: laboratório Docker offline e mandato de execução para Grokbot",
+      "sha": "535e29284056149b04b55ff8c56e961285f8477f",
+      "base": "audit/chatgpt-p0-banco-claude-20261115"
+    },
+    {
+      "number": 18,
+      "title": "[P0 CONFRONTO, RASCUNHO] Banco GRADIP: as três propostas comparadas e a recomendação de base (sem merge)",
+      "sha": "eef7ec788dac1b65f7ac1fd5e68c4308ab74f906",
+      "base": "main"
+    },
+    {
+      "number": 17,
+      "title": "[P6c RASCUNHO] V3 sem opt-in e poda das declarações CSS que nunca vencem (ADR-0036)",
+      "sha": "a830a230ddff434921f1c7abe8446374edd7c5ee",
+      "base": "feat/p6b-cascata-css-20261115"
+    },
+    {
+      "number": 16,
+      "title": "[P6b RASCUNHO] Cascata CSS explícita por @layer, sem mudança visual (CFUX-036)",
+      "sha": "e83ba8561dcd494dfaefd98b0ce3fccd6465aef8",
+      "base": "feat/p6-conteudo-hierarquia-20261115"
+    },
+    {
+      "number": 15,
+      "title": "[AUDITORIA INDEPENDENTE] Banco GRADIP — pareceres P0–P3 e contexto",
+      "sha": "495dde0feb16ca561baeedb7e611659e736a4e60",
+      "base": "main"
+    },
+    {
+      "number": 14,
+      "title": "[P6 RASCUNHO] Conteúdo e hierarquia das telas (cabeçalho, painel, formulários)",
+      "sha": "a5a8d4fbd129babde96d1644f76992a8ea9897e1",
+      "base": "main"
+    },
+    {
+      "number": 12,
+      "title": "docs(pareceres): parecer Grok — auditoria independente da P5 Frontend/UX (LUX)",
+      "sha": "4eca0ae873862f05feb38fcbd2ed8c203900e93a",
+      "base": "main"
+    },
+    {
+      "number": 11,
+      "title": "[DRAFT] GRADIP — Terceira arquitetura independente de banco e confronto adversarial",
+      "sha": "c0b6e15a73be93c2c6cd3917c0bea8ad70a1f374",
+      "base": "main"
+    },
+    {
+      "number": 10,
+      "title": "[P5 RASCUNHO] GRADIP — rastreabilidade 36 CFUX e maturação metodológica LUX",
+      "sha": "d7c3b130698ce6349de1aa737918c4ea36dc6241",
+      "base": "main"
+    },
+    {
+      "number": 4,
+      "title": "[RASCUNHO] P0 — Parecer consolidado de engenharia frontend e UX (CFUX/LUX)",
+      "sha": "61a0515ebbc598162d479c26ee0dd2843f18af64",
+      "base": "main"
+    },
+    {
+      "number": 3,
+      "title": "docs(auditoria): auditoria independente de frontend e UX (Grok Bot) — somente documentação",
+      "sha": "559464804937d230a216550b96b17c50a5a942ea",
+      "base": "main"
+    },
+    {
+      "number": 2,
+      "title": "[RASCUNHO] Auditoria independente ChatGPT — engenharia frontend, UX e LUX da GRADIP",
+      "sha": "cbd77113bb57a91a3d90f3999b7371bdc7281021",
+      "base": "main"
+    },
+    {
+      "number": 1,
+      "title": "Proposta independente de arquitetura de banco (Grok) — rascunho",
+      "sha": "1e6297bf4290071979ab0407c38d3e238af6b0c3",
+      "base": "main"
+    }
+  ]
+}

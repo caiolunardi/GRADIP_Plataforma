@@ -1,0 +1,30 @@
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+{"prova":"SEG-002-fachada","requisicoes_sem_conta":8,"travas":8,"chamadas_autenticadas":8,"arquivos":0}
+✔ SEG-001 REPRODUZ: portal real sem scheduled e operador desliga todos os crons (1.394666ms)
+✔ SEG-002 REPRODUZ: bilhete inventado toma a trava global e usa credencial institucional (4.052671ms)
+{"prova":"SEG-002-D1","bilhetes_inexistentes":8,"eventos_persistidos":8}
+✔ SEG-002 REPRODUZ: cada bilhete inexistente encaminhado cria evento na trilha D1 (1377.46936ms)
+{"prova":"SEG-003","bytes_de_texto_livre_persistidos":2032}
+✔ SEG-003 REPRODUZ: execucao_id inválido grava texto livre literal no evento (511.849418ms)
+{"prova":"SEG-004","mesmo_instante":true,"requisicoes":5,"buscas_jwks":5}
+✔ SEG-004 REPRODUZ: cache JWKS não limita renovação quando a busca falha (78.570758ms)
+✔ SEG-004 REPRODUZ: cinco logins concorrentes em cache frio fazem cinco buscas (83.835654ms)
+{"prova":"SEG-007","ambiguidade":true,"paginas_consultadas":1,"pasta_criada":false,"transferencia_aceita":true}
+{"prova":"SEG-007","ambiguidade":false,"paginas_consultadas":1,"pasta_criada":true,"transferencia_aceita":true}
+✔ SEG-005 REPRODUZ: cliente do adaptador errado recebe sucesso quando a fila está vazia (472.25203ms)
+✔ SEG-006 REPRODUZ: resposta estática real não acrescenta CSP ou nosniff (1.130033ms)
+✔ SEG-007 REPRODUZ: segunda página esconde ambiguidade (2.450909ms)
+✔ SEG-007 REPRODUZ: segunda página esconde pasta existente (1.088282ms)
+✔ CONTROLE: origem adversária, falta do cabeçalho e cookie de outro portal são recusados (499.963951ms)
+✔ CONTROLE: conta bloqueada depois do login não consulta uma ficha (491.667778ms)
+✔ CONTROLE: aluno não usa operação administrativa nem credencial do portal como adaptador (469.877894ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5424.368413
