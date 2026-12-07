@@ -16,6 +16,7 @@ import { trtAtivo, trtHost } from '../modules/trancamento-total.js';
 import { habHost } from '../modules/abertura-habilitacoes.js';
 import { excHost } from '../modules/exclusao-disciplinas.js';
 import { mixHost, renderMixEstatico } from '../modules/intercambio.js';
+import { ghHost, PAPEL_DA_ROTA } from '../modules/grade-horaria.js';
 import {colacaoHost} from '../modules/colacao.js';
 import {diplomasHost} from '../modules/diplomas.js';
 import { trpHost } from '../modules/trancamento-parcial.js';
@@ -253,7 +254,7 @@ export function renderPage(state){
   case "diplomas":return renderDiplomas(state);
   case "curriculum":return trtAtivo()?estruturaHost():renderCurriculum(state);
   case "timetable":return renderGrade(state);
-  case "grade-workflow":return renderGradeFlowPreview(state.view,state.workflow);
+  case "grade-workflow":return trtAtivo()&&PAPEL_DA_ROTA[state.view]?ghHost(PAPEL_DA_ROTA[state.view]):trtAtivo()&&state.view==='fluxo-grade-revisao'?'<section class="panel"><h2>Conferência e aval</h2><p>Na grade das teóricas, a conferência e o aval do departamento ficam na tela da secretaria: ela corrige as fichas e encaminha ao Serviço de Graduação; o envio vale como aval das 470 representadas.</p><a class="btn btn-secondary" href="#/servidor/fluxo-grade">Abrir a tela da secretaria</a></section>':renderGradeFlowPreview(state.view,state.workflow);
   case "audit-preview":return renderAuditPreview(state.audit);
   case "servers":return renderServers();
   default:return note("Módulo não disponível.");

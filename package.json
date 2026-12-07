@@ -32,7 +32,9 @@
     "test:p4:report": "node scripts/p4-report.mjs",
     "test:p4:fix": "playwright test -c playwright.p4.config.mjs --grep @fix",
     "test:b10": "node scripts/testar-b10.mjs",
-    "test:b10:e2e": "node scripts/testar-b10.mjs --navegador"
+    "test:b10:e2e": "node scripts/testar-b10.mjs --navegador",
+    "test:b11": "node scripts/testar-b11.mjs",
+    "test:b11:e2e": "node scripts/testar-b11.mjs --navegador"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

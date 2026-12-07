@@ -1,0 +1,89 @@
+# Grade horária, recorte das teóricas (B11): implementação candidata
+
+Rodada 175, 07/12/2026. Branch `claude/grade-horaria-teoricas-20261207`, a partir da `main` em `7accc85` com o guia [`FLUXO_E_CONTRATOS_GRADE_HORARIA.md`](FLUXO_E_CONTRATOS_GRADE_HORARIA.md) (branch `docs/grade-horaria-fluxo-contratos`, já com o PR #84) incorporado por merge.
+
+**Candidata para revisão. Não publicada, sem migration remota e sem homologação com dados reais.** Implementa só o que o guia marca como DECIDIDO pelo responsável (06–07/12/2026). O que está EM ABERTO ou PROPOSTA ficou de fora ou aparece abaixo como escolha técnica a confirmar.
+
+## O que entra
+
+| Peça | Arquivo |
+|---|---|
+| Regras puras comuns ao navegador e ao Worker | `shared/grade-horaria/regras.mjs` |
+| Tabelas e operações (DDL anotada → migration) | `docs/banco/ddl/proposta/70_gh.sql` → `migrations/0070_gh_grade_horaria.sql` |
+| Operações do Worker | `worker/banco/modulos/gh.mjs` (registrado em `worker/banco/catalogo.mjs`) |
+| Telas (docente, secretaria, Graduação) | `src/modules/grade-horaria.js`, `src/design/grade-horaria.css`, ligações em `src/pages/render.js` e `src/main.js` |
+| Portal real (worker do laboratório e operador) | `gh` em `MODULOS_HABILITADOS` e as 11 operações na lista da equipe (`laboratorio/trt-demo/worker.mjs`); `0070` em `MIGRATIONS_ADITIVAS` (`laboratorio/pessoas-reais/atualizar-formularios.mjs`) |
+| Testes | `tests/frontend/grade-horaria.test.mjs`, `tests/banco/p4_gh.test.mjs`, `laboratorio/pessoas-reais/grade.browser.test.mjs`; `npm run test:b11` e `npm run test:b11:e2e` |
+
+A migration 0070 só cria tabelas `gh_*`, triggers e operações e muda o estado do módulo `gh` para `EM_DESENVOLVIMENTO`. Não toca tabelas preservadas pelo `-AtualizarPortais` nem dados existentes. Os nomes evitam os da proposta antiga `30_gh.sql` (não aplicada).
+
+## Modelo
+
+- `gh_ciclos`: um por período letivo (`20272` etc.), `PREPARACAO` → `LIBERADO`, prazo de envio, `revisao` (muda a cada gravação no ciclo) e `revisao_fixos` (muda quando a Graduação altera horário ou modalidade de obrigatória do Psicólogo).
+- `gh_turmas`: uma por disciplina teórica no ciclo (§6, D-1). Guarda o retrato da Estrutura (código, nome, grupo PSA/PSC/PSE/PST/INTER/OUTRAS, departamento, tipo principal, tipo e semestre ideal na Formação de Psicólogo, créditos-aula), a ficha (oferta, justificativa, encontros em JSON, vagas por público, marcação “conforme anterior”), a exceção da CG, a turma aberta, `versao` (concorrência otimista da ficha) e `versao_departamental` (base do aval das 470).
+- `gh_ministrantes`: participação declarada, com retirada lógica (nada é apagado).
+- `gh_entregas`: envio de cada departamento (imutável).
+- `gh_avais`: aval de cada departamento a cada 470 representada, com a versão departamental avalizada (imutável).
+
+## Autorização (§8, D-5)
+
+O menu do portal é condição necessária, mas não basta. Cada operação confere no batch a pessoa e o objeto (`escopo` e pré-condições), e o retrato lido em `montar` precisa continuar valendo no batch.
+
+| Papel | Quem é | Operações | Objeto |
+|---|---|---|---|
+| Docente | vínculo `DOCENTE` ativo + menu `fluxo-grade-docente` | `GH.DOCENTE.CONSULTAR`, `GH.PARTICIPACAO.SALVAR`, `GH.FICHA.SALVAR` | turmas do próprio departamento e 470; a ficha só se for ministrante declarado (§9.7) |
+| Secretaria | vínculo `SERVIDOR` ativo no departamento + menu `fluxo-grade` | `GH.DEPARTAMENTO.CONSULTAR`, `GH.CONFERENCIA.SALVAR`, `GH.MINISTRANTE.SALVAR`, `GH.ENTREGA.ENVIAR` | turmas do departamento e 470 com docente do departamento; ministrante só docente do próprio departamento |
+| Graduação | menu `fluxo-grade-consolidacao` (ou o mestre) | `GH.GRADUACAO.CONSULTAR`, `GH.CICLO.CRIAR`, `GH.CICLO.LIBERAR`, `GH.TURMA.SALVAR` | todo o ciclo, inclusive depois do envio |
+
+- O perfil `PORTAL_GERENCIADO` do módulo `gh` recebe as 11 operações uma a uma; os perfis antigos `DOCENTE`, `DEPARTAMENTO` e `OPERADOR` recebem as do próprio papel.
+- O mestre passa pelo escopo (regra da plataforma), mas sem vínculo do papel não grava como docente nem como secretaria (`SEM_DEPARTAMENTO`).
+- Depois do envio do departamento, docentes e secretaria daquele departamento só consultam (`ENTREGA_JA_ENVIADA`), inclusive nas 470 que ele representa.
+- No quadro (grade visual), as turmas dos outros departamentos aparecem só com código, nome, tipo, semestre e horário: sem vagas, ministrantes nem justificativas.
+
+## Decisão → implementação → evidência
+
+| Decisão do guia (DECIDIDO) | Implementação | Evidência |
+|---|---|---|
+| §6 / D-1: universo = disciplinas da Estrutura do semestre (ímpar → 1º, par → 2º), uma turma por teórica | `turmasDaEstrutura`: disciplinas marcadas “Adicionada à grade” na Estrutura (como a prévia B10), sem excluídas/substituídas/externas; `AMBOS` entra nos dois semestres | `p4_gh`: “o ciclo vem da Estrutura do semestre” (disciplina de período ímpar fica fora) |
+| §6: obrigatórias com 70 vagas definidas pela Graduação | `VAGAS_OBRIGATORIAS=70` na criação; Graduação altera em `GH.TURMA.SALVAR` | idem |
+| §6 / aceite: obrigatórias com o horário do mesmo semestre do ano anterior; ministrante não é copiado | `GH.CICLO.CRIAR` copia só os encontros das obrigatórias do ciclo (ano−1, mesmo semestre) | `p4_gh`: “o ano seguinte” (2028/2 traz o horário de 2027/2) |
+| Ele marca teórica/prática antes de enviar | `GH.CICLO.LIBERAR` exige a preparação sem pendências (modalidade, horário e vagas das obrigatórias) | `p4_gh`: `PREPARACAO_INCOMPLETA` |
+| §9.1: fim = início + créditos-aula; optativa não cruza obrigatória do Psicólogo do mesmo semestre ideal; Licenciatura não bloqueia | `problemasDoHorario` (mesmas funções na tela e no Worker); fim automático na tela com um encontro | frontend: “conflito por encontro…”; `p4_gh`: “conflito por encontro, fracionamento…” |
+| §9.3: docente fraciona sozinho; conflito checado por encontro; soma igual aos créditos | encontros (até 5) validados um a um; `DURACAO_DIFERENTE` | idem |
+| §9.9: segunda 13h30–18h reservada; exceção só da Graduação com autorização da CG | `SEGUNDA_RESERVADA`; `excecao_cg` + registro só em `GH.TURMA.SALVAR`; docente/secretaria não mexem num horário com exceção | `p4_gh`: “o ciclo vem da Estrutura…” |
+| §9.11: janelas 08h–12h e 13h30–18h | `FORA_DA_JANELA` | frontend e `p4_gh` |
+| §9.4: aviso imediato sem apagar; servidor revalida ao salvar e no envio | tela mostra os problemas e mantém o rascunho; Worker recusa; envio recalcula as pendências | Chromium: aviso de conflito antes de salvar; `p4_gh`: “envio da secretaria…” |
+| §9.4: optativa “será oferecida” sem vagas pendente; “Definir vagas conforme oferecimento anterior” é só marcação, trava os campos, não pende e vai para a Graduação | `fichaNova` limpa as vagas com a marcação; `pendenciasDaGraduacao` lista `VAGAS_CONFORME_ANTERIOR`; o registro das vagas pela Graduação guarda quem e quando | `p4_gh`: “vagas conforme o oferecimento anterior…” |
+| §9.4: vagas por público (Psicologia, fora, intercambistas, 60+) | quatro campos por turma; a tela mostra as vagas do oferecimento anterior quando existem | idem |
+| “Turma aberta” no Júpiter | caixa da Graduação; só com vagas registradas (`VAGAS_NAO_REGISTRADAS`) | idem |
+| §9.6: não oferta exige justificativa; não exige horário, vagas nem ministrante; o bloco sai do quadro | `fichaNova` limpa encontros e vagas; pendência só da justificativa | `p4_gh`: “envio da secretaria…” |
+| §9.7: docente marca só a própria participação; não marcar ≠ não oferta; co-docentes editam a mesma ficha | `GH.PARTICIPACAO.SALVAR`; ficha com `versao` otimista (`VERSAO_SUPERADA`, a tela mantém o rascunho e mostra a versão gravada) | `p4_gh`: “autorização…”; frontend: conflito de versão |
+| Obrigatória: docente só declara participação | `GH.FICHA.SALVAR` recusa obrigatória (`TURMA_OBRIGATORIA`) | `p4_gh`: “autorização…” |
+| §§4–5, D-5: só a secretaria encaminha, com 100% completo, no prazo; depois só leitura; Graduação prorroga sem reabrir | `GH.ENTREGA.ENVIAR` (prazo até 23h59 de São Paulo do dia escolhido, assinatura do que a secretaria viu, revalidação no batch); `GH.CICLO.LIBERAR` prorroga só para data posterior | `p4_gh`: “envio…”, “prazo de envio e prorrogação”, “corrida…” |
+| §9.10: 470 com aval de cada departamento representado; mudança depois de um envio: basta o aval do departamento atual; 470 sem ministrante é pendência da Graduação, não abre turma nem impede envio | `gh_avais` por versão departamental; `situacao470`; `pendenciasDaGraduacao` | `p4_gh`: “470 com dois departamentos…” |
+| §9.8: sugestões por dia ou “a partir de” | `sugestoes` (passos de 30 min, encontro único, sem cruzar obrigatória; sobreposição com optativa só ordena) | frontend: “sugestões…” |
+| §9.2: práticas depois das teóricas | prática não recebe horário (`PRATICA_SEM_HORARIO`) e fica fora das pendências | `p4_gh` e frontend |
+
+Jornada integrada no Chromium (`grade.browser.test.mjs`, Worker real local, D1 efêmero, Google fictício): a Graduação cria 2027/2 a partir da Estrutura, define o horário da obrigatória e libera; o docente se declara ministrante, vê o aviso de conflito com a obrigatória antes de salvar, troca o dia e grava; a secretaria encaminha e a tela passa a só consulta. Sem estouro horizontal em 320 px e 1280 px.
+
+## Escolhas técnicas a confirmar (não são regras novas)
+
+1. **Quem é secretaria.** Pessoa com vínculo `SERVIDOR` ativo no departamento e o menu da secretaria. Uma pessoa com vínculo em mais de um departamento não é possível hoje (um vínculo ativo por tipo).
+2. **Quem registra a não oferta.** O guia ainda lista como ponto menor; ficou permitido ao ministrante e à secretaria do departamento (ambos antes do envio).
+3. **Docentes externos ao departamento** (EM ABERTO no §9.3): o docente só se declara nas turmas do próprio departamento e nas 470; a Graduação pode registrar qualquer docente na ficha.
+4. **Vagas fora/intercambistas/60+ nas obrigatórias** (ponto menor em aberto): só as vagas de Psicologia são exigidas; os outros públicos ficam editáveis pela Graduação.
+5. **Prazo:** data escolhida pela Graduação, valendo até 23h59min59s de São Paulo.
+6. **Horário já gravado que passa a conflitar** (a Graduação moveu uma obrigatória): a ficha continua gravando vagas e oferta; o conflito aparece como pendência e impede o envio até ser corrigido.
+7. **Tela “Conferência e ratificação”:** no portal conectado, aponta para a tela da secretaria (a conferência e o envio, que vale como aval das 470, ficam lá). Nos demais ambientes continua a prévia antiga.
+
+## Fora deste recorte
+
+Práticas; e-mails e notificações (§7/§12, sem decisão); consulta do aluno à grade nova (a tela “Grade Horária” do aluno segue com o retrato atual); turmas paralelas; exportação para o Júpiter; Drive por setor; histórico de alteração de horário fixo depois da liberação (ponto menor em aberto). O veredito do parecer para abrir 2027/2 real continua dependendo da aceitação dele e dos sete pontos menores.
+
+## Paridade com o legado
+
+As regras vêm do guia, que cita o legado `Sistemas_IPUSP_GoogleScript` em `01f944dd429880365e681a8cfb2c3746f5243930` (planilha das secretarias e `Codigo.gs` da grade v2.1, §§9.1 e 9.5) e registra as mudanças autorizadas pelo responsável em 06–07/12/2026 (fichas por docente, conflito só com obrigatórias do Psicólogo, 470 por aval). Nesta rodada as fontes do Apps Script não foram relidas além do que o guia já cita; a correspondência acima é entre decisão do guia, código e teste.
+
+## Publicação (só com o responsável)
+
+Nada foi publicado. Quando ele autorizar: `-AtualizarPortais` no PC de casa aplica a 0070 (aditiva, com cópia de segurança, como as 0061–0069), depois a publicação dos portais. Para usar: dar o menu `fluxo-grade-docente` aos docentes, `fluxo-grade` às secretarias e `fluxo-grade-consolidacao` à Graduação (o mestre já tem), conferir que cada pessoa tem o vínculo do departamento certo e que PSA/PSC/PSE/PST existem como unidades do IP.

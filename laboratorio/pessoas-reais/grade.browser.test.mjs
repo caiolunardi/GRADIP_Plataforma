@@ -1,0 +1,76 @@
+// Jornada local do B11 (teóricas) no Worker real, D1 efêmero e credencial
+// Google fictícia: a Graduação cria o semestre da Estrutura, define o horário
+// da obrigatória e libera; o docente se declara ministrante e preenche a
+// ficha da optativa (o aviso de horário aparece antes de gravar); a
+// secretaria encaminha. Nada sai da máquina.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {join} from 'node:path';
+import {iniciarLocal} from '../trt-demo/iniciar-local.mjs';
+import {RAIZ} from '../trt-demo/construir.mjs';
+import {fixtureGoogle,instalarGoogleLocal} from '../../tests/trt/piloto-google-fixture.mjs';
+import {fixture,loteFicticio,cadastroFicticio} from './fixture-local.mjs';
+import {planejar,hash,sqlInicio,sqlLimpeza,montarCarga,sqlFecho,MESTRE,idEstavel} from './importacao.mjs';
+
+const PSI='7a0c1e47-0120-4c5a-9e31-470120000001',CURRICULO='470120000991',PSA=idEstavel('unidade:PSA-grade');
+const AGORA='2026-12-01T00:00:00.000Z';
+
+test('Grade horária no Chromium: preparação e liberação, ficha do docente com aviso de horário e encaminhamento da secretaria',{timeout:180000},async t=>{
+ const f=await fixtureGoogle(),equipe='http://localhost:4541';
+ const c=await iniciarLocal({saida:process.env.GRADIP_DEMO_DIST,cadastro:cadastroFicticio,buscarChaves:f.g.buscar,portaAluno:4540,portaEquipe:4541,dadosReais:true,prepararBanco:async db=>{
+  const z=await fixture({db}),plano=planejar(loteFicticio,await z.retrato(),{emailMestre:cadastroFicticio.email,loteHash:hash(JSON.stringify(loteFicticio))});for(const linhas of [sqlInicio(plano),sqlLimpeza(plano),montarCarga(plano),sqlFecho(plano)])await z.run(linhas);
+  const run=(q,...v)=>db.prepare(q).bind(...v).run();
+  await run("INSERT INTO ins_tipos_unidade(codigo,nome) SELECT 'DEPARTAMENTO','Departamento' WHERE NOT EXISTS(SELECT 1 FROM ins_tipos_unidade WHERE codigo='DEPARTAMENTO')");
+  await run("INSERT INTO ins_unidades(id,sigla,nome,ambito,tipo_codigo,criada_em,atualizada_em) VALUES(?1,'PSA','Departamento Fictício','IPUSP','DEPARTAMENTO',?2,?2)",PSA,AGORA);
+  // O mestre do ensaio faz os três papéis: secretaria e docente do PSA.
+  await run("UPDATE pes_vinculos SET unidade_id=?1 WHERE pessoa_id=?2 AND tipo_codigo='SERVIDOR' AND encerrado_em IS NULL",PSA,MESTRE);
+  await run("INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,origem,registrado_em) VALUES(?1,?2,'DOCENTE',?3,'EQUIPE',?4)",idEstavel('vinculo:docente-grade'),MESTRE,PSA,AGORA);
+  await run("INSERT INTO ec_curriculos(codigo,curso_id,habilitacao_id,vigente,atualizado_em) SELECT ?1,curso_id,id,1,?3 FROM ins_habilitacoes WHERE id=?2",CURRICULO,PSI,AGORA);
+  for(const [cod,tipo,nome] of [['PSA9001','OBRIGATORIA','Obrigatória Fictícia'],['PSA9101','ELETIVA','Optativa Fictícia']]){
+   const id='disc_'+idEstavel('disc:'+cod);
+   await run(`INSERT INTO ec_disciplinas(id,codigo,nome,universo,situacao,criada_em,atualizada_em,creditos_aula,creditos_trabalho,modalidade,selecionada_para_grade,departamento,departamento_tipo,departamento_id,prefixo,na_estrutura_atual) VALUES(?1,?2,?3,'IP','ATIVA',?4,?4,4,0,'TEORICA',1,'PSA','DEPARTAMENTO',?5,'PSA',1)`,id,cod,nome,AGORA,PSA);
+   await run('INSERT INTO ec_ofertas(curriculo_codigo,disciplina_id,tipo,periodo_ideal) VALUES(?1,?2,?3,2)',CURRICULO,id,tipo);
+  }
+ }});t.after(()=>c.fechar());
+ const require=createRequire(join(process.env.GRADIP_PLAYWRIGHT_FERRAMENTAS??RAIZ,'package.json')),{chromium}=require('playwright'),browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox']});t.after(()=>browser.close());
+ const token=await f.token({sub:'sujeito-local-ficticio',email:cadastroFicticio.email,aud:cadastroFicticio.google_client_id}),ctx=await browser.newContext({viewport:{width:1280,height:900},locale:'pt-BR',timezoneId:'America/Sao_Paulo'});await instalarGoogleLocal(ctx,token);await ctx.route('**/*',r=>['localhost','127.0.0.1'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+ const p=await ctx.newPage(),erros=[];p.setDefaultTimeout(16000);p.on('pageerror',e=>erros.push(e.message));
+ const ok=texto=>p.locator('[data-gh-ok]').filter({hasText:texto}).waitFor();
+ try{
+ // Graduação: semestre a partir da Estrutura, horário da obrigatória e liberação.
+ await p.goto(equipe+'/#/servidor/fluxo-grade-consolidacao');await p.getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();
+ await p.getByLabel('Ano').fill('2027');await p.locator('[data-gh-novo] [name=semestre]').selectOption('2');
+ await p.getByRole('button',{name:'Criar grade do semestre'}).click();await ok('Grade do semestre criada');
+ assert.match(await p.locator('[data-gh-host]').innerText(),/PSA9001: Obrigatória sem dia e horário/);
+ await p.locator('[data-gh-turma]').filter({hasText:'PSA9001'}).getByRole('button',{name:'Editar'}).click();
+ const ficha=p.locator('[data-gh-ficha]');
+ await ficha.getByRole('button',{name:'Adicionar encontro'}).click();await ficha.locator('[name=dia]').selectOption('2');await ficha.locator('[name=inicio]').selectOption(String(8*60));
+ assert.equal(await ficha.locator('[name=fim]').inputValue(),String(12*60),'fim pela duração dos créditos-aula');
+ await ficha.getByRole('button',{name:'Salvar'}).click();await ok('Ficha salva.');
+ const prazo=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+ await p.getByLabel('Prazo de envio').fill(prazo);await p.getByRole('button',{name:'Liberar aos departamentos'}).click();await ok('Grade liberada aos departamentos.');
+ // Docente: participação e ficha; o conflito aparece na hora e o rascunho fica.
+ await p.goto(equipe+'/#/servidor/fluxo-grade-docente');
+ for(const cod of ['PSA9001','PSA9101']){await p.locator('[data-gh-turma]').filter({hasText:cod}).getByRole('button',{name:'Vou ministrar'}).click();await ok('Participação registrada.');}
+ await p.locator('[data-gh-turma]').filter({hasText:'PSA9101'}).getByRole('button',{name:'Preencher ficha'}).click();
+ await ficha.getByLabel('Sim').check();await ficha.getByRole('button',{name:'Adicionar encontro'}).click();
+ await ficha.locator('[name=dia]').selectOption('2');await ficha.locator('[name=inicio]').selectOption(String(8*60));
+ await ficha.locator('[data-gh-problemas]').filter({hasText:'cruza a obrigatória PSA9001'}).waitFor();
+ assert.equal(await ficha.getByRole('button',{name:'Salvar'}).isDisabled(),true);
+ await ficha.locator('[name=dia]').selectOption('3');
+ await ficha.locator('[data-gh-problemas]').waitFor({state:'detached'});
+ for(const [k,v] of [['psicologia','30'],['fora','5'],['intercambistas','2'],['sessenta','1']])await ficha.locator(`[name=vaga_${k}]`).fill(v);
+ await ficha.getByRole('button',{name:'Salvar'}).click();await ok('Ficha salva.');
+ // Secretaria: sem pendências, encaminha; depois só consulta.
+ await p.goto(equipe+'/#/servidor/fluxo-grade');
+ await p.getByRole('button',{name:'Encaminhar',exact:true}).click();await p.getByRole('button',{name:'Confirmar encaminhamento'}).click();
+ await ok('Grade do departamento encaminhada');
+ assert.match(await p.locator('[data-gh-host]').innerText(),/somente para consulta/);
+ assert.deepEqual((await c.db.prepare('SELECT departamento_id,turmas FROM gh_entregas').all()).results,[{departamento_id:PSA,turmas:2}]);
+ assert.deepEqual(JSON.parse((await c.db.prepare("SELECT encontros_json FROM gh_turmas WHERE codigo='PSA9101'").first()).encontros_json),[{dia:3,inicio:480,fim:720}]);
+ for(const width of [320,1280]){await p.setViewportSize({width,height:900});const largos=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1?[]:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.table-wrap,.table-scroll')).slice(0,8).map(e=>e.tagName+'.'+e.className));assert.deepEqual(largos,[],'sem estouro em '+width+' px');
+  if(process.env.GRADIP_GH_SCREENSHOT_DIR)await p.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'secretaria-'+width+'.png'),fullPage:true});}
+ }catch(e){if(process.env.GRADIP_GH_SCREENSHOT_DIR)await p.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'falha.png'),fullPage:true});throw e;}
+ assert.deepEqual(erros,[]);
+});

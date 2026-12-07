@@ -1,5 +1,11 @@
 # Estado atual — GRADIP Plataforma
 
+## B11 — grade horária das teóricas, candidata — rodada 175 (07/12/2026)
+
+A pedido do responsável, implementado o recorte das teóricas conforme o guia decidido em 06–07/12: a Graduação cria o semestre a partir da Estrutura Curricular (obrigatórias com 70 vagas e o horário do mesmo semestre do ano anterior), marca a modalidade, define os horários das obrigatórias e libera com prazo; os docentes se declaram ministrantes e preenchem a ficha das optativas (oferta, encontros, vagas por público ou a marcação “conforme oferecimento anterior”); a secretaria confere, registra ministrantes e encaminha com tudo completo; as 470 seguem por aval de cada departamento representado. Autorização por menu, pessoa e turma/departamento conferida no batch. Migration 0070 aditiva.
+
+**Candidata para revisão; não publicada.** Banco 9/9, regras e telas 8/8, jornada no Chromium 1/1. Escolhas técnicas a confirmar e o que fica fora em [IMPLEMENTACAO_TEORICAS.md](../docs/grade-horaria/IMPLEMENTACAO_TEORICAS.md) · [Registro da rodada](rodadas/2026-12-07-175-b11-grade-teoricas.md).
+
 ## Auditoria e integração das entregas de 02 a 07/12 — rodada 174 (07/12/2026)
 
 B7, B10, B8, B9, setores e o #83 foram auditados juntos. A branch `claude/integracao-auditoria-20261207` junta B9 e setores ao topo do #83 e corrige os defeitos que impediam publicar (migrations 0065–0069 no `-AtualizarPortais`, operações da B9 no worker do portal, login das caixas de setor no portal real, contagens). Aplica também as decisões do responsável de 07/12: o setor é a predefinição das permissões pessoais, com regra pessoal por funcionalidade concedida só pelo mestre; a Colação só aceita quem está no cadastro. Falta o `-AtualizarPortais` dele para 0061–0069. [Registro da rodada](rodadas/2026-12-07-174-auditoria-integracao.md).
