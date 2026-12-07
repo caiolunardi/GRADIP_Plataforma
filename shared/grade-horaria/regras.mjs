@@ -15,11 +15,20 @@ export const RESERVA_SEGUNDA = Object.freeze({ dia: 1, inicio: 810, fim: 1080 })
 export const LIMITE_ENCONTROS = 5;
 export const PUBLICOS = Object.freeze([
   ['psicologia', 'alunos de Psicologia'],
-  ['fora', 'alunos de fora'],
+  ['fora', 'livres USP (alunos de fora)'],
   ['intercambistas', 'intercambistas'],
   ['sessenta', '60+'],
 ]);
-export const LIMITE_VAGAS = 999;
+// Vagas de Psicologia são obrigatórias na optativa; as dos demais públicos
+// (livres USP, intercambistas, 60+) o docente oferece se quiser e podem ir
+// em branco (decisão de 07/12/2026). Nas obrigatórias, Psicologia é da
+// Graduação (70) e o docente pode acrescentar os demais públicos.
+export const PUBLICOS_EXTRAS = Object.freeze(['fora', 'intercambistas', 'sessenta']);
+export const LIMITE_VAGAS = 999; // só sanidade da entrada; não é limite de sala.
+// Aviso, sem bloquear (07/12/2026): acima de 75–80 alunos a reserva de sala fica difícil.
+export const CAPACIDADE_CONFORTAVEL = 75;
+export const avisoCapacidade = (v) => (vagasTotal(v) > CAPACIDADE_CONFORTAVEL
+  ? `Total de ${vagasTotal(v)} vagas. Turmas acima de 75–80 alunos ficam desconfortáveis e a reserva de sala com a Assistência Acadêmica fica difícil. O sistema não impede; confirme com a Assistência Acadêmica.` : '');
 export const LIMITE_JUSTIFICATIVA = 2000;
 export const GRUPOS = Object.freeze(['PSA', 'PSC', 'PSE', 'PST', 'INTER', 'OUTRAS']);
 export const ROTULO_GRUPO = Object.freeze({ PSA: 'PSA', PSC: 'PSC', PSE: 'PSE', PST: 'PST', INTER: 'Interdepartamentais (470)', OUTRAS: 'Outras unidades' });
@@ -113,13 +122,22 @@ export function pendenciasDaTurma(t, todas = []) {
   }
   if (t.oferta !== 'OFERECIDA') { p.push('Falta responder se será oferecida'); return p; }
   if (sem) p.push('Falta informar o ministrante');
-  for (const x of problemasDoHorario(t, t.encontros ?? [], todas, { excecaoCg: Boolean(t.excecao_cg) })) p.push(x.codigo === 'SEM_HORARIO' ? 'Falta informar o dia e o horário' : x.mensagem);
+  // O horário é validado ao ser gravado. Se depois a Graduação mudar uma
+  // obrigatória e ela passar a cruzar este horário, fica o conflito, sem
+  // pendência (decisão de 07/12/2026): ver conflitosPosteriores.
+  for (const x of problemasDoHorario(t, t.encontros ?? [], todas, { excecaoCg: Boolean(t.excecao_cg) })) if (x.codigo !== 'CONFLITO_OBRIGATORIA') p.push(x.codigo === 'SEM_HORARIO' ? 'Falta informar o dia e o horário' : x.mensagem);
   if (!t.vagas_conforme_anterior) {
-    const faltam = PUBLICOS.filter(([k]) => vazio(t.vagas?.[k]));
-    for (const [, rotulo] of faltam) p.push(`Faltam vagas para ${rotulo}`);
-    if (!faltam.length && vagasTotal(t.vagas) === 0) p.push('A oferta está sem nenhuma vaga: informe as vagas ou marque “Definir vagas conforme oferecimento anterior”');
+    if (vazio(t.vagas?.psicologia)) p.push('Faltam vagas para alunos de Psicologia');
+    else if (vagasTotal(t.vagas) === 0) p.push('A oferta está sem nenhuma vaga: informe as vagas ou marque “Definir vagas conforme oferecimento anterior”');
   }
   return p;
+}
+
+// Optativas gravadas que passaram a cruzar uma obrigatória (a obrigatória
+// mudou depois): aviso, não pendência.
+export function conflitosPosteriores(t, todas = []) {
+  if (!ehOptativa(t) || !ehTeorica(t) || t.oferta === 'NAO_OFERECIDA' || !(t.encontros ?? []).length) return [];
+  return problemasDoHorario(t, t.encontros, todas, { excecaoCg: true, exigirDuracao: false }).filter((x) => x.codigo === 'CONFLITO_OBRIGATORIA');
 }
 
 // Departamentos representados pelos ministrantes de uma turma (§9.10):

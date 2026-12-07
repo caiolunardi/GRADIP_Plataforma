@@ -37,6 +37,7 @@ O menu do portal é condição necessária, mas não basta. Cada operação conf
 
 - O perfil `PORTAL_GERENCIADO` do módulo `gh` recebe as 11 operações uma a uma; os perfis antigos `DOCENTE`, `DEPARTAMENTO` e `OPERADOR` recebem as do próprio papel.
 - O mestre passa pelo escopo (regra da plataforma), mas sem vínculo do papel não grava como docente nem como secretaria (`SEM_DEPARTAMENTO`).
+- **Ver como** (decidido em 07/12/2026): nas telas do docente e da secretaria, o mestre escolhe uma pessoa (docentes e servidores dos departamentos, com o cargo) e vê a tela como ela. As operações do docente e da secretaria aceitam `como`; no batch, `VER_COMO_SO_MESTRE` recusa quem não é mestre e o escopo da pessoa escolhida vale de novo (`FORA_DO_ESCOPO`). O que for salvo vale de verdade; a autoria (`alterada_por`, `declarado_por`, auditoria) fica com o mestre, e a tela avisa isso.
 - Depois do envio do departamento, docentes e secretaria daquele departamento só consultam (`ENTREGA_JA_ENVIADA`), inclusive nas 470 que ele representa.
 - No quadro (grade visual), as turmas dos outros departamentos aparecem só com código, nome, tipo, semestre e horário: sem vagas, ministrantes nem justificativas.
 
@@ -58,23 +59,25 @@ O menu do portal é condição necessária, mas não basta. Cada operação conf
 | “Turma aberta” no Júpiter | caixa da Graduação; só com vagas registradas (`VAGAS_NAO_REGISTRADAS`) | idem |
 | §9.6: não oferta exige justificativa; não exige horário, vagas nem ministrante; o bloco sai do quadro | `fichaNova` limpa encontros e vagas; pendência só da justificativa | `p4_gh`: “envio da secretaria…” |
 | §9.7: docente marca só a própria participação; não marcar ≠ não oferta; co-docentes editam a mesma ficha | `GH.PARTICIPACAO.SALVAR`; ficha com `versao` otimista (`VERSAO_SUPERADA`, a tela mantém o rascunho e mostra a versão gravada) | `p4_gh`: “autorização…”; frontend: conflito de versão |
-| Obrigatória: docente só declara participação | `GH.FICHA.SALVAR` recusa obrigatória (`TURMA_OBRIGATORIA`) | `p4_gh`: “autorização…” |
-| §§4–5, D-5: só a secretaria encaminha, com 100% completo, no prazo; depois só leitura; Graduação prorroga sem reabrir | `GH.ENTREGA.ENVIAR` (prazo até 23h59 de São Paulo do dia escolhido, assinatura do que a secretaria viu, revalidação no batch); `GH.CICLO.LIBERAR` prorroga só para data posterior | `p4_gh`: “envio…”, “prazo de envio e prorrogação”, “corrida…” |
+| Obrigatória (07/12/2026): horário e 70 vagas de Psicologia da Graduação; docente e secretaria podem oferecer vagas a livres USP, intercambistas e 60+ | `fichaNova` mantém horário e Psicologia e grava só os demais públicos; botão “Vagas para outros públicos” | `p4_gh`: “autorização…”; frontend: “telas…” |
+| Vagas (07/12/2026): livres USP, intercambistas e 60+ opcionais (em branco pode); aviso acima de 75 alunos, sem limite máximo | `pendenciasDaTurma` exige só Psicologia; `avisoCapacidade` na ficha e na lista | frontend: “pendências…”; `p4_gh`: “envio…” |
+| Conflito depois da mudança da obrigatória (07/12/2026): deixa conflitar | `conflitosPosteriores` vira aviso na turma e item `CONFLITO_APOS_MUDANCA` na Graduação; horário que não mudou não é revalidado; horário novo que cruza continua recusado | `p4_gh`: “conflito por encontro…”; frontend: “pendências…” |
+| §§4–5, D-5: só a secretaria encaminha, com 100% completo, no prazo; depois só leitura; Graduação prorroga sem reabrir | `GH.ENTREGA.ENVIAR` (prazo com dia e hora de São Paulo escolhidos pela Graduação, decisão de 07/12/2026; assinatura do que a secretaria viu, revalidação no batch); `GH.CICLO.LIBERAR` prorroga só para data posterior | `p4_gh`: “envio…”, “prazo de envio e prorrogação”, “corrida…” |
 | §9.10: 470 com aval de cada departamento representado; mudança depois de um envio: basta o aval do departamento atual; 470 sem ministrante é pendência da Graduação, não abre turma nem impede envio | `gh_avais` por versão departamental; `situacao470`; `pendenciasDaGraduacao` | `p4_gh`: “470 com dois departamentos…” |
 | §9.8: sugestões por dia ou “a partir de” | `sugestoes` (passos de 30 min, encontro único, sem cruzar obrigatória; sobreposição com optativa só ordena) | frontend: “sugestões…” |
 | §9.2: práticas depois das teóricas | prática não recebe horário (`PRATICA_SEM_HORARIO`) e fica fora das pendências | `p4_gh` e frontend |
 
 Jornada integrada no Chromium (`grade.browser.test.mjs`, Worker real local, D1 efêmero, Google fictício): a Graduação cria 2027/2 a partir da Estrutura, define o horário da obrigatória e libera; o docente se declara ministrante, vê o aviso de conflito com a obrigatória antes de salvar, troca o dia e grava; a secretaria encaminha e a tela passa a só consulta. Sem estouro horizontal em 320 px e 1280 px.
 
-## Escolhas técnicas a confirmar (não são regras novas)
+## Escolhas confirmadas pelo responsável (07/12/2026)
 
-1. **Quem é secretaria.** Pessoa com vínculo `SERVIDOR` ativo no departamento e o menu da secretaria. Uma pessoa com vínculo em mais de um departamento não é possível hoje (um vínculo ativo por tipo).
-2. **Quem registra a não oferta.** O guia ainda lista como ponto menor; ficou permitido ao ministrante e à secretaria do departamento (ambos antes do envio).
-3. **Docentes externos ao departamento** (EM ABERTO no §9.3): o docente só se declara nas turmas do próprio departamento e nas 470; a Graduação pode registrar qualquer docente na ficha.
-4. **Vagas fora/intercambistas/60+ nas obrigatórias** (ponto menor em aberto): só as vagas de Psicologia são exigidas; os outros públicos ficam editáveis pela Graduação.
-5. **Prazo:** data escolhida pela Graduação, valendo até 23h59min59s de São Paulo.
-6. **Horário já gravado que passa a conflitar** (a Graduação moveu uma obrigatória): a ficha continua gravando vagas e oferta; o conflito aparece como pendência e impede o envio até ser corrigido.
-7. **Tela “Conferência e ratificação”:** no portal conectado, aponta para a tela da secretaria (a conferência e o envio, que vale como aval das 470, ficam lá). Nos demais ambientes continua a prévia antiga.
+1. **Quem é secretaria:** a pessoa que ele cadastra na Comunidade como servidora vinculada ao departamento (cargo secretária/secretário), com o menu da secretaria; pode haver mais de uma por departamento. Ele usa o “ver como” para testar.
+2. **Não oferta:** em geral o docente marca e justifica; se a disciplina chega em branco e a secretaria marca, ela justifica.
+3. **Docentes externos:** o docente só ministra no próprio departamento e nas 470; casos especiais a Graduação cadastra.
+4. **Vagas:** obrigatórias com 70 de Psicologia; livres USP, intercambistas e 60+ são opcionais do docente (também nas obrigatórias), em branco pode; aviso acima de 75–80 alunos (sala), sem limite máximo.
+5. **Prazo:** dia e hora escolhidos pela Graduação (ex.: meio-dia), no horário de São Paulo.
+6. **Horário que passa a conflitar** porque a obrigatória mudou: deixa conflitar, sem bloquear; aparece como aviso para o departamento e para a Graduação.
+7. **Tela “Conferência e ratificação”:** sai do menu do portal conectado; a conferência e o envio (que vale como aval das 470) ficam na tela da secretaria. A rota antiga mostra um atalho para lá. Nos demais ambientes continua a prévia antiga.
 
 ## Fora deste recorte
 

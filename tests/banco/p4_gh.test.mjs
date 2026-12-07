@@ -135,9 +135,31 @@ test('GH: autorização por pessoa e por objeto, além do menu',async t=>{
  assert.equal((await ficha(c,c.q.doc,'PSA9101',{oferta:'OFERECIDA'})).resposta,'NEGADO');
  ok(await participar(c,c.q.doc,'PSA9101'));
  ok(await ficha(c,c.q.doc,'PSA9101',{oferta:'OFERECIDA'}));
- // Obrigatória: o docente só declara participação; a ficha é da Graduação.
+ // Obrigatória: horário e as 70 vagas de Psicologia são da Graduação; o
+ // docente pode oferecer vagas aos demais públicos (07/12/2026).
  ok(await participar(c,c.q.doc,'PSA9001'));
- motivo(await ficha(c,c.q.doc,'PSA9001',{oferta:'OFERECIDA'}),'TURMA_OBRIGATORIA');
+ const enc=(await c.turma('PSA9001')).encontros_json;
+ ok(await ficha(c,c.q.doc,'PSA9001',{vagas:{psicologia:5,fora:10,intercambistas:null,sessenta:2},encontros:[h(5,'08:00','12:00')]}));
+ const obr=await c.turma('PSA9001');
+ assert.deepEqual([obr.vagas_psicologia,obr.vagas_fora,obr.vagas_intercambistas,obr.vagas_sessenta,obr.encontros_json],[70,10,null,2,enc]);
+ // "Ver como": só o mestre; ele age com as regras da pessoa escolhida e a autoria fica com ele.
+ motivo(await ficha(c,c.q.doc2,'PSA9101',{oferta:'OFERECIDA',como:P.LEITOR}),'VER_COMO_SO_MESTRE');
+ motivo(await c.op('GH.DOCENTE.CONSULTAR',c.q.doc,{como:P.OUTRA}),'VER_COMO_SO_MESTRE');
+ const vc=ok(await c.op('GH.DOCENTE.CONSULTAR',c.q.mestre,{como:P.LEITOR}));
+ assert.equal(vc.pessoa_id,P.LEITOR);assert.equal(vc.departamento.sigla,'PSA');assert.equal(vc.ver_como.atual,P.LEITOR);
+ assert.ok(vc.ver_como.docentes.some(x=>x.pessoa_id===P.OUTRA&&x.departamento==='PSC'));
+ assert.ok(vc.ver_como.servidores.some(x=>x.pessoa_id===P.DUP));
+ assert.equal(ok(await c.op('GH.DOCENTE.CONSULTAR',c.q.doc,{})).ver_como,null); // só o mestre recebe a lista
+ const vs=ok(await c.op('GH.DEPARTAMENTO.CONSULTAR',c.q.mestre,{como:P.DUP}));
+ assert.equal(vs.departamento.sigla,'PSC');
+ const x2=await c.turma('PSA9102');
+ ok(await c.op('GH.PARTICIPACAO.SALVAR',c.q.mestre,{turma_id:x2.id,ministra:true,como:P.LEITOR}));
+ ok(await ficha(c,c.q.mestre,'PSA9102',{como:P.LEITOR,oferta:'NAO_OFERECIDA',justificativa:'Teste do ver como (fictício).'}));
+ assert.deepEqual({...await um(c.db,'SELECT pessoa_id,declarado_por_pessoa_id FROM gh_ministrantes WHERE turma_id=?1',x2.id)},{pessoa_id:P.LEITOR,declarado_por_pessoa_id:P.GESTOR});
+ assert.equal((await c.turma('PSA9102')).alterada_por_pessoa_id,P.GESTOR);
+ // Como docente do PSC, o mestre não mexe em turma do PSA (escopo da pessoa escolhida).
+ motivo(await ficha(c,c.q.mestre,'PSA9101',{como:P.OUTRA,oferta:'OFERECIDA'}),'FORA_DO_ESCOPO');
+ motivo(await c.op('GH.CONFERENCIA.SALVAR',c.q.mestre,{turma_id:(await c.turma('PSA9101')).id,versao:(await c.turma('PSA9101')).versao,oferta:'OFERECIDA',como:P.DUP}),'FORA_DO_ESCOPO');
  // A secretaria só registra ministrante docente do próprio departamento.
  const x=await c.turma('PSA9102');
  assert.equal((await c.op('GH.MINISTRANTE.SALVAR',c.q.sec,{turma_id:x.id,pessoa_id:P.OUTRA,ministra:true})).resposta,'NEGADO');
@@ -174,10 +196,18 @@ test('GH: conflito por encontro, fracionamento e soma dos créditos-aula',async 
  const ob=await c.turma('PSA9001'),fixos=async()=>(await um(c.db,'SELECT revisao_fixos FROM gh_ciclos WHERE id=?1',c.ciclo)).revisao_fixos,antes=await fixos();
  ok(await c.op('GH.TURMA.SALVAR',c.q.grad,{turma_id:ob.id,versao:ob.versao,encontros:[h(3,'13:30','17:30')]}));
  assert.equal(await fixos(),antes+1);
- // Agora o horário gravado da PSA9101 conflita: vira pendência, mas as vagas ainda podem ser corrigidas.
+ // Agora o horário gravado da PSA9101 conflita: fica como está (07/12/2026),
+ // vira aviso, não pendência; as vagas ainda podem ser corrigidas.
  ok(await ficha(c,c.q.doc,'PSA9101',{vagas:VAGAS}));
  const s=ok(await c.op('GH.DEPARTAMENTO.CONSULTAR',c.q.sec,{}));
- assert.ok(s.turmas.find(x=>x.codigo==='PSA9101').pendencias.some(p=>p.includes('cruza a obrigatória PSA9001')));
+ const t9101=s.turmas.find(x=>x.codigo==='PSA9101');
+ assert.deepEqual(t9101.pendencias,[]);assert.ok(t9101.avisos.some(p=>p.includes('cruza a obrigatória PSA9001')));
+ // A Graduação vê o conflito para conhecimento e ainda corrige o resto da ficha.
+ const g=ok(await c.op('GH.GRADUACAO.CONSULTAR',c.q.grad,{}));
+ assert.ok(g.pendencias.some(p=>p.codigo==='PSA9101'&&p.tipo==='CONFLITO_APOS_MUDANCA'));
+ ok(await ficha(c,c.q.grad,'PSA9101',{vagas:{...VAGAS,fora:6}},'GH.TURMA.SALVAR'));
+ // Mas um horário novo que cruza continua bloqueado.
+ motivo(await ficha(c,c.q.doc,'PSA9101',{encontros:[h(3,'13:30','15:30'),h(5,'14:00','16:00')]}),'CONFLITO_OBRIGATORIA');
 });
 
 test('GH: envio da secretaria completo, no prazo, só leitura depois; Graduação ainda corrige',async t=>{
@@ -189,10 +219,11 @@ test('GH: envio da secretaria completo, no prazo, só leitura depois; Graduaçã
  // Obrigatórias: falta o ministrante. Optativa oferecida: tudo. Não oferta: a justificativa.
  ok(await participar(c,c.q.doc,'PSA9001'));ok(await participar(c,c.q.doc,'PSA9201'));
  ok(await participar(c,c.q.doc,'PSA9101'));ok(await participar(c,c.q.doc,'PSA9102'));
- ok(await ficha(c,c.q.doc,'PSA9101',{oferta:'OFERECIDA',encontros:[h(3,'08:00','12:00')],vagas:{...VAGAS,sessenta:null}}));
+ ok(await ficha(c,c.q.doc,'PSA9101',{oferta:'OFERECIDA',encontros:[h(3,'08:00','12:00')],vagas:{...VAGAS,psicologia:null}}));
  let s=ok(await c.op('GH.DEPARTAMENTO.CONSULTAR',c.q.sec,{}));
- assert.deepEqual(s.turmas.find(x=>x.codigo==='PSA9101').pendencias,['Faltam vagas para 60+']);
- ok(await ficha(c,c.q.sec,'PSA9101',{vagas:VAGAS},'GH.CONFERENCIA.SALVAR'));
+ assert.deepEqual(s.turmas.find(x=>x.codigo==='PSA9101').pendencias,['Faltam vagas para alunos de Psicologia']);
+ // Livres USP, intercambistas e 60+ podem ficar em branco (07/12/2026).
+ ok(await ficha(c,c.q.sec,'PSA9101',{vagas:{psicologia:20,fora:null,intercambistas:null,sessenta:null}},'GH.CONFERENCIA.SALVAR'));
  // Não oferta exige justificativa; ao marcar, horário e vagas somem.
  ok(await ficha(c,c.q.doc,'PSA9102',{oferta:'NAO_OFERECIDA'}));
  s=ok(await c.op('GH.DEPARTAMENTO.CONSULTAR',c.q.sec,{}));
@@ -229,8 +260,14 @@ test('GH: prazo de envio e prorrogação',async t=>{
  motivo(await c.op('GH.ENTREGA.ENVIAR',c.q.sec2,{ciclo_id:c.ciclo,assinatura:s.assinatura}),'PRAZO_ENCERRADO');
  const v=(await um(c.db,'SELECT versao FROM gh_ciclos WHERE id=?1',c.ciclo)).versao;
  motivo(await c.op('GH.CICLO.LIBERAR',c.q.grad,{ciclo_id:c.ciclo,versao:v,prazo:'2027-03-01'}),'PRAZO_NO_PASSADO');
- ok(await c.op('GH.CICLO.LIBERAR',c.q.grad,{ciclo_id:c.ciclo,versao:v,prazo:'2027-03-10'}));
- motivo(await c.op('GH.CICLO.LIBERAR',c.q.grad,{ciclo_id:c.ciclo,versao:v+1,prazo:'2027-03-09'}),'PRAZO_NAO_PRORROGA');
+ // Prazo com dia e hora (07/12/2026): 10/03 ao meio-dia de São Paulo.
+ motivo(await c.op('GH.CICLO.LIBERAR',c.q.grad,{ciclo_id:c.ciclo,versao:v,prazo:'2027-03-10T24:00'}),'CAMPO_INVALIDO');
+ const l=ok(await c.op('GH.CICLO.LIBERAR',c.q.grad,{ciclo_id:c.ciclo,versao:v,prazo:'2027-03-10T12:00'}));
+ assert.equal(l.prazo_envio,'2027-03-10T15:00:00.000Z');
+ motivo(await c.op('GH.CICLO.LIBERAR',c.q.grad,{ciclo_id:c.ciclo,versao:v+1,prazo:'2027-03-10T11:59'}),'PRAZO_NAO_PRORROGA');
+ await relogio(c.db,'2027-03-10T15:00:01.000Z');
+ motivo(await c.op('GH.ENTREGA.ENVIAR',c.q.sec2,{ciclo_id:c.ciclo,assinatura:s.assinatura}),'PRAZO_ENCERRADO');
+ ok(await c.op('GH.CICLO.LIBERAR',c.q.grad,{ciclo_id:c.ciclo,versao:v+1,prazo:'2027-03-10T18:00'}));
  ok(await c.op('GH.ENTREGA.ENVIAR',c.q.sec2,{ciclo_id:c.ciclo,assinatura:s.assinatura}));
 });
 

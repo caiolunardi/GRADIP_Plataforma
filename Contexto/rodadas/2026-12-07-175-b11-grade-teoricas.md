@@ -14,3 +14,13 @@ Entregue:
 Testes no container: banco `tests/banco/p4_gh.test.mjs` 9/9, regras e telas `tests/frontend/grade-horaria.test.mjs` 8/8, jornada no Chromium `laboratorio/pessoas-reais/grade.browser.test.mjs` 1/1. Mapa decisão → código → teste e escolhas técnicas a confirmar em [IMPLEMENTACAO_TEORICAS.md](../../docs/grade-horaria/IMPLEMENTACAO_TEORICAS.md).
 
 Nenhuma publicação, migration remota, clasp ou dado real. Práticas, e-mails, consulta do aluno à grade nova e os pontos menores em aberto ficam fora.
+
+## Ajustes pelas respostas do responsável (07/12/2026, 10h38)
+
+- "Ver como" do mestre nas telas do docente e da secretaria (`como` nas 7 operações do papel; `VER_COMO_SO_MESTRE` e escopo da pessoa escolhida no batch; autoria fica com o mestre).
+- Obrigatórias: horário e 70 vagas de Psicologia da Graduação; docente/secretaria oferecem vagas aos demais públicos.
+- Vagas de livres USP, intercambistas e 60+ opcionais; aviso acima de 75 alunos, sem limite.
+- Prazo com dia e hora (`AAAA-MM-DDTHH:MM`, São Paulo).
+- Conflito causado por mudança posterior da obrigatória: aviso, não pendência (`CONFLITO_APOS_MUDANCA` para a Graduação).
+- "Conferência e ratificação" fora do menu conectado.
+- Testes: `p4_gh` 9/9, frontend 8/8, Chromium 1/1 (com o "ver como"), `npm test` 207/207.

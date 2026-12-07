@@ -50,7 +50,10 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
  const perfil=perfisDemo[state.audience];
  // Alunos navegam por seção. Nos servidores, cada
  // categoria é um accordion nativo, com a rota atual aberta por padrão.
- return (perfil?.menus||[]).map(group=>{
+ // No portal conectado a conferência e o aval ficam na tela da secretaria
+ // (decisão de 07/12/2026): a rota separada sai do menu.
+ const ocultas=trtAtivo()?['fluxo-grade-revisao']:[];
+ return (perfil?.menus||[]).map(g=>({...g,ids:g.ids.filter(id=>!ocultas.includes(id))})).map(group=>{
   const entries=group.ids.map(id=>{
    const item=byId[id];if(!item)return "";
    const active=(state.audience==='aluno'?itemAtivoAluno(state.view):state.view)===id;
@@ -229,7 +232,7 @@ function renderServers(){
   '<div class="action-grid">'+["Formulários","Regras Curriculares"].map(v=>button(esc(v),"demo","secondary")).join("")+'<a class="btn btn-primary" href="'+link("auditoria")+'">Central de Auditoria</a></div>')+
   panel("Visão de futuro · Elaboração colaborativa da Grade Horária",
   "Quatro telas conceituais para demonstrar como docentes, secretarias e Graduação poderiam compartilhar o mesmo processo. Nenhuma operação real.",
-  modulesGrid(["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]));
+  modulesGrid(["fluxo-grade","fluxo-grade-docente",...(trtAtivo()?[]:["fluxo-grade-revisao"]),"fluxo-grade-consolidacao"]));
 }
 export function renderPage(state){
  if(pessoasAtivo()&&state.audience==='servidor'){

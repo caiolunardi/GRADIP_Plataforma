@@ -11,6 +11,9 @@ import * as R from '../../shared/grade-horaria/regras.mjs';
 export const PAPEL_DA_ROTA = Object.freeze({ 'fluxo-grade-docente': 'docente', 'fluxo-grade': 'secretaria', 'fluxo-grade-consolidacao': 'graduacao' });
 const CONSULTA = { docente: 'GH.DOCENTE.CONSULTAR', secretaria: 'GH.DEPARTAMENTO.CONSULTAR', graduacao: 'GH.GRADUACAO.CONSULTAR' };
 const GRAVAR = { docente: 'GH.FICHA.SALVAR', secretaria: 'GH.CONFERENCIA.SALVAR', graduacao: 'GH.TURMA.SALVAR' };
+// Operações em que o mestre pode agir "como" outra pessoa (ver como, 07/12/2026).
+const COM_COMO = new Set(['GH.DOCENTE.CONSULTAR', 'GH.PARTICIPACAO.SALVAR', 'GH.FICHA.SALVAR', 'GH.DEPARTAMENTO.CONSULTAR', 'GH.CONFERENCIA.SALVAR', 'GH.MINISTRANTE.SALVAR', 'GH.ENTREGA.ENVIAR']);
+export const comComo = (codigo, dados, como) => (como && COM_COMO.has(codigo) ? { ...dados, como } : dados);
 export const ghHost = (papel) => `<section data-gh-host data-papel="${esc(papel)}" aria-label="Grade horária"><p role="status">Carregando a grade horária…</p></section>`;
 
 export const MENSAGENS = Object.freeze({
@@ -22,7 +25,8 @@ export const MENSAGENS = Object.freeze({
   ENTREGA_JA_ENVIADA: 'O departamento já encaminhou a grade. Agora ela é somente para consulta; correções passam pelo Serviço de Graduação.',
   VERSAO_SUPERADA: 'Outra pessoa alterou esta disciplina enquanto você editava. O que você digitou foi mantido; confira a versão atual antes de salvar de novo.',
   GRADE_ALTERADA: 'A grade mudou desde que você abriu esta tela. Atualize e confira de novo.',
-  TURMA_OBRIGATORIA: 'O horário e as vagas das obrigatórias são definidos pelo Serviço de Graduação. O docente só informa a participação.',
+  TURMA_OBRIGATORIA: 'O horário e as vagas de Psicologia das obrigatórias são definidos pelo Serviço de Graduação.',
+  VER_COMO_SO_MESTRE: 'Só o administrador pode usar o “ver como”.',
   TURMA_NAO_TEORICA: 'Disciplinas práticas seguem fluxo próprio, depois das teóricas.',
   HORARIO_DA_GRADUACAO: 'Este horário foi autorizado pela CG e só o Serviço de Graduação pode alterá-lo.',
   PRAZO_ENCERRADO: 'O prazo de envio terminou. Procure o Serviço de Graduação para prorrogação.',
@@ -30,7 +34,7 @@ export const MENSAGENS = Object.freeze({
   DEPARTAMENTO_SEM_TURMAS: 'Não há disciplinas teóricas do departamento neste semestre.',
   CICLO_JA_EXISTE: 'Já existe grade para este semestre.', ESTRUTURA_SEM_DISCIPLINAS: 'A Estrutura Curricular não tem disciplinas marcadas para a grade neste semestre.',
   PREPARACAO_INCOMPLETA: 'A preparação ainda tem pendências (modalidade, horário ou vagas das obrigatórias).',
-  PRAZO_NO_PASSADO: 'Escolha uma data de prazo futura.', PRAZO_NAO_PRORROGA: 'A prorrogação precisa ser para uma data posterior ao prazo atual.',
+  PRAZO_NO_PASSADO: 'Escolha um dia e uma hora de prazo no futuro.', PRAZO_NAO_PRORROGA: 'A prorrogação precisa ser para um momento posterior ao prazo atual.',
   PRATICA_SEM_HORARIO: 'Disciplina prática não recebe dia e horário neste fluxo.', VAGAS_NAO_REGISTRADAS: 'Marque “turma aberta” só depois de registrar as vagas.',
   MINISTRANTE_SEM_VINCULO_DOCENTE: 'Um dos ministrantes escolhidos não tem vínculo docente ativo.',
   SEM_HORARIO: 'Falta informar o dia e o horário.', ENCONTROS_DEMAIS: 'Use no máximo 5 encontros semanais.', ENCONTRO_INVALIDO: 'Um dos encontros está incompleto.',
@@ -42,6 +46,8 @@ export const MENSAGENS = Object.freeze({
 const mensagem = (e) => MENSAGENS[e?.codigo] ?? `${e?.message ?? 'Não foi possível concluir. Tente novamente.'}${e?.codigo ? ` (código ${e.codigo})` : ''}`;
 const data = (v) => (v ? new Date(v).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '');
 const dia = (v) => (v ? new Date(v).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '');
+// Prazo com dia e hora (07/12/2026), sempre no horário de São Paulo.
+export const prazoTexto = (v) => (v ? `${dia(v)} às ${new Date(v).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}` : '');
 const btn = (rotulo, acao, extra = '', classe = 'btn-secondary') => `<button type="button" class="btn ${classe}" data-gh="${acao}" ${extra}>${rotulo}</button>`;
 const periodo = (c) => (c ? `${c.ano}/${c.semestre}` : '');
 const tipo = (t) => (t.tipo ? R.TIPOS[t.tipo] : 'Outros cursos');
@@ -55,7 +61,7 @@ function aviso(s) {
 }
 function cabecalho(c, papel) {
   if (!c.ciclo) return `<section class="panel"><h2>Grade horária</h2><p>${papel === 'graduacao' ? 'Nenhum semestre criado ainda.' : 'A grade do próximo semestre ainda não foi liberada aos departamentos.'}</p>${btn('Atualizar', 'carregar')}</section>`;
-  const prazo = c.ciclo.prazo_envio ? `Prazo de envio: ${dia(c.ciclo.prazo_envio)} (até 23h59).` : '';
+  const prazo = c.ciclo.prazo_envio ? `Prazo de envio: ${prazoTexto(c.ciclo.prazo_envio)} (horário de Brasília).` : '';
   const dep = c.departamento ? ` · ${esc(c.departamento.sigla)}` : '';
   const enviado = papel === 'secretaria' ? (c.entrega ? `<p class="notice notice-info">Encaminhada em ${esc(data(c.entrega.enviada_em))} por ${esc(c.entrega.enviada_por ?? '')}. A grade do departamento agora é somente para consulta.</p>` : '')
     : papel === 'docente' && c.enviado ? '<p class="notice notice-info">O departamento já encaminhou a grade. As fichas agora são somente para consulta.</p>' : '';
@@ -85,10 +91,15 @@ const completos = (lista) => lista.filter((e) => Number.isInteger(e.dia) && Numb
 export function problemasDoRascunho(t, r, todas, papel) {
   const turma = { ...t, modalidade: r.modalidade || t.modalidade };
   if (!R.ehTeorica(turma)) return [];
+  if (papel !== 'graduacao' && R.ehObrigatoria(t)) return []; // horário da Graduação, não editável aqui
   if (r.oferta === 'NAO_OFERECIDA' && R.ehOptativa(turma)) return [];
   if (!r.encontros.length) return [];
   if (completos(r.encontros).length !== r.encontros.length) return [{ codigo: 'ENCONTRO_INVALIDO', mensagem: 'Complete o dia, o início e o fim de cada encontro ou retire o encontro vazio.' }];
-  return R.problemasDoHorario(turma, completos(r.encontros), todas, { excecaoCg: papel === 'graduacao' ? r.excecao_cg : Boolean(t.excecao_cg), exigirDuracao: R.ehOptativa(turma) });
+  const excecaoCg = papel === 'graduacao' ? r.excecao_cg : Boolean(t.excecao_cg);
+  // Horário gravado que só passou a cruzar uma obrigatória porque ela mudou
+  // depois fica como está (07/12/2026): não impede salvar o resto.
+  const mudou = JSON.stringify(completos(r.encontros)) !== JSON.stringify(t.encontros ?? []) || turma.modalidade !== t.modalidade || excecaoCg !== Boolean(t.excecao_cg);
+  return R.problemasDoHorario(turma, completos(r.encontros), todas, { excecaoCg, exigirDuracao: R.ehOptativa(turma) }).filter((p) => mudou || p.codigo !== 'CONFLITO_OBRIGATORIA');
 }
 const opcoes = (lista, valor, rotulo) => `<option value="">—</option>${lista.map((v) => `<option value="${v}" ${v === valor ? 'selected' : ''}>${rotulo(v)}</option>`).join('')}`;
 
@@ -116,11 +127,17 @@ export function renderFicha(s, papel) {
     ${s.sugestoes ? (sugestoes ? `<div class="gh-sugestoes" role="group" aria-label="Sugestões">${sugestoes}</div>` : '<p>Nenhum horário livre com esses filtros.</p>') : ''}` : ''}
     ${problemas.length ? `<ul class="notice notice-warning" role="alert" data-gh-problemas>${problemas.map((p) => `<li>${esc(p.mensagem)}</li>`).join('')}</ul>` : ''}
   </fieldset>`;
-  const vagaCampo = ([k, rotulo]) => `<label class="field"><span>Vagas: ${rotulo}</span><input name="vaga_${k}" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${r.vagas?.[k] ?? ''}" ${r.conforme ? 'disabled' : ''}></label>`;
+  const extra = (k) => R.PUBLICOS_EXTRAS.includes(k);
+  const vagaCampo = ([k, rotulo]) => `<label class="field"><span>Vagas: ${rotulo}${extra(k) ? ' (opcional)' : grad && obrig ? '' : ' *'}</span><input name="vaga_${k}" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${r.vagas?.[k] ?? ''}" ${r.conforme ? 'disabled' : ''}></label>`;
   const anterior = t.anterior ? `<p>Oferecimento anterior (${esc(t.anterior.periodo.slice(0, 4))}/${esc(t.anterior.periodo.slice(4))}): ${R.PUBLICOS.map(([k, rot]) => `${rot} ${t.anterior.vagas[k] ?? '—'}`).join(' · ')}.</p>` : '';
-  const vagas = naoOferta || (obrig && !grad) ? '' : `<fieldset><legend>Vagas</legend>${anterior}<div class="field-grid">${R.PUBLICOS.map(vagaCampo).join('')}</div>
+  const publicos = obrig && !grad ? R.PUBLICOS.filter(([k]) => extra(k)) : R.PUBLICOS;
+  const total = obrig && !grad ? { ...r.vagas, psicologia: t.vagas.psicologia } : r.vagas;
+  const capacidade = r.conforme ? '' : R.avisoCapacidade(total);
+  const vagas = naoOferta ? '' : `<fieldset><legend>${obrig && !grad ? 'Vagas para outros públicos (opcional)' : 'Vagas'}</legend>${anterior}
+    <p class="muted">Vagas para livres USP, intercambistas e 60+ são opcionais: em branco, não há oferta para esse público.</p><div class="field-grid">${publicos.map(vagaCampo).join('')}</div>
+    ${capacidade ? `<p class="notice notice-warning" role="status" data-gh-capacidade>${esc(capacidade)}</p>` : ''}
     ${obrig ? '' : `<label class="field"><input type="checkbox" name="conforme" ${r.conforme ? 'checked' : ''}> Definir vagas conforme oferecimento anterior</label><p class="muted">Com esta marcação as vagas ficam em branco; o Serviço de Graduação confere o oferecimento anterior e registra as vagas.</p>`}</fieldset>`;
-  const oferta = obrig ? `<p>Obrigatória: ${t.vagas.psicologia ?? '—'} vagas e horário definidos pelo Serviço de Graduação.</p>` : `<fieldset><legend>Será oferecida neste semestre?</legend>
+  const oferta = obrig ? (grad ? '' : `<p>Obrigatória: horário e ${t.vagas.psicologia ?? '—'} vagas de Psicologia definidos pelo Serviço de Graduação. Se quiser, ofereça vagas a outros públicos.</p>`) : `<fieldset><legend>Será oferecida neste semestre?</legend>
     <label class="field"><input type="radio" name="oferta" value="OFERECIDA" ${r.oferta === 'OFERECIDA' ? 'checked' : ''}> Sim</label>
     <label class="field"><input type="radio" name="oferta" value="NAO_OFERECIDA" ${r.oferta === 'NAO_OFERECIDA' ? 'checked' : ''}> Não</label>
     ${naoOferta ? `<label class="field"><span>Justificativa da não oferta *</span><textarea name="justificativa" maxlength="${R.LIMITE_JUSTIFICATIVA}">${esc(r.justificativa)}</textarea></label>` : ''}</fieldset>`;
@@ -134,7 +151,7 @@ export function renderFicha(s, papel) {
   const bloqueado = problemas.length > 0 || s.busy;
   return `<dialog class="panel gh-ficha" open data-gh-ficha aria-labelledby="gh-ficha-titulo"><h2 id="gh-ficha-titulo"><span class="mono">${esc(t.codigo)}</span> ${esc(t.nome)}</h2>
     <p>${esc(tipo(t))}${t.periodo_psicologo ? ` · ${t.periodo_psicologo}º semestre (Psicólogo)` : t.periodo_ideal ? ` · ${t.periodo_ideal}º semestre` : ''} · ${t.creditos_aula ?? '—'} créditos-aula · ${esc(t.departamento ?? R.ROTULO_GRUPO[t.grupo] ?? '')}</p>
-    <p>Ministrantes: ${esc(nomes(t) || 'nenhum')}</p>${conflito}
+    <p>Ministrantes: ${esc(nomes(t) || 'nenhum')}</p>${(t.avisos ?? []).map((a) => `<p class="notice notice-info">${esc(a)}</p>`).join('')}${conflito}
     <form data-gh-form novalidate><fieldset ${s.busy ? 'disabled' : ''}>${oferta}${horario}${vagas}${graduacao}
     <div class="form-footer">${btn('Salvar', 'salvar', bloqueado ? 'disabled' : '', 'btn-primary')} ${btn('Fechar', 'fechar')}</div></fieldset></form></dialog>`;
 }
@@ -155,19 +172,24 @@ function linhaTurma(t, papel, c, s) {
   if (papel === 'docente' && R.ehTeorica(t) && !enviado) {
     acoes.push(t.ministro ? btn('Não vou ministrar', 'participar', `data-id="${esc(t.id)}" data-ministra="0"`) : btn('Vou ministrar', 'participar', `data-id="${esc(t.id)}" data-ministra="1"`));
     if (t.ministro && R.ehOptativa(t)) acoes.push(btn('Preencher ficha', 'abrir', `data-id="${esc(t.id)}"`, 'btn-primary'));
+    if (t.ministro && R.ehObrigatoria(t)) acoes.push(btn('Vagas para outros públicos', 'abrir', `data-id="${esc(t.id)}"`));
   }
   if (papel === 'secretaria' && R.ehTeorica(t) && !enviado && t.conferida_por_mim !== false) {
     if (R.ehOptativa(t)) acoes.push(btn('Conferir ficha', 'abrir', `data-id="${esc(t.id)}"`));
+    if (R.ehObrigatoria(t)) acoes.push(btn('Vagas para outros públicos', 'abrir', `data-id="${esc(t.id)}"`));
     acoes.push(`<label class="field gh-inline"><span class="sr-only">Docente para ${esc(t.codigo)}</span><select data-gh-docente="${esc(t.id)}"><option value="">Incluir ministrante…</option>${(c.docentes ?? []).filter((d) => !(t.ministrantes ?? []).some((m) => m.pessoa_id === d.pessoa_id)).map((d) => `<option value="${esc(d.pessoa_id)}">${esc(d.nome)}</option>`).join('')}</select></label>`);
     for (const m of t.ministrantes ?? []) if (m.departamento_id === c.departamento?.id) acoes.push(btn(`Retirar ${esc(m.nome)}`, 'retirar-ministrante', `data-id="${esc(t.id)}" data-pessoa="${esc(m.pessoa_id)}"`));
   }
   if (papel === 'graduacao') acoes.push(btn('Editar', 'abrir', `data-id="${esc(t.id)}"`));
   const pend = (t.pendencias ?? []).length ? `<ul class="gh-pendencias">${t.pendencias.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : '';
   const aval = t.situacao470 && t.situacao470.departamentos.length ? `<small>Avais: ${t.situacao470.comAval.length} de ${t.situacao470.departamentos.length}${t.situacao470.pronta ? ' (completa)' : ''}</small>` : '';
-  const vagas = R.ehOptativa(t) && t.oferta === 'OFERECIDA' ? (t.vagas_conforme_anterior ? 'conforme oferecimento anterior' : `${R.vagasTotal(t.vagas)} vagas`) : R.ehObrigatoria(t) ? `${t.vagas.psicologia ?? '—'} vagas` : '';
+  const detalhe = R.PUBLICOS.filter(([k]) => R.PUBLICOS_EXTRAS.includes(k) && Number(t.vagas?.[k]) > 0).map(([k, rot]) => `${t.vagas[k]} ${rot}`).join(', ');
+  const vagas = (R.ehOptativa(t) && t.oferta === 'OFERECIDA') || R.ehObrigatoria(t) ? (t.vagas_conforme_anterior ? 'conforme oferecimento anterior' : `${R.vagasTotal(t.vagas)} vagas${detalhe ? ` (${t.vagas.psicologia ?? 0} Psicologia; ${detalhe})` : ''}`) : '';
+  const lotada = !t.vagas_conforme_anterior && R.vagasTotal(t.vagas) > R.CAPACIDADE_CONFORTAVEL ? `<br><small class="gh-alerta">acima de ${R.CAPACIDADE_CONFORTAVEL}: confirmar sala</small>` : '';
+  const avisos = (t.avisos ?? []).length ? `<ul class="gh-avisos">${t.avisos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : '';
   return `<tr data-gh-turma="${esc(t.id)}"><th scope="row"><span class="mono">${esc(t.codigo)}</span><br>${esc(t.nome)}</th><td>${esc(tipo(t))}${t.periodo_psicologo ? `<br><small>${t.periodo_psicologo}º sem. Psicólogo</small>` : ''}</td>
-    <td>${esc(R.ehTeorica(t) ? horarios(t) : '—')}${t.excecao_cg ? '<br><small>autorizado pela CG</small>' : ''}</td><td>${esc(nomes(t) || '—')}</td><td>${esc(vagas)}${t.turma_aberta ? '<br><small>turma aberta</small>' : ''}</td>
-    <td>${esc(situacao(t, papel))}${aval}${pend}</td><td class="gh-acoes">${acoes.join(' ')}</td></tr>`;
+    <td>${esc(R.ehTeorica(t) ? horarios(t) : '—')}${t.excecao_cg ? '<br><small>autorizado pela CG</small>' : ''}</td><td>${esc(nomes(t) || '—')}</td><td>${esc(vagas)}${lotada}${t.turma_aberta ? '<br><small>turma aberta</small>' : ''}</td>
+    <td>${esc(situacao(t, papel))}${aval}${pend}${avisos}</td><td class="gh-acoes">${acoes.join(' ')}</td></tr>`;
 }
 function tabela(turmas, papel, c, s) {
   if (!turmas.length) return '<p>Nenhuma disciplina.</p>';
@@ -191,7 +213,7 @@ function renderSecretaria(s) {
 function renderDocente(s) {
   const c = s.dados;
   const minhas = c.turmas.filter((t) => t.ministro), outras = c.turmas.filter((t) => !t.ministro);
-  return `${cabecalho(c, 'docente')}<section class="panel"><h3>Disciplinas em que você é ministrante</h3><p>Marque “Vou ministrar” nas disciplinas que vai lecionar. Não marcar não significa não oferta. Nas optativas, preencha a ficha: oferta, horário e vagas.</p>${tabela(minhas, 'docente', c, s)}</section>
+  return `${cabecalho(c, 'docente')}<section class="panel"><h3>Disciplinas em que você é ministrante</h3><p>Marque “Vou ministrar” nas disciplinas que vai lecionar. Não marcar não significa não oferta. Nas optativas, preencha a ficha: oferta, horário e vagas. Nas obrigatórias, se quiser, ofereça vagas a livres USP, intercambistas e 60+.</p>${tabela(minhas, 'docente', c, s)}</section>
     <section class="panel"><h3>Demais disciplinas do departamento e 470</h3>${tabela(outras, 'docente', c, s)}</section>${renderQuadro(c.quadro, { semestre: s.semestre })}`;
 }
 function renderGraduacao(s) {
@@ -203,7 +225,7 @@ function renderGraduacao(s) {
   const prep = (c.preparacao ?? []).length ? `<ul>${c.preparacao.map((p) => `<li><span class="mono">${esc(p.codigo)}</span>: ${esc(p.motivo)}</li>`).join('')}</ul>` : '<p>Preparação completa.</p>';
   const pend = (c.pendencias ?? []).length ? `<ul>${c.pendencias.map((p) => `<li><span class="mono">${esc(p.codigo)}</span>: ${esc(p.motivo)}</li>`).join('')}</ul>` : '<p>Sem pendências da Graduação.</p>';
   const deps = (c.departamentos ?? []).map((d) => `<tr><th scope="row">${esc(d.sigla ?? '')}</th><td>${d.entrega ? `Encaminhada em ${esc(data(d.entrega.enviada_em))} por ${esc(d.entrega.enviada_por ?? '')}` : 'Aguardando'}</td></tr>`).join('');
-  const liberar = `<form data-gh-liberar class="field-grid"><label class="field"><span>${c.ciclo.situacao === 'LIBERADO' ? 'Prorrogar prazo para' : 'Prazo de envio'}</span><input type="date" name="prazo" value="${esc(s.prazo ?? '')}"></label>${btn(c.ciclo.situacao === 'LIBERADO' ? 'Prorrogar' : 'Liberar aos departamentos', 'liberar', '', 'btn-primary')}</form>`;
+  const liberar = `<form data-gh-liberar class="field-grid"><label class="field"><span>${c.ciclo.situacao === 'LIBERADO' ? 'Prorrogar prazo para' : 'Prazo de envio'}</span><input type="datetime-local" name="prazo" value="${esc(s.prazo ?? '')}"><small>Dia e hora (horário de Brasília), por exemplo 15/03 às 12:00.</small></label>${btn(c.ciclo.situacao === 'LIBERADO' ? 'Prorrogar' : 'Liberar aos departamentos', 'liberar', '', 'btn-primary')}</form>`;
   return `${cabecalho(c, 'graduacao')}<section class="panel"><div class="field-grid"><label class="field"><span>Semestre</span><select data-gh-ciclo>${ciclos}</select></label></div>
     <details><summary>Criar outro semestre</summary>${novo}</details></section>
     <section class="panel"><h3>${c.ciclo.situacao === 'LIBERADO' ? 'Prazo' : 'Preparação e liberação'}</h3>${c.ciclo.situacao === 'LIBERADO' ? '' : prep}${liberar}</section>
@@ -211,17 +233,37 @@ function renderGraduacao(s) {
     <section class="panel"><h3>Envios dos departamentos</h3><div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Departamento</th><th scope="col">Situação</th></tr></thead><tbody>${deps}</tbody></table></div></section>
     <section class="panel"><h3>Disciplinas</h3>${tabela(c.turmas, 'graduacao', c, s)}</section>${renderQuadro(c.quadro, { semestre: s.semestre })}`;
 }
+// "Ver como" do mestre: escolhe um docente ou um servidor de departamento e
+// vê a tela como ele; o que salvar vale de verdade, com autoria do mestre.
+export function renderVerComo(s, papel) {
+  const v = s.dados?.ver_como;
+  if (!v || papel === 'graduacao') return '';
+  const lista = (papel === 'docente' ? v.docentes : v.servidores) ?? [];
+  // O aviso só aparece quando a tela carregada já é a da pessoa escolhida.
+  const atual = s.como && v.atual === s.como ? lista.find((p) => p.pessoa_id === s.como) : null;
+  const opcoesPessoas = lista.map((p) => `<option value="${esc(p.pessoa_id)}" ${p.pessoa_id === s.como ? 'selected' : ''}>${esc(p.departamento ?? '')} · ${esc(p.nome)}${p.cargo ? ` (${esc(p.cargo)})` : ''}</option>`).join('');
+  const quem = papel === 'docente' ? 'do docente' : 'da secretaria';
+  return `<section class="panel gh-ver-como" aria-label="Ver como"><label class="field"><span>Ver como (só para o administrador)</span><select data-gh-como><option value="">Eu mesmo</option>${opcoesPessoas}</select></label>
+    ${atual ? `<p class="notice notice-warning" role="status" data-gh-vendo-como>Você está vendo a tela ${quem} como <strong>${esc(atual.nome)}</strong> (${esc(atual.departamento ?? '')}). O que salvar aqui vale de verdade e fica registrado em seu nome.</p>`
+      : `<p class="muted">Escolha ${papel === 'docente' ? 'um docente' : 'uma pessoa da secretaria'} para ver a tela como ela vê e testar o fluxo.</p>`}</section>`;
+}
 export function renderGh(s, papel) {
   if (s.carregando) return '<p role="status">Carregando a grade horária…</p>';
   if (!s.dados) return `${aviso(s)}<section class="panel"><h2>Acesso à grade horária</h2><p>Entre com a conta habilitada no GRADIP.</p><div data-gh-google></div>${btn('Tentar de novo', 'carregar')}</section>`;
+  if (s.trocandoComo || s.comoFalhou) return `${aviso(s)}${renderVerComo(s, papel)}${s.trocandoComo ? '<p role="status">Carregando a tela da pessoa escolhida…</p>' : ''}`;
   const corpo = papel === 'graduacao' ? renderGraduacao(s) : papel === 'secretaria' ? (s.dados.ciclo ? renderSecretaria(s) : cabecalho(s.dados, papel)) : s.dados.ciclo ? renderDocente(s) : cabecalho(s.dados, papel);
-  return `${aviso(s)}${corpo}${s.aberta ? renderFicha(s, papel) : ''}`;
+  return `${aviso(s)}${renderVerComo(s, papel)}${corpo}${s.aberta ? renderFicha(s, papel) : ''}`;
 }
 
 // Entrada da ficha para a operação de cada papel.
 export function dadosDaFicha(t, r, papel) {
   const d = { turma_id: t.id, versao: r.versao };
   const obrig = R.ehObrigatoria(t);
+  // Obrigatória pelo docente ou pela secretaria: só as vagas dos demais públicos.
+  if (obrig && papel !== 'graduacao') {
+    d.vagas = Object.fromEntries(R.PUBLICOS.map(([k]) => [k, k === 'psicologia' ? (t.vagas?.psicologia ?? null) : (r.vagas?.[k] === '' || r.vagas?.[k] === undefined ? null : r.vagas[k])]));
+    return d;
+  }
   if (papel === 'graduacao' || !obrig) {
     if (!obrig) d.oferta = r.oferta || null;
     if (!obrig && r.oferta === 'NAO_OFERECIDA') d.justificativa = r.justificativa;
@@ -260,22 +302,23 @@ export function criarControleGh({ config = trtConfig, onDirty = () => {} } = {})
     s.carregando = !s.dados; if (!manterOk) s.ok = ''; s.erro = '';
     paint();
     try {
-      const r = await api.operacao(CONSULTA[papel], s.ciclo ? { ciclo_id: s.ciclo } : {});
+      const r = await api.operacao(CONSULTA[papel], comComo(CONSULTA[papel], s.ciclo ? { ciclo_id: s.ciclo } : {}, s.como));
       if (stamp !== geracao) return;
-      s.dados = r.resultado;
+      s.dados = r.resultado; s.comoFalhou = false;
       if (s.aberta && !s.dados.turmas.some((t) => t.id === s.aberta)) { s.aberta = null; s.rascunho = null; }
     } catch (e) {
       if (stamp !== geracao) return;
       s.erro = mensagem(e);
       if (['SESSAO_AUSENTE', 'SESSAO_INVALIDA'].includes(e.codigo)) s.dados = null;
-    } finally { if (stamp === geracao) { s.carregando = false; paint(); } }
+      else if (s.como) s.comoFalhou = true; // não mostra a tela de outra pessoa por engano
+    } finally { if (stamp === geracao) { s.carregando = false; s.trocandoComo = false; paint(); } }
   }
   async function executar(codigo, dados, sucesso, { aoFalhar } = {}) {
     if (s.busy) return;
     const stamp = geracao;
     s.busy = true; s.erro = ''; s.ok = ''; paint();
     try {
-      await api.operacao(codigo, dados);
+      await api.operacao(codigo, comComo(codigo, dados, s.como));
       if (stamp !== geracao) return;
       await carregar();
       if (stamp !== geracao) return;
@@ -342,18 +385,19 @@ export function criarControleGh({ config = trtConfig, onDirty = () => {} } = {})
         else if (a === 'cancelar-envio') { s.confirmarEnvio = false; paint(); }
         else if (a === 'enviar') { s.confirmarEnvio = false; void executar('GH.ENTREGA.ENVIAR', { ciclo_id: s.dados.ciclo.id, assinatura: s.dados.assinatura }, 'Grade do departamento encaminhada ao Serviço de Graduação.'); }
         else if (a === 'criar') { const f = host.querySelector('[data-gh-novo]'); const ano = Number(f?.ano.value), semestre = Number(f?.semestre.value); s.novoAno = f?.ano.value; const id = crypto.randomUUID(), anterior = s.ciclo; s.ciclo = id; void executar('GH.CICLO.CRIAR', { id, ano, semestre }, 'Grade do semestre criada a partir da Estrutura Curricular.').then((ok) => { if (!ok) s.ciclo = anterior; }); }
-        else if (a === 'liberar') { const f = host.querySelector('[data-gh-liberar]'); s.prazo = f?.prazo.value; void executar('GH.CICLO.LIBERAR', { ciclo_id: s.dados.ciclo.id, versao: s.dados.ciclo.versao, prazo: s.prazo }, s.dados.ciclo.situacao === 'LIBERADO' ? 'Prazo prorrogado.' : 'Grade liberada aos departamentos.'); }
+        else if (a === 'liberar') { const f = host.querySelector('[data-gh-liberar]'); s.prazo = (f?.prazo.value ?? '').slice(0, 16); void executar('GH.CICLO.LIBERAR', { ciclo_id: s.dados.ciclo.id, versao: s.dados.ciclo.versao, prazo: s.prazo }, s.dados.ciclo.situacao === 'LIBERADO' ? 'Prazo prorrogado.' : 'Grade liberada aos departamentos.'); }
       }, o);
       host.addEventListener('change', (e) => {
         if (e.target.matches('[data-gh-semestre]')) { s.semestre = e.target.value; paint(); return; }
         if (e.target.matches('[data-gh-ciclo]')) { s.ciclo = e.target.value; s.aberta = null; void carregar(); return; }
+        if (e.target.matches('[data-gh-como]')) { s.como = e.target.value || null; s.trocandoComo = true; s.aberta = null; s.rascunho = null; s.confirmarEnvio = false; onDirty(false); void carregar(); return; }
         if (e.target.matches('[data-gh-docente]') && e.target.value) { void executar('GH.MINISTRANTE.SALVAR', { turma_id: e.target.dataset.ghDocente, pessoa_id: e.target.value, ministra: true }, 'Ministrante registrado.'); return; }
         if (!e.target.closest('[data-gh-form]')) return;
         lerForm(); onDirty(true);
         // Um só encontro: o fim acompanha o início pela duração dos créditos-aula.
         const t = turmaAberta();
         if (e.target.name === 'inicio' && t && s.rascunho.encontros.length === 1) { const fim = R.fimAutomatico(t, s.rascunho.encontros[0].inicio); if (fim) s.rascunho.encontros[0].fim = fim; }
-        if (['oferta', 'conforme', 'excecao_cg', 'inicio', 'fim', 'dia', 'modalidade'].includes(e.target.name)) paint();
+        if (['oferta', 'conforme', 'excecao_cg', 'inicio', 'fim', 'dia', 'modalidade'].includes(e.target.name) || e.target.name?.startsWith('vaga_')) paint();
       }, o);
       host.addEventListener('keydown', (e) => { if (e.key === 'Escape' && s.aberta) { s.aberta = null; s.rascunho = null; paint(); } }, o);
       host.addEventListener('submit', (e) => e.preventDefault(), o);

@@ -18,6 +18,7 @@ import {todas} from '../d1.mjs';
 import {alteracao} from './aud.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {sha256Hex} from '../impressao.mjs';
+import {mestreDaConta} from '../portal-politica.mjs';
 import {instrucoesPeriodo} from './ins.mjs';
 import {retratoEstrutura} from './ec/base-estrutura.mjs';
 import {efetivas} from './ec/estrutura.mjs';
@@ -32,10 +33,18 @@ const invalido=campo=>({motivo:'CAMPO_INVALIDO',...(campo?{campo}:{})});
 const so=(d,campos)=>Object.keys(d).some(k=>!campos.includes(k));
 const unidadeAtiva=u=>`EXISTS(SELECT 1 FROM ins_unidades AS u WHERE u.id=${u} AND u.encerrada_em IS NULL)`;
 // Departamento do vínculo ativo (um por pessoa e tipo, pes_vinculos_ativo).
-const depDo=tipo=>`(SELECT v.unidade_id FROM pes_vinculos AS v WHERE v.pessoa_id=${ATOR} AND v.tipo_codigo='${tipo}' AND v.encerrado_em IS NULL AND ${unidadeAtiva('v.unidade_id')})`;
+// "Ver como" (decisão de 07/12/2026): o mestre testa as telas do docente e
+// da secretaria no lugar de uma pessoa ($como). As regras de escopo usam essa
+// pessoa; a autoria das gravações continua sendo a do mestre (ATOR). Quem
+// não é mestre e manda $como é recusado no batch pela precondição
+// VER_COMO_SO_MESTRE, que vem antes de toda escrita e leitura (comVerComo);
+// a consulta do mestre já resolve a pessoa no montar (pessoaEfetiva).
+// (Repetir aqui a expressão do mestre estoura a profundidade do SQLite.)
+export const PESSOA=`coalesce($como,${ATOR})`;
+const depDo=tipo=>`(SELECT v.unidade_id FROM pes_vinculos AS v WHERE v.pessoa_id=${PESSOA} AND v.tipo_codigo='${tipo}' AND v.encerrado_em IS NULL AND ${unidadeAtiva('v.unidade_id')})`;
 export const DEP_DOCENTE=depDo('DOCENTE'),DEP_SECRETARIA=depDo('SERVIDOR');
 const TURMA='(SELECT ciclo_id FROM gh_turmas WHERE id=$entidade)';
-const MINISTRANTE_DA_CONTA=`EXISTS(SELECT 1 FROM gh_ministrantes WHERE turma_id=$entidade AND pessoa_id=${ATOR} AND retirado_em IS NULL)`;
+const MINISTRANTE_DA_CONTA=`EXISTS(SELECT 1 FROM gh_ministrantes WHERE turma_id=$entidade AND pessoa_id=${PESSOA} AND retirado_em IS NULL)`;
 const doDepartamento=dep=>`EXISTS(SELECT 1 FROM gh_turmas AS t WHERE t.id=$entidade AND (t.departamento_id=${dep} OR (t.grupo='INTER' AND EXISTS(SELECT 1 FROM gh_ministrantes AS m WHERE m.turma_id=t.id AND m.retirado_em IS NULL AND m.departamento_id=${dep}))))`;
 // Escopos (A): a pessoa e o objeto.
 export const ESCOPO={
@@ -98,30 +107,44 @@ export async function retratoCiclo(db,cicloId){
  return {ciclo:{id:ciclo.id,periodo:ciclo.periodo_letivo_id,ano:ciclo.ano,semestre:ciclo.semestre,situacao:ciclo.situacao,prazo_envio:ciclo.prazo_envio,liberado_em:ciclo.liberado_em,revisao:ciclo.revisao,revisao_fixos:ciclo.revisao_fixos,versao:ciclo.versao,horarios_de:ciclo.horarios_de_ciclo_id},turmas,avais,entregas};
 }
 const cicloAtual=async(db,cicloId,{liberado=false}={})=>cicloId??(await linhas(db,`SELECT id FROM gh_ciclos ${liberado?"WHERE situacao='LIBERADO' ":''}ORDER BY periodo_letivo_id DESC LIMIT 1`))[0]?.id??null;
-const depDaConta=async(db,conta,tipo)=>(await linhas(db,`SELECT v.unidade_id AS id,u.sigla FROM ace_identidades AS i JOIN pes_vinculos AS v ON v.pessoa_id=i.pessoa_id JOIN ins_unidades AS u ON u.id=v.unidade_id WHERE i.id=$conta AND v.tipo_codigo=$tipo AND v.encerrado_em IS NULL AND u.encerrada_em IS NULL`,{conta,tipo}))[0]??null;
 const pessoaDaConta=async(db,conta)=>(await linhas(db,'SELECT pessoa_id FROM ace_identidades WHERE id=$conta',{conta}))[0]?.pessoa_id??null;
+const ehMestre=async(db,conta)=>(await linhas(db,`SELECT 1 AS ok WHERE ${mestreDaConta}`,{conta})).length>0;
+// Pessoa cujas regras valem nesta chamada: a do "ver como", só para o mestre.
+const pessoaEfetiva=async(db,conta,como)=>como&&await ehMestre(db,conta)?como:pessoaDaConta(db,conta);
+const depDaPessoa=async(db,pessoa,tipo)=>pessoa?(await linhas(db,`SELECT v.unidade_id AS id,u.sigla FROM pes_vinculos AS v JOIN ins_unidades AS u ON u.id=v.unidade_id WHERE v.pessoa_id=$pessoa AND v.tipo_codigo=$tipo AND v.encerrado_em IS NULL AND u.encerrada_em IS NULL`,{pessoa,tipo}))[0]??null:null;
+const depDaConta=async(c,tipo)=>depDaPessoa(c.db,await pessoaEfetiva(c.db,c.p.conta,c.como),tipo);
+// Quem o mestre pode escolher no "ver como": docentes e servidores dos
+// departamentos (com o cargo, para achar a secretaria).
+async function opcoesVerComo(db,conta,como){
+ if(!await ehMestre(db,conta))return null;
+ const pessoas=await linhas(db,`SELECT p.id AS pessoa_id,p.nome,v.tipo_codigo AS tipo,v.cargo,u.sigla AS departamento FROM pes_vinculos AS v JOIN pes_pessoas AS p ON p.id=v.pessoa_id JOIN ins_unidades AS u ON u.id=v.unidade_id
+  WHERE v.tipo_codigo IN ('DOCENTE','SERVIDOR') AND v.encerrado_em IS NULL AND u.encerrada_em IS NULL AND u.ambito='IPUSP' AND u.tipo_codigo='DEPARTAMENTO' AND p.arquivada_em IS NULL AND p.incorporada_por_id IS NULL ORDER BY u.sigla,p.nome`);
+ return {atual:como??null,docentes:pessoas.filter(x=>x.tipo==='DOCENTE'),servidores:pessoas.filter(x=>x.tipo==='SERVIDOR')};
+}
 // Quadro: tudo o que tem horário no ciclo, com o detalhe mínimo (§9.5).
 // Vagas, ministrantes e justificativas de outros departamentos não entram.
 const noQuadro=t=>({id:t.id,codigo:t.codigo,nome:t.nome,grupo:t.grupo,departamento:t.departamento,modalidade:t.modalidade,tipo:t.tipo,periodo_ideal:t.periodo_ideal,tipo_psicologo:t.tipo_psicologo,periodo_psicologo:t.periodo_psicologo,creditos_aula:t.creditos_aula,oferta:t.oferta,encontros:t.encontros});
 const quadro=r=>r.turmas.filter(t=>R.ehTeorica(t)&&t.oferta!=='NAO_OFERECIDA'&&t.encontros.length).map(noQuadro);
 const enviado=(r,dep)=>r.entregas.some(e=>e.departamento_id===dep);
-const comPendencias=(r,t)=>({...t,pendencias:R.pendenciasDaTurma(t,r.turmas),situacao470:R.ehInter(t)?R.situacao470(t,r.avais):null});
+const comPendencias=(r,t)=>({...t,pendencias:R.pendenciasDaTurma(t,r.turmas),avisos:R.conflitosPosteriores(t,r.turmas).map(x=>x.mensagem+' O horário da obrigatória mudou depois; o conflito fica registrado e não impede o envio.'),situacao470:R.ehInter(t)?R.situacao470(t,r.avais):null});
 const leituraJson='SELECT $resultado AS dados WHERE '+MARCA;
 const vazioLeitura=(params,precondicao=[])=>({params:{...params},precondicao,escritas:[],leituras:[leituraJson]});
 
-async function consultaDocente({db,p,dados}){
- const pessoa=await pessoaDaConta(db,p.conta),dep=await depDaConta(db,p.conta,'DOCENTE');
+async function consultaDocente(c){
+ const {db,p,dados}=c;
+ const pessoa=await pessoaEfetiva(db,p.conta,c.como),dep=await depDaPessoa(db,pessoa,'DOCENTE');
  const id=await cicloAtual(db,dados.ciclo_id,{liberado:true}),r=id?await retratoCiclo(db,id):null;
- const base={papel:'DOCENTE',pessoa_id:pessoa,departamento:dep,ciclo:null,turmas:[],quadro:[]};
+ const base={papel:'DOCENTE',pessoa_id:pessoa,departamento:dep,ciclo:null,turmas:[],quadro:[],ver_como:await opcoesVerComo(db,p.conta,c.como)};
  if(!r||r.ciclo.situacao!=='LIBERADO')return vazioLeitura({resultado:JSON.stringify(base),dep:dep?.id??null},[mesmoDep(DEP_DOCENTE,'departamento')]);
  const turmas=r.turmas.filter(t=>t.grupo==='INTER'||(dep&&t.departamento_id===dep.id)).map(t=>({...comPendencias(r,t),ministro:t.ministrantes.some(m=>m.pessoa_id===pessoa)}));
  const res={...base,ciclo:r.ciclo,enviado:dep?enviado(r,dep.id):false,turmas,quadro:quadro(r)};
  return vazioLeitura({resultado:JSON.stringify(res),dep:dep?.id??null},[mesmoDep(DEP_DOCENTE,'departamento')]);
 }
-async function consultaSecretaria({db,p,dados}){
- const dep=await depDaConta(db,p.conta,'SERVIDOR');
+async function consultaSecretaria(c){
+ const {db,p,dados}=c;
+ const dep=await depDaConta(c,'SERVIDOR');
  const id=await cicloAtual(db,dados.ciclo_id,{liberado:true}),r=id?await retratoCiclo(db,id):null;
- const base={papel:'SECRETARIA',departamento:dep,ciclo:null,turmas:[],quadro:[],docentes:[]};
+ const base={papel:'SECRETARIA',departamento:dep,ciclo:null,turmas:[],quadro:[],docentes:[],ver_como:await opcoesVerComo(db,p.conta,c.como)};
  if(!r||r.ciclo.situacao!=='LIBERADO')return vazioLeitura({resultado:JSON.stringify(base),dep:dep?.id??null},[mesmoDep(DEP_SECRETARIA,'departamento')]);
  const turmas=r.turmas.filter(t=>t.grupo==='INTER'||(dep&&t.departamento_id===dep.id)).map(t=>({...comPendencias(r,t),conferida_por_mim:R.conferidaPor(t,dep?.id)}));
  const docentes=dep?await linhas(db,`SELECT p.id AS pessoa_id,p.nome FROM pes_vinculos AS v JOIN pes_pessoas AS p ON p.id=v.pessoa_id WHERE v.tipo_codigo='DOCENTE' AND v.encerrado_em IS NULL AND v.unidade_id=$d AND p.arquivada_em IS NULL AND p.incorporada_por_id IS NULL ORDER BY p.nome`,{d:dep.id}):[];
@@ -149,6 +172,7 @@ export function pendenciasDaGraduacao(r){
   if(!R.ehTeorica(t))continue;
   if(R.ehInter(t)&&!t.ministrantes.length&&t.oferta!=='NAO_OFERECIDA')p.push({turma_id:t.id,codigo:t.codigo,tipo:'470_SEM_MINISTRANTE',motivo:'470 sem ministrante: não abre turma; tratar com o presidente da CG'});
   if(t.vagas_conforme_anterior)p.push({turma_id:t.id,codigo:t.codigo,tipo:'VAGAS_CONFORME_ANTERIOR',motivo:'Registrar as vagas conforme o oferecimento anterior'});
+  for(const x of R.conflitosPosteriores(t,r.turmas))p.push({turma_id:t.id,codigo:t.codigo,tipo:'CONFLITO_APOS_MUDANCA',motivo:`Cruza a obrigatória ${x.obrigatoria.codigo} (${x.obrigatoria.horario}) depois da mudança do horário dela; fica como está, para conhecimento`});
  }
  return p;
 }
@@ -182,6 +206,12 @@ function validarFicha(d,extra=[]){
 // Normaliza a ficha como será gravada. Não oferta não guarda horário nem
 // vagas (§9.6); a marcação de vagas trava os campos (§9.4).
 function fichaNova(t,d,{graduacao=false}={}){
+ // Obrigatória fora da Graduação: horário e as 70 vagas de Psicologia são
+ // fixos; o docente (ou a secretaria) pode oferecer vagas dos demais públicos.
+ if(!graduacao&&R.ehObrigatoria(t)){
+  const v=d.vagas===undefined?t.vagas:R.lerVagas(d.vagas);
+  return {oferta:'OFERECIDA',justificativa:null,encontros:t.encontros,vagas:{...v,psicologia:t.vagas.psicologia},conforme:false};
+ }
  const oferta=R.ehObrigatoria(t)?'OFERECIDA':(d.oferta===undefined?t.oferta:d.oferta);
  const justificativa=oferta==='NAO_OFERECIDA'?(R.textoLimpo(d.justificativa===undefined?t.justificativa:d.justificativa)||null):null;
  let encontros=d.encontros===undefined?t.encontros:R.lerEncontros(d.encontros);
@@ -189,7 +219,6 @@ function fichaNova(t,d,{graduacao=false}={}){
  let vagas=d.vagas===undefined?t.vagas:R.lerVagas(d.vagas);
  if(oferta==='NAO_OFERECIDA'){encontros=[];vagas=R.lerVagas(null);conforme=false;}
  if(conforme)vagas=R.lerVagas(null);
- if(!graduacao&&R.ehObrigatoria(t)){encontros=t.encontros;vagas=t.vagas;conforme=t.vagas_conforme_anterior;}
  return {oferta,justificativa,encontros,vagas,conforme};
 }
 const CAMPOS_AUD=['oferta','justificativa','encontros_json','vagas_psicologia','vagas_fora','vagas_intercambistas','vagas_sessenta','vagas_conforme_anterior'];
@@ -217,17 +246,18 @@ async function carregarTurma(db,id){
 }
 const turmaExiste=t=>condicao('turma','TURMA_INEXISTENTE',Boolean(t));
 // Ficha da optativa teórica, pelo ministrante (docente) ou pela secretaria.
-async function montarFicha({db,dados:d,p},papel){
+async function montarFicha(c,papel){
+ const {db,dados:d}=c;
  const {r,t}=await carregarTurma(db,d.turma_id);
- const dep=await depDaConta(db,p.conta,papel==='DOCENTE'?'DOCENTE':'SERVIDOR');
+ const dep=await depDaConta(c,papel==='DOCENTE'?'DOCENTE':'SERVIDOR');
  const DEP=papel==='DOCENTE'?DEP_DOCENTE:DEP_SECRETARIA;
  const pre=[turmaExiste(t),comDepartamento(dep),liberado,teorica,naoEnviado(DEP),versaoTurma,fixosIguais,mesmoDep(DEP,'departamento')];
  if(!t)return {params:{versao:d.versao,fixos:0,dep:dep?.id??null},precondicao:pre,escritas:[]};
- pre.push(condicao('optativa','TURMA_OBRIGATORIA',R.ehOptativa(t)));
+ pre.push(condicao('tipo','TURMA_OBRIGATORIA',R.ehOptativa(t)||R.ehObrigatoria(t)));
  const n=fichaNova(t,d);
- // Só o horário novo é validado aqui; um horário já gravado que passou a
- // conflitar (obrigatória mudou) aparece como pendência e bloqueia o envio,
- // mas não impede corrigir as vagas ou a oferta.
+ // Só o horário novo é validado aqui. Um horário já gravado que passou a
+ // conflitar porque a obrigatória mudou fica como está (decisão de
+ // 07/12/2026): vira aviso, não bloqueia o envio nem a correção das vagas.
  const mudouHorario=JSON.stringify(n.encontros)!==JSON.stringify(t.encontros);
  const problemas=mudouHorario?horarioAceito(t,n,r,{excecaoCg:t.excecao_cg}):[];
  // A exceção da CG é só da Graduação (§9.9): quem não é Graduação não
@@ -238,7 +268,7 @@ async function montarFicha({db,dados:d,p},papel){
 }
 const BASE={natureza:'ALTERACAO',exige:'PERFIL',entidade:'gh_turmas',uuids:['turma_id'],entidadeId:d=>d.turma_id,resultado:parse};
 
-export const operacoes=[
+const OPERACOES=[
  {codigo:'GH.DOCENTE.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',menu:MENU_DOCENTE,entidade:'gh_ciclos',entidadeId:d=>d.ciclo_id??null,escopo:ESCOPO.docente,
   validar:d=>so(d,['ciclo_id'])||(d.ciclo_id!==undefined&&!ehUuid(d.ciclo_id))?invalido():null,montar:consultaDocente,resultado:parse},
  {codigo:'GH.DEPARTAMENTO.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',menu:MENU_SECRETARIA,entidade:'gh_ciclos',entidadeId:d=>d.ciclo_id??null,escopo:ESCOPO.secretaria,
@@ -250,14 +280,14 @@ export const operacoes=[
  // oferta e não mexe na resposta de outro docente.
  {...BASE,codigo:'GH.PARTICIPACAO.SALVAR',menu:MENU_DOCENTE,escopo:ESCOPO.docenteNaTurma,
   validar:d=>so(d,['turma_id','ministra'])||!ehUuid(d.turma_id)||typeof d.ministra!=='boolean'?invalido():null,
-  montar:async({db,dados:d,p})=>{
-   const dep=await depDaConta(db,p.conta,'DOCENTE');
+  montar:async c=>{
+   const d=c.dados,dep=await depDaConta(c,'DOCENTE');
    return {params:{ministra:d.ministra?1:0,dep:dep?.id??null},precondicao:[comDepartamento(dep),liberado,teorica,naoEnviado(DEP_DOCENTE),mesmoDep(DEP_DOCENTE,'departamento')],
     escritas:[
-     `UPDATE gh_ministrantes SET retirado_em=${INSTANTE},retirado_por_pessoa_id=${ATOR} WHERE turma_id=$entidade AND pessoa_id=${ATOR} AND retirado_em IS NULL AND $ministra=0 AND ${MARCA}`,
-     `INSERT INTO gh_ministrantes(turma_id,pessoa_id,departamento_id,declarado_em,declarado_por_pessoa_id) SELECT $entidade,${ATOR},${DEP_DOCENTE},${INSTANTE},${ATOR} WHERE $ministra=1 AND NOT ${MINISTRANTE_DA_CONTA} AND ${MARCA}`,
+     `UPDATE gh_ministrantes SET retirado_em=${INSTANTE},retirado_por_pessoa_id=${ATOR} WHERE turma_id=$entidade AND pessoa_id=${PESSOA} AND retirado_em IS NULL AND $ministra=0 AND ${MARCA}`,
+     `INSERT INTO gh_ministrantes(turma_id,pessoa_id,departamento_id,declarado_em,declarado_por_pessoa_id) SELECT $entidade,${PESSOA},${DEP_DOCENTE},${INSTANTE},${ATOR} WHERE $ministra=1 AND NOT ${MINISTRANTE_DA_CONTA} AND ${MARCA}`,
      `UPDATE gh_turmas SET versao_departamental=versao_departamental+1,alterada_em=${INSTANTE},alterada_por_pessoa_id=${ATOR} WHERE id=$entidade AND ${MARCA}`,
-     alteracao({tabela:'gh_ministrantes',registro:'$entidade',campo:'pessoa_id',operacao:d.ministra?'INCLUSAO':'EXCLUSAO',...(d.ministra?{novo:ATOR}:{anterior:ATOR})})],
+     alteracao({tabela:'gh_ministrantes',registro:'$entidade',campo:'pessoa_id',operacao:d.ministra?'INCLUSAO':'EXCLUSAO',...(d.ministra?{novo:PESSOA}:{anterior:PESSOA})})],
     leituras:[devolverTurma]};
   }},
  {...BASE,codigo:'GH.FICHA.SALVAR',menu:MENU_DOCENTE,escopo:ESCOPO.ministrante,validar:d=>validarFicha(d),montar:c=>montarFicha(c,'DOCENTE')},
@@ -266,8 +296,8 @@ export const operacoes=[
  // departamento, na turma do departamento ou na 470 em que ele já está.
  {...BASE,codigo:'GH.MINISTRANTE.SALVAR',menu:MENU_SECRETARIA,escopo:ESCOPO.secretariaComDocente,uuids:['turma_id','pessoa_id'],
   validar:d=>so(d,['turma_id','pessoa_id','ministra'])||!ehUuid(d.turma_id)||!ehUuid(d.pessoa_id)||typeof d.ministra!=='boolean'?invalido():null,
-  montar:async({db,dados:d,p})=>{
-   const dep=await depDaConta(db,p.conta,'SERVIDOR');
+  montar:async c=>{
+   const d=c.dados,dep=await depDaConta(c,'SERVIDOR');
    const vigente=`EXISTS(SELECT 1 FROM gh_ministrantes WHERE turma_id=$entidade AND pessoa_id=$docente AND retirado_em IS NULL)`;
    return {params:{docente:d.pessoa_id,ministra:d.ministra?1:0,dep:dep?.id??null},precondicao:[comDepartamento(dep),liberado,teorica,naoEnviado(DEP_SECRETARIA),mesmoDep(DEP_SECRETARIA,'departamento')],
     escritas:[
@@ -281,8 +311,8 @@ export const operacoes=[
  // completo; o servidor revalida e grava o aval das 470 representadas.
  {codigo:'GH.ENTREGA.ENVIAR',natureza:'ALTERACAO',exige:'PERFIL',menu:MENU_SECRETARIA,entidade:'gh_ciclos',uuids:['ciclo_id'],entidadeId:d=>d.ciclo_id,escopo:ESCOPO.secretaria,resultado:parse,
   validar:d=>so(d,['ciclo_id','assinatura'])||!ehUuid(d.ciclo_id)||typeof d.assinatura!=='string'||!/^[0-9a-f]{64}$/.test(d.assinatura)?invalido():null,
-  montar:async({db,dados:d,p})=>{
-   const r=await retratoCiclo(db,d.ciclo_id),dep=await depDaConta(db,p.conta,'SERVIDOR');
+  montar:async c=>{
+   const {db,dados:d}=c,r=await retratoCiclo(db,d.ciclo_id),dep=await depDaConta(c,'SERVIDOR');
    const a=r&&dep?await assinaturaDoDepartamento(r,dep.id):{minhas:[],versoes:[],assinatura:null};
    const pendentes=r?a.minhas.filter(t=>R.pendenciasDaTurma(t,r.turmas).length):[];
    const avais=a.minhas.filter(R.ehInter).map(t=>({turma_id:t.id,versao:t.versao_departamental}));
@@ -325,7 +355,7 @@ export const operacoes=[
  {codigo:'GH.CICLO.LIBERAR',natureza:'ALTERACAO',exige:'PERFIL',menu:MENU_GRADUACAO,entidade:'gh_ciclos',uuids:['ciclo_id'],entidadeId:d=>d.ciclo_id,resultado:parse,
   validar:d=>so(d,['ciclo_id','versao','prazo'])||!ehUuid(d.ciclo_id)||!Number.isInteger(d.versao)||!prazoValido(d.prazo)?invalido():null,
   montar:async({db,dados:d})=>{
-   const r=await retratoCiclo(db,d.ciclo_id),prazo=fimDoDiaSaoPaulo(d.prazo);
+   const r=await retratoCiclo(db,d.ciclo_id),prazo=prazoSaoPaulo(d.prazo);
    const pend=r?pendenciasDaPreparacao(r):[];
    const prorrogacao=r?.ciclo.situacao==='LIBERADO';
    return {params:{prazo,versao:d.versao,pendencias:JSON.stringify(pend.slice(0,50).map(x=>x.codigo))},
@@ -356,10 +386,13 @@ export const operacoes=[
    const n=fichaNova(tt,d,{graduacao:true});
    const excecao=d.excecao_cg??t.excecao_cg,registro=excecao?(R.textoLimpo(d.excecao_cg_registro===undefined?t.excecao_cg_registro:d.excecao_cg_registro)||null):null;
    const aberta=d.turma_aberta??t.turma_aberta;
-   const problemas=R.ehTeorica(tt)?horarioAceito(tt,n,r,{excecaoCg:excecao}):[];
+   // Horário que não mudou e passou a cruzar uma obrigatória alterada depois
+   // fica como está (07/12/2026); o resto da ficha pode ser corrigido.
+   const mudou=JSON.stringify(n.encontros)!==JSON.stringify(t.encontros)||tt.modalidade!==t.modalidade||Boolean(excecao)!==Boolean(t.excecao_cg);
+   const problemas=R.ehTeorica(tt)?horarioAceito(tt,n,r,{excecaoCg:excecao}).filter(x=>mudou||x.codigo!=='CONFLITO_OBRIGATORIA'):[];
    if(problemas.length)pre.push(condicao('horario',problemas[0].codigo,false));
    if(!R.ehTeorica(tt)&&n.encontros.length)pre.push(condicao('pratica','PRATICA_SEM_HORARIO',false)); // §9.2
-   const comVagas=!n.conforme&&(R.ehObrigatoria(tt)?n.vagas.psicologia!==null:R.PUBLICOS.every(([k])=>n.vagas[k]!==null));
+   const comVagas=!n.conforme&&n.vagas.psicologia!==null; // demais públicos podem ficar em branco (07/12/2026)
    if(aberta&&!comVagas)pre.push(condicao('turma_aberta','VAGAS_NAO_REGISTRADAS',false)); // §9.4
    const fixos=t.tipo_psicologo==='OBRIGATORIA'&&(JSON.stringify(n.encontros)!==JSON.stringify(t.encontros)||tt.modalidade!==t.modalidade);
    const registrouVagas=t.vagas_conforme_anterior&&!n.conforme&&R.PUBLICOS.some(([k])=>n.vagas[k]!==null);
@@ -380,10 +413,26 @@ export const operacoes=[
   }},
 ];
 
-// O prazo é uma data; vale até o fim do dia em São Paulo (UTC−3, sem
-// horário de verão desde 2019).
-export const prazoValido=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
-export const fimDoDiaSaoPaulo=s=>new Date(Date.parse(s+'T23:59:59.999-03:00')).toISOString();
+// Operações do docente e da secretaria aceitam "como" (pessoa) só do mestre:
+// o batch recusa a chamada de qualquer outra conta (VER_COMO_SO_MESTRE).
+const COM_VER_COMO=new Set(['GH.DOCENTE.CONSULTAR','GH.PARTICIPACAO.SALVAR','GH.FICHA.SALVAR','GH.DEPARTAMENTO.CONSULTAR','GH.CONFERENCIA.SALVAR','GH.MINISTRANTE.SALVAR','GH.ENTREGA.ENVIAR']);
+function comVerComo(def){
+ return {...def,
+  validar:(d,ctx)=>{if(d?.como!==undefined&&d.como!==null&&!ehUuid(d.como))return invalido('como');const {como:_,...resto}=d??{};return def.validar(resto,ctx);},
+  montar:async c=>{const como=c.dados.como??null,{como:_,...dados}=c.dados;const r=await def.montar({...c,dados,como});
+   return {...r,params:{...r.params,como},precondicao:[['ver_como','VER_COMO_SO_MESTRE',`($como IS NULL OR ${mestreDaConta})`],
+    // O mestre passa pela autorização sem escopo; no "ver como" vale o escopo
+    // da pessoa escolhida (departamento, ministrante), conferido no batch.
+    ['ver_como_escopo','FORA_DO_ESCOPO',`($como IS NULL OR (${def.escopo}))`],...(r.precondicao??[])]};}};
+}
+export const operacoes=OPERACOES.map(op=>COM_VER_COMO.has(op.codigo)?comVerComo(op):op);
+
+// Prazo: dia e hora escolhidos pela Graduação, no horário de São Paulo
+// (UTC−3, sem horário de verão desde 2019). Ex.: "2027-03-15T12:00" vale
+// até 12h00 de 15/03. Só a data vale até 23h59 daquele dia.
+const PRAZO=/^(\d{4}-\d{2}-\d{2})(?:T([01]\d|2[0-3]):([0-5]\d))?$/;
+export const prazoValido=s=>{const m=typeof s==='string'?PRAZO.exec(s):null;return Boolean(m)&&new Date(m[1]+'T00:00:00Z').toISOString().slice(0,10)===m[1];};
+export const prazoSaoPaulo=s=>{const m=PRAZO.exec(s);return new Date(Date.parse(m[1]+(m[2]?`T${m[2]}:${m[3]}:00.000`:'T23:59:59.999')+'-03:00')).toISOString();};
 
 // Turmas do ciclo a partir da Estrutura Curricular (B10).
 export async function turmasDaEstrutura(db,{ano,semestre}){

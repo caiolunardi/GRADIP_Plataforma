@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../../shared/grade-horaria/regras.mjs';
-import { renderGh, renderQuadro, rascunhoDe, dadosDaFicha, problemasDoRascunho, MENSAGENS, PAPEL_DA_ROTA } from '../../src/modules/grade-horaria.js';
+import { renderGh, renderQuadro, rascunhoDe, dadosDaFicha, problemasDoRascunho, MENSAGENS, PAPEL_DA_ROTA, prazoTexto, comComo } from '../../src/modules/grade-horaria.js';
 
 const h = (dia, ini, fim) => ({ dia, inicio: R.minutos(ini), fim: R.minutos(fim) });
 const base = { modalidade: 'TEORICA', grupo: 'PSA', departamento: 'PSA', ministrantes: [], vagas: { psicologia: null, fora: null, intercambistas: null, sessenta: null }, versao: 1, versao_departamental: 1 };
@@ -41,7 +41,15 @@ test('pendências por turma no formato pedido (§9.4, §9.6, §9.10)', () => {
   assert.deepEqual(R.pendenciasDaTurma(OP), ['Falta responder se será oferecida']);
   assert.deepEqual(R.pendenciasDaTurma({ ...OP, oferta: 'NAO_OFERECIDA' }), ['Falta justificar a não oferta']);
   const com = { ...OP, oferta: 'OFERECIDA', ministrantes: [{ pessoa_id: 'p', departamento_id: 'd' }], encontros: [h(3, '08:00', '12:00')], vagas: { psicologia: 10, fora: 2, intercambistas: 1, sessenta: null } };
-  assert.deepEqual(R.pendenciasDaTurma(com, TODAS), ['Faltam vagas para 60+']);
+  // Livres USP, intercambistas e 60+ podem ficar em branco; Psicologia não (07/12/2026).
+  assert.deepEqual(R.pendenciasDaTurma(com, TODAS), []);
+  assert.deepEqual(R.pendenciasDaTurma({ ...com, vagas: { ...com.vagas, psicologia: null } }, TODAS), ['Faltam vagas para alunos de Psicologia']);
+  // Horário gravado que passou a cruzar uma obrigatória: aviso, não pendência.
+  const cruzando = { ...com, encontros: [h(2, '08:00', '10:00'), h(3, '08:00', '10:00')] };
+  assert.deepEqual(R.pendenciasDaTurma(cruzando, TODAS), []);
+  assert.equal(R.conflitosPosteriores(cruzando, TODAS)[0].obrigatoria.codigo, 'PSA9001');
+  assert.equal(R.avisoCapacidade({ psicologia: 70, fora: 5 }), '');
+  assert.match(R.avisoCapacidade({ psicologia: 70, fora: 10 }), /80 vagas.*Assistência Acadêmica/);
   assert.deepEqual(R.pendenciasDaTurma({ ...com, vagas_conforme_anterior: true }, TODAS), []);
   assert.match(R.pendenciasDaTurma({ ...com, vagas: { psicologia: 0, fora: 0, intercambistas: 0, sessenta: 0 } }, TODAS)[0], /sem nenhuma vaga/);
   assert.deepEqual(R.pendenciasDaTurma({ ...OP, grupo: 'INTER', oferta: 'OFERECIDA' }), [], '470 sem ministrante é da Graduação');
@@ -95,12 +103,27 @@ test('telas: rotas, quadro mínimo, ficha preserva o rascunho e monta a entrada 
   assert.deepEqual(dadosDaFicha(OP, { ...r, oferta: 'NAO_OFERECIDA', justificativa: 'x' }, 'docente'), { turma_id: 'op', versao: 1, oferta: 'NAO_OFERECIDA', justificativa: 'x' });
   const conforme = dadosDaFicha(OP, { ...r, conforme: true }, 'secretaria');
   assert.equal(conforme.vagas, null); assert.equal(conforme.vagas_conforme_anterior, true);
-  // Obrigatória: docente/secretaria não mandam horário nem vagas.
-  assert.deepEqual(dadosDaFicha(OB, rascunhoDe(OB), 'secretaria'), { turma_id: 'ob', versao: 1 });
+  // Obrigatória: docente/secretaria mandam só as vagas dos demais públicos (Psicologia fica a da Graduação).
+  assert.deepEqual(dadosDaFicha(OB, { ...rascunhoDe(OB), vagas: { psicologia: 3, fora: 12, intercambistas: '', sessenta: null } }, 'secretaria'), { turma_id: 'ob', versao: 1, vagas: { psicologia: OB.vagas.psicologia, fora: 12, intercambistas: null, sessenta: null } });
+  const fichaOb = renderGh({ dados: { ...dados, turmas: [{ ...OB, ministro: true, pendencias: [] }] }, aberta: 'ob', rascunho: { ...rascunhoDe(OB), vagas: { ...OB.vagas, fora: 20 } } }, 'docente');
+  assert.match(fichaOb, /Vagas para outros públicos/); assert.doesNotMatch(fichaOb, /name="vaga_psicologia"/); assert.match(fichaOb, /data-gh-capacidade/);
+  assert.doesNotMatch(fichaOb, /data-gh="adicionar-encontro"/);
   assert.ok(Array.isArray(dadosDaFicha(OB, rascunhoDe(OB), 'graduacao').encontros));
   // Conflito de versão: o rascunho fica na tela com o aviso.
   const conflito = renderGh({ ...s, conflito: true, erro: MENSAGENS.VERSAO_SUPERADA }, 'docente');
   assert.match(conflito, /O que você digitou foi mantido/); assert.match(conflito, /Versão atual gravada/);
+  // Prazo com dia e hora.
+  assert.match(html, /Prazo de envio: 20\/03\/2027 às 23:59/);
+  assert.equal(prazoTexto('2027-03-10T15:00:00.000Z'), '10/03/2027 às 12:00');
+  // Ver como: só aparece quando o servidor manda a lista (mestre) e avisa que grava de verdade.
+  assert.doesNotMatch(html, /Ver como/);
+  const vc = { atual: 'p1', docentes: [{ pessoa_id: 'p1', nome: 'Docente Fictício', departamento: 'PSA' }], servidores: [{ pessoa_id: 'p2', nome: 'Secretária Fictícia', departamento: 'PSA', cargo: 'Secretária' }] };
+  const comoDoc = renderGh({ dados: { ...dados, ver_como: vc }, como: 'p1' }, 'docente');
+  assert.match(comoDoc, /data-gh-como/); assert.match(comoDoc, /como <strong>Docente Fictício<\/strong>/); assert.match(comoDoc, /registrado em seu nome/);
+  assert.match(renderGh({ dados: { ...dados, ver_como: vc } }, 'secretaria'), /Secretária Fictícia \(Secretária\)/);
+  assert.deepEqual(comComo('GH.FICHA.SALVAR', { a: 1 }, 'p1'), { a: 1, como: 'p1' });
+  assert.deepEqual(comComo('GH.TURMA.SALVAR', { a: 1 }, 'p1'), { a: 1 });
+  assert.deepEqual(comComo('GH.FICHA.SALVAR', { a: 1 }, null), { a: 1 });
   for (const k of ['ENTREGA_JA_ENVIADA', 'GRADE_ALTERADA', 'PRAZO_ENCERRADO', 'CONFLITO_OBRIGATORIA', 'SEGUNDA_RESERVADA']) assert.ok(MENSAGENS[k]);
 });
 

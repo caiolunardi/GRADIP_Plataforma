@@ -14,7 +14,7 @@ import {fixture,loteFicticio,cadastroFicticio} from './fixture-local.mjs';
 import {planejar,hash,sqlInicio,sqlLimpeza,montarCarga,sqlFecho,MESTRE,idEstavel} from './importacao.mjs';
 
 const PSI='7a0c1e47-0120-4c5a-9e31-470120000001',CURRICULO='470120000991',PSA=idEstavel('unidade:PSA-grade');
-const AGORA='2026-12-01T00:00:00.000Z';
+const AGORA='2026-12-01T00:00:00.000Z',DOC2=idEstavel('pessoa:docente2-grade');
 
 test('Grade horária no Chromium: preparação e liberação, ficha do docente com aviso de horário e encaminhamento da secretaria',{timeout:180000},async t=>{
  const f=await fixtureGoogle(),equipe='http://localhost:4541';
@@ -26,6 +26,9 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
   // O mestre do ensaio faz os três papéis: secretaria e docente do PSA.
   await run("UPDATE pes_vinculos SET unidade_id=?1 WHERE pessoa_id=?2 AND tipo_codigo='SERVIDOR' AND encerrado_em IS NULL",PSA,MESTRE);
   await run("INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,origem,registrado_em) VALUES(?1,?2,'DOCENTE',?3,'EQUIPE',?4)",idEstavel('vinculo:docente-grade'),MESTRE,PSA,AGORA);
+  // Outra docente do PSA, para o "ver como" do mestre.
+  await run("INSERT INTO pes_pessoas(id,nome,nome_normalizado,origem,criada_em,atualizada_em) VALUES(?1,'Docente Fictícia Dois','docente ficticia dois','EQUIPE',?2,?2)",DOC2,AGORA);
+  await run("INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,origem,registrado_em) VALUES(?1,?2,'DOCENTE',?3,'EQUIPE',?4)",idEstavel('vinculo:docente2-grade'),DOC2,PSA,AGORA);
   await run("INSERT INTO ec_curriculos(codigo,curso_id,habilitacao_id,vigente,atualizado_em) SELECT ?1,curso_id,id,1,?3 FROM ins_habilitacoes WHERE id=?2",CURRICULO,PSI,AGORA);
   for(const [cod,tipo,nome] of [['PSA9001','OBRIGATORIA','Obrigatória Fictícia'],['PSA9101','ELETIVA','Optativa Fictícia']]){
    const id='disc_'+idEstavel('disc:'+cod);
@@ -48,8 +51,9 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  await ficha.getByRole('button',{name:'Adicionar encontro'}).click();await ficha.locator('[name=dia]').selectOption('2');await ficha.locator('[name=inicio]').selectOption(String(8*60));
  assert.equal(await ficha.locator('[name=fim]').inputValue(),String(12*60),'fim pela duração dos créditos-aula');
  await ficha.getByRole('button',{name:'Salvar'}).click();await ok('Ficha salva.');
- const prazo=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+ const prazo=new Date(Date.now()+30*864e5).toISOString().slice(0,10)+'T12:00'; // dia e hora
  await p.getByLabel('Prazo de envio').fill(prazo);await p.getByRole('button',{name:'Liberar aos departamentos'}).click();await ok('Grade liberada aos departamentos.');
+ assert.match(await p.locator('.gh-cabecalho').innerText(),/Prazo de envio: \d{2}\/\d{2}\/\d{4} às 12:00/);
  // Docente: participação e ficha; o conflito aparece na hora e o rascunho fica.
  await p.goto(equipe+'/#/servidor/fluxo-grade-docente');
  for(const cod of ['PSA9001','PSA9101']){await p.locator('[data-gh-turma]').filter({hasText:cod}).getByRole('button',{name:'Vou ministrar'}).click();await ok('Participação registrada.');}
@@ -62,6 +66,13 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  await ficha.locator('[data-gh-problemas]').waitFor({state:'detached'});
  for(const [k,v] of [['psicologia','30'],['fora','5'],['intercambistas','2'],['sessenta','1']])await ficha.locator(`[name=vaga_${k}]`).fill(v);
  await ficha.getByRole('button',{name:'Salvar'}).click();await ok('Ficha salva.');
+ // "Ver como": o mestre vê a tela da outra docente e age por ela; a autoria fica com ele.
+ await p.locator('[data-gh-como]').selectOption({label:'PSA · Docente Fictícia Dois'});
+ await p.locator('[data-gh-vendo-como]').filter({hasText:'Docente Fictícia Dois'}).waitFor();
+ await p.locator('[data-gh-turma]').filter({hasText:'PSA9101'}).getByRole('button',{name:'Vou ministrar',exact:true}).click();await ok('Participação registrada.');
+ assert.match(await p.locator('[data-gh-vendo-como]').innerText(),/registrado em seu nome/);
+ assert.deepEqual({...await c.db.prepare("SELECT declarado_por_pessoa_id AS por FROM gh_ministrantes WHERE pessoa_id=?1").bind(DOC2).first()},{por:MESTRE});
+ await p.locator('[data-gh-como]').selectOption('');await p.locator('[data-gh-vendo-como]').waitFor({state:'detached'});
  // Secretaria: sem pendências, encaminha; depois só consulta.
  await p.goto(equipe+'/#/servidor/fluxo-grade');
  await p.getByRole('button',{name:'Encaminhar',exact:true}).click();await p.getByRole('button',{name:'Confirmar encaminhamento'}).click();
