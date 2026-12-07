@@ -291,9 +291,14 @@ Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativ
 - [ ] Reauditoria independente do mandato 13, antes de qualquer novo comando remoto. O próximo comando remoto usa o SHA reauditado.
 - [ ] Responsável terminar o Google de teste conforme `docs/banco/ensaios/P3_HOMOLOGACAO.md`, seção 1.1: do lado pessoal, Branding e cliente Web do login (G-1 a G-3, D-047); do lado institucional, o projeto Apps Script do adaptador (G-4, com o projeto automático a avaliar), a implantação do Web App para "Qualquer pessoa" (G-4a), pastas, planilha das âncoras e destino de e-mail (G-5 a G-10); uma terceira conta Gmail de teste para o envio (G-9). Provisionar os cinco segredos do Worker; nenhum segredo novo.
 - [ ] Depois da reauditoria e da autorização (D-040): aplicar só a 0046 (passo 2), conferir o catálogo com 14 migrations, publicar o Worker, fazer a admissão inicial do responsável (passo 5), o `diagnosticoIdentidade` e o Web App (passos 7 e 8) e executar H-01 a H-56 (H-04a a H-04h no lugar do H-04) e E-1 a E-7. Se a política do Workspace não oferecer "Qualquer pessoa" no H-51, registrar e levar à DP-08 (a). Não publicar `2a904de` nem `5a21edc` para testar o envio por Gmail.
-- [ ] Decisões abertas: último uso a cada 5 min, bilhete de 10 min e transferência de 120 s (propostas, fora da D-046); as escolhas do autor nos mandatos 12 e 13 (DECISOES.md, registros dos mandatos 12 e 13) dependem da reauditoria; o acesso do Web App ("Qualquer pessoa" com `ENVIO_DIRETO`) depende do H-51 e da política do Workspace.
-- [ ] Decidir os prazos de sessão (equipe 480 min, aluno 720 min, último uso 5 min), do bilhete (10 min) e da transferência do bilhete (120 s) propostos.
-- [ ] Decidir HMAC no adaptador só se o ensaio E-6 justificar (proposta: não adotar).
+- [ ] Decisões abertas: os prazos de último uso (5 min), bilhete (10 min) e transferência (120 s) foram mantidos em 07/12/2026 (item abaixo); as escolhas do autor nos mandatos 12 e 13 (DECISOES.md, registros dos mandatos 12 e 13) dependem da reauditoria; o acesso do Web App ("Qualquer pessoa" com `ENVIO_DIRETO`) depende do H-51 e da política do Workspace.
+- [x] Decidir os prazos de sessão (equipe 480 min, aluno 720 min, último uso 5 min), do bilhete (10 min) e da transferência do bilhete (120 s): **mantidos**, decisão do responsável em 07/12/2026 ([rodada 177](rodadas/2026-12-07-177-auditoria-seguranca-banco-final.md)).
+- [x] HMAC no adaptador: **não adotar**, decisão do responsável em 07/12/2026; o E-6 fica encerrado como não acionado ([rodada 177](rodadas/2026-12-07-177-auditoria-seguranca-banco-final.md)).
+- [x] Saldo dos 25 critérios da P3 reavaliado contra a produção: 9 encerrados por decisão do responsável em 07/12/2026 (H-04h, H-05, H-12, H-30, H-04a, H-04f, H-04g, H-48, H-49) ([critérios](../docs/auditorias/seguranca-banco-20261207/CRITERIOS_P3.md)).
+- [ ] Responsável conferir em produção, só leitura: H-01 e H-38 (Console do D1) e E-7 (CPU das rotinas do portal da equipe) depois de publicar o #91 e o #92; H-39 31 dias depois.
+- [ ] Antes do e-mail real aos alunos (março de 2027): H-32, H-41, E-1, E-2, E-5; H-03 no primeiro login de aluno real.
+- [ ] Antes de `ROTINAS_INTEGRACAO=1`: H-35, H-36, H-37, H-40, H-45, E-3.
+- [ ] Abrir o código ao público: **adiado** por decisão do responsável em 07/12/2026, que quer reorganizar o repositório antes. Quando for a hora, partir de [REPO_PUBLICO.md](../docs/auditorias/seguranca-banco-20261207/REPO_PUBLICO.md).
 
 ## Banco — P2 local aceito e homologação (17/11/2026)
 
@@ -460,7 +465,7 @@ Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativ
 
 ## Gate vigente — deploy V3 institucional confirmado (13/11/2026)
 
-- [x] Conta Cloudflare correta autenticada: `gradip@usp.br` / Account ID `80fa192357019bda58d1f7812ca2d8d9` via `wrangler whoami`.
+- [x] Conta Cloudflare correta autenticada: `gradip@usp.br` / Account ID `<id da conta omitido>` via `wrangler whoami`.
 - [x] Seleção da conta por `CLOUDFLARE_ACCOUNT_ID` em sessão PowerShell e limpeza da variável após deploy.
 - [x] Aluno publicado em `gradip-plataforma-beta.gradip-usp.workers.dev`: **`4d07ceee-f550-4865-8e2c-a1a1dc64e7cf`** (segundo e último deploy).
 - [x] Servidores publicado em `gradip-servidores-beta.gradip-usp.workers.dev`: **`3223561d-b114-43ac-bf82-78ccd931852c`**.
@@ -483,7 +488,7 @@ Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativ
 - [ ] **Build Vite Laboratório** em `main`: ainda sem log (`npm run build:laboratorio`).
 - [ ] Smoke de usuário em `main` após integração: Aluno/Servidores, laboratório, temas, responsividade, campos, abas, modal, Grade e Auditoria.
 - [ ] Homologação P4 ainda aberta: teclado, zoom 200/400, axe e tecnologia assistiva quando disponível.
-- [x] **Publicação V3 de dois Workers confirmada nos logs Wrangler 4.162.0:** Aluno `b9b10bec-b933-4c56-ae14-b29840c7956a`; Servidores `16bc5cd8-98c6-4cd8-84b8-8903e9056476`. **Destino informado: `lunarisgestaodetrafego.workers.dev`, diferente de `gradip-usp.workers.dev` (P2).**
+- [x] **Publicação V3 de dois Workers confirmada nos logs Wrangler 4.162.0:** Aluno `b9b10bec-b933-4c56-ae14-b29840c7956a`; Servidores `16bc5cd8-98c6-4cd8-84b8-8903e9056476`. **Destino informado: `conta-pessoal-omitida.workers.dev`, diferente de `gradip-usp.workers.dev` (P2).**
 - [x] Bloqueador de conta resolvido: `wrangler whoami` identificou `gradip@usp.br` e o log mostrou deploy nos dois hosts `gradip-usp.workers.dev`.
 - [ ] Registrar resultado de smoke dos dois novos URLs; validar também se os antigos continuam online e com qual versão.
 - [x] Registrar versões dos dois deploys V3 e hosts retornados por Wrangler.
