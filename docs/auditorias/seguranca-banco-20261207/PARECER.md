@@ -33,15 +33,15 @@ Três condições valem daqui para a frente:
 | S-18 | A prévia de arquivo é do Drive; o portal já manda `nosniff`. | — |
 | S-19 | Só ferramenta de desenvolvimento (wrangler). | Na próxima revisão de dependências. |
 | S-20 | Regra de negócio, não de segurança. | — |
-| I-1 | Imutabilidade dos registros de negócio depende de o Worker ser o único escritor. | Se surgir outro escritor no D1. |
-| I-2 | Ids do Drive vindos do adaptador são conferidos só por presença no Worker (o adaptador já filtra a forma). | Opcional, defesa em profundidade. |
 | I-3 | A busca de Pessoas leva até 5.000 pessoas para a memória da página, o mesmo conteúdo da exportação CSV. | Se o perfil de quem consulta Pessoas se ampliar. |
-| E-7 | Com o #91, o portal da equipe roda rotinas a cada 5 min e uma diária; o plano Free limita a CPU a 10 ms por execução. | Logo depois da publicação. |
+| E-7 | A rotina do #91 estouraria os 10 ms do plano Free com a fila acumulada; corrigida em 07/12 para um lote de 10 selos por execução, o custo de um login ([reforços](REFORCOS_20261207.md)). O container não reproduz a CPU do Worker. | Logo depois da publicação. |
+
+I-1 (gatilhos de imutabilidade) e I-2 (forma do id do Drive no Worker) foram corrigidos no mesmo dia, a pedido do responsável, junto com o ajuste da E-7 ([reforços](REFORCOS_20261207.md)).
 
 ## O que o responsável faz (PC de casa)
 
 1. Se ainda não fez: `-AtualizarPortais` com a `main` atual e colar `Codigo.js` e `Nucleo.js` no editor do adaptador; conferir que `RESPONDER_PARA` é um endereço `usp.br`.
-2. Depois da publicação, no painel da Cloudflare: execuções agendadas do portal da equipe sem `exceededCpu` (E-7).
+2. Depois da publicação, no painel da Cloudflare: execuções agendadas do portal da equipe sem `exceededCpu` (E-7). A fila sem selo diminui a cada 5 minutos (consulta em [reforços](REFORCOS_20261207.md)).
 3. No Console do D1, só leitura: as duas consultas de H-01 e H-38 em [CRITERIOS_P3.md](CRITERIOS_P3.md).
 4. 31 dias depois da publicação: a linha mais antiga de `aud_navegacao` tem menos de 30 dias (H-39).
 

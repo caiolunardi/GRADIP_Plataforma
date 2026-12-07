@@ -67,7 +67,7 @@ H-35, H-36, H-37 (este só com autorização da D-040, Time Travel), H-40, H-45,
 
 | Critério | Por quê |
 |---|---|
-| E-7 | Tempo de CPU por rotina. Com o #91, o portal da equipe passa a rodar a rotina a cada 5 min e a diária. Depois da publicação, conferir no painel da Cloudflare (Workers > portal da equipe > Logs ou Cron Triggers) se as execuções terminam sem `exceededCpu`. No plano Free o limite é 10 ms por execução. |
+| E-7 | Tempo de CPU por rotina. Com o #91, o portal da equipe passa a rodar a rotina a cada 5 min e a diária. Depois da publicação, conferir no painel da Cloudflare (Workers > portal da equipe > Logs ou Cron Triggers) se as execuções terminam sem `exceededCpu`. No plano Free o limite é 10 ms por execução. | Medição local de 07/12: a rotina do #91 estouraria o limite com a fila acumulada; corrigida para um lote de 10 selos por execução, o custo de um login ([reforços](REFORCOS_20261207.md)). A conferência no painel continua.
 
 E-6 (HMAC) fica encerrado como não acionado: o responsável decidiu em 07/12 não adotar HMAC.
 

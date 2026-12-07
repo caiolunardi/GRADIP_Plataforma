@@ -295,7 +295,7 @@ Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativ
 - [x] Decidir os prazos de sessão (equipe 480 min, aluno 720 min, último uso 5 min), do bilhete (10 min) e da transferência do bilhete (120 s): **mantidos**, decisão do responsável em 07/12/2026 ([rodada 177](rodadas/2026-12-07-177-auditoria-seguranca-banco-final.md)).
 - [x] HMAC no adaptador: **não adotar**, decisão do responsável em 07/12/2026; o E-6 fica encerrado como não acionado ([rodada 177](rodadas/2026-12-07-177-auditoria-seguranca-banco-final.md)).
 - [x] Saldo dos 25 critérios da P3 reavaliado contra a produção: 9 encerrados por decisão do responsável em 07/12/2026 (H-04h, H-05, H-12, H-30, H-04a, H-04f, H-04g, H-48, H-49) ([critérios](../docs/auditorias/seguranca-banco-20261207/CRITERIOS_P3.md)).
-- [ ] Responsável conferir em produção, só leitura: H-01 e H-38 (Console do D1) e E-7 (CPU das rotinas do portal da equipe) depois de publicar o #91 e o #92; H-39 31 dias depois.
+- [ ] Responsável conferir em produção, só leitura: H-01 e H-38 (Console do D1) e E-7 (CPU das rotinas do portal da equipe e fila sem selo diminuindo, [reforços](../docs/auditorias/seguranca-banco-20261207/REFORCOS_20261207.md)) depois de publicar o #91, o #92 e os reforços (migration 0072); H-39 31 dias depois.
 - [ ] Antes do e-mail real aos alunos (março de 2027): H-32, H-41, E-1, E-2, E-5; H-03 no primeiro login de aluno real.
 - [ ] Antes de `ROTINAS_INTEGRACAO=1`: H-35, H-36, H-37, H-40, H-45, E-3.
 - [ ] Abrir o código ao público: **adiado** por decisão do responsável em 07/12/2026, que quer reorganizar o repositório antes. Quando for a hora, partir de [REPO_PUBLICO.md](../docs/auditorias/seguranca-banco-20261207/REPO_PUBLICO.md).

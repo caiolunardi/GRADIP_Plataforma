@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Reforços da auditoria — rodada 178 (07/12/2026)
+
+A pedido do responsável, os informativos viraram correção: o Worker confere a forma do id do Drive devolvido pelo adaptador (I-2); a migration 0072 trava contra alteração e exclusão as versões e documentos da Colação, os registros de Diplomas, as revisões de regras e o livro da Estrutura (I-1); e a rotina agendada do portal da equipe passou a fazer um lote pequeno por execução, porque a do #91 estouraria o limite de CPU do plano Free com a fila acumulada (E-7). **Candidata para revisão; não publicada.** A publicação aplica a 0072. [Reforços](../docs/auditorias/seguranca-banco-20261207/REFORCOS_20261207.md) · [Registro da rodada](rodadas/2026-12-07-178-reforcos-auditoria.md).
+
 ## Auditoria de segurança e do banco: parecer final — rodada 177 (07/12/2026)
 
 O banco e o portal podem continuar em produção no modo atual (formulários em ensaio, rotinas de integração desligadas, só contas do cadastro), sem achado bloqueante. Nova passada em 0061–0071 e no código de B7 a B11 sem achado médio; dos 25 critérios da P3, 9 foram encerrados por decisão do responsável e os 16 restantes têm condição e data. Nenhuma credencial no histórico; o subdomínio pessoal e o ID da conta Cloudflare saíram do Contexto. A abertura do código ao público ficou adiada pelo responsável. Falta a publicação do #91 e #92 por ele. [Parecer](../docs/auditorias/seguranca-banco-20261207/PARECER.md) · [Registro da rodada](rodadas/2026-12-07-177-auditoria-seguranca-banco-final.md).
