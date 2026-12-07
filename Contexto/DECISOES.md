@@ -297,3 +297,59 @@ Planejar migração gradual por serviço com cadastro/identidade, período, comp
 ## Encaminhamento do responsável — 02/12/2026: correções prioritárias da auditoria
 
 Após priorizar S-01 e SEG-007 e adiar os refinamentos para depois da implementação dos formulários, o responsável pediu que o ChatGPT implementasse as correções enquanto o Claude está sem cota, com possibilidade de auditoria pelo Grok. Escopo concretizado: CC do TRT limitado aos contatos atuais da mesma pessoa e busca completa/paginada da pasta legada; testes locais, branch/PR próprios. A limitação do CC refina a TRT-R09: declarar outro contato no pedido não o transforma em destinatário automático nem altera o cadastro. Preservar login alternativo (A2), Gmail e Web App anônimo com bilhete. Sem merge, deploy, dados reais ou outra campanha de auditoria nesta rodada.
+
+
+## Encaminhamento do responsável — 03/12/2026: B7 completa, com reaproveitamento do parser
+
+Após confirmar a publicação das correções prioritárias, o responsável autorizou a implementação de Colação/Diplomas de ponta a ponta, incluindo parser e leitura de anexos, em quantas rodadas internas fossem necessárias: “nao precisa fazer numa rodada só, pode fazer em quantas achar necessario, mas quero bem feito de ponta a ponta”. A implementação reaproveita o motor e o parser deterministas do Apps Script, com adaptações de persistência e autorização, preservando a conferência humana e as regras curriculares do B6.
+
+A autorização abrange formulário e gerenciador juntos, identificação humana, anexos, etapas, documentos e avisos, em branch/PR com testes locais. Preserva as decisões de login alternativo e de não substituir valor ausente por zero; não inventa regra acadêmica, signatário ou configuração real. DP-19: o encaminhamento ocorre após confirmar o fato, sem desfazer protocolo ou identificação se falhar. A conta do GRADIP usa o Drive institucional já configurado; conectar Drive de cada secretaria fica para B11, conforme solicitado.
+
+Esta candidata não autoriza merge, deploy, e-mail real nem operação no banco compartilhado; segue a revisão independente/aceite da D-015. A configuração e a homologação Google são posteriores. [Rodada 165](rodadas/2026-12-03-165-b7-colacao-diplomas.md).
+
+## Diretriz permanente do responsável — 03/12/2026: formulário completo inclui configurações e operação no app
+
+O responsável determinou: “em toda implementacao de formulario, ela tem que funcionar de ponta a ponta no app, desde as funcionalidades ate as configurações”. Aplica-se a todos os formulários, gerenciadores e seus fechamentos, reforçando a entrega por pares completos de 30/11.
+
+Configurações funcionais próprias do serviço fazem parte da entrega: habilitação, calendário, referência acadêmica, regras, modelos, destinos e opções pertinentes precisam funcionar no app, com autorização, validação e persistência. O circuito inclui envio do aluno, anexos, atendimento da equipe, decisões, documentos/comunicações aplicáveis, acompanhamento e histórico. Não considerar concluído um formulário cuja configuração necessária ou atendimento ainda não funcione.
+
+A prova de ponta a ponta deve começar no estado inicial, sem configurações do serviço, e percorrer a configuração pela interface antes do envio e atendimento. É permitido preparar infraestrutura e identidades fictícias; ativar o serviço, cadastrar a referência ou preencher configurações diretamente por SQL não comprova essas etapas e não pode ser a única evidência do circuito completo. Testes de domínio continuam úteis, mas não substituem a jornada integrada.
+
+Cada entrega registra a revisão testada, as etapas executadas, o resultado e as pendências. Configuração ou homologação externa pendente mantém a entrega explicitamente parcial; não anunciar prontidão integral apenas com suítes locais aprovadas. A diretriz não altera as autorizações de merge, publicação ou envio real já estabelecidas na D-015. [Critério operacional e prova mínima](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md#2-unidade-de-entrega-obrigatória).
+
+
+## Colação — paridade com o formulário anterior (03/12/2026)
+
+O responsável determinou no pedido enviado por PDF que a configuração COL tenha somente início, fim e semestre acadêmico da colação. O prazo pode atravessar semestres e anos; não dividir a tela em duas programações semestrais. O ano de conclusão do aluno deriva do semestre configurado e não é perguntado no formulário.
+
+O aluno marca as habilitações em **Curso concluído**, responde Sim/Não sobre permanecer matriculado e escolhe quais habilitações continuarão abertas. Uma habilitação concluída não pode estar também entre as pendentes; o comportamento vale na interface e no servidor. A solicitação preserva a conferência humana, os demais dados e anexos e os recursos já existentes. Prazo e semestre são salvos juntos pela equipe no app. Não foi autorizada liberação geral, migração de dados antigos ou alteração das decisões anteriores de identidade, contato e Drive.
+
+
+## Colação — documentos do aluno e históricos da equipe (03/12/2026)
+
+O responsável corrigiu expressamente a implementação: o aluno **não anexa históricos escolares no formulário**; os históricos são de responsabilidade da equipe. O formulário deve manter os campos do Apps Script anterior. Aluno envia RG/CIN e certidão; equipe anexa, substitui e analisa os históricos pelo gerenciador. Aplicar a separação na interface e no servidor, preservando documentos e versões já registrados. O e-mail de acesso permanece em leitura e a descrição da divergência cadastral do legado deve chegar à equipe. [Mapa dos campos](../docs/correcoes/b7-campos-aluno-20261203/CAMPOS_LEGADO.md).
+
+
+## Aplicação da diretriz de ponta a ponta — gerenciador COL (04/12/2026)
+
+No PDF “Tem outro bug no formulário”, o responsável reiterou que a entrega deve funcionar tanto para aluno quanto para servidor. A correção da rodada 170 inclui entrada pelos avisos e pelo menu, filtros, pedidos pendentes e transição ao processo. A conferência humana é oferecida no detalhe de Diplomas, reutilizando as operações e a autorização de Pessoas. Isto muda o acesso pela interface, sem modificar quem pode confirmar uma identidade. Pedidos já registrados não precisam ser reenviados. [Rodada 170](rodadas/2026-12-04-170-b7-gerenciador.md).
+
+
+## Premissa permanente — contratos e funcionalidades do legado (04/12/2026)
+
+O responsável reiterou que as novas implementações devem seguir os contratos, as regras de negócio e as funcionalidades já estabelecidas em `caiolunardi/Sistemas_IPUSP_GoogleScript`. A continuidade inclui os dois lados do atendimento e a ligação entre eles: configuração, formulário, pedido, avisos/selos/rotas, filtros, gerenciador, saídas e acompanhamento. A falha do percurso do pedido de Colação até a equipe foi apresentada como exemplo do que uma entrega de ponta a ponta precisa cobrir.
+
+Cada pacote deve identificar a fonte antiga utilizada e a correspondência regra/funcionalidade → implementação → evidência. Preservar as decisões posteriores já autorizadas na plataforma; não reabrir login alternativo, contatos, identidade ou responsabilidade pelos históricos da Colação. A adaptação tecnológica não autoriza mudar silenciosamente o processo, mas também não exige reproduzir defeitos antigos. Dúvidas sem decisão ficam identificadas no item afetado.
+
+O responsável considera trazer futuramente o conteúdo do repositório antigo para o novo **como acervo histórico, sem função executável na plataforma**. Esta rodada registra a intenção; não inicia transferência, arquivamento/desativação dos sistemas antigos ou migração de dados.
+
+[Premissa e critério de verificação](../docs/portal/PREMISSA_DE_PARIDADE_COM_LEGADO.md) · [Instruções para agentes](../AGENTS.md) · [Rodada 171](rodadas/2026-12-04-171-premissa-paridade-legado.md).
+
+
+## Ordem dos próximos pacotes e adiamento do B11 (04/12/2026)
+
+O responsável definiu a sequência **B10 → B8 → B9** e pediu deixar B11 para depois de B8/B9. Precisa elaborar o funcionamento da área das secretarias e suas permissões; confirmou também uma área própria dos docentes para preencher informações da grade. Enviará uma especificação dedicada para o fluxo especial da grade horária.
+
+B10 mantém Estrutura Curricular e dados de preparação da grade, sem antecipar as áreas, permissões, preenchimento ou etapas do B11. O protótipo visual anterior não é aprovação dessas escolhas. Drive por setor permanece requisito do B11. BUSP/Intercâmbio seguem a premissa de preservar regras e funcionalidades conhecidas, completando as fontes faltantes antes de implementá-las.
+
+Esta decisão altera a ordem e o limite dos pacotes; não implementa o novo fluxo, não modifica Diplomas nem inicia publicação. [Rodada 172](rodadas/2026-12-04-172-ordem-b10-b8-b9.md).

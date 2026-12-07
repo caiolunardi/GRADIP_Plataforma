@@ -29,7 +29,7 @@ O processo não é uma solicitação: não tem solicitante, protocolo nem identi
 | `dip_notas` | notas da equipe, só acrescentadas | `DIP.NOTA.ACRESCENTAR` |
 | `dip_signatarios` | quem assina os documentos gerados, com gênero e período | `DIP.SIGNATARIO.SALVAR` |
 
-DDL: [25_dip.sql](../../ddl/proposta/25_dip.sql); migration futura `0025_dip_processos_diploma`, no pacote P4, sexta na ordem sugerida, junto com `0024` (`col`) e `0011` (`rc`) ([PLANO_IMPLEMENTACAO.md](../../PLANO_IMPLEMENTACAO.md), seção 7.1). Diagrama: [diagramas/colacao-e-diplomas.md](../../diagramas/colacao-e-diplomas.md).
+DDL vigente da B7: [62_dip.sql](../../ddl/proposta/62_dip.sql); migration `0062_dip_processos_diplomas.sql`, junto de `0061_col_pedidos_colacao.sql` e `0063_doc_provisorios_e_leituras.sql`. Usa o B6 (`0058_rc_regras_curriculares.sql`). A antiga proposta 25 está preservada em [histórico](../../ddl/historico/b7/25_dip.sql); não é migration a aplicar. [Plano](../../PLANO_IMPLEMENTACAO.md), seção 7.1, e [diagrama](../../diagramas/colacao-e-diplomas.md).
 
 ## 3. Fluxo
 

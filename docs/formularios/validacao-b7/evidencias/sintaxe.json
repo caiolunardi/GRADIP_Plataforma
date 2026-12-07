@@ -1,0 +1,8 @@
+{
+  "javascript_verificados": 74,
+  "falhos": [],
+  "apps_script": [
+    "adaptador/apps-script/Codigo.js",
+    "adaptador/apps-script/Nucleo.js"
+  ]
+}

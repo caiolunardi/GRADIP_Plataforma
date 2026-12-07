@@ -11,18 +11,19 @@
 // Classes (ace_operacoes.exige): PERFIL e CONTA_INSTITUCIONAL vêm de uma
 // sessão; PUBLICO é só o login (ACE.SESSAO.INICIAR, identidade de entrada);
 // SISTEMA vem do adaptador (chamador: 'adaptador') ou de rotina agendada
-// (chamador: 'rotina'). Leituras de dado restrito (le_dado_restrito = 1)
+// (chamador: 'rotina') ou da reação a um fato já confirmado (chamador:
+// 'reacao', com causa revalidada). Leituras de dado restrito (le_dado_restrito = 1)
 // passam pelo mesmo caminho: o evento e a leitura saem do mesmo batch.
 import { lote, primeira, todas } from './d1.mjs';
 import { ehUuid, primeiroUuidInvalido } from './uuid.mjs';
 import { impressao } from './impressao.mjs';
-import { unidadeDeTrabalho, decidir, recusaPrevia, autorizacaoPerfil, autorizacaoConta, autorizacaoRotina, autorizacaoAdaptador, autorizacaoEntrada } from './unidade.mjs';
-import { montarCatalogo, modulosHabilitados } from './catalogo.mjs';
-import { identidadeValida } from './identidade.mjs';
+import { unidadeDeTrabalho, decidir, recusaPrevia, autorizacaoPerfil, autorizacaoConta, autorizacaoRotina, autorizacaoAdaptador, autorizacaoEntrada, autorizacaoReacao } from './unidade.mjs';
+import { montarCatalogo, modulosHabilitados, reacoesDe } from './catalogo.mjs';
+import { identidadeValida, identidadeDeReacao } from './identidade.mjs';
 import {DONO_DA_ATRIBUICAO,guardaPortal} from './portal-politica.mjs';
 
 const TESTE_LOCAL = 'teste-local';
-const CANAL = { sessao: 'API', 'teste-local': 'API', entrada: 'API', adaptador: 'ADAPTADOR', rotina: 'ROTINA_AGENDADA' };
+const CANAL = { sessao: 'API', 'teste-local': 'API', entrada: 'API', adaptador: 'ADAPTADOR', rotina: 'ROTINA_AGENDADA', reacao:'REACAO' };
 // Quem pode chamar cada classe.
 function adequada(def, identidade) {
   const o = identidade.origem;
@@ -59,6 +60,7 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     const outra = novoUuid();
     const base = { exec: ehUuid(execucao_id) ? execucao_id : outra, exec_pedida: execucao_id ?? null, conta: identidade.conta ?? null, sessao: identidade.sessao ?? null, agora: horaDoWorker, outra: novoUuid(), impressao: null, entidade: null };
     if (identidade.origem === 'adaptador') Object.assign(base, { cliente: identidade.cliente, conta_execucao: identidade.contaExecucao });
+    if (identidade.origem === 'reacao') Object.assign(base,{causa:identidade.causa,causa_operacao:identidade.origemOperacao,causa_entidade:identidade.entidade});
     const recusar = (resultado, motivo, detalhe = {}) => registrarRecusa(def, base, resultado, motivo, detalhe, canal);
     if (!ehUuid(execucao_id)) return recusar('RECUSADO', 'UUID_INVALIDO', { campo: 'execucao_id' });
     const campo = primeiroUuidInvalido(dados, def.uuids ?? []);
@@ -91,6 +93,8 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
       autorizacao = autorizacaoEntrada(codigo, classe, env);
     } else if (identidade.origem === 'adaptador') {
       autorizacao = autorizacaoAdaptador(codigo, classe, def.autorizacao ?? []);
+    } else if (identidade.origem === 'reacao') {
+      autorizacao = autorizacaoReacao(codigo,classe,def.causas ?? []);
     } else {
       autorizacao = autorizacaoRotina(codigo, classe);
     }
@@ -112,9 +116,9 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
       if (primeiraFalsa.atribuicao !== undefined) p.atribuicao = primeiraFalsa.atribuicao;
       return recusar('NEGADO', primeiraFalsa.falsa[1], { checagem_previa: true, condicao: primeiraFalsa.falsa[0], ...(candidatas.length > 1 ? { candidatas: candidatas.length } : {}) });
     }
-    const { params: _params, devolver, ...opcoesDaUnidade } = montado;
-    const uw = unidadeDeTrabalho({ operacao: codigo, autorizacao, entidade: def.entidade, envio: !!def.envio, p, canal, ...opcoesDaUnidade });
-    return { plano: { def, uw, horaDoWorker, devolver } };
+    const { params: _params, devolver, fatosPublicados = [], ...opcoesDaUnidade } = montado;
+    const uw = unidadeDeTrabalho({ operacao: codigo, autorizacao, entidade: def.entidade, envio: !!def.envio, registroEnvio:def.registroEnvio??'SOL', p, canal, ...opcoesDaUnidade });
+    return { plano: { def, uw, horaDoWorker, devolver, fatosPublicados } };
   }
 
   // Segunda fase: o batch único, a decisão pela classificação e, num
@@ -125,10 +129,30 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     const d = decidir(res, uw);
     const saida = { ...d, custo: res.custo ?? null };
     if (d.resposta === 'SUCESSO' && plano.devolver) saida.devolvido = plano.devolver;
+    if (d.resposta === 'SUCESSO' || (d.resposta === 'REPETICAO' && d.registrado === 'SUCESSO')) await depoisDoFato(plano,d.entidade ?? uw.p.entidade);
     if (def.resultado && (d.resposta === 'SUCESSO' || (d.resposta === 'REPETICAO' && d.registrado === 'SUCESSO'))) {
       saida.resultado = await def.resultado(db, d.entidade ?? uw.p.entidade, d.leituras);
     }
     return saida;
+  }
+
+  // DP-19: o fato já está confirmado. Falha no encaminhamento não muda a
+  // resposta do protocolo/identificação e fica auditada para reprocessar.
+  // A reação não publica outro fato; não há encadeamento de reações.
+  async function depoisDoFato(plano,entidade){
+    for(const fato of plano.fatosPublicados ?? [])for(const reacao of reacoesDe(fato,extras,'DEPOIS_DO_BATCH')){
+      if(!habilitados.has(reacao.modulo))continue;
+      let causa;
+      try{
+        causa=(await primeira(db,"SELECT execucao_id FROM aud_eventos WHERE operacao_codigo=$operacao AND resultado='SUCESSO' AND entidade_id=$entidade ORDER BY (execucao_id=$exec) DESC,seq DESC LIMIT 1",{operacao:plano.def.codigo,entidade,exec:plano.uw.p.exec})).linha?.execucao_id;
+        if(!causa)continue;
+        const resposta=await alterar(reacao.operacao,{identidade:identidadeDeReacao({causa,origemOperacao:plano.def.codigo,entidade}),execucao_id:novoUuid(),dados:{id:entidade}});
+        if(resposta.resposta!=='FALHA')continue;
+      }catch{/* registra abaixo sem incluir dados pessoais nem erro do banco */}
+      if(causa)try{
+        await registrarRecusa(catalogo.get(reacao.operacao),{exec:novoUuid(),outra:novoUuid(),conta:null,sessao:null,agora:agora(),impressao:null,entidade,causa},'FALHA','REACAO_FALHOU',{},'REACAO');
+      }catch{/* uma falha da própria auditoria também não desfaz o fato */}
+    }
   }
 
   async function alterar(codigo, pedido, opcoes) {

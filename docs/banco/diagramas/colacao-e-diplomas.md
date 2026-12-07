@@ -6,6 +6,10 @@ Módulos: `col`, `dip`. Entidades com atributos são do grupo; as demais aparece
 
 ```mermaid
 erDiagram
+  col_configuracao {
+    INTEGER id PK
+    TEXT periodo_letivo_id FK
+  }
   col_documentos {
     TEXT solicitacao_id PK, FK
     INTEGER versao PK, FK
@@ -33,15 +37,22 @@ erDiagram
   dip_analises_historico {
     INTEGER id PK
     TEXT processo_id FK
+    TEXT pessoa_id FK
     TEXT habilitacao_id FK
     TEXT conjunto_id FK
     TEXT documento_id FK
     TEXT confirmado_por_pessoa_id FK
   }
+  dip_cerimonias {
+    TEXT periodo_id PK, FK
+  }
   dip_comunicacoes {
     INTEGER id PK
     TEXT processo_id FK
     TEXT mensagem_id FK, UK
+  }
+  dip_configuracao {
+    INTEGER id PK
   }
   dip_encaminhamentos {
     INTEGER id PK
@@ -57,6 +68,7 @@ erDiagram
   dip_habilitacoes {
     TEXT processo_id PK, FK
     TEXT habilitacao_id PK, FK
+    INTEGER analise_confirmada_id FK
   }
   dip_notas {
     INTEGER id PK
@@ -85,6 +97,7 @@ erDiagram
     TEXT genero_gramatical FK
     TEXT registrado_por_pessoa_id FK
   }
+  ins_periodos_letivos |o--o{ col_configuracao : "periodo_letivo_id"
   col_versoes ||--o{ col_documentos : "solicitacao_id, versao"
   doc_documentos ||--o{ col_documentos : "documento_id"
   doc_tipos ||--o{ col_documentos : "tipo_codigo"
@@ -99,11 +112,14 @@ erDiagram
   doc_documentos |o--o{ dip_analises_historico : "documento_id"
   rc_conjuntos |o--o{ dip_analises_historico : "conjunto_id"
   ins_habilitacoes ||--o{ dip_analises_historico : "habilitacao_id"
+  pes_pessoas ||--o{ dip_analises_historico : "pessoa_id"
   dip_processos ||--o{ dip_analises_historico : "processo_id"
+  ins_periodos_letivos |o--o| dip_cerimonias : "periodo_id"
   int_mensagens |o--o| dip_comunicacoes : "mensagem_id"
   dip_processos ||--o{ dip_comunicacoes : "processo_id"
   col_versoes ||--o{ dip_encaminhamentos : "solicitacao_id, versao"
   dip_processos |o--o{ dip_encaminhamentos : "processo_id"
+  dip_analises_historico |o--o{ dip_habilitacoes : "analise_confirmada_id"
   ins_habilitacoes ||--o{ dip_habilitacoes : "habilitacao_id"
   dip_processos ||--o{ dip_habilitacoes : "processo_id"
   pes_pessoas ||--o{ dip_notas : "autor_pessoa_id"

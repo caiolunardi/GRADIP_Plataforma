@@ -1,12 +1,12 @@
 # Roadmap do portal GRADIP
 
-Atualizado em 02/12/2026. O estado das implementações e publicações continua em [Contexto/ATUAL.md](../../Contexto/ATUAL.md); as tarefas abertas ficam em [PENDENCIAS.md](../../Contexto/PENDENCIAS.md). Este documento registra a evolução pretendida, sem fixar datas de entrega ou apresentar planejamento como funcionalidade disponível.
+Atualizado em 04/12/2026. O estado das implementações e publicações continua em [Contexto/ATUAL.md](../../Contexto/ATUAL.md); as tarefas abertas ficam em [PENDENCIAS.md](../../Contexto/PENDENCIAS.md). Este documento registra a evolução pretendida, sem fixar datas de entrega ou apresentar planejamento como funcionalidade disponível.
 
 ## Migração funcional — cronograma de 30/11/2026
 
 O plano detalhado está em [CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md](CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md), com a [matriz de regras e fontes](MATRIZ_REGRAS_MIGRACAO.md). Diretriz do responsável: **cada formulário entra junto com seu gerenciador funcional**, incluindo atendimento e acompanhamento, em vez de publicar apenas recepção de pedidos.
 
-Ordem: fechar TRT → Habilitações → catálogo mínimo/Pessoas → Exclusão → Parcial → Regras Curriculares/simulador → Colação/Diplomas/Pessoas → BUSP e Intercâmbio conforme levantamento → Estrutura/Grade completas. Existem gerenciadores fora do repositório e serviços externos sem fonte; essas lacunas são explícitas e não travam os pares com regra conhecida. A estimativa é por rodada completa, revisável depois dos primeiros pares; não é data garantida. O pedido atual é de planejamento, sem nova implementação ou publicação.
+**Próximos pacotes, por decisão do responsável em 04/12/2026: B10 (Estrutura Curricular) → B8 (BUSP) → B9 (Intercâmbio). B11 (áreas de secretarias/docentes e fluxo da grade) fica para depois desses pacotes e da nova especificação do responsável.** O histórico anterior segue TRT → Habilitações → catálogo mínimo/Pessoas → Exclusão → Parcial → Regras Curriculares/simulador → Colação/Diplomas. Existem gerenciadores fora do repositório e serviços externos sem fonte; essas lacunas são explícitas e não travam os pares com regra conhecida. A estimativa é por rodada completa, revisável depois dos primeiros pares; não é data garantida. O pedido atual é de planejamento, sem nova implementação ou publicação.
 
 ## Frentes de evolução
 
@@ -17,6 +17,12 @@ Ordem: fechar TRT → Habilitações → catálogo mínimo/Pessoas → Exclusão
 | Experiência de uso | Desenvolver notificações baseadas nos eventos reais dos atendimentos e solicitações. |
 | Apoio aos servidores no navegador | Criar uma extensão Chrome que faça a ponte entre as telas do Júpiter e o GRADIP. Visão detalhada abaixo. |
 | Outros setores | Incorporar progressivamente serviços como aproveitamento de estudos e trâmites financeiros, com acessos definidos pela administração. |
+
+## B11 — áreas próprias e fluxo especial da grade
+
+**Adiado por decisão do responsável em 04/12/2026.** Secretarias e docentes terão áreas próprias para preencher as informações da grade. O responsável preparará uma especificação do fluxo especial, incluindo permissões e organização dessas áreas. Até essa definição, o protótipo não representa contrato funcional aprovado; não implementar suas etapas/ratificações por inferência.
+
+B10 permanece independente dessas escolhas: entrega a Estrutura Curricular e os dados de preparação da grade. B8 e B9 seguem depois de B10. A conexão Drive por setor abaixo continua como requisito futuro do B11 e será detalhada junto com a área das secretarias.
 
 ## Google Drive por setor — área das secretarias
 

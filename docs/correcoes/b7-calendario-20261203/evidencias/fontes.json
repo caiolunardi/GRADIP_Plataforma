@@ -1,0 +1,36 @@
+{
+  "base": "7c1937814ca04d735343c44b31436ca397d415d1",
+  "node": "v24.22.3",
+  "arquivos": [
+    {
+      "arquivo": "worker/banco/ins-formularios.mjs",
+      "sha256": "5bda92618855762834e53e52e12e92895178fb63854fef1b6c42fa771b41c288",
+      "sintaxe_saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/ins.mjs",
+      "sha256": "795212d5f836d6574139edb4ed17b8ac973869e466966e3e170f75c3bdddb218",
+      "sintaxe_saida": 0
+    },
+    {
+      "arquivo": "scripts/testar-b7.mjs",
+      "sha256": "99b00d05cacf0267b8b7421fcfc4dea318c6ddd6eaa713c7ed4b94efac6864ac",
+      "sintaxe_saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_col_calendario.test.mjs",
+      "sha256": "9411829c14a668a72acbc29e919d951640c5305375d2bdb70358d55a2e062c35",
+      "sintaxe_saida": 0
+    },
+    {
+      "arquivo": "tests/colacao/portal-fixture.mjs",
+      "sha256": "cacffad57123061a273c7b8e286ac11fe0892e55a39d5b5b71cf31f01d95ab7b",
+      "sintaxe_saida": 0
+    },
+    {
+      "arquivo": "tests/colacao/browser.test.mjs",
+      "sha256": "4563ad81a4b56032fdba193db2ed6df85f8b69a703ed8e7eb266c89af7e9fd43",
+      "sintaxe_saida": 0
+    }
+  ]
+}

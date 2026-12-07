@@ -1,5 +1,71 @@
 # Estado atual — GRADIP Plataforma
 
+## Próximos pacotes: B10 → B8 → B9 — rodada 172 (04/12/2026)
+
+O responsável decidiu avançar com B10, B8 e B9 nessa ordem enquanto testa Diplomas. B11 fica para depois de B8/B9 e do prompt que ele preparará para a grade: áreas próprias de secretarias e docentes, permissões e fluxo especial. B10 prepara a Estrutura Curricular e os dados necessários à grade sem antecipar essas escolhas.
+
+Ordem registrada nas instruções para agentes, cronograma, roadmap e decisões. Atualização apenas documental; nenhum código/ambiente foi alterado, nem foi iniciada a implementação de B10 nesta rodada. A revisão funcional entregue para o teste de Diplomas continua `2a45207`.
+
+[Registro da rodada](rodadas/2026-12-04-172-ordem-b10-b8-b9.md).
+
+## Premissa permanente de paridade com o legado — rodada 171 (04/12/2026)
+
+O responsável reafirmou que toda implementação nova segue os contratos, regras de negócio e funcionalidades do repositório Apps Script, respeitando as mudanças já autorizadas. Registrados [AGENTS.md](../AGENTS.md) na raiz e a [premissa de paridade](../docs/portal/PREMISSA_DE_PARIDADE_COM_LEGADO.md), ligados à entrada de contexto, README, matriz e cronograma. Cada entrega identifica fontes e a correspondência regra/funcionalidade → implementação → evidência. O circuito inclui a chegada do pedido ao lugar correto na equipe, e não apenas o envio pelo aluno.
+
+A possível transferência das fontes antigas para este repositório fica registrada como **acervo histórico futuro**, sem execução no novo app. Nenhuma transferência ou alteração funcional foi feita nesta rodada. O responsável informou estar publicando e iria conferir o caminho da Colação; isso não comprova ainda o resultado do deploy ou da conferência. A revisão funcional entregue continua sendo `2a45207260bb8505e9c34f309b3ac31fadbe2526`. Este incremento é documental e não exige repetir sua publicação.
+
+[Registro da rodada](rodadas/2026-12-04-171-premissa-paridade-legado.md).
+
+## B7 — entrada correta no gerenciador — rodada 170 (04/12/2026)
+
+O responsável mostrou no PDF que o pedido chegava à notificação, mas o clique abria a Comunidade, o selo não aparecia em Diplomas e o filtro da colação mostrava zero processos. Corrigidos destino/selos das notificações COL e a entrada do gerenciador: pedidos ainda sem processo aparecem junto aos filtros, com acesso ao detalhe e à conferência de identificação no próprio Diplomas. A decisão reutiliza a fila e as permissões de Pessoas; não confirma cadastro automaticamente nem amplia autorização.
+
+Também corrigida a consulta que repetia o primeiro pedido nas várias linhas/páginas e a contagem da fila filtrada por pedido. A tela B7 sinaliza e bloqueia interação enquanto uma ação termina, evitando perder cliques. Validação: banco 371/371, B7 103/103, interface 186/186, auditoria original 14/14, operador/login 28/28, Chromium 2/2, migrations 162/162 e sintaxe 329/329. Os dez testes novos dão 1/10 na base anterior e 10/10 depois. Jornadas agora percorrem notificação, selo, filtros, detalhe e decisão, inclusive conta mestre em ensaio. [Relatório e evidências](../docs/correcoes/b7-gerenciador-20261204/RELATORIO.md).
+
+Sem migration, Apps Script, dependência ou recurso externo alterado. PR #73 segue aberto; publicação dos Workers e conferência pelo responsável continuam pendentes. A aprovação independente de `7c19378` não aprova automaticamente este head posterior.
+
+## B7 — campos do aluno e históricos exclusivos da equipe — rodada 169 (03/12/2026)
+
+O responsável identificou que a página do aluno ainda oferecia os três históricos escolares, contrariando o formulário antigo. Corrigida a separação: aluno envia/reutiliza/retoma apenas RG/CIN e certidão; equipe continua anexando, substituindo e analisando os históricos em Diplomas. A recusa também vale no servidor e em novo bilhete de envio, preservando arquivos e versões anteriores. Histórico já associado ao pedido por código antigo permanece no processo após correção de dados pessoais.
+
+Conferência dos campos do legado também restaurou o e-mail de acesso em leitura e a descrição de divergência cadastral, versionada no armazenamento de textos restritos já existente e visível à equipe. Sem migration, DDL, Apps Script ou dependência nova. Fonte de verdade dos campos em [CAMPOS_LEGADO.md](../docs/correcoes/b7-campos-aluno-20261203/CAMPOS_LEGADO.md); validação e limites no [relatório](../docs/correcoes/b7-campos-aluno-20261203/RELATORIO.md). PR #73 continua em avaliação, sem merge ou deploy pelo agente.
+
+## B7 — recebimento e formulário nos moldes do legado — rodada 168 (03/12/2026)
+
+Atendendo ao pedido do responsável enviado por PDF: COL passa a ter um único prazo (abertura/encerramento) e semestre acadêmico, salvos juntos em Formulários e períodos. Datas podem atravessar o ano; o servidor deriva o ano das habilitações concluídas da referência atual. O aluno marca cursos concluídos, responde Sim/Não e escolhe pendências sem sobrepor a mesma habilitação. Diplomas conserva modelos, cerimônia e signatário e aponta para o editor único. Calendários, pedidos e versões anteriores são preservados.
+
+A jornada completa no Chromium começa sem calendário nem referência e configura pela tela antes de percorrer pedido, anexos, identificação, quatro etapas, parser, emissão e acompanhamento; outra jornada cobre resposta perdida, recarga, escolhas, desativação/reabertura e ensaio restrito. Validação local: banco 357/357, B7 89/89, interface 180/180, auditoria original 14/14, operador/login 28/28, Chromium 2/2, migrations 162/162, DDL 51 cenários e 15 planos; sintaxe 326/326. As suites se sobrepõem. Serviços Google simulados; sem homologação institucional real.
+
+Sem migration, DDL, Apps Script, dependência ou acionador alterado. O mapa gerado de campos de auditoria foi atualizado a partir do DDL já existente. PR #73 continua aberto; o parecer independente de `7c19378` não aprova automaticamente este acréscimo. [Relatório e evidências](../docs/correcoes/b7-formulario-legado-20261203/RELATORIO.md), [contrato](../docs/formularios/COLACAO_DIPLOMAS.md) e [rodada 168](rodadas/2026-12-03-168-b7-formulario-legado.md). Próximo passo: publicar o head fixado para avaliação e repetir a configuração/ensaio no app. Nenhuma publicação ou integração à main executada pelo agente.
+
+## Diretriz permanente — entrega completa de cada formulário (03/12/2026)
+
+O responsável reforçou que toda implementação deve funcionar de ponta a ponta no app, desde as configurações até as funcionalidades. O critério vale para todos os formulários e seus gerenciadores: configurar pela interface, enviar, atender, integrar documentos/comunicações pertinentes e acompanhar o resultado. A prova integrada deve começar sem configuração do serviço; SQL de ativação ou referência não substitui essa etapa. Pendências de configuração/homologação mantêm o estado parcial. Registrado em [DECISOES.md](DECISOES.md), no ponto de entrada [README.md](README.md) e no [circuito obrigatório](../docs/portal/CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md#2-unidade-de-entrega-obrigatória).
+
+## B7 — calendário de Colação recusado na homologação — rodada 167 (03/12/2026)
+
+O Grok revalidou `7c19378` como APTO para integração, sem novo achado, em [47f470a](https://github.com/caiolunardi/GRADIP_Plataforma/blob/47f470a06801d991e23290d4e6fdbfb8faa05c4c/docs/auditorias/b7-pr73-revalidacao-20261203/PARECER.md). O responsável publicou essa revisão para ver e aceitar antes do merge: dois portais, três migrations aplicadas (31 no total), banco/cadastros/permissões preservados, sem repetir importação e FK zero. Informou também atualização do Apps Script; a captura mostra código novo e ciclo concluído sem tarefas. O agente não conferiu a versão implantada do Web App nem homologou recursos Google reais. [Registro informado](../docs/correcoes/b7-calendario-20261203/PUBLICACAO_INFORMADA.md).
+
+Na primeira configuração pela tela, foi reproduzido `FORMULARIO_NAO_CONFIGURAVEL`: a consulta incluía Colação, mas a guarda de `INS.SERVICO.SALVAR` ainda aceitava só TRT/HAB/EXC/TRP. Corrigido o código para consulta, catálogo e gravação usarem a mesma lista do catálogo compartilhado. Sem mudança de conta/perfil, modo de ensaio, migration, Apps Script ou dependência. Novos testes cobrem configuração inicial sem SQL de ativação, referência, envio do mestre, recusa das demais contas e preservação das guardas. [Correção e evidências](../docs/correcoes/b7-calendario-20261203/RELATORIO.md).
+
+O parecer de aptidão anterior continua vinculado a `7c19378`; a correção posterior não tem aprovação independente registrada. Próximo passo operacional: publicar a revisão corrigida e repetir a configuração pela interface; homologação institucional e aceite final permanecem pendentes. PR #73 continua aberto, sem merge e sem deploy executado pelo agente.
+
+## B7 — correções da auditoria do PR #73 — rodada 166 (03/12/2026)
+
+Sobre o head auditado `fa74994d038ccd99829295c61c6f7e47b54b1893`: corrigidos B7-AUD-004 (escrita pela pessoa confirmada; remetente só acompanha), 005 (divergência retida sem reescrever a ficha), 002 (resultado de retenção explícito na API e nos portais), 001 (leitura exige resumo e tamanho válidos) e 003 (documentação aponta para 0061/0062). Nenhuma migration foi criada ou alterada nesta correção. A autorização é revalidada no batch; a conferência iniciada continua preservada.
+
+Os 14 testes originais do Grok foram copiados integralmente da auditoria `5d819f0`, com hashes de proveniência: os mesmos quatro casos que falham em `fa74994` passam depois das correções. Regressões adicionais cobrem a decisão entre preparação/escrita, a conferência entre commit/reação, retorno explícito de retenção, idempotência e a jornada no Chromium. Resultados e limites no [relatório](../docs/correcoes/b7-pr73-20261203/RELATORIO.md) e na [rodada 166](rodadas/2026-12-03-166-b7-correcoes-auditoria.md).
+
+O parecer independente de aptidão com ressalvas vale para `fa74994`, não constitui aprovação deste novo head. Próximo passo: rechecagem das correções e aceite do PR; depois homologação institucional real antes de abrir a Colação. **Sem merge, deploy, D1 remoto, e-mail real ou mudança de acionadores nesta rodada.**
+
+## B7 — Colação, Diplomas, identificação e parser — rodada 165 (03/12/2026)
+
+Candidata em `feat/b7-colacao-diplomas-20261203`, sobre `main` `4a566b511ac8517d7b2ee39e1e206ab2ab45a93c`. Implementados os dois portais: pedido/versionamento/anexos, fila humana em Pessoas, encaminhamento após o fato com recuperação (DP-19), quatro etapas, parser e motor acadêmico adaptados do legado, conferência humana, certificado/ofício em PDF, avisos, lista e lote. Migrations candidatas 0061–0063; as 28 anteriores permanecem intactas.
+
+A análise usa os conjuntos ativos do B6, sem desempate de currículo e sem transformar ausência em zero. Drive do GRADIP é o já configurado; Drive por secretaria segue B11. Login alternativo continua válido. Ensaio fica marcado por registro e não se torna processo real depois da liberação.
+
+Validação local e evidências no [relatório](../docs/formularios/validacao-b7/RELATORIO.md); [contrato](../docs/formularios/COLACAO_DIPLOMAS.md) e [rodada 165](rodadas/2026-12-03-165-b7-colacao-diplomas.md). A jornada Chromium usa PDF.js real e serviços Google simulados. **Sem merge, deploy, D1 remoto, e-mail real ou alteração de acionadores.** Próximo passo: revisão independente do PR; depois, configuração e homologação dos recursos institucionais pelo operador antes de abrir o recebimento.
+
 ## Correções S-01 e SEG-007 — rodada 164 (02/12/2026)
 
 Implementadas em `8adacc5`, aprovadas pela revisão independente do Grok (`903b2bb`) e integradas pelo PR #72 no merge `3c69a1457884d148e95d64a21d4b6a9701726e34`. O responsável executou a publicação fixada desse merge: dois portais OK, banco/mestre preservados, 28 migrations conferidas, zero migrations aplicadas, zero violações FK e sem repetir a importação. Também confirmou a atualização da versão implantada do Web App Apps Script. Publicação registrada como informada pelo operador, sem nova consulta remota do agente ou homologação geral de produção.

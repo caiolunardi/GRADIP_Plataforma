@@ -1,0 +1,6 @@
+{
+  "comando": "node --check para JS/MJS/CJS; GS pelo stdin em commonjs",
+  "arquivos": 327,
+  "aprovados": 327,
+  "falhas": []
+}

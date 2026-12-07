@@ -1,0 +1,46 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ Formulários: consulta delegada e gravação agregada por semestre com UTC, autoria e histórico preservado (1123.445023ms)
+✔ Formulários: calendário inválido é recusado antes de qualquer alteração (551.678045ms)
+✔ Formulários: sobreposição inclusive com outro ano, remoção de histórico e injeção de serviço são impedidas (764.418463ms)
+✔ Formulários: cancelamento futuro é explícito, preserva o outro semestre e mantém auditoria (475.303ms)
+✔ Formulários: duas edições disputam versão; repetição confirma a mesma gravação (536.861393ms)
+✔ Formulários: falha no segundo semestre desfaz calendário, semestre institucional e sucesso auditado (422.255636ms)
+✔ Formulários: leitura, escrita e demais operações ins mantêm escopos distintos; revogação vale no batch (492.306283ms)
+✔ Catálogo público: projeção mínima, ensaio explícito, guardas de alvo/origem/rota e falha fechada (384.638908ms)
+✔ Calendário aplicado ao envio: minuto final, recusa após o prazo, histórico preservado e ensaio só do mestre (739.113964ms)
+✔ Catálogo: distingue programação futura, ausência de configuração e falha de leitura sem liberar recebimento (410.480013ms)
+✔ Formulários: conta de setor com atribuição gerenciada consulta, mas continua impedida de escrever (364.386396ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ COL: configuração inicial por operação salva calendário e referência e mantém o envio em ensaio exclusivo do mestre (931.751694ms)
+✔ Formulários: todo módulo configurável da consulta aceita salvar; módulo fora do catálogo continua recusado (766.044686ms)
+✔ COL: calendário mantém permissão de edição, revogação no batch e conflito de versão (539.60611ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ COL: abertura em dezembro, encerramento em janeiro e semestre da colação são salvos juntos sem período prévio (603.458727ms)
+✔ COL: ano da habilitação vem do semestre configurado no servidor, inclusive com ano enviado diferente ou ausente (824.121498ms)
+✔ COL: falha ao salvar a referência desfaz calendário, período novo e versão do serviço (497.100995ms)
+✔ COL: referência alterada entre preparo e execução não deixa calendário parcialmente salvo (573.607498ms)
+✔ COL: configuração completa exige edição de Formulários e de Diplomas, sem ampliar autorização (482.168236ms)
+✔ COL: trocar semestre não reutiliza a janela aberta da referência anterior; calendário antigo e pedidos ficam preservados (1138.329043ms)
+✔ COL: confirmação da mesma gravação é única e permissão revogada após preparo recusa a configuração inteira (578.554368ms)
+✔ COL: prazo inválido ou semestre fora do contrato não grava parte da configuração (343.251331ms)
+✔ COL: semestre é acadêmico e o ano é calculado sem alterar a versão recebida (0.899087ms)
+✔ COL: concluídas e pendentes se excluem e a conclusão recebe o ano da colação (0.945125ms)
+✔ COL: formulário inicial exige respostas explícitas e não pede ano de conclusão ao aluno (1.062137ms)
+✔ COL: dados retornados como 0 e 1 restauram as respostas sem perder a exclusão dos cursos (1.233971ms)
+✔ COL: editor único guarda dezembro a janeiro junto com semestre e versões independentes (1.689323ms)
+✔ COL: trocar referência carrega a janela correspondente e mantém o histórico no contexto original (1.391033ms)
+✔ COL: configuração sem permissão fica somente leitura e Diplomas aponta para o único editor de recebimento (0.558334ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16720.938955

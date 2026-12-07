@@ -1,0 +1,17 @@
+{
+  "grupos_sem_diferencas": [
+    "migrations",
+    "docs/banco/ddl",
+    "adaptador",
+    "package.json",
+    "package-lock.json",
+    "worker/banco/campos.mjs",
+    "tests/auditoria-b7"
+  ],
+  "testes_e_fixture_diferenciais_identicos": [
+    "tests/banco/p4_col_campos_aluno.test.mjs",
+    "tests/frontend/colacao-legado.test.mjs",
+    "tests/banco/apoio/diplomas.mjs"
+  ],
+  "migrations": 31
+}

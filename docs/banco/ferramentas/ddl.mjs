@@ -1047,7 +1047,7 @@ function gerarDicionario(proposta, analises) {
     for (const v of a.visoes) L.push(`### Visão ${v.nome}`, '', esc(v.comentario) || '—', '');
     for (const g of a.gatilhos) L.push(`### Gatilho ${g.nome}`, '', `${g.quando} em \`${g.tabela}\`. ${esc(g.comentario)}`, '');
   }
-  return L.join('\n');
+  return L.join('\n').replace(/[ \t]+$/gm, '');
 }
 
 // ---------------------------------------------------------------------

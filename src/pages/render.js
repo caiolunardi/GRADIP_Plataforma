@@ -14,6 +14,8 @@ import { pageKindFor } from "../ui/page-kind.js";
 import { trtAtivo, trtHost } from '../modules/trancamento-total.js';
 import { habHost } from '../modules/abertura-habilitacoes.js';
 import { excHost } from '../modules/exclusao-disciplinas.js';
+import {colacaoHost} from '../modules/colacao.js';
+import {diplomasHost} from '../modules/diplomas.js';
 import { trpHost } from '../modules/trancamento-parcial.js';
 import {meusPedidosHost} from '../modules/meus-pedidos.js';
 import {documentosHost} from '../modules/anexos.js';
@@ -117,6 +119,7 @@ function renderForm(m){
  if(m.id==='trancamento-total'&&trtAtivo())return alunoBack(m.id)+trtHost();
  if(m.id==='abertura-form'&&trtAtivo())return alunoBack(m.id)+habHost();
  if(m.id==='exclusao-form'&&trtAtivo())return alunoBack(m.id)+excHost();
+ if(m.id==='colacao-form'&&trtAtivo())return alunoBack(m.id)+colacaoHost();
  if(m.id==='trancamento-parcial'&&trtAtivo())return alunoBack(m.id)+trpHost();
  return alunoBack(m.id)+'<div class="form-layout"><div class="form-main">'+
  note("<strong>Formulário demonstrativo.</strong> Campos inspirados no sistema original. Não use para pedidos reais.","warning")+
@@ -165,6 +168,7 @@ function renderManager(m,state){
   note("Ações administrativas, permissões, notificações e gravações não foram migradas."));
 }
 function renderDiplomas(state){
+ if(trtAtivo())return diplomasHost();
  const tabs=[{id:"dados",label:"1. Dados Pessoais"},{id:"historico",label:"2. Histórico Escolar"},{id:"colacao",label:"3. Colação de Grau"},{id:"emissao",label:"4. Emissão de Diploma"}];
  const tab=tabs.some(t=>t.id===state.tab)?state.tab:"dados";
  const rows=pessoasDemo.filter(p=>["Aluna","Egresso"].includes(p.vinculo)).map(p=>'<tr><td><button type="button" class="text-action" data-action="person" data-id="'+esc(p.id)+'">'+esc(p.nome)+'</button></td><td class="mono">'+esc(p.usp)+'</td><td>'+tag(p.situacao)+'</td><td>'+button("Abrir ficha","person","secondary",'data-id="'+esc(p.id)+'"')+'</td></tr>').join("");

@@ -1,0 +1,19 @@
+{
+  "base_remota": "d5f3d475c41e5f219b1bb30da8b579d4a3fa266d",
+  "fontes_alteradas_sha256": {
+    "scripts/testar-b7.mjs": "bd059334341a260b05b276f6d2ec01c575f9e786782172a1c04c1a177a8ab13d",
+    "src/modules/b7-tela.js": "e1d6faa86443f22aa876dda75c2f7146ef346e9bc1549c9192878b5d970a3a10",
+    "src/modules/diplomas.js": "bced4651e5071cfd9b67993c8af7bb063974832f40dbca9f165bdd9ca025a53d",
+    "src/modules/identificacao.js": "96b9f35dec7bee1a1dbba549b852c401a57c55c5398232251afd383befcd79b0",
+    "src/modules/routes.js": "726f1bfa5364811d2d2e2964f8151111ec57dfeebffc549e9f69e07129dbde5b",
+    "src/ui/diplomas.js": "60c9d117644aeed111b8442d30101e1e528706725959533c12e1263a6898649d",
+    "src/ui/notificacoes.js": "ef364b9afb8a6c71df72fd34867047228b5aa278e9495df9593099745f05e806",
+    "tests/banco/p4_col_gerenciador.test.mjs": "1245374c7ed07daeb32a8150b3300ba14d9035f1f7397aac1ed6e68e8094ec75",
+    "tests/colacao/browser.test.mjs": "631863aa6825fc5bceb184c652c4bb03d98af1b785556d0a8d89793fe6b7052b",
+    "tests/frontend/diplomas-entrada.test.mjs": "de26694f03dc6dbed99a19057aacf2a357cbfedf416d06c58e5d63698965b2a8",
+    "worker/banco/modulos/col.mjs": "75334ef93a1e11e37429e803f42245489df5ed0ed3e443fd35fc53becbb8edc7",
+    "worker/banco/modulos/dip.mjs": "8411ebd4f477488cdf962904e0f36c402585f65a99c6ba587948eb0c1c884a54",
+    "worker/banco/modulos/sol.mjs": "793a98cb619d88d68c3c37185dbcd071fa720c94b10acab693a3c9e68fb443d6"
+  },
+  "testes_antes_depois_iguais": true
+}

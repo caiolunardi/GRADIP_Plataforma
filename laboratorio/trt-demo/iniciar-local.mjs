@@ -8,9 +8,9 @@ import {sqlVinculoAdministrador} from './pessoas-admin.mjs';
 import {criarDemonstracao,MARCA} from './worker.mjs';
 import {RAIZ} from './construir.mjs';
 import {conferirCadastro,sqlCadastro} from './cadastro-google.mjs';
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png'};
 
-export async function iniciarLocal({saida=join(RAIZ,'dist/congregacao'),cadastro,buscarChaves,portaAluno=4288,portaEquipe=4289,dadosReais=false,prepararBanco}={}){
+export async function iniciarLocal({saida=join(RAIZ,'dist/congregacao'),cadastro,buscarChaves,portaAluno=4288,portaEquipe=4289,dadosReais=false,prepararBanco,variaveis={}}={}){
   cadastro=conferirCadastro(cadastro);
   for(const p of ['aluno','equipe'])if(!existsSync(join(saida,p,'index.html')))throw new Error('Execute construir.mjs antes de iniciar.');
   const banco=await novoBanco(),servidores=[];
@@ -31,10 +31,10 @@ export async function iniciarLocal({saida=join(RAIZ,'dist/congregacao'),cadastro
         const file=existsSync(path)&&extname(path)?path:join(directory,'index.html');
         return new Response(readFileSync(file),{headers:{'content-type':MIME[extname(file)]??'application/octet-stream'}});
       }};
-      const env={BANCO:banco.db,ASSETS:assets,PORTAL_REAL:dadosReais?'1':'0',LOGIN_EMAIL_ALTERNATIVO:dadosReais?'1':'0',AMBIENTE:dadosReais?'GRADIP-PESSOAS-REAIS-20261129':MARCA,DEMO_PORTAL:portal,PESSOAS_ATIVO:'1',FORMULARIOS_ATIVO:'1',GOOGLE_CLIENTES:cadastro.google_client_id,PILOTO_CONTAS:cadastro.email,DOMINIOS_PERMITIDOS:'usp.br',IMPRESSAO_CHAVE:'impressao-exclusiva-do-laboratorio-local-20261130'};
+      const env={BANCO:banco.db,ASSETS:assets,PORTAL_REAL:dadosReais?'1':'0',LOGIN_EMAIL_ALTERNATIVO:dadosReais?'1':'0',AMBIENTE:dadosReais?'GRADIP-PESSOAS-REAIS-20261129':MARCA,DEMO_PORTAL:portal,PESSOAS_ATIVO:'1',FORMULARIOS_ATIVO:'1',GOOGLE_CLIENTES:cadastro.google_client_id,PILOTO_CONTAS:cadastro.email,DOMINIOS_PERMITIDOS:'usp.br',IMPRESSAO_CHAVE:'impressao-exclusiva-do-laboratorio-local-20261130',...variaveis};
       const server=createServer(async(req,res)=>{
         try{
-          const data=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>65536){res.writeHead(413);res.end();return;}data.push(chunk);}
+          const data=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>262144){res.writeHead(413);res.end();return;}data.push(chunk);}
           const r=await worker.fetch(new Request('http://'+req.headers.host+req.url,{method:req.method,headers:req.headers,...(['GET','HEAD'].includes(req.method)?{}:{body:Buffer.concat(data)})}),env);
           res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));
         }catch{res.writeHead(500);res.end('Demonstração temporariamente indisponível.');}

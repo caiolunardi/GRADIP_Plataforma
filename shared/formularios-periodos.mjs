@@ -5,7 +5,7 @@ export const FORMULARIOS = [
  {id:'trancamento-parcial',nome:'Trancamento parcial',modulo:'trp',configuravel:true},
  {id:'exclusao-form',nome:'Exclusão de disciplinas',modulo:'exc',configuravel:true},
  {id:'abertura-form',nome:'Abertura de habilitação',modulo:'hab',configuravel:true},
- {id:'colacao-form',nome:'Colação de grau',configuravel:false},
+ {id:'colacao-form',nome:'Colação de grau',modulo:'col',configuravel:true},
  {id:'busp-form',nome:'2ª via do BUSP',configuravel:false},
  {id:'intercambio-form',nome:'Intercâmbio — inclusão e exclusão',configuravel:false},
 ];

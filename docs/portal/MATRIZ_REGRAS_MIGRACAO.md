@@ -4,6 +4,8 @@ Complemento do [cronograma](CRONOGRAMA_FORMULARIOS_E_GERENCIADORES.md), 30/11/20
 
 Esta matriz seleciona os comportamentos que mudam a implementação/ordem; não substitui inventário de todos os campos nem auditoria integral do código. Cada pacote detalha entradas/estados/testes antes de implementar e registra divergências sem corrigi-las silenciosamente.
 
+**Uso obrigatório em conjunto com a [premissa de paridade](PREMISSA_DE_PARIDADE_COM_LEGADO.md), reafirmada em 04/12/2026.** Esta matriz é um inventário inicial; cada entrega verifica os contratos, os campos e o fluxo do sistema correspondente e registra suas evidências. Decisões posteriores já autorizadas prevalecem sobre os comportamentos antigos afetados; não presumir paridade completa só porque o item consta desta tabela.
+
 ## Regras transversais e solicitações
 
 | ID | Regra identificada | Formulário/aluno | Gerenciador/equipe e destino novo | Natureza / fonte |

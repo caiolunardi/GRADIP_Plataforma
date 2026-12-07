@@ -1,0 +1,79 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✖ COL: configuração inicial por operação salva calendário e referência e mantém o envio em ensaio exclusivo do mestre (491.742782ms)
+✖ Formulários: todo módulo configurável da consulta aceita salvar; módulo fora do catálogo continua recusado (621.113164ms)
+✖ COL: calendário mantém permissão de edição, revogação no batch e conflito de versão (509.615529ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2567.408482
+
+✖ failing tests:
+
+test at tests/banco/p4_col_calendario.test.mjs:20:1
+✖ COL: configuração inicial por operação salva calendário e referência e mantém o envio em ensaio exclusivo do mestre (491.742782ms)
+  AssertionError [ERR_ASSERTION]: {"resposta":"CONFLITO","motivo":"FORMULARIO_NAO_CONFIGURAVEL","falsas":["servico_configuravel"],"instante":"2027-03-01T12:00:00.000Z","custo":{"instrucoes":18,"linhas_lidas":139,"linhas_escritas":12}}
+  + actual - expected
+
+  + 'CONFLITO'
+  - 'SUCESSO'
+
+      at ok (file://<repositorio>/tests/banco/p4_col_calendario.test.mjs:9:21)
+      at TestContext.<anonymous> (file://<repositorio>/tests/banco/p4_col_calendario.test.mjs:22:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'CONFLITO',
+    expected: 'SUCESSO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_calendario.test.mjs:31:1
+✖ Formulários: todo módulo configurável da consulta aceita salvar; módulo fora do catálogo continua recusado (621.113164ms)
+  AssertionError [ERR_ASSERTION]: {"resposta":"CONFLITO","motivo":"FORMULARIO_NAO_CONFIGURAVEL","falsas":["servico_configuravel"],"instante":"2027-03-01T12:00:00.000Z","custo":{"instrucoes":12,"linhas_lidas":130,"linhas_escritas":12}}
+  + actual - expected
+
+  + 'CONFLITO'
+  - 'SUCESSO'
+
+      at ok (file://<repositorio>/tests/banco/p4_col_calendario.test.mjs:9:21)
+      at TestContext.<anonymous> (file://<repositorio>/tests/banco/p4_col_calendario.test.mjs:36:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'CONFLITO',
+    expected: 'SUCESSO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/banco/p4_col_calendario.test.mjs:41:1
+✖ COL: calendário mantém permissão de edição, revogação no batch e conflito de versão (509.615529ms)
+  AssertionError [ERR_ASSERTION]: {"resposta":"CONFLITO","motivo":"FORMULARIO_NAO_CONFIGURAVEL","falsas":["servico_configuravel"],"instante":"2027-03-01T12:00:00.000Z","custo":{"instrucoes":18,"linhas_lidas":139,"linhas_escritas":12}}
+  + actual - expected
+
+  + 'CONFLITO'
+  - 'SUCESSO'
+
+      at ok (file://<repositorio>/tests/banco/p4_col_calendario.test.mjs:9:21)
+      at TestContext.<anonymous> (file://<repositorio>/tests/banco/p4_col_calendario.test.mjs:46:143)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'CONFLITO',
+    expected: 'SUCESSO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

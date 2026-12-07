@@ -1,0 +1,23 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> gradip-plataforma@0.1.0-beta build:servidores
+> vite build --mode servidores --outDir dist/servidores
+
+vite v7.3.8 building client environment for servidores...
+transforming...
+✓ 103 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/servidores/index.html                              0.63 kB │ gzip:   0.40 kB
+dist/servidores/assets/pdf.worker.min-CIqJB0yW.mjs  1,271.92 kB
+dist/servidores/assets/index-Cx6tFBWK.css             132.22 kB │ gzip:  23.18 kB
+dist/servidores/assets/pdf.worker.min-CznDVcar.js       0.07 kB │ gzip:   0.09 kB
+dist/servidores/assets/parser-DVIxx87K.js               7.31 kB │ gzip:   3.12 kB
+dist/servidores/assets/pdf-DnloWjiT.js                451.89 kB │ gzip: 135.88 kB
+dist/servidores/assets/index-EoRlTBmz.js              529.28 kB │ gzip: 161.46 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.68s

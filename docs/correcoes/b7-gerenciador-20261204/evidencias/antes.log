@@ -1,0 +1,261 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✖ COL gerenciador: pedido pendente é filtrável pela colação e nome, sem criar processo ou confirmar identidade (953.595594ms)
+✖ COL gerenciador: pedido encaminhado aponta para a ficha e sai somente da entrada sem processo (717.155092ms)
+✖ COL gerenciador: filtro e contagem da identificação apontam para o mesmo pedido (931.938186ms)
+✖ COL gerenciador real: leitor de Diplomas vê pendência e pedido, mas não ganha edição de Pessoas (645.151493ms)
+✔ COL gerenciador: filtros inválidos são recusados e não modificam pedidos (360.312822ms)
+✖ COL gerenciador: cada linha e cada página correspondem ao pedido próprio, sem repetir o primeiro (1462.859407ms)
+✖ Diplomas: notificação de identificação abre pedidos no gerenciador e conta no seu menu (2.189831ms)
+✖ Diplomas: link direto conserva somente os parâmetros válidos para pedidos (0.626697ms)
+✖ Diplomas: entrada sem processo aparece junto dos filtros do gerenciador, com protocolo e nome escapado (0.697022ms)
+✖ Diplomas: detalhe permite conferir identificação no próprio gerenciador conforme autorização (0.499028ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 1
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6488.449341
+
+✖ failing tests:
+
+test at ../GRADIP-b7-antes-gerenciador/tests/banco/p4_col_gerenciador.test.mjs:6:1
+✖ COL gerenciador: pedido pendente é filtrável pela colação e nome, sem criar processo ou confirmar identidade (953.595594ms)
+  AssertionError [ERR_ASSERTION]: {"resposta":"RECUSADO","motivo":"CAMPO_INVALIDO","antesDoBatch":true,"registrada":true,"instante":"2027-03-01T12:00:00.000Z","custo":{"instrucoes":1,"linhas_lidas":5,"linhas_escritas":8}}
+  + actual - expected
+  
+  + 'RECUSADO'
+  - 'SUCESSO'
+  
+      at ok (file://<BASE_ANTERIOR>/tests/banco/p4_col_gerenciador.test.mjs:5:21)
+      at TestContext.<anonymous> (file://<BASE_ANTERIOR>/tests/banco/p4_col_gerenciador.test.mjs:8:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'RECUSADO',
+    expected: 'SUCESSO',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../GRADIP-b7-antes-gerenciador/tests/banco/p4_col_gerenciador.test.mjs:12:1
+✖ COL gerenciador: pedido encaminhado aponta para a ficha e sai somente da entrada sem processo (717.155092ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'f4de60e6-7ded-4866-8986-0e9cc4f26a71'
+  
+      at TestContext.<anonymous> (file://<BASE_ANTERIOR>/tests/banco/p4_col_gerenciador.test.mjs:14:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'f4de60e6-7ded-4866-8986-0e9cc4f26a71',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../GRADIP-b7-antes-gerenciador/tests/banco/p4_col_gerenciador.test.mjs:16:1
+✖ COL gerenciador: filtro e contagem da identificação apontam para o mesmo pedido (931.938186ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file://<BASE_ANTERIOR>/tests/banco/p4_col_gerenciador.test.mjs:19:85)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../GRADIP-b7-antes-gerenciador/tests/banco/p4_col_gerenciador.test.mjs:22:1
+✖ COL gerenciador real: leitor de Diplomas vê pendência e pedido, mas não ganha edição de Pessoas (645.151493ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<BASE_ANTERIOR>/tests/banco/p4_col_gerenciador.test.mjs:25:146)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../GRADIP-b7-antes-gerenciador/tests/banco/p4_col_gerenciador.test.mjs:31:1
+✖ COL gerenciador: cada linha e cada página correspondem ao pedido próprio, sem repetir o primeiro (1462.859407ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + Set(1) {
+  - Set(52) {
+      '00000000-0000-4000-8000-000000930056',
+  -   '00000000-0000-4000-8000-000000930061',
+  -   '00000000-0000-4000-8000-000000930062',
+  -   '00000000-0000-4000-8000-000000930063',
+  -   '00000000-0000-4000-8000-000000930064',
+  -   '00000000-0000-4000-8000-000000930065',
+  -   '00000000-0000-4000-8000-000000930066',
+  -   '00000000-0000-4000-8000-000000930067',
+  -   '00000000-0000-4000-8000-000000930068',
+  -   '00000000-0000-4000-8000-000000930069',
+  -   '00000000-0000-4000-8000-000000930070',
+  -   '00000000-0000-4000-8000-000000930071',
+  -   '00000000-0000-4000-8000-000000930072',
+  -   '00000000-0000-4000-8000-000000930073',
+  -   '00000000-0000-4000-8000-000000930074',
+  -   '00000000-0000-4000-8000-000000930075',
+  -   '00000000-0000-4000-8000-000000930076',
+  -   '00000000-0000-4000-8000-000000930077',
+  -   '00000000-0000-4000-8000-000000930078',
+  -   '00000000-0000-4000-8000-000000930079',
+  -   '00000000-0000-4000-8000-000000930080',
+  -   '00000000-0000-4000-8000-000000930081',
+  -   '00000000-0000-4000-8000-000000930082',
+  -   '00000000-0000-4000-8000-000000930083',
+  -   '00000000-0000-4000-8000-000000930084',
+  -   '00000000-0000-4000-8000-000000930085',
+  -   '00000000-0000-4000-8000-000000930086',
+  -   '00000000-0000-4000-8000-000000930087',
+  -   '00000000-0000-4000-8000-000000930088',
+  -   '00000000-0000-4000-8000-000000930089',
+  -   '00000000-0000-4000-8000-000000930090',
+  -   '00000000-0000-4000-8000-000000930091',
+  -   '00000000-0000-4000-8000-000000930092',
+  -   '00000000-0000-4000-8000-000000930093',
+  -   '00000000-0000-4000-8000-000000930094',
+  -   '00000000-0000-4000-8000-000000930095',
+  -   '00000000-0000-4000-8000-000000930096',
+  -   '00000000-0000-4000-8000-000000930097',
+  -   '00000000-0000-4000-8000-000000930098',
+  -   '00000000-0000-4000-8000-000000930099',
+  -   '00000000-0000-4000-8000-000000930100',
+  -   '00000000-0000-4000-8000-000000930101',
+  -   '00000000-0000-4000-8000-000000930102',
+  -   '00000000-0000-4000-8000-000000930103',
+  -   '00000000-0000-4000-8000-000000930104',
+  -   '00000000-0000-4000-8000-000000930105',
+  -   '00000000-0000-4000-8000-000000930106',
+  -   '00000000-0000-4000-8000-000000930107',
+  -   '00000000-0000-4000-8000-000000930108',
+  -   '00000000-0000-4000-8000-000000930109',
+  -   '00000000-0000-4000-8000-000000930110',
+  -   '00000000-0000-4000-8000-000000930111'
+    }
+  
+      at TestContext.<anonymous> (file://<BASE_ANTERIOR>/tests/banco/p4_col_gerenciador.test.mjs:41:292)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Set(1) { '00000000-0000-4000-8000-000000930056' },
+    expected: Set(52) { '00000000-0000-4000-8000-000000930056', '00000000-0000-4000-8000-000000930061', '00000000-0000-4000-8000-000000930062', '00000000-0000-4000-8000-000000930063', '00000000-0000-4000-8000-000000930064', '00000000-0000-4000-8000-000000930065', '00000000-0000-4000-8000-000000930066', '00000000-0000-4000-8000-000000930067', '00000000-0000-4000-8000-000000930068', '00000000-0000-4000-8000-000000930069', '00000000-0000-4000-8000-000000930070', '00000000-0000-4000-8000-000000930071', '00000000-0000-4000-8000-000000930072', '00000000-0000-4000-8000-000000930073', '00000000-0000-4000-8000-000000930074', '00000000-0000-4000-8000-000000930075', '00000000-0000-4000-8000-000000930076', '00000000-0000-4000-8000-000000930077', '00000000-0000-4000-8000-000000930078', '00000000-0000-4000-8000-000000930079', '00000000-0000-4000-8000-000000930080', '00000000-0000-4000-8000-000000930081', '00000000-0000-4000-8000-000000930082', '00000000-0000-4000-8000-000000930083', '00000000-0000-4000-8000-000000930084', '00000000-0000-4000-8000-000000930085', '00000000-0000-4000-8000-000000930086', '00000000-0000-4000-8000-000000930087', '00000000-0000-4000-8000-000000930088', '00000000-0000-4000-8000-000000930089', '00000000-0000-4000-8000-000000930090', '00000000-0000-4000-8000-000000930091', '00000000-0000-4000-8000-000000930092', '00000000-0000-4000-8000-000000930093', '00000000-0000-4000-8000-000000930094', '00000000-0000-4000-8000-000000930095', '00000000-0000-4000-8000-000000930096', '00000000-0000-4000-8000-000000930097', '00000000-0000-4000-8000-000000930098', '00000000-0000-4000-8000-000000930099', '00000000-0000-4000-8000-000000930100', '00000000-0000-4000-8000-000000930101', '00000000-0000-4000-8000-000000930102', '00000000-0000-4000-8000-000000930103', '00000000-0000-4000-8000-000000930104', '00000000-0000-4000-8000-000000930105', '00000000-0000-4000-8000-000000930106', '00000000-0000-4000-8000-000000930107', '00000000-0000-4000-8000-000000930108', '00000000-0000-4000-8000-000000930109', '00000000-0000-4000-8000-000000930110', '00000000-0000-4000-8000-000000930111' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../GRADIP-b7-antes-gerenciador/tests/frontend/diplomas-entrada.test.mjs:10:1
+✖ Diplomas: notificação de identificação abre pedidos no gerenciador e conta no seu menu (2.189831ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   pessoas: 1
+  -   diplomas: 1
+    }
+  
+      at TestContext.<anonymous> (file://<BASE_ANTERIOR>/tests/frontend/diplomas-entrada.test.mjs:12:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { pessoas: 1 },
+    expected: { diplomas: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../GRADIP-b7-antes-gerenciador/tests/frontend/diplomas-entrada.test.mjs:14:1
+✖ Diplomas: link direto conserva somente os parâmetros válidos para pedidos (0.626697ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '#/servidor/diplomas'
+  - '#/servidor/diplomas?aba=pedidos&estado=BLOQUEADO&pedido=00000000-0000-4000-8000-000000000123'
+  
+      at TestContext.<anonymous> (file://<BASE_ANTERIOR>/tests/frontend/diplomas-entrada.test.mjs:16:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '#/servidor/diplomas',
+    expected: '#/servidor/diplomas?aba=pedidos&estado=BLOQUEADO&pedido=00000000-0000-4000-8000-000000000123',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../GRADIP-b7-antes-gerenciador/tests/frontend/diplomas-entrada.test.mjs:18:1
+✖ Diplomas: entrada sem processo aparece junto dos filtros do gerenciador, com protocolo e nome escapado (0.697022ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Pedidos aguardando encaminhamento/. Input:
+  
+  '<section class="panel"><header class="panel-head"><div><h2>Colação de grau e Diplomas</h2><p>Acompanhe a conferência, as análises e a emissão por aluno.</p></div><div class="b7-actions"><button type="button" class="btn btn-secondary" data-b7="pedidos-col" >Pedidos recebidos</button><button type="button" class="btn btn-secondary" data-b7="config" >Configurações</button></div></header><form data-dip-form="filtros" class="field-grid"><label class="field"><span>Colação</span><select name="periodo"><option value="" >Todas</option><option value="20262" selected>2026/2</option></select></label><label class="field"><span>Etapa</span><select name="etapa"><option value="" selected>Todas</option><option value="DADOS_PESSOAIS" >Dados pessoais</option><option value="HISTORICO_ESCOLAR" >Histórico escolar</option><option value="COLACAO_ENCERRAMENTO" >Colação</option><option value="DIPLOMA" >Diploma</option></select></label><label class="field"><span>Buscar nome ou número USP</span><input name="busca" type="search" value="" maxlength="100"></label><button class="btn btn-primary" type="submit">Aplicar filtros</button></form><p role="status">0 processo(s) · página 1</p><div class="b7-actions"><button type="button" class="btn btn-secondary" data-b7="csv" >Exportar lista de formandos (CSV)</button><button type="button" class="btn btn-secondary" data-b7="imprimir" >Imprimir lista de formandos</button><button type="button" class="btn btn-secondary" data-b7="novo" >Adicionar aluno cadastrado</button></div><div class="table-scroll"><table><caption>Processos de colação e diplomas</caption><thead><tr><th scope="col">Selecionar</th><th scope="col">Aluno</th><th scope="col">Colação</th><th scope="col">Etapa</th><th scope="col">Ficha</th></tr></thead><tbody></tbody></table></div><p>Nenhum processo encontrado.</p><div class="b7-actions"><button type="button" class="btn btn-secondary" data-b7="anterior" disabled>Anterior</button><button type="button" class="btn btn-secondary" data-b7="proxima" disabled>Próxima</button></div><form data-dip-form="lote"><h3>Operação nos alunos selecionados desta página</h3><label class="field"><span>Operação</span><select name="operacao"><option value="CERTIFICADO_CONCLUSAO" >Gerar certificados</option><option value="OFICIO_COLACAO" >Gerar ofícios</option><option value="COLACAO" >Convocar para colação</option><option value="DIPLOMA" >Avisar sobre diploma</option></select></label><p>Cada ficha será verificada novamente. A conclusão mostra o resultado de cada item; solicitações em fila ainda aguardam execução.</p><button class="btn btn-primary" type="submit">Executar nos selecionados</button></form></section>'
+  
+      at TestContext.<anonymous> (file://<BASE_ANTERIOR>/tests/frontend/diplomas-entrada.test.mjs:19:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<section class="panel"><header class="panel-head"><div><h2>Colação de grau e Diplomas</h2><p>Acompanhe a conferência, as análises e a emissão por aluno.</p></div><div class="b7-actions"><button type="button" class="btn btn-secondary" data-b7="pedidos-col" >Pedidos recebidos</button><button type="button" class="btn btn-secondary" data-b7="config" >Configurações</button></div></header><form data-dip-form="filtros" class="field-grid"><label class="field"><span>Colação</span><select name="periodo"><option value="" >Todas</option><option value="20262" selected>2026/2</option></select></label><label class="field"><span>Etapa</span><select name="etapa"><option value="" selected>Todas</option><option value="DADOS_PESSOAIS" >Dados pessoais</option><option value="HISTORICO_ESCOLAR" >Histórico escolar</option><option value="COLACAO_ENCERRAMENTO" >Colação</option><option value="DIPLOMA" >Diploma</option></select></label><label class="field"><span>Buscar nome ou número USP</span><input name="busca" type="search" value="" maxlength="100"></label><button class="btn btn-primary" type="submit">Aplicar filtros</button></form><p role="status">0 processo(s) · página 1</p><div class="b7-actions"><button type="button" class="btn btn-secondary" data-b7="csv" >Exportar lista de formandos (CSV)</button><button type="button" class="btn btn-secondary" data-b7="imprimir" >Imprimir lista de formandos</button><button type="button" class="btn btn-secondary" data-b7="novo" >Adicionar aluno cadastrado</button></div><div class="table-scroll"><table><caption>Processos de colação e diplomas</caption><thead><tr><th scope="col">Selecionar</th><th scope="col">Aluno</th><th scope="col">Colação</th><th scope="col">Etapa</th><th scope="col">Ficha</th></tr></thead><tbody></tbody></table></div><p>Nenhum processo encontrado.</p><div class="b7-actions"><button type="button" class="btn btn-secondary" data-b7="anterior" disabled>Anterior</button><button type="button" class="btn btn-secondary" data-b7="proxima" disabled>Próxima</button></div><form data-dip-form="lote"><h3>Operação nos alunos selecionados desta página</h3><label class="field"><span>Operação</span><select name="operacao"><option value="CERTIFICADO_CONCLUSAO" >Gerar certificados</option><option value="OFICIO_COLACAO" >Gerar ofícios</option><option value="COLACAO" >Convocar para colação</option><option value="DIPLOMA" >Avisar sobre diploma</option></select></label><p>Cada ficha será verificada novamente. A conclusão mostra o resultado de cada item; solicitações em fila ainda aguardam execução.</p><button class="btn btn-primary" type="submit">Executar nos selecionados</button></form></section>',
+    expected: /Pedidos aguardando encaminhamento/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ../GRADIP-b7-antes-gerenciador/tests/frontend/diplomas-entrada.test.mjs:21:1
+✖ Diplomas: detalhe permite conferir identificação no próprio gerenciador conforme autorização (0.499028ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Conferir identificação/. Input:
+  
+  '<button type="button" class="btn btn-secondary" data-b7="lista" >Voltar aos processos</button><section class="panel"><h2>Pedidos recebidos de colação</h2><p>1 pedido(s) · página 1</p><ul class="b7-docs"><li><strong>PCG-FICTICIO · 20262</strong><span>Pessoa &lt;Fictícia&gt; · Aguardando identificação · versão 1</span><button type="button" class="btn btn-secondary" data-b7="pedido-col" data-id="00000000-0000-4000-8000-000000000123">Conferir pedido</button></li></ul><div class="b7-actions"><button type="button" class="btn btn-secondary" data-b7="col-anterior" disabled>Anteriores</button><button type="button" class="btn btn-secondary" data-b7="col-proxima" disabled>Próximos</button></div></section><section class="panel"><h2>PCG-FICTICIO</h2><p>Aguardando identificação · identificação PENDENTE</p><form data-dip-form="versao-col"><label class="field"><span>Versão do conteúdo</span><select name="versao"></select></label><button class="btn btn-primary" type="submit">Conferir esta versão</button></form><dl><dt>Nome</dt><dd>Pessoa &lt;Fictícia&gt;</dd><dt>Número USP</dt><dd>123</dd><dt>Ano de ingresso</dt><dd>—</dd><dt>RG</dt><dd>—</dd><dt>Celular</dt><dd>—</dd><dt>E-mail declarado</dt><dd>—</dd><dt>Divergência cadastral</dt><dd>—</dd><dt>Observações</dt><dd>—</dd></dl><ul></ul><h3>Encaminhamento</h3><ul></ul><button type="button" class="btn btn-secondary" data-b7="encaminhar" >Reprocessar encaminhamento</button></section>'
+  
+      at TestContext.<anonymous> (file://<BASE_ANTERIOR>/tests/frontend/diplomas-entrada.test.mjs:23:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<button type="button" class="btn btn-secondary" data-b7="lista" >Voltar aos processos</button><section class="panel"><h2>Pedidos recebidos de colação</h2><p>1 pedido(s) · página 1</p><ul class="b7-docs"><li><strong>PCG-FICTICIO · 20262</strong><span>Pessoa &lt;Fictícia&gt; · Aguardando identificação · versão 1</span><button type="button" class="btn btn-secondary" data-b7="pedido-col" data-id="00000000-0000-4000-8000-000000000123">Conferir pedido</button></li></ul><div class="b7-actions"><button type="button" class="btn btn-secondary" data-b7="col-anterior" disabled>Anteriores</button><button type="button" class="btn btn-secondary" data-b7="col-proxima" disabled>Próximos</button></div></section><section class="panel"><h2>PCG-FICTICIO</h2><p>Aguardando identificação · identificação PENDENTE</p><form data-dip-form="versao-col"><label class="field"><span>Versão do conteúdo</span><select name="versao"></select></label><button class="btn btn-primary" type="submit">Conferir esta versão</button></form><dl><dt>Nome</dt><dd>Pessoa &lt;Fictícia&gt;</dd><dt>Número USP</dt><dd>123</dd><dt>Ano de ingresso</dt><dd>—</dd><dt>RG</dt><dd>—</dd><dt>Celular</dt><dd>—</dd><dt>E-mail declarado</dt><dd>—</dd><dt>Divergência cadastral</dt><dd>—</dd><dt>Observações</dt><dd>—</dd></dl><ul></ul><h3>Encaminhamento</h3><ul></ul><button type="button" class="btn btn-secondary" data-b7="encaminhar" >Reprocessar encaminhamento</button></section>',
+    expected: /Conferir identificação/,
+    operator: 'match',
+    diff: 'simple'
+  }

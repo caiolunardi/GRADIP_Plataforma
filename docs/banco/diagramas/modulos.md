@@ -39,16 +39,17 @@ flowchart BT
   aud -->|1| pes
   col -->|1| ace
   col -->|3| doc
-  col -->|2| ins
+  col -->|3| ins
   col -->|1| sol
   dip -->|2| col
   dip -->|2| doc
-  dip -->|3| ins
+  dip -->|4| ins
   dip -->|1| int
-  dip -->|8| pes
+  dip -->|9| pes
   dip -->|1| rc
+  doc -->|3| ace
   doc -->|4| pes
-  doc -->|1| sol
+  doc -->|2| sol
   ec -->|6| ins
   ec -->|6| pes
   exc -->|1| ec

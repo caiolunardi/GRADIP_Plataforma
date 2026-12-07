@@ -4,8 +4,8 @@
 // (Configurações do projeto > Propriedades do script) guardam, por ambiente:
 //   WORKER_URL           endereço do Worker de homologação (https://...)
 //   CLIENTE              código do cliente em int_clientes (ADAPTADOR_WORKSPACE)
-//   AMBIENTE             homologacao ou producao (a produção só de e-mail
-//                        usa o manifesto de adaptador/producao-email)
+//   AMBIENTE             homologacao ou producao (e-mail, anexos e Docs
+//                        usam o manifesto de adaptador/producao-email)
 //   PLANILHA_ANCORAS_ID  planilha restrita das âncoras (DP-09)
 //   PASTA_RECEBIDOS_ID   pasta de teste do envio direto (DP-08 c), só
 //                        sem a pasta dos alunos configurada no Worker
@@ -64,6 +64,7 @@ function fachada_() {
     propriedades: { ler: function (k) { return props.getProperty(k); }, gravar: function (k, v) { props.setProperty(k, v); } },
     temporario: { ler: function (ref) { var f = arquivoOuPasta(ref); return f && f.getBlob ? f.getBlob().getBytes() : null; } },
     drive: {
+      base64: function (id, formato) { var f=DriveApp.getFileById(id); var b=formato==='GDOC'?f.getAs('application/pdf'):f.getBlob(); var bytes=b.getBytes(); if(bytes.length>10*1024*1024)throw new Error('ARQUIVO_GRANDE_DEMAIS'); return {conteudo_base64:Utilities.base64Encode(bytes),sha256:hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,bytes)),tamanho_bytes:bytes.length}; },
       // Propriedades de app do Drive (serviço avançado Drive v3).
       acharPorPropriedade: function (pasta, chave, valor, tipo) {
         var q = "'" + pasta + "' in parents and trashed = false and appProperties has { key='" + chave + "' and value='" + valor + "' }" + (tipo === 'PASTA' ? " and mimeType = 'application/vnd.google-apps.folder'" : '');
@@ -112,6 +113,7 @@ function fachada_() {
       marcar: function (id, props_) { Drive.Files.update({ appProperties: props_ }, id, null, { supportsAllDrives: true, fields: 'id' }); },
     },
     docs: {
+      pdf: function(id){return DriveApp.getFileById(id).getAs('application/pdf').getBytes();},
       // Cópia do modelo, já marcada (gradipTarefa, gradipEstado = COPIA).
       copiar: function (modelo, pasta, nome, props_) {
         return Drive.Files.copy({ name: nome, parents: [pasta], appProperties: props_ }, modelo, { supportsAllDrives: true, fields: 'id' }).id;
@@ -120,10 +122,12 @@ function fachada_() {
       // algum fora do formato ou sem valor em campos, devolve a lista e não
       // troca nada (a cópia fica COPIA). Senão troca, salva, reabre e devolve
       // os marcadores que sobraram no corpo, qualquer que seja o nome.
-      preencher: function (id, campos) {
+      preencher: function (id, campos, obrigatorios) {
         var doc = DocumentApp.openById(id);
         var corpo = doc.getBody();
         var lidos = marcadores_(corpo.getText());
+        var faltantes=(obrigatorios||[]).filter(function(k){return lidos.nomes.indexOf(k)<0;});
+        if(faltantes.length)return {invalidos:[],ausentes:faltantes,pendentes:[]};
         if (lidos.invalidos.length || lidos.nomes.some(function (k) { return !Object.prototype.hasOwnProperty.call(campos, k); })) {
           return { invalidos: lidos.invalidos, ausentes: lidos.nomes.filter(function (k) { return !Object.prototype.hasOwnProperty.call(campos, k); }), pendentes: [] };
         }
@@ -218,6 +222,30 @@ function receberEnvio_(e, chamar) {
 }
 
 function doPost(e) {
+  // Leitura da equipe: bilhete privado, de uso único, conferido pelo
+  // Worker com a sessão e a autorização atuais. Não aceita ID do Drive.
+  var leitura=null;
+  try {
+    if(e&&e.postData&&typeof e.postData.contents==='string'&&e.postData.contents.length<=512){
+      var p=JSON.parse(e.postData.contents);
+      if(p&&Object.keys(p).length===1&&typeof p.leitura==='string'&&/^[A-Za-z0-9_-]{43}$/.test(p.leitura))leitura=p.leitura;
+    }
+  } catch(ignorar) {}
+  if(leitura){
+    var r={ok:false,erro:'LEITURA_INDISPONIVEL'};
+    try {
+      var u=chamarWorker_('documentos/ler',{execucao_id:Utilities.getUuid(),leitura:leitura});
+      if(u&&u.resposta==='SUCESSO'&&u.resultado){
+        var d=u.resultado;
+        if(typeof d.sha256==='string'&&/^[0-9a-f]{64}$/.test(d.sha256)&&typeof d.tamanho_bytes==='number'&&d.tamanho_bytes%1===0&&d.tamanho_bytes>0&&d.tamanho_bytes<=10*1024*1024){
+          var arquivo=fachada_().drive.base64(d.drive_arquivo_id,d.formato);
+          if(arquivo.sha256!==d.sha256||arquivo.tamanho_bytes!==d.tamanho_bytes)r={ok:false,erro:'CONTEUDO_DIVERGENTE'};
+          else r={ok:true,documento_id:d.documento_id,sha256:arquivo.sha256,tamanho_bytes:arquivo.tamanho_bytes,conteudo_base64:arquivo.conteudo_base64};
+        }
+      }
+    } catch(ignorarLeitura) {}
+    return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
+  }
   return ContentService.createTextOutput(JSON.stringify(receberEnvio_(e, chamarWorker_))).setMimeType(ContentService.MimeType.JSON);
 }
 

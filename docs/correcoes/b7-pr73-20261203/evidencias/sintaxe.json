@@ -1,0 +1,1284 @@
+{
+  "node": "v24.22.3",
+  "total": 319,
+  "ok": 319,
+  "falhos": [],
+  "resultados": [
+    {
+      "arquivo": "adaptador/apps-script/Codigo.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "adaptador/apps-script/Nucleo.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "adaptador/producao-email/montar.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/cenarios_d1.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/comparar.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/controle_matriz.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/d1_sincrono.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/gerar.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/matriz.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/mensagens.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/migracoes_cli.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/montar_lib.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/ponte.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/recusa_no_lote.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/relogio.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/relogio_worker.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/retrato.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-local/sql.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/amostras.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/banco_unico.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/controle/selo_falso.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/controle/wrangler_falso.cjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/controle_remoto.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/etapa.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/matriz_remota.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/medicoes.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/proxy.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/selo.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/tt.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/volume.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/worker.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p1-remoto/worker_medicao.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p2-local/matriz.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p2-local/medicoes.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p3-local/matriz.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ensaios/p3-local/relogio_adiantado.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ferramentas/ddl.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/ferramentas/migracoes.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/homologacao/aplicar_p2.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/homologacao/cenario_dp16.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/homologacao/cliente_ensaio.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/homologacao/criar_d1.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/homologacao/ler_esquema.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/homologacao/medir_dp16.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/homologacao/p3_admissao_inicial.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/homologacao/p3_configuracao.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "docs/banco/homologacao/p3_preflight.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/atualizar-formularios.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/atualizar-portal.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/browser.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/disciplinas-completas.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/disciplinas-operacao.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/disciplinas.browser.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/disciplinas.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/disciplinas.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/envios.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/fixture-local.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/formularios.browser.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/historico-hab-operacao.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/historico-hab.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/historico-hab.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/historico-trt-operacao.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/historico-trt.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/historico-trt.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/importacao.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/importacao.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/login-alternativo.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/operacao.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/operacao.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/regras-operacao.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/regras.browser.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/regras.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/regras.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/trt-liberacao.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/xlsx-ficticio.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/pessoas-reais/xlsx.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/acesso.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/cadastro-google.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/conferir-google.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/construir.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/gravar.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/iniciar-local.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/operador.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/pessoas-admin.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/preparar-conta.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/publicar.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/teste.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "laboratorio/trt-demo/worker.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "playwright.p4.config.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "scripts/p4-report.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "scripts/testar-b7.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/colacao.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/datas.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/diplomas-documentos.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/disciplinas.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/formularios-periodos.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/historico/config.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/historico/motor-legado.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/historico/parser.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/historico/regras.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/pessoas-conferencia.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/portal-acessos.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/regras-curriculares.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "shared/trt-filtros.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/design/legacy-theme.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/main.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/abertura-habilitacoes.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/aluno-secoes.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/anexos.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/auditoria-preview.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/b7-documentos.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/b7-tela.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/catalog.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/catalogo-formularios.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/colacao.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/contagem-creditos.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/diplomas.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/disciplinas.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/exclusao-disciplinas.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/formularios.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/grade-2027-1-snapshot.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/grade-preview.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/grade-workflow-preview.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/identificacao.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/meus-pedidos.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/notificacoes.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/pessoas.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/regras-curriculares.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/routes.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/trancamento-parcial.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/modules/trancamento-total.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/pages/render.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/account.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/acompanhamento.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/aluno-secoes.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/dialog.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/diplomas.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/dirty-guard.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/empty-state.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/escape.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/exc-gerenciador.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/feedback.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/fields.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/focus.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/google-login.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/hab-gerenciador.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/icons.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/interaction-recovery.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/legacy-icons.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/notificacoes.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/page-filters.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/page-kind.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/pessoas-conferencia.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/pessoas-exportacao.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/portal-acessos.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/render-guard.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/responsive-grade.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/route-lifecycle.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/source-label.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/table.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/tabs.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/toast.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/toggle-group.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/trp-gerenciador.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/trt-gerenciador.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/view-state.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "src/ui/vinculo.js",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/auditoria-b7/correcao-retida.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/auditoria-b7/csv-formula.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/auditoria-b7/jornada-worker.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/auditoria-b7/leitura-sem-resumo.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/auditoria-b7/regras-ambiguas.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/adaptador_producao.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/apoio/cenario.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/apoio/colacao.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/apoio/d1_local.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/apoio/diplomas.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/apoio/google_apps.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/apoio/modulo_tst.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/apoio/p3.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/arquitetura.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/conta_portal.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/formularios_periodos.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/migracoes.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_adaptador.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_auditoria.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_autorizacao.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_correcoes_adaptador.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_correcoes_bilhete.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_correcoes_reconciliacao.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_ensaio_homologacao.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_envio_gmail.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_fila.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_gmail.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_gmail_0046.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_gra2a1_retorno_conferencia.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_login.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_residuos.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p3_transicao_0042.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_col.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_col_correcoes_auditoria.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_col_documentos.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_col_encaminhamento.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_dip.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_dip_emissao.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_dip_proveniencia.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_doc_anexos.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_doc_anexos_formulario.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_ec.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_exc.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_hab.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_portal_entrada.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_rc.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_trp.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_trt.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/p4_trt_destinatarios.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/pessoas_conferencia.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/pessoas_gerenciador.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/portal_regras.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/regras.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/trt_acompanhamento.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/banco/unidade.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/colacao/acesso.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/colacao/adaptador-leitura.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/colacao/browser.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/colacao/legado/HistoricoConfig.gs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/colacao/legado/HistoricoMotor.gs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/colacao/motor-parser.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/colacao/pdf-ficticio.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/colacao/portal-fixture.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/abertura-habilitacoes.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/account-sidebar.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/acompanhamento.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/aluno-secoes.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/anexos.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/colacao-correcoes.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/components-p2.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/design-v3.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/disciplinas.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/exclusao-disciplinas.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/formularios.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/foundation.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/google-login.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/notificacoes.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/p4-a11y-regressions.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/p4-contracts.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/pages-p3.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/pessoas-conferencia.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/pessoas.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/regras-curriculares.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/trancamento-parcial.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/trancamento-total.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/frontend/vinculos.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/navigation/browser.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/p4/a11y-fix.spec.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/p4/helpers.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/p4/journeys.spec.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/p4/matrix.spec.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/p4/performance.spec.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/pessoas/browser.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/trt/browser.test.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "tests/trt/piloto-google-fixture.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/api.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/campos.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/catalogo.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/col-modo.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/col-titularidade.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/d1.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/exc-aviso.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/exc-gerenciador.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/exc-modo.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/google.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/hab-aviso.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/hab-gerenciador.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/hab-modo.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/identidade.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/impressao.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/index.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/ins-formularios.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/janelas-servicos.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/ace.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/aud.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/col.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/dip.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/dip/dip-comum.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/dip/dip-configuracao.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/dip/dip-consultas.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/dip/dip-documentos.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/dip/dip-encaminhamento.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/dip/dip-historico.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/doc.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/doc/doc-escritas.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/doc/doc-leitura.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/ec.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/exc.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/hab.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/ins.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/int.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/pes.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/rc.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/sis.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/sol.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/trp.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/modulos/trt.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/pessoas-conferencia.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/pessoas-regras.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/portal-politica.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/rotinas.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/servico.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/sessao.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/trp-aviso.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/trp-gerenciador.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/trp-modo.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/trt-acompanhamento.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/trt-aviso.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/trt-gerenciador.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/trt-modo.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/unidade.mjs",
+      "saida": 0
+    },
+    {
+      "arquivo": "worker/banco/uuid.mjs",
+      "saida": 0
+    }
+  ]
+}

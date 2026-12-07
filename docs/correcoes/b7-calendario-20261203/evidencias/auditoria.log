@@ -1,0 +1,36 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> gradip-plataforma@0.1.0-beta test:b7:auditoria
+> node scripts/testar-b7.mjs --auditoria
+
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ auditoria: correção retida preserva a ficha e a resposta não explica a retenção (2381.799882ms)
+✔ auditoria: correção que aponta divergência não reescreve a ficha (1279.192465ms)
+✔ auditoria: nome e número iniciados por sinal de fórmula saem neutralizados e entre aspas (4.381175ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ auditoria: conta sem cadastro protocola a própria colação e não alcança outro serviço nem outro pedido (3923.40102ms)
+✔ auditoria: a mesma chave com outro conteúdo não altera o protocolo (2930.386912ms)
+✔ auditoria: Gmail cadastrado não vira destinatário institucional; o e-mail só declarado não entra na mensagem (6212.208222ms)
+✔ auditoria: arquivo ainda pendente não libera a etapa; ensaio não vira processo real ao liberar o serviço (4586.479837ms)
+✔ auditoria: vincular o pedido a outra pessoa tira da conta que enviou o poder de alterar a ficha (3092.32887ms)
+✔ auditoria: leitura com resumo conferido entrega os bytes e não o identificador do arquivo (7.358368ms)
+✔ auditoria: resumo divergente não entrega bytes (1.27212ms)
+✔ auditoria: autorização sem resumo não entrega bytes (4.644325ms)
+✔ auditoria: o corpo não escolhe o arquivo; identificador solto não é lido (0.8858ms)
+✔ auditoria: um conjunto ativo apto continua apto; zero não é ausência (3.803573ms)
+✔ auditoria: dois conjuntos ativos não desempatam pelo mais novo nem pelo primeiro (0.736068ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29546.881693

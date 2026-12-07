@@ -1,0 +1,137 @@
+{
+  "migrations_anteriores_intactas": 28,
+  "arquivos": [
+    {
+      "arquivo": "migrations/0001_sis_registro.sql",
+      "sha256": "649572796fa9b9dd213b7ffe848ffc3a64989ee91a4c6197d68c08a9d231dd2a"
+    },
+    {
+      "arquivo": "migrations/0002_ins_estrutura_institucional.sql",
+      "sha256": "09581766c281c53457723fa0d0e10459e6a2c7a1f3489e1654a902a28d9450a9"
+    },
+    {
+      "arquivo": "migrations/0003_pes_cadastro_unico.sql",
+      "sha256": "ee202fb34926634fc37605d68e17dc0355440827485344d669bff9ed83494e1d"
+    },
+    {
+      "arquivo": "migrations/0004_ace_identidade_e_permissoes.sql",
+      "sha256": "a92da9b85539aff012f29989743834df2e8084236d0df117e953616fbfd6fc0b"
+    },
+    {
+      "arquivo": "migrations/0005_int_fila_de_tarefas.sql",
+      "sha256": "d803ab05064108b587da18b138367ebd122fb5f69b70cb1a41c519c715d931d6"
+    },
+    {
+      "arquivo": "migrations/0006_aud_auditoria.sql",
+      "sha256": "59f9e849937373e8472a4e659d56e77e4fb83fc410e2ac374cca0680a65a4d68"
+    },
+    {
+      "arquivo": "migrations/0007_doc_documentos.sql",
+      "sha256": "6ce0027c9bd3500acc2a2d4ae365a91c4bada7b4494ecfdda91fb7d2372e247d"
+    },
+    {
+      "arquivo": "migrations/0008_sol_nucleo_solicitacoes.sql",
+      "sha256": "e74764d6945b356f88c82ccc719d113c1d792bbc0c76837f2904cdc0eb735649"
+    },
+    {
+      "arquivo": "migrations/0041_ace_sessoes_e_entradas.sql",
+      "sha256": "231986992ac74028fb8cd0e4a54fe0c96a591dc9bfd0b8a877dbe4eb3f02a32b"
+    },
+    {
+      "arquivo": "migrations/0042_int_reserva_por_tentativa.sql",
+      "sha256": "f0bd2b9aa23ab6be491d78b85b691a5b0c4322f796a24b8773637c6ae3a498aa"
+    },
+    {
+      "arquivo": "migrations/0043_aud_expurgo_da_navegacao.sql",
+      "sha256": "02d9fee08ed87f2c77ddaa3d6bb2af42b783e7fc62465bbcc2caba6903feca01"
+    },
+    {
+      "arquivo": "migrations/0044_doc_bilhetes_de_envio.sql",
+      "sha256": "2ddce17918a918051501ee27ab234dc8b00ead6707b1a1721d4a75768ff3f99c"
+    },
+    {
+      "arquivo": "migrations/0045_doc_transferencia_do_bilhete.sql",
+      "sha256": "951e291272f02b2c64b89b07ede5064b660dc4fdbab65207d9b41e7e667b0438"
+    },
+    {
+      "arquivo": "migrations/0046_ace_admissoes_gmail.sql",
+      "sha256": "3339cb9b2eff8ff812e217fb3bcc7dfe4b1984dcedeb6095faa311c1bd963c1c"
+    },
+    {
+      "arquivo": "migrations/0047_trt_trancamento_total.sql",
+      "sha256": "f2386790733d871c3828e2a1d6f84a295289a220da05de6f3d5ac9b20563cfbe"
+    },
+    {
+      "arquivo": "migrations/0048_pes_gerenciador.sql",
+      "sha256": "b0a14fa21959e3890e19975f40b5993620de7a77883be592293561c56b478b5f"
+    },
+    {
+      "arquivo": "migrations/0049_ace_portal_real.sql",
+      "sha256": "228abd606039b97af265b738103c74561fb4e8147c75c10e41fd7f69991d15b3"
+    },
+    {
+      "arquivo": "migrations/0050_ins_formularios.sql",
+      "sha256": "a05c6ffb2b7dee0ed5eb6c7550718f210cf9c822613e51350027b86fa80f422a"
+    },
+    {
+      "arquivo": "migrations/0051_trt_indeferimento.sql",
+      "sha256": "74460331510570047b19c963265388b2c449f47516d782ad705ca2f1f976e01c"
+    },
+    {
+      "arquivo": "migrations/0052_hab_abertura_habilitacoes.sql",
+      "sha256": "a7c07f9d1583571dd4490bc90bae358a2c300f1a3b1111b87e1a9a3d2ff4f78a"
+    },
+    {
+      "arquivo": "migrations/0053_ec_catalogo_disciplinas.sql",
+      "sha256": "9e36fa6d12d30d49c44bd22067379fc6b76b6704e38d1da6eb170e64f965d71a"
+    },
+    {
+      "arquivo": "migrations/0054_pes_exportacao.sql",
+      "sha256": "3b929e969c315e5d2c5b8095badad1a10ac4ed3db8cfebff8212c6d46185b158"
+    },
+    {
+      "arquivo": "migrations/0055_ec_disciplinas_completas.sql",
+      "sha256": "775e3d4dc01cdf9a743f8cdd8c08605f34397f6097939dba6cd2f9e7b4cd22ef"
+    },
+    {
+      "arquivo": "migrations/0056_exc_exclusao_disciplinas.sql",
+      "sha256": "467368e9f587f40acdc4193f032f4db10e4f00eda58b8e70e239e98f9d16ea19"
+    },
+    {
+      "arquivo": "migrations/0057_trp_trancamento_parcial.sql",
+      "sha256": "70bf1071be2d9ea0f50a246a731428d8dd02105af37ee403405f4e6b3dac93e1"
+    },
+    {
+      "arquivo": "migrations/0058_rc_regras_curriculares.sql",
+      "sha256": "4f7f2008793464e5ef0b17b73bc81308597bb9b842a79aea26fe9ad9b76a7812"
+    },
+    {
+      "arquivo": "migrations/0059_doc_anexos_na_pasta_do_aluno.sql",
+      "sha256": "b6c233a50495e40f6eaeda0ca1e0d7d91151919c2a8d206406fe3d36ed8376dc"
+    },
+    {
+      "arquivo": "migrations/0060_doc_anexos_dos_formularios.sql",
+      "sha256": "2c4bb47fca5d306f0f4bf215bf51d569637664435c7244ad1d0322908852e57f"
+    }
+  ],
+  "legado": {
+    "repositorio": "caiolunardi/Sistemas_IPUSP_GoogleScript",
+    "commit": "01f944dd429880365e681a8cfb2c3746f5243930",
+    "sha256": {
+      "HistoricoConfig.gs": "54b3801c6552ee11dbf9f23e6f5a151c5293bdf85f79420e4249a9dea4a6cbc7",
+      "HistoricoMotor.gs": "2944942ec725634bda82cebc516ee45715c804306343a9a1e9c0bc558bf05ed8",
+      "HistoricoParser.html": "c8fbeddffeb8a8397b2055f470c85f5905b8f83792330efffd9a58fa27c345bf"
+    }
+  },
+  "validacao": "SHA-256 conferidos",
+  "propostas_historicas": {
+    "24_col.sql": {
+      "preservada_integralmente": true,
+      "sha256": "d37803e7536659ad96e187dca849d42123ef7961e866c57ac3711f3c620b639a"
+    },
+    "25_dip.sql": {
+      "preservada_integralmente": true,
+      "sha256": "7bd3cc60ceaf5c2d2fff1acbef0f7f66c18197842db5a2db2ee8ae5282a9cbd0"
+    }
+  }
+}
