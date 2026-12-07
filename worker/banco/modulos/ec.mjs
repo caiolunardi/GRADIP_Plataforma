@@ -9,6 +9,9 @@
 //           antigo vai para ec_codigos_anteriores;
 //   EC-R05  carga horária 15 h por crédito-aula + 30 h por crédito-trabalho;
 //   EC-R22  pedido já recebido não é reescrito (nada aqui toca pedidos).
+import {retratoEstrutura} from './ec/base-estrutura.mjs';
+import {operacoesEstrutura,montarEdicao,efetivas} from './ec/estrutura.mjs';
+import {operacoesImportacao} from './ec/importacao-estrutura.mjs';
 import {MARCA,INSTANTE,ATOR} from '../unidade.mjs';
 import {nivelMenuSql} from '../portal-politica.mjs';
 import {todas} from '../d1.mjs';
@@ -47,11 +50,11 @@ const filtro=`($universo='' OR d.universo=$universo) AND ($situacao='' OR d.situ
 const ULTIMA_CARGA="(SELECT json_object('importada_em',importada_em,'linhas',linhas,'novas',novas,'alteradas',alteradas,'iguais',iguais,'recusadas',recusadas) FROM ec_cargas ORDER BY importada_em DESC, id LIMIT 1)";
 const contagem=(campo,valores)=>`json_object(${valores.map(v=>`'${v}',(SELECT count(*) FROM ec_disciplinas WHERE ${campo}='${v}')`).join(',')})`;
 export function consultaLista(real){
- return `SELECT json_object('total',(SELECT count(*) FROM ec_disciplinas AS d WHERE ${filtro}),'pagina',$offset/${POR_PAGINA},'limite',${POR_PAGINA},
+ return `SELECT json_object('total',(SELECT count(*) FROM ec_vw_disciplinas_efetivas AS d WHERE ${filtro}),'pagina',$offset/${POR_PAGINA},'limite',${POR_PAGINA},
   'disciplinas',json((SELECT json_group_array(json_object('id',id,'codigo',codigo,'nome',nome,'universo',universo,'departamento',departamento,'creditos_aula',creditos_aula,'creditos_trabalho',creditos_trabalho,'situacao',situacao,'versao',versao,'anteriores',json(anteriores))) FROM
-   (SELECT d.*,${ANTERIORES('d.id')} AS anteriores FROM ec_disciplinas AS d WHERE ${filtro} ORDER BY d.codigo,d.id LIMIT ${POR_PAGINA} OFFSET $offset))),
+   (SELECT d.*,${ANTERIORES('d.id')} AS anteriores FROM ec_vw_disciplinas_efetivas AS d WHERE ${filtro} ORDER BY d.codigo,d.id LIMIT ${POR_PAGINA} OFFSET $offset))),
   'editar',${real?nivelMenuSql('disciplinas')+'>=2':'1'},'ultima_carga',json(${ULTIMA_CARGA}),
-  'contagens',json_object('total',(SELECT count(*) FROM ec_disciplinas),'situacao',${contagem('situacao',Object.keys(SITUACOES))},'universo',${contagem('universo',Object.keys(UNIVERSOS))})) AS dados WHERE ${MARCA}`;
+  'contagens',json_object('total',(SELECT count(*) FROM ec_vw_disciplinas_efetivas),'situacao',${contagem('situacao',Object.keys(SITUACOES))},'universo',${contagem('universo',Object.keys(UNIVERSOS))})) AS dados WHERE ${MARCA}`;
 }
 // Campos da planilha completa (migration 0055) e a oferta por habilitação,
 // com os requisitos, para a ficha (EC-R06, EC-R07, EC-R11).
@@ -68,13 +71,13 @@ const OFERTAS=`(SELECT json_group_array(json_object('curriculo',curriculo_codigo
 export function consultaFicha(real){
  return `SELECT json_object('id',d.id,'codigo',d.codigo,'versao_jupiter',d.versao_jupiter,'nome',d.nome,'universo',d.universo,'departamento',d.departamento,'prefixo',d.prefixo,
   'creditos_aula',d.creditos_aula,'creditos_trabalho',d.creditos_trabalho,'creditos_total',d.creditos_total,'ch_total',d.ch_total,'situacao',d.situacao,
-  'substituida_por',(SELECT codigo FROM ec_disciplinas WHERE id=d.substituida_por_id),'link_jupiter',d.link_jupiter,'origem_registro',d.origem_registro,
+  'substituida_por',(SELECT codigo FROM ec_vw_disciplinas_efetivas WHERE id=d.substituida_por_id),'link_jupiter',d.link_jupiter,'origem_registro',d.origem_registro,
   'criada_em',d.criada_em,'atualizada_em',d.atualizada_em,'atualizada_por',(SELECT nome FROM pes_pessoas WHERE id=d.atualizada_por_pessoa_id),'versao',d.versao,
   'carga',json((SELECT json_object('importada_em',importada_em) FROM ec_cargas WHERE id=d.importacao_id)),'codigos_anteriores',${ANTERIORES('d.id')},
   'editar',${real?nivelMenuSql('disciplinas')+'>=2':'1'},'completo',${COMPLETO},'ofertas',json(${OFERTAS}),
   'historico',json((SELECT json_group_array(json_object('operacao',operacao,'campo',campo,'antes',valor_anterior,'depois',valor_novo,'origem',origem,'responsavel',responsavel,'registrado_em',registrado_em)) FROM
    (SELECT h.*,p.nome AS responsavel FROM ec_historico AS h LEFT JOIN pes_pessoas AS p ON p.id=h.pessoa_id WHERE h.disciplina_id=d.id ORDER BY h.id DESC LIMIT 100)))) AS dados
-  FROM ec_disciplinas AS d WHERE d.id=$entidade AND ${MARCA}`;
+  FROM ec_vw_disciplinas_efetivas AS d WHERE d.id=$entidade AND ${MARCA}`;
 }
 
 // Campos que a ficha grava e que vão para o histórico, na ordem da ficha.
@@ -115,12 +118,13 @@ export function montarFicha({dados,anteriores}){
 }
 
 export const operacoes=[
+ ...operacoesImportacao,...operacoesEstrutura,
  {
   // Lista do catálogo ({termo, universo, situacao, pagina}) ou ficha ({id}).
   codigo:'EC.DISCIPLINAS.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ec_disciplinas',escopo:EQUIPE,
   entidadeId:d=>d.id??null,validar:validarConsulta,
-  montar:({dados,env})=>{const real=env.PORTAL_REAL==='1';
-   if(dados.id)return {precondicao:[['disciplina_existe','DISCIPLINA_INEXISTENTE','EXISTS (SELECT 1 FROM ec_disciplinas WHERE id=$entidade)']],escritas:[],leituras:[consultaFicha(real)]};
+  montar:async({dados,env,db})=>{const real=env.PORTAL_REAL==='1';
+   if(dados.id){const r=await retratoEstrutura(db),d=efetivas(r).find(x=>x.id===dados.id);const ofertas=(d?.oferta.ofertas??[]).map(o=>({curriculo:o.curriculo_codigo,habilitacao:r.ins_habilitacoes.find(h=>h.id===r.ec_curriculos.find(c=>c.codigo===o.curriculo_codigo)?.habilitacao_id)?.nome_curto??o.curriculo_codigo,tipo:o.tipo,periodo_ideal:o.periodo_ideal,semestre:o.periodo_ideal?(o.periodo_ideal%2?1:2):null,requisitos:r.ec_requisitos.filter(x=>x.disciplina_id===dados.id&&x.curriculo_codigo===o.curriculo_codigo).map(x=>({codigo:x.requisito_codigo,grupo:x.grupo,relacao:x.relacao,nome:r.ec_disciplinas.find(t=>t.id===x.requisito_disciplina_id)?.nome??null}))}));return {precondicao:[['disciplina_existe','DISCIPLINA_INEXISTENTE','EXISTS (SELECT 1 FROM ec_disciplinas WHERE id=$entidade)'],['base','PREVIA_DESATUALIZADA','EXISTS(SELECT 1 FROM ec_estado WHERE revisao=$base)']],params:{ofertas:JSON.stringify(ofertas),semestre_efetivo:d?.semestre_efetivo??null,base:r.estado.revisao},escritas:[],leituras:[consultaFicha(real).replace('json('+OFERTAS+')','json($ofertas)').replace("'semestre_oferecimento',d.semestre_oferecimento","'semestre_oferecimento',$semestre_efetivo")]};}
    return {params:parametrosConsulta(dados),escritas:[],detalheSucesso:`json_object('pagina',$offset/${POR_PAGINA},'busca',$termo<>'','universo',$universo,'situacao',$situacao)`,leituras:[consultaLista(real)]};},
   resultado:parse,
  },
@@ -131,9 +135,13 @@ export const operacoes=[
   // está gravado entra nos anteriores. Se a disciplina mudou depois desta
   // leitura, a versão recusa o batch.
   montar:async({dados,db})=>{
-   const atual=(await todas(db,'SELECT codigo FROM ec_disciplinas WHERE id=$id',{id:dados.id})).linhas[0]?.codigo;
+   const registro=(await todas(db,'SELECT * FROM ec_vw_disciplinas_efetivas WHERE id=$id',{id:dados.id})).linhas[0],atual=registro?.codigo;
    const anteriores=new Set(dados.codigos_anteriores);if(atual&&atual!==dados.codigo)anteriores.add(atual);
-   return montarFicha({dados,anteriores});
+   const ficha=montarFicha({dados,anteriores});
+   if(!registro?.dados_jupiter)return ficha;
+   const campos=Object.fromEntries(['nome','departamento','creditos_aula','creditos_trabalho'].map(k=>[k,dados[k]]));if(dados.creditos_aula!==registro.creditos_aula||dados.creditos_trabalho!==registro.creditos_trabalho)campos.ch_total=cargaHoraria(dados.creditos_aula,dados.creditos_trabalho);
+   const edicao=await montarEdicao({db,dados:{id:dados.id,versao:dados.versao,campos}});
+   return {...edicao,params:{...ficha.params,...edicao.params,codigo:dados.codigo},precondicao:[...edicao.precondicao,...ficha.precondicao,['universo','ORIGEM_JUPITER_PRESERVADA',dados.universo===registro.universo?'1':'0']],escritas:[...edicao.escritas,...ficha.escritas.filter(x=>['codigo','situacao','link_jupiter'].some(k=>x.includes("'ALTERADA','"+k+"'"))),`UPDATE ec_disciplinas SET codigo=$codigo,situacao=$situacao,link_jupiter=$link,selecionada_para_grade=CASE WHEN $situacao='EXCLUIDA' THEN 0 ELSE selecionada_para_grade END WHERE id=$entidade AND ${MARCA}`,...ficha.escritas.filter(x=>x.startsWith('DELETE FROM ec_codigos_anteriores')||x.startsWith('INSERT INTO ec_codigos_anteriores')||x.includes("'codigos_anteriores'"))]};
   },
   resultado:async(db,id)=>(await todas(db,'SELECT id,codigo,versao FROM ec_disciplinas WHERE id=$id',{id})).linhas[0]??null,
  },
@@ -148,9 +156,9 @@ export const operacoes=[
   montar:({dados})=>({params:{codigos:JSON.stringify([...new Set(dados.codigos.map(normalizarCodigo))])},escritas:[],
    leituras:[`SELECT json_object('disciplinas',json((SELECT json_group_array(json_object('codigo_informado',c.value,'encontrada',CASE WHEN d.id IS NULL THEN 0 ELSE 1 END,
      'codigo',d.codigo,'nome',d.nome,'creditos_aula',d.creditos_aula,'creditos_trabalho',d.creditos_trabalho,'ativa',CASE WHEN d.situacao='ATIVA' THEN 1 ELSE 0 END,'pelo_codigo_anterior',CASE WHEN d.id IS NOT NULL AND d.codigo<>c.value THEN 1 ELSE 0 END))
-    FROM json_each($codigos) AS c LEFT JOIN ec_disciplinas AS d ON d.id=coalesce(
-     (SELECT id FROM ec_disciplinas WHERE codigo=c.value AND situacao<>'SUBSTITUIDA'),
-     (SELECT id FROM ec_disciplinas WHERE codigo=c.value ORDER BY atualizada_em DESC LIMIT 1),
+    FROM json_each($codigos) AS c LEFT JOIN ec_vw_disciplinas_efetivas AS d ON d.id=coalesce(
+     (SELECT id FROM ec_vw_disciplinas_efetivas WHERE codigo=c.value AND situacao<>'SUBSTITUIDA'),
+     (SELECT id FROM ec_vw_disciplinas_efetivas WHERE codigo=c.value ORDER BY atualizada_em DESC LIMIT 1),
      (SELECT min(disciplina_id) FROM ec_codigos_anteriores WHERE codigo=c.value HAVING count(DISTINCT disciplina_id)=1))))) AS dados WHERE ${MARCA}`]}),
   resultado:parse,
  },

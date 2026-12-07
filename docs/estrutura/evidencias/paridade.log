@@ -1,0 +1,18 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+OK CSV por posição e normalização
+OK PDF com geometria, números e requisitos
+OK validação primeira carga CSV
+OK plano primeira carga CSV
+OK prévia primeira carga CSV
+OK validação reimportação CSV
+OK plano reimportação CSV
+OK prévia reimportação CSV
+OK validação complemento PDF
+OK plano complemento PDF
+OK prévia complemento PDF
+OK lista de unidade 11
+OK lista de unidade 12
+OK lista de unidade 13
+{"comparacoes":14,"resultado":"IDENTICO","commit_legado":"01f944dd429880365e681a8cfb2c3746f5243930","adaptadores":["hash retornado como conteúdo canônico para comparação","formatadores de data Intl","índice de códigos do catálogo"]}

@@ -1,3 +1,4 @@
+import {prepararOcr} from '../../scripts/preparar-ocr.mjs';
 import {createRequire} from 'node:module';
 import {readFileSync,writeFileSync,mkdirSync,cpSync} from 'node:fs';
 import {join,dirname,resolve} from 'node:path';
@@ -5,6 +6,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 export const RAIZ=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 export async function construir(saida,{ferramentas=process.env.GRADIP_UI_FERRAMENTAS??RAIZ,googleClient=process.env.VITE_GOOGLE_CLIENT_ID,dadosReais=false}={}){
   if(!/^[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(googleClient??''))throw new Error('CLIENTE_GOOGLE_AUSENTE_OU_INVALIDO');
+  prepararOcr();
   const require=createRequire(join(ferramentas,'package.json'));
   const {build}=await import(pathToFileURL(require.resolve('vite')).href);
   let shim=readFileSync(join(RAIZ,'laboratorio/trt-demo/acesso.js'),'utf8');

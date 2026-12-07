@@ -45,6 +45,10 @@ erDiagram
     TEXT unidade_id FK
     TEXT departamento_id FK
   }
+  ec_estado {
+    INTEGER id PK
+    TEXT periodo_grade FK
+  }
   ec_historico {
     INTEGER id PK
     TEXT disciplina_id FK
@@ -54,6 +58,10 @@ erDiagram
   ec_importacao_curriculos {
     TEXT importacao_id PK, FK
     TEXT curriculo_codigo PK, FK
+  }
+  ec_importacao_partes {
+    TEXT importacao_id PK, FK
+    INTEGER numero PK
   }
   ec_importacoes {
     TEXT id PK
@@ -69,6 +77,11 @@ erDiagram
     TEXT curriculo_codigo FK
     TEXT disciplina_id FK
     TEXT requisito_disciplina_id FK
+  }
+  ec_revisao_paginas {
+    TEXT identidade_id PK, FK
+    TEXT assinatura PK
+    INTEGER pagina PK
   }
   rc_campos_parser {
     TEXT codigo PK
@@ -122,11 +135,13 @@ erDiagram
   pes_pessoas |o--o{ ec_disciplinas : "criada_por_pessoa_id"
   ec_cargas |o--o{ ec_disciplinas : "importacao_id"
   ec_disciplinas |o--o{ ec_disciplinas : "substituida_por_id"
+  ins_periodos_letivos |o--o{ ec_estado : "periodo_grade"
   pes_pessoas |o--o{ ec_historico : "pessoa_id"
   ec_cargas |o--o{ ec_historico : "importacao_id"
   ec_disciplinas ||--o{ ec_historico : "disciplina_id"
   ec_curriculos ||--o{ ec_importacao_curriculos : "curriculo_codigo"
   ec_importacoes ||--o{ ec_importacao_curriculos : "importacao_id"
+  ec_importacoes ||--o{ ec_importacao_partes : "importacao_id"
   pes_pessoas |o--o{ ec_importacoes : "realizada_por_pessoa_id"
   ec_disciplinas ||--o{ ec_ofertas : "disciplina_id"
   ec_curriculos ||--o{ ec_ofertas : "curriculo_codigo"
@@ -134,6 +149,7 @@ erDiagram
   ec_disciplinas |o--o{ ec_requisitos : "requisito_disciplina_id"
   ec_disciplinas ||--o{ ec_requisitos : "disciplina_id"
   ec_curriculos ||--o{ ec_requisitos : "curriculo_codigo"
+  ace_identidades ||--o{ ec_revisao_paginas : "identidade_id"
   pes_pessoas |o--o{ rc_conjuntos : "ultima_revisao_por_pessoa_id"
   pes_pessoas |o--o{ rc_conjuntos : "criado_por_pessoa_id"
   rc_conjuntos |o--o{ rc_conjuntos : "copiado_de_id"

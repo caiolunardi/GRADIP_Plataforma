@@ -19,9 +19,10 @@ test('EC: migration 0053 cria o catálogo vazio, as operações e os perfis (LEI
  const c=await criar(t);
  assert.equal((await um(c.db,'SELECT count(*) n FROM ec_disciplinas')).n,0);
  const ops=async p=>(await sql(c.db,"SELECT operacao_codigo FROM ace_perfil_operacoes WHERE modulo_codigo='ec' AND perfil_codigo=?1 ORDER BY 1",p)).map(x=>x.operacao_codigo);
- assert.deepEqual(await ops('ADMINISTRADOR'),['EC.DISCIPLINA.SALVAR','EC.DISCIPLINAS.CONSULTAR']);
- assert.deepEqual(await ops('LEITOR'),['EC.DISCIPLINAS.CONSULTAR']);
- assert.deepEqual(await ops('PORTAL_GERENCIADO'),['EC.DISCIPLINA.SALVAR','EC.DISCIPLINAS.CONSULTAR']);
+ const administrativas=['EC.DISCIPLINA.SALVAR','EC.DISCIPLINAS.CONSULTAR','EC.ESTRUTURA.CONSULTAR','EC.ESTRUTURA.SALVAR','EC.IMPORTACAO.PREVIA','EC.IMPORTACAO.REVISAO','EC.IMPORTACAO.APLICAR','EC.LISTA_UNIDADE.PREVIA','EC.LISTA_UNIDADE.INCLUIR','EC.DISCIPLINAS.MARCAR','EC.DISCIPLINA.TROCAR_CODIGO','EC.PREPARACAO.PREVIA','EC.CONFIGURACAO.SALVAR'].sort();
+ assert.deepEqual(await ops('ADMINISTRADOR'),administrativas);
+ assert.deepEqual(await ops('LEITOR'),['EC.DISCIPLINAS.CONSULTAR','EC.ESTRUTURA.CONSULTAR']);
+ assert.deepEqual(await ops('PORTAL_GERENCIADO'),administrativas);
  assert.deepEqual(await um(c.db,"SELECT exige,natureza FROM ace_operacoes WHERE codigo='EC.CATALOGO.CONSULTAR'"),{exige:'CONTA_INSTITUCIONAL',natureza:'LEITURA'});
  assert.equal((await um(c.db,"SELECT count(*) n FROM ace_perfil_operacoes WHERE operacao_codigo='PES.PESSOAS.EXPORTAR'")).n>=2,true);
  assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);

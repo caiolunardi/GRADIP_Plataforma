@@ -1,0 +1,31 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ auditoria: correção retida preserva a ficha e a resposta não explica a retenção (1077.916759ms)
+✔ auditoria: correção que aponta divergência não reescreve a ficha (932.996238ms)
+✔ auditoria: nome e número iniciados por sinal de fórmula saem neutralizados e entre aspas (0.940157ms)
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✔ auditoria: conta sem cadastro protocola a própria colação e não alcança outro serviço nem outro pedido (1942.778898ms)
+✔ auditoria: a mesma chave com outro conteúdo não altera o protocolo (1299.017908ms)
+✔ auditoria: Gmail cadastrado não vira destinatário institucional; o e-mail só declarado não entra na mensagem (2392.430983ms)
+✔ auditoria: arquivo ainda pendente não libera a etapa; ensaio não vira processo real ao liberar o serviço (1879.858322ms)
+✔ auditoria: vincular o pedido a outra pessoa tira da conta que enviou o poder de alterar a ficha (1644.346582ms)
+✔ auditoria: leitura com resumo conferido entrega os bytes e não o identificador do arquivo (3.865599ms)
+✔ auditoria: resumo divergente não entrega bytes (1.113174ms)
+✔ auditoria: autorização sem resumo não entrega bytes (2.6812ms)
+✔ auditoria: o corpo não escolhe o arquivo; identificador solto não é lido (0.847081ms)
+✔ auditoria: um conjunto ativo apto continua apto; zero não é ausência (3.477856ms)
+✔ auditoria: dois conjuntos ativos não desempatam pelo mais novo nem pelo primeiro (0.64289ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13320.913967

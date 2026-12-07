@@ -18,7 +18,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [08_sol.sql](ddl/proposta/08_sol.sql) | 0008_sol_nucleo_solicitacoes.sql | 12 | 1 | 0 |
 | [09_ec_catalogo_disciplinas.sql](ddl/proposta/09_ec_catalogo_disciplinas.sql) | 0053_ec_catalogo_disciplinas.sql | 4 | 0 | 0 |
 | [09_ec_disciplinas_completas.sql](ddl/proposta/09_ec_disciplinas_completas.sql) | 0055_ec_disciplinas_completas.sql | 3 | 0 | 0 |
-| [10_ec.sql](ddl/proposta/10_ec.sql) | — | 5 | 1 | 0 |
+| [10_ec.sql](ddl/proposta/10_ec.sql) | — | 0 | 0 | 0 |
 | [11_rc.sql](ddl/proposta/11_rc.sql) | 0058_rc_regras_curriculares.sql | 6 | 0 | 0 |
 | [20_exc.sql](ddl/proposta/20_exc.sql) | 0056_exc_exclusao_disciplinas.sql | 3 | 0 | 0 |
 | [21_trp.sql](ddl/proposta/21_trp.sql) | 0057_trp_trancamento_parcial.sql | 2 | 0 | 0 |
@@ -44,8 +44,9 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [61_col.sql](ddl/proposta/61_col.sql) | 0061_col_pedidos_colacao.sql | 5 | 0 | 0 |
 | [62_dip.sql](ddl/proposta/62_dip.sql) | 0062_dip_processos_diplomas.sql | 12 | 0 | 0 |
 | [63_doc.sql](ddl/proposta/63_doc.sql) | 0063_doc_provisorios_e_leituras.sql | 2 | 0 | 0 |
+| [64_ec.sql](ddl/proposta/64_ec.sql) | 0064_ec_estrutura_curricular.sql | 8 | 1 | 21 |
 
-Total: 120 tabelas, 231 índices criados explicitamente, 2 visões e 8 gatilhos.
+Total: 123 tabelas, 233 índices criados explicitamente, 2 visões e 29 gatilhos.
 
 ## Dependências entre módulos
 
@@ -75,7 +76,8 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | doc (TRANSVERSAL) | pes (NUCLEO) | doc_documentos (conferido_por_pessoa_id) → pes_pessoas; doc_documentos (pessoa_id) → pes_pessoas; doc_pastas (pessoa_id) → pes_pessoas; doc_pastas_importadas (pessoa_id) → pes_pessoas |
 | doc (TRANSVERSAL) | sis (TRANSVERSAL) | doc_finalidades_pasta (modulo_codigo) → sis_modulos |
 | doc (TRANSVERSAL) | sol (TRANSVERSAL) | doc_pastas_solicitacoes (solicitacao_id) → sol_solicitacoes; doc_solicitacao_documentos (solicitacao_id) → sol_solicitacoes |
-| ec (DOMINIO) | ins (NUCLEO) | ec_ajustes_disciplina (departamento_id) → ins_unidades; ec_curriculos (habilitacao_id) → ins_habilitacoes; ec_curriculos (curso_id) → ins_cursos; ec_disciplinas (departamento_id) → ins_unidades; ec_disciplinas (unidade_id) → ins_unidades; ec_disciplinas (unidade_atendida_id) → ins_unidades |
+| ec (DOMINIO) | ace (NUCLEO) | ec_revisao_paginas (identidade_id) → ace_identidades |
+| ec (DOMINIO) | ins (NUCLEO) | ec_ajustes_disciplina (departamento_id) → ins_unidades; ec_curriculos (habilitacao_id) → ins_habilitacoes; ec_curriculos (curso_id) → ins_cursos; ec_disciplinas (departamento_id) → ins_unidades; ec_disciplinas (unidade_id) → ins_unidades; ec_disciplinas (unidade_atendida_id) → ins_unidades; ec_estado (periodo_grade) → ins_periodos_letivos |
 | ec (DOMINIO) | pes (NUCLEO) | ec_ajustes_disciplina (alterado_por_pessoa_id) → pes_pessoas; ec_ajustes_oferta (alterado_por_pessoa_id) → pes_pessoas; ec_disciplinas (atualizada_por_pessoa_id) → pes_pessoas; ec_disciplinas (criada_por_pessoa_id) → pes_pessoas; ec_historico (pessoa_id) → pes_pessoas; ec_importacoes (realizada_por_pessoa_id) → pes_pessoas |
 | exc (DOMINIO) | ec (DOMINIO) | exc_itens (disciplina_id) → ec_disciplinas |
 | exc (DOMINIO) | ins (NUCLEO) | exc_pedido_habilitacoes (habilitacao_id) → ins_habilitacoes |
@@ -425,7 +427,7 @@ Regras citadas: EC-R06. Decisões pendentes e lacunas citadas: DP-07, L-07.
 | Atualização | Inclusão pela operação INS.PERIODO.SALVAR; as datas de retificação podem ser corrigidas. |
 | Exclusão | Nunca. |
 | Migration | 0002_ins_estrutura_institucional.sql (proposta) |
-| Referenciada por | col_configuracao (periodo_letivo_id), col_pedidos (colacao_periodo_id), dip_cerimonias (periodo_id), dip_processos (colacao_periodo_id), gh_envios (periodo_letivo_id), gh_grades (periodo_letivo_id), ins_janelas (periodo_letivo_id), sol_solicitacoes (periodo_letivo_id) |
+| Referenciada por | col_configuracao (periodo_letivo_id), col_pedidos (colacao_periodo_id), dip_cerimonias (periodo_id), dip_processos (colacao_periodo_id), ec_estado (periodo_grade), gh_envios (periodo_letivo_id), gh_grades (periodo_letivo_id), ins_janelas (periodo_letivo_id), sol_solicitacoes (periodo_letivo_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -836,7 +838,7 @@ Futura migration: `0004_ace_identidade_e_permissoes.sql`. Linhas de referência 
 | Atualização | Criada no primeiro login (ACE.SESSAO.INICIAR); vínculo manual e bloqueio pelas operações ACE.IDENTIDADE.VINCULAR e ACE.IDENTIDADE.BLOQUEAR. |
 | Exclusão | Não. |
 | Migration | 0004_ace_identidade_e_permissoes.sql (proposta) |
-| Referenciada por | ace_admissoes (identidade_id), ace_mestres (identidade_id), ace_sessoes (identidade_id), aud_eventos (ator_identidade_id), col_versoes (identidade_id), doc_leituras (identidade_id), sol_solicitacoes (identidade_id) |
+| Referenciada por | ace_admissoes (identidade_id), ace_mestres (identidade_id), ace_sessoes (identidade_id), aud_eventos (ator_identidade_id), col_versoes (identidade_id), doc_leituras (identidade_id), ec_revisao_paginas (identidade_id), sol_solicitacoes (identidade_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -2735,9 +2737,11 @@ Regras citadas: EC-R20. Decisões pendentes e lacunas citadas: —.
 | `observacao_interna` | TEXT | sim |  |  | N1 acrescida em 0055_ec_disciplinas_completas.sql | Só para a equipe; nunca vai a secretarias nem alunos (EC-R08). |
 | `ativacao_jupiter` | TEXT | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | Ativação no Júpiter, no formato de origem (L-18). |
 | `desativacao_jupiter` | TEXT | sim |  |  | N0 acrescida em 0055_ec_disciplinas_completas.sql | Desativação no Júpiter, no formato de origem (L-18). |
-| `uso_grade` | INTEGER (gerada) | sim |  |  | N0 acrescida em 10_ec.sql | Calculado pelo universo: só EXTERNA fica fora da grade horária (EC-R04). |
-| `unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N0 acrescida em 10_ec.sql | Unidade da USP que oferece a disciplina (unidade_sigla do legado); NULL = não informada. |
-| `departamento_id` | TEXT | sim |  | FK → ins_unidades.id | N0 acrescida em 10_ec.sql | Departamento, quando departamento_tipo = DEPARTAMENTO. |
+| `unidade_atendida_texto` | TEXT | sim |  |  | N0 acrescida em 0064_ec_estrutura_curricular.sql | Unidade atendida como declarada no cadastro para outros cursos; não inventa vínculo institucional. |
+| `dados_jupiter` | INTEGER | não | 0 |  | N0 acrescida em 0064_ec_estrutura_curricular.sql | Origem oficial separada dos ajustes; cadastro manual permanece independente. |
+| `uso_grade` | INTEGER (gerada) | sim |  |  | N0 acrescida em 0064_ec_estrutura_curricular.sql | Calculado pelo universo: só EXTERNA fica fora da grade horária (EC-R04). |
+| `unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N0 acrescida em 0064_ec_estrutura_curricular.sql | Unidade da USP que oferece a disciplina (unidade_sigla do legado); NULL = não informada. |
+| `departamento_id` | TEXT | sim |  | FK → ins_unidades.id | N0 acrescida em 0064_ec_estrutura_curricular.sql | Departamento, quando departamento_tipo = DEPARTAMENTO. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -3093,269 +3097,7 @@ Regras citadas: EC-R11. Decisões pendentes e lacunas citadas: —.
 
 ## 10_ec.sql
 
-Futura migration: `—`. Linhas de referência semeadas: ace_operacoes (6), ace_perfil_operacoes (6).
-
-### ec_ajustes_oferta
-
-| Atributo | Valor |
-|---|---|
-| Domínio | Estrutura Curricular |
-| Módulo | ec |
-| Finalidade | Oferta ajustada pela equipe: os vínculos currículo, tipo e período que valem no lugar da oferta do Júpiter inteira, quando ec_ajustes_disciplina.oferta_ajustada = 1 (EC-R14). A lista guardada não é reescrita pela importação: o vínculo de currículo substituído é associado ao sucessor na leitura, pelo serviço da oferta efetiva. |
-| Classe | N0 |
-| Retenção | Permanente. |
-| Origem | Coluna oferta_ajustada de OFERTA_HABILITACAO (base DISCIPLINAS) e coluna "Oferta ajustada" da aba "Ajustes manuais" (lista de vínculos currículo · tipo · período, no formato interno do legado), uma linha por vínculo. |
-| Consumidores | Serviço da oferta efetiva de ec (ficha, filtros, semestre de oferecimento, lista para a grade, envio da grade). |
-| Atualização | EC.DISCIPLINA.SALVAR, auditada, que grava a lista inteira junto com a marca oferta_ajustada, no mesmo batch. |
-| Exclusão | Por EC.DISCIPLINA.SALVAR, quando a lista muda ou volta à oferta do Júpiter; o antes fica na auditoria. |
-| Migration |  (proposta) |
-| Referenciada por | — |
-
-| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
-|---|---|---|---|---|---|---|
-| `disciplina_id` | TEXT | não |  | PK; FK → ec_disciplinas.id | N0 | Disciplina. |
-| `curriculo_codigo` | TEXT | não |  | PK; FK → ec_curriculos.codigo | N0 | Currículo do vínculo, como foi gravado; pode já ter sido substituído (EC-R14). Não depende de o Júpiter listar a disciplina nesse currículo. |
-| `tipo` | TEXT | não |  |  | N0 | Tipo nesta habilitação. |
-| `periodo_ideal` | INTEGER | sim |  |  | N0 | Semestre do curso; NULL = sem período. |
-| `alterado_em` | TEXT | não |  |  | N0 | Instante (UTC). |
-| `alterado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem gravou; NULL na migração. |
-
-**Restrições (CHECK, UNIQUE e chaves compostas):**
-
-- `tipo`: `tipo IN ('OBRIGATORIA', 'ELETIVA', 'LIVRE')`
-- `periodo_ideal`: `periodo_ideal IS NULL OR (typeof(periodo_ideal) = 'integer' AND periodo_ideal BETWEEN 1 AND 20)`
-- `alterado_em`: `alterado_em GLOB '????-??-??T??:??:??.???Z'`
-- tabela: `PRIMARY KEY (disciplina_id, curriculo_codigo)`
-
-| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
-|---|---|---|---|
-| (alterado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
-| (curriculo_codigo) | ec_curriculos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
-| (disciplina_id) | ec_disciplinas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
-
-| Índice | Único | Colunas | Condição | Motivo |
-|---|---|---|---|---|
-| `ec_ajustes_oferta_curriculo` | não | curriculo_codigo | — | Chave estrangeira; vínculos de um currículo. |
-| `ec_ajustes_oferta_autor` | não | alterado_por_pessoa_id | alterado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
-
-Regras citadas: EC-R14. Decisões pendentes e lacunas citadas: —.
-
-### ec_ajustes_disciplina
-
-| Atributo | Valor |
-|---|---|
-| Domínio | Estrutura Curricular |
-| Módulo | ec |
-| Finalidade | Correções da equipe sobre os campos do Júpiter de uma disciplina (campo NULL = vale o do Júpiter, EC-R09), o semestre de oferecimento escolhido na ficha e a marca de oferta ajustada (EC-R14). |
-| Classe | N0 |
-| Retenção | Permanente. |
-| Origem | Aba "Ajustes manuais" da ESTRUTURA_CURRICULAR, pela base DISCIPLINAS (nome, departamento, créditos, cargas, versão, semestre de oferecimento, oferta ajustada). O código ajustado vira o código da disciplina, como na migração 1.12.0 (EC-R03); "Excluída" e "Adicionada à grade horária" viram situacao e selecionada_para_grade de ec_disciplinas. |
-| Consumidores | ec_vw_disciplinas_efetivas, serviço da oferta efetiva, formulários. |
-| Atualização | EC.DISCIPLINA.SALVAR, auditada. |
-| Exclusão | Por EC.DISCIPLINA.SALVAR, quando não resta ajuste (voltar aos valores do Júpiter); o antes fica na auditoria. |
-| Migration |  (proposta) |
-| Referenciada por | — |
-
-| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
-|---|---|---|---|---|---|---|
-| `disciplina_id` | TEXT | não |  | PK; FK → ec_disciplinas.id; única | N0 | Disciplina ajustada. |
-| `nome` | TEXT | sim |  |  | N0 | Nome ajustado. |
-| `departamento_tipo` | TEXT | sim |  |  | N0 | Departamento ajustado (tipo). |
-| `departamento_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Departamento ajustado. |
-| `creditos_aula` | INTEGER | sim |  |  | N0 | Créditos-aula ajustados. |
-| `creditos_trabalho` | INTEGER | sim |  |  | N0 | Créditos-trabalho ajustados. |
-| `ch_total` | INTEGER | sim |  |  | N0 | CH total ajustada (h). |
-| `ce_estagio` | INTEGER | sim |  |  | N0 | Estágio ajustado. |
-| `cp_praticas` | INTEGER | sim |  |  | N0 | Práticas ajustadas. |
-| `ext_extensao` | INTEGER | sim |  |  | N0 | Extensão ajustada. |
-| `atpa` | INTEGER | sim |  |  | N0 | ATPA ajustada. |
-| `versao_jupiter` | INTEGER | sim |  |  | N0 | Versão ajustada. |
-| `semestre_oferecimento` | TEXT | sim |  |  | N0 | Semestre escolhido na ficha; prevalece sobre o calculado pela oferta (EC-R07). |
-| `oferta_ajustada` | INTEGER | não | 0 |  | N0 | 1 = vale a lista de ec_ajustes_oferta no lugar da oferta do Júpiter inteira; lista vazia = retirada intencional de todas as habilitações (EC-R14). |
-| `alterado_em` | TEXT | não |  |  | N0 | Instante (UTC). |
-| `alterado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem ajustou; NULL na migração. |
-
-**Restrições (CHECK, UNIQUE e chaves compostas):**
-
-- `nome`: `nome IS NULL OR length(nome) BETWEEN 2 AND 300`
-- `departamento_tipo`: `departamento_tipo IS NULL OR departamento_tipo IN ('DEPARTAMENTO', 'INTERDEPARTAMENTAL', 'OUTRA_UNIDADE')`
-- `creditos_aula`: `creditos_aula IS NULL OR creditos_aula >= 0`
-- `creditos_trabalho`: `creditos_trabalho IS NULL OR creditos_trabalho >= 0`
-- `ch_total`: `ch_total IS NULL OR ch_total >= 0`
-- `ce_estagio`: `ce_estagio IS NULL OR ce_estagio >= 0`
-- `cp_praticas`: `cp_praticas IS NULL OR cp_praticas >= 0`
-- `ext_extensao`: `ext_extensao IS NULL OR ext_extensao >= 0`
-- `atpa`: `atpa IS NULL OR atpa >= 0`
-- `versao_jupiter`: `versao_jupiter IS NULL OR versao_jupiter >= 0`
-- `semestre_oferecimento`: `semestre_oferecimento IS NULL OR semestre_oferecimento IN ('PRIMEIRO', 'SEGUNDO', 'AMBOS')`
-- `oferta_ajustada`: `oferta_ajustada IN (0, 1)`
-- `alterado_em`: `alterado_em GLOB '????-??-??T??:??:??.???Z'`
-- tabela: `CHECK (departamento_tipo = 'DEPARTAMENTO' OR departamento_id IS NULL)`
-
-| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
-|---|---|---|---|
-| (alterado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
-| (departamento_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
-| (disciplina_id) | ec_disciplinas (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
-
-| Índice | Único | Colunas | Condição | Motivo |
-|---|---|---|---|---|
-| `ec_ajustes_disciplina_departamento` | não | departamento_id | departamento_id IS NOT NULL | Chave estrangeira. |
-| `ec_ajustes_disciplina_autor` | não | alterado_por_pessoa_id | alterado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
-
-Regras citadas: EC-R03, EC-R07, EC-R09, EC-R14. Decisões pendentes e lacunas citadas: —.
-
-### ec_importacoes
-
-| Atributo | Valor |
-|---|---|
-| Domínio | Estrutura Curricular |
-| Módulo | ec |
-| Finalidade | Cada importação aplicada de arquivo do Júpiter (CSV ou PDF), com o resumo e a assinatura da prévia confirmada (EC-R10). O arquivo é lido no navegador de quem importa e nunca chega ao servidor: o Worker recebe só os dados extraídos. |
-| Classe | N1 |
-| Retenção | Permanente. |
-| Origem | Aba Importações da ESTRUTURA_CURRICULAR (id, data e hora, quem importou, arquivo, formato, leitura, modo, currículos, contagens, resumo). |
-| Consumidores | Histórico da estrutura, auditoria. |
-| Atualização | Só inserção, no batch da aplicação (EC.IMPORTACAO.APLICAR), junto com os dados. |
-| Exclusão | Nunca. |
-| Migration |  (proposta) |
-| Referenciada por | ec_alteracoes_importacao (importacao_id), ec_importacao_curriculos (importacao_id) |
-
-| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
-|---|---|---|---|---|---|---|
-| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID na plataforma; o do legado é preservado na migração). |
-| `realizada_em` | TEXT | não |  |  | N0 | Instante (UTC). |
-| `realizada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem importou; NULL só na migração se o e-mail do legado não for de nenhuma pessoa. |
-| `arquivo_nome` | TEXT | não |  |  | N0 | Nome do arquivo lido. |
-| `formato` | TEXT | não |  |  | N0 | Formato. |
-| `leitura` | TEXT | sim |  |  | N0 | Como o arquivo foi lido (coluna Leitura do legado). |
-| `modo` | TEXT | não |  |  | N0 | Completa: o arquivo definiu a estrutura; Complemento: o PDF só acrescentou o que o CSV não tem. |
-| `previa_assinatura` | TEXT | não |  | única | N0 | SHA-256 da prévia confirmada; aplicar exige a mesma prévia. |
-| `valores_revisados` | INTEGER | não | 0 |  | N0 | Valores que só o PDF traz, lidos por OCR, que quem importou confirmou ter conferido (EC-R15); 0 em CSV e em PDF com texto. |
-| `disciplinas` | INTEGER | não | 0 |  | N0 | Contagens do resumo. |
-| `novas` | INTEGER | não | 0 |  | N0 | Disciplinas novas. |
-| `alteradas` | INTEGER | não | 0 |  | N0 | Alteradas. |
-| `sairam` | INTEGER | não | 0 |  | N0 | Saíram da estrutura. |
-| `voltaram` | INTEGER | não | 0 |  | N0 | Voltaram. |
-| `ofertas_alteradas` | INTEGER | não | 0 |  | N0 | Ofertas alteradas. |
-| `requisitos` | INTEGER | não | 0 |  | N0 | Requisitos lidos. |
-| `avisos` | INTEGER | não | 0 |  | N0 | Avisos da leitura. |
-| `resumo` | TEXT | sim |  |  | N0 | Resumo legível. |
-
-**Restrições (CHECK, UNIQUE e chaves compostas):**
-
-- `id`: `length(id) BETWEEN 8 AND 64`
-- `realizada_em`: `realizada_em GLOB '????-??-??T??:??:??.???Z'`
-- `arquivo_nome`: `length(arquivo_nome) BETWEEN 1 AND 255`
-- `formato`: `formato IN ('CSV', 'PDF')`
-- `leitura`: `leitura IS NULL OR length(leitura) <= 60`
-- `modo`: `modo IN ('COMPLETA', 'COMPLEMENTO')`
-- `previa_assinatura`: `length(previa_assinatura) = 64 AND previa_assinatura NOT GLOB '*[^0-9a-f]*'`
-- `valores_revisados`: `valores_revisados >= 0`
-- `disciplinas`: `disciplinas >= 0`
-- `novas`: `novas >= 0`
-- `alteradas`: `alteradas >= 0`
-- `sairam`: `sairam >= 0`
-- `voltaram`: `voltaram >= 0`
-- `ofertas_alteradas`: `ofertas_alteradas >= 0`
-- `requisitos`: `requisitos >= 0`
-- `avisos`: `avisos >= 0`
-- `resumo`: `resumo IS NULL OR length(resumo) <= 4000`
-
-| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
-|---|---|---|---|
-| (realizada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
-
-| Índice | Único | Colunas | Condição | Motivo |
-|---|---|---|---|---|
-| `ec_importacoes_autor` | não | realizada_por_pessoa_id | realizada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
-| `ec_importacoes_assinatura` | sim | previa_assinatura | — | A mesma prévia não é aplicada duas vezes (EC-R10); a assinatura cobre o estado da base comparado, então reimportar o mesmo arquivo dá outra. |
-
-Regras citadas: EC-R10, EC-R15. Decisões pendentes e lacunas citadas: —.
-
-### ec_importacao_curriculos
-
-| Atributo | Valor |
-|---|---|
-| Domínio | Estrutura Curricular |
-| Módulo | ec |
-| Finalidade | Currículos cobertos por uma importação (a coluna Currículos do legado, normalizada). |
-| Classe | N0 |
-| Retenção | Permanente. |
-| Origem | Aba Importações, coluna Currículos. |
-| Consumidores | Histórico da estrutura. |
-| Atualização | Só inserção. |
-| Exclusão | Nunca. |
-| Migration |  (proposta) |
-| Referenciada por | — |
-
-| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
-|---|---|---|---|---|---|---|
-| `importacao_id` | TEXT | não |  | PK; FK → ec_importacoes.id | N0 | Importação. |
-| `curriculo_codigo` | TEXT | não |  | PK; FK → ec_curriculos.codigo | N0 | Currículo. |
-
-**Restrições (CHECK, UNIQUE e chaves compostas):**
-
-- tabela: `PRIMARY KEY (importacao_id, curriculo_codigo)`
-
-| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
-|---|---|---|---|
-| (curriculo_codigo) | ec_curriculos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
-| (importacao_id) | ec_importacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
-
-| Índice | Único | Colunas | Condição | Motivo |
-|---|---|---|---|---|
-| `ec_importacao_curriculos_curriculo` | não | curriculo_codigo | — | Chave estrangeira. |
-
-### ec_alteracoes_importacao
-
-| Atributo | Valor |
-|---|---|
-| Domínio | Estrutura Curricular |
-| Módulo | ec |
-| Finalidade | O que cada importação mudou, campo a campo. |
-| Classe | N0 |
-| Retenção | Permanente. |
-| Origem | Aba Alterações da ESTRUTURA_CURRICULAR (importação, data e hora, código, nome, o que mudou, habilitação, campo, antes, depois). |
-| Consumidores | Histórico da estrutura, conferência. |
-| Atualização | Só inserção, na aplicação da importação. |
-| Exclusão | Nunca. |
-| Migration |  (proposta) |
-| Referenciada por | — |
-
-| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
-|---|---|---|---|---|---|---|
-| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
-| `importacao_id` | TEXT | não |  | FK → ec_importacoes.id | N0 | Importação. |
-| `disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina afetada (NULL em mudança só de currículo). |
-| `curriculo_codigo` | TEXT | sim |  | FK → ec_curriculos.codigo | N0 | Currículo afetado, quando a mudança é de oferta. |
-| `tipo` | TEXT | não |  |  | N0 | O que mudou (nova, alterada, saiu, voltou, oferta alterada). |
-| `campo` | TEXT | sim |  |  | N0 | Campo alterado. |
-| `antes` | TEXT | sim |  |  | N0 | Valor anterior. |
-| `depois` | TEXT | sim |  |  | N0 | Valor novo. |
-
-**Restrições (CHECK, UNIQUE e chaves compostas):**
-
-- `tipo`: `length(tipo) BETWEEN 3 AND 60`
-- `campo`: `campo IS NULL OR length(campo) <= 60`
-- `antes`: `antes IS NULL OR length(antes) <= 2000`
-- `depois`: `depois IS NULL OR length(depois) <= 2000`
-
-| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
-|---|---|---|---|
-| (curriculo_codigo) | ec_curriculos (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
-| (disciplina_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
-| (importacao_id) | ec_importacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
-
-| Índice | Único | Colunas | Condição | Motivo |
-|---|---|---|---|---|
-| `ec_alteracoes_importacao_importacao` | não | importacao_id | — | Chave estrangeira. |
-| `ec_alteracoes_importacao_disciplina` | não | disciplina_id | disciplina_id IS NOT NULL | Chave estrangeira; histórico de uma disciplina. |
-| `ec_alteracoes_importacao_curriculo` | não | curriculo_codigo | curriculo_codigo IS NOT NULL | Chave estrangeira. |
-
-### Visão ec_vw_disciplinas_efetivas
-
-Campos de cada disciplina como a equipe os vê: Júpiter + ajustes (EC-R09). A oferta, o tipo e o semestre ideal principais (EC-R06) e o semestre de oferecimento (EC-R07) não estão aqui: dependem da oferta efetiva, que segue a cadeia de sucessão dos currículos e marca vínculos a revisar (EC-R14). Ela é calculada pelo serviço de ec, coberto por teste, como no legado (calculada a cada leitura, sem reescrever a lista guardada). Visões: suporte no D1 a confirmar no pacote P1.
+Futura migration: `—`. Linhas de referência semeadas: nenhuma.
 
 ## 11_rc.sql
 
@@ -4985,7 +4727,7 @@ Futura migration: `0048_pes_gerenciador.sql`. Linhas de referência semeadas: ac
 
 ## 49_ace_portal_real.sql
 
-Futura migration: `0049_ace_portal_real.sql`. Linhas de referência semeadas: ace_operacoes (4), ace_perfil_operacoes (47), ace_perfis (9).
+Futura migration: `0049_ace_portal_real.sql`. Linhas de referência semeadas: ace_operacoes (4), ace_perfil_operacoes (41), ace_perfis (9).
 
 ### ace_portal_acessos
 
@@ -6077,3 +5819,452 @@ Futura migration: `0063_doc_provisorios_e_leituras.sql`. Linhas de referência s
 | `doc_leituras_identidade` | não | identidade_id | — | Chave estrangeira; leituras de uma conta. |
 | `doc_leituras_sessao` | não | sessao_id | — | Chave estrangeira; revogação e prazo da sessão. |
 | `doc_leituras_operacao` | não | operacao_codigo | — | Chave estrangeira da permissão revalidada no consumo. |
+
+## 64_ec.sql
+
+Futura migration: `0064_ec_estrutura_curricular.sql`. Linhas de referência semeadas: ace_operacoes (11), ace_perfil_operacoes (23), ec_estado (1).
+
+### ec_ajustes_oferta
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Oferta ajustada pela equipe: os vínculos currículo, tipo e período que valem no lugar da oferta do Júpiter inteira, quando ec_ajustes_disciplina.oferta_ajustada = 1 (EC-R14). A lista guardada não é reescrita pela importação: o vínculo de currículo substituído é associado ao sucessor na leitura, pelo serviço da oferta efetiva. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Coluna oferta_ajustada de OFERTA_HABILITACAO (base DISCIPLINAS) e coluna "Oferta ajustada" da aba "Ajustes manuais" (lista de vínculos currículo · tipo · período, no formato interno do legado), uma linha por vínculo. |
+| Consumidores | Serviço da oferta efetiva de ec (ficha, filtros, semestre de oferecimento, lista para a grade, envio da grade). |
+| Atualização | EC.DISCIPLINA.SALVAR, auditada, que grava a lista inteira junto com a marca oferta_ajustada, no mesmo batch. |
+| Exclusão | Por EC.DISCIPLINA.SALVAR, quando a lista muda ou volta à oferta do Júpiter; o antes fica na auditoria. |
+| Migration | 0064_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `disciplina_id` | TEXT | não |  | PK; FK → ec_disciplinas.id | N0 | Disciplina. |
+| `curriculo_codigo` | TEXT | não |  | PK; FK → ec_curriculos.codigo | N0 | Currículo do vínculo, como foi gravado; pode já ter sido substituído (EC-R14). Não depende de o Júpiter listar a disciplina nesse currículo. |
+| `tipo` | TEXT | não |  |  | N0 | Tipo nesta habilitação. |
+| `periodo_ideal` | INTEGER | sim |  |  | N0 | Semestre do curso; NULL = sem período. |
+| `alterado_em` | TEXT | não |  |  | N0 | Instante (UTC). |
+| `alterado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem gravou; NULL na migração. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tipo`: `tipo IN ('OBRIGATORIA', 'ELETIVA', 'LIVRE')`
+- `periodo_ideal`: `periodo_ideal IS NULL OR (typeof(periodo_ideal) = 'integer' AND periodo_ideal BETWEEN 1 AND 20)`
+- `alterado_em`: `alterado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `PRIMARY KEY (disciplina_id, curriculo_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (alterado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (curriculo_codigo) | ec_curriculos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (disciplina_id) | ec_disciplinas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_ajustes_oferta_curriculo` | não | curriculo_codigo | — | Chave estrangeira; vínculos de um currículo. |
+| `ec_ajustes_oferta_autor` | não | alterado_por_pessoa_id | alterado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: EC-R14. Decisões pendentes e lacunas citadas: —.
+
+### ec_ajustes_disciplina
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Correções da equipe sobre os campos do Júpiter de uma disciplina (campo NULL = vale o do Júpiter, EC-R09), o semestre de oferecimento escolhido na ficha e a marca de oferta ajustada (EC-R14). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba "Ajustes manuais" da ESTRUTURA_CURRICULAR, pela base DISCIPLINAS (nome, departamento, créditos, cargas, versão, semestre de oferecimento, oferta ajustada). O código ajustado vira o código da disciplina, como na migração 1.12.0 (EC-R03); "Excluída" e "Adicionada à grade horária" viram situacao e selecionada_para_grade de ec_disciplinas. |
+| Consumidores | ec_vw_disciplinas_efetivas, serviço da oferta efetiva, formulários. |
+| Atualização | EC.DISCIPLINA.SALVAR, auditada. |
+| Exclusão | Por EC.DISCIPLINA.SALVAR, quando não resta ajuste (voltar aos valores do Júpiter); o antes fica na auditoria. |
+| Migration | 0064_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `disciplina_id` | TEXT | não |  | PK; FK → ec_disciplinas.id; única | N0 | Disciplina ajustada. |
+| `departamento` | TEXT | sim |  |  | N0 | Departamento ajustado, sem sobrescrever a origem. |
+| `nome` | TEXT | sim |  |  | N0 | Nome ajustado. |
+| `departamento_tipo` | TEXT | sim |  |  | N0 | Departamento ajustado (tipo). |
+| `departamento_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Departamento ajustado. |
+| `creditos_aula` | INTEGER | sim |  |  | N0 | Créditos-aula ajustados. |
+| `creditos_trabalho` | INTEGER | sim |  |  | N0 | Créditos-trabalho ajustados. |
+| `ch_total` | INTEGER | sim |  |  | N0 | CH total ajustada (h). |
+| `ce_estagio` | INTEGER | sim |  |  | N0 | Estágio ajustado. |
+| `cp_praticas` | INTEGER | sim |  |  | N0 | Práticas ajustadas. |
+| `ext_extensao` | INTEGER | sim |  |  | N0 | Extensão ajustada. |
+| `atpa` | INTEGER | sim |  |  | N0 | ATPA ajustada. |
+| `versao_jupiter` | INTEGER | sim |  |  | N0 | Versão ajustada. |
+| `semestre_oferecimento` | TEXT | sim |  |  | N0 | Semestre escolhido na ficha; prevalece sobre o calculado pela oferta (EC-R07). |
+| `oferta_ajustada` | INTEGER | não | 0 |  | N0 | 1 = vale a lista de ec_ajustes_oferta no lugar da oferta do Júpiter inteira; lista vazia = retirada intencional de todas as habilitações (EC-R14). |
+| `alterado_em` | TEXT | não |  |  | N0 | Instante (UTC). |
+| `alterado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem ajustou; NULL na migração. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `nome`: `nome IS NULL OR length(nome) BETWEEN 2 AND 300`
+- `departamento_tipo`: `departamento_tipo IS NULL OR departamento_tipo IN ('DEPARTAMENTO', 'INTERDEPARTAMENTAL', 'OUTRA_UNIDADE')`
+- `creditos_aula`: `creditos_aula IS NULL OR creditos_aula >= 0`
+- `creditos_trabalho`: `creditos_trabalho IS NULL OR creditos_trabalho >= 0`
+- `ch_total`: `ch_total IS NULL OR ch_total >= 0`
+- `ce_estagio`: `ce_estagio IS NULL OR ce_estagio >= 0`
+- `cp_praticas`: `cp_praticas IS NULL OR cp_praticas >= 0`
+- `ext_extensao`: `ext_extensao IS NULL OR ext_extensao >= 0`
+- `atpa`: `atpa IS NULL OR atpa >= 0`
+- `versao_jupiter`: `versao_jupiter IS NULL OR versao_jupiter >= 0`
+- `semestre_oferecimento`: `semestre_oferecimento IS NULL OR semestre_oferecimento IN ('PRIMEIRO', 'SEGUNDO', 'AMBOS')`
+- `oferta_ajustada`: `oferta_ajustada IN (0, 1)`
+- `alterado_em`: `alterado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `CHECK (departamento_tipo = 'DEPARTAMENTO' OR departamento_id IS NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (alterado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (departamento_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (disciplina_id) | ec_disciplinas (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_ajustes_disciplina_departamento` | não | departamento_id | departamento_id IS NOT NULL | Chave estrangeira. |
+| `ec_ajustes_disciplina_autor` | não | alterado_por_pessoa_id | alterado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+Regras citadas: EC-R03, EC-R07, EC-R09, EC-R14. Decisões pendentes e lacunas citadas: —.
+
+### ec_importacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Cada importação aplicada de arquivo do Júpiter (CSV ou PDF), com o resumo e a assinatura da prévia confirmada (EC-R10). O arquivo é lido no navegador de quem importa e nunca chega ao servidor: o Worker recebe só os dados extraídos. |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Aba Importações da ESTRUTURA_CURRICULAR (id, data e hora, quem importou, arquivo, formato, leitura, modo, currículos, contagens, resumo). |
+| Consumidores | Histórico da estrutura, auditoria. |
+| Atualização | Só inserção, no batch da aplicação (EC.IMPORTACAO.APLICAR), junto com os dados. |
+| Exclusão | Nunca. |
+| Migration | 0064_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | ec_alteracoes_importacao (importacao_id), ec_importacao_curriculos (importacao_id), ec_importacao_partes (importacao_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID na plataforma; o do legado é preservado na migração). |
+| `realizada_em` | TEXT | não |  |  | N0 | Instante (UTC). |
+| `realizada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem importou; NULL só na migração se o e-mail do legado não for de nenhuma pessoa. |
+| `arquivo_nome` | TEXT | não |  |  | N0 | Nome do arquivo lido. |
+| `formato` | TEXT | não |  |  | N0 | Formato. |
+| `leitura` | TEXT | sim |  |  | N0 | Como o arquivo foi lido (coluna Leitura do legado). |
+| `modo` | TEXT | não |  |  | N0 | Completa: o arquivo definiu a estrutura; Complemento: o PDF só acrescentou o que o CSV não tem. |
+| `previa_assinatura` | TEXT | não |  | única | N0 | SHA-256 da prévia confirmada; aplicar exige a mesma prévia. |
+| `valores_revisados` | INTEGER | não | 0 |  | N0 | Valores que só o PDF traz, lidos por OCR, que quem importou confirmou ter conferido (EC-R15); 0 em CSV e em PDF com texto. |
+| `disciplinas` | INTEGER | não | 0 |  | N0 | Contagens do resumo. |
+| `novas` | INTEGER | não | 0 |  | N0 | Disciplinas novas. |
+| `alteradas` | INTEGER | não | 0 |  | N0 | Alteradas. |
+| `sairam` | INTEGER | não | 0 |  | N0 | Saíram da estrutura. |
+| `voltaram` | INTEGER | não | 0 |  | N0 | Voltaram. |
+| `ofertas_alteradas` | INTEGER | não | 0 |  | N0 | Ofertas alteradas. |
+| `requisitos` | INTEGER | não | 0 |  | N0 | Requisitos lidos. |
+| `avisos` | INTEGER | não | 0 |  | N0 | Avisos da leitura. |
+| `resumo` | TEXT | sim |  |  | N0 | Resumo legível. |
+| `detalhes_json` | TEXT | não | '{}' |  | N0 acrescida em 0064_ec_estrutura_curricular.sql | Indicador de livro fragmentado em ec_importacao_partes; leitura de registros antigos mantém o JSON legado. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) BETWEEN 8 AND 64`
+- `realizada_em`: `realizada_em GLOB '????-??-??T??:??:??.???Z'`
+- `arquivo_nome`: `length(arquivo_nome) BETWEEN 1 AND 255`
+- `formato`: `formato IN ('CSV', 'PDF')`
+- `leitura`: `leitura IS NULL OR length(leitura) <= 60`
+- `modo`: `modo IN ('COMPLETA', 'COMPLEMENTO')`
+- `previa_assinatura`: `length(previa_assinatura) = 64 AND previa_assinatura NOT GLOB '*[^0-9a-f]*'`
+- `valores_revisados`: `valores_revisados >= 0`
+- `disciplinas`: `disciplinas >= 0`
+- `novas`: `novas >= 0`
+- `alteradas`: `alteradas >= 0`
+- `sairam`: `sairam >= 0`
+- `voltaram`: `voltaram >= 0`
+- `ofertas_alteradas`: `ofertas_alteradas >= 0`
+- `requisitos`: `requisitos >= 0`
+- `avisos`: `avisos >= 0`
+- `resumo`: `resumo IS NULL OR length(resumo) <= 4000`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (realizada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_importacoes_autor` | não | realizada_por_pessoa_id | realizada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `ec_importacoes_assinatura` | sim | previa_assinatura | — | A mesma prévia não é aplicada duas vezes (EC-R10); a assinatura cobre o estado da base comparado, então reimportar o mesmo arquivo dá outra. |
+
+Regras citadas: EC-R10, EC-R15. Decisões pendentes e lacunas citadas: —.
+
+### ec_importacao_curriculos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Currículos cobertos por uma importação (a coluna Currículos do legado, normalizada). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba Importações, coluna Currículos. |
+| Consumidores | Histórico da estrutura. |
+| Atualização | Só inserção. |
+| Exclusão | Nunca. |
+| Migration | 0064_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `importacao_id` | TEXT | não |  | PK; FK → ec_importacoes.id | N0 | Importação. |
+| `curriculo_codigo` | TEXT | não |  | PK; FK → ec_curriculos.codigo | N0 | Currículo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- tabela: `PRIMARY KEY (importacao_id, curriculo_codigo)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (curriculo_codigo) | ec_curriculos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (importacao_id) | ec_importacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_importacao_curriculos_curriculo` | não | curriculo_codigo | — | Chave estrangeira. |
+
+### ec_alteracoes_importacao
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | O que cada importação mudou, campo a campo. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Aba Alterações da ESTRUTURA_CURRICULAR (importação, data e hora, código, nome, o que mudou, habilitação, campo, antes, depois). |
+| Consumidores | Histórico da estrutura, conferência. |
+| Atualização | Só inserção, na aplicação da importação. |
+| Exclusão | Nunca. |
+| Migration | 0064_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
+| `importacao_id` | TEXT | não |  | FK → ec_importacoes.id | N0 | Importação. |
+| `disciplina_id` | TEXT | sim |  | FK → ec_disciplinas.id | N0 | Disciplina afetada (NULL em mudança só de currículo). |
+| `curriculo_codigo` | TEXT | sim |  | FK → ec_curriculos.codigo | N0 | Currículo afetado, quando a mudança é de oferta. |
+| `tipo` | TEXT | não |  |  | N0 | O que mudou (nova, alterada, saiu, voltou, oferta alterada). |
+| `campo` | TEXT | sim |  |  | N0 | Campo alterado. |
+| `antes` | TEXT | sim |  |  | N0 | Valor anterior. |
+| `depois` | TEXT | sim |  |  | N0 | Valor novo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `tipo`: `length(tipo) BETWEEN 3 AND 60`
+- `campo`: `campo IS NULL OR length(campo) <= 60`
+- `antes`: `antes IS NULL OR length(antes) <= 2000`
+- `depois`: `depois IS NULL OR length(depois) <= 2000`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (curriculo_codigo) | ec_curriculos (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (disciplina_id) | ec_disciplinas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (importacao_id) | ec_importacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_alteracoes_importacao_importacao` | não | importacao_id | — | Chave estrangeira. |
+| `ec_alteracoes_importacao_disciplina` | não | disciplina_id | disciplina_id IS NOT NULL | Chave estrangeira; histórico de uma disciplina. |
+| `ec_alteracoes_importacao_curriculo` | não | curriculo_codigo | curriculo_codigo IS NOT NULL | Chave estrangeira. |
+
+### ec_estado
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Revisão da origem e configuração da preparação, com versões separadas. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Operações EC do portal. |
+| Consumidores | Estrutura Curricular, catálogo e preparação da grade. |
+| Atualização | Módulo ec, com autorização e marca do batch. |
+| Exclusão | Nunca. |
+| Migration | 0064_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Registro único. |
+| `revisao` | INTEGER | não | 1 |  | N0 | Incrementada por mudanças oficiais. |
+| `config_versao` | INTEGER | não | 1 |  | N0 | Controle da configuração. |
+| `periodo_grade` | TEXT | sim |  | FK → ins_periodos_letivos.id | N0 | Referência acadêmica da preparação. |
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (periodo_grade) | ins_periodos_letivos (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_estado_periodo` | não | periodo_grade | periodo_grade IS NOT NULL | Chave estrangeira da referência. |
+
+### ec_revisao_paginas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Registro da entrega das páginas de valores PDF a quem confirma a importação. |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Operações EC do portal. |
+| Consumidores | Estrutura Curricular, catálogo e preparação da grade. |
+| Atualização | Módulo ec, com autorização e marca do batch. |
+| Exclusão | Recibos vencidos são removidos pela próxima revisão. |
+| Migration | 0064_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `identidade_id` | TEXT | não |  | PK; FK → ace_identidades.id | N1 | Conta que recebeu a página. |
+| `assinatura` | TEXT | não |  | PK | N1 | Prévia e pacote revisados. |
+| `pagina` | INTEGER | não |  | PK | N0 | Página de cem valores. |
+| `entregue_em` | TEXT | não |  |  | N1 | Hora de entrega. |
+| `expira_em` | TEXT | não |  |  | N1 | Validade de seis horas. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- tabela: `PRIMARY KEY(identidade_id,assinatura,pagina)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (identidade_id) | ace_identidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ec_revisao_paginas_expiracao` | não | expira_em | — | Expiração dos recibos. |
+
+### ec_importacao_partes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Estrutura Curricular |
+| Módulo | ec |
+| Finalidade | Livro completo da importação em fragmentos, sem truncar mudanças nem exceder o limite de uma célula do D1. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Planejador da importação confirmada. |
+| Consumidores | Histórico paginado da estrutura. |
+| Atualização | Só inserção no batch EC.IMPORTACAO.APLICAR. |
+| Exclusão | Nunca. |
+| Migration | 0064_ec_estrutura_curricular.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `importacao_id` | TEXT | não |  | PK; FK → ec_importacoes.id | N0 | Importação. |
+| `numero` | INTEGER | não |  | PK | N0 | Ordem do fragmento. |
+| `conteudo` | TEXT | não |  |  | N0 | Fragmento de JSON; reconstrução por ordem, sem corte de informação. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- tabela: `PRIMARY KEY(importacao_id,numero)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (importacao_id) | ec_importacoes (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+### Visão ec_vw_disciplinas_efetivas
+
+—
+
+### Gatilho ec_disciplinas_b10_insert
+
+AFTER INSERT em `ec_disciplinas`.
+
+### Gatilho ec_disciplinas_b10_delete
+
+AFTER DELETE em `ec_disciplinas`.
+
+### Gatilho ec_disciplinas_b10_update
+
+AFTER UPDATE em `ec_disciplinas`.
+
+### Gatilho ec_curriculos_b10_insert
+
+AFTER INSERT em `ec_curriculos`.
+
+### Gatilho ec_curriculos_b10_delete
+
+AFTER DELETE em `ec_curriculos`.
+
+### Gatilho ec_curriculos_b10_update
+
+AFTER UPDATE em `ec_curriculos`.
+
+### Gatilho ec_ofertas_b10_insert
+
+AFTER INSERT em `ec_ofertas`.
+
+### Gatilho ec_ofertas_b10_delete
+
+AFTER DELETE em `ec_ofertas`.
+
+### Gatilho ec_ofertas_b10_update
+
+AFTER UPDATE em `ec_ofertas`.
+
+### Gatilho ec_requisitos_b10_insert
+
+AFTER INSERT em `ec_requisitos`.
+
+### Gatilho ec_requisitos_b10_delete
+
+AFTER DELETE em `ec_requisitos`.
+
+### Gatilho ec_requisitos_b10_update
+
+AFTER UPDATE em `ec_requisitos`.
+
+### Gatilho ec_ajustes_disciplina_b10_insert
+
+AFTER INSERT em `ec_ajustes_disciplina`.
+
+### Gatilho ec_ajustes_disciplina_b10_update
+
+AFTER UPDATE em `ec_ajustes_disciplina`.
+
+### Gatilho ec_ajustes_disciplina_b10_delete
+
+AFTER DELETE em `ec_ajustes_disciplina`.
+
+### Gatilho ec_ajustes_oferta_b10_insert
+
+AFTER INSERT em `ec_ajustes_oferta`.
+
+### Gatilho ec_ajustes_oferta_b10_update
+
+AFTER UPDATE em `ec_ajustes_oferta`.
+
+### Gatilho ec_ajustes_oferta_b10_delete
+
+AFTER DELETE em `ec_ajustes_oferta`.
+
+### Gatilho ec_codigos_anteriores_b10_insert
+
+AFTER INSERT em `ec_codigos_anteriores`.
+
+### Gatilho ec_codigos_anteriores_b10_update
+
+AFTER UPDATE em `ec_codigos_anteriores`.
+
+### Gatilho ec_codigos_anteriores_b10_delete
+
+AFTER DELETE em `ec_codigos_anteriores`.

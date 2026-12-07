@@ -37,8 +37,9 @@ test('ADR-B004: fora dos módulos, só a unidade de trabalho escreve, e só a ma
 
 test('DOC-R04 AUD-R07: nenhuma pasta, documento ou pedido é apagado; cancelamento de janela futura tem guarda e auditoria', () => {
   const apagam = arquivos(WORKER).flatMap((f) => escritas(readFileSync(f, 'utf8')).filter((e) => e.verbo === 'DELETE FROM').map((e) => `${basename(f)}: ${e.tabela}`));
+  // B10: apenas vínculos substituídos e recibos de revisão; catálogo, currículos, importações e histórico nunca são apagados.
   // B3: o código anterior registrado por engano sai pela ficha (a retirada fica em ec_historico).
-  assert.deepEqual([...new Set(apagam)].sort(), ['aud.mjs: aud_navegacao', 'ec.mjs: ec_codigos_anteriores', 'ins.mjs: ins_janelas', 'unidade.mjs: sis_execucoes_em_curso']);
+  assert.deepEqual([...new Set(apagam)].sort(), ['aud.mjs: aud_navegacao', 'ec.mjs: ec_codigos_anteriores', 'estrutura.mjs: ec_ajustes_disciplina', 'estrutura.mjs: ec_ajustes_oferta', 'estrutura.mjs: ec_codigos_anteriores', 'importacao-estrutura.mjs: ec_ofertas', 'importacao-estrutura.mjs: ec_requisitos', 'importacao-estrutura.mjs: ec_revisao_paginas', 'ins.mjs: ins_janelas', 'unidade.mjs: sis_execucoes_em_curso']);
   // Exceção aprovada no plano 150: apenas programação futura, sem pedido, com exclusão auditada.
   const ins=readFileSync(join(WORKER,'modulos','ins.mjs'),'utf8');
   assert.ok(ins.includes("'JANELA_COM_HISTORICO'"));assert.ok(ins.includes('abre_em>${INSTANTE}'));assert.ok(ins.includes('NOT EXISTS(SELECT 1 FROM sol_solicitacoes WHERE janela_id=${id})'));assert.ok(ins.includes("operacao:'EXCLUSAO'"));
