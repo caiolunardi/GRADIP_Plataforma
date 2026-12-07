@@ -16,6 +16,7 @@ import { trtAtivo, trtHost } from '../modules/trancamento-total.js';
 import { habHost } from '../modules/abertura-habilitacoes.js';
 import { excHost } from '../modules/exclusao-disciplinas.js';
 import { mixHost, renderMixEstatico } from '../modules/intercambio.js';
+import { ghHost, PAPEL_DA_ROTA } from '../modules/grade-horaria.js';
 import {colacaoHost} from '../modules/colacao.js';
 import {diplomasHost} from '../modules/diplomas.js';
 import { trpHost } from '../modules/trancamento-parcial.js';
@@ -49,7 +50,10 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
  const perfil=perfisDemo[state.audience];
  // Alunos navegam por seção. Nos servidores, cada
  // categoria é um accordion nativo, com a rota atual aberta por padrão.
- return (perfil?.menus||[]).map(group=>{
+ // No portal conectado a conferência e o aval ficam na tela da secretaria
+ // (decisão de 07/12/2026): a rota separada sai do menu.
+ const ocultas=trtAtivo()?['fluxo-grade-revisao']:[];
+ return (perfil?.menus||[]).map(g=>({...g,ids:g.ids.filter(id=>!ocultas.includes(id))})).map(group=>{
   const entries=group.ids.map(id=>{
    const item=byId[id];if(!item)return "";
    const active=(state.audience==='aluno'?itemAtivoAluno(state.view):state.view)===id;
@@ -228,7 +232,7 @@ function renderServers(){
   '<div class="action-grid">'+["Formulários","Regras Curriculares"].map(v=>button(esc(v),"demo","secondary")).join("")+'<a class="btn btn-primary" href="'+link("auditoria")+'">Central de Auditoria</a></div>')+
   panel("Visão de futuro · Elaboração colaborativa da Grade Horária",
   "Quatro telas conceituais para demonstrar como docentes, secretarias e Graduação poderiam compartilhar o mesmo processo. Nenhuma operação real.",
-  modulesGrid(["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]));
+  modulesGrid(["fluxo-grade","fluxo-grade-docente",...(trtAtivo()?[]:["fluxo-grade-revisao"]),"fluxo-grade-consolidacao"]));
 }
 export function renderPage(state){
  if(pessoasAtivo()&&state.audience==='servidor'){
@@ -253,7 +257,7 @@ export function renderPage(state){
   case "diplomas":return renderDiplomas(state);
   case "curriculum":return trtAtivo()?estruturaHost():renderCurriculum(state);
   case "timetable":return renderGrade(state);
-  case "grade-workflow":return renderGradeFlowPreview(state.view,state.workflow);
+  case "grade-workflow":return trtAtivo()&&PAPEL_DA_ROTA[state.view]?ghHost(PAPEL_DA_ROTA[state.view]):trtAtivo()&&state.view==='fluxo-grade-revisao'?'<section class="panel"><h2>Conferência e aval</h2><p>Na grade das teóricas, a conferência e o aval do departamento ficam na tela da secretaria: ela corrige as fichas e encaminha ao Serviço de Graduação; o envio vale como aval das 470 representadas.</p><a class="btn btn-secondary" href="#/servidor/fluxo-grade">Abrir a tela da secretaria</a></section>':renderGradeFlowPreview(state.view,state.workflow);
   case "audit-preview":return renderAuditPreview(state.audit);
   case "servers":return renderServers();
   default:return note("Módulo não disponível.");

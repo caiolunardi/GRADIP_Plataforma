@@ -108,10 +108,10 @@ export const modulos=[
  {id:"grade",title:"Grade Horária Visual",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta demonstrativa; edição e publicação ficam para a fase funcional.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
  {id:"grade-aluno",title:"Grade Horária",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta semanal e agenda responsiva com disciplinas fictícias.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
  {id:"auditoria",title:"Central de Auditoria",short:"Auditoria",icon:"shield-check",type:"audit-preview",subtitle:"Ações dos formulários e gerenciadores, responsáveis e alterações — demonstração sem registros reais.",source:"Auditoria da Grade Horária e modelo compartilhado do legado"},
- {id:"fluxo-grade",title:"Painel da Secretaria Departamental",short:"Secretaria Dept.",icon:"building-2",type:"grade-workflow",subtitle:"Prévia do acompanhamento da elaboração departamental da grade.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
- {id:"fluxo-grade-docente",title:"Preenchimento pelo Docente",short:"Visão Docente",icon:"book-user",type:"grade-workflow",subtitle:"Prévia da proposta de oferta de disciplinas pelo docente.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
+ {id:"fluxo-grade",title:"Painel da Secretaria Departamental",short:"Secretaria Dept.",icon:"building-2",type:"grade-workflow",subtitle:"Conferência das disciplinas teóricas do departamento e encaminhamento ao Serviço de Graduação.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
+ {id:"fluxo-grade-docente",title:"Preenchimento pelo Docente",short:"Visão Docente",icon:"book-user",type:"grade-workflow",subtitle:"Participação como ministrante e ficha das optativas teóricas: oferta, horário e vagas.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
  {id:"fluxo-grade-revisao",title:"Conferência e Ratificação",short:"Conferência",icon:"clipboard-check",type:"grade-workflow",subtitle:"Prévia da revisão e ratificação no departamento.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
- {id:"fluxo-grade-consolidacao",title:"Consolidação da Grade Horária",short:"Consolidação",icon:"layers-3",type:"grade-workflow",subtitle:"Prévia de recebimento e consolidação pelo Serviço de Graduação.",source:"Protótipo conceitual — fluxo de elaboração da grade"}
+ {id:"fluxo-grade-consolidacao",title:"Consolidação da Grade Horária",short:"Consolidação",icon:"layers-3",type:"grade-workflow",subtitle:"Preparação, liberação com prazo, correções e recebimento das grades dos departamentos.",source:"Protótipo conceitual — fluxo de elaboração da grade"}
 ];
 export const byId=Object.fromEntries(modulos.map(m=>[m.id,m]));
 export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
@@ -129,7 +129,7 @@ export const perfisDemo={
   {id:'contabilidade',title:'Contabilidade',icon:'landmark',ids:['area-contabilidade','painel-financeiro']},
   {id:"formacao",title:"Formação e conclusão",icon:"graduation-cap",ids:["gerenciador-habilitacoes","diplomas"]},
   {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["disciplinas","regras-curriculares","estrutura","grade"]},
-  {id:"grade-colaborativa",title:"Grade colaborativa · prévia",icon:"clipboard-list",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]},
+  {id:"grade-colaborativa",title:"Grade colaborativa",icon:"clipboard-list",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]},
   {id:'configuracoes',title:'Configurações',icon:'calendar-days',ids:['formularios','setores']}]}
 };
 export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id))||(perfil==='aluno'&&Boolean(secaoDoAluno(id))))||null;
