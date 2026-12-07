@@ -1,0 +1,63 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {filtrarIndice,indiceAtende,normalizarBusca} from '../../src/modules/pessoas-indice.js';
+import {filaUnica,rotaDoPedido,renderCentral} from '../../src/ui/central-notificacoes.js';
+import {renderCentralConta,LIMITE_POPUP} from '../../src/ui/notificacoes.js';
+import {renderIdentificacao,identificacaoHost} from '../../src/modules/identificacao.js';
+import {pessoasHost} from '../../src/modules/pessoas.js';
+import {resolveRoute} from '../../src/modules/routes.js';
+import {pedidoDaRota,semPedidoNaRota} from '../../src/modules/gerenciador-rota.js';
+
+const ID='00000000-0000-4000-8000-000000000001',ID2='00000000-0000-4000-8000-000000000002';
+
+test('Pessoas: busca instantânea no índice segue os critérios do banco',()=>{
+ const indice={completo:1,gerado_em:'2026-12-07T12:00:00.000Z',pessoas:[
+  {id:'a',nome:'Ana Júlia Souza',nome_normalizado:'ana julia souza',numero_usp:'0012345',email_usp:'ana@usp.br',vinculos:['ALUNO'],ingresso:'2024/1'},
+  {id:'b',nome:'Bruno Lima',nome_normalizado:'bruno lima',numero_usp:'777',email_usp:null,vinculos:['SERVIDOR','DOCENTE'],ingresso:null},
+  ...Array.from({length:60},(_,i)=>({id:'x'+i,nome:'Xavier '+i,nome_normalizado:'xavier '+String(i).padStart(2,'0'),numero_usp:String(9000+i),vinculos:['ALUNO'],ingresso:'2025'}))]};
+ assert.equal(normalizarBusca('  JÚLIA  '),'julia');
+ assert.deepEqual(filtrarIndice(indice,{termo:'júlia'}).pessoas.map(p=>p.id),['a']);
+ assert.deepEqual(filtrarIndice(indice,{termo:'0012345'}).pessoas.map(p=>p.id),['a'],'número USP igual');
+ assert.equal(filtrarIndice(indice,{termo:'12345'}).total,0,'número USP não é busca parcial, como no banco');
+ assert.deepEqual(filtrarIndice(indice,{termo:'ANA@usp.br'}).pessoas.map(p=>p.id),['a']);
+ assert.deepEqual(filtrarIndice(indice,{tipo:'DOCENTE'}).pessoas.map(p=>p.id),['b']);
+ assert.deepEqual(filtrarIndice(indice,{ingresso_ano:2024,ingresso_semestre:1}).pessoas.map(p=>p.id),['a']);
+ assert.equal(filtrarIndice(indice,{ingresso_ano:2024,ingresso_semestre:2}).total,0);
+ const p1=filtrarIndice(indice,{pagina:1});assert.equal(p1.total,62);assert.equal(p1.pessoas.length,12);assert.equal(filtrarIndice(indice,{pagina:9}).pagina,1,'página além do fim volta à última');
+ assert.equal(indiceAtende(indice,{termo:'ana'}),true);assert.equal(indiceAtende(indice,{termo:'a@b'}),false,'e-mail vai ao banco');
+ assert.equal(indiceAtende(indice,{conferencia:true}),false);assert.equal(indiceAtende({...indice,completo:0}),false);
+});
+
+test('Pessoas não traz a conferência de pedidos; cada gerenciador traz só a do seu serviço',()=>{
+ assert.ok(!pessoasHost().includes('data-identificacao-host'));
+ assert.ok(identificacaoHost('HAB').includes('data-tipo="HAB"'));assert.ok(identificacaoHost('<x>').includes('data-tipo=""'));
+ const fila={total:2,pendentes:[{id:ID,tipo:'Abertura de habilitação',nome_informado:'Fulana',email_envio:'f@x.invalid'}]};
+ assert.equal(renderIdentificacao({tipo:'HAB',semAcesso:true,fila}),'','sem permissão de Pessoas não aparece');
+ assert.equal(renderIdentificacao({tipo:'HAB',fila:{total:0,pendentes:[]}}),'','sem pendentes não aparece');
+ const recolhido=renderIdentificacao({tipo:'HAB',fila,pagina:0});assert.ok(recolhido.includes('2 pedidos aguardam'));assert.ok(!recolhido.includes('Fulana'));
+ assert.ok(renderIdentificacao({tipo:'HAB',fila,pagina:0,aberto:true,buscas:{}}).includes('Fulana'));
+});
+
+test('Central: fila única do mais antigo, link para a ficha no gerenciador',()=>{
+ const filas={HAB:{total:3,pedidos:[{id:ID,nome:'B',recebido_em:'2026-12-02T10:00:00Z',estado:'PENDENTE'}]},TRT:{total:1,pedidos:[{id:ID2,nome:'A <b>',recebido_em:'2026-12-01T10:00:00Z',estado:'PENDENTE'}]},XYZ:{total:1,pedidos:[{id:'z'}]}};
+ assert.deepEqual(filaUnica(filas).map(p=>p.nome),['A <b>','B']);assert.deepEqual(filaUnica(filas,{servico:'HAB'}).map(p=>p.nome),['B']);
+ assert.equal(rotaDoPedido('HAB',ID),'#/servidor/gerenciador-habilitacoes?estado=PENDENTE&pedido='+ID);assert.equal(rotaDoPedido('HAB','x'),null);
+ const html=renderCentral({filas,servico:''},{ativo:true,tarefas:[]},Date.parse('2026-12-07T12:00:00Z'));
+ assert.ok(html.includes('A &lt;b&gt;'));assert.ok(html.includes('Mais 2 pedidos de abertura de habilitação'));assert.ok(html.includes('pedido='+ID2));
+});
+
+test('Popup do perfil: três tarefas e o caminho para a central',()=>{
+ const tarefas=Array.from({length:5},(_,i)=>({id:'t'+i,modulo:'m',nivel:'acao',quantidade:1,titulo:'Tarefa '+i,detalhe:'',acao:'Abrir',rota:'#/servidor/x'}));
+ const html=renderCentralConta({ativo:true,publico:'EQUIPE',tarefas,resumo:{}});
+ assert.equal(LIMITE_POPUP,3);assert.equal((html.match(/notif-item/g)??[]).length,3);assert.ok(html.includes('Ver todas (5) na Central de notificações'));assert.ok(html.includes('#/servidor/central-notificacoes'));
+ assert.ok(renderCentralConta({ativo:true,publico:'EQUIPE',tarefas:tarefas.slice(0,2),resumo:{}}).includes('Abrir a Central de notificações'));
+ const aluno=renderCentralConta({ativo:true,publico:'ALUNO',tarefas,resumo:{}});assert.equal((aluno.match(/notif-item/g)??[]).length,3);assert.ok(aluno.includes('Ver mais 2 em Meus pedidos'));
+});
+
+test('Rotas: o gerenciador recebe o pedido da central e o endereço o descarta depois',()=>{
+ assert.equal(resolveRoute('#/servidor/gerenciador-habilitacoes?estado=PENDENTE&pedido='+ID).canonical,'#/servidor/gerenciador-habilitacoes?estado=PENDENTE&pedido='+ID);
+ assert.equal(resolveRoute('#/servidor/gerenciador-habilitacoes?estado=PENDENTE&pedido=x').canonical,'#/servidor/gerenciador-habilitacoes?estado=PENDENTE');
+ assert.equal(pedidoDaRota('#/servidor/gerenciador-exclusao?estado=PENDENTE&pedido='+ID),ID);assert.equal(pedidoDaRota('#/servidor/x?pedido=1'),null);
+ assert.equal(semPedidoNaRota('#/servidor/gerenciador-exclusao?estado=PENDENTE&pedido='+ID),'#/servidor/gerenciador-exclusao?estado=PENDENTE');
+ assert.equal(resolveRoute('#/servidor/central-notificacoes').view,'central-notificacoes');
+});

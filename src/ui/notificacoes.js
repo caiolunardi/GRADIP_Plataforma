@@ -57,8 +57,8 @@ export function tarefasAtendimento(r,{visto=null,agora=Date.now()}={}){
  }
  if(semId)t.push({id:id('identificacao'),modulo:sv.modulo,nivel:'atencao',quantidade:semId,
   titulo:`${plural(semId,'pedido precisa','pedidos precisam')} da identificação conferida${sv.prefixo==='hab'?' (habilitação)':sv.sufixo??''}`,
-  detalhe:'Enquanto a identificação não for confirmada, não dá para concluir nem indeferir. Procure a administração do GRADIP.',
-  acao:'Ver pedidos pendentes',rota:sv.rota('PENDENTE')});
+  detalhe:'Enquanto a identificação não for confirmada, não dá para concluir nem indeferir. A conferência fica no fim da página do gerenciador, para quem tem permissão de edição em Pessoas.',
+  acao:'Conferir a identificação',rota:sv.rota('PENDENTE')});
  if(falhas)t.push({id:id('avisos-falhos'),modulo:sv.modulo,nivel:'atencao',quantidade:falhas,
   titulo:(falhas===1?'1 e-mail ao aluno não foi entregue':`${falhas} e-mails a alunos não foram entregues`)+(sv.prefixo==='hab'?' (habilitação)':sv.sufixo??''),
   detalhe:'No pedido, o aviso aparece como "Não enviado" ou "Envio não confirmado". Confira o contato e envie de novo.',
@@ -74,22 +74,27 @@ const contaNoTotal=x=>!x.id.endsWith('-identificacao');
 export const totalTarefas=tarefas=>tarefas.filter(contaNoTotal).reduce((n,x)=>n+x.quantidade,0);
 export function totalPorModulo(tarefas){const m={};for(const x of tarefas.filter(contaNoTotal))m[x.modulo]=(m[x.modulo]??0)+x.quantidade;return m;}
 
-const item=(x,extra='')=>`<li class="notif-item notif-${x.nivel}"><a href="${esc(x.rota)}" ${extra}><span class="notif-marca" aria-hidden="true"></span><span class="notif-texto"><strong>${esc(x.titulo)}${x.novo?' <span class="notif-novo">Novo</span>':''}</strong><small>${esc(x.detalhe)}</small><span class="notif-acao">${esc(x.acao)} →</span></span></a></li>`;
+export const itemTarefa=(x,extra='')=>`<li class="notif-item notif-${x.nivel}"><a href="${esc(x.rota)}" ${extra}><span class="notif-marca" aria-hidden="true"></span><span class="notif-texto"><strong>${esc(x.titulo)}${x.novo?' <span class="notif-novo">Novo</span>':''}</strong><small>${esc(x.detalhe)}</small><span class="notif-acao">${esc(x.acao)} →</span></span></a></li>`;
 
 // Seção do popup do perfil. No aluno, "Novidades"; na equipe, "Para fazer".
+// O popup mostra só as três primeiras; o restante fica na Central de
+// notificações (equipe) ou em Meus pedidos (aluno), para não rolar o popup.
+export const LIMITE_POPUP=3;
 export function renderCentralConta(n){
  if(!n?.ativo)return '';
  const aluno=n.publico==='ALUNO',tarefas=n.tarefas??[],total=totalTarefas(tarefas);
  const vazio=aluno?'<p class="notif-vazio"><strong>Nenhuma novidade</strong><small>Quando o Serviço de Graduação responder um pedido seu, o aviso aparece aqui.</small></p>':'<p class="notif-vazio notif-em-dia"><strong>Tudo em dia</strong><small>Nenhum pedido aguarda a equipe agora.</small></p>';
- const corpo=n.erro&&!n.resumo?`<p class="notif-vazio" role="alert">${esc(n.erro)}</p>`:n.carregando&&!n.resumo?`<p class="notif-vazio" role="status">${aluno?'Consultando seus pedidos…':'Consultando o que precisa de você…'}</p>`:tarefas.length?`<ul class="notif-lista">${tarefas.map(x=>item(x,'data-notif-link')).join('')}</ul>`:vazio;
+ const corpo=n.erro&&!n.resumo?`<p class="notif-vazio" role="alert">${esc(n.erro)}</p>`:n.carregando&&!n.resumo?`<p class="notif-vazio" role="status">${aluno?'Consultando seus pedidos…':'Consultando o que precisa de você…'}</p>`:tarefas.length?`<ul class="notif-lista">${tarefas.slice(0,LIMITE_POPUP).map(x=>itemTarefa(x,'data-notif-link')).join('')}</ul>`:vazio;
+ const resto=tarefas.length-Math.min(tarefas.length,LIMITE_POPUP);
+ const verTodas=aluno?(resto?`<a class="notif-ver-todas" href="${ROTA_MEUS_PEDIDOS}" data-notif-link>Ver mais ${resto} em Meus pedidos →</a>`:''):`<a class="notif-ver-todas" href="#/servidor/central-notificacoes" data-notif-link>${resto?`Ver todas (${tarefas.length}) na Central de notificações`:'Abrir a Central de notificações'} →</a>`;
  const quando=n.resumo?.atualizado_em?`Atualizado às ${esc(new Date(n.resumo.atualizado_em).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}))}`:'';
- return `<section class="notif-central" aria-labelledby="notif-titulo"><header class="notif-cabeca"><h2 id="notif-titulo">${aluno?'Novidades':'Para fazer'}${total?` <span class="notif-total">${total}</span>`:''}</h2><button type="button" class="notif-atualizar" data-notif="atualizar" aria-disabled="${Boolean(n.carregando)}">${n.carregando?'Atualizando…':'Atualizar'}</button></header>${corpo}${quando?`<p class="notif-rodape">${quando}${n.resumo?.ensaio&&!aluno?' · ensaio de apresentação':''}</p>`:''}</section>`;
+ return `<section class="notif-central" aria-labelledby="notif-titulo"><header class="notif-cabeca"><h2 id="notif-titulo">${aluno?'Novidades':'Para fazer'}${total?` <span class="notif-total">${total}</span>`:''}</h2><button type="button" class="notif-atualizar" data-notif="atualizar" aria-disabled="${Boolean(n.carregando)}">${n.carregando?'Atualizando…':'Atualizar'}</button></header>${corpo}${verTodas}${quando?`<p class="notif-rodape">${quando}${n.resumo?.ensaio&&!aluno?' · ensaio de apresentação':''}</p>`:''}</section>`;
 }
 
 // Bloco "O que precisa de você" do Painel dos Servidores.
 export function renderTarefasPainel(tarefas){
  if(!tarefas.length)return '<div class="notif-painel notif-painel-vazio"><strong>Tudo em dia</strong><span>Nenhum pedido aguarda a equipe agora.</span></div>';
- return `<div class="notif-painel"><h3>O que precisa de você</h3><ul class="notif-lista">${tarefas.map(x=>item(x)).join('')}</ul></div>`;
+ return `<div class="notif-painel"><h3>O que precisa de você</h3><ul class="notif-lista">${tarefas.map(x=>itemTarefa(x)).join('')}</ul></div>`;
 }
 
 // Próximo passo de um pedido aberto no gerenciador.
@@ -98,7 +103,7 @@ export function proximoPassoTrt(f,{editar=true,proximo=null}={}){
  const avisos=f.avisos??[],ultimo=avisos.at(-1),falhou=['FALHOU','ENVIO_INCERTO','FALHA_DEFINITIVA'].includes(ultimo?.estado);
  const atendido=avisos.some(a=>a.finalidade==='AVISO_CONCLUSAO');
  if(!editar)return {nivel:'info',texto:'Seu acesso permite consultar este pedido. O atendimento é feito por quem tem permissão de edição.'};
- if(f.estado==='PENDENTE'&&f.identificacao!=='CONFIRMADA')return {nivel:'atencao',texto:'A identificação deste pedido ainda não foi confirmada. Enquanto isso, não dá para concluir nem indeferir. Procure a administração do GRADIP.'};
+ if(f.estado==='PENDENTE'&&f.identificacao!=='CONFIRMADA')return {nivel:'atencao',texto:'A identificação deste pedido ainda não foi confirmada. Enquanto isso, não dá para concluir nem indeferir. A conferência fica no quadro “Pedidos aguardando identificação”, no fim desta página, para quem tem permissão de edição em Pessoas.'};
  if(f.estado==='PENDENTE')return {nivel:'acao',texto:'Confira os dados e a justificativa, efetive o trancamento conforme o procedimento da equipe e clique em "Registrar conclusão". Se o pedido não puder ser atendido, indefira com o motivo.'};
  if(falhou)return {nivel:'atencao',texto:'O último e-mail ao aluno não foi entregue. Confira o contato e envie de novo pelo quadro "Avisar o aluno por e-mail".',proximo};
  if(f.estado==='CONCLUIDO'&&!f.ensaio&&!atendido)return {nivel:'acao',texto:'Atendimento registrado. Falta avisar o aluno de que o pedido foi atendido.',botaoAviso:true,proximo};

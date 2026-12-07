@@ -29,6 +29,8 @@ import {disciplinasHost} from '../modules/disciplinas.js';
 import {regrasHost} from '../modules/regras-curriculares.js';
 import {contagemHost} from '../modules/contagem-creditos.js';
 import {pessoasAtivo,pessoasHost,podeAbrirEquipe} from '../modules/pessoas.js';
+import {identificacaoHost} from '../modules/identificacao.js';
+import {centralHost} from '../modules/central-notificacoes.js';
 import {secoesAluno,secaoDoAluno,itemAtivoAluno} from '../modules/aluno-secoes.js';
 import {contaHost} from '../ui/account.js';
 export { esc };
@@ -154,12 +156,12 @@ function renderPeople(){
  note("Os registros são inventados para este laboratório. O futuro cadastro central só será implementado na fase do banco relacional.");
 }
 function renderManager(m,state){
- if(m.id==='gerenciador-trancamento'&&trtAtivo())return trtHost();
- if(m.id==='gerenciador-habilitacoes'&&trtAtivo())return habHost();
- if(m.id==='gerenciador-exclusao')return trtAtivo()?excHost():'<section class="panel"><h2>Exclusão de disciplinas</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
- if(m.id==='gerenciador-trancamento-parcial')return trtAtivo()?trpHost():'<section class="panel"><h2>Trancamento parcial</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
+ if(m.id==='gerenciador-trancamento'&&trtAtivo())return trtHost()+identificacaoHost('TRT');
+ if(m.id==='gerenciador-habilitacoes'&&trtAtivo())return habHost()+identificacaoHost('HAB');
+ if(m.id==='gerenciador-exclusao')return trtAtivo()?excHost()+identificacaoHost('EXC'):'<section class="panel"><h2>Exclusão de disciplinas</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
+ if(m.id==='gerenciador-trancamento-parcial')return trtAtivo()?trpHost()+identificacaoHost('TRP'):'<section class="panel"><h2>Trancamento parcial</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
  if(m.id==='gerenciador-busp')return trtAtivo()?buspHost('graduacao'):'<section class="panel"><h2>2ª via do BUSP</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
- if(m.id==='gerenciador-intercambio')return trtAtivo()?mixHost('equipe'):'<section class="panel"><h2>Matrícula dos intercambistas</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
+ if(m.id==='gerenciador-intercambio')return trtAtivo()?mixHost('equipe')+identificacaoHost('MIX'):'<section class="panel"><h2>Matrícula dos intercambistas</h2><p>O gerenciador fica disponível na versão conectada do portal dos servidores.</p></section>';
  const tabs=[{id:"pendentes",label:"Pendentes"},{id:"concluidos",label:"Concluídos"},{id:"relatorios",label:"Relatórios"}];
  const tab=tabs.some(t=>t.id===state.tab)?state.tab:"pendentes";
  const title=m.id==="gerenciador-habilitacoes"?"Abertura de Habilitação":"Trancamento Total";
@@ -242,6 +244,7 @@ export function renderPage(state){
  const m=byId[state.view]||byId.inicio;
  switch(m.type){
   case "home":return renderHome();
+  case 'notifications':return trtAtivo()?centralHost():'<section class="panel"><h2>Central de notificações</h2><p>A central fica disponível na versão conectada do portal dos servidores.</p></section>';
   case "requests":return renderRequests(state);
   case 'own-requests':return trtAtivo()?meusPedidosHost()+documentosHost():'<section class="panel"><h2>Acompanhe suas solicitações</h2><p>O acompanhamento dos próprios pedidos fica disponível ao entrar na versão conectada do portal.</p></section>';
   case 'regras':return trtAtivo()?regrasHost():'<section class="panel"><h2>Regras curriculares</h2><p>As regras ficam disponíveis na versão conectada do portal dos servidores.</p></section>';

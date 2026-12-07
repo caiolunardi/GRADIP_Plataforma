@@ -35,6 +35,11 @@ test('Pessoas: escopo por setor e só leitura são aplicados no servidor, aluno 
  const c=await criar(t),a=ficha(),b=ficha({vinculos:[{id:novo(),tipo_codigo:'SERVIDOR',unidade_id:UNIDADE,cargo:'Secretaria'}]});passou(await c.chamar('PES.FICHA.SALVAR',a));passou(await c.chamar('PES.FICHA.SALVAR',b));
  await c.db.prepare("INSERT INTO ace_atribuicoes(id,pessoa_id,modulo_codigo,perfil_codigo,escopo_unidade_id,inicio_em,concedida_em,concedida_por_pessoa_id) VALUES (?1,?2,'pes','LEITOR',?3,?4,?4,?5)").bind(novo(),P.LEITOR,UNIDADE,AGORA,P.GESTOR).run();
  const l=passou(await c.chamar('PES.PESSOAS.LISTAR',{},c.quem.leitor));assert.ok(l.pessoas.some(p=>p.id===b.id));assert.ok(!l.pessoas.some(p=>p.id===a.id));
+ // Índice da busca instantânea: mesmo escopo, só as colunas da lista.
+ const ix=passou(await c.chamar('PES.PESSOAS.LISTAR',{indice:true},c.quem.leitor));assert.equal(ix.completo,1);assert.equal(ix.total,ix.pessoas.length);assert.ok(ix.pessoas.some(p=>p.id===b.id));assert.ok(!ix.pessoas.some(p=>p.id===a.id));
+ assert.deepEqual(Object.keys(ix.pessoas.find(p=>p.id===b.id)).sort(),['email_usp','id','ingresso','nome','nome_normalizado','numero_usp','vinculos']);
+ const todos=passou(await c.chamar('PES.PESSOAS.LISTAR',{indice:true}));assert.ok(todos.pessoas.some(p=>p.id===a.id)&&todos.pessoas.some(p=>p.id===b.id));assert.equal(todos.pessoas.find(p=>p.id===a.id).ingresso,'2024/1');
+ for(const d of [{indice:true,termo:'x'},{indice:false},{indice:true,pagina:0}])assert.equal((await c.chamar('PES.PESSOAS.LISTAR',d)).motivo,'CAMPO_INVALIDO');
  assert.notEqual((await c.chamar('PES.FICHA.ABRIR',{id:a.id},c.quem.leitor)).resposta,'SUCESSO');assert.equal(passou(await c.chamar('PES.FICHA.ABRIR',{id:b.id},c.quem.leitor)).id,b.id);
  assert.equal((await c.chamar('PES.FICHA.SALVAR',ficha(),c.quem.leitor)).motivo,'PERFIL_SEM_OPERACAO');assert.equal((await c.chamar('PES.FICHA.ABRIR',{id:b.id},c.quem.aluno)).resposta,'NEGADO');
  assert.equal((await c.chamar('ACE.PERFIS.CONSULTAR',{id:b.id},c.quem.equipe)).resposta,'NEGADO');

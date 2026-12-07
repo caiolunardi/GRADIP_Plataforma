@@ -16,6 +16,7 @@ const p={
  "network":'<rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/>',
  "calendar-days":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h2m3 0h2m3 0h2M7 18h2m3 0h2"/>',
  "search":'<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>',
+ "bell":'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
  "menu":'<path d="M4 6h16M4 12h16M4 18h16"/>',
  "chevron-down":'<path d="m6 9 6 6 6-6"/>',
  "chevron-right":'<path d="m9 18 6-6-6-6"/>',

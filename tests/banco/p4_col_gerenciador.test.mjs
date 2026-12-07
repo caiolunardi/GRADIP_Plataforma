@@ -18,6 +18,10 @@ test('COL gerenciador: filtro e contagem da identificação apontam para o mesmo
  const r=ok(await c.op('SOL.IDENTIFICACAO.FILA_CONSULTAR',{id:d.id},c.quem.equipe));assert.equal(r.total,1);assert.equal(r.pendentes[0].id,d.id);
  const outra=envioCol();ok(await c.op('COL.PEDIDO.ENVIAR',outra,c.quem.dup));assert.equal(ok(await c.op('SOL.IDENTIFICACAO.FILA_CONSULTAR',{id:d.id},c.quem.equipe)).total,1);
  assert.equal(ok(await c.op('SOL.IDENTIFICACAO.FILA_CONSULTAR',{id:id()},c.quem.equipe)).total,0);
+ // Cada gerenciador consulta só a conferência do próprio serviço.
+ const col=ok(await c.op('SOL.IDENTIFICACAO.FILA_CONSULTAR',{tipo:'COL'},c.quem.equipe));assert.ok(col.pendentes.some(p=>p.id===d.id));
+ const hab=ok(await c.op('SOL.IDENTIFICACAO.FILA_CONSULTAR',{tipo:'HAB'},c.quem.equipe));assert.ok(!hab.pendentes.some(p=>p.id===d.id));assert.equal(hab.total,hab.pendentes.length);
+ assert.equal((await c.op('SOL.IDENTIFICACAO.FILA_CONSULTAR',{tipo:'col'},c.quem.equipe)).motivo,'CAMPO_INVALIDO');
 });
 test('COL gerenciador real: leitor de Diplomas vê pendência e pedido, mas não ganha edição de Pessoas',async t=>{
  const c=await contextoCol(t);c.env.PORTAL_REAL='1';c.env.COL_LIBERADO='1';await c.db.prepare("INSERT INTO ace_portal_acessos(id,pessoa_id,regras_json,atualizada_em,atualizada_por_pessoa_id) VALUES(?1,?2,'{\"diplomas\":1}',?3,?4)").bind(id(),P.LEITOR,AGORA,P.EQUIPE).run();
