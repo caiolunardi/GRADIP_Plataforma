@@ -3,6 +3,7 @@
 // mesmas do Worker (shared/grade-horaria/regras.mjs): a tela avisa na hora
 // e não apaga o que foi digitado; o servidor confere de novo ao gravar.
 import { esc } from '../ui/escape.js';
+import {codigoCopiavel} from '../ui/copiar.js';
 import { montarLoginGoogle } from '../ui/google-login.js';
 import { captureFocus, restoreFocus } from '../ui/focus.js';
 import { criarClienteTrt, trtConfig } from './trancamento-total.js';
@@ -76,7 +77,7 @@ export function renderQuadro(quadro, { semestre = '', destaque = null } = {}) {
   const semestres = [...new Set(quadro.map((t) => t.periodo_psicologo ?? t.periodo_ideal).filter(Number.isInteger))].sort((a, b) => a - b);
   const colunas = Object.entries(R.DIAS).map(([d, nome]) => {
     const blocos = lista.flatMap((t) => t.encontros.filter((e) => e.dia === Number(d)).map((e) => ({ t, e }))).sort((a, b) => a.e.inicio - b.e.inicio || a.t.codigo.localeCompare(b.t.codigo));
-    const itens = blocos.map(({ t, e }) => `<li class="gh-bloco ${R.ehObrigatoria(t) ? 'gh-obrigatoria' : 'gh-optativa'}${t.id === destaque ? ' gh-destaque' : ''}"><strong>${R.hora(e.inicio)}–${R.hora(e.fim)}</strong> <span class="mono">${esc(t.codigo)}</span> ${esc(t.nome)}<br><small>${esc(tipo(t))}${t.periodo_psicologo ? ` · ${t.periodo_psicologo}º sem. Psicólogo` : t.periodo_ideal ? ` · ${t.periodo_ideal}º sem.` : ''}${t.departamento ? ` · ${esc(t.departamento)}` : ''}</small></li>`).join('');
+    const itens = blocos.map(({ t, e }) => `<li class="gh-bloco ${R.ehObrigatoria(t) ? 'gh-obrigatoria' : 'gh-optativa'}${t.id === destaque ? ' gh-destaque' : ''}"><strong>${R.hora(e.inicio)}–${R.hora(e.fim)}</strong> ${codigoCopiavel(t.codigo)} ${esc(t.nome)}<br><small>${esc(tipo(t))}${t.periodo_psicologo ? ` · ${t.periodo_psicologo}º sem. Psicólogo` : t.periodo_ideal ? ` · ${t.periodo_ideal}º sem.` : ''}${t.departamento ? ` · ${esc(t.departamento)}` : ''}</small></li>`).join('');
     return `<section class="gh-dia" aria-label="${nome}"><h4>${nome}</h4>${itens ? `<ul>${itens}</ul>` : '<p class="muted">Sem aulas.</p>'}</section>`;
   }).join('');
   const filtro = `<label class="field gh-filtro"><span>Semestre ideal</span><select data-gh-semestre><option value="">Todos</option>${semestres.map((n) => `<option value="${n}" ${String(n) === String(semestre) ? 'selected' : ''}>${n}º semestre</option>`).join('')}</select></label>`;
@@ -153,7 +154,7 @@ export function renderFicha(s, papel) {
   const sugerido = r.sugerido && !naoOferta ? `<p class="notice notice-info" role="status" data-gh-sugerido>Preenchemos o horário e as vagas do oferecimento anterior como sugestão. Confira, mude o que precisar e salve; nada fica gravado antes disso.</p>` : '';
   const conflito = s.conflito ? `<div class="notice notice-warning" role="alert">Versão atual gravada: ${esc(horarios(t))}; vagas ${R.PUBLICOS.map(([k, rot]) => `${rot} ${t.vagas[k] ?? '—'}`).join(', ')}${t.alterada_por ? `; alterada por ${esc(t.alterada_por)} em ${esc(data(t.alterada_em))}` : ''}. Salvar agora grava o que está na tela por cima dela.</div>` : '';
   const bloqueado = problemas.length > 0 || s.busy;
-  return `<dialog class="panel gh-ficha" open data-gh-ficha aria-labelledby="gh-ficha-titulo"><h2 id="gh-ficha-titulo"><span class="mono">${esc(t.codigo)}</span> ${esc(t.nome)}</h2>
+  return `<dialog class="panel gh-ficha" open data-gh-ficha aria-labelledby="gh-ficha-titulo"><h2 id="gh-ficha-titulo">${codigoCopiavel(t.codigo)} ${esc(t.nome)}</h2>
     <p>${esc(tipo(t))}${t.periodo_psicologo ? ` · ${t.periodo_psicologo}º semestre (Psicólogo)` : t.periodo_ideal ? ` · ${t.periodo_ideal}º semestre` : ''} · ${t.creditos_aula ?? '—'} créditos-aula · ${esc(t.departamento ?? R.ROTULO_GRUPO[t.grupo] ?? '')}</p>
     <p>Ministrantes: ${esc(nomes(t) || 'nenhum')}</p>${(t.avisos ?? []).map((a) => `<p class="notice notice-info">${esc(a)}</p>`).join('')}${conflito}
     <form data-gh-form novalidate><fieldset ${s.busy ? 'disabled' : ''}>${oferta}${sugerido}${horario}${vagas}${graduacao}
@@ -191,7 +192,7 @@ function linhaTurma(t, papel, c, s) {
   const vagas = (R.ehOptativa(t) && t.oferta === 'OFERECIDA') || R.ehObrigatoria(t) ? (t.vagas_conforme_anterior ? 'conforme oferecimento anterior' : `${R.vagasTotal(t.vagas)} vagas${detalhe ? ` (${t.vagas.psicologia ?? 0} Psicologia; ${detalhe})` : ''}`) : '';
   const lotada = !t.vagas_conforme_anterior && R.vagasTotal(t.vagas) > R.CAPACIDADE_CONFORTAVEL ? `<br><small class="gh-alerta">acima de ${R.CAPACIDADE_CONFORTAVEL}: confirmar sala</small>` : '';
   const avisos = (t.avisos ?? []).length ? `<ul class="gh-avisos">${t.avisos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : '';
-  return `<tr data-gh-turma="${esc(t.id)}"><th scope="row"><span class="mono">${esc(t.codigo)}</span><br>${esc(t.nome)}</th><td>${esc(tipo(t))}${t.periodo_psicologo ? `<br><small>${t.periodo_psicologo}º sem. Psicólogo</small>` : ''}</td>
+  return `<tr data-gh-turma="${esc(t.id)}"><th scope="row">${codigoCopiavel(t.codigo)}<br>${esc(t.nome)}</th><td>${esc(tipo(t))}${t.periodo_psicologo ? `<br><small>${t.periodo_psicologo}º sem. Psicólogo</small>` : ''}</td>
     <td>${esc(R.ehTeorica(t) ? horarios(t) : '—')}${t.excecao_cg ? '<br><small>autorizado pela CG</small>' : ''}</td><td>${esc(nomes(t) || '—')}</td><td>${esc(vagas)}${lotada}${t.turma_aberta ? '<br><small>turma aberta</small>' : ''}</td>
     <td>${esc(situacao(t, papel))}${aval}${pend}${avisos}</td><td class="gh-acoes">${acoes.join(' ')}</td></tr>`;
 }
@@ -228,8 +229,8 @@ function renderGraduacao(s) {
     <p class="muted">Se já houver grade do mesmo semestre em anos anteriores (por exemplo, 2026/2 para 2027/2), a nova parte do que foi ministrado nela: horário, vagas e ministrantes; as optativas voltam sem a resposta de oferta, para o docente confirmar. Sem grade anterior, as disciplinas vêm da Estrutura Curricular (marcadas para a grade). Nome, tipo e semestre ideal vêm sempre da Estrutura atual. Obrigatórias novas entram com 70 vagas.</p>
     <p class="muted">Grade histórica: cadastre uma grade já realizada (dia, horário, ministrantes, vagas; nas optativas que não foram dadas, marque “não”). Ela não é liberada aos departamentos e serve de prévia para o ano seguinte.</p>`;
   if (!c.ciclo) return `${cabecalho(c, 'graduacao')}<section class="panel"><h3>Novo semestre</h3>${novo}</section>`;
-  const prep = (c.preparacao ?? []).length ? `<ul>${c.preparacao.map((p) => `<li><span class="mono">${esc(p.codigo)}</span>: ${esc(p.motivo)}</li>`).join('')}</ul>` : '<p>Preparação completa.</p>';
-  const pend = (c.pendencias ?? []).length ? `<ul>${c.pendencias.map((p) => `<li><span class="mono">${esc(p.codigo)}</span>: ${esc(p.motivo)}</li>`).join('')}</ul>` : '<p>Sem pendências da Graduação.</p>';
+  const prep = (c.preparacao ?? []).length ? `<ul>${c.preparacao.map((p) => `<li>${codigoCopiavel(p.codigo)}: ${esc(p.motivo)}</li>`).join('')}</ul>` : '<p>Preparação completa.</p>';
+  const pend = (c.pendencias ?? []).length ? `<ul>${c.pendencias.map((p) => `<li>${codigoCopiavel(p.codigo)}: ${esc(p.motivo)}</li>`).join('')}</ul>` : '<p>Sem pendências da Graduação.</p>';
   const deps = (c.departamentos ?? []).map((d) => `<tr><th scope="row">${esc(d.sigla ?? '')}</th><td>${d.entrega ? `Encaminhada em ${esc(data(d.entrega.enviada_em))} por ${esc(d.entrega.enviada_por ?? '')}` : 'Aguardando'}</td></tr>`).join('');
   const ehHist = Boolean(c.ciclo.historico);
   const grupos = [[true, 'Marcadas para a grade neste semestre'], [false, 'Outras disciplinas da Estrutura']].map(([m, rot]) => {

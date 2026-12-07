@@ -54,10 +54,19 @@ test('Pedidos só nos gerenciadores e na Central de notificações',{timeout:240
  await p.locator('[data-pes-indice]').waitFor();
  await p.getByRole('button',{name:'Abrir ficha',exact:true}).first().click();await p.locator('[data-pes-ficha]').waitFor();await ocioso();
  assert.ok(!(await conteudo()).includes('aguardando identificação'));await foto('1-pessoas-ficha');
+ // Nº USP copiável na ficha (só no portal dos servidores).
+ await ctx.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});
+ const nusp=p.locator('[data-pes-ficha] .copiavel[data-copiar-tipo=nusp]').first();await nusp.waitFor();
+ const valor=await nusp.getAttribute('data-copiar');await nusp.click();
+ await p.waitForFunction(()=>document.getElementById('toast')?.textContent.includes('Número USP copiado'));
+ assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),valor);assert.ok(await p.locator('[data-pes-ficha]').count(),'a ficha continua aberta');
+ await foto('1b-pessoas-nusp-copiado');
  await p.getByRole('button',{name:'Voltar à lista',exact:true}).click();
 
  // 2. Gerenciador da habilitação: a conferência fica aqui, recolhida.
  await p.goto(equipe+'/#/servidor/gerenciador-habilitacoes?estado=PENDENTE');await p.locator('[data-trt-resultados]').waitFor();
+ // Na fila, o clique no Nº USP copia e não abre o pedido.
+ { const n=p.locator('[data-trt-resultados] .copiavel').first();await n.click();await p.waitForFunction(()=>document.getElementById('toast')?.textContent.includes('Número USP copiado'));assert.equal((await p.locator('[data-trt-ficha]').innerText()).trim(),'','não abre o pedido'); }
  const quadro=p.locator('#identificacao-pedidos');await quadro.getByRole('heading',{name:'Pedidos de abertura de habilitação aguardando identificação'}).waitFor();
  assert.ok((await quadro.innerText()).includes(SEM_CADASTRO.length+' pedidos aguardam'));assert.equal(await quadro.locator('form').count(),0,'começa recolhido');
  await quadro.getByRole('button',{name:'Conferir identificações',exact:true}).click();await quadro.locator('form[data-identificacao=decidir]').first().waitFor();
