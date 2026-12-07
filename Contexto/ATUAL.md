@@ -1,8 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
+## Auditoria de segurança e do banco: parecer final — rodada 177 (07/12/2026)
+
+O banco e o portal podem continuar em produção no modo atual (formulários em ensaio, rotinas de integração desligadas, só contas do cadastro), sem achado bloqueante. Nova passada em 0061–0071 e no código de B7 a B11 sem achado médio; dos 25 critérios da P3, 9 ficam propostos para encerrar já e os demais têm condição e data. Nenhuma credencial no histórico; o subdomínio pessoal e o ID da conta Cloudflare saíram do Contexto. Faltam a publicação do #91 e #92 pelo responsável, o aceite do encerramento dos critérios e a escolha do caminho para abrir o código. [Parecer](../docs/auditorias/seguranca-banco-20261207/PARECER.md) · [Registro da rodada](rodadas/2026-12-07-177-auditoria-seguranca-banco-final.md).
+
 ## Correções da auditoria de segurança de 02/12 — rodada 176 (07/12/2026)
 
-Cabeçalhos de segurança (CSP, anti-frame, nosniff) em todas as respostas do portal; erro do banco sem texto do motor; `nbf` conferido; nome de arquivo e ids do Drive filtrados; Reply-To e número de destinatários limitados no adaptador; rotinas agendadas no portal da equipe; trilha sem texto livre e sem evento por bilhete inventado. Pelas decisões de 07/12: ano de ingresso do cadastro em TRT, HAB e EXC e botão “Sair de todos os lugares”; prazos de sessão mantidos e sem HMAC. **Candidata para revisão; não publicada.** [Mapa das correções](../docs/auditorias/seguranca-20261202/CORRECOES_20261207.md) · [Registro da rodada](rodadas/2026-12-07-176-correcoes-seguranca.md).
+Cabeçalhos de segurança (CSP, anti-frame, nosniff) em todas as respostas do portal; erro do banco sem texto do motor; `nbf` conferido; nome de arquivo e ids do Drive filtrados; Reply-To e número de destinatários limitados no adaptador; rotinas agendadas no portal da equipe; trilha sem texto livre e sem evento por bilhete inventado. Pelas decisões de 07/12: ano de ingresso do cadastro em TRT, HAB e EXC e botão “Sair de todos os lugares”; prazos de sessão mantidos e sem HMAC. **Mesclada (#91 e #92); falta publicar.** [Mapa das correções](../docs/auditorias/seguranca-20261202/CORRECOES_20261207.md) · [Registro da rodada](rodadas/2026-12-07-176-correcoes-seguranca.md).
 
 ## B11 — grade horária das teóricas, candidata — rodada 175 (07/12/2026)
 
