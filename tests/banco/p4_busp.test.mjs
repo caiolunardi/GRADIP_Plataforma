@@ -40,6 +40,7 @@ test('BUSP: roubo segue análise, emissão e retirada; perda passa pela Contabil
  // Meus documentos oferece "Enviar de novo" enquanto o boletim não chega (08/12/2026).
  const docs=ok(await c.op('aluno','DOC.DOCUMENTOS.CONSULTAR',{})).documentos,bo=docs.find(d=>d.tipo_codigo==='BUSP_BO');
  assert.equal(bo.pode_reenviar,1);assert.equal(bo.estado,'AGUARDANDO_TRANSFERENCIA');assert.match(bo.sha256,/^[0-9a-f]{64}$/);
+ assert.equal(bo.solicitacao_id,roubo.id,'o comprovante filtra os anexos pelo pedido');
  assert.ok(ok(await c.op('aluno','DOC.ANEXO.LIBERAR',{documento_id:bo.id})),'o aluno pode pedir novo bilhete');
  assert.equal((await c.op('gestor','BUSP.PEDIDO.EMITIR',{id:roubo.id,versao:1,avisar:true})).motivo,'PERFIL_SEM_OPERACAO');
  const emitido=ok(await c.op('equipe','BUSP.PEDIDO.EMITIR',{id:roubo.id,versao:1,avisar:true}));

@@ -470,7 +470,7 @@ const SITUACAO_DA_PASTA = `CASE WHEN NOT ${RAIZ_ALUNOS} THEN 'NAO_CONFIGURADA'
 // arquivo e dentro do prazo do anexo; a Colação tem a retomada própria.
 export const CONSULTA_DOCUMENTOS = `SELECT json_object('pasta', ${SITUACAO_DA_PASTA}, 'documentos', json((SELECT json_group_array(json(x)) FROM (
     SELECT json_object('id', d.id, 'tipo', t.nome, 'nome_arquivo', d.nome_arquivo, 'formato', d.formato, 'tamanho_bytes', d.tamanho_bytes, 'estado', d.estado,
-      'recebido_em', d.recebido_em, 'conferido', d.conferido_em IS NOT NULL, 'protocolo', s.protocolo,
+      'recebido_em', d.recebido_em, 'conferido', d.conferido_em IS NOT NULL, 'protocolo', s.protocolo, 'solicitacao_id', s.id,
       'tipo_codigo', d.tipo_codigo, 'sha256', d.sha256,
       'pode_reenviar', d.estado = 'AGUARDANDO_TRANSFERENCIA' AND s.id IS NOT NULL AND s.tipo_codigo <> 'COL'
         AND ${INSTANTE} < strftime('%Y-%m-%dT%H:%M:%fZ', d.recebido_em, '+${PRAZO_DO_ANEXO_HORAS} hours')) AS x

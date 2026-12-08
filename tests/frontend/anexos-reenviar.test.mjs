@@ -8,3 +8,11 @@ test('só o anexo que pode ser reenviado ganha o campo',()=>{
  assert.equal((html.match(/data-anexo-reenviar=/g)??[]).length,1);assert.ok(html.includes('data-anexo-reenviar="a"'));
  assert.ok(renderDocumentos({dados:{pasta:'NO_DRIVE',documentos:[]}, msg:'x', msgErro:true}).includes('role="alert"'));
 });
+test('com um pedido aberto, só os anexos dele aparecem',()=>{
+ const doc=(id,sol,tipo)=>({id,solicitacao_id:sol,tipo,nome_arquivo:id+'.pdf',estado:'NO_DRIVE',tamanho_bytes:1000,recebido_em:'2026-12-08T02:44:44.000Z'});
+ const dados={pasta:'NO_DRIVE',documentos:[doc('bo','p1','Boletim de ocorrência'),doc('certidao','p2','Certidão de nascimento')]};
+ const html=renderDocumentos({dados,pedidoId:'p1'});
+ assert.ok(html.includes('Anexos deste pedido'));assert.ok(html.includes('bo.pdf'));assert.ok(!html.includes('certidao.pdf'));
+ assert.equal(renderDocumentos({dados,pedidoId:'p3'}),'','pedido sem anexo não mostra o quadro');
+ const todos=renderDocumentos({dados});assert.ok(todos.includes('Meus documentos')&&todos.includes('bo.pdf')&&todos.includes('certidao.pdf'));
+});

@@ -129,25 +129,30 @@ export const documentosHost=()=>'<section data-documentos-host aria-label="Meus 
 // Meus documentos (DOC-R08): só leitura. O envio é pelo campo do formulário.
 export function renderDocumentos(s){
  if(!s.dados)return s.erro?`<section class="panel"><h2>Meus documentos</h2><div class="notice notice-warning" role="alert">${esc(s.erro)}</div></section>`:'';
- const {pasta,documentos}=s.dados;
+ const {pasta}=s.dados,doPedido=Boolean(s.pedidoId),documentos=doPedido?s.dados.documentos.filter(d=>d.solicitacao_id===s.pedidoId):s.dados.documentos;
+ if(doPedido&&!documentos.length)return '';
  const reenviar=d=>d.pode_reenviar?`<form class="anexos-reenviar" data-anexo-reenviar="${esc(d.id)}"><label class="field"><span>O arquivo não chegou. Escolha de novo o mesmo arquivo</span><input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png" required ${s.enviando?'disabled':''}></label><button class="btn btn-secondary" type="submit" ${s.enviando?'disabled':''}>${s.enviando===d.id?'Enviando…':'Enviar de novo'}</button></form>`:'';
  const lista=documentos.length?`<ul class="anexos-lista">${documentos.map(d=>`<li><strong>${esc(d.nome_arquivo)}</strong> ${situacao(d.estado,SITUACAO_ALUNO)}<small>${esc(d.tipo)} · ${esc(tamanho(d.tamanho_bytes??0))} · ${esc(data(d.recebido_em))}${d.protocolo?' · pedido '+esc(d.protocolo):''}</small>${reenviar(d)}</li>`).join('')}</ul>`:'<p>Você ainda não enviou documentos pelos formulários.</p>';
  const aviso=PASTA[pasta]?`<p class="notice notice-warning">${esc(PASTA[pasta])}</p>`:'';
  const msg=s.msg?`<p class="notice ${s.msgErro?'notice-warning':'notice-info'}" role="${s.msgErro?'alert':'status'}">${esc(s.msg)}</p>`:'';
+ if(doPedido)return `<section class="panel anexos"><h2>Anexos deste pedido</h2>${msg}<p>Os documentos que você anexou a este pedido, guardados na sua pasta no Serviço de Graduação.</p>${aviso}${lista}</section>`;
  return `<section class="panel anexos"><h2>Meus documentos</h2>${msg}<p>Os documentos que você anexou aos pedidos ficam guardados na sua pasta no Serviço de Graduação. Aqui você vê o nome e a situação de cada um. Para enviar um documento, use o campo de anexo do formulário do pedido.</p>${aviso}${lista}</section>`;
 }
 
 export function criarControleDocumentos({config=trtConfig,fetchImpl=globalThis.fetch}={}){
  const api=criarClienteTrt(config.api,{fetchImpl});
- let host,geracao=0,s={};
- const paint=()=>{if(host?.isConnected)host.innerHTML=renderDocumentos(s);};
+ // pedido = o pedido aberto em Meus pedidos (evento gradip-pedido-aberto); fica
+ // fora de s porque montar() recomeça s e Meus pedidos é montado antes.
+ let host,geracao=0,s={},pedido=null;
+ const paint=()=>{if(host?.isConnected)host.innerHTML=renderDocumentos({...s,pedidoId:pedido});};
  async function carregar(){
   const stamp=++geracao;
   try{const r=await api.operacao('DOC.DOCUMENTOS.CONSULTAR',{});if(stamp!==geracao)return;s.dados=r.resultado;s.erro='';}
   catch(e){if(stamp!==geracao)return;s.dados=null;s.erro=['SESSAO_AUSENTE','SESSAO_INVALIDA','CONTA_NAO_ADMITIDA','OPERACAO_FORA_DO_PILOTO'].includes(e.codigo)?'':e.message;}
   paint();
  }
- globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{geracao++;s={};paint();});
+ globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{geracao++;s={};pedido=null;paint();});
+ globalThis.addEventListener?.('gradip-pedido-aberto',e=>{const id=e.detail?.id??null;if(id!==pedido){pedido=id;s.msg='';paint();}});
  globalThis.addEventListener?.('gradip-sessao-iniciada',()=>{if(host?.isConnected)void carregar();});
  // Reenvio do mesmo arquivo (o SHA-256 declarado no pedido precisa bater).
  async function reenviar(form){

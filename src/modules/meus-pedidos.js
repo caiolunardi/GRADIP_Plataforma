@@ -30,7 +30,9 @@ export function renderMeusPedidos(s){
 export function criarControleMeusPedidos({config=trtConfig}={}){
  const api=criarClienteTrt(config.api);let host,abort,geracao=0,consulta=0;
  let s={carregando:true,filtro:'',pagina:0,pedido:null};
- function paint(){if(!host?.isConnected)return;host.innerHTML=renderMeusPedidos(s);if(!s.context&&!s.carregando){const stamp=geracao;void montarLoginGoogle(host.querySelector('[data-pedidos-google]'),config.googleClient,async cred=>{try{await api.entrar(cred);if(stamp===geracao)await carregar();}catch(e){if(stamp===geracao){s.erro=e.message;paint();}}},()=>stamp===geracao);}}
+ // Meus documentos acompanha o pedido aberto: só os anexos dele aparecem no comprovante.
+ const avisarPedido=()=>globalThis.dispatchEvent?.(new CustomEvent('gradip-pedido-aberto',{detail:{id:s.context?.detalhe?s.pedido:null}}));
+ function paint(){if(!host?.isConnected)return;host.innerHTML=renderMeusPedidos(s);avisarPedido();if(!s.context&&!s.carregando){const stamp=geracao;void montarLoginGoogle(host.querySelector('[data-pedidos-google]'),config.googleClient,async cred=>{try{await api.entrar(cred);if(stamp===geracao)await carregar();}catch(e){if(stamp===geracao){s.erro=e.message;paint();}}},()=>stamp===geracao);}}
  function limpar(){geracao++;consulta++;s={carregando:false,filtro:'',pagina:0,pedido:null};paint();}
  globalThis.addEventListener?.('gradip-sessao-encerrada',limpar);
  async function carregar({focarDetalhe=false,focarLista=false}={}){
