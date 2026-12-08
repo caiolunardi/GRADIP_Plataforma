@@ -25,3 +25,13 @@ test('ligarVerReutilizavel: pede o bilhete do documento, confere e abre a janela
  conteudo=new TextEncoder().encode('%PDF-1.4\nRG trocado!!');await clique();
  assert.equal(abertos.length,1);assert.match(msg.textContent,/não confere/);
 });
+test('ligarVerReutilizavel: arquivo que não está mais no Drive desmarca e trava o Reutilizar',async()=>{
+ let ouvinte;const host={addEventListener:(t,f)=>{if(t==='click')ouvinte=f;},contains:()=>true};
+ const caixa={checked:true,disabled:false},msg={textContent:''};
+ const b={dataset:{colVer:'d-rg',nome:'RG.pdf'},disabled:false,isConnected:true,firstChild:{textContent:'Visualizar'},parentElement:{querySelector:q=>q==='[name=reuso]'?caixa:msg}};
+ const api={async operacao(){return {resultado:{documento_id:'d-rg',formato:'PDF',tamanho_bytes:PDF.length,sha256:SHA,nome_arquivo:'RG.pdf'},devolvido:{leitura:'x'.repeat(43)}};}};
+ const fetchImpl=async url=>({json:async()=>String(url).endsWith('/__demo/contexto')?{anexos:'ATIVO',envio_url:'https://adaptador.exemplo.invalid/exec'}:{ok:false,erro:'ARQUIVO_AUSENTE'}});
+ const abertos=[];ligarVerReutilizavel(host,{api,config:{api:'https://portal.exemplo.invalid/api'},fetchImpl,janela:{abrir:async x=>{abertos.push(x);}}});
+ await ouvinte({target:{closest:()=>b},preventDefault(){}});
+ assert.equal(abertos.length,0);assert.equal(caixa.checked,false);assert.equal(caixa.disabled,true);assert.equal(b.disabled,true);assert.match(msg.textContent,/não está mais guardado/);
+});

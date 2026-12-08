@@ -37,3 +37,22 @@ test('B7-AUD-001: autorização sem tamanho válido, resumo malformado ou tamanh
   const r=c.post({leitura});assert.equal(r.ok,false,JSON.stringify(dados));assert.equal(Object.hasOwn(r,'conteudo_base64'),false);
  }
 });
+
+// Conferência na hora do uso (08/12/2026): arquivo ausente ou na lixeira é
+// avisado ao Worker (documentos/ausente) com o mesmo bilhete; falha passageira
+// do Drive não marca nada.
+test('Leitura: arquivo ausente ou na lixeira avisa o Worker e não entrega bytes; falha passageira não avisa',()=>{
+ for(const caso of ['ausente','lixeira','passageira']){
+  const c=preparar(),a=c.sim.arquivos.get('arquivo-ficticio-leitura');
+  c.sim.web.responder=rota=>rota==='documentos/ausente'?{resposta:'SUCESSO',resultado:{estado:'INDISPONIVEL'}}:{resposta:'SUCESSO',resultado:{documento_id:'documento-ficticio',drive_arquivo_id:'arquivo-ficticio-leitura',formato:'PDF',sha256:hash(bytes),tamanho_bytes:bytes.length}};
+  if(caso==='ausente')c.sim.arquivos.delete('arquivo-ficticio-leitura');
+  if(caso==='lixeira')a.lixeira=true;
+  if(caso==='passageira'){const get=c.sim.servicos.Drive.Files.get;c.sim.servicos.Drive.Files.get=()=>{throw new Error('Rate Limit Exceeded (ficticio)');};c.restaurar=()=>{c.sim.servicos.Drive.Files.get=get;};}
+  const r=c.post({leitura});assert.equal(r.ok,false,caso);assert.equal(Object.hasOwn(r,'conteudo_base64'),false,caso);
+  const avisos=c.sim.web.chamadas.filter(x=>x.rota==='documentos/ausente');
+  if(caso==='passageira'){assert.equal(avisos.length,0);assert.equal(r.erro,'LEITURA_INDISPONIVEL');continue;}
+  assert.equal(r.erro,'ARQUIVO_AUSENTE',caso);assert.equal(avisos.length,1,caso);
+  assert.deepEqual(Object.keys(avisos[0].corpo).sort(),['codigo','execucao_id','leitura']);assert.equal(avisos[0].corpo.leitura,leitura);
+  assert.equal(avisos[0].corpo.codigo,caso==='ausente'?'ARQUIVO_AUSENTE':'ARQUIVO_NA_LIXEIRA');assert.equal(avisos[0].comToken,true);
+ }
+});

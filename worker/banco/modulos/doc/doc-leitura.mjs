@@ -1,6 +1,7 @@
 import {MARCA,INSTANTE} from '../../unidade.mjs';
 import {sha256Hex} from '../../impressao.mjs';
 import {todas} from '../../d1.mjs';
+import {alteracao} from '../aud.mjs';
 import {nivelMenuSql,DONO_DA_ATRIBUICAO,mestreDaConta} from '../../portal-politica.mjs';
 
 import {anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '../../col-titularidade.mjs';
@@ -43,5 +44,26 @@ export const operacaoLeitura={
  ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('pessoas').replaceAll('$conta','l.identidade_id')+'>=2':''})))))`]],
  escritas:[`UPDATE doc_leituras SET usado_em=${INSTANTE} WHERE id=$entidade AND ${MARCA}`],
  leituras:[`SELECT json_object('documento_id',d.id,'drive_arquivo_id',d.drive_arquivo_id,'formato',d.formato,'sha256',d.sha256,'tamanho_bytes',d.tamanho_bytes,'nome_arquivo',d.nome_arquivo) dados FROM doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id WHERE l.id=$entidade AND ${MARCA}`]}),
+ resultado:(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null,
+};
+
+// Conferência na hora do uso (decisão do Caio, 08/12/2026): quando o
+// adaptador, ao consumir um bilhete de leitura, não acha o arquivo no Drive
+// (ou o acha na lixeira), avisa por aqui e o documento fica INDISPONIVEL, como
+// faria a conferência diária. Nada é apagado (DOC-R04). Só vale logo depois
+// do uso do bilhete (5 minutos) e para a mesma versão do documento; um
+// documento que já mudou de estado não é tocado.
+export const AUSENCIAS=['ARQUIVO_AUSENTE','ARQUIVO_NA_LIXEIRA'];
+export const operacaoAusencia={
+ codigo:'DOC.LEITURA.AUSENTE',natureza:'INTEGRACAO',exige:'SISTEMA',chamador:'adaptador',entidade:'doc_leituras',uuids:['leitura_id'],entidadeId:d=>d.leitura_id,
+ validar:d=>!d.leitura_id||!AUSENCIAS.includes(d.codigo)||Object.keys(d).some(k=>!['leitura_id','codigo'].includes(k))?{motivo:'CAMPO_INVALIDO'}:null,
+ montar:()=>({
+  params:{},
+  precondicao:[['leitura_recem_usada','LEITURA_INDISPONIVEL',`EXISTS(SELECT 1 FROM doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id WHERE l.id=$entidade AND l.usado_em IS NOT NULL AND l.usado_em>strftime('%Y-%m-%dT%H:%M:%fZ',${INSTANTE},'-5 minutes') AND d.estado='NO_DRIVE' AND d.versao=l.documento_versao)`]],
+  escritas:[
+   alteracao({tabela:'doc_documentos',registro:'d.id',campo:'estado',anterior:'d.estado',novo:"'INDISPONIVEL'",de:'doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id',condicao:"l.id=$entidade AND d.estado='NO_DRIVE' AND d.versao=l.documento_versao"}),
+   `UPDATE doc_documentos SET estado='INDISPONIVEL',versao=versao+1 WHERE id=(SELECT documento_id FROM doc_leituras WHERE id=$entidade) AND estado='NO_DRIVE' AND versao=(SELECT documento_versao FROM doc_leituras WHERE id=$entidade) AND ${MARCA}`,
+  ],
+  leituras:[`SELECT json_object('documento_id',d.id,'estado',d.estado) dados FROM doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id WHERE l.id=$entidade AND ${MARCA}`]}),
  resultado:(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null,
 };
