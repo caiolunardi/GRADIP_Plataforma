@@ -130,9 +130,11 @@ export const documentosHost=()=>'<section data-documentos-host aria-label="Meus 
 export function renderDocumentos(s){
  if(!s.dados)return s.erro?`<section class="panel"><h2>Meus documentos</h2><div class="notice notice-warning" role="alert">${esc(s.erro)}</div></section>`:'';
  const {pasta,documentos}=s.dados;
- const lista=documentos.length?`<ul class="anexos-lista">${documentos.map(d=>`<li><strong>${esc(d.nome_arquivo)}</strong> ${situacao(d.estado,SITUACAO_ALUNO)}<small>${esc(d.tipo)} · ${esc(tamanho(d.tamanho_bytes??0))} · ${esc(data(d.recebido_em))}${d.protocolo?' · pedido '+esc(d.protocolo):''}</small></li>`).join('')}</ul>`:'<p>Você ainda não enviou documentos pelos formulários.</p>';
+ const reenviar=d=>d.pode_reenviar?`<form class="anexos-reenviar" data-anexo-reenviar="${esc(d.id)}"><label class="field"><span>O arquivo não chegou. Escolha de novo o mesmo arquivo</span><input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png" required ${s.enviando?'disabled':''}></label><button class="btn btn-secondary" type="submit" ${s.enviando?'disabled':''}>${s.enviando===d.id?'Enviando…':'Enviar de novo'}</button></form>`:'';
+ const lista=documentos.length?`<ul class="anexos-lista">${documentos.map(d=>`<li><strong>${esc(d.nome_arquivo)}</strong> ${situacao(d.estado,SITUACAO_ALUNO)}<small>${esc(d.tipo)} · ${esc(tamanho(d.tamanho_bytes??0))} · ${esc(data(d.recebido_em))}${d.protocolo?' · pedido '+esc(d.protocolo):''}</small>${reenviar(d)}</li>`).join('')}</ul>`:'<p>Você ainda não enviou documentos pelos formulários.</p>';
  const aviso=PASTA[pasta]?`<p class="notice notice-warning">${esc(PASTA[pasta])}</p>`:'';
- return `<section class="panel anexos"><h2>Meus documentos</h2><p>Os documentos que você anexou aos pedidos ficam guardados na sua pasta no Serviço de Graduação. Aqui você vê o nome e a situação de cada um. Para enviar um documento, use o campo de anexo do formulário do pedido.</p>${aviso}${lista}</section>`;
+ const msg=s.msg?`<p class="notice ${s.msgErro?'notice-warning':'notice-info'}" role="${s.msgErro?'alert':'status'}">${esc(s.msg)}</p>`:'';
+ return `<section class="panel anexos"><h2>Meus documentos</h2>${msg}<p>Os documentos que você anexou aos pedidos ficam guardados na sua pasta no Serviço de Graduação. Aqui você vê o nome e a situação de cada um. Para enviar um documento, use o campo de anexo do formulário do pedido.</p>${aviso}${lista}</section>`;
 }
 
 export function criarControleDocumentos({config=trtConfig,fetchImpl=globalThis.fetch}={}){
@@ -147,7 +149,17 @@ export function criarControleDocumentos({config=trtConfig,fetchImpl=globalThis.f
  }
  globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{geracao++;s={};paint();});
  globalThis.addEventListener?.('gradip-sessao-iniciada',()=>{if(host?.isConnected)void carregar();});
- return {montar(el){if(host===el)return;host=el;s={};if(host)void carregar();}};
+ // Reenvio do mesmo arquivo (o SHA-256 declarado no pedido precisa bater).
+ async function reenviar(form){
+  const d=s.dados?.documentos?.find(x=>x.id===form.dataset.anexoReenviar);if(!d||s.enviando)return;
+  s.enviando=d.id;s.msg='';s.msgErro=false;paint();
+  try{const p=await prepararAnexo(form.querySelector('input[type=file]')?.files?.[0],d.tipo_codigo,{novoId:()=>d.id});
+   if(d.sha256&&p.anexo.sha256!==d.sha256)throw falha('ARQUIVO_DIFERENTE');
+   await transferirAnexo({api,preparado:p,envioUrl:await urlDeEnvio({config,fetchImpl}),fetchImpl});s.msg='Arquivo enviado. A situação muda para Recebido quando ele chegar à sua pasta.';}
+  catch(e){s.msgErro=true;s.msg=e.codigo==='ARQUIVO_DIFERENTE'?'Esse não é o mesmo arquivo do pedido. Escolha o arquivo que você anexou.':e.message||'Não foi possível enviar agora. Tente de novo.';}
+  finally{s.enviando=null;await carregar();}
+ }
+ return {montar(el){if(host===el)return;host=el;s={};if(!host)return;host.addEventListener('submit',e=>{const f=e.target.closest?.('[data-anexo-reenviar]');if(!f)return;e.preventDefault();void reenviar(f);});void carregar();}};
 }
 
 // ---- Equipe: anexos na ficha do pedido (DOC-R11) ----
