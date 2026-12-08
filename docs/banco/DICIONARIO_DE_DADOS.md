@@ -56,8 +56,9 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [73_doc_aluno_abre_anexo.sql](ddl/proposta/73_doc_aluno_abre_anexo.sql) | 0073_doc_aluno_abre_anexo.sql | 0 | 0 | 0 |
 | [74_busp_equipe_abre_anexo.sql](ddl/proposta/74_busp_equipe_abre_anexo.sql) | 0074_busp_equipe_abre_anexo.sql | 0 | 0 | 0 |
 | [75_doc_conferencia_no_uso.sql](ddl/proposta/75_doc_conferencia_no_uso.sql) | 0075_doc_conferencia_no_uso.sql | 0 | 0 | 0 |
+| [76_ins_setores_gerenciador.sql](ddl/proposta/76_ins_setores_gerenciador.sql) | 0076_ins_setores_gerenciador.sql | 0 | 0 | 1 |
 
-Total: 132 tabelas, 262 índices criados explicitamente, 2 visões e 71 gatilhos.
+Total: 132 tabelas, 262 índices criados explicitamente, 2 visões e 72 gatilhos.
 
 ## Dependências entre módulos
 
@@ -312,6 +313,8 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 | `criada_em` | TEXT | não |  |  | N0 | Instante do cadastro (UTC). |
 | `atualizada_em` | TEXT | não |  |  | N0 | Instante da última alteração (UTC). |
 | `versao` | INTEGER | não | 1 |  | N0 | Controle de concorrência otimista. |
+| `localizacao` | TEXT | sim |  |  | N0 acrescida em 0076_ins_setores_gerenciador.sql | Onde o setor fica (bloco, sala, andar). Opcional. |
+| `telefone` | TEXT | sim |  |  | N0 acrescida em 0076_ins_setores_gerenciador.sql | Telefone do setor (ramal ou número externo). Opcional. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -324,6 +327,8 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 - `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
 - `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
 - `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `localizacao`: `localizacao IS NULL OR length(localizacao) BETWEEN 2 AND 200`
+- `telefone`: `telefone IS NULL OR length(telefone) BETWEEN 8 AND 40`
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
 |---|---|---|---|
@@ -7015,3 +7020,11 @@ Futura migration: `0074_busp_equipe_abre_anexo.sql`. Linhas de referência semea
 ## 75_doc_conferencia_no_uso.sql
 
 Futura migration: `0075_doc_conferencia_no_uso.sql`. Linhas de referência semeadas: ace_operacoes (1).
+
+## 76_ins_setores_gerenciador.sql
+
+Futura migration: `0076_ins_setores_gerenciador.sql`. Linhas de referência semeadas: ace_operacoes (1), ace_perfil_operacoes (4).
+
+### Gatilho ins_unidades_exclusao_sem_uso
+
+BEFORE DELETE em `ins_unidades`. A 0069 recusava apagar qualquer unidade. O Caio pediu excluir setor (08/12/2026): só sai a unidade que nada usa; a que já tem vínculo, conta, acesso, curso, disciplina ou registro da grade continua sendo desativada (encerrada_em), como antes. A caixa institucional do próprio setor (ins_contatos_setor) é apagada junto pela operação, antes da unidade.

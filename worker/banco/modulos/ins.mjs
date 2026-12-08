@@ -10,6 +10,7 @@ import { MARCA, INSTANTE } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import {EQUIPE_SQL,MESTRE_ATOR} from '../pessoas-regras.mjs';
+import {nivelMenuSql} from '../portal-politica.mjs';
 import {servicoAberto,janelaVigente,servicoAbertoPorCodigo,janelaVigentePorCodigo} from '../janelas-servicos.mjs';
 import {validarConfiguracao,consultaConfiguracao,MODULOS_CONFIGURAVEIS_SQL} from '../ins-formularios.mjs';
 import {emEnsaio} from '../trt-modo.mjs';
@@ -112,29 +113,53 @@ operacoes.push({codigo:'INS.SETOR.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',en
   alteracao({tabela:'ins_unidades',registro:'$entidade',campo:'sigla'})
  ],leituras:[`SELECT id,sigla,nome,tipo_codigo,versao FROM ins_unidades WHERE id=$entidade AND ${MARCA}`]}),resultado:(_db,_id,l)=>l?.[0]??null});
 
-// Cadastro do administrador sobre a unidade que já existe (ins_unidades).
+// Gerenciador de setores sobre a unidade que já existe (ins_unidades).
 // Ativo é encerrada_em nulo. O e-mail opcional é a caixa de ins_contatos_setor.
-// O vínculo da pessoa continua em pes_vinculos.unidade_id. Esta operação não
-// mexe na herança das regras do setor.
+// O vínculo da pessoa continua em pes_vinculos.unidade_id. Estas operações não
+// mexem na herança das regras do setor. Acesso (08/12/2026, pedido do Caio):
+// menu Setores do portal (1 consulta, 2 altera); de saída só o mestre o tem,
+// e ele pode liberar a outras pessoas ou setores em Pessoas → Acessos.
+// Escopo: mestre ou quem tem o menu Setores (pessoal ou herdado do setor).
+// No portal real a guarda do menu ainda exige o nível 2 para alterar.
+const ESCOPO_SETORES=`${EQUIPE_SQL} AND (${MESTRE_ATOR} OR ${nivelMenuSql('setores')}>=1)`;
 const TIPOS_SETOR=['ADMINISTRATIVO','DEPARTAMENTO_ACADEMICO'];
 const SIGLA_SETOR=/^[A-Z0-9-]{1,40}$/;
 const EMAIL_SETOR=/^[^\s@<>]+@usp\.br$/;
+const TELEFONE_SETOR=/^[0-9()+\-. /ramlRAML]{8,40}$/;
+const CAMPOS_SETOR=['id','nome','sigla','tipo','localizacao','telefone','email_institucional','ativo','versao'];
 const DATA_FIM=`CASE WHEN $ativo=1 THEN NULL ELSE coalesce(encerrada_em, substr(${INSTANTE},1,10)) END`;
 const EMAIL_ATUAL=`(SELECT email FROM ins_contatos_setor WHERE unidade_id=u.id ORDER BY registrado_em, email LIMIT 1)`;
-const SETOR_JSON=`json_object('id',u.id,'nome',u.nome,'sigla',u.sigla,'tipo',u.tipo_codigo,'email_institucional',${EMAIL_ATUAL},'ativo',CASE WHEN u.encerrada_em IS NULL THEN 1 ELSE 0 END,'encerrada_em',u.encerrada_em,'versao',u.versao)`;
+// Mesmo conjunto do gatilho ins_unidades_exclusao_sem_uso (0076), menos a
+// caixa institucional do próprio setor, que a exclusão apaga junto.
+export const USO_DA_UNIDADE=id=>`(EXISTS(SELECT 1 FROM ins_unidades WHERE unidade_superior_id=${id})
+ OR EXISTS(SELECT 1 FROM ins_cursos WHERE unidade_id=${id})
+ OR EXISTS(SELECT 1 FROM pes_vinculos WHERE unidade_id=${id})
+ OR EXISTS(SELECT 1 FROM ace_identidades WHERE unidade_id=${id})
+ OR EXISTS(SELECT 1 FROM ace_atribuicoes WHERE unidade_id=${id}) OR EXISTS(SELECT 1 FROM ace_atribuicoes WHERE escopo_unidade_id=${id})
+ OR EXISTS(SELECT 1 FROM ace_admissoes WHERE unidade_id=${id})
+ OR EXISTS(SELECT 1 FROM ace_portal_acessos WHERE unidade_id=${id})
+ OR EXISTS(SELECT 1 FROM ec_disciplinas WHERE unidade_id=${id}) OR EXISTS(SELECT 1 FROM ec_disciplinas WHERE departamento_id=${id}) OR EXISTS(SELECT 1 FROM ec_disciplinas WHERE unidade_atendida_id=${id})
+ OR EXISTS(SELECT 1 FROM ec_ajustes_disciplina WHERE departamento_id=${id})
+ OR EXISTS(SELECT 1 FROM gh_turmas WHERE departamento_id=${id}) OR EXISTS(SELECT 1 FROM gh_ministrantes WHERE departamento_id=${id})
+ OR EXISTS(SELECT 1 FROM gh_entregas WHERE departamento_id=${id}) OR EXISTS(SELECT 1 FROM gh_avais WHERE departamento_id=${id}))`;
+const PESSOAS_DO_SETOR=`(SELECT count(DISTINCT pessoa_id) FROM pes_vinculos WHERE unidade_id=u.id AND encerrado_em IS NULL)`;
+const SETOR_JSON=`json_object('id',u.id,'nome',u.nome,'sigla',u.sigla,'tipo',u.tipo_codigo,'localizacao',u.localizacao,'telefone',u.telefone,'email_institucional',${EMAIL_ATUAL},'ativo',CASE WHEN u.encerrada_em IS NULL THEN 1 ELSE 0 END,'encerrada_em',u.encerrada_em,'versao',u.versao,'pessoas',${PESSOAS_DO_SETOR},'em_uso',CASE WHEN ${USO_DA_UNIDADE('u.id')} THEN 1 ELSE 0 END)`;
+const textoOpcional=(v,max,min=2)=>{if(v==null)return null;if(typeof v!=='string')return undefined;const t=v.trim().replace(/\s+/g,' ');if(!t)return null;if(t.length<min||t.length>max||/[\u0000-\u001f<>]/.test(t))return undefined;return t;};
 function normalizarSetor(d){
-  if(!d||typeof d!=='object'||Object.keys(d).some(k=>!['id','nome','sigla','tipo','email_institucional','ativo','versao'].includes(k)))return null;
+  if(!d||typeof d!=='object'||Object.keys(d).some(k=>!CAMPOS_SETOR.includes(k)))return null;
   if(typeof d.nome!=='string'||d.nome.trim().length<2||d.nome.trim().length>200||/[\u0000-\u001f]/.test(d.nome))return null;
   if(typeof d.sigla!=='string'||!SIGLA_SETOR.test(d.sigla.trim().toUpperCase()))return null;
   if(typeof d.tipo!=='string'||!/^[A-Za-z0-9_]{2,40}$/.test(d.tipo.trim())||typeof d.ativo!=='boolean'||!Number.isInteger(d.versao)||d.versao<0)return null;
   const email=d.email_institucional==null||d.email_institucional===''?null:String(d.email_institucional).trim().toLowerCase();
   if(email!==null&&(email.length>254||!EMAIL_SETOR.test(email)))return null;
-  return {nome:d.nome.trim(),sigla:d.sigla.trim().toUpperCase(),tipo:d.tipo.trim().toUpperCase(),email,ativo:d.ativo?1:0,versao:d.versao};
+  const localizacao=textoOpcional(d.localizacao,200);if(localizacao===undefined)return null;
+  const telefone=textoOpcional(d.telefone,40,8);if(telefone===undefined||(telefone!==null&&!TELEFONE_SETOR.test(telefone)))return null;
+  return {nome:d.nome.trim(),sigla:d.sigla.trim().toUpperCase(),tipo:d.tipo.trim().toUpperCase(),localizacao,telefone,email,ativo:d.ativo?1:0,versao:d.versao};
 }
-operacoes.push({codigo:'INS.SETORES.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ins_unidades',entidadeId:()=>null,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
+operacoes.push({codigo:'INS.SETORES.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ins_unidades',entidadeId:()=>null,escopo:ESCOPO_SETORES,menu:'setores',
  validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
  montar:()=>({escritas:[],leituras:[`SELECT json_object('setores',json(coalesce((SELECT json_group_array(${SETOR_JSON}) FROM (SELECT * FROM ins_unidades ORDER BY CASE WHEN encerrada_em IS NULL THEN 0 ELSE 1 END, sigla, id) AS u),json_array()))) AS dados WHERE ${MARCA}`]}),resultado:parse});
-operacoes.push({codigo:'INS.SETORES.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ins_unidades',uuids:['id'],entidadeId:d=>d.id,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
+operacoes.push({codigo:'INS.SETORES.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ins_unidades',uuids:['id'],entidadeId:d=>d.id,escopo:ESCOPO_SETORES,menu:'setores',
  async validar(d,{db}){
   const s=normalizarSetor(d);if(!s)return{motivo:'CAMPO_INVALIDO'};
   if(TIPOS_SETOR.includes(s.tipo))return null;
@@ -143,7 +168,7 @@ operacoes.push({codigo:'INS.SETORES.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',
   return atual?.tipo_codigo===s.tipo?null:{motivo:'CAMPO_INVALIDO',campo:'tipo'};
  },
  montar({dados}){const s=normalizarSetor(dados);
-  const params={nome:s.nome,sigla:s.sigla,tipo:s.tipo,email:s.email,ativo:s.ativo,versao:s.versao};
+  const params={nome:s.nome,sigla:s.sigla,tipo:s.tipo,localizacao:s.localizacao,telefone:s.telefone,email:s.email,ativo:s.ativo,versao:s.versao};
   const fimNovo=`CASE WHEN $ativo=1 THEN NULL ELSE substr(${INSTANTE},1,10) END`;
   const precondicao=[
    ['versao','VERSAO_SUPERADA',"(($versao=0 AND NOT EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade)) OR EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade AND versao=$versao))"],
@@ -154,19 +179,37 @@ operacoes.push({codigo:'INS.SETORES.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',
   const escritas=[
    `INSERT INTO ins_tipos_unidade(codigo,nome) SELECT $tipo,CASE $tipo WHEN 'DEPARTAMENTO_ACADEMICO' THEN 'Departamento acadêmico' WHEN 'ADMINISTRATIVO' THEN 'Administrativo' ELSE $tipo END WHERE ${MARCA} AND NOT EXISTS(SELECT 1 FROM ins_tipos_unidade WHERE codigo=$tipo)`,
   ];
-  for(const [campo,novo] of [['nome','$nome'],['sigla','$sigla'],['tipo_codigo','$tipo']]){
-   escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo,operacao:'INCLUSAO',novo,condicao:'$versao=0'}));
+  for(const [campo,novo] of [['nome','$nome'],['sigla','$sigla'],['tipo_codigo','$tipo'],['localizacao','$localizacao'],['telefone','$telefone']]){
+   escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo,operacao:'INCLUSAO',novo,condicao:`$versao=0 AND ${novo} IS NOT NULL`}));
    escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo,anterior:campo,novo,de:'ins_unidades',condicao:`id=$entidade AND $versao>0 AND ${campo} IS NOT ${novo}`}));
   }
   escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo:'encerrada_em',operacao:'INCLUSAO',novo:fimNovo,condicao:'$versao=0 AND $ativo=0'}));
   escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo:'encerrada_em',anterior:'encerrada_em',novo:DATA_FIM,de:'ins_unidades',condicao:`id=$entidade AND $versao>0 AND encerrada_em IS NOT ${DATA_FIM}`}));
-  escritas.push(`INSERT INTO ins_unidades(id,sigla,nome,ambito,tipo_codigo,encerrada_em,criada_em,atualizada_em) SELECT $entidade,$sigla,$nome,'IPUSP',$tipo,${fimNovo},${INSTANTE},${INSTANTE} WHERE $versao=0 AND ${MARCA}`);
-  escritas.push(`UPDATE ins_unidades SET sigla=$sigla,nome=$nome,tipo_codigo=$tipo,encerrada_em=${DATA_FIM},atualizada_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND $versao>0 AND ${MARCA}`);
+  escritas.push(`INSERT INTO ins_unidades(id,sigla,nome,ambito,tipo_codigo,localizacao,telefone,encerrada_em,criada_em,atualizada_em) SELECT $entidade,$sigla,$nome,'IPUSP',$tipo,$localizacao,$telefone,${fimNovo},${INSTANTE},${INSTANTE} WHERE $versao=0 AND ${MARCA}`);
+  escritas.push(`UPDATE ins_unidades SET sigla=$sigla,nome=$nome,tipo_codigo=$tipo,localizacao=$localizacao,telefone=$telefone,encerrada_em=${DATA_FIM},atualizada_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND $versao>0 AND ${MARCA}`);
   escritas.push(alteracao({tabela:'ins_contatos_setor',registro:'$email',campo:'unidade_id',operacao:'INCLUSAO',novo:'$entidade',condicao:'$email IS NOT NULL AND NOT EXISTS(SELECT 1 FROM ins_contatos_setor WHERE unidade_id=$entidade)'}));
   escritas.push(`INSERT INTO ins_contatos_setor(email,unidade_id,registrado_em) SELECT $email,$entidade,${INSTANTE} WHERE $email IS NOT NULL AND NOT EXISTS(SELECT 1 FROM ins_contatos_setor WHERE unidade_id=$entidade) AND ${MARCA}`);
   escritas.push(alteracao({tabela:'ins_contatos_setor',registro:'email',campo:'email',anterior:'email',novo:'$email',de:'ins_contatos_setor',condicao:'unidade_id=$entidade AND $email IS NOT NULL AND email<>$email AND email=(SELECT email FROM ins_contatos_setor WHERE unidade_id=$entidade ORDER BY registrado_em, email LIMIT 1)'}));
   escritas.push(`UPDATE ins_contatos_setor SET email=$email WHERE unidade_id=$entidade AND $email IS NOT NULL AND email<>$email AND email=(SELECT email FROM ins_contatos_setor WHERE unidade_id=$entidade ORDER BY registrado_em, email LIMIT 1) AND ${MARCA}`);
   return {params,precondicao,escritas,detalheSucesso:`json_object('sigla',$sigla,'tipo',$tipo,'ativo',$ativo,'desativado',CASE WHEN $versao>0 AND $ativo=0 AND EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade AND encerrada_em IS NULL) THEN 1 ELSE 0 END)`,leituras:[`SELECT ${SETOR_JSON} AS dados FROM ins_unidades AS u WHERE u.id=$entidade AND ${MARCA}`]};
+ },resultado:parse});
+// Exclusão (08/12/2026): só a unidade sem uso nenhum sai, com a própria caixa
+// institucional. Com uso, SETOR_EM_USO, e o caminho é desativar. A trilha
+// guarda os valores apagados; o gatilho da 0076 recusa também fora do Worker.
+operacoes.push({codigo:'INS.SETORES.EXCLUIR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ins_unidades',uuids:['id'],entidadeId:d=>d.id,escopo:ESCOPO_SETORES,menu:'setores',
+ validar:d=>!d||typeof d!=='object'||Object.keys(d).some(k=>!['id','versao'].includes(k))||!Number.isInteger(d.versao)||d.versao<1?{motivo:'CAMPO_INVALIDO'}:null,
+ montar({dados}){
+  const escritas=[];
+  for(const campo of ['sigla','nome','tipo_codigo','localizacao','telefone','encerrada_em'])
+   escritas.push(alteracao({tabela:'ins_unidades',registro:'$entidade',campo,operacao:'EXCLUSAO',anterior:campo,de:'ins_unidades',condicao:`id=$entidade AND ${campo} IS NOT NULL`}));
+  escritas.push(alteracao({tabela:'ins_contatos_setor',registro:'email',campo:'unidade_id',operacao:'EXCLUSAO',anterior:'unidade_id',de:'ins_contatos_setor',condicao:'unidade_id=$entidade'}));
+  escritas.push(`DELETE FROM ins_contatos_setor WHERE unidade_id=$entidade AND ${MARCA}`);
+  escritas.push(`DELETE FROM ins_unidades WHERE id=$entidade AND versao=$versao AND ${MARCA}`);
+  return {params:{versao:dados.versao},precondicao:[
+   ['setor_existe','SETOR_INEXISTENTE','EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade)'],
+   ['versao','VERSAO_SUPERADA','EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade AND versao=$versao)'],
+   ['sem_uso','SETOR_EM_USO',`NOT ${USO_DA_UNIDADE('$entidade')}`],
+  ],escritas,detalheSucesso:"json_object('excluido',1)",leituras:[`SELECT json_object('id',$entidade,'excluido',NOT EXISTS(SELECT 1 FROM ins_unidades WHERE id=$entidade)) AS dados WHERE ${MARCA}`]};
  },resultado:parse});
 
 // INS.SERVICOS.CONSULTAR (leitura): os serviços dos módulos e se cada um

@@ -7,7 +7,7 @@ export const SECOES_PORTAL=[
  {id:'grade-colaborativa',nome:'Grade colaborativa',menus:[['fluxo-grade','Secretaria de departamento','gh'],['fluxo-grade-docente','Visão docente','gh'],['fluxo-grade-revisao','Conferência e ratificação','gh'],['fluxo-grade-consolidacao','Consolidação','gh']]},
  {id:'contabilidade',nome:'Contabilidade',menus:[['painel-financeiro','Painel do BUSP (Contabilidade)','busp']]},
  {id:'outros-servicos',nome:'Serviços em preparação',menus:[['aproveitamento','Aproveitamento de estudos','apr'],['financeiro','Rotinas financeiras','fin']]},
- {id:'configuracoes',nome:'Configurações',menus:[['formularios','Formulários e períodos','ins']]},
+ {id:'configuracoes',nome:'Configurações',menus:[['formularios','Formulários e períodos','ins'],['setores','Setores','ins']]},
 ];
 export const MENUS_PORTAL=SECOES_PORTAL.flatMap(s=>s.menus.map(([id,nome,modulo])=>({id,nome,modulo,secao:s.id})));
 export const RECURSOS_PORTAL=new Set([...SECOES_PORTAL.map(s=>'secao:'+s.id),...MENUS_PORTAL.map(m=>m.id)]);

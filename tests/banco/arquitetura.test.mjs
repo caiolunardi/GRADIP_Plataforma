@@ -39,10 +39,13 @@ test('DOC-R04 AUD-R07: nenhuma pasta, documento ou pedido é apagado; cancelamen
   const apagam = arquivos(WORKER).flatMap((f) => escritas(readFileSync(f, 'utf8')).filter((e) => e.verbo === 'DELETE FROM').map((e) => `${basename(f)}: ${e.tabela}`));
   // B10: apenas vínculos substituídos e recibos de revisão; catálogo, currículos, importações e histórico nunca são apagados.
   // B3: o código anterior registrado por engano sai pela ficha (a retirada fica em ec_historico).
-  assert.deepEqual([...new Set(apagam)].sort(), ['aud.mjs: aud_navegacao', 'ec.mjs: ec_codigos_anteriores', 'estrutura.mjs: ec_ajustes_disciplina', 'estrutura.mjs: ec_ajustes_oferta', 'estrutura.mjs: ec_codigos_anteriores', 'importacao-estrutura.mjs: ec_ofertas', 'importacao-estrutura.mjs: ec_requisitos', 'importacao-estrutura.mjs: ec_revisao_paginas', 'ins.mjs: ins_janelas', 'unidade.mjs: sis_execucoes_em_curso']);
+  assert.deepEqual([...new Set(apagam)].sort(), ['aud.mjs: aud_navegacao', 'ec.mjs: ec_codigos_anteriores', 'estrutura.mjs: ec_ajustes_disciplina', 'estrutura.mjs: ec_ajustes_oferta', 'estrutura.mjs: ec_codigos_anteriores', 'importacao-estrutura.mjs: ec_ofertas', 'importacao-estrutura.mjs: ec_requisitos', 'importacao-estrutura.mjs: ec_revisao_paginas', 'ins.mjs: ins_contatos_setor', 'ins.mjs: ins_janelas', 'ins.mjs: ins_unidades', 'unidade.mjs: sis_execucoes_em_curso']);
   // Exceção aprovada no plano 150: apenas programação futura, sem pedido, com exclusão auditada.
   const ins=readFileSync(join(WORKER,'modulos','ins.mjs'),'utf8');
   assert.ok(ins.includes("'JANELA_COM_HISTORICO'"));assert.ok(ins.includes('abre_em>${INSTANTE}'));assert.ok(ins.includes('NOT EXISTS(SELECT 1 FROM sol_solicitacoes WHERE janela_id=${id})'));assert.ok(ins.includes("operacao:'EXCLUSAO'"));
+  // Pedido do Caio em 08/12/2026: excluir setor. Só a unidade sem uso nenhum, com a própria caixa institucional e trilha; o gatilho da 0076 recusa o resto.
+  assert.ok(ins.includes("['sem_uso','SETOR_EM_USO',`NOT ${USO_DA_UNIDADE('$entidade')}`]"));
+  assert.match(readFileSync(join(RAIZ,'migrations','0076_ins_setores_gerenciador.sql'),'utf8'),/CREATE TRIGGER ins_unidades_exclusao_sem_uso BEFORE DELETE ON ins_unidades/);
 });
 
 test('DP-26: as reações à incorporação são declaradas pelos módulos (ace, doc, sol), cada uma com as próprias escritas presas à marca', () => {
