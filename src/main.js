@@ -48,7 +48,7 @@ import {criarControleDiplomas} from './modules/diplomas.js';
 import {criarControleIdentificacao} from './modules/identificacao.js';
 import { criarControleTrp } from './modules/trancamento-parcial.js';
 import {criarControleMeusPedidos} from './modules/meus-pedidos.js';
-import {criarControleDocumentos} from './modules/anexos.js';
+import {criarControleDocumentos,ligarPreviaLocal} from './modules/anexos.js';
 import {criarControleFormularios} from './modules/formularios.js';
 import {criarControleSetores} from './modules/setores.js';
 import {criarControleCatalogo} from './modules/catalogo-formularios.js';
@@ -124,6 +124,7 @@ let meusPedidosController=null;
 let documentosController=null;
 try{if(trtAtivo())meusPedidosController=criarControleMeusPedidos();}catch{console.warn('GRADIP: acompanhamento indisponível.');}
 try{if(trtAtivo())documentosController=criarControleDocumentos();}catch{console.warn('GRADIP: documentos indisponíveis.');}
+try{ligarPreviaLocal(root,{root});}catch{console.warn('GRADIP: prévia dos anexos indisponível.');}
 function mountMeusPedidos(){meusPedidosController?.montar(document.querySelector('[data-meus-pedidos-host]'));documentosController?.montar(document.querySelector('[data-documentos-host]'));}
 let formulariosController=null,catalogoController=null;
 try{if(trtAtivo()){formulariosController=criarControleFormularios({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});catalogoController=criarControleCatalogo();}}catch{console.warn('GRADIP: configuração de formulários indisponível.');}

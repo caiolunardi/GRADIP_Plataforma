@@ -14,7 +14,7 @@ import { todas } from '../d1.mjs';
 import { sha256Hex } from '../impressao.mjs';
 import { ehUuid } from '../uuid.mjs';
 import {podeAlterarColacao,anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '../col-titularidade.mjs';
-import {operacaoLeitura} from './doc/doc-leitura.mjs';
+import {operacaoLeitura,emitirLeitura,ANEXO_PROPRIO} from './doc/doc-leitura.mjs';
 import {instrucoesDeTarefa,UUID_SQL,cancelarTarefas} from './int.mjs';
 
 export const MODULO = 'doc';
@@ -403,17 +403,70 @@ export function anexosNoEnvio(r, anexos = [], {pessoaSql=ATOR,exigirPasta=true}=
   return r;
 }
 
+// Troca do anexo pelo aluno (decisão de 08/12/2026): enquanto o pedido está
+// no estado inicial (ninguém da equipe mexeu), o aluno manda outro arquivo
+// no lugar de um anexo. O antigo não é apagado (DOC-R04): continua no Drive
+// e no banco, marcado pelo substituto (substitui_documento_id); o novo vem
+// com "(troca N)" no nome e segue o envio de sempre (DOC.ANEXO.LIBERAR).
+// A Colação tem a correção por versão e fica de fora.
+const PEDIDO_DO_ANEXO = (doc) => `(SELECT l.solicitacao_id FROM doc_solicitacao_documentos l WHERE l.documento_id = ${doc})`;
+export const ANEXO_TROCAVEL = (d) => `(${d}.origem = 'ENVIO_TITULAR' AND ${d}.estado IN ('NO_DRIVE', 'FALHA_TRANSFERENCIA', 'AGUARDANDO_TRANSFERENCIA')
+  AND NOT EXISTS (SELECT 1 FROM doc_documentos sub WHERE sub.substitui_documento_id = ${d}.id)
+  AND EXISTS (SELECT 1 FROM sol_solicitacoes sp JOIN sol_estados ep ON ep.tipo_codigo = sp.tipo_codigo AND ep.codigo = sp.estado_codigo
+    WHERE sp.id = ${PEDIDO_DO_ANEXO(`${d}.id`)} AND sp.tipo_codigo <> 'COL' AND ep.inicial = 1 AND ep.classe = 'ABERTA' AND sp.identificacao_estado <> 'REJEITADA'))`;
+const CAMPOS_DA_TROCA = ['id', 'formato', 'tamanho_bytes', 'sha256'];
+operacoes.push({
+  codigo: 'DOC.ANEXO.TROCAR', natureza: 'ALTERACAO', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', uuids: ['documento_id', 'novo.id'], entidadeId: (d) => d.documento_id,
+  titular: `EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=$entidade AND ${ATOR} IS NOT NULL AND d.pessoa_id=${ATOR} AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos l WHERE l.documento_id=d.id))`,
+  validar: (d) => {
+    if (Object.keys(d).some((k) => !['documento_id', 'novo'].includes(k)) || !ehUuid(d.documento_id)) return { motivo: 'CAMPO_INVALIDO' };
+    const n = d.novo;
+    if (!n || typeof n !== 'object' || Array.isArray(n) || Object.keys(n).some((k) => !CAMPOS_DA_TROCA.includes(k))) return { motivo: 'CAMPO_INVALIDO', campo: 'novo' };
+    if (!ehUuid(n.id) || n.id === d.documento_id) return { motivo: 'UUID_INVALIDO', campo: 'novo.id' };
+    if (!FORMATOS.has(n.formato)) return { motivo: 'FORMATO_NAO_ACEITO', campo: 'novo.formato' };
+    if (!Number.isInteger(n.tamanho_bytes) || n.tamanho_bytes < 1 || n.tamanho_bytes > LIMITE_BYTES) return { motivo: 'ARQUIVO_GRANDE_DEMAIS', campo: 'novo.tamanho_bytes' };
+    if (typeof n.sha256 !== 'string' || !HASH.test(n.sha256)) return { motivo: 'CAMPO_INVALIDO', campo: 'novo.sha256' };
+    return null;
+  },
+  montar: ({ dados: d }) => {
+    const n = d.novo;
+    const sufixo = `' (troca ' || (1 + (SELECT count(*) FROM doc_solicitacao_documentos l2 JOIN doc_documentos d2 ON d2.id = l2.documento_id WHERE l2.solicitacao_id = s.id AND d2.tipo_codigo = o.tipo_codigo AND d2.substitui_documento_id IS NOT NULL)) || ')'`;
+    const nome = NOME_DO_ANEXO('T').replace('$anexo_sufixoT', sufixo).replace('$anexo_extT', '$novo_ext');
+    return {
+      params: { novo: n.id, novo_formato: n.formato, novo_tamanho: n.tamanho_bytes, novo_sha: n.sha256, novo_ext: EXTENSAO[n.formato] },
+      precondicao: [
+        ['anexo_trocavel', 'TROCA_INDISPONIVEL', `EXISTS (SELECT 1 FROM doc_documentos o WHERE o.id = $entidade AND ${ANEXO_TROCAVEL('o')})`],
+        ['anexo_novo', 'DOCUMENTO_EXISTENTE', 'NOT EXISTS (SELECT 1 FROM doc_documentos WHERE id = $novo)'],
+        ['anexo_formato', 'FORMATO_NAO_ACEITO_PELO_TIPO', `EXISTS (SELECT 1 FROM doc_documentos o JOIN doc_tipos t ON t.codigo = o.tipo_codigo AND t.ativo = 1 JOIN doc_tipo_formatos tf ON tf.tipo_codigo = t.codigo JOIN doc_formatos f ON f.codigo = tf.formato_codigo AND f.ativo = 1 AND f.nativo_google = 0 WHERE o.id = $entidade AND tf.formato_codigo = $novo_formato)`],
+        ['anexo_tamanho', 'ARQUIVO_GRANDE_DEMAIS', `EXISTS (SELECT 1 FROM doc_documentos o JOIN doc_tipos t ON t.codigo = o.tipo_codigo WHERE o.id = $entidade AND (t.tamanho_maximo_bytes IS NULL OR $novo_tamanho <= t.tamanho_maximo_bytes))`],
+        ...precondicoesDaPasta(),
+      ],
+      escritas: [
+        `INSERT INTO doc_documentos (id, tipo_codigo, pessoa_id, origem, nome_arquivo, formato, tamanho_bytes, sha256, estado, armazenamento_temporario_ref, substitui_documento_id, recebido_em)
+        SELECT $novo, o.tipo_codigo, o.pessoa_id, 'ENVIO_TITULAR', ${nome}, $novo_formato, $novo_tamanho, $novo_sha, 'AGUARDANDO_TRANSFERENCIA', 'pedido:' || s.id, o.id, ${INSTANTE}
+        FROM doc_documentos o JOIN doc_tipos t ON t.codigo = o.tipo_codigo JOIN doc_solicitacao_documentos l ON l.documento_id = o.id JOIN sol_solicitacoes s ON s.id = l.solicitacao_id
+        WHERE o.id = $entidade AND ${MARCA}`,
+        alteracao({ tabela: 'doc_documentos', registro: '$novo', campo: 'substitui_documento_id', operacao: 'INCLUSAO', novo: '$entidade' }),
+        `INSERT INTO doc_solicitacao_documentos (solicitacao_id, documento_id, ordem, ligado_em) SELECT l.solicitacao_id, $novo, l.ordem, ${INSTANTE} FROM doc_solicitacao_documentos l WHERE l.documento_id = $entidade AND ${MARCA}`,
+      ],
+      leituras: [`SELECT json_object('documento_id', id, 'nome_arquivo', nome_arquivo, 'tipo_codigo', tipo_codigo, 'substitui_documento_id', substitui_documento_id) dados FROM doc_documentos WHERE id = $novo AND ${MARCA}`],
+    };
+  },
+  resultado: (_db, _id, leituras) => (leituras?.[0] ? JSON.parse(leituras[0].dados) : null),
+});
+
 // Anexos de um pedido para a ficha da equipe (DOC-R11): rótulo do campo,
 // nome, situação e o ID do arquivo no Drive, para visualizar e abrir lá
 // (o arquivo nunca passa pelo Worker, DOC-R05). Fragmento de json_object.
 export const anexosDoPedido = (solicitacao) => `'anexos', json((SELECT json_group_array(json(x)) FROM (
     SELECT json_object('id', d.id, 'campo', t.nome, 'nome_arquivo', d.nome_arquivo, 'formato', d.formato, 'tamanho_bytes', d.tamanho_bytes,
-      'estado', d.estado, 'recebido_em', d.recebido_em, 'drive_arquivo_id', CASE WHEN d.estado = 'NO_DRIVE' THEN d.drive_arquivo_id END) AS x
+      'estado', d.estado, 'recebido_em', d.recebido_em, 'drive_arquivo_id', CASE WHEN d.estado = 'NO_DRIVE' THEN d.drive_arquivo_id END,
+      'substituido', EXISTS (SELECT 1 FROM doc_documentos sub WHERE sub.substitui_documento_id = d.id), 'troca', d.substitui_documento_id IS NOT NULL) AS x
     FROM doc_solicitacao_documentos AS l JOIN doc_documentos AS d ON d.id = l.documento_id JOIN doc_tipos AS t ON t.codigo = d.tipo_codigo
     WHERE l.solicitacao_id = ${solicitacao} ORDER BY l.ordem)))`;
 // Anexos de um pedido para o titular (DOC-R08): sem o ID do Drive.
 export const anexosDoTitular = (solicitacao) => `'anexos', json((SELECT json_group_array(json(x)) FROM (
-    SELECT json_object('id', d.id, 'campo', t.nome, 'nome_arquivo', d.nome_arquivo, 'estado', d.estado) AS x
+    SELECT json_object('id', d.id, 'campo', t.nome, 'nome_arquivo', d.nome_arquivo, 'estado', d.estado, 'substituido', EXISTS (SELECT 1 FROM doc_documentos sub WHERE sub.substitui_documento_id = d.id)) AS x
     FROM doc_solicitacao_documentos AS l JOIN doc_documentos AS d ON d.id = l.documento_id JOIN doc_tipos AS t ON t.codigo = d.tipo_codigo
     WHERE l.solicitacao_id = ${solicitacao} ORDER BY l.ordem)))`;
 
@@ -456,6 +509,22 @@ operacoes.push({
 });
 
 operacoes.push(operacaoLeitura);
+// O aluno abre, dentro do portal, um anexo que ele mesmo mandou num pedido
+// (08/12/2026, como os comprovantes do Licita). Ele continua sem acesso ao
+// Drive (DOC-R08): recebe um bilhete de leitura de 2 minutos, a página o
+// leva ao adaptador, que lê o arquivo no Drive e devolve o conteúdo; a
+// página confere tamanho e SHA-256 antes de mostrar. Nada passa pelo Worker.
+operacoes.push({
+  codigo: 'DOC.DOCUMENTO.ABRIR', natureza: 'LEITURA', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', uuids: ['documento_id'], entidadeId: (d) => d.documento_id,
+  titular: `EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=$entidade AND ${ATOR} IS NOT NULL AND d.pessoa_id=${ATOR} AND ${ANEXO_PROPRIO('d')})`,
+  validar: (d) => (!ehUuid(d.documento_id) || Object.keys(d).some((k) => k !== 'documento_id') ? { motivo: 'CAMPO_INVALIDO' } : null),
+  montar: async () => {
+    const r = await emitirLeitura('$entidade', 'DOC.DOCUMENTO.ABRIR');
+    return { ...r, precondicao: [['documento_recebido', 'DOCUMENTO_INDISPONIVEL', "EXISTS(SELECT 1 FROM doc_documentos WHERE id=$entidade AND estado='NO_DRIVE')"]],
+      leituras: [`SELECT json_object('documento_id',id,'versao',versao,'sha256',sha256,'formato',formato,'nome_arquivo',nome_arquivo,'tamanho_bytes',tamanho_bytes) dados FROM doc_documentos WHERE id=$entidade AND ${MARCA}`] };
+  },
+  resultado: (_db, _id, leituras) => (leituras?.[0] ? JSON.parse(leituras[0].dados) : null),
+});
 
 // DOC-R08: o titular vê os próprios documentos (nome, tipo, situação), nunca
 // o ID do Drive; e a situação da pasta dele para receber anexos (DOC-R10).
@@ -472,7 +541,8 @@ export const CONSULTA_DOCUMENTOS = `SELECT json_object('pasta', ${SITUACAO_DA_PA
     SELECT json_object('id', d.id, 'tipo', t.nome, 'nome_arquivo', d.nome_arquivo, 'formato', d.formato, 'tamanho_bytes', d.tamanho_bytes, 'estado', d.estado,
       'recebido_em', d.recebido_em, 'conferido', d.conferido_em IS NOT NULL, 'protocolo', s.protocolo, 'solicitacao_id', s.id,
       'tipo_codigo', d.tipo_codigo, 'sha256', d.sha256,
-      'pode_reenviar', d.estado = 'AGUARDANDO_TRANSFERENCIA' AND s.id IS NOT NULL AND s.tipo_codigo <> 'COL'
+      'substituido', EXISTS (SELECT 1 FROM doc_documentos sub WHERE sub.substitui_documento_id = d.id), 'pode_trocar', ${ANEXO_TROCAVEL('d')},
+      'pode_reenviar', d.estado = 'AGUARDANDO_TRANSFERENCIA' AND s.id IS NOT NULL AND s.tipo_codigo <> 'COL' AND NOT EXISTS (SELECT 1 FROM doc_documentos sub WHERE sub.substitui_documento_id = d.id)
         AND ${INSTANTE} < strftime('%Y-%m-%dT%H:%M:%fZ', d.recebido_em, '+${PRAZO_DO_ANEXO_HORAS} hours')) AS x
     FROM doc_documentos AS d JOIN doc_tipos AS t ON t.codigo = d.tipo_codigo
     LEFT JOIN doc_solicitacao_documentos AS l ON l.documento_id = d.id LEFT JOIN sol_solicitacoes AS s ON s.id = l.solicitacao_id

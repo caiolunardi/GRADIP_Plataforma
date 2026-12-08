@@ -8,7 +8,8 @@
 // 3. com o pedido gravado, a página pede o bilhete de cada anexo
 //    (DOC.ANEXO.LIBERAR) e manda o arquivo com o bilhete direto ao Web App
 //    do adaptador, que grava na pasta do aluno no Drive (enviarAnexosDoPedido).
-// O aluno vê só o nome e a situação (DOC.DOCUMENTOS.CONSULTAR, só leitura);
+// O aluno vê o nome e a situação (DOC.DOCUMENTOS.CONSULTAR) e abre o anexo
+// numa janela do portal (DOC.DOCUMENTO.ABRIR, sem acesso ao Drive);
 // a equipe vê os anexos na ficha do pedido, com "Visualizar" (prévia do
 // Drive dentro do app) e "Abrir no Drive" (renderAnexosDoPedido).
 import {criarClienteTrt,trtConfig} from './trancamento-total.js';
@@ -37,6 +38,7 @@ export const MENSAGENS={
  CONTEUDO_DIVERGENTE:'O arquivo chegou diferente do que foi lido nesta página.',BILHETE_VENCIDO:'O prazo deste envio terminou.',
  PRAZO_DO_ANEXO_ENCERRADO:'O prazo para enviar este anexo terminou. Procure o Serviço de Graduação.',DOCUMENTO_NAO_AGUARDA:'Este anexo já foi recebido.',
  TRANSPORTE:'Não foi possível confirmar o envio do anexo.',
+ LEITURA_INDISPONIVEL:'Não foi possível abrir o arquivo agora. Tente de novo em instantes.',DOCUMENTO_INDISPONIVEL:'Este arquivo ainda não chegou à sua pasta.',
 };
 const falha=(codigo,extra={})=>Object.assign(new Error(MENSAGENS[codigo]??'Não foi possível enviar o arquivo. Tente de novo mais tarde.'),{codigo,...extra});
 
@@ -123,6 +125,8 @@ const SITUACAO_ALUNO={...SITUACAO,FALHA_TRANSFERENCIA:'Não chegou, procure o Se
 const PASTA={A_ESCOLHER:MENSAGENS.PASTA_DO_ALUNO_A_ESCOLHER,INDISPONIVEL:MENSAGENS.PASTA_DO_ALUNO_INDISPONIVEL,SEM_NUMERO_USP:MENSAGENS.NUMERO_USP_AUSENTE};
 const data=v=>v?new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'';
 const tamanho=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
+// Troca pelo aluno (08/12/2026): o antigo fica, marcado; o novo diz que é troca.
+const marcaTroca=(d,quem=' pelo aluno')=>d.substituido?` <span class="anexos-situacao anexos-substituido">Substituído${quem}</span>`:d.troca?' <span class="anexos-situacao anexos-troca">Enviado no lugar do anterior</span>':'';
 const situacao=(estado,mapa)=>`<span class="anexos-situacao anexos-${esc(String(estado).toLowerCase())}">${esc(mapa[estado]??estado)}</span>`;
 export const documentosHost=()=>'<section data-documentos-host aria-label="Meus documentos"></section>';
 
@@ -132,7 +136,9 @@ export function renderDocumentos(s){
  const {pasta}=s.dados,doPedido=Boolean(s.pedidoId),documentos=doPedido?s.dados.documentos.filter(d=>d.solicitacao_id===s.pedidoId):s.dados.documentos;
  if(doPedido&&!documentos.length)return '';
  const reenviar=d=>d.pode_reenviar?`<form class="anexos-reenviar" data-anexo-reenviar="${esc(d.id)}"><label class="field"><span>O arquivo não chegou. Escolha de novo o mesmo arquivo</span><input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png" required ${s.enviando?'disabled':''}></label><button class="btn btn-secondary" type="submit" ${s.enviando?'disabled':''}>${s.enviando===d.id?'Enviando…':'Enviar de novo'}</button></form>`:'';
- const lista=documentos.length?`<ul class="anexos-lista">${documentos.map(d=>`<li><strong>${esc(d.nome_arquivo)}</strong> ${situacao(d.estado,SITUACAO_ALUNO)}<small>${esc(d.tipo)} · ${esc(tamanho(d.tamanho_bytes??0))} · ${esc(data(d.recebido_em))}${d.protocolo?' · pedido '+esc(d.protocolo):''}</small>${reenviar(d)}</li>`).join('')}</ul>`:'<p>Você ainda não enviou documentos pelos formulários.</p>';
+ const ver=d=>d.estado==='NO_DRIVE'&&d.solicitacao_id?`<div class="anexos-acoes"><button type="button" class="btn btn-outline" data-anexo-abrir="${esc(d.id)}" ${s.abrindo?'disabled':''}>${s.abrindo===d.id?'Abrindo…':'Visualizar'}<span class="visually-hidden"> ${esc(d.nome_arquivo)}</span></button></div>`:'';
+ const trocar=d=>d.pode_trocar?`<details class="anexos-trocar"><summary>Trocar arquivo</summary><form data-anexo-trocar="${esc(d.id)}"><p>O pedido ainda não foi analisado, então você pode mandar outro arquivo no lugar deste. O anterior fica guardado, marcado como substituído.</p><label class="field"><span>Novo arquivo</span><input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png" required ${s.enviando?'disabled':''}></label><button class="btn btn-secondary" type="submit" ${s.enviando?'disabled':''}>${s.enviando===d.id?'Enviando…':'Enviar no lugar'}</button></form></details>`:'';
+ const lista=documentos.length?`<ul class="anexos-lista">${documentos.map(d=>`<li><strong>${esc(d.nome_arquivo)}</strong> ${situacao(d.estado,SITUACAO_ALUNO)}${marcaTroca(d,'')}<small>${esc(d.tipo)} · ${esc(tamanho(d.tamanho_bytes??0))} · ${esc(data(d.recebido_em))}${d.protocolo?' · pedido '+esc(d.protocolo):''}</small>${ver(d)}${reenviar(d)}${trocar(d)}</li>`).join('')}</ul>`:'<p>Você ainda não enviou documentos pelos formulários.</p>';
  const aviso=PASTA[pasta]?`<p class="notice notice-warning">${esc(PASTA[pasta])}</p>`:'';
  const msg=s.msg?`<p class="notice ${s.msgErro?'notice-warning':'notice-info'}" role="${s.msgErro?'alert':'status'}">${esc(s.msg)}</p>`:'';
  if(doPedido)return `<section class="panel anexos"><h2>Anexos deste pedido</h2>${msg}<p>Os documentos que você anexou a este pedido, guardados na sua pasta no Serviço de Graduação.</p>${aviso}${lista}</section>`;
@@ -164,7 +170,29 @@ export function criarControleDocumentos({config=trtConfig,fetchImpl=globalThis.f
   catch(e){s.msgErro=true;s.msg=e.codigo==='ARQUIVO_DIFERENTE'?'Esse não é o mesmo arquivo do pedido. Escolha o arquivo que você anexou.':e.message||'Não foi possível enviar agora. Tente de novo.';}
   finally{s.enviando=null;await carregar();}
  }
- return {montar(el){if(host===el)return;host=el;s={};if(!host)return;host.addEventListener('submit',e=>{const f=e.target.closest?.('[data-anexo-reenviar]');if(!f)return;e.preventDefault();void reenviar(f);});void carregar();}};
+ // Troca do anexo enquanto o pedido não foi analisado (08/12/2026): registra
+ // o novo no lugar do antigo e manda o arquivo pelo caminho de sempre.
+ async function trocar(form){
+  const d=s.dados?.documentos?.find(x=>x.id===form.dataset.anexoTrocar);if(!d||s.enviando)return;
+  s.enviando=d.id;s.msg='';s.msgErro=false;paint();
+  try{const p=await prepararAnexo(form.querySelector('input[type=file]')?.files?.[0],d.tipo_codigo);
+   const {id,formato,tamanho_bytes,sha256}=p.anexo;await api.operacao('DOC.ANEXO.TROCAR',{documento_id:d.id,novo:{id,formato,tamanho_bytes,sha256}});
+   try{await transferirAnexo({api,preparado:p,envioUrl:await urlDeEnvio({config,fetchImpl}),fetchImpl});s.msg='Arquivo trocado. O novo aparece como Recebido quando chegar à sua pasta.';}
+   catch(e){s.msgErro=true;s.msg='A troca foi registrada, mas o arquivo novo não chegou. Use "Enviar de novo" com o mesmo arquivo.';}}
+  catch(e){s.msgErro=true;s.msg=e.codigo==='TROCA_INDISPONIVEL'?'Este anexo não pode mais ser trocado: o pedido já está em análise.':e.message||'Não foi possível trocar agora. Tente de novo.';}
+  finally{s.enviando=null;await carregar();}
+ }
+ // Abre o anexo numa janela, sem link nem acesso ao Drive (08/12/2026).
+ let janela=null;
+ async function abrir(documento_id){
+  const d=s.dados?.documentos?.find(x=>x.id===documento_id);if(!d||s.abrindo)return;
+  s.abrindo=d.id;s.msg='';s.msgErro=false;paint();
+  try{const {bytes}=await lerAnexoProprio({api,documento_id:d.id,envioUrl:await urlDeEnvio({config,fetchImpl}),fetchImpl});
+   janela??=criarJanelaDeArquivo();await janela.abrir({nome:d.nome_arquivo,conteudo:bytes,nota:'Arquivo guardado na sua pasta no Serviço de Graduação, conferido pelo código de integridade.'});}
+  catch(e){s.msgErro=true;s.msg=e.codigo==='CONTEUDO_DIVERGENTE'?'O arquivo guardado não confere com o que foi enviado. Procure o Serviço de Graduação.':e.message||MENSAGENS.LEITURA_INDISPONIVEL;}
+  finally{s.abrindo=null;paint();}
+ }
+ return {montar(el){if(host===el)return;host=el;s={};if(!host)return;host.addEventListener('submit',e=>{const f=e.target.closest?.('[data-anexo-reenviar]');const g=e.target.closest?.('[data-anexo-trocar]');if(!f&&!g)return;e.preventDefault();void (f?reenviar(f):trocar(g));});host.addEventListener('click',e=>{const b=e.target.closest?.('[data-anexo-abrir]');if(!b||b.disabled)return;e.preventDefault();void abrir(b.dataset.anexoAbrir);});void carregar();}};
 }
 
 // ---- Equipe: anexos na ficha do pedido (DOC-R11) ----
@@ -178,7 +206,7 @@ export function renderAnexosDoPedido(anexos){
  if(!Array.isArray(anexos)||!anexos.length)return '';
  const item=a=>{const link=linkDoDrive(a.drive_arquivo_id);
   const acoes=link?`<div class="anexos-acoes"><button type="button" class="btn btn-outline" data-anexo-visualizar data-drive-id="${esc(a.drive_arquivo_id)}" data-nome="${esc(a.nome_arquivo)}">Visualizar<span class="visually-hidden"> ${esc(a.nome_arquivo)}</span></button><a class="btn btn-secondary" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir no Drive<span class="visually-hidden"> ${esc(a.nome_arquivo)} (abre em nova aba)</span></a></div>`:'';
-  return `<li><span class="anexos-campo">${esc(a.campo)}</span><strong>${esc(a.nome_arquivo)}</strong> ${situacao(a.estado,SITUACAO)}<small>${esc(a.formato??'')}${a.tamanho_bytes?' · '+esc(tamanho(a.tamanho_bytes)):''}${a.recebido_em?' · '+esc(data(a.recebido_em)):''}</small>${acoes}</li>`;};
+  return `<li${a.substituido?' class="anexos-antigo"':''}><span class="anexos-campo">${esc(a.campo)}</span><strong>${esc(a.nome_arquivo)}</strong> ${situacao(a.estado,SITUACAO)}${marcaTroca(a)}<small>${esc(a.formato??'')}${a.tamanho_bytes?' · '+esc(tamanho(a.tamanho_bytes)):''}${a.recebido_em?' · '+esc(data(a.recebido_em)):''}</small>${acoes}</li>`;};
  return `<section class="anexos anexos-do-pedido" aria-labelledby="anexos-do-pedido-titulo"><h3 id="anexos-do-pedido-titulo">Anexos</h3><ul class="anexos-lista">${anexos.map(item).join('')}</ul></section>`;
 }
 export function renderVisualizador({nome,driveId}){
@@ -206,4 +234,77 @@ export function ligarVisualizador(host,{root=globalThis.document?.getElementById
   fundo?.addEventListener('click',ev=>{if(ev.target===fundo||ev.target.closest('[data-anexo-fechar]'))fechar();});
  },signal?{signal}:undefined);
  return {fechar,aberto:()=>dialogo.isOpen()};
+}
+
+// ---- Janela com o conteúdo do arquivo (08/12/2026) ----
+// Mostra bytes que já estão na página (o arquivo escolhido, ou o anexo que o
+// aluno mandou, trazido do Drive pelo adaptador e conferido pelo SHA-256).
+// O tipo do blob vem do conteúdo (PDF, PNG ou JPEG), nunca do nome; a URL
+// blob: é revogada ao fechar. Como os comprovantes do Licita.
+const TIPO_DO_FORMATO={PDF:'application/pdf',PNG:'image/png',JPEG:'image/jpeg'};
+export function renderVisualizadorLocal({nome,url,formato,nota}){
+ const corpo=formato==='PDF'?`<iframe title="Conteúdo de ${esc(nome)}" src="${esc(url)}"></iframe>`:`<img src="${esc(url)}" alt="Prévia de ${esc(nome)}">`;
+ return `<div class="modal-backdrop anexo-visualizador-fundo" data-anexo-fundo><section class="modal-dialog anexo-visualizador" role="dialog" aria-modal="true" aria-labelledby="anexo-visualizador-titulo">
+<header><h2 id="anexo-visualizador-titulo" title="${esc(nome)}">${esc(nome)}</h2><div class="anexo-visualizador-acoes"><a class="btn btn-secondary" href="${esc(url)}" download="${esc(nome)}">Baixar<span class="visually-hidden"> ${esc(nome)}</span></a><button type="button" class="icon-btn" data-anexo-fechar data-dialog-initial aria-label="Fechar visualização">×</button></div></header>
+<div class="anexo-visualizador-corpo anexo-previa-local-corpo">${corpo}</div>
+<p class="anexo-visualizador-nota">${esc(nota)}</p></section></div>`;
+}
+export function criarJanelaDeArquivo({root=globalThis.document?.getElementById('app')??globalThis.document?.body,doc=globalThis.document}={}){
+ let url=null;
+ const dialogo=createDialogController(root,doc,()=>fechar());
+ function fechar(){dialogo.close();if(url){URL.revokeObjectURL(url);url=null;}}
+ function abrir({nome,conteudo,nota}){
+  return (async()=>{
+   const bytes=conteudo instanceof Uint8Array?conteudo:new Uint8Array(await conteudo.slice(0,16).arrayBuffer());
+   const formato=formatoDoConteudo(bytes);if(!formato)throw falha('FORMATO_NAO_ACEITO');
+   if(url)URL.revokeObjectURL(url);
+   url=URL.createObjectURL(new Blob([conteudo],{type:TIPO_DO_FORMATO[formato]}));
+   if(!dialogo.open(renderVisualizadorLocal({nome,url,formato,nota})))return false;
+   const fundo=root.querySelector('[data-anexo-fundo]');
+   fundo?.addEventListener('click',ev=>{if(ev.target===fundo||ev.target.closest('[data-anexo-fechar]'))fechar();});
+   return true;
+  })();
+ }
+ return {abrir,fechar,aberta:()=>dialogo.isOpen()};
+}
+
+// ---- Prévia do arquivo escolhido, antes de enviar ----
+// A prévia vem da própria máquina do aluno; nada sai da página.
+const aceitaPrevia=i=>i?.type==='file'&&/pdf|jpe?g|png|image\//i.test(i.accept??'')&&!/csv/i.test(i.accept??'');
+export function renderPreviaLocal(arquivos){
+ if(!arquivos?.length)return '';
+ return `<ul class="anexo-previa-local-lista">${arquivos.map((a,i)=>`<li><span>${esc(a.name)}</span> <button type="button" class="btn btn-outline" data-anexo-previa-local="${i}">Ver arquivo<span class="visually-hidden"> ${esc(a.name)}</span></button></li>`).join('')}</ul>`;
+}
+export function ligarPreviaLocal(raiz=globalThis.document,{root,doc=globalThis.document}={}){
+ if(!raiz?.addEventListener)return null;
+ const janela=criarJanelaDeArquivo({root:root??raiz,doc});
+ // O quadro fica fora do <label>, para não entrar no nome acessível do campo.
+ const quadros=new WeakMap(),campos=new WeakMap();
+ const quadro=input=>{let q=quadros.get(input);if(!q?.isConnected){const ancora=input.closest('label')??input;q=doc.createElement('div');q.className='anexo-previa-local';q.dataset.anexoPreviaQuadro='';ancora.after(q);quadros.set(input,q);campos.set(q,input);}return q;};
+ raiz.addEventListener('change',e=>{const i=e.target;if(!aceitaPrevia(i))return;quadro(i).innerHTML=renderPreviaLocal([...(i.files??[])]);});
+ raiz.addEventListener('click',async e=>{
+  const b=e.target.closest?.('[data-anexo-previa-local]');if(!b)return;e.preventDefault();
+  const q=b.closest('[data-anexo-previa-quadro]'),arquivo=campos.get(q)?.files?.[Number(b.dataset.anexoPreviaLocal)];if(!arquivo)return;
+  q.querySelector('[data-anexo-previa-erro]')?.remove();
+  try{await janela.abrir({nome:arquivo.name,conteudo:arquivo,nota:'Prévia do arquivo do seu computador. Se não for o documento certo, escolha outro antes de enviar.'});}
+  catch(err){q.insertAdjacentHTML('beforeend',`<p class="notice notice-warning" role="alert" data-anexo-previa-erro>${esc(err.message)}</p>`);}
+ });
+ return janela;
+}
+
+// ---- O aluno abre o anexo que mandou ----
+// Bilhete de leitura (DOC.DOCUMENTO.ABRIR) levado ao Web App do adaptador,
+// que lê o arquivo no Drive e devolve o conteúdo; a página confere tamanho,
+// formato e SHA-256 antes de mostrar. A sessão do aluno nunca chega ao Drive.
+export async function lerAnexoProprio({api,documento_id,envioUrl,fetchImpl=globalThis.fetch}){
+ if(!envioUrl)throw falha('ENVIO_DESLIGADO');
+ const r=await api.operacao('DOC.DOCUMENTO.ABRIR',{documento_id}),d=r.resultado;
+ if(!r.devolvido?.leitura||!d)throw falha('LEITURA_INDISPONIVEL');
+ let j=null;
+ try{const resp=await fetchImpl(envioUrl,{method:'POST',credentials:'omit',redirect:'follow',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify({leitura:r.devolvido.leitura})});j=await resp.json();}catch{throw falha('TRANSPORTE');}
+ if(!j?.ok||j.documento_id!==documento_id)throw falha(j?.erro??'LEITURA_INDISPONIVEL');
+ if(typeof j.conteudo_base64!=='string'||j.conteudo_base64.length>Math.ceil(LIMITE_BYTES/3)*4)throw falha('ARQUIVO_GRANDE_DEMAIS');
+ let bytes;try{bytes=Uint8Array.from(atob(j.conteudo_base64),c=>c.charCodeAt(0));}catch{throw falha('CONTEUDO_DIVERGENTE');}
+ if(!bytes.length||bytes.length!==d.tamanho_bytes||formatoDoConteudo(bytes)!==d.formato||hex(await crypto.subtle.digest('SHA-256',bytes))!==d.sha256)throw falha('CONTEUDO_DIVERGENTE');
+ return {bytes,documento:d};
 }

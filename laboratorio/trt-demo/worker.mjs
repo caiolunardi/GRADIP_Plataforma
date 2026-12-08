@@ -15,7 +15,7 @@ export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
 export const ENCERRA_EM='2026-12-02T03:00:00.000Z';
 export const PESSOA_TESTE='00000000-0000-4000-8000-000000090003';
-const COL_ALUNO=new Set(['COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIGIR','DOC.ANEXO.LIBERAR','DOC.DOCUMENTOS.CONSULTAR']);
+const COL_ALUNO=new Set(['COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIGIR','DOC.ANEXO.LIBERAR','DOC.DOCUMENTOS.CONSULTAR','DOC.DOCUMENTO.ABRIR']);
 const OPS=new Set(['COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIGIR','TRT.FORMULARIO.CONSULTAR','TRT.PEDIDO.ENVIAR','TRT.PEDIDOS.LISTAR','TRT.PEDIDO.ABRIR','TRT.PEDIDO.CONCLUIR','TRT.PEDIDO.REABRIR','TRT.RELATORIO.GERAR','TRT.ALUNO.AVISAR','TRT.PEDIDO.INDEFERIR',
  // B2: Abertura de Habilitações, com o mesmo login e a mesma política do TT.
  'HAB.FORMULARIO.CONSULTAR','HAB.PEDIDO.ENVIAR','HAB.PEDIDOS.LISTAR','HAB.PEDIDO.ABRIR','HAB.RELATORIO.GERAR','HAB.PEDIDO.CONCLUIR','HAB.PEDIDO.REABRIR','HAB.PEDIDO.INDEFERIR','HAB.NOTA.ACRESCENTAR','HAB.ALUNO.AVISAR',
@@ -29,7 +29,9 @@ const OPS=new Set(['COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIG
  // Anexos (DOC-R05 a R11): o aluno consulta os próprios documentos e pede o
  // bilhete de cada anexo do pedido que enviou (só pelo campo do formulário);
  // o arquivo vai da página ao adaptador. O envio avulso não entra.
- 'DOC.DOCUMENTOS.CONSULTAR','DOC.ANEXO.LIBERAR',
+ // O aluno também abre no portal o anexo que mandou (bilhete de leitura;
+ // o adaptador lê no Drive, 08/12/2026).
+ 'DOC.DOCUMENTOS.CONSULTAR','DOC.ANEXO.LIBERAR','DOC.DOCUMENTO.ABRIR','DOC.ANEXO.TROCAR',
  'BUSP.FORMULARIO.CONSULTAR','BUSP.PEDIDO.ENVIAR','BUSP.ALUNO.CANCELAR',
  // Matrícula dos intercambistas (B9): formulário do aluno.
  'MIX.FORMULARIO.CONSULTAR','MIX.PEDIDO.ENVIAR']);
@@ -50,7 +52,7 @@ const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':
 // (tesseract) e o PDF.js rodam em workers da própria origem e compilam
 // WebAssembly ('wasm-unsafe-eval'). Estilos inline ficam permitidos: as telas
 // usam style="" e o GIS injeta estilo.
-export const CSP=["default-src 'self'","script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client","style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style","img-src 'self' data: blob:","font-src 'self' data:","connect-src 'self' https://accounts.google.com/gsi/ https://script.google.com https://script.googleusercontent.com","frame-src https://accounts.google.com/gsi/ https://drive.google.com","worker-src 'self' blob:","object-src 'none'","base-uri 'self'","form-action 'self'","frame-ancestors 'none'"].join('; ');
+export const CSP=["default-src 'self'","script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client","style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style","img-src 'self' data: blob:","font-src 'self' data:","connect-src 'self' https://accounts.google.com/gsi/ https://script.google.com https://script.googleusercontent.com","frame-src https://accounts.google.com/gsi/ https://drive.google.com blob:","worker-src 'self' blob:","object-src 'none'","base-uri 'self'","form-action 'self'","frame-ancestors 'none'"].join('; ');
 export const CABECALHOS_DE_SEGURANCA={'content-security-policy':CSP,'x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'strict-origin-when-cross-origin','cross-origin-opener-policy':'same-origin-allow-popups','permissions-policy':'camera=(), microphone=(), geolocation=(), payment=(), usb=()'};
 export function comCabecalhosDeSeguranca(r){
  const headers=new Headers(r.headers);
@@ -126,7 +128,7 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
   if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||/^(DIP\.|COL\.(DOCUMENTO\.ABRIR|PEDIDOS\.LISTAR|VERSAO\.ABRIR|PEDIDO\.ABRIR|CONFIGURACAO\.)|SOL\.IDENTIFICACAO\.)/.test(op??'')||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
   if(OPS.has(op)&&!real&&agora()>=ENCERRA_EM)return erro('DEMONSTRACAO_ENCERRADA',410);
-  if(op==='DOC.ANEXO.LIBERAR'&&!envioAberto(env,real))return erro('OPERACAO_FORA_DO_PILOTO',404);
+  if((op==='DOC.ANEXO.LIBERAR'||op==='DOC.DOCUMENTO.ABRIR'||op==='DOC.ANEXO.TROCAR')&&!envioAberto(env,real))return erro('OPERACAO_FORA_DO_PILOTO',404);
   const permitidas=lista(env.PILOTO_CONTAS),alternativo=real&&env.LOGIN_EMAIL_ALTERNATIVO==='1';
   const apta=async(email)=>{
    if(!pessoas)return null;

@@ -53,6 +53,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [70_gh.sql](ddl/proposta/70_gh.sql) | 0070_gh_grade_horaria.sql | 5 | 0 | 12 |
 | [71_gh_historico.sql](ddl/proposta/71_gh_historico.sql) | 0071_gh_historico.sql | 0 | 0 | 0 |
 | [72_aud_imutabilidade.sql](ddl/proposta/72_aud_imutabilidade.sql) | 0072_aud_imutabilidade.sql | 0 | 0 | 29 |
+| [73_doc_aluno_abre_anexo.sql](ddl/proposta/73_doc_aluno_abre_anexo.sql) | 0073_doc_aluno_abre_anexo.sql | 0 | 0 | 0 |
 
 Total: 132 tabelas, 262 índices criados explicitamente, 2 visões e 71 gatilhos.
 
@@ -7000,3 +7001,7 @@ BEFORE UPDATE em `sol_notas`. Só contra alteração: a importação de pessoas 
 ### Gatilho sol_decisoes_identificacao_sem_alteracao
 
 BEFORE UPDATE em `sol_decisoes_identificacao`. Só contra alteração: a importação de pessoas do operador (sqlLimpeza em laboratorio/pessoas-reais/importacao.mjs) apaga os pedidos de TRT de teste da conta mestre e das personas fictícias com os eventos, notas e decisões.
+
+## 73_doc_aluno_abre_anexo.sql
+
+Futura migration: `0073_doc_aluno_abre_anexo.sql`. Linhas de referência semeadas: ace_operacoes (2).

@@ -26,3 +26,16 @@
   .anexo-visualizador-fundo { padding: 0; }
   .anexo-visualizador { width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
 }
+/* Prévia local do arquivo escolhido (08/12/2026) */
+.anexo-previa-local-lista { list-style: none; margin: .35rem 0 0; padding: 0; display: grid; gap: .35rem; }
+.anexo-previa-local-lista li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .875rem; overflow-wrap: anywhere; }
+.anexo-previa-local-corpo img { display: block; max-width: 100%; max-height: 100%; margin: 0 auto; object-fit: contain; }
+/* Troca do anexo pelo aluno (08/12/2026) */
+.anexos-substituido { color: var(--gradip-text-muted); }
+.anexos-troca { color: var(--gradip-success, #1a7f37); }
+.anexos-antigo > strong { text-decoration: line-through; color: var(--gradip-text-muted); }
+.anexos-trocar { flex-basis: 100%; margin-top: .35rem; }
+.anexos-trocar > summary { cursor: pointer; font-weight: 600; }
+.anexos-trocar form { display: grid; gap: .5rem; margin-top: .5rem; }
+.anexos-trocar p { margin: 0; font-size: .875rem; }
+.anexos-trocar form .btn { justify-self: start; }
