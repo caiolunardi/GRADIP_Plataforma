@@ -5,8 +5,11 @@ import {nivelMenuSql,DONO_DA_ATRIBUICAO,mestreDaConta} from '../../portal-politi
 
 import {anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '../../col-titularidade.mjs';
 // Anexo que o aluno mandou num pedido: ligado a um pedido, fora do histórico
-// da equipe e, na Colação, só os campos do aluno.
-export const ANEXO_PROPRIO=(d)=>`NOT (${historicoDaEquipeSql(d)}) AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos lp JOIN sol_solicitacoes sp ON sp.id=lp.solicitacao_id WHERE lp.documento_id=${d}.id AND (sp.tipo_codigo<>'COL' OR ${anexoDoAlunoColacaoSql(d)}))`;
+// da equipe e, na Colação, só os campos do aluno. Também os documentos que o
+// formulário da Colação oferece para reutilizar (campos do aluno, mesmo sem
+// pedido ligado, como os vindos do legado), para ele conferir antes de
+// reaproveitar (08/12/2026): é a mesma lista que COL.FORMULARIO.ABRIR já mostra.
+export const ANEXO_PROPRIO=(d)=>`NOT (${historicoDaEquipeSql(d)}) AND (${anexoDoAlunoColacaoSql(d)} OR EXISTS(SELECT 1 FROM doc_solicitacao_documentos lp JOIN sol_solicitacoes sp ON sp.id=lp.solicitacao_id WHERE lp.documento_id=${d}.id AND sp.tipo_codigo<>'COL'))`;
 const resumo=s=>sha256Hex(new TextEncoder().encode(s));
 export async function emitirLeitura(documentoSql,operacao='DIP.DOCUMENTO.ABRIR'){
  const token=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
