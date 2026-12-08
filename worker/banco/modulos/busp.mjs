@@ -47,11 +47,14 @@ export function validarEnvioBusp(d){
  if(d.caso==='DEFEITO')return {motivo:'ATENDIMENTO_PRESENCIAL',campo:'caso'};
  if(!['ROUBO_FURTO','PERDA_EXTRAVIO'].includes(d.caso))return {motivo:'CAMPO_INVALIDO',campo:'caso'};
  if(d.divergencia===true)return {motivo:'CADASTRO_DIVERGENTE',campo:'divergencia'};
- if(!cpfValido(d.cpf))return {motivo:'CPF_INVALIDO',campo:'cpf'};
+ // CPF só na perda/extravio (Pix da Contabilidade). Roubo/furto anexa só o B.O. (decisão de 07/12/2026).
+ const comCpf=d.caso==='PERDA_EXTRAVIO';
+ if(comCpf&&!cpfValido(d.cpf))return {motivo:'CPF_INVALIDO',campo:'cpf'};
+ if(!comCpf&&d.cpf!=null&&d.cpf!=='')return {motivo:'CAMPO_INVALIDO',campo:'cpf'};
  if(d.observacoes!=null&&d.observacoes!==''&&textoSeguro(d.observacoes,1000)===null)return {motivo:'CAMPO_INVALIDO',campo:'observacoes'};
  const anexos=d.caso==='ROUBO_FURTO'?validarAnexos(d.anexos,{BUSP_BO:{obrigatorio:true,maximo:1}}):(Array.isArray(d.anexos)&&d.anexos.length?{motivo:'CAMPO_INVALIDO',campo:'anexos'}:null);
  if(anexos)return anexos;
- const textos={CPF:formatarCpf(d.cpf)};
+ const textos=comCpf?{CPF:formatarCpf(d.cpf)}:{};
  if(textoSeguro(d.observacoes,1000))textos.OBSERVACOES=textoSeguro(d.observacoes,1000);
  return validarRecebimento({...d,divergencia:false,textos},{CPF:14,OBSERVACOES:1000});
 }
@@ -94,7 +97,7 @@ export const operacoes=[
   resultado:parse},
  {codigo:'BUSP.PEDIDO.ENVIAR',natureza:'ALTERACAO',exige:'CONTA_INSTITUCIONAL',entidade:'sol_solicitacoes',envio:true,titular:ALUNO,uuids:['id'],entidadeId:d=>d.id,validar:validarEnvioBusp,
   montar:({dados,env})=>{
-   const ensaio=emEnsaio(env),caso=dados.caso,textos={CPF:formatarCpf(dados.cpf)};
+   const ensaio=emEnsaio(env),caso=dados.caso,textos=caso==='PERDA_EXTRAVIO'?{CPF:formatarCpf(dados.cpf)}:{};
    const obs=textoSeguro(dados.observacoes,1000);if(obs)textos.OBSERVACOES=obs;
    const r=recebimento({tipo:'BUSP',modulo:'busp',estadoPendente:'PENDENTE_ANALISE',estadoConfirmado:caso==='ROUBO_FURTO'?'PENDENTE_ANALISE':'AGUARDANDO_FINANCEIRO',dados:{...dados,divergencia:false,textos},emitirRecibo:false});
    Object.assign(r.params,{caso,ensaio:ensaio?1:0,saudacao:saudacaoBrasilia(new Date().toISOString()),link:linkDoPainel(env),tarefa_fin:crypto.randomUUID(),mensagem_fin:crypto.randomUUID()});

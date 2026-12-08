@@ -8,7 +8,8 @@ const env={...ENV_TESTE,MODULOS_HABILITADOS:ENV_TESTE.MODULOS_HABILITADOS+',busp
 let n=880000;const id=()=>uuid(++n);
 const sha='ab'.repeat(32);
 const anexo=(tipo,i)=> ({id:id(),tipo_codigo:tipo,formato:'PDF',tamanho_bytes:1200+i,sha256:sha});
-const base=(extra={})=>({id:id(),chave_envio:id(),nome_informado:'Pessoa Ficticia Um',numero_usp_informado:'1000001',cpf:'529.982.247-25',observacoes:'Pedido fictício de teste.',...extra});
+// CPF só na perda/extravio (Pix); roubo/furto anexa só o B.O. (07/12/2026).
+const base=(extra={})=>({id:id(),chave_envio:id(),nome_informado:'Pessoa Ficticia Um',numero_usp_informado:'1000001',...(extra.caso==='PERDA_EXTRAVIO'?{cpf:'529.982.247-25'}:{}),observacoes:'Pedido fictício de teste.',...extra});
 async function criar(t){
  const c=await cenario({env});t.after(()=>c.fechar());
  await c.db.prepare("UPDATE ins_servicos SET regime='CONTINUO' WHERE codigo='BUSP'").run();
@@ -34,6 +35,7 @@ test('BUSP: roubo segue análise, emissão e retirada; perda passa pela Contabil
  const r=ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',roubo));
  assert.equal(r.estado_codigo,'PENDENTE_ANALISE');assert.equal(r.protocolo_curto,roubo.id.slice(0,8));
  assert.equal((await um(c.db,"SELECT caso FROM busp_pedidos WHERE solicitacao_id=?1",roubo.id)).caso,'ROUBO_FURTO');
+ assert.equal((await um(c.db,"SELECT count(*) AS n FROM sol_textos_restritos WHERE solicitacao_id=?1 AND campo='CPF'",roubo.id)).n,0,'roubo/furto não guarda CPF');
  assert.equal((await um(c.db,'SELECT count(*) n FROM doc_solicitacao_documentos WHERE solicitacao_id=?1',roubo.id)).n,1);
  assert.equal((await c.op('gestor','BUSP.PEDIDO.EMITIR',{id:roubo.id,versao:1,avisar:true})).motivo,'PERFIL_SEM_OPERACAO');
  const emitido=ok(await c.op('equipe','BUSP.PEDIDO.EMITIR',{id:roubo.id,versao:1,avisar:true}));
@@ -76,7 +78,9 @@ test('BUSP: roubo segue análise, emissão e retirada; perda passa pela Contabil
 test('BUSP: recusa defeito, CPF, cadastro trocado, repetição, cancelamento de perda e leitor sem escrita',async t=>{
  const c=await criar(t);
  assert.equal((await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'DEFEITO'}))).motivo,'ATENDIMENTO_PRESENCIAL');
- assert.equal((await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'ROUBO_FURTO',cpf:'111.111.111-11'}))).motivo,'CPF_INVALIDO');
+ assert.equal((await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'PERDA_EXTRAVIO',cpf:'111.111.111-11'}))).motivo,'CPF_INVALIDO');
+ assert.equal((await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'PERDA_EXTRAVIO',cpf:''}))).motivo,'CPF_INVALIDO');
+ assert.equal((await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'ROUBO_FURTO',cpf:'529.982.247-25',anexos:[anexo('BUSP_BO',1)]}))).motivo,'CAMPO_INVALIDO');
  assert.equal((await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'PERDA_EXTRAVIO',numero_usp_informado:'999'}))).motivo,'CADASTRO_DIVERGENTE');
  assert.equal((await c.op('aluno','BUSP.PEDIDO.ENVIAR',base({caso:'ROUBO_FURTO'}))).motivo,'ANEXO_OBRIGATORIO');
  const pedido=base({caso:'ROUBO_FURTO',anexos:[anexo('BUSP_BO',1)]});
