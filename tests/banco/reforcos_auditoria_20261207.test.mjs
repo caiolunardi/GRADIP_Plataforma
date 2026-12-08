@@ -100,6 +100,9 @@ test('E-7: cada execução agendada do portal faz pouco — sessões vencidas pr
   // A diária não sela sem as rotinas de integração.
   const d = await rotinasDoPortal(CRON_DIARIO, env, () => '2027-03-02T01:00:00.000Z');
   assert.deepEqual(d.resultados.map((r) => r.operacao), ['DOC.BILHETES.ENCERRAR', 'AUD.NAVEGACAO.EXPURGAR']);
+  // Com os anexos abertos (ENVIO_DIRETO=1), a diária confere o Drive (08/12/2026), sem âncora nem selo.
+  const comAnexos = await rotinasDoPortal(CRON_DIARIO, { ...env, ENVIO_DIRETO: '1' }, () => '2027-03-02T01:00:00.000Z');
+  assert.deepEqual(comAnexos.resultados.map((r) => [r.operacao, r.resposta]), [['DOC.BILHETES.ENCERRAR', 'SUCESSO'], ['AUD.NAVEGACAO.EXPURGAR', 'SUCESSO'], ['INT.RECONCILIACAO.EXECUTAR', 'SUCESSO']]);
   // A fila anda a cada execução, até zerar.
   for (let i = 0; i < 15; i++) await rotinasDoPortal(CRON_FREQUENTE, env, () => '2027-03-02T01:00:00.000Z');
   assert.equal((await um(c.db, "SELECT count(*) AS n FROM aud_eventos WHERE seq > (SELECT max(evento_seq) FROM aud_selos) AND operacao_codigo <> 'AUD.SELO.GERAR'")).n, 0);

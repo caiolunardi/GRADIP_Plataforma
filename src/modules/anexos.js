@@ -40,7 +40,7 @@ export const MENSAGENS={
  CONTEUDO_DIVERGENTE:'O arquivo chegou diferente do que foi lido nesta página.',BILHETE_VENCIDO:'O prazo deste envio terminou.',
  PRAZO_DO_ANEXO_ENCERRADO:'O prazo para enviar este anexo terminou. Procure o Serviço de Graduação.',DOCUMENTO_NAO_AGUARDA:'Este anexo já foi recebido.',
  TRANSPORTE:'Não foi possível confirmar o envio do anexo.',
- LEITURA_INDISPONIVEL:'Não foi possível abrir o arquivo agora. Tente de novo em instantes.',DOCUMENTO_INDISPONIVEL:'Este arquivo ainda não chegou à sua pasta.',
+ LEITURA_INDISPONIVEL:'Não foi possível abrir o arquivo agora. Tente de novo em instantes.',ARQUIVO_AUSENTE:'O arquivo não está mais na pasta do Drive e foi marcado como indisponível.',DOCUMENTO_INDISPONIVEL:'Este arquivo ainda não chegou à sua pasta.',
 };
 const falha=(codigo,extra={})=>Object.assign(new Error(MENSAGENS[codigo]??'Não foi possível enviar o arquivo. Tente de novo mais tarde.'),{codigo,...extra});
 

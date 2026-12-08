@@ -15,6 +15,7 @@ import { sha256Hex } from '../impressao.mjs';
 import { ehUuid } from '../uuid.mjs';
 import {podeAlterarColacao,anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '../col-titularidade.mjs';
 import {operacaoLeitura,emitirLeitura,ANEXO_PROPRIO,ANEXO_DO_PEDIDO_PENDENTE} from './doc/doc-leitura.mjs';
+import {operacaoAusencia} from './doc/doc-leitura.mjs';
 import {instrucoesDeTarefa,UUID_SQL,cancelarTarefas} from './int.mjs';
 
 export const MODULO = 'doc';
@@ -509,6 +510,7 @@ operacoes.push({
 });
 
 operacoes.push(operacaoLeitura);
+operacoes.push(operacaoAusencia);
 // O aluno abre, dentro do portal, um anexo que ele mesmo mandou num pedido
 // (08/12/2026, como os comprovantes do Licita). Ele continua sem acesso ao
 // Drive (DOC-R08): recebe um bilhete de leitura de 2 minutos, a página o

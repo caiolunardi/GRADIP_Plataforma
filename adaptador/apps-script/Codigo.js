@@ -111,7 +111,12 @@ function fachada_() {
         try {
           var f = Drive.Files.get(id, { fields: 'id,trashed,parents', supportsAllDrives: true });
           return { pai: f.parents && f.parents[0], lixeira: !!f.trashed };
-        } catch (e) { return null; }
+        } catch (e) {
+          // Só "não encontrado" quer dizer ausente; cota, rede ou outra falha
+          // passageira sobe, para não marcar como ausente o que existe.
+          if (/not found|404/i.test(String(e && e.message))) return null;
+          throw e;
+        }
       },
       mover: function (id, destino) { DriveApp.getFileById(id).moveTo(DriveApp.getFolderById(destino)); },
       propriedades: function (id) { return Drive.Files.get(id, { fields: 'appProperties', supportsAllDrives: true }).appProperties || {}; },
@@ -244,9 +249,18 @@ function doPost(e) {
       if(u&&u.resposta==='SUCESSO'&&u.resultado){
         var d=u.resultado;
         if(typeof d.sha256==='string'&&/^[0-9a-f]{64}$/.test(d.sha256)&&typeof d.tamanho_bytes==='number'&&d.tamanho_bytes%1===0&&d.tamanho_bytes>0&&d.tamanho_bytes<=10*1024*1024){
-          var arquivo=fachada_().drive.base64(d.drive_arquivo_id,d.formato);
+          // Conferência na hora do uso (08/12/2026): arquivo que não está no
+          // Drive, ou está na lixeira, é avisado ao Worker, que o marca como
+          // indisponível; a página recebe ARQUIVO_AUSENTE.
+          var g=fachada_(),estado=g.drive.estado(d.drive_arquivo_id);
+          if(!estado||estado.lixeira){
+            try{chamarWorker_('documentos/ausente',{execucao_id:Utilities.getUuid(),leitura:leitura,codigo:estado?'ARQUIVO_NA_LIXEIRA':'ARQUIVO_AUSENTE'});}catch(ignorarAviso){}
+            r={ok:false,erro:'ARQUIVO_AUSENTE'};
+          } else {
+          var arquivo=g.drive.base64(d.drive_arquivo_id,d.formato);
           if(arquivo.sha256!==d.sha256||arquivo.tamanho_bytes!==d.tamanho_bytes)r={ok:false,erro:'CONTEUDO_DIVERGENTE'};
           else r={ok:true,documento_id:d.documento_id,sha256:arquivo.sha256,tamanho_bytes:arquivo.tamanho_bytes,conteudo_base64:arquivo.conteudo_base64};
+          }
         }
       }
     } catch(ignorarLeitura) {}

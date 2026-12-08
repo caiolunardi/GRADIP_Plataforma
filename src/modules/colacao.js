@@ -46,8 +46,12 @@ export function ligarVerReutilizavel(host,{api,config,fetchImpl=globalThis.fetch
   ocupado=true;const msg=b.parentElement?.querySelector('[data-col-ver-msg]'),rotulo=b.firstChild?.textContent;b.disabled=true;if(b.firstChild)b.firstChild.textContent='Abrindo…';if(msg)msg.textContent='';
   try{const {bytes}=await lerAnexoProprio({api,documento_id:b.dataset.colVer,envioUrl:await urlDeEnvio({config,fetchImpl}),fetchImpl});
    await janela.abrir({nome:b.dataset.nome??'Anexo',conteudo:bytes,nota:'Arquivo que você já mandou, guardado na sua pasta no Serviço de Graduação e conferido pelo código de integridade.'});}
-  catch(err){if(msg)msg.textContent=err.codigo==='CONTEUDO_DIVERGENTE'?'O arquivo guardado não confere com o que foi enviado. Envie outro arquivo.':err.message||MENSAGENS.LEITURA_INDISPONIVEL;}
-  finally{ocupado=false;if(b.isConnected){b.disabled=false;if(b.firstChild)b.firstChild.textContent=rotulo;}}
+  catch(err){
+   // Arquivo que não está mais no Drive: o adaptador avisou e ele saiu das
+   // sugestões; aqui a caixa é desmarcada e travada até recarregar.
+   if(err.codigo==='ARQUIVO_AUSENTE'){const caixa=b.parentElement?.querySelector('[name=reuso]');if(caixa){caixa.checked=false;caixa.disabled=true;}b.dataset.ausente='1';}
+   if(msg)msg.textContent=err.codigo==='ARQUIVO_AUSENTE'?'Este arquivo não está mais guardado no Serviço de Graduação. Envie outro arquivo neste campo.':err.codigo==='CONTEUDO_DIVERGENTE'?'O arquivo guardado não confere com o que foi enviado. Envie outro arquivo.':err.message||MENSAGENS.LEITURA_INDISPONIVEL;}
+  finally{ocupado=false;if(b.isConnected){b.disabled=b.dataset.ausente==='1';if(b.firstChild)b.firstChild.textContent=rotulo;}}
  },signal?{signal}:undefined);
 }
 export function criarControleColacao(options={}){

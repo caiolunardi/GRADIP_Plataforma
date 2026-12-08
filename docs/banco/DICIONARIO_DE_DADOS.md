@@ -55,6 +55,7 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [72_aud_imutabilidade.sql](ddl/proposta/72_aud_imutabilidade.sql) | 0072_aud_imutabilidade.sql | 0 | 0 | 29 |
 | [73_doc_aluno_abre_anexo.sql](ddl/proposta/73_doc_aluno_abre_anexo.sql) | 0073_doc_aluno_abre_anexo.sql | 0 | 0 | 0 |
 | [74_busp_equipe_abre_anexo.sql](ddl/proposta/74_busp_equipe_abre_anexo.sql) | 0074_busp_equipe_abre_anexo.sql | 0 | 0 | 0 |
+| [75_doc_conferencia_no_uso.sql](ddl/proposta/75_doc_conferencia_no_uso.sql) | 0075_doc_conferencia_no_uso.sql | 0 | 0 | 0 |
 
 Total: 132 tabelas, 262 índices criados explicitamente, 2 visões e 71 gatilhos.
 
@@ -7010,3 +7011,7 @@ Futura migration: `0073_doc_aluno_abre_anexo.sql`. Linhas de referência semeada
 ## 74_busp_equipe_abre_anexo.sql
 
 Futura migration: `0074_busp_equipe_abre_anexo.sql`. Linhas de referência semeadas: ace_operacoes (2), ace_perfil_operacoes (3).
+
+## 75_doc_conferencia_no_uso.sql
+
+Futura migration: `0075_doc_conferencia_no_uso.sql`. Linhas de referência semeadas: ace_operacoes (1).

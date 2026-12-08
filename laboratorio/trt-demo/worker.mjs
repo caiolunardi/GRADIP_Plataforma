@@ -68,6 +68,7 @@ const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,a
 // navegação vencida. Âncora e reconciliação criam tarefas para o adaptador
 // (planilha das âncoras, conferência do Drive) e só entram com
 // ROTINAS_INTEGRACAO=1, depois de o adaptador estar configurado para elas.
+// Desde 08/12/2026 a conferência do Drive entra sozinha com ENVIO_DIRETO=1.
 // E-7 (auditoria de 07/12): no plano Free cada execução agendada tem 10 ms de
 // CPU. Medido no container, uma rodada de 50 selos custa mais de três vezes
 // um login, e a rotina antiga fazia até 20 rodadas: a fila sem selo
@@ -84,6 +85,11 @@ export async function rotinasDoPortal(cron,env,agora=()=>new Date().toISOString(
  if(cron!==CRON_DIARIO)return {rotina:'FREQUENTE',resultados:[...(await expirarSessoes(servico,env.BANCO)),...(await selar(servico,env.BANCO,SELO_DO_PORTAL.rodadas,SELO_DO_PORTAL.lote))]};
  const resultados=[...(await encerrarBilhetes(servico)),...(await expurgarNavegacao(servico))];
  if(env.ROTINAS_INTEGRACAO==='1')resultados.push(...(await selar(servico,env.BANCO,SELO_DO_PORTAL.rodadas,SELO_DO_PORTAL.lote)),...(await ancorar(servico,env.BANCO)),...(await reconciliar(servico)));
+ // Rodada diária de conferência do Drive (decisão do Caio, 08/12/2026): entra
+ // com os anexos abertos (ENVIO_DIRETO=1, o adaptador já tem o Drive), sem
+ // esperar as âncoras; uma página de até 100 itens por dia, em rodízio. O que
+ // não for achado fica INDISPONIVEL; nada é apagado.
+ else if(env.ENVIO_DIRETO==='1')resultados.push(...(await reconciliar(servico)));
  return {rotina:'DIARIA',resultados};
 }
 export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChaves}={}){
@@ -117,7 +123,7 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   // Anexos: o mesmo adaptador apresenta o bilhete e conclui o envio direto,
   // só no Worker da equipe com ENVIO_DIRETO=1 (posto pelo operador junto com
   // a pasta dos alunos).
-  const leitura=u.pathname==='/api/adaptador/documentos/ler';
+  const leitura=u.pathname==='/api/adaptador/documentos/ler'||u.pathname==='/api/adaptador/documentos/ausente';
   const bilhetes=u.pathname==='/api/adaptador/bilhetes/usar'||u.pathname==='/api/adaptador/bilhetes/concluir';
   if(u.pathname==='/api/adaptador/reservar'||u.pathname==='/api/adaptador/concluir'||bilhetes||leitura){
    if(!real||request.method!=='POST'||!env.ADAPTADOR_AUDIENCIAS||env.DEMO_PORTAL!=='EQUIPE'||((bilhetes||leitura)&&env.ENVIO_DIRETO!=='1'))return erro('ROTA_INDISPONIVEL',404);

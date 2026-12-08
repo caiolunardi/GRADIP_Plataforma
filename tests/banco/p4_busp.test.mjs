@@ -214,6 +214,34 @@ test('Colação: o aluno abre pelo bilhete o RG que o formulário oferece para r
  assert.equal((await c.op('aluno','DOC.DOCUMENTO.ABRIR',{documento_id:alheio})).motivo,'FORA_DO_ESCOPO');
 });
 
+// Conferência na hora do uso (08/12/2026): o adaptador não acha o arquivo do
+// bilhete recém-usado; o documento fica INDISPONIVEL e some das sugestões.
+test('Ausência no Drive: o adaptador avisa logo depois de usar o bilhete e o documento fica indisponível; sem uso, tarde ou repetido, não',async t=>{
+ const c=await criar(t);
+ await c.db.prepare("UPDATE int_clientes SET conta_execucao='adaptador@exemplo.invalid',ativo=1 WHERE codigo='ADAPTADOR_WORKSPACE'").run();
+ const adaptador=identidadeDoAdaptador({cliente:'ADAPTADOR_WORKSPACE',contaExecucao:'adaptador@exemplo.invalid'});
+ const sis=(codigo,dados)=>c.servico.alterar(codigo,{identidade:adaptador,execucao_id:id(),dados});
+ const roubo=base({caso:'ROUBO_FURTO',anexos:[anexo('BUSP_BO',11)]});ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',roubo));const bo=roubo.anexos[0];
+ await c.db.prepare("UPDATE doc_documentos SET estado='NO_DRIVE',drive_arquivo_id='arquivo-ficticio-ausente',transferido_em=?2,versao=versao+1 WHERE id=?1").bind(bo.id,AGORA).run();
+ const emitir=async()=>leituraPeloToken(c.db,(await c.op('aluno','DOC.DOCUMENTO.ABRIR',{documento_id:bo.id})).devolvido.leitura);
+ const l=await emitir();
+ assert.equal((await sis('DOC.LEITURA.AUSENTE',{leitura_id:l.id,codigo:'ARQUIVO_AUSENTE'})).motivo,'LEITURA_INDISPONIVEL','antes de usar o bilhete');
+ ok(await sis('DOC.LEITURA.USAR',{leitura_id:l.id}));
+ assert.equal((await sis('DOC.LEITURA.AUSENTE',{leitura_id:l.id,codigo:'OUTRO'})).motivo,'CAMPO_INVALIDO');
+ for(const quem of ['aluno','equipe'])assert.notEqual((await c.op(quem,'DOC.LEITURA.AUSENTE',{leitura_id:l.id,codigo:'ARQUIVO_AUSENTE'})).resposta,'SUCESSO',quem);
+ const r=ok(await sis('DOC.LEITURA.AUSENTE',{leitura_id:l.id,codigo:'ARQUIVO_AUSENTE'}));assert.equal(r.estado,'INDISPONIVEL');
+ assert.equal((await um(c.db,'SELECT estado FROM doc_documentos WHERE id=?1',bo.id)).estado,'INDISPONIVEL');
+ assert.equal((await um(c.db,"SELECT count(*) n FROM aud_alteracoes WHERE tabela='doc_documentos' AND registro_id=?1 AND campo='estado' AND valor_novo='INDISPONIVEL'",bo.id)).n,1);
+ assert.equal((await sis('DOC.LEITURA.AUSENTE',{leitura_id:l.id,codigo:'ARQUIVO_AUSENTE'})).motivo,'LEITURA_INDISPONIVEL','já indisponível');
+ assert.equal((await c.op('aluno','DOC.DOCUMENTO.ABRIR',{documento_id:bo.id})).motivo,'DOCUMENTO_INDISPONIVEL');
+ // Aviso tardio (mais de 5 minutos depois do uso) não marca.
+ await c.db.prepare("UPDATE doc_documentos SET estado='NO_DRIVE',versao=versao+1 WHERE id=?1").bind(bo.id).run();
+ const l2=await emitir();ok(await sis('DOC.LEITURA.USAR',{leitura_id:l2.id}));
+ await c.db.prepare("UPDATE doc_leituras SET usado_em=strftime('%Y-%m-%dT%H:%M:%fZ',?2,'-6 minutes') WHERE id=?1").bind(l2.id,AGORA).run();
+ assert.equal((await sis('DOC.LEITURA.AUSENTE',{leitura_id:l2.id,codigo:'ARQUIVO_NA_LIXEIRA'})).motivo,'LEITURA_INDISPONIVEL');
+ assert.equal((await um(c.db,'SELECT estado FROM doc_documentos WHERE id=?1',bo.id)).estado,'NO_DRIVE');
+});
+
 // Troca do anexo pelo aluno (08/12/2026): só enquanto o pedido está no estado
 // inicial; o antigo fica (DOC-R04), marcado pelo substituto.
 test('BUSP: o aluno troca o boletim enquanto o pedido está pendente de análise; depois, não',async t=>{

@@ -172,6 +172,13 @@ export function criarApi({ env, db = env.BANCO, extras = [], verificador, agora 
       if(!leitura)return erro(403,'LEITURA_INDISPONIVEL');
       return resposta(await servico.alterar('DOC.LEITURA.USAR',{identidade,execucao_id:b.execucao_id,dados:{leitura_id:leitura.id}}));
     }
+    // Conferência na hora do uso: o arquivo do bilhete recém-usado não está no Drive.
+    if(rota==='documentos/ausente'){
+      if(Object.keys(b).some(k=>!['execucao_id','leitura','codigo'].includes(k)))return erro(400,'CAMPO_INVALIDO');
+      const leitura=await leituraPeloToken(db,b.leitura);
+      if(!leitura)return erro(403,'LEITURA_INDISPONIVEL');
+      return resposta(await servico.alterar('DOC.LEITURA.AUSENTE',{identidade,execucao_id:b.execucao_id,dados:{leitura_id:leitura.id,codigo:b.codigo}}));
+    }
     if (rota === 'reservar') {
       const limite = Number.isInteger(b.limite) && b.limite >= 1 && b.limite <= LIMITE_RESERVA ? b.limite : LIMITE_RESERVA;
       const lista_ = await candidatas(db, cliente, agora(), limite);
