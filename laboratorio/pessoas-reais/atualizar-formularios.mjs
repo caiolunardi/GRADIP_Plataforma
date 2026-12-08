@@ -27,27 +27,39 @@ const preservadas=['pes_pessoas','pes_emails','pes_contatos','pes_vinculos','pes
 // 'BUSP' (0065), 'MIX_INC' e 'MIX_EXC' (0068). A conferência de preservação
 // vale para todos os outros serviços.
 const SERVICOS_NOVOS="('HAB','EXC','TRP','COL','BUSP','MIX_INC','MIX_EXC')";
-const leituraPreservada=t=>t==='ins_servicos'?'SELECT * FROM ins_servicos WHERE codigo NOT IN '+SERVICOS_NOVOS+' ORDER BY 1,2':'SELECT * FROM '+t+' ORDER BY 1,2';
+// ace_identidades (08/12/2026): o login de quem usa o portal durante a
+// atualização muda o último acesso, o e-mail de login e a versão da conta, e
+// o primeiro login cria a conta. Isso é uso, não cadastro: o retrato da conta
+// fica só com as colunas que o login não toca e só com as contas que já
+// existiam no instante do retrato inicial (o corte). Antes disso, um login no
+// meio da atualização parava tudo em CADASTROS_OU_CALENDARIO_DIVERGENTES.
+const CONTA_ESTAVEL='id,provedor,sujeito,pessoa_id,unidade_id,vinculacao,primeiro_acesso_em,bloqueada_em,bloqueio_motivo';
+const ISO=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const leituraPreservada=(t,corte)=>{
+ if(t==='ins_servicos')return 'SELECT * FROM ins_servicos WHERE codigo NOT IN '+SERVICOS_NOVOS+' ORDER BY 1,2';
+ if(t==='ace_identidades'){if(!ISO.test(corte??''))falhar('CORTE_INVALIDO');return `SELECT ${CONTA_ESTAVEL} FROM ace_identidades WHERE primeiro_acesso_em < '${corte}' ORDER BY 1,2`;}
+ return 'SELECT * FROM '+t+' ORDER BY 1,2';
+};
 // Retrato das tabelas preservadas. Uma migration aditiva pode acrescentar
 // coluna a uma tabela preservada (a 0066 põe os telefones em pes_contatos):
 // a coluna nova não conta, mas qualquer linha a mais, a menos ou com valor
 // diferente nas colunas que já existiam conta. Sem 'colunas', o retrato usa
 // as colunas atuais e devolve-as para a conferência depois da migration.
-export function retratoPreservado(consulta,colunas=null){
+export function retratoPreservado(consulta,colunas=null,corte=new Date().toISOString()){
  const tabelas={},vistas={};
  for(const t of preservadas){
-  const linhas=consulta(leituraPreservada(t));
+  const linhas=consulta(leituraPreservada(t,corte));
   const proprias=colunas?.[t]??[...new Set(linhas.flatMap(l=>Object.keys(l)))];
   vistas[t]=proprias;
   tabelas[t]=colunas?.[t]?linhas.map(l=>Object.fromEntries(proprias.filter(k=>k in l).map(k=>[k,l[k]]))):linhas;
  }
- return {hash:hash(JSON.stringify(tabelas)),colunas:vistas};
+ return {hash:hash(JSON.stringify(tabelas)),colunas:vistas,corte};
 }
 export function atualizarFormularios({consulta,wr,raiz,saida,estado,save,controle,gravar}){
  if(conferirMigrations(consulta,raiz,{aceitarAnterior:true})>=18)return 0;
- const retrato=()=>hash(JSON.stringify(Object.fromEntries(preservadas.map(t=>[t,consulta(leituraPreservada(t))]))));
+ estado.formularios??={};const corte=estado.formularios.corte??new Date().toISOString(),retrato=()=>hash(JSON.stringify(Object.fromEntries(preservadas.map(t=>[t,consulta(leituraPreservada(t,corte))]))));
  const antes=retrato();
- estado.formularios??={};const f=estado.formularios;
+ const f=estado.formularios;
  if(f.backup){if(!existsSync(f.backup.arquivo)||hash(readFileSync(f.backup.arquivo))!==f.backup.sha256)falhar('BACKUP_FORMULARIOS_DIVERGENTE');
   // Uma tentativa interrompida antes da migration só reutiliza o backup da mesma base.
   if(f.preservacao!==antes)falhar('BASE_MUDOU_APOS_BACKUP_FORMULARIOS');
@@ -55,7 +67,7 @@ export function atualizarFormularios({consulta,wr,raiz,saida,estado,save,control
   const arquivo=join(saida,'backup-formularios-'+new Date().toISOString().replace(/[:.]/g,'-')+'.sql');
   wr(['d1','export','BANCO','--remote','--output',arquivo]);
   if(!existsSync(arquivo)||statSync(arquivo).size<1000||!readFileSync(arquivo,'utf8').includes('pes_pessoas'))falhar('BACKUP_FORMULARIOS_INCOMPLETO');
-  f.backup={arquivo,sha256:hash(readFileSync(arquivo))};f.preservacao=antes;save();
+  f.backup={arquivo,sha256:hash(readFileSync(arquivo))};f.preservacao=antes;f.corte=corte;save();
  }
  const pasta=join(saida,'migration-formularios');mkdirSync(pasta,{recursive:true});
  writeFileSync(join(pasta,MIGRATION_FORMULARIOS),readFileSync(join(raiz,'migrations',MIGRATION_FORMULARIOS),'utf8').replace(/\r\n?/g,'\n'));
@@ -79,14 +91,16 @@ export function aplicarMigrationsAditivas({consulta,wr,raiz,saida,estado,save,co
  const todas=migrationsEsperadas(raiz),feitas=conferirMigrations(consulta,raiz,{aceitarAditivas:true});
  const pendentes=todas.slice(feitas).map(m=>m.nome);if(!pendentes.length)return 0;
  if(!pendentes.every(n=>MIGRATIONS_ADITIVAS.includes(n)))falhar('MIGRATION_NAO_ADITIVA');
- const inicial=retratoPreservado(consulta),antes=inicial.hash,chave=pendentes.join(',');
+ const chave=pendentes.join(',');
  estado.aditivas??={};const a=estado.aditivas[chave]??={};
+ // A retomada usa o mesmo corte das contas, para a mesma base dar o mesmo retrato.
+ const inicial=retratoPreservado(consulta,null,a.corte??new Date().toISOString()),antes=inicial.hash;
  if(a.backup){if(!existsSync(a.backup.arquivo)||hash(readFileSync(a.backup.arquivo))!==a.backup.sha256)falhar('BACKUP_ADITIVAS_DIVERGENTE');if(a.preservacao!==antes)falhar('BASE_MUDOU_APOS_BACKUP_ADITIVAS');}
  else{
   const arquivo=join(saida,'backup-migrations-'+new Date().toISOString().replace(/[:.]/g,'-')+'.sql');
   wr(['d1','export','BANCO','--remote','--output',arquivo]);
   if(!existsSync(arquivo)||statSync(arquivo).size<1000||!readFileSync(arquivo,'utf8').includes('pes_pessoas'))falhar('BACKUP_ADITIVAS_INCOMPLETO');
-  a.backup={arquivo,sha256:hash(readFileSync(arquivo))};a.preservacao=antes;save();
+  a.backup={arquivo,sha256:hash(readFileSync(arquivo))};a.preservacao=antes;a.corte=inicial.corte;save();
  }
  const pasta=join(saida,'migrations-aditivas-'+pendentes.map(n=>n.slice(0,4)).join('-'));mkdirSync(pasta,{recursive:true});
  for(const n of pendentes)writeFileSync(join(pasta,n),readFileSync(join(raiz,'migrations',n),'utf8').replace(/\r\n?/g,'\n'));
@@ -95,7 +109,7 @@ export function aplicarMigrationsAditivas({consulta,wr,raiz,saida,estado,save,co
  try{gravar(controle,{...config,d1_databases:config.d1_databases.map(b=>({...b,migrations_dir:pasta}))});wr(['d1','migrations','apply','BANCO','--remote']);}
  finally{gravar(controle,config);}
  conferirMigrations(consulta,raiz);
- if(retratoPreservado(consulta,inicial.colunas).hash!==antes)falhar('CADASTROS_OU_CALENDARIO_DIVERGENTES');
+ if(retratoPreservado(consulta,inicial.colunas,inicial.corte).hash!==antes)falhar('CADASTROS_OU_CALENDARIO_DIVERGENTES');
  if(consulta('PRAGMA foreign_key_check').length)falhar('VIOLACAO_FK');
  a.aplicadas=pendentes;a.concluida_em=new Date().toISOString();save();return pendentes.length;
 }
