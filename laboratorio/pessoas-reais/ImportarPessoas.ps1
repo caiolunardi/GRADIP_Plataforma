@@ -1,7 +1,7 @@
 [CmdletBinding()]
-param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais, [switch]$AtualizarFormularios, [string]$HistoricoTrt, [string]$HistoricoHab, [string]$Disciplinas, [string]$Regras, [switch]$AbaHistorica, [ValidateSet('','Pendente','Concluido')][string]$SemSituacao = '')
+param([string]$Arquivo, [switch]$Plano, [switch]$AtualizarPortal, [switch]$AtualizarPortais, [switch]$AtualizarFormularios, [string]$HistoricoTrt, [string]$HistoricoHab, [string]$HistoricoExc, [string]$HistoricoTrp, [string]$Disciplinas, [string]$Regras, [switch]$AbaHistorica, [ValidateSet('','Pendente','Concluido')][string]$SemSituacao = '')
 $ErrorActionPreference = 'Stop'
-$modoAtualizacaoGradip = $AtualizarPortal -or $AtualizarPortais -or $AtualizarFormularios -or [bool]$HistoricoTrt -or [bool]$HistoricoHab -or [bool]$Disciplinas -or [bool]$Regras
+$modoAtualizacaoGradip = $AtualizarPortal -or $AtualizarPortais -or $AtualizarFormularios -or [bool]$HistoricoTrt -or [bool]$HistoricoHab -or [bool]$HistoricoExc -or [bool]$HistoricoTrp -or [bool]$Disciplinas -or [bool]$Regras
 $raizCodigo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $operacaoGradip = Join-Path $env:LOCALAPPDATA 'GRADIP\Pessoas-reais'
 $dadosGradip = Join-Path $operacaoGradip 'dados-20261129'
@@ -68,6 +68,14 @@ elseif ($HistoricoHab) {
   if ($AbaHistorica) { $argumentosGradip += '--aba-2021-2022' }
   if ($SemSituacao -eq 'Pendente') { $argumentosGradip += '--sem-situacao-pendente' }
   elseif ($SemSituacao -eq 'Concluido') { $argumentosGradip += '--sem-situacao-concluido' }
+}
+elseif ($HistoricoExc) {
+  if (-not (Test-Path -LiteralPath $HistoricoExc -PathType Leaf)) { throw 'CSV do historico nao localizado.' }
+  $argumentosGradip += @('--historico-exc',(Resolve-Path -LiteralPath $HistoricoExc).Path)
+}
+elseif ($HistoricoTrp) {
+  if (-not (Test-Path -LiteralPath $HistoricoTrp -PathType Leaf)) { throw 'CSV do historico nao localizado.' }
+  $argumentosGradip += @('--historico-trp',(Resolve-Path -LiteralPath $HistoricoTrp).Path)
 }
 elseif ($Disciplinas) {
   if (-not (Test-Path -LiteralPath $Disciplinas -PathType Leaf)) { throw 'Arquivo das disciplinas (.xlsx ou .csv) nao localizado.' }

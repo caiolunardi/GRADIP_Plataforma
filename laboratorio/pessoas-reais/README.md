@@ -149,6 +149,15 @@ Mesmo molde do TT. Antes, o `-AtualizarPortais` precisa ter aplicado a migration
 - Colunas lidas pelo título (Carimbo, Endereço de e-mail, Declaro..., Nº USP, Nome, E-mail USP, Ano de ingresso, ...trancamento..., ...programa..., Situação, Registro ID, E-mail Enviado, Data de Conclusão). Na aba de respostas, J (observações) e K (situação) são lidas pela posição quando o título está vazio.
 - Programas: "Bacharelado" e "Licenciatura" na mesma célula viram duas linhas. Sem nenhum dos dois, o pedido entra sem programa e aparece no plano.
 
+## Históricos da Exclusão e do Trancamento parcial (rodada 180)
+
+Mesmo molde do TT e da HAB: CSV da planilha de respostas do legado (Arquivo > Fazer download > CSV), plano na pasta privada, e só com execução o backup do D1, a carga em grupos de 10 pedidos inteiros e a conferência (pedidos migrados, disciplinas gravadas e chaves estrangeiras). Sem e-mail, sem publicar.
+
+- `ImportarPessoas.ps1 -HistoricoExc <arquivo.csv> -Plano`: Exclusão de disciplinas. As colunas são lidas pela **posição** (A–T), como no Painel e no gerenciador do legado: uma linha por disciplina, agrupadas pelo Pedido ID (L). Linha antiga sem Pedido ID vira um pedido sozinha. Cada linha com Situação (T) "Concluído" vira disciplina EXCLUIDA; o pedido fica concluído quando todas estão. A planilha não tem data de conclusão: vale a data do pedido, com nota no evento (contada em `conclusao_com_data_do_pedido`). Curso (G) vira as habilitações 0000/0100/0200.
+- `ImportarPessoas.ps1 -HistoricoTrp <arquivo.csv> -Plano`: Trancamento parcial. Colunas pelo **título** ("Disciplina 1" a "Disciplina 6" no formato "CÓDIGO - Nome", créditos, Justificativa, Situação, Observações, Data de Conclusão, Registro ID, E-mail Enviado). "Concluído" tranca todas as disciplinas do pedido, na data de conclusão do legado.
+- O legado só registra o pedido inteiro como concluído; nenhum item migrado sai INDEFERIDA, e `decidida_por` fica vazio (item migrado). Disciplina do catálogo pelo código atual ou anterior; fora do catálogo, fica o código e o nome do envio.
+- ID, identificação (Nº USP, depois e-mail; `CONFLITO_NUSP`/`SEM_CADASTRO`) e retomada sem duplicar como no TT. Recusadas no plano: carimbo ou e-mail inválido, disciplina sem código, nenhuma disciplina, mais de 6.
+
 ## Catálogo de disciplinas (rodadas 157 e 158, B3)
 
 Antes, o `-AtualizarPortais` precisa ter aplicado as migrations 0053 e 0055 (o modo recusa com `MIGRATION_0053_AUSENTE_RODE_ATUALIZAR_PORTAIS` ou `MIGRATION_0055_AUSENTE_RODE_ATUALIZAR_PORTAIS`).

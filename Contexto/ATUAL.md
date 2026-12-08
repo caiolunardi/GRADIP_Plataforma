@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Históricos da Exclusão e do Trancamento parcial — rodada 180 (08/12/2026)
+
+Importadores `-HistoricoExc` e `-HistoricoTrp` do operador, no molde do TT e da HAB: plano na pasta privada, depois backup, carga por pedidos inteiros e conferência. Concluído do legado vira EXCLUIDA ou TRANCADA em todas as disciplinas do pedido (o legado não tem resultado por disciplina); na Exclusão, sem data de conclusão, vale a do pedido. Sem migration, sem e-mail, adaptador sem mudança. **Candidata para revisão; nada importado.** [Registro da rodada](rodadas/2026-12-08-180-historicos-exc-trp.md).
+
 ## Gerenciador de setores — rodada 179 (08/12/2026)
 
 A pedido do responsável, o menu Setores passou a criar, editar, desativar e excluir setores com nome, sigla, tipo, localização, telefone e e-mail. Excluir só vale para setor sem uso nenhum; o que já tem vínculo, conta, acesso, disciplina ou grade continua sendo desativado. Setores virou menu da matriz do portal (1 consulta, 2 altera): de saída só o mestre o vê e ele libera a outros em Pessoas → Configurar acessos. Migration 0076 aditiva. **Candidata para revisão; não publicada.** [Registro da rodada](rodadas/2026-12-08-179-gerenciador-setores.md).

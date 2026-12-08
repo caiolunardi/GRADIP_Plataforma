@@ -73,7 +73,8 @@
 - [x] PC de casa: `-AtualizarPortais` (0056 e 0057), carga das disciplinas (`-Disciplinas <xlsx> -Plano`, depois sem `-Plano`) e publicação única (feito em 01/12/2026: 217 disciplinas, 399 ofertas, 236 requisitos).
 - [ ] Programar a janela do Trancamento parcial em Formulários e períodos.
 - [ ] Março de 2027: `TRP_LIBERADO=1` no Worker do portal real.
-- [ ] Importador do histórico da planilha TRANCAMENTO_PARCIAL_MATRICULA (com plano), em rodada própria.
+- [x] Importador do histórico da planilha TRANCAMENTO_PARCIAL_MATRICULA (`-HistoricoTrp`, com plano): rodada 180.
+- [ ] PC de casa: `-HistoricoTrp <csv> -Plano`, conferir as divergências e rodar sem `-Plano`.
 
 ## Exclusão de disciplinas — rodada 159
 
@@ -82,7 +83,8 @@
 - [ ] PC de casa: `-AtualizarPortais` (0056) e publicação única.
 - [ ] Programar a janela de Exclusão (retificação de matrícula) em Formulários e períodos.
 - [ ] Março de 2027: `EXC_LIBERADO=1` no Worker do portal real.
-- [ ] Importador do histórico da planilha de respostas (`-HistoricoExc`, com plano), em rodada própria.
+- [x] Importador do histórico da planilha de respostas (`-HistoricoExc`, com plano): rodada 180.
+- [ ] PC de casa: `-HistoricoExc <csv> -Plano`, conferir as divergências e rodar sem `-Plano`.
 - [ ] Depois de todos os formulários (incluindo grade horária): sistema de chamados, aberto também a usuários externos (dito em 01/12/2026).
 
 ## Consolidação no main — rodada 154
