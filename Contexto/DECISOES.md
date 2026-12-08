@@ -353,3 +353,7 @@ O responsável definiu a sequência **B10 → B8 → B9** e pediu deixar B11 par
 B10 mantém Estrutura Curricular e dados de preparação da grade, sem antecipar as áreas, permissões, preenchimento ou etapas do B11. O protótipo visual anterior não é aprovação dessas escolhas. Drive por setor permanece requisito do B11. BUSP/Intercâmbio seguem a premissa de preservar regras e funcionalidades conhecidas, completando as fontes faltantes antes de implementá-las.
 
 Esta decisão altera a ordem e o limite dos pacotes; não implementa o novo fluxo, não modifica Diplomas nem inicia publicação. [Rodada 172](rodadas/2026-12-04-172-ordem-b10-b8-b9.md).
+
+## Gerenciador de setores e acesso por menu (08/12/2026)
+
+O responsável pediu criar, editar e excluir setores com nome, sigla, localização, telefone e e-mail, para vincular as pessoas antes de testar o "ver como" das secretarias. Pessoas e Setores aparecem de saída só para ele, com liberdade de dar acesso a outros: Setores entra na matriz do portal (1 consulta, 2 altera), concedida só pelo mestre. Excluir apaga só o setor sem uso; com uso, desativar (encerrada_em), preservando o histórico. Ver [rodada 179](rodadas/2026-12-08-179-gerenciador-setores.md).

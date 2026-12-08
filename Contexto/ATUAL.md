@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Gerenciador de setores — rodada 179 (08/12/2026)
+
+A pedido do responsável, o menu Setores passou a criar, editar, desativar e excluir setores com nome, sigla, tipo, localização, telefone e e-mail. Excluir só vale para setor sem uso nenhum; o que já tem vínculo, conta, acesso, disciplina ou grade continua sendo desativado. Setores virou menu da matriz do portal (1 consulta, 2 altera): de saída só o mestre o vê e ele libera a outros em Pessoas → Configurar acessos. Migration 0076 aditiva. **Candidata para revisão; não publicada.** [Registro da rodada](rodadas/2026-12-08-179-gerenciador-setores.md).
+
 ## Reforços da auditoria — rodada 178 (07/12/2026)
 
 A pedido do responsável, os informativos viraram correção: o Worker confere a forma do id do Drive devolvido pelo adaptador (I-2); a migration 0072 trava contra alteração e exclusão as versões e documentos da Colação, os registros de Diplomas, as revisões de regras e o livro da Estrutura (I-1); e a rotina agendada do portal da equipe passou a fazer um lote pequeno por execução, porque a do #91 estouraria o limite de CPU do plano Free com a fila acumulada (E-7). **Candidata para revisão; não publicada.** A publicação aplica a 0072. [Reforços](../docs/auditorias/seguranca-banco-20261207/REFORCOS_20261207.md) · [Registro da rodada](rodadas/2026-12-07-178-reforcos-auditoria.md).

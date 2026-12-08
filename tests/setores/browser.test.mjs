@@ -12,7 +12,7 @@ import {sqlConfirmacao} from '../../laboratorio/trt-demo/cadastro-google.mjs';
 import {fixtureGoogle,instalarGoogleLocal,CADASTRO_LOCAL} from '../trt/piloto-google-fixture.mjs';
 import {claims} from '../banco/apoio/p3.mjs';
 
-const ARTEFATOS='/opt/cursor/artifacts';
+const ARTEFATOS=process.env.GRADIP_ARTEFATOS??mkdtempSync(join(tmpdir(),'gradip-setores-artefatos-'));
 
 test('Setores no Chromium: só o administrador vê a tela e o vínculo fica na ficha',{timeout:180000},async t=>{
  const f=await fixtureGoogle();
@@ -49,12 +49,30 @@ test('Setores no Chromium: só o administrador vê a tela e o vínculo fica na f
  assert.equal(await page.locator('a.nav-item[href="#/servidor/setores"]').isVisible(),true);
  await page.screenshot({path:join(ARTEFATOS,'setores-vazio.png'),fullPage:true});
  const form=page.locator('#setor-cadastro');
- await form.getByLabel('Nome',{exact:true}).fill('Setor Fictício Alfa');
+ await form.getByLabel('Nome do setor',{exact:true}).fill('Setor Fictício Alfa');
  await form.getByLabel('Sigla',{exact:true}).fill('FIA');
- await form.getByLabel('E-mail institucional',{exact:true}).fill('setor.ficticio@usp.br');
+ await form.getByLabel('Localização',{exact:true}).fill('Bloco Fictício, sala 1');
+ await form.getByLabel('Telefone',{exact:true}).fill('(11) 3091-0000');
+ await form.getByLabel('E-mail do setor',{exact:true}).fill('setor.ficticio@usp.br');
  await form.getByRole('button',{name:'Cadastrar setor',exact:true}).click();
  await page.getByText('Setor salvo.',{exact:true}).waitFor().catch(async e=>{throw new Error(e.message+'\n'+(await page.locator('[data-setores-host]').innerText()).slice(0,1500));});
  await page.getByRole('cell',{name:'FIA',exact:true}).waitFor();
+ await page.getByRole('cell',{name:'Bloco Fictício, sala 1',exact:true}).waitFor();
+ await page.getByRole('cell',{name:'(11) 3091-0000',exact:true}).waitFor();
+ // um segundo setor, sem uso, é editado e depois excluído
+ await form.getByLabel('Nome do setor',{exact:true}).fill('Setor Fictício Temporário');
+ await form.getByLabel('Sigla',{exact:true}).fill('FIT');
+ await form.getByRole('button',{name:'Cadastrar setor',exact:true}).click();
+ await page.getByRole('cell',{name:'FIT',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Editar FIT',exact:true}).click();
+ await page.locator('#setor-cadastro').getByLabel('Localização',{exact:true}).fill('Sala provisória');
+ await page.getByRole('button',{name:'Salvar setor',exact:true}).click();
+ await page.getByRole('cell',{name:'Sala provisória',exact:true}).waitFor();
+ page.once('dialog',d=>d.accept());
+ await page.getByRole('button',{name:'Excluir FIT',exact:true}).click();
+ await page.getByText('Setor FIT excluído.',{exact:true}).waitFor();
+ assert.equal(await page.getByRole('cell',{name:'FIT',exact:true}).count(),0);
+ assert.equal((await c.db.prepare("SELECT count(*) n FROM ins_unidades WHERE sigla='FIT'").first()).n,0);
  await page.screenshot({path:join(ARTEFATOS,'setores-cadastro.png'),fullPage:true});
  await page.goto(equipe+'/#/servidor/pessoas');
  await page.getByRole('button',{name:'Nova pessoa',exact:true}).click();
@@ -69,5 +87,11 @@ test('Setores no Chromium: só o administrador vê a tela e o vínculo fica na f
  await page.getByText('Alterações salvas.',{exact:true}).waitFor();
  const vinculo=await c.db.prepare("SELECT u.sigla FROM pes_vinculos v JOIN ins_unidades u ON u.id=v.unidade_id JOIN pes_pessoas p ON p.id=v.pessoa_id WHERE p.numero_usp='00987001' AND v.tipo_codigo='SERVIDOR' AND v.encerrado_em IS NULL").first();
  assert.equal(vinculo.sigla,'FIA');
+ // com vínculo, o setor fica sem o botão Excluir e mostra a pessoa
+ await page.goto(equipe+'/#/servidor/setores');
+ await page.getByRole('button',{name:'Editar FIA',exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Excluir FIA',exact:true}).count(),0);
+ assert.equal((await page.locator('tr[data-setor="FIA"] td').nth(6).innerText()).trim(),'1');
+ await page.screenshot({path:join(ARTEFATOS,'setores-em-uso.png'),fullPage:true});
  assert.deepEqual(erros,[]);
 });
