@@ -21,3 +21,9 @@
 .b7-escolhas {display:grid;gap:.25rem}
 .b7 td,.b7 dd {overflow-wrap:anywhere}
 @media(max-width:700px){.b7 .panel-head{display:block}.b7 .field-grid{grid-template-columns:1fr}.b7 .b7-actions>.btn{max-width:100%}.b7-etapas{display:grid}}
+/* Reutilizar + Visualizar (08/12/2026): o botão fica ao lado do arquivo. */
+[data-colacao-host] .col-reuso {display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .75rem}
+[data-colacao-host] .col-reuso>.trt-check {flex:0 1 auto}
+[data-colacao-host] .col-reuso>.btn {flex:none}
+[data-colacao-host] .col-reuso-msg:empty {display:none}
+[data-colacao-host] .col-reuso-msg {flex-basis:100%;color:var(--gradip-warning)}

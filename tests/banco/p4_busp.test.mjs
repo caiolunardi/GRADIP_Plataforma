@@ -198,6 +198,22 @@ test('BUSP: o aluno abre o próprio boletim pelo bilhete de leitura, só depois 
  assert.equal((await c.op('aluno','DOC.DOCUMENTO.ABRIR',{documento_id:bo.id,extra:1})).motivo,'CAMPO_INVALIDO');
 });
 
+// Reutilizar na Colação (08/12/2026): o aluno abre, para conferir, os
+// documentos que o formulário oferece para reaproveitar (RG e certidão),
+// mesmo sem pedido ligado (legado); histórico da equipe e documento de outra
+// pessoa continuam fora.
+test('Colação: o aluno abre pelo bilhete o RG que o formulário oferece para reutilizar; histórico da equipe e de outra pessoa, não',async t=>{
+ const c=await criar(t);
+ await c.db.prepare("UPDATE int_clientes SET conta_execucao='adaptador@exemplo.invalid',ativo=1 WHERE codigo='ADAPTADOR_WORKSPACE'").run();
+ const adaptador=identidadeDoAdaptador({cliente:'ADAPTADOR_WORKSPACE',contaExecucao:'adaptador@exemplo.invalid'});
+ const doc=(tipo,pessoa)=>{const d=id();return c.db.prepare("INSERT INTO doc_documentos (id,tipo_codigo,pessoa_id,origem,nome_arquivo,formato,tamanho_bytes,sha256,estado,drive_arquivo_id,recebido_em,transferido_em) VALUES (?1,?2,?3,'ENVIO_EQUIPE','legado.pdf','PDF',1200,?4,'NO_DRIVE','arquivo-ficticio-'||?1,?5,?5)").bind(d,tipo,pessoa,sha,AGORA).run().then(()=>d);};
+ const rg=await doc('RG',P.ALUNO),historico=await doc('HISTORICO_PSI',P.ALUNO),alheio=await doc('RG',P.OUTRA);
+ const r=await c.op('aluno','DOC.DOCUMENTO.ABRIR',{documento_id:rg});ok(r);assert.equal(Object.hasOwn(r.resultado,'drive_arquivo_id'),false);
+ const l=await leituraPeloToken(c.db,r.devolvido.leitura);const u=ok(await c.servico.alterar('DOC.LEITURA.USAR',{identidade:adaptador,execucao_id:id(),dados:{leitura_id:l.id}}));assert.equal(u.documento_id,rg);
+ assert.equal((await c.op('aluno','DOC.DOCUMENTO.ABRIR',{documento_id:historico})).motivo,'FORA_DO_ESCOPO');
+ assert.equal((await c.op('aluno','DOC.DOCUMENTO.ABRIR',{documento_id:alheio})).motivo,'FORA_DO_ESCOPO');
+});
+
 // Troca do anexo pelo aluno (08/12/2026): só enquanto o pedido está no estado
 // inicial; o antigo fica (DOC-R04), marcado pelo substituto.
 test('BUSP: o aluno troca o boletim enquanto o pedido está pendente de análise; depois, não',async t=>{
