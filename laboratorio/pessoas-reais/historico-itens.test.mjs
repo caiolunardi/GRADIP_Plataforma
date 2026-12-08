@@ -32,7 +32,9 @@ const CSV_TRP=[CAB_TRP,
 test('Históricos EXC/TRP: disciplina do texto, habilitações e cabeçalhos',()=>{
  assert.deepEqual(disciplinaDoTexto('psa 0001 - Nome  Fictício'),{codigo:'PSA0001',nome:'Nome Fictício'});
  assert.deepEqual(disciplinaDoTexto('PSA0001'),{codigo:'PSA0001',nome:null});
- assert.equal(disciplinaDoTexto('Nome sem código').invalida,true);assert.equal(disciplinaDoTexto(''),null);
+ assert.equal(disciplinaDoTexto('Nome sem código').invalida,true);
+ // Texto livre das respostas antigas (formas vistas na planilha real, nomes fictícios).
+ for(const [t,codigo,nome] of [['PSC2733 Nome Livre','PSC2733','Nome Livre'],['4703792 6 Nome Livre','4703792','Nome Livre'],['PSA2515 3 Nome Livre','PSA2515','Nome Livre'],['(PSA3312) Nome Livre','PSA3312','Nome Livre'],['Nome Livre - PSA2411','PSA2411','Nome Livre'],['Nome Livre (CAP0273)','CAP0273','Nome Livre'],['PSE 1646 - NOME','PSE1646','NOME'],['FBC0534-Nome','FBC0534','Nome'],['ACA0223  Nome','ACA0223','Nome']])assert.deepEqual(disciplinaDoTexto(t),{codigo,nome},t);assert.equal(disciplinaDoTexto(''),null);
  assert.deepEqual(habilitacoesDoTexto('Psicologia (Formação de Psicólogo) + Bacharelado + Licenciatura'),['0000','0100','0200']);
  assert.equal(conferirCabecalhoExc(CAB_EXC).situacao,19);
  assert.throws(()=>conferirCabecalhoExc(CAB_EXC.slice(0,12)),/SEM_SITUACAO/);

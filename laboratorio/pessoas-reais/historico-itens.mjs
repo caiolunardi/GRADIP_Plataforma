@@ -38,13 +38,21 @@ const sem=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
 const simNao=v=>{const n=sem(v);return n.startsWith('sim')?1:n.startsWith('nao')?0:null;};
 const concluida=v=>sem(v).includes('conclu');
 
-// "CÓDIGO - Nome" (o formulário grava assim); aceita também só o código.
+// "CÓDIGO - Nome" (o formulário grava assim). As respostas antigas eram
+// texto livre: "PSC2733 Atendimento", "(PSA3312) Nome", "Nome - PSA2411",
+// "Nome (CAP0273)", "PSE 1646 - NOME", "4703792 6 Nome" (número solto da
+// versão logo depois do código). O código é a sigla de 3 letras + 4
+// dígitos ou o número de 7 dígitos, em qualquer posição.
+const CODIGO_NO_TEXTO=/(?:^|[^A-Za-z0-9])([A-Za-z]{3})\s?(\d{4})(?![A-Za-z0-9])|(?:^|[^A-Za-z0-9])(\d{7})(?![A-Za-z0-9])/;
 export function disciplinaDoTexto(v){
  const s=String(v??'').trim();if(!s)return null;
- const m=/^\s*([A-Za-z0-9 ]{3,16}?)\s*(?:[-–—:]\s*(.*))?$/.exec(s);
- const codigo=normalizarCodigo(m?.[1]??'');
+ const m=CODIGO_NO_TEXTO.exec(s);
+ const codigo=m?normalizarCodigo(m[3]??(m[1]+m[2])):'';
  if(!m||!CODIGO.test(codigo))return {invalida:true,texto:s.slice(0,300)};
- const nome=(m[2]??'').trim().replace(/\s+/g,' ').slice(0,300)||null;
+ const inicio=m.index+(/^[A-Za-z0-9]/.test(m[0])?0:1);
+ let resto=(s.slice(0,inicio)+' '+s.slice(m.index+m[0].length)).replace(/\(\s*\)/g,' ');
+ if(inicio<=1)resto=resto.replace(/^[\s()]*\d\s+(?=\D)/,' ');
+ const nome=resto.replace(/^[\s()\-–—:]+|[\s()\-–—:]+$/g,'').replace(/\s+/g,' ').slice(0,300)||null;
  return {codigo,nome};
 }
 

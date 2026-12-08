@@ -18,3 +18,7 @@ Base: `main` em `6d7d188`. Branch `claude/historico-exc-trp-20261208`.
 - `operacao`, `historico-trt`, `historico-hab` e `atualizar-portal` 17/17.
 
 Sem migration, publicação, D1 remoto ou e-mail. O adaptador não muda.
+
+## Ajuste depois do primeiro plano real (08/12/2026, noite)
+
+O `-Plano` na planilha real da Exclusão recusou 24 linhas e o do Parcial 3, todas por `DISCIPLINA_SEM_CODIGO`: as respostas antigas são texto livre ("PSC2733 Nome", "(PSA3312) Nome", "Nome - PSA2411", "Nome (CAP0273)", "PSE 1646 - NOME", "4703792 6 Nome"). O leitor passou a achar o código (3 letras + 4 dígitos, ou 7 dígitos) em qualquer posição e a tirar do nome o número solto logo depois do código. "Até 2021" no ingresso segue como aviso (ano vazio). Pedido ID fora do formato segue como aviso: a linha vira um pedido sozinha.
