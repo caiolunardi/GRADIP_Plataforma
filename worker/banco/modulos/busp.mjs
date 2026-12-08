@@ -6,6 +6,7 @@ import {recebimento,validarRecebimento,pedidoGravado,mudancaDeEstado,notificacao
 import {alteracao} from './aud.mjs';
 import {servicoAberto} from './ins.mjs';
 import {anexosNoEnvio,validarAnexos,anexoDaEquipe,novoBilhete,resumoDoBilhete} from './doc.mjs';
+import {emitirLeitura} from './doc/doc-leitura.mjs';
 import {instrucoesDeMensagem} from './int.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {todas} from '../d1.mjs';
@@ -180,6 +181,18 @@ export const operacoes=[
    m.devolver={bilhetes:{recibo:recibo.token,recolhimento:rec.token}};return m;},
   resultado:pedidoGravado},
 ];
+// A equipe abre o anexo dentro do portal (08/12/2026): a prévia do Drive num
+// iframe pedia login do Google (o navegador barra o cookie do Drive dentro do
+// portal). Agora é como no Licita e na Colação: bilhete de leitura, o
+// adaptador lê no Drive e a página confere o SHA-256 antes de mostrar.
+// A Contabilidade só abre anexos de perda ou extravio (DOC-R09).
+const abrirAnexo=(codigo,menu,extra='')=>({codigo,natureza:'LEITURA',exige:'PERFIL',entidade:'sol_solicitacoes',escopo:EQUIPE,menu,uuids:['id','documento_id'],entidadeId:d=>d.id,
+ validar:d=>!d||!ehUuid(d.id)||!ehUuid(d.documento_id)||Object.keys(d).some(k=>!['id','documento_id'].includes(k))?{motivo:'CAMPO_INVALIDO'}:null,
+ montar:async({dados:d})=>{const r=await emitirLeitura('$doc',codigo);return {...r,params:{...r.params,doc:d.documento_id},
+  precondicao:[['documento_do_pedido','DOCUMENTO_INDISPONIVEL',`EXISTS(SELECT 1 FROM doc_solicitacao_documentos AS l JOIN doc_documentos AS d ON d.id=l.documento_id JOIN busp_pedidos AS b ON b.solicitacao_id=l.solicitacao_id WHERE l.solicitacao_id=$entidade AND d.id=$doc AND d.estado='NO_DRIVE'${extra})`]],
+  leituras:[`SELECT json_object('documento_id',id,'versao',versao,'sha256',sha256,'formato',formato,'nome_arquivo',nome_arquivo,'tamanho_bytes',tamanho_bytes) dados FROM doc_documentos WHERE id=$doc AND ${MARCA}`]};},
+ resultado:parse});
+operacoes.push(abrirAnexo('BUSP.DOCUMENTO.ABRIR','gerenciador-busp'),abrirAnexo('BUSP.FINANCEIRO.DOCUMENTO_ABRIR','painel-financeiro'," AND b.caso='PERDA_EXTRAVIO'"));
 
 async function bilheteDe(arquivo,rotulo){
  const token=novoBilhete(),prefixo=rotulo==='Recibo'?'recibo':'recolhimento';
