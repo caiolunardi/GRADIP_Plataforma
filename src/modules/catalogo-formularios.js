@@ -4,8 +4,8 @@ import {seloComposto} from '../../shared/intercambio-selo.mjs';
 import {textoReabertura} from '../../shared/intercambio-texto.mjs';
 import {filtrarServicosAluno} from '../ui/aluno-secoes.js';
 // Formulários integrados ao portal com selo de prazo: TT (B1), HAB (B2), EXC (B4),
-// TRP (B5) e 2ª via do BUSP (B8). Card fora desta lista fica em "Consultando prazo…".
-const NATIVOS=['trancamento-total','abertura-form','exclusao-form','trancamento-parcial','busp-form'];
+// TRP (B5), 2ª via do BUSP (B8) e Colação (B7). Card fora desta lista fica em "Consultando prazo…".
+const NATIVOS=['trancamento-total','abertura-form','exclusao-form','trancamento-parcial','busp-form','colacao-form'];
 export function criarControleCatalogo({config=trtConfig,fetchImpl=globalThis.fetch}={}){
  let host,abort,geracao=0,consulta=0,timer;
  const data=v=>new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
