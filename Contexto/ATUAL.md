@@ -107,7 +107,7 @@ S-01 restringe o CC do TRT aos contatos atuais da mesma pessoa, inclusive na rem
 
 ## Anexos dos formulários — rodada 163 (02/12/2026)
 
-O anexo só entra pelo campo do formulário (DOC-R11): o envio do pedido grava cada anexo com o nome "Rótulo do campo - Nome completo - protocolo.ext" e a ligação ao pedido; a página pede o bilhete de cada anexo (`DOC.ANEXO.LIBERAR`, migration 0060) e manda o arquivo ao adaptador. "Meus documentos" ficou só leitura; o envio avulso saiu do portal real. A equipe vê os anexos na ficha com "Visualizar" (prévia do Drive no app) e "Abrir no Drive". Os componentes ficam prontos e entram no primeiro formulário com anexo (B7). Detalhes em [rodadas/2026-12-02-163-anexos-dos-formularios.md](rodadas/2026-12-02-163-anexos-dos-formularios.md).
+O anexo só entra pelo campo do formulário (DOC-R11): o envio do pedido grava cada anexo com o nome "Rótulo do campo - Nome completo - protocolo.ext" e a ligação ao pedido; a página pede o bilhete de cada anexo (`DOC.ANEXO.LIBERAR`, migration 0060) e manda o arquivo ao adaptador. "Meus documentos" ficou só leitura; o envio avulso saiu do portal real. A equipe vê os anexos na ficha com "Visualizar" (desde 08/12/2026, o arquivo vem pelo bilhete de leitura e abre numa janela do portal com "Baixar"; a prévia do Drive e o "Abrir no Drive" saíram). Os componentes ficam prontos e entram no primeiro formulário com anexo (B7). Detalhes em [rodadas/2026-12-02-163-anexos-dos-formularios.md](rodadas/2026-12-02-163-anexos-dos-formularios.md).
 
 ## Anexos na pasta do aluno (conexão com o Drive) — rodada 162 (01/12/2026)
 

@@ -6,7 +6,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {formatoDoConteudo,prepararAnexo,lerCamposDeAnexo,resumoDosAnexos,transferirAnexo,enviarAnexosDoPedido,campoAnexo,renderDocumentos,renderAnexosDoPedido,renderVisualizador,linkDoDrive,previaDoDrive,LIMITE_BYTES} from '../../src/modules/anexos.js';
+import {formatoDoConteudo,prepararAnexo,lerCamposDeAnexo,resumoDosAnexos,transferirAnexo,enviarAnexosDoPedido,campoAnexo,renderDocumentos,renderAnexosDoPedido,renderVisualizadorLocal,idDoDriveValido,LIMITE_BYTES} from '../../src/modules/anexos.js';
 
 const URL_WEBAPP='https://script.google.com/macros/s/AKfycbFicticioFicticioFicticio123/exec';
 const arquivo=(conteudo,name='comprovante.pdf')=>{const b=Buffer.from(conteudo);return {name,size:b.length,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};};
@@ -70,19 +70,16 @@ test('Meus documentos: só leitura, com nome, situação e pedido, sem ID do Dri
  assert.match(renderDocumentos({dados:{pasta:'PRONTA',documentos:[{...dados.documentos[0],nome_arquivo:'<img src=x>'}]}}),/&lt;img/);
 });
 
-test('Equipe: anexos na ficha com Visualizar (prévia do Drive no app) e Abrir no Drive; sem ID válido, só a situação',()=>{
- assert.equal(linkDoDrive(DRIVE),`https://drive.google.com/file/d/${DRIVE}/view`);
- assert.equal(previaDoDrive(DRIVE),`https://drive.google.com/file/d/${DRIVE}/preview`);
- assert.equal(linkDoDrive('x"><script>'),null);assert.equal(previaDoDrive(null),null);
+test('Equipe: anexos na ficha só com Visualizar (sem link nem ID do Drive na página); sem ID válido, só a situação',()=>{
+ assert.equal(idDoDriveValido(DRIVE),true);assert.equal(idDoDriveValido('x"><script>'),false);assert.equal(idDoDriveValido(null),false);
  const anexos=[{id:'a',campo:'RG ou CIN',nome_arquivo:'RG ou CIN - Pessoa - COL-1.pdf',formato:'PDF',tamanho_bytes:4096,estado:'NO_DRIVE',recebido_em:'2027-03-01T12:00:00.000Z',drive_arquivo_id:DRIVE},
   {id:'b',campo:'Certidão',nome_arquivo:'Certidão - Pessoa - COL-1.jpg',formato:'JPEG',tamanho_bytes:900,estado:'FALHA_TRANSFERENCIA',recebido_em:'2027-03-01T12:00:00.000Z',drive_arquivo_id:null}];
  const html=renderAnexosDoPedido(anexos);
  assert.match(html,/<h3 id="anexos-do-pedido-titulo">Anexos<\/h3>/);
  assert.equal((html.match(/data-anexo-visualizar/g)??[]).length,1);
- assert.match(html,new RegExp(`data-drive-id="${DRIVE}"`));assert.match(html,/target="_blank" rel="noopener noreferrer"/);
+ assert.ok(!html.includes(DRIVE));assert.ok(!/drive\.google\.com|Abrir no Drive|target="_blank"/.test(html));
  assert.match(html,/Não chegou/);assert.equal(renderAnexosDoPedido([]),'');assert.equal(renderAnexosDoPedido(undefined),'');
- const v=renderVisualizador({nome:'RG <x>.pdf',driveId:DRIVE});
- assert.match(v,/role="dialog" aria-modal="true"/);assert.match(v,new RegExp(`<iframe title="Conteúdo de RG &lt;x&gt;\\.pdf" src="https://drive\\.google\\.com/file/d/${DRIVE}/preview"`));
- assert.match(v,/data-dialog-initial aria-label="Fechar visualização"/);assert.match(v,/class="modal-backdrop /);
- assert.equal(renderVisualizador({nome:'x',driveId:'javascript:alert(1)'}),'');
+ const v=renderVisualizadorLocal({nome:'RG <x>.pdf',url:'blob:x',formato:'PDF',nota:'n'});
+ assert.match(v,/role="dialog" aria-modal="true"/);assert.match(v,/Baixar/);assert.ok(!/Abrir no Drive|drive\.google\.com/.test(v));
+ assert.match(v,/data-dialog-initial aria-label="Fechar visualização"/);
 });

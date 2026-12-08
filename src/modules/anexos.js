@@ -10,8 +10,10 @@
 //    do adaptador, que grava na pasta do aluno no Drive (enviarAnexosDoPedido).
 // O aluno vê o nome e a situação (DOC.DOCUMENTOS.CONSULTAR) e abre o anexo
 // numa janela do portal (DOC.DOCUMENTO.ABRIR, sem acesso ao Drive);
-// a equipe vê os anexos na ficha do pedido, com "Visualizar" (prévia do
-// Drive dentro do app) e "Abrir no Drive" (renderAnexosDoPedido).
+// a equipe vê os anexos na ficha do pedido, com "Visualizar", que traz o
+// arquivo pelo bilhete de leitura e mostra numa janela do portal
+// (renderAnexosDoPedido e ligarVisualizadorPorBilhete). O portal não leva
+// mais ao Drive: quem precisa do arquivo usa "Baixar" na janela (08/12/2026).
 import {criarClienteTrt,trtConfig} from './trancamento-total.js';
 import {esc} from '../ui/escape.js';
 import {createDialogController} from '../ui/dialog.js';
@@ -196,44 +198,17 @@ export function criarControleDocumentos({config=trtConfig,fetchImpl=globalThis.f
 }
 
 // ---- Equipe: anexos na ficha do pedido (DOC-R11) ----
-// O arquivo nunca passa pelo Worker (DOC-R05): "Visualizar" abre a prévia
-// do próprio Drive dentro do app, e "Abrir no Drive" abre o arquivo lá. Os
-// dois dependem da permissão da conta Google da pessoa na pasta do aluno.
+// "Visualizar" só aparece para anexo que já chegou ao Drive (ID válido). O
+// arquivo vem pelo bilhete de leitura (ligarVisualizadorPorBilhete); a prévia
+// do Drive num iframe pedia login do Google e foi retirada (08/12/2026).
 const DRIVE_ID=/^[A-Za-z0-9_-]{10,200}$/;
-export const linkDoDrive=id=>DRIVE_ID.test(id??'')?`https://drive.google.com/file/d/${id}/view`:null;
-export const previaDoDrive=id=>DRIVE_ID.test(id??'')?`https://drive.google.com/file/d/${id}/preview`:null;
+export const idDoDriveValido=id=>DRIVE_ID.test(id??'');
 export function renderAnexosDoPedido(anexos){
  if(!Array.isArray(anexos)||!anexos.length)return '';
- const item=a=>{const link=linkDoDrive(a.drive_arquivo_id);
-  const acoes=link?`<div class="anexos-acoes"><button type="button" class="btn btn-outline" data-anexo-visualizar data-id="${esc(a.id)}" data-drive-id="${esc(a.drive_arquivo_id)}" data-nome="${esc(a.nome_arquivo)}">Visualizar<span class="visually-hidden"> ${esc(a.nome_arquivo)}</span></button><a class="btn btn-secondary" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir no Drive<span class="visually-hidden"> ${esc(a.nome_arquivo)} (abre em nova aba)</span></a></div>`:'';
+ const item=a=>{
+  const acoes=idDoDriveValido(a.drive_arquivo_id)?`<div class="anexos-acoes"><button type="button" class="btn btn-outline" data-anexo-visualizar data-id="${esc(a.id)}" data-nome="${esc(a.nome_arquivo)}">Visualizar<span class="visually-hidden"> ${esc(a.nome_arquivo)}</span></button></div>`:'';
   return `<li${a.substituido?' class="anexos-antigo"':''}><span class="anexos-campo">${esc(a.campo)}</span><strong>${esc(a.nome_arquivo)}</strong> ${situacao(a.estado,SITUACAO)}${marcaTroca(a)}<small>${esc(a.formato??'')}${a.tamanho_bytes?' · '+esc(tamanho(a.tamanho_bytes)):''}${a.recebido_em?' · '+esc(data(a.recebido_em)):''}</small>${acoes}</li>`;};
  return `<section class="anexos anexos-do-pedido" aria-labelledby="anexos-do-pedido-titulo"><h3 id="anexos-do-pedido-titulo">Anexos</h3><ul class="anexos-lista">${anexos.map(item).join('')}</ul></section>`;
-}
-export function renderVisualizador({nome,driveId}){
- const previa=previaDoDrive(driveId),link=linkDoDrive(driveId);
- if(!previa)return '';
- return `<div class="modal-backdrop anexo-visualizador-fundo" data-anexo-fundo><section class="modal-dialog anexo-visualizador" role="dialog" aria-modal="true" aria-labelledby="anexo-visualizador-titulo">
-<header><h2 id="anexo-visualizador-titulo" title="${esc(nome)}">${esc(nome)}</h2><div class="anexo-visualizador-acoes"><a class="btn btn-secondary" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir no Drive<span class="visually-hidden"> (abre em nova aba)</span></a><button type="button" class="icon-btn" data-anexo-fechar data-dialog-initial aria-label="Fechar visualização">×</button></div></header>
-<div class="anexo-visualizador-corpo"><iframe title="Conteúdo de ${esc(nome)}" src="${esc(previa)}" allow="fullscreen" referrerpolicy="no-referrer"></iframe></div>
-<p class="anexo-visualizador-nota">A prévia vem do Google Drive e só abre para quem tem acesso à pasta do aluno.</p></section></div>`;
-}
-// Liga "Visualizar" num host (a ficha do gerenciador): abre a janela com
-// foco no fechar, Tab preso, Esc ou clique fora fecham e o foco volta ao
-// botão que abriu.
-export function ligarVisualizador(host,{root=globalThis.document?.getElementById('app')??globalThis.document?.body,doc=globalThis.document,signal}={}){
- let dialogo=null;
- const fechar=()=>dialogo?.close();
- dialogo=createDialogController(root,doc,fechar);
- host.addEventListener('click',e=>{
-  const b=e.target.closest?.('[data-anexo-visualizar]');
-  if(!b||!host.contains(b))return;
-  e.preventDefault();
-  const markup=renderVisualizador({nome:b.dataset.nome??'Anexo',driveId:b.dataset.driveId});
-  if(!markup||!dialogo.open(markup))return;
-  const fundo=root.querySelector('[data-anexo-fundo]');
-  fundo?.addEventListener('click',ev=>{if(ev.target===fundo||ev.target.closest('[data-anexo-fechar]'))fechar();});
- },signal?{signal}:undefined);
- return {fechar,aberto:()=>dialogo.isOpen()};
 }
 
 // ---- Janela com o conteúdo do arquivo (08/12/2026) ----
@@ -242,11 +217,10 @@ export function ligarVisualizador(host,{root=globalThis.document?.getElementById
 // O tipo do blob vem do conteúdo (PDF, PNG ou JPEG), nunca do nome; a URL
 // blob: é revogada ao fechar. Como os comprovantes do Licita.
 const TIPO_DO_FORMATO={PDF:'application/pdf',PNG:'image/png',JPEG:'image/jpeg'};
-export function renderVisualizadorLocal({nome,url,formato,nota,driveId}){
- const drive=linkDoDrive(driveId),abrirDrive=drive?`<a class="btn btn-secondary" href="${esc(drive)}" target="_blank" rel="noopener noreferrer">Abrir no Drive<span class="visually-hidden"> (abre em nova aba)</span></a>`:'';
+export function renderVisualizadorLocal({nome,url,formato,nota}){
  const corpo=formato==='PDF'?`<iframe title="Conteúdo de ${esc(nome)}" src="${esc(url)}"></iframe>`:`<img src="${esc(url)}" alt="Prévia de ${esc(nome)}">`;
  return `<div class="modal-backdrop anexo-visualizador-fundo" data-anexo-fundo><section class="modal-dialog anexo-visualizador" role="dialog" aria-modal="true" aria-labelledby="anexo-visualizador-titulo">
-<header><h2 id="anexo-visualizador-titulo" title="${esc(nome)}">${esc(nome)}</h2><div class="anexo-visualizador-acoes">${abrirDrive}<a class="btn btn-secondary" href="${esc(url)}" download="${esc(nome)}">Baixar<span class="visually-hidden"> ${esc(nome)}</span></a><button type="button" class="icon-btn" data-anexo-fechar data-dialog-initial aria-label="Fechar visualização">×</button></div></header>
+<header><h2 id="anexo-visualizador-titulo" title="${esc(nome)}">${esc(nome)}</h2><div class="anexo-visualizador-acoes"><a class="btn btn-secondary" href="${esc(url)}" download="${esc(nome)}">Baixar<span class="visually-hidden"> ${esc(nome)}</span></a><button type="button" class="icon-btn" data-anexo-fechar data-dialog-initial aria-label="Fechar visualização">×</button></div></header>
 <div class="anexo-visualizador-corpo anexo-previa-local-corpo">${corpo}</div>
 <p class="anexo-visualizador-nota">${esc(nota)}</p></section></div>`;
 }
@@ -254,13 +228,13 @@ export function criarJanelaDeArquivo({root=globalThis.document?.getElementById('
  let url=null;
  const dialogo=createDialogController(root,doc,()=>fechar());
  function fechar(){dialogo.close();if(url){URL.revokeObjectURL(url);url=null;}}
- function abrir({nome,conteudo,nota,driveId}){
+ function abrir({nome,conteudo,nota}){
   return (async()=>{
    const bytes=conteudo instanceof Uint8Array?conteudo:new Uint8Array(await conteudo.slice(0,16).arrayBuffer());
    const formato=formatoDoConteudo(bytes);if(!formato)throw falha('FORMATO_NAO_ACEITO');
    if(url)URL.revokeObjectURL(url);
    url=URL.createObjectURL(new Blob([conteudo],{type:TIPO_DO_FORMATO[formato]}));
-   if(!dialogo.open(renderVisualizadorLocal({nome,url,formato,nota,driveId})))return false;
+   if(!dialogo.open(renderVisualizadorLocal({nome,url,formato,nota})))return false;
    const fundo=root.querySelector('[data-anexo-fundo]');
    fundo?.addEventListener('click',ev=>{if(ev.target===fundo||ev.target.closest('[data-anexo-fechar]'))fechar();});
    return true;
@@ -314,16 +288,16 @@ export async function lerAnexoPorBilhete({api,operacao,dados,documento_id,envioU
 
 // Equipe: "Visualizar" na ficha do pedido traz o arquivo pelo bilhete de
 // leitura e mostra na janela, sem depender do login do Google dentro do
-// portal (o navegador barra o cookie do Drive num iframe). "Abrir no Drive"
-// continua na janela, para quem quiser o arquivo lá.
+// portal (o navegador barra o cookie do Drive num iframe). A janela tem
+// "Baixar"; o portal não abre o Drive.
 export function ligarVisualizadorPorBilhete(host,{api,operacao,pedido,config=trtConfig,fetchImpl=globalThis.fetch,signal,aoErrar=()=>{}}){
  const janela=criarJanelaDeArquivo();let ocupado=false;
  host.addEventListener('click',async e=>{
   const b=e.target.closest?.('[data-anexo-visualizar]');if(!b||!host.contains(b))return;e.preventDefault();if(ocupado)return;
   ocupado=true;const rotulo=b.firstChild?.textContent;b.disabled=true;if(b.firstChild)b.firstChild.textContent='Abrindo…';
   try{const {bytes}=await lerAnexoPorBilhete({api,operacao:operacao(),dados:{id:pedido(),documento_id:b.dataset.id},documento_id:b.dataset.id,envioUrl:await urlDeEnvio({config,fetchImpl}),fetchImpl});
-   await janela.abrir({nome:b.dataset.nome??'Anexo',conteudo:bytes,driveId:b.dataset.driveId,nota:'Arquivo lido na pasta do aluno no Drive e conferido pelo código de integridade.'});}
-  catch(err){aoErrar(err.codigo==='CONTEUDO_DIVERGENTE'?'O arquivo no Drive não confere com o que foi enviado. Abra no Drive para conferir.':err.message||MENSAGENS.LEITURA_INDISPONIVEL);}
+   await janela.abrir({nome:b.dataset.nome??'Anexo',conteudo:bytes,nota:'Arquivo lido na pasta do aluno no Drive e conferido pelo código de integridade.'});}
+  catch(err){aoErrar(err.codigo==='CONTEUDO_DIVERGENTE'?'O arquivo no Drive não confere com o que foi enviado. Confira a pasta do aluno no Drive.':err.message||MENSAGENS.LEITURA_INDISPONIVEL);}
   finally{ocupado=false;if(b.isConnected){b.disabled=false;if(b.firstChild)b.firstChild.textContent=rotulo;}}
  },signal?{signal}:undefined);
  return janela;
