@@ -125,6 +125,8 @@ const SITUACAO_ALUNO={...SITUACAO,FALHA_TRANSFERENCIA:'Não chegou, procure o Se
 const PASTA={A_ESCOLHER:MENSAGENS.PASTA_DO_ALUNO_A_ESCOLHER,INDISPONIVEL:MENSAGENS.PASTA_DO_ALUNO_INDISPONIVEL,SEM_NUMERO_USP:MENSAGENS.NUMERO_USP_AUSENTE};
 const data=v=>v?new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'';
 const tamanho=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
+// Troca pelo aluno (08/12/2026): o antigo fica, marcado; o novo diz que é troca.
+const marcaTroca=(d,quem=' pelo aluno')=>d.substituido?` <span class="anexos-situacao anexos-substituido">Substituído${quem}</span>`:d.troca?' <span class="anexos-situacao anexos-troca">Enviado no lugar do anterior</span>':'';
 const situacao=(estado,mapa)=>`<span class="anexos-situacao anexos-${esc(String(estado).toLowerCase())}">${esc(mapa[estado]??estado)}</span>`;
 export const documentosHost=()=>'<section data-documentos-host aria-label="Meus documentos"></section>';
 
@@ -135,7 +137,8 @@ export function renderDocumentos(s){
  if(doPedido&&!documentos.length)return '';
  const reenviar=d=>d.pode_reenviar?`<form class="anexos-reenviar" data-anexo-reenviar="${esc(d.id)}"><label class="field"><span>O arquivo não chegou. Escolha de novo o mesmo arquivo</span><input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png" required ${s.enviando?'disabled':''}></label><button class="btn btn-secondary" type="submit" ${s.enviando?'disabled':''}>${s.enviando===d.id?'Enviando…':'Enviar de novo'}</button></form>`:'';
  const ver=d=>d.estado==='NO_DRIVE'&&d.solicitacao_id?`<div class="anexos-acoes"><button type="button" class="btn btn-outline" data-anexo-abrir="${esc(d.id)}" ${s.abrindo?'disabled':''}>${s.abrindo===d.id?'Abrindo…':'Visualizar'}<span class="visually-hidden"> ${esc(d.nome_arquivo)}</span></button></div>`:'';
- const lista=documentos.length?`<ul class="anexos-lista">${documentos.map(d=>`<li><strong>${esc(d.nome_arquivo)}</strong> ${situacao(d.estado,SITUACAO_ALUNO)}<small>${esc(d.tipo)} · ${esc(tamanho(d.tamanho_bytes??0))} · ${esc(data(d.recebido_em))}${d.protocolo?' · pedido '+esc(d.protocolo):''}</small>${ver(d)}${reenviar(d)}</li>`).join('')}</ul>`:'<p>Você ainda não enviou documentos pelos formulários.</p>';
+ const trocar=d=>d.pode_trocar?`<details class="anexos-trocar"><summary>Trocar arquivo</summary><form data-anexo-trocar="${esc(d.id)}"><p>O pedido ainda não foi analisado, então você pode mandar outro arquivo no lugar deste. O anterior fica guardado, marcado como substituído.</p><label class="field"><span>Novo arquivo</span><input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png" required ${s.enviando?'disabled':''}></label><button class="btn btn-secondary" type="submit" ${s.enviando?'disabled':''}>${s.enviando===d.id?'Enviando…':'Enviar no lugar'}</button></form></details>`:'';
+ const lista=documentos.length?`<ul class="anexos-lista">${documentos.map(d=>`<li><strong>${esc(d.nome_arquivo)}</strong> ${situacao(d.estado,SITUACAO_ALUNO)}${marcaTroca(d,'')}<small>${esc(d.tipo)} · ${esc(tamanho(d.tamanho_bytes??0))} · ${esc(data(d.recebido_em))}${d.protocolo?' · pedido '+esc(d.protocolo):''}</small>${ver(d)}${reenviar(d)}${trocar(d)}</li>`).join('')}</ul>`:'<p>Você ainda não enviou documentos pelos formulários.</p>';
  const aviso=PASTA[pasta]?`<p class="notice notice-warning">${esc(PASTA[pasta])}</p>`:'';
  const msg=s.msg?`<p class="notice ${s.msgErro?'notice-warning':'notice-info'}" role="${s.msgErro?'alert':'status'}">${esc(s.msg)}</p>`:'';
  if(doPedido)return `<section class="panel anexos"><h2>Anexos deste pedido</h2>${msg}<p>Os documentos que você anexou a este pedido, guardados na sua pasta no Serviço de Graduação.</p>${aviso}${lista}</section>`;
@@ -167,6 +170,18 @@ export function criarControleDocumentos({config=trtConfig,fetchImpl=globalThis.f
   catch(e){s.msgErro=true;s.msg=e.codigo==='ARQUIVO_DIFERENTE'?'Esse não é o mesmo arquivo do pedido. Escolha o arquivo que você anexou.':e.message||'Não foi possível enviar agora. Tente de novo.';}
   finally{s.enviando=null;await carregar();}
  }
+ // Troca do anexo enquanto o pedido não foi analisado (08/12/2026): registra
+ // o novo no lugar do antigo e manda o arquivo pelo caminho de sempre.
+ async function trocar(form){
+  const d=s.dados?.documentos?.find(x=>x.id===form.dataset.anexoTrocar);if(!d||s.enviando)return;
+  s.enviando=d.id;s.msg='';s.msgErro=false;paint();
+  try{const p=await prepararAnexo(form.querySelector('input[type=file]')?.files?.[0],d.tipo_codigo);
+   const {id,formato,tamanho_bytes,sha256}=p.anexo;await api.operacao('DOC.ANEXO.TROCAR',{documento_id:d.id,novo:{id,formato,tamanho_bytes,sha256}});
+   try{await transferirAnexo({api,preparado:p,envioUrl:await urlDeEnvio({config,fetchImpl}),fetchImpl});s.msg='Arquivo trocado. O novo aparece como Recebido quando chegar à sua pasta.';}
+   catch(e){s.msgErro=true;s.msg='A troca foi registrada, mas o arquivo novo não chegou. Use "Enviar de novo" com o mesmo arquivo.';}}
+  catch(e){s.msgErro=true;s.msg=e.codigo==='TROCA_INDISPONIVEL'?'Este anexo não pode mais ser trocado: o pedido já está em análise.':e.message||'Não foi possível trocar agora. Tente de novo.';}
+  finally{s.enviando=null;await carregar();}
+ }
  // Abre o anexo numa janela, sem link nem acesso ao Drive (08/12/2026).
  let janela=null;
  async function abrir(documento_id){
@@ -177,7 +192,7 @@ export function criarControleDocumentos({config=trtConfig,fetchImpl=globalThis.f
   catch(e){s.msgErro=true;s.msg=e.codigo==='CONTEUDO_DIVERGENTE'?'O arquivo guardado não confere com o que foi enviado. Procure o Serviço de Graduação.':e.message||MENSAGENS.LEITURA_INDISPONIVEL;}
   finally{s.abrindo=null;paint();}
  }
- return {montar(el){if(host===el)return;host=el;s={};if(!host)return;host.addEventListener('submit',e=>{const f=e.target.closest?.('[data-anexo-reenviar]');if(!f)return;e.preventDefault();void reenviar(f);});host.addEventListener('click',e=>{const b=e.target.closest?.('[data-anexo-abrir]');if(!b||b.disabled)return;e.preventDefault();void abrir(b.dataset.anexoAbrir);});void carregar();}};
+ return {montar(el){if(host===el)return;host=el;s={};if(!host)return;host.addEventListener('submit',e=>{const f=e.target.closest?.('[data-anexo-reenviar]');const g=e.target.closest?.('[data-anexo-trocar]');if(!f&&!g)return;e.preventDefault();void (f?reenviar(f):trocar(g));});host.addEventListener('click',e=>{const b=e.target.closest?.('[data-anexo-abrir]');if(!b||b.disabled)return;e.preventDefault();void abrir(b.dataset.anexoAbrir);});void carregar();}};
 }
 
 // ---- Equipe: anexos na ficha do pedido (DOC-R11) ----
@@ -191,7 +206,7 @@ export function renderAnexosDoPedido(anexos){
  if(!Array.isArray(anexos)||!anexos.length)return '';
  const item=a=>{const link=linkDoDrive(a.drive_arquivo_id);
   const acoes=link?`<div class="anexos-acoes"><button type="button" class="btn btn-outline" data-anexo-visualizar data-drive-id="${esc(a.drive_arquivo_id)}" data-nome="${esc(a.nome_arquivo)}">Visualizar<span class="visually-hidden"> ${esc(a.nome_arquivo)}</span></button><a class="btn btn-secondary" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir no Drive<span class="visually-hidden"> ${esc(a.nome_arquivo)} (abre em nova aba)</span></a></div>`:'';
-  return `<li><span class="anexos-campo">${esc(a.campo)}</span><strong>${esc(a.nome_arquivo)}</strong> ${situacao(a.estado,SITUACAO)}<small>${esc(a.formato??'')}${a.tamanho_bytes?' · '+esc(tamanho(a.tamanho_bytes)):''}${a.recebido_em?' · '+esc(data(a.recebido_em)):''}</small>${acoes}</li>`;};
+  return `<li${a.substituido?' class="anexos-antigo"':''}><span class="anexos-campo">${esc(a.campo)}</span><strong>${esc(a.nome_arquivo)}</strong> ${situacao(a.estado,SITUACAO)}${marcaTroca(a)}<small>${esc(a.formato??'')}${a.tamanho_bytes?' · '+esc(tamanho(a.tamanho_bytes)):''}${a.recebido_em?' · '+esc(data(a.recebido_em)):''}</small>${acoes}</li>`;};
  return `<section class="anexos anexos-do-pedido" aria-labelledby="anexos-do-pedido-titulo"><h3 id="anexos-do-pedido-titulo">Anexos</h3><ul class="anexos-lista">${anexos.map(item).join('')}</ul></section>`;
 }
 export function renderVisualizador({nome,driveId}){

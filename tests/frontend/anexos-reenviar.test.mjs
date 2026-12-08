@@ -43,3 +43,12 @@ test('lerAnexoProprio: recusa conteúdo trocado, resposta de outro documento e e
  await assert.rejects(lerAnexoProprio({api:api(),documento_id:'d1',envioUrl:'u',fetchImpl:resposta({ok:false,erro:'CONTEUDO_DIVERGENTE'})}),{codigo:'CONTEUDO_DIVERGENTE'});
  await assert.rejects(lerAnexoProprio({api:api(),documento_id:'d1',envioUrl:null}),{codigo:'ENVIO_DESLIGADO'});
 });
+import {renderAnexosDoPedido} from '../../src/modules/anexos.js';
+test('Troca: o aluno vê "Trocar arquivo" só onde pode; o antigo aparece como substituído, para ele e para a equipe',()=>{
+ const doc=(id,extra)=>({id,solicitacao_id:'p1',tipo:'Boletim de ocorrência',tipo_codigo:'BUSP_BO',nome_arquivo:id+'.pdf',estado:'NO_DRIVE',tamanho_bytes:1,recebido_em:'2026-12-08T02:44:44.000Z',...extra});
+ const html=renderDocumentos({dados:{pasta:'PRONTA',documentos:[doc('velho',{substituido:1,pode_trocar:0}),doc('novo',{troca:1,pode_trocar:1})]},pedidoId:'p1'});
+ assert.equal((html.match(/data-anexo-trocar=/g)??[]).length,1);assert.ok(html.includes('data-anexo-trocar="novo"'));
+ assert.ok(html.includes('>Substituído</span>'));assert.ok(html.includes('Enviado no lugar do anterior'));
+ const equipe=renderAnexosDoPedido([{id:'velho',campo:'Boletim',nome_arquivo:'velho.pdf',estado:'NO_DRIVE',substituido:1},{id:'novo',campo:'Boletim',nome_arquivo:'novo.pdf',estado:'NO_DRIVE',troca:1}]);
+ assert.ok(equipe.includes('class="anexos-antigo"'));assert.ok(equipe.includes('Substituído pelo aluno'));
+});

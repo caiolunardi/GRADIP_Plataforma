@@ -31,7 +31,7 @@ const OPS=new Set(['COL.FORMULARIO.ABRIR','COL.PEDIDO.ENVIAR','COL.PEDIDO.CORRIG
  // o arquivo vai da página ao adaptador. O envio avulso não entra.
  // O aluno também abre no portal o anexo que mandou (bilhete de leitura;
  // o adaptador lê no Drive, 08/12/2026).
- 'DOC.DOCUMENTOS.CONSULTAR','DOC.ANEXO.LIBERAR','DOC.DOCUMENTO.ABRIR',
+ 'DOC.DOCUMENTOS.CONSULTAR','DOC.ANEXO.LIBERAR','DOC.DOCUMENTO.ABRIR','DOC.ANEXO.TROCAR',
  'BUSP.FORMULARIO.CONSULTAR','BUSP.PEDIDO.ENVIAR','BUSP.ALUNO.CANCELAR',
  // Matrícula dos intercambistas (B9): formulário do aluno.
  'MIX.FORMULARIO.CONSULTAR','MIX.PEDIDO.ENVIAR']);
@@ -120,7 +120,7 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
   if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||/^(DIP\.|COL\.(DOCUMENTO\.ABRIR|PEDIDOS\.LISTAR|VERSAO\.ABRIR|PEDIDO\.ABRIR|CONFIGURACAO\.)|SOL\.IDENTIFICACAO\.)/.test(op??'')||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);
   if(OPS.has(op)&&!real&&agora()>=ENCERRA_EM)return erro('DEMONSTRACAO_ENCERRADA',410);
-  if((op==='DOC.ANEXO.LIBERAR'||op==='DOC.DOCUMENTO.ABRIR')&&!envioAberto(env,real))return erro('OPERACAO_FORA_DO_PILOTO',404);
+  if((op==='DOC.ANEXO.LIBERAR'||op==='DOC.DOCUMENTO.ABRIR'||op==='DOC.ANEXO.TROCAR')&&!envioAberto(env,real))return erro('OPERACAO_FORA_DO_PILOTO',404);
   const permitidas=lista(env.PILOTO_CONTAS),alternativo=real&&env.LOGIN_EMAIL_ALTERNATIVO==='1';
   const apta=async(email)=>{
    if(!pessoas)return null;

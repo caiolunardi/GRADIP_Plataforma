@@ -197,3 +197,29 @@ test('BUSP: o aluno abre o próprio boletim pelo bilhete de leitura, só depois 
  assert.equal((await usar(r2.id)).motivo,'LEITURA_INDISPONIVEL');
  assert.equal((await c.op('aluno','DOC.DOCUMENTO.ABRIR',{documento_id:bo.id,extra:1})).motivo,'CAMPO_INVALIDO');
 });
+
+// Troca do anexo pelo aluno (08/12/2026): só enquanto o pedido está no estado
+// inicial; o antigo fica (DOC-R04), marcado pelo substituto.
+test('BUSP: o aluno troca o boletim enquanto o pedido está pendente de análise; depois, não',async t=>{
+ const c=await criar(t);
+ const roubo=base({caso:'ROUBO_FURTO',anexos:[anexo('BUSP_BO',9)]});ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',roubo));
+ const bo=roubo.anexos[0];
+ await c.db.prepare("UPDATE doc_documentos SET estado='NO_DRIVE',drive_arquivo_id='arquivo-ficticio-bo-1',transferido_em=?2,versao=versao+1 WHERE id=?1").bind(bo.id,AGORA).run();
+ let docs=ok(await c.op('aluno','DOC.DOCUMENTOS.CONSULTAR',{})).documentos;assert.equal(docs.find(d=>d.id===bo.id).pode_trocar,1);
+ const novo={id:id(),formato:'PNG',tamanho_bytes:5000,sha256:'cd'.repeat(32)};
+ for(const quem of ['equipe','gestor'])assert.equal((await c.op(quem,'DOC.ANEXO.TROCAR',{documento_id:bo.id,novo})).motivo,'FORA_DO_ESCOPO',quem);
+ assert.equal((await c.op('aluno','DOC.ANEXO.TROCAR',{documento_id:bo.id,novo:{...novo,formato:'GIF'}})).motivo,'FORMATO_NAO_ACEITO');
+ const r=ok(await c.op('aluno','DOC.ANEXO.TROCAR',{documento_id:bo.id,novo}));
+ assert.equal(r.substitui_documento_id,bo.id);assert.match(r.nome_arquivo,/^Boletim de ocorrência - .+ \(troca 1\)\.png$/);
+ const antigo=await um(c.db,'SELECT estado,drive_arquivo_id FROM doc_documentos WHERE id=?1',bo.id);assert.deepEqual(antigo,{estado:'NO_DRIVE',drive_arquivo_id:'arquivo-ficticio-bo-1'},'o antigo não é apagado');
+ assert.equal((await um(c.db,'SELECT count(*) n FROM doc_solicitacao_documentos WHERE solicitacao_id=?1',roubo.id)).n,2);
+ assert.equal((await c.op('aluno','DOC.ANEXO.TROCAR',{documento_id:bo.id,novo:{...novo,id:id()}})).motivo,'TROCA_INDISPONIVEL','o antigo já foi trocado');
+ ok(await c.op('aluno','DOC.ANEXO.LIBERAR',{documento_id:novo.id}));
+ docs=ok(await c.op('aluno','DOC.DOCUMENTOS.CONSULTAR',{})).documentos;
+ assert.equal(docs.find(d=>d.id===bo.id).substituido,1);assert.equal(docs.find(d=>d.id===bo.id).pode_trocar,0);assert.equal(docs.find(d=>d.id===novo.id).pode_trocar,1);
+ const ficha=ok(await c.op('equipe','BUSP.PEDIDO.ABRIR',{id:roubo.id}));
+ const anexos=ficha.anexos??ficha.pedido?.anexos;assert.deepEqual(anexos.map(a=>[a.id,a.substituido,a.troca]),[[bo.id,1,0],[novo.id,0,1]]);
+ // Com o pedido analisado, a troca fecha.
+ await c.db.prepare("UPDATE sol_solicitacoes SET estado_codigo='EMITIDO' WHERE id=?1").bind(roubo.id).run();
+ assert.equal((await c.op('aluno','DOC.ANEXO.TROCAR',{documento_id:novo.id,novo:{...novo,id:id()}})).motivo,'TROCA_INDISPONIVEL');
+});
