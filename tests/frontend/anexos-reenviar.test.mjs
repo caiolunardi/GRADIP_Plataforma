@@ -16,3 +16,30 @@ test('com um pedido aberto, só os anexos dele aparecem',()=>{
  assert.equal(renderDocumentos({dados,pedidoId:'p3'}),'','pedido sem anexo não mostra o quadro');
  const todos=renderDocumentos({dados});assert.ok(todos.includes('Meus documentos')&&todos.includes('bo.pdf')&&todos.includes('certidao.pdf'));
 });
+
+// O aluno abre o anexo que mandou (08/12/2026): bilhete de leitura ao
+// adaptador, conteúdo conferido antes de mostrar; nada de ID do Drive.
+import {lerAnexoProprio} from '../../src/modules/anexos.js';
+import {createHash} from 'node:crypto';
+const PDF=new TextEncoder().encode('%PDF-1.4\nBoletim fictício'),SHA=createHash('sha256').update(PDF).digest('hex');
+const DOC={documento_id:'d1',formato:'PDF',tamanho_bytes:PDF.length,sha256:SHA,nome_arquivo:'bo.pdf'};
+const api=()=>({chamadas:[],async operacao(codigo,dados){this.chamadas.push({codigo,dados});return {resultado:DOC,devolvido:{leitura:'x'.repeat(43)}};}});
+const resposta=corpo=>async(url,init)=>{resposta.ultimo={url,init};return {json:async()=>corpo};};
+test('Visualizar aparece só no anexo já recebido e ligado a um pedido',()=>{
+ const doc=(id,estado,sol)=>({id,solicitacao_id:sol,tipo:'BO',nome_arquivo:id+'.pdf',estado,tamanho_bytes:1,recebido_em:'2026-12-08T02:44:44.000Z'});
+ const html=renderDocumentos({dados:{pasta:'PRONTA',documentos:[doc('a','NO_DRIVE','p1'),doc('b','AGUARDANDO_TRANSFERENCIA','p1'),doc('c','NO_DRIVE',null)]}});
+ assert.equal((html.match(/data-anexo-abrir=/g)??[]).length,1);assert.ok(html.includes('data-anexo-abrir="a"'));
+});
+test('lerAnexoProprio: leva o bilhete ao adaptador sem cookie e confere o conteúdo',async()=>{
+ const a=api(),f=resposta({ok:true,documento_id:'d1',tamanho_bytes:PDF.length,conteudo_base64:Buffer.from(PDF).toString('base64')});
+ const r=await lerAnexoProprio({api:a,documento_id:'d1',envioUrl:'https://adaptador.exemplo.invalid/exec',fetchImpl:f});
+ assert.deepEqual(a.chamadas,[{codigo:'DOC.DOCUMENTO.ABRIR',dados:{documento_id:'d1'}}]);assert.deepEqual([...r.bytes],[...PDF]);
+ assert.equal(resposta.ultimo.init.credentials,'omit');assert.deepEqual(JSON.parse(resposta.ultimo.init.body),{leitura:'x'.repeat(43)});
+});
+test('lerAnexoProprio: recusa conteúdo trocado, resposta de outro documento e envio desligado',async()=>{
+ const outro=new TextEncoder().encode('%PDF-1.4\nBoletim trocado!');
+ await assert.rejects(lerAnexoProprio({api:api(),documento_id:'d1',envioUrl:'u',fetchImpl:resposta({ok:true,documento_id:'d1',conteudo_base64:Buffer.from(outro).toString('base64')})}),{codigo:'CONTEUDO_DIVERGENTE'});
+ await assert.rejects(lerAnexoProprio({api:api(),documento_id:'d1',envioUrl:'u',fetchImpl:resposta({ok:true,documento_id:'d2',conteudo_base64:Buffer.from(PDF).toString('base64')})}),{codigo:'LEITURA_INDISPONIVEL'});
+ await assert.rejects(lerAnexoProprio({api:api(),documento_id:'d1',envioUrl:'u',fetchImpl:resposta({ok:false,erro:'CONTEUDO_DIVERGENTE'})}),{codigo:'CONTEUDO_DIVERGENTE'});
+ await assert.rejects(lerAnexoProprio({api:api(),documento_id:'d1',envioUrl:null}),{codigo:'ENVIO_DESLIGADO'});
+});

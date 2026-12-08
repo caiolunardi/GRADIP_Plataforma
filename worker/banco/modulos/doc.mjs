@@ -14,7 +14,7 @@ import { todas } from '../d1.mjs';
 import { sha256Hex } from '../impressao.mjs';
 import { ehUuid } from '../uuid.mjs';
 import {podeAlterarColacao,anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '../col-titularidade.mjs';
-import {operacaoLeitura} from './doc/doc-leitura.mjs';
+import {operacaoLeitura,emitirLeitura,ANEXO_PROPRIO} from './doc/doc-leitura.mjs';
 import {instrucoesDeTarefa,UUID_SQL,cancelarTarefas} from './int.mjs';
 
 export const MODULO = 'doc';
@@ -456,6 +456,22 @@ operacoes.push({
 });
 
 operacoes.push(operacaoLeitura);
+// O aluno abre, dentro do portal, um anexo que ele mesmo mandou num pedido
+// (08/12/2026, como os comprovantes do Licita). Ele continua sem acesso ao
+// Drive (DOC-R08): recebe um bilhete de leitura de 2 minutos, a página o
+// leva ao adaptador, que lê o arquivo no Drive e devolve o conteúdo; a
+// página confere tamanho e SHA-256 antes de mostrar. Nada passa pelo Worker.
+operacoes.push({
+  codigo: 'DOC.DOCUMENTO.ABRIR', natureza: 'LEITURA', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', uuids: ['documento_id'], entidadeId: (d) => d.documento_id,
+  titular: `EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=$entidade AND ${ATOR} IS NOT NULL AND d.pessoa_id=${ATOR} AND ${ANEXO_PROPRIO('d')})`,
+  validar: (d) => (!ehUuid(d.documento_id) || Object.keys(d).some((k) => k !== 'documento_id') ? { motivo: 'CAMPO_INVALIDO' } : null),
+  montar: async () => {
+    const r = await emitirLeitura('$entidade', 'DOC.DOCUMENTO.ABRIR');
+    return { ...r, precondicao: [['documento_recebido', 'DOCUMENTO_INDISPONIVEL', "EXISTS(SELECT 1 FROM doc_documentos WHERE id=$entidade AND estado='NO_DRIVE')"]],
+      leituras: [`SELECT json_object('documento_id',id,'versao',versao,'sha256',sha256,'formato',formato,'nome_arquivo',nome_arquivo,'tamanho_bytes',tamanho_bytes) dados FROM doc_documentos WHERE id=$entidade AND ${MARCA}`] };
+  },
+  resultado: (_db, _id, leituras) => (leituras?.[0] ? JSON.parse(leituras[0].dados) : null),
+});
 
 // DOC-R08: o titular vê os próprios documentos (nome, tipo, situação), nunca
 // o ID do Drive; e a situação da pasta dele para receber anexos (DOC-R10).
