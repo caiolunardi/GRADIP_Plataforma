@@ -61,3 +61,22 @@ test('Rotas: o gerenciador recebe o pedido da central e o endereço o descarta d
  assert.equal(semPedidoNaRota('#/servidor/gerenciador-exclusao?estado=PENDENTE&pedido='+ID),'#/servidor/gerenciador-exclusao?estado=PENDENTE');
  assert.equal(resolveRoute('#/servidor/central-notificacoes').view,'central-notificacoes');
 });
+
+// 2ª via do BUSP na central (07/12/2026): tarefas do resumo e fila da análise.
+import {tarefasAtendimento as tarefasBusp} from '../../src/ui/notificacoes.js';
+import {filaUnica as filaBusp,rotaDoPedido as rotaBusp} from '../../src/ui/central-notificacoes.js';
+test('BUSP entra nas tarefas e na fila única',()=>{
+ const t=tarefasBusp({servico:'BUSP',analise:2,emissao:0,financeiro:1,sem_aviso:1});
+ assert.deepEqual(t.map(x=>x.id),['busp-analise','busp-sem-aviso']);
+ assert.equal(t[0].titulo,'2 pedidos de 2ª via do BUSP aguardam análise');
+ assert.ok(t.every(x=>x.modulo==='gerenciador-busp'&&x.rota==='#/servidor/gerenciador-busp'));
+ const id='8067011b-2a09-4f31-8fab-b3cdfb7d318e';
+ const fila=filaBusp({BUSP:{total:1,pedidos:[{id,estado:'PENDENTE_ANALISE',caso:'ROUBO_FURTO',recebido_em:'2026-12-08T02:44:44.000Z'},{id:'x',estado:'CANCELADO'}]}});
+ assert.equal(fila.length,1);assert.equal(fila[0].servico,'BUSP');
+ assert.equal(rotaBusp('BUSP',id),'#/servidor/gerenciador-busp?pedido='+id);
+});
+test('Contabilidade recebe a tarefa da perda/extravio',()=>{
+ const [t]=tarefasBusp({servico:'BUSP_FIN',aba:'pendentes',total:1,pedidos:[]});
+ assert.equal(t.modulo,'painel-financeiro');assert.equal(t.titulo,'1 pedido de 2ª via do BUSP aguarda a Contabilidade');
+ assert.deepEqual(tarefasBusp({servico:'BUSP_FIN',total:0}),[]);
+});
