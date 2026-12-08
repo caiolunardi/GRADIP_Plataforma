@@ -44,6 +44,12 @@ export function tarefasAtendimento(r,{visto=null,agora=Date.now()}={}){
   [r.bloqueados,'col-bloqueados','Pedidos de colação têm encaminhamento bloqueado','Abra Pedidos recebidos para conferir o bloqueio e resolver a vinculação.','?aba=pedidos&estado=BLOQUEADO'],
   [r.falhas,'col-falhas','Tarefas de documentos ou avisos falharam','Confira a situação da tarefa na ficha antes de solicitar outra versão ou envio.',''],
  ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,id,titulo,detalhe,consulta])=>({id,modulo:'diplomas',nivel:'acao',quantidade:n,novo:false,titulo:n+' — '+titulo,detalhe,acao:'Conferir pendências',rota:'#/servidor/diplomas'+consulta}));
+ // 2ª via do BUSP (B8): o resumo traz contagens por etapa (BUSP.PEDIDOS.LISTAR com resumo).
+ if(r?.servico==='BUSP')return [
+  [r.analise,'busp-analise','pedido de 2ª via do BUSP aguarda análise','pedidos de 2ª via do BUSP aguardam análise','Abra o pedido, confira o boletim e emita no Júpiter ou cancele com o motivo.','Analisar'],
+  [r.emissao,'busp-emissao','pedido de 2ª via do BUSP aguarda emissão','pedidos de 2ª via do BUSP aguardam emissão','A Contabilidade confirmou o pagamento. Emita no Júpiter e marque como emitido.','Emitir'],
+  [r.sem_aviso,'busp-sem-aviso','2ª via emitida sem aviso de retirada','2ª vias emitidas sem aviso de retirada','Abra o pedido em Aguardando aviso e avise o aluno da retirada.','Avisar'],
+ ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,id,um,varios,detalhe,acao])=>({id,modulo:'gerenciador-busp',nivel:'acao',quantidade:n,novo:false,titulo:`${n} ${n===1?um:varios}`,detalhe,acao,rota:'#/servidor/gerenciador-busp'}));
  if(!r||!Number.isInteger(r.pendentes))return [];
  const sv=SERVICOS[r.servico]??SERVICOS.TRT,id=x=>sv.prefixo+'-'+x;
  const t=[],pend=inteiro(r.pendentes),semId=Math.min(pend,inteiro(r.pendentes_sem_identificacao)),semAviso=inteiro(r.concluidos_sem_aviso),falhas=inteiro(r.avisos_nao_entregues);

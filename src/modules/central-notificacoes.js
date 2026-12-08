@@ -19,7 +19,7 @@ export function criarControleCentral({config=trtConfig,api=config.api?criarClien
   const servicos=Object.entries(SERVICOS_FILA).filter(([,sv])=>podeAbrirEquipe(conta,sv.menu));
   s.carregandoFila=true;s.errosFila={};pintar();
   const filas={},erros={};
-  await Promise.all(servicos.map(async([codigo,sv])=>{try{const r=await api.operacao(sv.op,{estado:'PENDENTE',pagina:0});filas[codigo]={total:r.resultado?.total??0,pedidos:r.resultado?.pedidos??[]};}
+  await Promise.all(servicos.map(async([codigo,sv])=>{try{const r=await api.operacao(sv.op,sv.dados??{estado:'PENDENTE',pagina:0});filas[codigo]={total:r.resultado?.total??0,pedidos:r.resultado?.pedidos??[]};}
    catch(e){if(!SEM_ACESSO.includes(e.codigo))erros[codigo]='não foi possível consultar a fila agora.';}}));
   if(chamada!==consulta)return;
   s.filas=filas;s.errosFila=erros;s.carregandoFila=false;if(s.servico&&!filas[s.servico])s.servico='';pintar();

@@ -14,14 +14,16 @@ export const SERVICOS_FILA={
  HAB:{nome:'Abertura de habilitação',op:'HAB.PEDIDOS.LISTAR',menu:'gerenciador-habilitacoes',detalhe:p=>p.programas},
  EXC:{nome:'Exclusão de disciplinas',op:'EXC.PEDIDOS.LISTAR',menu:'gerenciador-exclusao',detalhe:p=>p.disciplinas},
  TRP:{nome:'Trancamento parcial',op:'TRP.PEDIDOS.LISTAR',menu:'gerenciador-trancamento-parcial',detalhe:p=>p.disciplinas},
+ // 2ª via do BUSP: só a análise cabe à Graduação; a emissão vem depois e a perda espera a Contabilidade.
+ BUSP:{nome:'2ª via do BUSP',op:'BUSP.PEDIDOS.LISTAR',menu:'gerenciador-busp',dados:{lista:'PENDENTE_ANALISE',pagina:0},pendente:p=>p.estado==='PENDENTE_ANALISE'||p.estado==='PENDENTE_EMISSAO',detalhe:p=>({ROUBO_FURTO:'Roubo/Furto',PERDA_EXTRAVIO:'Perda/Extravio'})[p.caso]},
 };
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-export const rotaDoPedido=(sv,id)=>UUID.test(id??'')&&SERVICOS_FILA[sv]?`#/servidor/${SERVICOS_FILA[sv].menu}?estado=PENDENTE&pedido=${id}`:null;
+export const rotaDoPedido=(sv,id)=>UUID.test(id??'')&&SERVICOS_FILA[sv]?`#/servidor/${SERVICOS_FILA[sv].menu}?${SERVICOS_FILA[sv].dados?'':'estado=PENDENTE&'}pedido=${id}`:null;
 
 // Junta as filas dos serviços numa só, do pedido mais antigo para o mais novo.
 export function filaUnica(filas,{servico=''}={}){
  return Object.entries(filas??{}).filter(([sv,f])=>SERVICOS_FILA[sv]&&f&&(!servico||servico===sv))
-  .flatMap(([sv,f])=>(f.pedidos??[]).filter(p=>p.estado===undefined||p.estado==='PENDENTE').map(p=>({...p,servico:sv})))
+  .flatMap(([sv,f])=>(f.pedidos??[]).filter(p=>SERVICOS_FILA[sv].pendente?SERVICOS_FILA[sv].pendente(p):p.estado===undefined||p.estado==='PENDENTE').map(p=>({...p,servico:sv})))
   .sort((a,b)=>String(a.recebido_em??'').localeCompare(String(b.recebido_em??''))||String(a.id).localeCompare(String(b.id)));
 }
 
