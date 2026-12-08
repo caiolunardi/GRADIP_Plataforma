@@ -49,8 +49,13 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [66_pes_telefones.sql](ddl/proposta/66_pes_telefones.sql) | 0066_pes_telefones.sql | 0 | 0 | 0 |
 | [67_busp_cancelamento.sql](ddl/proposta/67_busp_cancelamento.sql) | 0067_busp_cancelamento.sql | 0 | 0 | 0 |
 | [68_mix.sql](ddl/proposta/68_mix.sql) | 0068_mix_matricula_intercambistas.sql | 2 | 0 | 0 |
+| [69_ins_unidades_setores.sql](ddl/proposta/69_ins_unidades_setores.sql) | 0069_ins_unidades_setores.sql | 0 | 0 | 1 |
+| [70_gh.sql](ddl/proposta/70_gh.sql) | 0070_gh_grade_horaria.sql | 5 | 0 | 12 |
+| [71_gh_historico.sql](ddl/proposta/71_gh_historico.sql) | 0071_gh_historico.sql | 0 | 0 | 0 |
+| [72_aud_imutabilidade.sql](ddl/proposta/72_aud_imutabilidade.sql) | 0072_aud_imutabilidade.sql | 0 | 0 | 29 |
+| [73_doc_aluno_abre_anexo.sql](ddl/proposta/73_doc_aluno_abre_anexo.sql) | 0073_doc_aluno_abre_anexo.sql | 0 | 0 | 0 |
 
-Total: 127 tabelas, 243 índices criados explicitamente, 2 visões e 29 gatilhos.
+Total: 132 tabelas, 262 índices criados explicitamente, 2 visões e 71 gatilhos.
 
 ## Dependências entre módulos
 
@@ -91,9 +96,9 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | exc (DOMINIO) | sol (TRANSVERSAL) | exc_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
 | gh (DOMINIO) | ace (NUCLEO) | gh_escopos_edicao (atribuicao_id) → ace_atribuicoes |
 | gh (DOMINIO) | aud (TRANSVERSAL) | gh_envios (execucao_id) → aud_eventos |
-| gh (DOMINIO) | ec (DOMINIO) | gh_linhas (disciplina_id) → ec_disciplinas |
-| gh (DOMINIO) | ins (NUCLEO) | gh_envios (periodo_letivo_id) → ins_periodos_letivos; gh_grades (periodo_letivo_id) → ins_periodos_letivos; gh_grupos (departamento_id) → ins_unidades |
-| gh (DOMINIO) | pes (NUCLEO) | gh_envios (aplicado_por_pessoa_id) → pes_pessoas; gh_escopos_edicao (definido_por_pessoa_id) → pes_pessoas; gh_linha_docentes (pessoa_id) → pes_pessoas; gh_linhas (atualizada_por_pessoa_id) → pes_pessoas |
+| gh (DOMINIO) | ec (DOMINIO) | gh_linhas (disciplina_id) → ec_disciplinas; gh_turmas (disciplina_id) → ec_disciplinas |
+| gh (DOMINIO) | ins (NUCLEO) | gh_avais (departamento_id) → ins_unidades; gh_ciclos (periodo_letivo_id) → ins_periodos_letivos; gh_entregas (departamento_id) → ins_unidades; gh_envios (periodo_letivo_id) → ins_periodos_letivos; gh_grades (periodo_letivo_id) → ins_periodos_letivos; gh_grupos (departamento_id) → ins_unidades; gh_ministrantes (departamento_id) → ins_unidades; gh_turmas (departamento_id) → ins_unidades |
+| gh (DOMINIO) | pes (NUCLEO) | gh_avais (registrado_por_pessoa_id) → pes_pessoas; gh_ciclos (criado_por_pessoa_id) → pes_pessoas; gh_ciclos (liberado_por_pessoa_id) → pes_pessoas; gh_entregas (enviada_por_pessoa_id) → pes_pessoas; gh_envios (aplicado_por_pessoa_id) → pes_pessoas; gh_escopos_edicao (definido_por_pessoa_id) → pes_pessoas; gh_linha_docentes (pessoa_id) → pes_pessoas; gh_linhas (atualizada_por_pessoa_id) → pes_pessoas; gh_ministrantes (retirado_por_pessoa_id) → pes_pessoas; gh_ministrantes (declarado_por_pessoa_id) → pes_pessoas; gh_ministrantes (pessoa_id) → pes_pessoas; gh_turmas (alterada_por_pessoa_id) → pes_pessoas; gh_turmas (turma_aberta_por_pessoa_id) → pes_pessoas; gh_turmas (vagas_registradas_por_pessoa_id) → pes_pessoas |
 | hab (DOMINIO) | ins (NUCLEO) | hab_programas (habilitacao_id) → ins_habilitacoes |
 | hab (DOMINIO) | sol (TRANSVERSAL) | hab_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
 | ins (NUCLEO) | sis (TRANSVERSAL) | ins_servicos (modulo_codigo) → sis_modulos |
@@ -291,7 +296,7 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 | Atualização | Operação INS.UNIDADE.SALVAR, auditada. Mudança de sigla é alteração da mesma linha (o id não muda). |
 | Exclusão | Nunca; encerramento por encerrada_em. |
 | Migration | 0002_ins_estrutura_institucional.sql (proposta) |
-| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (escopo_unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ace_portal_acessos (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), ec_disciplinas (unidade_atendida_id), gh_grupos (departamento_id), ins_contatos_setor (unidade_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
+| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (escopo_unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ace_portal_acessos (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), ec_disciplinas (unidade_atendida_id), gh_avais (departamento_id), gh_entregas (departamento_id), gh_grupos (departamento_id), gh_ministrantes (departamento_id), gh_turmas (departamento_id), ins_contatos_setor (unidade_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -436,7 +441,7 @@ Regras citadas: EC-R06. Decisões pendentes e lacunas citadas: DP-07, L-07.
 | Atualização | Inclusão pela operação INS.PERIODO.SALVAR; as datas de retificação podem ser corrigidas. |
 | Exclusão | Nunca. |
 | Migration | 0002_ins_estrutura_institucional.sql (proposta) |
-| Referenciada por | col_configuracao (periodo_letivo_id), col_pedidos (colacao_periodo_id), dip_cerimonias (periodo_id), dip_processos (colacao_periodo_id), ec_estado (periodo_grade), gh_envios (periodo_letivo_id), gh_grades (periodo_letivo_id), ins_janelas (periodo_letivo_id), sol_solicitacoes (periodo_letivo_id) |
+| Referenciada por | col_configuracao (periodo_letivo_id), col_pedidos (colacao_periodo_id), dip_cerimonias (periodo_id), dip_processos (colacao_periodo_id), ec_estado (periodo_grade), gh_ciclos (periodo_letivo_id), gh_envios (periodo_letivo_id), gh_grades (periodo_letivo_id), ins_janelas (periodo_letivo_id), sol_solicitacoes (periodo_letivo_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -637,7 +642,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_avais (registrado_por_pessoa_id), gh_ciclos (criado_por_pessoa_id), gh_ciclos (liberado_por_pessoa_id), gh_entregas (enviada_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), gh_ministrantes (retirado_por_pessoa_id), gh_ministrantes (declarado_por_pessoa_id), gh_ministrantes (pessoa_id), gh_turmas (alterada_por_pessoa_id), gh_turmas (turma_aberta_por_pessoa_id), gh_turmas (vagas_registradas_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -2706,7 +2711,7 @@ Regras citadas: EC-R20. Decisões pendentes e lacunas citadas: —.
 | Atualização | Importação pelo operador (com plano) e EC.DISCIPLINA.SALVAR (ficha e cadastro manual); a troca de código pela ficha guarda o código antigo em ec_codigos_anteriores (EC-R03). |
 | Exclusão | Nunca. |
 | Migration | 0053_ec_catalogo_disciplinas.sql (proposta) |
-| Referenciada por | ec_ajustes_disciplina (disciplina_id), ec_ajustes_oferta (disciplina_id), ec_alteracoes_importacao (disciplina_id), ec_codigos_anteriores (disciplina_id), ec_disciplinas (substituida_por_id), ec_historico (disciplina_id), ec_ofertas (disciplina_id), ec_requisitos (requisito_disciplina_id), ec_requisitos (disciplina_id), exc_itens (disciplina_id), gh_linhas (disciplina_id), rc_disciplinas_regra (disciplina_id), trp_itens (disciplina_id) |
+| Referenciada por | ec_ajustes_disciplina (disciplina_id), ec_ajustes_oferta (disciplina_id), ec_alteracoes_importacao (disciplina_id), ec_codigos_anteriores (disciplina_id), ec_disciplinas (substituida_por_id), ec_historico (disciplina_id), ec_ofertas (disciplina_id), ec_requisitos (requisito_disciplina_id), ec_requisitos (disciplina_id), exc_itens (disciplina_id), gh_linhas (disciplina_id), gh_turmas (disciplina_id), rc_disciplinas_regra (disciplina_id), trp_itens (disciplina_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -6511,3 +6516,492 @@ Futura migration: `0068_mix_matricula_intercambistas.sql`. Linhas de referência
 |---|---|---|---|---|
 | `mix_itens_chave` | não | chave, situacao | — | Disciplinas já pedidas da mesma pessoa. |
 | `mix_itens_autor` | não | decidida_por_pessoa_id | decidida_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+## 69_ins_unidades_setores.sql
+
+Futura migration: `0069_ins_unidades_setores.sql`. Linhas de referência semeadas: ace_operacoes (2), ace_perfil_operacoes (2), ins_tipos_unidade (2).
+
+### Gatilho ins_unidades_sem_exclusao
+
+BEFORE DELETE em `ins_unidades`.
+
+## 70_gh.sql
+
+Futura migration: `0070_gh_grade_horaria.sql`. Linhas de referência semeadas: ace_operacoes (11), ace_perfil_operacoes (22).
+
+### gh_ciclos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Planejamento e Grade Horária |
+| Módulo | gh |
+| Finalidade | Um ciclo de elaboração da grade por semestre letivo: preparação pela Graduação, liberação com prazo de envio e prorrogação. |
+| Classe | N1 |
+| Retenção | Permanente (é a referência dos horários do mesmo semestre do ano seguinte). |
+| Origem | GH.CICLO.CRIAR, a partir da Estrutura Curricular do semestre (§6). Os horários das obrigatórias podem vir do ciclo do mesmo semestre do ano anterior. |
+| Consumidores | Telas do docente, da secretaria e da Graduação; operações GH.*. |
+| Atualização | Liberação e prorrogação pela Graduação; revisao aumenta a cada mudança nas turmas, encontros, ministrantes, entregas e avais. |
+| Exclusão | Não. |
+| Migration | 0070_gh_grade_horaria.sql (proposta) |
+| Referenciada por | gh_ciclos (horarios_de_ciclo_id), gh_entregas (ciclo_id), gh_turmas (ciclo_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID). |
+| `periodo_letivo_id` | TEXT | não |  | FK → ins_periodos_letivos.id; única | N0 | Semestre letivo do ciclo (AAAAS); um ciclo por semestre. |
+| `situacao` | TEXT | não | 'PREPARACAO' |  | N0 | Preparação pela Graduação ou liberado aos departamentos. |
+| `prazo_envio` | TEXT | sim |  |  | N0 | Fim do prazo de envio departamental (UTC); a Graduação pode prorrogar. |
+| `liberado_em` | TEXT | sim |  |  | N0 | Primeira liberação (UTC). |
+| `liberado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem liberou. |
+| `horarios_de_ciclo_id` | TEXT | sim |  | FK → gh_ciclos.id | N0 | Ciclo do mesmo semestre do ano anterior de onde vieram os horários das obrigatórias, quando houve. |
+| `revisao` | INTEGER | não | 1 |  | N0 | Aumenta a cada mudança no ciclo; o envio departamental confere a revisão lida. |
+| `revisao_fixos` | INTEGER | não | 1 |  | N0 | Aumenta quando muda o horário ou a modalidade de uma obrigatória do Psicólogo; a gravação de optativa confere a revisão lida. |
+| `criado_em` | TEXT | não |  |  | N0 | Instante da criação (UTC). |
+| `criado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem criou. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista da liberação e da prorrogação. |
+| `historico` | INTEGER | não | 0 |  | N0 acrescida em 0071_gh_historico.sql | Grade já realizada, cadastrada pela Graduação como histórico: não é liberada aos departamentos e serve de prévia para o mesmo semestre do ano seguinte. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `situacao`: `situacao IN ('PREPARACAO', 'LIBERADO')`
+- `prazo_envio`: `prazo_envio IS NULL OR prazo_envio GLOB '????-??-??T??:??:??.???Z'`
+- `liberado_em`: `liberado_em IS NULL OR liberado_em GLOB '????-??-??T??:??:??.???Z'`
+- `revisao`: `typeof(revisao) = 'integer' AND revisao >= 1`
+- `revisao_fixos`: `typeof(revisao_fixos) = 'integer' AND revisao_fixos >= 1`
+- `criado_em`: `criado_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `historico`: `historico IN (0, 1)`
+- tabela: `CHECK (situacao = 'PREPARACAO' OR (prazo_envio IS NOT NULL AND liberado_em IS NOT NULL))`
+- tabela: `CHECK (horarios_de_ciclo_id IS NULL OR horarios_de_ciclo_id <> id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (criado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (horarios_de_ciclo_id) | gh_ciclos (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (liberado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (periodo_letivo_id) | ins_periodos_letivos (id) | 1:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `gh_ciclos_liberado_por` | não | liberado_por_pessoa_id | liberado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `gh_ciclos_criado_por` | não | criado_por_pessoa_id | criado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `gh_ciclos_horarios_de` | não | horarios_de_ciclo_id | horarios_de_ciclo_id IS NOT NULL | Chave estrangeira. |
+
+### gh_turmas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Planejamento e Grade Horária |
+| Módulo | gh |
+| Finalidade | A turma de uma disciplina no ciclo, com a ficha compartilhada pelos ministrantes: oferta, horários em encontros, vagas por público, marcação de vagas conforme o oferecimento anterior e "turma aberta" no Júpiter. |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | GH.CICLO.CRIAR copia da Estrutura Curricular o código, o nome, o grupo, o tipo e o semestre ideal (Formação de Psicólogo como referência, §9.1) e os créditos-aula. A ficha é preenchida pelos ministrantes, conferida pela secretaria e corrigida pela Graduação. |
+| Consumidores | Telas do docente, da secretaria e da Graduação; grade visual do ciclo. |
+| Atualização | Pelos ministrantes e pela secretaria até o envio do departamento; depois, só pela Graduação (§4). |
+| Exclusão | Não. |
+| Migration | 0070_gh_grade_horaria.sql (proposta) |
+| Referenciada por | gh_avais (turma_id), gh_ministrantes (turma_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID). |
+| `ciclo_id` | TEXT | não |  | FK → gh_ciclos.id | N0 | Ciclo. |
+| `disciplina_id` | TEXT | não |  | FK → ec_disciplinas.id | N0 | Disciplina da Estrutura Curricular. |
+| `numero` | INTEGER | não | 1 |  | N0 | Turma da disciplina no ciclo; teórica tem uma (§6). Turmas paralelas continuam em aberto. |
+| `codigo` | TEXT | não |  |  | N0 | Código da disciplina na criação do ciclo. |
+| `nome` | TEXT | não |  |  | N0 | Nome da disciplina na criação do ciclo (com a observação da grade). |
+| `grupo` | TEXT | não |  |  | N0 | Grupo da preparação da Estrutura (B10): departamento, interdepartamental 470 ou outras unidades. |
+| `departamento_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Departamento dono (PSA, PSC, PSE, PST); NULL nas 470 e nas de outras unidades. |
+| `modalidade` | TEXT | sim |  |  | N0 | Marcada pela Graduação antes de liberar; NULL = ainda não marcada. |
+| `tipo` | TEXT | sim |  |  | N0 | Tipo de referência (Psicólogo, depois Bacharelado, depois Licenciatura). |
+| `periodo_ideal` | INTEGER | sim |  |  | N0 | Semestre ideal de referência, para exibir e filtrar. |
+| `tipo_psicologo` | TEXT | sim |  |  | N0 | Tipo na Formação de Psicólogo; NULL = não está no Psicólogo. |
+| `periodo_psicologo` | INTEGER | sim |  |  | N0 | Semestre ideal no Psicólogo; usado no conflito (§9.1). |
+| `creditos_aula` | INTEGER | sim |  |  | N0 | Créditos-aula: horas semanais da aula (§9.1). |
+| `oferta` | TEXT | sim |  |  | N0 | Optativa: será ou não oferecida; NULL = sem resposta. Obrigatória: sempre OFERECIDA (§9.6). |
+| `justificativa` | TEXT | sim |  |  | N1 | Motivo da não oferta, levado à CG (§9.6). |
+| `encontros_json` | TEXT | não | '[]' |  | N0 | Encontros semanais: [{dia 1–5, inicio, fim em minutos}] (§9.3). |
+| `vagas_psicologia` | INTEGER | sim |  |  | N0 | Vagas para alunos de Psicologia; NULL = não informado (não é zero). |
+| `vagas_fora` | INTEGER | sim |  |  | N0 | Vagas para alunos de fora. |
+| `vagas_intercambistas` | INTEGER | sim |  |  | N0 | Vagas para intercambistas. |
+| `vagas_sessenta` | INTEGER | sim |  |  | N0 | Vagas para o Programa 60+. |
+| `vagas_conforme_anterior` | INTEGER | não | 0 |  | N0 | "Definir vagas conforme oferecimento anterior": só marcação; os campos de vagas ficam vazios (§9.4). |
+| `vagas_registradas_em` | TEXT | sim |  |  | N0 | Quando a Graduação registrou as vagas de uma turma marcada (§9.4). |
+| `vagas_registradas_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem registrou essas vagas. |
+| `excecao_cg` | INTEGER | não | 0 |  | N0 | Aula na segunda à tarde autorizada pela CG; só a Graduação marca (§9.9). |
+| `excecao_cg_registro` | TEXT | sim |  |  | N1 | Referência da autorização da CG (texto livre da Graduação). |
+| `turma_aberta` | INTEGER | não | 0 |  | N0 | Graduação já lançou a turma no Júpiter (§2). |
+| `turma_aberta_em` | TEXT | sim |  |  | N0 | Quando marcou. |
+| `turma_aberta_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem marcou. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista: avisa antes de sobrescrever a alteração de outra pessoa (§9.7). |
+| `versao_departamental` | INTEGER | não | 1 |  | N0 | Aumenta só com mudança feita por docente ou secretaria; o aval da 470 é sobre ela (§9.10). |
+| `alterada_em` | TEXT | não |  |  | N0 | Última alteração (UTC). |
+| `alterada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem alterou por último. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `numero`: `typeof(numero) = 'integer' AND numero BETWEEN 1 AND 99`
+- `codigo`: `length(codigo) BETWEEN 3 AND 12`
+- `nome`: `length(nome) BETWEEN 1 AND 400`
+- `grupo`: `grupo IN ('PSA', 'PSC', 'PSE', 'PST', 'INTER', 'OUTRAS')`
+- `modalidade`: `modalidade IS NULL OR modalidade IN ('TEORICA', 'PRATICA')`
+- `tipo`: `tipo IS NULL OR tipo IN ('OBRIGATORIA', 'ELETIVA', 'LIVRE')`
+- `periodo_ideal`: `periodo_ideal IS NULL OR (typeof(periodo_ideal) = 'integer' AND periodo_ideal BETWEEN 1 AND 20)`
+- `tipo_psicologo`: `tipo_psicologo IS NULL OR tipo_psicologo IN ('OBRIGATORIA', 'ELETIVA', 'LIVRE')`
+- `periodo_psicologo`: `periodo_psicologo IS NULL OR (typeof(periodo_psicologo) = 'integer' AND periodo_psicologo BETWEEN 1 AND 20)`
+- `creditos_aula`: `creditos_aula IS NULL OR (typeof(creditos_aula) = 'integer' AND creditos_aula >= 0)`
+- `oferta`: `oferta IS NULL OR oferta IN ('OFERECIDA', 'NAO_OFERECIDA')`
+- `justificativa`: `justificativa IS NULL OR length(justificativa) BETWEEN 1 AND 2000`
+- `encontros_json`: `json_valid(encontros_json) AND json_type(encontros_json) = 'array' AND json_array_length(encontros_json) <= 5 AND length(encontros_json) <= 400`
+- `vagas_psicologia`: `vagas_psicologia IS NULL OR (typeof(vagas_psicologia) = 'integer' AND vagas_psicologia BETWEEN 0 AND 999)`
+- `vagas_fora`: `vagas_fora IS NULL OR (typeof(vagas_fora) = 'integer' AND vagas_fora BETWEEN 0 AND 999)`
+- `vagas_intercambistas`: `vagas_intercambistas IS NULL OR (typeof(vagas_intercambistas) = 'integer' AND vagas_intercambistas BETWEEN 0 AND 999)`
+- `vagas_sessenta`: `vagas_sessenta IS NULL OR (typeof(vagas_sessenta) = 'integer' AND vagas_sessenta BETWEEN 0 AND 999)`
+- `vagas_conforme_anterior`: `vagas_conforme_anterior IN (0, 1)`
+- `vagas_registradas_em`: `vagas_registradas_em IS NULL OR vagas_registradas_em GLOB '????-??-??T??:??:??.???Z'`
+- `excecao_cg`: `excecao_cg IN (0, 1)`
+- `excecao_cg_registro`: `excecao_cg_registro IS NULL OR length(excecao_cg_registro) BETWEEN 1 AND 300`
+- `turma_aberta`: `turma_aberta IN (0, 1)`
+- `turma_aberta_em`: `turma_aberta_em IS NULL OR turma_aberta_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `versao_departamental`: `typeof(versao_departamental) = 'integer' AND versao_departamental >= 1`
+- `alterada_em`: `alterada_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `UNIQUE (ciclo_id, disciplina_id, numero)`
+- tabela: `CHECK (tipo IS NOT 'OBRIGATORIA' OR oferta IS NOT 'NAO_OFERECIDA')`
+- tabela: `CHECK (justificativa IS NULL OR oferta = 'NAO_OFERECIDA')`
+- tabela: `CHECK (vagas_conforme_anterior = 0 OR (vagas_psicologia IS NULL AND vagas_fora IS NULL AND vagas_intercambistas IS NULL AND vagas_sessenta IS NULL))`
+- tabela: `CHECK (turma_aberta = 0 OR vagas_conforme_anterior = 0)`
+- tabela: `CHECK ((turma_aberta = 1) = (turma_aberta_em IS NOT NULL))`
+- tabela: `CHECK (excecao_cg = 1 OR excecao_cg_registro IS NULL)`
+- tabela: `CHECK ((grupo IN ('PSA', 'PSC', 'PSE', 'PST')) OR departamento_id IS NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (alterada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (turma_aberta_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (vagas_registradas_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (departamento_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (disciplina_id) | ec_disciplinas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (ciclo_id) | gh_ciclos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `gh_turmas_disciplina` | não | disciplina_id | — | Chave estrangeira. |
+| `gh_turmas_departamento` | não | departamento_id | departamento_id IS NOT NULL | Chave estrangeira; turmas de um departamento. |
+| `gh_turmas_grupo` | não | ciclo_id, grupo | — | Interdepartamentais e outras unidades do ciclo. |
+| `gh_turmas_vagas_por` | não | vagas_registradas_por_pessoa_id | vagas_registradas_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `gh_turmas_aberta_por` | não | turma_aberta_por_pessoa_id | turma_aberta_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `gh_turmas_alterada_por` | não | alterada_por_pessoa_id | alterada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+### gh_ministrantes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Planejamento e Grade Horária |
+| Módulo | gh |
+| Finalidade | Docente que se declarou ministrante da turma (ou que a secretaria registrou), com o departamento do vínculo docente no momento: dá o direito de editar a ficha (§9.7) e define os departamentos que conferem a 470 (§9.10). |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | GH.PARTICIPACAO.SALVAR (o próprio docente), GH.MINISTRANTE.SALVAR (secretaria do departamento) e GH.TURMA.SALVAR (Graduação). |
+| Consumidores | Fichas, conferência, avais das 470, lista para o lançamento no Júpiter. |
+| Atualização | A retirada marca retirada_em; não apaga a linha. |
+| Exclusão | Não. |
+| Migration | 0070_gh_grade_horaria.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
+| `turma_id` | TEXT | não |  | FK → gh_turmas.id | N0 | Turma. |
+| `pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Docente. |
+| `departamento_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Departamento do vínculo docente na declaração. |
+| `declarado_em` | TEXT | não |  |  | N0 | Instante (UTC). |
+| `declarado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem registrou (o próprio docente, a secretaria ou a Graduação). |
+| `retirado_em` | TEXT | sim |  |  | N0 | Retirada da declaração (UTC); NULL = vigente. |
+| `retirado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem retirou. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `declarado_em`: `declarado_em GLOB '????-??-??T??:??:??.???Z'`
+- `retirado_em`: `retirado_em IS NULL OR retirado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `CHECK ((retirado_em IS NULL) = (retirado_por_pessoa_id IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (retirado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (declarado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (departamento_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (turma_id) | gh_turmas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `gh_ministrantes_vigente` | sim | turma_id, pessoa_id | retirado_em IS NULL | Uma declaração vigente por docente e turma. |
+| `gh_ministrantes_turma` | não | turma_id | — | Chave estrangeira. |
+| `gh_ministrantes_pessoa` | não | pessoa_id | — | Chave estrangeira; turmas de um docente. |
+| `gh_ministrantes_departamento` | não | departamento_id | departamento_id IS NOT NULL | Chave estrangeira. |
+| `gh_ministrantes_declarado_por` | não | declarado_por_pessoa_id | declarado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+| `gh_ministrantes_retirado_por` | não | retirado_por_pessoa_id | retirado_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+### gh_entregas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Planejamento e Grade Horária |
+| Módulo | gh |
+| Finalidade | Envio da grade conferida de um departamento à Graduação. Depois dele, a entrega fica somente para leitura para a secretaria e os docentes do departamento (§4). |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | GH.ENTREGA.ENVIAR, só pela secretaria do departamento, dentro do prazo e sem pendências (§9.4). |
+| Consumidores | Consolidação pela Graduação; trava de edição do departamento. |
+| Atualização | Não. |
+| Exclusão | Não. |
+| Migration | 0070_gh_grade_horaria.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `ciclo_id` | TEXT | não |  | PK; FK → gh_ciclos.id | N0 | Ciclo. |
+| `departamento_id` | TEXT | não |  | PK; FK → ins_unidades.id | N0 | Departamento que enviou. |
+| `enviada_em` | TEXT | não |  |  | N0 | Instante do envio (UTC). |
+| `enviada_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Secretaria que enviou. |
+| `revisao_ciclo` | INTEGER | não |  |  | N0 | Revisão do ciclo conferida no envio. |
+| `turmas` | INTEGER | não |  |  | N0 | Turmas do departamento entregues (contagem do resumo). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `enviada_em`: `enviada_em GLOB '????-??-??T??:??:??.???Z'`
+- `revisao_ciclo`: `typeof(revisao_ciclo) = 'integer' AND revisao_ciclo >= 1`
+- `turmas`: `typeof(turmas) = 'integer' AND turmas >= 0`
+- tabela: `PRIMARY KEY (ciclo_id, departamento_id)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (enviada_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (departamento_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (ciclo_id) | gh_ciclos (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `gh_entregas_departamento` | não | departamento_id | — | Chave estrangeira. |
+| `gh_entregas_por` | não | enviada_por_pessoa_id | — | Chave estrangeira. |
+
+### gh_avais
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Planejamento e Grade Horária |
+| Módulo | gh |
+| Finalidade | Aval de um departamento representado sobre a versão departamental de uma 470, dado no envio da sua grade (§9.10). |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | GH.ENTREGA.ENVIAR grava um aval para cada 470 em que o departamento está representado pelos ministrantes. |
+| Consumidores | Consolidação: a 470 segue quando todos os departamentos representados deram aval e há aval sobre a versão atual. |
+| Atualização | Não. |
+| Exclusão | Não. |
+| Migration | 0070_gh_grade_horaria.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `turma_id` | TEXT | não |  | PK; FK → gh_turmas.id | N0 | Turma 470. |
+| `departamento_id` | TEXT | não |  | PK; FK → ins_unidades.id | N0 | Departamento que deu o aval. |
+| `versao_departamental` | INTEGER | não |  | PK | N0 | Versão departamental da ficha avalizada. |
+| `registrado_em` | TEXT | não |  |  | N0 | Instante (UTC). |
+| `registrado_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Secretaria que enviou. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `versao_departamental`: `typeof(versao_departamental) = 'integer' AND versao_departamental >= 1`
+- `registrado_em`: `registrado_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `PRIMARY KEY (turma_id, departamento_id, versao_departamental)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (registrado_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (departamento_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (turma_id) | gh_turmas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `gh_avais_departamento` | não | departamento_id | — | Chave estrangeira. |
+| `gh_avais_por` | não | registrado_por_pessoa_id | — | Chave estrangeira. |
+
+### Gatilho gh_turmas_revisao_insert
+
+AFTER INSERT em `gh_turmas`. A revisão do ciclo muda com qualquer alteração das turmas e do que depende delas. O envio departamental confere a revisão que validou.
+
+### Gatilho gh_turmas_revisao_update
+
+AFTER UPDATE em `gh_turmas`. A revisão do ciclo muda com qualquer alteração das turmas e do que depende delas. O envio departamental confere a revisão que validou.
+
+### Gatilho gh_turmas_sem_exclusao
+
+BEFORE DELETE em `gh_turmas`. A revisão do ciclo muda com qualquer alteração das turmas e do que depende delas. O envio departamental confere a revisão que validou.
+
+### Gatilho gh_ministrantes_revisao_insert
+
+AFTER INSERT em `gh_ministrantes`. A revisão do ciclo muda com qualquer alteração das turmas e do que depende delas. O envio departamental confere a revisão que validou.
+
+### Gatilho gh_ministrantes_revisao_update
+
+AFTER UPDATE em `gh_ministrantes`. A revisão do ciclo muda com qualquer alteração das turmas e do que depende delas. O envio departamental confere a revisão que validou.
+
+### Gatilho gh_ministrantes_sem_exclusao
+
+BEFORE DELETE em `gh_ministrantes`. A revisão do ciclo muda com qualquer alteração das turmas e do que depende delas. O envio departamental confere a revisão que validou.
+
+### Gatilho gh_entregas_revisao_insert
+
+AFTER INSERT em `gh_entregas`. A revisão do ciclo muda com qualquer alteração das turmas e do que depende delas. O envio departamental confere a revisão que validou.
+
+### Gatilho gh_entregas_sem_alteracao
+
+BEFORE UPDATE em `gh_entregas`. A revisão do ciclo muda com qualquer alteração das turmas e do que depende delas. O envio departamental confere a revisão que validou.
+
+### Gatilho gh_entregas_sem_exclusao
+
+BEFORE DELETE em `gh_entregas`. A revisão do ciclo muda com qualquer alteração das turmas e do que depende delas. O envio departamental confere a revisão que validou.
+
+### Gatilho gh_avais_revisao_insert
+
+AFTER INSERT em `gh_avais`. A revisão do ciclo muda com qualquer alteração das turmas e do que depende delas. O envio departamental confere a revisão que validou.
+
+### Gatilho gh_avais_sem_alteracao
+
+BEFORE UPDATE em `gh_avais`. A revisão do ciclo muda com qualquer alteração das turmas e do que depende delas. O envio departamental confere a revisão que validou.
+
+### Gatilho gh_avais_sem_exclusao
+
+BEFORE DELETE em `gh_avais`. A revisão do ciclo muda com qualquer alteração das turmas e do que depende delas. O envio departamental confere a revisão que validou.
+
+## 71_gh_historico.sql
+
+Futura migration: `0071_gh_historico.sql`. Linhas de referência semeadas: ace_operacoes (1), ace_perfil_operacoes (2).
+
+## 72_aud_imutabilidade.sql
+
+Futura migration: `0072_aud_imutabilidade.sql`. Linhas de referência semeadas: nenhuma.
+
+### Gatilho col_versoes_sem_alteracao
+
+BEFORE UPDATE em `col_versoes`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho col_versoes_sem_exclusao
+
+BEFORE DELETE em `col_versoes`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho col_versao_habilitacoes_sem_alteracao
+
+BEFORE UPDATE em `col_versao_habilitacoes`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho col_versao_habilitacoes_sem_exclusao
+
+BEFORE DELETE em `col_versao_habilitacoes`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho col_documentos_sem_alteracao
+
+BEFORE UPDATE em `col_documentos`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho col_documentos_sem_exclusao
+
+BEFORE DELETE em `col_documentos`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho dip_encaminhamentos_sem_alteracao
+
+BEFORE UPDATE em `dip_encaminhamentos`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho dip_encaminhamentos_sem_exclusao
+
+BEFORE DELETE em `dip_encaminhamentos`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho dip_comunicacoes_sem_alteracao
+
+BEFORE UPDATE em `dip_comunicacoes`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho dip_comunicacoes_sem_exclusao
+
+BEFORE DELETE em `dip_comunicacoes`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho dip_notas_sem_alteracao
+
+BEFORE UPDATE em `dip_notas`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho dip_notas_sem_exclusao
+
+BEFORE DELETE em `dip_notas`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho rc_revisoes_sem_alteracao
+
+BEFORE UPDATE em `rc_revisoes`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho rc_revisoes_sem_exclusao
+
+BEFORE DELETE em `rc_revisoes`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho ec_cargas_sem_alteracao
+
+BEFORE UPDATE em `ec_cargas`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho ec_cargas_sem_exclusao
+
+BEFORE DELETE em `ec_cargas`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho ec_historico_sem_alteracao
+
+BEFORE UPDATE em `ec_historico`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho ec_historico_sem_exclusao
+
+BEFORE DELETE em `ec_historico`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho ec_importacoes_sem_alteracao
+
+BEFORE UPDATE em `ec_importacoes`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho ec_importacoes_sem_exclusao
+
+BEFORE DELETE em `ec_importacoes`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho ec_importacao_curriculos_sem_alteracao
+
+BEFORE UPDATE em `ec_importacao_curriculos`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho ec_importacao_curriculos_sem_exclusao
+
+BEFORE DELETE em `ec_importacao_curriculos`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho ec_alteracoes_importacao_sem_alteracao
+
+BEFORE UPDATE em `ec_alteracoes_importacao`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho ec_alteracoes_importacao_sem_exclusao
+
+BEFORE DELETE em `ec_alteracoes_importacao`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho ec_importacao_partes_sem_alteracao
+
+BEFORE UPDATE em `ec_importacao_partes`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho ec_importacao_partes_sem_exclusao
+
+BEFORE DELETE em `ec_importacao_partes`. Até aqui só a trilha (aud_*) e as entregas e avais da grade (gh_entregas, gh_avais) tinham gatilhos; os outros registros declarados "só inserção" dependiam de o Worker ser o único escritor. O Worker não altera nem apaga nenhuma destas tabelas; os gatilhos passam a recusar também um engano de outro escritor (console do D1, script de operação).
+
+### Gatilho sol_eventos_sem_alteracao
+
+BEFORE UPDATE em `sol_eventos`. Só contra alteração: a importação de pessoas do operador (sqlLimpeza em laboratorio/pessoas-reais/importacao.mjs) apaga os pedidos de TRT de teste da conta mestre e das personas fictícias com os eventos, notas e decisões.
+
+### Gatilho sol_notas_sem_alteracao
+
+BEFORE UPDATE em `sol_notas`. Só contra alteração: a importação de pessoas do operador (sqlLimpeza em laboratorio/pessoas-reais/importacao.mjs) apaga os pedidos de TRT de teste da conta mestre e das personas fictícias com os eventos, notas e decisões.
+
+### Gatilho sol_decisoes_identificacao_sem_alteracao
+
+BEFORE UPDATE em `sol_decisoes_identificacao`. Só contra alteração: a importação de pessoas do operador (sqlLimpeza em laboratorio/pessoas-reais/importacao.mjs) apaga os pedidos de TRT de teste da conta mestre e das personas fictícias com os eventos, notas e decisões.
+
+## 73_doc_aluno_abre_anexo.sql
+
+Futura migration: `0073_doc_aluno_abre_anexo.sql`. Linhas de referência semeadas: ace_operacoes (2).

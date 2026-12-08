@@ -10,7 +10,7 @@ import {modoExc} from '../../worker/banco/exc-modo.mjs';
 import {modoCol} from '../../worker/banco/col-modo.mjs';
 import {modoTrp} from '../../worker/banco/trp-modo.mjs';
 import {criarServico} from '../../worker/banco/servico.mjs';
-import {CRON_DIARIO,rotinaFrequente,selar,encerrarBilhetes,expurgarNavegacao,ancorar,reconciliar} from '../../worker/banco/rotinas.mjs';
+import {CRON_DIARIO,expirarSessoes,selar,encerrarBilhetes,expurgarNavegacao,ancorar,reconciliar} from '../../worker/banco/rotinas.mjs';
 export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
 export const ENCERRA_EM='2026-12-02T03:00:00.000Z';
@@ -63,19 +63,27 @@ const ambienteDaApi=(env,u)=>({...env,MODULOS_HABILITADOS:'sis,ins,pes,ace,int,a
 // SEG-001 (auditoria de 02/12): as rotinas do banco no portal publicado. Só o
 // Worker da equipe da base real roda (os dois portais usam o mesmo banco), e
 // só com a marca do banco confirmada (o operador troca a marca durante a
-// importação). Frequente: sela os eventos novos e encerra as sessões
-// vencidas. Diária: sela, encerra os anexos que não chegaram no prazo e
-// apaga a navegação vencida. Âncora e reconciliação criam tarefas para o
-// adaptador (planilha das âncoras, conferência do Drive) e só entram com
+// importação). Frequente: encerra as sessões vencidas e sela os eventos
+// novos. Diária: encerra os anexos que não chegaram no prazo e apaga a
+// navegação vencida. Âncora e reconciliação criam tarefas para o adaptador
+// (planilha das âncoras, conferência do Drive) e só entram com
 // ROTINAS_INTEGRACAO=1, depois de o adaptador estar configurado para elas.
+// E-7 (auditoria de 07/12): no plano Free cada execução agendada tem 10 ms de
+// CPU. Medido no container, uma rodada de 50 selos custa mais de três vezes
+// um login, e a rotina antiga fazia até 20 rodadas: a fila sem selo
+// acumulada desde a abertura só andaria por execuções interrompidas. Cada
+// execução agora faz pouco: primeiro encerra as sessões vencidas, depois sela
+// um lote de 10 eventos, que custa o mesmo que um login (2.880 eventos por
+// dia, em 288 execuções). A diária só sela com as rotinas de integração.
+export const SELO_DO_PORTAL={rodadas:1,lote:10};
 export async function rotinasDoPortal(cron,env,agora=()=>new Date().toISOString()){
  if(env.PORTAL_REAL!=='1'||env.DEMO_PORTAL!=='EQUIPE'||env.AMBIENTE!==MARCA_REAL||!env.BANCO||typeof env.IMPRESSAO_CHAVE!=='string'||env.IMPRESSAO_CHAVE.length<32)return {rotina:'IGNORADA',motivo:'PORTAL_SEM_ROTINAS'};
  let marca;try{marca=await env.BANCO.prepare('SELECT marca FROM demo_congregacao WHERE id=1').first();}catch{}
  if(marca?.marca!==MARCA_REAL)return {rotina:'IGNORADA',motivo:'BANCO_DO_PILOTO_NAO_CONFIRMADO'};
  const servico=criarServico({env:ambienteDaApi(env,null),db:env.BANCO,agora});
- if(cron!==CRON_DIARIO)return {rotina:'FREQUENTE',resultados:await rotinaFrequente(servico,env.BANCO)};
- const resultados=[...(await selar(servico,env.BANCO)),...(await encerrarBilhetes(servico)),...(await expurgarNavegacao(servico))];
- if(env.ROTINAS_INTEGRACAO==='1')resultados.push(...(await ancorar(servico,env.BANCO)),...(await reconciliar(servico)));
+ if(cron!==CRON_DIARIO)return {rotina:'FREQUENTE',resultados:[...(await expirarSessoes(servico,env.BANCO)),...(await selar(servico,env.BANCO,SELO_DO_PORTAL.rodadas,SELO_DO_PORTAL.lote))]};
+ const resultados=[...(await encerrarBilhetes(servico)),...(await expurgarNavegacao(servico))];
+ if(env.ROTINAS_INTEGRACAO==='1')resultados.push(...(await selar(servico,env.BANCO,SELO_DO_PORTAL.rodadas,SELO_DO_PORTAL.lote)),...(await ancorar(servico,env.BANCO)),...(await reconciliar(servico)));
  return {rotina:'DIARIA',resultados};
 }
 export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChaves}={}){

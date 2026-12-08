@@ -17,10 +17,10 @@ const RODADAS_DE_SELO = 20;
 
 const resumo = (codigo, r) => ({ operacao: codigo, resposta: r.resposta, motivo: r.motivo ?? null });
 
-export async function selar(servico, db, rodadas = RODADAS_DE_SELO) {
+export async function selar(servico, db, rodadas = RODADAS_DE_SELO, lote = undefined) {
   const saida = [];
   for (let i = 0; i < rodadas; i++) {
-    const l = await loteParaSelar(db);
+    const l = await loteParaSelar(db, lote);
     if (!l) break;
     const r = await servico.alterar('AUD.SELO.GERAR', { identidade: identidadeDeRotina(), execucao_id: servico.novoUuid(), dados: l });
     saida.push(resumo('AUD.SELO.GERAR', r));

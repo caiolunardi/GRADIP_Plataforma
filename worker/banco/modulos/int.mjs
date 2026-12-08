@@ -167,9 +167,17 @@ const RESULTADO_GRAVADO = `CASE WHEN $retorno IS NOT NULL AND length($retorno) >
           THEN json_object('conferidos', json_extract($retorno, '$.conferidos'), 'diferencas_total', json_array_length($retorno, '$.diferencas'), 'diferencas_em', 'int_divergencias', 'resumido', 1)
           ELSE $retorno END`;
 
+// I-2 (auditoria de 07/12): o id do Drive devolvido pelo adaptador entra no
+// banco e volta em payloads e links; tem a mesma forma que doc.mjs e o
+// adaptador já exigem, conferida aqui também (defesa em profundidade).
+const ID_DRIVE = /^[A-Za-z0-9_-]{10,200}$/;
+const IDS_DRIVE_DO_RETORNO = ['drive_pasta_id', 'drive_arquivo_id'];
 function validarConclusao(d) {
   if (!RESULTADOS.has(d.resultado)) return { motivo: 'CAMPO_INVALIDO', campo: 'resultado' };
   if (d.retorno !== undefined && d.retorno !== null && !retornoValido(d.retorno)) return { motivo: 'CAMPO_INVALIDO', campo: 'retorno' };
+  for (const campo of IDS_DRIVE_DO_RETORNO) {
+    if (d.retorno?.[campo] !== undefined && !(typeof d.retorno[campo] === 'string' && ID_DRIVE.test(d.retorno[campo]))) return { motivo: 'CAMPO_INVALIDO', campo: `retorno.${campo}` };
+  }
   if (d.erro !== undefined && d.erro !== null) {
     if (typeof d.erro !== 'object' || !CODIGO_ERRO.test(d.erro.codigo ?? '')) return { motivo: 'CAMPO_INVALIDO', campo: 'erro.codigo' };
     if (d.erro.mensagem !== undefined && !(typeof d.erro.mensagem === 'string' && d.erro.mensagem.length <= 500)) return { motivo: 'CAMPO_INVALIDO', campo: 'erro.mensagem' };

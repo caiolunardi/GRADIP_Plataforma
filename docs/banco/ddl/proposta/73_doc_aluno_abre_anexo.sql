@@ -1,7 +1,7 @@
 -- =====================================================================
 -- DDL ANOTADO — FONTE DE MIGRATION · Anexos: o aluno vê e troca o próprio anexo no portal
 -- Módulo doc · leitura do anexo que o aluno mandou num pedido, sem acesso ao Drive, e troca enquanto o pedido não foi analisado.
--- Estado: PROPOSTO. Migration: migrations/0072_doc_aluno_abre_anexo.sql
+-- Estado: PROPOSTO. Migration: migrations/0073_doc_aluno_abre_anexo.sql
 -- Natureza: EXPANSAO · Pacote: P4 · ADR: ADR-B006 · Regras: DOC-R08 (aluno sem acesso ao Drive); decisão do Caio em 08/12/2026: o aluno vê o arquivo numa janela do portal, carregado do Drive pelo adaptador, como os comprovantes do Licita; e troca o anexo enquanto o pedido está no estado inicial, sem apagar o antigo (DOC-R04).
 -- Registro: Operação DOC.DOCUMENTO.ABRIR: o titular abre, dentro do portal, um anexo que mandou num pedido, por bilhete de leitura de uso único consumido pelo adaptador (DOC.LEITURA.USAR). Nunca devolve ID do Drive. Operação DOC.ANEXO.TROCAR: o titular manda outro arquivo no lugar de um anexo enquanto o pedido está no estado inicial; o antigo fica, marcado pelo substituto.
 -- =====================================================================
