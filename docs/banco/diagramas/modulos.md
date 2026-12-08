@@ -62,9 +62,9 @@ flowchart BT
   exc -->|1| pes
   exc -->|1| sol
   gh -->|1| ace
-  gh -->|1| ec
-  gh -->|3| ins
-  gh -->|4| pes
+  gh -->|2| ec
+  gh -->|8| ins
+  gh -->|14| pes
   hab -->|1| ins
   hab -->|1| sol
   int -->|2| pes
