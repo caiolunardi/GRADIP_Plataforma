@@ -50,3 +50,25 @@ test('COL: correção cria versão; mantém anteriores e a chave idempotente; co
  assert.equal((await c.op('COL.PEDIDO.CORRIGIR',{...cor,chave_envio:'mais-'+id(),versao:versaoAtual,dados:{...cor.dados,rg_numero:'MAIS'}})).motivo,'CONFERENCIA_INICIADA');
  assert.equal((await um(c.db,'SELECT count(*) n FROM col_versoes')).n,2);
 });
+
+// Colação com identificação pendente (08/12/2026): o anexo ainda sem pessoa,
+// na pasta provisória do pedido, abre para quem mandou, pela mesma conta,
+// e só para ela; rejeitado, não.
+import {identidadeDoAdaptador} from '../../worker/banco/identidade.mjs';
+import {leituraPeloToken} from '../../worker/banco/modulos/doc/doc-leitura.mjs';
+test('COL: quem mandou abre pelo bilhete o anexo do próprio pedido pendente; outra conta e pedido rejeitado, não',async t=>{
+ const c=await contextoCol(t),d=envioCol();ok(await c.op('COL.PEDIDO.ENVIAR',d,c.quem.sem));
+ await c.db.prepare("UPDATE int_clientes SET conta_execucao='adaptador@exemplo.invalid',ativo=1 WHERE codigo='ADAPTADOR_WORKSPACE'").run();
+ const adaptador=identidadeDoAdaptador({cliente:'ADAPTADOR_WORKSPACE',contaExecucao:'adaptador@exemplo.invalid'});
+ const rg=(await um(c.db,"SELECT id FROM doc_documentos WHERE tipo_codigo='RG'")).id;
+ assert.equal((await c.op('DOC.DOCUMENTO.ABRIR',{documento_id:rg},c.quem.sem)).motivo,'DOCUMENTO_INDISPONIVEL','antes de chegar ao Drive');
+ await c.db.prepare("UPDATE doc_documentos SET estado='NO_DRIVE',drive_arquivo_id='arquivo-ficticio-provisorio',transferido_em=?2,versao=versao+1 WHERE id=?1").bind(rg,AGORA).run();
+ const r=ok(await c.op('DOC.DOCUMENTO.ABRIR',{documento_id:rg},c.quem.sem));assert.equal(Object.hasOwn(r,'drive_arquivo_id'),false);
+ const ab=await c.op('DOC.DOCUMENTO.ABRIR',{documento_id:rg},c.quem.sem);const l=await leituraPeloToken(c.db,ab.devolvido.leitura);
+ const u=ok(await c.servico.alterar('DOC.LEITURA.USAR',{identidade:adaptador,execucao_id:id(),dados:{leitura_id:l.id}}));assert.equal(u.drive_arquivo_id,'arquivo-ficticio-provisorio');
+ assert.equal((await c.op('DOC.DOCUMENTO.ABRIR',{documento_id:rg},c.quem.aluno)).motivo,'FORA_DO_ESCOPO','o titular do número declarado não abre');
+ const ab2=await c.op('DOC.DOCUMENTO.ABRIR',{documento_id:rg},c.quem.sem);const l2=await leituraPeloToken(c.db,ab2.devolvido.leitura);
+ await c.db.prepare("UPDATE sol_solicitacoes SET identificacao_estado='REJEITADA',identificacao_motivo_codigo=NULL").run();
+ assert.equal((await c.servico.alterar('DOC.LEITURA.USAR',{identidade:adaptador,execucao_id:id(),dados:{leitura_id:l2.id}})).motivo,'LEITURA_INDISPONIVEL','rejeitado entre a emissão e o uso');
+ assert.equal((await c.op('DOC.DOCUMENTO.ABRIR',{documento_id:rg},c.quem.sem)).motivo,'FORA_DO_ESCOPO');
+});

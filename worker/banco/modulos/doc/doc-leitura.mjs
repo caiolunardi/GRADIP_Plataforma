@@ -10,6 +10,10 @@ import {anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '../../col-titularidad
 // pedido ligado, como os vindos do legado), para ele conferir antes de
 // reaproveitar (08/12/2026): é a mesma lista que COL.FORMULARIO.ABRIR já mostra.
 export const ANEXO_PROPRIO=(d)=>`NOT (${historicoDaEquipeSql(d)}) AND (${anexoDoAlunoColacaoSql(d)} OR EXISTS(SELECT 1 FROM doc_solicitacao_documentos lp JOIN sol_solicitacoes sp ON sp.id=lp.solicitacao_id WHERE lp.documento_id=${d}.id AND sp.tipo_codigo<>'COL'))`;
+// Colação com a identificação pendente: o anexo ainda não tem pessoa (fica na
+// pasta provisória do pedido até a equipe confirmar). Quem mandou, pela mesma
+// conta, pode conferi-lo (08/12/2026); pedido rejeitado ou de outra conta, não.
+export const ANEXO_DO_PEDIDO_PENDENTE=(d,conta)=>`${d}.pessoa_id IS NULL AND ${anexoDoAlunoColacaoSql(d)} AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos lq JOIN sol_solicitacoes sq ON sq.id=lq.solicitacao_id WHERE lq.documento_id=${d}.id AND sq.tipo_codigo='COL' AND sq.identificacao_estado='PENDENTE' AND sq.identidade_id=${conta})`;
 const resumo=s=>sha256Hex(new TextEncoder().encode(s));
 export async function emitirLeitura(documentoSql,operacao='DIP.DOCUMENTO.ABRIR'){
  const token=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -32,7 +36,7 @@ export const operacaoLeitura={
  validar:d=>!d.leitura_id||Object.keys(d).some(k=>!['leitura_id'].includes(k))?{motivo:'CAMPO_INVALIDO'}:null,
  montar:({env})=>({precondicao:[['leitura_autorizada','LEITURA_INDISPONIVEL',`EXISTS(SELECT 1 FROM doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id JOIN ace_identidades i ON i.id=l.identidade_id JOIN ace_sessoes s ON s.id=l.sessao_id AND s.identidade_id=i.id
  WHERE l.id=$entidade AND l.usado_em IS NULL AND ${INSTANTE}<l.expira_em AND d.estado='NO_DRIVE' AND d.sha256 IS NOT NULL AND length(d.sha256)=64 AND d.sha256 NOT GLOB '*[^0-9a-f]*' AND typeof(d.tamanho_bytes)='integer' AND d.tamanho_bytes BETWEEN 1 AND 10485760 AND d.versao=l.documento_versao AND i.bloqueada_em IS NULL AND s.encerrada_em IS NULL AND ${INSTANTE}<s.expira_em
- AND ((l.operacao_codigo='DOC.DOCUMENTO.ABRIR' AND s.portal='ALUNO' AND i.pessoa_id IS NOT NULL AND d.pessoa_id=i.pessoa_id AND ${ANEXO_PROPRIO('d')})
+ AND ((l.operacao_codigo='DOC.DOCUMENTO.ABRIR' AND s.portal='ALUNO' AND ((i.pessoa_id IS NOT NULL AND d.pessoa_id=i.pessoa_id AND ${ANEXO_PROPRIO('d')}) OR (${ANEXO_DO_PEDIDO_PENDENTE('d','l.identidade_id')})))
  OR (i.vinculacao='MANUAL' AND s.portal='EQUIPE' AND (${permissao} OR ${mestreDaConta.replaceAll('$conta','l.identidade_id')})
  AND ((l.operacao_codigo='DIP.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM dip_processo_documentos v JOIN dip_processos p ON p.id=v.processo_id WHERE v.documento_id=d.id AND v.retirado_em IS NULL AND p.cancelado_em IS NULL AND p.pessoa_id=d.pessoa_id)
  ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('diplomas').replaceAll('$conta','l.identidade_id')+'>=1':''})

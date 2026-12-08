@@ -14,7 +14,7 @@ import { todas } from '../d1.mjs';
 import { sha256Hex } from '../impressao.mjs';
 import { ehUuid } from '../uuid.mjs';
 import {podeAlterarColacao,anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '../col-titularidade.mjs';
-import {operacaoLeitura,emitirLeitura,ANEXO_PROPRIO} from './doc/doc-leitura.mjs';
+import {operacaoLeitura,emitirLeitura,ANEXO_PROPRIO,ANEXO_DO_PEDIDO_PENDENTE} from './doc/doc-leitura.mjs';
 import {instrucoesDeTarefa,UUID_SQL,cancelarTarefas} from './int.mjs';
 
 export const MODULO = 'doc';
@@ -516,7 +516,7 @@ operacoes.push(operacaoLeitura);
 // página confere tamanho e SHA-256 antes de mostrar. Nada passa pelo Worker.
 operacoes.push({
   codigo: 'DOC.DOCUMENTO.ABRIR', natureza: 'LEITURA', exige: 'CONTA_INSTITUCIONAL', entidade: 'doc_documentos', uuids: ['documento_id'], entidadeId: (d) => d.documento_id,
-  titular: `EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=$entidade AND ${ATOR} IS NOT NULL AND d.pessoa_id=${ATOR} AND ${ANEXO_PROPRIO('d')})`,
+  titular: `EXISTS(SELECT 1 FROM doc_documentos d WHERE d.id=$entidade AND ((${ATOR} IS NOT NULL AND d.pessoa_id=${ATOR} AND ${ANEXO_PROPRIO('d')}) OR (${ANEXO_DO_PEDIDO_PENDENTE('d','$conta')})))`,
   validar: (d) => (!ehUuid(d.documento_id) || Object.keys(d).some((k) => k !== 'documento_id') ? { motivo: 'CAMPO_INVALIDO' } : null),
   montar: async () => {
     const r = await emitirLeitura('$entidade', 'DOC.DOCUMENTO.ABRIR');
