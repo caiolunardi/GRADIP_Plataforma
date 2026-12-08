@@ -75,3 +75,8 @@ test('BUSP entra nas tarefas e na fila única',()=>{
  assert.equal(fila.length,1);assert.equal(fila[0].servico,'BUSP');
  assert.equal(rotaBusp('BUSP',id),'#/servidor/gerenciador-busp?pedido='+id);
 });
+test('Contabilidade recebe a tarefa da perda/extravio',()=>{
+ const [t]=tarefasBusp({servico:'BUSP_FIN',aba:'pendentes',total:1,pedidos:[]});
+ assert.equal(t.modulo,'painel-financeiro');assert.equal(t.titulo,'1 pedido de 2ª via do BUSP aguarda a Contabilidade');
+ assert.deepEqual(tarefasBusp({servico:'BUSP_FIN',total:0}),[]);
+});

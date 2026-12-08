@@ -12,7 +12,7 @@ function lerVisto(conta){try{return globalThis.localStorage?.getItem(chaveVisto(
 function gravarVisto(conta,valor){try{globalThis.localStorage?.setItem(chaveVisto(conta),valor);}catch{}}
 // Equipe: quem abre o gerenciador do trancamento total e/ou o da abertura de
 // habilitações (B2); cada resumo só é lido com o acesso ao respectivo módulo.
-const SERVICOS_EQUIPE=[['TRT','gerenciador-trancamento','TRT.PEDIDOS.LISTAR'],['HAB','gerenciador-habilitacoes','HAB.PEDIDOS.LISTAR'],['EXC','gerenciador-exclusao','EXC.PEDIDOS.LISTAR'],['TRP','gerenciador-trancamento-parcial','TRP.PEDIDOS.LISTAR'],['MIX','gerenciador-intercambio','MIX.PEDIDOS.LISTAR'],['COL','diplomas','DIP.RESUMO.CONSULTAR'],['BUSP','gerenciador-busp','BUSP.PEDIDOS.LISTAR']];
+const SERVICOS_EQUIPE=[['TRT','gerenciador-trancamento','TRT.PEDIDOS.LISTAR'],['HAB','gerenciador-habilitacoes','HAB.PEDIDOS.LISTAR'],['EXC','gerenciador-exclusao','EXC.PEDIDOS.LISTAR'],['TRP','gerenciador-trancamento-parcial','TRP.PEDIDOS.LISTAR'],['MIX','gerenciador-intercambio','MIX.PEDIDOS.LISTAR'],['COL','diplomas','DIP.RESUMO.CONSULTAR'],['BUSP','gerenciador-busp','BUSP.PEDIDOS.LISTAR'],['BUSP_FIN','painel-financeiro','BUSP.FINANCEIRO.LISTAR',{aba:'pendentes'}]];
 const servicosDa=conta=>SERVICOS_EQUIPE.filter(([,menu])=>podeAbrirEquipe(conta,menu));
 export const elegivelCentral=conta=>Boolean(conta&&((conta.portal==='EQUIPE'&&servicosDa(conta).length)||conta.portal==='ALUNO'));
 const publicoDa=conta=>conta?.portal==='ALUNO'?'ALUNO':'EQUIPE';
@@ -20,18 +20,18 @@ const publicoDa=conta=>conta?.portal==='ALUNO'?'ALUNO':'EQUIPE';
 export function criarControleNotificacoes({config=trtConfig,api=config.api?criarClienteTrt(config.api):null,aoMudar=()=>{},agora=()=>Date.now()}={}){
  let conta=null,consulta=0,ultima=0,relogio=null;
  let s={ativo:false,carregando:false,erro:'',resumo:null,tarefas:[]};
- const publicar=()=>{const opcoes={visto:lerVisto(conta),agora:agora()};s.tarefas=s.publico==='ALUNO'?novidadesAluno(s.resumo,opcoes):[...tarefasAtendimento(s.resumo,opcoes),...tarefasAtendimento(s.resumoHab,opcoes),...tarefasAtendimento(s.resumoExc,opcoes),...tarefasAtendimento(s.resumoTrp,opcoes),...tarefasAtendimento(s.resumoMix,opcoes),...tarefasAtendimento(s.resumoCol,opcoes),...tarefasAtendimento(s.resumoBusp,opcoes)];aoMudar(s);};
+ const publicar=()=>{const opcoes={visto:lerVisto(conta),agora:agora()};s.tarefas=s.publico==='ALUNO'?novidadesAluno(s.resumo,opcoes):[...tarefasAtendimento(s.resumo,opcoes),...tarefasAtendimento(s.resumoHab,opcoes),...tarefasAtendimento(s.resumoExc,opcoes),...tarefasAtendimento(s.resumoTrp,opcoes),...tarefasAtendimento(s.resumoMix,opcoes),...tarefasAtendimento(s.resumoCol,opcoes),...tarefasAtendimento(s.resumoBusp,opcoes),...tarefasAtendimento(s.resumoBuspFin,opcoes)];aoMudar(s);};
  function parar(){clearInterval(relogio);relogio=null;}
  function zerar(){consulta++;parar();ultima=0;s={ativo:false,carregando:false,erro:'',resumo:null,tarefas:[]};publicar();}
  async function atualizar({forcar=false}={}){
   if(!api||!s.ativo)return;if(!forcar&&agora()-ultima<ESPERA_MINIMA)return;
   const chamada=++consulta;ultima=agora();s.carregando=true;aoMudar(s);
   try{if(s.publico==='ALUNO'){const r=await api.operacao('TRT.FORMULARIO.CONSULTAR',{acompanhamento:true,pagina:0,estado:''});if(chamada!==consulta)return;s.resumo=r.resultado??null;}
-   else{const lidos={};for(const [sv,,op] of servicosDa(conta)){let r;
+   else{const lidos={};for(const [sv,,op,dados] of servicosDa(conta)){let r;
      // A habilitação não derruba a central do trancamento se ainda não estiver no ambiente.
-     try{r=await api.operacao(op,sv==='COL'?{}:{resumo:true});if(sv==='BUSP'&&r?.resultado)r={resultado:{...r.resultado,servico:'BUSP'}};}catch(e){if(sv==='TRT'||['SESSAO_AUSENTE','SESSAO_INVALIDA','PORTAL_DIVERGENTE'].includes(e.codigo))throw e;r={resultado:null};}
+     try{r=await api.operacao(op,dados??(sv==='COL'?{}:{resumo:true}));if(sv.startsWith('BUSP')&&r?.resultado)r={resultado:{...r.resultado,servico:sv}};}catch(e){if(sv==='TRT'||['SESSAO_AUSENTE','SESSAO_INVALIDA','PORTAL_DIVERGENTE'].includes(e.codigo))throw e;r={resultado:null};}
      if(chamada!==consulta)return;lidos[sv]=r.resultado??null;}
-    s.resumo=lidos.TRT??null;s.resumoHab=lidos.HAB??null;s.resumoExc=lidos.EXC??null;s.resumoTrp=lidos.TRP??null;s.resumoMix=lidos.MIX??null;s.resumoCol=lidos.COL??null;s.resumoBusp=lidos.BUSP??null;}
+    s.resumo=lidos.TRT??null;s.resumoHab=lidos.HAB??null;s.resumoExc=lidos.EXC??null;s.resumoTrp=lidos.TRP??null;s.resumoMix=lidos.MIX??null;s.resumoCol=lidos.COL??null;s.resumoBusp=lidos.BUSP??null;s.resumoBuspFin=lidos.BUSP_FIN??null;}
    s.erro='';}
   catch(e){if(chamada!==consulta)return;if(['SESSAO_AUSENTE','SESSAO_INVALIDA','PORTAL_DIVERGENTE','CONTA_NAO_ADMITIDA','ACESSO_NAO_LIBERADO','PERFIL_SEM_OPERACAO','MODULO_NAO_HABILITADO','OPERACAO_DESCONHECIDA','ALUNO_NAO_CADASTRADO'].includes(e.codigo)){zerar();return;}s.erro=s.publico==='ALUNO'?'Não foi possível consultar seus pedidos agora.':'Não foi possível consultar as pendências agora.';}
   finally{if(chamada===consulta){s.carregando=false;publicar();}}

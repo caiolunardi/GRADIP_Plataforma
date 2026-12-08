@@ -45,6 +45,8 @@ export function tarefasAtendimento(r,{visto=null,agora=Date.now()}={}){
   [r.falhas,'col-falhas','Tarefas de documentos ou avisos falharam','Confira a situação da tarefa na ficha antes de solicitar outra versão ou envio.',''],
  ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,id,titulo,detalhe,consulta])=>({id,modulo:'diplomas',nivel:'acao',quantidade:n,novo:false,titulo:n+' — '+titulo,detalhe,acao:'Conferir pendências',rota:'#/servidor/diplomas'+consulta}));
  // 2ª via do BUSP (B8): o resumo traz contagens por etapa (BUSP.PEDIDOS.LISTAR com resumo).
+ // Contabilidade: pedidos de perda/extravio que esperam recibo e recolhimento (BUSP.FINANCEIRO.LISTAR).
+ if(r?.servico==='BUSP_FIN'){const n=inteiro(r.total);return n?[{id:'busp-financeiro',modulo:'painel-financeiro',nivel:'acao',quantidade:n,novo:false,titulo:n===1?'1 pedido de 2ª via do BUSP aguarda a Contabilidade':`${n} pedidos de 2ª via do BUSP aguardam a Contabilidade`,detalhe:'Perda ou extravio: gere o Pix, anexe o recibo e o recolhimento e confirme no Painel do BUSP.',acao:'Abrir o Painel do BUSP',rota:'#/servidor/painel-financeiro'}]:[];}
  if(r?.servico==='BUSP')return [
   [r.analise,'busp-analise','pedido de 2ª via do BUSP aguarda análise','pedidos de 2ª via do BUSP aguardam análise','Abra o pedido, confira o boletim e emita no Júpiter ou cancele com o motivo.','Analisar'],
   [r.emissao,'busp-emissao','pedido de 2ª via do BUSP aguarda emissão','pedidos de 2ª via do BUSP aguardam emissão','A Contabilidade confirmou o pagamento. Emita no Júpiter e marque como emitido.','Emitir'],
