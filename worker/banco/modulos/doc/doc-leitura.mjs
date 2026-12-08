@@ -1,7 +1,7 @@
 import {MARCA,INSTANTE} from '../../unidade.mjs';
 import {sha256Hex} from '../../impressao.mjs';
 import {todas} from '../../d1.mjs';
-import {nivelMenuSql,DONO_DA_ATRIBUICAO} from '../../portal-politica.mjs';
+import {nivelMenuSql,DONO_DA_ATRIBUICAO,mestreDaConta} from '../../portal-politica.mjs';
 
 import {anexoDoAlunoColacaoSql,historicoDaEquipeSql} from '../../col-titularidade.mjs';
 // Anexo que o aluno mandou num pedido: ligado a um pedido, fora do histórico
@@ -30,9 +30,11 @@ export const operacaoLeitura={
  montar:({env})=>({precondicao:[['leitura_autorizada','LEITURA_INDISPONIVEL',`EXISTS(SELECT 1 FROM doc_leituras l JOIN doc_documentos d ON d.id=l.documento_id JOIN ace_identidades i ON i.id=l.identidade_id JOIN ace_sessoes s ON s.id=l.sessao_id AND s.identidade_id=i.id
  WHERE l.id=$entidade AND l.usado_em IS NULL AND ${INSTANTE}<l.expira_em AND d.estado='NO_DRIVE' AND d.sha256 IS NOT NULL AND length(d.sha256)=64 AND d.sha256 NOT GLOB '*[^0-9a-f]*' AND typeof(d.tamanho_bytes)='integer' AND d.tamanho_bytes BETWEEN 1 AND 10485760 AND d.versao=l.documento_versao AND i.bloqueada_em IS NULL AND s.encerrada_em IS NULL AND ${INSTANTE}<s.expira_em
  AND ((l.operacao_codigo='DOC.DOCUMENTO.ABRIR' AND s.portal='ALUNO' AND i.pessoa_id IS NOT NULL AND d.pessoa_id=i.pessoa_id AND ${ANEXO_PROPRIO('d')})
- OR (i.vinculacao='MANUAL' AND s.portal='EQUIPE' AND ${permissao}
+ OR (i.vinculacao='MANUAL' AND s.portal='EQUIPE' AND (${permissao} OR ${mestreDaConta.replaceAll('$conta','l.identidade_id')})
  AND ((l.operacao_codigo='DIP.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM dip_processo_documentos v JOIN dip_processos p ON p.id=v.processo_id WHERE v.documento_id=d.id AND v.retirado_em IS NULL AND p.cancelado_em IS NULL AND p.pessoa_id=d.pessoa_id)
  ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('diplomas').replaceAll('$conta','l.identidade_id')+'>=1':''})
+ OR (l.operacao_codigo='BUSP.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos lb JOIN busp_pedidos b ON b.solicitacao_id=lb.solicitacao_id WHERE lb.documento_id=d.id) ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('gerenciador-busp').replaceAll('$conta','l.identidade_id')+'>=1':''})
+ OR (l.operacao_codigo='BUSP.FINANCEIRO.DOCUMENTO_ABRIR' AND EXISTS(SELECT 1 FROM doc_solicitacao_documentos lb JOIN busp_pedidos b ON b.solicitacao_id=lb.solicitacao_id WHERE lb.documento_id=d.id AND b.caso='PERDA_EXTRAVIO') ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('painel-financeiro').replaceAll('$conta','l.identidade_id')+'>=1':''})
  OR (l.operacao_codigo='COL.DOCUMENTO.ABRIR' AND EXISTS(SELECT 1 FROM col_documentos c WHERE c.documento_id=d.id) ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('diplomas').replaceAll('$conta','l.identidade_id')+'>=1':''})
  OR (l.operacao_codigo='SOL.IDENTIFICACAO.ANEXO_ABRIR' AND EXISTS(SELECT 1 FROM col_documentos c JOIN col_pedidos p ON p.solicitacao_id=c.solicitacao_id JOIN sol_solicitacoes z ON z.id=p.solicitacao_id WHERE c.documento_id=d.id AND c.versao=p.versao_conteudo_atual AND z.identificacao_estado='PENDENTE')
  ${env.PORTAL_REAL==='1'?'AND '+nivelMenuSql('pessoas').replaceAll('$conta','l.identidade_id')+'>=2':''})))))`]],

@@ -102,7 +102,7 @@ test('P3-NB-02: banco do P2 povoado com tarefa EM_EXECUCAO; a 0042 falha sem pre
     // Caminho permitido: 0041 a 0048 se aplicam; 0047 é TRT e 0048 é o gerenciador de Pessoas.
     const resto = wranglerLocal(['d1', 'migrations', 'apply', 'BANCO'], { persistir: dir });
     assert.equal(resto.status, 0, resto.saida);
-    assert.deepEqual(consultar(dir, "SELECT group_concat(substr(nome, 1, 4), ',') AS n FROM (SELECT nome FROM sis_migracoes_registro WHERE nome > '0040' ORDER BY nome)"), [{ n: '0041,0042,0043,0044,0045,0046,0047,0048,0049,0050,0051,0052,0053,0054,0055,0056,0057,0058,0059,0060,0061,0062,0063,0064,0065,0066,0067,0068,0069,0070,0071,0072,0073' }]);
+    assert.deepEqual(consultar(dir, "SELECT group_concat(substr(nome, 1, 4), ',') AS n FROM (SELECT nome FROM sis_migracoes_registro WHERE nome > '0040' ORDER BY nome)"), [{ n: '0041,0042,0043,0044,0045,0046,0047,0048,0049,0050,0051,0052,0053,0054,0055,0056,0057,0058,0059,0060,0061,0062,0063,0064,0065,0066,0067,0068,0069,0070,0071,0072,0073,0074' }]);
     assert.deepEqual(consultar(dir,"SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name='trt_pedidos'"),[{n:1}]);
     assert.equal(preflight(dir).v.situacao, 'JA_APLICADA');
 

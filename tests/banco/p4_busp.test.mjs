@@ -223,3 +223,28 @@ test('BUSP: o aluno troca o boletim enquanto o pedido está pendente de análise
  await c.db.prepare("UPDATE sol_solicitacoes SET estado_codigo='EMITIDO' WHERE id=?1").bind(roubo.id).run();
  assert.equal((await c.op('aluno','DOC.ANEXO.TROCAR',{documento_id:novo.id,novo:{...novo,id:id()}})).motivo,'TROCA_INDISPONIVEL');
 });
+
+// A equipe abre o anexo pelo bilhete de leitura (08/12/2026), no lugar da
+// prévia do Drive num iframe, que pedia login do Google.
+test('BUSP: Graduação e leitor abrem o boletim pelo bilhete; a Contabilidade não abre roubo/furto',async t=>{
+ const c=await criar(t);
+ await c.db.prepare("UPDATE int_clientes SET conta_execucao='adaptador@exemplo.invalid',ativo=1 WHERE codigo='ADAPTADOR_WORKSPACE'").run();
+ const adaptador=identidadeDoAdaptador({cliente:'ADAPTADOR_WORKSPACE',contaExecucao:'adaptador@exemplo.invalid'});
+ const usar=leitura_id=>c.servico.alterar('DOC.LEITURA.USAR',{identidade:adaptador,execucao_id:id(),dados:{leitura_id}});
+ const roubo=base({caso:'ROUBO_FURTO',anexos:[anexo('BUSP_BO',11)]});ok(await c.op('aluno','BUSP.PEDIDO.ENVIAR',roubo));const bo=roubo.anexos[0];
+ const abrir=(quem,op='BUSP.DOCUMENTO.ABRIR',doc=bo.id)=>c.op(quem,op,{id:roubo.id,documento_id:doc});
+ assert.equal((await abrir('equipe')).motivo,'DOCUMENTO_INDISPONIVEL','antes de chegar ao Drive não abre');
+ await c.db.prepare("UPDATE doc_documentos SET estado='NO_DRIVE',drive_arquivo_id='arquivo-ficticio-bo-eq',transferido_em=?2,versao=versao+1 WHERE id=?1").bind(bo.id,AGORA).run();
+ for(const quem of ['equipe','leitor']){
+  const r=await abrir(quem);ok(r);assert.equal(Object.hasOwn(r.resultado,'drive_arquivo_id'),false,quem);
+  const l=await leituraPeloToken(c.db,r.devolvido.leitura);const u=ok(await usar(l.id));assert.equal(u.drive_arquivo_id,'arquivo-ficticio-bo-eq',quem);
+  assert.equal((await usar(l.id)).motivo,'LEITURA_INDISPONIVEL','uso único');
+ }
+ assert.equal((await abrir('gestor')).motivo,'PERFIL_SEM_OPERACAO','a Contabilidade não tem a operação da Graduação');
+ assert.equal((await abrir('gestor','BUSP.FINANCEIRO.DOCUMENTO_ABRIR')).motivo,'DOCUMENTO_INDISPONIVEL','a Contabilidade só abre perda ou extravio');
+ assert.equal((await abrir('equipe','BUSP.DOCUMENTO.ABRIR',id())).motivo,'DOCUMENTO_INDISPONIVEL','documento de outro pedido');
+ // Perfil revogado entre a emissão e o uso: o adaptador não lê.
+ const r=await abrir('equipe');ok(r);const l=await leituraPeloToken(c.db,r.devolvido.leitura);
+ await c.db.prepare("UPDATE ace_atribuicoes SET revogada_em=?1,revogada_por_pessoa_id=?2,motivo_revogacao='Teste' WHERE pessoa_id=?3 AND modulo_codigo='busp'").bind(AGORA,P.GESTOR,P.EQUIPE).run();
+ assert.equal((await usar(l.id)).motivo,'LEITURA_INDISPONIVEL');
+});

@@ -52,3 +52,11 @@ test('Troca: o aluno vê "Trocar arquivo" só onde pode; o antigo aparece como s
  const equipe=renderAnexosDoPedido([{id:'velho',campo:'Boletim',nome_arquivo:'velho.pdf',estado:'NO_DRIVE',substituido:1},{id:'novo',campo:'Boletim',nome_arquivo:'novo.pdf',estado:'NO_DRIVE',troca:1}]);
  assert.ok(equipe.includes('class="anexos-antigo"'));assert.ok(equipe.includes('Substituído pelo aluno'));
 });
+import {lerAnexoPorBilhete} from '../../src/modules/anexos.js';
+test('Equipe: o Visualizar leva o pedido e o documento à operação do gerenciador e confere o conteúdo',async()=>{
+ const a=api(),f=resposta({ok:true,documento_id:'d1',conteudo_base64:Buffer.from(PDF).toString('base64')});
+ const r=await lerAnexoPorBilhete({api:a,operacao:'BUSP.DOCUMENTO.ABRIR',dados:{id:'p1',documento_id:'d1'},documento_id:'d1',envioUrl:'u',fetchImpl:f});
+ assert.deepEqual(a.chamadas,[{codigo:'BUSP.DOCUMENTO.ABRIR',dados:{id:'p1',documento_id:'d1'}}]);assert.equal(r.bytes.length,PDF.length);
+ const html=renderAnexosDoPedido([{id:'d1',campo:'B.O.',nome_arquivo:'bo.pdf',estado:'NO_DRIVE',drive_arquivo_id:'abcdefghijklmn'}]);
+ assert.ok(html.includes('data-anexo-visualizar data-id="d1"'));
+});
