@@ -160,6 +160,12 @@ Notas para o Caio preencher (não são regras):
 
 **FATO DO CÓDIGO.** A consulta demonstrativa do aluno e do servidor usa dados estáticos no front (`src/modules/grade-preview.js`, snapshot `src/modules/grade-2027-1-snapshot.js` para 2027/1; 2026/2 é cenário fictício). Não há leitura de D1 nem de planilha em produção nessa prévia (`docs/GRADE_HORARIA_PREVIA.md`).
 
+### Conferência da pré-grade: origem e diferenças
+
+**DECIDIDO (Caio), 08/12/2026.** Na preparação, antes de liberar aos departamentos, a tela da Graduação mostra **qual grade serviu de base** (identificar ano/semestre; se não houver grade anterior e a carga vier da Estrutura Curricular, indicar essa origem). Mostrar **quais disciplinas entraram, saíram ou mudaram de semestre ideal** em relação à base. A comparação é apoio à conferência de Caio: não cria trava adicional, não altera oferta automaticamente e não substitui a conferência já prevista. A regra de reaproveitamento do mesmo semestre consta também em [Implementação das teóricas](https://github.com/caiolunardi/GRADIP_Plataforma/pull/88).
+
+**PROPOSTA (UX):** um resumo na abertura (`Origem: 2026/2 · [Ver diferenças]`), com a lista recolhida por padrão, código da disciplina e indicação de “semestre anterior → atual”. Onde não houver grade-base, não apresentar toda a lista como mudanças; mostrar a origem sem inventar uma comparação.
+
 ## 7. Contratos (operações do worker)
 
 **EM ABERTO.** Nenhuma operação `GH.*` está implementada no Worker da `main` (**FATO DO CÓDIGO**, §10). Agente não cria operação, payload, e-mail ou código de erro até o Caio decidir.
@@ -520,6 +526,7 @@ Além das lacunas das seções anteriores, estas perguntas já aparecem na docum
 | 06/12/2026 (America/Sao_Paulo) | `470` sem ministrante, optativa ou obrigatória, não abre turma e vira pendência da Graduação, tratada com o presidente da CG fora da plataforma. Se outro departamento muda uma `470` depois de um envio, basta o aval do departamento atual. | Idem. | **DECIDIDO (Caio)**, §9.10. Substitui a exigência de novo aval de todos sobre a mesma versão. |
 | 06/12/2026 (America/Sao_Paulo) | Optativa ofertada sem vagas fica pendente e impede o envio, salvo a marcação “Definir vagas conforme oferecimento anterior”, que a Graduação resolve ao receber a grade. | Idem; esclarecido pelo Caio às 21h31. | **DECIDIDO (Caio)**, §9.4. |
 | 06/12/2026 (America/Sao_Paulo) | Aceitas as duas propostas da auditoria: autorização das operações `GH.*` conferida no servidor pela pessoa e pelo objeto (turma, departamento), sem conceder ao `PORTAL_GERENCIADO` todas as operações do módulo; e a tela da opção de vagas (campos travados, lista da Graduação, quem preencheu, “turma aberta” só com vagas). | Caio deu por fechadas as regras de negócio e os contratos da grade das teóricas (06/12/2026, 23h13), depois de ver as duas propostas no PR. | **DECIDIDO (Caio)**, §§8 e 9.4. |
+| 08/12/2026 (America/Sao_Paulo) | A Graduação vê a origem da pré-grade e as disciplinas novas, retiradas ou com mudança de semestre ideal antes de liberar, sem criar trava extra. | Caio confirmou a proposta de mostrar a grade-base e o que mudou. | **DECIDIDO (Caio)**, §6; apresentação detalhada em proposta. |
 | | | | |
 
 Quando o Caio decidir um item dos §§1–9 ou 11–12, acrescentar uma linha aqui, com a data (America/Sao_Paulo) e o marcador **DECIDIDO (Caio)**, e atualizar o item na seção correspondente.
