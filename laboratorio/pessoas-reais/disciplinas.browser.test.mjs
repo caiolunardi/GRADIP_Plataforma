@@ -31,7 +31,7 @@ test('Disciplinas e exportação de Pessoas no Chromium: cadastro, troca de cód
  assert.ok(await p.getByRole('heading',{name:'Histórico da disciplina'}).isVisible());assert.ok(await p.getByText('PSA9901 → PSA9902').isVisible());
  await p.getByRole('button',{name:'Voltar à lista'}).click();
  await p.getByRole('searchbox',{name:'Buscar disciplina'}).fill('9901');await p.getByText('1 disciplina(s) encontrada(s)',{exact:false}).waitFor();
- assert.ok(await p.getByRole('cell',{name:'PSA9902 Antes: PSA9901'}).isVisible());
+ assert.ok(await p.getByRole('cell',{name:/^PSA9902, copiar código da disciplina\s*Antes: PSA9901$/}).isVisible());
  // Pessoas: filtro por ingresso e CSV com os mesmos filtros.
  await p.goto(equipe+'/#/servidor/pessoas');await p.getByRole('button',{name:'Exportar CSV'}).waitFor();
  await p.getByLabel('Ano de ingresso').fill('1901');await p.getByRole('button',{name:'Buscar',exact:true}).click();await p.getByText('0 pessoa(s)',{exact:false}).waitFor();
