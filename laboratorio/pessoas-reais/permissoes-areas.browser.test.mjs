@@ -22,6 +22,8 @@ test('Pessoas: cadastro com permissão por pílula e gerenciador de áreas',{tim
  }});t.after(()=>c.fechar());
  const require=createRequire(join(process.env.GRADIP_PLAYWRIGHT_FERRAMENTAS??RAIZ,'package.json')),{chromium}=require('playwright'),browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox']});t.after(()=>browser.close());
  const ctx=await browser.newContext({viewport:{width:1280,height:1000}});await instalarGoogleLocal(ctx,await f.token({sub:'sujeito-local-ficticio',email:cadastroFicticio.email,aud:cadastroFicticio.google_client_id}));await ctx.route('**/*',r=>['localhost','127.0.0.1'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+ // Atraso na consulta das áreas, como no runner da CI: o teste cobre o clique durante o carregamento.
+ await ctx.route('**/api/operacoes/ACE.AREAS.CONSULTAR',async r=>{await new Promise(ok=>setTimeout(ok,1500));await r.continue();});
  const p=await ctx.newPage();p.setDefaultTimeout(16000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
  const envios=[];p.on('request',r=>{if(r.url().includes('/api/operacoes/PES.FICHA.SALVAR'))envios.push(JSON.parse(r.postData()).dados);});
  const fotos=process.env.GRADIP_PERMISSOES_SCREENSHOT_DIR;if(fotos)mkdirSync(fotos,{recursive:true});
@@ -43,6 +45,8 @@ test('Pessoas: cadastro com permissão por pílula e gerenciador de áreas',{tim
  await foto('1-ficha-nova-pessoa');
  // Gerenciar áreas sem perder a ficha: nova área com dois menus vindos de Currículo e grade.
  await secao.getByRole('button',{name:'Gerenciar áreas',exact:true}).click();await p.getByRole('heading',{name:'Áreas de permissão',exact:true}).waitFor();
+ // Enquanto as áreas carregam, nada é clicável (no CI, o clique em "Nova área" chegava antes da lista e o redesenho apagava o nome digitado).
+ assert.equal(await p.getByRole('button',{name:'Nova área',exact:true}).isDisabled()||await p.locator('.area-cartoes').count()>0,true);await p.locator('.area-cartoes').waitFor();
  await p.getByRole('button',{name:'Nova área',exact:true}).click();await p.getByLabel('Nome da área *',{exact:true}).fill('Secretarias');
  const editor=p.locator('.area-editor');await editor.getByRole('button',{name:/^Secretaria de departamento/}).click();await editor.getByRole('button',{name:/^Visão docente/}).click();
  await foto('2-gerenciar-areas-edicao');

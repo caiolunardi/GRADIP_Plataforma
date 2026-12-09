@@ -40,7 +40,7 @@ export function alternarGrupo(marcadas,areas,areaId){
 }
 
 export function renderGerenciarAreas({areas=[],edicao=null,busy=false,carregando=false}){
- const travar=busy?'disabled':'';
+ const travar=busy||carregando?'disabled':'';
  const semArea=MENUS_FICHA.map(m=>m.id).filter(id=>!areaDoMenu(areas,id));
  const cartao=(a,i)=>`<li class="area-cartao" data-area-id="${esc(a.id)}"><div class="area-ordem"><button type="button" class="btn btn-secondary area-mover" data-pes="area-subir" data-id="${esc(a.id)}" aria-label="Subir ${esc(a.nome)}" ${i===0||busy?'disabled':''}>↑</button><button type="button" class="btn btn-secondary area-mover" data-pes="area-descer" data-id="${esc(a.id)}" aria-label="Descer ${esc(a.nome)}" ${i===areas.length-1||busy?'disabled':''}>↓</button></div>
   <div class="area-corpo"><h4>${esc(a.nome)} <span class="perm-cont">· ${a.menus.length} ${a.menus.length===1?'permissão':'permissões'}</span></h4>${a.menus.length?`<ul class="area-chips">${a.menus.map(id=>`<li>${esc(nomeDoMenu(id))}</li>`).join('')}</ul>`:'<p class="perm-dica">Nenhuma permissão nesta área.</p>'}</div>
