@@ -1,5 +1,11 @@
 # Estado atual — GRADIP Plataforma
 
+## Permissões por área e correção do cadastro com permissão — rodada 182 (09/12/2026)
+
+**Defeito corrigido:** cadastrar pessoa nova marcando qualquer permissão falhava com "Não foi possível concluir" (servidor: `CAMPO_INVALIDO`). A caixinha da permissão era lida como campo da ficha (`perm`) e ia junto para `PES.FICHA.SALVAR`, que recusa campo desconhecido. Reproduzido no laboratório com o caso real (secretária, vínculo de servidor, setor, "Secretaria de departamento"). Agora a ficha envia só os campos aceitos, as permissões concedidas aparecem na hora em "Acessos ao portal" (antes a tela mostrava a matriz lida antes da concessão), uma falha nas permissões depois da inclusão diz o que fazer, e os códigos que o cliente não traduzia ganharam mensagem (o genérico passa a mostrar o código).
+
+**Áreas de permissão:** as permissões da ficha viram pílulas em grade, agrupadas em áreas, com resumo "X de 21" e "Marcar todas" por área. O mestre cria, renomeia, reordena e exclui áreas em "Gerenciar áreas" (migration aditiva 0077, quatro áreas iniciais). As áreas só organizam a tela: não concedem nem retiram acesso. A tela "Acessos ao portal" das fichas existentes continua agrupada pelas seções do portal.
+
 ## CI completa e validação local — rodada 181 (08/12/2026)
 
 `npm run verificar` roda a suíte inteira em 7 etapas, a CI do GitHub chama o mesmo script, e `npm run validar:local` valida o commit exato num contêiner sem rede, com recibo para anexar ao PR (método Lunaris DEV). Varredura de dados sensíveis sem achados. **Achado:** 6 testes de navegador já falhavam na `main` (data de encerramento da demonstração em 02/12 e 2 mudanças de produto não refletidas nos testes); correção em PR próprio. Proteção da `main` depende de GitHub Pro ou de repositório público. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-08-181-ci-e-validacao-local.md).

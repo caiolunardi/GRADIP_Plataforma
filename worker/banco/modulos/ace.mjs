@@ -443,3 +443,56 @@ operacoes.push({codigo:'ACE.PORTAL.CONFIGURAR',natureza:'ALTERACAO',exige:'PERFI
    ['versao','VERSAO_SUPERADA',`(($versao=0 AND NOT EXISTS(SELECT 1 FROM ace_portal_acessos WHERE ${alvoConf})) OR EXISTS(SELECT 1 FROM ace_portal_acessos WHERE ${alvoConf} AND versao=$versao))`]
   ],escritas,leituras:[configuracaoPortalSql()]};
  },resultado:parse});
+
+// Áreas de permissão (pedido do Caio em 09/12/2026): agrupam as permissões
+// na ficha de Pessoas. Só apresentação: nenhuma escrita aqui concede ou
+// retira acesso; a matriz continua em ace_portal_acessos. Somente o mestre.
+export const MENUS_EM_AREA=new Set(MENUS_PORTAL.filter(m=>!['painel-servidores','auditoria'].includes(m.id)).map(m=>m.id));
+const NOME_AREA=n=>typeof n==='string'&&n===n.trim()&&n.length>=2&&n.length<=80&&!/[\u0000-\u001f\u007f]/.test(n);
+const areasSql=()=>`SELECT json_object('areas',(SELECT json_group_array(json_object('id',a.id,'nome',a.nome,'ordem',a.ordem,'versao',a.versao,'menus',(SELECT json_group_array(menu_id) FROM (SELECT menu_id FROM ace_areas_permissao_menus WHERE area_id=a.id ORDER BY ordem,menu_id)))) FROM (SELECT id,nome,ordem,versao FROM ace_areas_permissao WHERE excluida_em IS NULL ORDER BY ordem,nome) AS a)) AS dados WHERE ${MARCA}`;
+const ESCOPO_AREAS=`${EQUIPE_SQL} AND ${MESTRE_ATOR}`;
+const areaVigente="EXISTS(SELECT 1 FROM ace_areas_permissao WHERE id=$entidade AND versao=$versao AND excluida_em IS NULL)";
+operacoes.push(
+ {codigo:'ACE.AREAS.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'ace_areas_permissao',entidadeId:()=>null,escopo:ESCOPO_AREAS,
+  validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
+  montar:()=>({params:{},escritas:[],leituras:[areasSql()]}),resultado:parse},
+ {codigo:'ACE.AREA.SALVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ace_areas_permissao',uuids:['id'],entidadeId:d=>d.id,escopo:ESCOPO_AREAS,
+  validar(d){
+   if(Object.keys(d).some(k=>!['id','versao','nome','menus'].includes(k))||!Number.isInteger(d.versao)||d.versao<0)return{motivo:'CAMPO_INVALIDO'};
+   if(!NOME_AREA(d.nome))return{motivo:'AREA_NOME_INVALIDO',campo:'nome'};
+   if(!Array.isArray(d.menus)||d.menus.length>MENUS_EM_AREA.size||new Set(d.menus).size!==d.menus.length||d.menus.some(m=>!MENUS_EM_AREA.has(m)))return{motivo:'CAMPO_INVALIDO',campo:'menus'};
+   return null;
+  },
+  montar:({dados:d})=>({params:{nome:d.nome,versao:d.versao,menus:JSON.stringify(d.menus)},
+   precondicao:[portalEquipe,
+    ['versao','VERSAO_SUPERADA',`(($versao=0 AND NOT EXISTS(SELECT 1 FROM ace_areas_permissao WHERE id=$entidade)) OR ${areaVigente})`],
+    ['nome_livre','AREA_NOME_EM_USO',"NOT EXISTS(SELECT 1 FROM ace_areas_permissao WHERE lower(nome)=lower($nome) AND excluida_em IS NULL AND id<>$entidade)"]],
+   escritas:[
+    `INSERT INTO ace_areas_permissao(id,nome,ordem,criada_em,atualizada_em) SELECT $entidade,$nome,coalesce((SELECT max(ordem)+1 FROM ace_areas_permissao WHERE excluida_em IS NULL),0),${INSTANTE},${INSTANTE} WHERE $versao=0 AND ${MARCA}`,
+    alteracao({tabela:'ace_areas_permissao',registro:'$entidade',campo:'nome',operacao:'INCLUSAO',novo:'$nome',condicao:'$versao=0'}),
+    alteracao({tabela:'ace_areas_permissao',registro:'id',campo:'nome',anterior:'nome',novo:'$nome',de:'ace_areas_permissao',condicao:'id=$entidade AND $versao>0 AND nome<>$nome'}),
+    `UPDATE ace_areas_permissao SET nome=$nome,atualizada_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND $versao>0 AND ${MARCA}`,
+    alteracao({tabela:'ace_areas_permissao_menus',registro:'menu_id',campo:'area_id',anterior:'area_id',novo:'NULL',de:'ace_areas_permissao_menus',condicao:"area_id=$entidade AND menu_id NOT IN (SELECT value FROM json_each($menus))"}),
+    `UPDATE ace_areas_permissao_menus SET area_id=NULL,atualizada_em=${INSTANTE} WHERE area_id=$entidade AND menu_id NOT IN (SELECT value FROM json_each($menus)) AND ${MARCA}`,
+    alteracao({tabela:'ace_areas_permissao_menus',registro:'j.value',campo:'area_id',anterior:'m.area_id',novo:'$entidade',de:'json_each($menus) AS j LEFT JOIN ace_areas_permissao_menus AS m ON m.menu_id=j.value',condicao:'m.area_id IS NOT $entidade'}),
+    `INSERT INTO ace_areas_permissao_menus(menu_id,area_id,ordem,atualizada_em) SELECT value,$entidade,key,${INSTANTE} FROM json_each($menus) WHERE ${MARCA} ON CONFLICT(menu_id) DO UPDATE SET area_id=excluded.area_id,ordem=excluded.ordem,atualizada_em=excluded.atualizada_em`
+   ],leituras:[areasSql()]}),resultado:parse},
+ {codigo:'ACE.AREA.EXCLUIR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ace_areas_permissao',uuids:['id'],entidadeId:d=>d.id,escopo:ESCOPO_AREAS,
+  validar:d=>Object.keys(d).some(k=>!['id','versao'].includes(k))||!Number.isInteger(d.versao)||d.versao<1?{motivo:'CAMPO_INVALIDO'}:null,
+  montar:({dados:d})=>({params:{versao:d.versao},
+   precondicao:[portalEquipe,['versao','VERSAO_SUPERADA',areaVigente]],
+   escritas:[
+    alteracao({tabela:'ace_areas_permissao_menus',registro:'menu_id',campo:'area_id',anterior:'area_id',novo:'NULL',de:'ace_areas_permissao_menus',condicao:'area_id=$entidade'}),
+    `UPDATE ace_areas_permissao_menus SET area_id=NULL,atualizada_em=${INSTANTE} WHERE area_id=$entidade AND ${MARCA}`,
+    alteracao({tabela:'ace_areas_permissao',registro:'$entidade',campo:'excluida_em',novo:INSTANTE}),
+    `UPDATE ace_areas_permissao SET excluida_em=${INSTANTE},atualizada_em=${INSTANTE},versao=versao+1 WHERE id=$entidade AND ${MARCA}`
+   ],leituras:[areasSql()]}),resultado:parse},
+ {codigo:'ACE.AREAS.ORDENAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ace_areas_permissao',entidadeId:()=>null,escopo:ESCOPO_AREAS,
+  validar:d=>Object.keys(d).some(k=>k!=='ids')||!Array.isArray(d.ids)||!d.ids.length||d.ids.length>100||new Set(d.ids).size!==d.ids.length||!d.ids.every(ehUuid)?{motivo:'CAMPO_INVALIDO'}:null,
+  montar:({dados:d})=>({params:{ids:JSON.stringify(d.ids)},
+   precondicao:[portalEquipe,['mesmas_areas','VERSAO_SUPERADA',"(SELECT count(*) FROM json_each($ids))=(SELECT count(*) FROM ace_areas_permissao WHERE excluida_em IS NULL) AND NOT EXISTS(SELECT 1 FROM json_each($ids) WHERE value NOT IN (SELECT id FROM ace_areas_permissao WHERE excluida_em IS NULL))"]],
+   escritas:[
+    alteracao({tabela:'ace_areas_permissao',registro:'a.id',campo:'ordem',anterior:'a.ordem',novo:'j.key',de:'ace_areas_permissao AS a JOIN json_each($ids) AS j ON j.value=a.id',condicao:'a.ordem<>j.key'}),
+    `UPDATE ace_areas_permissao SET ordem=(SELECT key FROM json_each($ids) WHERE value=ace_areas_permissao.id),atualizada_em=${INSTANTE},versao=versao+1 WHERE excluida_em IS NULL AND ordem<>(SELECT key FROM json_each($ids) WHERE value=ace_areas_permissao.id) AND ${MARCA}`
+   ],leituras:[areasSql()]}),resultado:parse}
+);
