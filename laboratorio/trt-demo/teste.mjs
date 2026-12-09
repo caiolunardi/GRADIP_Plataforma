@@ -7,17 +7,17 @@ import {criarDemonstracao,MARCA} from './worker.mjs';
 import {RAIZ} from './construir.mjs';
 import {IDS,sqlCadastro,sqlConfirmacao} from './cadastro-google.mjs';
 import {novoBanco} from '../../tests/banco/apoio/d1_local.mjs';
-import {CADASTRO_LOCAL,fixtureGoogle,instalarGoogleLocal} from '../../tests/trt/piloto-google-fixture.mjs';
+import {CADASTRO_LOCAL,fixtureGoogle,instalarGoogleLocal,INSTANTE_PILOTO} from '../../tests/trt/piloto-google-fixture.mjs';
 
 test('Demonstração: proteção, duas abas na mesma sessão do navegador, recebimento e atendimento reais no D1', {timeout:120000},async t=>{
- const f=await fixtureGoogle();
- const c=await iniciarLocal({saida:process.env.GRADIP_DEMO_DIST??join(RAIZ,'dist/congregacao'),cadastro:f.cadastro,buscarChaves:f.g.buscar});t.after(()=>c.fechar());
+ const f=await fixtureGoogle({agora:()=>INSTANTE_PILOTO});
+ const c=await iniciarLocal({agora:()=>INSTANTE_PILOTO,saida:process.env.GRADIP_DEMO_DIST??join(RAIZ,'dist/congregacao'),cadastro:f.cadastro,buscarChaves:f.g.buscar});t.after(()=>c.fechar());
  assert.equal((await fetch(c.urls.aluno.split('/#')[0])).status,200,'home pública');
  const api='http://127.0.0.1:4288';
  const login=credential=>fetch(api+'/api/sessao',{method:'POST',headers:{origin:api,'content-type':'application/json','x-gradip-requisicao':'1'},body:JSON.stringify({credencial:credential})});
  assert.equal((await login('DEMONSTRACAO_ALUNO')).status,401,'acesso fictício antigo recusado');
  const claims=(await import('../../tests/banco/apoio/p3.mjs')).claims;
- const intrusa=await f.g.token(claims(new Date().toISOString(),{sub:'outro-sub',email:f.cadastro.email,hd:'usp.br',aud:f.cadastro.google_client_id}),{chave:f.g.intrusa});
+ const intrusa=await f.g.token(claims(INSTANTE_PILOTO,{sub:'outro-sub',email:f.cadastro.email,hd:'usp.br',aud:f.cadastro.google_client_id}),{chave:f.g.intrusa});
  assert.equal((await login(intrusa)).status,401,'assinatura forjada recusada');
  assert.equal((await login(await f.token({email:'outra.conta.fixture@usp.br',sub:'outra-conta'}))).status,401,'outra conta do mesmo domínio não entra');
  assert.equal((await login(await f.token({aud:'outro-cliente.apps.googleusercontent.com'}))).status,401);
@@ -28,7 +28,7 @@ test('Demonstração: proteção, duas abas na mesma sessão do navegador, receb
  const pw=createRequire(join(process.env.GRADIP_PLAYWRIGHT_FERRAMENTAS??RAIZ,'package.json'));
  const {chromium}=pw('playwright'),browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox']});t.after(()=>browser.close());
  const context=await browser.newContext({viewport:{width:1280,height:720},...(process.env.GRADIP_DEMO_VIDEO?{recordVideo:{dir:process.env.GRADIP_DEMO_VIDEO,size:{width:1280,height:720}}}:{})});t.after(()=>context.close());
- await instalarGoogleLocal(context,await f.token());
+ await instalarGoogleLocal(context,await f.token(),{agora:INSTANTE_PILOTO});
  await context.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
  const page=await context.newPage(),equipe=await context.newPage(),errors=[];for(const p of [page,equipe])p.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:4288/');assert.equal(await page.locator('[data-trt-google]').count(),0,'home não exige login');assert.equal(await page.locator('script[src*="accounts.google.com"]').count(),0);
@@ -36,15 +36,15 @@ test('Demonstração: proteção, duas abas na mesma sessão do navegador, receb
  assert.equal(await page.locator('[name=nome_informado]').inputValue(),f.cadastro.nome);assert.equal(await page.locator('[name=numero_usp_informado]').inputValue(),f.cadastro.numero_usp);assert.equal(await page.locator('[name=email_contato]').inputValue(),f.cadastro.email);assert.equal(await page.locator('[name=ingresso_ano]').inputValue(),'2024','ingresso vem do vínculo no D1');
  const cookies=await context.cookies();assert.ok(cookies.find(v=>v.name==='__Host-gradip_sessao')?.httpOnly);assert.ok(!cookies.some(v=>v.name==='__Host-gradip_demo_acesso'));
  await equipe.goto(c.urls.equipe);await equipe.getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();await equipe.getByText('Seu cadastro foi localizado. A administração precisa confirmar esta conta Google antes de liberar os módulos.',{exact:true}).waitFor();assert.equal(await equipe.locator('[data-trt-host]').count(),0,'conta não confirmada não chega ao serviço da equipe');
- await c.db.batch(sqlConfirmacao(f.cadastro).map(q=>c.db.prepare(q)));await equipe.reload();await equipe.getByRole('heading',{name:'Pedidos de trancamento total',exact:true}).waitFor();
+ await c.db.batch(sqlConfirmacao(f.cadastro).map(q=>c.db.prepare(q)));await c.db.prepare("UPDATE ace_atribuicoes SET inicio_em='2026-12-01T00:00:00.000Z',concedida_em='2026-12-01T00:00:00.000Z'").run();await equipe.reload();await equipe.getByRole('heading',{name:'Pedidos de trancamento total',exact:true}).waitFor();
  await page.bringToFront();await page.locator('[name=justificativa]').fill('Pedido fictício para demonstrar o atendimento integrado do Serviço de Graduação.');await page.locator('[name=confirmou]').check();await page.getByRole('button',{name:'Enviar pedido de trancamento total',exact:true}).click();await page.locator('[data-trt-receipt]').waitFor();
  assert.ok((await page.locator('.demo-congregacao').boundingBox()).y>=0,'aviso demonstrativo continua visível após a rolagem');
  const pedido=await c.db.prepare('SELECT id,estado_codigo FROM sol_solicitacoes WHERE tipo_codigo=\'TRT\'').first();assert.equal(pedido.estado_codigo,'PENDENTE');
  await equipe.bringToFront();await equipe.reload();await equipe.getByRole('button',{name:'Abrir pedido',exact:true}).click();await equipe.locator('[data-trt-detail]').waitFor();assert.match(await equipe.locator('[data-trt-detail]').innerText(),/Pedido fictício/);
  assert.ok((await equipe.locator('.demo-congregacao').boundingBox()).y>=0,'aviso demonstrativo visível também na ficha da equipe');
- await equipe.getByRole('button',{name:'Registrar conclusão',exact:true}).click();await equipe.locator('[data-trt-detail]').waitFor({state:'hidden'});
+ await equipe.getByRole('button',{name:'Registrar conclusão',exact:true}).click();await equipe.locator('[data-trt-detail]').getByText('Atendimento registrado. Falta avisar o aluno',{exact:false}).waitFor();
  assert.equal((await c.db.prepare('SELECT estado_codigo FROM sol_solicitacoes WHERE id=?1').bind(pedido.id).first()).estado_codigo,'CONCLUIDO');
- await page.bringToFront();await page.getByRole('button',{name:'Ver meus pedidos',exact:true}).click();await page.locator('#trt-form').waitFor();assert.match(await page.getByRole('heading',{name:'Meus pedidos de trancamento total'}).locator('..').innerText(),/CONCLUIDO|Conclu/i);
+ await page.bringToFront();await page.getByRole('button',{name:'Ver meus pedidos',exact:true}).click();await page.getByRole('heading',{name:'Seus pedidos',exact:true}).waitFor();await page.getByText('1 pedido(s)',{exact:false}).waitFor();assert.match(await page.locator('.content-body').innerText(),/Trancamento total[\s\S]*Concluído/);
  assert.equal((await c.db.prepare('SELECT count(*) n FROM int_mensagens').first()).n,1);assert.equal((await c.db.prepare('PRAGMA foreign_key_check').all()).results.length,0);assert.deepEqual(errors,[]);
  for(const p of [page,equipe]){await p.locator('[data-account-trigger]').click();await p.getByRole('button',{name:'Sair da conta',exact:true}).click();}
  const reserva=await context.newPage(),chamadas=[];reserva.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))chamadas.push(r.url());});
