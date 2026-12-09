@@ -14,3 +14,5 @@
 [data-contagem-host] .cc-itens small{display:block;color:var(--gradip-text-muted)}
 [data-regras-host] fieldset+fieldset{margin-top:1.75rem}
 [data-regras-host] .table-scroll select{min-width:10rem}
+/* Botões quebram linha em telas estreitas em vez de passar da largura (320px com fontes da CI). */
+:is([data-regras-host],[data-contagem-host]) .btn{max-width:100%;white-space:normal;text-align:center}

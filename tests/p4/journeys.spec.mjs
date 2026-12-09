@@ -5,7 +5,8 @@ import { PORTALS,openRoute,useTheme,WCAG_AA_TAGS,horizontalOverflow } from "./he
 test.describe("@smoke — jornadas sintéticas sem backend",()=>{
  test("P4-S01 Aluno/Servidores abrem nos portais próprios com fonte fictícia",async ({page})=>{
   await openRoute(page,"aluno","painel-solicitacoes");
-  await expect(page.locator(".chip-test")).toContainText(/fictício/i);
+  // O portal do aluno se apresenta como catálogo de serviços; o dos servidores segue com fonte fictícia.
+  await expect(page.locator(".chip-test")).toHaveText("Serviços acadêmicos");
   await expect(page.locator(".app-shell")).toHaveAttribute("data-audience","aluno");
   await openRoute(page,"servidor","painel-servidores");
   await expect(page.locator(".chip-test")).toContainText(/fictício/i);

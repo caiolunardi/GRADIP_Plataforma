@@ -26,8 +26,11 @@ test.describe("@matrix @axe — GRADIP V3 em todos os modos",()=>{
      await useTheme(page,theme);
      await expect(page.locator(".app-shell")).toHaveAttribute("data-page-kind",route.type);
      await expect(page.locator("#main-content h1")).toHaveCount(1);
-     await expect(page.locator(".chip-test")).toBeVisible();
-     await expect(page.locator(".beta-label")).toContainText(/PRÉVIA/i);
+     // Até 790px o chip sai do topo (menu do portal); o portal do aluno se apresenta como catálogo de serviços.
+     if(width>790)await expect(page.locator(".chip-test")).toBeVisible();
+     else await expect(page.locator(".chip-test")).toBeHidden();
+     const catalogoAluno=route.audience==="aluno"&&["requests","service-preview"].includes(route.type);
+     await expect(page.locator(".beta-label")).toContainText(catalogoAluno?/CATÁLOGO DE SERVIÇOS/:/PRÉVIA/i);
      const {documentWidth,viewportWidth,bodyWidth}=await horizontalOverflow(page);
      expect(Number.isFinite(documentWidth)&&Number.isFinite(viewportWidth)&&Number.isFinite(bodyWidth),
       "As larguras medidas devem ser números finitos").toBe(true);
