@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## CI completa e validação local — rodada 181 (08/12/2026)
+
+`npm run verificar` roda a suíte inteira em 7 etapas, a CI do GitHub chama o mesmo script, e `npm run validar:local` valida o commit exato num contêiner sem rede, com recibo para anexar ao PR (método Lunaris DEV). Varredura de dados sensíveis sem achados. **Achado:** 6 testes de navegador já falhavam na `main` (data de encerramento da demonstração em 02/12 e 2 mudanças de produto não refletidas nos testes); correção em PR próprio. Proteção da `main` depende de GitHub Pro ou de repositório público. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-08-181-ci-e-validacao-local.md).
+
 ## Históricos da Exclusão e do Trancamento parcial — rodada 180 (08/12/2026)
 
 Importadores `-HistoricoExc` e `-HistoricoTrp` do operador, no molde do TT e da HAB: plano na pasta privada, depois backup, carga por pedidos inteiros e conferência. Concluído do legado vira EXCLUIDA ou TRANCADA em todas as disciplinas do pedido (o legado não tem resultado por disciplina); na Exclusão, sem data de conclusão, vale a do pedido. Sem migration, sem e-mail, adaptador sem mudança. **Candidata para revisão; nada importado.** [Registro da rodada](rodadas/2026-12-08-180-historicos-exc-trp.md).

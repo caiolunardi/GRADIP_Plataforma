@@ -1,0 +1,15 @@
+# Quem revisa cada parte do repositório. O GitHub pede a revisão
+# automaticamente; a exigência dessa revisão no merge depende da proteção
+# da main (docs/governanca/CI.md) e de um segundo responsável.
+# Ao entrar um segundo responsável, acrescente-o nas linhas abaixo.
+
+*                         @caiolunardi
+
+# Controles do próprio processo, banco e acesso: mudança aqui é risco alto.
+/.github/                 @caiolunardi
+/scripts/verificar*.mjs   @caiolunardi
+/scripts/dados-publicos.json @caiolunardi
+/migrations/              @caiolunardi
+/worker/                  @caiolunardi
+/adaptador/               @caiolunardi
+/wrangler*.jsonc          @caiolunardi

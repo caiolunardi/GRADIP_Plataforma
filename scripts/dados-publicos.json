@@ -1,0 +1,147 @@
+{
+ "_sobre": "Valores que PODEM aparecer nos arquivos versionados. Cada grupo tem motivo. Varredura: scripts/verificar-dados.mjs (docs/governanca/CI.md).",
+ "emails_permitidos": {
+  "_motivo": "Contato institucional público do Serviço de Graduação (gradip@usp.br) e endereços inventados dos testes e da documentação, inclusive os que testam a recusa de domínios falsos. Endereço real de pessoa nunca entra aqui.",
+  "enderecos": [
+   "a@usp.br",
+   "adaptador.fixture@usp.br",
+   "alternativa.auditoria@gmail.com",
+   "aluna.ensaio@usp.br",
+   "aluna.fixture@gmail.com",
+   "ana@usp.br",
+   "b@gmail.com",
+   "b@usp.br",
+   "bruno@usp.br",
+   "candidato-conferencia-a@usp.br",
+   "candidato-conferencia-b@usp.br",
+   "conta.apenas.fixture@usp.br",
+   "contato@usp.br",
+   "corrida.fixture@gmail.com",
+   "corrida.nova.fixture@gmail.com",
+   "desconhecido.fixture@usp.br",
+   "desconhecido@gmail.com",
+   "docente.corrigido@usp.br",
+   "docente.fixture@gmail.com",
+   "docente.fixture@usp.br",
+   "docente.nova.fixture@gmail.com",
+   "envios.fixture@usp.br",
+   "falsa.ensaio@usp.br",
+   "ficticio@usp.br",
+   "fixture@gmail.com",
+   "fora.da.base@usp.br",
+   "gradip@usp.br",
+   "gradip_ficticio.seis@gmail.com",
+   "gradip_ficticio@gmail.com",
+   "gradip_ficticio@googlemail.com",
+   "gradip_ficticio_desconhecido@gmail.com",
+   "gradip_ficticio_dono@gmail.com",
+   "gradip_ficticio_dup@gmail.com",
+   "gradip_ficticio_envio@gmail.com",
+   "gradip_ficticio_expansao@gmail.com",
+   "gradip_ficticio_intruso@gmail.com",
+   "gradip_ficticio_outro@gmail.com",
+   "gradip_ficticio_responsavel@gmail.com",
+   "gradip_ficticio_seis@gmail.com",
+   "gradip_ficticio_seis@googlemail.com",
+   "gradip_ficticio_setor@gmail.com",
+   "graduacao.fixture@usp.br",
+   "invalida.ensaio@usp.br",
+   "livre.ficticio@usp.br",
+   "mestre-ficticio@usp.br",
+   "mestre.ensaio@usp.br",
+   "mestre.fixture@usp.br",
+   "nome@usp.br",
+   "nova-equipe@usp.br",
+   "nova-pessoa@usp.br",
+   "nova.auditoria@usp.br",
+   "nova.ensaio@usp.br",
+   "nova.ficticia@usp.br",
+   "novo@usp.br",
+   "outra-conta@usp.br",
+   "outra.auditoria@usp.br",
+   "outra.conta.fixture@usp.br",
+   "outra.conta@usp.br",
+   "outra.ensaio@usp.br",
+   "outra.ficticia@usp.br",
+   "outra.fixture@usp.br",
+   "outro@usp.br",
+   "pcg.rep.a@usp.br",
+   "pcg.rep.b@usp.br",
+   "pcg.repetido@usp.br",
+   "pcg.sem.ingresso@usp.br",
+   "pcg.sem.numero@usp.br",
+   "pessoa.ficticia@usp.br",
+   "pessoa@usp.br",
+   "pessoa@yahoo.com",
+   "remetente.auditoria@usp.br",
+   "secretaria.ensaio@usp.br",
+   "sem.cadastro@gmail.com",
+   "setor.ensaio@usp.br",
+   "setor.ficticio@usp.br",
+   "setor@usp.br",
+   "tentativa.fixture@usp.br",
+   "teste@usp.br",
+   "x@fakeusp.br",
+   "x@gmail.com",
+   "x@usp.br.evil.com"
+  ]
+ },
+ "dominios_ficticios": {
+  "_motivo": "Domínios reservados ou inventados: qualquer endereço neles é fictício.",
+  "sufixos": [
+   ".invalid",
+   ".example",
+   ".test",
+   ".localhost",
+   "exemplo.usp.br",
+   "ficticio.usp.br",
+   "usp.example",
+   "fakeusp.br",
+   "usp.br.evil.com"
+  ]
+ },
+ "arquivos_de_licenca": {
+  "_motivo": "Créditos de autores em licenças de fontes e bibliotecas de terceiros.",
+  "caminhos": [
+   "tests/estrutura/fontes/LICENCA.txt"
+  ]
+ },
+ "workers_dev": {
+  "_motivo": "Subdomínios workers.dev já citados na documentação: o da conta do portal e marcadores fictícios. Um subdomínio novo pode revelar uma conta pessoal.",
+  "subdominios": [
+   "gradip-usp",
+   "conta-pessoal-omitida",
+   "conta-ficticia"
+  ]
+ },
+ "implantacoes_publicas": {
+  "_motivo": "Web Apps do legado feitos para os alunos e divulgados a eles; já públicos no repositório antigo (acervo/legado-apps-script/ferramentas/publicos.json).",
+  "ids": [
+   "AKfycbw5m0jlOTzpOm8X1qiCaFFGKZlzmKiKLofJI970GF07hQcSJhegB_0ObQ-PxZDZECQEjw",
+   "AKfycbwMCqkjfj7zNj-KDUwnevY7ufRPco5gkt-5wpZyRJ5zzOfvfCnDXZNh-GHqoie3kO7RKg",
+   "AKfycbwnom-UvotbcC-he2QrXBPMgy_U78-NAhcXgsgyan9VXETDlYW2zORQliGi-lBUK5a8SA",
+   "AKfycbx7l6oYJ8uI3ujGU_x-l51Py0DV5c0loCjYW9bFpmINrri_BbhE-uXInJeqg8-DKj3hxg",
+   "AKfycbyP0zFypGaLUA4Qy73lnCeWMrPJNXE_02HCM-w8MuEJ83qZOTlgq-HiPl84RMIS7UtH",
+   "AKfycbyWwG1K0W-Q5s2lRBeZ90DIbrghJf1r5W9YhuI7JrZepnzB2Vr-vIcu2sLTfPAzRaE3",
+   "AKfycbzXVgyn1He8Z5ymUvOwA24j9OwCbCK9KbPGQotvBK16RGNUTnZH-3MoITnxeChqyD4S",
+   "AKfycbzZRRbduzNLsqPKKvok13YFINGWVQoCCQv1fhVQE09myBWzCHBSqcxkjccd1zAviJ1r",
+   "AKfycbzewawdHrLiADc9sc2igr2TSc9mM2ET2XOz_s749FmJjQikEasFRVCNjaUuTMsxINhT"
+  ]
+ },
+ "ids_google_publicos": {
+  "_motivo": "Pasta institucional da identidade visual IPUSP, pública por link (herdada do repositório antigo, acervo/legado-apps-script/ferramentas/publicos.json).",
+  "ids": [
+   "12zkj_qpUVVBZlpDatPnqnG2vropxVr0T"
+  ]
+ },
+ "cpfs_de_teste": {
+  "_motivo": "CPF válido só no dígito verificador, usado como exemplo em testes; sequências repetidas são aceitas sem lista.",
+  "numeros": [
+   "529.982.247-25"
+  ]
+ },
+ "pastas_de_documentos": {
+  "_motivo": "Planilhas, CSV e PDFs só em pastas de dados fictícios.",
+  "padrao": "(^|/)dados-ficticios/"
+ }
+}

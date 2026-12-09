@@ -1,0 +1,96 @@
+# Verificação automática a cada push na main e em cada pull request.
+# Roda o mesmo scripts/verificar.mjs que se usa no computador, por etapas.
+# Documentação: docs/governanca/CI.md
+# Actions fixadas por SHA do commit (comentário = versão); o Dependabot
+# propõe as atualizações por PR (.github/dependabot.yml).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Num PR, um push novo cancela a rodada anterior (poupa minutos). Na main,
+# nunca: cada commit integrado precisa do próprio veredito.
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'pr' || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Sem telemetria nem conta: os testes só usam D1 local e serviços simulados.
+  WRANGLER_SEND_METRICS: "false"
+  DO_NOT_TRACK: "1"
+
+jobs:
+  dados:
+    name: Dados sensíveis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: node scripts/verificar.mjs --etapa dados
+
+  suites:
+    name: Suítes (frontend, banco, serviços, laboratório)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/verificar.mjs --etapa frontend --etapa banco --etapa servicos --etapa laboratorio
+
+  navegador:
+    name: Navegador (jornadas e P4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Versão do Chromium = a do @playwright/test fixado no package-lock.
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/verificar.mjs --etapa navegador --etapa p4
+      - name: Relatório do P4 (só quando falha)
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: relatorio-p4
+          path: reports/p4/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  concluida:
+    name: CI concluída
+    if: always()
+    needs: [dados, suites, navegador]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Conferir as etapas
+        env:
+          RESULTADOS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "Resultados: $RESULTADOS"
+          # Só passa se as 3 etapas passaram (falha, cancelamento ou etapa
+          # pulada reprovam).
+          [ "$(echo "$RESULTADOS" | grep -o '"success"' | wc -l)" -eq 3 ] || { echo "::error::Nem todas as etapas passaram."; exit 1; }
