@@ -55,7 +55,24 @@ jobs:
       - run: node scripts/verificar.mjs --etapa frontend --etapa banco --etapa servicos --etapa laboratorio
 
   navegador:
-    name: Navegador (jornadas e P4)
+    name: Navegador (jornadas)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Versão do Chromium = a do @playwright/test fixado no package-lock.
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/verificar.mjs --etapa navegador
+
+  p4:
+    name: P4 (acessibilidade e matriz)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -69,7 +86,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       # Versão do Chromium = a do @playwright/test fixado no package-lock.
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/verificar.mjs --etapa navegador --etapa p4
+      - run: node scripts/verificar.mjs --etapa p4
       - name: Relatório do P4 (só quando falha)
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -82,7 +99,7 @@ jobs:
   concluida:
     name: CI concluída
     if: always()
-    needs: [dados, suites, navegador]
+    needs: [dados, suites, navegador, p4]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
@@ -91,6 +108,6 @@ jobs:
           RESULTADOS: ${{ toJSON(needs.*.result) }}
         run: |
           echo "Resultados: $RESULTADOS"
-          # Só passa se as 3 etapas passaram (falha, cancelamento ou etapa
+          # Só passa se as 4 etapas passaram (falha, cancelamento ou etapa
           # pulada reprovam).
-          [ "$(echo "$RESULTADOS" | grep -o '"success"' | wc -l)" -eq 3 ] || { echo "::error::Nem todas as etapas passaram."; exit 1; }
+          [ "$(echo "$RESULTADOS" | grep -o '"success"' | wc -l)" -eq 4 ] || { echo "::error::Nem todas as etapas passaram."; exit 1; }

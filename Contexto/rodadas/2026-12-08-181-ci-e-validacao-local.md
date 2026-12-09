@@ -29,3 +29,11 @@ Custo estimado da CI por rodada completa: cerca de 30 minutos de runner (banco ~
 ## Fora desta rodada
 
 `context.config.json` na raiz e a ficha de risco da FGP entram com o Contexto enxuto (fase 3). Proteção da `main`: depende de GitHub Pro ou de repositório público, decisão do responsável. Sem migration, publicação, D1 remoto ou e-mail. O adaptador não muda.
+
+## Correções da primeira rodada (09/12/2026)
+
+Classificação das falhas da primeira execução completa (local e CI):
+
+- **Testes desatualizados** (ajustados sem mudar o produto): relógio fixo nos testes que usam o laboratório de demonstração (`ENCERRA_EM` de 02/12 devolvia 410); login em um clique, Diplomas sem abas, retorno do TRT por "Matrícula e disciplinas", "Seus pedidos" e conclusão com "Atendimento registrado. Falta avisar o aluno"; P4 com o seletor de tema dentro do menu da conta, chip oculto até 790 px e selo "Catálogo de serviços" no portal do aluno; Colação nasce inativa (0061, `ativo=0`), então "Formação e conclusão" mostra 2 cartões; código de disciplina copiável muda o nome acessível da célula.
+- **Defeitos de produto corrigidos com ok do responsável (09/12)**: contraste no tema escuro de "Por onde começar" e "Próximo passo" (4,34:1 e 4,17:1 → cor de link, ≥ 6,9:1); botões de Regras quebram linha em 320 px (1 px de rolagem lateral com as fontes da CI).
+- **CI**: P4 em job próprio (a matriz levava a etapa além dos 40 min); `--test-timeout` de 10 min por arquivo de navegador, para um teste travado não consumir a etapa inteira.

@@ -85,7 +85,8 @@ try{
     await construir(portais,{googleClient:'ficticio-local.apps.googleusercontent.com',dadosReais:true});
    }
    // Uma suíte por vez: as de navegador usam portas locais fixas.
-   codigo=await rodar(process.execPath,['--test','--test-concurrency=1',...grupos[etapa]],{GRADIP_MODELO:modelo,...(portais?{GRADIP_DEMO_DIST:portais}:{})});
+   // Limite por arquivo: um teste travado falha em 10 min em vez de consumir a etapa inteira.
+   codigo=await rodar(process.execPath,['--test','--test-concurrency=1','--test-timeout=600000',...grupos[etapa]],{GRADIP_MODELO:modelo,...(portais?{GRADIP_DEMO_DIST:portais}:{})});
   }
   resultados.push({etapa,codigo,segundos:Math.round((Date.now()-inicio)/1000)});
  }

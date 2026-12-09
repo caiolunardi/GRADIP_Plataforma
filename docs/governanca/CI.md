@@ -12,11 +12,11 @@ Um só script, [`scripts/verificar.mjs`](../../scripts/verificar.mjs), faz tudo;
 | `servicos` | Demais pastas de `tests/` sem navegador (estrutura, colação, auditoria B7…) | Suítes |
 | `laboratorio` | Operadores de `laboratorio/` sem navegador (importações, históricos, publicação) | Suítes |
 | `navegador` | Todo `*browser*.test.mjs` e a demonstração do TT, com os portais compilados uma vez | Navegador |
-| `p4` | Playwright do P4 (`playwright.p4.config.mjs`) | Navegador |
+| `p4` | Playwright do P4 (`playwright.p4.config.mjs`) | P4 |
 
 Arquivo de teste novo entra sozinho na etapa certa, pela pasta e pelo nome. Se algum ficar sem etapa, o script para com erro.
 
-O job **CI concluída** só passa se as três etapas da CI passaram; é ele que a proteção da `main` deve exigir.
+O job **CI concluída** só passa se os quatro jobs da CI (Dados sensíveis, Suítes, Navegador e P4) passaram; é ele que a proteção da `main` deve exigir.
 
 Ficam de fora, de propósito, os testes de reprodução guardados em `docs/auditorias/**/testes/`: eles registram o comportamento de antes das correções e não são invertidos.
 
