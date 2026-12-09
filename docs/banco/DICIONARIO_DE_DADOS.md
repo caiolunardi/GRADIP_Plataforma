@@ -57,8 +57,9 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [74_busp_equipe_abre_anexo.sql](ddl/proposta/74_busp_equipe_abre_anexo.sql) | 0074_busp_equipe_abre_anexo.sql | 0 | 0 | 0 |
 | [75_doc_conferencia_no_uso.sql](ddl/proposta/75_doc_conferencia_no_uso.sql) | 0075_doc_conferencia_no_uso.sql | 0 | 0 | 0 |
 | [76_ins_setores_gerenciador.sql](ddl/proposta/76_ins_setores_gerenciador.sql) | 0076_ins_setores_gerenciador.sql | 0 | 0 | 1 |
+| [77_ace_areas_permissao.sql](ddl/proposta/77_ace_areas_permissao.sql) | 0077_ace_areas_permissao.sql | 2 | 0 | 0 |
 
-Total: 132 tabelas, 262 índices criados explicitamente, 2 visões e 72 gatilhos.
+Total: 134 tabelas, 264 índices criados explicitamente, 2 visões e 72 gatilhos.
 
 ## Dependências entre módulos
 
@@ -7028,3 +7029,84 @@ Futura migration: `0076_ins_setores_gerenciador.sql`. Linhas de referência seme
 ### Gatilho ins_unidades_exclusao_sem_uso
 
 BEFORE DELETE em `ins_unidades`. A 0069 recusava apagar qualquer unidade. O Caio pediu excluir setor (08/12/2026): só sai a unidade que nada usa; a que já tem vínculo, conta, acesso, curso, disciplina ou registro da grade continua sendo desativada (encerrada_em), como antes. A caixa institucional do próprio setor (ins_contatos_setor) é apagada junto pela operação, antes da unidade.
+
+## 77_ace_areas_permissao.sql
+
+Futura migration: `0077_ace_areas_permissao.sql`. Linhas de referência semeadas: ace_areas_permissao (4), ace_areas_permissao_menus (21), ace_operacoes (4), ace_perfil_operacoes (4).
+
+### ace_areas_permissao
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Acesso |
+| Módulo | ace |
+| Finalidade | Áreas que agrupam as permissões na ficha de Pessoas (por exemplo, Atendimento aos alunos). Só apresentação: não concedem nem retiram acesso. |
+| Classe | N0 |
+| Retenção | Permanente; a área excluída fica marcada (excluida_em) e sai da tela. |
+| Origem | Administração mestre, a partir de quatro áreas iniciais semeadas nesta migration. |
+| Consumidores | Ficha de Pessoas (permissões ao cadastrar) e tela Gerenciar áreas. |
+| Atualização | ACE.AREA.SALVAR, ACE.AREA.EXCLUIR e ACE.AREAS.ORDENAR. |
+| Exclusão | Não; ACE.AREA.EXCLUIR marca excluida_em e devolve as permissões da área para "Sem área". |
+| Migration | 0077_ace_areas_permissao.sql (proposta) |
+| Referenciada por | ace_areas_permissao_menus (area_id) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID). |
+| `nome` | TEXT | não |  |  | N0 | Nome exibido como título do grupo. |
+| `ordem` | INTEGER | não |  |  | N0 | Posição da área na ficha. |
+| `criada_em` | TEXT | não |  |  | N0 | Instante da criação (UTC). |
+| `atualizada_em` | TEXT | não |  |  | N0 | Instante da última alteração (UTC). |
+| `excluida_em` | TEXT | sim |  |  | N0 | Instante da exclusão; NULL = área em uso. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 80 AND nome = trim(nome)`
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 0`
+- `criada_em`: `criada_em GLOB '????-??-??T??:??:??.???Z'`
+- `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
+- `excluida_em`: `excluida_em IS NULL OR excluida_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ace_areas_permissao_nome` | sim | lower(nome) | excluida_em IS NULL | Duas áreas em uso não têm o mesmo nome. |
+
+### ace_areas_permissao_menus
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Núcleo — Acesso |
+| Módulo | ace |
+| Finalidade | Em que área cada menu do portal aparece na ficha. Menu sem linha ou com area_id NULL aparece em "Sem área". |
+| Classe | N0 |
+| Retenção | Permanente; a linha muda de área, não é apagada. |
+| Origem | Administração mestre, a partir da distribuição inicial semeada nesta migration. |
+| Consumidores | Ficha de Pessoas e tela Gerenciar áreas. |
+| Atualização | ACE.AREA.SALVAR (move menus para a área ou os devolve para "Sem área") e ACE.AREA.EXCLUIR. |
+| Exclusão | Não. |
+| Migration | 0077_ace_areas_permissao.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `menu_id` | TEXT | não |  | PK; única | N0 | Identificador do menu do portal (catálogo shared/portal-acessos.mjs). |
+| `area_id` | TEXT | sim |  | FK → ace_areas_permissao.id | N0 | Área do menu; NULL = "Sem área". |
+| `ordem` | INTEGER | não | 0 |  | N0 | Posição do menu dentro da área. |
+| `atualizada_em` | TEXT | não |  |  | N0 | Instante da última mudança (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `menu_id`: `length(menu_id) BETWEEN 2 AND 60 AND menu_id NOT GLOB '*[^a-z0-9-]*'`
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 0`
+- `atualizada_em`: `atualizada_em GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (area_id) | ace_areas_permissao (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ace_areas_permissao_menus_area` | não | area_id | area_id IS NOT NULL | Chave estrangeira; menus de uma área. |
