@@ -1,0 +1,30 @@
+# Atualizações de dependências por pull request, uma vez por mês, em grupo,
+# para poupar minutos da CI. Cada PR do Dependabot passa pela CI e pelo
+# merge humano como qualquer outro. Documentação: docs/governanca/CI.md
+version: 2
+updates:
+  # Actions dos workflows (fixadas por SHA; o Dependabot troca SHA e comentário)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "CI"
+
+  # Dependências npm (portais, Worker e ferramentas de teste)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      desenvolvimento:
+        dependency-type: development
+      producao:
+        dependency-type: production
+    commit-message:
+      prefix: "Dependências"

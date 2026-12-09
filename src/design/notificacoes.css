@@ -85,3 +85,9 @@
 .copiavel[data-copiado="true"]{border-color:var(--v3-affirm);color:var(--v3-affirm)}
 .copiavel[data-copiado="true"]::after{content:"✓";font-size:.9em}
 .pes-nusp{margin:.25rem 0 0;color:var(--v3-ink-secondary)}
+/* Tema escuro: --v3-accent (#2d8ad1) como texto pequeno mede 4,2–4,3:1 sobre
+   os fundos escuros (abaixo de 4,5:1, WCAG 1.4.3). O texto usa a cor de link
+   do tema, que mede bem acima disso; a borda continua com o acento. */
+:root[data-theme="dark"] .trt-guia-kicker,:root[data-theme="dark"] .trt-proximo strong{color:var(--gradip-link)}
+:root[data-theme="dark"] .trt-proximo-atencao strong{color:var(--v3-ink)}
+:root[data-theme="dark"] .trt-proximo-feito strong{color:var(--v3-affirm)}

@@ -23,7 +23,11 @@ export async function openRoute(page,audience,id){
  await expect(page.locator(".app-shell[data-design-system='v3']")).toBeVisible();
 }
 export async function useTheme(page,theme){
+ // O seletor de aparência fica dentro do menu da conta: abrir, escolher e fechar.
+ const menu=page.locator("details.account-menu");
+ if(!await menu.evaluate(d=>d.open))await page.locator("[data-account-trigger]").click();
  await page.locator("#theme-control").selectOption(theme);
+ if(await menu.evaluate(d=>d.open))await page.locator("[data-account-trigger]").click();
  await expect(page.locator("html")).toHaveAttribute("data-theme",theme);
 }
 export async function horizontalOverflow(page){

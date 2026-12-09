@@ -60,9 +60,11 @@ Com Node 22 ou superior e as dependências instaladas:
 ```sh
 npm run dev:aluno
 npm run dev:servidores
-npm run test:frontend
-npm run test:banco
+npm run verificar          # tudo que a CI roda: dados sensíveis, suítes, navegador e P4
+npm run verificar:rapido   # sem navegador
 ```
+
+A cada push na `main` e em cada pull request, a [CI](docs/governanca/CI.md) roda o mesmo `scripts/verificar.mjs`. Como contribuir: [CONTRIBUTING.md](CONTRIBUTING.md); segurança: [SECURITY.md](SECURITY.md).
 
 Os comandos `dev` sem configuração de API exibem as prévias. Para testar a integração sem credenciais externas, os testes de `laboratorio/pessoas-reais/` usam fixtures fictícias e D1/workerd local. O [guia do operador](laboratorio/pessoas-reais/README.md) e os guias de cada incremento registram os pré-requisitos e os resultados reproduzíveis.
 

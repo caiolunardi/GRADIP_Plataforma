@@ -357,3 +357,7 @@ Esta decisão altera a ordem e o limite dos pacotes; não implementa o novo flux
 ## Gerenciador de setores e acesso por menu (08/12/2026)
 
 O responsável pediu criar, editar e excluir setores com nome, sigla, localização, telefone e e-mail, para vincular as pessoas antes de testar o "ver como" das secretarias. Pessoas e Setores aparecem de saída só para ele, com liberdade de dar acesso a outros: Setores entra na matriz do portal (1 consulta, 2 altera), concedida só pelo mestre. Excluir apaga só o setor sem uso; com uso, desativar (encerrada_em), preservando o histórico. Ver [rodada 179](rodadas/2026-12-08-179-gerenciador-setores.md).
+
+## Verificação automática e validação local (08/12/2026)
+
+O responsável fixou como régua mínima de rigor técnico o repositório antigo (`Sistemas_IPUSP_GoogleScript`) "daí pra cima" e aprovou a fase 1 para igualá-la: CI completa no GitHub Actions (inclusive navegador), com a cota renovada e orçamento de US$ 0 que bloqueia excedente. Isso substitui a orientação anterior de não criar Actions por causa da cota (P4, 13/11). Aprovou também a combinação de dois selos por PR: validação local num contêiner limpo, no método Lunaris DEV (commit exato, relatório anexado ao PR), e a CI na nuvem como selo final. A proteção da `main` depende de GitHub Pro ou de repositório público e segue pendente de decisão dele. Detalhes em [`docs/governanca/CI.md`](../docs/governanca/CI.md); [rodada 181](rodadas/2026-12-08-181-ci-e-validacao-local.md).
