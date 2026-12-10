@@ -12,12 +12,12 @@ async function criar(t){const c=await cenario({env:{...ENV_TESTE}});t.after(()=>
 const passou=r=>{assert.equal(r.resposta,'SUCESSO',JSON.stringify(r));return r.resultado;};
 const nomes=r=>r.areas.map(a=>a.nome);
 
-test('Áreas de permissão: quatro áreas iniciais cobrem os 21 menus da ficha, sem painel nem auditoria',async t=>{
+test('Áreas de permissão: quatro áreas iniciais cobrem os 19 menus da ficha, sem auditoria (menu de 10/12/2026)',async t=>{
  const c=await criar(t),r=passou(await c.chamar('ACE.AREAS.CONSULTAR'));
  assert.deepEqual(nomes(r),['Atendimento aos alunos','Currículo e grade','Financeiro','Administração']);
- const menus=r.areas.flatMap(a=>a.menus),esperados=MENUS_PORTAL.map(m=>m.id).filter(id=>!['painel-servidores','auditoria'].includes(id));
- assert.equal(menus.length,21);assert.deepEqual([...menus].sort(),[...esperados].sort());
- assert.deepEqual(r.areas[1].menus.slice(4),['fluxo-grade','fluxo-grade-docente','fluxo-grade-revisao','fluxo-grade-consolidacao']);
+ const menus=r.areas.flatMap(a=>a.menus),esperados=MENUS_PORTAL.map(m=>m.id).filter(id=>id!=='auditoria');
+ assert.equal(menus.length,19);assert.deepEqual([...menus].sort(),[...esperados].sort());
+ assert.deepEqual(r.areas[1].menus,['estrutura','regras-curriculares','fluxo-grade-docente','fluxo-grade','fluxo-grade-consolidacao','grade']);
 });
 
 test('Áreas de permissão: criar, mover menu entre áreas, renomear, ordenar e excluir sem mexer em acesso',async t=>{

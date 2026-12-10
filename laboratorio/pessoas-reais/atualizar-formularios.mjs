@@ -3,10 +3,11 @@ import {readFileSync,readdirSync,writeFileSync,mkdirSync,existsSync,statSync} fr
 import {join} from 'node:path';
 import {checksum,checksumDeclarado} from '../../docs/banco/ferramentas/migracoes.mjs';
 import {hash} from './importacao.mjs';
+import {lerBase,acessosEfetivos,diferencasDeAcesso,ganhosNaEstrutura} from './acessos-efetivos.mjs';
 export const MIGRATION_FORMULARIOS='0050_ins_formularios.sql';
 // Migrations posteriores à 0050, só de dados de referência, que o
 // -AtualizarPortais aplica com backup e conferência de preservação.
-export const MIGRATIONS_ADITIVAS=['0051_trt_indeferimento.sql','0052_hab_abertura_habilitacoes.sql','0053_ec_catalogo_disciplinas.sql','0054_pes_exportacao.sql','0055_ec_disciplinas_completas.sql','0056_exc_exclusao_disciplinas.sql','0057_trp_trancamento_parcial.sql','0058_rc_regras_curriculares.sql','0059_doc_anexos_na_pasta_do_aluno.sql','0060_doc_anexos_dos_formularios.sql','0061_col_pedidos_colacao.sql','0062_dip_processos_diplomas.sql','0063_doc_provisorios_e_leituras.sql','0064_ec_estrutura_curricular.sql','0065_busp_segunda_via.sql','0066_pes_telefones.sql','0067_busp_cancelamento.sql','0068_mix_matricula_intercambistas.sql','0069_ins_unidades_setores.sql','0070_gh_grade_horaria.sql','0071_gh_historico.sql','0072_aud_imutabilidade.sql','0073_doc_aluno_abre_anexo.sql','0074_busp_equipe_abre_anexo.sql','0075_doc_conferencia_no_uso.sql','0076_ins_setores_gerenciador.sql','0077_ace_areas_permissao.sql'];
+export const MIGRATIONS_ADITIVAS=['0051_trt_indeferimento.sql','0052_hab_abertura_habilitacoes.sql','0053_ec_catalogo_disciplinas.sql','0054_pes_exportacao.sql','0055_ec_disciplinas_completas.sql','0056_exc_exclusao_disciplinas.sql','0057_trp_trancamento_parcial.sql','0058_rc_regras_curriculares.sql','0059_doc_anexos_na_pasta_do_aluno.sql','0060_doc_anexos_dos_formularios.sql','0061_col_pedidos_colacao.sql','0062_dip_processos_diplomas.sql','0063_doc_provisorios_e_leituras.sql','0064_ec_estrutura_curricular.sql','0065_busp_segunda_via.sql','0066_pes_telefones.sql','0067_busp_cancelamento.sql','0068_mix_matricula_intercambistas.sql','0069_ins_unidades_setores.sql','0070_gh_grade_horaria.sql','0071_gh_historico.sql','0072_aud_imutabilidade.sql','0073_doc_aluno_abre_anexo.sql','0074_busp_equipe_abre_anexo.sql','0075_doc_conferencia_no_uso.sql','0076_ins_setores_gerenciador.sql','0077_ace_areas_permissao.sql','0078_ace_menu_subsistemas.sql'];
 const falhar=m=>{throw new Error(m);};
 export function migrationsEsperadas(raiz){
  const nomes=readdirSync(join(raiz,'migrations')).filter(n=>n.endsWith('.sql')).sort();
@@ -45,9 +46,9 @@ const leituraPreservada=(t,corte)=>{
 // a coluna nova não conta, mas qualquer linha a mais, a menos ou com valor
 // diferente nas colunas que já existiam conta. Sem 'colunas', o retrato usa
 // as colunas atuais e devolve-as para a conferência depois da migration.
-export function retratoPreservado(consulta,colunas=null,corte=new Date().toISOString()){
+export function retratoPreservado(consulta,colunas=null,corte=new Date().toISOString(),excluir=[]){
  const tabelas={},vistas={};
- for(const t of preservadas){
+ for(const t of preservadas.filter(t=>!excluir.includes(t))){
   const linhas=consulta(leituraPreservada(t,corte));
   const proprias=colunas?.[t]??[...new Set(linhas.flatMap(l=>Object.keys(l)))];
   vistas[t]=proprias;
@@ -87,6 +88,15 @@ export function atualizarFormularios({consulta,wr,raiz,saida,estado,save,control
 // TT, 0051; Abertura de Habilitações, 0052): backup próprio antes, pasta isolada só com as pendentes, e
 // conferência de que cadastros, acessos e calendário não mudaram. Retomada:
 // o backup só é reaproveitado se a base continuar a mesma.
+export const MIGRATION_MENU='0078_ace_menu_subsistemas.sql';
+// Relatório da 0078 na pasta de saída; qualquer diferença fora do previsto
+// para (o backup tirado antes permite voltar).
+export function conferirAcessos0078(antes,depois,saida){
+ const dif=diferencasDeAcesso(antes,depois),ganhos=ganhosNaEstrutura(antes);
+ writeFileSync(join(saida,'acessos-0078.json'),JSON.stringify({contas:Object.keys(antes).length,diferencas:dif,estrutura_pelo_catalogo:ganhos},null,1));
+ console.log('Menu novo (0078): '+Object.keys(antes).length+' conta(s) conferida(s), '+dif.length+' diferença(s) de acesso.'+(ganhos.length?' '+ganhos.length+' conta(s) passam a abrir a Estrutura curricular pelo nível que tinham no Catálogo de disciplinas.':''));
+ if(dif.length)falhar('ACESSOS_EFETIVOS_DIVERGENTES');
+}
 export function aplicarMigrationsAditivas({consulta,wr,raiz,saida,estado,save,controle,gravar}){
  const todas=migrationsEsperadas(raiz),feitas=conferirMigrations(consulta,raiz,{aceitarAditivas:true});
  const pendentes=todas.slice(feitas).map(m=>m.nome);if(!pendentes.length)return 0;
@@ -94,7 +104,11 @@ export function aplicarMigrationsAditivas({consulta,wr,raiz,saida,estado,save,co
  const chave=pendentes.join(',');
  estado.aditivas??={};const a=estado.aditivas[chave]??={};
  // A retomada usa o mesmo corte das contas, para a mesma base dar o mesmo retrato.
- const inicial=retratoPreservado(consulta,null,a.corte??new Date().toISOString()),antes=inicial.hash;
+ // A 0078 (menu reorganizado, 10/12/2026) reescreve as regras do portal sem
+ // mudar o acesso de ninguém: ace_portal_acessos sai do retrato e a
+ // conferência passa a ser conta por conta, pelo nível efetivo de cada menu.
+ const menu0078=pendentes.includes(MIGRATION_MENU);const excluir=menu0078?['ace_portal_acessos']:[];
+ const inicial=retratoPreservado(consulta,null,a.corte??new Date().toISOString(),excluir),antes=inicial.hash;
  if(a.backup){if(!existsSync(a.backup.arquivo)||hash(readFileSync(a.backup.arquivo))!==a.backup.sha256)falhar('BACKUP_ADITIVAS_DIVERGENTE');if(a.preservacao!==antes)falhar('BASE_MUDOU_APOS_BACKUP_ADITIVAS');}
  else{
   const arquivo=join(saida,'backup-migrations-'+new Date().toISOString().replace(/[:.]/g,'-')+'.sql');
@@ -102,6 +116,7 @@ export function aplicarMigrationsAditivas({consulta,wr,raiz,saida,estado,save,co
   if(!existsSync(arquivo)||statSync(arquivo).size<1000||!readFileSync(arquivo,'utf8').includes('pes_pessoas'))falhar('BACKUP_ADITIVAS_INCOMPLETO');
   a.backup={arquivo,sha256:hash(readFileSync(arquivo))};a.preservacao=antes;a.corte=inicial.corte;save();
  }
+ const acessosAntes=menu0078?acessosEfetivos(lerBase(consulta),'antigo'):null;
  const pasta=join(saida,'migrations-aditivas-'+pendentes.map(n=>n.slice(0,4)).join('-'));mkdirSync(pasta,{recursive:true});
  for(const n of pendentes)writeFileSync(join(pasta,n),readFileSync(join(raiz,'migrations',n),'utf8').replace(/\r\n?/g,'\n'));
  if(JSON.stringify(readdirSync(pasta).filter(n=>n.endsWith('.sql')).sort())!==JSON.stringify(pendentes))falhar('PASTA_DE_MIGRATION_DIVERGENTE');
@@ -109,7 +124,8 @@ export function aplicarMigrationsAditivas({consulta,wr,raiz,saida,estado,save,co
  try{gravar(controle,{...config,d1_databases:config.d1_databases.map(b=>({...b,migrations_dir:pasta}))});wr(['d1','migrations','apply','BANCO','--remote']);}
  finally{gravar(controle,config);}
  conferirMigrations(consulta,raiz);
- if(retratoPreservado(consulta,inicial.colunas,inicial.corte).hash!==antes)falhar('CADASTROS_OU_CALENDARIO_DIVERGENTES');
+ if(retratoPreservado(consulta,inicial.colunas,inicial.corte,excluir).hash!==antes)falhar('CADASTROS_OU_CALENDARIO_DIVERGENTES');
+ if(menu0078)conferirAcessos0078(acessosAntes,acessosEfetivos(lerBase(consulta),'novo'),saida);
  if(consulta('PRAGMA foreign_key_check').length)falhar('VIOLACAO_FK');
  a.aplicadas=pendentes;a.concluida_em=new Date().toISOString();save();return pendentes.length;
 }

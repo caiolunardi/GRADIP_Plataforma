@@ -3,7 +3,6 @@ import {pedidoDaRota,semPedidoNaRota} from './gerenciador-rota.js';
 import {nuspCopiavel} from '../ui/copiar.js';
 import {esc} from '../ui/escape.js';
 import {CASOS,LISTAS_GRADUACAO,protocoloCurto} from '../../shared/busp.mjs';
-import {ENCAIXES_CONTABILIDADE,funcionalidadesDe} from '../../shared/portal-acessos.mjs';
 import {prepararAnexo,resumoDosAnexos,enviarAnexosDoPedido,transferirComBilhete,urlDeEnvio,renderAnexosDoPedido,ligarVisualizadorPorBilhete} from './anexos.js';
 
 export const buspHost=(modo='aluno')=>`<section data-busp-host data-busp-modo="${modo}" aria-label="2ª via do BUSP"><p role="status">Carregando a 2ª via do BUSP…</p></section>`;
@@ -24,16 +23,9 @@ const msg={
  ACESSO_NAO_LIBERADO:'Sua conta não tem esta permissão.',
 };
 
-export function renderAreaContabilidade(permissoes){
- const funcs=funcionalidadesDe(permissoes??{}).filter(f=>f.secao==='contabilidade');
- const itens=funcs.length?funcs:[{id:'painel-financeiro',nome:'Painel do BUSP (Contabilidade)'}];
- return `<section class="panel" aria-label="Área da Contabilidade"><header class="panel-head"><div><h2>Área da Contabilidade</h2><p>Serviço Técnico de Apoio Financeiro. As pessoas entram com a conta Google do portal. O administrador do GRADIP concede cada funcionalidade.</p></div></header><div class="module-grid">${itens.map(f=>`<a class="module-tile" href="#/servidor/${esc(f.id)}"><strong>${esc(f.nome)}</strong><small>Funcionalidade liberada para esta conta</small><span class="go">Abrir →</span></a>`).join('')}</div><h3>Próximas funcionalidades desta área</h3><ul>${ENCAIXES_CONTABILIDADE.map(e=>`<li>${esc(e.nome)} — ainda não disponível</li>`).join('')}</ul></section>`;
-}
-
 export function renderBusp(s){
  const aviso=s.erro?`<p class="notice notice-warning" role="alert">${esc(msg[s.erro]??s.erro)}</p>`:'';
  const ok=s.ok?`<p class="notice notice-info" role="status">${esc(s.ok)}</p>`:'';
- if(s.modo==='area')return aviso+renderAreaContabilidade(s.acesso);
  if(!s.context&&s.modo==='aluno')return `${aviso}<section class="panel"><h2>2ª via do BUSP</h2><p>Entre com sua conta para consultar o período e registrar um pedido.</p>${btn('Tentar novamente','atualizar')}</section>`;
  if(s.modo==='aluno')return aviso+ok+renderAluno(s);
  if(s.modo==='financeiro')return aviso+ok+renderFinanceiro(s);
@@ -76,7 +68,7 @@ function renderFinanceiro(s){
  const linhas=(c.pedidos??[]).map(p=>`<li class="pedido-card"><div><strong>${esc(p.protocolo)}</strong> ${esc(p.nome??'')} <small>USP ${nuspCopiavel(p.numero_usp)} · ${esc(data(p.recebido_em))}</small>${p.cancelado_pelo_aluno?' <span class="state state-warning">cancelado pelo aluno</span>':''}</div>${btn('Abrir','abrir',`data-id="${esc(p.id)}"`)}</li>`).join('');
  const f=s.ficha;
  const ficha=f?`<form id="busp-financeiro" class="panel"><h3>Pedido ${esc(f.protocolo)}</h3><p>${esc(f.nome)} · USP ${nuspCopiavel(f.numero_usp)} · ${esc(f.email??'')}</p><p>CPF ${esc(f.cpf??'')}</p>${f.observacoes?`<p>${esc(f.observacoes)}</p>`:''}<p>O Serviço Técnico de Apoio Financeiro envia o Pix por fora do sistema. Depois do pagamento, anexe o recibo e o recolhimento. Os arquivos ficam na pasta do aluno. O portal não devolve valor.</p>${f.cancelado_pelo_aluno?'<p class="notice notice-warning">Cancelado pelo aluno. Se o pagamento foi identificado, confirmar reativa o pedido. Não há devolução pelo portal.</p>':''}${f.estado==='AGUARDANDO_FINANCEIRO'||f.cancelado_pelo_aluno?`<label class="field"><span>Recibo</span><input name="recibo" type="file" accept=".pdf,.jpg,.jpeg,.png" required></label><label class="field"><span>Recolhimento</span><input name="recolhimento" type="file" accept=".pdf,.jpg,.jpeg,.png" required></label><button class="btn btn-primary" type="submit" ${s.busy?'disabled':''}>${f.cancelado_pelo_aluno?'Confirmar e reativar':'Confirmar recolhimento'}</button>`:'<p>Recolhimento já confirmado.</p>'}${btn('Voltar','fechar')}</form>`:'';
- return `<section class="panel"><header class="panel-head"><div><h2>Painel do BUSP (Contabilidade)</h2><p>Somente perda ou extravio. A conta Google precisa da permissão concedida pelo administrador.</p></div>${btn('Atualizar','atualizar')}</header><div class="pes-actions">${abas}</div><ul>${linhas||'<li>Nenhum pedido nesta lista.</li>'}</ul></section>${ficha}`;
+ return `<section class="panel"><header class="panel-head"><div><h2>Painel BUSP</h2><p>Somente perda ou extravio. A conta Google precisa da permissão concedida pelo administrador.</p></div>${btn('Atualizar','atualizar')}</header><div class="pes-actions">${abas}</div><ul>${linhas||'<li>Nenhum pedido nesta lista.</li>'}</ul></section>${ficha}`;
 }
 
 export function criarControleBusp({onDirty}={}){
@@ -109,7 +101,7 @@ export function criarControleBusp({onDirty}={}){
   host.addEventListener('submit',e=>{e.preventDefault();void enviar(e.target);},o);
   // Link da Central de notificações (?pedido=<id>): abre a ficha depois da fila.
   const alvo=modo==='graduacao'?pedidoDaRota():null,stamp=geracao;
-  if(modo!=='area')void carregar().then(()=>{if(alvo&&stamp===geracao&&host?.isConnected){globalThis.history?.replaceState(null,'',semPedidoNaRota());return abrir(alvo);}});else paint();
+  void carregar().then(()=>{if(alvo&&stamp===geracao&&host?.isConnected){globalThis.history?.replaceState(null,'',semPedidoNaRota());return abrir(alvo);}});
  },operacaoPendente:()=>Boolean(s.busy)};
  async function enviar(form){
   if(form.id==='busp-config'){const f=new FormData(form);s.busy=true;paint();try{s.config=(await api.operacao('BUSP.CONFIGURACAO.SALVAR',{versao:s.config.versao,email_financeiro:String(f.get('email_financeiro')??''),taxa:String(f.get('taxa')??''),local:String(f.get('local')??''),horario:String(f.get('horario')??''),prazo:String(f.get('prazo')??''),dica:String(f.get('dica')??'')})).resultado;s.ok='Configuração salva.';}catch(e){s.erro=e.codigo??e.message;}finally{s.busy=false;paint();}return;}

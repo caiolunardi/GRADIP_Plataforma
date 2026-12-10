@@ -1,5 +1,6 @@
 import {estruturaHost} from '../modules/estrutura.js';
-import { modulos, byId, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo } from "../modules/catalog.js";
+import { modulos, byId, pessoasDemo, processosDemo, disciplinasDemo, perfisDemo, rotaModulo, itemDoMenu } from "../modules/catalog.js";
+import {SUBSISTEMAS_GRADE} from '../../shared/portal-acessos.mjs';
 import { renderAuditPreview } from "../modules/auditoria-preview.js";
 import { icon } from "../ui/icons.js";
 import { renderGradePreview, renderGradeModal } from "../modules/grade-preview.js";
@@ -20,12 +21,11 @@ import { ghHost, PAPEL_DA_ROTA } from '../modules/grade-horaria.js';
 import {colacaoHost} from '../modules/colacao.js';
 import {diplomasHost} from '../modules/diplomas.js';
 import { trpHost } from '../modules/trancamento-parcial.js';
-import {buspHost,renderAreaContabilidade} from '../modules/busp.js';
+import {buspHost} from '../modules/busp.js';
 import {meusPedidosHost} from '../modules/meus-pedidos.js';
 import {documentosHost} from '../modules/anexos.js';
 import {formulariosHost} from '../modules/formularios.js';
 import {setoresHost} from '../modules/setores.js';
-import {disciplinasHost} from '../modules/disciplinas.js';
 import {regrasHost} from '../modules/regras-curriculares.js';
 import {contagemHost} from '../modules/contagem-creditos.js';
 import {pessoasAtivo,pessoasHost,podeAbrirEquipe} from '../modules/pessoas.js';
@@ -52,19 +52,18 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
  const perfil=perfisDemo[state.audience];
  // Alunos navegam por seção. Nos servidores, cada
  // categoria é um accordion nativo, com a rota atual aberta por padrão.
- // No portal conectado a conferência e o aval ficam na tela da secretaria
- // (decisão de 07/12/2026): a rota separada sai do menu.
- const ocultas=trtAtivo()?['fluxo-grade-revisao']:[];
- return (perfil?.menus||[]).map(g=>({...g,ids:g.ids.filter(id=>!ocultas.includes(id))})).map(group=>{
+ // Rotas internas (subsistemas da Grade horária) acendem o item do menu.
+ const itemAtual=state.audience==='servidor'?itemDoMenu('servidor',state.view):state.view;
+ return (perfil?.menus||[]).map(group=>{
   const entries=group.ids.map(id=>{
    const item=byId[id];if(!item)return "";
-   const active=(state.audience==='aluno'?itemAtivoAluno(state.view):state.view)===id;
+   const active=(state.audience==='aluno'?itemAtivoAluno(state.view):itemAtual)===id;
    const secao=state.audience==='aluno'?secoesAluno.find(s=>s.view===id):null;
    return '<a class="nav-item '+(active?"active":"")+'" href="'+link(id)+'" '+(active?'aria-current="page"':"")+'><span class="nav-icon">'+icon(secao?.icon||item.icon,19)+'</span><span>'+esc(secao?.titulo||item.short)+'</span></a>';
   }).join("");
   if(state.audience!=="servidor")
    return '<div class="nav-group"><p class="nav-group-label">'+esc(group.title)+'</p>'+entries+'</div>';
-  const current=group.ids.includes(state.view);
+  const current=group.ids.includes(itemAtual);
   return '<details class="nav-section'+(current?' nav-section--active':'')+'" name="'+esc(groupName)+'" data-nav-section="'+esc(group.id)+'"'+(current?' open':'')+'>'+
    '<summary class="nav-section-trigger"><span class="nav-section-symbol">'+icon(group.icon||"layers",19)+'</span>'+
    '<span class="nav-section-label">'+esc(group.title)+'</span>'+
@@ -77,7 +76,7 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','area-contabilidade','painel-financeiro','intercambio-form','gerenciador-intercambio','pessoas','meus-pedidos','painel-servidores','formularios','setores','disciplinas','estrutura','regras-curriculares','contagem-creditos'].includes(state.view);
+ const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','painel-financeiro','grade-horaria','intercambio-form','gerenciador-intercambio','pessoas','meus-pedidos','painel-servidores','formularios','setores','estrutura','regras-curriculares','contagem-creditos'].includes(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  const side=renderNavigation(state);
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
@@ -218,6 +217,24 @@ function renderCurriculum(state){
  return renderTabs(tabs,tab,"estrutura",panel("Consulta e preparação curricular","Consultas e etapas compartilhando o mesmo layout da plataforma.",body));
 }
 function renderGrade(state){return renderGradePreview(state);}
+// Grade horária (10/12/2026): uma entrada no menu e um card por subsistema.
+// Cada pessoa vê só os cards que tem liberados; o administrador vê os quatro
+// e usa o "ver como" dentro de Docentes e de Departamento.
+const CARDS_GRADE={
+ 'fluxo-grade-docente':['Docentes','Participação como ministrante, ficha das optativas, horário e vagas.','book-user'],
+ 'fluxo-grade':['Departamento','Conferência das teóricas do departamento e encaminhamento ao Serviço de Graduação.','building-2'],
+ 'fluxo-grade-consolidacao':['Serviço de Graduação','Preparação e liberação da grade, prazos, correções e consolidação.','layers-3'],
+ 'grade':['Alunos','A grade horária final, como os alunos a veem.','calendar-days'],
+};
+function voltarGrade(){return `<a class="aluno-back" href="${link('grade-horaria')}">${icon('chevron-right',16)}Voltar à Grade horária</a>`;}
+export function cardsDaGrade(acesso,conectado){return SUBSISTEMAS_GRADE.filter(id=>!conectado||podeAbrirEquipe(acesso,id));}
+function renderGradeHub(state){
+ const conectado=pessoasAtivo()&&Boolean(state.equipeAcesso?.confirmada),ids=cardsDaGrade(state.equipeAcesso,conectado);
+ const mestre=Boolean(state.equipeAcesso?.mestre);
+ const cards=ids.map(id=>{const [t,d,ic]=CARDS_GRADE[id];return '<a class="module-tile" href="'+link(id)+'" data-grade-card="'+esc(id)+'"><span class="tile-icon">'+icon(ic,22)+'</span><strong>'+esc(t)+'</strong><small>'+esc(d)+'</small><span class="go">Abrir '+icon('arrow-right',16)+'</span></a>';}).join('');
+ return panel('Escolha a etapa','Do preparo à grade final.'+(mestre?' Em Docentes e em Departamento, use o “ver como” para seguir o fluxo no lugar de uma pessoa.':''),
+  ids.length?'<div class="module-grid" data-grade-hub>'+cards+'</div>':note('Nenhuma etapa da grade horária foi liberada para o seu perfil. Procure o Serviço de Graduação.'));
+}
 function renderServers(){
  const ids=["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","diplomas","estrutura","grade","auditoria"];
  const cards=ids.map(id=>{
@@ -234,12 +251,12 @@ function renderServers(){
   '<div class="action-grid">'+["Formulários","Regras Curriculares"].map(v=>button(esc(v),"demo","secondary")).join("")+'<a class="btn btn-primary" href="'+link("auditoria")+'">Central de Auditoria</a></div>')+
   panel("Visão de futuro · Elaboração colaborativa da Grade Horária",
   "Quatro telas conceituais para demonstrar como docentes, secretarias e Graduação poderiam compartilhar o mesmo processo. Nenhuma operação real.",
-  modulesGrid(["fluxo-grade","fluxo-grade-docente",...(trtAtivo()?[]:["fluxo-grade-revisao"]),"fluxo-grade-consolidacao"]));
+  modulesGrid(["fluxo-grade-docente","fluxo-grade","fluxo-grade-consolidacao"]));
 }
 export function renderPage(state){
  if(pessoasAtivo()&&state.audience==='servidor'){
   if(state.view==='painel-servidores'||!state.equipeAcesso?.confirmada)return pessoasHost('portal');
-  if(!podeAbrirEquipe(state.equipeAcesso,state.view))return '<section class="panel"><h2>Acesso não liberado</h2><p>Este serviço não foi concedido ao seu perfil. Procure a administração do GRADIP.</p><a class="btn btn-secondary" href="#/servidor/painel-servidores">Voltar aos meus serviços</a></section>';
+  if(!podeAbrirEquipe(state.equipeAcesso,state.view))return '<section class="panel"><h2>Acesso não liberado</h2><p>Este serviço não foi concedido ao seu perfil. Procure a administração do GRADIP.</p><a class="btn btn-secondary" href="#/servidor/painel-servidores">Voltar ao início</a></section>';
  }
  const m=byId[state.view]||byId.inicio;
  switch(m.type){
@@ -249,18 +266,18 @@ export function renderPage(state){
   case 'own-requests':return trtAtivo()?meusPedidosHost()+documentosHost():'<section class="panel"><h2>Acompanhe suas solicitações</h2><p>O acompanhamento dos próprios pedidos fica disponível ao entrar na versão conectada do portal.</p></section>';
   case 'regras':return trtAtivo()?regrasHost():'<section class="panel"><h2>Regras curriculares</h2><p>As regras ficam disponíveis na versão conectada do portal dos servidores.</p></section>';
   case 'contagem':return trtAtivo()?alunoBack(m.id)+contagemHost():renderServicePreview(m);
-  case 'disciplinas':return trtAtivo()?disciplinasHost():'<section class="panel"><h2>Catálogo de disciplinas</h2><p>O catálogo fica disponível na versão conectada do portal dos servidores.</p></section>';
   case 'forms-config':return trtAtivo()?formulariosHost():'<section class="panel"><h2>Formulários e períodos</h2><p>A configuração fica disponível na versão conectada do portal dos servidores.</p></section>';
   case 'setores':return pessoasAtivo()?setoresHost():'<section class="panel"><h2>Setores</h2><p>O cadastro de setores fica com o administrador, na versão conectada do portal.</p></section>';
-  case 'busp':return m.id==='area-contabilidade'?renderAreaContabilidade(state.equipeAcesso):trtAtivo()?buspHost(m.id==='painel-financeiro'?'financeiro':'graduacao'):'<section class="panel"><h2>'+esc(m.title)+'</h2><p>Disponível na versão conectada do portal dos servidores.</p></section>';
+  case 'busp':return trtAtivo()?buspHost(m.id==='painel-financeiro'?'financeiro':'graduacao'):'<section class="panel"><h2>'+esc(m.title)+'</h2><p>Disponível na versão conectada do portal dos servidores.</p></section>';
   case "service-preview":return m.id==='busp-form'&&trtAtivo()?alunoBack(m.id)+buspHost('aluno'):renderServicePreview(m);
   case "form":return renderForm(m);
   case "people":return pessoasAtivo()?pessoasHost():renderPeople();
   case "manager":return renderManager(m,state);
   case "diplomas":return renderDiplomas(state);
   case "curriculum":return trtAtivo()?estruturaHost():renderCurriculum(state);
-  case "timetable":return renderGrade(state);
-  case "grade-workflow":return trtAtivo()&&PAPEL_DA_ROTA[state.view]?ghHost(PAPEL_DA_ROTA[state.view]):trtAtivo()&&state.view==='fluxo-grade-revisao'?'<section class="panel"><h2>Conferência e aval</h2><p>Na grade das teóricas, a conferência e o aval do departamento ficam na tela da secretaria: ela corrige as fichas e encaminha ao Serviço de Graduação; o envio vale como aval das 470 representadas.</p><a class="btn btn-secondary" href="#/servidor/fluxo-grade">Abrir a tela da secretaria</a></section>':renderGradeFlowPreview(state.view,state.workflow);
+  case "timetable":return (state.audience==='servidor'?voltarGrade():'')+renderGrade(state);
+  case "grade-hub":return renderGradeHub(state);
+  case "grade-workflow":return voltarGrade()+(trtAtivo()&&PAPEL_DA_ROTA[state.view]?ghHost(PAPEL_DA_ROTA[state.view]):renderGradeFlowPreview(state.view,state.workflow));
   case "audit-preview":return renderAuditPreview(state.audit);
   case "servers":return renderServers();
   default:return note("Módulo não disponível.");

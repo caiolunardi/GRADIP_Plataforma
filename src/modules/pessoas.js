@@ -2,7 +2,7 @@ import {indiceAtende,filtrarIndice,horaIndice} from './pessoas-indice.js';
 import {nuspCopiavel} from '../ui/copiar.js';
 import {MENUS_PORTAL} from '../../shared/portal-acessos.mjs';
 import {renderAcessosPortal,lerRegrasPortal} from '../ui/portal-acessos.js';
-import {destinoDoPortal,funcionalidadesDe,regrasDasFuncionalidades} from '../../shared/portal-acessos.mjs';
+import {destinoDoPortal,funcionalidadesDe,regrasDasFuncionalidades,SUBSISTEMAS_GRADE,MENUS_EM_PREPARACAO} from '../../shared/portal-acessos.mjs';
 import {esc} from '../ui/escape.js';
 import {renderPermissoesFicha,renderGerenciarAreas,alternarPermissao,alternarGrupo,moverArea,mensagemPessoas} from './pessoas-areas.js';
 import {rotaModulo} from './catalog.js';
@@ -16,13 +16,15 @@ export const pessoasAtivo=()=>Boolean(trtConfig.api)&&import.meta.env?.VITE_PESS
 // Pessoas mostra só os cadastros. A conferência da identificação dos pedidos
 // fica no gerenciador de cada serviço (decisão do responsável em 07/12/2026).
 export const pessoasHost=(modo='pessoas')=>`<section data-pessoas-host data-modo="${modo}" aria-label="${modo==='portal'?'Acesso aos servidores':'Gerenciador de Pessoas'}"><p role="status">Carregando…</p></section>`;
-const ROTAS={pessoas:'pes',disciplinas:'ec','regras-curriculares':'rc','gerenciador-trancamento':'trt','gerenciador-habilitacoes':'hab','gerenciador-exclusao':'exc','gerenciador-trancamento-parcial':'trp','gerenciador-busp':'busp','painel-financeiro':'busp','area-contabilidade':'busp','gerenciador-intercambio':'mix',diplomas:'dip',grade:'gh','fluxo-grade':'gh','fluxo-grade-docente':'gh','fluxo-grade-revisao':'gh','fluxo-grade-consolidacao':'gh'};
+const ROTAS={pessoas:'pes','regras-curriculares':'rc','gerenciador-trancamento':'trt','gerenciador-habilitacoes':'hab','gerenciador-exclusao':'exc','gerenciador-trancamento-parcial':'trp','gerenciador-busp':'busp','painel-financeiro':'busp','gerenciador-intercambio':'mix',diplomas:'dip',grade:'gh','fluxo-grade':'gh','fluxo-grade-docente':'gh','fluxo-grade-consolidacao':'gh'};
 export function podeAbrirEquipe(acesso,view){
  // Setores: menu do portal (08/12/2026). Sem a matriz do portal, só o mestre.
  if(view==='setores'&&!acesso?.portal_acl)return Boolean(acesso?.confirmada&&acesso?.mestre);
  // A central só mostra o que cada gerenciador liberado já mostraria.
+ // Grade horária (10/12/2026): a página aparece com qualquer subsistema da grade.
+ if(view==='grade-horaria')return SUBSISTEMAS_GRADE.some(id=>podeAbrirEquipe(acesso,id));
  if(view==='central-notificacoes')return Boolean(acesso?.confirmada);
- if(acesso?.portal_acl){if(!acesso.confirmada)return view==='painel-servidores';if(acesso.mestre)return true;if(view==='area-contabilidade')return (acesso.menus?.['painel-financeiro']??0)>=1;if(view==='painel-servidores')return destinoDoPortal(acesso)==='painel-servidores';return (acesso.menus?.[view]??0)>=1;}
+ if(acesso?.portal_acl){if(!acesso.confirmada)return view==='painel-servidores';if(acesso.mestre)return true;if(view==='painel-servidores')return ['painel-servidores','central-notificacoes'].includes(destinoDoPortal(acesso));return (acesso.menus?.[view]??0)>=1;}
  if(view==='painel-servidores')return true;
  if(!acesso?.confirmada)return false;
  if(acesso.mestre)return true;
@@ -54,7 +56,7 @@ const CAMPOS_FICHA=new Set(['nome','numero_usp','genero_gramatical','email_usp',
 const ENVIO_FICHA=['id','versao','nome','numero_usp','genero_gramatical','email_usp','email_alternativo','telefone','telefone_secundario','drive_pasta_id','pasta_nova_id','vinculos'];
 export function dadosDaFicha(draft){return Object.fromEntries(ENVIO_FICHA.filter(k=>draft[k]!==undefined).map(k=>[k,draft[k]]));}
 export function novaPessoa(novo=()=>crypto.randomUUID()){return {id:novo(),versao:0,nome:'',numero_usp:'',genero_gramatical:'',email_usp:'',email_alternativo:'',telefone:'',telefone_secundario:'',drive_pasta_id:'',pasta_nova_id:novo(),permissoes:[],vinculos:[{id:novo(),tipo_codigo:'ALUNO',ingresso_ano:new Date().getFullYear(),ingresso_semestre:null}]};}
-function dashboard(c,s){const tiles=(c.portal_acl?MENUS_PORTAL.filter(m=>!['painel-servidores','aproveitamento','financeiro'].includes(m.id)).map(m=>[m.id,m.nome,['pessoas','gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial','gerenciador-busp','painel-financeiro','gerenciador-intercambio','disciplinas','regras-curriculares','formularios','setores'].includes(m.id)?'Serviço conectado':'Prévia do fluxo']):[['pessoas','Pessoas','Cadastros, vínculos e acessos'],['gerenciador-trancamento','Trancamento total','Atendimento dos pedidos'],['gerenciador-habilitacoes','Abertura de habilitação','Atendimento dos pedidos'],['grade','Grade horária','Prévia da grade'],['fluxo-grade-docente','Área do docente','Prévia da colaboração docente']]).filter(([v])=>podeAbrirEquipe(c,v));
+function dashboard(c,s){const tiles=(c.portal_acl?MENUS_PORTAL.filter(m=>!MENUS_EM_PREPARACAO.has(m.id)).map(m=>[m.id,m.nome,['pessoas','gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial','gerenciador-busp','painel-financeiro','gerenciador-intercambio','estrutura','regras-curriculares','formularios','setores','diplomas','fluxo-grade','fluxo-grade-docente','fluxo-grade-consolidacao','pessoas','auditoria'].includes(m.id)?'Serviço conectado':'Prévia do fluxo']):[['pessoas','Pessoas','Cadastros, vínculos e acessos'],['gerenciador-trancamento','Trancamento total','Atendimento dos pedidos'],['gerenciador-habilitacoes','Abertura de habilitação','Atendimento dos pedidos'],['grade','Grade horária','Prévia da grade'],['fluxo-grade-docente','Área do docente','Prévia da colaboração docente']]).filter(([v])=>podeAbrirEquipe(c,v));
  return `${podeAbrirEquipe(c,'gerenciador-trancamento')?renderResumoAtendimento(s):''}${podeAbrirEquipe(c,'gerenciador-habilitacoes')?renderResumoAtendimento(s,'HAB'):''}${podeAbrirEquipe(c,'gerenciador-exclusao')?renderResumoAtendimento(s,'EXC'):''}${podeAbrirEquipe(c,'gerenciador-trancamento-parcial')?renderResumoAtendimento(s,'TRP'):''}<section class="panel"><h2>Seus serviços</h2><p>${c.mestre?'Administração mestre: acesso aos módulos do portal.':!c.confirmada?'Seu cadastro foi localizado. A administração precisa confirmar esta conta Google antes de liberar os módulos.':'Os serviços abaixo correspondem aos acessos concedidos pela administração.'}</p><div class="module-grid">${tiles.map(([v,n,t])=>`<a class="module-tile" href="#/servidor/${v}"><strong>${esc(n)}</strong><small>${esc(t)}</small><span class="go">Abrir →</span></a>`).join('')}</div>${!tiles.length&&c.confirmada?'<p>Nenhum serviço liberado. Procure a administração do GRADIP.</p>':''}${(c.acessos??[]).filter(a=>['apr','fin'].includes(a.modulo)).map(a=>`<p>${a.modulo==='apr'?'Aproveitamento de estudos':'Rotinas financeiras'}: acesso configurado; funcionalidade em preparação.</p>`).join('')}</section>`;
 }
 function acessos(s){if(s.boot?.portal_acl)return renderAcessosPortal(s.portal,{busy:s.busy||s.incerto});const p=s.perfis;if(!p)return '';if(s.incerto)return ''; 
