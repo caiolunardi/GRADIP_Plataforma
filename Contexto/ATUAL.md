@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Modalidade em lote na Estrutura e grade em preparação — rodada 183 (09/12/2026)
+
+A grade 2027/1 não liberava porque as turmas estavam sem modalidade: a grade só copiava a modalidade da Estrutura ao criar o semestre. Agora a Estrutura tem filtro, coluna e marcação em lote de teórica/prática, e a grade em preparação segue a Estrutura nas turmas que a Graduação não marcou; a liberação grava o valor. Sem migration. Detalhes em `rodadas/2026-12-09-183-modalidade-em-lote.md`.
+
 ## Permissões por área e correção do cadastro com permissão — rodada 182 (09/12/2026)
 
 **Defeito corrigido:** cadastrar pessoa nova marcando qualquer permissão falhava com "Não foi possível concluir" (servidor: `CAMPO_INVALIDO`). A caixinha da permissão era lida como campo da ficha (`perm`) e ia junto para `PES.FICHA.SALVAR`, que recusa campo desconhecido. Reproduzido no laboratório com o caso real (secretária, vínculo de servidor, setor, "Secretaria de departamento"). Agora a ficha envia só os campos aceitos, as permissões concedidas aparecem na hora em "Acessos ao portal" (antes a tela mostrava a matriz lida antes da concessão), uma falha nas permissões depois da inclusão diz o que fazer, e os códigos que o cliente não traduzia ganharam mensagem (o genérico passa a mostrar o código).
