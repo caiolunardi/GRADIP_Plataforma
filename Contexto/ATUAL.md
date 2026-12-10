@@ -3,6 +3,9 @@
 ## Menu dos servidores reorganizado e permissão por subsistema — rodada 183 (10/12/2026)
 
 A pedido do responsável, o menu lateral do portal da equipe ficou com quatro seções: **Atendimento e solicitações** (Trancamento total, Trancamento parcial, Exclusão de disciplinas, Matrícula de intercambistas, Habilitações, Colação e diplomas, 2ª via do BUSP), **Financeiro** (Painel BUSP), **Planejamento acadêmico** (Estrutura curricular, Regras curriculares, Grade horária) e **Configurações** (Comunidade IPUSP, Formulários e períodos, Setores, Auditoria). Saíram o Painel e auditoria do menu (a página segue pelo endereço), Formação e conclusão, Grade colaborativa, o item Contabilidade e o Catálogo de disciplinas (fundido na Estrutura). A entrada é a Central de notificações; quem só tem uma função vai direto a ela. Grade horária abre quatro cards (Docentes, Departamento, Serviço de Graduação, Alunos), cada um com permissão própria. **Permissão por subsistema:** o acesso deixa de ter teto por seção; a seção aparece quando a pessoa tem algum subsistema nela. A migration 0078 reescreve as regras gravadas para o mesmo acesso efetivo de antes e o operador confere conta por conta (`acessos-0078.json`). **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-10-183-menu-servidores.md).
+## Modalidade em lote na Estrutura e grade em preparação — rodada 183 (09/12/2026)
+
+A grade 2027/1 não liberava porque as turmas estavam sem modalidade: a grade só copiava a modalidade da Estrutura ao criar o semestre. Agora a Estrutura tem filtro, coluna e marcação em lote de teórica/prática, e a grade em preparação segue a Estrutura nas turmas que a Graduação não marcou; a liberação grava o valor. Sem migration. Detalhes em `rodadas/2026-12-09-183-modalidade-em-lote.md`.
 
 ## Permissões por área e correção do cadastro com permissão — rodada 182 (09/12/2026)
 
