@@ -31,8 +31,8 @@ test("V3: opt-in explícito e identificação do arquétipo em Shell",()=>{
  assert.match(shell("grade"),/data-page-kind="timetable"/);
  assert.match(shell("auditoria"),/data-page-kind="audit-preview"/);
 });
-test("V3: catálogo tem 39 módulos e preserva as rotas anteriores",()=>{
- assert.equal(modulos.length,39);
+test("V3: catálogo tem 37 módulos (menu dos servidores de 10/12/2026) e preserva as rotas anteriores",()=>{
+ assert.equal(modulos.length,37);
  assert.ok(modulos.every(m=>m.id&&m.title&&m.type));
 });
 test("V3: tokens não sobrescrevem a paleta fonte --gradip- e são temas dinâmicos",()=>{
@@ -73,7 +73,7 @@ test("V3: cores de texto e ação primária do tema institucional têm contraste
  }
 });
 test("V3: navegação usa sidebar real existente sem substituir links de módulos",()=>{
- const out=shell();
+ const out=shell("pessoas");
  assert.match(out,/class="sidebar"/);
  assert.match(out,/href="#\/servidor\/pessoas"/);
  assert.match(out,/aria-current="page"/);

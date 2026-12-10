@@ -62,13 +62,13 @@ test("P3: viewport respeita seleção explícita de visão da Grade",()=>{
 test("P3: URL inválida dá fallback identificável e rota canônica",()=>{
  const invalid=resolveRoute("#/servidor/inexistente","servidor");
  assert.equal(invalid.invalid,true);
- assert.equal(invalid.view,"painel-servidores");
- assert.equal(invalid.canonical,rotaModulo("painel-servidores"));
+ assert.equal(invalid.view,"central-notificacoes");
+ assert.equal(invalid.canonical,rotaModulo("central-notificacoes"));
  assert.equal(resolveRoute("#/aluno/abertura-form","aluno").invalid,undefined);
  assert.equal(resolveRoute("#/%E0%A4%A","aluno").invalid,true);
 });
-test("P3: catálogo com 39 rotas renderiza todas sem exceção",()=>{
- assert.equal(modulos.length,39);
+test("P3: catálogo com 37 rotas renderiza todas sem exceção",()=>{
+ assert.equal(modulos.length,37);
  for(const m of modulos){
   const s=state(m.id);
   assert.ok(renderPage(s).length>0,m.id);

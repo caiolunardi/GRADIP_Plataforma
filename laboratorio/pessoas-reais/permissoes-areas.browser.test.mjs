@@ -10,7 +10,7 @@ import {fixtureGoogle,instalarGoogleLocal} from '../../tests/trt/piloto-google-f
 import {fixture,loteFicticio,cadastroFicticio} from './fixture-local.mjs';
 import {planejar,hash,sqlInicio,sqlLimpeza,montarCarga,sqlFecho,conferirCarga,MESTRE,idEstavel} from './importacao.mjs';
 // Pedido do responsável em 09/12/2026: o cadastro real de uma secretária
-// (vínculo de servidor, setor, permissão "Secretaria de departamento")
+// (vínculo de servidor, setor, permissão "Grade horária · Departamento")
 // era recusado com CAMPO_INVALIDO, porque a caixinha da permissão ia junto
 // na ficha. Agora as permissões são pílulas agrupadas por áreas que o
 // administrador mestre cria, edita, reordena e exclui.
@@ -31,37 +31,37 @@ test('Pessoas: cadastro com permissão por pílula e gerenciador de áreas',{tim
  await p.goto(equipe+'/#/servidor/pessoas');await p.getByRole('button',{name:'Entrar com Google (ensaio local)'}).first().click();
  await p.getByRole('button',{name:'Nova pessoa',exact:true}).click();
  const secao=p.locator('[data-pes-permissoes]');await secao.getByRole('heading',{name:'Currículo e grade',exact:true}).waitFor();
- assert.equal((await secao.locator('[data-perm-resumo]').textContent()).trim(),'0 de 21 permissões');
+ assert.equal((await secao.locator('[data-perm-resumo]').textContent()).trim(),'0 de 19 permissões');
  assert.deepEqual(await secao.locator('.perm-area h4').allTextContents(),['Atendimento aos alunos','Currículo e grade','Financeiro','Administração']);
  await p.getByLabel('Nome completo *',{exact:true}).fill('Secretária Fictícia de Departamento');await p.getByLabel('Número USP *',{exact:true}).fill('4900001');
  await p.locator('select[name=genero_gramatical]').selectOption('F');await p.getByLabel('E-mail USP',{exact:true}).fill('secretaria.ensaio@usp.br');
  await p.locator('[data-vinculo=ALUNO]').uncheck();await p.locator('[data-vinculo=SERVIDOR]').check();
  await p.locator('[name="SERVIDOR.cargo"]').fill('Secretária de Departamento');await p.locator('[name="SERVIDOR.unidade_id"]').selectOption({label:'GRADIP — Serviço fictício'});
  const pilula=nome=>secao.getByRole('button',{name:nome,exact:true});
- await pilula('Secretaria de departamento').click();assert.equal(await pilula('Secretaria de departamento').getAttribute('aria-pressed'),'true');
+ await pilula('Grade horária · Departamento').click();assert.equal(await pilula('Grade horária · Departamento').getAttribute('aria-pressed'),'true');
  assert.equal(await p.locator('[name="SERVIDOR.cargo"]').inputValue(),'Secretária de Departamento','a pílula não redesenha a ficha');
- await secao.getByRole('button',{name:'Marcar todas em Financeiro',exact:true}).click();assert.equal((await secao.locator('[data-perm-resumo]').textContent()).trim(),'3 de 21 permissões');
- await secao.getByRole('button',{name:'Desmarcar todas em Financeiro',exact:true}).click();await pilula('Visão docente').click();
+ await secao.getByRole('button',{name:'Marcar todas em Financeiro',exact:true}).click();assert.equal((await secao.locator('[data-perm-resumo]').textContent()).trim(),'3 de 19 permissões');
+ await secao.getByRole('button',{name:'Desmarcar todas em Financeiro',exact:true}).click();await pilula('Grade horária · Docentes').click();
  await foto('1-ficha-nova-pessoa');
  // Gerenciar áreas sem perder a ficha: nova área com dois menus vindos de Currículo e grade.
  await secao.getByRole('button',{name:'Gerenciar áreas',exact:true}).click();await p.getByRole('heading',{name:'Áreas de permissão',exact:true}).waitFor();
  // Enquanto as áreas carregam, nada é clicável (no CI, o clique em "Nova área" chegava antes da lista e o redesenho apagava o nome digitado).
  assert.equal(await p.getByRole('button',{name:'Nova área',exact:true}).isDisabled()||await p.locator('.area-cartoes').count()>0,true);await p.locator('.area-cartoes').waitFor();
  await p.getByRole('button',{name:'Nova área',exact:true}).click();await p.getByLabel('Nome da área *',{exact:true}).fill('Secretarias');
- const editor=p.locator('.area-editor');await editor.getByRole('button',{name:/^Secretaria de departamento/}).click();await editor.getByRole('button',{name:/^Visão docente/}).click();
+ const editor=p.locator('.area-editor');await editor.getByRole('button',{name:/^Grade horária · Departamento/}).click();await editor.getByRole('button',{name:/^Grade horária · Docentes/}).click();
  await foto('2-gerenciar-areas-edicao');
  await editor.getByRole('button',{name:'Salvar área',exact:true}).click();await p.getByText('Área criada.',{exact:true}).waitFor();
  assert.deepEqual(await p.locator('.area-cartoes .area-corpo h4').evaluateAll(l=>l.map(h=>h.firstChild.textContent.trim())),['Atendimento aos alunos','Currículo e grade','Financeiro','Administração','Secretarias']);
  await p.getByRole('button',{name:'Subir Secretarias',exact:true}).click();await p.getByText('Ordem das áreas atualizada.',{exact:true}).waitFor();
  p.once('dialog',d=>d.accept());await p.getByRole('button',{name:'Excluir Financeiro',exact:true}).click();await p.getByText('Área excluída. As permissões dela estão em "Sem área".',{exact:true}).waitFor();
- assert.match(await p.locator('.area-sem').textContent(),/Painel do BUSP \(Contabilidade\)/);
+ assert.match(await p.locator('.area-sem').textContent(),/Painel BUSP/);
  await foto('3-gerenciar-areas-lista');
  await p.getByRole('button',{name:'Voltar à ficha',exact:true}).click();
  assert.deepEqual(await secao.locator('.perm-area h4').allTextContents(),['Atendimento aos alunos','Currículo e grade','Secretarias','Administração','Sem área']);
- assert.equal(await pilula('Secretaria de departamento').getAttribute('aria-pressed'),'true','a seleção da ficha continua');
+ assert.equal(await pilula('Grade horária · Departamento').getAttribute('aria-pressed'),'true','a seleção da ficha continua');
  assert.equal(await p.getByLabel('Nome completo *',{exact:true}).inputValue(),'Secretária Fictícia de Departamento');
  await p.getByRole('button',{name:'Salvar ficha',exact:true}).click();await p.getByText('Pessoa incluída e permissões concedidas. Ela deve entrar novamente no portal.',{exact:true}).waitFor();
  assert.deepEqual(Object.keys(envios.at(-1)).sort(),['email_alternativo','email_usp','genero_gramatical','id','nome','numero_usp','pasta_nova_id','telefone','telefone_secundario','versao','vinculos','drive_pasta_id'].sort(),'a ficha leva só os campos aceitos');
- assert.equal(await p.getByLabel('Acesso ao menu — Secretaria de departamento',{exact:true}).inputValue(),'2');assert.equal(await p.getByLabel('Acesso ao menu — Visão docente',{exact:true}).inputValue(),'2');
+ assert.equal(await p.getByLabel('Acesso ao menu — Grade horária · Departamento',{exact:true}).inputValue(),'2');assert.equal(await p.getByLabel('Acesso ao menu — Grade horária · Docentes',{exact:true}).inputValue(),'2');
  assert.deepEqual(errors,[]);
 });

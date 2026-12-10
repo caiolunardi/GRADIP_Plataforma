@@ -8,13 +8,15 @@ O Painel de Solicitações dos alunos no Apps Script organiza os formulários em
 Arquivos estudados no repositório Sistemas_IPUSP_GoogleScript: sistemas/painel-solicitacoes/src/Codigo.gs, Painel.html, PainelNavegacaoUI.html e docs/sistemas/painel-solicitacoes/README.md.
 
 ## Grupos
-- Painel e auditoria: Painel dos Servidores; Central de Auditoria.
-- Atendimento e solicitações: Pessoas; Gerenciador de Trancamento.
-- Formação e conclusão: Gerenciador de Habilitações; Emissão de Diplomas.
-- Planejamento acadêmico: Estrutura Curricular; Grade Horária.
-- Grade colaborativa (prévia): Secretaria Departamental; Preenchimento Docente; Conferência e Ratificação; Consolidação.
 
-Configuração em src/modules/catalog.js, perfil servidor. Total: cinco grupos, 12 IDs de telas existentes, nenhum duplicado.
+**Atualizado em 10/12/2026 (rodada 184):** quatro seções; a seção só agrupa e a permissão é dada por subsistema.
+
+- Atendimento e solicitações: Trancamento total; Trancamento parcial; Exclusão de disciplinas; Matrícula de intercambistas; Habilitações; Colação e diplomas; 2ª via do BUSP.
+- Financeiro: Painel BUSP.
+- Planejamento acadêmico: Estrutura curricular; Regras curriculares; Grade horária (página com os cards Docentes, Departamento, Serviço de Graduação e Alunos, cada um com a sua permissão).
+- Configurações: Comunidade IPUSP; Formulários e períodos; Setores; Auditoria.
+
+A Central de notificações abre pela janelinha da conta e é a página de entrada. Configuração em src/modules/catalog.js (perfil servidor, menus e rotas internas) e shared/portal-acessos.mjs (permissões).
 
 ## Comportamento
 - src/pages/render.js cria grupos com details/summary e name compartilhado, permitindo abrir uma categoria por vez em navegadores Chromium modernos.

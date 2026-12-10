@@ -41,7 +41,7 @@ export const secoesMenu=[
  {title:"Início",ids:["inicio","painel-solicitacoes"]},
  {title:"Formulários dos alunos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
  {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","gerenciador-exclusao","gerenciador-trancamento-parcial","gerenciador-busp","gerenciador-intercambio","diplomas","painel-servidores"]},
- {title:"Planejamento acadêmico",ids:["disciplinas","regras-curriculares","estrutura","grade"]}
+ {title:"Planejamento acadêmico",ids:["regras-curriculares","estrutura","grade"]}
 ];
 export const modulos=[
  {id:"inicio",title:"Painel GRADIP",short:"Início",icon:"layout-dashboard",type:"home",subtitle:"Uma única plataforma, com navegação e identidade visual compartilhadas.",source:"Painel dos Servidores / Painel de Solicitações"},
@@ -89,30 +89,28 @@ export const modulos=[
  {id:'busp-form',title:'2ª via do BUSP',short:'2ª via do BUSP',icon:'ticket',type:'service-preview',subtitle:'Segunda via do Bilhete Único USP em caso de defeito, roubo/furto ou perda/extravio.',source:'sistemas/painel-solicitacoes/src/Codigo.gs — formulário externo',previewSteps:[['Identificação do estudante','Dados do cadastro necessários para identificar a solicitação.'],['Motivo da segunda via','Defeito, roubo/furto ou perda/extravio, conforme o serviço do portal antigo.'],['Orientações e documentos','Os campos específicos e as orientações serão integrados antes da abertura deste formulário.']]},
  {id:'intercambio-form',title:'Inclusão e exclusão de disciplinas / Course Add & Drop',short:'Course Add & Drop',icon:'globe',type:'form',subtitle:'Para estudantes intercambistas. For exchange students.',source:'docs/sistemas/matricula-intercambistas no repositório legado, commit 9ecced4'},
  {id:'contagem-creditos',title:'Contagem de créditos',short:'Contagem de créditos',icon:'calculator',type:'contagem',subtitle:'Planejamento dos créditos e horas necessários à conclusão do curso.',source:'sistemas/painel-solicitacoes/src/PainelContagemUI.html',previewSteps:[['Habilitações abertas','Seleção das habilitações que o estudante está cursando.'],['Estrutura curricular','Identificação do currículo que será utilizado na contagem.'],['Créditos e horas cumpridos','Os campos e o cálculo serão integrados em uma etapa própria. Esta prévia não calcula resultados.']]},
- {id:"pessoas",title:"Comunidade IPUSP — Gerenciador de Pessoas",short:"Pessoas",icon:"users",type:"people",subtitle:"Pesquisa, vínculos e fichas em uma única interface.",source:"sistemas/busca-alunos/src/BuscaAlunosApp.html"},
- {id:"gerenciador-habilitacoes",title:"Gerenciador de Abertura de Habilitações",short:"Gerenc. Habilitações",icon:"clipboard-check",type:"manager",subtitle:"Pendentes, concluídos, histórico e atendimento.",source:"sistemas/abertura-habilitacoes/gerenciador/src/GerenciadorApp.html"},
- {id:"gerenciador-trancamento",title:"Gerenciador de Trancamento Total",short:"Gerenc. Trancamento",icon:"file-check-2",type:"manager",subtitle:"Acompanhamento e tratamento das solicitações.",source:"sistemas/trancamento-total/gerenciador/src/TrancamentoApp.html"},
- {id:"gerenciador-trancamento-parcial",title:"Gerenciador de Trancamento Parcial",short:"Gerenc. Trancamento Parcial",icon:"calendar-minus",type:"manager",subtitle:"Decisão por disciplina, aviso ao aluno e relatórios.",source:"Formulário de trancamento parcial do portal (B5)"},
+ {id:"pessoas",title:"Comunidade IPUSP — Gerenciador de Pessoas",short:"Comunidade IPUSP",icon:"users",type:"people",subtitle:"Pesquisa, vínculos e fichas em uma única interface.",source:"sistemas/busca-alunos/src/BuscaAlunosApp.html"},
+ {id:"gerenciador-habilitacoes",title:"Gerenciador de Habilitações",short:"Habilitações",icon:"clipboard-check",type:"manager",subtitle:"Pendentes, concluídos, histórico e atendimento.",source:"sistemas/abertura-habilitacoes/gerenciador/src/GerenciadorApp.html"},
+ {id:"gerenciador-trancamento",title:"Gerenciador de Trancamento Total",short:"Trancamento total",icon:"file-check-2",type:"manager",subtitle:"Acompanhamento e tratamento das solicitações.",source:"sistemas/trancamento-total/gerenciador/src/TrancamentoApp.html"},
+ {id:"gerenciador-trancamento-parcial",title:"Gerenciador de Trancamento Parcial",short:"Trancamento parcial",icon:"calendar-minus",type:"manager",subtitle:"Decisão por disciplina, aviso ao aluno e relatórios.",source:"Formulário de trancamento parcial do portal (B5)"},
  {id:'gerenciador-busp',title:'Gerenciador da 2ª via do BUSP',short:'2ª via do BUSP',icon:'ticket',type:'busp',subtitle:'Análise, emissão e aviso de retirada da segunda via do Bilhete Único.',source:'docs/sistemas/segunda-via-busp do legado, commit c06c569'},
- {id:'area-contabilidade',title:'Área da Contabilidade',short:'Contabilidade',icon:'landmark',type:'busp',subtitle:'Página do setor. Hoje abre o Painel do BUSP e reserva o lugar das próximas funcionalidades.',source:'Orientação do responsável em 05/12/2026'},
- {id:'painel-financeiro',title:'Painel do BUSP (Contabilidade)',short:'Painel do BUSP',icon:'receipt',type:'busp',subtitle:'Recibo e recolhimento dos pedidos de perda ou extravio.',source:'docs/sistemas/segunda-via-busp/painel-financeiro do legado'},
- {id:"gerenciador-exclusao",title:"Gerenciador de Exclusão de Disciplinas",short:"Gerenc. Exclusão",icon:"list-x",type:"manager",subtitle:"Decisão por disciplina, aviso ao aluno e relatórios.",source:"Formulário de exclusão de disciplinas do portal (B4)"},
- {id:'gerenciador-intercambio',title:'Gerenciador de Matrícula dos Intercambistas',short:'Gerenc. Intercambistas',icon:'globe',type:'manager',subtitle:'Inclusão e exclusão de disciplinas de intercambistas, com decisão por disciplina.',source:'Gerenciador de Matrícula dos Intercambistas do legado, documentado em 29/11/2026'},
- {id:"diplomas",title:"Gerenciador de Emissão de Diplomas",short:"Diplomas",icon:"award",type:"diplomas",subtitle:"Colações, formandos, histórico e emissão documental.",source:"sistemas/emissao-diplomas/src/DiplomasApp.html"},
+ {id:'painel-financeiro',title:'Painel BUSP',short:'Painel BUSP',icon:'file-text',type:'busp',subtitle:'Recibo e recolhimento dos pedidos de perda ou extravio.',source:'docs/sistemas/segunda-via-busp/painel-financeiro do legado'},
+ {id:"gerenciador-exclusao",title:"Gerenciador de Exclusão de Disciplinas",short:"Exclusão de disciplinas",icon:"list-x",type:"manager",subtitle:"Decisão por disciplina, aviso ao aluno e relatórios.",source:"Formulário de exclusão de disciplinas do portal (B4)"},
+ {id:'gerenciador-intercambio',title:'Gerenciador de Matrícula dos Intercambistas',short:'Matrícula de intercambistas',icon:'globe',type:'manager',subtitle:'Inclusão e exclusão de disciplinas de intercambistas, com decisão por disciplina.',source:'Gerenciador de Matrícula dos Intercambistas do legado, documentado em 29/11/2026'},
+ {id:"diplomas",title:"Colação e Diplomas",short:"Colação e diplomas",icon:"award",type:"diplomas",subtitle:"Colações, formandos, histórico e emissão documental.",source:"sistemas/emissao-diplomas/src/DiplomasApp.html"},
  {id:"painel-servidores",title:"Painel dos Servidores",short:"Servidores",icon:"briefcase-business",type:"servers",subtitle:"Acesso aos gerenciadores e às configurações.",source:"sistemas/painel-servidores/src/Painel.html"},
  {id:"central-notificacoes",title:"Central de notificações",short:"Notificações",icon:"bell",type:"notifications",subtitle:"Tudo o que aguarda a equipe, em fila, com o caminho para o gerenciador de cada pedido.",source:"Portal GRADIP · central de notificações (07/12/2026)"},
  {id:'formularios',title:'Formulários e períodos',short:'Formulários e períodos',icon:'calendar-days',type:'forms-config',subtitle:'Regime de recebimento e calendário dos formulários do novo portal.',source:'sistemas/painel-servidores/src/ConfigFormulariosUI.html'},
  {id:'setores',title:'Setores',short:'Setores',icon:'building-2',type:'setores',subtitle:'Setores e departamentos do IPUSP: nome, sigla, localização, telefone e e-mail, usados nos vínculos das pessoas e nas regras de acesso.',source:'Pedido do administrador em 06/12/2026'},
- {id:'disciplinas',title:'Catálogo de disciplinas',short:'Disciplinas',icon:'book-open',type:'disciplinas',subtitle:'Código, nome, créditos, situação e códigos anteriores das disciplinas usadas pelos formulários.',source:'Planilha DISCIPLINAS (carga pelo operador) e cadastro manual'},
  {id:'regras-curriculares',title:'Regras curriculares',short:'Regras curriculares',icon:'clipboard-check',type:'regras',subtitle:'Exigências de cada habilitação e currículo para a formatura, usadas na contagem de créditos dos alunos.',source:'Planilha REGRAS_CURRICULARES (carga pelo operador) e edição pela equipe'},
- {id:"estrutura",title:"Estrutura Curricular",short:"Estrutura Curricular",icon:"network",type:"curriculum",subtitle:"Disciplinas, currículos, preparação e auditoria.",source:"sistemas/estrutura-curricular/src/Painel.html"},
- {id:"grade",title:"Grade Horária Visual",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta demonstrativa; edição e publicação ficam para a fase funcional.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
+ {id:"estrutura",title:"Estrutura Curricular",short:"Estrutura curricular",icon:"network",type:"curriculum",subtitle:"Disciplinas, currículos, preparação e auditoria.",source:"sistemas/estrutura-curricular/src/Painel.html"},
+ {id:"grade-horaria",title:"Grade horária",short:"Grade horária",icon:"calendar-days",type:"grade-hub",subtitle:"Ciclo completo da grade: docentes, departamentos, Serviço de Graduação e a grade final dos alunos.",source:"Reorganização do menu dos servidores (10/12/2026)"},
+ {id:"grade",title:"Grade horária · Alunos",short:"Grade horária · Alunos",icon:"calendar-days",type:"timetable",subtitle:"Consulta demonstrativa; edição e publicação ficam para a fase funcional.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
  {id:"grade-aluno",title:"Grade Horária",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta semanal e agenda responsiva com disciplinas fictícias.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
  {id:"auditoria",title:"Central de Auditoria",short:"Auditoria",icon:"shield-check",type:"audit-preview",subtitle:"Ações dos formulários e gerenciadores, responsáveis e alterações — demonstração sem registros reais.",source:"Auditoria da Grade Horária e modelo compartilhado do legado"},
- {id:"fluxo-grade",title:"Painel da Secretaria Departamental",short:"Secretaria Dept.",icon:"building-2",type:"grade-workflow",subtitle:"Conferência das disciplinas teóricas do departamento e encaminhamento ao Serviço de Graduação.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
- {id:"fluxo-grade-docente",title:"Preenchimento pelo Docente",short:"Visão Docente",icon:"book-user",type:"grade-workflow",subtitle:"Participação como ministrante e ficha das optativas teóricas: oferta, horário e vagas.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
- {id:"fluxo-grade-revisao",title:"Conferência e Ratificação",short:"Conferência",icon:"clipboard-check",type:"grade-workflow",subtitle:"Prévia da revisão e ratificação no departamento.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
- {id:"fluxo-grade-consolidacao",title:"Consolidação da Grade Horária",short:"Consolidação",icon:"layers-3",type:"grade-workflow",subtitle:"Preparação, liberação com prazo, correções e recebimento das grades dos departamentos.",source:"Protótipo conceitual — fluxo de elaboração da grade"}
+ {id:"fluxo-grade",title:"Grade horária · Departamento",short:"Departamento",icon:"building-2",type:"grade-workflow",subtitle:"Conferência das disciplinas teóricas do departamento e encaminhamento ao Serviço de Graduação.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
+ {id:"fluxo-grade-docente",title:"Grade horária · Docentes",short:"Docentes",icon:"book-user",type:"grade-workflow",subtitle:"Participação como ministrante e ficha das optativas teóricas: oferta, horário e vagas.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
+ {id:"fluxo-grade-consolidacao",title:"Grade horária · Serviço de Graduação",short:"Serviço de Graduação",icon:"layers-3",type:"grade-workflow",subtitle:"Preparação, liberação com prazo, correções e recebimento das grades dos departamentos.",source:"Protótipo conceitual — fluxo de elaboração da grade"}
 ];
 export const byId=Object.fromEntries(modulos.map(m=>[m.id,m]));
 export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
@@ -124,15 +122,17 @@ export const perfisDemo={
   {title:'Acompanhamento',ids:['meus-pedidos']},
   {title:'Categorias',ids:secoesAluno.map(s=>s.view)},
   {title:'Consultas acadêmicas',ids:['grade-aluno']}]},
- servidor:{titulo:"Painel dos Servidores",inicial:"painel-servidores",menus:[
-  {id:"painel-controle",title:"Painel e auditoria",icon:"layout-dashboard",ids:["painel-servidores","central-notificacoes","auditoria"]},
-  {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["pessoas","gerenciador-trancamento","gerenciador-exclusao","gerenciador-trancamento-parcial","gerenciador-busp","gerenciador-intercambio"]},
-  {id:'contabilidade',title:'Contabilidade',icon:'landmark',ids:['area-contabilidade','painel-financeiro']},
-  {id:"formacao",title:"Formação e conclusão",icon:"graduation-cap",ids:["gerenciador-habilitacoes","diplomas"]},
-  {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["disciplinas","regras-curriculares","estrutura","grade"]},
-  {id:"grade-colaborativa",title:"Grade colaborativa",icon:"clipboard-list",ids:["fluxo-grade","fluxo-grade-docente","fluxo-grade-revisao","fluxo-grade-consolidacao"]},
-  {id:'configuracoes',title:'Configurações',icon:'calendar-days',ids:['formularios','setores']}]}
+ servidor:{titulo:"Painel dos Servidores",inicial:"central-notificacoes",menus:[
+  {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["gerenciador-trancamento","gerenciador-trancamento-parcial","gerenciador-exclusao","gerenciador-intercambio","gerenciador-habilitacoes","diplomas","gerenciador-busp"]},
+  {id:"financeiro",title:"Financeiro",icon:"briefcase-business",ids:["painel-financeiro"]},
+  {id:"planejamento",title:"Planejamento acadêmico",icon:"calendar-days",ids:["estrutura","regras-curriculares","grade-horaria"]},
+  {id:"configuracoes",title:"Configurações",icon:"sliders-horizontal",ids:["pessoas","formularios","setores","auditoria"]}],
+  // Rotas do portal que não aparecem no menu lateral (10/12/2026): a página
+  // de acesso, a central (aberta pela janelinha da conta) e os quatro
+  // subsistemas da Grade horária, que acendem o item "Grade horária".
+  internas:{"painel-servidores":null,"central-notificacoes":null,"fluxo-grade-docente":"grade-horaria","fluxo-grade":"grade-horaria","fluxo-grade-consolidacao":"grade-horaria","grade":"grade-horaria"}}
 };
-export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id))||(perfil==='aluno'&&Boolean(secaoDoAluno(id))))||null;
+export const itemDoMenu=(perfil,id)=>perfisDemo[perfil]?.internas?.[id]??id;
+export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id))||Object.hasOwn(perfisDemo[perfil].internas??{},id)||(perfil==='aluno'&&Boolean(secaoDoAluno(id))))||null;
 export const podeVisualizar=(perfil,id)=>perfilDoModulo(id)===perfil;
 export const rotaModulo=id=>{const perfil=perfilDoModulo(id);return perfil?"#/"+perfil+"/"+id:"#/inicio";};

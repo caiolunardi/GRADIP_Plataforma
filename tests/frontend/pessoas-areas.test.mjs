@@ -6,7 +6,7 @@ const areas=[{id:'a',nome:'Atendimento',versao:1,menus:['gerenciador-trancamento
 
 test('Áreas: cada menu aparece uma vez, o resto em "Sem área"; sem áreas, um grupo só',()=>{
  const g=gruposDaFicha(areas);assert.deepEqual(g.map(x=>x.nome),['Atendimento','Grade','Sem área']);assert.deepEqual(g[1].menus,['fluxo-grade'],'o menu repetido fica na primeira área');
- assert.equal(g.flatMap(x=>x.menus).length,MENUS_FICHA.length);assert.equal(MENUS_FICHA.length,21);
+ assert.equal(g.flatMap(x=>x.menus).length,MENUS_FICHA.length);assert.equal(MENUS_FICHA.length,19);
  assert.deepEqual(gruposDaFicha(null).map(x=>x.nome),['Permissões']);
  assert.ok(!MENUS_FICHA.some(m=>['painel-servidores','auditoria'].includes(m.id)));
 });
@@ -20,7 +20,7 @@ test('Áreas: pílula e "marcar todas" mexem só no grupo',()=>{
 
 test('Áreas: a ficha mostra resumo, contagem por área e pílulas com aria-pressed; nada de caixinha "perm"',()=>{
  const h=renderPermissoesFicha({areas,marcadas:['fluxo-grade'],gerenciar:true});
- assert.match(h,/1 de 21 permissões/);assert.match(h,/<h4 id="perm-area-1">Grade<\/h4><span class="perm-cont">1 de 1<\/span>/);assert.match(h,/aria-pressed="true" data-pes="perm" data-perm="fluxo-grade"/);
+ assert.match(h,/1 de 19 permissões/);assert.match(h,/<h4 id="perm-area-1">Grade<\/h4><span class="perm-cont">1 de 1<\/span>/);assert.match(h,/aria-pressed="true" data-pes="perm" data-perm="fluxo-grade"/);
  assert.match(h,/Desmarcar todas em Grade/);assert.match(h,/data-pes="gerenciar-areas"/);assert.doesNotMatch(h,/name="perm"/);
  assert.doesNotMatch(renderPermissoesFicha({areas,marcadas:[]}),/gerenciar-areas/);
  const ed=renderGerenciarAreas({areas,edicao:{id:'b',versao:1,nome:'Grade',menus:['fluxo-grade']}});

@@ -72,7 +72,7 @@ export const MENSAGENS_PESSOAS={
  TELEFONE_INVALIDO:'Confira o telefone.',
  TELEFONE_REPETIDO:'Use dois telefones diferentes.',
  DESTINO_INEXISTENTE:'Para conceder permissão, a pessoa precisa de um vínculo ativo de servidor ou docente.',
- PERFIL_JA_VIGENTE:'A 2ª via do BUSP (Graduação) e o Painel do BUSP (Contabilidade) não podem ficar na mesma pessoa.',
+ PERFIL_JA_VIGENTE:'A 2ª via do BUSP (Graduação) e o Painel BUSP (Financeiro) não podem ficar na mesma pessoa.',
  AREA_NOME_EM_USO:'Já existe uma área com esse nome.',
  AREA_NOME_INVALIDO:'Informe um nome de área com 2 a 80 caracteres, sem espaços nas pontas.',
  FALHA_NO_BANCO:'O banco recusou a gravação e nada foi salvo. Tente de novo; se continuar, envie um print desta mensagem.',

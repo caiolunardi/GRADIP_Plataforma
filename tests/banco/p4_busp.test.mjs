@@ -121,12 +121,12 @@ test('BUSP: o administrador opera os dois lados; usuário comum não recebe os d
  assert.equal(conf.resultado.estado_codigo,'PENDENTE_EMISSAO');
  await c.db.prepare("INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,origem,registrado_em) VALUES(?1,?2,'SERVIDOR',?3,'EQUIPE',?4)").bind(id(),P.LEITOR,UNIDADE,AGORA).run();
  await c.db.prepare('DELETE FROM ace_atribuicoes WHERE modulo_codigo=?1 AND pessoa_id=?2').bind('busp',P.LEITOR).run();
- const umPerfil=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:0,regras:{'gerenciador-busp':2,'secao:atendimento':2}});
+ const umPerfil=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:0,regras:{'gerenciador-busp':2}});
  assert.equal(umPerfil.resposta,'SUCESSO',JSON.stringify(umPerfil));
  assert.equal((await um(c.db,"SELECT perfil_codigo FROM ace_atribuicoes WHERE pessoa_id=?1 AND modulo_codigo='busp' AND revogada_em IS NULL",P.LEITOR)).perfil_codigo,'GRADUACAO');
- const ambos=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'gerenciador-busp':2,'painel-financeiro':2,'secao:atendimento':2,'secao:contabilidade':2}});
+ const ambos=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'gerenciador-busp':2,'painel-financeiro':2}});
  assert.equal(ambos.motivo,'PERFIL_JA_VIGENTE');
- const soFinanceiro=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'painel-financeiro':2,'secao:contabilidade':2}});
+ const soFinanceiro=await c.op('gestor','ACE.PORTAL.CONFIGURAR',{id:P.LEITOR,tipo:'PESSOA',config_nova_id:id(),versao:1,regras:{'painel-financeiro':2}});
  assert.equal(soFinanceiro.resposta,'SUCESSO',JSON.stringify(soFinanceiro));
  assert.equal((await um(c.db,"SELECT perfil_codigo FROM ace_atribuicoes WHERE pessoa_id=?1 AND modulo_codigo='busp' AND revogada_em IS NULL",P.LEITOR)).perfil_codigo,'CONTABILIDADE');
  assert.equal((await um(c.db,"SELECT count(*) n FROM ace_atribuicoes WHERE pessoa_id=?1 AND modulo_codigo='busp' AND perfil_codigo='GRADUACAO' AND revogada_em IS NULL",P.LEITOR)).n,0);
