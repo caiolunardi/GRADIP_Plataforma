@@ -387,3 +387,47 @@ test('GH: corrida entre montar e o batch (obrigatória muda, ficha muda antes do
  const z=await c.servico.executar(env.plano);assert.equal(z.motivo,'GRADE_ALTERADA',JSON.stringify(z));
  assert.equal((await um(c.db,'SELECT count(*) n FROM gh_entregas')).n,0);
 });
+
+test('GH: modalidade marcada em lote na Estrutura vale na grade em preparação, sem desfazer a da Graduação',async t=>{
+ const c=await criar(t),ciclo=novo(),run=(q,...v)=>c.db.prepare(q).bind(...v).run();
+ const grad=async()=>Object.fromEntries(ok(await c.op('GH.GRADUACAO.CONSULTAR',c.q.grad,{ciclo_id:ciclo})).turmas.map(x=>[x.codigo,x.modalidade]));
+ const pendentes=async()=>ok(await c.op('GH.GRADUACAO.CONSULTAR',c.q.grad,{ciclo_id:ciclo})).preparacao.filter(x=>/teórica ou prática/.test(x.motivo)).map(x=>x.codigo).sort();
+ // Três disciplinas do 2º semestre sem modalidade na Estrutura: o semestre nasce sem ela.
+ for(const cod of ['PSA9001','PSA9101','PSA9102'])await run('UPDATE ec_disciplinas SET modalidade=NULL WHERE id=?1',c.disc[cod]);
+ ok(await c.op('GH.CICLO.CRIAR',c.q.grad,{id:ciclo,ano:2027,semestre:2}));
+ assert.deepEqual(await pendentes(),['PSA9001','PSA9101','PSA9102']);
+ // A Graduação marca uma delas como prática direto na grade.
+ const pr=await c.turma('PSA9102');ok(await c.op('GH.TURMA.SALVAR',c.q.grad,{turma_id:pr.id,versao:pr.versao,modalidade:'PRATICA'}));
+ // Filtro "Modalidade: não informada" e marcação em lote na Estrutura.
+ const lista=ok(await c.op('EC.ESTRUTURA.CONSULTAR',c.q.mestre,{modalidade:'NENHUMA'}));
+ assert.deepEqual(lista.disciplinas.map(x=>x.codigo).sort(),['PSA9001','PSA9101','PSA9102']);
+ assert.equal((await c.op('EC.ESTRUTURA.CONSULTAR',c.q.mestre,{modalidade:'OUTRA'})).motivo,'CAMPO_INVALIDO');
+ const itens=lista.filtradas.map(x=>({id:x.id,versao:x.versao}));
+ assert.equal(ok(await c.op('EC.DISCIPLINAS.MARCAR',c.q.mestre,{acao:'TEORICA',itens})).alteradas,3);
+ assert.deepEqual((await sql(c.db,"SELECT modalidade FROM ec_disciplinas WHERE codigo IN ('PSA9001','PSA9101','PSA9102')")).map(x=>x.modalidade),['TEORICA','TEORICA','TEORICA']);
+ assert.equal((await um(c.db,"SELECT count(*) AS n FROM ec_historico WHERE campo='modalidade' AND valor_anterior IS NULL AND valor_novo='TEORICA'")).n,3);
+ let m=await grad();assert.deepEqual([m.PSA9001,m.PSA9101,m.PSA9102],['TEORICA','TEORICA','PRATICA']); // o que a Graduação marcou fica
+ assert.deepEqual(await pendentes(),[]);
+ assert.equal((await c.turma('PSA9001')).modalidade,null); // na grade, só lida da Estrutura até liberar
+ // Versão antiga não grava; corrigir depois na Estrutura (teórica → prática) corrige a grade.
+ assert.equal((await c.op('EC.DISCIPLINAS.MARCAR',c.q.mestre,{acao:'PRATICA',itens})).motivo,'VERSAO_SUPERADA');
+ const f1=ok(await c.op('EC.ESTRUTURA.CONSULTAR',c.q.mestre,{id:c.disc.PSA9001})).ficha;
+ ok(await c.op('EC.DISCIPLINAS.MARCAR',c.q.mestre,{acao:'PRATICA',itens:[{id:f1.id,versao:f1.versao}]}));
+ m=await grad();assert.equal(m.PSA9001,'PRATICA');
+ // Liberar grava a modalidade lida da Estrutura; depois, a Estrutura não muda mais a grade.
+ for(const [cod,enc] of [['PSC9002',[h(3,'08:00','10:00')]],['PSA9201',[h(4,'08:00','10:00')]]]){const x=await c.turma(cod);ok(await c.op('GH.TURMA.SALVAR',c.q.grad,{turma_id:x.id,versao:x.versao,encontros:enc}));}
+ ok(await c.op('GH.CICLO.LIBERAR',c.q.grad,{ciclo_id:ciclo,versao:1,prazo:'2027-03-20'}));
+ assert.deepEqual([(await c.turma('PSA9001')).modalidade,(await c.turma('PSA9101')).modalidade,(await c.turma('PSA9102')).modalidade],['PRATICA','TEORICA','PRATICA']);
+ const f2=ok(await c.op('EC.ESTRUTURA.CONSULTAR',c.q.mestre,{id:c.disc.PSA9101})).ficha;
+ ok(await c.op('EC.DISCIPLINAS.MARCAR',c.q.mestre,{acao:'PRATICA',itens:[{id:f2.id,versao:f2.versao}]}));
+ m=await grad();assert.equal(m.PSA9101,'TEORICA');
+ assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
+});
+
+test('GH: liberar recusa turma sem modalidade na grade e na Estrutura',async t=>{
+ const c=await criar(t),ciclo=novo(),run=(q,...v)=>c.db.prepare(q).bind(...v).run();
+ await run('UPDATE ec_disciplinas SET modalidade=NULL WHERE id=?1',c.disc.PSA9101);
+ ok(await c.op('GH.CICLO.CRIAR',c.q.grad,{id:ciclo,ano:2027,semestre:2}));
+ for(const [cod,enc] of [['PSA9001',[h(2,'08:00','12:00')]],['PSC9002',[h(3,'08:00','10:00')]],['PSA9201',[h(4,'08:00','10:00')]]]){const x=await c.turma(cod);ok(await c.op('GH.TURMA.SALVAR',c.q.grad,{turma_id:x.id,versao:x.versao,encontros:enc}));}
+ motivo(await c.op('GH.CICLO.LIBERAR',c.q.grad,{ciclo_id:ciclo,versao:1,prazo:'2027-03-20'}),'PREPARACAO_INCOMPLETA');
+});
