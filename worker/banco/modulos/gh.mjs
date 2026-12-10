@@ -90,11 +90,18 @@ export function turmaDe(l){
   excecao_cg:l.excecao_cg===1,excecao_cg_registro:l.excecao_cg_registro,turma_aberta:l.turma_aberta===1,
   versao:l.versao,versao_departamental:l.versao_departamental,alterada_em:l.alterada_em,alterada_por:l.alterada_por??null,ministrantes:[]};
 }
+// Modalidade (09/12/2026): enquanto a grade está em preparação, a turma sem
+// modalidade marcada na grade segue a da Estrutura Curricular, inclusive as
+// correções feitas lá depois de criar o semestre. A liberação grava o valor.
+// O que a Graduação marca na grade prevalece.
+export function seguirEstrutura(ciclo,l){
+ return ciclo.situacao==='PREPARACAO'&&!ciclo.historico&&!l.modalidade&&l.modalidade_estrutura?{...l,modalidade:l.modalidade_estrutura}:l;
+}
 export async function retratoCiclo(db,cicloId){
  const ciclo=(await linhas(db,'SELECT c.*,p.ano,p.semestre FROM gh_ciclos AS c JOIN ins_periodos_letivos AS p ON p.id=c.periodo_letivo_id WHERE c.id=$c',{c:cicloId}))[0]??null;
  if(!ciclo)return null;
- const turmas=(await linhas(db,`SELECT t.*,u.sigla AS departamento_sigla,pv.nome AS vagas_registradas_por,pa.nome AS alterada_por FROM gh_turmas AS t LEFT JOIN ins_unidades AS u ON u.id=t.departamento_id
-  LEFT JOIN pes_pessoas AS pv ON pv.id=t.vagas_registradas_por_pessoa_id LEFT JOIN pes_pessoas AS pa ON pa.id=t.alterada_por_pessoa_id WHERE t.ciclo_id=$c ORDER BY t.grupo,t.codigo,t.numero`,{c:cicloId})).map(turmaDe);
+ const turmas=(await linhas(db,`SELECT t.*,u.sigla AS departamento_sigla,pv.nome AS vagas_registradas_por,pa.nome AS alterada_por,e.modalidade AS modalidade_estrutura FROM gh_turmas AS t LEFT JOIN ins_unidades AS u ON u.id=t.departamento_id
+  LEFT JOIN ec_disciplinas AS e ON e.id=t.disciplina_id LEFT JOIN pes_pessoas AS pv ON pv.id=t.vagas_registradas_por_pessoa_id LEFT JOIN pes_pessoas AS pa ON pa.id=t.alterada_por_pessoa_id WHERE t.ciclo_id=$c ORDER BY t.grupo,t.codigo,t.numero`,{c:cicloId})).map(l=>turmaDe(seguirEstrutura(ciclo,l)));
  const porId=new Map(turmas.map(t=>[t.id,t]));
  for(const m of await linhas(db,`SELECT m.turma_id,m.pessoa_id,m.departamento_id,p.nome,u.sigla AS departamento FROM gh_ministrantes AS m JOIN gh_turmas AS t ON t.id=m.turma_id LEFT JOIN pes_pessoas AS p ON p.id=m.pessoa_id LEFT JOIN ins_unidades AS u ON u.id=m.departamento_id WHERE t.ciclo_id=$c AND m.retirado_em IS NULL ORDER BY p.nome`,{c:cicloId}))
   porId.get(m.turma_id)?.ministrantes.push({pessoa_id:m.pessoa_id,nome:m.nome,departamento_id:m.departamento_id,departamento:m.departamento});
@@ -400,8 +407,10 @@ const OPERACOES=[
     precondicao:[condicao('ciclo','CICLO_INEXISTENTE',Boolean(r)),['versao','VERSAO_SUPERADA','EXISTS(SELECT 1 FROM gh_ciclos WHERE id=$entidade AND versao=$versao)'],
      ['nao_historico','CICLO_HISTORICO','EXISTS(SELECT 1 FROM gh_ciclos WHERE id=$entidade AND historico=0)'],
      ['prazo_futuro','PRAZO_NO_PASSADO',`$prazo>${INSTANTE}`],
-     ...(prorrogacao?[['prorroga','PRAZO_NAO_PRORROGA',"EXISTS(SELECT 1 FROM gh_ciclos WHERE id=$entidade AND $prazo>prazo_envio)"]]:[condicao('preparacao','PREPARACAO_INCOMPLETA',!pend.length)])],
-    escritas:[`UPDATE gh_ciclos SET situacao='LIBERADO',prazo_envio=$prazo,liberado_em=coalesce(liberado_em,${INSTANTE}),liberado_por_pessoa_id=coalesce(liberado_por_pessoa_id,${ATOR}),versao=versao+1 WHERE id=$entidade AND ${MARCA}`,
+     ...(prorrogacao?[['prorroga','PRAZO_NAO_PRORROGA',"EXISTS(SELECT 1 FROM gh_ciclos WHERE id=$entidade AND $prazo>prazo_envio)"]]:[condicao('preparacao','PREPARACAO_INCOMPLETA',!pend.length),
+      ['modalidade','PREPARACAO_INCOMPLETA','NOT EXISTS(SELECT 1 FROM gh_turmas AS t LEFT JOIN ec_disciplinas AS e ON e.id=t.disciplina_id WHERE t.ciclo_id=$entidade AND t.modalidade IS NULL AND e.modalidade IS NULL)']])],
+    escritas:[...(prorrogacao?[]:[`UPDATE gh_turmas SET modalidade=(SELECT e.modalidade FROM ec_disciplinas AS e WHERE e.id=gh_turmas.disciplina_id),versao=versao+1,alterada_em=${INSTANTE},alterada_por_pessoa_id=${ATOR} WHERE ciclo_id=$entidade AND modalidade IS NULL AND ${MARCA}`]),
+     `UPDATE gh_ciclos SET situacao='LIBERADO',prazo_envio=$prazo,liberado_em=coalesce(liberado_em,${INSTANTE}),liberado_por_pessoa_id=coalesce(liberado_por_pessoa_id,${ATOR}),versao=versao+1 WHERE id=$entidade AND ${MARCA}`,
      alteracao({tabela:'gh_ciclos',registro:'$entidade',campo:'prazo_envio',anterior:r?.ciclo.prazo_envio?q(r.ciclo.prazo_envio):'NULL',novo:'$prazo'})],
     leituras:[`SELECT json_object('situacao',situacao,'prazo_envio',prazo_envio,'versao',versao) AS dados FROM gh_ciclos WHERE id=$entidade AND ${MARCA}`],detalheConflito:pend.length?'$pendencias':undefined};
   }},

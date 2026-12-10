@@ -1,4 +1,4 @@
-# Rodada 183 — menu dos servidores reorganizado e permissão por subsistema (10/12/2026)
+# Rodada 184 — menu dos servidores reorganizado e permissão por subsistema (10/12/2026)
 
 Pedido do responsável em 10/12/2026 (documento com a proposta da barra lateral), discutido antes da implementação. Decisões dele na mesma conversa:
 

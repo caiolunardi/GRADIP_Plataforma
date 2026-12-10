@@ -9,7 +9,7 @@ Arquivos estudados no repositório Sistemas_IPUSP_GoogleScript: sistemas/painel-
 
 ## Grupos
 
-**Atualizado em 10/12/2026 (rodada 183):** quatro seções; a seção só agrupa e a permissão é dada por subsistema.
+**Atualizado em 10/12/2026 (rodada 184):** quatro seções; a seção só agrupa e a permissão é dada por subsistema.
 
 - Atendimento e solicitações: Trancamento total; Trancamento parcial; Exclusão de disciplinas; Matrícula de intercambistas; Habilitações; Colação e diplomas; 2ª via do BUSP.
 - Financeiro: Painel BUSP.
