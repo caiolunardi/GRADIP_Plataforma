@@ -1,0 +1,11 @@
+{
+  "fonte_limite": "https://developers.cloudflare.com/d1/platform/limits/",
+  "limite_compound_select": 5,
+  "consulta_anterior_termos": 7,
+  "consulta_anterior_recusada": "too many terms in compound SELECT",
+  "consultas_corrigidas_executadas": 7,
+  "maior_consulta_bytes": 4014,
+  "alteracoes_por_select": 0,
+  "SQLite_limite_D1": "REAL_CONFIGURADO_LOCALMENTE",
+  "operacoes_remotas": 0
+}

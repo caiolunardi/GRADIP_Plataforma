@@ -1,0 +1,15 @@
+{
+ "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+ "controles_dom_gsi_http": {"total":22,"aprovados":22,"ambiente":"SIMULADO"},
+ "api_nucleo_codigo_originais_sqlite_real_em_memoria": "APROVADO",
+ "identidade_google_e_drive_local": "SIMULADOS",
+ "sha256_pdf_local": "REAL",
+ "h53_local": "BILHETE_INEXISTENTE_SEM_DOCUMENTO",
+ "h55_local": "CONTEUDO_DIVERGENTE_E_FALHA_TRANSFERENCIA_SEM_ARQUIVO",
+ "desligado_com_corpo_completo_local": "ENVIO_DESLIGADO_ANTES_DE_TRAVA_TOKEN_E_WORKER",
+ "powershell": "INSPECIONADO_NAO_EXECUTADO_NO_LINUX",
+ "H51_H52_reais": "ENCERRADOS_NA_RODADA_096_COM_ERRATA_DOCUMENTAL_H52",
+ "H53_H55_reais": "PENDENTES",
+ "H56": "PARTE_CORPO_COMPLETO_DESLIGADO_PREPARADA; PRE_FLIGHT_JSON_AINDA_NAO_EXERCITADO",
+ "operacoes_remotas_pelo_auditor": 0
+}

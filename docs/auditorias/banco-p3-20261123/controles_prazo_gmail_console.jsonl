@@ -1,0 +1,16 @@
+{"caso":"prazo-monotono-e-preflight","ok":true,"requisicoes":["VAZIO","POST","EMITIR","JSON_PREFLIGHT","DELETE","VENCIDO","VAZIO","DESLIGADO_COMPLETO"]}
+{"caso":"CORS-sem-confirmacao","ok":true,"requisicoes":["VAZIO","POST","EMITIR","JSON_PREFLIGHT","DELETE","VENCIDO","VAZIO","DESLIGADO_COMPLETO"]}
+{"caso":"JSON-obteve-resposta","ok":true,"requisicoes":["VAZIO","POST","EMITIR","JSON_PREFLIGHT","DELETE","VENCIDO","VAZIO","DESLIGADO_COMPLETO"]}
+{"caso":"JSON-timeout","ok":true,"requisicoes":["VAZIO","POST","EMITIR","JSON_PREFLIGHT","DELETE","VENCIDO","VAZIO","DESLIGADO_COMPLETO"]}
+{"caso":"envio-nao-aberto","ok":true,"requisicoes":["VAZIO","VAZIO"]}
+{"caso":"login-negado","ok":true,"requisicoes":["VAZIO","POST","DELETE","VAZIO"]}
+{"caso":"emissao-repetida","ok":true,"requisicoes":["VAZIO","POST","EMITIR","DELETE","VAZIO"]}
+{"caso":"bilhete-ausente","ok":true,"requisicoes":["VAZIO","POST","EMITIR","DELETE","VAZIO"]}
+{"caso":"prazo-invalido","ok":true,"requisicoes":["VAZIO","POST","EMITIR","DELETE","VAZIO"]}
+{"caso":"vencimento-retorno-divergente","ok":true,"requisicoes":["VAZIO","POST","EMITIR","JSON_PREFLIGHT","DELETE","VENCIDO","VAZIO","DESLIGADO_COMPLETO"]}
+{"caso":"vencimento-aceito-indevidamente","ok":true,"requisicoes":["VAZIO","POST","EMITIR","JSON_PREFLIGHT","DELETE","VENCIDO","VAZIO","DESLIGADO_COMPLETO"]}
+{"caso":"fechamento-antes-de-vencer","ok":true,"requisicoes":["VAZIO","POST","EMITIR","JSON_PREFLIGHT","DELETE","VAZIO","DESLIGADO_COMPLETO"]}
+{"caso":"fechamento-prematuro","ok":true,"requisicoes":["VAZIO","POST","EMITIR","JSON_PREFLIGHT","DELETE","VENCIDO","VAZIO","VAZIO","DESLIGADO_COMPLETO"]}
+{"caso":"logout-falhou","ok":true,"requisicoes":["VAZIO","POST","EMITIR","JSON_PREFLIGHT","DELETE","VENCIDO","VAZIO","DESLIGADO_COMPLETO"]}
+{"caso":"rede-na-apresentacao","ok":true,"requisicoes":["VAZIO","POST","EMITIR","JSON_PREFLIGHT","DELETE","VENCIDO","VAZIO","DESLIGADO_COMPLETO"]}
+{"controles":15,"ok":15,"falhos":0,"tempo":"SIMULADO_SO_NO_TESTE","DOM_GSI_HTTP":"SIMULADOS","operacoes_remotas":0}

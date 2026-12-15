@@ -1,0 +1,7 @@
+
+// ---- Acrescentado pelo confronto do mandato 03 (só exportações; nada acima mudou) ----
+export { arquivosSql, analisar, novoBanco, contagens, tabelasDe, esquema, conferirConvencoes, conferirDependencias, conferirDocumentacao,
+  dadosFicticios, relogioDeTeste, acertarRelogio, parametros, emTransacao, falha, unidadeDeTrabalho, decidir, executar, registrarRecusa,
+  concluirPedido, avisarAluno, salvarLinha, receberColacao, corrigirColacao, autorizacaoPerfil, autorizacaoConta, cenarios, planos,
+  RELOGIO_DO_BANCO, INSTANTE, MARCA, ATOR, PERFIL_USADO, PROPOSTA, SIMULACAO, AGORA, INICIO, uuid,
+  P_ALUNO, P_EQUIPE, P_GESTOR, I_ALUNO, I_EQUIPE, I_GESTOR, PEDIDO_TRT, PEDIDO_COL_A, PEDIDO_COL_B, ATRIB_TRT, ATRIB_GH, DISC, S_ALUNO, S_EQUIPE };

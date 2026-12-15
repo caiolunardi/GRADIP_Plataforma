@@ -1,0 +1,68 @@
+{
+  "data": "2026-11-24",
+  "rodada": "103",
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "fonte": "RESULTADOS_REAIS_INFORMADOS_PELO_RESPONSAVEL",
+  "H46": "ENCERRADO",
+  "E4": "ENCERRADO",
+  "evidencias": [
+    "FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json",
+    "FECHO_FORMATOS_D1_RESPONSAVEL_OK.json",
+    "DRIVE_FORMATOS_RESPONSAVEL_OK.json"
+  ],
+  "formatos": "PNG_JPEG_PDF_ACEITOS_E_HTML_COM_NOME_PDF_RECUSADO",
+  "transporte": "TEXT_PLAIN_SEM_COOKIE_COM_REDIRECIONAMENTO_E_JSON_LEGIVEL_NO_NAVEGADOR",
+  "tamanhos_pdf_aceitos_bytes": [
+    1048576,
+    5242880,
+    10380902
+  ],
+  "excesso_recusado_bytes": 10590618,
+  "excesso_recusado_na_pagina_e_doPost": true,
+  "limite_nominal_codigo_bytes": 10485760,
+  "alcance_tamanho": "PROVADOS_OS_PONTOS_1_5_9.9_E_10.1_MiB_DO_ROTEIRO; NAO_E_BUSCA_EXAUSTIVA_DO_MAXIMO",
+  "tempos_por_caso_ms": [
+    {
+      "caso": "PNG",
+      "tempo_ms": 5436
+    },
+    {
+      "caso": "JPEG",
+      "tempo_ms": 5455
+    },
+    {
+      "caso": "HTML_PDF",
+      "tempo_ms": 1129
+    },
+    {
+      "caso": "PDF_1M",
+      "tempo_ms": 7853
+    },
+    {
+      "caso": "PDF_5M",
+      "tempo_ms": 33187
+    },
+    {
+      "caso": "PDF_99M",
+      "tempo_ms": 25984
+    },
+    {
+      "caso": "EXCESSO_101M",
+      "tempo_ms": 4715
+    }
+  ],
+  "alcance_tempos": "UMA_EXECUCAO_OBSERVADA; NAO_GARANTIA_DE_LATENCIA",
+  "novos_documentos_no_drive": 5,
+  "arquivos_drive_totais": 6,
+  "unicidade_assinatura_hash_bytes": "CONFERIDOS_POR_LEITURA_DIRETA",
+  "positivo_anterior": "PRESERVADO",
+  "HTML_PDF": "DOCUMENTO_AGUARDANDO_TRANSFERENCIA_SEM_TENTATIVA_USO_CONCLUSAO_OU_ARQUIVO; HTML_RECUSADO_ANTES_DA_TRANSFERENCIA",
+  "EXCESSO_101M": "SEM_DOCUMENTO_BILHETE_TRANSFERENCIA_OU_ARQUIVO",
+  "ENVIO_DIRETO": "PROPRIEDADE_AUSENTE",
+  "pendencias_originais_dos_JSONs": "PRESERVADAS; CONFERENCIA_D1_DRIVE_RESOLVIDA_POR_PROVAS_POSTERIORES_NO_AGREGADO",
+  "repetir_ensaios": false,
+  "operacoes_remotas_pelo_auditor": 0,
+  "codigo_produto_alterado": false,
+  "P3_integral": "PENDENTE",
+  "proximo": "H42_H43_EM_BATERIA_AGRUPADA"
+}

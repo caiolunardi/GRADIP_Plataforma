@@ -1,0 +1,14 @@
+{
+  "data": "2026-11-24",
+  "rodada": "102",
+  "fonte": "RESUMO_POWERSHELL_INFORMADO_PELO_RESPONSAVEL",
+  "resultado": {
+    "conferencia_formatos_gmail_p3": "INTERROMPIDA",
+    "somente_leitura": true,
+    "motivo": "WRANGLER_FALHOU_FECHO",
+    "orientacao": "Preserve os planos privados e mantenha ENVIO_DIRETO ausente. Esta conferencia nao repete as recusas nem o envio."
+  },
+  "etapa": "CONFERENCIA_FECHO_APOS_CONTA_CATALOGO_FK",
+  "stderr_privado": "NAO_SOLICITADO_NEM_RECEBIDO",
+  "dados_pessoais_e_caminhos": "OMITIDOS"
+}

@@ -1,0 +1,24 @@
+{
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "rodada": "098",
+  "data": "2026-11-23",
+  "H53": "APROVADO",
+  "H55": "APROVADO",
+  "H56_envio_desligado": "APROVADO_NO_ALCANCE_CORPO_COMPLETO_COM_BILHETE_H55_JA_CONCLUIDO",
+  "H56_application_json_preflight": "PENDENTE",
+  "evidencias": [
+    "RECUSAS_GMAIL_RESPONSAVEL_OK.json",
+    "FECHO_RECUSAS_D1_RESPONSAVEL_OK.json",
+    "DRIVE_RECUSAS_GMAIL_RESPONSAVEL_OK.json"
+  ],
+  "h53_correlacao": "JANELA_LOGIN_EMISSAO_H55; UMA_RECUSA_SEM_ENTIDADE",
+  "h55_documento": "FALHA_TRANSFERENCIA_SEM_ARQUIVO_DRIVE",
+  "h55_usos_bilhete": 1,
+  "h55_usos_apos_conclusao": 0,
+  "arquivos_no_recebidos": 1,
+  "pdf_positivo": "UNICO_E_INTACTO",
+  "ENVIO_DIRETO": "PROPRIEDADE_AUSENTE",
+  "perfis": 0,
+  "sessoes_ativas": 0,
+  "P3_integral": "PENDENTE"
+}

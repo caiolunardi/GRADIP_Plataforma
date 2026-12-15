@@ -1,0 +1,25 @@
+{
+  "data": "2026-11-23",
+  "revisao_produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "fontes_fixadas": 53,
+  "resultado": {
+    "testes": 22,
+    "ok": 22,
+    "google_e_cloudflare_reais": false,
+    "SQL_de_gravacao": 0,
+    "HTTP": "API real com credencial malformada; sem rede",
+    "Wrangler": "dry-run real em um caso"
+  },
+  "saida": 0,
+  "ambiente": {
+    "node": "v24.22.3",
+    "plataforma": "linux-x64",
+    "wrangler": "4.162.0"
+  },
+  "escopo": "SQLite real, transportes simulados, API real local e dry-run real em um caso",
+  "publicacao_remota_do_auditor": false,
+  "powershell_51_executado_nesta_maquina": false,
+  "codigo_do_produto_alterado": false,
+  "estado_remoto": "RESPONSAVEL_AINDA_NAO_EXECUTOU_ESTE_ROTEIRO",
+  "admissao_inicial": "PENDENTE"
+}

@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "data": "2026-11-26",
+  "rodada": "125",
+  "revisor": "ChatGPT",
+  "PR34": {
+    "sha": "69298a2498d9411f5d529124b1ccb2154519950c",
+    "base_pr33": "55c9deec094d7aa20981cd99b324e7b49a68de3d",
+    "metodo": "REVISAO_DOCUMENTAL_DAS_PROVAS_PUBLICADAS",
+    "arquivos_lidos": 15,
+    "hashes_bytes_conferidos": 13,
+    "validacao": "docs/auditorias/banco-p3-continuidade-20261125/VALIDACAO_PACOTE_PR34_20261126.json"
+  },
+  "gate": {
+    "windows_nativo": "53/53_LOCAL_EXIT0",
+    "docker_tentativa1": "FAIL_PRESERVADO",
+    "docker_tentativa2": "53/53_LOCAL_EXIT0",
+    "runner_correcao": "89b0c7d3f0076147b69c913ca59cdee4fcc597d5",
+    "base_digest": null,
+    "limitacao_base_digest_preservada": true,
+    "reexecucao_pelo_revisor": false
+  },
+  "aceites": {
+    "H-23": {
+      "status": "ENCERRADO",
+      "metodo": "API hospedada: conta de setor e sessao sinteticas proprias; leitura dentro da unidade e FORA_DO_ESCOPO fora; eventos conferidos pelo executor no D1 remoto.",
+      "limite": "Equivalencia sintetica aceita para a guarda de escopo; nao comprova login Workspace nem H49.",
+      "equivalencia_sintetica_aceita_explicitamente": true
+    },
+    "H-24": {
+      "status": "ENCERRADO",
+      "metodo": "API hospedada: conta de setor sintetica com ins.ADMINISTRADOR; CONTA_DE_SETOR, sem alvo/alteracao de negocio, leitura no escopo preservada e evento.",
+      "limite": "Equivalencia sintetica aceita para DP02 na API; nao comprova admissao/primeiro login da terceira conta Gmail (H49).",
+      "equivalencia_sintetica_aceita_explicitamente": true
+    },
+    "H-04e": {
+      "status": "ENCERRADO",
+      "metodo": "API hospedada: revogacao de admissao consumida e sessao sinteticas; bloqueio/encerramento no mesmo instante da revogacao, trilha e proxima operacao CONTA_BLOQUEADA.",
+      "limite": "Equivalencia sintetica aceita somente para o comportamento de revogacao. Concessao/primeiro login continuam nas provas historicas H04b/H04c; novo login revogado H04f e corrida H48 permanecem pendentes.",
+      "equivalencia_sintetica_aceita_explicitamente": true
+    }
+  },
+  "H12": {
+    "status": "PARCIAL",
+    "sessoes_encerradas_bloqueio": 2,
+    "cookie_antigo": "403_CONTA_BLOQUEADA",
+    "novo_login_google_real": false,
+    "logins_bloqueados_no_LA": 0,
+    "pendencia": "Prova de novo login Google real apos bloqueio, com evento e correlacao da identidade real ensaiada ao seu bloqueio. A conta sintetica do LA nao tem credencial Google real; nao basta fazer login em outra conta sem demonstrar essa correlacao. Nao repetir LA."
+  },
+  "LA": {
+    "execucoes": 1,
+    "operacoes_HTTP": 10,
+    "retorno_driver": "CONFERIDA_FAIL_EXIT2_PRESERVADO",
+    "motivos_fail": [
+      "H-12:PARCIAL"
+    ],
+    "erro_original": null,
+    "erro_limpeza": null,
+    "limpeza": "CONFIRMADA",
+    "fixture_presentes_corretos": 24,
+    "identidades_perfis_sessoes_admissoes_recursos_ativos_pos_limpeza": 0,
+    "delete": false,
+    "preservacao_digest_igual_backup_antes_depois_pos_limpeza": true,
+    "catalogo": "5/5",
+    "migrations": 14,
+    "violacoes_fk": 0
+  },
+  "errata_nao_bloqueante": {
+    "campo": "MANIFESTO_PACOTE.destino.base e README base pretendida",
+    "registrado": "main",
+    "base_efetiva_pr34": "audit/chatgpt-p3-la-20261126",
+    "sha_base_efetivo": "55c9deec094d7aa20981cd99b324e7b49a68de3d"
+  },
+  "saldo": {
+    "H_total": 54,
+    "H_encerrados": 31,
+    "H_pendentes": 22,
+    "H_parciais": 1,
+    "H_abertos": 23,
+    "E_total": 7,
+    "E_encerrados": 1,
+    "E_pendentes": 4,
+    "E_parciais": 1,
+    "E_abertos": 5,
+    "E_condicional_nao_acionado": 1,
+    "abertos_nao_condicionais": 28,
+    "recorte_B5_aberto": 5,
+    "fora_do_recorte_abertos": 23
+  },
+  "restricoes_preservadas": {
+    "emails": "2/2_ESGOTADO",
+    "H30_H32_H41": "NAO_EXECUTADOS; NAO_ALARGAR_ALVO_NEM_INSERIR_TAREFA_DIRIGIDA",
+    "H37": "FORA_DESTE_ENCAMINHAMENTO",
+    "B5": "PENDENTE_JANELA27_29_NOV",
+    "S2_S3_S4": "PENDENTES",
+    "sessao_administrativa": "EXPIRACAO_NATURAL_AINDA_SEM_PROVA; CONFERENCIA_PREVISTA20H25_NAO_E_ENCERRAMENTO"
+  },
+  "operacoes_D1_Google_revisor": 0,
+  "novos_testes_produto_revisor": 0,
+  "merge": false,
+  "deploy": false,
+  "aceite_P3_integral": "PENDENTE",
+  "proveniencia": "Provas sanitizadas relatadas pelo executor; revisor conferiu arquivos, hashes, JUnit, coerencia, patch/ancestralidade e alcance. Nao inspecionou independentemente D1, Google ou os ambientes Windows/Docker do executor."
+}

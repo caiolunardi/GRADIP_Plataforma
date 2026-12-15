@@ -1,0 +1,22 @@
+{
+  "origem": "JSON enviado pelo responsavel no chat em 23/11/2026; sem consulta remota do auditor",
+  "conferencia_tarefa_p3": "OK",
+  "somente_leitura": true,
+  "banco": "gradip-homologacao",
+  "revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "tipo": "DRIVE.PASTA.CRIAR",
+  "tarefa_estado": "CONCLUIDA",
+  "pasta_estado": "NO_DRIVE",
+  "tentativas": 1,
+  "reserva_encerrada": 1,
+  "conclusao_registrada": 1,
+  "retorno_drive_confere": 1,
+  "tentativas_registradas": 1,
+  "tentativas_sucesso": 1,
+  "tentativas_abertas": 0,
+  "eventos_conclusao": 1,
+  "catalogo": "5/5",
+  "migrations": 14,
+  "violacoes_fk": 0,
+  "Drive_visual": "PENDENTE_DE_CONFIRMACAO_DO_RESPONSAVEL"
+}

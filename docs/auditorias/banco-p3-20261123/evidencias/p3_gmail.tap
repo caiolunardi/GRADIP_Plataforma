@@ -1,0 +1,77 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: M12 prova 1: Gmail desconhecido é recusado sem conta nem sessão; admitido, entra sem hd, fica vinculado à pessoa da admissão (MANUAL) e só tem o próprio perfil
+ok 1 - M12 prova 1: Gmail desconhecido é recusado sem conta nem sessão; admitido, entra sem hd, fica vinculado à pessoa da admissão (MANUAL) e só tem o próprio perfil
+  ---
+  duration_ms: 1312.180604
+  type: 'test'
+  ...
+# Subtest: M12 prova 2: as recusas do token valem para o Gmail admitido; e-mail sem hd de outro provedor, googlemail e variação de pontos não entram por omissão
+ok 2 - M12 prova 2: as recusas do token valem para o Gmail admitido; e-mail sem hd de outro provedor, googlemail e variação de pontos não entram por omissão
+  ---
+  duration_ms: 754.041686
+  type: 'test'
+  ...
+# Subtest: M12 prova 3: Workspace permitido continua entrando e o não permitido é recusado; rota Gmail fechada e configuração ambígua recusam
+ok 3 - M12 prova 3: Workspace permitido continua entrando e o não permitido é recusado; rota Gmail fechada e configuração ambígua recusam
+  ---
+  duration_ms: 952.48156
+  type: 'test'
+  ...
+# Subtest: M12 prova 4: o dono do cliente OAuth é uma conta como as outras; conta de setor Gmail não escreve, nem com atribuição dada por engano
+ok 4 - M12 prova 4: o dono do cliente OAuth é uma conta como as outras; conta de setor Gmail não escreve, nem com atribuição dada por engano
+  ---
+  duration_ms: 876.673101
+  type: 'test'
+  ...
+# Subtest: M12 prova 5: o mesmo sujeito conserva a conta; outra conta não usa a admissão, nem a de outra pessoa, nem a já usada
+ok 5 - M12 prova 5: o mesmo sujeito conserva a conta; outra conta não usa a admissão, nem a de outra pessoa, nem a já usada
+  ---
+  duration_ms: 1202.694785
+  type: 'test'
+  ...
+# Subtest: M12 prova 6: incluir um Gmail nos contatos de uma pessoa privilegiada não deixa a conta entrar nem assumir os perfis; o vínculo automático do Workspace não usa perfil
+ok 6 - M12 prova 6: incluir um Gmail nos contatos de uma pessoa privilegiada não deixa a conta entrar nem assumir os perfis; o vínculo automático do Workspace não usa perfil
+  ---
+  duration_ms: 572.754996
+  type: 'test'
+  ...
+# Subtest: M12 prova 6b: um e-mail institucional incluído nos contatos de uma pessoa privilegiada vincula a conta Workspace sozinho, mas ela não usa os perfis até a equipe confirmar o vínculo
+ok 7 - M12 prova 6b: um e-mail institucional incluído nos contatos de uma pessoa privilegiada vincula a conta Workspace sozinho, mas ela não usa os perfis até a equipe confirmar o vínculo
+  ---
+  duration_ms: 1005.477346
+  type: 'test'
+  ...
+# Subtest: M12 prova 7: admissão revogada ou conta bloqueada entre a checagem e o batch não abre sessão; revogação entre a preparação e a escrita impede a escrita, com a trilha
+ok 8 - M12 prova 7: admissão revogada ou conta bloqueada entre a checagem e o batch não abre sessão; revogação entre a preparação e a escrita impede a escrita, com a trilha
+  ---
+  duration_ms: 1445.985783
+  type: 'test'
+  ...
+# Subtest: M12 prova 8: a sessão do Gmail tem o mesmo cookie, a mesma proteção de origem, o prazo absoluto e o portal; o token do Gmail não serve ao adaptador
+ok 9 - M12 prova 8: a sessão do Gmail tem o mesmo cookie, a mesma proteção de origem, o prazo absoluto e o portal; o token do Gmail não serve ao adaptador
+  ---
+  duration_ms: 926.793559
+  type: 'test'
+  ...
+# Subtest: M12: a incorporação de cadastro (DP-26) leva a admissão ainda não usada ao cadastro que fica
+ok 10 - M12: a incorporação de cadastro (DP-26) leva a admissão ainda não usada ao cadastro que fica
+  ---
+  duration_ms: 921.924802
+  type: 'test'
+  ...
+# Subtest: M12 preparação da homologação: a admissão inicial do responsável (manutenção gerada fora do Git) e as receitas do Gmail pela API, sem e-mail nem token no relatório
+ok 11 - M12 preparação da homologação: a admissão inicial do responsável (manutenção gerada fora do Git) e as receitas do Gmail pela API, sem e-mail nem token no relatório
+  ---
+  duration_ms: 1129.50212
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11965.320639

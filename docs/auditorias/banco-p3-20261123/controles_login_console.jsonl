@@ -1,0 +1,13 @@
+{"caso":"login-vinculo-cookie-e-saida","ok":true,"resultado":"OK","requisicoes":["POST","DELETE"]}
+{"caso":"gmail-nao-admitido","ok":true,"resultado":"INTERROMPIDO","requisicoes":["POST","DELETE"]}
+{"caso":"google-sem-credencial","ok":true,"resultado":"INTERROMPIDO","requisicoes":[]}
+{"caso":"vinculo-automatico","ok":true,"resultado":"INTERROMPIDO","requisicoes":["POST","DELETE"]}
+{"caso":"portal-divergente","ok":true,"resultado":"INTERROMPIDO","requisicoes":["POST","DELETE"]}
+{"caso":"cookie-nao-enviado","ok":true,"resultado":"LOGIN_CONFIRMADO_SAIDA_PENDENTE","requisicoes":["POST","DELETE"]}
+{"caso":"falha-de-rede","ok":true,"resultado":"INTERROMPIDO","requisicoes":["POST","DELETE"]}
+{"caso":"resposta-html","ok":true,"resultado":"INTERROMPIDO","requisicoes":["POST","DELETE"]}
+{"caso":"falha-de-saida","ok":true,"resultado":"LOGIN_CONFIRMADO_SAIDA_PENDENTE","requisicoes":["POST","DELETE"]}
+{"caso":"motivo-bruto-omitido","ok":true,"resultado":"INTERROMPIDO","requisicoes":["POST","DELETE"]}
+{"caso":"origem-divergente","ok":true,"resultado":"INTERROMPIDO","requisicoes":[]}
+{"caso":"cliente-invalido","ok":true,"resultado":"INTERROMPIDO","requisicoes":[]}
+{"controles":12,"ok":12,"falhos":0,"navegador":"DOM/GSI/HTTP simulados","google_real":false,"operacoes_remotas":0}

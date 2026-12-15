@@ -1,0 +1,95 @@
+{
+  "lote": "B4",
+  "tentativa": 6,
+  "metodo_d1": "SQL_REMOTO_WRANGLER",
+  "situacao": "CONFERIDA",
+  "resultado_geral": "FAIL",
+  "limpeza": "CONFIRMADA",
+  "erro_original": null,
+  "erro_limpeza": null,
+  "nota_veredito": "O FAIL automático do driver 42959f8 é o retorno real e não foi convertido em PASS. avaliarFecho não consome evidência externa. A proposta de fecho H-31 7/7 é um veredito de revisão, separado deste FAIL.",
+  "casos": [
+    {
+      "criterio": "H-31",
+      "status": "PARCIAL"
+    },
+    {
+      "criterio": "H-33",
+      "status": "PARCIAL"
+    },
+    {
+      "criterio": "H-34",
+      "status": "PROPOSTA_DE_FECHO"
+    },
+    {
+      "criterio": "H-44",
+      "status": "PARCIAL"
+    },
+    {
+      "criterio": "H-47",
+      "status": "PARCIAL"
+    },
+    {
+      "criterio": "H-30",
+      "status": "NAO_EXECUTADO_ROTEIRO"
+    },
+    {
+      "criterio": "H-32",
+      "status": "NAO_EXECUTADO_ROTEIRO"
+    },
+    {
+      "criterio": "H-41",
+      "status": "NAO_EXECUTADO_ROTEIRO"
+    }
+  ],
+  "nao_executados": [
+    "H-30",
+    "H-32",
+    "H-41"
+  ],
+  "aceites_por_revisao": [
+    {
+      "criterio": "H-34",
+      "base": "PROPOSTA_DE_FECHO no próprio driver (D1)."
+    },
+    {
+      "criterio": "H-31",
+      "base": "Proposta de revisão 7/7 em PROPOSTA_FECHO_H31.md. O driver permanece PARCIAL/FAIL."
+    },
+    {
+      "criterio": "H-33",
+      "base": "D1 + caixas. ENVIO_INCERTO da fixture foi sintético: não houve primeiro envio real dessa mensagem. Houve recusa REENVIO_NAO_CONFIRMADO, conferência da caixa sem a mensagem, depois confirmar_reenvio e um único envio (teto 2/2)."
+    },
+    {
+      "criterio": "H-44",
+      "base": "D1 + conferência das caixas PARA e CCO."
+    },
+    {
+      "criterio": "H-47",
+      "base": "D1 + Drive: COPIA com marcadores intactos."
+    }
+  ],
+  "roteiros_nao_executados": [
+    {
+      "criterio": "H-30",
+      "motivo": "FORA_DAS_RESTRICOES (segunda conta ou outro projeto)."
+    },
+    {
+      "criterio": "H-32",
+      "motivo": "TERCEIRO_ENVIO_E_ESCOPO."
+    },
+    {
+      "criterio": "H-41",
+      "motivo": "Adiado: não há operação de produto que enfileire GERAR; inserção D1 recusada."
+    }
+  ],
+  "teto_envios": "2/2 esgotado. Não houve terceiro envio.",
+  "gestos": {
+    "navegador_e_console": "Executados pelo agente, a partir de receitas de mesma origem, sem cópia de token.",
+    "logins_SSO": "Feitos pelo responsável."
+  },
+  "proveniencia": {
+    "original": "resultado-t6.json",
+    "sha256": "3757e2143b1bc5516a7e18030f913d3adb2ea23077daa607654117e8c3cd3e4d"
+  }
+}

@@ -1,0 +1,7 @@
+{"id":"DOCUMENTO_COM_MARCADOR_NAO_FORNECIDO","resposta":"SUCESSO","marca":"PRONTO","corpo_ficticio":"Declaramos que Pessoa ficticia cursa {{CURSO}} desde {{ANO}}."}
+{"id":"DOCUMENTO_PAYLOAD_VAZIO","resposta":"SUCESSO","marca":"PRONTO","corpo_ficticio":"Declaramos que {{NOME}} cursa {{CURSO}} desde {{ANO}}."}
+{"id":"CONTROLE_DOCUMENTO_COMPLETO","resposta":"SUCESSO","marca":"PRONTO","corpo_ficticio":"Declaramos que Pessoa ficticia cursa Curso ficticio desde 2027."}
+{"id":"PREFLIGHT_FALHA_WRANGLER","entrada":{"success":false,"results":[{"tem_0042":0,"em_execucao":0,"vigentes":0,"vencidas":0,"emails":0,"ultima_reserva_ate":null,"tratamento_registrado":0,"agora":"2027-03-01T12:00:00.000Z"}]},"situacao":"OK","saida":0,"instrucao":"Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."}
+{"id":"PREFLIGHT_DADOS_INCOMPLETOS","entrada":{"success":true,"results":[{"vigentes":0}]},"situacao":"OK","saida":0,"instrucao":"Nenhuma tarefa EM_EXECUCAO: as migrations 0041 a 0045 podem ser aplicadas."}
+{"id":"PREFLIGHT_TEM_0042_STRING_ZERO","entrada":{"success":true,"results":[{"tem_0042":"0","em_execucao":1,"vigentes":1,"vencidas":0,"emails":0,"ultima_reserva_ate":"2027-03-01T12:05:00.000Z","tratamento_registrado":0,"agora":"2027-03-01T12:00:00.000Z"}]},"situacao":"JA_APLICADA","saida":0,"instrucao":"A 0042 j� est� registrada; n�o h� reserva antiga a tratar."}
+{"id":"CONTROLE_PREFLIGHT_RESERVA_VIGENTE","situacao":"PARADA","saida":3}

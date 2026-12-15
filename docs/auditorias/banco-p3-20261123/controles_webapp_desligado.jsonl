@@ -1,0 +1,11 @@
+{"caso":"desligado-legivel","ok":true,"resultado":"OK","chamadas":1}
+{"caso":"acesso-Workspace","ok":true,"resultado":"INTERROMPIDO","chamadas":1}
+{"caso":"html-login","ok":true,"resultado":"INTERROMPIDO","chamadas":1}
+{"caso":"envio-aberto","ok":true,"resultado":"INTERROMPIDO","chamadas":1}
+{"caso":"rede-CORS","ok":true,"resultado":"INTERROMPIDO","chamadas":1}
+{"caso":"timeout","ok":true,"resultado":"INTERROMPIDO","chamadas":1}
+{"caso":"origem-errada","ok":true,"resultado":"INTERROMPIDO","chamadas":0}
+{"caso":"url-dev","ok":true,"resultado":"INTERROMPIDO","chamadas":0}
+{"caso":"host-errado","ok":true,"resultado":"INTERROMPIDO","chamadas":0}
+{"caso":"erro-bruto-omitido","ok":true,"resultado":"INTERROMPIDO","chamadas":1}
+{"controles":10,"ok":10,"falhos":0,"navegador_e_HTTP":"simulados","Google_real":false,"operacoes_remotas":0}

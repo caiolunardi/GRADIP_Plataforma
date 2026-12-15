@@ -1,0 +1,9 @@
+# Rodada112 — confirmacao nao interativa do backup corrigida
+
+Responsavel executou o comando111: preflight e guarda da conta ficticia passaram; interrupcao WRANGLER_FALHOU_EXPORT antes de aplicar SQL/limpar sessoes/criar fixture. Diagnostico local sanitizado retornou log nao vazio, confirmacao_interativa=true e nenhum indicio nas classes de rede/timeout/autenticacao/arquivo/limite/SQL/opcao. Resultado e classificacao preservados em EXPORT_HTTP_UNICO_INTERROMPIDO.json.
+
+Conferidos codigo oficial do Wrangler4.162.0 (tag wrangler@4.162.0, d1/export.ts e d1/execute.ts) e a ajuda do executavel4.162.0 instalado localmente, sem API remota: d1 export usa --skip-confirmation; d1 execute --file aceita --yes. Corrigido apenas o invocador do ensaio: exportacao leva --skip-confirmation e arquivos SQL do ensaio levam --yes, sempre apos as guardas do alvo e backup. Nao remover o backup ou permitir alvo generico. Sem mudanca de sessao/SQL gerado, produto, migrations, configuracao ou segredo.
+
+Adicionado diagnostico seguro no proprio JSON de falha: status do processo, codigo de erro de sistema permitido e indicio de confirmacao; nao imprime mensagem bruta, URL ou dados privados. Suite16/16 passou com API original e SQLite real isolado; Wrangler/HTTP simulados, agora exigindo explicitamente as flags e conferindo redacao dos erros. A ajuda CLI real local tambem confirma ambas as opcoes.
+
+Plano anterior sem sessao/evento aplicado pode ser retomado pelo mesmo comando: prova ausencia de carga, arquiva o plano anterior, preserva UUIDs e gera outra credencial somente em memoria. Sessao remota preexistente nao e substituida. Proximo: atualizar somente ensaio_http_unico_p3.mjs e executar uma vez; enviar um JSON. H07/H08 permanecem encerrados; H09 pendente/H10 parcial ate retorno real. Nenhuma operacao remota pelo auditor; sem merge/deploy. Matriz13 encerrados,5 parciais,36 pendentes.

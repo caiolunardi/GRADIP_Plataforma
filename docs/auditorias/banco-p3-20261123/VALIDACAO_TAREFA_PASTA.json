@@ -1,0 +1,39 @@
+{
+  "controle_carga": {
+    "total": 19,
+    "ok": 19,
+    "falhos": 0,
+    "sqlite": "real em memoria",
+    "CLI": "simulado"
+  },
+  "api_original": {
+    "ensaio": "fixture H-31 pela API original",
+    "ok": true,
+    "sqlite": "real em memoria",
+    "api": "5c8376c original",
+    "conta_errada": "RECUSADA",
+    "conta_correta": "RESERVOU",
+    "conclusao": "SUCESSO",
+    "tarefa": "CONCLUIDA",
+    "pasta": "NO_DRIVE",
+    "reacao_doc": "CONFIRMADA",
+    "segunda_reserva": "VAZIA",
+    "duplicacao": "RECUSADA",
+    "google_e_efeito": "simulados",
+    "operacoes_remotas": 0
+  },
+  "d1_local": {
+    "ensaio": "fixture H-31 no D1 local",
+    "ok": true,
+    "wrangler": "4.162.0 real",
+    "migrations": 14,
+    "fixture": "APLICADA",
+    "segunda_aplicacao": "RECUSADA_SEM_DUPLICAR",
+    "violacoes_fk": 0,
+    "chamadas_locais": 6,
+    "operacoes_remotas": 0
+  },
+  "powershell_5_1": "inspecionado; nao executado no Linux",
+  "operacoes_remotas": 0,
+  "carga_real": "PENDENTE_DO_RESPONSAVEL"
+}

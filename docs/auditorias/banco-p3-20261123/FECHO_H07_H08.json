@@ -1,0 +1,23 @@
+{
+  "rodada": "111",
+  "data": "2026-11-24",
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "resultado": "H07_H08_ENCERRADOS_COM_PROVAS_REAIS_EXISTENTES",
+  "prova": "PROVAS_H07_H08_RESPONSAVEL.json",
+  "criterios": {
+    "H-07": {
+      "status": "ENCERRADO",
+      "prova": "Token do Google recebido pelo callback original, exatamente um byte da assinatura alterado, resposta401 ASSINATURA_INVALIDA; checkpoint D1 confirma registros de acesso inalterados antes de qualquer login valido."
+    },
+    "H-08": {
+      "status": "ENCERRADO",
+      "prova": "Tres requisicoes HTTP sem credenciais:403 ORIGEM_NAO_PERMITIDA,403 CABECALHO_AUSENTE,403 TIPO_DE_CONTEUDO."
+    }
+  },
+  "retornos_parciais": "Preservados EM_ANDAMENTO/PENDENTE no painel e DIVERGENTE no fecho geral. Eles se referiam a continuacao/login valido/H09, nao anulam os dois criterios cumpridos.",
+  "repetir_h07_h08": false,
+  "H09": "PENDENTE",
+  "H10": "PARCIAL",
+  "proximo": "HTTP_UNICO_SIMPLIFICADO.md; sessao sintetica auditada para guardas remotas, sem novo Google e sem afirmar novo teste de navegador.",
+  "operacoes_remotas_auditor": 0
+}

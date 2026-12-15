@@ -1,0 +1,14 @@
+{
+  "origem": "Console/JSON enviados pelo responsavel em 23/11/2026; IDs/pasta privada omitidos",
+  "semeadura_tarefa_p3": "OK",
+  "revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "banco": "gradip-homologacao",
+  "carga": "APLICADA",
+  "tipo": "DRIVE.PASTA.CRIAR",
+  "auditoria": "REGISTRADA",
+  "catalogo": "5/5",
+  "migrations": 14,
+  "violacoes_fk": 0,
+  "sql_privado": "REMOVIDO",
+  "worker_publicado_nesta_execucao": false
+}

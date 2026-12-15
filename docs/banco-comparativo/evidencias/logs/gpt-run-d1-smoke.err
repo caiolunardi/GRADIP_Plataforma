@@ -1,0 +1,2 @@
+workerd/server/server/run.rs:642: debug: [ TEST ] gradip-d1-smoke
+workerd/server/server/run.rs:649: debug: [ PASS ] gradip-d1-smoke (6.797372ms)

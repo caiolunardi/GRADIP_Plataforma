@@ -1,0 +1,66 @@
+{
+  "rodada": "104",
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "controles_totais": 42,
+  "suites": {
+    "semear_retomada": {
+      "testes": 19,
+      "ok": 19,
+      "falhos": 0,
+      "sqlite": "real em memoria",
+      "wrangler": "simulado",
+      "dados": "ficticios",
+      "operacoes_remotas": 0
+    },
+    "ensaio_retomada": {
+      "controles": 10,
+      "ok": 10,
+      "falhos": 0,
+      "Nucleo_Codigo": "ORIGINAIS",
+      "HTTP_Google_tempo": "SIMULADOS",
+      "operacoes_remotas": 0
+    },
+    "preparar_retomada": {
+      "controles": 8,
+      "ok": 8,
+      "falhos": 0,
+      "operacoes_remotas": 0
+    },
+    "conferir_retomada": {
+      "controles": 5,
+      "ok": 5,
+      "falhos": 0,
+      "Wrangler": "SIMULADO",
+      "SQLite": "REAL_EM_MEMORIA",
+      "operacoes_remotas": 0
+    }
+  },
+  "integrado": {
+    "ensaio": "H42_H43_API_NUCLEO_ROTINA_ORIGINAIS",
+    "ok": true,
+    "SQL_fixture_auditado": true,
+    "bilhetes_brutos_no_SQL": false,
+    "SQLite": "REAL_EM_MEMORIA",
+    "Google_Drive": "SIMULADO",
+    "tempo": "RELOGIO_LOCAL_INJETADO_SEM_DATAS_REMOTAS",
+    "criacao_H42": 1,
+    "retomada_mesmo_arquivo": true,
+    "exclusao": "TRANSFERENCIA_EM_CURSO",
+    "repeticao": "JA_CONCLUIDO",
+    "H43": "BILHETE_VENCIDO_FALHA_TRANSFERENCIA_DIVERGENCIA",
+    "criacao_H43": 0,
+    "campos_adulterados_recusados": 46,
+    "SELECT_sem_escritas": true,
+    "FK": 0,
+    "operacoes_remotas": 0
+  },
+  "protocolo_falha": "H42_RESPOSTA_CRIACAO_DRIVE_PERDIDA; H43_RESPOSTA_USAR_PERDIDA",
+  "fixture": "MANUTENCAO_AUDITADA_DOIS_DOCUMENTOS_DOIS_BILHETES",
+  "bilhetes_fixture": "SINTETICOS_256_BITS_FORA_GIT; SQL_D1_APENAS_HASH; PRAZO_10_MINUTOS_INICIA_NA_CARGA",
+  "reserva_esperada_segundos": 120,
+  "tempo_remoto": "SEM_ALTERACAO_DE_DATAS_OU_PARAMETROS",
+  "ENVIO_DIRETO": "PERMANECE_AUSENTE",
+  "PowerShell": "INSPECIONADO_NAO_EXECUTADO_NO_LINUX",
+  "H42_H43_reais": "PENDENTES",
+  "operacoes_remotas_pelo_auditor": 0
+}

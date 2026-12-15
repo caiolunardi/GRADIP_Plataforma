@@ -1,0 +1,143 @@
+{
+  "section": "R5/R6/R7/R11 — execução local em Linux",
+  "local_reference_date": "2026-11-14",
+  "source_head": "c6f7547d4458afc69257ee33fe2599e300f83d0a",
+  "platform": "Linux x86_64",
+  "node": "24.22.1",
+  "npm": "11.9.0",
+  "python": "3.12.14",
+  "python_sqlite": "3.53.1",
+  "node_sqlite": "3.53.4",
+  "miniflare": "5.20261113.0-beta",
+  "workerd_package": "1.20261113.1",
+  "workerd_runtime": "2026-11-13",
+  "plan_command": "python3 -X utf8 prepare.py plan.json",
+  "install_command": "npm ci",
+  "plan_sha256": "47944c93e997255b62a37affeef43d3405f41f5cf31fdbc8ec253f62d9a88d15",
+  "test_input_sha256": {
+    "fixtures.mjs": "c16b4887a168b68dd0e80d35fd31634ed832d1302723f814a4410040d2792955",
+    "migration-checks.mjs": "3ae97e99a2a65454172d9f0fb4abcae13a20688ae5d39bc02bda402466dd6e7a",
+    "migration.mjs": "e4401f42eeead7c2255096d26b3f813735a767c2246778fa69eeb8e012f8b01d",
+    "package-lock.json": "7b0a0f9433f98832f59c883dd17a9e5b136323721021d87d7d2d088825a0b153",
+    "package.json": "0be2973f210cdb26ff8a0eb642152dbeb6995b3d613f8fbecf134a5642aea2cf",
+    "prepare.py": "ac5a3587c1c04747479c62403dae2a7ef6127dbd825e8e875e9b626cf1a78138",
+    "routes.mjs": "b07269d9ebf2e96b43b27e6c298ff5181aa6e1822a91a3e8bd81479f1c057a25",
+    "run-d1.mjs": "c19985c29e3a1f759c4ca40b0817784228765d5d0eee0b44e7eb522285376507",
+    "run-migration.mjs": "b101ce47196cf3a6811144a14341695c84ee10691cf952eb44aaeee935d6c416",
+    "run-sqlite.mjs": "fbb3d94b9b3f8f8250f1a1f20e245c1bad56621994a34da0e236da2967a09aa5",
+    "run-unit.mjs": "f64cfaeafed67939560603692fc5037ac06bce87d9146def9e360760893bc145",
+    "service.mjs": "9e866b83ea4b0b57784b1773ea65ef5a7e4dd4c211a95ff7c475365042bf5625",
+    "smoke.mjs": "8fa4e3c55b2faf6af7538dd690a0603cd1b515e6a71512cfe7a941466ca8af42",
+    "suite.mjs": "6f6d911ba06026aadec4438b94d4125230be4fe7d338c3412512c401a0564d13"
+  },
+  "migrations": [
+    {
+      "id": "001",
+      "name": "001_baseline.sql",
+      "sha256": "64cba553ee24f3ffc1cb2b4ac7b94b1e1b3eec42d5fec6b2ab67392884ba211e",
+      "statements": 51
+    },
+    {
+      "id": "002",
+      "name": "002_schema_evolution.sql",
+      "sha256": "631cf979a202269ab5faad80bbef11d351b343397d6ace3f448cbc40b86ad1d4",
+      "statements": 3
+    },
+    {
+      "id": "004",
+      "name": "004_rebuild_schema.sql",
+      "sha256": "4b1945a6a093ccc4477caaacbcbd5b63e2c7a1eac6fa680640c57180b743e55b",
+      "statements": 6
+    },
+    {
+      "id": "005",
+      "name": "005_hardening_post_comparison.sql",
+      "sha256": "fa225db99991e27e909955929c30f913eddbb59cbd55c68a2a840c27e6da6836",
+      "statements": 11
+    },
+    {
+      "id": "006",
+      "name": "006_integridade.sql",
+      "sha256": "282b1dbd2b66830a51aa28146cd0d2cf715355d6537e715442dc2afb7e650414",
+      "statements": 96
+    },
+    {
+      "id": "007",
+      "name": "007_rebuild_grade_room.sql",
+      "sha256": "d4a0fd212e3200a3d8bf7e2a3019e2246e8054110e48bb90f1177c3a4c7582e1",
+      "statements": 11
+    },
+    {
+      "id": "008",
+      "name": "008_guards_evolucao.sql",
+      "sha256": "71598ec6fbd634c20daa2fd345d9996a1fed3abaa0b11bb9d7199c7ca87834ee",
+      "statements": 9
+    },
+    {
+      "id": "003",
+      "name": "003_extension_spacestudy.sql",
+      "sha256": "62b18a7c390017879d7dc617e524dd27babe0feb1a36a3ddb7f4a8b3dda8974c",
+      "statements": 6
+    }
+  ],
+  "runs": {
+    "historical_sqlite": {
+      "command": "python3 -X utf8 ferramentas/verify_original.py --sqlite",
+      "exit": 0,
+      "baseline_pass": 36,
+      "hardening_pass": 10,
+      "log": "r0-sqlite-historico-linux.log"
+    },
+    "validation": {
+      "command": "node run-unit.mjs",
+      "exit": 0,
+      "passed": 12,
+      "log": "r4-validacao-linux.json"
+    },
+    "migration_transform": {
+      "command": "node run-migration.mjs",
+      "exit": 0,
+      "passed": 6,
+      "log": "r7-migracao-stage-input-linux.json"
+    },
+    "sqlite_revised": {
+      "command": "node run-sqlite.mjs plan.json",
+      "exit": 0,
+      "log": "r4-sqlite-revisao-linux.log",
+      "fresh": "PASS",
+      "passed": 20,
+      "failed": 0
+    },
+    "d1_original_runner": {
+      "command": "node run-d1.mjs plan.json",
+      "exit": 1,
+      "log": "r5-d1-primeira-execucao-linux.log",
+      "tested_head": "c6f7547d4458afc69257ee33fe2599e300f83d0a",
+      "failure_id": "M04",
+      "failure_detail": "PRAGMA integrity_check denied by D1 local; SQLITE_AUTH",
+      "fresh": "PASS",
+      "passed": 19,
+      "failed": 1
+    },
+    "d1_smoke": {
+      "command": "node run-d1.mjs --smoke",
+      "exit": 0,
+      "log": "r5-sonda-workerd-linux.log"
+    },
+    "d1_and_worker": {
+      "command": "node run-d1.mjs plan.json",
+      "exit": 0,
+      "log": "r5-d1-worker-linux.log",
+      "fresh": "PASS",
+      "passed": 21,
+      "failed": 0
+    }
+  },
+  "limits": [
+    "synthetic fixtures only",
+    "Worker with fake identity",
+    "D1 local storage disposed after every execution",
+    "no Workspace access",
+    "no remote resources"
+  ]
+}

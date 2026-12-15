@@ -1,0 +1,147 @@
+{
+  "lote": "LA",
+  "tentativa": 1,
+  "modo_execucao": "UMA_VEZ",
+  "metodo_d1": "SQL_REMOTO_WRANGLER",
+  "situacao": "CONFERIDA",
+  "resultado_geral": "FAIL",
+  "exit_code": 2,
+  "motivos_fail": [
+    "H-12:PARCIAL"
+  ],
+  "erro_original": null,
+  "erro_limpeza": null,
+  "limpeza": "CONFIRMADA",
+  "casos_executados": 4,
+  "nao_executados": [],
+  "janela": {
+    "inicio_utc": "2026-11-26T18:48:52.094Z",
+    "fim_utc": "2026-11-26T18:49:30.968Z",
+    "inicio_america_sao_paulo": "2026-11-26T15:48:52-03:00",
+    "fim_america_sao_paulo": "2026-11-26T15:49:30-03:00",
+    "duration_ms_cronometro": 61531.65
+  },
+  "versoes": {
+    "produto_referencia": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+    "runtime_homologacao": "06949b7beeba4d1d2211ad755722e541b3b74e52",
+    "laboratorio": "55c9deec094d7aa20981cd99b324e7b49a68de3d",
+    "wrangler": "4.162.0"
+  },
+  "preflight": {
+    "conta": "CONFERE",
+    "d1_uuid": "CONFERE",
+    "catalogo": "5/5",
+    "migrations": 14,
+    "violacoes_fk": 0,
+    "produto_limpo": true,
+    "backup_e_bookmark": "REGISTRADO",
+    "diagnostico_inicial": "VAZIO"
+  },
+  "provas_http": {
+    "controle_bloqueio": {
+      "http": 200,
+      "resposta": "SUCESSO"
+    },
+    "controle_admissao": {
+      "http": 200,
+      "resposta": "SUCESSO"
+    },
+    "dentro": {
+      "http": 200,
+      "resposta": "SUCESSO"
+    },
+    "fora": {
+      "http": 403,
+      "resposta": "NEGADO",
+      "motivo": "FORA_DO_ESCOPO"
+    },
+    "escrita_setor": {
+      "http": 403,
+      "resposta": "NEGADO",
+      "motivo": "CONTA_DE_SETOR"
+    },
+    "leitura_preservada": {
+      "http": 200,
+      "resposta": "SUCESSO"
+    },
+    "bloquear": {
+      "http": 200,
+      "resposta": "SUCESSO"
+    },
+    "negada_bloqueio": {
+      "http": 403,
+      "resposta": "NEGADO",
+      "motivo": "CONTA_BLOQUEADA"
+    },
+    "revogar": {
+      "http": 200,
+      "resposta": "SUCESSO"
+    },
+    "negada_admissao": {
+      "http": 403,
+      "resposta": "NEGADO",
+      "motivo": "CONTA_BLOQUEADA"
+    }
+  },
+  "casos": [
+    {
+      "criterio": "H-12",
+      "status": "PARCIAL",
+      "nivel": "HOST_IDENTIDADES_SINTETICAS",
+      "preservacao_externa": true,
+      "novo_login_google_real": false
+    },
+    {
+      "criterio": "H-23",
+      "status": "PROPOSTA_DE_FECHO",
+      "nivel": "HOST_IDENTIDADES_SINTETICAS",
+      "preservacao_externa": true,
+      "novo_login_google_real": false
+    },
+    {
+      "criterio": "H-24",
+      "status": "PROPOSTA_DE_FECHO",
+      "nivel": "HOST_IDENTIDADES_SINTETICAS",
+      "preservacao_externa": true,
+      "novo_login_google_real": false
+    },
+    {
+      "criterio": "H-04e",
+      "status": "PROPOSTA_DE_FECHO",
+      "nivel": "HOST_IDENTIDADES_SINTETICAS",
+      "preservacao_externa": true,
+      "novo_login_google_real": false
+    }
+  ],
+  "efeitos_d1": {
+    "apos_carga": {
+      "presentes": 24,
+      "corretos": 24,
+      "divergentes": 0,
+      "identidades_ativas": 4,
+      "perfis_ativos": 5,
+      "sessoes_abertas": 5,
+      "admissoes_ativas": 1,
+      "recursos_ativos": 4,
+      "carga": 1,
+      "limpeza": 0,
+      "ocupacoes": 36
+    },
+    "apos_limpeza": {
+      "presentes": 24,
+      "corretos": 24,
+      "divergentes": 0,
+      "identidades_ativas": 0,
+      "perfis_ativos": 0,
+      "sessoes_abertas": 0,
+      "admissoes_ativas": 0,
+      "recursos_ativos": 0,
+      "carga": 1,
+      "limpeza": 1,
+      "ocupacoes": 47,
+      "estado": "ENCERRADA"
+    },
+    "delete_utilizado": false
+  },
+  "resultado_privado_sha256": "9bb389b61419daa21978e9ceb1e0335fdb1669ef62e67a3fd7353437249909a5"
+}

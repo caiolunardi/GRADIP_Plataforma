@@ -1,0 +1,142 @@
+{
+  "data": "2026-11-24",
+  "rodada": "105",
+  "fonte": "JSONS_TRANSCRITOS_DAS_IMAGENS_DO_RESPONSAVEL",
+  "capturas": [
+    "image(20261124-152227).png",
+    "image(20261124-153454).png"
+  ],
+  "imagens_originais_no_git": false,
+  "conteudo_privado_do_codigo": "NAO_TRANSCRITO",
+  "progresso_primeira_execucao": {
+    "retomada_p3": "AGUARDANDO_RESERVA_REAL",
+    "espera_segundos": 121,
+    "identificadores_privados": "OMITIDOS"
+  },
+  "primeira_execucao": {
+    "retomada_p3": "H42_OK_H43_AGUARDANDO_PRAZO",
+    "H42": "OK",
+    "H43": "TRANSFERENCIA_INICIADA_SEM_CONCLUSAO",
+    "envio_direto": "PROPRIEDADE_AUSENTE",
+    "identificadores_privados": "OMITIDOS",
+    "provas": [
+      {
+        "caso": "H42",
+        "etapa": "usar",
+        "http": 200,
+        "resposta": "SUCESSO",
+        "motivo": null
+      },
+      {
+        "caso": "H42",
+        "etapa": "usar",
+        "http": 409,
+        "resposta": "CONFLITO",
+        "motivo": "TRANSFERENCIA_EM_CURSO"
+      },
+      {
+        "caso": "H43",
+        "etapa": "usar",
+        "http": 200,
+        "resposta": "SUCESSO",
+        "motivo": null
+      },
+      {
+        "caso": "H42",
+        "etapa": "usar",
+        "http": 200,
+        "resposta": "SUCESSO",
+        "motivo": null
+      },
+      {
+        "caso": "H42",
+        "etapa": "concluir",
+        "http": 200,
+        "resposta": "SUCESSO",
+        "motivo": null
+      },
+      {
+        "caso": "H42",
+        "etapa": "usar",
+        "http": 200,
+        "resposta": "SUCESSO",
+        "motivo": null
+      }
+    ],
+    "verificar_prazo_apos": "2026-11-24T15:30:17.668Z",
+    "reserva_segundos": 120,
+    "criacao_com_resposta_perdida": true,
+    "recusa_transferencia_em_curso": true,
+    "H43_arquivo_criado": false,
+    "retomada_mesmo_arquivo": true,
+    "novas_criacoes_na_retomada": 0,
+    "repeticao_ja_concluido": true
+  },
+  "segunda_execucao": {
+    "retomada_p3": "H42_OK_H43_RECUSA_OK",
+    "H42": "OK",
+    "H43": "RECUSA_PRAZO_OK_ROTINA_DIARIA_PENDENTE",
+    "envio_direto": "PROPRIEDADE_AUSENTE",
+    "identificadores_privados": "OMITIDOS",
+    "provas": [
+      {
+        "caso": "H42",
+        "etapa": "usar",
+        "http": 200,
+        "resposta": "SUCESSO",
+        "motivo": null
+      },
+      {
+        "caso": "H42",
+        "etapa": "usar",
+        "http": 409,
+        "resposta": "CONFLITO",
+        "motivo": "TRANSFERENCIA_EM_CURSO"
+      },
+      {
+        "caso": "H43",
+        "etapa": "usar",
+        "http": 200,
+        "resposta": "SUCESSO",
+        "motivo": null
+      },
+      {
+        "caso": "H42",
+        "etapa": "usar",
+        "http": 200,
+        "resposta": "SUCESSO",
+        "motivo": null
+      },
+      {
+        "caso": "H42",
+        "etapa": "concluir",
+        "http": 200,
+        "resposta": "SUCESSO",
+        "motivo": null
+      },
+      {
+        "caso": "H42",
+        "etapa": "usar",
+        "http": 200,
+        "resposta": "SUCESSO",
+        "motivo": null
+      },
+      {
+        "caso": "H43",
+        "etapa": "usar",
+        "http": 409,
+        "resposta": "CONFLITO",
+        "motivo": "BILHETE_VENCIDO"
+      }
+    ],
+    "verificar_prazo_apos": "2026-11-24T15:30:17.668Z",
+    "reserva_segundos": 120,
+    "criacao_com_resposta_perdida": true,
+    "recusa_transferencia_em_curso": true,
+    "H43_arquivo_criado": false,
+    "retomada_mesmo_arquivo": true,
+    "novas_criacoes_na_retomada": 0,
+    "repeticao_ja_concluido": true,
+    "erro_h43": "BILHETE_VENCIDO"
+  }
+}

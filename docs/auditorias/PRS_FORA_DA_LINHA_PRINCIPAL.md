@@ -17,6 +17,8 @@ São documentos de pareceres e rascunhos do início do laboratório. A interface
 | #12 | Parecer Grok da P5 | fechar, histórico |
 | #14 → #16 → #17 | P6, P6b e P6c: conteúdo e hierarquia das telas, cascata CSS por `@layer`, V3 sem opt-in. Nada disso está na linha principal (não há `@layer` em `src/`) | fechar como superados; reaproveitar ideias pontuais em rodada própria, se o responsável quiser |
 
+> **Atualização de 15/12/2026.** O conteúdo de documentação dos grupos 2 e 3 foi levado à `main` ([HISTORICO_DA_CONCEPCAO.md](../banco/HISTORICO_DA_CONCEPCAO.md)). Os PRs desses grupos ficam só como registro; fechá-los continua com o responsável.
+
 ## Grupo 2 — Propostas de arquitetura do banco (fechar como histórico)
 
 A D-039 (16/11) escolheu a base do Claude (`fb9d607`), que está na linha principal a partir do #13. As propostas concorrentes e o confronto são o registro dessa decisão.

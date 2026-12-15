@@ -1,0 +1,246 @@
+{
+ "item": "E-7 recontagem do JSONL sanitizado do login (t49u), sem nova rodada",
+ "natureza": "EXTRATO (JSONL sanitizado original, bytes preservados) + recontagem por script",
+ "arquivo": "E7_TAIL_LOGIN_20261127.jsonl",
+ "sha256": "3c813f5babd015954a0cedea96327fbde468dd3b7c9806f932018dd7ea442dcc",
+ "bytes": 13584,
+ "janela_brt": "27/11/2026 11:43:36 a 13:13:09 (coletor encerrado sozinho; sem processo remanescente as 13:14:35)",
+ "linhas": 64,
+ "ts_unicos": 64,
+ "duplicatas": 0,
+ "soma_grupos": 64,
+ "causa_divergencia_65_vs_64": "Erro de tabulacao manual na tabela do relatorio t49u, nao duplicacao nem linha de cabecalho: OPERACOES declaradas 11 (reais 9), OPTIONS 24 (reais 23), CRON 16 (reais 18). Saldo +1 -> 65. O JSONL tem 64 linhas, 64 ts unicos, 0 duplicatas; o filtro so grava eventos (sem cabecalho).",
+ "reconexao": {
+  "quando_brt": "13:06:30",
+  "mensagem": "Tail connection lost. Reconnecting (attempt 1 of 5) in 1s",
+  "efeito_observado": "crons 13:05:02 e 13:10:02 presentes; nenhuma requisicao HTTP era esperada entre 13:02:47 e 13:13. Sem perda visivel, o que NAO prova captura integral."
+ },
+ "cron_5min": {
+  "esperados": 18,
+  "capturados": 18,
+  "faltantes": []
+ },
+ "grupos": {
+  "CRON_5MIN_COM_SELO": {
+   "n": 10,
+   "cpu_ms": {
+    "min": 9,
+    "mediana": 16.5,
+    "max": 24
+   },
+   "parede_ms": {
+    "min": 350,
+    "mediana": 599.0,
+    "max": 2297
+   },
+   "outcomes": [
+    "ok"
+   ],
+   "excecoes": 0
+  },
+  "CRON_5MIN_SEM_TAREFA": {
+   "n": 8,
+   "cpu_ms": {
+    "min": 2,
+    "mediana": 4.0,
+    "max": 7
+   },
+   "parede_ms": {
+    "min": 149,
+    "mediana": 292.0,
+    "max": 824
+   },
+   "outcomes": [
+    "ok"
+   ],
+   "excecoes": 0
+  },
+  "LOGIN_POST_SESSAO_200": {
+   "n": 8,
+   "cpu_ms": {
+    "min": 4,
+    "mediana": 8.5,
+    "max": 12
+   },
+   "parede_ms": {
+    "min": 552,
+    "mediana": 671.0,
+    "max": 838
+   },
+   "outcomes": [
+    "ok"
+   ],
+   "excecoes": 0
+  },
+  "LOGIN_POST_SESSAO_401": {
+   "n": 1,
+   "cpu_ms": {
+    "min": 6,
+    "mediana": 6,
+    "max": 6
+   },
+   "parede_ms": {
+    "min": 251,
+    "mediana": 251,
+    "max": 251
+   },
+   "outcomes": [
+    "ok"
+   ],
+   "excecoes": 0
+  },
+  "NAVEGACAO_POST_202": {
+   "n": 1,
+   "cpu_ms": {
+    "min": 10,
+    "mediana": 10,
+    "max": 10
+   },
+   "parede_ms": {
+    "min": 498,
+    "mediana": 498,
+    "max": 498
+   },
+   "outcomes": [
+    "ok"
+   ],
+   "excecoes": 0
+  },
+  "OPERACAO_POST_200": {
+   "n": 7,
+   "cpu_ms": {
+    "min": 5,
+    "mediana": 7,
+    "max": 16
+   },
+   "parede_ms": {
+    "min": 741,
+    "mediana": 890,
+    "max": 1000
+   },
+   "outcomes": [
+    "ok"
+   ],
+   "excecoes": 0
+  },
+  "OPERACAO_POST_403": {
+   "n": 2,
+   "cpu_ms": {
+    "min": 6,
+    "mediana": 9.0,
+    "max": 12
+   },
+   "parede_ms": {
+    "min": 629,
+    "mediana": 688.5,
+    "max": 748
+   },
+   "outcomes": [
+    "ok"
+   ],
+   "excecoes": 0
+  },
+  "OPTIONS_PREFLIGHT_CORS": {
+   "n": 23,
+   "cpu_ms": {
+    "min": 0,
+    "mediana": 1,
+    "max": 2
+   },
+   "parede_ms": {
+    "min": 0,
+    "mediana": 1,
+    "max": 3
+   },
+   "outcomes": [
+    "ok"
+   ],
+   "excecoes": 0
+  },
+  "SAIR_DELETE_SESSAO_200": {
+   "n": 4,
+   "cpu_ms": {
+    "min": 4,
+    "mediana": 4.5,
+    "max": 14
+   },
+   "parede_ms": {
+    "min": 565,
+    "mediana": 593.0,
+    "max": 637
+   },
+   "outcomes": [
+    "ok"
+   ],
+   "excecoes": 0
+  }
+ },
+ "agregados": {
+  "OPERACOES_POST_todas": {
+   "n": 9,
+   "cpu_ms": {
+    "min": 5,
+    "mediana": 7,
+    "max": 16
+   },
+   "parede_ms": {
+    "min": 629,
+    "mediana": 811,
+    "max": 1000
+   }
+  },
+  "CRON_5MIN_todos": {
+   "n": 18,
+   "cpu_ms": {
+    "min": 2,
+    "mediana": 9.0,
+    "max": 24
+   },
+   "parede_ms": {
+    "min": 149,
+    "mediana": 553.5,
+    "max": 2297
+   }
+  }
+ },
+ "amostras_cpu_acima_de_10ms": {
+  "n": 12,
+  "valores": [
+   12,
+   12,
+   12,
+   13,
+   14,
+   16,
+   16,
+   17,
+   19,
+   19,
+   20,
+   24
+  ],
+  "por_grupo": {
+   "CRON_5MIN_COM_SELO": 7,
+   "LOGIN_POST_SESSAO_200": 1,
+   "OPERACAO_POST_403": 1,
+   "SAIR_DELETE_SESSAO_200": 1,
+   "OPERACAO_POST_200": 2
+  },
+  "outcome": "todas ok"
+ },
+ "tabela_relatorio_t49u_corrigida": {
+  "LOGIN_200": 8,
+  "LOGIN_401": 1,
+  "SAIR": 4,
+  "OPERACOES": 9,
+  "NAVEGACAO": 1,
+  "OPTIONS": 23,
+  "CRON_5MIN": 18,
+  "total": 64
+ },
+ "limites_de_interpretacao": [
+  "CPU e parede sao grandezas distintas reportadas pelo runtime por invocacao.",
+  "parede-CPU NAO e medicao isolada de Google, D1 ou RS256; a CPU do login inclui a verificacao RS256 sem isola-la.",
+  "outcome ok nao prova folga nem plano."
+ ]
+}

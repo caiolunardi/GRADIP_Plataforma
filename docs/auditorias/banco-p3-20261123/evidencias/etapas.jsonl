@@ -1,0 +1,11 @@
+{"etapa":"ddl_conferir","saida":0}
+{"etapa":"ddl_conferir_relogio_5000ms","saida":0}
+{"etapa":"ddl_conferir_relogio_-5000ms","saida":0}
+{"etapa":"dicionario_conferir","saida":0}
+{"etapa":"campos_conferir","saida":0}
+{"etapa":"migracoes_conferir","saida":0}
+{"etapa":"aplicacao_limpa","saida":0}
+{"etapa":"expansao_homologacao","saida":0}
+{"etapa":"suites","saida":0}
+{"etapa":"controle_c13g_relogio_5000ms","saida":0}
+{"etapa":"controle_c13g_relogio_-5000ms","saida":0}

@@ -1,0 +1,11 @@
+{
+  "controles": 13,
+  "ok": 13,
+  "falhos": 0,
+  "ambiente": "Linux, Node v24.22.3",
+  "nucleo": "Nucleo.js original de 5c8376c",
+  "Google_e_HTTP": "simulados",
+  "operacoes_remotas": 0,
+  "Apps_Script_real": "PENDENTE_DO_RESPONSAVEL",
+  "limite_tarefas_por_ciclo": 1
+}
