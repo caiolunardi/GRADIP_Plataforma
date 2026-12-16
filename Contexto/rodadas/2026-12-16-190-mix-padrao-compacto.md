@@ -36,7 +36,7 @@ Alturas a 1440 px: fila 1.145 → 944 px; pedido aberto 1.482 → 944 px (a jane
 - `tests/banco/p4_mix.test.mjs`: teste novo, "Avisar o aluno por e-mail" desmarcado grava a decisão sem e-mail.
 - `tests/frontend/intercambio.test.mjs`: teste novo do gerenciador compacto (cartões, ficha, radios, aviso, Salvar).
 - `tests/intercambio/browser.test.mjs`: fluxo atualizado (cartão → janela → Incluir → Salvar → Fechar).
-- Resultados no contêiner: `npm run verificar -- --sem-navegador` tudo OK (dados, frontend 238, banco, serviços 87, laboratório 62); `p4_mix` e `piloto_mix` 6/6; `tests/intercambio/browser.test.mjs` 1/1.
+- Resultados no contêiner: `npm run verificar -- --sem-navegador` tudo OK (dados, frontend 238, banco 446, serviços 87, laboratório 62); `p4_mix` e `piloto_mix` 6/6; `tests/intercambio/browser.test.mjs` 1/1.
 
 Prints antes/depois em `/mnt/project-files/ux-revisao/depois-mix/` (fora do repositório).
 
