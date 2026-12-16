@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Matrícula dos Intercambistas no padrão compacto — rodada 190 (16/12/2026)
+
+Etapa 1 da revisão de UX, depois de Exclusão e Parcial (rodada 189). A fila vira cartões, com "Fila / Queue" num seletor de rótulo ao lado. O pedido abre na janela sobreposta, sem Protocolo na ficha. Cada disciplina pendente tem Incluir/Não incluir (ou Excluir/Não excluir), com motivo, e há **Avisar o aluno por e-mail** (marcada por padrão) e um **Salvar**. `MIX.DECISOES.SALVAR` aceita `avisar` opcional; sem ele, o e-mail sai como antes. Regras iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-190-mix-padrao-compacto.md).
+
 ## Exclusão de disciplinas e Trancamento parcial no padrão compacto — rodada 189 (16/12/2026)
 
 Etapa 1 da revisão de UX, depois do TT (rodada 188). A fila vira cartões, e o pedido abre na janela sobreposta, sem Referência, Origem ou Histórico. O bloco Atendimento lista as disciplinas: cada pendente tem **Excluir**/**Trancar** ou **Indeferir** (com motivo). Há também **Avisar o aluno por e-mail**, disponível quando todas ficam decididas, e um **Salvar**. Notas e E-mails ficam em abas. `EXC.ITEM.DECIDIR` e `TRP.ITEM.DECIDIR` aceitam várias disciplinas num batch, com o aviso do resultado opcional, e a forma antiga continua valendo. Regras iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-189-exc-trp-padrao-compacto.md).

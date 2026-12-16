@@ -5,6 +5,8 @@ import {nuspCopiavel,codigosCopiaveis} from '../ui/copiar.js';
 import { montarLoginGoogle } from '../ui/google-login.js';
 import { captureFocus, restoreFocus } from '../ui/focus.js';
 import { criarClienteTrt, trtConfig } from './trancamento-total.js';
+import { renderFichaModal, renderDadosFicha } from '../ui/ficha-modal.js';
+import { seloDoPedido, renderCartoesPedidos } from '../ui/gerenciador-compacto.js';
 import { LIMITE_DISCIPLINAS, TEXTOS_ALUNO as T, junto, mensagemAluno } from '../../shared/intercambio-texto.mjs';
 
 export const mixHost = (modo = 'aluno') => `<section data-mix-host data-modo="${modo}" aria-label="${junto(T.titulo)}"><p role="status">${junto(T.carregando)}</p></section>`;
@@ -61,23 +63,65 @@ function renderAluno(s) {
     </fieldset></form>`;
 }
 
+// Gerenciador no padrão compacto (revisão de UX de 16/12/2026): fila em
+// cartões, filtros com o rótulo ao lado, ficha na janela sobreposta com a
+// decisão de cada disciplina, "Avisar o aluno por e-mail" e um Salvar. As
+// regras são as do legado: decisão por disciplina, motivo obrigatório na
+// recusa e o resultado por e-mail na mesma gravação (agora opcional).
+const ABAS_MIX = { INCLUSAO: 'Inclusões pendentes / Pending additions', EXCLUSAO: 'Exclusões pendentes / Pending removals', CONCLUIDOS: 'Concluídos / Completed' };
+const itemTexto = (d) => d.codigo + (d.turma ? ' — turma ' + d.turma : '');
+
+function renderFilaMix(s) {
+  const c = s.context, aba = s.aba ?? 'INCLUSAO';
+  if (aba === 'CONCLUIDOS') {
+    const alunos = (c.alunos ?? []).map((a) => `<li class="ger-cartao ger-cartao-estatico"><span class="ger-cartao-texto"><strong class="ger-cartao-nome">${esc(a.nome ?? 'Nome não informado')}</strong><span class="ger-cartao-linha">Nº USP ${esc(a.numero_usp ?? 'não informado')} · ${esc(a.quantidade)} disciplina(s)</span>${(a.disciplinas ?? []).map((d) => `<span class="ger-cartao-linha">${esc(d.modalidade === 'EXCLUSAO' ? 'Exclusão' : 'Inclusão')} · ${codigosCopiaveis(d.codigo)} · ${esc(SITUACAO_ITEM[d.situacao] ?? d.situacao)}${d.motivo ? ' · ' + esc(d.motivo) : ''}</span>`).join('')}${a.email ? `<span class="ger-cartao-email">${esc(a.email)}</span>` : ''}</span></li>`).join('');
+    return alunos ? `<ul class="ger-cartoes" aria-label="Concluídos">${alunos}</ul>` : '<p>Nenhum concluído encontrado. / No completed requests.</p>';
+  }
+  const cartoes = renderCartoesPedidos((c.pedidos ?? []).map((p) => ({
+    id: p.id, nome: p.nome,
+    linha: `Nº USP ${p.numero_usp ?? 'não informado'} · ${(p.disciplinas ?? []).filter((d) => d.situacao === 'PENDENTE').map(itemTexto).join('; ')} · pedido em ${data(p.recebido_em)}${p.nomes_divergentes ? ' · nome ou Nº USP divergente neste e-mail' : ''}`,
+    email: p.email, selo: seloDoPedido({ estado: 'PENDENTE', identificacao: p.identificacao === 'PENDENTE' ? 'PENDENTE' : 'CONFIRMADA' }),
+  })), { aria: ABAS_MIX[aba], busy: s.busy });
+  return cartoes || '<p>Nenhum pendente nesta fila. / Nothing pending in this queue.</p>';
+}
+
 function renderEquipe(s) {
   const c = s.context;
   const aba = s.aba ?? 'INCLUSAO';
-  const contagem = `${c.inclusao_alunos ?? c.inclusao ?? 0} alunos na inclusão, ${c.inclusao ?? 0} disciplinas; ${c.exclusao_alunos ?? c.exclusao ?? 0} alunos na exclusão, ${c.exclusao ?? 0} disciplinas.`;
-  const pedidos = (c.pedidos ?? []).map((p) => `<article class="panel"><h3>${esc(p.nome ?? 'Sem nome')}</h3><p>Nº USP ${p.numero_usp ? nuspCopiavel(p.numero_usp) : '—'} · ${esc(p.email)}</p><p>Protocolo / Protocol <span class="mono">${esc(p.protocolo ?? p.id)}</span></p><p>${codigosCopiaveis((p.disciplinas ?? []).filter((d) => d.situacao === 'PENDENTE').map((d) => d.codigo + (d.turma ? ' — turma ' + d.turma : '')).join('; '))}</p><p>${esc(data(p.recebido_em))}${p.nomes_divergentes ? ' · Nome ou Nº USP divergente neste e-mail / Conflicting name or USP number' : ''}${p.identificacao === 'PENDENTE' ? ' · Identificação não confirmada no cadastro / Identity not confirmed' : ''}</p>${btn('Decidir / Decide', 'abrir', `data-id="${esc(p.id)}"`)}</article>`).join('') || '<p>Nenhum pendente nesta aba. / Nothing pending on this tab.</p>';
-  const alunos = (c.alunos ?? []).map((a) => `<article class="panel"><h3>${esc(a.nome ?? '')}</h3><p>Nº USP ${a.numero_usp ? nuspCopiavel(a.numero_usp) : '—'} · ${esc(a.email)} · ${a.quantidade} disciplina(s)</p><ul>${(a.disciplinas ?? []).map((d) => `<li>${esc(d.protocolo ?? '')} · ${esc(d.modalidade)} · ${codigosCopiaveis(d.codigo)} · ${esc(d.situacao)}${d.motivo ? ' · ' + esc(d.motivo) : ''}</li>`).join('')}</ul></article>`).join('') || '<p>Nenhum concluído encontrado. / No completed requests.</p>';
-  const ficha = s.ficha ? renderFicha(s) : '';
-  return `${aviso(s)}${ok(s)}<section class="panel"><header class="panel-head"><div><h2>Matrícula dos intercambistas / Exchange enrollment</h2><p>${esc(contagem)}</p></div>${btn('Atualizar / Refresh', 'carregar')}</header>
-    <div class="b7-actions" role="tablist">${btn('Inclusões pendentes / Pending additions', 'aba', `data-aba="INCLUSAO" ${aba === 'INCLUSAO' ? 'aria-current="page"' : ''}`)}${btn('Exclusões pendentes / Pending removals', 'aba', `data-aba="EXCLUSAO" ${aba === 'EXCLUSAO' ? 'aria-current="page"' : ''}`)}${btn('Concluídos / Completed', 'aba', `data-aba="CONCLUIDOS" ${aba === 'CONCLUIDOS' ? 'aria-current="page"' : ''}`)}</div>
-    ${aba === 'CONCLUIDOS' ? `<form data-mix-busca><label class="field"><span>Buscar nome, Nº USP ou e-mail / Search</span><input name="termo" minlength="2" value="${esc(s.termo ?? '')}"></label>${btn('Buscar / Search', 'buscar')}</form>${alunos}` : pedidos}
-  </section>${ficha}`;
+  const contagem = `${c.inclusao_alunos ?? c.inclusao ?? 0} aluno(s) na inclusão, ${c.inclusao ?? 0} disciplina(s); ${c.exclusao_alunos ?? c.exclusao ?? 0} aluno(s) na exclusão, ${c.exclusao ?? 0} disciplina(s).`;
+  const opcao = (v) => `<option value="${v}" ${aba === v ? 'selected' : ''}>${ABAS_MIX[v]}</option>`;
+  const busca = aba === 'CONCLUIDOS' ? `<label class="field trt-queue-search" for="mix-termo"><span>Buscar / Search</span><input id="mix-termo" type="search" name="termo" minlength="2" maxlength="100" value="${esc(s.termo ?? '')}" placeholder="Nome, Nº USP ou e-mail"></label><div class="trt-actions">${btn('Buscar / Search', 'buscar')}</div>` : '';
+  return `<div data-mix-queue-message>${s.ficha ? '' : aviso(s) + ok(s)}</div><section class="panel trt-fila-compacta"><div class="trt-linha-titulo"><h2>Matrícula dos intercambistas / Exchange enrollment</h2>${btn('Atualizar / Refresh', 'carregar', s.busy ? 'disabled' : '')}</div>${aba === 'CONCLUIDOS' ? '' : `<p class="trt-section-hint">${esc(contagem)}</p>`}
+    <form data-mix-busca><fieldset class="trt-queue-filters" ${s.busy ? 'disabled' : ''}><legend class="visually-hidden">Filtrar / Filter</legend><label class="field" for="mix-aba"><span>Fila / Queue</span><select id="mix-aba" name="aba" data-mix-filtro>${opcao('INCLUSAO')}${opcao('EXCLUSAO')}${opcao('CONCLUIDOS')}</select></label>${busca}</fieldset></form>
+    <div data-mix-resultados>${renderFilaMix(s)}</div></section><div data-mix-ficha>${s.ficha ? renderFicha(s) : ''}</div>`;
 }
 
+const SITUACAO_ITEM = { PENDENTE: 'Pendente', DEFERIDO: 'Deferida', INDEFERIDO: 'Indeferida' };
 function renderFicha(s) {
-  const f = s.ficha;
-  const itens = (f.disciplinas ?? []).map((d) => `<fieldset><legend>${codigosCopiaveis(d.codigo)}${d.turma ? ' — turma ' + esc(d.turma) : ''}</legend>${d.situacao === 'PENDENTE' ? `<label><input type="radio" name="decisao-${d.ordem}" value="DEFERIDO"> ${f.modalidade === 'EXCLUSAO' ? 'Excluir / Remove' : 'Incluir / Add'}</label> <label><input type="radio" name="decisao-${d.ordem}" value="INDEFERIDO"> ${f.modalidade === 'EXCLUSAO' ? 'Não excluir / Do not remove' : 'Não incluir / Do not add'}</label><label class="field"><span>Motivo / Reason</span><input name="motivo-${d.ordem}" maxlength="500"></label>` : `<p>${esc(d.situacao)}${d.motivo ? ' · ' + esc(d.motivo) : ''}</p>`}</fieldset>`).join('');
-  return `<dialog class="panel" open data-mix-dialog aria-labelledby="mix-dialog-title"><h2 id="mix-dialog-title">${esc(f.nome ?? '')}</h2><p>Protocolo / Protocol <span class="mono">${esc(f.protocolo ?? '')}</span> · ${esc(f.email ?? '')}</p>${f.observacoes ? `<p>${esc(f.observacoes)}</p>` : ''}<form data-mix-decisao>${itens}<div class="form-footer">${btn('Salvar / Save', 'salvar')}${btn('Fechar / Close', 'fechar')}</div></form></dialog>`;
+  const f = s.ficha, exclusao = f.modalidade === 'EXCLUSAO', travado = Boolean(s.busy);
+  const pend = (f.disciplinas ?? []).filter((d) => d.situacao === 'PENDENTE');
+  const escolhidas = pend.filter((d) => s.decisoes?.[d.ordem]).length;
+  const itens = (f.disciplinas ?? []).map((d) => {
+    const cab = `<div class="ger-item-cabeca"><strong>${codigosCopiaveis(d.codigo)}</strong><span class="ger-item-linha">${d.turma ? 'Turma ' + esc(d.turma) : 'Turma não informada'}</span></div>`;
+    if (d.situacao !== 'PENDENTE') return `<li class="ger-item ger-item-decidido">${cab}<div class="ger-item-resultado"><span class="ficha-selo ficha-selo-${d.situacao === 'INDEFERIDO' ? 'indeferido' : 'concluido'}">${esc(SITUACAO_ITEM[d.situacao] ?? d.situacao)}</span>${d.decidida_em ? `<small class="ger-item-quando">${esc(data(d.decidida_em))}</small>` : ''}</div>${d.motivo ? `<p class="ger-item-motivo trt-justificativa">Motivo / Reason: ${esc(d.motivo)}</p>` : ''}</li>`;
+    const escolha = s.decisoes?.[d.ordem];
+    const opcao = (v, rotulo) => `<label class="ger-decisao"><input type="radio" name="decisao-${d.ordem}" data-ordem="${d.ordem}" value="${v}" ${escolha === v ? 'checked' : ''} ${travado ? 'disabled' : ''}><span><strong>${rotulo}</strong></span></label>`;
+    const motivo = escolha === 'INDEFERIDO' ? `<label class="field" for="mix-motivo-${d.ordem}"><span>Motivo / Reason</span><input id="mix-motivo-${d.ordem}" name="motivo-${d.ordem}" data-ordem="${d.ordem}" maxlength="500" value="${esc(s.motivos?.[d.ordem] ?? '')}" ${travado ? 'disabled' : ''}></label>` : '';
+    return `<li class="ger-item">${cab}<fieldset class="ger-decisoes ger-decisoes-item" ${travado ? 'disabled' : ''}><legend class="visually-hidden">Decisão sobre ${esc(d.codigo)}</legend>${opcao('DEFERIDO', exclusao ? 'Excluir / Remove' : 'Incluir / Add')}${opcao('INDEFERIDO', exclusao ? 'Não excluir / Do not remove' : 'Não incluir / Do not add')}${escolha ? `<button type="button" class="btn btn-secondary" data-mix="desmarcar" data-ordem="${d.ordem}" ${travado ? 'disabled' : ''}>Desmarcar</button>` : ''}</fieldset>${motivo}</li>`;
+  }).join('');
+  const avisa = s.avisarAluno !== false && !f.ensaio;
+  const avisar = pend.length ? `<label class="ger-avisar"><input type="checkbox" name="avisar_aluno" ${avisa ? 'checked' : ''} ${travado || f.ensaio ? 'disabled' : ''}><span><strong>Avisar o aluno por e-mail / Email the student</strong><small>${esc(f.ensaio ? 'No ensaio, nenhum e-mail é enviado.' : avisa ? 'O aluno recebe o e-mail, em português e inglês, com o resultado das disciplinas decididas neste Salvar.' : 'Desmarcado: o aluno não recebe e-mail desta decisão.')}</small></span></label>` : '';
+  const dados = renderDadosFicha([
+    ['Pedido / Request', esc(exclusao ? 'Exclusão de disciplinas' : 'Inclusão de disciplinas')],
+    ['E-mail', esc(f.email ?? 'Não informado')],
+    ['Recebido em', esc(data(f.recebido_em))],
+    ['Identificação', esc(f.identificacao ?? '')],
+    f.observacoes ? ['Observações do aluno (acesso restrito)', esc(f.observacoes), { largo: true, classe: 'trt-justificativa' }] : null,
+  ]);
+  const corpo = `${aviso(s)}${ok(s)}${f.ensaio ? '<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>' : ''}${dados}<section class="ger-atendimento" aria-labelledby="mix-atendimento-titulo"><h3 id="mix-atendimento-titulo" class="ger-atendimento-titulo">${pend.length ? 'Atendimento' : 'Disciplinas'}</h3><ol class="ger-itens">${itens}</ol>${avisar}</section>`;
+  const rodape = `<div class="trt-actions"><button type="button" class="btn btn-secondary" data-mix="fechar">Fechar / Close</button>${pend.length ? `<button type="button" class="btn btn-primary" data-mix="salvar" ${travado || !escolhidas ? 'disabled' : ''}>Salvar / Save</button>` : ''}</div>`;
+  const sub = `${f.numero_usp ? nuspCopiavel(f.numero_usp) : ''} <span class="ficha-selo ficha-selo-${pend.length ? 'pendente' : 'concluido'}">${pend.length ? 'Pendente' : 'Concluído'}</span>`;
+  return renderFichaModal({ id: 'mix-ficha', kicker: 'Matrícula de intercambista / Exchange enrollment', titulo: f.nome ? `Pedido de ${f.nome}` : 'Pedido sem nome informado', subtitulo: sub, corpo, rodape, busy: s.busy, janela: false });
 }
 
 export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}) {
@@ -147,27 +191,32 @@ export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}
     finally { if (stamp === geracao) { s.busy = false; paint(); host.querySelector('[data-mix-receipt], [data-mix-error]')?.focus(); } }
   }
   async function salvar() {
-    const form = host.querySelector('[data-mix-decisao]');
-    if (!form || !s.ficha || s.busy) return;
+    const f = s.ficha;
+    if (!f || s.busy) return;
     const decisoes = [];
-    for (const item of s.ficha.disciplinas ?? []) {
+    for (const item of f.disciplinas ?? []) {
       if (item.situacao !== 'PENDENTE') continue;
-      const resultado = form.querySelector(`[name="decisao-${item.ordem}"]:checked`)?.value;
+      const resultado = s.decisoes?.[item.ordem];
       if (!resultado) continue;
-      const motivo = form.querySelector(`[name="motivo-${item.ordem}"]`)?.value ?? '';
+      const motivo = (s.motivos?.[item.ordem] ?? '').trim();
+      if (resultado === 'INDEFERIDO' && !motivo) { s.erro = `Escreva o motivo de ${item.codigo}. / Write the reason for ${item.codigo}.`; paint(); return; }
       decisoes.push({ ordem: item.ordem, resultado, ...(resultado === 'INDEFERIDO' ? { motivo } : {}) });
     }
     if (!decisoes.length) { s.erro = 'Marque ao menos uma disciplina. / Mark at least one course.'; paint(); return; }
+    const avisar = s.avisarAluno !== false && !f.ensaio;
     const stamp = geracao;
-    s.busy = true; s.erro = ''; paint();
+    s.busy = true; s.erro = ''; s.ok = ''; paint();
     try {
-      const r = await api.operacao('MIX.DECISOES.SALVAR', { id: s.ficha.id, versao: s.ficha.versao, decisoes });
+      const r = await api.operacao('MIX.DECISOES.SALVAR', { id: f.id, versao: f.versao, decisoes, avisar });
       if (stamp !== geracao) return;
-      s.ficha = null; s.ok = r.resultado?.avisos ? 'Decisão registrada e aviso colocado na fila. / Decision saved and notice queued.' : 'Decisão registrada. / Decision saved.';
+      s.decisoes = {}; s.motivos = {}; s.avisarAluno = true;
+      s.ok = f.ensaio ? 'Decisão registrada. / Decision saved.' : avisar ? 'Decisão registrada e aviso colocado na fila de envio. / Decision saved and notice queued.' : 'Decisão registrada sem aviso ao aluno. / Decision saved; the student was not emailed.';
       globalThis.dispatchEvent?.(new Event('gradip-atendimento-alterado'));
       await carregar();
+      if (stamp !== geracao) return;
+      s.ficha = (await api.operacao('MIX.PEDIDO.ABRIR', { id: f.id })).resultado;
     } catch (e) { if (stamp === geracao) s.erro = e.message; }
-    finally { if (stamp === geracao) { s.busy = false; paint(); } }
+    finally { if (stamp === geracao) { s.busy = false; paint(); host.querySelector('[data-mix-error], [data-trt-detail]')?.focus(); } }
   }
   return {
     operacaoPendente: () => Boolean(s.busy),
@@ -175,26 +224,34 @@ export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}
       if (host === el && modo === papel) return;
       abort?.abort(); geracao += 1; host = el; modo = papel;
       if (!host) return;
-      s = { carregando: true, draft: { modalidade: 'INCLUSAO', disciplinas: [{ codigo: '', turma: '' }], excluir: [] }, aba: 'INCLUSAO', termo: '' };
+      s = { carregando: true, draft: { modalidade: 'INCLUSAO', disciplinas: [{ codigo: '', turma: '' }], excluir: [] }, aba: 'INCLUSAO', termo: '', decisoes: {}, motivos: {}, avisarAluno: true };
       abort = new AbortController();
       const o = { signal: abort.signal };
       host.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-mix]');
-        if (!b || !host.contains(b)) return;
-        const a = b.dataset.mix;
+        const b = e.target.closest('[data-mix],[data-trt]');
+        if (!b || !host.contains(b) || b.disabled) return;
+        const a = b.dataset.mix ?? (b.dataset.trt === 'voltar' ? 'fechar' : b.dataset.trt);
         if (a === 'carregar') void carregar();
         else if (a === 'adicionar' && (s.draft.disciplinas ?? []).length < LIMITE_DISCIPLINAS) { lerAluno(host.querySelector('[data-mix-form]')); s.draft.disciplinas.push({ codigo: '', turma: '' }); onDirty(true); paint(); }
         else if (a === 'remover') { lerAluno(host.querySelector('[data-mix-form]')); s.draft.disciplinas = s.draft.disciplinas.filter((_, i) => i !== Number(b.dataset.linha)); if (!s.draft.disciplinas.length) s.draft.disciplinas = [{ codigo: '', turma: '' }]; paint(); }
         else if (a === 'enviar') void enviar();
         else if (a === 'novo') { s.recibo = null; paint(); }
         else if (a === 'aba') { s.aba = b.dataset.aba; s.ficha = null; s.termo = ''; void carregar(); }
-        else if (a === 'abrir') void (async () => { try { s.ficha = (await api.operacao('MIX.PEDIDO.ABRIR', { id: b.dataset.id })).resultado; s.erro = ''; paint(); host.querySelector('[data-mix-dialog]')?.focus(); } catch (err) { s.erro = modo === 'aluno' ? mensagemAluno(err.codigo) : err.message; paint(); } })();
-        else if (a === 'fechar') { s.ficha = null; paint(); }
+        else if (a === 'abrir') void (async () => { try { if (s.ficha?.id !== b.dataset.id) { s.decisoes = {}; s.motivos = {}; s.avisarAluno = true; } s.ok = ''; s.ultimoPedido = b.dataset.id; s.ficha = (await api.operacao('MIX.PEDIDO.ABRIR', { id: b.dataset.id })).resultado; s.erro = ''; paint(); host.querySelector('[data-trt-detail]')?.focus(); } catch (err) { s.erro = modo === 'aluno' ? mensagemAluno(err.codigo) : err.message; paint(); } })();
+        else if (a === 'fechar') { s.ficha = null; s.ok = ''; paint(); host.querySelector(`[data-trt="abrir"][data-id="${s.ultimoPedido}"]`)?.focus(); }
+        else if (a === 'desmarcar') { delete s.decisoes[Number(b.dataset.ordem)]; paint(); host.querySelector(`[name="decisao-${b.dataset.ordem}"]`)?.focus(); }
         else if (a === 'salvar' || a === 'buscar') { if (a === 'buscar') s.termo = host.querySelector('[name="termo"]')?.value ?? ''; if (a === 'salvar') void salvar(); else void carregar(); }
       }, o);
-      host.addEventListener('change', (e) => { if (e.target.name === 'modalidade') { s.draft.modalidade = e.target.value; paint(); } }, o);
-      host.addEventListener('keydown', (e) => { if (e.key === 'Escape' && s.ficha) { s.ficha = null; paint(); } }, o);
-      host.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.matches('[data-mix-decisao]')) void salvar(); else if (e.target.matches('[data-mix-busca]')) { s.termo = e.target.termo?.value ?? ''; void carregar(); } else void enviar(); }, o);
+      host.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t.name === 'modalidade') { s.draft.modalidade = t.value; paint(); return; }
+        if (modo !== 'equipe' || s.busy) return;
+        if (t.matches('[data-mix-filtro]')) { s.aba = t.value; s.ficha = null; s.termo = ''; s.ok = ''; void carregar(); return; }
+        if (/^decisao-\d+$/.test(t.name)) { s.decisoes[Number(t.dataset.ordem)] = t.value; s.erro = ''; paint(); host.querySelector(`[name="${t.name}"][value="${t.value}"]`)?.focus(); return; }
+        if (t.name === 'avisar_aluno') { s.avisarAluno = t.checked; paint(); host.querySelector('[name="avisar_aluno"]')?.focus(); }
+      }, o);
+      host.addEventListener('input', (e) => { const t = e.target; if (modo === 'equipe' && /^motivo-\d+$/.test(t.name)) s.motivos[Number(t.dataset.ordem)] = t.value; }, o);
+      host.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.matches('[data-mix-busca]')) { s.termo = e.target.termo?.value ?? ''; void carregar(); } else void enviar(); }, o);
       void carregar();
     },
   };

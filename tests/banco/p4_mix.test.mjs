@@ -142,3 +142,20 @@ test('MIX: decisão parcial mantém o pedido pendente e a segunda versão não s
   const quem = await um(c.db, 'SELECT decidida_por_pessoa_id AS quem FROM mix_itens WHERE solicitacao_id = ?1 AND ordem = 2', enviado.id);
   assert.equal(quem.quem, P.EQUIPE);
 });
+
+test('MIX: "Avisar o aluno por e-mail" desmarcado grava a decisão sem e-mail (16/12/2026)', async (t) => {
+  const c = await base(t);
+  await c.janela('MIX_INC');
+  const enviado = await corpo(await c.chamar('MIX.PEDIDO.ENVIAR', envio('INCLUSAO', [{ codigo: 'PST0004' }, { codigo: 'PSP0008', turma: '1' }])));
+  const equipe = await c.equipe();
+  const avisos = async () => (await um(c.db, "SELECT count(*) AS n FROM sol_notificacoes WHERE solicitacao_id = ?1 AND finalidade = 'AVISO'", enviado.id)).n;
+  const aberto = (await equipe('MIX.PEDIDO.ABRIR', { id: enviado.id })).resultado;
+  assert.equal((await equipe('MIX.DECISOES.SALVAR', { id: enviado.id, versao: aberto.versao, decisoes: [{ ordem: 1, resultado: 'DEFERIDO' }], avisar: 'nao' })).motivo, 'CAMPO_INVALIDO');
+  const sem = await equipe('MIX.DECISOES.SALVAR', { id: enviado.id, versao: aberto.versao, decisoes: [{ ordem: 1, resultado: 'DEFERIDO' }], avisar: false });
+  assert.equal(sem.resposta, 'SUCESSO', JSON.stringify(sem));
+  assert.equal(sem.resultado.avisos, 0);
+  assert.equal(await avisos(), 0);
+  const com = await equipe('MIX.DECISOES.SALVAR', { id: enviado.id, versao: sem.resultado.versao, decisoes: [{ ordem: 2, resultado: 'INDEFERIDO', motivo: 'Turma sem vagas' }], avisar: true });
+  assert.equal(com.resultado.estado_codigo, 'CONCLUIDO');
+  assert.equal(await avisos(), 1);
+});
