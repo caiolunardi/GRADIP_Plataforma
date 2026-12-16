@@ -48,7 +48,7 @@ test('Gerenciador TRT (B1): relatórios com totais e tabelas, mês no formato br
 });
 
 test('Gerenciador TRT: fechamento com Deferir ou Indeferir, aviso opcional e um Salvar (16/12/2026); motivo escapado e visível depois',()=>{
- const ficha={id:'p1',estado:'PENDENTE',versao:2,identificacao:'CONFIRMADA',nome:'Pessoa',email:'aluna@usp.br',email_contato:'outra@exemplo.invalid',eventos:[],avisos:[]};
+ const ficha={id:'p1',estado:'PENDENTE',versao:2,identificacao:'CONFIRMADA',nome:'Pessoa',email:'aluna@exemplo.invalid',email_contato:'outra@exemplo.invalid',eventos:[],avisos:[]};
  const base={filtro:'PENDENTE',pagina:0,context:{total:0,editar:1,pedidos:[]},motivoIndeferimento:'<img src=x onerror=1>'};
  const html=renderTrt({...base,ficha},'equipe');
  assert.ok(html.includes('>Atendimento</h3>'));assert.match(html,/name="decisao" value="DEFERIR"/);assert.match(html,/name="decisao" value="INDEFERIR"/);assert.match(html,/name="avisar_aluno" checked/);
