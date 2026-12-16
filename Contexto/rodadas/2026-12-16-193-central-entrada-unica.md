@@ -57,4 +57,8 @@
 
 Prints em `/mnt/project-files/ux-revisao/central/` e `/mnt/project-files/ux-revisao/depois-colacao/5-lista-cards-1440.png`.
 
+## Faixa à esquerda dos cards
+
+A pedido do responsável (16/12, 16h24), todos os cards dos gerenciadores, da Colação e da Central têm a faixa de 4 px na cor de destaque à esquerda, como a fila antiga da Central. É só a borda esquerda de `.ger-cartao` em `src/design/compacto.css`, que também vale para o card estático.
+
 Sem migration. Adaptador Apps Script sem mudança.

@@ -90,7 +90,7 @@ html:has(.ficha-modal){overflow:hidden}
 
 /* --- Fila em cartões (pedido de 16/12/2026, como no legado) ------------- */
 .ger-cartoes{list-style:none;margin:.25rem 0 0;padding:0;display:grid;gap:.4rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao{display:flex;align-items:center;gap:1rem;width:100%;min-height:0;padding:.55rem .9rem;text-align:left;font:inherit;color:inherit;background:var(--v3-paper);border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm,10px);cursor:pointer;transition:border-color .12s,box-shadow .12s,background-color .12s}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao{display:flex;align-items:center;gap:1rem;width:100%;min-height:0;padding:.55rem .9rem;text-align:left;font:inherit;color:inherit;background:var(--v3-paper);border:1px solid var(--v3-outline);border-left:4px solid var(--v3-accent);border-radius:var(--v3-r-sm,10px);cursor:pointer;transition:border-color .12s,box-shadow .12s,background-color .12s}
 .app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao:hover:not(:disabled){border-color:var(--gradip-link);box-shadow:0 0 0 1px var(--gradip-link),0 0 14px color-mix(in srgb,var(--gradip-link) 30%,transparent)}
 .app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao:focus-visible{outline:3px solid var(--v3-focus);outline-offset:2px}
 .app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao:disabled{cursor:default;opacity:.7}
@@ -99,7 +99,7 @@ html:has(.ficha-modal){overflow:hidden}
 .ger-cartao-linha{font-size:.8125rem;color:var(--v3-ink-secondary)}
 .ger-cartao-email{font-size:.8125rem;font-weight:600;color:var(--v3-affirm);overflow-wrap:anywhere}
 .ger-cartao .ficha-selo{flex:none}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao.ger-cartao-estatico{cursor:default;box-shadow:none;border-color:var(--v3-outline)}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao.ger-cartao-estatico{cursor:default;box-shadow:none;border-color:var(--v3-outline);border-left-color:var(--v3-accent)}
 
 /* --- Bloco Atendimento da ficha ------------------------------------------ */
 .ger-atendimento{margin:0 0 .85rem;padding:.75rem .9rem;border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm,10px);background:var(--v3-paper-muted)}
