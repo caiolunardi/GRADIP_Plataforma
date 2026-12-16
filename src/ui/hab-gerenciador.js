@@ -6,6 +6,7 @@ import {esc} from './escape.js';
 import {nuspCopiavel} from './copiar.js';
 import {haQuanto} from './notificacoes.js';
 import {renderAvisosTrt,renderIndeferirTrt} from './trt-gerenciador.js';
+import {renderFichaModal,renderDadosFicha,renderAbasFicha} from './ficha-modal.js';
 const data = v => v ? new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}) : '';
 const btn = (rotulo,acao,extra='') => `<button type="button" class="btn btn-secondary" data-trt="${acao}" ${extra}>${esc(rotulo)}</button>`; // S-03: rótulo escapado
 export const ROTA_HAB='#/servidor/gerenciador-habilitacoes';
@@ -69,8 +70,11 @@ export function proximoPassoHab(f,{editar=true}={}){
 }
 const TITULO_PASSO={acao:'Próximo passo',atencao:'Atenção',feito:'Situação',info:'Situação'};
 
+// Ficha em janela sobreposta (revisão de UX de 16/12/2026): dados em
+// "rótulo: valor", Histórico, Notas, E-mails e Indeferir em abas, e as ações
+// do dia a dia no rodapé fixo. Mesmas operações e conferências de antes.
 export function renderFichaHab(s) {
-  if(s.abrindo)return '<p role="status">Carregando o pedido…</p>';
+  if(s.abrindo)return renderFichaModal({id:'hab-ficha',kicker:'Pedido de abertura de habilitação',titulo:'Carregando o pedido…',corpo:'<p role="status">Carregando o pedido…</p>',carregando:true});
   const f=s.ficha;if(!f)return '';
   const editar=s.context?.editar!==0,leitura=Boolean(f.somente_leitura);
   const p=proximoPassoHab(f,{editar});
@@ -78,8 +82,34 @@ export function renderFichaHab(s) {
   const eventos=(f.eventos??[]).map(e=>`<li><strong>${esc(e.rotulo)}</strong><time datetime="${esc(e.ocorrido_em)}">${esc(data(e.ocorrido_em))}</time>${e.detalhe?`<span>${esc(e.detalhe)}</span>`:''}<span>Responsável: ${esc(e.responsavel??'Não registrado na trilha')}</span></li>`).join('');
   const programas=(f.programas??[]).map(x=>x.nome).join(', ')||'Não informado';
   const trancamento=f.realizou_trancamento===1?'Sim':f.realizou_trancamento===0?'Não':'Não informado';
-  const mudar=editar&&!leitura?btn(f.estado==='PENDENTE'?'Registrar conclusão':'Reabrir pedido','mudar',s.busy||f.identificacao!=='CONFIRMADA'?'disabled':''):'';
-  return `<section class="panel" tabindex="-1" data-trt-detail aria-busy="${Boolean(s.busy)}"><header class="trt-detail-head"><h2>Pedido de ${esc(f.nome)}</h2>${btn('Voltar à fila','voltar',s.busy?'disabled':'')}</header>${f.ensaio?'<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>':''}${passo}<dl><dt>Referência</dt><dd>${esc(f.protocolo??f.id)}</dd><dt>Situação</dt><dd>${esc(SITUACAO[f.estado]??f.estado)}</dd>${f.concluido_em?`<dt>Concluído em</dt><dd>${esc(data(f.concluido_em))}</dd>`:''}${f.estado==='INDEFERIDO'?`<dt>Motivo do indeferimento</dt><dd class="trt-justificativa">${esc(f.motivo_indeferimento??'Não registrado.')}</dd>`:''}<dt>Programa(s) pedido(s)</dt><dd>${esc(programas)}</dd><dt>Identificação</dt><dd>${esc(f.identificacao)}</dd><dt>Número USP</dt><dd>${nuspCopiavel(f.numero_usp)}</dd><dt>E-mail</dt><dd>${esc(f.email??'Não informado')}</dd><dt>Ingresso</dt><dd>${esc(f.ingresso_ano??'Não informado')}</dd><dt>Já trancou a matrícula</dt><dd>${esc(trancamento)}</dd><dt>Recebido em</dt><dd>${esc(data(f.recebido_em))}</dd><dt>Origem</dt><dd>${esc(origemDe(f.origem_planilha))}</dd><dt>Observações do aluno (acesso restrito)</dt><dd class="trt-justificativa">${esc(f.observacoes??'Não informadas.')}</dd></dl><h3>Histórico do atendimento</h3><p class="trt-section-hint">Datas no horário de Brasília. Cada conclusão, reabertura e nota fica registrada; vale a data da última conclusão.</p>${(f.eventos_total??0)>(f.eventos?.length??0)?`<p>Exibindo os últimos ${f.eventos.length} de ${esc(f.eventos_total)} eventos.</p>`:''}${eventos?`<ol class="trt-timeline">${eventos}</ol>`:'<p>Não há eventos registrados.</p>'}${renderNotasHab(s,f)}${f.ensaio||!editar||leitura?'':renderAvisoHab(s,f)}${editar&&!leitura&&f.estado==='PENDENTE'?renderIndeferirTrt(s,f):''}${editar&&!leitura&&f.estado==='CONCLUIDO'?'<p class="trt-section-hint">Reabra só para corrigir um engano. Ao concluir de novo, a nova data passa a valer; o histórico guarda as duas.</p>':''}<div class="trt-actions">${btn('Atualizar pedido','abrir',`data-id="${esc(f.id)}" ${s.busy?'disabled':''}`)}${mudar}</div></section>`;
+  const pendente=f.estado==='PENDENTE';
+  const mudar=editar&&!leitura?btn(pendente?'Registrar conclusão':'Reabrir pedido','mudar',s.busy||f.identificacao!=='CONFIRMADA'?'disabled':''):'';
+  const dados=renderDadosFicha([
+    ['Programa(s) pedido(s)',esc(programas)],
+    ['Situação',esc(SITUACAO[f.estado]??f.estado)],
+    f.concluido_em?['Concluído em',esc(data(f.concluido_em))]:null,
+    f.estado==='INDEFERIDO'?['Motivo do indeferimento',esc(f.motivo_indeferimento??'Não registrado.'),{largo:true,classe:'trt-justificativa'}]:null,
+    ['Identificação',esc(f.identificacao)],
+    ['E-mail',esc(f.email??'Não informado')],
+    ['Ingresso',esc(f.ingresso_ano??'Não informado')],
+    ['Já trancou a matrícula',esc(trancamento)],
+    ['Recebido em',esc(data(f.recebido_em))],
+    ['Origem',esc(origemDe(f.origem_planilha))],
+    ['Referência',`<code>${esc(f.protocolo??f.id)}</code>`],
+    ['Observações do aluno (acesso restrito)',esc(f.observacoes??'Não informadas.'),{largo:true,classe:'trt-justificativa'}],
+  ]);
+  const historicoHtml=`<p class="trt-section-hint">Datas no horário de Brasília. Cada conclusão, reabertura e nota fica registrada; vale a data da última conclusão.</p>${(f.eventos_total??0)>(f.eventos?.length??0)?`<p>Exibindo os últimos ${f.eventos.length} de ${esc(f.eventos_total)} eventos.</p>`:''}${eventos?`<ol class="trt-timeline">${eventos}</ol>`:'<p>Não há eventos registrados.</p>'}`;
+  const abas=renderAbasFicha([
+    {id:'historico',rotulo:'Histórico',contagem:f.eventos_total??f.eventos?.length??0,html:historicoHtml},
+    {id:'notas',rotulo:'Notas',contagem:(f.notas??[]).length,html:renderNotasHab(s,f)},
+    f.ensaio||!editar||leitura?null:{id:'emails',rotulo:'E-mails ao aluno',contagem:(f.avisos??[]).length,html:renderAvisoHab(s,f)},
+    editar&&!leitura&&pendente?{id:'indeferir',rotulo:'Indeferir',html:renderIndeferirTrt(s,f)}:null,
+  ],s.abaFicha,'hab-ficha');
+  const reabrir=editar&&!leitura&&f.estado==='CONCLUIDO'?'<p class="trt-section-hint">Reabra só para corrigir um engano. Ao concluir de novo, a nova data passa a valer; o histórico guarda as duas.</p>':'';
+  const corpo=`${renderAvisosTrt(s)}${f.ensaio?'<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>':''}${passo}${dados}${abas}${reabrir}`;
+  const rodape=`<div class="trt-actions">${btn('Atualizar pedido','abrir',`data-id="${esc(f.id)}" ${s.busy?'disabled':''}`)}${pendente?mudar.replace('btn-secondary','btn-primary'):mudar}</div>`;
+  const sub=`${nuspCopiavel(f.numero_usp)} <span class="ficha-selo ficha-selo-${esc(String(f.estado).toLowerCase())}">${esc(SITUACAO[f.estado]??f.estado)}</span>${historico(f)}`;
+  return renderFichaModal({id:'hab-ficha',kicker:'Pedido de abertura de habilitação',titulo:f.nome?`Pedido de ${f.nome}`:'Pedido sem nome informado',subtitulo:sub,corpo,rodape,busy:s.busy});
 }
 
 const PASSOS=['Abra o pedido e confira identificação, programa e observações.','Abra o programa do aluno no Júpiter.','Clique em "Registrar conclusão" ou indefira com o motivo.','Avise o aluno por e-mail de que a habilitação foi aberta.'];
@@ -89,11 +119,13 @@ export function renderGuiaHab(s) {
   if(!c.total&&!filtrada)return '<section class="trt-guia trt-guia-em-dia" aria-label="Situação da fila"><strong>Tudo em dia</strong><span>Nenhum pedido de abertura de habilitação aguarda atendimento.</span></section>';
   if(!c.total||filtrada||s.pagina)return '';
   const quem=c.total===1?'1 pedido aguarda atendimento':`${c.total} pedidos aguardam atendimento`;
-  const desde=primeiro?.recebido_em?` ${c.total===1?'Ele chegou':'O mais antigo chegou'} ${haQuanto(primeiro.recebido_em)}.`:'';
-  return `<section class="trt-guia" aria-labelledby="hab-guia-titulo"><div class="trt-guia-cabeca"><div><p class="trt-guia-kicker">POR ONDE COMEÇAR</p><h2 id="hab-guia-titulo">${esc(quem)}</h2><p>${c.total===1?'':'Atenda do mais antigo para o mais novo.'}${esc(desde)}</p></div>${primeiro&&c.editar!==0?btn(c.total===1?'Abrir o pedido':'Abrir o mais antigo','abrir',`data-id="${esc(primeiro.id)}" ${s.busy?'disabled':''}`).replace('btn-secondary','btn-primary'):''}</div><ol class="trt-guia-passos">${PASSOS.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>${c.editar===0?'<p class="trt-section-hint">Seu acesso permite consultar a fila. O atendimento é feito por quem tem permissão de edição.</p>':''}</section>`;
+  const desde=primeiro?.recebido_em?`${c.total===1?'Ele chegou':'O mais antigo chegou'} ${haQuanto(primeiro.recebido_em)}.`:'';
+  // Uma linha: contagem, idade do mais antigo e o atalho. Os passos ficam
+  // recolhidos em "Como atender" (revisão de UX de 16/12/2026).
+  return `<section class="trt-guia trt-guia-compacta" aria-labelledby="hab-guia-titulo"><div class="trt-guia-cabeca"><h2 id="hab-guia-titulo">${esc(quem)}</h2><p>${esc(desde)}</p>${primeiro&&c.editar!==0?btn(c.total===1?'Abrir o pedido':'Abrir o mais antigo','abrir',`data-id="${esc(primeiro.id)}" ${s.busy?'disabled':''}`).replace('btn-secondary','btn-primary'):''}</div><details class="trt-guia-como"><summary>Como atender</summary><ol class="trt-guia-passos">${PASSOS.map(p=>`<li>${esc(p)}</li>`).join('')}</ol></details>${c.editar===0?'<p class="trt-section-hint">Seu acesso permite consultar a fila. O atendimento é feito por quem tem permissão de edição.</p>':''}</section>`;
 }
 
 export function renderGerenciadorHab(s) {
   const opcao=(v,r,atual)=>`<option value="${v}" ${atual===v?'selected':''}>${r}</option>`;
-  return `<div data-trt-queue-message>${renderAvisosTrt(s)}</div><div data-trt-guia>${renderGuiaHab(s)}</div><section class="panel"><h2>Pedidos de abertura de habilitação</h2><form id="trt-busca"><fieldset class="trt-queue-filters" ${s.busy?'disabled':''}><legend class="visually-hidden">Filtrar pedidos</legend><label class="field trt-queue-search" for="trt-termo"><span>Buscar pedido</span><input id="trt-termo" type="search" name="termo" maxlength="100" value="${esc(s.termo??'')}" placeholder="Nome, número USP, e-mail ou referência" aria-describedby="trt-busca-hint"></label><label class="field" for="trt-estado"><span>Situação</span><select id="trt-estado" data-trt-filter name="estado">${opcao('PENDENTE','Pendentes',s.filtro)}${opcao('CONCLUIDO','Concluídos',s.filtro)}${opcao('INDEFERIDO','Indeferidos',s.filtro)}</select></label><label class="field" for="hab-programa"><span>Programa</span><select id="hab-programa" name="programa">${opcao('','Todos os programas',s.programa??'')}${PROGRAMAS_HAB.map(([v,r])=>opcao(v,r,s.programa)).join('')}</select></label><label class="field" for="trt-recebido-de"><span>Recebido de</span><input id="trt-recebido-de" type="date" name="recebido_de" value="${esc(s.recebido_de??'')}"></label><label class="field" for="trt-recebido-ate"><span>Recebido até</span><input id="trt-recebido-ate" type="date" name="recebido_ate" value="${esc(s.recebido_ate??'')}"></label><div class="trt-actions"><button class="btn btn-secondary" type="submit">Atualizar fila</button>${btn('Limpar filtros','limpar')}</div></fieldset></form><p id="trt-busca-hint" class="trt-section-hint">A busca atualiza enquanto você digita. Pendentes aparecem do mais antigo para o mais novo; concluídos, do mais recente. Os pedidos do histórico 2021–2022 aparecem em Concluídos, só para consulta.</p><div data-trt-resultados aria-busy="${Boolean(s.buscando)}">${renderFilaHab(s)}</div></section><div data-trt-ficha>${renderFichaHab(s)}</div><section class="panel" aria-labelledby="trt-relatorio-titulo"><h2 id="trt-relatorio-titulo">Relatórios</h2><div data-trt-relatorio aria-busy="${Boolean(s.gerandoRelatorio)}">${renderRelatorioHab(s)}</div><div class="trt-actions">${btn(s.relatorio?'Atualizar relatórios':'Gerar relatórios','relatorio',s.busy||s.gerandoRelatorio?'disabled':'')}</div></section>`;
+  return `<div data-trt-queue-message>${s.ficha||s.abrindo?'':renderAvisosTrt(s)}</div><div data-trt-guia>${renderGuiaHab(s)}</div><section class="panel trt-fila-compacta"><h2>Pedidos de abertura de habilitação</h2><form id="trt-busca"><fieldset class="trt-queue-filters" ${s.busy?'disabled':''}><legend class="visually-hidden">Filtrar pedidos</legend><label class="field trt-queue-search" for="trt-termo"><span>Buscar pedido</span><input id="trt-termo" type="search" name="termo" maxlength="100" value="${esc(s.termo??'')}" placeholder="Nome, número USP, e-mail ou referência" aria-describedby="trt-busca-hint"></label><label class="field" for="trt-estado"><span>Situação</span><select id="trt-estado" data-trt-filter name="estado">${opcao('PENDENTE','Pendentes',s.filtro)}${opcao('CONCLUIDO','Concluídos',s.filtro)}${opcao('INDEFERIDO','Indeferidos',s.filtro)}</select></label><label class="field" for="hab-programa"><span>Programa</span><select id="hab-programa" name="programa">${opcao('','Todos os programas',s.programa??'')}${PROGRAMAS_HAB.map(([v,r])=>opcao(v,r,s.programa)).join('')}</select></label><label class="field" for="trt-recebido-de"><span>Recebido de</span><input id="trt-recebido-de" type="date" name="recebido_de" value="${esc(s.recebido_de??'')}"></label><label class="field" for="trt-recebido-ate"><span>Recebido até</span><input id="trt-recebido-ate" type="date" name="recebido_ate" value="${esc(s.recebido_ate??'')}"></label><div class="trt-actions"><button class="btn btn-secondary" type="submit">Atualizar fila</button>${btn('Limpar filtros','limpar')}</div></fieldset></form><details class="trt-busca-ajuda"><summary>Como a fila é ordenada</summary><p id="trt-busca-hint" class="trt-section-hint">A busca atualiza enquanto você digita. Pendentes aparecem do mais antigo para o mais novo; concluídos, do mais recente. Os pedidos do histórico 2021–2022 aparecem em Concluídos, só para consulta.</p></details><div data-trt-resultados aria-busy="${Boolean(s.buscando)}">${renderFilaHab(s)}</div></section><div data-trt-ficha>${renderFichaHab(s)}</div><section class="panel trt-relatorios-compacto" aria-labelledby="trt-relatorio-titulo"><div class="trt-linha-titulo"><h2 id="trt-relatorio-titulo">Relatórios</h2>${btn(s.relatorio?'Atualizar relatórios':'Gerar relatórios','relatorio',s.busy||s.gerandoRelatorio?'disabled':'')}</div><div data-trt-relatorio aria-busy="${Boolean(s.gerandoRelatorio)}">${renderRelatorioHab(s)}</div></section>`;
 }

@@ -1,0 +1,128 @@
+/*
+ * Padrão compacto (revisão de UX de 16/12/2026), piloto no Gerenciador de
+ * Habilitações. Menos cartões e menos espaço vertical, dados em "rótulo:
+ * valor" e o pedido numa janela sobreposta arrastável, como no gerenciador
+ * do Apps Script. Só apresentação: nenhuma regra muda aqui.
+ */
+
+/* --- Página do gerenciador: menos respiro entre blocos ------------------ */
+/* Os seletores levam .app-shell[data-design-system] na frente porque o tema
+   v3 (v3-components.css) usa .app-shell[data-design-system="v3"] .panel/.btn/td. */
+.app-shell[data-design-system] [data-hab-host]{gap:.75rem}
+.app-shell[data-design-system] [data-hab-host] .panel:not(.ficha-modal-caixa){padding:1rem 1.125rem;margin-bottom:.75rem}
+.app-shell[data-design-system] [data-hab-host] .panel>h2{font-size:1.05rem;margin:0 0 .75rem}
+
+/* Botões mais baixos no computador; no celular ficam com 44 px para o toque. */
+@media (min-width:641px){.app-shell[data-design-system] [data-hab-host] .btn{min-height:2.25rem;padding:.35rem .9rem}}
+@media (min-width:641px){[data-identificacao-host][data-tipo=HAB] #identificacao-pedidos .btn{min-height:2.25rem;padding:.35rem .9rem}}
+
+/* Topo em uma linha: contagem, idade do mais antigo e o atalho. */
+.app-shell[data-design-system] [data-hab-host] .trt-guia-compacta.trt-guia-compacta{margin:0 0 .75rem;padding:.65rem 1rem}
+.trt-guia-compacta .trt-guia-cabeca{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem}
+.trt-guia-compacta h2{font-size:1rem;margin:0}
+.trt-guia-compacta .trt-guia-cabeca p{margin:0;color:var(--v3-ink-secondary);font-size:.875rem;flex:1 1 12rem}
+.trt-guia-como{margin-top:.35rem;font-size:.875rem}
+.trt-guia-como summary,.trt-busca-ajuda summary{cursor:pointer;color:var(--gradip-link);font-weight:600;font-size:.8125rem;width:max-content}
+.trt-guia-como .trt-guia-passos{margin-top:.5rem}
+.trt-guia-como .trt-guia-passos li{padding:.45rem .6rem}
+
+/* Filtros numa linha (quebram só quando falta largura). */
+.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-filters{grid-template-columns:minmax(14rem,2fr) repeat(4,minmax(8.5rem,1fr)) auto;gap:.5rem .75rem}
+.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-search,.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-filters .trt-actions{grid-column:auto}
+.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-filters .trt-actions{flex-wrap:nowrap;gap:.5rem}
+.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .field>span{font-size:.75rem;margin-bottom:.2rem}
+.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta :is(input,select){min-height:2.25rem;padding-block:.3rem}
+.trt-busca-ajuda{margin:.4rem 0 .25rem}
+.trt-busca-ajuda p{margin:.35rem 0 0}
+@media (max-width:1180px){.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-search{grid-column:1/-1}}
+@media (max-width:640px){.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-filters{grid-template-columns:minmax(0,1fr)}.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-filters .trt-actions{flex-wrap:wrap}}
+
+/* Tabela da fila: linhas baixas, botão sem quebrar. */
+.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta table{font-size:.875rem}
+.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta :is(th,td){padding:.4rem .6rem;vertical-align:middle}
+.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-filters .btn{white-space:nowrap;min-height:2.25rem;padding:.3rem .8rem}
+.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta td .btn{white-space:nowrap;min-height:2rem;padding:.25rem .7rem}
+.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta [data-trt-resultados]>p[role=status]{margin:.5rem 0;font-size:.8125rem;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] [data-hab-host] [data-trt-resultados] .trt-actions{margin-top:.5rem}
+
+/* Quadro de identificação (vem de outro módulo): só o da HAB, por enquanto. */
+[data-identificacao-host][data-tipo=HAB] #identificacao-pedidos{padding:1rem 1.125rem}
+[data-identificacao-host][data-tipo=HAB] #identificacao-pedidos>h2{font-size:1.05rem;margin:0 0 .35rem}
+[data-identificacao-host][data-tipo=HAB] #identificacao-pedidos>p{margin:0 0 .5rem;font-size:.875rem}
+
+/* Relatórios: título e botão na mesma linha. */
+.trt-linha-titulo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem}
+.trt-linha-titulo h2{margin:0;font-size:1.05rem}
+.trt-relatorios-compacto [data-trt-relatorio]>p{margin:.35rem 0 0;font-size:.875rem;color:var(--v3-ink-secondary)}
+.trt-relatorios-compacto [data-trt-relatorio]:not(:has(*)){display:none}
+
+/* --- Ficha do pedido em janela sobreposta ------------------------------- */
+html:has(.ficha-modal){overflow:hidden}
+/* Acima da faixa do ambiente (10000), abaixo dos diálogos de confirmação (20000) e dos avisos (22000). */
+.ficha-modal{position:fixed;inset:0;z-index:15000;display:grid;place-items:center;padding:1rem}
+.ficha-modal-fundo{position:absolute;inset:0;background:rgba(4,14,28,.55)}
+.app-shell .ficha-modal-caixa.panel{position:relative;display:flex;flex-direction:column;width:min(760px,100%);max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);padding:0;margin:0;overflow:hidden;border-radius:var(--v3-r-lg,14px);box-shadow:0 24px 64px rgba(0,0,0,.35);transform:translate(var(--ficha-dx,0px),var(--ficha-dy,0px))}
+.ficha-modal-caixa:focus{outline:none}
+.ficha-modal-caixa:focus-visible{outline:3px solid var(--v3-focus);outline-offset:2px}
+.ficha-modal-cabeca{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;padding:.85rem 1rem .75rem 1.25rem;border-bottom:1px solid var(--v3-outline);background:var(--v3-paper-raised);cursor:grab;user-select:none;touch-action:none}
+.ficha-arrastando .ficha-modal-cabeca{cursor:grabbing}
+.ficha-modal-kicker{margin:0;font-size:.6875rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--gradip-link)}
+.ficha-modal-cabeca h2{margin:.15rem 0 0;font-size:1.15rem;line-height:1.3;overflow-wrap:anywhere}
+.ficha-modal-sub{margin:.3rem 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;font-size:.875rem}
+.ficha-modal-titulos{min-width:0}
+.ficha-modal-botoes{display:flex;align-items:center;gap:.4rem;flex:none}
+.ficha-modal-botoes .btn{min-height:2rem;padding:.25rem .65rem;font-size:.8125rem}
+.ficha-modal-fechar{width:2.25rem;padding:0!important;font-size:1.25rem!important;line-height:1}
+.ficha-modal-corpo{overflow:auto;padding:.85rem 1.25rem 1rem;overscroll-behavior:contain}
+.ficha-modal-corpo>.notice,.ficha-modal-corpo>p.notice{margin:0 0 .6rem}
+.ficha-modal-corpo .trt-proximo{margin:0 0 .75rem;padding:.55rem .8rem}
+.ficha-modal-corpo .trt-proximo p{margin-top:.2rem;font-size:.875rem}
+.ficha-modal-rodape{display:flex;justify-content:flex-end;padding:.65rem 1.25rem;border-top:1px solid var(--v3-outline);background:var(--v3-paper-raised)}
+.ficha-modal-rodape .trt-actions{justify-content:flex-end;gap:.5rem}
+
+/* Situação como selo ao lado do nº USP. */
+.ficha-selo{display:inline-flex;align-items:center;padding:.1rem .55rem;border-radius:999px;font-size:.75rem;font-weight:700;border:1px solid var(--v3-outline);background:var(--v3-paper-muted)}
+.ficha-selo-pendente{color:var(--v3-caution);border-color:currentColor}
+.ficha-selo-concluido{color:var(--v3-affirm);border-color:currentColor}
+.ficha-selo-indeferido{color:var(--v3-critical);border-color:currentColor}
+
+/* Dados em "rótulo: valor", na mesma linha; duas colunas quando cabe. */
+.ficha-dados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem;margin:0 0 .75rem}
+.ficha-dado{display:grid;grid-template-columns:minmax(7.5rem,40%) minmax(0,1fr);gap:.75rem;align-items:baseline;padding:.32rem 0;border-bottom:1px solid var(--v3-outline)}
+.ficha-dado-largo{grid-column:1/-1;grid-template-columns:minmax(7.5rem,20%) minmax(0,1fr)}
+.ficha-modal .ficha-dados dt{font-size:.8125rem;font-weight:600;color:var(--v3-ink-secondary)}
+.ficha-modal .ficha-dados dd{margin:0;font-size:.875rem;font-weight:500;overflow-wrap:anywhere}
+.ficha-modal .ficha-dados dd code{font-size:.75rem}
+@media (max-width:640px){.ficha-dados{grid-template-columns:minmax(0,1fr)}.ficha-dado,.ficha-dado-largo{grid-template-columns:minmax(6.5rem,38%) minmax(0,1fr)}}
+/* No celular não há segundo monitor: sem o botão da janela separada, e a ficha ocupa a tela. */
+@media (max-width:640px){.ficha-modal-botoes [data-trt=janela]{display:none}.ficha-modal{padding:.5rem}.app-shell .ficha-modal-caixa.panel{max-height:calc(100dvh - 1rem)}.ficha-modal-cabeca{padding:.7rem .75rem .6rem 1rem}.ficha-modal-corpo{padding:.75rem 1rem}.ficha-modal-rodape{padding:.6rem 1rem}}
+
+/* Abas: Histórico, Notas, E-mails ao aluno, Indeferir. */
+.ficha-abas{margin-top:.25rem}
+.ficha-abas-lista{display:flex;flex-wrap:wrap;gap:.25rem;border-bottom:1px solid var(--v3-outline)}
+.ficha-abas-lista [role=tab]{appearance:none;border:0;background:none;color:var(--v3-ink-secondary);font:inherit;font-size:.875rem;font-weight:600;padding:.45rem .75rem;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;border-radius:6px 6px 0 0}
+.ficha-abas-lista [role=tab][aria-selected=true]{color:var(--v3-ink);border-bottom-color:var(--v3-accent)}
+.ficha-abas-lista [role=tab]:hover{color:var(--v3-ink);background:var(--v3-paper-muted)}
+.ficha-abas-lista [role=tab]:focus-visible{outline:3px solid var(--v3-focus);outline-offset:-3px}
+.ficha-aba-contagem{display:inline-block;min-width:1.25rem;padding:0 .35rem;border-radius:999px;background:var(--v3-paper-muted);font-size:.6875rem;text-align:center}
+.ficha-abas-painel{padding:.65rem 0 0}
+.ficha-abas-painel:focus-visible{outline:3px solid var(--v3-focus);outline-offset:2px}
+.ficha-abas-painel .trt-aviso{border-top:0;margin-top:0;padding-top:0}
+.ficha-abas-painel .trt-aviso>h3{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ficha-abas-painel .trt-aviso .field{margin-top:.5rem}
+.ficha-abas-painel .trt-section-hint{margin:.25rem 0 .5rem;font-size:.8125rem}
+.ficha-abas-painel .trt-timeline{margin:.25rem 0 0}
+.ficha-abas-painel .trt-timeline li{padding:.1rem 0 .6rem .85rem;gap:.1rem}
+.ficha-abas-painel textarea{min-height:5rem}
+
+/* --- Janela separada: só a ficha, sem moldura do portal ---------------- */
+html[data-janela=pedido]:has(.ficha-modal) body *{visibility:hidden}
+html[data-janela=pedido]:has(.ficha-modal) body .ficha-modal,html[data-janela=pedido]:has(.ficha-modal) body .ficha-modal *{visibility:visible}
+html[data-janela=pedido] .ficha-modal{padding:0;place-items:stretch;z-index:15000;background:var(--v3-canvas)}
+html[data-janela=pedido] .ficha-modal-fundo{display:none}
+html[data-janela=pedido] .app-shell .ficha-modal-caixa.panel{width:100%;max-height:none;height:100vh;height:100dvh;border-radius:0;box-shadow:none;transform:none}
+html[data-janela=pedido] .ficha-modal-cabeca{cursor:default}
+html[data-janela=pedido] .ficha-modal-corpo{flex:1 1 auto}
+
+@media print{.ficha-modal{position:static}.ficha-modal-fundo,.ficha-modal-botoes{display:none}.app-shell .ficha-modal-caixa.panel{max-height:none;box-shadow:none;transform:none}}

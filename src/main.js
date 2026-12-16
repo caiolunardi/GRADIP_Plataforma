@@ -42,7 +42,8 @@ import { criarControleHab } from './modules/abertura-habilitacoes.js';
 import { criarControleExc } from './modules/exclusao-disciplinas.js';
 import { criarControleMix } from './modules/intercambio.js';
 import { criarControleGh, PAPEL_DA_ROTA } from './modules/grade-horaria.js';
-import './design/grade-horaria.css';
+import './design/grade-horaria.css'
+import './design/compacto.css';
 import {criarControleColacao} from './modules/colacao.js';
 import {criarControleDiplomas} from './modules/diplomas.js';
 import {criarControleIdentificacao} from './modules/identificacao.js';
@@ -68,6 +69,7 @@ import { makePreviewUiState } from "./ui/view-state.js";
 import { renderSafely, renderFailureMarkup } from "./ui/render-guard.js";
 import { createDialogController } from "./ui/dialog.js";
 import { nextTabId } from "./ui/tabs.js";
+import { instalarFichaModal } from "./ui/ficha-modal.js";
 import { validateDemoForm,clearDemoFieldError,resetDemoFormValidation,showWorkflowFormErrors,clearWorkflowFieldError } from "./ui/fields.js";
 import { createToastController } from "./ui/toast.js";
 import { createDirtyGuard } from "./ui/dirty-guard.js";
@@ -508,6 +510,7 @@ window.addEventListener("resize",()=>{
 window.addEventListener("beforeunload",event=>{
  if(demoDirty.hasChanges()){event.preventDefault();event.returnValue="";}
 });
+instalarFichaModal(document);
 const initial=route();
 if(location.hash!==initial.canonical)history.replaceState(null,"",initial.canonical);
 state.view=initial.view;
