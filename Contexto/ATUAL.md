@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Etapa 2 da UX, piloto: formulário do TT compacto — rodada 195 (16/12/2026)
+
+O formulário do Trancamento total do aluno fica numa moldura só, com seções separadas por linha, dados em rótulo e valor e o envio logo depois da confirmação. Textos, campos e regras não mudam. A altura vai de 1.778 para 1.390 px no computador. Sem migration; adaptador sem mudança. **Aguarda aprovação dos prints; nada publicado.** [Registro da rodada](rodadas/2026-12-16-195-formulario-tt-compacto.md).
+
 ## Janela separada como ícone discreto — rodada 194 (16/12/2026)
 
 O botão "Abrir em janela separada" da ficha virou um ícone discreto ao lado do ×, e Intercambistas e BUSP também ganharam a janela separada. Também foi corrigida a abertura do pedido do BUSP pelo endereço. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-194-janela-separada-icone.md).

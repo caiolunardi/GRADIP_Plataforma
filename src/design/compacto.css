@@ -244,3 +244,57 @@ html[data-janela=pedido] .ficha-modal-corpo{flex:1 1 auto}
 .dip-cartoes>li>.ger-cartao{flex:1 1 auto;min-width:0}
 .app-shell[data-design-system] [data-central-host] a.ger-cartao{text-decoration:none;color:inherit}
 .central-cartao .central-servico{font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gradip-link)}
+
+/* Etapa 2 da revisão de UX (16/12/2026): formulário do aluno numa coluna só.
+   Piloto no Trancamento total. As seções deixam de ser cartões e passam a ser
+   separadas por título e linha fina, dentro de uma moldura única com a faixa
+   à esquerda dos cards. Identificação e abrangência em rótulo: valor. Textos,
+   campos e regras não mudam. */
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-fieldset{gap:0;background:var(--v3-paper);border:1px solid var(--v3-outline);border-left:4px solid var(--v3-accent);border-radius:var(--v3-r-sm,10px);padding:1rem 1.25rem}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-fieldset>.panel{margin:0;padding:.85rem 0;border:0;border-top:1px solid var(--v3-outline);border-radius:0;background:none;box-shadow:none}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-fieldset>.panel:first-of-type{border-top:0;padding-top:0}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-fieldset>.panel:last-of-type{padding-bottom:0}
+.app-shell[data-design-system] [data-trt-host] #trt-form .panel h2{font-size:1rem;line-height:1.3;margin:0 0 .3rem}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-request h2{font-size:1.125rem}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-kicker{margin:0 0 .1rem;font-size:.6875rem}
+.app-shell[data-design-system] [data-trt-host] #trt-form .panel p{margin:.2rem 0}
+.app-shell[data-design-system] [data-trt-host] #trt-form :is(.trt-guidance,.trt-section-hint){font-size:.8125rem;line-height:1.5;margin:.2rem 0}
+.app-shell[data-design-system] [data-trt-host] #trt-form :is(.trt-scope,.trt-applicant-summary){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem;margin:.4rem 0 .5rem;padding:0;background:none;border:0;border-radius:0}
+.app-shell[data-design-system] [data-trt-host] #trt-form :is(.trt-scope,.trt-applicant-summary)>div{display:grid;grid-template-columns:minmax(7.5rem,40%) minmax(0,1fr);gap:.75rem;align-items:baseline;padding:.32rem 0;border-bottom:1px solid var(--v3-outline)}
+.app-shell[data-design-system] [data-trt-host] #trt-form :is(.trt-scope,.trt-applicant-summary) dt{margin:0;font-size:.8125rem;font-weight:600;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] [data-trt-host] #trt-form :is(.trt-scope,.trt-applicant-summary) dd{margin:0;font-size:.875rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-corrections{margin-top:.35rem;padding:0;border:0}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-corrections>summary{font-size:.875rem}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-section-heading{display:flex;align-items:center;gap:.6rem;justify-content:flex-start}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-section-heading h2{margin:0}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-optional{font-size:.6875rem;padding:.1rem .5rem}
+.app-shell[data-design-system] [data-trt-host] #trt-form .field{gap:.3rem;margin:.35rem 0 0}
+.app-shell[data-design-system] [data-trt-host] #trt-form textarea{min-height:4.75rem}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-counter{margin:0;font-size:.75rem}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-check{margin-block:.35rem}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-field-error:empty{display:none}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-submit{border-top:0;margin-top:.35rem;padding-top:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-submit .btn{order:-1;min-height:42px}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-submit p{font-size:.8125rem;flex:1 1 16rem}
+.app-shell[data-design-system] [data-trt-host] .trt-meus{margin-top:1rem;padding:.85rem 1.25rem}
+.app-shell[data-design-system] [data-trt-host] .trt-meus .trt-actions .btn{min-height:2rem;padding:.25rem .75rem;font-size:.8125rem}
+.app-shell[data-design-system] [data-trt-host] .trt-meus>p{margin:.35rem 0 0;font-size:.875rem}
+.app-shell[data-design-system] [data-trt-host] .trt-meus>p.trt-section-hint{font-size:.8125rem;margin-top:.15rem}
+@media (max-width:640px){.app-shell[data-design-system] [data-trt-host] #trt-form .trt-fieldset{padding:.85rem .9rem}.app-shell[data-design-system] [data-trt-host] #trt-form :is(.trt-scope,.trt-applicant-summary){grid-template-columns:minmax(0,1fr)}.app-shell[data-design-system] [data-trt-host] #trt-form :is(.trt-scope,.trt-applicant-summary)>div{grid-template-columns:minmax(6.5rem,38%) minmax(0,1fr)}.app-shell[data-design-system] [data-trt-host] #trt-form .trt-submit .btn{width:100%}.app-shell[data-design-system] [data-trt-host] .trt-meus{padding:.85rem .9rem}}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-request>p:not([class]){font-size:.875rem}
+.app-shell[data-design-system] [data-trt-host] #trt-form .trt-scope{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.app-shell[data-design-system] [data-trt-host] .trt-meus .trt-linha-titulo h2{font-size:1rem;margin:0}
+.app-shell[data-design-system] [data-trt-host] .trt-meus .trt-linha-titulo .trt-actions{gap:.4rem}
+@media (max-width:640px){.app-shell[data-design-system] [data-trt-host] #trt-form .trt-scope{grid-template-columns:minmax(0,1fr)}}
+.app-shell[data-design-system] [data-trt-host] #trt-form .notice{margin:.5rem 0;padding:.55rem .9rem}
+.app-shell[data-design-system] [data-trt-host] #trt-form .notice p{margin:0}
+.app-shell[data-design-system] [data-trt-host] .trt-meus .trt-history{margin:.35rem 0 0}
+.app-shell[data-design-system] [data-trt-host] .trt-meus .trt-history li{padding:.45rem 0}
+.app-shell[data-design-system] [data-trt-host] [data-trt-receipt]{border-left:4px solid var(--v3-accent);padding:1rem 1.25rem}
+.app-shell[data-design-system] [data-trt-host] [data-trt-receipt] h2{font-size:1.125rem;margin:0 0 .3rem}
+.app-shell[data-design-system] [data-trt-host] [data-trt-receipt] p{margin:.25rem 0;font-size:.875rem}
+.app-shell[data-design-system] [data-trt-host] [data-trt-receipt] dl{display:grid;grid-template-columns:minmax(9rem,max-content) minmax(0,1fr);gap:0 1rem;margin:.5rem 0;max-width:44rem}
+.app-shell[data-design-system] [data-trt-host] [data-trt-receipt] :is(dt,dd){margin:0;padding:.32rem 0;border-bottom:1px solid var(--v3-outline);font-size:.875rem}
+.app-shell[data-design-system] [data-trt-host] [data-trt-receipt] dt{font-weight:600;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] [data-trt-host] [data-trt-receipt] dd{font-weight:600;overflow-wrap:anywhere}
+@media print{.app-shell[data-design-system] [data-trt-host] [data-trt-receipt]{border-left:0}.app-shell[data-design-system] [data-trt-host] [data-trt-receipt] :is(dt,dd){color:#000}}
