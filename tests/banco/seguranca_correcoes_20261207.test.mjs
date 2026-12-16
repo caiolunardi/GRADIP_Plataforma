@@ -276,7 +276,9 @@ test('S-03/S-04/SEG-006: documento, fallback da demonstração encerrada e API s
 });
 
 test('S-03: os botões dos gerenciadores escapam o rótulo', () => {
-  for (const f of ['src/ui/trt-gerenciador.js', 'src/ui/hab-gerenciador.js', 'src/ui/exc-gerenciador.js', 'src/ui/trp-gerenciador.js']) assert.match(fonte(f), /\$\{esc\(rotulo\)\}<\/button>/, f);
+  for (const f of ['src/ui/trt-gerenciador.js', 'src/ui/hab-gerenciador.js', 'src/ui/gerenciador-compacto.js', 'src/ui/decisao-disciplinas.js']) assert.match(fonte(f), /\$\{esc\(rotulo\)\}<\/button>/, f);
+  // Exclusão e Trancamento parcial montam os botões só pelo módulo comum (revisão de UX de 16/12/2026).
+  for (const f of ['src/ui/exc-gerenciador.js', 'src/ui/trp-gerenciador.js']) { assert.doesNotMatch(fonte(f), /<button/, f); assert.match(fonte(f), /criarGerenciadorPorDisciplina/, f); }
 });
 
 // ---- SEG-001: rotinas no portal publicado ----

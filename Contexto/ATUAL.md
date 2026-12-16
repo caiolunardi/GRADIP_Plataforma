@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Exclusão de disciplinas e Trancamento parcial no padrão compacto — rodada 189 (16/12/2026)
+
+Etapa 1 da revisão de UX, depois do TT (rodada 188). A fila vira cartões, e o pedido abre na janela sobreposta, sem Referência, Origem ou Histórico. O bloco Atendimento lista as disciplinas: cada pendente tem **Excluir**/**Trancar** ou **Indeferir** (com motivo). Há também **Avisar o aluno por e-mail**, disponível quando todas ficam decididas, e um **Salvar**. Notas e E-mails ficam em abas. `EXC.ITEM.DECIDIR` e `TRP.ITEM.DECIDIR` aceitam várias disciplinas num batch, com o aviso do resultado opcional, e a forma antiga continua valendo. Regras iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-189-exc-trp-padrao-compacto.md).
+
 ## Gerenciador do Trancamento total no padrão compacto — rodada 188 (16/12/2026)
 
 Etapa 1 da revisão de UX: o responsável aprovou o modelo da HAB e pediu o mesmo em todos os gerenciadores. O TT vem primeiro. A fila vira cartões, e o pedido abre na janela sobreposta, sem Referência nem Histórico. O fechamento é **Deferir**/**Indeferir**, **Avisar o aluno por e-mail** (opcional) e **Salvar**, e E-mails fica numa aba. `TRT.PEDIDO.CONCLUIR` e `TRT.PEDIDO.INDEFERIR` aceitam `avisar`, e o e-mail vai no mesmo batch da decisão, com a cópia ao contato. As peças comuns foram para `src/ui/gerenciador-compacto.js`, e a HAB passou a usá-las. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-188-trt-padrao-compacto.md).

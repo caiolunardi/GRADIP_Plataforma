@@ -24,7 +24,7 @@ export function resolveRoute(hash, fixedAudience=null){
  const pedido=estado!==null?new URLSearchParams(String(hash).split('?')[1]??'').get('pedido'):null;
  if(filtro&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(pedido??''))filtro+='&pedido='+pedido;
  // Janela separada da ficha do pedido (revisão de UX de 16/12/2026).
- if(filtro&&['gerenciador-habilitacoes','gerenciador-trancamento'].includes(id)&&new URLSearchParams(String(hash).split('?')[1]??'').get('janela')==='1')filtro+='&janela=1';
+ if(filtro&&['gerenciador-habilitacoes','gerenciador-trancamento','gerenciador-exclusao','gerenciador-trancamento-parcial'].includes(id)&&new URLSearchParams(String(hash).split('?')[1]??'').get('janela')==='1')filtro+='&janela=1';
  if(audience==='servidor'&&id==='diplomas'){
   const entrada=new URLSearchParams(String(hash).split('?')[1]??''),saida=new URLSearchParams();
   if(entrada.get('aba')==='pedidos')saida.set('aba','pedidos');
