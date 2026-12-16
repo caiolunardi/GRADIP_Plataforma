@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Central como entrada única e cards clicáveis — rodada 193 (16/12/2026)
+
+Fecha a etapa 1 da revisão de UX. O Painel dos Servidores leva à Central; a Central mostra a linha de pendentes por serviço e a fila em cards clicáveis, e o pedido abre na própria Central, na janela do gerenciador (TT, HAB, EXC, TRP, BUSP). Identificação a conferir segue para o gerenciador. A lista da Colação também vira cards, com a caixa de seleção ao lado. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-193-central-entrada-unica.md).
+
 ## Colação e diplomas mais enxuta — rodada 192 (16/12/2026)
 
 Etapa 1 da revisão de UX. A ficha continua página própria (decisão do responsável, 16/12), mais compacta: filtros numa linha com rótulo ao lado, tabela e operação em lote em menos espaço, etapas em trilha, campos em grade e botões na largura do texto. Só apresentação; regras e operações iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-192-colacao-padrao-compacto.md).

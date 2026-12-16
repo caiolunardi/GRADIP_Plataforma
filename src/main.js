@@ -35,11 +35,12 @@ import {criarControleNotificacoes} from './modules/notificacoes.js';
 import {totalPorModulo} from './ui/notificacoes.js';
 import {criarControleCentral} from './modules/central-notificacoes.js';
 import {pessoasAtivo,criarControlePessoas,podeAbrirEquipe} from './modules/pessoas.js';
-import { trtAtivo, criarControleTrt } from './modules/trancamento-total.js';
-import {criarControleBusp} from './modules/busp.js';
+import { trtAtivo, criarControleTrt, trtHost } from './modules/trancamento-total.js';
+import {criarControleBusp,buspHost} from './modules/busp.js';
+import {pedidoDaRota,semPedidoNaRota} from './modules/gerenciador-rota.js';
 import {destinoDoPortal} from '../shared/portal-acessos.mjs';
-import { criarControleHab } from './modules/abertura-habilitacoes.js';
-import { criarControleExc } from './modules/exclusao-disciplinas.js';
+import { criarControleHab, habHost } from './modules/abertura-habilitacoes.js';
+import { criarControleExc, excHost } from './modules/exclusao-disciplinas.js';
 import { criarControleMix } from './modules/intercambio.js';
 import { criarControleGh, PAPEL_DA_ROTA } from './modules/grade-horaria.js';
 import './design/grade-horaria.css'
@@ -47,7 +48,7 @@ import './design/compacto.css';
 import {criarControleColacao} from './modules/colacao.js';
 import {criarControleDiplomas} from './modules/diplomas.js';
 import {criarControleIdentificacao} from './modules/identificacao.js';
-import { criarControleTrp } from './modules/trancamento-parcial.js';
+import { criarControleTrp, trpHost } from './modules/trancamento-parcial.js';
 import {criarControleMeusPedidos} from './modules/meus-pedidos.js';
 import {criarControleDocumentos,ligarPreviaLocal} from './modules/anexos.js';
 import {criarControleFormularios} from './modules/formularios.js';
@@ -144,8 +145,12 @@ try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dir
  const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;const destino=destinoDoPortal(acesso??{});// Entrada (10/12/2026): a Central é a página inicial. Quem tem um só
  // subsistema (ou só a grade) vai direto para ele ao entrar; a página de
  // serviços (painel-servidores) segue acessível pelo endereço.
+ // Revisão de UX (decisão de 15/12/2026): o Painel dos Servidores sai; com o
+ // acesso confirmado, o endereço antigo leva à Central (ou ao único subsistema).
  const entrada=state.view==='painel-servidores'||(state.view==='central-notificacoes'&&!antes);
- if(state.audience==='servidor'&&entrada&&!['painel-servidores','central-notificacoes',state.view].includes(destino)){history.replaceState(null,'',rotaModulo(destino));state.view=destino;}filtrarAcessos();
+ if(state.audience==='servidor'&&entrada&&!['painel-servidores','central-notificacoes',state.view].includes(destino)){history.replaceState(null,'',rotaModulo(destino));state.view=destino;}
+ else if(state.audience==='servidor'&&state.view==='painel-servidores'&&acesso?.confirmada){history.replaceState(null,'',rotaModulo('central-notificacoes'));state.view='central-notificacoes';}
+ filtrarAcessos();
  if(antes!==Boolean(acesso?.confirmada)&&state.audience==='servidor'&&state.view!=='painel-servidores')queueMicrotask(()=>paintPage());
 }});}catch{console.warn('GRADIP: cadastro de pessoas indisponível.');}
 function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return;
@@ -167,7 +172,24 @@ function aplicarSelosNav(n=notificacoesController?.estado()){
 }
 try{if(trtAtivo())notificacoesController=criarControleNotificacoes({aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);centralController?.tarefasMudaram();if(['gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial','meus-pedidos'].includes(state.view))queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
 // Página da Central de notificações: as tarefas acima e a fila de pedidos.
-try{if(trtAtivo())centralController=criarControleCentral({notificacoes:()=>notificacoesController?.estado()??null,pedirTarefas:()=>void notificacoesController?.atualizar({forcar:true})});}catch{console.warn('GRADIP: página da central de notificações indisponível.');}
+// Central como entrada única (revisão de UX, 15–16/12/2026): o pedido abre na
+// própria Central. O gerenciador do serviço é montado num espaço da página em
+// que só a janela do pedido fica visível; o mesmo código, operações e
+// permissões do gerenciador. Devolve a função que o desmonta.
+const NA_CENTRAL={
+ TRT:()=>[trtController,trtHost(),(c,h)=>c.montar(h,'equipe','PENDENTE')],
+ HAB:()=>[habController,habHost(),(c,h)=>c.montar(h,'equipe','PENDENTE')],
+ EXC:()=>[excController,excHost(),(c,h)=>c.montar(h,'equipe','PENDENTE')],
+ TRP:()=>[trpController,trpHost(),(c,h)=>c.montar(h,'equipe','PENDENTE')],
+ BUSP:()=>[buspController,buspHost('graduacao'),(c,h)=>c.montar(h,'graduacao')],
+};
+function abrirNaCentral(servico,id,el){
+ const f=NA_CENTRAL[servico]?.();if(!f||!f[0]||!el)return null;const [c,html,montar]=f;
+ history.replaceState(null,'','#/servidor/central-notificacoes?pedido='+encodeURIComponent(id));
+ el.innerHTML=html;montar(c,el.firstElementChild);
+ return ()=>{c.montar(null,servico==='BUSP'?'graduacao':'equipe');el.innerHTML='';if(pedidoDaRota())history.replaceState(null,'',semPedidoNaRota());};
+}
+try{if(trtAtivo())centralController=criarControleCentral({notificacoes:()=>notificacoesController?.estado()??null,pedirTarefas:()=>void notificacoesController?.atualizar({forcar:true}),abrirNaCentral});}catch{console.warn('GRADIP: página da central de notificações indisponível.');}
 function mountCentral(){const host=document.querySelector('[data-central-host]');centralController?.montar(host,state.equipeAcesso);if(host)centralController?.definirConta(state.equipeAcesso);
  if(host){const chip=document.querySelector('.chip-test');if(chip)chip.textContent='Serviço conectado';const badge=document.querySelector('.beta-label');if(badge)badge.textContent='SERVIÇO CONECTADO';const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>';const footer=document.querySelector('.footer');if(footer)footer.textContent='GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos';}}
 const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.()||trtController?.operacaoPendente?.()||habController?.operacaoPendente?.()||excController?.operacaoPendente?.()||mixController?.operacaoPendente?.()||trpController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()||setoresController?.operacaoPendente?.()||estruturaController?.operacaoPendente?.()||regrasController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
@@ -215,6 +237,7 @@ function initShell(){
 }
 function aposPintar(){mountCentral();aplicarSelosNav();if(['gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial','meus-pedidos'].includes(state.view))notificacoesController?.marcarVisto();}
 function paintPage(){
+ if(state.audience==='servidor'&&state.view==='painel-servidores'&&state.equipeAcesso?.confirmada){history.replaceState(null,'',rotaModulo('central-notificacoes'));state.view='central-notificacoes';}
  const m=byId[state.view]||byId.inicio;
  const content=document.querySelector(".content-body");
  if(content){

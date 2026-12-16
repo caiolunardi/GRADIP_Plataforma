@@ -80,3 +80,19 @@ test('Contabilidade recebe a tarefa da perda/extravio',()=>{
  assert.equal(t.modulo,'painel-financeiro');assert.equal(t.titulo,'1 pedido de 2ª via do BUSP aguarda a Contabilidade');
  assert.deepEqual(tarefasBusp({servico:'BUSP_FIN',total:0}),[]);
 });
+
+test('Central como entrada única (16/12/2026): pendentes por serviço numa linha, fila em cards clicáveis e pedido aberto na própria página',()=>{
+ const filas={HAB:{total:1,pedidos:[{id:ID,nome:'Pessoa <Um>',numero_usp:'1000001',programas:'Licenciatura',recebido_em:'2026-12-02T10:00:00Z',estado:'PENDENTE'}]},TRT:{total:0,pedidos:[]}};
+ const html=renderCentral({filas,servico:''},{ativo:true,tarefas:[]},Date.parse('2026-12-07T12:00:00Z'));
+ assert.ok(html.indexOf('Pedidos pendentes')<html.indexOf('Para fazer'),'a fila vem antes das demais tarefas');
+ assert.match(html,/aria-label="Pendentes por serviço"/);
+ assert.match(html,/<ul class="ger-cartoes central-cartoes"/);
+ assert.match(html,/class="ger-cartao central-cartao"/);
+ assert.match(html,/data-central="abrir" data-servico="HAB" data-id="/);
+ assert.match(html,/Pessoa &lt;Um&gt;/);
+ assert.ok(!html.includes('target="_blank"'),'o portal não abre abas sozinho');
+ const vazia=renderCentral({filas:{TRT:{total:0,pedidos:[]}},servico:''},{ativo:true,tarefas:[]});
+ assert.match(vazia,/Nenhum pedido pendente nesta fila/);
+ const aviso=renderCentral({filas,servico:'',avisoEmbutido:{texto:'Não foi possível abrir o pedido aqui.',rota:'#/servidor/gerenciador-habilitacoes?estado=PENDENTE&pedido='+ID}},{ativo:true,tarefas:[]});
+ assert.match(aviso,/Abrir no gerenciador/);
+});

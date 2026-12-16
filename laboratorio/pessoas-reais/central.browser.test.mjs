@@ -22,7 +22,8 @@ const CAB='Carimbo de data/hora,Endereço de e-mail,Declaro ter lido as informa�
 // as três tarefas do popup não importa aqui; importa a fila e a conferência.
 const SEM_CADASTRO=['Requerente Fictícia Um','Requerente Fictício Dois','Requerente Fictícia Três','Requerente Fictício Quatro','Requerente Fictícia Cinco'];
 const CSV=[CAB,...SEM_CADASTRO.map((nome,i)=>`1${i}/03/2026 09:00:00,requerente${i}@exemplo.invalid,Sim,99000${i},${nome},,2022,Não,Licenciatura em Psicologia,,Pendente,,,,`)].join('\n');
-const PERMITIDAS=new Set(['gerenciador-habilitacoes','central-notificacoes']);
+// painel-servidores leva à Central desde a revisão de UX (15/12/2026).
+const PERMITIDAS=new Set(['gerenciador-habilitacoes','central-notificacoes','painel-servidores']);
 
 test('Pedidos só nos gerenciadores e na Central de notificações',{timeout:240000},async t=>{
  const f=await fixtureGoogle(),equipe='http://localhost:4491';
@@ -85,9 +86,10 @@ test('Pedidos só nos gerenciadores e na Central de notificações',{timeout:240
  assert.ok(await popup.locator('.notif-item').count()<=3);await popup.getByRole('link',{name:/Central de notificações/}).waitFor();await foto('3-popup');
  await popup.getByRole('link',{name:/Central de notificações/}).click();
 
- // 4. Central: fila em ordem de chegada; o clique abre a ficha no gerenciador.
- await p.getByRole('heading',{name:'Fila de pedidos',exact:true}).waitFor();await p.locator('.central-pedido').first().waitFor();
- const fila=await p.locator('.central-pedido strong').allInnerTexts();assert.deepEqual(fila,SEM_CADASTRO,'do mais antigo para o mais novo');
+ // 4. Central: fila em ordem de chegada. Pedido com identificação a conferir
+ // abre no gerenciador (a conferência fica no fim da página dele).
+ await p.getByRole('heading',{name:'Pedidos pendentes',exact:true}).waitFor();await p.locator('.central-pedido').first().waitFor();
+ const fila=await p.locator('.central-pedido .ger-cartao-nome').allInnerTexts();assert.deepEqual(fila,SEM_CADASTRO,'do mais antigo para o mais novo');
  assert.equal(await p.locator('.central-pedido .central-alerta').count(),SEM_CADASTRO.length);await foto('4-central');
  await p.locator('.central-pedido a').nth(1).click();
  await p.locator('[data-trt-detail]').getByRole('heading',{name:'Pedido de '+SEM_CADASTRO[1]}).waitFor();
