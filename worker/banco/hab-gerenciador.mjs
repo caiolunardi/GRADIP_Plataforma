@@ -46,11 +46,12 @@ const filtro=`s.tipo_codigo='HAB' AND s.estado_codigo=$estado
  OR lower(coalesce(s.email_envio,'')) LIKE $padrao ESCAPE '\\'
  OR lower(s.id) LIKE $padrao ESCAPE '\\' OR lower(coalesce(s.protocolo,'')) LIKE $padrao ESCAPE '\\')`;
 
+// O e-mail do pedido vai no cartão da fila, como no gerenciador do legado.
 // Pendentes do mais antigo para o mais novo (ordem de atendimento);
 // concluídos e indeferidos da decisão mais recente para a mais antiga.
 export function consultaFilaHab(real){
- return `SELECT json_object('pedidos',json((SELECT json_group_array(json_object('id',id,'protocolo',protocolo,'nome',nome,'numero_usp',numero_usp,'recebido_em',recebido_em,'estado',estado_codigo,'versao',versao,'identificacao',identificacao_estado,'programas',programas,'concluido_em',encerrado_em,'origem',origem_planilha,'ensaio',ensaio)) FROM
-   (SELECT s.id,s.protocolo,coalesce(p.nome,s.nome_informado) AS nome,coalesce(p.numero_usp,s.numero_usp_informado) AS numero_usp,s.recebido_em,s.estado_codigo,s.versao,s.identificacao_estado,${programasDoPedido('s.id')} AS programas,s.encerrado_em,h.origem_planilha,h.ensaio
+ return `SELECT json_object('pedidos',json((SELECT json_group_array(json_object('id',id,'protocolo',protocolo,'nome',nome,'numero_usp',numero_usp,'email',email,'recebido_em',recebido_em,'estado',estado_codigo,'versao',versao,'identificacao',identificacao_estado,'programas',programas,'concluido_em',encerrado_em,'origem',origem_planilha,'ensaio',ensaio)) FROM
+   (SELECT s.id,s.protocolo,coalesce(p.nome,s.nome_informado) AS nome,coalesce(p.numero_usp,s.numero_usp_informado) AS numero_usp,s.email_envio AS email,s.recebido_em,s.estado_codigo,s.versao,s.identificacao_estado,${programasDoPedido('s.id')} AS programas,s.encerrado_em,h.origem_planilha,h.ensaio
     ${origem} WHERE ${filtro} ORDER BY CASE WHEN $estado='PENDENTE' THEN s.recebido_em END ASC,s.encerrado_em DESC,s.recebido_em DESC,s.id LIMIT 50 OFFSET $offset))),
    'editar',${real?nivelMenuSql('gerenciador-habilitacoes')+'>=2':'1'},'total',(SELECT count(*) ${origem} WHERE ${filtro})) AS dados WHERE ${MARCA}`;
 }

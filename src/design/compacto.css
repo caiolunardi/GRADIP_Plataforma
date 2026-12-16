@@ -37,12 +37,8 @@
 @media (max-width:1180px){.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-search{grid-column:1/-1}}
 @media (max-width:640px){.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-filters{grid-template-columns:minmax(0,1fr)}.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-filters .trt-actions{flex-wrap:wrap}}
 
-/* Tabela da fila: linhas baixas, botão sem quebrar. */
-.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta table{font-size:.875rem}
-.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta :is(th,td){padding:.4rem .6rem;vertical-align:middle}
+/* Fila: botões dos filtros sem quebrar. */
 .app-shell[data-design-system] [data-hab-host] .trt-fila-compacta .trt-queue-filters .btn{white-space:nowrap;min-height:2.25rem;padding:.3rem .8rem}
-.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.app-shell[data-design-system] [data-hab-host] .trt-fila-compacta td .btn{white-space:nowrap;min-height:2rem;padding:.25rem .7rem}
 .app-shell[data-design-system] [data-hab-host] .trt-fila-compacta [data-trt-resultados]>p[role=status]{margin:.5rem 0;font-size:.8125rem;color:var(--v3-ink-secondary)}
 .app-shell[data-design-system] [data-hab-host] [data-trt-resultados] .trt-actions{margin-top:.5rem}
 
@@ -86,6 +82,34 @@ html:has(.ficha-modal){overflow:hidden}
 .ficha-selo-pendente{color:var(--v3-caution);border-color:currentColor}
 .ficha-selo-concluido{color:var(--v3-affirm);border-color:currentColor}
 .ficha-selo-indeferido{color:var(--v3-critical);border-color:currentColor}
+.ficha-selo-atencao{color:var(--v3-caution);border-style:dashed}
+
+/* --- Fila em cartões (pedido de 16/12/2026, como no legado) ------------- */
+.hab-cartoes{list-style:none;margin:.25rem 0 0;padding:0;display:grid;gap:.4rem}
+.app-shell[data-design-system] [data-hab-host] .hab-cartao{display:flex;align-items:center;gap:1rem;width:100%;min-height:0;padding:.55rem .9rem;text-align:left;font:inherit;color:inherit;background:var(--v3-paper);border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm,10px);cursor:pointer;transition:border-color .12s,box-shadow .12s,background-color .12s}
+.app-shell[data-design-system] [data-hab-host] .hab-cartao:hover:not(:disabled){border-color:var(--gradip-link);box-shadow:0 0 0 1px var(--gradip-link),0 0 14px color-mix(in srgb,var(--gradip-link) 30%,transparent)}
+.app-shell[data-design-system] [data-hab-host] .hab-cartao:focus-visible{outline:3px solid var(--v3-focus);outline-offset:2px}
+.app-shell[data-design-system] [data-hab-host] .hab-cartao:disabled{cursor:default;opacity:.7}
+.hab-cartao-texto{display:grid;gap:.1rem;flex:1 1 auto;min-width:0}
+.hab-cartao-nome{font-size:.9375rem}
+.hab-cartao-linha{font-size:.8125rem;color:var(--v3-ink-secondary)}
+.hab-cartao-email{font-size:.8125rem;font-weight:600;color:var(--v3-affirm);overflow-wrap:anywhere}
+.hab-cartao .ficha-selo{flex:none}
+
+/* --- Bloco Atendimento da ficha ------------------------------------------ */
+.hab-atendimento{margin:0 0 .85rem;padding:.75rem .9rem;border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm,10px);background:var(--v3-paper-muted)}
+.ficha-modal .hab-atendimento h3.hab-atendimento-titulo,.hab-atendimento h3{margin:0 0 .5rem;font-size:.8125rem;text-transform:uppercase;letter-spacing:.06em;color:var(--gradip-link)}
+.hab-decisoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:0 0 .6rem;padding:0;border:0;min-width:0}
+.hab-decisao,.hab-avisar{display:flex;align-items:flex-start;gap:.55rem;cursor:pointer}
+.hab-decisao{padding:.5rem .65rem;border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm,10px);background:var(--v3-paper)}
+.hab-decisao:has(input:checked){border-color:var(--gradip-link);box-shadow:0 0 0 1px var(--gradip-link)}
+.hab-decisao input,.hab-avisar input{margin:.2rem 0 0;width:1.05rem;height:1.05rem;flex:none;accent-color:var(--gradip-link)}
+.hab-decisao span,.hab-avisar span{display:grid;gap:.1rem}
+.hab-decisao small,.hab-avisar small{font-size:.8125rem;color:var(--v3-ink-secondary)}
+.hab-decisoes:disabled .hab-decisao,.hab-avisar:has(input:disabled){cursor:default;opacity:.7}
+.hab-atendimento .field{margin:0 0 .25rem}
+.hab-atendimento .trt-section-hint{margin:0 0 .6rem}
+@media (max-width:640px){.hab-decisoes{grid-template-columns:minmax(0,1fr)}.app-shell[data-design-system] [data-hab-host] .hab-cartao{flex-wrap:wrap;gap:.4rem}}
 
 /* Dados em "rótulo: valor", na mesma linha; duas colunas quando cabe. */
 .ficha-dados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem;margin:0 0 .75rem}

@@ -132,6 +132,33 @@ test('HAB: aviso separado do concluir, com os programas no texto; indeferir mand
  assert.equal(meus.total,2);assert.equal(meus.resumo.indeferidos,1);
 });
 
+test('HAB: fechamento numa operação com aviso opcional (revisão de UX de 16/12/2026)',async t=>{
+ const c=await criar(t);const operar=await c.equipe();
+ const avisos=async(id,f)=>(await um(c.db,'SELECT count(*) AS n FROM sol_notificacoes WHERE solicitacao_id=?1 AND finalidade=?2',id,f)).n;
+ // Deferir com aviso: conclusão e e-mail no mesmo batch.
+ const d=dados({programas:['BACHARELADO']});assert.equal((await c.chamar('HAB.PEDIDO.ENVIAR',d)).status,200);
+ assert.equal((await operar('HAB.PEDIDO.CONCLUIR',{id:d.id,versao:1,avisar:'sim'})).motivo,'CAMPO_INVALIDO');
+ assert.equal((await operar('HAB.PEDIDO.CONCLUIR',{id:d.id,versao:1,avisar:true})).resposta,'SUCESSO');
+ const s=await um(c.db,'SELECT estado_codigo,encerrado_em FROM sol_solicitacoes WHERE id=?1',d.id);assert.equal(s.estado_codigo,'CONCLUIDO');assert.ok(s.encerrado_em);
+ assert.equal(await avisos(d.id,'AVISO_CONCLUSAO'),1);
+ const m=await um(c.db,"SELECT m.corpo_texto FROM int_mensagens AS m JOIN sol_notificacoes AS n ON n.mensagem_id=m.id WHERE n.solicitacao_id=?1 AND n.finalidade='AVISO_CONCLUSAO'",d.id);
+ assert.match(m.corpo_texto,/a habilitação de Bacharelado em Psicologia foi aberta conforme solicitado/);
+ // Deferir sem aviso: só conclui.
+ const d2=dados({programas:['LICENCIATURA']});assert.equal((await c.chamar('HAB.PEDIDO.ENVIAR',d2)).status,200);
+ assert.equal((await operar('HAB.PEDIDO.CONCLUIR',{id:d2.id,versao:1,avisar:false})).resposta,'SUCESSO');assert.equal(await avisos(d2.id,'AVISO_CONCLUSAO'),0);
+ // Indeferir sem aviso: sem e-mail, mas o motivo fica para o aluno em Meus pedidos.
+ const d3=dados({programas:['BACHARELADO'],ciente_pendente:true});assert.equal((await c.chamar('HAB.PEDIDO.ENVIAR',d3)).status,200);
+ assert.equal((await operar('HAB.PEDIDO.INDEFERIR',{id:d3.id,versao:1,motivo:'MOTIVO_FICTICIO_SEM_EMAIL',avisar:1})).motivo,'CAMPO_INVALIDO');
+ assert.equal((await operar('HAB.PEDIDO.INDEFERIR',{id:d3.id,versao:1,motivo:'MOTIVO_FICTICIO_SEM_EMAIL',avisar:false})).resposta,'SUCESSO');
+ assert.equal(await avisos(d3.id,'AVISO_REJEICAO'),0);
+ const meus=(await c.chamar('TRT.FORMULARIO.CONSULTAR',{acompanhamento:true,pedido_id:d3.id})).corpo.resultado;
+ assert.equal(meus.detalhe.motivo_indeferimento,'MOTIVO_FICTICIO_SEM_EMAIL');
+ // Indeferir com aviso explícito: igual ao padrão.
+ const d4=dados({programas:['LICENCIATURA'],ciente_pendente:true});assert.equal((await c.chamar('HAB.PEDIDO.ENVIAR',d4)).status,200);
+ assert.equal((await operar('HAB.PEDIDO.INDEFERIR',{id:d4.id,versao:1,motivo:'MOTIVO_FICTICIO_COM_EMAIL',avisar:true})).resposta,'SUCESSO');
+ assert.equal(await avisos(d4.id,'AVISO_REJEICAO'),1);
+});
+
 test('HAB: pedido da planilha 2021–2022 é só leitura (HAB-R08)',async t=>{
  const c=await criar(t);const id=novo();
  await c.db.batch([

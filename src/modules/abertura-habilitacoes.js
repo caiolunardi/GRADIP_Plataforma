@@ -161,7 +161,7 @@ export function criarControleHab({config=trtConfig,onDirty=()=>{}}={}){
     if(a==='anterior'||a==='proxima'){consultaFicha++;s.ficha=null;s.abrindo=null;atualizarFicha();s.pagina=Math.max(0,s.pagina+(a==='anterior'?-1:1));await carregar();return;}
     const stamp=geracao,fichaAtual=++consultaFicha;
     try{
-      if(a==='abrir'){if(s.ficha?.id!==b.dataset.id){s.abaFicha=null;s.reenvio=null;s.avisoTexto='';s.notaTexto='';s.motivoIndeferimento='';s.confirmarIndeferir=false;}s.ultimoPedido=b.dataset.id;s.abrindo=b.dataset.id;s.erro='';s.ok='';atualizarFicha();await reabrirFicha(b.dataset.id,stamp,fichaAtual);}
+      if(a==='abrir'){if(s.ficha?.id!==b.dataset.id){s.abaFicha=null;s.reenvio=null;s.avisoTexto='';s.notaTexto='';s.motivoIndeferimento='';s.decisao=null;s.avisarAluno=true;s.confirmarReabrir=false;}s.ultimoPedido=b.dataset.id;s.abrindo=b.dataset.id;s.erro='';s.ok='';atualizarFicha();await reabrirFicha(b.dataset.id,stamp,fichaAtual);}
       if(a==='nota'&&s.ficha){const f=s.ficha,texto=(s.notaTexto??'').trim();if(!texto){s.erro='Escreva a nota antes de acrescentar.';return;}
         s.busy=true;s.erro='';s.ok='';paint();await api.operacao('HAB.NOTA.ACRESCENTAR',{id:f.id,texto});if(stamp!==geracao)return;s.notaTexto='';s.ok='Nota acrescentada.';await reabrirFicha(f.id,stamp,fichaAtual);}
       if(a==='avisar'&&s.ficha){const f=s.ficha,modelo=b.dataset.modelo==='LIVRE'?'LIVRE':'ATENDIDO',texto=(s.avisoTexto??'').trim();
@@ -170,12 +170,18 @@ export function criarControleHab({config=trtConfig,onDirty=()=>{}}={}){
         try{await api.operacao('HAB.ALUNO.AVISAR',{id:f.id,versao:f.versao,modelo,...(modelo==='LIVRE'?{texto}:{}),...(s.reenvio===modelo?{reenviar:true}:{})});s.reenvio=null;if(modelo==='LIVRE')s.avisoTexto='';s.ok='Aviso colocado na fila de envio.';avisar();}
         catch(e){if(e.codigo!=='AVISO_JA_ENVIADO')throw e;s.reenvio=modelo;s.erro=e.message;}
         if(stamp!==geracao)return;await reabrirFicha(f.id,stamp,fichaAtual);}
-      if(a==='indeferir'&&s.ficha){const f=s.ficha,motivo=(s.motivoIndeferimento??'').trim();
-        if(motivo.length<10){s.erro='Escreva o motivo do indeferimento, com pelo menos 10 caracteres.';s.confirmarIndeferir=false;return;}
-        if(!s.confirmarIndeferir){s.confirmarIndeferir=true;s.erro='';s.ok=f.ensaio?'Confira o motivo e clique de novo para indeferir.':'Confira o motivo e clique de novo: o aluno recebe este texto por e-mail.';return;}
+      // Fechamento numa operação (revisão de UX de 16/12/2026): Deferir conclui
+      // e Indeferir registra o motivo; o e-mail vai só se "Avisar o aluno"
+      // estiver marcado, no mesmo batch da decisão.
+      if(a==='salvar'&&s.ficha){const f=s.ficha,decisao=s.decisao,motivo=(s.motivoIndeferimento??'').trim(),avisarAluno=s.avisarAluno!==false&&!f.ensaio;
+        if(!['DEFERIR','INDEFERIR'].includes(decisao)){s.erro='Escolha Deferir ou Indeferir antes de salvar.';return;}
+        if(decisao==='INDEFERIR'&&motivo.length<10){s.erro='Escreva o motivo do indeferimento, com pelo menos 10 caracteres.';return;}
         cancelarBusca();s.busy=true;s.erro='';s.ok='';paint();
-        try{await api.operacao('HAB.PEDIDO.INDEFERIR',{id:f.id,versao:f.versao,motivo});}finally{s.confirmarIndeferir=false;}
-        if(stamp!==geracao)return;s.motivoIndeferimento='';avisar();s.ok=f.ensaio?'Pedido indeferido.':'Pedido indeferido. O aviso ao aluno está na fila de envio.';await carregar();if(stamp!==geracao||!s.context)return;await reabrirFicha(f.id,stamp,fichaAtual);}
+        await api.operacao(decisao==='DEFERIR'?'HAB.PEDIDO.CONCLUIR':'HAB.PEDIDO.INDEFERIR',{id:f.id,versao:f.versao,...(decisao==='INDEFERIR'?{motivo}:{}),avisar:avisarAluno});
+        if(stamp!==geracao)return;
+        s.decisao=null;s.motivoIndeferimento='';s.avisarAluno=true;avisar();
+        s.ok=(decisao==='DEFERIR'?'Pedido deferido.':'Pedido indeferido.')+(f.ensaio?'':avisarAluno?' O e-mail ao aluno está na fila de envio.':' O aluno não foi avisado por e-mail.');
+        await carregar();if(stamp!==geracao||!s.context)return;await reabrirFicha(f.id,stamp,fichaAtual);}
       if(a==='mudar'&&s.ficha){const f=s.ficha;
         if(f.estado!=='PENDENTE'&&!s.confirmarReabrir){s.confirmarReabrir=true;s.ok='Reabra só para corrigir um engano. Clique de novo para reabrir; a próxima conclusão passa a valer como data de conclusão.';return;}
         cancelarBusca();s.busy=true;s.erro='';s.ok='';s.confirmarReabrir=false;paint();
@@ -197,7 +203,7 @@ export function criarControleHab({config=trtConfig,onDirty=()=>{}}={}){
       host.addEventListener('click',event=>{void acao(event);},options);
       host.addEventListener('submit',event=>{if(event.target.id==='trt-busca'){event.preventDefault();if(!s.busy)buscar(true);return;}if(event.target.id==='hab-form'){event.preventDefault();void enviar();}},options);
       host.addEventListener('input',event=>{const t=event.target;
-        if(modo==='equipe'){if(t.name==='aviso_texto'){s.avisoTexto=t.value;return;}if(t.name==='nota_texto'){s.notaTexto=t.value;return;}if(t.name==='indeferir_motivo'){s.motivoIndeferimento=t.value;s.confirmarIndeferir=false;return;}if(t.name==='termo'&&!s.busy){s.termo=t.value;if(!event.isComposing)buscar();else cancelarBusca();}return;}
+        if(modo==='equipe'){if(t.name==='aviso_texto'){s.avisoTexto=t.value;return;}if(t.name==='nota_texto'){s.notaTexto=t.value;return;}if(t.name==='indeferir_motivo'){s.motivoIndeferimento=t.value;return;}if(t.name==='termo'&&!s.busy){s.termo=t.value;if(!event.isComposing)buscar();else cancelarBusca();}return;}
         if(!t.name)return;
         if(t.name==='programa'){const atual=new Set(s.draft.programas??[]);t.checked?atual.add(t.value):atual.delete(t.value);s.draft.programas=[...atual];onDirty(true);paint();return;}
         if(t.name==='realizou_trancamento'){s.draft.realizou_trancamento=t.value==='sim';onDirty(true);return;}
@@ -207,6 +213,8 @@ export function criarControleHab({config=trtConfig,onDirty=()=>{}}={}){
       host.addEventListener('change',event=>{const t=event.target;if(modo==='equipe'){if(s.busy)return;
           if(t.matches('[data-trt-filter]')){s.filtro=t.value;globalThis.history?.replaceState(null,'',ROTA_HAB+'?estado='+s.filtro);buscar(true);}
           else if(t.name==='programa'){s.programa=t.value;buscar(true);}
+          else if(t.name==='decisao'||t.name==='avisar_aluno'){if(t.name==='decisao')s.decisao=t.value;else s.avisarAluno=t.checked;s.erro='';atualizarFicha();
+            host.querySelector(t.name==='decisao'?`[name="decisao"][value="${s.decisao}"]`:'[name="avisar_aluno"]')?.focus();}
           else if(['recebido_de','recebido_ate'].includes(t.name)){s[t.name]=t.value;buscar(true);}return;}
         if(t.name==='divergencia')for(const [name,chave] of [['nome_informado','nome'],['numero_usp_informado','numero_usp'],['ingresso_ano','ingresso_ano']]){const el=host.querySelector(`[name="${name}"]`);if(el)el.readOnly=!t.checked&&Boolean(s.context[chave]);}
       },options);
