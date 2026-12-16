@@ -91,7 +91,7 @@ export function renderExc(s,modo='aluno'){
       <section class="panel trt-confirmation"><div class="trt-submit"><p class="trt-section-hint">Confira as disciplinas antes de enviar.</p><button type="submit" class="btn btn-primary" ${locked||!c.aberto?'disabled':''}>${s.busy?'Enviando…':'Enviar pedido de exclusão'}</button></div></section>
     </fieldset></form>
     ${s.incerto?`<section class="notice notice-warning"><p>A resposta do envio não foi confirmada. O pedido pode ter sido recebido. A tentativa abaixo usa a mesma referência para evitar duplicação.</p>${btn('Confirmar o mesmo envio','repetir',s.busy?'disabled':'')}</section>`:''}
-    <section class="panel"><h2>Meus pedidos de exclusão de disciplinas</h2>${own?`<ul class="trt-history">${own}</ul>`:'<p>Você ainda não tem pedidos de exclusão registrados.</p>'}${btn('Atualizar meus pedidos','carregar',locked?'disabled':'')} <a class="btn btn-secondary" href="#/aluno/meus-pedidos">Acompanhar todos os meus pedidos</a></section>`;
+    <section class="panel trt-meus"><div class="trt-linha-titulo"><h2>Meus pedidos de exclusão de disciplinas</h2><div class="trt-actions">${btn('Atualizar meus pedidos','carregar',locked?'disabled':'')} <a class="btn btn-secondary" href="#/aluno/meus-pedidos">Acompanhar todos os meus pedidos</a></div></div>${own?`<ul class="trt-history">${own}</ul>`:'<p>Você ainda não tem pedidos de exclusão registrados.</p>'}</section>`;
 }
 
 export function criarControleExc({config=trtConfig,onDirty=()=>{}}={}){

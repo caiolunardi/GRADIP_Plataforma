@@ -1,8 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
+## Etapa 2 da UX: todos os formulários do aluno compactos — rodada 196 (16/12/2026)
+
+O padrão do piloto do TT, aprovado em 16/12, foi levado a Habilitação, Exclusão, Parcial, Colação, Add & Drop, BUSP e Meus pedidos, este agora em cards clicáveis. Muda só a apresentação. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-196-formularios-compactos.md).
+
 ## Etapa 2 da UX, piloto: formulário do TT compacto — rodada 195 (16/12/2026)
 
-O formulário do Trancamento total do aluno fica numa moldura só, com seções separadas por linha, dados em rótulo e valor e o envio logo depois da confirmação. Textos, campos e regras não mudam. A altura vai de 1.778 para 1.390 px no computador. Sem migration; adaptador sem mudança. **Aguarda aprovação dos prints; nada publicado.** [Registro da rodada](rodadas/2026-12-16-195-formulario-tt-compacto.md).
+O formulário do Trancamento total do aluno fica numa moldura só, com seções separadas por linha, dados em rótulo e valor e o envio logo depois da confirmação. Textos, campos e regras não mudam. A altura vai de 1.778 para 1.390 px no computador. Sem migration; adaptador sem mudança. **Prints aprovados em 16/12 (18h03); nada publicado.** [Registro da rodada](rodadas/2026-12-16-195-formulario-tt-compacto.md).
 
 ## Janela separada como ícone discreto — rodada 194 (16/12/2026)
 

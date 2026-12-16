@@ -39,28 +39,28 @@ function renderAluno(s) {
   const c = s.context;
   const d = s.draft;
   const aberto = d.modalidade === 'EXCLUSAO' ? c.exclusao_aberta === 1 : c.inclusao_aberta === 1;
-  const linhas = (d.disciplinas ?? []).map((item, i) => `<div class="field-grid"><label class="field"><span>${T.disciplina.pt} ${i + 1} / ${T.disciplina.en} ${i + 1}</span><input name="codigo" data-linha="${i}" maxlength="80" value="${esc(item.codigo)}" placeholder="${junto(T.codigoPlaceholder)}" required></label><label class="field"><span>${junto(T.turma)}</span><input name="turma" data-linha="${i}" maxlength="20" value="${esc(item.turma)}" placeholder="${junto(T.turmaPlaceholder)}"></label>${btn(junto(T.remover), 'remover', `data-linha="${i}"`)}</div>`).join('');
-  const caixas = (c.matriculadas ?? []).map((m) => `<label class="field"><input type="checkbox" name="excluir" value="${esc(m.chave)}" data-codigo="${esc(m.codigo)}" data-turma="${esc(m.turma ?? '')}" ${m.exclusao_pendente ? 'disabled' : ''} ${(d.excluir ?? []).includes(m.chave) ? 'checked' : ''}> ${esc(m.codigo)}${m.turma ? ` — ${T.turmaMin.pt} ${esc(m.turma)} / ${T.turmaMin.en} ${esc(m.turma)}` : ''}${m.exclusao_pendente ? ` — ${junto(T.exclusaoPendente)}` : ''}</label>`).join('') || `<p>${junto(T.semMatricula)}</p>`;
+  const linhas = (d.disciplinas ?? []).map((item, i) => `<div class="field-grid mix-linha"><label class="field"><span>${T.disciplina.pt} ${i + 1} / ${T.disciplina.en} ${i + 1}</span><input name="codigo" data-linha="${i}" maxlength="80" value="${esc(item.codigo)}" placeholder="${junto(T.codigoPlaceholder)}" required></label><label class="field"><span>${junto(T.turma)}</span><input name="turma" data-linha="${i}" maxlength="20" value="${esc(item.turma)}" placeholder="${junto(T.turmaPlaceholder)}"></label>${btn(junto(T.remover), 'remover', `data-linha="${i}"`)}</div>`).join('');
+  const caixas = (c.matriculadas ?? []).map((m) => `<label class="trt-check"><input type="checkbox" name="excluir" value="${esc(m.chave)}" data-codigo="${esc(m.codigo)}" data-turma="${esc(m.turma ?? '')}" ${m.exclusao_pendente ? 'disabled' : ''} ${(d.excluir ?? []).includes(m.chave) ? 'checked' : ''}> ${esc(m.codigo)}${m.turma ? ` — ${T.turmaMin.pt} ${esc(m.turma)} / ${T.turmaMin.en} ${esc(m.turma)}` : ''}${m.exclusao_pendente ? ` — ${junto(T.exclusaoPendente)}` : ''}</label>`).join('') || `<p>${junto(T.semMatricula)}</p>`;
   const itensRecibo = (s.recibo?.disciplinas ?? []).map((item) => `<li>${esc(item.codigo)}${item.turma ? ` — ${T.turmaMin.pt} ${esc(item.turma)} / ${T.turmaMin.en} ${esc(item.turma)}` : ''} · ${junto(T.emAnalise)}</li>`).join('');
   const recibo = s.recibo ? `<section class="panel" data-mix-receipt tabindex="-1"><h2>${junto(T.reciboTitulo)}</h2><p>${junto(T.protocolo)} <strong class="mono">${esc(s.recibo.protocolo ?? s.recibo.id)}</strong></p>${itensRecibo ? `<ul>${itensRecibo}</ul>` : ''}<p>${T.reciboAjuda.pt} ${T.reciboAjuda.en}</p>${btn(junto(T.novo), 'novo')}</section>` : '';
   return `${aviso(s)}${ok(s)}${recibo}<p class="notice notice-info" role="status">${esc(c.selo?.statusTexto ?? '')}<br>${esc(c.selo?.statusTextoEn ?? '')}</p>
-    <form data-mix-form novalidate><fieldset ${s.busy ? 'disabled' : ''}>
+    <form data-mix-form class="mix-form" novalidate><fieldset ${s.busy ? 'disabled' : ''}>
       <section class="panel"><h2>${junto(T.identificacao)}</h2>
         <p>${junto(T.email)} <strong>${esc(c.email ?? '')}</strong></p>
-        <label class="field"><span>${junto(T.nome)}</span><input name="nome" maxlength="200" value="${esc(d.nome)}" placeholder="${junto(T.nomePlaceholder)}" ${c.cadastro && c.nome ? 'readonly' : ''} required></label>
-        <label class="field"><span>${junto(T.numero)}</span><input name="numero_usp" inputmode="numeric" maxlength="15" value="${esc(d.numero)}" placeholder="${junto(T.numeroPlaceholder)}" ${c.numero_usp ? 'readonly' : ''} required></label>
+        <div class="field-grid mix-identificacao"><label class="field"><span>${junto(T.nome)}</span><input name="nome" maxlength="200" value="${esc(d.nome)}" placeholder="${junto(T.nomePlaceholder)}" ${c.cadastro && c.nome ? 'readonly' : ''} required></label>
+        <label class="field"><span>${junto(T.numero)}</span><input name="numero_usp" inputmode="numeric" maxlength="15" value="${esc(d.numero)}" placeholder="${junto(T.numeroPlaceholder)}" ${c.numero_usp ? 'readonly' : ''} required></label></div>
       </section>
       <section class="panel"><h2>${junto(T.tipo)}</h2>
-        <label class="field"><input type="radio" name="modalidade" value="INCLUSAO" ${d.modalidade !== 'EXCLUSAO' ? 'checked' : ''}> ${junto(T.inclusao)}</label>
-        <label class="field"><input type="radio" name="modalidade" value="EXCLUSAO" ${d.modalidade === 'EXCLUSAO' ? 'checked' : ''}> ${junto(T.exclusao)}</label>
+        <div class="mix-escolha"><label class="trt-check"><input type="radio" name="modalidade" value="INCLUSAO" ${d.modalidade !== 'EXCLUSAO' ? 'checked' : ''}> ${junto(T.inclusao)}</label>
+        <label class="trt-check"><input type="radio" name="modalidade" value="EXCLUSAO" ${d.modalidade === 'EXCLUSAO' ? 'checked' : ''}> ${junto(T.exclusao)}</label></div>
       </section>
       <section class="panel"><h2>${junto(T.disciplinas)}</h2>
         ${d.modalidade === 'EXCLUSAO' ? caixas : `${linhas}${btn(junto(T.adicionar), 'adicionar')}`}
         ${(c.pendentes_inclusao ?? []).length && d.modalidade !== 'EXCLUSAO' ? `<p>${junto(T.jaEmAnalise)}: ${esc(c.pendentes_inclusao.join(', '))}</p>` : ''}
-        <label class="field"><span>${junto(T.observacoes)}</span><textarea name="observacoes" maxlength="2000" placeholder="${junto(T.notasPlaceholder)}">${esc(d.observacoes ?? '')}</textarea></label>
+        <label class="field"><span>${junto(T.observacoes)}</span><textarea name="observacoes" maxlength="2000" rows="3" placeholder="${junto(T.notasPlaceholder)}">${esc(d.observacoes ?? '')}</textarea></label>
         <p>${T.ajuda.pt} ${T.ajuda.en}</p>
       </section>
-      <div class="form-footer">${btn(aberto ? junto(T.enviar) : junto(T.fechado), 'enviar', aberto && !s.busy ? '' : 'disabled')}</div>
+      <div class="form-footer"><button type="button" class="btn btn-primary" data-mix="enviar" ${aberto && !s.busy ? '' : 'disabled'}>${aberto ? junto(T.enviar) : junto(T.fechado)}</button></div>
     </fieldset></form>`;
 }
 
