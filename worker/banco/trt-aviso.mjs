@@ -46,6 +46,32 @@ export function validarIndeferimento(d){
  if(d.motivo.length>LIMITE_AVISO)return{motivo:'TEXTO_LONGO_DEMAIS',campo:'motivo'};
  return null;
 }
+// "avisar" é opcional no indeferimento (padrão: avisa, como antes) e na
+// conclusão (padrão: não avisa, como antes); revisão de UX de 16/12/2026.
+export function validarIndeferimentoComAviso(d){
+ if(d&&d.avisar!==undefined&&typeof d.avisar!=='boolean')return{motivo:'CAMPO_INVALIDO',campo:'avisar'};
+ const {avisar,...resto}=d??{};return validarIndeferimento(resto);
+}
+const COM_DESTINATARIO=['destinatario','SEM_EMAIL','EXISTS(SELECT 1 FROM sol_solicitacoes WHERE id=$entidade AND nullif(trim(email_envio),\'\') IS NOT NULL)'];
+const DESTINO='SELECT email_envio AS endereco, solicitante_pessoa_id AS pessoa_id FROM sol_solicitacoes WHERE id = $entidade';
+const responderPara=env=>EMAIL.test(env.RESPONDER_PARA_GRADUACAO??'')?env.RESPONDER_PARA_GRADUACAO.toLowerCase():null;
+
+// Fechamento numa operação (revisão de UX de 16/12/2026, como no gerenciador
+// do legado): o aviso de atendimento vai no mesmo batch da conclusão quando a
+// equipe marca "Avisar o aluno por e-mail", com a cópia ao contato informado.
+export function mensagemDoAtendimento({env}){
+ return {
+  params:{tarefa:crypto.randomUUID(),mensagem:crypto.randomUUID(),finalidade:MODELOS_AVISO.ATENDIDO,texto:null,responder:responderPara(env)},
+  precondicao:[COM_DESTINATARIO],
+  escritas:[
+   ...instrucoesDeMensagem({modulo:'trt',finalidade:'TRT.AVISO',destinatario:DESTINO,assunto:"'Trancamento Total de Matrícula'",corpo:CORPO_ATENDIDO}),
+   ...responderParaDaMensagem(),
+   ...copiaDaMensagemPor(CONTATO_DO_PEDIDO),
+   ...notificacaoDoPedido(),
+  ],
+ };
+}
+
 // Mensagem do indeferimento; o pedido de ensaio muda de estado sem e-mail.
 export function mensagemDoIndeferimento({dados:d,env}){
  const responder=EMAIL.test(env.RESPONDER_PARA_GRADUACAO??'')?env.RESPONDER_PARA_GRADUACAO.toLowerCase():null;

@@ -17,10 +17,11 @@ test('Fila TRT: período valida o calendário e inclui o fim do dia de Brasília
  assert.deepEqual(limitesPeriodoTrt('2027-12-31','2027-12-31'),{inicio:'2027-12-31T03:00:00.000Z',fim:'2028-01-01T03:00:00.000Z'});
 });
 
-test('Fila TRT: filtros e histórico escapam conteúdo; leitura não oferece alteração nem inventa responsável',()=>{
- const estado={filtro:'CONCLUIDO',pagina:1,termo:'<script>busca</script>',recebido_de:'2026-11-01',recebido_ate:'2026-11-29',context:{total:51,editar:0,pedidos:[{id:'pedido-real',nome:'<svg onload=1>',numero_usp:'00001',identificacao:'CONFIRMADA'}]},ficha:{id:'pedido-real',estado:'CONCLUIDO',identificacao:'CONFIRMADA',nome:'Pessoa',eventos_total:102,eventos:[{rotulo:'Atendimento concluído',ocorrido_em:'2026-11-29T03:00:00.000Z',responsavel:null},{rotulo:'Pedido reaberto',responsavel:'<img src=x>'}]}};
- const html=renderTrt(estado,'equipe');assert.ok(html.includes('value="CONCLUIDO" selected'));assert.ok(html.includes('value="2026-11-01"'));assert.ok(html.includes('página 2'));assert.ok(html.includes('Histórico do atendimento'));assert.ok(html.includes('Não registrado na trilha'));assert.ok(html.includes('últimos 2 de 102'));
- for(const tag of ['<script>busca','<svg onload','<img src=x>'])assert.ok(!html.includes(tag));assert.ok(!html.includes('data-trt="mudar"'));assert.ok(html.includes('Voltar à fila'));assert.ok(html.includes('name="termo"'));
+test('Fila TRT: filtros escapam conteúdo; leitura não oferece alteração; ficha sem Referência nem Histórico (16/12/2026)',()=>{
+ const estado={filtro:'CONCLUIDO',pagina:1,termo:'<script>busca</script>',recebido_de:'2026-11-01',recebido_ate:'2026-11-29',context:{total:51,editar:0,pedidos:[{id:'pedido-real',nome:'<svg onload=1>',numero_usp:'00001',identificacao:'CONFIRMADA',estado:'CONCLUIDO',concluido_em:'2026-11-29T03:00:00.000Z'}]},ficha:{id:'pedido-real',protocolo:'TT-9',estado:'CONCLUIDO',identificacao:'CONFIRMADA',nome:'Pessoa',eventos_total:102,eventos:[{rotulo:'Pedido reaberto',responsavel:'<img src=x>'}]}};
+ const html=renderTrt(estado,'equipe');assert.ok(html.includes('value="CONCLUIDO" selected'));assert.ok(html.includes('value="2026-11-01"'));assert.ok(html.includes('página 2'));assert.ok(html.includes('concluído em 29/11/2026'));
+ for(const tag of ['<script>busca','<svg onload','<img src=x>'])assert.ok(!html.includes(tag));assert.ok(!html.includes('data-trt="mudar"'));assert.ok(!html.includes('data-trt="salvar"'));assert.ok(html.includes('name="termo"'));
+ assert.ok(html.includes('role="dialog"'));assert.ok(html.includes('data-trt="voltar" >Fechar'));assert.ok(!html.includes('Referência'));assert.ok(!html.includes('TT-9'));assert.ok(!html.includes('Histórico do atendimento'));
 });
 
 test('Fila TRT: busca em andamento e falha não apresentam resultados antigos como atuais',()=>{
@@ -28,15 +29,15 @@ test('Fila TRT: busca em andamento e falha não apresentam resultados antigos co
  for(const extra of [{buscando:true},{erroBusca:'Período inválido'}]){const html=renderTrt({...state,...extra},'equipe');assert.ok(!html.includes('Resultado antigo'));assert.ok(!html.includes('referencia-antiga'));}
 });
 
-test('Gerenciador TRT (B1): aviso ao aluno só fora do ensaio e com edição; atendimento só com o pedido concluído; texto escapado',()=>{
+test('Gerenciador TRT (B1): aba E-mails só fora do ensaio e com edição; aviso de atendimento só com o pedido concluído; texto escapado',()=>{
  const ficha={id:'p1',estado:'PENDENTE',versao:2,identificacao:'CONFIRMADA',nome:'Pessoa',eventos:[],avisos:[{finalidade:'AVISO',criado_em:'2026-11-30T12:00:00.000Z',estado:'CONCLUIDA'}]};
- const base={filtro:'PENDENTE',pagina:0,context:{total:0,editar:1,pedidos:[]},avisoTexto:'<img src=x onerror=1>'};
+ const base={filtro:'PENDENTE',pagina:0,context:{total:0,editar:1,pedidos:[]},avisoTexto:'<img src=x onerror=1>',abaFicha:'emails'};
  const html=renderTrt({...base,ficha},'equipe');
- assert.ok(html.includes('Avisar o aluno por e-mail'));assert.ok(html.includes('Mensagem da equipe'));assert.ok(html.includes('Enviado'));assert.ok(!html.includes('<img src=x'));
- assert.match(html,/data-modelo="ATENDIDO" disabled/);assert.ok(html.includes('depois de registrar a conclusão'));
+ assert.ok(html.includes('data-ficha-aba="emails"'));assert.ok(html.includes('Mensagem da equipe'));assert.ok(html.includes('Enviado'));assert.ok(!html.includes('<img src=x'));
+ assert.doesNotMatch(html,/data-modelo="ATENDIDO"/);
  const concluido=renderTrt({...base,ficha:{...ficha,estado:'CONCLUIDO'},reenvio:'ATENDIDO'},'equipe');assert.doesNotMatch(concluido,/data-modelo="ATENDIDO" disabled/);assert.ok(concluido.includes('Confirmar novo aviso de atendimento'));
- assert.ok(!renderTrt({...base,ficha:{...ficha,ensaio:1}},'equipe').includes('Avisar o aluno'));
- assert.ok(!renderTrt({...base,context:{...base.context,editar:0},ficha},'equipe').includes('Avisar o aluno'));
+ assert.ok(!renderTrt({...base,ficha:{...ficha,ensaio:1}},'equipe').includes('data-ficha-aba="emails"'));
+ assert.ok(!renderTrt({...base,context:{...base.context,editar:0},ficha},'equipe').includes('data-ficha-aba="emails"'));
 });
 
 test('Gerenciador TRT (B1): relatórios com totais e tabelas, mês no formato brasileiro',()=>{
@@ -46,17 +47,21 @@ test('Gerenciador TRT (B1): relatórios com totais e tabelas, mês no formato br
  assert.ok(html.includes('Atualizar relatórios'));assert.ok(html.includes('Pedidos por ano de ingresso'));assert.ok(html.includes('11/2026'));assert.ok(!html.includes('<b>x</b>'));assert.ok(!html.includes('pedidos de ensaio entram'));
 });
 
-test('Gerenciador TRT (TRT-R10): indeferir só com o pedido pendente e edição; motivo escapado e visível depois',()=>{
- const ficha={id:'p1',estado:'PENDENTE',versao:2,identificacao:'CONFIRMADA',nome:'Pessoa',eventos:[],avisos:[]};
+test('Gerenciador TRT: fechamento com Deferir ou Indeferir, aviso opcional e um Salvar (16/12/2026); motivo escapado e visível depois',()=>{
+ const ficha={id:'p1',estado:'PENDENTE',versao:2,identificacao:'CONFIRMADA',nome:'Pessoa',email:'aluna@usp.br',email_contato:'outra@exemplo.invalid',eventos:[],avisos:[]};
  const base={filtro:'PENDENTE',pagina:0,context:{total:0,editar:1,pedidos:[]},motivoIndeferimento:'<img src=x onerror=1>'};
  const html=renderTrt({...base,ficha},'equipe');
- assert.ok(html.includes('Indeferir o pedido'));assert.ok(html.includes('Motivo do indeferimento'));assert.ok(html.includes('vai ao aluno por e-mail'));assert.ok(!html.includes('<img src=x'));assert.match(html,/data-trt="indeferir" >/);
- assert.ok(renderTrt({...base,ficha,confirmarIndeferir:true},'equipe').includes('Confirmar o indeferimento'));
- assert.ok(renderTrt({...base,ficha:{...ficha,ensaio:1}},'equipe').includes('nenhum e-mail é enviado'));
- assert.match(renderTrt({...base,ficha:{...ficha,identificacao:'PENDENTE'}},'equipe'),/data-trt="indeferir" disabled/);
- assert.ok(!renderTrt({...base,context:{...base.context,editar:0},ficha},'equipe').includes('Indeferir o pedido'));
- const indeferido=renderTrt({...base,ficha:{...ficha,estado:'INDEFERIDO',motivo_indeferimento:'Falta <b>assinatura</b>.',avisos:[{finalidade:'AVISO_REJEICAO',criado_em:'2026-11-30T12:00:00.000Z',estado:'PENDENTE'}]}},'equipe');
- assert.ok(!indeferido.includes('Indeferir o pedido'));assert.ok(indeferido.includes('<dd>Indeferido</dd>'));assert.ok(indeferido.includes('Falta &lt;b&gt;assinatura&lt;/b&gt;.'));assert.ok(indeferido.includes('Aviso de indeferimento'));assert.ok(indeferido.includes('Reabrir pedido'));
+ assert.ok(html.includes('>Atendimento</h3>'));assert.match(html,/name="decisao" value="DEFERIR"/);assert.match(html,/name="decisao" value="INDEFERIR"/);assert.match(html,/name="avisar_aluno" checked/);
+ assert.match(html,/data-trt="salvar" disabled/);assert.ok(!html.includes('Motivo do indeferimento'));assert.ok(html.includes('E-mail de contato'));
+ const indeferir=renderTrt({...base,ficha,decisao:'INDEFERIR'},'equipe');assert.ok(indeferir.includes('Motivo do indeferimento'));assert.ok(!indeferir.includes('<img src=x'));assert.match(indeferir,/data-trt="salvar" >/);assert.ok(indeferir.includes('O aluno recebe o e-mail com o motivo'));
+ assert.ok(renderTrt({...base,ficha,decisao:'INDEFERIR',avisarAluno:false},'equipe').includes('Desmarcado: o aluno não recebe e-mail'));
+ assert.ok(renderTrt({...base,ficha,decisao:'DEFERIR'},'equipe').includes('com cópia ao contato informado'));
+ assert.ok(renderTrt({...base,ficha:{...ficha,ensaio:1}},'equipe').includes('No ensaio, nenhum e-mail é enviado'));
+ assert.match(renderTrt({...base,ficha:{...ficha,identificacao:'PENDENTE'},decisao:'DEFERIR'},'equipe'),/data-trt="salvar" disabled/);
+ assert.ok(!renderTrt({...base,context:{...base.context,editar:0},ficha},'equipe').includes('>Atendimento</h3>'));
+ const indeferido=renderTrt({...base,ficha:{...ficha,estado:'INDEFERIDO',motivo_indeferimento:'Falta <b>assinatura</b>.',avisos:[{finalidade:'AVISO_REJEICAO',criado_em:'2026-11-30T12:00:00.000Z',estado:'PENDENTE'}]},abaFicha:'emails'},'equipe');
+ assert.ok(!indeferido.includes('>Atendimento</h3>'));assert.ok(indeferido.includes('<dd>Indeferido</dd>'));assert.ok(indeferido.includes('Falta &lt;b&gt;assinatura&lt;/b&gt;.'));assert.ok(indeferido.includes('Aviso de indeferimento'));assert.ok(indeferido.includes('Reabrir pedido'));
+ assert.ok(renderTrt({...base,ficha:{...ficha,estado:'INDEFERIDO'},confirmarReabrir:true},'equipe').includes('Confirmar reabertura'));
  assert.ok(renderTrt(base,'equipe').includes('<option value="INDEFERIDO" >Indeferidos</option>'));
  assert.ok(renderTrt({...base,relatorio:{ensaio:0,total:3,pendentes:1,concluidos:1,indeferidos:1,por_ingresso:[],por_ano:[],por_mes:[]}},'equipe').includes('<dt>Indeferidos</dt><dd>1</dd>'));
 });

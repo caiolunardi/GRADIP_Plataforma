@@ -9,7 +9,7 @@ import { copiaDaMensagem } from './int.mjs';
 import { servicoAberto } from './ins.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {todas} from '../d1.mjs';
-import {validarAviso,montarAviso,avisosEquipeTrt,validarIndeferimento,mensagemDoIndeferimento} from '../trt-aviso.mjs';
+import {validarAviso,montarAviso,avisosEquipeTrt,validarIndeferimentoComAviso,mensagemDoIndeferimento,mensagemDoAtendimento} from '../trt-aviso.mjs';
 import {consultaMeusPedidos,consultaResumoAtendimento,pedidoProprio} from '../trt-acompanhamento.mjs';
 import {validarFilaTrt,parametrosFilaTrt,consultaFilaTrt,historicoEquipeTrt,consultaRelatorioTrt} from '../trt-gerenciador.mjs';
 
@@ -20,6 +20,9 @@ const ALUNO = "EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND portal =
 const EQUIPE = "EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND portal = 'EQUIPE')";
 const PENDENTE = `EXISTS (SELECT 1 FROM sol_solicitacoes AS s JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo WHERE s.tipo_codigo = 'TRT' AND s.identidade_id IN ${CONTAS_DA_PESSOA} AND e.classe = 'ABERTA')`;
 const parse = (_db, _id, leituras) => leituras?.[0] ? JSON.parse(leituras[0].dados) : null;
+const IDENTIFICACAO = ['identificacao_confirmada','IDENTIFICACAO_PENDENTE',"EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id=$entidade AND identificacao_estado='CONFIRMADA')"];
+const versaoValida = d => d.id&&Number.isInteger(d.versao)&&d.versao>0?null:{motivo:'CAMPO_INVALIDO',campo:'versao'};
+const emEnsaioDoPedido = async(db,id) => (await todas(db,'SELECT ensaio FROM trt_pedidos WHERE solicitacao_id = $id',{id})).linhas[0]?.ensaio===1;
 const campos = new Set(['id','chave_envio','nome_informado','numero_usp_informado','ingresso_ano','email_contato','justificativa','confirmou','ciente_pendente','declaracao_versao','divergencia']);
 
 function validarEnvio(d) {
@@ -97,7 +100,7 @@ export const operacoes = [
     codigo:'TRT.PEDIDO.ABRIR', natureza:'LEITURA', exige:'PERFIL', entidade:'sol_solicitacoes', escopo:EQUIPE, uuids:['id'], entidadeId:d=>d.id,
     validar:d=>d.id?null:{motivo:'CAMPO_INVALIDO',campo:'id'},
     montar:()=>({ precondicao:[['pedido_trt','PEDIDO_INEXISTENTE',"EXISTS (SELECT 1 FROM trt_pedidos WHERE solicitacao_id=$entidade)"]], escritas:[],
-      leituras:[`SELECT json_object('id',s.id,'protocolo',s.protocolo,'nome',coalesce(p.nome,s.nome_informado),'numero_usp',coalesce(p.numero_usp,s.numero_usp_informado),'email',s.email_envio,'email_contato',t.email_contato,'ingresso_ano',t.ingresso_ano_informado,'recebido_em',s.recebido_em,'estado',s.estado_codigo,'versao',s.versao,'identificacao',s.identificacao_estado,'declaracao_versao',s.declaracao_versao,
+      leituras:[`SELECT json_object('id',s.id,'protocolo',s.protocolo,'nome',coalesce(p.nome,s.nome_informado),'numero_usp',coalesce(p.numero_usp,s.numero_usp_informado),'email',s.email_envio,'email_contato',t.email_contato,'ingresso_ano',t.ingresso_ano_informado,'recebido_em',s.recebido_em,'estado',s.estado_codigo,'versao',s.versao,'identificacao',s.identificacao_estado,'declaracao_versao',s.declaracao_versao,'concluido_em',s.encerrado_em,
         'ensaio',t.ensaio,'motivo_indeferimento',CASE WHEN s.estado_codigo='INDEFERIDO' THEN (SELECT texto FROM sol_notas WHERE solicitacao_id=s.id AND visivel_titular=1 ORDER BY id DESC LIMIT 1) END,${historicoEquipeTrt},${avisosEquipeTrt},'justificativa',(SELECT texto FROM sol_textos_restritos WHERE solicitacao_id=s.id AND campo='JUSTIFICATIVA' ORDER BY revisao DESC LIMIT 1)) AS dados FROM trt_pedidos AS t JOIN sol_solicitacoes AS s ON s.id=t.solicitacao_id LEFT JOIN pes_pessoas AS p ON p.id=s.solicitante_pessoa_id WHERE s.id=$entidade AND ${MARCA}`] }),
     resultado:parse,
   },
@@ -110,22 +113,35 @@ export const operacoes = [
   {
     // Indeferimento com motivo (TRT-R10, 0051): estado e e-mail no mesmo batch.
     codigo:'TRT.PEDIDO.INDEFERIR', natureza:'ALTERACAO', exige:'PERFIL', entidade:'sol_solicitacoes', escopo:EQUIPE, uuids:['id'], entidadeId:d=>d.id,
-    validar:validarIndeferimento,
+    validar:validarIndeferimentoComAviso,
     montar:async({dados,env,db})=>{
       const r=mudancaDeEstado({tipo:'TRT',de:['PENDENTE'],para:'INDEFERIDO'});r.params.versao=dados.versao;r.params.nota=dados.motivo.trim();r.escritas.push(...notaAoTitular());
-      r.precondicao.push(['identificacao_confirmada','IDENTIFICACAO_PENDENTE',"EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id=$entidade AND identificacao_estado='CONFIRMADA')"]);
-      const ensaio=(await todas(db,'SELECT ensaio FROM trt_pedidos WHERE solicitacao_id = $id',{id:dados.id})).linhas[0]?.ensaio===1;
-      if(ensaio)return r;
+      r.precondicao.push(IDENTIFICACAO);
+      // Sem e-mail no ensaio ou quando a equipe desmarca "Avisar o aluno"; o
+      // motivo continua visível ao aluno em Meus pedidos.
+      if(dados.avisar===false||await emEnsaioDoPedido(db,dados.id))return r;
       const m=mensagemDoIndeferimento({dados,env});
       return {params:{...r.params,...m.params},precondicao:[...r.precondicao,...m.precondicao],escritas:[...r.escritas,...m.escritas]};
     },
     resultado:pedidoGravado,
   },
-  ...[['CONCLUIR',['PENDENTE'],'CONCLUIDO'],['REABRIR',['CONCLUIDO','INDEFERIDO'],'PENDENTE']].map(([acao,de,para])=>({
-    codigo:`TRT.PEDIDO.${acao}`, natureza:'ALTERACAO', exige:'PERFIL', entidade:'sol_solicitacoes', escopo:EQUIPE, uuids:['id'], entidadeId:d=>d.id,
-    validar:d=>d.id&&Number.isInteger(d.versao)&&d.versao>0?null:{motivo:'CAMPO_INVALIDO',campo:'versao'},
-    montar:({dados})=>{ const r=mudancaDeEstado({tipo:'TRT',de,para});r.params.versao=dados.versao;
-      r.precondicao.push(['identificacao_confirmada','IDENTIFICACAO_PENDENTE',"EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id=$entidade AND identificacao_estado='CONFIRMADA')"]);return r;},
+  {
+    // Conclusão com aviso opcional no mesmo batch (revisão de UX de
+    // 16/12/2026); sem "avisar", conclui sem e-mail, como antes.
+    codigo:'TRT.PEDIDO.CONCLUIR', natureza:'ALTERACAO', exige:'PERFIL', entidade:'sol_solicitacoes', escopo:EQUIPE, uuids:['id'], entidadeId:d=>d.id,
+    validar:d=>d.avisar!==undefined&&typeof d.avisar!=='boolean'?{motivo:'CAMPO_INVALIDO',campo:'avisar'}:versaoValida(d),
+    montar:async({dados,env,db})=>{
+      const r=mudancaDeEstado({tipo:'TRT',de:['PENDENTE'],para:'CONCLUIDO'});r.params.versao=dados.versao;r.precondicao.push(IDENTIFICACAO);
+      if(dados.avisar!==true||await emEnsaioDoPedido(db,dados.id))return r;
+      const m=mensagemDoAtendimento({env});
+      return {params:{...r.params,...m.params},precondicao:[...r.precondicao,...m.precondicao],escritas:[...r.escritas,...m.escritas]};
+    },
     resultado:pedidoGravado,
-  })),
+  },
+  {
+    codigo:'TRT.PEDIDO.REABRIR', natureza:'ALTERACAO', exige:'PERFIL', entidade:'sol_solicitacoes', escopo:EQUIPE, uuids:['id'], entidadeId:d=>d.id,
+    validar:versaoValida,
+    montar:({dados})=>{ const r=mudancaDeEstado({tipo:'TRT',de:['CONCLUIDO','INDEFERIDO'],para:'PENDENTE'});r.params.versao=dados.versao;r.precondicao.push(IDENTIFICACAO);return r;},
+    resultado:pedidoGravado,
+  },
 ];

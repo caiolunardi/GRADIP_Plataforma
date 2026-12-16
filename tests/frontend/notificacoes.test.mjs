@@ -49,7 +49,8 @@ test('Gerenciador: guia da fila e próximo passo do pedido',()=>{
  const concl={...ficha,estado:'CONCLUIDO'};assert.equal(proximoPassoTrt(concl).botaoAviso,true);assert.equal(proximoPassoTrt({...concl,ensaio:1}).nivel,'feito');
  assert.equal(proximoPassoTrt({...concl,avisos:[{finalidade:'AVISO_CONCLUSAO',estado:'CONCLUIDA'}]}).nivel,'feito');assert.equal(proximoPassoTrt({...concl,avisos:[{finalidade:'AVISO_CONCLUSAO',estado:'FALHA_DEFINITIVA'}]}).nivel,'atencao');
  assert.equal(proximoPassoTrt(ficha,{editar:false}).nivel,'info');
- const html=renderFichaTrt({...s,ficha:concl});assert.ok(html.includes('Próximo passo'));assert.ok(html.includes('Falta avisar o aluno'));assert.ok(html.includes('Abrir o próximo pendente'));assert.ok(html.includes(`data-id="${pedidos[1].id}"`));
+ // Fechamento com aviso opcional (16/12/2026): deferido sem e-mail oferece o aviso na ficha.
+ const html=renderFichaTrt({...s,ficha:concl});assert.ok(html.includes('Situação'));assert.ok(html.includes('Pedido deferido sem aviso por e-mail'));assert.ok(html.includes('Avisar que o pedido foi atendido'));assert.ok(!html.includes('Abrir o próximo pendente'));
 });
 
 test('Aluno: novidades de pedidos atendidos ou indeferidos, lidas ao abrir Meus pedidos',()=>{
