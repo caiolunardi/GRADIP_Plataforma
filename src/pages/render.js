@@ -256,7 +256,7 @@ function renderServers(){
 export function renderPage(state){
  if(pessoasAtivo()&&state.audience==='servidor'){
   if(state.view==='painel-servidores'||!state.equipeAcesso?.confirmada)return pessoasHost('portal');
-  if(!podeAbrirEquipe(state.equipeAcesso,state.view))return '<section class="panel"><h2>Acesso não liberado</h2><p>Este serviço não foi concedido ao seu perfil. Procure a administração do GRADIP.</p><a class="btn btn-secondary" href="#/servidor/painel-servidores">Voltar ao início</a></section>';
+  if(!podeAbrirEquipe(state.equipeAcesso,state.view))return '<section class="panel"><h2>Acesso não liberado</h2><p>Este serviço não foi concedido ao seu perfil. Procure a administração do GRADIP.</p><a class="btn btn-secondary" href="#/servidor/central-notificacoes">Voltar ao início</a></section>';
  }
  const m=byId[state.view]||byId.inicio;
  switch(m.type){

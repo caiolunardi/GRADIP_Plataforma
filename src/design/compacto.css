@@ -8,16 +8,16 @@
 /* --- Página do gerenciador: menos respiro entre blocos ------------------ */
 /* Os seletores levam .app-shell[data-design-system] na frente porque o tema
    v3 (v3-components.css) usa .app-shell[data-design-system="v3"] .panel/.btn/td. */
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]){gap:.75rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .panel:not(.ficha-modal-caixa){padding:1rem 1.125rem;margin-bottom:.75rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .panel>h2{font-size:1.05rem;margin:0 0 .75rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]){gap:.75rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .panel:not(.ficha-modal-caixa){padding:1rem 1.125rem;margin-bottom:.75rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .panel>h2{font-size:1.05rem;margin:0 0 .75rem}
 
 /* Botões mais baixos no computador; no celular ficam com 44 px para o toque. */
-@media (min-width:641px){.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .btn{min-height:2.25rem;padding:.35rem .9rem}}
+@media (min-width:641px){.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .btn{min-height:2.25rem;padding:.35rem .9rem}}
 @media (min-width:641px){[data-identificacao-host]:is([data-tipo=HAB],[data-tipo=TRT],[data-tipo=EXC],[data-tipo=TRP]) #identificacao-pedidos .btn{min-height:2.25rem;padding:.35rem .9rem}}
 
 /* Topo em uma linha: contagem, idade do mais antigo e o atalho. */
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-guia-compacta.trt-guia-compacta{margin:0 0 .75rem;padding:.65rem 1rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-guia-compacta.trt-guia-compacta{margin:0 0 .75rem;padding:.65rem 1rem}
 .trt-guia-compacta .trt-guia-cabeca{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem}
 .trt-guia-compacta h2{font-size:1rem;margin:0}
 .trt-guia-compacta .trt-guia-cabeca p{margin:0;color:var(--v3-ink-secondary);font-size:.875rem;flex:1 1 12rem}
@@ -28,23 +28,23 @@
 
 /* Filtros numa linha, com o rótulo ao lado da caixa ("Situação [ ]"),
    pedido de 16/12/2026; quebram só quando falta largura. */
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters .field{display:flex;flex-direction:row;align-items:center;gap:.45rem;margin:0;min-width:0;width:auto}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters .field>span{margin:0;font-size:.8125rem;font-weight:600;white-space:nowrap;color:var(--v3-ink-secondary)}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters .trt-queue-search{flex:1 1 20rem;max-width:30rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters .trt-queue-search input{flex:1 1 auto;min-width:0}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters select{width:auto;min-width:9rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters input[type=date]{width:9.75rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters .trt-actions{flex-wrap:nowrap;gap:.5rem;margin:0}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta :is(input,select){min-height:2.25rem;padding-block:.3rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;border:0;padding:0;margin:0;min-width:0}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters .field{display:flex;flex-direction:row;align-items:center;gap:.45rem;margin:0;min-width:0;width:auto}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters .field>span{margin:0;font-size:.8125rem;font-weight:600;white-space:nowrap;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters .trt-queue-search{flex:1 1 20rem;max-width:30rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters .trt-queue-search input{flex:1 1 auto;min-width:0}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters select{width:auto;min-width:9rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters input[type=date]{width:9.75rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters .trt-actions{flex-wrap:nowrap;gap:.5rem;margin:0}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta :is(input,select){min-height:2.25rem;padding-block:.3rem}
 .trt-busca-ajuda{margin:.4rem 0 .25rem}
 .trt-busca-ajuda p{margin:.35rem 0 0}
-@media (max-width:640px){.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters{gap:.5rem}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters .field{flex:1 1 100%;max-width:none}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters .field>span{min-width:6.5rem}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters .field :is(input,select){flex:1 1 auto;width:auto}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters .trt-actions{flex-wrap:wrap}}
+@media (max-width:640px){.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters{gap:.5rem}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters .field{flex:1 1 100%;max-width:none}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters .field>span{min-width:6.5rem}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters .field :is(input,select){flex:1 1 auto;width:auto}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters .trt-actions{flex-wrap:wrap}}
 
 /* Fila: botões dos filtros sem quebrar. */
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta .trt-queue-filters .btn{white-space:nowrap;min-height:2.25rem;padding:.3rem .8rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .trt-fila-compacta [data-trt-resultados]>p[role=status]{margin:.5rem 0;font-size:.8125rem;color:var(--v3-ink-secondary)}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) [data-trt-resultados] .trt-actions{margin-top:.5rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta .trt-queue-filters .btn{white-space:nowrap;min-height:2.25rem;padding:.3rem .8rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .trt-fila-compacta [data-trt-resultados]>p[role=status]{margin:.5rem 0;font-size:.8125rem;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) [data-trt-resultados] .trt-actions{margin-top:.5rem}
 
 /* Quadro de identificação (vem de outro módulo): só o da HAB, por enquanto. */
 [data-identificacao-host]:is([data-tipo=HAB],[data-tipo=TRT],[data-tipo=EXC],[data-tipo=TRP]) #identificacao-pedidos{padding:1rem 1.125rem}
@@ -90,15 +90,16 @@ html:has(.ficha-modal){overflow:hidden}
 
 /* --- Fila em cartões (pedido de 16/12/2026, como no legado) ------------- */
 .ger-cartoes{list-style:none;margin:.25rem 0 0;padding:0;display:grid;gap:.4rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .ger-cartao{display:flex;align-items:center;gap:1rem;width:100%;min-height:0;padding:.55rem .9rem;text-align:left;font:inherit;color:inherit;background:var(--v3-paper);border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm,10px);cursor:pointer;transition:border-color .12s,box-shadow .12s,background-color .12s}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .ger-cartao:hover:not(:disabled){border-color:var(--gradip-link);box-shadow:0 0 0 1px var(--gradip-link),0 0 14px color-mix(in srgb,var(--gradip-link) 30%,transparent)}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .ger-cartao:focus-visible{outline:3px solid var(--v3-focus);outline-offset:2px}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .ger-cartao:disabled{cursor:default;opacity:.7}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao{display:flex;align-items:center;gap:1rem;width:100%;min-height:0;padding:.55rem .9rem;text-align:left;font:inherit;color:inherit;background:var(--v3-paper);border:1px solid var(--v3-outline);border-left:4px solid var(--v3-accent);border-radius:var(--v3-r-sm,10px);cursor:pointer;transition:border-color .12s,box-shadow .12s,background-color .12s}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao:hover:not(:disabled){border-color:var(--gradip-link);box-shadow:0 0 0 1px var(--gradip-link),0 0 14px color-mix(in srgb,var(--gradip-link) 30%,transparent)}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao:focus-visible{outline:3px solid var(--v3-focus);outline-offset:2px}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao:disabled{cursor:default;opacity:.7}
 .ger-cartao-texto{display:grid;gap:.1rem;flex:1 1 auto;min-width:0}
 .ger-cartao-nome{font-size:.9375rem}
 .ger-cartao-linha{font-size:.8125rem;color:var(--v3-ink-secondary)}
 .ger-cartao-email{font-size:.8125rem;font-weight:600;color:var(--v3-affirm);overflow-wrap:anywhere}
 .ger-cartao .ficha-selo{flex:none}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao.ger-cartao-estatico{cursor:default;box-shadow:none;border-color:var(--v3-outline);border-left-color:var(--v3-accent)}
 
 /* --- Bloco Atendimento da ficha ------------------------------------------ */
 .ger-atendimento{margin:0 0 .85rem;padding:.75rem .9rem;border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm,10px);background:var(--v3-paper-muted)}
@@ -113,7 +114,7 @@ html:has(.ficha-modal){overflow:hidden}
 .ger-decisoes:disabled .ger-decisao,.ger-avisar:has(input:disabled){cursor:default;opacity:.7}
 .ger-atendimento .field{margin:0 0 .25rem}
 .ger-atendimento .trt-section-hint{margin:0 0 .6rem}
-@media (max-width:640px){.ger-decisoes{grid-template-columns:minmax(0,1fr)}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host]) .ger-cartao{flex-wrap:wrap;gap:.4rem}}
+@media (max-width:640px){.ger-decisoes{grid-template-columns:minmax(0,1fr)}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host]) .ger-cartao{flex-wrap:wrap;gap:.4rem}}
 
 /* Decisão por disciplina (Exclusão e Trancamento parcial). */
 .ger-itens{list-style:none;margin:0 0 .6rem;padding:0;display:grid;gap:.45rem}
@@ -171,3 +172,72 @@ html[data-janela=pedido] .ficha-modal-cabeca{cursor:default}
 html[data-janela=pedido] .ficha-modal-corpo{flex:1 1 auto}
 
 @media print{.ficha-modal{position:static}.ficha-modal-fundo,.ficha-modal-botoes{display:none}.app-shell .ficha-modal-caixa.panel{max-height:none;box-shadow:none;transform:none}}
+
+/* --- Colação e diplomas (etapa 1, 16/12/2026) ---------------------------
+   A ficha é um processo de quatro etapas e continua em página própria; aqui
+   só a densidade: filtros numa linha, tabela baixa, etapas em trilha e
+   botões do tamanho do texto. */
+.app-shell[data-design-system] [data-diplomas-host] .trt-section-hint{font-size:.8125rem;color:var(--v3-ink-secondary);margin:.25rem 0 .5rem}
+.app-shell[data-design-system] [data-diplomas-host] .dip-filtros{display:block;margin:.5rem 0 .75rem}
+.app-shell[data-design-system] [data-diplomas-host] .dip-linha-vazia{margin:.25rem 0 .75rem;font-size:.8125rem;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] [data-diplomas-host] .dip-entrada h3{font-size:.95rem;margin:0}
+.app-shell[data-design-system] [data-diplomas-host] .dip-entrada h3 small{font-weight:400;color:var(--v3-ink-secondary);margin-left:.5rem}
+.app-shell[data-design-system] [data-diplomas-host] .dip-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:.25rem 0 .5rem}
+.app-shell[data-design-system] [data-diplomas-host] .dip-barra p{margin:0;font-size:.875rem;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] [data-diplomas-host] .dip-tabela :is(th,td){padding:.4rem .6rem;vertical-align:middle}
+.app-shell[data-design-system] [data-diplomas-host] .dip-tabela .dip-sel{width:2.25rem}
+.app-shell[data-design-system] [data-diplomas-host] .dip-tabela .dip-abrir{text-align:right;white-space:nowrap}
+.app-shell[data-design-system] [data-diplomas-host] .dip-tabela .dip-nusp{margin-left:.4rem}
+.app-shell[data-design-system] [data-diplomas-host] .dip-lote{display:block;margin-top:.75rem}
+.app-shell[data-design-system] [data-diplomas-host] .dip-lote .trt-queue-filters{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;border:0;padding:0;margin:0}
+.app-shell[data-design-system] [data-diplomas-host] .dip-lote .field{display:flex;flex-direction:row;align-items:center;gap:.45rem;margin:0;width:auto}
+.app-shell[data-design-system] [data-diplomas-host] .dip-lote .field>span{margin:0;font-size:.8125rem;font-weight:600;white-space:nowrap}
+.app-shell[data-design-system] [data-diplomas-host] .dip-lote select{width:auto;min-width:min(12rem,100%)}
+.app-shell[data-design-system] [data-diplomas-host] .b7-actions{margin-block:.5rem}
+.app-shell[data-design-system] [data-diplomas-host] .panel-head{margin-bottom:.5rem}
+.app-shell[data-design-system] [data-diplomas-host] .panel-head h2{margin:0;font-size:1.15rem}
+.app-shell[data-design-system] [data-diplomas-host] .panel-head p{margin:.15rem 0 0;font-size:.875rem}
+.app-shell[data-design-system] [data-diplomas-host] .b7 .panel,.app-shell[data-design-system] [data-diplomas-host] .panel{margin-block:.75rem}
+.app-shell[data-design-system] [data-diplomas-host] .panel h3{font-size:1rem;margin:0 0 .5rem}
+/* Formulários da ficha: campos em grade e botões lado a lado, na largura do texto. */
+.app-shell[data-design-system] [data-diplomas-host] form:not(.dip-filtros):not(.dip-lote){display:flex;flex-wrap:wrap;gap:.6rem .75rem;align-items:flex-end}
+.app-shell[data-design-system] [data-diplomas-host] form:not(.dip-filtros):not(.dip-lote)>*{flex:1 1 100%;min-width:0}
+.app-shell[data-design-system] [data-diplomas-host] form:not(.dip-filtros):not(.dip-lote)>:is(.btn,button){flex:0 1 auto;max-width:100%;white-space:normal}
+.app-shell[data-design-system] [data-diplomas-host] form+form{margin-top:.75rem}
+.app-shell[data-design-system] [data-diplomas-host] .field-grid{gap:.6rem .75rem}
+.app-shell[data-design-system] [data-diplomas-host] textarea{min-height:4rem}
+.app-shell[data-design-system] [data-diplomas-host] .b7 .trt-check,.app-shell[data-design-system] [data-diplomas-host] .trt-check{padding-block:.2rem}
+.app-shell[data-design-system] [data-diplomas-host] .b7-docs li{padding-block:.6rem}
+/* Etapas em trilha: feitas, atual e próximas. */
+.app-shell[data-design-system] [data-diplomas-host] .b7-etapas{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.5rem 0 .75rem;counter-reset:etapa}
+.app-shell[data-design-system] [data-diplomas-host] .b7-etapas li{counter-increment:etapa;display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .7rem;border:1px solid var(--v3-border,#3a4756);border-radius:999px;font-size:.8125rem;color:var(--v3-ink-secondary);text-decoration:none}
+.app-shell[data-design-system] [data-diplomas-host] .b7-etapas li::before{content:counter(etapa);font-weight:700}
+.app-shell[data-design-system] [data-diplomas-host] .b7-etapas li[data-feita]::before{content:"✓"}
+.app-shell[data-design-system] [data-diplomas-host] .b7-etapas li[aria-current]{background:var(--gradip-link,#2f8fe0);border-color:transparent;color:#fff;font-weight:700;text-decoration:none}
+.app-shell[data-design-system] [data-diplomas-host] .b7-fields>legend{margin-block:.25rem .25rem;font-size:.95rem}
+@media (max-width:640px){.app-shell[data-design-system] [data-diplomas-host] .dip-lote .field{flex:1 1 100%}.app-shell[data-design-system] [data-diplomas-host] .dip-lote select{flex:1 1 auto;min-width:0}}
+.app-shell[data-design-system] [data-diplomas-host] :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){min-height:2.25rem;padding-block:.3rem}
+.app-shell[data-design-system] [data-diplomas-host] .field-grid{grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr))}
+.app-shell[data-design-system] [data-diplomas-host] form:not(.dip-filtros):not(.dip-lote)>.trt-check{flex:0 1 auto;margin-right:1rem}
+.app-shell[data-design-system] [data-diplomas-host] form :is(p,h3,h4){margin-block:.25rem}
+
+/* --- Central como entrada única (etapa 1, 16/12/2026) ------------------
+   Pendentes por serviço numa linha, fila em tabela compacta e o pedido na
+   janela do próprio gerenciador, montado num espaço em que só a janela
+   aparece (o resto do gerenciador fica oculto). */
+.central-filtros{display:flex;flex-wrap:wrap;gap:.35rem;margin:.25rem 0 .75rem}
+.central-tabela{width:100%}
+.app-shell[data-design-system] .central-tabela :is(th,td){padding:.4rem .6rem;vertical-align:middle;font-size:.875rem}
+.central-tabela .central-abrir{font-weight:600}
+.central-tabela .central-meta{display:block;color:var(--v3-ink-secondary);font-size:.75rem}
+.central-tarefas .notif-lista{margin:0}
+.central-embutido [data-central-gerenciador] :not(.ficha-modal):not(:has(.ficha-modal)):not(.ficha-modal *){display:none!important}
+.central-embutido [data-central-gerenciador]:not(:has(.ficha-modal)){display:none}
+.central-embutido:has(.ficha-modal) .central-abrindo{display:none}
+.central-abrindo{position:fixed;inset:auto 1rem 1rem auto;z-index:15001;margin:0;padding:.5rem .9rem;border-radius:.5rem;background:var(--v3-surface-raised,#1c2733);box-shadow:0 4px 18px rgba(0,0,0,.35)}
+/* Cards clicáveis também na Colação (com a seleção ao lado) e na Central. */
+.dip-cartoes>li{display:flex;align-items:center;gap:.6rem}
+.dip-cartoes>li>input[type=checkbox]{flex:none;width:1.1rem;height:1.1rem}
+.dip-cartoes>li>.ger-cartao{flex:1 1 auto;min-width:0}
+.app-shell[data-design-system] [data-central-host] a.ger-cartao{text-decoration:none;color:inherit}
+.central-cartao .central-servico{font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gradip-link)}

@@ -1,5 +1,21 @@
 # Estado atual — GRADIP Plataforma
 
+## Central como entrada única e cards clicáveis — rodada 193 (16/12/2026)
+
+Fecha a etapa 1 da revisão de UX. O Painel dos Servidores leva à Central; a Central mostra a linha de pendentes por serviço e a fila em cards clicáveis, e o pedido abre na própria Central, na janela do gerenciador (TT, HAB, EXC, TRP, BUSP). Identificação a conferir segue para o gerenciador. A lista da Colação também vira cards, com a caixa de seleção ao lado. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-193-central-entrada-unica.md).
+
+## Colação e diplomas mais enxuta — rodada 192 (16/12/2026)
+
+Etapa 1 da revisão de UX. A ficha continua página própria (decisão do responsável, 16/12), mais compacta: filtros numa linha com rótulo ao lado, tabela e operação em lote em menos espaço, etapas em trilha, campos em grade e botões na largura do texto. Só apresentação; regras e operações iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-192-colacao-padrao-compacto.md).
+
+## 2ª via do BUSP e Painel BUSP no padrão compacto — rodada 191 (16/12/2026)
+
+Etapa 1 da revisão de UX, depois dos Intercambistas (rodada 190). Filas em cartões, "Lista" e "Situação" em seletores com o rótulo ao lado, pedido e configuração na janela sobreposta. No gerenciador, **Emitido no Júpiter** ou **Cancelar solicitação** (com motivo), aviso ao aluno e um **Salvar**; aviso de retirada à parte. No Painel BUSP, recibo e recolhimento na janela. `BUSP.PEDIDOS.LISTAR` devolve o e-mail. Regras iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-191-busp-padrao-compacto.md).
+
+## Matrícula dos Intercambistas no padrão compacto — rodada 190 (16/12/2026)
+
+Etapa 1 da revisão de UX, depois de Exclusão e Parcial (rodada 189). A fila vira cartões, com "Fila / Queue" num seletor de rótulo ao lado. O pedido abre na janela sobreposta, sem Protocolo na ficha. Cada disciplina pendente tem Incluir/Não incluir (ou Excluir/Não excluir), com motivo, e há **Avisar o aluno por e-mail** (marcada por padrão) e um **Salvar**. `MIX.DECISOES.SALVAR` aceita `avisar` opcional; sem ele, o e-mail sai como antes. Regras iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-190-mix-padrao-compacto.md).
+
 ## Exclusão de disciplinas e Trancamento parcial no padrão compacto — rodada 189 (16/12/2026)
 
 Etapa 1 da revisão de UX, depois do TT (rodada 188). A fila vira cartões, e o pedido abre na janela sobreposta, sem Referência, Origem ou Histórico. O bloco Atendimento lista as disciplinas: cada pendente tem **Excluir**/**Trancar** ou **Indeferir** (com motivo). Há também **Avisar o aluno por e-mail**, disponível quando todas ficam decididas, e um **Salvar**. Notas e E-mails ficam em abas. `EXC.ITEM.DECIDIR` e `TRP.ITEM.DECIDIR` aceitam várias disciplinas num batch, com o aviso do resultado opcional, e a forma antiga continua valendo. Regras iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-189-exc-trp-padrao-compacto.md).

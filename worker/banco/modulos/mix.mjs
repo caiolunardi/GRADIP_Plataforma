@@ -205,7 +205,10 @@ export const operacoes = [
 ];
 
 function validarDecisoes(d) {
-  if (!d || Object.keys(d).some((k) => !['id', 'versao', 'decisoes'].includes(k)) || !ehUuid(d.id) || !Number.isInteger(d.versao) || d.versao < 1) return { motivo: 'CAMPO_INVALIDO', campo: 'versao' };
+  if (!d || Object.keys(d).some((k) => !['id', 'versao', 'decisoes', 'avisar'].includes(k)) || !ehUuid(d.id) || !Number.isInteger(d.versao) || d.versao < 1) return { motivo: 'CAMPO_INVALIDO', campo: 'versao' };
+  // "Avisar o aluno por e-mail" (revisão de UX de 16/12/2026): opcional; sem
+  // ele, o resultado vai por e-mail como no legado.
+  if (d.avisar !== undefined && typeof d.avisar !== 'boolean') return { motivo: 'CAMPO_INVALIDO', campo: 'avisar' };
   if (!Array.isArray(d.decisoes) || !d.decisoes.length || d.decisoes.length > LIMITE_DISCIPLINAS) return { motivo: 'CAMPO_INVALIDO', campo: 'decisoes' };
   const ordens = new Set();
   for (const item of d.decisoes) {
@@ -245,7 +248,7 @@ async function montarDecisao(dados, env, db, agora) {
   escritas.push(...mudancaCondicional({ de: 'PENDENTE', para: 'CONCLUIDO', condicao: "NOT EXISTS (SELECT 1 FROM mix_itens WHERE solicitacao_id = $entidade AND situacao = 'PENDENTE')" }));
   const deferidos = escolhidos.filter((d) => d.resultado === 'DEFERIDO' && d.item).map((d) => ({ codigo: d.item.codigo_informado, turma: d.item.turma }));
   const indeferidos = escolhidos.filter((d) => d.resultado === 'INDEFERIDO' && d.item).map((d) => ({ codigo: d.item.codigo_informado, turma: d.item.turma, motivo: limparLivre(d.motivo, LIMITE_MOTIVO) }));
-  if (pedido && !pedido.ensaio && !emEnsaioMix(env) && pedido.email_envio) {
+  if (dados.avisar !== false && pedido && !pedido.ensaio && !emEnsaioMix(env) && pedido.email_envio) {
     const corpo = textoResultado({ modalidade: pedido.modalidade, nome: pedido.nome, deferidos, indeferidos, protocolo: pedido.protocolo ?? '', quando: instanteDe(agora) });
     params.finalidade = 'AVISO';
     params.assunto = assuntoResultado(pedido.modalidade);
