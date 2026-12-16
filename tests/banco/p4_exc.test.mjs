@@ -94,6 +94,28 @@ test('EXC: decisão por disciplina, conclusão automática, correção e aviso c
  assert.equal((await sql(c.db,'PRAGMA foreign_key_check')).length,0);
 });
 
+test('EXC: várias disciplinas num Salvar, com o aviso do resultado opcional no mesmo batch (16/12/2026)',async t=>{
+ const c=await criar(t);const op=await c.equipe();
+ const avisos=async id=>(await um(c.db,"SELECT count(*) AS n FROM sol_notificacoes WHERE solicitacao_id=?1 AND finalidade='AVISO_CONCLUSAO'",id)).n;
+ // Com aviso: as duas decisões, a conclusão e o e-mail com o resultado juntos.
+ const d=dados();assert.equal((await c.chamar('EXC.PEDIDO.ENVIAR',d)).status,200);let f=passou(await op('EXC.PEDIDO.ABRIR',{id:d.id}));
+ assert.equal((await op('EXC.ITEM.DECIDIR',{id:d.id,versao:f.versao,decisoes:[{ordem:1,decisao:'EXCLUIDA'},{ordem:1,decisao:'EXCLUIDA'}]})).motivo,'CAMPO_INVALIDO');
+ assert.equal((await op('EXC.ITEM.DECIDIR',{id:d.id,versao:f.versao,decisoes:[{ordem:1,decisao:'EXCLUIDA'}],avisar:'sim'})).motivo,'CAMPO_INVALIDO');
+ assert.equal((await op('EXC.ITEM.DECIDIR',{id:d.id,versao:f.versao,decisoes:[{ordem:1,decisao:'INDEFERIDA',motivo:'curto'}]})).motivo,'CAMPO_INVALIDO','motivo obrigatório');
+ assert.equal(passou(await op('EXC.PEDIDOS.LISTAR',{estado:'PENDENTE',pagina:0,termo:'',recebido_de:'',recebido_ate:''})).pedidos.find(x=>x.id===d.id).email,d.email??passou(await op('EXC.PEDIDO.ABRIR',{id:d.id})).email,'a fila traz o e-mail do pedido');assert.match(String(passou(await op('EXC.PEDIDO.ABRIR',{id:d.id})).email),/@/);
+ // Aviso só quando a operação decide todas as que faltam.
+ assert.equal((await op('EXC.ITEM.DECIDIR',{id:d.id,versao:f.versao,decisoes:[{ordem:1,decisao:'EXCLUIDA'}],avisar:true})).motivo,'ITEM_PENDENTE');
+ const r=passou(await op('EXC.ITEM.DECIDIR',{id:d.id,versao:f.versao,decisoes:[{ordem:1,decisao:'EXCLUIDA'},{ordem:2,decisao:'INDEFERIDA',motivo:'Motivo fictício do indeferimento.'}],avisar:true}));
+ assert.equal(r.estado_codigo,'CONCLUIDO');assert.equal(r.versao,f.versao+1);assert.equal(await avisos(d.id),1);
+ const m=await um(c.db,"SELECT m.corpo_texto FROM int_mensagens AS m JOIN sol_notificacoes AS n ON n.mensagem_id=m.id WHERE n.solicitacao_id=?1 AND n.finalidade='AVISO_CONCLUSAO'",d.id);
+ assert.match(m.corpo_texto,/Motivo fictício do indeferimento\./);
+ f=passou(await op('EXC.PEDIDO.ABRIR',{id:d.id}));assert.deepEqual(f.disciplinas.map(x=>x.situacao),['EXCLUIDA','INDEFERIDA']);
+ // Sem aviso: decide uma, o pedido segue pendente; decide a outra depois, sem e-mail.
+ const d2=dados();assert.equal((await c.chamar('EXC.PEDIDO.ENVIAR',d2)).status,200);let f2=passou(await op('EXC.PEDIDO.ABRIR',{id:d2.id}));
+ const p1=passou(await op('EXC.ITEM.DECIDIR',{id:d2.id,versao:f2.versao,decisoes:[{ordem:2,decisao:'EXCLUIDA'}],avisar:false}));assert.equal(p1.estado_codigo,'PENDENTE');
+ const p2=passou(await op('EXC.ITEM.DECIDIR',{id:d2.id,versao:p1.versao,decisoes:[{ordem:1,decisao:'EXCLUIDA'}]}));assert.equal(p2.estado_codigo,'CONCLUIDO');assert.equal(await avisos(d2.id),0);
+});
+
 test('EXC: LEITOR consulta e não decide; decisões simultâneas das duas últimas concluem uma vez',async t=>{
  const c=await criar(t),d=dados();assert.equal((await c.chamar('EXC.PEDIDO.ENVIAR',d)).status,200);
  const leitor=await c.equipe('LEITOR');const f=passou(await leitor('EXC.PEDIDO.ABRIR',{id:d.id}));

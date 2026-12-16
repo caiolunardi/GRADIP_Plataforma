@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {validarExc,renderExc,disciplinasPendentes,disciplinasDoRascunho,DECLARACAO_EXC_EXIBIDA,LIMITE_DISCIPLINAS} from '../../src/modules/exclusao-disciplinas.js';
-import {proximoPassoExc,renderFichaExc,rotaExc} from '../../src/ui/exc-gerenciador.js';
+import {proximoPassoExc,renderFichaExc,renderFilaExc,rotaExc} from '../../src/ui/exc-gerenciador.js';
+import {decisoesParaSalvar,mensagemDoSalvar} from '../../src/ui/decisao-disciplinas.js';
 import {renderMeusPedidos} from '../../src/modules/meus-pedidos.js';
 import {DECLARACAO} from '../../worker/banco/modulos/exc.mjs';
 import {FORMULARIOS} from '../../shared/formularios-periodos.mjs';
@@ -43,17 +44,36 @@ test('EXC: aviso de pendente só para a disciplina já pedida e formulário esca
 const ficha={id:'p',nome:'Aluna <b>',estado:'PENDENTE',identificacao:'CONFIRMADA',versao:1,habilitacoes:['Bacharelado'],avisos:[],eventos:[],notas:[],
  disciplinas:[{ordem:1,codigo:'PSA9001',nome:'Disciplina A',turma:'01',situacao:'PENDENTE',disciplina_id:'d1'},{ordem:2,codigo:'PSA9002',nome:'Disciplina B',turma:'02',situacao:'INDEFERIDA',motivo:'Fora do prazo <script>',decidida_em:'2027-03-01T12:00:00Z'}]};
 
-test('Gerenciador EXC: decisão por disciplina, motivo escapado e próximo passo',()=>{
- const html=renderFichaExc({context:{editar:1},ficha,motivos:{}});
- assert.equal((html.match(/data-trt="excluir"/g)??[]).length,1,'só a pendente pode ser excluída');
- assert.ok(html.includes('data-trt="indeferir" data-ordem="1"'));assert.ok(html.includes('data-trt="reabrir" data-ordem="2"'));
+test('Gerenciador EXC compacto (16/12/2026): cartões, decisão de cada disciplina num Salvar, aviso opcional e motivo escapado',()=>{
+ const html=renderFichaExc({context:{editar:1},ficha,motivos:{},decisoes:{}});
+ assert.ok(html.includes('data-ficha-modal'));assert.ok(!html.includes('Referência'));assert.ok(!html.includes('Histórico do atendimento'));assert.ok(!html.includes('>Origem<'));
+ assert.equal((html.match(/name="decisao_1"/g)??[]).length,2,'Excluir ou Indeferir só na pendente');assert.ok(!html.includes('name="decisao_2"'));
+ assert.ok(html.includes('>Excluir</strong>'));assert.ok(html.includes('data-trt="reabrir" data-ordem="2"'));
+ assert.match(html,/data-trt="salvar"[^>]*disabled/,'Salvar só com alguma decisão marcada');
+ assert.match(html,/name="avisar_aluno"[^>]*disabled/,'aviso só com todas as pendentes marcadas');
+ assert.ok(html.includes('role="tab"')&&html.includes('>Notas')&&html.includes('>E-mails'));
+ assert.ok(html.includes('Turma 01'));assert.ok(html.includes('Observações do aluno'));
  assert.ok(!html.includes('<script>'));assert.ok(!html.includes('Aluna <b>'));
+ const marcada=renderFichaExc({context:{editar:1},ficha,motivos:{1:'Turma <b>cheia</b>'},decisoes:{1:'INDEFERIDA'}});
+ assert.ok(marcada.includes('name="motivo" data-ordem="1"'));assert.ok(marcada.includes('Turma &lt;b&gt;cheia&lt;/b&gt;'));
+ assert.doesNotMatch(marcada,/data-trt="salvar"[^>]*disabled/);assert.match(marcada,/name="avisar_aluno" checked/);
+ assert.match(decisoesParaSalvar({decisoes:{}},ficha).erro,/pelo menos uma disciplina/);
+ assert.match(decisoesParaSalvar({decisoes:{1:'INDEFERIDA'},motivos:{1:'curto'}},ficha).erro,/PSA9001/);
+ const lote=decisoesParaSalvar({decisoes:{1:'INDEFERIDA'},motivos:{1:'  Turma sem vaga no semestre  '},avisarAluno:false},ficha);
+ assert.deepEqual(lote,{todas:true,restam:0,avisar:false,decisoes:[{ordem:1,decisao:'INDEFERIDA',motivo:'Turma sem vaga no semestre'}]});
+ assert.equal(mensagemDoSalvar(lote,false),'Pedido concluído. O aluno não foi avisado por e-mail.');
+ const duas={...ficha,disciplinas:ficha.disciplinas.map(x=>({...x,situacao:'PENDENTE',motivo:null}))};
+ const parte=decisoesParaSalvar({decisoes:{2:'EXCLUIDA'}},duas);assert.deepEqual(parte,{todas:false,restam:1,avisar:false,decisoes:[{ordem:2,decisao:'EXCLUIDA'}]});
+ assert.equal(mensagemDoSalvar(parte,false),'1 disciplina registrada. Falta decidir 1 disciplina.');
+ assert.equal(decisoesParaSalvar({decisoes:{1:'EXCLUIDA',2:'EXCLUIDA'}},duas).avisar,true);
  assert.match(proximoPassoExc(ficha).texto,/Falta decidir 1 disciplina/);
  const concluido={...ficha,estado:'CONCLUIDO',disciplinas:ficha.disciplinas.map(x=>({...x,situacao:'EXCLUIDA'}))};
  assert.ok(proximoPassoExc(concluido).botaoAviso);
  assert.equal(proximoPassoExc({...concluido,avisos:[{finalidade:'AVISO_CONCLUSAO',estado:'ENVIADO'}]}).nivel,'feito');
  const leitor=renderFichaExc({context:{editar:0},ficha,motivos:{}});
- assert.ok(!leitor.includes('data-trt="excluir"'));assert.ok(!leitor.includes('data-trt="reabrir"'));
+ assert.ok(!leitor.includes('name="decisao_1"'));assert.ok(!leitor.includes('data-trt="reabrir"'));assert.ok(!leitor.includes('data-trt="salvar"'));
+ const fila=renderFilaExc({filtro:'PENDENTE',context:{total:1,pedidos:[{id:'00000000-0000-4000-8000-000000000001',nome:'Aluna <i>',numero_usp:'123',email:'a@exemplo.invalid',estado:'PENDENTE',identificacao:'CONFIRMADA',disciplinas:'PSA9001, PSA9002',itens:2,pendentes:1,indeferidas:1,recebido_em:'2027-03-01T12:00:00Z'}]}});
+ assert.ok(fila.includes('class="ger-cartao"'));assert.ok(fila.includes('PSA9001, PSA9002 · 1 de 2 a decidir'));assert.ok(fila.includes('a@exemplo.invalid'));assert.ok(!fila.includes('Aluna <i>'));
  assert.equal(rotaExc('CONCLUIDO'),'#/servidor/gerenciador-exclusao?estado=CONCLUIDO');
 });
 

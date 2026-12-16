@@ -22,7 +22,8 @@ import {alteracao} from './aud.mjs';
 import {servicoAberto} from './ins.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {todas} from '../d1.mjs';
-import {validarAviso,montarAvisoExc,avisosEquipeExc} from '../exc-aviso.mjs';
+import {emLote,validarDecisoesEmLote,montarDecisoesEmLote} from '../decisao-itens.mjs';
+import {mensagemDoResultadoExc,validarAviso,montarAvisoExc,avisosEquipeExc} from '../exc-aviso.mjs';
 import {validarFilaExc,parametrosFilaExc,consultaFilaExc,historicoEquipeExc,consultaResumoExc,consultaRelatorioExc,disciplinasDoPedido} from '../exc-gerenciador.mjs';
 import {CODIGO,normalizarCodigo} from '../../../shared/disciplinas.mjs';
 
@@ -93,6 +94,18 @@ export function validarDecisao(d){
  else if(d.motivo!==undefined)return {motivo:'CAMPO_INVALIDO',campo:'motivo'};
  return null;
 }
+
+// Decisão de uma disciplina (forma original da operação).
+const decidirUma=({dados})=>({params:{versao:dados.versao,ordem:dados.ordem,decisao:dados.decisao,motivo:dados.decisao==='INDEFERIDA'?dados.motivo.trim():null},
+   precondicao:[PEDIDO_EXC,NA_VERSAO,['item_existe','ITEM_INEXISTENTE',`EXISTS (SELECT 1 FROM exc_itens WHERE ${ITEM})`],
+    ['item_pendente','ITEM_JA_DECIDIDO',`EXISTS (SELECT 1 FROM exc_itens WHERE ${ITEM} AND situacao='PENDENTE')`],IDENTIFICACAO],
+   escritas:[
+    alteracao({tabela:'exc_itens',registro:"$entidade||'|'||$ordem",campo:'situacao',anterior:'situacao',novo:'$decisao',de:'exc_itens',condicao:ITEM}),
+    alteracao({tabela:'exc_itens',registro:"$entidade||'|'||$ordem",campo:'motivo',anterior:'motivo',novo:'$motivo',de:'exc_itens',condicao:`${ITEM} AND $motivo IS NOT NULL`}),
+    `UPDATE exc_itens SET situacao=$decisao, decidida_em=${INSTANTE}, decidida_por_pessoa_id=${ATOR}, motivo=$motivo, versao=versao+1 WHERE ${ITEM} AND ${MARCA}`,
+    eventoDoItem("CASE $decisao WHEN 'EXCLUIDA' THEN ' excluída' ELSE ' indeferida' END"),
+    ...mudancaCondicional({de:'PENDENTE',para:'CONCLUIDO',condicao:SEM_PENDENTE}),
+   ],detalheSucesso:"json_object('ordem',$ordem,'decisao',$decisao)"});
 
 export const operacoes=[
  {
@@ -181,17 +194,11 @@ export const operacoes=[
   // Decide uma disciplina; se não sobrou pendente, conclui o pedido no
   // mesmo batch (EXC-R05). A versão é a do pedido, que sobe a cada decisão.
   codigo:'EXC.ITEM.DECIDIR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'sol_solicitacoes',escopo:EQUIPE,uuids:['id'],entidadeId:d=>d.id,
-  validar:validarDecisao,
-  montar:({dados})=>({params:{versao:dados.versao,ordem:dados.ordem,decisao:dados.decisao,motivo:dados.decisao==='INDEFERIDA'?dados.motivo.trim():null},
-   precondicao:[PEDIDO_EXC,NA_VERSAO,['item_existe','ITEM_INEXISTENTE',`EXISTS (SELECT 1 FROM exc_itens WHERE ${ITEM})`],
-    ['item_pendente','ITEM_JA_DECIDIDO',`EXISTS (SELECT 1 FROM exc_itens WHERE ${ITEM} AND situacao='PENDENTE')`],IDENTIFICACAO],
-   escritas:[
-    alteracao({tabela:'exc_itens',registro:"$entidade||'|'||$ordem",campo:'situacao',anterior:'situacao',novo:'$decisao',de:'exc_itens',condicao:ITEM}),
-    alteracao({tabela:'exc_itens',registro:"$entidade||'|'||$ordem",campo:'motivo',anterior:'motivo',novo:'$motivo',de:'exc_itens',condicao:`${ITEM} AND $motivo IS NOT NULL`}),
-    `UPDATE exc_itens SET situacao=$decisao, decidida_em=${INSTANTE}, decidida_por_pessoa_id=${ATOR}, motivo=$motivo, versao=versao+1 WHERE ${ITEM} AND ${MARCA}`,
-    eventoDoItem("CASE $decisao WHEN 'EXCLUIDA' THEN ' excluída' ELSE ' indeferida' END"),
-    ...mudancaCondicional({de:'PENDENTE',para:'CONCLUIDO',condicao:SEM_PENDENTE}),
-   ],detalheSucesso:"json_object('ordem',$ordem,'decisao',$decisao)"}),
+  // Duas formas: uma disciplina ({ordem, decisao, motivo}) ou várias de uma
+  // vez ({decisoes, avisar}), com o aviso do resultado no mesmo batch
+  // (revisão de UX de 16/12/2026).
+  validar:d=>emLote(d)?validarDecisoesEmLote(d,{decisoes:['EXCLUIDA','INDEFERIDA'],limite:LIMITE_DISCIPLINAS}):validarDecisao(d),
+  montar:async c=>emLote(c.dados)?montarDecisoesEmLote(c,{tabela:'exc_itens',pedidos:'exc_pedidos',rotulos:{EXCLUIDA:' excluída',INDEFERIDA:' indeferida'},base:[PEDIDO_EXC,NA_VERSAO,IDENTIFICACAO],mensagem:mensagemDoResultadoExc}):decidirUma(c),
   resultado:pedidoGravado,
  },
  {

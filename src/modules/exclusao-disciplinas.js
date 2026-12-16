@@ -10,6 +10,8 @@ import {captureFocus,restoreFocus} from '../ui/focus.js';
 import {criarClienteTrt,trtConfig} from './trancamento-total.js';
 import {renderGerenciadorExc,renderFilaExc,renderFichaExc,renderGuiaExc,ROTA_EXC,DECISAO_EXC} from '../ui/exc-gerenciador.js';
 import {renderAvisosTrt} from '../ui/trt-gerenciador.js';
+import {decisoesParaSalvar,mensagemDoSalvar} from '../ui/decisao-disciplinas.js';
+import {emJanelaSeparada,urlJanelaPedido,abrirJanelaSeparada,janelaSeparadaAberta,focarJanelaSeparada,avisarOutrasJanelas,aoMensagemAtendimento} from '../ui/ficha-modal.js';
 import {validarPeriodoTrt} from '../../shared/trt-filtros.mjs';
 import {CODIGO,normalizarCodigo} from '../../shared/disciplinas.mjs';
 
@@ -95,14 +97,20 @@ export function renderExc(s,modo='aluno'){
 export function criarControleExc({config=trtConfig,onDirty=()=>{}}={}){
   const api=config.api?criarClienteTrt(config.api):null;
   let host,modo,abort,geracao=0,consultaFila=0,consultaFicha=0,esperaBusca,esperaCatalogo,consultaCatalogo=0;
-  const estadoInicial=()=>({carregando:true,draft:{disciplinas:[linhaVazia()]},catalogo:{},motivos:{},filtro:'PENDENTE',pagina:0,termo:'',recebido_de:'',recebido_ate:''});
+  const estadoInicial=()=>({carregando:true,draft:{disciplinas:[linhaVazia()]},catalogo:{},motivos:{},decisoes:{},avisarAluno:true,filtro:'PENDENTE',pagina:0,termo:'',recebido_de:'',recebido_ate:''});
   let s=estadoInicial();
   function cancelarBusca(){clearTimeout(esperaBusca);esperaBusca=null;consultaFila++;s.buscando=false;}
   globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{geracao++;consultaFicha++;cancelarBusca();s={...estadoInicial(),carregando:false};onDirty(false);paint();});
   // Decisão de identificação no quadro desta página: a fila e a ficha mostram o novo estado.
   globalThis.addEventListener?.('gradip-identificacao-decidida',()=>{if(modo!=='equipe'||!host?.isConnected||!s.context||s.busy)return;void listarEquipe();if(s.ficha)void abrirPedido(acao,s.ficha.id);});
+  // Janela separada (revisão de UX de 16/12/2026): a principal atualiza a
+  // fila quando a separada registra um atendimento; a separada abre o pedido
+  // escolhido na fila da principal.
+  aoMensagemAtendimento(m=>{if(m?.servico!=='EXC'||modo!=='equipe'||!host?.isConnected||!s.context||s.busy)return;
+    if(m.tipo==='atualizado'&&!emJanelaSeparada())void listarEquipe();
+    if(m.tipo==='abrir'&&emJanelaSeparada()&&m.id)void abrirPedido(acao,m.id);});
   function paint(){if(host?.isConnected){const foco=captureFocus(host);host.innerHTML=renderExc(s,modo);restoreFocus(host,foco);if(!s.context&&!s.carregando&&!s.autenticada)void loginButton();}}
-  function atualizarFila(){const el=host?.querySelector('[data-trt-resultados]');if(el){el.setAttribute('aria-busy',String(Boolean(s.buscando)));el.innerHTML=renderFilaExc(s);const guia=host.querySelector('[data-trt-guia]');if(guia)guia.innerHTML=renderGuiaExc(s);}const aviso=host?.querySelector('[data-trt-queue-message]');if(aviso)aviso.innerHTML=renderAvisosTrt(s);}
+  function atualizarFila(){const el=host?.querySelector('[data-trt-resultados]');if(el){el.setAttribute('aria-busy',String(Boolean(s.buscando)));el.innerHTML=renderFilaExc(s);const guia=host.querySelector('[data-trt-guia]');if(guia)guia.innerHTML=renderGuiaExc(s);}const aviso=host?.querySelector('[data-trt-queue-message]');if(aviso)aviso.innerHTML=s.ficha||s.abrindo?'':renderAvisosTrt(s);}
   function atualizarFicha(){const el=host?.querySelector('[data-trt-ficha]');if(el)el.innerHTML=renderFichaExc(s);}
   const acessoNegado=e=>['SESSAO_AUSENTE','SESSAO_INVALIDA','PORTAL_DIVERGENTE','CONTA_NAO_ADMITIDA','PERFIL_SEM_OPERACAO','VINCULO_NAO_CONFIRMADO','ACESSO_NAO_LIBERADO','FORA_DO_ESCOPO'].includes(e.codigo);
   function retirarDados(e){s.context=null;s.ficha=null;s.abrindo=null;s.busy=false;consultaFicha++;s.erro=e.message;s.ok='';s.autenticada=!['SESSAO_AUSENTE','SESSAO_INVALIDA'].includes(e.codigo);paint();}
@@ -157,7 +165,7 @@ export function criarControleExc({config=trtConfig,onDirty=()=>{}}={}){
       if(['SESSAO_AUSENTE','SESSAO_INVALIDA'].includes(e.codigo)){s.context=null;s.autenticada=false;}
     }finally{if(stamp===geracao){s.busy=false;paint();host.querySelector('[data-trt-receipt], [data-trt-error]')?.focus();}}
   }
-  const avisar=()=>globalThis.dispatchEvent?.(new Event('gradip-atendimento-alterado'));
+  const avisar=()=>{globalThis.dispatchEvent?.(new Event('gradip-atendimento-alterado'));avisarOutrasJanelas({tipo:'atualizado',servico:'EXC'});};
   async function reabrirFicha(id,stamp,fichaAtual){const r=await api.operacao('EXC.PEDIDO.ABRIR',{id});if(stamp!==geracao||fichaAtual!==consultaFicha)return;s.ficha=r.resultado;}
   async function acaoAluno(a,b){
     if(a==='acrescentar'){const l=s.draft.disciplinas??[];if(l.length<LIMITE_DISCIPLINAS){s.draft.disciplinas=[...l,linhaVazia()];onDirty(true);paint();host.querySelectorAll('[name="codigo"]')[l.length]?.focus();}return;}
@@ -169,6 +177,12 @@ export function criarControleExc({config=trtConfig,onDirty=()=>{}}={}){
     if(a==='imprimir'){globalThis.print();return;}
     if(['acrescentar','remover'].includes(a)){await acaoAluno(a,b);return;}
     if(a==='limpar'){s.termo='';s.recebido_de='';s.recebido_ate='';buscar(true);paint();return;}
+    if(a==='aba'){s.abaFicha=b.dataset.fichaAba;atualizarFicha();host.querySelector(`[data-ficha-aba="${s.abaFicha}"]`)?.focus();return;}
+    if(a==='janela'&&s.ficha){const id=s.ficha.id;if(abrirJanelaSeparada(urlJanelaPedido(ROTA_EXC,s.filtro,id))){consultaFicha++;s.ficha=null;s.abrindo=null;atualizarFicha();host.querySelector(`[data-trt="abrir"][data-id="${id}"]`)?.focus();}else{s.erro='O navegador bloqueou a janela separada. Permita janelas deste portal e tente de novo.';paint();}return;}
+    if(a==='voltar'&&emJanelaSeparada()){globalThis.close?.();return;}
+    // Com a janela separada aberta, os pedidos escolhidos na fila abrem lá.
+    if(a==='abrir'&&!emJanelaSeparada()&&janelaSeparadaAberta()&&!b.closest?.('[data-ficha-modal]')&&b.dataset.id){avisarOutrasJanelas({tipo:'abrir',servico:'EXC',id:b.dataset.id});focarJanelaSeparada();return;}
+    if(a==='desmarcar'&&s.ficha){const o=Number(b.dataset.ordem);delete s.decisoes[o];s.erro='';atualizarFicha();host.querySelector(`[name="decisao_${o}"]`)?.focus();return;}
     if(a==='voltar'){consultaFicha++;s.ficha=null;s.abrindo=null;atualizarFicha();host.querySelector(`[data-trt="abrir"][data-id="${s.ultimoPedido}"]`)?.focus();if(!host.contains(document.activeElement))host.querySelector('#trt-termo')?.focus();return;}
     if(a==='relatorio'){if(s.gerandoRelatorio)return;const stamp=geracao;s.gerandoRelatorio=true;s.erro='';s.ok='';paint();
       try{const r=await api.operacao('EXC.RELATORIO.GERAR',{});if(stamp!==geracao)return;s.relatorio=r.resultado?.relatorio??null;if(!s.relatorio)s.erro='O serviço não devolveu os relatórios.';}
@@ -176,7 +190,7 @@ export function criarControleExc({config=trtConfig,onDirty=()=>{}}={}){
     if(a==='anterior'||a==='proxima'){consultaFicha++;s.ficha=null;s.abrindo=null;atualizarFicha();s.pagina=Math.max(0,s.pagina+(a==='anterior'?-1:1));await carregar();return;}
     const stamp=geracao,fichaAtual=++consultaFicha,ordem=Number(b.dataset.ordem);
     try{
-      if(a==='abrir'){if(s.ficha?.id!==b.dataset.id){s.reenvio=null;s.avisoTexto='';s.notaTexto='';s.motivos={};s.confirmarIndeferir=null;s.confirmarReabrir=null;}s.ultimoPedido=b.dataset.id;s.abrindo=b.dataset.id;s.erro='';s.ok='';atualizarFicha();await reabrirFicha(b.dataset.id,stamp,fichaAtual);}
+      if(a==='abrir'){if(s.ficha?.id!==b.dataset.id){s.reenvio=null;s.avisoTexto='';s.notaTexto='';s.motivos={};s.decisoes={};s.avisarAluno=true;s.abaFicha=null;s.confirmarReabrir=null;}s.ultimoPedido=b.dataset.id;s.abrindo=b.dataset.id;s.erro='';s.ok='';atualizarFicha();await reabrirFicha(b.dataset.id,stamp,fichaAtual);}
       if(a==='nota'&&s.ficha){const f=s.ficha,texto=(s.notaTexto??'').trim();if(!texto){s.erro='Escreva a nota antes de acrescentar.';return;}
         s.busy=true;s.erro='';s.ok='';paint();await api.operacao('EXC.NOTA.ACRESCENTAR',{id:f.id,texto});if(stamp!==geracao)return;s.notaTexto='';s.ok='Nota acrescentada.';await reabrirFicha(f.id,stamp,fichaAtual);}
       if(a==='avisar'&&s.ficha){const f=s.ficha,modelo=b.dataset.modelo==='LIVRE'?'LIVRE':'ATENDIDO',texto=(s.avisoTexto??'').trim();
@@ -185,12 +199,14 @@ export function criarControleExc({config=trtConfig,onDirty=()=>{}}={}){
         try{await api.operacao('EXC.ALUNO.AVISAR',{id:f.id,versao:f.versao,modelo,...(modelo==='LIVRE'?{texto}:{}),...(s.reenvio===modelo?{reenviar:true}:{})});s.reenvio=null;if(modelo==='LIVRE')s.avisoTexto='';s.ok='Aviso colocado na fila de envio.';avisar();}
         catch(e){if(e.codigo!=='AVISO_JA_ENVIADO')throw e;s.reenvio=modelo;s.erro=e.message;}
         if(stamp!==geracao)return;await reabrirFicha(f.id,stamp,fichaAtual);}
-      if((a==='excluir'||a==='indeferir')&&s.ficha){const f=s.ficha,motivo=(s.motivos?.[ordem]??'').trim();
-        if(a==='indeferir'){if(motivo.length<10){s.erro='Escreva o motivo do indeferimento desta disciplina, com pelo menos 10 caracteres. O aluno recebe este texto.';s.confirmarIndeferir=null;return;}
-          if(s.confirmarIndeferir!==ordem){s.confirmarIndeferir=ordem;s.erro='';s.ok='Confira o motivo e clique de novo para indeferir: o aluno recebe este texto no aviso.';return;}}
-        cancelarBusca();s.busy=true;s.erro='';s.ok='';s.confirmarIndeferir=null;paint();
-        const r=await api.operacao('EXC.ITEM.DECIDIR',{id:f.id,versao:f.versao,ordem,decisao:a==='excluir'?'EXCLUIDA':'INDEFERIDA',...(a==='indeferir'?{motivo}:{})});if(stamp!==geracao)return;
-        delete s.motivos[ordem];avisar();s.ok=r.resultado?.estado_codigo==='CONCLUIDO'?'Todas as disciplinas foram decididas. Agora avise o aluno do resultado.':`Disciplina registrada como ${a==='excluir'?'excluída':'indeferida'}.`;
+      // Um Salvar decide as disciplinas marcadas (revisão de UX de 16/12/2026);
+      // com todas decididas, o aviso com o resultado vai no mesmo batch se
+      // "Avisar o aluno por e-mail" estiver marcado.
+      if(a==='salvar'&&s.ficha){const f=s.ficha,lote=decisoesParaSalvar(s,f);
+        if(lote.erro){s.erro=lote.erro;return;}
+        cancelarBusca();s.busy=true;s.erro='';s.ok='';s.confirmarReabrir=null;paint();
+        await api.operacao('EXC.ITEM.DECIDIR',{id:f.id,versao:f.versao,decisoes:lote.decisoes,avisar:lote.avisar});if(stamp!==geracao)return;
+        s.decisoes={};s.motivos={};s.avisarAluno=true;avisar();s.ok=mensagemDoSalvar(lote,f.ensaio);
         await carregar();if(stamp!==geracao||!s.context)return;await reabrirFicha(f.id,stamp,fichaAtual);}
       if(a==='reabrir'&&s.ficha){const f=s.ficha;
         if(s.confirmarReabrir!==ordem){s.confirmarReabrir=ordem;s.ok='Reabra só para corrigir um engano. Clique de novo para devolver a disciplina a pendente; o pedido também volta a pendente.';return;}
@@ -213,7 +229,7 @@ export function criarControleExc({config=trtConfig,onDirty=()=>{}}={}){
       host.addEventListener('click',event=>{void acao(event);},options);
       host.addEventListener('submit',event=>{if(event.target.id==='trt-busca'){event.preventDefault();if(!s.busy)buscar(true);return;}if(event.target.id==='exc-form'){event.preventDefault();void enviar();}},options);
       host.addEventListener('input',event=>{const t=event.target;
-        if(modo==='equipe'){if(t.name==='aviso_texto'){s.avisoTexto=t.value;return;}if(t.name==='nota_texto'){s.notaTexto=t.value;return;}if(t.name==='motivo'){s.motivos[Number(t.dataset.ordem)]=t.value;s.confirmarIndeferir=null;return;}if(t.name==='termo'&&!s.busy){s.termo=t.value;if(!event.isComposing)buscar();else cancelarBusca();}return;}
+        if(modo==='equipe'){if(t.name==='aviso_texto'){s.avisoTexto=t.value;return;}if(t.name==='nota_texto'){s.notaTexto=t.value;return;}if(t.name==='motivo'){s.motivos[Number(t.dataset.ordem)]=t.value;return;}if(t.name==='termo'&&!s.busy){s.termo=t.value;if(!event.isComposing)buscar();else cancelarBusca();}return;}
         if(!t.name)return;
         if(['codigo','turma','nome'].includes(t.name)&&t.dataset.linha!==undefined){const i=Number(t.dataset.linha),l=s.draft.disciplinas??[];if(l[i]){l[i][t.name]=t.value;onDirty(true);
           if(t.name==='codigo'){clearTimeout(esperaCatalogo);esperaCatalogo=setTimeout(()=>void conferirCatalogo(),500);}}return;}
@@ -225,6 +241,8 @@ export function criarControleExc({config=trtConfig,onDirty=()=>{}}={}){
       host.addEventListener('compositionend',event=>{if(modo==='equipe'&&event.target.name==='termo'&&!s.busy){s.termo=event.target.value;buscar();}},options);
       host.addEventListener('change',event=>{const t=event.target;if(modo==='equipe'){if(s.busy)return;
           if(t.matches('[data-trt-filter]')){s.filtro=t.value;globalThis.history?.replaceState(null,'',ROTA_EXC+'?estado='+s.filtro);buscar(true);}
+          else if(/^decisao_\d+$/.test(t.name)||t.name==='avisar_aluno'){if(t.name==='avisar_aluno')s.avisarAluno=t.checked;else s.decisoes[Number(t.dataset.ordem)]=t.value;s.erro='';atualizarFicha();
+            host.querySelector(t.name==='avisar_aluno'?'[name="avisar_aluno"]':`[name="${t.name}"][value="${t.value}"]`)?.focus();}
           else if(['recebido_de','recebido_ate'].includes(t.name)){s[t.name]=t.value;buscar(true);}return;}
         if(t.name==='divergencia')for(const [name,chave] of [['nome_informado','nome'],['numero_usp_informado','numero_usp'],['ingresso_ano','ingresso_ano']]){const el=host.querySelector(`[name="${name}"]`);if(el)el.readOnly=!t.checked&&Boolean(s.context[chave]);}
       },options);

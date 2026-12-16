@@ -24,6 +24,16 @@ const DESTINO='SELECT email_envio AS endereco, solicitante_pessoa_id AS pessoa_i
 const responderPara=env=>EMAIL.test(env.RESPONDER_PARA_GRADUACAO??'')?env.RESPONDER_PARA_GRADUACAO.toLowerCase():null;
 const COM_DESTINATARIO=['destinatario','SEM_EMAIL',"EXISTS(SELECT 1 FROM sol_solicitacoes WHERE id=$entidade AND nullif(trim(email_envio),'') IS NOT NULL)"];
 
+// Aviso com o resultado no mesmo batch das decisões (revisão de UX de
+// 16/12/2026), quando a equipe marca "Avisar o aluno por e-mail".
+export function mensagemDoResultadoExc({env}){
+ return {
+  params:{tarefa:crypto.randomUUID(),mensagem:crypto.randomUUID(),finalidade:MODELOS_AVISO.ATENDIDO,texto:null,responder:responderPara(env)},
+  precondicao:[COM_DESTINATARIO],
+  escritas:[...instrucoesDeMensagem({modulo:'exc',finalidade:'EXC.AVISO',destinatario:DESTINO,assunto:ASSUNTO_EXC,corpo:CORPO_RESULTADO_EXC}),...responderParaDaMensagem(),...notificacaoDoPedido()],
+ };
+}
+
 export function montarAvisoExc({dados:d,env}){
  const finalidade=MODELOS_AVISO[d.modelo];
  const params={tarefa:crypto.randomUUID(),mensagem:crypto.randomUUID(),versao:d.versao,finalidade,reenviar:d.reenviar===true?1:0,texto:d.modelo==='LIVRE'?d.texto.trim():null,responder:responderPara(env)};
