@@ -66,7 +66,7 @@ test('Pedidos só nos gerenciadores e na Central de notificações',{timeout:240
  // 2. Gerenciador da habilitação: a conferência fica aqui, recolhida.
  await p.goto(equipe+'/#/servidor/gerenciador-habilitacoes?estado=PENDENTE');await p.locator('[data-trt-resultados]').waitFor();
  // Fila em cartões (16/12/2026): o cartão inteiro abre o pedido; o Nº USP se copia dentro da ficha.
- { await p.locator('[data-trt-resultados] .hab-cartao').first().click();const ficha=p.locator('[data-trt-ficha] [role=dialog]');await ficha.waitFor();
+ { await p.locator('[data-trt-resultados] .ger-cartao').first().click();const ficha=p.locator('[data-trt-ficha] [role=dialog]');await ficha.waitFor();
    await ficha.locator('.copiavel').first().click();await p.waitForFunction(()=>document.getElementById('toast')?.textContent.includes('Número USP copiado'));
    await ficha.getByRole('button',{name:'Fechar',exact:true}).click();assert.equal(await p.locator('[data-trt-ficha] [role=dialog]').count(),0); }
  const quadro=p.locator('#identificacao-pedidos');await quadro.getByRole('heading',{name:'Pedidos de abertura de habilitação aguardando identificação'}).waitFor();

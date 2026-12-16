@@ -62,12 +62,12 @@ test('Gerenciador HAB: fechamento com Deferir ou Indeferir, aviso opcional e um 
  const ind=renderHab(est({decisao:'INDEFERIR',avisarAluno:false}),'equipe');
  assert.ok(ind.includes('name="indeferir_motivo"'));assert.ok(!/name="avisar_aluno" checked/.test(ind));assert.ok(!/data-trt="salvar" disabled/.test(ind));
  // Identificação pendente trava a decisão.
- assert.match(renderHab(est({decisao:'DEFERIR',ficha:{...f,identificacao:'PENDENTE'}}),'equipe'),/<fieldset class="hab-decisoes" disabled/);
+ assert.match(renderHab(est({decisao:'DEFERIR',ficha:{...f,identificacao:'PENDENTE'}}),'equipe'),/<fieldset class="ger-decisoes" disabled/);
  // Ensaio: sem e-mail.
  assert.match(renderHab(est({ficha:{...f,ensaio:1}}),'equipe'),/name="avisar_aluno"  disabled/);
  // Fila em cartões: o cartão inteiro abre o pedido.
  const fila=renderFilaHab({context:{total:1,pedidos:[{id:'p1',nome:'Aluna Fictícia',numero_usp:'1234567',email:'aluna@exemplo.invalid',programas:'Bacharelado em Psicologia',recebido_em:'2026-12-01T12:00:00Z',estado:'PENDENTE',identificacao:'CONFIRMADA'}]},filtro:'PENDENTE',pagina:0});
- assert.match(fila,/<button type="button" class="hab-cartao" data-trt="abrir" data-id="p1"/);assert.ok(fila.includes('aluna@exemplo.invalid')&&fila.includes('Nº USP 1234567'));assert.ok(!fila.includes('<table'));
+ assert.match(fila,/<button type="button" class="ger-cartao" data-trt="abrir" data-id="p1"/);assert.ok(fila.includes('aluna@exemplo.invalid')&&fila.includes('Nº USP 1234567'));assert.ok(!fila.includes('<table'));
 });
 
 test('Gerenciador HAB: relatório explica que a soma por programa pode passar do total',()=>{

@@ -39,9 +39,9 @@ const filtro = `s.tipo_codigo='TRT' AND s.estado_codigo=$estado
  OR lower(s.id) LIKE $padrao ESCAPE '\\' OR lower(s.protocolo) LIKE $padrao ESCAPE '\\')`;
 
 export function consultaFilaTrt(real) {
-  return `SELECT json_object('pedidos',json((SELECT json_group_array(json_object('id',id,'protocolo',protocolo,'nome',nome,'numero_usp',numero_usp,'recebido_em',recebido_em,'estado',estado_codigo,'versao',versao,'identificacao',identificacao_estado)) FROM
-   (SELECT s.id,s.protocolo,coalesce(p.nome,s.nome_informado) AS nome,coalesce(p.numero_usp,s.numero_usp_informado) AS numero_usp,s.recebido_em,s.estado_codigo,s.versao,s.identificacao_estado
-    ${origem} WHERE ${filtro} ORDER BY s.recebido_em,s.id LIMIT 50 OFFSET $offset))),
+  return `SELECT json_object('pedidos',json((SELECT json_group_array(json_object('id',id,'protocolo',protocolo,'nome',nome,'numero_usp',numero_usp,'email',email,'recebido_em',recebido_em,'estado',estado_codigo,'versao',versao,'identificacao',identificacao_estado,'concluido_em',encerrado_em)) FROM
+   (SELECT s.id,s.protocolo,coalesce(p.nome,s.nome_informado) AS nome,coalesce(p.numero_usp,s.numero_usp_informado) AS numero_usp,s.email_envio AS email,s.recebido_em,s.estado_codigo,s.versao,s.identificacao_estado,s.encerrado_em
+    ${origem} WHERE ${filtro} ORDER BY CASE WHEN $estado='PENDENTE' THEN s.recebido_em END ASC,s.encerrado_em DESC,s.recebido_em DESC,s.id LIMIT 50 OFFSET $offset))),
    'editar',${real?nivelMenuSql('gerenciador-trancamento')+'>=2':'1'},'total',(SELECT count(*) ${origem} WHERE ${filtro})) AS dados WHERE ${MARCA}`;
 }
 

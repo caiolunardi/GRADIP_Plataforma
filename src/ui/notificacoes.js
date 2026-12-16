@@ -105,18 +105,19 @@ export function renderTarefasPainel(tarefas){
  return `<div class="notif-painel"><h3>O que precisa de você</h3><ul class="notif-lista">${tarefas.map(x=>itemTarefa(x)).join('')}</ul></div>`;
 }
 
-// Próximo passo de um pedido aberto no gerenciador.
-export function proximoPassoTrt(f,{editar=true,proximo=null}={}){
+// Próximo passo de um pedido aberto no gerenciador do Trancamento total
+// (fechamento com aviso opcional, revisão de UX de 16/12/2026).
+export function proximoPassoTrt(f,{editar=true}={}){
  if(!f)return null;
  const avisos=f.avisos??[],ultimo=avisos.at(-1),falhou=['FALHOU','ENVIO_INCERTO','FALHA_DEFINITIVA'].includes(ultimo?.estado);
  const atendido=avisos.some(a=>a.finalidade==='AVISO_CONCLUSAO');
  if(!editar)return {nivel:'info',texto:'Seu acesso permite consultar este pedido. O atendimento é feito por quem tem permissão de edição.'};
  if(f.estado==='PENDENTE'&&f.identificacao!=='CONFIRMADA')return {nivel:'atencao',texto:'A identificação deste pedido ainda não foi confirmada. Enquanto isso, não dá para concluir nem indeferir. A conferência fica no quadro “Pedidos aguardando identificação”, no fim desta página, para quem tem permissão de edição em Pessoas.'};
- if(f.estado==='PENDENTE')return {nivel:'acao',texto:'Confira os dados e a justificativa, efetive o trancamento conforme o procedimento da equipe e clique em "Registrar conclusão". Se o pedido não puder ser atendido, indefira com o motivo.'};
- if(falhou)return {nivel:'atencao',texto:'O último e-mail ao aluno não foi entregue. Confira o contato e envie de novo pelo quadro "Avisar o aluno por e-mail".',proximo};
- if(f.estado==='CONCLUIDO'&&!f.ensaio&&!atendido)return {nivel:'acao',texto:'Atendimento registrado. Falta avisar o aluno de que o pedido foi atendido.',botaoAviso:true,proximo};
- if(f.estado==='INDEFERIDO')return {nivel:'feito',texto:f.ensaio?'Pedido de ensaio indeferido. Nenhum e-mail é enviado no ensaio.':'Pedido indeferido. O motivo foi enviado ao aluno por e-mail. Reabra só se a decisão mudar.',proximo};
- return {nivel:'feito',texto:f.ensaio?'Ensaio concluído. Pedidos de ensaio não enviam e-mail.':'Atendimento concluído e aluno avisado. Nada mais a fazer neste pedido.',proximo};
+ if(f.estado==='PENDENTE')return {nivel:'acao',texto:'Efetive o trancamento conforme o procedimento da equipe. Depois escolha Deferir ou Indeferir em "Atendimento", decida se o aluno recebe e-mail e clique em Salvar.'};
+ if(falhou)return {nivel:'atencao',texto:'O último e-mail ao aluno não foi entregue. Confira o contato e envie de novo pela aba "E-mails".'};
+ if(f.estado==='CONCLUIDO'&&!f.ensaio&&!atendido)return {nivel:'feito',texto:'Pedido deferido sem aviso por e-mail. Se quiser avisar o aluno agora, use o botão abaixo.',botaoAviso:true};
+ if(f.estado==='INDEFERIDO')return {nivel:'feito',texto:f.ensaio?'Pedido de ensaio indeferido. Nenhum e-mail é enviado no ensaio.':'Pedido indeferido. Reabra só se a decisão mudar.'};
+ return {nivel:'feito',texto:f.ensaio?'Ensaio concluído. Pedidos de ensaio não enviam e-mail.':'Conclusão registrada. Reabra só para corrigir um engano: a nova conclusão passa a valer como data de conclusão.'};
 }
 
 // Portal do aluno: novidades dos próprios pedidos (atendido ou indeferido).

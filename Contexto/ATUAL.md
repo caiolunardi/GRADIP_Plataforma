@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Gerenciador do Trancamento total no padrão compacto — rodada 188 (16/12/2026)
+
+Etapa 1 da revisão de UX: o responsável aprovou o modelo da HAB e pediu o mesmo em todos os gerenciadores. O TT vem primeiro. A fila vira cartões, e o pedido abre na janela sobreposta, sem Referência nem Histórico. O fechamento é **Deferir**/**Indeferir**, **Avisar o aluno por e-mail** (opcional) e **Salvar**, e E-mails fica numa aba. `TRT.PEDIDO.CONCLUIR` e `TRT.PEDIDO.INDEFERIR` aceitam `avisar`, e o e-mail vai no mesmo batch da decisão, com a cópia ao contato. As peças comuns foram para `src/ui/gerenciador-compacto.js`, e a HAB passou a usá-las. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-188-trt-padrao-compacto.md).
+
 ## Fechamento do pedido e fila em cartões no Gerenciador de Habilitações — rodada 187 (16/12/2026)
 
 Pedido do responsável depois de publicar a rodada 186. A ficha perde Referência, Origem e a aba Histórico. O fechamento segue o modelo do legado: **Deferir** ou **Indeferir** (com motivo), **Avisar o aluno por e-mail** (marcado, pode ser desmarcado) e um **Salvar**. No servidor, `HAB.PEDIDO.CONCLUIR` e `HAB.PEDIDO.INDEFERIR` aceitam `avisar`, e o e-mail vai no mesmo batch da decisão. A fila vira cartões clicáveis com nome, nº USP, programa, data e e-mail. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-187-hab-fechamento.md).

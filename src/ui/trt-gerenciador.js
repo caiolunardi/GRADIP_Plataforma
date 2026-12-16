@@ -1,28 +1,30 @@
+// Gerenciador do Trancamento total (B1) no padrão compacto aprovado no
+// piloto da Abertura de Habilitações (revisão de UX de 16/12/2026): fila em
+// cartões, ficha em janela sobreposta, fechamento com Deferir ou Indeferir,
+// "Avisar o aluno por e-mail" e um Salvar, e E-mails numa aba.
 import {esc} from './escape.js';
 import {nuspCopiavel} from './copiar.js';
-import {proximoPassoTrt,haQuanto} from './notificacoes.js';
+import {proximoPassoTrt} from './notificacoes.js';
+import {renderFichaModal,renderDadosFicha,renderAbasFicha} from './ficha-modal.js';
+import {SITUACAO,seloDoPedido,quandoDoPedido,renderCartoesPedidos,renderPaginasFila,renderAtendimento,renderPassoFicha,renderRodapeFicha,renderGuiaCompacta} from './gerenciador-compacto.js';
 const data = v => v ? new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}) : '';
+export const ROTA_TRT='#/servidor/gerenciador-trancamento';
 const btn = (rotulo,acao,extra='') => `<button type="button" class="btn btn-secondary" data-trt="${acao}" ${extra}>${esc(rotulo)}</button>`; // S-03: rótulo escapado
 export const renderAvisosTrt = s => `${s.erro?`<div class="notice notice-warning" role="alert" tabindex="-1" data-trt-error>${esc(s.erro)}</div>`:''}${s.ok?`<p class="notice notice-info" role="status">${esc(s.ok)}</p>`:''}`;
 
+// Fila em cartões (como no gerenciador do legado): o cartão inteiro abre o
+// pedido. O nº USP para copiar fica dentro da ficha.
 export function renderFilaTrt(s) {
   if(s.buscando)return '<p role="status">Atualizando a fila…</p>';
   if(s.erroBusca)return `<p class="notice notice-warning" role="alert">${esc(s.erroBusca)}</p>`;
   const c=s.context;
-  const rows=(c.pedidos??[]).map(p=>`<tr><td><code title="${esc(p.id)}">${esc(p.protocolo??p.id.slice(0,8))}</code></td><td>${esc(p.nome)}</td><td>${nuspCopiavel(p.numero_usp)}</td><td>${esc(data(p.recebido_em))}</td><td>${esc(p.identificacao)}</td><td>${btn('Abrir pedido','abrir',`data-id="${esc(p.id)}" ${s.busy?'disabled':''}`)}</td></tr>`).join('');
+  const cartoes=renderCartoesPedidos((c.pedidos??[]).map(p=>({id:p.id,nome:p.nome,linha:`Nº USP ${p.numero_usp??'não informado'} · ${quandoDoPedido(p,s.filtro)}`,email:p.email,selo:seloDoPedido(p)})),{aria:'Pedidos de trancamento total',busy:s.busy});
   const filtrada=Boolean(s.termo||s.recebido_de||s.recebido_ate);
-  return `<p role="status">${esc(c.total)} pedido(s); página ${(s.pagina??0)+1}.</p><div class="table-scroll"><table><caption>Pedidos da equipe</caption><thead><tr><th>Referência</th><th>Nome</th><th>Número USP</th><th>Recebido em</th><th>Identificação</th><th>Ação</th></tr></thead><tbody>${rows}</tbody></table></div>${!rows?`<p>${filtrada?'Nenhum pedido corresponde aos filtros.':'Nenhum pedido nesta situação.'}</p>`:''}<div class="trt-actions">${btn('Anterior','anterior',s.pagina&&!s.busy?'':'disabled')}${btn('Próxima','proxima',((s.pagina+1)*50<c.total)&&!s.busy?'':'disabled')}</div>`;
+  return `<p role="status">${esc(c.total)} pedido(s)${c.total>50?`; página ${(s.pagina??0)+1}`:''}.</p>${cartoes||`<p>${filtrada?'Nenhum pedido corresponde aos filtros.':'Nenhum pedido nesta situação.'}</p>`}${renderPaginasFila(s,c)}`;
 }
 
 const ROTULO_AVISO={AVISO_CONCLUSAO:'Aviso de atendimento',AVISO:'Mensagem da equipe',AVISO_REJEICAO:'Aviso de indeferimento'};
-const SITUACAO={PENDENTE:'Pendente',CONCLUIDO:'Concluído',INDEFERIDO:'Indeferido'};
 
-// Indeferimento (TRT-R10): motivo obrigatório, que vai ao aluno por e-mail;
-// o segundo clique (s.confirmarIndeferir) confirma.
-export function renderIndeferirTrt(s,f) {
-  const travado=Boolean(s.busy)||f.identificacao!=='CONFIRMADA';
-  return `<section class="trt-aviso" aria-labelledby="trt-indeferir-titulo"><h3 id="trt-indeferir-titulo">Indeferir o pedido</h3><label class="field" for="trt-indeferir-motivo"><span>Motivo do indeferimento</span><textarea id="trt-indeferir-motivo" name="indeferir_motivo" maxlength="2000" rows="4" aria-describedby="trt-indeferir-hint" ${travado?'disabled':''}>${esc(s.motivoIndeferimento??'')}</textarea></label><p id="trt-indeferir-hint" class="trt-section-hint">De 10 a 2.000 caracteres. ${f.ensaio?'No ensaio, o motivo fica registrado e nenhum e-mail é enviado.':'O motivo vai ao aluno por e-mail, com a assinatura da equipe, e aparece em Meus pedidos.'} O pedido indeferido pode ser reaberto.</p><div class="trt-actions">${btn(s.confirmarIndeferir?'Confirmar o indeferimento':'Indeferir pedido','indeferir',travado?'disabled':'')}</div></section>`;
-}
 const ESTADO_ENVIO={PENDENTE:'Na fila de envio',EM_EXECUCAO:'Sendo enviado',CONCLUIDA:'Enviado',FALHOU:'Não enviado',ENVIO_INCERTO:'Envio não confirmado',FALHA_REPROCESSAVEL:'Nova tentativa programada',FALHA_DEFINITIVA:'Não enviado',CANCELADA:'Envio cancelado'};
 
 // Aviso ao aluno (TRT.ALUNO.AVISAR): o modelo de atendimento só com o pedido
@@ -31,7 +33,7 @@ const ESTADO_ENVIO={PENDENTE:'Na fila de envio',EM_EXECUCAO:'Sendo enviado',CONC
 export function renderAvisoTrt(s,f) {
   const lista=(f.avisos??[]).map(a=>`<li><strong>${esc(ROTULO_AVISO[a.finalidade]??a.finalidade)}</strong> <time datetime="${esc(a.criado_em)}">${esc(data(a.criado_em))}</time> <span>${esc(ESTADO_ENVIO[a.estado]??'Situação do envio não registrada')}</span></li>`).join('');
   const travado=Boolean(s.busy);
-  return `<section class="trt-aviso" aria-labelledby="trt-aviso-titulo"><h3 id="trt-aviso-titulo">Avisar o aluno por e-mail</h3><p class="trt-section-hint">O e-mail sai pela conta do Serviço de Graduação para a conta usada no pedido, com cópia ao contato informado quando ele for outro endereço.</p>${lista?`<ul class="trt-avisos">${lista}</ul>`:'<p>Nenhum aviso enviado por este pedido.</p>'}<div class="trt-actions">${btn(s.reenvio==='ATENDIDO'?'Confirmar novo aviso de atendimento':'Avisar que o pedido foi atendido','avisar',`data-modelo="ATENDIDO" ${travado||f.estado!=='CONCLUIDO'?'disabled':''}`)}</div>${f.estado!=='CONCLUIDO'?'<p class="trt-section-hint">O aviso de atendimento fica disponível depois de registrar a conclusão.</p>':''}<label class="field" for="trt-aviso-texto"><span>Mensagem livre ao aluno</span><textarea id="trt-aviso-texto" name="aviso_texto" maxlength="2000" rows="4" aria-describedby="trt-aviso-hint" ${travado?'disabled':''}>${esc(s.avisoTexto??'')}</textarea></label><p id="trt-aviso-hint" class="trt-section-hint">De 10 a 2.000 caracteres. O e-mail começa com "Olá" e o primeiro nome do aluno e termina com a assinatura da equipe.</p><div class="trt-actions">${btn(s.reenvio==='LIVRE'?'Confirmar nova mensagem':'Enviar mensagem','avisar',`data-modelo="LIVRE" ${travado?'disabled':''}`)}</div></section>`;
+  return `<section class="trt-aviso" aria-labelledby="trt-aviso-titulo"><h3 id="trt-aviso-titulo">E-mails ao aluno</h3><p class="trt-section-hint">O e-mail sai pela conta do Serviço de Graduação para a conta usada no pedido, com cópia ao contato informado quando ele for outro endereço.</p>${lista?`<ul class="trt-avisos">${lista}</ul>`:'<p>Nenhum aviso enviado por este pedido.</p>'}${f.estado==='CONCLUIDO'?`<div class="trt-actions">${btn(s.reenvio==='ATENDIDO'?'Confirmar novo aviso de atendimento':'Avisar que o pedido foi atendido','avisar',`data-modelo="ATENDIDO" ${travado?'disabled':''}`)}</div>`:''}<label class="field" for="trt-aviso-texto"><span>Mensagem livre ao aluno</span><textarea id="trt-aviso-texto" name="aviso_texto" maxlength="2000" rows="4" aria-describedby="trt-aviso-hint" ${travado?'disabled':''}>${esc(s.avisoTexto??'')}</textarea></label><p id="trt-aviso-hint" class="trt-section-hint">De 10 a 2.000 caracteres. O e-mail começa com "Olá" e o primeiro nome do aluno e termina com a assinatura da equipe.</p><div class="trt-actions">${btn(s.reenvio==='LIVRE'?'Confirmar nova mensagem':'Enviar mensagem','avisar',`data-modelo="LIVRE" ${travado?'disabled':''}`)}</div></section>`;
 }
 
 const tabela=(titulo,cab,linhas)=>`<div class="table-scroll"><table><caption>${titulo}</caption><thead><tr><th>${cab}</th><th>Pedidos</th></tr></thead><tbody>${(linhas??[]).map(l=>`<tr><td>${esc(l.chave)}</td><td>${esc(l.total)}</td></tr>`).join('')||'<tr><td colspan="2">Sem pedidos.</td></tr>'}</tbody></table></div>`;
@@ -44,34 +46,40 @@ export function renderRelatorioTrt(s) {
   return `${r.ensaio?'<p class="notice notice-info">Durante o ensaio, os pedidos de ensaio entram nas contagens.</p>':''}<dl class="trt-relatorio-totais"><div><dt>Total</dt><dd>${esc(r.total)}</dd></div><div><dt>Pendentes</dt><dd>${esc(r.pendentes)}</dd></div><div><dt>Concluídos</dt><dd>${esc(r.concluidos)}</dd></div><div><dt>Indeferidos</dt><dd>${esc(r.indeferidos??0)}</dd></div></dl>${tabela('Pedidos por ano de ingresso','Ingresso',r.por_ingresso)}${tabela('Pedidos por ano de recebimento','Ano',r.por_ano)}${tabela('Pedidos por mês de recebimento','Mês',(r.por_mes??[]).map(l=>({...l,chave:mes(l.chave)})))}`;
 }
 
+// Ficha em janela sobreposta: dados em "rótulo: valor", o bloco Atendimento,
+// E-mails numa aba, e Fechar e Salvar no rodapé fixo. Referência e trilha de
+// eventos continuam gravadas para a auditoria, fora da ficha (pedido de
+// 16/12/2026: a busca pelo nº USP já mostra os pedidos da pessoa).
 export function renderFichaTrt(s) {
-  if(s.abrindo)return '<p role="status">Carregando o pedido…</p>';
+  if(s.abrindo)return renderFichaModal({id:'trt-ficha',kicker:'Pedido de trancamento total',titulo:'Carregando o pedido…',corpo:'<p role="status">Carregando o pedido…</p>',carregando:true});
   const f=s.ficha;if(!f)return '';
-  const eventos=(f.eventos??[]).map(e=>`<li><strong>${esc(e.rotulo)}</strong><time datetime="${esc(e.ocorrido_em)}">${esc(data(e.ocorrido_em))}</time><span>Responsável: ${esc(e.responsavel??'Não registrado na trilha')}</span></li>`).join('');
-  return `<section class="panel" tabindex="-1" data-trt-detail aria-busy="${Boolean(s.busy)}"><header class="trt-detail-head"><h2>Pedido de ${esc(f.nome)}</h2>${btn('Voltar à fila','voltar',s.busy?'disabled':'')}</header>${f.ensaio?'<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>':''}${renderProximoPassoTrt(s,f)}<dl><dt>Referência</dt><dd>${esc(f.protocolo??f.id)}</dd><dt>Situação</dt><dd>${esc(SITUACAO[f.estado]??f.estado)}</dd>${f.estado==='INDEFERIDO'?`<dt>Motivo do indeferimento</dt><dd class="trt-justificativa">${esc(f.motivo_indeferimento??'Não registrado.')}</dd>`:''}<dt>Identificação</dt><dd>${esc(f.identificacao)}</dd><dt>Número USP</dt><dd>${nuspCopiavel(f.numero_usp)}</dd><dt>Contato</dt><dd>${esc(f.email_contato)}</dd><dt>Ingresso</dt><dd>${esc(f.ingresso_ano??'Não informado')}</dd><dt>Recebido em</dt><dd>${esc(data(f.recebido_em))}</dd><dt>Justificativa (acesso restrito)</dt><dd class="trt-justificativa">${esc(f.justificativa??'Não informada.')}</dd></dl><h3>Histórico do atendimento</h3><p class="trt-section-hint">Datas no horário de Brasília. O responsável é o nome cadastrado da pessoa registrada na trilha.</p>${(f.eventos_total??0)>(f.eventos?.length??0)?`<p>Exibindo os últimos ${f.eventos.length} de ${esc(f.eventos_total)} eventos de recebimento e situação.</p>`:''}${eventos?`<ol class="trt-timeline">${eventos}</ol>`:'<p>Não há eventos de recebimento ou situação registrados.</p>'}<p>Concluir registra o atendimento no GRADIP. A efetivação acadêmica segue o procedimento da equipe.</p>${f.ensaio||s.context.editar===0?'':renderAvisoTrt(s,f)}${s.context.editar!==0&&f.estado==='PENDENTE'?renderIndeferirTrt(s,f):''}<div class="trt-actions">${btn('Atualizar pedido','abrir',`data-id="${esc(f.id)}" ${s.busy?'disabled':''}`)}${s.context.editar===0?'':btn(f.estado==='PENDENTE'?'Registrar conclusão':'Reabrir pedido','mudar',s.busy||f.identificacao!=='CONFIRMADA'?'disabled':'')}</div></section>`;
+  const editar=s.context?.editar!==0,pendente=f.estado==='PENDENTE';
+  const p=proximoPassoTrt(f,{editar});
+  const passo=renderPassoFicha(p,p?.botaoAviso?btn(s.reenvio==='ATENDIDO'?'Confirmar novo aviso de atendimento':'Avisar que o pedido foi atendido','avisar',`data-modelo="ATENDIDO" ${s.busy?'disabled':''}`).replace('btn-secondary','btn-primary'):'');
+  const contato=f.email_contato&&String(f.email_contato).toLowerCase()!==String(f.email??'').toLowerCase()?['E-mail de contato',esc(f.email_contato)]:null;
+  const dados=renderDadosFicha([
+    ['Situação',esc(SITUACAO[f.estado]??f.estado)],
+    f.concluido_em?['Concluído em',esc(data(f.concluido_em))]:null,
+    f.estado==='INDEFERIDO'?['Motivo do indeferimento',esc(f.motivo_indeferimento??'Não registrado.'),{largo:true,classe:'trt-justificativa'}]:null,
+    ['Identificação',esc(f.identificacao)],
+    ['E-mail',esc(f.email??'Não informado')],
+    contato,
+    ['Ingresso',esc(f.ingresso_ano??'Não informado')],
+    ['Recebido em',esc(data(f.recebido_em))],
+    ['Justificativa (acesso restrito)',esc(f.justificativa??'Não informada.'),{largo:true,classe:'trt-justificativa'}],
+  ]);
+  const atendimento=editar&&pendente?renderAtendimento(s,f,{prefixo:'trt',dicaDeferir:'O trancamento foi efetivado conforme o procedimento da equipe.',emailDeferir:'O aluno recebe o e-mail de que o pedido foi atendido, com cópia ao contato informado quando for outro endereço.'}):'';
+  const abas=f.ensaio||!editar?'':renderAbasFicha([{id:'emails',rotulo:'E-mails',contagem:(f.avisos??[]).length,html:renderAvisoTrt(s,f)}],s.abaFicha,'trt-ficha');
+  const reabrir=editar&&!pendente?'<p class="trt-section-hint">Reabra só para corrigir um engano. Ao concluir de novo, a nova data passa a valer; o histórico guarda as duas.</p>':'';
+  const corpo=`${renderAvisosTrt(s)}${f.ensaio?'<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>':''}${passo}${dados}${atendimento}${abas}${reabrir}`;
+  const sub=`${nuspCopiavel(f.numero_usp)} <span class="ficha-selo ficha-selo-${esc(String(f.estado).toLowerCase())}">${esc(SITUACAO[f.estado]??f.estado)}</span>`;
+  return renderFichaModal({id:'trt-ficha',kicker:'Pedido de trancamento total',titulo:f.nome?`Pedido de ${f.nome}`:'Pedido sem nome informado',subtitulo:sub,corpo,rodape:renderRodapeFicha(s,f,{atende:editar}),busy:s.busy});
 }
 
 export function renderGerenciadorTrt(s) {
-  return `<div data-trt-queue-message>${renderAvisosTrt(s)}</div><div data-trt-guia>${renderGuiaTrt(s)}</div><section class="panel"><h2>Pedidos de trancamento total</h2><form id="trt-busca"><fieldset class="trt-queue-filters" ${s.busy?'disabled':''}><legend class="visually-hidden">Filtrar pedidos</legend><label class="field trt-queue-search" for="trt-termo"><span>Buscar pedido</span><input id="trt-termo" type="search" name="termo" maxlength="100" value="${esc(s.termo??'')}" placeholder="Nome, número USP ou referência" aria-describedby="trt-busca-hint"></label><label class="field" for="trt-estado"><span>Situação</span><select id="trt-estado" data-trt-filter name="estado"><option value="PENDENTE" ${s.filtro==='PENDENTE'?'selected':''}>Pendentes</option><option value="CONCLUIDO" ${s.filtro==='CONCLUIDO'?'selected':''}>Concluídos</option><option value="INDEFERIDO" ${s.filtro==='INDEFERIDO'?'selected':''}>Indeferidos</option></select></label><label class="field" for="trt-recebido-de"><span>Recebido de</span><input id="trt-recebido-de" type="date" name="recebido_de" value="${esc(s.recebido_de??'')}"></label><label class="field" for="trt-recebido-ate"><span>Recebido até</span><input id="trt-recebido-ate" type="date" name="recebido_ate" value="${esc(s.recebido_ate??'')}"></label><div class="trt-actions"><button class="btn btn-secondary" type="submit">Atualizar fila</button>${btn('Limpar filtros','limpar')}</div></fieldset></form><p id="trt-busca-hint" class="trt-section-hint">A busca atualiza enquanto você digita. O período considera os dias completos no horário de Brasília.</p><div data-trt-resultados aria-busy="${Boolean(s.buscando)}">${renderFilaTrt(s)}</div></section><div data-trt-ficha>${renderFichaTrt(s)}</div><section class="panel" aria-labelledby="trt-relatorio-titulo"><h2 id="trt-relatorio-titulo">Relatórios</h2><div data-trt-relatorio aria-busy="${Boolean(s.gerandoRelatorio)}">${renderRelatorioTrt(s)}</div><div class="trt-actions">${btn(s.relatorio?'Atualizar relatórios':'Gerar relatórios','relatorio',s.busy||s.gerandoRelatorio?'disabled':'')}</div></section>`;
+  const opcao=(v,r)=>`<option value="${v}" ${s.filtro===v?'selected':''}>${r}</option>`;
+  return `<div data-trt-queue-message>${s.ficha||s.abrindo?'':renderAvisosTrt(s)}</div><div data-trt-guia>${renderGuiaTrt(s)}</div><section class="panel trt-fila-compacta"><h2>Pedidos de trancamento total</h2><form id="trt-busca"><fieldset class="trt-queue-filters" ${s.busy?'disabled':''}><legend class="visually-hidden">Filtrar pedidos</legend><label class="field trt-queue-search" for="trt-termo"><span>Buscar pedido</span><input id="trt-termo" type="search" name="termo" maxlength="100" value="${esc(s.termo??'')}" placeholder="Nome ou número USP" aria-describedby="trt-busca-hint"></label><label class="field" for="trt-estado"><span>Situação</span><select id="trt-estado" data-trt-filter name="estado">${opcao('PENDENTE','Pendentes')}${opcao('CONCLUIDO','Concluídos')}${opcao('INDEFERIDO','Indeferidos')}</select></label><label class="field" for="trt-recebido-de"><span>Recebido de</span><input id="trt-recebido-de" type="date" name="recebido_de" value="${esc(s.recebido_de??'')}"></label><label class="field" for="trt-recebido-ate"><span>Recebido até</span><input id="trt-recebido-ate" type="date" name="recebido_ate" value="${esc(s.recebido_ate??'')}"></label><div class="trt-actions"><button class="btn btn-secondary" type="submit">Atualizar fila</button>${btn('Limpar filtros','limpar')}</div></fieldset></form><details class="trt-busca-ajuda"><summary>Como a fila é ordenada</summary><p id="trt-busca-hint" class="trt-section-hint">A busca atualiza enquanto você digita. Pendentes aparecem do mais antigo para o mais novo; concluídos e indeferidos, da decisão mais recente. O período considera os dias completos no horário de Brasília.</p></details><div data-trt-resultados aria-busy="${Boolean(s.buscando)}">${renderFilaTrt(s)}</div></section><div data-trt-ficha>${renderFichaTrt(s)}</div><section class="panel trt-relatorios-compacto" aria-labelledby="trt-relatorio-titulo"><div class="trt-linha-titulo"><h2 id="trt-relatorio-titulo">Relatórios</h2>${btn(s.relatorio?'Atualizar relatórios':'Gerar relatórios','relatorio',s.busy||s.gerandoRelatorio?'disabled':'')}</div><div data-trt-relatorio aria-busy="${Boolean(s.gerandoRelatorio)}">${renderRelatorioTrt(s)}</div></section>`;
 }
 
-// Guia da fila: na situação Pendentes, diz por onde começar e quais são os
-// passos do atendimento. A fila já vem do mais antigo para o mais novo.
-const PASSOS=['Abra o pedido e confira identificação, dados e justificativa.','Efetive o trancamento conforme o procedimento da equipe.','Clique em "Registrar conclusão" ou indefira com o motivo.','Avise o aluno por e-mail de que o pedido foi atendido.'];
-export function renderGuiaTrt(s) {
-  const c=s.context;if(!c||s.filtro!=='PENDENTE'||s.buscando||s.erroBusca)return '';
-  const filtrada=Boolean(s.termo||s.recebido_de||s.recebido_ate),primeiro=(c.pedidos??[])[0];
-  if(!c.total&&!filtrada)return '<section class="trt-guia trt-guia-em-dia" aria-label="Situação da fila"><strong>Tudo em dia</strong><span>Nenhum pedido de trancamento total aguarda atendimento.</span></section>';
-  if(!c.total||filtrada||s.pagina)return '';
-  const quem=c.total===1?'1 pedido aguarda atendimento':`${c.total} pedidos aguardam atendimento`;
-  const desde=primeiro?.recebido_em?` ${c.total===1?'Ele chegou':'O mais antigo chegou'} ${haQuanto(primeiro.recebido_em)}.`:'';
-  return `<section class="trt-guia" aria-labelledby="trt-guia-titulo"><div class="trt-guia-cabeca"><div><p class="trt-guia-kicker">POR ONDE COMEÇAR</p><h2 id="trt-guia-titulo">${esc(quem)}</h2><p>${c.total===1?'':'Atenda do mais antigo para o mais novo.'}${esc(desde)}</p></div>${primeiro&&c.editar!==0?btn(c.total===1?'Abrir o pedido':'Abrir o mais antigo','abrir',`data-id="${esc(primeiro.id)}" ${s.busy?'disabled':''}`).replace('btn-secondary','btn-primary'):''}</div><ol class="trt-guia-passos">${PASSOS.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>${c.editar===0?'<p class="trt-section-hint">Seu acesso permite consultar a fila. O atendimento é feito por quem tem permissão de edição.</p>':''}</section>`;
-}
-
-const TITULO_PASSO={acao:'Próximo passo',atencao:'Atenção',feito:'Situação',info:'Situação'};
-export function renderProximoPassoTrt(s,f) {
-  const proximo=s.filtro==='PENDENTE'?(s.context?.pedidos??[]).find(p=>p.id!==f.id&&p.estado==='PENDENTE'):null;
-  const p=proximoPassoTrt(f,{editar:s.context?.editar!==0,proximo:proximo?.id??null});if(!p)return '';
-  const acoes=[p.botaoAviso?btn(s.reenvio==='ATENDIDO'?'Confirmar novo aviso de atendimento':'Avisar que o pedido foi atendido','avisar',`data-modelo="ATENDIDO" ${s.busy?'disabled':''}`).replace('btn-secondary','btn-primary'):'',p.proximo?btn('Abrir o próximo pendente','abrir',`data-id="${esc(p.proximo)}" ${s.busy?'disabled':''}`):''].join('');
-  return `<div class="trt-proximo trt-proximo-${p.nivel}" role="note" aria-label="${TITULO_PASSO[p.nivel]}"><strong>${TITULO_PASSO[p.nivel]}</strong><p>${esc(p.texto)}</p>${acoes?`<div class="trt-actions">${acoes}</div>`:''}</div>`;
-}
+const PASSOS=['Clique no pedido e confira identificação, dados e justificativa.','Efetive o trancamento conforme o procedimento da equipe.','Em "Atendimento", escolha Deferir ou Indeferir (com o motivo).','Deixe marcado "Avisar o aluno por e-mail" se ele deve receber o e-mail, e clique em Salvar.'];
+export const renderGuiaTrt=s=>renderGuiaCompacta(s,{prefixo:'trt',servico:'trancamento total',passos:PASSOS,filtrada:Boolean(s.termo||s.recebido_de||s.recebido_ate)});
