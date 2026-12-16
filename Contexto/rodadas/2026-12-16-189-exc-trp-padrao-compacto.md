@@ -58,5 +58,7 @@ Os dois gerenciadores, e também os formulários dos alunos, passam a usar os es
   - Salvar e aviso habilitados conforme a marcação;
   - o motivo escapado;
   - `decisoesParaSalvar` e `mensagemDoSalvar`.
-- Resultados: ver o corpo do PR.
+- `tests/banco/seguranca_correcoes_20261207.test.mjs` (S-03): os botões que escapam o rótulo passam a ser procurados em `gerenciador-compacto.js` e `decisao-disciplinas.js`. Os arquivos da Exclusão e do Parcial não montam botão.
+- Resultados de `npm run verificar`: dados ok, frontend 237/237, banco 445/445, serviços 87/87, laboratório 62/62 e navegador 19/19.
+- P4 das telas de Exclusão e Parcial (`--grep "xclus|arcial|EXC|TRP"`): 56/56.
 - Prints antes e depois em `ux-revisao/depois-exc-trp/` (pasta do projeto).
