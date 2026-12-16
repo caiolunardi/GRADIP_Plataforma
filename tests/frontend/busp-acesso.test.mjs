@@ -28,3 +28,32 @@ test('Telas da 2ª via mostram aluno, gerenciador e painel sem dados reais',()=>
  const fin=renderBusp({modo:'financeiro',aba:'pendentes',context:{pedidos:[]}});
  assert.match(fin,/Painel BUSP/);
 });
+
+test('Gerenciador BUSP compacto (16/12/2026): cartões, filtro com rótulo ao lado, janela com uma decisão e um Salvar',()=>{
+ const pedido={id:'abcdef12-0000-4000-8000-000000000002',protocolo:'abcdef12',nome:'Pessoa Fictícia Dois',numero_usp:'1000002',email:'dois@exemplo.invalid',caso:'ROUBO_FURTO',estado:'PENDENTE_ANALISE',recebido_em:'2026-12-16T12:00:00.000Z',versao:1};
+ const fila=renderBusp({modo:'graduacao',lista:'PENDENTE_ANALISE',context:{pedidos:[pedido]}});
+ assert.match(fila,/class="ger-cartao" data-trt="abrir"/);
+ assert.match(fila,/<span>Lista<\/span><select id="busp-lista"/);
+ assert.match(fila,/dois@exemplo\.invalid/);
+ assert.doesNotMatch(fila,/data-busp="lista"/);
+ const ficha=renderBusp({modo:'graduacao',lista:'PENDENTE_ANALISE',context:{pedidos:[pedido]},ficha:{...pedido,situacao:'Pendente de Análise',anexos:[]},decisao:null});
+ assert.match(ficha,/role="dialog"/);
+ assert.match(ficha,/value="EMITIR"/);
+ assert.match(ficha,/value="CANCELAR"/);
+ assert.match(ficha,/data-busp="salvar" disabled/);
+ assert.match(ficha,/Avisar o aluno por e-mail/);
+ const cancelar=renderBusp({modo:'graduacao',lista:'PENDENTE_ANALISE',context:{pedidos:[pedido]},ficha:{...pedido,anexos:[]},decisao:'CANCELAR',motivo:'<b>x</b>'});
+ assert.match(cancelar,/id="busp-motivo"/);
+ assert.match(cancelar,/&lt;b&gt;x&lt;\/b&gt;/);
+ assert.match(cancelar,/O cancelamento não envia e-mail ao aluno/);
+ // Perda ou extravio aguardando o financeiro: só o cancelamento.
+ const perda=renderBusp({modo:'graduacao',lista:'AGUARDANDO_FINANCEIRO',context:{pedidos:[]},ficha:{...pedido,caso:'PERDA_EXTRAVIO',estado:'AGUARDANDO_FINANCEIRO',anexos:[]}});
+ assert.doesNotMatch(perda,/value="EMITIR"/);
+ const emitido=renderBusp({modo:'graduacao',lista:'AVISADOS',context:{pedidos:[]},ficha:{...pedido,estado:'EMITIDO',aviso_retirada_em:'2026-12-16T13:00:00.000Z',anexos:[]}});
+ assert.match(emitido,/Reenviar aviso/);
+ assert.match(emitido,/data-busp="avisar" disabled/);
+ const fin=renderBusp({modo:'financeiro',aba:'pendentes',context:{pedidos:[pedido]},ficha:{...pedido,caso:'PERDA_EXTRAVIO',estado:'AGUARDANDO_FINANCEIRO',cpf:'529.982.247-25'}});
+ assert.match(fin,/<form id="busp-financeiro">/);
+ assert.match(fin,/type="submit" form="busp-financeiro"/);
+ assert.match(fin,/<span>Situação<\/span><select id="busp-aba"/);
+});

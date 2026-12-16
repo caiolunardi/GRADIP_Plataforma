@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## 2ª via do BUSP e Painel BUSP no padrão compacto — rodada 191 (16/12/2026)
+
+Etapa 1 da revisão de UX, depois dos Intercambistas (rodada 190). Filas em cartões, "Lista" e "Situação" em seletores com o rótulo ao lado, pedido e configuração na janela sobreposta. No gerenciador, **Emitido no Júpiter** ou **Cancelar solicitação** (com motivo), aviso ao aluno e um **Salvar**; aviso de retirada à parte. No Painel BUSP, recibo e recolhimento na janela. `BUSP.PEDIDOS.LISTAR` devolve o e-mail. Regras iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-191-busp-padrao-compacto.md).
+
 ## Matrícula dos Intercambistas no padrão compacto — rodada 190 (16/12/2026)
 
 Etapa 1 da revisão de UX, depois de Exclusão e Parcial (rodada 189). A fila vira cartões, com "Fila / Queue" num seletor de rótulo ao lado. O pedido abre na janela sobreposta, sem Protocolo na ficha. Cada disciplina pendente tem Incluir/Não incluir (ou Excluir/Não excluir), com motivo, e há **Avisar o aluno por e-mail** (marcada por padrão) e um **Salvar**. `MIX.DECISOES.SALVAR` aceita `avisar` opcional; sem ele, o e-mail sai como antes. Regras iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-190-mix-padrao-compacto.md).
