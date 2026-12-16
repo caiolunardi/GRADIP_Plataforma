@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Colação e diplomas mais enxuta — rodada 192 (16/12/2026)
+
+Etapa 1 da revisão de UX. A ficha continua página própria (decisão do responsável, 16/12), mais compacta: filtros numa linha com rótulo ao lado, tabela e operação em lote em menos espaço, etapas em trilha, campos em grade e botões na largura do texto. Só apresentação; regras e operações iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-192-colacao-padrao-compacto.md).
+
 ## 2ª via do BUSP e Painel BUSP no padrão compacto — rodada 191 (16/12/2026)
 
 Etapa 1 da revisão de UX, depois dos Intercambistas (rodada 190). Filas em cartões, "Lista" e "Situação" em seletores com o rótulo ao lado, pedido e configuração na janela sobreposta. No gerenciador, **Emitido no Júpiter** ou **Cancelar solicitação** (com motivo), aviso ao aluno e um **Salvar**; aviso de retirada à parte. No Painel BUSP, recibo e recolhimento na janela. `BUSP.PEDIDOS.LISTAR` devolve o e-mail. Regras iguais. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-191-busp-padrao-compacto.md).

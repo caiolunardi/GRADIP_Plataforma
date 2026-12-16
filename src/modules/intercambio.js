@@ -119,7 +119,7 @@ function renderFicha(s) {
     f.observacoes ? ['Observações do aluno (acesso restrito)', esc(f.observacoes), { largo: true, classe: 'trt-justificativa' }] : null,
   ]);
   const corpo = `${aviso(s)}${ok(s)}${f.ensaio ? '<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>' : ''}${dados}<section class="ger-atendimento" aria-labelledby="mix-atendimento-titulo"><h3 id="mix-atendimento-titulo" class="ger-atendimento-titulo">${pend.length ? 'Atendimento' : 'Disciplinas'}</h3><ol class="ger-itens">${itens}</ol>${avisar}</section>`;
-  const rodape = `<div class="trt-actions"><button type="button" class="btn btn-secondary" data-mix="fechar">Fechar / Close</button>${pend.length ? `<button type="button" class="btn btn-primary" data-mix="salvar" ${travado || !escolhidas ? 'disabled' : ''}>Salvar / Save</button>` : ''}</div>`;
+  const rodape = `<div class="trt-actions"><button type="button" class="btn btn-secondary" data-mix="fechar" ${travado ? 'disabled' : ''}>Fechar / Close</button>${pend.length ? `<button type="button" class="btn btn-primary" data-mix="salvar" ${travado || !escolhidas ? 'disabled' : ''}>Salvar / Save</button>` : ''}</div>`;
   const sub = `${f.numero_usp ? nuspCopiavel(f.numero_usp) : ''} <span class="ficha-selo ficha-selo-${pend.length ? 'pendente' : 'concluido'}">${pend.length ? 'Pendente' : 'Concluído'}</span>`;
   return renderFichaModal({ id: 'mix-ficha', kicker: 'Matrícula de intercambista / Exchange enrollment', titulo: f.nome ? `Pedido de ${f.nome}` : 'Pedido sem nome informado', subtitulo: sub, corpo, rodape, busy: s.busy, janela: false });
 }
@@ -210,11 +210,14 @@ export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}
       const r = await api.operacao('MIX.DECISOES.SALVAR', { id: f.id, versao: f.versao, decisoes, avisar });
       if (stamp !== geracao) return;
       s.decisoes = {}; s.motivos = {}; s.avisarAluno = true;
-      s.ok = f.ensaio ? 'Decisão registrada. / Decision saved.' : avisar ? 'Decisão registrada e aviso colocado na fila de envio. / Decision saved and notice queued.' : 'Decisão registrada sem aviso ao aluno. / Decision saved; the student was not emailed.';
+      const texto = f.ensaio ? 'Decisão registrada. / Decision saved.' : avisar ? 'Decisão registrada e aviso colocado na fila de envio. / Decision saved and notice queued.' : 'Decisão registrada sem aviso ao aluno. / Decision saved; the student was not emailed.';
       globalThis.dispatchEvent?.(new Event('gradip-atendimento-alterado'));
-      await carregar();
+      // A confirmação aparece só com a ficha já reaberta, para o Fechar não
+      // disputar com a recarga.
+      s.context = (await api.operacao('MIX.PEDIDOS.LISTAR', s.aba === 'CONCLUIDOS' ? { aba: 'CONCLUIDOS', termo: s.termo ?? '' } : { aba: s.aba })).resultado;
       if (stamp !== geracao) return;
       s.ficha = (await api.operacao('MIX.PEDIDO.ABRIR', { id: f.id })).resultado;
+      s.ok = texto;
     } catch (e) { if (stamp === geracao) s.erro = e.message; }
     finally { if (stamp === geracao) { s.busy = false; paint(); host.querySelector('[data-mix-error], [data-trt-detail]')?.focus(); } }
   }
