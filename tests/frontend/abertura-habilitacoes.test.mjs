@@ -38,7 +38,14 @@ test('Gerenciador HAB: histórico 2021–2022 é só consulta; reabrir avisa que
  const leitura=renderHab({context:{editar:1,total:1,pedidos:[]},filtro:'CONCLUIDO',pagina:0,ficha:{...base,somente_leitura:1,origem_planilha:'HISTORICO_2021_2022'}},'equipe');
  assert.ok(!leitura.includes('data-trt="mudar"'));assert.ok(!leitura.includes('name="nota_texto"'));assert.ok(!leitura.includes('data-modelo="ATENDIDO"'));assert.ok(leitura.includes('Planilha 2021–2022'));
  const portal=renderHab({context:{editar:1,total:1,pedidos:[]},filtro:'CONCLUIDO',pagina:0,ficha:base},'equipe');
- assert.ok(portal.includes('Reabrir pedido'));assert.ok(portal.includes('a nova data passa a valer'));assert.ok(portal.includes('name="nota_texto"'));assert.ok(portal.includes('Avisar que a habilitação foi aberta'));
+ assert.ok(portal.includes('Reabrir pedido'));assert.ok(portal.includes('a nova data passa a valer'));assert.ok(portal.includes('Avisar que a habilitação foi aberta'));
+ // Revisão de UX (16/12/2026): a ficha abre sobreposta, com Histórico, Notas e E-mails em abas; só a aba escolhida traz o conteúdo.
+ assert.ok(portal.includes('role="dialog"')&&portal.includes('data-ficha-arrastar')&&portal.includes('Abrir em janela separada'));
+ for(const aba of ['historico','notas','emails'])assert.ok(portal.includes(`data-ficha-aba="${aba}"`),aba);
+ assert.ok(!portal.includes('data-ficha-aba="indeferir"'),'concluído não oferece indeferir');
+ assert.ok(!portal.includes('name="nota_texto"'),'a nota fica na aba Notas');
+ const notas=renderHab({context:{editar:1,total:1,pedidos:[]},filtro:'CONCLUIDO',pagina:0,ficha:base,abaFicha:'notas'},'equipe');
+ assert.ok(notas.includes('name="nota_texto"'));assert.ok(notas.includes('aria-selected="true" tabindex="0" data-trt="aba" data-ficha-aba="notas"'));
  assert.equal(proximoPassoHab(base).botaoAviso,true);
  assert.equal(proximoPassoHab({...base,avisos:[{finalidade:'AVISO_CONCLUSAO',estado:'CONCLUIDA'}]}).nivel,'feito');
  assert.equal(proximoPassoHab({...base,origem_planilha:'ATUAL'}).botaoAviso,undefined,'pedido importado não cobra aviso');
