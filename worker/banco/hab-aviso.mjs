@@ -32,6 +32,24 @@ export function mensagemDoIndeferimentoHab({dados:d,env}){
  };
 }
 
+// Fechamento do pedido numa operação (revisão de UX de 16/12/2026, como no
+// gerenciador do legado: "Concluir solicitação" e "Avisar aluno por e-mail"
+// independentes, gravados juntos). O aviso de atendimento vai no mesmo batch
+// da conclusão, quando a equipe marca "Avisar o aluno por e-mail".
+export function mensagemDoAtendimentoHab({env}){
+ return {
+  params:{tarefa:crypto.randomUUID(),mensagem:crypto.randomUUID(),finalidade:MODELOS_AVISO.ATENDIDO,texto:null,responder:responderPara(env)},
+  precondicao:[COM_DESTINATARIO],
+  escritas:[...instrucoesDeMensagem({modulo:'hab',finalidade:'HAB.AVISO',destinatario:DESTINO,assunto:ASSUNTO_HAB,corpo:CORPO_ATENDIDO_HAB}),...responderParaDaMensagem(),...notificacaoDoPedido()],
+ };
+}
+// "avisar" é opcional no indeferimento (padrão: avisa, como antes) e na
+// conclusão (padrão: não avisa, como antes).
+export function validarIndeferimentoHab(d){
+ if(d&&d.avisar!==undefined&&typeof d.avisar!=='boolean')return{motivo:'CAMPO_INVALIDO',campo:'avisar'};
+ const {avisar,...resto}=d??{};return validarIndeferimento(resto);
+}
+
 export function montarAvisoHab({dados:d,env}){
  const finalidade=MODELOS_AVISO[d.modelo];
  const params={tarefa:crypto.randomUUID(),mensagem:crypto.randomUUID(),versao:d.versao,finalidade,reenviar:d.reenviar===true?1:0,texto:d.modelo==='LIVRE'?d.texto.trim():null,responder:responderPara(env)};

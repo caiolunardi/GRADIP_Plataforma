@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {validarHab,renderHab,programasPendentes,DECLARACAO_HAB_EXIBIDA} from '../../src/modules/abertura-habilitacoes.js';
-import {proximoPassoHab,renderRelatorioHab,rotaHab} from '../../src/ui/hab-gerenciador.js';
+import {proximoPassoHab,renderRelatorioHab,rotaHab,renderFilaHab} from '../../src/ui/hab-gerenciador.js';
 import {tarefasAtendimento,novidadesAluno,totalPorModulo} from '../../src/ui/notificacoes.js';
 import {DECLARACAO} from '../../worker/banco/modulos/hab.mjs';
 import {FORMULARIOS} from '../../shared/formularios-periodos.mjs';
@@ -36,19 +36,38 @@ test('HAB: formulário traz os textos do anterior, escapa dados e o comprovante 
 test('Gerenciador HAB: histórico 2021–2022 é só consulta; reabrir avisa que a nova conclusão vale',()=>{
  const base={id:'p',nome:'Aluna',estado:'CONCLUIDO',identificacao:'CONFIRMADA',versao:2,programas:[{codigo:'LICENCIATURA',nome:'Licenciatura em Psicologia'}],avisos:[],eventos:[],notas:[]};
  const leitura=renderHab({context:{editar:1,total:1,pedidos:[]},filtro:'CONCLUIDO',pagina:0,ficha:{...base,somente_leitura:1,origem_planilha:'HISTORICO_2021_2022'}},'equipe');
- assert.ok(!leitura.includes('data-trt="mudar"'));assert.ok(!leitura.includes('name="nota_texto"'));assert.ok(!leitura.includes('data-modelo="ATENDIDO"'));assert.ok(leitura.includes('Planilha 2021–2022'));
+ assert.ok(!leitura.includes('data-trt="mudar"'));assert.ok(!leitura.includes('name="nota_texto"'));assert.ok(!leitura.includes('data-modelo="ATENDIDO"'));assert.ok(leitura.includes('histórico 2021–2022'));assert.ok(!leitura.includes('name="decisao"'));
  const portal=renderHab({context:{editar:1,total:1,pedidos:[]},filtro:'CONCLUIDO',pagina:0,ficha:base},'equipe');
  assert.ok(portal.includes('Reabrir pedido'));assert.ok(portal.includes('a nova data passa a valer'));assert.ok(portal.includes('Avisar que a habilitação foi aberta'));
- // Revisão de UX (16/12/2026): a ficha abre sobreposta, com Histórico, Notas e E-mails em abas; só a aba escolhida traz o conteúdo.
+ // Revisão de UX (16/12/2026): a ficha abre sobreposta, com Notas e E-mails em abas; só a aba escolhida traz o conteúdo.
+ // Pedido de 16/12/2026: sem aba Histórico, sem Referência e sem Origem na ficha.
  assert.ok(portal.includes('role="dialog"')&&portal.includes('data-ficha-arrastar')&&portal.includes('Abrir em janela separada'));
- for(const aba of ['historico','notas','emails'])assert.ok(portal.includes(`data-ficha-aba="${aba}"`),aba);
- assert.ok(!portal.includes('data-ficha-aba="indeferir"'),'concluído não oferece indeferir');
- assert.ok(!portal.includes('name="nota_texto"'),'a nota fica na aba Notas');
- const notas=renderHab({context:{editar:1,total:1,pedidos:[]},filtro:'CONCLUIDO',pagina:0,ficha:base,abaFicha:'notas'},'equipe');
- assert.ok(notas.includes('name="nota_texto"'));assert.ok(notas.includes('aria-selected="true" tabindex="0" data-trt="aba" data-ficha-aba="notas"'));
+ for(const aba of ['notas','emails'])assert.ok(portal.includes(`data-ficha-aba="${aba}"`),aba);
+ for(const fora of ['data-ficha-aba="historico"','data-ficha-aba="indeferir"','<dt>Referência</dt>','<dt>Origem</dt>','name="decisao"','data-trt="salvar"'])assert.ok(!portal.includes(fora),fora);
+ assert.ok(portal.includes('name="nota_texto"'),'Notas é a aba inicial');assert.ok(portal.includes('aria-selected="true" tabindex="0" data-trt="aba" data-ficha-aba="notas"'));
+ const emails=renderHab({context:{editar:1,total:1,pedidos:[]},filtro:'CONCLUIDO',pagina:0,ficha:base,abaFicha:'emails'},'equipe');
+ assert.ok(!emails.includes('name="nota_texto"'),'só a aba escolhida traz o conteúdo');assert.ok(emails.includes('name="aviso_texto"'));
  assert.equal(proximoPassoHab(base).botaoAviso,true);
  assert.equal(proximoPassoHab({...base,avisos:[{finalidade:'AVISO_CONCLUSAO',estado:'CONCLUIDA'}]}).nivel,'feito');
  assert.equal(proximoPassoHab({...base,origem_planilha:'ATUAL'}).botaoAviso,undefined,'pedido importado não cobra aviso');
+});
+
+test('Gerenciador HAB: fechamento com Deferir ou Indeferir, aviso opcional e um Salvar (16/12/2026)',()=>{
+ const f={id:'p',nome:'Aluna',estado:'PENDENTE',identificacao:'CONFIRMADA',versao:1,programas:[],avisos:[],eventos:[],notas:[]};
+ const est=x=>({context:{editar:1,total:1,pedidos:[]},filtro:'PENDENTE',pagina:0,ficha:f,...x});
+ const sem=renderHab(est({}),'equipe');
+ assert.ok(sem.includes('name="decisao" value="DEFERIR"')&&sem.includes('name="decisao" value="INDEFERIR"'));
+ assert.match(sem,/name="avisar_aluno" checked/);assert.ok(!sem.includes('name="indeferir_motivo"'),'motivo só com Indeferir');
+ assert.match(sem,/data-trt="salvar" disabled/,'Salvar espera a decisão');assert.ok(!sem.includes('Registrar conclusão')&&!sem.includes('Atualizar pedido'));
+ const ind=renderHab(est({decisao:'INDEFERIR',avisarAluno:false}),'equipe');
+ assert.ok(ind.includes('name="indeferir_motivo"'));assert.ok(!/name="avisar_aluno" checked/.test(ind));assert.ok(!/data-trt="salvar" disabled/.test(ind));
+ // Identificação pendente trava a decisão.
+ assert.match(renderHab(est({decisao:'DEFERIR',ficha:{...f,identificacao:'PENDENTE'}}),'equipe'),/<fieldset class="hab-decisoes" disabled/);
+ // Ensaio: sem e-mail.
+ assert.match(renderHab(est({ficha:{...f,ensaio:1}}),'equipe'),/name="avisar_aluno"  disabled/);
+ // Fila em cartões: o cartão inteiro abre o pedido.
+ const fila=renderFilaHab({context:{total:1,pedidos:[{id:'p1',nome:'Aluna Fictícia',numero_usp:'1234567',email:'aluna@exemplo.invalid',programas:'Bacharelado em Psicologia',recebido_em:'2026-12-01T12:00:00Z',estado:'PENDENTE',identificacao:'CONFIRMADA'}]},filtro:'PENDENTE',pagina:0});
+ assert.match(fila,/<button type="button" class="hab-cartao" data-trt="abrir" data-id="p1"/);assert.ok(fila.includes('aluna@exemplo.invalid')&&fila.includes('Nº USP 1234567'));assert.ok(!fila.includes('<table'));
 });
 
 test('Gerenciador HAB: relatório explica que a soma por programa pode passar do total',()=>{

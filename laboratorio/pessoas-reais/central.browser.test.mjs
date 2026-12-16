@@ -65,8 +65,10 @@ test('Pedidos só nos gerenciadores e na Central de notificações',{timeout:240
 
  // 2. Gerenciador da habilitação: a conferência fica aqui, recolhida.
  await p.goto(equipe+'/#/servidor/gerenciador-habilitacoes?estado=PENDENTE');await p.locator('[data-trt-resultados]').waitFor();
- // Na fila, o clique no Nº USP copia e não abre o pedido.
- { const n=p.locator('[data-trt-resultados] .copiavel').first();await n.click();await p.waitForFunction(()=>document.getElementById('toast')?.textContent.includes('Número USP copiado'));assert.equal((await p.locator('[data-trt-ficha]').innerText()).trim(),'','não abre o pedido'); }
+ // Fila em cartões (16/12/2026): o cartão inteiro abre o pedido; o Nº USP se copia dentro da ficha.
+ { await p.locator('[data-trt-resultados] .hab-cartao').first().click();const ficha=p.locator('[data-trt-ficha] [role=dialog]');await ficha.waitFor();
+   await ficha.locator('.copiavel').first().click();await p.waitForFunction(()=>document.getElementById('toast')?.textContent.includes('Número USP copiado'));
+   await ficha.getByRole('button',{name:'Fechar',exact:true}).click();assert.equal(await p.locator('[data-trt-ficha] [role=dialog]').count(),0); }
  const quadro=p.locator('#identificacao-pedidos');await quadro.getByRole('heading',{name:'Pedidos de abertura de habilitação aguardando identificação'}).waitFor();
  assert.ok((await quadro.innerText()).includes(SEM_CADASTRO.length+' pedidos aguardam'));assert.equal(await quadro.locator('form').count(),0,'começa recolhido');
  await quadro.getByRole('button',{name:'Conferir identificações',exact:true}).click();await quadro.locator('form[data-identificacao=decidir]').first().waitFor();

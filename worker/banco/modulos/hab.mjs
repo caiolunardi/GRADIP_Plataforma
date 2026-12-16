@@ -17,7 +17,7 @@ import {recebimento,validarRecebimento,pedidoGravado,declaracaoAceita,mudancaDeE
 import {servicoAberto} from './ins.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {todas} from '../d1.mjs';
-import {validarAviso,montarAvisoHab,avisosEquipeHab,validarIndeferimento,mensagemDoIndeferimentoHab,SOMENTE_LEITURA} from '../hab-aviso.mjs';
+import {validarAviso,montarAvisoHab,avisosEquipeHab,validarIndeferimentoHab,mensagemDoIndeferimentoHab,mensagemDoAtendimentoHab,SOMENTE_LEITURA} from '../hab-aviso.mjs';
 import {validarFilaHab,parametrosFilaHab,consultaFilaHab,historicoEquipeHab,consultaResumoHab,consultaRelatorioHab,listaProgramasDoPedido,PROGRAMAS_HAB} from '../hab-gerenciador.mjs';
 
 export const MODULO='hab';
@@ -52,6 +52,7 @@ export function validarEnvioHab(d){
 
 const HISTORICO_PROPRIO=`SELECT s.id, s.protocolo, e.rotulo_publico AS situacao, s.estado_codigo AS estado, s.recebido_em, (SELECT group_concat(pp.programa_codigo) FROM hab_pedido_programas AS pp WHERE pp.solicitacao_id=s.id) AS programas FROM sol_solicitacoes AS s JOIN sol_estados AS e ON e.tipo_codigo = s.tipo_codigo AND e.codigo = s.estado_codigo WHERE s.tipo_codigo = 'HAB' AND ${DA_PESSOA} ORDER BY s.recebido_em DESC, s.id DESC LIMIT 20`;
 const idValido=d=>ehUuid(d.id)&&Number.isInteger(d.versao)&&d.versao>0?null:{motivo:'CAMPO_INVALIDO',campo:'versao'};
+const emEnsaioDoPedido=async(db,id)=>(await todas(db,'SELECT ensaio FROM hab_pedidos WHERE solicitacao_id = $id',{id})).linhas[0]?.ensaio===1;
 const IDENTIFICACAO=['identificacao_confirmada','IDENTIFICACAO_PENDENTE',"EXISTS (SELECT 1 FROM sol_solicitacoes WHERE id=$entidade AND identificacao_estado='CONFIRMADA')"];
 const PEDIDO_HAB=['pedido_hab','PEDIDO_INEXISTENTE','EXISTS (SELECT 1 FROM hab_pedidos WHERE solicitacao_id=$entidade)'];
 
@@ -141,18 +142,33 @@ export const operacoes=[
  },
  {
   codigo:'HAB.PEDIDO.INDEFERIR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'sol_solicitacoes',escopo:EQUIPE,uuids:['id'],entidadeId:d=>d.id,
-  validar:validarIndeferimento,
+  validar:validarIndeferimentoHab,
   montar:async({dados,env,db})=>{
    const r=mudancaDeEstado({tipo:'HAB',de:['PENDENTE'],para:'INDEFERIDO'});r.params.versao=dados.versao;r.params.nota=dados.motivo.trim();r.escritas.push(...notaAoTitular());
    r.precondicao.push(IDENTIFICACAO,SOMENTE_LEITURA);
-   const ensaio=(await todas(db,'SELECT ensaio FROM hab_pedidos WHERE solicitacao_id = $id',{id:dados.id})).linhas[0]?.ensaio===1;
-   if(ensaio)return r;
+   // Sem e-mail no ensaio ou quando a equipe desmarca "Avisar o aluno"; o
+   // motivo continua visível ao aluno em Meus pedidos.
+   if(dados.avisar===false||await emEnsaioDoPedido(db,dados.id))return r;
    const m=mensagemDoIndeferimentoHab({dados,env});
    return {params:{...r.params,...m.params},precondicao:[...r.precondicao,...m.precondicao],escritas:[...r.escritas,...m.escritas]};
   },
   resultado:pedidoGravado,
  },
- ...[['CONCLUIR',['PENDENTE'],'CONCLUIDO'],['REABRIR',['CONCLUIDO','INDEFERIDO'],'PENDENTE']].map(([acao,de,para])=>({
+ {
+  // Conclusão com aviso opcional no mesmo batch (revisão de UX de 16/12/2026);
+  // sem "avisar", conclui sem e-mail, como antes. O aviso não muda a data de
+  // conclusão (HAB-R05): encerrado_em é o instante da mudança de estado.
+  codigo:'HAB.PEDIDO.CONCLUIR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'sol_solicitacoes',escopo:EQUIPE,uuids:['id'],entidadeId:d=>d.id,
+  validar:d=>Object.keys(d).some(k=>!['id','versao','avisar'].includes(k))||(d.avisar!==undefined&&typeof d.avisar!=='boolean')?{motivo:'CAMPO_INVALIDO'}:idValido(d),
+  montar:async({dados,env,db})=>{
+   const r=mudancaDeEstado({tipo:'HAB',de:['PENDENTE'],para:'CONCLUIDO'});r.params.versao=dados.versao;r.precondicao.push(IDENTIFICACAO,SOMENTE_LEITURA);
+   if(dados.avisar!==true||await emEnsaioDoPedido(db,dados.id))return r;
+   const m=mensagemDoAtendimentoHab({env});
+   return {params:{...r.params,...m.params},precondicao:[...r.precondicao,...m.precondicao],escritas:[...r.escritas,...m.escritas]};
+  },
+  resultado:pedidoGravado,
+ },
+ ...[['REABRIR',['CONCLUIDO','INDEFERIDO'],'PENDENTE']].map(([acao,de,para])=>({
   codigo:`HAB.PEDIDO.${acao}`,natureza:'ALTERACAO',exige:'PERFIL',entidade:'sol_solicitacoes',escopo:EQUIPE,uuids:['id'],entidadeId:d=>d.id,
   validar:d=>Object.keys(d).some(k=>!['id','versao'].includes(k))?{motivo:'CAMPO_INVALIDO'}:idValido(d),
   montar:({dados})=>{const r=mudancaDeEstado({tipo:'HAB',de,para});r.params.versao=dados.versao;r.precondicao.push(IDENTIFICACAO,SOMENTE_LEITURA);return r;},

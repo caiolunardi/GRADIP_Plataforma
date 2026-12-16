@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Fechamento do pedido e fila em cartões no Gerenciador de Habilitações — rodada 187 (16/12/2026)
+
+Pedido do responsável depois de publicar a rodada 186. A ficha perde Referência, Origem e a aba Histórico. O fechamento segue o modelo do legado: **Deferir** ou **Indeferir** (com motivo), **Avisar o aluno por e-mail** (marcado, pode ser desmarcado) e um **Salvar**. No servidor, `HAB.PEDIDO.CONCLUIR` e `HAB.PEDIDO.INDEFERIR` aceitam `avisar`, e o e-mail vai no mesmo batch da decisão. A fila vira cartões clicáveis com nome, nº USP, programa, data e e-mail. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-187-hab-fechamento.md).
+
 ## Padrão compacto no Gerenciador de Habilitações — rodada 186 (16/12/2026)
 
 Revisão de UX pedida pelo responsável em 15/12/2026 (portal disperso, muita rolagem, caixa dentro de caixa; referência: o gerenciador "enxuto" do Apps Script). Etapa 0 com piloto na HAB: o pedido abre num modal arrastável pela barra de título, com "Abrir em janela separada" (só a ficha, para o segundo monitor); dados em "rótulo: valor" em duas colunas; Histórico, Notas, E-mails ao aluno e Indeferir em abas; filtros numa linha e ajuda recolhida. Lista da HAB de 2.512 para 1.629 px a 1440 px. Componente reutilizável em `src/ui/ficha-modal.js` e estilos em `src/design/compacto.css`. Só apresentação: sem migration, adaptador sem mudança. Prints aprovados por ele em 16/12. Decidido para a etapa 1: o Painel dos Servidores sai e a Central de notificações vira a única entrada, com o modal do pedido na própria Central. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-186-ux-compacta-hab.md).
