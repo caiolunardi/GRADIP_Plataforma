@@ -23,7 +23,8 @@ O aviso com o resultado (EXC-R14, TRP-R09) segue a decisão do responsável para
   - Embaixo ficam **Avisar o aluno por e-mail** e um **Salvar** no rodapé.
 - Saem "Registrar exclusão" ou "Registrar trancamento" por disciplina, o indeferimento em dois cliques e o botão "Atualizar pedido".
 - **Notas e E-mails viram abas.**
-- **Guia numa linha e filtros numa linha**, como no TT e na HAB.
+- **Guia numa linha**, como no TT e na HAB.
+- **Filtros com o rótulo ao lado da caixa** ("Situação [Pendentes]"), pedido do responsável em 16/12/2026, 13h28, para todos os campos de busca do portal. Nesta rodada vale para os quatro gerenciadores (HAB, TT, Exclusão e Parcial), pelo `compacto.css`. A 1440 px os filtros ocupam duas linhas curtas, em vez de uma com rótulos em cima (+17 px). No celular, a ficha fica 110 px mais curta. As outras telas seguem o padrão quando forem revistas.
 
 Os dois gerenciadores, e também os formulários dos alunos, passam a usar os estilos de `[data-trt-host]` e o padrão compacto. Antes ficavam sem eles: os filtros empilhados e a tabela larga eram a inconsistência P7 do levantamento. Campos, textos e regras dos formulários são os mesmos. A altura a 1440 px caiu de 2.664 para 2.595 px na Exclusão e de 3.083 para 3.004 px no Trancamento parcial.
 
