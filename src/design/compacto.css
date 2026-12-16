@@ -74,6 +74,9 @@ html:has(.ficha-modal){overflow:hidden}
 .ficha-modal-botoes{display:flex;align-items:center;gap:.4rem;flex:none}
 .ficha-modal-botoes .btn{min-height:2rem;padding:.25rem .65rem;font-size:.8125rem}
 .ficha-modal-fechar{width:2.25rem;padding:0!important;font-size:1.25rem!important;line-height:1}
+.ficha-modal-destacar{display:inline-grid;place-items:center;width:2rem;height:2rem;padding:0;border:0;border-radius:6px;background:none;color:var(--v3-ink-secondary);cursor:pointer;opacity:.75;transition:opacity .12s,background-color .12s,color .12s}
+.ficha-modal-destacar:hover{opacity:1;color:var(--v3-ink);background:var(--v3-paper-muted)}
+.ficha-modal-destacar:focus-visible{opacity:1;outline:3px solid var(--v3-focus);outline-offset:1px}
 .ficha-modal-corpo{overflow:auto;padding:.85rem 1.25rem 1rem;overscroll-behavior:contain}
 .ficha-modal-corpo>.notice,.ficha-modal-corpo>p.notice{margin:0 0 .6rem}
 .ficha-modal-corpo .trt-proximo{margin:0 0 .75rem;padding:.55rem .8rem}

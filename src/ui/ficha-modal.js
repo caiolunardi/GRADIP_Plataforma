@@ -2,7 +2,7 @@
 //
 // O pedido deixa de abrir embaixo da lista: abre numa janela sobreposta,
 // arrastável pela barra de título, com rodapé fixo para as ações. O botão
-// "Abrir em janela separada" leva a mesma ficha para uma janela própria do
+// ícone "Abrir em janela separada" leva a mesma ficha para uma janela própria do
 // navegador (segundo monitor, ao lado do Júpiter). As duas janelas são do
 // mesmo portal e da mesma sessão; a principal atualiza a fila quando a
 // separada registra um atendimento.
@@ -22,6 +22,9 @@ export function urlJanelaPedido(rota,estado,id){
   return `${rota}?estado=${e}&pedido=${id}&janela=1`;
 }
 
+// Gerenciadores sem filtro de estado na rota (Intercambistas, BUSP).
+export const urlJanelaPorId=(rota,id)=>UUID.test(String(id??''))?`${rota}?pedido=${id}&janela=1`:null;
+
 // Abas da ficha (Histórico, Notas, E-mails ao aluno, Indeferir): só a aba
 // escolhida mostra o conteúdo; as outras ficam fora da página.
 export function renderAbasFicha(abas,escolhida,escopo){
@@ -36,7 +39,8 @@ export function renderAbasFicha(abas,escolhida,escopo){
 export function renderFichaModal({id,kicker,titulo,subtitulo='',corpo='',rodape='',busy=false,carregando=false,janela=true}){
   const separada=emJanelaSeparada();
   const fechar=`<button type="button" class="btn btn-secondary ficha-modal-fechar" data-trt="voltar" aria-label="${separada?'Fechar esta janela':'Voltar à fila'}" title="${separada?'Fechar esta janela':'Voltar à fila (Esc)'}" ${busy?'disabled':''}><span aria-hidden="true">×</span></button>`;
-  const destacar=janela&&!separada&&!carregando?`<button type="button" class="btn btn-secondary ficha-modal-destacar" data-trt="janela" title="Abre este pedido numa janela própria, que você pode levar para outro monitor">Abrir em janela separada</button>`:'';
+  // Ícone discreto (pedido de 16/12/2026): não disputa atenção com a ficha.
+  const destacar=janela&&!separada&&!carregando?`<button type="button" class="ficha-modal-destacar" data-trt="janela" aria-label="Abrir em janela separada" title="Abrir em janela separada (para levar a outro monitor)"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><path d="M9.5 2.5h4v4M13.5 2.5 8 8M7 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:'';
   return `<div class="ficha-modal" data-ficha-modal><div class="ficha-modal-fundo" aria-hidden="true"></div><section class="panel ficha-modal-caixa" role="dialog" aria-modal="${separada?'false':'true'}" aria-labelledby="${id}-titulo" tabindex="-1" data-trt-detail aria-busy="${Boolean(busy||carregando)}"><header class="ficha-modal-cabeca" data-ficha-arrastar title="${separada?'':'Arraste pela barra de título para mover'}"><div class="ficha-modal-titulos">${kicker?`<p class="ficha-modal-kicker">${esc(kicker)}</p>`:''}<h2 id="${id}-titulo">${esc(titulo)}</h2>${subtitulo?`<p class="ficha-modal-sub">${subtitulo}</p>`:''}</div><div class="ficha-modal-botoes">${destacar}${fechar}</div></header><div class="ficha-modal-corpo">${corpo}</div>${rodape?`<footer class="ficha-modal-rodape">${rodape}</footer>`:''}</section></div>`;
 }
 

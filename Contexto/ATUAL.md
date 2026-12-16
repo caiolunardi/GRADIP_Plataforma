@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Janela separada como ícone discreto — rodada 194 (16/12/2026)
+
+O botão "Abrir em janela separada" da ficha virou um ícone discreto ao lado do ×, e Intercambistas e BUSP também ganharam a janela separada. Também foi corrigida a abertura do pedido do BUSP pelo endereço. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-194-janela-separada-icone.md).
+
 ## Central como entrada única e cards clicáveis — rodada 193 (16/12/2026)
 
 Fecha a etapa 1 da revisão de UX. O Painel dos Servidores leva à Central; a Central mostra a linha de pendentes por serviço e a fila em cards clicáveis, e o pedido abre na própria Central, na janela do gerenciador (TT, HAB, EXC, TRP, BUSP). Identificação a conferir segue para o gerenciador. A lista da Colação também vira cards, com a caixa de seleção ao lado. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-193-central-entrada-unica.md).

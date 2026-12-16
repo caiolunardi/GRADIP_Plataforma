@@ -25,6 +25,13 @@ export function resolveRoute(hash, fixedAudience=null){
  if(filtro&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(pedido??''))filtro+='&pedido='+pedido;
  // Janela separada da ficha do pedido (revisão de UX de 16/12/2026).
  if(filtro&&['gerenciador-habilitacoes','gerenciador-trancamento','gerenciador-exclusao','gerenciador-trancamento-parcial'].includes(id)&&new URLSearchParams(String(hash).split('?')[1]??'').get('janela')==='1')filtro+='&janela=1';
+ // Intercambistas e BUSP: pedido aberto pela janela separada.
+ if(audience==='servidor'&&['gerenciador-intercambio','gerenciador-busp'].includes(id)){
+  const q=new URLSearchParams(String(hash).split('?')[1]??''),saida=new URLSearchParams();
+  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(q.get('pedido')??''))saida.set('pedido',q.get('pedido'));
+  if(q.get('janela')==='1')saida.set('janela','1');
+  filtro=saida.size?'?'+saida.toString():'';
+ }
  if(audience==='servidor'&&id==='diplomas'){
   const entrada=new URLSearchParams(String(hash).split('?')[1]??''),saida=new URLSearchParams();
   if(entrada.get('aba')==='pedidos')saida.set('aba','pedidos');
