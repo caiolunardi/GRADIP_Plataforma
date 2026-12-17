@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Efeito de passar o mouse do legado — rodada 198 (16/12/2026)
+
+Menu lateral dos dois portais e todos os cards clicáveis (pedidos dos gerenciadores, Central, Colação, Meus pedidos, cards de módulo e "Para fazer"): ao passar o mouse, o item sobe 3 px, ganha fundo e borda de destaque, brilho azul e o texto na cor do brilho, com os mesmos valores do Painel legado. Sem animação para movimento reduzido. Só CSS; sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-198-hover-brilho.md).
+
 ## Selo do avatar igual à fila da Central — rodada 197 (16/12/2026)
 
 A fila da Central passa a trazer todo pedido que espera a equipe (Colação, Intercambistas, emissão do BUSP e Contabilidade entram). O selo do avatar, o menu e o "Para fazer" contam só esses pedidos, iguais ao "Todos". As demais tarefas seguem listadas sem somar. `MIX.PEDIDOS.LISTAR` (resumo) devolve `pedidos_pendentes`. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-197-central-selo-igual-fila.md).
