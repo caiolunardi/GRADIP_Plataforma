@@ -46,14 +46,14 @@ test('Pedidos só nos gerenciadores e na Central de notificações',{timeout:240
 
  // Entrar pelo Painel.
  await p.goto(equipe+'/#/servidor/pessoas');await p.locator('[data-pes-google]').getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();
- await p.getByRole('button',{name:'Abrir ficha',exact:true}).first().waitFor();
+ await p.getByRole('button',{name:/^Abrir ficha de /}).first().waitFor();
 
  // 1. Pessoas: só cadastros, nem na lista nem na ficha.
- await p.goto(equipe+'/#/servidor/pessoas');await p.locator('[data-pes-resultados] tbody tr').first().waitFor();await ocioso();
+ await p.goto(equipe+'/#/servidor/pessoas');await p.locator('[data-pes-resultados] .pes-cartao').first().waitFor();await ocioso();
  assert.equal(await p.getByRole('region',{name:'Pedidos aguardando identificação'}).count(),0);
  for(const nome of SEM_CADASTRO)assert.ok(!(await conteudo()).includes(nome),'Pessoas não lista pedidos');
  await p.locator('[data-pes-indice]').waitFor();
- await p.getByRole('button',{name:'Abrir ficha',exact:true}).first().click();await p.locator('[data-pes-ficha]').waitFor();await ocioso();
+ await p.getByRole('button',{name:/^Abrir ficha de /}).first().click();await p.locator('[data-pes-ficha]').waitFor();await ocioso();
  assert.ok(!(await conteudo()).includes('aguardando identificação'));await foto('1-pessoas-ficha');
  // Nº USP copiável na ficha (só no portal dos servidores).
  await ctx.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});

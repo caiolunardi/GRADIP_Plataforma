@@ -30,13 +30,20 @@ const FIA={id:'00000000-0000-4000-8000-0000000000aa',sigla:'FIA',nome:'Setor Fic
 test('Setores: cadastro com localização, telefone e e-mail; excluir só sem uso; consulta sem botões',()=>{
  const vazio=renderSetores({carregando:false,context:{confirmada:true,mestre:true,portal_acl:true},lista:[],edicao:null});
  assert.match(vazio,/Nenhum setor cadastrado/);
- for(const n of ['nome','sigla','tipo','localizacao','telefone','email_institucional','ativo'])assert.match(vazio,new RegExp(`name="${n}"`));
+ // Revisão de UX (17/12/2026): o cadastro abre em janela sobreposta pelo botão "Novo setor".
+ assert.match(vazio,/data-setores="novo"/);assert.doesNotMatch(vazio,/setor-cadastro/);
+ const novo=renderSetores({carregando:false,context:{confirmada:true,mestre:true,portal_acl:true},lista:[],edicao:null,novo:true});
+ for(const n of ['nome','sigla','tipo','localizacao','telefone','email_institucional','ativo'])assert.match(novo,new RegExp(`name="${n}"`));
+ assert.match(novo,/role="dialog"/);assert.match(novo,/form="setor-cadastro"/);
  assert.match(vazio,/Só você vê este gerenciador/);
  const cheio=renderSetores({carregando:false,context:{confirmada:true,mestre:true,portal_acl:true},lista:[FIA,{...FIA,id:'00000000-0000-4000-8000-0000000000bb',sigla:'FIB',em_uso:1,pessoas:3}],edicao:null});
  assert.match(cheio,/Setor Fictício Alfa/);assert.match(cheio,/Bloco Fictício, sala 1/);assert.match(cheio,/\(11\) 3091-0000/);
- assert.match(cheio,/aria-label="Excluir FIA"/);
- assert.doesNotMatch(cheio,/aria-label="Excluir FIB"/);
- assert.match(cheio,/aria-label="Editar FIB"/);
+ assert.match(cheio,/<span class="visually-hidden">Editar <\/span><span class="setor-sigla">FIB<\/span>/);
+ // Excluir fica na janela de edição, só para setor sem uso.
+ const editaFia=renderSetores({carregando:false,context:{confirmada:true,mestre:true,portal_acl:true},lista:[FIA],edicao:FIA});
+ assert.match(editaFia,/aria-label="Excluir FIA"/);
+ const editaFib=renderSetores({carregando:false,context:{confirmada:true,mestre:true,portal_acl:true},lista:[FIA],edicao:{...FIA,sigla:'FIB',em_uso:1}});
+ assert.doesNotMatch(editaFib,/aria-label="Excluir FIB"/);
  const leitura=renderSetores({carregando:false,context:{confirmada:true,mestre:false,portal_acl:true,menus:{setores:1}},lista:[FIA]});
  assert.match(leitura,/Setor Fictício Alfa/);
  assert.doesNotMatch(leitura,/setor-cadastro|data-setores=|Só você vê/);
