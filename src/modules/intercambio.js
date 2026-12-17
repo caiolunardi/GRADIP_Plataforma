@@ -5,7 +5,8 @@ import {nuspCopiavel,codigosCopiaveis} from '../ui/copiar.js';
 import { montarLoginGoogle } from '../ui/google-login.js';
 import { captureFocus, restoreFocus } from '../ui/focus.js';
 import { criarClienteTrt, trtConfig } from './trancamento-total.js';
-import { renderFichaModal, renderDadosFicha } from '../ui/ficha-modal.js';
+import { renderFichaModal, renderDadosFicha, emJanelaSeparada, urlJanelaPorId, abrirJanelaSeparada, janelaSeparadaAberta, focarJanelaSeparada, avisarOutrasJanelas, aoMensagemAtendimento } from '../ui/ficha-modal.js';
+import { pedidoDaRota, semPedidoNaRota } from './gerenciador-rota.js';
 import { seloDoPedido, renderCartoesPedidos } from '../ui/gerenciador-compacto.js';
 import { LIMITE_DISCIPLINAS, TEXTOS_ALUNO as T, junto, mensagemAluno } from '../../shared/intercambio-texto.mjs';
 
@@ -38,28 +39,28 @@ function renderAluno(s) {
   const c = s.context;
   const d = s.draft;
   const aberto = d.modalidade === 'EXCLUSAO' ? c.exclusao_aberta === 1 : c.inclusao_aberta === 1;
-  const linhas = (d.disciplinas ?? []).map((item, i) => `<div class="field-grid"><label class="field"><span>${T.disciplina.pt} ${i + 1} / ${T.disciplina.en} ${i + 1}</span><input name="codigo" data-linha="${i}" maxlength="80" value="${esc(item.codigo)}" placeholder="${junto(T.codigoPlaceholder)}" required></label><label class="field"><span>${junto(T.turma)}</span><input name="turma" data-linha="${i}" maxlength="20" value="${esc(item.turma)}" placeholder="${junto(T.turmaPlaceholder)}"></label>${btn(junto(T.remover), 'remover', `data-linha="${i}"`)}</div>`).join('');
-  const caixas = (c.matriculadas ?? []).map((m) => `<label class="field"><input type="checkbox" name="excluir" value="${esc(m.chave)}" data-codigo="${esc(m.codigo)}" data-turma="${esc(m.turma ?? '')}" ${m.exclusao_pendente ? 'disabled' : ''} ${(d.excluir ?? []).includes(m.chave) ? 'checked' : ''}> ${esc(m.codigo)}${m.turma ? ` — ${T.turmaMin.pt} ${esc(m.turma)} / ${T.turmaMin.en} ${esc(m.turma)}` : ''}${m.exclusao_pendente ? ` — ${junto(T.exclusaoPendente)}` : ''}</label>`).join('') || `<p>${junto(T.semMatricula)}</p>`;
+  const linhas = (d.disciplinas ?? []).map((item, i) => `<div class="field-grid mix-linha"><label class="field"><span>${T.disciplina.pt} ${i + 1} / ${T.disciplina.en} ${i + 1}</span><input name="codigo" data-linha="${i}" maxlength="80" value="${esc(item.codigo)}" placeholder="${junto(T.codigoPlaceholder)}" required></label><label class="field"><span>${junto(T.turma)}</span><input name="turma" data-linha="${i}" maxlength="20" value="${esc(item.turma)}" placeholder="${junto(T.turmaPlaceholder)}"></label>${btn(junto(T.remover), 'remover', `data-linha="${i}"`)}</div>`).join('');
+  const caixas = (c.matriculadas ?? []).map((m) => `<label class="trt-check"><input type="checkbox" name="excluir" value="${esc(m.chave)}" data-codigo="${esc(m.codigo)}" data-turma="${esc(m.turma ?? '')}" ${m.exclusao_pendente ? 'disabled' : ''} ${(d.excluir ?? []).includes(m.chave) ? 'checked' : ''}> ${esc(m.codigo)}${m.turma ? ` — ${T.turmaMin.pt} ${esc(m.turma)} / ${T.turmaMin.en} ${esc(m.turma)}` : ''}${m.exclusao_pendente ? ` — ${junto(T.exclusaoPendente)}` : ''}</label>`).join('') || `<p>${junto(T.semMatricula)}</p>`;
   const itensRecibo = (s.recibo?.disciplinas ?? []).map((item) => `<li>${esc(item.codigo)}${item.turma ? ` — ${T.turmaMin.pt} ${esc(item.turma)} / ${T.turmaMin.en} ${esc(item.turma)}` : ''} · ${junto(T.emAnalise)}</li>`).join('');
   const recibo = s.recibo ? `<section class="panel" data-mix-receipt tabindex="-1"><h2>${junto(T.reciboTitulo)}</h2><p>${junto(T.protocolo)} <strong class="mono">${esc(s.recibo.protocolo ?? s.recibo.id)}</strong></p>${itensRecibo ? `<ul>${itensRecibo}</ul>` : ''}<p>${T.reciboAjuda.pt} ${T.reciboAjuda.en}</p>${btn(junto(T.novo), 'novo')}</section>` : '';
   return `${aviso(s)}${ok(s)}${recibo}<p class="notice notice-info" role="status">${esc(c.selo?.statusTexto ?? '')}<br>${esc(c.selo?.statusTextoEn ?? '')}</p>
-    <form data-mix-form novalidate><fieldset ${s.busy ? 'disabled' : ''}>
+    <form data-mix-form class="mix-form" novalidate><fieldset ${s.busy ? 'disabled' : ''}>
       <section class="panel"><h2>${junto(T.identificacao)}</h2>
         <p>${junto(T.email)} <strong>${esc(c.email ?? '')}</strong></p>
-        <label class="field"><span>${junto(T.nome)}</span><input name="nome" maxlength="200" value="${esc(d.nome)}" placeholder="${junto(T.nomePlaceholder)}" ${c.cadastro && c.nome ? 'readonly' : ''} required></label>
-        <label class="field"><span>${junto(T.numero)}</span><input name="numero_usp" inputmode="numeric" maxlength="15" value="${esc(d.numero)}" placeholder="${junto(T.numeroPlaceholder)}" ${c.numero_usp ? 'readonly' : ''} required></label>
+        <div class="field-grid mix-identificacao"><label class="field"><span>${junto(T.nome)}</span><input name="nome" maxlength="200" value="${esc(d.nome)}" placeholder="${junto(T.nomePlaceholder)}" ${c.cadastro && c.nome ? 'readonly' : ''} required></label>
+        <label class="field"><span>${junto(T.numero)}</span><input name="numero_usp" inputmode="numeric" maxlength="15" value="${esc(d.numero)}" placeholder="${junto(T.numeroPlaceholder)}" ${c.numero_usp ? 'readonly' : ''} required></label></div>
       </section>
       <section class="panel"><h2>${junto(T.tipo)}</h2>
-        <label class="field"><input type="radio" name="modalidade" value="INCLUSAO" ${d.modalidade !== 'EXCLUSAO' ? 'checked' : ''}> ${junto(T.inclusao)}</label>
-        <label class="field"><input type="radio" name="modalidade" value="EXCLUSAO" ${d.modalidade === 'EXCLUSAO' ? 'checked' : ''}> ${junto(T.exclusao)}</label>
+        <div class="mix-escolha"><label class="trt-check"><input type="radio" name="modalidade" value="INCLUSAO" ${d.modalidade !== 'EXCLUSAO' ? 'checked' : ''}> ${junto(T.inclusao)}</label>
+        <label class="trt-check"><input type="radio" name="modalidade" value="EXCLUSAO" ${d.modalidade === 'EXCLUSAO' ? 'checked' : ''}> ${junto(T.exclusao)}</label></div>
       </section>
       <section class="panel"><h2>${junto(T.disciplinas)}</h2>
         ${d.modalidade === 'EXCLUSAO' ? caixas : `${linhas}${btn(junto(T.adicionar), 'adicionar')}`}
         ${(c.pendentes_inclusao ?? []).length && d.modalidade !== 'EXCLUSAO' ? `<p>${junto(T.jaEmAnalise)}: ${esc(c.pendentes_inclusao.join(', '))}</p>` : ''}
-        <label class="field"><span>${junto(T.observacoes)}</span><textarea name="observacoes" maxlength="2000" placeholder="${junto(T.notasPlaceholder)}">${esc(d.observacoes ?? '')}</textarea></label>
+        <label class="field"><span>${junto(T.observacoes)}</span><textarea name="observacoes" maxlength="2000" rows="3" placeholder="${junto(T.notasPlaceholder)}">${esc(d.observacoes ?? '')}</textarea></label>
         <p>${T.ajuda.pt} ${T.ajuda.en}</p>
       </section>
-      <div class="form-footer">${btn(aberto ? junto(T.enviar) : junto(T.fechado), 'enviar', aberto && !s.busy ? '' : 'disabled')}</div>
+      <div class="form-footer"><button type="button" class="btn btn-primary" data-mix="enviar" ${aberto && !s.busy ? '' : 'disabled'}>${aberto ? junto(T.enviar) : junto(T.fechado)}</button></div>
     </fieldset></form>`;
 }
 
@@ -121,7 +122,7 @@ function renderFicha(s) {
   const corpo = `${aviso(s)}${ok(s)}${f.ensaio ? '<p class="notice notice-info">Ensaio de apresentação. Este atendimento não efetiva um ato acadêmico.</p>' : ''}${dados}<section class="ger-atendimento" aria-labelledby="mix-atendimento-titulo"><h3 id="mix-atendimento-titulo" class="ger-atendimento-titulo">${pend.length ? 'Atendimento' : 'Disciplinas'}</h3><ol class="ger-itens">${itens}</ol>${avisar}</section>`;
   const rodape = `<div class="trt-actions"><button type="button" class="btn btn-secondary" data-mix="fechar" ${travado ? 'disabled' : ''}>Fechar / Close</button>${pend.length ? `<button type="button" class="btn btn-primary" data-mix="salvar" ${travado || !escolhidas ? 'disabled' : ''}>Salvar / Save</button>` : ''}</div>`;
   const sub = `${f.numero_usp ? nuspCopiavel(f.numero_usp) : ''} <span class="ficha-selo ficha-selo-${pend.length ? 'pendente' : 'concluido'}">${pend.length ? 'Pendente' : 'Concluído'}</span>`;
-  return renderFichaModal({ id: 'mix-ficha', kicker: 'Matrícula de intercambista / Exchange enrollment', titulo: f.nome ? `Pedido de ${f.nome}` : 'Pedido sem nome informado', subtitulo: sub, corpo, rodape, busy: s.busy, janela: false });
+  return renderFichaModal({ id: 'mix-ficha', kicker: 'Matrícula de intercambista / Exchange enrollment', titulo: f.nome ? `Pedido de ${f.nome}` : 'Pedido sem nome informado', subtitulo: sub, corpo, rodape, busy: s.busy });
 }
 
 export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}) {
@@ -190,6 +191,20 @@ export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}
     } catch (e) { if (stamp === geracao) { s.erro = mensagemAluno(e.codigo); if (e.codigo !== 'TRANSPORTE') s.intencao = null; } }
     finally { if (stamp === geracao) { s.busy = false; paint(); host.querySelector('[data-mix-receipt], [data-mix-error]')?.focus(); } }
   }
+  async function abrir(id) {
+    try {
+      if (s.ficha?.id !== id) { s.decisoes = {}; s.motivos = {}; s.avisarAluno = true; }
+      s.ok = ''; s.ultimoPedido = id;
+      s.ficha = (await api.operacao('MIX.PEDIDO.ABRIR', { id })).resultado; s.erro = ''; paint(); host.querySelector('[data-trt-detail]')?.focus();
+    } catch (err) { s.erro = modo === 'aluno' ? mensagemAluno(err.codigo) : err.message; paint(); }
+  }
+  // Janela separada (16/12/2026): a principal atualiza a fila quando a
+  // separada salva, e os pedidos escolhidos na fila abrem na separada.
+  aoMensagemAtendimento((m) => {
+    if (m?.servico !== 'MIX' || modo !== 'equipe' || !host?.isConnected || !s.context || s.busy) return;
+    if (m.tipo === 'atualizado' && !emJanelaSeparada()) void carregar();
+    if (m.tipo === 'abrir' && emJanelaSeparada() && m.id) void abrir(m.id);
+  });
   async function salvar() {
     const f = s.ficha;
     if (!f || s.busy) return;
@@ -212,6 +227,7 @@ export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}
       s.decisoes = {}; s.motivos = {}; s.avisarAluno = true;
       const texto = f.ensaio ? 'Decisão registrada. / Decision saved.' : avisar ? 'Decisão registrada e aviso colocado na fila de envio. / Decision saved and notice queued.' : 'Decisão registrada sem aviso ao aluno. / Decision saved; the student was not emailed.';
       globalThis.dispatchEvent?.(new Event('gradip-atendimento-alterado'));
+      avisarOutrasJanelas({ tipo: 'atualizado', servico: 'MIX' });
       // A confirmação aparece só com a ficha já reaberta, para o Fechar não
       // disputar com a recarga.
       s.context = (await api.operacao('MIX.PEDIDOS.LISTAR', s.aba === 'CONCLUIDOS' ? { aba: 'CONCLUIDOS', termo: s.termo ?? '' } : { aba: s.aba })).resultado;
@@ -240,7 +256,10 @@ export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}
         else if (a === 'enviar') void enviar();
         else if (a === 'novo') { s.recibo = null; paint(); }
         else if (a === 'aba') { s.aba = b.dataset.aba; s.ficha = null; s.termo = ''; void carregar(); }
-        else if (a === 'abrir') void (async () => { try { if (s.ficha?.id !== b.dataset.id) { s.decisoes = {}; s.motivos = {}; s.avisarAluno = true; } s.ok = ''; s.ultimoPedido = b.dataset.id; s.ficha = (await api.operacao('MIX.PEDIDO.ABRIR', { id: b.dataset.id })).resultado; s.erro = ''; paint(); host.querySelector('[data-trt-detail]')?.focus(); } catch (err) { s.erro = modo === 'aluno' ? mensagemAluno(err.codigo) : err.message; paint(); } })();
+        else if (a === 'abrir' && !emJanelaSeparada() && janelaSeparadaAberta() && !b.closest('[data-ficha-modal]') && b.dataset.id) { avisarOutrasJanelas({ tipo: 'abrir', servico: 'MIX', id: b.dataset.id }); focarJanelaSeparada(); }
+        else if (a === 'abrir') void abrir(b.dataset.id);
+        else if (a === 'janela' && s.ficha) { const id = s.ficha.id; if (abrirJanelaSeparada(urlJanelaPorId('#/servidor/gerenciador-intercambio', id))) { s.ficha = null; s.ok = ''; paint(); host.querySelector(`[data-trt="abrir"][data-id="${id}"]`)?.focus(); } else { s.erro = 'O navegador bloqueou a janela separada. Permita janelas deste portal e tente de novo.'; paint(); } }
+        else if (a === 'fechar' && emJanelaSeparada()) globalThis.close?.();
         else if (a === 'fechar') { s.ficha = null; s.ok = ''; paint(); host.querySelector(`[data-trt="abrir"][data-id="${s.ultimoPedido}"]`)?.focus(); }
         else if (a === 'desmarcar') { delete s.decisoes[Number(b.dataset.ordem)]; paint(); host.querySelector(`[name="decisao-${b.dataset.ordem}"]`)?.focus(); }
         else if (a === 'salvar' || a === 'buscar') { if (a === 'buscar') s.termo = host.querySelector('[name="termo"]')?.value ?? ''; if (a === 'salvar') void salvar(); else void carregar(); }
@@ -255,7 +274,9 @@ export function criarControleMix({ config = trtConfig, onDirty = () => {} } = {}
       }, o);
       host.addEventListener('input', (e) => { const t = e.target; if (modo === 'equipe' && /^motivo-\d+$/.test(t.name)) s.motivos[Number(t.dataset.ordem)] = t.value; }, o);
       host.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.matches('[data-mix-busca]')) { s.termo = e.target.termo?.value ?? ''; void carregar(); } else void enviar(); }, o);
-      void carregar();
+      // Pedido no endereço (janela separada): abre a ficha depois da fila.
+      const alvo = modo === 'equipe' ? pedidoDaRota() : null, stamp = geracao;
+      void carregar().then(() => { if (alvo && stamp === geracao && host?.isConnected && s.context) { globalThis.history?.replaceState(null, '', semPedidoNaRota()); return abrir(alvo); } });
     },
   };
 }

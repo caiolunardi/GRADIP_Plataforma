@@ -3,7 +3,7 @@ import {pedidoDaRota,semPedidoNaRota} from './gerenciador-rota.js';
 import {nuspCopiavel} from '../ui/copiar.js';
 import {esc} from '../ui/escape.js';
 import {CASOS,ESTADOS,LISTAS_GRADUACAO,protocoloCurto} from '../../shared/busp.mjs';
-import {renderFichaModal,renderDadosFicha} from '../ui/ficha-modal.js';
+import {renderFichaModal,renderDadosFicha,emJanelaSeparada,urlJanelaPorId,abrirJanelaSeparada,janelaSeparadaAberta,focarJanelaSeparada,avisarOutrasJanelas,aoMensagemAtendimento} from '../ui/ficha-modal.js';
 import {renderCartoesPedidos} from '../ui/gerenciador-compacto.js';
 import {prepararAnexo,resumoDosAnexos,enviarAnexosDoPedido,transferirComBilhete,urlDeEnvio,renderAnexosDoPedido,ligarVisualizadorPorBilhete} from './anexos.js';
 
@@ -107,7 +107,7 @@ function renderFichaGraduacao(s){
  }
  const corpo=`${mensagens(s)}${f.aviso_financeiro===0?'<p class="notice notice-warning">O aviso à Contabilidade não foi enviado. Confira o e-mail em Configuração.</p>':''}${dados}${renderAnexosDoPedido(f.anexos)}${atendimento}`;
  const rodape=`<div class="trt-actions"><button type="button" class="btn btn-secondary" data-busp="fechar">Fechar</button>${principal}</div>`;
- return renderFichaModal({id:'busp-ficha',kicker:'2ª via do BUSP',titulo:f.nome?`Pedido de ${f.nome}`:'Pedido sem nome informado',subtitulo:`${f.numero_usp?nuspCopiavel(f.numero_usp):''} ${seloBusp(f)}`,corpo,rodape,busy:s.busy,janela:false});
+ return renderFichaModal({id:'busp-ficha',kicker:'2ª via do BUSP',titulo:f.nome?`Pedido de ${f.nome}`:'Pedido sem nome informado',subtitulo:`${f.numero_usp?nuspCopiavel(f.numero_usp):''} ${seloBusp(f)}`,corpo,rodape,busy:s.busy});
 }
 
 function renderConfig(s){
@@ -162,6 +162,10 @@ export function criarControleBusp({onDirty}={}){
   catch(e){s.erro=e.codigo??e.message;}
   finally{s.busy=false;paint();host?.querySelector('[data-trt-detail]')?.focus();}
  }
+ // Janela separada (16/12/2026), só no gerenciador da Graduação.
+ aoMensagemAtendimento(m=>{if(m?.servico!=='BUSP'||modo!=='graduacao'||!host?.isConnected||s.busy)return;
+  if(m.tipo==='atualizado'&&!emJanelaSeparada())void carregar();
+  if(m.tipo==='abrir'&&emJanelaSeparada()&&m.id)void abrir(m.id);});
  // Fechar a janela devolve o foco ao cartão do pedido.
  function fechar(){
   const id=s.ficha?.id;s.ficha=null;s.config=null;s.erro='';Object.assign(s,{decisao:null,motivo:'',reenviar:false});paint();
@@ -173,7 +177,7 @@ export function criarControleBusp({onDirty}={}){
   try{
    await api.operacao(op,dados);if(stamp!==geracao)return;
    Object.assign(s,{decisao:null,motivo:'',avisarAluno:true,reenviar:false});
-   globalThis.dispatchEvent?.(new Event('gradip-atendimento-alterado'));
+   globalThis.dispatchEvent?.(new Event('gradip-atendimento-alterado'));avisarOutrasJanelas({tipo:'atualizado',servico:'BUSP'});
    s.context=(await api.operacao('BUSP.PEDIDOS.LISTAR',{lista:s.lista,termo:s.termo??''})).resultado;
    if(stamp!==geracao)return;
    s.ficha=(await api.operacao('BUSP.PEDIDO.ABRIR',{id})).resultado;s.ok=texto;
@@ -196,7 +200,10 @@ export function criarControleBusp({onDirty}={}){
  return {montar(el,qual){if(host===el&&modo===qual)return;abort?.abort();geracao++;host=el;modo=qual??el?.dataset.buspModo??'aluno';s={modo,busy:false,caso:null,lista:'PENDENTE_ANALISE',aba:'pendentes',termo:''};if(!host)return;abort=new AbortController();const o={signal:abort.signal};if(modo!=='aluno')ligarVisualizadorPorBilhete(host,{api,signal:abort.signal,operacao:()=>modo==='financeiro'?'BUSP.FINANCEIRO.DOCUMENTO_ABRIR':'BUSP.DOCUMENTO.ABRIR',pedido:()=>s.ficha?.id,aoErrar:m=>{s.erro=m;paint();}});
   host.addEventListener('click',e=>{const b=e.target.closest('[data-busp],[data-trt]');if(!b||!host.contains(b)||s.busy||b.disabled)return;const a=b.dataset.busp??(b.dataset.trt==='voltar'?'fechar':b.dataset.trt);
    if(a==='caso'){s.caso=b.dataset.caso;s.ok='';paint();}
+   else if(a==='abrir'&&modo==='graduacao'&&!emJanelaSeparada()&&janelaSeparadaAberta()&&!b.closest('[data-ficha-modal]')&&b.dataset.id){avisarOutrasJanelas({tipo:'abrir',servico:'BUSP',id:b.dataset.id});focarJanelaSeparada();}
    else if(a==='abrir')void abrir(b.dataset.id);
+   else if(a==='janela'&&s.ficha){const id=s.ficha.id;if(abrirJanelaSeparada(urlJanelaPorId('#/servidor/gerenciador-busp',id)))fechar();else{s.erro='O navegador bloqueou a janela separada. Permita janelas deste portal e tente de novo.';paint();}}
+   else if(a==='fechar'&&emJanelaSeparada())globalThis.close?.();
    else if(a==='fechar')fechar();
    else if(a==='atualizar')void carregar();
    else if(a==='config'){s.busy=true;s.ficha=null;s.erro='';s.ok='';paint();api.operacao('BUSP.CONFIGURACAO.CONSULTAR',{}).then(r=>{s.config=r.resultado;s.busy=false;paint();host?.querySelector('[data-trt-detail]')?.focus();}).catch(err=>{s.erro=err.codigo??err.message;s.busy=false;paint();});}
@@ -217,8 +224,9 @@ export function criarControleBusp({onDirty}={}){
   },o);
   host.addEventListener('submit',e=>{e.preventDefault();if(e.target.matches('[data-busp-filtros]')){void carregar();return;}void enviar(e.target);},o);
   // Link da Central de notificações (?pedido=<id>): abre a ficha depois da fila.
-  const alvo=modo==='graduacao'?pedidoDaRota():null,stamp=geracao;
-  void carregar().then(()=>{if(alvo&&stamp===geracao&&host?.isConnected){globalThis.history?.replaceState(null,'',semPedidoNaRota());return abrir(alvo);}});
+  // carregar() avança a geração; o que vale é continuar no mesmo espaço.
+  const alvo=modo==='graduacao'?pedidoDaRota():null,montado=host,sinal=abort.signal;
+  void carregar().then(()=>{if(alvo&&host===montado&&!sinal.aborted&&host?.isConnected){globalThis.history?.replaceState(null,'',semPedidoNaRota());return abrir(alvo);}});
  },operacaoPendente:()=>Boolean(s.busy)};
  async function enviar(form){
   if(form.id==='busp-config'){const f=new FormData(form);s.busy=true;paint();try{s.config=(await api.operacao('BUSP.CONFIGURACAO.SALVAR',{versao:s.config.versao,email_financeiro:String(f.get('email_financeiro')??''),taxa:String(f.get('taxa')??''),local:String(f.get('local')??''),horario:String(f.get('horario')??''),prazo:String(f.get('prazo')??''),dica:String(f.get('dica')??'')})).resultado;s.ok='Configuração salva.';}catch(e){s.erro=e.codigo??e.message;}finally{s.busy=false;paint();}return;}

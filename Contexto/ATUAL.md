@@ -1,5 +1,17 @@
 # Estado atual — GRADIP Plataforma
 
+## Etapa 2 da UX: todos os formulários do aluno compactos — rodada 196 (16/12/2026)
+
+O padrão do piloto do TT, aprovado em 16/12, foi levado a Habilitação, Exclusão, Parcial, Colação, Add & Drop, BUSP e Meus pedidos, este agora em cards clicáveis. Muda só a apresentação. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-196-formularios-compactos.md).
+
+## Etapa 2 da UX, piloto: formulário do TT compacto — rodada 195 (16/12/2026)
+
+O formulário do Trancamento total do aluno fica numa moldura só, com seções separadas por linha, dados em rótulo e valor e o envio logo depois da confirmação. Textos, campos e regras não mudam. A altura vai de 1.778 para 1.390 px no computador. Sem migration; adaptador sem mudança. **Prints aprovados em 16/12 (18h03); nada publicado.** [Registro da rodada](rodadas/2026-12-16-195-formulario-tt-compacto.md).
+
+## Janela separada como ícone discreto — rodada 194 (16/12/2026)
+
+O botão "Abrir em janela separada" da ficha virou um ícone discreto ao lado do ×, e Intercambistas e BUSP também ganharam a janela separada. Também foi corrigida a abertura do pedido do BUSP pelo endereço. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-194-janela-separada-icone.md).
+
 ## Central como entrada única e cards clicáveis — rodada 193 (16/12/2026)
 
 Fecha a etapa 1 da revisão de UX. O Painel dos Servidores leva à Central; a Central mostra a linha de pendentes por serviço e a fila em cards clicáveis, e o pedido abre na própria Central, na janela do gerenciador (TT, HAB, EXC, TRP, BUSP). Identificação a conferir segue para o gerenciador. A lista da Colação também vira cards, com a caixa de seleção ao lado. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-193-central-entrada-unica.md).

@@ -96,3 +96,20 @@ test('Central como entrada única (16/12/2026): pendentes por serviço numa linh
  const aviso=renderCentral({filas,servico:'',avisoEmbutido:{texto:'Não foi possível abrir o pedido aqui.',rota:'#/servidor/gerenciador-habilitacoes?estado=PENDENTE&pedido='+ID}},{ativo:true,tarefas:[]});
  assert.match(aviso,/Abrir no gerenciador/);
 });
+
+// Janela separada também nos Intercambistas e no BUSP (16/12/2026), com o
+// botão como ícone discreto.
+import {urlJanelaPorId,renderFichaModal} from '../../src/ui/ficha-modal.js';
+test('Janela separada: rota por id e ícone discreto',()=>{
+ for(const g of ['gerenciador-intercambio','gerenciador-busp']){
+  const url=urlJanelaPorId('#/servidor/'+g,ID);
+  assert.equal(url,`#/servidor/${g}?pedido=${ID}&janela=1`);
+  assert.equal(resolveRoute(url).canonical,url);
+  assert.equal(resolveRoute(`#/servidor/${g}?pedido=x&janela=2`).canonical,'#/servidor/'+g);
+ }
+ assert.equal(urlJanelaPorId('#/servidor/gerenciador-busp','x'),null);
+ const html=renderFichaModal({id:'t',titulo:'Pedido'});
+ assert.match(html,/<button type="button" class="ficha-modal-destacar" data-trt="janela" aria-label="Abrir em janela separada"[^>]*><svg/);
+ assert.ok(!/>Abrir em janela separada</.test(html));
+ assert.ok(!renderFichaModal({id:'t',titulo:'Pedido',janela:false}).includes('data-trt="janela"'));
+});
