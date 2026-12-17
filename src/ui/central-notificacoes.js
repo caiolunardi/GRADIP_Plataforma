@@ -9,22 +9,40 @@ import {esc} from './escape.js';
 import {haQuanto,dataCurta,totalTarefas,itemTarefa} from './notificacoes.js';
 
 export const ROTA_CENTRAL='#/servidor/central-notificacoes';
-// Serviços com fila individual: os gerenciadores que abrem uma ficha pelo id.
+// Serviços com fila individual. Desde 16/12/2026 a fila traz todo pedido
+// que espera a equipe, e o selo do avatar conta exatamente esses pedidos
+// (pedidos:true nas tarefas de src/ui/notificacoes.js).
+// consultas: uma ou mais leituras somadas; pagina: o pedido abre na página
+// do serviço, não na janela da Central.
 export const SERVICOS_FILA={
  TRT:{nome:'Trancamento total',op:'TRT.PEDIDOS.LISTAR',menu:'gerenciador-trancamento'},
  HAB:{nome:'Abertura de habilitação',op:'HAB.PEDIDOS.LISTAR',menu:'gerenciador-habilitacoes',detalhe:p=>p.programas},
  EXC:{nome:'Exclusão de disciplinas',op:'EXC.PEDIDOS.LISTAR',menu:'gerenciador-exclusao',detalhe:p=>p.disciplinas},
  TRP:{nome:'Trancamento parcial',op:'TRP.PEDIDOS.LISTAR',menu:'gerenciador-trancamento-parcial',detalhe:p=>p.disciplinas},
- // 2ª via do BUSP: só a análise cabe à Graduação; a emissão vem depois e a perda espera a Contabilidade.
- BUSP:{nome:'2ª via do BUSP',op:'BUSP.PEDIDOS.LISTAR',menu:'gerenciador-busp',dados:{lista:'PENDENTE_ANALISE',pagina:0},pendente:p=>p.estado==='PENDENTE_ANALISE'||p.estado==='PENDENTE_EMISSAO',detalhe:p=>({ROUBO_FURTO:'Roubo/Furto',PERDA_EXTRAVIO:'Perda/Extravio'})[p.caso]},
+ // Intercambistas: um card por pedido com disciplina pendente (inclusão e exclusão).
+ MIX:{nome:'Intercambistas',op:'MIX.PEDIDOS.LISTAR',menu:'gerenciador-intercambio',consultas:[{aba:'INCLUSAO'},{aba:'EXCLUSAO'}],pendente:()=>true,
+  detalhe:p=>({INCLUSAO:'Inclusão',EXCLUSAO:'Exclusão'})[p.modalidade],rota:id=>`#/servidor/gerenciador-intercambio?pedido=${id}`},
+ // 2ª via do BUSP: análise e emissão cabem à Graduação; a perda espera a Contabilidade.
+ BUSP:{nome:'2ª via do BUSP',op:'BUSP.PEDIDOS.LISTAR',menu:'gerenciador-busp',consultas:[{lista:'PENDENTE_ANALISE',pagina:0},{lista:'PENDENTE_EMISSAO',pagina:0}],pendente:p=>p.estado==='PENDENTE_ANALISE'||p.estado==='PENDENTE_EMISSAO',
+  detalhe:p=>[({ROUBO_FURTO:'Roubo/Furto',PERDA_EXTRAVIO:'Perda/Extravio'})[p.caso],p.estado==='PENDENTE_EMISSAO'?'aguarda emissão':''].filter(Boolean).join(' · '),rota:id=>`#/servidor/gerenciador-busp?pedido=${id}`},
+ BUSP_FIN:{nome:'BUSP · Contabilidade',op:'BUSP.FINANCEIRO.LISTAR',menu:'painel-financeiro',consultas:[{aba:'pendentes'}],pendente:()=>true,pagina:true,
+  detalhe:p=>p.cancelado_pelo_aluno?'cancelado pelo aluno, confirmar':'Perda/Extravio',rota:()=>'#/servidor/painel-financeiro',
+  selo:()=>['ficha-selo-pendente','Aguarda a Contabilidade']},
+ // Colação: pedidos com identificação a conferir ou encaminhamento bloqueado; a ficha é uma página (Diplomas).
+ COL:{nome:'Colação de grau',op:'COL.PEDIDOS.LISTAR',menu:'diplomas',consultas:[{estado:'AGUARDANDO_IDENTIFICACAO',pagina:0},{estado:'BLOQUEADO',pagina:0}],pendente:()=>true,pagina:true,
+  normalizar:p=>({...p,nome:p.nome??p.dados?.nome_informado,numero_usp:p.numero_usp??p.dados?.numero_usp_informado}),
+  rota:id=>`#/servidor/diplomas?aba=pedidos&pedido=${id}`,
+  selo:p=>p.estado==='BLOQUEADO'?['ficha-selo-atencao central-alerta','Encaminhamento bloqueado']:['ficha-selo-atencao central-alerta','Identificação a conferir']},
 };
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-export const rotaDoPedido=(sv,id)=>UUID.test(id??'')&&SERVICOS_FILA[sv]?`#/servidor/${SERVICOS_FILA[sv].menu}?${SERVICOS_FILA[sv].dados?'':'estado=PENDENTE&'}pedido=${id}`:null;
+export const rotaDoPedido=(sv,id)=>{const x=SERVICOS_FILA[sv];if(!UUID.test(id??'')||!x)return null;return x.rota?x.rota(id):`#/servidor/${x.menu}?estado=PENDENTE&pedido=${id}`;};
+// Leituras de um serviço (a fila soma todas).
+export const consultasDaFila=sv=>SERVICOS_FILA[sv]?.consultas??[{estado:'PENDENTE',pagina:0}];
 
 // Junta as filas dos serviços numa só, do pedido mais antigo para o mais novo.
 export function filaUnica(filas,{servico=''}={}){
  return Object.entries(filas??{}).filter(([sv,f])=>SERVICOS_FILA[sv]&&f&&(!servico||servico===sv))
-  .flatMap(([sv,f])=>(f.pedidos??[]).filter(p=>SERVICOS_FILA[sv].pendente?SERVICOS_FILA[sv].pendente(p):p.estado===undefined||p.estado==='PENDENTE').map(p=>({...p,servico:sv})))
+  .flatMap(([sv,f])=>(f.pedidos??[]).filter(p=>SERVICOS_FILA[sv].pendente?SERVICOS_FILA[sv].pendente(p):p.estado===undefined||p.estado==='PENDENTE').map(p=>({...(SERVICOS_FILA[sv].normalizar?.(p)??p),servico:sv})))
   .sort((a,b)=>String(a.recebido_em??'').localeCompare(String(b.recebido_em??''))||String(a.id).localeCompare(String(b.id)));
 }
 
@@ -51,13 +69,14 @@ function renderFila(s,agora){
  // Fila em cards clicáveis inteiros (preferência do responsável, 16/12/2026);
  // o pedido abre aqui mesmo, na janela sobreposta. O endereço do gerenciador
  // fica no link (abrir em outra aba é escolha de quem usa, nunca do portal).
- const cartoes=itens.map(p=>{const rota=rotaDoPedido(p.servico,p.id),extra=SERVICOS_FILA[p.servico].detalhe?.(p);
+ const cartoes=itens.map(p=>{const sv=SERVICOS_FILA[p.servico],rota=rotaDoPedido(p.servico,p.id),extra=sv.detalhe?.(p);
   // Identificação a conferir: a conferência fica no fim da página do
   // gerenciador, então esse pedido abre lá (mesmo endereço de antes).
-  const conferir=Boolean(p.identificacao&&p.identificacao!=='CONFIRMADA');
-  return `<li class="central-pedido"><a class="ger-cartao central-cartao" href="${esc(rota??'#')}" data-central="${conferir?'ir':'abrir'}" data-servico="${esc(p.servico)}" data-id="${esc(p.id)}"><span class="visually-hidden">Abrir pedido de </span><span class="ger-cartao-texto"><span class="central-servico">${esc(SERVICOS_FILA[p.servico].nome)}</span><strong class="ger-cartao-nome">${esc(p.nome??'Sem nome')}</strong><span class="ger-cartao-linha">${p.numero_usp?'Nº USP '+esc(p.numero_usp)+' · ':''}${extra?esc(extra)+' · ':''}recebido ${esc(haQuanto(p.recebido_em,agora))} (${esc(dataCurta(p.recebido_em))})</span></span>${conferir?'<span class="ficha-selo ficha-selo-atencao central-alerta">Identificação a conferir</span>':'<span class="ficha-selo ficha-selo-pendente">Pendente</span>'}</a></li>`;}).join('');
+  // Serviços com ficha em página (Colação, Contabilidade do BUSP) também.
+  const conferir=Boolean(p.identificacao&&p.identificacao!=='CONFIRMADA'),[classe,rotulo]=sv.selo?.(p)??(conferir?['ficha-selo-atencao central-alerta','Identificação a conferir']:['ficha-selo-pendente','Pendente']);
+  return `<li class="central-pedido"><a class="ger-cartao central-cartao" href="${esc(rota??'#')}" data-central="${conferir||sv.pagina?'ir':'abrir'}" data-servico="${esc(p.servico)}" data-id="${esc(p.id)}"><span class="visually-hidden">Abrir pedido de </span><span class="ger-cartao-texto"><span class="central-servico">${esc(sv.nome)}</span><strong class="ger-cartao-nome">${esc(p.nome??'Sem nome')}</strong><span class="ger-cartao-linha">${p.numero_usp?'Nº USP '+esc(p.numero_usp)+' · ':''}${extra?esc(extra)+' · ':''}recebido ${esc(haQuanto(p.recebido_em,agora))} (${esc(dataCurta(p.recebido_em))})</span></span><span class="ficha-selo ${classe}">${esc(rotulo)}</span></a></li>`;}).join('');
  const lista=itens.length?`<ul class="ger-cartoes central-cartoes" aria-label="Pedidos pendentes, do mais antigo para o mais novo">${cartoes}</ul>`:'<p class="notif-vazio notif-em-dia"><strong>Tudo em dia</strong><small>Nenhum pedido pendente nesta fila.</small></p>';
- const mais=restantes.map(([sv,n])=>`<p class="central-mais">Mais ${esc(n)} ${n===1?'pedido':'pedidos'} de ${esc(SERVICOS_FILA[sv].nome.toLowerCase())} na <a href="#/servidor/${esc(SERVICOS_FILA[sv].menu)}?estado=PENDENTE">fila do gerenciador</a>.</p>`).join('');
+ const mais=restantes.map(([sv,n])=>`<p class="central-mais">Mais ${esc(n)} ${n===1?'pedido':'pedidos'} de ${esc(SERVICOS_FILA[sv].nome.toLowerCase())} na <a href="#/servidor/${esc(SERVICOS_FILA[sv].menu)}${SERVICOS_FILA[sv].consultas?'':'?estado=PENDENTE'}">fila do gerenciador</a>.</p>`).join('');
  const erros=Object.entries(s.errosFila??{}).map(([sv,e])=>`<p class="notice notice-warning" role="alert">${esc(SERVICOS_FILA[sv]?.nome??sv)}: ${esc(e)}</p>`).join('');
  return `${erros}${chips}<p role="status" class="visually-hidden">${itens.length} ${itens.length===1?'pedido':'pedidos'} na fila${s.servico?' de '+esc(SERVICOS_FILA[s.servico].nome.toLowerCase()):''}</p>${lista}${mais}`;
 }

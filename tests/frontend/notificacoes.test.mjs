@@ -14,7 +14,8 @@ test('Central: tarefas dizem o que fazer, levam à fila certa e não somam duas 
  let t=tarefasAtendimento(base,{agora:AGORA});assert.equal(t.length,1);assert.equal(t[0].titulo,'2 pedidos de trancamento total aguardam atendimento');assert.ok(t[0].detalhe.includes('há 2 dias'));assert.equal(t[0].rota,'#/servidor/gerenciador-trancamento?estado=PENDENTE');assert.equal(t[0].novo,false);
  t=tarefasAtendimento({...base,pendentes:1},{agora:AGORA});assert.equal(t[0].titulo,'1 pedido de trancamento total aguarda atendimento');assert.equal(t[0].acao,'Atender o pedido');
  t=tarefasAtendimento({...base,pendentes_sem_identificacao:1,concluidos_sem_aviso:1,avisos_nao_entregues:1,avisos_nao_entregues_estado:'INDEFERIDO'},{agora:AGORA});
- assert.deepEqual(t.map(x=>x.id),['trt-pendentes','trt-identificacao','trt-avisos-falhos','trt-sem-aviso']);assert.equal(totalTarefas(t),4);assert.deepEqual(totalPorModulo(t),{'gerenciador-trancamento':4});
+ assert.deepEqual(t.map(x=>x.id),['trt-pendentes','trt-identificacao','trt-avisos-falhos','trt-sem-aviso']);// Selo = pedidos pendentes, igual à fila da Central (16/12/2026): e-mail falho e concluído sem aviso ficam listados, sem somar.
+ assert.equal(totalTarefas(t),2);assert.deepEqual(totalPorModulo(t),{'gerenciador-trancamento':2});assert.deepEqual(t.map(x=>x.pedidos),[2,0,0,0]);
  assert.equal(t[2].rota,rotaTrt('INDEFERIDO'));assert.equal(t[3].rota,rotaTrt('CONCLUIDO'));for(const x of t)assert.equal(resolveRoute(x.rota,'servidor').canonical,x.rota);
  assert.equal(rotaTrt("' OR 1=1"),rotaTrt('PENDENTE'));
  assert.equal(tarefasAtendimento(base,{visto:'2026-11-30T00:00:00.000Z',agora:AGORA})[0].novo,true);assert.equal(tarefasAtendimento(base,{visto:'2026-12-01T11:00:00.000Z',agora:AGORA})[0].novo,false);

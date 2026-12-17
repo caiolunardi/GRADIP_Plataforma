@@ -76,6 +76,10 @@ test('MIX: inclusão e exclusão seguem o resultado, a conta e a decisão penden
   assert.equal(fila.inclusao_alunos, 1);
   assert.equal(fila.pedidos.length, 1);
   assert.equal(fila.pedidos[0].protocolo, enviado.protocolo);
+  // O selo da Central conta pedidos (cards), não disciplinas (16/12/2026).
+  const resumo = (await equipe('MIX.PEDIDOS.LISTAR', { resumo: true })).resultado;
+  assert.equal(resumo.pendentes, 2);
+  assert.equal(resumo.pedidos_pendentes, 1);
   const aberto = (await equipe('MIX.PEDIDO.ABRIR', { id: enviado.id })).resultado;
   const parcial = await equipe('MIX.DECISOES.SALVAR', { id: enviado.id, versao: aberto.versao, decisoes: [{ ordem: 1, resultado: 'DEFERIDO' }, { ordem: 2, resultado: 'INDEFERIDO', motivo: 'Turma sem vagas' }] });
   assert.equal(parcial.resposta, 'SUCESSO', JSON.stringify(parcial));
