@@ -37,27 +37,34 @@ export const dataCurta=iso=>{const t=Date.parse(iso??'');return Number.isFinite(
 
 // Tarefas de um serviço, da mais urgente para a informativa.
 // nivel: 'acao' (cabe à equipe agir) ou 'atencao' (algo impede o trabalho).
-export function tarefasAtendimento(r,{visto=null,agora=Date.now()}={}){
+// Cada tarefa da equipe diz quantos pedidos pendentes representa (pedidos):
+// é o que o selo do avatar, o menu e o "Para fazer" somam, iguais à fila da
+// Central (decisão de 16/12/2026). Tarefas que não são pedidos na fila
+// (e-mail não entregue, concluído sem aviso, processos em andamento) ficam
+// listadas, com pedidos:0.
+export function tarefasAtendimento(r,opcoes={}){return tarefasDoResumo(r,opcoes).map(x=>({...x,pedidos:x.pedidos??0}));}
+function tarefasDoResumo(r,{visto=null,agora=Date.now()}={}){
  if(r?.servico==='COL')return [
   [r.pendentes,'col-processos','Processos de colação aguardam conferência','Abra as fichas e prossiga pelas quatro etapas.',''],
   [r.identificacoes,'col-identificacoes','Pedidos de colação aguardam identificação','Abra o pedido em Diplomas e confira a identificação com a permissão de edição de Pessoas.','?aba=pedidos&estado=AGUARDANDO_IDENTIFICACAO'],
   [r.bloqueados,'col-bloqueados','Pedidos de colação têm encaminhamento bloqueado','Abra Pedidos recebidos para conferir o bloqueio e resolver a vinculação.','?aba=pedidos&estado=BLOQUEADO'],
   [r.falhas,'col-falhas','Tarefas de documentos ou avisos falharam','Confira a situação da tarefa na ficha antes de solicitar outra versão ou envio.',''],
- ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,id,titulo,detalhe,consulta])=>({id,modulo:'diplomas',nivel:'acao',quantidade:n,novo:false,titulo:n+' — '+titulo,detalhe,acao:'Conferir pendências',rota:'#/servidor/diplomas'+consulta}));
+ ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,id,titulo,detalhe,consulta])=>({id,modulo:'diplomas',nivel:'acao',quantidade:n,pedidos:['col-identificacoes','col-bloqueados'].includes(id)?n:0,novo:false,titulo:n+' — '+titulo,detalhe,acao:'Conferir pendências',rota:'#/servidor/diplomas'+consulta}));
  // 2ª via do BUSP (B8): o resumo traz contagens por etapa (BUSP.PEDIDOS.LISTAR com resumo).
  // Contabilidade: pedidos de perda/extravio que esperam recibo e recolhimento (BUSP.FINANCEIRO.LISTAR).
- if(r?.servico==='BUSP_FIN'){const n=inteiro(r.total);return n?[{id:'busp-financeiro',modulo:'painel-financeiro',nivel:'acao',quantidade:n,novo:false,titulo:n===1?'1 pedido de 2ª via do BUSP aguarda a Contabilidade':`${n} pedidos de 2ª via do BUSP aguardam a Contabilidade`,detalhe:'Perda ou extravio: gere o Pix, anexe o recibo e o recolhimento e confirme no Painel do BUSP.',acao:'Abrir o Painel do BUSP',rota:'#/servidor/painel-financeiro'}]:[];}
+ if(r?.servico==='BUSP_FIN'){const n=inteiro(r.total);return n?[{id:'busp-financeiro',modulo:'painel-financeiro',nivel:'acao',quantidade:n,pedidos:n,novo:false,titulo:n===1?'1 pedido de 2ª via do BUSP aguarda a Contabilidade':`${n} pedidos de 2ª via do BUSP aguardam a Contabilidade`,detalhe:'Perda ou extravio: gere o Pix, anexe o recibo e o recolhimento e confirme no Painel do BUSP.',acao:'Abrir o Painel do BUSP',rota:'#/servidor/painel-financeiro'}]:[];}
  if(r?.servico==='BUSP')return [
   [r.analise,'busp-analise','pedido de 2ª via do BUSP aguarda análise','pedidos de 2ª via do BUSP aguardam análise','Abra o pedido, confira o boletim e emita no Júpiter ou cancele com o motivo.','Analisar'],
   [r.emissao,'busp-emissao','pedido de 2ª via do BUSP aguarda emissão','pedidos de 2ª via do BUSP aguardam emissão','A Contabilidade confirmou o pagamento. Emita no Júpiter e marque como emitido.','Emitir'],
   [r.sem_aviso,'busp-sem-aviso','2ª via emitida sem aviso de retirada','2ª vias emitidas sem aviso de retirada','Abra o pedido em Aguardando aviso e avise o aluno da retirada.','Avisar'],
- ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,id,um,varios,detalhe,acao])=>({id,modulo:'gerenciador-busp',nivel:'acao',quantidade:n,novo:false,titulo:`${n} ${n===1?um:varios}`,detalhe,acao,rota:'#/servidor/gerenciador-busp'}));
+ ].filter(([n])=>Number.isInteger(n)&&n>0).map(([n,id,um,varios,detalhe,acao])=>({id,modulo:'gerenciador-busp',nivel:'acao',quantidade:n,pedidos:id==='busp-sem-aviso'?0:n,novo:false,titulo:`${n} ${n===1?um:varios}`,detalhe,acao,rota:'#/servidor/gerenciador-busp'}));
  if(!r||!Number.isInteger(r.pendentes))return [];
  const sv=SERVICOS[r.servico]??SERVICOS.TRT,id=x=>sv.prefixo+'-'+x;
  const t=[],pend=inteiro(r.pendentes),semId=Math.min(pend,inteiro(r.pendentes_sem_identificacao)),semAviso=inteiro(r.concluidos_sem_aviso),falhas=inteiro(r.avisos_nao_entregues);
  if(pend){
   const quando=r.pendente_mais_antigo_em?`O ${pend===1?'pedido chegou':'mais antigo chegou'} ${haQuanto(r.pendente_mais_antigo_em,agora)} (${dataCurta(r.pendente_mais_antigo_em)}).`:'';
-  t.push({id:id('pendentes'),modulo:sv.modulo,nivel:'acao',quantidade:pend,
+  // Intercambistas contam disciplinas no título; na fila, cada pedido é um card.
+  t.push({id:id('pendentes'),modulo:sv.modulo,nivel:'acao',quantidade:pend,pedidos:r.servico==='MIX'?inteiro(r.pedidos_pendentes):pend,
    novo:Boolean(visto&&r.pendente_mais_recente_em&&r.pendente_mais_recente_em>visto),
    titulo:pend===1?`1 ${sv.um} aguarda atendimento`:`${pend} ${sv.varios} aguardam atendimento`,
    detalhe:`${quando} ${sv.fazer}`.trim(),
@@ -77,10 +84,11 @@ export function tarefasAtendimento(r,{visto=null,agora=Date.now()}={}){
   acao:'Ver concluídos',rota:sv.rota('CONCLUIDO')});
  return t;
 }
-// A conferência de identificação é um subconjunto dos pendentes: não soma.
-const contaNoTotal=x=>!x.id.endsWith('-identificacao');
-export const totalTarefas=tarefas=>tarefas.filter(contaNoTotal).reduce((n,x)=>n+x.quantidade,0);
-export function totalPorModulo(tarefas){const m={};for(const x of tarefas.filter(contaNoTotal))m[x.modulo]=(m[x.modulo]??0)+x.quantidade;return m;}
+// Equipe: soma os pedidos pendentes (a conferência de identificação é um
+// subconjunto deles e vem com pedidos:0). Aluno: soma as novidades.
+const contagem=x=>x.pedidos??x.quantidade;
+export const totalTarefas=tarefas=>tarefas.reduce((n,x)=>n+contagem(x),0);
+export function totalPorModulo(tarefas){const m={};for(const x of tarefas){const n=contagem(x);if(n)m[x.modulo]=(m[x.modulo]??0)+n;}return m;}
 
 export const itemTarefa=(x,extra='')=>`<li class="notif-item notif-${x.nivel}"><a href="${esc(x.rota)}" ${extra}><span class="notif-marca" aria-hidden="true"></span><span class="notif-texto"><strong>${esc(x.titulo)}${x.novo?' <span class="notif-novo">Novo</span>':''}</strong><small>${esc(x.detalhe)}</small><span class="notif-acao">${esc(x.acao)} →</span></span></a></li>`;
 

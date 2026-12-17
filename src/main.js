@@ -41,7 +41,7 @@ import {pedidoDaRota,semPedidoNaRota} from './modules/gerenciador-rota.js';
 import {destinoDoPortal} from '../shared/portal-acessos.mjs';
 import { criarControleHab, habHost } from './modules/abertura-habilitacoes.js';
 import { criarControleExc, excHost } from './modules/exclusao-disciplinas.js';
-import { criarControleMix } from './modules/intercambio.js';
+import { criarControleMix, mixHost } from './modules/intercambio.js';
 import { criarControleGh, PAPEL_DA_ROTA } from './modules/grade-horaria.js';
 import './design/grade-horaria.css'
 import './design/compacto.css';
@@ -182,6 +182,7 @@ const NA_CENTRAL={
  EXC:()=>[excController,excHost(),(c,h)=>c.montar(h,'equipe','PENDENTE')],
  TRP:()=>[trpController,trpHost(),(c,h)=>c.montar(h,'equipe','PENDENTE')],
  BUSP:()=>[buspController,buspHost('graduacao'),(c,h)=>c.montar(h,'graduacao')],
+ MIX:()=>[mixController,mixHost('equipe'),(c,h)=>c.montar(h,'equipe')],
 };
 function abrirNaCentral(servico,id,el){
  const f=NA_CENTRAL[servico]?.();if(!f||!f[0]||!el)return null;const [c,html,montar]=f;

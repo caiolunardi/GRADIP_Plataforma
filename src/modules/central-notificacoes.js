@@ -7,7 +7,7 @@
 // Nada é decidido por este controle: as operações são as do gerenciador.
 import {criarClienteTrt,trtConfig} from './trancamento-total.js';
 import {podeAbrirEquipe} from './pessoas.js';
-import {renderCentral,SERVICOS_FILA,rotaDoPedido} from '../ui/central-notificacoes.js';
+import {renderCentral,SERVICOS_FILA,rotaDoPedido,consultasDaFila} from '../ui/central-notificacoes.js';
 import {captureFocus,restoreFocus} from '../ui/focus.js';
 
 export const centralHost=()=>'<div data-central-host aria-label="Central de notificações"><p role="status">Carregando…</p></div>';
@@ -23,7 +23,9 @@ export function criarControleCentral({config=trtConfig,api=config.api?criarClien
   const servicos=Object.entries(SERVICOS_FILA).filter(([,sv])=>podeAbrirEquipe(conta,sv.menu));
   s.carregandoFila=true;s.errosFila={};pintar();
   const filas={},erros={};
-  await Promise.all(servicos.map(async([codigo,sv])=>{try{const r=await api.operacao(sv.op,sv.dados??{estado:'PENDENTE',pagina:0});filas[codigo]={total:r.resultado?.total??0,pedidos:r.resultado?.pedidos??[]};}
+  await Promise.all(servicos.map(async([codigo,sv])=>{try{const rs=await Promise.all(consultasDaFila(codigo).map(d=>api.operacao(sv.op,d)));
+   // Sem total na resposta (Intercambistas), conta os pedidos devolvidos.
+   filas[codigo]={total:rs.reduce((t,r)=>t+(r.resultado?.total??r.resultado?.pedidos?.length??0),0),pedidos:rs.flatMap(r=>r.resultado?.pedidos??[])};}
    catch(e){if(!SEM_ACESSO.includes(e.codigo))erros[codigo]='não foi possível consultar a fila agora.';}}));
   if(chamada!==consulta)return;
   s.filas=filas;s.errosFila=erros;s.carregandoFila=false;if(s.servico&&!filas[s.servico])s.servico='';pintar();

@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Selo do avatar igual à fila da Central — rodada 197 (16/12/2026)
+
+A fila da Central passa a trazer todo pedido que espera a equipe (Colação, Intercambistas, emissão do BUSP e Contabilidade entram). O selo do avatar, o menu e o "Para fazer" contam só esses pedidos, iguais ao "Todos". As demais tarefas seguem listadas sem somar. `MIX.PEDIDOS.LISTAR` (resumo) devolve `pedidos_pendentes`. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-197-central-selo-igual-fila.md).
+
 ## Etapa 2 da UX: todos os formulários do aluno compactos — rodada 196 (16/12/2026)
 
 O padrão do piloto do TT, aprovado em 16/12, foi levado a Habilitação, Exclusão, Parcial, Colação, Add & Drop, BUSP e Meus pedidos, este agora em cards clicáveis. Muda só a apresentação. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-196-formularios-compactos.md).
