@@ -264,6 +264,7 @@ async function montarDecisao(dados, env, db, agora) {
   return { params, precondicao, escritas, detalheSucesso: `json_object('quantidade', ${dados.decisoes.length})` };
 }
 
+// pedidos_pendentes: pedidos (cards da fila da Central) com alguma disciplina pendente.
 const resumoSql = (ensaio) => `SELECT json_object(
   'servico', 'MIX', 'ensaio', ${ensaio ? 1 : 0}, 'atualizado_em', ${INSTANTE},
   'inclusao', (SELECT count(*) FROM mix_itens AS i JOIN mix_pedidos AS x ON x.solicitacao_id = i.solicitacao_id JOIN sol_solicitacoes AS s ON s.id = i.solicitacao_id WHERE i.situacao = 'PENDENTE' AND i.codigo_informado <> '' AND s.email_envio <> '' AND x.modalidade = 'INCLUSAO'),
@@ -271,6 +272,7 @@ const resumoSql = (ensaio) => `SELECT json_object(
   'inclusao_alunos', (SELECT count(DISTINCT lower(s.email_envio)) FROM mix_itens AS i JOIN mix_pedidos AS x ON x.solicitacao_id = i.solicitacao_id JOIN sol_solicitacoes AS s ON s.id = i.solicitacao_id WHERE i.situacao = 'PENDENTE' AND i.codigo_informado <> '' AND s.email_envio <> '' AND x.modalidade = 'INCLUSAO'),
   'exclusao_alunos', (SELECT count(DISTINCT lower(s.email_envio)) FROM mix_itens AS i JOIN mix_pedidos AS x ON x.solicitacao_id = i.solicitacao_id JOIN sol_solicitacoes AS s ON s.id = i.solicitacao_id WHERE i.situacao = 'PENDENTE' AND i.codigo_informado <> '' AND s.email_envio <> '' AND x.modalidade = 'EXCLUSAO'),
   'pendentes', (SELECT count(*) FROM mix_itens AS i JOIN sol_solicitacoes AS s ON s.id = i.solicitacao_id WHERE i.situacao = 'PENDENTE' AND i.codigo_informado <> '' AND s.email_envio <> ''),
+  'pedidos_pendentes', (SELECT count(DISTINCT i.solicitacao_id) FROM mix_itens AS i JOIN mix_pedidos AS x ON x.solicitacao_id = i.solicitacao_id JOIN sol_solicitacoes AS s ON s.id = i.solicitacao_id WHERE i.situacao = 'PENDENTE' AND i.codigo_informado <> '' AND s.email_envio <> ''),
   'concluidos', (SELECT count(*) FROM mix_itens AS i JOIN sol_solicitacoes AS s ON s.id = i.solicitacao_id WHERE i.situacao <> 'PENDENTE' AND i.codigo_informado <> '' AND s.email_envio <> ''),
   'total', (SELECT count(*) FROM mix_itens AS i JOIN sol_solicitacoes AS s ON s.id = i.solicitacao_id WHERE i.codigo_informado <> '' AND s.email_envio <> ''),
   'pendente_mais_recente_em', (SELECT max(s.recebido_em) FROM mix_itens AS i JOIN sol_solicitacoes AS s ON s.id = i.solicitacao_id WHERE i.situacao = 'PENDENTE'),

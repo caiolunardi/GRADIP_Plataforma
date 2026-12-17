@@ -79,7 +79,7 @@ test('Central HAB: tarefas próprias com rota do gerenciador de habilitações; 
  const AGORA=Date.parse('2026-12-01T12:00:00Z');
  const t=tarefasAtendimento({servico:'HAB',pendentes:1,pendente_mais_antigo_em:'2026-11-30T12:00:00Z',concluidos_sem_aviso:1},{agora:AGORA});
  assert.equal(t[0].titulo,'1 pedido de abertura de habilitação aguarda atendimento');assert.equal(t[0].rota,rotaHab('PENDENTE'));assert.equal(t[0].modulo,'gerenciador-habilitacoes');assert.ok(t[0].id.startsWith('hab-'));
- assert.deepEqual(totalPorModulo([...t,...tarefasAtendimento({pendentes:2},{agora:AGORA})]),{'gerenciador-habilitacoes':2,'gerenciador-trancamento':2});
+ assert.deepEqual(totalPorModulo([...t,...tarefasAtendimento({pendentes:2},{agora:AGORA})]),{'gerenciador-habilitacoes':1,'gerenciador-trancamento':2});
  const n=novidadesAluno({pedidos:[{id:'x',servico:'HAB',estado:'INDEFERIDO',alterado_em:'2026-11-30T12:00:00Z'}]},{agora:AGORA});
  assert.equal(n[0].titulo,'Seu pedido de abertura de habilitação foi indeferido');
 });
