@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Etapa 3 da UX: demais telas dos servidores — rodada 199 (17/12/2026)
+
+Comunidade IPUSP, Formulários e períodos, Setores, Estrutura curricular, Regras curriculares e Auditoria no padrão dos gerenciadores: filtros numa linha com o rótulo ao lado, listas em cards clicáveis com a faixa à esquerda, caixa de seleção ao lado na Estrutura. Setores passam a cadastrar e editar em janela sobreposta. Grade horária fora, a pedido. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-17-199-ux-etapa3-demais-telas.md).
+
 ## Efeito de passar o mouse do legado — rodada 198 (16/12/2026)
 
 Menu lateral dos dois portais e todos os cards clicáveis (pedidos dos gerenciadores, Central, Colação, Meus pedidos, cards de módulo e "Para fazer"): ao passar o mouse, o item sobe 3 px, ganha fundo e borda de destaque, brilho azul e o texto na cor do brilho, com os mesmos valores do Painel legado. Sem animação para movimento reduzido. Só CSS; sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-16-198-hover-brilho.md).
