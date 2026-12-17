@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Etapa 4 da UX, moldura compacta — rodada 200 (17/12/2026)
+
+O cabeçalho, o título da página, o menu lateral, o rodapé e a janela da conta ficaram mais enxutos, a partir de 791 px. Cada tela fica cerca de 130 px mais curta no computador. É só CSS. O celular fica para depois. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-17-200-ux-moldura-compacta.md).
+
 ## Etapa 3 da UX: demais telas dos servidores — rodada 199 (17/12/2026)
 
 Comunidade IPUSP, Formulários e períodos, Setores, Estrutura curricular, Regras curriculares e Auditoria no padrão dos gerenciadores: filtros numa linha com o rótulo ao lado, listas em cards clicáveis com a faixa à esquerda, caixa de seleção ao lado na Estrutura. Setores passam a cadastrar e editar em janela sobreposta. Grade horária fora, a pedido. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-17-199-ux-etapa3-demais-telas.md).
