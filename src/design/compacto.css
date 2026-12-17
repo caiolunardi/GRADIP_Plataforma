@@ -8,16 +8,16 @@
 /* --- Página do gerenciador: menos respiro entre blocos ------------------ */
 /* Os seletores levam .app-shell[data-design-system] na frente porque o tema
    v3 (v3-components.css) usa .app-shell[data-design-system="v3"] .panel/.btn/td. */
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]){gap:.75rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .panel:not(.ficha-modal-caixa){padding:1rem 1.125rem;margin-bottom:.75rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .panel>h2{font-size:1.05rem;margin:0 0 .75rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]){gap:.75rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .panel:not(.ficha-modal-caixa){padding:1rem 1.125rem;margin-bottom:.75rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .panel>h2{font-size:1.05rem;margin:0 0 .75rem}
 
 /* Botões mais baixos no computador; no celular ficam com 44 px para o toque. */
-@media (min-width:641px){.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .btn{min-height:2.25rem;padding:.35rem .9rem}}
+@media (min-width:641px){.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .btn{min-height:2.25rem;padding:.35rem .9rem}}
 @media (min-width:641px){[data-identificacao-host]:is([data-tipo=HAB],[data-tipo=TRT],[data-tipo=EXC],[data-tipo=TRP]) #identificacao-pedidos .btn{min-height:2.25rem;padding:.35rem .9rem}}
 
 /* Topo em uma linha: contagem, idade do mais antigo e o atalho. */
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-guia-compacta.trt-guia-compacta{margin:0 0 .75rem;padding:.65rem 1rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-guia-compacta.trt-guia-compacta{margin:0 0 .75rem;padding:.65rem 1rem}
 .trt-guia-compacta .trt-guia-cabeca{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem}
 .trt-guia-compacta h2{font-size:1rem;margin:0}
 .trt-guia-compacta .trt-guia-cabeca p{margin:0;color:var(--v3-ink-secondary);font-size:.875rem;flex:1 1 12rem}
@@ -28,23 +28,23 @@
 
 /* Filtros numa linha, com o rótulo ao lado da caixa ("Situação [ ]"),
    pedido de 16/12/2026; quebram só quando falta largura. */
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;border:0;padding:0;margin:0;min-width:0}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters .field{display:flex;flex-direction:row;align-items:center;gap:.45rem;margin:0;min-width:0;width:auto}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters .field>span{margin:0;font-size:.8125rem;font-weight:600;white-space:nowrap;color:var(--v3-ink-secondary)}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters .trt-queue-search{flex:1 1 20rem;max-width:30rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters .trt-queue-search input{flex:1 1 auto;min-width:0}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters select{width:auto;min-width:9rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters input[type=date]{width:9.75rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters .trt-actions{flex-wrap:nowrap;gap:.5rem;margin:0}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta :is(input,select){min-height:2.25rem;padding-block:.3rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;border:0;padding:0;margin:0;min-width:0}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters .field{display:flex;flex-direction:row;align-items:center;gap:.45rem;margin:0;min-width:0;width:auto}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters .field>span{margin:0;font-size:.8125rem;font-weight:600;white-space:nowrap;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters .trt-queue-search{flex:1 1 20rem;max-width:30rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters .trt-queue-search input{flex:1 1 auto;min-width:0}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters select{width:auto;min-width:9rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters input[type=date]{width:9.75rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters .trt-actions{flex-wrap:nowrap;gap:.5rem;margin:0}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta :is(input,select){min-height:2.25rem;padding-block:.3rem}
 .trt-busca-ajuda{margin:.4rem 0 .25rem}
 .trt-busca-ajuda p{margin:.35rem 0 0}
-@media (max-width:640px){.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters{gap:.5rem}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters .field{flex:1 1 100%;max-width:none}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters .field>span{min-width:6.5rem}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters .field :is(input,select){flex:1 1 auto;width:auto}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters .trt-actions{flex-wrap:wrap}}
+@media (max-width:640px){.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters{gap:.5rem}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters .field{flex:1 1 100%;max-width:none}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters .field>span{min-width:6.5rem}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters .field :is(input,select){flex:1 1 auto;width:auto}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters .trt-actions{flex-wrap:wrap}}
 
 /* Fila: botões dos filtros sem quebrar. */
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta .trt-queue-filters .btn{white-space:nowrap;min-height:2.25rem;padding:.3rem .8rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .trt-fila-compacta [data-trt-resultados]>p[role=status]{margin:.5rem 0;font-size:.8125rem;color:var(--v3-ink-secondary)}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) [data-trt-resultados] .trt-actions{margin-top:.5rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta .trt-queue-filters .btn{white-space:nowrap;min-height:2.25rem;padding:.3rem .8rem}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .trt-fila-compacta [data-trt-resultados]>p[role=status]{margin:.5rem 0;font-size:.8125rem;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) [data-trt-resultados] .trt-actions{margin-top:.5rem}
 
 /* Quadro de identificação (vem de outro módulo): só o da HAB, por enquanto. */
 [data-identificacao-host]:is([data-tipo=HAB],[data-tipo=TRT],[data-tipo=EXC],[data-tipo=TRP]) #identificacao-pedidos{padding:1rem 1.125rem}
@@ -93,16 +93,16 @@ html:has(.ficha-modal){overflow:hidden}
 
 /* --- Fila em cartões (pedido de 16/12/2026, como no legado) ------------- */
 .ger-cartoes{list-style:none;margin:.25rem 0 0;padding:0;display:grid;gap:.4rem}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .ger-cartao{display:flex;align-items:center;gap:1rem;width:100%;min-height:0;padding:.55rem .9rem;text-align:left;font:inherit;color:inherit;background:var(--v3-paper);border:1px solid var(--v3-outline);border-left:4px solid var(--v3-accent);border-radius:var(--v3-r-sm,10px);cursor:pointer;transition:border-color .12s,box-shadow .12s,background-color .12s}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .ger-cartao:hover:not(:disabled){border-color:var(--gradip-link);box-shadow:0 0 0 1px var(--gradip-link),0 0 14px color-mix(in srgb,var(--gradip-link) 30%,transparent)}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .ger-cartao:focus-visible{outline:3px solid var(--v3-focus);outline-offset:2px}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .ger-cartao:disabled{cursor:default;opacity:.7}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .ger-cartao{display:flex;align-items:center;gap:1rem;width:100%;min-height:0;padding:.55rem .9rem;text-align:left;font:inherit;color:inherit;background:var(--v3-paper);border:1px solid var(--v3-outline);border-left:4px solid var(--v3-accent);border-radius:var(--v3-r-sm,10px);cursor:pointer;transition:border-color .12s,box-shadow .12s,background-color .12s}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .ger-cartao:hover:not(:disabled){border-color:var(--gradip-link);box-shadow:0 0 0 1px var(--gradip-link),0 0 14px color-mix(in srgb,var(--gradip-link) 30%,transparent)}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .ger-cartao:focus-visible{outline:3px solid var(--v3-focus);outline-offset:2px}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .ger-cartao:disabled{cursor:default;opacity:.7}
 .ger-cartao-texto{display:grid;gap:.1rem;flex:1 1 auto;min-width:0}
 .ger-cartao-nome{font-size:.9375rem}
 .ger-cartao-linha{font-size:.8125rem;color:var(--v3-ink-secondary)}
 .ger-cartao-email{font-size:.8125rem;font-weight:600;color:var(--v3-affirm);overflow-wrap:anywhere}
 .ger-cartao .ficha-selo{flex:none}
-.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .ger-cartao.ger-cartao-estatico{cursor:default;box-shadow:none;border-color:var(--v3-outline);border-left-color:var(--v3-accent)}
+.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .ger-cartao.ger-cartao-estatico{cursor:default;box-shadow:none;border-color:var(--v3-outline);border-left-color:var(--v3-accent)}
 
 /* --- Bloco Atendimento da ficha ------------------------------------------ */
 .ger-atendimento{margin:0 0 .85rem;padding:.75rem .9rem;border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm,10px);background:var(--v3-paper-muted)}
@@ -117,7 +117,7 @@ html:has(.ficha-modal){overflow:hidden}
 .ger-decisoes:disabled .ger-decisao,.ger-avisar:has(input:disabled){cursor:default;opacity:.7}
 .ger-atendimento .field{margin:0 0 .25rem}
 .ger-atendimento .trt-section-hint{margin:0 0 .6rem}
-@media (max-width:640px){.ger-decisoes{grid-template-columns:minmax(0,1fr)}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .ger-cartao{flex-wrap:wrap;gap:.4rem}}
+@media (max-width:640px){.ger-decisoes{grid-template-columns:minmax(0,1fr)}.app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .ger-cartao{flex-wrap:wrap;gap:.4rem}}
 
 /* Decisão por disciplina (Exclusão e Trancamento parcial). */
 .ger-itens{list-style:none;margin:0 0 .6rem;padding:0;display:grid;gap:.45rem}
@@ -399,10 +399,172 @@ html[data-janela=pedido] .ficha-modal-corpo{flex:1 1 auto}
  .app-shell[data-design-system] :is(.nav-item,.nav-section-trigger,.module-tile,.atendimento-card,.audience-card,.notif-item a,.ger-cartao:not(.ger-cartao-estatico)):hover:not(:disabled){transform:translateY(-3px);z-index:1;color:var(--gradip-link);background:var(--gradip-info-bg);border-color:var(--gradip-info-border);box-shadow:0 8px 18px rgba(0,80,157,.12),0 0 18px rgba(0,90,169,.13)}
  :root[data-theme="dark"] .app-shell[data-design-system] :is(.nav-item,.nav-section-trigger,.module-tile,.atendimento-card,.audience-card,.notif-item a,.ger-cartao:not(.ger-cartao-estatico)):hover:not(:disabled){box-shadow:0 8px 18px rgba(0,0,0,.32),0 0 20px rgba(102,181,242,.18)}
  /* Nos cards, a faixa de 4 px à esquerda continua na cor de destaque e o nome acompanha o brilho. */
- .app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .ger-cartao:not(.ger-cartao-estatico):hover:not(:disabled){border-color:var(--gradip-info-border);border-left-color:var(--v3-accent)}
+ .app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host],[data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .ger-cartao:not(.ger-cartao-estatico):hover:not(:disabled){border-color:var(--gradip-info-border);border-left-color:var(--v3-accent)}
  .app-shell[data-design-system] :is(.ger-cartao,.module-tile,.notif-item a,.atendimento-card):hover :is(.ger-cartao-nome,strong){color:var(--gradip-link)}
  .app-shell[data-design-system] :is(.nav-item,.nav-section-trigger,.module-tile,.atendimento-card,.audience-card,.notif-item a,.ger-cartao:not(.ger-cartao-estatico)):active:not(:disabled){transform:translateY(-1px)}
 }
 @media (prefers-reduced-motion:reduce){
  .app-shell[data-design-system] :is(.nav-item,.nav-section-trigger,.module-tile,.atendimento-card,.audience-card,.notif-item a,.ger-cartao){transition:none;transform:none!important}
 }
+
+/* Etapa 3 da revisão de UX (17/12/2026): demais telas dos servidores.
+   Mesmo padrão dos gerenciadores: filtros numa linha com o rótulo ao lado,
+   cards clicáveis com a faixa à esquerda, ajuda curta. Só apresentação. */
+.app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem 1rem;flex-wrap:wrap;margin:0 0 .6rem}
+.app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .panel-head h2{font-size:1.05rem;margin:0 0 .15rem}
+.app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .panel-head p{margin:0;font-size:.8125rem;color:var(--v3-ink-secondary)}
+/* Filtros com rótulo ao lado (padrão de 16/12/2026 para todos os campos de busca). */
+.app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) :is(.pes-barra,.filtros-linha){display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.25rem 0 .5rem}
+.app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) .filtros-linha{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:0}
+/* O formulário de busca some como caixa: campos, Buscar e exportação fluem na mesma linha. */
+.app-shell[data-design-system] [data-pessoas-host] .pes-barra .pes-search{display:contents}
+.app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) :is(.pes-barra .pes-search,.filtros-linha) .field.field{display:flex;flex-direction:row;align-items:center;gap:.45rem;margin:0;min-width:0;width:auto}
+.app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) :is(.pes-barra .pes-search,.filtros-linha) .field>span{margin:0;font-size:.8125rem;font-weight:600;white-space:nowrap;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) :is(.pes-barra .pes-search,.filtros-linha) :is(input,select){min-height:2.25rem;padding-block:.25rem;width:auto}
+.app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) :is(.pes-barra .pes-search,.filtros-linha) input[type=search]{width:16rem;max-width:100%}
+.app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) :is(.pes-barra .pes-search,.filtros-linha) :is(input[inputmode=numeric],input[type=number]){width:6.5rem}
+.app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) :is(.pes-barra .pes-search,.filtros-linha) select{min-width:8rem}
+.app-shell[data-design-system] [data-pessoas-host] .pes-barra .pes-exportacao{display:flex;gap:.5rem;margin:0 0 0 auto}
+.app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) :is(.pes-barra,.filtros-linha,.panel-head) .btn{white-space:nowrap}
+/* Linha de situação da lista: contagem, busca instantânea e filtros numa faixa só. */
+.app-shell[data-design-system] [data-pessoas-host] .pes-situacao{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .9rem;margin:.1rem 0 .45rem;font-size:.8125rem;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] [data-pessoas-host] .pes-situacao>p{margin:0}
+.app-shell[data-design-system] [data-pessoas-host] .pes-situacao>p[role=status]{font-weight:650;color:var(--v3-ink)}
+.app-shell[data-design-system] [data-pessoas-host] .pes-situacao .pes-indice{display:inline-flex;align-items:center;gap:.4rem}
+.app-shell[data-design-system] [data-pessoas-host] .pes-situacao .pes-indice .btn{min-height:1.85rem;padding:.15rem .6rem;font-size:.8125rem}
+.app-shell[data-design-system] [data-pessoas-host] .pes-cartao .ger-cartao-linha{overflow-wrap:anywhere}
+.pes-cartao-vinculos{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem;flex:none;max-width:45%}
+.pes-cartao-pendencias{display:inline-flex;flex-wrap:wrap;gap:.3rem}
+.pes-cartao-pendencias>span{border:1px solid var(--gradip-warning-border,#d4a72c);border-radius:999px;padding:0 .5rem;font-size:.75rem}
+.pes-cartao-pendencias>span.pes-review-complementar{border-style:dashed}
+.app-shell[data-design-system] [data-pessoas-host] .pes-paginacao{display:flex;gap:.5rem;margin:.6rem 0 0}
+.app-shell[data-design-system] [data-pessoas-host] .pes-list-actions{gap:.5rem}
+.app-shell[data-design-system] [data-pessoas-host] details.pes-setores{padding:.65rem 1.125rem}
+.app-shell[data-design-system] [data-pessoas-host] details.pes-setores>summary{font-weight:650}
+@media (max-width:640px){
+ .app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) :is(.pes-barra .pes-search,.filtros-linha) .field.field{flex-wrap:wrap;width:100%}
+ .app-shell[data-design-system] :is([data-pessoas-host],[data-formularios-host],[data-setores-host],[data-estrutura-host],[data-regras-host]) :is(.pes-barra .pes-search,.filtros-linha) :is(input,select){flex:1 1 10rem}
+ .app-shell[data-design-system] [data-pessoas-host] .pes-barra .pes-exportacao{margin:0}
+ .app-shell[data-design-system] [data-pessoas-host] .pes-cartao{flex-wrap:wrap}
+ .pes-cartao-vinculos{justify-content:flex-start;max-width:none}
+}
+/* Ficha da pessoa: continua página (como a ficha da Colação), em grade de três colunas. */
+.app-shell[data-design-system] [data-pessoas-host] .pes-ficha .panel-head .pes-nusp{margin:.1rem 0}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .pes-fields>legend{font-size:1rem;font-weight:700;margin:0 0 .4rem}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .field-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem 1rem;align-items:start}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .pes-fields>.field-grid>.field:first-child{grid-column:span 2}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .field{margin:0;gap:.2rem}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .field>span{font-size:.8125rem;margin:0}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .field small{font-size:.75rem;line-height:1.35;margin:.1rem 0 0;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form :is(input:not([type=checkbox]),select){min-height:2.25rem;padding-block:.3rem}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form h3{font-size:1rem;margin:1rem 0 .3rem}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .pes-fields>p{font-size:.8125rem;line-height:1.45;margin:.15rem 0;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .pes-vinculos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.5rem 0 0;align-items:start}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .pes-vinculo{margin:0;padding:.35rem .75rem .65rem}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .pes-vinculo .field-grid{grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.4rem .6rem}
+.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .pes-actions{display:flex;align-items:center;gap:.75rem;margin:.9rem 0 0;font-size:.8125rem}
+.app-shell[data-design-system] [data-pessoas-host] .pes-access{padding:1rem 1.125rem}
+.app-shell[data-design-system] [data-pessoas-host] :is(.pes-access,.portal-acessos) :is(h3,h4){font-size:1rem;margin:.6rem 0 .3rem}
+.app-shell[data-design-system] [data-pessoas-host] :is(.pes-access,.portal-acessos)>p{font-size:.8125rem;margin:.15rem 0;color:var(--v3-ink-secondary)}
+@media (max-width:900px){.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .pes-vinculos{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .field-grid{grid-template-columns:minmax(0,1fr)}.app-shell[data-design-system] [data-pessoas-host] #pessoa-form .pes-fields>.field-grid>.field:first-child{grid-column:auto}}
+/* Formulários e períodos: lista em cards e configuração compacta (continua página). */
+.app-shell[data-design-system] [data-formularios-host] .formularios-ano{max-width:none;margin:0}
+.app-shell[data-design-system] [data-formularios-host] .formularios-filtros{margin:.25rem 0 .4rem}
+.app-shell[data-design-system] [data-formularios-host] .formularios-contagem{margin:.1rem 0 .4rem;font-size:.8125rem;font-weight:650}
+.app-shell[data-design-system] [data-formularios-host] .formularios-list{gap:.4rem}
+.app-shell[data-design-system] [data-formularios-host] .ger-cartao.formulario-card{flex-wrap:nowrap}
+.app-shell[data-design-system] [data-formularios-host] .formulario-card .ger-cartao-linha{overflow-wrap:anywhere}
+.formulario-card-acao{flex:none;font-size:.8125rem;font-weight:650;color:var(--gradip-link)}
+.formulario-card-acao::after{content:" ›"}
+.app-shell[data-design-system] [data-formularios-host] .formularios-hint{margin:.6rem 0 0;font-size:.8125rem;line-height:1.45}
+.app-shell[data-design-system] [data-formularios-host] .formularios-heading p{margin:.1rem 0 0;font-size:.8125rem;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.25rem;margin:.5rem 0 0}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields>*{flex:1 1 100%;margin:0}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field{flex:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:.45rem}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field>span{font-size:.8125rem;font-weight:600;margin:0}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field select{width:auto;min-width:9rem;min-height:2.25rem;padding-block:.25rem}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.formularios-check{flex:0 0 auto;align-items:center;font-weight:600;font-size:.875rem}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.formularios-check input{margin:0}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields>p{font-size:.8125rem;line-height:1.45;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.notice{padding:.45rem .75rem;font-size:.8125rem}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.formulario-semestre{flex:1 1 22rem;padding:.55rem .85rem .7rem;gap:.45rem;border-left:4px solid var(--v3-accent)}
+.app-shell[data-design-system] [data-formularios-host] .formulario-semestre h3{font-size:.9375rem;margin:0}
+.app-shell[data-design-system] [data-formularios-host] .formulario-semestre .field-grid{gap:.4rem .75rem}
+.app-shell[data-design-system] [data-formularios-host] .formulario-semestre .field>span{font-size:.8125rem}
+.app-shell[data-design-system] [data-formularios-host] .formulario-semestre input{min-height:2.25rem;padding-block:.25rem}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.btn{flex:0 0 auto}
+.app-shell[data-design-system] [data-formularios-host] .formularios-history{margin:0;padding-left:1.1rem;font-size:.875rem}
+.app-shell[data-design-system] [data-formularios-host] .formularios-history li{padding:.2rem 0}
+.app-shell[data-design-system] [data-formularios-host] .formularios-history span,.app-shell[data-design-system] [data-formularios-host] .formularios-history small{display:inline;font-size:.8125rem}
+.app-shell[data-design-system] [data-formularios-host] .formularios-history span::before,.app-shell[data-design-system] [data-formularios-host] .formularios-history small::before{content:" · "}
+@media (max-width:640px){.app-shell[data-design-system] [data-formularios-host] .ger-cartao.formulario-card{flex-wrap:wrap}}
+.app-shell[data-design-system] [data-formularios-host] .formularios-heading h2{font-size:1.05rem;margin:0}
+/* Setores: cards com sigla, nome e contatos; cadastro e edição em janela sobreposta. */
+.app-shell[data-design-system] [data-setores-host] .setores-contagem{margin:.1rem 0 .4rem;font-size:.8125rem;font-weight:650}
+.app-shell[data-design-system] [data-setores-host] .panel-head .setores-nota{margin:.3rem 0 0;font-size:.8125rem}
+.setor-cartao .setor-sigla{font-family:var(--v3-mono,ui-monospace,monospace);font-weight:750;margin-right:.6rem}
+.setor-cartao .setor-nome{font-weight:600}
+.setor-cartao .setor-pessoas{flex:none;font-size:.8125rem;color:var(--v3-ink-secondary);white-space:nowrap}
+.setor-cartao .state{flex:none}
+.app-shell[data-design-system] [data-setores-host] .setor-cartao .ger-cartao-linha{overflow-wrap:anywhere}
+.setores-form.field-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1rem;align-items:start}
+.setores-form .field{margin:0}
+.setores-form .field>span{font-size:.8125rem}
+.setores-form :is(input:not([type=checkbox]),select){min-height:2.25rem;padding-block:.3rem}
+.setores-form>.trt-check,.setores-form>.setores-nota{grid-column:1/-1;margin:0}
+.setores-form>.setores-nota{font-size:.8125rem;line-height:1.45;color:var(--v3-ink-secondary)}
+.setores-rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5rem;width:100%}
+.setores-rodape .setores-excluir{margin-right:auto;color:var(--gradip-danger,#b91c1c);border-color:currentColor}
+@media (max-width:640px){.setores-form.field-grid{grid-template-columns:minmax(0,1fr)}.app-shell[data-design-system] [data-setores-host] .setor-cartao{flex-wrap:wrap}}
+/* Estrutura curricular: abas compactas, filtros numa linha, ações de lote numa faixa e cards. */
+.app-shell[data-design-system] [data-estrutura-host] .tabs{gap:.35rem;margin:0 0 .6rem}
+.app-shell[data-design-system] [data-estrutura-host] .tabs .btn{min-height:2rem;padding:.2rem .75rem;font-size:.8125rem}
+.app-shell[data-design-system] [data-estrutura-host] .ec-cabeca-acoes{display:flex;flex-wrap:wrap;gap:.5rem}
+.app-shell[data-design-system] [data-estrutura-host] .panel-head>h2{margin:0}
+.app-shell[data-design-system] [data-estrutura-host] .ec-filtros{gap:.45rem 1rem}
+.app-shell[data-design-system] [data-estrutura-host] .ec-filtros .field:first-child{flex:1 1 100%}
+.app-shell[data-design-system] [data-estrutura-host] .ec-filtros .field:first-child input{flex:0 1 22rem}
+.app-shell[data-design-system] [data-estrutura-host] .ec-filtros select{min-width:6.5rem}
+.app-shell[data-design-system] [data-estrutura-host] .ec-filtros .ec-marca{display:inline-flex;align-items:center;gap:.4rem;font-size:.8125rem}
+.app-shell[data-design-system] [data-estrutura-host] .ec-contagem{margin:.1rem 0 .4rem;font-size:.8125rem;font-weight:650}
+.app-shell[data-design-system] [data-estrutura-host] .ec-lote{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.45rem .6rem;border:1px solid var(--v3-outline);border-radius:var(--v3-r-sm,10px);background:var(--v3-paper-muted)}
+.app-shell[data-design-system] [data-estrutura-host] .ec-lote .btn{min-height:2rem;padding:.2rem .65rem;font-size:.8125rem}
+.app-shell[data-design-system] [data-estrutura-host] .ec-lote [data-ec-escolhas]{font-size:.8125rem;font-weight:650;margin-right:.25rem}
+.ec-lote-sep{width:1px;align-self:stretch;background:var(--v3-outline);margin:0 .25rem}
+.app-shell[data-design-system] [data-estrutura-host] .ec-dica{margin:.3rem 0 .45rem;font-size:.75rem;color:var(--v3-ink-secondary)}
+.ec-cartoes>li{display:flex;align-items:center;gap:.6rem}
+.ec-cartoes>li>input[type=checkbox],.ec-sem-escolha{flex:none;width:1.1rem;height:1.1rem}
+.ec-cartoes>li>.ger-cartao{flex:1 1 auto;min-width:0}
+.ec-cartao .ec-codigo{font-family:var(--v3-mono,ui-monospace,monospace);font-weight:750;margin-right:.35rem}
+.ec-cartao .ger-cartao-linha{overflow-wrap:anywhere}
+.ec-selos{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:.35rem;flex:none;max-width:40%}
+.ec-situacao{font-size:.75rem;color:var(--v3-ink-secondary);white-space:nowrap}
+.ec-selo-grade{color:var(--v3-affirm);border-color:currentColor}
+@media (max-width:640px){.app-shell[data-design-system] [data-estrutura-host] .ec-cartao{flex-wrap:wrap}.ec-selos{justify-content:flex-start;max-width:none}}
+/* Regras curriculares: conjuntos em cards, agrupados por habilitação. */
+.app-shell[data-design-system] [data-regras-host] .rc-grupo{font-size:.8125rem;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--v3-ink-secondary);margin:.75rem 0 .35rem}
+.rc-cartao .rc-curriculo{font-family:var(--v3-mono,ui-monospace,monospace);font-weight:750}
+.rc-cartao .state{flex:none}
+.app-shell[data-design-system] [data-regras-host] .formularios-hint{margin:.6rem 0 0;font-size:.8125rem;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] [data-regras-host] .pes-list-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+/* Auditoria (prévia): filtros numa linha com o rótulo ao lado e coluna de inspeção mais larga. */
+.app-shell[data-design-system] .aud-filters{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.1rem;margin:.75rem 0}
+.app-shell[data-design-system] .aud-filters label{display:flex;align-items:center;gap:.45rem}
+.app-shell[data-design-system] .aud-filters label span{font-size:.8125rem;font-weight:600;white-space:nowrap;color:var(--v3-ink-secondary)}
+.app-shell[data-design-system] .aud-filters :is(input,select){width:auto;min-height:2.25rem;padding:.25rem .5rem;font-size:.8125rem}
+.app-shell[data-design-system] .aud-filters input{width:15rem;max-width:100%}
+.app-shell[data-design-system] .aud-filters select{max-width:14rem}
+@media (max-width:650px){.app-shell[data-design-system] .aud-filters label{flex-wrap:wrap;width:100%}.app-shell[data-design-system] .aud-filters :is(input,select){flex:1 1 10rem;max-width:none}}
+.app-shell[data-design-system] [data-estrutura-host] .ec-filtros select{max-width:11.5rem}
+.app-shell[data-design-system] .aud-screen .aud-head{padding:.9rem 1.25rem}
+.app-shell[data-design-system] .aud-screen .aud-head h2{font-size:1.25rem;margin:.2rem 0}
+.app-shell[data-design-system] .aud-screen .aud-head p{margin:.2rem 0;font-size:.8125rem;line-height:1.45}
+.app-shell[data-design-system] .aud-screen .aud-head>div>div{margin-top:.5rem}
+.app-shell[data-design-system] .aud-screen .aud-notice{padding:.5rem .8rem}
+.app-shell[data-design-system] .aud-screen .aud-stat{padding:.55rem .85rem;gap:.1rem;grid-template-columns:auto 1fr;align-items:baseline;column-gap:.6rem}
+.app-shell[data-design-system] .aud-screen .aud-stat>span{grid-column:1/-1}
+.app-shell[data-design-system] .aud-screen .aud-stat strong{font-size:1.35rem}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field>input{width:auto;min-height:2.25rem;padding-block:.25rem}
+.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field:has(input[name=periodo])>input{width:7rem}
+@media (max-width:640px){.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field{flex:1 1 100%;flex-wrap:wrap}.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field>span{white-space:normal}.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field>:is(input,select){flex:1 1 9rem;min-width:0}}

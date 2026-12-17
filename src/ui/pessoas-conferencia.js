@@ -23,3 +23,10 @@ export function etiquetasConferencia(codigos){
  const itens=CONFERENCIAS_PESSOAS.filter(x=>codigos.includes(x.codigo));
  return itens.length?`<ul class="pes-review-labels">${itens.map(x=>`<li class="${x.complementar?'pes-review-complementar':''}">${esc(x.titulo)}${x.complementar?' (opcional)':''}</li>`).join('')}</ul>`:'<span class="muted-block">Sem pendências identificadas</span>';
 }
+
+// Versão em linha para os cards da lista (um botão não pode conter <ul>).
+export function conferenciaEmLinha(codigos){
+ if(!Array.isArray(codigos))return '';
+ const itens=CONFERENCIAS_PESSOAS.filter(x=>codigos.includes(x.codigo));
+ return itens.length?`<span class="pes-cartao-pendencias">${itens.map(x=>`<span class="${x.complementar?'pes-review-complementar':''}">${esc(x.titulo)}${x.complementar?' (opcional)':''}</span>`).join('')}</span>`:'<span>Sem pendências identificadas</span>';
+}
