@@ -568,3 +568,33 @@ html[data-janela=pedido] .ficha-modal-corpo{flex:1 1 auto}
 .app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field>input{width:auto;min-height:2.25rem;padding-block:.25rem}
 .app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field:has(input[name=periodo])>input{width:7rem}
 @media (max-width:640px){.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field{flex:1 1 100%;flex-wrap:wrap}.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field>span{white-space:normal}.app-shell[data-design-system] [data-formularios-host] .formularios-fields>.field>:is(input,select){flex:1 1 9rem;min-width:0}}
+
+/* Etapa 4 da revisão de UX, moldura (17/12/2026): cabeçalho, título da página,
+   menu lateral e rodapé no mesmo padrão enxuto das telas. Só no computador e no
+   tablet (≥ 791 px, onde há menu lateral); o celular fica para depois. */
+@media (min-width:791px){
+ html body .app-shell[data-design-system] .topbar{min-height:0;padding:.45rem 1.75rem}
+ html body .app-shell[data-design-system] .institution-logo img{width:40px;height:40px}
+ html body .app-shell[data-design-system] .usp-brand img{max-height:34px;width:auto}
+ html body .app-shell[data-design-system] .institution-title strong{font-size:.875rem}
+ html body .app-shell[data-design-system] .institution-title small{font-size:.75rem}
+ html body .app-shell[data-design-system] .top-actions .btn{min-height:2.1rem;padding-block:.2rem}
+ html body .app-shell[data-design-system] .content{padding:1.1rem 1.75rem 1.75rem}
+ html body .app-shell[data-design-system] .page-heading{margin:0 0 .9rem;padding:0 0 .6rem;align-items:center}
+ html body .app-shell[data-design-system] .page-heading .eyebrow{font-size:.6875rem;margin:0 0 .15rem}
+ html body .app-shell[data-design-system] .page-heading h1{font-size:1.5rem;line-height:1.2;margin:0 0 .2rem;letter-spacing:-.01em}
+ html body .app-shell[data-design-system] .page-heading p{font-size:.8125rem;margin:0;max-width:60rem}
+ html body .app-shell[data-design-system] .page-heading .beta-label{font-size:.625rem;padding:.25rem .55rem}
+ html body .app-shell[data-design-system] .platform-brand{padding:.35rem .25rem .7rem;margin:0 .5rem .6rem}
+ html body .app-shell[data-design-system] .platform-mark{width:36px;height:36px}
+ html body .app-shell[data-design-system] .sidebar .nav-section-trigger{min-height:40px;padding:.35rem .6rem}
+ html body .app-shell[data-design-system] .sidebar .nav-item{min-height:34px;padding-block:.3rem}
+ html body .app-shell[data-design-system] .side-foot{padding:.6rem .5rem .25rem}
+ html body .app-shell[data-design-system] .footer{padding:.65rem 1.75rem}
+}
+/* Janela da conta: dados e "Para fazer" mais enxutos (mesmos textos e links). */
+.account-popover .notif-item a{padding:.45rem .6rem;gap:.5rem}
+.account-popover .notif-texto strong{font-size:.8125rem;line-height:1.3}
+.account-popover .notif-texto small{font-size:.75rem;line-height:1.35;margin-top:.1rem}
+.account-popover .notif-acao{font-size:.75rem;margin-top:.15rem}
+.account-popover .notif-lista{gap:.35rem}
