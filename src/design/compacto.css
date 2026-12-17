@@ -388,3 +388,21 @@ html[data-janela=pedido] .ficha-modal-corpo{flex:1 1 auto}
 .app-shell[data-design-system] [data-documentos-host]>.panel{padding:1rem 1.25rem;margin-top:.75rem}
 .app-shell[data-design-system] [data-documentos-host]>.panel>h2{font-size:1.05rem;margin:0 0 .3rem}
 .app-shell[data-design-system] [data-documentos-host]>.panel>p{margin:.2rem 0;font-size:.875rem}
+
+/* Efeito de passar o mouse do portal legado (Apps Script, PainelNavegacaoEstilos:
+   .painelNavItem:hover): o item sobe 3 px, ganha fundo e borda de destaque, brilho
+   azul e o texto na cor do brilho. Pedido do responsável (16/12/2026) para o menu
+   lateral dos dois portais e todos os cards clicáveis. Só com mouse; sem animação
+   para quem pede movimento reduzido. */
+.app-shell[data-design-system] :is(.nav-item,.nav-section-trigger,.module-tile,.atendimento-card,.audience-card,.notif-item a,.ger-cartao:not(.ger-cartao-estatico)){position:relative;transition:transform 180ms ease,box-shadow 180ms ease,background-color 180ms ease,border-color 180ms ease,color 180ms ease}
+@media (hover:hover) and (pointer:fine){
+ .app-shell[data-design-system] :is(.nav-item,.nav-section-trigger,.module-tile,.atendimento-card,.audience-card,.notif-item a,.ger-cartao:not(.ger-cartao-estatico)):hover:not(:disabled){transform:translateY(-3px);z-index:1;color:var(--gradip-link);background:var(--gradip-info-bg);border-color:var(--gradip-info-border);box-shadow:0 8px 18px rgba(0,80,157,.12),0 0 18px rgba(0,90,169,.13)}
+ :root[data-theme="dark"] .app-shell[data-design-system] :is(.nav-item,.nav-section-trigger,.module-tile,.atendimento-card,.audience-card,.notif-item a,.ger-cartao:not(.ger-cartao-estatico)):hover:not(:disabled){box-shadow:0 8px 18px rgba(0,0,0,.32),0 0 20px rgba(102,181,242,.18)}
+ /* Nos cards, a faixa de 4 px à esquerda continua na cor de destaque e o nome acompanha o brilho. */
+ .app-shell[data-design-system] :is([data-hab-host],[data-trt-host],[data-exc-host],[data-trp-host],[data-mix-host],[data-busp-host],[data-diplomas-host],[data-central-host],[data-meus-pedidos-host]) .ger-cartao:not(.ger-cartao-estatico):hover:not(:disabled){border-color:var(--gradip-info-border);border-left-color:var(--v3-accent)}
+ .app-shell[data-design-system] :is(.ger-cartao,.module-tile,.notif-item a,.atendimento-card):hover :is(.ger-cartao-nome,strong){color:var(--gradip-link)}
+ .app-shell[data-design-system] :is(.nav-item,.nav-section-trigger,.module-tile,.atendimento-card,.audience-card,.notif-item a,.ger-cartao:not(.ger-cartao-estatico)):active:not(:disabled){transform:translateY(-1px)}
+}
+@media (prefers-reduced-motion:reduce){
+ .app-shell[data-design-system] :is(.nav-item,.nav-section-trigger,.module-tile,.atendimento-card,.audience-card,.notif-item a,.ger-cartao){transition:none;transform:none!important}
+}
