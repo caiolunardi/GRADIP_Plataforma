@@ -212,9 +212,69 @@ O responsável decidiu trabalhar sem GitHub Actions. Na DP-01, a validação do 
 
 A autorização operacional desta rodada cobre a criação do D1 vazio `gradip-homologacao` na conta institucional da Cloudflare, para a futura homologação com dados fictícios. Pela D-040, o responsável executa o comando do Wrangler no PowerShell. A aplicação das migrations e a carga fictícia serão tratadas após conferir o banco criado.
 
+## D-043 — Aplicação do P2 em homologação (17/11/2026)
+
+O responsável respondeu “AUTORIZO COM LOUVOR” à aplicação das oito migrations auditadas em `f0af323` e à carga de `dados_ficticios.sql` no D1 `gradip-homologacao`, confirmado na D-042. A operação inclui a verificação do catálogo, dos registros e checksums das migrations e das chaves estrangeiras. O responsável executa o roteiro no PowerShell com a conta institucional, conforme D-040. [Rodada 052](rodadas/2026-11-17-052-banco-p2-migrations-homologacao.md)
+
+## D-044 — Aceite técnico do P2 do banco (17/11/2026)
+
+O responsável autorizou fechar o aceite após as evidências das rodadas 050, 052 e 053. Fica aceito o núcleo do P2 no PR #21 em `0179512bea7de832b0888031e8e1f505182f625a`, com as migrations `0001` a `0008` auditadas em `f0af3233a302e9132b16ca34ab0998e0d3ba85ba`. O aceite cobre a camada de dados, a unidade de trabalho, o esquema e a carga fictícia em homologação e a medição remota por operação para a DP-16.
+
+Os ensaios com identidade real seguem para o P3 conforme o plano. A medição de CPU e a contratação para produção seguem a D-041. A rodada registra as propostas da DP-02 e DP-09 para aprovação do responsável e da DP-10 e DP-21 para validação com a instituição, conforme D-039. [Rodada 054](rodadas/2026-11-17-054-banco-aceite-p2-e-decisoes-p3.md)
+
+## D-045 — Aprovação das decisões de entrada do P3 do banco (17/11/2026)
+
+Caio Lunardi, responsável pelo projeto e chefe do Serviço de Graduação, aprovou a DP-02, a DP-09, a DP-10 e a DP-21 conforme as propostas da rodada 054. O aval institucional da DP-10 e da DP-21 foi dado por ele nessa função, conforme D-039.
+
+| Decisão | Regra aprovada |
+|---|---|
+| DP-02 — Contas de setor | Perfil `LEITOR` limitado às operações concedidas no escopo da unidade. Alterações feitas por usuários exigem conta pessoal. O Worker recusa a escrita de uma identidade de setor mesmo se houver atribuição de escrita por engano. |
+| DP-09 — Selo e âncora | Selo SHA-256 encadeado, em ordem de evento, no formato versionado do projeto. Exportação diária da última sequência selada e do hash para planilha institucional com edição restrita, fora do D1. |
+| DP-10 — Navegação e buscas | Eventos de navegação selecionados por **30 dias**, com módulo, código e sessão interna. A busca registra ocorrência e quantidade de resultados. Termos, parâmetros da URL e tokens ficam omitidos nos eventos e logs. A abertura da ficha integra a trilha administrativa. |
+| DP-21 — Valores na trilha de alterações | Manter a identificação técnica do registro e do ator, o horário, o campo e a operação. Em identificação do aluno, dados N3 e texto livre, marcar `valor_omitido = 1`. Gravar antes e depois de campos estruturados habilitados. A cópia de valores pessoais N2 depende de lista de campos e prazo definidos na DP-11. |
+
+Estão atendidas as decisões de entrada do P3. A rodada 055 contém o mandato 09 para a implementação local em branch própria sobre o P2 aceito em `0179512`. [Rodada 055](rodadas/2026-11-17-055-banco-decisoes-p3-mandato-09.md)
+
+## D-046 — Prazos das sessões do P3 aprovados (18/11/2026)
+
+O responsável declarou: “Concordo com suas recomendações de tempo de sessões para diferentes tipos de usuarios”. Ficam aprovados os prazos propostos e recomendados no parecer técnico local do P3:
+
+| Público | Prazo aprovado | Regra |
+|---|---|---|
+| Equipe / servidores | **480 minutos (8 horas)** | Prazo absoluto a partir da criação da sessão. |
+| Alunos | **720 minutos (12 horas)** | Prazo absoluto a partir da criação da sessão. |
+
+O registro de uso não prolonga esses prazos. A aprovação mantém as verificações de sessão e autorização no instante da decisão do banco. Os valores já constam como parâmetros no código auditado do PR #22 em `2a904de5e6c2fe79e2bd1e6343dda56e241f8c39`; esta rodada registra a decisão, sem alterar código, banco ou publicação.
+
+A declaração aprova os tempos de sessão por público. A atualização de último uso a cada 5 minutos, o bilhete de 10 minutos e a transferência de 120 segundos continuam como propostas próprias, ainda sem aprovação registrada. A homologação real segue a D-040 e o roteiro do P3. [Rodada 062](rodadas/2026-11-18-062-banco-p3-prazos-sessao-aprovados.md)
+
+## D-047 — Projeto pessoal para o cliente de login da homologação (18/11/2026)
+
+O responsável declarou: “como isso é só pra login, vou criar da minha conta pessoal mesmo”. A instrução autoriza usar um projeto Google Cloud sob sua conta pessoal **para o cliente OAuth do login no ambiente de homologação**, após a falta de permissão de criação na raiz institucional observada na rodada 069.
+
+No projeto sem organização, o público OAuth do login será **Externo**, inicialmente em **Teste**, com apenas os escopos básicos de identidade `openid`, `email` e `profile` (ou equivalentes `userinfo.email`/`userinfo.profile`). O dono do projeto OAuth não define quem tem autorização no portal. O Worker continua verificando assinatura, emissor, público, expiração, e-mail verificado e o domínio hospedado `hd`, além das permissões do GRADIP. Não há autorização para acrescentar `gmail.com` aos domínios permitidos.
+
+A lista de usuários de teste não será tratada como barreira de acesso: o Google documenta exceção para Sign in with Google/escopos básicos, que pode dispensar essa lista. O cenário H-04 passa a exigir a recusa da conta externa no Worker (`DOMINIO_NAO_PERMITIDO`), em vez de pressupor a recusa prévia por um cliente Interno.
+
+A decisão não transfere D1, Drive, Gmail, planilha de âncoras ou execução do adaptador à conta pessoal. O adaptador permanece institucional, com seu público próprio em `ADAPTADOR_AUDIENCIAS`, diferente de `GOOGLE_CLIENTES`. O projeto padrão automático do Apps Script institucional será avaliado como alternativa operacional para o ensaio do adaptador, com confirmação real por `diagnosticoIdentidade`; não está declarado homologado.
+
+Nenhum projeto/cliente foi confirmado como criado nesta declaração. Não houve configuração de segredo, alteração de código ou publicação. A titularidade definitiva de produção não foi decidida por esta rodada. D-040, D-042 e D-046 permanecem válidas. [Rodada 070](rodadas/2026-11-18-070-banco-p3-login-projeto-pessoal.md)
+
+## D-048 — Contas Gmail como usuários do portal (18/11/2026)
+
+O responsável confirmou que a própria conta e as contas das pessoas que usarão o portal são `@gmail.com`. Isso confirma o público OAuth **Externo** e amplia o requisito do login para **Gmails autorizados pelo GRADIP**, além da rota Workspace permitida. A D-047 autorizou a propriedade pessoal do cliente de homologação; esta decisão trata das contas dos usuários e substitui a expectativa de recusa de todo Gmail no H-04.
+
+O requisito não concede acesso administrativo a qualquer Gmail nem ao dono do projeto OAuth. Vínculos, perfis, escopos e DP-02 continuam obrigatórios. A recomendação técnica do auditor, encaminhada ao Claude no mandato 12, é uma admissão explícita, revogável e auditável, usando o sujeito Google estável e sem transformar simples e-mails de contato em credenciais autorizadas. O mecanismo concreto será implementado e reauditado; ainda não está em funcionamento.
+
+O código do PR #22 em `2a904de` exige `hd` no login e não satisfaz o novo requisito. Configurar Externo ou acrescentar `gmail.com` à lista atual de domínios não basta. H-04 deverá separar Gmail admitido, Gmail não admitido e Workspace não permitido. A lista de usuários de teste do Google não será usada como barreira de acesso aos escopos básicos.
+
+As 13 migrations já aplicadas em homologação são imutáveis; eventual evolução deve usar 0046. Conta de execução do adaptador, arquivos, e-mails de serviço, âncoras e D1 permanecem institucionais. D-040, D-042, D-045 e D-046 preservadas. Esta rodada prepara a mudança local para o Claude; não declara código alterado, segredo configurado, Worker publicado ou Gmail homologado.
+
+[Rodada 072](rodadas/2026-11-18-072-banco-p3-login-gmail-autorizado.md) · [Mandato 12](../docs/auditorias/banco-p3-20261118/MANDATO_12_GMAIL.md)
+
 ## Registro do mandato 12: escolhas de implementação do autor para a D-048 (22/11/2026)
 
-**Não é decisão do responsável.** As decisões D-043 a D-048 estão registradas na branch de auditoria (`audit/chatgpt-p0-banco-claude-20261115`, [DECISOES.md em `d46b771`](https://github.com/caiolunardi/GRADIP_Plataforma/blob/d46b7710c8cca957740afb0143e3850f8197cd58/Contexto/DECISOES.md)); a D-048 é a do responsável: contas `@gmail.com` admitidas pelo GRADIP, além da rota Workspace permitida. O que segue é a forma como o Claude a implementou no PR #22 (mandato 12, [rodada 073](rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md)), como recomendação do autor, para a reauditoria independente. Nada aqui aprova prazo, configuração remota, publicação ou titularidade.
+**Não é decisão do responsável.** As decisões D-043 a D-048 estão acima (vieram da branch de auditoria `audit/chatgpt-p0-banco-claude-20261115` em 15/12/2026); a D-048 é a do responsável: contas `@gmail.com` admitidas pelo GRADIP, além da rota Workspace permitida. O que segue é a forma como o Claude a implementou no PR #22 (mandato 12, [rodada 073](rodadas/2026-11-22-073-banco-p3-gmail-mandato-12.md)), como recomendação do autor, para a reauditoria independente. Nada aqui aprova prazo, configuração remota, publicação ou titularidade.
 
 | Escolha | Recomendação do autor | Por quê |
 |---|---|---|

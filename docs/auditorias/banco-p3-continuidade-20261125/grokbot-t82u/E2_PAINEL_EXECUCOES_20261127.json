@@ -1,0 +1,343 @@
+{
+ "titulo": "E-2: painel Execuções do Apps Script (conta executora), leitura de navegador de 27/11/2026",
+ "natureza": "RELATO DE LEITURA DE NAVEGADOR transcrito pelo agente. A captura de tela fica privada. Nada foi executado, nenhuma linha foi expandida e a página Acionadores não foi aberta.",
+ "projeto": "GRADIP — Adaptador do banco — HOMOLOGAÇÃO",
+ "conta": "CONTA-EXEC (alias)",
+ "cabecalho_painel": "Mostrando 39 execuções nos últimos sete dias",
+ "status": {
+  "Concluído": 39,
+  "Falha": 0,
+  "Tempo esgotado": 0
+ },
+ "por_tipo": {
+  "resumo_da_leitura": {
+   "Editor (implantação 'Teste')": 14,
+   "App da Web doPost ('Versão 1')": 25
+  },
+  "contagem_da_tabela_transcrita": {
+   "Editor": 15,
+   "App da Web doPost": 24
+  },
+  "divergencia": "O resumo da leitura (14/25) não bate com a tabela transcrita (15/24). Uma linha deve estar com o tipo trocado, na leitura ou na transcrição. O total de 39 confere. Não foi relido (instrução: não reler). Fica registrado como divergência de transcrição."
+ },
+ "linhas_transcritas": 39,
+ "mensagens_de_cota_ou_erro": 0,
+ "linhas_expandidas": "nenhuma (nenhuma falhou)",
+ "linhas_tipo_acionador": 0,
+ "maiores_duracoes_s": [
+  {
+   "funcao": "diagnosticarRetomadaP3",
+   "tipo": "Editor",
+   "inicio_brt": "24/11 12:19:16",
+   "dur_s": 128.22
+  },
+  {
+   "funcao": "diagnosticarFormatosGmailP3",
+   "tipo": "Editor",
+   "inicio_brt": "24/11 11:33:27",
+   "dur_s": 36.382
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "24/11 11:16:15",
+   "dur_s": 26.694
+  },
+  {
+   "funcao": "cicloDoAdaptador",
+   "tipo": "Editor",
+   "inicio_brt": "26/11 10:39:15",
+   "dur_s": 25
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "24/11 11:16:48",
+   "dur_s": 21.255
+  },
+  {
+   "funcao": "cicloDoAdaptador",
+   "tipo": "Editor",
+   "inicio_brt": "27/11 07:26:34",
+   "dur_s": 21.245
+  }
+ ],
+ "perto_de_26_11_13_39": "Erro de fuso no pedido (era meu): 26/11 13:39 era horário UTC do D1 (int_tentativas iniciada_em 13:39:16Z = 10:39:16 BRT), não BRT. Correlação por horário com o painel: cicloDoAdaptador 26/11 10:39:15 BRT (25 s) ↔ lote de tentativas 13:39:16Z; cicloDoAdaptador 26/11 12:25:13 (3,675 s) ↔ envio Gmail 15:25:15Z; cicloDoAdaptador 27/11 07:26:34 (21,245 s) ↔ tentativas 10:26:35Z (AUD.ANCORA.EXPORTAR / DRIVE.CONFERENCIA.EXECUTAR). Não há execução às 13:39 BRT, e não deveria haver.",
+ "ultimo_doPost": "24/11 11:18:57; nenhum entre 25 e 27/11",
+ "tabela_mais_recente_primeiro": [
+  {
+   "funcao": "cicloDoAdaptador",
+   "tipo": "Editor",
+   "inicio_brt": "27/11 07:26:34",
+   "dur_s": 21.245,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "lerEvidenciaDriveB4",
+   "tipo": "Editor",
+   "inicio_brt": "26/11 13:05:14",
+   "dur_s": 1.964,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "cicloDoAdaptador",
+   "tipo": "Editor",
+   "inicio_brt": "26/11 12:25:13",
+   "dur_s": 3.675,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "cicloDoAdaptador",
+   "tipo": "Editor",
+   "inicio_brt": "26/11 10:39:15",
+   "dur_s": 25,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "cicloDoAdaptador",
+   "tipo": "Editor",
+   "inicio_brt": "26/11 10:27:20",
+   "dur_s": 11.238,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "conferirRetomadaDriveP3",
+   "tipo": "Editor",
+   "inicio_brt": "24/11 12:36:13",
+   "dur_s": 1.962,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "diagnosticarRetomadaP3",
+   "tipo": "Editor",
+   "inicio_brt": "24/11 12:34:14",
+   "dur_s": 2.9,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "diagnosticarRetomadaP3",
+   "tipo": "Editor",
+   "inicio_brt": "24/11 12:19:16",
+   "dur_s": 128.22,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "diagnosticarFormatosGmailP3",
+   "tipo": "Editor",
+   "inicio_brt": "24/11 11:33:27",
+   "dur_s": 36.382,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "24/11 11:18:57",
+   "dur_s": 0.676,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "24/11 11:17:14",
+   "dur_s": 0.707,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "24/11 11:16:48",
+   "dur_s": 21.255,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "24/11 11:16:15",
+   "dur_s": 26.694,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "24/11 11:16:02",
+   "dur_s": 6.429,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "24/11 11:15:59",
+   "dur_s": 0.553,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "24/11 11:15:53",
+   "dur_s": 4.663,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "24/11 11:15:47",
+   "dur_s": 4.631,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "24/11 11:15:43",
+   "dur_s": 0.777,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "diagnosticarPrazoGmailP3",
+   "tipo": "Editor",
+   "inicio_brt": "24/11 09:57:38",
+   "dur_s": 2.741,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 17:08:27",
+   "dur_s": 0.726,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 17:08:25",
+   "dur_s": 0.67,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 17:06:31",
+   "dur_s": 1.93,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 16:55:22",
+   "dur_s": 0.725,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "diagnosticarRecusasGmailP3",
+   "tipo": "Editor",
+   "inicio_brt": "23/11 16:12:54",
+   "dur_s": 2.367,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 16:02:40",
+   "dur_s": 0.461,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 16:02:39",
+   "dur_s": 0.563,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 15:57:28",
+   "dur_s": 2.203,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 15:57:25",
+   "dur_s": 1.334,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 15:57:22",
+   "dur_s": 0.615,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "diagnosticarArquivoGmailP3",
+   "tipo": "Editor",
+   "inicio_brt": "23/11 15:40:34",
+   "dur_s": 1.767,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 15:17:58",
+   "dur_s": 0.559,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 15:13:42",
+   "dur_s": 0.565,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 15:13:36",
+   "dur_s": 1.255,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 15:13:31",
+   "dur_s": 4.894,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 15:13:27",
+   "dur_s": 0.675,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "doPost",
+   "tipo": "App da Web",
+   "inicio_brt": "23/11 14:33:00",
+   "dur_s": 0.536,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "diagnosticarCicloP3",
+   "tipo": "Editor",
+   "inicio_brt": "23/11 14:07:34",
+   "dur_s": 2.775,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "diagnosticarCicloP3",
+   "tipo": "Editor",
+   "inicio_brt": "23/11 13:53:52",
+   "dur_s": 1.428,
+   "status": "Concluído"
+  },
+  {
+   "funcao": "diagnosticoIdentidade",
+   "tipo": "Editor",
+   "inicio_brt": "23/11 10:56:25",
+   "dur_s": 0.398,
+   "status": "Concluído"
+  }
+ ],
+ "conclusao_E2": "PARCIAL. Motivos: (1) faltam consumo e contadores diários (o painel mostra execuções, não a cota restante de e-mails, tempo ou URL Fetch); (2) há defeito real no classificador, GRA-COTA-01: o revisor reproduziu dois formatos oficiais de mensagem de cota que retornam ERRO_GOOGLE em vez de COTA_EXCEDIDA. O motivo NÃO é a falta de forçar uma cota, o que segue proibido."
+}

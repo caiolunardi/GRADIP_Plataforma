@@ -6,6 +6,8 @@
 >
 > **Decisões do P0 (16/11/2026).** O confronto das três propostas (PR #18) recomendou esta proposta como base, e a revisão independente dele foi favorável. O responsável aceitou a recomendação (D-039). O mandato 04 da P0 aplicou neste PR a correção CL-4 do confronto, com `EXC-R07` em confiança Indiciária e `AUD-R04` em confiança Parcial e escopo delimitado ([REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md)), e registrou as decisões: princípios adotados, DP-01 fechada, oito ADRs aprovados e dois PROPOSTOS até o P1 ([adr/README.md](adr/README.md)), Trancamento Total como primeiro piloto de escrita do P4 e os marcos das demais correções e incorporações em cada pacote ([PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md), seção 3.1). Falta a conferência independente desta entrega; depois dela vem o P1 local, e a parte remota do P1 tem autorização própria. O registro está em `Contexto/rodadas/2026-11-16-032-banco-p0-cl4-e-decisoes.md`.
 
+> **Histórico completo (15/12/2026).** Propostas concorrentes, confronto, auditorias P0–P3, decisões D-039 a D-048 e o estado em que a concepção fica encerrada: [HISTORICO_DA_CONCEPCAO.md](HISTORICO_DA_CONCEPCAO.md). As faixas de estado acima são do momento da rodada 1.
+
 Esta pasta responde ao mandato de arquitetura de dados de 12/11/2026. O ponto de partida para auditar é o [PARECER_RODADA_1.md](PARECER_RODADA_1.md), que traz o relatório final (seções A a H) e o veredito.
 
 ## 1. Por onde começar

@@ -1,0 +1,12 @@
+2c2
+< -- Tabelas: 76; append-only: 12; com versão: 28.
+---
+> -- Tabelas: 81; append-only: 12; com versão: 30.
+110a111,117
+> CREATE TRIGGER trg_ofi_contador_sem_delete BEFORE DELETE ON ofi_contador BEGIN SELECT RAISE(ABORT, 'EXCLUSAO_FISICA_PROIBIDA'); END;
+> CREATE TRIGGER trg_ofi_lote_sem_delete BEFORE DELETE ON ofi_lote BEGIN SELECT RAISE(ABORT, 'EXCLUSAO_FISICA_PROIBIDA'); END;
+> CREATE TRIGGER trg_ofi_oficio_sem_delete BEFORE DELETE ON ofi_oficio BEGIN SELECT RAISE(ABORT, 'EXCLUSAO_FISICA_PROIBIDA'); END;
+> CREATE TRIGGER trg_ofi_oficio_versao BEFORE UPDATE ON ofi_oficio WHEN NEW.versao IS NOT OLD.versao + 1 BEGIN SELECT RAISE(ABORT, 'VERSAO_NAO_INCREMENTADA'); END;
+> CREATE TRIGGER trg_ofi_expedicao_sem_delete BEFORE DELETE ON ofi_expedicao BEGIN SELECT RAISE(ABORT, 'EXCLUSAO_FISICA_PROIBIDA'); END;
+> CREATE TRIGGER trg_ofi_expedicao_versao BEFORE UPDATE ON ofi_expedicao WHEN NEW.versao IS NOT OLD.versao + 1 BEGIN SELECT RAISE(ABORT, 'VERSAO_NAO_INCREMENTADA'); END;
+> CREATE TRIGGER trg_ofi_tramite_sem_delete BEFORE DELETE ON ofi_tramite BEGIN SELECT RAISE(ABORT, 'EXCLUSAO_FISICA_PROIBIDA'); END;

@@ -1,0 +1,10 @@
+Comparativo adversarial — DDL do Claude (branch claude/arquitetura-banco-rodada-1, somente leitura) no D1 local (Miniflare 4/workerd) — 2026-11-13T12:45:31.439Z
+[PASS] K-D1-01 DDL do Claude (18 arquivos, 384 instruções) aplicado no D1 local — [{"type":"index","n":191},{"type":"table","n":103},{"type":"trigger","n":8},{"type":"view","n":2}]
+[PASS] K-D1-02 semente fictícia (pessoa, conta, atribuição, pedido TRT pendente) — pedidos=1
+[PASS] K-D1-03 ADVERSARIAL: atribuição revogada entre a checagem de perfil (leitura no Worker) e o batch — o batch de alteração não reconfere o perfil — changes=1,1,1,1,1,1; pedido CONCLUIDO v2 com atribuição já revogada (janela TOCTOU; na proposta Grok a autorização é asserção dentro do batch — V-SEG-03)
+[PASS] K-D1-04 unidade de trabalho do Claude em batch() real: custo e marca removida — changes=1,1,1,1,1,1 rows_written=20 rows_read=12 (sem job de integração; comparar com 20 da transição Grok, que inclui job e idempotência)
+[PASS] K-D1-05 versão superada: batch confirma com 0 alterações (Worker infere CONFLITO pela contagem) — changes=0,0,0,0,0,0
+[PASS] K-D1-06 repetição do mesmo execucao_id não reaplica (C1c no D1) — changes=0,0,0,0,0,0; sol_eventos=2
+[PASS] K-D1-07 atomicidade do batch no D1 com o esquema do Claude (marca + FK violada → nada fica; portão G-D1-01 dele) — marcas 0->0
+[PASS] K-D1-08 gatilhos de auditoria só-acréscimo do Claude no D1 — D1_ERROR: aud_eventos aceita só inclusão: SQLITE_CONSTRAINT  | D1_ERROR: aud_eventos aceita só inclusão: SQLITE_CONSTRAINT 
+TOTAL: 8/8 PASS

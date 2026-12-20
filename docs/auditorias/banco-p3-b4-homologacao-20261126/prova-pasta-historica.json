@@ -1,0 +1,45 @@
+{
+  "tipo": "DRIVE.PASTA.CRIAR",
+  "natureza": "Prova histórica reutilizada. Não é execução nova e não é execução do candidato GRA-2-A1 (06949b7). Nenhuma pasta nova foi criada nesta rodada.",
+  "data_original": "2026-11-23",
+  "instante_ciclo_america_sao_paulo": "2026-11-23T14:07:37-03:00",
+  "revisao_original": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "ref_verificacao": {
+    "pr31": "https://github.com/caiolunardi/GRADIP_Plataforma/pull/31",
+    "estado_pr31": "aberto, não mesclado",
+    "head": {
+      "ramo": "audit/chatgpt-p3-pos-t26u-20261126",
+      "sha": "8852fc168508f47f4226e422be309c645aab0ddb",
+      "presente": true
+    },
+    "base": {
+      "ramo": "audit/chatgpt-p3-revisao-fechos-20261125",
+      "sha": "436c5d61d640c28cbffea08d6e21917222131ff2",
+      "presente": true
+    },
+    "default_main": "ausente (docs/auditorias não existe em main)"
+  },
+  "arquivos": [
+    {
+      "path": "docs/auditorias/banco-p3-20261123/CICLO_PASTA_RESPONSAVEL_OK.json",
+      "blob_sha": "ee276af5857275b981188032677030190e72758c",
+      "commit": "a98cb6bcd6f97073d4cd71fa8eb5dbf77e0d1a63",
+      "commit_em": "2026-11-23T17:13:49Z",
+      "fato": "ciclo Apps Script CICLO_OK_COM_TAREFA; reservar e concluir HTTP 200 SUCESSO; tipo DRIVE.PASTA.CRIAR SUCESSO"
+    },
+    {
+      "path": "docs/auditorias/banco-p3-20261123/FECHO_PASTA_RESPONSAVEL_OK.json",
+      "blob_sha": "cab6b05809ddf05e77cbddaf8afa82fe36972efd",
+      "commit": "ec23c4b7e586d2cffce62afccc15151406d2d76e",
+      "commit_em": "2026-11-23T17:17:50Z",
+      "fato": "D1: tarefa CONCLUIDA, 1 tentativa SUCESSO, pasta NO_DRIVE, reserva encerrada, revisão 5c8376cb7e91fdb9c7008b9771c09eafba9c30a4"
+    },
+    {
+      "path": "docs/auditorias/banco-p3-20261123/PASTA_VISUAL_RESPONSAVEL_OK.json",
+      "blob_sha": "1d4063c9e68b8ee9204d30f6b92e6514d3abcca6",
+      "commit": "4118fcc06e87a7109952399c71db61abcaf35ab3",
+      "commit_em": "2026-11-23T17:28:26Z",
+      "fato": "confirmação visual do responsável: pasta presente e vazia; subcaso H-31 DRIVE.PASTA.CRIAR ENCERRADO; identificadores omitidos"
+    }
+  ]
+}

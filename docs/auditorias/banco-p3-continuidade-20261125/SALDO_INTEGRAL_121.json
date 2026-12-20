@@ -1,0 +1,233 @@
+{
+  "data": "2026-11-25",
+  "saldo": {
+    "H_encerrados": 23,
+    "H_pendentes": 30,
+    "H_parciais": 1,
+    "H_abertos": 31,
+    "E_encerrados": 1,
+    "E_pendentes": 5,
+    "E_condicional_nao_acionado": 1,
+    "abertos_nao_condicionais": 36,
+    "recorte_B4_B5": 10,
+    "fora_do_recorte_B4_B5": 26
+  },
+  "abertos": [
+    {
+      "id": "H-01",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "cenario": "conta de servidor do domínio, e-mail em `pes_emails`"
+    },
+    {
+      "id": "H-02",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "cenario": "conta do domínio sem e-mail cadastrado"
+    },
+    {
+      "id": "H-03",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "cenario": "conta de aluno: anotar o `hd` real"
+    },
+    {
+      "id": "H-04a",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "cenario": "Gmail sem admissão (receita `p3_gmail.json`)"
+    },
+    {
+      "id": "H-04e",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "cenario": "o responsável revoga a admissão (`ACE.ADMISSAO.REVOGAR`) com a sessão do Gmail aberta"
+    },
+    {
+      "id": "H-04f",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "cenario": "novo login do Gmail revogado"
+    },
+    {
+      "id": "H-04g",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "cenario": "outro Gmail sem admissão (receita `p3_gmail_recusas.json`)"
+    },
+    {
+      "id": "H-04h",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "cenario": "conta Workspace de domínio fora de `DOMINIOS_PERMITIDOS`"
+    },
+    {
+      "id": "H-05",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "cenario": "token emitido para outro cliente (um segundo cliente OAuth de teste no G-1)"
+    },
+    {
+      "id": "H-06",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "cenario": "token vencido (guardado da página por mais de 1 h)"
+    },
+    {
+      "id": "H-12",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "cenario": "conta bloqueada (`ACE.IDENTIDADE.BLOQUEAR`)"
+    },
+    {
+      "id": "H-23",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "cenario": "escopo: conta de setor abre a ficha de pessoa sem vínculo na unidade"
+    },
+    {
+      "id": "H-24",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "cenario": "**DP-02**: conta de setor com atribuição `ins.ADMINISTRADOR` dada por engano tenta `INS.HABILITACAO.SALVAR`"
+    },
+    {
+      "id": "H-30",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "cenario": "token do adaptador com outro público (script ligado a outro projeto) ou de outra conta (ciclo executado por uma segunda conta)"
+    },
+    {
+      "id": "H-31",
+      "lote": "L4",
+      "status": "PARCIAL",
+      "cenario": "uma tarefa de teste de cada tipo de `int_tipos_tarefa`: `DRIVE.PASTA.CRIAR`, `DRIVE.ARQUIVO.ENVIAR`, `DRIVE.ARQUIVO.MOVER`, `DOCS.DOCUMENTO.GERAR`, `GMAIL.MENSAGEM.ENVIAR`, `AUD.ANCORA.EXPORTAR` e `DRIVE.CONFERENCIA.EXECUTAR`"
+    },
+    {
+      "id": "H-32",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "cenario": "conclusão perdida: com uma tarefa de cada tipo na fila, executar `ensaioConclusaoPerdida` no editor (reserva e executa sem concluir) e, depois do fim da reserva, deixar o gatilho rodar"
+    },
+    {
+      "id": "H-33",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "cenario": "**INT-R05**: a equipe confere a caixa de teste e decide (`INT.TAREFA.REPROCESSAR` com `confirmar_reenvio: true`)"
+    },
+    {
+      "id": "H-34",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "cenario": "destino fora de `DESTINOS_PERMITIDOS`"
+    },
+    {
+      "id": "H-35",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "cenario": "**DP-09**: duas rotinas diárias seguidas (ou o gatilho de 06:15 e uma execução à mão)"
+    },
+    {
+      "id": "H-36",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "cenario": "âncora divergente: editar à mão o hash da última linha da planilha e rodar a exportação de novo"
+    },
+    {
+      "id": "H-37",
+      "lote": "L6",
+      "status": "PENDENTE",
+      "cenario": "âncora que o banco restaurado não alcança: com a Time Travel do D1 de homologação, restaurar a um ponto anterior à última âncora (só com a autorização da D-040) e rodar a conferência"
+    },
+    {
+      "id": "H-38",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "cenario": "**DP-10**: abrir telas e fazer uma busca no portal da equipe"
+    },
+    {
+      "id": "H-39",
+      "lote": "L7",
+      "status": "PENDENTE",
+      "cenario": "expurgo da navegação"
+    },
+    {
+      "id": "H-40",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "cenario": "reconciliação diária"
+    },
+    {
+      "id": "H-41",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "cenario": "**P3-B-01**: tarefa `DOCS.DOCUMENTO.GERAR` com o modelo G-10 e todos os campos; interromper a execução no editor depois da cópia e deixar o gatilho repetir"
+    },
+    {
+      "id": "H-44",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "cenario": "**P3-B-04**: mensagem de teste com PARA, CC e CCO (os três em `DESTINOS_PERMITIDOS`)"
+    },
+    {
+      "id": "H-45",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "cenario": "**P3-B-03**: com mais de 100 itens NO_DRIVE no banco de teste, duas rotinas diárias"
+    },
+    {
+      "id": "H-47",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "cenario": "**P3-B-01, mandato 11**: tarefa `DOCS.DOCUMENTO.GERAR` com o modelo G-10 e `campos` sem um dos marcadores do modelo (e outra com `campos` vazio)"
+    },
+    {
+      "id": "H-48",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "cenario": "**C12 com Gmail**: com a página do Gmail admitido aberta e a checagem prévia feita, o responsável revoga a admissão; o Gmail envia uma alteração que o perfil dele permite"
+    },
+    {
+      "id": "H-49",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "cenario": "**DP-02 com Gmail**: admissão de uma terceira conta Gmail para a unidade de teste (`unidade_id`), com atribuição de escrita por engano"
+    },
+    {
+      "id": "H-50",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "cenario": "conta Workspace vinculada pelo e-mail institucional (AUTOMATICA), com a pessoa com perfil"
+    },
+    {
+      "id": "E-1",
+      "lote": "L7",
+      "status": "PENDENTE",
+      "cenario": "Intervalo do gatilho do adaptador"
+    },
+    {
+      "id": "E-2",
+      "lote": "L7",
+      "status": "PENDENTE",
+      "cenario": "Cotas do Apps Script (e-mails por dia, tempo de execução, chamadas de URL)"
+    },
+    {
+      "id": "E-3",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "cenario": "Arquivo movido à mão"
+    },
+    {
+      "id": "E-5",
+      "lote": "L7",
+      "status": "PENDENTE",
+      "cenario": "`noReply` no recibo (INT-R02)"
+    },
+    {
+      "id": "E-7",
+      "lote": "L7",
+      "status": "PENDENTE",
+      "cenario": "Tempo de CPU do Worker por rotina (RI-17)"
+    }
+  ]
+}

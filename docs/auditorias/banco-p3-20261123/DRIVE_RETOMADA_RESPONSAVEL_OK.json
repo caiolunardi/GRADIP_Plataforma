@@ -1,0 +1,24 @@
+{
+  "conferencia_drive_retomada_p3": "OK",
+  "somente_leitura": true,
+  "envio_direto": "PROPRIEDADE_AUSENTE",
+  "identificadores_privados": "OMITIDOS",
+  "casos": [
+    {
+      "caso": "H42",
+      "arquivos_com_marca": 1,
+      "arquivos_com_nome": 1,
+      "resultado": "OK",
+      "tamanho_bytes": 79,
+      "assinatura_png": true,
+      "sha256_confere": true
+    },
+    {
+      "caso": "H43",
+      "arquivos_com_marca": 0,
+      "arquivos_com_nome": 0,
+      "resultado": "OK",
+      "sem_arquivo": true
+    }
+  ]
+}

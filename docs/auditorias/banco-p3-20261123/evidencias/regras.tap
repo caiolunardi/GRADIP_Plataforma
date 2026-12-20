@@ -1,0 +1,193 @@
+TAP version 13
+# [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+# Subtest: INS-R02: janela inclusiva nas duas pontas, no instante da decisão
+ok 1 - INS-R02: janela inclusiva nas duas pontas, no instante da decisão
+  ---
+  duration_ms: 834.918327
+  type: 'test'
+  ...
+# Subtest: INS-R04: serviço CONTINUO aberto enquanto ativo; SAZONAL só dentro de uma janela; inativo fecha
+ok 2 - INS-R04: serviço CONTINUO aberto enquanto ativo; SAZONAL só dentro de uma janela; inativo fecha
+  ---
+  duration_ms: 519.977693
+  type: 'test'
+  ...
+# Subtest: INS-R06: o envio acha a janela pelo serviço do módulo do tipo; sem serviço do módulo, o tipo não recebe
+ok 3 - INS-R06: o envio acha a janela pelo serviço do módulo do tipo; sem serviço do módulo, o tipo não recebe
+  ---
+  duration_ms: 350.431229
+  type: 'test'
+  ...
+# Subtest: INS-R05: falha ao ler as janelas fecha o serviço na consulta do aluno
+ok 4 - INS-R05: falha ao ler as janelas fecha o serviço na consulta do aluno
+  ---
+  duration_ms: 328.59564
+  type: 'test'
+  ...
+# Subtest: DP-07 D-041: código da habilitação com quatro dígitos, como texto; número ou forma curta é recusado
+ok 5 - DP-07 D-041: código da habilitação com quatro dígitos, como texto; número ou forma curta é recusado
+  ---
+  duration_ms: 568.482337
+  type: 'test'
+  ...
+# Subtest: DP-22 D-041: um vínculo ativo por pessoa e por tipo; outro tipo e, depois do encerramento, o mesmo tipo são aceitos
+ok 6 - DP-22 D-041: um vínculo ativo por pessoa e por tipo; outro tipo e, depois do encerramento, o mesmo tipo são aceitos
+  ---
+  duration_ms: 594.073367
+  type: 'test'
+  ...
+# Subtest: DP-23 D-041 PES-R02 AUD-R04: um titular por endereço; o novo principal conserva o anterior como secundário; o endereço não vai à auditoria
+ok 7 - DP-23 D-041 PES-R02 AUD-R04: um titular por endereço; o novo principal conserva o anterior como secundário; o endereço não vai à auditoria
+  ---
+  duration_ms: 481.368609
+  type: 'test'
+  ...
+# Subtest: PES-R04 DP-26 D-041: a incorporação reaponta, no mesmo batch, o estado atual de pes, ace, doc e sol; o histórico fica com o incorporado
+ok 8 - PES-R04 DP-26 D-041: a incorporação reaponta, no mesmo batch, o estado atual de pes, ace, doc e sol; o histórico fica com o incorporado
+  ---
+  duration_ms: 594.035743
+  type: 'test'
+  ...
+# Subtest: PES-R04 DP-26: conflito de unicidade no reapontamento recusa a incorporação inteira e diz qual é
+ok 9 - PES-R04 DP-26: conflito de unicidade no reapontamento recusa a incorporação inteira e diz qual é
+  ---
+  duration_ms: 646.166792
+  type: 'test'
+  ...
+# Subtest: PES-R08: a decisão de identificação muda o cadastro pelas instruções de pes (vinculada com troca de e-mail)
+ok 10 - PES-R08: a decisão de identificação muda o cadastro pelas instruções de pes (vinculada com troca de e-mail)
+  ---
+  duration_ms: 515.226369
+  type: 'test'
+  ...
+# Subtest: PES-R08 DP-23: vincular sem troca não mexe no cadastro; com e-mail de outra pessoa é CONFLITO
+ok 11 - PES-R08 DP-23: vincular sem troca não mexe no cadastro; com e-mail de outra pessoa é CONFLITO
+  ---
+  duration_ms: 559.863381
+  type: 'test'
+  ...
+# Subtest: ACE-R06: revogar encerra no mesmo batch as sessões da pessoa
+ok 12 - ACE-R06: revogar encerra no mesmo batch as sessões da pessoa
+  ---
+  duration_ms: 430.383822
+  type: 'test'
+  ...
+# Subtest: ACE-R04 C5b C5c: um perfil vigente por pessoa e módulo; depois de revogar, o novo é aceito e o antigo fica
+ok 13 - ACE-R04 C5b C5c: um perfil vigente por pessoa e módulo; depois de revogar, o novo é aceito e o antigo fica
+  ---
+  duration_ms: 512.862867
+  type: 'test'
+  ...
+# Subtest: DOC-R01: formato pelo conteúdo, até 10 MB e o limite do tipo, até 5 por envio, com SHA-256
+ok 14 - DOC-R01: formato pelo conteúdo, até 10 MB e o limite do tipo, até 5 por envio, com SHA-256
+  ---
+  duration_ms: 1770.807308
+  type: 'test'
+  ...
+# Subtest: DOC-R04: nenhuma operação apaga pasta ou documento; a incorporação move, não apaga
+ok 15 - DOC-R04: nenhuma operação apaga pasta ou documento; a incorporação move, não apaga
+  ---
+  duration_ms: 530.031598
+  type: 'test'
+  ...
+# Subtest: SOL-R01: a consulta do aluno mostra o rótulo público, e nenhum rótulo público diz "deferido"
+ok 16 - SOL-R01: a consulta do aluno mostra o rótulo público, e nenhum rótulo público diz "deferido"
+  ---
+  duration_ms: 362.969206
+  type: 'test'
+  ...
+# Subtest: SOL-R02: sem cadastro, o tipo que aceita identificação pendente recebe; o que não aceita recusa
+ok 17 - SOL-R02: sem cadastro, o tipo que aceita identificação pendente recebe; o que não aceita recusa
+  ---
+  duration_ms: 598.385443
+  type: 'test'
+  ...
+# Subtest: SOL-R04: o prazo é conferido uma vez, no recebimento; a repetição depois do fechamento devolve o pedido, e recebido_em não muda
+ok 18 - SOL-R04: o prazo é conferido uma vez, no recebimento; a repetição depois do fechamento devolve o pedido, e recebido_em não muda
+  ---
+  duration_ms: 473.360355
+  type: 'test'
+  ...
+# Subtest: SOL-R05: o protocolo devolvido é o relido do banco depois do batch
+ok 19 - SOL-R05: o protocolo devolvido é o relido do banco depois do batch
+  ---
+  duration_ms: 394.735733
+  type: 'test'
+  ...
+# Subtest: SOL-R06: o motivo da pendência nunca vai à consulta do aluno nem ao recibo
+ok 20 - SOL-R06: o motivo da pendência nunca vai à consulta do aluno nem ao recibo
+  ---
+  duration_ms: 417.378906
+  type: 'test'
+  ...
+# Subtest: SOL-R08: a rejeição encerra o pedido, mostra o motivo ao aluno e permite novo pedido; sem estado de rejeição no tipo, CONFLITO
+ok 21 - SOL-R08: a rejeição encerra o pedido, mostra o motivo ao aluno e permite novo pedido; sem estado de rejeição no tipo, CONFLITO
+  ---
+  duration_ms: 634.727105
+  type: 'test'
+  ...
+# Subtest: SOL-R08 rodada 048: a pendência por divergência (pessoa provável, sem nome informado) é rejeitada, mostra o motivo e permite novo pedido
+ok 22 - SOL-R08 rodada 048: a pendência por divergência (pessoa provável, sem nome informado) é rejeitada, mostra o motivo e permite novo pedido
+  ---
+  duration_ms: 552.398699
+  type: 'test'
+  ...
+# Subtest: SOL-R09: texto acima do limite é recusado, nunca cortado (4.000; 2.000 nas observações do tipo)
+ok 23 - SOL-R09: texto acima do limite é recusado, nunca cortado (4.000; 2.000 nas observações do tipo)
+  ---
+  duration_ms: 440.564917
+  type: 'test'
+  ...
+# Subtest: INT-R04 INT-R02: reenvio do recibo no máximo a cada 2 minutos, ao e-mail da sessão, só pelo titular
+ok 24 - INT-R04 INT-R02: reenvio do recibo no máximo a cada 2 minutos, ao e-mail da sessão, só pelo titular
+  ---
+  duration_ms: 513.754672
+  type: 'test'
+  ...
+# Subtest: SOL-R07 C7b: a visão de pendências conta o pedido pelo critério requer_acao_equipe
+ok 25 - SOL-R07 C7b: a visão de pendências conta o pedido pelo critério requer_acao_equipe
+  ---
+  duration_ms: 456.984326
+  type: 'test'
+  ...
+# Subtest: C4a C4b C4c C4d AUD-R02 AUD-R07: a auditoria só aceita inclusão; só o expurgo dos valores é aceito
+ok 26 - C4a C4b C4c C4d AUD-R02 AUD-R07: a auditoria só aceita inclusão; só o expurgo dos valores é aceito
+  ---
+  duration_ms: 470.854124
+  type: 'test'
+  ...
+# Subtest: C5d INS-R06: segundo serviço do mesmo módulo é recusado; serviço sem módulo é aceito
+ok 27 - C5d INS-R06: segundo serviço do mesmo módulo é recusado; serviço sem módulo é aceito
+  ---
+  duration_ms: 312.708227
+  type: 'test'
+  ...
+# Subtest: C6 ADR-B002: o subtipo do tipo fictício não se prende a pedido de outro tipo
+ok 28 - C6 ADR-B002: o subtipo do tipo fictício não se prende a pedido de outro tipo
+  ---
+  duration_ms: 428.514421
+  type: 'test'
+  ...
+# Subtest: C11a C11b: evento de reação exige a causa (e só ele a tem); cada tipo tem no máximo um estado de rejeição, encerrado
+ok 29 - C11a C11b: evento de reação exige a causa (e só ele a tem); cada tipo tem no máximo um estado de rejeição, encerrado
+  ---
+  duration_ms: 389.071844
+  type: 'test'
+  ...
+# e = workerd/util/sqlite.c++:1827: failed: SQLite failed; dbErrorMessage(err, db) = FOREIGN KEY constraint failed: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_FOREIGNKEY)
+# stack: <ferramentas>/node_modules/@cloudflare/workerd-linux-64/bin/workerd@4484dc7 <ferramentas>/node_modules/@cloudflare/workerd-linux-64/bin/workerd@4496c35 <ferramentas>/node_modules/@cloudflare/workerd-linux-64/bin/workerd@2a212cf <ferramentas>/node_modules/@cloudflare/workerd-linux-64/bin/workerd@43e44b3 <ferramentas>/node_modules/@cloudflare/workerd-linux-64/bin/workerd@43e3e56 <ferramentas>/node_modules/@cloudflare/workerd-linux-64/bin/workerd@3cd211a <ferramentas>/node_modules/@cloudflare/workerd-linux-64/bin/workerd@3d2903d <ferramentas>/node_modules/@cloudflare/workerd-linux-64/bin/workerd@4844128; sentryErrorContext = jsgInternalError; wdErrId = f4lj0kq5njohji6a28dbefmt; sentryTag = SENTRY_DO
+# Subtest: C9 MIGRACOES-6: a receita comum de reconstrução de tabela referenciada falha no D1 mesmo com defer_foreign_keys, e nada muda
+ok 30 - C9 MIGRACOES-6: a receita comum de reconstrução de tabela referenciada falha no D1 mesmo com defer_foreign_keys, e nada muda
+  ---
+  duration_ms: 394.409285
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16956.970043

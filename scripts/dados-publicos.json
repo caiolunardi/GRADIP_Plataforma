@@ -5,10 +5,18 @@
   "enderecos": [
    "a@usp.br",
    "adaptador.fixture@usp.br",
+   "admin.ficticio@gmail.com",
+   "administrador.ficticio@gmail.com",
    "alternativa.auditoria@gmail.com",
    "aluna.ensaio@usp.br",
    "aluna.fixture@gmail.com",
    "ana@usp.br",
+   "auditoria_ficticia_disputa@gmail.com",
+   "auditoria_ficticia_mesmo@gmail.com",
+   "auditoria_ficticia_nao_admitida@gmail.com",
+   "auditoria_ficticia_retorno@gmail.com",
+   "auditoria_ficticia_rollback@gmail.com",
+   "auditoria_ficticia_vinculo@gmail.com",
    "b@gmail.com",
    "b@usp.br",
    "bruno@usp.br",
@@ -25,10 +33,14 @@
    "docente.fixture@usp.br",
    "docente.nova.fixture@gmail.com",
    "envios.fixture@usp.br",
+   "erro@gmail.com",
    "falsa.ensaio@usp.br",
    "ficticio@usp.br",
    "fixture@gmail.com",
    "fora.da.base@usp.br",
+   "fora@do.padrao",
+   "fulano@usp.br",
+   "gestor.ficticio@gmail.com",
    "gradip@usp.br",
    "gradip_ficticio.seis@gmail.com",
    "gradip_ficticio@gmail.com",
@@ -44,6 +56,9 @@
    "gradip_ficticio_seis@gmail.com",
    "gradip_ficticio_seis@googlemail.com",
    "gradip_ficticio_setor@gmail.com",
+   "gradip_lab_admin@gmail.com",
+   "gradip_lab_sem_admissao@gmail.com",
+   "gradip_lab_teste@gmail.com",
    "graduacao.fixture@usp.br",
    "invalida.ensaio@usp.br",
    "livre.ficticio@usp.br",
@@ -62,8 +77,10 @@
    "outra.conta.fixture@usp.br",
    "outra.conta@usp.br",
    "outra.ensaio@usp.br",
+   "outra.ficticia@gmail.com",
    "outra.ficticia@usp.br",
    "outra.fixture@usp.br",
+   "outra@gmail.com",
    "outro@usp.br",
    "pcg.rep.a@usp.br",
    "pcg.rep.b@usp.br",
@@ -73,16 +90,23 @@
    "pessoa.ficticia@usp.br",
    "pessoa@usp.br",
    "pessoa@yahoo.com",
+   "pessoal@gmail.com",
+   "privado.nome@gmail.com",
    "remetente.auditoria@usp.br",
    "secretaria.ensaio@usp.br",
+   "segredo@usp.br",
    "sem.cadastro@gmail.com",
    "setor.ensaio@usp.br",
    "setor.ficticio@usp.br",
    "setor@usp.br",
    "tentativa.fixture@usp.br",
+   "teste.ficticio@gmail.com",
    "teste@usp.br",
+   "trocado@gmail.com",
+   "usuario.ficticio@gmail.com",
    "x@fakeusp.br",
    "x@gmail.com",
+   "x@usp.br",
    "x@usp.br.evil.com"
   ]
  },
@@ -129,9 +153,10 @@
   ]
  },
  "ids_google_publicos": {
-  "_motivo": "Pasta institucional da identidade visual IPUSP, pública por link (herdada do repositório antigo, acervo/legado-apps-script/ferramentas/publicos.json).",
+  "_motivo": "Pasta institucional da identidade visual IPUSP, pública por link (herdada do repositório antigo, acervo/legado-apps-script/ferramentas/publicos.json). Também um rótulo de resultado da auditoria da P3 (docs/auditorias/banco-p3-20261123/VALIDACAO_FORMATOS_GMAIL.json) que tem a forma de um ID mas não é.",
   "ids": [
-   "12zkj_qpUVVBZlpDatPnqnG2vropxVr0T"
+   "12zkj_qpUVVBZlpDatPnqnG2vropxVr0T",
+   "1_5_99_MiB_ABERTOS_PYMUPDF_UMA_PAGINA_TEXTO_CONFERIDO"
   ]
  },
  "cpfs_de_teste": {
@@ -141,7 +166,7 @@
   ]
  },
  "pastas_de_documentos": {
-  "_motivo": "Planilhas, CSV e PDFs só em pastas de dados fictícios.",
-  "padrao": "(^|/)dados-ficticios/"
+  "_motivo": "Planilhas, CSV e PDFs só em pastas de dados fictícios. Exceção: r1-fontes.tsv da proposta do ChatGPT é só uma lista de caminhos e SHAs do Git.",
+  "padrao": "(^|/)dados-ficticios/|^docs/banco-chatgpt/evidencias/r1-fontes\\.tsv$"
  }
 }

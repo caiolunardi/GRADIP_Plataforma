@@ -1,0 +1,49 @@
+{
+  "origem": "JSON enviado pelo responsavel no chat, 23/11/2026; nao reexecutado remotamente pelo auditor",
+  "diagnostico_http_p3": "OK",
+  "estado_local_worker_publicado": true,
+  "provas_anteriores": [
+    {
+      "teste": "cors-aluno",
+      "ok": true
+    },
+    {
+      "teste": "cors-equipe",
+      "ok": false
+    },
+    {
+      "teste": "token-ficticio-recusado",
+      "ok": true
+    }
+  ],
+  "provas": [
+    {
+      "teste": "cors-aluno",
+      "method": "OPTIONS",
+      "status": 204,
+      "cors_origem": "https://gradip-plataforma-beta.gradip-usp.workers.dev",
+      "cors_credenciais": "true",
+      "ok": true
+    },
+    {
+      "teste": "cors-equipe",
+      "method": "OPTIONS",
+      "status": 204,
+      "cors_origem": "https://gradip-servidores-beta.gradip-usp.workers.dev",
+      "cors_credenciais": "true",
+      "ok": true
+    },
+    {
+      "teste": "token-ficticio-recusado",
+      "method": "POST",
+      "status": 401,
+      "erro": "TOKEN_MALFORMADO",
+      "ok": true
+    }
+  ],
+  "redeploy": false,
+  "segredos_lidos": false,
+  "credencial_utilizada": "FICTICIA_MALFORMADA",
+  "causa_da_divergencia_inicial": "NAO_COMPROVADA",
+  "login_real": "PENDENTE"
+}

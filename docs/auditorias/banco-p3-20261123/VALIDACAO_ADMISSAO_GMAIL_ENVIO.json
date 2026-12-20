@@ -1,0 +1,17 @@
+{
+  "roteiro": "admissao do Gmail de teste para H-51",
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "controles_dom_gsi_http": {"total": 14, "aprovados": 14, "ambiente": "simulado"},
+  "api_original_sqlite_real_local": "APROVADA",
+  "identidade_google_local": "SIMULADA",
+  "perfis_concedidos_ao_teste_local": 0,
+  "operacao_administrativa_pelo_teste_local": "RECUSADA",
+  "repeticao_local": "SEM_DUPLICAR",
+  "violacoes_fk_local": 0,
+  "powershell": "INSPECIONADO_NAO_EXECUTADO_NO_LINUX",
+  "admissao_real": "PENDENTE_DO_RESPONSAVEL",
+  "envio_real_positivo": "PENDENTE",
+  "ENVIO_DIRETO": "MANTER_AUSENTE_NESTA_ETAPA",
+  "operacoes_remotas_pelo_auditor": 0,
+  "dados_pessoais_reais_no_git": "OMITIDOS"
+}

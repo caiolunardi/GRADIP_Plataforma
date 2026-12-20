@@ -1,0 +1,965 @@
+{
+  "schema": 1,
+  "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "base_matriz": "119",
+  "fonte_matriz": "docs/auditorias/banco-p3-20261123/MATRIZ_P3_REMOTA.json",
+  "totais": {
+    "h": 54,
+    "e": 7,
+    "h_encerrados": 20,
+    "h_abertos": 34,
+    "e_pendentes": 5,
+    "e_condicional": 1,
+    "abertos_nao_condicionais": 39
+  },
+  "criterios": [
+    {
+      "id": "H-01",
+      "grupo": "L3",
+      "status_remoto": "PENDENTE",
+      "cenario": "conta de servidor do domínio, e-mail em `pes_emails`",
+      "esperado": "200; cookie `__Host-gradip_sessao` com HttpOnly, Secure, SameSite=Strict; `vinculacao` AUTOMATICA (só as operações da própria conta até a confirmação, H-50); `ace_sessoes.token_hash` com 64 hexadecimais e nenhum token no banco nem no log",
+      "evidencias_anteriores": [],
+      "falta_remota": "200; cookie `__Host-gradip_sessao` com HttpOnly, Secure, SameSite=Strict; `vinculacao` AUTOMATICA (só as operações da própria conta até a confirmação, H-50); `ace_sessoes.token_hash` com 64 hexadecimais e nenhum token no banco nem no log",
+      "suites_locais_relacionadas": [
+        "p3_login",
+        "p3_gmail"
+      ],
+      "modo_residual": "AUTENTICACAO_REAL_SUPERVISIONADA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-02",
+      "grupo": "L3",
+      "status_remoto": "PENDENTE",
+      "cenario": "conta do domínio sem e-mail cadastrado",
+      "esperado": "200; `vinculacao` PENDENTE; só operações CONTA_INSTITUCIONAL",
+      "evidencias_anteriores": [],
+      "falta_remota": "200; `vinculacao` PENDENTE; só operações CONTA_INSTITUCIONAL",
+      "suites_locais_relacionadas": [
+        "p3_login"
+      ],
+      "modo_residual": "AUTENTICACAO_REAL_SUPERVISIONADA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-03",
+      "grupo": "L3",
+      "status_remoto": "PENDENTE",
+      "cenario": "conta de aluno: anotar o `hd` real",
+      "esperado": "200 se o domínio do aluno está em `DOMINIOS_PERMITIDOS`; registrar o valor do `hd` para a configuração da produção",
+      "evidencias_anteriores": [],
+      "falta_remota": "200 se o domínio do aluno está em `DOMINIOS_PERMITIDOS`; registrar o valor do `hd` para a configuração da produção",
+      "suites_locais_relacionadas": [
+        "p3_login"
+      ],
+      "modo_residual": "AUTENTICACAO_REAL_SUPERVISIONADA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-04a",
+      "grupo": "L2",
+      "status_remoto": "PENDENTE",
+      "cenario": "Gmail sem admissão (receita `p3_gmail.json`)",
+      "esperado": "403 NEGADO `CONTA_NAO_ADMITIDA`; nenhuma conta, sessão ou evento; uma linha em `ace_entradas_recusadas` com `DOMINIO_NAO_PERMITIDO` e o domínio vazio",
+      "evidencias_anteriores": [],
+      "falta_remota": "403 NEGADO `CONTA_NAO_ADMITIDA`; nenhuma conta, sessão ou evento; uma linha em `ace_entradas_recusadas` com `DOMINIO_NAO_PERMITIDO` e o domínio vazio",
+      "suites_locais_relacionadas": [
+        "p3_gmail"
+      ],
+      "modo_residual": "AUTENTICACAO_REAL_SUPERVISIONADA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-04b",
+      "grupo": "L2",
+      "status_remoto": "ENCERRADO",
+      "cenario": "o responsável cria a pessoa fictícia e admite o Gmail de teste (`ACE.ADMISSAO.CONCEDER`)",
+      "esperado": "SUCESSO; `ace_admissoes` com `identidade_id` NULL; na trilha, o e-mail omitido",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/ADMISSAO_GMAIL_ENVIO_REAL.json",
+        "docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_gmail"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-04c",
+      "grupo": "L2",
+      "status_remoto": "ENCERRADO",
+      "cenario": "primeiro login do Gmail admitido, sem `hd`",
+      "esperado": "200, `vinculacao` MANUAL; a conta com a pessoa da admissão e `dominio_hospedado` NULL; a admissão com `identidade_id` da conta e `consumida_em`",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_gmail"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-04d",
+      "grupo": "L2",
+      "status_remoto": "ENCERRADO",
+      "cenario": "o Gmail admitido, sem perfil e depois com `pes.LEITOR`",
+      "esperado": "sem perfil: `PERFIL_SEM_OPERACAO`; com o perfil: lê, e escrever continua `PERFIL_SEM_OPERACAO`",
+      "evidencias_anteriores": [
+        "FECHO_H04D_H20_H21.json",
+        "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
+        "PERMISSOES_ENCERRADAS.md"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_gmail",
+        "p3_autorizacao"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-04e",
+      "grupo": "L2",
+      "status_remoto": "PENDENTE",
+      "cenario": "o responsável revoga a admissão (`ACE.ADMISSAO.REVOGAR`) com a sessão do Gmail aberta",
+      "esperado": "SUCESSO; a conta bloqueada e a sessão encerrada (`BLOQUEIO`), na mesma trilha; a operação seguinte do Gmail: NEGADO `CONTA_BLOQUEADA`",
+      "evidencias_anteriores": [],
+      "falta_remota": "SUCESSO; a conta bloqueada e a sessão encerrada (`BLOQUEIO`), na mesma trilha; a operação seguinte do Gmail: NEGADO `CONTA_BLOQUEADA`",
+      "suites_locais_relacionadas": [
+        "p3_gmail"
+      ],
+      "modo_residual": "HML_AUTOMATIZAVEL_COM_GUARDAS",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-04f",
+      "grupo": "L2",
+      "status_remoto": "PENDENTE",
+      "cenario": "novo login do Gmail revogado",
+      "esperado": "403 `CONTA_BLOQUEADA`, com evento",
+      "evidencias_anteriores": [],
+      "falta_remota": "403 `CONTA_BLOQUEADA`, com evento",
+      "suites_locais_relacionadas": [
+        "p3_gmail"
+      ],
+      "modo_residual": "AUTENTICACAO_REAL_SUPERVISIONADA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-04g",
+      "grupo": "L2",
+      "status_remoto": "PENDENTE",
+      "cenario": "outro Gmail sem admissão (receita `p3_gmail_recusas.json`)",
+      "esperado": "como o H-04a",
+      "evidencias_anteriores": [],
+      "falta_remota": "como o H-04a",
+      "suites_locais_relacionadas": [
+        "p3_gmail"
+      ],
+      "modo_residual": "AUTENTICACAO_REAL_SUPERVISIONADA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-04h",
+      "grupo": "L3",
+      "status_remoto": "PENDENTE",
+      "cenario": "conta Workspace de domínio fora de `DOMINIOS_PERMITIDOS`",
+      "esperado": "401 `DOMINIO_NAO_PERMITIDO` e uma linha em `ace_entradas_recusadas` com o `hd` (se não houver conta assim, anotar como pendente)",
+      "evidencias_anteriores": [],
+      "falta_remota": "401 `DOMINIO_NAO_PERMITIDO` e uma linha em `ace_entradas_recusadas` com o `hd` (se não houver conta assim, anotar como pendente)",
+      "suites_locais_relacionadas": [
+        "p3_login",
+        "p3_gmail"
+      ],
+      "modo_residual": "AUTENTICACAO_REAL_SUPERVISIONADA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-05",
+      "grupo": "L2",
+      "status_remoto": "PENDENTE",
+      "cenario": "token emitido para outro cliente (um segundo cliente OAuth de teste no G-1)",
+      "esperado": "401 `CLIENTE_INCORRETO`, linha em `ace_entradas_recusadas`, sem conta nem sessão",
+      "evidencias_anteriores": [],
+      "falta_remota": "401 `CLIENTE_INCORRETO`, linha em `ace_entradas_recusadas`, sem conta nem sessão",
+      "suites_locais_relacionadas": [
+        "p3_login"
+      ],
+      "modo_residual": "AUTENTICACAO_REAL_SUPERVISIONADA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-06",
+      "grupo": "L2",
+      "status_remoto": "PENDENTE",
+      "cenario": "token vencido (guardado da página por mais de 1 h)",
+      "esperado": "401 `TOKEN_EXPIRADO`",
+      "evidencias_anteriores": [],
+      "falta_remota": "401 `TOKEN_EXPIRADO`",
+      "suites_locais_relacionadas": [
+        "p3_login"
+      ],
+      "modo_residual": "AUTENTICACAO_REAL_SUPERVISIONADA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-07",
+      "grupo": "L2",
+      "status_remoto": "ENCERRADO",
+      "cenario": "token alterado à mão (um byte da assinatura)",
+      "esperado": "401 `ASSINATURA_INVALIDA`; nada no banco",
+      "evidencias_anteriores": [
+        "FECHO_H07_H08.json",
+        "PROVAS_H07_H08_RESPONSAVEL.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_login"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-08",
+      "grupo": "L2",
+      "status_remoto": "ENCERRADO",
+      "cenario": "requisição de outra origem, sem `X-Gradip-Requisicao` ou com `text/plain`",
+      "esperado": "403 `ORIGEM_NAO_PERMITIDA`, `CABECALHO_AUSENTE`, `TIPO_DE_CONTEUDO`",
+      "evidencias_anteriores": [
+        "FECHO_H07_H08.json",
+        "PROVAS_H07_H08_RESPONSAVEL.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_login"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-09",
+      "grupo": "L2",
+      "status_remoto": "ENCERRADO",
+      "cenario": "cookie da equipe apresentado no portal do aluno",
+      "esperado": "403 `PORTAL_DIVERGENTE`",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_login",
+        "p3_gmail"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-10",
+      "grupo": "L2",
+      "status_remoto": "ENCERRADO",
+      "cenario": "saída",
+      "esperado": "200; cookie apagado; o cookie antigo dá NEGADO `SESSAO_INVALIDA`, com evento",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/LOGIN_REAL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/RECUSAS_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_login"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-11",
+      "grupo": "L2",
+      "status_remoto": "PENDENTE",
+      "cenario": "sessão expirada: `SESSAO_EQUIPE_MINUTOS` = 5 só para o ensaio",
+      "esperado": "depois de 5 min, NEGADO `SESSAO_INVALIDA`; a rotina de 5 em 5 min encerra com EXPIRACAO; voltar a 480 depois",
+      "evidencias_anteriores": [],
+      "falta_remota": "depois de 5 min, NEGADO `SESSAO_INVALIDA`; a rotina de 5 em 5 min encerra com EXPIRACAO; voltar a 480 depois",
+      "suites_locais_relacionadas": [
+        "p3_login",
+        "p3_residuos"
+      ],
+      "modo_residual": "OBSERVACAO_REAL",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-12",
+      "grupo": "L2",
+      "status_remoto": "PENDENTE",
+      "cenario": "conta bloqueada (`ACE.IDENTIDADE.BLOQUEAR`)",
+      "esperado": "sessões encerradas; novo login NEGADO `CONTA_BLOQUEADA`, com evento",
+      "evidencias_anteriores": [],
+      "falta_remota": "sessões encerradas; novo login NEGADO `CONTA_BLOQUEADA`, com evento",
+      "suites_locais_relacionadas": [
+        "p3_login",
+        "p3_gmail"
+      ],
+      "modo_residual": "AUTENTICACAO_REAL_SUPERVISIONADA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-13",
+      "grupo": "L2",
+      "status_remoto": "PENDENTE",
+      "cenario": "custo de `ultimo_uso_em`",
+      "esperado": "uma escrita por sessão a cada 5 min no máximo; anotar linhas escritas por hora de uso",
+      "evidencias_anteriores": [],
+      "falta_remota": "uma escrita por sessão a cada 5 min no máximo; anotar linhas escritas por hora de uso",
+      "suites_locais_relacionadas": [
+        "p3_login"
+      ],
+      "modo_residual": "OBSERVACAO_REAL",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-20",
+      "grupo": "L2",
+      "status_remoto": "ENCERRADO",
+      "cenario": "perfil sem a operação",
+      "esperado": "403 NEGADO `PERFIL_SEM_OPERACAO`; evento `ACE.ACESSO.NEGAR`",
+      "evidencias_anteriores": [
+        "FECHO_H04D_H20_H21.json",
+        "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
+        "PERMISSOES_ENCERRADAS.md"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_autorizacao"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-21",
+      "grupo": "L2",
+      "status_remoto": "ENCERRADO",
+      "cenario": "atribuição revogada",
+      "esperado": "sessões encerradas pela revogação; com novo login, NEGADO; evento",
+      "evidencias_anteriores": [
+        "FECHO_H04D_H20_H21.json",
+        "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
+        "PERMISSOES_ENCERRADAS.md"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_autorizacao"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-22",
+      "grupo": "L2",
+      "status_remoto": "ENCERRADO",
+      "cenario": "atribuição com `fim_em` passado",
+      "esperado": "NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_autorizacao"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-23",
+      "grupo": "L3",
+      "status_remoto": "PENDENTE",
+      "cenario": "escopo: conta de setor abre a ficha de pessoa sem vínculo na unidade",
+      "esperado": "NEGADO `FORA_DO_ESCOPO`",
+      "evidencias_anteriores": [],
+      "falta_remota": "NEGADO `FORA_DO_ESCOPO`",
+      "suites_locais_relacionadas": [
+        "p3_autorizacao"
+      ],
+      "modo_residual": "HML_AUTOMATIZAVEL_COM_GUARDAS",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-24",
+      "grupo": "L3",
+      "status_remoto": "PENDENTE",
+      "cenario": "**DP-02**: conta de setor com atribuição `ins.ADMINISTRADOR` dada por engano tenta `INS.HABILITACAO.SALVAR`",
+      "esperado": "NEGADO `CONTA_DE_SETOR`, com evento; nada muda; a leitura no escopo continua",
+      "evidencias_anteriores": [],
+      "falta_remota": "NEGADO `CONTA_DE_SETOR`, com evento; nada muda; a leitura no escopo continua",
+      "suites_locais_relacionadas": [
+        "p3_autorizacao"
+      ],
+      "modo_residual": "HML_AUTOMATIZAVEL_COM_GUARDAS",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-25",
+      "grupo": "L2",
+      "status_remoto": "ENCERRADO",
+      "cenario": "**C12**: com a página aberta e a checagem prévia feita, o responsável revoga a atribuição pela segunda conta; a primeira envia a alteração",
+      "esperado": "NEGADO no batch (`ATRIBUICAO_REVOGADA`), o instante do evento é o do banco; nada do negócio muda",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_autorizacao"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-26",
+      "grupo": "L2",
+      "status_remoto": "ENCERRADO",
+      "cenario": "**C13**: atribuição com `fim_em` um minuto à frente; enviar a alteração depois desse minuto, com a página carregada antes",
+      "esperado": "NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`, com o instante da decisão depois de `fim_em`",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_autorizacao"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-30",
+      "grupo": "L4",
+      "status_remoto": "PENDENTE",
+      "cenario": "token do adaptador com outro público (script ligado a outro projeto) ou de outra conta (ciclo executado por uma segunda conta)",
+      "esperado": "401 `CLIENTE_INCORRETO`, ou NEGADO `CLIENTE_NAO_AUTORIZADO` com evento",
+      "evidencias_anteriores": [],
+      "falta_remota": "401 `CLIENTE_INCORRETO`, ou NEGADO `CLIENTE_NAO_AUTORIZADO` com evento",
+      "suites_locais_relacionadas": [
+        "p3_fila"
+      ],
+      "modo_residual": "HML_AUTOMATIZAVEL_COM_GUARDAS",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-31",
+      "grupo": "L4",
+      "status_remoto": "PARCIAL",
+      "cenario": "uma tarefa de teste de cada tipo de `int_tipos_tarefa`: `DRIVE.PASTA.CRIAR`, `DRIVE.ARQUIVO.ENVIAR`, `DRIVE.ARQUIVO.MOVER`, `DOCS.DOCUMENTO.GERAR`, `GMAIL.MENSAGEM.ENVIAR`, `AUD.ANCORA.EXPORTAR` e `DRIVE.CONFERENCIA.EXECUTAR`",
+      "esperado": "SUCESSO; o efeito no Drive, no Gmail ou na planilha; o retorno no módulo dono",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/CICLO_PASTA_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/PASTA_VISUAL_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "DRIVE.PASTA.CRIAR encerrado. Restam os seis tipos da fila; envio direto por bilhete nao substitui DRIVE.ARQUIVO.ENVIAR da fila.",
+      "suites_locais_relacionadas": [
+        "p3_fila",
+        "p3_adaptador"
+      ],
+      "modo_residual": "ADAPTADOR_GOOGLE_REAL_AGRUPADO",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-32",
+      "grupo": "L4",
+      "status_remoto": "PENDENTE",
+      "cenario": "conclusão perdida: com uma tarefa de cada tipo na fila, executar `ensaioConclusaoPerdida` no editor (reserva e executa sem concluir) e, depois do fim da reserva, deixar o gatilho rodar",
+      "esperado": "a tentativa vencida fecha como `RESERVA_VENCIDA`; a nova acha o efeito pelo id da tarefa: um objeto só no Drive e uma linha só na planilha; o e-mail fica `ENVIO_INCERTO` e não sai de novo",
+      "evidencias_anteriores": [],
+      "falta_remota": "a tentativa vencida fecha como `RESERVA_VENCIDA`; a nova acha o efeito pelo id da tarefa: um objeto só no Drive e uma linha só na planilha; o e-mail fica `ENVIO_INCERTO` e não sai de novo",
+      "suites_locais_relacionadas": [
+        "p3_fila",
+        "p3_adaptador"
+      ],
+      "modo_residual": "ADAPTADOR_GOOGLE_REAL_AGRUPADO",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-33",
+      "grupo": "L4",
+      "status_remoto": "PENDENTE",
+      "cenario": "**INT-R05**: a equipe confere a caixa de teste e decide (`INT.TAREFA.REPROCESSAR` com `confirmar_reenvio: true`)",
+      "esperado": "só então um segundo envio, para o destino de teste; sem a confirmação, `REENVIO_NAO_CONFIRMADO`",
+      "evidencias_anteriores": [],
+      "falta_remota": "só então um segundo envio, para o destino de teste; sem a confirmação, `REENVIO_NAO_CONFIRMADO`",
+      "suites_locais_relacionadas": [
+        "p3_fila",
+        "p3_adaptador"
+      ],
+      "modo_residual": "ADAPTADOR_GOOGLE_REAL_AGRUPADO",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-34",
+      "grupo": "L4",
+      "status_remoto": "PENDENTE",
+      "cenario": "destino fora de `DESTINOS_PERMITIDOS`",
+      "esperado": "a tarefa falha sem envio (`DESTINO_NAO_PERMITIDO`)",
+      "evidencias_anteriores": [],
+      "falta_remota": "a tarefa falha sem envio (`DESTINO_NAO_PERMITIDO`)",
+      "suites_locais_relacionadas": [
+        "p3_adaptador",
+        "p3_correcoes_adaptador"
+      ],
+      "modo_residual": "ADAPTADOR_GOOGLE_REAL_AGRUPADO",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-35",
+      "grupo": "L5",
+      "status_remoto": "PENDENTE",
+      "cenario": "**DP-09**: duas rotinas diárias seguidas (ou o gatilho de 06:15 e uma execução à mão)",
+      "esperado": "uma linha só na planilha G-7 por seq; a segunda exportação acha a mesma âncora",
+      "evidencias_anteriores": [],
+      "falta_remota": "uma linha só na planilha G-7 por seq; a segunda exportação acha a mesma âncora",
+      "suites_locais_relacionadas": [
+        "p3_auditoria",
+        "p3_adaptador"
+      ],
+      "modo_residual": "ADAPTADOR_GOOGLE_REAL_AGRUPADO",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-36",
+      "grupo": "L5",
+      "status_remoto": "PENDENTE",
+      "cenario": "âncora divergente: editar à mão o hash da última linha da planilha e rodar a exportação de novo",
+      "esperado": "`ANCORA_DIVERGENTE`, sem sobrescrever",
+      "evidencias_anteriores": [],
+      "falta_remota": "`ANCORA_DIVERGENTE`, sem sobrescrever",
+      "suites_locais_relacionadas": [
+        "p3_auditoria",
+        "p3_adaptador"
+      ],
+      "modo_residual": "ADAPTADOR_GOOGLE_REAL_AGRUPADO",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-37",
+      "grupo": "L6",
+      "status_remoto": "PENDENTE",
+      "cenario": "âncora que o banco restaurado não alcança: com a Time Travel do D1 de homologação, restaurar a um ponto anterior à última âncora (só com a autorização da D-040) e rodar a conferência",
+      "esperado": "`INALCANCADA` para a âncora nova; a anterior confere",
+      "evidencias_anteriores": [],
+      "falta_remota": "`INALCANCADA` para a âncora nova; a anterior confere",
+      "suites_locais_relacionadas": [
+        "p3_auditoria"
+      ],
+      "modo_residual": "RECUPERACAO_COM_AUTORIZACAO_ESPECIFICA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-38",
+      "grupo": "L5",
+      "status_remoto": "PENDENTE",
+      "cenario": "**DP-10**: abrir telas e fazer uma busca no portal da equipe",
+      "esperado": "`aud_navegacao` só com módulo, código e sessão; a busca com a forma e a contagem, sem o termo; a abertura da ficha em `aud_eventos`",
+      "evidencias_anteriores": [],
+      "falta_remota": "`aud_navegacao` só com módulo, código e sessão; a busca com a forma e a contagem, sem o termo; a abertura da ficha em `aud_eventos`",
+      "suites_locais_relacionadas": [
+        "p3_auditoria"
+      ],
+      "modo_residual": "HML_AUTOMATIZAVEL_COM_GUARDAS",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-39",
+      "grupo": "L7",
+      "status_remoto": "PENDENTE",
+      "cenario": "expurgo da navegação",
+      "esperado": "só depois de 30 dias da recepção; anotar a data da primeira linha e conferir no 31º dia, ou encerrar como pendente",
+      "evidencias_anteriores": [],
+      "falta_remota": "só depois de 30 dias da recepção; anotar a data da primeira linha e conferir no 31º dia, ou encerrar como pendente",
+      "suites_locais_relacionadas": [
+        "p3_auditoria"
+      ],
+      "modo_residual": "OBSERVACAO_REAL",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-40",
+      "grupo": "L5",
+      "status_remoto": "PENDENTE",
+      "cenario": "reconciliação diária",
+      "esperado": "um `INT.RECONCILIACAO.EXECUTAR` e uma tarefa `DRIVE.CONFERENCIA.EXECUTAR` por dia; divergências sem repetição",
+      "evidencias_anteriores": [],
+      "falta_remota": "um `INT.RECONCILIACAO.EXECUTAR` e uma tarefa `DRIVE.CONFERENCIA.EXECUTAR` por dia; divergências sem repetição",
+      "suites_locais_relacionadas": [
+        "p3_auditoria",
+        "p3_correcoes_reconciliacao"
+      ],
+      "modo_residual": "HML_AUTOMATIZAVEL_COM_GUARDAS",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-41",
+      "grupo": "L4",
+      "status_remoto": "PENDENTE",
+      "cenario": "**P3-B-01**: tarefa `DOCS.DOCUMENTO.GERAR` com o modelo G-10 e todos os campos; interromper a execução no editor depois da cópia e deixar o gatilho repetir",
+      "esperado": "a cópia fica com `gradipEstado = COPIA` e a tarefa não conclui; a repetição completa a mesma cópia, sem marcadores `{{campo}}`, marca PRONTO e só então conclui; uma cópia só na pasta",
+      "evidencias_anteriores": [],
+      "falta_remota": "a cópia fica com `gradipEstado = COPIA` e a tarefa não conclui; a repetição completa a mesma cópia, sem marcadores `{{campo}}`, marca PRONTO e só então conclui; uma cópia só na pasta",
+      "suites_locais_relacionadas": [
+        "p3_correcoes_adaptador"
+      ],
+      "modo_residual": "ADAPTADOR_GOOGLE_REAL_AGRUPADO",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-42",
+      "grupo": "L1",
+      "status_remoto": "ENCERRADO",
+      "cenario": "**P3-B-02**: envio direto com a resposta perdida (fechar a aba logo depois de enviar) e nova tentativa da página com o mesmo bilhete",
+      "esperado": "`TRANSFERENCIA_EM_CURSO` até 120 s; depois, conclusão com um arquivo só na pasta de recebidos e o documento NO_DRIVE; repetição depois da conclusão: `ja_concluido`",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H42_H43_PARCIAL.json",
+        "docs/auditorias/banco-p3-20261123/RETOMADA_EDITOR_IMAGENS_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_RETOMADA_D1_RESPONSAVEL_PARCIAL.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RETOMADA_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_correcoes_bilhete",
+        "p3_envio_gmail"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-43",
+      "grupo": "L1",
+      "status_remoto": "PARCIAL",
+      "cenario": "**P3-B-02**: bilhete vencido sem conclusão",
+      "esperado": "`BILHETE_VENCIDO`; na rotina diária, documento FALHA_TRANSFERENCIA e divergência `TRANSFERENCIA_NAO_CONCLUIDA`",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H42_H43_PARCIAL.json",
+        "docs/auditorias/banco-p3-20261123/RETOMADA_EDITOR_IMAGENS_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_RETOMADA_D1_RESPONSAVEL_PARCIAL.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RETOMADA_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "Transferencia iniciada e abandonada, BILHETE_VENCIDO e ausencia de arquivo provados. Falta rotina diaria posterior: FALHA_TRANSFERENCIA auditada e divergencia TRANSFERENCIA_NAO_CONCLUIDA ligada a reconciliacao. Repetir somente D1, em paralelo aos proximos lotes.",
+      "suites_locais_relacionadas": [
+        "p3_correcoes_bilhete",
+        "p3_envio_gmail"
+      ],
+      "modo_residual": "HML_AUTOMATIZAVEL_COM_GUARDAS",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-44",
+      "grupo": "L4",
+      "status_remoto": "PENDENTE",
+      "cenario": "**P3-B-04**: mensagem de teste com PARA, CC e CCO (os três em `DESTINOS_PERMITIDOS`)",
+      "esperado": "na caixa de PARA, o CC visível e o CCO ausente dos cabeçalhos; na caixa do CCO, a mensagem; CCO fora da lista: `DESTINO_NAO_PERMITIDO` sem envio",
+      "evidencias_anteriores": [],
+      "falta_remota": "na caixa de PARA, o CC visível e o CCO ausente dos cabeçalhos; na caixa do CCO, a mensagem; CCO fora da lista: `DESTINO_NAO_PERMITIDO` sem envio",
+      "suites_locais_relacionadas": [
+        "p3_correcoes_adaptador"
+      ],
+      "modo_residual": "ADAPTADOR_GOOGLE_REAL_AGRUPADO",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-45",
+      "grupo": "L5",
+      "status_remoto": "PENDENTE",
+      "cenario": "**P3-B-03**: com mais de 100 itens NO_DRIVE no banco de teste, duas rotinas diárias",
+      "esperado": "a segunda página começa depois do último item da primeira (`payload.cobertura`); o ciclo fecha e recomeça",
+      "evidencias_anteriores": [],
+      "falta_remota": "a segunda página começa depois do último item da primeira (`payload.cobertura`); o ciclo fecha e recomeça",
+      "suites_locais_relacionadas": [
+        "p3_correcoes_reconciliacao"
+      ],
+      "modo_residual": "HML_AUTOMATIZAVEL_COM_GUARDAS",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-46",
+      "grupo": "L1",
+      "status_remoto": "ENCERRADO",
+      "cenario": "**P3-NB-01**: PDF, PNG e JPEG fictícios pelo envio direto",
+      "esperado": "os três aceitos pelo `Utilities.base64Decode` real (Byte[] com sinal); um HTML com nome `.pdf` recusado com `FORMATO_NAO_ACEITO`; anotar o resultado sem conteúdo pessoal",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_H46_E4.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_FORMATOS_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_FORMATOS_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_envio_gmail"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-47",
+      "grupo": "L4",
+      "status_remoto": "PENDENTE",
+      "cenario": "**P3-B-01, mandato 11**: tarefa `DOCS.DOCUMENTO.GERAR` com o modelo G-10 e `campos` sem um dos marcadores do modelo (e outra com `campos` vazio)",
+      "esperado": "FALHA_DEFINITIVA `CAMPOS_AUSENTES` com os nomes que faltam; uma cópia só, com `gradipEstado = COPIA` e o texto do modelo intacto (nenhuma troca); nenhuma marca PRONTO; o `getText()` real lê os marcadores como o simulador",
+      "evidencias_anteriores": [],
+      "falta_remota": "FALHA_DEFINITIVA `CAMPOS_AUSENTES` com os nomes que faltam; uma cópia só, com `gradipEstado = COPIA` e o texto do modelo intacto (nenhuma troca); nenhuma marca PRONTO; o `getText()` real lê os marcadores como o simulador",
+      "suites_locais_relacionadas": [
+        "p3_correcoes_adaptador"
+      ],
+      "modo_residual": "ADAPTADOR_GOOGLE_REAL_AGRUPADO",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-48",
+      "grupo": "L2",
+      "status_remoto": "PENDENTE",
+      "cenario": "**C12 com Gmail**: com a página do Gmail admitido aberta e a checagem prévia feita, o responsável revoga a admissão; o Gmail envia uma alteração que o perfil dele permite",
+      "esperado": "NEGADO no batch (`CONTA_BLOQUEADA`), com evento; nada do negócio muda",
+      "evidencias_anteriores": [],
+      "falta_remota": "NEGADO no batch (`CONTA_BLOQUEADA`), com evento; nada do negócio muda",
+      "suites_locais_relacionadas": [
+        "p3_gmail"
+      ],
+      "modo_residual": "HML_AUTOMATIZAVEL_COM_GUARDAS",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-49",
+      "grupo": "L3",
+      "status_remoto": "PENDENTE",
+      "cenario": "**DP-02 com Gmail**: admissão de uma terceira conta Gmail para a unidade de teste (`unidade_id`), com atribuição de escrita por engano",
+      "esperado": "entra MANUAL com a unidade; a escrita: NEGADO `CONTA_DE_SETOR`; a leitura no escopo continua",
+      "evidencias_anteriores": [],
+      "falta_remota": "entra MANUAL com a unidade; a escrita: NEGADO `CONTA_DE_SETOR`; a leitura no escopo continua",
+      "suites_locais_relacionadas": [
+        "p3_gmail"
+      ],
+      "modo_residual": "AUTENTICACAO_REAL_SUPERVISIONADA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-50",
+      "grupo": "L3",
+      "status_remoto": "PENDENTE",
+      "cenario": "conta Workspace vinculada pelo e-mail institucional (AUTOMATICA), com a pessoa com perfil",
+      "esperado": "operação de perfil: NEGADO `VINCULO_NAO_CONFIRMADO`; depois de `ACE.IDENTIDADE.VINCULAR` pelo responsável, vale",
+      "evidencias_anteriores": [],
+      "falta_remota": "operação de perfil: NEGADO `VINCULO_NAO_CONFIRMADO`; depois de `ACE.IDENTIDADE.VINCULAR` pelo responsável, vale",
+      "suites_locais_relacionadas": [
+        "p3_login",
+        "p3_autorizacao"
+      ],
+      "modo_residual": "AUTENTICACAO_REAL_SUPERVISIONADA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-51",
+      "grupo": "L1",
+      "status_remoto": "ENCERRADO",
+      "cenario": "**envio válido**: login com o Gmail de teste, PDF fictício de até 1 MB, botão \"emitir bilhete e enviar\"",
+      "esperado": "login 200 MANUAL; emitir SUCESSO; Web App: status 200, redirecionado a `script.googleusercontent.com`, resultado `{ok: true, erro: null, documento_id}`; um arquivo na pasta de recebidos com `gradipDocumento`, documento NO_DRIVE com o SHA-256 e o tamanho declarados. Sem cookie do Google no POST (credentials: 'omit'). Se o navegador bloquear por CORS, se o POST for ao login do Google ou se o resultado for `FALHA_TEMPORARIA` com o Worker sem nenhuma chamada (o `getIdentityToken` não saiu), anotar e parar: o B-01 fica reprovado no Google, e a alternativa é a da seção 0.1",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H51_H52.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_envio_gmail"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-52",
+      "grupo": "L1",
+      "status_remoto": "ENCERRADO_COM_ERRATA",
+      "cenario": "**repetição** do mesmo envio (\"enviar de novo o bilhete atual\")",
+      "esperado": "`{ok: true, documento_id, ja_concluido: true}`; nenhum arquivo novo na pasta; `tentativas` do bilhete mais 1",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H51_H52.json",
+        "docs/auditorias/banco-p3-20261123/OBS_H52_CONTADOR_TRANSFERENCIAS.md"
+      ],
+      "falta_remota": "Errata documental nao bloqueante: duas apresentacoes e uma transferencia/tentativa, conforme codigo original.",
+      "suites_locais_relacionadas": [
+        "p3_envio_gmail"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-53",
+      "grupo": "L1",
+      "status_remoto": "ENCERRADO",
+      "cenario": "**bilhete desconhecido** (32 bytes aleatórios gerados na página)",
+      "esperado": "`{ok: false, erro: \"BILHETE_INEXISTENTE\"}`; nenhum arquivo; uma execução de `doPost`",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H53_H55_H56_DESLIGADO.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_RECUSAS_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RECUSAS_GMAIL_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_envio_gmail"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-54",
+      "grupo": "L1",
+      "status_remoto": "ENCERRADO",
+      "cenario": "**bilhete vencido**: \"só emitir o bilhete\", esperar mais que `BILHETE_MINUTOS` (10) e \"enviar de novo\"",
+      "esperado": "`{ok: false, erro: \"BILHETE_VENCIDO\"}`; nenhum arquivo; depois da rotina diária, documento FALHA_TRANSFERENCIA (H-43)",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H54.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_PRAZO_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_PRAZO_GMAIL_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_envio_gmail"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-55",
+      "grupo": "L1",
+      "status_remoto": "ENCERRADO",
+      "cenario": "**conteúdo divergente**: bilhete emitido para o arquivo e envio do mesmo arquivo com o último byte trocado",
+      "esperado": "`{ok: false, erro: \"CONTEUDO_DIVERGENTE\", documento_id}`; nenhum arquivo na pasta; documento FALHA_TRANSFERENCIA",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H53_H55_H56_DESLIGADO.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_RECUSAS_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RECUSAS_GMAIL_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_envio_gmail"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "H-56",
+      "grupo": "L1",
+      "status_remoto": "ENCERRADO",
+      "cenario": "**recusa sem bilhete e envio desligado**: (1) um POST da página ao Web App com `content-type: application/json` (no console, com um corpo fictício) e (2) o H-51 de novo depois de apagar `ENVIO_DIRETO`",
+      "esperado": "(1) o navegador faz o preflight e o Google não responde a ele com CORS: anotar; (2) `{ok: false, erro: \"ENVIO_DESLIGADO\"}` sem nenhuma chamada ao Worker (nenhum `DOC.BILHETE.USAR` novo em `aud_eventos`)",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/H56_PREFLIGHT_IMAGENS_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_H53_H55_H56_DESLIGADO.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_envio_gmail"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "E-1",
+      "grupo": "L7",
+      "status_remoto": "PENDENTE",
+      "cenario": "Intervalo do gatilho do adaptador",
+      "esperado": "1, 5 e 10 min durante um dia; tempo de execução por ciclo e por tarefa no painel de execuções",
+      "evidencias_anteriores": [],
+      "falta_remota": "1, 5 e 10 min durante um dia; tempo de execução por ciclo e por tarefa no painel de execuções",
+      "suites_locais_relacionadas": [],
+      "modo_residual": "OBSERVACAO_REAL",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "E-2",
+      "grupo": "L7",
+      "status_remoto": "PENDENTE",
+      "cenario": "Cotas do Apps Script (e-mails por dia, tempo de execução, chamadas de URL)",
+      "esperado": "contadores do painel e a mensagem do erro de cota, que o adaptador mapeia para `COTA_EXCEDIDA`",
+      "evidencias_anteriores": [],
+      "falta_remota": "contadores do painel e a mensagem do erro de cota, que o adaptador mapeia para `COTA_EXCEDIDA`",
+      "suites_locais_relacionadas": [
+        "p3_adaptador"
+      ],
+      "modo_residual": "OBSERVACAO_REAL",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "E-3",
+      "grupo": "L5",
+      "status_remoto": "PENDENTE",
+      "cenario": "Arquivo movido à mão",
+      "esperado": "mover para fora da pasta e para a lixeira um arquivo criado pela fila; rodar a conferência",
+      "evidencias_anteriores": [],
+      "falta_remota": "mover para fora da pasta e para a lixeira um arquivo criado pela fila; rodar a conferência",
+      "suites_locais_relacionadas": [
+        "p3_adaptador",
+        "p3_correcoes_reconciliacao"
+      ],
+      "modo_residual": "ADAPTADOR_GOOGLE_REAL_AGRUPADO",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "E-4",
+      "grupo": "L1",
+      "status_remoto": "ENCERRADO",
+      "cenario": "**DP-08 (c)** envio direto",
+      "esperado": "a página `envio_ensaio.html`, com o Gmail de teste (seção 3.6), manda PDFs fictícios de 1, 5 e 9,9 MB ao Web App com o bilhete (`text/plain`, sem preflight, sem cookie); um de 10,1 MB é recusado na página e, mandado à mão, pelo `doPost` (`ARQUIVO_GRANDE_DEMAIS`); anotar CORS, o limite real de tamanho do `doPost`, o tempo e o SHA-256 conferido",
+      "evidencias_anteriores": [
+        "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_H46_E4.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_FORMATOS_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_FORMATOS_RESPONSAVEL_OK.json"
+      ],
+      "falta_remota": "",
+      "suites_locais_relacionadas": [
+        "p3_envio_gmail"
+      ],
+      "modo_residual": "PRESERVAR_PROVA",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "E-5",
+      "grupo": "L7",
+      "status_remoto": "PENDENTE",
+      "cenario": "`noReply` no recibo (INT-R02)",
+      "esperado": "o caminho `createDraft` + `send` (atual) não tem `noReply`; comparar com `MailApp`/`GmailApp.sendEmail` com `noReply: true` para uma conta do Workspace",
+      "evidencias_anteriores": [],
+      "falta_remota": "o caminho `createDraft` + `send` (atual) não tem `noReply`; comparar com `MailApp`/`GmailApp.sendEmail` com `noReply: true` para uma conta do Workspace",
+      "suites_locais_relacionadas": [],
+      "modo_residual": "ADAPTADOR_GOOGLE_REAL_AGRUPADO",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "E-6",
+      "grupo": "CONDICIONAL",
+      "status_remoto": "CONDICIONAL_NAO_ACIONADO",
+      "cenario": "**HMAC** no lugar do token de identidade (alternativa do ADR-B006)",
+      "esperado": "só se o E-1 mostrar latência ou falha relevante do `getIdentityToken` ou do JWKS: medir a latência da conferência do token e a taxa de recusas `CHAVES_INDISPONIVEIS` em um dia",
+      "evidencias_anteriores": [],
+      "falta_remota": "só se o E-1 mostrar latência ou falha relevante do `getIdentityToken` ou do JWKS: medir a latência da conferência do token e a taxa de recusas `CHAVES_INDISPONIVEIS` em um dia",
+      "suites_locais_relacionadas": [],
+      "modo_residual": "CONDICIONAL",
+      "resultado_local_fecha_remoto": false
+    },
+    {
+      "id": "E-7",
+      "grupo": "L7",
+      "status_remoto": "PENDENTE",
+      "cenario": "Tempo de CPU do Worker por rotina (RI-17)",
+      "esperado": "`wrangler tail` na rotina de 5 min e na diária; conferência do RS256 no login",
+      "evidencias_anteriores": [],
+      "falta_remota": "`wrangler tail` na rotina de 5 min e na diária; conferência do RS256 no login",
+      "suites_locais_relacionadas": [],
+      "modo_residual": "OBSERVACAO_REAL",
+      "resultado_local_fecha_remoto": false
+    }
+  ]
+}

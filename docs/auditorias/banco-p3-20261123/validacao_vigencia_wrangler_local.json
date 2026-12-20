@@ -1,0 +1,9 @@
+{
+  "validacao_wrangler_vigencia_local": "OK",
+  "Wrangler": "4.162.0_REAL_LOCAL",
+  "D1": "MINIFLARE_LOCAL",
+  "H25": "CHECKPOINT_REVOGACAO_NEGATIVA_NO_BATCH_ALVO_AUSENTE",
+  "limpeza": "CONFERIDA",
+  "violacoes_fk": 0,
+  "operacoes_remotas": 0
+}

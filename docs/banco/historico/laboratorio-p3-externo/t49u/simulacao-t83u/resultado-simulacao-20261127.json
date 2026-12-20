@@ -1,0 +1,18 @@
+{
+ "data_brt": "27/11/2026 15:40:44-15:41:16",
+ "maquina": "PC de trabalho (alias), Windows PowerShell 5.1.26100.10068",
+ "coletor_sha256": "5061488d6d7a300d7483aedb9f8b2124f8d21dce81260c9260b9567baeb8ccca",
+ "patch": "COLETA_E7_PID_CANDIDATO.patch (branch do PR35 @8146f71), aplicado sem conflito",
+ "parse_ps51": {"coleta_e7_tail.ps1": 0, "simular_t83u.ps1": 0},
+ "processos_reais_tail_ou_filtro_antes": 0,
+ "arvoreB_processos": 4,
+ "arvoreB_capturada_pelo_filtro_antigo_por_nome": 3,
+ "arvoreA_processos_durante": 4,
+ "coletor_saida": "tail iniciado 15:40:44 ate 15:41 / tail encerrado 15:41:14; linhas= 0 / sha256 de arquivo vazio",
+ "arvoreB_vivos_apos_coletor": 4,
+ "arvoreA_remanescentes": 0,
+ "resultado": "OK",
+ "arvoreB_limpa_pela_simulacao_por_pid": true,
+ "remanescentes_apos_simulacao": 0,
+ "limites": "wrangler substituido por node ocioso (sem rede, sem tail remoto); LOCALAPPDATA ficticio so no processo filho; nao testa reconexao real nem saida espontanea do tail; o filtro antigo NAO foi executado (so listado) para nao arriscar processo alheio"
+}

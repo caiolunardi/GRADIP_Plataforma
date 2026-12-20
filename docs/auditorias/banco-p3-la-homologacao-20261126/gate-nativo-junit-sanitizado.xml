@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="B1 plano: sem efeitos, critérios H-11/H-13 e SQL só com hashes" time="0.008422" classname="test" file="[PATH]"/>
+	<testcase name="B1 local: fixture auditada, H-11 negado + EXPIRACAO pela rotina, H-13 &lt;= 1 escrita/5 min, limpeza confirmada" time="13.269290" classname="test" file="[PATH]"/>
+	<testcase name="B1 local: sem rotina, H-11 fica LOCAL_FALHA (esperar não é prova) e a limpeza ainda roda" time="1.775091" classname="test" file="[PATH]"/>
+	<testcase name="B1 recusa identidade de teste com perfil (não usa conta real com acesso)" time="0.647256" classname="test" file="[PATH]"/>
+	<testcase name="B1 retomada: interrupção na execução limpa; plano alterado é recusado" time="1.062248" classname="test" file="[PATH]"/>
+	<testcase name="B4 plano: sem efeitos; recusa allowlist curta, sentinela na allowlist e envios acima do limite" time="0.014463" classname="test" file="[PATH]"/>
+	<testcase name="B4 local ponta a ponta: Nucleo.js original + API original; H-31 (4 tipos), H-34, H-44, H-47, H-33 LOCAL_OK; limpeza auditada" time="13.204944" classname="test" file="[PATH]"/>
+	<testcase name="B4 host sem passo externo: para em AGUARDANDO_PASSO_EXTERNO sem limpar; retomada continua do D1" time="2.334199" classname="test" file="[PATH]"/>
+	<testcase name="B4 interrupção antes do ciclo: limpeza cancela as 7 tarefas e as 2 mensagens prontas, auditado, sem apagar" time="1.356018" classname="test" file="[PATH]"/>
+	<testcase name="B5 plano: sem efeitos; E-3 opcional; recusa itens &lt;= 100" time="0.012417" classname="test" file="[PATH]"/>
+	<testcase name="B5 recusa carga sem âncora exportada (H-36 precisa de uma linha real)" time="10.040244" classname="test" file="[PATH]"/>
+	<testcase name="B5 local: 3 rotinas diárias, paginação >100 que fecha e recomeça, âncoras únicas, H-36 divergente, E-3; limpeza auditada" time="4.275558" classname="test" file="[PATH]"/>
+	<testcase name="B5 host: sem confirmação para em MOVER_E_LIXEIRA_E3; com --confirmar segue e espera a rotina natural" time="1.941345" classname="test" file="[PATH]"/>
+	<testcase name="B5 lista H-45: config real sem lista recusa; lista curta, repetida ou dentro do Git recusa" time="0.005363" classname="test" file="[PATH]"/>
+	<testcase name="ACHADO GRA-2-A1: página de conferência com 41 diferenças não conclui (retorno > 4000)" time="1.127829" classname="test" file="[PATH]"/>
+	<testcase name="GRA-2-A1 no host: H-45/H-40/E-3 nunca viram PROPOSTA_DE_FECHO com o produto original; H-35/H-36 sim; local intacto" time="0.001927" classname="test" file="[PATH]"/>
+	<testcase name="consulta: exigirSomenteLeitura recusa toda forma de SQL mutante e aceita só leitura" time="0.001981" classname="test" file="[PATH]"/>
+	<testcase name="consulta: adaptador local não escreve por consultar(); sem {escrita:true} aplicar recusa; visão somente leitura não tem marcador/exportar" time="11.263198" classname="test" file="[PATH]"/>
+	<testcase name="consulta: --apenas-conferir com lote que tenta escrever é recusado no adaptador, banco intacto, FAIL" time="1.115543" classname="test" file="[PATH]"/>
+	<testcase name="consulta (CLI): --apenas-conferir não emite autorização de ESCRITA, não lê catálogo para escrever e nunca chama wrangler com --file/--yes; plano não chama nada" time="0.573847" classname="test" file="[PATH]"/>
+	<testcase name="consulta (remoto): consultar() com SQL mutante é recusado antes de chamar o wrangler" time="0.193548" classname="test" file="[PATH]"/>
+	<testcase name="autorização: cópia, clone, protótipo e reconstrução por JSON são recusados; não serializa" time="0.339734" classname="test" file="[PATH]"/>
+	<testcase name="autorização: uso único; outro lote; outro alvo; catálogo lido de outro alvo" time="0.912578" classname="test" file="[PATH]"/>
+	<testcase name="autorização: alvo alterado depois da conferência revoga; escrita recusada no ponto de escrita; config imutável" time="1.920756" classname="test" file="[PATH]"/>
+	<testcase name="falhas: veredito só dá PASS com todos os casos executados OK; FAIL/ERRO/ausente/pendente/limpeza falha dão FAIL" time="0.000874" classname="test" file="[PATH]"/>
+	<testcase name="falhas (processo): o CLI sai 0 só no plano; recusa sai 1; o exit vem de codigoDeSaida" time="0.554606" classname="test" file="[PATH]"/>
+	<testcase name="falhas (fluxo): erro na conferência dá FAIL, exit 2 e a limpeza roda e é confirmada; falha da limpeza não apaga o erro original" time="3.105841" classname="test" file="[PATH]"/>
+	<testcase name="gate --config (positivo): arquivo exclusivo por instância, criado sem sobrescrever; o processo recebe exatamente os bytes do alvo" time="0.374602" classname="test" file="[PATH]"/>
+	<testcase name="gate --config (consulta): arquivo alterado, apagado ou trocado por link depois da criação impede a chamada" time="0.680834" classname="test" file="[PATH]"/>
+	<testcase name="gate --config (escrita): arquivo alterado depois da criação impede aplicar() antes do processo; caminho positivo preservado" time="10.522922" classname="test" file="[PATH]"/>
+	<testcase name="config por lote: B1 sem blocos Google/Apps Script valida e planeja; B4/B5 recusam a ausência; bloco presente inválido continua recusado" time="0.009104" classname="test" file="[PATH]"/>
+	<testcase name="config por lote (CLI e autorização): B1 sem Google chega às guardas; B4 sem Apps Script recusa antes de qualquer processo" time="0.200337" classname="test" file="[PATH]"/>
+	<testcase name="LA plano: quatro critérios, nenhum token/ID/email e nenhum recurso Google exigido" time="0.011752" classname="test" file="[PATH]"/>
+	<testcase name="LA local: API original confirma escopo, bloqueio e revogação atômica; limpeza preserva terceiros" time="11.758355" classname="test" file="[PATH]"/>
+	<testcase name="LA sem login local: não inventa prova H-12; parcial mantém FAIL/exit 2 com limpeza" time="1.930209" classname="test" file="[PATH]"/>
+	<testcase name="LA erro HTTP: mantém causa original e remove somente privilégios sintéticos" time="1.153873" classname="test" file="[PATH]"/>
+	<testcase name="LA carga parcial: marcador permite limpar apenas as linhas próprias já inseridas" time="1.243627" classname="test" file="[PATH]"/>
+	<testcase name="LA colisão entre diagnóstico e carga: recusa cleanup sem marcador; não altera a linha externa" time="0.984707" classname="test" file="[PATH]"/>
+	<testcase name="LA falha na carga após último diagnóstico: cleanup não bloqueia UUID colidido sem marcador" time="1.170086" classname="test" file="[PATH]"/>
+	<testcase name="LA modo conferir não usa HTTP nem escreve e não transforma D1 isolado em fecho" time="1.954626" classname="test" file="[PATH]"/>
+	<testcase name="LA marcador próprio não autoriza cleanup de linha com proprietário alterado" time="0.767270" classname="test" file="[PATH]"/>
+	<testcase name="LA marcador de outro plano não concede propriedade nem autorização de limpeza" time="0.753073" classname="test" file="[PATH]"/>
+	<testcase name="LA retomada de carga parcial reconhecida: só limpa, sem HTTP nem nova carga" time="0.613659" classname="test" file="[PATH]"/>
+	<testcase name="LA plano privado alterado na retomada é recusado antes de novo efeito" time="1.698390" classname="test" file="[PATH]"/>
+	<testcase name="LA config sem autorização explícita: recusa antes do preflight e do D1" time="0.002448" classname="test" file="[PATH]"/>
+	<testcase name="config: ausente, inexistente, JSON inválido e dentro de Git são recusadas" time="0.010527" classname="test" file="[PATH]"/>
+	<testcase name="config: nome do D1 sem UUID, perfil default, revisão errada e conta inválida são recusados" time="0.001083" classname="test" file="[PATH]"/>
+	<testcase name="padrão é PLANO: sem --executar nenhum wrangler, D1 ou HTTP" time="0.009774" classname="test" file="[PATH]"/>
+	<testcase name="--executar recusa config fictícia, lote não autorizado e B4/B5 sem projeto Apps Script identificado" time="0.006157" classname="test" file="[PATH]"/>
+	<testcase name="guardas: produto fora do Git, prova ausente, UUID/conta/nome divergentes e allowlist violada" time="1.250336" classname="test" file="[PATH]"/>
+	<testcase name="adaptador remoto: sem autorização (ou forjada) não roda; leitura sem tokens no ambiente; escrita exige ESCRITA" time="0.175599" classname="test" file="[PATH]"/>
+	<testcase name="adaptador remoto: bookmark inválido e export sem tabelas são recusados; export usa --skip-confirmation" time="0.182429" classname="test" file="[PATH]"/>
+	<testcase name="jornal: saídas dentro de Git recusadas; trava impede duas execuções do mesmo lote" time="0.010115" classname="test" file="[PATH]"/>
+	<!-- tests 53 -->
+	<!-- suites 0 -->
+	<!-- pass 53 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 109992.1258 -->
+</testsuites>

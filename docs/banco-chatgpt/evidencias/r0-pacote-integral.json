@@ -1,0 +1,185 @@
+{
+  "zip_sha256": "c0bc4a56ece53203bc78a9168713daa27a5bc4e5f9a61e75a67cef7e62d1a554",
+  "entries": [
+    {
+      "path": "API_CONTRATOS.md",
+      "bytes": 2285,
+      "sha256": "6795e42f0226d0b42426d94f75da194cc5876bd27d6659deb6f98c5aeee14e9a"
+    },
+    {
+      "path": "A_RECONHECIMENTO.md",
+      "bytes": 5583,
+      "sha256": "fb29da57810dba20ead6931e11686efacdc6e3b5839cdc85c3a3d4b8f5a1b81c"
+    },
+    {
+      "path": "B_PLANILHAS.md",
+      "bytes": 5939,
+      "sha256": "db57f9759080ae009c7730070c00c352b6013b7d4b26cd2e8b121c92cb87ff79"
+    },
+    {
+      "path": "CHECKPOINTS.md",
+      "bytes": 1571,
+      "sha256": "75fe2bf8527312861b04e287013a0fba2d78530782035d52a938923f4e6d3b0c"
+    },
+    {
+      "path": "CHECKPOINTS_POS_CONFRONTO.md",
+      "bytes": 1857,
+      "sha256": "f1d22ec80762c81d8fcb197149ea2428225740ba6c6fd14a9eec88b94cd5001f"
+    },
+    {
+      "path": "C_REGRAS.md",
+      "bytes": 5650,
+      "sha256": "1846830f4a671373f7e6f86768db8abd8d5350459252e20341f3b18bf0ae350e"
+    },
+    {
+      "path": "D_ARQUITETURA.md",
+      "bytes": 4322,
+      "sha256": "685fbb76ef61ea1d9d5fccdb6e4e727adc9fc47e9671541894c83cfbc1ec1e6b"
+    },
+    {
+      "path": "E_CONCEITUAL.md",
+      "bytes": 3662,
+      "sha256": "e10bbab637362479a42a9f93c700a415b41d1af7ca5395100d75d28e916d3f9f"
+    },
+    {
+      "path": "F_LOGICO.md",
+      "bytes": 4245,
+      "sha256": "ac8f6fc527374e6f014ca7c4aa00fd8dd44e41c754f3d7d929268eb7aa0da025"
+    },
+    {
+      "path": "G_MODELO_FISICO.md",
+      "bytes": 2093,
+      "sha256": "2a24343ff410250ff14e6338564caf93acba5ea39d6f111aee74a6dc68d0f884"
+    },
+    {
+      "path": "H_DICIONARIO.md",
+      "bytes": 20261,
+      "sha256": "b7c3e0a540a12a89110a2eacff8f3b310e948922e2cb43d5ec65b19db54c8940"
+    },
+    {
+      "path": "IMPORTAR_NO_REPOSITORIO.md",
+      "bytes": 1766,
+      "sha256": "8aec3be8445351aa8f91f2c2a6b680dd8061e3924d4a08a8f8b3a961a52cddeb"
+    },
+    {
+      "path": "I_SEGURANCA.md",
+      "bytes": 3780,
+      "sha256": "c1dd42e7cc042947838cb639a79958974f79001f631b97a1cac3b5abbf559897"
+    },
+    {
+      "path": "J_TRANSACOES.md",
+      "bytes": 3888,
+      "sha256": "64e1c008c738dcc1948989186e0dd6d006cafab5bd06c42ada2e6daf0aa3acdf"
+    },
+    {
+      "path": "K_AUDITORIA.md",
+      "bytes": 2625,
+      "sha256": "63e9d7bf57b7d50eba2a64dc10eb7646bc7ce5588b5359e199e1cb2b0fbb81c1"
+    },
+    {
+      "path": "L_GOOGLE.md",
+      "bytes": 3015,
+      "sha256": "098a850b0824a4dbe135b5510ead3bf7cc1510d5d4886f138a3938fd55bd6aa4"
+    },
+    {
+      "path": "MANIFEST_INDEPENDENTE.json",
+      "bytes": 4462,
+      "sha256": "91599f8d2f1f487425dcf0d8a977a721060eb935bf51118e0323f4b45121a4cc"
+    },
+    {
+      "path": "M_MIGRACAO.md",
+      "bytes": 4754,
+      "sha256": "563340081ee08f9733a1f4691821291c2e4157305cd884aa97b143fd11ba97c8"
+    },
+    {
+      "path": "N_SCHEMA.md",
+      "bytes": 2560,
+      "sha256": "a0150983d53645c167aecfadc485d2c37298fba00600c57ac8a678fdf00d9800"
+    },
+    {
+      "path": "O_EXTENSAO.md",
+      "bytes": 1663,
+      "sha256": "6ef98bd6df097b4f2a90203a51127cdfbde08f0f721b1512574898452f0c034f"
+    },
+    {
+      "path": "P_CUSTOS.md",
+      "bytes": 4960,
+      "sha256": "1d10946f06ba27f71bc3e02d69f3505f85d517dd70c7ebb8f8f2e514dbb67233"
+    },
+    {
+      "path": "Q_TESTES.md",
+      "bytes": 3190,
+      "sha256": "7a6360edeefcf9bd1ff89c601ae6251abfd086d65bb7ba8889b4af2c91a370a3"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2739,
+      "sha256": "cb4e56f717c2d7988e5c53f993e1e67b02b43cd0df66b7f7819e6fd037b69044"
+    },
+    {
+      "path": "R_COMPARATIVO.md",
+      "bytes": 14463,
+      "sha256": "3b14491cc71b1a57c8c7dd0150d5d3ef252da0f1ab5d9dba7e006a345eabb3ac"
+    },
+    {
+      "path": "S_RISCOS.md",
+      "bytes": 3910,
+      "sha256": "9f88735c969a7394a5f2d9fc45601318484d60cf451964fb7de8d51f0ecbe8b9"
+    },
+    {
+      "path": "T_FASES.md",
+      "bytes": 2392,
+      "sha256": "91e5e531aea55c374fd993dcfd6306303d0ef2922b066c7e09c8da7801fe401c"
+    },
+    {
+      "path": "U_PARECER.md",
+      "bytes": 2823,
+      "sha256": "c5cae9295992868e79f3aadc3d855488a5b8c2940ccd1038396f6b3fc76a33b3"
+    },
+    {
+      "path": "evidencias/sqlite-hardening-results.json",
+      "bytes": 1006,
+      "sha256": "0da1c83349608bc5d1e84e856a187594cf8d53cfca098a17aa2709310567d347"
+    },
+    {
+      "path": "evidencias/sqlite-results.json",
+      "bytes": 3445,
+      "sha256": "78c6f05c486768dbe018321f3c5988a9427f048247f2b1c053c350ef86bed875"
+    },
+    {
+      "path": "sql/001_baseline.sql",
+      "bytes": 16654,
+      "sha256": "64cba553ee24f3ffc1cb2b4ac7b94b1e1b3eec42d5fec6b2ab67392884ba211e"
+    },
+    {
+      "path": "sql/002_schema_evolution.sql",
+      "bytes": 324,
+      "sha256": "631cf979a202269ab5faad80bbef11d351b343397d6ace3f448cbc40b86ad1d4"
+    },
+    {
+      "path": "sql/003_extension_spacestudy.sql",
+      "bytes": 2422,
+      "sha256": "62b18a7c390017879d7dc617e524dd27babe0feb1a36a3ddb7f4a8b3dda8974c"
+    },
+    {
+      "path": "sql/004_rebuild_schema.sql",
+      "bytes": 1063,
+      "sha256": "4b1945a6a093ccc4477caaacbcbd5b63e2c7a1eac6fa680640c57180b743e55b"
+    },
+    {
+      "path": "sql/005_hardening_post_comparison.sql",
+      "bytes": 3514,
+      "sha256": "fa225db99991e27e909955929c30f913eddbb59cbd55c68a2a840c27e6da6836"
+    },
+    {
+      "path": "tests/run_sqlite.py",
+      "bytes": 13565,
+      "sha256": "8f16b08d955a00f99057d968bf146dcf4257c316990053c1b84df4d7f844ae9f"
+    },
+    {
+      "path": "tests/test_hardening_post_comparison.py",
+      "bytes": 4532,
+      "sha256": "8b5a83ba5981fd7c32efc903874e98106cb78a0552f124acedb1a68de44fc8d7"
+    }
+  ]
+}

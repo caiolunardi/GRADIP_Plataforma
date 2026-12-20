@@ -1,0 +1,12 @@
+{
+  "preparo_p3": "OK",
+  "revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "wrangler": "4.162.0",
+  "banco": "gradip-homologacao",
+  "worker_url": "https://gradip-banco-homologacao.gradip-usp.workers.dev",
+  "empacotamento": "OK",
+  "consulta_preflight": "PRONTA_NAO_EXECUTADA",
+  "operacoes_remotas": 0,
+  "pasta": "<LOCALAPPDATA>\\GRADIP\\P3-homologacao\\preparo-14333259e87147cb933988c1d72c9f2c",
+  "origem": "Resumo enviado pelo responsavel no chat em 23/11/2026; auditor nao acessou a pasta privada."
+}

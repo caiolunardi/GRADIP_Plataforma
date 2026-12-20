@@ -1,0 +1,10 @@
+{"suite":"gmail0046","caso":"M12-9 13 migrations aplicadas iguais às do 2a904de","esperado":"byte a byte","obtido":"iguais"}
+{"suite":"gmail0046","caso":"M12-9 0046 sobre o P3 povoado e reaplicação","esperado":"só a 0046 pendente; depois nenhuma","obtido":"conforme"}
+{"suite":"gmail0046","caso":"M12-9 dados do P3 povoado depois da 0046","esperado":"iguais; só as linhas da 0046 a mais","obtido":"conforme"}
+{"suite":"gmail0046","caso":"M12-9 catálogo, checksums e FK depois da 0046","esperado":"R-01 a R-05","obtido":"5/5"}
+{"suite":"gmail0046","caso":"M12-9 admissão inicial do responsável pelo --file do Wrangler","esperado":"aplicada uma vez; a segunda recusada sem mudança","obtido":"conforme"}
+{"suite":"gmail0046","caso":"M12-9 Worker do mandato 12 no P3 expandido","esperado":"Gmail admitido entra; contas antigas iguais; R-01 a R-05","obtido":"conforme"}
+{"suite":"gmail0046","caso":"M12-9 0001 a 0046 num D1 local vazio","esperado":"14 migrations; R-01 a R-05","obtido":"14 migrations; conforme"}
+{"suite":"transicao","caso":"P3-NB-02 0042 sem preflight, com tarefa EM_EXECUCAO","esperado":"falha no CHECK","obtido":"CHECK constraint failed"}
+{"suite":"transicao","caso":"P3-NB-02 preflight e tratamento com reserva vigente","esperado":"PARADA (saída 3) e tratamento recusado sem escrita","obtido":"PARADA (saída 3), tratamento recusado"}
+{"suite":"transicao","caso":"P3-NB-02 reservas vencidas tratadas e 0041 a 0046 aplicadas","esperado":"TRATAR, tratamento, OK, migrations aplicadas; e-mail ENVIO_INCERTO; tentativas preservadas","obtido":"TRATAR, OK, FALHA_DEFINITIVA/PENDENTE/FALHA_DEFINITIVA/PENDENTE/PENDENTE/CONCLUIDA, 6 tentativas"}

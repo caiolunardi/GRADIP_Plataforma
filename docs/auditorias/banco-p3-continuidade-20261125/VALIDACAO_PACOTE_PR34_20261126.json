@@ -1,0 +1,175 @@
+{
+  "data": "2026-11-26",
+  "rodada": "125",
+  "metodo": "REVISAO_DOCUMENTAL_E_VALIDACAO_LOCAL_DOS_ARQUIVOS_PUBLICADOS; SEM_NOVO_TESTE_PRODUTO",
+  "pr34_sha": "69298a2498d9411f5d529124b1ccb2154519950c",
+  "pr33_base_sha": "55c9deec094d7aa20981cd99b324e7b49a68de3d",
+  "arquivos_lidos": 15,
+  "arquivos_pacote": 14,
+  "hashes_bytes_conferidos": 13,
+  "arquivos": [
+    {
+      "arquivo": "README.md",
+      "bytes": 1164,
+      "bytes_confere": true,
+      "sha256": "99be8d475687552803b5c1d36544b563a216db63b3ca70cb8e7f229a857304cb",
+      "sha256_confere": true
+    },
+    {
+      "arquivo": "RELATORIO.md",
+      "bytes": 13217,
+      "bytes_confere": true,
+      "sha256": "96562876baac5b8b7c20b99c73c1ce009841a8b3676ecc8fb94c07310f869a79",
+      "sha256_confere": true
+    },
+    {
+      "arquivo": "conferencia-pos-limpeza-sanitizado.json",
+      "bytes": 1291,
+      "bytes_confere": true,
+      "sha256": "94a9f5ba768f0702377230af20384ddf5a052c3177281810f1400a50bfce221a",
+      "sha256_confere": true
+    },
+    {
+      "arquivo": "gate-docker-tentativa1-testes-sanitizado.log",
+      "bytes": 35,
+      "bytes_confere": true,
+      "sha256": "69afd624a613f35d3293322bd7beb20354699ad33bc83e0dc658f285398b5597",
+      "sha256_confere": true
+    },
+    {
+      "arquivo": "gate-docker-tentativa2-junit-sanitizado.xml",
+      "bytes": 11233,
+      "bytes_confere": true,
+      "sha256": "f62f01e618e62edeee03223af17e447cf9231fa8fa4ff8610bc09a0d1673d343",
+      "sha256_confere": true
+    },
+    {
+      "arquivo": "gate-docker-tentativa2-testes-sanitizado.log",
+      "bytes": 6341,
+      "bytes_confere": true,
+      "sha256": "400fb9dee4953e3234d95f1cc879dad8fda623a524032a0f76d6fec795a3754c",
+      "sha256_confere": true
+    },
+    {
+      "arquivo": "gate-docker.json",
+      "bytes": 2335,
+      "bytes_confere": true,
+      "sha256": "f503e61488373b6a10327047072936d15fe11b43300d1d909a2dc5bde390cfbb",
+      "sha256_confere": true
+    },
+    {
+      "arquivo": "gate-nativo-junit-sanitizado.xml",
+      "bytes": 8940,
+      "bytes_confere": true,
+      "sha256": "237b76754c53ffbd20ec21ad4052bb5a9199a177e28d9aa3a122c4e0683999c3",
+      "sha256_confere": true
+    },
+    {
+      "arquivo": "gate-nativo-testes-utf8-sanitizado.log",
+      "bytes": 6224,
+      "bytes_confere": true,
+      "sha256": "e35093c80040323f2dd437d837779e72b3a9db8938bdd739fd0e51682610a5eb",
+      "sha256_confere": true
+    },
+    {
+      "arquivo": "gate-nativo.json",
+      "bytes": 1208,
+      "bytes_confere": true,
+      "sha256": "7e67d7943bfae8be3fc6a283e35cf1c276b38930ab7c286005b8017b8c2243eb",
+      "sha256_confere": true
+    },
+    {
+      "arquivo": "inventario-contas-sanitizado.md",
+      "bytes": 4743,
+      "bytes_confere": true,
+      "sha256": "dee95be4e6b4e107791c59380614cbec29d1fa5386b2332d08498d0849171d3f",
+      "sha256_confere": true
+    },
+    {
+      "arquivo": "plano-medicoes-sanitizado.md",
+      "bytes": 3650,
+      "bytes_confere": true,
+      "sha256": "1b368e857baefc7450c2ad7b2d1796e5779b5c2e2da3071665f2c801412509ff",
+      "sha256_confere": true
+    },
+    {
+      "arquivo": "resultado-la-sanitizado.json",
+      "bytes": 3588,
+      "bytes_confere": true,
+      "sha256": "72246e82397a08d9893337ae06389999da5bc79f3d31f1f0707d46bf74413800",
+      "sha256_confere": true
+    }
+  ],
+  "junit": {
+    "gate-nativo-junit-sanitizado.xml": {
+      "casos": 53,
+      "nomes_unicos": 53,
+      "falhas": 0,
+      "erros": 0,
+      "pulados": 0
+    },
+    "gate-docker-tentativa2-junit-sanitizado.xml": {
+      "casos": 53,
+      "nomes_unicos": 53,
+      "falhas": 0,
+      "erros": 0,
+      "pulados": 0
+    }
+  },
+  "mesmos_53_nomes_nos_dois_junit": true,
+  "logs": {
+    "gate-nativo-testes-utf8-sanitizado.log": {
+      "tests": 53,
+      "pass": 53,
+      "fail": 0,
+      "skipped": 0
+    },
+    "gate-docker-tentativa2-testes-sanitizado.log": {
+      "tests": 53,
+      "pass": 53,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "git": {
+    "code_unchanged": true,
+    "only_runner_and_package": true,
+    "runner_commit_files": [
+      "laboratorio/p3-externo/testes/Rodar-Testes.ps1"
+    ],
+    "runner_parent": [
+      "55c9deec094d7aa20981cd99b324e7b49a68de3d"
+    ],
+    "evidence_parent": [
+      "89b0c7d3f0076147b69c913ca59cdee4fcc597d5"
+    ]
+  },
+  "la": {
+    "tentativas": 1,
+    "http": 10,
+    "retorno_FAIL_exit2_preservado": true,
+    "limpeza": "CONFIRMADA",
+    "catalogo": "5/5",
+    "migrations": 14,
+    "violacoes_fk": 0,
+    "digest_preservacao_igual_em_quatro_retratos": true
+  },
+  "sanitizacao_busca_de_padroes": {
+    "resultado": "SEM_OCORRENCIAS_DOS_PADROES_VERIFICADOS",
+    "nao_e_prova_absoluta": true
+  },
+  "errata_nao_bloqueante": {
+    "campo": "MANIFESTO_PACOTE.destino.base e README base pretendida",
+    "registrado": "main",
+    "base_efetiva_pr34": "audit/chatgpt-p3-la-20261126",
+    "sha_base_efetivo": "55c9deec094d7aa20981cd99b324e7b49a68de3d"
+  },
+  "limites": [
+    "Hashes de originais privados sao referencias do executor; os originais nao foram acessados pelo revisor",
+    "D1/Google/Windows/Docker do executor nao foram inspecionados diretamente pelo revisor",
+    "base_digest Docker continua null; nenhuma reconstrucao inventada",
+    "Gate local nao fecha OAuth real"
+  ],
+  "operacoes_remotas_D1_Google_revisor": 0,
+  "novas_execucoes_produto_revisor": 0
+}

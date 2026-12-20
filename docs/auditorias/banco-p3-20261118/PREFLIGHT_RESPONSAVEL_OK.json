@@ -1,0 +1,14 @@
+{
+  "preflight_p3": "OK",
+  "revisao": "2a904de5e6c2fe79e2bd1e6343dda56e241f8c39",
+  "banco": "gradip-homologacao",
+  "conta_confirmada": true,
+  "nome_confirmado": true,
+  "uuid_confirmado": true,
+  "somente_leitura": true,
+  "tem_0042": 0,
+  "em_execucao": 0,
+  "vigentes": 0,
+  "vencidas": 0,
+  "motivo": null
+}

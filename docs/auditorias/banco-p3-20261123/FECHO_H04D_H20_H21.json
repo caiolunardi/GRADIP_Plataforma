@@ -1,0 +1,83 @@
+{
+  "rodada": "109",
+  "data": "2026-11-24",
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "resultado": "H04d_H20_H21_ENCERRADOS_COM_PROVAS_REAIS_REUTILIZADAS",
+  "fontes": [
+    "JSON do diagnostico remoto executado pelo responsavel no chat",
+    "JSON de login/recusas iniciais e imagens do painel administrador",
+    "Roteiro original P3_HOMOLOGACAO.md do produto fixado"
+  ],
+  "prova_integral": "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
+  "criterios": {
+    "H-04d": {
+      "estado": "ENCERRADO",
+      "sequencias": [
+        78,
+        79,
+        82,
+        83,
+        84
+      ],
+      "prova": "Sem perfil, leitura/escrita negadas; pes.LEITOR concede leitura na mesma sessao e escrita continua negada."
+    },
+    "H-20": {
+      "estado": "ENCERRADO",
+      "sequencias": [
+        78,
+        79,
+        84,
+        88,
+        89,
+        90
+      ],
+      "prova": "HTTP403 NEGADO/PERFIL_SEM_OPERACAO no navegador e eventos ACE.ACESSO.NEGAR no D1."
+    },
+    "H-21": {
+      "estado": "ENCERRADO",
+      "sequencias": [
+        85,
+        87,
+        88,
+        90,
+        92
+      ],
+      "prova": "Sessao inicial encerrada REVOGACAO no exato instante da revogacao; novo login e leitura negada com evento; nova sessao encerrada SAIDA."
+    }
+  },
+  "conferencias": {
+    "leitura_com_perfil_entre_concessao_e_revogacao": true,
+    "leitura_sucesso_com_leitor": true,
+    "recusas_antes_do_perfil": true,
+    "escrita_com_leitor_recusada": true,
+    "sessao_inicial_encerrada_pela_revogacao": true,
+    "novo_login_posterior": true,
+    "leituras_negadas_apos_novo_login": true,
+    "saidas_confirmadas": true,
+    "estado_final_limpo": true,
+    "catalogo_e_integridade": true
+  },
+  "correcao_do_diagnostico": "A sequencia inicial estava correta. A leitura original foi SUCESSO (seq83), antes da revogacao(seq85). Depois houve outro login(seq87) e recusas referenciadas(seq88-90). O lookup da consulta anterior so buscava recusa na chave original, que continha o SUCESSO, e nao reconhecia os eventos que apontavam execucao_pedida. Hipotese anterior de revogacao antes da primeira leitura retirada.",
+  "resumos_originais": "Preservados, inclusive painel INTERROMPIDO e DIVERGENTE do fecho estrito. Nao reescrever esses retornos como OK.",
+  "tentativa_nova": "PREPARADA_PRIVADAMENTE_SEM_BASE_LIBERADA_SEM_EXECUCOES_REMOTAS; NAO_EXECUTAR",
+  "limites": [
+    "Nao equivale a executar as etapas extras revogada_leitura/novo_login_leitura com os UUIDs originalmente previstos: criterio H21 comprovado por novos eventos referenciados apos novo login real.",
+    "Nao fecha replay de cookie depois do logout(H10), outras linhas L2, guarda C12 ou H43.",
+    "nova_tentativa_liberada=false no diagnostico foi preservado: nao existe necessidade de nova tentativa."
+  ],
+  "estado_final": {
+    "admissao_vinculada": 1,
+    "perfis_ativos_teste": 0,
+    "sessoes_ativas_teste": 0,
+    "perfis_admin": 3,
+    "admin_vinculado": 1,
+    "atribuicao_existente": 1,
+    "alvos_existentes": 0,
+    "execucoes_existentes": 6,
+    "marco_seq": 93
+  },
+  "operacoes_remotas_pelo_auditor": 0,
+  "alteracao_produto": false,
+  "merge": false,
+  "deploy": false
+}

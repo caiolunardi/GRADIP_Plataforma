@@ -1,0 +1,6 @@
+{"caso":"completo","ok":true,"SELECTs_fecho":2,"gravacoes":0}
+{"caso":"aguarda-recusa","ok":true,"SELECTs_fecho":2,"gravacoes":0}
+{"caso":"aguarda-rotina","ok":true,"SELECTs_fecho":2,"gravacoes":0}
+{"caso":"divergente","ok":true,"SELECTs_fecho":2,"gravacoes":0}
+{"caso":"falha-na-segunda-leitura","ok":true,"SELECTs_fecho":2,"gravacoes":0}
+{"controles":5,"ok":5,"falhos":0,"Wrangler":"SIMULADO","SQLite":"REAL_EM_MEMORIA","operacoes_remotas":0}

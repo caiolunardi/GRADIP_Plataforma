@@ -1,0 +1,81 @@
+{
+  "rodada": "111",
+  "data": "2026-11-24",
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "fonte": "JSONs do PowerShell e imagem do painel apresentados pelo responsavel no chat; sem UUIDs, email, token ou cookie",
+  "painel_assinatura": {
+    "assinatura_login_p3": "EM_ANDAMENTO",
+    "h07": "OK",
+    "assinatura_alterada_bytes": 1,
+    "checkpoint_d1": "PENDENTE",
+    "provas": [
+      {
+        "etapa": "assinatura_alterada",
+        "http": 401,
+        "resposta": null,
+        "erro": "ASSINATURA_INVALIDA",
+        "ok": true
+      }
+    ],
+    "sessao_encerrada": false
+  },
+  "checkpoint_recebido": {
+    "checkpoint_h07_p3": "OK",
+    "somente_leitura": true,
+    "registros_de_acesso_sem_mudanca": true,
+    "h08": "OK",
+    "credenciais_lidas": false
+  },
+  "conferencia_global_original": {
+    "conferencia_autenticacao_p3": "DIVERGENTE",
+    "somente_leitura": true,
+    "banco": "gradip-homologacao",
+    "revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+    "h08": {
+      "h08": "OK",
+      "credenciais": "OMITIDAS",
+      "provas": [
+        {
+          "caso": "origem",
+          "http": 403,
+          "motivo": "ORIGEM_NAO_PERMITIDA",
+          "ok": true
+        },
+        {
+          "caso": "cabecalho",
+          "http": 403,
+          "motivo": "CABECALHO_AUSENTE",
+          "ok": true
+        },
+        {
+          "caso": "conteudo",
+          "http": 403,
+          "motivo": "TIPO_DE_CONTEUDO",
+          "ok": true
+        }
+      ]
+    },
+    "h07_registros_inalterados_antes_do_login": true,
+    "provas_d1": {
+      "logins": 0,
+      "saidas": 0,
+      "eventos_total": 0,
+      "sessoes_equipe_encerradas": 0
+    },
+    "admissao_vinculada": 1,
+    "perfis_teste": 0,
+    "sessoes_ativas": 0,
+    "novas_identidades": 0,
+    "novas_sessoes": 0,
+    "catalogo": "5/5",
+    "migrations": 14,
+    "violacoes_fk": 0,
+    "credenciais_lidas": false,
+    "provas_navegador": "CONFERIR_COM_JSONS_EQUIPE_E_ALUNO"
+  },
+  "continuacao_posterior": {
+    "continuacao_autenticacao_p3": "INTERROMPIDA",
+    "motivo": "VOLTE_A_GUIA_EQUIPE_ORIGINAL_SEM_RECARREGAR"
+  },
+  "observacao": "A conferencia geral exigia um login valido e H09 ainda nao executados; seu DIVERGENTE e preservado. O painel H07 e o checkpoint anteriores comprovam H07, e as tres respostas HTTP comprovam H08. Nao fechar H09/H10 com estes retornos."
+}

@@ -1,0 +1,2319 @@
+{
+  "data": "2026-11-27",
+  "rodada": "128",
+  "produto_revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "fonte_criterios": "docs/banco/ensaios/P3_HOMOLOGACAO.md",
+  "sem_dados_pessoais_reais": true,
+  "criterio_de_fechamento": "Cada linha exige as provas remotas do roteiro. Testes locais, preparos e sucessos parciais nao encerram automaticamente a linha.",
+  "local": {
+    "testes_originais": "178/178",
+    "fonte": "docs/banco/ensaios/P3.md",
+    "google": "SIMULADO_NA_SUITE_LOCAL",
+    "limite": "Nao confundir com os 54 cenarios de homologacao real."
+  },
+  "totais": {
+    "cenarios_h": 54,
+    "ensaios_e": 7,
+    "lotes": 7,
+    "funcionais": {
+      "PARCIAL": 3,
+      "ENCERRADO": 33,
+      "PENDENTE": 17,
+      "ENCERRADO_COM_ERRATA": 1
+    },
+    "operacionais": {
+      "PENDENTE": 3,
+      "PARCIAL": 2,
+      "ENCERRADO": 1,
+      "CONDICIONAL_NAO_ACIONADO": 1
+    },
+    "E6_condicional": true
+  },
+  "lotes": [
+    {
+      "id": "L1",
+      "nome": "Envio de arquivos",
+      "h": [
+        "H-42",
+        "H-43",
+        "H-46",
+        "H-51",
+        "H-52",
+        "H-53",
+        "H-54",
+        "H-55",
+        "H-56"
+      ],
+      "e": [
+        "E-4"
+      ],
+      "dependencias": "Conta Gmail de teste, portais e adaptador ja configurados; vencimento e retomada usam o prazo real. Revogar a admissao apenas depois dos ensaios que ainda a utilizam."
+    },
+    {
+      "id": "L2",
+      "nome": "Login, sessoes e permissoes",
+      "h": [
+        "H-04a",
+        "H-04b",
+        "H-04c",
+        "H-04d",
+        "H-04e",
+        "H-04f",
+        "H-04g",
+        "H-05",
+        "H-06",
+        "H-07",
+        "H-08",
+        "H-09",
+        "H-10",
+        "H-11",
+        "H-12",
+        "H-13",
+        "H-20",
+        "H-21",
+        "H-22",
+        "H-25",
+        "H-26",
+        "H-48"
+      ],
+      "e": [],
+      "dependencias": "Receitas conjuntas com contas ficticias e perfis temporarios. Contas Gmail sem admissao e segundo cliente OAuth quando exigidos; credenciais apenas no navegador/preparo privado. Lancar esperas de token/sessao cedo e conferir depois."
+    },
+    {
+      "id": "L3",
+      "nome": "Workspace e escopo de setor",
+      "h": [
+        "H-01",
+        "H-02",
+        "H-03",
+        "H-04h",
+        "H-23",
+        "H-24",
+        "H-49",
+        "H-50"
+      ],
+      "e": [],
+      "dependencias": "Contas reais de teste dos tipos previstos e dominio externo, quando disponiveis. Ausencia de conta exigida e registrada como pendencia, nunca como aprovado.",
+      "nota_rodada125": "H23/H24 encerrados por LA sintetico na API; os demais cenarios de Workspace/Gmail continuam pendentes."
+    },
+    {
+      "id": "L4",
+      "nome": "Fila e servicos Google",
+      "h": [
+        "H-30",
+        "H-31",
+        "H-32",
+        "H-33",
+        "H-34",
+        "H-41",
+        "H-44",
+        "H-47"
+      ],
+      "e": [],
+      "dependencias": "H31(sete tipos),H33,H34,H44,H47 encerrados nas rodadas anteriores. H30,H32,H41 permanecem nao executados; respeitar restricoes de alvo/tarefa e teto de dois emails ja esgotado. Nenhum novo ensaio L4 nesta revisao."
+    },
+    {
+      "id": "L5",
+      "nome": "Auditoria e reconciliacao",
+      "h": [
+        "H-35",
+        "H-36",
+        "H-38",
+        "H-40",
+        "H-45"
+      ],
+      "e": [
+        "E-3"
+      ],
+      "dependencias": "Planilha de ancoras, navegacao auditada, objetos ficticios e ciclo de paginacao. As alteracoes de arquivo/ancora sao feitas apenas no ensaio e precisam de plano de recuperacao."
+    },
+    {
+      "id": "L6",
+      "nome": "Recuperacao do D1",
+      "h": [
+        "H-37"
+      ],
+      "e": [],
+      "dependencias": "Time Travel exige preparo de recuperacao, alvo e autorizacao operacional especifica conforme D-040. Nao restaurar o banco que guarda as provas atuais sem esse preparo."
+    },
+    {
+      "id": "L7",
+      "nome": "Observacao e operacao",
+      "h": [
+        "H-39"
+      ],
+      "e": [
+        "E-1",
+        "E-2",
+        "E-5",
+        "E-7"
+      ],
+      "dependencias": "Observacao de gatilho/cotas/custo e recibos. H-39 exige registro antigo e conferencia no 31o dia, ou pendencia explicita conforme o roteiro; nao encurtar o prazo para simular aprovacao."
+    }
+  ],
+  "funcionais": [
+    {
+      "id": "H-01",
+      "cenario": "conta de servidor do domínio, e-mail em `pes_emails`",
+      "esperado": "200; cookie `__Host-gradip_sessao` com HttpOnly, Secure, SameSite=Strict; `vinculacao` AUTOMATICA (só as operações da própria conta até a confirmação, H-50); `ace_sessoes.token_hash` com 64 hexadecimais e nenhum token no banco nem no log",
+      "lote": "L3",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_T49U_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/T49U_RELATO_SANITIZADO_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_T49U_20261127.json"
+      ],
+      "falta": "Login AUTOMATICA, cookie HttpOnly/Secure e armazenamento por hash relatados. Falta ler SameSite inteiro e registrar somente atributos/booleanos do contrato do cookie e do hash64hex, sem valores. Pode complementar em login controlado do mesmo runtime, sem desfazer o vínculo MANUAL nem repetir o bloco.",
+      "natureza_evidencia_128": "RELATO_EXECUTOR_REVISADO_DOCUMENTALMENTE; SEM_LEITURA_D1_GOOGLE_PELO_REVISOR"
+    },
+    {
+      "id": "H-02",
+      "cenario": "conta do domínio sem e-mail cadastrado",
+      "esperado": "200; `vinculacao` PENDENTE; só operações CONTA_INSTITUCIONAL",
+      "lote": "L3",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_T49U_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/T49U_RELATO_SANITIZADO_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_T49U_20261127.json"
+      ],
+      "aceite_128": "Conta institucional sem cadastro: login 200/PENDENTE; leitura de perfil 403/PERFIL_SEM_OPERACAO; sessões encerradas por SAIDA. Aceite documental do relato do executor, sem consulta independente ao D1.",
+      "natureza_evidencia_128": "RELATO_EXECUTOR_REVISADO_DOCUMENTALMENTE; SEM_LEITURA_D1_GOOGLE_PELO_REVISOR"
+    },
+    {
+      "id": "H-03",
+      "cenario": "conta de aluno: anotar o `hd` real",
+      "esperado": "200 se o domínio do aluno está em `DOMINIOS_PERMITIDOS`; registrar o valor do `hd` para a configuração da produção",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "200 se o domínio do aluno está em `DOMINIOS_PERMITIDOS`; registrar o valor do `hd` para a configuração da produção"
+    },
+    {
+      "id": "H-04a",
+      "cenario": "Gmail sem admissão (receita `p3_gmail.json`)",
+      "esperado": "403 NEGADO `CONTA_NAO_ADMITIDA`; nenhuma conta, sessão ou evento; uma linha em `ace_entradas_recusadas` com `DOMINIO_NAO_PERMITIDO` e o domínio vazio",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "403 NEGADO `CONTA_NAO_ADMITIDA`; nenhuma conta, sessão ou evento; uma linha em `ace_entradas_recusadas` com `DOMINIO_NAO_PERMITIDO` e o domínio vazio"
+    },
+    {
+      "id": "H-04b",
+      "cenario": "o responsável cria a pessoa fictícia e admite o Gmail de teste (`ACE.ADMISSAO.CONCEDER`)",
+      "esperado": "SUCESSO; `ace_admissoes` com `identidade_id` NULL; na trilha, o e-mail omitido",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/ADMISSAO_GMAIL_ENVIO_REAL.json",
+        "docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "alcance": "Leitura real da trilha e codigo original fixado: identidade NULL na concessao reconstruida historicamente, nao observada no estado atual ja consumido. Email omitido comprovado por valores/detalhes da trilha."
+    },
+    {
+      "id": "H-04c",
+      "cenario": "primeiro login do Gmail admitido, sem `hd`",
+      "esperado": "200, `vinculacao` MANUAL; a conta com a pessoa da admissão e `dominio_hospedado` NULL; a admissão com `identidade_id` da conta e `consumida_em`",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "alcance": "Primeiro login Google ja executado, auditado como MANUAL, sem hd; pessoa/identidade e consumo da admissao conferidos por leitura, sem novo login."
+    },
+    {
+      "id": "H-04d",
+      "cenario": "o Gmail admitido, sem perfil e depois com `pes.LEITOR`",
+      "esperado": "sem perfil: `PERFIL_SEM_OPERACAO`; com o perfil: lê, e escrever continua `PERFIL_SEM_OPERACAO`",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "FECHO_H04D_H20_H21.json",
+        "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
+        "PERMISSOES_ENCERRADAS.md"
+      ],
+      "falta": null,
+      "observacao": "Provas reais existentes reaproveitadas; sequencia inicial correta e novo login negado apos revogacao. Recusas referenciadas ao pedido original reconhecidas no diagnostico."
+    },
+    {
+      "id": "H-04e",
+      "cenario": "o responsável revoga a admissão (`ACE.ADMISSAO.REVOGAR`) com a sessão do Gmail aberta",
+      "esperado": "SUCESSO; a conta bloqueada e a sessão encerrada (`BLOQUEIO`), na mesma trilha; a operação seguinte do Gmail: NEGADO `CONTA_BLOQUEADA`",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-la-homologacao-20261126/resultado-la-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/conferencia-pos-limpeza-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/RELATORIO.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR34_FECHO_LA_20261126.md"
+      ],
+      "falta": "",
+      "metodo_de_prova": "API hospedada: revogacao de admissao consumida e sessao sinteticas; bloqueio/encerramento no mesmo instante da revogacao, trilha e proxima operacao CONTA_BLOQUEADA.",
+      "limites_de_aceite": "Equivalencia sintetica aceita somente para o comportamento de revogacao. Concessao/primeiro login continuam nas provas historicas H04b/H04c; novo login revogado H04f e corrida H48 permanecem pendentes."
+    },
+    {
+      "id": "H-04f",
+      "cenario": "novo login do Gmail revogado",
+      "esperado": "403 `CONTA_BLOQUEADA`, com evento",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "403 `CONTA_BLOQUEADA`, com evento"
+    },
+    {
+      "id": "H-04g",
+      "cenario": "outro Gmail sem admissão (receita `p3_gmail_recusas.json`)",
+      "esperado": "como o H-04a",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "como o H-04a"
+    },
+    {
+      "id": "H-04h",
+      "cenario": "conta Workspace de domínio fora de `DOMINIOS_PERMITIDOS`",
+      "esperado": "401 `DOMINIO_NAO_PERMITIDO` e uma linha em `ace_entradas_recusadas` com o `hd` (se não houver conta assim, anotar como pendente)",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "401 `DOMINIO_NAO_PERMITIDO` e uma linha em `ace_entradas_recusadas` com o `hd` (se não houver conta assim, anotar como pendente)"
+    },
+    {
+      "id": "H-05",
+      "cenario": "token emitido para outro cliente (um segundo cliente OAuth de teste no G-1)",
+      "esperado": "401 `CLIENTE_INCORRETO`, linha em `ace_entradas_recusadas`, sem conta nem sessão",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "401 `CLIENTE_INCORRETO`, linha em `ace_entradas_recusadas`, sem conta nem sessão"
+    },
+    {
+      "id": "H-06",
+      "cenario": "token vencido (guardado da página por mais de 1 h)",
+      "esperado": "401 `TOKEN_EXPIRADO`",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_T49U_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/T49U_RELATO_SANITIZADO_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_T49U_20261127.json"
+      ],
+      "aceite_128": "Credencial Google real reapresentada 213s após exp, além da margem original60s; 401/TOKEN_EXPIRADO e recusa relatada, sem sessão nova. Aceite documental do relato, sem credencial recebida pelo revisor.",
+      "natureza_evidencia_128": "RELATO_EXECUTOR_REVISADO_DOCUMENTALMENTE; SEM_LEITURA_D1_GOOGLE_PELO_REVISOR"
+    },
+    {
+      "id": "H-07",
+      "cenario": "token alterado à mão (um byte da assinatura)",
+      "esperado": "401 `ASSINATURA_INVALIDA`; nada no banco",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "FECHO_H07_H08.json",
+        "PROVAS_H07_H08_RESPONSAVEL.json"
+      ],
+      "falta": null,
+      "observacao": "Provas HTTP reais e checkpoint apresentados pelo responsavel; fecho geral parcial nao anula estes criterios."
+    },
+    {
+      "id": "H-08",
+      "cenario": "requisição de outra origem, sem `X-Gradip-Requisicao` ou com `text/plain`",
+      "esperado": "403 `ORIGEM_NAO_PERMITIDA`, `CABECALHO_AUSENTE`, `TIPO_DE_CONTEUDO`",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "FECHO_H07_H08.json",
+        "PROVAS_H07_H08_RESPONSAVEL.json"
+      ],
+      "falta": null,
+      "observacao": "Provas HTTP reais e checkpoint apresentados pelo responsavel; fecho geral parcial nao anula estes criterios."
+    },
+    {
+      "id": "H-09",
+      "cenario": "cookie da equipe apresentado no portal do aluno",
+      "esperado": "403 `PORTAL_DIVERGENTE`",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "alcance": "Protocolo HTTP remoto com sessao sintetica auditada; provas anteriores de Google/cookie no navegador reutilizadas. Sem novo login OAuth ou nova prova de SameSite/HttpOnly."
+    },
+    {
+      "id": "H-10",
+      "cenario": "saída",
+      "esperado": "200; cookie apagado; o cookie antigo dá NEGADO `SESSAO_INVALIDA`, com evento",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/LOGIN_REAL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/RECUSAS_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "alcance": "Protocolo HTTP remoto com sessao sintetica auditada; provas anteriores de Google/cookie no navegador reutilizadas. Sem novo login OAuth ou nova prova de SameSite/HttpOnly."
+    },
+    {
+      "id": "H-11",
+      "cenario": "sessão expirada: `SESSAO_EQUIPE_MINUTOS` = 5 só para o ensaio",
+      "esperado": "depois de 5 min, NEGADO `SESSAO_INVALIDA`; a rotina de 5 em 5 min encerra com EXPIRACAO; voltar a 480 depois",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_H11_H13_H43_REVISAO.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR27_PR28_PR29.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/grokbot/B1_RESULTADO_T1_20261125.json"
+      ],
+      "falta": "",
+      "alcance": {
+        "status": "ENCERRADO",
+        "prova": "API_HOSPEDADA_D1_REMOTO_CRON_REAL_RELATADOS",
+        "prazo_sessao_fixture_min": 5,
+        "global_equipe_min": 480,
+        "antes_http": 202,
+        "depois_http": 403,
+        "motivo": "SESSAO_INVALIDA",
+        "cron": "EXPIRACAO",
+        "limpeza": "CONFIRMADA_PELO_EXECUTOR",
+        "limitacao": "Sessao sintetica auditada; nao e novo login Google nem alteracao da configuracao global."
+      }
+    },
+    {
+      "id": "H-12",
+      "cenario": "conta bloqueada (`ACE.IDENTIDADE.BLOQUEAR`)",
+      "esperado": "sessões encerradas; novo login NEGADO `CONTA_BLOQUEADA`, com evento",
+      "lote": "L2",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-la-homologacao-20261126/resultado-la-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/conferencia-pos-limpeza-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/RELATORIO.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR34_FECHO_LA_20261126.md"
+      ],
+      "falta": "Prova de novo login Google real apos bloqueio, com evento e correlacao da identidade real ensaiada ao seu bloqueio. A conta sintetica do LA nao tem credencial Google real; nao basta fazer login em outra conta sem demonstrar essa correlacao. Nao repetir LA.",
+      "metodo_de_prova": "LA sintetico: bloqueio pela API, duas sessoes encerradas e cookie antigo recusado; sem novo login Google real."
+    },
+    {
+      "id": "H-13",
+      "cenario": "custo de `ultimo_uso_em`",
+      "esperado": "uma escrita por sessão a cada 5 min no máximo; anotar linhas escritas por hora de uso",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_H11_H13_H43_REVISAO.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR27_PR28_PR29.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/grokbot/B1_RESULTADO_T1_20261125.json"
+      ],
+      "falta": "",
+      "alcance": {
+        "status": "ENCERRADO",
+        "sondas": 18,
+        "duracao_min": 18.1,
+        "mudancas_observadas": 3,
+        "intervalos_min": [
+          5.45,
+          5.33,
+          5.33
+        ],
+        "taxa_observada_linhas_hora": 9.9,
+        "metrica_fisica": {
+          "janela_horas": 1,
+          "execucoes_update": 27,
+          "linhas_gravadas_banco_inteiro": 4,
+          "escopo": "AGREGADA_POR_FORMA_DE_CONSULTA"
+        },
+        "limitacao": "A quarta linha nao e atribuivel a fixture; nao apresentar a agregacao como contador fisico exato da sessao."
+      }
+    },
+    {
+      "id": "H-20",
+      "cenario": "perfil sem a operação",
+      "esperado": "403 NEGADO `PERFIL_SEM_OPERACAO`; evento `ACE.ACESSO.NEGAR`",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "FECHO_H04D_H20_H21.json",
+        "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
+        "PERMISSOES_ENCERRADAS.md"
+      ],
+      "falta": null,
+      "observacao": "Provas reais existentes reaproveitadas; sequencia inicial correta e novo login negado apos revogacao. Recusas referenciadas ao pedido original reconhecidas no diagnostico."
+    },
+    {
+      "id": "H-21",
+      "cenario": "atribuição revogada",
+      "esperado": "sessões encerradas pela revogação; com novo login, NEGADO; evento",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "FECHO_H04D_H20_H21.json",
+        "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
+        "PERMISSOES_ENCERRADAS.md"
+      ],
+      "falta": null,
+      "observacao": "Provas reais existentes reaproveitadas; sequencia inicial correta e novo login negado apos revogacao. Recusas referenciadas ao pedido original reconhecidas no diagnostico."
+    },
+    {
+      "id": "H-22",
+      "cenario": "atribuição com `fim_em` passado",
+      "esperado": "NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "alcance": "Servico original preparando em Node; guarda/unidade SQL original no D1 remoto por import Wrangler. Falha deterministica representa plano ja preparado/pagina aberta; sem novo HTTP/OAuth/browser ou DB.batch no Worker publicado."
+    },
+    {
+      "id": "H-23",
+      "cenario": "escopo: conta de setor abre a ficha de pessoa sem vínculo na unidade",
+      "esperado": "NEGADO `FORA_DO_ESCOPO`",
+      "lote": "L3",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-la-homologacao-20261126/resultado-la-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/conferencia-pos-limpeza-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/RELATORIO.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR34_FECHO_LA_20261126.md"
+      ],
+      "falta": "",
+      "metodo_de_prova": "API hospedada: conta de setor e sessao sinteticas proprias; leitura dentro da unidade e FORA_DO_ESCOPO fora; eventos conferidos pelo executor no D1 remoto.",
+      "limites_de_aceite": "Equivalencia sintetica aceita para a guarda de escopo; nao comprova login Workspace nem H49."
+    },
+    {
+      "id": "H-24",
+      "cenario": "**DP-02**: conta de setor com atribuição `ins.ADMINISTRADOR` dada por engano tenta `INS.HABILITACAO.SALVAR`",
+      "esperado": "NEGADO `CONTA_DE_SETOR`, com evento; nada muda; a leitura no escopo continua",
+      "lote": "L3",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-la-homologacao-20261126/resultado-la-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/conferencia-pos-limpeza-sanitizado.json",
+        "docs/auditorias/banco-p3-la-homologacao-20261126/RELATORIO.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR34_FECHO_LA_20261126.md"
+      ],
+      "falta": "",
+      "metodo_de_prova": "API hospedada: conta de setor sintetica com ins.ADMINISTRADOR; CONTA_DE_SETOR, sem alvo/alteracao de negocio, leitura no escopo preservada e evento.",
+      "limites_de_aceite": "Equivalencia sintetica aceita para DP02 na API; nao comprova admissao/primeiro login da terceira conta Gmail (H49)."
+    },
+    {
+      "id": "H-25",
+      "cenario": "**C12**: com a página aberta e a checagem prévia feita, o responsável revoga a atribuição pela segunda conta; a primeira envia a alteração",
+      "esperado": "NEGADO no batch (`ATRIBUICAO_REVOGADA`), o instante do evento é o do banco; nada do negócio muda",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "alcance": "Servico original preparando em Node; guarda/unidade SQL original no D1 remoto por import Wrangler. Falha deterministica representa plano ja preparado/pagina aberta; sem novo HTTP/OAuth/browser ou DB.batch no Worker publicado."
+    },
+    {
+      "id": "H-26",
+      "cenario": "**C13**: atribuição com `fim_em` um minuto à frente; enviar a alteração depois desse minuto, com a página carregada antes",
+      "esperado": "NEGADO `ATRIBUICAO_FORA_DA_VIGENCIA`, com o instante da decisão depois de `fim_em`",
+      "lote": "L2",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "alcance": "Servico original preparando em Node; guarda/unidade SQL original no D1 remoto por import Wrangler. Falha deterministica representa plano ja preparado/pagina aberta; sem novo HTTP/OAuth/browser ou DB.batch no Worker publicado."
+    },
+    {
+      "id": "H-30",
+      "cenario": "token do adaptador com outro público (script ligado a outro projeto) ou de outra conta (ciclo executado por uma segunda conta)",
+      "esperado": "401 `CLIENTE_INCORRETO`, ou NEGADO `CLIENTE_NAO_AUTORIZADO` com evento",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "401 `CLIENTE_INCORRETO`, ou NEGADO `CLIENTE_NAO_AUTORIZADO` com evento",
+      "execucao_rodada_122": {
+        "estado": "NAO_EXECUTADO",
+        "razao": "Fora das restricoes desta rodada; sem segunda conta/projeto autorizado para este cenario."
+      }
+    },
+    {
+      "id": "H-31",
+      "cenario": "uma tarefa de teste de cada tipo de `int_tipos_tarefa`: `DRIVE.PASTA.CRIAR`, `DRIVE.ARQUIVO.ENVIAR`, `DRIVE.ARQUIVO.MOVER`, `DOCS.DOCUMENTO.GERAR`, `GMAIL.MENSAGEM.ENVIAR`, `AUD.ANCORA.EXPORTAR` e `DRIVE.CONFERENCIA.EXECUTAR`",
+      "esperado": "SUCESSO; o efeito no Drive, no Gmail ou na planilha; o retorno no módulo dono",
+      "lote": "L4",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/CICLO_PASTA_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/PASTA_VISUAL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_H31_S1_20261126.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR32_FECHO_H31_20261126.md",
+        "https://github.com/caiolunardi/GRADIP_Plataforma/blob/ae2a82ef8c1df9f64d94ef4ca9ae749895625544/docs/auditorias/banco-p3-b4-homologacao-20261126/PROPOSTA_FECHO_H31.md",
+        "https://github.com/caiolunardi/GRADIP_Plataforma/blob/ae2a82ef8c1df9f64d94ef4ca9ae749895625544/docs/auditorias/banco-p3-b4-homologacao-20261126/g7-correspondencia-sanitizado.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_PASTA_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "alcance_subtipos": {
+        "status": "ENCERRADO",
+        "tipos_cobertos": 7,
+        "tipos_exigidos": 7,
+        "prova_historica_reutilizada": {
+          "tipo": "DRIVE.PASTA.CRIAR",
+          "data": "2026-11-23",
+          "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+          "fonte": "8852fc168508f47f4226e422be309c645aab0ddb",
+          "tres_git_blobs_conferem": true,
+          "execucao_nova": false
+        },
+        "provas_B4": [
+          "DRIVE.ARQUIVO.ENVIAR",
+          "DRIVE.ARQUIVO.MOVER",
+          "DOCS.DOCUMENTO.GERAR",
+          "GMAIL.MENSAGEM.ENVIAR"
+        ],
+        "complemento": {
+          "AUD.ANCORA.EXPORTAR": {
+            "tarefas_concluidas": 3,
+            "seq_G7": [
+              39,
+              109,
+              123
+            ],
+            "hashes_conferem_com_D1": true,
+            "linhas_G7": 3,
+            "metodo": "CSV somente leitura relatado pelo executor"
+          },
+          "DRIVE.CONFERENCIA.EXECUTAR": {
+            "tarefas_concluidas": 3,
+            "itens_por_pagina": [
+              2,
+              8,
+              8
+            ],
+            "diferencas_retornadas": 0,
+            "resultado_json": "RETORNO_INTEIRO_SEM_RESUMIDO"
+          }
+        },
+        "limite": "Sete tipos cobertos por provas em datas/revisoes declaradas; nao sao sete novas execucoes do candidato GRA-2-A1.",
+        "confronto_formal_pendente": [],
+        "acao": "Nao repetir os sete tipos; preservar proveniencia historica."
+      }
+    },
+    {
+      "id": "H-32",
+      "cenario": "conclusão perdida: com uma tarefa de cada tipo na fila, executar `ensaioConclusaoPerdida` no editor (reserva e executa sem concluir) e, depois do fim da reserva, deixar o gatilho rodar",
+      "esperado": "a tentativa vencida fecha como `RESERVA_VENCIDA`; a nova acha o efeito pelo id da tarefa: um objeto só no Drive e uma linha só na planilha; o e-mail fica `ENVIO_INCERTO` e não sai de novo",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "a tentativa vencida fecha como `RESERVA_VENCIDA`; a nova acha o efeito pelo id da tarefa: um objeto só no Drive e uma linha só na planilha; o e-mail fica `ENVIO_INCERTO` e não sai de novo",
+      "execucao_rodada_122": {
+        "estado": "NAO_EXECUTADO",
+        "razao": "Teto de dois envios esgotado; exigiria outro envio real e retomada pelo gatilho."
+      }
+    },
+    {
+      "id": "H-33",
+      "cenario": "**INT-R05**: a equipe confere a caixa de teste e decide (`INT.TAREFA.REPROCESSAR` com `confirmar_reenvio: true`)",
+      "esperado": "só então um segundo envio, para o destino de teste; sem a confirmação, `REENVIO_NAO_CONFIRMADO`",
+      "lote": "L4",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md"
+      ],
+      "falta": "",
+      "alcance": {
+        "status": "ENCERRADO",
+        "recusa_sem_confirmacao": {
+          "http": 409,
+          "motivo": "REENVIO_NAO_CONFIRMADO",
+          "evento_seq": 149
+        },
+        "caixa_conferida_antes_de_confirmar": true,
+        "confirmacao": {
+          "http": 200,
+          "resultado": "SUCESSO",
+          "evento_seq": 151
+        },
+        "mensagens_H33_reais_recebidas": 1,
+        "envios_totais_B4": 2,
+        "alcance": "Decisao e guarda de reenvio com ENVIO_INCERTO sintetico. O primeiro envio da mensagem H33 nao existiu; o segundo envio total do B4 foi o unico envio real de H33. Nao comprova o cenario de conclusao perdida H32."
+      }
+    },
+    {
+      "id": "H-34",
+      "cenario": "destino fora de `DESTINOS_PERMITIDOS`",
+      "esperado": "a tarefa falha sem envio (`DESTINO_NAO_PERMITIDO`)",
+      "lote": "L4",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md"
+      ],
+      "falta": "",
+      "alcance": {
+        "status": "ENCERRADO",
+        "motivo": "DESTINO_NAO_PERMITIDO",
+        "mensagem_id_nulo": true,
+        "envios": 0,
+        "sentinela": {
+          "dominio": ".invalid",
+          "papel": "CCO"
+        },
+        "fonte_papel_sentinela": "b4.mjs da revisao 42959f8, plano de m_h34"
+      }
+    },
+    {
+      "id": "H-35",
+      "cenario": "**DP-09**: duas rotinas diárias seguidas (ou o gatilho de 06:15 e uma execução à mão)",
+      "esperado": "uma linha só na planilha G-7 por seq; a segunda exportação acha a mesma âncora",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "uma linha só na planilha G-7 por seq; a segunda exportação acha a mesma âncora"
+    },
+    {
+      "id": "H-36",
+      "cenario": "âncora divergente: editar à mão o hash da última linha da planilha e rodar a exportação de novo",
+      "esperado": "`ANCORA_DIVERGENTE`, sem sobrescrever",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "`ANCORA_DIVERGENTE`, sem sobrescrever"
+    },
+    {
+      "id": "H-37",
+      "cenario": "âncora que o banco restaurado não alcança: com a Time Travel do D1 de homologação, restaurar a um ponto anterior à última âncora (só com a autorização da D-040) e rodar a conferência",
+      "esperado": "`INALCANCADA` para a âncora nova; a anterior confere",
+      "lote": "L6",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "`INALCANCADA` para a âncora nova; a anterior confere",
+      "operacao_sensivel": "Restauracao D1; preparar alvo/backup e autorizacao D-040 antes da execucao"
+    },
+    {
+      "id": "H-38",
+      "cenario": "**DP-10**: abrir telas e fazer uma busca no portal da equipe",
+      "esperado": "`aud_navegacao` só com módulo, código e sessão; a busca com a forma e a contagem, sem o termo; a abertura da ficha em `aud_eventos`",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "`aud_navegacao` só com módulo, código e sessão; a busca com a forma e a contagem, sem o termo; a abertura da ficha em `aud_eventos`"
+    },
+    {
+      "id": "H-39",
+      "cenario": "expurgo da navegação",
+      "esperado": "só depois de 30 dias da recepção; anotar a data da primeira linha e conferir no 31º dia, ou encerrar como pendente",
+      "lote": "L7",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_T49U_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/T49U_RELATO_SANITIZADO_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_T49U_20261127.json"
+      ],
+      "falta": "Primeira recepção real27/11/2026 às12:07:32.663 BRT relatada. Falta comprovar retenção/expurgo natural: limiar de30dias em27/12 às12:07:32.663; primeira diária06:15 posterior, se mantido o cron, em28/12/2026. Não alterar datas/relógio.",
+      "restricao_temporal": "31o dia da recepcao, ou pendencia explicita conforme roteiro",
+      "natureza_evidencia_128": "RELATO_EXECUTOR_REVISADO_DOCUMENTALMENTE; SEM_LEITURA_D1_GOOGLE_PELO_REVISOR"
+    },
+    {
+      "id": "H-40",
+      "cenario": "reconciliação diária",
+      "esperado": "um `INT.RECONCILIACAO.EXECUTAR` e uma tarefa `DRIVE.CONFERENCIA.EXECUTAR` por dia; divergências sem repetição",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "um `INT.RECONCILIACAO.EXECUTAR` e uma tarefa `DRIVE.CONFERENCIA.EXECUTAR` por dia; divergências sem repetição"
+    },
+    {
+      "id": "H-41",
+      "cenario": "**P3-B-01**: tarefa `DOCS.DOCUMENTO.GERAR` com o modelo G-10 e todos os campos; interromper a execução no editor depois da cópia e deixar o gatilho repetir",
+      "esperado": "a cópia fica com `gradipEstado = COPIA` e a tarefa não conclui; a repetição completa a mesma cópia, sem marcadores `{{campo}}`, marca PRONTO e só então conclui; uma cópia só na pasta",
+      "lote": "L4",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "a cópia fica com `gradipEstado = COPIA` e a tarefa não conclui; a repetição completa a mesma cópia, sem marcadores `{{campo}}`, marca PRONTO e só então conclui; uma cópia só na pasta",
+      "execucao_rodada_122": {
+        "estado": "NAO_EXECUTADO",
+        "razao": "Adiado por decisao relatada t33u; insercao dirigida de tarefa no D1 nao autorizada."
+      }
+    },
+    {
+      "id": "H-42",
+      "cenario": "**P3-B-02**: envio direto com a resposta perdida (fechar a aba logo depois de enviar) e nova tentativa da página com o mesmo bilhete",
+      "esperado": "`TRANSFERENCIA_EM_CURSO` até 120 s; depois, conclusão com um arquivo só na pasta de recebidos e o documento NO_DRIVE; repetição depois da conclusão: `ja_concluido`",
+      "lote": "L1",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H42_H43_PARCIAL.json",
+        "docs/auditorias/banco-p3-20261123/RETOMADA_EDITOR_IMAGENS_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_RETOMADA_D1_RESPONSAVEL_PARCIAL.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RETOMADA_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "preparo": "docs/auditorias/banco-p3-20261123/RETOMADA_PROXIMO_PASSO.md"
+    },
+    {
+      "id": "H-43",
+      "cenario": "**P3-B-02**: bilhete vencido sem conclusão",
+      "esperado": "`BILHETE_VENCIDO`; na rotina diária, documento FALHA_TRANSFERENCIA e divergência `TRANSFERENCIA_NAO_CONCLUIDA`",
+      "lote": "L1",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H42_H43_PARCIAL.json",
+        "docs/auditorias/banco-p3-20261123/RETOMADA_EDITOR_IMAGENS_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_RETOMADA_D1_RESPONSAVEL_PARCIAL.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RETOMADA_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_H11_H13_H43_REVISAO.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_PR27_PR28_PR29.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/grokbot/H43_LEITURA_D1_20261125.json"
+      ],
+      "falta": "",
+      "preparo": "docs/auditorias/banco-p3-20261123/RETOMADA_PROXIMO_PASSO.md",
+      "alcance": {
+        "status": "ENCERRADO",
+        "documento_estado": "FALHA_TRANSFERENCIA",
+        "mudanca_auditada_rotina": 1,
+        "divergencia_transferencia": 1,
+        "divergencia_por_rotina": 1,
+        "drive_ausente": "PROVA_HISTORICA_24_11",
+        "nova_operacao_google": false,
+        "sha256_linha_d1_reproduzido": true,
+        "limitacao": "Ausencia Drive conferida antes da rotina; o fecho nao a apresenta como nova leitura posterior."
+      }
+    },
+    {
+      "id": "H-44",
+      "cenario": "**P3-B-04**: mensagem de teste com PARA, CC e CCO (os três em `DESTINOS_PERMITIDOS`)",
+      "esperado": "na caixa de PARA, o CC visível e o CCO ausente dos cabeçalhos; na caixa do CCO, a mensagem; CCO fora da lista: `DESTINO_NAO_PERMITIDO` sem envio",
+      "lote": "L4",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md"
+      ],
+      "falta": "",
+      "alcance": {
+        "status": "ENCERRADO",
+        "PARA_CC_visiveis_na_copia_PARA": true,
+        "CCO_ausente_na_copia_PARA": true,
+        "entrega_na_caixa_CCO": true,
+        "mesmo_Message_ID_atestado": true,
+        "recusa_CCO_fora_da_lista": "Reutilizada de H34; o sentinela e CCO no plano original.",
+        "incidente": "Copia CCO encontrada na lixeira; entrega demonstrada, causa da exclusao nao comprovada."
+      }
+    },
+    {
+      "id": "H-45",
+      "cenario": "**P3-B-03**: com mais de 100 itens NO_DRIVE no banco de teste, duas rotinas diárias",
+      "esperado": "a segunda página começa depois do último item da primeira (`payload.cobertura`); o ciclo fecha e recomeça",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "a segunda página começa depois do último item da primeira (`payload.cobertura`); o ciclo fecha e recomeça"
+    },
+    {
+      "id": "H-46",
+      "cenario": "**P3-NB-01**: PDF, PNG e JPEG fictícios pelo envio direto",
+      "esperado": "os três aceitos pelo `Utilities.base64Decode` real (Byte[] com sinal); um HTML com nome `.pdf` recusado com `FORMATO_NAO_ACEITO`; anotar o resultado sem conteúdo pessoal",
+      "lote": "L1",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_H46_E4.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_FORMATOS_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_FORMATOS_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "preparo": "docs/auditorias/banco-p3-20261123/FORMATOS_GMAIL_PROXIMO_PASSO.md"
+    },
+    {
+      "id": "H-47",
+      "cenario": "**P3-B-01, mandato 11**: tarefa `DOCS.DOCUMENTO.GERAR` com o modelo G-10 e `campos` sem um dos marcadores do modelo (e outra com `campos` vazio)",
+      "esperado": "FALHA_DEFINITIVA `CAMPOS_AUSENTES` com os nomes que faltam; uma cópia só, com `gradipEstado = COPIA` e o texto do modelo intacto (nenhuma troca); nenhuma marca PRONTO; o `getText()` real lê os marcadores como o simulador",
+      "lote": "L4",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md"
+      ],
+      "falta": "",
+      "alcance": {
+        "status": "ENCERRADO",
+        "casos": [
+          "campo DATA ausente",
+          "campos vazios"
+        ],
+        "resultado": "FALHA_DEFINITIVA",
+        "motivo": "CAMPOS_AUSENTES",
+        "Google_estado": "COPIA",
+        "marcadores_intactos": [
+          "NOME",
+          "CURSO",
+          "DATA"
+        ],
+        "PRONTO": false,
+        "metodo_Google": "Funcao temporaria de leitura no proprio projeto do adaptador; remocao relatada.",
+        "limite": "Nao comprova interrupcao e retomada da copia exigidas em H41."
+      }
+    },
+    {
+      "id": "H-48",
+      "cenario": "**C12 com Gmail**: com a página do Gmail admitido aberta e a checagem prévia feita, o responsável revoga a admissão; o Gmail envia uma alteração que o perfil dele permite",
+      "esperado": "NEGADO no batch (`CONTA_BLOQUEADA`), com evento; nada do negócio muda",
+      "lote": "L2",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "NEGADO no batch (`CONTA_BLOQUEADA`), com evento; nada do negócio muda"
+    },
+    {
+      "id": "H-49",
+      "cenario": "**DP-02 com Gmail**: admissão de uma terceira conta Gmail para a unidade de teste (`unidade_id`), com atribuição de escrita por engano",
+      "esperado": "entra MANUAL com a unidade; a escrita: NEGADO `CONTA_DE_SETOR`; a leitura no escopo continua",
+      "lote": "L3",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "entra MANUAL com a unidade; a escrita: NEGADO `CONTA_DE_SETOR`; a leitura no escopo continua"
+    },
+    {
+      "id": "H-50",
+      "cenario": "conta Workspace vinculada pelo e-mail institucional (AUTOMATICA), com a pessoa com perfil",
+      "esperado": "operação de perfil: NEGADO `VINCULO_NAO_CONFIRMADO`; depois de `ACE.IDENTIDADE.VINCULAR` pelo responsável, vale",
+      "lote": "L3",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_T49U_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/T49U_RELATO_SANITIZADO_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_T49U_20261127.json"
+      ],
+      "aceite_128": "Com pes.LEITOR e vínculo AUTOMATICA, leitura 403/VINCULO_NAO_CONFIRMADO; após ACE.IDENTIDADE.VINCULAR administrativa, leitura 200. Perfil temporário revogado às13:02:01. Aceite documental do relato.",
+      "natureza_evidencia_128": "RELATO_EXECUTOR_REVISADO_DOCUMENTALMENTE; SEM_LEITURA_D1_GOOGLE_PELO_REVISOR"
+    },
+    {
+      "id": "H-51",
+      "cenario": "**envio válido**: login com o Gmail de teste, PDF fictício de até 1 MB, botão \"emitir bilhete e enviar\"",
+      "esperado": "login 200 MANUAL; emitir SUCESSO; Web App: status 200, redirecionado a `script.googleusercontent.com`, resultado `{ok: true, erro: null, documento_id}`; um arquivo na pasta de recebidos com `gradipDocumento`, documento NO_DRIVE com o SHA-256 e o tamanho declarados. Sem cookie do Google no POST (credentials: 'omit'). Se o navegador bloquear por CORS, se o POST for ao login do Google ou se o resultado for `FALHA_TEMPORARIA` com o Worker sem nenhuma chamada (o `getIdentityToken` não saiu), anotar e parar: o B-01 fica reprovado no Google, e a alternativa é a da seção 0.1",
+      "lote": "L1",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H51_H52.json"
+      ],
+      "falta": ""
+    },
+    {
+      "id": "H-52",
+      "cenario": "**repetição** do mesmo envio (\"enviar de novo o bilhete atual\")",
+      "esperado": "`{ok: true, documento_id, ja_concluido: true}`; nenhum arquivo novo na pasta; `tentativas` do bilhete mais 1",
+      "lote": "L1",
+      "status": "ENCERRADO_COM_ERRATA",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H51_H52.json",
+        "docs/auditorias/banco-p3-20261123/OBS_H52_CONTADOR_TRANSFERENCIAS.md"
+      ],
+      "falta": "Errata documental nao bloqueante: duas apresentacoes e uma transferencia/tentativa, conforme codigo original."
+    },
+    {
+      "id": "H-53",
+      "cenario": "**bilhete desconhecido** (32 bytes aleatórios gerados na página)",
+      "esperado": "`{ok: false, erro: \"BILHETE_INEXISTENTE\"}`; nenhum arquivo; uma execução de `doPost`",
+      "lote": "L1",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H53_H55_H56_DESLIGADO.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_RECUSAS_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RECUSAS_GMAIL_RESPONSAVEL_OK.json"
+      ],
+      "falta": ""
+    },
+    {
+      "id": "H-54",
+      "cenario": "**bilhete vencido**: \"só emitir o bilhete\", esperar mais que `BILHETE_MINUTOS` (10) e \"enviar de novo\"",
+      "esperado": "`{ok: false, erro: \"BILHETE_VENCIDO\"}`; nenhum arquivo; depois da rotina diária, documento FALHA_TRANSFERENCIA (H-43)",
+      "lote": "L1",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H54.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_PRAZO_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_PRAZO_GMAIL_RESPONSAVEL_OK.json"
+      ],
+      "falta": ""
+    },
+    {
+      "id": "H-55",
+      "cenario": "**conteúdo divergente**: bilhete emitido para o arquivo e envio do mesmo arquivo com o último byte trocado",
+      "esperado": "`{ok: false, erro: \"CONTEUDO_DIVERGENTE\", documento_id}`; nenhum arquivo na pasta; documento FALHA_TRANSFERENCIA",
+      "lote": "L1",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/FECHO_H53_H55_H56_DESLIGADO.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_RECUSAS_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_RECUSAS_GMAIL_RESPONSAVEL_OK.json"
+      ],
+      "falta": ""
+    },
+    {
+      "id": "H-56",
+      "cenario": "**recusa sem bilhete e envio desligado**: (1) um POST da página ao Web App com `content-type: application/json` (no console, com um corpo fictício) e (2) o H-51 de novo depois de apagar `ENVIO_DIRETO`",
+      "esperado": "(1) o navegador faz o preflight e o Google não responde a ele com CORS: anotar; (2) `{ok: false, erro: \"ENVIO_DESLIGADO\"}` sem nenhuma chamada ao Worker (nenhum `DOC.BILHETE.USAR` novo em `aud_eventos`)",
+      "lote": "L1",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/H56_PREFLIGHT_IMAGENS_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_H53_H55_H56_DESLIGADO.json"
+      ],
+      "falta": ""
+    }
+  ],
+  "operacionais": [
+    {
+      "id": "E-1",
+      "cenario": "Intervalo do gatilho do adaptador",
+      "medicao": "1, 5 e 10 min durante um dia; tempo de execução por ciclo e por tarefa no painel de execuções",
+      "decide": "o intervalo de produção e o `LIMITE_RESERVA`",
+      "lote": "L7",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "1, 5 e 10 min durante um dia; tempo de execução por ciclo e por tarefa no painel de execuções"
+    },
+    {
+      "id": "E-2",
+      "cenario": "Cotas do Apps Script (e-mails por dia, tempo de execução, chamadas de URL)",
+      "medicao": "contadores do painel e a mensagem do erro de cota, que o adaptador mapeia para `COTA_EXCEDIDA`",
+      "decide": "INTEGRACOES, seção 9",
+      "lote": "L7",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_T49U_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/T49U_RELATO_SANITIZADO_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_T49U_20261127.json"
+      ],
+      "falta": "D1 sem erro de cota visível relatado, insuficiente para fechar. Falta painel Execuções do Apps Script na conta executora, contadores/limites e evidência do mapeamento COTA_EXCEDIDA conforme critério original. Não esgotar cotas nem disparar execução/e-mail para esta leitura.",
+      "natureza_evidencia_128": "RELATO_EXECUTOR_REVISADO_DOCUMENTALMENTE; SEM_LEITURA_D1_GOOGLE_PELO_REVISOR"
+    },
+    {
+      "id": "E-3",
+      "cenario": "Arquivo movido à mão",
+      "medicao": "mover para fora da pasta e para a lixeira um arquivo criado pela fila; rodar a conferência",
+      "decide": "`FORA_DO_LUGAR` e `LIXEIRA` como divergências da reconciliação",
+      "lote": "L5",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "mover para fora da pasta e para a lixeira um arquivo criado pela fila; rodar a conferência"
+    },
+    {
+      "id": "E-4",
+      "cenario": "**DP-08 (c)** envio direto",
+      "medicao": "a página `envio_ensaio.html`, com o Gmail de teste (seção 3.6), manda PDFs fictícios de 1, 5 e 9,9 MB ao Web App com o bilhete (`text/plain`, sem preflight, sem cookie); um de 10,1 MB é recusado na página e, mandado à mão, pelo `doPost` (`ARQUIVO_GRANDE_DEMAIS`); anotar CORS, o limite real de tamanho do `doPost`, o tempo e o SHA-256 conferido",
+      "decide": "a DP-08",
+      "lote": "L1",
+      "status": "ENCERRADO",
+      "evidencias": [
+        "docs/auditorias/banco-p3-20261123/ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_ENVIO_GMAIL_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FORMATOS_NAVEGADOR_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_H46_E4.json",
+        "docs/auditorias/banco-p3-20261123/FECHO_FORMATOS_D1_RESPONSAVEL_OK.json",
+        "docs/auditorias/banco-p3-20261123/DRIVE_FORMATOS_RESPONSAVEL_OK.json"
+      ],
+      "falta": "",
+      "preparo": "docs/auditorias/banco-p3-20261123/FORMATOS_GMAIL_PROXIMO_PASSO.md"
+    },
+    {
+      "id": "E-5",
+      "cenario": "`noReply` no recibo (INT-R02)",
+      "medicao": "o caminho `createDraft` + `send` (atual) não tem `noReply`; comparar com `MailApp`/`GmailApp.sendEmail` com `noReply: true` para uma conta do Workspace",
+      "decide": "se o recibo troca de caminho; o id da mensagem fica sem devolução no `sendEmail`",
+      "lote": "L7",
+      "status": "PENDENTE",
+      "evidencias": [],
+      "falta": "o caminho `createDraft` + `send` (atual) não tem `noReply`; comparar com `MailApp`/`GmailApp.sendEmail` com `noReply: true` para uma conta do Workspace"
+    },
+    {
+      "id": "E-6",
+      "cenario": "**HMAC** no lugar do token de identidade (alternativa do ADR-B006)",
+      "medicao": "só se o E-1 mostrar latência ou falha relevante do `getIdentityToken` ou do JWKS: medir a latência da conferência do token e a taxa de recusas `CHAVES_INDISPONIVEIS` em um dia",
+      "decide": "manter o token (recomendado) ou ensaiar HMAC com segredo pelo canal de configuração",
+      "lote": "CONDICIONAL",
+      "status": "CONDICIONAL_NAO_ACIONADO",
+      "evidencias": [],
+      "falta": "só se o E-1 mostrar latência ou falha relevante do `getIdentityToken` ou do JWKS: medir a latência da conferência do token e a taxa de recusas `CHAVES_INDISPONIVEIS` em um dia"
+    },
+    {
+      "id": "E-7",
+      "cenario": "Tempo de CPU do Worker por rotina (RI-17)",
+      "medicao": "`wrangler tail` na rotina de 5 min e na diária; conferência do RS256 no login",
+      "decide": "Free ou Paid (DP-16)",
+      "lote": "L7",
+      "status": "PARCIAL",
+      "evidencias": [
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_POS_T26U_20261126.md",
+        "https://github.com/caiolunardi/GRADIP_Plataforma/blob/c84ce22f3f1ca39d63f3b3bacd500c7eefa46bfc/docs/auditorias/banco-p3-continuidade-20261125/grokbot/E7_TAIL_ROTINA_5MIN_20261125.json",
+        "docs/auditorias/banco-p3-continuidade-20261125/REVISAO_T49U_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/T49U_RELATO_SANITIZADO_20261127.md",
+        "docs/auditorias/banco-p3-continuidade-20261125/FECHO_T49U_20261127.json"
+      ],
+      "falta": "Login real CPU4–12ms, mediana8,5; cron5min CPU2–24ms relatados. Falta diária real, conferir plano/limite efetivos e reconciliar64linhas versus65amostras da tabela no JSONL já existente. CPU agregada do login inclui a conferência RS256, não isola seu custo. DP16 continua pendente.",
+      "natureza_evidencia_128": "RELATO_EXECUTOR_REVISADO_DOCUMENTALMENTE; SEM_LEITURA_D1_GOOGLE_PELO_REVISOR"
+    }
+  ],
+  "pre_requisitos_confirmados": [
+    "D1 homologacao e 14 migrations/catalogo/FK",
+    "Worker e cinco segredos publicados",
+    "OAuth pessoal distinto do adaptador institucional",
+    "Login administrativo Gmail e cliente adaptador ativos",
+    "Transporte fila vazia e ciclo de pasta",
+    "Envio anonimo com bilhete, CORS/redirect, repeticao, hash e Drive",
+    "ENVIO_DIRETO ausente nas conferencias finais"
+  ],
+  "fecho_recusas": {
+    "drive": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "d1": "OK_JSON_RECEBIDO",
+    "H53": "ENCERRADO",
+    "H55": "ENCERRADO"
+  },
+  "aceite_p3_integral": "PENDENTE",
+  "preparos": [
+    {
+      "lote": "L1",
+      "casos": [
+        "H-54"
+      ],
+      "estado": "ENCERRADO_COM_PROVAS_REAIS_D1_DRIVE_ROTINA",
+      "arquivo": "FECHO_H54.json",
+      "espera_real_minutos": "11_JA_CUMPRIDOS_NAO_REPETIR",
+      "rotina_diaria_posterior": "OK_INFORMADO_PELO_RESPONSAVEL",
+      "H56": "ENCERRADO_COM_IMAGENS_E_PROVAS_ANTERIORES"
+    },
+    {
+      "lote": "L1",
+      "casos": [
+        "H-46",
+        "E-4"
+      ],
+      "estado": "ENCERRADO_COM_NAVEGADOR_D1_DRIVE",
+      "arquivo": "FECHO_H46_E4.json",
+      "subcasos": 7,
+      "arquivos_novos_esperados": 5,
+      "login": "UM",
+      "validacao_local": "63/63_CONTROLES_E_INTEGRADO_ORIGINAIS",
+      "execucao_real": "7/7_NAVEGADOR_D1_DRIVE_E_ENVIO_DESLIGADO_OK",
+      "consulta_composta_substituida": "SETE_SELECTS_SEPARADOS_LIMITE_D1_CINCO_TERMOS"
+    },
+    {
+      "lote": "L1",
+      "casos": [
+        "H-42",
+        "H-43"
+      ],
+      "estado": "H42_H43_ENCERRADOS",
+      "arquivo": "FECHO_H42_H43_PARCIAL.json",
+      "fixture": "DOIS_DOCUMENTOS_DOIS_BILHETES_SINTETICOS_AUDITADOS",
+      "arquivos_novos_esperados": 1,
+      "ENVIO_DIRETO": "AUSENTE",
+      "reserva_real_segundos": 120,
+      "prazo_real_minutos": 10,
+      "execucao": "EDITOR_FAULT_INJECTION_NUCLEO_FACHADA_ORIGINAIS",
+      "provas_frontend_anteriores": "REUTILIZADAS",
+      "espera_diaria": "CUMPRIDA_E_CONFERIDA_D1_25_11",
+      "validacao_local": "42/42_CONTROLES_E_INTEGRADO_ORIGINAIS",
+      "execucao_real": "EDITOR_D1_DRIVE_HISTORICOS_E_D1_ATUAL_OK",
+      "fecho": "docs/auditorias/banco-p3-continuidade-20261125/FECHO_H11_H13_H43_REVISAO.json"
+    },
+    {
+      "lote": "L2",
+      "casos": [
+        "H-04d",
+        "H-20",
+        "H-21"
+      ],
+      "estado": "H04d_H20_H21_ENCERRADOS_PROVAS_REAIS_REUTILIZADAS",
+      "arquivo": "PERMISSOES_AGRUPADAS.md",
+      "perfis_chrome": 2,
+      "permissao_temporaria": "pes.LEITOR_CONCEDER_E_REVOGAR_PELA_API",
+      "admissao": "PRESERVADA",
+      "ENVIO_DIRETO": "AUSENTE",
+      "fecho": "FECHO_H04D_H20_H21.json",
+      "validacao_local": "12/12_API_ORIGINAL_SQLITE_ISOLADO_GOOGLE_HTTP_DOM_WRANGLER_SIMULADOS",
+      "H43": "ROTINA_DIARIA_EM_PARALELO",
+      "execucao_real": "PRIMEIRA_LEITURA_SUCESSO_ANTES_DE_REVOGAR_NOVO_LOGIN_POSTERIOR_NEGADO_EVENTOS_REFERENCIADOS",
+      "arquivo_tentativa": "PERMISSOES_TENTATIVA_1_PARCIAL.json",
+      "causa": "LIMITACAO_DA_CONFERENCIA_ANTIGA_AO_BUSCAR_RECUSA_APENAS_NA_CHAVE_ORIGINAL; HIPOTESE_DE_ORDEM_PREMATURA_RETIRADA",
+      "retomada": "DESNECESSARIA_NAO_EXECUTAR_NOVA_TENTATIVA",
+      "diagnostico": "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json"
+    },
+    {
+      "lote": "L2",
+      "casos": [
+        "H-07",
+        "H-08",
+        "H-09"
+      ],
+      "estado": "H07_H08_ENCERRADOS_H09_MANUAL_SUBSTITUIDO",
+      "arquivo": "AUTENTICACAO_AGRUPADA.md",
+      "conta": "GMAIL_TESTE_SEM_PERFIS",
+      "perfil_chrome": "MESMO_PERFIL_DUAS_GUIAS_EQUIPE_E_ALUNO",
+      "H07": "ASSINATURA_UM_BYTE_CHECKPOINT_D1_ANTES_LOGIN_VALIDO",
+      "H08": "TRES_POST_SEM_CREDENCIAIS_NO_NODE",
+      "H09": "COOKIE_EQUIPE_NO_ALUNO_SEM_COPIAR",
+      "token": "SOMENTE_MEMORIA_DESCARTADO_APOS_LOGIN_OU_ABORTO",
+      "ENVIO_DIRETO": "AUSENTE",
+      "validacao_local": "10/10_API_VERIFICADOR_ORIGINAIS_RSA2048_REAL_SQLITE_ISOLADO",
+      "operacoes_remotas_auditor": 0,
+      "execucao_real": "H07_401_CHECKPOINT_OK_H08_TRES_403; LOGIN_VALIDO_H09_NAO_EXECUTADOS",
+      "arquivo_prova": "FECHO_H07_H08.json"
+    },
+    {
+      "lote": "L2",
+      "casos": [
+        "H-09",
+        "H-10"
+      ],
+      "estado": "ENCERRADO_HTTP_REMOTO_D1_OK",
+      "arquivo": "HTTP_UNICO_SIMPLIFICADO.md",
+      "sessao": "SINTETICA_AUDITADA_5MIN_SEM_PERFIS_PESSOA_FICTICIA",
+      "transporte": "HTTP_NODE_REMOTO",
+      "novo_login_google": false,
+      "provas_anteriores": "H07_H08_GOOGLE_BROWSER_REUTILIZADOS",
+      "efeitos": "BACKUP_MARCADOR_SESSAO_TEMPORARIA_AUDITORIA_HTTP_SAIDA_LIMPEZA",
+      "validacao_local": "16/16; AJUDA_CLI_REAL_WRANGLER4.162.0_SEM_API_REMOTA",
+      "interrupcao": "WRANGLER_FALHOU_EXPORT; CONFIRMACAO_INTERATIVA_INDICADA; SEM_FIXTURE_APLICADA",
+      "correcao": "EXPORT_SKIP_CONFIRMATION_EXECUTE_FILE_YES",
+      "execucao_real": "CONTROLE202; PORTAL_DIVERGENTE403; SAIDA200_COOKIE_APAGADO; REPLAY403_SESSAO_INVALIDA_COM_EVENTO",
+      "fecho": "docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json",
+      "repetir_ensaio": false
+    },
+    {
+      "lote": "L2",
+      "casos": [
+        "H-04b",
+        "H-04c"
+      ],
+      "estado": "ENCERRADO_COM_LEITURA_REAL_E_RECONSTRUCAO_HISTORICA_EXPLICITA",
+      "arquivo": "ADMISSAO_VINCULO_PROXIMO_PASSO.md",
+      "runner": "conferir_admissao_vinculo_p3.mjs",
+      "somente_leitura": true,
+      "novo_login_google": false,
+      "admissao_repetida": false,
+      "identidade_null_na_concessao": "RECONSTRUCAO_TRILHA_CRONOLOGIA_E_GUARDA_ORIGINAL",
+      "validacao_local": "23/23_API_ORIGINAL_SQLITE_REAL_ISOLADO_GOOGLE_WRANGLER_SIMULADOS",
+      "operacoes_remotas_auditor": 0,
+      "fecho": "docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_RESPONSAVEL_OK.json",
+      "repetir_ensaio": false
+    },
+    {
+      "lote": "L2",
+      "casos": [
+        "H-22",
+        "H-25",
+        "H-26"
+      ],
+      "estado": "ENCERRADO_COM_NUCLEO_ORIGINAL_D1_REMOTO_E_LIMPEZA_CONFIRMADA",
+      "arquivo": "VIGENCIA_PROXIMO_PASSO.md",
+      "runner": "vigencia_p3.mjs",
+      "fixture": "QUATRO_IDENTIDADES_NOVAS_SINTETICAS_SEM_CREDENCIAL_REAL",
+      "transporte": "WRANGLER_IMPORT_SQL_ORIGINAL_SEM_NOVO_HTTP",
+      "preparacao": "SERVICO_ORIGINAL_SEM_FORCAR_SEM_TESTE_LOCAL",
+      "H26": "UM_MINUTO_REAL_NO_D1_AUTOMATICO",
+      "limpeza": "FINALLY_REVOGAR_ENCERRAR_BLOQUEAR_SOMENTE_FIXTURE",
+      "validacao_local": "26/26_NUCLEO_SQL_ORIGINAL_SQLITE_REAL_WRANGLER_RELOGIO_SIMULADOS",
+      "operacoes_remotas_auditor": 0,
+      "retorno": "VIGENCIA_RESPONSAVEL_OK.json",
+      "causa_inicial": "DESCONHECIDA_MOTIVO_SOBRESCRITO_PELO_FINALLY",
+      "repetir_automaticamente": false,
+      "correcao": "IMPORT_STATUS_E_EFEITOS_INDEPENDENTES; ERRO_ORIGINAL_E_LIMPEZA_SEPARADOS",
+      "retorno_anterior": "VIGENCIA_RESPONSAVEL_DIVERGENTE.json",
+      "execucao_real": "H22_RECUSA_PREVIA;H25_NEGATIVA_NO_BATCH_APOS_REVOGACAO;H26_NEGATIVA_NO_BATCH_APOS_PRAZO_REAL",
+      "diagnostico_retorno_anterior": "CARGA_LIMPEZA_STDOUT_NAO_JSON_PARSER_SELECT_INCOMPATIVEL"
+    },
+    {
+      "lote": "L2",
+      "casos": [
+        "H-11",
+        "H-13"
+      ],
+      "estado": "ENCERRADOS_API_HOSPEDADA_D1_CRON_METRICA_FISICA_AGREGADA",
+      "arquivo": "docs/auditorias/banco-p3-continuidade-20261125/grokbot/B1_RESULTADO_T1_20261125.json",
+      "repetir_ensaio": false,
+      "sessao": "SINTETICA_AUDITADA",
+      "novo_login_google": false,
+      "config_global_alterada": false,
+      "limpeza": "CONFIRMADA_PELO_EXECUTOR"
+    },
+    {
+      "lote": "L4",
+      "casos": [
+        "H-31",
+        "H-33",
+        "H-34",
+        "H-44",
+        "H-47"
+      ],
+      "estado": "B4_ENCERRADO_OPERACIONALMENTE_QUATRO_CRITERIOS_ENCERRADOS_H31_PARCIAL",
+      "fecho": "docs/auditorias/banco-p3-continuidade-20261125/FECHO_B4_PARCIAL_20261126.json",
+      "resultado_driver": "FAIL_PRESERVADO",
+      "novo_envio_autorizado": false,
+      "limpeza_fixture_D1": "CONFIRMADA_PELO_EXECUTOR",
+      "sessao_teste": "ENCERRAMENTO_A_CONFERIR"
+    }
+  ],
+  "fecho_prazo": {
+    "D1": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "Drive": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "rotina_diaria": "OK_COM_MUDANCA_AUDITADA",
+    "H54": "ENCERRADO",
+    "H43": "ENCERRADO_POR_FECHO_SEPARADO_RODADA_121"
+  },
+  "execucao_agrupada": {
+    "solicitada_pelo_responsavel": true,
+    "preparo_e_login_reaproveitados_quando_possivel": true,
+    "fecho_consolidado": true,
+    "provas_encerradas_reutilizadas": true,
+    "prazos_longos_em_paralelo": true,
+    "criterios_originais_preservados": true,
+    "roteiro_restante": "EXECUCAO_ENXUTA_P3.md",
+    "escopo": "P3_INTEGRAL_GATE_P4_MANTIDO"
+  },
+  "fecho_formatos": {
+    "navegador": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "envio_desligado": "OK",
+    "D1": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "Drive": "OK_INFORMADO_PELO_RESPONSAVEL",
+    "H46": "ENCERRADO",
+    "E4": "ENCERRADO",
+    "repetir_envios": false
+  },
+  "fecho_retomada": {
+    "H42": "ENCERRADO",
+    "H43": "ENCERRADO",
+    "Drive": "PROVA_HISTORICA_24_11_REUTILIZADA",
+    "ENVIO_DIRETO": "AUSENTE",
+    "repetir_ensaio": false,
+    "proxima_acao": "NAO_REPETIR_ENSAIO",
+    "paralelo": "L2_LOGIN_SESSOES_PERMISSOES",
+    "fecho": "docs/auditorias/banco-p3-continuidade-20261125/FECHO_H11_H13_H43_REVISAO.json"
+  },
+  "fecho_permissoes": {
+    "arquivo": "FECHO_H04D_H20_H21.json",
+    "casos": [
+      "H-04d",
+      "H-20",
+      "H-21"
+    ],
+    "resultado": "ENCERRADOS",
+    "novo_ensaio": false,
+    "provas": "DIAGNOSTICO_PERMISSOES_RESPONSAVEL_OK.json",
+    "criterios_produto": "PRESERVADOS",
+    "H10": "NAO_ENCERRADO_POR_EXTENSAO"
+  },
+  "fecho_http_unico": {
+    "arquivo": "docs/auditorias/banco-p3-20261123/HTTP_UNICO_RESPONSAVEL_OK.json",
+    "H09": "ENCERRADO",
+    "H10": "ENCERRADO",
+    "sessao": "SINTETICA_AUDITADA",
+    "novo_login_google": false,
+    "sessoes_ativas": 0,
+    "perfis_teste": 0,
+    "perfis_preservados": true,
+    "criterios_originais": "PRESERVADOS",
+    "repetir_ensaio": false
+  },
+  "fecho_admissao_vinculo": {
+    "arquivo": "docs/auditorias/banco-p3-20261123/ADMISSAO_VINCULO_RESPONSAVEL_OK.json",
+    "H04b": "ENCERRADO",
+    "H04c": "ENCERRADO",
+    "identidade_null_na_concessao": "RECONSTRUIDA_PELA_TRILHA_E_GUARDA_ORIGINAL",
+    "email_exposto_na_trilha": 0,
+    "novo_login_google": false,
+    "admissao_repetida": false,
+    "operacoes_google": 0,
+    "repetir_ensaio": false
+  },
+  "fecho_vigencia": {
+    "arquivo": "docs/auditorias/banco-p3-20261123/VIGENCIA_RESPONSAVEL_OK.json",
+    "H22": "ENCERRADO",
+    "H25": "ENCERRADO",
+    "H26": "ENCERRADO",
+    "alcance": "NUCLEO_ORIGINAL_NODE_SQL_ORIGINAL_D1_REMOTO; SEM_NOVO_HTTP_OAUTH_BROWSER",
+    "alvos_criados": 0,
+    "alteracoes_negocio": 0,
+    "limpeza_confirmada_pelo_d1": true,
+    "perfis_externos_preservados": true,
+    "repetir_ensaio": false
+  },
+  "fonte_criterios_ref": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "fecho_b1_h43": {
+    "H-11": {
+      "status": "ENCERRADO",
+      "prova": "API_HOSPEDADA_D1_REMOTO_CRON_REAL_RELATADOS",
+      "prazo_sessao_fixture_min": 5,
+      "global_equipe_min": 480,
+      "antes_http": 202,
+      "depois_http": 403,
+      "motivo": "SESSAO_INVALIDA",
+      "cron": "EXPIRACAO",
+      "limpeza": "CONFIRMADA_PELO_EXECUTOR",
+      "limitacao": "Sessao sintetica auditada; nao e novo login Google nem alteracao da configuracao global."
+    },
+    "H-13": {
+      "status": "ENCERRADO",
+      "sondas": 18,
+      "duracao_min": 18.1,
+      "mudancas_observadas": 3,
+      "intervalos_min": [
+        5.45,
+        5.33,
+        5.33
+      ],
+      "taxa_observada_linhas_hora": 9.9,
+      "metrica_fisica": {
+        "janela_horas": 1,
+        "execucoes_update": 27,
+        "linhas_gravadas_banco_inteiro": 4,
+        "escopo": "AGREGADA_POR_FORMA_DE_CONSULTA"
+      },
+      "limitacao": "A quarta linha nao e atribuivel a fixture; nao apresentar a agregacao como contador fisico exato da sessao."
+    },
+    "H-43": {
+      "status": "ENCERRADO",
+      "documento_estado": "FALHA_TRANSFERENCIA",
+      "mudanca_auditada_rotina": 1,
+      "divergencia_transferencia": 1,
+      "divergencia_por_rotina": 1,
+      "drive_ausente": "PROVA_HISTORICA_24_11",
+      "nova_operacao_google": false,
+      "sha256_linha_d1_reproduzido": true,
+      "limitacao": "Ausencia Drive conferida antes da rotina; o fecho nao a apresenta como nova leitura posterior."
+    }
+  },
+  "saldo_integral_121": {
+    "H_encerrados": 23,
+    "H_pendentes": 30,
+    "H_parciais": 1,
+    "H_abertos": 31,
+    "E_encerrados": 1,
+    "E_pendentes": 5,
+    "E_condicional_nao_acionado": 1,
+    "abertos_nao_condicionais": 36,
+    "recorte_B4_B5": 10,
+    "fora_do_recorte_B4_B5": 26
+  },
+  "produto_runtime_homologacao": "06949b7beeba4d1d2211ad755722e541b3b74e52",
+  "fecho_B4_rodada122": {
+    "schema": 1,
+    "data": "2026-11-26",
+    "rodada": "122",
+    "revisor": "ChatGPT",
+    "metodo": "REVISAO_DO_RELATORIO_PRIMARIO_DO_EXECUTOR_E_CONFRONTO_COM_CODIGO_E_CRITERIOS",
+    "fonte_protegida": {
+      "nome": "relatorio-final-pos-t26u-20261126.md",
+      "sha256": "cea70b2d955744eb6bf9a1f28858aa3ba676dfd44b49e743035d1f8d0c760b73",
+      "bytes": 25480,
+      "publicada_integralmente": false,
+      "motivo": "Contem referencias operacionais privadas; esta publicacao e uma sintese independente."
+    },
+    "limite_da_revisao": "Artefatos privados citados no relatorio nao foram relidos pelo revisor; aceites baseiam-se nas provas atestadas pelo executor, no relato detalhado e no confronto com o codigo. Nenhuma nova operacao remota foi executada pelo revisor.",
+    "produto_original_criterios": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+    "worker_homologacao_codigo_relatado": "06949b7beeba4d1d2211ad755722e541b3b74e52",
+    "laboratorio_revisao": "42959f8263307f89a5d973751ea2d0dbfda233b1",
+    "fechos": {
+      "H-33": {
+        "status": "ENCERRADO",
+        "recusa_sem_confirmacao": {
+          "http": 409,
+          "motivo": "REENVIO_NAO_CONFIRMADO",
+          "evento_seq": 149
+        },
+        "caixa_conferida_antes_de_confirmar": true,
+        "confirmacao": {
+          "http": 200,
+          "resultado": "SUCESSO",
+          "evento_seq": 151
+        },
+        "mensagens_H33_reais_recebidas": 1,
+        "envios_totais_B4": 2,
+        "alcance": "Decisao e guarda de reenvio com ENVIO_INCERTO sintetico. O primeiro envio da mensagem H33 nao existiu; o segundo envio total do B4 foi o unico envio real de H33. Nao comprova o cenario de conclusao perdida H32."
+      },
+      "H-34": {
+        "status": "ENCERRADO",
+        "motivo": "DESTINO_NAO_PERMITIDO",
+        "mensagem_id_nulo": true,
+        "envios": 0,
+        "sentinela": {
+          "dominio": ".invalid",
+          "papel": "CCO"
+        },
+        "fonte_papel_sentinela": "b4.mjs da revisao 42959f8, plano de m_h34"
+      },
+      "H-44": {
+        "status": "ENCERRADO",
+        "PARA_CC_visiveis_na_copia_PARA": true,
+        "CCO_ausente_na_copia_PARA": true,
+        "entrega_na_caixa_CCO": true,
+        "mesmo_Message_ID_atestado": true,
+        "recusa_CCO_fora_da_lista": "Reutilizada de H34; o sentinela e CCO no plano original.",
+        "incidente": "Copia CCO encontrada na lixeira; entrega demonstrada, causa da exclusao nao comprovada."
+      },
+      "H-47": {
+        "status": "ENCERRADO",
+        "casos": [
+          "campo DATA ausente",
+          "campos vazios"
+        ],
+        "resultado": "FALHA_DEFINITIVA",
+        "motivo": "CAMPOS_AUSENTES",
+        "Google_estado": "COPIA",
+        "marcadores_intactos": [
+          "NOME",
+          "CURSO",
+          "DATA"
+        ],
+        "PRONTO": false,
+        "metodo_Google": "Funcao temporaria de leitura no proprio projeto do adaptador; remocao relatada.",
+        "limite": "Nao comprova interrupcao e retomada da copia exigidas em H41."
+      }
+    },
+    "H31": {
+      "status": "PARCIAL",
+      "tipos_exigidos": 7,
+      "subtipos_aceitos": 5,
+      "aceitos_B4": [
+        "DRIVE.ARQUIVO.ENVIAR",
+        "DRIVE.ARQUIVO.MOVER",
+        "DOCS.DOCUMENTO.GERAR",
+        "GMAIL.MENSAGEM.ENVIAR"
+      ],
+      "aceito_historico": [
+        "DRIVE.PASTA.CRIAR"
+      ],
+      "confronto_formal_pendente": [
+        "AUD.ANCORA.EXPORTAR",
+        "DRIVE.CONFERENCIA.EXECUTAR"
+      ],
+      "acao": "Ler retornos das tarefas do ciclo anterior e ligar aos efeitos Google; nao repetir envios para isso."
+    },
+    "nao_executados": {
+      "H-30": "Fora das restricoes desta rodada; sem segunda conta/projeto autorizado para este cenario.",
+      "H-32": "Teto de dois envios esgotado; exigiria outro envio real e retomada pelo gatilho.",
+      "H-41": "Adiado por decisao relatada t33u; insercao dirigida de tarefa no D1 nao autorizada."
+    },
+    "driver_B4": {
+      "resultado_preservado": "FAIL",
+      "exit_code_final": 2,
+      "motivos": "Parciais de evidencia externa e roteiros nao executados.",
+      "veredito_desta_revisao": "QUATRO_CRITERIOS_ENCERRADOS_H31_PARCIAL_B4_ENCERRADO_OPERACIONALMENTE"
+    },
+    "limpeza": {
+      "fixture_D1": "CONFIRMADA_PELO_EXECUTOR",
+      "evento_seq": 156,
+      "tarefas_da_fixture_abertas": 0,
+      "canceladas": 0,
+      "estados_preservados": 8,
+      "Drive": "Artefatos de ensaio preservados; nao foram apagados por esta limpeza.",
+      "sessao_administrativa": "ENCERRAMENTO_NAO_COMPROVADO_NO_RELATORIO",
+      "tentativa_t3": "CONTEUDO_NAO_RELIDO"
+    },
+    "GRA_2_A1": {
+      "publicacao_homologacao": "DOCUMENTADA_NO_PR27",
+      "fonte_publicacao_commit": "68e120eab6dd33dd8c0b98de98ccf89d7db7bb3e",
+      "S0": "PASS_DOCUMENTADO",
+      "S1": "EFEITO_DO_CICLO_RELATADO_CONFRONTO_FORMAL_PENDENTE",
+      "S2": "NAO_EXECUTADO",
+      "S3": "NAO_EXECUTADO",
+      "S4": "NAO_EXECUTADO",
+      "S5": "COBERTO_LOCAL_DOCKER_CONFORME_PLANO",
+      "S6": "NAO_APLICAVEL_NO_INSTANTE_DO_DEPLOY_SEM_FIXTURE_GRA",
+      "homologacao_funcional_integral": "PENDENTE",
+      "hash_remoto": "Nao foi lido diretamente; vinculo por origem conferida do artefato, versao e tag conforme relatorio do executor."
+    },
+    "E7": {
+      "status": "PARCIAL",
+      "data_medicao": "2026-11-25",
+      "produto_medido": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+      "cron_5min_CPU_ms": [
+        2,
+        1
+      ],
+      "faltam": [
+        "rotina diaria",
+        "verificacao RS256 no login",
+        "confrontar a revisao efetiva antes da decisao operacional final"
+      ],
+      "fonte_commit": "c84ce22f3f1ca39d63f3b3bacd500c7eefa46bfc"
+    },
+    "B1_errata": {
+      "original_publicado_ref": "cf4196d4a2a60e146b485b7118d88d9bad68daf4",
+      "bytes": 2222,
+      "sha256": "4ee9c801eed7c2ba664a3d3bf0e94cf042d48bd8c271a6fcdd1f8adb8b6b0729",
+      "hash_reproduzido_pelo_revisor": true
+    },
+    "saldo": {
+      "H_total": 54,
+      "H_encerrados": 27,
+      "H_pendentes": 26,
+      "H_parciais": 1,
+      "H_abertos": 27,
+      "E_total": 7,
+      "E_encerrados": 1,
+      "E_pendentes": 4,
+      "E_parciais": 1,
+      "E_condicional_nao_acionado": 1,
+      "E_abertos": 5,
+      "abertos_nao_condicionais": 32,
+      "recorte_B4_B5_aberto": 6,
+      "fora_do_recorte_abertos": 26
+    },
+    "novos_testes_revisor": 0,
+    "operacoes_D1_Google_revisor": 0,
+    "alteracao_produto": false,
+    "merge": false,
+    "deploy_revisor": false,
+    "aceite_P3_integral": "PENDENTE"
+  },
+  "saldo_integral_122": {
+    "H_total": 54,
+    "H_encerrados": 27,
+    "H_pendentes": 26,
+    "H_parciais": 1,
+    "H_abertos": 27,
+    "E_total": 7,
+    "E_encerrados": 1,
+    "E_pendentes": 4,
+    "E_parciais": 1,
+    "E_condicional_nao_acionado": 1,
+    "E_abertos": 5,
+    "abertos_nao_condicionais": 32,
+    "recorte_B4_B5_aberto": 6,
+    "fora_do_recorte_abertos": 26
+  },
+  "publicacao_GRA_2_A1_122": {
+    "publicacao_homologacao": "DOCUMENTADA_NO_PR27",
+    "fonte_publicacao_commit": "68e120eab6dd33dd8c0b98de98ccf89d7db7bb3e",
+    "S0": "PASS_DOCUMENTADO",
+    "S1": "EFEITO_DO_CICLO_RELATADO_CONFRONTO_FORMAL_PENDENTE",
+    "S2": "NAO_EXECUTADO",
+    "S3": "NAO_EXECUTADO",
+    "S4": "NAO_EXECUTADO",
+    "S5": "COBERTO_LOCAL_DOCKER_CONFORME_PLANO",
+    "S6": "NAO_APLICAVEL_NO_INSTANTE_DO_DEPLOY_SEM_FIXTURE_GRA",
+    "homologacao_funcional_integral": "PENDENTE",
+    "hash_remoto": "Nao foi lido diretamente; vinculo por origem conferida do artefato, versao e tag conforme relatorio do executor."
+  },
+  "fecho_H31_S1_rodada123": {
+    "schema": 1,
+    "data": "2026-11-26",
+    "rodada": "123",
+    "revisor": "ChatGPT",
+    "PR32": {
+      "sha": "ae2a82ef8c1df9f64d94ef4ca9ae749895625544",
+      "modo": "REVISAO_DOCUMENTAL_DAS_PROVAS_PUBLICADAS",
+      "arquivos_lidos": 12,
+      "hashes_e_tamanhos_conferidos": 11,
+      "validacao": "docs/auditorias/banco-p3-continuidade-20261125/VALIDACAO_PACOTE_PR32_20261126.json"
+    },
+    "H31": {
+      "status": "ENCERRADO",
+      "tipos_cobertos": 7,
+      "tipos_exigidos": 7,
+      "prova_historica_reutilizada": {
+        "tipo": "DRIVE.PASTA.CRIAR",
+        "data": "2026-11-23",
+        "produto": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+        "fonte": "8852fc168508f47f4226e422be309c645aab0ddb",
+        "tres_git_blobs_conferem": true,
+        "execucao_nova": false
+      },
+      "provas_B4": [
+        "DRIVE.ARQUIVO.ENVIAR",
+        "DRIVE.ARQUIVO.MOVER",
+        "DOCS.DOCUMENTO.GERAR",
+        "GMAIL.MENSAGEM.ENVIAR"
+      ],
+      "complemento": {
+        "AUD.ANCORA.EXPORTAR": {
+          "tarefas_concluidas": 3,
+          "seq_G7": [
+            39,
+            109,
+            123
+          ],
+          "hashes_conferem_com_D1": true,
+          "linhas_G7": 3,
+          "metodo": "CSV somente leitura relatado pelo executor"
+        },
+        "DRIVE.CONFERENCIA.EXECUTAR": {
+          "tarefas_concluidas": 3,
+          "itens_por_pagina": [
+            2,
+            8,
+            8
+          ],
+          "diferencas_retornadas": 0,
+          "resultado_json": "RETORNO_INTEIRO_SEM_RESUMIDO"
+        }
+      },
+      "limite": "Sete tipos cobertos por provas em datas/revisoes declaradas; nao sao sete novas execucoes do candidato GRA-2-A1."
+    },
+    "S1": {
+      "status": "APROVADO_NO_ALCANCE_DE_PAGINAS_PEQUENAS",
+      "itens_por_pagina": [
+        2,
+        8,
+        8
+      ],
+      "todas_sem_diferencas": true,
+      "nao_cobre": [
+        "retorno acima de 4000",
+        "dezenas de divergencias",
+        "paginacao com mais de 100 itens",
+        "S2",
+        "S3",
+        "S4"
+      ]
+    },
+    "t3": {
+      "coleta": "RESOLVIDA",
+      "estado": "AGUARDANDO_PASSO_EXTERNO",
+      "pendente": "DECISAO_EQUIPE_H33",
+      "efeitos_D1_Google_envio_limpeza": 0,
+      "modo": "Reconstruido das etapas do jornal; nao inferido do tamanho do arquivo."
+    },
+    "B4": {
+      "retorno_driver": "FAIL_PRESERVADO",
+      "envios": "2/2_ESGOTADO",
+      "H30_H32_H41": "NAO_EXECUTADOS",
+      "fixture_D1": "ENCERRADA",
+      "limpeza_sessoes": "PENDENTE_DE_PROVA_DE_EXPIRACAO",
+      "horario_previsto_sessao": "2026-11-26T20:17:00-03:00",
+      "conferencia_prevista_pelo_executor": "2026-11-26T20:25:00-03:00",
+      "previsao_nao_e_prova": true
+    },
+    "saldo": {
+      "H_total": 54,
+      "H_encerrados": 28,
+      "H_pendentes": 26,
+      "H_parciais": 0,
+      "H_abertos": 26,
+      "E_total": 7,
+      "E_encerrados": 1,
+      "E_pendentes": 4,
+      "E_parciais": 1,
+      "E_abertos": 5,
+      "E_condicional_nao_acionado": 1,
+      "abertos_nao_condicionais": 31,
+      "recorte_B5_aberto": 5,
+      "fora_do_recorte_abertos": 26
+    },
+    "operacoes_D1_Google_revisor": 0,
+    "novos_testes_produto": 0,
+    "merge": false,
+    "deploy": false,
+    "aceite_P3_integral": "PENDENTE",
+    "proveniencia": "Provas reais relatadas e sanitizadas pelo executor; revisor conferiu coerencia, arquivos e hashes publicados. Nao acessou independentemente D1/G7/Drive/caixas."
+  },
+  "saldo_integral_123": {
+    "H_total": 54,
+    "H_encerrados": 28,
+    "H_pendentes": 26,
+    "H_parciais": 0,
+    "H_abertos": 26,
+    "E_total": 7,
+    "E_encerrados": 1,
+    "E_pendentes": 4,
+    "E_parciais": 1,
+    "E_abertos": 5,
+    "E_condicional_nao_acionado": 1,
+    "abertos_nao_condicionais": 31,
+    "recorte_B5_aberto": 5,
+    "fora_do_recorte_abertos": 26
+  },
+  "fecho_LA_rodada125": {
+    "schema": 1,
+    "data": "2026-11-26",
+    "rodada": "125",
+    "revisor": "ChatGPT",
+    "PR34": {
+      "sha": "69298a2498d9411f5d529124b1ccb2154519950c",
+      "base_pr33": "55c9deec094d7aa20981cd99b324e7b49a68de3d",
+      "metodo": "REVISAO_DOCUMENTAL_DAS_PROVAS_PUBLICADAS",
+      "arquivos_lidos": 15,
+      "hashes_bytes_conferidos": 13,
+      "validacao": "docs/auditorias/banco-p3-continuidade-20261125/VALIDACAO_PACOTE_PR34_20261126.json"
+    },
+    "gate": {
+      "windows_nativo": "53/53_LOCAL_EXIT0",
+      "docker_tentativa1": "FAIL_PRESERVADO",
+      "docker_tentativa2": "53/53_LOCAL_EXIT0",
+      "runner_correcao": "89b0c7d3f0076147b69c913ca59cdee4fcc597d5",
+      "base_digest": null,
+      "limitacao_base_digest_preservada": true,
+      "reexecucao_pelo_revisor": false
+    },
+    "aceites": {
+      "H-23": {
+        "status": "ENCERRADO",
+        "metodo": "API hospedada: conta de setor e sessao sinteticas proprias; leitura dentro da unidade e FORA_DO_ESCOPO fora; eventos conferidos pelo executor no D1 remoto.",
+        "limite": "Equivalencia sintetica aceita para a guarda de escopo; nao comprova login Workspace nem H49.",
+        "equivalencia_sintetica_aceita_explicitamente": true
+      },
+      "H-24": {
+        "status": "ENCERRADO",
+        "metodo": "API hospedada: conta de setor sintetica com ins.ADMINISTRADOR; CONTA_DE_SETOR, sem alvo/alteracao de negocio, leitura no escopo preservada e evento.",
+        "limite": "Equivalencia sintetica aceita para DP02 na API; nao comprova admissao/primeiro login da terceira conta Gmail (H49).",
+        "equivalencia_sintetica_aceita_explicitamente": true
+      },
+      "H-04e": {
+        "status": "ENCERRADO",
+        "metodo": "API hospedada: revogacao de admissao consumida e sessao sinteticas; bloqueio/encerramento no mesmo instante da revogacao, trilha e proxima operacao CONTA_BLOQUEADA.",
+        "limite": "Equivalencia sintetica aceita somente para o comportamento de revogacao. Concessao/primeiro login continuam nas provas historicas H04b/H04c; novo login revogado H04f e corrida H48 permanecem pendentes.",
+        "equivalencia_sintetica_aceita_explicitamente": true
+      }
+    },
+    "H12": {
+      "status": "PARCIAL",
+      "sessoes_encerradas_bloqueio": 2,
+      "cookie_antigo": "403_CONTA_BLOQUEADA",
+      "novo_login_google_real": false,
+      "logins_bloqueados_no_LA": 0,
+      "pendencia": "Prova de novo login Google real apos bloqueio, com evento e correlacao da identidade real ensaiada ao seu bloqueio. A conta sintetica do LA nao tem credencial Google real; nao basta fazer login em outra conta sem demonstrar essa correlacao. Nao repetir LA."
+    },
+    "LA": {
+      "execucoes": 1,
+      "operacoes_HTTP": 10,
+      "retorno_driver": "CONFERIDA_FAIL_EXIT2_PRESERVADO",
+      "motivos_fail": [
+        "H-12:PARCIAL"
+      ],
+      "erro_original": null,
+      "erro_limpeza": null,
+      "limpeza": "CONFIRMADA",
+      "fixture_presentes_corretos": 24,
+      "identidades_perfis_sessoes_admissoes_recursos_ativos_pos_limpeza": 0,
+      "delete": false,
+      "preservacao_digest_igual_backup_antes_depois_pos_limpeza": true,
+      "catalogo": "5/5",
+      "migrations": 14,
+      "violacoes_fk": 0
+    },
+    "errata_nao_bloqueante": {
+      "campo": "MANIFESTO_PACOTE.destino.base e README base pretendida",
+      "registrado": "main",
+      "base_efetiva_pr34": "audit/chatgpt-p3-la-20261126",
+      "sha_base_efetivo": "55c9deec094d7aa20981cd99b324e7b49a68de3d"
+    },
+    "saldo": {
+      "H_total": 54,
+      "H_encerrados": 31,
+      "H_pendentes": 22,
+      "H_parciais": 1,
+      "H_abertos": 23,
+      "E_total": 7,
+      "E_encerrados": 1,
+      "E_pendentes": 4,
+      "E_parciais": 1,
+      "E_abertos": 5,
+      "E_condicional_nao_acionado": 1,
+      "abertos_nao_condicionais": 28,
+      "recorte_B5_aberto": 5,
+      "fora_do_recorte_abertos": 23
+    },
+    "restricoes_preservadas": {
+      "emails": "2/2_ESGOTADO",
+      "H30_H32_H41": "NAO_EXECUTADOS; NAO_ALARGAR_ALVO_NEM_INSERIR_TAREFA_DIRIGIDA",
+      "H37": "FORA_DESTE_ENCAMINHAMENTO",
+      "B5": "PENDENTE_JANELA27_29_NOV",
+      "S2_S3_S4": "PENDENTES",
+      "sessao_administrativa": "EXPIRACAO_NATURAL_AINDA_SEM_PROVA; CONFERENCIA_PREVISTA20H25_NAO_E_ENCERRAMENTO"
+    },
+    "operacoes_D1_Google_revisor": 0,
+    "novos_testes_produto_revisor": 0,
+    "merge": false,
+    "deploy": false,
+    "aceite_P3_integral": "PENDENTE",
+    "proveniencia": "Provas sanitizadas relatadas pelo executor; revisor conferiu arquivos, hashes, JUnit, coerencia, patch/ancestralidade e alcance. Nao inspecionou independentemente D1, Google ou os ambientes Windows/Docker do executor."
+  },
+  "saldo_integral_125": {
+    "H_total": 54,
+    "H_encerrados": 31,
+    "H_pendentes": 22,
+    "H_parciais": 1,
+    "H_abertos": 23,
+    "E_total": 7,
+    "E_encerrados": 1,
+    "E_pendentes": 4,
+    "E_parciais": 1,
+    "E_abertos": 5,
+    "E_condicional_nao_acionado": 1,
+    "abertos_nao_condicionais": 28,
+    "recorte_B5_aberto": 5,
+    "fora_do_recorte_abertos": 23
+  },
+  "saldo_vigente_ref": "docs/auditorias/banco-p3-continuidade-20261125/SALDO_INTEGRAL_128.json",
+  "encerramento_sessao_administrativa_126": {
+    "schema": 1,
+    "data": "2026-11-26",
+    "rodada": "126",
+    "revisor": "ChatGPT",
+    "pendencia": "SESSAO_EQUIPE_DE_ENSAIO_COM_COOKIE_PERDIDO",
+    "status": "ENCERRADA_COM_PROVA_DE_EXPIRACAO_NATURAL",
+    "fonte": {
+      "PR": 32,
+      "commit": "38b3aa894b34598df14d6157f439919bb881f149",
+      "arquivos_conferidos": [
+        {
+          "arquivo": "sessao-equipe-expiracao-sanitizado.json",
+          "bytes": 1619,
+          "sha256": "bbb4251ac0eddd1bb1d0e2c11b897968026f545122e78dda6df69b37c7291978",
+          "confere_com_relatorio_anexo": true
+        },
+        {
+          "arquivo": "REGISTRO_CONTINUIDADE.md",
+          "bytes": 2749,
+          "sha256": "64a671583934ba84741017a88f4b92792073aaa9947963798bca214926dac2fb",
+          "confere_com_relatorio_anexo": true
+        },
+        {
+          "arquivo": "MANIFESTO_PACOTE.json",
+          "bytes": 3827,
+          "sha256": "24280c55445d5d365bac59eccf5389ab852747e5536ce197baa96926e3d546fd",
+          "confere_com_relatorio_anexo": true
+        }
+      ],
+      "copia_exata_sanitizada": "docs/auditorias/banco-p3-continuidade-20261125/SESSAO_EQUIPE_EXPIRACAO_20261126.json",
+      "evidencia_privada_sha256_apenas_referenciada": "25e7e6b126a293654cbbc509e820a88caeac87821f2361370a5303b6a2452de1"
+    },
+    "sessao": {
+      "portal": "EQUIPE",
+      "evento_inicio_seq": 148,
+      "expira_em_utc": "2026-11-26T23:17:17.521Z",
+      "encerrada_em_utc": "2026-11-26T23:20:03.375Z",
+      "encerrada_em_brasilia": "2026-11-26T20:20:03.375-03:00",
+      "motivo": "EXPIRACAO",
+      "aberta": false
+    },
+    "evento": {
+      "seq": 171,
+      "operacao": "ACE.SESSOES.EXPIRAR",
+      "resultado": "SUCESSO",
+      "canal": "ROTINA_AGENDADA",
+      "expiradas": 1,
+      "mesmo_instante_da_sessao": true,
+      "entidade_id_direto_nao_fornecido": true
+    },
+    "correlacao": "Instante exato encerrada_em=ocorrido_em e expiradas=1; nao e vinculo direto por entidade_id. Semantica confere com a rotina original de expiracao.",
+    "leitura_somente_leitura": {
+      "somente_leitura": true,
+      "lida_em_utc": "2026-11-26T23:32:37.931Z",
+      "lida_em_america_sao_paulo": "2026-11-26T20:32:37.931-03:00",
+      "agora_d1_utc": "2026-11-26T23:32:48.874Z",
+      "agora_d1_america_sao_paulo": "2026-11-26T20:32:48.874-03:00",
+      "preflight": {
+        "perfil": "gradip-institucional",
+        "conta_e_uuid_vs_p2": "CONFERE",
+        "preflight_p3": "JA_APLICADA",
+        "wrangler": "4.162.0"
+      }
+    },
+    "atraso_apos_prazo_segundos": 165.854,
+    "sem_login_logout_ou_escrita_manual_para_forcar_encerramento": "RELATADO_PELO_EXECUTOR",
+    "decisao": "Aceita a prova para encerrar a pendencia operacional desta sessao, sem reduzir criterios funcionais novamente.",
+    "saldo_abertos_nao_condicionais": 28,
+    "novos_criterios_H_E_encerrados": 0,
+    "H11_ja_encerrado_antes": true,
+    "H12": "PARCIAL_SEM_NOVA_PROVA_GOOGLE",
+    "B5": "PENDENTE_27_29_NOV",
+    "S2_S3_S4": "PENDENTES",
+    "errata_saldo_anexo": "31 e o corte anterior a revisao LA do PR35; saldo vigente permanece28.",
+    "merge": false,
+    "deploy": false,
+    "operacoes_D1_Google_revisor": 0,
+    "novos_testes_produto": 0,
+    "limite": "Revisao documental de fonte sanitizada publicada pelo executor; sem acesso independente ao D1 ou ao original privado."
+  },
+  "progresso_B5_dia1_127": {
+    "data": "2026-11-27",
+    "rodada": "127",
+    "status": "EM_ANDAMENTO_DIA1_DE3",
+    "criterios_encerrados_nesta_revisao": 0,
+    "fonte": {
+      "tipo": "RELATORIO_DE_ANDAMENTO_ANEXADO_PELO_RESPONSAVEL",
+      "arquivo": "relatorio-b5-preparo-dia1-20261127.md",
+      "sha256_documento_recebido": "e6d83197867b7301c2aed8d7309598f5b42a0c307ff6fe510e32f1539f960b3a",
+      "bytes_documento_recebido": 6085,
+      "publicacao_extrato_D1_do_dia1": "AINDA_NAO_LOCALIZADA_NO_REPOSITORIO_NESTA_REVISAO",
+      "limite": "Revisor conferiu coerencia do relato e do roteiro. Nao leu D1/Drive/G7,originais privados ou capturas; hashes de evidencias privadas sao referencias do executor."
+    },
+    "preflight_relatado": {
+      "perfil": "gradip-institucional",
+      "conta_uuid_vs_P2": "CONFERE",
+      "catalogo": "5/5",
+      "migrations": 14,
+      "violacoes_fk": 0,
+      "produto_referencia": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+      "produto_limpo": true,
+      "fila_disponivel_inicial": 0,
+      "ancoras_exportadas_iniciais": 3,
+      "backup_bookmark_antes_da_carga": true
+    },
+    "carga": {
+      "aplicada_em_utc": "2026-11-27T00:34:58.361Z",
+      "aplicada_em_brasilia": "2026-11-26T21:34:58.361-03:00",
+      "evento_seq": 173,
+      "itens_H45": 105,
+      "itens_E3": 2,
+      "nova_carga_na_retomada": false,
+      "carga_anterior_a_primeira_diaria": true
+    },
+    "inventarios": {
+      "arquivos_preparados_H45_E3": 107,
+      "inventario_preparado_com_quatro_recursos_anteriores": 111,
+      "universo_D1_da_primeira_pagina": 119,
+      "escopos_distintos": true,
+      "limite": "Os12 objetos da pagina fora do B5 nao foram individualmente classificados pelo revisor. Nao equiparar automaticamente inventario Drive ao universo de documentos/pastas D1."
+    },
+    "diaria1": {
+      "data_brasilia": "2026-11-27",
+      "canal": "ROTINA_AGENDADA",
+      "eventos": [
+        {
+          "seq": 175,
+          "codigo": "AUD.ANCORA.CRIAR",
+          "horario_brasilia": "06:15:06",
+          "resultado": "SUCESSO"
+        },
+        {
+          "seq": 176,
+          "codigo": "DOC.BILHETES.ENCERRAR",
+          "horario_brasilia": "06:15:07",
+          "resultado": "SUCESSO",
+          "encerrados": 0
+        },
+        {
+          "seq": 177,
+          "codigo": "INT.RECONCILIACAO.EXECUTAR",
+          "horario_brasilia": "06:15:07",
+          "resultado": "SUCESSO",
+          "conferencias": 1,
+          "divergencias_novas": 3
+        },
+        {
+          "seq": 178,
+          "codigo": "AUD.NAVEGACAO.EXPURGAR",
+          "horario_brasilia": "06:15:07",
+          "resultado": "SUCESSO",
+          "removidos": 0
+        }
+      ],
+      "divergencias_diaria": {
+        "quantidade": 3,
+        "codigo": "TAREFA_EM_FALHA_DEFINITIVA",
+        "origem_relatada": "tarefas negativas B4 anteriores;2 DOCS CAMPOS_AUSENTES e1 GMAIL DESTINO_NAO_PERMITIDO",
+        "nao_sao_os_dois_casos_E3": true,
+        "deduplicacao_a_conferir_nas_proximas_diarias": true
+      },
+      "selo_seq": 179
+    },
+    "adaptador": {
+      "funcao": "cicloDoAdaptador",
+      "inicio_brasilia": "2026-11-27T07:26:35-03:00",
+      "fim_brasilia": "2026-11-27T07:26:56-03:00",
+      "ciclos_no_dia1": 1,
+      "tarefas_concluidas": [
+        "AUD.ANCORA.EXPORTAR",
+        "DRIVE.CONFERENCIA.EXECUTAR"
+      ],
+      "gatilho_instalado": false,
+      "novo_login_SSO_relatado": false
+    },
+    "pagina1": {
+      "inicio_do_ciclo": 1,
+      "fim": 0,
+      "ciclo": 2,
+      "universo": 119,
+      "itens": 100,
+      "itens_H45": 86,
+      "itens_E3": 2,
+      "outros_fora_B5": 12,
+      "H45_restantes": 19,
+      "ARQUIVO_AUSENTE_registrado_H45": 0,
+      "limite_ausencias": "Zero ausencia registrada ate aqui nao comprova os19 itens ainda nao conferidos.",
+      "retorno_resumido": false,
+      "nao_comprova_S2_S3_S4": true
+    },
+    "progresso": {
+      "H45": "86/105; aguarda pagina que fecha e novo ciclo",
+      "H40": "1 diaria; aguarda outros dias e deduplicacao",
+      "H35": "4/4 ancoras totais exportadas;1 nova apos carga; aguarda demais e G7",
+      "E3": "1 ARQUIVO_FORA_DO_LUGAR e1 ARQUIVO_NA_LIXEIRA observados; sem fecho",
+      "H36": "Tarefa retida ate depois do fecho dos ciclos; editar/restaurar celula ainda pendente"
+    },
+    "driver": {
+      "situacao": "AGUARDANDO_PASSO_EXTERNO",
+      "resultado_geral": "FAIL",
+      "exit_code_checkpoint": 3,
+      "passo": "AGUARDAR_ROTINA_DIARIA",
+      "limpeza": "ADIADA_ATE_O_PASSO_EXTERNO",
+      "interpretacao": "Checkpoint de espera previsto; nao e prova de erro do produto nem fecho do lote."
+    },
+    "proximos": [
+      {
+        "data": "2026-11-28",
+        "diaria_brasilia": "06:15",
+        "ciclo_manual_previsto_brasilia": "07:00-07:30",
+        "esperado": "Conferir pagina2,fim=1,cobertura dos105,encadeamento e deduplicacao; previsao exige prova real."
+      },
+      {
+        "data": "2026-11-29",
+        "diaria_brasilia": "06:15",
+        "ciclo_manual_previsto_brasilia": "07:00-07:30",
+        "esperado": "Conferir novo ciclo,inicio=1,incremento de ciclo; depois H36,restauracao e fecho."
+      }
+    ],
+    "saldo_abertos_nao_condicionais": 28,
+    "saldo31_no_anexo": "CORTE_DESATUALIZADO_ANTERIOR_A_REVISAO_LA",
+    "H12": "PARCIAL",
+    "E6": "CONDICIONAL_NAO_ACIONADO",
+    "emails": "2/2_ESGOTADO",
+    "efeitos_relatados": "Somente homologacao; carga,rotina automatica,um ciclo manual e dois gestos E3 previamente autorizados. Sem producao,merge,deploy,restore,email,gatilho ou relogio alterado.",
+    "orientacao": "Retomar o mesmo plano/fixture; consumir a fila entre as diarias. Preservar H36 retida e divergencias anteriores; nao repetir carga,LA,B4 ou enviar email. No fecho,publicar extratos sanitizados/correlacoes,versao efetiva e restauracoes.",
+    "operacoes_D1_Google_revisor": 0,
+    "novo_teste_produto_revisor": 0,
+    "aceite_P3_integral": "PENDENTE"
+  },
+  "fecho_t49u_128": {
+    "data": "2026-11-27",
+    "rodada": "128",
+    "fonte": {
+      "arquivo_recebido": "relatorio-t49u-final-20261127.md",
+      "sha256_arquivo_recebido": "398053756cff2c17aa155a5f72274f014b3c0f6ef559596905eff387726a0fc5",
+      "bytes_arquivo_recebido": 8279,
+      "copia_sanitizada": "docs/auditorias/banco-p3-continuidade-20261125/T49U_RELATO_SANITIZADO_20261127.md",
+      "sha256_copia": "61d092ea1a280a4cc7e855620d74422b8b42dd7284027b5c7449a5ac16653268",
+      "natureza": "RELATO_DO_EXECUTOR_ANEXADO_PELO_RESPONSAVEL",
+      "originais_D1_tail_capturas": "NAO_RECEBIDOS_NESTA_REVISAO",
+      "limite": "Coerência temporal, critérios e código original conferidos. Sem acesso independente D1/Google, sem recomputar as medições do tail."
+    },
+    "produto_referencia": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+    "runtime_historico_relata": "06949b7beeba4d1d2211ad755722e541b3b74e52",
+    "versao_worker_no_relato": "37d47335",
+    "mapeamento_versao_git": "CONFIRMAR_PELA_PROVA_PRIVADA_EXISTENTE",
+    "nomes_worker_D1_no_relato": "RELATO_NAO_SUBSTITUI_CONFIG_PRIVADA_CONFERIDA",
+    "criterios": {
+      "H-02": {
+        "status": "ENCERRADO",
+        "prova": "Conta institucional sem cadastro: login 200/PENDENTE; leitura de perfil 403/PERFIL_SEM_OPERACAO; sessões encerradas por SAIDA. Aceite documental do relato do executor, sem consulta independente ao D1."
+      },
+      "H-50": {
+        "status": "ENCERRADO",
+        "prova": "Com pes.LEITOR e vínculo AUTOMATICA, leitura 403/VINCULO_NAO_CONFIRMADO; após ACE.IDENTIDADE.VINCULAR administrativa, leitura 200. Perfil temporário revogado às13:02:01. Aceite documental do relato."
+      },
+      "H-06": {
+        "status": "ENCERRADO",
+        "prova": "Credencial Google real reapresentada 213s após exp, além da margem original60s; 401/TOKEN_EXPIRADO e recusa relatada, sem sessão nova. Aceite documental do relato, sem credencial recebida pelo revisor."
+      },
+      "H-01": {
+        "status": "PARCIAL",
+        "falta": "Login AUTOMATICA, cookie HttpOnly/Secure e armazenamento por hash relatados. Falta ler SameSite inteiro e registrar somente atributos/booleanos do contrato do cookie e do hash64hex, sem valores. Pode complementar em login controlado do mesmo runtime, sem desfazer o vínculo MANUAL nem repetir o bloco."
+      },
+      "H-39": {
+        "status": "PARCIAL",
+        "falta": "Primeira recepção real27/11/2026 às12:07:32.663 BRT relatada. Falta comprovar retenção/expurgo natural: limiar de30dias em27/12 às12:07:32.663; primeira diária06:15 posterior, se mantido o cron, em28/12/2026. Não alterar datas/relógio."
+      },
+      "E-2": {
+        "status": "PARCIAL",
+        "falta": "D1 sem erro de cota visível relatado, insuficiente para fechar. Falta painel Execuções do Apps Script na conta executora, contadores/limites e evidência do mapeamento COTA_EXCEDIDA conforme critério original. Não esgotar cotas nem disparar execução/e-mail para esta leitura."
+      },
+      "E-7": {
+        "status": "PARCIAL",
+        "falta": "Login real CPU4–12ms, mediana8,5; cron5min CPU2–24ms relatados. Falta diária real, conferir plano/limite efetivos e reconciliar64linhas versus65amostras da tabela no JSONL já existente. CPU agregada do login inclui a conferência RS256, não isola seu custo. DP16 continua pendente."
+      }
+    },
+    "E7": {
+      "linhas_declaradas": 64,
+      "soma_tabela": 65,
+      "contagem": "DIVERGENTE_A_RECONCILIAR_SEM_NOVA_RODADA",
+      "login": {
+        "n_relatado": 8,
+        "cpu_min_ms": 4,
+        "cpu_mediana_ms": 8.5,
+        "cpu_max_ms": 12,
+        "parede_min_ms": 552,
+        "parede_max_ms": 838
+      },
+      "cron5min": {
+        "n_relatado": 16,
+        "cpu_min_ms": 2,
+        "cpu_max_ms": 24
+      },
+      "excecoes_relatadas": 0,
+      "outcomes_relato": "ok",
+      "reconexao_tail": "UMA; AUSENCIA_DE_PERDA_NAO_DEMONSTRADA",
+      "atribuicao_espera_google_D1": "NAO_ISOLADA_POR_TRACE; HIPOTESE_COMPATIVEL_COM_CPU_MENOR_QUE_PAREDE",
+      "diaria": "PENDENTE",
+      "plano_efetivo": "NAO_CONFERIDO",
+      "DP16": "PENDENTE",
+      "referencia_oficial_free_cpu_ms": {
+        "HTTP": 10,
+        "cron": 10
+      },
+      "fonte_oficial": "https://developers.cloudflare.com/workers/platform/limits/",
+      "consulta_em": "2026-11-27"
+    },
+    "limpeza": {
+      "conta_pessoal_sessoes_ativas_relatadas": 0,
+      "perfil_temporario": "REVOGADO_RELATADO",
+      "cadastro_pessoal": "MANUAL_PRESERVADO; ACEITE_DO_RESPONSAVEL_RELATADO_PELO_EXECUTOR",
+      "quatro_sessoes_orfas": "PENDENTE_CONFIRMACAO_EXPIRACAO_REAL",
+      "cookie_exposto": "SAIDA_12:39:31_RELATADA; CORRELACAO_PRIVADA_EXATA_A_CONFIRMAR",
+      "login_acidental_executora": "SEM_OPERACAO_RELATADO; NAO_REPETIR"
+    },
+    "H39": {
+      "primeira_recepcao_BRT": "2026-11-27T12:07:32.663000-03:00",
+      "limiar_30_dias_BRT": "2026-12-27T12:07:32.663000-03:00",
+      "primeira_diaria_prevista_apos_limiar_BRT": "2026-12-28T06:15:00-03:00",
+      "previsao_nao_e_prova": true
+    },
+    "B5": "INTOCADO_SEGUNDO_EXECUTOR; CHECKPOINT_DIA1_127_PRESERVADO",
+    "saldo": {
+      "data": "2026-11-27",
+      "rodada": "128",
+      "abertos_nao_condicionais": 25,
+      "H_abertos": 20,
+      "E_abertos": 5,
+      "recorte_B5": [
+        "H-35",
+        "H-36",
+        "H-40",
+        "H-45",
+        "E-3"
+      ],
+      "abertos_fora_B5": 20,
+      "funcionais_totais": {
+        "PARCIAL": 3,
+        "ENCERRADO": 33,
+        "PENDENTE": 17,
+        "ENCERRADO_COM_ERRATA": 1
+      },
+      "operacionais_totais": {
+        "PENDENTE": 3,
+        "PARCIAL": 2,
+        "ENCERRADO": 1,
+        "CONDICIONAL_NAO_ACIONADO": 1
+      },
+      "funcionais_abertos": [
+        "H-01",
+        "H-03",
+        "H-04a",
+        "H-04f",
+        "H-04g",
+        "H-04h",
+        "H-05",
+        "H-12",
+        "H-30",
+        "H-32",
+        "H-35",
+        "H-36",
+        "H-37",
+        "H-38",
+        "H-39",
+        "H-40",
+        "H-41",
+        "H-45",
+        "H-48",
+        "H-49"
+      ],
+      "operacionais_abertos": [
+        "E-1",
+        "E-2",
+        "E-3",
+        "E-5",
+        "E-7"
+      ],
+      "condicional": [
+        "E-6"
+      ],
+      "encerrados_nesta_revisao": [
+        "H-02",
+        "H-50",
+        "H-06"
+      ],
+      "criterios_originais_preservados": true,
+      "limite": "Fechos documentais do relato de execução real anexado. Não houve consulta independente aos serviços nem conferência dos originais privados pelo revisor. Pendências operacionais de sessão e consistência E7 não foram convertidas em PASS."
+    },
+    "operacoes_D1_Google_revisor": 0,
+    "novo_teste_produto": 0,
+    "aceite_P3_integral": "PENDENTE",
+    "merge_deploy": false
+  },
+  "saldo_integral_128": {
+    "data": "2026-11-27",
+    "rodada": "128",
+    "abertos_nao_condicionais": 25,
+    "H_abertos": 20,
+    "E_abertos": 5,
+    "recorte_B5": [
+      "H-35",
+      "H-36",
+      "H-40",
+      "H-45",
+      "E-3"
+    ],
+    "abertos_fora_B5": 20,
+    "funcionais_totais": {
+      "PARCIAL": 3,
+      "ENCERRADO": 33,
+      "PENDENTE": 17,
+      "ENCERRADO_COM_ERRATA": 1
+    },
+    "operacionais_totais": {
+      "PENDENTE": 3,
+      "PARCIAL": 2,
+      "ENCERRADO": 1,
+      "CONDICIONAL_NAO_ACIONADO": 1
+    },
+    "funcionais_abertos": [
+      "H-01",
+      "H-03",
+      "H-04a",
+      "H-04f",
+      "H-04g",
+      "H-04h",
+      "H-05",
+      "H-12",
+      "H-30",
+      "H-32",
+      "H-35",
+      "H-36",
+      "H-37",
+      "H-38",
+      "H-39",
+      "H-40",
+      "H-41",
+      "H-45",
+      "H-48",
+      "H-49"
+    ],
+    "operacionais_abertos": [
+      "E-1",
+      "E-2",
+      "E-3",
+      "E-5",
+      "E-7"
+    ],
+    "condicional": [
+      "E-6"
+    ],
+    "encerrados_nesta_revisao": [
+      "H-02",
+      "H-50",
+      "H-06"
+    ],
+    "criterios_originais_preservados": true,
+    "limite": "Fechos documentais do relato de execução real anexado. Não houve consulta independente aos serviços nem conferência dos originais privados pelo revisor. Pendências operacionais de sessão e consistência E7 não foram convertidas em PASS."
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "data": "2026-11-26",
+  "rodada": "124",
+  "base_pr31": "7ead9e74c96450ca6c0c723cad62886845f9c7e2",
+  "baseline_drivers_pr25": "fd1a872df0932017103ec79a2cb865e209d473aa",
+  "backports_sem_modificacao": [
+    {
+      "arquivo": "laboratorio/p3-externo/RESULTADOS.md",
+      "git_blob_sha1": "1f73bdf004bb1bd47011fa455f6b6668fedd5c0a",
+      "bytes": 5442
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/RELATORIO_REVISAO_PR25.md",
+      "git_blob_sha1": "b1cc8de54e2c590b26eded752427403ff5390bbf",
+      "bytes": 8413
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/PROPOSTA_GRA-2-A1.md",
+      "git_blob_sha1": "e598d3296c84ec62cb4b5e1582a1d40765abdb03",
+      "bytes": 7139
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/lotes/B5.md",
+      "git_blob_sha1": "c41eb7bb95f0af199cf99a4b9683a9502baeda99",
+      "bytes": 3789
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/lotes/b5.mjs",
+      "git_blob_sha1": "4e17818257f6a0e35a342bc7d03e2852e0700c16",
+      "bytes": 22744
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/b5.test.mjs",
+      "git_blob_sha1": "9d9f08f482d86ddc5da74ba6900a3815aa891075",
+      "bytes": 11207
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/gate_wrangler.test.mjs",
+      "git_blob_sha1": "b69fef8aa9c2278b409511892e6b82f6907e10f5",
+      "bytes": 10854
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/recusas.test.mjs",
+      "git_blob_sha1": "b06fe0431b33ae577ee9d84f352f7bcb3982d8a0",
+      "bytes": 9520
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/nucleo/guardas.mjs",
+      "git_blob_sha1": "de7c53121609456860d38d9e59ac0a3b5f07f449",
+      "bytes": 10440
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/nucleo/d1.mjs",
+      "git_blob_sha1": "8381a63ff70772e141cc491066c62869f3cad7c3",
+      "bytes": 9797
+    }
+  ],
+  "modificacoes_da_rodada": [
+    {
+      "arquivo": "laboratorio/p3-externo/executar.mjs",
+      "git_blob_sha1": "a2fe1ed55d52237d3d909e43693bce86f88f3e02",
+      "bytes": 5835
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/README.md",
+      "git_blob_sha1": "a7eb5fe5e9de01a8eb50551b3920125584bcaea9",
+      "bytes": 8817
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/lotes/la.mjs",
+      "git_blob_sha1": "f61af85563458526a8fdbc3e2431f748e377d2cf",
+      "bytes": 22515
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/lotes/LA.md",
+      "git_blob_sha1": "40b628ef8e67f7417f57e8a1ad4942c4dab5ee90",
+      "bytes": 6154
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/testes/la.test.mjs",
+      "git_blob_sha1": "e092c56f6ceaf668d142ccd3ac841b3c57373d82",
+      "bytes": 12700
+    },
+    {
+      "arquivo": "laboratorio/p3-externo/nucleo/config.mjs",
+      "git_blob_sha1": "125c0125d05b11336dd076f53ee60e8f31b82a2c",
+      "bytes": 6881
+    },
+    {
+      "arquivo": "Contexto/DECISOES.md",
+      "git_blob_sha1": "13dfbe3e75fa46e192f5be9123778dfd468e04bf",
+      "bytes": 78204
+    },
+    {
+      "arquivo": "Contexto/PENDENCIAS.md",
+      "git_blob_sha1": "7d9eaafd608466b0bfb35497b112b4c4aa03e8fb",
+      "bytes": 65892
+    },
+    {
+      "arquivo": "Contexto/ATUAL.md",
+      "git_blob_sha1": "a98c3501b41969ea9492b264a4a9c0953a55980c",
+      "bytes": 110606
+    },
+    {
+      "arquivo": "Contexto/rodadas/2026-11-26-124-banco-p3-la-preparado.md",
+      "git_blob_sha1": "358dfab41f7fe921d2295c3a52445b9ed6195fd3",
+      "bytes": 611
+    },
+    {
+      "arquivo": "docs/auditorias/banco-p3-continuidade-20261125/MANDATO_LA_GROKBOT_20261126.md",
+      "git_blob_sha1": "67cff876b3e31078feee9aa1be8ab9799bc29c8a",
+      "bytes": 7966
+    },
+    {
+      "arquivo": "docs/auditorias/banco-p3-continuidade-20261125/LA_GATE_LOCAL_20261126.json",
+      "git_blob_sha1": "c93bd2016e7eca271bdd37fa0492f3fa96e1b113",
+      "bytes": 9715
+    },
+    {
+      "arquivo": "docs/auditorias/banco-p3-continuidade-20261125/CONTAS_E_MEDICOES_20261126.md",
+      "git_blob_sha1": "eab10ea02471b1c77aea9cb7d421a25c0e7c6052",
+      "bytes": 6379
+    },
+    {
+      "arquivo": "docs/auditorias/banco-p3-continuidade-20261125/LA_TESTES_LINUX_20261126.log",
+      "git_blob_sha1": "4e5ea5f0ad2fe63e1712cd9d4f8e7a2da393c913",
+      "bytes": 6336
+    },
+    {
+      "arquivo": "docs/auditorias/banco-p3-continuidade-20261125/LA_PREPARO_20261126.md",
+      "git_blob_sha1": "968ce1c19fc03c2c90200d6b836b76fc521d39c1",
+      "bytes": 6053
+    }
+  ],
+  "equivalencia_auth_5c8376c_e_06949b7": [
+  {
+    "path": "worker/banco/api.mjs",
+    "git_blob_sha1": "779790dead358a160c354717bd4f1f2dd79ac378"
+  },
+  {
+    "path": "worker/banco/google.mjs",
+    "git_blob_sha1": "c7f26be209be2ae1e1c05f9702e1fbd78c6f29ae"
+  },
+  {
+    "path": "worker/banco/modulos/ace.mjs",
+    "git_blob_sha1": "aaf3f0db0be0112e9cd8260632be0025f09bce66"
+  },
+  {
+    "path": "worker/banco/modulos/ins.mjs",
+    "git_blob_sha1": "0935efcc2d2c3d602b9ec73974eebc97f1a4e91d"
+  },
+  {
+    "path": "worker/banco/modulos/pes.mjs",
+    "git_blob_sha1": "2f9baad710339a2a574b7ab3625e40007bf081a4"
+  },
+  {
+    "path": "worker/banco/unidade.mjs",
+    "git_blob_sha1": "826681f06c6d01559f84f99795b6a8dc6003d3e1"
+  }
+],
+  "produto_alterado": false,
+  "criterios_remotos_encerrados": 0
+}

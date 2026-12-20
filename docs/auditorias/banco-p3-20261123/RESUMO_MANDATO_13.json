@@ -1,0 +1,130 @@
+{
+  "data": "2026-11-23",
+  "parecer": "APROVADO_TECNICAMENTE_NO_ESCOPO_LOCAL",
+  "p3_integral": "HOMOLOGACAO_PENDENTE",
+  "origem": {
+    "repository": "caiolunardi/GRADIP_Plataforma",
+    "pr": 22,
+    "codigo": "d60b798f20e3dff840fe6b67b7547c5cd173549e",
+    "head": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+    "tree": "68bf66a5f550bad730e0e764c7e18d8c8c72cbc7",
+    "arquivos": 601,
+    "arvore_limpa_antes": true,
+    "arvore_limpa_depois": true,
+    "mudancas_codigo_ate_head": 0
+  },
+  "ambiente": {
+    "node": "v24.22.3",
+    "npm": "11.19.1",
+    "wrangler": "4.162.0",
+    "miniflare": "5.20261113.0-beta",
+    "workerd": "1.20261113.1",
+    "commit": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+    "arvore_limpa": true,
+    "plataforma": "linux-x64"
+  },
+  "execucao": {
+    "roteiro_original": true,
+    "saida": 0,
+    "etapas": [
+      {
+        "etapa": "ddl_conferir",
+        "saida": 0
+      },
+      {
+        "etapa": "ddl_conferir_relogio_5000ms",
+        "saida": 0
+      },
+      {
+        "etapa": "ddl_conferir_relogio_-5000ms",
+        "saida": 0
+      },
+      {
+        "etapa": "dicionario_conferir",
+        "saida": 0
+      },
+      {
+        "etapa": "campos_conferir",
+        "saida": 0
+      },
+      {
+        "etapa": "migracoes_conferir",
+        "saida": 0
+      },
+      {
+        "etapa": "aplicacao_limpa",
+        "saida": 0
+      },
+      {
+        "etapa": "expansao_homologacao",
+        "saida": 0
+      },
+      {
+        "etapa": "suites",
+        "saida": 0
+      },
+      {
+        "etapa": "controle_c13g_relogio_5000ms",
+        "saida": 0
+      },
+      {
+        "etapa": "controle_c13g_relogio_-5000ms",
+        "saida": 0
+      }
+    ],
+    "matriz": {
+      "testes": 178,
+      "passam": 178,
+      "falham": 0,
+      "casos_registrados": 140
+    },
+    "arquivos_de_teste": 18,
+    "provas_independentes": {
+      "casos": 6,
+      "ok": 6,
+      "falhos": [],
+      "somente_local": true,
+      "google_simulado": true
+    },
+    "migrations": {
+      "itens": 77,
+      "ok": 77
+    },
+    "catalogos": {
+      "vazio": "5/5",
+      "expandido": "5/5"
+    },
+    "controle_c13g_d1": {
+      "javascript_mais_5000_ms": "1/1",
+      "javascript_menos_5000_ms": "1/1"
+    }
+  },
+  "preservacao": {
+    "migrations_0001_0008_0041_0045_iguais_a_2a904de": true,
+    "todas_14_migrations_iguais_a_5a21edc": true
+  },
+  "limites": {
+    "somente_d1_local": true,
+    "google_simulado": true,
+    "operacoes_remotas": 0,
+    "suite_windows_completa_observada": false,
+    "powershell_51_completo_executado_nesta_maquina": false
+  },
+  "preparo_atualizado": {
+    "sha": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+    "nucleo_node_e_bundle": "OK",
+    "prova_p2": "FICTICIA",
+    "operacoes_remotas": 0
+  },
+  "ressalva_documental": {
+    "id": "M13-DOC-01",
+    "bloqueante": false,
+    "descricao": "Envio novo pode chamar Worker duas vezes; repeticao concluida uma."
+  },
+  "remoto_informado_pelo_responsavel": {
+    "banco": "gradip-homologacao",
+    "migrations_aplicadas": 13,
+    "0046": "PENDENTE",
+    "integracao_google": "PENDENTE"
+  }
+}

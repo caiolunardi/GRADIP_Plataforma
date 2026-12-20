@@ -1,0 +1,53 @@
+{
+  "nota": "O driver marca H-31/H-44/H-47/H-33 como evidência externa e não lê anexos. Confrontação feita fora do binário. Este manifesto omite caminhos, contas, IDs e cabeçalhos.",
+  "evidencias": {
+    "EVIDENCIA_DRIVE": {
+      "criterios": [
+        "H-31",
+        "H-47"
+      ],
+      "capturado": "2026-11-26T13:05:15-03:00",
+      "metodo": "Função temporária somente leitura no adaptador de homologação; executada 1 vez e removida; lista de arquivos do projeto voltou a 10.",
+      "confrontacao": "PASS",
+      "original_sha256": "2db9be0c4f1e14c1fbcc4a96db9aa51d5118951b0e1947329ce32438726c2bb2",
+      "itens": {
+        "docs": {
+          "gradipEstado": "PRONTO",
+          "texto": "preenchido com valores fictícios 1/2/3, sem {{}}"
+        },
+        "docs_falta": {
+          "gradipEstado": "COPIA",
+          "texto": "marcadores {{NOME}}/{{CURSO}}/{{DATA}} intactos"
+        },
+        "docs_vazio": {
+          "gradipEstado": "COPIA",
+          "texto": "marcadores {{NOME}}/{{CURSO}}/{{DATA}} intactos"
+        },
+        "envio": {
+          "appProperties": "somente gradipTarefa"
+        },
+        "mover": {
+          "appProperties": null,
+          "pai": "pasta destino B4 do ensaio"
+        }
+      }
+    },
+    "CONFERENCIA_DAS_CAIXAS": {
+      "criterios": [
+        "H-44",
+        "H-33"
+      ],
+      "confrontacao": "PASS",
+      "original_sha256": "b2d90db2580162f8e26fe04cc1d9200738dfb2db20c2f141be1c2b7afbdd2eac",
+      "resumo": {
+        "H44": "Presente na caixa PARA (To=PARA, Cc visível, CCO ausente dos cabeçalhos) e na caixa CCO (cópia Bcc). SPF/DKIM/DMARC passam. Sem H34/H33 nesse momento. A cópia CCO foi encontrada na Lixeira já excluída; o ensaio não a apagou; origem da exclusão desconhecida.",
+        "H33": "Após o reenvio confirmado, presente só na caixa PARA (To=PARA, sem Cc). CCO não recebeu. Sem H34."
+      },
+      "hashes_eml": {
+        "para_h44": "c59f3ebf8f958283aa48df7d0869faeb98a970dbd19229cadc8fb11a4b43d816",
+        "cco_h44": "56549dcbf336941d64d699672f723b467a6731213853505a763e36844824b8be",
+        "para_h33": "229863e4c6d279c8df520b3d9b46502f8c95cdfe5afe8e07fff13934f7470225"
+      }
+    }
+  }
+}

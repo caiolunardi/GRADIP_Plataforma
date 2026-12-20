@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "data": "2026-11-25",
+  "pr": 25,
+  "revisao": "f3eff305093752b7fb2dd6a74c3dcda749246677",
+  "metodo": "REVISAO_DE_CODIGO_VIA_GITHUB",
+  "testes_reexecutados_pelo_revisor_nesta_etapa": false,
+  "correcoes_anteriores": "PRESENTES_NO_CODIGO",
+  "docker_revisao_corrigida": "PENDENTE",
+  "pendencia_adicional": "INTEGRIDADE_DO_ARQUIVO_TEMPORARIO_PASSADO_AO_WRANGLER",
+  "h43": "LEITURA_OK_RELATADA_AGUARDA_JSON_SANITIZADO_PARA_FECHO",
+  "lotes_autorizados": [
+    "B1",
+    "B4",
+    "B5"
+  ],
+  "config_privada_autorizada": true,
+  "envios_previstos_b4": 2,
+  "produto_preservado": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "aceite_p3_integral": "PENDENTE",
+  "operacao_remota_pelo_revisor": false
+}

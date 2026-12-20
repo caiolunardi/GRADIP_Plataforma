@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: I-3: altera��o de uma migration depois de aplicada � detectada pelo checksum, que o Wrangler n�o confere
+ok 1 - I-3: altera��o de uma migration depois de aplicada � detectada pelo checksum, que o Wrangler n�o confere
+  ---
+  duration_ms: 2853.028
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4782.7564

@@ -1,0 +1,158 @@
+{
+  "HEAD": "2a904de5e6c2fe79e2bd1e6343dda56e241f8c39",
+  "arvore": "a74b5244109d85e8241226f14d1b4e0d188c7385",
+  "versoes": {
+    "node": "v24.18.0",
+    "npm": "11.16.0",
+    "wrangler": "4.162.0",
+    "miniflare": "5.20261113.0-beta",
+    "workerd": "1.20261113.1",
+    "commit": "2a904de5e6c2fe79e2bd1e6343dda56e241f8c39",
+    "arvore_limpa": true,
+    "plataforma": "win32-x64",
+    "roteiro": "transcricao Node/Windows do reproduzir.sh, fora do checkout"
+  },
+  "saida_roteiro": 0,
+  "resumo": {
+    "testes": 159,
+    "passam": 159,
+    "falham": 0,
+    "casos_registrados": 100
+  },
+  "migracoes": {
+    "itens": 72,
+    "ok": 72,
+    "falhos": []
+  },
+  "catalogo_vazio": {
+    "itens": 5,
+    "ok": 5,
+    "falhos": []
+  },
+  "catalogo_p2_povoado": {
+    "itens": 5,
+    "ok": 5,
+    "falhos": []
+  },
+  "provas_corrigido": {
+    "casos": 18,
+    "passam": 18,
+    "falham": 0,
+    "rotulo": "corrigido",
+    "somente_local": true
+  },
+  "controle_anterior": {
+    "casos": 18,
+    "passam": 5,
+    "falham": 13,
+    "rotulo": "controle-anterior",
+    "somente_local": true
+  },
+  "por_arquivo": [
+    {
+      "arquivo": "arquitetura.tap",
+      "testes": 11,
+      "passam": 11,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "migracoes.tap",
+      "testes": 9,
+      "passam": 9,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "p3_adaptador.tap",
+      "testes": 5,
+      "passam": 5,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "p3_auditoria.tap",
+      "testes": 9,
+      "passam": 9,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "p3_autorizacao.tap",
+      "testes": 7,
+      "passam": 7,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "p3_correcoes_adaptador.tap",
+      "testes": 7,
+      "passam": 7,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "p3_correcoes_bilhete.tap",
+      "testes": 7,
+      "passam": 7,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "p3_correcoes_reconciliacao.tap",
+      "testes": 1,
+      "passam": 1,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "p3_ensaio_homologacao.tap",
+      "testes": 4,
+      "passam": 4,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "p3_fila.tap",
+      "testes": 8,
+      "passam": 8,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "p3_login.tap",
+      "testes": 11,
+      "passam": 11,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "p3_residuos.tap",
+      "testes": 9,
+      "passam": 9,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "p3_transicao_0042.tap",
+      "testes": 2,
+      "passam": 2,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "regras.tap",
+      "testes": 30,
+      "passam": 30,
+      "falham": 0,
+      "pulados": 0
+    },
+    {
+      "arquivo": "unidade.tap",
+      "testes": 39,
+      "passam": 39,
+      "falham": 0,
+      "pulados": 0
+    }
+  ]
+}

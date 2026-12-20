@@ -1,0 +1,68 @@
+GRADIP — verificação independente (Grok) — 2026-11-16T03:10:32.527Z UTC
+Python 3.13.18 · SQLite 3.53.1 · Linux x86_64
+Somente dados sintéticos. Nenhum recurso de nuvem.
+
+[PASS] V-INT-01 (integridade) DDL completo carrega e PRAGMA foreign_key_check/integrity_check limpos — objetos={'table': 76, 'trigger': 156, 'view': 5, 'index': 27}
+[PASS] V-INT-02 (integridade) nº USP não numérico é recusado (CHECK) — CHECK
+[PASS] V-INT-03 (integridade) e-mail com maiúsculas é recusado (normalização obrigatória) — CHECK
+[PASS] V-INT-04 (integridade) identificador vigente duplicado (mesmo nº USP em 2 pessoas) é recusado — corrige PES-02 — UNIQUE
+[PASS] V-INT-05 (integridade) identificador encerrado libera o valor para nova vigência (troca de e-mail com histórico) — 2 linhas (1 encerrada + 1 vigente)
+[PASS] V-INT-06 (integridade) janela com fecha_em <= abre_em é recusada; janelas sobrepostas do mesmo tipo são recusadas — CHECK, JANELA_SOBREPOSTA
+[PASS] V-INT-07 (integridade) código de disciplina único entre não substituídas; substituída libera o código — UNIQUE; reuso após substituição OK
+[PASS] V-INT-08 (integridade) semestre com formato inválido e protocolo fora do padrão são recusados — CHECK, CHECK
+[PASS] V-INT-09 (integridade) todos os padrões GLOB/LIKE do DDL cabem no limite de 50 bytes do D1 (o limite é emulado em lib.conectar) — padrões > 50 bytes: 0; padrão antigo do protocolo (57 bytes) reproduz o erro do D1: 'LIKE or GLOB pattern too complex'
+[PASS] V-REL-01 (relacionamentos) estado de outro tipo é recusado (FK composta tipo×estado, INV-02) — FOREIGN
+[PASS] V-REL-02 (relacionamentos) solicitante inexistente é recusado (FK) — FOREIGN
+[PASS] V-REL-03 (relacionamentos) fluxo completo: pedido com 3 disciplinas, histórico automático, visão de pendências — protocolo=EXC-20271-00001 itens=3 historico=1 pendentes=1
+[PASS] V-REL-04 (relacionamentos) grade: visão pública filtra prática/não oferecida; visão de conflitos detecta eletiva × obrigatória — conflitos=1 linhas_publicas=2
+[PASS] V-NEG-01 (negativos) transição não cadastrada (CONCLUIDO→CANCELADO) é recusada pelo gatilho — TRANSICAO_INVALIDA
+[PASS] V-NEG-02 (negativos) indeferir sem motivo é recusado (exige_motivo) — MOTIVO_OBRIGATORIO
+[PASS] V-NEG-03 (negativos) pedido criado fora do estado inicial do tipo é recusado — ESTADO_INICIAL_INVALIDO
+[PASS] V-NEG-04 (negativos) 7ª disciplina num tipo com limite 6 é recusada; disciplina repetida é recusada — LIMITE_ITENS, UNIQUE; 0 solicitações gravadas
+[PASS] V-NEG-05 (negativos) UPDATE/DELETE em histórico, versão e auditoria são recusados (append-only) — APPEND_ONLY, APPEND_ONLY, APPEND_ONLY, APPEND_ONLY
+[PASS] V-NEG-06 (negativos) DELETE físico de solicitação e de pessoa é recusado (corrige COL-04/REG-03) — EXCLUSAO_FISICA_PROIBIDA, EXCLUSAO_FISICA_PROIBIDA
+[PASS] V-NEG-07 (negativos) UPDATE sem incrementar versao é recusado — VERSAO_NAO_INCREMENTADA
+[PASS] V-NEG-08 (negativos) ruleset: dois ATIVOS no mesmo currículo recusado; ATIVO imutável; ATIVO→RASCUNHO recusado — UNIQUE, RULESET_IMUTAVEL, TRANSICAO_INVALIDA; troca atômica INATIVO/ATIVO OK
+[PASS] V-NEG-09 (negativos) grade publicada é imutável; prática com horário fixo recusada; submissão ratificada imutável — PRATICA_SEM_HORARIO_FIXO, GRADE_IMUTAVEL, SUBMISSAO_RATIFICADA_IMUTAVEL, TRANSICAO_INVALIDA
+[PASS] V-NEG-10 (negativos) documento com mime não permitido ou acima do limite é recusado — DOCUMENTO_INVALIDO, DOCUMENTO_INVALIDO; 10 MB exatos aceito
+[PASS] V-NEG-11 (negativos) colação: HISTORICO→COLACAO sem decisão humana recusado; devolução sem motivo recusada — DECISAO_HISTORICO_AUSENTE, MOTIVO_OBRIGATORIO; histórico de etapas=3
+[PASS] V-NEG-12 (negativos) selo fora de ordem / encadeamento quebrado é recusado — SELO_FORA_DE_ORDEM, SELO_FORA_DE_ORDEM
+[PASS] V-NEG-13 (negativos) aluno não pode publicar comentário INTERNO; atribuição GLOBAL com escopo é recusada; papel inexistente é recusado — CHECK, CHECK, FOREIGN
+[PASS] V-NEG-14 (negativos) campos de identidade do pedido e do identificador são imutáveis — CAMPO_IMUTAVEL, CAMPO_IMUTAVEL
+[PASS] V-NEG-15 (negativos) transição inválida de job (CONCLUIDO→EM_EXECUCAO) é recusada — TRANSICAO_INVALIDA
+[PASS] V-ATO-01 (rollback) falha na auditoria (código inexistente) desfaz a transição inteira — corrige AUD-02 — FOREIGN; estado=('PENDENTE', 1); contagem de linhas idêntica em 76 tabelas
+[PASS] V-ATO-02 (rollback) asserção de janela fechada aborta submissão sem resíduo (nem seq de protocolo, nem job, nem idempotência) — JANELA_FECHADA; zero linhas novas
+[PASS] V-ATO-03 (rollback) falha no último comando (detalhe inválido) desfaz pedido, versão, itens, evento e job — CHECK; zero linhas novas
+[PASS] V-ATO-04 (rollback) sys_assercao nunca persiste linha (visão + INSTEAD OF) e assegura ok=1 sem efeito — linhas=0; códigos propagados: ['CONFLITO_VERSAO', 'JANELA_FECHADA', 'NAO_AUTORIZADO', 'DUPLICIDADE', 'ASSERCAO_FALHOU']
+[PASS] V-IDEM-01 (idempotencia) repetir submissão com a mesma chave devolve a mesma resposta e não cria 2º pedido — protocolo=EXC-20271-00001 repetida=True pedidos=1
+[PASS] V-IDEM-02 (idempotencia) mesma chave com corpo diferente é recusada — IDEMPOTENCIA_CORPO_DIFERENTE
+[PASS] V-IDEM-03 (idempotencia) job duplicado (tipo, chave) é recusado; concluir job 2x é idempotente — UNIQUE; 2ª conclusão repetida=True; eventos=1
+[PASS] V-IDEM-04 (idempotencia) repetir transição com a mesma chave não altera versão de novo — versao=2 repetida=True
+[PASS] V-SEG-01 (seguranca) sem atribuição = sem acesso (negação por padrão); leitor não trata; operador trata — sem_papel: pode()=False; leitor: NAO_AUTORIZADO; sem_papel: NAO_AUTORIZADO; operador: OK
+[PASS] V-SEG-02 (seguranca) escopo por tipo: operador de EXCLUSAO não trata TRANCAMENTO_TOTAL — NAO_AUTORIZADO
+[PASS] V-SEG-03 (seguranca) revogação tem efeito imediato na próxima requisição (autorização dentro do batch) — NAO_AUTORIZADO
+[PASS] V-SEG-04 (seguranca) aluno só cancela o próprio pedido (permissão *_propria exige titularidade) — outro aluno: NAO_AUTORIZADO; titular: OK
+[PASS] V-SEG-05 (seguranca) atribuição expirada não concede acesso — fora da vigência=False; dentro=True
+[PASS] V-SEG-06 (seguranca) política CONFIRMAR: 2º pedido pendente exige confirmação explícita — sem confirmação: DUPLICIDADE; com confirmação: OK
+[PASS] V-AUD-01 (auditoria) toda mudança de negócio do serviço gera evento no mesmo batch (INV-09) — históricos=15 eventos=15 órfãos=0
+[PASS] V-AUD-02 (auditoria) selagem assíncrona encadeia todos os eventos; verificação recalcula sem divergência — selados=7+13 pendentes=0 divergências=[]
+[PASS] V-AUD-03 (auditoria) adulteração fora do banco (gatilho removido numa cópia) é detectada pela verificação da cadeia — selos divergentes=[3]
+[PASS] V-CONC-01 (concorrencia) duas sessões com a mesma versão: exatamente uma vence, a outra recebe CONFLITO_VERSAO — resultados=['CONFLITO_VERSAO', 'OK'] versao_final=2
+[PASS] V-CONC-02 (concorrencia) 8 threads × 50 submissões: protocolos únicos e contíguos 1..400 — pedidos=400 contíguos=1..400 seq=400 erros=0 tempo=0.53s
+[PASS] V-CONC-03 (concorrencia) 4 executores disputando 200 jobs: cada job reservado exatamente uma vez — reservas=200 duplicadas=0 tentativas_max_por_job=1 concluidos=200
+[PASS] V-EXT-01 (extensibilidade) módulo fictício 'Reserva de Sala de Estudo' entra sem alterar nenhum objeto do núcleo — hash_núcleo_antes=645589f3f8717fc9 depois=645589f3f8717fc9 (iguais); objetos novos=['sol_det_reserva_sala_estudo', 'trg_sol_det_reserva_sala_estudo_sem_delete']; protocolo=RSE-20271-00001; BLOQUEAR→DUPLICIDADE; operador→NAO_AUTORIZADO; gestor→APROVADA
+[PASS] V-MIG-01 (migracao) importação simulada do CSV FICTÍCIO de Abertura de Habilitações: linhagem por linha, mapa de valores, divergência bloqueante — linhas=12 importáveis=11 divergentes=1 {'VALOR_DESCONHECIDO': 1} aplicar=bloqueado: DIVERGENCIA_BLOQUEANTE_ABERTA
+[PASS] V-PERF-01 (desempenho) custo por submissão e por transição: tempo local e linhas gravadas (insumo para cotas D1) — submissão: média=1.16ms p95=2.08ms; linhas inseridas/submissão={'sys_idempotencia': 1.0, 'sol_protocolo_seq': 0.001, 'sol_solicitacao': 1.0, 'sol_historico_estado': 1.0, 'sol_versao': 1.0, 'sol_item_disciplina': 1.0, 'sol_det_exclusao': 1.0, 'aud_evento': 1.0, 'int_job': 1.0}; transição: média=0.87ms p95=1.30ms; linhas inseridas/transição={'sys_idempotencia': 1.0, 'sol_historico_estado': 1.0, 'aud_evento': 1.0, 'aud_alteracao': 1.0, 'int_job': 1.0}; pendências=0.47ms; plano_fila='SEARCH sol_solicitacao USING INDEX ix_sol_solicitacao_fila (tipo_codigo=? AND estado_codigo=?)'; arquivo com 1000 pedidos+500 transições=6436 KiB
+
+TOTAL: 51/51 PASS
+  integridade: 9/9
+  relacionamentos: 4/4
+  negativos: 15/15
+  rollback: 4/4
+  idempotencia: 4/4
+  seguranca: 6/6
+  auditoria: 3/3
+  concorrencia: 3/3
+  extensibilidade: 1/1
+  migracao: 1/1
+  desempenho: 1/1

@@ -1,0 +1,21 @@
+{
+  "origem": "Resumo e console enviados pelo responsavel em 23/11/2026; sem reexecucao remota pelo auditor",
+  "admissao_inicial_p3": "OK",
+  "revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "banco": "gradip-homologacao",
+  "admissao": "APLICADA",
+  "perfis": [
+    "ace.ADMINISTRADOR",
+    "int.ADMINISTRADOR",
+    "pes.ADMINISTRADOR"
+  ],
+  "auditoria": "REGISTRADA",
+  "dados_pessoais_na_trilha": "OMITIDOS",
+  "catalogo": "5/5",
+  "migrations": 14,
+  "violacoes_fk": 0,
+  "sql_privado": "REMOVIDO",
+  "worker_publicado_nesta_execucao": false,
+  "login_real": "PENDENTE",
+  "identificadores_e_pasta_privados": "OMITIDOS"
+}

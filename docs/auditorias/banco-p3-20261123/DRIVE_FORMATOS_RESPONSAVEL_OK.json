@@ -1,0 +1,81 @@
+{
+  "conferencia_drive_formatos_p3": "OK",
+  "somente_leitura": true,
+  "envio_direto": "PROPRIEDADE_AUSENTE",
+  "identificadores_privados": "OMITIDOS",
+  "casos": [
+    {
+      "caso": "PNG",
+      "resultado": "OK",
+      "arquivos_com_marca": 1,
+      "arquivos_com_nome": 1,
+      "tamanho_bytes": 79,
+      "assinatura_confere": true,
+      "sha256_confere": true
+    },
+    {
+      "caso": "JPEG",
+      "resultado": "OK",
+      "arquivos_com_marca": 1,
+      "arquivos_com_nome": 1,
+      "tamanho_bytes": 633,
+      "assinatura_confere": true,
+      "sha256_confere": true
+    },
+    {
+      "caso": "HTML_PDF",
+      "resultado": "OK",
+      "arquivos_com_marca": 0,
+      "arquivos_com_nome": 0,
+      "sem_arquivo_recusado": true
+    },
+    {
+      "caso": "PDF_1M",
+      "resultado": "OK",
+      "arquivos_com_marca": 1,
+      "arquivos_com_nome": 1,
+      "tamanho_bytes": 1048576,
+      "assinatura_confere": true,
+      "sha256_confere": true
+    },
+    {
+      "caso": "PDF_5M",
+      "resultado": "OK",
+      "arquivos_com_marca": 1,
+      "arquivos_com_nome": 1,
+      "tamanho_bytes": 5242880,
+      "assinatura_confere": true,
+      "sha256_confere": true
+    },
+    {
+      "caso": "PDF_99M",
+      "resultado": "OK",
+      "arquivos_com_marca": 1,
+      "arquivos_com_nome": 1,
+      "tamanho_bytes": 10380902,
+      "assinatura_confere": true,
+      "sha256_confere": true
+    },
+    {
+      "caso": "EXCESSO_101M",
+      "resultado": "OK",
+      "arquivos_com_marca": 0,
+      "arquivos_com_nome": 0,
+      "sem_arquivo_recusado": true
+    },
+    {
+      "caso": "POSITIVO_ANTERIOR",
+      "resultado": "OK",
+      "arquivos_com_marca": 1,
+      "arquivos_com_nome": 1,
+      "tamanho_bytes": 709,
+      "assinatura_confere": true,
+      "sha256_confere": true
+    }
+  ],
+  "arquivos_totais_recebidos": 6,
+  "mais_arquivos_recebidos": false,
+  "arquivos_novos_conferidos": 5,
+  "positivo_anterior_preservado": true,
+  "sem_arquivos_recusados": true
+}

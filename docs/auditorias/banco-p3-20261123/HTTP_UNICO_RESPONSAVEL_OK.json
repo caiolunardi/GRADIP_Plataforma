@@ -1,0 +1,62 @@
+{
+  "teste_http_unico_p3": "OK",
+  "revisao": "5c8376cb7e91fdb9c7008b9771c09eafba9c30a4",
+  "banco": "gradip-homologacao",
+  "h07": "PROVA_REAL_ANTERIOR_REUTILIZADA",
+  "h08": "PROVA_REAL_ANTERIOR_REUTILIZADA",
+  "h09": "OK",
+  "h10": "OK",
+  "origem_sessao": "SINTETICA_AUDITADA",
+  "novo_login_google": false,
+  "alcance": "GUARDAS_HTTP_REMOTAS; TRANSPORTE_BROWSER_JA_PROVADO_ANTES",
+  "provas_http": [
+    {
+      "etapa": "controle_equipe",
+      "http": 202,
+      "erro": null,
+      "resposta": null,
+      "ok": true
+    },
+    {
+      "etapa": "h09_portal_aluno",
+      "http": 403,
+      "erro": "PORTAL_DIVERGENTE",
+      "resposta": null,
+      "ok": true
+    },
+    {
+      "etapa": "saida",
+      "http": 200,
+      "erro": null,
+      "resposta": "SUCESSO",
+      "cookie_apagado": true,
+      "ok": true
+    },
+    {
+      "etapa": "h10_cookie_antigo",
+      "http": 403,
+      "erro": "SESSAO_INVALIDA",
+      "resposta": "NEGADO",
+      "ok": true
+    }
+  ],
+  "provas_d1": {
+    "sessao_existente": 1,
+    "evento_existente": 1,
+    "sessao_correta": 1,
+    "sessao_encerrada": 1,
+    "carga_auditada": 1,
+    "alteracoes_carga": 2,
+    "saidas_api": 1,
+    "recusas_cookie_antigo": 1,
+    "logins_google_nesta_sessao": 0,
+    "sessoes_ativas": 0,
+    "perfis_teste": 0
+  },
+  "perfis_preservados": true,
+  "catalogo": "5/5",
+  "migrations": 14,
+  "violacoes_fk": 0,
+  "backup_e_marcador": "SALVOS_PRIVADAMENTE",
+  "credenciais": "TEMPORARIAS_SOMENTE_EM_MEMORIA"
+}

@@ -1,0 +1,11 @@
+{
+  "algoritmo": "SHA-256",
+  "arquivos": {
+    "publicar_p3.mjs": "0c9084eadafa3c42f817f8fe44c0b24c5e1c656817097fce8ae24437dd8cdb3c",
+    "publicar_p3.ps1": "65cf6413e5b0ea075e663c3b7991326cebfc2769722af8d0a1859ed37ab5fee9",
+    "testes_publicar_p3.mjs": "ec24d0b5fce6875880659399bd798afda0b86c834db98e2daee45ab986c41bd2",
+    "controles_publicacao.jsonl": "68c86ad40bbaa0343f58a9c548eee69c2b69c510f89b0e8107538da3184d0aa7",
+    "VALIDACAO_PUBLICACAO.json": "b8215d236a7bec8950cb07370125e4f97a6a165856f61c466576ea8bd4fc1679",
+    "PUBLICAR_WORKER.md": "79bc8496176ea88acc04cfb84ebf002f205591b77b872808a6b4c67a48d796f6"
+  }
+}
