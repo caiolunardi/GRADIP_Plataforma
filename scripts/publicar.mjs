@@ -70,10 +70,10 @@ export async function publicar({wr,git,saida,ferramentas,soConferir=false,constr
  const antes=Object.fromEntries(PORTAIS.map(p=>{const v=versaoAtual(p);return [p,lerVersao(detalhe(p,v),v,id)];}));
  if(antes.ALUNO.vars.GOOGLE_CLIENTES!==antes.EQUIPE.vars.GOOGLE_CLIENTES||PORTAIS.some(p=>antes[p].vars.DEMO_PORTAL!==p))fail('CONFIGURACAO_DOS_PORTAIS_DIVERGENTE');
  const pendentes=migrationsEsperadas(RAIZ).slice(conferirMigrations(consulta,RAIZ,{aceitarAditivas:true})).map(m=>m.nome);
- if(soConferir){const r={publicacao:'SO_CONFERENCIA',commit,mudancas_no_banco:pendentes,versoes_no_ar:{ALUNO:antes.ALUNO.versao,EQUIPE:antes.EQUIPE.versao}};log(JSON.stringify(r));return r;}
 
  log('4/6 Montando os portais...');
  const artefatos=join(saida,'artefatos');await construir(artefatos,{ferramentas,googleClient:antes.ALUNO.vars.GOOGLE_CLIENTES,dadosReais:true});
+ if(soConferir){const r={publicacao:'SO_CONFERENCIA',commit,mudancas_no_banco:pendentes,versoes_no_ar:{ALUNO:antes.ALUNO.versao,EQUIPE:antes.EQUIPE.versao}};log(JSON.stringify(r));return r;}
 
  log('5/6 Mudancas no banco: '+(pendentes.length||'nenhuma')+'.');
  let ponto=null;

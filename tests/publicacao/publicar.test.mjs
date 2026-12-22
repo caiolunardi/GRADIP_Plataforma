@@ -1,7 +1,9 @@
 // Publicação de qualquer computador: Cloudflare, Git e rede simulados.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync,readFileSync,readdirSync} from 'node:fs';
+import {mkdtempSync,rmSync,readFileSync,readdirSync,symlinkSync,realpathSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {publicar,conferirCodigo,lerVersao} from '../../scripts/publicar.mjs';
@@ -76,8 +78,18 @@ test('Mudança no banco que altera cadastro para antes de publicar',async t=>{
  await assert.rejects(m.rodar(),/CADASTROS_OU_CALENDARIO_DIVERGENTES/);assert.equal(m.deploys().length,0);assert.ok(m.logs.join().includes(PONTO));
 });
 test('Conferência não escreve nada e mostra o que falta no banco',async t=>{
- const m=mundo(t,{feitas:TODAS.length-1}),r=await m.rodar({soConferir:true});
+ let montou=false;const m=mundo(t,{feitas:TODAS.length-1}),r=await m.rodar({soConferir:true,construir:async()=>{montou=true;}});
+ assert.equal(montou,true,'a conferência também monta os portais');
  assert.deepEqual(r.mudancas_no_banco,[TODAS.at(-1).nome]);assert.equal(escreveu(m),false);
+});
+test('Clone numa unidade criada por atalho usa o endereço verdadeiro da pasta',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'gradip-atalho-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const atalho=join(dir,'D');symlinkSync(RAIZ,atalho,'junction');
+ // As opções fazem o Node manter o atalho, como faz com o subst do Windows.
+ const modulo=pathToFileURL(join(atalho,'laboratorio/trt-demo/construir.mjs')).href;
+ const r=spawnSync(process.execPath,['--no-warnings','--preserve-symlinks','--preserve-symlinks-main','--input-type=module','-e',`import {RAIZ} from ${JSON.stringify(modulo)};console.log(import.meta.resolve(${JSON.stringify(modulo)}));console.log(RAIZ);`],{encoding:'utf8',cwd:atalho});
+ const [endereco,raiz]=r.stdout.trim().split(/\r?\n/);
+ assert.equal(endereco,modulo,r.stderr);assert.equal(raiz,realpathSync.native(RAIZ));
 });
 for(const [nome,o,motivo] of [
  ['código diferente do main',{main:'d'.repeat(40)},/CODIGO_DIFERENTE_DO_MAIN/],
