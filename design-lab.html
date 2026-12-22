@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="/src/design/v3-shell.css">
 <link rel="stylesheet" href="/src/design/v3-components.css">
 <link rel="stylesheet" href="/src/design/v3-pages.css">
+<link rel="stylesheet" href="/src/design/a11y-p4.css">
+<link rel="stylesheet" href="/src/design/grade-tela.css">
 <style>
 .lab-rail-label{font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--v3-ink-secondary);margin:15px 12px 6px}
 .lab-canvas-stack{display:grid;gap:24px}
@@ -138,14 +140,14 @@
    <p class="lab-response" id="lab-search-empty" role="status" hidden>Nenhum registro ilustrativo corresponde à busca.</p>
   </section>
   <section id="grade" aria-labelledby="titulo-grade">
-   <div class="gp-preview">
-    <div class="gp-intro"><div><span class="gp-eyebrow">GRADIP / PADRÃO ESPECIALIZADO</span><h2 id="titulo-grade">Grade e Auditoria com a mesma identidade</h2><p>Os módulos especializados mantêm a capacidade de leitura, mas usam o mesmo ritmo de superfícies, tipografia e controles.</p></div><span class="gp-selo">EXEMPLO VISUAL</span></div>
+   <div>
+    <div><div><span class="eyebrow">GRADIP / PADRÃO ESPECIALIZADO</span><h2 id="titulo-grade">Grade e Auditoria com a mesma identidade</h2><p>Os módulos especializados mantêm a capacidade de leitura, mas usam o mesmo ritmo de superfícies, tipografia e controles.</p></div></div>
     <div class="lab-compare">
-     <div class="lab-group"><h3>Agenda · Item de exemplo</h3><div class="lab-mini-agenda"><div class="gp-agenda-dia"><button type="button" class="gp-aula gp-obrigatoria" id="lab-class">
-       <span class="gp-aula-head"><span class="gp-aula-hora">09:00–11:00</span><span class="gp-aula-natureza">Obrigatória</span></span>
-       <strong>Psicologia Experimental — disciplina fictícia</strong>
-       <span class="gp-aula-codigo">PSA-EXEMPLO</span><span class="gp-aula-aba">Unidade demonstrativa</span>
-     </button></div></div><p class="lab-note">Cartão de demonstração; não representa oferta acadêmica.</p></div>
+     <div class="lab-group"><h3>Agenda · Item de exemplo</h3><div class="lab-mini-agenda gt-tela" style="height:auto"><div class="gt-agenda"><button type="button" class="gt-aula gt-obrigatoria" id="lab-class"><span class="gt-bloco">
+       <span class="gt-topo"><span class="gt-hora">09:00–11:00</span><span class="gt-tag">Obrigatória</span></span>
+       <strong class="gt-nome">Psicologia Experimental — disciplina fictícia</strong>
+       <span class="gt-codigo">PSA-EXEMPLO</span><span class="gt-aba">Unidade demonstrativa</span>
+     </span></button></div></div><p class="lab-note">Cartão de demonstração; não representa oferta acadêmica.</p></div>
      <div class="lab-group"><h3>Auditoria · Exemplo contextual</h3>
       <div class="aud-detail"><span class="aud-kicker">EVENTO ILUSTRATIVO</span><h3>Alteração simulada de estado</h3><p>Identifique responsável, operação e resultado sem depender de um gráfico decorativo.</p>
        <div class="aud-info">Nenhuma atividade foi registrada. O laboratório não tem banco de dados.</div>

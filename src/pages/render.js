@@ -73,6 +73,8 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
  }).join("");
 }
 
+// A grade final ocupa a janela inteira e traz o próprio título e a volta ao portal.
+export const telaCheia=view=>['grade','grade-aluno'].includes(view);
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
@@ -80,7 +82,7 @@ export function renderShell(state,body){
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  const side=renderNavigation(state);
  return '<button type="button" class="skip-link" data-action="skip-main">Pular para o conteúdo</button>'+
- '<div class="app-shell" data-design-system="v3" data-page-kind="'+esc(pageKindFor(state.view,byId))+'" data-nav-mode="sidebar" data-audience="'+esc(state.audience||"escolha")+'">'+
+ '<div class="app-shell" data-design-system="v3" data-page-kind="'+esc(pageKindFor(state.view,byId))+'" data-nav-mode="sidebar"'+(telaCheia(state.view)?' data-tela-cheia':'')+' data-audience="'+esc(state.audience||"escolha")+'">'+
  '<aside class="sidebar" aria-label="Navegação principal"><a href="'+(perfil?link(perfil.inicial):"#/inicio")+'" class="platform-brand"><span class="platform-mark">'+icon("layout-grid",21)+'</span><span><strong>GRADIP</strong><small>Serviço de Graduação</small></span></a><nav class="sidebar-nav">'+side+'</nav><div class="side-foot"><span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':catalogoAluno?'Portal do aluno<br><small>Serviços em versão beta</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>')+'</div></aside>'+
  '<div class="app-main"><header class="topbar"><div class="institution">'+
  '<span class="institution-logo"><img class="logo-light" src="/assets/ipusp-azul.svg" alt="Instituto de Psicologia da USP"><img class="logo-dark" src="/assets/ipusp-branco.svg" alt="Instituto de Psicologia da USP"></span>'+
