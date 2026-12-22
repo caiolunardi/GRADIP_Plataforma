@@ -138,6 +138,8 @@ Decidido pelo responsável em 22/12/2026 (EXT-06): **das operações CRUD, a ext
 
 Como garantir: um botão do Júpiter não informa se só consulta. Por isso, cada tela entra na extensão com uma **lista dos comandos permitidos**, conferidos um a um antes. O que não está na lista não é acionado, mesmo que pareça consulta. A primeira tela é a do histórico: busca do aluno, Programa, Curso, limpar, incluir e Gerar.
 
+**Mudança futura (EXT-07):** a regra vale para o momento atual e só muda por decisão institucional. Antes de acionar qualquer escrita, a extensão precisará de, no mínimo: decisão registrada, autorização por pessoa e por operação, confirmação humana com os dados à vista e trilha de auditoria (quem, quando, em qual aluno, o que mudou e o resultado). Nada disso é construído agora; a lista de comandos por tela é o ponto onde a mudança entraria.
+
 No preenchimento assistido de telas que gravam, previsto no roadmap para depois, quem confere e clica continua sendo a pessoa.
 
 ## 8. Permissões e distribuição (proposta)

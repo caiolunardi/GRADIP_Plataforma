@@ -10,6 +10,7 @@
 | EXT-04 | A documentação da extensão tem seção própria neste repositório |
 | EXT-05 | Primeiro fechar a arquitetura, depois fazer um piloto |
 | EXT-06 | No Júpiter, a extensão pode acionar o que só lê (pesquisar, escolher, gerar). Nunca aciona o que cria, altera ou exclui dados |
+| EXT-07 | Por ora, só leitura. A EXT-06 pode mudar por decisão institucional, com mais segurança, logs e auditoria para rastreamento |
 
 ## Propostas, aguardando o responsável
 
