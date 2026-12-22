@@ -62,7 +62,7 @@ Cada passo espera a resposta do Júpiter, com prazo. Se o esperado não aparecer
 
 ### Captura do PDF
 
-O PDF, com texto selecionável, abre num quadro dentro da mesma página, e o endereço da aba não muda. Conferido pelo responsável na aba Rede do navegador em 22/12/2026: ele vem de um **endereço próprio, por GET**, e depende da sessão aberta no Júpiter.
+O PDF, com texto selecionável, abre num quadro dentro da mesma página, e o endereço da aba não muda. Conferido pelo responsável na aba Rede do navegador em 22/12/2026: ele vem de um **endereço próprio, por GET**, e depende da sessão aberta no Júpiter. Aberto sozinho numa aba nova, com a sessão ativa, o endereço carrega o PDF normalmente.
 
 `https://uspdigital.usp.br/jupiterweb/historicoescolarListarGrupo?…`
 
@@ -81,7 +81,7 @@ O final `_1` parece ser a posição na lista de alunos, o que explica um PDF com
 
 **E2 (proposta):** a tela de consulta continua sendo usada para buscar o aluno, porque é ela que informa o programa e a situação de cada habilitação. Com a lista pronta, a extensão pede o PDF por esse endereço, com os valores que a própria tela montou, em vez de clicar em Gerar e ler de novo. Assim o histórico é gerado uma vez só.
 
-**Código de autenticidade:** duas gerações do mesmo histórico saíram com códigos diferentes. Gerar de novo parece criar um código novo. **(a verificar)** Se a leitura na E1 aproveita o PDF que o navegador já tem ou gera outro. O código guardado deve ser sempre o do PDF que foi lido.
+**Código de autenticidade:** três gerações do mesmo histórico saíram com três códigos diferentes, inclusive ao abrir o mesmo endereço de novo. Cada leitura do endereço deve ser tratada como uma geração nova. **(a verificar)** Se a leitura na E1 aproveita o PDF que o navegador já tem ou gera outro. O código guardado deve ser sempre o do PDF que foi lido.
 
 **Privacidade:** o endereço contém número USP e nome. Ele não pode aparecer em registro, diagnóstico, mensagem de erro ou no portal.
 
@@ -91,10 +91,14 @@ Reserva para todos os casos: arrastar o PDF baixado para o painel.
 
 O login do portal e o do Júpiter são separados. A pessoa pode estar no portal com o e-mail USP e deslogada no Júpiter.
 
-1. A extensão abre a tela de consulta.
-2. Se o Júpiter estiver deslogado, ela leva a pessoa para `https://uspdigital.usp.br/jupiterweb/webLogin.jsp` e mostra "Entre no Júpiter para continuar".
+Comportamento observado em 22/12/2026, abrindo o endereço do PDF sem sessão: o Júpiter responde com uma página que avisa "Sua sessão expirou! Conecte-se novamente." e leva a `webLogin.jsp?url=…`, com o endereço pedido dentro de `url`.
+
+1. A extensão pede o que precisa. Se a resposta não for um PDF e for essa página, ela conclui que falta login. O pedido é feito em segundo plano, então o aviso do Júpiter não aparece para a pessoa.
+2. Ela abre a tela de login e mostra "Entre no Júpiter para continuar". **O destino em `url` é a tela de consulta, nunca o endereço do PDF**, para o nome e o número USP do aluno não ficarem no endereço da página de login.
 3. A pessoa entra **manualmente**. A extensão não roda na página de login e não lê, preenche nem guarda usuário ou senha.
-4. Depois do login, o pedido continua de onde parou. **(a verificar)** Como o Júpiter sinaliza a sessão vencida no meio da consulta e para onde ele leva depois do login.
+4. Depois do login, o pedido continua de onde parou. **(a verificar)** Se o Júpiter volta sozinho para o endereço indicado em `url`. Se não voltar, a extensão abre a tela de consulta.
+
+A sessão vale por navegador: estar logado no Brave não serve para o Chrome. A extensão usa sempre a do navegador em que está instalada.
 
 Quando o portal tiver a credencial para a Senha Única, o login manual deve deixar de ser gargalo. **(a verificar)** Se a mesma sessão passa a valer nos dois sistemas; entrar no portal com Senha Única não garante, por si só, sessão aberta no Júpiter.
 

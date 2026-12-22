@@ -26,11 +26,10 @@
 
 | # | Pergunta | Quem |
 |---|---|---|
-| Q-01 | O endereço do PDF funciona sozinho, numa aba nova, com a sessão aberta? E a leitura na E1 gera um código de autenticidade novo? | Responsável e teste do piloto |
 | Q-02 | O Serviço precisa manter o PDF do histórico arquivado no processo de colação? | Responsável |
 | Q-03 | Por quanto tempo vale o código de controle de autenticidade? | A consultar na USP |
 | Q-04 | Há regra da STI sobre extensões ou automação de consulta no Júpiter? | A consultar na STI |
-| Q-05 | O que o Júpiter mostra quando a sessão vence e para onde vai depois do login | Teste no Júpiter |
+| Q-05 | Depois do login, o Júpiter volta sozinho para o endereço pedido? | Teste no Júpiter |
 | Q-06 | Quem vai usar, em quais computadores, e se eles permitem instalar extensão | Responsável |
 | Q-07 | Nomes técnicos dos campos da tela de consulta, para a E2 | Levantamento na etapa da E2 |
 
@@ -39,3 +38,6 @@
 | Pergunta | Resposta |
 |---|---|
 | Como o PDF chega ao quadro? | Endereço próprio, por GET, na sessão do Júpiter (22/12/2026). Ver [captura do PDF](ARQUITETURA.md#captura-do-pdf) |
+| O endereço funciona sozinho? | Sim, em aba nova, com a sessão aberta (22/12/2026) |
+| O que acontece sem sessão? | Aviso de sessão expirada e `webLogin.jsp?url=…` (22/12/2026). Ver [sessão](ARQUITETURA.md#4-sessão-do-júpiter) |
+| Ler de novo gera outro código de autenticidade? | Sim: três aberturas, três códigos (22/12/2026) |
