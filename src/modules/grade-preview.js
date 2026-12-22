@@ -74,32 +74,29 @@ const real=d=>d.fonte==="planilha-fornecida";
 const pct=n=>(n/ALTURA_TOTAL*100).toFixed(3)+'%';
 function aula(d,pos=null){
  const style=pos?' style="top:'+pct(altura(d.inicio))+';height:'+pct(altura(d.fim)-altura(d.inicio))+';left:'+(100*pos.lane/pos.cols).toFixed(3)+'%;width:'+(100/pos.cols).toFixed(3)+'%"':"";
- // P4/axe WCAG 2.5.3: o nome do botão vem dos textos do próprio cartão. A
- // natureza não depende só da cor: Eletiva e Livre levam etiqueta visível e
- // Obrigatória, que é a maioria, segue no texto para leitores de tela.
- const natureza=d.tipo==="Obrigatória"?'<span class="sr-only">'+esc(d.tipo)+'</span>':'<span class="gt-tag">'+esc(d.tipo)+'</span>';
- return '<button type="button" class="gt-aula gt-'+tipoCss(d.tipo)+'" data-cols="'+(pos?Math.min(pos.cols,4):1)+'" data-action="grade-detail" data-id="'+esc(chave(d))+'"'+style+'><span class="gt-bloco">'+
- '<span class="gt-topo"><strong class="gt-codigo">'+esc(d.codigo)+'</strong>'+natureza+'</span>'+
- '<span class="gt-nome">'+esc(d.nome)+'</span><span class="gt-hora">'+esc(d.inicio)+' às '+esc(d.fim)+'</span></span></button>';
+ // P4/axe WCAG 2.5.3: o nome do botão vem dos textos visíveis do cartão.
+ return '<button type="button" class="gt-aula gt-'+tipoCss(d.tipo)+'" data-cols="'+(pos?Math.min(pos.cols,3):1)+'" data-action="grade-detail" data-id="'+esc(chave(d))+'"'+style+'><span class="gt-bloco">'+
+ '<span class="gt-topo"><span class="gt-hora">'+esc(horas(d))+'</span><span class="gt-tag">'+esc(d.tipo)+'</span></span>'+
+ '<strong class="gt-nome">'+esc(d.nome)+'</strong><span class="gt-codigo">'+esc(d.codigo)+'</span><span class="gt-aba">'+esc(d.aba)+'</span></span></button>';
 }
 function semanal(lista,dias){
- const horas=["08:00","09:00","10:00","11:00","12:00","13:30","14:30","15:30","16:30","17:30"];
+ const cheias=["08:00","09:00","10:00","11:00","12:00","13:30","14:30","15:30","16:30","17:30"];
  const meias=["08:30","09:30","10:30","11:30","14:00","15:00","16:00","17:00"];
- const head='<div class="gt-cab gt-cab-horas">Horário</div>'+dias.map(d=>'<div class="gt-cab">'+esc(d)+'</div>').join("");
- const marcas=horas.map(h=>'<span style="top:'+pct(altura(h))+'">'+h+'</span>').join("");
- const linhas=horas.map(h=>'<i style="top:'+pct(altura(h))+'"></i>').join("")+meias.map(h=>'<i class="gt-meia" style="top:'+pct(altura(h))+'"></i>').join("");
+ const head='<div class="gt-cab gt-cab-horas">Horários</div>'+dias.map(d=>'<div class="gt-cab">'+esc(d)+'-feira</div>').join("");
+ const marcas=cheias.map(h=>'<span style="top:'+pct(altura(h))+'">'+h+'</span>').join("");
+ const linhas=cheias.map(h=>'<i style="top:'+pct(altura(h))+'"></i>').join("")+meias.map(h=>'<i class="gt-meia" style="top:'+pct(altura(h))+'"></i>').join("");
  const almoco='<div class="gt-almoco" aria-hidden="true" style="top:'+pct(altura("12:00"))+';height:'+pct(altura("13:30")-altura("12:00"))+'">';
  // Com aulas simultâneas (visão "Todos"), o dia alarga e o quadro rola de lado
  // em vez de espremer os blocos até o texto sumir.
  const porDia=dias.map(d=>distribuir(lista.filter(x=>x.dia===d)));
  const faixas=porDia.map(p=>Math.max(1,...p.map(x=>x.cols)));
  const lanes=dias.map((d,i)=>'<div class="gt-coluna" aria-label="Aulas de '+esc(d)+'"><div class="gt-linhas" aria-hidden="true">'+linhas+'</div>'+almoco+'<span>Intervalo</span></div>'+porDia[i].map(p=>aula(p.d,p)).join("")+'</div>').join("");
- return '<div class="gt-quadro-scroll" role="region" tabindex="0" aria-label="Grade semanal; deslize se necessário"><div class="gt-quadro" style="grid-template-columns:84px '+faixas.map(n=>'minmax('+Math.max(170,n*112)+'px,1fr)').join(" ")+'">'+head+'<div class="gt-relogio">'+marcas+'</div>'+lanes+'</div></div>';
+ return '<div class="gt-quadro-scroll" role="region" tabindex="0" aria-label="Grade semanal; deslize se necessário"><div class="gt-quadro" style="grid-template-columns:84px '+faixas.map(n=>'minmax('+Math.max(170,n*152)+'px,1fr)').join(" ")+';min-width:'+(84+faixas.reduce((t,n)=>t+Math.max(170,n*152),0))+'px">'+head+'<div class="gt-relogio">'+marcas+'</div>'+lanes+'</div></div>';
 }
 function agenda(lista,dias){
  return '<div class="gt-agenda">'+dias.map(d=>{
  const itens=lista.filter(x=>x.dia===d).sort((a,b)=>minutos(a.inicio)-minutos(b.inicio)||a.nome.localeCompare(b.nome));
- return '<section class="gt-agenda-dia"><header><h3>'+esc(d)+'</h3><span>'+itens.length+' '+(itens.length===1?"aula":"aulas")+'</span></header>'+ (itens.length?itens.map(x=>aula(x)).join(""):'<p class="gt-sem-aula">Nenhuma disciplina neste dia.</p>')+'</section>';
+ return '<section class="gt-agenda-dia"><header><h3>'+esc(d)+'-feira</h3><span>'+itens.length+' '+(itens.length===1?"aula":"aulas")+'</span></header>'+ (itens.length?itens.map(x=>aula(x)).join(""):'<p class="gt-sem-aula">Nenhuma disciplina neste dia.</p>')+'</section>';
  }).join("")+'</div>';
 }
 
