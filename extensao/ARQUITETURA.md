@@ -20,6 +20,19 @@ O painel abre numa página inicial com as funções da extensão, porque outras 
 
 **(proposta)** Quando há um histórico aberto na aba, a página inicial oferece "Conferir agora", para a E1 não ganhar cliques a mais. A E1 e a E2 ficam dentro da função, nas abas "Histórico aberto" e "Buscar aluno".
 
+### Identificação do setor
+
+Abaixo do nome aparece o setor de quem usa, como "Serviço de Graduação do IPUSP", "Departamento de Psicologia Clínica do IPUSP" ou "Diretoria do IPUSP". **Nunca é texto fixo**: vem do vínculo ativo da pessoa no cadastro do portal, que já guarda o setor (`setor_nome`, mostrado hoje na conta), e da unidade a que ele pertence.
+
+- A extensão só sabe quem é a pessoa depois de conectada ao portal com a conta dela. Sem conexão, mostra "Não conectado ao portal". Não deduz o setor pelo Júpiter nem pelo e-mail.
+- Pessoa sem setor no cadastro: mostra só "IPUSP".
+- **(proposta)** Mais de um vínculo ativo com setor (servidor e docente): usa o de servidor.
+- **(proposta)** Mudança de setor no cadastro aparece na próxima conexão.
+
+### Uso por outros setores
+
+O responsável prevê uso por muita gente além da Graduação. Por isso, nada na extensão pode supor um setor. **(proposta)** A página inicial mostra só as funções liberadas para a pessoa no portal, pela mesma permissão por subsistema já usada no menu. O que ela enxerga no Júpiter continua definido pelo acesso dela lá: a extensão não amplia nenhum dos dois.
+
 ## 2. Peças
 
 ```mermaid

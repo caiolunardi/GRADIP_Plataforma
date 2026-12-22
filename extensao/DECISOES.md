@@ -13,6 +13,7 @@
 | EXT-07 | Por ora, só leitura. A EXT-06 pode mudar por decisão institucional, com mais segurança, logs e auditoria para rastreamento |
 | EXT-08 | A extensão abre numa página inicial com a escolha da função. A primeira é "Conferir requisitos de formação", que vai além dos créditos |
 | EXT-09 | O nome é GRADIP Bridge, ou algo do tipo. "GRADIP no Júpiter" foi descartado |
+| EXT-10 | Abaixo do nome aparece o setor e a unidade da pessoa, conforme o cadastro dela no portal. Nunca texto fixo |
 
 ## Propostas, aguardando o responsável
 
@@ -23,6 +24,8 @@
 | P-04 | Na E3, guardar os dados lidos, o SHA-256 e o código de autenticidade no lugar do PDF |
 | P-05 | Levar as regras ativas dentro do pacote na E1 e na E2, com a data à vista |
 | P-06 | Corrigir os defeitos do leitor em PR separado |
+| P-07 | A página inicial mostra só as funções liberadas para a pessoa no portal |
+| P-08 | Antecipar a conexão com o portal, só para identificar a pessoa e o setor, já no piloto |
 
 ## Falta responder ou verificar
 
