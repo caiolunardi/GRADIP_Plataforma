@@ -13,6 +13,7 @@ import { criarVerificador } from '../../worker/banco/google.mjs';
 import { operacoes as operacoesDoc } from '../../worker/banco/modulos/doc.mjs';
 import { DECLARACAO } from '../../worker/banco/modulos/trt.mjs';
 import { CRON_FREQUENTE, CRON_DIARIO } from '../../worker/banco/rotinas.mjs';
+import { CRONS } from '../../laboratorio/pessoas-reais/portais.mjs';
 import realWorker, { criarDemonstracao, rotinasDoPortal, MARCA_REAL, CSP } from '../../laboratorio/trt-demo/worker.mjs';
 import { cenarioP3, ENV_P3, entrar, pedir, adaptador, ligarAdaptador, googleFicticio, claims, ORIGEM_ALUNO, CLIENTE_OAUTH } from './apoio/p3.mjs';
 import { uuid, um, AGORA, CHAVE_FICTICIA } from './apoio/cenario.mjs';
@@ -284,8 +285,10 @@ test('S-03: os botões dos gerenciadores escapam o rótulo', () => {
 // ---- SEG-001: rotinas no portal publicado ----
 test('SEG-001: o operador publica as rotinas só no Worker da equipe', () => {
   assert.equal(typeof realWorker.scheduled, 'function');
-  const op = fonte('laboratorio/pessoas-reais/operacao.mjs');
-  assert.match(op, /triggers:\{crons:p==='EQUIPE'\?\[CRON_FREQUENTE,CRON_DIARIO\]:\[\]\}/);
+  assert.deepEqual(CRONS, { ALUNO: [], EQUIPE: [CRON_FREQUENTE, CRON_DIARIO] });
+  for (const p of ['laboratorio/pessoas-reais/operacao.mjs', 'scripts/publicar.mjs']) {
+    assert.match(fonte(p), /triggers:\{crons:CRONS\[p\]\}/, p);
+  }
 });
 
 test('SEG-001: a rotina do portal sela a trilha e encerra sessão vencida, só na equipe com a base real confirmada', { timeout: 180000 }, async (t) => {
