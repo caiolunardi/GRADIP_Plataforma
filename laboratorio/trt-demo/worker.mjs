@@ -10,6 +10,7 @@ import {modoExc} from '../../worker/banco/exc-modo.mjs';
 import {modoCol} from '../../worker/banco/col-modo.mjs';
 import {modoTrp} from '../../worker/banco/trp-modo.mjs';
 import {criarServico} from '../../worker/banco/servico.mjs';
+import {BRIDGE_ORIGEM,BRIDGE_ROTAS} from '../../shared/bridge.mjs';
 import {CRON_DIARIO,expirarSessoes,selar,encerrarBilhetes,expurgarNavegacao,ancorar,reconciliar} from '../../worker/banco/rotinas.mjs';
 export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
@@ -107,7 +108,10 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   }
   if(env.AMBIENTE!==marcaEsperada||!['ALUNO','EQUIPE'].includes(env.DEMO_PORTAL)||!env.BANCO||!env.GOOGLE_CLIENTES||!env.PILOTO_CONTAS||!env.DOMINIOS_PERMITIDOS||typeof env.IMPRESSAO_CHAVE!=='string'||env.IMPRESSAO_CHAVE.length<32)return erro('CONFIGURACAO_INVALIDA',503);
   if(!real&&agora()>=ENCERRA_EM&&!equipe)return erro('DEMONSTRACAO_ENCERRADA',410);
-  if(origem&&origem!==u.origin)return erro('ORIGEM_NAO_PERMITIDA',403);
+  // GRADIP Bridge: usa a sessão que a pessoa já abriu no portal da equipe, só
+  // nas rotas de leitura da lista e só na base real.
+  const bridge=real&&env.DEMO_PORTAL==='EQUIPE'&&origem===BRIDGE_ORIGEM&&request.method==='POST'&&BRIDGE_ROTAS.includes(u.pathname);
+  if(origem&&origem!==u.origin&&!bridge)return erro('ORIGEM_NAO_PERMITIDA',403);
   let marca;try{marca=await env.BANCO.prepare('SELECT marca FROM demo_congregacao WHERE id=1').first();}catch{}
   if(marca?.marca!==marcaEsperada)return erro('BANCO_DO_PILOTO_NAO_CONFIRMADO',503);
   if(u.pathname==='/api/catalogo/formularios'&&env.FORMULARIOS_ATIVO==='1'&&env.DEMO_PORTAL==='ALUNO'){
@@ -182,7 +186,9 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
    // A confirmação MANUAL para a equipe é uma etapa explícita do operador.
    return v;
   }};
-  return criarApi({env:{...ambienteDaApi(env,u),ADAPTADOR_AUDIENCIAS:''},verificador,agora}).fetch(request);
+  const ambiente=ambienteDaApi(env,u);
+  if(bridge)ambiente.ORIGENS+=','+BRIDGE_ORIGEM+'='+env.DEMO_PORTAL;
+  return criarApi({env:{...ambiente,ADAPTADOR_AUDIENCIAS:''},verificador,agora}).fetch(request);
  }
 }
 export default criarDemonstracao();

@@ -17,6 +17,7 @@
 import {MARCA,INSTANTE,ATOR} from '../unidade.mjs';
 import {nivelMenuSql} from '../portal-politica.mjs';
 import {todas} from '../d1.mjs';
+import {PARSER_VERSION,ENGINE_VERSION} from '../../../shared/historico/config.mjs';
 import {validarConjunto,errosDoConjunto,ID,CURRICULO} from '../../../shared/regras-curriculares.mjs';
 
 export const MODULO='rc';
@@ -214,6 +215,22 @@ export const CONSULTA_CONTAGEM=`SELECT json_object('conjuntos',json((SELECT json
     FROM (SELECT * FROM rc_grupos WHERE conjunto_id=c.id AND ativo=1 ORDER BY nome,id) AS g))) AS x
   FROM rc_conjuntos AS c JOIN ins_habilitacoes AS h ON h.id=c.habilitacao_id WHERE c.estado='ATIVO' ORDER BY coalesce(h.ordem_principal,99),h.nome,c.curriculo_codigo)))) AS dados WHERE ${MARCA}`;
 
+// Conferência do histórico pela GRADIP Bridge: os conjuntos ATIVO na forma que
+// o motor do Gerenciador de Diplomas usa, mais o tipo de cada disciplina no
+// currículo (o histórico só imprime os totais por tipo). Nada do aluno vem na
+// pergunta (RC-R07) e nenhuma observação interna vai na resposta.
+const CONSULTA_CONFERENCIA=`SELECT (SELECT json_group_array(json(x)) FROM (SELECT json_set(${conjuntoJson('c.id')},'$.curso_codigo',u.codigo_jupiter,'$.habilitacao_codigo',h.codigo_jupiter,'$.habilitacao',h.nome,'$.ultima_revisao_em',c.ultima_revisao_em,
+  '$.ofertas',json((SELECT json_group_array(json_object('codigo',codigo,'nome',nome,'tipo',tipo)) FROM (SELECT d.codigo,d.nome,o.tipo FROM ec_ofertas AS o JOIN ec_disciplinas AS d ON d.id=o.disciplina_id WHERE o.curriculo_codigo=c.curriculo_codigo ORDER BY d.codigo)))) AS x
+  FROM rc_conjuntos AS c JOIN ins_habilitacoes AS h ON h.id=c.habilitacao_id JOIN ins_cursos AS u ON u.id=h.curso_id WHERE c.estado='ATIVO' ORDER BY c.id)) AS dados WHERE ${MARCA}`;
+const so=(o,campos)=>Object.fromEntries(campos.map(k=>[k,o[k]??null]));
+export const paraConferencia=c=>({
+ ...so(c,['id','estado','curso_codigo','habilitacao_codigo','habilitacao','curriculo_codigo','versao_regras','revisao','ultima_revisao_em','semestres_minimos','semestres_maximos','excedente_eletivas_compensa_livres']),
+ requisitos:c.requisitos.map(r=>so(r,['criterio','rotulo','campo','operador','valor','unidade','obrigatorio','descricao'])),
+ disciplinas:c.disciplinas.map(d=>so(d,['codigo','nome','tipo','grupo_id','status_aceitos'])),
+ grupos:c.grupos.map(g=>so(g,['id','nome','tipo','valor_minimo','unidade','campo_soma'])),
+ ofertas:(c.ofertas??[]).map(o=>so(o,['codigo','nome','tipo'])),
+});
+
 const validarId=d=>typeof d.id!=='string'||!ID.test(d.id)?{motivo:'CAMPO_INVALIDO',campo:'id'}:null;
 const validarVersao=d=>{const extra=Object.keys(d).find(k=>!['id','versao'].includes(k));if(extra)return {motivo:'CAMPO_INVALIDO',campo:extra};return validarId(d)??(!Number.isInteger(d.versao)||d.versao<1?{motivo:'CAMPO_INVALIDO',campo:'versao'}:null);};
 const resultadoConjunto=async(db,id)=>(await todas(db,'SELECT id,estado,versao,revisao FROM rc_conjuntos WHERE id=$id',{id})).linhas[0]??null;
@@ -245,7 +262,10 @@ export const operacoes=[
  {codigo:'RC.CONJUNTO.INATIVAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'rc_conjuntos',escopo:EQUIPE,entidadeId:d=>d.id,validar:validarVersao,montar:montarInativar,resultado:resultadoConjunto},
  {
   codigo:'RC.CONTAGEM.CONSULTAR',natureza:'LEITURA',exige:'CONTA_INSTITUCIONAL',entidade:'rc_conjuntos',titular:SESSAO,entidadeId:()=>null,
-  validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO',campo:Object.keys(d)[0]}:null,
-  montar:()=>({escritas:[],leituras:[CONSULTA_CONTAGEM]}),resultado:parse,
+  // {} é a contagem do aluno; {conferencia:true}, a da GRADIP Bridge.
+  validar:d=>{const extra=Object.keys(d).find(k=>k!=='conferencia');if(extra)return {motivo:'CAMPO_INVALIDO',campo:extra};return d.conferencia===undefined||d.conferencia===true?null:{motivo:'CAMPO_INVALIDO',campo:'conferencia'};},
+  montar:({dados})=>({escritas:[],leituras:[dados.conferencia?CONSULTA_CONFERENCIA:CONSULTA_CONTAGEM]}),
+  // Uma leitura vem como lista e a outra como objeto {conjuntos}.
+  resultado:(db,id,leituras)=>{const r=parse(db,id,leituras);return Array.isArray(r)?{leitor:PARSER_VERSION,motor:ENGINE_VERSION,conjuntos:r.map(paraConferencia)}:r;},
  },
 ];
