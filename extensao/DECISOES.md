@@ -26,10 +26,16 @@
 
 | # | Pergunta | Quem |
 |---|---|---|
-| Q-01 | Como o PDF chega ao quadro: endereço, método e tipo de conteúdo | Responsável, pelo F12, sem cookies nem número USP |
+| Q-01 | O endereço do PDF funciona sozinho, numa aba nova, com a sessão aberta? E a leitura na E1 gera um código de autenticidade novo? | Responsável e teste do piloto |
 | Q-02 | O Serviço precisa manter o PDF do histórico arquivado no processo de colação? | Responsável |
 | Q-03 | Por quanto tempo vale o código de controle de autenticidade? | A consultar na USP |
 | Q-04 | Há regra da STI sobre extensões ou automação de consulta no Júpiter? | A consultar na STI |
 | Q-05 | O que o Júpiter mostra quando a sessão vence e para onde vai depois do login | Teste no Júpiter |
 | Q-06 | Quem vai usar, em quais computadores, e se eles permitem instalar extensão | Responsável |
 | Q-07 | Nomes técnicos dos campos da tela de consulta, para a E2 | Levantamento na etapa da E2 |
+
+## Respondidas
+
+| Pergunta | Resposta |
+|---|---|
+| Como o PDF chega ao quadro? | Endereço próprio, por GET, na sessão do Júpiter (22/12/2026). Ver [captura do PDF](ARQUITETURA.md#captura-do-pdf) |

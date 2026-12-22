@@ -51,7 +51,7 @@ Tela: `https://uspdigital.usp.br/jupiterweb/historicoEscolar?codmnu=4756` (Aluno
 | 4 | Escolhe o programa | Escolhe Psicologia | Existe exatamente uma opção de Psicologia |
 | 5 | Escolhe o curso e a habilitação | Escolhe a pedida (47012/0, /100 ou /200) | A linha entra na lista com o mesmo número e a mesma habilitação |
 | 6 | Não marca nenhuma das opções de formato | Confere que estão desmarcadas | Todas desmarcadas |
-| 7 | Clica em Gerar | Aciona Gerar | O quadro do histórico carrega |
+| 7 | Clica em Gerar | Pede o PDF pelo endereço que a tela montou | A resposta é um PDF |
 | 8 | Lê o PDF | Captura e lê | Número USP, curso e habilitação do PDF iguais aos pedidos |
 
 Cada passo espera a resposta do Júpiter, com prazo. Se o esperado não aparecer, a extensão para e diz em qual passo parou. Ela não tenta adivinhar nem segue adiante.
@@ -62,13 +62,28 @@ Cada passo espera a resposta do Júpiter, com prazo. Se o esperado não aparecer
 
 ### Captura do PDF
 
-O PDF, com texto selecionável, abre num quadro dentro da mesma página, e o endereço da aba não muda. **(a verificar)** Falta saber como ele chega ao quadro:
+O PDF, com texto selecionável, abre num quadro dentro da mesma página, e o endereço da aba não muda. Conferido pelo responsável na aba Rede do navegador em 22/12/2026: ele vem de um **endereço próprio, por GET**, e depende da sessão aberta no Júpiter.
 
-| Se o PDF vier por | Caminho |
+`https://uspdigital.usp.br/jupiterweb/historicoescolarListarGrupo?…`
+
+| Parâmetro | Conteúdo observado |
 |---|---|
-| Endereço próprio (GET) | A extensão lê o mesmo endereço, na sessão já aberta |
-| Memória da página (`blob:`) | A extensão lê o objeto na própria página |
-| Envio de formulário (POST) | O desenho muda. Não repetir o envio sem antes confirmar que ele só consulta |
+| `cmd`, `opcauto`, `previewhefinal` | Fixos na consulta observada: `cmd`, `S`, `S` |
+| `codpes`, `nompes`, `codpgmclg` | Vazios: são os campos de busca, já limpos |
+| `Gcodpes_1`, `Gnompes_1` | Número USP e nome |
+| `Gcodpgm_1`, `Gpgm_1` | Número e nome do programa. O número é o da lista **daquele aluno**, não um código fixo da Psicologia |
+| `Gnomcur_1`, `Gcodcur_1` | Curso e habilitação, no formato `47012/100/Ativo` |
+| `Gcodclg_1` | `47` na consulta observada, provavelmente a unidade |
+
+O final `_1` parece ser a posição na lista de alunos, o que explica um PDF com vários históricos.
+
+**E1:** a extensão encontra o endereço no quadro e lê o PDF por ele.
+
+**E2 (proposta):** a tela de consulta continua sendo usada para buscar o aluno, porque é ela que informa o programa e a situação de cada habilitação. Com a lista pronta, a extensão pede o PDF por esse endereço, com os valores que a própria tela montou, em vez de clicar em Gerar e ler de novo. Assim o histórico é gerado uma vez só.
+
+**Código de autenticidade:** duas gerações do mesmo histórico saíram com códigos diferentes. Gerar de novo parece criar um código novo. **(a verificar)** Se a leitura na E1 aproveita o PDF que o navegador já tem ou gera outro. O código guardado deve ser sempre o do PDF que foi lido.
+
+**Privacidade:** o endereço contém número USP e nome. Ele não pode aparecer em registro, diagnóstico, mensagem de erro ou no portal.
 
 Reserva para todos os casos: arrastar o PDF baixado para o painel.
 
@@ -136,7 +151,7 @@ Decidido pelo responsável em 22/12/2026 (EXT-06): **das operações CRUD, a ext
 |---|---|
 | Navegar até telas de consulta, preencher campos de pesquisa, escolher opções, limpar, incluir na lista de consulta e gerar relatório | Acionar qualquer comando que crie, altere ou exclua dados: abrir habilitação, salvar matrícula, alterar cadastro, enviar, confirmar, deferir, indeferir |
 
-Como garantir: um botão do Júpiter não informa se só consulta. Por isso, cada tela entra na extensão com uma **lista dos comandos permitidos**, conferidos um a um antes. O que não está na lista não é acionado, mesmo que pareça consulta. A primeira tela é a do histórico: busca do aluno, Programa, Curso, limpar, incluir e Gerar.
+Como garantir: um botão do Júpiter não informa se só consulta. Por isso, cada tela entra na extensão com uma **lista dos comandos permitidos**, conferidos um a um antes. O que não está na lista não é acionado, mesmo que pareça consulta. A primeira tela é a do histórico: busca do aluno, Programa, Curso, limpar, incluir e gerar.
 
 **Mudança futura (EXT-07):** a regra vale para o momento atual e só muda por decisão institucional. Antes de acionar qualquer escrita, a extensão precisará de, no mínimo: decisão registrada, autorização por pessoa e por operação, confirmação humana com os dados à vista e trilha de auditoria (quem, quando, em qual aluno, o que mudou e o resultado). Nada disso é construído agora; a lista de comandos por tela é o ponto onde a mudança entraria.
 
