@@ -17,6 +17,13 @@
 | EXT-11 | O login no portal, com o e-mail USP, vem primeiro e é obrigatório. Com o portal já logado, a extensão entra sozinha na mesma conta |
 | EXT-12 | O login no Júpiter só é pedido quando a função escolhida precisar dele |
 | EXT-13 | A extensão é a ponte até existirem credenciais para o Replicado e a Senha Única |
+| EXT-14 | O piloto cobre Psicólogo, Bacharelado e Licenciatura. O curso e a habilitação lidos no PDF escolhem a regra cadastrada no portal |
+| EXT-15 | Serve a qualquer aluno, em qualquer semestre. O principal é dizer quanto falta para se formar naquela habilitação |
+| EXT-16 | A tela separa o que já foi obtido do que está em curso e avisa quando o aluno, no último ou no penúltimo semestre, é possível concluinte |
+| EXT-17 | Cada número abre as disciplinas que o formam |
+| EXT-18 | O leitor de PDF é corrigido antes do piloto |
+| EXT-19 | A equipe do Serviço de Graduação faz o piloto, comparando com alunos já conferidos à mão. A Chrome Web Store fica para depois |
+| EXT-20 | Quando algum requisito não estiver cumprido, aparece o aviso de que o sistema pode errar e de que a conferência manual é recomendada |
 
 ## Propostas, aguardando o responsável
 
@@ -26,9 +33,10 @@
 | P-03 | Gerar um histórico por habilitação, um aluno por vez, sem lote |
 | P-04 | Na E3, guardar os dados lidos, o SHA-256 e o código de autenticidade no lugar do PDF |
 | P-05 | Buscar as regras ativas no portal, em vez de levá-las na extensão |
-| P-06 | Corrigir os defeitos do leitor em PR separado |
 | P-07 | A página inicial mostra só as funções liberadas para a pessoa no portal |
 | P-08 | Usar a própria sessão do portal, com uma lista curta de operações aceitas para a extensão |
+| P-10 | Possível concluinte: está no penúltimo semestre mínimo da habilitação ou depois dele, ou o que está em curso cobre tudo o que falta |
+| P-11 | Mostrar o aviso da EXT-20 também quando tudo estiver cumprido |
 | P-09 | Avisar quando o número USP logado no Júpiter for diferente do da conta do portal |
 
 ## Falta responder ou verificar
@@ -39,7 +47,9 @@
 | Q-03 | Por quanto tempo vale o código de controle de autenticidade? | A consultar na USP |
 | Q-04 | Há regra da STI sobre extensões ou automação de consulta no Júpiter? | A consultar na STI |
 | Q-05 | Depois do login, o Júpiter volta sozinho para o endereço pedido? | Teste no Júpiter |
-| Q-06 | Quem vai usar, em quais computadores, e se eles permitem instalar extensão | Responsável |
+| Q-08 | Como o PDF mostra as disciplinas em curso? O exemplo recebido não tem nenhuma | Histórico emitido durante o semestre |
+| Q-09 | O PDF da Licenciatura tem o mesmo formato dos outros? | Histórico de Licenciatura |
+| Q-10 | O que fazer com alunos do currículo 47011, sem regra carregada no portal? | Responsável |
 | Q-07 | Nomes técnicos dos campos da tela de consulta, para a E2 | Levantamento na etapa da E2 |
 
 ## Respondidas
@@ -49,4 +59,5 @@
 | Como o PDF chega ao quadro? | Endereço próprio, por GET, na sessão do Júpiter (22/12/2026). Ver [captura do PDF](ARQUITETURA.md#captura-do-pdf) |
 | O endereço funciona sozinho? | Sim, em aba nova, com a sessão aberta (22/12/2026) |
 | O que acontece sem sessão? | Aviso de sessão expirada e `webLogin.jsp?url=…` (22/12/2026). Ver [sessão](ARQUITETURA.md#4-sessões-primeiro-o-portal-depois-o-júpiter) |
+| Quem vai usar, e os computadores permitem instalar? | A equipe do Serviço de Graduação. Sim, permitem (22/12/2026) |
 | Ler de novo gera outro código de autenticidade? | Sim: três aberturas, três códigos (22/12/2026) |

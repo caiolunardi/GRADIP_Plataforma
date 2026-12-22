@@ -223,7 +223,13 @@ No preenchimento assistido de telas que gravam, previsto no roadmap para depois,
 
 ## 9. Regras curriculares
 
-Como a extensão está sempre conectada, as regras vêm do portal, nas três entradas. A operação `RC.CONTAGEM.CONSULTAR` já devolve só os conjuntos ativos a uma conta institucional, mas sem alguns campos que o motor de conferência usa (códigos do curso e da habilitação, situações aceitas e obrigatoriedade do requisito). O piloto precisa de uma leitura com esses campos, no mesmo formato que o Gerenciador de Diplomas usa. Assim, mudança feita em Regras curriculares vale na hora, sem atualizar a extensão. Sem regra aplicável, o resultado é CONFERIR. A Licenciatura segue com conferência manual.
+Como a extensão está sempre conectada, as regras vêm do portal, nas três entradas. A operação `RC.CONTAGEM.CONSULTAR` já devolve só os conjuntos ativos a uma conta institucional, mas sem alguns campos que o motor de conferência usa (códigos do curso e da habilitação, situações aceitas e obrigatoriedade do requisito). O piloto precisa de uma leitura com esses campos, no mesmo formato que o Gerenciador de Diplomas usa. Assim, mudança feita em Regras curriculares vale na hora, sem atualizar a extensão. Sem regra aplicável, o resultado é CONFERIR. O curso e a habilitação do cabeçalho do PDF escolhem a regra: `47012/0` Psicólogo, `47012/100` Bacharelado e `47012/200` Licenciatura.
+
+O motor hoje recusa a Licenciatura (`implementado: false` em `shared/historico/config.mjs`), embora o portal já tenha regra para ela. Liberar no motor também afeta o Gerenciador de Diplomas, por isso a liberação só vale depois de conferida com históricos reais dessa habilitação.
+
+### De onde sai cada número
+
+O histórico não diz se cada disciplina é obrigatória, eletiva ou livre: só imprime os três totais. Para listar as disciplinas de cada total, a extensão usa o tipo cadastrado no currículo do portal (`ec_ofertas.tipo`) e trata como livre o que não estiver nele. A soma da lista é comparada com o total impresso. Se não bater, a tela avisa e vale o número impresso.
 
 ## 10. Leitor: estado conhecido
 
