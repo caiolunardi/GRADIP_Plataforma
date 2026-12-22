@@ -1,4 +1,4 @@
-# Decisões da extensão
+# Decisões do GRADIP Bridge
 
 ## Decididas pelo responsável em 22/12/2026
 
@@ -11,6 +11,8 @@
 | EXT-05 | Primeiro fechar a arquitetura, depois fazer um piloto |
 | EXT-06 | No Júpiter, a extensão pode acionar o que só lê (pesquisar, escolher, gerar). Nunca aciona o que cria, altera ou exclui dados |
 | EXT-07 | Por ora, só leitura. A EXT-06 pode mudar por decisão institucional, com mais segurança, logs e auditoria para rastreamento |
+| EXT-08 | A extensão abre numa página inicial com a escolha da função. A primeira é "Conferir requisitos de formação", que vai além dos créditos |
+| EXT-09 | O nome é GRADIP Bridge, ou algo do tipo. "GRADIP no Júpiter" foi descartado |
 
 ## Propostas, aguardando o responsável
 

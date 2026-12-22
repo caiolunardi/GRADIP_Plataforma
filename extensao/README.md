@@ -1,4 +1,4 @@
-# Extensão GRADIP no Júpiter
+# GRADIP Bridge
 
 Extensão para Chrome e Brave que apoia a equipe da Graduação no JúpiterWeb e faz a ponte com o Portal dos Servidores.
 

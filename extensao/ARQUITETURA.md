@@ -1,4 +1,4 @@
-# Arquitetura da extensão
+# Arquitetura do GRADIP Bridge
 
 Versão de trabalho de 22/12/2026. Os itens marcados **(proposta)** aguardam o responsável; os marcados **(a verificar)** dependem de teste no Júpiter real. O estado de cada decisão está em [DECISOES.md](DECISOES.md).
 
@@ -13,6 +13,12 @@ Versão de trabalho de 22/12/2026. Os itens marcados **(proposta)** aguardam o r
 As três coexistem e usam as mesmas peças. A E3 depende da E2, e a E2 da E1. A ordem de construção é essa, e cada uma é útil sozinha.
 
 Primeiro uso previsto da E3: a conferência do histórico antes da colação, pela habilitação que o aluno pediu.
+
+### Página inicial
+
+O painel abre numa página inicial com as funções da extensão, porque outras virão. A primeira é **Conferir requisitos de formação**, que reúne créditos, estágio, extensão, AAC, semestres e as demais regras do currículo. As futuras aparecem como "Em breve" (**proposta**: levar cadastro ao portal e consultar estrutura curricular, conforme o roadmap).
+
+**(proposta)** Quando há um histórico aberto na aba, a página inicial oferece "Conferir agora", para a E1 não ganhar cliques a mais. A E1 e a E2 ficam dentro da função, nas abas "Histórico aberto" e "Buscar aluno".
 
 ## 2. Peças
 
