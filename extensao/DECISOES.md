@@ -25,6 +25,10 @@
 | EXT-19 | A equipe do Serviço de Graduação faz o piloto, comparando com alunos já conferidos à mão. A Chrome Web Store fica para depois |
 | EXT-20 | Quando algum requisito não estiver cumprido, aparece o aviso de que o sistema pode errar e de que a conferência manual é recomendada |
 
+## Adotadas no piloto 0.1.0, a confirmar no uso
+
+P-01, P-05, P-08, P-10 e P-11 da tabela abaixo.
+
 ## Propostas, aguardando o responsável
 
 | # | Proposta |

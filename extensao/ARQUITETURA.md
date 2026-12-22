@@ -131,11 +131,11 @@ flowchart TD
 
 **Como (proposta):** a extensão usa a própria sessão do portal, sem ter senha, cópia do token ou login paralelo. O cookie da sessão é `HttpOnly` e continua fora do alcance do código dela; é o navegador que o envia. Consequências no servidor:
 
-- hoje a API só aceita os endereços dos portais (`ORIGENS`, em `worker/banco/sessao.mjs`). A extensão teria uma origem própria, com o identificador fixo dela;
-- essa origem **não** deve ganhar tudo o que a pessoa pode fazer no portal. O servidor manteria uma lista curta de operações aceitas quando o pedido vem da extensão, começando por consultar a própria conta e as regras curriculares ativas;
-- por mexer em autenticação, essa mudança vai em PR próprio, com revisão independente.
+- a extensão tem uma origem própria, com o identificador fixo dela, aceita só pelo portal da equipe;
+- essa origem **não** ganha tudo o que a pessoa pode fazer no portal. O servidor aceita dela só as rotas de `shared/bridge.mjs`: consultar a própria conta e as regras curriculares ativas;
+- por mexer em autenticação, essa parte vai em PR próprio (rodada 205), com revisão independente.
 
-**(a verificar no piloto)** Se Chrome e Brave enviam o cookie `SameSite=Strict` nos pedidos feitos pela extensão com permissão para o endereço da API. Se não enviarem, a alternativa é uma autorização própria e revogável, como no Licita.
+**Conferido no Chromium em 22/12/2026, com portal simulado:** o cookie `SameSite=Strict` é enviado nos pedidos da extensão com permissão para o endereço. Falta confirmar no Chrome e no Brave da equipe.
 
 ### Júpiter
 
@@ -223,9 +223,9 @@ No preenchimento assistido de telas que gravam, previsto no roadmap para depois,
 
 ## 9. Regras curriculares
 
-Como a extensão está sempre conectada, as regras vêm do portal, nas três entradas. A operação `RC.CONTAGEM.CONSULTAR` já devolve só os conjuntos ativos a uma conta institucional, mas sem alguns campos que o motor de conferência usa (códigos do curso e da habilitação, situações aceitas e obrigatoriedade do requisito). O piloto precisa de uma leitura com esses campos, no mesmo formato que o Gerenciador de Diplomas usa. Assim, mudança feita em Regras curriculares vale na hora, sem atualizar a extensão. Sem regra aplicável, o resultado é CONFERIR. O curso e a habilitação do cabeçalho do PDF escolhem a regra: `47012/0` Psicólogo, `47012/100` Bacharelado e `47012/200` Licenciatura.
+Como a extensão está sempre conectada, as regras vêm do portal, nas três entradas. A operação `RC.CONTAGEM.CONSULTAR`, com `{conferencia:true}`, devolve os conjuntos ativos no formato que o Gerenciador de Diplomas usa e o tipo de cada disciplina no currículo. Assim, mudança feita em Regras curriculares vale na hora, sem atualizar a extensão. Sem regra aplicável, o resultado é CONFERIR. O curso e a habilitação do cabeçalho do PDF escolhem a regra: `47012/0` Psicólogo, `47012/100` Bacharelado e `47012/200` Licenciatura.
 
-O motor hoje recusa a Licenciatura (`implementado: false` em `shared/historico/config.mjs`), embora o portal já tenha regra para ela. Liberar no motor também afeta o Gerenciador de Diplomas, por isso a liberação só vale depois de conferida com históricos reais dessa habilitação.
+O motor hoje recusa a Licenciatura (`implementado: false` em `shared/historico/config.mjs`), embora o portal já tenha regra para ela. A extensão pede a análise da Licenciatura explicitamente; no Gerenciador de Diplomas ela continua manual até ser conferida com históricos reais.
 
 ### De onde sai cada número
 
@@ -233,13 +233,13 @@ O histórico não diz se cada disciplina é obrigatória, eletiva ou livre: só 
 
 ## 10. Leitor: estado conhecido
 
-O leitor atual foi testado em 22/12/2026 com um histórico real do Bacharelado (47012/100), fora do repositório. Cabeçalho, totais por tipo, estágio, AAC e EXT foram lidos, e a soma por tipo bateu com o total impresso. Defeitos encontrados, que também valem para o Gerenciador de Diplomas:
+O leitor foi testado em 22/12/2026 com um histórico real do Bacharelado (47012/100), fora do repositório. Cabeçalho, totais por tipo, estágio, AAC e EXT foram lidos, e a soma por tipo bateu com o total impresso. Defeitos encontrados, **corrigidos na rodada 203**:
 
 - com o crédito trabalho em branco, a carga horária entra no lugar dele;
 - a linha de atividades extensionistas (AEX) vira crédito aula e gera aviso de situação não identificada;
 - nome quebrado em duas linhas às vezes sai pela metade.
 
-Os totais não são afetados. Os créditos por disciplina só entram na conta em regra de grupo do tipo `MIN_CREDITS`. Corrigir antes de mostrar créditos por disciplina.
+Depois da correção, as horas de estágio e de extensão somadas por disciplina batem com os totais impressos. Falta conferir a Licenciatura e um histórico com disciplinas em curso. Hoje a situação `MA` é lida como em curso; disciplina sem situação aparece como "situação não lida".
 
 ## 11. Falhas previstas
 
@@ -254,7 +254,7 @@ Os totais não são afetados. Os créditos por disciplina só entram na conta em
 | PDF ilegível ou incompleto | CONFERIR, nunca APTO |
 | Aba fechada ou demora | Encerra o pedido e permite tentar de novo |
 
-## 12. Piloto (proposta)
+## 12. Piloto
 
 Login pelo portal e E1: ler o histórico aberto, com a opção de arrastar o PDF. Pronto quando, nos computadores da equipe:
 
