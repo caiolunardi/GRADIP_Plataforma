@@ -1,0 +1,34 @@
+# Decisões da extensão
+
+## Decididas pelo responsável em 22/12/2026
+
+| # | Decisão |
+|---|---|
+| EXT-01 | A extensão começa pelo histórico escolar. Cadastro e dados pessoais ficam para depois |
+| EXT-02 | Três entradas que coexistem: histórico aberto, busca pelo número USP com uma ou mais habilitações e pedido feito a partir da ficha no portal |
+| EXT-03 | Sem sessão no Júpiter, a pessoa é levada a `webLogin.jsp` e entra manualmente, até existir a credencial da Senha Única |
+| EXT-04 | A documentação da extensão tem seção própria neste repositório |
+| EXT-05 | Primeiro fechar a arquitetura, depois fazer um piloto |
+
+## Propostas, aguardando o responsável
+
+| # | Proposta |
+|---|---|
+| P-01 | Construir na ordem E1, E2, E3, com piloto só da E1 |
+| P-02 | Permitir que a extensão acione limpar, incluir e Gerar, só na consulta do histórico (ajusta a regra do roadmap de 28/11/2026) |
+| P-03 | Gerar um histórico por habilitação, um aluno por vez, sem lote |
+| P-04 | Na E3, guardar os dados lidos, o SHA-256 e o código de autenticidade no lugar do PDF |
+| P-05 | Levar as regras ativas dentro do pacote na E1 e na E2, com a data à vista |
+| P-06 | Corrigir os defeitos do leitor em PR separado |
+
+## Falta responder ou verificar
+
+| # | Pergunta | Quem |
+|---|---|---|
+| Q-01 | Como o PDF chega ao quadro: endereço, método e tipo de conteúdo | Responsável, pelo F12, sem cookies nem número USP |
+| Q-02 | O Serviço precisa manter o PDF do histórico arquivado no processo de colação? | Responsável |
+| Q-03 | Por quanto tempo vale o código de controle de autenticidade? | A consultar na USP |
+| Q-04 | Há regra da STI sobre extensões ou automação de consulta no Júpiter? | A consultar na STI |
+| Q-05 | O que o Júpiter mostra quando a sessão vence e para onde vai depois do login | Teste no Júpiter |
+| Q-06 | Quem vai usar, em quais computadores, e se eles permitem instalar extensão | Responsável |
+| Q-07 | Nomes técnicos dos campos da tela de consulta, para a E2 | Levantamento na etapa da E2 |

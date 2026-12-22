@@ -46,6 +46,8 @@ Critérios previstos: configurar e consultar apenas o próprio setor; recusar pa
 
 ## Extensão Chrome — ponte Júpiter ↔ GRADIP
 
+**Atualização de 22/12/2026:** arquitetura em definição em [`extensao/`](../../extensao/README.md). O primeiro recorte passou a ser o histórico escolar; Pessoas vem depois.
+
 **Status: planejada, por solicitação do responsável em 28/11/2026.** Será uma ferramenta de apoio aos servidores, vinculada ao Portal dos Servidores. Não foi implementada nesta rodada e não faz parte do piloto da apresentação.
 
 O servidor entra normalmente no Júpiter. A extensão atua sobre a tela em que ele está trabalhando, para reduzir cópias, digitação e recadastro entre os dois sistemas. O portal mantém os fluxos, os dados e as permissões próprios do GRADIP.

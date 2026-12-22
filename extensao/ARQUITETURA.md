@@ -1,0 +1,178 @@
+# Arquitetura da extensão
+
+Versão de trabalho de 22/12/2026. Os itens marcados **(proposta)** aguardam o responsável; os marcados **(a verificar)** dependem de teste no Júpiter real. O estado de cada decisão está em [DECISOES.md](DECISOES.md).
+
+## 1. As três entradas
+
+| Entrada | Quem começa | O que acontece |
+|---|---|---|
+| **E1. Histórico aberto** | A pessoa, com o histórico na tela do Júpiter | A extensão lê o PDF aberto e mostra créditos e requisitos |
+| **E2. Busca na extensão** | A pessoa digita o número USP e marca uma ou mais habilitações | A extensão faz a consulta no Júpiter e segue como a E1 |
+| **E3. Bridge** | Botão na ficha do aluno, no Portal dos Servidores | O portal pede o histórico à extensão, que faz a E2 e devolve os dados para a ficha |
+
+As três coexistem e usam as mesmas peças. A E3 depende da E2, e a E2 da E1. A ordem de construção é essa, e cada uma é útil sozinha.
+
+Primeiro uso previsto da E3: a conferência do histórico antes da colação, pela habilitação que o aluno pediu.
+
+## 2. Peças
+
+```mermaid
+flowchart LR
+  P[Portal dos Servidores] -- "E3: número USP + habilitações" --> C[Coordenador]
+  L[Painel lateral] -- "E1 e E2" --> C
+  C --> N[Navegador do Júpiter]
+  N --> A[Captura do PDF]
+  A --> H[Leitor do histórico]
+  H --> L
+  H -- "E3: dados lidos" --> P
+  P --> S[Servidor: regras, análise e gravação]
+```
+
+| Peça | Papel | Origem |
+|---|---|---|
+| Painel lateral | Entrada da E1 e da E2, andamento e resultado | Novo, no modelo da extensão do Licita |
+| Coordenador | Recebe o pedido, controla os passos e trata a sessão. Um pedido por vez | Novo |
+| Navegador do Júpiter | Faz os passos da tela de consulta (E2) | Novo |
+| Captura do PDF | Encontra o PDF no quadro da página e obtém os bytes | Novo |
+| Leitor | Transforma o PDF em dados | `shared/historico/parser.mjs` |
+| Motor de regras | Compara com os conjuntos ativos | `shared/historico/regras.mjs` e `motor-legado.mjs` |
+
+## 3. O caminho até o histórico
+
+Conforme o levantamento do responsável em 22/12/2026.
+
+Tela: `https://uspdigital.usp.br/jupiterweb/historicoEscolar?codmnu=4756` (Aluno → Consultas → Histórico Escolar).
+
+| Passo | O que a pessoa faz hoje | O que a extensão faz na E2 | Como sabe que deu certo |
+|---|---|---|---|
+| 1 | Abre a tela | Abre ou reaproveita a aba da consulta | Os campos Aluno, Programa e Curso existem |
+| 2 | — | Limpa a lista de alunos | A lista está vazia |
+| 3 | Digita o número USP e aperta TAB | Preenche e dispara a busca | O nome aparece e o número continua o mesmo |
+| 4 | Escolhe o programa | Escolhe Psicologia | Existe exatamente uma opção de Psicologia |
+| 5 | Escolhe o curso e a habilitação | Escolhe a pedida (47012/0, /100 ou /200) | A linha entra na lista com o mesmo número e a mesma habilitação |
+| 6 | Não marca nenhuma das opções de formato | Confere que estão desmarcadas | Todas desmarcadas |
+| 7 | Clica em Gerar | Aciona Gerar | O quadro do histórico carrega |
+| 8 | Lê o PDF | Captura e lê | Número USP, curso e habilitação do PDF iguais aos pedidos |
+
+Cada passo espera a resposta do Júpiter, com prazo. Se o esperado não aparecer, a extensão para e diz em qual passo parou. Ela não tenta adivinhar nem segue adiante.
+
+**Por que limpar a lista:** a opção "Incluir automático" acumula alunos e habilitações, e o PDF sai com todos em sequência.
+
+**Mais de uma habilitação:** cada uma tem o próprio histórico. **(proposta)** Gerar um por vez, para que a falha em uma não perca as outras. O leitor deve recusar ou separar um PDF com mais de um aluno ou habilitação, nunca misturar.
+
+### Captura do PDF
+
+O PDF, com texto selecionável, abre num quadro dentro da mesma página, e o endereço da aba não muda. **(a verificar)** Falta saber como ele chega ao quadro:
+
+| Se o PDF vier por | Caminho |
+|---|---|
+| Endereço próprio (GET) | A extensão lê o mesmo endereço, na sessão já aberta |
+| Memória da página (`blob:`) | A extensão lê o objeto na própria página |
+| Envio de formulário (POST) | O desenho muda. Não repetir o envio sem antes confirmar que ele só consulta |
+
+Reserva para todos os casos: arrastar o PDF baixado para o painel.
+
+## 4. Sessão do Júpiter
+
+O login do portal e o do Júpiter são separados. A pessoa pode estar no portal com o e-mail USP e deslogada no Júpiter.
+
+1. A extensão abre a tela de consulta.
+2. Se o Júpiter estiver deslogado, ela leva a pessoa para `https://uspdigital.usp.br/jupiterweb/webLogin.jsp` e mostra "Entre no Júpiter para continuar".
+3. A pessoa entra **manualmente**. A extensão não roda na página de login e não lê, preenche nem guarda usuário ou senha.
+4. Depois do login, o pedido continua de onde parou. **(a verificar)** Como o Júpiter sinaliza a sessão vencida no meio da consulta e para onde ele leva depois do login.
+
+Quando o portal tiver a credencial para a Senha Única, o login manual deve deixar de ser gargalo. **(a verificar)** Se a mesma sessão passa a valer nos dois sistemas; entrar no portal com Senha Única não garante, por si só, sessão aberta no Júpiter.
+
+## 5. Bridge com o portal
+
+O servidor do GRADIP não acessa o Júpiter. Quem busca é a extensão, no navegador da pessoa e com o acesso que ela já tem.
+
+1. Na ficha, a pessoa clica em "Buscar histórico no Júpiter".
+2. A página envia à extensão só o identificador do pedido, o número USP e as habilitações.
+3. A extensão mostra o andamento e executa a E2.
+4. Ela devolve os dados acadêmicos lidos ou o motivo da falha.
+5. O portal envia ao servidor, que aplica as regras ativas e grava a análise com o login da pessoa.
+6. A pessoa confere e confirma. APTO, NÃO APTO e CONFERIR são apoio; a etapa não avança sozinha.
+
+Limites:
+
+- A extensão aceita pedidos só do endereço exato do Portal dos Servidores e só para esta consulta.
+- O número USP e a habilitação do PDF precisam ser os da ficha. O motor já recusa número diferente.
+- Resposta de pedido antigo, de outra ficha ou de outra aba é descartada.
+- Instalar a extensão não dá permissão no portal. Valem as permissões e a auditoria de hoje.
+- Se a extensão não estiver instalada, o caminho atual, com PDF no Drive, continua funcionando.
+
+### O que muda no servidor
+
+Hoje `DIP.HISTORICO.ANALISAR` só aceita uma leitura com sucesso se houver um documento PDF no Drive ligado ao processo (`worker/banco/modulos/dip/dip-historico.mjs`). Para a E3 sem PDF guardado, será preciso aceitar a origem "Júpiter pela extensão" e registrar:
+
+- os dados acadêmicos lidos, as versões do leitor e do motor e as regras usadas, como já é feito;
+- o SHA-256 do PDF lido;
+- o código de controle de autenticidade impresso no histórico;
+- a origem, a data e a pessoa que buscou.
+
+**(a verificar)** Por quanto tempo a USP mantém válido o código de autenticidade. **(pendente)** Se o Serviço precisa manter o PDF arquivado. Se precisar, a extensão pode entregar o arquivo ao fluxo de anexos que já existe.
+
+Os dados chegam pelo navegador da pessoa, como já acontece na análise de hoje. O servidor valida o formato e refaz a conta, mas não tem como provar sozinho que o PDF veio do Júpiter. O código de autenticidade permite conferir depois.
+
+## 6. Dados pessoais
+
+| Dado | Uso |
+|---|---|
+| Número USP, nome, curso, habilitação | Conferir se o histórico é da pessoa certa |
+| Disciplinas, situação, créditos, cargas horárias, média | Análise |
+| RG, nascimento, naturalidade, nacionalidade, histórico de ingresso | **Não são extraídos nem enviados** |
+
+- O PDF e o resultado ficam só na memória, enquanto o painel está aberto.
+- E1 e E2 não enviam nada para fora do navegador. Só a E3 envia, e só para o portal.
+- Sem registro de uso, sem serviço de terceiros e sem dado do aluno em mensagem de erro.
+- Um aluno por vez. Lote está fora do escopo.
+
+## 7. O que a extensão pode fazer no Júpiter
+
+O roadmap define que, no Júpiter, "a extensão preenche; a pessoa confere, decide e clica". A E2 precisa de uma exceção estreita: **na tela de consulta do histórico**, a extensão pode acionar os comandos que só consultam (limpar a lista, incluir na lista e Gerar), depois que a pessoa clica em Buscar.
+
+Continua proibido acionar salvar, enviar, confirmar, deferir, indeferir ou qualquer ato acadêmico, em qualquer tela.
+
+## 8. Permissões e distribuição (proposta)
+
+- Manifest V3, JavaScript puro, sem código remoto.
+- Acesso só a `https://uspdigital.usp.br/jupiterweb/*`, sem rodar em `webLogin.jsp`, e, na E3, só ao endereço do Portal dos Servidores.
+- Sem permissão de cookies, histórico de navegação ou "todos os sites".
+- Piloto instalado manualmente. Loja, só depois.
+- Referência: extensão do [Lunaris Licita](https://github.com/caiolunardi/Lunaris_Licita/tree/main/extension) (painel lateral, montagem dos pacotes, mensagens com remetente conferido).
+
+## 9. Regras curriculares na E1 e na E2 (proposta)
+
+Na E3, o servidor aplica os conjuntos ativos. Na E1 e na E2, os conjuntos ativos iriam dentro do pacote, com a data à vista. Depois da E3, passariam a vir do portal. Sem regra aplicável, o resultado é CONFERIR. A Licenciatura segue com conferência manual.
+
+## 10. Leitor: estado conhecido
+
+O leitor atual foi testado em 22/12/2026 com um histórico real do Bacharelado (47012/100), fora do repositório. Cabeçalho, totais por tipo, estágio, AAC e EXT foram lidos, e a soma por tipo bateu com o total impresso. Defeitos encontrados, que também valem para o Gerenciador de Diplomas:
+
+- com o crédito trabalho em branco, a carga horária entra no lugar dele;
+- a linha de atividades extensionistas (AEX) vira crédito aula e gera aviso de situação não identificada;
+- nome quebrado em duas linhas às vezes sai pela metade.
+
+Os totais não são afetados. Os créditos por disciplina só entram na conta em regra de grupo do tipo `MIN_CREDITS`. Corrigir antes de mostrar créditos por disciplina.
+
+## 11. Falhas previstas
+
+| Situação | Comportamento |
+|---|---|
+| Deslogado ou sessão vencida | Leva ao login e espera |
+| Aluno não encontrado ou sem Psicologia | Para e informa |
+| Habilitação não aberta para o aluno | Informa qual falta e segue com as outras |
+| Tela do Júpiter diferente da esperada | Para, sem clicar em mais nada |
+| PDF de outro aluno ou habilitação | Descarta e avisa |
+| PDF ilegível ou incompleto | CONFERIR, nunca APTO |
+| Aba fechada ou demora | Encerra o pedido e permite tentar de novo |
+
+## 12. Piloto (proposta)
+
+Só a E1: ler o histórico aberto, com a opção de arrastar o PDF. Pronto quando, nos computadores da equipe:
+
+- ler históricos de Psicólogo, Bacharelado e Licenciatura com totais iguais aos impressos;
+- abrir no Chrome e no Brave sem erro;
+- nenhum dado do aluno sair do navegador, conferido na aba de rede;
+- toda falha aparecer com motivo claro.
