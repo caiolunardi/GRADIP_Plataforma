@@ -97,7 +97,9 @@ export function conferirAcessos0078(antes,depois,saida){
  console.log('Menu novo (0078): '+Object.keys(antes).length+' conta(s) conferida(s), '+dif.length+' diferença(s) de acesso.'+(ganhos.length?' '+ganhos.length+' conta(s) passam a abrir a Estrutura curricular pelo nível que tinham no Catálogo de disciplinas.':''));
  if(dif.length)falhar('ACESSOS_EFETIVOS_DIVERGENTES');
 }
-export function aplicarMigrationsAditivas({consulta,wr,raiz,saida,estado,save,controle,gravar}){
+// Com 'pontoDeRetorno' (publicar.mjs), o retorno é o do próprio D1 (Time
+// Travel), e nenhuma cópia dos cadastros sai da Cloudflare.
+export function aplicarMigrationsAditivas({consulta,wr,raiz,saida,estado,save,controle,gravar,pontoDeRetorno}){
  const todas=migrationsEsperadas(raiz),feitas=conferirMigrations(consulta,raiz,{aceitarAditivas:true});
  const pendentes=todas.slice(feitas).map(m=>m.nome);if(!pendentes.length)return 0;
  if(!pendentes.every(n=>MIGRATIONS_ADITIVAS.includes(n)))falhar('MIGRATION_NAO_ADITIVA');
@@ -110,6 +112,7 @@ export function aplicarMigrationsAditivas({consulta,wr,raiz,saida,estado,save,co
  const menu0078=pendentes.includes(MIGRATION_MENU);const excluir=menu0078?['ace_portal_acessos']:[];
  const inicial=retratoPreservado(consulta,null,a.corte??new Date().toISOString(),excluir),antes=inicial.hash;
  if(a.backup){if(!existsSync(a.backup.arquivo)||hash(readFileSync(a.backup.arquivo))!==a.backup.sha256)falhar('BACKUP_ADITIVAS_DIVERGENTE');if(a.preservacao!==antes)falhar('BASE_MUDOU_APOS_BACKUP_ADITIVAS');}
+ else if(pontoDeRetorno){a.backup={ponto:pontoDeRetorno()};a.preservacao=antes;a.corte=inicial.corte;save();}
  else{
   const arquivo=join(saida,'backup-migrations-'+new Date().toISOString().replace(/[:.]/g,'-')+'.sql');
   wr(['d1','export','BANCO','--remote','--output',arquivo]);

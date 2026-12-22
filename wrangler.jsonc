@@ -1,12 +1,8 @@
 {
-  // Worker existente reaproveitado como Portal do Aluno do GRADIP.
-  // A publicação usa o build com --mode aluno. Nenhum backend/dado real.
-  // O Portal dos Servidores possui configuração independente.
-  "name": "gradip-plataforma-beta",
-  "compatibility_date": "2026-11-12",
-  "assets": {
-    "directory": "./dist/aluno",
-    "not_found_handling": "single-page-application"
-  },
-  "workers_dev": true
+  // NAO publica o portal. Este arquivo existe so para que "wrangler deploy"
+  // pare aqui, em vez de trocar o portal real por uma versao sem servidor,
+  // banco e login. Para publicar: .\publicar.ps1 (docs/portal/PUBLICAR.md).
+  "name": "gradip-use-o-publicar-ps1",
+  "main": "PUBLIQUE-COM-publicar.ps1",
+  "compatibility_date": "2026-11-28"
 }
