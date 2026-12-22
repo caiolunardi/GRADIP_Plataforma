@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {extrairHistoricoTexto,extrairHistoricoPDF} from '../../shared/historico/parser.mjs';
-import {analisarComConjuntos,validarExtracao,normalizarExtracao} from '../../shared/historico/regras.mjs';
+import {analisarComConjuntos,validarExtracao,normalizarExtracao,PARSER_VERSION} from '../../shared/historico/regras.mjs';
 
 export const textoHistorico=(hab='100')=>`HISTÓRICO ESCOLAR COMPLETO
 Aluno: 1000001 / 0 - Pessoa Fictícia Um
@@ -67,7 +67,8 @@ test('Parser: o mesmo PDF simulado produz o mesmo objeto no legado e no módulo'
  const src=readFileSync(caminho('HistoricoParser.html'),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];vm.runInContext(src,ctx);
  const antigo=await ctx.window.HistoricoParser.extrairDeBase64(btoa('%PDF-1.7'),'ficticio.pdf');
  const novo=await extrairHistoricoPDF(new Uint8Array([37,80,68,70]),pdfjsLib,'ficticio.pdf');
- assert.deepEqual(novo,JSON.parse(JSON.stringify(antigo)));
+ assert.equal(antigo.parserVersion,'HistoricoParser-v1.0.0');assert.equal(novo.parserVersion,PARSER_VERSION);
+ assert.deepEqual({...novo,parserVersion:null},{...JSON.parse(JSON.stringify(antigo)),parserVersion:null});
  assert.equal(validarExtracao(novo),true);
 });
 test('Sem texto e documento não reconhecido permanecem em conferência',()=>{
@@ -81,4 +82,49 @@ test('Contrato de extração: números finitos, semestres únicos e contagem rec
  assert.equal(validarExtracao({...d,semestres:[...d.semestres,d.semestres[0]]}),false);
  assert.equal(validarExtracao({...d,totais:{...d.totais,cargaHorariaTotal:Infinity}}),false);
  assert.equal(normalizarExtracao({...d,semestresValidos:999}).semestresValidos,8);
+});
+
+// Tabela do Júpiter: números alinhados à direita sob cada cabeçalho, nome em
+// até três linhas e colunas vazias. Dados fictícios.
+const COLUNAS={AU:[323.5,11],TR:[346,11],CH:[367.9,12],CE:[393.2,11],CP:[415.5,11],EXT:[436.6,14],ATPA:[460.8,18],FREQ:[489.5,22],NOTA:[524.4,22]};
+const item=(str,x,y,width=str.length*4)=>({str,width,height:8,transform:[1,0,0,1,x,y]});
+function linhaTabela(y,sigla,nomes,valores,fim){
+ const meio=(nomes.length-1)/2;
+ return [item(sigla,52,y,34),...nomes.map((n,i)=>item(n,107.8,y+(meio-i)*8)),
+  ...Object.entries(valores).map(([c,v])=>{const w=String(v).length*4.4;return item(String(v),COLUNAS[c][0]+COLUNAS[c][1]+3.4-w,y,w);}),...(fim?[item(fim,523.9,y,23)]:[])];
+}
+async function lerTabela(linhas,cabecalho=true){
+ const texto=textoHistorico().split('\n'),fim=texto.findIndex(l=>l.startsWith('Créditos obtidos'));
+ const itens=[...texto.slice(0,4).map((l,i)=>item(l,54,800-i*12)),
+  ...(cabecalho?[item('Sigla',52,700,19),item('Nome da Disciplina',135.7,700,74),...Object.entries(COLUNAS).map(([c,[x,w]])=>item(c,x,700,w))]:[]),
+  item('2026 1º. Semestre',268,688),...linhas,item('Créditos acumulados no Semestre 9 4',193,560),...texto.slice(fim).map((l,i)=>item(l,52,540-i*12))];
+ const pdfjsLib={getDocument:()=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:itens})})})})};
+ return extrairHistoricoPDF(new Uint8Array([37,80,68,70]),pdfjsLib);
+}
+const TABELA=[
+ ...linhaTabela(676,'FIC0001',['Sem crédito trabalho'],{AU:4,CH:60,FREQ:100},'10.0 A'),
+ ...linhaTabela(660,'FIC0002',['Nome longo da disciplina: primeira','parte e segunda'],{AU:3,TR:2,CH:105,CE:60,EXT:20,FREQ:90},'9.5 A'),
+ ...linhaTabela(644,'AEX0001',['Atividades extensionistas'],{EXT:40}),
+ ...linhaTabela(624,'9900003',['Um nome que ocupa','três linhas','inteiras'],{AU:2,TR:2,CH:90,CP:15},'MA'),
+];
+test('Leitor por colunas: créditos em branco, AEX e nomes em várias linhas',async()=>{
+ const d=await lerTabela(TABELA);
+ const base={ce:null,cp:null,ext:null};
+ assert.deepEqual(d.semestres[0].disciplinas,[
+  {...base,sigla:'FIC0001',nome:'Sem crédito trabalho',au:4,tr:0,status:'A',ch:60},
+  {...base,sigla:'FIC0002',nome:'Nome longo da disciplina: primeira parte e segunda',au:3,tr:2,status:'A',ch:105,ce:60,ext:20},
+  {...base,sigla:'AEX0001',nome:'Atividades extensionistas',au:null,tr:null,status:null,ch:null,ext:40},
+  {...base,sigla:'9900003',nome:'Um nome que ocupa três linhas inteiras',au:2,tr:2,status:'MA',ch:90,cp:15},
+ ]);
+ assert.deepEqual(d.semestres[0].creditosNoSemestre,{aula:9,trabalho:4});
+ assert.deepEqual(d.avisos,[]);assert.equal(validarExtracao(d),true);
+ d.semestres[0].disciplinas[0].ext=-1;assert.equal(validarExtracao(d),false);
+});
+test('Leitor por colunas: situação ausente avisa, e número fora de coluna mantém a leitura por texto',async()=>{
+ const semSituacao=await lerTabela(linhaTabela(676,'FIC0001',['Sem situação'],{AU:4,CH:60}));
+ assert.equal(semSituacao.semestres[0].disciplinas[0].status,null);assert.match(semSituacao.avisos.join(),/FIC0001/);
+ const fora=await lerTabela([...linhaTabela(676,'FIC0001',['Disciplina'],{AU:4},'9.0 A'),item('7',346,676,1)]);
+ assert.equal(fora.semestres[0].disciplinas[0].ch,undefined);assert.equal(fora.semestres[0].disciplinas[0].status,'A');
+ const semCabecalho=await lerTabela(TABELA,false);
+ assert.equal(semCabecalho.semestres[0].disciplinas.length,4);assert.equal(semCabecalho.semestres[0].disciplinas[0].ch,undefined);
 });

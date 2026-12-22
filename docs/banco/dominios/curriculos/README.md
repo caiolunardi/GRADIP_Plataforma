@@ -90,6 +90,8 @@ Um conjunto nasce em RASCUNHO, pela tela ou por cópia, e só o RASCUNHO é edit
 
 O aluno abre a contagem no Portal; `RC.CONTAGEM.CONSULTAR` entrega ao navegador os conjuntos ATIVO (RC-R01), e a conta é feita lá, com os números que o aluno digita: nada do aluno vai ao servidor (RC-R07). Valor em branco conta zero (RC-R02); obrigatórias são exatas; eletivas excedentes compensam livres quando o conjunto diz SIM (RC-R03). Com mais de um conjunto ATIVO para a habilitação, o aluno escolhe, como no legado.
 
+A mesma operação, com `{conferencia:true}`, atende a GRADIP Bridge: devolve os conjuntos ATIVO na forma usada pelo motor de análise, o tipo de cada disciplina no currículo (`ec_ofertas.tipo`) e as versões do leitor e do motor. Observações internas não saem, e a pergunta não aceita dado do aluno.
+
 ### 3.9 Análise de histórico
 
 O Gerenciador de Diplomas escolhe o conjunto pelo curso do PDF, pela habilitação e pelo estado ATIVO; nenhum ou mais de um ATIVO quer dizer sem decisão automática (DIP-R06). O caso de uma habilitação com ATIVO em mais de um currículo, que RC-R08 permite, é a DP-20. A análise é de `dip`, que lê `rc` pelo contrato e nunca lê `ec` ([diplomas](../diplomas/README.md), seção 3).

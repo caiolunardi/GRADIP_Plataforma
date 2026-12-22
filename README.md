@@ -45,11 +45,13 @@ O catálogo desta branch tem 29 rotas: 15 do aluno, 13 da equipe e uma entrada d
 
 ## Publicação da instância com dados reais
 
+**Para publicar uma mudança já mesclada, de qualquer computador: `publicar.ps1`.** Ver [PUBLICAR.md](docs/portal/PUBLICAR.md). O operador abaixo continua para cargas de planilhas e para o que depende da pasta privada.
+
 Usar o operador fixado na revisão entregue no chat: [laboratorio/pessoas-reais/README.md](laboratorio/pessoas-reais/README.md). Ele confere o alvo, reutiliza a custódia privada e publica os dois Workers com o binding existente.
 
 **Para instalar o controle de formulários pela primeira vez, usar `ImportarPessoas.ps1 -AtualizarFormularios`**: backup novo, apenas a migration 0050 de metadados e publicação dos dois portais, sem reimportar pessoas. O total passa de 17 para 18 migrations. Ver [operação e contrato](docs/portal/FORMULARIOS_E_PERIODOS.md).
 
-**Para atualizar a interface e o código dos portais após a importação, usar `ImportarPessoas.ps1 -AtualizarPortais`.** Este modo não repete a carga nem aplica migrations; nesta revisão, exige as 18 migrations antes de publicar. O deploy genérico da raiz monta apenas a distribuição estática e não substitui esse operador da instância real. Não trocar de branch com `git pull origin main` por inferência: usar a revisão fixada do pacote vigente.
+**Para atualizar a interface e o código dos portais após a importação, usar `ImportarPessoas.ps1 -AtualizarPortais`.** Este modo não repete a carga nem aplica migrations; nesta revisão, exige as 18 migrations antes de publicar. O `wrangler deploy` direto na raiz não publica nada: para com erro, de propósito. Não trocar de branch com `git pull origin main` por inferência: usar a revisão fixada do pacote vigente.
 
 A execução ocorre no PC autenticado do responsável. Wrangler usa o perfil padrão: `wrangler login` e `wrangler whoami`, sem `--profile`. Os preparos, fontes reais e segredos ficam fora do Git. A homologação P3/B5 é outro alvo e permanece preservada.
 
