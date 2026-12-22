@@ -223,7 +223,7 @@ No preenchimento assistido de telas que gravam, previsto no roadmap para depois,
 
 ## 9. Regras curriculares
 
-Como a extensão está sempre conectada, as regras vêm do portal, nas três entradas. A operação `RC.CONTAGEM.CONSULTAR` já devolve só os conjuntos ativos a uma conta institucional. Assim, mudança feita em Regras curriculares vale na hora, sem atualizar a extensão. Sem regra aplicável, o resultado é CONFERIR. A Licenciatura segue com conferência manual.
+Como a extensão está sempre conectada, as regras vêm do portal, nas três entradas. A operação `RC.CONTAGEM.CONSULTAR` já devolve só os conjuntos ativos a uma conta institucional, mas sem alguns campos que o motor de conferência usa (códigos do curso e da habilitação, situações aceitas e obrigatoriedade do requisito). O piloto precisa de uma leitura com esses campos, no mesmo formato que o Gerenciador de Diplomas usa. Assim, mudança feita em Regras curriculares vale na hora, sem atualizar a extensão. Sem regra aplicável, o resultado é CONFERIR. A Licenciatura segue com conferência manual.
 
 ## 10. Leitor: estado conhecido
 
