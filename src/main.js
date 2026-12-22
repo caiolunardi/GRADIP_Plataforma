@@ -45,6 +45,7 @@ import { criarControleMix, mixHost } from './modules/intercambio.js';
 import { criarControleGh, PAPEL_DA_ROTA } from './modules/grade-horaria.js';
 import './design/grade-horaria.css'
 import './design/compacto.css';
+import "./design/grade-tela.css";
 import {criarControleColacao} from './modules/colacao.js';
 import {criarControleDiplomas} from './modules/diplomas.js';
 import {criarControleIdentificacao} from './modules/identificacao.js';
