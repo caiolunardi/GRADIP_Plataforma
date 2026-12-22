@@ -33,6 +33,7 @@ Os dados continuam os da prévia da planilha 2027/1. Exportar PDF e consultar gr
 - P4 completo (525): 517 passaram; 8 falharam porque o teste procurava o aviso "não oficial" no cabeçalho, agora oculto na grade. O teste passou a exigir o aviso no rodapé da grade, e as 28 combinações da grade foram repetidas: 28/28.
 - Jornada nova P4-F07: rolinho no card, Esc, entrada pelo menu, botão voltar e último semestre.
 - Em 1366×768, nenhum card corta texto fora das reticências, em todos os semestres.
-- Não rodados localmente: banco, serviços, laboratório e jornadas conectadas (ficam com a CI). O rolinho só foi testado no Chromium.
+- `laboratorio/pessoas-reais/browser.test.mjs`: verde, depois de trocar o seletor da tela antiga, apontado pela CI.
+- Não rodados localmente: banco, serviços e demais jornadas (ficam com a CI). O rolinho só foi testado no Chromium.
 
 Não há migration, e o adaptador não muda. **Candidata para revisão; nada publicado.**
