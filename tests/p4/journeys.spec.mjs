@@ -93,7 +93,7 @@ test.describe("@smoke — jornadas sintéticas sem backend",()=>{
   await page.setViewportSize({width:390,height:844});
   await openRoute(page,"aluno","grade-aluno");
   await expect(page.locator(".app-shell")).toHaveAttribute("data-page-kind","timetable");
-  await expect(page.locator(".gp-preview")).toBeVisible();
+  await expect(page.locator(".gt-tela")).toBeVisible();
   const info=await horizontalOverflow(page);
   expect(Math.max(info.documentWidth,info.bodyWidth)-info.viewportWidth).toBeLessThanOrEqual(2);
  });

@@ -106,9 +106,9 @@ test("P3: Painel dos Servidores inclui 7 tiles pesquisáveis",()=>{
 });
 test("P3: título da Grade é neutro e aviso 2027/1 permanece",()=>{
  const html=renderPage(state("grade"));
- assert.match(html,/Horários por dia e semestre/);
+ assert.match(html,/<h1>Grade horária<\/h1>/);
  assert.ok(!html.includes("<h2>Minha grade horária</h2>"));
- assert.match(html,/Prévia da planilha 2027\/1 — não oficial/);
+ assert.match(html,/Prévia da planilha 2027\/1, não oficial/);
 });
 test("P3: Auditoria e Fluxo evitam duplicação de títulos",()=>{
  assert.match(renderPage(state("auditoria")),/Eventos demonstrativos e rastreabilidade/);
@@ -128,11 +128,10 @@ test("P3: quatro ícones institucionais funcionais não são o fallback info",()
 test("P3: favicon e regra de leitura de cartões estão versionados",()=>{
  const html=readFileSync("index.html","utf8");
  const favicon=readFileSync("public/favicon.svg","utf8");
- const css=readFileSync("src/design/pages-p3.css","utf8");
+ const css=readFileSync("src/design/grade-tela.css","utf8");
  assert.match(html,/rel="icon" href="\/favicon.svg"/);
  assert.match(favicon,/<title>GRADIP<\/title>/);
- assert.match(css,/\.gp-preview \.gp-agenda-dia \.gp-aula strong/);
- assert.match(css,/text-overflow:clip/);
+ assert.match(css,/\.gt-agenda \.gt-nome\{display:block;overflow:visible/);
 });
 test("P3: o shell identifica prévia e dados fictícios após alterar período",()=>{
  const s=state("grade-aluno");

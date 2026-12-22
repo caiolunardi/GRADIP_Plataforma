@@ -25,9 +25,12 @@ test.describe("@matrix @axe — GRADIP V3 em todos os modos",()=>{
      await expect(page.locator("#main-content")).toBeFocused();
      await useTheme(page,theme);
      await expect(page.locator(".app-shell")).toHaveAttribute("data-page-kind",route.type);
-     await expect(page.locator("#main-content h1")).toHaveCount(1);
+     await expect(page.locator("#main-content h1:visible")).toHaveCount(1);
      // Até 790px o chip sai do topo (menu do portal); o portal do aluno se apresenta como catálogo de serviços.
-     if(width>790)await expect(page.locator(".chip-test")).toBeVisible();
+     // A grade em tela cheia não tem topo: o aviso de prévia fica no rodapé dela, em toda largura.
+     const telaCheia=route.type==="timetable";
+     if(telaCheia){await expect(page.locator(".gt-aviso")).toBeVisible();await expect(page.locator(".gt-aviso")).toContainText("não oficial");}
+     if(width>790&&!telaCheia)await expect(page.locator(".chip-test")).toBeVisible();
      else await expect(page.locator(".chip-test")).toBeHidden();
      const catalogoAluno=route.audience==="aluno"&&["requests","service-preview"].includes(route.type);
      await expect(page.locator(".beta-label")).toContainText(catalogoAluno?/CATÁLOGO DE SERVIÇOS/:/PRÉVIA/i);

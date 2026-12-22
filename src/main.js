@@ -61,10 +61,10 @@ import { byId, perfisDemo, podeVisualizar, rotaModulo, itemDoMenu } from "./modu
 import {itemAtivoAluno} from './modules/aluno-secoes.js';
 import {filtrarServicosAluno} from './ui/aluno-secoes.js';
 import { resolveRoute } from "./modules/routes.js";
-import { gradeDefaults, semestreIdeais } from "./modules/grade-preview.js";
+import { gradeDefaults, lerSemestreSalvo, rolarCard, salvarSemestre, semestreIdeais } from "./modules/grade-preview.js";
 import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
 import { makeAuditPreviewState, acaoAuditoriaDemo } from "./modules/auditoria-preview.js";
-import { renderPage, renderShell, renderModal } from "./pages/render.js";
+import { renderPage, renderShell, renderModal, telaCheia } from "./pages/render.js";
 import { captureFocus, restoreFocus, focusPageMain } from "./ui/focus.js";
 import { applyRouteLifecycle } from "./ui/route-lifecycle.js";
 import { makePreviewUiState } from "./ui/view-state.js";
@@ -86,9 +86,10 @@ const root=document.getElementById("app");
 try{localStorage.removeItem('gradip-beta-nav-mode');}catch{}
 // Os builds --mode aluno/servidores fixam a experiência ao perfil de destino.
 const fixedAudience=import.meta.env.MODE==="aluno"?"aluno":import.meta.env.MODE==="servidores"?"servidor":null;
+function armazemLocal(){try{return window.localStorage;}catch{return null;}}
 const state=makePreviewUiState({
  fixedAudience,
- grade:gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches),
+ grade:{...gradeDefaults(window.matchMedia?.("(max-width: 780px)")?.matches),...lerSemestreSalvo(armazemLocal())},
  workflow:makeGradeFlowState(),audit:makeAuditPreviewState()
 });
 const dialogController=createDialogController(root,document,()=>closeModal());
@@ -251,7 +252,7 @@ function paintPage(){
  }
  // P4: atualizar arquétipo também na navegação SPA sem recarga.
  const shell=document.querySelector(".app-shell");
- if(shell)shell.dataset.pageKind=pageKindFor(state.view,byId);
+ if(shell){shell.dataset.pageKind=pageKindFor(state.view,byId);shell.toggleAttribute('data-tela-cheia',telaCheia(state.view));}
  const sourceChip=document.querySelector(".chip-test");
  const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','painel-financeiro','grade-horaria','intercambio-form','gerenciador-intercambio','pessoas','meus-pedidos','painel-servidores','formularios','setores','estrutura','regras-curriculares','contagem-creditos','fluxo-grade','fluxo-grade-docente','fluxo-grade-consolidacao'].includes(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
@@ -366,6 +367,7 @@ document.addEventListener("click",event=>{
   event.preventDefault();
   state.grade.semestre=semesterButton.dataset.gradeSemester;
   state.grade.heatSlot=null;
+  salvarSemestre(armazemLocal(),state.grade);
   paintPage();return;
  }
  const heatCell=event.target.closest("[data-grade-heat]");
@@ -491,6 +493,7 @@ document.addEventListener("change",event=>{
    if(key==="ref"){
     state.grade.semestre=String(semestreIdeais(state.grade.ref)[0]);
     state.grade.dia="todos";
+    salvarSemestre(armazemLocal(),state.grade);
    }
    paintPage();
   }
@@ -518,6 +521,18 @@ document.addEventListener("keydown",event=>{
  Array.from(document.querySelectorAll('[role="tab"][data-tab]'))
   .find(el=>el.dataset.tab===next)?.focus({preventScroll:true});
 });
+// Grade em tela cheia: Esc volta ao portal (com a ficha aberta, o Esc só fecha a ficha).
+document.addEventListener("keydown",event=>{
+ if(event.key!=="Escape"||event.defaultPrevented||state.modal||event.target.matches?.("select"))return;
+ document.querySelector("[data-grade-voltar]")?.click();
+});
+// O rolinho rola o texto do card sob o ponteiro, em qualquer navegador (o card é
+// um botão, e nem todos rolam o conteúdo de um botão). Na ponta, a grade rola.
+document.addEventListener("wheel",event=>{
+ if(event.ctrlKey||event.shiftKey)return;
+ const bloco=event.target.closest?.(".gt-coluna .gt-aula")?.querySelector(".gt-bloco");
+ if(bloco&&rolarCard(bloco,event.deltaMode===1?event.deltaY*16:event.deltaY))event.preventDefault();
+},{passive:false});
 document.addEventListener("gradipthemechange",event=>{
  const select=document.getElementById("theme-control");
  if(select&&event.detail?.preference)select.value=event.detail.preference;

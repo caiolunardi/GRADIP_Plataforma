@@ -10,9 +10,9 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
  test("P4-F01 Aluno Agenda/dark: nome acessível inclui código visível",async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await openRoute(page,"aluno","grade-aluno");await useTheme(page,"dark");
-  await expect(page.locator(".gp-preview")).toHaveAttribute("data-visual","agenda");
-  const card=page.locator(".gp-agenda-dia .gp-aula").first();
-  const code=(await card.locator(".gp-aula-codigo").innerText()).trim();
+  await expect(page.locator(".gt-tela")).toHaveAttribute("data-visual","agenda");
+  const card=page.locator(".gt-agenda-dia .gt-aula").first();
+  const code=(await card.locator(".gt-codigo").innerText()).trim();
   await expect(card).toHaveAccessibleName(new RegExp(code));
   expect(await card.getAttribute("aria-label")).toBeNull();
   await assertAxe(page);
@@ -20,8 +20,8 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
  test("P4-F02 Servidor Semana/light: abre ficha modal acessível e recupera foco",async({page})=>{
   await page.setViewportSize({width:1440,height:900});
   await openRoute(page,"servidor","grade");await useTheme(page,"light");
-  await expect(page.locator(".gp-preview")).toHaveAttribute("data-visual","semana");
-  const card=page.locator(".gp-coluna .gp-aula").first();
+  await expect(page.locator(".gt-tela")).toHaveAttribute("data-visual","semana");
+  const card=page.locator(".gt-coluna .gt-aula").first();
   await card.click();await expect(page.locator('[role="dialog"]')).toBeVisible();
   await assertAxe(page);
   await page.keyboard.press("Escape");await expect(card).toBeFocused();
@@ -30,9 +30,32 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
   await page.setViewportSize({width:390,height:844});
   await openRoute(page,"aluno","grade-aluno");await useTheme(page,"dark");
   await page.locator('[data-grade-view="calor"]').click();
-  await expect(page.locator(".gp-preview")).toHaveAttribute("data-visual","calor");
+  await expect(page.locator(".gt-tela")).toHaveAttribute("data-visual","calor");
   await expect(page.locator(".gp-mapa-scroll")).toBeVisible();
   await assertAxe(page);
+ });
+ test("P4-F07 Grade em tela cheia: rolinho mostra o texto do card, Esc volta e o semestre fica",async({page})=>{
+  await page.setViewportSize({width:1366,height:768});
+  await openRoute(page,"aluno","grade-aluno");await useTheme(page,"dark");
+  await expect(page.locator(".sidebar")).toBeHidden();await expect(page.locator(".topbar")).toBeHidden();
+  await page.locator('[data-grade-semester="5"]').click();
+  const card=page.locator('[data-id^="PST3575"]'),bloco=card.locator(".gt-bloco");
+  await card.hover();
+  expect(await bloco.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeGreaterThan(4);
+  await page.mouse.wheel(0,400);
+  await expect.poll(()=>bloco.evaluate(el=>el.scrollTop)).toBeGreaterThan(4);
+  await expect(card.locator(".gt-aba")).toBeInViewport();
+  await page.mouse.move(2,2);await expect.poll(()=>bloco.evaluate(el=>el.scrollTop)).toBe(0);
+  await card.click();await expect(page.locator('[role="dialog"]')).toBeVisible();
+  await page.keyboard.press("Escape");await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+  await expect(page.locator(".gt-tela")).toBeVisible();
+  await page.keyboard.press("Escape");await expect(page).toHaveURL(/painel-solicitacoes/);
+  await expect(page.locator(".sidebar")).toBeVisible();
+  await page.locator('.sidebar a[href="#/aluno/grade-aluno"]').click();
+  await expect(page.locator(".gt-tela")).toBeVisible();await expect(page.locator(".sidebar")).toBeHidden();
+  await page.goBack();await expect(page.locator(".sidebar")).toBeVisible();
+  await openRoute(page,"aluno","grade-aluno");await page.reload();
+  await expect(page.locator('[data-grade-semester="5"]')).toHaveAttribute("aria-pressed","true");
  });
  test("P4-F04 Auditoria 320px/light e 480px/dark: scroll interno, não global",async({page},testInfo)=>{
   for(const {width,theme} of [{width:320,theme:"light"},{width:480,theme:"dark"}]){

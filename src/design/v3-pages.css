@@ -24,34 +24,8 @@
 .app-shell[data-design-system="v3"][data-page-kind="timetable"] .page-heading{
  border-bottom-color:var(--v3-accent-outline)
 }
-.app-shell[data-design-system="v3"] .gp-intro{
- background:var(--v3-paper);border:1px solid var(--v3-outline);
- border-left:4px solid var(--v3-accent);border-radius:var(--v3-r-lg);
- padding:var(--v3-s6);box-shadow:var(--v3-shadow-rest);
-}
-.app-shell[data-design-system="v3"] .gp-intro h2{
- font-size:clamp(21px,2vw,27px);line-height:1.22
-}
-.app-shell[data-design-system="v3"] .gp-intro p{font-size:14px;line-height:1.6}
-.app-shell[data-design-system="v3"] .gp-alerta{
- border-radius:var(--v3-r-md);line-height:1.55
-}
-.app-shell[data-design-system="v3"] .gp-painel-linha{gap:var(--v3-s3)}
-.app-shell[data-design-system="v3"] .gp-semestre-grupo,
-.app-shell[data-design-system="v3"] .gp-resumo,
-.app-shell[data-design-system="v3"] .gp-quadro-scroll,
 .app-shell[data-design-system="v3"] .gp-mapa-scroll{
  border-radius:var(--v3-r-md)
-}
-.app-shell[data-design-system="v3"] .gp-agenda-dia .gp-aula{
- border-radius:var(--v3-r-md);
-}
-.app-shell[data-design-system="v3"] .gp-agenda-dia .gp-aula:hover{
- transform:none;
- box-shadow:0 0 0 1px var(--gp-color);
-}
-.app-shell[data-design-system="v3"] .gp-preview .gp-coluna>.gp-aula:hover{
- transform:translateY(-1px);box-shadow:0 0 0 1px var(--gp-color)
 }
 .app-shell[data-design-system="v3"] .wf-page{
  gap:var(--v3-s5);font-size:14px
@@ -137,12 +111,11 @@
  .app-shell[data-design-system="v3"][data-page-kind="servers"] .page-heading{
   padding:var(--v3-s4);
  }
- .app-shell[data-design-system="v3"] .gp-intro,
  .app-shell[data-design-system="v3"] .wf-head,
  .app-shell[data-design-system="v3"] .aud-head{padding:var(--v3-s5)}
 }
 @media(prefers-reduced-motion:reduce){
- .app-shell[data-design-system="v3"] :is(.gp-aula,.wf-button,.wf-steps a){
+ .app-shell[data-design-system="v3"] :is(.wf-button,.wf-steps a){
   animation:none;transition:none;transform:none
  }
 }

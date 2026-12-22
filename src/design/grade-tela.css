@@ -5,12 +5,13 @@
 /* Mesma estética do portal: superfícies, bordas e azul vêm dos tokens --gradip-*. */
 .gt-tela{--gt-fundo:var(--gradip-bg);--gt-quadro:var(--gradip-surface);--gt-cab:var(--gradip-surface-2);--gt-linha:var(--gradip-border);--gt-meia:color-mix(in srgb,var(--gradip-border) 50%,transparent);--gt-texto:var(--gradip-text);--gt-suave:var(--gradip-text-muted);--gt-barra:var(--gradip-surface);--gt-seg:var(--gradip-surface-2);
  display:flex;flex-direction:column;height:100dvh;background:var(--gt-fundo);color:var(--gt-texto);font-size:14px}
-.gt-obrigatoria{--gt-cor:#238052;--gt-tom:rgba(35,128,82,.14);--gt-brilho:rgba(35,128,82,.28);--gt-letra:#176440}
-.gt-eletiva{--gt-cor:#286ec6;--gt-tom:rgba(40,110,198,.14);--gt-brilho:rgba(40,110,198,.27);--gt-letra:#1d559c}
-.gt-livre{--gt-cor:#c34b91;--gt-tom:rgba(195,75,145,.14);--gt-brilho:rgba(195,75,145,.29);--gt-letra:#93306a}
-:root[data-theme="dark"] .gt-obrigatoria{--gt-letra:#9ce9bf}
-:root[data-theme="dark"] .gt-eletiva{--gt-letra:#a6cfff}
-:root[data-theme="dark"] .gt-livre{--gt-letra:#ffd1ea}
+.gt-obrigatoria{--gt-cor:#238052;--gt-tom:rgba(35,128,82,.14);--gt-letra:#176440;--gt-acento:#238052;--gt-luz:35,128,82}
+.gt-eletiva{--gt-cor:#286ec6;--gt-tom:rgba(40,110,198,.14);--gt-letra:#1d559c;--gt-acento:#286ec6;--gt-luz:40,110,198}
+.gt-livre{--gt-cor:#c34b91;--gt-tom:rgba(195,75,145,.14);--gt-letra:#93306a;--gt-acento:#b03a80;--gt-luz:195,75,145}
+
+:root[data-theme="dark"] .gt-obrigatoria{--gt-acento:#6fe0a6;--gt-luz:74,214,142}
+:root[data-theme="dark"] .gt-eletiva{--gt-acento:#8cc8f5;--gt-luz:102,181,242}
+:root[data-theme="dark"] .gt-livre{--gt-acento:#ffa6d5;--gt-luz:244,122,190}
 
 .gt-barra{flex:none;display:flex;align-items:center;gap:10px 22px;padding:9px 20px;background:var(--gt-barra);border-bottom:1px solid var(--gt-linha)}
 .gt-voltar{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--gt-linha);border-radius:9px;color:var(--gt-texto)!important;font-weight:700;text-decoration:none;white-space:nowrap}
@@ -44,8 +45,8 @@
 .gt-aula{border:0;padding:3px;background:none;color:var(--gt-texto);text-align:left;cursor:pointer;font:inherit}
 .gt-coluna .gt-aula{position:absolute;z-index:1;container-type:size}
 .gt-coluna .gt-aula:hover{z-index:2}
-.gt-bloco{display:flex;flex-direction:column;align-items:flex-start;gap:6px;height:100%;padding:11px 13px;border:1px solid var(--gt-cor);border-left-width:5px;border-radius:9px;background:linear-gradient(128deg,var(--gt-tom),var(--gt-quadro) 130%),var(--gt-quadro);overflow:hidden;transition:box-shadow .16s,transform .16s}
-.gt-aula:hover .gt-bloco{transform:translateY(-1px);box-shadow:0 0 0 1px var(--gt-cor),0 7px 20px var(--gt-brilho)}
+.gt-bloco{display:flex;flex-direction:column;align-items:flex-start;gap:6px;height:100%;padding:11px 13px;border:1px solid var(--gt-cor);border-left-width:5px;border-radius:9px;background:linear-gradient(128deg,var(--gt-tom),var(--gt-quadro) 130%),var(--gt-quadro);overflow:hidden;transition:transform 180ms ease,box-shadow 180ms ease,border-color 180ms ease;scrollbar-width:thin;scrollbar-color:var(--gt-cor) transparent}
+.gt-nome{transition:color 180ms ease}
 .gt-aula:focus-visible{outline:3px solid var(--gt-cor)!important;outline-offset:-1px;border-radius:11px}
 .gt-topo{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;width:100%}
 .gt-hora{font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -63,7 +64,22 @@
  .gt-hora{font-size:14px}.gt-aula[data-cols] .gt-tag{font-size:10.5px;padding:2px 5px}.gt-nome{font-size:15px}
 }
 @container (max-height:185px){.gt-nome{-webkit-line-clamp:2}.gt-bloco{gap:3px}}
-@container (max-height:150px){.gt-nome{font-size:15px}.gt-bloco{padding-block:7px}.gt-aula:is([data-cols="2"],[data-cols="3"]) .gt-aba{display:none}}
+@container (max-height:150px){.gt-nome{font-size:15px;line-height:1.25}.gt-aula[data-cols] .gt-bloco{padding-block:5px;gap:2px}.gt-aula:is([data-cols="2"],[data-cols="3"]) .gt-aba{display:none}}
+
+/* Mesmo efeito do menu lateral (compacto.css), na cor de cada card: sobe 3 px,
+   a borda acende, brilha em volta e o nome acompanha. Só com mouse. */
+@media (hover:hover) and (pointer:fine){
+ .gt-aula:hover .gt-bloco{transform:translateY(-3px);border-color:rgb(var(--gt-luz));box-shadow:0 8px 18px rgba(var(--gt-luz),.2),0 0 20px rgba(var(--gt-luz),.3)}
+ :root[data-theme="dark"] .gt-aula:hover .gt-bloco{box-shadow:0 8px 18px rgba(0,0,0,.32),0 0 28px rgba(var(--gt-luz),.5)}
+ .gt-aula:hover .gt-nome{color:var(--gt-acento)}
+ .gt-aula:active .gt-bloco{transform:translateY(-1px)}
+}
+/* Com o ponteiro ou o foco no card, o texto aparece inteiro e o card rola. */
+.gt-coluna .gt-aula:is(:hover,:focus-visible) .gt-bloco{overflow-y:auto}
+.gt-aula:is(:hover,:focus-visible) .gt-nome{display:block;-webkit-line-clamp:none;overflow:visible}
+.gt-aula.gt-aula:is(:hover,:focus-visible) .gt-aba{display:block;white-space:normal;overflow:visible}
+.gt-bloco>*{flex:none}
+@media (prefers-reduced-motion:reduce){.gt-bloco,.gt-nome{transition:none}.gt-aula .gt-bloco.gt-bloco{transform:none}}
 
 .gt-rodape{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;padding:8px 20px 10px;font-size:13px;color:var(--gt-suave)}
 .gt-rodape strong{color:var(--gt-texto)}
@@ -78,6 +94,7 @@
 .gt-agenda-dia h3{margin:0}
 .gt-sem-aula{padding:0 5px;margin:0}
 .gt-agenda .gt-aula{display:block;width:100%}
+.gt-agenda .gt-nome{display:block;overflow:visible;overflow-wrap:anywhere}
 
 @media(max-width:1500px){.gt-rotulo{display:none}.gt-controles{gap:8px 12px}.gt-barra{gap:10px 14px}.gt-seg button{padding:0 7px;min-width:32px}.gt-voltar b{display:none}.gt-tela .gt-titulo select{width:92px}}
 @media(max-width:1320px){.gt-barra{flex-wrap:wrap}.gt-controles{margin-left:0;width:100%;justify-content:space-between}.gt-titulo{margin-left:auto}}

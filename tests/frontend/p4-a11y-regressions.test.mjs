@@ -6,7 +6,7 @@ import { renderGradePreview, gradeDefaults } from "../../src/modules/grade-previ
 const grade=(visual)=>renderGradePreview({audience:"aluno",grade:{
  ...gradeDefaults(visual==="agenda"),ref:"2026/2",semestre:"2",visual
 }});
-const cards=(html)=>[...html.matchAll(/<button type="button" class="gp-aula[^"]*"[^>]*>[\s\S]*?<\/button>/g)].map(m=>m[0]);
+const cards=(html)=>[...html.matchAll(/<button type="button" class="gt-aula[^"]*"[^>]*>[\s\S]*?<\/button>/g)].map(m=>m[0]);
 const css=()=>readFileSync("src/design/a11y-p4.css","utf8");
 
 test("P4-RN01 Grade: nomes de botões vêm de seus textos visíveis, sem aria-label divergente",()=>{
@@ -16,11 +16,11 @@ test("P4-RN01 Grade: nomes de botões vêm de seus textos visíveis, sem aria-la
   for(const card of buttons){
    assert.doesNotMatch(card,/aria-label=/);
    assert.match(card,/data-action="grade-detail"/);
-   assert.match(card,/class="gp-aula-hora"/);
-   assert.match(card,/class="gp-aula-natureza"/);
-   assert.match(card,/<strong>/);
-   assert.match(card,/class="gp-aula-codigo"/);
-   assert.match(card,/class="gp-aula-aba"/);
+   assert.match(card,/class="gt-hora"/);
+   assert.match(card,/class="gt-tag"/);
+   assert.match(card,/<strong class="gt-nome">/);
+   assert.match(card,/class="gt-codigo"/);
+   assert.match(card,/class="gt-aba"/);
   }
  }
 });
@@ -43,7 +43,7 @@ test("P4-RN03 Auditoria: grid minmax(0,1fr) e tabela com overflow interno",()=>{
 });
 test("P4-RN04 correções de contraste são específicas aos temas",()=>{
  const s=css();
- assert.match(s,/:root\[data-theme="dark"\].*\.gp-aula\.gp-obrigatoria/);
+ assert.match(s,/:root\[data-theme="dark"\].*\.gt-aula\.gt-obrigatoria/);
  assert.match(s,/:root:not\(\[data-theme="dark"\]\).*\.wf-mini-lesson\.wf-obrigatoria/);
  assert.match(s,/\.aud-status\.aud-deny\{\s*color:#704000;/);
 });

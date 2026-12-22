@@ -31,6 +31,18 @@ export function semestreIdeais(ref){
  return [...new Set([...base,...(gradesDemo[ref]||[]).map(d=>d.semestre)])].sort((a,b)=>a-b);
 }
 export function gradeDefaults(mobile=false){return {ref:"2027/1",semestre:"1",tipo:"todos",dia:"todos",visual:mobile?"agenda":"semana",heatSlot:null};}
+// O último semestre escolhido fica só neste navegador; sem armazenamento, vale o padrão.
+const CHAVE_SEMESTRE="gradip-grade-semestre";
+export function lerSemestreSalvo(armazem){
+ try{const [ref,semestre]=String(armazem?.getItem(CHAVE_SEMESTRE)??"").split("|");return gradesDemo[ref]&&(semestre==="todos"||semestreIdeais(ref).map(String).includes(semestre))?{ref,semestre}:{};}catch{return {};}
+}
+export function salvarSemestre(armazem,{ref,semestre}){try{armazem?.setItem(CHAVE_SEMESTRE,ref+"|"+semestre);}catch{}}
+/** Rola o card sob o ponteiro. Devolve true quando consumiu o rolinho; na ponta, a página rola normalmente. */
+export function rolarCard(bloco,delta){
+ const max=bloco.scrollHeight-bloco.clientHeight;
+ if(max<=1||!delta||(delta<0&&bloco.scrollTop<=0)||(delta>0&&bloco.scrollTop>=max-1))return false;
+ bloco.scrollTop+=delta;return true;
+}
 export function normalizarGradeState(input){
  const v={...gradeDefaults(),...input};
  if(!gradesDemo[v.ref])v.ref="2027/1";
@@ -158,7 +170,7 @@ export function renderGradePreview(state){
  const tipoOptions=opcao("todos","Todas as naturezas",v.tipo)+TIPOS.map(t=>opcao(t,t,v.tipo)).join("");
  const corpo=!lista.length?'<div class="gt-vazio">'+renderEmptyState("no-results","Não há disciplinas para esses filtros.")+'</div>':v.visual==="agenda"?agenda(lista,dias):v.visual==="calor"?'<div class="gt-calor">'+mapaCalor(lista,dias,v.heatSlot)+'</div>':semanal(lista,dias);
  return '<section class="gt-tela" aria-label="Grade horária" data-visual="'+esc(v.visual)+'">'+
- '<header class="gt-barra"><a class="gt-voltar" href="'+(servidor?"#/servidor/grade-horaria":"#/aluno/painel-solicitacoes")+'"><span aria-hidden="true">←</span>Voltar<b> ao portal</b></a>'+
+ '<header class="gt-barra"><a class="gt-voltar" data-grade-voltar href="'+(servidor?"#/servidor/grade-horaria":"#/aluno/painel-solicitacoes")+'"><span aria-hidden="true">←</span>Voltar<b> ao portal</b></a>'+
  '<div class="gt-titulo"><h1>Grade horária</h1><select data-grade-filter="ref" aria-label="Semestre de referência">'+refOptions+'</select></div>'+
  '<div class="gt-controles">'+grupo("Semestre",semestres)+grupo("Dia",diasBotoes)+modos+'</div></header>'+
  '<div class="gt-corpo">'+corpo+'</div>'+

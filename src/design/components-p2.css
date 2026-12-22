@@ -21,7 +21,6 @@
 [data-theme="dark"] .gp-calor-n3{background:#286db4;color:#fff}
 /* Mantém ocultação nativa de estados, mesmo onde CSS legado define display. */
 [hidden]{display:none!important}
-
 /* Fonte de dados do beta: não ocultar o chip quando a barra cabe em duas linhas. */
 @media(max-width:790px){
  .top-actions .chip-test{display:inline-flex;flex:0 1 auto;white-space:normal;text-align:center}
@@ -30,7 +29,6 @@
 .wf-field .field-error{display:block}
 .wf-field .field-error[hidden]{display:none!important}
 .empty-state{margin:0;line-height:1.55;color:var(--gradip-text)}
-
 /* Live region sempre montada: vazia fica fora da tela, não display:none. */
 .toast[data-empty="true"]{
  position:absolute;left:-9999px;bottom:auto;top:auto;width:1px;height:1px;

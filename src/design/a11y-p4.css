@@ -56,9 +56,9 @@
 
 /* Grade: rótulos da natureza e unidade muito escuros sobre o badge/papel
  * escuro; preserva bordas, cores de categoria e fundo da V3. */
-:root[data-theme="dark"] .app-shell[data-design-system="v3"] .gp-aula.gp-obrigatoria :is(.gp-aula-natureza,.gp-aula-aba){color:#9ce9bf}
-:root[data-theme="dark"] .app-shell[data-design-system="v3"] .gp-aula.gp-eletiva :is(.gp-aula-natureza,.gp-aula-aba){color:#a6cfff}
-:root[data-theme="dark"] .app-shell[data-design-system="v3"] .gp-aula.gp-livre :is(.gp-aula-natureza,.gp-aula-aba){color:#ffd1ea}
+:root[data-theme="dark"] .app-shell[data-design-system="v3"] .gt-aula.gt-obrigatoria :is(.gt-tag,.gt-aba){color:#9ce9bf}
+:root[data-theme="dark"] .app-shell[data-design-system="v3"] .gt-aula.gt-eletiva :is(.gt-tag,.gt-aba){color:#a6cfff}
+:root[data-theme="dark"] .app-shell[data-design-system="v3"] .gt-aula.gt-livre :is(.gt-tag,.gt-aba){color:#ffd1ea}
 
 /* Fluxo da Grade: miniaturas 8–9px em fundo claro precisam de contraste
  * 4.5:1; corrige apenas o texto, sem alterar status, cor de borda ou fundo. */

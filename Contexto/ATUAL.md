@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Grade horária em tela cheia — rodada 201 (21/12/2026)
+
+A grade dos alunos ocupa a janela inteira, com uma barra fina no topo e "← Voltar ao portal" (Esc também volta). Os cards em degradê ficaram maiores, brilham na própria cor com o mouse em cima e rolam com o rolinho quando o texto não cabe. O último semestre fica guardado no navegador. Os dados seguem os da prévia da planilha 2027/1. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-21-201-grade-tela-cheia.md).
+
 ## Etapa 4 da UX, moldura compacta — rodada 200 (17/12/2026)
 
 O cabeçalho, o título da página, o menu lateral, o rodapé e a janela da conta ficaram mais enxutos, a partir de 791 px. Cada tela fica cerca de 130 px mais curta no computador. É só CSS. O celular fica para depois. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-17-200-ux-moldura-compacta.md).
