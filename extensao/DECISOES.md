@@ -9,13 +9,13 @@
 | EXT-03 | Sem sessão no Júpiter, a pessoa é levada a `webLogin.jsp` e entra manualmente, até existir a credencial da Senha Única |
 | EXT-04 | A documentação da extensão tem seção própria neste repositório |
 | EXT-05 | Primeiro fechar a arquitetura, depois fazer um piloto |
+| EXT-06 | No Júpiter, a extensão pode acionar o que só lê (pesquisar, escolher, gerar). Nunca aciona o que cria, altera ou exclui dados |
 
 ## Propostas, aguardando o responsável
 
 | # | Proposta |
 |---|---|
 | P-01 | Construir na ordem E1, E2, E3, com piloto só da E1 |
-| P-02 | Permitir que a extensão acione limpar, incluir e Gerar, só na consulta do histórico (ajusta a regra do roadmap de 28/11/2026) |
 | P-03 | Gerar um histórico por habilitação, um aluno por vez, sem lote |
 | P-04 | Na E3, guardar os dados lidos, o SHA-256 e o código de autenticidade no lugar do PDF |
 | P-05 | Levar as regras ativas dentro do pacote na E1 e na E2, com a data à vista |

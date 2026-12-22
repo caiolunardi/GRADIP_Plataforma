@@ -66,6 +66,8 @@ O mapeamento será feito por tela e por campo. Número USP e códigos acadêmico
 
 ### Controle humano
 
+**Atualização de 22/12/2026:** a extensão pode acionar comandos que só consultam; a regra abaixo vale para tudo o que grava. [Detalhe](../../extensao/ARQUITETURA.md#7-o-que-a-extensão-pode-fazer-no-júpiter).
+
 **No Júpiter, a extensão preenche; a pessoa confere, decide e clica.** Ela não acionará botões de salvar, enviar, confirmar, deferir, indeferir ou efetivar atos acadêmicos. Também não tomará decisões acadêmicas ou administrativas.
 
 A importação para o GRADIP é uma ação explicitamente iniciada pelo servidor, como o clique em **Importar para o portal**. A tela deve permitir conferir o destino e os dados, especialmente quando já existir cadastro ou houver divergência. O botão de importação da extensão não equivale à confirmação de uma operação no Júpiter.

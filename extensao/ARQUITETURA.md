@@ -130,9 +130,15 @@ Os dados chegam pelo navegador da pessoa, como já acontece na análise de hoje.
 
 ## 7. O que a extensão pode fazer no Júpiter
 
-O roadmap define que, no Júpiter, "a extensão preenche; a pessoa confere, decide e clica". A E2 precisa de uma exceção estreita: **na tela de consulta do histórico**, a extensão pode acionar os comandos que só consultam (limpar a lista, incluir na lista e Gerar), depois que a pessoa clica em Buscar.
+Decidido pelo responsável em 22/12/2026 (EXT-06): **das operações CRUD, a extensão só aciona leitura (READ).**
 
-Continua proibido acionar salvar, enviar, confirmar, deferir, indeferir ou qualquer ato acadêmico, em qualquer tela.
+| Pode | Não pode |
+|---|---|
+| Navegar até telas de consulta, preencher campos de pesquisa, escolher opções, limpar, incluir na lista de consulta e gerar relatório | Acionar qualquer comando que crie, altere ou exclua dados: abrir habilitação, salvar matrícula, alterar cadastro, enviar, confirmar, deferir, indeferir |
+
+Como garantir: um botão do Júpiter não informa se só consulta. Por isso, cada tela entra na extensão com uma **lista dos comandos permitidos**, conferidos um a um antes. O que não está na lista não é acionado, mesmo que pareça consulta. A primeira tela é a do histórico: busca do aluno, Programa, Curso, limpar, incluir e Gerar.
+
+No preenchimento assistido de telas que gravam, previsto no roadmap para depois, quem confere e clica continua sendo a pessoa.
 
 ## 8. Permissões e distribuição (proposta)
 
