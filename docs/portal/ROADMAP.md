@@ -46,6 +46,8 @@ Critérios previstos: configurar e consultar apenas o próprio setor; recusar pa
 
 ## Extensão Chrome — ponte Júpiter ↔ GRADIP
 
+**Atualização de 22/12/2026:** arquitetura em definição em [`extensao/`](../../extensao/README.md). O primeiro recorte passou a ser o histórico escolar; Pessoas vem depois.
+
 **Status: planejada, por solicitação do responsável em 28/11/2026.** Será uma ferramenta de apoio aos servidores, vinculada ao Portal dos Servidores. Não foi implementada nesta rodada e não faz parte do piloto da apresentação.
 
 O servidor entra normalmente no Júpiter. A extensão atua sobre a tela em que ele está trabalhando, para reduzir cópias, digitação e recadastro entre os dois sistemas. O portal mantém os fluxos, os dados e as permissões próprios do GRADIP.
@@ -63,6 +65,8 @@ O servidor entra normalmente no Júpiter. A extensão atua sobre a tela em que e
 O mapeamento será feito por tela e por campo. Número USP e códigos acadêmicos conservam zeros à esquerda. Dados que a página não disponibilizar não serão inventados; referências próprias do portal, como a pasta Drive, continuam sendo mantidas no GRADIP.
 
 ### Controle humano
+
+**Atualização de 22/12/2026:** a extensão pode acionar comandos que só consultam; a regra abaixo vale para tudo o que grava. [Detalhe](../../extensao/ARQUITETURA.md#7-o-que-a-extensão-pode-fazer-no-júpiter).
 
 **No Júpiter, a extensão preenche; a pessoa confere, decide e clica.** Ela não acionará botões de salvar, enviar, confirmar, deferir, indeferir ou efetivar atos acadêmicos. Também não tomará decisões acadêmicas ou administrativas.
 

@@ -1,0 +1,44 @@
+# GRADIP Bridge
+
+Extensão para Chrome e Brave que apoia a equipe da Graduação no JúpiterWeb e faz a ponte com o Portal dos Servidores.
+
+**Situação em 22/12/2026: piloto 0.1.0 pronto para teste da equipe.** Entra pelo portal e confere os requisitos de formação com o histórico aberto no Júpiter. Só leitura.
+
+| Documento | Conteúdo |
+|---|---|
+| [ARQUITETURA.md](ARQUITETURA.md) | As três entradas, as peças, o caminho até o histórico, a sessão do Júpiter, a bridge e os limites |
+| [DECISOES.md](DECISOES.md) | O que o responsável decidiu, o que está proposto e o que falta responder |
+
+A visão geral, registrada em 28/11/2026, continua no [roadmap do portal](../docs/portal/ROADMAP.md#extensão-chrome--ponte-júpiter--gradip). Em 22/12/2026 o responsável mudou o primeiro recorte: começa pelo **histórico escolar**, e a importação de cadastro vem depois.
+
+## Regras desta pasta
+
+- Nunca versionar histórico, print, número USP, cookie ou endereço com dados de uma pessoa real. Testes usam dados fictícios.
+- O leitor e o motor do histórico moram em `shared/historico/`. `montar.mjs` copia os arquivos para o pacote; nada é editado na cópia.
+- O que a extensão pode pedir ao portal está em `shared/bridge.mjs`. Ampliar essa lista exige revisão de segurança.
+
+## Montar e instalar
+
+```
+npm ci
+node extensao/montar.mjs
+```
+
+O pacote sai em `dist/gradip-bridge`. No Chrome (`chrome://extensions`) ou no Brave (`brave://extensions`), ligue o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta. Para atualizar, troque o conteúdo da mesma pasta e clique em recarregar.
+
+O portal precisa estar publicado com a parte do servidor (rodada 205). Antes disso, a extensão avisa que o portal ainda não a aceita.
+
+## Quando publicar o quê
+
+| O que mudou | Portal | Extensão |
+|---|---|---|
+| Regras cadastradas | nada | nada |
+| `shared/historico` | deploy | pacote novo |
+| `shared/bridge.mjs` | deploy | só se o identificador mudar |
+| `extensao/bridge` | nada | pacote novo |
+
+Se leitor ou motor forem diferentes dos do portal, a tela avisa para atualizar a extensão.
+
+## Testes
+
+`tests/extensao/conferencia.test.mjs` (pacote, leitura e cálculo) e `tests/extensao/browser.test.mjs` (Chromium com portal e Júpiter simulados). `BRIDGE_FOTOS=<pasta>` salva os prints das telas.
