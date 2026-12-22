@@ -24,7 +24,7 @@ O painel abre numa página inicial com as funções da extensão, porque outras 
 
 Abaixo do nome aparece o setor de quem usa, como "Serviço de Graduação do IPUSP", "Departamento de Psicologia Clínica do IPUSP" ou "Diretoria do IPUSP". **Nunca é texto fixo**: vem do vínculo ativo da pessoa no cadastro do portal, que já guarda o setor (`setor_nome`, mostrado hoje na conta), e da unidade a que ele pertence.
 
-- A extensão só sabe quem é a pessoa depois de conectada ao portal com a conta dela. Sem conexão, mostra "Não conectado ao portal". Não deduz o setor pelo Júpiter nem pelo e-mail.
+- A extensão só funciona conectada ao portal ([seção 4](#4-sessões-primeiro-o-portal-depois-o-júpiter)), então sempre sabe quem está usando. Não deduz o setor pelo Júpiter nem pelo e-mail.
 - Pessoa sem setor no cadastro: mostra só "IPUSP".
 - **(proposta)** Mais de um vínculo ativo com setor (servidor e docente): usa o de servidor.
 - **(proposta)** Mudança de setor no cadastro aparece na próxima conexão.
@@ -106,9 +106,40 @@ O final `_1` parece ser a posição na lista de alunos, o que explica um PDF com
 
 Reserva para todos os casos: arrastar o PDF baixado para o painel.
 
-## 4. Sessão do Júpiter
+## 4. Sessões: primeiro o portal, depois o Júpiter
 
-O login do portal e o do Júpiter são separados. A pessoa pode estar no portal com o e-mail USP e deslogada no Júpiter.
+A extensão é a ponte entre duas sessões da mesma pessoa, no mesmo navegador: a do portal, com o e-mail USP, e a do Júpiter. Ela cumpre esse papel até o GRADIP ter credenciais para o Replicado e a Senha Única.
+
+```mermaid
+flowchart TD
+  A[Abre a extensão] --> B{Logada no portal?}
+  B -- Sim --> D[Entra sozinha na conta da pessoa]
+  B -- Não --> C[Pede login no portal com o e-mail USP] --> D
+  D --> E[Página inicial] --> F{A função usa o Júpiter?}
+  F -- Não --> H[Executa]
+  F -- Sim --> G{Logada no Júpiter?}
+  G -- Sim --> H
+  G -- Não --> I[Leva ao login do Júpiter] --> H
+```
+
+### Portal
+
+- **Com a pessoa já logada no portal**, a extensão entra na mesma conta, sem pedir nada.
+- **Sem login no portal**, a extensão mostra só "Entre no portal" e abre a página de login. Quando a pessoa entra com o e-mail USP, a extensão segue sozinha. Nenhuma função aparece antes disso.
+- Sair do portal, ou a sessão vencer, encerra também a extensão e apaga o que estiver na tela dela.
+- Trocar de conta no portal troca na extensão. Resultado da conta anterior é descartado.
+
+**Como (proposta):** a extensão usa a própria sessão do portal, sem ter senha, cópia do token ou login paralelo. O cookie da sessão é `HttpOnly` e continua fora do alcance do código dela; é o navegador que o envia. Consequências no servidor:
+
+- hoje a API só aceita os endereços dos portais (`ORIGENS`, em `worker/banco/sessao.mjs`). A extensão teria uma origem própria, com o identificador fixo dela;
+- essa origem **não** deve ganhar tudo o que a pessoa pode fazer no portal. O servidor manteria uma lista curta de operações aceitas quando o pedido vem da extensão, começando por consultar a própria conta e as regras curriculares ativas;
+- por mexer em autenticação, essa mudança vai em PR próprio, com revisão independente.
+
+**(a verificar no piloto)** Se Chrome e Brave enviam o cookie `SameSite=Strict` nos pedidos feitos pela extensão com permissão para o endereço da API. Se não enviarem, a alternativa é uma autorização própria e revogável, como no Licita.
+
+### Júpiter
+
+O login do Júpiter é separado: a pessoa pode estar no portal e deslogada nele. A extensão só pede esse login quando a função escolhida precisar.
 
 Comportamento observado em 22/12/2026, abrindo o endereço do PDF sem sessão: o Júpiter responde com uma página que avisa "Sua sessão expirou! Conecte-se novamente." e leva a `webLogin.jsp?url=…`, com o endereço pedido dentro de `url`.
 
@@ -118,6 +149,8 @@ Comportamento observado em 22/12/2026, abrindo o endereço do PDF sem sessão: o
 4. Depois do login, o pedido continua de onde parou. **(a verificar)** Se o Júpiter volta sozinho para o endereço indicado em `url`. Se não voltar, a extensão abre a tela de consulta.
 
 A sessão vale por navegador: estar logado no Brave não serve para o Chrome. A extensão usa sempre a do navegador em que está instalada.
+
+**(proposta)** O Júpiter mostra no topo o número USP de quem está logado. Se for diferente do número da conta do portal, a extensão avisa antes de continuar.
 
 Quando o portal tiver a credencial para a Senha Única, o login manual deve deixar de ser gargalo. **(a verificar)** Se a mesma sessão passa a valer nos dois sistemas; entrar no portal com Senha Única não garante, por si só, sessão aberta no Júpiter.
 
@@ -162,7 +195,7 @@ Os dados chegam pelo navegador da pessoa, como já acontece na análise de hoje.
 | RG, nascimento, naturalidade, nacionalidade, histórico de ingresso | **Não são extraídos nem enviados** |
 
 - O PDF e o resultado ficam só na memória, enquanto o painel está aberto.
-- E1 e E2 não enviam nada para fora do navegador. Só a E3 envia, e só para o portal.
+- Na E1 e na E2, nenhum dado do aluno sai do navegador; do portal, a extensão só recebe a conta da pessoa e as regras. Só a E3 envia dados do aluno, e só para o portal.
 - Sem registro de uso, sem serviço de terceiros e sem dado do aluno em mensagem de erro.
 - Um aluno por vez. Lote está fora do escopo.
 
@@ -183,14 +216,14 @@ No preenchimento assistido de telas que gravam, previsto no roadmap para depois,
 ## 8. Permissões e distribuição (proposta)
 
 - Manifest V3, JavaScript puro, sem código remoto.
-- Acesso só a `https://uspdigital.usp.br/jupiterweb/*`, sem rodar em `webLogin.jsp`, e, na E3, só ao endereço do Portal dos Servidores.
+- Acesso só a `https://uspdigital.usp.br/jupiterweb/*`, sem rodar em `webLogin.jsp`, ao endereço do Portal dos Servidores e ao da API do GRADIP.
 - Sem permissão de cookies, histórico de navegação ou "todos os sites".
-- Piloto instalado manualmente. Loja, só depois.
+- Piloto instalado manualmente, com identificador fixo. Loja, só depois.
 - Referência: extensão do [Lunaris Licita](https://github.com/caiolunardi/Lunaris_Licita/tree/main/extension) (painel lateral, montagem dos pacotes, mensagens com remetente conferido).
 
-## 9. Regras curriculares na E1 e na E2 (proposta)
+## 9. Regras curriculares
 
-Na E3, o servidor aplica os conjuntos ativos. Na E1 e na E2, os conjuntos ativos iriam dentro do pacote, com a data à vista. Depois da E3, passariam a vir do portal. Sem regra aplicável, o resultado é CONFERIR. A Licenciatura segue com conferência manual.
+Como a extensão está sempre conectada, as regras vêm do portal, nas três entradas. A operação `RC.CONTAGEM.CONSULTAR` já devolve só os conjuntos ativos a uma conta institucional. Assim, mudança feita em Regras curriculares vale na hora, sem atualizar a extensão. Sem regra aplicável, o resultado é CONFERIR. A Licenciatura segue com conferência manual.
 
 ## 10. Leitor: estado conhecido
 
@@ -206,7 +239,8 @@ Os totais não são afetados. Os créditos por disciplina só entram na conta em
 
 | Situação | Comportamento |
 |---|---|
-| Deslogado ou sessão vencida | Leva ao login e espera |
+| Sem sessão no portal | Pede o login do portal; nenhuma função disponível |
+| Sem sessão no Júpiter, ou vencida | Leva ao login do Júpiter e espera |
 | Aluno não encontrado ou sem Psicologia | Para e informa |
 | Habilitação não aberta para o aluno | Informa qual falta e segue com as outras |
 | Tela do Júpiter diferente da esperada | Para, sem clicar em mais nada |
@@ -216,9 +250,11 @@ Os totais não são afetados. Os créditos por disciplina só entram na conta em
 
 ## 12. Piloto (proposta)
 
-Só a E1: ler o histórico aberto, com a opção de arrastar o PDF. Pronto quando, nos computadores da equipe:
+Login pelo portal e E1: ler o histórico aberto, com a opção de arrastar o PDF. Pronto quando, nos computadores da equipe:
 
 - ler históricos de Psicólogo, Bacharelado e Licenciatura com totais iguais aos impressos;
 - abrir no Chrome e no Brave sem erro;
-- nenhum dado do aluno sair do navegador, conferido na aba de rede;
+- nenhum dado do aluno sair do navegador na E1, conferido na aba de rede;
+- entrar sozinha com o portal aberto, pedir login com ele fechado e sair junto com ele;
+- a origem da extensão ser recusada em qualquer operação fora da lista;
 - toda falha aparecer com motivo claro.

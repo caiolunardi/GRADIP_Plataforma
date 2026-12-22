@@ -14,18 +14,22 @@
 | EXT-08 | A extensão abre numa página inicial com a escolha da função. A primeira é "Conferir requisitos de formação", que vai além dos créditos |
 | EXT-09 | O nome é GRADIP Bridge, ou algo do tipo. "GRADIP no Júpiter" foi descartado |
 | EXT-10 | Abaixo do nome aparece o setor e a unidade da pessoa, conforme o cadastro dela no portal. Nunca texto fixo |
+| EXT-11 | O login no portal, com o e-mail USP, vem primeiro e é obrigatório. Com o portal já logado, a extensão entra sozinha na mesma conta |
+| EXT-12 | O login no Júpiter só é pedido quando a função escolhida precisar dele |
+| EXT-13 | A extensão é a ponte até existirem credenciais para o Replicado e a Senha Única |
 
 ## Propostas, aguardando o responsável
 
 | # | Proposta |
 |---|---|
-| P-01 | Construir na ordem E1, E2, E3, com piloto só da E1 |
+| P-01 | Construir na ordem login, E1, E2, E3, com piloto do login e da E1 |
 | P-03 | Gerar um histórico por habilitação, um aluno por vez, sem lote |
 | P-04 | Na E3, guardar os dados lidos, o SHA-256 e o código de autenticidade no lugar do PDF |
-| P-05 | Levar as regras ativas dentro do pacote na E1 e na E2, com a data à vista |
+| P-05 | Buscar as regras ativas no portal, em vez de levá-las na extensão |
 | P-06 | Corrigir os defeitos do leitor em PR separado |
 | P-07 | A página inicial mostra só as funções liberadas para a pessoa no portal |
-| P-08 | Antecipar a conexão com o portal, só para identificar a pessoa e o setor, já no piloto |
+| P-08 | Usar a própria sessão do portal, com uma lista curta de operações aceitas para a extensão |
+| P-09 | Avisar quando o número USP logado no Júpiter for diferente do da conta do portal |
 
 ## Falta responder ou verificar
 
@@ -44,5 +48,5 @@
 |---|---|
 | Como o PDF chega ao quadro? | Endereço próprio, por GET, na sessão do Júpiter (22/12/2026). Ver [captura do PDF](ARQUITETURA.md#captura-do-pdf) |
 | O endereço funciona sozinho? | Sim, em aba nova, com a sessão aberta (22/12/2026) |
-| O que acontece sem sessão? | Aviso de sessão expirada e `webLogin.jsp?url=…` (22/12/2026). Ver [sessão](ARQUITETURA.md#4-sessão-do-júpiter) |
+| O que acontece sem sessão? | Aviso de sessão expirada e `webLogin.jsp?url=…` (22/12/2026). Ver [sessão](ARQUITETURA.md#4-sessões-primeiro-o-portal-depois-o-júpiter) |
 | Ler de novo gera outro código de autenticidade? | Sim: três aberturas, três códigos (22/12/2026) |
