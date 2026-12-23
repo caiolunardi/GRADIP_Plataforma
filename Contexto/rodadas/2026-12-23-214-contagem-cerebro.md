@@ -13,7 +13,7 @@ O que o aluno digita continua só na página (RC-R07).
 
 ## Verificação
 
-`tests/extensao/contagem-aluno.test.mjs` (Chromium com celular emulado), `tests/extensao/` e `tests/frontend/`, com dados fictícios. **Não testado:** celular de verdade.
+`tests/extensao/contagem-browser.test.mjs` (Chromium com celular emulado), `tests/extensao/` e `tests/frontend/`, com dados fictícios. **Não testado:** celular de verdade.
 
 ## Publicação
 
