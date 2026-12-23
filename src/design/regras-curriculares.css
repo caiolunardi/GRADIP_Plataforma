@@ -17,6 +17,10 @@
 /* Botões quebram linha em telas estreitas em vez de passar da largura (320px com fontes da CI). */
 :is([data-regras-host],[data-contagem-host]) .btn{max-width:100%;white-space:normal;text-align:center}
 
+[data-contagem-host] .cc-curriculo{display:flex;flex-wrap:wrap;align-items:end;gap:.5rem;margin:.75rem 0}
+[data-contagem-host] .cc-curriculo .field{flex:1 1 16rem;min-width:0;max-width:34rem}
+[data-contagem-host] .cc-curriculo select{width:100%;min-width:0}
+
 /* Cérebro do progresso, na contagem do aluno. No celular ocupa a largura toda. */
 [data-contagem-host] .cc-progresso{display:grid;gap:.75rem;align-content:start}
 .app-shell[data-design-system] [data-contagem-host] .cc-progresso h2{margin:0}

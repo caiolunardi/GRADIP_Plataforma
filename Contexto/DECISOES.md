@@ -425,3 +425,7 @@ O responsável fixou como régua mínima de rigor técnico o repositório antigo
 ## Menu dos servidores e permissão por subsistema (10/12/2026)
 
 O responsável definiu o menu da equipe em quatro seções (Atendimento e solicitações, Financeiro, Planejamento acadêmico, Configurações), sem o prefixo "Gerenc.", com "Colação e diplomas", o Catálogo de disciplinas absorvido pela Estrutura curricular, a entrada pela Central de notificações com direcionamento pelo acesso de cada um, e a Grade horária em quatro cards (Docentes e Departamento com "ver como", Serviço de Graduação com todo o trabalho da Graduação, Alunos com a grade final). Decidiu também que a permissão é por subsistema (ex.: "Grade horária · Docentes", Leitor ou Editor), não por seção: a seção aparece se a pessoa tiver algum subsistema dela e só os permitidos aparecem dentro. Ver [rodada 184](rodadas/2026-12-10-184-menu-servidores.md).
+
+## Contagem de créditos e grade horária abertas, sem login (23/12/2026)
+
+O responsável decidiu que a contagem de créditos do portal do aluno fica pública: a pessoa escolhe o currículo numa lista com os que estão cadastrados e ativos, digita créditos e horas e vê o resultado (RC-R13). A versão com login, que puxa os dados do histórico do aluno, espera o acesso ao Replicado. A grade horária também terá versão pública, só para ver, como no legado (GH-R08). Ver [rodada 216](rodadas/2026-12-23-216-contagem-publica.md).

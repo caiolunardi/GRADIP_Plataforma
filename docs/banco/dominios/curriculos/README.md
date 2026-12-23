@@ -88,9 +88,9 @@ Um conjunto nasce em RASCUNHO, pela tela ou por cópia, e só o RASCUNHO é edit
 
 ### 3.8 Contagem de créditos
 
-O aluno abre a contagem no Portal; `RC.CONTAGEM.CONSULTAR` entrega ao navegador os conjuntos ATIVO (RC-R01), e a conta é feita lá, com os números que o aluno digita: nada do aluno vai ao servidor (RC-R07). Valor em branco conta zero (RC-R02); obrigatórias são exatas; eletivas excedentes compensam livres quando o conjunto diz SIM (RC-R03). Com mais de um conjunto ATIVO para a habilitação, o aluno escolhe, como no legado.
+A contagem é aberta a qualquer pessoa, sem login (RC-R13): `GET /api/catalogo/regras` entrega ao navegador os conjuntos ATIVO (RC-R01), e a conta é feita lá, com os números que o aluno digita: nada do aluno vai ao servidor (RC-R07). Valor em branco conta zero (RC-R02); obrigatórias são exatas; eletivas excedentes compensam livres quando o conjunto diz SIM (RC-R03). A pessoa escolhe o currículo numa lista com todos os conjuntos ATIVO e pode somar outra habilitação.
 
-A mesma operação, com `{conferencia:true}`, atende a GRADIP Bridge: devolve os conjuntos ATIVO na forma usada pelo motor de análise, o tipo de cada disciplina no currículo (`ec_ofertas.tipo`) e as versões do leitor e do motor. Observações internas não saem, e a pergunta não aceita dado do aluno.
+`RC.CONTAGEM.CONSULTAR` exige conta institucional e lê a mesma projeção; com `{conferencia:true}`, atende a GRADIP Bridge: devolve os conjuntos ATIVO na forma usada pelo motor de análise, o tipo de cada disciplina no currículo (`ec_ofertas.tipo`) e as versões do leitor e do motor. Observações internas não saem, e a pergunta não aceita dado do aluno.
 
 ### 3.9 Análise de histórico
 

@@ -4,6 +4,7 @@ import {criarVerificador,lista} from '../../worker/banco/google.mjs';
 import {emailUsp,colaborador,pessoaDoEmailAtual} from '../../worker/banco/pessoas-regras.mjs';
 import {tokenDoCookie,resumoDoToken} from '../../worker/banco/sessao.mjs';
 import {catalogoPublico} from '../../worker/banco/ins-formularios.mjs';
+import {regrasPublicas} from '../../worker/banco/modulos/rc.mjs';
 import {emEnsaio} from '../../worker/banco/trt-modo.mjs';
 import {modoHab} from '../../worker/banco/hab-modo.mjs';
 import {modoExc} from '../../worker/banco/exc-modo.mjs';
@@ -119,6 +120,12 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
    if(request.method!=='GET')return erro('METODO_NAO_PERMITIDO',405);
    if(u.search)return erro('PEDIDO_INVALIDO',400);
    try{return Response.json(await catalogoPublico(env.BANCO,agora(),{ensaio:emEnsaio(env),ensaios:{trt:emEnsaio(env),hab:modoHab(env)==='ENSAIO',exc:modoExc(env)==='ENSAIO',trp:modoTrp(env)==='ENSAIO',col:modoCol(env)==='ENSAIO'}}),{headers:{'cache-control':'no-store'}});}catch{return erro('CATALOGO_INDISPONIVEL',503);}
+  }
+  // Contagem de créditos sem login (RC-R13): só as regras ativas, só leitura.
+  if(u.pathname==='/api/catalogo/regras'&&env.DEMO_PORTAL==='ALUNO'){
+   if(request.method!=='GET')return erro('METODO_NAO_PERMITIDO',405);
+   if(u.search)return erro('PEDIDO_INVALIDO',400);
+   try{return Response.json(await regrasPublicas(env.BANCO),{headers:{'cache-control':'no-store'}});}catch{return erro('CATALOGO_INDISPONIVEL',503);}
   }
   // B1: o adaptador Apps Script de produção (só e-mail) busca e conclui as
   // tarefas da fila. Só na base real e com ADAPTADOR_AUDIENCIAS configurado;
