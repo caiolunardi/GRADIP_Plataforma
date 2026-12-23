@@ -78,7 +78,10 @@ No lugar do painel lateral, que dividia a tela, a extensão põe uma janela tran
 - Cada região é um requisito: frente = obrigatórias, topo = eletivas, trás = livres, baixo = estágio, cerebelo = extensão, tronco = AAC. A escolha é visual, sem sentido anatômico. Requisito que o currículo não pede não ganha rótulo.
 - Sem os totais de créditos lidos, o cérebro não aparece.
 - Clicar numa região abre o cartão dela. Arrastar gira. Com "reduzir movimento" ligado no computador, fica parado.
-- No tema claro, o fundo é azul bem claro e cada região tem um tom fechado, com contraste de texto. Na ficha do aluno, o cérebro é pequeno e sem rótulos: o número ao lado mostra o total ou a região apontada.
+- No tema claro, o desenho é uma aquarela (`aquarela.js`, WebGL2, sem biblioteca). O que foi feito aparece pintado, o que está em curso fica numa aguada clara e o que falta, só no traço. O respingo do mouse sai apenas da parte pintada e fica fora do cérebro, para não sugerir avanço que não existe. Com 100%, aparece o carimbo Ψ.
+- Sem WebGL2, o tema claro usa os pontinhos, em tons fechados. Sem placa de vídeo, a aquarela baixa a resolução e o número de quadros sozinha.
+- O portal usa o mesmo desenho, vazio, antes da busca: mudar `cerebro.js` ou `aquarela.js` pede pacote novo **e** publicação do portal.
+- Na ficha do aluno, o cérebro é pequeno e sem rótulos: o número ao lado mostra o total ou a região apontada.
 - O desenho para quando sai da tela, é minimizado ou a aba fica escondida.
 
 ## 3. O caminho até o histórico

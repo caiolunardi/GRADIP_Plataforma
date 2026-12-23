@@ -15,6 +15,8 @@ function montar(aluno){
  const botao=criar('button','btn btn-secondary','Buscar no Júpiter');botao.type='button';
  const cerebro=criarCerebro({pct:0,falta:'',regioes:[]},{discreto:true,claro:()=>document.documentElement.dataset.theme!=='dark'}),lado=criar('div','pes-progresso-lado');lado.append(aviso,botao);palco.append(cerebro.tela,lado);caixa.append(titulo,palco);
  requestAnimationFrame(cerebro.animar);
+ // Com "reduzir movimento", o desenho fica parado: refaz quando o tema muda.
+ const pincel=new MutationObserver(()=>{if(caixa.isConnected)cerebro.animar();else pincel.disconnect();});pincel.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  let quadro=null,prazo=0;
  // O quadro acompanha o tema do portal, que pode não ser o do computador.
  const tema=()=>quadro?.contentWindow?.postMessage({tipo:'tema',tema:document.documentElement.dataset.theme==='dark'?'dark':'light'},BRIDGE_ORIGEM);
