@@ -3,10 +3,10 @@ import { grade2027 } from "./grade-2027-1-snapshot.js";
 import { esc } from "../ui/escape.js";
 import { renderToggleGroup } from "../ui/toggle-group.js";
 import { renderEmptyState } from "../ui/empty-state.js";
-// V1.7: prévia pública da Grade Horária. Apenas dados sintéticos, sem serviços externos.
+// V1.7: prévia pública da Grade Horária; a grade publicada vem de grade-publicada.js.
 // Campos inspirados no contrato de Codigo.gs do Apps Script legado.
 const D=(codigo,nome,tipo,semestre,dia,inicio,fim,sala,aba,docentes,creditos=4)=>({codigo,nome,tipo,semestre,dia,inicio,fim,sala,aba,docentes,creditos});
-const gradesDemo={
+const gradesPrevia={
  "2027/1":grade2027,
  "2026/2":[
  D("PSA-DEMO-21","Introdução à Pesquisa","Obrigatória",2,"Segunda","08:00","10:00","Sala ilustrativa 09","PSA","Docente Exemplo A"),
@@ -25,7 +25,16 @@ const gradesDemo={
 };
 const DIAS=["Segunda","Terça","Quarta","Quinta","Sexta"];
 const TIPOS=["Obrigatória","Eletiva","Livre"];
-export const gradeReferences=["2027/1","2026/2"];
+// Com grade publicada (GH-R15), a página mostra só as publicadas; sem nenhuma,
+// continua a prévia. A mais nova vem primeiro.
+let gradesDemo=gradesPrevia,publicadaEm={};
+export let gradeReferences=["2027/1","2026/2"];
+export function definirGradesPublicadas(grades){
+ const tem=Boolean(grades?.length);
+ gradesDemo=tem?Object.fromEntries(grades.map(g=>[g.ref,g.aulas])):gradesPrevia;
+ publicadaEm=tem?Object.fromEntries(grades.map(g=>[g.ref,g.publicada_em])):{};
+ gradeReferences=tem?grades.map(g=>g.ref):["2027/1","2026/2"];
+}
 export function semestreIdeais(ref){
  const base=String(ref).endsWith("/1")?[1,3,5,7,9]:[2,4,6,8,10];
  return [...new Set([...base,...(gradesDemo[ref]||[]).map(d=>d.semestre)])].sort((a,b)=>a-b);
@@ -45,7 +54,7 @@ export function rolarCard(bloco,delta){
 }
 export function normalizarGradeState(input){
  const v={...gradeDefaults(),...input};
- if(!gradesDemo[v.ref])v.ref="2027/1";
+ if(!gradesDemo[v.ref])v.ref=gradeReferences[0];
  const permitidos=semestreIdeais(v.ref).map(String);
  if(v.semestre!=="todos"&&!permitidos.includes(v.semestre))v.semestre=permitidos[0];
  if(v.tipo!=="todos"&&!TIPOS.includes(v.tipo))v.tipo="todos";
@@ -160,32 +169,33 @@ export function renderGradePreview(state){
  const v=normalizarGradeState(state.grade);
  const lista=gradeFiltrada(v);
  const dias=v.dia==="todos"?DIAS:[v.dia];
- const snapshot=v.ref==="2027/1",servidor=state.audience==="servidor";
- const refOptions=gradeReferences.map(r=>opcao(r,r==="2027/1"?"2027/1":"2026/2 · fictício",v.ref)).join("");
+ const publicada=publicadaEm[v.ref],snapshot=v.ref==="2027/1",servidor=state.audience==="servidor";
+ const refOptions=gradeReferences.map(r=>opcao(r,publicadaEm[r]||r==="2027/1"?r:"2026/2 · fictício",v.ref)).join("");
  const grupo=(rotulo,html)=>'<div class="gt-grupo"><span class="gt-rotulo" aria-hidden="true">'+rotulo+'</span>'+html+'</div>';
  const semestres=renderToggleGroup([...semestreIdeais(v.ref).map(s=>({id:String(s),label:s+"º"})),{id:"todos",label:"Todos"}],v.semestre,{className:"gt-seg gt-semestres",dataAttribute:"data-grade-semester",label:"Escolher semestre ideal"});
  const diasBotoes=renderToggleGroup([...DIAS.map(d=>({id:d,label:d.slice(0,3)})),{id:"todos",label:"Todos"}],v.dia,{className:"gt-seg",dataAttribute:"data-grade-day",label:"Filtrar dia da semana"});
  const modos=renderToggleGroup([{id:"semana",label:"Semana"},{id:"agenda",label:"Agenda"},{id:"calor",label:"Mapa de calor"}],v.visual,{className:"gt-seg",dataAttribute:"data-grade-view",label:"Modo de visualização"});
  const legenda=TIPOS.map(t=>'<span class="gt-legenda gt-'+tipoCss(t)+'">'+esc(t)+'</span>').join("");
  const tipoOptions=opcao("todos","Todas as naturezas",v.tipo)+TIPOS.map(t=>opcao(t,t,v.tipo)).join("");
- const corpo=!lista.length?'<div class="gt-vazio">'+renderEmptyState("no-results","Não há disciplinas para esses filtros.")+'</div>':v.visual==="agenda"?agenda(lista,dias):v.visual==="calor"?'<div class="gt-calor">'+mapaCalor(lista,dias,v.heatSlot)+'</div>':semanal(lista,dias);
+ const n=new Set(lista.map(d=>d.codigo)).size;
+ const corpo=state.grade?.carga==="carregando"?'<p class="gt-vazio" role="status">Carregando a grade…</p>':state.grade?.carga==="erro"?'<div class="gt-vazio" role="alert"><p>Não foi possível carregar a grade. Confira sua conexão.</p><button type="button" class="btn" data-action="grade-recarregar">Tentar novamente</button></div>':!lista.length?'<div class="gt-vazio">'+renderEmptyState("no-results","Não há disciplinas para esses filtros.")+'</div>':v.visual==="agenda"?agenda(lista,dias):v.visual==="calor"?'<div class="gt-calor">'+mapaCalor(lista,dias,v.heatSlot)+'</div>':semanal(lista,dias);
  return '<section class="gt-tela" aria-label="Grade horária" data-visual="'+esc(v.visual)+'">'+
  '<header class="gt-barra"><a class="gt-voltar" data-grade-voltar href="'+(servidor?"#/servidor/grade-horaria":"#/aluno/painel-solicitacoes")+'"><span aria-hidden="true">←</span>Voltar<b> ao portal</b></a>'+
  '<div class="gt-titulo"><h1>Grade horária</h1><select data-grade-filter="ref" aria-label="Semestre de referência">'+refOptions+'</select></div>'+
  '<div class="gt-controles">'+grupo("Semestre",semestres)+grupo("Dia",diasBotoes)+modos+'</div></header>'+
  '<div class="gt-corpo">'+corpo+'</div>'+
- '<footer class="gt-rodape"><span class="gt-legendas">'+legenda+'</span><select data-grade-filter="tipo" aria-label="Natureza da disciplina">'+tipoOptions+'</select><span><strong>'+lista.length+' '+(lista.length===1?"disciplina":"disciplinas")+'</strong></span><span class="gt-dica">Clique numa disciplina para ver docente, sala e créditos</span><span class="gt-aviso">'+(snapshot?"Prévia da planilha 2027/1, não oficial. Horários e ofertas podem mudar.":"Cenário fictício")+'</span></footer></section>';
+ '<footer class="gt-rodape"><span class="gt-legendas">'+legenda+'</span><select data-grade-filter="tipo" aria-label="Natureza da disciplina">'+tipoOptions+'</select><span><strong>'+n+' '+(n===1?"disciplina":"disciplinas")+'</strong></span><span class="gt-dica">Clique numa disciplina para ver docente, sala e créditos</span><span class="gt-aviso">'+(publicada?"Publicada pelo Serviço de Graduação em "+new Date(publicada).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})+". Só disciplinas teóricas; horários podem mudar.":snapshot?"Prévia da planilha 2027/1, não oficial. Horários e ofertas podem mudar.":"Cenário fictício")+'</span></footer></section>';
 }
 export function renderGradeModal(modal){
  const d=localizarDisciplina(modal.gradeRef,modal.id);
  if(!d)return '<div class="modal-backdrop" data-dismiss="modal"><section class="modal-dialog" role="dialog" aria-modal="true" aria-label="Disciplina não encontrada"><header><h2>Disciplina não encontrada</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Fechar">×</button></header></section></div>';
- const snapshot=real(d);
- const status=snapshot?"Prévia da planilha · Não oficial":"Cenário fictício";
- const dados=[["Código",d.codigo,"code"],["Semestre ideal",d.semestre+"º","semester"],["Créditos-aula",d.creditos,"credits"],["Departamento / unidade",d.aba,"dept"],["Docente(s)",d.docentes||"Não informado na planilha","teachers"],["Sala",d.sala||"Não informada na planilha","room"]];
+ const snapshot=real(d),publicada=d.fonte==="publicada";
+ const status=publicada?"Publicada pela Graduação":snapshot?"Prévia da planilha · Não oficial":"Cenário fictício";
+ const dados=[["Código",d.codigo,"code"],["Semestre ideal",d.semestre+"º","semester"],["Créditos-aula",d.creditos,"credits"],["Departamento / unidade",d.aba,"dept"],["Docente(s)",d.docentes||(publicada?"A definir":"Não informado na planilha"),"teachers"],["Sala",d.sala||(publicada?"A definir":"Não informada na planilha"),"room"]];
  const campos=dados.map(([titulo,valor,key])=>'<div class="gp-ficha-item gp-ficha-'+key+'"><dt>'+(key==='teachers'?etiquetaVinculo('DOCENTE'):esc(titulo))+'</dt><dd>'+esc(valor)+'</dd></div>').join("");
  return '<div class="modal-backdrop gp-modal-backdrop" data-dismiss="modal"><section class="modal-dialog gp-detalhe-modal gp-'+tipoCss(d.tipo)+'" role="dialog" aria-modal="true" aria-labelledby="grade-modal-title">'+
  '<header class="gp-modal-header"><div><small>GRADIP · FICHA ACADÊMICA · '+esc(modal.gradeRef)+'</small><h2 id="grade-modal-title">'+esc(d.nome)+'</h2><p class="gp-modal-subtitle">'+esc(d.codigo)+' · '+esc(d.aba)+'</p></div><button type="button" class="icon-btn gp-modal-close" data-action="close-modal" aria-label="Fechar ficha">×</button></header>'+
  '<div class="modal-body gp-modal-body"><div class="gp-detalhe-hero"><div class="gp-hero-selos"><span class="gp-detalhe-badge"><span class="gp-detalhe-ponto" aria-hidden="true"></span>'+esc(d.tipo)+'</span><span class="gp-fonte-selo">'+esc(status)+'</span></div><div class="gp-horario-main"><span>Horário da aula</span><strong>'+esc(horas(d))+'</strong><small>'+esc(d.dia)+'-feira</small></div></div>'+
- '<dl class="gp-ficha-grid">'+campos+'</dl><p class="gp-ficha-nota">'+(snapshot?"Campos acadêmicos selecionados do arquivo fornecido para esta prévia. Não é publicação institucional e os dados podem mudar. Ausências não foram preenchidas artificialmente.":"Todos os dados deste cenário são ilustrativos, sem correspondência com ofertas reais.")+'</p></div>'+
+ '<dl class="gp-ficha-grid">'+campos+'</dl><p class="gp-ficha-nota">'+(publicada?"Horários podem mudar até a matrícula. Na dúvida, consulte o Serviço de Graduação.":snapshot?"Campos acadêmicos selecionados do arquivo fornecido para esta prévia. Não é publicação institucional e os dados podem mudar. Ausências não foram preenchidas artificialmente.":"Todos os dados deste cenário são ilustrativos, sem correspondência com ofertas reais.")+'</p></div>'+
  '<footer class="gp-modal-footer"><span>Consulta apenas · sem alterações</span><button type="button" class="btn btn-primary gp-modal-action" data-action="close-modal">Fechar ficha</button></footer></section></div>';
 }

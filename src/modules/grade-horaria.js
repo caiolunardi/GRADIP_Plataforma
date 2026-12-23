@@ -35,6 +35,7 @@ export const MENSAGENS = Object.freeze({
   DEPARTAMENTO_SEM_TURMAS: 'Não há disciplinas teóricas do departamento neste semestre.',
   CICLO_JA_EXISTE: 'Já existe grade para este semestre.', CICLO_HISTORICO: 'Grade histórica não é liberada aos departamentos; ela serve de prévia para o ano seguinte.',
   CICLO_JA_LIBERADO: 'A grade já foi liberada; inclua disciplinas só durante a preparação.', DISCIPLINA_JA_NA_GRADE: 'Esta disciplina já está na grade.', DISCIPLINA_FORA_DA_ESTRUTURA: 'A disciplina não está na Estrutura Curricular (ou foi excluída).', ESTRUTURA_SEM_DISCIPLINAS: 'A Estrutura Curricular não tem disciplinas marcadas para a grade neste semestre.',
+  GRADE_SEM_HORARIOS: 'Ainda não há disciplina oferecida com horário para publicar.', GRADE_NAO_PUBLICADA: 'Esta grade não está publicada. Atualize a tela.',
   PREPARACAO_INCOMPLETA: 'A preparação ainda tem pendências (modalidade, horário ou vagas das obrigatórias).',
   PRAZO_NO_PASSADO: 'Escolha um dia e uma hora de prazo no futuro.', PRAZO_NAO_PRORROGA: 'A prorrogação precisa ser para um momento posterior ao prazo atual.',
   PRATICA_SEM_HORARIO: 'Disciplina prática não recebe dia e horário neste fluxo.', VAGAS_NAO_REGISTRADAS: 'Marque “turma aberta” só depois de registrar as vagas.',
@@ -240,11 +241,18 @@ function renderGraduacao(s) {
   const incluir = c.ciclo.situacao === 'PREPARACAO' ? `<section class="panel"><h3>Incluir disciplina da Estrutura</h3>${grupos ? `<form data-gh-incluir class="field-grid"><label class="field"><span>Disciplina</span><select name="disciplina"><option value="">—</option>${grupos}</select></label>${btn('Incluir na grade', 'incluir')}</form>
     <p class="muted">Use para o que não veio na prévia. Para mudar semestre ideal, nome ou créditos, ajuste a disciplina na Estrutura Curricular.</p>` : '<p>Todas as disciplinas da Estrutura já estão na grade.</p>'}</section>` : '';
   const liberar = `<form data-gh-liberar class="field-grid"><label class="field"><span>${c.ciclo.situacao === 'LIBERADO' ? 'Prorrogar prazo para' : 'Prazo de envio'}</span><input type="datetime-local" name="prazo" value="${esc(s.prazo ?? '')}"><small>Dia e hora (horário de Brasília), por exemplo 15/03 às 12:00.</small></label>${btn(c.ciclo.situacao === 'LIBERADO' ? 'Prorrogar' : 'Liberar aos departamentos', 'liberar', '', 'btn-primary')}</form>`;
+  const pub = c.publicacao ?? { publicaveis: 0, vigente: null }, v = pub.vigente;
+  const publicar = `<section class="panel" data-gh-publicacao><h3>Grade para os alunos</h3>
+    <p>${v ? `Publicada em ${esc(data(v.publicada_em))}${v.publicada_por ? ` por ${esc(v.publicada_por)}` : ''}, com ${v.turmas} disciplina(s).` : 'Os alunos ainda não veem a grade deste semestre.'} A página é aberta, sem login, e mostra só o que for publicado.</p>
+    ${v?.desatualizada ? '<p class="notice notice-warning">A grade mudou depois da publicação. Publique de novo para os alunos verem a mudança.</p>' : ''}
+    ${s.confirmarPublicacao ? `<p class="notice notice-warning" role="alert">${s.confirmarPublicacao === 'retirar' ? 'Retirar esta grade da página dos alunos?' : `Publicar ${pub.publicaveis} disciplina(s) teórica(s) oferecida(s) com horário? Qualquer pessoa poderá ver nomes dos ministrantes, dias e horários.`}</p>${btn(s.confirmarPublicacao === 'retirar' ? 'Confirmar retirada' : 'Confirmar publicação', s.confirmarPublicacao, s.busy ? 'disabled' : '', 'btn-primary')} ${btn('Cancelar', 'cancelar-publicacao')}`
+      : `${!v || v.desatualizada ? btn(v ? 'Publicar de novo' : 'Publicar para os alunos', 'preparar-publicacao', pub.publicaveis && !s.busy ? '' : 'disabled', 'btn-primary') : ''} ${v ? btn('Retirar', 'preparar-retirada', s.busy ? 'disabled' : '') : ''}`}
+    ${pub.publicaveis ? '' : '<p class="muted">Ainda não há disciplina oferecida com horário.</p>'}</section>`;
   return `${cabecalho(c, 'graduacao')}<section class="panel"><div class="field-grid"><label class="field"><span>Semestre</span><select data-gh-ciclo>${ciclos}</select></label></div>
     <details><summary>Criar outro semestre</summary>${novo}</details></section>
     ${ehHist ? '' : `<section class="panel"><h3>${c.ciclo.situacao === 'LIBERADO' ? 'Prazo' : 'Preparação e liberação'}</h3>${c.ciclo.situacao === 'LIBERADO' ? '' : prep}${liberar}</section>`}${incluir}
     ${ehHist ? '' : `<section class="panel"><h3>Pendências do Serviço de Graduação</h3>${pend}</section>
-    <section class="panel"><h3>Envios dos departamentos</h3><div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Departamento</th><th scope="col">Situação</th></tr></thead><tbody>${deps}</tbody></table></div></section>`}
+    <section class="panel"><h3>Envios dos departamentos</h3><div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Departamento</th><th scope="col">Situação</th></tr></thead><tbody>${deps}</tbody></table></div></section>`}${publicar}
     <section class="panel"><h3>Disciplinas</h3>${tabela(c.turmas, 'graduacao', c, s)}</section>${renderQuadro(c.quadro, { semestre: s.semestre })}`;
 }
 // "Ver como" do mestre: escolhe um docente ou um servidor de departamento e
@@ -410,6 +418,10 @@ export function criarControleGh({ config = trtConfig, onDirty = () => {} } = {})
         else if (a === 'participar') void executar('GH.PARTICIPACAO.SALVAR', { turma_id: b.dataset.id, ministra: b.dataset.ministra === '1' }, b.dataset.ministra === '1' ? 'Participação registrada.' : 'Participação retirada.');
         else if (a === 'retirar-ministrante') void executar('GH.MINISTRANTE.SALVAR', { turma_id: b.dataset.id, pessoa_id: b.dataset.pessoa, ministra: false }, 'Ministrante retirado.');
         else if (a === 'preparar-envio') { s.confirmarEnvio = true; paint(); }
+        else if (a === 'preparar-publicacao' || a === 'preparar-retirada') { s.confirmarPublicacao = a === 'preparar-retirada' ? 'retirar' : 'publicar'; paint(); }
+        else if (a === 'cancelar-publicacao') { s.confirmarPublicacao = null; paint(); }
+        else if (a === 'publicar') { s.confirmarPublicacao = null; void executar('GH.GRADE.PUBLICAR', { ciclo_id: s.dados.ciclo.id, revisao: s.dados.ciclo.revisao }, 'Grade publicada para os alunos.'); }
+        else if (a === 'retirar') { s.confirmarPublicacao = null; void executar('GH.GRADE.RETIRAR', { ciclo_id: s.dados.ciclo.id }, 'Grade retirada da página dos alunos.'); }
         else if (a === 'cancelar-envio') { s.confirmarEnvio = false; paint(); }
         else if (a === 'enviar') { s.confirmarEnvio = false; void executar('GH.ENTREGA.ENVIAR', { ciclo_id: s.dados.ciclo.id, assinatura: s.dados.assinatura }, 'Grade do departamento encaminhada ao Serviço de Graduação.'); }
         else if (a === 'criar') { const f = host.querySelector('[data-gh-novo]'); const ano = Number(f?.ano.value), semestre = Number(f?.semestre.value), historico = Boolean(f?.historico?.checked); s.novoAno = f?.ano.value; const id = crypto.randomUUID(), anterior = s.ciclo; s.ciclo = id; void executar('GH.CICLO.CRIAR', { id, ano, semestre, ...(historico ? { historico } : {}) }, criada).then((ok) => { if (!ok) s.ciclo = anterior; }); }
@@ -418,7 +430,7 @@ export function criarControleGh({ config = trtConfig, onDirty = () => {} } = {})
       }, o);
       host.addEventListener('change', (e) => {
         if (e.target.matches('[data-gh-semestre]')) { s.semestre = e.target.value; paint(); return; }
-        if (e.target.matches('[data-gh-ciclo]')) { s.ciclo = e.target.value; s.aberta = null; void carregar(); return; }
+        if (e.target.matches('[data-gh-ciclo]')) { s.ciclo = e.target.value; s.aberta = null; s.confirmarPublicacao = null; void carregar(); return; }
         if (e.target.matches('[data-gh-como]')) { s.como = e.target.value || null; s.trocandoComo = true; s.aberta = null; s.rascunho = null; s.confirmarEnvio = false; onDirty(false); void carregar(); return; }
         if (e.target.matches('[data-gh-docente]') && e.target.value) { void executar('GH.MINISTRANTE.SALVAR', { turma_id: e.target.dataset.ghDocente, pessoa_id: e.target.value, ministra: true }, 'Ministrante registrado.'); return; }
         if (!e.target.closest('[data-gh-form]')) return;

@@ -70,6 +70,12 @@ erDiagram
     TEXT declarado_por_pessoa_id FK
     TEXT retirado_por_pessoa_id FK
   }
+  gh_publicacoes {
+    INTEGER id PK
+    TEXT ciclo_id FK
+    TEXT publicada_por_pessoa_id FK
+    TEXT retirada_por_pessoa_id FK
+  }
   gh_turmas {
     TEXT id PK
     TEXT ciclo_id FK
@@ -110,6 +116,9 @@ erDiagram
   ins_unidades |o--o{ gh_ministrantes : "departamento_id"
   pes_pessoas ||--o{ gh_ministrantes : "pessoa_id"
   gh_turmas ||--o{ gh_ministrantes : "turma_id"
+  pes_pessoas |o--o{ gh_publicacoes : "retirada_por_pessoa_id"
+  pes_pessoas |o--o{ gh_publicacoes : "publicada_por_pessoa_id"
+  gh_ciclos ||--o{ gh_publicacoes : "ciclo_id"
   pes_pessoas |o--o{ gh_turmas : "alterada_por_pessoa_id"
   pes_pessoas |o--o{ gh_turmas : "turma_aberta_por_pessoa_id"
   pes_pessoas |o--o{ gh_turmas : "vagas_registradas_por_pessoa_id"

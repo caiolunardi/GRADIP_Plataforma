@@ -429,3 +429,5 @@ O responsável definiu o menu da equipe em quatro seções (Atendimento e solici
 ## Contagem de créditos e grade horária abertas, sem login (23/12/2026)
 
 O responsável decidiu que a contagem de créditos do portal do aluno fica pública: a pessoa escolhe o currículo numa lista com os que estão cadastrados e ativos, digita créditos e horas e vê o resultado (RC-R13). A versão com login, que puxa os dados do histórico do aluno, espera o acesso ao Replicado. A grade horária também terá versão pública, só para ver, como no legado (GH-R08). Ver [rodada 216](rodadas/2026-12-23-216-contagem-publica.md).
+
+No mesmo dia, sobre quando a grade nova aparece para os alunos (DP-29), escolheu **só depois de publicar**: a Graduação publica, os alunos veem aquela versão até a próxima publicação e nunca o rascunho (GH-R15). Ver [rodada 217](rodadas/2026-12-23-217-grade-publicada.md).

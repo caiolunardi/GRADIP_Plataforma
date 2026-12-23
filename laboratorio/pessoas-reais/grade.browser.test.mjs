@@ -101,6 +101,18 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  assert.deepEqual(JSON.parse((await c.db.prepare("SELECT encontros_json FROM gh_turmas WHERE codigo='PSA9101' AND ciclo_id=(SELECT id FROM gh_ciclos WHERE periodo_letivo_id='20272')").first()).encontros_json),[{dia:3,inicio:480,fim:720}]);
  for(const width of [320,1280]){await p.setViewportSize({width,height:900});const largos=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1?[]:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.table-wrap,.table-scroll')).slice(0,8).map(e=>e.tagName+'.'+e.className));assert.deepEqual(largos,[],'sem estouro em '+width+' px');
   if(process.env.GRADIP_GH_SCREENSHOT_DIR)await p.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'secretaria-'+width+'.png'),fullPage:true});}
+ await p.setViewportSize({width:1280,height:900});
+ // Grade dos alunos (GH-R15): sem login, só depois de a Graduação publicar.
+ const s=await (await browser.newContext({viewport:{width:1280,height:900},locale:'pt-BR'})).newPage();s.setDefaultTimeout(16000);s.on('pageerror',e=>erros.push(e.message));
+ await s.route('**/*',r=>['localhost','127.0.0.1'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+ const grade='http://127.0.0.1:4540/#/aluno/grade-aluno';await s.goto(grade);await s.locator('.gt-aviso').filter({hasText:'não oficial'}).waitFor();
+ await p.goto(equipe+'/#/servidor/fluxo-grade-consolidacao');await p.getByText('Os alunos ainda não veem a grade').waitFor();
+ await p.getByRole('button',{name:'Publicar para os alunos'}).click();if(process.env.GRADIP_GH_SCREENSHOT_DIR)await p.locator('[data-gh-publicacao]').screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'publicar.png')});
+ await p.getByRole('button',{name:'Confirmar publicação'}).click();await ok('Grade publicada para os alunos.');
+ await s.reload();await s.getByText('Publicada pelo Serviço de Graduação').waitFor();
+ assert.deepEqual(await s.locator('[data-grade-filter=ref] option').allInnerTexts(),['2027/2']);assert.equal(await s.locator('.gt-aula').count(),2);assert.equal(await s.locator('[data-grade-semester="2"]').getAttribute('aria-pressed'),'true');
+ if(process.env.GRADIP_GH_SCREENSHOT_DIR)await s.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'aluno.png')});
+ assert.ok(!(await s.locator('body').innerText()).includes('não oficial'));await s.locator('.gt-aula').first().click();await s.getByText('Publicada pela Graduação').waitFor();
  }catch(e){if(process.env.GRADIP_GH_SCREENSHOT_DIR)await p.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'falha.png'),fullPage:true});throw e;}
  assert.deepEqual(erros,[]);
 });
