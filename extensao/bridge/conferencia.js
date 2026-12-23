@@ -97,6 +97,29 @@ export function conferir(extracao,conjuntos){
  return r;
 }
 
+// Quanto do curso foi cumprido, para o cérebro. A porcentagem central conta os
+// créditos exigidos, tipo por tipo: sobra em um não esconde falta em outro (a
+// compensação que a regra permite já vem em "considerado"). Só chega a 100 quem
+// está APTO. Sem os totais de créditos, devolve null e nada é desenhado.
+const REGIAO=[['obrigatorias','Obrigatórias'],['eletivas','Eletivas'],['livres','Livres'],['estagio','Estágio','cargaHorariaEstagio'],['ext','Extensão','cargaHorariaEXT'],['aac','AAC','cargaHorariaAAC']];
+const br=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
+export function progresso(r){
+ const medir=qs=>{
+  const exigido=soma(qs,'exigido'),feito=qs.reduce((n,q)=>n+Math.min(q.considerado,q.exigido),0),falta=qs.reduce((n,q)=>n+Math.max(0,q.exigido-q.considerado),0),emCurso=qs.reduce((n,q)=>n+Math.min(q.emCurso,Math.max(0,q.exigido-q.considerado)),0);
+  return {exigido,falta,cru:exigido?feito/exigido*100:100,curso:exigido?emCurso/exigido*100:0};
+ };
+ const creditos=(r.requisitos??[]).filter(q=>q.tipo&&q.exigido>0);
+ if(!creditos.length||creditos.some(q=>q.considerado===null))return null;
+ const regioes=REGIAO.flatMap(([chave,nome,campo])=>{
+  const qs=r.requisitos.filter(q=>(campo?q.campo===campo:q.tipo===chave)&&q.exigido>0);if(!qs.length)return [];
+  if(qs.some(q=>q.considerado===null))return [{chave,nome,pct:0,emCurso:0,cumprido:false,texto:'não lido'}];
+  const m=medir(qs),cumprido=qs.every(q=>q.cumprido);
+  return [{chave,nome,pct:cumprido?100:Math.min(99,Math.floor(m.cru)),emCurso:Math.floor(m.curso),cumprido,texto:cumprido?'cumprido':m.falta?`faltam ${br(m.falta)}${campo?' h':''}`:'conferir'}];
+ });
+ const m=medir(creditos),apto=r.resultado==='APTO';
+ return {pct:apto?100:Math.min(99,Math.floor(m.cru)),emCurso:Math.floor(m.curso),falta:apto?'nada falta':m.falta?`${m.falta===1?'falta 1 crédito':`faltam ${br(m.falta)} créditos`}`:'créditos completos',regioes};
+}
+
 // Disciplinas que formam um número da tela, separadas pela situação.
 export function abrirNumero(r,{tipo,coluna}){
  const lista=r.disciplinas.filter(d=>tipo?d.tipo===TIPOS[tipo]:(d[coluna]??0)>0);

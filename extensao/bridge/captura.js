@@ -9,6 +9,8 @@ export function podeLer(endereco){
  try{const u=new URL(endereco);return u.origin==='https://uspdigital.usp.br'&&u.pathname.startsWith('/jupiterweb/')&&!/\/webLogin/i.test(u.pathname);}catch{return false;}
 }
 
+export const ehLogin=endereco=>/^https:\/\/uspdigital\.usp\.br\/jupiterweb\/webLogin/i.test(endereco??'');
+
 // Diz só se há um quadro de histórico na tela, sem pedir o PDF.
 export function haHistorico(){
  return [...document.querySelectorAll('iframe,frame,embed,object')].some(e=>{

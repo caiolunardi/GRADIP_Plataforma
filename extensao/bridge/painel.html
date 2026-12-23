@@ -2,10 +2,13 @@
 <html lang="pt-BR">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>GRADIP Bridge</title><link rel="stylesheet" href="painel.css"></head>
 <body>
-<header><img src="icones/128.png" alt="" width="32" height="32"><div><h1>GRADIP Bridge</h1><p id="setor">Conectando ao portal…</p></div></header>
-<main id="tela" tabindex="-1"></main>
+<header id="topo"><img src="icones/128.png" alt="" width="32" height="32" draggable="false"><div><h1>GRADIP Bridge</h1><p id="setor">Conectando ao portal…</p></div>
+<button type="button" id="minimizar" class="controle" aria-label="Minimizar" title="Minimizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+<button type="button" id="fechar" class="controle fechar" aria-label="Fechar" title="Fechar (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<main><div id="tela" tabindex="-1"></div></main>
 <p id="fala" class="so-leitor" role="status"></p>
 <footer id="rodape">Só consulta o Júpiter. Não altera nada.</footer>
+<button type="button" id="pilula" hidden><img src="icones/128.png" alt="" width="34" height="34"><span><b id="pilula-nome">GRADIP Bridge</b><small id="pilula-estado"></small></span></button>
 <script type="module" src="painel.js"></script>
 </body>
 </html>

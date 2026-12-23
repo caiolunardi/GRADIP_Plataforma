@@ -2,7 +2,9 @@
 
 Extensão para Chrome e Brave que apoia a equipe da Graduação no JúpiterWeb e faz a ponte com o Portal dos Servidores.
 
-**Situação em 22/12/2026: piloto 0.1.1 pronto para teste da equipe.** Entra pelo portal e confere os requisitos de formação com o histórico aberto no Júpiter. Só leitura.
+**Situação em 23/12/2026: versão 0.3.0, pronta para teste no Júpiter real.** Entra pelo portal, busca o aluno pelo número USP, puxa do Júpiter o histórico das habilitações marcadas e confere os requisitos de formação, com um cérebro que acende conforme o curso avança. Também confere o histórico já aberto. Só leitura.
+
+**Janela:** o ícone da barra abre e fecha uma janela flutuante sobre o Júpiter ou o portal. Ela fecha também no X e no Esc, minimiza numa pílula e muda de lugar arrastando pelo topo. Em outros sites, o ícone leva ao Júpiter. Fechar apaga o que foi lido; minimizar, não.
 
 | Documento | Conteúdo |
 |---|---|
@@ -16,6 +18,10 @@ A visão geral, registrada em 28/11/2026, continua no [roadmap do portal](../doc
 - Nunca versionar histórico, print, número USP, cookie ou endereço com dados de uma pessoa real. Testes usam dados fictícios.
 - O leitor e o motor do histórico moram em `shared/historico/`. `montar.mjs` copia os arquivos para o pacote; nada é editado na cópia.
 - O que a extensão pode pedir ao portal está em `shared/bridge.mjs`. Ampliar essa lista exige revisão de segurança.
+
+## Logo
+
+O psi da Psicologia como ponte, escolhido pelo responsável em 23/12/2026. Fontes em `marca/` (`logo-16.svg` é a versão da barra do navegador); os PNG de `bridge/icones/` saem delas.
 
 ## Montar e instalar
 
@@ -43,4 +49,4 @@ Se leitor ou motor forem diferentes dos do portal, a tela avisa para atualizar a
 
 ## Testes
 
-`tests/extensao/conferencia.test.mjs` (pacote, leitura e cálculo) e `tests/extensao/browser.test.mjs` (Chromium com portal e Júpiter simulados). `BRIDGE_FOTOS=<pasta>` salva os prints das telas.
+`tests/extensao/conferencia.test.mjs` (pacote, leitura, consulta e cálculo) e `tests/extensao/browser.test.mjs` (Chromium com portal e Júpiter simulados). `BRIDGE_FOTOS=<pasta>` salva os prints das telas.

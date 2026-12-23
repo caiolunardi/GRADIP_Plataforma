@@ -1,6 +1,6 @@
 # Arquitetura do GRADIP Bridge
 
-Versão de trabalho de 22/12/2026. Os itens marcados **(proposta)** aguardam o responsável; os marcados **(a verificar)** dependem de teste no Júpiter real. O estado de cada decisão está em [DECISOES.md](DECISOES.md).
+Versão de trabalho de 23/12/2026. Os itens marcados **(proposta)** aguardam o responsável; os marcados **(a verificar)** dependem de teste no Júpiter real. O estado de cada decisão está em [DECISOES.md](DECISOES.md).
 
 ## 1. As três entradas
 
@@ -19,6 +19,8 @@ Primeiro uso previsto da E3: a conferência do histórico antes da colação, pe
 O painel abre numa página inicial com as funções da extensão, porque outras virão. A primeira é **Conferir requisitos de formação**, que reúne créditos, estágio, extensão, AAC, semestres e as demais regras do currículo. As futuras aparecem como "Em breve" (**proposta**: levar cadastro ao portal e consultar estrutura curricular, conforme o roadmap).
 
 **(proposta)** Quando há um histórico aberto na aba, a página inicial oferece "Conferir agora", para a E1 não ganhar cliques a mais. A E1 e a E2 ficam dentro da função, nas abas "Histórico aberto" e "Buscar aluno".
+
+**Desde a 0.2.0 (23/12/2026):** a janela abre direto no campo do número USP, conforme o desenho aprovado pelo responsável. As funções futuras aparecem numa linha "Em breve". Com um histórico aberto na aba, aparece "Conferir o histórico aberto nesta aba".
 
 ### Identificação do setor
 
@@ -56,6 +58,28 @@ flowchart LR
 | Leitor | Transforma o PDF em dados | `shared/historico/parser.mjs` |
 | Motor de regras | Compara com os conjuntos ativos | `shared/historico/regras.mjs` e `motor-legado.mjs` |
 
+### Janela flutuante (0.2.0)
+
+No lugar do painel lateral, que dividia a tela, a extensão põe uma janela translúcida sobre a página.
+
+- `janela.js` roda na página e só cuida da moldura: abrir, mover, minimizar e fechar. Não lê nada dela.
+- O conteúdo é `painel.html` num quadro da própria extensão, que a página não consegue ler. Só o Júpiter e o portal podem recebê-lo (`web_accessible_resources`). A moldura só obedece a mensagens desse quadro.
+- `fundo.js` abre e fecha pelo ícone e refaz a janela quando a página muda, porque a navegação apaga tudo na aba. Para isso, o resultado fica em `chrome.storage.session`: memória do navegador, fora do disco, apagada ao fechar a janela, a aba ou o navegador, e devolvida só à mesma conta do portal.
+- Os pedidos ao portal saem de `fundo.js`. **Dentro do quadro, o navegador não envia o cookie do portal na janela privada**, por tratá-lo como de terceiros (medido no Chromium em 23/12/2026).
+- Na tela de login do Júpiter a janela não entra. O ícone mostra um aviso, e ela abre depois do login.
+
+### Cérebro do progresso (0.3.0)
+
+`progresso()`, em `conferencia.js`, faz a conta; `cerebro.js` só desenha. Os mesmos números continuam em texto nos cartões e no rótulo do desenho para leitor de tela.
+
+- **Número central:** créditos aula e trabalho cumpridos sobre os exigidos, tipo por tipo. Sobra em um tipo não esconde falta em outro, salvo a compensação que a regra curricular já permite.
+- **100% só para quem está APTO.** Com qualquer pendência, para em 99%.
+- Estágio, extensão e AAC são horas: aparecem na própria região e não entram no número central.
+- Cada região é um requisito: frente = obrigatórias, topo = eletivas, trás = livres, baixo = estágio, cerebelo = extensão, tronco = AAC. A escolha é visual, sem sentido anatômico. Requisito que o currículo não pede não ganha rótulo.
+- Sem os totais de créditos lidos, o cérebro não aparece.
+- Clicar numa região abre o cartão dela. Arrastar gira. Com "reduzir movimento" ligado no computador, fica parado.
+- O desenho para quando sai da tela, é minimizado ou a aba fica escondida.
+
 ## 3. O caminho até o histórico
 
 Conforme o levantamento do responsável em 22/12/2026.
@@ -76,6 +100,22 @@ Tela: `https://uspdigital.usp.br/jupiterweb/historicoEscolar?codmnu=4756` (Aluno
 Cada passo espera a resposta do Júpiter, com prazo. Se o esperado não aparecer, a extensão para e diz em qual passo parou. Ela não tenta adivinhar nem segue adiante.
 
 **Por que limpar a lista:** a opção "Incluir automático" acumula alunos e habilitações, e o PDF sai com todos em sequência.
+
+### Como a E2 foi feita (0.2.0)
+
+O levantamento de 23/12/2026 achou um caminho mais direto que preencher a tela de histórico. A extensão repete, a partir de uma aba do Júpiter, os pedidos que a tela **Informações do programa** (`dadosPrograma?codmnu=4611`) faz para mostrar os dados. Não preenche nem clica em nada.
+
+| Passo | Pedido | O que usa da resposta |
+|---|---|---|
+| 1 | Abre a tela em segundo plano | Se há login no Júpiter |
+| 2 | `DadosProgramaControleDWR.dadosPrograma(número USP, 0, "P")` | Nome, programas do IP e situação |
+| 3 | O mesmo, com o número do programa e `"H"` | Habilitações sem data de fim |
+| 4 | `historicoescolarListarGrupo?…`, um por habilitação marcada | O PDF |
+| 5 | — | Número USP, curso e habilitação do PDF iguais aos pedidos; senão, descarta |
+
+A tela de origem também tem botões que gravam, por outros comandos (`ControleAutorizadoDWR.executar`). Os comandos permitidos estão escritos por extenso em `consulta.js`, e um teste falha se outro aparecer. A resposta é um trecho de JavaScript, lido como dado e nunca executado.
+
+**(a verificar)** com login real: se o Júpiter aceita os pedidos fora da tela de origem e o texto de situação `Ativo` no endereço do PDF quando o programa está trancado ou suspenso. A tabela acima, com os passos da tela de histórico, fica como reserva.
 
 **Mais de uma habilitação:** cada uma tem o próprio histórico. **(proposta)** Gerar um por vez, para que a falha em uma não perca as outras. O leitor deve recusar ou separar um PDF com mais de um aluno ou habilitação, nunca misturar.
 
@@ -219,6 +259,7 @@ No preenchimento assistido de telas que gravam, previsto no roadmap para depois,
 
 - Manifest V3, JavaScript puro, sem código remoto.
 - Acesso só a `https://uspdigital.usp.br/jupiterweb/*`, sem rodar em `webLogin.jsp`, ao endereço do Portal dos Servidores e ao da API do GRADIP.
+- Permissões `scripting` (ler a aba do Júpiter) e `storage` (só a parte em memória, `session`).
 - Sem permissão de cookies, histórico de navegação ou "todos os sites".
 - Piloto instalado manualmente, com identificador fixo. Loja, só depois.
 - Referência: extensão do [Lunaris Licita](https://github.com/caiolunardi/Lunaris_Licita/tree/main/extension) (painel lateral, montagem dos pacotes, mensagens com remetente conferido).
