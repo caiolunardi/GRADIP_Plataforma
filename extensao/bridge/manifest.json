@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GRADIP Bridge",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Confere os requisitos de formação de um aluno no JúpiterWeb. Só consulta: não altera nada no Júpiter.",
   "minimum_chrome_version": "123",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsKx3bmo94dRUBL63v/MFiIROkp2FEs7VrGjcBs21kLdfj88uiVesfrBUrv+2p+yxMPqadmcOjvxBIwfTkrHmGTWGDHXyUyalarPl25673iSrfQ2grdbYqmhksb9kBGrWReSpX5jorTC6sTupUl/WILP4EhEKzrJpP8OsmFZ/YPfERKqUOpynTG2hFvwqD4QK1ntY63NlzW9kz6dl4/EG4jGX3ydWE0v+JKKM0NOQO5WtZtSik4t48h/vHrT3MIQFdc476hfX9ZjLGBdoEk7BX0gg2hWeHft60gOCh+ItV1fkEQdiicyU78ZbkMGm+OOQrYm5EFsFYiqKeIms82UIfQIDAQAB",
