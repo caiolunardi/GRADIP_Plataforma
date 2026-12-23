@@ -49,6 +49,7 @@ test("P3: pesquisa aplica filtro somente ao escopo, com contagem e vazio",()=>{
 test("P3: origem de dados depende da Grade e da referência atual",()=>{
  const s=state("grade");
  assert.equal(sourceLabel(s),"Prévia 2027/1 — não oficial");
+ assert.equal(sourceLabel({...s,grade:{...s.grade,publicada:true}}),"Grade publicada");
  s.grade.ref="2026/2";
  assert.equal(sourceLabel(s),"Dados fictícios");
  s.view="pessoas";

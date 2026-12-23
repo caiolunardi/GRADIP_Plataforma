@@ -82,7 +82,11 @@ Jornada integrada no Chromium (`grade.browser.test.mjs`, Worker real local, D1 e
 
 ## Fora deste recorte
 
-Carga da planilha antiga da grade (o cadastro do histórico é pela tela); exclusão de disciplina da grade em preparação; práticas; e-mails e notificações (§7/§12, sem decisão); consulta do aluno à grade nova (a tela “Grade Horária” do aluno segue com o retrato atual); turmas paralelas; exportação para o Júpiter; Drive por setor; histórico de alteração de horário fixo depois da liberação (ponto menor em aberto). O veredito do parecer para abrir 2027/2 real continua dependendo da aceitação dele e dos sete pontos menores.
+Carga da planilha antiga da grade (o cadastro do histórico é pela tela); exclusão de disciplina da grade em preparação; práticas; e-mails e notificações (§7/§12, sem decisão); turmas paralelas; exportação para o Júpiter; Drive por setor; histórico de alteração de horário fixo depois da liberação (ponto menor em aberto). O veredito do parecer para abrir 2027/2 real continua dependendo da aceitação dele e dos sete pontos menores.
+
+## Grade publicada aos alunos (rodada 217)
+
+Em Serviço de Graduação, “Grade para os alunos” publica o retrato das teóricas oferecidas com horário (GH-R15). `#/aluno/grade-aluno`, sem login, mostra só o publicado; sem nenhuma publicação, segue a prévia de 2027/1. Vale também para grade histórica, que assim vira a consulta às grades anteriores.
 
 ## Paridade com o legado
 

@@ -194,6 +194,21 @@ async function incluiveis(db,r){
   .map(e=>({disciplina_id:e.turma.disciplina_id,codigo:e.turma.codigo,nome:e.turma.nome,tipo:e.turma.tipo,marcada:e.situacao==='SEMESTRE',motivo:e.situacao==='SEMESTRE'?null:MOTIVO_FORA[e.situacao]}))
   .sort((a,b)=>Number(b.marcada)-Number(a.marcada)||(a.tipo==='OBRIGATORIA'?0:1)-(b.tipo==='OBRIGATORIA'?0:1)||a.codigo.localeCompare(b.codigo));
 }
+// ---------- grade publicada aos alunos (GH-R15) ----------
+// O que os alunos veem (GH-R12): teóricas oferecidas, com horário, tipo e
+// semestre ideal de 1 a 10. Sem vagas, justificativas nem identificadores.
+export const turmasPublicaveis=r=>r.turmas.filter(t=>R.ehTeorica(t)&&t.oferta==='OFERECIDA'&&t.tipo&&t.periodo_ideal>=1&&t.periodo_ideal<=10&&t.encontros.length)
+ .map(t=>({codigo:t.codigo,nome:t.nome,tipo:t.tipo,semestre:t.periodo_ideal,grupo:t.grupo,creditos:t.creditos_aula,docentes:t.ministrantes.map(m=>m.nome).filter(Boolean),encontros:t.encontros}));
+const VIGENTE='FROM gh_publicacoes AS p JOIN gh_ciclos AS c ON c.id=p.ciclo_id WHERE p.retirada_em IS NULL';
+async function situacaoPublicacao(db,r){
+ const p=(await linhas(db,`SELECT p.turmas_json,p.publicada_em,q.nome AS publicada_por FROM gh_publicacoes AS p LEFT JOIN pes_pessoas AS q ON q.id=p.publicada_por_pessoa_id WHERE p.ciclo_id=$c AND p.retirada_em IS NULL`,{c:r.ciclo.id}))[0];
+ const atual=turmasPublicaveis(r);
+ return {publicaveis:atual.length,vigente:p?{publicada_em:p.publicada_em,publicada_por:p.publicada_por,turmas:JSON.parse(p.turmas_json).length,desatualizada:p.turmas_json!==JSON.stringify(atual)}:null};
+}
+// Leitura pública, sem conta (GET /api/catalogo/grade): só o publicado.
+export async function gradesPublicadas(db){
+ return {grades:(await linhas(db,`SELECT c.periodo_letivo_id AS periodo,p.publicada_em,p.turmas_json ${VIGENTE} ORDER BY c.periodo_letivo_id DESC`)).map(l=>({periodo:l.periodo.slice(0,4)+'/'+l.periodo.slice(4),publicada_em:l.publicada_em,turmas:JSON.parse(l.turmas_json)}))};
+}
 async function consultaGraduacao({db,dados}){
  const ciclos=await linhas(db,'SELECT c.id,c.periodo_letivo_id AS periodo,c.situacao,c.historico,c.prazo_envio FROM gh_ciclos AS c ORDER BY c.periodo_letivo_id DESC');
  const id=await cicloAtual(db,dados.ciclo_id),r=id?await retratoCiclo(db,id):null;
@@ -204,7 +219,7 @@ async function consultaGraduacao({db,dados}){
  const docentes=await linhas(db,`SELECT p.id AS pessoa_id,p.nome,u.sigla AS departamento FROM pes_vinculos AS v JOIN pes_pessoas AS p ON p.id=v.pessoa_id LEFT JOIN ins_unidades AS u ON u.id=v.unidade_id WHERE v.tipo_codigo='DOCENTE' AND v.encerrado_em IS NULL AND p.arquivada_em IS NULL AND p.incorporada_por_id IS NULL ORDER BY p.nome`);
  const res={papel:'GRADUACAO',ciclos,ciclo:r.ciclo,turmas,quadro:quadro(r),entregas:r.entregas,avais:r.avais,
   departamentos:[...departamentos].map(([id,sigla])=>({id,sigla,entrega:r.entregas.find(e=>e.departamento_id===id)??null})).sort((a,b)=>String(a.sigla).localeCompare(String(b.sigla))),
-  preparacao:pendenciasDaPreparacao(r),pendencias:pendenciasDaGraduacao(r),docentes,incluiveis:await incluiveis(db,r)};
+  preparacao:pendenciasDaPreparacao(r),pendencias:pendenciasDaGraduacao(r),docentes,incluiveis:await incluiveis(db,r),publicacao:await situacaoPublicacao(db,r)};
  return vazioLeitura({resultado:JSON.stringify(res)});
 }
 
@@ -414,6 +429,25 @@ const OPERACOES=[
      alteracao({tabela:'gh_ciclos',registro:'$entidade',campo:'prazo_envio',anterior:r?.ciclo.prazo_envio?q(r.ciclo.prazo_envio):'NULL',novo:'$prazo'})],
     leituras:[`SELECT json_object('situacao',situacao,'prazo_envio',prazo_envio,'versao',versao) AS dados FROM gh_ciclos WHERE id=$entidade AND ${MARCA}`],detalheConflito:pend.length?'$pendencias':undefined};
   }},
+ // GH-R15: os alunos só veem o que a Graduação publicou. O retrato é o da
+ // grade que ela tem na tela (revisao); publicar de novo troca o anterior.
+ {codigo:'GH.GRADE.PUBLICAR',natureza:'ALTERACAO',exige:'PERFIL',menu:MENU_GRADUACAO,entidade:'gh_ciclos',uuids:['ciclo_id'],entidadeId:d=>d.ciclo_id,resultado:parse,
+  validar:d=>so(d,['ciclo_id','revisao'])||!ehUuid(d.ciclo_id)||!Number.isInteger(d.revisao)||d.revisao<1?invalido():null,
+  montar:async({db,dados:d})=>{
+   const r=await retratoCiclo(db,d.ciclo_id),turmas=r?turmasPublicaveis(r):[];
+   return {params:{revisao:d.revisao,turmas:JSON.stringify(turmas),n:turmas.length},
+    precondicao:[condicao('ciclo','CICLO_INEXISTENTE',Boolean(r)),['revisao','GRADE_ALTERADA','EXISTS(SELECT 1 FROM gh_ciclos WHERE id=$entidade AND revisao=$revisao)'],condicao('turmas','GRADE_SEM_HORARIOS',turmas.length>0)],
+    escritas:[`UPDATE gh_publicacoes SET retirada_em=${INSTANTE},retirada_por_pessoa_id=${ATOR} WHERE ciclo_id=$entidade AND retirada_em IS NULL AND ${MARCA}`,
+     `INSERT INTO gh_publicacoes(ciclo_id,turmas_json,publicada_em,publicada_por_pessoa_id) SELECT $entidade,$turmas,${INSTANTE},${ATOR} WHERE ${MARCA}`,
+     alteracao({tabela:'gh_publicacoes',registro:'$entidade',campo:'publicada_em',operacao:'INCLUSAO',novo:INSTANTE})],
+    leituras:[`SELECT json_object('turmas',$n) AS dados WHERE ${MARCA}`]};
+  }},
+ {codigo:'GH.GRADE.RETIRAR',natureza:'ALTERACAO',exige:'PERFIL',menu:MENU_GRADUACAO,entidade:'gh_ciclos',uuids:['ciclo_id'],entidadeId:d=>d.ciclo_id,resultado:parse,
+  validar:d=>so(d,['ciclo_id'])||!ehUuid(d.ciclo_id)?invalido():null,
+  montar:async()=>({params:{},precondicao:[['publicada','GRADE_NAO_PUBLICADA','EXISTS(SELECT 1 FROM gh_publicacoes WHERE ciclo_id=$entidade AND retirada_em IS NULL)']],
+   escritas:[`UPDATE gh_publicacoes SET retirada_em=${INSTANTE},retirada_por_pessoa_id=${ATOR} WHERE ciclo_id=$entidade AND retirada_em IS NULL AND ${MARCA}`,
+    alteracao({tabela:'gh_publicacoes',registro:'$entidade',campo:'retirada_em',novo:INSTANTE})],
+   leituras:[`SELECT json_object('retirada',1) AS dados WHERE ${MARCA}`]})},
  // Graduação: preparação e correções, inclusive depois do envio (§4),
  // sem contar como mudança departamental (o aval da 470 não muda).
  {...BASE,codigo:'GH.TURMA.SALVAR',menu:MENU_GRADUACAO,

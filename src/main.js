@@ -61,7 +61,8 @@ import { byId, perfisDemo, podeVisualizar, rotaModulo, itemDoMenu } from "./modu
 import {itemAtivoAluno} from './modules/aluno-secoes.js';
 import {filtrarServicosAluno} from './ui/aluno-secoes.js';
 import { resolveRoute } from "./modules/routes.js";
-import { gradeDefaults, lerSemestreSalvo, rolarCard, salvarSemestre, semestreIdeais } from "./modules/grade-preview.js";
+import { definirGradesPublicadas, gradeDefaults, lerSemestreSalvo, rolarCard, salvarSemestre, semestreIdeais } from "./modules/grade-preview.js";
+import { criarCargaDaGrade } from "./modules/grade-publicada.js";
 import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
 import { makeAuditPreviewState, acaoAuditoriaDemo } from "./modules/auditoria-preview.js";
 import { renderPage, renderShell, renderModal, telaCheia } from "./pages/render.js";
@@ -111,6 +112,14 @@ try{if(trtAtivo())trpController=criarControleTrp({onDirty:dirty=>dirty?demoDirty
 function mountExc(){const host=document.querySelector('[data-exc-host]');if(host&&!excController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');excController?.montar(host,state.view==='gerenciador-exclusao'?'equipe':'aluno',filtro);}
 let ghController=null;
 try{if(trtAtivo())ghController=criarControleGh({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: grade horária indisponível.');}
+let cargaDaGrade=null;
+try{if(trtAtivo())cargaDaGrade=criarCargaDaGrade({aoMudar:({carga,grades})=>{
+ state.grade.carga=carga;
+ // Só agora se sabe quais semestres existem: relê o último escolhido aqui.
+ if(grades?.length){definirGradesPublicadas(grades);const ref=grades[0].ref;state.grade={...state.grade,publicada:true,ref,semestre:String(semestreIdeais(ref)[0]),...lerSemestreSalvo(armazemLocal())};}
+ if(telaCheia(state.view))paintPage();
+}});}catch{console.warn('GRADIP: grade publicada indisponível.');}
+function mountGradePublicada(){if(telaCheia(state.view)&&!['ok','erro'].includes(state.grade.carga))void cargaDaGrade?.carregar();}
 function mountGh(){const host=document.querySelector('[data-gh-host]');if(host&&!ghController){host.innerHTML='<p role="alert">Não foi possível abrir a grade horária. Tente novamente mais tarde.</p>';return;}ghController?.montar(host,PAPEL_DA_ROTA[state.view]??'docente');}
 function mountMix(){const host=document.querySelector('[data-mix-host]');if(host&&!mixController){host.innerHTML='<p role="alert">Não foi possível abrir a matrícula dos intercambistas. Tente novamente mais tarde.</p>';return;}mixController?.montar(host,state.view==='gerenciador-intercambio'?'equipe':'aluno');}
 function mountTrp(){const host=document.querySelector('[data-trp-host]');if(host&&!trpController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');trpController?.montar(host,state.view==='gerenciador-trancamento-parcial'?'equipe':'aluno',filtro);}
@@ -225,6 +234,7 @@ function initShell(){
  mountExc();
  mountMix();
  mountGh();
+ mountGradePublicada();
  mountTrp();
  mountBusp();
  mountB7();
@@ -283,6 +293,7 @@ function paintPage(){
  mountExc();
  mountMix();
  mountGh();
+ mountGradePublicada();
  mountTrp();
  mountBusp();
  mountB7();
@@ -416,6 +427,7 @@ document.addEventListener("click",event=>{
  if(name==="open-help"){openModal("help");return;}
  if(name==="close-modal"){closeModal();return;}
  if(name==="person"){openModal("person",action.dataset.id);return;}
+ if(name==="grade-recarregar"){void cargaDaGrade?.carregar();return;}
  if(name==="grade-detail"){openModal("grade",action.dataset.id);return;}
  if(name==="demo"||name==="demo-detail"){openModal("demo");return;}
  if(name==="demo-submit"){
