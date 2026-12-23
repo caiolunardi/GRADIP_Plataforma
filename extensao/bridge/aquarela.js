@@ -169,7 +169,8 @@ export function criarAquarela(W,H,k,escala,ordens){
  const w=Math.round(W*escala),h=Math.round(H*escala),tela=document.createElement('canvas');tela.width=w;tela.height=h;
  const gl=tela.getContext('webgl2',{antialias:false,alpha:false});if(!gl)return null;
  // Computador sem placa de vídeo (o processador faz o papel dela): já começa menor.
- if(escala>1.1){const e=gl.getExtension('WEBGL_debug_renderer_info');if(/swiftshader|llvmpipe|basic render/i.test(gl.getParameter(e?.UNMASKED_RENDERER_WEBGL??gl.RENDERER))){gl.getExtension('WEBGL_lose_context')?.loseContext();return criarAquarela(W,H,k,1.1,ordens);}}
+ const e=gl.getExtension('WEBGL_debug_renderer_info'),semPlaca=/swiftshader|llvmpipe|basic render/i.test(gl.getParameter(e?.UNMASKED_RENDERER_WEBGL??gl.RENDERER));
+ if(semPlaca&&escala>1.1){gl.getExtension('WEBGL_lose_context')?.loseContext();return criarAquarela(W,H,k,1.1,ordens);}
  const forma=compilar(gl,VS,FS),agua=compilar(gl,VQ,FQ),px=escala*(k<1?.62:1),cores=P1.flatMap(rgb),cores2=P2.flatMap(rgb);
  const corpoVao=gl.createVertexArray(),telaVao=gl.createVertexArray();gl.bindVertexArray(corpoVao);
  const [v,idx]=malha();gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
@@ -192,7 +193,7 @@ export function criarAquarela(W,H,k,escala,ordens){
   gl.activeTexture(gl.TEXTURE3);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,papel);gl.generateMipmap(gl.TEXTURE_2D);
  }
  // giro: cossenos e senos da vista. feito e curso: 0 a 100 por região.
- return {tela,desenhar({giro,cx,cy,esc,feito,curso,brilho,onda,respingos}){
+ return {tela,semPlaca,desenhar({giro,cx,cy,esc,feito,curso,brilho,onda,respingos}){
   const foco=Math.max(...brilho);molhar(respingos,cx,cy);
   gl.bindFramebuffer(gl.FRAMEBUFFER,quadro);gl.bindVertexArray(corpoVao);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   let u=forma.u;gl.useProgram(forma.pr);gl.uniform4f(u('rot'),...giro);gl.uniform4f(u('cena'),cx,cy,esc,0);gl.uniform2f(u('tam'),W,H);gl.uniform1f(u('esc'),px);

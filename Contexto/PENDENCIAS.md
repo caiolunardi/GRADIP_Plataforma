@@ -731,3 +731,8 @@ Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingress
 - [x] Abas OFERTA_HABILITACAO e HISTORICO da planilha, cargas e demais colunas (migration 0055, rodada 158).
 - [ ] Revisão e merge do PR da rodada 158 (responsável); publicar com `-AtualizarPortais` (aplica a 0055).
 - [ ] B10: unidade atendida (cadastro de unidades), ajustes de oferta por semestre e edição da oferta pela tela.
+
+## Aquarela em computador lento (rodada 215)
+
+- [ ] Futuro, ideia do responsável: opção na conta da pessoa para carregar a animação completa mesmo sem placa de vídeo (EXT-30).
+- [ ] Medir num computador de escritório com vídeo Intel.
