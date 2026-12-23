@@ -270,9 +270,21 @@ function linhas(r){
 }
 // O mesmo desenho continua ao trocar de habilitação ou restaurar a janela.
 const cerebros=new WeakMap();
+const temaClaro=()=>{const t=document.documentElement.style.colorScheme;return t?t==='light':matchMedia('(prefers-color-scheme:light)').matches;};
 function cerebro(r){
  let c=cerebros.get(r);
- if(!c){const p=progresso(r);if(!p)return null;c=criarCerebro(p,mostrarRequisito);cerebros.set(r,c);}
+ if(!c){
+  const p=progresso(r);if(!p)return null;
+  if(!FICHA)c={...criarCerebro(p,{aoEscolher:mostrarRequisito,claro:temaClaro})};
+  else{
+   // Na ficha, pequeno e ao lado do número; o texto troca com a região apontada.
+   const n=el('b'),nome=el('span'),falta=el('small');
+   const dizer=x=>{n.textContent=(x??p).pct+'%';nome.textContent=x?x.nome:'concluído';falta.textContent=x?x.texto:p.falta;falta.className=(x?x.cumprido:p.pct===100)?'ok':'falta';};dizer(null);
+   c={...criarCerebro(p,{aoEscolher:mostrarRequisito,aoFocar:dizer,discreto:true,claro:temaClaro})};
+   c.tela=el('div',{classe:'progresso'},c.tela,el('div',{'aria-hidden':'true'},n,nome,falta));
+  }
+  cerebros.set(r,c);
+ }
  requestAnimationFrame(c.animar);return c.tela;
 }
 // Clicar numa região leva ao cartão dela, com as disciplinas abertas.
@@ -357,9 +369,10 @@ async function retomar(){
 if(FICHA){
  document.body.classList.add('ficha');
  addEventListener('message',e=>{
-  // Só a página do portal, e só o tema dela e um número USP.
+  // Só a página do portal, e só estes três avisos: tema, mouse fora e número USP.
   if(e.source!==parent||e.origin!==PORTAL)return;
-  if(e.data?.tipo==='tema'&&['light','dark'].includes(e.data.tema)){document.documentElement.style.colorScheme=e.data.tema;return;}
+  if(e.data?.tipo==='tema'&&['light','dark'].includes(e.data.tema)){document.documentElement.style.colorScheme=e.data.tema;cerebros.get(s.resultados?.[s.guia])?.animar();return;}
+  if(e.data?.tipo==='saiu'){document.querySelector('canvas.cerebro')?.dispatchEvent(new Event('pointerleave'));return;}
   if(e.data?.tipo!=='analisar'||!/^\d{4,15}$/.test(e.data.nusp))return;
   if(pedido===e.data.nusp)return;
   pedido=e.data.nusp;iniciarFicha();

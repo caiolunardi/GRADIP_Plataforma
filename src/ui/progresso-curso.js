@@ -11,9 +11,9 @@ const criar=(tag,classe,texto)=>{const e=document.createElement(tag);if(classe)e
 function montar(aluno){
  const caixa=criar('aside','panel pes-progresso');caixa.setAttribute('aria-labelledby','pes-progresso-titulo');
  const titulo=criar('h2','','Progresso no curso');titulo.id='pes-progresso-titulo';
- const palco=criar('div','pes-progresso-palco'),aviso=criar('p','pes-progresso-aviso','Puxa o histórico do Júpiter e confere os requisitos de cada habilitação aberta.');aviso.setAttribute('role','status');
- const botao=criar('button','btn btn-primary','Ver progresso no Júpiter');botao.type='button';
- const cerebro=criarCerebro({pct:0,falta:'',regioes:[]});palco.append(cerebro.tela);caixa.append(titulo,palco,aviso,botao);
+ const palco=criar('div','pes-progresso-palco'),aviso=criar('p','pes-progresso-aviso','Confere os requisitos de cada habilitação aberta.');aviso.setAttribute('role','status');
+ const botao=criar('button','btn btn-secondary','Buscar no Júpiter');botao.type='button';
+ const cerebro=criarCerebro({pct:0,falta:'',regioes:[]},{discreto:true,claro:()=>document.documentElement.dataset.theme!=='dark'}),lado=criar('div','pes-progresso-lado');lado.append(aviso,botao);palco.append(cerebro.tela,lado);caixa.append(titulo,palco);
  requestAnimationFrame(cerebro.animar);
  let quadro=null,prazo=0;
  // O quadro acompanha o tema do portal, que pode não ser o do computador.
@@ -24,7 +24,7 @@ function montar(aluno){
   if(!caixa.isConnected){parar();return;}
   if(!quadro||e.source!==quadro.contentWindow||e.origin!==BRIDGE_ORIGEM)return;
   if(e.data?.tipo==='pronto'){
-   clearTimeout(prazo);quadro.hidden=false;palco.hidden=aviso.hidden=botao.hidden=true;
+   clearTimeout(prazo);quadro.hidden=false;palco.hidden=true;
    tema();olho.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
    quadro.contentWindow.postMessage({tipo:'analisar',nusp:aluno.nusp},BRIDGE_ORIGEM);
   }else if(e.data?.tipo==='tamanho'&&Number.isFinite(e.data.altura))quadro.style.height=Math.min(4000,Math.max(120,e.data.altura))+'px';
@@ -32,7 +32,9 @@ function montar(aluno){
  botao.addEventListener('click',()=>{
   parar();botao.disabled=true;aviso.classList.remove('pes-progresso-falha');aviso.textContent='Chamando a GRADIP Bridge…';
   addEventListener('message',ouvir);
-  quadro=document.createElement('iframe');quadro.title='Progresso no curso, pela GRADIP Bridge';quadro.hidden=true;quadro.src=BRIDGE_QUADRO+'?ficha';caixa.append(quadro);
+  quadro=document.createElement('iframe');quadro.title='Progresso no curso, pela GRADIP Bridge';quadro.hidden=true;quadro.src=BRIDGE_QUADRO+'?ficha';
+  // Num movimento rápido, o quadro pode não perceber que o mouse saiu.
+  const q=quadro;q.addEventListener('mouseleave',()=>q.contentWindow?.postMessage({tipo:'saiu'},BRIDGE_ORIGEM));caixa.append(quadro);
   // Sem a extensão, ou com uma antiga, ninguém responde.
   prazo=setTimeout(()=>{parar();botao.disabled=false;botao.textContent='Tentar de novo';aviso.classList.add('pes-progresso-falha');aviso.textContent='Não encontrei a GRADIP Bridge neste navegador. Instale ou atualize a extensão (versão 0.4.0 ou mais nova), recarregue esta página e tente de novo.';},ESPERA);
  });

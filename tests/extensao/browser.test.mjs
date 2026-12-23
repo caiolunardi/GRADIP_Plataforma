@@ -188,10 +188,14 @@ test('Ficha do aluno no portal: um clique busca, analisa e mostra o cérebro; a 
  const antes=estado.pdfs.length,aluno={id:'a',nusp:'00000000'};await abrirFicha('<p>Ficha</p>',aluno);
  const naFicha=()=>p.frames().find(f=>f.url().endsWith('/painel.html?ficha'));
  assert.ok(!naFicha());assert.equal(estado.pdfs.length,antes,'abrir a ficha não gera histórico');
- await p.getByRole('button',{name:'Ver progresso no Júpiter'}).click();
+ await p.getByRole('button',{name:'Buscar no Júpiter'}).click();
  const cer=await esperar(async()=>{const f=naFicha();return f&&await f.locator('canvas.cerebro').count()?f.locator('canvas.cerebro'):null;},'cérebro na ficha');
  assert.match(await cer.getAttribute('aria-label'),/^95% concluído/);assert.equal(estado.pdfs.length,antes+2,'um histórico por habilitação aberta');
  assert.equal(await naFicha().getByRole('button',{name:'Analisar outro aluno'}).count(),0);assert.equal(await naFicha().locator('header').isVisible(),false);
+ // Pequeno na ficha; o número ao lado troca com a região apontada.
+ const lado=()=>naFicha().locator('.progresso').innerText();assert.ok((await cer.boundingBox()).width<=172);assert.match(await lado(),/95%\s+concluído\s+faltam 4 créditos/);
+ const cb=await cer.boundingBox();await p.mouse.move(cb.x+cb.width*.33,cb.y+cb.height*.24,{steps:3});await esperar(async()=>/66%\s+Eletivas\s+faltam 4/.test(await lado()),'região apontada');
+ await p.mouse.move(1,1);await esperar(async()=>/95%/.test(await lado()),'volta ao total');
  // O quadro segue o tema do portal, não o do computador (aqui, escuro).
  const texto=()=>naFicha().evaluate(()=>getComputedStyle(document.body).color);assert.equal(await texto(),'rgb(23, 34, 45)');
  await p.evaluate(()=>{document.documentElement.dataset.theme='dark';});await esperar(async()=>await texto()==='rgb(247, 243, 239)','tema do portal');
@@ -200,6 +204,6 @@ test('Ficha do aluno no portal: um clique busca, analisa e mostra o cérebro; a 
  const recebidas=await p.evaluate(()=>recebidas);assert.ok(recebidas.length);
  assert.ok(recebidas.every(m=>Object.entries(m).every(([k,v])=>k==='tipo'?['pronto','tamanho'].includes(v):['altura','mini'].includes(k)&&typeof v!=='string')),'só avisos de tamanho chegam à página');
  // Outra pessoa: nada da anterior fica.
- await abrirFicha('<p>Outra</p>',{id:'b',nusp:'11111111'});await esperar(()=>!naFicha(),'quadro anterior retirado');await p.getByRole('button',{name:'Ver progresso no Júpiter'}).waitFor();
+ await abrirFicha('<p>Outra</p>',{id:'b',nusp:'11111111'});await esperar(()=>!naFicha(),'quadro anterior retirado');await p.getByRole('button',{name:'Buscar no Júpiter'}).waitFor();
  await p.close();
 });

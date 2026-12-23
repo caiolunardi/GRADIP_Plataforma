@@ -43,7 +43,9 @@
 /* Progresso no curso (23/12/2026): ao lado da ficha do aluno, com o quadro da GRADIP Bridge. */
 .pes-progresso{display:grid;gap:.75rem;align-content:start}
 .app-shell[data-design-system] [data-pessoas-host] .pes-progresso h2{margin:0}
-.pes-progresso .cerebro{display:block;width:100%;aspect-ratio:350/320;border-radius:14px;border:1px solid rgba(79,216,255,.32)}
+.pes-progresso-palco{display:flex;align-items:center;gap:.9rem}
+.pes-progresso-lado{display:grid;gap:.6rem;justify-items:start}
+.pes-progresso .cerebro{display:block;width:150px;flex:none;aspect-ratio:172/160}
 .pes-progresso [hidden]{display:none!important}
 .pes-progresso iframe{display:block;width:100%;height:320px;border:0;background:transparent;color-scheme:light}
 :root[data-theme=dark] .pes-progresso iframe{color-scheme:dark}

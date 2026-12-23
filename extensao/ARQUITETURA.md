@@ -78,6 +78,7 @@ No lugar do painel lateral, que dividia a tela, a extensão põe uma janela tran
 - Cada região é um requisito: frente = obrigatórias, topo = eletivas, trás = livres, baixo = estágio, cerebelo = extensão, tronco = AAC. A escolha é visual, sem sentido anatômico. Requisito que o currículo não pede não ganha rótulo.
 - Sem os totais de créditos lidos, o cérebro não aparece.
 - Clicar numa região abre o cartão dela. Arrastar gira. Com "reduzir movimento" ligado no computador, fica parado.
+- No tema claro, o fundo é claro e cada região tem um tom fechado, com contraste de texto. Na ficha do aluno, o cérebro é pequeno, sem fundo nem rótulos: o número ao lado mostra o total ou a região apontada.
 - O desenho para quando sai da tela, é minimizado ou a aba fica escondida.
 
 ## 3. O caminho até o histórico
@@ -209,9 +210,9 @@ O servidor do GRADIP não acessa o Júpiter. Quem busca é a extensão, no naveg
 
 ### Primeira parte: progresso na ficha (0.4.0)
 
-Só mostra; não grava. Na ficha de quem tem vínculo de aluno (Comunidade IPUSP), o botão "Ver progresso no Júpiter" abre um quadro da própria extensão (`painel.html?ficha`), que busca o aluno e analisa todas as habilitações abertas.
+Só mostra; não grava. Na ficha de quem tem vínculo de aluno (Comunidade IPUSP), o botão "Buscar no Júpiter" abre um quadro da própria extensão (`painel.html?ficha`), que busca o aluno e analisa todas as habilitações abertas.
 
-- **A página do portal não recebe o resultado.** O quadro é da extensão, e o navegador impede que a página o leia. Do portal para o quadro vão o tema e o número USP; do quadro para o portal, só "pronto" e a altura.
+- **A página do portal não recebe o resultado.** O quadro é da extensão, e o navegador impede que a página o leia. Do portal para o quadro vão o tema, o aviso de que o mouse saiu e o número USP; do quadro para o portal, só "pronto" e a altura.
 - O quadro só obedece à página do portal, e o portal só ouve o quadro da extensão (origem e janela conferidas dos dois lados).
 - O CSP do portal passa a aceitar um único endereço a mais em `frame-src`: o desse quadro.
 - Cada busca gera um histórico novo no Júpiter, com outro código de autenticidade. Por isso ela depende do clique; abrir a ficha não busca nada.
