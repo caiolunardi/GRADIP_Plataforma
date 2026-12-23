@@ -2,7 +2,7 @@
 
 Extensão para Chrome e Brave que apoia a equipe da Graduação no JúpiterWeb e faz a ponte com o Portal dos Servidores.
 
-**Situação em 22/12/2026: piloto 0.1.0 pronto para teste da equipe.** Entra pelo portal e confere os requisitos de formação com o histórico aberto no Júpiter. Só leitura.
+**Situação em 22/12/2026: piloto 0.1.1 pronto para teste da equipe.** Entra pelo portal e confere os requisitos de formação com o histórico aberto no Júpiter. Só leitura.
 
 | Documento | Conteúdo |
 |---|---|
@@ -25,6 +25,8 @@ node extensao/montar.mjs
 ```
 
 O pacote sai em `dist/gradip-bridge`. No Chrome (`chrome://extensions`) ou no Brave (`brave://extensions`), ligue o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta. Para atualizar, troque o conteúdo da mesma pasta e clique em recarregar.
+
+Para usar em janela privada, abra os **Detalhes** da extensão e ligue **Permitir em janelas privadas** (no Chrome, **Permitir no modo de navegação anônima**). A janela privada tem login próprio: entre no portal e no Júpiter dentro dela.
 
 O portal precisa estar publicado com a parte do servidor (rodada 205). Antes disso, a extensão avisa que o portal ainda não a aceita.
 

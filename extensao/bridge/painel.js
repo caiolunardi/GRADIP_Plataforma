@@ -9,7 +9,7 @@ import {conferir,abrirNumero,AVISO,PARSER_VERSION,ENGINE_VERSION} from './confer
 pdfjs.GlobalWorkerOptions.workerSrc=chrome.runtime.getURL('pdfjs/pdf.worker.min.mjs');
 
 const $=id=>document.getElementById(id);
-const s={tela:'conectando',conta:null,historicoAberto:false,lendo:false,erro:null,pedeJupiter:false,resultados:null,guia:0,regras:null,abertos:new Set()};
+const s={tela:'conectando',conta:null,historicoAberto:false,lendo:false,erro:null,semLogin:false,pedeJupiter:false,resultados:null,guia:0,regras:null,abertos:new Set()};
 let vez=0,conectando=false;
 
 // Todo texto entra por textContent: o conteúdo do PDF nunca vira HTML.
@@ -25,7 +25,7 @@ const falar=t=>{$('fala').textContent=t;};
 const botao=(texto,clique,classe='')=>el('button',{type:'button',classe:'botao '+classe,clique},texto);
 
 /* Portal */
-function esquecer(){vez++;Object.assign(s,{lendo:false,erro:null,pedeJupiter:false,resultados:null,guia:0,regras:null});s.abertos.clear();}
+function esquecer(){vez++;Object.assign(s,{lendo:false,erro:null,semLogin:false,pedeJupiter:false,resultados:null,guia:0,regras:null});s.abertos.clear();}
 async function conectar(){
  if(conectando)return;conectando=true;
  try{
@@ -44,6 +44,13 @@ function desconectar(e){
  const tela=e.semSessao?'entrar':'sem-portal';
  if(s.tela===tela&&(tela==='entrar'||s.erro===e.message))return;
  esquecer();s.conta=null;s.tela=tela;s.erro=e.semSessao?null:e.message;desenhar();
+}
+// Com o portal já na frente, abrir a aba não muda nada na tela: confere de
+// novo e, se ainda não houver login, diz isso.
+async function entrarNoPortal(){
+ const [aba]=await chrome.tabs.query({active:true,currentWindow:true});
+ if(!aba?.url?.startsWith(PORTAL+'/'))return abrirAba(PORTAL+'/');
+ await conectar();if(s.tela==='entrar'){s.semLogin=true;desenhar();}
 }
 async function abrirAba(url){
  const prefixo=url.split('?')[0],[aba]=await chrome.tabs.query({url:prefixo+'*',currentWindow:true});
@@ -109,7 +116,7 @@ function campoArquivo(){
 }
 const TELAS={
  conectando:()=>[el('p',{classe:'suave'},'Conectando ao portal…')],
- entrar:()=>[quadro('Entre no portal','Use o seu e-mail USP.'),botao('Entrar com o e-mail USP',()=>abrirAba(PORTAL+'/')),el('p',{classe:'suave'},'Se o portal já estiver aberto neste navegador, a extensão entra sozinha.')],
+ entrar:()=>[quadro('Entre no portal','Use o seu e-mail USP.'),botao('Entrar com o e-mail USP',entrarNoPortal),s.semLogin?el('div',{classe:'nota alerta',role:'alert'},'O portal está aberto nesta aba, mas ainda não encontrei o seu login. Entre por ele e volte aqui.'):null,el('p',{classe:'suave'},'Se o portal já estiver aberto neste navegador, a extensão entra sozinha.')],
  'sem-portal':()=>[el('div',{classe:'nota alerta',role:'alert'},s.erro),botao('Tentar de novo',conectar),botao('Abrir o portal',()=>abrirAba(PORTAL+'/'),'segundo')],
  inicio:()=>[
   s.historicoAberto?quadro('Histórico aberto nesta aba','Quer conferir os requisitos deste aluno?',botao('Conferir agora',lerAberto)):null,

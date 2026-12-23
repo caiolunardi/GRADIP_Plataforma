@@ -58,7 +58,7 @@ before(async()=>{
  // No uso real o painel fica ao lado da aba. Aqui ele abre como página, e a
  // aba "ativa" que ele enxerga é a do Júpiter.
  painel=await ctx.newPage();painel.erros=[];painel.on('pageerror',e=>painel.erros.push(e.message));painel.on('console',m=>{if(m.type()==='error'&&!/status of 40[13]/.test(m.text()))painel.erros.push(m.text());});
- await painel.addInitScript(base=>{const original=chrome.tabs.query.bind(chrome.tabs);chrome.tabs.query=q=>q.active?original({url:base+'*'}):original(q);},JUPITER);
+ await painel.addInitScript(base=>{const original=chrome.tabs.query.bind(chrome.tabs);chrome.tabs.query=q=>q.active?original({url:(window.__naFrente??base)+'*'}):original(q);},JUPITER);
  await painel.goto(`chrome-extension://${BRIDGE_ID}/painel.html`);
 });
 after(async()=>{await ctx?.close();servidor?.closeAllConnections();servidor?.close();rmSync(dir,{recursive:true,force:true});});
@@ -66,7 +66,10 @@ const foto=async nome=>{if(FOTOS)await painel.screenshot({path:join(FOTOS,nome+'
 
 test('Bridge no navegador: sem sessão pede o portal; com o portal aberto, entra sozinha',{timeout:60000},async()=>{
  await tela('Entre no portal').waitFor();assert.equal(await painel.locator('#setor').textContent(),'Não conectado');assert.equal(await tela('Conferir requisitos').count(),0);await foto('1-entrar');
- const portal=await ctx.newPage();await portal.goto(PORTAL+'/entrar');await portal.close();
+ // Com o portal na frente e sem login, o botão responde em vez de parecer morto.
+ const portal=await ctx.newPage();await portal.goto(PORTAL+'/');await painel.evaluate(u=>{window.__naFrente=u;},PORTAL+'/');
+ await painel.getByRole('button',{name:'Entrar com o e-mail USP'}).click();await tela(/ainda não encontrei o seu login/).waitFor();await painel.evaluate(()=>{delete window.__naFrente;});
+ await portal.goto(PORTAL+'/entrar');await portal.close();
  await tela('O que você quer fazer?').waitFor();assert.equal(await painel.locator('#setor').textContent(),'Serviço de Graduação do IPUSP');
  await tela('Histórico aberto nesta aba').waitFor();await foto('2-inicio');
 });
