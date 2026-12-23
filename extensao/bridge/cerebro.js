@@ -67,7 +67,7 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
  const estilos=new Map(),estilo=(c,a)=>{const n=Math.max(0,Math.min(24,Math.round(a*24))),k=c+n;let v=estilos.get(k);if(!v)estilos.set(k,v=`rgba(${c},${n/24})`);return v;};
  let foco=-1,rato=null,giro=0,alvo=0,arrasto=null,moveu=false,inclina=0,t=0,fase=0,antes=0,onda=null,pedido=0,visivel=true;
  // Aquarela: respingos no papel e quanto cada quadro custa (s), para não pesar sem placa de vídeo.
- let obra=null,respingos=[],custo=0,medidos=0,leve=false;
+ let obra=null,respingos=[],custo=0,medidos=0,leve=false,pesado=false;
  const linha=(a,b,c,al)=>{g.strokeStyle=`rgba(${c},${al})`;g.lineWidth=1;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();};
 
  function achar(x,y){
@@ -117,7 +117,7 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   obra.desenhar({giro,cx,cy,esc,feito,curso,brilho,respingos,onda:onda&&{x:onda.x,y:onda.y,raio:(fase-onda.t)*110,forca:Math.max(0,1-(fase-onda.t))}});
   g.globalCompositeOperation='multiply';g.drawImage(obra.tela,0,0,W,H);
   if(medidos++)custo+=((performance.now()-antes)/1000-custo)*(medidos<5?.5:.1);
-  if(custo>.04&&medidos>3&&!leve){leve=true;custo=0;medidos=0;}
+  if(custo>.04&&medidos>3&&!obra.semPlaca){if(leve)pesado=true;else{leve=true;custo=0;medidos=0;}}
   // Tudo cumprido: o carimbo vermelho de quem assina a pintura.
   if(total<100||discreto||f<.99)return;
   g.save();g.translate(36,38);g.rotate(-.05);g.fillStyle='#cf2f22';g.beginPath();g.roundRect(-17,-17,34,34,5);g.fill();g.globalCompositeOperation='source-over';g.fillStyle='#fff';g.font='600 25px Georgia,"Times New Roman",serif';g.textAlign='center';g.fillText('Ψ',0,8.5);g.restore();
@@ -142,13 +142,23 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
  }
 
  const parado=matchMedia('(prefers-reduced-motion:reduce)');
+ // Sem placa de vídeo, a aquarela grande ocuparia a página metade do tempo: vira um
+ // quadro parado, repintado só quando muda um número, a região apontada ou o tema.
+ const quieto=()=>parado.matches||!discreto&&claro()&&(pesado||!!atelie(discreto,leve)?.semPlaca);
+ let pintado='',calma=0,espera=0;
+ function quadroParado(agora){
+  // Enquanto a pessoa digita, espera: pintar a cada tecla prenderia o campo.
+  if(agora<calma){clearTimeout(espera);espera=setTimeout(animar,calma-agora);return;}
+  t=10;andar(1);for(let i=0;i<6;i++)brilho[i]=i===foco?1:0;onda=null;respingos=respingos.filter(x=>x.r===foco);for(const x of respingos)x.idade=9;
+  const agoraE=JSON.stringify([claro(),foco,total,dados.falta,regiao,respingos]);if(agoraE===pintado&&(!obra||obra===atelie(discreto,leve)))return;
+  pintado=agoraE;desenhar();
+ }
  function quadro(agora){
   pedido=0;if(!tela.isConnected)return;// fora da tela, para; volta em animar()
-  const dt=Math.min(.1,(agora-antes)/1000);
+  const dt=Math.min(.1,(agora-antes)/1000);if(quieto()){antes=agora;quadroParado(agora);return;}pintado='';
   // 30 quadros por segundo bastam para um movimento lento.
   // Sem placa de vídeo a aquarela custa mais: no máximo metade do tempo desenhando.
   if((agora-antes)/1000<Math.max(.03,obra?Math.min(.25,custo*2):0)&&antes){animar();return;}antes=agora;
-  if(parado.matches){t=10;andar(1);for(let i=0;i<6;i++)brilho[i]=i===foco?1:0;onda=null;respingos=respingos.filter(x=>x.r===foco);for(const x of respingos)x.idade=9;desenhar();return;}
   andar(Math.min(1,dt*4));t+=dt;fase+=dt*(foco>=0?.45:1);// com o mouse numa região, desacelera
   for(let i=0;i<6;i++)brilho[i]+=((i===foco?1:0)-brilho[i])*Math.min(1,dt*7);
   if(!arrasto){alvo*=1-Math.min(1,dt*.9);}giro+=(alvo-giro)*Math.min(1,dt*8);inclina+=((rato&&!arrasto?(rato.y/H-.5)*.25:0)-inclina)*Math.min(1,dt*4);
@@ -169,15 +179,16 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   regiao=alvos.map((m,i)=>m&&{...m,pct:antes[i]?.pct??0});
   // A região que avançou acende, ou respinga, por um instante.
   regiao.forEach((m,i)=>{if(!m||m.pct>=alvos[i].pct)return;brilho[i]=Math.max(brilho[i],.8);respingar(i);});
+  if(quieto())calma=performance.now()+250;
   animar();
  }
  function animar(){if(!pedido&&visivel&&!document.hidden)pedido=requestAnimationFrame(quadro);}
- function focar(i){if(i===foco)return;foco=i;tela.dataset.regiao=i<0?'':REGIOES[i];tela.style.cursor=i>=0&&aoEscolher?'pointer':'grab';aoFocar?.(regiao[i]??null);if(i<0)return;if(rato&&!discreto)onda={r:i,x:rato.x,y:rato.y,t:fase};
+ function focar(i){if(i===foco)return;foco=i;tela.dataset.regiao=i<0?'':REGIOES[i];tela.style.cursor=i>=0&&aoEscolher?'pointer':quieto()?'default':'grab';aoFocar?.(regiao[i]??null);if(i<0)return;if(rato&&!discreto)onda={r:i,x:rato.x,y:rato.y,t:fase};
   // Só espirra a região que já tem tinta. Sorteio novo a cada passada.
   if(regiao[i]?.pct>0)respingar(i);}
  function respingar(i){respingos=[...respingos.filter(x=>x.r!==i),{r:i,semente:1+Math.floor(Math.random()*9e4),idade:0,forca:1}].slice(-3);}
  const onde=e=>{const r=tela.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};};
- tela.addEventListener('pointermove',e=>{rato=onde(e);if(arrasto){const d=rato.x-arrasto.x;if(Math.abs(d)>4)moveu=true;if(moveu)alvo=arrasto.giro+d*.013;}else if(parado.matches)focar(achar(rato.x,rato.y));animar();});
+ tela.addEventListener('pointermove',e=>{rato=onde(e);if(arrasto){const d=rato.x-arrasto.x;if(Math.abs(d)>4)moveu=true;if(moveu)alvo=arrasto.giro+d*.013;}else if(quieto())focar(achar(rato.x,rato.y));animar();});
  tela.addEventListener('pointerdown',e=>{if(e.button)return;rato=onde(e);arrasto={x:rato.x,giro};moveu=false;tela.setPointerCapture(e.pointerId);});
  tela.addEventListener('pointerup',e=>{if(!arrasto)return;arrasto=null;rato=onde(e);if(moveu)return;const i=achar(rato.x,rato.y);focar(i);if(i>=0)aoEscolher?.(REGIOES[i]);animar();});
  tela.addEventListener('pointercancel',()=>{arrasto=rato=null;});
