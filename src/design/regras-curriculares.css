@@ -70,3 +70,4 @@
 .gt-tela.cc-tela .gt-barra{position:static}
 .gt-tela.cc-tela{height:auto;min-height:100dvh}
 .cc-tela .gt-corpo{padding-bottom:24px;overflow:visible}
+@media(min-width:480px){.cc-tela .gt-voltar b{display:inline}}
