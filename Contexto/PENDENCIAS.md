@@ -740,4 +740,4 @@ Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingress
 ## Contagem e grade públicas (rodada 216)
 
 - [ ] Contagem com login puxando o histórico do aluno: espera o acesso ao Replicado.
-- [ ] Grade pública com os dados reais do B11: `#/aluno/grade-aluno` já abre sem login, mas mostra o retrato da planilha 2027/1 e um 2026/2 fictício. A publicação pela Graduação está pronta na rodada 217 e aguarda a escolha do responsável (DP-29).
+- [ ] Grade pública com os dados reais do B11: `#/aluno/grade-aluno` já abre sem login, mas mostra o retrato da planilha 2027/1 e um 2026/2 fictício. DP-29 decidida em 23/12/2026: só depois de publicar (rodada 217). Falta publicar o portal e, nele, a primeira grade.

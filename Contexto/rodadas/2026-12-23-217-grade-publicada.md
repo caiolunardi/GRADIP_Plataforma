@@ -1,6 +1,6 @@
 # Rodada 217 — Grade horária publicada para os alunos (23/12/2026)
 
-Pedido do responsável: a grade horária também precisa de uma versão pública para todos, só para ver. A página do aluno já abria sem login, mas com o retrato da planilha 2027/1 e um 2026/2 fictício. Esta rodada liga a página à grade do B11, na opção recomendada da DP-29: os alunos veem só o que a Graduação publica. **Aguarda a escolha dele.**
+Pedido do responsável: a grade horária também precisa de uma versão pública para todos, só para ver. A página do aluno já abria sem login, mas com o retrato da planilha 2027/1 e um 2026/2 fictício. Esta rodada liga a página à grade do B11, e os alunos veem só o que a Graduação publica, escolha dele na DP-29 no mesmo dia.
 
 ## O que mudou
 
