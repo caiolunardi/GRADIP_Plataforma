@@ -37,6 +37,7 @@
 | EXT-26 | O cérebro também aparece na ficha do aluno, no portal, menor e discreto, para não roubar a cena. No tema claro, tem cores próprias para fundo branco |
 | EXT-27 | Para depois: o cérebro na calculadora de créditos do aluno e, com o aluno logado no Júpiter, a contagem das habilitações que ele escolher |
 | EXT-28 | A janela da extensão acompanha o tema do portal, e não o do computador |
+| EXT-29 | No tema claro, o cérebro é uma aquarela com traço de sumi-e, sem preto e em fundo branco. Forma um pouco abstrata, tinta mais forte conforme o avanço e respingo ao passar o mouse, no lugar do brilho. O tema escuro não muda |
 
 A primeira parte da E3, ver o progresso na ficha do aluno, está na 0.4.0. Gravar a análise no processo do aluno continua para uma rodada própria (P-04).
 

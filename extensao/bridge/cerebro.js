@@ -1,18 +1,22 @@
-// Cérebro holográfico: mostra quanto do curso foi cumprido. Cada região é um
+// Cérebro do progresso, em luz no tema escuro e em aquarela no claro: mostra quanto do curso foi cumprido. Cada região é um
 // requisito e acende na proporção já feita; a escolha das regiões é só visual,
 // sem sentido anatômico. Desenho puro: os números vêm prontos de progresso()
 // (conferencia.js), e os mesmos valores estão em texto nos cartões abaixo.
+import {criarAquarela,regiaoPintada} from './aquarela.js';
 const VOLTA=Math.PI*2;
 // Grande, com palco e rótulos (janela), ou discreto, só a forma (ficha do aluno).
 const GRANDE={W:350,H:320,cx:172,cy:134,esc:86,k:1},DISCRETO={W:172,H:160,cx:90,cy:74,esc:51,k:.6};
-// No escuro, luz somada sobre fundo quase preto. No claro, tinta sobre branco:
-// tons fechados, com contraste de texto (4,5:1 ou mais), e nada de branco.
+// No escuro, luz somada sobre fundo quase preto. No claro, aquarela sobre papel
+// branco (aquarela.js); estes tons fechados, com contraste de texto (4,5:1 ou
+// mais), são dos rótulos e dos pontinhos que ficam quando não há WebGL2.
 const ESCURO={ciano:'79,216,255',verde:'75,231,160',ambar:'255,196,84',claro:'235,250,255',apagado:'120,160,185',texto:'230,242,248',numero:'255,255,255',caixa:'4,14,22',fundo:['#06131d','#030c13'],cores:['72,213,151','92,178,255','255,134,200','255,181,71','182,156,255','95,230,224'],soma:'lighter'};
-const DIA={ciano:'0,84,158',verde:'15,97,48',ambar:'138,60,2',claro:'12,44,78',apagado:'132,152,172',texto:'23,34,45',numero:'16,42,68',caixa:'255,255,255',fundo:['#ebf4fc','#dceaf7'],cores:['17,115,68','26,94,178','176,42,118','156,82,0','104,68,196','0,112,104'],soma:'source-over'};
+const DIA={ciano:'0,84,158',verde:'15,97,48',ambar:'138,60,2',claro:'12,44,78',apagado:'132,152,172',texto:'23,34,45',numero:'16,42,68',caixa:'255,255,255',fundo:['#fdfefe','#fdfefe'],cores:['17,115,68','26,94,178','176,42,118','156,82,0','104,68,196','0,112,104'],soma:'source-over'};
 // Ordem das regiões: frente, topo, trás, baixo, cerebelo e tronco.
 export const REGIOES=['obrigatorias','eletivas','livres','estagio','ext','aac'];
 const ANCORAS=[[1.02,.55,.55],[-.2,1.02,.35],[-1.28,.35,.3],[.45,-.5,.85],[-.95,-.72,.4],[-.42,-1.2,0]];
 const ROTULOS=[[340,40,'right'],[122,22,'center'],[10,70,'left'],[340,202,'right'],[10,214,'left'],[128,292,'center']];
+// Na aquarela a forma é mais cheia: as linhas apontam para dentro dela.
+const ANCORAS_TINTA=[[.86,.45,.72],[-.3,.8,.6],[-1.05,.3,.5],[.45,-.38,.8],[-.95,-.62,.5],[-.42,-1.1,0]],ROTULO_EXT=[10,228,'left'];
 const lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),suave=x=>1-(1-lim(x))**3;
 
 let pontos=null;
@@ -25,13 +29,26 @@ function criarPontos(){
   if(!sulco&&sorteio()>.07||Math.abs(z)<.3&&y<-.45)continue;
   const r=1+.035*Math.cos(f*2)-.17*Math.exp(-((z/.11)**2))*lim(y+.45);let Y=y*(y<0?.74:.95)*r;
   if(y<-.15&&x>-.3&&x<.75)Y-=.17*Math.sin((x+.3)/1.05*Math.PI)*lim(Math.abs(z)*1.7);if(x>.55)Y-=.05;
-  l.push({x:x*1.32*r,y:Y+.12,z:z*.98*r,r:y<-.02-.2*(x+.2)&&x>-.55&&Math.abs(z)>.3?3:x>.22?0:x>-.62&&y>.02?1:2,s:sorteio(),f:sulco?1:.4});
+  l.push({x:x*1.32*r,y:Y+.12,z:z*.98*r,r:y<-.02-.2*(x+.2)&&x>-.55&&Math.abs(z)>.3?3:x>.22?0:x>-.62&&y>.02?1:2,s:sorteio(),f:sulco?1:.4,tinta:regiaoPintada(x,y)});
  }
- for(let i=0;i<900;i++){const a=sorteio()*VOLTA,y=Math.round((sorteio()*2-1)*7)/7.4,q=Math.sqrt(1-y*y);l.push({x:-.86+q*Math.cos(a)*.42,y:-.6+y*.29,z:q*Math.sin(a)*.6,r:4,s:sorteio(),f:.8});}
- for(let i=0;i<420;i++){const h=sorteio(),a=Math.round(sorteio()*16)/16*VOLTA;l.push({x:-.28-h*.16+Math.cos(a)*(.17-.05*h),y:-.42-h*.85,z:Math.sin(a)*(.17-.05*h),r:5,s:1-h,f:.8});}
+ for(let i=0;i<900;i++){const a=sorteio()*VOLTA,y=Math.round((sorteio()*2-1)*7)/7.4,q=Math.sqrt(1-y*y);l.push({x:-.86+q*Math.cos(a)*.42,y:-.6+y*.29,z:q*Math.sin(a)*.6,r:4,tinta:4,s:sorteio(),f:.8});}
+ for(let i=0;i<420;i++){const h=sorteio(),a=Math.round(sorteio()*16)/16*VOLTA;l.push({x:-.28-h*.16+Math.cos(a)*(.17-.05*h),y:-.42-h*.85,z:Math.sin(a)*(.17-.05*h),r:5,tinta:5,s:1-h,f:.8});}
  // Cada região acende a partir de um canto, e não salpicada.
  for(let r=0;r<6;r++){const d=l.filter(p=>p.r===r);for(const p of d)p.o=p.x*.55+p.y*.8+p.s*.32;d.sort((a,b)=>a.o-b.o).forEach((p,i)=>{p.o=i/d.length*100;});}
  return l;
+}
+// Um só ateliê por tamanho, para todos os cérebros da página: o navegador limita
+// quantos existem ao mesmo tempo. Se falhar ou a placa de vídeo o derrubar mais
+// de uma vez, ficam os pontinhos.
+const atelies={};
+function atelie(discreto,leve){
+ const chave=(discreto?'d':'g')+(leve?'l':''),a=atelies[chave]??={quedas:0};if(a.obra||a.quedas>1)return a.obra??null;
+ try{
+  const {W,H,k}=discreto?DISCRETO:GRANDE,ordens=[0,1,2,3,4,5].map(r=>pontos.filter(p=>p.tinta===r).map(p=>p.x*.55+p.y*.8).sort((x,y)=>x-y));
+  a.obra=criarAquarela(W,H,k,leve?1.1:Math.max(2,Math.min(3,devicePixelRatio||1))*1.25,ordens);if(!a.obra)a.quedas=2;
+  a.obra?.tela.addEventListener('webglcontextlost',()=>{a.obra=null;a.quedas++;});
+ }catch{a.obra=null;a.quedas=2;}
+ return a.obra;
 }
 
 // Sem regiões, o cérebro aparece adormecido: só a forma, sem números.
@@ -47,31 +64,34 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
  // Um estilo por cor e transparência, em 24 passos: evita montar 10 mil textos por quadro.
  const estilos=new Map(),estilo=(c,a)=>{const n=Math.max(0,Math.min(24,Math.round(a*24))),k=c+n;let v=estilos.get(k);if(!v)estilos.set(k,v=`rgba(${c},${n/24})`);return v;};
  let foco=-1,rato=null,giro=0,alvo=0,arrasto=null,moveu=false,inclina=0,t=0,fase=0,antes=0,onda=null,pedido=0,visivel=true;
+ // Aquarela: respingos no papel e quanto cada quadro custa (s), para não pesar sem placa de vídeo.
+ let obra=null,respingos=[],custo=0,medidos=0,leve=false;
  const linha=(a,b,c,al)=>{g.strokeStyle=`rgba(${c},${al})`;g.lineWidth=1;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();};
 
  function achar(x,y){
   const z=zonas.find(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);if(z)return z.i;
   const votos=[0,0,0,0,0,0];
-  pontos.forEach((p,i)=>{if(proj[i*3+2]>.25)return;const d=(proj[i*3]-x)**2+(proj[i*3+1]-y)**2;if(d<200*E)votos[p.r]+=1/(d+12);});
+  pontos.forEach((p,i)=>{if(proj[i*3+2]>.25)return;const d=(proj[i*3]-x)**2+(proj[i*3+1]-y)**2;if(d<200*E)votos[obra?p.tinta:p.r]+=1/(d+12);});
   const m=Math.max(...votos),i=votos.indexOf(m);return m>0&&regiao[i]?i:-1;
  }
  function desenhar(){
-  dia=claro();C=dia?DIA:ESCURO;CORES=C.cores;const cor=dados.pct===100?C.verde:C.ciano,ganho=discreto?.7:1;
+  dia=claro();C=dia?DIA:ESCURO;obra=dia?atelie(discreto,leve):null;CORES=C.cores;const cor=dados.pct===100?C.verde:C.ciano,ganho=discreto?.7:1;
   const f=suave(t/2.2),yaw=-.32+Math.sin(fase*VOLTA/(discreto?36:26))*(discreto?.45:.62)+giro,pitch=.13+Math.sin(fase*VOLTA/17)*.07+inclina,esc=ESC*(.7+.3*suave(t/.7));
   const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch),proje=(x,y,z)=>{const X=x*a+z*b,Z=-x*b+z*a,P=y*d+Z*c,k=5/(5+P);return [cx+X*esc*k,cy-(y*c-Z*d)*esc*k,P,k];};
   g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
   let q;g.clearRect(0,0,W,H);
   if(!discreto){
+   if(obra){g.fillStyle=C.fundo[0];g.fillRect(0,0,W,H);}else{
    q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,C.fundo[0]);q.addColorStop(1,C.fundo[1]);g.fillStyle=q;g.fillRect(0,0,W,H);
    g.fillStyle=`rgba(${cor},.10)`;for(let y=12;y<H;y+=17)for(let x=12;x<W;x+=17)g.fillRect(x,y,1,1);
-   q=g.createRadialGradient(cx,130,10,cx,130,150);q.addColorStop(0,`rgba(${cor},${dia?.07:.17})`);q.addColorStop(1,`rgba(${cor},0)`);g.fillStyle=q;g.fillRect(0,0,W,H);
+   q=g.createRadialGradient(cx,130,10,cx,130,150);q.addColorStop(0,`rgba(${cor},${dia?.07:.17})`);q.addColorStop(1,`rgba(${cor},0)`);g.fillStyle=q;g.fillRect(0,0,W,H);}
   }
   g.globalCompositeOperation=C.soma;
   const algum=Math.max(...brilho);
   // Clarão por trás da região em foco.
-  brilho.forEach((v,i)=>{if(v<.02)return;const [x,y]=proje(ANCORAS[i][0]*.8,ANCORAS[i][1]*.8,ANCORAS[i][2]*(proje(...ANCORAS[i])[2]<0?1:-1)),n=g.createRadialGradient(x,y,2,x,y,discreto?34:82);n.addColorStop(0,`rgba(${CORES[i]},${(dia?.16:.34)*v*ganho})`);n.addColorStop(1,`rgba(${CORES[i]},0)`);g.fillStyle=n;g.fillRect(0,0,W,H);});
+  if(!obra)brilho.forEach((v,i)=>{if(v<.02)return;const [x,y]=proje(ANCORAS[i][0]*.8,ANCORAS[i][1]*.8,ANCORAS[i][2]*(proje(...ANCORAS[i])[2]<0?1:-1)),n=g.createRadialGradient(x,y,2,x,y,discreto?34:82);n.addColorStop(0,`rgba(${CORES[i]},${(dia?.16:.34)*v*ganho})`);n.addColorStop(1,`rgba(${CORES[i]},0)`);g.fillStyle=n;g.fillRect(0,0,W,H);});
   for(let i=0;i<pontos.length;i++){
-   const p=pontos[i];if(discreto&&p.s>.62&&p.r<5)continue;const X=p.x*a+p.z*b,Z=-p.x*b+p.z*a,P=p.y*d+Z*c,k=5/(5+P),x=cx+X*esc*k,y=cy-(p.y*c-Z*d)*esc*k;proj[i*3]=x;proj[i*3+1]=y;proj[i*3+2]=P;
+   const p=pontos[i];if(discreto&&p.s>.62&&p.r<5)continue;const X=p.x*a+p.z*b,Z=-p.x*b+p.z*a,P=p.y*d+Z*c,k=5/(5+P),x=cx+X*esc*k,y=cy-(p.y*c-Z*d)*esc*k;proj[i*3]=x;proj[i*3+1]=y;proj[i*3+2]=P;if(obra)continue;
    const v=brilho[p.r],frente=lim(.62-P*.62,.09,1),m=regiao[p.r],feito=(m?.pct??0)*f,curso=feito+(m?.emCurso??0)*f;
    let c1=dorme?C.ciano:C.apagado,al=frente*(dorme?.5:dia?.6:.4)*p.f,s=1.05*k;
    if(p.o<feito){c1=CORES[p.r];al=frente*p.f;s=1.35*k;if(p.s>.985&&!discreto){c1=C.claro;s+=.8+.8*Math.sin(fase*4+p.x*9);}else if(feito-p.o<4&&m.pct<100&&!discreto){c1=C.claro;al=frente*(.6+.4*Math.sin(fase*5));s=1.7*k;}}
@@ -82,21 +102,34 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
    if(onda&&onda.r===p.r){const e=Math.abs(Math.hypot(x-onda.x,y-onda.y)-(fase-onda.t)*170);if(e<9){c1=C.claro;al=Math.min(1,al+.7*(1-e/9));s+=1;}}
    if(al<.02)continue;g.fillStyle=estilo(c1,al);g.fillRect(x-s/2,y-s/2,s,s);
   }
+  if(obra)pintar([a,b,c,d],esc,f);
   // Pulsos correndo pelas dobras já acesas.
-  if(!discreto)for(let i=0;i<9;i++){const n=fase*2+i*.3,j=(i*577+Math.floor(n)*131)%8600,p=pontos[j],w=n%1;if(p.o>(regiao[p.r]?.pct??0)*f||proj[j*3+2]>.2)continue;g.strokeStyle=`rgba(${CORES[p.r]},${(1-w)*.8})`;g.lineWidth=1;g.beginPath();g.arc(proj[j*3],proj[j*3+1],2+w*13,0,VOLTA);g.stroke();}
+  if(!discreto&&!obra)for(let i=0;i<9;i++){const n=fase*2+i*.3,j=(i*577+Math.floor(n)*131)%8600,p=pontos[j],w=n%1;if(p.o>(regiao[p.r]?.pct??0)*f||proj[j*3+2]>.2)continue;g.strokeStyle=`rgba(${CORES[p.r]},${(1-w)*.8})`;g.lineWidth=1;g.beginPath();g.arc(proj[j*3],proj[j*3+1],2+w*13,0,VOLTA);g.stroke();}
   g.globalCompositeOperation='source-over';if(dorme||discreto)return;
   if(!dia){g.fillStyle='rgba(0,0,0,.13)';for(let y=0;y<H;y+=3)g.fillRect(0,y,W,1);}
   const surge=suave((t-1)/.8);numero(f,cor);g.globalAlpha=surge;zonas.length=0;
   [0,1,2,3,4,5].sort((x,y)=>brilho[x]-brilho[y]).forEach(i=>{if(regiao[i])rotulo(i,proje,f);});g.globalAlpha=1;
  }
+ function pintar(giro,esc,f){
+  const antes=performance.now(),feito=regiao.map(m=>(m?.pct??0)*f),curso=regiao.map((m,i)=>feito[i]+(m?.emCurso??0)*f);
+  obra.desenhar({giro,cx,cy,esc,feito,curso,brilho,respingos,onda:onda&&{x:onda.x,y:onda.y,raio:(fase-onda.t)*110,forca:Math.max(0,1-(fase-onda.t))}});
+  g.globalCompositeOperation='multiply';g.drawImage(obra.tela,0,0,W,H);
+  if(medidos++)custo+=((performance.now()-antes)/1000-custo)*(medidos<5?.5:.1);
+  if(custo>.04&&medidos>3&&!leve){leve=true;custo=0;medidos=0;}
+  // Tudo cumprido: o carimbo vermelho de quem assina a pintura.
+  if(dados.pct<100||discreto||f<.99)return;
+  g.save();g.translate(36,38);g.rotate(-.05);g.fillStyle='#cf2f22';g.beginPath();g.roundRect(-17,-17,34,34,5);g.fill();g.globalCompositeOperation='source-over';g.fillStyle='#fff';g.font='600 25px Georgia,"Times New Roman",serif';g.textAlign='center';g.fillText('Ψ',0,8.5);g.restore();
+ }
  function rotulo(i,proje,f){
-  const m=regiao[i],v=brilho[i],[ax,ay,lado]=ROTULOS[i],c=CORES[i],algum=Math.max(...brilho);
+  const m=regiao[i],v=brilho[i],[ax,ay,lado]=obra&&i===4?ROTULO_EXT:ROTULOS[i],c=CORES[i],algum=Math.max(...brilho);
   // Os hemisférios são espelhados: aponta para o que está de frente.
-  let p=proje(...ANCORAS[i]);if(p[2]>0)p=proje(ANCORAS[i][0],ANCORAS[i][1],-ANCORAS[i][2]);
+  const [px,py,pz]=(obra?ANCORAS_TINTA:ANCORAS)[i];let p=proje(px,py,pz);if(p[2]>0)p=proje(px,py,-pz);
   const pct=m.naoLido?'?':Math.floor(m.pct*f)+'%'+(m.cumprido&&f>.99?' ✓':'');g.font=fonte(600,11.5);let w=g.measureText(m.nome).width;g.font=fonte(700,14);w=Math.max(w,g.measureText(pct).width);if(v>.3){g.font=fonte(600,11.5);w=Math.max(w,g.measureText(m.texto).width);}
   const x0=lim(lado==='right'?ax-w:lado==='center'?ax-w/2:ax,9,W-9-w),alto=v>.3?47:31,cx=x0+(lado==='center'?w/2:Math.min(16,w/2)),acima=p[1]<ay;
   g.globalAlpha*=v>.02?1:1-.45*algum;linha(p,[cx,acima?ay-12:ay+20],c,.65+.35*v);g.fillStyle=`rgb(${c})`;g.beginPath();g.arc(p[0],p[1],2.4+2*v,0,VOLTA);g.fill();
   if(v>.3){g.fillStyle=`rgba(${C.caixa},.92)`;g.strokeStyle=`rgba(${c},${v})`;g.lineWidth=1.2;g.shadowColor=`rgba(${c},${dia?.35:.8})`;g.shadowBlur=12*v;g.beginPath();g.roundRect(x0-7,ay-14,w+14,alto+5,7);g.fill();g.stroke();g.shadowBlur=0;}
+  // Respingo por trás do texto: um halo de papel mantém a leitura.
+  if(obra&&v<=.3){g.textAlign='left';g.strokeStyle=`rgba(${C.caixa},.85)`;g.lineWidth=3.5;g.lineJoin='round';g.font=fonte(600,11.5);g.strokeText(m.nome,x0,ay);g.font=fonte(700,14);g.strokeText(pct,x0,ay+15);}
   g.textAlign='left';g.font=fonte(600,11.5);g.fillStyle=`rgb(${C.texto})`;g.fillText(m.nome,x0,ay);g.font=fonte(700,14);g.fillStyle=`rgb(${c})`;g.fillText(pct,x0,ay+15);
   if(v>.3){g.font=fonte(600,11.5);g.fillStyle=`rgb(${m.cumprido?C.verde:C.ambar})`;g.fillText(m.texto,x0,ay+30);}
   g.globalAlpha=suave((t-1)/.8);zonas.push({i,x:x0-7,y:ay-14,w:w+14,h:alto+5});
@@ -111,17 +144,22 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   pedido=0;if(!tela.isConnected)return;// fora da tela, para; volta em animar()
   const dt=Math.min(.1,(agora-antes)/1000);
   // 30 quadros por segundo bastam para um movimento lento.
-  if(dt<.03&&antes){animar();return;}antes=agora;
-  if(parado.matches){t=10;for(let i=0;i<6;i++)brilho[i]=i===foco?1:0;onda=null;desenhar();return;}
+  // Sem placa de vídeo a aquarela custa mais: no máximo metade do tempo desenhando.
+  if((agora-antes)/1000<Math.max(.03,obra?Math.min(.25,custo*2):0)&&antes){animar();return;}antes=agora;
+  if(parado.matches){t=10;for(let i=0;i<6;i++)brilho[i]=i===foco?1:0;onda=null;respingos=respingos.filter(x=>x.r===foco);for(const x of respingos)x.idade=9;desenhar();return;}
   t+=dt;fase+=dt*(foco>=0?.45:1);// com o mouse numa região, desacelera
   for(let i=0;i<6;i++)brilho[i]+=((i===foco?1:0)-brilho[i])*Math.min(1,dt*7);
   if(!arrasto){alvo*=1-Math.min(1,dt*.9);}giro+=(alvo-giro)*Math.min(1,dt*8);inclina+=((rato&&!arrasto?(rato.y/H-.5)*.25:0)-inclina)*Math.min(1,dt*4);
   if(onda&&fase-onda.t>1)onda=null;
+  // Enquanto o mouse está na região, o respingo fica; depois seca e some.
+  for(const x of respingos){x.idade+=dt;if(x.r!==foco)x.forca-=dt/.7;}respingos=respingos.filter(x=>x.forca>0);
   if(rato&&!arrasto)focar(achar(rato.x,rato.y));
   desenhar();animar();
  }
  function animar(){if(!pedido&&visivel&&!document.hidden)pedido=requestAnimationFrame(quadro);}
- function focar(i){if(i===foco)return;foco=i;tela.dataset.regiao=i<0?'':REGIOES[i];tela.style.cursor=i<0?'grab':'pointer';aoFocar?.(regiao[i]??null);if(i>=0&&rato&&!discreto)onda={r:i,x:rato.x,y:rato.y,t:fase};}
+ function focar(i){if(i===foco)return;foco=i;tela.dataset.regiao=i<0?'':REGIOES[i];tela.style.cursor=i<0?'grab':'pointer';aoFocar?.(regiao[i]??null);if(i<0)return;if(rato&&!discreto)onda={r:i,x:rato.x,y:rato.y,t:fase};
+  // Só espirra a região que já tem tinta. Sorteio novo a cada passada.
+  if(regiao[i]?.pct>0)respingos=[...respingos.filter(x=>x.r!==i),{r:i,semente:1+Math.floor(Math.random()*9e4),idade:0,forca:1}].slice(-3);}
  const onde=e=>{const r=tela.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};};
  tela.addEventListener('pointermove',e=>{rato=onde(e);if(arrasto){const d=rato.x-arrasto.x;if(Math.abs(d)>4)moveu=true;if(moveu)alvo=arrasto.giro+d*.013;}else if(parado.matches)focar(achar(rato.x,rato.y));animar();});
  tela.addEventListener('pointerdown',e=>{if(e.button)return;rato=onde(e);arrasto={x:rato.x,giro};moveu=false;tela.setPointerCapture(e.pointerId);});
