@@ -10,7 +10,7 @@ import {modoExc} from '../../worker/banco/exc-modo.mjs';
 import {modoCol} from '../../worker/banco/col-modo.mjs';
 import {modoTrp} from '../../worker/banco/trp-modo.mjs';
 import {criarServico} from '../../worker/banco/servico.mjs';
-import {BRIDGE_ORIGEM,BRIDGE_ROTAS} from '../../shared/bridge.mjs';
+import {BRIDGE_ORIGEM,BRIDGE_QUADRO,BRIDGE_ROTAS} from '../../shared/bridge.mjs';
 import {CRON_DIARIO,expirarSessoes,selar,encerrarBilhetes,expurgarNavegacao,ancorar,reconciliar} from '../../worker/banco/rotinas.mjs';
 export const MARCA='GRADIP-CONGREGACAO-20261130-ISOLADO';
 export const MARCA_REAL='GRADIP-PESSOAS-REAIS-20261129';
@@ -49,11 +49,12 @@ const erro=(erro,status)=>Response.json({erro},{status,headers:{'cache-control':
 // o fallback da demonstração encerrada e a API, sai com estes cabeçalhos. O
 // script de fora é só o login do Google (GIS); o envio de anexos vai ao Web
 // App do adaptador (script.google.com, que redireciona para
-// script.googleusercontent.com); a prévia do anexo é um iframe do Drive. O OCR
+// script.googleusercontent.com); a prévia do anexo é um iframe do Drive, e o
+// progresso no curso, um quadro da GRADIP Bridge na ficha do aluno. O OCR
 // (tesseract) e o PDF.js rodam em workers da própria origem e compilam
 // WebAssembly ('wasm-unsafe-eval'). Estilos inline ficam permitidos: as telas
 // usam style="" e o GIS injeta estilo.
-export const CSP=["default-src 'self'","script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client","style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style","img-src 'self' data: blob:","font-src 'self' data:","connect-src 'self' https://accounts.google.com/gsi/ https://script.google.com https://script.googleusercontent.com","frame-src https://accounts.google.com/gsi/ https://drive.google.com blob:","worker-src 'self' blob:","object-src 'none'","base-uri 'self'","form-action 'self'","frame-ancestors 'none'"].join('; ');
+export const CSP=["default-src 'self'","script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client","style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style","img-src 'self' data: blob:","font-src 'self' data:","connect-src 'self' https://accounts.google.com/gsi/ https://script.google.com https://script.googleusercontent.com","frame-src https://accounts.google.com/gsi/ https://drive.google.com blob: "+BRIDGE_QUADRO,"worker-src 'self' blob:","object-src 'none'","base-uri 'self'","form-action 'self'","frame-ancestors 'none'"].join('; ');
 export const CABECALHOS_DE_SEGURANCA={'content-security-policy':CSP,'x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'strict-origin-when-cross-origin','cross-origin-opener-policy':'same-origin-allow-popups','permissions-policy':'camera=(), microphone=(), geolocation=(), payment=(), usb=()'};
 export function comCabecalhosDeSeguranca(r){
  const headers=new Headers(r.headers);

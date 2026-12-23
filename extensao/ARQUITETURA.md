@@ -78,6 +78,7 @@ No lugar do painel lateral, que dividia a tela, a extensão põe uma janela tran
 - Cada região é um requisito: frente = obrigatórias, topo = eletivas, trás = livres, baixo = estágio, cerebelo = extensão, tronco = AAC. A escolha é visual, sem sentido anatômico. Requisito que o currículo não pede não ganha rótulo.
 - Sem os totais de créditos lidos, o cérebro não aparece.
 - Clicar numa região abre o cartão dela. Arrastar gira. Com "reduzir movimento" ligado no computador, fica parado.
+- No tema claro, o fundo é azul bem claro e cada região tem um tom fechado, com contraste de texto. Na ficha do aluno, o cérebro é pequeno e sem rótulos: o número ao lado mostra o total ou a região apontada.
 - O desenho para quando sai da tela, é minimizado ou a aba fica escondida.
 
 ## 3. O caminho até o histórico
@@ -206,6 +207,18 @@ O servidor do GRADIP não acessa o Júpiter. Quem busca é a extensão, no naveg
 4. Ela devolve os dados acadêmicos lidos ou o motivo da falha.
 5. O portal envia ao servidor, que aplica as regras ativas e grava a análise com o login da pessoa.
 6. A pessoa confere e confirma. APTO, NÃO APTO e CONFERIR são apoio; a etapa não avança sozinha.
+
+### Primeira parte: progresso na ficha (0.4.0)
+
+Só mostra; não grava. Na ficha de quem tem vínculo de aluno (Comunidade IPUSP), o botão "Buscar no Júpiter" abre um quadro da própria extensão (`painel.html?ficha`), que busca o aluno e analisa todas as habilitações abertas.
+
+- **A página do portal não recebe o resultado.** O quadro é da extensão, e o navegador impede que a página o leia. Do portal para o quadro vão o tema, o aviso de que o mouse saiu e o número USP; do quadro para o portal, só "pronto" e a altura.
+- O quadro só obedece à página do portal, e o portal só ouve o quadro da extensão (origem e janela conferidas dos dois lados).
+- O CSP do portal passa a aceitar um único endereço a mais em `frame-src`: o desse quadro.
+- Cada busca gera um histórico novo no Júpiter, com outro código de autenticidade. Por isso ela depende do clique; abrir a ficha não busca nada.
+- Vale o número USP gravado na ficha, não o que está sendo digitado.
+- Sem a extensão, ou com uma versão antiga, a ficha avisa depois de 4 segundos.
+- Os passos 4 a 6 acima, com gravação no servidor, continuam por fazer.
 
 Limites:
 

@@ -13,6 +13,10 @@ pdfjs.GlobalWorkerOptions.workerSrc=chrome.runtime.getURL('pdfjs/pdf.worker.min.
 
 const $=id=>document.getElementById(id);
 const s={tela:'conectando',conta:null,historicoAberto:false,lendo:null,erro:null,semLogin:false,pede:null,nusp:'',aluno:null,habs:null,marcadas:new Set(),buscando:false,resultados:null,guia:0,regras:null,abertos:new Set(),mini:false};
+// Na ficha do aluno, este mesmo conteúdo aparece num quadro do portal
+// (src/ui/progresso-curso.js), sem moldura nem campo de busca: o portal diz só o
+// número USP, e nada do que é lido volta para a página.
+const FICHA=location.search==='?ficha';let pedido=null;
 let vez=0,conectando=false,minhaAba=null;
 
 // Todo texto entra por textContent: o conteúdo do PDF nunca vira HTML.
@@ -38,7 +42,7 @@ async function conectar(){
   if(s.conta&&s.conta.referencia!==conta.referencia){esquecer();s.tela='conectando';}
   const antes=s.tela;s.conta=conta;if(['conectando','entrar','sem-portal'].includes(s.tela))s.tela='inicio';
   if(antes!==s.tela){desenhar();falar('Conectado ao portal.');}else $('setor').textContent=setorDaConta(conta);
-  await olharAba();
+  if(FICHA)iniciarFicha();else await olharAba();
  }catch(e){desconectar(e);}
  finally{conectando=false;}
 }
@@ -64,6 +68,15 @@ async function abrirAba(url){
 async function abrirJupiter(){
  const aba=await abaDoJupiter();
  if(aba)await chrome.tabs.update(aba.id,{active:true,url:TELA_DO_HISTORICO});else await chrome.tabs.create({url:TELA_DO_HISTORICO});
+}
+
+// Um clique na ficha faz tudo: busca o aluno e analisa as habilitações abertas.
+async function iniciarFicha(){
+ if(!pedido||!s.conta||s.lendo||s.buscando||s.nusp===pedido)return;
+ await buscarAluno(pedido);
+}
+function repetir(){
+ ({busca:()=>{const n=s.nusp;s.nusp='';buscarAluno(n);},analise:analisarMarcadas,aberto:lerAberto})[s.pede]?.();
 }
 
 /* Júpiter */
@@ -116,9 +129,10 @@ async function buscarAluno(valor){
   if(!doIP.length)throw new Error('Este aluno não tem programa no Instituto de Psicologia.');
   const habs=[];for(const p of doIP){habs.push(...habilitacoesAbertas(lerResposta((await noJupiter(consultarPrograma,nusp,p.numero,'H')).resposta),p));if(minha!==vez)return;}
   s.habs=habs;s.marcadas=new Set(habs.map(h=>h.chave));
+  if(FICHA&&habs.length){s.buscando=false;analisarMarcadas();return;}
   falar(habs.length?`${s.aluno.nome}. ${plural(habs.length,'habilitação aberta','habilitações abertas')}.`:'Nenhuma habilitação aberta.');
  }catch(e){if(minha!==vez)return;s.pede=e.jupiter?'busca':null;s.erro=e.message;falar(e.message);}
- finally{if(minha===vez){s.buscando=false;desenhar();const alvo=document.querySelector('#habs input')??$('nusp');alvo?.focus();}}
+ finally{if(minha===vez){s.buscando=false;desenhar();if(FICHA)return;const alvo=document.querySelector('#habs input')??$('nusp');alvo?.focus();}}
 }
 // Um histórico por vez: a falha em um não perde os outros.
 function analisarMarcadas(){
@@ -158,7 +172,7 @@ async function executar(obter,origem){
   if(minha!==vez)return;
   if(e.semSessao){desconectar(e);return;}
   s.pede=e.jupiter?origem:null;s.erro=e.message;falar(e.message);
- }finally{if(minha===vez){s.lendo=null;desenhar(!s.mini);}}
+ }finally{if(minha===vez){s.lendo=null;desenhar(!s.mini&&!FICHA);}}
 }
 
 /* Telas */
@@ -175,15 +189,15 @@ const TELAS={
  conectando:()=>[el('p',{classe:'suave'},'Conectando ao portal…')],
  entrar:()=>[quadro('Entre no portal','Use o seu e-mail USP.'),botao('Entrar com o e-mail USP',entrarNoPortal),s.semLogin?el('div',{classe:'nota alerta',role:'alert'},'O portal está aberto nesta aba, mas ainda não encontrei o seu login. Entre por ele e volte aqui.'):null,el('p',{classe:'suave'},'Se o portal já estiver aberto neste navegador, a extensão entra sozinha.')],
  'sem-portal':()=>[el('div',{classe:'nota alerta',role:'alert'},s.erro),botao('Tentar de novo',conectar),botao('Abrir o portal',()=>abrirAba(PORTAL+'/'),'segundo')],
- inicio:()=>[formulario(),...(s.buscando?[el('p',{classe:'suave'},'Buscando no Júpiter…')]:[]),
+ inicio:()=>FICHA?[s.pede?pedirJupiter():s.erro?el('div',{classe:'nota alerta',role:'alert'},s.erro):s.habs?listaDeHabilitacoes():el('p',{classe:'suave'},'Buscando no Júpiter…')]:[formulario(),...(s.buscando?[el('p',{classe:'suave'},'Buscando no Júpiter…')]:[]),
   s.pede?pedirJupiter():s.erro?el('div',{classe:'nota alerta',role:'alert'},s.erro):null,
   s.habs?listaDeHabilitacoes():null,
   botaoAberto(),
   s.habs?null:el('details',{classe:'outros'},el('summary',{},'Já tenho o PDF'),campoArquivo()),
   s.habs||s.buscando?null:el('p',{classe:'suave breve'},'Em breve: levar cadastro ao portal e consultar a estrutura curricular.')],
  requisitos:()=>[
-  el('div',{classe:'nav'},el('button',{type:'button',classe:'voltar',clique:voltar},s.habs?'‹ Habilitações':'‹ Início'),el('h2',{},'Requisitos de formação')),
-  ...(s.lendo?[el('p',{classe:'suave'},s.lendo)]:s.resultados?telaResultado():[s.pede?pedirJupiter():el('div',{classe:'nota alerta',role:'alert'},s.erro),s.pede?null:campoArquivo()])],
+  FICHA?null:el('div',{classe:'nav'},el('button',{type:'button',classe:'voltar',clique:voltar},s.habs?'‹ Habilitações':'‹ Início'),el('h2',{},'Requisitos de formação')),
+  ...(s.lendo?[el('p',{classe:'suave'},s.lendo)]:s.resultados?telaResultado():[s.pede?pedirJupiter():el('div',{classe:'nota alerta',role:'alert'},s.erro),s.pede||FICHA?null:campoArquivo()])],
 };
 function voltar(){esquecerResultado();s.tela='inicio';desenhar();$('nusp')?.focus();olharAba();}
 function formulario(){
@@ -204,8 +218,7 @@ function listaDeHabilitacoes(){
 }
 const botaoAberto=()=>{const b=el('button',{type:'button',id:'aberto',classe:'ligacao',clique:lerAberto},'Conferir o histórico aberto nesta aba');b.hidden=!s.historicoAberto;return b;};
 function pedirJupiter(){
- const deNovo={busca:()=>{const n=s.nusp;s.nusp='';buscarAluno(n);},analise:analisarMarcadas,aberto:lerAberto}[s.pede];
- return quadro('Entre no Júpiter',s.erro,botao('Abrir o Júpiter',abrirJupiter),botao('Já entrei, tentar de novo',deNovo,'segundo'),el('p',{classe:'suave'},'A extensão não vê nem guarda a sua senha.'));
+ return quadro('Entre no Júpiter',s.erro,botao('Abrir o Júpiter',abrirJupiter),botao('Já entrei, tentar de novo',repetir,'segundo'),el('p',{classe:'suave'},'A extensão não vê nem guarda a sua senha.'));
 }
 const VEREDITO={APTO:['APTO','✓'],NAO_APTO:['NÃO APTO','!'],CONFERIR:['CONFERIR','?']};
 const NOME_TIPO={obrigatorias:'Obrigatórias',eletivas:'Optativas eletivas',livres:'Optativas livres'};
@@ -257,9 +270,21 @@ function linhas(r){
 }
 // O mesmo desenho continua ao trocar de habilitação ou restaurar a janela.
 const cerebros=new WeakMap();
+const temaClaro=()=>{const t=document.documentElement.style.colorScheme;return t?t==='light':matchMedia('(prefers-color-scheme:light)').matches;};
 function cerebro(r){
  let c=cerebros.get(r);
- if(!c){const p=progresso(r);if(!p)return null;c=criarCerebro(p,mostrarRequisito);cerebros.set(r,c);}
+ if(!c){
+  const p=progresso(r);if(!p)return null;
+  if(!FICHA)c={...criarCerebro(p,{aoEscolher:mostrarRequisito,claro:temaClaro})};
+  else{
+   // Na ficha, pequeno e ao lado do número; o texto troca com a região apontada.
+   const n=el('b'),nome=el('span'),falta=el('small');
+   const dizer=x=>{n.textContent=(x??p).pct+'%';nome.textContent=x?x.nome:'concluído';falta.textContent=x?x.texto:p.falta;falta.className=(x?x.cumprido:p.pct===100)?'ok':'falta';};dizer(null);
+   c={...criarCerebro(p,{aoEscolher:mostrarRequisito,aoFocar:dizer,discreto:true,claro:temaClaro})};
+   c.tela=el('div',{classe:'progresso'},c.tela,el('div',{'aria-hidden':'true'},n,nome,falta));
+  }
+  cerebros.set(r,c);
+ }
  requestAnimationFrame(c.animar);return c.tela;
 }
 // Clicar numa região leva ao cartão dela, com as disciplinas abertas.
@@ -269,7 +294,7 @@ function mostrarRequisito(chave){
  b.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});b.focus({preventScroll:true});
 }
 function telaResultado(){
- const varios=s.resultados.length>1,r=s.resultados[s.guia],fim=[botao('Analisar outro aluno',()=>{esquecer();voltar();},'segundo')];
+ const varios=s.resultados.length>1,r=s.resultados[s.guia],fim=FICHA?[]:[botao('Analisar outro aluno',()=>{esquecer();voltar();},'segundo')];
  // Leitor ou motor diferentes dos do portal: avisa antes do resultado.
  const velha=s.regras.leitor!==PARSER_VERSION||s.regras.motor!==ENGINE_VERSION?el('div',{classe:'nota alerta',role:'alert'},'Esta extensão e o portal estão em versões diferentes. Atualize a extensão antes de usar o resultado.'):null;
  const guias=varios?el('div',{classe:'guias',role:'group','aria-label':'Históricos lidos'},s.resultados.map((x,i)=>el('button',{type:'button','aria-pressed':String(i===s.guia),clique:()=>{s.guia=i;s.abertos.clear();desenhar();}},x.erro?x.rotulo??`Histórico ${i+1}`:new Set(s.resultados.filter(y=>!y.erro).map(y=>y.aluno.nusp)).size>1?`${x.aluno.nusp} · ${x.aluno.habilitacao}`:x.aluno.habilitacao,el('small',{classe:x.resultado==='APTO'?'ok':'falta'},x.erro?'não lido':VEREDITO[x.resultado].slice().reverse().join(' '))))):null;
@@ -316,7 +341,7 @@ function medir(){
 }
 function minimizar(v){s.mini=v;desenhar();(v?$('pilula'):$('minimizar')).focus();}
 $('minimizar').addEventListener('click',()=>minimizar(true));$('pilula').addEventListener('click',()=>minimizar(false));
-const fechar=()=>moldura({tipo:'fechar'});
+const fechar=()=>{if(!FICHA)moldura({tipo:'fechar'});};
 $('fechar').addEventListener('click',fechar);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented)fechar();});
 new ResizeObserver(medir).observe($('tela'));
@@ -325,12 +350,13 @@ new ResizeObserver(medir).observe($('tela'));
 // ele fica em chrome.storage.session: memória do navegador, sem ir para o disco,
 // apagada ao fechar a janela, a aba ou o navegador. Só volta para a mesma conta.
 function guardar(){
- if(!minhaAba||!emQuadro)return;
+ if(!minhaAba||!emQuadro||FICHA)return;
  const chave='dados-'+minhaAba;
  if(!s.conta){if(s.tela==='entrar')chrome.storage.session.remove(chave);return;}
  chrome.storage.session.set({[chave]:{conta:s.conta.referencia,nusp:s.nusp,aluno:s.aluno,habs:s.habs,marcadas:[...s.marcadas],resultados:s.resultados,guia:s.guia,regras:s.regras,mini:s.mini}}).catch(()=>{});
 }
 async function retomar(){
+ if(FICHA)return true;
  minhaAba=(await estaAba())?.id??null;if(!minhaAba||!emQuadro)return false;
  const chave='dados-'+minhaAba,d=(await chrome.storage.session.get(chave))[chave];if(!d)return false;
  s.mini=d.mini===true;
@@ -340,11 +366,26 @@ async function retomar(){
 
 // A sessão é conferida ao voltar à janela, quando uma aba do portal muda e de
 // tempos em tempos: sair do portal encerra também a extensão.
+if(FICHA){
+ document.body.classList.add('ficha');
+ addEventListener('message',e=>{
+  // Só a página do portal, e só estes três avisos: tema, mouse fora e número USP.
+  if(e.source!==parent||e.origin!==PORTAL)return;
+  if(e.data?.tipo==='tema'&&['light','dark'].includes(e.data.tema)){document.documentElement.style.colorScheme=e.data.tema;cerebros.get(s.resultados?.[s.guia])?.animar();return;}
+  if(e.data?.tipo==='saiu'){document.querySelector('canvas.cerebro')?.dispatchEvent(new Event('pointerleave'));return;}
+  if(e.data?.tipo!=='analisar'||!/^\d{4,15}$/.test(e.data.nusp))return;
+  if(pedido===e.data.nusp)return;
+  pedido=e.data.nusp;iniciarFicha();
+ });
+ if(location.ancestorOrigins?.[0]===PORTAL)parent.postMessage({tipo:'pronto'},PORTAL);
+}
 desenhar();const refeita=await retomar().catch(()=>false);desenhar();await conectar();
 // Refeita depois de uma troca de página, a janela não rouba o foco do Júpiter.
 if(!refeita)($('nusp')??$('tela')).focus();
 setInterval(()=>{if(document.visibilityState==='visible')conectar();},60000);
 setInterval(()=>{if(document.visibilityState==='visible'&&s.tela==='entrar')conectar();else if(document.visibilityState==='visible'&&s.tela==='inicio')olharAba();},4000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')conectar();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
+ // Voltando do login no Júpiter, a ficha tenta de novo sozinha.
+ if(FICHA&&s.conta&&s.pede&&!s.lendo&&!s.buscando)repetir();else conectar();});
 window.addEventListener('focus',conectar);
 chrome.tabs.onUpdated.addListener((id,mudou,aba)=>{if(mudou.status==='complete'&&aba.url?.startsWith(PORTAL))conectar();});

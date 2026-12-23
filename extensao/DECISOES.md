@@ -34,8 +34,10 @@
 | EXT-23 | No lugar do painel lateral, uma janela flutuante, meio transparente, que não cobre a tela toda e é fácil de fechar |
 | EXT-24 | O logo é o psi que vira ponte |
 | EXT-25 | Um cérebro holográfico mostra quanto do curso foi cumprido e o que falta. Ele se move devagar, e cada região brilha ao passar o mouse |
+| EXT-26 | O cérebro também aparece na ficha do aluno, no portal, menor e discreto, para não roubar a cena. No tema claro, tem cores próprias para fundo branco |
+| EXT-27 | Para depois: o cérebro na calculadora de créditos do aluno e, com o aluno logado no Júpiter, a contagem das habilitações que ele escolher |
 
-A análise a partir do card do aluno no portal (E3) fica para uma rodada própria, porque muda o portal.
+A primeira parte da E3, ver o progresso na ficha do aluno, está na 0.4.0. Gravar a análise no processo do aluno continua para uma rodada própria (P-04).
 
 ## Adotadas no piloto 0.1.0, a confirmar no uso
 

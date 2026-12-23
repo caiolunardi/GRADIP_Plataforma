@@ -1,10 +1,9 @@
 /* Cores e formas do Portal dos Servidores, em vidro: a janela (janela.js) tem o
-   fundo translúcido e aqui só entram véus por cima. Segue o tema do sistema. */
-:root{color-scheme:dark;--cartao:rgba(255,255,255,.07);--linha:rgba(255,255,255,.17);--texto:#f7f3ef;--suave:#cbc8c4;--acao:#8accfb;--acao-fundo:rgba(102,181,242,.15);--acao-linha:rgba(138,204,251,.5);--opaco:#13212b;
---ok:#4ade80;--ok-fundo:rgba(74,222,128,.12);--falta:#fbbf24;--falta-fundo:rgba(251,191,36,.12);--botao:#1f72b8;--no-botao:#fff;
---verde:#238052;--verde-fundo:rgba(35,128,82,.22);--verde-texto:#6fe0a6;--azul:#286ec6;--azul-fundo:rgba(40,110,198,.22);--azul-texto:#8cc8f5;--rosa:#c34b91;--rosa-fundo:rgba(195,75,145,.2);--rosa-texto:#ffa6d5}
-@media(prefers-color-scheme:light){:root{color-scheme:light;--cartao:rgba(255,255,255,.66);--linha:rgba(15,40,70,.2);--texto:#17222d;--suave:#414d58;--acao:#004f96;--acao-fundo:rgba(0,90,169,.09);--acao-linha:rgba(0,90,169,.45);--opaco:#f5f8fb;
---ok:#0f6130;--ok-fundo:rgba(21,128,61,.1);--falta:#8a3c02;--falta-fundo:rgba(217,119,6,.12);--botao:#00509d;--no-botao:#fff;--verde-fundo:rgba(35,128,82,.14);--verde-texto:#176440;--azul-fundo:rgba(40,110,198,.14);--azul-texto:#1d559c;--rosa-fundo:rgba(195,75,145,.14);--rosa-texto:#93306a}}
+   fundo translúcido e aqui só entram véus por cima. Segue o tema do
+   sistema; na ficha do aluno, o do portal (color-scheme posto por painel.js). */
+:root{color-scheme:light dark;--cartao:light-dark(rgba(255,255,255,.66),rgba(255,255,255,.07));--linha:light-dark(rgba(15,40,70,.2),rgba(255,255,255,.17));--texto:light-dark(#17222d,#f7f3ef);--suave:light-dark(#414d58,#cbc8c4);--acao:light-dark(#004f96,#8accfb);--acao-fundo:light-dark(rgba(0,90,169,.09),rgba(102,181,242,.15));--acao-linha:light-dark(rgba(0,90,169,.45),rgba(138,204,251,.5));--opaco:light-dark(#f5f8fb,#13212b);
+--ok:light-dark(#0f6130,#4ade80);--ok-fundo:light-dark(rgba(21,128,61,.1),rgba(74,222,128,.12));--falta:light-dark(#8a3c02,#fbbf24);--falta-fundo:light-dark(rgba(217,119,6,.12),rgba(251,191,36,.12));--botao:light-dark(#00509d,#1f72b8);--no-botao:#fff;
+--verde:#238052;--verde-fundo:light-dark(rgba(35,128,82,.14),rgba(35,128,82,.22));--verde-texto:light-dark(#176440,#6fe0a6);--azul:#286ec6;--azul-fundo:light-dark(rgba(40,110,198,.14),rgba(40,110,198,.22));--azul-texto:light-dark(#1d559c,#8cc8f5);--rosa:#c34b91;--rosa-fundo:light-dark(rgba(195,75,145,.14),rgba(195,75,145,.2));--rosa-texto:light-dark(#93306a,#ffa6d5)}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 html{background:transparent}
 body{height:100vh;overflow:hidden;display:flex;flex-direction:column;background:transparent;color:var(--texto);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
@@ -16,6 +15,7 @@ main{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:va
 footer{flex:none;padding:8px 16px 9px;border-top:1px solid var(--linha);color:var(--suave);font-size:11.5px;text-align:center}
 .mini>header,.mini>main,.mini>footer{display:none}
 #pilula{width:max-content;max-width:380px;display:flex;align-items:center;gap:11px;padding:9px 20px 9px 10px;border:0;border-radius:99px;background:none;text-align:left}#pilula:focus-visible{outline-offset:-3px}#pilula b,#pilula small{display:block;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}#pilula b{font-size:13.5px}#pilula small{font-size:12px;font-weight:650}#pilula small:not([class]),#pilula small[class=""]{color:var(--suave);font-weight:400}
+.ficha>header{display:none}.ficha #tela{padding:4px 4px 12px}
 .aviso{height:auto;width:300px;display:flex;flex-direction:row;gap:12px;padding:14px;background:var(--opaco)}.aviso p{margin-top:4px;font-size:12.5px;color:var(--suave)}
 .busca label,legend{font-weight:650;font-size:12.5px;padding:0}.campo{display:flex;margin-top:6px;border:1.5px solid var(--acao);border-radius:11px;background:var(--cartao)}.campo:focus-within{outline:2px solid var(--acao);outline-offset:1px}
 .campo input{flex:1;min-width:0;height:44px;padding:0 13px;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:16px;font-variant-numeric:tabular-nums}.campo input::placeholder{color:var(--suave);font-size:13.5px;opacity:1}.campo button{flex:none;width:44px;border:0;background:none;color:var(--acao);display:grid;place-items:center;border-radius:10px}.campo svg{width:20px}
@@ -33,7 +33,9 @@ button,.arquivo{font:inherit;color:inherit;cursor:pointer}
 .nav{display:flex;align-items:center;gap:12px}.voltar{min-height:32px;color:var(--acao);font-weight:700;font-size:13px;border:1px solid var(--acao-linha);border-radius:8px;padding:5px 10px;background:none}
 .quadro{display:grid;gap:10px;padding:13px 14px;border:1px solid var(--acao);border-left-width:5px;border-radius:12px;background:linear-gradient(128deg,var(--acao-fundo),transparent 130%)}
 .quadro h2{color:var(--acao);font-size:16px}
-.cerebro{display:block;width:100%;aspect-ratio:350/320;border:1px solid rgba(79,216,255,.32);border-radius:14px;touch-action:pan-y;cursor:grab}
+.cerebro{display:block;width:100%;aspect-ratio:350/320;border:1px solid light-dark(rgba(0,84,158,.22),rgba(79,216,255,.32));border-radius:14px;touch-action:pan-y;cursor:grab}
+.cerebro.discreto{width:172px;flex:none;aspect-ratio:172/160;border:0}
+.progresso{display:flex;align-items:center;gap:14px;padding:4px 10px 4px 6px;border-radius:14px;background:linear-gradient(light-dark(#ebf4fc,transparent),light-dark(#dceaf7,transparent))}.progresso b,.progresso span,.progresso small{display:block}.progresso b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.progresso span{font-size:13px;color:var(--suave)}.progresso small{font-size:13px;font-weight:650}
 [data-regiao-cartao]{scroll-margin-top:16px}
 .aluno h2{font-size:16px;overflow-wrap:anywhere}
 .veredito{display:flex;gap:12px;align-items:center;padding:13px 14px;border:1px solid var(--cor);border-left-width:5px;border-radius:12px;background:linear-gradient(128deg,var(--cor-fundo),transparent 130%);--cor:var(--falta);--cor-fundo:var(--falta-fundo)}
