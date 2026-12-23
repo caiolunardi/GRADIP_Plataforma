@@ -10,7 +10,7 @@ powershell -ExecutionPolicy Bypass -File .\publicar.ps1             # publica
 ## O que o computador precisa ter
 
 - Git e Node 22 ou superior.
-- O clone deste repositório.
+- O clone deste repositório. Pode estar numa unidade criada por atalho (`subst D:`).
 - Login na Cloudflare. Na primeira vez, o comando abre o navegador.
 
 Não precisa da pasta `%LOCALAPPDATA%\GRADIP` do PC de casa. As ferramentas são instaladas sozinhas em `.publicacao`, dentro do clone e fora do Git.
@@ -20,7 +20,7 @@ Não precisa da pasta `%LOCALAPPDATA%\GRADIP` do PC de casa. As ferramentas são
 1. Atualiza o `main` e exige que o clone esteja igual ao GitHub, sem arquivo local a mais.
 2. Acha na conta da Cloudflare o banco do portal e confirma que é o real.
 3. Lê da versão no ar a configuração: login Google, conta do piloto e envio de e-mails. As senhas ficam na Cloudflare e só os nomes são conferidos.
-4. Monta os dois portais.
+4. Monta os dois portais. O `-Conferir` vai até aqui e para, sem mudar nada.
 5. Se há migration nova, anota o ponto de retorno do banco, aplica e confere que cadastros, acessos e calendário não mudaram.
 6. Publica aluno e equipe, confere que configuração e senhas continuam iguais e testa os endereços.
 
