@@ -33,6 +33,7 @@
 | EXT-22 | Na extensão, digita-se o número USP e aperta-se TAB; ela busca as habilitações abertas, a pessoa marca uma ou mais, e ela puxa e analisa os históricos |
 | EXT-23 | No lugar do painel lateral, uma janela flutuante, meio transparente, que não cobre a tela toda e é fácil de fechar |
 | EXT-24 | O logo é o psi que vira ponte |
+| EXT-25 | Um cérebro holográfico mostra quanto do curso foi cumprido e o que falta. Ele se move devagar, e cada região brilha ao passar o mouse |
 
 A análise a partir do card do aluno no portal (E3) fica para uma rodada própria, porque muda o portal.
 

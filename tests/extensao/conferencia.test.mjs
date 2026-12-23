@@ -101,6 +101,16 @@ test('Leitura: vários históricos no mesmo PDF não se misturam; arquivo errado
  assert.match((await L.lerPdf(new Uint8Array([1,2,3]),pdfjs)).erro,/Não consegui ler/);
  assert.match((await L.lerPdf(pdfDe(['BT /F1 8 Tf 40 700 Td (Outro documento) Tj ET']),pdfjs)).erro,/não parece ser um histórico/);
 });
+test('Progresso: conta créditos por tipo, sem sobra esconder falta, e só o APTO chega a 100%',async()=>{
+ const a=C.progresso(await conferir({emCurso:true}));// exigidos 80: 52+12+12+4; faltam 4 eletivos, em curso
+ assert.deepEqual([a.pct,a.emCurso,a.falta],[95,5,'faltam 4 créditos']);
+ assert.deepEqual(a.regioes.map(x=>[x.chave,x.pct,x.emCurso,x.texto]),[['obrigatorias',100,0,'cumprido'],['eletivas',66,33,'faltam 4'],['livres',100,0,'cumprido'],['estagio',100,0,'cumprido'],['ext',66,33,'faltam 30 h'],['aac',100,0,'cumprido']]);
+ const apto=C.progresso(await conferir({completo:true}));assert.deepEqual([apto.pct,apto.falta],[100,'nada falta']);
+ const regra=regraFicticia();regra.requisitos=regra.requisitos.map(q=>q.criterio==='AAC'?{...q,valor:500}:q);
+ const so=C.progresso(await conferir({completo:true},[regra]));assert.deepEqual([so.pct,so.falta,so.regioes.at(-1).texto],[99,'créditos completos','faltam 436 h']);
+ regra.requisitos=regra.requisitos.filter(q=>q.criterio!=='AAC');assert.equal(C.progresso(await conferir({completo:true},[regra])).regioes.some(x=>x.chave==='aac'),false);
+ assert.equal(C.progresso(await conferir({completo:true},[])),null);assert.equal(C.progresso({erro:'x'}),null);
+});
 test('Setor: vem do cadastro, prefere o vínculo de servidor e nunca é fixo',()=>{
  const v=(tipo,setor_nome)=>({tipo,setor_nome});
  assert.equal(P.setorDaConta({vinculos:[v('DOCENTE','Departamento de Psicologia Clínica'),v('SERVIDOR','Serviço de Graduação')]}),'Serviço de Graduação do IPUSP');

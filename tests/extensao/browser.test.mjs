@@ -116,9 +116,15 @@ test('Busca: número USP e TAB trazem só as habilitações abertas; a análise 
  await clicar(jupiter,'Analisar 2 habilitações');await tela(jupiter,'Faltam 2 requisitos para se formar.').waitFor();await foto(jupiter,'4-resultado');
  assert.match(await botao(jupiter,/^Bacharelado/).textContent(),/! NÃO APTO/);assert.match(await botao(jupiter,/^Psicólogo/).textContent(),/✓ APTO/);
  await tela(jupiter,'Possível concluinte.').waitFor();await tela(jupiter,'O sistema pode errar. Recomendo conferência manual.').waitFor();
+ // O cérebro: texto para leitor de tela, brilho ao passar o mouse e atalho para o cartão.
+ const cer=quadro(jupiter).locator('canvas.cerebro');assert.match(await cer.getAttribute('aria-label'),/^95% concluído, faltam 4 créditos\. .*Eletivas: 66%, faltam 4\..*Extensão: 66%, faltam 30 h/);
+ const tocar=async(x,y)=>{const c=await cer.boundingBox();await jupiter.mouse.move(c.x+c.width*x/350,c.y+c.height*y/320,{steps:3});};
+ await jupiter.waitForTimeout(2600);await tocar(250,120);await esperar(async()=>await cer.getAttribute('data-regiao')==='obrigatorias','região da frente');await foto(jupiter,'8-regiao');
+ await tocar(20,215);await esperar(async()=>await cer.getAttribute('data-regiao')==='ext','rótulo da extensão');await jupiter.mouse.down();await jupiter.mouse.up();
+ await esperar(()=>quadro(jupiter).evaluate(()=>document.activeElement?.dataset.regiaoCartao==='ext'&&document.activeElement.getAttribute('aria-expanded')==='true'),'cartão da extensão aberto');
  // Mesmo endereço que a tela do Júpiter monta, em ISO-8859-1.
  assert.deepEqual(estado.pdfs.filter(x=>x.includes('cmd=')),['100','0'].map(h=>`?cmd=cmd&codpes=&nompes=&codpgmclg=&opcauto=S&Gcodpes_1=00000000&Gcodpgm_1=3&Gnompes_1=Aluna+Fict%EDcia+da+Silva&Gpgm_1=+Psicologia&Gnomcur_1=47012%2F${h}+Psicologia${h==='100'?'+-+Bacharelado':''}&Gcodcur_1=47012%2F${h}%2FAtivo&Gcodclg_1=47&previewhefinal=S`));
- const eletivas=botao(jupiter,/Optativas eletivas/);assert.match(await eletivas.textContent(),/faltam 4 de aula/);await clicar(jupiter,eletivas);for(const t of ['Contaram (2)','Em curso (1)','Não contaram (1)'])await tela(jupiter,t).waitFor();
+ const eletivas=botao(jupiter,/Optativas eletivas/);assert.match(await eletivas.textContent(),/faltam 4 de aula/);await clicar(jupiter,eletivas);for(const t of ['Contaram (2)','Em curso (1)','Não contaram (1)'])await quadro(jupiter).locator('#d-eletivas').getByText(t).waitFor();
  assert.equal(await quadro(jupiter).evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'sem rolagem lateral');
 });
 test('Só leitura: nada é clicado, só as duas consultas saem para o Júpiter e nada do aluno vai ao portal',async()=>{

@@ -68,6 +68,18 @@ No lugar do painel lateral, que dividia a tela, a extensão põe uma janela tran
 - Os pedidos ao portal saem de `fundo.js`. **Dentro do quadro, o navegador não envia o cookie do portal na janela privada**, por tratá-lo como de terceiros (medido no Chromium em 23/12/2026).
 - Na tela de login do Júpiter a janela não entra. O ícone mostra um aviso, e ela abre depois do login.
 
+### Cérebro do progresso (0.3.0)
+
+`progresso()`, em `conferencia.js`, faz a conta; `cerebro.js` só desenha. Os mesmos números continuam em texto nos cartões e no rótulo do desenho para leitor de tela.
+
+- **Número central:** créditos aula e trabalho cumpridos sobre os exigidos, tipo por tipo. Sobra em um tipo não esconde falta em outro, salvo a compensação que a regra curricular já permite.
+- **100% só para quem está APTO.** Com qualquer pendência, para em 99%.
+- Estágio, extensão e AAC são horas: aparecem na própria região e não entram no número central.
+- Cada região é um requisito: frente = obrigatórias, topo = eletivas, trás = livres, baixo = estágio, cerebelo = extensão, tronco = AAC. A escolha é visual, sem sentido anatômico. Requisito que o currículo não pede não ganha rótulo.
+- Sem os totais de créditos lidos, o cérebro não aparece.
+- Clicar numa região abre o cartão dela. Arrastar gira. Com "reduzir movimento" ligado no computador, fica parado.
+- O desenho para quando sai da tela, é minimizado ou a aba fica escondida.
+
 ## 3. O caminho até o histórico
 
 Conforme o levantamento do responsável em 22/12/2026.

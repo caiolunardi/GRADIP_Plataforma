@@ -6,8 +6,9 @@ import * as pdfjs from './pdfjs/pdf.min.mjs';
 import {PORTAL,peloFundo,setorDaConta} from './portal.js';
 import {JUPITER,TELA_DO_HISTORICO,podeLer,haHistorico,buscarPdf} from './captura.js';
 import {consultarPrograma,buscarHistorico,lerResposta,programasDoIP,habilitacoesAbertas,enderecoDoHistorico,ehOPedido} from './consulta.js';
+import {criarCerebro} from './cerebro.js';
 import {lerPdf,LIMITE_PDF} from './leitura.js';
-import {conferir,abrirNumero,AVISO,PARSER_VERSION,ENGINE_VERSION} from './conferencia.js';
+import {conferir,abrirNumero,progresso,AVISO,PARSER_VERSION,ENGINE_VERSION} from './conferencia.js';
 pdfjs.GlobalWorkerOptions.workerSrc=chrome.runtime.getURL('pdfjs/pdf.worker.min.mjs');
 
 const $=id=>document.getElementById(id);
@@ -208,9 +209,9 @@ function pedirJupiter(){
 }
 const VEREDITO={APTO:['APTO','✓'],NAO_APTO:['NÃO APTO','!'],CONFERIR:['CONFERIR','?']};
 const NOME_TIPO={obrigatorias:'Obrigatórias',eletivas:'Optativas eletivas',livres:'Optativas livres'};
-function abre(chave,conteudo,detalhe){
+function abre(chave,conteudo,detalhe,regiao=null){
  // Cada número abre as disciplinas que o formam (EXT-17).
- const id='d-'+chave,aberto=s.abertos.has(chave),b=el('button',{type:'button',classe:'topo','aria-expanded':String(aberto),'aria-controls':id},...conteudo);
+ const id='d-'+chave,aberto=s.abertos.has(chave),b=el('button',{type:'button',classe:'topo','aria-expanded':String(aberto),'aria-controls':id,'data-regiao-cartao':regiao},...conteudo);
  b.lastElementChild.classList.add('abre');
  const caixa=el('div',{classe:'detalhe',id});if(aberto)caixa.append(...detalhe());else caixa.hidden=true;
  b.addEventListener('click',()=>{const a=!s.abertos.has(chave);if(a){s.abertos.add(chave);caixa.replaceChildren(...detalhe().filter(Boolean));}else s.abertos.delete(chave);caixa.hidden=!a;b.setAttribute('aria-expanded',String(a));});
@@ -231,27 +232,41 @@ function cartaoTipo(r,tipo){
   const avisos=qs.filter(Boolean).map(q=>avisoSoma(q,' créditos '+q.parte)).filter(Boolean);
   return detalheDisciplinas(r,{tipo},d=>`${num(d.au??0)} + ${num(d.tr??0)}`,el('p',{classe:'suave'},['Créditos aula + trabalho. O histórico não diz o tipo de cada disciplina: ele vem do currículo cadastrado no portal.',...avisos].join(' ')),
    tipo==='obrigatorias'&&pend.length?[bloco(`Do currículo, não encontradas (${r.naoCursadas.length})`,r.naoCursadas.map(d=>item(d)))]:[]);
- });
+ },tipo);
  const n=(q,p)=>{if(!q)return el('div',{});const pct=v=>Math.min(100,q.exigido?v/q.exigido*100:100),feito=pct(q.considerado??0),barra=el('div',{classe:'barra'},el('span'),el('span'));barra.children[0].style.width=feito+'%';barra.children[1].style.width=Math.min(100-feito,pct(q.emCurso))+'%';
   return el('div',{},el('b',{},num(q.considerado)),`de ${num(q.exigido)} ${p}`,barra,q.emCurso?el('div',{},`+ ${num(q.emCurso)} em curso`):null,q.compensado?el('div',{},`${num(q.compensado)} vêm da sobra de eletivas`):null);};
  return el('section',{classe:'tipo '+tipo},b,el('div',{classe:'numeros'},n(qs[0],'aula'),n(qs[1],'trabalho')),caixa);
 }
-function linha(rotulo,texto,ok,chave,detalhe,abaixo){
+function linha(rotulo,texto,ok,chave,detalhe,abaixo,regiao){
  const conteudo=[el('span',{},rotulo),el('em',{classe:ok?'ok':'falta'},`${texto} ${ok?'✓':'!'}`)];
  if(!detalhe)return el('div',{classe:'linha'},el('div',{classe:'topo'},conteudo),abaixo??null);
- const {b,caixa}=abre(chave,conteudo,detalhe);return el('div',{classe:'linha'},b,abaixo??null,caixa);
+ const {b,caixa}=abre(chave,conteudo,detalhe,regiao);return el('div',{classe:'linha'},b,abaixo??null,caixa);
 }
+const REGIAO_DO_CAMPO={cargaHorariaEstagio:'estagio',cargaHorariaEXT:'ext',cargaHorariaAAC:'aac'};
 function linhas(r){
  const l=r.requisitos.filter(q=>!q.tipo).map((q,i)=>{
   const h=q.coluna?' h':'',un=/^cargaHoraria/.test(q.campo)?' h':q.unidade?' '+q.unidade:'';
   return linha(q.rotulo,`${num(q.obtido)} de ${num(q.exigido)}${un}`,q.cumprido,'req-'+i,
    q.coluna?()=>detalheDisciplinas(r,{coluna:q.coluna},d=>num(d[q.coluna])+h,avisoSoma(q,h)?el('p',{classe:'suave'},avisoSoma(q,h)):null):()=>[el('p',{classe:'suave'},'O histórico só imprime este total, sem a lista de atividades.')],
-   !q.cumprido&&(q.falta||q.emCurso)?el('div',{classe:'suave'},[q.falta?`faltam ${num(q.falta)}${un}`:null,q.emCurso?`${num(q.emCurso)}${un} em curso`:null].filter(Boolean).join(' · ')):null);
+   !q.cumprido&&(q.falta||q.emCurso)?el('div',{classe:'suave'},[q.falta?`faltam ${num(q.falta)}${un}`:null,q.emCurso?`${num(q.emCurso)}${un} em curso`:null].filter(Boolean).join(' · ')):null,REGIAO_DO_CAMPO[q.campo]);
  });
  const sem=r.semestres;if(sem.minimo!==null)l.push(linha('Semestres',`${num(sem.feitos)} (mínimo ${num(sem.minimo)}${sem.maximo?`, máximo ${num(sem.maximo)}`:''})`,sem.cumprido));
  if(r.obrigatoriasPendentes.length)l.push(linha('Disciplinas exigidas pela regra',`faltam ${num(r.obrigatoriasPendentes.length)}`,false,'exigidas',()=>[el('ul',{},r.obrigatoriasPendentes.map(d=>item(d,d.emCurso?'em curso':'')))]));
  r.grupos.forEach((g,i)=>l.push(linha(g.nome,g.cumprido?'cumprido':g.conferir?'conferir':'não cumprido',g.cumprido,'grupo-'+i,()=>[el('ul',{},g.membros.map(d=>item(d,d.cumprida?'✓':'')))])));
  return l.length?el('section',{classe:'linhas','aria-label':'Outros requisitos'},l):null;
+}
+// O mesmo desenho continua ao trocar de habilitação ou restaurar a janela.
+const cerebros=new WeakMap();
+function cerebro(r){
+ let c=cerebros.get(r);
+ if(!c){const p=progresso(r);if(!p)return null;c=criarCerebro(p,mostrarRequisito);cerebros.set(r,c);}
+ requestAnimationFrame(c.animar);return c.tela;
+}
+// Clicar numa região leva ao cartão dela, com as disciplinas abertas.
+function mostrarRequisito(chave){
+ const b=document.querySelector(`#tela [data-regiao-cartao="${chave}"]`);if(!b)return;
+ if(b.getAttribute('aria-expanded')==='false')b.click();
+ b.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});b.focus({preventScroll:true});
 }
 function telaResultado(){
  const varios=s.resultados.length>1,r=s.resultados[s.guia],fim=[botao('Analisar outro aluno',()=>{esquecer();voltar();},'segundo')];
@@ -264,6 +279,7 @@ function telaResultado(){
  return [velha,guias,
   el('div',{classe:'aluno'},el('h2',{},r.aluno.nome??'Nome não lido'),el('p',{classe:'suave'},`Nº USP ${r.aluno.nusp??'não lido'} · ${r.aluno.habilitacao} · ${r.aluno.curso}`)),
   el('div',{classe:'veredito '+(r.resultado==='APTO'?'apto':'')},el('i',{'aria-hidden':'true'},sinal),el('div',{},el('strong',{},titulo),el('small',{},texto))),
+  cerebro(r),
   r.concluinte?el('div',{classe:'nota forte'},el('strong',{},'Possível concluinte. '),r.concluinte):null,
   r.motivos.length?el('div',{classe:'nota alerta'},el('strong',{},'Confira:'),el('ul',{},r.motivos.map(m=>el('li',{},m)))):null,
   el('p',{classe:'nota'},AVISO),

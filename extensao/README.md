@@ -2,7 +2,7 @@
 
 Extensão para Chrome e Brave que apoia a equipe da Graduação no JúpiterWeb e faz a ponte com o Portal dos Servidores.
 
-**Situação em 23/12/2026: versão 0.2.0, pronta para teste no Júpiter real.** Entra pelo portal, busca o aluno pelo número USP, puxa do Júpiter o histórico das habilitações marcadas e confere os requisitos de formação. Também confere o histórico já aberto. Só leitura.
+**Situação em 23/12/2026: versão 0.3.0, pronta para teste no Júpiter real.** Entra pelo portal, busca o aluno pelo número USP, puxa do Júpiter o histórico das habilitações marcadas e confere os requisitos de formação, com um cérebro que acende conforme o curso avança. Também confere o histórico já aberto. Só leitura.
 
 **Janela:** o ícone da barra abre e fecha uma janela flutuante sobre o Júpiter ou o portal. Ela fecha também no X e no Esc, minimiza numa pílula e muda de lugar arrastando pelo topo. Em outros sites, o ícone leva ao Júpiter. Fechar apaga o que foi lido; minimizar, não.
 
