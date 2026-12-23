@@ -36,6 +36,7 @@
 | EXT-25 | Um cérebro holográfico mostra quanto do curso foi cumprido e o que falta. Ele se move devagar, e cada região brilha ao passar o mouse |
 | EXT-26 | O cérebro também aparece na ficha do aluno, no portal, menor e discreto, para não roubar a cena. No tema claro, tem cores próprias para fundo branco |
 | EXT-27 | Para depois: o cérebro na calculadora de créditos do aluno e, com o aluno logado no Júpiter, a contagem das habilitações que ele escolher |
+| EXT-28 | A janela da extensão acompanha o tema do portal, e não o do computador |
 
 A primeira parte da E3, ver o progresso na ficha do aluno, está na 0.4.0. Gravar a análise no processo do aluno continua para uma rodada própria (P-04).
 

@@ -1,6 +1,6 @@
 /* Cores e formas do Portal dos Servidores, em vidro: a janela (janela.js) tem o
-   fundo translúcido e aqui só entram véus por cima. Segue o tema do
-   sistema; na ficha do aluno, o do portal (color-scheme posto por painel.js). */
+   fundo translúcido e aqui só entram véus por cima. Segue o tema
+   do portal (color-scheme posto por painel.js); sem ele, o do computador. */
 :root{color-scheme:light dark;--cartao:light-dark(rgba(255,255,255,.66),rgba(255,255,255,.07));--linha:light-dark(rgba(15,40,70,.2),rgba(255,255,255,.17));--texto:light-dark(#17222d,#f7f3ef);--suave:light-dark(#414d58,#cbc8c4);--acao:light-dark(#004f96,#8accfb);--acao-fundo:light-dark(rgba(0,90,169,.09),rgba(102,181,242,.15));--acao-linha:light-dark(rgba(0,90,169,.45),rgba(138,204,251,.5));--opaco:light-dark(#f5f8fb,#13212b);
 --ok:light-dark(#0f6130,#4ade80);--ok-fundo:light-dark(rgba(21,128,61,.1),rgba(74,222,128,.12));--falta:light-dark(#8a3c02,#fbbf24);--falta-fundo:light-dark(rgba(217,119,6,.12),rgba(251,191,36,.12));--botao:light-dark(#00509d,#1f72b8);--no-botao:#fff;
 --verde:#238052;--verde-fundo:light-dark(rgba(35,128,82,.14),rgba(35,128,82,.22));--verde-texto:light-dark(#176440,#6fe0a6);--azul:#286ec6;--azul-fundo:light-dark(rgba(40,110,198,.14),rgba(40,110,198,.22));--azul-texto:light-dark(#1d559c,#8cc8f5);--rosa:#c34b91;--rosa-fundo:light-dark(rgba(195,75,145,.14),rgba(195,75,145,.2));--rosa-texto:light-dark(#93306a,#ffa6d5)}
