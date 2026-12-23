@@ -19,6 +19,14 @@ const ROTULOS=[[340,40,'right'],[122,22,'center'],[10,70,'left'],[340,202,'right
 const ANCORAS_TINTA=[[.86,.45,.72],[-.3,.8,.6],[-1.05,.3,.5],[.45,-.38,.8],[-.95,-.62,.5],[-.42,-1.1,0]],ROTULO_EXT=[10,228,'left'];
 const lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),suave=x=>1-(1-lim(x))**3;
 
+// Vista de frente: x para a direita, y para cima e z negativo na direção de quem
+// olha. Devolve o ponto virado (x, altura, profundidade), antes da perspectiva.
+export const virar=(x,y,z,[a,b,c,d])=>{const Z=-x*b+z*a;return [x*a+z*b,y*c-Z*d,y*d+Z*c];};
+export const angulos=(yaw,pitch)=>[Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch)];
+// Arrastar é como pôr o dedo no cérebro: a parte da frente acompanha o ponteiro,
+// nos dois eixos. Na vertical para antes de mostrar o vão entre os hemisférios.
+export const arrastar=(inicio,x,y)=>({giro:inicio.giro-(x-inicio.x)*.013,tomba:lim(inicio.tomba-(y-inicio.y)*.013,-.85,.85)});
+
 let pontos=null;
 // Sempre a mesma forma: o sorteio tem semente fixa.
 function criarPontos(){
@@ -65,7 +73,7 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
  const proj=new Float32Array(pontos.length*3),fonte=(p,t)=>`${p} ${t}px system-ui,-apple-system,"Segoe UI",Arial,sans-serif`;
  // Um estilo por cor e transparência, em 24 passos: evita montar 10 mil textos por quadro.
  const estilos=new Map(),estilo=(c,a)=>{const n=Math.max(0,Math.min(24,Math.round(a*24))),k=c+n;let v=estilos.get(k);if(!v)estilos.set(k,v=`rgba(${c},${n/24})`);return v;};
- let foco=-1,rato=null,giro=0,alvo=0,arrasto=null,moveu=false,inclina=0,t=0,fase=0,antes=0,onda=null,pedido=0,visivel=true;
+ let foco=-1,rato=null,giro=0,alvo=0,tomba=0,alvoY=0,arrasto=null,moveu=false,inclina=0,t=0,fase=0,antes=0,onda=null,pedido=0,visivel=true;
  // Aquarela: respingos no papel e quanto cada quadro custa (s), para não pesar sem placa de vídeo.
  let obra=null,respingos=[],custo=0,medidos=0,leve=false,pesado=false;
  const linha=(a,b,c,al)=>{g.strokeStyle=`rgba(${c},${al})`;g.lineWidth=1;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();};
@@ -78,8 +86,8 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
  }
  function desenhar(){
   dia=claro();C=dia?DIA:ESCURO;obra=dia?atelie(discreto,leve):null;CORES=C.cores;const cor=total===100?C.verde:C.ciano,ganho=discreto?.7:1;
-  const f=suave(t/2.2),yaw=-.32+Math.sin(fase*VOLTA/(discreto?36:26))*(discreto?.45:.62)+giro,pitch=.13+Math.sin(fase*VOLTA/17)*.07+inclina,esc=ESC*(.7+.3*suave(t/.7));
-  const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch),proje=(x,y,z)=>{const X=x*a+z*b,Z=-x*b+z*a,P=y*d+Z*c,k=5/(5+P);return [cx+X*esc*k,cy-(y*c-Z*d)*esc*k,P,k];};
+  const f=suave(t/2.2),yaw=-.32+Math.sin(fase*VOLTA/(discreto?36:26))*(discreto?.45:.62)+giro,pitch=.13+Math.sin(fase*VOLTA/17)*.07+inclina+tomba,esc=ESC*(.7+.3*suave(t/.7));
+  const vista=angulos(yaw,pitch),[a,b,c,d]=vista,proje=(x,y,z)=>{const [X,Y,P]=virar(x,y,z,vista),k=5/(5+P);return [cx+X*esc*k,cy-Y*esc*k,P,k];};
   g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
   let q;g.clearRect(0,0,W,H);
   if(!discreto){
@@ -104,7 +112,7 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
    if(onda&&onda.r===p.r){const e=Math.abs(Math.hypot(x-onda.x,y-onda.y)-(fase-onda.t)*170);if(e<9){c1=C.claro;al=Math.min(1,al+.7*(1-e/9));s+=1;}}
    if(al<.02)continue;g.fillStyle=estilo(c1,al);g.fillRect(x-s/2,y-s/2,s,s);
   }
-  if(obra)pintar([a,b,c,d],esc,f);
+  if(obra)pintar(vista,esc,f);
   // Pulsos correndo pelas dobras já acesas.
   if(!discreto&&!obra)for(let i=0;i<9;i++){const n=fase*2+i*.3,j=(i*577+Math.floor(n)*131)%8600,p=pontos[j],w=n%1;if(p.o>(regiao[p.r]?.pct??0)*f||proj[j*3+2]>.2)continue;g.strokeStyle=`rgba(${CORES[p.r]},${(1-w)*.8})`;g.lineWidth=1;g.beginPath();g.arc(proj[j*3],proj[j*3+1],2+w*13,0,VOLTA);g.stroke();}
   g.globalCompositeOperation='source-over';if(dorme||discreto)return;
@@ -161,7 +169,7 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   if((agora-antes)/1000<Math.max(.03,obra?Math.min(.25,custo*2):0)&&antes){animar();return;}antes=agora;
   andar(Math.min(1,dt*4));t+=dt;fase+=dt*(foco>=0?.45:1);// com o mouse numa região, desacelera
   for(let i=0;i<6;i++)brilho[i]+=((i===foco?1:0)-brilho[i])*Math.min(1,dt*7);
-  if(!arrasto){alvo*=1-Math.min(1,dt*.9);}giro+=(alvo-giro)*Math.min(1,dt*8);inclina+=((rato&&!arrasto?(rato.y/H-.5)*.25:0)-inclina)*Math.min(1,dt*4);
+  if(!arrasto){alvo*=1-Math.min(1,dt*.9);alvoY*=1-Math.min(1,dt*.9);}giro+=(alvo-giro)*Math.min(1,dt*8);tomba+=(alvoY-tomba)*Math.min(1,dt*8);inclina+=((rato&&!arrasto?(rato.y/H-.5)*.25:0)-inclina)*Math.min(1,dt*4);
   if(onda&&fase-onda.t>1)onda=null;
   // Enquanto o mouse está na região, o respingo fica; depois seca e some.
   for(const x of respingos){x.idade+=dt;if(x.r!==foco)x.forca-=dt/.7;}respingos=respingos.filter(x=>x.forca>0);
@@ -188,8 +196,8 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   if(regiao[i]?.pct>0)respingar(i);}
  function respingar(i){respingos=[...respingos.filter(x=>x.r!==i),{r:i,semente:1+Math.floor(Math.random()*9e4),idade:0,forca:1}].slice(-3);}
  const onde=e=>{const r=tela.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};};
- tela.addEventListener('pointermove',e=>{rato=onde(e);if(arrasto){const d=rato.x-arrasto.x;if(Math.abs(d)>4)moveu=true;if(moveu)alvo=arrasto.giro+d*.013;}else if(quieto())focar(achar(rato.x,rato.y));animar();});
- tela.addEventListener('pointerdown',e=>{if(e.button)return;rato=onde(e);arrasto={x:rato.x,giro};moveu=false;tela.setPointerCapture(e.pointerId);});
+ tela.addEventListener('pointermove',e=>{rato=onde(e);if(arrasto){if(Math.hypot(rato.x-arrasto.x,rato.y-arrasto.y)>4)moveu=true;if(moveu)({giro:alvo,tomba:alvoY}=arrastar(arrasto,rato.x,rato.y));}else if(quieto())focar(achar(rato.x,rato.y));animar();});
+ tela.addEventListener('pointerdown',e=>{if(e.button)return;rato=onde(e);arrasto={...rato,giro,tomba};moveu=false;tela.setPointerCapture(e.pointerId);});
  tela.addEventListener('pointerup',e=>{if(!arrasto)return;arrasto=null;rato=onde(e);if(moveu)return;const i=achar(rato.x,rato.y);focar(i);if(i>=0)aoEscolher?.(REGIOES[i]);animar();});
  tela.addEventListener('pointercancel',()=>{arrasto=rato=null;});
  tela.addEventListener('pointerleave',e=>{if(arrasto)return;rato=null;
