@@ -112,7 +112,7 @@ export function progresso(r){
  if(!creditos.length||creditos.some(q=>q.considerado===null))return null;
  const regioes=REGIAO.flatMap(([chave,nome,campo])=>{
   const qs=r.requisitos.filter(q=>(campo?q.campo===campo:q.tipo===chave)&&q.exigido>0);if(!qs.length)return [];
-  if(qs.some(q=>q.considerado===null))return [{chave,nome,pct:0,emCurso:0,cumprido:false,texto:'não lido'}];
+  if(qs.some(q=>q.considerado===null))return [{chave,nome,pct:0,emCurso:0,cumprido:false,naoLido:true,texto:'não achei no histórico'}];
   const m=medir(qs),cumprido=qs.every(q=>q.cumprido);
   return [{chave,nome,pct:cumprido?100:Math.min(99,Math.floor(m.cru)),emCurso:Math.floor(m.curso),cumprido,texto:cumprido?'cumprido':m.falta?`faltam ${br(m.falta)}${campo?' h':''}`:'conferir'}];
  });

@@ -109,6 +109,8 @@ test('Progresso: conta créditos por tipo, sem sobra esconder falta, e só o APT
  const regra=regraFicticia();regra.requisitos=regra.requisitos.map(q=>q.criterio==='AAC'?{...q,valor:500}:q);
  const so=C.progresso(await conferir({completo:true},[regra]));assert.deepEqual([so.pct,so.falta,so.regioes.at(-1).texto],[99,'créditos completos','faltam 436 h']);
  regra.requisitos=regra.requisitos.filter(q=>q.criterio!=='AAC');assert.equal(C.progresso(await conferir({completo:true},[regra])).regioes.some(x=>x.chave==='aac'),false);
+ const falho=await conferir({completo:true});for(const q of falho.requisitos)if(q.criterio==='AAC')Object.assign(q,{obtido:null,considerado:null,cumprido:false,conferir:true});falho.resultado='CONFERIR';
+ const lido=C.progresso(falho);assert.deepEqual([lido.pct,lido.regioes.at(-1).naoLido,lido.regioes.at(-1).texto],[99,true,'não achei no histórico'],'não lido não é zero');
  assert.equal(C.progresso(await conferir({completo:true},[])),null);assert.equal(C.progresso({erro:'x'}),null);
 });
 test('Setor: vem do cadastro, prefere o vínculo de servidor e nunca é fixo',()=>{

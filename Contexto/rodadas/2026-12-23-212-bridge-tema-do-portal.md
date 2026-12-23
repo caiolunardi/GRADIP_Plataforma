@@ -6,6 +6,7 @@ No primeiro teste real, o responsável trocou o portal para o tema claro e a jan
 
 - A janela acompanha o tema do portal, na hora, com ela aberta ou minimizada.
 - No Júpiter, ela usa o tema do portal aberto ou o último visto. Sem nenhum dos dois, o do computador.
+- Requisito que o histórico não traz aparece como "?" no cérebro. Antes aparecia 0%, como se o aluno não tivesse feito nada (visto na AAC, no Júpiter real).
 
 ## Segurança
 

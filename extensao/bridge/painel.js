@@ -279,7 +279,7 @@ function cerebro(r){
   else{
    // Na ficha, pequeno e ao lado do número; o texto troca com a região apontada.
    const n=el('b'),nome=el('span'),falta=el('small');
-   const dizer=x=>{n.textContent=(x??p).pct+'%';nome.textContent=x?x.nome:'concluído';falta.textContent=x?x.texto:p.falta;falta.className=(x?x.cumprido:p.pct===100)?'ok':'falta';};dizer(null);
+   const dizer=x=>{n.textContent=x?.naoLido?'?':(x??p).pct+'%';nome.textContent=x?x.nome:'concluído';falta.textContent=x?x.texto:p.falta;falta.className=(x?x.cumprido:p.pct===100)?'ok':'falta';};dizer(null);
    c={...criarCerebro(p,{aoEscolher:mostrarRequisito,aoFocar:dizer,discreto:true,claro:temaClaro})};
    c.tela=el('div',{classe:'progresso'},c.tela,el('div',{'aria-hidden':'true'},n,nome,falta));
   }
