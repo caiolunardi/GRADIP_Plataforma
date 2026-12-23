@@ -22,6 +22,7 @@ const requisito=(r,c)=>r.requisitos.find(x=>x.criterio===c);
 
 test('Pacote: permissões mínimas, identificador do portal, leitor idêntico e nenhum código de fora',()=>{
  const m=JSON.parse(readFileSync(join(dir,'manifest.json'),'utf8'));
+ assert.equal(m.incognito,'split','na janela privada, usa a sessão da janela privada');
  assert.deepEqual(m.permissions,['scripting','sidePanel']);
  assert.deepEqual(m.host_permissions,['https://uspdigital.usp.br/jupiterweb/*',URLS.EQUIPE+'/*']);
  for(const k of ['content_scripts','externally_connectable','web_accessible_resources','optional_host_permissions'])assert.equal(m[k],undefined,k);

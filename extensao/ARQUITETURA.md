@@ -137,6 +137,8 @@ flowchart TD
 
 **Conferido no Chromium em 22/12/2026, com portal simulado:** o cookie `SameSite=Strict` é enviado nos pedidos da extensão com permissão para o endereço. Falta confirmar no Chrome e no Brave da equipe.
 
+**Janela privada:** a extensão usa `"incognito": "split"`. No modo padrão, o painel aberto numa janela privada usa os cookies da janela normal e nunca acha o login (visto no Brave em 22/12/2026). Com `split`, cada tipo de janela tem a própria sessão, sem misturar as duas.
+
 ### Júpiter
 
 O login do Júpiter é separado: a pessoa pode estar no portal e deslogada nele. A extensão só pede esse login quando a função escolhida precisar.
