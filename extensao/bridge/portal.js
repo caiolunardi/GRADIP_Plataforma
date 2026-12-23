@@ -1,6 +1,8 @@
-// Conversa com o Portal dos Servidores usando a sessão que a pessoa já abriu
-// nele. O cookie é enviado pelo navegador e este código nunca o vê. O servidor
-// só aceita da extensão as duas consultas abaixo (shared/bridge.mjs).
+// Conversa com o Portal dos Servidores. Só fundo.js faz estes pedidos: dentro da
+// janela flutuante, o navegador trata o cookie do portal como de terceiros e não
+// o envia (visto na janela privada). A sessão é a que a pessoa já abriu nele; o
+// cookie é enviado pelo navegador e este código nunca o vê. O servidor só aceita
+// da extensão as duas consultas abaixo (shared/bridge.mjs).
 export const PORTAL='https://gradip-servidores-beta.gradip-usp.workers.dev';
 
 const TEXTOS={
@@ -23,6 +25,13 @@ async function pedir(caminho,corpo){
 }
 export const consultarConta=async()=>(await pedir('/api/sessao/consultar',{})).conta;
 export const consultarRegras=async()=>(await pedir('/api/operacoes/RC.CONTAGEM.CONSULTAR',{execucao_id:crypto.randomUUID(),dados:{conferencia:true}})).resultado;
+
+// Os mesmos dois pedidos, vistos da janela: quem os faz é fundo.js.
+export async function peloFundo(pedido){
+ const r=await chrome.runtime.sendMessage({tipo:'portal',pedido}).catch(()=>null);
+ if(r&&'resultado' in r)return r.resultado;
+ throw new ErroDoPortal(r?.codigo??'SEM_RESPOSTA');
+}
 
 // "Serviço de Graduação do IPUSP": sempre o setor do cadastro, nunca fixo.
 export function setorDaConta(conta){

@@ -25,6 +25,17 @@
 | EXT-19 | A equipe do Serviço de Graduação faz o piloto, comparando com alunos já conferidos à mão. A Chrome Web Store fica para depois |
 | EXT-20 | Quando algum requisito não estiver cumprido, aparece o aviso de que o sistema pode errar e de que a conferência manual é recomendada |
 
+## Decididas pelo responsável em 23/12/2026
+
+| # | Decisão |
+|---|---|
+| EXT-21 | A extensão funciona também na janela privada (22/12/2026) |
+| EXT-22 | Na extensão, digita-se o número USP e aperta-se TAB; ela busca as habilitações abertas, a pessoa marca uma ou mais, e ela puxa e analisa os históricos |
+| EXT-23 | No lugar do painel lateral, uma janela flutuante, meio transparente, que não cobre a tela toda e é fácil de fechar |
+| EXT-24 | O logo é o psi que vira ponte |
+
+A análise a partir do card do aluno no portal (E3) fica para uma rodada própria, porque muda o portal.
+
 ## Adotadas no piloto 0.1.0, a confirmar no uso
 
 P-01, P-05, P-08, P-10 e P-11 da tabela abaixo.
@@ -54,12 +65,12 @@ P-01, P-05, P-08, P-10 e P-11 da tabela abaixo.
 | Q-08 | Como o PDF mostra as disciplinas em curso? O exemplo recebido não tem nenhuma | Histórico emitido durante o semestre |
 | Q-09 | O PDF da Licenciatura tem o mesmo formato dos outros? | Histórico de Licenciatura |
 | Q-10 | O que fazer com alunos do currículo 47011, sem regra carregada no portal? | Responsável |
-| Q-07 | Nomes técnicos dos campos da tela de consulta, para a E2 | Levantamento na etapa da E2 |
 
 ## Respondidas
 
 | Pergunta | Resposta |
 |---|---|
+| Campos da consulta para a E2 | Levantados com o responsável em 23/12/2026. Ver [como a E2 foi feita](ARQUITETURA.md#como-a-e2-foi-feita-020) |
 | Como o PDF chega ao quadro? | Endereço próprio, por GET, na sessão do Júpiter (22/12/2026). Ver [captura do PDF](ARQUITETURA.md#captura-do-pdf) |
 | O endereço funciona sozinho? | Sim, em aba nova, com a sessão aberta (22/12/2026) |
 | O que acontece sem sessão? | Aviso de sessão expirada e `webLogin.jsp?url=…` (22/12/2026). Ver [sessão](ARQUITETURA.md#4-sessões-primeiro-o-portal-depois-o-júpiter) |

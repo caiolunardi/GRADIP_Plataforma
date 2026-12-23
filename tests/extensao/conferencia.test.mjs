@@ -13,8 +13,8 @@ import {BRIDGE_ID,BRIDGE_ROTAS} from '../../shared/bridge.mjs';
 import {URLS} from '../../laboratorio/pessoas-reais/portais.mjs';
 import {alunoFicticio,pdfDe,regraFicticia} from './apoio/historico-ficticio.mjs';
 
-const RAIZ=fileURLToPath(new URL('../..',import.meta.url));let dir,L,C,P;
-before(async()=>{dir=mkdtempSync(join(tmpdir(),'gradip-bridge-'));montar(dir);const m=f=>import(pathToFileURL(join(dir,f)).href);[L,C,P]=[await m('leitura.js'),await m('conferencia.js'),await m('portal.js')];});
+const RAIZ=fileURLToPath(new URL('../..',import.meta.url));let dir,L,C,P,Q;
+before(async()=>{dir=mkdtempSync(join(tmpdir(),'gradip-bridge-'));montar(dir);const m=f=>import(pathToFileURL(join(dir,f)).href);[L,C,P,Q]=[await m('leitura.js'),await m('conferencia.js'),await m('portal.js'),await m('consulta.js')];});
 after(()=>rmSync(dir,{recursive:true,force:true}));
 const ler=async(...h)=>{const r=await L.lerPdf(pdfDe(...h),pdfjs);assert.equal(r.erro,undefined);return r.historicos;};
 const conferir=async(aluno,regras=[regraFicticia()])=>C.conferir((await ler(alunoFicticio(aluno)))[0],regras);
@@ -23,17 +23,43 @@ const requisito=(r,c)=>r.requisitos.find(x=>x.criterio===c);
 test('Pacote: permissões mínimas, identificador do portal, leitor idêntico e nenhum código de fora',()=>{
  const m=JSON.parse(readFileSync(join(dir,'manifest.json'),'utf8'));
  assert.equal(m.incognito,'split','na janela privada, usa a sessão da janela privada');
- assert.deepEqual(m.permissions,['scripting','sidePanel']);
+ assert.deepEqual(m.permissions,['scripting','storage']);
  assert.deepEqual(m.host_permissions,['https://uspdigital.usp.br/jupiterweb/*',URLS.EQUIPE+'/*']);
- for(const k of ['content_scripts','externally_connectable','web_accessible_resources','optional_host_permissions'])assert.equal(m[k],undefined,k);
+ for(const k of ['content_scripts','externally_connectable','side_panel','optional_host_permissions'])assert.equal(m[k],undefined,k);
+ // Só a janela flutuante pode ser posta em página, e só nos dois endereços.
+ assert.deepEqual(m.web_accessible_resources,[{resources:['painel.html'],matches:['https://uspdigital.usp.br/*',URLS.EQUIPE+'/*']}]);
  const id=[...createHash('sha256').update(Buffer.from(m.key,'base64')).digest('hex').slice(0,32)].map(c=>String.fromCharCode(97+parseInt(c,16))).join('');
  assert.equal(id,BRIDGE_ID);assert.equal(P.PORTAL,URLS.EQUIPE);assert.ok(!/unsafe|\*/.test(m.content_security_policy.extension_pages));
  for(const f of LEITOR)assert.deepEqual(readFileSync(join(dir,'historico',f)),readFileSync(join(RAIZ,'shared/historico',f)),f);
  const fontes=readdirSync(join(RAIZ,'extensao/bridge')).filter(f=>/\.(js|html)$/.test(f)).map(f=>[f,readFileSync(join(RAIZ,'extensao/bridge',f),'utf8')]);
- for(const [f,t] of fontes){assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|localStorage|chrome\.storage|chrome\.cookies|console\./.test(t),f);assert.ok(!/<script(?![^>]*src="painel\.js")/.test(t),f);}
+ for(const [f,t] of fontes){assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|localStorage|chrome\.storage\.(?!session\b)|chrome\.cookies|console\./.test(t),f);assert.ok(!/<script(?![^>]*src="(?:painel|aviso)\.js")/.test(t),f);}
  // Só as rotas que o portal aceita, e nenhum clique ou envio no Júpiter.
  const portal=fontes.find(([f])=>f==='portal.js')[1];assert.deepEqual([...portal.matchAll(/pedir\('([^']+)'/g)].map(x=>x[1]),[...BRIDGE_ROTAS]);
  assert.ok(!/\.click\(|\.submit\(|requestSubmit|dispatchEvent|\.value\s*=|method:/.test(fontes.find(([f])=>f==='captura.js')[1]));
+ // EXT-06: os únicos comandos do DWR são o da consulta e o que abre a conversa.
+ const consulta=fontes.find(([f])=>f==='consulta.js')[1];
+ assert.ok(!/\.click\(|\.submit\(|requestSubmit|dispatchEvent|\.value\s*=/.test(consulta));
+ assert.deepEqual([...consulta.matchAll(/c0-(?:scriptName|methodName)=(\w+)/g)].map(x=>x[1]),['__System','generateId','DadosProgramaControleDWR','dadosPrograma']);
+ assert.deepEqual([...consulta.matchAll(/method:'(\w+)'/g)].length,1);assert.deepEqual([...consulta.matchAll(/fetch\(([^,]+),/g)].map(x=>x[1]),["'/jupiterweb/dwr/call/plaincall/'+comando+'.dwr'",'TELA',"'/jupiterweb/historicoescolarListarGrupo?'+consulta"]);
+ for(const [f,t] of fontes)if(f!=='consulta.js')assert.ok(!/ControleAutorizado|\.dwr|ControleDWR/.test(t),f);
+ // A moldura não lê a página: nem texto, nem campos, nem pedidos à rede.
+ assert.ok(!/innerText|textContent|\.value|fetch\(|cookie/.test(fontes.find(([f])=>f==='janela.js')[1]));
+});
+test('Consulta: lê a resposta do Júpiter como dado, sem executar nada',()=>{
+ const de=t=>Q.lerResposta(`throw 'x';\n(function(){\nvar r=window.dwr._[0];\nr.handleCallback("1","0",${t});\n})();`);
+ assert.deepEqual(JSON.parse(JSON.stringify(de(`[{codpgm:3,nompes:"Ana \\u00C1 \\"x\\"",'a b':null,dtaini:new Date(0),n:-1.5,ok:true,l:[]}]`))),[{codpgm:3,nompes:'Ana Á "x"','a b':null,dtaini:'1970-01-01T00:00:00.000Z',n:-1.5,ok:true,l:[]}]);
+ assert.deepEqual(de('[]'),[]);assert.deepEqual(Q.lerResposta('dwr.engine.remote.handleCallback("4","0",[{a:1}]);').map(x=>x.a),[1]);
+ for(const ruim of ['[alert(1)]','{a:document.cookie}','[1','"abc','s0','[1]+alert(1)','new Date(alert(1))'])assert.throws(()=>de(ruim),/formato que a extensão não conhece/,ruim);
+ assert.throws(()=>Q.lerResposta('dwr.engine.remote.handleException("1","0",{message:"x"});'),/não conseguiu fazer esta consulta/);
+});
+test('Consulta: só programas do IP e habilitações sem data de fim; endereço em ISO-8859-1; confere o que voltou',()=>{
+ const p=Q.programasDoIP([{codpgm:1,nomabvclg:'IP',stapgm:'E'},{codpgm:2,nomabvclg:'EP',stapgm:'A'},{codpgm:4,nomabvclg:'IP',stapgm:'T'}]);assert.deepEqual(p,[{numero:'4',situacao:'trancado'},{numero:'1',situacao:'encerrado'}]);
+ const h=Q.habilitacoesAbertas([{codcur:47012,codhab:0,nomcur:'Psicologia',nomhab:'Psicologia',inicio:'01/02/2022',dtafim:''},{codcur:47012,codhab:200,nomhab:'Licenciatura',dtafim:'01/01/2025'},{codcur:47012,codhab:'0100',nomhab:'Bacharelado',inicio:new Date('2025-07-01T03:00:00Z'),dtafim:null},{codcur:3010,codhab:0,dtafim:''}],p[0]);
+ assert.deepEqual(h.map(x=>[x.nome,x.curso,x.codigo,x.inicio,x.programa]),[['Bacharelado','47012','100','01/07/2025','4'],['Psicólogo','47012','0','01/02/2022','4']]);
+ assert.match(Q.enderecoDoHistorico({nusp:'00000000',nome:"João D'Ávila & Cia"},h[1]),/Gnompes_1=Jo%E3o\+D%27%C1vila\+%26\+Cia&/);
+ const doc=(nusp,curso,hab)=>({documento:{nusp,cursoCodigoDocumento:curso,habilitacaoCodigoDocumento:hab}}),a={nusp:'00000000'};
+ assert.equal(Q.ehOPedido(doc('00000000','47012','0'),a,h[1]),true);for(const d of [doc('00000001','47012','0'),doc('00000000','47012','100'),doc('00000000','47011','0'),doc(null,'47012','0'),{}])assert.equal(Q.ehOPedido(d,a,h[1]),false);
+ assert.throws(()=>Q.programasDoIP(null),/formato/);
 });
 test('Conferência: diz o que falta, separa o que está em curso e avisa o possível concluinte',async()=>{
  const r=await conferir({emCurso:true});

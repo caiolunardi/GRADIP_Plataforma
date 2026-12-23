@@ -1,16 +1,18 @@
-// Tela do painel lateral: entrada pelo portal, página inicial e a função
-// "Conferir requisitos de formação". O histórico e o resultado ficam só na
-// memória desta página e somem quando ela fecha, a sessão acaba ou a conta muda.
+// Conteúdo da janela flutuante: entrada pelo portal, busca pelo número USP e
+// conferência dos requisitos de formação. A moldura (abrir, mover, minimizar) é
+// de janela.js. O que foi lido fica só na memória do navegador e some quando a
+// janela fecha, a sessão do portal acaba ou a conta muda.
 import * as pdfjs from './pdfjs/pdf.min.mjs';
-import {PORTAL,consultarConta,consultarRegras,setorDaConta} from './portal.js';
-import {TELA_DO_HISTORICO,podeLer,haHistorico,buscarPdf} from './captura.js';
+import {PORTAL,peloFundo,setorDaConta} from './portal.js';
+import {JUPITER,TELA_DO_HISTORICO,podeLer,haHistorico,buscarPdf} from './captura.js';
+import {consultarPrograma,buscarHistorico,lerResposta,programasDoIP,habilitacoesAbertas,enderecoDoHistorico,ehOPedido} from './consulta.js';
 import {lerPdf,LIMITE_PDF} from './leitura.js';
 import {conferir,abrirNumero,AVISO,PARSER_VERSION,ENGINE_VERSION} from './conferencia.js';
 pdfjs.GlobalWorkerOptions.workerSrc=chrome.runtime.getURL('pdfjs/pdf.worker.min.mjs');
 
 const $=id=>document.getElementById(id);
-const s={tela:'conectando',conta:null,historicoAberto:false,lendo:false,erro:null,semLogin:false,pedeJupiter:false,resultados:null,guia:0,regras:null,abertos:new Set()};
-let vez=0,conectando=false;
+const s={tela:'conectando',conta:null,historicoAberto:false,lendo:null,erro:null,semLogin:false,pede:null,nusp:'',aluno:null,habs:null,marcadas:new Set(),buscando:false,resultados:null,guia:0,regras:null,abertos:new Set(),mini:false};
+let vez=0,conectando=false,minhaAba=null;
 
 // Todo texto entra por textContent: o conteúdo do PDF nunca vira HTML.
 function el(tag,props={},...filhos){
@@ -25,13 +27,14 @@ const falar=t=>{$('fala').textContent=t;};
 const botao=(texto,clique,classe='')=>el('button',{type:'button',classe:'botao '+classe,clique},texto);
 
 /* Portal */
-function esquecer(){vez++;Object.assign(s,{lendo:false,erro:null,semLogin:false,pedeJupiter:false,resultados:null,guia:0,regras:null});s.abertos.clear();}
+function esquecerResultado(){vez++;Object.assign(s,{lendo:null,erro:null,semLogin:false,pede:null,buscando:false,resultados:null,guia:0,regras:null});s.abertos.clear();}
+function esquecer(){esquecerResultado();Object.assign(s,{nusp:'',aluno:null,habs:null});s.marcadas.clear();}
 async function conectar(){
  if(conectando)return;conectando=true;
  try{
-  const conta=await consultarConta();
+  const conta=await peloFundo('conta');
   // Outra conta no portal: nada da anterior continua na tela.
-  if(s.conta&&s.conta.referencia!==conta.referencia){esquecer();s.tela='inicio';}
+  if(s.conta&&s.conta.referencia!==conta.referencia){esquecer();s.tela='conectando';}
   const antes=s.tela;s.conta=conta;if(['conectando','entrar','sem-portal'].includes(s.tela))s.tela='inicio';
   if(antes!==s.tela){desenhar();falar('Conectado ao portal.');}else $('setor').textContent=setorDaConta(conta);
   await olharAba();
@@ -48,92 +51,160 @@ function desconectar(e){
 // Com o portal já na frente, abrir a aba não muda nada na tela: confere de
 // novo e, se ainda não houver login, diz isso.
 async function entrarNoPortal(){
- const [aba]=await chrome.tabs.query({active:true,currentWindow:true});
- if(!aba?.url?.startsWith(PORTAL+'/'))return abrirAba(PORTAL+'/');
+ if(!(await estaAba())?.url?.startsWith(PORTAL+'/'))return abrirAba(PORTAL+'/');
  await conectar();if(s.tela==='entrar'){s.semLogin=true;desenhar();}
 }
 async function abrirAba(url){
  const prefixo=url.split('?')[0],[aba]=await chrome.tabs.query({url:prefixo+'*',currentWindow:true});
  if(aba)await chrome.tabs.update(aba.id,{active:true});else await chrome.tabs.create({url});
 }
+// Sem login, a tela de consulta leva sozinha ao login do Júpiter. Se a janela já
+// está numa aba do Júpiter, é essa aba que vai; depois do login ela reabre.
+async function abrirJupiter(){
+ const aba=await abaDoJupiter();
+ if(aba)await chrome.tabs.update(aba.id,{active:true,url:TELA_DO_HISTORICO});else await chrome.tabs.create({url:TELA_DO_HISTORICO});
+}
 
 /* Júpiter */
-async function abaAtual(){const [aba]=await chrome.tabs.query({active:true,currentWindow:true});return aba&&podeLer(aba.url)?aba:null;}
-async function injetar(func){
- const aba=await abaAtual();if(!aba)return null;
- return (await chrome.scripting.executeScript({target:{tabId:aba.id,allFrames:true},func})).map(r=>r.result);
+// A aba onde a janela está. Se for a do portal, a consulta usa uma aba do
+// Júpiter já aberta nesta mesma janela do navegador.
+const estaAba=()=>chrome.tabs.getCurrent();
+async function abaDoJupiter(){
+ const aqui=await estaAba();if(podeLer(aqui?.url))return aqui;
+ return (await chrome.tabs.query({url:JUPITER+'*',currentWindow:true})).find(a=>podeLer(a.url)&&!a.discarded)??null;
+}
+const precisaDoJupiter=texto=>Object.assign(new Error(texto),{jupiter:true});
+// Roda a função na página principal da aba do Júpiter e devolve o que ela leu.
+async function noJupiter(func,...args){
+ const aba=await abaDoJupiter();if(!aba)throw precisaDoJupiter('Preciso de uma aba do Júpiter aberta e com login.');
+ let r;try{[{result:r}]=await chrome.scripting.executeScript({target:{tabId:aba.id},func,args});}catch{r=null;}
+ if(!r)throw new Error('A página do Júpiter mudou durante a consulta. Tente de novo.');
+ if(r.motivo==='sem_sessao')throw precisaDoJupiter('Você não está com login no Júpiter, ou ele expirou.');
+ if(r.motivo)throw new Error(FALHAS[r.motivo]??FALHAS.falhou);
+ return r;
 }
 async function olharAba(){
  if(!s.conta)return;
- let ha=false;try{ha=((await injetar(haHistorico))??[]).some(Boolean);}catch{/* aba fechou ou ainda carrega */}
- if(ha!==s.historicoAberto){s.historicoAberto=ha;if(s.tela==='inicio'||(s.tela==='requisitos'&&!s.resultados&&!s.lendo))desenhar();}
+ let ha=false;try{const aba=await estaAba();if(podeLer(aba?.url))ha=(await chrome.scripting.executeScript({target:{tabId:aba.id,allFrames:true},func:haHistorico})).some(r=>r.result);}catch{/* aba fechou ou ainda carrega */}
+ if(ha!==s.historicoAberto){s.historicoAberto=ha;const b=$('aberto');if(b)b.hidden=!ha;}
 }
-const FALHAS={recusado:'O Júpiter recusou a leitura do histórico.',grande:'O PDF passa de 10 MB.',outra_coisa:'O Júpiter respondeu outra coisa no lugar do PDF.',demorou:'O Júpiter demorou demais para responder.',falhou:'Não consegui ler o quadro do histórico.'};
+const FALHAS={recusado:'O Júpiter recusou a consulta.',grande:'O PDF passa de 10 MB.',outra_coisa:'O Júpiter respondeu algo diferente do esperado.',demorou:'O Júpiter demorou demais para responder.',falhou:'Não consegui falar com o Júpiter.'};
 async function daPagina(){
- let respostas;try{respostas=await injetar(buscarPdf);}catch{throw new Error('A página do Júpiter mudou durante a leitura. Tente de novo.');}
- if(!respostas)throw new Error('A aba aberta não é a do Júpiter. Abra o histórico do aluno e tente de novo.');
- const achado=respostas.find(r=>r?.pdf);if(achado)return Uint8Array.from(atob(achado.pdf),c=>c.charCodeAt(0));
+ const aba=await estaAba();if(!podeLer(aba?.url))throw new Error('Esta aba não é a do Júpiter.');
+ let respostas;try{respostas=(await chrome.scripting.executeScript({target:{tabId:aba.id,allFrames:true},func:buscarPdf})).map(r=>r.result);}catch{throw new Error('A página do Júpiter mudou durante a leitura. Tente de novo.');}
+ const achado=respostas.find(r=>r?.pdf);if(achado)return bytesDe(achado.pdf);
  const motivos=[...new Set(respostas.flatMap(r=>r?.motivos??[]))];
- if(motivos.includes('sem_sessao'))throw Object.assign(new Error('Sua sessão no Júpiter expirou.'),{jupiter:true});
+ if(motivos.includes('sem_sessao'))throw precisaDoJupiter('Sua sessão no Júpiter expirou.');
  throw new Error(motivos.map(m=>FALHAS[m]).filter(Boolean).join(' ')||'Não encontrei um histórico aberto nesta aba.');
 }
 async function doArquivo(f){if(f.size>LIMITE_PDF)throw new Error('O PDF passa de 10 MB.');return new Uint8Array(await f.arrayBuffer());}
 
-async function executar(obter){
+
+/* Busca pelo número USP */
+async function buscarAluno(valor){
+ const nusp=valor.trim().replace(/[.\s-]/g,'');
+ if(s.lendo||(nusp===s.nusp&&(s.buscando||s.habs)))return;
+ esquecer();s.nusp=nusp;s.tela='inicio';
+ if(!nusp){desenhar();return;}
+ if(!/^\d{4,9}$/.test(nusp)){s.erro='Digite só o número USP, sem letras.';desenhar();return;}
+ const minha=vez;s.buscando=true;desenhar();falar('Buscando o aluno.');
+ try{
+  const programas=lerResposta((await noJupiter(consultarPrograma,nusp,'0','P')).resposta),doIP=programasDoIP(programas);if(minha!==vez)return;
+  if(!programas.length)throw new Error('Não encontrei aluno de graduação com este número USP.');
+  s.aluno={nusp,nome:String(programas[0].nompes??'').trim()};
+  if(!doIP.length)throw new Error('Este aluno não tem programa no Instituto de Psicologia.');
+  const habs=[];for(const p of doIP){habs.push(...habilitacoesAbertas(lerResposta((await noJupiter(consultarPrograma,nusp,p.numero,'H')).resposta),p));if(minha!==vez)return;}
+  s.habs=habs;s.marcadas=new Set(habs.map(h=>h.chave));
+  falar(habs.length?`${s.aluno.nome}. ${plural(habs.length,'habilitação aberta','habilitações abertas')}.`:'Nenhuma habilitação aberta.');
+ }catch(e){if(minha!==vez)return;s.pede=e.jupiter?'busca':null;s.erro=e.message;falar(e.message);}
+ finally{if(minha===vez){s.buscando=false;desenhar();const alvo=document.querySelector('#habs input')??$('nusp');alvo?.focus();}}
+}
+// Um histórico por vez: a falha em um não perde os outros.
+function analisarMarcadas(){
+ const aluno=s.aluno,escolhidas=s.habs.filter(h=>s.marcadas.has(h.chave));if(!escolhidas.length)return;
+ return executar(async(regras,ainda)=>{
+  const saida=[];
+  for(const [i,h] of escolhidas.entries()){
+   if(!ainda())return [];
+   s.lendo=escolhidas.length>1?`Puxando o histórico de ${h.nome} (${i+1} de ${escolhidas.length})…`:`Puxando o histórico de ${h.nome}…`;desenhar();
+   try{
+    const lido=await lerPdf(bytesDe((await noJupiter(buscarHistorico,enderecoDoHistorico(aluno,h))).pdf),pdfjs);
+    if(lido.erro)throw new Error(lido.erro);
+    const certo=lido.historicos.find(x=>ehOPedido(x,aluno,h));
+    if(!certo)throw new Error('O Júpiter devolveu um histórico que não é o pedido, e ele foi descartado. Gere o histórico no Júpiter e use "Conferir o histórico aberto".');
+    saida.push(conferir(certo,regras.conjuntos));
+   }catch(e){if(e.jupiter)throw e;saida.push({erro:e.message,rotulo:h.nome});}
+  }
+  return saida;
+ },'analise');
+}
+const conferirPdf=obter=>{s.aluno=null;s.habs=null;s.nusp='';return executar(async regras=>{
+ const lido=await lerPdf(await obter(),pdfjs);if(lido.erro)throw new Error(lido.erro);
+ return lido.historicos.map(h=>conferir(h,regras.conjuntos));
+},'aberto');};
+const bytesDe=b64=>Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+
+async function executar(obter,origem){
  if(s.lendo)return;
- esquecer();const minha=vez;s.tela='requisitos';s.lendo=true;desenhar();falar('Lendo o histórico.');
+ esquecerResultado();const minha=vez;s.tela='requisitos';s.lendo='Lendo o histórico e buscando as regras no portal…';desenhar();falar('Lendo o histórico.');
  try{
   // As regras vêm do portal a cada conferência: mudança lá vale na hora.
-  const [bytes,regras]=await Promise.all([obter(),consultarRegras()]);
-  const lido=await lerPdf(bytes,pdfjs);if(minha!==vez)return;
-  if(lido.erro)throw new Error(lido.erro);
-  s.regras=regras;s.resultados=lido.historicos.map(h=>conferir(h,regras.conjuntos));
+  const regras=await peloFundo('regras');if(minha!==vez)return;
+  const resultados=await obter(regras,()=>minha===vez);if(minha!==vez)return;
+  s.regras={leitor:regras.leitor,motor:regras.motor};s.resultados=resultados;
   falar(s.resultados.map(r=>r.erro??`${r.aluno.habilitacao}: ${VEREDITO[r.resultado][0]}.`).join(' '));
  }catch(e){
   if(minha!==vez)return;
   if(e.semSessao){desconectar(e);return;}
-  s.pedeJupiter=!!e.jupiter;s.erro=e.message;falar(e.message);
- }finally{if(minha===vez){s.lendo=false;desenhar();}}
+  s.pede=e.jupiter?origem:null;s.erro=e.message;falar(e.message);
+ }finally{if(minha===vez){s.lendo=null;desenhar(!s.mini);}}
 }
 
 /* Telas */
-const FUNCOES={
- requisitos:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h10',
- cadastro:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c0-4 4-6 8-6s8 2 8 6',
- estrutura:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'};
-function funcao(i,titulo,texto,clique){
- const miolo=[el('span',{classe:'icone'},icone(FUNCOES[i])),el('span',{},el('strong',{},titulo),el('small',{},texto)),clique?el('span',{classe:'seta','aria-hidden':'true'},'›'):el('span',{classe:'selo'},'Em breve')];
- return clique?el('button',{type:'button',classe:'funcao ativa',clique},miolo):el('div',{classe:'funcao breve'},miolo);
-}
 const quadro=(titulo,texto,...resto)=>el('section',{classe:'quadro'},el('div',{},el('h2',{},titulo),el('p',{},texto)),...resto);
-const lerAberto=()=>executar(daPagina);
+const lerAberto=()=>conferirPdf(daPagina);
 function campoArquivo(){
  const entrada=el('input',{type:'file',accept:'application/pdf'}),caixa=el('label',{classe:'arquivo'},'Ou arraste aqui o PDF baixado, ou clique para escolher',entrada);
- entrada.addEventListener('change',()=>{const f=entrada.files[0];if(f)executar(()=>doArquivo(f));});
+ entrada.addEventListener('change',()=>{const f=entrada.files[0];if(f)conferirPdf(()=>doArquivo(f));});
  caixa.addEventListener('dragover',e=>{e.preventDefault();caixa.classList.add('sobre');});caixa.addEventListener('dragleave',()=>caixa.classList.remove('sobre'));
- caixa.addEventListener('drop',e=>{e.preventDefault();caixa.classList.remove('sobre');const f=e.dataTransfer.files[0];if(f)executar(()=>doArquivo(f));});
+ caixa.addEventListener('drop',e=>{e.preventDefault();caixa.classList.remove('sobre');const f=e.dataTransfer.files[0];if(f)conferirPdf(()=>doArquivo(f));});
  return caixa;
 }
 const TELAS={
  conectando:()=>[el('p',{classe:'suave'},'Conectando ao portal…')],
  entrar:()=>[quadro('Entre no portal','Use o seu e-mail USP.'),botao('Entrar com o e-mail USP',entrarNoPortal),s.semLogin?el('div',{classe:'nota alerta',role:'alert'},'O portal está aberto nesta aba, mas ainda não encontrei o seu login. Entre por ele e volte aqui.'):null,el('p',{classe:'suave'},'Se o portal já estiver aberto neste navegador, a extensão entra sozinha.')],
  'sem-portal':()=>[el('div',{classe:'nota alerta',role:'alert'},s.erro),botao('Tentar de novo',conectar),botao('Abrir o portal',()=>abrirAba(PORTAL+'/'),'segundo')],
- inicio:()=>[
-  s.historicoAberto?quadro('Histórico aberto nesta aba','Quer conferir os requisitos deste aluno?',botao('Conferir agora',lerAberto)):null,
-  el('h2',{classe:'sub'},'O que você quer fazer?'),
-  funcao('requisitos','Conferir requisitos de formação','Créditos, estágio, extensão, AAC e semestres',()=>{esquecer();s.tela='requisitos';desenhar(true);}),
-  funcao('cadastro','Levar cadastro ao portal','Dados do aluno, com conferência antes'),
-  funcao('estrutura','Consultar estrutura curricular','Disciplinas e currículos')],
+ inicio:()=>[formulario(),...(s.buscando?[el('p',{classe:'suave'},'Buscando no Júpiter…')]:[]),
+  s.pede?pedirJupiter():s.erro?el('div',{classe:'nota alerta',role:'alert'},s.erro):null,
+  s.habs?listaDeHabilitacoes():null,
+  botaoAberto(),
+  s.habs?null:el('details',{classe:'outros'},el('summary',{},'Já tenho o PDF'),campoArquivo()),
+  s.habs||s.buscando?null:el('p',{classe:'suave breve'},'Em breve: levar cadastro ao portal e consultar a estrutura curricular.')],
  requisitos:()=>[
-  el('div',{classe:'nav'},el('button',{type:'button',classe:'voltar',clique:()=>{esquecer();s.tela='inicio';desenhar(true);olharAba();}},'‹ Início'),el('h2',{},'Requisitos de formação')),
-  ...(s.lendo?[el('p',{classe:'suave'},'Lendo o histórico e buscando as regras no portal…')]:s.resultados?telaResultado():telaPedir())],
+  el('div',{classe:'nav'},el('button',{type:'button',classe:'voltar',clique:voltar},s.habs?'‹ Habilitações':'‹ Início'),el('h2',{},'Requisitos de formação')),
+  ...(s.lendo?[el('p',{classe:'suave'},s.lendo)]:s.resultados?telaResultado():[s.pede?pedirJupiter():el('div',{classe:'nota alerta',role:'alert'},s.erro),s.pede?null:campoArquivo()])],
 };
-function telaPedir(){
- if(s.pedeJupiter)return [quadro('Entre no Júpiter',s.erro),el('p',{},'Entre com seu usuário e senha, gere o histórico de novo e volte aqui.'),botao('Abrir o Júpiter',()=>abrirAba(TELA_DO_HISTORICO)),botao('Já gerei, conferir',lerAberto,'segundo'),el('p',{classe:'suave'},'A extensão não vê nem guarda a sua senha.')];
- return [s.erro?el('div',{classe:'nota alerta',role:'alert'},s.erro):null,
-  s.historicoAberto?quadro('Histórico aberto nesta aba','Tudo pronto para conferir.'):el('p',{},'No Júpiter, gere o histórico escolar do aluno e volte aqui.'),
-  botao('Conferir o histórico aberto',lerAberto),s.historicoAberto?null:botao('Abrir a consulta de histórico',()=>abrirAba(TELA_DO_HISTORICO),'segundo'),campoArquivo(),
-  el('p',{classe:'suave'},'O histórico é lido neste computador. Nada do aluno é enviado ao portal.')];
+function voltar(){esquecerResultado();s.tela='inicio';desenhar();$('nusp')?.focus();olharAba();}
+function formulario(){
+ const campo=el('input',{id:'nusp',inputmode:'numeric',autocomplete:'off',maxlength:'12',placeholder:'Digite e aperte TAB','aria-describedby':'nome-aluno'});campo.value=s.nusp;
+ // TAB sai do campo e dispara "change"; Enter envia o formulário.
+ campo.addEventListener('change',()=>buscarAluno(campo.value));
+ const f=el('form',{classe:'busca'},el('label',{for:'nusp'},'Número USP do aluno'),el('div',{classe:'campo'},campo,el('button',{type:'submit','aria-label':'Buscar aluno',title:'Buscar'},icone('M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M20 20l-4.5-4.5'))),el('p',{id:'nome-aluno',classe:'nome'},s.aluno?.nome??''));
+ f.addEventListener('submit',e=>{e.preventDefault();buscarAluno(campo.value);});return f;
+}
+function listaDeHabilitacoes(){
+ if(!s.habs.length)return el('div',{classe:'nota alerta'},'Este aluno não tem habilitação aberta na Psicologia.');
+ const analisar=botao('',analisarMarcadas),contar=()=>{const n=s.marcadas.size;analisar.textContent=n?`Analisar ${plural(n,'habilitação','habilitações')}`:'Marque uma habilitação';analisar.disabled=!n;};contar();
+ const parados=[...new Set(s.habs.map(h=>h.situacaoPrograma).filter(x=>x&&!['ativo','reativado'].includes(x)))];
+ return el('fieldset',{id:'habs'},el('legend',{},'Habilitações abertas'),
+  parados.length?el('div',{classe:'nota alerta'},`O programa está ${parados.join(' e ')} no Júpiter.`):null,
+  s.habs.map(h=>{const c=el('input',{type:'checkbox'});c.checked=s.marcadas.has(h.chave);c.addEventListener('change',()=>{if(c.checked)s.marcadas.add(h.chave);else s.marcadas.delete(h.chave);contar();guardar();});
+   return el('label',{classe:'hab'},c,el('span',{},el('b',{},h.nome),el('small',{},`${h.curso}/${h.codigo}${h.inicio?` · desde ${h.inicio}`:''}`)));}),analisar);
+}
+const botaoAberto=()=>{const b=el('button',{type:'button',id:'aberto',classe:'ligacao',clique:lerAberto},'Conferir o histórico aberto nesta aba');b.hidden=!s.historicoAberto;return b;};
+function pedirJupiter(){
+ const deNovo={busca:()=>{const n=s.nusp;s.nusp='';buscarAluno(n);},analise:analisarMarcadas,aberto:lerAberto}[s.pede];
+ return quadro('Entre no Júpiter',s.erro,botao('Abrir o Júpiter',abrirJupiter),botao('Já entrei, tentar de novo',deNovo,'segundo'),el('p',{classe:'suave'},'A extensão não vê nem guarda a sua senha.'));
 }
 const VEREDITO={APTO:['APTO','✓'],NAO_APTO:['NÃO APTO','!'],CONFERIR:['CONFERIR','?']};
 const NOME_TIPO={obrigatorias:'Obrigatórias',eletivas:'Optativas eletivas',livres:'Optativas livres'};
@@ -183,10 +254,10 @@ function linhas(r){
  return l.length?el('section',{classe:'linhas','aria-label':'Outros requisitos'},l):null;
 }
 function telaResultado(){
- const varios=s.resultados.length>1,r=s.resultados[s.guia],fim=[botao('Conferir outro histórico',()=>{esquecer();desenhar(true);olharAba();},'segundo')];
+ const varios=s.resultados.length>1,r=s.resultados[s.guia],fim=[botao('Analisar outro aluno',()=>{esquecer();voltar();},'segundo')];
  // Leitor ou motor diferentes dos do portal: avisa antes do resultado.
  const velha=s.regras.leitor!==PARSER_VERSION||s.regras.motor!==ENGINE_VERSION?el('div',{classe:'nota alerta',role:'alert'},'Esta extensão e o portal estão em versões diferentes. Atualize a extensão antes de usar o resultado.'):null;
- const guias=varios?el('div',{classe:'guias',role:'group','aria-label':'Históricos lidos'},s.resultados.map((x,i)=>el('button',{type:'button','aria-pressed':String(i===s.guia),clique:()=>{s.guia=i;s.abertos.clear();desenhar();}},x.erro?`Histórico ${i+1}`:new Set(s.resultados.map(y=>y.aluno?.nusp)).size>1?`${x.aluno.nusp} · ${x.aluno.habilitacao}`:x.aluno.habilitacao,el('small',{classe:x.resultado==='APTO'?'ok':'falta'},x.erro?'não lido':VEREDITO[x.resultado].slice().reverse().join(' '))))):null;
+ const guias=varios?el('div',{classe:'guias',role:'group','aria-label':'Históricos lidos'},s.resultados.map((x,i)=>el('button',{type:'button','aria-pressed':String(i===s.guia),clique:()=>{s.guia=i;s.abertos.clear();desenhar();}},x.erro?x.rotulo??`Histórico ${i+1}`:new Set(s.resultados.filter(y=>!y.erro).map(y=>y.aluno.nusp)).size>1?`${x.aluno.nusp} · ${x.aluno.habilitacao}`:x.aluno.habilitacao,el('small',{classe:x.resultado==='APTO'?'ok':'falta'},x.erro?'não lido':VEREDITO[x.resultado].slice().reverse().join(' '))))):null;
  if(r.erro)return [velha,guias,el('div',{classe:'nota alerta',role:'alert'},r.erro),...fim];
  const [titulo,sinal]=VEREDITO[r.resultado];
  const texto=r.resultado==='APTO'?'Cumpre os requisitos cadastrados no portal.':r.resultado==='NAO_APTO'?`${r.pendencias===1?'Falta 1 requisito':`Faltam ${num(r.pendencias)} requisitos`} para se formar.`:'Não dá para decidir só com o que foi lido.';
@@ -205,18 +276,59 @@ function rodape(){
  const quando=r.revisadaEm?new Date(r.revisadaEm).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):null;
  return ['Só leitura',`regras do currículo ${r.curriculo??'não informado'}`,quando?`revisadas em ${quando}`:null].filter(Boolean).join(' · ');
 }
+const TITULOS={APTO:'Apto',NAO_APTO:'Não apto',CONFERIR:'Conferir'};
+function pilula(){
+ const r=s.resultados?.[s.guia],nome=r?.aluno?.nome??s.aluno?.nome;
+ $('pilula-nome').textContent=nome||'GRADIP Bridge';
+ $('pilula-estado').textContent=s.lendo||s.buscando?'Consultando…':r?.resultado?`${r.aluno.habilitacao}: ${TITULOS[r.resultado].toLowerCase()}`:s.conta?'Clique para abrir':'Não conectado';
+ $('pilula-estado').className=r?.resultado?(r.resultado==='APTO'?'ok':'falta'):'';
+ $('pilula').setAttribute('aria-label',`Abrir a GRADIP Bridge. ${$('pilula-nome').textContent}. ${$('pilula-estado').textContent}`);
+}
 function desenhar(focar=false){
  $('setor').textContent=s.conta?setorDaConta(s.conta):s.tela==='conectando'?'Conectando ao portal…':'Não conectado';
- $('tela').setAttribute('aria-busy',String(s.lendo));$('tela').replaceChildren(...TELAS[s.tela]().filter(Boolean));$('rodape').textContent=rodape();
- if(focar)$('tela').focus();
+ $('tela').setAttribute('aria-busy',String(!!s.lendo||s.buscando));$('tela').replaceChildren(...TELAS[s.tela]().filter(Boolean));$('rodape').textContent=rodape();
+ document.body.classList.toggle('mini',s.mini);$('pilula').hidden=!s.mini;pilula();
+ if(focar)$('tela').focus();medir();guardar();
 }
 
-// A sessão é conferida ao voltar ao painel, quando uma aba do portal muda e de
+/* Moldura: a janela em volta é da página; daqui só saem o tamanho e o pedido de fechar. */
+const emQuadro=parent!==window;
+const moldura=m=>{if(emQuadro)parent.postMessage(m,location.ancestorOrigins?.[0]??'*');};
+function medir(){
+ const p=$('pilula');
+ moldura(s.mini?{tipo:'tamanho',mini:true,largura:Math.ceil(p.getBoundingClientRect().width),altura:Math.ceil(p.getBoundingClientRect().height)}:{tipo:'tamanho',mini:false,altura:Math.ceil($('topo').offsetHeight+$('tela').offsetHeight+$('rodape').offsetHeight)});
+}
+function minimizar(v){s.mini=v;desenhar();(v?$('pilula'):$('minimizar')).focus();}
+$('minimizar').addEventListener('click',()=>minimizar(true));$('pilula').addEventListener('click',()=>minimizar(false));
+const fechar=()=>moldura({tipo:'fechar'});
+$('fechar').addEventListener('click',fechar);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented)fechar();});
+new ResizeObserver(medir).observe($('tela'));
+
+// Trocar de página no Júpiter refaz a janela. Para o resultado não se perder,
+// ele fica em chrome.storage.session: memória do navegador, sem ir para o disco,
+// apagada ao fechar a janela, a aba ou o navegador. Só volta para a mesma conta.
+function guardar(){
+ if(!minhaAba||!emQuadro)return;
+ const chave='dados-'+minhaAba;
+ if(!s.conta){if(s.tela==='entrar')chrome.storage.session.remove(chave);return;}
+ chrome.storage.session.set({[chave]:{conta:s.conta.referencia,nusp:s.nusp,aluno:s.aluno,habs:s.habs,marcadas:[...s.marcadas],resultados:s.resultados,guia:s.guia,regras:s.regras,mini:s.mini}}).catch(()=>{});
+}
+async function retomar(){
+ minhaAba=(await estaAba())?.id??null;if(!minhaAba||!emQuadro)return false;
+ const chave='dados-'+minhaAba,d=(await chrome.storage.session.get(chave))[chave];if(!d)return false;
+ s.mini=d.mini===true;
+ const conta=await peloFundo('conta').catch(()=>null);if(conta?.referencia!==d.conta)return true;
+ Object.assign(s,{conta,tela:d.resultados?'requisitos':'inicio',nusp:d.nusp,aluno:d.aluno,habs:d.habs,marcadas:new Set(d.marcadas),resultados:d.resultados,guia:d.guia,regras:d.regras});return true;
+}
+
+// A sessão é conferida ao voltar à janela, quando uma aba do portal muda e de
 // tempos em tempos: sair do portal encerra também a extensão.
-desenhar();conectar();
+desenhar();const refeita=await retomar().catch(()=>false);desenhar();await conectar();
+// Refeita depois de uma troca de página, a janela não rouba o foco do Júpiter.
+if(!refeita)($('nusp')??$('tela')).focus();
 setInterval(()=>{if(document.visibilityState==='visible')conectar();},60000);
-setInterval(()=>{if(document.visibilityState==='visible'&&s.tela==='entrar')conectar();},4000);
+setInterval(()=>{if(document.visibilityState==='visible'&&s.tela==='entrar')conectar();else if(document.visibilityState==='visible'&&s.tela==='inicio')olharAba();},4000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')conectar();});
 window.addEventListener('focus',conectar);
-chrome.tabs.onActivated.addListener(()=>{olharAba();});
-chrome.tabs.onUpdated.addListener((id,mudou,aba)=>{if(mudou.status!=='complete')return;if(aba.url?.startsWith(PORTAL))conectar();else if(aba.active)olharAba();});
+chrome.tabs.onUpdated.addListener((id,mudou,aba)=>{if(mudou.status==='complete'&&aba.url?.startsWith(PORTAL))conectar();});
