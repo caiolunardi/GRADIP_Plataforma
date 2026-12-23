@@ -5,7 +5,7 @@ O responsável aprovou o cérebro da GRADIP Bridge e quis vê-lo também na fich
 ## O que mudou
 
 - **Portal:** a ficha de quem tem vínculo de aluno (Comunidade IPUSP) ganha o painel "Progresso no curso", ao lado do cadastro. Um clique busca o histórico no Júpiter e mostra cérebro, resultado e cartões de cada habilitação aberta.
-- **Cérebro discreto:** depois dos primeiros prints, o responsável pediu menos destaque na ficha e cores próprias no tema claro. Na ficha ele ficou pequeno, sem fundo; o claro vale também na janela da extensão.
+- **Cérebro discreto:** depois dos primeiros prints, o responsável pediu menos destaque na ficha e cores próprias no tema claro. Na ficha ele ficou pequeno; no claro, sobre azul bem claro, porque o branco puro estourava. As cores claras valem também na janela da extensão.
 - **Portal:** a ficha abre no topo. Antes, o foco rolava a página e escondia o cabeçalho.
 - **Extensão 0.4.0:** o mesmo conteúdo da janela funciona dentro da ficha e segue o tema do portal. Exige Chrome ou Brave 123 ou mais novo.
 

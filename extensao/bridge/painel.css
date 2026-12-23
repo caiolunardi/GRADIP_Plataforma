@@ -35,7 +35,7 @@ button,.arquivo{font:inherit;color:inherit;cursor:pointer}
 .quadro h2{color:var(--acao);font-size:16px}
 .cerebro{display:block;width:100%;aspect-ratio:350/320;border:1px solid light-dark(rgba(0,84,158,.22),rgba(79,216,255,.32));border-radius:14px;touch-action:pan-y;cursor:grab}
 .cerebro.discreto{width:172px;flex:none;aspect-ratio:172/160;border:0}
-.progresso{display:flex;align-items:center;gap:14px}.progresso b,.progresso span,.progresso small{display:block}.progresso b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.progresso span{font-size:13px;color:var(--suave)}.progresso small{font-size:13px;font-weight:650}
+.progresso{display:flex;align-items:center;gap:14px;padding:4px 10px 4px 6px;border-radius:14px;background:linear-gradient(light-dark(#ebf4fc,transparent),light-dark(#dceaf7,transparent))}.progresso b,.progresso span,.progresso small{display:block}.progresso b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.progresso span{font-size:13px;color:var(--suave)}.progresso small{font-size:13px;font-weight:650}
 [data-regiao-cartao]{scroll-margin-top:16px}
 .aluno h2{font-size:16px;overflow-wrap:anywhere}
 .veredito{display:flex;gap:12px;align-items:center;padding:13px 14px;border:1px solid var(--cor);border-left-width:5px;border-radius:12px;background:linear-gradient(128deg,var(--cor-fundo),transparent 130%);--cor:var(--falta);--cor-fundo:var(--falta-fundo)}

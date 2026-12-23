@@ -8,7 +8,7 @@ const GRANDE={W:350,H:320,cx:172,cy:134,esc:86,k:1},DISCRETO={W:172,H:160,cx:90,
 // No escuro, luz somada sobre fundo quase preto. No claro, tinta sobre branco:
 // tons fechados, com contraste de texto (4,5:1 ou mais), e nada de branco.
 const ESCURO={ciano:'79,216,255',verde:'75,231,160',ambar:'255,196,84',claro:'235,250,255',apagado:'120,160,185',texto:'230,242,248',numero:'255,255,255',caixa:'4,14,22',fundo:['#06131d','#030c13'],cores:['72,213,151','92,178,255','255,134,200','255,181,71','182,156,255','95,230,224'],soma:'lighter'};
-const DIA={ciano:'0,84,158',verde:'15,97,48',ambar:'138,60,2',claro:'12,44,78',apagado:'132,152,172',texto:'23,34,45',numero:'16,42,68',caixa:'255,255,255',fundo:['#fbfdff','#e9f2fa'],cores:['17,115,68','26,94,178','176,42,118','156,82,0','104,68,196','0,112,104'],soma:'source-over'};
+const DIA={ciano:'0,84,158',verde:'15,97,48',ambar:'138,60,2',claro:'12,44,78',apagado:'132,152,172',texto:'23,34,45',numero:'16,42,68',caixa:'255,255,255',fundo:['#ebf4fc','#dceaf7'],cores:['17,115,68','26,94,178','176,42,118','156,82,0','104,68,196','0,112,104'],soma:'source-over'};
 // Ordem das regiões: frente, topo, trás, baixo, cerebelo e tronco.
 export const REGIOES=['obrigatorias','eletivas','livres','estagio','ext','aac'];
 const ANCORAS=[[1.02,.55,.55],[-.2,1.02,.35],[-1.28,.35,.3],[.45,-.5,.85],[-.95,-.72,.4],[-.42,-1.2,0]];

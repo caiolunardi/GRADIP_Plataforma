@@ -43,13 +43,14 @@
 /* Progresso no curso (23/12/2026): ao lado da ficha do aluno, com o quadro da GRADIP Bridge. */
 .pes-progresso{display:grid;gap:.75rem;align-content:start}
 .app-shell[data-design-system] [data-pessoas-host] .pes-progresso h2{margin:0}
-.pes-progresso-palco{display:flex;align-items:center;gap:.9rem}
+.pes-progresso-palco{display:flex;align-items:center;gap:.9rem;padding:.4rem .8rem;border-radius:14px;background:linear-gradient(#ebf4fc,#dceaf7)}
+:root[data-theme=dark] .pes-progresso-palco{background:none;padding-inline:0}
 .pes-progresso-lado{display:grid;gap:.6rem;justify-items:start}
 .pes-progresso .cerebro{display:block;width:150px;flex:none;aspect-ratio:172/160}
 .pes-progresso [hidden]{display:none!important}
 .pes-progresso iframe{display:block;width:100%;height:320px;border:0;background:transparent;color-scheme:light}
 :root[data-theme=dark] .pes-progresso iframe{color-scheme:dark}
-.pes-progresso-aviso{margin:0}
+.app-shell[data-design-system] [data-pessoas-host] .pes-progresso-aviso{margin:0;color:var(--gradip-text,#1f2933);font-size:.95rem}
 .pes-progresso-falha{border-left:4px solid var(--gradip-warning-border,#d97706);padding-left:.7rem}
 @media(max-width:1179px){.pes-progresso{max-width:34rem;margin-inline:auto}}
 @media(min-width:1180px){
