@@ -59,7 +59,9 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
  pontos??=criarPontos();
  const {W,H,cx,cy,esc:ESC,k:E}=discreto?DISCRETO:GRANDE;let C=ESCURO,CORES=C.cores,dia=false;
  const tela=document.createElement('canvas'),g=tela.getContext('2d'),dpr=Math.max(2,Math.min(3,devicePixelRatio||1));tela.width=W*dpr;tela.height=H*dpr;tela.className='cerebro'+(discreto?' discreto':'');
- const dorme=!dados.regioes.length,regiao=REGIOES.map(k=>dados.regioes.find(x=>x.chave===k)??null),brilho=[0,0,0,0,0,0],zonas=[];
+ let total=dados.pct;
+ const separar=()=>REGIOES.map(k=>dados.regioes.find(x=>x.chave===k)??null),dorme=!dados.regioes.length,brilho=[0,0,0,0,0,0],zonas=[];
+ let regiao=separar(),alvos=null;// alvos: valores novos, enquanto o desenho anda até eles
  const proj=new Float32Array(pontos.length*3),fonte=(p,t)=>`${p} ${t}px system-ui,-apple-system,"Segoe UI",Arial,sans-serif`;
  // Um estilo por cor e transparência, em 24 passos: evita montar 10 mil textos por quadro.
  const estilos=new Map(),estilo=(c,a)=>{const n=Math.max(0,Math.min(24,Math.round(a*24))),k=c+n;let v=estilos.get(k);if(!v)estilos.set(k,v=`rgba(${c},${n/24})`);return v;};
@@ -75,7 +77,7 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   const m=Math.max(...votos),i=votos.indexOf(m);return m>0&&regiao[i]?i:-1;
  }
  function desenhar(){
-  dia=claro();C=dia?DIA:ESCURO;obra=dia?atelie(discreto,leve):null;CORES=C.cores;const cor=dados.pct===100?C.verde:C.ciano,ganho=discreto?.7:1;
+  dia=claro();C=dia?DIA:ESCURO;obra=dia?atelie(discreto,leve):null;CORES=C.cores;const cor=total===100?C.verde:C.ciano,ganho=discreto?.7:1;
   const f=suave(t/2.2),yaw=-.32+Math.sin(fase*VOLTA/(discreto?36:26))*(discreto?.45:.62)+giro,pitch=.13+Math.sin(fase*VOLTA/17)*.07+inclina,esc=ESC*(.7+.3*suave(t/.7));
   const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch),proje=(x,y,z)=>{const X=x*a+z*b,Z=-x*b+z*a,P=y*d+Z*c,k=5/(5+P);return [cx+X*esc*k,cy-(y*c-Z*d)*esc*k,P,k];};
   g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
@@ -117,7 +119,7 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   if(medidos++)custo+=((performance.now()-antes)/1000-custo)*(medidos<5?.5:.1);
   if(custo>.04&&medidos>3&&!leve){leve=true;custo=0;medidos=0;}
   // Tudo cumprido: o carimbo vermelho de quem assina a pintura.
-  if(dados.pct<100||discreto||f<.99)return;
+  if(total<100||discreto||f<.99)return;
   g.save();g.translate(36,38);g.rotate(-.05);g.fillStyle='#cf2f22';g.beginPath();g.roundRect(-17,-17,34,34,5);g.fill();g.globalCompositeOperation='source-over';g.fillStyle='#fff';g.font='600 25px Georgia,"Times New Roman",serif';g.textAlign='center';g.fillText('Ψ',0,8.5);g.restore();
  }
  function rotulo(i,proje,f){
@@ -135,8 +137,8 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   g.globalAlpha=suave((t-1)/.8);zonas.push({i,x:x0-7,y:ay-14,w:w+14,h:alto+5});
  }
  function numero(f,cor){
-  g.textAlign='right';g.shadowColor=`rgba(${cor},.9)`;g.shadowBlur=dia?0:14;g.fillStyle=`rgb(${C.numero})`;g.font=fonte(750,46);g.fillText(Math.floor(dados.pct*f)+'%',340,279);g.shadowBlur=0;
-  g.font=fonte(700,11);g.fillStyle=`rgb(${cor})`;g.fillText('CONCLUÍDO',340,295);g.font=fonte(600,12.5);g.fillStyle=`rgb(${dados.pct===100?C.verde:C.ambar})`;g.fillText(dados.falta,340,312);
+  g.textAlign='right';g.shadowColor=`rgba(${cor},.9)`;g.shadowBlur=dia?0:14;g.fillStyle=`rgb(${C.numero})`;g.font=fonte(750,46);g.fillText(Math.floor(total*f)+'%',340,279);g.shadowBlur=0;
+  g.font=fonte(700,11);g.fillStyle=`rgb(${cor})`;g.fillText('CONCLUÍDO',340,295);g.font=fonte(600,12.5);g.fillStyle=`rgb(${total===100?C.verde:C.ambar})`;g.fillText(dados.falta,340,312);
  }
 
  const parado=matchMedia('(prefers-reduced-motion:reduce)');
@@ -146,8 +148,8 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   // 30 quadros por segundo bastam para um movimento lento.
   // Sem placa de vídeo a aquarela custa mais: no máximo metade do tempo desenhando.
   if((agora-antes)/1000<Math.max(.03,obra?Math.min(.25,custo*2):0)&&antes){animar();return;}antes=agora;
-  if(parado.matches){t=10;for(let i=0;i<6;i++)brilho[i]=i===foco?1:0;onda=null;respingos=respingos.filter(x=>x.r===foco);for(const x of respingos)x.idade=9;desenhar();return;}
-  t+=dt;fase+=dt*(foco>=0?.45:1);// com o mouse numa região, desacelera
+  if(parado.matches){t=10;andar(1);for(let i=0;i<6;i++)brilho[i]=i===foco?1:0;onda=null;respingos=respingos.filter(x=>x.r===foco);for(const x of respingos)x.idade=9;desenhar();return;}
+  andar(Math.min(1,dt*4));t+=dt;fase+=dt*(foco>=0?.45:1);// com o mouse numa região, desacelera
   for(let i=0;i<6;i++)brilho[i]+=((i===foco?1:0)-brilho[i])*Math.min(1,dt*7);
   if(!arrasto){alvo*=1-Math.min(1,dt*.9);}giro+=(alvo-giro)*Math.min(1,dt*8);inclina+=((rato&&!arrasto?(rato.y/H-.5)*.25:0)-inclina)*Math.min(1,dt*4);
   if(onda&&fase-onda.t>1)onda=null;
@@ -156,21 +158,37 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   if(rato&&!arrasto)focar(achar(rato.x,rato.y));
   desenhar();animar();
  }
+ // Números novos (calculadora do aluno): o desenho anda até eles.
+ function andar(passo){
+  if(!alvos)return;const ir=(de,para)=>Math.abs(para-de)<.4||passo===1?para:de+(para-de)*passo;let falta=false;
+  total=ir(total,dados.pct);falta=total!==dados.pct;
+  regiao.forEach((m,i)=>{if(m){m.pct=ir(m.pct,alvos[i].pct);falta||=m.pct!==alvos[i].pct;}});if(!falta)alvos=null;
+ }
+ function atualizar(novos){
+  const antes=regiao;dados=novos;alvos=separar();descrever();
+  regiao=alvos.map((m,i)=>m&&{...m,pct:antes[i]?.pct??0});
+  // A região que avançou acende, ou respinga, por um instante.
+  regiao.forEach((m,i)=>{if(!m||m.pct>=alvos[i].pct)return;brilho[i]=Math.max(brilho[i],.8);respingar(i);});
+  animar();
+ }
  function animar(){if(!pedido&&visivel&&!document.hidden)pedido=requestAnimationFrame(quadro);}
- function focar(i){if(i===foco)return;foco=i;tela.dataset.regiao=i<0?'':REGIOES[i];tela.style.cursor=i<0?'grab':'pointer';aoFocar?.(regiao[i]??null);if(i<0)return;if(rato&&!discreto)onda={r:i,x:rato.x,y:rato.y,t:fase};
+ function focar(i){if(i===foco)return;foco=i;tela.dataset.regiao=i<0?'':REGIOES[i];tela.style.cursor=i>=0&&aoEscolher?'pointer':'grab';aoFocar?.(regiao[i]??null);if(i<0)return;if(rato&&!discreto)onda={r:i,x:rato.x,y:rato.y,t:fase};
   // Só espirra a região que já tem tinta. Sorteio novo a cada passada.
-  if(regiao[i]?.pct>0)respingos=[...respingos.filter(x=>x.r!==i),{r:i,semente:1+Math.floor(Math.random()*9e4),idade:0,forca:1}].slice(-3);}
+  if(regiao[i]?.pct>0)respingar(i);}
+ function respingar(i){respingos=[...respingos.filter(x=>x.r!==i),{r:i,semente:1+Math.floor(Math.random()*9e4),idade:0,forca:1}].slice(-3);}
  const onde=e=>{const r=tela.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};};
  tela.addEventListener('pointermove',e=>{rato=onde(e);if(arrasto){const d=rato.x-arrasto.x;if(Math.abs(d)>4)moveu=true;if(moveu)alvo=arrasto.giro+d*.013;}else if(parado.matches)focar(achar(rato.x,rato.y));animar();});
  tela.addEventListener('pointerdown',e=>{if(e.button)return;rato=onde(e);arrasto={x:rato.x,giro};moveu=false;tela.setPointerCapture(e.pointerId);});
  tela.addEventListener('pointerup',e=>{if(!arrasto)return;arrasto=null;rato=onde(e);if(moveu)return;const i=achar(rato.x,rato.y);focar(i);if(i>=0)aoEscolher?.(REGIOES[i]);animar();});
- tela.addEventListener('pointercancel',()=>{arrasto=null;});
- tela.addEventListener('pointerleave',()=>{if(arrasto)return;rato=null;focar(-1);animar();});
+ tela.addEventListener('pointercancel',()=>{arrasto=rato=null;});
+ tela.addEventListener('pointerleave',e=>{if(arrasto)return;rato=null;
+  // No toque, o dedo sai logo: a região tocada continua em destaque.
+  if(e.pointerType!=='touch')focar(-1);animar();});
  document.addEventListener('visibilitychange',animar);
  // Rolado para fora ou com a janela minimizada, o desenho para.
  new IntersectionObserver(l=>{visivel=l.at(-1).isIntersecting;animar();}).observe(tela);
  if(dorme){tela.setAttribute('aria-hidden','true');return {tela,animar};}
  tela.setAttribute('role','img');
- tela.setAttribute('aria-label',`${dados.pct}% concluído, ${dados.falta}. ${dados.regioes.map(r=>`${r.nome}: ${r.naoLido?'':r.pct+'%, '}${r.texto}`).join('. ')}.`);
- return {tela,animar};
+ function descrever(){tela.setAttribute('aria-label',`${dados.pct}% concluído, ${dados.falta}. ${dados.regioes.map(r=>`${r.nome}: ${r.naoLido?'':r.pct+'%, '}${r.texto}`).join('. ')}.`);}
+ descrever();return {tela,animar,atualizar};
 }

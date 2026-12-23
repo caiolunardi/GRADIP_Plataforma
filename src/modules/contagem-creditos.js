@@ -8,6 +8,7 @@ import {esc} from '../ui/escape.js';
 import {montarLoginGoogle} from '../ui/google-login.js';
 import {captureFocus,restoreFocus} from '../ui/focus.js';
 import {calcularContagem,OPERADORES} from '../../shared/regras-curriculares.mjs';
+import {criarCerebro} from '../../extensao/bridge/cerebro.js';
 
 export const contagemHost=()=>'<section data-contagem-host aria-label="Contagem de créditos"><p role="status">Carregando as regras do seu curso…</p></section>';
 const btn=(t,a,extra='',tipo='secondary')=>`<button type="button" class="btn btn-${tipo}" data-cc="${a}" ${extra}>${esc(t)}</button>`;
@@ -23,6 +24,58 @@ export function habilitacoesDaContagem(conjuntos){
  return [...m.values()];
 }
 const escolhidos=s=>habilitacoesDaContagem(s.conjuntos).filter(h=>s.marcadas[h.id]).map(h=>h.conjuntos.find(c=>c.id===s.curriculo[h.id])??(h.conjuntos.length===1?h.conjuntos[0]:null));
+
+// Quanto do curso foi cumprido, para o cérebro: a mesma medida da GRADIP Bridge
+// (progresso() em extensao/bridge/conferencia.js), a partir do que o aluno
+// digitou. Conta os créditos exigidos, tipo por tipo; disciplinas, grupos e
+// horas não entram na porcentagem, mas ela só chega a 100 com tudo cumprido.
+const REGIOES=[['obrigatorias','Obrigatórias','OBRIGATORIA'],['eletivas','Eletivas','ELETIVA'],['livres','Livres','LIVRE'],['estagio','Estágio','cargaHorariaEstagio'],['ext','Extensão','cargaHorariaEXT'],['aac','AAC','cargaHorariaAAC']];
+export function progressoDaContagem(conjunto,r){
+ const campos=new Map((conjunto.requisitos??[]).map(x=>[x.id,x.campo]));
+ const qs=r.requisitos.filter(q=>q.exigido>0&&['OK','OK_COMPENSADO','FALTA','NAO_ATENDE'].includes(q.situacao)).map(q=>({...q,regiao:REGIOES.find(([,,marca])=>marca===q.tipo||marca===campos.get(q.id))?.[0],feito:Math.min(q.exigido,Math.max(0,q.informado+q.compensado))}));
+ const soma=(l,c)=>l.reduce((n,q)=>n+q[c],0),medir=l=>({cru:soma(l,'feito')/soma(l,'exigido')*100,falta:Math.round((soma(l,'exigido')-soma(l,'feito'))*100)/100});
+ const creditos=qs.filter(q=>['OBRIGATORIA','ELETIVA','LIVRE'].includes(q.tipo));if(!creditos.length)return null;
+ const regioes=REGIOES.flatMap(([chave,nome,marca])=>{
+  const l=qs.filter(q=>q.regiao===chave);if(!l.length)return [];
+  const m=medir(l),cumprido=l.every(q=>q.situacao.startsWith('OK'));
+  return [{chave,nome,pct:cumprido?100:Math.min(99,Math.floor(m.cru)),emCurso:0,cumprido,texto:cumprido?'cumprido':m.falta?`faltam ${fmt(m.falta)}${marca.startsWith('carga')?' h':''}`:'conferir'}];
+ });
+ const m=medir(creditos),tudo=r.situacao==='CUMPRIDO'&&!r.semConta;
+ return {pct:tudo?100:Math.min(99,Math.floor(m.cru)),falta:tudo?'nada falta':m.falta?(m.falta===1?'falta 1 crédito':`faltam ${fmt(m.falta)} créditos`):'créditos completos',regioes};
+}
+// Painel que se pinta enquanto o aluno digita. Fica fora do HTML refeito a cada
+// ação, para o desenho não recomeçar. No celular, uma faixa no topo mostra o
+// número quando o cérebro sai da tela.
+function criarPainel(){
+ const criar=(tag,classe,texto='')=>{const e=document.createElement(tag);e.className=classe;e.textContent=texto;return e;};
+ const caixa=criar('section','panel cc-progresso'),titulo=criar('h2','','Seu progresso'),abas=criar('div','cc-abas'),palco=criar('div','cc-palco'),nota=criar('p','cc-nota');
+ caixa.setAttribute('aria-label','Seu progresso');abas.setAttribute('role','group');abas.setAttribute('aria-label','Habilitação mostrada');caixa.append(titulo,abas,palco,nota);
+ const faixa=criar('div','cc-faixa'),ir=criar('button','cc-faixa-botao'),pct=criar('strong',''),falta=criar('span',''),barra=criar('i','');
+ ir.type='button';ir.append(pct,falta,barra);faixa.append(ir);faixa.hidden=true;
+ const parado=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+ ir.addEventListener('click',()=>caixa.scrollIntoView({behavior:parado()?'auto':'smooth',block:'center'}));
+ let cerebro=null,vista=null,ultimo='';
+ new IntersectionObserver(l=>{const e=l.at(-1);faixa.hidden=!palco.isConnected||e.isIntersecting||e.boundingClientRect.top>0;}).observe(palco);
+ const pincel=new MutationObserver(()=>cerebro?.animar());pincel.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ // campo: requisito ou grupo que mudou; o desenho vai para a habilitação dele.
+ function mostrar(s,campo){
+  const lista=escolhidos(s).filter(Boolean).map(c=>{const r=calcularContagem(c,s.entradas);return {c,r,p:progressoDaContagem(c,r)};}).filter(x=>x.p);
+  if(!lista.length)return false;
+  const dona=campo&&lista.find(y=>[...y.c.requisitos,...y.c.grupos].some(q=>q.id===campo));if(dona)vista=dona.c.id;
+  const x=lista.find(y=>y.c.id===vista)??lista[0];vista=x.c.id;
+  abas.hidden=lista.length<2;abas.replaceChildren(...lista.map(y=>{const b=criar('button','cc-aba',`${y.c.habilitacao} ${y.p.pct}%`);b.type='button';b.setAttribute('aria-pressed',String(y===x));b.addEventListener('click',()=>{vista=y.c.id;mostrar(s);[...abas.children].find(z=>z.getAttribute('aria-pressed')==='true')?.focus();});return b;}));
+  const novo=JSON.stringify(x.p);
+  if(!cerebro){cerebro=criarCerebro(x.p,{claro:()=>document.documentElement.dataset.theme!=='dark'});palco.append(cerebro.tela);}
+  else if(novo!==ultimo)cerebro.atualizar(x.p);
+  ultimo=novo;requestAnimationFrame(cerebro.animar);
+  pct.textContent=x.p.pct+'%';falta.textContent=(lista.length>1?x.c.habilitacao+': ':'')+x.p.falta;barra.style.setProperty('--cc-pct',x.p.pct+'%');
+  const outros=x.r.disciplinas.filter(d=>!d.cumprida).length,grupos=x.r.grupos.filter(g=>g.situacao==='FALTA').length;
+  const mais=[outros&&`${outros} disciplina${outros>1?'s':''} obrigatória${outros>1?'s':''} por marcar`,grupos&&`${grupos} grupo${grupos>1?'s':''} de disciplinas por completar`].filter(Boolean).join(' e ');
+  nota.textContent=x.p.pct===100?'Tudo cumprido pelo que você informou.':`A porcentagem conta os créditos exigidos e muda enquanto você preenche.${mais?` Falta também: ${mais}.`:''}`;
+  return true;
+ }
+ return {caixa,faixa,mostrar};
+}
 
 function renderEntradas(s,c){
  const e=s.entradas;
@@ -56,15 +109,20 @@ export function renderContagem(s){
  const lista=escolhidos(s).filter(Boolean);
  const entradas=lista.length?`<h2 class="cc-etapa">2. O que você já cumpriu</h2><p>Use os números do seu resumo escolar no Júpiter. Campo em branco conta como zero. Uma disciplina comum a duas habilitações é marcada uma vez só.</p>${lista.map(c=>renderEntradas(s,c)).join('')}<div class="pes-actions">${btn('Ver o que falta para me formar','calcular','','primary')}${btn('Limpar','limpar')}</div>`:'';
  const resultado=s.resultado?`<div tabindex="-1" data-cc-resultado><h2 class="cc-etapa">3. Resultado</h2><p class="notice notice-info">Estimativa feita no seu navegador a partir do que você informou. Nada foi enviado nem gravado. Não substitui a análise do Serviço de Graduação.</p>${s.resultado.map(([c,r])=>renderResultado(c,r)).join('')}</div>`:'';
- return erro+'<p class="notice notice-info">A contagem usa as regras cadastradas pelo Serviço de Graduação. O que você digita fica só nesta página.</p>'+escolha+entradas+resultado;
+ return erro+'<p class="notice notice-info">A contagem usa as regras cadastradas pelo Serviço de Graduação. O que você digita fica só nesta página.</p>'+escolha+'<span data-cc-progresso hidden></span>'+entradas+resultado;
 }
 
 export function criarControleContagem({config=trtConfig}={}){
  const api=criarClienteTrt(config.api);
- let host,abort,geracao=0;
+ let host,abort,geracao=0,painel=null;
  const inicial=()=>({carregando:true,marcadas:{},curriculo:{},entradas:{requisitos:{},disciplinas:{},grupos:{}}});
  let s=inicial();
- const paint=()=>{if(host?.isConnected){const f=captureFocus(host);host.innerHTML=renderContagem(s);restoreFocus(host,f);if(!s.conjuntos&&!s.carregando&&!s.autenticada)void loginButton();}};
+ const paint=()=>{if(host?.isConnected){const f=captureFocus(host);host.innerHTML=renderContagem(s);pintarProgresso();restoreFocus(host,f);if(!s.conjuntos&&!s.carregando&&!s.autenticada)void loginButton();}};
+ function pintarProgresso(){
+  const lugar=host.querySelector('[data-cc-progresso]');
+  if(lugar&&escolhidos(s).some(Boolean)){painel??=criarPainel();if(painel.mostrar(s))lugar.replaceWith(painel.faixa,painel.caixa);}
+ }
+ const atualizar=campo=>{if(painel?.caixa.isConnected)painel.mostrar(s,campo);};
  async function loginButton(){const target=host?.querySelector('[data-cc-google]'),stamp=geracao;if(!target)return;
   await montarLoginGoogle(target,config.googleClient,async credential=>{try{await api.entrar(credential);if(stamp!==geracao)return;s.autenticada=true;await carregar();}catch(e){if(stamp===geracao){s.erro=e.message;paint();}}},()=>stamp===geracao);}
  globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{geracao++;s={...inicial(),carregando:false};paint();});
@@ -84,13 +142,13 @@ export function criarControleContagem({config=trtConfig}={}){
  return {
   montar(el){
    if(host===el)return;
-   abort?.abort();host=el;s=inicial();
+   abort?.abort();host=el;s=inicial();painel=null;
    if(!host)return;
    abort=new AbortController();const o={signal:abort.signal};
    host.addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;if(b.dataset.cc==='carregar')void carregar();if(b.dataset.cc==='calcular')calcular();if(b.dataset.cc==='limpar'){s.entradas={requisitos:{},disciplinas:{},grupos:{}};s.resultado=null;paint();}},o);
-   host.addEventListener('input',e=>{const t=e.target;if(t.dataset.ccReq)s.entradas.requisitos[t.dataset.ccReq]=t.value;if(t.dataset.ccGrupo)s.entradas.grupos[t.dataset.ccGrupo]=t.value;},o);
+   host.addEventListener('input',e=>{const t=e.target;if(t.dataset.ccReq)s.entradas.requisitos[t.dataset.ccReq]=t.value;if(t.dataset.ccGrupo)s.entradas.grupos[t.dataset.ccGrupo]=t.value;atualizar(t.dataset.ccReq??t.dataset.ccGrupo);},o);
    host.addEventListener('change',e=>{const t=e.target;
-    if(t.dataset.ccDisc){s.entradas.disciplinas[t.dataset.ccDisc]=t.checked;for(const x of host.querySelectorAll('[data-cc-disc]'))if(x.dataset.ccDisc===t.dataset.ccDisc)x.checked=t.checked;}
+    if(t.dataset.ccDisc){s.entradas.disciplinas[t.dataset.ccDisc]=t.checked;for(const x of host.querySelectorAll('[data-cc-disc]'))if(x.dataset.ccDisc===t.dataset.ccDisc)x.checked=t.checked;atualizar();}
     if(t.dataset.ccHab){s.marcadas[t.dataset.ccHab]=t.checked;s.resultado=null;paint();}
     if(t.dataset.ccCurriculo){s.curriculo[t.dataset.ccCurriculo]=t.value;s.resultado=null;paint();}},o);
    void carregar();
