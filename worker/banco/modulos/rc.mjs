@@ -201,11 +201,11 @@ export function consultaFicha(real){
    (SELECT r.*,p.nome AS responsavel FROM rc_revisoes AS r LEFT JOIN pes_pessoas AS p ON p.id=r.registrada_por_pessoa_id WHERE r.conjunto_id=$entidade ORDER BY r.revisao DESC LIMIT 50))),
   'habilitacoes',${HABILITACOES},'curriculos',${CURRICULOS},'campos',${CAMPOS},'editar',${real?nivelMenuSql('regras-curriculares')+'>=2':'1'}) AS dados WHERE ${MARCA}`;
 }
-// O que o navegador do aluno recebe (RC-R01, RC-R07): só os conjuntos
+// O que a contagem de créditos recebe (RC-R01, RC-R07): só os conjuntos
 // ATIVO, sem observações internas, sem quem revisou e sem identificadores
 // de pessoa. As disciplinas obrigatórias vêm à parte; as de grupo, dentro
 // do grupo.
-export const CONSULTA_CONTAGEM=`SELECT json_object('conjuntos',json((SELECT json_group_array(json(x)) FROM (SELECT json_object('id',c.id,'habilitacao_id',h.id,'habilitacao',h.nome,'habilitacao_curta',h.nome_curto,'curriculo_codigo',c.curriculo_codigo,'versao_regras',c.versao_regras,
+const REGRAS_ATIVAS=`SELECT json_object('conjuntos',json((SELECT json_group_array(json(x)) FROM (SELECT json_object('id',c.id,'habilitacao_id',h.id,'habilitacao',h.nome,'habilitacao_curta',h.nome_curto,'curriculo_codigo',c.curriculo_codigo,'versao_regras',c.versao_regras,
   'semestres_minimos',c.semestres_minimos,'semestres_maximos',c.semestres_maximos,'excedente_eletivas_compensa_livres',c.excedente_eletivas_compensa_livres,'ultima_revisao_em',c.ultima_revisao_em,
   'requisitos',json((SELECT json_group_array(json_object('id',r.id,'criterio',r.criterio,'rotulo',r.rotulo,'campo',r.campo_parser_codigo,'tipo_credito',p.tipo_credito,'operador',r.operador,'valor',r.valor,'unidade',r.unidade,'descricao',r.descricao))
     FROM (SELECT * FROM rc_requisitos_numericos WHERE conjunto_id=c.id AND ativo=1 ORDER BY ordem,criterio) AS r LEFT JOIN rc_campos_parser AS p ON p.codigo=r.campo_parser_codigo)),
@@ -213,7 +213,11 @@ export const CONSULTA_CONTAGEM=`SELECT json_object('conjuntos',json((SELECT json
   'grupos',json((SELECT json_group_array(json_object('id',g.id,'nome',g.nome,'tipo',g.tipo_regra,'valor_minimo',g.valor_minimo,'unidade',g.unidade,
     'disciplinas',json((SELECT json_group_array(json_object('codigo',d.codigo,'nome',coalesce(e.nome,d.nome_informado))) FROM (SELECT * FROM rc_disciplinas_regra WHERE grupo_id=g.id AND conjunto_id=c.id AND ativo=1 ORDER BY ordem,codigo) AS d LEFT JOIN ec_disciplinas AS e ON e.id=d.disciplina_id))))
     FROM (SELECT * FROM rc_grupos WHERE conjunto_id=c.id AND ativo=1 ORDER BY nome,id) AS g))) AS x
-  FROM rc_conjuntos AS c JOIN ins_habilitacoes AS h ON h.id=c.habilitacao_id WHERE c.estado='ATIVO' ORDER BY coalesce(h.ordem_principal,99),h.nome,c.curriculo_codigo)))) AS dados WHERE ${MARCA}`;
+  FROM rc_conjuntos AS c JOIN ins_habilitacoes AS h ON h.id=c.habilitacao_id WHERE c.estado='ATIVO' ORDER BY coalesce(h.ordem_principal,99),h.nome,c.curriculo_codigo)))) AS dados`;
+export const CONSULTA_CONTAGEM=`${REGRAS_ATIVAS} WHERE ${MARCA}`;
+// A mesma projeção sem login (RC-R13): GET /api/catalogo/regras, no portal do
+// aluno. A pergunta não aceita dado nenhum e a resposta só tem regras.
+export async function regrasPublicas(db){const r=await db.prepare(REGRAS_ATIVAS).first();return JSON.parse(r.dados);}
 
 // Conferência do histórico pela GRADIP Bridge: os conjuntos ATIVO na forma que
 // o motor do Gerenciador de Diplomas usa, mais o tipo de cada disciplina no

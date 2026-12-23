@@ -36,10 +36,11 @@ test('Regras curriculares e contagem de créditos no Chromium: rascunho, ativaç
  await p.getByRole('button',{name:'Salvar rascunho'}).click();await p.getByText('Rascunho salvo.',{exact:true}).waitFor();
  await p.getByRole('button',{name:'Ativar',exact:true}).click();await p.getByText('Conjunto ativado. Ele passa a valer para a contagem dos alunos.',{exact:true}).waitFor();
  assert.deepEqual(await c.db.prepare("SELECT estado,origem,curriculo_codigo FROM rc_conjuntos").all().then(r=>r.results),[{estado:'ATIVO',origem:'PORTAL',curriculo_codigo:CURRICULO}]);
- // Aluno: escolhe a habilitação, informa os números e vê o resultado; nada é gravado.
- await s.goto(aluno+'/#/aluno/contagem-creditos');await s.getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();
+ // Aluno, sem login: escolhe o currículo, informa os números e vê o resultado; nada é gravado.
+ await s.goto(aluno+'/#/aluno/contagem-creditos');await s.locator('[data-contagem-host] select').waitFor();assert.deepEqual((await s.context().cookies(aluno)).filter(x=>/sessao/.test(x.name)),[],'sem login');
  assert.equal(await s.locator('.beta-label').innerText(),'SERVIÇO CONECTADO');
- await s.locator(`[data-cc-hab="${BACHARELADO}"]`).check();
+ // Com um currículo cadastrado só, ele já vem escolhido.
+ assert.ok((await s.locator('[data-cc-curriculo="0"]').locator('option:checked').innerText()).includes(CURRICULO));
  await s.getByLabel('Créditos-aula eletivos').fill('25');await s.getByLabel('Créditos-aula livres').fill('6');
  const posts=[];s.on('request',r=>{if(r.method()==='POST')posts.push(r.url());});const antes=(await c.db.prepare('SELECT count(*) AS n FROM aud_eventos').first()).n;
  await s.getByRole('button',{name:'Ver o que falta para me formar'}).click();

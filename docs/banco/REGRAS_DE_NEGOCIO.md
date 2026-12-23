@@ -476,6 +476,7 @@ O evento (`aud_eventos`) também não guarda nome, Nº USP nem e-mail do aluno, 
 | RC-R10 | No máximo um requisito numérico ativo por critério no mesmo conjunto | F13 | CI | Confirmado | vigente | RC.CONJUNTO.SALVAR | rc_requisitos_numericos | DDL |
 | RC-R11 | Rascunho que não serve mais é descartado (passa a INATIVO, sem apagar): a lista fica limpa e o histórico preservado | B6 (01/12/2026), proposta técnica sobre o legado, que só apagava linhas | CI | Proposto | vigente (portal) | RC.CONJUNTO.INATIVAR | rc_conjuntos | P4 |
 | RC-R12 | A planilha REGRAS_CURRICULARES entra pelo operador, com plano antes (ImportarPessoas.ps1 -Regras): conjunto novo é inserido com o estado da planilha; conjunto que já existe na base não é sobrescrito; habilitação, currículo e campo do leitor que não forem achados viram divergência e nada é gravado | B6 (01/12/2026), molde da carga de disciplinas (EC-R20) | CI | Confirmado | vigente (portal) | — | rc_conjuntos, rc_requisitos_numericos, rc_grupos, rc_disciplinas_regra | P4 (laboratório) |
+| RC-R13 | A contagem de créditos é aberta a qualquer pessoa, sem login: `GET /api/catalogo/regras`, só no portal do aluno, devolve os conjuntos ATIVO (RC-R01) sem observação interna e não aceita dado nenhum na pergunta (RC-R07). A pessoa escolhe o currículo numa lista com todos os cadastrados e ativos | Decisão do responsável (23/12/2026), rodada 216 | DR | Confirmado | vigente (portal) | — (rota pública de leitura) | rc_conjuntos | P4 |
 
 ### 5.16 Grade horária (`gh`)
 

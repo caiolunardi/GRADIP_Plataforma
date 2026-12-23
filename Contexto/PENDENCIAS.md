@@ -736,3 +736,8 @@ Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingress
 
 - [ ] Futuro, ideia do responsável: opção na conta da pessoa para carregar a animação completa mesmo sem placa de vídeo (EXT-30).
 - [ ] Medir num computador de escritório com vídeo Intel.
+
+## Contagem e grade públicas (rodada 216)
+
+- [ ] Contagem com login puxando o histórico do aluno: espera o acesso ao Replicado.
+- [ ] Grade pública com os dados reais do B11: `#/aluno/grade-aluno` já abre sem login, mas mostra o retrato da planilha 2027/1 e um 2026/2 fictício. Falta decidir quando a grade passa a aparecer para os alunos (DP-29).
