@@ -29,11 +29,12 @@ function criarPontos(){
  return l;
 }
 
+// Sem regiões, o cérebro aparece adormecido: só a forma, sem números.
 // dados: {pct, falta, regioes:[{chave,nome,pct,emCurso,texto,cumprido}]}
 export function criarCerebro(dados,aoEscolher){
  pontos??=criarPontos();
  const tela=document.createElement('canvas'),g=tela.getContext('2d'),dpr=Math.max(2,Math.min(3,devicePixelRatio||1));tela.width=W*dpr;tela.height=H*dpr;tela.className='cerebro';
- const regiao=REGIOES.map(k=>dados.regioes.find(x=>x.chave===k)??null),cor=dados.pct===100?VERDE:CIANO,brilho=[0,0,0,0,0,0],zonas=[];
+ const dorme=!dados.regioes.length,regiao=REGIOES.map(k=>dados.regioes.find(x=>x.chave===k)??null),cor=dados.pct===100?VERDE:CIANO,brilho=[0,0,0,0,0,0],zonas=[];
  const proj=new Float32Array(pontos.length*3),fonte=(p,t)=>`${p} ${t}px system-ui,-apple-system,"Segoe UI",Arial,sans-serif`;
  // Um estilo por cor e transparência, em 24 passos: evita montar 10 mil textos por quadro.
  const estilos=new Map(),estilo=(c,a)=>{const n=Math.max(0,Math.min(24,Math.round(a*24))),k=c+n;let v=estilos.get(k);if(!v)estilos.set(k,v=`rgba(${c},${n/24})`);return v;};
@@ -59,7 +60,7 @@ export function criarCerebro(dados,aoEscolher){
   for(let i=0;i<pontos.length;i++){
    const p=pontos[i],X=p.x*a+p.z*b,Z=-p.x*b+p.z*a,P=p.y*d+Z*c,k=5/(5+P),x=172+X*esc*k,y=134-(p.y*c-Z*d)*esc*k;proj[i*3]=x;proj[i*3+1]=y;proj[i*3+2]=P;
    const v=brilho[p.r],frente=lim(.62-P*.62,.09,1),m=regiao[p.r],feito=(m?.pct??0)*f,curso=feito+(m?.emCurso??0)*f;
-   let c1=APAGADO,al=frente*.4*p.f,s=1.05*k;
+   let c1=dorme?CIANO:APAGADO,al=frente*(dorme?.5:.4)*p.f,s=1.05*k;
    if(p.o<feito){c1=CORES[p.r];al=frente*p.f;s=1.35*k;if(p.s>.985){c1=CLARO;s+=.8+.8*Math.sin(fase*4+p.x*9);}else if(feito-p.o<4&&m.pct<100){c1=CLARO;al=frente*(.6+.4*Math.sin(fase*5));s=1.7*k;}}
    else if(p.o<curso){c1=AMBAR;al=frente*(.5+.3*Math.sin(fase*4-p.o*.1));s=1.3*k;}
    if(v>.02){s*=1+.4*v;al=Math.min(1,al*(1+.8*v)+.1*v*frente);if(i%3===0){const h=s*2.4;g.fillStyle=estilo(CORES[p.r],.13*v*frente);g.beginPath();g.arc(x,y,h,0,VOLTA);g.fill();}}
@@ -70,6 +71,7 @@ export function criarCerebro(dados,aoEscolher){
   // Pulsos correndo pelas dobras já acesas.
   for(let i=0;i<9;i++){const n=fase*2+i*.3,j=(i*577+Math.floor(n)*131)%8600,p=pontos[j],w=n%1;if(p.o>(regiao[p.r]?.pct??0)*f||proj[j*3+2]>.2)continue;g.strokeStyle=`rgba(${CORES[p.r]},${(1-w)*.8})`;g.lineWidth=1;g.beginPath();g.arc(proj[j*3],proj[j*3+1],2+w*13,0,VOLTA);g.stroke();}
   g.globalCompositeOperation='source-over';g.fillStyle='rgba(0,0,0,.13)';for(let y=0;y<H;y+=3)g.fillRect(0,y,W,1);
+  if(dorme)return;
   const surge=suave((t-1)/.8);numero(f);g.globalAlpha=surge;zonas.length=0;
   [0,1,2,3,4,5].sort((x,y)=>brilho[x]-brilho[y]).forEach(i=>{if(regiao[i])rotulo(i,proje,f);});g.globalAlpha=1;
  }
@@ -115,6 +117,7 @@ export function criarCerebro(dados,aoEscolher){
  document.addEventListener('visibilitychange',animar);
  // Rolado para fora ou com a janela minimizada, o desenho para.
  new IntersectionObserver(l=>{visivel=l.at(-1).isIntersecting;animar();}).observe(tela);
+ if(dorme){tela.setAttribute('aria-hidden','true');return {tela,animar};}
  tela.setAttribute('role','img');
  tela.setAttribute('aria-label',`${dados.pct}% concluído, ${dados.falta}. ${dados.regioes.map(r=>`${r.nome}: ${r.pct}%, ${r.texto}`).join('. ')}.`);
  return {tela,animar};

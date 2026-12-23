@@ -207,6 +207,18 @@ O servidor do GRADIP não acessa o Júpiter. Quem busca é a extensão, no naveg
 5. O portal envia ao servidor, que aplica as regras ativas e grava a análise com o login da pessoa.
 6. A pessoa confere e confirma. APTO, NÃO APTO e CONFERIR são apoio; a etapa não avança sozinha.
 
+### Primeira parte: progresso na ficha (0.4.0)
+
+Só mostra; não grava. Na ficha de quem tem vínculo de aluno (Comunidade IPUSP), o botão "Ver progresso no Júpiter" abre um quadro da própria extensão (`painel.html?ficha`), que busca o aluno e analisa todas as habilitações abertas.
+
+- **A página do portal não recebe o resultado.** O quadro é da extensão, e o navegador impede que a página o leia. Do portal para o quadro vão o tema e o número USP; do quadro para o portal, só "pronto" e a altura.
+- O quadro só obedece à página do portal, e o portal só ouve o quadro da extensão (origem e janela conferidas dos dois lados).
+- O CSP do portal passa a aceitar um único endereço a mais em `frame-src`: o desse quadro.
+- Cada busca gera um histórico novo no Júpiter, com outro código de autenticidade. Por isso ela depende do clique; abrir a ficha não busca nada.
+- Vale o número USP gravado na ficha, não o que está sendo digitado.
+- Sem a extensão, ou com uma versão antiga, a ficha avisa depois de 4 segundos.
+- Os passos 4 a 6 acima, com gravação no servidor, continuam por fazer.
+
 Limites:
 
 - A extensão aceita pedidos só do endereço exato do Portal dos Servidores e só para esta consulta.

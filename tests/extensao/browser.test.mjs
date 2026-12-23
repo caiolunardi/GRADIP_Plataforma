@@ -51,6 +51,10 @@ before(async()=>{
   const host=q.headers.host.split(':')[0],u=new URL(q.url,'https://'+host),html=(t,c={})=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8',...c});r.end('<!doctype html><meta charset="utf-8">'+t);};
   if(host===new URL(PORTAL).hostname){
    if(u.pathname==='/entrar')return html('<h1>Portal fictício, conectado</h1>',{'content-security-policy':CSP,'set-cookie':'__Host-gradip_sessao=token-ficticio; Path=/; Max-Age=600; HttpOnly; Secure; SameSite=Strict'});
+   // Os módulos verdadeiros do portal, sem build: a ficha do aluno com o quadro.
+   if(/^\/(?:src\/(?:ui|design)|shared|extensao\/bridge)\/[\w.-]+\.(?:js|mjs|css)$/.test(u.pathname)){r.writeHead(200,{'content-type':u.pathname.endsWith('.css')?'text/css':'text/javascript'});return r.end(readFileSync(new URL('../..'+u.pathname,import.meta.url)));}
+   if(u.pathname==='/ficha.js'){r.writeHead(200,{'content-type':'text/javascript'});return r.end("import {redesenharComProgresso as d} from '/src/ui/progresso-curso.js';window.ficha=(html,aluno)=>d(document.querySelector('section'),html,aluno);");}
+   if(u.pathname==='/ficha')return html('<link rel="stylesheet" href="/src/design/pessoas.css"><section data-pessoas-host></section><script type="module" src="/ficha.js"></script>',{'content-security-policy':CSP});
    if(u.pathname==='/sair')return html('<h1>Portal fictício, saiu</h1>',{'set-cookie':'__Host-gradip_sessao=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict'});
    if(!u.pathname.startsWith('/api/'))return html('<h1>Portal fictício</h1>',{'content-security-policy':CSP});
    let corpo='';q.on('data',x=>corpo+=x).on('end',()=>{
@@ -173,4 +177,29 @@ test('Trocar de conta ou sair do portal apaga o que estava na tela',{timeout:600
  const portal=await ctx.newPage();await portal.goto(PORTAL+'/sair');await portal.close();await tela(jupiter,'Entre no portal').waitFor();
  await esperar(()=>fundo.evaluate(async()=>!JSON.stringify(await chrome.storage.session.get()).includes('Fict')),'memória limpa');
  assert.deepEqual(estado.erros,[]);
+});
+
+test('Ficha do aluno no portal: um clique busca, analisa e mostra o cérebro; a página não recebe nada do histórico',async()=>{
+ estado.jupiterLogado=true;estado.conta='conta-1';estado.porHabilitacao={0:pdfDe(alunoFicticio({completo:true,habilitacao:'0'}))};estado.pdf=pdfDe(alunoFicticio({emCurso:true}));
+ const p=await ctx.newPage();await p.goto(PORTAL+'/entrar');if(!jupiter||jupiter.isClosed())jupiter=await ctx.newPage();await jupiter.goto(historico());await p.goto(PORTAL+'/ficha');await p.bringToFront();
+ await p.evaluate(()=>{window.recebidas=[];addEventListener('message',e=>recebidas.push(e.data));});
+ await p.waitForFunction(()=>window.ficha);const abrirFicha=(html,a)=>p.evaluate(([h,x])=>window.ficha(h,x),[html,a]);
+ await abrirFicha('<p>Lista</p>',null);assert.equal(await p.locator('.pes-progresso').count(),0,'só na ficha de aluno');
+ const antes=estado.pdfs.length,aluno={id:'a',nusp:'00000000'};await abrirFicha('<p>Ficha</p>',aluno);
+ const naFicha=()=>p.frames().find(f=>f.url().endsWith('/painel.html?ficha'));
+ assert.ok(!naFicha());assert.equal(estado.pdfs.length,antes,'abrir a ficha não gera histórico');
+ await p.getByRole('button',{name:'Ver progresso no Júpiter'}).click();
+ const cer=await esperar(async()=>{const f=naFicha();return f&&await f.locator('canvas.cerebro').count()?f.locator('canvas.cerebro'):null;},'cérebro na ficha');
+ assert.match(await cer.getAttribute('aria-label'),/^95% concluído/);assert.equal(estado.pdfs.length,antes+2,'um histórico por habilitação aberta');
+ assert.equal(await naFicha().getByRole('button',{name:'Analisar outro aluno'}).count(),0);assert.equal(await naFicha().locator('header').isVisible(),false);
+ // O quadro segue o tema do portal, não o do computador (aqui, escuro).
+ const texto=()=>naFicha().evaluate(()=>getComputedStyle(document.body).color);assert.equal(await texto(),'rgb(23, 34, 45)');
+ await p.evaluate(()=>{document.documentElement.dataset.theme='dark';});await esperar(async()=>await texto()==='rgb(247, 243, 239)','tema do portal');
+ // A ficha se redesenha ao salvar; o resultado do mesmo aluno continua.
+ await abrirFicha('<p>Ficha salva</p>',aluno);assert.equal(await cer.count(),1);assert.equal(estado.pdfs.length,antes+2);
+ const recebidas=await p.evaluate(()=>recebidas);assert.ok(recebidas.length);
+ assert.ok(recebidas.every(m=>Object.entries(m).every(([k,v])=>k==='tipo'?['pronto','tamanho'].includes(v):['altura','mini'].includes(k)&&typeof v!=='string')),'só avisos de tamanho chegam à página');
+ // Outra pessoa: nada da anterior fica.
+ await abrirFicha('<p>Outra</p>',{id:'b',nusp:'11111111'});await esperar(()=>!naFicha(),'quadro anterior retirado');await p.getByRole('button',{name:'Ver progresso no Júpiter'}).waitFor();
+ await p.close();
 });
