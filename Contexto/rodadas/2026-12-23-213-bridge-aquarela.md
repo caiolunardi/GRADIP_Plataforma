@@ -20,3 +20,7 @@ Medido no contêiner, sem placa de vídeo (pior caso): 7 quadros por segundo na 
 ## Publicação
 
 Pacote novo da extensão e publicação do portal, que usa o mesmo desenho na ficha. Sem migration e sem mudança no adaptador.
+
+## Falha da CI depois do envio
+
+`e84a9f4` falhou em "Janela: arrasta… fecha no Esc". A janela fechava; o Chromium é que perdia a confirmação da tecla quando o quadro sumia antes dela, e o Playwright esperava até o limite. Reproduzido prendendo o quadro no `keydown` e fechando a janela por fora: mesmo erro. O teste passou a conferir só se a janela fechou (`fechaCom`) e continua falhando se o Esc não fechar. A extensão não mudou, então o pacote 0.5.0 é o mesmo.

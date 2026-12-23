@@ -35,6 +35,13 @@ async function clicar(aba,name){
  let antes='';await esperar(async()=>{const c=await caixa(aba),dentro=await quadro(aba).evaluate(()=>innerHeight),agora=JSON.stringify(c),ok=agora===antes&&Math.abs(c.height-dentro)<1;antes=agora;return ok;},'janela parada');
  await (typeof name==='string'||name instanceof RegExp?botao(aba,name):name).click();
 }
+// Fechar destrói o quadro que recebeu a tecla ou o clique. Se ele some antes de o
+// Chromium confirmar a entrada, essa confirmação nunca chega e o Playwright espera
+// até o limite, com a janela já fechada. O que se confere é a janela ter fechado.
+async function fechaCom(aba,acao,texto){
+ let falha;acao().catch(e=>{falha=e;});
+ await esperar(()=>!quadro(aba),texto).catch(e=>{throw falha??e;});
+}
 // O Playwright não alcança a barra do navegador: dispara o clique do ícone.
 const icone=aba=>fundo.evaluate(async u=>{const [t]=await chrome.tabs.query({url:u});chrome.action.onClicked.dispatch(t);},aba.url().split('?')[0].split('#')[0]+'*');
 const abrir=async aba=>{await icone(aba);await esperar(()=>quadro(aba),'janela aberta');};
@@ -145,10 +152,10 @@ test('Janela: arrasta, minimiza, volta depois de trocar de página e fecha no X,
  await clicar(jupiter,quadro(jupiter).locator('#pilula'));await tela(jupiter,'Faltam 2 requisitos para se formar.').waitFor();await esperar(async()=>Math.abs((await caixa(jupiter)).x-depois.x)<3,'mesmo lugar');
  // A página não manda na janela.
  await jupiter.evaluate(()=>window.postMessage({tipo:'fechar'},'*'));await jupiter.waitForTimeout(200);assert.ok(quadro(jupiter));
- await clicar(jupiter,'Fechar');await esperar(()=>!quadro(jupiter),'fechou no X');
+ await fechaCom(jupiter,()=>clicar(jupiter,'Fechar'),'fechou no X');
  await esperar(()=>fundo.evaluate(async()=>!Object.values(await chrome.storage.session.get()).some(v=>v.aluno)),'dados do aluno apagados');
  await abrir(jupiter);await quadro(jupiter).locator('#nusp').waitFor();assert.equal(await tela(jupiter,'Aluna Fictícia da Silva').count(),0);
- await quadro(jupiter).locator('#nusp').press('Escape');await esperar(()=>!quadro(jupiter),'fechou no Esc');
+ await fechaCom(jupiter,()=>quadro(jupiter).locator('#nusp').press('Escape'),'fechou no Esc');await jupiter.keyboard.up('Escape');
  await abrir(jupiter);await jupiter.locator('h1').click();await jupiter.keyboard.press('Escape');await esperar(()=>!quadro(jupiter),'fechou no Esc da página');
  await abrir(jupiter);await icone(jupiter);await esperar(()=>!quadro(jupiter),'fechou no ícone');
 });
