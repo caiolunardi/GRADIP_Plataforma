@@ -8,9 +8,20 @@ const cabe=url=>podeLer(url)||!!url?.startsWith(PORTAL+'/');
 const chave=id=>'janela-'+id,esquecer=id=>chrome.storage.session.remove([chave(id),'dados-'+id]);
 const lembrar=(id,v={})=>chrome.storage.session.set({[chave(id)]:v});
 
+// A janela tem o tema do portal, também no Júpiter. Sem aba do portal, vale o
+// último visto; sem nenhum, o do computador.
+const TEMAS=['light','dark'];
+async function temaDoPortal(){
+ for(const a of await chrome.tabs.query({url:PORTAL+'/*'})){
+  const [r]=await chrome.scripting.executeScript({target:{tabId:a.id},func:()=>document.documentElement.dataset.theme}).catch(()=>[]);
+  if(TEMAS.includes(r?.result)){await chrome.storage.session.set({tema:r.result});return r.result;}
+ }
+ return (await chrome.storage.session.get('tema')).tema??null;
+}
 async function naAba(id,alternar,posicao){
+ const tema=await temaDoPortal().catch(()=>null);
  await chrome.scripting.executeScript({target:{tabId:id},files:['janela.js']});
- const [r]=await chrome.scripting.executeScript({target:{tabId:id},args:[alternar,posicao??null],func:(a,p)=>a?globalThis.gradipJanela.alternar(p):(globalThis.gradipJanela.abrir(p),true)});
+ const [r]=await chrome.scripting.executeScript({target:{tabId:id},args:[alternar,posicao??null,tema],func:(a,p,t)=>a?globalThis.gradipJanela.alternar(p,t):(globalThis.gradipJanela.abrir(p,t),true)});
  return r?.result;
 }
 chrome.action.onClicked.addListener(async aba=>{
@@ -40,6 +51,7 @@ chrome.runtime.onMessage.addListener((m,de,responder)=>{
   if(!de.url?.startsWith(chrome.runtime.getURL('painel.html'))||!Object.hasOwn(PEDIDOS,m.pedido))return;
   PEDIDOS[m.pedido]().then(resultado=>responder({resultado}),e=>responder({codigo:e.codigo??'FALHA'}));return true;
  }
+ if(m?.tipo==='tema'){if(TEMAS.includes(m.tema)&&de.tab.url?.startsWith(PORTAL+'/'))chrome.storage.session.set({tema:m.tema});return;}
  if(m?.tipo==='fechou')esquecer(de.tab.id);
  else if(m?.tipo==='posicao'&&Number.isFinite(m.x)&&Number.isFinite(m.y))lembrar(de.tab.id,{x:m.x,y:m.y});
 });

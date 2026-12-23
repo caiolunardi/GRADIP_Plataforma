@@ -279,7 +279,7 @@ function cerebro(r){
   else{
    // Na ficha, pequeno e ao lado do número; o texto troca com a região apontada.
    const n=el('b'),nome=el('span'),falta=el('small');
-   const dizer=x=>{n.textContent=(x??p).pct+'%';nome.textContent=x?x.nome:'concluído';falta.textContent=x?x.texto:p.falta;falta.className=(x?x.cumprido:p.pct===100)?'ok':'falta';};dizer(null);
+   const dizer=x=>{n.textContent=x?.naoLido?'?':(x??p).pct+'%';nome.textContent=x?x.nome:'concluído';falta.textContent=x?x.texto:p.falta;falta.className=(x?x.cumprido:p.pct===100)?'ok':'falta';};dizer(null);
    c={...criarCerebro(p,{aoEscolher:mostrarRequisito,aoFocar:dizer,discreto:true,claro:temaClaro})};
    c.tela=el('div',{classe:'progresso'},c.tela,el('div',{'aria-hidden':'true'},n,nome,falta));
   }
@@ -366,12 +366,21 @@ async function retomar(){
 
 // A sessão é conferida ao voltar à janela, quando uma aba do portal muda e de
 // tempos em tempos: sair do portal encerra também a extensão.
+// Tema do portal (fundo.js); na ficha, quem diz é a própria página.
+function vestir(t){
+ if(t!=='light'&&t!=='dark')return;
+ document.documentElement.style.colorScheme=t;cerebros.get(s.resultados?.[s.guia])?.animar();if(!FICHA)moldura({tipo:'tema',tema:t});
+}
+if(!FICHA){
+ chrome.storage.session.onChanged.addListener(m=>vestir(m.tema?.newValue));
+ vestir((await chrome.storage.session.get('tema')).tema);
+}
 if(FICHA){
  document.body.classList.add('ficha');
  addEventListener('message',e=>{
   // Só a página do portal, e só estes três avisos: tema, mouse fora e número USP.
   if(e.source!==parent||e.origin!==PORTAL)return;
-  if(e.data?.tipo==='tema'&&['light','dark'].includes(e.data.tema)){document.documentElement.style.colorScheme=e.data.tema;cerebros.get(s.resultados?.[s.guia])?.animar();return;}
+  if(e.data?.tipo==='tema'){vestir(e.data.tema);return;}
   if(e.data?.tipo==='saiu'){document.querySelector('canvas.cerebro')?.dispatchEvent(new Event('pointerleave'));return;}
   if(e.data?.tipo!=='analisar'||!/^\d{4,15}$/.test(e.data.nusp))return;
   if(pedido===e.data.nusp)return;

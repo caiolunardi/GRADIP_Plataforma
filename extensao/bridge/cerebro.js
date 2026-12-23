@@ -36,7 +36,8 @@ function criarPontos(){
 
 // Sem regiões, o cérebro aparece adormecido: só a forma, sem números.
 // opcoes: aoEscolher(chave), aoFocar(região ou null), discreto, claro() diz o tema.
-// dados: {pct, falta, regioes:[{chave,nome,pct,emCurso,texto,cumprido}]}
+// dados: {pct, falta, regioes:[{chave,nome,pct,emCurso,texto,cumprido,naoLido}]}
+// Região não lida mostra "?": 0% diria que o aluno não fez nada.
 export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>false}={}){
  pontos??=criarPontos();
  const {W,H,cx,cy,esc:ESC,k:E}=discreto?DISCRETO:GRANDE;let C=ESCURO,CORES=C.cores,dia=false;
@@ -92,7 +93,7 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   const m=regiao[i],v=brilho[i],[ax,ay,lado]=ROTULOS[i],c=CORES[i],algum=Math.max(...brilho);
   // Os hemisférios são espelhados: aponta para o que está de frente.
   let p=proje(...ANCORAS[i]);if(p[2]>0)p=proje(ANCORAS[i][0],ANCORAS[i][1],-ANCORAS[i][2]);
-  const pct=Math.floor(m.pct*f)+'%'+(m.cumprido&&f>.99?' ✓':'');g.font=fonte(600,11.5);let w=g.measureText(m.nome).width;g.font=fonte(700,14);w=Math.max(w,g.measureText(pct).width);if(v>.3){g.font=fonte(600,11.5);w=Math.max(w,g.measureText(m.texto).width);}
+  const pct=m.naoLido?'?':Math.floor(m.pct*f)+'%'+(m.cumprido&&f>.99?' ✓':'');g.font=fonte(600,11.5);let w=g.measureText(m.nome).width;g.font=fonte(700,14);w=Math.max(w,g.measureText(pct).width);if(v>.3){g.font=fonte(600,11.5);w=Math.max(w,g.measureText(m.texto).width);}
   const x0=lim(lado==='right'?ax-w:lado==='center'?ax-w/2:ax,9,W-9-w),alto=v>.3?47:31,cx=x0+(lado==='center'?w/2:Math.min(16,w/2)),acima=p[1]<ay;
   g.globalAlpha*=v>.02?1:1-.45*algum;linha(p,[cx,acima?ay-12:ay+20],c,.65+.35*v);g.fillStyle=`rgb(${c})`;g.beginPath();g.arc(p[0],p[1],2.4+2*v,0,VOLTA);g.fill();
   if(v>.3){g.fillStyle=`rgba(${C.caixa},.92)`;g.strokeStyle=`rgba(${c},${v})`;g.lineWidth=1.2;g.shadowColor=`rgba(${c},${dia?.35:.8})`;g.shadowBlur=12*v;g.beginPath();g.roundRect(x0-7,ay-14,w+14,alto+5,7);g.fill();g.stroke();g.shadowBlur=0;}
@@ -132,6 +133,6 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
  new IntersectionObserver(l=>{visivel=l.at(-1).isIntersecting;animar();}).observe(tela);
  if(dorme){tela.setAttribute('aria-hidden','true');return {tela,animar};}
  tela.setAttribute('role','img');
- tela.setAttribute('aria-label',`${dados.pct}% concluído, ${dados.falta}. ${dados.regioes.map(r=>`${r.nome}: ${r.pct}%, ${r.texto}`).join('. ')}.`);
+ tela.setAttribute('aria-label',`${dados.pct}% concluído, ${dados.falta}. ${dados.regioes.map(r=>`${r.nome}: ${r.naoLido?'':r.pct+'%, '}${r.texto}`).join('. ')}.`);
  return {tela,animar};
 }

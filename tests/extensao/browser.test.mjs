@@ -207,3 +207,14 @@ test('Ficha do aluno no portal: um clique busca, analisa e mostra o cérebro; a 
  await abrirFicha('<p>Outra</p>',{id:'b',nusp:'11111111'});await esperar(()=>!naFicha(),'quadro anterior retirado');await p.getByRole('button',{name:'Buscar no Júpiter'}).waitFor();
  await p.close();
 });
+
+test('Tema: a janela acompanha o do portal na hora, também no Júpiter, e não o do computador',async()=>{
+ const p=await ctx.newPage();await p.goto(PORTAL+'/entrar');await p.goto(PORTAL+'/ficha');await p.evaluate(()=>{document.documentElement.dataset.theme='light';});
+ const cor=aba=>quadro(aba).evaluate(()=>getComputedStyle(document.body).color),fundoDaJanela=aba=>quadro(aba).frameElement().then(e=>e.evaluate(x=>getComputedStyle(x.parentElement).backgroundColor));
+ const CLARO='rgb(23, 34, 45)',ESCURO='rgb(247, 243, 239)';
+ await abrir(p);await esperar(async()=>await cor(p)===CLARO,'abre clara');assert.match(await fundoDaJanela(p),/247, 250, 253/);await foto(p,'9-tema-claro');
+ await jupiter.bringToFront();if(quadro(jupiter)){await icone(jupiter);await esperar(()=>!quadro(jupiter));}await abrir(jupiter);await esperar(async()=>await cor(jupiter)===CLARO,'clara no Júpiter');
+ await p.evaluate(()=>{document.documentElement.dataset.theme='dark';});
+ for(const a of [p,jupiter]){await esperar(async()=>await cor(a)===ESCURO,'escurece junto');await esperar(async()=>/9, 20, 29/.test(await fundoDaJanela(a)),'moldura escura');}
+ await p.close();await icone(jupiter);
+});

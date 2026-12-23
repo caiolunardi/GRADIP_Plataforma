@@ -62,7 +62,7 @@ flowchart LR
 
 No lugar do painel lateral, que dividia a tela, a extensão põe uma janela translúcida sobre a página.
 
-- `janela.js` roda na página e só cuida da moldura: abrir, mover, minimizar e fechar. Não lê nada dela.
+- `janela.js` roda na página e só cuida da moldura: abrir, mover, minimizar e fechar. Da página, lê só o tema claro ou escuro do portal, para acompanhá-lo.
 - O conteúdo é `painel.html` num quadro da própria extensão, que a página não consegue ler. Só o Júpiter e o portal podem recebê-lo (`web_accessible_resources`). A moldura só obedece a mensagens desse quadro.
 - `fundo.js` abre e fecha pelo ícone e refaz a janela quando a página muda, porque a navegação apaga tudo na aba. Para isso, o resultado fica em `chrome.storage.session`: memória do navegador, fora do disco, apagada ao fechar a janela, a aba ou o navegador, e devolvida só à mesma conta do portal.
 - Os pedidos ao portal saem de `fundo.js`. **Dentro do quadro, o navegador não envia o cookie do portal na janela privada**, por tratá-lo como de terceiros (medido no Chromium em 23/12/2026).
