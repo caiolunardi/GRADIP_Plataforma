@@ -16,3 +16,26 @@
 [data-regras-host] .table-scroll select{min-width:10rem}
 /* Botões quebram linha em telas estreitas em vez de passar da largura (320px com fontes da CI). */
 :is([data-regras-host],[data-contagem-host]) .btn{max-width:100%;white-space:normal;text-align:center}
+
+/* Cérebro do progresso, na contagem do aluno. No celular ocupa a largura toda. */
+[data-contagem-host] .cc-progresso{display:grid;gap:.75rem;align-content:start}
+.app-shell[data-design-system] [data-contagem-host] .cc-progresso h2{margin:0}
+[data-contagem-host] .cc-palco .cerebro{display:block;width:100%;max-width:430px;margin-inline:auto;aspect-ratio:350/320;border:1px solid var(--gradip-border);border-radius:14px;touch-action:pan-y}
+.app-shell[data-design-system] [data-contagem-host] .cc-nota{margin:0;color:var(--gradip-text-muted);font-size:.9rem}
+[data-contagem-host] .cc-abas{display:flex;flex-wrap:wrap;gap:.5rem}
+[data-contagem-host] :is(.cc-abas,.cc-faixa)[hidden]{display:none}
+[data-contagem-host] .cc-aba{min-height:44px;padding:.4rem .9rem;border:1px solid var(--gradip-border);border-radius:99px;background:none;color:inherit;font:inherit;font-weight:600}
+[data-contagem-host] .cc-aba[aria-pressed=true]{border-color:var(--gradip-primary);box-shadow:inset 0 0 0 1px var(--gradip-primary)}
+[data-contagem-host] .cc-faixa{position:sticky;top:0;z-index:5;height:0}
+[data-contagem-host] .cc-faixa-botao{position:absolute;inset:0 0 auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .6rem;min-height:48px;padding:.55rem .9rem .75rem;border:1px solid var(--gradip-border);border-radius:0 0 14px 14px;background:var(--gradip-surface-elevated);color:var(--gradip-text);font:inherit;text-align:left;box-shadow:0 8px 20px rgba(8,20,32,.18)}
+[data-contagem-host] .cc-faixa-botao strong{font-size:1.25rem;font-variant-numeric:tabular-nums}
+[data-contagem-host] .cc-faixa-botao i{position:absolute;inset:auto .9rem .35rem;height:4px;border-radius:9px;background:linear-gradient(90deg,var(--gradip-primary) var(--cc-pct,0%),var(--gradip-border) 0)}
+@media(max-width:479px){[data-contagem-host] .cc-palco{margin-inline:-12px}}
+/* A faixa não cobre o campo que recebe o foco. */
+[data-contagem-host] :is(input,select,button){scroll-margin-top:72px}
+@media(min-width:1180px){
+ [data-contagem-host]:has(>.cc-progresso){display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:1rem;align-items:start}
+ [data-contagem-host]:has(>.cc-progresso)>*{grid-column:1}
+ [data-contagem-host]>.cc-progresso{grid-column:2;grid-row:1/span 40;position:sticky;top:1rem}
+ [data-contagem-host]>.cc-faixa{display:none}
+}

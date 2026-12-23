@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {criterioDoCampo,novoConjunto,dadosDoConjunto,renderRegras} from '../../src/modules/regras-curriculares.js';
-import {renderContagem,habilitacoesDaContagem} from '../../src/modules/contagem-creditos.js';
+import {renderContagem,habilitacoesDaContagem,progressoDaContagem} from '../../src/modules/contagem-creditos.js';
 import {calcularContagem,errosDoConjunto} from '../../shared/regras-curriculares.mjs';
 
 const conjunto={id:'c1',estado:'ATIVO',habilitacao_id:'h1',habilitacao:'Bacharelado <Psicologia>',curriculo_codigo:'470120100991',semestres_minimos:10,semestres_maximos:18,excedente_eletivas_compensa_livres:1,
@@ -60,4 +60,17 @@ test('Contagem: tela do aluno agrupa por habilitação, escapa e mostra resultad
  assert.ok(!html.includes('<Psicologia>'));assert.ok(html.includes('Nada foi enviado'));assert.ok(!/<form/.test(html));
  assert.ok(renderContagem({conjuntos:[],marcadas:{},curriculo:{}}).includes('ainda não foram publicadas'));
  assert.ok(renderContagem({}).includes('Entre com sua conta'));
+});
+
+test('Contagem: progresso do cérebro segue os créditos e só chega a 100 com tudo cumprido',()=>{
+ const p=ent=>progressoDaContagem(conjunto,calcularContagem(conjunto,ent));
+ const vazio=p({});assert.equal(vazio.pct,0);assert.equal(vazio.falta,'faltam 30 créditos');assert.deepEqual(vazio.regioes.map(r=>r.chave),['eletivas','livres']);
+ // Sobra de eletivas só entra nos livres pela compensação do currículo.
+ const meio=p({requisitos:{r1:'25',r2:'0'}});assert.equal(meio.pct,83);assert.equal(meio.falta,'faltam 5 créditos');assert.equal(meio.regioes[1].texto,'faltam 5');
+ const creditos={requisitos:{r1:'20',r2:'10'}};assert.equal(p(creditos).pct,99,'faltam disciplinas');assert.equal(p(creditos).falta,'créditos completos');
+ const tudo=p({...creditos,disciplinas:{PSA9100:true,PSA9001:true}});assert.equal(tudo.pct,100);assert.equal(tudo.falta,'nada falta');
+ // Obrigatórias são exatas: número maior que o exigido pede conferência.
+ const exato={...conjunto,requisitos:[{id:'r1',rotulo:'Obrigatórias',campo:'creditosPorTipo.obrigatorias.aula',tipo_credito:'OBRIGATORIA',operador:'=',valor:20},{id:'h1',rotulo:'Estágio',campo:'cargaHorariaEstagio',operador:'>=',valor:200}]};
+ const e=progressoDaContagem(exato,calcularContagem(exato,{requisitos:{r1:'22',h1:'50'}}));assert.equal(e.pct,99);assert.equal(e.regioes[0].texto,'conferir');assert.equal(e.regioes[1].texto,'faltam 150 h');
+ assert.equal(progressoDaContagem({requisitos:[]},calcularContagem({requisitos:[]},{})),null);
 });
