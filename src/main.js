@@ -65,7 +65,7 @@ import { definirGradesPublicadas, gradeDefaults, lerSemestreSalvo, rolarCard, sa
 import { criarCargaDaGrade } from "./modules/grade-publicada.js";
 import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
 import { makeAuditPreviewState, acaoAuditoriaDemo } from "./modules/auditoria-preview.js";
-import { renderPage, renderShell, renderModal, telaCheia } from "./pages/render.js";
+import { renderPage, renderShell, renderModal, telaCheia, telaDaGrade } from "./pages/render.js";
 import { captureFocus, restoreFocus, focusPageMain } from "./ui/focus.js";
 import { applyRouteLifecycle } from "./ui/route-lifecycle.js";
 import { makePreviewUiState } from "./ui/view-state.js";
@@ -117,9 +117,9 @@ try{if(trtAtivo())cargaDaGrade=criarCargaDaGrade({aoMudar:({carga,grades})=>{
  state.grade.carga=carga;
  // Só agora se sabe quais semestres existem: relê o último escolhido aqui.
  if(grades?.length){definirGradesPublicadas(grades);const ref=grades[0].ref;state.grade={...state.grade,publicada:true,ref,semestre:String(semestreIdeais(ref)[0]),...lerSemestreSalvo(armazemLocal())};}
- if(telaCheia(state.view))paintPage();
+ if(telaDaGrade(state.view))paintPage();
 }});}catch{console.warn('GRADIP: grade publicada indisponível.');}
-function mountGradePublicada(){if(telaCheia(state.view)&&!['ok','erro'].includes(state.grade.carga))void cargaDaGrade?.carregar();}
+function mountGradePublicada(){if(telaDaGrade(state.view)&&!['ok','erro'].includes(state.grade.carga))void cargaDaGrade?.carregar();}
 function mountGh(){const host=document.querySelector('[data-gh-host]');if(host&&!ghController){host.innerHTML='<p role="alert">Não foi possível abrir a grade horária. Tente novamente mais tarde.</p>';return;}ghController?.montar(host,PAPEL_DA_ROTA[state.view]??'docente');}
 function mountMix(){const host=document.querySelector('[data-mix-host]');if(host&&!mixController){host.innerHTML='<p role="alert">Não foi possível abrir a matrícula dos intercambistas. Tente novamente mais tarde.</p>';return;}mixController?.montar(host,state.view==='gerenciador-intercambio'?'equipe':'aluno');}
 function mountTrp(){const host=document.querySelector('[data-trp-host]');if(host&&!trpController){host.innerHTML='<p role="alert">Não foi possível abrir o serviço. Tente novamente mais tarde.</p>';return;}const filtro=new URLSearchParams(location.hash.split('?')[1]??'').get('estado');trpController?.montar(host,state.view==='gerenciador-trancamento-parcial'?'equipe':'aluno',filtro);}
@@ -533,9 +533,9 @@ document.addEventListener("keydown",event=>{
  Array.from(document.querySelectorAll('[role="tab"][data-tab]'))
   .find(el=>el.dataset.tab===next)?.focus({preventScroll:true});
 });
-// Grade em tela cheia: Esc volta ao portal (com a ficha aberta, o Esc só fecha a ficha).
+// Tela cheia: Esc volta ao portal (com a ficha aberta, só fecha a ficha; num campo, nada).
 document.addEventListener("keydown",event=>{
- if(event.key!=="Escape"||event.defaultPrevented||state.modal||event.target.matches?.("select"))return;
+ if(event.key!=="Escape"||event.defaultPrevented||state.modal||event.target.matches?.("select,input"))return;
  document.querySelector("[data-grade-voltar]")?.click();
 });
 // O rolinho rola o texto do card sob o ponteiro, em qualquer navegador (o card é

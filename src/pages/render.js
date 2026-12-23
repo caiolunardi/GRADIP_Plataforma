@@ -73,8 +73,9 @@ export function renderNavigation(state,groupName="gradip-servidor-menu"){
  }).join("");
 }
 
-// A grade final ocupa a janela inteira e traz o próprio título e a volta ao portal.
-export const telaCheia=view=>['grade','grade-aluno'].includes(view);
+// A grade final e a contagem de créditos ocupam a janela inteira e trazem o próprio título e a volta ao portal.
+export const telaDaGrade=view=>['grade','grade-aluno'].includes(view);
+export const telaCheia=view=>telaDaGrade(view)||(view==='contagem-creditos'&&trtAtivo());
 export function renderShell(state,body){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
@@ -267,7 +268,7 @@ export function renderPage(state){
   case "requests":return renderRequests(state);
   case 'own-requests':return trtAtivo()?meusPedidosHost()+documentosHost():'<section class="panel"><h2>Acompanhe suas solicitações</h2><p>O acompanhamento dos próprios pedidos fica disponível ao entrar na versão conectada do portal.</p></section>';
   case 'regras':return trtAtivo()?regrasHost():'<section class="panel"><h2>Regras curriculares</h2><p>As regras ficam disponíveis na versão conectada do portal dos servidores.</p></section>';
-  case 'contagem':return trtAtivo()?alunoBack(m.id)+contagemHost():renderServicePreview(m);
+  case 'contagem':return trtAtivo()?contagemHost():renderServicePreview(m);
   case 'forms-config':return trtAtivo()?formulariosHost():'<section class="panel"><h2>Formulários e períodos</h2><p>A configuração fica disponível na versão conectada do portal dos servidores.</p></section>';
   case 'setores':return pessoasAtivo()?setoresHost():'<section class="panel"><h2>Setores</h2><p>O cadastro de setores fica com o administrador, na versão conectada do portal.</p></section>';
   case 'busp':return trtAtivo()?buspHost(m.id==='painel-financeiro'?'financeiro':'graduacao'):'<section class="panel"><h2>'+esc(m.title)+'</h2><p>Disponível na versão conectada do portal dos servidores.</p></section>';

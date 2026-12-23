@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {criterioDoCampo,novoConjunto,dadosDoConjunto,renderRegras} from '../../src/modules/regras-curriculares.js';
-import {renderContagem,nomeDoCurriculo,opcoesDaLista,progressoDaContagem} from '../../src/modules/contagem-creditos.js';
+import {renderContagem,curriculosDe,habilitacoesDe,formularios,entradasDe,progressoDaContagem} from '../../src/modules/contagem-creditos.js';
 import {calcularContagem,errosDoConjunto} from '../../shared/regras-curriculares.mjs';
 
 const conjunto={id:'c1',estado:'ATIVO',habilitacao_id:'h1',habilitacao:'Bacharelado <Psicologia>',curriculo_codigo:'470120100991',semestres_minimos:10,semestres_maximos:18,excedente_eletivas_compensa_livres:1,
@@ -53,20 +53,32 @@ test('Contagem: compensação de eletivas nos livres só quando o currículo per
  assert.equal(vazio.requisitos[0].falta,20);assert.equal(vazio.disciplinas[0].cumprida,false);
 });
 
-test('Contagem: a lista traz um item por currículo ativo e não repete a habilitação já escolhida',()=>{
- const c=(id,habilitacao_id,habilitacao,curriculo_codigo)=>({...conjunto,id,habilitacao_id,habilitacao,curriculo_codigo}),conjuntos=[c('a','h1','Bacharelado','470120100262'),c('b','h1','Bacharelado','470120100271'),c('d','h2','Psicólogo','470120000271')];
- assert.equal(nomeDoCurriculo(conjuntos[0]),'Bacharelado · currículo 2026/2 (470120100262)');assert.equal(nomeDoCurriculo(c('x','h1','B','470120100993')),'B · currículo 470120100993','semestre fora de 1 e 2 fica só com o código');
- const um=renderContagem({conjuntos,curriculos:[''],entradas:{}});assert.equal(um.match(/<option value="[^"]/g).length,3);assert.ok(!um.includes('data-cc="outra"')&&!um.includes('data-cc="calcular"'));
- const dois={conjuntos,curriculos:['a',''],entradas:{requisitos:{},disciplinas:{},grupos:{}}};assert.deepEqual(opcoesDaLista(dois,1).map(x=>x.id),['d']);assert.deepEqual(opcoesDaLista(dois,0).map(x=>x.id),['a','b','d']);
- assert.ok(renderContagem({...dois,curriculos:['a']}).includes('data-cc="outra"'));assert.ok(!renderContagem({...dois,curriculos:['a','d']}).includes('data-cc="outra"'),'não há outra habilitação');
+const estado=x=>({conjuntos:[conjunto],curriculo:'',habilitacoes:[],resultado:false,valores:{},disciplinas:{},grupos:{},...x});
+
+test('Contagem: escolhe o currículo, depois as habilitações, e só então abrem os campos',()=>{
+ const c=(id,habilitacao_id,habilitacao,curriculo_codigo)=>({...conjunto,id,habilitacao_id,habilitacao,curriculo_codigo});
+ const conjuntos=[c('a','h1','Bacharelado em Psicologia','470120100262'),c('b','h1','Bacharelado em Psicologia','470120100271'),c('d','h2','Formação de Psicólogo(a)','470120000271'),c('e','h3','Licenciatura em Psicologia','470120200271')];
+ assert.deepEqual(curriculosDe(conjuntos),[{id:'47012271',nome:'2027/1'},{id:'47012262',nome:'2026/2'}]);
+ assert.equal(curriculosDe([c('x','h1','B','470120100993')])[0].nome,'47012993','semestre fora de 1 e 2 fica só com o código');
+ assert.deepEqual(curriculosDe([conjuntos[1],c('y','h1','B','470110100271')]).map(x=>x.nome),['2027/1 (curso 47012)','2027/1 (curso 47011)'],'mesmo ano em dois cursos');
+ const inicio=renderContagem(estado({conjuntos}));assert.ok(!inicio.includes('data-cc-hab')&&!inicio.includes('data-cc-campo'));
+ const s=estado({conjuntos,curriculo:'47012271'});assert.deepEqual(habilitacoesDe(s).map(x=>x.id),['d','b','e']);
+ const marcar=renderContagem(s);assert.equal(marcar.match(/data-cc-hab=/g).length,3);assert.ok(!marcar.includes('data-cc-campo')&&!marcar.includes('data-cc="calcular"'));
+ // Psicólogo e Bacharelado no mesmo formulário; Licenciatura no dela.
+ s.habilitacoes=['h1','h2','h3'];assert.deepEqual(formularios(s).map(x=>[x.id,x.conjuntos.map(y=>y.id)]),[['psicologia',['d','b']],['licenciatura',['e']]]);
+ const html=renderContagem(s);assert.equal(html.match(/data-cc-form="psicologia"/g).length,2,'um campo de cada, sem repetir');assert.equal(html.match(/data-cc-form="licenciatura"/g).length,2);
+ s.valores={psicologia:{'creditosPorTipo.eletivas.aula':'25'}};
+ assert.equal(entradasDe(s,conjuntos[1]).requisitos.r1,'25');assert.equal(entradasDe(s,conjuntos[2]).requisitos.r1,'25');assert.equal(entradasDe(s,conjuntos[3]).requisitos.r1,undefined);
 });
 
-test('Contagem: tela escapa e mostra resultado sem envio nem login',()=>{
- const s={conjuntos:[conjunto],curriculos:[conjunto.id],entradas:{requisitos:{},disciplinas:{},grupos:{}},resultado:[[conjunto,calcularContagem(conjunto,{})]]};
- const html=renderContagem(s);
- assert.ok(!html.includes('<Psicologia>'));assert.ok(html.includes('Nada foi enviado'));assert.ok(!/<form/.test(html));
- assert.ok(renderContagem({conjuntos:[],curriculos:['']}).includes('ainda não foram publicadas'));
- assert.ok(renderContagem({}).includes('Tentar novamente'));assert.ok(!html.includes('google')&&html.includes('Não precisa entrar'));
+test('Contagem: tela escapa e mostra os mínimos só no resultado, sem envio nem login',()=>{
+ const s=estado({curriculo:'47012991',habilitacoes:['h1']}),antes=renderContagem(s);
+ assert.ok(!/semestres|0 de 20/.test(antes),'mínimos só depois da conta');assert.ok(antes.includes('Não precisa entrar'));
+ const html=renderContagem({...s,resultado:true});
+ assert.ok(html.includes('0 de 20')&&html.includes('Faltam 20')&&html.includes('de 10 a 18 semestres'));
+ assert.ok(!html.includes('<Psicologia>'));assert.ok(html.includes('Nada foi enviado'));assert.ok(!/<form/.test(html));assert.ok(!html.includes('google'));
+ assert.ok(renderContagem(estado({conjuntos:[]})).includes('ainda não foram publicadas'));
+ assert.ok(renderContagem({}).includes('Tentar novamente'));
 });
 
 test('Contagem: progresso do cérebro segue os créditos e só chega a 100 com tudo cumprido',()=>{

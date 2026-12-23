@@ -6,40 +6,67 @@
 [data-regras-host] .table-scroll td{vertical-align:top}
 [data-regras-host] .table-scroll :is(input,select){min-width:7rem;width:100%}
 [data-regras-host] .muted-block{display:block;margin-top:.25rem;color:var(--gradip-text-muted)}
-[data-contagem-host] .cc-etapa{margin-top:1.5rem}
-[data-contagem-host] .cc-itens{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
-[data-contagem-host] .cc-itens li{padding:.6rem .8rem;border:1px solid var(--gradip-border);border-left-width:4px;border-radius:.5rem;overflow-wrap:anywhere}
+[data-contagem-host] .cc-etapa{margin:0}
+[data-contagem-host] .cc-itens{list-style:none;padding:0;margin:0}
+/* Uma linha por requisito: nome, o que tem de quanto, situação. */
+[data-contagem-host] .cc-itens li{display:grid;grid-template-columns:minmax(5.5rem,auto) minmax(0,1fr) auto;gap:0 .75rem;align-items:center;min-height:38px;padding:.3rem 0 .3rem .75rem;border-left:4px solid var(--gradip-border);overflow-wrap:anywhere}
+[data-contagem-host] .cc-itens li+li{margin-top:4px}
+[data-contagem-host] .cc-numeros{color:var(--gradip-text-muted);text-align:right;font-variant-numeric:tabular-nums}
+[data-contagem-host] .cc-itens strong{text-align:right}
 [data-contagem-host] .cc-itens .cc-ok{border-left-color:var(--gradip-success)}
 [data-contagem-host] .cc-itens .cc-falta{border-left-color:var(--gradip-warning)}
-[data-contagem-host] .cc-itens small{display:block;color:var(--gradip-text-muted)}
+[data-contagem-host] .cc-itens .cc-ok strong{color:var(--gradip-success)}
+@media(max-width:479px){[data-contagem-host] .cc-itens li{grid-template-columns:1fr auto}[data-contagem-host] .cc-numeros{grid-row:2;grid-column:1/-1;text-align:left}}
 [data-regras-host] fieldset+fieldset{margin-top:1.75rem}
 [data-regras-host] .table-scroll select{min-width:10rem}
 /* Botões quebram linha em telas estreitas em vez de passar da largura (320px com fontes da CI). */
 :is([data-regras-host],[data-contagem-host]) .btn{max-width:100%;white-space:normal;text-align:center}
 
-[data-contagem-host] .cc-curriculo{display:flex;flex-wrap:wrap;align-items:end;gap:.5rem;margin:.75rem 0}
-[data-contagem-host] .cc-curriculo .field{flex:1 1 16rem;min-width:0;max-width:34rem}
-[data-contagem-host] .cc-curriculo select{width:100%;min-width:0}
-
+/* Formulário enxuto: rótulo e campo na mesma linha. */
+[data-contagem-host]{display:grid;gap:1rem;width:100%;max-width:1280px;margin-inline:auto}
+.app-shell[data-design-system] [data-contagem-host] .panel{margin:0;padding:1rem 1.25rem}
+.app-shell[data-design-system] [data-contagem-host] :is(.panel,.cc-etapa) :is(h2,h3),.app-shell[data-design-system] [data-contagem-host] .cc-etapa{margin:0 0 .6rem;font-size:1.1rem}
+[data-contagem-host]>.cc-escolha{grid-column:1/-1!important;display:flex;flex-wrap:wrap;gap:.6rem 2rem;align-items:center}
+[data-contagem-host] .cc-escolha .cc-nota{flex-basis:100%}
+[data-contagem-host] .cc-curriculo{display:flex;align-items:center;gap:.75rem;font-weight:700}
+[data-contagem-host] .cc-curriculo select{min-height:44px;min-width:8rem;padding:0 .75rem;border:1px solid var(--gradip-border-strong);border-radius:9px;background:var(--gradip-surface-2);color:var(--gradip-text);font:inherit}
+[data-contagem-host] .cc-habilitacoes{display:flex;flex-wrap:wrap;gap:.5rem;margin:0;padding:0;border:0}
+[data-contagem-host] .cc-habilitacoes legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-contagem-host] .cc-habilitacoes label{display:flex;align-items:center;gap:.55rem;min-height:44px;padding:.3rem 1rem;border:1px solid var(--gradip-border);border-radius:99px;font-weight:600;cursor:pointer}
+[data-contagem-host] .cc-habilitacoes label:has(:checked){border-color:var(--gradip-primary);box-shadow:inset 0 0 0 1px var(--gradip-primary);background:var(--gradip-info-bg)}
+[data-contagem-host] .cc-habilitacoes input{width:18px;height:18px;accent-color:var(--gradip-primary)}
+[data-contagem-host] .cc-lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
+[data-contagem-host] .cc-campo{display:grid;grid-template-columns:minmax(0,1fr) 6rem 3.75rem;gap:.75rem;align-items:center;padding:4px 0;font-weight:600}
+[data-contagem-host] .cc-campo+.cc-campo{border-top:1px dashed var(--gradip-border)}
+[data-contagem-host] .cc-campo input{width:100%;min-height:44px;padding:0 .75rem;border:1px solid var(--gradip-border-strong);border-radius:9px;background:var(--gradip-surface-2);color:var(--gradip-text);font:inherit;text-align:right;font-variant-numeric:tabular-nums}
+[data-contagem-host] .cc-campo small{color:var(--gradip-text-muted);font-weight:400}
+[data-contagem-host] .cc-disciplinas{margin:.75rem 0 0;padding:.75rem 0 0;border:0;border-top:1px solid var(--gradip-border)}
+[data-contagem-host] .cc-disciplinas legend{float:left;width:100%;font-weight:700}
+[data-contagem-host] .cc-disciplinas .check{display:flex;gap:.6rem;align-items:center;min-height:40px;clear:both}
+[data-contagem-host] .cc-acoes{display:flex;flex-wrap:wrap;gap:.6rem}
+[data-contagem-host] [data-cc-resultado]{display:grid;gap:.75rem}
 /* Cérebro do progresso, na contagem do aluno. No celular ocupa a largura toda. */
 [data-contagem-host] .cc-progresso{display:grid;gap:.75rem;align-content:start}
 .app-shell[data-design-system] [data-contagem-host] .cc-progresso h2{margin:0}
-[data-contagem-host] .cc-palco .cerebro{display:block;width:100%;max-width:430px;margin-inline:auto;aspect-ratio:350/320;border:1px solid var(--gradip-border);border-radius:14px;touch-action:pan-y}
+[data-contagem-host] .cc-palco .cerebro{display:block;width:100%;max-width:480px;margin-inline:auto;aspect-ratio:350/320;border:1px solid var(--gradip-border);border-radius:14px;touch-action:pan-y}
 .app-shell[data-design-system] [data-contagem-host] .cc-nota{margin:0;color:var(--gradip-text-muted);font-size:.9rem}
 [data-contagem-host] .cc-abas{display:flex;flex-wrap:wrap;gap:.5rem}
 [data-contagem-host] :is(.cc-abas,.cc-faixa)[hidden]{display:none}
 [data-contagem-host] .cc-aba{min-height:44px;padding:.4rem .9rem;border:1px solid var(--gradip-border);border-radius:99px;background:none;color:inherit;font:inherit;font-weight:600}
 [data-contagem-host] .cc-aba[aria-pressed=true]{border-color:var(--gradip-primary);box-shadow:inset 0 0 0 1px var(--gradip-primary)}
-[data-contagem-host] .cc-faixa{position:sticky;top:0;z-index:5;height:0}
+[data-contagem-host] .cc-faixa{position:sticky;top:var(--demo-altura,0px);z-index:5;height:0}
 [data-contagem-host] .cc-faixa-botao{position:absolute;inset:0 0 auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .6rem;min-height:48px;padding:.55rem .9rem .75rem;border:1px solid var(--gradip-border);border-radius:0 0 14px 14px;background:var(--gradip-surface-elevated);color:var(--gradip-text);font:inherit;text-align:left;box-shadow:0 8px 20px rgba(8,20,32,.18)}
 [data-contagem-host] .cc-faixa-botao strong{font-size:1.25rem;font-variant-numeric:tabular-nums}
 [data-contagem-host] .cc-faixa-botao i{position:absolute;inset:auto .9rem .35rem;height:4px;border-radius:9px;background:linear-gradient(90deg,var(--gradip-primary) var(--cc-pct,0%),var(--gradip-border) 0)}
 @media(max-width:479px){[data-contagem-host] .cc-palco{margin-inline:-12px}}
 /* A faixa não cobre o campo que recebe o foco. */
-[data-contagem-host] :is(input,select,button){scroll-margin-top:72px}
-@media(min-width:1180px){
- [data-contagem-host]:has(>.cc-progresso){display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:1rem;align-items:start}
+[data-contagem-host] :is(input,select,button){scroll-margin-top:calc(var(--demo-altura,0px) + 72px)}
+@media(min-width:1080px){
+ [data-contagem-host]:has(>.cc-progresso){grid-template-columns:minmax(0,1fr) minmax(400px,40%);align-items:start}
  [data-contagem-host]:has(>.cc-progresso)>*{grid-column:1}
- [data-contagem-host]>.cc-progresso{grid-column:2;grid-row:1/span 40;position:sticky;top:1rem}
+ [data-contagem-host]>.cc-progresso{grid-column:2;grid-row:2/span 40;position:sticky;top:calc(var(--demo-altura,0px) + 12px)}
  [data-contagem-host]>.cc-faixa{display:none}
 }
+.gt-tela.cc-tela .gt-barra{position:static}
+.gt-tela.cc-tela{height:auto;min-height:100dvh}
+.cc-tela .gt-corpo{padding-bottom:24px;overflow:visible}
