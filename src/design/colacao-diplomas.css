@@ -27,3 +27,108 @@
 [data-colacao-host] .col-reuso>.btn {flex:none}
 [data-colacao-host] .col-reuso-msg:empty {display:none}
 [data-colacao-host] .col-reuso-msg {flex-basis:100%;color:var(--gradip-warning)}
+
+/* --- Colação como no Apps Script (23/12/2026) ----------------------------- */
+.app-shell [data-diplomas-host] .panel{margin-block:0}
+[data-diplomas-host] .dip-tela{display:grid;gap:.85rem;min-width:0}
+[data-diplomas-host] .dip-tela>.b7-fields{display:grid;gap:.85rem}
+[data-diplomas-host] .dip-tela>.b7-fields>legend{margin:0 0 .5rem}
+.dip-vazio{margin:.5rem 0;padding:1.25rem;text-align:center;border:1px dashed var(--gradip-border);border-radius:.65rem;color:var(--gradip-text-muted)}
+/* Escolha da colação: uma coluna centrada, um card por semestre. */
+.dip-escolha{max-width:40rem;margin:1rem auto 0;display:grid;gap:1rem;min-width:0}
+.dip-escolha>header{text-align:center}
+.dip-escolha>header h2{margin:0;font-size:1.35rem}
+.dip-escolha>header p{margin:.35rem 0 0;color:var(--gradip-text-muted)}
+.dip-colacoes{gap:.6rem}
+.app-shell[data-design-system] [data-diplomas-host] .dip-colacao{padding:.8rem 1.1rem}
+.dip-colacao .ger-cartao-nome{font-size:1.05rem}
+.dip-colacao-atual .ger-cartao-nome{color:var(--gradip-link)}
+.dip-nova{text-align:center}
+.app-shell .dip-nova .btn{border-style:dashed}
+[data-diplomas-host] form.dip-busca{display:flex;gap:.5rem;align-items:center}
+.dip-busca .field{flex:1 1 auto;margin:0;min-width:0}
+.dip-busca .field input{width:100%}
+.dip-atalhos{display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:center;border-top:1px solid var(--gradip-border);padding-top:.75rem}
+.app-shell .dip-atalhos .btn,.app-shell .dip-qual .btn{border-color:transparent;background:none;box-shadow:none;color:var(--gradip-link);min-height:2.75rem;padding:.25rem .5rem;font-weight:600;text-decoration:underline;text-underline-offset:.2em}
+/* Dentro da colação. */
+.dip-qual{margin:0;font-size:1rem}
+.dip-tela .dip-cabeca{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1.25rem}
+.dip-cabeca h2{margin:0;font-size:1.15rem}
+.dip-cabeca p{margin:.2rem 0 0;font-size:.875rem;color:var(--gradip-text-muted)}
+.dip-cabeca-acoes{display:flex;align-items:center;gap:.75rem;flex:none}
+.dip-total{display:inline-grid;place-items:center;min-width:3rem;height:2.4rem;padding:0 .7rem;border-radius:999px;background:#00509d;color:#fff;font-size:1.1rem;font-weight:750}
+.dip-abas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem}
+.app-shell .dip-aba{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:2.75rem;padding:.5rem .85rem;border:1px solid var(--gradip-border);border-bottom:3px solid var(--gradip-border);border-radius:.5rem .5rem 0 0;background:var(--gradip-surface-2);color:var(--gradip-text-muted);font:inherit;font-size:.9rem;font-weight:650;text-align:left;cursor:pointer}
+.app-shell .dip-aba:hover{color:var(--gradip-text);border-color:var(--gradip-link)}
+.app-shell .dip-aba[aria-pressed=true]{color:var(--gradip-link);background:var(--gradip-surface);border-bottom-color:var(--gradip-link)}
+.app-shell :is(.dip-aba,.dip-chip):focus-visible{outline:3px solid var(--gradip-focus);outline-offset:2px}
+.dip-aba-n{flex:none;min-width:1.6rem;padding:.05rem .4rem;border-radius:999px;border:1px solid currentColor;font-size:.8rem;text-align:center}
+.dip-barra{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.25rem;margin-bottom:.6rem}
+.app-shell .dip-chip{min-height:2.75rem;padding:.35rem .9rem;border:1px solid var(--gradip-border);border-radius:999px;background:var(--gradip-surface);color:var(--gradip-text);font:inherit;font-size:.875rem;font-weight:650;cursor:pointer}
+.app-shell .dip-chip[aria-pressed=true]{border-color:var(--gradip-link);color:var(--gradip-link);box-shadow:inset 0 0 0 1px var(--gradip-link)}
+.dip-todos{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;font-size:.875rem;font-weight:600;cursor:pointer}
+:is(.dip-todos,.dip-cartao)>input[type=checkbox]{flex:none;width:1.2rem;height:1.2rem;margin:0;accent-color:var(--gradip-link)}
+.dip-cartao{display:flex;align-items:center;gap:.65rem;min-width:0}
+.dip-cartao>.ger-cartao{flex:1 1 auto;min-width:0}
+.dip-entrada{margin-bottom:1rem}
+.dip-entrada>h3,.dip-entrada-titulo{margin:0 0 .4rem;font-size:.95rem}
+.dip-entrada>h3 small{font-weight:400;color:var(--gradip-text-muted)}
+.dip-antecipada{color:var(--gradip-link)}
+[data-diplomas-host] form.dip-lote{position:sticky;bottom:.5rem;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:.65rem 1rem;margin-top:.85rem;padding:.7rem 1rem;border:1px solid var(--gradip-link);border-radius:.65rem;background:var(--gradip-surface);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.dip-lote .field{margin:0 0 0 auto}
+/* Janelas: ficha, pedido e formulários curtos. */
+.app-shell .dip-ficha.ficha-modal-caixa.panel{width:min(900px,100%)}
+[data-diplomas-host] .ficha-modal form{gap:.75rem}
+[data-diplomas-host] .ficha-modal .field{margin:0}
+[data-diplomas-host] .ficha-modal .b7-actions{margin:0}
+[data-diplomas-host] .ficha-modal-rodape .trt-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+[data-diplomas-host] .ficha-modal .b7-fields>.field-grid+.field{margin-top:.6rem}
+.dip-bloco{margin:0 0 .85rem;padding:.75rem .9rem;border:1px solid var(--gradip-border);border-radius:.65rem;background:var(--gradip-surface-2)}
+.ficha-modal .dip-bloco>h3{margin:0 0 .55rem;font-size:.8125rem;text-transform:uppercase;letter-spacing:.06em;color:var(--gradip-link)}
+.dip-bloco .ficha-dados{margin:0}
+.dip-docs{list-style:none;margin:0;padding:0}
+.dip-docs>li{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;padding:.4rem 0;border-bottom:1px solid var(--gradip-border)}
+.dip-docs>li:last-child{border-bottom:0}
+.dip-docs>li>span:first-child{flex:1 1 12rem;min-width:0;display:grid;overflow-wrap:anywhere}
+.dip-docs small{color:var(--gradip-text-muted)}
+.dip-docs form{flex-basis:100%}
+.app-shell .dip-docs .btn{min-height:2.25rem;padding:.25rem .75rem;font-size:.8125rem}
+.dip-recolhido{margin:.35rem 0 0}
+.dip-recolhido>summary{cursor:pointer;padding:.5rem 0;font-weight:650;color:var(--gradip-link)}
+.dip-recolhido>summary:focus-visible{outline:3px solid var(--gradip-focus);outline-offset:2px}
+.dip-recolhido>:is(ul,form,p){margin:0 0 .75rem}
+.dip-passos{list-style:none;margin:0 0 .85rem;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem}
+.dip-passos>li{display:flex;align-items:center;gap:.45rem;padding:.45rem .6rem;border-bottom:3px solid var(--gradip-border);font-size:.8125rem;color:var(--gradip-text-muted)}
+.dip-passos>li>span[aria-hidden]{flex:none;display:inline-grid;place-items:center;width:1.4rem;height:1.4rem;border:1px solid currentColor;border-radius:50%;font-size:.75rem;font-weight:700}
+.dip-passos>li[data-feita]{color:var(--gradip-text);border-bottom-color:var(--gradip-success,var(--gradip-link))}
+.dip-passos>li[aria-current]{font-weight:750;color:var(--gradip-link);border-bottom-color:var(--gradip-link)}
+.dip-marcas{display:flex;flex-wrap:wrap;gap:.1rem 1.5rem;border:0;margin:0;padding:0;min-width:0}
+.dip-marcas>legend{font-weight:650;margin-bottom:.25rem}
+[data-diplomas-host] form:not(:has([name=por_procuracao]:checked)) .dip-procurador{display:none}
+.dip-conferencia{border-top:1px solid var(--gradip-border);padding-top:.5rem}
+.dip-hab+.dip-hab{margin-top:.75rem;border-top:1px solid var(--gradip-border);padding-top:.75rem}
+.dip-hab h4{margin:0}
+.dip-hab p{margin:.15rem 0 .5rem}
+.dip-hab-campos{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem}
+.dip-hab-campos .field{flex:0 1 10rem}
+.dip-hab-campos .field:has([name=motivo]){flex:1 1 14rem}
+.dip-duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+[data-diplomas-host] .dip-duas>form+form{margin-top:0}
+.dip-duas>form{align-content:start}
+.dip-duas .btn{justify-self:start}
+.dip-hab-linha{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-top:1px solid var(--gradip-border);padding:.35rem 0}
+.dip-hab-linha .field{flex:0 0 7rem}
+.dip-versoes{display:flex!important;flex-wrap:wrap;align-items:end;margin-bottom:.75rem}
+.dip-versao{margin-right:auto;align-self:center;color:var(--gradip-text-muted)}
+[data-dip-identificacao] form+form{border-top:1px solid var(--gradip-border);padding-top:.85rem;margin-top:.85rem}
+@media (max-width:700px){
+ .dip-tela .dip-cabeca{padding:.75rem .9rem}
+ .dip-tela .dip-cabeca{flex-wrap:wrap;gap:.6rem}
+ .dip-cabeca>div:first-child{flex:1 1 100%}
+ .dip-cabeca-acoes{flex:1 1 100%;justify-content:space-between}
+ .dip-abas{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app-shell .dip-aba{padding:.4rem .6rem;font-size:.8125rem;border-radius:.5rem}
+ .dip-passos{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dip-duas{grid-template-columns:minmax(0,1fr)}
+ .dip-lote .field{margin:0;flex:1 1 10rem}
+}

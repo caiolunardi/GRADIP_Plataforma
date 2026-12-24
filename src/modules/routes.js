@@ -35,6 +35,7 @@ export function resolveRoute(hash, fixedAudience=null){
  if(audience==='servidor'&&id==='diplomas'){
   const entrada=new URLSearchParams(String(hash).split('?')[1]??''),saida=new URLSearchParams();
   if(entrada.get('aba')==='pedidos')saida.set('aba','pedidos');
+  else if(/^\d{4}[12]$/.test(entrada.get('colacao')??''))saida.set('colacao',entrada.get('colacao'));
   if(['RECEBIDO','AGUARDANDO_IDENTIFICACAO','ENCAMINHADO','BLOQUEADO','REJEITADO_IDENTIFICACAO','CANCELADO','CONCLUIDO'].includes(entrada.get('estado')))saida.set('estado',entrada.get('estado'));
   if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(entrada.get('pedido')??''))saida.set('pedido',entrada.get('pedido'));
   filtro=saida.size?'?'+saida.toString():'';

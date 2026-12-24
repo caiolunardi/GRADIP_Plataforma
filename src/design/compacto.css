@@ -177,25 +177,10 @@ html[data-janela=pedido] .ficha-modal-corpo{flex:1 1 auto}
 @media print{.ficha-modal{position:static}.ficha-modal-fundo,.ficha-modal-botoes{display:none}.app-shell .ficha-modal-caixa.panel{max-height:none;box-shadow:none;transform:none}}
 
 /* --- Colação e diplomas (etapa 1, 16/12/2026) ---------------------------
-   A ficha é um processo de quatro etapas e continua em página própria; aqui
-   só a densidade: filtros numa linha, tabela baixa, etapas em trilha e
-   botões do tamanho do texto. */
+   Só a densidade: filtros numa linha e botões do tamanho do texto. A escolha
+   da colação, as abas e as janelas ficam em colacao-diplomas.css. */
 .app-shell[data-design-system] [data-diplomas-host] .trt-section-hint{font-size:.8125rem;color:var(--v3-ink-secondary);margin:.25rem 0 .5rem}
 .app-shell[data-design-system] [data-diplomas-host] .dip-filtros{display:block;margin:.5rem 0 .75rem}
-.app-shell[data-design-system] [data-diplomas-host] .dip-linha-vazia{margin:.25rem 0 .75rem;font-size:.8125rem;color:var(--v3-ink-secondary)}
-.app-shell[data-design-system] [data-diplomas-host] .dip-entrada h3{font-size:.95rem;margin:0}
-.app-shell[data-design-system] [data-diplomas-host] .dip-entrada h3 small{font-weight:400;color:var(--v3-ink-secondary);margin-left:.5rem}
-.app-shell[data-design-system] [data-diplomas-host] .dip-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:.25rem 0 .5rem}
-.app-shell[data-design-system] [data-diplomas-host] .dip-barra p{margin:0;font-size:.875rem;color:var(--v3-ink-secondary)}
-.app-shell[data-design-system] [data-diplomas-host] .dip-tabela :is(th,td){padding:.4rem .6rem;vertical-align:middle}
-.app-shell[data-design-system] [data-diplomas-host] .dip-tabela .dip-sel{width:2.25rem}
-.app-shell[data-design-system] [data-diplomas-host] .dip-tabela .dip-abrir{text-align:right;white-space:nowrap}
-.app-shell[data-design-system] [data-diplomas-host] .dip-tabela .dip-nusp{margin-left:.4rem}
-.app-shell[data-design-system] [data-diplomas-host] .dip-lote{display:block;margin-top:.75rem}
-.app-shell[data-design-system] [data-diplomas-host] .dip-lote .trt-queue-filters{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;border:0;padding:0;margin:0}
-.app-shell[data-design-system] [data-diplomas-host] .dip-lote .field{display:flex;flex-direction:row;align-items:center;gap:.45rem;margin:0;width:auto}
-.app-shell[data-design-system] [data-diplomas-host] .dip-lote .field>span{margin:0;font-size:.8125rem;font-weight:600;white-space:nowrap}
-.app-shell[data-design-system] [data-diplomas-host] .dip-lote select{width:auto;min-width:min(12rem,100%)}
 .app-shell[data-design-system] [data-diplomas-host] .b7-actions{margin-block:.5rem}
 .app-shell[data-design-system] [data-diplomas-host] .panel-head{margin-bottom:.5rem}
 .app-shell[data-design-system] [data-diplomas-host] .panel-head h2{margin:0;font-size:1.15rem}
@@ -203,25 +188,18 @@ html[data-janela=pedido] .ficha-modal-corpo{flex:1 1 auto}
 .app-shell[data-design-system] [data-diplomas-host] .b7 .panel,.app-shell[data-design-system] [data-diplomas-host] .panel{margin-block:.75rem}
 .app-shell[data-design-system] [data-diplomas-host] .panel h3{font-size:1rem;margin:0 0 .5rem}
 /* Formulários da ficha: campos em grade e botões lado a lado, na largura do texto. */
-.app-shell[data-design-system] [data-diplomas-host] form:not(.dip-filtros):not(.dip-lote){display:flex;flex-wrap:wrap;gap:.6rem .75rem;align-items:flex-end}
-.app-shell[data-design-system] [data-diplomas-host] form:not(.dip-filtros):not(.dip-lote)>*{flex:1 1 100%;min-width:0}
-.app-shell[data-design-system] [data-diplomas-host] form:not(.dip-filtros):not(.dip-lote)>:is(.btn,button){flex:0 1 auto;max-width:100%;white-space:normal}
+.app-shell[data-design-system] [data-diplomas-host] form:not(.dip-filtros,.dip-lote,.dip-busca,.dip-versoes){display:flex;flex-wrap:wrap;gap:.6rem .75rem;align-items:flex-end}
+.app-shell[data-design-system] [data-diplomas-host] form:not(.dip-filtros,.dip-lote,.dip-busca,.dip-versoes)>*{flex:1 1 100%;min-width:0}
+.app-shell[data-design-system] [data-diplomas-host] form:not(.dip-filtros,.dip-lote,.dip-busca,.dip-versoes)>:is(.btn,button){flex:0 1 auto;max-width:100%;white-space:normal}
 .app-shell[data-design-system] [data-diplomas-host] form+form{margin-top:.75rem}
 .app-shell[data-design-system] [data-diplomas-host] .field-grid{gap:.6rem .75rem}
 .app-shell[data-design-system] [data-diplomas-host] textarea{min-height:4rem}
 .app-shell[data-design-system] [data-diplomas-host] .b7 .trt-check,.app-shell[data-design-system] [data-diplomas-host] .trt-check{padding-block:.2rem}
 .app-shell[data-design-system] [data-diplomas-host] .b7-docs li{padding-block:.6rem}
-/* Etapas em trilha: feitas, atual e próximas. */
-.app-shell[data-design-system] [data-diplomas-host] .b7-etapas{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:.5rem 0 .75rem;counter-reset:etapa}
-.app-shell[data-design-system] [data-diplomas-host] .b7-etapas li{counter-increment:etapa;display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .7rem;border:1px solid var(--v3-border,#3a4756);border-radius:999px;font-size:.8125rem;color:var(--v3-ink-secondary);text-decoration:none}
-.app-shell[data-design-system] [data-diplomas-host] .b7-etapas li::before{content:counter(etapa);font-weight:700}
-.app-shell[data-design-system] [data-diplomas-host] .b7-etapas li[data-feita]::before{content:"✓"}
-.app-shell[data-design-system] [data-diplomas-host] .b7-etapas li[aria-current]{background:var(--gradip-link,#2f8fe0);border-color:transparent;color:#fff;font-weight:700;text-decoration:none}
 .app-shell[data-design-system] [data-diplomas-host] .b7-fields>legend{margin-block:.25rem .25rem;font-size:.95rem}
-@media (max-width:640px){.app-shell[data-design-system] [data-diplomas-host] .dip-lote .field{flex:1 1 100%}.app-shell[data-design-system] [data-diplomas-host] .dip-lote select{flex:1 1 auto;min-width:0}}
 .app-shell[data-design-system] [data-diplomas-host] :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){min-height:2.25rem;padding-block:.3rem}
 .app-shell[data-design-system] [data-diplomas-host] .field-grid{grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr))}
-.app-shell[data-design-system] [data-diplomas-host] form:not(.dip-filtros):not(.dip-lote)>.trt-check{flex:0 1 auto;margin-right:1rem}
+.app-shell[data-design-system] [data-diplomas-host] form:not(.dip-filtros,.dip-lote,.dip-busca,.dip-versoes)>.trt-check{flex:0 1 auto;margin-right:1rem}
 .app-shell[data-design-system] [data-diplomas-host] form :is(p,h3,h4){margin-block:.25rem}
 
 /* --- Central como entrada única (etapa 1, 16/12/2026) ------------------
@@ -238,10 +216,6 @@ html[data-janela=pedido] .ficha-modal-corpo{flex:1 1 auto}
 .central-embutido [data-central-gerenciador]:not(:has(.ficha-modal)){display:none}
 .central-embutido:has(.ficha-modal) .central-abrindo{display:none}
 .central-abrindo{position:fixed;inset:auto 1rem 1rem auto;z-index:15001;margin:0;padding:.5rem .9rem;border-radius:.5rem;background:var(--v3-surface-raised,#1c2733);box-shadow:0 4px 18px rgba(0,0,0,.35)}
-/* Cards clicáveis também na Colação (com a seleção ao lado) e na Central. */
-.dip-cartoes>li{display:flex;align-items:center;gap:.6rem}
-.dip-cartoes>li>input[type=checkbox]{flex:none;width:1.1rem;height:1.1rem}
-.dip-cartoes>li>.ger-cartao{flex:1 1 auto;min-width:0}
 .app-shell[data-design-system] [data-central-host] a.ger-cartao{text-decoration:none;color:inherit}
 .central-cartao .central-servico{font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gradip-link)}
 

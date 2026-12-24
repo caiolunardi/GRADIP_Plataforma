@@ -20,7 +20,7 @@ test('Portais: sidebar única, conta central somente leitura, menu móvel e abas
  await page.locator('[data-account-trigger]').click();await page.getByRole('button',{name:'Minha identificação',exact:true}).click();await page.getByRole('heading',{name:'Minha identificação',exact:true}).waitFor();assert.ok((await page.locator('.account-popover').innerText()).includes(f.cadastro.numero_usp));assert.equal(await page.locator('.account-popover input').count(),0);await page.keyboard.press('Escape');
  for(const base of [aluno,equipe]){
   await page.goto(base+(base===aluno?'/#/aluno/trancamento-total':'/#/servidor/diplomas'));
-  if(base===equipe){await page.getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();await page.getByRole('heading',{name:'Colação de grau e Diplomas',exact:true}).waitFor();}
+  if(base===equipe){await page.getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();await page.getByRole('heading',{name:'Selecione a colação de grau',exact:true}).waitFor();}
   await page.locator('[data-account-trigger]').filter({hasText:'Nome'}).waitFor();await page.locator('[data-account-trigger]').click();await page.getByRole('button',{name:'Meus acessos',exact:true}).click();await page.getByRole('heading',{name:'Meus acessos',exact:true}).waitFor();assert.equal(await page.locator('.account-popover select, .account-popover input').count(),0);await page.getByRole('button',{name:'Voltar',exact:true}).click();await page.keyboard.press('Escape');
   if(process.env.GRADIP_PESSOAS_AXE==='1'){
    const tools=createRequire(join(process.env.GRADIP_UI_FERRAMENTAS??RAIZ,'package.json'));

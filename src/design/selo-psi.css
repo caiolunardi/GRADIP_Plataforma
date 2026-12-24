@@ -1,0 +1,7 @@
+/* Selo do psi (23/12/2026): carimbo azul do IPUSP no papel; no tema escuro, o
+   mesmo traço em pontos de luz. */
+.selo-psi{flex:none;display:inline-grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:5px;background:#00509d;transform:rotate(-3deg);vertical-align:middle}
+.selo-psi svg{width:1.4rem;height:1.4rem;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme=dark] .selo-psi{background:radial-gradient(circle,rgba(74,163,255,.28),rgba(74,163,255,.06) 70%);transform:none}
+:root[data-theme=dark] .selo-psi svg{width:1.6rem;height:1.6rem;stroke:#b9e2ff;stroke-width:1.7;stroke-dasharray:0 2.45;filter:drop-shadow(0 0 1.5px #4aa3ff) drop-shadow(0 0 4px #2d8ad1)}
+@media (forced-colors:active){.selo-psi{border:1px solid CanvasText}.selo-psi svg{stroke:CanvasText;stroke-dasharray:none;filter:none}}

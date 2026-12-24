@@ -7,6 +7,7 @@
 // módulos, e é recusada inteira se o reapontamento violar uma unicidade
 // (DP-26, PES-R04). Nome e Nº USP entram em aud_alteracoes com valor omitido;
 // o e-mail também fica omitido (AUD-R04).
+import {seloPsiSql} from '../selo-psi.mjs';
 import { MARCA, INSTANTE, ATOR } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
@@ -255,7 +256,7 @@ const EMAIL_FICHA=/^[^\s@<>\u0000-\u001f\u007f]+@[^\s@<>\u0000-\u001f\u007f]+\.[
 const ATIVA=p=>`EXISTS(SELECT 1 FROM pes_pessoas WHERE id=${p} AND incorporada_por_id IS NULL)`;
 const ESCOPO=`${EQUIPE_SQL} AND (${colaborador(ATOR)} OR EXISTS(SELECT 1 FROM ace_identidades AS i JOIN ins_unidades AS u ON u.id=i.unidade_id WHERE i.id=$conta AND u.encerrada_em IS NULL))`;
 const CAMPOS=new Set(['id','versao','nome','numero_usp','email_usp','email_alternativo','telefone','telefone_secundario','drive_pasta_id','pasta_nova_id','vinculos','genero_gramatical']);
-export const fichaSql=p=>`SELECT json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'genero_gramatical',p.genero_gramatical,'versao',p.versao,
+export const fichaSql=p=>`SELECT json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'genero_gramatical',p.genero_gramatical,'versao',p.versao,'selo_psi',${seloPsiSql('p.id')},
  'email_usp',${emailUsp('p.id')},'email_alternativo',${emailAlternativo('p.id')},
  'telefone',(SELECT telefone FROM pes_contatos WHERE pessoa_id=p.id),'telefone_secundario',(SELECT telefone_secundario FROM pes_contatos WHERE pessoa_id=p.id),
  'drive_pasta_id',(SELECT drive_pasta_id FROM doc_pastas WHERE pessoa_id=p.id AND finalidade='PESSOA'),
@@ -284,7 +285,7 @@ const DA_LISTA=`SELECT p.id,p.nome,p.nome_normalizado,p.numero_usp,${emailUsp('p
 // Acima do limite da exportação, devolve completo:false e a tela volta a
 // buscar no banco.
 const indicePessoas=d=>({params:parametrosLista({}),escritas:[],detalheSucesso:`json_object('indice',1,'total',(SELECT count(*) FROM (${DA_LISTA})))`,
- leituras:[`SELECT json_object('total',(SELECT count(*) FROM (${DA_LISTA})),'completo',(SELECT count(*) FROM (${DA_LISTA}))<=${LIMITE_EXPORTACAO},'gerado_em',${INSTANTE},'pessoas',(SELECT json_group_array(json_object('id',p.id,'nome',p.nome,'nome_normalizado',p.nome_normalizado,'numero_usp',p.numero_usp,'email_usp',p.email_usp,'vinculos',(SELECT json_group_array(tipo_codigo) FROM pes_vinculos WHERE pessoa_id=p.id AND encerrado_em IS NULL),'ingresso',${INGRESSO('p.id')})) FROM (${DA_LISTA} ORDER BY p.nome_normalizado,p.id LIMIT ${LIMITE_EXPORTACAO}) AS p)) AS dados WHERE ${MARCA}`]});
+ leituras:[`SELECT json_object('total',(SELECT count(*) FROM (${DA_LISTA})),'completo',(SELECT count(*) FROM (${DA_LISTA}))<=${LIMITE_EXPORTACAO},'gerado_em',${INSTANTE},'pessoas',(SELECT json_group_array(json_object('id',p.id,'nome',p.nome,'nome_normalizado',p.nome_normalizado,'numero_usp',p.numero_usp,'email_usp',p.email_usp,'vinculos',(SELECT json_group_array(tipo_codigo) FROM pes_vinculos WHERE pessoa_id=p.id AND encerrado_em IS NULL),'ingresso',${INGRESSO('p.id')},'selo_psi',${seloPsiSql('p.id')})) FROM (${DA_LISTA} ORDER BY p.nome_normalizado,p.id LIMIT ${LIMITE_EXPORTACAO}) AS p)) AS dados WHERE ${MARCA}`]});
 const operacoesFicha=[
  {codigo:'PES.PORTAL.CONSULTAR',natureza:'LEITURA',exige:'CONTA_INSTITUCIONAL',entidade:'pes_pessoas',entidadeId:()=>null,titular:EQUIPE_SQL,
   montar:({env})=>({escritas:[],leituras:[`SELECT json_object('pessoa_id',i.pessoa_id,'unidade_id',i.unidade_id,'nome',coalesce(p.nome,u.nome),'email',i.email_login,'confirmada',i.vinculacao='MANUAL','mestre',${MESTRE_ATOR},'portal_acl',${env.PORTAL_REAL==='1'?1:0},'menus',${env.PORTAL_REAL==='1'?menusDaContaSql():"json('{}')"},'acessos',(SELECT json_group_array(json_object('modulo',modulo_codigo,'perfil',perfil_codigo,'setor_id',escopo_unidade_id)) FROM (${PERFIS_ATOR}))) AS dados FROM ace_identidades AS i LEFT JOIN pes_pessoas AS p ON p.id=i.pessoa_id LEFT JOIN ins_unidades AS u ON u.id=i.unidade_id WHERE i.id=$conta AND ${MARCA}`]}),resultado:parse},
@@ -293,7 +294,7 @@ const operacoesFicha=[
  {codigo:'PES.PESSOAS.LISTAR',natureza:'LEITURA',exige:'PERFIL',entidade:'pes_pessoas',entidadeId:()=>null,escopo:ESCOPO,conteudo:d=>({pagina:d.pagina??0,tipo:d.tipo??'',pendencia:d.pendencia??'',resumo:d.resumo??false,ingresso_ano:d.ingresso_ano??null,ingresso_semestre:d.ingresso_semestre??null,...(d.indice?{indice:true}:{})}),
   validar(d){if(d.indice!==undefined&&(d.indice!==true||Object.keys(d).some(k=>k!=='indice')))return{motivo:'CAMPO_INVALIDO'};if(typeof(d.termo??'')!=='string'||(d.termo?.length??0)>100||!Number.isInteger(d.pagina??0)||(d.pagina??0)<0||(d.pagina??0)>1000000||!['','ALUNO','SERVIDOR','DOCENTE'].includes(d.tipo??'')||!FILTROS_CONFERENCIA.includes(d.pendencia??'')||(d.resumo!==undefined&&typeof d.resumo!=='boolean'))return{motivo:'CAMPO_INVALIDO'};return validarIngresso(d);},
   montar:({dados:d})=>{if(d.indice)return indicePessoas(d);if(d.resumo||d.pendencia)return {params:{...parametrosLista(d),pendencia:d.pendencia??''},precondicao:d.pendencia==='CONTA_CONFIRMAR'?[['confirmacao_so_mestre','SOMENTE_MESTRE',MESTRE_ATOR]]:[],escritas:[],detalheSucesso:"json_object('pagina',$offset/50,'limite',50,'conferencia',1,'filtro',$pendencia,'ingresso',$ingano IS NOT NULL)",leituras:[consultaConferenciaPessoas()]};
-   return{params:parametrosLista(d),escritas:[],detalheSucesso:"json_object('pagina',$offset/50,'limite',50,'ingresso',$ingano IS NOT NULL)",leituras:[`SELECT json_object('total',(SELECT count(*) FROM (${DA_LISTA})),'pessoas',(SELECT json_group_array(json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'email_usp',p.email_usp,'vinculos',(SELECT json_group_array(tipo_codigo) FROM pes_vinculos WHERE pessoa_id=p.id AND encerrado_em IS NULL),'ingresso',${INGRESSO('p.id')})) FROM (${DA_LISTA} ORDER BY p.nome_normalizado,p.id LIMIT 50 OFFSET $offset) AS p)) AS dados WHERE ${MARCA}`]};},resultado:resultadoConferencia},
+   return{params:parametrosLista(d),escritas:[],detalheSucesso:"json_object('pagina',$offset/50,'limite',50,'ingresso',$ingano IS NOT NULL)",leituras:[`SELECT json_object('total',(SELECT count(*) FROM (${DA_LISTA})),'pessoas',(SELECT json_group_array(json_object('id',p.id,'nome',p.nome,'numero_usp',p.numero_usp,'email_usp',p.email_usp,'vinculos',(SELECT json_group_array(tipo_codigo) FROM pes_vinculos WHERE pessoa_id=p.id AND encerrado_em IS NULL),'ingresso',${INGRESSO('p.id')},'selo_psi',${seloPsiSql('p.id')})) FROM (${DA_LISTA} ORDER BY p.nome_normalizado,p.id LIMIT 50 OFFSET $offset) AS p)) AS dados WHERE ${MARCA}`]};},resultado:resultadoConferencia},
  // PES-R09: a lista inteira dos mesmos filtros, consultada de novo aqui com
  // o acesso atual (nunca a lista que o navegador mostra). Acima do limite,
  // recusa: o filtro deve ser reduzido. O termo não entra na trilha.

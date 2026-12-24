@@ -3,6 +3,7 @@
 // molde do gerenciador da Abertura de Habilitações (hab-gerenciador.mjs),
 // com as disciplinas do pedido. Pendente é só o estado PENDENTE (EXC-R05);
 // a fila de pendentes vai do mais antigo ao mais novo (EXC-R08).
+import {seloPsiSql} from './selo-psi.mjs';
 import {MARCA,INSTANTE} from './unidade.mjs';
 import {nivelMenuSql} from './portal-politica.mjs';
 import {validarPeriodoTrt,limitesPeriodoTrt} from '../../shared/trt-filtros.mjs';
@@ -46,9 +47,9 @@ const filtro=`s.tipo_codigo='EXC' AND s.estado_codigo=$estado
  OR EXISTS(SELECT 1 FROM exc_itens AS i WHERE i.solicitacao_id=s.id AND i.codigo_no_envio LIKE $codigo ESCAPE '\\'))`;
 
 export function consultaFilaExc(real){
- return `SELECT json_object('pedidos',json((SELECT json_group_array(json_object('id',id,'protocolo',protocolo,'nome',nome,'numero_usp',numero_usp,'email',email,'recebido_em',recebido_em,'estado',estado_codigo,'versao',versao,'identificacao',identificacao_estado,
+ return `SELECT json_object('pedidos',json((SELECT json_group_array(json_object('id',id,'protocolo',protocolo,'nome',nome,'numero_usp',numero_usp,'email',email,'recebido_em',recebido_em,'estado',estado_codigo,'versao',versao,'identificacao',identificacao_estado,'selo_psi',selo_psi,
    'disciplinas',disciplinas,'itens',itens,'pendentes',pendentes,'indeferidas',indeferidas,'concluido_em',encerrado_em,'origem_planilha',origem_planilha,'ensaio',ensaio)) FROM
-   (SELECT s.id,s.protocolo,coalesce(p.nome,s.nome_informado) AS nome,coalesce(p.numero_usp,s.numero_usp_informado) AS numero_usp,s.email_envio AS email,s.recebido_em,s.estado_codigo,s.versao,s.identificacao_estado,${resumoDisciplinas('s.id')} AS disciplinas,
+   (SELECT s.id,s.protocolo,coalesce(p.nome,s.nome_informado) AS nome,coalesce(p.numero_usp,s.numero_usp_informado) AS numero_usp,s.email_envio AS email,s.recebido_em,s.estado_codigo,s.versao,s.identificacao_estado,${seloPsiSql('s.solicitante_pessoa_id')} AS selo_psi,${resumoDisciplinas('s.id')} AS disciplinas,
     (SELECT count(*) FROM exc_itens WHERE solicitacao_id=s.id) AS itens,(SELECT count(*) FROM exc_itens WHERE solicitacao_id=s.id AND situacao='PENDENTE') AS pendentes,(SELECT count(*) FROM exc_itens WHERE solicitacao_id=s.id AND situacao='INDEFERIDA') AS indeferidas,
     s.encerrado_em,x.origem_planilha,x.ensaio
     ${origem} WHERE ${filtro} ORDER BY CASE WHEN $estado='PENDENTE' THEN s.recebido_em END ASC,s.encerrado_em DESC,s.recebido_em DESC,s.id LIMIT 50 OFFSET $offset))),
