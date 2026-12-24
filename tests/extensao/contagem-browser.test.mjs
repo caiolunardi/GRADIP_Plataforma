@@ -28,7 +28,8 @@ test('Contagem do aluno no celular: o cérebro se pinta enquanto ele preenche, e
  p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>{if(m.type()==='error')erros.push(m.text());});
  await p.goto(`http://127.0.0.1:${servidor.address().port}/`);
  const cer=p.locator('.cc-palco canvas.cerebro'),rotulo=x=>p.waitForFunction(r=>document.querySelector('.cc-palco canvas')?.getAttribute('aria-label').startsWith(r),x),campo=(c,form='psicologia')=>p.locator(`[data-cc-form="${form}"][data-cc-campo="${c}"]`),marcar=nome=>p.getByRole('checkbox',{name:nome,exact:true});
- // Um currículo só já vem escolhido; os campos e o cérebro esperam a habilitação.
+ // Currículo primeiro; os campos e o cérebro esperam a habilitação.
+ await p.locator('[data-cc-curriculo]').waitFor();assert.equal(await p.locator('[data-cc-hab]').count(),0);await p.locator('[data-cc-curriculo]').selectOption('47012');
  await marcar('Bacharelado').waitFor();assert.equal(await cer.count(),0,'só depois de marcar a habilitação');assert.equal(await p.locator('.cc-campo').count(),0);
  await marcar('Bacharelado').check();await rotulo('0% concluído, faltam 80 créditos');
  await campo('creditosPorTipo.obrigatorias.aula').fill('52');await rotulo('65% concluído, faltam 28 créditos');
@@ -45,10 +46,15 @@ test('Contagem do aluno no celular: o cérebro se pinta enquanto ele preenche, e
  await marcar('Licenciatura').check();assert.equal(await p.locator('.cc-formulario').count(),2);
  await campo('creditosPorTipo.obrigatorias.aula','licenciatura').fill('26');await rotulo('32% concluído');assert.equal(await p.locator('.cc-aba[aria-pressed=true]').innerText(),'Licenciatura 32%');
  await p.getByRole('button',{name:'Bacharelado 99%'}).click();await rotulo('99%');
- for(const [c,v] of [['cargaHorariaEstagio','200'],['cargaHorariaAAC','60'],['cargaHorariaEXT','90']])await campo(c).fill(v);await p.locator('[data-cc-disc="PSX1001"]').first().check();await rotulo('100% concluído, nada falta');
+ for(const [c,v] of [['cargaHorariaEstagio','200'],['cargaHorariaAAC','60'],['cargaHorariaEXT','90']])await campo(c).fill(v);await p.locator('.cc-quadro summary').first().click();await p.locator('[data-cc-disc="PSX1001"]').first().check();assert.equal(await p.locator('[data-cc-marcadas]').first().innerText(),'1 de 1 marcada');await rotulo('100% concluído, nada falta');
  // Os mínimos aparecem só no resultado, que acompanha o que ela corrige depois.
- const res=p.locator('[data-cc-resultado]');assert.equal(await res.count(),0);await p.getByRole('button',{name:'Ver o que falta para me formar'}).click();await res.waitFor();assert.match(await res.innerText(),/200 de 200 h/);
- await campo('cargaHorariaEstagio').fill('150');await p.waitForFunction(()=>/Faltam 50/.test(document.querySelector('[data-cc-resultado]').innerText));await campo('cargaHorariaEstagio').fill('200');
+ const res=p.locator('[data-cc-resultado]');assert.equal(await res.count(),0);await p.getByRole('button',{name:'Ver o que falta para me formar'}).click();await res.waitFor();
+ const card=p.locator('.cc-card').filter({hasText:'Bacharelado'});assert.match(await card.locator('summary').innerText(),/100%\s*Tudo cumprido/);assert.ok(!await card.locator('.cc-itens').isVisible(),'o card começa fechado');
+ await card.locator('summary').click();assert.match(await card.innerText(),/200 de 200 h/);
+ await campo('cargaHorariaEstagio').fill('150');assert.ok(await card.locator('.cc-itens').isVisible(),'segue aberto depois de corrigir');await p.waitForFunction(()=>/Faltam 50/.test(document.querySelector('[data-cc-resultado]').innerText));await campo('cargaHorariaEstagio').fill('200');
+ // Abrir e corrigir no mesmo instante, antes do evento toggle, também mantém o card como ela deixou.
+ const noInstante=()=>p.evaluate(()=>{const card=()=>[...document.querySelectorAll('.cc-card')].find(x=>/Bacharelado/.test(x.textContent)),antes=card().open;card().querySelector('summary').click();document.querySelector('[data-cc-form="psicologia"][data-cc-campo="cargaHorariaEstagio"]').dispatchEvent(new Event('input',{bubbles:true}));return card().open===!antes;});
+ assert.ok(await noInstante());assert.ok(await noInstante());
  // Troca de tema redesenha: papel branco no claro, escuro no escuro.
  const canto=()=>cer.evaluate(x=>x.getContext('2d').getImageData(8,x.height-8,1,1).data[0]);await cer.scrollIntoViewIfNeeded();await p.waitForTimeout(200);assert.ok(await canto()>240);
  await p.evaluate(()=>{document.documentElement.dataset.theme='dark';});await p.waitForTimeout(300);assert.ok(await canto()<40);

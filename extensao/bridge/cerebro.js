@@ -14,6 +14,16 @@ const DIA={ciano:'0,84,158',verde:'15,97,48',ambar:'138,60,2',claro:'12,44,78',a
 // Ordem das regiões: frente, topo, trás, baixo, cerebelo e tronco.
 export const REGIOES=['obrigatorias','eletivas','livres','estagio','ext','aac'];
 const ANCORAS=[[1.02,.55,.55],[-.2,1.02,.35],[-1.28,.35,.3],[.45,-.5,.85],[-.95,-.72,.4],[-.42,-1.2,0]];
+// Contorno do selo e psi em pontos, lidos uma vez de um desenho escondido.
+const PSI='600 25px Georgia,"Times New Roman",serif';let selado=null;
+function pontosDoSelo(){
+ if(selado)return selado;
+ const k=8,t=document.createElement('canvas');t.width=t.height=40*k;const g=t.getContext('2d',{willReadFrequently:true});g.scale(k,k);g.translate(20,20);
+ const ler=psi=>{const d=g.getImageData(0,0,t.width,t.height).data,l=[],passo=psi?1.5:1.7;for(let y=.5;y<40;y+=passo)for(let x=.5;x<40;x+=passo)if(d[(Math.floor(y*k)*t.width+Math.floor(x*k))*4+3]>90)l.push({x:x-20,y:y-20,psi});return l;};
+ g.lineWidth=2;g.beginPath();g.roundRect(-17,-17,34,34,6);g.stroke();const borda=ler(false);
+ g.clearRect(-20,-20,40,40);g.font=PSI;g.textAlign='center';g.fillText('Ψ',0,8.5);
+ return selado=[...borda,...ler(true)];
+}
 const ROTULOS=[[340,40,'right'],[122,22,'center'],[10,70,'left'],[340,202,'right'],[10,214,'left'],[128,292,'center']];
 // Na aquarela a forma é mais cheia: as linhas apontam para dentro dela.
 const ANCORAS_TINTA=[[.86,.45,.72],[-.3,.8,.6],[-1.05,.3,.5],[.45,-.38,.8],[-.95,-.62,.5],[-.42,-1.1,0]],ROTULO_EXT=[10,228,'left'];
@@ -118,7 +128,7 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   g.globalCompositeOperation='source-over';if(dorme||discreto)return;
   if(!dia){g.fillStyle='rgba(0,0,0,.13)';for(let y=0;y<H;y+=3)g.fillRect(0,y,W,1);}
   const surge=suave((t-1)/.8);numero(f,cor);g.globalAlpha=surge;zonas.length=0;
-  [0,1,2,3,4,5].sort((x,y)=>brilho[x]-brilho[y]).forEach(i=>{if(regiao[i])rotulo(i,proje,f);});g.globalAlpha=1;
+  [0,1,2,3,4,5].sort((x,y)=>brilho[x]-brilho[y]).forEach(i=>{if(regiao[i])rotulo(i,proje,f);});if(total===100&&f>.99)selo();g.globalAlpha=1;
  }
  function pintar(giro,esc,f){
   const antes=performance.now(),feito=regiao.map(m=>(m?.pct??0)*f),curso=regiao.map((m,i)=>feito[i]+(m?.emCurso??0)*f);
@@ -126,9 +136,16 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   g.globalCompositeOperation='multiply';g.drawImage(obra.tela,0,0,W,H);
   if(medidos++)custo+=((performance.now()-antes)/1000-custo)*(medidos<5?.5:.1);
   if(custo>.04&&medidos>3&&!obra.semPlaca){if(leve)pesado=true;else{leve=true;custo=0;medidos=0;}}
-  // Tudo cumprido: o carimbo vermelho de quem assina a pintura.
-  if(total<100||discreto||f<.99)return;
-  g.save();g.translate(36,38);g.rotate(-.05);g.fillStyle='#cf2f22';g.beginPath();g.roundRect(-17,-17,34,34,5);g.fill();g.globalCompositeOperation='source-over';g.fillStyle='#fff';g.font='600 25px Georgia,"Times New Roman",serif';g.textAlign='center';g.fillText('Ψ',0,8.5);g.restore();
+ }
+ // Tudo cumprido: o selo do psi. No papel, carimbo azul do IPUSP; no escuro, pontos de luz.
+ function selo(){
+  g.save();g.translate(33,33);
+  if(dia){g.rotate(-.05);g.fillStyle='#00509d';g.beginPath();g.roundRect(-17,-17,34,34,5);g.fill();g.fillStyle='#fff';g.font=PSI;g.textAlign='center';g.fillText('Ψ',0,8.5);}
+  else{
+   g.globalCompositeOperation='lighter';const luz=g.createRadialGradient(0,0,3,0,0,32);luz.addColorStop(0,'rgba(45,138,209,.5)');luz.addColorStop(1,'rgba(45,138,209,0)');g.fillStyle=luz;g.fillRect(-33,-33,66,66);
+   for(const p of pontosDoSelo()){const v=.72+.28*Math.sin(fase*3+p.x*.35+p.y*.2);g.fillStyle=p.psi?`rgba(214,240,255,${v})`:`rgba(74,170,245,${v})`;const l=p.psi?1.25:1.35;g.fillRect(p.x-l/2,p.y-l/2,l,l);}
+  }
+  g.restore();
  }
  function rotulo(i,proje,f){
   const m=regiao[i],v=brilho[i],[ax,ay,lado]=obra&&i===4?ROTULO_EXT:ROTULOS[i],c=CORES[i],algum=Math.max(...brilho);

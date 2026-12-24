@@ -39,13 +39,15 @@ test('Regras curriculares e contagem de créditos no Chromium: rascunho, ativaç
  // Aluno, sem login: escolhe o currículo, informa os números e vê o resultado; nada é gravado.
  await s.goto(aluno+'/#/aluno/contagem-creditos');await s.locator('[data-contagem-host] select').waitFor();assert.deepEqual((await s.context().cookies(aluno)).filter(x=>/sessao/.test(x.name)),[],'sem login');
  assert.match(await s.locator('.beta-label').textContent(),/serviço conectado/i);assert.ok(await s.locator('[data-tela-cheia] .cc-tela').isVisible(),'abre por cima do portal');
- // Com um currículo e uma habilitação cadastrados, os dois já vêm escolhidos.
- assert.ok(CURRICULO.endsWith(await s.locator('[data-cc-curriculo]').inputValue().then(v=>v.slice(5))));assert.ok(await s.locator('[data-cc-hab]').isChecked());
+ // O menu da conta continua à mão na tela cheia, para entrar, sair e trocar a aparência.
+ await s.locator('[data-account-trigger]').click();assert.ok(await s.getByLabel('Aparência').isVisible());await s.locator('[data-account-trigger]').click();
+ // Escolhe o currículo pelo código; com uma habilitação só, ela já vem marcada.
+ await s.locator('[data-cc-curriculo]').selectOption(CURRICULO.slice(0,5));assert.ok(await s.locator('[data-cc-hab]').isChecked());
  await s.getByRole('textbox',{name:'Eletivas'}).fill('25');await s.getByRole('textbox',{name:'Livres'}).fill('6');
  const posts=[];s.on('request',r=>{if(r.method()==='POST')posts.push(r.url());});const antes=(await c.db.prepare('SELECT count(*) AS n FROM aud_eventos').first()).n;
  await s.getByRole('button',{name:'Ver o que falta para me formar'}).click();
- const res=s.locator('[data-cc-resultado]');await res.waitFor();const texto=await res.innerText();
- assert.ok(texto.includes('Nada foi enviado nem gravado'));assert.ok(/6 de 10, mais 4 de eletivas/.test(texto),texto);
+ const res=s.locator('[data-cc-resultado]');await res.waitFor();await res.locator('.cc-card summary').click();const texto=await res.innerText();
+ assert.ok(texto.includes('nada foi enviado nem gravado'));assert.ok(/6 de 10, mais 4 de eletivas/.test(texto),texto);
  assert.deepEqual(posts,[],'o cálculo não chama o servidor');
  assert.equal((await c.db.prepare('SELECT count(*) AS n FROM aud_eventos').first()).n,antes);
  for(const width of [320,1280]){for(const q of [p,s]){await q.setViewportSize({width,height:900});const largos=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1?[]:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.table-scroll')).slice(0,8).map(e=>e.tagName+'.'+e.className+'['+Math.round(e.getBoundingClientRect().right)+']'));assert.deepEqual(largos,[],(q===p?'equipe':'aluno')+' sem rolagem lateral em '+width);

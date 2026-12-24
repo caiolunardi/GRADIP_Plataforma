@@ -1,7 +1,14 @@
 /* Grade horária em tela cheia: a moldura do portal sai e a grade ocupa a janela. */
 .app-shell[data-tela-cheia]{display:block!important}
-.app-shell[data-tela-cheia] :is(.sidebar,.topbar,.institution-bar,.page-heading,.footer){display:none!important}
+.app-shell[data-tela-cheia] :is(.sidebar,.institution-bar,.page-heading,.footer){display:none!important}
 .app-shell[data-tela-cheia] :is(.app-main,.content,.content-body){margin:0!important;padding:0!important;max-width:none!important;width:100%;border:0}
+/* Do cabeçalho fica só o menu da conta, no canto direito da faixa do topo. */
+.app-shell[data-tela-cheia] .topbar{position:fixed!important;inset:0 0 auto auto!important;width:auto!important;height:var(--demo-altura,58px);min-height:0!important;padding:0 14px!important;display:flex;align-items:center;background:none!important;border:0!important;box-shadow:none!important;z-index:10001!important}
+.app-shell[data-tela-cheia] :is(.topbar>:not(.top-actions),.top-actions>:not([data-account-host])){display:none!important}
+.app-shell[data-tela-cheia] .account-menu>summary{min-height:36px;padding-block:2px}
+:root:has([data-tela-cheia]) .demo-congregacao{padding-right:190px}
+:root:not(:has(.demo-congregacao)) .app-shell[data-tela-cheia] .gt-barra{padding-right:190px}
+@media(max-width:790px){:root:has([data-tela-cheia]) .demo-congregacao,:root:not(:has(.demo-congregacao)) .app-shell[data-tela-cheia] .gt-barra{padding-right:76px}}
 /* Mesma estética do portal: superfícies, bordas e azul vêm dos tokens --gradip-*. */
 .gt-tela{--gt-fundo:var(--gradip-bg);--gt-quadro:var(--gradip-surface);--gt-cab:var(--gradip-surface-2);--gt-linha:var(--gradip-border);--gt-meia:color-mix(in srgb,var(--gradip-border) 50%,transparent);--gt-texto:var(--gradip-text);--gt-suave:var(--gradip-text-muted);--gt-barra:var(--gradip-surface);--gt-seg:var(--gradip-surface-2);
  display:flex;flex-direction:column;height:100dvh;background:var(--gt-fundo);color:var(--gt-texto);font-size:14px}
