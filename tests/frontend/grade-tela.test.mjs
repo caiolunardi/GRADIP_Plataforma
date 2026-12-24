@@ -11,6 +11,12 @@ test("Grade em tela cheia: a volta leva cada público ao seu portal",()=>{
 test("Grade: o aviso de prévia não oficial continua na tela",()=>{
  assert.match(tela("aluno"),/não oficial/);assert.match(tela("aluno",{ref:"2026/2"}),/fictício/i);
 });
+test("Grade no portal conectado sem publicação: só o aviso, sem prévia nem cenário fictício",()=>{
+ for(const publico of ["aluno","servidor"])for(const carga of ["carregando","ok","erro"]){
+  const html=tela(publico,{carga});assert.ok(!/fictício|não oficial|prévia|grade-detail|data-grade-filter/i.test(html),publico+" "+carga);
+  assert.equal(/A grade horária ainda não foi publicada/.test(html),carga==="ok");assert.match(html,/data-grade-voltar/);
+ }
+});
 test("Grade: último semestre salvo é relido, e valor inválido ou armazenamento bloqueado são ignorados",()=>{
  const m=new Map(),a={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};
  assert.deepEqual(lerSemestreSalvo(a),{});

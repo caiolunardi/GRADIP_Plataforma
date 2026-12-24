@@ -45,7 +45,10 @@ test('Gerenciador BUSP compacto (16/12/2026): cartões, filtro com rótulo ao la
  const cancelar=renderBusp({modo:'graduacao',lista:'PENDENTE_ANALISE',context:{pedidos:[pedido]},ficha:{...pedido,anexos:[]},decisao:'CANCELAR',motivo:'<b>x</b>'});
  assert.match(cancelar,/id="busp-motivo"/);
  assert.match(cancelar,/&lt;b&gt;x&lt;\/b&gt;/);
- assert.match(cancelar,/O cancelamento não envia e-mail ao aluno/);
+ // 24/12/2026: o pedido não atendido também avisa o aluno, com o motivo; a equipe pode desmarcar.
+ assert.match(cancelar,/name="avisar_aluno" checked/);assert.match(cancelar,/recebe um e-mail com o motivo escrito acima/);
+ const semAviso=renderBusp({modo:'graduacao',lista:'AGUARDANDO_FINANCEIRO',context:{pedidos:[]},ficha:{...pedido,caso:'PERDA_EXTRAVIO',estado:'AGUARDANDO_FINANCEIRO',anexos:[]},decisao:'CANCELAR',avisarAluno:false});
+ assert.match(semAviso,/o aluno não recebe e-mail do cancelamento/);assert.doesNotMatch(semAviso,/name="avisar_aluno" checked/);
  // Perda ou extravio aguardando o financeiro: só o cancelamento.
  const perda=renderBusp({modo:'graduacao',lista:'AGUARDANDO_FINANCEIRO',context:{pedidos:[]},ficha:{...pedido,caso:'PERDA_EXTRAVIO',estado:'AGUARDANDO_FINANCEIRO',anexos:[]}});
  assert.doesNotMatch(perda,/value="EMITIR"/);

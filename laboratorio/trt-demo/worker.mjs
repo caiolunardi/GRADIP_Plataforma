@@ -7,6 +7,7 @@ import {catalogoPublico} from '../../worker/banco/ins-formularios.mjs';
 import {regrasPublicas} from '../../worker/banco/modulos/rc.mjs';
 import {gradesPublicadas} from '../../worker/banco/modulos/gh.mjs';
 import {emEnsaio} from '../../worker/banco/trt-modo.mjs';
+import {ensaios} from '../../worker/banco/modulos/ins.mjs';
 import {modoHab} from '../../worker/banco/hab-modo.mjs';
 import {modoExc} from '../../worker/banco/exc-modo.mjs';
 import {modoCol} from '../../worker/banco/col-modo.mjs';
@@ -120,7 +121,7 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   if(u.pathname==='/api/catalogo/formularios'&&env.FORMULARIOS_ATIVO==='1'&&env.DEMO_PORTAL==='ALUNO'){
    if(request.method!=='GET')return erro('METODO_NAO_PERMITIDO',405);
    if(u.search)return erro('PEDIDO_INVALIDO',400);
-   try{return Response.json(await catalogoPublico(env.BANCO,agora(),{ensaio:emEnsaio(env),ensaios:{trt:emEnsaio(env),hab:modoHab(env)==='ENSAIO',exc:modoExc(env)==='ENSAIO',trp:modoTrp(env)==='ENSAIO',col:modoCol(env)==='ENSAIO'}}),{headers:{'cache-control':'no-store'}});}catch{return erro('CATALOGO_INDISPONIVEL',503);}
+   try{return Response.json(await catalogoPublico(env.BANCO,agora(),{ensaio:emEnsaio(env),ensaios:ensaios(env)}),{headers:{'cache-control':'no-store'}});}catch{return erro('CATALOGO_INDISPONIVEL',503);}
   }
   // Contagem de créditos (RC-R13) e grade publicada (GH-R15), sem login: só leitura.
   const publico=u.pathname==='/api/catalogo/grade'?gradesPublicadas:u.pathname==='/api/catalogo/regras'&&env.DEMO_PORTAL==='ALUNO'?regrasPublicas:null;
@@ -143,7 +144,7 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
    if(!real||request.method!=='POST'||!env.ADAPTADOR_AUDIENCIAS||env.DEMO_PORTAL!=='EQUIPE'||((bilhetes||leitura)&&env.ENVIO_DIRETO!=='1'))return erro('ROTA_INDISPONIVEL',404);
    return criarApi({env:ambienteDaApi(env,u),verificador:google,agora}).fetch(request);
   }
-  if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',trancamento_parcial:real?(modoTrp(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',colacao:real?(modoCol(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO',anexos:envioAberto(env,real)?'ATIVO':'INATIVO',...(envioAberto(env,real)?{envio_url:env.ENVIO_DIRETO_URL}:{})},{headers:{'cache-control':'no-store'}});
+  if(u.pathname==='/__demo/contexto')return Response.json({portal:env.DEMO_PORTAL,autenticacao:'GOOGLE_REAL',cadastro:real?'PESSOAS_REAIS':'DADOS_ACADEMICOS_DE_TESTE',encerramento_trancamento:real?null:ENCERRA_EM,trancamento:real?(emEnsaio(env)?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',habilitacoes:real?(modoHab(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',exclusao:real?(modoExc(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',trancamento_parcial:real?(modoTrp(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',colacao:real?(modoCol(env)==='ENSAIO'?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',busp:real?(ensaios(env).busp?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',intercambio:real?(ensaios(env).mix?'ENSAIO_EXCLUSIVO_DO_MESTRE':'LIBERADO'):'PILOTO',pessoas:pessoas?'ATIVO':'INATIVO',anexos:envioAberto(env,real)?'ATIVO':'INATIVO',...(envioAberto(env,real)?{envio_url:env.ENVIO_DIRETO_URL}:{})},{headers:{'cache-control':'no-store'}});
   const login=u.pathname==='/api/sessao'&&request.method==='POST';
   const op=u.pathname.startsWith('/api/operacoes/')?u.pathname.slice('/api/operacoes/'.length):null;
   if(!login&&!(u.pathname==='/api/sessao/consultar'&&request.method==='POST')&&!(u.pathname==='/api/sessao'&&request.method==='DELETE')&&!(request.method==='POST'&&(OPS.has(op)||(equipe&&(PESSOAS_OPS.has(op)||/^(DIP\.|COL\.(DOCUMENTO\.ABRIR|PEDIDOS\.LISTAR|VERSAO\.ABRIR|PEDIDO\.ABRIR|CONFIGURACAO\.)|SOL\.IDENTIFICACAO\.)/.test(op??'')||(env.FORMULARIOS_ATIVO==='1'&&FORMULARIOS_OPS.has(op)))))))return erro('OPERACAO_FORA_DO_PILOTO',404);

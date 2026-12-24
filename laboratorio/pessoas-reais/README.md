@@ -127,7 +127,7 @@ A chave opcional `teste_para` põe na fila uma única mensagem de teste para ess
 
 **Anexos (DOC-R10).** Duas chaves opcionais, sempre juntas, abrem o envio direto dos anexos para a pasta de cada aluno: `envio_direto_url` (o endereço `/exec` do Web App do adaptador) e `pasta_alunos_drive_id` (o ID da pasta dos alunos no Drive do GRADIP). Com elas, o `-AtualizarPortais` liga `ENVIO_DIRETO` no Worker da equipe, põe o endereço do Web App no Worker do aluno e registra a pasta dos alunos (`RAIZ_ALUNOS`) uma vez; uma pasta dos alunos já registrada com outro ID para a publicação (`PASTA_DOS_ALUNOS_DIVERGENTE`). O resumo mostra `"anexos":"ABERTOS"`. O aluno anexa só pelo campo do formulário (DOC-R11, migration 0060, aplicada pelo mesmo `-AtualizarPortais`); não há envio avulso. Passos do Apps Script na seção 5 do [LEIA-ME do adaptador](../../adaptador/producao-email/LEIA-ME.md).
 
-Sem o arquivo, nada muda no envio. O TT continua em ensaio do mestre: a chave `TRT_LIBERADO` não entra por este modo. Instalação do Apps Script em [adaptador/producao-email/LEIA-ME.md](../../adaptador/producao-email/LEIA-ME.md).
+Sem o arquivo, nada muda no envio. Desde a rodada 225, os formulários são publicados liberados (`VARS_FIXAS`): com o adaptador em homologação, os e-mails aos alunos falham. Instalação do Apps Script em [adaptador/producao-email/LEIA-ME.md](../../adaptador/producao-email/LEIA-ME.md).
 
 ## Histórico do Trancamento Total (rodada 155)
 

@@ -25,8 +25,8 @@ const gradesPrevia={
 };
 const DIAS=["Segunda","Terça","Quarta","Quinta","Sexta"];
 const TIPOS=["Obrigatória","Eletiva","Livre"];
-// Com grade publicada (GH-R15), a página mostra só as publicadas; sem nenhuma,
-// continua a prévia. A mais nova vem primeiro.
+// Com grade publicada (GH-R15), a página mostra só as publicadas; sem nenhuma, o
+// portal conectado avisa que ela não foi publicada (a prévia fica só na demonstração). A mais nova vem primeiro.
 let gradesDemo=gradesPrevia,publicadaEm={};
 export let gradeReferences=["2027/1","2026/2"];
 export function definirGradesPublicadas(grades){
@@ -178,13 +178,15 @@ export function renderGradePreview(state){
  const legenda=TIPOS.map(t=>'<span class="gt-legenda gt-'+tipoCss(t)+'">'+esc(t)+'</span>').join("");
  const tipoOptions=opcao("todos","Todas as naturezas",v.tipo)+TIPOS.map(t=>opcao(t,t,v.tipo)).join("");
  const n=new Set(lista.map(d=>d.codigo)).size;
- const corpo=state.grade?.carga==="carregando"?'<p class="gt-vazio" role="status">Carregando a grade…</p>':state.grade?.carga==="erro"?'<div class="gt-vazio" role="alert"><p>Não foi possível carregar a grade. Confira sua conexão.</p><button type="button" class="btn" data-action="grade-recarregar">Tentar novamente</button></div>':!lista.length?'<div class="gt-vazio">'+renderEmptyState("no-results","Não há disciplinas para esses filtros.")+'</div>':v.visual==="agenda"?agenda(lista,dias):v.visual==="calor"?'<div class="gt-calor">'+mapaCalor(lista,dias,v.heatSlot)+'</div>':semanal(lista,dias);
+ // Portal conectado (tem carga) sem grade publicada: nada da prévia aparece.
+ const semGrade=Boolean(state.grade?.carga)&&!publicada;
+ const corpo=state.grade?.carga==="carregando"?'<p class="gt-vazio" role="status">Carregando a grade…</p>':state.grade?.carga==="erro"?'<div class="gt-vazio" role="alert"><p>Não foi possível carregar a grade. Confira sua conexão.</p><button type="button" class="btn" data-action="grade-recarregar">Tentar novamente</button></div>':semGrade?'<div class="gt-vazio" role="status"><p><strong>A grade horária ainda não foi publicada.</strong></p><p>Quando o Serviço de Graduação publicar a grade do semestre, ela aparece aqui.</p></div>':!lista.length?'<div class="gt-vazio">'+renderEmptyState("no-results","Não há disciplinas para esses filtros.")+'</div>':v.visual==="agenda"?agenda(lista,dias):v.visual==="calor"?'<div class="gt-calor">'+mapaCalor(lista,dias,v.heatSlot)+'</div>':semanal(lista,dias);
  return '<section class="gt-tela" aria-label="Grade horária" data-visual="'+esc(v.visual)+'">'+
  '<header class="gt-barra"><a class="gt-voltar" data-grade-voltar href="'+(servidor?"#/servidor/grade-horaria":"#/aluno/painel-solicitacoes")+'"><span aria-hidden="true">←</span>Voltar<b> ao portal</b></a>'+
- '<div class="gt-titulo"><h1>Grade horária</h1><select data-grade-filter="ref" aria-label="Semestre de referência">'+refOptions+'</select></div>'+
- '<div class="gt-controles">'+grupo("Semestre",semestres)+grupo("Dia",diasBotoes)+modos+'</div></header>'+
+ '<div class="gt-titulo"><h1>Grade horária</h1>'+(semGrade?'':'<select data-grade-filter="ref" aria-label="Semestre de referência">'+refOptions+'</select>')+'</div>'+
+ (semGrade?'':'<div class="gt-controles">'+grupo("Semestre",semestres)+grupo("Dia",diasBotoes)+modos+'</div>')+'</header>'+
  '<div class="gt-corpo">'+corpo+'</div>'+
- '<footer class="gt-rodape"><span class="gt-legendas">'+legenda+'</span><select data-grade-filter="tipo" aria-label="Natureza da disciplina">'+tipoOptions+'</select><span><strong>'+n+' '+(n===1?"disciplina":"disciplinas")+'</strong></span><span class="gt-dica">Clique numa disciplina para ver docente, sala e créditos</span><span class="gt-aviso">'+(publicada?"Publicada pelo Serviço de Graduação em "+new Date(publicada).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})+". Só disciplinas teóricas; horários podem mudar.":snapshot?"Prévia da planilha 2027/1, não oficial. Horários e ofertas podem mudar.":"Cenário fictício")+'</span></footer></section>';
+ (semGrade?'':'<footer class="gt-rodape"><span class="gt-legendas">'+legenda+'</span><select data-grade-filter="tipo" aria-label="Natureza da disciplina">'+tipoOptions+'</select><span><strong>'+n+' '+(n===1?"disciplina":"disciplinas")+'</strong></span><span class="gt-dica">Clique numa disciplina para ver docente, sala e créditos</span><span class="gt-aviso">'+(publicada?"Publicada pelo Serviço de Graduação em "+new Date(publicada).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})+". Só disciplinas teóricas; horários podem mudar.":snapshot?"Prévia da planilha 2027/1, não oficial. Horários e ofertas podem mudar.":"Cenário fictício")+'</span></footer>')+'</section>';
 }
 export function renderGradeModal(modal){
  const d=localizarDisciplina(modal.gradeRef,modal.id);

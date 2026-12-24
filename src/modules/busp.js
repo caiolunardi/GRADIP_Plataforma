@@ -5,7 +5,7 @@ import {esc} from '../ui/escape.js';
 import {CASOS,ESTADOS,LISTAS_GRADUACAO,protocoloCurto} from '../../shared/busp.mjs';
 import {renderFichaModal,renderDadosFicha,emJanelaSeparada,urlJanelaPorId,abrirJanelaSeparada,janelaSeparadaAberta,focarJanelaSeparada,avisarOutrasJanelas,aoMensagemAtendimento} from '../ui/ficha-modal.js';
 import {renderCartoesPedidos} from '../ui/gerenciador-compacto.js';
-import {prepararAnexo,resumoDosAnexos,enviarAnexosDoPedido,transferirComBilhete,urlDeEnvio,renderAnexosDoPedido,ligarVisualizadorPorBilhete} from './anexos.js';
+import {prepararAnexo,resumoDosAnexos,enviarAnexosDoPedido,transferirComBilhete,urlDeEnvio,renderAnexosDoPedido,ligarVisualizadorPorBilhete,MENSAGENS} from './anexos.js';
 
 export const buspHost=(modo='aluno')=>`<section data-busp-host data-busp-modo="${modo}" aria-label="2ª via do BUSP"><p role="status">Carregando a 2ª via do BUSP…</p></section>`;
 const btn=(t,a,extra='')=>`<button type="button" class="btn btn-secondary" data-busp="${a}" ${extra}>${t}</button>`;
@@ -24,6 +24,9 @@ const msg={
  PERFIL_SEM_OPERACAO:'Sua conta não tem esta permissão.',
  ACESSO_NAO_LIBERADO:'Sua conta não tem esta permissão.',
 };
+
+// O código do Worker nunca aparece na tela: texto do BUSP, dos anexos ou o do cliente.
+export const erroDe=e=>msg[e.codigo]??(e.codigo==='TRANSPORTE'?null:MENSAGENS[e.codigo])??e.message;
 
 export function renderBusp(s){
  const aviso=s.erro?`<p class="notice notice-warning" role="alert">${esc(msg[s.erro]??s.erro)}</p>`:'';
@@ -96,7 +99,8 @@ function renderFichaGraduacao(s){
  if(emitir||cancelar){
   const motivo=d==='CANCELAR'?`<label class="field" for="busp-motivo"><span>Motivo do cancelamento</span><textarea id="busp-motivo" name="busp_motivo" maxlength="1000" rows="2" ${travado?'disabled':''}>${esc(s.motivo??'')}</textarea></label>`:'';
   const avisa=s.avisarAluno!==false;
-  const avisar=emitir?`<label class="ger-avisar"><input type="checkbox" name="avisar_aluno" ${avisa&&d!=='CANCELAR'?'checked':''} ${travado||d==='CANCELAR'?'disabled':''}><span><strong>Avisar o aluno por e-mail</strong><small>${esc(d==='CANCELAR'?'O cancelamento não envia e-mail ao aluno.':avisa?'O aluno recebe o e-mail de que a 2ª via foi emitida.':'Desmarcado: o aluno não recebe e-mail da emissão.')}</small></span></label>`:'';
+  const dica=d==='CANCELAR'?(avisa?'O aluno recebe um e-mail com o motivo escrito acima.':'Desmarcado: o aluno não recebe e-mail do cancelamento.'):avisa?'O aluno recebe o e-mail de que a 2ª via foi emitida.':'Desmarcado: o aluno não recebe e-mail da emissão.';
+  const avisar=emitir||d==='CANCELAR'?`<label class="ger-avisar"><input type="checkbox" name="avisar_aluno" ${avisa?'checked':''} ${travado?'disabled':''}><span><strong>Avisar o aluno por e-mail</strong><small>${esc(dica)}</small></span></label>`:'';
   const espera=!emitir&&f.estado==='AGUARDANDO_FINANCEIRO'?'<p class="trt-section-hint">Aguarda o recolhimento no Painel BUSP. Depois dele, o pedido volta para a emissão.</p>':'';
   atendimento=`<section class="ger-atendimento" aria-labelledby="busp-atendimento-titulo"><h3 id="busp-atendimento-titulo" class="ger-atendimento-titulo">Atendimento</h3>${espera}<fieldset class="ger-decisoes" ${travado?'disabled':''}><legend class="visually-hidden">Decisão sobre o pedido</legend>${emitir?opcao('EMITIR','Emitido no Júpiter','Registra que a 2ª via foi emitida.'):''}${opcao('CANCELAR','Cancelar solicitação','Encerra o pedido sem emissão.')}</fieldset>${motivo}${avisar}</section>`;
   principal=`<button type="button" class="btn btn-primary" data-busp="salvar" ${travado||!d?'disabled':''}>Salvar</button>`;
@@ -153,13 +157,13 @@ export function criarControleBusp({onDirty}={}){
    else if(modo==='financeiro')s.context=(await api.operacao('BUSP.FINANCEIRO.LISTAR',{aba:s.aba})).resultado;
    else if(modo==='graduacao')s.context=(await api.operacao('BUSP.PEDIDOS.LISTAR',{lista:s.lista,termo:s.termo??''})).resultado;
    if(stamp!==geracao)return;
-  }catch(e){if(stamp===geracao)s.erro=e.codigo??e.message;}
+  }catch(e){if(stamp===geracao)s.erro=erroDe(e);}
   finally{if(stamp===geracao){s.busy=false;paint();}}
  }
  async function abrir(id){
   s.busy=true;s.erro='';s.ok='';s.config=null;Object.assign(s,{decisao:null,motivo:'',avisarAluno:true,reenviar:false});paint();
   try{s.ficha=(await api.operacao(modo==='financeiro'?'BUSP.FINANCEIRO.ABRIR':'BUSP.PEDIDO.ABRIR',{id})).resultado;}
-  catch(e){s.erro=e.codigo??e.message;}
+  catch(e){s.erro=erroDe(e);}
   finally{s.busy=false;paint();host?.querySelector('[data-trt-detail]')?.focus();}
  }
  // Janela separada (16/12/2026), só no gerenciador da Graduação.
@@ -181,7 +185,7 @@ export function criarControleBusp({onDirty}={}){
    s.context=(await api.operacao('BUSP.PEDIDOS.LISTAR',{lista:s.lista,termo:s.termo??''})).resultado;
    if(stamp!==geracao)return;
    s.ficha=(await api.operacao('BUSP.PEDIDO.ABRIR',{id})).resultado;s.ok=texto;
-  }catch(e){if(stamp===geracao)s.erro=e.codigo??e.message;}
+  }catch(e){if(stamp===geracao)s.erro=erroDe(e);}
   finally{if(stamp===geracao){s.busy=false;paint();host?.querySelector('[data-busp-erro],[data-trt-detail]')?.focus();}}
  }
  // Salvar: emissão (com "Avisar o aluno por e-mail", que já existia) ou
@@ -190,8 +194,8 @@ export function criarControleBusp({onDirty}={}){
   const f=s.ficha;if(!f||s.busy||!s.decisao)return;
   const cancelar=s.decisao==='CANCELAR',motivo=(s.motivo??'').trim();
   if(cancelar&&!motivo){s.erro='Escreva o motivo do cancelamento.';paint();host?.querySelector('#busp-motivo')?.focus();return;}
-  const avisar=!cancelar&&s.avisarAluno!==false;
-  await gravar(cancelar?'BUSP.PEDIDO.CANCELAR':'BUSP.PEDIDO.EMITIR',cancelar?{id:f.id,versao:f.versao,motivo}:{id:f.id,versao:f.versao,avisar},cancelar?'Solicitação cancelada.':avisar?'Emissão registrada e aviso colocado na fila de envio.':'Emissão registrada sem aviso ao aluno.');
+  const avisar=s.avisarAluno!==false;
+  await gravar(cancelar?'BUSP.PEDIDO.CANCELAR':'BUSP.PEDIDO.EMITIR',cancelar?{id:f.id,versao:f.versao,motivo,avisar}:{id:f.id,versao:f.versao,avisar},cancelar?(avisar?'Solicitação cancelada e aviso colocado na fila de envio.':'Solicitação cancelada sem aviso ao aluno.'):avisar?'Emissão registrada e aviso colocado na fila de envio.':'Emissão registrada sem aviso ao aluno.');
  }
  async function avisarRetirada(){
   const f=s.ficha;if(!f||s.busy)return;
@@ -206,13 +210,13 @@ export function criarControleBusp({onDirty}={}){
    else if(a==='fechar'&&emJanelaSeparada())globalThis.close?.();
    else if(a==='fechar')fechar();
    else if(a==='atualizar')void carregar();
-   else if(a==='config'){s.busy=true;s.ficha=null;s.erro='';s.ok='';paint();api.operacao('BUSP.CONFIGURACAO.CONSULTAR',{}).then(r=>{s.config=r.resultado;s.busy=false;paint();host?.querySelector('[data-trt-detail]')?.focus();}).catch(err=>{s.erro=err.codigo??err.message;s.busy=false;paint();});}
+   else if(a==='config'){s.busy=true;s.ficha=null;s.erro='';s.ok='';paint();api.operacao('BUSP.CONFIGURACAO.CONSULTAR',{}).then(r=>{s.config=r.resultado;s.busy=false;paint();host?.querySelector('[data-trt-detail]')?.focus();}).catch(err=>{s.erro=erroDe(err);s.busy=false;paint();});}
    else if(a==='salvar')void salvar();
    else if(a==='avisar')void avisarRetirada();
    else if(a==='desistir'){const form=b.closest('form');
    // Cancelar não tem volta pelo portal: pede confirmação (08/12/2026, um clique sem querer cancelou um pedido).
    if(globalThis.confirm&&!globalThis.confirm('Cancelar este pedido da 2ª via do BUSP? Depois de cancelado, para pedir de novo será preciso enviar um novo pedido.'))return;
-   s.busy=true;api.operacao('BUSP.ALUNO.CANCELAR',{id:b.dataset.id,versao:Number(b.dataset.versao),declaracao:Boolean(form?.declaracao?.checked)}).then(()=>{s.ok='Pedido cancelado.';s.busy=false;return carregar();}).catch(err=>{s.erro=err.codigo??err.message;s.busy=false;paint();});}
+   s.busy=true;api.operacao('BUSP.ALUNO.CANCELAR',{id:b.dataset.id,versao:Number(b.dataset.versao),declaracao:Boolean(form?.declaracao?.checked)}).then(()=>{s.ok='Pedido cancelado.';s.busy=false;return carregar();}).catch(err=>{s.erro=erroDe(err);s.busy=false;paint();});}
   },o);
   host.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-busp-busca]'))s.termo=t.value;else if(t.name==='busp_motivo')s.motivo=t.value;},o);
   host.addEventListener('change',e=>{const t=e.target;
@@ -229,11 +233,11 @@ export function criarControleBusp({onDirty}={}){
   void carregar().then(()=>{if(alvo&&host===montado&&!sinal.aborted&&host?.isConnected){globalThis.history?.replaceState(null,'',semPedidoNaRota());return abrir(alvo);}});
  },operacaoPendente:()=>Boolean(s.busy)};
  async function enviar(form){
-  if(form.id==='busp-config'){const f=new FormData(form);s.busy=true;paint();try{s.config=(await api.operacao('BUSP.CONFIGURACAO.SALVAR',{versao:s.config.versao,email_financeiro:String(f.get('email_financeiro')??''),taxa:String(f.get('taxa')??''),local:String(f.get('local')??''),horario:String(f.get('horario')??''),prazo:String(f.get('prazo')??''),dica:String(f.get('dica')??'')})).resultado;s.ok='Configuração salva.';}catch(e){s.erro=e.codigo??e.message;}finally{s.busy=false;paint();}return;}
-  if(form.id==='busp-financeiro'){const f=new FormData(form);s.busy=true;paint();try{const recibo=await prepararAnexo(f.get('recibo'),'BUSP_RECIBO');const recolhimento=await prepararAnexo(f.get('recolhimento'),'BUSP_RECOLHIMENTO');const r=await api.operacao('BUSP.FINANCEIRO.CONFIRMAR',{id:s.ficha.id,versao:s.ficha.versao,recibo:resumoDosAnexos([recibo])[0],recolhimento:resumoDosAnexos([recolhimento])[0]});const url=await urlDeEnvio();if(url&&r.devolvido?.bilhetes){await transferirComBilhete({preparado:recibo,bilhete:r.devolvido.bilhetes.recibo,envioUrl:url});await transferirComBilhete({preparado:recolhimento,bilhete:r.devolvido.bilhetes.recolhimento,envioUrl:url});}s.ok='Recolhimento confirmado.';s.ficha=null;await carregar();}catch(e){s.erro=e.codigo??e.message;s.busy=false;paint();}return;}
+  if(form.id==='busp-config'){const f=new FormData(form);s.busy=true;paint();try{s.config=(await api.operacao('BUSP.CONFIGURACAO.SALVAR',{versao:s.config.versao,email_financeiro:String(f.get('email_financeiro')??''),taxa:String(f.get('taxa')??''),local:String(f.get('local')??''),horario:String(f.get('horario')??''),prazo:String(f.get('prazo')??''),dica:String(f.get('dica')??'')})).resultado;s.ok='Configuração salva.';}catch(e){s.erro=erroDe(e);}finally{s.busy=false;paint();}return;}
+  if(form.id==='busp-financeiro'){const f=new FormData(form);s.busy=true;paint();try{const recibo=await prepararAnexo(f.get('recibo'),'BUSP_RECIBO');const recolhimento=await prepararAnexo(f.get('recolhimento'),'BUSP_RECOLHIMENTO');const r=await api.operacao('BUSP.FINANCEIRO.CONFIRMAR',{id:s.ficha.id,versao:s.ficha.versao,recibo:resumoDosAnexos([recibo])[0],recolhimento:resumoDosAnexos([recolhimento])[0]});const url=await urlDeEnvio();if(url&&r.devolvido?.bilhetes){await transferirComBilhete({preparado:recibo,bilhete:r.devolvido.bilhetes.recibo,envioUrl:url});await transferirComBilhete({preparado:recolhimento,bilhete:r.devolvido.bilhetes.recolhimento,envioUrl:url});}s.ok='Recolhimento confirmado.';s.ficha=null;await carregar();}catch(e){s.erro=erroDe(e);s.busy=false;paint();}return;}
   if(form.id!=='busp-form')return;
   const f=new FormData(form);s.busy=true;s.erro='';paint();
   try{const dados={id:crypto.randomUUID(),chave_envio:crypto.randomUUID(),nome_informado:s.context.nome,numero_usp_informado:s.context.numero_usp,caso:s.caso,...(s.caso==='PERDA_EXTRAVIO'?{cpf:String(f.get('cpf')??'')}:{}),observacoes:String(f.get('observacoes')??'')};let preparados=[];if(s.caso==='ROUBO_FURTO'){preparados=[await prepararAnexo(f.get('boletim'),'BUSP_BO')];dados.anexos=resumoDosAnexos(preparados);}const r=await api.operacao('BUSP.PEDIDO.ENVIAR',dados);let falhou=false;if(preparados.length)falhou=(await enviarAnexosDoPedido({api,preparados,envioUrl:await urlDeEnvio()})).some(x=>!x.ok);s.ok=(falhou?'O boletim não chegou à sua pasta. Procure o Serviço de Graduação. ':'')+`Pedido registrado. Protocolo: ${r.resultado?.protocolo_curto??''}`;s.caso=null;onDirty?.(false);await carregar();}
-  catch(e){s.erro=e.codigo??e.message;s.busy=false;paint();}
+  catch(e){s.erro=erroDe(e);s.busy=false;paint();}
  }
 }

@@ -21,7 +21,7 @@ import {validarAviso,montarAvisoHab,avisosEquipeHab,validarIndeferimentoHab,mens
 import {validarFilaHab,parametrosFilaHab,consultaFilaHab,historicoEquipeHab,consultaResumoHab,consultaRelatorioHab,listaProgramasDoPedido,PROGRAMAS_HAB} from '../hab-gerenciador.mjs';
 
 export const MODULO='hab';
-export const DECLARACAO='HAB-CIENCIA-20261201-v1';
+export const DECLARACAO='HAB-CIENCIA-20261224-v2';
 export const LIMITE_OBSERVACOES=2000;
 export const LIMITE_NOTA=2000;
 const ALUNO="EXISTS (SELECT 1 FROM ace_sessoes WHERE id = $sessao AND portal = 'ALUNO')";

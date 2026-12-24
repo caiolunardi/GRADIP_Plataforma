@@ -72,7 +72,7 @@
 - [x] Revisar e fazer o merge do PR do B5.
 - [x] PC de casa: `-AtualizarPortais` (0056 e 0057), carga das disciplinas (`-Disciplinas <xlsx> -Plano`, depois sem `-Plano`) e publicação única (feito em 01/12/2026: 217 disciplinas, 399 ofertas, 236 requisitos).
 - [ ] Programar a janela do Trancamento parcial em Formulários e períodos.
-- [ ] Março de 2027: `TRP_LIBERADO=1` no Worker do portal real.
+- [x] `TRP_LIBERADO=1` entra pela publicação (rodada 225).
 - [x] Importador do histórico da planilha TRANCAMENTO_PARCIAL_MATRICULA (`-HistoricoTrp`, com plano): rodada 180.
 - [ ] PC de casa: `-HistoricoTrp <csv> -Plano`, conferir as divergências e rodar sem `-Plano`.
 
@@ -82,7 +82,7 @@
 - [x] Textos do formulário e do e-mail de resultado aprovados (01/12/2026); recibo sem promessa de e-mail de confirmação.
 - [ ] PC de casa: `-AtualizarPortais` (0056) e publicação única.
 - [ ] Programar a janela de Exclusão (retificação de matrícula) em Formulários e períodos.
-- [ ] Março de 2027: `EXC_LIBERADO=1` no Worker do portal real.
+- [x] `EXC_LIBERADO=1` entra pela publicação (rodada 225).
 - [x] Importador do histórico da planilha de respostas (`-HistoricoExc`, com plano): rodada 180.
 - [ ] PC de casa: `-HistoricoExc <csv> -Plano`, conferir as divergências e rodar sem `-Plano`.
 - [ ] Depois de todos os formulários (incluindo grade horária): sistema de chamados, aberto também a usuários externos (dito em 01/12/2026).
@@ -701,14 +701,16 @@ Próximo: revisão independente do PR e, depois do fecho B5, smoke agrupado/ativ
 - [ ] Publicar manualmente somente Worker servidores após revisão.
 
 
-## B1 — Trancamento Total: virada (março de 2027)
+## B1 — Trancamento Total: virada (janeiro de 2027, com o site novo)
 
 Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingressantes de março de 2027. Até lá, o TT fica no ensaio do mestre e o adaptador de e-mail roda só à mão.
 
 - [x] Liberação (chave `TRT_LIBERADO`), relatórios, aviso, indeferimento com motivo (0051), histórico da v1.0 carregado (20 pedidos) e primeiro e-mail real pelo adaptador de produção.
 - [ ] Merge do PR #55 (responsável).
-- [ ] Chave do operador para publicar com `TRT_LIBERADO=1` e conferência final (smoke) aceitando o modo liberado.
-- [ ] Na virada: fechar ou abrir o TT na tela de Formulários; publicar com a chave; no Apps Script, `AMBIENTE=producao`, apagar `DESTINOS_PERMITIDOS` e criar o gatilho de 1 minuto em `cicloDoAdaptador`.
+- [x] Publicação com `TRT_LIBERADO=1` e conferência final no modo liberado (rodada 225).
+- [ ] Na virada, nesta ordem: no Apps Script, `AMBIENTE=producao`, apagar `DESTINOS_PERMITIDOS` e criar o gatilho de 1 minuto em `cicloDoAdaptador`; conferir os prazos em Formulários e períodos; publicar com `publicar.ps1`.
+- [ ] Preencher o e-mail da Contabilidade no Gerenciador do BUSP e configurar a Colação (semestre, cerimônia, modelos e signatário).
+- [ ] Escolher a pasta dos alunos com mais de uma pasta importada (Pessoas, conferência).
 - [ ] Recarregar o histórico da v1.0 com os pedidos recebidos até a virada (`-HistoricoTrt`; os já importados não se repetem).
 
 ## B2 — Abertura de Habilitações (rodada 156)
@@ -718,7 +720,7 @@ Decisão do responsável (30/11/2026): o portal vai ao ar com a turma de ingress
 - [ ] Aprovar os textos do aviso de atendimento e do indeferimento.
 - [ ] Publicar com `-AtualizarPortais` (aplica a 0052 com backup) e conferir no ensaio do mestre.
 - [ ] `-HistoricoHab -Plano` nas duas abas; decidir as linhas sem situação (ficam de fora; `-SemSituacao Pendente` ou `-SemSituacao Concluido` as inclui).
-- [ ] Virada (março de 2027): chave `HAB_LIBERADO=1` no operador e conferência final.
+- [x] `HAB_LIBERADO=1` e conferência final entram pela publicação (rodada 225).
 
 ## B3 — Catálogo de disciplinas e complemento de Pessoas (rodada 157)
 

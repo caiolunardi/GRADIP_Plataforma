@@ -66,7 +66,7 @@ import { definirGradesPublicadas, gradeDefaults, lerSemestreSalvo, rolarCard, sa
 import { criarCargaDaGrade } from "./modules/grade-publicada.js";
 import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
 import { makeAuditPreviewState, acaoAuditoriaDemo } from "./modules/auditoria-preview.js";
-import { renderPage, renderShell, renderModal, telaCheia, telaDaGrade } from "./pages/render.js";
+import { renderPage, renderShell, renderModal, telaCheia, telaDaGrade, telaConectada, rodapeCatalogo } from "./pages/render.js";
 import { captureFocus, restoreFocus, focusPageMain } from "./ui/focus.js";
 import { applyRouteLifecycle } from "./ui/route-lifecycle.js";
 import { makePreviewUiState } from "./ui/view-state.js";
@@ -114,6 +114,8 @@ function mountExc(){const host=document.querySelector('[data-exc-host]');if(host
 let ghController=null;
 try{if(trtAtivo())ghController=criarControleGh({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: grade horária indisponível.');}
 let cargaDaGrade=null;
+// Conectado, a página nunca mostra a prévia: só a grade publicada ou o aviso.
+if(trtAtivo())state.grade.carga='carregando';
 try{if(trtAtivo())cargaDaGrade=criarCargaDaGrade({aoMudar:({carga,grades})=>{
  state.grade.carga=carga;
  // Só agora se sabe quais semestres existem: relê o último escolhido aqui.
@@ -166,7 +168,7 @@ try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dir
  if(antes!==Boolean(acesso?.confirmada)&&state.audience==='servidor'&&state.view!=='painel-servidores')queueMicrotask(()=>paintPage());
 }});}catch{console.warn('GRADIP: cadastro de pessoas indisponível.');}
 function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return;
- document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);a.toggleAttribute('data-acesso-oculto',!podeAbrirEquipe(state.equipeAcesso,v));});
+ document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);a.toggleAttribute('data-acesso-oculto',(trtAtivo()&&v==='auditoria')||!podeAbrirEquipe(state.equipeAcesso,v));});
  document.querySelectorAll('.nav-section').forEach(g=>{const n=g.querySelectorAll('.nav-item:not([data-acesso-oculto])').length;g.toggleAttribute('data-acesso-oculto',n===0);const count=g.querySelector('.nav-section-total');if(count){count.textContent=n;count.setAttribute('aria-label',n+' módulos');}});
 }
 window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;filtrarAcessos();queueMicrotask(()=>paintPage());});
@@ -209,7 +211,9 @@ const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesContro
 window.addEventListener('gradip-sessao-iniciada',()=>{state.equipeAcesso=null;queueMicrotask(()=>paintPage());});
 function mountConta(){contaController.montar(document.querySelector('[data-account-host]'));}
 function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');pessoasController?.montar(el);filtrarAcessos();}
-function route(){return resolveRoute(location.hash,fixedAudience);}
+// A tela de Auditoria ainda é só demonstrativa: no portal conectado ela sai do
+// menu e o endereço leva à página inicial (pedido de 24/12/2026).
+function route(){const r=resolveRoute(location.hash,fixedAudience);return trtAtivo()&&r.view==='auditoria'?resolveRoute('#/servidor/',fixedAudience):r;}
 function pageTitle(){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];
@@ -265,12 +269,12 @@ function paintPage(){
  const shell=document.querySelector(".app-shell");
  if(shell){shell.dataset.pageKind=pageKindFor(state.view,byId);shell.toggleAttribute('data-tela-cheia',telaCheia(state.view));}
  const sourceChip=document.querySelector(".chip-test");
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','painel-financeiro','grade-horaria','intercambio-form','gerenciador-intercambio','pessoas','meus-pedidos','painel-servidores','formularios','setores','estrutura','regras-curriculares','contagem-creditos','fluxo-grade','fluxo-grade-docente','fluxo-grade-consolidacao'].includes(state.view);
+ const conectado=telaConectada(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state);
  const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL';
- const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':catalogoAluno?'Portal do aluno<br><small>Serviços em versão beta</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
- const footer=document.querySelector('.footer');if(footer)footer.textContent=conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?'GRADIP · Serviço de Graduação · Serviços em versão beta · Nenhuma alteração acadêmica':'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
+ const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':catalogoAluno?'Portal do aluno<br><small>Formulários e consultas</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
+ const footer=document.querySelector('.footer');if(footer)footer.textContent=conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?rodapeCatalogo():'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
  const heading=document.querySelector(".page-heading");
  if(heading){
   heading.querySelector("h1").textContent=pageTitle();
@@ -326,7 +330,7 @@ function navigate(){
  state.audience=next.audience;state.view=next.view;
  if(changed)initShell();else paintPage();
  applyRouteLifecycle(document,pageTitle(),state.audience,{moveFocus:routeChanged});
- if(next.invalid)toast("O endereço solicitado não existe nesta prévia. Você foi direcionado ao painel disponível.");
+ if(next.invalid)toast("O endereço solicitado não existe. Você foi direcionado ao painel disponível.");
  window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 function closeModal({restoreFocus=true}={}){
@@ -569,4 +573,4 @@ if(location.hash!==initial.canonical)history.replaceState(null,"",initial.canoni
 state.view=initial.view;
 state.audience=initial.audience;
 initShell();
-if(initial.invalid)toast("O endereço solicitado não existe nesta prévia. Você foi direcionado ao painel disponível.");
+if(initial.invalid)toast("O endereço solicitado não existe. Você foi direcionado ao painel disponível.");

@@ -19,8 +19,10 @@ export function criarControleCatalogo({config=trtConfig,fetchImpl=globalThis.fet
    for(const f of c.formularios){const item=Array.from(host.querySelectorAll('[data-aluno-servico]')).find(e=>e.dataset.id===f.id);if(!item||!NATIVOS.includes(f.id))continue;
     if(!Object.hasOwn(rotulosPeriodo,f.estado)||typeof f.visivel!=='boolean')throw new Error();
     item.dataset.catalogoOculto=String(!f.visivel);item.setAttribute('aria-disabled',String(!['ABERTO','ENSAIO_RESTRITO'].includes(f.estado)));
-    item.querySelector('.aluno-service-status').textContent=rotulosPeriodo[f.estado];
-    item.querySelector('[data-servico-periodo]').textContent=f.estado==='PROGRAMADO'&&f.proxima_abertura?'Abre em '+data(f.proxima_abertura):f.encerra_em?'Recebe até '+data(f.encerra_em):f.estado==='ENSAIO_RESTRITO'?'Envio de apresentação reservado à administração.':'';
+    // Sem período cadastrado, o formulário fica indisponível (decisão de 24/12/2026).
+    const semPeriodo=['SEM_PERIODO','SEM_CONFIGURACAO'].includes(f.estado);
+    item.querySelector('.aluno-service-status').textContent=semPeriodo?'Indisponível':rotulosPeriodo[f.estado];
+    item.querySelector('[data-servico-periodo]').textContent=f.estado==='PROGRAMADO'&&f.proxima_abertura?'Abre em '+data(f.proxima_abertura):f.encerra_em?'Recebe até '+data(f.encerra_em):f.estado==='ENSAIO_RESTRITO'?'Envio de apresentação reservado à administração.':semPeriodo?'Sem período de recebimento definido.':'';
     for(const x of [f.proxima_abertura,f.encerra_em])if(x&&Date.parse(x)>=Date.parse(c.agora))limite=Math.min(limite,Date.parse(x)-Date.parse(c.agora)+1);
    }
    const inc=c.formularios.find(f=>f?.id==='intercambio-inclusao'),exc=c.formularios.find(f=>f?.id==='intercambio-exclusao'),card=host.querySelector('[data-aluno-servico][data-id="intercambio-form"]');

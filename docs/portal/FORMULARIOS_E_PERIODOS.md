@@ -18,7 +18,7 @@ Janelas existentes que não foram editadas ficam fora do payload e conservam seu
 
 Se outra sessão salvar antes, a versão é recusada; volte à lista e atualize. Se a resposta de uma gravação se perder, use **Confirmar a mesma gravação**: a execução/conteúdo são os mesmos. Navegação e saída da conta ficam impedidas enquanto a confirmação estiver pendente. Após confirmação de uma repetição, a tela relê a configuração pela operação auditada de consulta. Nunca inventa sucesso local.
 
-**Trancamento Total continua em ensaio exclusivo da administração mestre**, sem ato acadêmico ou envio de e-mail. Configurar datas não autoriza novos alunos a participar. A abertura/fechamento automático não exige rotina diária, Apps Script ou computador ligado.
+**Desde a rodada 225, os formulários são publicados liberados.** Abrir um período aqui permite que os alunos cadastrados enviem pedidos de verdade, com e-mail. A abertura/fechamento automático não exige rotina diária, Apps Script ou computador ligado.
 
 ## Acessos
 

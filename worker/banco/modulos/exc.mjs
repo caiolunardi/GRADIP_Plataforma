@@ -28,7 +28,7 @@ import {validarFilaExc,parametrosFilaExc,consultaFilaExc,historicoEquipeExc,cons
 import {CODIGO,normalizarCodigo} from '../../../shared/disciplinas.mjs';
 
 export const MODULO='exc';
-export const DECLARACAO='EXC-CIENCIA-20261201-v1';
+export const DECLARACAO='EXC-CIENCIA-20261224-v2';
 export const LIMITE_OBSERVACOES=2000;
 export const LIMITE_NOTA=2000;
 export const LIMITE_DISCIPLINAS=6;
