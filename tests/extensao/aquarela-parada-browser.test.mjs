@@ -60,5 +60,23 @@ test('Placa que não dá conta: depois de medir, a aquarela grande também para'
  await p.goto(`http://127.0.0.1:${servidor.address().port}/?placa=sim`);
  // Mede, reduz a resolução, mede de novo e só então para.
  const parou=await p.evaluate(async()=>{for(let i=0;i<20;i++){const a=quadros;await new Promise(r=>setTimeout(r,900));if(a>4&&quadros===a)return true;}return false;});
- assert.ok(parou);assert.ok(await p.evaluate(()=>quadros)>7,'mediu nas duas resoluções antes de parar');
+ assert.ok(parou);assert.ok(await p.evaluate(()=>quadros)>=24,'mediu nas duas resoluções antes de parar');assert.equal(await p.locator('canvas').getAttribute('data-parado'),'pintura lenta');
+});
+
+test('Placa boa que engasga no começo, preparando o desenho: a aquarela grande segue animada',{timeout:60000},async t=>{
+ const servidor=createServer((q,r)=>{const {pathname}=new URL(q.url,'http://x');
+  r.writeHead(200,{'content-type':pathname==='/'?'text/html;charset=utf-8':'text/javascript'});r.end(pathname==='/'?PAGINA:/^\/extensao\/bridge\/[\w-]+\.js$/.test(pathname)?readFileSync(new URL('../..'+pathname,import.meta.url)):'');});
+ await new Promise(ok=>servidor.listen(0,'127.0.0.1',ok));
+ const exe=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,navegador=await chromium.launch({...(exe?{executablePath:exe}:{channel:'chromium'}),args:['--no-sandbox','--enable-unsafe-swiftshader']});
+ t.after(async()=>{await navegador.close();servidor.closeAllConnections();servidor.close();});
+ const p=await navegador.newPage({viewport:{width:500,height:500}});
+ // Sem a pintura, que nesta máquina pode ser lenta, só pesam os engasgos: seis no começo e um depois.
+ await p.addInitScript(()=>{
+  for(const n of ['drawElements','drawArrays','generateMipmap'])WebGL2RenderingContext.prototype[n]=()=>{};
+  const d=CanvasRenderingContext2D.prototype.drawImage;window.pinturas=0;
+  CanvasRenderingContext2D.prototype.drawImage=function(...a){const t=performance.now(),engasga=++pinturas<=6||pinturas===15;d.apply(this,a);while(engasga&&performance.now()-t<400);};
+ });
+ await p.goto(`http://127.0.0.1:${servidor.address().port}/?placa=sim`);
+ await p.waitForFunction(()=>pinturas>=25,null,{timeout:30000});
+ assert.equal(await p.locator('canvas').getAttribute('data-parado'),null);
 });
