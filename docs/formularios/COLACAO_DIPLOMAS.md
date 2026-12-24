@@ -25,11 +25,15 @@ O parser e o motor determinista foram adaptados do repositório `Sistemas_IPUSP_
 
 ## Entrada do gerenciador e pendências
 
-Em Formação e conclusão → Diplomas, a tela principal mostra **Pedidos aguardando encaminhamento** antes dos processos. São pedidos recebidos que ainda dependem da identificação ou da resolução de bloqueio; não são dados perdidos nem processos criados automaticamente. Os filtros de colação e busca valem para essa entrada e para os processos. O filtro de etapa vale apenas para processos. As duas listas têm paginação própria.
+Em Atendimento e solicitações → Colação e diplomas, a entrada é **Selecione a colação de grau**: um card por semestre, com pedidos novos, alunos em andamento, diplomas emitidos e data da cerimônia. **Adicionar nova colação** cria o semestre (ano e semestre; a cerimônia pode ficar para depois) sem mudar a referência atual nem o prazo do formulário; um semestre que já existe é recusado (`COLACAO_JA_EXISTE`).
 
-**Pedidos recebidos** permite consultar também os pedidos encaminhados, concluídos, rejeitados e cancelados, filtrando colação, situação e nome/número USP. Cada linha mantém seu protocolo e seu pedido; o detalhe oferece **Abrir processo do pedido** quando há processo ativo. As notificações COL e os selos pertencem a **Diplomas**, na categoria Formação e conclusão. As de identificação e bloqueio abrem a lista com a situação correspondente.
+Ao abrir uma colação (`#/servidor/diplomas?colacao=AAAAS`), as quatro etapas aparecem em abas com a contagem de cada uma: Dados Pessoais, Histórico Escolar, Colação de Grau e Emissão de Diploma. Há busca enquanto se digita e o filtro **Só colação antecipada**. A seleção em lote só existe nas etapas 3 e 4, as que têm ação em lote. O relatório de formandos cobre a colação inteira, qualquer que seja a aba.
 
-No detalhe de um pedido pendente, **Conferir identificação** reutiliza a mesma busca e decisão explícita da fila de Pessoas, restrita àquele pedido. A ação exige a permissão já existente de edição de Pessoas; acesso somente a Diplomas permite consultar o pedido, mas não confirmar identidade. Vincular, criar ou rejeitar continua exigindo versão e motivo. Depois da decisão, o detalhe relê o resultado e oferece o processo, se o encaminhamento aconteceu; bloqueio permanece explícito.
+Os pedidos que chegaram pelo formulário e ainda dependem de identificação ou de um bloqueio aparecem no início da etapa 1 e somam na contagem dela. O card abre o pedido na janela, já com a decisão de identificação, que reutiliza a busca e as regras da fila de Pessoas e exige a permissão de edição de Pessoas; quem tem acesso somente a Diplomas consulta sem decidir. **Todos os pedidos recebidos** continua listando também os encaminhados, concluídos, rejeitados e cancelados.
+
+### Selo do Psicólogo (Ψ)
+
+Aparece no card de quem está apto a colar grau na Formação de Psicólogo ou já a encerrou. O servidor calcula o campo `selo_psi` a partir dos processos de Diplomas (`worker/banco/selo-psi.mjs`): `ENCERRADO` com a colação realizada na habilitação 0000, `APTO` com os requisitos conferidos, nulo nos demais. Processos cancelados não contam, e os de ensaio só valem dentro de Diplomas. O selo é exibido em Diplomas, Pessoas, Trancamento total e parcial, Exclusão, Habilitações e na lista de BUSP da Graduação. Fica fora do Financeiro (que não precisa desse dado) e dos Intercambistas. Quem se formou sem processo no portal não recebe o selo.
 
 Enquanto uma ação ou consulta está em andamento, a tela B7 sinaliza ocupação e impede outro clique antes de terminar. [Correção, provas e limites](../correcoes/b7-gerenciador-20261204/RELATORIO.md).
 
