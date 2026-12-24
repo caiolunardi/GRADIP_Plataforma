@@ -91,7 +91,7 @@
 - [x] `EXC_LIBERADO=1` entra pela publicação (rodada 225).
 - [x] Importador do histórico da planilha de respostas (`-HistoricoExc`, com plano): rodada 180.
 - [ ] PC de casa: `-HistoricoExc <csv> -Plano`, conferir as divergências e rodar sem `-Plano`.
-- [ ] Depois de todos os formulários (incluindo grade horária): sistema de chamados, aberto também a usuários externos (dito em 01/12/2026). Entra como o tipo "Outros" da página Pedidos, com fila, ticket e prazo (24/12/2026).
+- [ ] Depois de todos os formulários (incluindo grade horária): sistema de chamados, aberto também a usuários externos (dito em 01/12/2026). Entra como o tipo "Outros" da página Pedidos, com fila, ticket e prazo (24/12/2026). Documentação da frente em [docs/chamados](../docs/chamados/README.md); aguarda o mandato do responsável.
 
 ## Consolidação no main — rodada 154
 

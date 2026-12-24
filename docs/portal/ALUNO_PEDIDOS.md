@@ -35,7 +35,7 @@ O aviso de novidade fica na aba Concluídos até ela ser aberta.
 
 A hora só aparece quando a janela não começa à meia-noite ou não termina no fim do dia. Os intercambistas têm grupo próprio, com inclusão e exclusão em português e inglês. Se a consulta dos períodos falha, nenhum formulário abre e aparece "Tentar novamente". O serviço no servidor continua sendo quem aceita ou recusa o envio.
 
-No fim da página: "Não achou o que precisa? Fale com o atendimento." O tipo "Outros" fica para o sistema de chamados e não aparece.
+No fim da página: "Não achou o que precisa? Fale com o atendimento." O tipo "Outros" fica para o [sistema de chamados](../chamados/README.md) e não aparece.
 
 Para acrescentar um tipo de pedido, inclua-o em `tiposDePedido` (`src/modules/aluno-pedidos.js`) e em `NATIVOS` (`src/modules/catalogo-formularios.js`). Um teste recusa a lista que não bate.
 

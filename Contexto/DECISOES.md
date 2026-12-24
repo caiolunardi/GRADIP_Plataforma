@@ -445,3 +445,7 @@ O responsável antecipou a estreia do portal do aluno para janeiro de 2027, junt
 ## Entrada única do aluno (24/12/2026)
 
 O responsável pediu que o aluno comece por um lugar só e escolheu o nome "Pedidos". O menu fica com Pedidos, Informações acadêmicas (Grade horária e Contagem de créditos) e Atendimento online. Formulário fora do período aparece, com as datas, e não abre. "Outros" não aparece em janeiro: no lugar, a página leva ao atendimento, e o sistema de chamados com fila e prazo vem depois. Cancelamento de matrícula e encerramento de habilitação continuam por e-mail até lá. WhatsApp em horário comercial; balcão das 14h às 18h. Os formulários em si não foram mexidos, por orientação dele. O endereço do portal, com "beta", fica como está até a migração de servidor. Ver [rodada 226](rodadas/2026-12-24-226-pedidos-entrada-unica.md).
+
+## Frente do sistema de chamados (24/12/2026)
+
+O responsável mandou abrir no repositório a seção do sistema de chamados e documentar o que dá para aproveitar do Chamados da USPdev. As regras virão num mandato, em preparação; até lá, a frente é só documentação. Ver [docs/chamados](../docs/chamados/README.md) e a [rodada 227](rodadas/2026-12-24-227-chamados-documentacao.md).
