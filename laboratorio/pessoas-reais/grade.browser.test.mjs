@@ -105,7 +105,7 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  // Grade dos alunos (GH-R15): sem login, só depois de a Graduação publicar.
  const s=await (await browser.newContext({viewport:{width:1280,height:900},locale:'pt-BR'})).newPage();s.setDefaultTimeout(16000);s.on('pageerror',e=>erros.push(e.message));
  await s.route('**/*',r=>['localhost','127.0.0.1'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
- const grade='http://127.0.0.1:4540/#/aluno/grade-aluno';await s.goto(grade);await s.locator('.gt-aviso').filter({hasText:'não oficial'}).waitFor();
+ const grade='http://127.0.0.1:4540/#/aluno/grade-aluno';await s.goto(grade);await s.getByText('A grade horária ainda não foi publicada.').waitFor();assert.equal(await s.locator('.gt-aula').count(),0);
  await p.goto(equipe+'/#/servidor/fluxo-grade-consolidacao');await p.getByText('Os alunos ainda não veem a grade').waitFor();
  await p.getByRole('button',{name:'Publicar para os alunos'}).click();if(process.env.GRADIP_GH_SCREENSHOT_DIR)await p.locator('[data-gh-publicacao]').screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'publicar.png')});
  await p.getByRole('button',{name:'Confirmar publicação'}).click();await ok('Grade publicada para os alunos.');

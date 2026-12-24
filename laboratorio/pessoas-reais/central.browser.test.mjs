@@ -100,6 +100,8 @@ test('Pedidos só nos gerenciadores e na Central de notificações',{timeout:240
  const rotas=modulos.filter(m=>perfilDoModulo(m.id)==='servidor').map(m=>m.id);
  for(const id of rotas){
   await p.goto(equipe+'/#/servidor/'+id);await p.locator('#main-content').waitFor();await p.waitForTimeout(400);await ocioso().catch(()=>{});
+  // A Auditoria só demonstrativa não abre no portal conectado: leva à Central.
+  if(id==='auditoria'){assert.match(p.url(),/#\/servidor\/central-notificacoes$/);continue;}
   const texto=await conteudo();const achados=SEM_CADASTRO.filter(n=>texto.includes(n));
   if(PERMITIDAS.has(id))continue;assert.deepEqual(achados,[],'pedido fora do lugar em '+id);
  }

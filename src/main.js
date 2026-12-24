@@ -114,6 +114,8 @@ function mountExc(){const host=document.querySelector('[data-exc-host]');if(host
 let ghController=null;
 try{if(trtAtivo())ghController=criarControleGh({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: grade horária indisponível.');}
 let cargaDaGrade=null;
+// Conectado, a página nunca mostra a prévia: só a grade publicada ou o aviso.
+if(trtAtivo())state.grade.carga='carregando';
 try{if(trtAtivo())cargaDaGrade=criarCargaDaGrade({aoMudar:({carga,grades})=>{
  state.grade.carga=carga;
  // Só agora se sabe quais semestres existem: relê o último escolhido aqui.
@@ -166,7 +168,7 @@ try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dir
  if(antes!==Boolean(acesso?.confirmada)&&state.audience==='servidor'&&state.view!=='painel-servidores')queueMicrotask(()=>paintPage());
 }});}catch{console.warn('GRADIP: cadastro de pessoas indisponível.');}
 function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return;
- document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);a.toggleAttribute('data-acesso-oculto',!podeAbrirEquipe(state.equipeAcesso,v));});
+ document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);a.toggleAttribute('data-acesso-oculto',(trtAtivo()&&v==='auditoria')||!podeAbrirEquipe(state.equipeAcesso,v));});
  document.querySelectorAll('.nav-section').forEach(g=>{const n=g.querySelectorAll('.nav-item:not([data-acesso-oculto])').length;g.toggleAttribute('data-acesso-oculto',n===0);const count=g.querySelector('.nav-section-total');if(count){count.textContent=n;count.setAttribute('aria-label',n+' módulos');}});
 }
 window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;filtrarAcessos();queueMicrotask(()=>paintPage());});
@@ -209,7 +211,9 @@ const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesContro
 window.addEventListener('gradip-sessao-iniciada',()=>{state.equipeAcesso=null;queueMicrotask(()=>paintPage());});
 function mountConta(){contaController.montar(document.querySelector('[data-account-host]'));}
 function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');pessoasController?.montar(el);filtrarAcessos();}
-function route(){return resolveRoute(location.hash,fixedAudience);}
+// A tela de Auditoria ainda é só demonstrativa: no portal conectado ela sai do
+// menu e o endereço leva à página inicial (pedido de 24/12/2026).
+function route(){const r=resolveRoute(location.hash,fixedAudience);return trtAtivo()&&r.view==='auditoria'?resolveRoute('#/servidor/',fixedAudience):r;}
 function pageTitle(){
  const m=byId[state.view]||byId.inicio;
  const perfil=perfisDemo[state.audience];

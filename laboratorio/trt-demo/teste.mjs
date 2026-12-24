@@ -2,16 +2,21 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
+import {existsSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {iniciarLocal} from './iniciar-local.mjs';
 import {criarDemonstracao,MARCA} from './worker.mjs';
-import {RAIZ} from './construir.mjs';
+import {RAIZ,construir} from './construir.mjs';
 import {IDS,sqlCadastro,sqlConfirmacao} from './cadastro-google.mjs';
 import {novoBanco} from '../../tests/banco/apoio/d1_local.mjs';
 import {CADASTRO_LOCAL,fixtureGoogle,instalarGoogleLocal,INSTANTE_PILOTO} from '../../tests/trt/piloto-google-fixture.mjs';
 
 test('Demonstração: proteção, duas abas na mesma sessão do navegador, recebimento e atendimento reais no D1', {timeout:120000},async t=>{
  const f=await fixtureGoogle({agora:()=>INSTANTE_PILOTO});
- const c=await iniciarLocal({agora:()=>INSTANTE_PILOTO,saida:process.env.GRADIP_DEMO_DIST??join(RAIZ,'dist/congregacao'),cadastro:f.cadastro,buscarChaves:f.g.buscar});t.after(()=>c.fechar());
+ // A reserva da demonstração não existe na montagem do portal real: sem ela, monta a própria.
+ let saida=process.env.GRADIP_DEMO_DIST??join(RAIZ,'dist/congregacao');
+ if(!existsSync(join(saida,'aluno/__beta_fallback'))){saida=mkdtempSync(join(tmpdir(),'gradip-demonstracao-'));t.after(()=>rmSync(saida,{recursive:true,force:true}));await construir(saida,{googleClient:'ficticio-local.apps.googleusercontent.com'});}
+ const c=await iniciarLocal({agora:()=>INSTANTE_PILOTO,saida,cadastro:f.cadastro,buscarChaves:f.g.buscar});t.after(()=>c.fechar());
  assert.equal((await fetch(c.urls.aluno.split('/#')[0])).status,200,'home pública');
  const api='http://127.0.0.1:4288';
  const login=credential=>fetch(api+'/api/sessao',{method:'POST',headers:{origin:api,'content-type':'application/json','x-gradip-requisicao':'1'},body:JSON.stringify({credencial:credential})});

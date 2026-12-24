@@ -23,7 +23,8 @@ export async function construir(saida,{ferramentas=process.env.GRADIP_UI_FERRAME
     writeFileSync(join(out,'index.html'),html);writeFileSync(join(out,'acesso-demonstracao.js'),shim);
     // Reserva visual pública após o período do piloto: sem login fictício ou
     // API de pedidos. Assets versionados em prefixo próprio, sem conflito.
-    await build({root:RAIZ,configFile:false,envDir:join(saida,'sem-ambiente-privado'),mode,base:'/__beta_fallback/',logLevel:'warn',define:{'import.meta.env.VITE_BANCO_URL':JSON.stringify(''),'import.meta.env.VITE_GOOGLE_CLIENT_ID':JSON.stringify('')},build:{outDir:join(out,'__beta_fallback'),emptyOutDir:true}});
+    // O portal real não tem essa reserva: ela fala em prévia e dados fictícios.
+    if(!dadosReais)await build({root:RAIZ,configFile:false,envDir:join(saida,'sem-ambiente-privado'),mode,base:'/__beta_fallback/',logLevel:'warn',define:{'import.meta.env.VITE_BANCO_URL':JSON.stringify(''),'import.meta.env.VITE_GOOGLE_CLIENT_ID':JSON.stringify('')},build:{outDir:join(out,'__beta_fallback'),emptyOutDir:true}});
   }
   mkdirSync(join(saida,'migrations'),{recursive:true});cpSync(join(RAIZ,'migrations'),join(saida,'migrations'),{recursive:true});
   cpSync(join(RAIZ,'laboratorio/trt-demo/semente.sql'),join(saida,'semente.sql'));
