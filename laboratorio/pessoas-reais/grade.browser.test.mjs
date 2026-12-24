@@ -141,7 +141,7 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  await ficha.locator('[name=dia]').first().selectOption('5');await ficha.locator('[name=inicio]').first().selectOption(String(8*60));await ficha.locator('[name=vaga_psicologia]').fill('30');
  await ficha.getByRole('button',{name:'Salvar'}).click();await ok('Ficha salva.');
  const mudancas=await p.locator('[data-gh-mudancas] li').allInnerTexts();assert.deepEqual(mudancas.map(x=>x.slice(0,7)).sort(),['PSA1709','PSA9101','PSE1141']);assert.ok(mudancas.some(x=>x.includes('horário: de ')&&x.includes('para Sexta')));
- await foto('4-mudancas',p.locator('[data-gh-publicacao]'));if(process.env.GRADIP_GH_SCREENSHOT_DIR){await p.locator('[data-gh-busca]').fill('');await p.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'5-tela.png'),fullPage:true});}
+ await foto('4-mudancas',p.locator('[data-gh-publicacao]'));await p.locator('[data-gh-busca]').fill('');if(process.env.GRADIP_GH_SCREENSHOT_DIR){await p.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'5-tela.png'),fullPage:true});}
  // O aluno só vê a mudança depois de publicar de novo.
  const cods=async()=>(await (await s.request.get('http://127.0.0.1:4540/api/catalogo/grade')).json()).grades.find(g=>g.periodo==='2027/1').turmas.map(x=>x.codigo);
  let vistos=await cods();assert.ok(vistos.includes('PSE1141')&&!vistos.includes('PSA9101'));
