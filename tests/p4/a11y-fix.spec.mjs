@@ -37,7 +37,7 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
  test("P4-F07 Grade em tela cheia: rolinho mostra o texto do card, Esc volta e o semestre fica",async({page})=>{
   await page.setViewportSize({width:1366,height:768});
   await openRoute(page,"aluno","grade-aluno");await useTheme(page,"dark");
-  await expect(page.locator(".sidebar")).toBeHidden();await expect(page.locator(".topbar")).toBeHidden();
+  await expect(page.locator(".sidebar")).toBeHidden();await expect(page.locator(".topbar .institution")).toBeHidden();await expect(page.locator("[data-account-trigger]")).toBeVisible();
   await page.locator('[data-grade-semester="5"]').click();
   const card=page.locator('[data-id^="PST3575"]'),bloco=card.locator(".gt-bloco");
   await card.hover();
