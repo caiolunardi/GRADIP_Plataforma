@@ -81,7 +81,7 @@
 [data-diplomas-host] .ficha-modal form{gap:.75rem}
 [data-diplomas-host] .ficha-modal .field{margin:0}
 [data-diplomas-host] .ficha-modal .b7-actions{margin:0}
-[data-diplomas-host] .ficha-modal-rodape .trt-actions{width:100%;gap:.5rem}
+[data-diplomas-host] .ficha-modal-rodape .trt-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
 [data-diplomas-host] .ficha-modal .b7-fields>.field-grid+.field{margin-top:.6rem}
 .dip-bloco{margin:0 0 .85rem;padding:.75rem .9rem;border:1px solid var(--gradip-border);border-radius:.65rem;background:var(--gradip-surface-2)}
 .ficha-modal .dip-bloco>h3{margin:0 0 .55rem;font-size:.8125rem;text-transform:uppercase;letter-spacing:.06em;color:var(--gradip-link)}
