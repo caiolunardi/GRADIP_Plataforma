@@ -1,6 +1,6 @@
-// GRADIP V1.9 — dados de consulta extraídos do arquivo de grade 2027/1 fornecido
-// pelo responsável. Somente campos acadêmicos selecionados, nunca campos administrativos.
-// NÃO é uma grade oficialmente publicada. NÃO tem vínculo com Sheets, D1 ou APIs.
+// Grade 2027/1 da planilha preenchida pelos departamentos. O responsável a declarou
+// oficial em 24/12/2026. Só campos acadêmicos selecionados, nunca administrativos.
+// Usada pela prévia (enquanto nada foi publicado) e por GH.GRADE.CARREGAR, que a leva ao banco.
 // Ordem: código, nome, natureza (O/E/L), semestre, dia (0=seg), início, fim, aba, docente(s), créditos, sala.
 const registros=[
 ["PSE1141","Etologia","O",1,0,"08:00","12:00","PSE","Patricia Izar Mauro, Ronara de Souza Ferreira Châline, Briseida Dogo de Resende",4,""],
