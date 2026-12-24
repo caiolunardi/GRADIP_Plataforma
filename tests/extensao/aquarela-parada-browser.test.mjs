@@ -1,6 +1,6 @@
-// A aquarela grande em computador sem placa de vídeo (cerebro.js e aquarela.js):
-// quadro parado, repintado só quando algo muda. O nome da placa é imitado, para o
-// resultado não depender da máquina que roda o teste.
+// A aquarela grande em computador lento (cerebro.js e aquarela.js): quadro parado,
+// repintado só quando algo muda. O nome da placa e o tempo de cada pintura são
+// imitados, para o resultado não depender da máquina que roda o teste.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -12,12 +12,14 @@ import {criarCerebro} from '/extensao/bridge/cerebro.js';
 const q=new URLSearchParams(location.search),nomes=['obrigatorias','eletivas','livres','estagio','ext','aac'];
 const ler=WebGL2RenderingContext.prototype.getParameter,limpar=CanvasRenderingContext2D.prototype.clearRect;
 WebGL2RenderingContext.prototype.getParameter=function(p){return p===0x9246?(q.get('placa')==='nao'?'SwiftShader (imitado)':'Placa fictícia'):ler.call(this,p);};
+const gasta=Number(q.get('gasta'));
+if(gasta){for(const n of ['drawElements','drawArrays','generateMipmap'])WebGL2RenderingContext.prototype[n]=()=>{};const d=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...a){const t=performance.now();d.apply(this,a);while(performance.now()-t<gasta);};}
 window.quadros=0;CanvasRenderingContext2D.prototype.clearRect=function(...a){if(this.canvas===window.c?.tela)quadros++;return limpar.apply(this,a);};
 window.claro=q.get('tema')!=='escuro';window.dados=p=>({pct:p,falta:'x',regioes:nomes.map(chave=>({chave,nome:chave,pct:p,emCurso:0,texto:'x',cumprido:false}))});
 window.c=criarCerebro(dados(60),{claro:()=>claro,discreto:q.has('discreto')});document.body.append(c.tela);c.animar();
 </script></body></html>`;
 
-test('Aquarela parada sem placa de vídeo: só repinta quando algo muda; os outros desenhos seguem animados',{timeout:60000},async t=>{
+test('Aquarela parada em computador lento: só repinta quando algo muda; os outros desenhos seguem animados',{timeout:60000},async t=>{
  const servidor=createServer((q,r)=>{const {pathname}=new URL(q.url,'http://x');
   if(pathname==='/'){r.writeHead(200,{'content-type':'text/html;charset=utf-8'});return r.end(PAGINA);}
   if(/^\/extensao\/bridge\/[\w-]+\.js$/.test(pathname)){r.writeHead(200,{'content-type':'text/javascript'});return r.end(readFileSync(new URL('../..'+pathname,import.meta.url)));}
@@ -31,7 +33,8 @@ test('Aquarela parada sem placa de vídeo: só repinta quando algo muda; os outr
  const durante=ms=>p.evaluate(async ms=>{const a=quadros;await new Promise(r=>setTimeout(r,ms));return quadros-a;},ms);
  const repintou=n=>p.waitForFunction(n=>quadros===n,n);
 
- await abrir('placa=nao');assert.equal(await durante(700),0,'depois do primeiro quadro, fica parada');
+ const parar=()=>p.waitForFunction(()=>c.tela.dataset.parado==='pintura lenta');
+ await abrir('placa=nao&gasta=60');await parar();assert.equal(await durante(700),0,'depois de medir, fica parada');
  const r=await p.locator('canvas').boundingBox();let n=await p.evaluate(()=>quadros);
  await p.mouse.move(r.x+r.width*.72,r.y+r.height*.36);await repintou(++n);assert.equal(await p.locator('canvas').getAttribute('data-regiao'),'obrigatorias');
  for(let i=0;i<5;i++)await p.mouse.move(r.x+r.width*.72+i,r.y+r.height*.36);assert.equal(await durante(400),0,'mexer dentro da mesma região não repinta');
@@ -39,12 +42,13 @@ test('Aquarela parada sem placa de vídeo: só repinta quando algo muda; os outr
  await p.evaluate(async()=>{for(const v of [61,62,63,64]){c.atualizar(dados(v));await new Promise(r=>setTimeout(r,60));}});
  assert.equal(await p.evaluate(()=>quadros),n,'durante a digitação, espera');await repintou(++n);assert.equal(await durante(500),0,'uma pintura só para a sequência toda');
  assert.match(await p.locator('canvas').getAttribute('aria-label'),/^64% concluído/);
- await p.evaluate(()=>{claro=false;c.animar();});assert.ok(await durante(600)>3,'no tema escuro volta a se mover');
- await p.evaluate(()=>{claro=true;c.animar();});await p.waitForTimeout(400);assert.equal(await durante(500),0,'de volta ao claro, para');
+ await p.evaluate(()=>{claro=false;c.animar();});assert.ok(await durante(600)>3,'no tema escuro volta a se mover');assert.equal(await p.locator('canvas').getAttribute('data-parado'),null);
+ await p.evaluate(()=>{claro=true;c.animar();});await parar();assert.equal(await durante(500),0,'de volta ao claro, para');
 
  await abrir('placa=nao&discreto');assert.ok(await durante(900)>3,'a pequena, da ficha, segue animada');
  await abrir('placa=nao&tema=escuro');assert.ok(await durante(900)>3,'o tema escuro segue animado');
- await abrir('placa=sim');assert.ok(await durante(900)>0,'com placa de vídeo, a grande segue animada');
+ // Sem placa, mas com processador que dá conta: o nome sozinho não para o desenho.
+ for(const placa of ['nao','sim']){await abrir(`placa=${placa}&gasta=5`);await p.waitForFunction(()=>quadros>20);assert.ok(await durante(600)>5);assert.equal(await p.locator('canvas').getAttribute('data-parado'),null);}
  assert.deepEqual(erros,[]);
 });
 

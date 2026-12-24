@@ -38,7 +38,7 @@
 | EXT-27 | Para depois: o cérebro na calculadora de créditos do aluno e, com o aluno logado no Júpiter, a contagem das habilitações que ele escolher |
 | EXT-28 | A janela da extensão acompanha o tema do portal, e não o do computador |
 | EXT-29 | No tema claro, o cérebro é uma aquarela com traço de sumi-e, sem preto e em fundo branco. Forma um pouco abstrata, tinta mais forte conforme o avanço e respingo ao passar o mouse, no lugar do brilho. O tema escuro não muda |
-| EXT-30 | O sistema detecta sozinho se a máquina dá conta da animação. Sem placa de vídeo, a aquarela grande fica parada. A lentidão é julgada pela mediana de nove quadros, depois do aquecimento, para um engasgo não parar o desenho em computador bom. Para depois: a pessoa escolher, nas configurações do portal, a versão completa mesmo em computador lento |
+| EXT-30 | O sistema detecta sozinho se a máquina dá conta da animação. Em computador lento, a aquarela grande fica parada. Quem decide é o tempo medido, não o nome da placa: a mediana de nove quadros, depois do aquecimento. Um engasgo não para o desenho em computador bom. Para depois: a pessoa escolher, nas configurações do portal, a versão completa mesmo em computador lento |
 
 A primeira parte da E3, ver o progresso na ficha do aluno, está na 0.4.0. Gravar a análise no processo do aluno continua para uma rodada própria (P-04).
 

@@ -140,7 +140,7 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   // mediana: um engasgo isolado não pode passar por computador lento.
   tempos.push((performance.now()-antes)/1000);if(tempos.length>AQUECER+MEDIR)tempos.splice(AQUECER,1);
   const uteis=tempos.slice(AQUECER).sort((a,b)=>a-b);custo=uteis[uteis.length>>1]??0;
-  if(custo>.04&&uteis.length===MEDIR&&!obra.semPlaca){if(leve)pesado=true;else{leve=true;custo=0;tempos=[];}}
+  if(custo>.04&&uteis.length===MEDIR){if(leve||obra.semPlaca)pesado=true;else{leve=true;custo=0;tempos=[];}}
  }
  // Tudo cumprido: o selo do psi. No papel, carimbo azul do IPUSP; no escuro, pontos de luz.
  function selo(){
@@ -172,15 +172,17 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
  }
 
  const parado=matchMedia('(prefers-reduced-motion:reduce)');
- // Sem placa de vídeo, a aquarela grande ocuparia a página metade do tempo: vira um
+ // Em computador lento, a aquarela grande ocuparia a página metade do tempo: vira um
  // quadro parado, repintado só quando muda um número, a região apontada ou o tema.
- const quieto=()=>parado.matches||!discreto&&claro()&&(pesado||!!atelie(discreto,leve)?.semPlaca);
+ // Vale o tempo medido, e não o nome da placa: o Brave o esconde dos sites, mas não
+ // das extensões, e há processador que dá conta sem placa.
+ const quieto=()=>parado.matches||!discreto&&claro()&&pesado;
  let pintado='',calma=0,espera=0;
  function quadroParado(agora){
   // Enquanto a pessoa digita, espera: pintar a cada tecla prenderia o campo.
   if(agora<calma){clearTimeout(espera);espera=setTimeout(animar,calma-agora);return;}
   t=10;andar(1);for(let i=0;i<6;i++)brilho[i]=i===foco?1:0;onda=null;respingos=respingos.filter(x=>x.r===foco);for(const x of respingos)x.idade=9;
-  tela.dataset.parado=parado.matches?'movimento reduzido':pesado?'pintura lenta':'sem placa de vídeo';
+  tela.dataset.parado=parado.matches?'movimento reduzido':'pintura lenta';
   const agoraE=JSON.stringify([claro(),foco,total,dados.falta,regiao,respingos]);if(agoraE===pintado&&(!obra||obra===atelie(discreto,leve)))return;
   pintado=agoraE;desenhar();
  }
