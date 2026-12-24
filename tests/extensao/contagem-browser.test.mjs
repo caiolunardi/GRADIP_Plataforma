@@ -52,6 +52,9 @@ test('Contagem do aluno no celular: o cérebro se pinta enquanto ele preenche, e
  const card=p.locator('.cc-card').filter({hasText:'Bacharelado'});assert.match(await card.locator('summary').innerText(),/100%\s*Tudo cumprido/);assert.ok(!await card.locator('.cc-itens').isVisible(),'o card começa fechado');
  await card.locator('summary').click();assert.match(await card.innerText(),/200 de 200 h/);
  await campo('cargaHorariaEstagio').fill('150');assert.ok(await card.locator('.cc-itens').isVisible(),'segue aberto depois de corrigir');await p.waitForFunction(()=>/Faltam 50/.test(document.querySelector('[data-cc-resultado]').innerText));await campo('cargaHorariaEstagio').fill('200');
+ // Abrir e corrigir no mesmo instante, antes do evento toggle, também mantém o card como ela deixou.
+ const noInstante=()=>p.evaluate(()=>{const card=()=>[...document.querySelectorAll('.cc-card')].find(x=>/Bacharelado/.test(x.textContent)),antes=card().open;card().querySelector('summary').click();document.querySelector('[data-cc-form="psicologia"][data-cc-campo="cargaHorariaEstagio"]').dispatchEvent(new Event('input',{bubbles:true}));return card().open===!antes;});
+ assert.ok(await noInstante());assert.ok(await noInstante());
  // Troca de tema redesenha: papel branco no claro, escuro no escuro.
  const canto=()=>cer.evaluate(x=>x.getContext('2d').getImageData(8,x.height-8,1,1).data[0]);await cer.scrollIntoViewIfNeeded();await p.waitForTimeout(200);assert.ok(await canto()>240);
  await p.evaluate(()=>{document.documentElement.dataset.theme='dark';});await p.waitForTimeout(300);assert.ok(await canto()<40);

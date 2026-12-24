@@ -153,14 +153,16 @@ export function criarControleContagem({config=trtConfig,fetchImpl=(...a)=>global
  let host,abort,geracao=0,painel=null;
  const vazias=()=>({valores:{},disciplinas:{},grupos:{}}),inicial=()=>({carregando:true,curriculo:'',habilitacoes:[],resultado:false,abertos:{},...vazias()});
  let s=inicial();
- const paint=()=>{if(host?.isConnected){const f=captureFocus(host);host.innerHTML=renderContagem(s);pintarProgresso();restoreFocus(host,f);}};
+ // Lido na hora de repintar: o evento toggle chega depois, e um card recém-aberto se fecharia.
+ const guardarAbertos=()=>{for(const d of host.querySelectorAll('[data-cc-card]'))s.abertos[d.dataset.ccCard]=d.open;};
+ const paint=()=>{if(host?.isConnected){guardarAbertos();const f=captureFocus(host);host.innerHTML=renderContagem(s);pintarProgresso();restoreFocus(host,f);}};
  function pintarProgresso(){
   const lugar=host.querySelector('[data-cc-progresso]');
   if(lugar&&escolhidos(s).length){painel??=criarPainel();if(painel.mostrar(s))lugar.replaceWith(painel.faixa,painel.caixa);}
  }
  function atualizar(form){
   if(painel?.caixa.isConnected)painel.mostrar(s,form);
-  const resultado=host.querySelector('[data-cc-resultado]');if(resultado)resultado.innerHTML=renderResultados(s);
+  const resultado=host.querySelector('[data-cc-resultado]');if(resultado){guardarAbertos();resultado.innerHTML=renderResultados(s);}
  }
  function escolherCurriculo(id){
   s.curriculo=id;const lista=habilitacoesDe(s);s.habilitacoes=lista.length===1?[lista[0].id]:[];s.resultado=false;
@@ -187,8 +189,6 @@ export function criarControleContagem({config=trtConfig,fetchImpl=(...a)=>global
    if(!host)return;
    abort=new AbortController();const o={signal:abort.signal};
    host.addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b)acoes[b.dataset.cc]?.(b);},o);
-   // toggle não borbulha: escuta na descida. Guarda os cards abertos entre uma pintura e outra.
-   host.addEventListener('toggle',e=>{if(e.target.dataset?.ccCard)s.abertos[e.target.dataset.ccCard]=e.target.open;},{...o,capture:true});
    host.addEventListener('input',e=>{const t=e.target;if(t.dataset.ccCampo)(s.valores[t.dataset.ccForm]??={})[t.dataset.ccCampo]=t.value;if(t.dataset.ccGrupo)s.grupos[t.dataset.ccGrupo]=t.value;if(t.dataset.ccForm)atualizar(t.dataset.ccForm);},o);
    host.addEventListener('change',e=>{const t=e.target;
     if(t.dataset.ccDisc){s.disciplinas[t.dataset.ccDisc]=t.checked;for(const x of host.querySelectorAll('[data-cc-disc]'))if(x.dataset.ccDisc===t.dataset.ccDisc)x.checked=t.checked;for(const m of host.querySelectorAll('[data-cc-marcadas]'))m.textContent=textoMarcadas(m.closest('details').querySelectorAll(':checked').length,Number(m.dataset.ccMarcadas));atualizar();}
