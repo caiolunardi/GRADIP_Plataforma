@@ -433,3 +433,7 @@ O responsável decidiu que a contagem de créditos do portal do aluno fica públ
 No mesmo dia, sobre quando a grade nova aparece para os alunos (DP-29), escolheu **só depois de publicar**: a Graduação publica, os alunos veem aquela versão até a próxima publicação e nunca o rascunho (GH-R15). Ver [rodada 217](rodadas/2026-12-23-217-grade-publicada.md).
 
 Na mesma data, depois de testar, decidiu que Psicólogo e Bacharelado são contados num formulário só e a Licenciatura em outro, com os mínimos exigidos só no resultado (RC-R14). Ver [rodada 219](rodadas/2026-12-23-219-contagem-enxuta.md).
+
+## Grade 2027/1 oficial e edição durante o semestre (24/12/2026)
+
+O responsável declarou oficial a grade 2027/1 que está no sistema, vinda da planilha preenchida pelos departamentos, e pediu um mecanismo para abrir, fechar ou alterar turma no meio do semestre (GH-R16, GH-R17). A publicação continua manual, como decidido na DP-29. Ver [rodada 224](rodadas/2026-12-24-224-grade-edicao-semestre.md).

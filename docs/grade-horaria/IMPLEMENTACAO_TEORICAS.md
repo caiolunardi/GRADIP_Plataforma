@@ -88,6 +88,18 @@ Carga da planilha antiga da grade (o cadastro do histórico é pela tela); exclu
 
 Em Serviço de Graduação, “Grade para os alunos” publica o retrato das teóricas oferecidas com horário (GH-R15). `#/aluno/grade-aluno`, sem login, mostra só o publicado; sem nenhuma publicação, segue a prévia de 2027/1. Vale também para grade histórica, que assim vira a consulta às grades anteriores.
 
+## Edição durante o semestre (rodada 224)
+
+A grade 2027/1 veio da planilha dos departamentos, e o responsável a declarou oficial em 24/12/2026. Em Serviço de Graduação:
+
+1. **Carregar a grade dos departamentos** (GH-R17) leva a planilha ao semestre 2027/1. Não troca o que já foi preenchido na tela; lista o que não entrou e o que conferir. Some depois da primeira publicação.
+2. **Publicar para os alunos** (GH-R15).
+3. **Abrir turma**, **Editar** e **Fechar turma** (GH-R16), a partir daí. "Grade para os alunos" lista as mudanças ainda não publicadas; **Publicar de novo** as leva aos alunos.
+
+O horário que não mudou não é revalidado quando a Graduação salva a ficha: a planilha tem uma aula na segunda à tarde (PSA2811), e o resto da ficha precisa continuar editável. Horário novo segue todas as regras.
+
+Turmas paralelas da mesma disciplina seguem fora (guia, §6).
+
 ## Paridade com o legado
 
 As regras vêm do guia, que cita o legado `Sistemas_IPUSP_GoogleScript` em `01f944dd429880365e681a8cfb2c3746f5243930` (planilha das secretarias e `Codigo.gs` da grade v2.1, §§9.1 e 9.5) e registra as mudanças autorizadas pelo responsável em 06–07/12/2026 (fichas por docente, conflito só com obrigatórias do Psicólogo, 470 por aval). Nesta rodada as fontes do Apps Script não foram relidas além do que o guia já cita; a correspondência acima é entre decisão do guia, código e teste.

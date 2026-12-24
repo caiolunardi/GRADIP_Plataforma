@@ -17,3 +17,11 @@
 [data-gh-host] .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:780px){[data-gh-host] .gh-quadro{grid-template-columns:1fr}}
 [data-gh-host] .table-wrap{overflow-x:auto;max-width:100%}
+[data-gh-host] .gh-fechada th,[data-gh-host] .gh-fechada td:not(.gh-acoes){color:var(--gradip-text-muted)}
+[data-gh-host] [data-gh-mudancas] ul{margin:.35rem 0 0;padding-left:1.1rem}
+[data-gh-host] [data-gh-carga] details{margin:.5rem 0}
+[data-gh-host] tr[hidden],[data-gh-host] .gh-grupo[hidden]{display:none}
+[data-gh-host] [data-gh-abrir] form{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end}
+[data-gh-host] [data-gh-abrir] .field{flex:1 1 18rem;min-width:0}
+[data-gh-host] [data-gh-mudancas]{margin:.6rem 0}
+[data-gh-host] [data-gh-lista] .gh-grupo{margin-top:.9rem}

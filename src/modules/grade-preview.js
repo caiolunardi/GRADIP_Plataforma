@@ -1,5 +1,5 @@
 import {etiquetaVinculo} from '../ui/vinculo.js';
-import { grade2027 } from "./grade-2027-1-snapshot.js";
+import { grade2027 } from "../../shared/grade-horaria/planilha-2027-1.js";
 import { esc } from "../ui/escape.js";
 import { renderToggleGroup } from "../ui/toggle-group.js";
 import { renderEmptyState } from "../ui/empty-state.js";

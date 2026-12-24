@@ -82,10 +82,10 @@ const ficha=async(c,quem,codigo,dados,operacao='GH.FICHA.SALVAR')=>{const x=awai
 const participar=async(c,quem,codigo,ministra=true)=>{const x=await c.turma(codigo);return c.op('GH.PARTICIPACAO.SALVAR',quem,{turma_id:x.id,ministra});};
 const VAGAS={psicologia:20,fora:5,intercambistas:2,sessenta:1};
 
-test('GH: migration 0070 cria tabelas e operações; PORTAL_GERENCIADO recebe as 14 uma a uma',async t=>{
+test('GH: migration 0070 cria tabelas e operações; PORTAL_GERENCIADO recebe as 17 uma a uma',async t=>{
  const c=await criar(t);
  const ops=(await sql(c.db,"SELECT operacao_codigo FROM ace_perfil_operacoes WHERE modulo_codigo='gh' AND perfil_codigo='PORTAL_GERENCIADO' ORDER BY 1")).map(x=>x.operacao_codigo);
- assert.equal(ops.length,14);assert.ok(ops.every(o=>o.startsWith('GH.')));
+ assert.equal(ops.length,17);assert.ok(ops.every(o=>o.startsWith('GH.')));
  assert.equal((await um(c.db,"SELECT estado FROM sis_modulos WHERE codigo='gh'")).estado,'EM_DESENVOLVIMENTO');
  assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
 });
@@ -456,4 +456,79 @@ test('GH-R15: os alunos só veem a grade publicada; a edição não muda o retra
  for(const portal of ['ALUNO','EQUIPE']){const r=await pedir(portal);assert.equal(r.status,200);assert.deepEqual(await r.json(),v2);}
  assert.equal((await pedir('ALUNO','?ciclo=1')).status,400);assert.equal((await pedir('ALUNO','',{method:'POST',body:'{}'})).status,405);assert.equal((await pedir('ALUNO','',{headers:{origin:'https://outro.exemplo.invalid'}})).status,403);
  ok(await c.op('GH.GRADE.RETIRAR',c.q.grad,{ciclo_id:ciclo}));assert.deepEqual(await ver(),{grades:[]});assert.equal((await um(c.db,'SELECT count(*) n FROM gh_publicacoes')).n,2,'o histórico fica');
+});
+
+test('GH-R16: durante o semestre a Graduação fecha, reabre e abre turma; os alunos veem ao publicar de novo',async t=>{
+ const c=await liberado(t),{ciclo}=c,grad=async()=>ok(await c.op('GH.GRADUACAO.CONSULTAR',c.q.grad,{ciclo_id:ciclo}));
+ const publicar=async()=>ok(await c.op('GH.GRADE.PUBLICAR',c.q.grad,{ciclo_id:ciclo,revisao:(await grad()).ciclo.revisao})),vistas=async()=>(await gradesPublicadas(c.db)).grades[0].turmas.map(x=>x.codigo).sort();
+ const mexer=async(op,quem,codigo,dados={})=>{const x=await c.turma(codigo);return c.op(op,quem,{turma_id:x.id,versao:x.versao,...dados});};
+ // Sem publicação, a inclusão continua fechada depois de liberar.
+ motivo(await c.op('GH.TURMA.INCLUIR',c.q.grad,{ciclo_id:ciclo,disciplina_id:c.disc.PSA9401}),'CICLO_JA_LIBERADO');
+ await publicar();assert.deepEqual(await vistas(),['PSA9001','PSA9201','PSC9002']);
+ // Só a Graduação, com motivo, e só turma oferecida.
+ for(const q of [c.q.sec,c.q.doc])assert.equal((await mexer('GH.TURMA.FECHAR',q,'PSA9001',{motivo:'x'})).resposta,'NEGADO');
+ motivo(await mexer('GH.TURMA.FECHAR',c.q.grad,'PSA9001',{motivo:'  '}),'CAMPO_INVALIDO');
+ motivo(await mexer('GH.TURMA.FECHAR',c.q.grad,'PSA9101',{motivo:'Sem resposta'}),'TURMA_NAO_OFERECIDA');
+ motivo(await mexer('GH.TURMA.REABRIR',c.q.grad,'PSA9001'),'TURMA_NAO_FECHADA');
+ // Fecha a obrigatória: guarda a ficha, libera o horário e não muda o publicado.
+ const antes=await c.turma('PSA9001');
+ ok(await mexer('GH.TURMA.FECHAR',c.q.grad,'PSA9001',{motivo:'Docente afastado (fictício).'}));
+ const f=await c.turma('PSA9001');assert.ok(f.fechada_em);assert.equal(f.fechada_por_pessoa_id,P_GRAD);assert.equal(f.encontros_json,antes.encontros_json);
+ motivo(await mexer('GH.TURMA.FECHAR',c.q.grad,'PSA9001',{motivo:'De novo'}),'TURMA_FECHADA');motivo(await mexer('GH.TURMA.SALVAR',c.q.grad,'PSA9001',{vagas:VAGAS}),'TURMA_FECHADA');
+ motivo(await participar(c,c.q.doc,'PSA9001'),'TURMA_FECHADA');
+ let g=await grad();assert.equal((await vistas()).length,3);assert.deepEqual(g.publicacao.vigente.mudancas.map(m=>[m.codigo,m.situacao]),[['PSA9001','SAI']]);
+ assert.ok(!g.quadro.some(x=>x.codigo==='PSA9001'));assert.ok(!g.pendencias.concat(g.preparacao).some(x=>x.codigo==='PSA9001'));
+ // Abre no horário que ficou livre uma optativa ainda sem resposta.
+ ok(await mexer('GH.TURMA.SALVAR',c.q.grad,'PSA9101',{oferta:'OFERECIDA',encontros:[h(2,'08:00','12:00')],vagas:VAGAS,ministrantes:[P.LEITOR]}));
+ // E uma disciplina da Estrutura que não estava na grade.
+ assert.ok(g.incluiveis.some(x=>x.codigo==='PSA9401'));const inc=ok(await c.op('GH.TURMA.INCLUIR',c.q.grad,{ciclo_id:ciclo,disciplina_id:c.disc.PSA9401}));assert.equal(inc.codigo,'PSA9401');
+ ok(await mexer('GH.TURMA.SALVAR',c.q.grad,'PSA9401',{oferta:'OFERECIDA',encontros:[h(5,'08:00','10:00')],vagas:VAGAS}));
+ // Altera horário de outra.
+ ok(await mexer('GH.TURMA.SALVAR',c.q.grad,'PSC9002',{encontros:[h(3,'10:00','12:00')]}));
+ g=await grad();assert.deepEqual(g.publicacao.vigente.mudancas.map(m=>[m.codigo,m.situacao]),[['PSA9001','SAI'],['PSA9101','ENTRA'],['PSA9401','ENTRA'],['PSC9002','MUDA']]);
+ await publicar();assert.deepEqual(await vistas(),['PSA9101','PSA9201','PSA9401','PSC9002']);assert.deepEqual((await grad()).publicacao.vigente.mudancas,[]);
+ assert.ok(!/afastado|fechada/.test(JSON.stringify(await gradesPublicadas(c.db))),'o motivo não é público');
+ // Reabre como estava, mesmo cruzando a optativa: vira aviso.
+ ok(await mexer('GH.TURMA.REABRIR',c.q.grad,'PSA9001'));const v=await c.turma('PSA9001');
+ assert.deepEqual([v.fechada_em,v.fechada_motivo,v.fechada_por_pessoa_id,v.encontros_json],[null,null,null,antes.encontros_json]);
+ assert.ok((await grad()).pendencias.some(p=>p.codigo==='PSA9101'&&p.tipo==='CONFLITO_APOS_MUDANCA'));
+ const trilha=await sql(c.db,"SELECT valor_anterior,valor_novo FROM aud_alteracoes WHERE tabela='gh_turmas' AND campo='fechada_em' ORDER BY id");
+ assert.deepEqual(trilha.map(x=>[Boolean(x.valor_anterior),Boolean(x.valor_novo)]),[[false,true],[true,false]]);
+ // Ano seguinte: a optativa fechada não conta como ministrada; a obrigatória volta.
+ for(const cod of ['PSA9101','PSC9002'])ok(await mexer('GH.TURMA.FECHAR',c.q.grad,cod,{motivo:'Fictício'}));
+ const n=novo();ok(await c.op('GH.CICLO.CRIAR',c.q.grad,{id:n,ano:2028,semestre:2}));
+ const cods=(await sql(c.db,'SELECT codigo FROM gh_turmas WHERE ciclo_id=?1',n)).map(x=>x.codigo);assert.ok(cods.includes('PSC9002')&&!cods.includes('PSA9101'));
+});
+
+test('GH-R17: a planilha dos departamentos completa a grade 2027/1 sem trocar o que já foi preenchido',async t=>{
+ const c=await criar(t),ciclo=novo(),run=(q,...v)=>c.db.prepare(q).bind(...v).run();
+ // Disciplinas da planilha na Estrutura; PSC1120 fica de fora de propósito.
+ const nomes=[['PSE1141','OBRIGATORIA',1,4],['PSA1200','OBRIGATORIA',1,3],['PST3273','LIVRE',2,3],['PSE1140','OBRIGATORIA',1,2],['PST1360','ELETIVA',5,3],['PSA2811','ELETIVA',7,3]],id={};
+ for(const [codigo,tipo,per,cred] of nomes){const d=id[codigo]='disc_'+novo();
+  await run("INSERT INTO ec_disciplinas(id,codigo,nome,universo,situacao,criada_em,atualizada_em,creditos_aula,creditos_trabalho,modalidade,selecionada_para_grade,departamento,departamento_tipo,departamento_id,prefixo,na_estrutura_atual) VALUES(?1,?2,?3,'IP','ATIVA',?4,?4,?5,0,?6,1,'PSA','DEPARTAMENTO',?7,substr(?2,1,3),1)",d,codigo,'Disciplina '+codigo,INICIO,cred,codigo==='PSE1141'?null:'TEORICA',UNIDADE);
+  await run('INSERT INTO ec_ofertas(curriculo_codigo,disciplina_id,tipo,periodo_ideal) VALUES(?1,?2,?3,?4)',CUR_PSI,d,tipo,per);}
+ await run("UPDATE pes_pessoas SET nome='Patrícia Izar Mauro',nome_normalizado='patricia izar mauro' WHERE id=?1",P.LEITOR);
+ ok(await c.op('GH.CICLO.CRIAR',c.q.grad,{id:ciclo,ano:2027,semestre:1}));
+ // PSE1140 já tem outro horário: fica. PSE1141 já tem um ministrante: continua.
+ const e=await c.turma('PSE1140');ok(await c.op('GH.TURMA.SALVAR',c.q.grad,{turma_id:e.id,versao:e.versao,encontros:[h(5,'14:00','16:00')]}));
+ const o=await c.turma('PSE1141');ok(await c.op('GH.TURMA.SALVAR',c.q.grad,{turma_id:o.id,versao:o.versao,modalidade:'TEORICA',ministrantes:[P.OUTRA]}));
+ const grad=async()=>ok(await c.op('GH.GRADUACAO.CONSULTAR',c.q.grad,{ciclo_id:ciclo}));
+ let g=await grad();assert.deepEqual([g.carga.total,g.carga.aCarregar,g.carga.iguais],[52,5,0]);
+ assert.ok(g.carga.fora.some(x=>x.codigo==='PSE1140'&&/outro horário/.test(x.motivo)));assert.ok(g.carga.fora.some(x=>x.codigo==='PSC1120'&&/Estrutura/.test(x.motivo)));
+ assert.ok(g.carga.avisos.some(x=>x.codigo==='PSE1141'&&/Ronara/.test(x.motivo)&&!/Patricia/.test(x.motivo)));assert.ok(g.carga.avisos.some(x=>x.codigo==='PST1360'&&/vale a Estrutura: optativa eletiva do 5º/.test(x.motivo)));
+ assert.equal((await c.op('GH.GRADE.CARREGAR',c.q.sec,{ciclo_id:ciclo,revisao:g.ciclo.revisao})).resposta,'NEGADO');
+ motivo(await c.op('GH.GRADE.CARREGAR',c.q.grad,{ciclo_id:ciclo,revisao:g.ciclo.revisao-1}),'GRADE_ALTERADA');
+ assert.equal(ok(await c.op('GH.GRADE.CARREGAR',c.q.grad,{ciclo_id:ciclo,revisao:g.ciclo.revisao})).carregadas,5);
+ const x=await c.turma('PSE1141');assert.deepEqual([x.modalidade,x.oferta,JSON.parse(x.encontros_json)],['TEORICA','OFERECIDA',[h(1,'08:00','12:00')]]);
+ assert.deepEqual((await sql(c.db,'SELECT pessoa_id FROM gh_ministrantes WHERE turma_id=?1 AND retirado_em IS NULL ORDER BY id',x.id)).map(y=>y.pessoa_id),[P.OUTRA,P.LEITOR]);
+ assert.deepEqual(JSON.parse((await c.turma('PSE1140')).encontros_json),[h(5,'14:00','16:00')]);
+ // PST3273 (2º semestre ideal) não vem na criação; a planilha a traz da Estrutura.
+ assert.equal((await c.turma('PST3273')).ciclo_id,ciclo);
+ g=await grad();assert.deepEqual([g.carga.aCarregar,g.carga.iguais],[0,5]);motivo(await c.op('GH.GRADE.CARREGAR',c.q.grad,{ciclo_id:ciclo,revisao:g.ciclo.revisao}),'NADA_A_CARREGAR');
+ assert.ok((await sql(c.db,"SELECT 1 FROM aud_alteracoes WHERE tabela='gh_turmas' AND campo='encontros_json'")).length>=6);
+ // PSA2811 é de segunda à tarde na planilha: o resto da ficha pode ser corrigido sem mexer no horário.
+ const s=await c.turma('PSA2811');ok(await c.op('GH.TURMA.SALVAR',c.q.grad,{turma_id:s.id,versao:s.versao,vagas:VAGAS,encontros:JSON.parse(s.encontros_json)}));
+ g=await grad();ok(await c.op('GH.GRADE.PUBLICAR',c.q.grad,{ciclo_id:ciclo,revisao:g.ciclo.revisao}));
+ g=await grad();assert.equal(g.carga,null);motivo(await c.op('GH.GRADE.CARREGAR',c.q.grad,{ciclo_id:ciclo,revisao:g.ciclo.revisao}),'GRADE_JA_PUBLICADA');
+ assert.equal((await gradesPublicadas(c.db)).grades[0].turmas.length,6);
 });

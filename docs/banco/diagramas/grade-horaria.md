@@ -84,6 +84,7 @@ erDiagram
     TEXT vagas_registradas_por_pessoa_id FK
     TEXT turma_aberta_por_pessoa_id FK
     TEXT alterada_por_pessoa_id FK
+    TEXT fechada_por_pessoa_id FK
   }
   pes_pessoas ||--o{ gh_avais : "registrado_por_pessoa_id"
   ins_unidades ||--o{ gh_avais : "departamento_id"
@@ -119,6 +120,7 @@ erDiagram
   pes_pessoas |o--o{ gh_publicacoes : "retirada_por_pessoa_id"
   pes_pessoas |o--o{ gh_publicacoes : "publicada_por_pessoa_id"
   gh_ciclos ||--o{ gh_publicacoes : "ciclo_id"
+  pes_pessoas |o--o{ gh_turmas : "fechada_por_pessoa_id"
   pes_pessoas |o--o{ gh_turmas : "alterada_por_pessoa_id"
   pes_pessoas |o--o{ gh_turmas : "turma_aberta_por_pessoa_id"
   pes_pessoas |o--o{ gh_turmas : "vagas_registradas_por_pessoa_id"
