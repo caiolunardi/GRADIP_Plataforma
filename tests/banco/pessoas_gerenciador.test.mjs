@@ -37,7 +37,7 @@ test('Pessoas: escopo por setor e só leitura são aplicados no servidor, aluno 
  const l=passou(await c.chamar('PES.PESSOAS.LISTAR',{},c.quem.leitor));assert.ok(l.pessoas.some(p=>p.id===b.id));assert.ok(!l.pessoas.some(p=>p.id===a.id));
  // Índice da busca instantânea: mesmo escopo, só as colunas da lista.
  const ix=passou(await c.chamar('PES.PESSOAS.LISTAR',{indice:true},c.quem.leitor));assert.equal(ix.completo,1);assert.equal(ix.total,ix.pessoas.length);assert.ok(ix.pessoas.some(p=>p.id===b.id));assert.ok(!ix.pessoas.some(p=>p.id===a.id));
- assert.deepEqual(Object.keys(ix.pessoas.find(p=>p.id===b.id)).sort(),['email_usp','id','ingresso','nome','nome_normalizado','numero_usp','vinculos']);
+ assert.deepEqual(Object.keys(ix.pessoas.find(p=>p.id===b.id)).sort(),['email_usp','id','ingresso','nome','nome_normalizado','numero_usp','selo_psi','vinculos']);
  const todos=passou(await c.chamar('PES.PESSOAS.LISTAR',{indice:true}));assert.ok(todos.pessoas.some(p=>p.id===a.id)&&todos.pessoas.some(p=>p.id===b.id));assert.equal(todos.pessoas.find(p=>p.id===a.id).ingresso,'2024/1');
  for(const d of [{indice:true,termo:'x'},{indice:false},{indice:true,pagina:0}])assert.equal((await c.chamar('PES.PESSOAS.LISTAR',d)).motivo,'CAMPO_INVALIDO');
  assert.notEqual((await c.chamar('PES.FICHA.ABRIR',{id:a.id},c.quem.leitor)).resposta,'SUCESSO');assert.equal(passou(await c.chamar('PES.FICHA.ABRIR',{id:b.id},c.quem.leitor)).id,b.id);

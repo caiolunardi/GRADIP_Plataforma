@@ -32,7 +32,7 @@ export function criarGerenciadorPorDisciplina(cfg){
     if(s.erroBusca)return `<p class="notice notice-warning" role="alert">${esc(s.erroBusca)}</p>`;
     const c=s.context,concluidos=s.filtro!=='PENDENTE';
     const situacao=p=>concluidos?`${p.itens-p.indeferidas} ${cfg.feitas}${p.indeferidas?`, ${p.indeferidas} indeferida(s)`:''}`:`${p.pendentes} de ${p.itens} a decidir`;
-    const cartoes=renderCartoesPedidos((c.pedidos??[]).map(p=>({id:p.id,nome:p.nome,linha:`Nº USP ${p.numero_usp??'não informado'} · ${p.disciplinas||'disciplinas não informadas'} · ${situacao(p)} · ${quandoDoPedido(p,s.filtro)}`,email:p.email,selo:seloDoPedido(p)})),{aria:cfg.tituloFila,busy:s.busy});
+    const cartoes=renderCartoesPedidos((c.pedidos??[]).map(p=>({id:p.id,nome:p.nome,linha:`Nº USP ${p.numero_usp??'não informado'} · ${p.disciplinas||'disciplinas não informadas'} · ${situacao(p)} · ${quandoDoPedido(p,s.filtro)}`,email:p.email,psi:p.selo_psi,selo:seloDoPedido(p)})),{aria:cfg.tituloFila,busy:s.busy});
     const filtrada=Boolean(s.termo||s.recebido_de||s.recebido_ate);
     return `<p role="status">${esc(c.total)} pedido(s)${c.total>50?`; página ${(s.pagina??0)+1}`:''}.</p>${cartoes||`<p>${filtrada?'Nenhum pedido corresponde aos filtros.':'Nenhum pedido nesta situação.'}</p>`}${renderPaginasFila(s,c)}`;
   }

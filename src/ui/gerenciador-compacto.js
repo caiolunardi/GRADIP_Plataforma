@@ -4,6 +4,7 @@
 // Indeferir, "Avisar o aluno por e-mail" e um Salvar, e o guia numa linha.
 // Só apresentação: operações, permissões e conferências ficam no Worker.
 import {esc} from './escape.js';
+import {seloPsi} from './selo-psi.js';
 import {haQuanto} from './notificacoes.js';
 
 const data=v=>v?new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'';
@@ -23,9 +24,10 @@ export function quandoDoPedido(p,filtro){
 }
 
 // Fila em cartões: o cartão inteiro abre o pedido. `linha` é o texto da
-// segunda linha (sem HTML); `extra`, HTML já escapado ao lado do nome.
+// segunda linha (sem HTML); `extra`, HTML já escapado ao lado do nome;
+// `psi`, o selo do Psicólogo que veio do servidor.
 export function renderCartoesPedidos(itens,{aria,busy=false}){
-  const cartoes=itens.map(i=>`<li><button type="button" class="ger-cartao" data-trt="abrir" data-id="${esc(i.id)}" ${busy?'disabled':''}><span class="visually-hidden">Abrir pedido de </span><span class="ger-cartao-texto"><strong class="ger-cartao-nome">${esc(i.nome??'Nome não informado')}</strong>${i.extra??''}<span class="ger-cartao-linha">${esc(i.linha)}</span>${i.email?`<span class="ger-cartao-email">${esc(i.email)}</span>`:''}</span>${i.selo}</button></li>`).join('');
+  const cartoes=itens.map(i=>`<li><button type="button" class="ger-cartao" data-trt="abrir" data-id="${esc(i.id)}" ${busy?'disabled':''}><span class="visually-hidden">Abrir pedido de </span><span class="ger-cartao-texto"><strong class="ger-cartao-nome">${esc(i.nome??'Nome não informado')}</strong>${i.extra??''}<span class="ger-cartao-linha">${esc(i.linha)}</span>${i.email?`<span class="ger-cartao-email">${esc(i.email)}</span>`:''}</span>${seloPsi(i.psi)}${i.selo}</button></li>`).join('');
   return cartoes?`<ul class="ger-cartoes" aria-label="${esc(aria)}">${cartoes}</ul>`:'';
 }
 

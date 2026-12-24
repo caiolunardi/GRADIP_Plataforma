@@ -72,7 +72,7 @@ const filtros=(rotulo,id,nome,opcoes,valor,busca='')=>`<form data-busp-filtros><
 function renderGraduacao(s){
  const c=s.context??{pedidos:[]};
  const busca=`<label class="field trt-queue-search" for="busp-termo"><span>Buscar</span><input id="busp-termo" type="search" data-busp-busca value="${esc(s.termo??'')}" maxlength="100" placeholder="Protocolo, nome ou nº USP"></label>`;
- const cartoes=renderCartoesPedidos((c.pedidos??[]).map(p=>({id:p.id,nome:p.nome,linha:`Protocolo ${p.protocolo} · Nº USP ${p.numero_usp??'não informado'} · ${CASOS[p.caso]??p.caso} · pedido em ${data(p.recebido_em)}`,email:p.email,selo:seloBusp(p)})),{aria:'Pedidos da 2ª via do BUSP',busy:s.busy});
+ const cartoes=renderCartoesPedidos((c.pedidos??[]).map(p=>({id:p.id,nome:p.nome,linha:`Protocolo ${p.protocolo} · Nº USP ${p.numero_usp??'não informado'} · ${CASOS[p.caso]??p.caso} · pedido em ${data(p.recebido_em)}`,email:p.email,psi:p.selo_psi,selo:seloBusp(p)})),{aria:'Pedidos da 2ª via do BUSP',busy:s.busy});
  const lista=`<section class="panel trt-fila-compacta"><div class="trt-linha-titulo"><h2>2ª via do BUSP</h2><div class="trt-actions">${btn('Atualizar','atualizar',s.busy?'disabled':'')}${btn('Configuração','config',s.busy?'disabled':'')}</div></div><p class="trt-section-hint">A emissão no Júpiter é feita fora da plataforma. Aqui só se registra.</p>${filtros('Lista','busp-lista','lista',LISTAS_GRADUACAO,s.lista,busca)}<div data-busp-resultados>${cartoes||'<p>Nenhum pedido nesta lista.</p>'}</div></section>`;
  const aberto=s.ficha||s.config;
  return `${aberto?'':mensagens(s)}${lista}${s.ficha?renderFichaGraduacao(s):s.config?renderConfig(s):''}`;

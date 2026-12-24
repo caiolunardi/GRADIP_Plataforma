@@ -21,6 +21,7 @@ import './design/trancamento-total.css';
 import './design/regras-curriculares.css';
 import './design/anexos.css';
 import './design/colacao-diplomas.css';
+import './design/selo-psi.css';
 import './design/pessoas.css';
 import './design/setores.css';
 import './design/acompanhamento.css';

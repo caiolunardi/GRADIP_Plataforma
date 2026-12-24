@@ -36,8 +36,8 @@ function gravarTrabalho(){return `UPDATE dip_processos SET rg_numero=trim(json_e
  por_procuracao=json_extract($trabalho,'$.por_procuracao'),procurador_nome=CASE WHEN json_extract($trabalho,'$.por_procuracao')=1 THEN trim(json_extract($trabalho,'$.procurador_nome')) END,
  procurador_documento=CASE WHEN json_extract($trabalho,'$.por_procuracao')=1 THEN trim(json_extract($trabalho,'$.procurador_documento')) END,
  colacao_antecipada=json_extract($trabalho,'$.colacao_antecipada'),permanecera_matriculado=json_extract($trabalho,'$.permanecera_matriculado') WHERE id=$entidade AND ${MARCA}`;}
-const validarFiltro=d=>extras(d,['periodo','etapa','busca','pagina'])||(d.periodo!=null&&!/^\d{4}[12]$/.test(d.periodo))||(d.etapa!=null&&!['DADOS_PESSOAIS','HISTORICO_ESCOLAR','COLACAO_ENCERRAMENTO','DIPLOMA'].includes(d.etapa))||(d.busca!=null&&(typeof d.busca!=='string'||d.busca.length>100))||(d.pagina!=null&&(!Number.isInteger(d.pagina)||d.pagina<0||d.pagina>10000))?{motivo:'CAMPO_INVALIDO'}:null;
-export const parametrosFiltro=d=>({periodo:d.periodo??null,etapa:d.etapa??null,busca:(d.busca??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),offset:(d.pagina??0)*50});
+const validarFiltro=d=>extras(d,['periodo','etapa','busca','pagina','antecipada'])||(d.antecipada!==undefined&&typeof d.antecipada!=='boolean')||(d.periodo!=null&&!/^\d{4}[12]$/.test(d.periodo))||(d.etapa!=null&&!['DADOS_PESSOAIS','HISTORICO_ESCOLAR','COLACAO_ENCERRAMENTO','DIPLOMA'].includes(d.etapa))||(d.busca!=null&&(typeof d.busca!=='string'||d.busca.length>100))||(d.pagina!=null&&(!Number.isInteger(d.pagina)||d.pagina<0||d.pagina>10000))?{motivo:'CAMPO_INVALIDO'}:null;
+export const parametrosFiltro=d=>({periodo:d.periodo??null,etapa:d.etapa??null,busca:(d.busca??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),antecipada:d.antecipada?1:0,offset:(d.pagina??0)*50});
 
 export const operacoes=[
  {...base,codigo:'DIP.RESUMO.CONSULTAR',natureza:'LEITURA',entidadeId:()=>null,validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,

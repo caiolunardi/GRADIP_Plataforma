@@ -21,7 +21,7 @@ export function renderFilaHab(s) {
   if(s.buscando)return '<p role="status">Atualizando a fila…</p>';
   if(s.erroBusca)return `<p class="notice notice-warning" role="alert">${esc(s.erroBusca)}</p>`;
   const c=s.context;
-  const cartoes=renderCartoesPedidos((c.pedidos??[]).map(p=>({id:p.id,nome:p.nome,extra:historico(p),linha:`Nº USP ${p.numero_usp??'não informado'} · ${p.programas||'Programa não informado'} · ${quandoDoPedido(p,s.filtro)}`,email:p.email,selo:seloDoPedido(p)})),{aria:'Pedidos de abertura de habilitação',busy:s.busy});
+  const cartoes=renderCartoesPedidos((c.pedidos??[]).map(p=>({id:p.id,nome:p.nome,extra:historico(p),linha:`Nº USP ${p.numero_usp??'não informado'} · ${p.programas||'Programa não informado'} · ${quandoDoPedido(p,s.filtro)}`,email:p.email,psi:p.selo_psi,selo:seloDoPedido(p)})),{aria:'Pedidos de abertura de habilitação',busy:s.busy});
   const filtrada=Boolean(s.termo||s.recebido_de||s.recebido_ate||s.programa);
   return `<p role="status">${esc(c.total)} pedido(s)${c.total>50?`; página ${(s.pagina??0)+1}`:''}.</p>${cartoes||`<p>${filtrada?'Nenhum pedido corresponde aos filtros.':'Nenhum pedido nesta situação.'}</p>`}${renderPaginasFila(s,c)}`;
 }

@@ -6,6 +6,7 @@
 //    (15–16/12/2026) a Central é a entrada única: o pedido abre aqui mesmo,
 //    na janela do gerenciador, com as mesmas operações e permissões.
 import {esc} from './escape.js';
+import {seloPsi} from './selo-psi.js';
 import {haQuanto,dataCurta,totalTarefas,itemTarefa} from './notificacoes.js';
 
 export const ROTA_CENTRAL='#/servidor/central-notificacoes';
@@ -74,7 +75,7 @@ function renderFila(s,agora){
   // gerenciador, então esse pedido abre lá (mesmo endereço de antes).
   // Serviços com ficha em página (Colação, Contabilidade do BUSP) também.
   const conferir=Boolean(p.identificacao&&p.identificacao!=='CONFIRMADA'),[classe,rotulo]=sv.selo?.(p)??(conferir?['ficha-selo-atencao central-alerta','Identificação a conferir']:['ficha-selo-pendente','Pendente']);
-  return `<li class="central-pedido"><a class="ger-cartao central-cartao" href="${esc(rota??'#')}" data-central="${conferir||sv.pagina?'ir':'abrir'}" data-servico="${esc(p.servico)}" data-id="${esc(p.id)}"><span class="visually-hidden">Abrir pedido de </span><span class="ger-cartao-texto"><span class="central-servico">${esc(sv.nome)}</span><strong class="ger-cartao-nome">${esc(p.nome??'Sem nome')}</strong><span class="ger-cartao-linha">${p.numero_usp?'Nº USP '+esc(p.numero_usp)+' · ':''}${extra?esc(extra)+' · ':''}recebido ${esc(haQuanto(p.recebido_em,agora))} (${esc(dataCurta(p.recebido_em))})</span></span><span class="ficha-selo ${classe}">${esc(rotulo)}</span></a></li>`;}).join('');
+  return `<li class="central-pedido"><a class="ger-cartao central-cartao" href="${esc(rota??'#')}" data-central="${conferir||sv.pagina?'ir':'abrir'}" data-servico="${esc(p.servico)}" data-id="${esc(p.id)}"><span class="visually-hidden">Abrir pedido de </span><span class="ger-cartao-texto"><span class="central-servico">${esc(sv.nome)}</span><strong class="ger-cartao-nome">${esc(p.nome??'Sem nome')}</strong><span class="ger-cartao-linha">${p.numero_usp?'Nº USP '+esc(p.numero_usp)+' · ':''}${extra?esc(extra)+' · ':''}recebido ${esc(haQuanto(p.recebido_em,agora))} (${esc(dataCurta(p.recebido_em))})</span></span>${seloPsi(p.selo_psi)}<span class="ficha-selo ${classe}">${esc(rotulo)}</span></a></li>`;}).join('');
  const lista=itens.length?`<ul class="ger-cartoes central-cartoes" aria-label="Pedidos pendentes, do mais antigo para o mais novo">${cartoes}</ul>`:'<p class="notif-vazio notif-em-dia"><strong>Tudo em dia</strong><small>Nenhum pedido pendente nesta fila.</small></p>';
  const mais=restantes.map(([sv,n])=>`<p class="central-mais">Mais ${esc(n)} ${n===1?'pedido':'pedidos'} de ${esc(SERVICOS_FILA[sv].nome.toLowerCase())} na <a href="#/servidor/${esc(SERVICOS_FILA[sv].menu)}${SERVICOS_FILA[sv].consultas?'':'?estado=PENDENTE'}">fila do gerenciador</a>.</p>`).join('');
  const erros=Object.entries(s.errosFila??{}).map(([sv,e])=>`<p class="notice notice-warning" role="alert">${esc(SERVICOS_FILA[sv]?.nome??sv)}: ${esc(e)}</p>`).join('');
