@@ -32,7 +32,7 @@ test.describe("@matrix @axe — GRADIP V3 em todos os modos",()=>{
      if(telaCheia){await expect(page.locator(".gt-aviso")).toBeVisible();await expect(page.locator(".gt-aviso")).toContainText("não oficial");}
      if(width>790&&!telaCheia)await expect(page.locator(".chip-test")).toBeVisible();
      else await expect(page.locator(".chip-test")).toBeHidden();
-     const catalogoAluno=route.audience==="aluno"&&["requests","service-preview"].includes(route.type);
+     const catalogoAluno=route.audience==="aluno"&&["pedidos","atendimento","service-preview"].includes(route.type);
      await expect(page.locator(".beta-label")).toContainText(catalogoAluno?/CATÁLOGO DE SERVIÇOS/:/PRÉVIA/i);
      const {documentWidth,viewportWidth,bodyWidth}=await horizontalOverflow(page);
      expect(Number.isFinite(documentWidth)&&Number.isFinite(viewportWidth)&&Number.isFinite(bodyWidth),

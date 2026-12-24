@@ -441,3 +441,7 @@ O responsável declarou oficial a grade 2027/1 que está no sistema, vinda da pl
 ## Formulários em produção com o site novo (24/12/2026)
 
 O responsável antecipou a estreia do portal do aluno para janeiro de 2027, junto com o site novo da Graduação, e mandou tirar os formulários do ensaio. O aluno recebe e-mail tanto quando o pedido é atendido quanto quando não é. No formulário de Habilitação, os prazos máximos seguem o Júpiter: 15 semestres para Psicólogo e Licenciatura, 12 para o Bacharelado. As regras curriculares cadastradas são alteradas só por ele. No portal conectado não fica nenhum texto de teste, e formulário sem período cadastrado aparece indisponível; os períodos do ano são programados por ele. Ver [rodada 225](rodadas/2026-12-24-225-formularios-em-producao.md).
+
+## Entrada única do aluno (24/12/2026)
+
+O responsável pediu que o aluno comece por um lugar só e escolheu o nome "Pedidos". O menu fica com Pedidos, Informações acadêmicas (Grade horária e Contagem de créditos) e Atendimento online. Formulário fora do período aparece, com as datas, e não abre. "Outros" não aparece em janeiro: no lugar, a página leva ao atendimento, e o sistema de chamados com fila e prazo vem depois. Cancelamento de matrícula e encerramento de habilitação continuam por e-mail até lá. WhatsApp em horário comercial; balcão das 14h às 18h. Os formulários em si não foram mexidos, por orientação dele. O endereço do portal, com "beta", fica como está até a migração de servidor. Ver [rodada 226](rodadas/2026-12-24-226-pedidos-entrada-unica.md).

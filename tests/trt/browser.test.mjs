@@ -40,24 +40,26 @@ test('TRT no Chromium: aluno, resposta perdida, equipe, reflow e acessibilidade'
   const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1280,height:900}});t.after(()=>context.close());
   const page=await context.newPage();page.setDefaultTimeout(15000);
   await page.route('**/*',route=>{const u=new URL(route.request().url());return ['127.0.0.1','localhost'].includes(u.hostname)?route.continue():route.abort();});
+  // O catálogo de períodos é do Worker dos portais, fora desta fixture.
+  await page.route('**/api/catalogo/formularios',route=>route.fulfill({headers:{'access-control-allow-origin':'*'},json:{leitura:'OK',agora:new Date(c.relogioW.agora).toISOString(),formularios:[{id:'trancamento-total',estado:'ABERTO',visivel:true,regime:'CONTINUO',proxima_abertura:null,encerra_em:null}]}}));
   const credential=await c.g.token(claims(c.relogioW.agora,{sub,email}));
   await page.addInitScript(({credential})=>{let callback;globalThis.__fixtureGoogleCredential=credential;globalThis.google={accounts:{id:{initialize:config=>{callback=config.callback;},renderButton:(el,o)=>{const b=document.createElement('button');b.textContent='Entrar com Google fictício';b.onclick=()=>callback({credential:globalThis.__fixtureGoogleCredential,state:o?.state});el.append(b);},disableAutoSelect(){}}}};},{credential});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url);await page.getByRole('button',{name:'Entrar com Google fictício'}).click();return {page,errors};
  }
  const {page,errors}=await pagina('sub-ficticio-1','um@exemplo.invalid',ALUNO+'/#/aluno/trancamento-total');
  await page.locator('#trt-form').waitFor();await page.locator('[name=ingresso_ano]').fill('2026');await page.locator('[name=justificativa]').fill('Justificativa fictícia restrita para a jornada.');await page.locator('[name=confirmou]').check();
- page.once('dialog',d=>d.dismiss());await page.getByRole('link',{name:'Voltar a Matrícula e disciplinas',exact:true}).click();assert.equal(await page.locator('[name=justificativa]').inputValue(),'Justificativa fictícia restrita para a jornada.');
+ page.once('dialog',d=>d.dismiss());await page.getByRole('link',{name:'Voltar aos pedidos',exact:true}).click();assert.equal(await page.locator('[name=justificativa]').inputValue(),'Justificativa fictícia restrita para a jornada.');
  await page.getByRole('button',{name:'Enviar pedido de trancamento total',exact:true}).click();await page.locator('[data-trt-receipt]').waitFor();
  assert.equal((await um(c.db,"SELECT count(*) n FROM trt_pedidos")).n,1);assert.ok((await page.locator('[data-trt-receipt]').innerText()).includes('Identificador do pedido'));
  const primeiro=(await um(c.db,"SELECT solicitacao_id FROM sol_textos_restritos WHERE campo='JUSTIFICATIVA'")).solicitacao_id;
- await page.getByRole('button',{name:'Ver meus pedidos',exact:true}).click();await page.getByRole('heading',{name:'Seus pedidos',exact:true}).waitFor();await page.getByText('Novo pedido de trancamento total',{exact:true}).click();await page.locator('#trt-form').waitFor();await page.locator('[name=ingresso_ano]').fill('2026');await page.locator('[name=confirmou]').check();
+ await page.getByRole('button',{name:'Ver meus pedidos',exact:true}).click();await page.getByRole('heading',{name:'Meus pedidos',exact:true}).waitFor();await page.locator('a[data-aluno-servico][data-id=trancamento-total][href]').click();await page.locator('#trt-form').waitFor();await page.locator('[name=ingresso_ano]').fill('2026');await page.locator('[name=confirmou]').check();
  await page.getByRole('button',{name:'Enviar pedido de trancamento total',exact:true}).click();await page.locator('[data-trt-error]').waitFor();assert.equal((await um(c.db,'SELECT count(*) n FROM trt_pedidos')).n,1);
  await page.locator('[name=ciente_pendente]').check();
  const sent=[];page.on('request',r=>{if(r.url().endsWith('/TRT.PEDIDO.ENVIAR'))sent.push(r.postData());});
  await page.route(API+'/api/operacoes/TRT.PEDIDO.ENVIAR',async route=>{await route.fetch();await route.abort('failed');},{times:1});
  await page.getByRole('button',{name:'Enviar pedido de trancamento total',exact:true}).click();await page.getByRole('button',{name:'Confirmar o mesmo envio',exact:true}).waitFor();assert.equal((await um(c.db,'SELECT count(*) n FROM trt_pedidos')).n,2);
  await page.getByRole('button',{name:'Confirmar o mesmo envio',exact:true}).click();await page.locator('[data-trt-receipt]').waitFor();assert.equal((await um(c.db,'SELECT count(*) n FROM trt_pedidos')).n,2);assert.equal(sent.length,2);assert.equal(sent[0],sent[1]);assert.equal((await um(c.db,'SELECT count(*) n FROM int_mensagens')).n,2);
- await page.getByRole('button',{name:'Ver meus pedidos',exact:true}).click();await page.getByRole('heading',{name:'Seus pedidos',exact:true}).waitFor();await page.getByText('Novo pedido de trancamento total',{exact:true}).click();await page.locator('#trt-form').waitFor();
+ await page.getByRole('button',{name:'Ver meus pedidos',exact:true}).click();await page.getByRole('heading',{name:'Meus pedidos',exact:true}).waitFor();await page.locator('a[data-aluno-servico][data-id=trancamento-total][href]').click();await page.locator('#trt-form').waitFor();
  const measurements=[];
  for(const width of [320,1280])for(const theme of ['light','dark']){
   await page.setViewportSize({width,height:900});await page.evaluate(theme=>globalThis.GradipTheme.setPreference(theme),theme);

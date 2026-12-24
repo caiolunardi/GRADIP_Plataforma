@@ -182,7 +182,7 @@ export function renderGradePreview(state){
  const semGrade=Boolean(state.grade?.carga)&&!publicada;
  const corpo=state.grade?.carga==="carregando"?'<p class="gt-vazio" role="status">Carregando a grade…</p>':state.grade?.carga==="erro"?'<div class="gt-vazio" role="alert"><p>Não foi possível carregar a grade. Confira sua conexão.</p><button type="button" class="btn" data-action="grade-recarregar">Tentar novamente</button></div>':semGrade?'<div class="gt-vazio" role="status"><p><strong>A grade horária ainda não foi publicada.</strong></p><p>Quando o Serviço de Graduação publicar a grade do semestre, ela aparece aqui.</p></div>':!lista.length?'<div class="gt-vazio">'+renderEmptyState("no-results","Não há disciplinas para esses filtros.")+'</div>':v.visual==="agenda"?agenda(lista,dias):v.visual==="calor"?'<div class="gt-calor">'+mapaCalor(lista,dias,v.heatSlot)+'</div>':semanal(lista,dias);
  return '<section class="gt-tela" aria-label="Grade horária" data-visual="'+esc(v.visual)+'">'+
- '<header class="gt-barra"><a class="gt-voltar" data-grade-voltar href="'+(servidor?"#/servidor/grade-horaria":"#/aluno/painel-solicitacoes")+'"><span aria-hidden="true">←</span>Voltar<b> ao portal</b></a>'+
+ '<header class="gt-barra"><a class="gt-voltar" data-grade-voltar href="'+(servidor?"#/servidor/grade-horaria":"#/aluno/pedidos")+'"><span aria-hidden="true">←</span>Voltar<b> ao portal</b></a>'+
  '<div class="gt-titulo"><h1>Grade horária</h1>'+(semGrade?'':'<select data-grade-filter="ref" aria-label="Semestre de referência">'+refOptions+'</select>')+'</div>'+
  (semGrade?'':'<div class="gt-controles">'+grupo("Semestre",semestres)+grupo("Dia",diasBotoes)+modos+'</div>')+'</header>'+
  '<div class="gt-corpo">'+corpo+'</div>'+

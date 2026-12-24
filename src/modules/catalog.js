@@ -1,4 +1,4 @@
-import {secoesAluno,secaoDoAluno} from './aluno-secoes.js';
+import {ehTipoDePedido} from './aluno-pedidos.js';
 // Dados de demonstração derivados dos rótulos e fluxos visuais do legado GRADIP.
 // NÃO são formulários operacionais. Nenhuma gravação, envio ou consulta real.
 const campo=(label,type="text",extra={})=>({label,type,...extra});
@@ -38,15 +38,14 @@ const disciplinas=[
  campo("Nome da disciplina")
 ];
 export const secoesMenu=[
- {title:"Início",ids:["inicio","painel-solicitacoes"]},
+ {title:"Início",ids:["inicio","pedidos"]},
  {title:"Formulários dos alunos",ids:["abertura-form","exclusao-form","trancamento-parcial","trancamento-total","colacao-form"]},
  {title:"Gestão e atendimento",ids:["pessoas","gerenciador-habilitacoes","gerenciador-trancamento","gerenciador-exclusao","gerenciador-trancamento-parcial","gerenciador-busp","gerenciador-intercambio","diplomas","painel-servidores"]},
  {title:"Planejamento acadêmico",ids:["regras-curriculares","estrutura","grade"]}
 ];
 export const modulos=[
  {id:"inicio",title:"Painel GRADIP",short:"Início",icon:"layout-dashboard",type:"home",subtitle:"Uma única plataforma, com navegação e identidade visual compartilhadas.",source:"Painel dos Servidores / Painel de Solicitações"},
- {id:"painel-solicitacoes",title:"Painel de Solicitações",short:"Solicitações",icon:"clipboard-list",type:"requests",subtitle:"Porta de entrada para os formulários acadêmicos.",source:"sistemas/painel-solicitacoes/src/Painel.html"},
- {id:'meus-pedidos',title:'Meus pedidos',short:'Meus pedidos',icon:'clipboard-list',type:'own-requests',subtitle:'Acompanhe suas solicitações e consulte os comprovantes de recebimento.',source:'Acompanhamento protegido dos pedidos da própria conta no GRADIP'},
+ {id:'pedidos',title:'Pedidos',short:'Pedidos',icon:'clipboard-list',type:'pedidos',subtitle:'Acompanhe o que você já pediu e abra um pedido novo.',source:'sistemas/painel-solicitacoes/src/Painel.html e acompanhamento dos pedidos da própria conta'},
  {id:"abertura-form",title:"Pedido de Abertura de Habilitação",short:"Abertura de Habilitação",icon:"book-open",type:"form",subtitle:"Abertura de Bacharelado e/ou Licenciatura em Psicologia.",source:"sistemas/abertura-habilitacoes/formulario/src/HabilitacaoFormApp.html",sections:[
   {title:"1. Sobre a solicitação",text:"Apresentação do procedimento e das condições para o pedido."},
   {title:"2. Declaração de Ciência",fields:[ciencia("Declaro estar ciente das orientações do pedido *")]},
@@ -85,8 +84,8 @@ export const modulos=[
   {title:"Curso Concluído",fields:[select("Habilitação concluída",["Formação de Psicólogo(a)","Bacharelado em Psicologia","Licenciatura em Psicologia"])]},
   {title:"Dados Complementares",fields:[campo("Telefone celular *","tel"),select("No próximo semestre você permanecerá matriculado no IPUSP?",["Sim","Não"])]}
  ]},
- ...secoesAluno.filter(s=>s.view!=='painel-solicitacoes').map(s=>({id:s.view,title:s.titulo,short:s.titulo,icon:s.icon,type:'requests',subtitle:s.descricao,source:'sistemas/painel-solicitacoes/src/Codigo.gs'})),
- {id:'busp-form',title:'2ª via do BUSP',short:'2ª via do BUSP',icon:'ticket',type:'service-preview',subtitle:'Segunda via do Bilhete Único USP em caso de defeito, roubo/furto ou perda/extravio.',source:'sistemas/painel-solicitacoes/src/Codigo.gs — formulário externo',previewSteps:[['Identificação do estudante','Dados do cadastro necessários para identificar a solicitação.'],['Motivo da segunda via','Defeito, roubo/furto ou perda/extravio, conforme o serviço do portal antigo.'],['Orientações e documentos','Os campos específicos e as orientações serão integrados antes da abertura deste formulário.']]},
+ {id:'atendimento-online',title:'Atendimento online',short:'Atendimento online',icon:'message-circle-more',type:'atendimento',subtitle:'Como falar com o Serviço de Graduação: WhatsApp, balcão e e-mail.',source:'sistemas/painel-solicitacoes/src/PainelAtendimento.html'},
+ {id:'busp-form',title:'2ª via do BUSP',short:'2ª via do BUSP',icon:'ticket',type:'service-preview',subtitle:'Segunda via do Bilhete Único USP por roubo, furto, perda ou extravio. Cartão com defeito é no balcão.',source:'sistemas/painel-solicitacoes/src/Codigo.gs — formulário externo',previewSteps:[['Identificação do estudante','Dados do cadastro necessários para identificar a solicitação.'],['Motivo da segunda via','Defeito, roubo/furto ou perda/extravio, conforme o serviço do portal antigo.'],['Orientações e documentos','Os campos específicos e as orientações serão integrados antes da abertura deste formulário.']]},
  {id:'intercambio-form',title:'Inclusão e exclusão de disciplinas / Course Add & Drop',short:'Course Add & Drop',icon:'globe',type:'form',subtitle:'Para estudantes intercambistas. For exchange students.',source:'docs/sistemas/matricula-intercambistas no repositório legado, commit 9ecced4'},
  {id:'contagem-creditos',title:'Contagem de créditos',short:'Contagem de créditos',icon:'calculator',type:'contagem',subtitle:'Planejamento dos créditos e horas necessários à conclusão do curso.',source:'sistemas/painel-solicitacoes/src/PainelContagemUI.html',previewSteps:[['Habilitações abertas','Seleção das habilitações que o estudante está cursando.'],['Estrutura curricular','Identificação do currículo que será utilizado na contagem.'],['Créditos e horas cumpridos','Os campos e o cálculo serão integrados em uma etapa própria. Esta prévia não calcula resultados.']]},
  {id:"pessoas",title:"Comunidade IPUSP — Gerenciador de Pessoas",short:"Comunidade IPUSP",icon:"users",type:"people",subtitle:"Pesquisa, vínculos e fichas em uma única interface.",source:"sistemas/busca-alunos/src/BuscaAlunosApp.html"},
@@ -106,7 +105,7 @@ export const modulos=[
  {id:"estrutura",title:"Estrutura Curricular",short:"Estrutura curricular",icon:"network",type:"curriculum",subtitle:"Disciplinas, currículos, preparação e auditoria.",source:"sistemas/estrutura-curricular/src/Painel.html"},
  {id:"grade-horaria",title:"Grade horária",short:"Grade horária",icon:"calendar-days",type:"grade-hub",subtitle:"Ciclo completo da grade: docentes, departamentos, Serviço de Graduação e a grade final dos alunos.",source:"Reorganização do menu dos servidores (10/12/2026)"},
  {id:"grade",title:"Grade horária · Alunos",short:"Grade horária · Alunos",icon:"calendar-days",type:"timetable",subtitle:"A grade como os alunos a veem. A publicação fica em Serviço de Graduação.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
- {id:"grade-aluno",title:"Grade Horária",short:"Grade Horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta semanal das disciplinas, aberta a todos, sem login.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
+ {id:"grade-aluno",title:"Grade horária",short:"Grade horária",icon:"calendar-days",type:"timetable",subtitle:"Consulta semanal das disciplinas, aberta a todos, sem login.",source:"sistemas/grade-horaria-visual/src/GradeGrid.html"},
  {id:"auditoria",title:"Central de Auditoria",short:"Auditoria",icon:"shield-check",type:"audit-preview",subtitle:"Ações dos formulários e gerenciadores, responsáveis e alterações — demonstração sem registros reais.",source:"Auditoria da Grade Horária e modelo compartilhado do legado"},
  {id:"fluxo-grade",title:"Grade horária · Departamento",short:"Departamento",icon:"building-2",type:"grade-workflow",subtitle:"Conferência das disciplinas teóricas do departamento e encaminhamento ao Serviço de Graduação.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
  {id:"fluxo-grade-docente",title:"Grade horária · Docentes",short:"Docentes",icon:"book-user",type:"grade-workflow",subtitle:"Participação como ministrante e ficha das optativas teóricas: oferta, horário e vagas.",source:"Protótipo conceitual — fluxo de elaboração da grade"},
@@ -118,10 +117,11 @@ export const formIds=modulos.filter(m=>m.type==="form").map(m=>m.id);
 
 // Segmentação visual de demonstração, sem qualquer função de segurança.
 export const perfisDemo={
- aluno:{titulo:"Painel do Aluno",inicial:"painel-solicitacoes",menus:[
-  {title:'Acompanhamento',ids:['meus-pedidos']},
-  {title:'Categorias',ids:secoesAluno.map(s=>s.view)},
-  {title:'Consultas acadêmicas',ids:['grade-aluno']}]},
+ // Três entradas (24/12/2026): pedidos, informações acadêmicas e atendimento.
+ aluno:{titulo:"Painel do Aluno",inicial:"pedidos",menus:[
+  {title:'',ids:['pedidos']},
+  {title:'Informações acadêmicas',ids:['grade-aluno','contagem-creditos']},
+  {title:'',ids:['atendimento-online']}]},
  servidor:{titulo:"Painel dos Servidores",inicial:"central-notificacoes",menus:[
   {id:"atendimento",title:"Atendimento e solicitações",icon:"users",ids:["gerenciador-trancamento","gerenciador-trancamento-parcial","gerenciador-exclusao","gerenciador-intercambio","gerenciador-habilitacoes","diplomas","gerenciador-busp"]},
   {id:"financeiro",title:"Financeiro",icon:"briefcase-business",ids:["painel-financeiro"]},
@@ -133,6 +133,6 @@ export const perfisDemo={
   internas:{"painel-servidores":null,"central-notificacoes":null,"fluxo-grade-docente":"grade-horaria","fluxo-grade":"grade-horaria","fluxo-grade-consolidacao":"grade-horaria","grade":"grade-horaria"}}
 };
 export const itemDoMenu=(perfil,id)=>perfisDemo[perfil]?.internas?.[id]??id;
-export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id))||Object.hasOwn(perfisDemo[perfil].internas??{},id)||(perfil==='aluno'&&Boolean(secaoDoAluno(id))))||null;
+export const perfilDoModulo=id=>Object.keys(perfisDemo).find(perfil=>perfisDemo[perfil].menus.some(g=>g.ids.includes(id))||Object.hasOwn(perfisDemo[perfil].internas??{},id)||(perfil==='aluno'&&ehTipoDePedido(id)))||null;
 export const podeVisualizar=(perfil,id)=>perfilDoModulo(id)===perfil;
 export const rotaModulo=id=>{const perfil=perfilDoModulo(id);return perfil?"#/"+perfil+"/"+id:"#/inicio";};

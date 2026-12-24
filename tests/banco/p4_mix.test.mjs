@@ -9,8 +9,8 @@ const env = { ...ENV_P3, MODULOS_HABILITADOS: ENV_P3.MODULOS_HABILITADOS + ',mix
 let serial = 860000;
 const novo = () => uuid(++serial);
 const envio = (modalidade, disciplinas, extra = {}) => ({ id: novo(), chave_envio: novo(), modalidade, disciplinas, ...extra });
-async function base(t) {
-  const c = await cenarioP3({ env });
+async function base(t, modulos = '') {
+  const c = await cenarioP3({ env: { ...env, MODULOS_HABILITADOS: env.MODULOS_HABILITADOS + modulos } });
   t.after(() => c.fechar());
   const login = await entrar(c, { sub: 'sub-ficticio-mix', email: 'um@exemplo.invalid' }, { origem: ORIGEM_ALUNO });
   assert.equal(login.status, 200, JSON.stringify(login.corpo));
@@ -112,6 +112,35 @@ test('MIX: inclusão e exclusão seguem o resultado, a conta e a decisão penden
   const vista = await pedir(c.api, 'POST', '/api/operacoes/MIX.FORMULARIO.CONSULTAR', { corpo: { execucao_id: novo(), dados: {} }, cookie: alheio.enviar, origem: ORIGEM_ALUNO });
   assert.equal(vista.corpo.resultado.matriculadas.length, 0);
   assert.equal(vista.corpo.resultado.email, 'dup@exemplo.invalid');
+});
+
+// Entrada única "Pedidos" (24/12/2026): o intercambista acompanha no mesmo lugar.
+test('MIX: o pedido aparece em Meus pedidos, com a decisão de cada disciplina, só para o dono', async (t) => {
+  const c = await base(t, ',trt');
+  await c.janela('MIX_INC');
+  const proprios = async (dados = {}, cookie = c.cookie) => pedir(c.api, 'POST', '/api/operacoes/TRT.FORMULARIO.CONSULTAR', { corpo: { execucao_id: novo(), dados: { acompanhamento: true, ...dados } }, cookie, origem: ORIGEM_ALUNO });
+  const enviado = await corpo(await c.chamar('MIX.PEDIDO.ENVIAR', envio('INCLUSAO', [{ codigo: 'PSA0001', turma: '1' }, { codigo: 'PSE0003' }], { observacoes: 'OBSERVACAO_RESTRITA_NAO_MOSTRAR' })));
+  const aberto = await corpo(await proprios({ estado: 'ABERTA' }));
+  assert.equal(aberto.total, 1);
+  assert.equal(aberto.pedidos[0].servico, 'MIX');
+  assert.equal(aberto.pedidos[0].tipo, 'Matrícula em disciplinas / Course enrollment');
+  assert.equal(aberto.pedidos[0].protocolo, enviado.protocolo);
+  assert.equal(aberto.pedidos[0].ensaio, 0);
+  assert.deepEqual([aberto.resumo.abertos, aberto.resumo.encerrados], [1, 0]);
+  const equipe = await c.equipe();
+  const ficha = (await equipe('MIX.PEDIDO.ABRIR', { id: enviado.id })).resultado;
+  assert.equal((await equipe('MIX.DECISOES.SALVAR', { id: enviado.id, versao: ficha.versao, decisoes: [{ ordem: 1, resultado: 'DEFERIDO' }, { ordem: 2, resultado: 'INDEFERIDO', motivo: 'Turma sem vagas' }] })).resposta, 'SUCESSO');
+  assert.equal((await corpo(await proprios({ estado: 'ABERTA' }))).total, 0);
+  const fim = await corpo(await proprios({ estado: 'ENCERRADA', pedido_id: enviado.id }));
+  assert.equal(fim.total, 1);
+  assert.deepEqual([fim.resumo.abertos, fim.resumo.encerrados], [0, 1]);
+  assert.deepEqual(fim.detalhe.disciplinas, [{ codigo: 'PSA0001', turma: '1', situacao: 'DEFERIDO', motivo: null }, { codigo: 'PSE0003', turma: null, situacao: 'INDEFERIDO', motivo: 'Turma sem vagas' }]);
+  assert.equal(fim.detalhe.eventos[0].rotulo, 'Pedido recebido');
+  assert.ok(fim.detalhe.eventos.some((e) => e.rotulo === 'Atendimento concluído'), JSON.stringify(fim.detalhe.eventos));
+  assert.ok(!JSON.stringify(fim).includes('OBSERVACAO_RESTRITA'));
+  const alheio = await entrar(c, { sub: 'sub-ficticio-4', email: 'dup@exemplo.invalid' }, { origem: ORIGEM_ALUNO });
+  assert.equal((await corpo(await proprios({}, alheio.enviar))).total, 0);
+  assert.equal((await proprios({ pedido_id: enviado.id }, alheio.enviar)).status, 403);
 });
 
 test('MIX: leitor consulta e não decide; aluno não lista a fila', async (t) => {

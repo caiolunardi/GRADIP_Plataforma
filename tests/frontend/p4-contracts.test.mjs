@@ -5,11 +5,11 @@ import {modulos,byId,perfilDoModulo} from "../../src/modules/catalog.js";
 import {pageKindFor} from "../../src/ui/page-kind.js";
 import {focusFormSection,focusAfterRemovingRow} from "../../src/ui/interaction-recovery.js";
 
-test("P4: 36 rotas de público, 37 incluindo laboratório e arquétipos válidos",()=>{
- assert.equal(modulos.length,37);
+test("P4: 32 rotas de público, 33 incluindo laboratório e arquétipos válidos",()=>{
+ assert.equal(modulos.length,33);
  const routes=modulos.filter(m=>m.id!=="inicio");
- assert.equal(routes.length,36);
- assert.equal(routes.filter(m=>perfilDoModulo(m.id)==="aluno").length,15);
+ assert.equal(routes.length,32);
+ assert.equal(routes.filter(m=>perfilDoModulo(m.id)==="aluno").length,11);
  assert.equal(routes.filter(m=>perfilDoModulo(m.id)==="servidor").length,21);
  for(const m of routes)assert.equal(pageKindFor(m.id,byId),m.type);
 });

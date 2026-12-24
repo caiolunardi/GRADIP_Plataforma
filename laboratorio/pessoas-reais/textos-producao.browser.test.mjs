@@ -13,7 +13,6 @@ import {fixtureGoogle,instalarGoogleLocal} from '../../tests/trt/piloto-google-f
 import {prepararBaseRealB7,cadastroFicticio,VARS_B7} from '../../tests/colacao/portal-fixture.mjs';
 import {VARS_FIXAS} from './portais.mjs';
 import {modulos} from '../../src/modules/catalog.js';
-import {secoesAluno} from '../../src/modules/aluno-secoes.js';
 
 const PROIBIDO=/\btestes?\b|ensaio|prot[óo]tipo|\bbeta\b|demonstra|fict[íi]ci|homologaç|laborat[óo]rio|simulad|experimental|pr[ée]via (?:visual|da planilha|conceitual)|n[ãa]o oficial|Exemplo [A-L]\b/i;
 // Nomes e e-mails da base local, e o botão de login que substitui o do Google.
@@ -40,13 +39,13 @@ test('Portais publicados: nenhuma tela fala em teste, ensaio, prévia ou dados f
   const ir=async id=>{await p.goto(`${base}/#/${publico}/${id}`);await p.locator('#main-content').waitFor();await p.waitForLoadState('networkidle');};
   await ir(entrada);await ler('antes do login');
   await p.getByRole('button',{name:'Entrar com Google (ensaio local)'}).first().click();await p.locator('[data-account-host]').getByText(publico==='aluno'?'Aluna':'Pessoa').first().waitFor();
-  const rotas=new Set([...modulos.map(m=>m.id),...(publico==='aluno'?secoesAluno.map(s=>s.view):[])]);
+  const rotas=new Set(modulos.map(m=>m.id));
   for(const id of rotas){await ir(id);await ler(id);}
-  await ir(publico==='aluno'?'painel-solicitacoes':'pessoas');await p.locator('[data-action=open-help]').first().click();await p.getByRole('dialog').waitFor();await ler('Ajuda');await p.keyboard.press('Escape');
+  await ir(publico==='aluno'?'pedidos':'pessoas');await p.locator('[data-action=open-help]').first().click();await p.getByRole('dialog').waitFor();await ler('Ajuda');await p.keyboard.press('Escape');
   if(publico==='aluno'){
    await ir('grade-aluno');await p.getByText('A grade horária ainda não foi publicada.').waitFor();
    // Sem período cadastrado, o formulário fica indisponível (decisão de 24/12/2026).
-   await ir('painel-solicitacoes');const parcial=p.locator('[data-aluno-servico][data-id="trancamento-parcial"]');await parcial.filter({hasText:'Indisponível'}).waitFor({state:'attached'});assert.equal(await parcial.getAttribute('aria-disabled'),'true');
+   await ir('pedidos');const parcial=p.locator('[data-aluno-servico][data-id="trancamento-parcial"]');await parcial.filter({hasText:'Indisponível'}).waitFor({state:'attached'});assert.equal(await parcial.getAttribute('aria-disabled'),'true');
   }else assert.equal(await p.locator('a.nav-item[href$="/auditoria"]:not([data-acesso-oculto])').count(),0);
   await ctx.close();
  }

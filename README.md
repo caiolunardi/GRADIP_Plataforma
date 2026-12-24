@@ -21,7 +21,7 @@ O Gerenciador de Pessoas já utiliza a base real autorizada pelo responsável: *
 | Acessos | Configuração por pessoa e setor, com níveis por seção/menu conferidos no servidor. Cadastro e cargo não concedem direitos. |
 | Trancamento total | Formulário e gerenciador conectados, no ensaio exclusivo da administração, sem ato acadêmico ou e-mail. |
 | Login e menu da conta | Login institucional existente. Nesta branch, novo botão Google no menu e acesso pelo contato alternativo atual preparados, ainda aguardando publicação/conferência. |
-| Portal do aluno por seções | Cinco seções, busca global e links antigos preservados; preparado junto com o login. |
+| Portal do aluno | [Pedidos numa página só](docs/portal/ALUNO_PEDIDOS.md), Informações acadêmicas e Atendimento online (rodada 226, substitui as cinco seções). Links antigos preservados. |
 | Conferência de Pessoas | Visão de pendências e informações opcionais, preparada nesta branch e ainda não publicada. |
 | Acompanhamento | Meus pedidos no aluno e resumo de atendimento na equipe, preparados nesta branch para o trancamento total. |
 | Fila de trancamento | Busca automática, período de recebimento e histórico com responsáveis, preparados para a publicação conjunta. |

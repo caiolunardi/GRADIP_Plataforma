@@ -136,15 +136,16 @@ export const documentosHost=()=>'<section data-documentos-host aria-label="Meus 
 export function renderDocumentos(s){
  if(!s.dados)return s.erro?`<section class="panel"><h2>Meus documentos</h2><div class="notice notice-warning" role="alert">${esc(s.erro)}</div></section>`:'';
  const {pasta}=s.dados,doPedido=Boolean(s.pedidoId),documentos=doPedido?s.dados.documentos.filter(d=>d.solicitacao_id===s.pedidoId):s.dados.documentos;
- if(doPedido&&!documentos.length)return '';
+ // Sem nada enviado, nem o quadro aparece: a página Pedidos já é longa.
+ if(!documentos.length&&!s.msg)return '';
  const reenviar=d=>d.pode_reenviar?`<form class="anexos-reenviar" data-anexo-reenviar="${esc(d.id)}"><label class="field"><span>O arquivo não chegou. Escolha de novo o mesmo arquivo</span><input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png" required ${s.enviando?'disabled':''}></label><button class="btn btn-secondary" type="submit" ${s.enviando?'disabled':''}>${s.enviando===d.id?'Enviando…':'Enviar de novo'}</button></form>`:'';
  const ver=d=>d.estado==='NO_DRIVE'&&d.solicitacao_id?`<div class="anexos-acoes"><button type="button" class="btn btn-outline" data-anexo-abrir="${esc(d.id)}" ${s.abrindo?'disabled':''}>${s.abrindo===d.id?'Abrindo…':'Visualizar'}<span class="visually-hidden"> ${esc(d.nome_arquivo)}</span></button></div>`:'';
  const trocar=d=>d.pode_trocar?`<details class="anexos-trocar"><summary>Trocar arquivo</summary><form data-anexo-trocar="${esc(d.id)}"><p>O pedido ainda não foi analisado, então você pode mandar outro arquivo no lugar deste. O anterior fica guardado, marcado como substituído.</p><label class="field"><span>Novo arquivo</span><input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png" required ${s.enviando?'disabled':''}></label><button class="btn btn-secondary" type="submit" ${s.enviando?'disabled':''}>${s.enviando===d.id?'Enviando…':'Enviar no lugar'}</button></form></details>`:'';
- const lista=documentos.length?`<ul class="anexos-lista">${documentos.map(d=>`<li><strong>${esc(d.nome_arquivo)}</strong> ${situacao(d.estado,SITUACAO_ALUNO)}${marcaTroca(d,'')}<small>${esc(d.tipo)} · ${esc(tamanho(d.tamanho_bytes??0))} · ${esc(data(d.recebido_em))}${d.protocolo?' · pedido '+esc(d.protocolo):''}</small>${ver(d)}${reenviar(d)}${trocar(d)}</li>`).join('')}</ul>`:'<p>Você ainda não enviou documentos pelos formulários.</p>';
+ const lista=documentos.length?`<ul class="anexos-lista">${documentos.map(d=>`<li><strong>${esc(d.nome_arquivo)}</strong> ${situacao(d.estado,SITUACAO_ALUNO)}${marcaTroca(d,'')}<small>${esc(d.tipo)} · ${esc(tamanho(d.tamanho_bytes??0))} · ${esc(data(d.recebido_em))}${d.protocolo?' · pedido '+esc(d.protocolo):''}</small>${ver(d)}${reenviar(d)}${trocar(d)}</li>`).join('')}</ul>`:'';
  const aviso=PASTA[pasta]?`<p class="notice notice-warning">${esc(PASTA[pasta])}</p>`:'';
  const msg=s.msg?`<p class="notice ${s.msgErro?'notice-warning':'notice-info'}" role="${s.msgErro?'alert':'status'}">${esc(s.msg)}</p>`:'';
  if(doPedido)return `<section class="panel anexos"><h2>Anexos deste pedido</h2>${msg}<p>Os documentos que você anexou a este pedido, guardados na sua pasta no Serviço de Graduação.</p>${aviso}${lista}</section>`;
- return `<section class="panel anexos"><h2>Meus documentos</h2>${msg}<p>Os documentos que você anexou aos pedidos ficam guardados na sua pasta no Serviço de Graduação. Aqui você vê o nome e a situação de cada um. Para enviar um documento, use o campo de anexo do formulário do pedido.</p>${aviso}${lista}</section>`;
+ return `<details class="panel anexos anexos-todos" data-anexos-todos ${s.msg||(s.aberto??documentos.some(d=>d.pode_reenviar))?'open':''}><summary><h2>Meus documentos</h2> <span class="anexos-total">${documentos.length}</span></summary>${msg}<p>Os documentos que você anexou aos pedidos ficam guardados na sua pasta no Serviço de Graduação. Para enviar um documento, use o campo de anexo do formulário do pedido.</p>${aviso}${lista}</details>`;
 }
 
 export function criarControleDocumentos({config=trtConfig,fetchImpl=globalThis.fetch}={}){
@@ -152,7 +153,7 @@ export function criarControleDocumentos({config=trtConfig,fetchImpl=globalThis.f
  // pedido = o pedido aberto em Meus pedidos (evento gradip-pedido-aberto); fica
  // fora de s porque montar() recomeça s e Meus pedidos é montado antes.
  let host,geracao=0,s={},pedido=null;
- const paint=()=>{if(host?.isConnected)host.innerHTML=renderDocumentos({...s,pedidoId:pedido});};
+ const paint=()=>{if(!host?.isConnected)return;const quadro=host.querySelector('[data-anexos-todos]');if(quadro)s.aberto=quadro.open;host.innerHTML=renderDocumentos({...s,pedidoId:pedido});};
  async function carregar(){
   const stamp=++geracao;
   try{const r=await api.operacao('DOC.DOCUMENTOS.CONSULTAR',{});if(stamp!==geracao)return;s.dados=r.resultado;s.erro='';}
@@ -160,8 +161,11 @@ export function criarControleDocumentos({config=trtConfig,fetchImpl=globalThis.f
   paint();
  }
  globalThis.addEventListener?.('gradip-sessao-encerrada',()=>{geracao++;s={};pedido=null;paint();});
- globalThis.addEventListener?.('gradip-pedido-aberto',e=>{const id=e.detail?.id??null;if(id!==pedido){pedido=id;s.msg='';paint();}});
- globalThis.addEventListener?.('gradip-sessao-iniciada',()=>{if(host?.isConnected)void carregar();});
+ globalThis.addEventListener?.('gradip-pedido-aberto',e=>{
+  const id=e.detail?.id??null;if(id!==pedido){pedido=id;s.msg='';paint();}
+  // Só consulta depois que Meus pedidos reconheceu a conta: a página é pública.
+  if(e.detail?.conta&&!s.consultou&&host?.isConnected){s.consultou=true;void carregar();}
+ });
  // Reenvio do mesmo arquivo (o SHA-256 declarado no pedido precisa bater).
  async function reenviar(form){
   const d=s.dados?.documentos?.find(x=>x.id===form.dataset.anexoReenviar);if(!d||s.enviando)return;
@@ -194,7 +198,7 @@ export function criarControleDocumentos({config=trtConfig,fetchImpl=globalThis.f
   catch(e){s.msgErro=true;s.msg=e.codigo==='CONTEUDO_DIVERGENTE'?'O arquivo guardado não confere com o que foi enviado. Procure o Serviço de Graduação.':e.message||MENSAGENS.LEITURA_INDISPONIVEL;}
   finally{s.abrindo=null;paint();}
  }
- return {montar(el){if(host===el)return;host=el;s={};if(!host)return;host.addEventListener('submit',e=>{const f=e.target.closest?.('[data-anexo-reenviar]');const g=e.target.closest?.('[data-anexo-trocar]');if(!f&&!g)return;e.preventDefault();void (f?reenviar(f):trocar(g));});host.addEventListener('click',e=>{const b=e.target.closest?.('[data-anexo-abrir]');if(!b||b.disabled)return;e.preventDefault();void abrir(b.dataset.anexoAbrir);});void carregar();}};
+ return {montar(el){if(host===el)return;host=el;s={};if(!host)return;host.addEventListener('submit',e=>{const f=e.target.closest?.('[data-anexo-reenviar]');const g=e.target.closest?.('[data-anexo-trocar]');if(!f&&!g)return;e.preventDefault();void (f?reenviar(f):trocar(g));});host.addEventListener('click',e=>{const b=e.target.closest?.('[data-anexo-abrir]');if(!b||b.disabled)return;e.preventDefault();void abrir(b.dataset.anexoAbrir);});}};
 }
 
 // ---- Equipe: anexos na ficha do pedido (DOC-R11) ----

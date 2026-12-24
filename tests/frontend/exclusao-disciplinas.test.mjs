@@ -80,9 +80,9 @@ test('Gerenciador EXC compacto (16/12/2026): cartões, decisão de cada discipli
 test('Meus pedidos: exclusão mostra cada disciplina com a decisão e o motivo',()=>{
  const p={id:'p',tipo:'Exclusão de disciplinas',situacao:'Concluído',estado:'CONCLUIDO',recebido_em:'2027-03-01T12:00:00Z',alterado_em:'2027-03-02T12:00:00Z',eventos:[],
   disciplinas:[{codigo:'PSA9001',nome:'Disciplina A',turma:'01',situacao:'EXCLUIDA'},{codigo:'PSA9002',nome:'Disciplina B',turma:'02',situacao:'INDEFERIDA',motivo:'Turma <b>única</b>'}]};
- const html=renderMeusPedidos({context:{total:1,pedidos:[p],detalhe:p,atualizado_em:'2027-03-02T12:00:00Z'},pagina:0,filtro:''});
+ const html=renderMeusPedidos({context:{total:1,pedidos:[p],detalhe:p,atualizado_em:'2027-03-02T12:00:00Z'},pagina:0});
  assert.ok(html.includes('PSA9001'));assert.ok(html.includes('Excluída'));assert.ok(html.includes('Não excluída (indeferida). Motivo: Turma &lt;b&gt;única&lt;/b&gt;'));
- assert.ok(html.includes('exclusão de disciplinas'));
+ assert.ok(html.includes('<h2>Exclusão de disciplinas</h2>'));
 });
 
 test('EXC: recibo avisa do e-mail de recibo do envio e do resultado depois',()=>{

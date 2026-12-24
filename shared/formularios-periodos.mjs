@@ -25,3 +25,27 @@ export function horaBrasilia(valor){
 }
 export function normalizarJanela(j){const abre=horaBrasilia(j.abertura),fim=horaBrasilia(j.encerramento);if(abre>=fim)throw new Error('PERIODO_INVALIDO');return {abre_em:new Date(abre).toISOString(),fecha_em:new Date(fim+59999).toISOString()};}
 export const rotulosPeriodo={ABERTO:'Aberto',ENSAIO_RESTRITO:'Ensaio restrito',PROGRAMADO:'Abertura programada',ENCERRADO:'Encerrado',SEM_PERIODO:'Sem período programado',SEM_CONFIGURACAO:'Sem configuração de recebimento',DESATIVADO:'Desativado',EM_PREPARACAO:'Em preparação'};
+// Período como o aluno lê (24/12/2026): dd/mm/aaaa; a hora só aparece quando a
+// janela não abre à meia-noite ou não fecha no fim do dia.
+function dataAluno(valor,diaInteiro){
+ const [d,h]=instanteParaLocal(valor).split('T'),[a,m,dia]=d.split('-'),[hh,mm]=h.split(':');
+ return `${dia}/${m}/${a}${h===diaInteiro?'':`, às ${Number(hh)}h${mm==='00'?'':mm}`}`;
+}
+export const aberturaAluno=v=>dataAluno(v,'00:00');
+export const encerramentoAluno=v=>dataAluno(v,'23:59');
+export const formularioAberto=estado=>['ABERTO','ENSAIO_RESTRITO'].includes(estado);
+export function periodoAluno(f){
+ if(f.estado==='ENSAIO_RESTRITO')return 'Envio de apresentação reservado à administração';
+ if(f.estado==='ABERTO')return f.encerra_em?'Recebe até '+encerramentoAluno(f.encerra_em):'Recebe pedidos o ano todo';
+ if(f.estado==='PROGRAMADO'&&f.proxima_abertura)return f.proximo_encerramento?`Disponível de ${aberturaAluno(f.proxima_abertura)} a ${encerramentoAluno(f.proximo_encerramento)}`:'Disponível a partir de '+aberturaAluno(f.proxima_abertura);
+ if(f.estado==='ENCERRADO')return 'Período encerrado. O próximo ainda não foi divulgado';
+ return 'Período ainda não divulgado';
+}
+// Intercambistas: uma linha por modalidade, em português e em inglês.
+const dataIngles=v=>new Date(v).toLocaleDateString('en-GB',{timeZone:'America/Sao_Paulo',day:'numeric',month:'short',year:'numeric'});
+export function periodoIntercambio(f){
+ if(f.estado==='ENSAIO_RESTRITO')return ['reservada à administração','restricted'];
+ if(f.estado==='ABERTO')return f.encerra_em?['aberta até '+encerramentoAluno(f.encerra_em),'open until '+dataIngles(f.encerra_em)]:['aberta o ano todo','open all year'];
+ if(f.estado==='PROGRAMADO'&&f.proxima_abertura&&f.proximo_encerramento)return [`disponível de ${aberturaAluno(f.proxima_abertura)} a ${encerramentoAluno(f.proximo_encerramento)}`,`available ${dataIngles(f.proxima_abertura)} to ${dataIngles(f.proximo_encerramento)}`];
+ return ['período ainda não divulgado','dates not announced yet'];
+}

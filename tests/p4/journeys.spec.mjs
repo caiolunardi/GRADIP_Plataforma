@@ -4,7 +4,7 @@ import { PORTALS,openRoute,useTheme,WCAG_AA_TAGS,horizontalOverflow } from "./he
 
 test.describe("@smoke — jornadas sintéticas sem backend",()=>{
  test("P4-S01 Aluno/Servidores abrem nos portais próprios com fonte fictícia",async ({page})=>{
-  await openRoute(page,"aluno","painel-solicitacoes");
+  await openRoute(page,"aluno","pedidos");
   // O portal do aluno se apresenta como catálogo de serviços; o dos servidores segue com fonte fictícia.
   await expect(page.locator(".chip-test")).toHaveText("Serviços acadêmicos");
   await expect(page.locator(".app-shell")).toHaveAttribute("data-audience","aluno");
@@ -22,7 +22,7 @@ test.describe("@smoke — jornadas sintéticas sem backend",()=>{
   await expect(page.locator(".app-shell")).toHaveAttribute("data-page-kind","audit-preview");
  });
  test("P4-S03 modal Ajuda prende foco, ESC fecha e devolve foco",async ({page})=>{
-  await openRoute(page,"aluno","painel-solicitacoes");
+  await openRoute(page,"aluno","pedidos");
   const opener=page.locator('[data-action="open-help"]').first();
   await opener.click();
   await expect(page.locator('[role="dialog"]')).toBeVisible();
@@ -80,7 +80,7 @@ test.describe("@smoke — jornadas sintéticas sem backend",()=>{
   await expect(page.locator("[data-filter-count]")).toContainText("7 de 7");
  });
  test("P4-S09 tema sincroniza entre duas abas da mesma origem",async ({page})=>{
-  await openRoute(page,"aluno","painel-solicitacoes");
+  await openRoute(page,"aluno","pedidos");
   const other=await page.context().newPage();
   await openRoute(other,"aluno","abertura-form");
   await useTheme(page,"dark");

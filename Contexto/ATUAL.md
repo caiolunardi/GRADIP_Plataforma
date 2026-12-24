@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Pedidos do aluno numa página só — rodada 226 (24/12/2026)
+
+O portal do aluno passa a ter três entradas: Pedidos, Informações acadêmicas (grade e contagem) e Atendimento online. Pedidos reúne o que a pessoa já pediu, em andamento e concluído, e o caminho até os sete formulários, com o período de cada um. Os formulários não mudam. O Atendimento online ganha a página completa do painel antigo, com QR code. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-24-226-pedidos-entrada-unica.md).
+
 ## Formulários do aluno em produção — rodada 225 (24/12/2026)
 
 A próxima publicação tira os oito formulários do ensaio. Saem os avisos de beta e de teste, a Exclusão ganha texto sem ambiguidade, a Habilitação segue os prazos do Júpiter, e BUSP e Colação passam a avisar o aluno também quando o pedido não é atendido. Um teste percorre cada formulário do envio ao e-mail do resultado. Sem migration; código do adaptador sem mudança, mas ele precisa sair de homologação antes. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-24-225-formularios-em-producao.md).
