@@ -55,6 +55,8 @@ function criarPontos(){
  for(let r=0;r<6;r++){const d=l.filter(p=>p.r===r);for(const p of d)p.o=p.x*.55+p.y*.8+p.s*.32;d.sort((a,b)=>a.o-b.o).forEach((p,i)=>{p.o=i/d.length*100;});}
  return l;
 }
+// Quadros que a aquarela descarta e depois mede antes de julgar o computador.
+const AQUECER=3,MEDIR=9;
 // Um só ateliê por tamanho, para todos os cérebros da página: o navegador limita
 // quantos existem ao mesmo tempo. Se falhar ou a placa de vídeo o derrubar mais
 // de uma vez, ficam os pontinhos.
@@ -85,7 +87,7 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
  const estilos=new Map(),estilo=(c,a)=>{const n=Math.max(0,Math.min(24,Math.round(a*24))),k=c+n;let v=estilos.get(k);if(!v)estilos.set(k,v=`rgba(${c},${n/24})`);return v;};
  let foco=-1,rato=null,giro=0,alvo=0,tomba=0,alvoY=0,arrasto=null,moveu=false,inclina=0,t=0,fase=0,antes=0,onda=null,pedido=0,visivel=true;
  // Aquarela: respingos no papel e quanto cada quadro custa (s), para não pesar sem placa de vídeo.
- let obra=null,respingos=[],custo=0,medidos=0,leve=false,pesado=false;
+ let obra=null,respingos=[],custo=0,tempos=[],leve=false,pesado=false;
  const linha=(a,b,c,al)=>{g.strokeStyle=`rgba(${c},${al})`;g.lineWidth=1;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();};
 
  function achar(x,y){
@@ -134,8 +136,11 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   const antes=performance.now(),feito=regiao.map(m=>(m?.pct??0)*f),curso=regiao.map((m,i)=>feito[i]+(m?.emCurso??0)*f);
   obra.desenhar({giro,cx,cy,esc,feito,curso,brilho,respingos,onda:onda&&{x:onda.x,y:onda.y,raio:(fase-onda.t)*110,forca:Math.max(0,1-(fase-onda.t))}});
   g.globalCompositeOperation='multiply';g.drawImage(obra.tela,0,0,W,H);
-  if(medidos++)custo+=((performance.now()-antes)/1000-custo)*(medidos<5?.5:.1);
-  if(custo>.04&&medidos>3&&!obra.semPlaca){if(leve)pesado=true;else{leve=true;custo=0;medidos=0;}}
+  // Os primeiros quadros incluem o preparo da placa de vídeo e não contam. Decide a
+  // mediana: um engasgo isolado não pode passar por computador lento.
+  tempos.push((performance.now()-antes)/1000);if(tempos.length>AQUECER+MEDIR)tempos.splice(AQUECER,1);
+  const uteis=tempos.slice(AQUECER).sort((a,b)=>a-b);custo=uteis[uteis.length>>1]??0;
+  if(custo>.04&&uteis.length===MEDIR&&!obra.semPlaca){if(leve)pesado=true;else{leve=true;custo=0;tempos=[];}}
  }
  // Tudo cumprido: o selo do psi. No papel, carimbo azul do IPUSP; no escuro, pontos de luz.
  function selo(){
@@ -175,12 +180,13 @@ export function criarCerebro(dados,{aoEscolher,aoFocar,discreto=false,claro=()=>
   // Enquanto a pessoa digita, espera: pintar a cada tecla prenderia o campo.
   if(agora<calma){clearTimeout(espera);espera=setTimeout(animar,calma-agora);return;}
   t=10;andar(1);for(let i=0;i<6;i++)brilho[i]=i===foco?1:0;onda=null;respingos=respingos.filter(x=>x.r===foco);for(const x of respingos)x.idade=9;
+  tela.dataset.parado=parado.matches?'movimento reduzido':pesado?'pintura lenta':'sem placa de vídeo';
   const agoraE=JSON.stringify([claro(),foco,total,dados.falta,regiao,respingos]);if(agoraE===pintado&&(!obra||obra===atelie(discreto,leve)))return;
   pintado=agoraE;desenhar();
  }
  function quadro(agora){
   pedido=0;if(!tela.isConnected)return;// fora da tela, para; volta em animar()
-  const dt=Math.min(.1,(agora-antes)/1000);if(quieto()){antes=agora;quadroParado(agora);return;}pintado='';
+  const dt=Math.min(.1,(agora-antes)/1000);if(quieto()){antes=agora;quadroParado(agora);return;}pintado='';delete tela.dataset.parado;
   // 30 quadros por segundo bastam para um movimento lento.
   // Sem placa de vídeo a aquarela custa mais: no máximo metade do tempo desenhando.
   if((agora-antes)/1000<Math.max(.03,obra?Math.min(.25,custo*2):0)&&antes){animar();return;}antes=agora;
