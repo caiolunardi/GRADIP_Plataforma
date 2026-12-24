@@ -10,13 +10,14 @@ import {join} from 'node:path';
 import {iniciarLocal} from '../trt-demo/iniciar-local.mjs';
 import {RAIZ} from '../trt-demo/construir.mjs';
 import {fixtureGoogle,instalarGoogleLocal} from '../../tests/trt/piloto-google-fixture.mjs';
+import {grade2027} from '../../shared/grade-horaria/planilha-2027-1.js';
 import {fixture,loteFicticio,cadastroFicticio} from './fixture-local.mjs';
 import {planejar,hash,sqlInicio,sqlLimpeza,montarCarga,sqlFecho,MESTRE,idEstavel} from './importacao.mjs';
 
 const PSI='7a0c1e47-0120-4c5a-9e31-470120000001',CURRICULO='470120000991',PSA=idEstavel('unidade:PSA-grade');
 const AGORA='2026-12-01T00:00:00.000Z',DOC2=idEstavel('pessoa:docente2-grade');
 
-test('Grade horária no Chromium: preparação e liberação, ficha do docente com aviso de horário e encaminhamento da secretaria',{timeout:180000},async t=>{
+test('Grade horária no Chromium: preparação e liberação, ficha do docente com aviso de horário e encaminhamento da secretaria',{timeout:240000},async t=>{
  const f=await fixtureGoogle(),equipe='http://localhost:4541';
  const c=await iniciarLocal({saida:process.env.GRADIP_DEMO_DIST,cadastro:cadastroFicticio,buscarChaves:f.g.buscar,portaAluno:4540,portaEquipe:4541,dadosReais:true,prepararBanco:async db=>{
   const z=await fixture({db}),plano=planejar(loteFicticio,await z.retrato(),{emailMestre:cadastroFicticio.email,loteHash:hash(JSON.stringify(loteFicticio))});for(const linhas of [sqlInicio(plano),sqlLimpeza(plano),montarCarga(plano),sqlFecho(plano)])await z.run(linhas);
@@ -35,6 +36,12 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
    await run(`INSERT INTO ec_disciplinas(id,codigo,nome,universo,situacao,criada_em,atualizada_em,creditos_aula,creditos_trabalho,modalidade,selecionada_para_grade,departamento,departamento_tipo,departamento_id,prefixo,na_estrutura_atual) VALUES(?1,?2,?3,'IP','ATIVA',?4,?4,4,0,'TEORICA',1,'PSA','DEPARTAMENTO',?5,'PSA',1)`,id,cod,nome,AGORA,PSA);
    await run('INSERT INTO ec_ofertas(curriculo_codigo,disciplina_id,tipo,periodo_ideal) VALUES(?1,?2,?3,2)',CURRICULO,id,tipo);
   }
+  // Disciplinas do 1º semestre da planilha dos departamentos (GH-R17).
+  for(const x of grade2027.filter(x=>x.semestre%2)){
+   const id='disc_'+idEstavel('disc:'+x.codigo);
+   await run(`INSERT INTO ec_disciplinas(id,codigo,nome,universo,situacao,criada_em,atualizada_em,creditos_aula,creditos_trabalho,modalidade,selecionada_para_grade,departamento,departamento_tipo,departamento_id,prefixo,na_estrutura_atual) VALUES(?1,?2,?3,'IP','ATIVA',?4,?4,?5,0,'TEORICA',1,'PSA','DEPARTAMENTO',?6,'PSA',1)`,id,x.codigo,x.nome,AGORA,x.creditos,PSA);
+   await run('INSERT INTO ec_ofertas(curriculo_codigo,disciplina_id,tipo,periodo_ideal) VALUES(?1,?2,?3,?4)',CURRICULO,id,{'Obrigatória':'OBRIGATORIA',Eletiva:'ELETIVA',Livre:'LIVRE'}[x.tipo],x.semestre);
+  }
  }});t.after(()=>c.fechar());
  const require=createRequire(join(process.env.GRADIP_PLAYWRIGHT_FERRAMENTAS??RAIZ,'package.json')),{chromium}=require('playwright'),browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox']});t.after(()=>browser.close());
  const token=await f.token({sub:'sujeito-local-ficticio',email:cadastroFicticio.email,aud:cadastroFicticio.google_client_id}),ctx=await browser.newContext({viewport:{width:1280,height:900},locale:'pt-BR',timezoneId:'America/Sao_Paulo'});await instalarGoogleLocal(ctx,token);await ctx.route('**/*',r=>['localhost','127.0.0.1'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
@@ -44,7 +51,7 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  // Graduação: semestre a partir da Estrutura, horário da obrigatória e liberação.
  await p.goto(equipe+'/#/servidor/fluxo-grade-consolidacao');await p.getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();
  // 2026/2 cadastrada como histórico: não é liberada e vira a prévia de 2027/2.
- await p.getByLabel('Ano').fill('2026');await p.locator('[data-gh-novo] [name=semestre]').selectOption('2');await p.locator('[data-gh-novo] [name=historico]').check();
+ await p.locator('[data-gh-novo] [name=ano]').fill('2026');await p.locator('[data-gh-novo] [name=semestre]').selectOption('2');await p.locator('[data-gh-novo] [name=historico]').check();
  await p.getByRole('button',{name:'Criar grade do semestre'}).click();await ok('Grade histórica do semestre criada a partir da Estrutura');
  assert.equal(await p.getByRole('button',{name:'Liberar aos departamentos'}).count(),0);
  // No histórico, a Graduação registra a optativa dada em 2026/2.
@@ -56,9 +63,10 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  await ficha.locator('[name=vaga_psicologia]').fill('30');await ficha.locator('[data-gh-capacidade]').waitFor({state:'hidden'});
  await ficha.getByRole('button',{name:'Salvar'}).click();await ok('Ficha salva.');
  await p.getByText('Criar outro semestre').click();
- await p.getByLabel('Ano').fill('2027');await p.locator('[data-gh-novo] [name=semestre]').selectOption('2');
+ await p.locator('[data-gh-novo] [name=ano]').fill('2027');await p.locator('[data-gh-novo] [name=semestre]').selectOption('2');
  await p.getByRole('button',{name:'Criar grade do semestre'}).click();await ok('a partir do que foi ministrado na grade anterior');
- assert.match(await p.locator('[data-gh-host]').innerText(),/Todas as disciplinas da Estrutura já estão na grade/);
+ assert.equal(await p.locator('[data-gh-incluir] optgroup[label^="Marcadas"]').count(),0); // só restam as do outro semestre
+
  assert.match(await p.locator('[data-gh-host]').innerText(),/PSA9001: Obrigatória sem dia e horário/);
  await p.locator('[data-gh-turma]').filter({hasText:'PSA9001'}).getByRole('button',{name:'Editar'}).click();
  await ficha.getByRole('button',{name:'Adicionar encontro'}).click();await ficha.locator('[name=dia]').selectOption('2');await ficha.locator('[name=inicio]').selectOption(String(8*60));
@@ -113,6 +121,34 @@ test('Grade horária no Chromium: preparação e liberação, ficha do docente c
  assert.deepEqual(await s.locator('[data-grade-filter=ref] option').allInnerTexts(),['2027/2']);assert.equal(await s.locator('.gt-aula').count(),2);assert.equal(await s.locator('[data-grade-semester="2"]').getAttribute('aria-pressed'),'true');
  if(process.env.GRADIP_GH_SCREENSHOT_DIR)await s.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'aluno.png')});
  assert.ok(!(await s.locator('body').innerText()).includes('não oficial'));await s.locator('.gt-aula').first().click();await s.getByText('Publicada pela Graduação').waitFor();
+ // 2027/1 (GH-R17 e GH-R16): carrega a planilha, publica e edita durante o semestre.
+ const foto=async(nome,alvo=p)=>{if(process.env.GRADIP_GH_SCREENSHOT_DIR)await alvo.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,nome+'.png')});};
+ const linha=cod=>p.locator('[data-gh-turma]').filter({hasText:cod}),publicarDeNovo=async()=>{await p.getByRole('button',{name:/Publicar (para os alunos|de novo)/}).click();await p.getByRole('button',{name:'Confirmar publicação'}).click();await ok('Grade publicada para os alunos.');};
+ await p.getByText('Criar outro semestre').click();await p.locator('[data-gh-novo] [name=ano]').fill('2027');await p.locator('[data-gh-novo] [name=semestre]').selectOption('1');await p.getByRole('button',{name:'Criar grade do semestre'}).click();await ok('Grade do semestre criada');
+ await foto('1-carregar',p.locator('[data-gh-carga]'));
+ await p.getByRole('button',{name:'Carregar a grade dos departamentos'}).click();await ok('Grade dos departamentos carregada: 48 disciplinas');
+ await publicarDeNovo();await p.getByText('Em vigor: publicada para os alunos.').waitFor();
+ // Fecha uma, muda o horário de outra e abre uma terceira.
+ await p.locator('[data-gh-busca]').fill('etologia');assert.equal(await p.locator('[data-gh-turma]:visible').count(),1);
+ await linha('PSE1141').getByRole('button',{name:'Fechar turma'}).click();await p.getByRole('button',{name:'Confirmar fechamento'}).click();await p.locator('[data-gh-erro]').filter({hasText:'Informe o motivo'}).waitFor();
+ await p.locator('[data-gh-fechamento] [name=motivo]').fill('Docente em licença (fictício)');await foto('2-fechar',p.locator('[data-gh-fechamento]'));
+ await p.getByRole('button',{name:'Confirmar fechamento'}).click();await ok('Turma PSE1141 fechada.');await linha('PSE1141').filter({hasText:'Docente em licença'}).waitFor();
+ await p.locator('[data-gh-busca]').fill('PSA1709');await linha('PSA1709').getByRole('button',{name:'Editar'}).click();
+ await ficha.locator('[name=dia]').first().selectOption('5');await ficha.getByRole('button',{name:'Salvar'}).click();await ok('Ficha salva.');
+ await p.locator('[data-gh-abrir] [name=abrir]').selectOption({label:'PSA9101 · Optativa Fictícia (na estrutura atual é oferecida no outro semestre)'});await foto('3-abrir',p.locator('[data-gh-abrir]'));
+ await p.getByRole('button',{name:'Abrir turma'}).click();await ficha.filter({hasText:'PSA9101'}).waitFor();assert.ok(await ficha.getByLabel('Sim').isChecked());
+ if(!await ficha.locator('[name=dia]').count())await ficha.getByRole('button',{name:'Adicionar encontro'}).click();
+ await ficha.locator('[name=dia]').first().selectOption('5');await ficha.locator('[name=inicio]').first().selectOption(String(8*60));await ficha.locator('[name=vaga_psicologia]').fill('30');
+ await ficha.getByRole('button',{name:'Salvar'}).click();await ok('Ficha salva.');
+ const mudancas=await p.locator('[data-gh-mudancas] li').allInnerTexts();assert.deepEqual(mudancas.map(x=>x.slice(0,7)).sort(),['PSA1709','PSA9101','PSE1141']);assert.ok(mudancas.some(x=>x.includes('horário: de ')&&x.includes('para Sexta')));
+ await foto('4-mudancas',p.locator('[data-gh-publicacao]'));await p.locator('[data-gh-busca]').fill('');if(process.env.GRADIP_GH_SCREENSHOT_DIR){await p.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'5-tela.png'),fullPage:true});}
+ // O aluno só vê a mudança depois de publicar de novo.
+ const cods=async()=>(await (await s.request.get('http://127.0.0.1:4540/api/catalogo/grade')).json()).grades.find(g=>g.periodo==='2027/1').turmas.map(x=>x.codigo);
+ let vistos=await cods();assert.ok(vistos.includes('PSE1141')&&!vistos.includes('PSA9101'));
+ await publicarDeNovo();vistos=await cods();assert.ok(!vistos.includes('PSE1141')&&vistos.includes('PSA9101'));
+ await s.goto(grade);await s.reload();await s.locator('[data-grade-filter=ref]').selectOption('2027/1');await foto('6-aluno',s);
+ await linha('PSE1141').getByRole('button',{name:'Reabrir'}).click();await ok('Turma PSE1141 reaberta.');
+ await p.setViewportSize({width:320,height:900});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'sem estouro em 320');
  }catch(e){if(process.env.GRADIP_GH_SCREENSHOT_DIR)await p.screenshot({path:join(process.env.GRADIP_GH_SCREENSHOT_DIR,'falha.png'),fullPage:true});throw e;}
  assert.deepEqual(erros,[]);
 });

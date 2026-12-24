@@ -60,8 +60,9 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [77_ace_areas_permissao.sql](ddl/proposta/77_ace_areas_permissao.sql) | 0077_ace_areas_permissao.sql | 2 | 0 | 0 |
 | [78_ace_menu_subsistemas.sql](ddl/proposta/78_ace_menu_subsistemas.sql) | 0078_ace_menu_subsistemas.sql | 0 | 0 | 0 |
 | [79_gh_grade_publicada.sql](ddl/proposta/79_gh_grade_publicada.sql) | 0079_gh_grade_publicada.sql | 1 | 0 | 0 |
+| [80_gh_edicao_no_semestre.sql](ddl/proposta/80_gh_edicao_no_semestre.sql) | 0080_gh_edicao_no_semestre.sql | 0 | 0 | 0 |
 
-Total: 135 tabelas, 268 índices criados explicitamente, 2 visões e 72 gatilhos.
+Total: 135 tabelas, 269 índices criados explicitamente, 2 visões e 72 gatilhos.
 
 ## Dependências entre módulos
 
@@ -104,7 +105,7 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | gh (DOMINIO) | aud (TRANSVERSAL) | gh_envios (execucao_id) → aud_eventos |
 | gh (DOMINIO) | ec (DOMINIO) | gh_linhas (disciplina_id) → ec_disciplinas; gh_turmas (disciplina_id) → ec_disciplinas |
 | gh (DOMINIO) | ins (NUCLEO) | gh_avais (departamento_id) → ins_unidades; gh_ciclos (periodo_letivo_id) → ins_periodos_letivos; gh_entregas (departamento_id) → ins_unidades; gh_envios (periodo_letivo_id) → ins_periodos_letivos; gh_grades (periodo_letivo_id) → ins_periodos_letivos; gh_grupos (departamento_id) → ins_unidades; gh_ministrantes (departamento_id) → ins_unidades; gh_turmas (departamento_id) → ins_unidades |
-| gh (DOMINIO) | pes (NUCLEO) | gh_avais (registrado_por_pessoa_id) → pes_pessoas; gh_ciclos (criado_por_pessoa_id) → pes_pessoas; gh_ciclos (liberado_por_pessoa_id) → pes_pessoas; gh_entregas (enviada_por_pessoa_id) → pes_pessoas; gh_envios (aplicado_por_pessoa_id) → pes_pessoas; gh_escopos_edicao (definido_por_pessoa_id) → pes_pessoas; gh_linha_docentes (pessoa_id) → pes_pessoas; gh_linhas (atualizada_por_pessoa_id) → pes_pessoas; gh_ministrantes (retirado_por_pessoa_id) → pes_pessoas; gh_ministrantes (declarado_por_pessoa_id) → pes_pessoas; gh_ministrantes (pessoa_id) → pes_pessoas; gh_publicacoes (retirada_por_pessoa_id) → pes_pessoas; gh_publicacoes (publicada_por_pessoa_id) → pes_pessoas; gh_turmas (alterada_por_pessoa_id) → pes_pessoas; gh_turmas (turma_aberta_por_pessoa_id) → pes_pessoas; gh_turmas (vagas_registradas_por_pessoa_id) → pes_pessoas |
+| gh (DOMINIO) | pes (NUCLEO) | gh_avais (registrado_por_pessoa_id) → pes_pessoas; gh_ciclos (criado_por_pessoa_id) → pes_pessoas; gh_ciclos (liberado_por_pessoa_id) → pes_pessoas; gh_entregas (enviada_por_pessoa_id) → pes_pessoas; gh_envios (aplicado_por_pessoa_id) → pes_pessoas; gh_escopos_edicao (definido_por_pessoa_id) → pes_pessoas; gh_linha_docentes (pessoa_id) → pes_pessoas; gh_linhas (atualizada_por_pessoa_id) → pes_pessoas; gh_ministrantes (retirado_por_pessoa_id) → pes_pessoas; gh_ministrantes (declarado_por_pessoa_id) → pes_pessoas; gh_ministrantes (pessoa_id) → pes_pessoas; gh_publicacoes (retirada_por_pessoa_id) → pes_pessoas; gh_publicacoes (publicada_por_pessoa_id) → pes_pessoas; gh_turmas (fechada_por_pessoa_id) → pes_pessoas; gh_turmas (alterada_por_pessoa_id) → pes_pessoas; gh_turmas (turma_aberta_por_pessoa_id) → pes_pessoas; gh_turmas (vagas_registradas_por_pessoa_id) → pes_pessoas |
 | hab (DOMINIO) | ins (NUCLEO) | hab_programas (habilitacao_id) → ins_habilitacoes |
 | hab (DOMINIO) | sol (TRANSVERSAL) | hab_pedidos (solicitacao_id, tipo_codigo) → sol_solicitacoes |
 | ins (NUCLEO) | sis (TRANSVERSAL) | ins_servicos (modulo_codigo) → sis_modulos |
@@ -652,7 +653,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_avais (registrado_por_pessoa_id), gh_ciclos (criado_por_pessoa_id), gh_ciclos (liberado_por_pessoa_id), gh_entregas (enviada_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), gh_ministrantes (retirado_por_pessoa_id), gh_ministrantes (declarado_por_pessoa_id), gh_ministrantes (pessoa_id), gh_publicacoes (retirada_por_pessoa_id), gh_publicacoes (publicada_por_pessoa_id), gh_turmas (alterada_por_pessoa_id), gh_turmas (turma_aberta_por_pessoa_id), gh_turmas (vagas_registradas_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_avais (registrado_por_pessoa_id), gh_ciclos (criado_por_pessoa_id), gh_ciclos (liberado_por_pessoa_id), gh_entregas (enviada_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), gh_ministrantes (retirado_por_pessoa_id), gh_ministrantes (declarado_por_pessoa_id), gh_ministrantes (pessoa_id), gh_publicacoes (retirada_por_pessoa_id), gh_publicacoes (publicada_por_pessoa_id), gh_turmas (fechada_por_pessoa_id), gh_turmas (alterada_por_pessoa_id), gh_turmas (turma_aberta_por_pessoa_id), gh_turmas (vagas_registradas_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -6649,6 +6650,9 @@ Futura migration: `0070_gh_grade_horaria.sql`. Linhas de referência semeadas: a
 | `versao_departamental` | INTEGER | não | 1 |  | N0 | Aumenta só com mudança feita por docente ou secretaria; o aval da 470 é sobre ela (§9.10). |
 | `alterada_em` | TEXT | não |  |  | N0 | Última alteração (UTC). |
 | `alterada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem alterou por último. |
+| `fechada_em` | TEXT | sim |  |  | N0 acrescida em 0080_gh_edicao_no_semestre.sql | Turma fechada pela Graduação depois de oferecida (UTC); sai da grade, e a ficha fica guardada. NULL = não fechada. |
+| `fechada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 acrescida em 0080_gh_edicao_no_semestre.sql | Quem fechou. |
+| `fechada_motivo` | TEXT | sim |  |  | N1 acrescida em 0080_gh_edicao_no_semestre.sql | Motivo do fechamento; não aparece para os alunos. |
 
 **Restrições (CHECK, UNIQUE e chaves compostas):**
 
@@ -6679,6 +6683,8 @@ Futura migration: `0070_gh_grade_horaria.sql`. Linhas de referência semeadas: a
 - `versao`: `typeof(versao) = 'integer' AND versao >= 1`
 - `versao_departamental`: `typeof(versao_departamental) = 'integer' AND versao_departamental >= 1`
 - `alterada_em`: `alterada_em GLOB '????-??-??T??:??:??.???Z'`
+- `fechada_em`: `fechada_em IS NULL OR fechada_em GLOB '????-??-??T??:??:??.???Z'`
+- `fechada_motivo`: `fechada_motivo IS NULL OR (fechada_em IS NOT NULL AND length(fechada_motivo) BETWEEN 1 AND 300)`
 - tabela: `UNIQUE (ciclo_id, disciplina_id, numero)`
 - tabela: `CHECK (tipo IS NOT 'OBRIGATORIA' OR oferta IS NOT 'NAO_OFERECIDA')`
 - tabela: `CHECK (justificativa IS NULL OR oferta = 'NAO_OFERECIDA')`
@@ -6690,6 +6696,7 @@ Futura migration: `0070_gh_grade_horaria.sql`. Linhas de referência semeadas: a
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
 |---|---|---|---|
+| (fechada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (alterada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (turma_aberta_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (vagas_registradas_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
@@ -7166,3 +7173,7 @@ Futura migration: `0079_gh_grade_publicada.sql`. Linhas de referência semeadas:
 | `gh_publicacoes_ciclo` | não | ciclo_id | — | Chave estrangeira. |
 | `gh_publicacoes_publicada_por` | não | publicada_por_pessoa_id | publicada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
 | `gh_publicacoes_retirada_por` | não | retirada_por_pessoa_id | retirada_por_pessoa_id IS NOT NULL | Chave estrangeira. |
+
+## 80_gh_edicao_no_semestre.sql
+
+Futura migration: `0080_gh_edicao_no_semestre.sql`. Linhas de referência semeadas: ace_operacoes (3), ace_perfil_operacoes (6).

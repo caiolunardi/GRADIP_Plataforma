@@ -64,7 +64,7 @@ flowchart BT
   gh -->|1| ace
   gh -->|2| ec
   gh -->|8| ins
-  gh -->|16| pes
+  gh -->|17| pes
   hab -->|1| ins
   hab -->|1| sol
   int -->|2| pes

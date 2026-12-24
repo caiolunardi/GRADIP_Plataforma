@@ -434,6 +434,10 @@ No mesmo dia, sobre quando a grade nova aparece para os alunos (DP-29), escolheu
 
 Na mesma data, depois de testar, decidiu que Psicólogo e Bacharelado são contados num formulário só e a Licenciatura em outro, com os mínimos exigidos só no resultado (RC-R14). Ver [rodada 219](rodadas/2026-12-23-219-contagem-enxuta.md).
 
+## Grade 2027/1 oficial e edição durante o semestre (24/12/2026)
+
+O responsável declarou oficial a grade 2027/1 que está no sistema, vinda da planilha preenchida pelos departamentos, e pediu um mecanismo para abrir, fechar ou alterar turma no meio do semestre (GH-R16, GH-R17). A publicação continua manual, como decidido na DP-29. Ver [rodada 224](rodadas/2026-12-24-224-grade-edicao-semestre.md).
+
 ## Formulários em produção com o site novo (24/12/2026)
 
-O responsável antecipou a estreia do portal do aluno para janeiro de 2027, junto com o site novo da Graduação, e mandou tirar os formulários do ensaio. O aluno recebe e-mail tanto quando o pedido é atendido quanto quando não é. No formulário de Habilitação, os prazos máximos seguem o Júpiter: 15 semestres para Psicólogo e Licenciatura, 12 para o Bacharelado. As regras curriculares cadastradas são alteradas só por ele. Ver [rodada 225](rodadas/2026-12-24-225-formularios-em-producao.md).
+O responsável antecipou a estreia do portal do aluno para janeiro de 2027, junto com o site novo da Graduação, e mandou tirar os formulários do ensaio. O aluno recebe e-mail tanto quando o pedido é atendido quanto quando não é. No formulário de Habilitação, os prazos máximos seguem o Júpiter: 15 semestres para Psicólogo e Licenciatura, 12 para o Bacharelado. As regras curriculares cadastradas são alteradas só por ele. No portal conectado não fica nenhum texto de teste, e formulário sem período cadastrado aparece indisponível; os períodos do ano são programados por ele. Ver [rodada 225](rodadas/2026-12-24-225-formularios-em-producao.md).
