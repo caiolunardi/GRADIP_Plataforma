@@ -5,7 +5,7 @@ import {aulasDaGrade,criarCargaDaGrade} from "../../src/modules/grade-publicada.
 
 const tela=(audience,grade={})=>renderGradePreview({audience,grade:{...gradeDefaults(false),...grade}});
 test("Grade em tela cheia: a volta leva cada público ao seu portal",()=>{
- assert.match(tela("aluno"),/data-grade-voltar href="#\/aluno\/painel-solicitacoes"/);
+ assert.match(tela("aluno"),/data-grade-voltar href="#\/aluno\/pedidos"/);
  assert.match(tela("servidor"),/data-grade-voltar href="#\/servidor\/grade-horaria"/);
 });
 test("Grade: o aviso de prévia não oficial continua na tela",()=>{

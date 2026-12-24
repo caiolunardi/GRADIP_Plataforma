@@ -3,6 +3,7 @@
 // nomes): cada uma diz o que aconteceu, o que fazer e leva ao lugar certo.
 import {esc} from './escape.js';
 
+const ROTA_PEDIDOS='#/aluno/pedidos';
 const ROTA_TRT='#/servidor/gerenciador-trancamento';
 export const rotaTrt=estado=>ROTA_TRT+'?estado='+(['CONCLUIDO','INDEFERIDO'].includes(estado)?estado:'PENDENTE');
 const ROTA_HAB='#/servidor/gerenciador-habilitacoes';
@@ -102,7 +103,7 @@ export function renderCentralConta(n){
  const vazio=aluno?'<p class="notif-vazio"><strong>Nenhuma novidade</strong><small>Quando o Serviço de Graduação responder um pedido seu, o aviso aparece aqui.</small></p>':'<p class="notif-vazio notif-em-dia"><strong>Tudo em dia</strong><small>Nenhum pedido aguarda a equipe agora.</small></p>';
  const corpo=n.erro&&!n.resumo?`<p class="notif-vazio" role="alert">${esc(n.erro)}</p>`:n.carregando&&!n.resumo?`<p class="notif-vazio" role="status">${aluno?'Consultando seus pedidos…':'Consultando o que precisa de você…'}</p>`:tarefas.length?`<ul class="notif-lista">${tarefas.slice(0,LIMITE_POPUP).map(x=>itemTarefa(x,'data-notif-link')).join('')}</ul>`:vazio;
  const resto=tarefas.length-Math.min(tarefas.length,LIMITE_POPUP);
- const verTodas=aluno?(resto?`<a class="notif-ver-todas" href="${ROTA_MEUS_PEDIDOS}" data-notif-link>Ver mais ${resto} em Meus pedidos →</a>`:''):`<a class="notif-ver-todas" href="#/servidor/central-notificacoes" data-notif-link>${resto?`Ver todas (${tarefas.length}) na Central de notificações`:'Abrir a Central de notificações'} →</a>`;
+ const verTodas=aluno?(resto?`<a class="notif-ver-todas" href="${ROTA_PEDIDOS}" data-notif-link>Ver mais ${resto} em Meus pedidos →</a>`:''):`<a class="notif-ver-todas" href="#/servidor/central-notificacoes" data-notif-link>${resto?`Ver todas (${tarefas.length}) na Central de notificações`:'Abrir a Central de notificações'} →</a>`;
  const quando=n.resumo?.atualizado_em?`Atualizado às ${esc(new Date(n.resumo.atualizado_em).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}))}`:'';
  return `<section class="notif-central" aria-labelledby="notif-titulo"><header class="notif-cabeca"><h2 id="notif-titulo">${aluno?'Novidades':'Para fazer'}${total?` <span class="notif-total">${total}</span>`:''}</h2><button type="button" class="notif-atualizar" data-notif="atualizar" aria-disabled="${Boolean(n.carregando)}">${n.carregando?'Atualizando…':'Atualizar'}</button></header>${corpo}${verTodas}${quando?`<p class="notif-rodape">${quando}${n.resumo?.ensaio&&!aluno?' · ensaio de apresentação':''}</p>`:''}</section>`;
 }
@@ -130,18 +131,20 @@ export function proximoPassoTrt(f,{editar=true}={}){
 
 // Portal do aluno: novidades dos próprios pedidos (atendido ou indeferido).
 // Sem visita registrada, mostra as decisões dos últimos 30 dias.
-const ROTA_MEUS_PEDIDOS='#/aluno/meus-pedidos';
 const JANELA_ALUNO=30*24*3600*1000;
 const DECISAO={CONCLUIDO:{titulo:'Seu pedido de trancamento total foi atendido',detalhe:'O Serviço de Graduação registrou o atendimento em',acao:'Ver o pedido'},INDEFERIDO:{titulo:'Seu pedido de trancamento total foi indeferido',detalhe:'O Serviço de Graduação registrou a decisão em',acao:'Ver o motivo'}};
 const DECISAO_HAB={CONCLUIDO:{...DECISAO.CONCLUIDO,titulo:'Seu pedido de abertura de habilitação foi atendido'},INDEFERIDO:{...DECISAO.INDEFERIDO,titulo:'Seu pedido de abertura de habilitação foi indeferido'}};
 const DECISAO_EXC={CONCLUIDO:{titulo:'Seu pedido de exclusão de disciplinas foi analisado',detalhe:'O Serviço de Graduação registrou o resultado em',acao:'Ver o resultado'}};
 const DECISAO_TRP={CONCLUIDO:{titulo:'Seu pedido de trancamento parcial foi analisado',detalhe:'O Serviço de Graduação registrou o resultado em',acao:'Ver o resultado'}};
-const decisao=p=>(p.servico==='HAB'?DECISAO_HAB:p.servico==='EXC'?DECISAO_EXC:p.servico==='TRP'?DECISAO_TRP:DECISAO)[p.estado];
+const DECISAO_COL={CONCLUIDO:{...DECISAO.CONCLUIDO,titulo:'Seu pedido de colação de grau foi atendido'}};
+const DECISAO_MIX={CONCLUIDO:{titulo:'Seu pedido de disciplinas foi analisado / Your course request was reviewed',detalhe:'O Serviço de Graduação registrou o resultado em',acao:'Ver o resultado'}};
+const POR_SERVICO={HAB:DECISAO_HAB,EXC:DECISAO_EXC,TRP:DECISAO_TRP,COL:DECISAO_COL,MIX:DECISAO_MIX};
+const decisao=p=>(POR_SERVICO[p.servico]??DECISAO)[p.estado]??DECISAO[p.estado];
 export function novidadesAluno(c,{visto=null,agora=Date.now()}={}){
  const desde=visto??new Date(agora-JANELA_ALUNO).toISOString();
  return (c?.pedidos??[]).filter(p=>DECISAO[p.estado]&&p.alterado_em&&p.alterado_em>desde)
   .sort((a,b)=>b.alterado_em.localeCompare(a.alterado_em))
-  .map(p=>({id:'aluno-'+p.id,modulo:'meus-pedidos',nivel:p.estado==='INDEFERIDO'?'atencao':'acao',quantidade:1,novo:false,
-   titulo:decisao(p).titulo,detalhe:`${decisao(p).detalhe} ${dataCurta(p.alterado_em)} (${haQuanto(p.alterado_em,agora)}).`,acao:decisao(p).acao,rota:ROTA_MEUS_PEDIDOS}));
+  .map(p=>({id:'aluno-'+p.id,modulo:'pedidos',nivel:p.estado==='INDEFERIDO'?'atencao':'acao',quantidade:1,novo:false,
+   titulo:decisao(p).titulo,detalhe:`${decisao(p).detalhe} ${dataCurta(p.alterado_em)} (${haQuanto(p.alterado_em,agora)}).`,acao:decisao(p).acao,rota:ROTA_PEDIDOS}));
 }
 export const ultimaDecisaoAluno=c=>(c?.pedidos??[]).filter(p=>DECISAO[p.estado]&&p.alterado_em).map(p=>p.alterado_em).sort().at(-1)??null;

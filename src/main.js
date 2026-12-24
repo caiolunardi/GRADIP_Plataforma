@@ -28,7 +28,7 @@ import './design/acompanhamento.css';
 import './design/account.css';
 import './design/vinculos.css';
 import './design/google-login.css';
-import './design/aluno-secoes.css';
+import './design/aluno-pedidos.css';
 import './design/formularios.css';
 import './design/notificacoes.css';
 import {criarControleConta} from './ui/account.js';
@@ -58,9 +58,8 @@ import {criarControleSetores} from './modules/setores.js';
 import {criarControleCatalogo} from './modules/catalogo-formularios.js';
 import {criarControleRegras} from './modules/regras-curriculares.js';
 import {criarControleContagem} from './modules/contagem-creditos.js';
-import { byId, perfisDemo, podeVisualizar, rotaModulo, itemDoMenu } from "./modules/catalog.js";
-import {itemAtivoAluno} from './modules/aluno-secoes.js';
-import {filtrarServicosAluno} from './ui/aluno-secoes.js';
+import { byId, podeVisualizar, rotaModulo, itemDoMenu } from "./modules/catalog.js";
+import {itemAtivoAluno} from './modules/aluno-pedidos.js';
 import { resolveRoute } from "./modules/routes.js";
 import { definirGradesPublicadas, gradeDefaults, lerSemestreSalvo, rolarCard, salvarSemestre, semestreIdeais } from "./modules/grade-preview.js";
 import { criarCargaDaGrade } from "./modules/grade-publicada.js";
@@ -174,17 +173,21 @@ function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return
 window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;filtrarAcessos();queueMicrotask(()=>paintPage());});
 // Central de notificações: popup do perfil e selos do menu lateral.
 let notificacoesController=null,centralController=null;
+// Equipe: a fila aberta dá os pedidos por vistos. Aluno: Pedidos é a página
+// inicial, então as decisões só contam como lidas na lista de concluídos.
+function vendoOQueChegou(){return ['gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial'].includes(state.view)||(state.view==='pedidos'&&Boolean(meusPedidosController?.vendoConcluidos()));}
+window.addEventListener('gradip-concluidos-vistos',()=>notificacoesController?.marcarVisto());
 function aplicarSelosNav(n=notificacoesController?.estado()){
  const por=n?.ativo?totalPorModulo(n.tarefas??[]):{};
  document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('?')[0].split('/').at(-1),q=por[v]??0;let selo=a.querySelector('.nav-selo');
   if(!q){selo?.remove();a.querySelector('.nav-selo-texto')?.remove();return;}
   if(!selo){selo=document.createElement('span');selo.className='nav-selo';selo.setAttribute('aria-hidden','true');const texto=document.createElement('span');texto.className='nav-selo-texto visually-hidden';a.append(selo,texto);}
-  selo.textContent=q>99?'99+':String(q);a.querySelector('.nav-selo-texto').textContent=` (${q} ${q===1?'pendência':'pendências'})`;});
+  selo.textContent=q>99?'99+':String(q);a.querySelector('.nav-selo-texto').textContent=` (${q} ${(state.audience==='aluno'?['novidade','novidades']:['pendência','pendências'])[q===1?0:1]})`;});
  document.querySelectorAll('.nav-section').forEach(g=>{const q=[...g.querySelectorAll('a.nav-item')].reduce((t,a)=>t+(por[a.getAttribute('href')?.split('?')[0].split('/').at(-1)]??0),0);
   g.toggleAttribute('data-pendencias',q>0);let aviso=g.querySelector('.nav-section-pendencias');
   if(!q){aviso?.remove();return;}if(!aviso){aviso=document.createElement('span');aviso.className='nav-section-pendencias visually-hidden';g.querySelector('.nav-section-label')?.after(aviso);}aviso.textContent=` (${q} ${q===1?'pendência':'pendências'})`;});
 }
-try{if(trtAtivo())notificacoesController=criarControleNotificacoes({aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);centralController?.tarefasMudaram();if(['gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial','meus-pedidos'].includes(state.view))queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
+try{if(trtAtivo())notificacoesController=criarControleNotificacoes({aoMudar:n=>{contaController?.definirNotificacoes(n);aplicarSelosNav(n);centralController?.tarefasMudaram();meusPedidosController?.definirNovidades(state.audience==='aluno'?n.tarefas?.length??0:0);if(vendoOQueChegou())queueMicrotask(()=>notificacoesController?.marcarVisto());}});}catch{console.warn('GRADIP: central de notificações indisponível.');}
 // Página da Central de notificações: as tarefas acima e a fila de pedidos.
 // Central como entrada única (revisão de UX, 15–16/12/2026): o pedido abre na
 // própria Central. O gerenciador do serviço é montado num espaço da página em
@@ -215,9 +218,7 @@ function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');p
 // menu e o endereço leva à página inicial (pedido de 24/12/2026).
 function route(){const r=resolveRoute(location.hash,fixedAudience);return trtAtivo()&&r.view==='auditoria'?resolveRoute('#/servidor/',fixedAudience):r;}
 function pageTitle(){
- const m=byId[state.view]||byId.inicio;
- const perfil=perfisDemo[state.audience];
- return perfil&&state.view===perfil.inicial&&state.audience!=='servidor'?perfil.titulo:m.title;
+ return (byId[state.view]||byId.inicio).title;
 }
 function safePage(){
  return renderSafely(()=>renderPage(state),()=>{
@@ -253,7 +254,7 @@ function initShell(){
  notificacoesController&&contaController.definirNotificacoes(notificacoesController.estado());
  aposPintar();
 }
-function aposPintar(){mountCentral();aplicarSelosNav();if(['gerenciador-trancamento','gerenciador-habilitacoes','gerenciador-exclusao','gerenciador-trancamento-parcial','meus-pedidos'].includes(state.view))notificacoesController?.marcarVisto();}
+function aposPintar(){mountCentral();aplicarSelosNav();if(vendoOQueChegou())notificacoesController?.marcarVisto();}
 function paintPage(){
  if(state.audience==='servidor'&&state.view==='painel-servidores'&&state.equipeAcesso?.confirmada){history.replaceState(null,'',rotaModulo('central-notificacoes'));state.view='central-notificacoes';}
  const m=byId[state.view]||byId.inicio;
@@ -270,11 +271,11 @@ function paintPage(){
  if(shell){shell.dataset.pageKind=pageKindFor(state.view,byId);shell.toggleAttribute('data-tela-cheia',telaCheia(state.view));}
  const sourceChip=document.querySelector(".chip-test");
  const conectado=telaConectada(state.view);
- const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
+ const catalogoAluno=state.audience==='aluno'&&['pedidos','atendimento','service-preview'].includes(m.type);
  if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state);
  const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL';
  const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':catalogoAluno?'Portal do aluno<br><small>Formulários e consultas</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
- const footer=document.querySelector('.footer');if(footer)footer.textContent=conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?rodapeCatalogo():'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
+ const footer=document.querySelector('.footer');if(footer)footer.textContent=state.audience==='aluno'&&trtAtivo()?rodapeCatalogo():conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?rodapeCatalogo():'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
  const heading=document.querySelector(".page-heading");
  if(heading){
   heading.querySelector("h1").textContent=pageTitle();
@@ -472,7 +473,6 @@ document.addEventListener("click",event=>{
  paintPage();
 });
 document.addEventListener("input",event=>{
- if(event.target.matches("[data-aluno-search]")){filtrarServicosAluno(event.target.closest("[data-aluno-portal]"),event.target.value);return;}
  if(event.target.closest?.("#demo-form")){demoDirty.mark();clearDemoFieldError(event.target);}
  if(event.target.closest?.("#wf-docente-form"))clearWorkflowFieldError(event.target);
  if(event.target.matches("[data-audit-filter='busca']")&&state.view==="auditoria"&&state.audience==="servidor"){

@@ -29,6 +29,8 @@ test('Acompanhamento: paginação própria, comprovante persistido, conclusão/r
  const gravado=await um(c.db,'SELECT recebido_em FROM sol_solicitacoes WHERE id=?1',ids[0]);assert.equal(f.recebido_em,gravado.recebido_em);
  const texto=JSON.stringify(f);for(const segredo of ['JUSTIFICATIVA_RESTRITA','DETALHE_INTERNO','NOTA_FORA_DO_ESCOPO','email_envio','identificacao_motivo','ator_pessoa_id','execucao_id','responsavel'])assert.ok(!texto.includes(segredo),segredo);
  sucesso(await c.equipe('TRT.PEDIDO.CONCLUIR',{id:ids[1],versao:1}));const concluidos=(await c.proprios({estado:'CONCLUIDO'})).corpo.resultado;assert.equal(concluidos.total,1);assert.equal(concluidos.pedidos[0].id,ids[1]);assert.equal(concluidos.resumo.concluidos,1);assert.equal(concluidos.resumo.pendentes,20);
+ // As duas abas da página Pedidos (24/12/2026).
+ const abertos=(await c.proprios({estado:'ABERTA'})).corpo.resultado,encerrados=(await c.proprios({estado:'ENCERRADA'})).corpo.resultado;assert.equal(abertos.total,20);assert.equal(encerrados.total,1);assert.equal(encerrados.pedidos[0].id,ids[1]);assert.deepEqual([abertos.resumo.abertos,abertos.resumo.encerrados],[20,1]);
  assert.equal((await um(c.db,'SELECT count(*) n FROM int_mensagens')).n,mensagens);assert.deepEqual(await sql(c.db,'PRAGMA foreign_key_check'),[]);
 });
 

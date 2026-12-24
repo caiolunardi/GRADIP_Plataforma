@@ -87,8 +87,8 @@ test("estado efêmero mantém somente dependências injetadas e modo válido",()
 });
 
 test("título de rota identifica tela e público de maneira distinta",()=>{
- assert.match(routeTitle("Grade Horária","aluno"),/Grade Horária.*Portal do Aluno/);
- assert.match(routeTitle("Grade Horária","servidor"),/Grade Horária.*Portal dos Servidores/);
+ assert.match(routeTitle("Grade horária","aluno"),/Grade horária.*Portal do Aluno/);
+ assert.match(routeTitle("Grade horária","servidor"),/Grade horária.*Portal dos Servidores/);
  assert.match(routeTitle("Início",null),/Laboratório Beta/);
 });
 

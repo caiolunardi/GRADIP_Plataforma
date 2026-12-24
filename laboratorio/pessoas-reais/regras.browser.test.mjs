@@ -38,7 +38,7 @@ test('Regras curriculares e contagem de créditos no Chromium: rascunho, ativaç
  assert.deepEqual(await c.db.prepare("SELECT estado,origem,curriculo_codigo FROM rc_conjuntos").all().then(r=>r.results),[{estado:'ATIVO',origem:'PORTAL',curriculo_codigo:CURRICULO}]);
  // Aluno, sem login: escolhe o currículo, informa os números e vê o resultado; nada é gravado.
  await s.goto(aluno+'/#/aluno/contagem-creditos');await s.locator('[data-contagem-host] select').waitFor();assert.deepEqual((await s.context().cookies(aluno)).filter(x=>/sessao/.test(x.name)),[],'sem login');
- assert.match(await s.locator('.beta-label').textContent(),/serviço conectado/i);assert.ok(await s.locator('[data-tela-cheia] .cc-tela').isVisible(),'abre por cima do portal');
+ assert.equal(await s.locator('.beta-label,.chip-test').count(),0,'sem selo de situação no portal do aluno');assert.ok(await s.locator('[data-tela-cheia] .cc-tela').isVisible(),'abre por cima do portal');
  // O menu da conta continua à mão na tela cheia, para entrar, sair e trocar a aparência.
  await s.locator('[data-account-trigger]').click();assert.ok(await s.getByLabel('Aparência').isVisible());await s.locator('[data-account-trigger]').click();
  // Escolhe o currículo pelo código; com uma habilitação só, ela já vem marcada.

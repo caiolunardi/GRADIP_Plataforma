@@ -50,7 +50,7 @@ export const operacoes = [
     conteudo:d=>d.acompanhamento===true?{acompanhamento:true,pagina:d.pagina??0,estado:d.estado??'',pedido_id:d.pedido_id??null}:{},
     validar(d){if(Object.keys(d).some(k=>!['acompanhamento','pagina','estado','pedido_id'].includes(k))||(d.acompanhamento!==undefined&&typeof d.acompanhamento!=='boolean'))return{motivo:'CAMPO_INVALIDO'};
      if(d.acompanhamento!==true&&Object.keys(d).some(k=>k!=='acompanhamento'))return{motivo:'CAMPO_INVALIDO'};
-     if(!Number.isInteger(d.pagina??0)||(d.pagina??0)<0||(d.pagina??0)>10000||!['','PENDENTE','CONCLUIDO','INDEFERIDO'].includes(d.estado??'')||(d.pedido_id!==undefined&&d.pedido_id!==null&&!ehUuid(d.pedido_id)))return{motivo:'CAMPO_INVALIDO'};return null;},
+     if(!Number.isInteger(d.pagina??0)||(d.pagina??0)<0||(d.pagina??0)>10000||!['','PENDENTE','CONCLUIDO','INDEFERIDO','ABERTA','ENCERRADA'].includes(d.estado??'')||(d.pedido_id!==undefined&&d.pedido_id!==null&&!ehUuid(d.pedido_id)))return{motivo:'CAMPO_INVALIDO'};return null;},
     montar: ({env,dados:d}) => d.acompanhamento===true?{params:{pedido_proprio:d.pedido_id??null,estado:d.estado??'',offset:(d.pagina??0)*20},escritas:[],leituras:[consultaMeusPedidos(modoTrt(env))]}:({ params:{ declaracao:DECLARACAO,pedido_proprio:null }, precondicao:modoTrt(env)==='P3'?[]:[['pode_solicitar','CONTA_NAO_ADMITIDA',podeSolicitarSql(modoTrt(env))]], escritas:[],
       leituras:[`SELECT json_object('declaracao_versao', $declaracao, 'aberto', ${servicoAberto("'trt'")}, 'ano_atual', CAST(strftime('%Y', ${INSTANTE}, '-3 hours') AS INTEGER),
         'ensaio',${emEnsaio(env)?1:0},'email', i.email_login, 'nome', p.nome, 'numero_usp', p.numero_usp,

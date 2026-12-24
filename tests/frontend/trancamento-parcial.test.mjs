@@ -79,6 +79,6 @@ test('Gerenciador TRP compacto (16/12/2026): cartões, decisão de cada discipli
 test('Meus pedidos: trancamento parcial mostra cada disciplina com a decisão',()=>{
  const p={id:'p',servico:'TRP',tipo:'Trancamento parcial de matrícula',situacao:'Concluído',estado:'CONCLUIDO',recebido_em:'2027-03-01T12:00:00Z',alterado_em:'2027-03-02T12:00:00Z',eventos:[],
   disciplinas:[{codigo:'PSA9001',nome:'Disciplina A',situacao:'TRANCADA'},{codigo:'PSA9002',nome:'Disciplina B',situacao:'INDEFERIDA',motivo:'Menos de 12 créditos.'}]};
- const html=renderMeusPedidos({context:{total:1,pedidos:[p],detalhe:p,atualizado_em:'2027-03-02T12:00:00Z'},pagina:0,filtro:''});
+ const html=renderMeusPedidos({context:{total:1,pedidos:[p],detalhe:p,atualizado_em:'2027-03-02T12:00:00Z'},pagina:0});
  assert.ok(html.includes('PSA9001</strong> - Disciplina A: Trancada'));assert.ok(html.includes('Não trancada (indeferida). Motivo: Menos de 12 créditos.'));assert.ok(!html.includes('turma'));
 });

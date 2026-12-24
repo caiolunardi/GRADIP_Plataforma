@@ -1,5 +1,11 @@
 # Pendências — GRADIP Plataforma
 
+## Portal do aluno em janeiro de 2027 — rodada 226 (24/12/2026)
+
+- [ ] Programar o período de cada formulário em Formulários e períodos (com o responsável, depois de fechar o calendário com a CG). Sem período, o formulário aparece como indisponível. O site promete trancamento total o ano todo: regime Contínuo.
+- [ ] Publicar a grade 2027/1 para os alunos.
+- [ ] No cartão do formulário fora do período, ligar à página de regras do site novo, quando o site tiver endereços.
+
 ## Próximos pacotes — ordem vigente de 04/12/2026
 
 - [ ] **B10 primeiro:** Estrutura Curricular e dados de preparação da grade, com contratos do legado e funcionamento completo no app. Não incluir as áreas/permissões/etapas de B11.
@@ -85,7 +91,7 @@
 - [x] `EXC_LIBERADO=1` entra pela publicação (rodada 225).
 - [x] Importador do histórico da planilha de respostas (`-HistoricoExc`, com plano): rodada 180.
 - [ ] PC de casa: `-HistoricoExc <csv> -Plano`, conferir as divergências e rodar sem `-Plano`.
-- [ ] Depois de todos os formulários (incluindo grade horária): sistema de chamados, aberto também a usuários externos (dito em 01/12/2026).
+- [ ] Depois de todos os formulários (incluindo grade horária): sistema de chamados, aberto também a usuários externos (dito em 01/12/2026). Entra como o tipo "Outros" da página Pedidos, com fila, ticket e prazo (24/12/2026).
 
 ## Consolidação no main — rodada 154
 

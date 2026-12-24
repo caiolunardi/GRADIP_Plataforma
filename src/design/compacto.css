@@ -342,23 +342,15 @@ html[data-janela=pedido] .ficha-modal-corpo{flex:1 1 auto}
 .app-shell[data-design-system] [data-busp-host][data-busp-modo=aluno] #busp-form .notice p{margin:.15rem 0}
 .app-shell[data-design-system] [data-busp-host][data-busp-modo=aluno]>.panel:last-child:not(:first-child){border-left:1px solid var(--v3-outline)}
 .app-shell[data-design-system] [data-busp-host][data-busp-modo=aluno] #busp-form>.btn-primary,.app-shell[data-design-system] [data-busp-host][data-busp-modo=aluno] #busp-form button[type=submit]{margin-top:.6rem}
-/* Etapa 2: Meus pedidos do aluno em cards clicáveis, filtro com o rótulo ao lado. */
+/* Etapa 2: Meus pedidos do aluno em cards clicáveis. */
 .app-shell[data-design-system] [data-meus-pedidos-host] .meus-pedidos-lista{padding:1rem 1.25rem}
 .app-shell[data-design-system] [data-meus-pedidos-host] .meus-pedidos-lista .panel-head h2{font-size:1.05rem;margin:0 0 .25rem}
 .app-shell[data-design-system] [data-meus-pedidos-host] .meus-pedidos-lista .panel-head p{margin:0;font-size:.8125rem}
-.app-shell[data-design-system] [data-meus-pedidos-host] .pedidos-filtros{margin-block:.75rem .4rem;align-items:center}
-.app-shell[data-design-system] [data-meus-pedidos-host] .pedidos-filtros .field{display:flex;align-items:center;gap:.5rem;min-width:0;margin:0}
-.app-shell[data-design-system] [data-meus-pedidos-host] .pedidos-filtros .field>span{font-size:.8125rem;font-weight:600;white-space:nowrap}
-.app-shell[data-design-system] [data-meus-pedidos-host] .pedidos-filtros select{width:auto;min-width:11rem;min-height:2.25rem}
-.app-shell[data-design-system] [data-meus-pedidos-host] .pedidos-filtros .btn{min-height:2.25rem;padding:.3rem .85rem;font-size:.875rem}
 .app-shell[data-design-system] [data-meus-pedidos-host] .meus-pedidos-lista>p[role=status]{margin:.25rem 0 .4rem;font-size:.8125rem;color:var(--v3-ink-secondary)}
 .app-shell[data-design-system] [data-meus-pedidos-host] .pedidos-lista{gap:.45rem}
 .app-shell[data-design-system] [data-meus-pedidos-host] .pedido-cartao .pedido-situacao{flex:none;padding:.2rem .6rem;font-size:.8125rem}
 .app-shell[data-design-system] [data-meus-pedidos-host] .pedido-cartao .ger-cartao-linha{overflow-wrap:anywhere}
 .app-shell[data-design-system] [data-meus-pedidos-host] .pedidos-actions{margin-top:.6rem}
-@media (max-width:640px){.app-shell[data-design-system] [data-meus-pedidos-host] .pedidos-filtros .field{flex-wrap:wrap}}
-.app-shell[data-design-system] [data-meus-pedidos-host] .pedidos-filtros .field.field{flex-direction:row;display:flex}
-.app-shell[data-design-system] [data-meus-pedidos-host] .meus-pedidos-lista .panel-head .btn{white-space:nowrap}
 .app-shell[data-design-system] [data-documentos-host]>.panel{padding:1rem 1.25rem;margin-top:.75rem}
 .app-shell[data-design-system] [data-documentos-host]>.panel>h2{font-size:1.05rem;margin:0 0 .3rem}
 .app-shell[data-design-system] [data-documentos-host]>.panel>p{margin:.2rem 0;font-size:.875rem}

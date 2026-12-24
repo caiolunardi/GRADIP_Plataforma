@@ -4,7 +4,6 @@
  * O CSS não altera algoritmos, seletor de fontes nem status de workflow.
  */
 .app-shell[data-design-system="v3"][data-page-kind="home"] .page-heading,
-.app-shell[data-design-system="v3"][data-page-kind="requests"] .page-heading,
 .app-shell[data-design-system="v3"][data-page-kind="servers"] .page-heading{
  padding:var(--v3-s5) var(--v3-s6);
  background:var(--v3-paper);border:1px solid var(--v3-outline);
@@ -107,7 +106,6 @@
 }
 @media(max-width:790px){
  .app-shell[data-design-system="v3"][data-page-kind="home"] .page-heading,
- .app-shell[data-design-system="v3"][data-page-kind="requests"] .page-heading,
  .app-shell[data-design-system="v3"][data-page-kind="servers"] .page-heading{
   padding:var(--v3-s4);
  }

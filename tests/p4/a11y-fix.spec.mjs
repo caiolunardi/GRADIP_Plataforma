@@ -49,7 +49,7 @@ test.describe("@fix — regressões dos achados reais na P4",()=>{
   await card.click();await expect(page.locator('[role="dialog"]')).toBeVisible();
   await page.keyboard.press("Escape");await expect(page.locator('[role="dialog"]')).toHaveCount(0);
   await expect(page.locator(".gt-tela")).toBeVisible();
-  await page.keyboard.press("Escape");await expect(page).toHaveURL(/painel-solicitacoes/);
+  await page.keyboard.press("Escape");await expect(page).toHaveURL(/#\/aluno\/pedidos$/);
   await expect(page.locator(".sidebar")).toBeVisible();
   await page.locator('.sidebar a[href="#/aluno/grade-aluno"]').click();
   await expect(page.locator(".gt-tela")).toBeVisible();await expect(page.locator(".sidebar")).toBeHidden();

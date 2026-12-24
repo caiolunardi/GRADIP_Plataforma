@@ -11,7 +11,7 @@ import {calcularContagem,tipoCredito,OPERADORES} from '../../shared/regras-curri
 import {criarCerebro} from '../../extensao/bridge/cerebro.js';
 
 // Ocupa a janela inteira, com a mesma barra da grade horária (grade-tela.css).
-export const contagemHost=()=>'<section class="gt-tela cc-tela" aria-label="Contagem de créditos"><header class="gt-barra"><a class="gt-voltar" data-grade-voltar href="#/aluno/formacao-conclusao"><span aria-hidden="true">←</span>Voltar<b> ao portal</b></a><div class="gt-titulo"><h1>Contagem de créditos</h1></div></header><div class="gt-corpo"><div data-contagem-host><p role="status">Carregando as regras do seu curso…</p></div></div></section>';
+export const contagemHost=()=>'<section class="gt-tela cc-tela" aria-label="Contagem de créditos"><header class="gt-barra"><a class="gt-voltar" data-grade-voltar href="#/aluno/pedidos"><span aria-hidden="true">←</span>Voltar<b> ao portal</b></a><div class="gt-titulo"><h1>Contagem de créditos</h1></div></header><div class="gt-corpo"><div data-contagem-host><p role="status">Carregando as regras do seu curso…</p></div></div></section>';
 const btn=(t,a,extra='',tipo='secondary')=>`<button type="button" class="btn btn-${tipo}" data-cc="${a}" ${extra}>${esc(t)}</button>`;
 const fmt=n=>n===null||n===undefined?'—':String(n).replace('.',',');
 const SITUACAO={CUMPRIDO:'Tudo cumprido pelo que você informou',FALTA:'Ainda falta',INCOMPLETO:'Faltam informações'};

@@ -6,7 +6,7 @@ import {uuid} from './apoio/cenario.mjs';
 import {identidadeDoAdaptador} from '../../worker/banco/identidade.mjs';
 import {leituraPeloToken} from '../../worker/banco/modulos/doc/doc-leitura.mjs';
 
-const env={...ENV_TESTE,MODULOS_HABILITADOS:ENV_TESTE.MODULOS_HABILITADOS+',busp',ORIGENS:'https://equipe.exemplo.invalid=EQUIPE'};
+const env={...ENV_TESTE,MODULOS_HABILITADOS:ENV_TESTE.MODULOS_HABILITADOS+',busp,trt',ORIGENS:'https://equipe.exemplo.invalid=EQUIPE'};
 let n=880000;const id=()=>uuid(++n);
 const sha='ab'.repeat(32);
 const anexo=(tipo,i)=> ({id:id(),tipo_codigo:tipo,formato:'PDF',tamanho_bytes:1200+i,sha256:sha});
@@ -47,8 +47,12 @@ test('BUSP: roubo segue análise, emissão e retirada; perda passa pela Contabil
  assert.equal((await c.op('gestor','BUSP.PEDIDO.EMITIR',{id:roubo.id,versao:1,avisar:true})).motivo,'PERFIL_SEM_OPERACAO');
  const emitido=ok(await c.op('equipe','BUSP.PEDIDO.EMITIR',{id:roubo.id,versao:1,avisar:true}));
  assert.equal(emitido.estado_codigo,'EMITIDO');
+ // Entrada única "Pedidos" (24/12/2026): só o aviso de retirada tira o emitido de "em andamento".
+ const andamento=async estado=>ok(await c.op('aluno','TRT.FORMULARIO.CONSULTAR',{acompanhamento:true,estado}));
+ assert.equal((await andamento('ABERTA')).total,1);assert.equal((await andamento('ENCERRADA')).total,0);
  const aviso=ok(await c.op('equipe','BUSP.PEDIDO.AVISAR',{id:roubo.id,versao:emitido.versao,reenviar:false}));
  assert.ok(aviso.versao>emitido.versao);
+ assert.equal((await andamento('ABERTA')).total,0);const retirada=await andamento('ENCERRADA');assert.equal(retirada.pedidos[0].situacao,'Disponível para retirada');assert.deepEqual([retirada.resumo.abertos,retirada.resumo.encerrados],[0,1]);
  const deNovo=await c.op('equipe','BUSP.PEDIDO.AVISAR',{id:roubo.id,versao:aviso.versao,reenviar:false});
  assert.equal(deNovo.motivo,'REENVIO_NECESSARIO');
  ok(await c.op('equipe','BUSP.PEDIDO.AVISAR',{id:roubo.id,versao:aviso.versao,reenviar:true}));
