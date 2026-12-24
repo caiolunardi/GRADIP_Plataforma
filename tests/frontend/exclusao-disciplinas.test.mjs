@@ -37,7 +37,7 @@ test('EXC: aviso de pendente só para a disciplina já pedida e formulário esca
  assert.ok(!renderExc({context:c,draft:d,catalogo:{}}).includes('data-exc-pendente'));
  const html=renderExc({context:c,draft:{...d,nome_informado:'<img src=x onerror=1>',disciplinas:[{codigo:'PSA9002',turma:'01'}]},catalogo:{}});
  assert.ok(html.includes('data-exc-pendente'));assert.ok(!html.includes('<img src=x'));
- assert.ok(html.includes('Bacharelado em Psicologia'));assert.ok(html.includes('fim do período de retificação'));
+ assert.ok(html.includes('Bacharelado em Psicologia'));assert.ok(html.includes('quando termina o período complementar de exclusão do IPUSP'));assert.ok(html.includes('depois que termina o período de retificação de matrícula no Júpiter'));assert.doesNotMatch(html,/durante o período de retificação|fim do período de retificação/);
  const fechado=renderExc({context:{...contexto,aberto:0},draft:d,catalogo:{}});assert.ok(fechado.includes('está fechado no momento'));assert.ok(/<fieldset class="trt-fieldset" disabled/.test(fechado));
 });
 

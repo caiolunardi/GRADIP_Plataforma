@@ -66,7 +66,7 @@ import { definirGradesPublicadas, gradeDefaults, lerSemestreSalvo, rolarCard, sa
 import { criarCargaDaGrade } from "./modules/grade-publicada.js";
 import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
 import { makeAuditPreviewState, acaoAuditoriaDemo } from "./modules/auditoria-preview.js";
-import { renderPage, renderShell, renderModal, telaCheia, telaDaGrade } from "./pages/render.js";
+import { renderPage, renderShell, renderModal, telaCheia, telaDaGrade, telaConectada, rodapeCatalogo } from "./pages/render.js";
 import { captureFocus, restoreFocus, focusPageMain } from "./ui/focus.js";
 import { applyRouteLifecycle } from "./ui/route-lifecycle.js";
 import { makePreviewUiState } from "./ui/view-state.js";
@@ -265,12 +265,12 @@ function paintPage(){
  const shell=document.querySelector(".app-shell");
  if(shell){shell.dataset.pageKind=pageKindFor(state.view,byId);shell.toggleAttribute('data-tela-cheia',telaCheia(state.view));}
  const sourceChip=document.querySelector(".chip-test");
- const conectado=trtAtivo()&&['trancamento-total','gerenciador-trancamento','abertura-form','gerenciador-habilitacoes','exclusao-form','gerenciador-exclusao','trancamento-parcial','gerenciador-trancamento-parcial','busp-form','gerenciador-busp','painel-financeiro','grade-horaria','intercambio-form','gerenciador-intercambio','pessoas','meus-pedidos','painel-servidores','formularios','setores','estrutura','regras-curriculares','contagem-creditos','fluxo-grade','fluxo-grade-docente','fluxo-grade-consolidacao'].includes(state.view);
+ const conectado=telaConectada(state.view);
  const catalogoAluno=state.audience==='aluno'&&['requests','service-preview'].includes(m.type);
  if(sourceChip)sourceChip.textContent=conectado?'Serviço conectado':catalogoAluno?'Serviços acadêmicos':sourceLabel(state);
  const badge=document.querySelector('.beta-label');if(badge)badge.textContent=conectado?'SERVIÇO CONECTADO':catalogoAluno?'CATÁLOGO DE SERVIÇOS':'PRÉVIA VISUAL';
- const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':catalogoAluno?'Portal do aluno<br><small>Serviços em versão beta</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
- const footer=document.querySelector('.footer');if(footer)footer.textContent=conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?'GRADIP · Serviço de Graduação · Serviços em versão beta · Nenhuma alteração acadêmica':'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
+ const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> '+(conectado?'Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>':catalogoAluno?'Portal do aluno<br><small>Formulários e consultas</small>':'Protótipo visual<br><small>Sem conexão com a produção</small>');
+ const footer=document.querySelector('.footer');if(footer)footer.textContent=conectado?'GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos':catalogoAluno?rodapeCatalogo():'GRADIP · Laboratório V2.0 · Navegação simulada · Nenhuma alteração acadêmica';
  const heading=document.querySelector(".page-heading");
  if(heading){
   heading.querySelector("h1").textContent=pageTitle();
@@ -326,7 +326,7 @@ function navigate(){
  state.audience=next.audience;state.view=next.view;
  if(changed)initShell();else paintPage();
  applyRouteLifecycle(document,pageTitle(),state.audience,{moveFocus:routeChanged});
- if(next.invalid)toast("O endereço solicitado não existe nesta prévia. Você foi direcionado ao painel disponível.");
+ if(next.invalid)toast("O endereço solicitado não existe. Você foi direcionado ao painel disponível.");
  window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 function closeModal({restoreFocus=true}={}){
@@ -569,4 +569,4 @@ if(location.hash!==initial.canonical)history.replaceState(null,"",initial.canoni
 state.view=initial.view;
 state.audience=initial.audience;
 initShell();
-if(initial.invalid)toast("O endereço solicitado não existe nesta prévia. Você foi direcionado ao painel disponível.");
+if(initial.invalid)toast("O endereço solicitado não existe. Você foi direcionado ao painel disponível.");

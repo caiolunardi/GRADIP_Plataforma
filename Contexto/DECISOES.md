@@ -433,3 +433,7 @@ O responsável decidiu que a contagem de créditos do portal do aluno fica públ
 No mesmo dia, sobre quando a grade nova aparece para os alunos (DP-29), escolheu **só depois de publicar**: a Graduação publica, os alunos veem aquela versão até a próxima publicação e nunca o rascunho (GH-R15). Ver [rodada 217](rodadas/2026-12-23-217-grade-publicada.md).
 
 Na mesma data, depois de testar, decidiu que Psicólogo e Bacharelado são contados num formulário só e a Licenciatura em outro, com os mínimos exigidos só no resultado (RC-R14). Ver [rodada 219](rodadas/2026-12-23-219-contagem-enxuta.md).
+
+## Formulários em produção com o site novo (24/12/2026)
+
+O responsável antecipou a estreia do portal do aluno para janeiro de 2027, junto com o site novo da Graduação, e mandou tirar os formulários do ensaio. O aluno recebe e-mail tanto quando o pedido é atendido quanto quando não é. No formulário de Habilitação, os prazos máximos seguem o Júpiter: 15 semestres para Psicólogo e Licenciatura, 12 para o Bacharelado. As regras curriculares cadastradas são alteradas só por ele. Ver [rodada 225](rodadas/2026-12-24-225-formularios-em-producao.md).

@@ -1,5 +1,9 @@
 # Estado atual — GRADIP Plataforma
 
+## Formulários do aluno em produção — rodada 225 (24/12/2026)
+
+A próxima publicação tira os oito formulários do ensaio. Saem os avisos de beta e de teste, a Exclusão ganha texto sem ambiguidade, a Habilitação segue os prazos do Júpiter, e BUSP e Colação passam a avisar o aluno também quando o pedido não é atendido. Um teste percorre cada formulário do envio ao e-mail do resultado. Sem migration; código do adaptador sem mudança, mas ele precisa sair de homologação antes. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-24-225-formularios-em-producao.md).
+
 ## Grade horária em tela cheia — rodada 201 (21/12/2026)
 
 A grade dos alunos ocupa a janela inteira, com uma barra fina no topo e "← Voltar ao portal" (Esc também volta). Os cards em degradê ficaram maiores, brilham na própria cor com o mouse em cima e rolam com o rolinho quando o texto não cabe. O último semestre fica guardado no navegador. Os dados seguem os da prévia da planilha 2027/1. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-21-201-grade-tela-cheia.md).

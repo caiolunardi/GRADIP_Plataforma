@@ -13,7 +13,7 @@ import {emJanelaSeparada,urlJanelaPedido,abrirJanelaSeparada,janelaSeparadaAbert
 import {validarPeriodoTrt} from '../../shared/trt-filtros.mjs';
 
 // Versão do texto da declaração exibida neste build (HAB.PEDIDO.ENVIAR confere).
-export const DECLARACAO_HAB_EXIBIDA='HAB-CIENCIA-20261201-v1';
+export const DECLARACAO_HAB_EXIBIDA='HAB-CIENCIA-20261224-v2';
 export const habHost=()=>'<section data-hab-host aria-label="Abertura de habilitação"><p role="status">Carregando o serviço…</p></section>';
 const GRADE='https://uspdigital.usp.br/jupiterweb/listarGradeCurricular?codcg=47&codcur=47012&tipo=N&codhab=';
 const data=v=>v?new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'';
@@ -62,7 +62,7 @@ export function renderHab(s,modo='aluno'){
         <p>A abertura da Licenciatura em Psicologia pode ser solicitada a partir do 2º semestre do curso, e a do Bacharelado, a partir do 7º semestre.</p>
         <p><strong>Importante:</strong> verifique a grade curricular e as informações específicas para cada habilitação: <a href="${GRADE}100" target="_blank" rel="noopener noreferrer">grade do Bacharelado em Psicologia</a> e <a href="${GRADE}200" target="_blank" rel="noopener noreferrer">grade da Licenciatura em Psicologia</a> (Júpiter).</p>
         <p class="trt-guidance">Todas as disciplinas do Bacharelado em Psicologia fazem parte da estrutura curricular da Formação de Psicólogo.</p>
-        <p class="trt-guidance">Prazo máximo para a conclusão da Formação de Psicólogo, do Bacharelado e da Licenciatura em Psicologia: 15 semestres. Portanto, após a conclusão da Formação de Psicólogo, não existe um prazo adicional para cursar o Bacharelado e/ou a Licenciatura. O prazo máximo de 15 semestres é para a conclusão dos três cursos, contados a partir do ingresso na formação principal (Psicólogo).</p>
+        <p class="trt-guidance">Prazo máximo para a conclusão, conforme o Júpiter: 15 semestres para a Formação de Psicólogo, 15 semestres para a Licenciatura em Psicologia e 12 semestres para o Bacharelado em Psicologia. Os prazos são contados a partir do ingresso na formação principal (Psicólogo). Portanto, após a conclusão da Formação de Psicólogo, não existe um prazo adicional para cursar o Bacharelado e/ou a Licenciatura.</p>
         <p class="trt-guidance">A abertura poderá ser solicitada antes das interações de matrícula, de modo que as disciplinas específicas estejam disponíveis para matrícula durante as interações. O pedido de abertura deverá ocorrer antes da conclusão do curso e encerramento do(s) programa(s) da Formação de Psicólogo e/ou Bacharelado. A Licenciatura em Psicologia (habilitação complementar) só poderá ser concluída juntamente com ou após a conclusão da Formação de Psicólogo e/ou Bacharelado em Psicologia.</p>
         <p class="trt-guidance">O Serviço de Graduação atenderá o seu pedido no prazo de até 10 dias úteis e enviará mensagem de confirmação para o seu e-mail USP.</p>
         <p class="trt-guidance">Caso tenha alguma dúvida sobre o Bacharelado e/ou a Licenciatura em Psicologia, entre em contato com o Serviço de Graduação antes de solicitar a abertura do(s) programa(s).</p></section>

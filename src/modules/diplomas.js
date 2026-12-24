@@ -107,7 +107,7 @@ export function criarControleDiplomas(options={}){
    if(a==='retorno'){const observacao=String(f.get('observacao')??'').trim();if(observacao.length<3)throw new Error('Informe o motivo do retorno.');await c.gravar('DIP.ETAPA.SALVAR',{...base(c),etapa:String(f.get('etapa')),acao:'RETORNAR',observacao},aposFicha);}
    if(a==='habilitacao'){const k=form.dataset.campo,d={...base(c),habilitacao_id:form.dataset.hab,campo:k,valor:k==='cumpre_requisitos'?String(f.get('valor')):f.get('valor')==='true',motivo:validarMotivo(f)};if(k==='diploma_emitido')d.data_expedicao=String(f.get('data_expedicao'))||null;await c.gravar('DIP.HABILITACAO.SALVAR',d,aposFicha);}
    if(a==='nota')await c.gravar('DIP.NOTA.ACRESCENTAR',{id:p.id,texto:String(f.get('texto'))},aposFicha);
-   if(a==='cancelar'){if(!globalThis.confirm('Cancelar este processo? O histórico e os documentos serão preservados.'))return;await c.gravar('DIP.PROCESSO.CANCELAR',{...base(c),motivo:validarMotivo(f)},aposFicha);}
+   if(a==='cancelar'){if(!globalThis.confirm('Cancelar este processo? O histórico e os documentos serão preservados.'))return;await c.gravar('DIP.PROCESSO.CANCELAR',{...base(c),motivo:validarMotivo(f),avisar:f.has('avisar')},aposFicha);}
    if(a==='gerar')await c.gravar('DIP.DOCUMENTO.GERAR',{...base(c),documento_id:crypto.randomUUID(),tipo:String(f.get('tipo')),regenerar:f.has('regenerar'),...(f.has('regenerar')?{motivo:validarMotivo(f)}:{})},aposFicha);
    if(a==='avisar')await c.gravar('DIP.ALUNO.AVISAR',{...base(c),finalidade:p.etapa==='DIPLOMA'?'DIPLOMA':'COLACAO',reenviar:f.has('reenviar')},aposFicha);
    if(a==='analisar'){

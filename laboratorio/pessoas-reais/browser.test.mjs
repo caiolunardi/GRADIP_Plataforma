@@ -49,7 +49,7 @@ test('Portal real no Chromium: busca incremental, pessoa/setor, consulta sem edi
    if(process.env.GRADIP_PESSOAS_AXE==='1'){await p.addScriptTag({path:loginTools.resolve('axe-core/axe.min.js')});const issues=await p.evaluate(async()=>{const r=await axe.run(document.querySelector('.account-popover'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));});assert.deepEqual(issues,[]);}
   }
  }
- const rotaAntes=p.url();await p.locator('[data-account-google]').getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();await p.getByRole('button',{name:/^Abrir ficha de /}).first().waitFor();assert.equal(p.url(),rotaAntes);assert.ok((await p.locator('body').innerText()).includes('Cadastros reais'));
+ const rotaAntes=p.url();await p.locator('[data-account-google]').getByRole('button',{name:'Entrar com Google (ensaio local)'}).click();await p.getByRole('button',{name:/^Abrir ficha de /}).first().waitFor();assert.equal(p.url(),rotaAntes);assert.ok((await p.locator('body').innerText()).includes('GRADIP · Acesso institucional'));
 
  // Etiquetas: todas as cores na lista, nos dois temas e em telas estreitas.
  const coresEtiquetas={light:{ALUNO:'rgb(0, 90, 169)',SERVIDOR:'rgb(180, 83, 9)',DOCENTE:'rgb(21, 128, 61)'},dark:{ALUNO:'rgb(102, 181, 242)',SERVIDOR:'rgb(251, 191, 36)',DOCENTE:'rgb(74, 222, 128)'}};

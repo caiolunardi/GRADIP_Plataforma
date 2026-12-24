@@ -12,7 +12,8 @@ import {operacoesDocumentos,reacoesDocumentos} from './dip/dip-documentos.mjs';
 import {operacoesConfiguracao} from './dip/dip-configuracao.mjs';
 import {invalidarLeituras} from './doc.mjs';
 import {andamentoColacao} from './sol.mjs';
-import {cancelarTarefas} from './int.mjs';
+import {cancelarTarefas,instrucoesDeMensagem,responderParaDaMensagem} from './int.mjs';
+import {emailUsp} from '../pessoas-regras.mjs';
 import {conferirDocumentos,cancelarGerados} from './doc/doc-escritas.mjs';
 import {EQUIPE,parse,atualizarProcesso,validarIdVersao,BASE_DIP,dataISO} from './dip/dip-comum.mjs';
 
@@ -38,6 +39,13 @@ function gravarTrabalho(){return `UPDATE dip_processos SET rg_numero=trim(json_e
  colacao_antecipada=json_extract($trabalho,'$.colacao_antecipada'),permanecera_matriculado=json_extract($trabalho,'$.permanecera_matriculado') WHERE id=$entidade AND ${MARCA}`;}
 const validarFiltro=d=>extras(d,['periodo','etapa','busca','pagina','antecipada'])||(d.antecipada!==undefined&&typeof d.antecipada!=='boolean')||(d.periodo!=null&&!/^\d{4}[12]$/.test(d.periodo))||(d.etapa!=null&&!['DADOS_PESSOAIS','HISTORICO_ESCOLAR','COLACAO_ENCERRAMENTO','DIPLOMA'].includes(d.etapa))||(d.busca!=null&&(typeof d.busca!=='string'||d.busca.length>100))||(d.pagina!=null&&(!Number.isInteger(d.pagina)||d.pagina<0||d.pagina>10000))?{motivo:'CAMPO_INVALIDO'}:null;
 export const parametrosFiltro=d=>({periodo:d.periodo??null,etapa:d.etapa??null,busca:(d.busca??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),antecipada:d.antecipada?1:0,offset:(d.pagina??0)*50});
+
+const PESSOA='(SELECT pessoa_id FROM dip_processos WHERE id=$entidade)';
+// Cancelar com aviso (rodada 225): o aluno recebe o motivo. Entra depois do
+// cancelamento das tarefas antigas, para não ser cancelado junto.
+const avisoDoCancelamento=()=>[...instrucoesDeMensagem({modulo:'dip',finalidade:'DIP.CANCELAMENTO',destinatario:`SELECT ${emailUsp(PESSOA)} endereco,${PESSOA} pessoa_id`,assunto:"'Pedido de colação de grau não atendido — IPUSP'",
+ corpo:`'Olá, '||(SELECT nome FROM pes_pessoas WHERE id=${PESSOA})||'.'||char(10)||char(10)||'Seu pedido de colação de grau foi encerrado pelo Serviço de Graduação sem ser atendido.'||char(10)||'Motivo: '||$motivo||char(10)||char(10)||'Se tiver dúvidas, responda a este e-mail ou procure o Serviço de Graduação.'||char(10)||char(10)||'Serviço de Graduação — Instituto de Psicologia da USP'`}),...responderParaDaMensagem(),
+ `INSERT INTO dip_comunicacoes(processo_id,finalidade,mensagem_id,registrada_em,origem) SELECT $entidade,'OUTRA',$mensagem,${INSTANTE},'EQUIPE' WHERE ${MARCA}`];
 
 export const operacoes=[
  {...base,codigo:'DIP.RESUMO.CONSULTAR',natureza:'LEITURA',entidadeId:()=>null,validar:d=>Object.keys(d).length?{motivo:'CAMPO_INVALIDO'}:null,
@@ -103,8 +111,9 @@ export const operacoes=[
     `UPDATE dip_habilitacoes SET ${d.campo}=$valor,${d.campo==='cumpre_requisitos'?'analise_confirmada_id=NULL,':''}atualizada_em=${INSTANTE},versao=versao+1 WHERE processo_id=$entidade AND habilitacao_id=$hab AND ${MARCA}`,
     `INSERT INTO dip_notas(processo_id,texto,autor_pessoa_id,registrada_em) SELECT $entidade,'Conferência manual — ${d.campo}: '||$motivo,${ATOR},${INSTANTE} WHERE ${MARCA}`,
     ...(d.campo==='diploma_emitido'?[`UPDATE dip_processos SET diploma_expedido=CASE WHEN NOT EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA} AND diploma_emitido=0) THEN 1 ELSE 0 END,diploma_expedido_em=CASE WHEN NOT EXISTS(SELECT 1 FROM dip_habilitacoes WHERE ${HAB_CONCLUIDA} AND diploma_emitido=0) THEN $data END WHERE id=$entidade AND ${MARCA}`,...andamentoColacao(pedidoSql,"(SELECT CASE WHEN diploma_expedido=1 THEN 'CONCLUIDO' ELSE 'ENCAMINHADO' END FROM dip_processos WHERE id=$entidade)")]:[]),atualizarProcesso]})},
- {...base,codigo:'DIP.PROCESSO.CANCELAR',validar:d=>validarIdVersao(d)??(extras(d,['id','versao','motivo'])||typeof d.motivo!=='string'||d.motivo.trim().length<3||d.motivo.length>300?{motivo:'CAMPO_INVALIDO'}:null),
-  montar:({dados:d})=>({params:{versao:d.versao,motivo:d.motivo.trim()},precondicao:[['versao','VERSAO_SUPERADA',processoNaVersao],['sem_tarefa_em_curso','TAREFA_EM_EXECUCAO',`NOT EXISTS(SELECT 1 FROM int_tarefas WHERE id IN(${tarefasDoProcesso}) AND estado='EM_EXECUCAO')`]],escritas:[...cancelarTarefas(tarefasDoProcesso),cancelarGerados('SELECT documento_id FROM dip_processo_documentos WHERE processo_id=$entidade'),...andamentoColacao(pedidoSql,"'CANCELADO'"),`UPDATE dip_processos SET cancelado_em=${INSTANTE},motivo_cancelamento=$motivo,versao=versao+1,atualizado_em=${INSTANTE} WHERE id=$entidade AND ${MARCA}`]})},
+ {...base,codigo:'DIP.PROCESSO.CANCELAR',validar:d=>validarIdVersao(d)??(extras(d,['id','versao','motivo','avisar'])||typeof d.motivo!=='string'||d.motivo.trim().length<3||d.motivo.length>300||(d.avisar!==undefined&&typeof d.avisar!=='boolean')?{motivo:'CAMPO_INVALIDO'}:null),
+  montar:({dados:d,env})=>({params:{versao:d.versao,motivo:d.motivo.trim(),...(d.avisar?{mensagem:crypto.randomUUID(),tarefa:crypto.randomUUID(),responder:env.RESPONDER_PARA_GRADUACAO??null}:{})},precondicao:[
+   ...(d.avisar?[['email_liberado','COL_ENSAIO_SEM_EMAIL',ensaioCol(env)?'0':'EXISTS(SELECT 1 FROM dip_processos WHERE id=$entidade AND ensaio=0)'],['email_atual','EMAIL_INSTITUCIONAL_AUSENTE',`${emailUsp(PESSOA)} IS NOT NULL`]]:[]),['versao','VERSAO_SUPERADA',processoNaVersao],['sem_tarefa_em_curso','TAREFA_EM_EXECUCAO',`NOT EXISTS(SELECT 1 FROM int_tarefas WHERE id IN(${tarefasDoProcesso}) AND estado='EM_EXECUCAO')`]],escritas:[...cancelarTarefas(tarefasDoProcesso),cancelarGerados('SELECT documento_id FROM dip_processo_documentos WHERE processo_id=$entidade'),...andamentoColacao(pedidoSql,"'CANCELADO'"),`UPDATE dip_processos SET cancelado_em=${INSTANTE},motivo_cancelamento=$motivo,versao=versao+1,atualizado_em=${INSTANTE} WHERE id=$entidade AND ${MARCA}`,...(d.avisar?avisoDoCancelamento():[])]})},
  {...base,codigo:'DIP.NOTA.ACRESCENTAR',validar:d=>!ehUuid(d.id)||extras(d,['id','texto'])||typeof d.texto!=='string'||!d.texto.trim()||d.texto.length>4000?{motivo:'CAMPO_INVALIDO'}:null,
   montar:({dados:d})=>({params:{texto:d.texto.trim()},precondicao:[['processo_existe','PROCESSO_INEXISTENTE','EXISTS(SELECT 1 FROM dip_processos WHERE id=$entidade)']],escritas:[`INSERT INTO dip_notas(processo_id,texto,autor_pessoa_id,registrada_em) SELECT $entidade,$texto,${ATOR},${INSTANTE} WHERE ${MARCA}`]})},
  {...base,codigo:'DIP.PEDIDO.VINCULAR',uuids:['id','solicitacao_id'],validar:d=>validarIdVersao(d)??(extras(d,['id','versao','solicitacao_id','versao_pedido','motivo'])||!ehUuid(d.solicitacao_id)||!Number.isInteger(d.versao_pedido)||d.versao_pedido<1||typeof d.motivo!=='string'||d.motivo.trim().length<3||d.motivo.length>1000?{motivo:'CAMPO_INVALIDO'}:null),
