@@ -1,5 +1,15 @@
 # Pendências — GRADIP Plataforma
 
+## Chamados — retomada em 27/12/2026 (CHAMADOS-REV-03)
+
+- [x] Receber revisão documental e maquete corrigida; verificar integridade, matriz e logs de testes.
+- [ ] Ratificar etapa 0 (decisão de Caio) e integrar PR documental; [parecer DOT](../docs/chamados/rev-02/PARECER_DOT.md). Autorização da Frente A separada.
+- [ ] Frente A: [mandato GPT](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md), F-11/AT-04A/05A/14A, revisão, homologação Google de teste, publicação protegida Worker antes do Apps Script e rollback.
+- [ ] Frente B: confirmar consulta da Contabilidade ao Painel Financeiro, retirar CPF e corrigir Reply-To em PR próprio. Frente C depois da A em produção; noreply não é dependência da etapa 2.
+- [ ] 1A com observação de uma semana, D-27 recomendada; 1B somente com chefias em exercício, testes de alcance/lotes e uma semana sem pedido perdido. Etapa 2 após 1B + A em produção. Não ativar chaves sem gate.
+- [ ] 2B pareceristas cadastrados; 3 documentos; 4 D-56; 5 D-22 e conferência de identidade; 6 cota Workspace e duas semanas sem incidente; 7 D-09; Hermes fora do mandato. [Cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md).
+- [ ] Não divulgar o link de chamados públicos no site institucional até existir rota homologada/publicada.
+
 ## Portal do aluno em janeiro de 2027 — rodada 226 (24/12/2026)
 
 - [ ] Programar o período de cada formulário em Formulários e períodos (com o responsável, depois de fechar o calendário com a CG). Sem período, o formulário aparece como indisponível. O site promete trancamento total o ano todo: regime Contínuo.
@@ -91,7 +101,7 @@
 - [x] `EXC_LIBERADO=1` entra pela publicação (rodada 225).
 - [x] Importador do histórico da planilha de respostas (`-HistoricoExc`, com plano): rodada 180.
 - [ ] PC de casa: `-HistoricoExc <csv> -Plano`, conferir as divergências e rodar sem `-Plano`.
-- [ ] Depois de todos os formulários (incluindo grade horária): sistema de chamados, aberto também a usuários externos (dito em 01/12/2026). Entra como o tipo "Outros" da página Pedidos, com fila, ticket e prazo (24/12/2026). Documentação da frente em [docs/chamados](../docs/chamados/README.md); aguarda o mandato do responsável.
+- [ ] Depois de todos os formulários (incluindo grade horária): sistema de chamados, aberto também a usuários externos (dito em 01/12/2026). Entra como o tipo "Outros" da página Pedidos, com fila, ticket e prazo (24/12/2026). Documentação consolidada em [docs/chamados](../docs/chamados/README.md); ver o ponto de retomada de 27/12 no início deste arquivo.
 
 ## Consolidação no main — rodada 154
 

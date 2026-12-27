@@ -449,3 +449,9 @@ O responsável pediu que o aluno comece por um lugar só e escolheu o nome "Pedi
 ## Frente do sistema de chamados (24/12/2026)
 
 O responsável mandou abrir no repositório a seção do sistema de chamados e documentar o que dá para aproveitar do Chamados da USPdev. As regras virão num mandato, em preparação; até lá, a frente é só documentação. Ver [docs/chamados](../docs/chamados/README.md) e a [rodada 227](rodadas/2026-12-24-227-chamados-documentacao.md).
+
+## Sistema de chamados — decisões de 25/12/2026 e revisão de 27/12/2026
+
+O responsável aceitou opção A do CHAMADOS-REV-02, seis recomendações e duas ressalvas: noreply não pode bloquear a Frente A nem comprometer envio, identificação e resposta; limites protegem a infraestrutura sem recusar pedido legítimo. Registradas D-58 e N-01 a N-07, com as mudanças da revisão. Núcleo único cha_*; CPF fora do e-mail BUSP na Frente B; segregação Financeiro/Graduação; processo de diploma inicialmente com autor; calendário único do mestre; rota de envio atual preservada, noreply em Frente C própria (alias apenas autorizado); resumo diário opcional e desligado na etapa 2. A chefia configura distribuição e cargos, históricos/diplomas só são atribuídos com controle, prazo por assunto e complementos não têm teto artificial. Ver [arquitetura §19](../docs/chamados/rev-02/CHAMADOS-ARQ-01_ARQUITETURA_DEFINITIVA_REVISADA.md) e [matriz](../docs/chamados/rev-02/CHAMADOS-REV-02_MATRIZ_CORRECOES.md).
+
+Em 27/12, o Dot emitiu [parecer](../docs/chamados/rev-02/PARECER_DOT.md) favorável com ressalvas de leitura. Não é a ratificação final nem autorização de implementar, publicar ou migrar. Cada etapa exige aceite e seu gate. O contrato de envio atual prevalece até validar a rota alternativa, inclusive se a etapa 2 estiver ativa. Dados da equipe, estimativas de volume, regras institucionais e contratação ficam nos marcos do cronograma.

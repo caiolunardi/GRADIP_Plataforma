@@ -1,0 +1,2 @@
+390x844: 41 telas comparadas, mudaram: ver=chefia&pag=anteriores&ant=concl | ver=chefia&pag=config&cfg=dias | ver=chefia&pag=config&cfg=avisos | ver=mestre&guia=chefias | solicitante entrar | externo entrar
+1366x768: 45 telas comparadas, mudaram: ver=chefia&pag=anteriores&ant=concl | ver=chefia&pag=config&cfg=dias | ver=chefia&pag=config&cfg=avisos | ver=mestre&guia=chefias | solicitante entrar | externo entrar

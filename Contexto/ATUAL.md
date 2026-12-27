@@ -1,5 +1,11 @@
 # Estado atual — GRADIP Plataforma
 
+## Chamados — retomada em 27/12/2026 (CHAMADOS-REV-03)
+
+A arquitetura CHAMADOS-ARQ-01, auditoria independente AUD-01 (22 achados), parecer Claude REV-02 (20 achados) e correção de 27/12 estão consolidados em [docs/chamados](../docs/chamados/README.md). O Dot conferiu a matriz, a documentação, os hashes e os logs da maquete: **apta com ressalvas para aceite documental da etapa 0**. A execução de 52/52 casos pertence ao Claude; não há prova de backend/Workspace nem publicação. Base operacional conferida: `af0fcd6e4f451c74667c8df7223e4c1cec37f13a` (PR #151). O pacote de correção não alterou código, banco, Apps Script ou infraestrutura. O aceite final do responsável e a autorização específica para a Frente A ainda são necessários.
+
+**Ponto de partida:** [parecer Dot](../docs/chamados/rev-02/PARECER_DOT.md) e [mandato Frente A](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md). Frente A = limpeza confirmada e travas, sem migration e sem trocar o remetente. Frente B = BUSP em PR próprio; Frente C = noreply opcional e independente da etapa 2, após Frente A. Depois: 1A observação → 1B recusa → 2 núcleo cha próprio → 2B pareceres/3 documentos/4 prazos → 5 Google externo/6 código. Os gates mantêm-se conforme o [cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md). Não reler auditorias históricas a cada rodada; use contratos específicos e delta de código. Não confundir arquitetura com implementação, candidato com homologado ou merge com publicação.
+
 ## Pedidos do aluno numa página só — rodada 226 (24/12/2026)
 
 O portal do aluno passa a ter três entradas: Pedidos, Informações acadêmicas (grade e contagem) e Atendimento online. Pedidos reúne o que a pessoa já pediu, em andamento e concluído, e o caminho até os sete formulários, com o período de cada um. Os formulários não mudam. O Atendimento online ganha a página completa do painel antigo, com QR code. Sem migration; adaptador sem mudança. **Candidata para revisão; nada publicado.** [Registro da rodada](rodadas/2026-12-24-226-pedidos-entrada-unica.md).
