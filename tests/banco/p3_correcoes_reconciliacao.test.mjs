@@ -24,10 +24,10 @@ test('P3-B-03: rodízio persistido: 101 documentos e 3 pastas com datas empatada
   const c = await cenarioP3();
   try {
     await ligarAdaptador(c.db);
-    const { N } = carregarAdaptador(servicosGoogle());
+    const { N, g: fachada } = carregarAdaptador(servicosGoogle());
     // Drive simulado: todos no lugar, menos o documento 101 (sumiu) e a pasta 3 (fora do lugar).
     const drive = new Map();
-    const g = { drive: { estado: (id) => drive.get(id) ?? null } };
+    const g = { ...fachada, drive: { estado: (id) => drive.get(id) ?? null } };
     const ins = [c.db.prepare("INSERT INTO doc_pastas (id, finalidade, nome, drive_pasta_id, estado, criada_em) VALUES (?1, 'RAIZ', 'Raiz fictícia', 'pasta-raiz-ficticia', 'NO_DRIVE', ?2)").bind(RAIZ_ID, INICIO)];
     for (let i = 1; i <= 101; i++) {
       ins.push(c.db.prepare("INSERT INTO doc_documentos (id, tipo_codigo, pessoa_id, origem, nome_arquivo, formato, tamanho_bytes, sha256, estado, drive_arquivo_id, pasta_id, recebido_em, transferido_em) VALUES (?1, 'CERTIDAO', ?2, 'ENVIO_EQUIPE', 'certidao-ficticia.pdf', 'PDF', 10, ?3, 'NO_DRIVE', ?4, ?5, ?6, ?6)").bind(doc(i), P.ALUNO, SHA, `arquivo-ficticio-${i}`, RAIZ_ID, INICIO));

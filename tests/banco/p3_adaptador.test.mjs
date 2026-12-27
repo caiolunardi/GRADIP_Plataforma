@@ -35,7 +35,8 @@ function googleFalso({ ambiente = 'homologacao', destinos = 'um@exemplo.invalid'
   for (const id of ['pasta-raiz-ficticia', 'pasta-destino-ficticia', 'pasta-recebidos-ficticia']) objetos.set(id, { id, tipo: 'PASTA', pai: null, lixeira: false, props: {} });
   const g = {
     ambiente, agora: () => AGORA, sha256: (b) => sha(b), deBase64: (s) => Buffer.from(s, 'base64'),
-    propriedades: { ler: (k) => props.get(k) ?? null, gravar: (k, v) => props.set(k, v) },
+    travaDePasta: () => ({ tryLock: () => true, releaseLock() {} }),
+    propriedades: { todas: () => Object.fromEntries(props), apagar: k => props.delete(k), ler: (k) => props.get(k) ?? null, gravar: (k, v) => props.set(k, v) },
     temporario: { ler: (ref) => temporario.get(ref) ?? null },
     drive: {
       acharPorPropriedade: (pasta, chave, valor, tipo) => { if (conta.falharDrive) throw new Error(conta.falharDrive); for (const o of objetos.values()) if (o.pai === pasta && !o.lixeira && o.props?.[chave] === valor && (tipo !== 'PASTA' || o.tipo === 'PASTA')) return o.id; return null; },
@@ -94,7 +95,7 @@ test('adaptador INT-R05: envio marcado ENVIANDO sem ENVIADA é INCERTO e não re
   f.conta.falharGmail = null;
   assert.equal(N.executar(f.g, t).resultado, 'INCERTO', 'sem autorização da equipe, não reenvia');
   assert.equal(f.enviados.length, 0);
-  assert.equal(N.executar(f.g, { ...t, payload: { reenvio_autorizado: true } }).resultado, 'SUCESSO');
+  assert.equal(N.executar(f.g, { ...t, reserva_id: uuid(99), tentativas: 1, payload: { reenvio_autorizado: true } }).resultado, 'SUCESSO');
   assert.equal(f.enviados.length, 1);
   const fora = N.executar(f.g, { ...t, mensagem: { ...t.mensagem, id: 'm-10', destinatarios: [{ endereco: 'real@outro.invalid', papel: 'PARA' }] } });
   assert.deepEqual([fora.resultado, fora.erro.codigo], ['FALHA_DEFINITIVA', 'DESTINO_NAO_PERMITIDO']);

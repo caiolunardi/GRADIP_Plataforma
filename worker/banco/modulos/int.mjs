@@ -15,7 +15,7 @@
 //   - o efeito no módulo que pediu a tarefa vem no mesmo batch, pelas reações
 //     ao fato int.TAREFA_CONCLUIDA (ARQUITETURA.md, seção 4, R5).
 // A reconciliação diária registra divergências; não corrige nada sozinha.
-import { MARCA, INSTANTE } from '../unidade.mjs';
+import { MARCA, INSTANTE, RELOGIO_DO_BANCO } from '../unidade.mjs';
 import { alteracao } from './aud.mjs';
 import { todas } from '../d1.mjs';
 import { ehUuid } from '../uuid.mjs';
@@ -77,6 +77,35 @@ const reservavel = (t) => `((estado IN ('PENDENTE', 'FALHA_REPROCESSAVEL') AND d
 const TIPO_DO_CLIENTE = "tipo_codigo IN (SELECT ct.tipo_codigo FROM int_cliente_tipos AS ct JOIN int_tipos_tarefa AS tt ON tt.codigo = ct.tipo_codigo AND tt.ativo = 1 WHERE ct.cliente_codigo = $cliente)";
 const MAXIMO = '(SELECT max_tentativas FROM int_tipos_tarefa WHERE codigo = int_tarefas.tipo_codigo)';
 const VENCIDA = (i) => `id = $t${i} AND versao = $v${i} AND estado = 'EM_EXECUCAO' AND reservada_ate <= ${INSTANTE}`;
+
+// AVI-R07. O mesmo SELECT decide a autorização e a idade. Um único parâmetro
+// JSON para o lote. Só devolvemos pares da entrada, nunca conteúdo da mensagem.
+export async function conferirMarcas(db, cliente, conta, pedido) {
+  const { marcas, execucao_id } = pedido;
+  const invalido = { erro: 'MARCAS_INVALIDAS' };
+  if (Object.keys(pedido).length !== 3 || !ehUuid(execucao_id) || !Array.isArray(marcas) || !marcas.length || marcas.length > 500) return invalido;
+  const vistos = new Set();
+  for (const m of marcas) {
+    if (!m || Object.keys(m).length !== 2 || typeof m.chave !== 'string' || !m.chave.startsWith('gradip_msg_') ||
+        !ehUuid(m.chave.slice(11)) || vistos.has(m.chave) || typeof m.valor !== 'string' || !/^ENVIADA:[A-Za-z0-9_-]{1,200}$/.test(m.valor)) return invalido;
+    vistos.add(m.chave);
+  }
+  const { linhas } = await todas(db, `
+    SELECT i.key AS posicao, t.id IS NOT NULL AS confirmada FROM int_clientes c
+    JOIN int_cliente_tipos ct ON ct.cliente_codigo = c.codigo
+    JOIN int_tipos_tarefa tt ON tt.codigo = ct.tipo_codigo AND tt.ativo = 1
+    JOIN json_each($lote) i
+    LEFT JOIN int_mensagens m ON m.id = substr(json_extract(i.value, '$.chave'), 12)
+      AND m.estado = 'ENVIADA' AND 'ENVIADA:' || m.gmail_mensagem_id = json_extract(i.value, '$.valor')
+      AND strftime('%Y-%m-%dT%H:%M:%fZ', m.enviada_em, '+0 days') = m.enviada_em
+      AND m.enviada_em < strftime('%Y-%m-%dT%H:%M:%fZ', ${RELOGIO_DO_BANCO}, '-35 days')
+    LEFT JOIN int_tarefas t ON t.id = m.tarefa_id AND t.tipo_codigo = tt.codigo
+      AND t.entidade_id = m.id AND t.estado = 'CONCLUIDA'
+    WHERE c.codigo = $cliente AND c.ativo = 1 AND c.conta_execucao = $conta AND tt.codigo = '${GMAIL}'`,
+    { cliente, conta, lote: JSON.stringify(marcas) });
+  if (!linhas.length) return { erro: 'CLIENTE_NAO_AUTORIZADO' };
+  return { confirmadas: linhas.filter(r => r.confirmada === 1).map(r => marcas[r.posicao]) };
+}
 
 // Candidatas, com a hora do Worker (checagem prévia); o batch confere tudo
 // de novo no instante da decisão.
@@ -189,6 +218,11 @@ function validarConclusao(d) {
 const RETORNO_EXIGIDO = { 'DRIVE.PASTA.CRIAR': ['drive_pasta_id'], 'DRIVE.ARQUIVO.ENVIAR': ['drive_arquivo_id', 'sha256'], 'DRIVE.ARQUIVO.MOVER': ['drive_pasta_id'], 'DOCS.DOCUMENTO.GERAR': ['drive_arquivo_id'], 'GMAIL.MENSAGEM.ENVIAR': [], 'AUD.ANCORA.EXPORTAR': ['evento_seq', 'hash'], 'DRIVE.CONFERENCIA.EXECUTAR': ['diferencas'] };
 const retornoCompleto = `($resultado <> 'SUCESSO' OR CASE (SELECT tipo_codigo FROM int_tarefas WHERE id = $entidade) ${Object.entries(RETORNO_EXIGIDO).filter(([, c]) => c.length).map(([tipo, campos]) => `WHEN '${tipo}' THEN ${campos.map((c) => `json_type($retorno, '$.${c}') IS NOT NULL`).join(' AND ')}`).join(' ')} ELSE 1 END)`;
 
+// INT-R05. A confirmação humana vale para uma tentativa, inclusive se a
+// reserva vencer sem callback. Não deixar o sinal armado para um retry.
+const semReenvio = `CASE WHEN tipo_codigo = '${GMAIL}' AND json_type(payload_json, '$.reenvio_autorizado') IS NOT NULL
+  THEN json_remove(payload_json, '$.reenvio_autorizado') ELSE payload_json END`;
+
 export const operacoes = [
   {
     // Reserva de até LIMITE_RESERVA tarefas num batch. Cada candidata tem as
@@ -213,7 +247,7 @@ export const operacoes = [
           `UPDATE int_mensagens SET estado = 'ENVIO_INCERTO', versao = versao + 1
       WHERE tarefa_id = $t${i} AND estado = 'PRONTA' AND EXISTS (SELECT 1 FROM int_tarefas WHERE ${VENCIDA(i)} AND tipo_codigo = '${GMAIL}') AND ${MARCA}`,
           `UPDATE int_tarefas SET estado = 'FALHA_DEFINITIVA', erro_codigo = CASE WHEN tipo_codigo = '${GMAIL}' THEN 'ENVIO_INCERTO' ELSE 'TENTATIVAS_ESGOTADAS' END, erro_mensagem = NULL,
-        concluida_em = ${INSTANTE}, reservada_por = NULL, reservada_ate = NULL, reserva_id = NULL, versao = versao + 1
+        concluida_em = ${INSTANTE}, payload_json = ${semReenvio}, reservada_por = NULL, reservada_ate = NULL, reserva_id = NULL, versao = versao + 1
       WHERE ${VENCIDA(i)} AND (tipo_codigo = '${GMAIL}' OR tentativas >= ${MAXIMO}) AND ${MARCA}`,
           // A reserva, com o identificador novo e o prazo pelo relógio do banco.
           // tentativas conta desde o último reprocessamento (limite do tipo);
@@ -271,7 +305,7 @@ export const operacoes = [
         resultado_json = CASE WHEN $efeito = 'CONCLUIDA' THEN ${RESULTADO_GRAVADO} ELSE resultado_json END,
         erro_codigo = CASE WHEN $efeito = 'CONCLUIDA' THEN NULL WHEN $resultado = 'INCERTO' THEN '${gmail ? 'ENVIO_INCERTO' : 'DESFECHO_INCERTO'}' ELSE $erro_codigo END,
         erro_mensagem = CASE WHEN $efeito = 'CONCLUIDA' THEN NULL ELSE $erro_mensagem END,
-        reservada_por = NULL, reservada_ate = NULL, reserva_id = NULL, versao = versao + 1
+        payload_json = ${semReenvio}, reservada_por = NULL, reservada_ate = NULL, reserva_id = NULL, versao = versao + 1
       WHERE id = $entidade AND reserva_id = $reserva AND ${MARCA}`,
           // Conferência da reconciliação: cada diferença devolvida vira
           // divergência, sem repetir a que já está aberta (seção 8) nem a
@@ -314,7 +348,7 @@ export const operacoes = [
         alteracao({ tabela: 'int_tarefas', registro: '$entidade', campo: 'estado', anterior: 'estado', novo: "'PENDENTE'", de: 'int_tarefas', condicao: 'id = $entidade' }),
         `UPDATE int_mensagens SET estado = 'PRONTA', versao = versao + 1 WHERE tarefa_id = $entidade AND estado IN ('ENVIO_INCERTO', 'FALHOU') AND ${MARCA}`,
         `UPDATE int_tarefas SET estado = 'PENDENTE', disponivel_em = ${INSTANTE}, concluida_em = NULL, tentativas = 0,
-        payload_json = CASE WHEN erro_codigo = 'ENVIO_INCERTO' THEN json_set(coalesce(payload_json, '{}'), '$.reenvio_autorizado', json('true')) ELSE payload_json END,
+        payload_json = CASE WHEN erro_codigo = 'ENVIO_INCERTO' THEN json_set(coalesce(payload_json, '{}'), '$.reenvio_autorizado', json('true')) ELSE ${semReenvio} END,
         erro_codigo = NULL, erro_mensagem = NULL, versao = versao + 1
       WHERE id = $entidade AND ${MARCA}`,
       ],

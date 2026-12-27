@@ -96,8 +96,14 @@ export function servicosGoogle({ props: inicial = {} } = {}) {
   // ScriptApp registram cada chamada (rota e cabeçalhos, sem o token) e
   // respondem o que o teste mandar, de forma síncrona como no Apps Script.
   // Sem resposta definida, a chamada lança: prova que a recusa não chegou lá.
-  const trava = { tentativas: 0, ocupada: false, presa: false };
-  const LockService = { getScriptLock: () => ({ tryLock: () => { trava.tentativas++; if (trava.ocupada) return false; trava.presa = true; return true; }, releaseLock: () => { trava.presa = false; } }) };
+  const novaTrava = () => ({ tentativas: 0, ocupada: false, presa: false, esperas: [], liberacoes: 0 });
+  const trava = novaTrava(), usuario = novaTrava();
+  const lock = t => ({
+    tryLock(ms) { t.tentativas++; t.esperas.push(ms); if (t.ocupada || t.presa) return false; t.presa = true; return true; },
+    releaseLock() { assertPresa(t); t.presa = false; t.liberacoes++; },
+  });
+  function assertPresa(t) { if (!t.presa) throw new Error('Liberação sem aquisição'); }
+  const LockService = { getScriptLock: () => lock(trava), getUserLock: () => lock(usuario) };
   const ContentService = { MimeType: { JSON: 'application/json' }, createTextOutput: (texto) => ({ texto, tipo: null, setMimeType(t) { this.tipo = t; return this; } }) };
   const web = { chamadas: [], tokens: 0, responder: null };
   const UrlFetchApp = { fetch: (url, opcoes) => {
@@ -109,8 +115,8 @@ export function servicosGoogle({ props: inicial = {} } = {}) {
   } };
   const ScriptApp = { getIdentityToken: () => { web.tokens++; return `token-ficticio-${web.tokens}`; } };
   const DriveApp = {getFolderById:id=>{if(!arquivos.get(id)?.pasta)throw new Error('File not found');return {getId:()=>id};},getFileById:id=>{const a=arquivos.get(id);if(!a)throw new Error('File not found');return {getBlob:()=>({getBytes:()=>comSinal(a.bytes)}),getAs:()=>({getBytes:()=>comSinal(a.bytes??Buffer.from('%PDF-1.4\n'+(a.corpo??'')))}),moveTo:p=>{a.pai=p.getId();}};}};
-  const PropertiesService = { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, String(v)) }) };
-  return { servicos: { Drive, DocumentApp, GmailApp, Utilities, DriveApp, PropertiesService, LockService, ContentService, UrlFetchApp, ScriptApp }, arquivos, rascunhos, falhas, conta, props, trava, web, listagens };
+  const PropertiesService = { getScriptProperties: () => ({ getProperties: () => Object.fromEntries(props), deleteProperty: k => props.delete(k), getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, String(v)) }) };
+  return { servicos: { Drive, DocumentApp, GmailApp, Utilities, DriveApp, PropertiesService, LockService, ContentService, UrlFetchApp, ScriptApp }, arquivos, rascunhos, falhas, conta, props, trava, usuario, web, listagens };
 }
 
 // O núcleo e a fachada reais no mesmo contexto, como no projeto Apps Script.
@@ -120,6 +126,6 @@ export function carregarAdaptador(simulado) {
   const logs = [];
   const ctx = vm.createContext({ ...simulado.servicos, console: { log: (...a) => logs.push(a.join(' ')), error: (...a) => logs.push(a.join(' ')), warn: (...a) => logs.push(a.join(' ')) } });
   vm.runInContext(`${FONTE_NUCLEO}\n${FONTE_CODIGO}\nthis.N = Nucleo; this.F = fachada_; this.R = typeof receberEnvio_ === 'function' ? receberEnvio_ : undefined; this.P = typeof doPost === 'function' ? doPost : undefined; this.FUNCOES = Object.keys(this).filter((k) => typeof this[k] === 'function');`, ctx);
-  return { N: ctx.N, g: ctx.F(), R: ctx.R, P: ctx.P, funcoes: [...ctx.FUNCOES], logs };
+  return { ciclo: ctx.cicloDoAdaptador, ensaio: ctx.ensaioConclusaoPerdida, N: ctx.N, g: ctx.F(), R: ctx.R, P: ctx.P, funcoes: [...ctx.FUNCOES], logs };
 }
 export const simples = (o) => JSON.parse(JSON.stringify(o));

@@ -140,7 +140,7 @@ export function criarDemonstracao({agora=()=>new Date().toISOString(),buscarChav
   // a pasta dos alunos).
   const leitura=u.pathname==='/api/adaptador/documentos/ler'||u.pathname==='/api/adaptador/documentos/ausente';
   const bilhetes=u.pathname==='/api/adaptador/bilhetes/usar'||u.pathname==='/api/adaptador/bilhetes/concluir';
-  if(u.pathname==='/api/adaptador/reservar'||u.pathname==='/api/adaptador/concluir'||bilhetes||leitura){
+  if(u.pathname==='/api/adaptador/reservar'||u.pathname==='/api/adaptador/concluir'||u.pathname==='/api/adaptador/marcas/conferir'||bilhetes||leitura){
    if(!real||request.method!=='POST'||!env.ADAPTADOR_AUDIENCIAS||env.DEMO_PORTAL!=='EQUIPE'||((bilhetes||leitura)&&env.ENVIO_DIRETO!=='1'))return erro('ROTA_INDISPONIVEL',404);
    return criarApi({env:ambienteDaApi(env,u),verificador:google,agora}).fetch(request);
   }
