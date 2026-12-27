@@ -2,7 +2,7 @@
 
 Ponto de entrada para qualquer novo chat ou agente que vá continuar o laboratório.
 
-**Retomada específica dos chamados (27/12):** leia primeiro [ATUAL.md](ATUAL.md) e [docs/chamados/README.md](../docs/chamados/README.md). O [parecer Dot](../docs/chamados/rev-02/PARECER_DOT.md) e o [mandato da Frente A](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md) delimitam o próximo passo, condicionado ao aceite final e à autorização correspondente. Não reabra toda a arquitetura nem releia o histórico de 227 rodadas para uma mudança localizada.
+**Retomada dos chamados em 27/12.** Leia [ATUAL.md](ATUAL.md), o [índice](../docs/chamados/README.md) e a [rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md). O responsável ratificou a arquitetura e autorizou exclusivamente o candidato da Frente A. Aguarde aceite. Para revisar, use o delta do PR, o mandato e as ressalvas do Dot.
 
 Leia, nesta ordem:
 1. [HANDOFF_2026-11-13.md](HANDOFF_2026-11-13.md) — retomada completa, produto, portais, UX, agentes e próximos passos;

@@ -145,6 +145,26 @@ Recomendação (DP-08): (c), com ensaio no pacote P3 usando arquivos fictícios;
 - O corpo e o assunto podem ser apagados depois do prazo de guarda, mantendo a linha (DP-11).
 - O corpo é classe N2. Texto N3 do aluno (observações, justificativa) não entra no corpo: os recibos dos formulários do legado o repetem, o da colação 2.0 não, e a proposta segue a colação (DP-28).
 
+### 7.1 Conferência de marcas e travas da Frente A (candidata)
+
+O gatilho e o ensaio de conclusão perdida usam a trava de usuário da conta de execução por todo o ciclo, com espera de 1 s. Uma única conta deve executar o gatilho. O envio direto continua sob trava de script por arquivo, com espera de 20 s. O ciclo só pede a de script por até 20 s ao localizar ou criar uma pasta. Solta antes de mover, mesmo em erro. O recebimento já detém essa trava e não a pede de novo. O bilhete continua sob controle do Worker.
+
+Uma vez por data UTC, antes de reservar, o adaptador consulta `POST /api/adaptador/marcas/conferir`. No portal real, a rota só existe no Worker da equipe com público do adaptador configurado. Vale a autenticação da seção 2. O cliente deve ser `ADAPTADOR_WORKSPACE`, ativo, ter a conta verificada e o tipo Gmail ativo e autorizado no D1 do ambiente. O portal real corresponde a `producao`. O Worker de homologação e a fixture local aceitam `homologacao`. Divergência impede limpeza, inclusive no ensaio de instalação com a lista fechada contra o Worker real.
+
+| Sentido | Contrato fechado |
+|---|---|
+| Pedido | `execucao_id` UUID de correlação, `ambiente` e `marcas` com 1 a 500 pares distintos por chave. Cada par contém apenas `chave` no formato `gradip_msg_<UUID>` e `valor` no formato `ENVIADA:<id>`. UUID em minúsculas. ID de 1 a 200 letras ASCII, dígitos, hífen ou sublinhado. |
+| Resposta | HTTP 200 com `resposta` igual a `SUCESSO`, mesmo `execucao_id` e `confirmadas` contendo somente pares exatos do pedido, sem repetição. Nenhum texto, contato ou token. |
+| Decisão | Um SELECT com três parâmetros, incluindo um JSON expandido por `json_each`. A mensagem deve estar ENVIADA, vinculada à própria tarefa Gmail CONCLUIDA, com o mesmo ID e data de envio anterior ao instante do banco menos 35 dias. O limite é estrito. A rota não grava nem reserva. |
+
+Somente essa rota admite corpo de até 160 × 1024 caracteres. Sem confirmação válida do grupo, nenhuma das suas marcas sai. O adaptador relê cada par sob a trava antes de apagar. Ao atingir 200 exclusões, retoma no próximo ciclo. Só registra a data em `gradip_limpeza_dia` após uma passagem completa. A idade é sempre decidida pelo banco.
+
+O adaptador soma os bytes UTF-8 de todas as chaves e valores. Usa teto de projeto de 480.000 bytes, desconta 64 de controle e 10 × 255 de reserva, mesmo com fila mista. Acima de 477.386 bytes tenta limpar mesmo que já tenha limpo no dia. Se ainda faltar espaço, registra `ARMAZENAMENTO_CHEIO` e não chama `reservar`. O operador deve investigar a indisponibilidade e as pendências. Nunca apagar marcas incertas para recuperar espaço.
+
+A primeira gravação é relida. Falha antes do Gmail devolve `MARCA_NAO_GRAVADA` reprocessável. Depois do aceite com ID, a falha ao gravar ENVIADA conserva o sucesso e o ID no callback. A marca em curso continua protegida. Se o Gmail lançar ou a confirmação não chegar, o Worker mantém a regra INT-R05. A decisão humana de reenviar vale só para a primeira tentativa autorizada. Nela o adaptador grava `ENVIANDO:<reserva_id>` para impedir reapresentação da mesma reserva. Continua reconhecendo `ENVIANDO` do adaptador anterior. Conclusão ou vencimento retiram a autorização do payload. A marca de envio confirmado devolve o mesmo ID sem envio novo. Depois da limpeza a mensagem já enviada não pode voltar à fila.
+
+Ver [evidências, limites e retorno à versão anterior](../../Contexto/rodadas/2026-12-27-229-frente-a-adaptador.md).
+
 ## 8. Reconciliação
 
 Rotina agendada no Worker (`INT.RECONCILIACAO.EXECUTAR`), uma vez por dia, fora do horário de uso:

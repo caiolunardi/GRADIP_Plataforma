@@ -1,10 +1,11 @@
 # Pendências — GRADIP Plataforma
 
-## Chamados — retomada em 27/12/2026 (CHAMADOS-REV-03)
+## Chamados — Frente A, rodada 229 (27/12/2026)
 
 - [x] Receber revisão documental e maquete corrigida; verificar integridade, matriz e logs de testes.
-- [ ] Ratificar etapa 0 (decisão de Caio) e integrar PR documental; [parecer DOT](../docs/chamados/rev-02/PARECER_DOT.md). Autorização da Frente A separada.
-- [ ] Frente A: [mandato GPT](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md), F-11/AT-04A/05A/14A, revisão, homologação Google de teste, publicação protegida Worker antes do Apps Script e rollback.
+- [x] PR #152 integrado e arquitetura ratificada pelo responsável com as [ressalvas do Dot](../docs/chamados/rev-02/PARECER_DOT.md). Autorizado somente o candidato da Frente A.
+- [x] Implementar o [mandato da Frente A](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md) e entregar provas locais de F-11, AT-04A, AT-05A e AT-14A na [rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md).
+- [ ] Aguardar revisão independente e aceite. Resolver os 22 apontamentos da varredura já presentes na documentação do PR #152, obter validação em contêiner e CI verde. Homologação Workspace e volta real com dados sintéticos dependem de autorização específica. Publicação protegida, se autorizada, na ordem Worker → Apps Script.
 - [ ] Frente B: confirmar consulta da Contabilidade ao Painel Financeiro, retirar CPF e corrigir Reply-To em PR próprio. Frente C depois da A em produção; noreply não é dependência da etapa 2.
 - [ ] 1A com observação de uma semana, D-27 recomendada; 1B somente com chefias em exercício, testes de alcance/lotes e uma semana sem pedido perdido. Etapa 2 após 1B + A em produção. Não ativar chaves sem gate.
 - [ ] 2B pareceristas cadastrados; 3 documentos; 4 D-56; 5 D-22 e conferência de identidade; 6 cota Workspace e duas semanas sem incidente; 7 D-09; Hermes fora do mandato. [Cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md).
