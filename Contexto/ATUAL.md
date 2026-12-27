@@ -1,6 +1,10 @@
 # Estado atual — GRADIP Plataforma
 
-## Chamados — Frente A candidata, rodada 229 (27/12/2026)
+## Chamados — Frente A, rodada 230 (27/12/2026)
+
+[PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153) em revisão. O [parecer do Claude](../docs/chamados/frente-a/CHAMADOS-AUD-A01_PARECER.md) foi favorável com ressalvas para `05ddf36`. Após o parecer, `6a7215f` isolou a reserva inválida e cadastrou três endereços exatos da REV-02. [Rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md) reúne evidências, pendências e critérios de retomada. Confira a CI e o relatório VL do SHA final no PR. Aguardar aceite. Sem merge, publicação, operação no Google ou início de outra frente.
+
+### Histórico da entrega ao revisor, rodada 229
 
 Caio ratificou a arquitetura do PR #152 e autorizou somente CHAMADOS-IMP-A01. O candidato acrescenta a conferência das marcas pelo Worker da equipe, o controle de espaço antes de reservar, o tratamento do envio incerto e a separação das travas de ciclo e arquivo. Preserva remetente, destinatários, Reply-To, escopos, permissões e formulários. Sem migration. Nenhuma publicação, alteração remota do Apps Script ou mensagem real.
 

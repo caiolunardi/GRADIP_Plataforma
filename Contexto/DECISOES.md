@@ -459,3 +459,7 @@ Em 27/12, o Dot emitiu [parecer](../docs/chamados/rev-02/PARECER_DOT.md) favorá
 ## Chamados — ratificação da etapa 0 e autorização da Frente A (27/12/2026)
 
 Após a integração do PR #152, o responsável ratificou a arquitetura com as ressalvas do Dot e autorizou exclusivamente a implementação da Frente A em branch e PR próprios. A entrega termina no candidato com evidências e SHA. Merge, publicação, operação remota de Apps Script e envio real permanecem vedados nesta rodada. Aguardar aceite antes de avançar. [Rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md).
+
+## Chamados — correções do parecer CHAMADOS-AUD-A01 (27/12/2026)
+
+O responsável autorizou corrigir AUD-A01-01 e AUD-A01-04 no PR #153 e registrar o parecer. O pacote REV-02 permanece íntegro. O alerta da 1B e a medição de concorrência em homologação mantêm seus marcos. O aceite final do PR e as autorizações de homologação, integração e publicação permanecem pendentes. [Rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md).

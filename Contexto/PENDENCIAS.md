@@ -1,11 +1,13 @@
 # Pendências — GRADIP Plataforma
 
-## Chamados — Frente A, rodada 229 (27/12/2026)
+## Chamados — Frente A, rodada 230 (27/12/2026)
 
 - [x] Receber revisão documental e maquete corrigida; verificar integridade, matriz e logs de testes.
 - [x] PR #152 integrado e arquitetura ratificada pelo responsável com as [ressalvas do Dot](../docs/chamados/rev-02/PARECER_DOT.md). Autorizado somente o candidato da Frente A.
 - [x] Implementar o [mandato da Frente A](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md) e entregar provas locais de F-11, AT-04A, AT-05A e AT-14A na [rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md).
-- [ ] Aguardar revisão independente e aceite. Resolver os 22 apontamentos da varredura já presentes na documentação do PR #152, obter validação em contêiner e CI verde. Homologação Workspace e volta real com dados sintéticos dependem de autorização específica. Publicação protegida, se autorizada, na ordem Worker → Apps Script.
+- [x] Receber o [parecer CHAMADOS-AUD-A01](../docs/chamados/frente-a/CHAMADOS-AUD-A01_PARECER.md) e corrigir AUD-A01-01 e 04 na [rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md).
+- [ ] Conferir o delta posterior ao parecer, CI do PR #153, validação local em contêiner no SHA final (AUD-A01-05) e aceite de Caio. Aguardar autorização específica para homologar e ensaiar a volta no Workspace. Ordem protegida de publicação futura Worker → Apps Script.
+- [ ] AUD-A01-02 acompanha o alerta da etapa 1B. Até lá, consultar o registro de execuções. AUD-A01-03 requer medir espera por pasta e consumo de tentativas na homologação. Sem ajuste preventivo.
 - [ ] Frente B: confirmar consulta da Contabilidade ao Painel Financeiro, retirar CPF e corrigir Reply-To em PR próprio. Frente C depois da A em produção; noreply não é dependência da etapa 2.
 - [ ] 1A com observação de uma semana, D-27 recomendada; 1B somente com chefias em exercício, testes de alcance/lotes e uma semana sem pedido perdido. Etapa 2 após 1B + A em produção. Não ativar chaves sem gate.
 - [ ] 2B pareceristas cadastrados; 3 documentos; 4 D-56; 5 D-22 e conferência de identidade; 6 cota Workspace e duas semanas sem incidente; 7 D-09; Hermes fora do mandato. [Cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md).

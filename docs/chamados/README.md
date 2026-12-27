@@ -1,6 +1,6 @@
 # Sistema de chamados
 
-**27/12/2026.** O responsável ratificou a arquitetura consolidada no [PR #152](https://github.com/caiolunardi/GRADIP_Plataforma/pull/152) e autorizou só a Frente A. O [candidato, provas e roteiro de volta](../../Contexto/rodadas/2026-12-27-229-frente-a-adaptador.md) aguardam revisão e aceite. Não houve publicação nem homologação Google. O núcleo de chamados continua fora do escopo.
+**27/12/2026.** A arquitetura do [PR #152](https://github.com/caiolunardi/GRADIP_Plataforma/pull/152) foi ratificada. Só a Frente A está autorizada. O [parecer do Claude](frente-a/CHAMADOS-AUD-A01_PARECER.md) avaliou o candidato da [rodada 229](../../Contexto/rodadas/2026-12-27-229-frente-a-adaptador.md). Retome pela [rodada 230](../../Contexto/rodadas/2026-12-27-230-frente-a-correcoes.md), que corrige AUD-A01-01 e 04 no PR #153. Aguardamos aceite. Nenhuma publicação ou homologação Google.
 
 | Documento | Para quê |
 | --- | --- |

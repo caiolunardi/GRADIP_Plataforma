@@ -147,6 +147,8 @@ Recomendação (DP-08): (c), com ensaio no pacote P3 usando arquivos fictícios;
 
 ### 7.1 Conferência de marcas e travas da Frente A (candidata)
 
+Ao reservar, o adaptador só processa uma resposta de sucesso com uma lista de até dez tarefas. Uma reserva inválida dentro dessa lista gera apenas o aviso `RESERVA_INVALIDA`, sem detalhes da tarefa. O adaptador não a executa nem envia conclusão com identificadores não validados. O Worker trata o vencimento dessa reserva. As demais continuam em ordem. A regra vale também para o ensaio de conclusão perdida. A conferência de marcas para exclusão continua exigindo a validação do grupo inteiro.
+
 O gatilho e o ensaio de conclusão perdida usam a trava de usuário da conta de execução por todo o ciclo, com espera de 1 s. Uma única conta deve executar o gatilho. O envio direto continua sob trava de script por arquivo, com espera de 20 s. O ciclo só pede a de script por até 20 s ao localizar ou criar uma pasta. Solta antes de mover, mesmo em erro. O recebimento já detém essa trava e não a pede de novo. O bilhete continua sob controle do Worker.
 
 Uma vez por data UTC, antes de reservar, o adaptador consulta `POST /api/adaptador/marcas/conferir`. No portal real, a rota só existe no Worker da equipe com público do adaptador configurado. Vale a autenticação da seção 2. O cliente deve ser `ADAPTADOR_WORKSPACE`, ativo, ter a conta verificada e o tipo Gmail ativo e autorizado no D1 do ambiente. O portal real corresponde a `producao`. O Worker de homologação e a fixture local aceitam `homologacao`. Divergência impede limpeza, inclusive no ensaio de instalação com a lista fechada contra o Worker real.
