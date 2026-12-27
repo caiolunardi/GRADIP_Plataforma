@@ -121,6 +121,28 @@ test('AT-14A | reserva fora do contrato ou vencida durante a gravação nunca ch
   assert.equal(sim.conta.enviados,0);
 });
 
+test('AUD-A01-01 | reserva inválida entre duas válidas não interrompe o ciclo nem o ensaio', () => {
+  for (const perderConclusao of [false,true]) {
+    const {sim,ciclo,ensaio,logs} = montar();
+    const invalida = tarefa(2);
+    invalida.mensagem.estado = 'CANCELADA';
+    const tarefas = [tarefa(1),invalida,tarefa(3)];
+    sim.web.responder = rota => rota==='reservar' ? {...sucesso,tarefas} : sucesso;
+    if (perderConclusao) ensaio();
+    else ciclo();
+
+    assert.equal(sim.conta.enviados,2);
+    assert.equal(sim.props.get(chave(1)),'ENVIADA:mensagem-ficticia-1');
+    assert.equal(sim.props.has(chave(2)),false);
+    assert.equal(sim.props.get(chave(3)),'ENVIADA:mensagem-ficticia-2');
+    const conclusoes = sim.web.chamadas.filter(c=>c.rota==='concluir');
+    assert.deepEqual(conclusoes.map(c=>[c.corpo.tarefa_id,c.corpo.reserva_id,c.corpo.resultado]),
+      perderConclusao ? [] : [tarefas[0],tarefas[2]].map(t=>[t.id,t.reserva_id,'SUCESSO']));
+    assert.equal(logs.filter(l=>l==='RESERVA_INVALIDA').length,1);
+    assert.ok(!logs.join('').includes('@') && !logs.join('').includes('0000aaaa-'));
+  }
+});
+
 test('REV-10 | ensaio, ciclo, timeout e exceções liberam apenas a trava adquirida', () => {
   const {sim,ciclo,ensaio,N,g} = montar();
   sim.usuario.ocupada=true;

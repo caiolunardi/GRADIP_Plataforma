@@ -315,11 +315,16 @@ var Nucleo = (function () {
     return depois(prepararLote(g, chamar, novoId), function (cabe) {
       if (!cabe) { console.warn('ARMAZENAMENTO_CHEIO'); return []; }
       return depois(chamar('reservar', { execucao_id: novoId(), limite: LOTE }), function (r) {
-        if (!r || r.resposta !== 'SUCESSO' || !Array.isArray(r.tarefas) || r.tarefas.length > LOTE || !r.tarefas.every(reservaValida)) return [];
+        if (!r || r.resposta !== 'SUCESSO' || !Array.isArray(r.tarefas) || r.tarefas.length > LOTE) return [];
         var resumo = [];
         function proxima(i) {
           if (i >= r.tarefas.length) return resumo;
           var t = r.tarefas[i];
+          // As reservas são independentes. Não concluir com identificadores não validados.
+          if (!reservaValida(t)) {
+            console.warn('RESERVA_INVALIDA');
+            return proxima(i + 1);
+          }
           var x = executar(g, t);
           if (semConcluir) {
             resumo.push({ tipo: t.tipo_codigo, resultado: x.resultado });
