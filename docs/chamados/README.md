@@ -1,13 +1,27 @@
 # Sistema de chamados
 
-Frente aberta em 24/12/2026, a pedido do responsável. **Por enquanto só há documentação:** nenhuma tela, tabela ou migration. A implementação começa depois do mandato, em preparação pelo responsável.
+Frente aberta em 24/12/2026, a pedido do responsável. **Estado em 27/12: arquitetura revisada após duas auditorias, maquete sintética e parecer Dot apto com ressalvas para aceite documental. Nada implementado nem publicado.** A etapa 0 depende de ratificação de Caio; a Frente A depende de autorização própria.
 
 | Documento | Para quê |
 | --- | --- |
 | [REFERENCIA_USPDEV.md](REFERENCIA_USPDEV.md) | O que aproveitar, o que adaptar e o que deixar de fora do sistema de chamados da USPdev |
 | [BASE_NO_GRADIP.md](BASE_NO_GRADIP.md) | O que o portal já tem pronto, o que falta construir e as perguntas para o mandato |
 
-Quando o mandato chegar, ele entra nesta pasta e passa a valer sobre os dois documentos.
+## Ponto de retomada vigente (27/12)
+
+| Documento | Uso |
+| --- | --- |
+| [Parecer independente Dot](rev-02/PARECER_DOT.md) | Veredito, 20 achados, provas, ressalvas vinculantes de leitura e próximo passo |
+| [Arquitetura revisada](rev-02/CHAMADOS-ARQ-01_ARQUITETURA_DEFINITIVA_REVISADA.md) | Especificação completa; ler a seção da etapa em execução, não a história inteira |
+| [Cronograma](rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md) | Ordem, dependências, gates e rollback |
+| [Matriz REV-02](rev-02/CHAMADOS-REV-02_MATRIZ_CORRECOES.md) | 20 achados, decisões, evidências e limites |
+| [Matriz AUD-01](rev-02/CHAMADOS-AUD-01_MATRIZ_22_ACHADOS.md) | Rastreabilidade dos 22 achados anteriores |
+| [Parecer Claude](rev-02/CHAMADOS-REV-02_PARECER.md) e [relatório de remediação](rev-02/CHAMADOS-AUD-01_RELATORIO_REMEDIACAO.md) | Registro histórico das revisões |
+| [Maquete](rev-02/central-navegavel.html) e [testes e logs](rev-02/CHAMADOS-REV-02_TESTES_MAQUETE.md) | Demonstração sem dados reais; relatório 52/52 do Claude, não teste do produto |
+| [Capturas e manifesto do pacote](rev-02/CAPTURAS/INDICE.md) | ZIP original integral preservado pelo responsável; binários não duplicados no Git |
+| [Mandato GPT — Frente A](rev-02/MANDATO_GPT_FRENTE_A.md) | Próxima tarefa, condicionada ao aceite e autorização |
+
+O pacote CHAMADOS-REV-02 foi preservado byte a byte nos arquivos textuais/maquete/testes versionados, com manifesto original e índices locais de referência. O [parecer Dot](rev-02/PARECER_DOT.md) resolve a leitura de frases desatualizadas e delimita condições de implementação; não declara testes de produção aprovados. Os documentos de 24/12 abaixo são base histórica e a arquitetura revisada prevalece sobre propostas anteriores de chamados. O restante do portal permanece inalterado.
 
 ## O que já está decidido
 

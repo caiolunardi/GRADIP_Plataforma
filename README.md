@@ -80,7 +80,7 @@ O responsável pediu a auditoria do Claude depois da conferência funcional. As 
 
 ## Próximas evoluções
 
-**Frente em preparação, só documentação:** [sistema de chamados](docs/chamados/README.md), o futuro tipo "Outros" da página Pedidos. Aguarda o mandato do responsável.
+**Frente de chamados, só documentação:** [arquitetura revisada, parecer e próximo mandato](docs/chamados/README.md). Candidata ao aceite final; nenhuma implementação ou publicação. A Frente A de limpeza e travas do adaptador é a primeira implementação, após autorização específica.
 
 **Frente futura, após concluir e validar o portal atual:** [roadmap Laravel e integrações USPdev](docs/portal/ROADMAP_LARAVEL_USPDEV.md), acompanhado do [levantamento de projetos e pacotes](docs/portal/USPDEV_LEVANTAMENTO_2026-12-04.md). Registra etapas, paridade funcional, reaproveitamento, dados, infraestrutura e virada gradual; não inicia migração nem altera a prioridade dos pacotes atuais.
 
