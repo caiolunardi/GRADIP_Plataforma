@@ -120,9 +120,9 @@ test('Cargos e Serviços e destinos: chave desligada, jornadas da administraçã
  m.recusar=true;await aba(m,'Pareceristas');assert.match(m.dialogo,/não foram salvas/);assert.equal(await m.getByRole('tab',{selected:true}).innerText(),'Setor de cada serviço');m.recusar=false;await aba(m,'Pareceristas');
  // MES-3: parecerista titular e substituta; só cadastro.
  await m.getByText('Nenhum parecerista cadastrado.').waitFor();
- const cadastrar=async(pessoa,condicao,titular)=>{await m.getByRole('button',{name:'Cadastrar parecerista'}).click();const j=janela(m);await j.getByLabel('Pessoa',{exact:true}).selectOption({label:pessoa});if(condicao){await j.getByLabel('Condição').selectOption({label:condicao});await j.getByLabel('Substitui quem').selectOption({label:titular});}await j.getByLabel('Último dia',{exact:true}).fill(iso(dia(300,relogio)));if(!condicao)await j.getByLabel('Pode responder direto ao solicitante').check();await j.getByRole('button',{name:'Cadastrar',exact:true}).click();await ok(m,'Parecerista no cadastro.');};
+ const cadastrar=async(pessoa,condicao,titular)=>{await m.getByRole('button',{name:'Cadastrar parecerista'}).click();const j=janela(m);await j.getByLabel('Pessoa',{exact:true}).selectOption({label:pessoa});if(condicao){await j.getByLabel('Condição').selectOption({label:condicao});await j.getByLabel('Substitui quem').selectOption({label:titular});}await j.getByLabel('Último dia',{exact:true}).fill(iso(dia(300,relogio)));await j.getByRole('button',{name:'Cadastrar',exact:true}).click();await ok(m,'Parecerista no cadastro.');};
  await cadastrar('Elisa Fictícia');await cadastrar('Carla Fictícia','Substituição de uma pessoa titular','Elisa Fictícia');
- assert.match(await m.locator('tr[data-parecerista]').filter({hasText:'de Elisa'}).innerText(),/Carla Fictícia[\s\S]*Substituição[\s\S]*Só responde à equipe/);await olhar(m,'cargos-4-pareceristas');
+ assert.match(await m.locator('tr[data-parecerista]').filter({hasText:'de Elisa'}).innerText(),/Carla Fictícia[\s\S]*Substituição/);await m.getByText('só a equipe responde a quem pediu').waitFor();await olhar(m,'cargos-4-pareceristas');
  // Autorização pontual, com fim.
  await aba(m,'Autorizações');await m.getByRole('button',{name:'Dar autorização'}).click();await janela(m).getByLabel('Pessoa',{exact:true}).selectOption({label:'Carla Fictícia'});await janela(m).getByRole('button',{name:'Dar autorização'}).click();await ok(m,'Autorização registrada.');
  await m.getByRole('button',{name:'Encerrar a autorização de Carla Fictícia'}).click();await janela(m).getByRole('button',{name:'Encerrar agora'}).click();await ok(m,'Autorização encerrada.');await m.getByText('Ninguém tem esta autorização.').waitFor();
@@ -141,8 +141,19 @@ test('Cargos e Serviços e destinos: chave desligada, jornadas da administraçã
  assert.equal(await janela(m).getByLabel('Nome do cargo').inputValue(),'Nome da primeira janela','a edição não se perde');assert.match(await m.locator('tr[data-chefia]').innerText(),/Nome da segunda janela/,'a lista mostra o que está gravado');
  await janela(m).getByRole('button',{name:'Salvar mudança'}).click();await ok(m,'Mudança salva.');assert.match(await m.locator('tr[data-chefia]').innerText(),/Nome da primeira janela/);await m2.context().close();
 
- // ---- Adiar a chefia não deixa a substituição para trás (COR-1A01, achado 01) ----
+ // ---- A etapa financeira do BUSP fica com todo o setor, sem chefia (DIS-R11) ----
+ assert.match(await linhaSetor('CTBF').innerText(),/Sem chefia[\s\S]*A próxima etapa exige chefia aqui\./);
+ await m.goto(equipe+'/#/servidor/servicos-destinos');await m.locator('#ate-unidade').selectOption({label:'CTBF · Contabilidade fictícia'});await m.getByText('Este setor está sem chefia').waitFor();
+ assert.match(await servico(financeiro).innerText(),/Sem responsável[\s\S]*A chefia escolhe quem atende/);await servico(financeiro).locator('select').selectOption({label:'Qualquer pessoa do setor'});
+ assert.match(await m.locator('.ate-efeito').innerText(),/de "A chefia distribui" para "Qualquer pessoa do setor"\./);await m.getByRole('button',{name:'Salvar distribuição'}).click();await ok(m,'Distribuição salva.');
+ // A permissão dada ao setor mostra o menu, mas não abre as operações do BUSP às pessoas: a tela avisa e a permissão pessoal resolve.
+ assert.match(await servico(financeiro).innerText(),/Sem responsável[\s\S]*Ninguém do setor tem a permissão de alterar este serviço\./);await olhar(m,'destinos-8-setor-sem-permissao');
  {const x=await api(m,'ACE.PORTAL.CONFIGURAR',{id:id('fabio'),tipo:'PESSOA',regras:{'painel-financeiro':2},versao:0,config_nova_id:id('regrafabio')});assert.equal(x.resposta,'SUCESSO',JSON.stringify(x));}
+ await m.reload();await m.locator('#ate-unidade').selectOption({label:'CTBF · Contabilidade fictícia'});await servico(financeiro).getByText('Todo o setor').waitFor();
+ assert.match(await servico(financeiro).innerText(),/Todo o setor[\s\S]*Qualquer pessoa do setor com a permissão de alterar pode atender\./);assert.equal(await m.getByText('Este setor está sem chefia').count(),0,'o setor inteiro atende: não falta chefia');await olhar(m,'destinos-9-todo-o-setor');
+ await m.goto(equipe+'/#/servidor/cargos');await linhaSetor('CTBF').waitFor();assert.match(await linhaSetor('CTBF').innerText(),/Sem chefia[\s\S]*Os pedidos não dependem de chefia\./);await olhar(m,'cargos-8-setor-sem-chefia');
+
+ // ---- Adiar a chefia não deixa a substituição para trás (COR-1A01, achado 01) ----
  await m.getByRole('button',{name:'Definir chefia de CTBF'}).click();await janela(m).getByLabel('Pessoa',{exact:true}).selectOption({label:'Elisa Fictícia'});await janela(m).getByLabel('Começa em').fill(iso(dia(5,relogio)));await janela(m).getByRole('button',{name:'Definir chefia',exact:true}).click();await ok(m,'Chefia definida.');
  const chefiaElisa=async()=>c.db.prepare('SELECT id,versao,inicio_em FROM ate_chefias WHERE pessoa_id=?1').bind(id('elisa')).first(),original=await chefiaElisa();
  {const x=await api(m,'ATE.CHEFIA.SUBSTITUIR',{acao:'INDICAR',id:id('subfabio'),versao:0,unidade_id:setor.CTBF,titular_chefia_id:original.id,pessoa_id:id('fabio'),inicio:meiaNoite(dia(6,relogio)),fim:meiaNoite(dia(9,relogio))});assert.equal(x.resposta,'SUCESSO',JSON.stringify(x));}

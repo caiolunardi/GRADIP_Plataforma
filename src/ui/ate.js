@@ -109,7 +109,7 @@ export const avisoDaEtapa=()=>`<div class="ate-etapa" role="note" aria-label="O 
 
 // ---- Histórico em frases ----
 const NOME_PRAZO=j=>j?.modo==='PROPRIO'?`${j.dias} dias úteis`:j?.modo==='CALENDARIO'?'o calendário do serviço':'o prazo do setor';
-const destino=(j,nome)=>j?.modo==='PESSOA'?nome??'pessoa retirada do cadastro':'a chefia distribui';
+const destino=(j,nome)=>j?.modo==='PESSOA'?nome??'pessoa retirada do cadastro':j?.modo==='EQUIPE_DO_SETOR'?'qualquer pessoa do setor':'a chefia distribui';
 const VERBO={INCLUIU:'Registrou',ALTEROU:'Mudou',ENCERROU:'Encerrou',INCORPOROU:'Juntou cadastros em'};
 const OBJETO={CHEFIA:'a chefia',SUBSTITUICAO:'a substituição',AFASTAMENTO:'o afastamento',PARECERISTA:'o cadastro de parecerista',AUTORIZACAO:'a autorização para conferir identidade'};
 export function fraseDoHistorico(h,nomeDoServico=c=>c){

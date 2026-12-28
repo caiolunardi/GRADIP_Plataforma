@@ -45,8 +45,8 @@ test('COR-03: todos os gravadores de um registro devolvem, na repetição, o que
   ['ATE.CHEFIA.SUBSTITUIR','TITULAR',{acao:'ALTERAR',id:sub,versao:1,unidade_id:G,inicio:null,fim:em(6)},2],
   ['ATE.AUTORIZACAO.GRAVAR','MESTRE',{acao:'CONCEDER',id:aut,versao:0,pessoa_id:PESSOA.SERVIDORA,tipo:'CONFERIR_IDENTIDADE'},1],
   ['ATE.AUTORIZACAO.GRAVAR','MESTRE',{acao:'ALTERAR',id:aut,versao:1,fim:em(9)},2],
-  ['ATE.PARECERISTA.GRAVAR','MESTRE',{acao:'CADASTRAR',id:par,versao:0,orgao:'COMISSAO_GRADUACAO',pessoa_id:PESSOA.DOCENTE,condicao:'TITULAR',titular_id:null,inicio:null,fim:em(300),responde_solicitante:true},1],
-  ['ATE.PARECERISTA.GRAVAR','MESTRE',{acao:'ALTERAR',id:par,versao:1,fim:em(200),responde_solicitante:false},2],
+  ['ATE.PARECERISTA.GRAVAR','MESTRE',{acao:'CADASTRAR',id:par,versao:0,orgao:'COMISSAO_GRADUACAO',pessoa_id:PESSOA.DOCENTE,condicao:'TITULAR',titular_id:null,inicio:null,fim:em(300)},1],
+  ['ATE.PARECERISTA.GRAVAR','MESTRE',{acao:'ALTERAR',id:par,versao:1,fim:em(200)},2],
   ['ATE.AFASTAMENTO.GRAVAR','TITULAR',{acao:'REGISTRAR',id:af,versao:0,unidade_id:G,pessoa_id:PESSOA.SERVIDORA,inicio:em(1),fim:em(4),cobertura_pessoa_id:PESSOA.SERVIDOR},1],
   ['ATE.AFASTAMENTO.GRAVAR','TITULAR',{acao:'ALTERAR',id:af,versao:1,unidade_id:G,fim:em(3),cobertura_pessoa_id:null},2],
   // Afastamento da chefia que cria a substituição na mesma gravação.

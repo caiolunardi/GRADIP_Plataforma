@@ -81,7 +81,7 @@ test('quem substitui não vê como indicar outra pessoa; cargo programado, sem e
 const LINHA_OBS={operacao:'TRT.PEDIDO.REABRIR',servico:'TRT',decisao:'RECUSARIA',motivo:'DESTINO_DE_OUTRA_PESSOA',papel:'SERVIDOR',resposta:'SUCESSO',quantidade:2,ultima_em:CONFIG.agora};
 const ZERO={RECUSARIA:0,SEM_DADOS:0,FILTRARIA:0,JA_NEGADO:0,PERMITIRIA:0};
 const leitura=(linhas,x={})=>{const totais={...ZERO},grupos={...ZERO};for(const l of linhas){totais[l.decisao]+=l.quantidade;grupos[l.decisao]++;}return {desde:'2027-03-04',ate:'2027-03-10',totais,grupos,ocorrencias:linhas.reduce((n,l)=>n+l.quantidade,0),linhas,proxima:null,...x};};
-const DADOS_CARGOS={agora:CONFIG.agora,setores:[{id:'u1',sigla:'GRAD',nome:'Setor fictício',servicos:3,com_chefia:0}],chefias:[],servicos:[{codigo:'TRT',nome:'Trancamento total',unidade_id:'u1',versao:0,inicio:null,inicial:1}],orgaos:[{codigo:'CG',nome:'Comissão fictícia'}],pareceristas:[],autorizacoes:[],pessoas:[],historico:[]};
+const DADOS_CARGOS={agora:CONFIG.agora,setores:[{id:'u1',sigla:'GRAD',nome:'Setor fictício',servicos:3,precisa_chefia:1,com_chefia:0}],chefias:[],servicos:[{codigo:'TRT',nome:'Trancamento total',unidade_id:'u1',versao:0,inicio:null,inicial:1}],orgaos:[{codigo:'CG',nome:'Comissão fictícia'}],pareceristas:[],autorizacoes:[],pessoas:[],historico:[]};
 test('Cargos: telas vazias, histórico em frases e observação sem código solto',()=>{
  const dados=DADOS_CARGOS;
  const s=(x={})=>({...telaCargos.inicial(),carregando:false,dados,...x});
@@ -161,4 +161,22 @@ test('COR-04: trocar de período não mistura respostas, a falha no meio não pe
  const d=ctx();espera.length=0;periodo(d,7);espera[0].certo(leitura([op('OP.UM.A')],{grupos,proxima:p1}));await vez();mais(d);periodo(d,1);espera[2].certo(leitura([op('OP.DE.HOJE')]));await vez();espera[1].certo(leitura([op('OP.DOIS.A')]));await vez();assert.doesNotMatch(d.html,/OP\.UM\.A|OP\.DOIS\.A/);assert.match(d.html,/Lista completa/);
  // Resposta sem dados é falha, não período vazio; quem perdeu o acesso lê o motivo.
  const e=ctx();espera.length=0;periodo(e,7);espera[0].certo(null);await vez();assert.match(e.html,/role="alert">Não foi possível carregar a observação/);periodo(e,7);espera[1].errado('SOMENTE_MESTRE');await vez();assert.match(e.html,/Só a administração do portal pode fazer isto/);
+});
+
+// ---- Decisões de 28/12/2026: pareceristas e serviço aberto ao setor ----
+test('destino aberto a qualquer pessoa do setor: escolha, efeito antes de salvar, envio, histórico e aviso de quem falta',()=>{
+ const html=renderServicosDestinos(estado({destinos:{TRT:'EQUIPE_DO_SETOR'}}));assert.match(html,/<option value="EQUIPE_DO_SETOR" selected[^>]*>Qualquer pessoa do setor</);assert.match(html,/de &quot;Bruno&quot; para &quot;Qualquer pessoa do setor&quot;/);assert.doesNotMatch(html,/Pessoa que saiu do setor/);
+ const s=estado({destinos:{TRT:'EQUIPE_DO_SETOR'}}),enviados=[];telaServicosDestinos.acoes['salvar-destinos'](null,{s,novoId:()=>'novo',salvar:(...a)=>enviados.push(a)});assert.deepEqual(enviados[0][1].itens,[{id:'novo',servico:'TRT',versao:1,modo:'EQUIPE_DO_SETOR',pessoa_id:null}]);
+ // Depois de gravado, deixa de ser mudança pendente e aparece como atendido pelo setor.
+ s.dados.servicos[0].destino={modo:'EQUIPE_DO_SETOR',pessoa_id:null,pessoa:null,versao:2,inicio:CONFIG.agora};s.dados.servicos[0].previsto={responsavel:null,motivo:'EQUIPE_DO_SETOR',nome:null};telaServicosDestinos.aoCarregar(s);assert.deepEqual(s.destinos,{});
+ assert.match(renderServicosDestinos(s),/state-ok">Todo o setor<\/span><small>Qualquer pessoa do setor com a permissão de alterar pode atender/);
+ s.dados.servicos[0].previsto.motivo='SETOR_SEM_QUEM_ATENDA';assert.match(renderServicosDestinos(s),/state-warning">Sem responsável<\/span><small>Ninguém do setor tem a permissão de alterar este serviço\. Ela é dada a cada pessoa/);
+ assert.equal(fraseDoHistorico({registro:'DESTINO',acao:'ALTEROU',servico:'BUSP.FINANCEIRO',anterior:{modo:'CHEFIA_DISTRIBUI'},novo:{modo:'EQUIPE_DO_SETOR'}},()=>'2ª via do BUSP'),'Destino de 2ª via do BUSP: de "a chefia distribui" para "qualquer pessoa do setor".');
+});
+test('Cargos: setor aberto à equipe não pede chefia, e o parecerista só responde à equipe',()=>{
+ const s=x=>({...telaCargos.inicial(),carregando:false,dados:{...DADOS_CARGOS,...x.dados},aba:x.aba??'chefias',janela:x.janela??null});
+ const setor=precisa_chefia=>({dados:{setores:[{...DADOS_CARGOS.setores[0],servicos:1,precisa_chefia}]}});
+ assert.match(renderCargos(s(setor(1))),/Recebe 1 tipo de pedido\. A próxima etapa exige chefia aqui/);const aberto=renderCargos(s(setor(0)));assert.match(aberto,/Qualquer pessoa do setor atende\. Os pedidos não dependem de chefia/);assert.doesNotMatch(aberto,/exige chefia/);
+ const html=renderCargos(s({aba:'pareceristas',janela:{tipo:'novo-parecerista',id:'x',campos:{}}}));assert.match(html,/O parecer vai para a equipe, e só a equipe responde a quem pediu/);assert.doesNotMatch(html,/name="responde"|responder direto/i);
+ const obs=renderCargos({...s({aba:'observacao'}),observacao:leitura([{...LINHA_OBS,motivo:'FORA_DO_SETOR'},{...LINHA_OBS,decisao:'PERMITIRIA',motivo:'FILA_DO_SETOR'}])});assert.match(obs,/a pessoa não tem vínculo nele/);assert.match(obs,/aberto para qualquer pessoa do setor/);
 });

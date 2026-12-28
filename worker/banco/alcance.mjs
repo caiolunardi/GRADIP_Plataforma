@@ -10,7 +10,7 @@
 // caso que depende deles vira SEM_DADOS, nunca recusa prevista.
 import {primeira} from './d1.mjs';
 import {ALCANCE,OBSERVADOS} from './alcance-declaracoes.mjs';
-import {PESSOA_DA_CONTA,caminhoDaColuna,nivelPorRegra,emVigor,impedimentoDoCargo,exerceCargo,fatosDoDestinoSql,destinoPrevisto} from './ate-regras.mjs';
+import {PESSOA_DA_CONTA,caminhoDaColuna,nivelPorRegra,emVigor,impedimentoDoCargo,exerceCargo,fatosDoDestinoSql,destinoPrevisto,abertoAoSetor,vinculoNoSetor} from './ate-regras.mjs';
 import {mestreDaConta} from './portal-politica.mjs';
 import {somarObservacao} from './modulos/ate.mjs';
 
@@ -34,7 +34,7 @@ function fatosSql({declaracao:d,servico}){
  const comChefia=`EXISTS(SELECT 1 FROM ate_chefias AS cx WHERE cx.unidade_id=v.unidade_id AND ${emVigor('cx',t)} AND ${impedimentoDoCargo('cx',t)} IS NULL)`;
  return `SELECT json_object(${conta},'setor',v.unidade_id,'nivel',${nivelPorRegra(PESSOA_DA_CONTA,caminhoDaColuna('s.menu_id'))},
   'cargo',CASE WHEN ${exerceCargo(PESSOA_DA_CONTA,'v.unidade_id','TITULAR',t)} THEN 'TITULAR' WHEN ${exerceCargo(PESSOA_DA_CONTA,'v.unidade_id','SUBSTITUTA',t)} THEN 'SUBSTITUTA' END,
-  'setor_com_chefia',${comChefia},'pedido_desde',${desde??'NULL'},
+  'setor_com_chefia',${comChefia},'no_setor',${vinculoNoSetor(PESSOA_DA_CONTA,'v.unidade_id')},'pedido_desde',${desde??'NULL'},
   'destino',json(${fatosDoDestinoSql({t,quando:desde?`coalesce(${desde},${t})`:t})})) AS fatos
   FROM ate_servicos AS s JOIN ate_vw_servico_setor AS v ON v.servico_codigo=s.codigo WHERE s.codigo=$servico`;
 }
@@ -49,6 +49,8 @@ export function fatoresDoAlcance(f){
   // Nenhum pedido tem responsável gravado na 1A. O destino configurado no dia
   // em que ele entrou é a única indicação, e só quando aponta uma pessoa.
   responsavel:!previsto?.responsavel?'SEM_DADO':previsto.responsavel===f.pessoa?'SIM':'NAO',
+  // Serviço aberto a qualquer pessoa do setor: vale o vínculo, não o responsável.
+  equipe:!f.setor?'SEM_DADO':!abertoAoSetor(f.destino)?'NAO_SE_APLICA':f.no_setor?'SIM':'NAO',
   parecer:'SEM_DADO',consulta:'SEM_DADO',
  };
 }
@@ -67,9 +69,12 @@ export function decidirAlcance({declaracao:d,servico,resposta,motivo},f){
  if(!f.setor)return r('SEM_DADOS','SERVICO_SEM_SETOR');
  if(f.nivel===1)return r('RECUSARIA','SOMENTE_LEITURA');
  if(d.tipo==='CONFIGURACAO'||d.relatorio)return f.setor_com_chefia?r('RECUSARIA','EXIGE_CHEFIA'):r('SEM_DADOS','SETOR_SEM_CHEFIA');
+ const equipe=fatoresDoAlcance(f).equipe;
+ if(equipe==='SIM'&&(d.tipo==='CONJUNTO'||f.pedido_desde))return r('PERMITIRIA','FILA_DO_SETOR');
  if(d.tipo==='CONJUNTO')return r('FILTRARIA','SO_A_PROPRIA_FILA');
  if(d.cria===servico)return r('PERMITIRIA','PROCESSO_NOVO');
  if(!f.pedido_desde)return r('SEM_DADOS','PEDIDO_NAO_LOCALIZADO');
+ if(equipe==='NAO')return r('RECUSARIA','FORA_DO_SETOR');
  const dono=fatoresDoAlcance(f).responsavel;
  return dono==='SIM'?r('PERMITIRIA','DESTINO_PREVISTO'):dono==='NAO'?r('RECUSARIA','DESTINO_DE_OUTRA_PESSOA'):r('SEM_DADOS','RESPONSAVEL_NAO_REGISTRADO');
 }

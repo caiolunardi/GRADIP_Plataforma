@@ -16,7 +16,7 @@ import {alteracao} from './aud.mjs';
 import {ehUuid} from '../uuid.mjs';
 import {preparar,primeira} from '../d1.mjs';
 import {mestreDaConta} from '../portal-politica.mjs';
-import {chamados1aLigada,PESSOA_DA_CONTA,pessoaVigente,setorAtivo,vinculoNoSetor,temEdicao,caminhoDaColuna,emVigor,aindaVale,sobrepoe,setorNoLado,SERVICOS_DO_SETOR,bloqueadaNoSetor,incompativel,impedimentoDoCargo,papelNoSetor,papelQueIndica,fatosDoDestinoSql,destinoPrevisto} from '../ate-regras.mjs';
+import {chamados1aLigada,PESSOA_DA_CONTA,pessoaVigente,setorAtivo,vinculoNoSetor,temEdicao,caminhoDaColuna,emVigor,aindaVale,sobrepoe,setorNoLado,SERVICOS_DO_SETOR,bloqueadaNoSetor,incompativel,impedimentoDoCargo,papelNoSetor,papelQueIndica,fatosDoDestinoSql,destinoPrevisto,MODOS_DE_DESTINO} from '../ate-regras.mjs';
 
 export const MODULO='ate';
 export const operacoes=[];
@@ -257,19 +257,20 @@ registrar('ATE.AUTORIZACAO.GRAVAR',{entidade:'ate_autorizacoes',uuids:['id','pes
  }});
 
 // ---------------------------------------------------------------------
-// Pareceristas (seção 6.4): só o cadastro, só o mestre
+// Pareceristas (seção 6.4): só o cadastro, só o mestre. O parecer vai para a
+// equipe, que responde ao solicitante (decisão do responsável em 28/12/2026).
 // ---------------------------------------------------------------------
-const pareceristaJson=(a,t={})=>`json_object('orgao',${a}.orgao_codigo,'pessoa',${a}.pessoa_id,'condicao',${a}.condicao,'titular',${a}.titular_id,'inicio',${t.inicio??`${a}.inicio_em`},'fim',${t.fim??`${a}.fim_em`},'responde',${t.responde??`${a}.responde_solicitante`},'afastada_inicio',${t.af_inicio??`${a}.afastada_inicio_em`},'afastada_fim',${t.af_fim??`${a}.afastada_fim_em`})`;
+const pareceristaJson=(a,t={})=>`json_object('orgao',${a}.orgao_codigo,'pessoa',${a}.pessoa_id,'condicao',${a}.condicao,'titular',${a}.titular_id,'inicio',${t.inicio??`${a}.inicio_em`},'fim',${t.fim??`${a}.fim_em`},'afastada_inicio',${t.af_inicio??`${a}.afastada_inicio_em`},'afastada_fim',${t.af_fim??`${a}.afastada_fim_em`})`;
 registrar('ATE.PARECERISTA.GRAVAR',{entidade:'ate_pareceristas',uuids:['id','pessoa_id','titular_id'],entidadeId:d=>d.id,autoridade:'MESTRE',
  validar(d){
-  const f=forma(d,{CADASTRAR:['orgao','pessoa_id','condicao','titular_id','inicio','fim','responde_solicitante'],ALTERAR:['inicio','fim','responde_solicitante','afastada_inicio','afastada_fim'],ENCERRAR:[]},'CADASTRAR');
+  const f=forma(d,{CADASTRAR:['orgao','pessoa_id','condicao','titular_id','inicio','fim'],ALTERAR:['inicio','fim','afastada_inicio','afastada_fim'],ENCERRAR:[]},'CADASTRAR');
   if(f||d.acao==='ENCERRAR')return f;
   return primeiro(d.acao==='CADASTRAR'?exige(typeof d.orgao==='string'&&/^[A-Z_]{2,40}$/.test(d.orgao),'orgao')??exige(ehUuid(d.pessoa_id),'pessoa_id')??exige(['TITULAR','SUBSTITUTA'].includes(d.condicao),'condicao')??exige((d.condicao==='SUBSTITUTA')===ehUuid(d.titular_id),'titular_id'):null,
-   exige(instanteOuNada(d.inicio),'inicio'),exige(ehInstante(d.fim),'fim'),exige(typeof d.responde_solicitante==='boolean','responde_solicitante'),
+   exige(instanteOuNada(d.inicio),'inicio'),exige(ehInstante(d.fim),'fim'),
    exige(instanteOuNada(d.afastada_inicio)&&instanteOuNada(d.afastada_fim)&&(d.afastada_inicio==null)===(d.afastada_fim==null)&&(d.afastada_inicio==null||d.afastada_fim>d.afastada_inicio),'afastada_inicio'));
  },
  montar({dados:d}){
-  const params=base(d,{orgao:d.orgao??null,pessoa:d.pessoa_id??null,condicao:d.condicao??null,titular:d.titular_id??null,responde:d.responde_solicitante?1:0,af_inicio:d.afastada_inicio??null,af_fim:d.afastada_fim??null});
+  const params=base(d,{orgao:d.orgao??null,pessoa:d.pessoa_id??null,condicao:d.condicao??null,titular:d.titular_id??null,af_inicio:d.afastada_inicio??null,af_fim:d.afastada_fim??null});
   const leituras=[gravado('ate_pareceristas')];const detalheSucesso=detalhe("'MESTRE'");
   const linha=c=>`(SELECT ${c} FROM ate_pareceristas WHERE id=$entidade)`;
   const aberta=[versaoLida('ate_pareceristas'),['em_aberto','PARECERISTA_ENCERRADA',`EXISTS(SELECT 1 FROM ate_pareceristas AS a WHERE a.id=$entidade AND ${aindaVale('a',INSTANTE)})`]];
@@ -279,8 +280,6 @@ registrar('ATE.PARECERISTA.GRAVAR',{entidade:'ate_pareceristas',uuids:['id','pes
   const nova=d.acao==='CADASTRAR';
   const p=nova?'$pessoa':linha('pessoa_id');const orgao=nova?'$orgao':linha('orgao_codigo');
   const ini=nova?`coalesce($inicio,${INSTANTE})`:`coalesce($inicio,${linha('inicio_em')})`;
-  const quem="CASE WHEN $responde=0 THEN NULL WHEN responde_solicitante=1 THEN responde_por_pessoa_id ELSE "+ATOR+' END';
-  const quando=`CASE WHEN $responde=0 THEN NULL WHEN responde_solicitante=1 THEN responde_em ELSE ${INSTANTE} END`;
   const precondicao=[...(nova?[idLivre('ate_pareceristas'),['inicio_futuro','INICIO_RETROATIVO',`${ini}>=${INSTANTE}`],
     ['orgao','ORGAO_INEXISTENTE','EXISTS(SELECT 1 FROM ate_orgaos WHERE codigo=$orgao AND ativo=1)'],
     ['titular','TITULAR_INEXISTENTE',`($condicao='TITULAR' OR EXISTS(SELECT 1 FROM ate_pareceristas AS t WHERE t.id=$titular AND t.condicao='TITULAR' AND t.orgao_codigo=$orgao AND t.pessoa_id<>$pessoa AND ${aindaVale('t',INSTANTE)}))`]]:[...aberta,
@@ -289,12 +288,12 @@ registrar('ATE.PARECERISTA.GRAVAR',{entidade:'ate_pareceristas',uuids:['id','pes
    ['periodo','PERIODO_INVALIDO',`($fim>${ini} AND $fim>${INSTANTE})`],
    ['sem_repeticao','PARECERISTA_JA_CADASTRADA',`NOT EXISTS(SELECT 1 FROM ate_pareceristas AS a WHERE a.pessoa_id=${p} AND a.orgao_codigo=${orgao} AND a.id<>$entidade AND ${sobrepoe('a',ini,'$fim')})`]];
   const escritas=nova?[
-   `INSERT INTO ate_pareceristas(id,orgao_codigo,pessoa_id,condicao,titular_id,responde_solicitante,responde_por_pessoa_id,responde_em,inicio_em,fim_em,cadastrada_em,cadastrada_por_pessoa_id) SELECT $entidade,$orgao,$pessoa,$condicao,$titular,$responde,CASE WHEN $responde=1 THEN ${ATOR} END,CASE WHEN $responde=1 THEN ${INSTANTE} END,${ini},$fim,${INSTANTE},${ATOR} WHERE ${MARCA}`,
-   ...trilhaNova('ate_pareceristas','$entidade',{orgao_codigo:'$orgao',pessoa_id:'$pessoa',condicao:'$condicao',titular_id:'$titular',responde_solicitante:'$responde',inicio_em:ini,fim_em:'$fim'}),
+   `INSERT INTO ate_pareceristas(id,orgao_codigo,pessoa_id,condicao,titular_id,inicio_em,fim_em,cadastrada_em,cadastrada_por_pessoa_id) SELECT $entidade,$orgao,$pessoa,$condicao,$titular,${ini},$fim,${INSTANTE},${ATOR} WHERE ${MARCA}`,
+   ...trilhaNova('ate_pareceristas','$entidade',{orgao_codigo:'$orgao',pessoa_id:'$pessoa',condicao:'$condicao',titular_id:'$titular',inicio_em:ini,fim_em:'$fim'}),
    historico({registro:'PARECERISTA',acao:'INCLUIU',pessoa:'a.pessoa_id',novo:pareceristaJson('a'),desde:'a.inicio_em',de:'ate_pareceristas AS a',condicao:'a.id=$entidade'}),
   ]:[
-   historico({registro:'PARECERISTA',acao:'ALTEROU',pessoa:'a.pessoa_id',anterior:pareceristaJson('a'),novo:pareceristaJson('a',{inicio:'coalesce($inicio,a.inicio_em)',fim:'$fim',responde:'$responde',af_inicio:'$af_inicio',af_fim:'$af_fim'}),de:'ate_pareceristas AS a',condicao:'a.id=$entidade'}),
-   ...mudar('ate_pareceristas',{inicio_em:'coalesce($inicio,inicio_em)',fim_em:'$fim',responde_por_pessoa_id:quem,responde_em:quando,responde_solicitante:'$responde',afastada_inicio_em:'$af_inicio',afastada_fim_em:'$af_fim'}),
+   historico({registro:'PARECERISTA',acao:'ALTEROU',pessoa:'a.pessoa_id',anterior:pareceristaJson('a'),novo:pareceristaJson('a',{inicio:'coalesce($inicio,a.inicio_em)',fim:'$fim',af_inicio:'$af_inicio',af_fim:'$af_fim'}),de:'ate_pareceristas AS a',condicao:'a.id=$entidade'}),
+   ...mudar('ate_pareceristas',{inicio_em:'coalesce($inicio,inicio_em)',fim_em:'$fim',afastada_inicio_em:'$af_inicio',afastada_fim_em:'$af_fim'}),
   ];
   return {params,precondicao,escritas,detalheSucesso,leituras};
  }});
@@ -345,7 +344,7 @@ const servicosDoSetor=['servicos_do_setor','SERVICO_DE_OUTRO_SETOR',cadaItem(`EX
 configuracao({codigo:'ATE.DESTINO.GRAVAR',tabela:'ate_destinos',registro:'DESTINO',chave:'servico',coluna:'servico_codigo',campos:['modo','pessoa_id'],
  valores:{modo_codigo:J('modo'),pessoa_id:J('pessoa_id')},campoDaTrilha:['pessoa_id',J('pessoa_id')],
  padraoJson:"json_object('modo','CHEFIA_DISTRIBUI','pessoa',NULL)",jsonDe:a=>`json_object('modo',${a}.modo_codigo,'pessoa',${a}.pessoa_id)`,novoJson:`json_object('modo',${J('modo')},'pessoa',${J('pessoa_id')})`,
- conferir:i=>!['CHEFIA_DISTRIBUI','PESSOA'].includes(i.modo)||(i.modo==='PESSOA')!==ehUuid(i.pessoa_id)?invalido('itens'):null,
+ conferir:i=>!MODOS_DE_DESTINO.includes(i.modo)||(i.modo==='PESSOA'?!ehUuid(i.pessoa_id):i.pessoa_id!=null)?invalido('itens'):null,
  precondicoes:[servicosDoSetor,
   ['pessoa_do_setor','PESSOA_FORA_DO_SETOR',cadaItem(`${J('modo')}<>'PESSOA' OR ${vinculoNoSetor(J('pessoa_id'),'$setor')}`)],
   ['pessoa_edita','PESSOA_SEM_ACESSO',cadaItem(`${J('modo')}<>'PESSOA' OR EXISTS(SELECT 1 FROM ate_servicos AS s WHERE s.codigo=${J('servico')} AND ${temEdicao(J('pessoa_id'),caminhoDaColuna('s.menu_id'))})`)]]});
@@ -445,10 +444,10 @@ const semDados=d=>Object.keys(d).length?invalido():null;
 
 registrar('ATE.CARGOS.CONSULTAR',{natureza:'LEITURA',entidade:'ate_chefias',entidadeId:()=>null,autoridade:'MESTRE',validar:semDados,
  montar:()=>({params:{},escritas:[],leituras:[
-  `SELECT json_object('agora',${INSTANTE},'setores',${lista(`json_object('id',u.id,'sigla',u.sigla,'nome',u.nome,'servicos',(SELECT count(*) FROM ate_vw_servico_setor AS v WHERE v.unidade_id=u.id),'com_chefia',EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.unidade_id=u.id AND c.papel='TITULAR' AND ${emVigor('c',INSTANTE)} AND ${impedimentoDoCargo('c',INSTANTE,'TITULAR')} IS NULL))`,"FROM ins_unidades AS u WHERE u.encerrada_em IS NULL AND u.ambito='IPUSP' ORDER BY u.sigla")}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('agora',${INSTANTE},'setores',${lista(`json_object('id',u.id,'sigla',u.sigla,'nome',u.nome,'servicos',(SELECT count(*) FROM ate_vw_servico_setor AS v WHERE v.unidade_id=u.id),'precisa_chefia',EXISTS(SELECT 1 FROM ate_vw_servico_setor AS v LEFT JOIN ate_destinos AS dd ON dd.unidade_id=u.id AND dd.servico_codigo=v.servico_codigo AND dd.fim_em IS NULL WHERE v.unidade_id=u.id AND coalesce(dd.modo_codigo,'CHEFIA_DISTRIBUI')<>'EQUIPE_DO_SETOR'),'com_chefia',EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.unidade_id=u.id AND c.papel='TITULAR' AND ${emVigor('c',INSTANTE)} AND ${impedimentoDoCargo('c',INSTANTE,'TITULAR')} IS NULL))`,"FROM ins_unidades AS u WHERE u.encerrada_em IS NULL AND u.ambito='IPUSP' ORDER BY u.sigla")}) AS dados WHERE ${MARCA}`,
   `SELECT json_object('chefias',${lista(chefiaLinha('c'),'FROM ate_chefias AS c ORDER BY c.inicio_em DESC,c.id LIMIT 200')}) AS dados WHERE ${MARCA}`,
   `SELECT json_object('servicos',${lista("json_object('codigo',s.codigo,'nome',s.nome,'unidade_id',v.unidade_id,'versao',v.versao,'inicio',v.inicio_em,'inicial',v.inicial)",'FROM ate_servicos AS s JOIN ate_vw_servico_setor AS v ON v.servico_codigo=s.codigo ORDER BY s.ordem')}) AS dados WHERE ${MARCA}`,
-  `SELECT json_object('orgaos',${lista("json_object('codigo',o.codigo,'nome',o.nome)",'FROM ate_orgaos AS o WHERE o.ativo=1 ORDER BY o.nome')},'pareceristas',${lista(`json_object('id',a.id,'versao',a.versao,'orgao',a.orgao_codigo,'pessoa_id',a.pessoa_id,'pessoa',${nomeDe('a.pessoa_id')},'condicao',a.condicao,'titular_id',a.titular_id,'titular',(SELECT ${nomeDe('t.pessoa_id')} FROM ate_pareceristas AS t WHERE t.id=a.titular_id),'responde_solicitante',a.responde_solicitante,'responde_por',${nomeDe('a.responde_por_pessoa_id')},'responde_em',a.responde_em,'afastada_inicio',a.afastada_inicio_em,'afastada_fim',a.afastada_fim_em,'inicio',a.inicio_em,'fim',a.fim_em,'situacao',${situacao('a',INSTANTE)})`,'FROM ate_pareceristas AS a ORDER BY a.inicio_em DESC,a.id LIMIT 200')}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('orgaos',${lista("json_object('codigo',o.codigo,'nome',o.nome)",'FROM ate_orgaos AS o WHERE o.ativo=1 ORDER BY o.nome')},'pareceristas',${lista(`json_object('id',a.id,'versao',a.versao,'orgao',a.orgao_codigo,'pessoa_id',a.pessoa_id,'pessoa',${nomeDe('a.pessoa_id')},'condicao',a.condicao,'titular_id',a.titular_id,'titular',(SELECT ${nomeDe('t.pessoa_id')} FROM ate_pareceristas AS t WHERE t.id=a.titular_id),'afastada_inicio',a.afastada_inicio_em,'afastada_fim',a.afastada_fim_em,'inicio',a.inicio_em,'fim',a.fim_em,'situacao',${situacao('a',INSTANTE)})`,'FROM ate_pareceristas AS a ORDER BY a.inicio_em DESC,a.id LIMIT 200')}) AS dados WHERE ${MARCA}`,
   `SELECT json_object('autorizacoes',${lista(`json_object('id',a.id,'versao',a.versao,'tipo',a.tipo,'pessoa_id',a.pessoa_id,'pessoa',${nomeDe('a.pessoa_id')},'inicio',a.inicio_em,'fim',a.fim_em,'situacao',${situacao('a',INSTANTE)},'concedida_em',a.concedida_em,'concedida_por',${nomeDe('a.concedida_por_pessoa_id')})`,'FROM ate_autorizacoes AS a ORDER BY a.inicio_em DESC,a.id LIMIT 200')}) AS dados WHERE ${MARCA}`,
   `SELECT json_object('pessoas',${lista("json_object('id',p.id,'nome',p.nome,'setores',(SELECT json_group_array(DISTINCT vp.unidade_id) FROM pes_vinculos AS vp WHERE vp.pessoa_id=p.id AND vp.tipo_codigo IN ('SERVIDOR','DOCENTE') AND vp.encerrado_em IS NULL AND vp.unidade_id IS NOT NULL))",`FROM pes_pessoas AS p WHERE ${vinculoNoSetor('p.id')} ORDER BY p.nome_normalizado,p.id LIMIT 1000`)}) AS dados WHERE ${MARCA}`,
   `SELECT json_object('historico',${lista(historicoLinha,'FROM ate_historico AS h ORDER BY h.id DESC LIMIT 100')}) AS dados WHERE ${MARCA}`,

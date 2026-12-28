@@ -138,6 +138,7 @@ test('Falha ou demora no registro da observação não muda a resposta: não lib
 // regras ESC-R01 a ESC-R10 e do que existe de dado na 1A.
 const SETOR_X='setor',EU='eu',OUTRA='outra';
 const destino=(pessoa,x={})=>({setor:SETOR_X,modo:pessoa?'PESSOA':'CHEFIA_DISTRIBUI',pessoa,pessoa_no_setor:1,pessoa_edita:1,afastada:0,cobertura:null,cobertura_no_setor:0,cobertura_edita:0,cobertura_afastada:0,...x});
+const ABERTO=destino(null,{modo:'EQUIPE_DO_SETOR',alguem_edita:1});
 const fatos=x=>({mestre:0,conta_de_setor:0,pessoa:EU,setor:SETOR_X,nivel:2,cargo:null,setor_com_chefia:1,pedido_desde:AGORA,destino:destino(null),...x});
 const decide=(tipo,f,x={})=>{const d=decidirAlcance({declaracao:{tipo,servicos:['TRT'],...x.d},servico:'TRT',resposta:x.resposta??'SUCESSO',motivo:x.motivo},fatos(f));return d.decisao+' '+d.motivo+' '+d.papel;};
 test('AT-08: a decisão prevista, caso a caso, para chefia, substituta, servidor, conta de setor e mestre',()=>{
@@ -160,12 +161,16 @@ test('AT-08: a decisão prevista, caso a caso, para chefia, substituta, servidor
   // Afastada com cobertura: o pedido seria de quem cobre. Sem cobertura válida, de ninguém ainda.
   ['PERMITIRIA DESTINO_PREVISTO SERVIDOR','PEDIDO',{destino:destino(OUTRA,{afastada:1,cobertura:EU,cobertura_no_setor:1,cobertura_edita:1})}],['RECUSARIA DESTINO_DE_OUTRA_PESSOA SERVIDOR','PEDIDO',{destino:destino(EU,{afastada:1,cobertura:OUTRA,cobertura_no_setor:1,cobertura_edita:1})}],['SEM_DADOS RESPONSAVEL_NAO_REGISTRADO SERVIDOR','PEDIDO',{destino:destino(EU,{afastada:1})}],['SEM_DADOS RESPONSAVEL_NAO_REGISTRADO SERVIDOR','PEDIDO',{destino:destino(EU,{pessoa_edita:0})}],
   ['PERMITIRIA PROCESSO_NOVO SERVIDOR','PEDIDO',{pedido_desde:null},{d:{cria:'TRT'}}],['RECUSARIA SOMENTE_LEITURA SERVIDOR','PEDIDO',{nivel:1,destino:destino(EU)}],
+  // Aberto a qualquer pessoa do setor (DIS-R11): vale o vínculo com o setor. Relatório, configuração e leitura não mudam.
+  ['PERMITIRIA FILA_DO_SETOR SERVIDOR','PEDIDO',{no_setor:1,destino:ABERTO}],['PERMITIRIA FILA_DO_SETOR SERVIDOR','CONJUNTO',{no_setor:1,destino:ABERTO,setor_com_chefia:0}],['RECUSARIA FORA_DO_SETOR SERVIDOR','PEDIDO',{no_setor:0,destino:ABERTO}],['FILTRARIA SO_A_PROPRIA_FILA SERVIDOR','CONJUNTO',{no_setor:0,destino:ABERTO}],
+  ['RECUSARIA SOMENTE_LEITURA SERVIDOR','PEDIDO',{nivel:1,no_setor:1,destino:ABERTO}],['RECUSARIA EXIGE_CHEFIA SERVIDOR','CONJUNTO',{no_setor:1,destino:ABERTO},{d:{relatorio:true}}],['RECUSARIA CONTA_DE_SETOR CONTA_DE_SETOR','PEDIDO',{conta_de_setor:1,pessoa:null,no_setor:0,destino:ABERTO}],
+  ['SEM_DADOS PEDIDO_NAO_LOCALIZADO SERVIDOR','PEDIDO',{no_setor:1,pedido_desde:null,destino:ABERTO}],['JA_NEGADO ACESSO_NAO_LIBERADO SERVIDOR','PEDIDO',{no_setor:1,nivel:0,destino:ABERTO},{resposta:'NEGADO',motivo:'ACESSO_NAO_LIBERADO'}],
   // Falta de dado nunca vira recusa prevista.
   ['SEM_DADOS RESPONSAVEL_NAO_REGISTRADO SERVIDOR','PEDIDO',{}],['SEM_DADOS PEDIDO_NAO_LOCALIZADO SERVIDOR','PEDIDO',{pedido_desde:null}],['SEM_DADOS SERVICO_SEM_SETOR SERVIDOR','PEDIDO',{setor:null}],['SEM_DADOS SERVICO_SEM_SETOR SERVIDOR','CONJUNTO',{setor:null}],
  ])assert.equal(decide(tipo,f,x),esperado,JSON.stringify({tipo,f,x}));
  // Os fatores saem um por um; o que a 1A não tem aparece como SEM_DADO.
  const d=decidirAlcance({declaracao:{tipo:'PEDIDO',servicos:['TRT']},servico:'TRT',resposta:'SUCESSO'},fatos({destino:destino(OUTRA)}));
- assert.deepEqual(d.fatores,{pessoa:'SIM',setor:'SIM',mestre:'NAO',cargo:'NAO',responsavel:'NAO',parecer:'SEM_DADO',consulta:'SEM_DADO'});
+ assert.deepEqual(d.fatores,{pessoa:'SIM',setor:'SIM',mestre:'NAO',cargo:'NAO',responsavel:'NAO',equipe:'NAO_SE_APLICA',parecer:'SEM_DADO',consulta:'SEM_DADO'});
 });
 
 test('G-02, G-03 e G-04: cada operação declarada é decidida para leitor, conta de setor, pessoa de outro setor e servidor sem destino, sem nenhuma aparência de cobertura',()=>{
@@ -191,4 +196,24 @@ test('O pedido antigo é lido com o destino que valia quando ele entrou, e o afa
  const mudou=(await um(c.db,'SELECT recebido_em FROM sol_solicitacoes WHERE id=?1',TRT.id)).recebido_em===em(-30);
  if(mudou){ok(await c.fazer('TRT.PEDIDO.ABRIR','SERVIDORA',{id:TRT.id}));assert.equal(await ultima(),'SEM_DADOS RESPONSAVEL_NAO_REGISTRADO');}
  assert.ok(mudou,'o cenário precisa conseguir datar o pedido antes do destino');
+});
+
+test('DIS-R11: na etapa financeira do BUSP aberta ao setor, qualquer pessoa de lá lista, abre e confirma, sem chefia, e a segunda a confirmar é avisada',async t=>{
+ const c=await preparar(t,'observacao'),C=SETOR.CONT;ok(await c.fazer('BUSP.PEDIDO.ENVIAR','ALUNO',BUSP));
+ for(const p of ['CONTADORA','FINANCEIRO'])ok(await c.regras({pessoa:PESSOA[p]},{'painel-financeiro':2}));
+ const de=async operacao=>(await sql(c.db,'SELECT decisao,motivo,sum(quantidade) AS n FROM ate_observacoes WHERE operacao_codigo=?1 GROUP BY 1,2 ORDER BY 1,2',operacao)).map(x=>Object.values(x).join(' '));const limpar=()=>c.db.prepare('DELETE FROM ate_observacoes').run();
+ const ler=async()=>{const r=[];for(const p of ['CONTADORA','FINANCEIRO']){r.push((await c.fazer('BUSP.FINANCEIRO.LISTAR',p,{})).resposta,(await c.fazer('BUSP.FINANCEIRO.ABRIR',p,{id:BUSP.id})).resposta);}return r;};
+ // Do jeito inicial, sem setor e depois com a chefia distribuindo, a regra nova não saberia o que fazer.
+ ok(await c.op('ATE.SERVICO.SETOR','MESTRE',{id:c.novo(),servico:'BUSP.FINANCEIRO',unidade_id:C,versao:0}));await limpar();
+ const antes=await ler();assert.deepEqual(antes,Array(4).fill('SUCESSO'));assert.deepEqual([await de('BUSP.FINANCEIRO.LISTAR'),await de('BUSP.FINANCEIRO.ABRIR')],[['FILTRARIA SO_A_PROPRIA_FILA 2'],['SEM_DADOS RESPONSAVEL_NAO_REGISTRADO 2']]);
+ // Aberto ao setor: as duas continuariam fazendo o que fazem hoje, sem ninguém na chefia.
+ ok(await c.op('ATE.DESTINO.GRAVAR','MESTRE',{unidade_id:C,itens:[{id:c.novo(),versao:0,servico:'BUSP.FINANCEIRO',modo:'EQUIPE_DO_SETOR'}]}));await limpar();
+ assert.deepEqual(await ler(),antes,'a resposta de hoje não muda');assert.deepEqual([await de('BUSP.FINANCEIRO.LISTAR'),await de('BUSP.FINANCEIRO.ABRIR')],[['PERMITIRIA FILA_DO_SETOR 2'],['PERMITIRIA FILA_DO_SETOR 2']]);
+ assert.equal((await um(c.db,'SELECT count(*) AS n FROM ate_chefias WHERE unidade_id=?1',C)).n,0);
+ // As duas confirmam o mesmo pedido: vale a primeira, e a segunda fica sabendo.
+ const confirmar=(p,k)=>c.fazer('BUSP.FINANCEIRO.CONFIRMAR',p,{id:BUSP.id,versao:1,recibo:anexo(id(k),'BUSP_RECIBO'),recolhimento:anexo(id(k+1),'BUSP_RECOLHIMENTO')});
+ ok(await confirmar('FINANCEIRO',20));const segunda=await confirmar('CONTADORA',30);assert.deepEqual([segunda.resposta,segunda.motivo],['CONFLITO','VERSAO_SUPERADA'],JSON.stringify(segunda));
+ assert.deepEqual(await de('BUSP.FINANCEIRO.CONFIRMAR'),['PERMITIRIA FILA_DO_SETOR 2']);
+ // Quem tem a permissão mas não é do setor: hoje entra, e a regra nova recusaria.
+ await c.regras({pessoa:PESSOA.DOCENTE},{'painel-financeiro':2});await limpar();ok(await c.fazer('BUSP.FINANCEIRO.ABRIR','DOCENTE',{id:BUSP.id}));assert.deepEqual(await de('BUSP.FINANCEIRO.ABRIR'),['RECUSARIA FORA_DO_SETOR 1']);
 });

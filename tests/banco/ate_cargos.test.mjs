@@ -183,17 +183,20 @@ test('Autorizações e pareceristas: só cadastro, com vigência, sem repetiçã
  const c=await cenario1A(t);const a=c.novo(),aut=x=>c.op('ATE.AUTORIZACAO.GRAVAR','MESTRE',x),par=x=>c.op('ATE.PARECERISTA.GRAVAR','MESTRE',x);
  ok(await aut({acao:'CONCEDER',id:a,versao:0,pessoa_id:PESSOA.SERVIDORA,tipo:'CONFERIR_IDENTIDADE',inicio:null,fim:null}));
  nao(await aut({acao:'CONCEDER',id:c.novo(),versao:0,pessoa_id:PESSOA.SERVIDORA,tipo:'CONFERIR_IDENTIDADE',inicio:em(3)}),'CONFLITO','AUTORIZACAO_JA_EXISTE');
- nao(await aut({acao:'CONCEDER',id:c.novo(),versao:0,pessoa_id:PESSOA.SERVIDOR,tipo:'RESPONDER_SOLICITANTE'}),'RECUSADO','CAMPO_INVALIDO','responder é do parecerista');
+ nao(await aut({acao:'CONCEDER',id:c.novo(),versao:0,pessoa_id:PESSOA.SERVIDOR,tipo:'RESPONDER_SOLICITANTE'}),'RECUSADO','CAMPO_INVALIDO','só existe a autorização de conferir identidade');
  nao(await aut({acao:'CONCEDER',id:c.novo(),versao:0,pessoa_id:SETOR.GRAD,tipo:'CONFERIR_IDENTIDADE'}),'CONFLITO','PESSOA_INEXISTENTE','CAR-R09');
  ok(await aut({acao:'ALTERAR',id:a,versao:1,fim:em(30)}));ok(await aut({acao:'ENCERRAR',id:a,versao:2}));nao(await aut({acao:'ENCERRAR',id:a,versao:3}),'CONFLITO','AUTORIZACAO_ENCERRADA');
- const p=c.novo(),novo=(x={})=>({acao:'CADASTRAR',id:p,versao:0,orgao:'COMISSAO_GRADUACAO',pessoa_id:PESSOA.DOCENTE,condicao:'TITULAR',titular_id:null,inicio:null,fim:em(300),responde_solicitante:false,...x});
+ const p=c.novo(),novo=(x={})=>({acao:'CADASTRAR',id:p,versao:0,orgao:'COMISSAO_GRADUACAO',pessoa_id:PESSOA.DOCENTE,condicao:'TITULAR',titular_id:null,inicio:null,fim:em(300),...x});
  nao(await par(novo({fim:null})),'RECUSADO','CAMPO_INVALIDO','mandato sem fim');nao(await par(novo({condicao:'SUBSTITUTA'})),'RECUSADO','CAMPO_INVALIDO','substituta sem titular');nao(await par(novo({orgao:'OUTRO_ORGAO'})),'CONFLITO','ORGAO_INEXISTENTE');nao(await par(novo({inicio:em(-1)})),'CONFLITO','INICIO_RETROATIVO');
  ok(await par(novo()));nao(await par(novo({id:c.novo()})),'CONFLITO','PARECERISTA_JA_CADASTRADA');
  ok(await par(novo({id:c.novo(),condicao:'SUBSTITUTA',titular_id:p,pessoa_id:PESSOA.TITULAR})));
- ok(await par({acao:'ALTERAR',id:p,versao:1,fim:em(200),responde_solicitante:true,afastada_inicio:em(5),afastada_fim:em(9)}));
- assert.deepEqual(await um(c.db,'SELECT responde_solicitante,responde_por_pessoa_id,responde_em,afastada_inicio_em FROM ate_pareceristas WHERE id=?1',p),{responde_solicitante:1,responde_por_pessoa_id:PESSOA.MESTRE,responde_em:AGORA,afastada_inicio_em:em(5)});
- ok(await par({acao:'ALTERAR',id:p,versao:2,fim:em(200),responde_solicitante:false}));
- assert.deepEqual(await um(c.db,'SELECT responde_por_pessoa_id,responde_em,afastada_inicio_em,versao FROM ate_pareceristas WHERE id=?1',p),{responde_por_pessoa_id:null,responde_em:null,afastada_inicio_em:null,versao:3});
+ // O parecer vai para a equipe: não há como autorizar resposta direta a quem pediu.
+ nao(await par(novo({id:c.novo(),pessoa_id:PESSOA.SERVIDORA,responde_solicitante:true})),'RECUSADO','CAMPO_INVALIDO');nao(await par({acao:'ALTERAR',id:p,versao:1,fim:em(200),responde_solicitante:true}),'RECUSADO','CAMPO_INVALIDO');
+ assert.equal((await sql(c.db,"SELECT name FROM pragma_table_info('ate_pareceristas') WHERE name LIKE 'responde%'")).length,0);
+ ok(await par({acao:'ALTERAR',id:p,versao:1,fim:em(200),afastada_inicio:em(5),afastada_fim:em(9)}));
+ assert.deepEqual(await um(c.db,'SELECT fim_em,afastada_inicio_em,versao FROM ate_pareceristas WHERE id=?1',p),{fim_em:em(200),afastada_inicio_em:em(5),versao:2});
+ ok(await par({acao:'ALTERAR',id:p,versao:2,fim:em(200)}));
+ assert.deepEqual(await um(c.db,'SELECT afastada_inicio_em,versao FROM ate_pareceristas WHERE id=?1',p),{afastada_inicio_em:null,versao:3});
  assert.equal((await um(c.db,'SELECT count(*) AS n FROM ate_autorizacoes')).n,1,'parecerista não vira autorização de conferir identidade');
  // Nenhum dos dois abre pedido nem dá cargo.
  for(const q of ['DOCENTE','SERVIDORA'])assert.deepEqual((await c.op('ATE.CARGOS.MEUS',q,{})).resultado.cargos,[]);

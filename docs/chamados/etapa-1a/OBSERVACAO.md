@@ -47,9 +47,10 @@ A lista vem em partes de 100 linhas, na mesma ordem toda vez. Se o portal estive
 | O que aparece | O que é | O que fazer |
 |---|---|---|
 | O serviço está sem setor | Configuração que falta | Aba Setor de cada serviço |
-| O setor está sem chefia em exercício | Configuração que falta | Aba Chefias |
+| O setor está sem chefia em exercício | Configuração que falta | Aba Chefias, ou marcar "Qualquer pessoa do setor" no serviço |
 | O pedido ainda não tem responsável | Esperado até a 1B, enquanto a chefia distribui | Nada, ou configurar um destino |
 | O pedido iria para outra pessoa | Destino diferente do uso real | Trocar o destino, se quem atendeu é quem deve atender |
+| O pedido fica com o setor, e a pessoa não tem vínculo nele | Pessoa de fora atendendo | Cadastrar o vínculo em Comunidade IPUSP, se ela atende pelo setor |
 | A permissão é só de consulta | Permissão diferente do uso real | Rever em Comunidade IPUSP |
 | Foi usada a conta do setor | Prática que a 1B recusará | Combinar o uso da conta pessoal |
 | Só a chefia ou só a administração fará isto | Esperado pela arquitetura | Avaliar um cargo, se a pessoa precisa mesmo fazer |

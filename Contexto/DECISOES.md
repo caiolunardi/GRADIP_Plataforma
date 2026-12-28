@@ -469,3 +469,16 @@ O responsável autorizou corrigir AUD-A01-01 e AUD-A01-04 no PR #153 e registrar
 O responsável aceitou a Frente A e integrou o PR #153, sem publicar. No mesmo dia autorizou exclusivamente a etapa 1A (mandato CHAMADOS-IMP-1A01): cargos, configuração e alcance em observação, com a chave desligada por padrão, até o PR em rascunho com as evidências. Uma validação operacional futura será controlada em produção, em janela própria, sem infraestrutura de homologação. Merge, publicação, migration remota, chave real, Frentes B e C e etapa 1B continuam sem autorização.
 
 Sobre a trava entre Graduação e Contabilidade, o responsável decidiu que **o mestre pode chefiar um setor**. O acesso amplo do mestre não conta como menu exclusivo. Ele só é recusado se tiver regra pessoal ou de setor para o Painel Financeiro, ou um cargo, do outro lado. Ver [rodada 231](rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md).
+
+## Chamados — parecer, etapa financeira do BUSP e regras da 1A (28/12/2026)
+
+Decisões do responsável, às 14h06 e às 14h09 de Brasília, depois de ver as telas da 1A:
+
+1. **O parecer vai para a equipe, e só a equipe responde ao solicitante.** Sai a opção de o parecerista responder direto ao aluno. Substitui, na arquitetura REV-02, a PAR-R06, a PAR-R07 e as telas `SOL-6.2`, `PAR-2.1`, `PAR-2.2` e a autorização para responder da `MES-3.2`. O pacote REV-02 fica como foi ratificado, e esta decisão prevalece.
+2. **A etapa financeira da 2ª via do BUSP é de qualquer pessoa cadastrada no serviço de apoio financeiro, chefe ou não.** Ela ganha o destino "Qualquer pessoa do setor" (DIS-R11). Setor em que todos os serviços usam esse destino não precisa de chefia.
+3. Só o responsável define chefias. Ele ocupará a chefia do GRADIP, e todos os pedidos do GRADIP começam em "A chefia distribui".
+4. **Prazo:** 10 dias úteis para aluno regular. Colação e diplomas têm prazo próprio. Pessoa externa poderá ter prazo **maior**, a desenhar quando os externos entrarem: hoje o prazo é por tipo de pedido, e não por quem pede.
+5. **Afastamento:** quem cobre recebe só os pedidos novos. Quem sai deixa os antigos em ordem.
+6. **Substituição da chefia:** confirmada como está, inclusive o bloqueio em um serviço suspender a substituição inteira naquele setor.
+
+Ver [rodada 233](rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md).

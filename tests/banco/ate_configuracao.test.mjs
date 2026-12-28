@@ -24,7 +24,7 @@ test('K-01: sem configurar nada, todo serviço vai a "a chefia distribui", com 1
  assert.deepEqual(r.parametros.map(p=>[p.codigo,p.valor,p.versao]),[['PRAZO_SETOR',10,0]]);assert.deepEqual(r.afastamentos,[]);
  // Pareceristas e autorizações também começam vazios, e não há rodízio.
  const m=(await c.op('ATE.CARGOS.CONSULTAR','MESTRE',{})).resultado;assert.deepEqual([m.pareceristas,m.autorizacoes],[[],[]]);
- assert.deepEqual((await sql(c.db,'SELECT codigo FROM ate_modos_destino ORDER BY 1')).map(x=>x.codigo),['CHEFIA_DISTRIBUI','PESSOA']);
+ assert.deepEqual((await sql(c.db,'SELECT codigo FROM ate_modos_destino ORDER BY 1')).map(x=>x.codigo),['CHEFIA_DISTRIBUI','EQUIPE_DO_SETOR','PESSOA']);
 });
 
 test('K-04 e CFG-R06: prazo zero, vazio ou fora do limite, pessoa sem edição, setor no lugar da pessoa e serviço alheio são recusados no servidor, e nada fica gravado',async t=>{
@@ -146,5 +146,39 @@ test('G-20 em paralelo: encerrar a substituição e registrar o afastamento ao m
 test('destinoPrevisto: a tabela da seção 3.2, sem banco',()=>{
  const f={setor:'s',modo:'PESSOA',pessoa:'p',pessoa_no_setor:1,pessoa_edita:1,afastada:0,cobertura:null,cobertura_no_setor:0,cobertura_edita:0,cobertura_afastada:0};const fora={...f,afastada:1,cobertura:'q',cobertura_no_setor:1,cobertura_edita:1};
  for(const [x,responsavel,motivo] of [[null,null,'SERVICO_SEM_SETOR'],[{...f,setor:null},null,'SERVICO_SEM_SETOR'],[{...f,modo:null},null,'CHEFIA_DISTRIBUI'],[{...f,modo:'CHEFIA_DISTRIBUI'},null,'CHEFIA_DISTRIBUI'],[f,'p','DIRETO'],[{...f,pessoa_no_setor:0},null,'PESSOA_SEM_ACESSO'],[{...f,pessoa_edita:0},null,'PESSOA_SEM_ACESSO'],
-  [{...f,afastada:1},null,'AFASTADA_SEM_COBERTURA'],[fora,'q','COBERTURA'],[{...fora,cobertura_edita:0},null,'COBERTURA_SEM_ACESSO'],[{...fora,cobertura_no_setor:0},null,'COBERTURA_SEM_ACESSO'],[{...fora,cobertura_afastada:1},null,'COBERTURA_AFASTADA'],[{...fora,pessoa_edita:0},null,'PESSOA_SEM_ACESSO']])assert.deepEqual(destinoPrevisto(x),{responsavel,motivo},JSON.stringify(x));
+  [{...f,afastada:1},null,'AFASTADA_SEM_COBERTURA'],[fora,'q','COBERTURA'],[{...fora,cobertura_edita:0},null,'COBERTURA_SEM_ACESSO'],[{...fora,cobertura_no_setor:0},null,'COBERTURA_SEM_ACESSO'],[{...fora,cobertura_afastada:1},null,'COBERTURA_AFASTADA'],[{...fora,pessoa_edita:0},null,'PESSOA_SEM_ACESSO'],
+  [{...f,modo:'EQUIPE_DO_SETOR',pessoa:null,alguem_edita:1},null,'EQUIPE_DO_SETOR'],[{...f,modo:'EQUIPE_DO_SETOR',pessoa:null,alguem_edita:0},null,'SETOR_SEM_QUEM_ATENDA']])assert.deepEqual(destinoPrevisto(x),{responsavel,motivo},JSON.stringify(x));
+});
+
+test('DIS-R11: "Qualquer pessoa do setor" serve à etapa financeira do BUSP sem chefia, só com quem tem vínculo e permissão no setor',async t=>{
+ const c=await cenario1A(t),C=SETOR.CONT,fin='BUSP.FINANCEIRO';
+ ok(await c.op('ATE.SERVICO.SETOR','MESTRE',{id:c.novo(),servico:fin,unidade_id:C,versao:0}));
+ const definir=(modo,versao,x={},quem='MESTRE')=>c.op('ATE.DESTINO.GRAVAR',quem,{unidade_id:C,itens:[{id:c.novo(),versao,servico:fin,modo,...x}]});
+ const ler=async()=>{const r=await c.op('ATE.CONFIG.CONSULTAR','MESTRE',{unidade_id:C});ok(r);return r.resultado.servicos.find(s=>s.codigo===fin);};
+ const setorNaTela=async()=>{const r=await c.op('ATE.CARGOS.CONSULTAR','MESTRE',{});ok(r);const u=r.resultado.setores.find(x=>x.id===C);return [u.servicos,u.com_chefia,u.precisa_chefia];};
+ assert.deepEqual(await setorNaTela(),[1,0,1],'enquanto a chefia distribui, o setor precisa de chefia');
+ // Sem chefia no setor, quem configura é a administração. A equipe do setor não.
+ nao(await definir('EQUIPE_DO_SETOR',0,{},'CONTADORA'),'NEGADO','SEM_CARGO_NO_SETOR');
+ nao(await definir('EQUIPE_DO_SETOR',0,{pessoa_id:PESSOA.CONTADORA}),'RECUSADO','CAMPO_INVALIDO','aberto ao setor não aponta pessoa');nao(await definir('CHEFIA_DISTRIBUI',0,{pessoa_id:PESSOA.CONTADORA}),'RECUSADO','CAMPO_INVALIDO');
+ ok(await definir('EQUIPE_DO_SETOR',0));assert.deepEqual(await setorNaTela(),[1,0,0],'aberto ao setor, o pedido não depende de chefia');
+ // A permissão dada só ao setor mostra o menu, mas não basta na 2ª via do BUSP: a tela avisa.
+ let s=await ler();assert.deepEqual([s.destino.modo,s.destino.pessoa_id,s.destino.versao,s.previsto.responsavel,s.previsto.motivo],['EQUIPE_DO_SETOR',null,1,null,'SETOR_SEM_QUEM_ATENDA']);
+ // Permissão pessoal para alguém de fora do setor também não resolve.
+ ok(await c.regras({pessoa:PESSOA.DOCENTE},{'painel-financeiro':2}));assert.equal((await ler()).previsto.motivo,'SETOR_SEM_QUEM_ATENDA');
+ ok(await c.regras({pessoa:PESSOA.CONTADORA},{'painel-financeiro':1}));assert.equal((await ler()).previsto.motivo,'SETOR_SEM_QUEM_ATENDA','só consulta não atende');
+ ok(await c.regras({pessoa:PESSOA.CONTADORA},{'painel-financeiro':2}));assert.equal((await ler()).previsto.motivo,'EQUIPE_DO_SETOR');
+ // O vínculo encerrado tira a pessoa da conta, mesmo com a permissão.
+ await c.db.prepare("UPDATE pes_vinculos SET encerrado_em=?1,motivo_encerramento='Saída fictícia' WHERE pessoa_id=?2").bind(AGORA.slice(0,10),PESSOA.CONTADORA).run();assert.equal((await ler()).previsto.motivo,'SETOR_SEM_QUEM_ATENDA');
+ // Volta a "a chefia distribui" como qualquer destino, com versão e histórico.
+ nao(await definir('CHEFIA_DISTRIBUI',0),'CONFLITO','VERSAO_SUPERADA');ok(await definir('CHEFIA_DISTRIBUI',1));assert.deepEqual(await setorNaTela(),[1,0,1]);
+ assert.deepEqual((await sql(c.db,"SELECT anterior_json,novo_json FROM ate_historico WHERE registro='DESTINO' ORDER BY id")).map(h=>[JSON.parse(h.anterior_json).modo,JSON.parse(h.novo_json).modo]),[['CHEFIA_DISTRIBUI','EQUIPE_DO_SETOR'],['EQUIPE_DO_SETOR','CHEFIA_DISTRIBUI']]);
+ // O banco recusa a combinação errada, mesmo fora da operação.
+ for(const [modo,pessoa] of [['EQUIPE_DO_SETOR',PESSOA.CONTADORA],['CHEFIA_DISTRIBUI',PESSOA.CONTADORA],['PESSOA',null]])await assert.rejects(c.db.prepare("INSERT INTO ate_destinos(id,unidade_id,servico_codigo,modo_codigo,pessoa_id,versao,inicio_em,fim_em,definido_por_pessoa_id) VALUES(?1,?2,'TRT',?3,?4,9,?5,?5,?6)").bind(c.novo(),G,modo,pessoa,AGORA,PESSOA.MESTRE).run(),/CHECK/);
+});
+
+test('DIS-R11: um setor com serviços nos dois jeitos continua precisando de chefia, e a chefia pode abrir um serviço à equipe',async t=>{
+ const c=await comChefia(t);
+ ok(await c.destino([{servico:'TRT',modo:'EQUIPE_DO_SETOR'},{servico:'HAB',modo:'PESSOA',pessoa_id:PESSOA.SERVIDORA}]));
+ const s=await c.servicos();assert.deepEqual([s.TRT.previsto.motivo,s.HAB.previsto.motivo,s.EXC.previsto.motivo],['EQUIPE_DO_SETOR','DIRETO','CHEFIA_DISTRIBUI']);
+ assert.equal((await c.op('ATE.CARGOS.CONSULTAR','MESTRE',{})).resultado.setores.find(u=>u.id===G).precisa_chefia,1);
 });

@@ -2,7 +2,7 @@
 
 Tudo aqui roda em D1 local descartável, com dados sintéticos e relógio controlado. **Nenhuma linha é observação real.** A semana em observação está pendente e tem [roteiro próprio](OBSERVACAO.md).
 
-Os resultados são das execuções locais de 27 e 28/12/2026, antes de cada commit. A última seção traz as correções da [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md) e o que foi repetido por causa delas. A CI e a validação em contêiner do SHA final ficam na descrição do PR. Elas repetem estes mesmos casos: não são casos a mais.
+Os resultados são das execuções locais de 27 e 28/12/2026, antes de cada commit. As duas últimas seções trazem as correções da [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md), as decisões da [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md) e o que foi repetido por causa delas. A CI e a validação em contêiner do SHA final ficam na descrição do PR. Elas repetem estes mesmos casos: não são casos a mais.
 
 **Comando:** `node --no-warnings --test tests/banco/<arquivo>`, salvo indicação. A coluna Caso traz o começo do nome do teste.
 
@@ -74,7 +74,7 @@ Os resultados são das execuções locais de 27 e 28/12/2026, antes de cada comm
 | Volta | Ligar, gravar, desligar e ligar de novo | `ate_chave` e navegador | Passou | Nenhuma linha criada, mudada ou apagada | — |
 | Telas | Jornadas MES-1 a MES-4, CHE-4 a CHE-7 e SUB-1 | `laboratorio/pessoas-reais/cargos.browser.test.mjs` | Passou | Tela e Worker reais locais. Inclui resposta perdida, conflito, teclado, foco, estado vazio e recarga | Chromium só. CHE-4.2, CHE-8 e a fila da substituta são de etapas seguintes |
 | Acessibilidade | axe nas telas novas, claro e escuro, 1366 e 390 px | Mesmo arquivo | Sem violação | Sem rolagem lateral | Não substitui leitor de tela com pessoa |
-| Módulo das telas | Datas, mensagens, rotas e menu | `node --test tests/frontend/chamados-1a.test.mjs` | 16 de 16 | Eram 10. Os 6 novos são das correções da rodada 232 | — |
+| Módulo das telas | Datas, mensagens, rotas e menu | `node --test tests/frontend/chamados-1a.test.mjs` | 18 de 18 | Eram 10. Seis são das correções da rodada 232 e dois, das decisões da rodada 233 | — |
 
 ## Testes que já existiam e mudaram
 
@@ -128,4 +128,19 @@ Cada caso novo rodou primeiro numa cópia do código revisado (`6917c32`) e depo
 
 **Repetido por causa das correções**, porque a regra comum de exercício do cargo e o cálculo do alcance mudaram: `ate_cargos`, `ate_configuracao`, `ate_segregacao`, `ate_chave`, `alcance_inventario`, `alcance_observacao` e P-02 com conta de chefia (106 de 106). Todos passaram, sem mudança nesses arquivos.
 
-**Herdado, sem repetir a prova:** expansão e volta da migration 0081, que não mudou. O inventário continua com 202 operações.
+**Herdado naquela rodada:** expansão e volta da migration 0081, que não tinha mudado. A rodada 233 mudou a migration e repetiu as duas.
+
+## Decisões do responsável (rodada 233)
+
+| Requisito | Caso | Arquivo | Resultado | Evidência | Limitação |
+|---|---|---|---|---|---|
+| DIS-R11, destino | Etapa financeira do BUSP com "Qualquer pessoa do setor" e sem chefia | `ate_configuracao` | Passou | Todo o setor atende. Sem ninguém com vínculo e permissão que funcione, Sem responsável. Pessoa junto com esse modo é recusada, e o banco também recusa | Destino previsto. Nenhum pedido recebe responsável na 1A |
+| DIS-R11, chefia | Setor com serviços nos dois jeitos | `ate_configuracao` | Passou | Continua precisando de chefia. A chefia pode abrir um serviço à equipe | — |
+| DIS-R11, alcance | Duas pessoas do apoio financeiro listam, abrem e confirmam. A segunda a confirmar o mesmo pedido é avisada | `alcance_observacao` | Passou | A observação conta "Continuaria igual". Quem tem o menu sem vínculo conta como fora do setor | A fila e o "quem pegou" são da 1B |
+| DIS-R11, regra | Chefia, mestre, conta de setor, consulta e relatório nesse modo | `alcance_observacao` | Passou | As regras de antes não mudam | — |
+| Parecer só para a equipe | Cadastro sem autorização para responder direto | `ate_cargos`, `ate_repeticao` | Passou | A operação, a tabela e o histórico não têm mais o campo | Pedir e dar parecer é da 2B |
+| Telas | Escolher o destino, efeito antes de salvar, aviso de quem falta, setor sem chefia e cadastro de parecerista | `node --test tests/frontend/chamados-1a.test.mjs` | Passou | 2 casos novos | — |
+| Jornada | Setor da Contabilidade sem chefia: marca o destino, vê que a permissão dada ao setor não basta, dá a permissão pessoal e vê "Todo o setor" | `laboratorio/pessoas-reais/cargos.browser.test.mjs` | Passou | axe sem violação e sem rolagem lateral em 1366 e 390 px, claro e escuro | Chromium só |
+| Expansão e volta | A 0081 nova sobre a base de 8 pessoas e 300 pedidos. O código da `main` sobre o banco com a 0081 nova | `ate_expansao` e suítes dos sete formulários | Passou | Nada existente muda. 106 de 106 na volta | Base sintética |
+
+**Repetido porque o catálogo de modos, o cadastro de pareceristas e a regra de alcance mudaram:** todas as suítes `ate_*`, `alcance_*`, as três que listam o catálogo do banco, P-02 e a suíte de tela completa. Casos que afirmavam a resposta direta do parecerista passaram a afirmar que ela não existe, por decisão do responsável. Nenhum outro caso foi afrouxado. O inventário continua com 202 operações.

@@ -39,7 +39,7 @@ flowchart BT
   ace -->|10| pes
   ate -->|1| ace
   ate -->|7| ins
-  ate -->|21| pes
+  ate -->|20| pes
   aud -->|4| ace
   aud -->|1| int
   aud -->|1| pes

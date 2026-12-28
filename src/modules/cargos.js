@@ -26,7 +26,7 @@ function chefias(d){
  const titulares=abertas(d.chefias).filter(c=>c.papel==='TITULAR');
  const linhas=u=>{const lista=titulares.filter(c=>c.unidade_id===u.id).sort((a,b)=>a.inicio.localeCompare(b.inicio));
   const definir=(texto)=>botao('nova-chefia',texto,{extra:`data-id="${esc(u.id)}"`,rotulo:`${texto} de ${u.sigla}`});
-  if(!lista.length)return [{atributos:`data-setor="${esc(u.sigla)}"`,celulas:[`${esc(u.sigla)}<small>${esc(u.nome)}</small>`,`Sem chefia${u.servicos?`<small class="ate-alerta">Recebe ${u.servicos===1?'1 tipo de pedido':u.servicos+' tipos de pedido'}. A próxima etapa exige chefia aqui.</small>`:''}`,'','',definir('Definir chefia')]}];
+  if(!lista.length)return [{atributos:`data-setor="${esc(u.sigla)}"`,celulas:[`${esc(u.sigla)}<small>${esc(u.nome)}</small>`,`Sem chefia${u.servicos&&!u.precisa_chefia?'<small>Qualquer pessoa do setor atende. Os pedidos não dependem de chefia.</small>':u.servicos?`<small class="ate-alerta">Recebe ${u.servicos===1?'1 tipo de pedido':u.servicos+' tipos de pedido'}. A próxima etapa exige chefia aqui.</small>`:''}`,'','',definir('Definir chefia')]}];
   const r=lista.map(c=>linhaDeChefia(u,c,d));
   if(!lista.some(c=>!c.fim)){r.at(-1).celulas[4]+=' '+definir('Programar a próxima chefia');}
   return r;};
@@ -67,15 +67,15 @@ function servicos(s){
 const CONDICAO={TITULAR:'Titular',SUBSTITUTA:'Substituição'};
 function pareceristas(d){
  const lista=d.pareceristas,vivas=abertas(lista),velhas=lista.filter(x=>x.situacao==='ENCERRADA');
- const linha=x=>({atributos:`data-parecerista="${esc(x.id)}"`,celulas:[`<strong>${esc(x.pessoa??'Pessoa retirada do cadastro')}</strong><small>${esc(d.orgaos.find(o=>o.codigo===x.orgao)?.nome??x.orgao)}</small>`,`${CONDICAO[x.condicao]}${x.titular?`<small>de ${esc(x.titular)}</small>`:''}`,esc(periodo(x.inicio,x.fim)),x.responde_solicitante?'Pode responder direto':'Só responde à equipe',`${selo(x.situacao)}${x.afastada_inicio?`<small>Em afastamento ${esc(periodo(x.afastada_inicio,x.afastada_fim))}</small>`:''}`,
+ const linha=x=>({atributos:`data-parecerista="${esc(x.id)}"`,celulas:[`<strong>${esc(x.pessoa??'Pessoa retirada do cadastro')}</strong><small>${esc(d.orgaos.find(o=>o.codigo===x.orgao)?.nome??x.orgao)}</small>`,`${CONDICAO[x.condicao]}${x.titular?`<small>de ${esc(x.titular)}</small>`:''}`,esc(periodo(x.inicio,x.fim)),`${selo(x.situacao)}${x.afastada_inicio?`<small>Em afastamento ${esc(periodo(x.afastada_inicio,x.afastada_fim))}</small>`:''}`,
   x.situacao==='ENCERRADA'?'':`${botao('editar-parecerista','Mudar',{extra:`data-id="${esc(x.id)}"`,rotulo:`Mudar o cadastro de ${x.pessoa}`})} ${botao('encerrar-parecerista','Encerrar',{extra:`data-id="${esc(x.id)}"`,rotulo:`Encerrar o cadastro de ${x.pessoa}`})}`]});
- const cols=['Pessoa','Condição','Período','Resposta','Situação',''];
- return `<div class="ate-topo"><p class="ate-nota">Aqui fica só o cadastro de quem poderá dar parecer. O pedido de parecer chega numa etapa seguinte. Ser parecerista não dá acesso a nenhum pedido.</p><button type="button" class="btn btn-primary" data-ate="novo-parecerista">Cadastrar parecerista</button></div>
+ const cols=['Pessoa','Condição','Período','Situação',''];
+ return `<div class="ate-topo"><p class="ate-nota">Aqui fica só o cadastro de quem poderá dar parecer. O pedido de parecer chega numa etapa seguinte. O parecer vai para a equipe, e só a equipe responde a quem pediu. Ser parecerista não dá acesso a nenhum pedido.</p><button type="button" class="btn btn-primary" data-ate="novo-parecerista">Cadastrar parecerista</button></div>
  ${vivas.length?tabela(cols,vivas.map(linha),'Pareceristas em vigor ou programados'):vazio('Nenhum parecerista cadastrado.')}${velhas.length?`<details class="ate-mais"><summary>Encerrados (${velhas.length})</summary>${tabela(cols,velhas.map(linha),'Pareceristas encerrados')}</details>`:''}`;
 }
 function janelaParecerista(s){
  const d=s.dados,j=s.janela,v=j.campos,x=j.tipo==='editar-parecerista'?d.pareceristas.find(p=>p.id===j.id):null,programada=x?.situacao==='PROGRAMADA';
- const orgao=v.orgao??x?.orgao??d.orgaos[0]?.codigo,condicao=v.condicao??x?.condicao??'TITULAR',inicio=v.inicio??(x?diaDe(x.inicio):hojeDe(d)),fim=v.fim??(x?ultimoDia(x.fim):''),responde=v.responde??Boolean(x?.responde_solicitante);
+ const orgao=v.orgao??x?.orgao??d.orgaos[0]?.codigo,condicao=v.condicao??x?.condicao??'TITULAR',inicio=v.inicio??(x?diaDe(x.inicio):hojeDe(d)),fim=v.fim??(x?ultimoDia(x.fim):'');
  const titulares=abertas(d.pareceristas).filter(p=>p.condicao==='TITULAR'&&p.orgao===orgao),quem=x?.pessoa??d.pessoas.find(p=>p.id===v.pessoa)?.nome;
  return janela(s,{id:'parecerista',kicker:'Pareceristas',titulo:x?'Mudar o cadastro de parecerista':'Cadastrar parecerista',subtitulo:x?`${x.pessoa}. Gravado agora: ${periodo(x.inicio,x.fim)}.`:'',confirmar:x?'Salvar mudança':'Cadastrar',
   corpo:`${x?'':`${campo('orgao','Órgão',`<select name="orgao" aria-label="Órgão" required>${d.orgaos.map(o=>opcao(o.codigo,o.nome,orgao)).join('')}</select>`)}
@@ -85,7 +85,6 @@ function janelaParecerista(s){
   ${campoData('inicio','Começa em',inicio,{min:x?(programada?amanhaDe(d):''):hojeDe(d),obrigatorio:true,travado:Boolean(x)&&!programada,dica:x&&!programada?'Já começou, então não muda mais.':''})}
   ${campoData('fim','Último dia',fim,{min:hojeDe(d),obrigatorio:true,dica:'O mandato precisa ter data para terminar.'})}
   ${x?.condicao==='TITULAR'?campoData('af_inicio','Em afastamento a partir de (opcional)',v.af_inicio??diaDe(x.afastada_inicio))+campoData('af_fim','Último dia do afastamento',v.af_fim??ultimoDia(x.afastada_fim)):''}
-  <label class="trt-check ate-check"><input type="checkbox" name="responde" ${responde?'checked':''}><span>Pode responder direto ao solicitante</span></label>
   ${efeito([`${quem??'A pessoa escolhida'} fica no cadastro de pareceristas${fim?`, de ${br(inicio)} a ${br(fim)}`:''}.`,'Ninguém recebe aviso, pedido ou acesso agora. O cadastro só será usado quando a etapa dos pareceres existir.'])}`});
 }
 
@@ -119,7 +118,8 @@ function janelaEncerrar(s){
 // ---- Observação ----
 const DECISAO={PERMITIRIA:['Continuaria igual','ok','A regra nova deixaria a pessoa fazer o que ela já faz.'],RECUSARIA:['Passaria a ser recusado','warning','Hoje funciona. Com a regra nova, seria recusado.'],FILTRARIA:['Veria só a própria fila','info','A lista de hoje mostra todos os pedidos. A nova mostraria só os da pessoa.'],SEM_DADOS:['Falta informação','info','Não dá para dizer o que a regra nova faria. O motivo diz o que falta.'],JA_NEGADO:['Já é recusado hoje','info','O portal recusou, com ou sem a regra nova.']};
 const MOTIVO={
- CHEFIA:['Quem fez está na chefia do setor.','Nada a fazer.'],MESTRE:['Quem fez é a administração do portal.','Nada a fazer.'],PROCESSO_NOVO:['A pessoa abriu um processo novo.','Nada a fazer.'],DESTINO_PREVISTO:['O pedido iria para esta pessoa.','Nada a fazer.'],
+ CHEFIA:['Quem fez está na chefia do setor.','Nada a fazer.'],MESTRE:['Quem fez é a administração do portal.','Nada a fazer.'],PROCESSO_NOVO:['A pessoa abriu um processo novo.','Nada a fazer.'],DESTINO_PREVISTO:['O pedido iria para esta pessoa.','Nada a fazer.'],FILA_DO_SETOR:['O pedido fica aberto para qualquer pessoa do setor.','Nada a fazer.'],
+ FORA_DO_SETOR:['O pedido fica com o setor, e a pessoa não tem vínculo nele.','Se ela atende pelo setor, cadastre o vínculo em Comunidade IPUSP.'],
  DESTINO_DE_OUTRA_PESSOA:['O pedido iria para outra pessoa.','Se quem atendeu é quem deve atender, mude o destino em Serviços e destinos.'],SOMENTE_LEITURA:['A permissão da pessoa no serviço é só de consulta.','Se ela atende pedidos, dê a permissão de alterar em Comunidade IPUSP.'],CONTA_DE_SETOR:['Foi usada a conta do setor, que não é de uma pessoa.','Combine que cada pessoa entre com a própria conta.'],EXCLUSIVA_DO_MESTRE:['Só a administração do portal fará isto.','Esperado.'],EXIGE_CHEFIA:['Só a chefia do setor fará isto.','Esperado. Se a pessoa precisa fazer, avalie um cargo.'],SO_A_PROPRIA_FILA:['A lista passará a mostrar só os pedidos da pessoa.','Esperado.'],
  SERVICO_SEM_SETOR:['O serviço está sem setor.','Configurar: aba Setor de cada serviço.'],SETOR_SEM_CHEFIA:['O setor está sem chefia em exercício.','Configurar: aba Chefias.'],RESPONSAVEL_NAO_REGISTRADO:['O pedido ainda não tem responsável. Só a próxima etapa grava isso.','Esperado enquanto a chefia distribui. Se já deveria ter destino, configure em Serviços e destinos.'],
  PEDIDO_NAO_LOCALIZADO:['O pedido não foi encontrado na hora de medir.','Investigar: pode ser defeito da medição.'],OPERACAO_SEM_DECLARACAO:['A operação é nova e não foi classificada.','Investigar: defeito do sistema, avisar quem desenvolve.'],
@@ -167,9 +167,9 @@ function enviarChefia(s){
 }
 function enviarParecerista(s){
  const j=s.janela,v=j.campos,d=s.dados;
- if(j.tipo==='novo-parecerista'){const condicao=v.condicao??'TITULAR';return ['ATE.PARECERISTA.GRAVAR',{acao:'CADASTRAR',id:j.id,versao:0,orgao:v.orgao??d.orgaos[0].codigo,pessoa_id:v.pessoa,condicao,titular_id:condicao==='SUBSTITUTA'?v.titular:null,inicio:inicioEscolhido(v.inicio??hojeDe(d),hojeDe(d)),fim:montarFim(v.fim),responde_solicitante:Boolean(v.responde)},'Parecerista no cadastro.'];}
+ if(j.tipo==='novo-parecerista'){const condicao=v.condicao??'TITULAR';return ['ATE.PARECERISTA.GRAVAR',{acao:'CADASTRAR',id:j.id,versao:0,orgao:v.orgao??d.orgaos[0].codigo,pessoa_id:v.pessoa,condicao,titular_id:condicao==='SUBSTITUTA'?v.titular:null,inicio:inicioEscolhido(v.inicio??hojeDe(d),hojeDe(d)),fim:montarFim(v.fim)},'Parecerista no cadastro.'];}
  const x=d.pareceristas.find(p=>p.id===j.id),afi=v.af_inicio??diaDe(x.afastada_inicio),aff=v.af_fim??ultimoDia(x.afastada_fim);
- return ['ATE.PARECERISTA.GRAVAR',{acao:'ALTERAR',id:x.id,versao:x.versao,inicio:v.inicio&&v.inicio!==diaDe(x.inicio)?inicioDoDia(v.inicio):null,fim:v.fim===undefined?x.fim:montarFim(v.fim),responde_solicitante:v.responde??Boolean(x.responde_solicitante),afastada_inicio:afi?inicioDoDia(afi):null,afastada_fim:aff?fimDoDia(aff):null},'Mudança salva.'];
+ return ['ATE.PARECERISTA.GRAVAR',{acao:'ALTERAR',id:x.id,versao:x.versao,inicio:v.inicio&&v.inicio!==diaDe(x.inicio)?inicioDoDia(v.inicio):null,fim:v.fim===undefined?x.fim:montarFim(v.fim),afastada_inicio:afi?inicioDoDia(afi):null,afastada_fim:aff?fimDoDia(aff):null},'Mudança salva.'];
 }
 function enviarAutorizacao(s){
  const j=s.janela,v=j.campos,d=s.dados;

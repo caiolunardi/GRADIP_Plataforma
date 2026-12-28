@@ -12,7 +12,7 @@ As regras estão em [REGRAS_DE_NEGOCIO.md, seção 5.19](../../REGRAS_DE_NEGOCIO
 | `ate_modos_destino`, `ate_parametros_tipos`, `ate_orgaos` | Catálogos: modos de destino, parâmetros numéricos com padrão e limites, órgãos de parecer | Migration |
 | `ate_servico_setores` | Setor que atende cada serviço, com vigência. Sem linha, vale a sigla inicial | Mestre |
 | `ate_chefias` | Titular e substituta de cada setor, com vigência e nome exibido do cargo | Mestre; a titular indica a substituição |
-| `ate_autorizacoes`, `ate_pareceristas` | Cadastro de quem poderá conferir identidade e dar parecer, com vigência | Mestre |
+| `ate_autorizacoes`, `ate_pareceristas` | Cadastro de quem poderá conferir identidade e dar parecer, com vigência. O parecer vai para a equipe: não há autorização para responder ao solicitante | Mestre |
 | `ate_destinos`, `ate_prazos`, `ate_parametros` | Destino, prazo de cada serviço e prazo do setor. Cada mudança é uma versão nova | Chefia em exercício ou mestre |
 | `ate_afastamentos` | Quem está fora, de quando a quando e quem cobre. Sem motivo | Chefia em exercício ou mestre |
 | `ate_historico` | Quem mudou o quê, em que papel, o valor antigo e o novo. Só acréscimo, por gatilho | Toda escrita do módulo |
@@ -66,7 +66,17 @@ As escritas usam o caminho comum do portal ([INTEGRIDADE_E_CONCORRENCIA.md](../.
 
 **Leitura da observação.** `ATE.OBSERVACAO.CONSULTAR` devolve `totais`, `grupos` e `ocorrencias` do período inteiro e até 100 `linhas`. `proxima` traz a posição para pedir a parte seguinte em `depois`. A ordem é a decisão e a identidade da linha, que não mudam com a contagem. A janela fica presa ao dia em que a leitura começou.
 
-## 6. Dependências
+## 6. Modos de destino
+
+| Modo | `pessoa_id` | Destino previsto |
+|---|---|---|
+| `CHEFIA_DISTRIBUI` | Vazio | Sem responsável até a chefia escolher |
+| `PESSOA` | Obrigatório | A pessoa, ou quem cobre o afastamento dela |
+| `EQUIPE_DO_SETOR` | Vazio | Todo o setor. Sem ninguém com vínculo e permissão de alterar, Sem responsável |
+
+O banco recusa a combinação errada, e a operação também. No `EQUIPE_DO_SETOR`, a regra de alcance em observação conta `FILA_DO_SETOR` para quem tem vínculo e edição e `FORA_DO_SETOR` para quem só tem o menu. A chefia e o mestre seguem as próprias regras. `ATE.CARGOS.CONSULTAR` devolve `precisa_chefia` por setor, falso só quando todos os serviços dele estão nesse modo.
+
+## 7. Dependências
 
 Lê `ins_unidades`, `pes_pessoas`, `pes_vinculos`, `ace_portal_acessos`, `ace_mestres` e `ace_identidades`. Reage a dois fatos:
 
@@ -75,6 +85,6 @@ Lê `ins_unidades`, `pes_pessoas`, `pes_vinculos`, `ace_portal_acessos`, `ace_me
 
 Um setor com cargo ou configuração guardada conta como setor em uso e não pode ser excluído.
 
-## 7. O que não está aqui
+## 8. O que não está aqui
 
 Responsável gravado no pedido, fila, transferência, distribuição, recusa por alcance, contagem de prazo, pedido de parecer e conferência de identidade. Os dados desta etapa só preparam as próximas.

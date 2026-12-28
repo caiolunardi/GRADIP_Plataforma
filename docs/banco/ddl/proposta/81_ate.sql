@@ -2,7 +2,7 @@
 -- DDL ANOTADO — FONTE DE MIGRATION · Chamados, etapa 1A
 -- Módulo ate · cargos, setor de cada serviço, destinos, prazos, afastamentos e observação do alcance.
 -- Estado: PROPOSTO. Migration: migrations/0081_ate_cargos_e_configuracao.sql
--- Natureza: EXPANSAO · Pacote: P4 · ADR: ADR-B007 · Regras: CAR-R01, CAR-R03, CAR-R04, CAR-R05, CAR-R06, CAR-R07, CAR-R08, CAR-R09, CAR-R10, CAR-R11, DIS-R01, DIS-R02, DIS-R03, DIS-R04, DIS-R09, DIS-R10, CFG-R02, CFG-R03, CFG-R04, CFG-R05, CFG-R06, PRZ-R01, ESC-R01, BUSP-R10. Mandato CHAMADOS-IMP-1A01, de 27/12/2026.
+-- Natureza: EXPANSAO · Pacote: P4 · ADR: ADR-B007 · Regras: CAR-R01, CAR-R03, CAR-R04, CAR-R05, CAR-R06, CAR-R07, CAR-R08, CAR-R09, CAR-R10, CAR-R11, DIS-R01, DIS-R02, DIS-R03, DIS-R04, DIS-R09, DIS-R10, DIS-R11, CFG-R02, CFG-R03, CFG-R04, CFG-R05, CFG-R06, PRZ-R01, ESC-R01, BUSP-R10. Mandato CHAMADOS-IMP-1A01, de 27/12/2026, e decisões do responsável de 28/12/2026.
 -- Registro: Cria o módulo ate (atendimento) só com a parte da etapa 1A: chefias e substituições, autorizações pontuais, pareceristas, setor de cada serviço, destino, prazo e parâmetro por setor, afastamentos, histórico próprio e a contagem da observação do alcance. Só acrescenta: nenhuma tabela existente muda, nenhum pedido ganha responsável e nenhum acesso é concedido. As operações só respondem com a chave CHAMADOS_1A ligada no Worker.
 -- =====================================================================
 
@@ -181,23 +181,20 @@ CREATE INDEX ate_autorizacoes_pessoa ON ate_autorizacoes (pessoa_id, tipo, inici
 -- @tabela ate_pareceristas
 -- @dominio Atendimento
 -- @modulo ate
--- @finalidade Quem pode dar parecer por um órgão, com mandato. A 1A só guarda o cadastro; pedir e dar parecer é da etapa 2B (seção 6.4).
+-- @finalidade Quem pode dar parecer por um órgão, com mandato. O parecer vai para a equipe, que responde ao solicitante. A 1A só guarda o cadastro; pedir e dar parecer é da etapa 2B (seção 6.4).
 -- @classe N1
 -- @retencao Permanente: encerrar fecha a vigência.
 -- @origem Novo (arquitetura dos chamados, seção 6.4).
 -- @consumidores Aba Pareceristas da tela Cargos.
 -- @alteracao Só por ATE.PARECERISTA.GRAVAR, no batch da auditoria.
 -- @exclusao Não.
--- @fk_sem_indice (cadastrada_por_pessoa_id), (encerrada_por_pessoa_id), (responde_por_pessoa_id): poucas linhas, e nenhuma consulta procura por quem cadastrou, encerrou ou autorizou.
+-- @fk_sem_indice (cadastrada_por_pessoa_id), (encerrada_por_pessoa_id): poucas linhas, e nenhuma consulta procura por quem cadastrou ou encerrou.
 CREATE TABLE ate_pareceristas (
   id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) || substr(id, 14, 1) || substr(id, 19, 1) || substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32), -- N0 | Identificador (UUID).
   orgao_codigo TEXT NOT NULL REFERENCES ate_orgaos (codigo), -- N0 | Órgão.
   pessoa_id TEXT NOT NULL REFERENCES pes_pessoas (id), -- N1 | Quem dá parecer: sempre uma pessoa (CAR-R09).
   condicao TEXT NOT NULL CHECK (condicao IN ('TITULAR', 'SUBSTITUTA')), -- N0 | Titular, ou substituta de uma titular.
   titular_id TEXT NULL REFERENCES ate_pareceristas (id), -- N0 | Na substituta, a titular substituída.
-  responde_solicitante INTEGER NOT NULL DEFAULT 0 CHECK (responde_solicitante IN (0, 1)), -- N0 | 1 = pode responder ao solicitante, quando o servidor também autorizar no pedido.
-  responde_por_pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Quem autorizou a resposta.
-  responde_em TEXT NULL CHECK (responde_em IS NULL OR responde_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Quando a resposta foi autorizada (UTC).
   afastada_inicio_em TEXT NULL CHECK (afastada_inicio_em IS NULL OR afastada_inicio_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Início do afastamento da titular (UTC), inclusivo; sem motivo.
   afastada_fim_em TEXT NULL CHECK (afastada_fim_em IS NULL OR afastada_fim_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Fim do afastamento da titular (UTC), exclusivo.
   inicio_em TEXT NOT NULL CHECK (inicio_em GLOB '????-??-??T??:??:??.???Z'), -- N1 | Início do mandato (UTC), inclusivo.
@@ -209,8 +206,6 @@ CREATE TABLE ate_pareceristas (
   versao INTEGER NOT NULL DEFAULT 1 CHECK (typeof(versao) = 'integer' AND versao >= 1), -- N0 | Concorrência otimista.
   CHECK (fim_em >= inicio_em),
   CHECK ((condicao = 'SUBSTITUTA') = (titular_id IS NOT NULL)),
-  CHECK ((responde_solicitante = 1) = (responde_por_pessoa_id IS NOT NULL)),
-  CHECK ((responde_por_pessoa_id IS NULL) = (responde_em IS NULL)),
   CHECK ((afastada_inicio_em IS NULL) = (afastada_fim_em IS NULL)),
   CHECK (afastada_inicio_em IS NULL OR (condicao = 'TITULAR' AND afastada_fim_em > afastada_inicio_em)),
   CHECK ((encerrada_em IS NULL) = (encerrada_por_pessoa_id IS NULL))
@@ -235,13 +230,14 @@ CREATE TABLE ate_destinos (
   unidade_id TEXT NOT NULL REFERENCES ins_unidades (id), -- N0 | Setor.
   servico_codigo TEXT NOT NULL REFERENCES ate_servicos (codigo), -- N0 | Serviço.
   modo_codigo TEXT NOT NULL REFERENCES ate_modos_destino (codigo), -- N0 | Modo do destino.
-  pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Pessoa do destino direto; NULL quando a chefia distribui.
+  pessoa_id TEXT NULL REFERENCES pes_pessoas (id), -- N1 | Pessoa do destino direto; NULL nos outros modos.
   versao INTEGER NOT NULL CHECK (typeof(versao) = 'integer' AND versao >= 1), -- N0 | Número da versão no setor e serviço (concorrência otimista).
   inicio_em TEXT NOT NULL CHECK (inicio_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Desde quando vale (UTC, relógio do banco).
   fim_em TEXT NULL CHECK (fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'), -- N0 | Quando outra versão tomou o lugar; NULL = vigente.
   definido_por_pessoa_id TEXT NOT NULL REFERENCES pes_pessoas (id), -- N1 | Quem definiu.
   UNIQUE (unidade_id, servico_codigo, versao),
-  CHECK ((modo_codigo = 'CHEFIA_DISTRIBUI' AND pessoa_id IS NULL) OR modo_codigo <> 'CHEFIA_DISTRIBUI')
+  CHECK (modo_codigo NOT IN ('CHEFIA_DISTRIBUI', 'EQUIPE_DO_SETOR') OR pessoa_id IS NULL),
+  CHECK (modo_codigo <> 'PESSOA' OR pessoa_id IS NOT NULL)
 );
 CREATE UNIQUE INDEX ate_destinos_vigente ON ate_destinos (unidade_id, servico_codigo) WHERE fim_em IS NULL; -- Um destino vigente por setor e serviço.
 CREATE INDEX ate_destinos_servico ON ate_destinos (servico_codigo, inicio_em); -- Chave estrangeira; destino de um serviço numa data.
@@ -417,6 +413,7 @@ INSERT INTO ate_servicos (codigo, nome, menu_id, lado, segue_calendario, setor_i
   ('SOL.IDENTIFICACAO', 'Identificação de cadastro dos formulários', 'pessoas', NULL, 0, 'GRADIP', 10);
 INSERT INTO ate_modos_destino (codigo, nome, exige_pessoa) VALUES
   ('CHEFIA_DISTRIBUI', 'A chefia distribui', 0),
+  ('EQUIPE_DO_SETOR', 'Qualquer pessoa do setor', 0),
   ('PESSOA', 'Direto para uma pessoa', 1);
 INSERT INTO ate_parametros_tipos (codigo, nome, unidade_medida, padrao, minimo, maximo) VALUES
   ('PRAZO_SETOR', 'Prazo do setor', 'DIAS_UTEIS', 10, 1, 365);

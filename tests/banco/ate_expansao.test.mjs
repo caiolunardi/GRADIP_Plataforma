@@ -48,7 +48,7 @@ test('0081: expansão sobre base preenchida só acrescenta; contagens, vínculos
   assert.ok(Object.keys(depois.esquema).filter(k=>!(k in antes.esquema)).every(k=>/^(table|index|trigger|view):ate_/.test(k)),'objeto novo fora do prefixo ate_');
   // Nenhuma atribuição automática: cargos, destinos, prazos e histórico vazios; só os catálogos vêm preenchidos.
   const cheias=Object.entries(depois.linhas).filter(([k,v])=>k.startsWith('ate_')&&v.length).map(([k,v])=>[k,v.length]);
-  assert.deepEqual(cheias,[['ate_modos_destino',2],['ate_orgaos',1],['ate_parametros_tipos',1],['ate_servicos',11]]);
+  assert.deepEqual(cheias,[['ate_modos_destino',3],['ate_orgaos',1],['ate_parametros_tipos',1],['ate_servicos',11]]);
   assert.equal((await um(db,"SELECT count(*) AS n FROM ace_perfil_operacoes WHERE operacao_codigo LIKE 'ATE.%'")).n,0,'nenhum perfil ganha as operações da 1A');
   assert.deepEqual(await sql(db,'PRAGMA foreign_key_check'),[]);assert.equal((await um(db,'PRAGMA quick_check')).quick_check,'ok');
   // Aplicar de novo não faz nada; o esquema é o mesmo da instalação limpa.

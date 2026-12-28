@@ -76,7 +76,7 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | ace (NUCLEO) | sis (TRANSVERSAL) | ace_operacoes (modulo_codigo) → sis_modulos; ace_perfis (modulo_codigo) → sis_modulos |
 | ate (DOMINIO) | ace (NUCLEO) | ate_observacoes (operacao_codigo) → ace_operacoes |
 | ate (DOMINIO) | ins (NUCLEO) | ate_afastamentos (unidade_id) → ins_unidades; ate_chefias (unidade_id) → ins_unidades; ate_destinos (unidade_id) → ins_unidades; ate_historico (unidade_id) → ins_unidades; ate_parametros (unidade_id) → ins_unidades; ate_prazos (unidade_id) → ins_unidades; ate_servico_setores (unidade_id) → ins_unidades |
-| ate (DOMINIO) | pes (NUCLEO) | ate_afastamentos (registrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (encerrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (cobertura_pessoa_id) → pes_pessoas; ate_afastamentos (pessoa_id) → pes_pessoas; ate_autorizacoes (concedida_por_pessoa_id) → pes_pessoas; ate_autorizacoes (encerrada_por_pessoa_id) → pes_pessoas; ate_autorizacoes (pessoa_id) → pes_pessoas; ate_chefias (concedida_por_pessoa_id) → pes_pessoas; ate_chefias (encerrada_por_pessoa_id) → pes_pessoas; ate_chefias (pessoa_id) → pes_pessoas; ate_destinos (definido_por_pessoa_id) → pes_pessoas; ate_destinos (pessoa_id) → pes_pessoas; ate_historico (pessoa_id) → pes_pessoas; ate_historico (autor_pessoa_id) → pes_pessoas; ate_parametros (definido_por_pessoa_id) → pes_pessoas; ate_pareceristas (cadastrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (encerrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (responde_por_pessoa_id) → pes_pessoas; ate_pareceristas (pessoa_id) → pes_pessoas; ate_prazos (definido_por_pessoa_id) → pes_pessoas; ate_servico_setores (definido_por_pessoa_id) → pes_pessoas |
+| ate (DOMINIO) | pes (NUCLEO) | ate_afastamentos (registrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (encerrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (cobertura_pessoa_id) → pes_pessoas; ate_afastamentos (pessoa_id) → pes_pessoas; ate_autorizacoes (concedida_por_pessoa_id) → pes_pessoas; ate_autorizacoes (encerrada_por_pessoa_id) → pes_pessoas; ate_autorizacoes (pessoa_id) → pes_pessoas; ate_chefias (concedida_por_pessoa_id) → pes_pessoas; ate_chefias (encerrada_por_pessoa_id) → pes_pessoas; ate_chefias (pessoa_id) → pes_pessoas; ate_destinos (definido_por_pessoa_id) → pes_pessoas; ate_destinos (pessoa_id) → pes_pessoas; ate_historico (pessoa_id) → pes_pessoas; ate_historico (autor_pessoa_id) → pes_pessoas; ate_parametros (definido_por_pessoa_id) → pes_pessoas; ate_pareceristas (cadastrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (encerrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (pessoa_id) → pes_pessoas; ate_prazos (definido_por_pessoa_id) → pes_pessoas; ate_servico_setores (definido_por_pessoa_id) → pes_pessoas |
 | aud (TRANSVERSAL) | ace (NUCLEO) | aud_eventos (sessao_id) → ace_sessoes; aud_eventos (ator_identidade_id) → ace_identidades; aud_eventos (operacao_codigo) → ace_operacoes; aud_navegacao (sessao_id) → ace_sessoes |
 | aud (TRANSVERSAL) | int (TRANSVERSAL) | aud_ancoras (tarefa_id) → int_tarefas |
 | aud (TRANSVERSAL) | pes (NUCLEO) | aud_eventos (ator_pessoa_id) → pes_pessoas |
@@ -657,7 +657,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), ate_afastamentos (registrado_por_pessoa_id), ate_afastamentos (encerrado_por_pessoa_id), ate_afastamentos (cobertura_pessoa_id), ate_afastamentos (pessoa_id), ate_autorizacoes (concedida_por_pessoa_id), ate_autorizacoes (encerrada_por_pessoa_id), ate_autorizacoes (pessoa_id), ate_chefias (concedida_por_pessoa_id), ate_chefias (encerrada_por_pessoa_id), ate_chefias (pessoa_id), ate_destinos (definido_por_pessoa_id), ate_destinos (pessoa_id), ate_historico (pessoa_id), ate_historico (autor_pessoa_id), ate_parametros (definido_por_pessoa_id), ate_pareceristas (cadastrada_por_pessoa_id), ate_pareceristas (encerrada_por_pessoa_id), ate_pareceristas (responde_por_pessoa_id), ate_pareceristas (pessoa_id), ate_prazos (definido_por_pessoa_id), ate_servico_setores (definido_por_pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_avais (registrado_por_pessoa_id), gh_ciclos (criado_por_pessoa_id), gh_ciclos (liberado_por_pessoa_id), gh_entregas (enviada_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), gh_ministrantes (retirado_por_pessoa_id), gh_ministrantes (declarado_por_pessoa_id), gh_ministrantes (pessoa_id), gh_publicacoes (retirada_por_pessoa_id), gh_publicacoes (publicada_por_pessoa_id), gh_turmas (fechada_por_pessoa_id), gh_turmas (alterada_por_pessoa_id), gh_turmas (turma_aberta_por_pessoa_id), gh_turmas (vagas_registradas_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), ate_afastamentos (registrado_por_pessoa_id), ate_afastamentos (encerrado_por_pessoa_id), ate_afastamentos (cobertura_pessoa_id), ate_afastamentos (pessoa_id), ate_autorizacoes (concedida_por_pessoa_id), ate_autorizacoes (encerrada_por_pessoa_id), ate_autorizacoes (pessoa_id), ate_chefias (concedida_por_pessoa_id), ate_chefias (encerrada_por_pessoa_id), ate_chefias (pessoa_id), ate_destinos (definido_por_pessoa_id), ate_destinos (pessoa_id), ate_historico (pessoa_id), ate_historico (autor_pessoa_id), ate_parametros (definido_por_pessoa_id), ate_pareceristas (cadastrada_por_pessoa_id), ate_pareceristas (encerrada_por_pessoa_id), ate_pareceristas (pessoa_id), ate_prazos (definido_por_pessoa_id), ate_servico_setores (definido_por_pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_avais (registrado_por_pessoa_id), gh_ciclos (criado_por_pessoa_id), gh_ciclos (liberado_por_pessoa_id), gh_entregas (enviada_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), gh_ministrantes (retirado_por_pessoa_id), gh_ministrantes (declarado_por_pessoa_id), gh_ministrantes (pessoa_id), gh_publicacoes (retirada_por_pessoa_id), gh_publicacoes (publicada_por_pessoa_id), gh_turmas (fechada_por_pessoa_id), gh_turmas (alterada_por_pessoa_id), gh_turmas (turma_aberta_por_pessoa_id), gh_turmas (vagas_registradas_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -7184,7 +7184,7 @@ Futura migration: `0080_gh_edicao_no_semestre.sql`. Linhas de referência semead
 
 ## 81_ate.sql
 
-Futura migration: `0081_ate_cargos_e_configuracao.sql`. Linhas de referência semeadas: ace_operacoes (13), ate_modos_destino (2), ate_orgaos (1), ate_parametros_tipos (1), ate_servicos (11), sis_modulos (1).
+Futura migration: `0081_ate_cargos_e_configuracao.sql`. Linhas de referência semeadas: ace_operacoes (13), ate_modos_destino (3), ate_orgaos (1), ate_parametros_tipos (1), ate_servicos (11), sis_modulos (1).
 
 ### ate_servicos
 
@@ -7492,7 +7492,7 @@ Regras citadas: CAR-R09. Decisões pendentes e lacunas citadas: —.
 |---|---|
 | Domínio | Atendimento |
 | Módulo | ate |
-| Finalidade | Quem pode dar parecer por um órgão, com mandato. A 1A só guarda o cadastro; pedir e dar parecer é da etapa 2B (seção 6.4). |
+| Finalidade | Quem pode dar parecer por um órgão, com mandato. O parecer vai para a equipe, que responde ao solicitante. A 1A só guarda o cadastro; pedir e dar parecer é da etapa 2B (seção 6.4). |
 | Classe | N1 |
 | Retenção | Permanente: encerrar fecha a vigência. |
 | Origem | Novo (arquitetura dos chamados, seção 6.4). |
@@ -7501,7 +7501,7 @@ Regras citadas: CAR-R09. Decisões pendentes e lacunas citadas: —.
 | Exclusão | Não. |
 | Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
 | Referenciada por | ate_pareceristas (titular_id) |
-| Chave estrangeira sem índice (exceção declarada) | (cadastrada_por_pessoa_id), (encerrada_por_pessoa_id), (responde_por_pessoa_id): poucas linhas, e nenhuma consulta procura por quem cadastrou, encerrou ou autorizou. |
+| Chave estrangeira sem índice (exceção declarada) | (cadastrada_por_pessoa_id), (encerrada_por_pessoa_id): poucas linhas, e nenhuma consulta procura por quem cadastrou ou encerrou. |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -7510,9 +7510,6 @@ Regras citadas: CAR-R09. Decisões pendentes e lacunas citadas: —.
 | `pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem dá parecer: sempre uma pessoa (CAR-R09). |
 | `condicao` | TEXT | não |  |  | N0 | Titular, ou substituta de uma titular. |
 | `titular_id` | TEXT | sim |  | FK → ate_pareceristas.id | N0 | Na substituta, a titular substituída. |
-| `responde_solicitante` | INTEGER | não | 0 |  | N0 | 1 = pode responder ao solicitante, quando o servidor também autorizar no pedido. |
-| `responde_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem autorizou a resposta. |
-| `responde_em` | TEXT | sim |  |  | N1 | Quando a resposta foi autorizada (UTC). |
 | `afastada_inicio_em` | TEXT | sim |  |  | N1 | Início do afastamento da titular (UTC), inclusivo; sem motivo. |
 | `afastada_fim_em` | TEXT | sim |  |  | N1 | Fim do afastamento da titular (UTC), exclusivo. |
 | `inicio_em` | TEXT | não |  |  | N1 | Início do mandato (UTC), inclusivo. |
@@ -7527,8 +7524,6 @@ Regras citadas: CAR-R09. Decisões pendentes e lacunas citadas: —.
 
 - `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
 - `condicao`: `condicao IN ('TITULAR', 'SUBSTITUTA')`
-- `responde_solicitante`: `responde_solicitante IN (0, 1)`
-- `responde_em`: `responde_em IS NULL OR responde_em GLOB '????-??-??T??:??:??.???Z'`
 - `afastada_inicio_em`: `afastada_inicio_em IS NULL OR afastada_inicio_em GLOB '????-??-??T??:??:??.???Z'`
 - `afastada_fim_em`: `afastada_fim_em IS NULL OR afastada_fim_em GLOB '????-??-??T??:??:??.???Z'`
 - `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
@@ -7538,8 +7533,6 @@ Regras citadas: CAR-R09. Decisões pendentes e lacunas citadas: —.
 - `versao`: `typeof(versao) = 'integer' AND versao >= 1`
 - tabela: `CHECK (fim_em >= inicio_em)`
 - tabela: `CHECK ((condicao = 'SUBSTITUTA') = (titular_id IS NOT NULL))`
-- tabela: `CHECK ((responde_solicitante = 1) = (responde_por_pessoa_id IS NOT NULL))`
-- tabela: `CHECK ((responde_por_pessoa_id IS NULL) = (responde_em IS NULL))`
 - tabela: `CHECK ((afastada_inicio_em IS NULL) = (afastada_fim_em IS NULL))`
 - tabela: `CHECK (afastada_inicio_em IS NULL OR (condicao = 'TITULAR' AND afastada_fim_em > afastada_inicio_em))`
 - tabela: `CHECK ((encerrada_em IS NULL) = (encerrada_por_pessoa_id IS NULL))`
@@ -7548,7 +7541,6 @@ Regras citadas: CAR-R09. Decisões pendentes e lacunas citadas: —.
 |---|---|---|---|
 | (cadastrada_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
 | (encerrada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
-| (responde_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (titular_id) | ate_pareceristas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
 | (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
 | (orgao_codigo) | ate_orgaos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
@@ -7584,7 +7576,7 @@ Regras citadas: CAR-R09. Decisões pendentes e lacunas citadas: —.
 | `unidade_id` | TEXT | não |  | FK → ins_unidades.id | N0 | Setor. |
 | `servico_codigo` | TEXT | não |  | FK → ate_servicos.codigo | N0 | Serviço. |
 | `modo_codigo` | TEXT | não |  | FK → ate_modos_destino.codigo | N0 | Modo do destino. |
-| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa do destino direto; NULL quando a chefia distribui. |
+| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa do destino direto; NULL nos outros modos. |
 | `versao` | INTEGER | não |  |  | N0 | Número da versão no setor e serviço (concorrência otimista). |
 | `inicio_em` | TEXT | não |  |  | N0 | Desde quando vale (UTC, relógio do banco). |
 | `fim_em` | TEXT | sim |  |  | N0 | Quando outra versão tomou o lugar; NULL = vigente. |
@@ -7597,7 +7589,8 @@ Regras citadas: CAR-R09. Decisões pendentes e lacunas citadas: —.
 - `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
 - `fim_em`: `fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'`
 - tabela: `UNIQUE (unidade_id, servico_codigo, versao)`
-- tabela: `CHECK ((modo_codigo = 'CHEFIA_DISTRIBUI' AND pessoa_id IS NULL) OR modo_codigo <> 'CHEFIA_DISTRIBUI')`
+- tabela: `CHECK (modo_codigo NOT IN ('CHEFIA_DISTRIBUI', 'EQUIPE_DO_SETOR') OR pessoa_id IS NULL)`
+- tabela: `CHECK (modo_codigo <> 'PESSOA' OR pessoa_id IS NOT NULL)`
 
 | Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
 |---|---|---|---|

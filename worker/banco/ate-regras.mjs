@@ -97,7 +97,11 @@ export const papelNoSetor=t=>`(CASE WHEN ${exerceCargo(PESSOA_DA_CONTA,'$setor',
 // substitui não indica outra pessoa (CAR-R05).
 export const papelQueIndica=t=>`(CASE WHEN ${exerceCargo(PESSOA_DA_CONTA,'$setor','TITULAR',t)} THEN 'TITULAR' WHEN ${mestreDaConta} THEN 'MESTRE' END)`;
 
-// ---- Destino previsto de um pedido novo (DIS-R01, DIS-R02, DIS-R09) ----
+// ---- Destino previsto de um pedido novo (DIS-R01, DIS-R02, DIS-R09, DIS-R11) ----
+// Três modos: a chefia distribui, direto para uma pessoa, e aberto a qualquer
+// pessoa do setor, que não depende de chefia para ser atendido.
+export const MODOS_DE_DESTINO=['CHEFIA_DISTRIBUI','PESSOA','EQUIPE_DO_SETOR'];
+export const abertoAoSetor=f=>f?.modo==='EQUIPE_DO_SETOR';
 // Os fatos de um serviço s (linha de ate_servicos com o setor em v) no
 // instante t. A decisão é de destinoPrevisto, sem SQL, para poder ser
 // conferida sozinha.
@@ -106,12 +110,13 @@ const cobertura=(p,t)=>`(SELECT af.cobertura_pessoa_id FROM ate_afastamentos AS 
 export function fatosDoDestinoSql({servico='s.codigo',menu='s.menu_id',setor='v.unidade_id',t,quando=t}){
  const d=`FROM ate_destinos AS dd WHERE dd.unidade_id=${setor} AND dd.servico_codigo=${servico} AND ${emVigor('dd',quando)}`;
  const p=`(SELECT dd.pessoa_id ${d})`;const c=caminhoDaColuna(menu);const cob=cobertura(p,quando);
- return `json_object('setor',${setor},'modo',(SELECT dd.modo_codigo ${d}),'pessoa',${p},'pessoa_no_setor',${vinculoNoSetor(p,setor)},'pessoa_edita',${temEdicao(p,c)},'afastada',${afastada(p,quando)},'cobertura',${cob},'cobertura_no_setor',${vinculoNoSetor(cob,setor)},'cobertura_edita',${temEdicao(cob,c)},'cobertura_afastada',${afastada(cob,quando)})`;
+ return `json_object('setor',${setor},'modo',(SELECT dd.modo_codigo ${d}),'pessoa',${p},'pessoa_no_setor',${vinculoNoSetor(p,setor)},'pessoa_edita',${temEdicao(p,c)},'afastada',${afastada(p,quando)},'cobertura',${cob},'cobertura_no_setor',${vinculoNoSetor(cob,setor)},'cobertura_edita',${temEdicao(cob,c)},'cobertura_afastada',${afastada(cob,quando)},'alguem_edita',CASE WHEN (SELECT dd.modo_codigo ${d})='EQUIPE_DO_SETOR' THEN EXISTS(SELECT 1 FROM pes_vinculos AS ve WHERE ve.unidade_id=${setor} AND ${vinculoNoSetor('ve.pessoa_id',setor)} AND ${temEdicao('ve.pessoa_id',c)}) END)`;
 }
 export function destinoPrevisto(f){
  const sem=motivo=>({responsavel:null,motivo});
  if(!f?.setor)return sem('SERVICO_SEM_SETOR');
  if(!f.modo||f.modo==='CHEFIA_DISTRIBUI')return sem('CHEFIA_DISTRIBUI');
+ if(abertoAoSetor(f))return sem(f.alguem_edita?'EQUIPE_DO_SETOR':'SETOR_SEM_QUEM_ATENDA');
  if(!f.pessoa||!f.pessoa_no_setor||!f.pessoa_edita)return sem('PESSOA_SEM_ACESSO');
  if(!f.afastada)return {responsavel:f.pessoa,motivo:'DIRETO'};
  if(!f.cobertura)return sem('AFASTADA_SEM_COBERTURA');

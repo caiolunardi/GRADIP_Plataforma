@@ -1,6 +1,6 @@
 # Sistema de chamados
 
-**28/12/2026.** A Frente A foi aceita e integrada à `main` em 27/12 ([PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153)), sem publicação. A [etapa 1A](etapa-1a/README.md) está implementada, com os quatro achados da revisão corrigidos, e volta para a revisão independente. Retome pela [rodada 232](../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md). Nada foi publicado, nenhuma chave foi ligada e a semana de observação está pendente. Frentes B e C, etapa 1B e seguintes não estão autorizadas.
+**28/12/2026.** A Frente A foi aceita e integrada à `main` em 27/12 ([PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153)), sem publicação. A [etapa 1A](etapa-1a/README.md) está implementada, com os quatro achados da revisão corrigidos e duas decisões do responsável aplicadas em 28/12, e volta para a revisão independente. Retome pela [rodada 233](../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md). Nada foi publicado, nenhuma chave foi ligada e a semana de observação está pendente. Frentes B e C, etapa 1B e seguintes não estão autorizadas.
 
 | Documento | Para quê |
 | --- | --- |
@@ -32,6 +32,9 @@ O pacote CHAMADOS-REV-02 foi preservado byte a byte nos arquivos textuais/maquet
 | Entra na página Pedidos como o tipo "Outros": texto livre, com fila, número e prazo | 24/12/2026 |
 | O aluno começa sempre em Pedidos. Os formulários existentes continuam como estão e continuam pedindo login | 24/12/2026 |
 | Exemplo de externo: alguém formado em 1980 que precisa do histórico escolar | 24/12/2026 |
+| O parecer vai para a equipe, e só a equipe responde a quem pediu. Prevalece sobre a resposta direta da arquitetura REV-02 | 28/12/2026 |
+| A etapa financeira da 2ª via do BUSP é de qualquer pessoa cadastrada no apoio financeiro, chefe ou não | 28/12/2026 |
+| Pessoa externa poderá ter prazo maior que os 10 dias úteis do aluno regular | 28/12/2026 |
 | Cancelamento de matrícula e encerramento de habilitação ficam por e-mail até o "Outros" existir | 24/12/2026 |
 | Até lá, a página Pedidos mostra "Não achou o que precisa? Fale com o atendimento" | 24/12/2026 |
 

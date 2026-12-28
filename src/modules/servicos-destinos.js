@@ -42,22 +42,26 @@ export function hojeIria(x,d){
  const p=x.previsto,destino=x.destino.pessoa??'A pessoa escolhida',ate=pessoaDe(d,x.destino.pessoa_id)?.afastada_ate;
  if(p.motivo==='DIRETO')return ['ok',p.nome,''];
  if(p.motivo==='COBERTURA')return ['ok',p.nome,`Cobre ${destino}${ate?` até ${br(ultimoDia(ate))}`:''}.`];
- return ['warning','Sem responsável',{CHEFIA_DISTRIBUI:'A chefia escolhe quem atende.',PESSOA_SEM_ACESSO:`Pessoa sem acesso: ${destino} não pode alterar este serviço ou saiu do setor.`,AFASTADA_SEM_COBERTURA:`${destino} está em afastamento e ninguém cobre.`,COBERTURA_SEM_ACESSO:`${destino} está em afastamento e quem cobre é uma pessoa sem acesso.`,COBERTURA_AFASTADA:`${destino} e quem cobre estão em afastamento.`,SERVICO_SEM_SETOR:'O serviço está sem setor.'}[p.motivo]??''];
+ if(p.motivo==='EQUIPE_DO_SETOR')return ['ok','Todo o setor','Qualquer pessoa do setor com a permissão de alterar pode atender.'];
+ return ['warning','Sem responsável',{SETOR_SEM_QUEM_ATENDA:'Ninguém do setor tem a permissão de alterar este serviço. Ela é dada a cada pessoa, em Comunidade IPUSP.',CHEFIA_DISTRIBUI:'A chefia escolhe quem atende.',PESSOA_SEM_ACESSO:`Pessoa sem acesso: ${destino} não pode alterar este serviço ou saiu do setor.`,AFASTADA_SEM_COBERTURA:`${destino} está em afastamento e ninguém cobre.`,COBERTURA_SEM_ACESSO:`${destino} está em afastamento e quem cobre é uma pessoa sem acesso.`,COBERTURA_AFASTADA:`${destino} e quem cobre estão em afastamento.`,SERVICO_SEM_SETOR:'O serviço está sem setor.'}[p.motivo]??''];
 }
-const rotuloDestino=(d,modo,id)=>modo==='CHEFIA_DISTRIBUI'?'A chefia distribui':pessoaDe(d,id)?.nome??'Pessoa que saiu do setor';
+// O valor da lista: o modo, ou a pessoa quando o destino é direto.
+const SEM_PESSOA={CHEFIA_DISTRIBUI:'A chefia distribui',EQUIPE_DO_SETOR:'Qualquer pessoa do setor'};
+const valorDoDestino=x=>x.destino.modo==='PESSOA'?x.destino.pessoa_id:x.destino.modo;
+const rotuloDestino=(d,modo,id)=>SEM_PESSOA[modo]??pessoaDe(d,id)?.nome??'Pessoa que saiu do setor';
 function distribuicao(s){
  const d=s.dados;
  if(!d.servicos.length)return vazio('Este setor não recebe nenhum tipo de pedido. Quem define isso é a administração do portal, em Cargos.');
  const mudancas=d.servicos.filter(x=>s.destinos[x.codigo]);
  const linhas=d.servicos.map(x=>{
-  const v=s.destinos[x.codigo]??(x.destino.modo==='PESSOA'?x.destino.pessoa_id:'CHEFIA_DISTRIBUI'),[cor,quem,porque]=hojeIria(x,d);
+  const v=s.destinos[x.codigo]??valorDoDestino(x),[cor,quem,porque]=hojeIria(x,d);
   const pode=d.pessoas.filter(p=>p.edita.includes(x.codigo)),semAcesso=d.pessoas.filter(p=>!p.edita.includes(x.codigo));
-  const saiu=v!=='CHEFIA_DISTRIBUI'&&!pessoaDe(d,v);
+  const saiu=!SEM_PESSOA[v]&&!pessoaDe(d,v);
   return {atributos:`data-servico-linha="${esc(x.codigo)}"`,celulas:[esc(x.nome),
-   `<select id="ate-destino-${esc(x.codigo)}" data-ate-campo="destino" data-servico="${esc(x.codigo)}" aria-label="Pedido novo de ${esc(x.nome)} vai para">${opcao('CHEFIA_DISTRIBUI','A chefia distribui',v)}${pode.length?`<optgroup label="Pessoas do setor">${pode.map(p=>opcao(p.id,p.nome+(p.afastada_ate?` (em afastamento até ${br(ultimoDia(p.afastada_ate))})`:''),v)).join('')}</optgroup>`:''}${semAcesso.length||saiu?`<optgroup label="Pessoa sem acesso">${semAcesso.map(p=>opcao(p.id,`${p.nome} · Pessoa sem acesso`,v,'disabled')).join('')}${saiu?opcao(v,`${x.destino.pessoa??'Pessoa que saiu do setor'} · Pessoa sem acesso`,v,'disabled'):''}</optgroup>`:''}</select>`,
+   `<select id="ate-destino-${esc(x.codigo)}" data-ate-campo="destino" data-servico="${esc(x.codigo)}" aria-label="Pedido novo de ${esc(x.nome)} vai para">${Object.entries(SEM_PESSOA).map(([k,t])=>opcao(k,t,v)).join('')}${pode.length?`<optgroup label="Pessoas do setor">${pode.map(p=>opcao(p.id,p.nome+(p.afastada_ate?` (em afastamento até ${br(ultimoDia(p.afastada_ate))})`:''),v)).join('')}</optgroup>`:''}${semAcesso.length||saiu?`<optgroup label="Pessoa sem acesso">${semAcesso.map(p=>opcao(p.id,`${p.nome} · Pessoa sem acesso`,v,'disabled')).join('')}${saiu?opcao(v,`${x.destino.pessoa??'Pessoa que saiu do setor'} · Pessoa sem acesso`,v,'disabled'):''}</optgroup>`:''}</select>`,
    `<span class="state state-${cor}">${esc(quem)}</span>${porque?`<small>${esc(porque)}</small>`:''}`,x.destino.inicio?esc(dataHora(x.destino.inicio)):'Valor inicial']};});
- return `<p class="ate-nota">Escolha para quem vai cada tipo de pedido novo. Só pode receber quem tem a permissão de alterar no serviço, dada em Comunidade IPUSP.</p>${tabela(['Tipo de pedido','Pedido novo vai para','Hoje iria para','Vale desde'],linhas,'Destino dos pedidos novos')}
- ${mudancas.length?efeito([...mudancas.map(x=>{const v=s.destinos[x.codigo];return `${x.nome}: de "${rotuloDestino(d,x.destino.modo,x.destino.pessoa_id)}" para "${rotuloDestino(d,v==='CHEFIA_DISTRIBUI'?v:'PESSOA',v)}".`;}),'Vale para os pedidos novos. Os que já chegaram não mudam de mão.']):''}
+ return `<p class="ate-nota">Escolha para quem vai cada tipo de pedido novo. Em "Qualquer pessoa do setor", o pedido fica aberto para todos e não espera a chefia. Só pode atender quem tem a permissão de alterar no serviço, dada em Comunidade IPUSP.</p>${tabela(['Tipo de pedido','Pedido novo vai para','Hoje iria para','Vale desde'],linhas,'Destino dos pedidos novos')}
+ ${mudancas.length?efeito([...mudancas.map(x=>{const v=s.destinos[x.codigo];return `${x.nome}: de "${rotuloDestino(d,x.destino.modo,x.destino.pessoa_id)}" para "${rotuloDestino(d,SEM_PESSOA[v]?v:'PESSOA',v)}".`;}),'Vale para os pedidos novos. Os que já chegaram não mudam de mão.']):''}
  <div class="ate-salvar"><p>Vale para os pedidos novos. A distribuição automática só começa na próxima etapa.</p>${mudancas.length?botao('desfazer','Desfazer'):''}<button type="button" class="btn btn-primary" data-ate="salvar-destinos" ${mudancas.length?'':'disabled'}>Salvar distribuição</button></div>`;
 }
 
@@ -133,7 +137,7 @@ function cabecalho(s){
  const lista=setoresDaConta(s.meus),d=s.dados,meu=s.meus.cargos.find(c=>c.exerce&&c.unidade_id===s.unidade);
  const papel=d?.papel==='TITULAR'?`Você está na chefia deste setor ${meu?periodo(meu.inicio,meu.fim):''}.`:d?.papel==='SUBSTITUTA'?`Você está substituindo a chefia deste setor ${meu?periodo(meu.inicio,meu.fim):''}.`:d?.papel==='MESTRE'?'Você está vendo como administração do portal.':'';
  const setor=lista.find(u=>u.id===s.unidade);
- return `<div class="ate-topo ate-setor">${lista.length>1?`<label class="field" for="ate-unidade"><span>Setor</span><select id="ate-unidade" data-ate-campo="unidade">${lista.map(u=>opcao(u.id,`${u.sigla} · ${u.nome}`,s.unidade)).join('')}</select></label>`:`<h2>${esc(setor?`${setor.sigla} · ${setor.nome}`:'')}</h2>`}<p>${esc(papel)}</p></div>${d&&!d.chefias.some(emEfeito)?'<p class="notice notice-warning" role="note">Este setor está sem chefia em exercício. O que for configurado fica guardado, mas a próxima etapa exige uma chefia aqui.</p>':''}${d?coberturaAAjustar(d):''}`;
+ return `<div class="ate-topo ate-setor">${lista.length>1?`<label class="field" for="ate-unidade"><span>Setor</span><select id="ate-unidade" data-ate-campo="unidade">${lista.map(u=>opcao(u.id,`${u.sigla} · ${u.nome}`,s.unidade)).join('')}</select></label>`:`<h2>${esc(setor?`${setor.sigla} · ${setor.nome}`:'')}</h2>`}<p>${esc(papel)}</p></div>${d&&!d.chefias.some(emEfeito)&&d.servicos.some(x=>x.destino.modo!=='EQUIPE_DO_SETOR')?'<p class="notice notice-warning" role="note">Este setor está sem chefia em exercício. O que for configurado fica guardado, mas a próxima etapa exige uma chefia aqui, a não ser que todos os tipos de pedido fiquem com "Qualquer pessoa do setor".</p>':''}${d?coberturaAAjustar(d):''}`;
 }
 // A chefia vê em qualquer aba que a cobertura dela não vale; o motivo fica na
 // linha da substituição.
@@ -179,7 +183,7 @@ export const telaServicosDestinos={
  // O que já está gravado, ou saiu do setor, deixa de ser mudança pendente.
  aoCarregar(s){
   const d=s.dados;if(!d)return;
-  for(const k of Object.keys(s.destinos)){const x=d.servicos.find(i=>i.codigo===k);if(!x||s.destinos[k]===(x.destino.modo==='PESSOA'?x.destino.pessoa_id:'CHEFIA_DISTRIBUI'))delete s.destinos[k];}
+  for(const k of Object.keys(s.destinos)){const x=d.servicos.find(i=>i.codigo===k);if(!x||s.destinos[k]===valorDoDestino(x))delete s.destinos[k];}
   for(const k of Object.keys(s.prazos)){const x=d.servicos.find(i=>i.codigo===k);if(!x||mesmoPrazo(s.prazos[k],prazoAtual(x)))delete s.prazos[k];}
   if(s.prazoSetor!==null&&Number(s.prazoSetor)===prazoDoSetor(d).valor)s.prazoSetor=null;
  },
@@ -187,14 +191,14 @@ export const telaServicosDestinos={
  descartar(s){s.destinos={};s.prazos={};s.prazoSetor=null;s.ids={};},
  acoes:{
   desfazer(_b,ctx){ctx.descartar();ctx.paint();},
-  'salvar-destinos'(_b,ctx){const s=ctx.s,itens=s.dados.servicos.filter(x=>s.destinos[x.codigo]).map(x=>{const v=s.destinos[x.codigo],direto=v!=='CHEFIA_DISTRIBUI';return {id:idDe(s,'D'+x.codigo,ctx),servico:x.codigo,versao:x.destino.versao,modo:direto?'PESSOA':v,pessoa_id:direto?v:null};});if(itens.length)void ctx.salvar('ATE.DESTINO.GRAVAR',{unidade_id:s.dados.setor.id,itens},{ok:'Distribuição salva. Vale para os pedidos novos.',aoConcluir(){s.destinos={};s.ids={};}});},
+  'salvar-destinos'(_b,ctx){const s=ctx.s,itens=s.dados.servicos.filter(x=>s.destinos[x.codigo]).map(x=>{const v=s.destinos[x.codigo],direto=!SEM_PESSOA[v];return {id:idDe(s,'D'+x.codigo,ctx),servico:x.codigo,versao:x.destino.versao,modo:direto?'PESSOA':v,pessoa_id:direto?v:null};});if(itens.length)void ctx.salvar('ATE.DESTINO.GRAVAR',{unidade_id:s.dados.setor.id,itens},{ok:'Distribuição salva. Vale para os pedidos novos.',aoConcluir(){s.destinos={};s.ids={};}});},
   'novo-afastamento':novo('novo-afastamento'),'editar-afastamento':existente('editar-afastamento'),'encerrar-afastamento':existente('encerrar-afastamento'),
   'nova-substituicao':novo('nova-substituicao'),'editar-substituicao':existente('editar-substituicao'),'encerrar-substituicao':existente('encerrar-substituicao'),
  },
  aoMudar(el,ctx){
   const s=ctx.s,d=s.dados,campo=el.dataset.ateCampo,x=d?.servicos.find(i=>i.codigo===el.dataset.servico);
   if(campo==='unidade'){if(!ctx.largar()){ctx.paint();return;}ctx.descartar();s.unidade=el.value;s.ok='';void ctx.carregar({inicio:true});return;}
-  if(campo==='destino'){const atual=x.destino.modo==='PESSOA'?x.destino.pessoa_id:'CHEFIA_DISTRIBUI';if(el.value===atual)delete s.destinos[x.codigo];else s.destinos[x.codigo]=el.value;ctx.avisarRascunho();ctx.paint();return;}
+  if(campo==='destino'){if(el.value===valorDoDestino(x))delete s.destinos[x.codigo];else s.destinos[x.codigo]=el.value;ctx.avisarRascunho();ctx.paint();return;}
   if(campo==='prazo-setor')s.prazoSetor=el.value!==''&&Number(el.value)===prazoDoSetor(d).valor?null:el.value;
   else{const v={...(s.prazos[x.codigo]??prazoAtual(x)),...(campo==='prazo-modo'?{modo:el.value}:{dias:el.value})};if(mesmoPrazo(v,prazoAtual(x)))delete s.prazos[x.codigo];else s.prazos[x.codigo]=v;}
   ctx.avisarRascunho();if(campo==='prazo-modo')ctx.paint();else ctx.pintarParciais();

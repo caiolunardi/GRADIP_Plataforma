@@ -1,8 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
+## Chamados — decisões do responsável na etapa 1A, rodada 233 (28/12/2026)
+
+Depois de ver as telas, o responsável tirou a resposta direta do parecerista ao aluno e abriu a etapa financeira da 2ª via do BUSP a qualquer pessoa do setor, sem depender de chefia. As duas mudanças estão no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho, para a revisão independente ver uma versão só. A migration 0081, ainda não publicada, mudou. Adaptador sem mudança. **Nada publicado; chave desligada.** Falta a revisão independente e o aceite do responsável. **Parar aqui.** [Registro da rodada](rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md).
+
 ## Chamados — correções da etapa 1A, rodada 232 (28/12/2026)
 
-A revisão independente da 1A apontou quatro achados no `6917c32`. Os quatro foram corrigidos no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho: vigência da substituição ao adiar a chefia, bloqueio pessoal dado depois da indicação, repetição de gravação e totais da observação. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** Falta a nova revisão independente e o aceite do responsável. **Parar aqui.** [Registro da rodada](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
+A revisão independente da 1A apontou quatro achados no `6917c32`. Os quatro foram corrigidos no [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154): vigência da substituição ao adiar a chefia, bloqueio pessoal dado depois da indicação, repetição de gravação e totais da observação. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** A revisão passa a ser feita sobre a rodada 233, acima. [Registro da rodada](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
 
 ## Chamados — etapa 1A, rodada 231 (28/12/2026)
 
