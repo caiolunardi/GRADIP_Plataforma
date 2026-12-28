@@ -131,22 +131,38 @@ const ORDEM_OBS=['RECUSARIA','SEM_DADOS','FILTRARIA','JA_NEGADO','PERMITIRIA'];
 const numero=n=>n.toLocaleString('pt-BR');
 const quantas=(n,um,varias)=>`${numero(n)} ${n===1?um:varias}`;
 // Os totais vêm prontos do servidor e somam o período inteiro. A lista chega em
-// partes, na ordem do servidor, e a tela diz sempre se ela está completa.
+// partes, na ordem do servidor, e cada parte traz os totais daquele momento.
+// Chegar ao fim não prova que tudo está na tela: com o portal em uso, uma linha
+// nova pode entrar antes do ponto em que a leitura está, e uma já lida pode
+// somar mais ocorrências. Por isso, cada decisão que a leitura já percorreu
+// inteira é conferida com o resumo, em linhas e em ocorrências. As contagens só
+// crescem, então a sobra do resumo é o que falta na lista.
+export function diferencasDaLista(o){
+ const percorridas=o.proxima?Math.max(ORDEM_OBS.indexOf(o.proxima.decisao),0):ORDEM_OBS.length;
+ return ORDEM_OBS.slice(0,percorridas).map(decisao=>{const lidas=o.linhas.filter(l=>l.decisao===decisao);return {decisao,linhas:o.grupos[decisao]-lidas.length,ocorrencias:o.totais[decisao]-lidas.reduce((n,l)=>n+l.quantidade,0)};}).filter(x=>x.linhas||x.ocorrencias);
+}
+const oQueFalta=({decisao,linhas,ocorrencias})=>{const nome=`"${DECISAO[decisao][0]}"`;
+ if(linhas>0)return `há ${quantas(linhas,'linha','linhas')} de ${nome} que ainda não ${linhas===1?'aparece':'aparecem'} na lista`;
+ if(!linhas&&ocorrencias>0)return `há ${quantas(ocorrencias,'ocorrência','ocorrências')} a mais em linhas de ${nome} que já estão na tela`;
+ return `os números de ${nome} não batem com a lista`;
+};
+const juntarFrases=l=>l.length>1?`${l.slice(0,-1).join(', ')} e ${l.at(-1)}`:l[0];
 function observacao(s){
  const o=s.observacao,seletor=`<div class="ate-dias" role="group" aria-label="Período da observação">${[[1,'Hoje'],[7,'7 dias'],[30,'30 dias']].map(([n,t])=>`<button type="button" class="btn btn-secondary btn-compact" data-ate="dias" data-dias="${n}" aria-pressed="${s.dias===n}">${t}</button>`).join('')}${botao('atualizar-observacao','Atualizar')}</div>`;
  const intro='<p class="ate-nota">A cada atendimento, o portal anota o que a regra nova faria. É só uma contagem: não guarda pedido, nome, e-mail nem texto, e não muda a resposta para ninguém.</p>';
  if(s.erroObservacao)return `${intro}${seletor}<p class="notice notice-warning" role="alert">${esc(s.erroObservacao)}</p>`;
  if(!o)return `${intro}${seletor}<p role="status">Carregando a observação…</p>`;
  if(!o.ocorrencias)return `${intro}${seletor}${vazio(`Nada foi observado desde ${br(o.desde)}.`)}`;
- const grupos=ORDEM_OBS.reduce((n,k)=>n+o.grupos[k],0),faltam=grupos-o.linhas.length,iguais=o.linhas.filter(l=>l.decisao==='PERMITIRIA'),notar=o.linhas.filter(l=>l.decisao!=='PERMITIRIA'),notarTudo=grupos-o.grupos.PERMITIRIA;
+ const grupos=ORDEM_OBS.reduce((n,k)=>n+o.grupos[k],0),faltam=grupos-o.linhas.length,velha=diferencasDaLista(o),iguais=o.linhas.filter(l=>l.decisao==='PERMITIRIA'),notar=o.linhas.filter(l=>l.decisao!=='PERMITIRIA'),notarTudo=grupos-o.grupos.PERMITIRIA;
  const linha=l=>{const m=MOTIVO[l.motivo]??['O portal já recusa este caso hoje.','Nada muda.'];
   return {atributos:`data-decisao-linha="${esc(l.decisao)}"`,celulas:[`<span class="state state-${DECISAO[l.decisao]?.[1]??'info'}">${esc(DECISAO[l.decisao]?.[0]??l.decisao)}</span>`,esc(m[0]),esc(m[1]),esc(PAPEL_OBS[l.papel]??l.papel),`${esc(l.servico==='-'?'':nomeDoServico(s.dados)(l.servico))}<small>${esc(l.operacao)}</small>`,`${numero(l.quantidade)}<small>última em ${esc(dataHora(l.ultima_em))}</small>`]};};
  const janelaLida=o.desde===o.ate?`em ${br(o.desde)}`:`de ${br(o.desde)} a ${br(o.ate)}`;
- const estado=o.proxima?`<strong>Lista parcial:</strong> ${numero(o.linhas.length)} de ${quantas(grupos,'linha','linhas')}. ${notar.length<notarTudo?`Ainda ${notarTudo-notar.length===1?'falta 1 linha':`faltam ${numero(notarTudo-notar.length)} linhas`} do que mudaria para alguém.`:'O que mudaria para alguém já está todo aqui. Falta só o que continuaria igual.'} Os totais acima já somam o período inteiro.`:`<strong>Lista completa:</strong> ${quantas(grupos,'linha','linhas')}.`;
- const continuar=o.proxima?`${s.erroMais?`<p class="notice notice-warning" role="alert">${esc(s.erroMais)} O que já apareceu continua na tela.</p>`:''}<div class="ate-continua">${botao('mais-observacao',s.buscandoMais?'Carregando mais linhas…':s.erroMais?'Tentar de novo':`Mostrar mais ${numero(Math.min(100,Math.max(faltam,1)))}`,{extra:`id="ate-obs-mais" aria-disabled="${Boolean(s.buscandoMais)}"`})}</div>`:s.maisDeUmaParte?`<p class="ate-nota" tabindex="-1" data-ate-fim>Fim da lista. Todas as ${numero(grupos)} linhas do período estão na tela.</p>`:'';
+ const estado=velha.length?`<strong>Lista desatualizada:</strong> ${faltam>0?`${numero(o.linhas.length)} de ${quantas(grupos,'linha','linhas')} na tela.`:'as linhas estão na tela, mas com números antigos.'}`:o.proxima?`<strong>Lista parcial:</strong> ${numero(o.linhas.length)} de ${quantas(grupos,'linha','linhas')}. ${notar.length<notarTudo?`Ainda ${notarTudo-notar.length===1?'falta 1 linha':`faltam ${numero(notarTudo-notar.length)} linhas`} do que mudaria para alguém.`:'O que mudaria para alguém já está todo aqui. Falta só o que continuaria igual.'} Os totais acima já somam o período inteiro.`:`<strong>Lista completa:</strong> ${quantas(grupos,'linha','linhas')}.`;
+ const continuar=o.proxima?`${s.erroMais?`<p class="notice notice-warning" role="alert">${esc(s.erroMais)} O que já apareceu continua na tela.</p>`:''}<div class="ate-continua">${botao('mais-observacao',s.buscandoMais?'Carregando mais linhas…':s.erroMais?'Tentar de novo':`Mostrar mais ${numero(Math.min(100,Math.max(faltam,1)))}`,{extra:`id="ate-obs-mais" aria-disabled="${Boolean(s.buscandoMais)}"`})}</div>`:s.maisDeUmaParte&&!velha.length?`<p class="ate-nota" tabindex="-1" data-ate-fim>Fim da lista. Todas as ${numero(grupos)} linhas do período estão na tela.</p>`:'';
+ const alerta=velha.length?`<div class="notice notice-warning ate-desatualizada" role="alert" tabindex="-1" data-ate-desatualizada><p>O painel recebeu novos registros durante a leitura. No resumo, ${esc(juntarFrases(velha.map(oQueFalta)))}. Atualize para conferir.</p>${botao('atualizar-observacao','Atualizar a lista')}</div>`:'';
  return `${intro}${seletor}<ul class="ate-totais" aria-label="Totais ${esc(janelaLida)}">${ORDEM_OBS.map(k=>`<li data-decisao="${k}"><strong>${numero(o.totais[k])}</strong><span>${esc(DECISAO[k][0])}</span><small>${esc(DECISAO[k][2])}</small></li>`).join('')}</ul>
- <p class="ate-nota" role="status" data-ate-lista>${quantas(o.ocorrencias,'ocorrência','ocorrências')} ${janelaLida}. ${estado}${s.mudouLendo?' Os números subiram durante a leitura, porque o portal está em uso. Para reler desde o começo, use Atualizar.':''}</p>
- ${notar.length?tabela(COLUNAS_OBS,notar.map(linha),'Observação por operação'):vazio('Nada a conferir neste período: a regra nova deixaria tudo igual.')}${o.grupos.PERMITIRIA?`<details class="ate-mais" data-ate-iguais ${s.iguaisAberto?'open':''}><summary>Continuaria igual (${numero(o.grupos.PERMITIRIA)})</summary>${iguais.length<o.grupos.PERMITIRIA?`<p class="ate-nota">${iguais.length?`Aqui estão ${numero(iguais.length)} de ${numero(o.grupos.PERMITIRIA)}.`:'Estas linhas vêm no fim da lista.'} Para ver as outras, use o botão abaixo.</p>`:''}${iguais.length?tabela(COLUNAS_OBS,iguais.map(linha),'O que continuaria igual, por operação'):''}</details>`:''}${continuar}`;
+ <p class="ate-nota" role="status" data-ate-lista>${quantas(o.ocorrencias,'ocorrência','ocorrências')} ${janelaLida}. ${estado}${s.mudouLendo&&o.proxima&&!velha.length?' Os números subiram durante a leitura, porque o portal está em uso. A tela confere tudo no fim da lista.':''}</p>${alerta}
+ ${notar.length?tabela(COLUNAS_OBS,notar.map(linha),'Observação por operação'):velha.length?'':vazio('Nada a conferir neste período: a regra nova deixaria tudo igual.')}${o.grupos.PERMITIRIA?`<details class="ate-mais" data-ate-iguais ${s.iguaisAberto?'open':''}><summary>Continuaria igual (${numero(o.grupos.PERMITIRIA)})</summary>${iguais.length<o.grupos.PERMITIRIA?`<p class="ate-nota">${iguais.length?`Aqui estão ${numero(iguais.length)} de ${numero(o.grupos.PERMITIRIA)}.`:'Estas linhas vêm no fim da lista.'} Para ver as outras, ${o.proxima?'use o botão abaixo':'atualize a lista'}.</p>`:''}${iguais.length?tabela(COLUNAS_OBS,iguais.map(linha),'O que continuaria igual, por operação'):''}</details>`:''}${continuar}`;
 }
 
 export function renderCargos(s){
@@ -201,7 +217,8 @@ async function maisObservacao(ctx){
   s.mudouLendo||=r.ocorrencias!==antes.ocorrencias;s.maisDeUmaParte=true;s.observacao={...r,linhas:[...antes.linhas,...r.linhas]};}
  catch(e){if(!atual())return;s.erroMais=erroAoLer(e);}
  lembrarAberto();s.buscandoMais=false;const focado=globalThis.document?.activeElement?.id==='ate-obs-mais';ctx.paint();
- if(focado&&!s.observacao.proxima)ctx.focar('[data-ate-fim]');
+ // O botão some no fim da lista: o foco vai para o aviso ou para o fim dela.
+ if(focado&&!s.observacao.proxima&&!ctx.focar('[data-ate-desatualizada]'))ctx.focar('[data-ate-fim]');
 }
 const novo=tipo=>(b,ctx)=>ctx.abrir({tipo,id:ctx.novoId()},b);
 const existente=tipo=>(b,ctx)=>ctx.abrir({tipo,id:b.dataset.id},b);

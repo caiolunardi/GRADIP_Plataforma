@@ -15,6 +15,7 @@ const titularDe=d=>d.chefias.find(c=>c.papel==='TITULAR'&&c.situacao==='EM_EXERC
 const substituicoes=d=>d.chefias.filter(c=>c.papel==='SUBSTITUTA');
 // Cada titular indica quem a substitui; a substituição de uma chefia futura é
 // dela ou da administração. chefia: a linha da titular.
+const chefiaDe=(d,sub)=>d.chefias.find(c=>c.id===sub?.titular_chefia_id);
 const podeIndicar=(d,chefia)=>d.papel==='MESTRE'||(d.papel==='TITULAR'&&Boolean(chefia)&&chefia.id===titularDe(d)?.id);
 
 // ---- Qual setor abrir ----
@@ -32,7 +33,7 @@ export function avisosDeCargo(meus){
   if(c.situacao==='PROGRAMADA')return [c.papel==='SUBSTITUTA'?`${periodo(c.inicio,c.fim).replace(/^de/,'De')} você substitui a chefia de ${setor}. O painel do setor aparece aqui no primeiro dia.`:`Você assume a chefia de ${setor} em ${dataBr(c.inicio)}. O painel do setor aparece aqui nesse dia.`];
   if(c.situacao==='EM_EXERCICIO'&&!c.exerce)return [`${c.papel==='SUBSTITUTA'?'Sua substituição':'Seu cargo'} em ${setor} está sem efeito: ${porqueSemEfeito(c)}. Fale com a administração do portal.`];
   // Encerrada: só avisa se nada mais vale para a pessoa naquele setor.
-  if(c.situacao==='ENCERRADA'&&!meus.cargos.some(x=>x.unidade_id===c.unidade_id&&x.situacao!=='ENCERRADA')&&meus.cargos.find(x=>x.unidade_id===c.unidade_id)===c)return [c.papel==='SUBSTITUTA'?`A sua substituição em ${setor} terminou em ${dataHora(c.fim)}. O que você configurou continua valendo.`:`A sua chefia em ${setor} terminou em ${dataHora(c.fim)}.`];
+  if(c.situacao==='ENCERRADA'&&!meus.cargos.some(x=>x.unidade_id===c.unidade_id&&x.situacao!=='ENCERRADA')&&meus.cargos.find(x=>x.unidade_id===c.unidade_id)===c)return [c.inicio===c.fim?`${c.papel==='SUBSTITUTA'?'A sua substituição':'A sua chefia'} em ${setor} foi encerrada antes de começar.`:c.papel==='SUBSTITUTA'?`A sua substituição em ${setor} terminou em ${dataHora(c.fim)}. O que você configurou continua valendo.`:`A sua chefia em ${setor} terminou em ${dataHora(c.fim)}.`];
   return [];
  });
 }
@@ -86,30 +87,47 @@ function prazos(s){
 // ---- Afastamentos ----
 function afastamentos(d){
  return `<div class="ate-topo"><p class="ate-nota">Durante o afastamento, o pedido novo da pessoa vai para quem cobre. Sem ninguém cobrindo, ele fica sem responsável para a chefia distribuir. O portal não pergunta o motivo.</p><button type="button" class="btn btn-primary" data-ate="novo-afastamento">Registrar afastamento</button></div>
- ${d.afastamentos.length?tabela(['Pessoa','Período','Quem cobre','Situação',''],d.afastamentos.map(a=>{const naChefia=d.chefias.find(c=>c.id===a.substituicao_id);return {atributos:`data-afastamento="${esc(a.id)}"`,celulas:[`<strong>${esc(a.pessoa??'Pessoa retirada do cadastro')}</strong>`,esc(periodo(a.inicio,a.fim)),`${esc(a.cobertura??'Ninguém')}${a.substituicao_id?`<small>Na chefia: ${esc(naChefia?.pessoa??'substituição já encerrada')}</small>${naChefia?alertaDoCargo(naChefia):''}`:''}`,selo(a.situacao),`${botao('editar-afastamento','Mudar',{extra:`data-id="${esc(a.id)}"`,rotulo:`Mudar o afastamento de ${a.pessoa}`})} ${botao('encerrar-afastamento','Encerrar',{extra:`data-id="${esc(a.id)}"`,rotulo:`Encerrar o afastamento de ${a.pessoa}`})}`]};}),'Afastamentos em vigor ou programados'):vazio('Nenhum afastamento em vigor ou programado.')}
+ ${d.afastamentos.length?tabela(['Pessoa','Período','Quem cobre','Situação',''],d.afastamentos.map(a=>{const naChefia=d.chefias.find(c=>c.id===a.substituicao_id);return {atributos:`data-afastamento="${esc(a.id)}"`,celulas:[`<strong>${esc(a.pessoa??'Pessoa retirada do cadastro')}</strong>`,esc(periodo(a.inicio,a.fim)),`${esc(a.cobertura??'Ninguém')}${a.substituicao_id?`<small>Na chefia: ${esc(naChefia?.pessoa??'substituição já encerrada')}</small>${naChefia?alertaDoCargo(naChefia):''}`:''}`,selo(a.situacao),`${naChefia?.impedimento?botaoTrocar(d,naChefia)+' ':''}${botao('editar-afastamento','Mudar',{extra:`data-id="${esc(a.id)}"`,rotulo:`Mudar o afastamento de ${a.pessoa}`})} ${botao('encerrar-afastamento','Encerrar',{extra:`data-id="${esc(a.id)}"`,rotulo:`Encerrar o afastamento de ${a.pessoa}`})}`]};}),'Afastamentos em vigor ou programados'):vazio('Nenhum afastamento em vigor ou programado.')}
  <p class="ate-nota">Na volta, nada é transferido: o que foi para outra pessoa continua com ela.</p>`;
+}
+// Quem está na chefia só se afasta com uma substituição que valha no período
+// todo. Pelas datas da janela, diz o que falta: indicar alguém (pede) ou, se já
+// há substituição, o que fazer com ela. a: o afastamento que muda, se houver.
+function coberturaDaChefia(d,pessoa,inicio,fim,a){
+ const t=d.chefias.find(c=>c.papel==='TITULAR'&&c.pessoa_id===pessoa);if(!t)return null;
+ const regra='Quem está na chefia só se afasta com uma substituição que valha no período todo.';
+ if(!inicio||!fim)return {texto:`${regra} Preencha as datas para ver se já há uma.`};
+ const comeco=inicio>hojeDe(d)?inicioDoDia(inicio):d.agora,termino=fimDoDia(fim),de=comeco>t.inicio?comeco:t.inicio,ate=t.fim&&t.fim<termino?t.fim:termino;
+ if(de>=ate)return null;
+ const x=substituicoes(d).filter(c=>c.titular_chefia_id===t.id&&c.inicio<ate&&de<c.fim).sort((p,q)=>p.inicio<q.inicio?-1:1)[0];
+ if(!x)return podeIndicar(d,t)?{pede:true}:{texto:`${regra} A substituição é indicada pela própria chefia ou pela administração do portal.`};
+ const inteira=x.inicio<=de&&x.fim>=ate,quem=`A substituição de ${x.pessoa??'pessoa retirada do cadastro'}, ${periodo(x.inicio,x.fim)},`,gravado=a&&inicio>=diaDe(a.inicio)&&termino<=a.fim;
+ if(x.impedimento&&gravado)return {texto:`${quem} está sem efeito. O afastamento continua registrado. Para colocar outra pessoa, use Trocar pessoa.`};
+ if(x.impedimento)return {impede:true,texto:`Deste jeito não dá para salvar. ${quem} está sem efeito. Use Trocar pessoa antes${inteira?'':', com o período todo'}, e depois volte aqui.`};
+ return inteira?{texto:`${quem} já cobre este afastamento.`}:{impede:true,texto:`Deste jeito não dá para salvar. ${quem} não cobre o período todo. Mude as datas dela em Substituição da chefia e depois volte aqui.`};
 }
 function janelaAfastamento(s){
  const d=s.dados,j=s.janela,v=j.campos,a=j.tipo==='editar-afastamento'?d.afastamentos.find(x=>x.id===j.id):null,programado=a?.situacao==='PROGRAMADA';
  const pessoa=a?.pessoa_id??v.pessoa,inicio=v.inicio??(a?diaDe(a.inicio):hojeDe(d)),fim=v.fim??(a?ultimoDia(a.fim):''),cobertura=v.cobertura??a?.cobertura_pessoa_id??'';
- const daChefia=d.chefias.find(c=>c.papel==='TITULAR'&&c.pessoa_id===pessoa),jaTem=substituicoes(d).filter(c=>!c.impedimento),nome=a?.pessoa??pessoaDe(d,pessoa)?.nome;
- const subst=daChefia&&podeIndicar(d,daChefia)?campo('substituta','Quem substitui na chefia',`<select name="substituta" aria-label="Quem substitui na chefia" ${jaTem.length||a?'':'required'}>${opcao('',jaTem.length||a?'A substituição já indicada':'Escolha a pessoa',v.substituta)}${opcoesDaSubstituta(d,pessoa,v.substituta)}</select>`,'Quem está na chefia só se afasta com substituição para todo o período.'):daChefia?'<p class="ate-nota">Quem está na chefia só se afasta com substituição para todo o período. A substituição é indicada pela própria chefia ou pela administração do portal.</p>':'';
+ const daChefia=coberturaDaChefia(d,pessoa,inicio,fim,a),nome=a?.pessoa??pessoaDe(d,pessoa)?.nome,substituta=daChefia?.pede?v.substituta:'';
+ const subst=daChefia?.pede?campo('substituta','Quem substitui na chefia',`<select name="substituta" aria-label="Quem substitui na chefia" required>${opcao('','Escolha a pessoa',v.substituta)}${opcoesDaSubstituta(d,pessoa,v.substituta)}</select>`,'Quem está na chefia só se afasta com uma substituição que valha no período todo.'):daChefia?`<p class="${daChefia.impede?'notice notice-warning':'ate-nota'}">${esc(daChefia.texto)}</p>`:'';
  return janela(s,{id:'afastamento',kicker:'Afastamentos',titulo:a?'Mudar o afastamento':'Registrar afastamento',subtitulo:a?`${a.pessoa}. Gravado agora: ${periodo(a.inicio,a.fim)}.`:'',confirmar:a?'Salvar mudança':'Registrar',
   corpo:`${a?'':campo('pessoa','Quem se afasta',`<select name="pessoa" aria-label="Quem se afasta" required>${opcoesDePessoas(d.pessoas,v.pessoa)}</select>`)}
   ${campoData('inicio','Começa em',inicio,{min:a?(programado?amanhaDe(d):''):'',obrigatorio:true,travado:Boolean(a)&&!programado,dica:a&&!programado?'Já começou, então não muda mais.':'Hoje vale a partir de agora.'})}
   ${campoData('fim','Último dia fora',fim,{min:hojeDe(d),obrigatorio:true})}
   ${campo('cobertura','Quem cobre (opcional)',`<select name="cobertura" aria-label="Quem cobre (opcional)">${opcoesDePessoas(d.pessoas.filter(p=>p.id!==pessoa),cobertura,'Ninguém: a chefia distribui')}</select>`,'Para receber o pedido, quem cobre também precisa da permissão de alterar no serviço.')}
-  ${subst}
-  ${efeito([`${nome??'A pessoa escolhida'} fica em afastamento${fim?` de ${br(inicio)} a ${br(fim)}`:''}.`,cobertura?`Pedidos novos destinados a ela iriam para ${pessoaDe(d,cobertura)?.nome??'quem cobre'}, se tiver acesso ao serviço.`:'Pedidos novos destinados a ela ficariam sem responsável, para a chefia distribuir.',v.substituta?`${pessoaDe(d,v.substituta)?.nome} substitui a chefia no mesmo período.`:'','Os pedidos que já estão com ela continuam com ela.'])}`});
+  <div data-ate-parcial="substituta">${subst}</div>
+  ${efeito([`${nome??'A pessoa escolhida'} fica em afastamento${fim?` de ${br(inicio)} a ${br(fim)}`:''}.`,cobertura?`Pedidos novos destinados a ela iriam para ${pessoaDe(d,cobertura)?.nome??'quem cobre'}, se tiver acesso ao serviço.`:'Pedidos novos destinados a ela ficariam sem responsável, para a chefia distribuir.',substituta?`${pessoaDe(d,substituta)?.nome} substitui a chefia no mesmo período.`:'','Os pedidos que já estão com ela continuam com ela.'])}`});
 }
 
 // ---- Substituição da chefia ----
-const podeSubstituir=(d,titular)=>d.pessoas.filter(p=>p.id!==titular).map(p=>({...p,impedida:p.bloqueio||(d.servicos.length>0&&!p.edita.length),rotulo:p.bloqueio?`${p.nome} · com bloqueio em um serviço do setor`:d.servicos.length&&!p.edita.length?`${p.nome} · Pessoa sem acesso`:p.nome}));
-const opcoesDaSubstituta=(d,titular,atual)=>opcoesDePessoas(podeSubstituir(d,titular),atual,null);
+const podeSubstituir=(d,fora)=>d.pessoas.filter(p=>!fora.includes(p.id)).map(p=>({...p,impedida:p.bloqueio||(d.servicos.length>0&&!p.edita.length),rotulo:p.bloqueio?`${p.nome} · com bloqueio em um serviço do setor`:d.servicos.length&&!p.edita.length?`${p.nome} · Pessoa sem acesso`:p.nome}));
+const opcoesDaSubstituta=(d,titular,atual,anterior)=>opcoesDePessoas(podeSubstituir(d,[titular,anterior]),atual,null);
+const botaoTrocar=(d,c)=>podeIndicar(d,chefiaDe(d,c))?botao('trocar-substituicao','Trocar pessoa',{extra:`data-id="${esc(c.id)}"`,rotulo:`Trocar pessoa da substituição de ${c.pessoa}`}):'';
 function substituicao(d){
  const t=titularDe(d),lista=substituicoes(d),indica=podeIndicar(d,t);
  return `<div class="ate-topo"><p class="ate-nota">${t?`Chefia: <strong>${esc(t.pessoa)}</strong>, ${esc(periodo(t.inicio,t.fim))}.`:'Este setor está sem chefia. A administração do portal define a chefia em Cargos.'} Quem substitui configura o setor durante o período, mas não indica outra pessoa. Os dois podem trabalhar ao mesmo tempo.</p>${t&&indica?'<button type="button" class="btn btn-primary" data-ate="nova-substituicao">Indicar substituição</button>':''}</div>
- ${lista.length?tabela(['Quem substitui','Período','Situação',''],lista.map(c=>({atributos:`data-substituicao="${esc(c.id)}"`,celulas:[`<strong>${esc(c.pessoa??'Pessoa retirada do cadastro')}</strong>${alertaDoCargo(c)}`,esc(periodo(c.inicio,c.fim)),seloDoCargo(c),podeIndicar(d,d.chefias.find(x=>x.id===c.titular_chefia_id))?`${botao('editar-substituicao','Mudar',{extra:`data-id="${esc(c.id)}"`,rotulo:`Mudar a substituição de ${c.pessoa}`})} ${botao('encerrar-substituicao','Encerrar',{extra:`data-id="${esc(c.id)}"`,rotulo:`Encerrar a substituição de ${c.pessoa}`})}`:'']})),'Substituições em vigor ou programadas'):vazio('Nenhuma substituição em vigor ou programada.')}
+ ${lista.length?tabela(['Quem substitui','Período','Situação',''],lista.map(c=>({atributos:`data-substituicao="${esc(c.id)}"`,celulas:[`<strong>${esc(c.pessoa??'Pessoa retirada do cadastro')}</strong>${alertaDoCargo(c)}`,esc(periodo(c.inicio,c.fim)),seloDoCargo(c),podeIndicar(d,chefiaDe(d,c))?`${botaoTrocar(d,c)} ${botao('editar-substituicao','Mudar',{extra:`data-id="${esc(c.id)}"`,rotulo:`Mudar a substituição de ${c.pessoa}`})} ${botao('encerrar-substituicao','Encerrar',{extra:`data-id="${esc(c.id)}"`,rotulo:`Encerrar a substituição de ${c.pessoa}`})}`:'']})),'Substituições em vigor ou programadas'):vazio('Nenhuma substituição em vigor ou programada.')}
  ${indica?'':'<p class="ate-nota">Só a chefia ou a administração do portal indica, muda ou encerra uma substituição.</p>'}`;
 }
 function janelaSubstituicao(s){
@@ -121,6 +139,31 @@ function janelaSubstituicao(s){
   ${campoData('fim','Último dia',fim,{min:hojeDe(d),obrigatorio:true})}
   ${efeito([`${quem??'A pessoa escolhida'} passa a configurar os destinos, os prazos e os afastamentos do setor${fim?`, de ${br(inicio)} a ${br(fim)}`:''}. Termina sozinho no fim do último dia.`,'A chefia continua podendo fazer tudo no período.','O acesso aos pedidos não muda para ninguém.'])}`});
 }
+
+// ---- Trocar quem substitui ----
+// Uma gravação só: a pessoa anterior sai, a nova assume e o afastamento da
+// chefia continua valendo. A janela diz tudo o que muda antes de salvar.
+const diaVizinho=(dia,n)=>diaDe(new Date(Date.parse(inicioDoDia(dia))+n*86400000).toISOString());
+const ligadosA=(d,c)=>d.afastamentos.filter(a=>a.substituicao_id===c.id);
+const intervalo=(de,ate)=>de===ate?`Em ${br(de)}`:`De ${br(de)} a ${br(ate)}`;
+function janelaTroca(s){
+ const d=s.dados,j=s.janela,v=j.campos,c=d.chefias.find(x=>x.id===j.id),t=chefiaDe(d,c),ligados=ligadosA(d,c),programada=c.situacao==='PROGRAMADA';
+ const comeco=programada?diaDe(c.inicio):hojeDe(d),termino=ultimoDia(c.fim),inicio=v.inicio??comeco,fim=v.fim??termino,nova=pessoaDe(d,v.pessoa)?.nome??'A pessoa escolhida';
+ const dias=(lista,qual)=>lista.map(qual).sort(),primeiroFora=dias(ligados,a=>diaDe(a.inicio))[0],ultimoFora=dias(ligados,a=>ultimoDia(a.fim)).at(-1);
+ return janela(s,{id:'troca',kicker:'Substituição da chefia',titulo:'Trocar quem substitui a chefia',subtitulo:`Agora: ${c.pessoa}, ${periodo(c.inicio,c.fim)}.`,confirmar:'Trocar pessoa',
+  corpo:`${campo('pessoa','Quem passa a substituir',`<select name="pessoa" aria-label="Quem passa a substituir" required>${opcao('','Escolha a pessoa',v.pessoa)}${opcoesDaSubstituta(d,t?.pessoa_id,v.pessoa,c.pessoa_id)}</select>`,'Precisa de vínculo ativo no setor e da permissão de alterar em pelo menos um serviço dele.')}
+  ${campoData('inicio','Começa em',inicio,{min:programada?amanhaDe(d):'',max:programada?primeiroFora:'',obrigatorio:true,travado:!programada,dica:programada?'':'A substituição já começou, então a troca vale a partir de agora.'})}
+  ${campoData('fim','Último dia',fim,{min:ultimoFora??hojeDe(d),max:ultimoDia(t?.fim),obrigatorio:true})}
+  ${efeito([programada?`A substituição de ${c.pessoa} nem começa.`:`${c.pessoa} deixa a substituição agora. O que já foi configurado continua valendo.`,
+   `${nova} substitui a chefia ${programada?`de ${br(inicio)}`:'de agora'}${fim?` a ${br(fim)}`:''}.`,
+   ...ligados.map(a=>`O afastamento de ${a.pessoa}, ${periodo(a.inicio,a.fim)}, continua valendo, com ${v.pessoa?nova:'a nova pessoa'} na chefia.`),
+   programada&&inicio>comeco?`${intervalo(comeco,diaVizinho(inicio,-1))}, ninguém substitui a chefia.`:'',fim&&fim<termino?`${intervalo(diaVizinho(fim,1),termino)}, ninguém substitui a chefia.`:'',
+   c.impedimento==='BLOQUEIO_PESSOAL'?`O bloqueio de ${c.pessoa} continua como está.`:'','O acesso aos pedidos não muda para ninguém.'])}`});
+}
+// Outra pessoa encerrou ou trocou a linha enquanto a janela estava aberta.
+const EXISTENTE=/^(editar|trocar)-/;
+const sumiu=s=>EXISTENTE.test(s.janela?.tipo??'')&&![...s.dados.chefias,...s.dados.afastamentos].some(x=>x.id===s.janela.id);
+const janelaSumiu=s=>janela(s,{id:'sumiu',kicker:'Serviços e destinos',titulo:'Este registro já terminou',semSalvar:true,corpo:'<p>Ele foi encerrado ou trocado enquanto esta janela estava aberta. Feche e confira a lista atualizada.</p>'});
 
 // ---- Encerrar ----
 const ENCERRAR={
@@ -143,7 +186,7 @@ function cabecalho(s){
 // linha da substituição.
 function coberturaAAjustar(d){
  const nomes=d.papel==='SUBSTITUTA'?[]:substituicoes(d).filter(c=>c.impedimento).map(c=>c.pessoa??'pessoa retirada do cadastro');
- return nomes.length?`<p class="notice notice-warning" role="note">A substituição da chefia por ${esc(nomes.join(' e por '))} está sem efeito. Veja o motivo em Substituição da chefia e ajuste a cobertura.</p>`:'';
+ return nomes.length?`<p class="notice notice-warning" role="note">A substituição da chefia por ${esc(nomes.join(' e por '))} está sem efeito. Veja o motivo em Substituição da chefia e use Trocar pessoa.</p>`:'';
 }
 export function renderServicosDestinos(s){
  if(!s.meus)return semDados(s,'os serviços do setor');
@@ -152,7 +195,7 @@ export function renderServicosDestinos(s){
  if(!s.dados)return `${avisos}${cabecalho(s)}${semDados(s,'os serviços do setor')}`;
  const d=s.dados,j=s.janela?.tipo;
  const html={distribuicao:()=>distribuicao(s),prazos:()=>prazos(s),afastamentos:()=>afastamentos(d),substituicao:()=>substituicao(d),historico:()=>historico(d.historico,nomeDoServico(d))}[s.aba]();
- const modal=!j?'':ENCERRAR[j]?janelaEncerrar(s):j.endsWith('afastamento')?janelaAfastamento(s):janelaSubstituicao(s);
+ const modal=!j?'':ENCERRAR[j]?janelaEncerrar(s):sumiu(s)?janelaSumiu(s):j==='trocar-substituicao'?janelaTroca(s):j.endsWith('afastamento')?janelaAfastamento(s):janelaSubstituicao(s);
  return `${avisosDaTela(s)}${avisos}${avisoDaEtapa()}<section class="panel ate-tela">${cabecalho(s)}${abas(ABAS,s.aba,'destinos',html,'Partes da configuração do setor')}</section>${modal}`;
 }
 
@@ -160,13 +203,15 @@ export function renderServicosDestinos(s){
 function enviarJanela(s){
  const j=s.janela,v=j.campos,d=s.dados,unidade_id=d.setor.id;
  if(j.tipo.endsWith('afastamento')){
-  const a=j.tipo==='editar-afastamento'?d.afastamentos.find(x=>x.id===j.id):null,substituicao=v.substituta?{id:j.idSubstituicao,pessoa_id:v.substituta}:null;
+  const a=j.tipo==='editar-afastamento'?d.afastamentos.find(x=>x.id===j.id):null;
+  const pede=coberturaDaChefia(d,a?.pessoa_id??v.pessoa,v.inicio??(a?diaDe(a.inicio):hojeDe(d)),v.fim??(a?ultimoDia(a.fim):''),a)?.pede,substituicao=pede&&v.substituta?{id:j.idSubstituicao,pessoa_id:v.substituta}:null;
   if(!a)return ['ATE.AFASTAMENTO.GRAVAR',{acao:'REGISTRAR',id:j.id,versao:0,unidade_id,pessoa_id:v.pessoa,inicio:inicioEscolhido(v.inicio??hojeDe(d),hojeDe(d)),fim:fimDoDia(v.fim),cobertura_pessoa_id:v.cobertura||null,substituicao},'Afastamento registrado.'];
   return ['ATE.AFASTAMENTO.GRAVAR',{acao:'ALTERAR',id:a.id,versao:a.versao,unidade_id,inicio:v.inicio&&v.inicio!==diaDe(a.inicio)?inicioDoDia(v.inicio):null,fim:v.fim?fimDoDia(v.fim):a.fim,cobertura_pessoa_id:(v.cobertura??a.cobertura_pessoa_id)||null,substituicao},'Mudança salva.'];
  }
- const c=j.tipo==='editar-substituicao'?d.chefias.find(x=>x.id===j.id):null;
+ const c=EXISTENTE.test(j.tipo)?d.chefias.find(x=>x.id===j.id):null,comecaEm=c&&v.inicio&&v.inicio!==diaDe(c.inicio)?inicioDoDia(v.inicio):null,terminaEm=c&&(v.fim?fimDoDia(v.fim):c.fim);
+ if(j.tipo==='trocar-substituicao')return ['ATE.CHEFIA.SUBSTITUIR',{acao:'TROCAR',id:c.id,versao:c.versao,unidade_id,nova_id:j.idSubstituicao,pessoa_id:v.pessoa,inicio:comecaEm,fim:terminaEm,afastamentos:ligadosA(d,c).map(a=>({id:a.id,versao:a.versao}))},'Pessoa trocada na substituição da chefia.'];
  if(!c)return ['ATE.CHEFIA.SUBSTITUIR',{acao:'INDICAR',id:j.id,versao:0,unidade_id,titular_chefia_id:titularDe(d)?.id,pessoa_id:v.pessoa,inicio:inicioEscolhido(v.inicio??hojeDe(d),hojeDe(d)),fim:fimDoDia(v.fim)},'Substituição indicada.'];
- return ['ATE.CHEFIA.SUBSTITUIR',{acao:'ALTERAR',id:c.id,versao:c.versao,unidade_id,inicio:v.inicio&&v.inicio!==diaDe(c.inicio)?inicioDoDia(v.inicio):null,fim:v.fim?fimDoDia(v.fim):c.fim},'Mudança salva.'];
+ return ['ATE.CHEFIA.SUBSTITUIR',{acao:'ALTERAR',id:c.id,versao:c.versao,unidade_id,inicio:comecaEm,fim:terminaEm},'Mudança salva.'];
 }
 const novo=tipo=>(b,ctx)=>ctx.abrir({tipo,id:ctx.novoId(),idSubstituicao:ctx.novoId()},b);
 const existente=tipo=>(b,ctx)=>ctx.abrir({tipo,id:b.dataset.id,idSubstituicao:ctx.novoId()},b);
@@ -193,7 +238,7 @@ export const telaServicosDestinos={
   desfazer(_b,ctx){ctx.descartar();ctx.paint();},
   'salvar-destinos'(_b,ctx){const s=ctx.s,itens=s.dados.servicos.filter(x=>s.destinos[x.codigo]).map(x=>{const v=s.destinos[x.codigo],direto=!SEM_PESSOA[v];return {id:idDe(s,'D'+x.codigo,ctx),servico:x.codigo,versao:x.destino.versao,modo:direto?'PESSOA':v,pessoa_id:direto?v:null};});if(itens.length)void ctx.salvar('ATE.DESTINO.GRAVAR',{unidade_id:s.dados.setor.id,itens},{ok:'Distribuição salva. Vale para os pedidos novos.',aoConcluir(){s.destinos={};s.ids={};}});},
   'novo-afastamento':novo('novo-afastamento'),'editar-afastamento':existente('editar-afastamento'),'encerrar-afastamento':existente('encerrar-afastamento'),
-  'nova-substituicao':novo('nova-substituicao'),'editar-substituicao':existente('editar-substituicao'),'encerrar-substituicao':existente('encerrar-substituicao'),
+  'nova-substituicao':novo('nova-substituicao'),'editar-substituicao':existente('editar-substituicao'),'trocar-substituicao':existente('trocar-substituicao'),'encerrar-substituicao':existente('encerrar-substituicao'),
  },
  aoMudar(el,ctx){
   const s=ctx.s,d=s.dados,campo=el.dataset.ateCampo,x=d?.servicos.find(i=>i.codigo===el.dataset.servico);
@@ -214,7 +259,7 @@ export const telaServicosDestinos={
   const j=s.janela,fim=ENCERRAR[j.tipo];
   if(fim){const x=fim.lista(d).find(i=>i.id===j.id);return void ctx.salvar(fim.operacao,{acao:'ENCERRAR',id:x.id,versao:x.versao,unidade_id},{ok:fim.ok});}
   const [operacao,dados,ok]=enviarJanela(s);
-  void ctx.salvar(operacao,dados,{ok,novoId:dados.versao===0?dados.id:null,jaGravado:id=>[...(s.dados?.chefias??[]),...(s.dados?.afastamentos??[])].some(x=>x.id===id)});
+  void ctx.salvar(operacao,dados,{ok,mensagens:dados.acao==='TROCAR'?{AFASTAMENTO_DEPENDE:'Com estas datas, um afastamento da chefia ficaria sem substituição. Aumente o período da troca.'}:{},novoId:dados.nova_id??(dados.versao===0?dados.id:null),jaGravado:id=>[...(s.dados?.chefias??[]),...(s.dados?.afastamentos??[])].some(x=>x.id===id)});
  },
 };
 export const criarControleServicosDestinos=({config=trtConfig,onDirty,aoGravar,cliente}={})=>criarTelaAte({config,tela:telaServicosDestinos,onDirty,aoGravar,cliente});

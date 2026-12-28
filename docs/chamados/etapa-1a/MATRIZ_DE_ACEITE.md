@@ -2,7 +2,7 @@
 
 Tudo aqui roda em D1 local descartável, com dados sintéticos e relógio controlado. **Nenhuma linha é observação real.** A semana em observação está pendente e tem [roteiro próprio](OBSERVACAO.md).
 
-Os resultados são das execuções locais de 27 e 28/12/2026, antes de cada commit. As duas últimas seções trazem as correções da [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md), as decisões da [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md) e o que foi repetido por causa delas. A CI e a validação em contêiner do SHA final ficam na descrição do PR. Elas repetem estes mesmos casos: não são casos a mais.
+Os resultados são das execuções locais de 27 e 28/12/2026, antes de cada commit. As três últimas seções trazem as correções da [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md), as decisões da [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md), as correções da [rodada 234](../../../Contexto/rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md) e o que foi repetido por causa delas. A CI e a validação em contêiner do SHA final ficam na descrição do PR. Elas repetem estes mesmos casos: não são casos a mais.
 
 **Comando:** `node --no-warnings --test tests/banco/<arquivo>`, salvo indicação. A coluna Caso traz o começo do nome do teste.
 
@@ -74,7 +74,7 @@ Os resultados são das execuções locais de 27 e 28/12/2026, antes de cada comm
 | Volta | Ligar, gravar, desligar e ligar de novo | `ate_chave` e navegador | Passou | Nenhuma linha criada, mudada ou apagada | — |
 | Telas | Jornadas MES-1 a MES-4, CHE-4 a CHE-7 e SUB-1 | `laboratorio/pessoas-reais/cargos.browser.test.mjs` | Passou | Tela e Worker reais locais. Inclui resposta perdida, conflito, teclado, foco, estado vazio e recarga | Chromium só. CHE-4.2, CHE-8 e a fila da substituta são de etapas seguintes |
 | Acessibilidade | axe nas telas novas, claro e escuro, 1366 e 390 px | Mesmo arquivo | Sem violação | Sem rolagem lateral | Não substitui leitor de tela com pessoa |
-| Módulo das telas | Datas, mensagens, rotas e menu | `node --test tests/frontend/chamados-1a.test.mjs` | 18 de 18 | Eram 10. Seis são das correções da rodada 232 e dois, das decisões da rodada 233 | — |
+| Módulo das telas | Datas, mensagens, rotas e menu | `node --test tests/frontend/chamados-1a.test.mjs` | 25 de 25 | Eram 10. Seis são das correções da rodada 232, dois das decisões da rodada 233 e sete das correções da rodada 234 | — |
 
 ## Testes que já existiam e mudaram
 
@@ -95,6 +95,7 @@ Os apoios `cenario.mjs` e `p3.mjs` ganharam a troca de conta do P-02, inativa se
 - **Expansão:** se a 0081 mudar ou outra migration entrar antes dela.
 - **Inventário:** a própria CI repete em cada PR.
 - **Navegador:** se mudarem as duas telas, o menu ou a sessão.
+- **Troca, afastamento e lista da observação (rodada 234):** se mudar a gravação de substituição ou de afastamento, a regra de exercício do cargo, a consulta da observação ou a tela dela.
 - **Correções da rodada 232:** se mudar a regra de exercício do cargo, a repetição do caminho comum ou a leitura da observação.
 
 Sem uma dessas mudanças, repetir não acrescenta prova.
@@ -144,3 +145,37 @@ Cada caso novo rodou primeiro numa cópia do código revisado (`6917c32`) e depo
 | Expansão e volta | A 0081 nova sobre a base de 8 pessoas e 300 pedidos. O código da `main` sobre o banco com a 0081 nova | `ate_expansao` e suítes dos sete formulários | Passou | Nada existente muda. 106 de 106 na volta | Base sintética |
 
 **Repetido porque o catálogo de modos, o cadastro de pareceristas e a regra de alcance mudaram:** todas as suítes `ate_*`, `alcance_*`, as três que listam o catálogo do banco, P-02 e a suíte de tela completa. Casos que afirmavam a resposta direta do parecerista passaram a afirmar que ela não existe, por decisão do responsável. Nenhum outro caso foi afrouxado. O inventário continua com 202 operações.
+
+## Correções da segunda revisão independente (CHAMADOS-COR-1A02, rodada 234)
+
+Cada caso novo rodou primeiro numa cópia do código revisado (`8fe1f6b`) e depois no corrigido, com o mesmo cenário.
+
+- **Troca e afastamento (`ate_troca`), 19 casos.** No `8fe1f6b`, nenhum passa. Os três das reproduções mostram os defeitos do mandato, com as mesmas respostas. Os que usam a troca falham porque ela não existia, e os que levam o afastamento para datas novas falham porque a mudança era aceita.
+- **Leitura da observação (`ate_observacao_painel`), 4 casos novos.** No `8fe1f6b`, os dois do defeito falham: a tela dizia "Lista completa". Os outros dois, leitura estável e virada do dia, são controles e passam nos dois.
+
+| Requisito | Caso | Arquivo | Resultado | Evidência | Limitação |
+|---|---|---|---|---|---|
+| AUD-1A02-01, saída | Substituta bloqueada com a chefia afastada: as três tentativas de antes e a troca | `ate_troca` | Passou | As três continuam recusadas, sem gravação parcial. **Trocar pessoa** resolve, pelo mestre e pela titular, e o afastamento fica com as mesmas datas | Antes: nenhuma saída |
+| AUD-1A02-01, datas novas | Incluir, deslocar e ampliar, para antes e para depois, sem substituição que valha | `ate_troca` | Passou | `AFASTAMENTO_EXIGE_SUBSTITUICAO`, com datas, versão, histórico e trilha iguais. Com substituição regular, as mesmas mudanças entram | Antes: `SUCESSO`, versão 2, com a substituta impedida |
+| AUD-1A02-01, já gravado | Reduzir, mudar quem cobre os pedidos e encerrar com a substituta impedida | `ate_troca` | Passou | Continuam possíveis. `substituicao_id` e `cobertura_pessoa_id` não se misturam | — |
+| AUD-1A02-01, impedimentos | Bloqueio, falta de vínculo e acesso dos dois lados do BUSP | `ate_troca` | Passou | Nenhum cobre período novo | — |
+| CAR-R12, programada e em curso | Quem vale antes, no início, no meio, no último milésimo e no fim | `ate_troca` | Passou | A anterior nem começa, ou termina no instante da gravação. O que ela fez, a autoria e as datas do passado ficam iguais. Quem estava bloqueada continua sem autoridade | — |
+| CAR-R12, desbloqueio depois | Retirar o bloqueio de quem saiu | `ate_troca` | Passou | Só a nova pessoa tem autoridade no período | — |
+| CAR-R12, rastro | Histórico, trilha e auditoria da troca | `ate_troca` | Passou | Encerramento, inclusão e mudança do afastamento na mesma execução, com quem fez e em que papel | — |
+| CAR-R12, quem entra | Pessoa bloqueada, sem vínculo, de outro setor, só com consulta, afastada, incompatível, a mesma ou a própria titular | `ate_troca` | Passou | Recusa no servidor. Versões e vínculos anteriores iguais | — |
+| CAR-R12, quem troca | Mestre, titular, substituta, servidora e chefia de outro setor | `ate_troca` | Passou | Só os dois primeiros. Quem substitui não delega | — |
+| CAR-R12, outras dependências | Substituição maior que o afastamento, com dois afastamentos, com um já terminado e com afastamento registrado em outro setor | `ate_troca` | Passou | Os em aberto passam juntos. O terminado continua ligado a quem substituiu na época. Período que deixaria algum descoberto é recusado | — |
+| CAR-R12, sobreposição | Trocar e mudar o período por cima de outra substituição ou fora da chefia | `ate_troca` | Passou | Recusa. O gatilho do banco não foi tocado | — |
+| CAR-R12, corrida | Duas trocas ao mesmo tempo. Elegibilidade, afastamento, substituição ou cargo de quem troca que muda entre preparar e gravar | `ate_troca` | Passou | Vence uma. A outra e todas as que perderam a condição são recusadas | — |
+| CAR-R12, falha no meio | Erro forçado em pontos diferentes do lote | `ate_troca` | Passou | Banco igual ao de antes. A mesma troca entra quando a falha passa | O erro é provocado por gatilho criado só no teste |
+| CAR-R12, repetição | Mesma chave e conteúdo, conteúdo diferente, tela velha e perda do cargo | `ate_troca`, `ate_repeticao` | Passou | Mesmo recibo, sem linha nova. As outras são recusadas | — |
+| AUD-1A02-02, defeito | 101 grupos e uma recusa que nasce antes do ponto da leitura | `ate_observacao_painel` | Passou | Banco, consulta e controlador reais. "Lista desatualizada: 101 de 102". Depois de atualizar, a recusa vem primeiro e os 102 grupos conferem | Antes: "Lista completa", "Nada a conferir" e "Todas as 102 linhas" |
+| AUD-1A02-02, só a contagem | Mais ocorrências num grupo já lido | `ate_observacao_painel` | Passou | Percebido pela soma, com o mesmo número de grupos | Entre partes, só dá para conferir a decisão já lida inteira. O resto é conferido no fim |
+| AUD-1A02-02, controles | 500 grupos de duas ocorrências e uma recusa. Virada do dia | `ate_observacao_painel` | Passou | 1.000, 1 e 1.001, 501 grupos e a recusa na primeira parte. A leitura termina no dia em que começou | — |
+| AUD-1A02-02, telas | Última parte exata, período vazio, falha na continuação, período trocado e resposta atrasada | `node --test tests/frontend/chamados-1a.test.mjs` | Passou | Falha não vira zero e pode ser tentada de novo. Resposta antiga não entra na nova leitura. Sem recarga automática | — |
+| Telas da troca | Janela com quem sai, quem entra, período e efeito. Aviso na janela do afastamento conforme as datas | Mesmo arquivo | Passou | Nenhuma mensagem manda fazer o que será recusado | — |
+| Jornadas | Da substituição sem efeito até a troca, com recarga e conferência no banco. Da lista desatualizada até a completa, só com o teclado | `laboratorio/pessoas-reais/cargos.browser.test.mjs` | Passou | axe sem violação e sem rolagem lateral em 1366 e 390 px, claro e escuro. O aviso recebe o foco e é lido como alerta | Chromium só |
+
+**Repetido porque a gravação de substituição, a de afastamento e a tela da observação mudaram:** todas as suítes `ate_*`, as três que listam o catálogo do banco, `alcance_inventario`, `alcance_observacao` e a suíte de tela completa. Um caso de tela da rodada 232 mudou: ele afirmava "Lista completa" na situação do defeito e agora afirma "Lista desatualizada". Nenhum outro foi alterado.
+
+**Herdado do `8fe1f6b`, porque não mudou:** migration 0081, regra de exercício do cargo (`ate-regras.mjs`), cálculo do alcance, guarda comum, expansão e volta do banco, e P-02 com conta de chefia. A CI e a validação em contêiner repetem todos eles no SHA final.

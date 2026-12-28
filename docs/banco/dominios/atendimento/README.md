@@ -50,6 +50,16 @@ A regra está num lugar só, `impedimentoDoCargo` (`worker/banco/ate-regras.mjs`
 
 **Adiar a chefia.** `ATE.CHEFIA.GRAVAR` recusa (`SUBSTITUICAO_ANTES_DA_CHEFIA`) o novo início que deixaria uma substituição em vigor ou programada, no todo ou em parte, antes da chefia. Encurtar pelo fim continua cortando a substituição na mesma gravação.
 
+**Afastar a chefia.** `ATE.AFASTAMENTO.GRAVAR` exige, para cada chefia da pessoa no período, uma substituição que cubra as datas e que esteja sem `impedimento` (`AFASTAMENTO_EXIGE_SUBSTITUICAO`). Vale ao registrar e ao levar o afastamento para datas novas, antes ou depois das gravadas. Dentro das datas gravadas, a substituta que ficou impedida não impede reduzir, mudar quem cobre os pedidos ou encerrar. `substituicao_id` é quem fica na chefia. `cobertura_pessoa_id`, opcional, é quem recebe os pedidos novos.
+
+**Trocar quem substitui.** `ATE.CHEFIA.SUBSTITUIR` com `acao: 'TROCAR'` faz tudo num lote:
+
+1. a substituição de `id` termina no instante da gravação, ou no próprio início, se ainda não começou;
+2. a de `nova_id` entra desse instante em diante, ou da data escolhida, até o fim escolhido;
+3. os afastamentos em aberto ligados à primeira passam para a nova, com as mesmas datas, e ganham uma versão. Os que já terminaram continuam ligados a quem substituiu na época.
+
+A nova pessoa passa pelas mesmas conferências de uma indicação. Só a substituição que sai fica fora da conferência de sobreposição, e o gatilho do banco continua valendo. A tela envia a versão da substituição e a lista dos afastamentos que mostrou (`afastamentos`, com `id` e `versao`). Se algum mudou, entrou ou saiu desde então, a resposta é `VERSAO_SUPERADA` e nada é gravado. Encurtar o período a ponto de descobrir um afastamento é recusado (`AFASTAMENTO_DEPENDE`), mesmo que ele tenha sido registrado em outro setor que a pessoa também chefia.
+
 ## 4. Trava entre Graduação e Contabilidade
 
 Conferida no servidor nos dois sentidos: ao dar cargo, ao indicar substituição, ao trocar o setor de um serviço e em `ACE.PORTAL.CONFIGURAR`. Vale a permissão efetiva, com a regra pessoal à frente da regra do setor, e contam os cargos já programados.

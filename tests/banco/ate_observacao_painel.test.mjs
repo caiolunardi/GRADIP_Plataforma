@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {cenario1A,PESSOA,CONTA,em,AGORA} from './apoio/ate.mjs';
 import {relogio} from './apoio/cenario.mjs';
 import {PERMITIDOS,RECUSA,DECISOES,semear as semearEm} from './apoio/observacao.mjs';
-import {renderCargos} from '../../src/modules/cargos.js';
+import {renderCargos,telaCargos} from '../../src/modules/cargos.js';
 const ok=(r,m)=>{assert.equal(r.resposta,'SUCESSO',(m??'')+' '+JSON.stringify(r));return r.resultado;};
 const HOJE='2027-03-01',PAGINA=100;
 const semear=(c,linhas)=>semearEm(c.db,linhas,{dia:HOJE,instante:AGORA});
@@ -76,4 +76,38 @@ test('COR-04: totais, lista e continuação são só da administração, e a con
  for(const d of [{dias:2},{},{dias:7,limite:500}])assert.equal((await c.op('ATE.OBSERVACAO.CONSULTAR','MESTRE',d)).motivo,'CAMPO_INVALIDO');
  // Nada de pessoa, conta ou pedido na resposta nem na continuação.
  const texto=JSON.stringify(ok(await ver(c)));for(const x of [...Object.values(PESSOA),...Object.values(CONTA),'Fictíci','exemplo.invalid'])assert.ok(!texto.includes(x),x);
+});
+
+// ---- Correção CHAMADOS-COR-1A02, achado 02: a tela de verdade lendo o banco de verdade ----
+// O controlador e a renderização de Cargos, com a API ligada ao D1 local.
+function abrir(c,dias=7){
+ const x={s:{...telaCargos.inicial(),carregando:false,dados:DADOS,aba:'observacao',dias},lidas:0,paint(){x.html=renderCargos(x.s);},focar:()=>true,api:{operacao:async(codigo,dados)=>{x.lidas++;return {resultado:ok(await c.op(codigo,'MESTRE',dados))};}}};
+ const parado=async()=>{for(let i=0;i<400&&(x.s.buscandoMais||(!x.s.observacao&&!x.s.erroObservacao));i++)await new Promise(r=>setTimeout(r,10));assert.ok(!x.s.buscandoMais&&x.s.observacao,'PREPARAÇÃO: a leitura terminou');};
+ x.atualizar=()=>{telaCargos.acoes['atualizar-observacao'](null,x);return parado();};x.mais=()=>{telaCargos.acoes['mais-observacao'](null,x);return parado();};
+ x.linhas=()=>[...x.html.matchAll(/data-decisao-linha="(\w+)"/g)].map(m=>m[1]);return x;
+}
+const PROMETE_TUDO=/Lista completa|Nada a conferir|Fim da lista|Todas as [\d.]+ linhas/;
+test('COR-1A02-02, reprodução: 101 grupos e uma recusa que surge antes do ponto da leitura; a tela avisa, e atualizar mostra a recusa e os 102 grupos',async t=>{
+ const c=await cenario1A(t),x=abrir(c);await semear(c,PERMITIDOS.slice(0,101));await x.atualizar();assert.equal(x.linhas().length,100,'PREPARAÇÃO: primeira parte');
+ await semear(c,[RECUSA]);await x.mais();
+ assert.equal(x.linhas().length,101);assert.equal(x.linhas().includes('RECUSARIA'),false,'PREPARAÇÃO: a recusa entrou antes do ponto da leitura');assert.deepEqual([x.s.observacao.proxima,x.s.observacao.grupos.RECUSARIA,x.s.observacao.totais.PERMITIRIA],[null,1,101]);
+ assert.doesNotMatch(x.html,PROMETE_TUDO,'a tela não pode dizer que está completa');assert.match(x.html,/há 1 linha de &quot;Passaria a ser recusado&quot; que ainda não aparece na lista\. Atualize para conferir\./);assert.equal(x.lidas,2,'sem recarregar sozinha');
+ await x.atualizar();assert.equal(x.linhas()[0],'RECUSARIA');await x.mais();assert.equal(x.linhas().length,102);assert.match(x.html,/Lista completa:<\/strong> 102 linhas\./);assert.doesNotMatch(x.html,/data-ate-desatualizada/);
+});
+test('COR-1A02-02: o mesmo grupo com mais ocorrências durante a leitura; a tela percebe pela soma, e não pelo número de linhas',async t=>{
+ const c=await cenario1A(t),x=abrir(c);await semear(c,PERMITIDOS.slice(0,101));await x.atualizar();const lida=x.s.observacao.linhas[0];
+ await c.db.prepare('UPDATE ate_observacoes SET quantidade=quantidade+2 WHERE operacao_codigo=?1 AND motivo=?2 AND papel=?3 AND resposta_atual=?4').bind(lida.operacao,lida.motivo,lida.papel,lida.resposta).run();
+ await x.mais();assert.deepEqual([x.linhas().length,x.s.observacao.grupos.PERMITIRIA,x.s.observacao.totais.PERMITIRIA],[101,101,103]);
+ assert.doesNotMatch(x.html,PROMETE_TUDO);assert.match(x.html,/há 2 ocorrências a mais em linhas de &quot;Continuaria igual&quot; que já estão na tela/);
+ await x.atualizar();await x.mais();assert.match(x.html,/Lista completa:<\/strong> 101 linhas\./);assert.match(x.html,/103 ocorrências/);
+});
+test('COR-1A02-02: leitura estável com 500 grupos de duas ocorrências e uma recusa: tudo confere, do começo ao fim',async t=>{
+ const c=await cenario1A(t),x=abrir(c);await semear(c,[...PERMITIDOS.slice(0,500).map(l=>({...l,quantidade:2})),RECUSA]);await x.atualizar();assert.equal(x.linhas()[0],'RECUSARIA');
+ while(x.s.observacao.proxima){assert.match(x.html,/Lista parcial/);assert.doesNotMatch(x.html,/data-ate-desatualizada/);await x.mais();}
+ assert.equal(x.linhas().length,501);assert.match(x.html,/1\.001 ocorrências[\s\S]*Lista completa:<\/strong> 501 linhas\./);assert.deepEqual([x.s.observacao.totais.PERMITIRIA,x.s.observacao.totais.RECUSARIA],[1000,1]);assert.equal(x.lidas,6);
+});
+test('COR-1A02-02: na virada do dia, a leitura começada continua no dia dela e confere; atualizar passa para o dia novo',async t=>{
+ const c=await cenario1A(t),x=abrir(c,1);await semear(c,PERMITIDOS.slice(0,101));await relogio(c.db,'2027-03-02T02:59:59.999Z');await x.atualizar();
+ await relogio(c.db,'2027-03-02T03:00:00.000Z');await semear(c,[{...RECUSA,dia:'2027-03-02'}]);await x.mais();assert.match(x.html,/Lista completa:<\/strong> 101 linhas\./,'a recusa é do dia seguinte');assert.match(x.html,/em 01\/03\/2027/);
+ await x.atualizar();assert.deepEqual(x.linhas(),['RECUSARIA']);assert.match(x.html,/em 02\/03\/2027/);
 });

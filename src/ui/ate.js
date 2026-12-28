@@ -33,7 +33,7 @@ export const PAPEL={MESTRE:'administração do portal',TITULAR:'chefia',SUBSTITU
 const SEM_EFEITO={
  SEM_VINCULO:['Sem vínculo ativo neste setor. O cargo fica sem efeito até o vínculo voltar.','falta o vínculo ativo no setor'],
  CHEFIA_FORA_DO_PERIODO:['Está fora do período da chefia que substitui. A substituição fica sem efeito até as datas serem ajustadas.','as datas da substituição estão fora do período da chefia'],
- BLOQUEIO_PESSOAL:['Tem bloqueio em um serviço do setor. A substituição fica sem efeito. Indique outra pessoa ou peça à administração do portal para rever o bloqueio em Comunidade IPUSP.','há um bloqueio seu em um serviço do setor'],
+ BLOQUEIO_PESSOAL:['Tem bloqueio em um serviço do setor. A substituição fica sem efeito. Use Trocar pessoa, em Serviços e destinos, ou peça à administração do portal para rever o bloqueio em Comunidade IPUSP.','há um bloqueio seu em um serviço do setor'],
  FUNCOES_INCOMPATIVEIS:['Tem acesso dos dois lados da 2ª via do BUSP (Graduação e Financeiro). O cargo fica sem efeito até isso ser resolvido.','há acesso dos dois lados da 2ª via do BUSP'],
 };
 const causaDe=c=>c.impedimento??(c.no_setor===0?'SEM_VINCULO':c.incompativel?'FUNCOES_INCOMPATIVEIS':null);
@@ -53,15 +53,16 @@ export const MENSAGENS={
  CHEFIA_JA_OCUPADA:'O setor já tem chefia nesse período. Encerre a atual ou escolha outra data.',FUNCOES_INCOMPATIVEIS:TRAVA,CHEFIA_INCOMPATIVEL:TRAVA+' Troque a chefia do setor antes.',
  SUBSTITUICAO_ANTES_DA_CHEFIA:'Há substituição marcada para antes do novo início da chefia. Mude ou encerre a substituição em Serviços e destinos e depois mude o início aqui.',
  PESSOA_FORA_DO_SETOR:'A pessoa não tem vínculo ativo neste setor.',PESSOA_INEXISTENTE:'Esta pessoa não está mais no cadastro.',PESSOA_SEM_VINCULO:'A pessoa não tem vínculo ativo de servidor ou docente.',
- PESSOA_SEM_ACESSO:'Pessoa sem acesso: ela precisa da permissão de alterar no menu do serviço, em Comunidade IPUSP.',BLOQUEIO_PESSOAL:'A pessoa tem bloqueio em um dos serviços do setor. Retire o bloqueio em Comunidade IPUSP antes.',
+ PESSOA_SEM_ACESSO:'Pessoa sem acesso: ela precisa da permissão de alterar no menu do serviço, em Comunidade IPUSP.',BLOQUEIO_PESSOAL:'A pessoa tem bloqueio em um dos serviços do setor. Escolha outra pessoa ou peça à administração do portal para rever o bloqueio em Comunidade IPUSP.',
  PESSOA_AFASTADA:'A pessoa tem afastamento nesse período.',PERIODO_INVALIDO:'Confira as datas: o fim precisa ser depois do início e não pode já ter passado.',INICIO_RETROATIVO:'O início não pode ser antes de hoje.',INICIO_JA_PASSOU:'O período já começou, então o início não muda mais. Mude só o fim.',
  CARGO_INEXISTENTE:'Este cargo não existe mais. A lista foi atualizada.',CARGO_ENCERRADO:'Este cargo já terminou. A lista foi atualizada.',CHEFIA_INEXISTENTE:'A chefia deste setor já terminou. A lista foi atualizada.',FORA_DO_PERIODO_DA_CHEFIA:'A substituição precisa caber no período da chefia.',
- CHEFIA_DE_OUTRA_PESSOA:'Quem indica a substituição é a própria chefia daquele período ou a administração do portal.',SUBSTITUTA_E_A_TITULAR:'Escolha outra pessoa: esta já é a chefia.',SUBSTITUICAO_JA_EXISTE:'Já existe substituição nesse período. Mude ou encerre a que existe.',AFASTAMENTO_DEPENDE:'O afastamento da chefia depende desta substituição. Mude o afastamento primeiro.',
+ CHEFIA_DE_OUTRA_PESSOA:'Quem indica a substituição é a própria chefia daquele período ou a administração do portal.',SUBSTITUTA_E_A_TITULAR:'Escolha outra pessoa: esta já é a chefia.',SUBSTITUTA_NAO_MUDOU:'Escolha outra pessoa: esta já está na substituição.',SUBSTITUICAO_JA_EXISTE:'Já existe substituição nesse período. Na aba Substituição da chefia, use Trocar pessoa para colocar outra no lugar ou Mudar para ajustar as datas.',
+ AFASTAMENTO_DEPENDE:'O afastamento da chefia depende desta substituição. Para colocar outra pessoa no lugar, use Trocar pessoa. Para encerrar ou encurtar, mude ou encerre o afastamento antes.',
  SEM_MUDANCA:'O serviço já está neste setor.',SERVICO_INEXISTENTE:'Este serviço não está mais disponível.',SETOR_INEXISTENTE:'Este setor foi desativado.',SERVICO_DE_OUTRO_SETOR:'Este serviço passou para outro setor. A lista foi atualizada.',
  AUTORIZACAO_JA_EXISTE:'A pessoa já tem esta autorização nesse período.',AUTORIZACAO_ENCERRADA:'Esta autorização já terminou. A lista foi atualizada.',
  ORGAO_INEXISTENTE:'Este órgão não está disponível.',TITULAR_INEXISTENTE:'A pessoa titular não está mais em vigor neste órgão.',PARECERISTA_JA_CADASTRADA:'Esta pessoa já é parecerista deste órgão nesse período.',PARECERISTA_ENCERRADA:'Este cadastro já terminou. A lista foi atualizada.',SO_TITULAR_SE_AFASTA:'O afastamento é só da pessoa titular.',
  PRAZO_INVALIDO:'O prazo precisa ser um número inteiro de dias úteis, de 1 a 365.',VALOR_FORA_DO_LIMITE:'O valor está fora do limite permitido.',CALENDARIO_NAO_SE_APLICA:'Este serviço não tem calendário próprio.',
- AFASTAMENTO_EXIGE_SUBSTITUICAO:'Quem está na chefia só se afasta com substituição indicada para todo o período. Quem tem bloqueio em um serviço do setor não conta. Escolha quem substitui.',AFASTAMENTO_JA_EXISTE:'A pessoa já tem afastamento nesse período.',PESSOA_EM_SUBSTITUICAO:'A pessoa está em substituição à chefia nesse período. Encerre ou troque a substituição antes.',
+ AFASTAMENTO_EXIGE_SUBSTITUICAO:'Quem está na chefia só se afasta com uma substituição que valha no período todo. Se a que existe está sem efeito ou é mais curta, ajuste antes na aba Substituição da chefia: Trocar pessoa ou Mudar.',AFASTAMENTO_JA_EXISTE:'A pessoa já tem afastamento nesse período.',PESSOA_EM_SUBSTITUICAO:'A pessoa está em substituição à chefia nesse período. Encerre ou troque a substituição antes.',
  COBERTURA_FORA_DO_SETOR:'Quem cobre precisa ser outra pessoa, com vínculo ativo neste setor.',COBERTURA_AFASTADA:'Quem cobre também tem afastamento nesse período.',SUBSTITUICAO_SEM_CHEFIA:'A pessoa não ocupa a chefia deste setor nesse período.',AFASTAMENTO_INEXISTENTE:'Este afastamento não existe mais. A lista foi atualizada.',AFASTAMENTO_ENCERRADO:'Este afastamento já terminou. A lista foi atualizada.',
  CAMPO_INVALIDO:'Preencha todos os campos obrigatórios.',
 };
@@ -94,7 +95,7 @@ export function mudouDepois(operacao,dados,recibo,atual){
 // ---- Pedaços de tela ----
 export const opcao=(valor,texto,atual,extra='')=>`<option value="${esc(valor)}" ${String(valor)===String(atual??'')?'selected':''} ${extra}>${esc(texto)}</option>`;
 export const campo=(nome,rotulo,controle,dica='')=>`<label class="field"><span>${esc(rotulo)}</span>${controle}${dica?`<small>${esc(dica)}</small>`:''}</label>`;
-export const campoData=(nome,rotulo,valor,{min='',obrigatorio=false,travado=false,dica=''}={})=>campo(nome,rotulo,`<input type="date" name="${nome}" aria-label="${esc(rotulo)}" value="${esc(valor??'')}" ${min?`min="${esc(min)}"`:''} ${obrigatorio?'required':''} ${travado?'disabled':''}>`,dica);
+export const campoData=(nome,rotulo,valor,{min='',max='',obrigatorio=false,travado=false,dica=''}={})=>campo(nome,rotulo,`<input type="date" name="${nome}" aria-label="${esc(rotulo)}" value="${esc(valor??'')}" ${min?`min="${esc(min)}"`:''} ${max?`max="${esc(max)}"`:''} ${obrigatorio?'required':''} ${travado?'disabled':''}>`,dica);
 export const botao=(acao,texto,{tipo='secondary',extra='',rotulo=''}={})=>`<button type="button" class="btn btn-${tipo} btn-compact" data-ate="${acao}" ${rotulo?`aria-label="${esc(rotulo)}"`:''} ${extra}>${esc(texto)}</button>`;
 export const vazio=texto=>`<p class="ate-vazio">${esc(texto)}</p>`;
 export function abas(lista,atual,escopo,html,rotulo){
@@ -119,7 +120,8 @@ export function fraseDoHistorico(h,nomeDoServico=c=>c){
  if(h.registro==='PARAMETRO')return `Prazo do setor: de ${h.anterior?.valor} para ${h.novo?.valor} dias úteis.`;
  if(h.registro==='SERVICO_SETOR')return `Setor de ${servico}: de ${h.setor_anterior??'nenhum'} para ${h.setor??'nenhum'}.`;
  const datas=h.novo?.inicio?`, ${periodo(h.novo.inicio,h.novo.fim)}`:'';
- return `${VERBO[h.acao]??h.acao} ${OBJETO[h.registro]??h.registro.toLowerCase()} de ${h.pessoa??'pessoa retirada do cadastro'}${datas}${h.cobertura?`, com cobertura de ${h.cobertura}`:''}.`;
+ const outraNaChefia=h.registro==='AFASTAMENTO'&&h.anterior?.substituicao&&h.novo?.substituicao&&h.anterior.substituicao!==h.novo.substituicao;
+ return `${VERBO[h.acao]??h.acao} ${OBJETO[h.registro]??h.registro.toLowerCase()} de ${h.pessoa??'pessoa retirada do cadastro'}${datas}${h.cobertura?`, com cobertura de ${h.cobertura}`:''}${outraNaChefia?', com outra pessoa na substituição da chefia':''}.`;
 }
 export function historico(lista,nomeDoServico,comSetor=false){
  if(!lista.length)return vazio('Nada foi mudado ainda.');

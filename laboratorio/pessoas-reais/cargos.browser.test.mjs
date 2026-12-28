@@ -4,7 +4,9 @@
 // SUB-1, mais a chave desligada, o conflito, a rede que cai, o teclado, os
 // dois temas e o celular. Correção CHAMADOS-COR-1A01: chefia adiada para depois
 // da substituição, bloqueio depois da indicação, gravação repetida depois de
-// outra mudança e a observação com muitas linhas.
+// outra mudança e a observação com muitas linhas. Correção CHAMADOS-COR-1A02:
+// troca de quem substitui com o afastamento em pé e a observação que muda
+// durante a leitura.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -43,7 +45,7 @@ async function preparar(db,agora){
  return setor;
 }
 
-test('Cargos e Serviços e destinos: chave desligada, jornadas da administração, da chefia e de quem substitui',{timeout:480000},async t=>{
+test('Cargos e Serviços e destinos: chave desligada, jornadas da administração, da chefia e de quem substitui',{timeout:600000},async t=>{
  let relogio=new Date(Date.parse(new Date().toISOString().slice(0,10)+'T14:00:00.000Z')).toISOString();
  const inicio=relogio,agora=()=>relogio,f=await fixtureGoogle({agora}),equipe='http://localhost:4603',desligada='http://localhost:4605';
  const comum={saida:process.env.GRADIP_DEMO_DIST,cadastro:cadastroFicticio,buscarChaves:f.g.buscar,dadosReais:true,agora};
@@ -255,9 +257,51 @@ test('Cargos e Serviços e destinos: chave desligada, jornadas da administraçã
  let soltar;const segurar=new Promise(r=>{soltar=r;});await m4.route('**/api/operacoes/ATE.OBSERVACAO.CONSULTAR',async r=>{await segurar;await r.continue();},{times:1});
  await m4.getByRole('button',{name:'30 dias'}).click();await m4.getByText('Carregando a observação…').waitFor();await m4.getByRole('button',{name:'Hoje'}).click();await lista.filter({hasText:'1.000 ocorrências'}).waitFor();const atrasada=m4.waitForResponse(r=>r.url().endsWith('/ATE.OBSERVACAO.CONSULTAR'));soltar();await atrasada;await m4.waitForTimeout(200);
  assert.deepEqual(await totais(),{...MIL,RECUSARIA:'0'});assert.equal(await m4.getByRole('button',{name:'Hoje'}).getAttribute('aria-pressed'),'true');assert.equal(await recusas.count(),0);await m4.getByText('Nada a conferir neste período').waitFor();
+ // O portal em uso (COR-1A02, achado 02): uma recusa surge antes do ponto da leitura. Só com o teclado, do aviso à recusa.
+ await limpar();await semear(c.db,PERMITIDOS.slice(0,101),hoje);await m4.getByRole('button',{name:'Atualizar'}).click();await lista.filter({hasText:'Lista parcial: 100 de 101 linhas.'}).waitFor();await m4.getByText('Nada a conferir neste período').waitFor();
+ await semear(c.db,[RECUSA],hoje);await maisLinhas.focus();await m4.keyboard.press('Enter');const velha=m4.locator('[data-ate-desatualizada]');await velha.waitFor();
+ assert.match(await velha.innerText(),/O painel recebeu novos registros durante a leitura\. No resumo, há 1 linha de "Passaria a ser recusado" que ainda não aparece na lista\. Atualize para conferir\./);assert.equal(await velha.getAttribute('role'),'alert');assert.equal(await m4.evaluate(()=>'ateDesatualizada' in document.activeElement.dataset),true,'o foco vai para o aviso');
+ assert.match(await lista.innerText(),/Lista desatualizada: 101 de 102 linhas na tela\./);assert.equal(await linhasNaTela(),101);assert.equal(await recusas.count(),0);assert.equal((await totais()).RECUSARIA,'1');
+ for(const promessa of ['Lista completa','Nada a conferir','Fim da lista'])assert.equal(await m4.getByText(promessa).count(),0,promessa);await olhar(m4,'cargos-9-observacao-desatualizada');
+ await velha.focus();await m4.keyboard.press('Tab');assert.equal(await m4.evaluate(()=>document.activeElement.textContent),'Atualizar a lista');await m4.keyboard.press('Enter');await lista.filter({hasText:'Lista parcial: 100 de 102 linhas.'}).waitFor();
+ assert.equal(await velha.count(),0);assert.equal(await recusas.isVisible(),true,'a recusa aparece de saída');assert.equal(await m4.evaluate(()=>Boolean(document.activeElement.closest('[data-cargos-host]'))),true,'o foco continua na tela');
+ await maisLinhas.focus();await m4.keyboard.press('Enter');await lista.filter({hasText:'Lista completa: 102 linhas.'}).waitFor();assert.equal(await linhasNaTela(),102);await olhar(m4,'cargos-10-observacao-atualizada');
  // Período vazio e falha de leitura são telas diferentes.
  await limpar();await m4.getByRole('button',{name:'Atualizar'}).click();await m4.getByText(`Nada foi observado desde ${br(relogio)}.`).waitFor();await m4.route('**/api/operacoes/ATE.OBSERVACAO.CONSULTAR',r=>r.abort(),{times:1});await m4.getByRole('button',{name:'Atualizar'}).click();await m4.getByRole('alert').filter({hasText:'Não foi possível carregar a observação.'}).waitFor();assert.equal(await m4.getByText('Nada foi observado').count(),0);
  await aba(m4,'Histórico');assert.match(await m4.locator('.ate-painel').innerText(),/Prazo do setor: de 12 para 15 dias úteis\.[\s\S]*em substituição à chefia/);
+
+ // ---- Trocar quem substitui com o afastamento em pé (COR-1A02, achado 01) ----
+ // Preparação: Bruno substitui Ana por cinco dias, ela se afasta nos três primeiros, e só depois vem o bloqueio dele.
+ const d0=relogio,regra=async(quem,regras,versao)=>{const x=await api(m4,'ACE.PORTAL.CONFIGURAR',{id:id(quem),tipo:'PESSOA',regras,versao,config_nova_id:id('regra'+quem)});assert.equal(x.resposta,'SUCESSO','PREPARAÇÃO: '+JSON.stringify(x));};
+ await regra('carla',{},1);const a2=await entrar('ana',equipe,'servicos-destinos'),chefiaAna=(await c.db.prepare("SELECT id FROM ate_chefias WHERE papel='TITULAR' AND pessoa_id=?1").bind(id('ana')).first()).id;
+ for(const [codigo,dados] of [['ATE.CHEFIA.SUBSTITUIR',{acao:'INDICAR',id:id('sub-bruno-2'),versao:0,titular_chefia_id:chefiaAna,pessoa_id:id('bruno'),inicio:meiaNoite(dia(1,d0)),fim:meiaNoite(dia(6,d0))}],['ATE.AFASTAMENTO.GRAVAR',{acao:'REGISTRAR',id:id('fora-ana'),versao:0,pessoa_id:id('ana'),inicio:meiaNoite(dia(1,d0)),fim:meiaNoite(dia(4,d0)),cobertura_pessoa_id:null}]]){const x=await api(a2,codigo,{unidade_id:setor.GRADIP,...dados});assert.equal(x.resposta,'SUCESSO','PREPARAÇÃO: '+JSON.stringify(x));}
+ await regra('bruno',{'gerenciador-trancamento':0},2);
+ const fora=()=>c.db.prepare('SELECT inicio_em,fim_em,encerrado_em,registrado_em,registrado_por_pessoa_id AS por,versao,substituicao_id AS sub FROM ate_afastamentos WHERE id=?1').bind(id('fora-ana')).first(),gravadoAntes=await fora();
+ await a2.reload();await a2.getByText('A substituição da chefia por Bruno Fictício está sem efeito. Veja o motivo em Substituição da chefia e use Trocar pessoa.').waitFor();await aba(a2,'Afastamentos');
+ const foraDaAna=a2.locator('tr[data-afastamento]').filter({hasText:'Ana Fictícia'});assert.match(await foraDaAna.innerText(),/Na chefia: Bruno Fictício[\s\S]*Tem bloqueio em um serviço do setor\./);await olhar(a2,'destinos-10-afastamento-sem-cobertura');
+ // Ampliar com a substituição sem efeito: a janela avisa antes, o servidor recusa e nada muda.
+ await foraDaAna.getByRole('button',{name:'Mudar o afastamento de Ana Fictícia'}).click();await janela(a2).getByText('está sem efeito. O afastamento continua registrado. Para colocar outra pessoa, use Trocar pessoa.').waitFor();
+ await janela(a2).getByLabel('Último dia fora').fill(iso(dia(4,d0)));await janela(a2).getByText('Deste jeito não dá para salvar.').waitFor();await janela(a2).getByRole('button',{name:'Salvar mudança'}).click();
+ await janela(a2).locator('[data-ate-erro]').filter({hasText:'só se afasta com uma substituição que valha no período todo'}).waitFor();assert.deepEqual(await fora(),gravadoAntes);await olhar(a2,'destinos-11-ampliar-recusado');await a2.keyboard.press('Escape');assert.equal(await janela(a2).count(),0);
+ // A troca, da linha do afastamento, só com o teclado até a janela.
+ await foraDaAna.getByRole('button',{name:'Trocar pessoa da substituição de Bruno Fictício'}).focus();await a2.keyboard.press('Enter');await janela(a2).waitFor();const quemEntra=janela(a2).getByLabel('Quem passa a substituir');
+ assert.deepEqual(await quemEntra.locator('option').allTextContents(),['Escolha a pessoa','Carla Fictícia','Pessoa Administradora Fictícia'],'nem a titular nem quem já está');await janela(a2).getByRole('button',{name:'Trocar pessoa',exact:true}).click();assert.equal(a2.ate.filter(x=>x[1].dados?.acao==='TROCAR').length,0,'sem pessoa não envia');
+ await quemEntra.selectOption({label:'Carla Fictícia'});const [p1,p3,p5]=[1,3,5].map(n=>br(dia(n,d0)));
+ assert.match(await janela(a2).innerText(),new RegExp(`Agora: Bruno Fictício, de ${p1} a ${p5}\\.`));
+ assert.match(await janela(a2).locator('.ate-efeito').innerText(),new RegExp(`A substituição de Bruno Fictício nem começa\\.[\\s\\S]*Carla Fictícia substitui a chefia de ${p1} a ${p5}\\.[\\s\\S]*O afastamento de Ana Fictícia, de ${p1} a ${p3}, continua valendo, com Carla Fictícia na chefia\\.[\\s\\S]*O bloqueio de Bruno Fictício continua como está\\.`));await olhar(a2,'destinos-12-trocar-pessoa');
+ // A resposta se perde depois de gravar: tentar de novo devolve o recibo, sem outra troca.
+ await a2.route('**/api/operacoes/ATE.CHEFIA.SUBSTITUIR',async r=>{await r.fetch();await r.abort();},{times:1});await janela(a2).getByRole('button',{name:'Trocar pessoa',exact:true}).click();await janela(a2).locator('[data-ate-erro]').filter({hasText:'Suas escolhas continuam aqui'}).waitFor();
+ await janela(a2).getByRole('button',{name:'Trocar pessoa',exact:true}).click();await ok(a2,'Pessoa trocada na substituição da chefia. A primeira tentativa já tinha entrado, então nada foi repetido.');
+ // O que ficou gravado, lido no banco e na tela recarregada: o mesmo afastamento, com Carla na chefia.
+ const novas=(await c.db.prepare("SELECT id,inicio_em,fim_em FROM ate_chefias WHERE papel='SUBSTITUTA' AND pessoa_id=?1").bind(id('carla')).all()).results;assert.equal(novas.length,1);assert.deepEqual([novas[0].inicio_em,novas[0].fim_em],[meiaNoite(dia(1,d0)),meiaNoite(dia(6,d0))]);assert.deepEqual(await fora(),{...gravadoAntes,versao:2,sub:novas[0].id});
+ await a2.reload();await aba(a2,'Afastamentos');assert.match(await foraDaAna.innerText(),/Na chefia: Carla Fictícia/);assert.doesNotMatch(await foraDaAna.innerText(),/Bruno|bloqueio|Trocar pessoa/);assert.equal(await a2.getByText('está sem efeito').count(),0);
+ await aba(a2,'Substituição da chefia');assert.equal(await a2.locator('tr[data-substituicao]').count(),1);assert.match(await a2.locator('tr[data-substituicao]').innerText(),/Carla Fictícia[\s\S]*Programada/);await olhar(a2,'destinos-13-pessoa-trocada');
+ await aba(a2,'Histórico');assert.match(await a2.locator('.ate-painel').innerText(),/Mudou o afastamento de Ana Fictícia, de [\d/]+ a [\d/]+, com outra pessoa na substituição da chefia\.[\s\S]*Registrou a substituição de Carla Fictícia[\s\S]*Encerrou a substituição de Bruno Fictício/);
+ // Com quem substitui valendo, ampliar passa a funcionar.
+ await aba(a2,'Afastamentos');await foraDaAna.getByRole('button',{name:'Mudar o afastamento de Ana Fictícia'}).click();await janela(a2).getByLabel('Último dia fora').fill(iso(dia(4,d0)));await janela(a2).getByText('já cobre este afastamento.').waitFor();await janela(a2).getByRole('button',{name:'Salvar mudança'}).click();await ok(a2,'Mudança salva.');assert.equal((await fora()).fim_em,meiaNoite(dia(5,d0)));
+ // Tirar o bloqueio depois não devolve Bruno: no primeiro dia, só Carla substitui.
+ await regra('bruno',{},3);await andar(dia(1,d0));const c2=await entrar('carla',equipe,'servicos-destinos');await c2.getByText('Você está substituindo a chefia deste setor').waitFor();
+ s=await entrar('bruno',equipe,'servicos-destinos');await s.getByText('foi encerrada antes de começar.').waitFor();assert.equal(await s.getByRole('tab').count(),0);assert.equal((await api(s,'ATE.CONFIG.CONSULTAR',{unidade_id:setor.GRADIP})).motivo,'SEM_CARGO_NO_SETOR');
 
  // ---- Volta à chave desligada: some da tela, fica no banco ----
  const total=async()=>(await c.db.prepare('SELECT (SELECT count(*) FROM ate_chefias)+(SELECT count(*) FROM ate_destinos)+(SELECT count(*) FROM ate_historico) AS n').first()).n,guardado=await total();

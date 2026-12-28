@@ -38,11 +38,18 @@ Se um papel não agir na semana, o relatório diz "não medido". Não completar 
 Em **Cargos**, aba **Observação**, período **Hoje**.
 
 1. Anotar os cinco totais. Eles somam o período inteiro, mesmo quando a lista ainda está em parte.
-2. Ler a frase logo abaixo dos totais. **Lista completa** quer dizer que todas as linhas estão na tela. **Lista parcial** diz quantas faltam e se falta alguma que mudaria algo para alguém.
-3. Anotar cada linha que não seja "Continuaria igual". Elas vêm sempre primeiro, começando por "Passaria a ser recusado". Se a frase disser que ainda faltam, usar **Mostrar mais** até não faltar.
-4. Conferir se o total de "Passaria a ser recusado" bate com a soma das linhas desse tipo. Uma recusa só, no meio de milhares de atendimentos iguais, é o caso que mais interessa.
+2. Ler a frase logo abaixo dos totais. Ela diz em que ponto está a leitura:
 
-A lista vem em partes de 100 linhas, na mesma ordem toda vez. Se o portal estiver em uso, os números podem subir durante a leitura e a tela avisa. **Atualizar** relê desde o começo. Uma mensagem de falha não é um dia vazio: tentar de novo antes de anotar zero.
+   | A tela diz | O que quer dizer | O que fazer |
+   |---|---|---|
+   | **Lista parcial** | Ainda há partes para carregar | Usar **Mostrar mais** até o fim |
+   | **Lista desatualizada** | Entrou registro novo durante a leitura, e a lista não bate com os totais | Usar **Atualizar a lista** e carregar de novo até o fim |
+   | **Lista completa** | A lista foi lida até o fim e bate com os totais, em linhas e em ocorrências | Pode anotar o resultado do dia |
+
+3. Anotar cada linha que não seja "Continuaria igual". Elas vêm sempre primeiro, começando por "Passaria a ser recusado".
+4. **Só registrar o resultado do dia quando a tela disser "Lista completa".** Se já tinha anotado e a tela passou a "Lista desatualizada", os totais e as linhas precisam ser anotados de novo. Uma recusa só, no meio de milhares de atendimentos iguais, é o caso que mais interessa.
+
+A lista vem em partes de 100 linhas, na mesma ordem toda vez. "Lista completa" vale para o momento da leitura: o que for atendido depois só aparece ao atualizar. Por isso a leitura do dia rende mais no fim do expediente. Se o aviso voltar várias vezes, o portal está em uso naquele instante: esperar alguns minutos e atualizar. Uma mensagem de falha não é um dia vazio: tentar de novo antes de anotar zero.
 
 | O que aparece | O que é | O que fazer |
 |---|---|---|

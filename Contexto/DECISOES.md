@@ -482,3 +482,13 @@ Decisões do responsável, às 14h06 e às 14h09 de Brasília, depois de ver as 
 6. **Substituição da chefia:** confirmada como está, inclusive o bloqueio em um serviço suspender a substituição inteira naquele setor.
 
 Ver [rodada 233](rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md).
+
+## Chamados — correção da cobertura e do painel da 1A (28/12/2026)
+
+Mandato CHAMADOS-COR-1A02, às 16h22 de Brasília. O responsável autorizou corrigir AUD-1A02-01 e AUD-1A02-02 no próprio PR #154, até o rascunho com as evidências, e deixou encerrado que:
+
+1. O bloqueio pessoal em um serviço suspende a substituição inteira no setor e não é retirado automaticamente.
+2. Substituta impedida não cobre afastamento novo. O afastamento já registrado permanece, e a tela precisa permitir regularizá-lo sem desfazê-lo.
+3. A herança de permissões do Painel BUSP fica para PR próprio.
+
+Merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B continuam sem autorização. Ver [rodada 234](rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md).

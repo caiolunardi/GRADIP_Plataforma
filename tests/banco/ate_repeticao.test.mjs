@@ -38,7 +38,7 @@ test('COR-03: a edição A repetida depois da edição B devolve a versão de A;
 
 // Cada gravador de um registro só: as gravações na ordem, cada uma com a versão que devolve.
 test('COR-03: todos os gravadores de um registro devolvem, na repetição, o que cada gravação devolveu',async t=>{
- const c=await cenario1A(t);const {id:titular}=await c.chefia();const [sub,aut,par,af,af2,sub2]=Array.from({length:6},()=>c.novo()),ss=[c.novo(),c.novo()];
+ const c=await cenario1A(t);const {id:titular}=await c.chefia();const [sub,aut,par,af,af2,sub2,sub3]=Array.from({length:7},()=>c.novo()),ss=[c.novo(),c.novo()];
  const feitas=[];
  for(const [codigo,quem,dados,versao] of [
   ['ATE.CHEFIA.SUBSTITUIR','TITULAR',{acao:'INDICAR',id:sub,versao:0,unidade_id:G,titular_chefia_id:titular,pessoa_id:PESSOA.SUBST,inicio:em(1),fim:em(5)},1],
@@ -51,6 +51,8 @@ test('COR-03: todos os gravadores de um registro devolvem, na repetição, o que
   ['ATE.AFASTAMENTO.GRAVAR','TITULAR',{acao:'ALTERAR',id:af,versao:1,unidade_id:G,fim:em(3),cobertura_pessoa_id:null},2],
   // Afastamento da chefia que cria a substituição na mesma gravação.
   ['ATE.AFASTAMENTO.GRAVAR','TITULAR',{acao:'REGISTRAR',id:af2,versao:0,unidade_id:G,pessoa_id:PESSOA.TITULAR,inicio:em(10),fim:em(12),cobertura_pessoa_id:null,substituicao:{id:sub2,pessoa_id:PESSOA.SUBST}},1],
+  // A troca: o recibo é o da substituição que saiu; a nova e o afastamento mudam junto.
+  ['ATE.CHEFIA.SUBSTITUIR','TITULAR',{acao:'TROCAR',id:sub2,versao:1,unidade_id:G,nova_id:sub3,pessoa_id:PESSOA.SERVIDOR,inicio:null,fim:em(12),afastamentos:[{id:af2,versao:1}]},2],
   ['ATE.SERVICO.SETOR','MESTRE',{id:ss[0],servico:'TRT',unidade_id:SETOR.SEC,versao:0},1],
   ['ATE.SERVICO.SETOR','MESTRE',{id:ss[1],servico:'TRT',unidade_id:G,versao:1},2],
   ['ATE.AUTORIZACAO.GRAVAR','MESTRE',{acao:'ENCERRAR',id:aut,versao:2},3],['ATE.PARECERISTA.GRAVAR','MESTRE',{acao:'ENCERRAR',id:par,versao:2},3],
