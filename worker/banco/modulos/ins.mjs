@@ -131,7 +131,8 @@ const CAMPOS_SETOR=['id','nome','sigla','tipo','localizacao','telefone','email_i
 const DATA_FIM=`CASE WHEN $ativo=1 THEN NULL ELSE coalesce(encerrada_em, substr(${INSTANTE},1,10)) END`;
 const EMAIL_ATUAL=`(SELECT email FROM ins_contatos_setor WHERE unidade_id=u.id ORDER BY registrado_em, email LIMIT 1)`;
 // Mesmo conjunto do gatilho ins_unidades_exclusao_sem_uso (0076), menos a
-// caixa institucional do próprio setor, que a exclusão apaga junto.
+// caixa institucional do próprio setor, que a exclusão apaga junto, mais os
+// cargos e a configuração do setor (0081), que a chave estrangeira protege.
 export const USO_DA_UNIDADE=id=>`(EXISTS(SELECT 1 FROM ins_unidades WHERE unidade_superior_id=${id})
  OR EXISTS(SELECT 1 FROM ins_cursos WHERE unidade_id=${id})
  OR EXISTS(SELECT 1 FROM pes_vinculos WHERE unidade_id=${id})
@@ -142,7 +143,10 @@ export const USO_DA_UNIDADE=id=>`(EXISTS(SELECT 1 FROM ins_unidades WHERE unidad
  OR EXISTS(SELECT 1 FROM ec_disciplinas WHERE unidade_id=${id}) OR EXISTS(SELECT 1 FROM ec_disciplinas WHERE departamento_id=${id}) OR EXISTS(SELECT 1 FROM ec_disciplinas WHERE unidade_atendida_id=${id})
  OR EXISTS(SELECT 1 FROM ec_ajustes_disciplina WHERE departamento_id=${id})
  OR EXISTS(SELECT 1 FROM gh_turmas WHERE departamento_id=${id}) OR EXISTS(SELECT 1 FROM gh_ministrantes WHERE departamento_id=${id})
- OR EXISTS(SELECT 1 FROM gh_entregas WHERE departamento_id=${id}) OR EXISTS(SELECT 1 FROM gh_avais WHERE departamento_id=${id}))`;
+ OR EXISTS(SELECT 1 FROM gh_entregas WHERE departamento_id=${id}) OR EXISTS(SELECT 1 FROM gh_avais WHERE departamento_id=${id})
+ OR EXISTS(SELECT 1 FROM ate_chefias WHERE unidade_id=${id}) OR EXISTS(SELECT 1 FROM ate_servico_setores WHERE unidade_id=${id})
+ OR EXISTS(SELECT 1 FROM ate_destinos WHERE unidade_id=${id}) OR EXISTS(SELECT 1 FROM ate_prazos WHERE unidade_id=${id}) OR EXISTS(SELECT 1 FROM ate_parametros WHERE unidade_id=${id})
+ OR EXISTS(SELECT 1 FROM ate_afastamentos WHERE unidade_id=${id}) OR EXISTS(SELECT 1 FROM ate_historico WHERE unidade_id=${id}))`;
 const PESSOAS_DO_SETOR=`(SELECT count(DISTINCT pessoa_id) FROM pes_vinculos WHERE unidade_id=u.id AND encerrado_em IS NULL)`;
 const SETOR_JSON=`json_object('id',u.id,'nome',u.nome,'sigla',u.sigla,'tipo',u.tipo_codigo,'localizacao',u.localizacao,'telefone',u.telefone,'email_institucional',${EMAIL_ATUAL},'ativo',CASE WHEN u.encerrada_em IS NULL THEN 1 ELSE 0 END,'encerrada_em',u.encerrada_em,'versao',u.versao,'pessoas',${PESSOAS_DO_SETOR},'em_uso',CASE WHEN ${USO_DA_UNIDADE('u.id')} THEN 1 ELSE 0 END)`;
 const textoOpcional=(v,max,min=2)=>{if(v==null)return null;if(typeof v!=='string')return undefined;const t=v.trim().replace(/\s+/g,' ');if(!t)return null;if(t.length<min||t.length>max||/[\u0000-\u001f<>]/.test(t))return undefined;return t;};

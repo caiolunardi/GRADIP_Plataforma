@@ -24,6 +24,7 @@ import './design/colacao-diplomas.css';
 import './design/selo-psi.css';
 import './design/pessoas.css';
 import './design/setores.css';
+import './design/cargos.css';
 import './design/acompanhamento.css';
 import './design/account.css';
 import './design/vinculos.css';
@@ -55,17 +56,20 @@ import {criarControleMeusPedidos} from './modules/meus-pedidos.js';
 import {criarControleDocumentos,ligarPreviaLocal} from './modules/anexos.js';
 import {criarControleFormularios} from './modules/formularios.js';
 import {criarControleSetores} from './modules/setores.js';
+import {criarChamados1a} from './modules/chamados-1a.js';
+import {criarControleCargos} from './modules/cargos.js';
+import {criarControleServicosDestinos} from './modules/servicos-destinos.js';
 import {criarControleCatalogo} from './modules/catalogo-formularios.js';
 import {criarControleRegras} from './modules/regras-curriculares.js';
 import {criarControleContagem} from './modules/contagem-creditos.js';
-import { byId, podeVisualizar, rotaModulo, itemDoMenu } from "./modules/catalog.js";
+import { byId, podeVisualizar, rotaModulo, itemDoMenu, ehTelaChamados1a } from "./modules/catalog.js";
 import {itemAtivoAluno} from './modules/aluno-pedidos.js';
 import { resolveRoute } from "./modules/routes.js";
 import { definirGradesPublicadas, gradeDefaults, lerSemestreSalvo, rolarCard, salvarSemestre, semestreIdeais } from "./modules/grade-preview.js";
 import { criarCargaDaGrade } from "./modules/grade-publicada.js";
 import { makeGradeFlowState, runGradeFlowAction, fluxoViews } from "./modules/grade-workflow-preview.js";
 import { makeAuditPreviewState, acaoAuditoriaDemo } from "./modules/auditoria-preview.js";
-import { renderPage, renderShell, renderModal, telaCheia, telaDaGrade, telaConectada, rodapeCatalogo } from "./pages/render.js";
+import { renderPage, renderShell, renderModal, renderNavigation, telaCheia, telaDaGrade, telaConectada, rodapeCatalogo } from "./pages/render.js";
 import { captureFocus, restoreFocus, focusPageMain } from "./ui/focus.js";
 import { applyRouteLifecycle } from "./ui/route-lifecycle.js";
 import { makePreviewUiState } from "./ui/view-state.js";
@@ -153,6 +157,21 @@ function mountFormularios(){formulariosController?.montar(document.querySelector
 let setoresController=null;
 try{if(pessoasAtivo())setoresController=criarControleSetores({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()});}catch{console.warn('GRADIP: cadastro de setores indisponível.');}
 function mountSetores(){setoresController?.montar(document.querySelector('[data-setores-host]'));}
+// Chamados, etapa 1A: Cargos e Serviços e destinos. O menu só muda quando o
+// servidor diz que a chave está ligada e que a conta tem cargo.
+let chamados1a=null,cargosController=null,servicosDestinosController=null;
+state.chamados1a={estado:'NAO_VERIFICADO',telas:[]};
+try{if(trtAtivo()&&pessoasAtivo()&&fixedAudience!=='aluno'){
+ const options={onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear()};
+ chamados1a=criarChamados1a({aoMudar:({estado,telas})=>{
+  const antes=state.chamados1a;state.chamados1a={estado,telas};
+  if(antes.telas.join()!==telas.join()&&state.audience==='servidor'){const nav=document.querySelector('.sidebar-nav');if(nav){nav.innerHTML=renderNavigation(state);filtrarAcessos();aplicarSelosNav();}}
+  if(state.audience==='servidor'&&ehTelaChamados1a(state.view)&&(antes.estado!==estado||antes.telas.join()!==telas.join()))queueMicrotask(()=>{if(estado==='DESLIGADA')navigate();else paintPage();});
+ }});
+ cargosController=criarControleCargos({...options,aoGravar:operacao=>{if(operacao==='ATE.CHEFIA.GRAVAR')void chamados1a.verificar(state.equipeAcesso,{denovo:true});}});
+ servicosDestinosController=criarControleServicosDestinos(options);
+}}catch{console.warn('GRADIP: cargos indisponíveis.');}
+function mountChamados1a(){cargosController?.montar(document.querySelector('[data-cargos-host]'));servicosDestinosController?.montar(document.querySelector('[data-servicos-destinos-host]'));}
 let pessoasController=null;
 try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dirty?demoDirty.mark():demoDirty.clear(),onAcesso:acesso=>{
  const antes=Boolean(state.equipeAcesso?.confirmada);state.equipeAcesso=acesso;const destino=destinoDoPortal(acesso??{});// Entrada (10/12/2026): a Central é a página inicial. Quem tem um só
@@ -163,14 +182,14 @@ try{if(pessoasAtivo())pessoasController=criarControlePessoas({onDirty:dirty=>dir
  const entrada=state.view==='painel-servidores'||(state.view==='central-notificacoes'&&!antes);
  if(state.audience==='servidor'&&entrada&&!['painel-servidores','central-notificacoes',state.view].includes(destino)){history.replaceState(null,'',rotaModulo(destino));state.view=destino;}
  else if(state.audience==='servidor'&&state.view==='painel-servidores'&&acesso?.confirmada){history.replaceState(null,'',rotaModulo('central-notificacoes'));state.view='central-notificacoes';}
- filtrarAcessos();
+ filtrarAcessos();void chamados1a?.verificar(acesso);
  if(antes!==Boolean(acesso?.confirmada)&&state.audience==='servidor'&&state.view!=='painel-servidores')queueMicrotask(()=>paintPage());
 }});}catch{console.warn('GRADIP: cadastro de pessoas indisponível.');}
 function filtrarAcessos(){if(!pessoasAtivo()||state.audience!=='servidor')return;
- document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);a.toggleAttribute('data-acesso-oculto',(trtAtivo()&&v==='auditoria')||!podeAbrirEquipe(state.equipeAcesso,v));});
+ document.querySelectorAll('a.nav-item').forEach(a=>{const v=a.getAttribute('href')?.split('/').at(-1);a.toggleAttribute('data-acesso-oculto',(trtAtivo()&&v==='auditoria')||!(ehTelaChamados1a(v)?state.equipeAcesso?.confirmada&&state.chamados1a.telas.includes(v):podeAbrirEquipe(state.equipeAcesso,v)));});
  document.querySelectorAll('.nav-section').forEach(g=>{const n=g.querySelectorAll('.nav-item:not([data-acesso-oculto])').length;g.toggleAttribute('data-acesso-oculto',n===0);const count=g.querySelector('.nav-section-total');if(count){count.textContent=n;count.setAttribute('aria-label',n+' módulos');}});
 }
-window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;filtrarAcessos();queueMicrotask(()=>paintPage());});
+window.addEventListener('gradip-sessao-encerrada',()=>{state.equipeAcesso=null;void chamados1a?.verificar(null);filtrarAcessos();queueMicrotask(()=>paintPage());});
 // Central de notificações: popup do perfil e selos do menu lateral.
 let notificacoesController=null,centralController=null;
 // Equipe: a fila aberta dá os pedidos por vistos. Aluno: Pedidos é a página
@@ -210,13 +229,15 @@ function abrirNaCentral(servico,id,el){
 try{if(trtAtivo())centralController=criarControleCentral({notificacoes:()=>notificacoesController?.estado()??null,pedirTarefas:()=>void notificacoesController?.atualizar({forcar:true}),abrirNaCentral});}catch{console.warn('GRADIP: página da central de notificações indisponível.');}
 function mountCentral(){const host=document.querySelector('[data-central-host]');centralController?.montar(host,state.equipeAcesso);if(host)centralController?.definirConta(state.equipeAcesso);
  if(host){const chip=document.querySelector('.chip-test');if(chip)chip.textContent='Serviço conectado';const badge=document.querySelector('.beta-label');if(badge)badge.textContent='SERVIÇO CONECTADO';const foot=document.querySelector('.side-foot');if(foot)foot.innerHTML='<span class="status-dot"></span> Serviço conectado<br><small>Cadastros e serviços acadêmicos</small>';const footer=document.querySelector('.footer');if(footer)footer.textContent='GRADIP · Serviço de Graduação · Cadastros e serviços acadêmicos';}}
-const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.()||trtController?.operacaoPendente?.()||habController?.operacaoPendente?.()||excController?.operacaoPendente?.()||mixController?.operacaoPendente?.()||trpController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()||setoresController?.operacaoPendente?.()||estruturaController?.operacaoPendente?.()||regrasController?.operacaoPendente?.()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
+const contaController=criarControleConta({aoAtualizarConta:c=>notificacoesController?.definirConta(c&&(c.portal==='ALUNO')===(state.audience==='aluno')?c:null),aoPedirNotificacoes:forcar=>void notificacoesController?.atualizar({forcar}),antesDeSair:()=>{if(colacaoController?.operacaoPendente?.()||diplomasController?.operacaoPendente?.()||identificacaoController?.operacaoPendente?.()||trtController?.operacaoPendente?.()||habController?.operacaoPendente?.()||excController?.operacaoPendente?.()||mixController?.operacaoPendente?.()||trpController?.operacaoPendente?.()||pessoasController?.operacaoPendente?.()||formulariosController?.operacaoPendente?.()||setoresController?.operacaoPendente?.()||estruturaController?.operacaoPendente?.()||regrasController?.operacaoPendente?.()||cargosController?.operacaoPendente()||servicosDestinosController?.operacaoPendente()){toast('Aguarde ou confirme a operação em andamento antes de sair.','alert');return false;}return demoDirty.confirmLeave();}});
 window.addEventListener('gradip-sessao-iniciada',()=>{state.equipeAcesso=null;queueMicrotask(()=>paintPage());});
 function mountConta(){contaController.montar(document.querySelector('[data-account-host]'));}
 function mountPessoas(){const el=document.querySelector('[data-pessoas-host]');pessoasController?.montar(el);filtrarAcessos();}
 // A tela de Auditoria ainda é só demonstrativa: no portal conectado ela sai do
 // menu e o endereço leva à página inicial (pedido de 24/12/2026).
-function route(){const r=resolveRoute(location.hash,fixedAudience);return trtAtivo()&&r.view==='auditoria'?resolveRoute('#/servidor/',fixedAudience):r;}
+// As telas da etapa 1A só existem com a chave ligada: sem ela, o endereço é
+// tratado como qualquer endereço que não existe.
+function route(){const r=resolveRoute(location.hash,fixedAudience);if(ehTelaChamados1a(r.view)&&(!chamados1a||state.chamados1a.estado==='DESLIGADA'))return {...resolveRoute('#/servidor/',fixedAudience),invalid:true};return trtAtivo()&&r.view==='auditoria'?resolveRoute('#/servidor/',fixedAudience):r;}
 function pageTitle(){
  return (byId[state.view]||byId.inicio).title;
 }
@@ -247,6 +268,7 @@ function initShell(){
  mountMeusPedidos();
  mountFormularios();
  mountSetores();
+ mountChamados1a();
  mountEstrutura();
  mountRegras();
  mountPessoas();
@@ -306,6 +328,7 @@ function paintPage(){
  mountMeusPedidos();
  mountFormularios();
  mountSetores();
+ mountChamados1a();
  mountEstrutura();
  mountRegras();
  mountPessoas();
@@ -322,6 +345,7 @@ function navigate(){
  if(routeChanged&&estruturaController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a operação da estrutura antes de sair.','alert');return;}
  if(routeChanged&&formulariosController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde ou confirme a gravação do calendário antes de sair.','alert');return;}
  if(routeChanged&&setoresController?.operacaoPendente?.()){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde a gravação do setor antes de sair.','alert');return;}
+ if(routeChanged&&(cargosController?.operacaoPendente()||servicosDestinosController?.operacaoPendente())){history.replaceState(null,'',rotaModulo(state.view));toast('Aguarde a gravação antes de sair.','alert');return;}
  if(routeChanged&&!demoDirty.confirmLeave()){
   history.replaceState(null,"",rotaModulo(state.view));
   return;
@@ -340,7 +364,7 @@ function closeModal({restoreFocus=true}={}){
 }
 function openModal(kind,id){
  closeModal({restoreFocus:false});
- state.modal={kind,id,audience:state.audience,gradeRef:state.grade.ref,...(kind==='navigation'?{navigationState:{audience:state.audience,view:state.view,equipeAcesso:state.equipeAcesso}}:{})};
+ state.modal={kind,id,audience:state.audience,gradeRef:state.grade.ref,...(kind==='navigation'?{navigationState:{audience:state.audience,view:state.view,equipeAcesso:state.equipeAcesso,chamados1a:state.chamados1a}}:{})};
  if(!dialogController.open(renderModal(state.modal)))state.modal=null;
 }
 function toast(message,kind="status"){

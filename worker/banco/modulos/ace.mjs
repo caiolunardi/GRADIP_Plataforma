@@ -18,6 +18,7 @@ import { todas, primeira, lote } from '../d1.mjs';
 import { ehUuid } from '../uuid.mjs';
 import {SECOES_PORTAL,MENUS_PORTAL,validarRegrasPortal} from '../../../shared/portal-acessos.mjs';
 import {menusDaContaSql} from '../portal-politica.mjs';
+import {reacoesDe} from '../catalogo.mjs';
 import {EQUIPE_SQL,MESTRE_ATOR,colaborador,mestre,portalEquipe,emailUsp,emailAlternativo,pessoaDoEmailAtual} from '../pessoas-regras.mjs';
 
 export const MODULO = 'ace';
@@ -411,7 +412,7 @@ operacoes.push({codigo:'ACE.PORTAL.CONSULTAR',natureza:'LEITURA',exige:'PERFIL',
  validar:validarAlvo,montar:({dados:d})=>({params:alvoPortal(d),escritas:[],leituras:[configuracaoPortalSql()]}),resultado:parse});
 operacoes.push({codigo:'ACE.PORTAL.CONFIGURAR',natureza:'ALTERACAO',exige:'PERFIL',entidade:'ace_portal_acessos',uuids:['id','config_nova_id'],entidadeId:d=>d.id,escopo:`${EQUIPE_SQL} AND ${MESTRE_ATOR}`,
  validar(d){if(validarAlvo(d)||Object.keys(d).some(k=>!['id','tipo','config_nova_id','versao','regras'].includes(k))||!ehUuid(d.config_nova_id)||!Number.isInteger(d.versao)||d.versao<0||!validarRegrasPortal(d.regras))return{motivo:'CAMPO_INVALIDO'};return null;},
- montar:({dados:d})=>{
+ montar:({dados:d,env,extras})=>{
   const params={...alvoPortal(d),config_nova:d.config_nova_id,versao:d.versao,regras:JSON.stringify(Object.fromEntries(Object.entries(d.regras).sort()))};
   const escritas=[
    `INSERT INTO ace_portal_acessos(id,pessoa_id,unidade_id,regras_json,atualizada_em,atualizada_por_pessoa_id) SELECT $config_nova,$pessoa,$unidade,$regras,${INSTANTE},${ATOR} WHERE $versao=0 AND ${MARCA}`,
@@ -439,6 +440,9 @@ operacoes.push({codigo:'ACE.PORTAL.CONFIGURAR',natureza:'ALTERACAO',exige:'PERFI
    ['busp_contabilidade','PERFIL_JA_VIGENTE',`NOT (${menuLigado('painel-financeiro')} AND ${restante('CONTABILIDADE')})`],
    ['busp_graduacao','PERFIL_JA_VIGENTE',`NOT (${menuLigado('gerenciador-busp')} AND ${restante('GRADUACAO')})`],
    ['mestre_preservado','MESTRE_PROTEGIDO',"NOT EXISTS(SELECT 1 FROM ace_mestres WHERE pessoa_id=$pessoa)"],
+   // Outro módulo pode recusar as regras propostas (o ate, por cargo do outro
+   // lado do BUSP). Reação com ligada só entra com a chave dela ligada.
+   ...reacoesDe('ace.PORTAL_CONFIGURANDO',extras).filter(r=>!r.ligada||r.ligada(env)).flatMap(r=>r.conflitos??[]),
    ['alvo','DESTINO_INEXISTENTE',`(($pessoa IS NOT NULL AND ${colaborador('$pessoa')}) OR ($unidade IS NOT NULL AND EXISTS(SELECT 1 FROM ins_unidades WHERE id=$unidade AND encerrada_em IS NULL)))`],
    ['versao','VERSAO_SUPERADA',`(($versao=0 AND NOT EXISTS(SELECT 1 FROM ace_portal_acessos WHERE ${alvoConf})) OR EXISTS(SELECT 1 FROM ace_portal_acessos WHERE ${alvoConf} AND versao=$versao))`]
   ],escritas,leituras:[configuracaoPortalSql()]};

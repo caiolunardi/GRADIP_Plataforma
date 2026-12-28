@@ -61,8 +61,9 @@ Convenções de nomes, tipos, datas e chaves: [MODELO_LOGICO.md](MODELO_LOGICO.m
 | [78_ace_menu_subsistemas.sql](ddl/proposta/78_ace_menu_subsistemas.sql) | 0078_ace_menu_subsistemas.sql | 0 | 0 | 0 |
 | [79_gh_grade_publicada.sql](ddl/proposta/79_gh_grade_publicada.sql) | 0079_gh_grade_publicada.sql | 1 | 0 | 0 |
 | [80_gh_edicao_no_semestre.sql](ddl/proposta/80_gh_edicao_no_semestre.sql) | 0080_gh_edicao_no_semestre.sql | 0 | 0 | 0 |
+| [81_ate.sql](ddl/proposta/81_ate.sql) | 0081_ate_cargos_e_configuracao.sql | 14 | 1 | 5 |
 
-Total: 135 tabelas, 269 índices criados explicitamente, 2 visões e 72 gatilhos.
+Total: 149 tabelas, 291 índices criados explicitamente, 3 visões e 77 gatilhos.
 
 ## Dependências entre módulos
 
@@ -73,6 +74,9 @@ Chaves estrangeiras de uma tabela de um módulo para uma tabela de outro módulo
 | ace (NUCLEO) | ins (NUCLEO) | ace_admissoes (unidade_id) → ins_unidades; ace_atribuicoes (escopo_unidade_id) → ins_unidades; ace_atribuicoes (unidade_id) → ins_unidades; ace_identidades (unidade_id) → ins_unidades; ace_portal_acessos (unidade_id) → ins_unidades |
 | ace (NUCLEO) | pes (NUCLEO) | ace_admissoes (revogada_por_pessoa_id) → pes_pessoas; ace_admissoes (admitida_por_pessoa_id) → pes_pessoas; ace_admissoes (pessoa_id) → pes_pessoas; ace_atribuicoes (revogada_por_pessoa_id) → pes_pessoas; ace_atribuicoes (concedida_por_pessoa_id) → pes_pessoas; ace_atribuicoes (pessoa_id) → pes_pessoas; ace_identidades (pessoa_id) → pes_pessoas; ace_mestres (pessoa_id) → pes_pessoas; ace_portal_acessos (atualizada_por_pessoa_id) → pes_pessoas; ace_portal_acessos (pessoa_id) → pes_pessoas |
 | ace (NUCLEO) | sis (TRANSVERSAL) | ace_operacoes (modulo_codigo) → sis_modulos; ace_perfis (modulo_codigo) → sis_modulos |
+| ate (DOMINIO) | ace (NUCLEO) | ate_observacoes (operacao_codigo) → ace_operacoes |
+| ate (DOMINIO) | ins (NUCLEO) | ate_afastamentos (unidade_id) → ins_unidades; ate_chefias (unidade_id) → ins_unidades; ate_destinos (unidade_id) → ins_unidades; ate_historico (unidade_id) → ins_unidades; ate_parametros (unidade_id) → ins_unidades; ate_prazos (unidade_id) → ins_unidades; ate_servico_setores (unidade_id) → ins_unidades |
+| ate (DOMINIO) | pes (NUCLEO) | ate_afastamentos (registrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (encerrado_por_pessoa_id) → pes_pessoas; ate_afastamentos (cobertura_pessoa_id) → pes_pessoas; ate_afastamentos (pessoa_id) → pes_pessoas; ate_autorizacoes (concedida_por_pessoa_id) → pes_pessoas; ate_autorizacoes (encerrada_por_pessoa_id) → pes_pessoas; ate_autorizacoes (pessoa_id) → pes_pessoas; ate_chefias (concedida_por_pessoa_id) → pes_pessoas; ate_chefias (encerrada_por_pessoa_id) → pes_pessoas; ate_chefias (pessoa_id) → pes_pessoas; ate_destinos (definido_por_pessoa_id) → pes_pessoas; ate_destinos (pessoa_id) → pes_pessoas; ate_historico (pessoa_id) → pes_pessoas; ate_historico (autor_pessoa_id) → pes_pessoas; ate_parametros (definido_por_pessoa_id) → pes_pessoas; ate_pareceristas (cadastrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (encerrada_por_pessoa_id) → pes_pessoas; ate_pareceristas (responde_por_pessoa_id) → pes_pessoas; ate_pareceristas (pessoa_id) → pes_pessoas; ate_prazos (definido_por_pessoa_id) → pes_pessoas; ate_servico_setores (definido_por_pessoa_id) → pes_pessoas |
 | aud (TRANSVERSAL) | ace (NUCLEO) | aud_eventos (sessao_id) → ace_sessoes; aud_eventos (ator_identidade_id) → ace_identidades; aud_eventos (operacao_codigo) → ace_operacoes; aud_navegacao (sessao_id) → ace_sessoes |
 | aud (TRANSVERSAL) | int (TRANSVERSAL) | aud_ancoras (tarefa_id) → int_tarefas |
 | aud (TRANSVERSAL) | pes (NUCLEO) | aud_eventos (ator_pessoa_id) → pes_pessoas |
@@ -303,7 +307,7 @@ Futura migration: `0002_ins_estrutura_institucional.sql`. Linhas de referência 
 | Atualização | Operação INS.UNIDADE.SALVAR, auditada. Mudança de sigla é alteração da mesma linha (o id não muda). |
 | Exclusão | Nunca; encerramento por encerrada_em. |
 | Migration | 0002_ins_estrutura_institucional.sql (proposta) |
-| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (escopo_unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ace_portal_acessos (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), ec_disciplinas (unidade_atendida_id), gh_avais (departamento_id), gh_entregas (departamento_id), gh_grupos (departamento_id), gh_ministrantes (departamento_id), gh_turmas (departamento_id), ins_contatos_setor (unidade_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
+| Referenciada por | ace_admissoes (unidade_id), ace_atribuicoes (escopo_unidade_id), ace_atribuicoes (unidade_id), ace_identidades (unidade_id), ace_portal_acessos (unidade_id), ate_afastamentos (unidade_id), ate_chefias (unidade_id), ate_destinos (unidade_id), ate_historico (unidade_id), ate_parametros (unidade_id), ate_prazos (unidade_id), ate_servico_setores (unidade_id), ec_ajustes_disciplina (departamento_id), ec_disciplinas (departamento_id), ec_disciplinas (unidade_id), ec_disciplinas (unidade_atendida_id), gh_avais (departamento_id), gh_entregas (departamento_id), gh_grupos (departamento_id), gh_ministrantes (departamento_id), gh_turmas (departamento_id), ins_contatos_setor (unidade_id), ins_cursos (unidade_id), ins_unidades (unidade_superior_id), pes_vinculos (unidade_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -653,7 +657,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-04.
 | Atualização | Só o módulo pes grava (regra PES-R08, um escritor por recurso), pelas operações PES.PESSOA.SALVAR e PES.PESSOA.INCORPORAR, e a decisão de identificação de solicitações (SOL.IDENTIFICACAO.DECIDIR) pode criar pessoa chamando o serviço de pes. |
 | Exclusão | Não. Duplicidade resolvida por incorporação (incorporada_por_id), regra PES-R04. |
 | Migration | 0003_pes_cadastro_unico.sql (proposta) |
-| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_avais (registrado_por_pessoa_id), gh_ciclos (criado_por_pessoa_id), gh_ciclos (liberado_por_pessoa_id), gh_entregas (enviada_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), gh_ministrantes (retirado_por_pessoa_id), gh_ministrantes (declarado_por_pessoa_id), gh_ministrantes (pessoa_id), gh_publicacoes (retirada_por_pessoa_id), gh_publicacoes (publicada_por_pessoa_id), gh_turmas (fechada_por_pessoa_id), gh_turmas (alterada_por_pessoa_id), gh_turmas (turma_aberta_por_pessoa_id), gh_turmas (vagas_registradas_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
+| Referenciada por | ace_admissoes (revogada_por_pessoa_id), ace_admissoes (admitida_por_pessoa_id), ace_admissoes (pessoa_id), ace_atribuicoes (revogada_por_pessoa_id), ace_atribuicoes (concedida_por_pessoa_id), ace_atribuicoes (pessoa_id), ace_identidades (pessoa_id), ace_mestres (pessoa_id), ace_portal_acessos (atualizada_por_pessoa_id), ace_portal_acessos (pessoa_id), ate_afastamentos (registrado_por_pessoa_id), ate_afastamentos (encerrado_por_pessoa_id), ate_afastamentos (cobertura_pessoa_id), ate_afastamentos (pessoa_id), ate_autorizacoes (concedida_por_pessoa_id), ate_autorizacoes (encerrada_por_pessoa_id), ate_autorizacoes (pessoa_id), ate_chefias (concedida_por_pessoa_id), ate_chefias (encerrada_por_pessoa_id), ate_chefias (pessoa_id), ate_destinos (definido_por_pessoa_id), ate_destinos (pessoa_id), ate_historico (pessoa_id), ate_historico (autor_pessoa_id), ate_parametros (definido_por_pessoa_id), ate_pareceristas (cadastrada_por_pessoa_id), ate_pareceristas (encerrada_por_pessoa_id), ate_pareceristas (responde_por_pessoa_id), ate_pareceristas (pessoa_id), ate_prazos (definido_por_pessoa_id), ate_servico_setores (definido_por_pessoa_id), aud_eventos (ator_pessoa_id), busp_configuracao (atualizada_por_pessoa_id), busp_pedidos (confirmado_por_pessoa_id), busp_pedidos (cancelado_por_pessoa_id), busp_pedidos (aviso_retirada_por_pessoa_id), busp_pedidos (emitido_por_pessoa_id), dip_analises_historico (confirmado_por_pessoa_id), dip_analises_historico (pessoa_id), dip_notas (autor_pessoa_id), dip_processo_documentos (vinculado_por_pessoa_id), dip_processo_etapas (atualizada_por_pessoa_id), dip_processos (criado_por_pessoa_id), dip_processos (pessoa_id), dip_signatarios (registrado_por_pessoa_id), doc_documentos (conferido_por_pessoa_id), doc_documentos (pessoa_id), doc_pastas (pessoa_id), doc_pastas_importadas (pessoa_id), ec_ajustes_disciplina (alterado_por_pessoa_id), ec_ajustes_oferta (alterado_por_pessoa_id), ec_disciplinas (atualizada_por_pessoa_id), ec_disciplinas (criada_por_pessoa_id), ec_historico (pessoa_id), ec_importacoes (realizada_por_pessoa_id), exc_itens (decidida_por_pessoa_id), gh_avais (registrado_por_pessoa_id), gh_ciclos (criado_por_pessoa_id), gh_ciclos (liberado_por_pessoa_id), gh_entregas (enviada_por_pessoa_id), gh_envios (aplicado_por_pessoa_id), gh_escopos_edicao (definido_por_pessoa_id), gh_linha_docentes (pessoa_id), gh_linhas (atualizada_por_pessoa_id), gh_ministrantes (retirado_por_pessoa_id), gh_ministrantes (declarado_por_pessoa_id), gh_ministrantes (pessoa_id), gh_publicacoes (retirada_por_pessoa_id), gh_publicacoes (publicada_por_pessoa_id), gh_turmas (fechada_por_pessoa_id), gh_turmas (alterada_por_pessoa_id), gh_turmas (turma_aberta_por_pessoa_id), gh_turmas (vagas_registradas_por_pessoa_id), int_divergencias (resolvida_por_pessoa_id), int_mensagem_destinatarios (pessoa_id), mig_divergencias (resolvida_por_pessoa_id), mig_equivalencias (definida_por_pessoa_id), mig_lotes (executado_por_pessoa_id), mix_itens (decidida_por_pessoa_id), pes_contatos (pessoa_id), pes_emails (pessoa_id), pes_importacoes (responsavel_pessoa_id), pes_pessoas (incorporada_por_id), pes_vinculos (pessoa_id), rc_conjuntos (ultima_revisao_por_pessoa_id), rc_conjuntos (criado_por_pessoa_id), rc_revisoes (registrada_por_pessoa_id), sol_decisoes_identificacao (decidida_por_pessoa_id), sol_decisoes_identificacao (pessoa_id), sol_eventos (ator_pessoa_id), sol_notas (autor_pessoa_id), sol_solicitacoes (pessoa_provavel_id), sol_solicitacoes (solicitante_pessoa_id), trp_itens (decidida_por_pessoa_id) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -978,7 +982,7 @@ Regras citadas: —. Decisões pendentes e lacunas citadas: DP-11.
 | Atualização | Só por migration, junto com o código que implementa a operação. |
 | Exclusão | Nunca. |
 | Migration | 0004_ace_identidade_e_permissoes.sql (proposta) |
-| Referenciada por | ace_perfil_operacoes (operacao_codigo), aud_eventos (operacao_codigo), doc_leituras (operacao_codigo) |
+| Referenciada por | ace_perfil_operacoes (operacao_codigo), ate_observacoes (operacao_codigo), aud_eventos (operacao_codigo), doc_leituras (operacao_codigo) |
 
 | Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
 |---|---|---|---|---|---|---|
@@ -7177,3 +7181,738 @@ Futura migration: `0079_gh_grade_publicada.sql`. Linhas de referência semeadas:
 ## 80_gh_edicao_no_semestre.sql
 
 Futura migration: `0080_gh_edicao_no_semestre.sql`. Linhas de referência semeadas: ace_operacoes (3), ace_perfil_operacoes (6).
+
+## 81_ate.sql
+
+Futura migration: `0081_ate_cargos_e_configuracao.sql`. Linhas de referência semeadas: ace_operacoes (13), ate_modos_destino (2), ate_orgaos (1), ate_parametros_tipos (1), ate_servicos (11), sis_modulos (1).
+
+### ate_servicos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Serviços que recebem pedidos e podem pertencer a um setor: os sete formulários, com a matrícula de intercambistas separada em inclusão e exclusão, os diplomas, a identificação de cadastro e a etapa financeira do BUSP. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Arquitetura dos chamados, DIS-R01 e seção 12. |
+| Consumidores | Telas Cargos e Serviços e destinos; cálculo do destino previsto; observação do alcance. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | ate_destinos (servico_codigo), ate_historico (servico_codigo), ate_prazos (servico_codigo), ate_servico_setores (servico_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do serviço (TRT, MIX_INC, BUSP.FINANCEIRO). |
+| `nome` | TEXT | não |  |  | N0 | Nome exibido. |
+| `menu_id` | TEXT | não |  |  | N0 | Menu do portal que abre o serviço (catálogo shared/portal-acessos.mjs). |
+| `lado` | TEXT | sim |  |  | N0 | Lado da 2ª via do BUSP a que o serviço pertence; NULL quando não há segregação (BUSP-R10). |
+| `segue_calendario` | INTEGER | não | 0 |  | N0 | 1 = o prazo inicial segue o calendário da cerimônia (colação e diplomas). |
+| `setor_inicial_sigla` | TEXT | sim |  |  | N0 | Sigla do setor que atende o serviço enquanto ninguém escolher outro; NULL = o mestre precisa escolher. |
+| `ordem` | INTEGER | não |  |  | N0 | Posição na tela. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = fora das telas e do cálculo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z_.]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 80`
+- `menu_id`: `length(menu_id) BETWEEN 2 AND 60 AND menu_id NOT GLOB '*[^a-z0-9-]*'`
+- `lado`: `lado IS NULL OR lado IN ('GRADUACAO', 'CONTABILIDADE')`
+- `segue_calendario`: `segue_calendario IN (0, 1)`
+- `setor_inicial_sigla`: `setor_inicial_sigla IS NULL OR length(setor_inicial_sigla) BETWEEN 1 AND 40`
+- `ordem`: `typeof(ordem) = 'integer' AND ordem >= 0`
+- `ativo`: `ativo IN (0, 1)`
+
+Regras citadas: BUSP-R10, DIS-R01. Decisões pendentes e lacunas citadas: —.
+
+### ate_modos_destino
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Modos de destino de um pedido novo. Fica em tabela para aceitar outro modo no futuro sem mudar o esquema (DIS-R10). |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Arquitetura dos chamados, DIS-R01 e DIS-R10. |
+| Consumidores | ATE.DESTINO.GRAVAR e tela Serviços e destinos. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | ate_destinos (modo_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do modo. |
+| `nome` | TEXT | não |  |  | N0 | Nome exibido. |
+| `exige_pessoa` | INTEGER | não |  |  | N0 | 1 = o destino precisa de uma pessoa. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 80`
+- `exige_pessoa`: `exige_pessoa IN (0, 1)`
+
+Regras citadas: DIS-R01, DIS-R10. Decisões pendentes e lacunas citadas: —.
+
+### ate_parametros_tipos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Parâmetros numéricos que a chefia pode mudar no próprio setor, com o padrão e os limites. A 1A traz só o prazo do setor; os demais entram com a etapa que os usa. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Arquitetura dos chamados, seção 12.2. |
+| Consumidores | ATE.PARAMETRO.GRAVAR e tela Serviços e destinos. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | ate_parametros (parametro_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do parâmetro. |
+| `nome` | TEXT | não |  |  | N0 | Nome exibido. |
+| `unidade_medida` | TEXT | não |  |  | N0 | Como o número é contado. |
+| `padrao` | INTEGER | não |  |  | N0 | Valor usado enquanto o setor não escolher outro. |
+| `minimo` | INTEGER | não |  |  | N0 | Menor valor aceito. |
+| `maximo` | INTEGER | não |  |  | N0 | Maior valor aceito. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 3 AND 40 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 80`
+- `unidade_medida`: `unidade_medida IN ('DIAS_UTEIS', 'DIAS_CORRIDOS')`
+- `padrao`: `typeof(padrao) = 'integer'`
+- `minimo`: `typeof(minimo) = 'integer' AND minimo >= 1`
+- `maximo`: `typeof(maximo) = 'integer'`
+- tabela: `CHECK (minimo <= padrao AND padrao <= maximo)`
+
+### ate_orgaos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Órgãos que dão parecer. A lista existe para o cadastro de pareceristas; o fluxo de pareceres é da etapa 2B. |
+| Classe | N0 |
+| Retenção | Permanente. |
+| Origem | Arquitetura dos chamados, seção 6.4. |
+| Consumidores | ATE.PARECERISTA.GRAVAR e aba Pareceristas da tela Cargos. |
+| Atualização | Só por migration. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | ate_pareceristas (orgao_codigo) |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `codigo` | TEXT | não |  | PK; única | N0 | Código do órgão. |
+| `nome` | TEXT | não |  |  | N0 | Nome exibido. |
+| `ativo` | INTEGER | não | 1 |  | N0 | 0 = não aceita cadastro novo. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `codigo`: `length(codigo) BETWEEN 2 AND 40 AND codigo NOT GLOB '*[^A-Z_]*'`
+- `nome`: `length(trim(nome)) BETWEEN 2 AND 120`
+- `ativo`: `ativo IN (0, 1)`
+
+### ate_servico_setores
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Qual setor atende cada serviço. Uma linha por versão; a vigente tem fim_em NULL. Sem linha, vale o setor inicial do serviço. |
+| Classe | N1 |
+| Retenção | Permanente: a versão anterior é fechada, nunca apagada. |
+| Origem | Novo (arquitetura dos chamados, CFG-R04 e seção 12.1). |
+| Consumidores | Telas Cargos e Serviços e destinos; cálculo do destino previsto; observação do alcance. |
+| Atualização | Só por ATE.SERVICO.SETOR, no batch da auditoria. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (definido_por_pessoa_id): poucas linhas, e nenhuma consulta procura por quem definiu. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID). |
+| `servico_codigo` | TEXT | não |  | FK → ate_servicos.codigo | N0 | Serviço. |
+| `unidade_id` | TEXT | não |  | FK → ins_unidades.id | N0 | Setor que atende. |
+| `versao` | INTEGER | não |  |  | N0 | Número da versão do serviço (concorrência otimista). |
+| `inicio_em` | TEXT | não |  |  | N0 | Desde quando vale (UTC, relógio do banco). |
+| `fim_em` | TEXT | sim |  |  | N0 | Quando outra versão tomou o lugar; NULL = vigente. |
+| `definido_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem definiu. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `fim_em`: `fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `UNIQUE (servico_codigo, versao)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (definido_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (servico_codigo) | ate_servicos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_servico_setores_vigente` | sim | servico_codigo | fim_em IS NULL | Um serviço tem um setor de cada vez. |
+| `ate_servico_setores_unidade` | não | unidade_id | — | Chave estrangeira; serviços de um setor. |
+
+Regras citadas: CFG-R04. Decisões pendentes e lacunas citadas: —.
+
+### ate_chefias
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Quem chefia cada setor e quem substitui, com vigência. Início inclusivo e fim exclusivo, pelo relógio do banco (CAR-R01 a CAR-R10). |
+| Classe | N1 |
+| Retenção | Permanente: encerrar fecha a vigência e nada é apagado. |
+| Origem | Novo (arquitetura dos chamados, seção 2.5). |
+| Consumidores | Guarda das operações ATE; telas Cargos e Serviços e destinos; trava do Financeiro em ACE.PORTAL.CONFIGURAR; observação do alcance. |
+| Atualização | ATE.CHEFIA.GRAVAR, ATE.CHEFIA.SUBSTITUIR e ATE.AFASTAMENTO.GRAVAR (substituição criada com o afastamento), no batch da auditoria. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | ate_afastamentos (substituicao_id), ate_chefias (titular_chefia_id) |
+| Chave estrangeira sem índice (exceção declarada) | (concedida_por_pessoa_id), (encerrada_por_pessoa_id): poucas linhas, e nenhuma consulta procura por quem concedeu ou encerrou. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID). |
+| `unidade_id` | TEXT | não |  | FK → ins_unidades.id | N0 | Setor. |
+| `papel` | TEXT | não |  |  | N0 | Titular ou substituta. |
+| `pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem ocupa: sempre uma pessoa (CAR-R09). |
+| `titular_chefia_id` | TEXT | sim |  | FK → ate_chefias.id | N0 | Na substituição, a chefia substituída. |
+| `nome_exibido` | TEXT | sim |  |  | N1 | Nome do cargo na tela; texto livre, sem efeito em permissão (CAR-R08). NULL na substituição. |
+| `inicio_em` | TEXT | não |  |  | N1 | Desde quando vale (UTC), inclusivo. |
+| `fim_em` | TEXT | sim |  |  | N1 | Até quando vale (UTC), exclusivo; NULL só na titular, sem término marcado. |
+| `encerrada_em` | TEXT | sim |  |  | N1 | Quando alguém encerrou antes da hora; NULL = segue o período. |
+| `encerrada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem encerrou. |
+| `concedida_em` | TEXT | não |  |  | N1 | Quando foi gravada (UTC). |
+| `concedida_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem concedeu. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `papel`: `papel IN ('TITULAR', 'SUBSTITUTA')`
+- `nome_exibido`: `nome_exibido IS NULL OR (nome_exibido = trim(nome_exibido) AND length(nome_exibido) BETWEEN 2 AND 80)`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `fim_em`: `fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'`
+- `encerrada_em`: `encerrada_em IS NULL OR encerrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `concedida_em`: `concedida_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (fim_em IS NULL OR fim_em >= inicio_em)`
+- tabela: `CHECK ((papel = 'TITULAR' AND titular_chefia_id IS NULL AND nome_exibido IS NOT NULL) OR (papel = 'SUBSTITUTA' AND titular_chefia_id IS NOT NULL AND fim_em IS NOT NULL AND nome_exibido IS NULL))`
+- tabela: `CHECK ((encerrada_em IS NULL) = (encerrada_por_pessoa_id IS NULL))`
+- tabela: `CHECK (encerrada_em IS NULL OR fim_em IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (concedida_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (encerrada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (titular_chefia_id) | ate_chefias (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_chefias_setor` | não | unidade_id, papel, inicio_em | — | Chave estrangeira; chefia em exercício e histórico do setor. |
+| `ate_chefias_pessoa` | não | pessoa_id, fim_em | — | Chave estrangeira; cargos de uma pessoa. |
+| `ate_chefias_titular` | não | titular_chefia_id | titular_chefia_id IS NOT NULL | Chave estrangeira; substituições de uma chefia. |
+
+Regras citadas: CAR-R01, CAR-R08, CAR-R09, CAR-R10. Decisões pendentes e lacunas citadas: —.
+
+### ate_autorizacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Autorizações pontuais dadas a uma pessoa, fora do cargo. Hoje só a de conferir a identidade de externos, que nenhuma operação usa antes da etapa 5. |
+| Classe | N1 |
+| Retenção | Permanente: encerrar fecha a vigência. |
+| Origem | Novo (arquitetura dos chamados, seção 2.5). |
+| Consumidores | Aba Autorizações da tela Cargos. |
+| Atualização | Só por ATE.AUTORIZACAO.GRAVAR, no batch da auditoria. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (concedida_por_pessoa_id), (encerrada_por_pessoa_id): poucas linhas, e nenhuma consulta procura por quem concedeu ou encerrou. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID). |
+| `pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem recebe: sempre uma pessoa (CAR-R09). |
+| `tipo` | TEXT | não |  |  | N0 | O que a pessoa pode fazer. Responder ao solicitante é do parecerista e fica em ate_pareceristas. |
+| `inicio_em` | TEXT | não |  |  | N1 | Desde quando vale (UTC), inclusivo. |
+| `fim_em` | TEXT | sim |  |  | N1 | Até quando vale (UTC), exclusivo; NULL = sem término marcado. |
+| `encerrada_em` | TEXT | sim |  |  | N1 | Quando alguém encerrou antes da hora. |
+| `encerrada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem encerrou. |
+| `concedida_em` | TEXT | não |  |  | N1 | Quando foi gravada (UTC). |
+| `concedida_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem concedeu. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `tipo`: `tipo IN ('CONFERIR_IDENTIDADE')`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `fim_em`: `fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'`
+- `encerrada_em`: `encerrada_em IS NULL OR encerrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `concedida_em`: `concedida_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (fim_em IS NULL OR fim_em >= inicio_em)`
+- tabela: `CHECK ((encerrada_em IS NULL) = (encerrada_por_pessoa_id IS NULL))`
+- tabela: `CHECK (encerrada_em IS NULL OR fim_em IS NOT NULL)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (concedida_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (encerrada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_autorizacoes_pessoa` | não | pessoa_id, tipo, inicio_em | — | Chave estrangeira; autorizações de uma pessoa. |
+
+Regras citadas: CAR-R09. Decisões pendentes e lacunas citadas: —.
+
+### ate_pareceristas
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Quem pode dar parecer por um órgão, com mandato. A 1A só guarda o cadastro; pedir e dar parecer é da etapa 2B (seção 6.4). |
+| Classe | N1 |
+| Retenção | Permanente: encerrar fecha a vigência. |
+| Origem | Novo (arquitetura dos chamados, seção 6.4). |
+| Consumidores | Aba Pareceristas da tela Cargos. |
+| Atualização | Só por ATE.PARECERISTA.GRAVAR, no batch da auditoria. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | ate_pareceristas (titular_id) |
+| Chave estrangeira sem índice (exceção declarada) | (cadastrada_por_pessoa_id), (encerrada_por_pessoa_id), (responde_por_pessoa_id): poucas linhas, e nenhuma consulta procura por quem cadastrou, encerrou ou autorizou. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID). |
+| `orgao_codigo` | TEXT | não |  | FK → ate_orgaos.codigo | N0 | Órgão. |
+| `pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem dá parecer: sempre uma pessoa (CAR-R09). |
+| `condicao` | TEXT | não |  |  | N0 | Titular, ou substituta de uma titular. |
+| `titular_id` | TEXT | sim |  | FK → ate_pareceristas.id | N0 | Na substituta, a titular substituída. |
+| `responde_solicitante` | INTEGER | não | 0 |  | N0 | 1 = pode responder ao solicitante, quando o servidor também autorizar no pedido. |
+| `responde_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem autorizou a resposta. |
+| `responde_em` | TEXT | sim |  |  | N1 | Quando a resposta foi autorizada (UTC). |
+| `afastada_inicio_em` | TEXT | sim |  |  | N1 | Início do afastamento da titular (UTC), inclusivo; sem motivo. |
+| `afastada_fim_em` | TEXT | sim |  |  | N1 | Fim do afastamento da titular (UTC), exclusivo. |
+| `inicio_em` | TEXT | não |  |  | N1 | Início do mandato (UTC), inclusivo. |
+| `fim_em` | TEXT | não |  |  | N1 | Fim do mandato (UTC), exclusivo. |
+| `encerrada_em` | TEXT | sim |  |  | N1 | Quando alguém encerrou antes da hora. |
+| `encerrada_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem encerrou. |
+| `cadastrada_em` | TEXT | não |  |  | N1 | Quando foi gravada (UTC). |
+| `cadastrada_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem cadastrou. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `condicao`: `condicao IN ('TITULAR', 'SUBSTITUTA')`
+- `responde_solicitante`: `responde_solicitante IN (0, 1)`
+- `responde_em`: `responde_em IS NULL OR responde_em GLOB '????-??-??T??:??:??.???Z'`
+- `afastada_inicio_em`: `afastada_inicio_em IS NULL OR afastada_inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `afastada_fim_em`: `afastada_fim_em IS NULL OR afastada_fim_em GLOB '????-??-??T??:??:??.???Z'`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `fim_em`: `fim_em GLOB '????-??-??T??:??:??.???Z'`
+- `encerrada_em`: `encerrada_em IS NULL OR encerrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `cadastrada_em`: `cadastrada_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (fim_em >= inicio_em)`
+- tabela: `CHECK ((condicao = 'SUBSTITUTA') = (titular_id IS NOT NULL))`
+- tabela: `CHECK ((responde_solicitante = 1) = (responde_por_pessoa_id IS NOT NULL))`
+- tabela: `CHECK ((responde_por_pessoa_id IS NULL) = (responde_em IS NULL))`
+- tabela: `CHECK ((afastada_inicio_em IS NULL) = (afastada_fim_em IS NULL))`
+- tabela: `CHECK (afastada_inicio_em IS NULL OR (condicao = 'TITULAR' AND afastada_fim_em > afastada_inicio_em))`
+- tabela: `CHECK ((encerrada_em IS NULL) = (encerrada_por_pessoa_id IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (cadastrada_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (encerrada_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (responde_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (titular_id) | ate_pareceristas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (orgao_codigo) | ate_orgaos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_pareceristas_orgao` | não | orgao_codigo, inicio_em | — | Chave estrangeira; pareceristas de um órgão. |
+| `ate_pareceristas_pessoa` | não | pessoa_id | — | Chave estrangeira; cadastros de uma pessoa. |
+| `ate_pareceristas_titular` | não | titular_id | titular_id IS NOT NULL | Chave estrangeira; substitutas de uma titular. |
+
+Regras citadas: CAR-R09. Decisões pendentes e lacunas citadas: —.
+
+### ate_destinos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Para quem vai o pedido novo de cada serviço, no setor que o atende. Uma linha por versão; sem linha, a chefia distribui (CFG-R02). |
+| Classe | N1 |
+| Retenção | Permanente: a versão anterior é fechada, nunca apagada. |
+| Origem | Novo (arquitetura dos chamados, DIS-R01 a DIS-R03). |
+| Consumidores | Tela Serviços e destinos; cálculo do destino previsto; observação do alcance. |
+| Atualização | Só por ATE.DESTINO.GRAVAR, no batch da auditoria. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (modo_codigo), (definido_por_pessoa_id): modo é tabela de referência que não se apaga, e nenhuma consulta procura por quem definiu. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID). |
+| `unidade_id` | TEXT | não |  | FK → ins_unidades.id | N0 | Setor. |
+| `servico_codigo` | TEXT | não |  | FK → ate_servicos.codigo | N0 | Serviço. |
+| `modo_codigo` | TEXT | não |  | FK → ate_modos_destino.codigo | N0 | Modo do destino. |
+| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa do destino direto; NULL quando a chefia distribui. |
+| `versao` | INTEGER | não |  |  | N0 | Número da versão no setor e serviço (concorrência otimista). |
+| `inicio_em` | TEXT | não |  |  | N0 | Desde quando vale (UTC, relógio do banco). |
+| `fim_em` | TEXT | sim |  |  | N0 | Quando outra versão tomou o lugar; NULL = vigente. |
+| `definido_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem definiu. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `fim_em`: `fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `UNIQUE (unidade_id, servico_codigo, versao)`
+- tabela: `CHECK ((modo_codigo = 'CHEFIA_DISTRIBUI' AND pessoa_id IS NULL) OR modo_codigo <> 'CHEFIA_DISTRIBUI')`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (definido_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (modo_codigo) | ate_modos_destino (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (servico_codigo) | ate_servicos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_destinos_vigente` | sim | unidade_id, servico_codigo | fim_em IS NULL | Um destino vigente por setor e serviço. |
+| `ate_destinos_servico` | não | servico_codigo, inicio_em | — | Chave estrangeira; destino de um serviço numa data. |
+| `ate_destinos_pessoa` | não | pessoa_id | pessoa_id IS NOT NULL | Chave estrangeira; destinos de uma pessoa. |
+
+Regras citadas: CFG-R02, DIS-R01, DIS-R03. Decisões pendentes e lacunas citadas: —.
+
+### ate_prazos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Prazo de cada serviço no setor. Uma linha por versão; sem linha, vale o do setor ou, em colação e diplomas, o calendário da cerimônia. A contagem dos dias é da etapa 4. |
+| Classe | N0 |
+| Retenção | Permanente: a versão anterior é fechada, nunca apagada. |
+| Origem | Novo (arquitetura dos chamados, PRZ-R01). |
+| Consumidores | Tela Serviços e destinos. |
+| Atualização | Só por ATE.PRAZO.GRAVAR, no batch da auditoria. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (servico_codigo), (definido_por_pessoa_id): serviço é tabela de referência que não se apaga, e nenhuma consulta procura por quem definiu. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID). |
+| `unidade_id` | TEXT | não |  | FK → ins_unidades.id | N0 | Setor. |
+| `servico_codigo` | TEXT | não |  | FK → ate_servicos.codigo | N0 | Serviço. |
+| `modo` | TEXT | não |  |  | N0 | O do setor, próprio ou calendário da cerimônia. |
+| `dias_uteis` | INTEGER | sim |  |  | N0 | Dias úteis do prazo próprio. |
+| `versao` | INTEGER | não |  |  | N0 | Número da versão no setor e serviço (concorrência otimista). |
+| `inicio_em` | TEXT | não |  |  | N0 | Desde quando vale (UTC, relógio do banco). |
+| `fim_em` | TEXT | sim |  |  | N0 | Quando outra versão tomou o lugar; NULL = vigente. |
+| `definido_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem definiu. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `modo`: `modo IN ('SETOR', 'PROPRIO', 'CALENDARIO')`
+- `dias_uteis`: `dias_uteis IS NULL OR (typeof(dias_uteis) = 'integer' AND dias_uteis BETWEEN 1 AND 365)`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `fim_em`: `fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `UNIQUE (unidade_id, servico_codigo, versao)`
+- tabela: `CHECK ((modo = 'PROPRIO') = (dias_uteis IS NOT NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (definido_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (servico_codigo) | ate_servicos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_prazos_vigente` | sim | unidade_id, servico_codigo | fim_em IS NULL | Um prazo vigente por setor e serviço. |
+
+Regras citadas: PRZ-R01. Decisões pendentes e lacunas citadas: —.
+
+### ate_parametros
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Parâmetros numéricos do setor. Uma linha por versão; sem linha, vale o padrão de ate_parametros_tipos (CFG-R02). |
+| Classe | N0 |
+| Retenção | Permanente: a versão anterior é fechada, nunca apagada. |
+| Origem | Novo (arquitetura dos chamados, seção 12.2). |
+| Consumidores | Tela Serviços e destinos. |
+| Atualização | Só por ATE.PARAMETRO.GRAVAR, no batch da auditoria. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (parametro_codigo), (definido_por_pessoa_id): parâmetro é tabela de referência que não se apaga, e nenhuma consulta procura por quem definiu. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID). |
+| `unidade_id` | TEXT | não |  | FK → ins_unidades.id | N0 | Setor. |
+| `parametro_codigo` | TEXT | não |  | FK → ate_parametros_tipos.codigo | N0 | Parâmetro. |
+| `valor` | INTEGER | não |  |  | N0 | Valor escolhido. |
+| `versao` | INTEGER | não |  |  | N0 | Número da versão no setor e parâmetro (concorrência otimista). |
+| `inicio_em` | TEXT | não |  |  | N0 | Desde quando vale (UTC, relógio do banco). |
+| `fim_em` | TEXT | sim |  |  | N0 | Quando outra versão tomou o lugar; NULL = vigente. |
+| `definido_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem definiu. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `valor`: `typeof(valor) = 'integer' AND valor >= 1`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `fim_em`: `fim_em IS NULL OR fim_em GLOB '????-??-??T??:??:??.???Z'`
+- tabela: `UNIQUE (unidade_id, parametro_codigo, versao)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (definido_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (parametro_codigo) | ate_parametros_tipos (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_parametros_vigente` | sim | unidade_id, parametro_codigo | fim_em IS NULL | Um valor vigente por setor e parâmetro. |
+
+Regras citadas: CFG-R02. Decisões pendentes e lacunas citadas: —.
+
+### ate_afastamentos
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Períodos em que uma pessoa do setor está fora e quem cobre os pedidos novos dela. Sem motivo, porque é dado pessoal (DIS-R04). |
+| Classe | N1 |
+| Retenção | Permanente: encerrar fecha a vigência. |
+| Origem | Novo (arquitetura dos chamados, DIS-R04 e CAR-R07). |
+| Consumidores | Tela Serviços e destinos; cálculo do destino previsto. |
+| Atualização | Só por ATE.AFASTAMENTO.GRAVAR, no batch da auditoria. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (registrado_por_pessoa_id), (encerrado_por_pessoa_id): poucas linhas, e nenhuma consulta procura por quem registrou ou encerrou. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | TEXT | não |  | PK; única | N0 | Identificador (UUID). |
+| `unidade_id` | TEXT | não |  | FK → ins_unidades.id | N0 | Setor em que foi registrado. |
+| `pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem está fora. |
+| `cobertura_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem cobre a fila; NULL = os pedidos novos ficam sem responsável. |
+| `substituicao_id` | TEXT | sim |  | FK → ate_chefias.id | N0 | Quando quem se afasta é a chefia titular, a substituição que cobre o período (CAR-R07). |
+| `inicio_em` | TEXT | não |  |  | N1 | Início (UTC), inclusivo. |
+| `fim_em` | TEXT | não |  |  | N1 | Fim (UTC), exclusivo. |
+| `encerrado_em` | TEXT | sim |  |  | N1 | Quando alguém encerrou antes da hora. |
+| `encerrado_por_pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Quem encerrou. |
+| `registrado_em` | TEXT | não |  |  | N1 | Quando foi gravado (UTC). |
+| `registrado_por_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem registrou. |
+| `versao` | INTEGER | não | 1 |  | N0 | Concorrência otimista. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `id`: `length(id) = 36 AND id NOT GLOB '*[^0-9a-f-]*' AND substr(id, 9, 1) \|\| substr(id, 14, 1) \|\| substr(id, 19, 1) \|\| substr(id, 24, 1) = '----' AND length(replace(id, '-', '')) = 32`
+- `inicio_em`: `inicio_em GLOB '????-??-??T??:??:??.???Z'`
+- `fim_em`: `fim_em GLOB '????-??-??T??:??:??.???Z'`
+- `encerrado_em`: `encerrado_em IS NULL OR encerrado_em GLOB '????-??-??T??:??:??.???Z'`
+- `registrado_em`: `registrado_em GLOB '????-??-??T??:??:??.???Z'`
+- `versao`: `typeof(versao) = 'integer' AND versao >= 1`
+- tabela: `CHECK (fim_em >= inicio_em)`
+- tabela: `CHECK (cobertura_pessoa_id IS NULL OR cobertura_pessoa_id <> pessoa_id)`
+- tabela: `CHECK ((encerrado_em IS NULL) = (encerrado_por_pessoa_id IS NULL))`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (registrado_por_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (encerrado_por_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (substituicao_id) | ate_chefias (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (cobertura_pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_afastamentos_setor` | não | unidade_id, fim_em | — | Chave estrangeira; afastamentos atuais do setor. |
+| `ate_afastamentos_pessoa` | não | pessoa_id, fim_em | — | Chave estrangeira; ausência de uma pessoa numa data. |
+| `ate_afastamentos_cobertura` | não | cobertura_pessoa_id | cobertura_pessoa_id IS NOT NULL | Chave estrangeira; coberturas de uma pessoa. |
+| `ate_afastamentos_substituicao` | não | substituicao_id | substituicao_id IS NOT NULL | Chave estrangeira; afastamentos que dependem de uma substituição. |
+
+Regras citadas: CAR-R07, DIS-R04. Decisões pendentes e lacunas citadas: —.
+
+### ate_historico
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Histórico legível de cargos e configuração: quem fez, em que papel, o que era, o que ficou e desde quando vale (CFG-R03, CAR-R06, CAR-R10). A auditoria continua em aud_eventos e aud_alteracoes. |
+| Classe | N1 |
+| Retenção | Permanente. |
+| Origem | Novo (arquitetura dos chamados, seção 12.5). |
+| Consumidores | Histórico das telas Cargos e Serviços e destinos. |
+| Atualização | Só inserção, no batch da operação ATE. |
+| Exclusão | Nunca. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | — |
+| Chave estrangeira sem índice (exceção declarada) | (autor_pessoa_id), (servico_codigo), (pessoa_id): a tela lê o histórico pelo setor ou pelo registro; pessoas e serviços não se apagam. |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `id` | INTEGER | não |  | PK | N0 | Sequencial. |
+| `execucao_id` | TEXT | não |  |  | N0 | Execução que gravou; liga com aud_eventos. |
+| `registrado_em` | TEXT | não |  |  | N1 | Instante da gravação (UTC, relógio do banco). |
+| `autor_pessoa_id` | TEXT | não |  | FK → pes_pessoas.id | N1 | Quem fez. |
+| `papel` | TEXT | não |  |  | N1 | Em que papel fez; SUBSTITUTA = em substituição à chefia. |
+| `registro` | TEXT | não |  |  | N0 | O que mudou. |
+| `registro_id` | TEXT | não |  |  | N0 | Identificador da linha gravada. |
+| `acao` | TEXT | não |  |  | N0 | O que foi feito. |
+| `unidade_id` | TEXT | sim |  | FK → ins_unidades.id | N0 | Setor, quando há. |
+| `servico_codigo` | TEXT | sim |  | FK → ate_servicos.codigo | N0 | Serviço, quando há. |
+| `pessoa_id` | TEXT | sim |  | FK → pes_pessoas.id | N1 | Pessoa de quem trata a mudança, quando há. |
+| `anterior_json` | TEXT | sim |  |  | N1 | Valores antes; só códigos, identificadores, datas e o nome do cargo. |
+| `novo_json` | TEXT | não |  |  | N1 | Valores depois; só códigos, identificadores, datas e o nome do cargo. |
+| `vale_desde` | TEXT | não |  |  | N1 | Desde quando a mudança vale (UTC). |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `execucao_id`: `length(execucao_id) = 36 AND execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(execucao_id, 9, 1) \|\| substr(execucao_id, 14, 1) \|\| substr(execucao_id, 19, 1) \|\| substr(execucao_id, 24, 1) = '----' AND length(replace(execucao_id, '-', '')) = 32`
+- `registrado_em`: `registrado_em GLOB '????-??-??T??:??:??.???Z'`
+- `papel`: `papel IN ('MESTRE', 'TITULAR', 'SUBSTITUTA')`
+- `registro`: `registro IN ('CHEFIA', 'SUBSTITUICAO', 'SERVICO_SETOR', 'AUTORIZACAO', 'PARECERISTA', 'DESTINO', 'PRAZO', 'PARAMETRO', 'AFASTAMENTO')`
+- `registro_id`: `length(registro_id) = 36 AND registro_id NOT GLOB '*[^0-9a-f-]*' AND substr(registro_id, 9, 1) \|\| substr(registro_id, 14, 1) \|\| substr(registro_id, 19, 1) \|\| substr(registro_id, 24, 1) = '----' AND length(replace(registro_id, '-', '')) = 32`
+- `acao`: `acao IN ('INCLUIU', 'ALTEROU', 'ENCERROU', 'INCORPOROU')`
+- `anterior_json`: `anterior_json IS NULL OR (json_valid(anterior_json) AND length(anterior_json) <= 2000)`
+- `novo_json`: `json_valid(novo_json) AND length(novo_json) <= 2000`
+- `vale_desde`: `vale_desde GLOB '????-??-??T??:??:??.???Z'`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (pessoa_id) | pes_pessoas (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (servico_codigo) | ate_servicos (codigo) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (unidade_id) | ins_unidades (id) | N:1, 0..1 | NO ACTION / NO ACTION |
+| (autor_pessoa_id) | pes_pessoas (id) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_historico_setor` | não | unidade_id, id | — | Chave estrangeira; histórico de um setor, do mais recente para o mais antigo. |
+| `ate_historico_registro` | não | registro, registro_id | — | Histórico de um cargo ou configuração. |
+
+Regras citadas: CAR-R06, CAR-R10, CFG-R03. Decisões pendentes e lacunas citadas: —.
+
+### ate_observacoes
+
+| Atributo | Valor |
+|---|---|
+| Domínio | Atendimento |
+| Módulo | ate |
+| Finalidade | Contagem diária do que o alcance futuro (ESC-R01 a ESC-R10) decidiria em cada operação que hoje já responde. Não guarda pedido, pessoa, nome, e-mail nem texto; a última execução leva ao evento da auditoria. |
+| Classe | N0 |
+| Retenção | Durante a etapa 1A; o expurgo é decidido com a virada da 1B. |
+| Origem | Novo (mandato CHAMADOS-IMP-1A01, seção 3.4). |
+| Consumidores | ATE.OBSERVACAO.CONSULTAR e aba Observação da tela Cargos. |
+| Atualização | Inserção e soma depois da resposta da operação observada, fora do batch dela; uma falha aqui não muda a resposta. |
+| Exclusão | Não. |
+| Migration | 0081_ate_cargos_e_configuracao.sql (proposta) |
+| Referenciada por | — |
+
+| Coluna | Tipo | Nulo | Padrão | Chave | Classe | Descrição |
+|---|---|---|---|---|---|---|
+| `dia` | TEXT | não |  | PK | N0 | Dia em Brasília. |
+| `operacao_codigo` | TEXT | não |  | PK; FK → ace_operacoes.codigo | N0 | Operação observada. |
+| `servico_codigo` | TEXT | não |  | PK | N0 | Serviço do pedido; "-" quando não há um só. |
+| `decisao` | TEXT | não |  | PK | N0 | O que o alcance futuro faria. |
+| `motivo` | TEXT | não |  | PK | N0 | Código do motivo. |
+| `papel` | TEXT | não |  | PK | N0 | Em que condição a conta agiu, sem dizer quem. |
+| `resposta_atual` | TEXT | não |  | PK | N0 | O que o portal respondeu de verdade. |
+| `quantidade` | INTEGER | não | 1 |  | N0 | Vezes no dia. |
+| `primeira_em` | TEXT | não |  |  | N0 | Primeira vez no dia (UTC). |
+| `ultima_em` | TEXT | não |  |  | N0 | Última vez no dia (UTC). |
+| `ultima_execucao_id` | TEXT | não |  |  | N0 | Última execução contada; leva ao evento restrito da auditoria. |
+
+**Restrições (CHECK, UNIQUE e chaves compostas):**
+
+- `dia`: `dia GLOB '????-??-??'`
+- `servico_codigo`: `length(servico_codigo) BETWEEN 1 AND 40 AND servico_codigo NOT GLOB '*[^A-Z_.-]*'`
+- `decisao`: `decisao IN ('PERMITIRIA', 'FILTRARIA', 'RECUSARIA', 'SEM_DADOS', 'JA_NEGADO')`
+- `motivo`: `length(motivo) BETWEEN 3 AND 60 AND motivo NOT GLOB '*[^A-Z0-9_]*'`
+- `papel`: `papel IN ('MESTRE', 'TITULAR', 'SUBSTITUTA', 'SERVIDOR', 'CONTA_DE_SETOR')`
+- `resposta_atual`: `length(resposta_atual) BETWEEN 3 AND 20 AND resposta_atual NOT GLOB '*[^A-Z_]*'`
+- `quantidade`: `typeof(quantidade) = 'integer' AND quantidade >= 1`
+- `primeira_em`: `primeira_em GLOB '????-??-??T??:??:??.???Z'`
+- `ultima_em`: `ultima_em GLOB '????-??-??T??:??:??.???Z'`
+- `ultima_execucao_id`: `length(ultima_execucao_id) = 36 AND ultima_execucao_id NOT GLOB '*[^0-9a-f-]*' AND substr(ultima_execucao_id, 9, 1) \|\| substr(ultima_execucao_id, 14, 1) \|\| substr(ultima_execucao_id, 19, 1) \|\| substr(ultima_execucao_id, 24, 1) = '----' AND length(replace(ultima_execucao_id, '-', '')) = 32`
+- tabela: `PRIMARY KEY (dia, operacao_codigo, servico_codigo, decisao, motivo, papel, resposta_atual)`
+
+| Chave estrangeira | Referencia | Cardinalidade | Ao excluir / atualizar |
+|---|---|---|---|
+| (operacao_codigo) | ace_operacoes (codigo) | N:1, obrigatória | NO ACTION / NO ACTION |
+
+| Índice | Único | Colunas | Condição | Motivo |
+|---|---|---|---|---|
+| `ate_observacoes_operacao` | não | operacao_codigo, dia | — | Chave estrangeira; dias de uma operação. |
+| `ate_observacoes_decisao` | não | decisao, dia | — | Recusas previstas por período. |
+
+Regras citadas: ESC-R01, ESC-R10. Decisões pendentes e lacunas citadas: —.
+
+### Visão ate_vw_servico_setor
+
+Setor vigente de cada serviço: a versão aberta ou, sem escolha, o setor inicial do serviço, se ele existir e estiver ativo. setor NULL = o mestre ainda precisa escolher.
+
+### Gatilho ate_chefias_sem_sobreposicao_inclusao
+
+BEFORE INSERT em `ate_chefias`. Duas titulares, ou duas substitutas, não ocupam o mesmo setor no mesmo período (CAR-R01, G-04). Período vazio (encerrado antes de começar) não conta.
+
+### Gatilho ate_chefias_sem_sobreposicao_alteracao
+
+BEFORE UPDATE em `ate_chefias`. Duas titulares, ou duas substitutas, não ocupam o mesmo setor no mesmo período (CAR-R01, G-04). Período vazio (encerrado antes de começar) não conta.
+
+### Gatilho ate_chefias_sem_exclusao
+
+BEFORE DELETE em `ate_chefias`. Duas titulares, ou duas substitutas, não ocupam o mesmo setor no mesmo período (CAR-R01, G-04). Período vazio (encerrado antes de começar) não conta.
+
+### Gatilho ate_historico_sem_alteracao
+
+BEFORE UPDATE em `ate_historico`.
+
+### Gatilho ate_historico_sem_exclusao
+
+BEFORE DELETE em `ate_historico`.

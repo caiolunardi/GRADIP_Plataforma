@@ -62,7 +62,7 @@ export async function cenarioP3({ env = ENV_P3 } = {}) {
   const g = await googleFicticio();
   const verificador = criarVerificador({ buscar: g.buscar, agora: () => Date.parse(relogioW.agora) });
   let n = 50000;
-  const api = criarApi({ env, db: c.db, extras: [tst.tst, tst.tsx], verificador, agora: () => relogioW.agora, novoUuid: () => uuid(++n) });
+  const api = criarApi({ env: c.env, db: c.db, extras: [tst.tst, tst.tsx], verificador, agora: () => relogioW.agora, novoUuid: () => uuid(++n) });
   // Move as três horas juntas (Worker, verificador e banco).
   const mover = async (instante) => { relogioW.agora = instante; await relogio(c.db, instante); };
   // Só a hora do Worker (para separar a checagem prévia do batch: C12/C13).

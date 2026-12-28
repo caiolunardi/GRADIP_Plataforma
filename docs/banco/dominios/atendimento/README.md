@@ -1,0 +1,67 @@
+# Atendimento: cargos e configuração dos setores
+
+> **Estado: IMPLEMENTADO na etapa 1A dos chamados (28/12/2026), migration `0081_ate_cargos_e_configuracao`, atrás da chave `CHAMADOS_1A`, desligada por padrão.** Cobre o módulo `ate`: quem chefia cada setor, quem substitui, para quem irá o pedido novo de cada serviço, os prazos, os afastamentos e a contagem do que a regra de alcance faria. A distribuição de pedidos e a recusa por alcance são da etapa 1B e não existem aqui.
+
+As regras estão em [REGRAS_DE_NEGOCIO.md, seção 5.19](../../REGRAS_DE_NEGOCIO.md), com os códigos da [arquitetura](../../../chamados/rev-02/CHAMADOS-ARQ-01_ARQUITETURA_DEFINITIVA_REVISADA.md). O uso, a chave e o roteiro da semana de observação estão em [docs/chamados/etapa-1a](../../../chamados/etapa-1a/README.md).
+
+## 1. Tabelas
+
+| Tabela | O que guarda | Quem escreve |
+|---|---|---|
+| `ate_servicos` | Os 11 serviços que recebem pedido, com o menu, o lado (Graduação ou Contabilidade) e a sigla do setor inicial | Migration |
+| `ate_modos_destino`, `ate_parametros_tipos`, `ate_orgaos` | Catálogos: modos de destino, parâmetros numéricos com padrão e limites, órgãos de parecer | Migration |
+| `ate_servico_setores` | Setor que atende cada serviço, com vigência. Sem linha, vale a sigla inicial | Mestre |
+| `ate_chefias` | Titular e substituta de cada setor, com vigência e nome exibido do cargo | Mestre; a titular indica a substituição |
+| `ate_autorizacoes`, `ate_pareceristas` | Cadastro de quem poderá conferir identidade e dar parecer, com vigência | Mestre |
+| `ate_destinos`, `ate_prazos`, `ate_parametros` | Destino, prazo de cada serviço e prazo do setor. Cada mudança é uma versão nova | Chefia em exercício ou mestre |
+| `ate_afastamentos` | Quem está fora, de quando a quando e quem cobre. Sem motivo | Chefia em exercício ou mestre |
+| `ate_historico` | Quem mudou o quê, em que papel, o valor antigo e o novo. Só acréscimo, por gatilho | Toda escrita do módulo |
+| `ate_observacoes` | Contagem diária da regra de alcance. Sem pedido, pessoa ou texto | O Worker, depois da resposta |
+
+A visão `ate_vw_servico_setor` diz o setor vigente de cada serviço. A tabela de pedidos (`sol_solicitacoes`) não ganha coluna nem vínculo novo.
+
+## 2. Vigência e relógio
+
+Início incluído, fim excluído, sempre em UTC e pelo relógio do banco dentro da mesma gravação. A situação (programada, em vigor, encerrada) é calculada na leitura e não fica gravada: a substituição começa e termina sozinha.
+
+A tela pede e mostra dias em Brasília. O "último dia" da tela é incluído e vira meia-noite do dia seguinte no banco.
+
+## 3. Autoridade
+
+As 13 operações são `PERFIL` no catálogo e declaram uma **autoridade** no lugar do escopo de perfil. Nenhum perfil recebe essas operações, e nenhum cargo vira atribuição de perfil.
+
+| Autoridade | Quem passa | Operações |
+|---|---|---|
+| `MESTRE` | Só a administração mestre | `ATE.CARGOS.CONSULTAR`, `ATE.CHEFIA.GRAVAR`, `ATE.SERVICO.SETOR`, `ATE.AUTORIZACAO.GRAVAR`, `ATE.PARECERISTA.GRAVAR`, `ATE.OBSERVACAO.CONSULTAR` |
+| `TITULAR` | Titular em exercício, para a própria chefia, ou mestre | `ATE.CHEFIA.SUBSTITUIR` |
+| `CHEFIA` | Titular ou substituta em exercício no setor, ou mestre | `ATE.CONFIG.CONSULTAR`, `ATE.DESTINO.GRAVAR`, `ATE.PRAZO.GRAVAR`, `ATE.PARAMETRO.GRAVAR`, `ATE.AFASTAMENTO.GRAVAR` |
+| `EQUIPE` | Qualquer conta pessoal da equipe, só para ver os próprios cargos | `ATE.CARGOS.MEUS` |
+
+A autoridade é conferida no lote da gravação, no instante do banco. Encerrar a chefia entre a preparação e a gravação derruba a gravação inteira.
+
+**Exercício do cargo.** Além da vigência, a pessoa precisa de cadastro e vínculo ativos no setor e não pode ter o lado oposto do BUSP. Perder qualquer um desses tira o exercício na hora, sem apagar o cargo. A tela Cargos avisa o mestre.
+
+## 4. Trava entre Graduação e Contabilidade
+
+Conferida no servidor nos dois sentidos: ao dar cargo, ao indicar substituição, ao trocar o setor de um serviço e em `ACE.PORTAL.CONFIGURAR`. Vale a permissão efetiva, com a regra pessoal à frente da regra do setor, e contam os cargos já programados.
+
+O acesso amplo do mestre não conta como menu exclusivo. O mestre pode chefiar um setor e só é recusado se tiver regra pessoal ou de setor, ou cargo, do outro lado (decisão do responsável, 27/12/2026).
+
+A parte de `ACE.PORTAL.CONFIGURAR` só entra com a chave ligada.
+
+## 5. Gravação, repetição e conflito
+
+As escritas usam o caminho comum do portal ([INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md)): um lote por gravação, `execucao_id` para repetir sem duplicar, versão para recusar tela antiga (`VERSAO_SUPERADA`), evento na auditoria e linha em `ate_historico`. Lote com um item recusado não grava nenhum.
+
+## 6. Dependências
+
+Lê `ins_unidades`, `pes_pessoas`, `pes_vinculos`, `ace_portal_acessos`, `ace_mestres` e `ace_identidades`. Reage a dois fatos:
+
+- `ace.PORTAL_CONFIGURANDO`: recusa o menu do outro lado para quem ocupa cargo. Só com a chave ligada.
+- `pes.PESSOA_INCORPORADA`: passa cargo, afastamento, destino e cadastros vigentes para o cadastro que fica. Vale também com a chave desligada, para o que ficou guardado não apontar para um cadastro que saiu. Sem registros, nada muda.
+
+Um setor com cargo ou configuração guardada conta como setor em uso e não pode ser excluído.
+
+## 7. O que não está aqui
+
+Responsável gravado no pedido, fila, transferência, distribuição, recusa por alcance, contagem de prazo, pedido de parecer e conferência de identidade. Os dados desta etapa só preparam as próximas.

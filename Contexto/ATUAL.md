@@ -1,14 +1,18 @@
 # Estado atual — GRADIP Plataforma
 
-## Chamados — Frente A, rodada 230 (27/12/2026)
+## Chamados — etapa 1A, rodada 231 (28/12/2026)
 
-[PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153) em revisão. O [parecer do Claude](../docs/chamados/frente-a/CHAMADOS-AUD-A01_PARECER.md) foi favorável com ressalvas para `05ddf36`. Após o parecer, `6a7215f` isolou a reserva inválida e cadastrou três endereços exatos da REV-02. [Rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md) reúne evidências, pendências e critérios de retomada. Confira a CI e o relatório VL do SHA final no PR. Aguardar aceite. Sem merge, publicação, operação no Google ou início de outra frente.
+Implementada a [etapa 1A](../docs/chamados/etapa-1a/README.md): telas **Cargos** e **Serviços e destinos** no portal da equipe, 13 operações do módulo `ate`, migration 0081 só de acréscimo, inventário das 202 operações e a regra de alcance em observação. Tudo atrás da chave `CHAMADOS_1A`, desligada por padrão. Com ela desligada, o portal segue igual. **Candidata para revisão, em PR de rascunho; nada publicado.** Adaptador sem mudança. Falta a revisão independente do GPT, o aceite do responsável e, em janela autorizada, a [semana de observação](../docs/chamados/etapa-1a/OBSERVACAO.md). **Parar aqui.** Não iniciar 1B, Frentes B ou C. [Registro da rodada](rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md).
+
+## Chamados — Frente A, rodadas 229 e 230 (27/12/2026)
+
+[PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153) aceito e **integrado** à `main` em 27/12/2026, às 22h43 de Brasília (`6f1fe83`). **Integrar não é publicar:** não há publicação dessa versão registrada, e o Apps Script não foi atualizado. A publicação segue a ordem Worker e depois Apps Script, com autorização própria e homologação no Workspace. O [parecer do Claude](../docs/chamados/frente-a/CHAMADOS-AUD-A01_PARECER.md) cobre `05ddf36`, e a [rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md) reúne as correções e as pendências.
 
 ### Histórico da entrega ao revisor, rodada 229
 
 Caio ratificou a arquitetura do PR #152 e autorizou somente CHAMADOS-IMP-A01. O candidato acrescenta a conferência das marcas pelo Worker da equipe, o controle de espaço antes de reservar, o tratamento do envio incerto e a separação das travas de ciclo e arquivo. Preserva remetente, destinatários, Reply-To, escopos, permissões e formulários. Sem migration. Nenhuma publicação, alteração remota do Apps Script ou mensagem real.
 
-Consultar a [rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md), o [mandato](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md) e o [parecer Dot](../docs/chamados/rev-02/PARECER_DOT.md). Permanecem a revisão independente do delta, as verificações de integração, a homologação Workspace autorizada e o aceite. **Parar aqui.** Não iniciar 1A, B, C ou etapa 2. O [cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md) continua valendo.
+Consultar a [rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md), o [mandato](../docs/chamados/rev-02/MANDATO_GPT_FRENTE_A.md) e o [parecer Dot](../docs/chamados/rev-02/PARECER_DOT.md). Na data daquela entrega, permaneciam a revisão independente do delta, as verificações de integração, a homologação Workspace autorizada e o aceite. O [cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md) continua valendo.
 
 ## Pedidos do aluno numa página só — rodada 226 (24/12/2026)
 

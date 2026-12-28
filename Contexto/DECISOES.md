@@ -463,3 +463,9 @@ Após a integração do PR #152, o responsável ratificou a arquitetura com as r
 ## Chamados — correções do parecer CHAMADOS-AUD-A01 (27/12/2026)
 
 O responsável autorizou corrigir AUD-A01-01 e AUD-A01-04 no PR #153 e registrar o parecer. O pacote REV-02 permanece íntegro. O alerta da 1B e a medição de concorrência em homologação mantêm seus marcos. O aceite final do PR e as autorizações de homologação, integração e publicação permanecem pendentes. [Rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md).
+
+## Chamados — aceite da Frente A e autorização da etapa 1A (27/12/2026)
+
+O responsável aceitou a Frente A e integrou o PR #153, sem publicar. No mesmo dia autorizou exclusivamente a etapa 1A (mandato CHAMADOS-IMP-1A01): cargos, configuração e alcance em observação, com a chave desligada por padrão, até o PR em rascunho com as evidências. Uma validação operacional futura será controlada em produção, em janela própria, sem infraestrutura de homologação. Merge, publicação, migration remota, chave real, Frentes B e C e etapa 1B continuam sem autorização.
+
+Sobre a trava entre Graduação e Contabilidade, o responsável decidiu que **o mestre pode chefiar um setor**. O acesso amplo do mestre não conta como menu exclusivo. Ele só é recusado se tiver regra pessoal ou de setor para o Painel Financeiro, ou um cargo, do outro lado. Ver [rodada 231](rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md).

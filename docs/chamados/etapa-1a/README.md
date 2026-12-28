@@ -1,0 +1,79 @@
+# Chamados, etapa 1A: cargos, configuração e alcance em observação
+
+**Estado em 28/12/2026: candidato para revisão, no PR da branch `feat/chamados-1a-cargos-observacao`. Nada publicado. Chave desligada.** Mandato CHAMADOS-IMP-1A01, [rodada 231](../../../Contexto/rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md).
+
+| Documento | Para quê |
+|---|---|
+| [MATRIZ_DE_ACEITE.md](MATRIZ_DE_ACEITE.md) | Cada critério, o teste, o comando, o resultado e o limite |
+| [OBSERVACAO.md](OBSERVACAO.md) | Como ligar, medir por uma semana, interromper e voltar |
+| [INVENTARIO_ALCANCE.md](INVENTARIO_ALCANCE.md) | As 202 operações classificadas, gerado por script |
+| [Módulo `ate`](../../banco/dominios/atendimento/README.md) | Tabelas, autoridade, trava e reações |
+
+## O que muda com a chave ligada
+
+Só no portal da equipe. O portal do aluno não enxerga a chave.
+
+| Tela | Quem vê | O que faz |
+|---|---|---|
+| **Cargos** (Configurações) | Mestre | Chefias, setor de cada serviço, pareceristas, autorizações, observação e histórico |
+| **Serviços e destinos** (Configurações) | Titular e substituta em exercício, no próprio setor; mestre, em qualquer setor | Distribuição, prazos, afastamentos, substituição da chefia e histórico |
+
+O topo das duas telas separa três coisas:
+
+- **Já vale:** quem ocupa cargo, quem pode configurar e a trava entre Graduação e Contabilidade.
+- **Em observação:** a regra que diz quem alcançaria cada pedido. Só conta.
+- **Só na próxima etapa:** fila, transferência e distribuição. Nenhum botão existe para isso.
+
+Antes de salvar, a janela diz o efeito, incluindo "Vale para os pedidos novos". O acesso aos pedidos, as listas e os destinatários de e-mail continuam os de hoje.
+
+## Estado inicial
+
+A migration não cria chefia, substituição, destino, afastamento, parecerista ou autorização. Só preenche catálogos.
+
+| Item | Valor inicial |
+|---|---|
+| Destino de todos os serviços | A chefia distribui |
+| Prazo | 10 dias úteis, menos colação e diplomas, que seguem o calendário da cerimônia |
+| Setor dos serviços | O setor de sigla `GRADIP`, se existir no cadastro. A etapa da Contabilidade na 2ª via do BUSP começa **sem setor** |
+| Pessoa que perdeu a permissão | A tela mostra **Pessoa sem acesso** e o pedido novo ficaria em **Sem responsável** |
+
+## A chave
+
+`CHAMADOS_1A` é uma variável de texto do Worker da equipe. Só o valor exato `observacao` liga. Ausente, vazia ou com qualquer outro valor, está desligada.
+
+Desligada, as duas telas não aparecem, os endereços delas voltam para a Central, as 13 operações respondem como desconhecidas, nada é contado e a trava nova em permissões não entra. O que foi gravado continua guardado e reaparece ao ligar de novo.
+
+**Ordem de publicação:** migration 0081 e depois o Worker. O `publicar.ps1` já faz nessa ordem. O Worker novo não funciona inteiro sem a migration, porque a exclusão de setor e a incorporação de cadastro consultam as tabelas novas mesmo com a chave desligada. O Apps Script não muda.
+
+**O que cada comando faz com a chave:**
+
+- `publicar.ps1` conserva a chave como estiver no ar.
+- `ImportarPessoas.ps1 -AtualizarPortais` recompõe a configuração e **desliga** a chave. O que foi gravado não se perde.
+
+## Voltar atrás
+
+1. **Desligar a chave** é a primeira resposta para qualquer problema. Vale na hora, sem mexer no banco.
+2. **Voltar o código** pela Cloudflare também é seguro: a versão anterior ignora as tabelas novas. Um setor com cargo gravado deixa de poder ser excluído por ela, porque o banco protege o vínculo.
+3. **O banco não precisa voltar.** A migration só cria. Restaurar o banco apagaria pedidos recebidos depois.
+
+## Decisões de implementação
+
+| Decisão | Motivo |
+|---|---|
+| Cargo é conferido como autoridade da operação, sem virar perfil | Perfil novo abriria acesso amplo hoje, que é justamente o que a 1A não pode fazer |
+| O mestre pode chefiar um setor, com a trava do Financeiro | Escolha do responsável em 27/12/2026 |
+| Intercambistas são dois serviços, inclusão e exclusão | O cronograma pede setor próprio para cada um |
+| 2ª via do BUSP são dois serviços, um de cada lado | Preserva a separação entre quem emite e quem confirma pagamento (N-03) |
+| A medição soma por dia, operação, serviço, decisão, motivo e condição da conta | Dá para investigar sem guardar pedido, nome, e-mail ou texto |
+| A medição roda depois da resposta pronta, com limite de 1,5 segundo | Falha ou demora não libera o que foi negado nem derruba o que é legítimo |
+| Todo pedido sem responsável gravado sai como "Falta informação" | O vínculo só existe na 1B. Adivinhar daria falsa segurança |
+
+## Limites e achados
+
+1. **Nenhuma semana real foi observada.** As provas são locais e sintéticas. A semana depende de janela autorizada pelo responsável.
+2. **Responsável, parecer e consulta liberada** ainda não existem como dado. A medição diz isso em vez de supor recusa.
+3. **G-19 está provado na condição transacional**, com uma transferência de teste isolada. A operação de transferir é da 1B e não foi publicada.
+4. **Vínculo duplo e criação de processo de diploma** estão no inventário. A recusa operacional deles é da 1B.
+5. **Achado anterior a esta etapa, não corrigido aqui.** Na 2ª via do BUSP e no Painel Financeiro, a permissão dada ao **setor** mostra o menu às pessoas do setor, mas as operações respondem `PERFIL_SEM_OPERACAO`. A permissão pessoal funciona. A tela de destinos já considera isso e mostra **Pessoa sem acesso**. Corrigir mudaria acesso atual e precisa de decisão própria.
+6. **Diferença de documento.** `BUSP.PAINEL.RESUMO` exige o menu da Graduação no código, e a arquitetura §13.3 a lista no Financeiro. O inventário segue o código.
+7. A 1B depende de **chefia em exercício em todo setor que recebe pedido**. A aba Chefias mostra os que faltam.

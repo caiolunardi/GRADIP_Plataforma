@@ -109,6 +109,7 @@ Onde cada um dos 18 módulos está descrito (a coluna `documentacao` de `sis_mod
 | Domínio | `dip` | [dominios/diplomas/README.md](dominios/diplomas/README.md) |
 | Domínio | `ec`, `rc` | [dominios/curriculos/README.md](dominios/curriculos/README.md) |
 | Domínio | `gh` | [dominios/grade-horaria/README.md](dominios/grade-horaria/README.md) |
+| Domínio | `ate` | [dominios/atendimento/README.md](dominios/atendimento/README.md) |
 
 ## 5. Conferência
 

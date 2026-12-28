@@ -1,0 +1,508 @@
+// Módulo ate (Atendimento), etapa 1A dos chamados (mandato
+// CHAMADOS-IMP-1A01): cargos, setor de cada serviço, destinos, prazos,
+// afastamentos e a contagem da observação do alcance.
+//
+// O que esta etapa NÃO faz: não dá responsável a pedido, não move fila, não
+// filtra lista, não recusa operação existente e não abre serviço pelo cargo.
+// Tudo depende da chave CHAMADOS_1A (chamados1aLigada): desligada, as
+// operações recusam com FUNCAO_DESLIGADA antes de ler qualquer tabela.
+//
+// Autoridade: em vez de perfil, cada operação declara MESTRE, CHEFIA, TITULAR
+// ou EQUIPE (autorizacaoCargo, em unidade.mjs), conferida no instante do
+// banco. Instantes chegam em UTC; a tela converte do horário de Brasília.
+// inicio ausente quer dizer "a partir de agora", pelo relógio do banco.
+import {INSTANTE,MARCA,ATOR} from '../unidade.mjs';
+import {alteracao} from './aud.mjs';
+import {ehUuid} from '../uuid.mjs';
+import {preparar,primeira} from '../d1.mjs';
+import {mestreDaConta} from '../portal-politica.mjs';
+import {chamados1aLigada,PESSOA_DA_CONTA,pessoaVigente,setorAtivo,vinculoNoSetor,regraPessoal,temEdicao,caminhoDaColuna,emVigor,aindaVale,sobrepoe,setorNoLado,incompativel,exerceCargo,papelNoSetor,papelQueIndica,fatosDoDestinoSql,destinoPrevisto} from '../ate-regras.mjs';
+
+export const MODULO='ate';
+export const operacoes=[];
+
+// ---- Validação da entrada ----
+const invalido=campo=>({motivo:'CAMPO_INVALIDO',...(campo?{campo}:{})});
+const FORMA_INSTANTE=/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const ehInstante=v=>{if(typeof v!=='string'||!FORMA_INSTANTE.test(v))return false;const d=new Date(v);return !Number.isNaN(d.getTime())&&d.toISOString()===v;};
+const instanteOuNada=v=>v===undefined||v===null||ehInstante(v);
+const nomeDoCargo=v=>typeof v==='string'&&v===v.trim()&&v.length>=2&&v.length<=80&&!/[\u0000-\u001f\u007f<>]/.test(v);
+const ehVersao=v=>Number.isInteger(v)&&v>=0&&v<=1_000_000;
+// Só as chaves previstas para a ação; id e versão sempre. Versão 0 é registro novo.
+function forma(d,porAcao,nova){
+ const chaves=porAcao[d?.acao];
+ if(!chaves)return invalido('acao');
+ const sobra=Object.keys(d).find(k=>!['acao','id','versao',...chaves].includes(k));
+ if(sobra)return invalido(sobra);
+ if(!ehUuid(d.id))return invalido('id');
+ if(!ehVersao(d.versao)||(d.acao===nova)!==(d.versao===0))return invalido('versao');
+ return null;
+}
+const primeiro=(...erros)=>erros.find(Boolean)??null;
+const exige=(ok,campo)=>ok?null:invalido(campo);
+
+// ---- Peças de SQL ----
+const DO_BANCO='(SELECT json_extract(detalhe_json,\'$.papel\') FROM aud_eventos WHERE execucao_id=$exec)';
+const nomeDe=p=>`(SELECT nome FROM pes_pessoas WHERE id=${p})`;
+const siglaDe=u=>`(SELECT sigla FROM ins_unidades WHERE id=${u})`;
+const maior=(...xs)=>`max(${xs.join(',')})`;
+// O papel vem do evento de sucesso desta execução, o mesmo que a guarda usou.
+const historico=({registro,id='$entidade',acao,setor='NULL',servico='NULL',pessoa='NULL',anterior='NULL',novo,desde=INSTANTE,de='',condicao=''})=>`INSERT INTO ate_historico(execucao_id,registrado_em,autor_pessoa_id,papel,registro,registro_id,acao,unidade_id,servico_codigo,pessoa_id,anterior_json,novo_json,vale_desde) SELECT $exec,${INSTANTE},${ATOR},${DO_BANCO},'${registro}',${id},'${acao}',${setor},${servico},${pessoa},${anterior},${novo},${desde}${de?` FROM ${de}`:''} WHERE ${MARCA}${condicao?` AND ${condicao}`:''}`;
+// A trilha (aud_alteracoes) de uma linha nova e de uma linha que muda.
+const trilhaNova=(tabela,registro,valores)=>Object.entries(valores).map(([campo,novo])=>alteracao({tabela,registro,campo,operacao:'INCLUSAO',novo,condicao:`${novo} IS NOT NULL`}));
+const mudar=(tabela,valores,onde='id=$entidade')=>[
+ ...Object.entries(valores).map(([campo,novo])=>alteracao({tabela,registro:'id',campo,anterior:campo,novo,de:tabela,condicao:`${onde} AND ${campo} IS NOT ${novo}`})),
+ `UPDATE ${tabela} SET ${Object.entries(valores).map(([c,v])=>`${c}=${v}`).join(',')},versao=versao+1 WHERE ${onde} AND ${MARCA}`,
+];
+const gravado=tabela=>`SELECT json_object('id',id,'versao',versao) AS dados FROM ${tabela} WHERE id=$entidade AND ${MARCA}`;
+const parse=(_db,_id,l)=>l?.[0]?JSON.parse(l[0].dados):null;
+// Na repetição (mesmo execucao_id) o batch não relê: devolve o que está gravado.
+const gravadoOuRelido=tabela=>async(db,id,l)=>parse(db,id,l)??(await primeira(db,`SELECT id,versao FROM ${tabela} WHERE id=$id`,{id})).linha??null;
+const versaoLida=tabela=>['versao','VERSAO_SUPERADA',`EXISTS(SELECT 1 FROM ${tabela} WHERE id=$entidade AND versao=$versao)`];
+const idLivre=tabela=>['id_livre','VERSAO_SUPERADA',`NOT EXISTS(SELECT 1 FROM ${tabela} WHERE id=$entidade)`];
+const detalhe=(papel,extra='')=>`json_object('papel',${papel},'acao',$acao${extra})`;
+const base=(d,extra={})=>({acao:d.acao,versao:d.versao,inicio:d.inicio??null,fim:d.fim??null,...extra});
+// Encerrar agora: fim no instante do banco, ou no início se ainda não começou.
+const FIM_AGORA=a=>maior(`${a}.inicio_em`,INSTANTE);
+
+const registrar=(codigo,def)=>operacoes.push({codigo,exige:'PERFIL',natureza:'ALTERACAO',ligada:chamados1aLigada,resultado:def.entidade?.startsWith('ate_')?gravadoOuRelido(def.entidade):parse,...def});
+
+// ---------------------------------------------------------------------
+// Chefias (CAR-R01, R03, R08 a R11): só o mestre
+// ---------------------------------------------------------------------
+const chefiaJson=(a,troca={})=>`json_object('setor',${a}.unidade_id,'pessoa',${a}.pessoa_id,'nome',${troca.nome??`${a}.nome_exibido`},'inicio',${troca.inicio??`${a}.inicio_em`},'fim',${troca.fim??`${a}.fim_em`})`;
+const LINHA='(SELECT %c FROM ate_chefias WHERE id=$entidade)';
+const daLinha=c=>LINHA.replace('%c',c);
+// As substituições seguem o fim da titular: as que passariam dele são
+// cortadas e as que nem começaram são encerradas, na mesma gravação.
+function cortarSubstituicoes(novoFim){
+ const fim=maior('x.inicio_em',`min(x.fim_em,${novoFim})`);
+ const alvo=`x.titular_chefia_id=$entidade AND x.papel='SUBSTITUTA' AND x.fim_em>x.inicio_em AND x.fim_em>${novoFim}`;
+ return [
+  historico({registro:'SUBSTITUICAO',id:'x.id',acao:'ENCERROU',setor:'x.unidade_id',pessoa:'x.pessoa_id',anterior:chefiaJson('x'),novo:chefiaJson('x',{fim}),de:'ate_chefias AS x',condicao:`${novoFim} IS NOT NULL AND ${alvo}`}),
+  alteracao({tabela:'ate_chefias',registro:'x.id',campo:'fim_em',anterior:'x.fim_em',novo:fim,de:'ate_chefias AS x',condicao:`${novoFim} IS NOT NULL AND ${alvo}`}),
+  `UPDATE ate_chefias AS x SET fim_em=${fim},encerrada_em=${INSTANTE},encerrada_por_pessoa_id=${ATOR},versao=versao+1 WHERE ${novoFim} IS NOT NULL AND ${alvo} AND ${MARCA}`,
+ ];
+}
+registrar('ATE.CHEFIA.GRAVAR',{entidade:'ate_chefias',uuids:['id','unidade_id','pessoa_id'],entidadeId:d=>d.id,autoridade:'MESTRE',
+ validar(d){
+  const f=forma(d,{CONCEDER:['unidade_id','pessoa_id','nome_exibido','inicio','fim'],ALTERAR:['nome_exibido','inicio','fim'],ENCERRAR:[]},'CONCEDER');
+  if(f||d.acao==='ENCERRAR')return f;
+  return primeiro(d.acao==='CONCEDER'?exige(ehUuid(d.unidade_id),'unidade_id')??exige(ehUuid(d.pessoa_id),'pessoa_id'):null,
+   exige(nomeDoCargo(d.nome_exibido),'nome_exibido'),exige(instanteOuNada(d.inicio),'inicio'),exige(instanteOuNada(d.fim),'fim'));
+ },
+ montar({dados:d}){
+  const params=base(d,{setor:d.unidade_id??null,pessoa:d.pessoa_id??null,nome:d.nome_exibido??null});
+  const leituras=[gravado('ate_chefias')];const detalheSucesso=detalhe("'MESTRE'");
+  if(d.acao==='ENCERRAR')return {params,detalheSucesso,leituras,precondicao:[versaoLida('ate_chefias'),['titular','CARGO_INEXISTENTE',`${daLinha('papel')}='TITULAR'`],
+    ['em_aberto','CARGO_ENCERRADO',`EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.id=$entidade AND ${aindaVale('c',INSTANTE)})`]],
+   escritas:[
+    historico({registro:'CHEFIA',acao:'ENCERROU',setor:'c.unidade_id',pessoa:'c.pessoa_id',anterior:chefiaJson('c'),novo:chefiaJson('c',{fim:FIM_AGORA('c')}),de:'ate_chefias AS c',condicao:'c.id=$entidade'}),
+    ...cortarSubstituicoes(INSTANTE),
+    ...mudar('ate_chefias',{fim_em:maior('inicio_em',INSTANTE),encerrada_em:INSTANTE,encerrada_por_pessoa_id:ATOR}),
+   ]};
+  const nova=d.acao==='CONCEDER';
+  const p=nova?'$pessoa':daLinha('pessoa_id');const u=nova?'$setor':daLinha('unidade_id');
+  const ini=nova?`coalesce($inicio,${INSTANTE})`:`coalesce($inicio,${daLinha('inicio_em')})`;
+  const precondicao=[
+   ...(nova?[idLivre('ate_chefias'),['inicio_futuro','INICIO_RETROATIVO',`${ini}>=${INSTANTE}`]]:[versaoLida('ate_chefias'),['titular','CARGO_INEXISTENTE',`${daLinha('papel')}='TITULAR'`],
+    ['em_aberto','CARGO_ENCERRADO',`EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.id=$entidade AND ${aindaVale('c',INSTANTE)})`],
+    ['inicio_preservado','INICIO_JA_PASSOU',`(${ini}=${daLinha('inicio_em')} OR (${daLinha('inicio_em')}>${INSTANTE} AND ${ini}>${INSTANTE}))`]]),
+   ['setor','SETOR_INEXISTENTE',setorAtivo(u)],
+   ['pessoa','PESSOA_INEXISTENTE',pessoaVigente(p)],
+   ['vinculo','PESSOA_FORA_DO_SETOR',vinculoNoSetor(p,u)],
+   ['periodo','PERIODO_INVALIDO',`($fim IS NULL OR ($fim>${ini} AND $fim>${INSTANTE}))`],
+   ['chefia_livre','CHEFIA_JA_OCUPADA',`NOT EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.unidade_id=${u} AND c.papel='TITULAR' AND c.id<>$entidade AND ${sobrepoe('c',ini,'$fim')})`],
+   ['segregacao','FUNCOES_INCOMPATIVEIS',`NOT ${incompativel(p,u,a=>`${a}.id<>$entidade AND ${sobrepoe(a,ini,'$fim')}`)}`],
+   // Chefia afastada sem substituição não nasce por aqui: o afastamento que
+   // já existe no período precisa estar coberto por substituição desta chefia.
+   ['presente','PESSOA_AFASTADA',`NOT EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE a.pessoa_id=${p} AND ${aindaVale('a',INSTANTE)} AND ${sobrepoe('a',ini,'$fim')} AND NOT EXISTS(SELECT 1 FROM ate_chefias AS s WHERE s.titular_chefia_id=$entidade AND s.papel='SUBSTITUTA' AND s.inicio_em<=${maior('a.inicio_em',ini,INSTANTE)} AND s.fim_em>=min(a.fim_em,coalesce($fim,a.fim_em))))`],
+  ];
+  const escritas=nova?[
+   `INSERT INTO ate_chefias(id,unidade_id,papel,pessoa_id,nome_exibido,inicio_em,fim_em,concedida_em,concedida_por_pessoa_id) SELECT $entidade,$setor,'TITULAR',$pessoa,$nome,${ini},$fim,${INSTANTE},${ATOR} WHERE ${MARCA}`,
+   ...trilhaNova('ate_chefias','$entidade',{unidade_id:'$setor',pessoa_id:'$pessoa',nome_exibido:'$nome',inicio_em:ini,fim_em:'$fim'}),
+   historico({registro:'CHEFIA',acao:'INCLUIU',setor:'$setor',pessoa:'$pessoa',novo:`json_object('setor',$setor,'pessoa',$pessoa,'nome',$nome,'inicio',${ini},'fim',$fim)`,desde:ini}),
+  ]:[
+   historico({registro:'CHEFIA',acao:'ALTEROU',setor:'c.unidade_id',pessoa:'c.pessoa_id',anterior:chefiaJson('c'),novo:chefiaJson('c',{nome:'$nome',inicio:'coalesce($inicio,c.inicio_em)',fim:'$fim'}),de:'ate_chefias AS c',condicao:'c.id=$entidade'}),
+   ...cortarSubstituicoes('$fim'),
+   ...mudar('ate_chefias',{nome_exibido:'$nome',inicio_em:'coalesce($inicio,inicio_em)',fim_em:'$fim'}),
+  ];
+  return {params,precondicao,escritas,detalheSucesso,leituras};
+ }});
+
+// ---------------------------------------------------------------------
+// Substituição da chefia (CAR-R04 a R07 e R11): titular em exercício ou mestre
+// ---------------------------------------------------------------------
+const SERVICOS_DO_SETOR=u=>`ate_vw_servico_setor AS v JOIN ate_servicos AS s ON s.codigo=v.servico_codigo WHERE v.unidade_id=${u}`;
+// Quem pode substituir no setor: vínculo ativo nele, nenhum bloqueio pessoal
+// (0) em serviço dele, edição em ao menos um serviço, presente no período e
+// sem cargo ou menu do outro lado do BUSP. proprio: a substituição que muda.
+const podeSubstituir=(p,titular,ini,fim,proprio='$entidade')=>[
+ ['pessoa','PESSOA_INEXISTENTE',pessoaVigente(p)],
+ ['vinculo','PESSOA_FORA_DO_SETOR',vinculoNoSetor(p,'$setor')],
+ ['outra_pessoa','SUBSTITUTA_E_A_TITULAR',`${p}<>${titular}`],
+ ['sem_bloqueio','BLOQUEIO_PESSOAL',`NOT EXISTS(SELECT 1 FROM ${SERVICOS_DO_SETOR('$setor')} AND ${regraPessoal(p,caminhoDaColuna('s.menu_id'))}=0)`],
+ ['permissao','PESSOA_SEM_ACESSO',`(NOT EXISTS(SELECT 1 FROM ${SERVICOS_DO_SETOR('$setor')}) OR EXISTS(SELECT 1 FROM ${SERVICOS_DO_SETOR('$setor')} AND ${temEdicao(p,caminhoDaColuna('s.menu_id'))}))`],
+ ['presente','PESSOA_AFASTADA',`NOT EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE a.pessoa_id=${p} AND ${sobrepoe('a',ini,fim)})`],
+ ['substituicao_livre','SUBSTITUICAO_JA_EXISTE',`NOT EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.unidade_id=$setor AND c.papel='SUBSTITUTA' AND c.id<>${proprio} AND ${sobrepoe('c',ini,fim)})`],
+ ['segregacao','FUNCOES_INCOMPATIVEIS',`NOT ${incompativel(p,'$setor',a=>`${a}.id<>${proprio} AND ${sobrepoe(a,ini,fim)}`)}`],
+];
+// Cada titular indica quem a substitui (CAR-R04), não quem substituirá outra
+// chefia do mesmo setor, como a que já está programada para depois.
+const daPropriaChefia=titular=>['chefia_propria','CHEFIA_DE_OUTRA_PESSOA',`(${mestreDaConta} OR ${titular}=${PESSOA_DA_CONTA})`];
+// O afastamento da titular que depende desta substituição continua coberto.
+const cobreAfastamento=(ini,fim)=>`NOT EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE a.substituicao_id=$entidade AND ${aindaVale('a',INSTANTE)}${ini?` AND NOT (${ini}<=${maior('a.inicio_em',INSTANTE)} AND ${fim}>=a.fim_em)`:''})`;
+registrar('ATE.CHEFIA.SUBSTITUIR',{entidade:'ate_chefias',uuids:['id','unidade_id','titular_chefia_id','pessoa_id'],entidadeId:d=>d.id,autoridade:'TITULAR',
+ validar(d){
+  const f=forma(d,{INDICAR:['unidade_id','titular_chefia_id','pessoa_id','inicio','fim'],ALTERAR:['unidade_id','inicio','fim'],ENCERRAR:['unidade_id']},'INDICAR')??exige(ehUuid(d.unidade_id),'unidade_id');
+  if(f||d.acao==='ENCERRAR')return f;
+  return primeiro(d.acao==='INDICAR'?exige(ehUuid(d.titular_chefia_id),'titular_chefia_id')??exige(ehUuid(d.pessoa_id),'pessoa_id'):null,
+   exige(instanteOuNada(d.inicio),'inicio'),exige(ehInstante(d.fim),'fim'));
+ },
+ montar({dados:d}){
+  const params=base(d,{setor:d.unidade_id,titular:d.titular_chefia_id??null,substituta:d.pessoa_id??null});
+  const leituras=[gravado('ate_chefias')];const detalheSucesso=detalhe(papelQueIndica(INSTANTE),",'setor',$setor");
+  const daSubstituicao=[versaoLida('ate_chefias'),
+   ['substituicao','CARGO_INEXISTENTE',"EXISTS(SELECT 1 FROM ate_chefias WHERE id=$entidade AND papel='SUBSTITUTA' AND unidade_id=$setor)"],
+   ['em_aberto','CARGO_ENCERRADO',`EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.id=$entidade AND ${aindaVale('c',INSTANTE)})`]];
+  if(d.acao==='ENCERRAR')return {params,detalheSucesso,leituras,precondicao:[...daSubstituicao,daPropriaChefia(`(SELECT pessoa_id FROM ate_chefias WHERE id=${daLinha('titular_chefia_id')})`),['afastamento_coberto','AFASTAMENTO_DEPENDE',cobreAfastamento()]],
+   escritas:[
+    historico({registro:'SUBSTITUICAO',acao:'ENCERROU',setor:'c.unidade_id',pessoa:'c.pessoa_id',anterior:chefiaJson('c'),novo:chefiaJson('c',{fim:FIM_AGORA('c')}),de:'ate_chefias AS c',condicao:'c.id=$entidade'}),
+    ...mudar('ate_chefias',{fim_em:maior('inicio_em',INSTANTE),encerrada_em:INSTANTE,encerrada_por_pessoa_id:ATOR}),
+   ]};
+  const nova=d.acao==='INDICAR';
+  const p=nova?'$substituta':daLinha('pessoa_id');const chefia=nova?'$titular':daLinha('titular_chefia_id');
+  const ini=nova?`coalesce($inicio,${INSTANTE})`:`coalesce($inicio,${daLinha('inicio_em')})`;
+  const precondicao=[
+   ...(nova?[idLivre('ate_chefias'),['inicio_futuro','INICIO_RETROATIVO',`${ini}>=${INSTANTE}`]]:[...daSubstituicao,
+    ['inicio_preservado','INICIO_JA_PASSOU',`(${ini}=${daLinha('inicio_em')} OR (${daLinha('inicio_em')}>${INSTANTE} AND ${ini}>${INSTANTE}))`],
+    ['afastamento_coberto','AFASTAMENTO_DEPENDE',cobreAfastamento(ini,'$fim')]]),
+   ['titular_vigente','CHEFIA_INEXISTENTE',`EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.id=${chefia} AND c.papel='TITULAR' AND c.unidade_id=$setor AND ${aindaVale('c',INSTANTE)})`],
+   daPropriaChefia(`(SELECT pessoa_id FROM ate_chefias WHERE id=${chefia})`),
+   ['periodo','PERIODO_INVALIDO',`($fim>${ini} AND $fim>${INSTANTE})`],
+   ['dentro_da_chefia','FORA_DO_PERIODO_DA_CHEFIA',`EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.id=${chefia} AND c.inicio_em<=${ini} AND (c.fim_em IS NULL OR $fim<=c.fim_em))`],
+   ...podeSubstituir(p,`(SELECT pessoa_id FROM ate_chefias WHERE id=${chefia})`,ini,'$fim'),
+  ];
+  const escritas=nova?[
+   `INSERT INTO ate_chefias(id,unidade_id,papel,pessoa_id,titular_chefia_id,inicio_em,fim_em,concedida_em,concedida_por_pessoa_id) SELECT $entidade,$setor,'SUBSTITUTA',$substituta,$titular,${ini},$fim,${INSTANTE},${ATOR} WHERE ${MARCA}`,
+   ...trilhaNova('ate_chefias','$entidade',{unidade_id:'$setor',pessoa_id:'$substituta',titular_chefia_id:'$titular',inicio_em:ini,fim_em:'$fim'}),
+   historico({registro:'SUBSTITUICAO',acao:'INCLUIU',setor:'$setor',pessoa:'$substituta',novo:`json_object('setor',$setor,'pessoa',$substituta,'inicio',${ini},'fim',$fim)`,desde:ini}),
+  ]:[
+   historico({registro:'SUBSTITUICAO',acao:'ALTEROU',setor:'c.unidade_id',pessoa:'c.pessoa_id',anterior:chefiaJson('c'),novo:chefiaJson('c',{inicio:'coalesce($inicio,c.inicio_em)',fim:'$fim'}),de:'ate_chefias AS c',condicao:'c.id=$entidade'}),
+   ...mudar('ate_chefias',{inicio_em:'coalesce($inicio,inicio_em)',fim_em:'$fim'}),
+  ];
+  return {params,precondicao,escritas,detalheSucesso,leituras};
+ }});
+
+// ---------------------------------------------------------------------
+// Setor de cada serviço (seção 12.1): só o mestre
+// ---------------------------------------------------------------------
+registrar('ATE.SERVICO.SETOR',{entidade:'ate_servico_setores',uuids:['id','unidade_id'],entidadeId:d=>d.id,autoridade:'MESTRE',
+ validar:d=>primeiro(Object.keys(d).some(k=>!['id','servico','unidade_id','versao'].includes(k))?invalido():null,exige(ehUuid(d.id),'id'),exige(typeof d.servico==='string'&&/^[A-Z_.]{3,40}$/.test(d.servico),'servico'),exige(ehUuid(d.unidade_id),'unidade_id'),exige(ehVersao(d.versao),'versao')),
+ montar({dados:d}){
+  const atual='(SELECT v.unidade_id FROM ate_vw_servico_setor AS v WHERE v.servico_codigo=$servico)';
+  const troca={troca:true};
+  return {params:{acao:'DEFINIR',servico:d.servico,setor:d.unidade_id,versao:d.versao},detalheSucesso:detalhe("'MESTRE'",",'servico',$servico,'setor',$setor"),leituras:[gravado('ate_servico_setores')],
+   precondicao:[idLivre('ate_servico_setores'),
+    ['servico','SERVICO_INEXISTENTE','EXISTS(SELECT 1 FROM ate_servicos WHERE codigo=$servico AND ativo=1)'],
+    ['versao','VERSAO_SUPERADA','EXISTS(SELECT 1 FROM ate_vw_servico_setor WHERE servico_codigo=$servico AND versao=$versao)'],
+    ['setor','SETOR_INEXISTENTE',setorAtivo('$setor')],
+    ['mudou','SEM_MUDANCA',`${atual} IS NOT $setor`],
+    ['um_lado','FUNCOES_INCOMPATIVEIS',`NOT (${setorNoLado('$setor','GRADUACAO',troca)} AND ${setorNoLado('$setor','CONTABILIDADE',troca)})`],
+    ['segregacao','CHEFIA_INCOMPATIVEL',`NOT EXISTS(SELECT 1 FROM ate_chefias AS cs WHERE cs.unidade_id=$setor AND ${aindaVale('cs',INSTANTE)} AND ${incompativel('cs.pessoa_id','cs.unidade_id',a=>`${a}.id<>cs.id AND ${sobrepoe(a,'cs.inicio_em','cs.fim_em')}`,troca)})`],
+   ],
+   escritas:[
+    historico({registro:'SERVICO_SETOR',acao:'ALTEROU',setor:'$setor',servico:'$servico',anterior:`json_object('setor',${atual})`,novo:"json_object('setor',$setor)"}),
+    alteracao({tabela:'ate_servico_setores',registro:'$servico',campo:'unidade_id',anterior:atual,novo:'$setor'}),
+    `UPDATE ate_servico_setores SET fim_em=${INSTANTE} WHERE servico_codigo=$servico AND fim_em IS NULL AND ${MARCA}`,
+    `INSERT INTO ate_servico_setores(id,servico_codigo,unidade_id,versao,inicio_em,definido_por_pessoa_id) SELECT $entidade,$servico,$setor,$versao+1,${INSTANTE},${ATOR} WHERE ${MARCA}`,
+   ]};
+ }});
+
+// ---------------------------------------------------------------------
+// Autorizações pontuais (seção 2.5): só o mestre
+// ---------------------------------------------------------------------
+const autorizacaoJson=(a,troca={})=>`json_object('tipo',${a}.tipo,'pessoa',${a}.pessoa_id,'inicio',${troca.inicio??`${a}.inicio_em`},'fim',${troca.fim??`${a}.fim_em`})`;
+registrar('ATE.AUTORIZACAO.GRAVAR',{entidade:'ate_autorizacoes',uuids:['id','pessoa_id'],entidadeId:d=>d.id,autoridade:'MESTRE',
+ validar(d){
+  const f=forma(d,{CONCEDER:['pessoa_id','tipo','inicio','fim'],ALTERAR:['fim'],ENCERRAR:[]},'CONCEDER');
+  if(f||d.acao==='ENCERRAR')return f;
+  return primeiro(d.acao==='CONCEDER'?exige(ehUuid(d.pessoa_id),'pessoa_id')??exige(d.tipo==='CONFERIR_IDENTIDADE','tipo'):null,exige(instanteOuNada(d.inicio),'inicio'),exige(instanteOuNada(d.fim),'fim'));
+ },
+ montar({dados:d}){
+  const params=base(d,{pessoa:d.pessoa_id??null,tipo:d.tipo??null});
+  const leituras=[gravado('ate_autorizacoes')];const detalheSucesso=detalhe("'MESTRE'");
+  const aberta=[versaoLida('ate_autorizacoes'),['em_aberto','AUTORIZACAO_ENCERRADA',`EXISTS(SELECT 1 FROM ate_autorizacoes AS a WHERE a.id=$entidade AND ${aindaVale('a',INSTANTE)})`]];
+  const outra=(p,tipo,ini)=>['sem_repeticao','AUTORIZACAO_JA_EXISTE',`NOT EXISTS(SELECT 1 FROM ate_autorizacoes AS a WHERE a.pessoa_id=${p} AND a.tipo=${tipo} AND a.id<>$entidade AND ${sobrepoe('a',ini,'$fim')})`];
+  const linha=c=>`(SELECT ${c} FROM ate_autorizacoes WHERE id=$entidade)`;
+  if(d.acao==='ENCERRAR')return {params,leituras,detalheSucesso,precondicao:aberta,escritas:[
+   historico({registro:'AUTORIZACAO',acao:'ENCERROU',pessoa:'a.pessoa_id',anterior:autorizacaoJson('a'),novo:autorizacaoJson('a',{fim:FIM_AGORA('a')}),de:'ate_autorizacoes AS a',condicao:'a.id=$entidade'}),
+   ...mudar('ate_autorizacoes',{fim_em:maior('inicio_em',INSTANTE),encerrada_em:INSTANTE,encerrada_por_pessoa_id:ATOR})]};
+  if(d.acao==='ALTERAR')return {params,leituras,detalheSucesso,precondicao:[...aberta,['periodo','PERIODO_INVALIDO',`($fim IS NULL OR ($fim>${INSTANTE} AND $fim>${linha('inicio_em')}))`],outra(linha('pessoa_id'),linha('tipo'),linha('inicio_em'))],escritas:[
+   historico({registro:'AUTORIZACAO',acao:'ALTEROU',pessoa:'a.pessoa_id',anterior:autorizacaoJson('a'),novo:autorizacaoJson('a',{fim:'$fim'}),de:'ate_autorizacoes AS a',condicao:'a.id=$entidade'}),
+   ...mudar('ate_autorizacoes',{fim_em:'$fim'})]};
+  const ini=`coalesce($inicio,${INSTANTE})`;
+  return {params,leituras,detalheSucesso,precondicao:[idLivre('ate_autorizacoes'),['pessoa','PESSOA_INEXISTENTE',pessoaVigente('$pessoa')],['vinculo','PESSOA_SEM_VINCULO',vinculoNoSetor('$pessoa')],
+    ['inicio_futuro','INICIO_RETROATIVO',`${ini}>=${INSTANTE}`],['periodo','PERIODO_INVALIDO',`($fim IS NULL OR $fim>${ini})`],outra('$pessoa','$tipo',ini)],
+   escritas:[
+    `INSERT INTO ate_autorizacoes(id,pessoa_id,tipo,inicio_em,fim_em,concedida_em,concedida_por_pessoa_id) SELECT $entidade,$pessoa,$tipo,${ini},$fim,${INSTANTE},${ATOR} WHERE ${MARCA}`,
+    ...trilhaNova('ate_autorizacoes','$entidade',{pessoa_id:'$pessoa',tipo:'$tipo',inicio_em:ini,fim_em:'$fim'}),
+    historico({registro:'AUTORIZACAO',acao:'INCLUIU',pessoa:'$pessoa',novo:`json_object('tipo',$tipo,'pessoa',$pessoa,'inicio',${ini},'fim',$fim)`,desde:ini}),
+   ]};
+ }});
+
+// ---------------------------------------------------------------------
+// Pareceristas (seção 6.4): só o cadastro, só o mestre
+// ---------------------------------------------------------------------
+const pareceristaJson=(a,t={})=>`json_object('orgao',${a}.orgao_codigo,'pessoa',${a}.pessoa_id,'condicao',${a}.condicao,'titular',${a}.titular_id,'inicio',${t.inicio??`${a}.inicio_em`},'fim',${t.fim??`${a}.fim_em`},'responde',${t.responde??`${a}.responde_solicitante`},'afastada_inicio',${t.af_inicio??`${a}.afastada_inicio_em`},'afastada_fim',${t.af_fim??`${a}.afastada_fim_em`})`;
+registrar('ATE.PARECERISTA.GRAVAR',{entidade:'ate_pareceristas',uuids:['id','pessoa_id','titular_id'],entidadeId:d=>d.id,autoridade:'MESTRE',
+ validar(d){
+  const f=forma(d,{CADASTRAR:['orgao','pessoa_id','condicao','titular_id','inicio','fim','responde_solicitante'],ALTERAR:['inicio','fim','responde_solicitante','afastada_inicio','afastada_fim'],ENCERRAR:[]},'CADASTRAR');
+  if(f||d.acao==='ENCERRAR')return f;
+  return primeiro(d.acao==='CADASTRAR'?exige(typeof d.orgao==='string'&&/^[A-Z_]{2,40}$/.test(d.orgao),'orgao')??exige(ehUuid(d.pessoa_id),'pessoa_id')??exige(['TITULAR','SUBSTITUTA'].includes(d.condicao),'condicao')??exige((d.condicao==='SUBSTITUTA')===ehUuid(d.titular_id),'titular_id'):null,
+   exige(instanteOuNada(d.inicio),'inicio'),exige(ehInstante(d.fim),'fim'),exige(typeof d.responde_solicitante==='boolean','responde_solicitante'),
+   exige(instanteOuNada(d.afastada_inicio)&&instanteOuNada(d.afastada_fim)&&(d.afastada_inicio==null)===(d.afastada_fim==null)&&(d.afastada_inicio==null||d.afastada_fim>d.afastada_inicio),'afastada_inicio'));
+ },
+ montar({dados:d}){
+  const params=base(d,{orgao:d.orgao??null,pessoa:d.pessoa_id??null,condicao:d.condicao??null,titular:d.titular_id??null,responde:d.responde_solicitante?1:0,af_inicio:d.afastada_inicio??null,af_fim:d.afastada_fim??null});
+  const leituras=[gravado('ate_pareceristas')];const detalheSucesso=detalhe("'MESTRE'");
+  const linha=c=>`(SELECT ${c} FROM ate_pareceristas WHERE id=$entidade)`;
+  const aberta=[versaoLida('ate_pareceristas'),['em_aberto','PARECERISTA_ENCERRADA',`EXISTS(SELECT 1 FROM ate_pareceristas AS a WHERE a.id=$entidade AND ${aindaVale('a',INSTANTE)})`]];
+  if(d.acao==='ENCERRAR')return {params,leituras,detalheSucesso,precondicao:aberta,escritas:[
+   historico({registro:'PARECERISTA',acao:'ENCERROU',pessoa:'a.pessoa_id',anterior:pareceristaJson('a'),novo:pareceristaJson('a',{fim:FIM_AGORA('a')}),de:'ate_pareceristas AS a',condicao:'a.id=$entidade'}),
+   ...mudar('ate_pareceristas',{fim_em:maior('inicio_em',INSTANTE),encerrada_em:INSTANTE,encerrada_por_pessoa_id:ATOR})]};
+  const nova=d.acao==='CADASTRAR';
+  const p=nova?'$pessoa':linha('pessoa_id');const orgao=nova?'$orgao':linha('orgao_codigo');
+  const ini=nova?`coalesce($inicio,${INSTANTE})`:`coalesce($inicio,${linha('inicio_em')})`;
+  const quem="CASE WHEN $responde=0 THEN NULL WHEN responde_solicitante=1 THEN responde_por_pessoa_id ELSE "+ATOR+' END';
+  const quando=`CASE WHEN $responde=0 THEN NULL WHEN responde_solicitante=1 THEN responde_em ELSE ${INSTANTE} END`;
+  const precondicao=[...(nova?[idLivre('ate_pareceristas'),['inicio_futuro','INICIO_RETROATIVO',`${ini}>=${INSTANTE}`],
+    ['orgao','ORGAO_INEXISTENTE','EXISTS(SELECT 1 FROM ate_orgaos WHERE codigo=$orgao AND ativo=1)'],
+    ['titular','TITULAR_INEXISTENTE',`($condicao='TITULAR' OR EXISTS(SELECT 1 FROM ate_pareceristas AS t WHERE t.id=$titular AND t.condicao='TITULAR' AND t.orgao_codigo=$orgao AND t.pessoa_id<>$pessoa AND ${aindaVale('t',INSTANTE)}))`]]:[...aberta,
+    ['afastamento_da_titular','SO_TITULAR_SE_AFASTA',`($af_inicio IS NULL OR ${linha('condicao')}='TITULAR')`]]),
+   ['pessoa','PESSOA_INEXISTENTE',pessoaVigente(p)],['vinculo','PESSOA_SEM_VINCULO',vinculoNoSetor(p)],
+   ['periodo','PERIODO_INVALIDO',`($fim>${ini} AND $fim>${INSTANTE})`],
+   ['sem_repeticao','PARECERISTA_JA_CADASTRADA',`NOT EXISTS(SELECT 1 FROM ate_pareceristas AS a WHERE a.pessoa_id=${p} AND a.orgao_codigo=${orgao} AND a.id<>$entidade AND ${sobrepoe('a',ini,'$fim')})`]];
+  const escritas=nova?[
+   `INSERT INTO ate_pareceristas(id,orgao_codigo,pessoa_id,condicao,titular_id,responde_solicitante,responde_por_pessoa_id,responde_em,inicio_em,fim_em,cadastrada_em,cadastrada_por_pessoa_id) SELECT $entidade,$orgao,$pessoa,$condicao,$titular,$responde,CASE WHEN $responde=1 THEN ${ATOR} END,CASE WHEN $responde=1 THEN ${INSTANTE} END,${ini},$fim,${INSTANTE},${ATOR} WHERE ${MARCA}`,
+   ...trilhaNova('ate_pareceristas','$entidade',{orgao_codigo:'$orgao',pessoa_id:'$pessoa',condicao:'$condicao',titular_id:'$titular',responde_solicitante:'$responde',inicio_em:ini,fim_em:'$fim'}),
+   historico({registro:'PARECERISTA',acao:'INCLUIU',pessoa:'a.pessoa_id',novo:pareceristaJson('a'),desde:'a.inicio_em',de:'ate_pareceristas AS a',condicao:'a.id=$entidade'}),
+  ]:[
+   historico({registro:'PARECERISTA',acao:'ALTEROU',pessoa:'a.pessoa_id',anterior:pareceristaJson('a'),novo:pareceristaJson('a',{inicio:'coalesce($inicio,a.inicio_em)',fim:'$fim',responde:'$responde',af_inicio:'$af_inicio',af_fim:'$af_fim'}),de:'ate_pareceristas AS a',condicao:'a.id=$entidade'}),
+   ...mudar('ate_pareceristas',{inicio_em:'coalesce($inicio,inicio_em)',fim_em:'$fim',responde_por_pessoa_id:quem,responde_em:quando,responde_solicitante:'$responde',afastada_inicio_em:'$af_inicio',afastada_fim_em:'$af_fim'}),
+  ];
+  return {params,precondicao,escritas,detalheSucesso,leituras};
+ }});
+
+// ---------------------------------------------------------------------
+// Configuração do setor em lista: tudo ou nada (CFG-R04, CFG-R05)
+// ---------------------------------------------------------------------
+const LIMITE_ITENS=20;
+function validarLista(d,campos,chave,conferir){
+ if(Object.keys(d).some(k=>!['unidade_id','itens'].includes(k)))return invalido();
+ if(!ehUuid(d.unidade_id))return invalido('unidade_id');
+ if(!Array.isArray(d.itens)||!d.itens.length||d.itens.length>LIMITE_ITENS)return invalido('itens');
+ for(const i of d.itens){
+  if(!i||typeof i!=='object'||Array.isArray(i)||Object.keys(i).some(k=>!campos.includes(k))||!ehUuid(i.id)||!ehVersao(i.versao)||typeof i[chave]!=='string'||!/^[A-Z_.]{3,40}$/.test(i[chave]))return invalido('itens');
+  const e=conferir(i);if(e)return e;
+ }
+ if(new Set(d.itens.map(i=>i[chave])).size!==d.itens.length||new Set(d.itens.map(i=>i.id)).size!==d.itens.length)return invalido('itens');
+ return null;
+}
+const J=c=>`json_extract(j.value,'$.${c}')`;
+const ITENS='json_each($itens) AS j';
+const cadaItem=cond=>`NOT EXISTS(SELECT 1 FROM ${ITENS} WHERE NOT coalesce((${cond}),0))`;
+// Uma linha por versão: fecha a aberta, inclui a nova e registra o antes e o
+// depois. coluna: servico_codigo ou parametro_codigo; valores: as colunas
+// próprias da tabela; json(alias): o que vai para o histórico.
+function configuracao({codigo,tabela,registro,chave,coluna,campos,valores,campoDaTrilha,padraoJson,jsonDe,novoJson,precondicoes,conferir}){
+ const atual=`(SELECT x.versao FROM ${tabela} AS x WHERE x.unidade_id=$setor AND x.${coluna}=${J(chave)} AND x.fim_em IS NULL)`;
+ registrar(codigo,{entidade:'ins_unidades',uuids:['unidade_id'],entidadeId:d=>d.unidade_id,autoridade:'CHEFIA',
+  validar:d=>validarLista(d,['id',chave,'versao',...campos],chave,conferir),
+  montar:({dados:d})=>({params:{acao:'DEFINIR',setor:d.unidade_id,itens:JSON.stringify(d.itens)},detalheSucesso:detalhe(papelNoSetor(INSTANTE),",'itens',json_array_length($itens)"),
+   precondicao:[['setor','SETOR_INEXISTENTE',setorAtivo('$setor')],...precondicoes,
+    ['versao','VERSAO_SUPERADA',cadaItem(`coalesce(${atual},0)=${J('versao')} AND NOT EXISTS(SELECT 1 FROM ${tabela} WHERE id=${J('id')})`)]],
+   escritas:[
+    historico({registro,id:J('id'),acao:'ALTEROU',setor:'$setor',servico:coluna==='servico_codigo'?J(chave):'NULL',pessoa:campos.includes('pessoa_id')?J('pessoa_id'):'NULL',
+     anterior:`coalesce((SELECT ${jsonDe('x')} FROM ${tabela} AS x WHERE x.unidade_id=$setor AND x.${coluna}=${J(chave)} AND x.fim_em IS NULL),${padraoJson})`,novo:novoJson,de:ITENS}),
+    alteracao({tabela,registro:J('id'),campo:campoDaTrilha[0],operacao:'INCLUSAO',novo:campoDaTrilha[1],de:ITENS,condicao:`${campoDaTrilha[1]} IS NOT NULL`}),
+    `UPDATE ${tabela} SET fim_em=${INSTANTE} WHERE unidade_id=$setor AND fim_em IS NULL AND ${coluna} IN (SELECT ${J(chave)} FROM ${ITENS}) AND ${MARCA}`,
+    `INSERT INTO ${tabela}(id,unidade_id,${coluna},${Object.keys(valores).join(',')},versao,inicio_em,definido_por_pessoa_id) SELECT ${J('id')},$setor,${J(chave)},${Object.values(valores).join(',')},${J('versao')}+1,${INSTANTE},${ATOR} FROM ${ITENS} WHERE ${MARCA}`,
+   ],
+   leituras:[`SELECT json_object('unidade_id',$setor,'itens',(SELECT json_group_array(json_object('${chave}',x.${coluna},'versao',x.versao)) FROM ${tabela} AS x WHERE x.unidade_id=$setor AND x.fim_em IS NULL)) AS dados WHERE ${MARCA}`]})});
+}
+const servicosDoSetor=['servicos_do_setor','SERVICO_DE_OUTRO_SETOR',cadaItem(`EXISTS(SELECT 1 FROM ate_vw_servico_setor AS v WHERE v.servico_codigo=${J('servico')} AND v.unidade_id=$setor)`)];
+configuracao({codigo:'ATE.DESTINO.GRAVAR',tabela:'ate_destinos',registro:'DESTINO',chave:'servico',coluna:'servico_codigo',campos:['modo','pessoa_id'],
+ valores:{modo_codigo:J('modo'),pessoa_id:J('pessoa_id')},campoDaTrilha:['pessoa_id',J('pessoa_id')],
+ padraoJson:"json_object('modo','CHEFIA_DISTRIBUI','pessoa',NULL)",jsonDe:a=>`json_object('modo',${a}.modo_codigo,'pessoa',${a}.pessoa_id)`,novoJson:`json_object('modo',${J('modo')},'pessoa',${J('pessoa_id')})`,
+ conferir:i=>!['CHEFIA_DISTRIBUI','PESSOA'].includes(i.modo)||(i.modo==='PESSOA')!==ehUuid(i.pessoa_id)?invalido('itens'):null,
+ precondicoes:[servicosDoSetor,
+  ['pessoa_do_setor','PESSOA_FORA_DO_SETOR',cadaItem(`${J('modo')}<>'PESSOA' OR ${vinculoNoSetor(J('pessoa_id'),'$setor')}`)],
+  ['pessoa_edita','PESSOA_SEM_ACESSO',cadaItem(`${J('modo')}<>'PESSOA' OR EXISTS(SELECT 1 FROM ate_servicos AS s WHERE s.codigo=${J('servico')} AND ${temEdicao(J('pessoa_id'),caminhoDaColuna('s.menu_id'))})`)]]});
+configuracao({codigo:'ATE.PRAZO.GRAVAR',tabela:'ate_prazos',registro:'PRAZO',chave:'servico',coluna:'servico_codigo',campos:['modo','dias'],
+ valores:{modo:J('modo'),dias_uteis:J('dias')},campoDaTrilha:['modo',J('modo')],
+ padraoJson:`(SELECT json_object('modo',CASE s.segue_calendario WHEN 1 THEN 'CALENDARIO' ELSE 'SETOR' END,'dias',NULL) FROM ate_servicos AS s WHERE s.codigo=${J('servico')})`,jsonDe:a=>`json_object('modo',${a}.modo,'dias',${a}.dias_uteis)`,novoJson:`json_object('modo',${J('modo')},'dias',${J('dias')})`,
+ conferir:i=>!['SETOR','PROPRIO','CALENDARIO'].includes(i.modo)?invalido('itens'):i.modo==='PROPRIO'?(Number.isInteger(i.dias)&&i.dias>=1&&i.dias<=365?null:{motivo:'PRAZO_INVALIDO',campo:'dias'}):i.dias==null?null:invalido('itens'),
+ precondicoes:[servicosDoSetor,['calendario','CALENDARIO_NAO_SE_APLICA',cadaItem(`${J('modo')}<>'CALENDARIO' OR EXISTS(SELECT 1 FROM ate_servicos AS s WHERE s.codigo=${J('servico')} AND s.segue_calendario=1)`)]]});
+configuracao({codigo:'ATE.PARAMETRO.GRAVAR',tabela:'ate_parametros',registro:'PARAMETRO',chave:'parametro',coluna:'parametro_codigo',campos:['valor'],
+ valores:{valor:J('valor')},campoDaTrilha:['valor',J('valor')],
+ padraoJson:`(SELECT json_object('parametro',codigo,'valor',padrao) FROM ate_parametros_tipos WHERE codigo=${J('parametro')})`,jsonDe:a=>`json_object('parametro',${a}.parametro_codigo,'valor',${a}.valor)`,novoJson:`json_object('parametro',${J('parametro')},'valor',${J('valor')})`,
+ conferir:i=>Number.isInteger(i.valor)&&i.valor>=1?null:{motivo:'PRAZO_INVALIDO',campo:'valor'},
+ precondicoes:[['parametro','VALOR_FORA_DO_LIMITE',cadaItem(`EXISTS(SELECT 1 FROM ate_parametros_tipos AS t WHERE t.codigo=${J('parametro')} AND ${J('valor')} BETWEEN t.minimo AND t.maximo)`)]]});
+
+// ---------------------------------------------------------------------
+// Afastamentos (DIS-R04, CAR-R07): chefia em exercício ou mestre
+// ---------------------------------------------------------------------
+const afastamentoJson=(a,t={})=>`json_object('pessoa',${a}.pessoa_id,'inicio',${t.inicio??`${a}.inicio_em`},'fim',${t.fim??`${a}.fim_em`},'cobertura',${t.cobertura??`${a}.cobertura_pessoa_id`},'substituicao',${t.substituicao??`${a}.substituicao_id`})`;
+registrar('ATE.AFASTAMENTO.GRAVAR',{entidade:'ate_afastamentos',uuids:['id','unidade_id','pessoa_id','cobertura_pessoa_id'],entidadeId:d=>d.id,
+ // Criar a substituição junto é indicar substituta: quem substitui não pode.
+ autoridade:d=>d.substituicao?'TITULAR':'CHEFIA',
+ validar(d){
+  const f=forma(d,{REGISTRAR:['unidade_id','pessoa_id','inicio','fim','cobertura_pessoa_id','substituicao'],ALTERAR:['unidade_id','inicio','fim','cobertura_pessoa_id','substituicao'],ENCERRAR:['unidade_id']},'REGISTRAR')??exige(ehUuid(d.unidade_id),'unidade_id');
+  if(f||d.acao==='ENCERRAR')return f;
+  const s=d.substituicao;
+  return primeiro(d.acao==='REGISTRAR'?exige(ehUuid(d.pessoa_id),'pessoa_id'):null,exige(instanteOuNada(d.inicio),'inicio'),exige(ehInstante(d.fim),'fim'),
+   exige(d.cobertura_pessoa_id==null||ehUuid(d.cobertura_pessoa_id),'cobertura_pessoa_id'),
+   exige(s==null||(typeof s==='object'&&!Array.isArray(s)&&Object.keys(s).every(k=>['id','pessoa_id'].includes(k))&&ehUuid(s.id)&&ehUuid(s.pessoa_id)&&s.id!==d.id),'substituicao'));
+ },
+ montar({dados:d}){
+  const com=!!d.substituicao;
+  const params=base(d,{setor:d.unidade_id,pessoa:d.pessoa_id??null,cobertura:d.cobertura_pessoa_id??null,substituicao:d.substituicao?.id??null,substituta:d.substituicao?.pessoa_id??null});
+  const leituras=[gravado('ate_afastamentos')];const detalheSucesso=detalhe(com?papelQueIndica(INSTANTE):papelNoSetor(INSTANTE),",'setor',$setor");
+  const linha=c=>`(SELECT ${c} FROM ate_afastamentos WHERE id=$entidade)`;
+  const aberto=[versaoLida('ate_afastamentos'),['afastamento','AFASTAMENTO_INEXISTENTE','EXISTS(SELECT 1 FROM ate_afastamentos WHERE id=$entidade AND unidade_id=$setor)'],['em_aberto','AFASTAMENTO_ENCERRADO',`EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE a.id=$entidade AND ${aindaVale('a',INSTANTE)})`]];
+  if(d.acao==='ENCERRAR')return {params,leituras,detalheSucesso,precondicao:aberto,escritas:[
+   historico({registro:'AFASTAMENTO',acao:'ENCERROU',setor:'a.unidade_id',pessoa:'a.pessoa_id',anterior:afastamentoJson('a'),novo:afastamentoJson('a',{fim:FIM_AGORA('a')}),de:'ate_afastamentos AS a',condicao:'a.id=$entidade'}),
+   ...mudar('ate_afastamentos',{fim_em:maior('inicio_em',INSTANTE),encerrado_em:INSTANTE,encerrado_por_pessoa_id:ATOR})]};
+  const novo=d.acao==='REGISTRAR';
+  const p=novo?'$pessoa':linha('pessoa_id');
+  const ini=novo?`coalesce($inicio,${INSTANTE})`:`coalesce($inicio,${linha('inicio_em')})`;
+  // As chefias que a pessoa ocupa no período, e a parte delas que falta cobrir.
+  const chefiaNoPeriodo=a=>`${a}.pessoa_id=${p} AND ${a}.papel='TITULAR' AND ${aindaVale(a,INSTANTE)} AND ${sobrepoe(a,ini,'$fim')}`;
+  const de=a=>maior(ini,`${a}.inicio_em`,INSTANTE);const ate=a=>`min($fim,coalesce(${a}.fim_em,$fim))`;
+  const cobertaPor=a=>`(SELECT s.id FROM ate_chefias AS s WHERE s.titular_chefia_id=${a}.id AND s.papel='SUBSTITUTA' AND s.inicio_em<=${de(a)} AND s.fim_em>=${ate(a)} ORDER BY s.inicio_em LIMIT 1)`;
+  const doSetor=`FROM ate_chefias AS c WHERE c.unidade_id=$setor AND ${chefiaNoPeriodo('c')} ORDER BY c.inicio_em LIMIT 1`;
+  const subIni=`(SELECT ${de('c')} ${doSetor})`;const subFim=`(SELECT ${ate('c')} ${doSetor})`;
+  const precondicao=[
+   ...(novo?[idLivre('ate_afastamentos')]:[...aberto,['inicio_preservado','INICIO_JA_PASSOU',`(${ini}=${linha('inicio_em')} OR ${linha('inicio_em')}>${INSTANTE})`]]),
+   ['setor','SETOR_INEXISTENTE',setorAtivo('$setor')],
+   ['pessoa','PESSOA_INEXISTENTE',pessoaVigente(p)],
+   ['vinculo','PESSOA_FORA_DO_SETOR',vinculoNoSetor(p,'$setor')],
+   ['periodo','PERIODO_INVALIDO',`($fim>${ini} AND $fim>${INSTANTE})`],
+   ['sem_repeticao','AFASTAMENTO_JA_EXISTE',`NOT EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE a.pessoa_id=${p} AND a.id<>$entidade AND ${sobrepoe('a',ini,'$fim')})`],
+   ['nao_substitui','PESSOA_EM_SUBSTITUICAO',`NOT EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.pessoa_id=${p} AND c.papel='SUBSTITUTA' AND ${aindaVale('c',INSTANTE)} AND ${sobrepoe('c',ini,'$fim')})`],
+   ['chefia_coberta','AFASTAMENTO_EXIGE_SUBSTITUICAO',`NOT EXISTS(SELECT 1 FROM ate_chefias AS c WHERE ${chefiaNoPeriodo('c')} AND ${cobertaPor('c')} IS NULL${com?' AND c.unidade_id<>$setor':''})`],
+   ['cobertura_do_setor','COBERTURA_FORA_DO_SETOR',`($cobertura IS NULL OR ($cobertura<>${p} AND ${vinculoNoSetor('$cobertura','$setor')}))`],
+   ['cobertura_presente','COBERTURA_AFASTADA',`($cobertura IS NULL OR NOT EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE a.pessoa_id=$cobertura AND ${sobrepoe('a',ini,'$fim')}))`],
+   ...(com?[daPropriaChefia(p),['substitui_chefia','SUBSTITUICAO_SEM_CHEFIA',`${subIni} IS NOT NULL`],['substituicao_nova','VERSAO_SUPERADA','NOT EXISTS(SELECT 1 FROM ate_chefias WHERE id=$substituicao)'],
+     ...podeSubstituir('$substituta',p,subIni,subFim,'$substituicao').map(([n,m,s])=>['sub_'+n,m,s])]:[]),
+  ];
+  const ligada=com?'$substituicao':`(SELECT ${cobertaPor('c')} ${doSetor})`;
+  const escritas=[
+   ...(com?[
+    `INSERT INTO ate_chefias(id,unidade_id,papel,pessoa_id,titular_chefia_id,inicio_em,fim_em,concedida_em,concedida_por_pessoa_id) SELECT $substituicao,$setor,'SUBSTITUTA',$substituta,(SELECT c.id ${doSetor}),${subIni},${subFim},${INSTANTE},${ATOR} WHERE ${MARCA}`,
+    ...['pessoa_id','titular_chefia_id','inicio_em','fim_em'].map(campo=>alteracao({tabela:'ate_chefias',registro:'$substituicao',campo,operacao:'INCLUSAO',novo:campo,de:'ate_chefias',condicao:'id=$substituicao'})),
+    historico({registro:'SUBSTITUICAO',id:'c.id',acao:'INCLUIU',setor:'c.unidade_id',pessoa:'c.pessoa_id',novo:chefiaJson('c'),desde:'c.inicio_em',de:'ate_chefias AS c',condicao:'c.id=$substituicao'}),
+   ]:[]),
+   ...(novo?[
+    `INSERT INTO ate_afastamentos(id,unidade_id,pessoa_id,cobertura_pessoa_id,substituicao_id,inicio_em,fim_em,registrado_em,registrado_por_pessoa_id) SELECT $entidade,$setor,$pessoa,$cobertura,${ligada},${ini},$fim,${INSTANTE},${ATOR} WHERE ${MARCA}`,
+    ...trilhaNova('ate_afastamentos','$entidade',{pessoa_id:'$pessoa',cobertura_pessoa_id:'$cobertura',inicio_em:ini,fim_em:'$fim'}),
+    historico({registro:'AFASTAMENTO',acao:'INCLUIU',setor:'$setor',pessoa:'$pessoa',novo:afastamentoJson('a'),desde:ini,de:'ate_afastamentos AS a',condicao:'a.id=$entidade'}),
+   ]:[
+    historico({registro:'AFASTAMENTO',acao:'ALTEROU',setor:'$setor',pessoa:'a.pessoa_id',anterior:afastamentoJson('a'),novo:afastamentoJson('a',{inicio:'coalesce($inicio,a.inicio_em)',fim:'$fim',cobertura:'$cobertura',substituicao:ligada}),de:'ate_afastamentos AS a',condicao:'a.id=$entidade'}),
+    ...mudar('ate_afastamentos',{substituicao_id:ligada,inicio_em:'coalesce($inicio,inicio_em)',fim_em:'$fim',cobertura_pessoa_id:'$cobertura'}),
+   ]),
+  ];
+  return {params,precondicao,escritas,detalheSucesso,leituras};
+ }});
+
+// ---------------------------------------------------------------------
+// Leituras
+// ---------------------------------------------------------------------
+const lista=(obj,de)=>`(SELECT json_group_array(json(x.o)) FROM (SELECT ${obj} AS o ${de}) AS x)`;
+const situacao=(a,t)=>`CASE WHEN ${emVigor(a,t)} THEN 'EM_EXERCICIO' WHEN ${a}.inicio_em>${t} AND ${aindaVale(a,t)} THEN 'PROGRAMADA' ELSE 'ENCERRADA' END`;
+const chefiaLinha=a=>`json_object('id',${a}.id,'versao',${a}.versao,'unidade_id',${a}.unidade_id,'papel',${a}.papel,'pessoa_id',${a}.pessoa_id,'pessoa',${nomeDe(`${a}.pessoa_id`)},'titular_chefia_id',${a}.titular_chefia_id,'nome',${a}.nome_exibido,'inicio',${a}.inicio_em,'fim',${a}.fim_em,'situacao',${situacao(a,INSTANTE)},'concedida_em',${a}.concedida_em,'concedida_por',${nomeDe(`${a}.concedida_por_pessoa_id`)},'no_setor',${vinculoNoSetor(`${a}.pessoa_id`,`${a}.unidade_id`)},'incompativel',${incompativel(`${a}.pessoa_id`,`${a}.unidade_id`,x=>`${x}.id<>${a}.id AND ${aindaVale(x,INSTANTE)} AND ${sobrepoe(x,`${a}.inicio_em`,`${a}.fim_em`)}`)})`;
+const historicoLinha="json_object('id',h.id,'quando',h.registrado_em,'autor',"+nomeDe('h.autor_pessoa_id')+",'papel',h.papel,'registro',h.registro,'acao',h.acao,'setor',"+siglaDe('h.unidade_id')+",'servico',h.servico_codigo,'pessoa',"+nomeDe('h.pessoa_id')+",'anterior',json(h.anterior_json),'novo',json(h.novo_json),'pessoa_anterior',"+nomeDe("json_extract(h.anterior_json,'$.pessoa')")+",'pessoa_nova',"+nomeDe("json_extract(h.novo_json,'$.pessoa')")+",'cobertura',"+nomeDe("json_extract(h.novo_json,'$.cobertura')")+",'setor_anterior',"+siglaDe("json_extract(h.anterior_json,'$.setor')")+",'vale_desde',h.vale_desde)";
+const juntar=(_db,_id,l)=>l?.length?Object.assign({},...l.filter(Boolean).map(x=>JSON.parse(x.dados))):null;
+const semDados=d=>Object.keys(d).length?invalido():null;
+
+registrar('ATE.CARGOS.CONSULTAR',{natureza:'LEITURA',entidade:'ate_chefias',entidadeId:()=>null,autoridade:'MESTRE',validar:semDados,
+ montar:()=>({params:{},escritas:[],leituras:[
+  `SELECT json_object('agora',${INSTANTE},'setores',${lista(`json_object('id',u.id,'sigla',u.sigla,'nome',u.nome,'servicos',(SELECT count(*) FROM ate_vw_servico_setor AS v WHERE v.unidade_id=u.id),'com_chefia',EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.unidade_id=u.id AND ${emVigor('c',INSTANTE)} AND ${exerceCargo('c.pessoa_id','u.id','TITULAR',INSTANTE)}))`,"FROM ins_unidades AS u WHERE u.encerrada_em IS NULL AND u.ambito='IPUSP' ORDER BY u.sigla")}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('chefias',${lista(chefiaLinha('c'),'FROM ate_chefias AS c ORDER BY c.inicio_em DESC,c.id LIMIT 200')}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('servicos',${lista("json_object('codigo',s.codigo,'nome',s.nome,'unidade_id',v.unidade_id,'versao',v.versao,'inicio',v.inicio_em,'inicial',v.inicial)",'FROM ate_servicos AS s JOIN ate_vw_servico_setor AS v ON v.servico_codigo=s.codigo ORDER BY s.ordem')}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('orgaos',${lista("json_object('codigo',o.codigo,'nome',o.nome)",'FROM ate_orgaos AS o WHERE o.ativo=1 ORDER BY o.nome')},'pareceristas',${lista(`json_object('id',a.id,'versao',a.versao,'orgao',a.orgao_codigo,'pessoa_id',a.pessoa_id,'pessoa',${nomeDe('a.pessoa_id')},'condicao',a.condicao,'titular_id',a.titular_id,'titular',(SELECT ${nomeDe('t.pessoa_id')} FROM ate_pareceristas AS t WHERE t.id=a.titular_id),'responde_solicitante',a.responde_solicitante,'responde_por',${nomeDe('a.responde_por_pessoa_id')},'responde_em',a.responde_em,'afastada_inicio',a.afastada_inicio_em,'afastada_fim',a.afastada_fim_em,'inicio',a.inicio_em,'fim',a.fim_em,'situacao',${situacao('a',INSTANTE)})`,'FROM ate_pareceristas AS a ORDER BY a.inicio_em DESC,a.id LIMIT 200')}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('autorizacoes',${lista(`json_object('id',a.id,'versao',a.versao,'tipo',a.tipo,'pessoa_id',a.pessoa_id,'pessoa',${nomeDe('a.pessoa_id')},'inicio',a.inicio_em,'fim',a.fim_em,'situacao',${situacao('a',INSTANTE)},'concedida_em',a.concedida_em,'concedida_por',${nomeDe('a.concedida_por_pessoa_id')})`,'FROM ate_autorizacoes AS a ORDER BY a.inicio_em DESC,a.id LIMIT 200')}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('pessoas',${lista("json_object('id',p.id,'nome',p.nome,'setores',(SELECT json_group_array(DISTINCT vp.unidade_id) FROM pes_vinculos AS vp WHERE vp.pessoa_id=p.id AND vp.tipo_codigo IN ('SERVIDOR','DOCENTE') AND vp.encerrado_em IS NULL AND vp.unidade_id IS NOT NULL))",`FROM pes_pessoas AS p WHERE ${vinculoNoSetor('p.id')} ORDER BY p.nome_normalizado,p.id LIMIT 1000`)}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('historico',${lista(historicoLinha,'FROM ate_historico AS h ORDER BY h.id DESC LIMIT 100')}) AS dados WHERE ${MARCA}`,
+ ]}),resultado:juntar});
+
+// Os cargos da própria conta e, para o mestre, os setores que ele pode abrir.
+// Encerrada há até 30 dias ainda aparece, para a tela explicar o fim.
+registrar('ATE.CARGOS.MEUS',{natureza:'LEITURA',entidade:'ate_chefias',entidadeId:()=>null,autoridade:'EQUIPE',validar:semDados,
+ montar:()=>({params:{},escritas:[],leituras:[
+  `SELECT json_object('agora',${INSTANTE},'mestre',${mestreDaConta},'cargos',${lista(`json_object('id',c.id,'unidade_id',c.unidade_id,'sigla',${siglaDe('c.unidade_id')},'setor',(SELECT nome FROM ins_unidades WHERE id=c.unidade_id),'papel',c.papel,'nome',(SELECT coalesce(c.nome_exibido,t.nome_exibido) FROM (SELECT 1) LEFT JOIN ate_chefias AS t ON t.id=c.titular_chefia_id),'inicio',c.inicio_em,'fim',c.fim_em,'situacao',${situacao('c',INSTANTE)},'exerce',CASE c.papel WHEN 'TITULAR' THEN ${exerceCargo('c.pessoa_id','c.unidade_id','TITULAR',INSTANTE)} ELSE ${exerceCargo('c.pessoa_id','c.unidade_id','SUBSTITUTA',INSTANTE)} END)`,`FROM ate_chefias AS c WHERE c.pessoa_id=${PESSOA_DA_CONTA} AND (c.fim_em IS NULL OR c.fim_em>strftime('%Y-%m-%dT%H:%M:%fZ',${INSTANTE},'-30 days')) ORDER BY c.inicio_em DESC,c.id LIMIT 20`)},'setores',CASE WHEN ${mestreDaConta} THEN ${lista("json_object('id',u.id,'sigla',u.sigla,'nome',u.nome)","FROM ins_unidades AS u WHERE u.encerrada_em IS NULL AND (EXISTS(SELECT 1 FROM ate_vw_servico_setor AS v WHERE v.unidade_id=u.id) OR EXISTS(SELECT 1 FROM ate_chefias AS c WHERE c.unidade_id=u.id)) ORDER BY u.sigla")} ELSE json('[]') END) AS dados WHERE ${MARCA}`,
+ ]})});
+
+registrar('ATE.CONFIG.CONSULTAR',{natureza:'LEITURA',entidade:'ins_unidades',uuids:['unidade_id'],entidadeId:d=>d.unidade_id,autoridade:'CHEFIA',
+ validar:d=>Object.keys(d).some(k=>k!=='unidade_id')||!ehUuid(d.unidade_id)?invalido('unidade_id'):null,
+ montar:({dados:d})=>({params:{setor:d.unidade_id},escritas:[],precondicao:[['setor','SETOR_INEXISTENTE',setorAtivo('$setor')]],leituras:[
+  `SELECT json_object('agora',${INSTANTE},'papel',${papelNoSetor(INSTANTE)},'setor',(SELECT json_object('id',id,'sigla',sigla,'nome',nome) FROM ins_unidades WHERE id=$setor),'chefias',${lista(chefiaLinha('c'),`FROM ate_chefias AS c WHERE c.unidade_id=$setor AND ${aindaVale('c',INSTANTE)} ORDER BY c.papel DESC,c.inicio_em,c.id`)}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('servicos',${lista(`json_object('codigo',s.codigo,'nome',s.nome,'menu',s.menu_id,'segue_calendario',s.segue_calendario,'destino',(SELECT json_object('modo',dd.modo_codigo,'pessoa_id',dd.pessoa_id,'pessoa',${nomeDe('dd.pessoa_id')},'versao',dd.versao,'inicio',dd.inicio_em) FROM ate_destinos AS dd WHERE dd.unidade_id=$setor AND dd.servico_codigo=s.codigo AND dd.fim_em IS NULL),'prazo',(SELECT json_object('modo',pz.modo,'dias',pz.dias_uteis,'versao',pz.versao,'inicio',pz.inicio_em) FROM ate_prazos AS pz WHERE pz.unidade_id=$setor AND pz.servico_codigo=s.codigo AND pz.fim_em IS NULL),'fatos',${fatosDoDestinoSql({t:INSTANTE})})`,`FROM ${SERVICOS_DO_SETOR('$setor')} ORDER BY s.ordem`)}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('parametros',${lista("json_object('codigo',t.codigo,'nome',t.nome,'medida',t.unidade_medida,'padrao',t.padrao,'minimo',t.minimo,'maximo',t.maximo,'valor',coalesce(pr.valor,t.padrao),'versao',coalesce(pr.versao,0),'inicio',pr.inicio_em)",'FROM ate_parametros_tipos AS t LEFT JOIN ate_parametros AS pr ON pr.parametro_codigo=t.codigo AND pr.unidade_id=$setor AND pr.fim_em IS NULL ORDER BY t.codigo')},'afastamentos',${lista(`json_object('id',a.id,'versao',a.versao,'pessoa_id',a.pessoa_id,'pessoa',${nomeDe('a.pessoa_id')},'cobertura_pessoa_id',a.cobertura_pessoa_id,'cobertura',${nomeDe('a.cobertura_pessoa_id')},'substituicao_id',a.substituicao_id,'inicio',a.inicio_em,'fim',a.fim_em,'situacao',${situacao('a',INSTANTE)})`,`FROM ate_afastamentos AS a WHERE a.unidade_id=$setor AND ${aindaVale('a',INSTANTE)} ORDER BY a.inicio_em,a.id`)}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('pessoas',${lista(`json_object('id',p.id,'nome',p.nome,'edita',(SELECT json_group_array(s.codigo) FROM ${SERVICOS_DO_SETOR('$setor')} AND ${temEdicao('p.id',caminhoDaColuna('s.menu_id'))}),'bloqueio',EXISTS(SELECT 1 FROM ${SERVICOS_DO_SETOR('$setor')} AND ${regraPessoal('p.id',caminhoDaColuna('s.menu_id'))}=0),'afastada_ate',(SELECT af.fim_em FROM ate_afastamentos AS af WHERE af.pessoa_id=p.id AND ${emVigor('af',INSTANTE)} LIMIT 1))`,`FROM pes_pessoas AS p WHERE ${vinculoNoSetor('p.id','$setor')} ORDER BY p.nome_normalizado,p.id LIMIT 300`)}) AS dados WHERE ${MARCA}`,
+  `SELECT json_object('historico',${lista(historicoLinha,'FROM ate_historico AS h WHERE h.unidade_id=$setor ORDER BY h.id DESC LIMIT 100')}) AS dados WHERE ${MARCA}`,
+ ]}),
+ resultado(db,id,l){
+  const r=juntar(db,id,l);if(!r)return null;
+  const nomes=new Map(r.pessoas.map(p=>[p.id,p.nome]));
+  r.servicos=r.servicos.map(({fatos,...s})=>{const x=destinoPrevisto(fatos);return {...s,destino:s.destino??{modo:'CHEFIA_DISTRIBUI',pessoa_id:null,pessoa:null,versao:0,inicio:null},prazo:s.prazo??{modo:s.segue_calendario?'CALENDARIO':'SETOR',dias:null,versao:0,inicio:null},previsto:{...x,nome:x.responsavel?nomes.get(x.responsavel)??null:null}};});
+  return r;
+ }});
+
+// ---------------------------------------------------------------------
+// Observação do alcance (contagem; sem pedido, pessoa ou texto)
+// ---------------------------------------------------------------------
+// Soma uma observação. Roda depois da resposta da operação observada, fora do
+// batch dela; quem chama (servico.mjs) trata a falha sem mudar a resposta.
+export async function somarObservacao(db,{operacao,servico,decisao,motivo,papel,resposta,instante,execucao}){
+ await preparar(db,`INSERT INTO ate_observacoes(dia,operacao_codigo,servico_codigo,decisao,motivo,papel,resposta_atual,quantidade,primeira_em,ultima_em,ultima_execucao_id) VALUES(strftime('%Y-%m-%d',$instante,'-3 hours'),$operacao,$servico,$decisao,$motivo,$papel,$resposta,1,$instante,$instante,$execucao)
+  ON CONFLICT(dia,operacao_codigo,servico_codigo,decisao,motivo,papel,resposta_atual) DO UPDATE SET quantidade=quantidade+1,ultima_em=max(ultima_em,excluded.ultima_em),ultima_execucao_id=excluded.ultima_execucao_id`,{operacao,servico,decisao,motivo,papel,resposta,instante,execucao}).run();
+}
+registrar('ATE.OBSERVACAO.CONSULTAR',{natureza:'LEITURA',entidade:'ate_observacoes',entidadeId:()=>null,autoridade:'MESTRE',
+ validar:d=>Object.keys(d).some(k=>k!=='dias')||![1,7,30].includes(d.dias)?invalido('dias'):null,
+ montar:({dados:d})=>({params:{recuo:`-${d.dias-1} days`},escritas:[],leituras:[
+  `SELECT json_object('desde',strftime('%Y-%m-%d',${INSTANTE},'-3 hours',$recuo),'linhas',${lista("json_object('operacao',o.operacao_codigo,'servico',o.servico_codigo,'decisao',o.decisao,'motivo',o.motivo,'papel',o.papel,'resposta',o.resposta_atual,'quantidade',sum(o.quantidade),'ultima_em',max(o.ultima_em),'execucao',o.ultima_execucao_id)",`FROM ate_observacoes AS o WHERE o.dia>=strftime('%Y-%m-%d',${INSTANTE},'-3 hours',$recuo) GROUP BY o.operacao_codigo,o.servico_codigo,o.decisao,o.motivo,o.papel,o.resposta_atual ORDER BY sum(o.quantidade) DESC,o.operacao_codigo LIMIT 500`)}) AS dados WHERE ${MARCA}`,
+ ]})});
+
+// ---------------------------------------------------------------------
+// Reações
+// ---------------------------------------------------------------------
+// ACE.PORTAL.CONFIGURAR (CAR-R11): o menu exclusivo de um lado não vai para
+// quem ocupa, ou vai ocupar, cargo do outro. Só com a chave ligada.
+// $regras são as regras propostas para $pessoa ou $unidade.
+const CARGO_AFETADO=`(cs.pessoa_id=$pessoa OR cs.unidade_id=$unidade OR ${vinculoNoSetor('cs.pessoa_id','$unidade')})`;
+// Incorporação (dois cadastros da mesma pessoa): $entidade sai, $fica fica.
+// O que ainda vale passa para quem fica; o passado não muda. Vale mesmo com a
+// chave desligada, para os registros guardados não apontarem para o cadastro
+// que saiu.
+const VALE=(a)=>`(${a}.fim_em IS NULL OR ${a}.fim_em>${INSTANTE})`;
+const PAR=(a,b)=>`((${a}=$entidade AND ${b}=$fica) OR (${a}=$fica AND ${b}=$entidade))`;
+export const reacoes=[
+ {fato:'ace.PORTAL_CONFIGURANDO',ligada:chamados1aLigada,instrucoes:()=>[],conflitos:[
+  ['cargo_do_outro_lado','CARGO_DO_OUTRO_LADO',`NOT EXISTS(SELECT 1 FROM ate_chefias AS cs WHERE ${CARGO_AFETADO} AND ${aindaVale('cs',INSTANTE)} AND ${incompativel('cs.pessoa_id','cs.unidade_id',a=>`${a}.id<>cs.id AND ${aindaVale(a,INSTANTE)} AND ${sobrepoe(a,'cs.inicio_em','cs.fim_em')}`,{proposta:true})})`]]},
+ {fato:'pes.PESSOA_INCORPORADA',conflitos:[
+  ['cargos_sem_colisao','CARGO_DUPLICADO',`(NOT EXISTS(SELECT 1 FROM ate_chefias AS s JOIN ate_chefias AS t ON t.id=s.titular_chefia_id WHERE ${VALE('s')} AND ${PAR('s.pessoa_id','t.pessoa_id')})
+   AND NOT EXISTS(SELECT 1 FROM ate_afastamentos AS a WHERE ${VALE('a')} AND a.cobertura_pessoa_id IS NOT NULL AND ${PAR('a.pessoa_id','a.cobertura_pessoa_id')})
+   AND NOT EXISTS(SELECT 1 FROM ate_afastamentos AS a JOIN ate_afastamentos AS b ON b.pessoa_id=$fica WHERE a.pessoa_id=$entidade AND ${VALE('a')} AND ${VALE('b')} AND ${sobrepoe('b','a.inicio_em','a.fim_em')})
+   AND NOT EXISTS(SELECT 1 FROM ate_autorizacoes AS a JOIN ate_autorizacoes AS b ON b.pessoa_id=$fica AND b.tipo=a.tipo WHERE a.pessoa_id=$entidade AND ${VALE('a')} AND ${VALE('b')} AND ${sobrepoe('b','a.inicio_em','a.fim_em')})
+   AND NOT EXISTS(SELECT 1 FROM ate_pareceristas AS a JOIN ate_pareceristas AS b ON b.pessoa_id=$fica AND b.orgao_codigo=a.orgao_codigo WHERE a.pessoa_id=$entidade AND ${VALE('a')} AND ${VALE('b')} AND ${sobrepoe('b','a.inicio_em','a.fim_em')}))`],
+  ['funcoes_compativeis','FUNCOES_INCOMPATIVEIS',`NOT EXISTS(SELECT 1 FROM ate_chefias AS cs WHERE cs.pessoa_id IN ($entidade,$fica) AND ${VALE('cs')} AND (${incompativel('$fica','cs.unidade_id',a=>`${a}.id<>cs.id AND ${sobrepoe(a,'cs.inicio_em','cs.fim_em')}`)} OR ${incompativel('$entidade','cs.unidade_id',a=>`${a}.id<>cs.id AND ${sobrepoe(a,'cs.inicio_em','cs.fim_em')}`)}))`]],
+  instrucoes:()=>[
+   historico({registro:'CHEFIA',id:'c.id',acao:'INCORPOROU',setor:'c.unidade_id',pessoa:'$fica',anterior:chefiaJson('c'),novo:"json_set("+chefiaJson('c')+",'$.pessoa',$fica)",de:'ate_chefias AS c',condicao:`c.pessoa_id=$entidade AND ${VALE('c')}`}).replace(DO_BANCO,"'MESTRE'"),
+   ...[['ate_chefias','pessoa_id'],['ate_autorizacoes','pessoa_id'],['ate_pareceristas','pessoa_id'],['ate_afastamentos','pessoa_id'],['ate_afastamentos','cobertura_pessoa_id'],['ate_destinos','pessoa_id']].flatMap(([t,c])=>[
+    alteracao({tabela:t,registro:'x.id',campo:c,anterior:'$entidade',novo:'$fica',de:`${t} AS x`,condicao:`x.${c}=$entidade AND ${VALE('x')}`}),
+    `UPDATE ${t} AS x SET ${c}=$fica WHERE x.${c}=$entidade AND ${VALE('x')} AND ${MARCA}`,
+   ]),
+  ]},
+];
