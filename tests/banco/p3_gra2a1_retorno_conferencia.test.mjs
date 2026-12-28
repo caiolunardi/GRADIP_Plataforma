@@ -55,14 +55,14 @@ const semDuplicata = async (c) => (await um(c.db, "SELECT count(*) - count(DISTI
 
 test('GRA-2-A1: 41 diferenças pelo adaptador real (Nucleo.ciclo): a página conclui, as 41 viram divergências sem duplicar, resultado_json fica no limite, a repetição é idempotente e a página seguinte avança', comP3(async (c) => {
   await acervo(c);
-  const { N } = carregarAdaptador(servicosGoogle());
+  const { N, g: fachada } = carregarAdaptador(servicosGoogle());
   // Drive fictício: doc 1..20 ausentes, 21..30 na lixeira, 31..41 fora do lugar; os demais no lugar.
   const drive = new Map();
   for (let i = 1; i <= 105; i++) {
     if (i <= 20) continue;
     drive.set(`arquivo-ficticio-${i}`, { pai: i > 30 && i <= 41 ? 'outra-pasta-ficticia' : 'pasta-raiz-ficticia', lixeira: i > 20 && i <= 30 });
   }
-  const g = { drive: { estado: (id) => drive.get(id) ?? null } };
+  const g = { ...fachada, drive: { estado: (id) => drive.get(id) ?? null } };
   const enviados = [];
   let n = 9800;
   const chamar = (rota, corpo) => { enviados.push({ rota, corpo: JSON.parse(JSON.stringify(corpo)) }); return adaptador(c, rota, corpo).then((r) => r.corpo); };

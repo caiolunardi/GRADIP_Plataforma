@@ -455,3 +455,11 @@ O responsável mandou abrir no repositório a seção do sistema de chamados e d
 O responsável aceitou opção A do CHAMADOS-REV-02, seis recomendações e duas ressalvas: noreply não pode bloquear a Frente A nem comprometer envio, identificação e resposta; limites protegem a infraestrutura sem recusar pedido legítimo. Registradas D-58 e N-01 a N-07, com as mudanças da revisão. Núcleo único cha_*; CPF fora do e-mail BUSP na Frente B; segregação Financeiro/Graduação; processo de diploma inicialmente com autor; calendário único do mestre; rota de envio atual preservada, noreply em Frente C própria (alias apenas autorizado); resumo diário opcional e desligado na etapa 2. A chefia configura distribuição e cargos, históricos/diplomas só são atribuídos com controle, prazo por assunto e complementos não têm teto artificial. Ver [arquitetura §19](../docs/chamados/rev-02/CHAMADOS-ARQ-01_ARQUITETURA_DEFINITIVA_REVISADA.md) e [matriz](../docs/chamados/rev-02/CHAMADOS-REV-02_MATRIZ_CORRECOES.md).
 
 Em 27/12, o Dot emitiu [parecer](../docs/chamados/rev-02/PARECER_DOT.md) favorável com ressalvas de leitura. Não é a ratificação final nem autorização de implementar, publicar ou migrar. Cada etapa exige aceite e seu gate. O contrato de envio atual prevalece até validar a rota alternativa, inclusive se a etapa 2 estiver ativa. Dados da equipe, estimativas de volume, regras institucionais e contratação ficam nos marcos do cronograma.
+
+## Chamados — ratificação da etapa 0 e autorização da Frente A (27/12/2026)
+
+Após a integração do PR #152, o responsável ratificou a arquitetura com as ressalvas do Dot e autorizou exclusivamente a implementação da Frente A em branch e PR próprios. A entrega termina no candidato com evidências e SHA. Merge, publicação, operação remota de Apps Script e envio real permanecem vedados nesta rodada. Aguardar aceite antes de avançar. [Rodada 229](rodadas/2026-12-27-229-frente-a-adaptador.md).
+
+## Chamados — correções do parecer CHAMADOS-AUD-A01 (27/12/2026)
+
+O responsável autorizou corrigir AUD-A01-01 e AUD-A01-04 no PR #153 e registrar o parecer. O pacote REV-02 permanece íntegro. O alerta da 1B e a medição de concorrência em homologação mantêm seus marcos. O aceite final do PR e as autorizações de homologação, integração e publicação permanecem pendentes. [Rodada 230](rodadas/2026-12-27-230-frente-a-correcoes.md).

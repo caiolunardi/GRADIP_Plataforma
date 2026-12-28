@@ -1,9 +1,11 @@
 {
  "_sobre": "Valores que PODEM aparecer nos arquivos versionados. Cada grupo tem motivo. Varredura: scripts/verificar-dados.mjs (docs/governanca/CI.md).",
  "emails_permitidos": {
-  "_motivo": "Contato institucional público do Serviço de Graduação (gradip@usp.br) e endereços inventados dos testes e da documentação, inclusive os que testam a recusa de domínios falsos. Endereço real de pessoa nunca entra aqui.",
+  "_motivo": "Contato institucional público do Serviço de Graduação (gradip@usp.br) e endereços inventados dos testes e da documentação, inclusive os que testam a recusa de domínios falsos. Na REV-02 de Chamados, noreply@usp.br é o remetente previsto em D-37 e a.b+1@gmail.com e ab+2@gmail.com são exemplos de equivalência de endereços no AT-16. A lista não autoriza envios. Endereço real de pessoa nunca entra aqui.",
   "enderecos": [
+   "a.b+1@gmail.com",
    "a@usp.br",
+   "ab+2@gmail.com",
    "adaptador.fixture@usp.br",
    "admin.ficticio@gmail.com",
    "administrador.ficticio@gmail.com",
@@ -66,6 +68,7 @@
    "mestre.ensaio@usp.br",
    "mestre.fixture@usp.br",
    "nome@usp.br",
+   "noreply@usp.br",
    "nova-equipe@usp.br",
    "nova-pessoa@usp.br",
    "nova.auditoria@usp.br",

@@ -1,6 +1,6 @@
 # Sistema de chamados
 
-Frente aberta em 24/12/2026, a pedido do responsável. **Estado em 27/12: arquitetura revisada após duas auditorias, maquete sintética e parecer Dot apto com ressalvas para aceite documental. Nada implementado nem publicado.** A etapa 0 depende de ratificação de Caio; a Frente A depende de autorização própria.
+**27/12/2026.** A arquitetura do [PR #152](https://github.com/caiolunardi/GRADIP_Plataforma/pull/152) foi ratificada. Só a Frente A está autorizada. O [parecer do Claude](frente-a/CHAMADOS-AUD-A01_PARECER.md) avaliou o candidato da [rodada 229](../../Contexto/rodadas/2026-12-27-229-frente-a-adaptador.md). Retome pela [rodada 230](../../Contexto/rodadas/2026-12-27-230-frente-a-correcoes.md), que corrige AUD-A01-01 e 04 no PR #153. Aguardamos aceite. Nenhuma publicação ou homologação Google.
 
 | Documento | Para quê |
 | --- | --- |
@@ -19,7 +19,7 @@ Frente aberta em 24/12/2026, a pedido do responsável. **Estado em 27/12: arquit
 | [Parecer Claude](rev-02/CHAMADOS-REV-02_PARECER.md) e [relatório de remediação](rev-02/CHAMADOS-AUD-01_RELATORIO_REMEDIACAO.md) | Registro histórico das revisões |
 | [Maquete](rev-02/central-navegavel.html) e [testes e logs](rev-02/CHAMADOS-REV-02_TESTES_MAQUETE.md) | Demonstração sem dados reais; relatório 52/52 do Claude, não teste do produto |
 | [Capturas e manifesto do pacote](rev-02/CAPTURAS/INDICE.md) | ZIP original integral preservado pelo responsável; binários não duplicados no Git |
-| [Mandato GPT — Frente A](rev-02/MANDATO_GPT_FRENTE_A.md) | Próxima tarefa, condicionada ao aceite e autorização |
+| [Mandato GPT — Frente A](rev-02/MANDATO_GPT_FRENTE_A.md) | Escopo autorizado para o candidato da rodada 229 |
 
 O pacote CHAMADOS-REV-02 foi preservado byte a byte nos arquivos textuais/maquete/testes versionados, com manifesto original e índices locais de referência. O [parecer Dot](rev-02/PARECER_DOT.md) resolve a leitura de frases desatualizadas e delimita condições de implementação; não declara testes de produção aprovados. Os documentos de 24/12 abaixo são base histórica e a arquitetura revisada prevalece sobre propostas anteriores de chamados. O restante do portal permanece inalterado.
 

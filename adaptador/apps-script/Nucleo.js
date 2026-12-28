@@ -31,12 +31,27 @@ var Nucleo = (function () {
     return falha('FALHA_REPROCESSAVEL', 'ERRO_GOOGLE', 'Erro do serviço do Google.');
   }
 
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  var PREFIXO = 'gradip_msg_';
+  var ENVIADA = /^ENVIADA:[A-Za-z0-9_-]{1,200}$/;
+
+  // Só o ciclo adquire a trava curta. receberArquivo já está sob a trava
+  // de script quando entra em pastaDoAluno.
+  function comTravaDePasta(g, resolver) {
+    var trava = g.travaDePasta();
+    if (!trava.tryLock(20000)) return { erro: 'ADAPTADOR_OCUPADO' };
+    try { return resolver(); } finally { trava.releaseLock(); }
+  }
+
   var executores = {
     'DRIVE.PASTA.CRIAR': function (g, t) {
       var p = t.payload || {};
-      var existente = g.drive.acharPorPropriedade(p.pasta_superior_drive_id, 'gradipTarefa', t.id, 'PASTA');
-      var id = existente || g.drive.criarPasta(p.pasta_superior_drive_id, p.nome, { gradipTarefa: t.id });
-      return sucesso({ drive_pasta_id: id, reaproveitada: !!existente });
+      var pasta = comTravaDePasta(g, function () {
+        var existente = g.drive.acharPorPropriedade(p.pasta_superior_drive_id, 'gradipTarefa', t.id, 'PASTA');
+        var id = existente || g.drive.criarPasta(p.pasta_superior_drive_id, p.nome, { gradipTarefa: t.id });
+        return { drive_pasta_id: id, reaproveitada: !!existente };
+      });
+      return pasta.erro ? falha('FALHA_REPROCESSAVEL', pasta.erro) : sucesso(pasta);
     },
     'DRIVE.ARQUIVO.ENVIAR': function (g, t) {
       var p = t.payload || {};
@@ -54,7 +69,11 @@ var Nucleo = (function () {
       var estado = g.drive.estado(p.drive_arquivo_id);
       if (!estado) return falha('FALHA_DEFINITIVA', 'OBJETO_INEXISTENTE', 'Arquivo não encontrado no Drive.');
       var destino = p.drive_pasta_id;
-      if(p.destino){var resolvida=pastaDoAluno(g,p.destino,true);if(resolvida.erro)return falha('FALHA_REPROCESSAVEL',resolvida.erro,'A pasta de destino precisa ser conferida.');destino=resolvida.pasta;}
+      if (p.destino) {
+        var resolvida = comTravaDePasta(g, function () { return pastaDoAluno(g, p.destino, true); });
+        if (resolvida.erro) return falha('FALHA_REPROCESSAVEL', resolvida.erro, 'A pasta de destino precisa ser conferida.');
+        destino = resolvida.pasta;
+      }
       if(!destino)return falha('FALHA_REPROCESSAVEL','PASTA_DO_ALUNO_INDISPONIVEL','Pasta de destino não disponível.');
       if (estado.pai !== destino) g.drive.mover(p.drive_arquivo_id, destino);
       return sucesso({ drive_pasta_id: destino, ja_estava: estado.pai === destino });
@@ -62,13 +81,19 @@ var Nucleo = (function () {
     'GMAIL.MENSAGEM.ENVIAR': function (g, t) {
       var m = t.mensagem;
       if (!m) return falha('FALHA_DEFINITIVA', 'MENSAGEM_AUSENTE', 'Tarefa sem mensagem.');
-      var chave = 'gradip_msg_' + m.id;
+      var chave = PREFIXO + m.id;
       var marca = g.propriedades.ler(chave);
-      // Já enviada: devolve o id guardado, sem enviar de novo.
-      if (marca && marca.indexOf('ENVIADA:') === 0) return sucesso({ gmail_mensagem_id: marca.slice(8), ja_enviada: true });
-      // ENVIANDO sem ENVIADA: o envio anterior pode ter saído. Só a equipe
-      // decide reenviar (INT-R05); a autorização vem no payload.
-      if (marca === 'ENVIANDO' && !(t.payload && t.payload.reenvio_autorizado)) return falha('INCERTO', 'ENVIO_INCERTO', 'Envio anterior sem confirmação.');
+      if (marca && ENVIADA.test(marca)) return sucesso({ gmail_mensagem_id: marca.slice(8), ja_enviada: true });
+      // INT-R05. Mesmo a reapresentação da reserva autorizada não consome
+      // a confirmação duas vezes. Marcas antigas ENVIANDO continuam válidas.
+      var autorizada = t.payload && t.payload.reenvio_autorizado === true && t.tentativas === 1 && UUID.test(t.reserva_id);
+      var inicio = autorizada ? 'ENVIANDO:' + t.reserva_id : 'ENVIANDO';
+      var emCurso = marca === 'ENVIANDO' || (marca && marca.indexOf('ENVIANDO:') === 0 && UUID.test(marca.slice(9)));
+      if (marca != null && (!emCurso || !autorizada || marca === inicio)) {
+        return falha('INCERTO', 'ENVIO_INCERTO', 'Envio anterior sem confirmação.');
+      }
+      if ((m.estado && m.estado !== 'PRONTA') || (t.reservada_ate && !(g.agora() < t.reservada_ate)))
+        return falha('INCERTO', 'ENVIO_INCERTO', 'Mensagem ou reserva fora do estado de envio.');
       // Os papéis PARA, CC e CCO vão separados até a chamada do Gmail: o CCO
       // nunca entra num campo visível (P3-B-04). Papel desconhecido e
       // mensagem sem PARA são recusados antes de qualquer envio.
@@ -98,7 +123,14 @@ var Nucleo = (function () {
         if (todos.length > LIMITE_DESTINATARIOS) return falha('FALHA_DEFINITIVA', 'DESTINATARIOS_DEMAIS', 'Mensagem com destinatários demais.');
         if (responder !== null && !RESPOSTA_USP.test(responder)) return falha('FALHA_DEFINITIVA', 'RESPONDER_PARA_NAO_PERMITIDO', 'Reply-To fora do domínio da USP.');
       }
-      g.propriedades.gravar(chave, 'ENVIANDO');
+      try {
+        g.propriedades.gravar(chave, inicio);
+        if (g.propriedades.ler(chave) !== inicio) throw new Error('MARCA_NAO_GRAVADA');
+      } catch (e) {
+        return falha('FALHA_REPROCESSAVEL', 'MARCA_NAO_GRAVADA');
+      }
+      // A gravação e a releitura também podem atravessar o fim exclusivo.
+      if (t.reservada_ate && g.agora() >= t.reservada_ate) return falha('INCERTO', 'ENVIO_INCERTO');
       var id;
       try {
         id = g.gmail.enviar({ para: papeis.PARA, cc: papeis.CC, cco: papeis.CCO, assunto: m.assunto, texto: m.corpo_texto, html: m.corpo_html, responderPara: responder || undefined });
@@ -106,7 +138,11 @@ var Nucleo = (function () {
         // Exceção depois de entregar ao Gmail: desfecho incerto.
         return falha('INCERTO', 'ENVIO_INCERTO', 'O Gmail não confirmou o envio.');
       }
-      g.propriedades.gravar(chave, 'ENVIADA:' + id);
+      // Depois do aceite não há mais erro reprocessável. Mesmo sem a
+      // segunda marca, concluir com o id real. A primeira continua protegida.
+      if (typeof id !== 'string' || !ENVIADA.test('ENVIADA:' + id)) return falha('INCERTO', 'ENVIO_INCERTO');
+      try { g.propriedades.gravar(chave, 'ENVIADA:' + id); }
+      catch (e) { console.warn('MARCA_FINAL_NAO_GRAVADA'); }
       return sucesso({ gmail_mensagem_id: id });
     },
     // Geração em duas fases (P3-B-01): a cópia nasce marcada com
@@ -193,24 +229,114 @@ var Nucleo = (function () {
   // teste local; depois() serve aos dois sem mudar a ordem das chamadas.
   function depois(v, f) { return v && typeof v.then === 'function' ? v.then(f) : f(v); }
 
-  // Um ciclo do gatilho de tempo: reserva, executa e conclui, uma tarefa de
-  // cada vez. `chamar` é o POST autenticado ao Worker (Codigo.js); a
-  // conclusão perdida é retomada pela próxima tentativa, que acha o efeito
-  // pelo id da tarefa.
-  function ciclo(g, chamar, novoId) {
-    return depois(chamar('reservar', { execucao_id: novoId() }), function (r) {
-      var tarefas = (r && r.tarefas) || [];
-      var resumo = [];
-      function proxima(i) {
-        if (i >= tarefas.length) return resumo;
-        var t = tarefas[i];
-        var x = executar(g, t);
-        return depois(chamar('concluir', { execucao_id: novoId(), tarefa_id: t.id, reserva_id: t.reserva_id, resultado: x.resultado, retorno: x.retorno, erro: x.erro }), function (c) {
-          resumo.push({ tipo: t.tipo_codigo, resultado: x.resultado, resposta: c && c.resposta, motivo: (c && c.motivo) || null });
-          return proxima(i + 1);
-        });
+  var LOTE = 10; // LIMITE_RESERVA do Worker
+  var DIA_LIMPEZA = 'gradip_limpeza_dia';
+  // Margem sob os 500 KB, mais a data e dez pares no maior tamanho admitido.
+  var MAX_ANTES_DE_RESERVAR = 480000 - 64 - LOTE * (PREFIXO.length + 36 + 8 + 200);
+  function bytes(s) { return encodeURIComponent(s).replace(/%../g, '_').length; }
+  function cabeLote(props) {
+    var usado = 0;
+    return Object.keys(props).every(function (k) {
+      usado += bytes(k) + bytes(props[k]);
+      return usado <= MAX_ANTES_DE_RESERVAR;
+    });
+  }
+
+  // A resposta inteira precisa pertencer à consulta. Um só par estranho,
+  // divergente ou repetido invalida o grupo antes da primeira exclusão.
+  function confirmadas(r, pedido) {
+    if (!r || r.resposta !== 'SUCESSO' || r.execucao_id !== pedido.execucao_id ||
+        Object.keys(r).length !== 3 || !Array.isArray(r.confirmadas) || r.confirmadas.length > pedido.marcas.length) return null;
+    var esperado = Object.create(null);
+    pedido.marcas.forEach(function (m) { esperado[m.chave] = m.valor; });
+    for (var i = 0; i < r.confirmadas.length; i++) {
+      var m = r.confirmadas[i];
+      if (!m || Object.keys(m).length !== 2 || typeof m.chave !== 'string' ||
+          typeof m.valor !== 'string' || esperado[m.chave] !== m.valor) return null;
+      delete esperado[m.chave];
+    }
+    return r.confirmadas;
+  }
+
+  function prepararLote(g, chamar, novoId) {
+    var p = g.propriedades, props = p.todas(), dia = g.agora().slice(0, 10);
+    if (props[DIA_LIMPEZA] === dia) {
+      if (cabeLote(props)) return true;
+      // Pressão de espaço reabre a varredura do dia. Se atingir o teto
+      // ou for interrompida, o ciclo seguinte precisa continuar.
+      p.gravar(DIA_LIMPEZA, 'pendente');
+    }
+    var chaves = Object.keys(props).filter(function (k) {
+      return k.indexOf(PREFIXO) === 0 && UUID.test(k.slice(PREFIXO.length)) && ENVIADA.test(props[k]);
+    });
+    var apagadas = 0;
+    function terminar(completa) {
+      // Sem registrar o dia se faltou conferir algo ou se há continuação.
+      // A contagem final inclui alterações que ocorreram durante o POST.
+      if (completa) {
+        try { p.gravar(DIA_LIMPEZA, dia); } catch (e) { console.warn('LIMPEZA_SEM_REGISTRO'); }
       }
-      return proxima(0);
+      return cabeLote(p.todas());
+    }
+    function grupo(i) {
+      if (i >= chaves.length) return terminar(true);
+      var marcas = chaves.slice(i, i + 500).map(function (k) { return { chave: k, valor: props[k] }; });
+      var pedido = { execucao_id: novoId(), ambiente: g.ambiente, marcas: marcas };
+      var resposta;
+      try { resposta = chamar('marcas/conferir', pedido); }
+      catch (e) { return terminar(false); }
+      if (resposta && typeof resposta.catch === 'function') resposta = resposta.catch(function () { return null; });
+      return depois(resposta, function (r) {
+        var pares = confirmadas(r, pedido);
+        if (!pares) return terminar(false);
+        for (var j = 0; j < pares.length; j++) {
+          var m = pares[j];
+          if (p.ler(m.chave) !== m.valor) continue;
+          p.apagar(m.chave);
+          if (++apagadas === 200) return terminar(false);
+        }
+        return grupo(i + marcas.length);
+      });
+    }
+    return grupo(0);
+  }
+
+  function reservaValida(t) {
+    if (!t || !UUID.test(t.id) || !UUID.test(t.reserva_id)) return false;
+    if (t.tipo_codigo !== 'GMAIL.MENSAGEM.ENVIAR') return true;
+    return t.mensagem && UUID.test(t.mensagem.id) && t.mensagem.estado === 'PRONTA' &&
+      typeof t.reservada_ate === 'string' && isFinite(Date.parse(t.reservada_ate)) &&
+      new Date(t.reservada_ate).toISOString() === t.reservada_ate;
+  }
+
+  // As duas entradas (gatilho e ensaio) mantêm a trava de usuário desde
+  // a leitura das marcas até a última conclusão.
+  function ciclo(g, chamar, novoId, semConcluir) {
+    return depois(prepararLote(g, chamar, novoId), function (cabe) {
+      if (!cabe) { console.warn('ARMAZENAMENTO_CHEIO'); return []; }
+      return depois(chamar('reservar', { execucao_id: novoId(), limite: LOTE }), function (r) {
+        if (!r || r.resposta !== 'SUCESSO' || !Array.isArray(r.tarefas) || r.tarefas.length > LOTE) return [];
+        var resumo = [];
+        function proxima(i) {
+          if (i >= r.tarefas.length) return resumo;
+          var t = r.tarefas[i];
+          // As reservas são independentes. Não concluir com identificadores não validados.
+          if (!reservaValida(t)) {
+            console.warn('RESERVA_INVALIDA');
+            return proxima(i + 1);
+          }
+          var x = executar(g, t);
+          if (semConcluir) {
+            resumo.push({ tipo: t.tipo_codigo, resultado: x.resultado });
+            return proxima(i + 1);
+          }
+          return depois(chamar('concluir', { execucao_id: novoId(), tarefa_id: t.id, reserva_id: t.reserva_id, resultado: x.resultado, retorno: x.retorno, erro: x.erro }), function (c) {
+            resumo.push({ tipo: t.tipo_codigo, resultado: x.resultado, resposta: c && c.resposta, motivo: (c && c.motivo) || null });
+            return proxima(i + 1);
+          });
+        }
+        return proxima(0);
+      });
     });
   }
 
