@@ -27,6 +27,21 @@ const SITUACAO={EM_EXERCICIO:['Em vigor','ok'],PROGRAMADA:['Programada','info'],
 export const selo=(situacao,rotulo)=>{const [nome,cor]=SITUACAO[situacao]??[situacao,'info'];return `<span class="state state-${cor}">${esc(rotulo??nome)}</span>`;};
 export const PAPEL={MESTRE:'administração do portal',TITULAR:'chefia',SUBSTITUTA:'em substituição à chefia'};
 
+// ---- Cargo registrado, mas sem efeito ----
+// O servidor diz por que o cargo não vale (impedimento), sem dizer qual serviço
+// ou regra. no_setor e incompativel olham o período inteiro e avisam antes.
+const SEM_EFEITO={
+ SEM_VINCULO:['Sem vínculo ativo neste setor. O cargo fica sem efeito até o vínculo voltar.','falta o vínculo ativo no setor'],
+ CHEFIA_FORA_DO_PERIODO:['Está fora do período da chefia que substitui. A substituição fica sem efeito até as datas serem ajustadas.','as datas da substituição estão fora do período da chefia'],
+ BLOQUEIO_PESSOAL:['Tem bloqueio em um serviço do setor. A substituição fica sem efeito. Indique outra pessoa ou peça à administração do portal para rever o bloqueio em Comunidade IPUSP.','há um bloqueio seu em um serviço do setor'],
+ FUNCOES_INCOMPATIVEIS:['Tem acesso dos dois lados da 2ª via do BUSP (Graduação e Financeiro). O cargo fica sem efeito até isso ser resolvido.','há acesso dos dois lados da 2ª via do BUSP'],
+};
+const causaDe=c=>c.impedimento??(c.no_setor===0?'SEM_VINCULO':c.incompativel?'FUNCOES_INCOMPATIVEIS':null);
+export const alertaDoCargo=c=>{const texto=SEM_EFEITO[causaDe(c)]?.[0];return texto?`<small class="ate-alerta">${esc(texto)}</small>`:'';};
+export const porqueSemEfeito=c=>SEM_EFEITO[c.impedimento]?.[1]??'falta o vínculo ativo no setor ou há acesso dos dois lados da 2ª via do BUSP';
+export const emEfeito=c=>c.situacao==='EM_EXERCICIO'&&!c.impedimento;
+export const seloDoCargo=c=>c.situacao==='EM_EXERCICIO'&&c.impedimento?'<span class="state state-warning">Sem efeito</span>':selo(c.situacao);
+
 // ---- Mensagens das recusas ----
 const TRAVA='Graduação e Contabilidade não podem ficar com a mesma pessoa na 2ª via do BUSP. Ela tem cargo ou permissão do outro lado.';
 export const MENSAGENS={
@@ -36,6 +51,7 @@ export const MENSAGENS={
  FUNCAO_DESLIGADA:'Esta parte do portal está desligada no momento. O que já foi gravado continua guardado.',OPERACAO_FORA_DO_PILOTO:'Esta parte do portal está desligada no momento. O que já foi gravado continua guardado.',
  SOMENTE_MESTRE:'Só a administração do portal pode fazer isto.',SEM_CARGO_NO_SETOR:'Você não está em exercício na chefia deste setor.',SUBSTITUTA_NAO_DELEGA:'Quem está em substituição não indica outra pessoa. Só a chefia ou a administração do portal.',
  CHEFIA_JA_OCUPADA:'O setor já tem chefia nesse período. Encerre a atual ou escolha outra data.',FUNCOES_INCOMPATIVEIS:TRAVA,CHEFIA_INCOMPATIVEL:TRAVA+' Troque a chefia do setor antes.',
+ SUBSTITUICAO_ANTES_DA_CHEFIA:'Há substituição marcada para antes do novo início da chefia. Mude ou encerre a substituição em Serviços e destinos e depois mude o início aqui.',
  PESSOA_FORA_DO_SETOR:'A pessoa não tem vínculo ativo neste setor.',PESSOA_INEXISTENTE:'Esta pessoa não está mais no cadastro.',PESSOA_SEM_VINCULO:'A pessoa não tem vínculo ativo de servidor ou docente.',
  PESSOA_SEM_ACESSO:'Pessoa sem acesso: ela precisa da permissão de alterar no menu do serviço, em Comunidade IPUSP.',BLOQUEIO_PESSOAL:'A pessoa tem bloqueio em um dos serviços do setor. Retire o bloqueio em Comunidade IPUSP antes.',
  PESSOA_AFASTADA:'A pessoa tem afastamento nesse período.',PERIODO_INVALIDO:'Confira as datas: o fim precisa ser depois do início e não pode já ter passado.',INICIO_RETROATIVO:'O início não pode ser antes de hoje.',INICIO_JA_PASSOU:'O período já começou, então o início não muda mais. Mude só o fim.',
@@ -45,7 +61,7 @@ export const MENSAGENS={
  AUTORIZACAO_JA_EXISTE:'A pessoa já tem esta autorização nesse período.',AUTORIZACAO_ENCERRADA:'Esta autorização já terminou. A lista foi atualizada.',
  ORGAO_INEXISTENTE:'Este órgão não está disponível.',TITULAR_INEXISTENTE:'A pessoa titular não está mais em vigor neste órgão.',PARECERISTA_JA_CADASTRADA:'Esta pessoa já é parecerista deste órgão nesse período.',PARECERISTA_ENCERRADA:'Este cadastro já terminou. A lista foi atualizada.',SO_TITULAR_SE_AFASTA:'O afastamento é só da pessoa titular.',
  PRAZO_INVALIDO:'O prazo precisa ser um número inteiro de dias úteis, de 1 a 365.',VALOR_FORA_DO_LIMITE:'O valor está fora do limite permitido.',CALENDARIO_NAO_SE_APLICA:'Este serviço não tem calendário próprio.',
- AFASTAMENTO_EXIGE_SUBSTITUICAO:'Quem está na chefia só se afasta com substituição indicada para todo o período. Escolha quem substitui.',AFASTAMENTO_JA_EXISTE:'A pessoa já tem afastamento nesse período.',PESSOA_EM_SUBSTITUICAO:'A pessoa está em substituição à chefia nesse período. Encerre ou troque a substituição antes.',
+ AFASTAMENTO_EXIGE_SUBSTITUICAO:'Quem está na chefia só se afasta com substituição indicada para todo o período. Quem tem bloqueio em um serviço do setor não conta. Escolha quem substitui.',AFASTAMENTO_JA_EXISTE:'A pessoa já tem afastamento nesse período.',PESSOA_EM_SUBSTITUICAO:'A pessoa está em substituição à chefia nesse período. Encerre ou troque a substituição antes.',
  COBERTURA_FORA_DO_SETOR:'Quem cobre precisa ser outra pessoa, com vínculo ativo neste setor.',COBERTURA_AFASTADA:'Quem cobre também tem afastamento nesse período.',SUBSTITUICAO_SEM_CHEFIA:'A pessoa não ocupa a chefia deste setor nesse período.',AFASTAMENTO_INEXISTENTE:'Este afastamento não existe mais. A lista foi atualizada.',AFASTAMENTO_ENCERRADO:'Este afastamento já terminou. A lista foi atualizada.',
  CAMPO_INVALIDO:'Preencha todos os campos obrigatórios.',
 };
@@ -61,6 +77,18 @@ export function criarGravador(api,novoId=()=>crypto.randomUUID()){
   try{const r=await api.operacao(operacao,dados,execucao);incerta=null;return r;}
   catch(e){incerta=e.codigo==='TRANSPORTE'?{chave,execucao}:null;throw e;}
  };
+}
+
+// A repetição devolve o recibo da primeira vez. Se o que a tela acabou de ler
+// tem versão mais nova que a do recibo, alguém mudou depois: o recibo não pode
+// passar por estado atual.
+const NA_LISTA=['chefias','afastamentos','pareceristas','autorizacoes'];
+const VERSAO_ATUAL={'ATE.SERVICO.SETOR':(d,x)=>d.servicos?.find(s=>s.codigo===x.servico)?.versao,'ATE.DESTINO.GRAVAR':(d,i)=>d.servicos?.find(s=>s.codigo===i.servico)?.destino.versao,'ATE.PRAZO.GRAVAR':(d,i)=>d.servicos?.find(s=>s.codigo===i.servico)?.prazo.versao,'ATE.PARAMETRO.GRAVAR':(d,i)=>d.parametros?.find(p=>p.codigo===i.parametro)?.versao};
+export function mudouDepois(operacao,dados,recibo,atual){
+ if(!recibo||!atual)return false;
+ const versao=x=>(VERSAO_ATUAL[operacao]??((d,r)=>NA_LISTA.flatMap(k=>d[k]??[]).find(i=>i.id===r.id)?.versao))(atual,x);
+ if(!recibo.itens)return versao(dados)>recibo.versao;
+ return dados.itens.some(i=>versao(i)>recibo.itens.find(r=>(r.servico??r.parametro)===(i.servico??i.parametro))?.versao);
 }
 
 // ---- Pedaços de tela ----
@@ -143,15 +171,16 @@ export function criarTelaAte({config,tela,onDirty=()=>{},aoGravar=()=>{},cliente
  // gravado mudou no meio-tempo, a lista é relida e a pessoa confere de novo.
  async function salvar(operacao,dados,{ok,aoConcluir=()=>{},novoId=null,jaGravado=()=>false,mensagens={}}){
   if(s.busy)return false;
-  s.busy=true;s.erro='';s.ok='';paint();let feito=false;
-  try{await gravar(operacao,dados);feito=true;}
+  s.busy=true;s.erro='';s.ok='';paint();let feito=false,repetido=null;
+  try{const r=await gravar(operacao,dados);feito=true;if(r?.resposta==='REPETICAO')repetido=r.resultado??{};}
   catch(e){
    s.erro=mensagens[e.codigo]??mensagem(e);
-   if(e.codigo!=='TRANSPORTE'){try{s.dados=await tela.carregar(api,s);tela.aoCarregar?.(s);}catch(e2){if(foraDeAlcance(e2))s.dados=null;}
+   if(e.codigo!=='TRANSPORTE'){try{s.dados=await tela.carregar(api,s);tela.aoCarregar?.(s);}catch(e2){if(foraDeAlcance(e2)){s.dados=null;s.erroCarga=mensagem(e2);}}
     if(novoId&&jaGravado(novoId)){feito=true;s.erro='';ok='A primeira tentativa já tinha sido gravada. Confira na lista.';}}
   }
   if(feito){aoConcluir();s.janela=null;s.ok=ok;avisarRascunho();aoGravar(operacao);
-   try{s.dados=await tela.carregar(api,s);tela.aoCarregar?.(s);}catch(e){s.erroCarga=mensagem(e);if(foraDeAlcance(e))s.dados=null;}}
+   try{s.dados=await tela.carregar(api,s);tela.aoCarregar?.(s);}catch(e){s.erroCarga=mensagem(e);if(foraDeAlcance(e))s.dados=null;}
+   if(repetido)s.ok=`${ok} A primeira tentativa já tinha entrado, então nada foi repetido.${mudouDepois(operacao,dados,repetido,s.dados)?' Depois dela houve outra mudança, e a tela mostra a mais nova.':''}`;}
   s.busy=false;paint();focar(feito?'[data-ate-ok]':'[data-ate-erro]');return feito;
  }
  const largar=()=>!temRascunho()||globalThis.confirm('Você tem mudanças que ainda não foram salvas. Quer descartá-las?');

@@ -2,7 +2,7 @@
 
 Tudo aqui roda em D1 local descartável, com dados sintéticos e relógio controlado. **Nenhuma linha é observação real.** A semana em observação está pendente e tem [roteiro próprio](OBSERVACAO.md).
 
-Os resultados são das execuções locais de 27 e 28/12/2026, antes do commit. A CI e a validação em contêiner do SHA final ficam na descrição do PR. Elas repetem estes mesmos casos: não são casos a mais.
+Os resultados são das execuções locais de 27 e 28/12/2026, antes de cada commit. A última seção traz as correções da [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md) e o que foi repetido por causa delas. A CI e a validação em contêiner do SHA final ficam na descrição do PR. Elas repetem estes mesmos casos: não são casos a mais.
 
 **Comando:** `node --no-warnings --test tests/banco/<arquivo>`, salvo indicação. A coluna Caso traz o começo do nome do teste.
 
@@ -74,7 +74,7 @@ Os resultados são das execuções locais de 27 e 28/12/2026, antes do commit. A
 | Volta | Ligar, gravar, desligar e ligar de novo | `ate_chave` e navegador | Passou | Nenhuma linha criada, mudada ou apagada | — |
 | Telas | Jornadas MES-1 a MES-4, CHE-4 a CHE-7 e SUB-1 | `laboratorio/pessoas-reais/cargos.browser.test.mjs` | Passou | Tela e Worker reais locais. Inclui resposta perdida, conflito, teclado, foco, estado vazio e recarga | Chromium só. CHE-4.2, CHE-8 e a fila da substituta são de etapas seguintes |
 | Acessibilidade | axe nas telas novas, claro e escuro, 1366 e 390 px | Mesmo arquivo | Sem violação | Sem rolagem lateral | Não substitui leitor de tela com pessoa |
-| Módulo das telas | Datas, mensagens, rotas e menu | `node --test tests/frontend/chamados-1a.test.mjs` | 10 de 10 | — | — |
+| Módulo das telas | Datas, mensagens, rotas e menu | `node --test tests/frontend/chamados-1a.test.mjs` | 16 de 16 | Eram 10. Os 6 novos são das correções da rodada 232 | — |
 
 ## Testes que já existiam e mudaram
 
@@ -95,5 +95,37 @@ Os apoios `cenario.mjs` e `p3.mjs` ganharam a troca de conta do P-02, inativa se
 - **Expansão:** se a 0081 mudar ou outra migration entrar antes dela.
 - **Inventário:** a própria CI repete em cada PR.
 - **Navegador:** se mudarem as duas telas, o menu ou a sessão.
+- **Correções da rodada 232:** se mudar a regra de exercício do cargo, a repetição do caminho comum ou a leitura da observação.
 
 Sem uma dessas mudanças, repetir não acrescenta prova.
+
+## Correções da revisão independente (CHAMADOS-COR-1A01, rodada 232)
+
+Cada caso novo rodou primeiro numa cópia do código revisado (`6917c32`) e depois no corrigido. No código revisado, 29 dos 31 casos de banco falham: 22 mostram o defeito e 7 falham porque o aviso ou a página que conferem ainda não existia. Os 2 que passam nos dois são controles.
+
+| Requisito | Caso | Arquivo | Resultado | Evidência | Limitação |
+|---|---|---|---|---|---|
+| AUD-1A01-01, adiar | Novo início depois de toda a substituição, no meio dela ou um milésimo depois do começo dela | `ate_substituicao` | Passou | Recusa `SUBSTITUICAO_ANTES_DA_CHEFIA`. Datas, versões, histórico e trilha iguais, e as duas pessoas valem no período original | Antes: `SUCESSO`, com a substituição fora da chefia |
+| AUD-1A01-01, controles | Adiar até o dia do começo, antecipar, mudar só o nome, ajustar a substituição e depois adiar, encurtar pelo fim | `ate_substituicao` | Passou | O corte pelo fim continua igual | — |
+| AUD-1A01-01, uso | Datas erradas já gravadas: antes do início, no início, no último milésimo, no fim e depois | `ate_substituicao` | Passou | Quem substitui só consulta e grava dentro da chefia. A tela recebe a mesma resposta que a gravação | O dado errado é montado à mão no teste. Nenhuma operação o produz mais |
+| AUD-1A01-01, vínculo | Substituição ligada a chefia de outro setor ou a ela mesma | `ate_substituicao` | Passou | Recusa `SEM_CARGO_NO_SETOR` | Como acima |
+| AUD-1A01-01, afastamento e corrida | Titular afastada com cobertura. Vigência que muda entre preparar e gravar | `ate_substituicao` | Passou | A titularidade continua. A gravação preparada é decidida pelo relógio e pelo estado do banco | — |
+| AUD-1A01-02, efeito | Bloqueio antes do início e durante, com login novo, na consulta e em quatro gravações, em lote ou não | `ate_substituicao` | Passou | Nada gravado, cada recusa na auditoria, indicação e histórico intactos | Antes: `SUCESSO` em outro serviço do setor e no próprio serviço bloqueado |
+| AUD-1A01-02, corrida | Gravação preparada antes e concluída depois. Bloquear e gravar ao mesmo tempo, quatro vezes | `ate_substituicao` | Passou | Sessão encerrada e falta de exercício são recusas diferentes | — |
+| AUD-1A01-02, controles | Bloqueio em serviço de outro setor, serviço que muda de setor, retirada do bloqueio, titular bloqueada, cargo em outro setor, mestre, herança do setor | `ate_substituicao` | Passou | Só a substituição naquele setor é atingida | Só o bloqueio explícito (0) suspende |
+| AUD-1A01-02, trava e delegação | Menu do outro lado do BUSP nos dois sentidos e indicação feita por quem substitui | `ate_substituicao` | Passou | Continuam recusados | — |
+| AUD-1A01-02, observação | Pedidos listados por quem está com a substituição bloqueada | `ate_substituicao` | Passou | A resposta de hoje não muda. A contagem passa de chefia para servidor | — |
+| AUD-1A01-03, um registro | 15 gravações dos cinco gravadores de um registro, repetidas na hora e depois de tudo mudar | `ate_repeticao` | Passou | Cada uma devolve a própria versão. Tabelas, trilha e eventos de sucesso iguais. A repetição é feita por outra instância do serviço | — |
+| AUD-1A01-03, listas | Destino, prazo e parâmetro com dois itens e um terceiro já configurado | `ate_repeticao` | Passou | Setor, itens e versões iguais aos da primeira vez. A primeira gravação não ganha itens da segunda | O catálogo tem um parâmetro. O teste acrescenta dois fictícios |
+| AUD-1A01-03, recusas | Outra conta, sessão encerrada, bloqueio, chefia encerrada, conteúdo diferente e versão antiga | `ate_repeticao` | Passou | Nenhuma recebe o resultado anterior | — |
+| AUD-1A01-03, leituras | A mesma consulta repetida com a mesma chave | `ate_repeticao` | Passou | Sem erro e sem dado guardado | Antes, a consulta da observação falhava com erro do banco |
+| AUD-1A01-04, totais | 500 linhas permitidas com duas ocorrências e uma recusa | `ate_observacao_painel` | Passou | 1.000, 1 e 1.001 na tela, com a recusa visível de saída | Antes: 1.000 e nenhuma recusa |
+| AUD-1A01-04, partes | De 1 a 201 linhas empatadas, contagem que sobe e recusa que nasce durante a leitura | `ate_observacao_painel` | Passou | Nenhuma linha some ou se repete, e a ordem é sempre a mesma | A linha que nasce antes do ponto da leitura entra nos totais e aparece ao atualizar |
+| AUD-1A01-04, período | Hoje, 7 e 30 dias às 23h59 e à meia-noite de Brasília, com linhas fora do período | `ate_observacao_painel` | Passou | Mesma janela nos totais e na lista. A leitura que atravessa a meia-noite termina no período em que começou | — |
+| AUD-1A01-04, acesso | Titular, substituta, servidora, Contabilidade e conta de setor. Continuação adulterada | `ate_observacao_painel` | Passou | Recusa, também na continuação. Nada de pessoa, conta ou pedido na resposta | — |
+| Telas das correções | Avisos, efeito antes de salvar, recibo e estado atual, período trocado no meio e falha no meio | `node --test tests/frontend/chamados-1a.test.mjs` | Passou | A resposta atrasada de outro período não entra na tela | — |
+| Jornada das correções | Adiamento recusado, resposta perdida com outra mudança no meio, bloqueio com a tela aberta e com login novo, 501 linhas só com o teclado | `laboratorio/pessoas-reais/cargos.browser.test.mjs` | Passou | Foco no botão até o fim da lista, axe sem violação e sem rolagem lateral em 1366 e 390 px, claro e escuro | Chromium só |
+
+**Repetido por causa das correções**, porque a regra comum de exercício do cargo e o cálculo do alcance mudaram: `ate_cargos`, `ate_configuracao`, `ate_segregacao`, `ate_chave`, `alcance_inventario`, `alcance_observacao` e P-02 com conta de chefia (106 de 106). Todos passaram, sem mudança nesses arquivos.
+
+**Herdado, sem repetir a prova:** expansão e volta da migration 0081, que não mudou. O inventário continua com 202 operações.

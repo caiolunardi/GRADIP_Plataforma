@@ -39,7 +39,16 @@ As 13 operações são `PERFIL` no catálogo e declaram uma **autoridade** no lu
 
 A autoridade é conferida no lote da gravação, no instante do banco. Encerrar a chefia entre a preparação e a gravação derruba a gravação inteira.
 
-**Exercício do cargo.** Além da vigência, a pessoa precisa de cadastro e vínculo ativos no setor e não pode ter o lado oposto do BUSP. Perder qualquer um desses tira o exercício na hora, sem apagar o cargo. A tela Cargos avisa o mestre.
+**Exercício do cargo.** Além da vigência, a pessoa precisa de cadastro e vínculo ativos no setor e não pode ter o lado oposto do BUSP. Perder qualquer um desses tira o exercício na hora, sem apagar o cargo.
+
+Quem substitui precisa de mais duas coisas, também conferidas a cada uso:
+
+- estar ligada a uma titular **do mesmo setor e em vigência** naquele instante. O afastamento da titular não encerra a vigência dela;
+- não ter bloqueio pessoal (0) em nenhum serviço do setor. O bloqueio dado depois da indicação suspende a substituição inteira naquele setor. Retirado o bloqueio, a mesma indicação volta a valer.
+
+A regra está num lugar só, `impedimentoDoCargo` (`worker/banco/ate-regras.mjs`), usada pela guarda da gravação, pela consulta, pelas telas e pela observação. As consultas devolvem o campo `impedimento`: vazio, `SEM_VINCULO`, `CHEFIA_FORA_DO_PERIODO`, `BLOQUEIO_PESSOAL` ou `FUNCOES_INCOMPATIVEIS`. Ele não diz qual serviço nem qual regra.
+
+**Adiar a chefia.** `ATE.CHEFIA.GRAVAR` recusa (`SUBSTITUICAO_ANTES_DA_CHEFIA`) o novo início que deixaria uma substituição em vigor ou programada, no todo ou em parte, antes da chefia. Encurtar pelo fim continua cortando a substituição na mesma gravação.
 
 ## 4. Trava entre Graduação e Contabilidade
 
@@ -52,6 +61,10 @@ A parte de `ACE.PORTAL.CONFIGURAR` só entra com a chave ligada.
 ## 5. Gravação, repetição e conflito
 
 As escritas usam o caminho comum do portal ([INTEGRIDADE_E_CONCORRENCIA.md](../../INTEGRIDADE_E_CONCORRENCIA.md)): um lote por gravação, `execucao_id` para repetir sem duplicar, versão para recusar tela antiga (`VERSAO_SUPERADA`), evento na auditoria e linha em `ate_historico`. Lote com um item recusado não grava nenhum.
+
+**Repetição.** O mesmo `execucao_id` com o mesmo conteúdo responde `REPETICAO` e o resultado funcional da primeira vez, mesmo que outra pessoa tenha mudado o registro depois. Nada é gravado de novo. A autorização de agora é conferida antes. Num registro, a versão é a enviada mais um, porque a guarda só gravou com ela em vigor. Nas listas, o setor e todos os itens são refeitos do `ate_historico` até a última linha daquela execução. O estado atual vem sempre da consulta.
+
+**Leitura da observação.** `ATE.OBSERVACAO.CONSULTAR` devolve `totais`, `grupos` e `ocorrencias` do período inteiro e até 100 `linhas`. `proxima` traz a posição para pedir a parte seguinte em `depois`. A ordem é a decisão e a identidade da linha, que não mudam com a contagem. A janela fica presa ao dia em que a leitura começou.
 
 ## 6. Dependências
 

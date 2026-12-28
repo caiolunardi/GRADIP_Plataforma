@@ -10,7 +10,7 @@
 // caso que depende deles vira SEM_DADOS, nunca recusa prevista.
 import {primeira} from './d1.mjs';
 import {ALCANCE,OBSERVADOS} from './alcance-declaracoes.mjs';
-import {PESSOA_DA_CONTA,caminhoDaColuna,nivelPorRegra,exerceCargo,fatosDoDestinoSql,destinoPrevisto} from './ate-regras.mjs';
+import {PESSOA_DA_CONTA,caminhoDaColuna,nivelPorRegra,emVigor,impedimentoDoCargo,exerceCargo,fatosDoDestinoSql,destinoPrevisto} from './ate-regras.mjs';
 import {mestreDaConta} from './portal-politica.mjs';
 import {somarObservacao} from './modulos/ate.mjs';
 
@@ -31,10 +31,10 @@ function fatosSql({declaracao:d,servico}){
  const desde=local?OBJETOS[local.objeto].desde:null;
  const conta=`'mestre',${mestreDaConta},'conta_de_setor',EXISTS(SELECT 1 FROM ace_identidades WHERE id=$conta AND unidade_id IS NOT NULL),'pessoa',${PESSOA_DA_CONTA}`;
  if(!servico)return `SELECT json_object(${conta}) AS fatos`;
- const cargo=p=>`EXISTS(SELECT 1 FROM ate_chefias AS cx WHERE cx.unidade_id=v.unidade_id AND cx.papel='${p}' AND cx.inicio_em<=${t} AND (cx.fim_em IS NULL OR ${t}<cx.fim_em) AND ${exerceCargo('cx.pessoa_id','v.unidade_id',p,t)})`;
+ const comChefia=`EXISTS(SELECT 1 FROM ate_chefias AS cx WHERE cx.unidade_id=v.unidade_id AND ${emVigor('cx',t)} AND ${impedimentoDoCargo('cx',t)} IS NULL)`;
  return `SELECT json_object(${conta},'setor',v.unidade_id,'nivel',${nivelPorRegra(PESSOA_DA_CONTA,caminhoDaColuna('s.menu_id'))},
   'cargo',CASE WHEN ${exerceCargo(PESSOA_DA_CONTA,'v.unidade_id','TITULAR',t)} THEN 'TITULAR' WHEN ${exerceCargo(PESSOA_DA_CONTA,'v.unidade_id','SUBSTITUTA',t)} THEN 'SUBSTITUTA' END,
-  'setor_com_chefia',${cargo('TITULAR')} OR ${cargo('SUBSTITUTA')},'pedido_desde',${desde??'NULL'},
+  'setor_com_chefia',${comChefia},'pedido_desde',${desde??'NULL'},
   'destino',json(${fatosDoDestinoSql({t,quando:desde?`coalesce(${desde},${t})`:t})})) AS fatos
   FROM ate_servicos AS s JOIN ate_vw_servico_setor AS v ON v.servico_codigo=s.codigo WHERE s.codigo=$servico`;
 }

@@ -1,6 +1,6 @@
 # Sistema de chamados
 
-**28/12/2026.** A Frente A foi aceita e integrada à `main` em 27/12 ([PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153)), sem publicação. A [etapa 1A](etapa-1a/README.md) está implementada e em revisão. Retome pela [rodada 231](../../Contexto/rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md). Nada foi publicado, nenhuma chave foi ligada e a semana de observação está pendente. Frentes B e C, etapa 1B e seguintes não estão autorizadas.
+**28/12/2026.** A Frente A foi aceita e integrada à `main` em 27/12 ([PR #153](https://github.com/caiolunardi/GRADIP_Plataforma/pull/153)), sem publicação. A [etapa 1A](etapa-1a/README.md) está implementada, com os quatro achados da revisão corrigidos, e volta para a revisão independente. Retome pela [rodada 232](../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md). Nada foi publicado, nenhuma chave foi ligada e a semana de observação está pendente. Frentes B e C, etapa 1B e seguintes não estão autorizadas.
 
 | Documento | Para quê |
 | --- | --- |

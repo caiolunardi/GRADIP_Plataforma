@@ -158,7 +158,10 @@ export function criarServico({ env, db, extras = [], agora = () => new Date().to
     if (d.resposta === 'SUCESSO' && plano.devolver) saida.devolvido = plano.devolver;
     if (d.resposta === 'SUCESSO' || (d.resposta === 'REPETICAO' && d.registrado === 'SUCESSO')) await depoisDoFato(plano,d.entidade ?? uw.p.entidade);
     if (def.resultado && (d.resposta === 'SUCESSO' || (d.resposta === 'REPETICAO' && d.registrado === 'SUCESSO'))) {
-      saida.resultado = await def.resultado(db, d.entidade ?? uw.p.entidade, d.leituras);
+      // O quarto argumento diz se é repetição, com os dados desta execução: quem
+      // precisa devolver o resultado da primeira vez, e não o que está gravado
+      // agora, refaz a resposta a partir dele.
+      saida.resultado = await def.resultado(db, d.entidade ?? uw.p.entidade, d.leituras, { repetida: d.resposta === 'REPETICAO', p: uw.p });
     }
     return saida;
   }

@@ -2,7 +2,9 @@
 // destinos com o portal montado e o Worker de verdade, num D1 local novo, só
 // com pessoas inventadas. Jornadas da maquete: MES-1 a MES-4, CHE-4 a CHE-7 e
 // SUB-1, mais a chave desligada, o conflito, a rede que cai, o teclado, os
-// dois temas e o celular.
+// dois temas e o celular. Correção CHAMADOS-COR-1A01: chefia adiada para depois
+// da substituição, bloqueio depois da indicação, gravação repetida depois de
+// outra mudança e a observação com muitas linhas.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -12,14 +14,16 @@ import {iniciarLocal} from '../trt-demo/iniciar-local.mjs';
 import {RAIZ} from '../trt-demo/construir.mjs';
 import {fixtureGoogle,instalarGoogleLocal} from '../../tests/trt/piloto-google-fixture.mjs';
 import {fixture,loteFicticio,cadastroFicticio} from './fixture-local.mjs';
+import {PERMITIDOS,RECUSA,semear} from '../../tests/banco/apoio/observacao.mjs';
 import {planejar,hash,sqlInicio,sqlLimpeza,montarCarga,sqlFecho,conferirCarga,idEstavel} from './importacao.mjs';
 const PRINTS=process.env.GRADIP_CARGOS_SCREENSHOT_DIR;
 const EDITA={'gerenciador-trancamento':2,'gerenciador-trancamento-parcial':2,'gerenciador-exclusao':2,'gerenciador-habilitacoes':2,'gerenciador-intercambio':2,diplomas:2};
-const PESSOAS={ana:['Ana Fictícia','chefia.ensaio@usp.br','GRADIP'],bruno:['Bruno Fictício','substituta.ensaio@usp.br','GRADIP'],carla:['Carla Fictícia','servidora.ensaio@usp.br','GRADIP'],elisa:['Elisa Fictícia','contabil.ensaio@usp.br','CTBF']};
+const PESSOAS={ana:['Ana Fictícia','chefia.ensaio@usp.br','GRADIP'],bruno:['Bruno Fictício','substituta.ensaio@usp.br','GRADIP'],carla:['Carla Fictícia','servidora.ensaio@usp.br','GRADIP'],elisa:['Elisa Fictícia','contabil.ensaio@usp.br','CTBF'],fabio:['Fábio Fictício','secretaria.ensaio@usp.br','CTBF']};
 const id=k=>idEstavel('cargos-'+k);
 const dia=(n,base)=>new Date(Date.parse(base)+n*86400000).toISOString();
 const br=iso=>new Date(iso).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});
 const iso=i=>new Date(i).toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+const meiaNoite=i=>new Date(iso(i)+'T00:00:00-03:00').toISOString();
 
 // O relógio do banco e o do Worker andam juntos, pelo teste.
 async function preparar(db,agora){
@@ -137,6 +141,17 @@ test('Cargos e Serviços e destinos: chave desligada, jornadas da administraçã
  assert.equal(await janela(m).getByLabel('Nome do cargo').inputValue(),'Nome da primeira janela','a edição não se perde');assert.match(await m.locator('tr[data-chefia]').innerText(),/Nome da segunda janela/,'a lista mostra o que está gravado');
  await janela(m).getByRole('button',{name:'Salvar mudança'}).click();await ok(m,'Mudança salva.');assert.match(await m.locator('tr[data-chefia]').innerText(),/Nome da primeira janela/);await m2.context().close();
 
+ // ---- Adiar a chefia não deixa a substituição para trás (COR-1A01, achado 01) ----
+ {const x=await api(m,'ACE.PORTAL.CONFIGURAR',{id:id('fabio'),tipo:'PESSOA',regras:{'painel-financeiro':2},versao:0,config_nova_id:id('regrafabio')});assert.equal(x.resposta,'SUCESSO',JSON.stringify(x));}
+ await m.getByRole('button',{name:'Definir chefia de CTBF'}).click();await janela(m).getByLabel('Pessoa',{exact:true}).selectOption({label:'Elisa Fictícia'});await janela(m).getByLabel('Começa em').fill(iso(dia(5,relogio)));await janela(m).getByRole('button',{name:'Definir chefia',exact:true}).click();await ok(m,'Chefia definida.');
+ const chefiaElisa=async()=>c.db.prepare('SELECT id,versao,inicio_em FROM ate_chefias WHERE pessoa_id=?1').bind(id('elisa')).first(),original=await chefiaElisa();
+ {const x=await api(m,'ATE.CHEFIA.SUBSTITUIR',{acao:'INDICAR',id:id('subfabio'),versao:0,unidade_id:setor.CTBF,titular_chefia_id:original.id,pessoa_id:id('fabio'),inicio:meiaNoite(dia(6,relogio)),fim:meiaNoite(dia(9,relogio))});assert.equal(x.resposta,'SUCESSO',JSON.stringify(x));}
+ await m.reload();await m.getByRole('button',{name:'Mudar a chefia de CTBF'}).click();await janela(m).getByLabel('Começa em').fill(iso(dia(7,relogio)));
+ assert.match(await janela(m).locator('.ate-efeito').innerText(),new RegExp(`Deste jeito não dá para salvar: a substituição de Fábio Fictício começa em ${br(dia(6,relogio))}`));
+ await janela(m).getByRole('button',{name:'Salvar mudança'}).click();await janela(m).locator('[data-ate-erro]').filter({hasText:'Há substituição marcada para antes do novo início da chefia.'}).waitFor();assert.deepEqual(await chefiaElisa(),original,'nada mudou');
+ assert.equal(await janela(m).getByLabel('Começa em').inputValue(),iso(dia(7,relogio)),'a escolha continua na tela');await olhar(m,'cargos-6-adiamento-recusado');
+ await janela(m).getByLabel('Começa em').fill(iso(dia(6,relogio)));assert.match(await janela(m).locator('.ate-efeito').innerText(),/Elisa Fictícia continua na chefia de CTBF/);await janela(m).getByRole('button',{name:'Salvar mudança'}).click();await ok(m,'Mudança salva.');assert.equal((await chefiaElisa()).inicio_em,meiaNoite(dia(6,relogio)));
+
  // ---- Chefia (CHE) ----
  const a=await entrar('ana',equipe,'servicos-destinos');await a.getByRole('heading',{level:2,name:'GRADIP · Serviço fictício'}).waitFor();
  assert.ok((await menu(a)).includes('Serviços e destinos'));assert.equal((await menu(a)).includes('Cargos'),false);
@@ -179,8 +194,32 @@ test('Cargos e Serviços e destinos: chave desligada, jornadas da administraçã
  {const x=await api(s,'ATE.CONFIG.CONSULTAR',{unidade_id:setor.GRADIP});assert.equal(x.motivo,'SEM_CARGO_NO_SETOR');}
  await andar(dia(1,inicio));s=await entrar('bruno',equipe,'servicos-destinos');await s.getByText('Você está substituindo a chefia deste setor').waitFor();await olhar(s,'substituta-1-no-periodo');
  await aba(s,'Substituição da chefia');await s.getByText('Só a chefia ou a administração do portal indica').waitFor();assert.equal(await s.getByRole('button',{name:/Indicar substituição|Mudar a substituição|Encerrar a substituição/}).count(),0);
- {const x=await api(s,'ATE.CHEFIA.SUBSTITUIR',{acao:'ENCERRAR',id:(await c.db.prepare("SELECT id FROM ate_chefias WHERE papel='SUBSTITUTA'").first()).id,versao:1,unidade_id:setor.GRADIP});assert.equal(x.resposta,'NEGADO');}
+ {const x=await api(s,'ATE.CHEFIA.SUBSTITUIR',{acao:'ENCERRAR',id:(await c.db.prepare("SELECT id FROM ate_chefias WHERE papel='SUBSTITUTA' AND pessoa_id=?1").bind(id('bruno')).first()).id,versao:1,unidade_id:setor.GRADIP});assert.equal(x.resposta,'NEGADO');}
  await aba(s,'Prazos');await s.getByLabel('Prazo do setor, em dias úteis').fill('15');await s.getByRole('button',{name:'Salvar prazo do setor'}).click();await ok(s,'Prazo do setor salvo.');
+
+ // ---- Repetir depois de outra mudança: recibo da primeira, tela com o que vale (COR-1A01, achado 03) ----
+ const a1=await entrar('ana',equipe,'servicos-destinos'),m1=await entrar('mestre',equipe,'cargos'),prazoDe=p=>p.getByLabel('Prazo do setor, em dias úteis');await aba(a1,'Prazos');await prazoDe(a1).fill('20');
+ await a1.route('**/api/operacoes/ATE.PARAMETRO.GRAVAR',async r=>{await r.fetch();await r.abort();},{times:1});await a1.getByRole('button',{name:'Salvar prazo do setor'}).click();await a1.locator('[data-ate-erro]').filter({hasText:'se a primeira tentativa tiver sido gravada, nada se repete'}).waitFor();
+ const versaoDoPrazo=async()=>(await c.db.prepare("SELECT versao,valor FROM ate_parametros WHERE parametro_codigo='PRAZO_SETOR' AND fim_em IS NULL").first()),gravada=await versaoDoPrazo();assert.equal(gravada.valor,20);
+ {const x=await api(m1,'ATE.PARAMETRO.GRAVAR',{unidade_id:setor.GRADIP,itens:[{id:id('prazo25'),parametro:'PRAZO_SETOR',versao:gravada.versao,valor:25}]});assert.equal(x.resposta,'SUCESSO',JSON.stringify(x));}
+ const repetida=a1.waitForResponse(r=>r.url().endsWith('/ATE.PARAMETRO.GRAVAR'));await a1.getByRole('button',{name:'Salvar prazo do setor'}).click();
+ {const x=await (await repetida).json();assert.deepEqual([x.resposta,x.resultado],['REPETICAO',{unidade_id:setor.GRADIP,itens:[{parametro:'PRAZO_SETOR',versao:gravada.versao}]}],'o recibo é o da primeira vez');}
+ await ok(a1,'A primeira tentativa já tinha entrado, então nada foi repetido. Depois dela houve outra mudança, e a tela mostra a mais nova.');assert.equal(await prazoDe(a1).inputValue(),'25');assert.deepEqual(await versaoDoPrazo(),{versao:gravada.versao+1,valor:25});await olhar(a1,'destinos-6-repeticao');
+
+ // ---- Bloqueio depois da indicação (COR-1A01, achado 02) ----
+ const bloqueio=async(regras,versao)=>{const x=await api(m1,'ACE.PORTAL.CONFIGURAR',{id:id('bruno'),tipo:'PESSOA',regras,versao,config_nova_id:id('regrabruno')});assert.equal(x.resposta,'SUCESSO',JSON.stringify(x));};
+ await bloqueio({'gerenciador-trancamento':0},0);
+ // A tela que já estava aberta não grava: a sessão terminou com a mudança de permissão.
+ await prazoDe(s).fill('30');await s.getByRole('button',{name:'Salvar prazo do setor'}).click();await s.getByText('Sua sessão terminou.').first().waitFor();
+ // Com login novo, falta o exercício do cargo, e a pessoa lê o motivo.
+ s=await entrar('bruno',equipe,'servicos-destinos');await s.getByText('Sua substituição em GRADIP · Serviço fictício está sem efeito: há um bloqueio seu em um serviço do setor.').waitFor();assert.equal(await s.getByRole('tab').count(),0,'o painel não abre');await olhar(s,'substituta-2-bloqueada');
+ for(const [codigo,dados] of [['ATE.CONFIG.CONSULTAR',{unidade_id:setor.GRADIP}],['ATE.PARAMETRO.GRAVAR',{unidade_id:setor.GRADIP,itens:[{id:id('prazo30'),parametro:'PRAZO_SETOR',versao:gravada.versao+1,valor:30}]}]])assert.equal((await api(s,codigo,dados)).motivo,'SEM_CARGO_NO_SETOR',codigo);
+ assert.equal((await versaoDoPrazo()).valor,25);
+ // A chefia e a administração veem a cobertura a ajustar, sem o nome do serviço bloqueado.
+ await a1.reload();await a1.getByText('A substituição da chefia por Bruno Fictício está sem efeito.').waitFor();await aba(a1,'Substituição da chefia');const daCobertura=await a1.locator('tr[data-substituicao]').innerText();assert.match(daCobertura,/Bruno Fictício[\s\S]*Tem bloqueio em um serviço do setor\.[\s\S]*Sem efeito/);assert.equal(daCobertura.includes(TT),false);await olhar(a1,'destinos-7-cobertura-sem-efeito');
+ await m1.reload();await m1.locator('tr[data-chefia]').filter({hasText:'Bruno Fictício'}).filter({hasText:'Tem bloqueio em um serviço do setor.'}).waitFor();
+ // Sem o bloqueio, a mesma indicação volta a valer.
+ await bloqueio({},1);s=await entrar('bruno',equipe,'servicos-destinos');await s.getByText('Você está substituindo a chefia deste setor').waitFor();
  await andar(dia(4,inicio));s=await entrar('bruno',equipe,'servicos-destinos');await s.getByText('A sua substituição em GRADIP').waitFor();assert.equal(await s.getByRole('tab').count(),0,'terminou sozinha');
 
  // ---- Sem cargo ----
@@ -190,6 +229,23 @@ test('Cargos e Serviços e destinos: chave desligada, jornadas da administraçã
  const antes=await api(k,'TRT.PEDIDOS.LISTAR',{estado:'PENDENTE',pagina:0,termo:''});assert.equal(antes.resposta,'SUCESSO',JSON.stringify(antes));
  const m4=await entrar('mestre',equipe,'cargos');await aba(m4,'Observação');await m4.locator('tr[data-decisao-linha]').first().waitFor();
  const listar=m4.locator('tr').filter({hasText:'TRT.PEDIDOS.LISTAR'}).filter({hasText:'Servidor(a)'});assert.match(await listar.first().innerText(),/Veria só a própria fila[\s\S]*Esperado/);assert.equal((await m4.locator('.ate-painel').innerText()).includes('Carla'),false,'sem nome de quem atendeu');await olhar(m4,'cargos-5-observacao');
+ // Muitas linhas (COR-1A01, achado 04): 500 grupos permitidos, com duas ocorrências cada, e uma recusa de três dias atrás.
+ const limpar=()=>c.db.prepare('DELETE FROM ate_observacoes').run(),hoje={dia:iso(relogio),instante:relogio};await limpar();await semear(c.db,PERMITIDOS.slice(0,500).map(l=>({...l,quantidade:2})),hoje);await semear(c.db,[RECUSA],{dia:iso(dia(-3,relogio)),instante:dia(-3,relogio)});
+ const totais=()=>m4.locator('.ate-totais li').evaluateAll(l=>Object.fromEntries(l.map(x=>[x.dataset.decisao,x.querySelector('strong').textContent]))),lista=m4.locator('[data-ate-lista]'),recusas=m4.locator('tr[data-decisao-linha="RECUSARIA"]'),maisLinhas=m4.locator('#ate-obs-mais'),linhasNaTela=()=>m4.locator('tr[data-decisao-linha]').count(),MIL={RECUSARIA:'1',SEM_DADOS:'0',FILTRARIA:'0',JA_NEGADO:'0',PERMITIRIA:'1.000'};
+ await m4.getByRole('button',{name:'Atualizar'}).click();await lista.filter({hasText:'1.001 ocorrências'}).waitFor();assert.deepEqual(await totais(),MIL);assert.match(await lista.innerText(),/Lista parcial: 100 de 501 linhas\. O que mudaria para alguém já está todo aqui/);
+ assert.equal(await recusas.count(),1);assert.equal(await recusas.isVisible(),true,'a recusa rara aparece sem abrir nada');assert.match(await recusas.innerText(),/TRT\.PEDIDO\.CONCLUIR/);await olhar(m4,'cargos-7-observacao-parcial');
+ // Só com o teclado: o grupo aberto continua aberto, o foco fica no botão e termina no fim da lista.
+ await m4.locator('[data-ate-iguais] summary').focus();await m4.keyboard.press('Enter');await maisLinhas.focus();
+ for(const n of [200,300,400,500]){await m4.keyboard.press('Enter');await lista.filter({hasText:`${n} de 501`}).waitFor();assert.equal(await m4.evaluate(()=>document.activeElement.id),'ate-obs-mais','o foco continua no botão');assert.equal(await m4.locator('[data-ate-iguais]').evaluate(d=>d.open),true);assert.deepEqual(await totais(),MIL);}
+ // A rede cai no meio: a lista fica, e a mesma página pode ser pedida de novo.
+ await m4.route('**/api/operacoes/ATE.OBSERVACAO.CONSULTAR',r=>r.abort(),{times:1});await m4.keyboard.press('Enter');await m4.getByText('O que já apareceu continua na tela.').waitFor();assert.equal(await linhasNaTela(),500);await m4.getByRole('button',{name:'Tentar de novo'}).focus();await m4.keyboard.press('Enter');
+ await lista.filter({hasText:'Lista completa: 501 linhas.'}).waitFor();assert.equal(await linhasNaTela(),501);assert.equal(await m4.evaluate(()=>'ateFim' in document.activeElement.dataset),true,'o foco vai para o fim da lista');assert.deepEqual(await totais(),MIL);
+ // Hoje não tem a recusa; a resposta atrasada de outro período não entra na tela.
+ let soltar;const segurar=new Promise(r=>{soltar=r;});await m4.route('**/api/operacoes/ATE.OBSERVACAO.CONSULTAR',async r=>{await segurar;await r.continue();},{times:1});
+ await m4.getByRole('button',{name:'30 dias'}).click();await m4.getByText('Carregando a observação…').waitFor();await m4.getByRole('button',{name:'Hoje'}).click();await lista.filter({hasText:'1.000 ocorrências'}).waitFor();const atrasada=m4.waitForResponse(r=>r.url().endsWith('/ATE.OBSERVACAO.CONSULTAR'));soltar();await atrasada;await m4.waitForTimeout(200);
+ assert.deepEqual(await totais(),{...MIL,RECUSARIA:'0'});assert.equal(await m4.getByRole('button',{name:'Hoje'}).getAttribute('aria-pressed'),'true');assert.equal(await recusas.count(),0);await m4.getByText('Nada a conferir neste período').waitFor();
+ // Período vazio e falha de leitura são telas diferentes.
+ await limpar();await m4.getByRole('button',{name:'Atualizar'}).click();await m4.getByText(`Nada foi observado desde ${br(relogio)}.`).waitFor();await m4.route('**/api/operacoes/ATE.OBSERVACAO.CONSULTAR',r=>r.abort(),{times:1});await m4.getByRole('button',{name:'Atualizar'}).click();await m4.getByRole('alert').filter({hasText:'Não foi possível carregar a observação.'}).waitFor();assert.equal(await m4.getByText('Nada foi observado').count(),0);
  await aba(m4,'Histórico');assert.match(await m4.locator('.ate-painel').innerText(),/Prazo do setor: de 12 para 15 dias úteis\.[\s\S]*em substituição à chefia/);
 
  // ---- Volta à chave desligada: some da tela, fica no banco ----

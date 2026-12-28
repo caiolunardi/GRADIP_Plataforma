@@ -1,8 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
+## Chamados — correções da etapa 1A, rodada 232 (28/12/2026)
+
+A revisão independente da 1A apontou quatro achados no `6917c32`. Os quatro foram corrigidos no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho: vigência da substituição ao adiar a chefia, bloqueio pessoal dado depois da indicação, repetição de gravação e totais da observação. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** Falta a nova revisão independente e o aceite do responsável. **Parar aqui.** [Registro da rodada](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
+
 ## Chamados — etapa 1A, rodada 231 (28/12/2026)
 
-Implementada a [etapa 1A](../docs/chamados/etapa-1a/README.md): telas **Cargos** e **Serviços e destinos** no portal da equipe, 13 operações do módulo `ate`, migration 0081 só de acréscimo, inventário das 202 operações e a regra de alcance em observação. Tudo atrás da chave `CHAMADOS_1A`, desligada por padrão. Com ela desligada, o portal segue igual. **Candidata para revisão, em PR de rascunho; nada publicado.** Adaptador sem mudança. Falta a revisão independente do GPT, o aceite do responsável e, em janela autorizada, a [semana de observação](../docs/chamados/etapa-1a/OBSERVACAO.md). **Parar aqui.** Não iniciar 1B, Frentes B ou C. [Registro da rodada](rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md).
+Implementada a [etapa 1A](../docs/chamados/etapa-1a/README.md): telas **Cargos** e **Serviços e destinos** no portal da equipe, 13 operações do módulo `ate`, migration 0081 só de acréscimo, inventário das 202 operações e a regra de alcance em observação. Tudo atrás da chave `CHAMADOS_1A`, desligada por padrão. Com ela desligada, o portal segue igual. **Candidata para revisão, em PR de rascunho; nada publicado.** Adaptador sem mudança. A revisão independente pediu as correções da rodada 232, acima. Falta o aceite do responsável e, em janela autorizada, a [semana de observação](../docs/chamados/etapa-1a/OBSERVACAO.md). Não iniciar 1B, Frentes B ou C. [Registro da rodada](rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md).
 
 ## Chamados — Frente A, rodadas 229 e 230 (27/12/2026)
 

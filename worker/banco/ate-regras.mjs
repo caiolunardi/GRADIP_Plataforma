@@ -70,11 +70,28 @@ export function incompativel(p,u,outroCargo,opcoes={}){
  return `(${LADOS.map(l=>`(${setorNoLado(u,l,opcoes)} AND (${setorNoLado(u,OUTRO_LADO[l],opcoes)} OR ${nivelPorRegra(p,caminhoDoMenu(MENU_DO_LADO[OUTRO_LADO[l]]),opcoes)}>=1 OR EXISTS(SELECT 1 FROM ate_chefias AS co WHERE co.pessoa_id=${p} AND ${outroCargo('co')} AND ${setorNoLado('co.unidade_id',OUTRO_LADO[l],opcoes)})))`).join(' OR ')})`;
 }
 
+// ---- Bloqueio pessoal no setor (CAR-R05) ----
+// Regra pessoal 0 em algum serviço do setor. Impede a indicação e, se vier
+// depois dela, suspende a substituição inteira. Só o 0 conta: nível 1 ou falta
+// de regra não suspendem.
+export const SERVICOS_DO_SETOR=u=>`ate_vw_servico_setor AS v JOIN ate_servicos AS s ON s.codigo=v.servico_codigo WHERE v.unidade_id=${u}`;
+export const bloqueadaNoSetor=(p,u)=>`EXISTS(SELECT 1 FROM ${SERVICOS_DO_SETOR(u)} AND ${regraPessoal(p,caminhoDaColuna('s.menu_id'))}=0)`;
+
 // ---- Cargo em exercício e papel da conta no setor ($setor) ----
-// Além da vigência, exige o vínculo ativo no setor e refaz a trava a cada
-// uso: quem ganhou o outro lado por outro caminho perde o exercício do cargo
-// até o mestre resolver.
-export const exerceCargo=(p,u,papel,t)=>`(EXISTS(SELECT 1 FROM ate_chefias AS ce WHERE ce.unidade_id=${u} AND ce.pessoa_id=${p} AND ce.papel='${papel}' AND ${emVigor('ce',t)}) AND ${vinculoNoSetor(p,u)} AND NOT ${incompativel(p,u,a=>emVigor(a,t))})`;
+// Por que uma linha a de ate_chefias, dentro do período dela, não vale no
+// instante t; NULL quando vale. É a única definição: a guarda, a pré-checagem,
+// as telas e a observação usam esta, a cada uso e com o estado do banco.
+//  - SEM_VINCULO: sem vínculo ativo no setor;
+//  - CHEFIA_FORA_DO_PERIODO: a substituição não está dentro da vigência de uma
+//    titular do mesmo setor (o afastamento da titular não encerra a vigência);
+//  - BLOQUEIO_PESSOAL: a substituta tem bloqueio em serviço do setor;
+//  - FUNCOES_INCOMPATIVEIS: ganhou o outro lado da 2ª via do BUSP.
+// papel, quando já se sabe, só evita SQL que não se aplica à titular.
+export function impedimentoDoCargo(a,t,papel=null){
+ const daSubstituta=papel==='TITULAR'?'':` WHEN ${a}.papel='SUBSTITUTA' AND NOT EXISTS(SELECT 1 FROM ate_chefias AS ti WHERE ti.id=${a}.titular_chefia_id AND ti.papel='TITULAR' AND ti.unidade_id=${a}.unidade_id AND ${emVigor('ti',t)}) THEN 'CHEFIA_FORA_DO_PERIODO' WHEN ${a}.papel='SUBSTITUTA' AND ${bloqueadaNoSetor(`${a}.pessoa_id`,`${a}.unidade_id`)} THEN 'BLOQUEIO_PESSOAL'`;
+ return `(CASE WHEN NOT ${vinculoNoSetor(`${a}.pessoa_id`,`${a}.unidade_id`)} THEN 'SEM_VINCULO'${daSubstituta} WHEN ${incompativel(`${a}.pessoa_id`,`${a}.unidade_id`,x=>emVigor(x,t))} THEN 'FUNCOES_INCOMPATIVEIS' END)`;
+}
+export const exerceCargo=(p,u,papel,t)=>`EXISTS(SELECT 1 FROM ate_chefias AS ce WHERE ce.unidade_id=${u} AND ce.pessoa_id=${p} AND ce.papel='${papel}' AND ${emVigor('ce',t)} AND ${impedimentoDoCargo('ce',t,papel)} IS NULL)`;
 export const papelNoSetor=t=>`(CASE WHEN ${exerceCargo(PESSOA_DA_CONTA,'$setor','TITULAR',t)} THEN 'TITULAR' WHEN ${exerceCargo(PESSOA_DA_CONTA,'$setor','SUBSTITUTA',t)} THEN 'SUBSTITUTA' WHEN ${mestreDaConta} THEN 'MESTRE' END)`;
 // Quem pode indicar substituição: a titular em exercício ou o mestre. Quem
 // substitui não indica outra pessoa (CAR-R05).

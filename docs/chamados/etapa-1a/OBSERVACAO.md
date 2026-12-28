@@ -35,7 +35,14 @@ Se um papel não agir na semana, o relatório diz "não medido". Não completar 
 
 ## Leitura diária
 
-Em **Cargos**, aba **Observação**, período **Hoje**. Anotar os cinco totais e cada linha que não seja "Continuaria igual".
+Em **Cargos**, aba **Observação**, período **Hoje**.
+
+1. Anotar os cinco totais. Eles somam o período inteiro, mesmo quando a lista ainda está em parte.
+2. Ler a frase logo abaixo dos totais. **Lista completa** quer dizer que todas as linhas estão na tela. **Lista parcial** diz quantas faltam e se falta alguma que mudaria algo para alguém.
+3. Anotar cada linha que não seja "Continuaria igual". Elas vêm sempre primeiro, começando por "Passaria a ser recusado". Se a frase disser que ainda faltam, usar **Mostrar mais** até não faltar.
+4. Conferir se o total de "Passaria a ser recusado" bate com a soma das linhas desse tipo. Uma recusa só, no meio de milhares de atendimentos iguais, é o caso que mais interessa.
+
+A lista vem em partes de 100 linhas, na mesma ordem toda vez. Se o portal estiver em uso, os números podem subir durante a leitura e a tela avisa. **Atualizar** relê desde o começo. Uma mensagem de falha não é um dia vazio: tentar de novo antes de anotar zero.
 
 | O que aparece | O que é | O que fazer |
 |---|---|---|

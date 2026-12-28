@@ -57,6 +57,9 @@
 .ate-totais strong{font-size:1.25rem;font-variant-numeric:tabular-nums}
 .ate-totais span{font-weight:650;font-size:.875rem}
 .ate-totais small{color:var(--v3-ink-secondary);line-height:1.4}
+.ate-continua{display:flex;justify-content:center}
+.ate-continua [aria-disabled="true"]{cursor:progress;opacity:.7}
+.ate-painel [data-ate-fim]:focus{outline:3px solid var(--v3-focus);outline-offset:4px;border-radius:var(--v3-r-xs)}
 
 @media (max-width:1100px){.ate-etapa{grid-template-columns:minmax(0,1fr)}}
 /* No celular cada linha vira um cartão, com o nome da coluna em cada dado. */

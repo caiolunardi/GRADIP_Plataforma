@@ -1,6 +1,6 @@
 import {esc} from '../ui/escape.js';
 import {trtConfig} from './trancamento-total.js';
-import {criarTelaAte,mensagem,avisosDaTela,semDados,janela,avisoDaEtapa,abas,tabela,vazio,botao,campo,campoData,opcao,opcoesDePessoas,efeito,selo,historico,periodo,dataBr,dataHora,diaDe,ultimoDia,br,inicioEscolhido,inicioDoDia,fimDoDia} from '../ui/ate.js';
+import {criarTelaAte,mensagem,avisosDaTela,semDados,janela,avisoDaEtapa,abas,tabela,vazio,botao,campo,campoData,opcao,opcoesDePessoas,efeito,selo,seloDoCargo,alertaDoCargo,historico,periodo,dataBr,dataHora,diaDe,ultimoDia,br,inicioEscolhido,inicioDoDia,fimDoDia} from '../ui/ate.js';
 
 // Cargos (chamados, etapa 1A): tela da administração do portal. Define a
 // chefia de cada setor, o setor que cuida de cada serviço, os pareceristas e
@@ -17,10 +17,9 @@ const nomeDoServico=d=>c=>d.servicos.find(s=>s.codigo===c)?.nome??c;
 // ---- Chefias ----
 function linhaDeChefia(u,c,d){
  const subs=abertas(d.chefias).filter(x=>x.papel==='SUBSTITUTA'&&x.titular_chefia_id===c.id);
- const alerta=!c.no_setor?'Sem vínculo ativo neste setor. O cargo fica sem efeito até o vínculo voltar.':c.incompativel?'Tem acesso dos dois lados da 2ª via do BUSP (Graduação e Financeiro). O cargo fica sem efeito até isso ser resolvido.':'';
  return {atributos:`data-chefia="${esc(c.id)}"`,celulas:[`${esc(u.sigla)}<small>${esc(u.nome)}</small>`,
-  `<strong>${esc(c.pessoa??'Pessoa retirada do cadastro')}</strong><small>${esc(c.nome??'')}</small>${subs.map(x=>`<small>Substituição: ${esc(x.pessoa)}, ${esc(periodo(x.inicio,x.fim))}</small>`).join('')}${alerta?`<small class="ate-alerta">${esc(alerta)}</small>`:''}`,
-  esc(periodo(c.inicio,c.fim)),selo(c.situacao),
+  `<strong>${esc(c.pessoa??'Pessoa retirada do cadastro')}</strong><small>${esc(c.nome??'')}</small>${alertaDoCargo(c)}${subs.map(x=>`<small>Substituição: ${esc(x.pessoa)}, ${esc(periodo(x.inicio,x.fim))}</small>${alertaDoCargo(x)}`).join('')}`,
+  esc(periodo(c.inicio,c.fim)),seloDoCargo(c),
   `${botao('editar-chefia','Mudar',{extra:`data-id="${esc(c.id)}"`,rotulo:`Mudar a chefia de ${u.sigla}`})} ${botao('encerrar-chefia','Encerrar',{extra:`data-id="${esc(c.id)}"`,rotulo:`Encerrar a chefia de ${u.sigla}`})}`]};
 }
 function chefias(d){
@@ -44,13 +43,15 @@ function janelaChefia(s){
  const programada=c?.situacao==='PROGRAMADA',pessoas=u?doSetor(d,u.id):[];
  const quem=c?c.pessoa:pessoas.find(p=>p.id===v.pessoa)?.nome;
  const inicio=v.inicio??(c?diaDe(c.inicio):hojeDe(d)),fim=v.fim??(c?ultimoDia(c.fim):'');
+ // Substituição que ficaria antes da chefia: o servidor recusa, e a tela avisa antes.
+ const antes=programada&&inicio?abertas(d.chefias).filter(x=>x.titular_chefia_id===c.id&&inicio>diaDe(c.inicio)&&x.inicio<inicioDoDia(inicio)):[];
  const cortadas=c?abertas(d.chefias).filter(x=>x.titular_chefia_id===c.id&&fim&&x.fim>fimDoDia(fim)):[];
  return janela(s,{id:'chefia',kicker:'Chefias',titulo:c?`Mudar a chefia de ${u?.sigla??''}`:`Definir a chefia de ${u?.sigla??''}`,subtitulo:c?`${c.pessoa}. Gravado agora: ${periodo(c.inicio,c.fim)}.`:u?.nome??'',confirmar:c?'Salvar mudança':'Definir chefia',
   corpo:`${c?'':campo('pessoa','Pessoa',`<select name="pessoa" aria-label="Pessoa" required>${opcoesDePessoas(pessoas,v.pessoa)}</select>`,pessoas.length?'Aparece quem tem vínculo ativo de servidor ou docente neste setor. O vínculo é cadastrado em Comunidade IPUSP.':'Ninguém tem vínculo ativo neste setor. Cadastre o vínculo em Comunidade IPUSP.')}
   ${campo('nome','Nome do cargo',`<input name="nome" aria-label="Nome do cargo" value="${esc(v.nome??c?.nome??`Chefia de ${u?.sigla??''}`)}" required minlength="2" maxlength="80">`)}
   ${campoData('inicio','Começa em',inicio,{min:c?(programada?amanhaDe(d):''):hojeDe(d),obrigatorio:true,travado:Boolean(c)&&!programada,dica:c&&!programada?'Já começou, então não muda mais.':c?'De amanhã em diante. Para começar hoje, encerre este cargo e defina outro.':'Hoje vale a partir de agora.'})}
   ${campoData('fim','Último dia (opcional)',fim,{min:hojeDe(d),dica:'Sem data, vale até você encerrar.'})}
-  ${efeito([`${quem??'A pessoa escolhida'} ${c?'continua':'fica'} na chefia de ${u?.sigla??''}, ${fim?`de ${br(inicio)} a ${br(fim)}`:`a partir de ${br(inicio)}, sem data para terminar`}.`,cortadas.length?`A substituição de ${cortadas.map(x=>x.pessoa).join(' e ')} termina junto com a chefia.`:'','O acesso aos pedidos não muda para ninguém.'])}`});
+  ${efeito(antes.length?[`Deste jeito não dá para salvar: a substituição de ${antes.map(x=>`${x.pessoa} começa em ${dataBr(x.inicio)}`).join(' e a de ')}, antes do novo início da chefia.`,'Mude ou encerre a substituição em Serviços e destinos e depois mude o início aqui.']:[`${quem??'A pessoa escolhida'} ${c?'continua':'fica'} na chefia de ${u?.sigla??''}, ${fim?`de ${br(inicio)} a ${br(fim)}`:`a partir de ${br(inicio)}, sem data para terminar`}.`,cortadas.length?`A substituição de ${cortadas.map(x=>x.pessoa).join(' e ')} termina junto com a chefia.`:'','O acesso aos pedidos não muda para ninguém.'])}`});
 }
 
 // ---- Setor de cada serviço ----
@@ -126,19 +127,26 @@ const MOTIVO={
 };
 const PAPEL_OBS={TITULAR:'Chefia',SUBSTITUTA:'Substituição da chefia',MESTRE:'Administração',SERVIDOR:'Servidor(a)',CONTA_DE_SETOR:'Conta de setor'};
 const COLUNAS_OBS=['O que a regra nova faria','Por quê','O que fazer','Quem','Onde','Vezes'];
+const ORDEM_OBS=['RECUSARIA','SEM_DADOS','FILTRARIA','JA_NEGADO','PERMITIRIA'];
+const numero=n=>n.toLocaleString('pt-BR');
+const quantas=(n,um,varias)=>`${numero(n)} ${n===1?um:varias}`;
+// Os totais vêm prontos do servidor e somam o período inteiro. A lista chega em
+// partes, na ordem do servidor, e a tela diz sempre se ela está completa.
 function observacao(s){
  const o=s.observacao,seletor=`<div class="ate-dias" role="group" aria-label="Período da observação">${[[1,'Hoje'],[7,'7 dias'],[30,'30 dias']].map(([n,t])=>`<button type="button" class="btn btn-secondary btn-compact" data-ate="dias" data-dias="${n}" aria-pressed="${s.dias===n}">${t}</button>`).join('')}${botao('atualizar-observacao','Atualizar')}</div>`;
  const intro='<p class="ate-nota">A cada atendimento, o portal anota o que a regra nova faria. É só uma contagem: não guarda pedido, nome, e-mail nem texto, e não muda a resposta para ninguém.</p>';
  if(s.erroObservacao)return `${intro}${seletor}<p class="notice notice-warning" role="alert">${esc(s.erroObservacao)}</p>`;
  if(!o)return `${intro}${seletor}<p role="status">Carregando a observação…</p>`;
- if(!o.linhas.length)return `${intro}${seletor}${vazio(`Nada foi observado desde ${br(o.desde)}.`)}`;
- const total=k=>o.linhas.filter(l=>l.decisao===k).reduce((n,l)=>n+l.quantidade,0);
- const ordem=['RECUSARIA','SEM_DADOS','FILTRARIA','JA_NEGADO','PERMITIRIA'];
- const linhas=[...o.linhas].sort((a,b)=>ordem.indexOf(a.decisao)-ordem.indexOf(b.decisao)||b.quantidade-a.quantidade),notar=linhas.filter(l=>l.decisao!=='PERMITIRIA'),iguais=linhas.filter(l=>l.decisao==='PERMITIRIA');
+ if(!o.ocorrencias)return `${intro}${seletor}${vazio(`Nada foi observado desde ${br(o.desde)}.`)}`;
+ const grupos=ORDEM_OBS.reduce((n,k)=>n+o.grupos[k],0),faltam=grupos-o.linhas.length,iguais=o.linhas.filter(l=>l.decisao==='PERMITIRIA'),notar=o.linhas.filter(l=>l.decisao!=='PERMITIRIA'),notarTudo=grupos-o.grupos.PERMITIRIA;
  const linha=l=>{const m=MOTIVO[l.motivo]??['O portal já recusa este caso hoje.','Nada muda.'];
-  return {atributos:`data-decisao-linha="${esc(l.decisao)}"`,celulas:[`<span class="state state-${DECISAO[l.decisao]?.[1]??'info'}">${esc(DECISAO[l.decisao]?.[0]??l.decisao)}</span>`,esc(m[0]),esc(m[1]),esc(PAPEL_OBS[l.papel]??l.papel),`${esc(l.servico==='-'?'':nomeDoServico(s.dados)(l.servico))}<small>${esc(l.operacao)}</small>`,`${l.quantidade}<small>última em ${esc(dataHora(l.ultima_em))}</small>`]};};
- return `${intro}${seletor}<ul class="ate-totais" aria-label="Totais desde ${esc(br(o.desde))}">${ordem.map(k=>`<li data-decisao="${k}"><strong>${total(k)}</strong><span>${esc(DECISAO[k][0])}</span><small>${esc(DECISAO[k][2])}</small></li>`).join('')}</ul>
- ${notar.length?tabela(COLUNAS_OBS,notar.map(linha),'Observação por operação'):vazio('Nada a conferir neste período: a regra nova deixaria tudo igual.')}${iguais.length?`<details class="ate-mais"><summary>Continuaria igual (${iguais.length})</summary>${tabela(COLUNAS_OBS,iguais.map(linha),'O que continuaria igual, por operação')}</details>`:''}`;
+  return {atributos:`data-decisao-linha="${esc(l.decisao)}"`,celulas:[`<span class="state state-${DECISAO[l.decisao]?.[1]??'info'}">${esc(DECISAO[l.decisao]?.[0]??l.decisao)}</span>`,esc(m[0]),esc(m[1]),esc(PAPEL_OBS[l.papel]??l.papel),`${esc(l.servico==='-'?'':nomeDoServico(s.dados)(l.servico))}<small>${esc(l.operacao)}</small>`,`${numero(l.quantidade)}<small>última em ${esc(dataHora(l.ultima_em))}</small>`]};};
+ const janelaLida=o.desde===o.ate?`em ${br(o.desde)}`:`de ${br(o.desde)} a ${br(o.ate)}`;
+ const estado=o.proxima?`<strong>Lista parcial:</strong> ${numero(o.linhas.length)} de ${quantas(grupos,'linha','linhas')}. ${notar.length<notarTudo?`Ainda ${notarTudo-notar.length===1?'falta 1 linha':`faltam ${numero(notarTudo-notar.length)} linhas`} do que mudaria para alguém.`:'O que mudaria para alguém já está todo aqui. Falta só o que continuaria igual.'} Os totais acima já somam o período inteiro.`:`<strong>Lista completa:</strong> ${quantas(grupos,'linha','linhas')}.`;
+ const continuar=o.proxima?`${s.erroMais?`<p class="notice notice-warning" role="alert">${esc(s.erroMais)} O que já apareceu continua na tela.</p>`:''}<div class="ate-continua">${botao('mais-observacao',s.buscandoMais?'Carregando mais linhas…':s.erroMais?'Tentar de novo':`Mostrar mais ${numero(Math.min(100,Math.max(faltam,1)))}`,{extra:`id="ate-obs-mais" aria-disabled="${Boolean(s.buscandoMais)}"`})}</div>`:s.maisDeUmaParte?`<p class="ate-nota" tabindex="-1" data-ate-fim>Fim da lista. Todas as ${numero(grupos)} linhas do período estão na tela.</p>`:'';
+ return `${intro}${seletor}<ul class="ate-totais" aria-label="Totais ${esc(janelaLida)}">${ORDEM_OBS.map(k=>`<li data-decisao="${k}"><strong>${numero(o.totais[k])}</strong><span>${esc(DECISAO[k][0])}</span><small>${esc(DECISAO[k][2])}</small></li>`).join('')}</ul>
+ <p class="ate-nota" role="status" data-ate-lista>${quantas(o.ocorrencias,'ocorrência','ocorrências')} ${janelaLida}. ${estado}${s.mudouLendo?' Os números subiram durante a leitura, porque o portal está em uso. Para reler desde o começo, use Atualizar.':''}</p>
+ ${notar.length?tabela(COLUNAS_OBS,notar.map(linha),'Observação por operação'):vazio('Nada a conferir neste período: a regra nova deixaria tudo igual.')}${o.grupos.PERMITIRIA?`<details class="ate-mais" data-ate-iguais ${s.iguaisAberto?'open':''}><summary>Continuaria igual (${numero(o.grupos.PERMITIRIA)})</summary>${iguais.length<o.grupos.PERMITIRIA?`<p class="ate-nota">${iguais.length?`Aqui estão ${numero(iguais.length)} de ${numero(o.grupos.PERMITIRIA)}.`:'Estas linhas vêm no fim da lista.'} Para ver as outras, use o botão abaixo.</p>`:''}${iguais.length?tabela(COLUNAS_OBS,iguais.map(linha),'O que continuaria igual, por operação'):''}</details>`:''}${continuar}`;
 }
 
 export function renderCargos(s){
@@ -169,15 +177,36 @@ function enviarAutorizacao(s){
  const x=d.autorizacoes.find(p=>p.id===j.id);
  return ['ATE.AUTORIZACAO.GRAVAR',{acao:'ALTERAR',id:x.id,versao:x.versao,fim:v.fim===undefined?x.fim:montarFim(v.fim)},'Mudança salva.'];
 }
+// Cada leitura do começo ganha um número. A resposta ou a falha de uma leitura
+// antiga (outro período, outra sessão) não entra na tela da nova.
+const erroAoLer=e=>e.codigo==='TRANSPORTE'?'Não foi possível carregar a observação. Confira sua conexão e tente de novo.':mensagem(e);
+async function lerObservacao(ctx,dados){
+ const {resultado}=await ctx.api.operacao('ATE.OBSERVACAO.CONSULTAR',dados);
+ if(!resultado)throw Object.assign(new Error(),{codigo:'TRANSPORTE'});
+ return resultado;
+}
 async function carregarObservacao(ctx){
- const s=ctx.s,dias=s.dias;s.observacao=null;s.erroObservacao='';ctx.paint();
- try{const r=(await ctx.api.operacao('ATE.OBSERVACAO.CONSULTAR',{dias})).resultado;if(ctx.s===s&&s.dias===dias)s.observacao=r;}catch(e){s.erroObservacao=mensagem(e);}
+ const s=ctx.s,vez=++s.leituraObs,atual=()=>ctx.s===s&&s.leituraObs===vez;
+ Object.assign(s,{observacao:null,erroObservacao:'',erroMais:'',buscandoMais:false,maisDeUmaParte:false,mudouLendo:false,iguaisAberto:false});ctx.paint();
+ try{const r=await lerObservacao(ctx,{dias:s.dias});if(!atual())return;s.observacao=r;}catch(e){if(!atual())return;s.erroObservacao=erroAoLer(e);}
  ctx.paint();
+}
+async function maisObservacao(ctx){
+ const s=ctx.s,antes=s.observacao,vez=s.leituraObs,atual=()=>ctx.s===s&&s.leituraObs===vez;
+ if(!antes?.proxima||s.buscandoMais)return;
+ // Redesenhar fecharia o grupo que a pessoa abriu.
+ const lembrarAberto=()=>{s.iguaisAberto=Boolean(globalThis.document?.querySelector('[data-cargos-host] [data-ate-iguais]')?.open);};
+ lembrarAberto();s.buscandoMais=true;s.erroMais='';ctx.paint();
+ try{const r=await lerObservacao(ctx,{dias:s.dias,depois:antes.proxima});if(!atual())return;
+  s.mudouLendo||=r.ocorrencias!==antes.ocorrencias;s.maisDeUmaParte=true;s.observacao={...r,linhas:[...antes.linhas,...r.linhas]};}
+ catch(e){if(!atual())return;s.erroMais=erroAoLer(e);}
+ lembrarAberto();s.buscandoMais=false;const focado=globalThis.document?.activeElement?.id==='ate-obs-mais';ctx.paint();
+ if(focado&&!s.observacao.proxima)ctx.focar('[data-ate-fim]');
 }
 const novo=tipo=>(b,ctx)=>ctx.abrir({tipo,id:ctx.novoId()},b);
 const existente=tipo=>(b,ctx)=>ctx.abrir({tipo,id:b.dataset.id},b);
 export const telaCargos={
- inicial:()=>({carregando:true,dados:null,aba:'chefias',janela:null,setores:{},idsSetor:{},dias:7,observacao:null,erroObservacao:''}),
+ inicial:()=>({carregando:true,dados:null,aba:'chefias',janela:null,setores:{},idsSetor:{},dias:7,observacao:null,erroObservacao:'',leituraObs:0,buscandoMais:false,erroMais:'',maisDeUmaParte:false,mudouLendo:false,iguaisAberto:false}),
  abas:()=>ABAS,render:renderCargos,
  carregar:async api=>(await api.operacao('ATE.CARGOS.CONSULTAR')).resultado,
  // O que já está gravado deixa de ser mudança pendente.
@@ -191,7 +220,7 @@ export const telaCargos={
   'nova-autorizacao':novo('nova-autorizacao'),'editar-autorizacao':existente('editar-autorizacao'),'encerrar-autorizacao':existente('encerrar-autorizacao'),
   'salvar-setor'(b,ctx){const s=ctx.s,x=s.dados.servicos.find(i=>i.codigo===b.dataset.servico),unidade=s.setores[x.codigo],id=s.idsSetor[x.codigo]??=ctx.novoId();void ctx.salvar('ATE.SERVICO.SETOR',{id,servico:x.codigo,unidade_id:unidade,versao:x.versao},{mensagens:{FUNCOES_INCOMPATIVEIS:'Um setor não pode cuidar das duas etapas da 2ª via do BUSP. Graduação e Contabilidade ficam em setores diferentes.'},ok:`${x.nome} agora é do setor ${s.dados.setores.find(u=>u.id===unidade)?.sigla}.`,aoConcluir(){delete s.setores[x.codigo];delete s.idsSetor[x.codigo];}});},
   dias(b,ctx){ctx.s.dias=Number(b.dataset.dias);void carregarObservacao(ctx);},
-  'atualizar-observacao':(_b,ctx)=>void carregarObservacao(ctx),
+  'atualizar-observacao':(_b,ctx)=>void carregarObservacao(ctx),'mais-observacao':(_b,ctx)=>void maisObservacao(ctx),
  },
  aoMudar(el,ctx){const s=ctx.s,x=s.dados.servicos.find(i=>i.codigo===el.dataset.servico);if(el.value===x.unidade_id)delete s.setores[x.codigo];else s.setores[x.codigo]=el.value;ctx.avisarRascunho();ctx.paint();},
  enviar(_form,ctx){

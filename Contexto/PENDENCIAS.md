@@ -1,9 +1,10 @@
 # Pendências — GRADIP Plataforma
 
-## Chamados — etapa 1A, rodada 231 (28/12/2026)
+## Chamados — etapa 1A, rodadas 231 e 232 (28/12/2026)
 
 - [x] Implementar cargos, configuração, inventário e alcance em observação no PR da branch `feat/chamados-1a-cargos-observacao`, com a [matriz de aceite](../docs/chamados/etapa-1a/MATRIZ_DE_ACEITE.md).
-- [ ] Revisão independente do GPT, CI e validação em contêiner do SHA final e aceite do responsável.
+- [x] Corrigir os quatro achados da revisão independente, AUD-1A01-01 a 04, no mesmo PR, na [rodada 232](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
+- [ ] Nova revisão independente das correções e aceite do responsável. CI e validação em contêiner do SHA final ficam na descrição do PR.
 - [ ] Publicação com autorização própria: migration 0081, depois o Worker, com a chave desligada. O Apps Script não muda nesta etapa.
 - [ ] Uma semana real em observação, em janela autorizada, pelo [roteiro](../docs/chamados/etapa-1a/OBSERVACAO.md). Não foi iniciada.
 - [ ] Definir o setor da etapa da Contabilidade na 2ª via do BUSP e a chefia em exercício em todo setor que recebe pedido. Condição da 1B.

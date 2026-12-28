@@ -2,7 +2,7 @@
 // destinos, sem navegador: datas, menu, avisos, recusas e repetição do envio.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {MENSAGENS,criarGravador,diaDe,ultimoDia,inicioDoDia,fimDoDia,inicioEscolhido,periodo,fraseDoHistorico} from '../../src/ui/ate.js';
+import {MENSAGENS,criarGravador,mudouDepois,diaDe,ultimoDia,inicioDoDia,fimDoDia,inicioEscolhido,periodo,fraseDoHistorico} from '../../src/ui/ate.js';
 import {criarChamados1a,telasDoCargo} from '../../src/modules/chamados-1a.js';
 import {setoresDaConta,avisosDeCargo,hojeIria,renderServicosDestinos,telaServicosDestinos} from '../../src/modules/servicos-destinos.js';
 import {renderCargos,telaCargos} from '../../src/modules/cargos.js';
@@ -77,11 +77,16 @@ test('quem substitui não vê como indicar outra pessoa; cargo programado, sem e
  assert.match(avisosDeCargo({cargos:[cargo({exerce:0})]})[0],/sem efeito/);const fim=cargo({papel:'SUBSTITUTA',situacao:'ENCERRADA',exerce:0,fim:fimDoDia('2027-04-09')});assert.match(avisosDeCargo({cargos:[fim]})[0],/terminou em 10\/04\/2027 às 00h00/);assert.deepEqual(avisosDeCargo({cargos:[cargo(),fim]}),[]);
  const nada=renderServicosDestinos(estado({meus:{mestre:0,cargos:[futuro],setores:[]},dados:null}));assert.match(nada,/Nenhum setor para configurar agora/);assert.doesNotMatch(nada,/role="tab"/);
 });
+// A resposta da leitura, na forma em que o servidor a devolve.
+const LINHA_OBS={operacao:'TRT.PEDIDO.REABRIR',servico:'TRT',decisao:'RECUSARIA',motivo:'DESTINO_DE_OUTRA_PESSOA',papel:'SERVIDOR',resposta:'SUCESSO',quantidade:2,ultima_em:CONFIG.agora};
+const ZERO={RECUSARIA:0,SEM_DADOS:0,FILTRARIA:0,JA_NEGADO:0,PERMITIRIA:0};
+const leitura=(linhas,x={})=>{const totais={...ZERO},grupos={...ZERO};for(const l of linhas){totais[l.decisao]+=l.quantidade;grupos[l.decisao]++;}return {desde:'2027-03-04',ate:'2027-03-10',totais,grupos,ocorrencias:linhas.reduce((n,l)=>n+l.quantidade,0),linhas,proxima:null,...x};};
+const DADOS_CARGOS={agora:CONFIG.agora,setores:[{id:'u1',sigla:'GRAD',nome:'Setor fictício',servicos:3,com_chefia:0}],chefias:[],servicos:[{codigo:'TRT',nome:'Trancamento total',unidade_id:'u1',versao:0,inicio:null,inicial:1}],orgaos:[{codigo:'CG',nome:'Comissão fictícia'}],pareceristas:[],autorizacoes:[],pessoas:[],historico:[]};
 test('Cargos: telas vazias, histórico em frases e observação sem código solto',()=>{
- const dados={agora:CONFIG.agora,setores:[{id:'u1',sigla:'GRAD',nome:'Setor fictício',servicos:3,com_chefia:0}],chefias:[],servicos:[{codigo:'TRT',nome:'Trancamento total',unidade_id:'u1',versao:0,inicio:null,inicial:1}],orgaos:[{codigo:'CG',nome:'Comissão fictícia'}],pareceristas:[],autorizacoes:[],pessoas:[],historico:[]};
+ const dados=DADOS_CARGOS;
  const s=(x={})=>({...telaCargos.inicial(),carregando:false,dados,...x});
- assert.match(renderCargos(s()),/Sem chefia[\s\S]*Recebe 3 tipos de pedido/);assert.match(renderCargos(s({aba:'pareceristas'})),/Nenhum parecerista cadastrado/);assert.match(renderCargos(s({aba:'historico'})),/Nada foi mudado ainda/);assert.match(renderCargos(s({aba:'observacao',observacao:{desde:'2027-03-04',linhas:[]}})),/Nada foi observado desde 04\/03\/2027/);
- const obs=renderCargos(s({aba:'observacao',observacao:{desde:'2027-03-04',linhas:[{operacao:'TRT.PEDIDO.REABRIR',servico:'TRT',decisao:'RECUSARIA',motivo:'DESTINO_DE_OUTRA_PESSOA',papel:'SERVIDOR',resposta:'SUCESSO',quantidade:2,ultima_em:CONFIG.agora}]}}));assert.match(obs,/Passaria a ser recusado[\s\S]*O pedido iria para outra pessoa\.[\s\S]*mude o destino em Serviços e destinos/);assert.doesNotMatch(obs,/>RECUSARIA<|>DESTINO_DE_OUTRA_PESSOA</);
+ assert.match(renderCargos(s()),/Sem chefia[\s\S]*Recebe 3 tipos de pedido/);assert.match(renderCargos(s({aba:'pareceristas'})),/Nenhum parecerista cadastrado/);assert.match(renderCargos(s({aba:'historico'})),/Nada foi mudado ainda/);assert.match(renderCargos(s({aba:'observacao',observacao:leitura([])})),/Nada foi observado desde 04\/03\/2027/);
+ const obs=renderCargos(s({aba:'observacao',observacao:leitura([LINHA_OBS])}));assert.match(obs,/Passaria a ser recusado[\s\S]*O pedido iria para outra pessoa\.[\s\S]*mude o destino em Serviços e destinos/);assert.doesNotMatch(obs,/>RECUSARIA<|>DESTINO_DE_OUTRA_PESSOA</);
  assert.equal(fraseDoHistorico({registro:'DESTINO',acao:'ALTEROU',servico:'TRT',anterior:{modo:'CHEFIA_DISTRIBUI'},novo:{modo:'PESSOA'},pessoa_nova:'Ana'},()=>'Trancamento total'),'Destino de Trancamento total: de "a chefia distribui" para "Ana".');
  // Sem a versão conectada, a tela nova não abre nada.
  assert.match(renderPage({audience:'servidor',view:'inicio'}),/audience/);
@@ -90,4 +95,70 @@ test('envio: conflito não perde a escolha e só leva o que mudou',()=>{
  const s=estado({destinos:{TRT:'p1',DIP:'CHEFIA_DISTRIBUI'}});telaServicosDestinos.aoCarregar(s);assert.deepEqual(s.destinos,{TRT:'p1'},'o que já está gravado deixa de ser mudança');
  const enviados=[],ctx={s,novoId:()=>'novo',salvar:(...a)=>enviados.push(a)};telaServicosDestinos.acoes['salvar-destinos'](null,ctx);assert.deepEqual(enviados[0].slice(0,2),['ATE.DESTINO.GRAVAR',{unidade_id:'u1',itens:[{id:'novo',servico:'TRT',versao:1,modo:'PESSOA',pessoa_id:'p1'}]}]);
  s.dados.servicos[0].destino={modo:'PESSOA',pessoa_id:'p3',pessoa:'Carla',versao:2,inicio:null};telaServicosDestinos.aoCarregar(s);telaServicosDestinos.acoes['salvar-destinos'](null,ctx);assert.equal(enviados[1][1].itens[0].versao,2,'a nova tentativa parte do que a pessoa acabou de ver');assert.equal(enviados[1][1].itens[0].pessoa_id,'p1');
+});
+
+// ---- Correção CHAMADOS-COR-1A01 ----
+const SUBSTITUTA={id:'s1',versao:1,papel:'SUBSTITUTA',pessoa_id:'p2',pessoa:'Bruno',titular_chefia_id:'c1',unidade_id:'u1',inicio:inicioDoDia('2027-03-09'),fim:fimDoDia('2027-03-20'),situacao:'EM_EXERCICIO',no_setor:1,incompativel:0,impedimento:null};
+test('COR-01 e COR-02: a cobertura que não vale aparece sem efeito, com o motivo, para a chefia e para a administração',()=>{
+ const casos={BLOQUEIO_PESSOAL:/Tem bloqueio em um serviço do setor\./,CHEFIA_FORA_DO_PERIODO:/Está fora do período da chefia que substitui\./,SEM_VINCULO:/Sem vínculo ativo neste setor\./,FUNCOES_INCOMPATIVEIS:/dos dois lados da 2ª via do BUSP/};
+ const destinos=(impedimento,aba,papel='TITULAR')=>{const x=estado({aba});x.dados.papel=papel;x.dados.chefias.push({...SUBSTITUTA,impedimento});x.dados.afastamentos=[{id:'a1',versao:1,pessoa_id:'p1',pessoa:'Ana',substituicao_id:'s1',inicio:SUBSTITUTA.inicio,fim:SUBSTITUTA.fim,situacao:'EM_EXERCICIO'}];return renderServicosDestinos(x);};
+ const linha=html=>html.split('data-substituicao="s1"')[1].split('</tr>')[0];
+ for(const [impedimento,texto] of Object.entries(casos)){
+  for(const papel of ['TITULAR','MESTRE']){assert.match(linha(destinos(impedimento,'substituicao',papel)),texto,impedimento);assert.match(linha(destinos(impedimento,'substituicao',papel)),/Sem efeito/);assert.doesNotMatch(linha(destinos(impedimento,'substituicao',papel)),/Em vigor/);assert.match(destinos(impedimento,'distribuicao',papel),/A substituição da chefia por Bruno está sem efeito/);}
+  assert.match(destinos(impedimento,'afastamentos').split('data-afastamento="a1"')[1].split('</tr>')[0],texto,'no afastamento que ela cobre');
+  const cargos=renderCargos({...telaCargos.inicial(),carregando:false,dados:{...DADOS_CARGOS,chefias:[{...CONFIG.chefias[0],unidade_id:'u1',nome:'Chefia',impedimento:null},{...SUBSTITUTA,impedimento}]}});assert.match(cargos.split('data-chefia="c1"')[1].split('</tr>')[0],texto);assert.match(cargos,/Em vigor/,'a titular continua em vigor');
+ }
+ const bom=destinos(null,'substituicao');assert.match(linha(bom),/Em vigor/);assert.doesNotMatch(bom,/sem efeito|Sem efeito|ate-alerta/);
+ // Quem substitui não recebe o aviso sobre a própria cobertura como se fosse da chefia.
+ assert.doesNotMatch(destinos('BLOQUEIO_PESSOAL','distribuicao','SUBSTITUTA'),/A substituição da chefia por/);
+});
+test('COR-01 e COR-02: a própria pessoa lê o motivo certo, e o setor sem ninguém em efeito aparece como sem chefia em exercício',()=>{
+ const meu=(impedimento,x={})=>avisosDeCargo({cargos:[cargo({papel:'SUBSTITUTA',exerce:0,impedimento,fim:fimDoDia('2027-03-20'),...x})]})[0];
+ assert.match(meu('BLOQUEIO_PESSOAL'),/^Sua substituição em GRAD · Setor fictício está sem efeito: há um bloqueio seu em um serviço do setor\./);assert.match(meu('CHEFIA_FORA_DO_PERIODO'),/fora do período da chefia/);
+ const futuro=meu('BLOQUEIO_PESSOAL',{situacao:'PROGRAMADA',inicio:inicioDoDia('2027-04-05')});assert.match(futuro,/05\/04\/2027, mas ficaria sem efeito: há um bloqueio/);assert.doesNotMatch(futuro,/aparece aqui no primeiro dia/);
+ const x=estado();x.dados.papel='MESTRE';x.dados.chefias=[{...SUBSTITUTA,impedimento:'CHEFIA_FORA_DO_PERIODO'}];assert.match(renderServicosDestinos(x),/sem chefia em exercício/);x.dados.chefias[0].impedimento=null;assert.doesNotMatch(renderServicosDestinos(x),/sem chefia em exercício/);
+});
+test('COR-01: adiar a chefia para depois de uma substituição avisa antes de salvar; a recusa diz o que fazer',()=>{
+ const titular={...CONFIG.chefias[0],unidade_id:'u1',nome:'Chefia',situacao:'PROGRAMADA',inicio:inicioDoDia('2027-04-01'),impedimento:null},sub={...SUBSTITUTA,situacao:'PROGRAMADA',inicio:inicioDoDia('2027-04-05'),fim:fimDoDia('2027-04-09')};
+ const efeito=inicio=>renderCargos({...telaCargos.inicial(),carregando:false,dados:{...DADOS_CARGOS,chefias:[titular,sub]},janela:{tipo:'editar-chefia',id:'c1',campos:{inicio}}}).split('data-ate-parcial="efeito"')[1].split('</div>')[0];
+ assert.match(efeito('2027-04-06'),/Deste jeito não dá para salvar: a substituição de Bruno começa em 05\/04\/2027/);assert.match(efeito('2027-04-06'),/Mude ou encerre a substituição em Serviços e destinos/);
+ for(const inicio of ['2027-04-05','2027-03-20'])assert.match(efeito(inicio),/Ana continua na chefia de GRAD/,inicio);
+ assert.match(MENSAGENS.SUBSTITUICAO_ANTES_DA_CHEFIA,/Mude ou encerre a substituição/);
+});
+test('COR-03: a tela compara o recibo da repetição com o estado que acabou de ler, sem trocar um pelo outro',()=>{
+ const d={servicos:[{codigo:'TRT',versao:2,destino:{versao:2},prazo:{versao:1}},{codigo:'HAB',versao:0,destino:{versao:1},prazo:{versao:4}}],parametros:[{codigo:'PRAZO_SETOR',versao:3}],chefias:[{id:'c1',versao:3}],afastamentos:[{id:'a1',versao:1}],pareceristas:[],autorizacoes:[]};
+ const itens=(...s)=>({itens:s.map(([k,servico,versao])=>({[k]:servico,versao}))});
+ for(const [op,dados,recibo,esperado] of [
+  ['ATE.CHEFIA.GRAVAR',{id:'c1'},{id:'c1',versao:2},true],['ATE.CHEFIA.GRAVAR',{id:'c1'},{id:'c1',versao:3},false],['ATE.AFASTAMENTO.GRAVAR',{id:'a1'},{id:'a1',versao:1},false],['ATE.AFASTAMENTO.GRAVAR',{id:'sumiu'},{id:'sumiu',versao:1},false],
+  ['ATE.SERVICO.SETOR',{id:'x',servico:'TRT'},{id:'x',versao:1},true],['ATE.SERVICO.SETOR',{id:'x',servico:'TRT'},{id:'x',versao:2},false],
+  ['ATE.DESTINO.GRAVAR',itens(['servico','TRT',0]),itens(['servico','HAB',1],['servico','TRT',1]),true],['ATE.DESTINO.GRAVAR',itens(['servico','HAB',0]),itens(['servico','HAB',1],['servico','TRT',1]),false],
+  ['ATE.PRAZO.GRAVAR',itens(['servico','HAB',3]),itens(['servico','HAB',4]),false],['ATE.PARAMETRO.GRAVAR',itens(['parametro','PRAZO_SETOR',1]),itens(['parametro','PRAZO_SETOR',2]),true],
+ ])assert.equal(mudouDepois(op,dados,recibo,d),esperado,op+' '+JSON.stringify(recibo));
+ assert.equal(mudouDepois('ATE.CHEFIA.GRAVAR',{id:'c1'},null,d),false);assert.equal(mudouDepois('ATE.CHEFIA.GRAVAR',{id:'c1'},{id:'c1',versao:2},null),false);
+});
+const verObs=o=>renderCargos({...telaCargos.inicial(),carregando:false,dados:DADOS_CARGOS,aba:'observacao',...o});
+test('COR-04: os números vêm do servidor, e a tela diz se a lista está completa ou parcial',()=>{
+ const iguais=n=>Array.from({length:n},(_,i)=>({...LINHA_OBS,operacao:'OP.FICTICIA.N'+i,decisao:'PERMITIRIA',motivo:'CHEFIA',papel:'TITULAR'})),total={totais:{...ZERO,RECUSARIA:1,PERMITIRIA:1000},grupos:{...ZERO,RECUSARIA:1,PERMITIRIA:500},ocorrencias:1001};
+ const parcial=verObs({observacao:leitura([{...LINHA_OBS,quantidade:1},...iguais(99)],{...total,proxima:{ate:'2027-03-10'}})});
+ assert.match(parcial,/<li data-decisao="RECUSARIA"><strong>1<\/strong>/);assert.match(parcial,/<li data-decisao="PERMITIRIA"><strong>1\.000<\/strong>/);assert.match(parcial,/1\.001 ocorrências de 04\/03\/2027 a 10\/03\/2027/);assert.match(parcial,/Lista parcial:<\/strong> 100 de 501 linhas\. O que mudaria para alguém já está todo aqui/);assert.match(parcial,/Mostrar mais 100</);assert.match(parcial,/Continuaria igual \(500\)[\s\S]*Aqui estão 99 de 500/);
+ assert.match(verObs({observacao:leitura([LINHA_OBS],{...total,grupos:{...ZERO,RECUSARIA:3,PERMITIRIA:9},proxima:{}})}),/Ainda faltam 2 linhas do que mudaria para alguém[\s\S]*Mostrar mais 11</);
+ const completa=verObs({observacao:leitura([LINHA_OBS])});assert.match(completa,/Lista completa:<\/strong> 1 linha\./);assert.doesNotMatch(completa,/mais-observacao|Lista parcial|data-ate-fim/);
+ assert.match(verObs({observacao:leitura([])}),/Nada foi observado/);assert.match(verObs({}),/Carregando a observação/);assert.match(verObs({erroObservacao:'Falhou.'}),/role="alert">Falhou\./);assert.doesNotMatch(verObs({erroObservacao:'Falhou.'}),/Nada foi observado/);
+});
+test('COR-04: trocar de período não mistura respostas, a falha no meio não perde a lista e a continuação junta tudo na ordem',async()=>{
+ const espera=[],ctx=()=>{const c={s:{...telaCargos.inicial(),carregando:false,dados:DADOS_CARGOS,aba:'observacao'},paint(){c.html=renderCargos(c.s);},focar:x=>{c.foco=x;},api:{operacao:(_o,dados)=>new Promise((certo,errado)=>espera.push({dados,certo:r=>certo({resultado:r}),errado:codigo=>errado(Object.assign(new Error('x'),{codigo}))}))}};return c;};
+ const vez=()=>new Promise(r=>setImmediate(r)),periodo=(c,n)=>telaCargos.acoes.dias({dataset:{dias:String(n)}},c),mais=c=>telaCargos.acoes['mais-observacao'](null,c),op=n=>({...LINHA_OBS,operacao:n});
+ // 30 dias demora, a pessoa escolhe Hoje, e a resposta de 30 chega por último: nem ela nem a falha dela aparecem.
+ for(const fim of ['certo','errado']){const c=ctx();espera.length=0;periodo(c,30);periodo(c,1);assert.deepEqual(espera.map(e=>e.dados.dias),[30,1]);espera[1].certo(leitura([op('OP.DE.HOJE')]));await vez();espera[0][fim](fim==='certo'?leitura([op('OP.DE.TRINTA')]):'TRANSPORTE');await vez();assert.match(c.html,/OP\.DE\.HOJE/);assert.doesNotMatch(c.html,/OP\.DE\.TRINTA|role="alert"/);assert.equal(c.s.buscandoMais,false);}
+ const c=ctx(),grupos={...ZERO,RECUSARIA:3},p1={ate:'2027-03-10',operacao:'OP.UM.A'},p2={ate:'2027-03-10',operacao:'OP.DOIS.A'};espera.length=0;periodo(c,7);
+ espera[0].certo(leitura([op('OP.UM.A')],{grupos,ocorrencias:6,proxima:p1}));await vez();
+ mais(c);mais(c);assert.equal(espera.length,2,'um clique repetido não pede de novo');assert.deepEqual(espera[1].dados,{dias:7,depois:p1});assert.match(c.html,/OP\.UM\.A[\s\S]*aria-disabled="true"/,'a lista continua enquanto busca');
+ espera[1].errado('TRANSPORTE');await vez();assert.match(c.html,/OP\.UM\.A[\s\S]*Não foi possível carregar a observação[\s\S]*continua na tela[\s\S]*Tentar de novo/);assert.doesNotMatch(c.html,/Nada foi observado/);
+ mais(c);espera[2].certo(leitura([op('OP.DOIS.A')],{grupos,ocorrencias:6,proxima:p2}));await vez();assert.doesNotMatch(c.html,/role="alert"|Os números subiram/);
+ mais(c);assert.deepEqual(espera[3].dados.depois,p2);espera[3].certo(leitura([op('OP.TRES.A')],{grupos,totais:{...ZERO,RECUSARIA:7},ocorrencias:7}));await vez();
+ assert.deepEqual([...c.html.matchAll(/<small>(OP\.\w+\.A)</g)].map(m=>m[1]),['OP.UM.A','OP.DOIS.A','OP.TRES.A']);assert.match(c.html,/Lista completa[\s\S]*Os números subiram durante a leitura[\s\S]*Fim da lista/);assert.match(c.html,/<strong>7<\/strong>/);
+ // Trocar de período no meio de "Mostrar mais" descarta a página atrasada.
+ const d=ctx();espera.length=0;periodo(d,7);espera[0].certo(leitura([op('OP.UM.A')],{grupos,proxima:p1}));await vez();mais(d);periodo(d,1);espera[2].certo(leitura([op('OP.DE.HOJE')]));await vez();espera[1].certo(leitura([op('OP.DOIS.A')]));await vez();assert.doesNotMatch(d.html,/OP\.UM\.A|OP\.DOIS\.A/);assert.match(d.html,/Lista completa/);
+ // Resposta sem dados é falha, não período vazio; quem perdeu o acesso lê o motivo.
+ const e=ctx();espera.length=0;periodo(e,7);espera[0].certo(null);await vez();assert.match(e.html,/role="alert">Não foi possível carregar a observação/);periodo(e,7);espera[1].errado('SOMENTE_MESTRE');await vez();assert.match(e.html,/Só a administração do portal pode fazer isto/);
 });
