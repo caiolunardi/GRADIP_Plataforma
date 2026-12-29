@@ -1,0 +1,32 @@
+# Rodada 239. Arquitetura da avaliação dos chamados e cronograma vigente (29/12/2026)
+
+Só documentação. Sem código, migration, publicação, Apps Script ou dado real. O PR #154 (etapa 1A) não foi alterado, e a branch da rodada 238 também não.
+
+## Pedido
+
+O responsável pediu, às 16h16 de Brasília, para fechar a arquitetura da avaliação o quanto antes e colocá-la no cronograma, de modo que o portal termine pronto para receber o Hermes. O mandato GRADIP-HERMES-ARQ-01 foi confrontado antes, em arquivo entregue ao responsável, fora do repositório.
+
+## Decidido pelo responsável em 29/12/2026
+
+1. Avaliação de 1 a 5 estrelas, com comentário opcional e sem questionário. Guardar só o fato.
+2. A etapa 7, de rotina e relatórios, sai do cronograma.
+3. Os chamados são finalizados para guardar dados pesquisáveis, e não para implementar o Hermes.
+
+## O que entrou
+
+- [CHAMADOS-ARQ-02](../../docs/chamados/avaliacao/CHAMADOS-ARQ-02_AVALIACAO_E_REGISTROS.md): quatro acréscimos aos registros, regras `SAT-R01` a `SAT-R15`, visibilidade, lista da chefia, trechos substituídos na REV-02 e critérios `SA-01` a `SA-13`.
+- [Cronograma vigente](../../docs/chamados/CRONOGRAMA.md): etapas com os acréscimos, Frente D e conferência final.
+- Ligação no [índice dos chamados](../../docs/chamados/README.md).
+
+O pacote REV-02 continua como foi ratificado.
+
+## O que falta
+
+- O responsável escolher quem vê as notas por servidor (D-63). É preciso antes da etapa 2.
+- Revisão independente do GPT e aceite do responsável. As decisões D-62 a D-66 são propostas até lá.
+- Depois da integração do PR #154 e da rodada 238, levar as decisões a `Contexto/DECISOES.md`, `ATUAL.md` e `PENDENCIAS.md`. Eles não foram tocados aqui para não conflitar com aqueles trabalhos.
+- Mandato próprio da Frente D, se for aceita.
+
+## Achado
+
+Salvar a ficha de um servidor com outro setor ou cargo troca o valor no mesmo vínculo, sem guardar o anterior (`worker/banco/modulos/pes.mjs`, `PES.FICHA.SALVAR`). Descrito na seção 8 da CHAMADOS-ARQ-02. Nada foi corrigido nesta rodada.
