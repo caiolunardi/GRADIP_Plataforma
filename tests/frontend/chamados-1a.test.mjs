@@ -246,7 +246,7 @@ test('COR-1A02-01: a janela do afastamento da chefia diz, pelas datas, se falta 
  const parte=s=>renderServicosDestinos(s).split('data-ate-parcial="substituta">')[1].split('</div>')[0];
  const novo={pessoa:'p1',inicio:'2027-03-12'};
  assert.match(parte(janelaDe(novo)),/Preencha as datas/);
- assert.match(parte(janelaDe({...novo,fim:'2027-03-20'})),/A substituição de Bruno, de 09\/03\/2027 a 20\/03\/2027, já cobre este afastamento\./);
+ assert.match(parte(janelaDe({...novo,fim:'2027-03-20'})),/A substituição de Bruno, de 09\/03\/2027 a 20\/03\/2027, já cobre este afastamento neste setor\./);
  assert.match(parte(janelaDe({...novo,fim:'2027-03-21'})),/Deste jeito não dá para salvar\.[\s\S]*não cobre o período todo\. Mude as datas dela/);
  assert.match(parte(janelaDe({...novo,fim:'2027-03-20'},{impedimento:'BLOQUEIO_PESSOAL'})),/Deste jeito não dá para salvar\.[\s\S]*está sem efeito\. Use Trocar pessoa antes, e depois volte aqui\./);
  const livre=janelaDe({pessoa:'p1',inicio:'2027-04-01',fim:'2027-04-03',substituta:'p2'});assert.match(parte(livre),/name="substituta"[^>]*required/);assert.deepEqual(envio(livre)[1].substituicao,{id:'s2',pessoa_id:'p2'});
@@ -255,6 +255,47 @@ test('COR-1A02-01: a janela do afastamento da chefia diz, pelas datas, se falta 
  // O já gravado continua podendo diminuir; passar das datas dele pede a troca antes.
  const muda=campos=>parte(janelaDe(campos,{tipo:'editar-afastamento',impedimento:'BLOQUEIO_PESSOAL'}));
  assert.match(muda({}),/está sem efeito\. O afastamento continua registrado\. Para colocar outra pessoa, use Trocar pessoa\./);assert.match(muda({fim:'2027-03-13'}),/continua registrado/);assert.match(muda({fim:'2027-03-15'}),/Deste jeito não dá para salvar/);
+});
+
+// ---- Correção CHAMADOS-COR-1A03 ----
+// Ana, com a primeira nomeação até 14/03 e a segunda a partir de 15/03. subs: as substituições de cada uma.
+const comRenovacao=(subs=[],x={},papel='TITULAR')=>{const s=estado({janela:{tipo:'novo-afastamento',id:'a9',idSubstituicao:'s9',campos:{pessoa:'p1',inicio:'2027-03-12',fim:'2027-03-17'},...x}});s.dados.papel=papel;const c1=s.dados.chefias[0];
+ s.dados.chefias=[{...c1,fim:fimDoDia('2027-03-14')},{...c1,id:'c2',inicio:inicioDoDia('2027-03-15'),situacao:'PROGRAMADA'},...subs.map(([chefia,pessoa,de,fim,y={}],i)=>({...SUBSTITUTA,id:'s'+(i+1),titular_chefia_id:chefia,pessoa,inicio:inicioDoDia(de),fim:fimDoDia(fim),situacao:'PROGRAMADA',...y}))];s.dados.afastamentos=[];return s;};
+const aviso=s=>renderServicosDestinos(s).split('data-ate-parcial="substituta">')[1].split('data-ate-parcial="efeito"')[0].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+test('COR-1A03-01: a janela do afastamento olha todas as nomeações da pessoa e diz o período que falta e como acertar cada um',()=>{
+ const b1=['c1','Bruno','2027-03-12','2027-03-14'],b2=['c2','Bruno','2027-03-15','2027-03-20'],sem={impedimento:'BLOQUEIO_PESSOAL'};
+ // Falta uma só: a janela pede quem fica nela, com as datas, e manda junto. Vale para a primeira e para a segunda.
+ for(const [subs,falta,ha] of [[[b2],'12/03/2027 a 14/03/2027','15/03/2027 a 17/03/2027'],[[b1],'15/03/2027 a 17/03/2027','12/03/2027 a 14/03/2027']]){
+  const s=comRenovacao(subs);s.janela.campos.substituta='p2';assert.ok(aviso(s).includes(`De ${falta}, ninguém substitui a chefia: escolha quem fica. De ${ha}, já há a substituição de Bruno.`),aviso(s));assert.match(renderServicosDestinos(s),/name="substituta"[^>]*required/);
+  assert.ok(efeitos(renderServicosDestinos(s)).includes(`Bruno substitui a chefia de ${falta}.`));assert.deepEqual(envio(s)[1].substituicao,{id:'s9',pessoa_id:'p2'});}
+ // Falta mais de uma coisa: nada de escolher uma pessoa e parecer resolvido. O envio também não leva a escolha antiga.
+ for(const [subs,textos] of [
+  [[],['De 12/03/2027 a 14/03/2027, ninguém substitui. Use Indicar substituição.','De 15/03/2027 a 17/03/2027, ninguém substitui. Use Indicar substituição.']],
+  [[[...b2,sem]],['De 12/03/2027 a 14/03/2027, ninguém substitui. Use Indicar substituição.','De 15/03/2027 a 17/03/2027, a substituição de Bruno está sem efeito. Use Trocar pessoa.']],
+  [[b1,[...b2,sem]],['De 15/03/2027 a 17/03/2027, a substituição de Bruno está sem efeito. Use Trocar pessoa.']],
+  [[b1,['c2','Dora','2027-03-15','2027-03-16']],['De 15/03/2027 a 17/03/2027, a substituição de Dora não cobre o período todo. Use Mudar para acertar as datas.']],
+ ]){const s=comRenovacao(subs);s.janela.campos.substituta='p2';const a=aviso(s);assert.match(a,/Deste jeito não dá para salvar\. O afastamento passa por 2 períodos de chefia, e cada um precisa de uma substituição que valha nele\. Acerte antes em Substituição da chefia e depois volte aqui:/);for(const x of textos)assert.ok(a.includes(x),x+' | '+a);assert.equal((renderServicosDestinos(s).split('data-ate-parcial="substituta">')[1].split('</div>')[0].match(/<li>/g)??[]).length,textos.length);assert.equal(envio(s)[1].substituicao,null);assert.doesNotMatch(efeitos(renderServicosDestinos(s)),/substitui a chefia/);}
+ // As duas em ordem; e o afastamento que toca só uma delas.
+ const certo=aviso(comRenovacao([b1,b2]));assert.match(certo,/passa por 2 períodos de chefia\. Neste setor, cada um já tem quem substitua: De 12\/03\/2027 a 14\/03\/2027, Bruno\. De 15\/03\/2027 a 17\/03\/2027, Bruno\./);assert.doesNotMatch(certo,/não dá para salvar/);
+ const so=(subs,inicio,fim)=>aviso(comRenovacao(subs,{campos:{pessoa:'p1',inicio,fim}}));assert.match(so([b1],'2027-03-12','2027-03-14'),/já cobre este afastamento neste setor/);assert.match(so([b2],'2027-03-15','2027-03-17'),/já cobre este afastamento neste setor/);assert.match(so([b2],'2027-03-13','2027-03-14'),/Quem substitui na chefia/);
+ // Já gravado e bloqueado depois: reduzir continua, ampliar não.
+ const muda=fim=>{const s=comRenovacao([b1,[...b2,sem]],{tipo:'editar-afastamento',id:'a1',campos:{fim}});s.dados.afastamentos=[{...FORA,inicio:inicioDoDia('2027-03-12'),fim:fimDoDia('2027-03-17')}];return aviso(s);};assert.match(muda('2027-03-16'),/De 15\/03\/2027 a 16\/03\/2027, Bruno, hoje sem efeito\. O afastamento continua registrado\. Para colocar outra pessoa, use Trocar pessoa\./);assert.match(muda('2027-03-18'),/não dá para salvar/);
+ // Quem substitui não indica: lê quem resolve.
+ assert.match(aviso(comRenovacao([],{},'SUBSTITUTA')),/Quem acerta é a própria chefia ou a administração do portal/);
+});
+test('COR-1A03-01: a lista mostra quem está na chefia em cada nomeação, e a aba deixa a própria titular cuidar das duas',()=>{
+ const s=comRenovacao([['c1','Bruno','2027-03-12','2027-03-14'],['c2','Dora','2027-03-15','2027-03-20',{impedimento:'BLOQUEIO_PESSOAL'}]]);s.janela=null;s.aba='afastamentos';s.dados.afastamentos=[{...FORA,fim:fimDoDia('2027-03-17')}];const linha=x=>renderServicosDestinos(x).split('data-afastamento="a1"')[1].split('</tr>')[0];
+ assert.match(linha(s),/Na chefia, de 12\/03\/2027 a 14\/03\/2027: Bruno[\s\S]*Na chefia, de 15\/03\/2027 a 20\/03\/2027: Dora[\s\S]*Tem bloqueio/);assert.match(linha(s),/data-ate="trocar-substituicao"[^>]*aria-label="Trocar pessoa da substituição de Dora"/);assert.doesNotMatch(linha(s),/substituição de Bruno"/);
+ s.dados.chefias=s.dados.chefias.filter(c=>c.papel==='TITULAR');assert.match(linha(s),/Na chefia: substituição já encerrada/);
+ // Na aba, a data de início diz em qual nomeação a substituição fica.
+ const nova=inicio=>comRenovacao([],{tipo:'nova-substituicao',campos:{pessoa:'p2',inicio,fim:'2027-03-16'}});for(const [inicio,chefia,texto] of [['2027-03-10','c1','a 14/03/2027'],['2027-03-14','c1','a 14/03/2027'],['2027-03-15','c2','desde 15/03/2027']]){const x=nova(inicio);x.aba='substituicao';assert.equal(envio(x)[1].titular_chefia_id,chefia,inicio);assert.match(efeitos(renderServicosDestinos(x)),new RegExp(`Vale na chefia [^,]*${texto}`));}
+ assert.doesNotMatch(efeitos(renderServicosDestinos(estado({aba:'substituicao',janela:{tipo:'nova-substituicao',id:'x',campos:{}}}))),/Vale na chefia/,'com uma nomeação só, nada muda');
+});
+test('COR-1A03-02: a janela da troca, relida depois que a substituição começou, mostra e envia a troca de agora',()=>{
+ const campos={pessoa:'p9',inicio:'2027-03-12',fim:'2027-03-18'},s=comTroca({situacao:'PROGRAMADA',inicio:inicioDoDia('2027-03-11')},{campos});s.dados.pessoas.push({id:'p9',nome:'Davi',edita:['TRT'],bloqueio:0});assert.equal(envio(s)[1].inicio,inicioDoDia('2027-03-12'));
+ s.dados.agora=inicioDoDia('2027-03-11');s.dados.chefias.find(x=>x.id==='s1').situacao='EM_EXERCICIO';const html=renderServicosDestinos(s);
+ assert.match(html,/A substituição já começou, então a troca vale a partir de agora/);assert.match(html.split('name="inicio"')[1].split('>')[0],/value="2027-03-11"[^>]*disabled/);assert.match(efeitos(html),/Bruno deixa a substituição agora\.[\s\S]*Davi substitui a chefia de agora a 18\/03\/2027\./);
+ const [,dados,o]=envio(s);assert.deepEqual([dados.inicio,dados.fim],[null,fimDoDia('2027-03-18')]);for(const k of ['INICIO_JA_PASSOU','INICIO_RETROATIVO','AFASTAMENTO_DEPENDE'])assert.match(o.mensagens[k],/confirme de novo\.$/,k);assert.deepEqual(envio(comRenovacao())[2].mensagens,{},'só na troca');
 });
 
 // ---- Decisões de 28/12/2026: pareceristas e serviço aberto ao setor ----

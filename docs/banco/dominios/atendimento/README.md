@@ -52,13 +52,15 @@ A regra está num lugar só, `impedimentoDoCargo` (`worker/banco/ate-regras.mjs`
 
 **Afastar a chefia.** `ATE.AFASTAMENTO.GRAVAR` exige, para cada chefia da pessoa no período, uma substituição que cubra as datas e que esteja sem `impedimento` (`AFASTAMENTO_EXIGE_SUBSTITUICAO`). Vale ao registrar e ao levar o afastamento para datas novas, antes ou depois das gravadas. Dentro das datas gravadas, a substituta que ficou impedida não impede reduzir, mudar quem cobre os pedidos ou encerrar. `substituicao_id` é quem fica na chefia. `cobertura_pessoa_id`, opcional, é quem recebe os pedidos novos.
 
+**A mesma pessoa em duas nomeações.** A renovação cria outra linha em `ate_chefias`, até no mesmo setor. Cada nomeação é conferida pelo próprio `id`, no trecho em que a vigência dela, o afastamento e o tempo que falta cumprir se encontram. O objeto `substituicao`, que cria uma substituição no mesmo envio, cobre **uma** nomeação: a primeira do setor que ainda não tem quem cubra. As outras precisam já estar cobertas, ou nada é gravado. A tela não cria várias de uma vez. Ela diz cada período que falta e manda acertar em Substituição da chefia.
+
 **Trocar quem substitui.** `ATE.CHEFIA.SUBSTITUIR` com `acao: 'TROCAR'` faz tudo num lote:
 
 1. a substituição de `id` termina no instante da gravação, ou no próprio início, se ainda não começou;
-2. a de `nova_id` entra desse instante em diante, ou da data escolhida, até o fim escolhido;
+2. a de `nova_id` entra nesse mesmo instante e vai até o fim escolhido. Só quando a de `id` ainda não começou dá para escolher outra data de início;
 3. os afastamentos em aberto ligados à primeira passam para a nova, com as mesmas datas, e ganham uma versão. Os que já terminaram continuam ligados a quem substituiu na época.
 
-A nova pessoa passa pelas mesmas conferências de uma indicação. Só a substituição que sai fica fora da conferência de sobreposição, e o gatilho do banco continua valendo. A tela envia a versão da substituição e a lista dos afastamentos que mostrou (`afastamentos`, com `id` e `versao`). Se algum mudou, entrou ou saiu desde então, a resposta é `VERSAO_SUPERADA` e nada é gravado. Encurtar o período a ponto de descobrir um afastamento é recusado (`AFASTAMENTO_DEPENDE`), mesmo que ele tenha sido registrado em outro setor que a pessoa também chefia.
+A nova pessoa passa pelas mesmas conferências de uma indicação. Só a substituição que sai fica fora da conferência de sobreposição, e o gatilho do banco continua valendo. A tela envia a versão da substituição e a lista dos afastamentos que mostrou (`afastamentos`, com `id` e `versao`). Se algum mudou, entrou ou saiu desde então, a resposta é `VERSAO_SUPERADA` e nada é gravado. Encurtar o período a ponto de descobrir um afastamento é recusado (`AFASTAMENTO_DEPENDE`), mesmo que ele tenha sido registrado em outro setor que a pessoa também chefia. Com a substituição em curso, um início futuro é recusado (`INICIO_JA_PASSOU`), porque deixaria um intervalo sem ninguém. Vale o relógio do banco: se ela começou com a janela aberta, a tela relê, mostra a troca a partir de agora e pede nova confirmação.
 
 ## 4. Trava entre Graduação e Contabilidade
 

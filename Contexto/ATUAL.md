@@ -1,8 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
+## Chamados — duas nomeações seguidas e troca em curso, rodada 235 (28/12/2026)
+
+A terceira revisão independente da 1A encerrou o achado do painel e apontou dois pontos no `cf4d59a`, corrigidos no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Um afastamento que atravessa duas nomeações da mesma pessoa agora exige substituição que valha em cada uma, e a tela diz qual período falta. A troca de uma substituição já em curso vale no instante da gravação, sem intervalo. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** Falta a revisão independente do delta e o aceite do responsável. **Parar aqui.** [Registro da rodada](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).
+
 ## Chamados — cobertura do afastamento e painel de observação, rodada 234 (28/12/2026)
 
-A segunda revisão independente da 1A apontou dois achados no `8fe1f6b`, corrigidos no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Quando a substituta da chefia perde o efeito, **Trocar pessoa** coloca outra numa gravação só e preserva o afastamento. Levar um afastamento para datas novas passa a exigir substituição que valha. O painel de observação deixa de chamar de completa uma lista que não bate com os totais. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** Falta a revisão independente do delta e o aceite do responsável. **Parar aqui.** [Registro da rodada](rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md).
+A segunda revisão independente da 1A apontou dois achados no `8fe1f6b`, corrigidos no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Quando a substituta da chefia perde o efeito, **Trocar pessoa** coloca outra numa gravação só e preserva o afastamento. Levar um afastamento para datas novas passa a exigir substituição que valha. O painel de observação deixa de chamar de completa uma lista que não bate com os totais. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** A revisão pediu as correções da rodada 235, acima. [Registro da rodada](rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md).
 
 ## Chamados — decisões do responsável na etapa 1A, rodada 233 (28/12/2026)
 

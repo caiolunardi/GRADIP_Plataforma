@@ -3,12 +3,15 @@
 // quem substitui numa gravação só, com o afastamento preservado, e exigir
 // cobertura que vale também nas datas novas. em(n) conta dias a partir de
 // 01/03/2027, 12h UTC. As falhas de montagem dizem PREPARAÇÃO; as outras são
-// do comportamento avaliado.
+// do comportamento avaliado. No fim, a correção CHAMADOS-COR-1A03: a mesma pessoa
+// em duas nomeações e o instante da troca em curso, também pela janela da tela.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {cenario1A,SETOR,PESSOA,EDITA_TUDO,em,sql,um,ENV_1A,INICIO} from './apoio/ate.mjs';
 import {relogio} from './apoio/cenario.mjs';
 import {criarServico} from '../../worker/banco/servico.mjs';
+import {telaServicosDestinos,renderServicosDestinos} from '../../src/modules/servicos-destinos.js';
+import {inicioDoDia,fimDoDia} from '../../src/ui/ate.js';
 const G=SETOR.GRAD,BLOQUEIO={...EDITA_TUDO,'gerenciador-trancamento':0};
 const ok=(r,m)=>{assert.equal(r.resposta,'SUCESSO',(m??'')+' '+JSON.stringify(r));return r.resultado;};
 const nao=(r,resposta,motivo,m)=>assert.deepEqual([r.resposta,r.motivo],[resposta,motivo],(m??'')+' '+JSON.stringify(r));
@@ -264,4 +267,148 @@ test('COR-1A02-01: repetir a troca devolve o mesmo recibo e não grava nada; con
  // Uma pessoa por período, também para quem pergunta depois.
  await c.andar(em(3));assert.deepEqual([await configura(c,'SERVIDOR'),await configura(c,'SERVIDORA'),await configura(c,'SUBST')],[true,false,false]);
  ok(await c.op('ATE.CHEFIA.GRAVAR','MESTRE',{acao:'ENCERRAR',id:c.titular,versao:1}));nao(await repetir(),'NEGADO','SEM_CARGO_NO_SETOR','sem o cargo, nem o recibo');
+});
+
+// ---- Correção CHAMADOS-COR-1A03: a mesma pessoa em duas nomeações seguidas ----
+// Dias de março de 2027, no horário de Brasília e inclusivos, como na tela. A
+// titular tem a primeira nomeação até 05/03 e a segunda a partir de 06/03.
+const dia=n=>`2027-03-${String(n).padStart(2,'0')}`,das=n=>inicioDoDia(dia(n)),ate=n=>fimDoDia(dia(n));
+const EXIGE='AFASTAMENTO_EXIGE_SUBSTITUICAO';
+async function renovada(t,{primeira=null,segunda=['SUBST',6,9],fora=null,bloquear=false}={}){
+ const c=await cenario1A(t);let agora=em(0);c.servico=criarServico({env:ENV_1A,db:c.db,agora:()=>agora});c.andar=async quando=>{agora=quando;await relogio(c.db,quando);};
+ const p=await c.chefia('TITULAR',G,{fim:ate(5)}),s=await c.chefia('TITULAR',G,{inicio:das(6)});pronto(p.r,'primeira nomeação');pronto(s.r,'segunda nomeação');Object.assign(c,{primeira:p.id,segunda:s.id});
+ const indicar=async(chefia,[pessoa,de,fim],m)=>{const x=await c.substituir(chefia,pessoa,das(de),ate(fim),'MESTRE');pronto(x.r,m);return x.id;};
+ if(primeira)c.subPrimeira=await indicar(c.primeira,primeira,'substituição na primeira');if(segunda)c.subSegunda=await indicar(c.segunda,segunda,'substituição na segunda');
+ c.linha=id=>um(c.db,'SELECT * FROM ate_chefias WHERE id=?1',id);c.afastamento=id=>um(c.db,'SELECT * FROM ate_afastamentos WHERE id=?1',id);
+ // junto: quem substitui, criado no mesmo envio. Devolve também os ids do envio.
+ const enviar=async(dados,junto,quem='MESTRE')=>{const substituicao=junto?{id:c.novo(),pessoa_id:PESSOA[junto]}:null,exec=c.novo();return {id:dados.id,sub:substituicao?.id,exec,dados:{...dados,substituicao},r:await c.op('ATE.AFASTAMENTO.GRAVAR',quem,{...dados,substituicao},exec)};};
+ c.registrar=(de,fim,junto,x={})=>enviar({acao:'REGISTRAR',id:c.novo(),versao:0,unidade_id:G,pessoa_id:PESSOA.TITULAR,inicio:das(de),fim:ate(fim),cobertura_pessoa_id:null,...x},junto);
+ c.alterar=async(de,fim,junto,quem)=>enviar({acao:'ALTERAR',id:c.fora,versao:(await c.afastamento(c.fora)).versao,unidade_id:G,inicio:de===null?null:das(de),fim:ate(fim),cobertura_pessoa_id:null},junto,quem);
+ c.bloquear=async(pessoa='SUBST')=>pronto(await c.regras({pessoa:PESSOA[pessoa]},BLOQUEIO),'bloqueio');
+ if(fora){const x=await c.registrar(...fora);pronto(x.r,'afastamento');c.fora=x.id;}
+ if(bloquear)await c.bloquear();
+ return c;
+}
+// A janela de verdade da tela Serviços e destinos: lê o banco, guarda o que a
+// pessoa preenche e grava pela função de envio da tela, sem navegador.
+async function janelaReal(c,tipo,id=c.novo(),quem='MESTRE'){
+ const ler=async codigo=>ok(await c.op(codigo,quem,codigo==='ATE.CARGOS.MEUS'?{}:{unidade_id:G}),'PREPARAÇÃO: '+codigo);
+ const s={...telaServicosDestinos.inicial(),carregando:false,meus:await ler('ATE.CARGOS.MEUS'),unidade:G,aba:tipo.endsWith('afastamento')?'afastamentos':'substituicao'};
+ const j={s,atualizar:async()=>{s.dados=await ler('ATE.CONFIG.CONSULTAR');},abrir(){s.janela={tipo,id,idSubstituicao:c.novo(),campos:{}};},html:()=>renderServicosDestinos(s),
+  preencher:campos=>Object.assign(s.janela.campos,campos),
+  aviso:()=>j.html().split('data-ate-parcial="substituta">')[1].split('data-ate-parcial="efeito"')[0].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),
+  // Como criarTelaAte: na recusa, a janela continua aberta, com os dados relidos.
+  async salvar(){let pedido;telaServicosDestinos.enviar({id:'ate-form'},{s,salvar:(operacao,dados,o)=>{pedido={operacao,dados,o};}});const r=await c.op(pedido.operacao,quem,pedido.dados);await j.atualizar();return {r,dados:pedido.dados,recado:pedido.o.mensagens?.[r.motivo]};}};
+ await j.atualizar();j.abrir();return j;
+}
+const semSucesso=async(c,exec)=>assert.equal((await um(c.db,"SELECT count(*) AS n FROM aud_eventos WHERE execucao_id=?1 AND resultado='SUCESSO'",exec)).n,0,'nenhum evento de sucesso');
+const recusas=async c=>(await um(c.db,"SELECT count(*) AS n FROM aud_eventos WHERE operacao_codigo='ATE.AFASTAMENTO.GRAVAR' AND resultado='CONFLITO' AND motivo_codigo=?1",EXIGE)).n;
+
+test('COR-1A03-01, reprodução pelo servidor: ampliar de 07 para 03 a 08/03, com Carla na primeira nomeação e Bruno sem efeito na segunda, é recusado por inteiro',async t=>{
+ const c=await renovada(t,{fora:[7,7],bloquear:true}),antes=await retrato(c),fora=await c.afastamento(c.fora);
+ assert.deepEqual([fora.inicio_em,fora.fim_em,fora.versao,fora.substituicao_id],[das(7),ate(7),1,c.subSegunda],'PREPARAÇÃO: o afastamento original');
+ const {r,sub,exec}=await c.alterar(3,8,'SERVIDORA');nao(r,'CONFLITO',EXIGE);
+ assert.deepEqual(await retrato(c),antes,'datas, versão, ligação, substituições, histórico e trilha');assert.equal(await c.linha(sub),null,'nenhuma substituição parcial');
+ assert.deepEqual(JSON.parse((await um(c.db,'SELECT regras_json FROM ace_portal_acessos WHERE pessoa_id=?1',PESSOA.SUBST)).regras_json),BLOQUEIO,'o bloqueio não sai sozinho');
+ await semSucesso(c,exec);assert.equal(await recusas(c),1,'a recusa fica na auditoria');
+});
+test('COR-1A03-01, reprodução pela janela: a tela diz os dois trechos e o que fazer, o envio é recusado, e o caminho indicado funciona até o fim',async t=>{
+ const c=await renovada(t,{fora:[7,7],bloquear:true}),antes=await retrato(c),j=await janelaReal(c,'editar-afastamento',c.fora);
+ j.preencher({inicio:dia(3),fim:dia(8),substituta:PESSOA.SERVIDORA});const {r}=await j.salvar();nao(r,'CONFLITO',EXIGE);assert.deepEqual(await retrato(c),antes);
+ assert.match(j.aviso(),/^Deste jeito não dá para salvar\. O afastamento passa por 2 períodos de chefia.* De 03\/03\/2027 a 05\/03\/2027, ninguém substitui\. Use Indicar substituição\. De 06\/03\/2027 a 08\/03\/2027, a substituição de Bruno Fictício está sem efeito\. Use Trocar pessoa\./);
+ // O que a tela mandou fazer: trocar Bruno na segunda. Aí a janela pede só quem falta, e o mesmo envio entra.
+ const troca=await janelaReal(c,'trocar-substituicao',c.subSegunda);troca.preencher({pessoa:PESSOA.SERVIDOR});ok((await troca.salvar()).r,'trocar');
+ await j.atualizar();assert.match(j.aviso(),/De 03\/03\/2027 a 05\/03\/2027, ninguém substitui a chefia: escolha quem fica\. De 06\/03\/2027 a 08\/03\/2027, já há a substituição de Davi Fictício\./);assert.match(j.html(),/Carla Fictícia substitui a chefia de 03\/03\/2027 a 05\/03\/2027\./);
+ const {r:r2,dados}=await j.salvar();ok(r2);const carla=await c.linha(dados.substituicao.id),davi=await c.linha(troca.s.dados.chefias.find(x=>x.pessoa_id===PESSOA.SERVIDOR).id),fora=await c.afastamento(c.fora);
+ assert.deepEqual([carla.pessoa_id,carla.titular_chefia_id,carla.inicio_em,carla.fim_em],[PESSOA.SERVIDORA,c.primeira,das(3),ate(5)]);assert.deepEqual([davi.titular_chefia_id,davi.inicio_em,davi.fim_em],[c.segunda,das(6),ate(9)]);
+ assert.deepEqual([fora.inicio_em,fora.fim_em,fora.substituicao_id],[das(3),ate(8),carla.id]);
+ // A lista mostra quem está na chefia em cada trecho, e a janela não fala mais em falta.
+ const lista=j.html().split(`data-afastamento="${c.fora}"`)[1].split('</tr>')[0];assert.match(lista,/Na chefia, de 03\/03\/2027 a 05\/03\/2027: Carla Fictícia[\s\S]*Na chefia, de 06\/03\/2027 a 09\/03\/2027: Davi Fictício/);assert.doesNotMatch(j.aviso(),/não dá para salvar/);
+});
+test('COR-1A03-01: registro novo que atravessa as duas: a substituição criada junto vale só na nomeação que ela cobre, qualquer que seja',async t=>{
+ const c=await renovada(t,{segunda:null}),antes=await retrato(c);
+ for(const junto of [null,'SERVIDORA']){const {r,exec}=await c.registrar(3,8,junto);nao(r,'CONFLITO',EXIGE,'faltam as duas, junto: '+junto);assert.deepEqual(await retrato(c),antes);await semSucesso(c,exec);}
+ // Com a primeira resolvida antes, a criada junto vai para a segunda.
+ const p=await c.substituir(c.primeira,'SERVIDORA',das(3),ate(5),'MESTRE');pronto(p.r,'primeira');nao((await c.registrar(3,8)).r,'CONFLITO',EXIGE,'falta a segunda');
+ const x=await c.registrar(3,8,'SERVIDOR');ok(x.r);const nova=await c.linha(x.sub);assert.deepEqual([nova.titular_chefia_id,nova.inicio_em,nova.fim_em],[c.segunda,das(6),ate(8)]);assert.equal((await c.linha(p.id)).versao,1);await semSobreposicao(c);
+ // Uma cobertura mais curta que o trecho não serve, nem dá lugar a outra por cima dela.
+ const d=await renovada(t,{primeira:['SERVIDORA',3,4]});nao((await d.registrar(3,8)).r,'CONFLITO',EXIGE,'trecho coberto pela metade');nao((await d.registrar(3,8,'SERVIDOR')).r,'CONFLITO','SUBSTITUICAO_JA_EXISTE');
+});
+test('COR-1A03-01: com a segunda regular, a primeira pode nascer junto; com as duas regulares, nada mais é pedido',async t=>{
+ const c=await renovada(t),x=await c.registrar(3,8,'SERVIDORA');ok(x.r);
+ const nova=await c.linha(x.sub);assert.deepEqual([nova.pessoa_id,nova.titular_chefia_id,nova.inicio_em,nova.fim_em],[PESSOA.SERVIDORA,c.primeira,das(3),ate(5)]);assert.equal((await c.linha(c.subSegunda)).versao,1,'a segunda não muda');assert.equal((await c.afastamento(x.id)).substituicao_id,x.sub);
+ for(const [quando,quem] of [[das(5),'SERVIDORA'],[das(6),'SUBST'],[das(8),'SUBST']]){await c.andar(quando);assert.deepEqual([await configura(c,'SERVIDORA'),await configura(c,'SUBST')],[quem==='SERVIDORA',quem==='SUBST'],quando);}
+ const d=await renovada(t,{primeira:['SERVIDORA',2,5]}),y=await d.registrar(3,8);ok(y.r,'as duas já indicadas');assert.equal((await d.afastamento(y.id)).substituicao_id,d.subPrimeira);await semSobreposicao(d);
+ // Na alteração, o mesmo.
+ const e=await renovada(t,{fora:[7,7]}),z=await e.alterar(3,8,'SERVIDORA');ok(z.r);assert.equal((await e.linha(z.sub)).titular_chefia_id,e.primeira);assert.equal((await e.afastamento(e.fora)).versao,2);
+});
+test('COR-1A03-01: na virada de 05 para 06/03, cada afastamento exige só a cobertura da nomeação em que cai, e o que já passou não conta',async t=>{
+ const c=await renovada(t,{segunda:null});ok((await c.registrar(3,5,'SERVIDORA')).r,'até 05/03, só a primeira');
+ nao((await c.registrar(6,8)).r,'CONFLITO',EXIGE,'de 06/03, só a segunda');const x=await c.registrar(6,8,'SERVIDOR');ok(x.r);assert.equal((await c.linha(x.sub)).titular_chefia_id,c.segunda);
+ // Um instante além de 05/03 já é a segunda nomeação.
+ const d=await renovada(t,{primeira:['SERVIDORA',3,5],segunda:null}),passa=new Date(Date.parse(ate(5))+1).toISOString();nao((await d.registrar(3,5,null,{fim:passa})).r,'CONFLITO',EXIGE);const y=await d.registrar(3,5);ok(y.r);
+ // Em 07/03, a primeira já terminou: ampliar o mesmo afastamento pede só a segunda.
+ await d.andar(new Date(Date.parse(das(5))+3600000).toISOString());d.fora=y.id;nao((await d.alterar(null,8)).r,'CONFLITO',EXIGE);ok((await d.alterar(null,8,'SUBST')).r,'a segunda nasce junto');
+ await d.andar(das(7));ok((await d.alterar(null,8)).r,'com a primeira terminada');
+});
+test('COR-1A03-01: a cobertura da outra nomeação é conferida de novo ao gravar',async t=>{
+ const casos={
+  'quem cobre a segunda foi bloqueado':async c=>c.bloquear(),
+  'a substituição da segunda foi encerrada':async c=>ok(await c.op('ATE.CHEFIA.SUBSTITUIR','MESTRE',{acao:'ENCERRAR',id:c.subSegunda,versao:1,unidade_id:G})),
+  'a substituição da segunda encurtou':async c=>ok(await c.op('ATE.CHEFIA.SUBSTITUIR','MESTRE',{acao:'ALTERAR',id:c.subSegunda,versao:1,unidade_id:G,inicio:null,fim:ate(7)})),
+ };
+ for(const [caso,mudar] of Object.entries(casos)){
+  const c=await renovada(t),dados={acao:'REGISTRAR',id:c.novo(),versao:0,unidade_id:G,pessoa_id:PESSOA.TITULAR,inicio:das(3),fim:ate(8),cobertura_pessoa_id:null,substituicao:{id:c.novo(),pessoa_id:PESSOA.SERVIDORA}},exec=c.novo();
+  const p=await c.servico.preparar('ATE.AFASTAMENTO.GRAVAR',{identidade:c.conta.MESTRE,execucao_id:exec,dados});assert.ok(p.plano,'PREPARAÇÃO: '+caso+' '+JSON.stringify(p));
+  await mudar(c);const antes=await retrato(c);nao(await c.servico.executar(p.plano),'CONFLITO',EXIGE,caso);assert.deepEqual(await retrato(c),antes,caso);assert.deepEqual([await c.linha(dados.substituicao.id),await c.afastamento(dados.id)],[null,null],caso);await semSucesso(c,exec);
+ }
+});
+test('COR-1A03-01: gravado sobre as duas nomeações e bloqueado depois: reduz e encerra; ampliar sem cobertura que valha é recusado, também com outra pessoa junto',async t=>{
+ const c=await renovada(t,{primeira:['SERVIDORA',3,5],fora:[4,7],bloquear:true});
+ for(const junto of [null,'SERVIDOR'])for(const [de,fim] of [[4,8],[3,7]]){const antes=await retrato(c),{r}=await c.alterar(de,fim,junto);assert.equal(r.resposta,'CONFLITO');if(!junto)assert.equal(r.motivo,EXIGE);assert.deepEqual(await retrato(c),antes,`${de} a ${fim}, junto: ${junto}`);}
+ ok((await c.alterar(4,6)).r,'reduzir, ainda nas duas');
+ ok((await c.alterar(4,5)).r,'reduzir para a primeira');nao((await c.alterar(4,6)).r,'CONFLITO',EXIGE,'voltar já é ampliar');
+ ok(await c.op('ATE.AFASTAMENTO.GRAVAR','MESTRE',{acao:'ENCERRAR',id:c.fora,versao:(await c.afastamento(c.fora)).versao,unidade_id:G}));
+});
+test('COR-1A03-01: a chefia de outro setor também conta quando a substituição nasce junto: sem ninguém ou sem efeito, recusa',async t=>{
+ const c=await renovada(t,{segunda:null}),S=SETOR.SEC;for(const p of ['TITULAR','SUBST'])await c.db.prepare("INSERT INTO pes_vinculos(id,pessoa_id,tipo_codigo,unidade_id,origem,registrado_em) VALUES(?1,?2,'DOCENTE',?3,'EQUIPE',?4)").bind(c.novo(),PESSOA[p],S,INICIO).run();
+ const outra=await c.chefia('TITULAR',S);pronto(outra.r,'chefia em outro setor');nao((await c.registrar(3,5,'SERVIDORA')).r,'CONFLITO',EXIGE,'ninguém no outro setor');
+ const s=await c.substituir(outra.id,'SUBST',das(3),ate(8),'MESTRE',S);pronto(s.r,'substituição no outro setor');await c.db.prepare("UPDATE pes_vinculos SET encerrado_em='2027-02-28',motivo_encerramento='Saída fictícia' WHERE pessoa_id=?1 AND unidade_id=?2").bind(PESSOA.SUBST,S).run();
+ const antes=await retrato(c);nao((await c.registrar(3,5,'SERVIDORA')).r,'CONFLITO',EXIGE,'sem efeito no outro setor');assert.deepEqual(await retrato(c),antes);
+ await c.db.prepare('UPDATE pes_vinculos SET encerrado_em=NULL,motivo_encerramento=NULL WHERE pessoa_id=?1 AND unidade_id=?2').bind(PESSOA.SUBST,S).run();ok((await c.registrar(3,5,'SERVIDORA')).r);
+});
+test('COR-1A03-01: pela aba Substituição da chefia, a própria titular indica e troca nas duas nomeações dela',async t=>{
+ const c=await renovada(t,{segunda:null}),j=await janelaReal(c,'nova-substituicao',c.novo(),'TITULAR');
+ j.preencher({pessoa:PESSOA.SUBST,inicio:dia(6),fim:dia(9)});assert.match(j.html(),/Vale na chefia desde 06\/03\/2027/);const {r,dados}=await j.salvar();ok(r);assert.deepEqual([dados.titular_chefia_id,(await c.linha(dados.id)).titular_chefia_id],[c.segunda,c.segunda]);
+ const x=await janelaReal(c,'nova-substituicao',c.novo(),'TITULAR');x.preencher({pessoa:PESSOA.SERVIDORA,inicio:dia(3),fim:dia(8)});nao((await x.salvar()).r,'CONFLITO','FORA_DO_PERIODO_DA_CHEFIA','uma substituição não atravessa as duas');x.preencher({fim:dia(5)});ok((await x.salvar()).r);
+ await c.bloquear();await x.atualizar();x.s.janela=null;assert.match(x.html().split(`data-substituicao="${dados.id}"`)[1].split('</tr>')[0],/trocar-substituicao/);
+ const y=await janelaReal(c,'trocar-substituicao',dados.id,'TITULAR');y.preencher({pessoa:PESSOA.SERVIDOR});ok((await y.salvar()).r,'trocar na segunda');ok((await c.registrar(3,8)).r);
+});
+
+// ---- Correção CHAMADOS-COR-1A03: a troca em curso vale no instante da gravação ----
+test('COR-1A03-02: em curso e sem afastamento em aberto, começar depois é recusado e a anterior fica; sem data, a troca é contínua',async t=>{
+ const c=await montar(t,{bloquear:false});await c.andar(em(5));const antes=await retrato(c),passado=await c.afastamento(c.fora);
+ for(const inicio of [em(6),new Date(Date.parse(em(5))+1).toISOString()]){const {r,nova,exec}=await trocar(c,'SERVIDORA',{inicio});nao(r,'CONFLITO','INICIO_JA_PASSOU',inicio);assert.deepEqual(await retrato(c),antes,'a anterior continua');assert.equal(await c.linha(nova),null);await semSucesso(c,exec);}
+ assert.equal(await configura(c,'SUBST'),true);
+ const {r,nova}=await trocar(c);ok(r);const velha=await c.linha(c.sub),entrou=await c.linha(nova);
+ assert.deepEqual([velha.inicio_em,velha.fim_em,entrou.inicio_em,entrou.fim_em],[em(2),em(5),em(5),em(9)],'uma termina no instante em que a outra começa');
+ assert.deepEqual([await configura(c,'SERVIDORA'),await configura(c,'SUBST')],[true,false]);assert.deepEqual(await c.afastamento(c.fora),passado,'o que terminou fica com quem substituiu na época');await semSobreposicao(c);
+ const h=(await sql(c.db,'SELECT * FROM ate_historico ORDER BY id'));assert.deepEqual(h.slice(0,antes.ate_historico.length),antes.ate_historico,'o histórico só cresce');assert.deepEqual(h.slice(antes.ate_historico.length).map(x=>[x.registro,x.acao]),[['SUBSTITUICAO','ENCERROU'],['SUBSTITUICAO','INCLUIU']]);
+ // Com afastamento em curso, o motivo continua sendo o afastamento descoberto; e sem efeito também é em curso.
+ const d=await montar(t);await d.andar(em(3));nao((await trocar(d,'SERVIDORA',{inicio:em(3.5)})).r,'CONFLITO','AFASTAMENTO_DEPENDE');await d.andar(em(5));nao((await trocar(d,'SERVIDORA',{inicio:em(6)})).r,'CONFLITO','INICIO_JA_PASSOU');
+});
+test('COR-1A03-02: programada, a troca aceita um período menor; no primeiro instante dela, já não aceita intervalo',async t=>{
+ const c=await montar(t,{bloquear:false});ok(await c.op('ATE.AFASTAMENTO.GRAVAR','MESTRE',{acao:'ENCERRAR',id:c.fora,versao:1,unidade_id:G}));
+ await c.andar(new Date(Date.parse(em(2))-1).toISOString());const x=await trocar(c,'SERVIDORA',{inicio:em(4),fim:em(8)});ok(x.r,'um milésimo antes de começar');
+ const [velha,nova]=[await c.linha(c.sub),await c.linha(x.nova)];assert.deepEqual([velha.inicio_em,velha.fim_em,nova.inicio_em,nova.fim_em],[em(2),em(2),em(4),em(8)],'a anterior nem começa');
+ await c.andar(em(4));const antes=await retrato(c);nao((await trocar(c,'SERVIDOR',{sub:x.nova,inicio:em(5)})).r,'CONFLITO','INICIO_JA_PASSOU','no instante em que começa');assert.deepEqual(await retrato(c),antes);ok((await trocar(c,'SERVIDOR',{sub:x.nova,inicio:em(4)})).r,'este mesmo instante não deixa intervalo');
+ // Preparada antes de começar e gravada depois: vale o relógio de quem grava.
+ const d=await montar(t,{bloquear:false});ok(await d.op('ATE.AFASTAMENTO.GRAVAR','MESTRE',{acao:'ENCERRAR',id:d.fora,versao:1,unidade_id:G}));const p=await d.servico.preparar('ATE.CHEFIA.SUBSTITUIR',{identidade:d.conta.MESTRE,execucao_id:d.novo(),dados:await dadosDaTroca(d,'SERVIDORA',{inicio:em(6)})});assert.ok(p.plano);
+ await d.andar(em(3));const parado=await retrato(d);nao(await d.servico.executar(p.plano),'CONFLITO','INICIO_JA_PASSOU');assert.deepEqual(await retrato(d),parado);
+});
+test('COR-1A03-02: a janela aberta com a substituição programada, confirmada depois que ela começou: recusa com orientação, mostra a troca de agora e entra na segunda confirmação',async t=>{
+ const c=await renovada(t,{segunda:['SUBST',6,12]}),j=await janelaReal(c,'trocar-substituicao',c.subSegunda);j.preencher({pessoa:PESSOA.SERVIDORA,inicio:dia(9)});assert.match(j.html(),/A substituição de Bruno Fictício nem começa\./);
+ await c.andar(new Date(Date.parse(das(7))+36000000).toISOString());const antes=await retrato(c),{r,recado,dados}=await j.salvar();assert.equal(dados.inicio,das(9));nao(r,'CONFLITO','INICIO_JA_PASSOU');assert.deepEqual(await retrato(c),antes);assert.match(recado,/começou enquanto esta janela estava aberta\. A lista foi atualizada[\s\S]*confirme de novo/);
+ assert.match(j.html(),/Bruno Fictício deixa a substituição agora\.[\s\S]*Carla Fictícia substitui a chefia de agora a 12\/03\/2027\./);assert.match(j.html(),/name="inicio"[^>]*value="2027-03-07"[^>]*disabled|name="inicio"[^>]*disabled[^>]*value="2027-03-07"/);
+ const segunda=await j.salvar();assert.equal(segunda.dados.inicio,null);ok(segunda.r);const agora=(await um(c.db,'SELECT agora FROM teste_relogio')).agora;assert.deepEqual([(await c.linha(c.subSegunda)).fim_em,(await c.linha(dados.nova_id)).inicio_em],[agora,agora]);
 });

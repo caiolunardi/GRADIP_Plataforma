@@ -2,7 +2,7 @@
 
 Tudo aqui roda em D1 local descartável, com dados sintéticos e relógio controlado. **Nenhuma linha é observação real.** A semana em observação está pendente e tem [roteiro próprio](OBSERVACAO.md).
 
-Os resultados são das execuções locais de 27 e 28/12/2026, antes de cada commit. As três últimas seções trazem as correções da [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md), as decisões da [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md), as correções da [rodada 234](../../../Contexto/rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md) e o que foi repetido por causa delas. A CI e a validação em contêiner do SHA final ficam na descrição do PR. Elas repetem estes mesmos casos: não são casos a mais.
+Os resultados são das execuções locais de 27 e 28/12/2026, antes de cada commit. As quatro últimas seções trazem as correções da [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md), as decisões da [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md), as correções da [rodada 234](../../../Contexto/rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md) e da [rodada 235](../../../Contexto/rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md) e o que foi repetido por causa delas. A CI e a validação em contêiner do SHA final ficam na descrição do PR. Elas repetem estes mesmos casos: não são casos a mais.
 
 **Comando:** `node --no-warnings --test tests/banco/<arquivo>`, salvo indicação. A coluna Caso traz o começo do nome do teste.
 
@@ -74,7 +74,7 @@ Os resultados são das execuções locais de 27 e 28/12/2026, antes de cada comm
 | Volta | Ligar, gravar, desligar e ligar de novo | `ate_chave` e navegador | Passou | Nenhuma linha criada, mudada ou apagada | — |
 | Telas | Jornadas MES-1 a MES-4, CHE-4 a CHE-7 e SUB-1 | `laboratorio/pessoas-reais/cargos.browser.test.mjs` | Passou | Tela e Worker reais locais. Inclui resposta perdida, conflito, teclado, foco, estado vazio e recarga | Chromium só. CHE-4.2, CHE-8 e a fila da substituta são de etapas seguintes |
 | Acessibilidade | axe nas telas novas, claro e escuro, 1366 e 390 px | Mesmo arquivo | Sem violação | Sem rolagem lateral | Não substitui leitor de tela com pessoa |
-| Módulo das telas | Datas, mensagens, rotas e menu | `node --test tests/frontend/chamados-1a.test.mjs` | 25 de 25 | Eram 10. Seis são das correções da rodada 232, dois das decisões da rodada 233 e sete das correções da rodada 234 | — |
+| Módulo das telas | Datas, mensagens, rotas e menu | `node --test tests/frontend/chamados-1a.test.mjs` | 28 de 28 | Eram 10. Seis são das correções da rodada 232, dois das decisões da rodada 233, sete das correções da rodada 234 e três das correções da rodada 235 | — |
 
 ## Testes que já existiam e mudaram
 
@@ -179,3 +179,42 @@ Cada caso novo rodou primeiro numa cópia do código revisado (`8fe1f6b`) e depo
 **Repetido porque a gravação de substituição, a de afastamento e a tela da observação mudaram:** todas as suítes `ate_*`, as três que listam o catálogo do banco, `alcance_inventario`, `alcance_observacao` e a suíte de tela completa. Um caso de tela da rodada 232 mudou: ele afirmava "Lista completa" na situação do defeito e agora afirma "Lista desatualizada". Nenhum outro foi alterado.
 
 **Herdado do `8fe1f6b`, porque não mudou:** migration 0081, regra de exercício do cargo (`ate-regras.mjs`), cálculo do alcance, guarda comum, expansão e volta do banco, e P-02 com conta de chefia. A CI e a validação em contêiner repetem todos eles no SHA final.
+
+## Correções da terceira revisão independente (CHAMADOS-COR-1A03, rodada 235)
+
+Os mesmos casos rodaram numa cópia do código revisado (`cf4d59a`) e no corrigido. Dos 12 casos novos de banco (`ate_troca`), 9 falham no `cf4d59a` e os 12 passam agora. Os dias são os da tela, no horário de Brasília.
+
+**As duas reproduções do mandato:**
+
+| Reprodução | No `cf4d59a` | Corrigido |
+|---|---|---|
+| Afastamento de 07/03 ampliado para 03 a 08/03, com Carla na primeira nomeação e Bruno sem efeito na segunda | `SUCESSO`. Carla de 03 a 05/03, Bruno bloqueado de 06 a 09/03, afastamento na versão 2 e duas linhas a mais no histórico | `AFASTAMENTO_EXIGE_SUBSTITUICAO`. Afastamento de 07/03 na versão 1, ligado a Bruno, com histórico e trilha iguais |
+| Troca com início em `em(6)`, a anterior em curso em `em(5)` e o afastamento terminado em `em(4)` | `SUCESSO`. Bruno termina em `em(5)`, Carla começa em `em(6)` | `INICIO_JA_PASSOU`. Bruno continua até `em(9)`. Sem data, Bruno termina e Carla começa em `em(5)` |
+
+**Casos que falhavam:**
+
+| Requisito | Caso | Arquivo | Resultado | Evidência | Limitação |
+|---|---|---|---|---|---|
+| AUD-1A02-01, servidor | A reprodução, com o pedido enviado direto ao serviço | `ate_troca` | Passou | Recusa inteira. Datas, versão, ligação, bloqueio, histórico e trilha iguais. A recusa fica na auditoria | — |
+| AUD-1A02-01, tela | A reprodução pela função de envio da tela, e o caminho que ela indica até gravar | `ate_troca` | Passou | A janela diz os dois períodos e o que fazer em cada um. Depois de trocar Bruno, ela pede só quem falta, e a mudança entra | A janela roda sem navegador. O navegador está nas jornadas |
+| CAR-R07, registro novo | Duas nomeações descobertas, uma descoberta e uma coberta pela metade | `ate_troca` | Passou | A substituição criada junto cobre uma só. Faltando outra, nada é gravado. Com a primeira resolvida, a criada junto vai para a segunda | A tela não cria duas de uma vez |
+| CAR-R07, virada de 05 para 06/03 | Afastamentos que tocam uma nomeação só, um milésimo além da virada e depois que a primeira terminou | `ate_troca` | Passou | Cada um exige só a parte em que cai. O que já passou não conta. No `cf4d59a`, falhava só a criação junto para a segunda | — |
+| CAR-R07, corrida | Entre preparar e gravar, quem cobre a segunda é bloqueado, ou a substituição dela é encerrada ou encurtada | `ate_troca` | Passou | `AFASTAMENTO_EXIGE_SUBSTITUICAO`, sem alteração parcial | — |
+| CAR-R04, a aba na renovação | A titular indica e troca nas duas nomeações dela | `ate_troca` | Passou | Pela data de início, a tela envia a nomeação certa. Uma substituição só não atravessa as duas (`FORA_DO_PERIODO_DA_CHEFIA`) | A nomeação de outra pessoa continua com a administração |
+| CAR-R12, em curso | Início futuro, com e sem afastamento em aberto, e início nulo | `ate_troca` | Passou | A anterior continua. Com afastamento descoberto, o motivo ainda é `AFASTAMENTO_DEPENDE`. Sem data, a troca não deixa intervalo e o histórico só cresce. O afastamento terminado fica com quem substituiu na época | — |
+| CAR-R12, programada | Período menor um milésimo antes de começar, no instante em que começa e com o relógio andando entre preparar e gravar | `ate_troca` | Passou | Aceito antes, recusado a partir do começo | — |
+| CAR-R12, janela aberta | Aberta com a substituição programada e confirmada depois que ela começou | `ate_troca` | Passou | Recusa com orientação. A janela passa a mostrar a troca de agora e entra na segunda confirmação | — |
+| Telas | As combinações de períodos faltando, sem efeito e curtos, a lista de afastamentos e a janela da troca relida | `node --test tests/frontend/chamados-1a.test.mjs` | Passou | Três casos novos. Uma escolha antiga não segue no envio quando já não resolve | — |
+| Jornadas | Afastamento sobre a renovação, da recusa até gravar. Troca confirmada meia hora depois de a substituição começar | `laboratorio/pessoas-reais/cargos.browser.test.mjs` | Passou | Conferidas no banco. axe sem violação e sem rolagem lateral em 1366 e 390 px, claro e escuro | Chromium só |
+
+**Controles, que já passavam no `cf4d59a` e continuam passando:**
+
+| Requisito | Caso | Arquivo | Evidência |
+|---|---|---|---|
+| CAR-R07, fluxo regular | A segunda coberta e a primeira criada junto. As duas já cobertas. O mesmo na mudança de datas | `ate_troca` | Cada pessoa vale só no seu período, sem sobreposição |
+| CAR-R07, já gravado | Bloqueio depois do registro sobre as duas nomeações | `ate_troca` | Reduz e encerra. Ampliar é recusado, com ou sem outra pessoa junto |
+| CAR-R07, outro setor | Chefia em outro setor sem substituta, ou com ela sem efeito | `ate_troca` | Recusa também quando a substituição nasce junto |
+
+**Repetido porque a gravação de afastamento, a troca e a tela de destinos mudaram:** todas as suítes `ate_*`, `alcance_*`, `arquitetura`, as três que listam o catálogo do banco e a suíte de tela completa. Um caso de tela da rodada 234 mudou de texto: "já cobre este afastamento" virou "já cobre este afastamento neste setor", porque a tela não vê os outros setores. Nenhum outro foi alterado.
+
+**Herdado do `cf4d59a`, porque não mudou:** painel de observação (AUD-1A02-02, encerrado), migration 0081, regra de exercício do cargo, cálculo do alcance, guarda comum, expansão e volta do banco, e P-02 com conta de chefia. A CI e a validação em contêiner repetem todos eles no SHA final.

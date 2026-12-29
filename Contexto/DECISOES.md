@@ -492,3 +492,13 @@ Mandato CHAMADOS-COR-1A02, às 16h22 de Brasília. O responsável autorizou corr
 3. A herança de permissões do Painel BUSP fica para PR próprio.
 
 Merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B continuam sem autorização. Ver [rodada 234](rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md).
+
+## Chamados — cobertura entre nomeações e troca em curso na 1A (28/12/2026)
+
+Mandato CHAMADOS-COR-1A03, às 22h31 de Brasília. O responsável autorizou corrigir os dois pontos no próprio PR #154, até o rascunho com as evidências, e definiu que:
+
+1. Nenhum período de chefia fica sem substituição válida por causa de um afastamento novo ou ampliado, inclusive na renovação da mesma pessoa no mesmo setor. Atravessar nomeações não é proibido, e a tela não cria várias substituições sozinha.
+2. A troca de uma substituição já começada vale no instante da gravação. Uma data futura é recusada, sem antecipar a escolha em silêncio.
+3. AUD-1A02-02, o painel de observação, está encerrado.
+
+Continuam sem autorização: aprovação, merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B. Ver [rodada 235](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).

@@ -1,16 +1,18 @@
 # Pendências — GRADIP Plataforma
 
-## Chamados — etapa 1A, rodadas 231 a 234 (28/12/2026)
+## Chamados — etapa 1A, rodadas 231 a 235 (28/12/2026)
 
 - [x] Implementar cargos, configuração, inventário e alcance em observação no PR da branch `feat/chamados-1a-cargos-observacao`, com a [matriz de aceite](../docs/chamados/etapa-1a/MATRIZ_DE_ACEITE.md).
 - [x] Corrigir os quatro achados da revisão independente, AUD-1A01-01 a 04, no mesmo PR, na [rodada 232](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
 - [x] Tirar a resposta direta do parecerista e abrir a etapa financeira do BUSP a todo o setor, por decisão do responsável, na [rodada 233](rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md).
 - [x] Corrigir os dois achados da segunda revisão, AUD-1A02-01 e 02, na [rodada 234](rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md).
-- [ ] Revisão independente do delta da rodada 234 e aceite do responsável. CI e validação em contêiner do SHA final ficam na descrição do PR.
+- [x] Corrigir a cobertura entre nomeações seguidas (variante de AUD-1A02-01) e o instante da troca em curso, na [rodada 235](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).
+- [ ] Revisão independente do delta da rodada 235 e aceite do responsável. CI e validação em contêiner do SHA final ficam na descrição do PR.
 - [ ] Publicação com autorização própria: migration 0081, depois o Worker, com a chave desligada. O Apps Script não muda nesta etapa.
 - [ ] Uma semana real em observação, em janela autorizada, pelo [roteiro](../docs/chamados/etapa-1a/OBSERVACAO.md). Não foi iniciada.
 - [ ] Definir o setor da etapa financeira da 2ª via do BUSP e marcar nela "Qualquer pessoa do setor". Definir a chefia em exercício nos outros setores que recebem pedido. Condição da 1B.
 - [ ] Decidir a permissão da 2ª via do BUSP e do Painel Financeiro dada ao setor: as pessoas veem o menu e recebem `PERFIL_SEM_OPERACAO`. É anterior à 1A e não foi mudada. Enquanto não for corrigida, cada pessoa do apoio financeiro precisa da permissão pessoal. Correção em PR próprio, porque muda acesso em produção.
+- [ ] Nas janelas **Mudar** o afastamento e **Mudar** a substituição, uma data de início escolhida antes de o período começar continua no campo travado depois da recusa. A gravação é recusada com o motivo certo e nada se perde, mas é preciso fechar e abrir a janela. Visto por leitura na rodada 235, fora do mandato.
 - [ ] Na 1B, repetir G-19 com a transferência real e provar o vínculo duplo e a criação de processo de diploma. No destino "Qualquer pessoa do setor", provar que duas pessoas não concluem o mesmo pedido.
 - [ ] Quando os externos entrarem, desenhar o prazo por quem pede: pessoa externa poderá ter prazo maior.
 

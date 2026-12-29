@@ -1,6 +1,6 @@
 # Chamados, etapa 1A: cargos, configuração e alcance em observação
 
-**Estado em 28/12/2026: candidato para revisão, no PR da branch `feat/chamados-1a-cargos-observacao`. Nada publicado. Chave desligada.** Implementada na [rodada 231](../../../Contexto/rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md) (CHAMADOS-IMP-1A01), corrigida na [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md) (CHAMADOS-COR-1A01) ajustada na [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md) por decisão do responsável e corrigida de novo na [rodada 234](../../../Contexto/rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md) (CHAMADOS-COR-1A02).
+**Estado em 28/12/2026: candidato para revisão, no PR da branch `feat/chamados-1a-cargos-observacao`. Nada publicado. Chave desligada.** Implementada na [rodada 231](../../../Contexto/rodadas/2026-12-28-231-chamados-1a-cargos-observacao.md) (CHAMADOS-IMP-1A01), corrigida na [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md) (CHAMADOS-COR-1A01), ajustada na [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md) por decisão do responsável e corrigida de novo na [rodada 234](../../../Contexto/rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md) (CHAMADOS-COR-1A02) e na [rodada 235](../../../Contexto/rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md) (CHAMADOS-COR-1A03).
 
 | Documento | Para quê |
 |---|---|
@@ -83,6 +83,7 @@ Desligada, as duas telas não aparecem, os endereços delas voltam para a Centra
 | Repetir uma gravação devolve o resultado da primeira vez | É o recibo do que aconteceu. A tela mostra o recibo e o estado atual como coisas separadas |
 | Trocar quem substitui a chefia é **uma** gravação (CAR-R12) | Encerrar e indicar em dois passos deixaria o afastamento da chefia descoberto no meio |
 | Afastamento em datas novas exige substituição que valha, no registro e na mudança | Sem isso, mudar as datas aceitava a cobertura que o registro recusa |
+| Cada nomeação que o afastamento atravessa precisa da própria substituição | A renovação da mesma pessoa é outra nomeação. Cobrir uma não cobre a outra |
 | A lista da observação só é "completa" se bater com os totais, em linhas e em ocorrências | Chegar à última parte não prova que nada entrou durante a leitura |
 | Todo pedido sem responsável gravado sai como "Falta informação" | O vínculo só existe na 1B. Adivinhar daria falsa segurança |
 
@@ -98,5 +99,5 @@ Desligada, as duas telas não aparecem, os endereços delas voltam para a Centra
 8. **Afastamento já registrado não é refeito** quando a substituta é bloqueada depois. A chefia e o mestre veem o aviso e usam **Trocar pessoa**. Até lá, o setor fica sem quem substitua, mas a titular não perde o cargo.
 9. **Recibo de gravação antiga:** é refeito com a versão enviada e com o histórico, que só recebe inclusões. Vale para tudo o que a 1A gravou. Se a chave da impressão do Worker (`IMPRESSAO_CHAVE`) for trocada, a repetição de uma gravação anterior à troca é recusada como conteúdo divergente, sem gravar nada.
 10. A 1B depende de **chefia em exercício em todo setor que recebe pedido**, menos naquele em que todos os serviços estão em "Qualquer pessoa do setor". A aba Chefias mostra os que faltam.
-11. **Trocar pessoa não faz a passagem de um dia para outro.** Se a substituição que sai já está valendo e a nova só começa depois, ela termina na hora, e a janela diz isso antes de salvar. Com a chefia afastada no intervalo, a troca é recusada.
+11. **Trocar pessoa não agenda a passagem para outro dia.** Se a substituição que sai já está valendo, a troca vale no instante da gravação, e uma data futura é recusada. Para trocar num dia certo, a pessoa faz a troca nesse dia.
 12. **Duas pessoas no mesmo pedido.** Com o setor inteiro na fila, a 1B precisa mostrar quem pegou o pedido. A versão do registro já impede a segunda gravação.
