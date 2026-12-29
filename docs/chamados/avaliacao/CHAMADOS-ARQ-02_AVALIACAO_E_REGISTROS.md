@@ -21,17 +21,18 @@ Duas coisas, com o mesmo cuidado.
 | D-59 | Avaliação de 1 a 5 estrelas com comentário opcional. Sem questionário. Guardar só o fato | Decidida pelo responsável em 29/12/2026 |
 | D-60 | A etapa 7 (rotina e relatórios) sai do cronograma. Os relatórios ficam para o Hermes, em mandato próprio | Decidida pelo responsável em 29/12/2026 |
 | D-61 | Os chamados são finalizados para guardar dados que possam ser pesquisados e sustentar um raciocínio, e não para implementar o Hermes | Decidida pelo responsável em 29/12/2026 |
-| D-62 | Os quatro acréscimos da seção 3 | Aceita pelo responsável em 29/12/2026 |
+| D-62 | Os quatro acréscimos das seções 3.1 a 3.4 | Aceita pelo responsável em 29/12/2026 |
 | D-63 | Quem vê as notas: a chefia por servidor, e cada um só o próprio resumo (seção 6) | Decidida pelo responsável em 29/12/2026, às 16h21 de Brasília |
 | D-64 | Lista simples das avaliações para a chefia, com planilha, na etapa 2 (seção 7) | Aceita pelo responsável em 29/12/2026 |
-| D-65 | Corrigir a perda do setor antigo na ficha do servidor, em PR próprio (seção 8) | Proposta, à espera da resposta do responsável |
+| D-65 | Corrigir a perda do setor antigo na ficha do servidor, em PR próprio (seção 8) | Decidida pelo responsável em 29/12/2026, às 17h37 de Brasília |
 | D-66 | A etapa 4 passa a fazer parte da entrega definitiva, porque é ela que leva a avaliação aos formulários | Aceita pelo responsável em 29/12/2026 |
 | D-67 | Pedido cancelado não fica de fora: conta na estatística e também pode ser avaliado. Ajuda a encontrar gargalos administrativos | Decidida pelo responsável em 29/12/2026, às 17h35 de Brasília |
 | D-68 | As regras `SAT-R01` a `SAT-R15` da seção 4 e o texto da seção 5 | Aceitos pelo responsável em 29/12/2026, com a mudança da D-67 |
+| D-69 | Os três acréscimos das seções 3.5 a 3.7: resposta pronta usada, lista de entradas que pode crescer e endereço próprio de cada assunto | Proposta em 29/12/2026, a partir do que o responsável descreveu às 17h41 para o futuro. Vale com o aceite deste documento |
 
-## 3. O que muda nos registros
+## 3. O que muda nos registros e na entrada
 
-São quatro acréscimos ao contrato da §13.2 da REV-02. Cada um tem o exemplo da perda que evita.
+São acréscimos ao contrato da §13.2 da REV-02. Os cinco primeiros guardam o que se perderia. Os dois últimos não guardam dado novo: evitam refazer o banco e as telas mais tarde.
 
 ### 3.1 Setor de origem e de destino, na movimentação (etapa 1B)
 
@@ -67,6 +68,27 @@ Registro novo no módulo `ate`, que já é comum a chamados, formulários e dipl
 | `pergunta_versao` | Qual texto a pessoa leu. É preciso porque uma aba aberta antes da troca responde à pergunta antiga. O portal já faz igual em `sol_solicitacoes.declaracao_versao` |
 
 Identidade, responsável, setor, assunto e desfecho **não** se repetem aqui. Todos são lidos do próprio pedido.
+
+### 3.5 Resposta pronta usada na mensagem (etapa 2)
+
+- **Hoje.** A mensagem guarda o texto final. Não diz que ele veio de uma resposta pronta.
+- **A perda.** Boa parte do que chega ao Serviço é dúvida que já tem resposta publicada. Se um dia houver outra forma de responder a essas dúvidas, ninguém saberá quantas chegavam antes. Falta o ponto de comparação.
+- **O acréscimo.** A mensagem guarda quais respostas prontas foram inseridas no rascunho enviado. O registro é automático, sem passo novo. Ele diz que a resposta foi usada, e não que o texto ficou igual. Rascunho descartado não deixa registro.
+- **Consequência.** Resposta pronta que já foi usada não se apaga, só se desativa, como já acontece com o assunto.
+- **Limite de uso.** Serve para conhecer a demanda. Não é medida de produção do servidor e não aparece na lista da chefia.
+
+### 3.6 Lista de entradas que pode crescer (etapa 2)
+
+- **Hoje.** O chamado base guarda a origem (`PORTAL_INTERNO`, `PORTAL_EXTERNO`, `EQUIPE`), mas ela não está entre os valores que a §13.2 manda pôr em tabela de referência.
+- **O problema.** Com lista fixa no esquema, uma entrada nova obriga a reconstruir a tabela dos chamados, com todas as chaves que apontam para ela.
+- **O acréscimo.** A origem do chamado e a da avaliação (3.4) ficam em tabela de referência. Entrada nova é uma linha. Nenhum valor além dos três é criado agora.
+
+### 3.7 Endereço próprio de cada assunto (etapa 2)
+
+- **Hoje.** A tela de "Outros assuntos" tem um endereço só, `#/pedidos/outros`. Quem recebe o link precisa achar o assunto na lista.
+- **O acréscimo.** O endereço aceita o assunto, `#/pedidos/outros?assunto=<código>`, e abre a tela com ele escolhido e a orientação à vista. Se a pessoa precisar entrar, volta à mesma tela. Assunto que tem formulário próprio segue a CHA-R05.
+- **Limite.** O endereço só abre a tela. Nada é enviado sem a pessoa conferir e tocar em enviar. Código desativado, restrito, só da equipe ou desconhecido abre a lista comum, sem dizer por quê.
+- **Utilidade imediata.** O site, uma resposta de e-mail ou um cartaz podem levar direto ao assunto certo.
 
 ## 4. Regras da avaliação
 
@@ -150,7 +172,7 @@ A saída da etapa 7 deixa a chefia sem relatório até o Hermes chegar. Para ess
 
 Salvar a ficha de um servidor com outro setor ou cargo troca o valor no mesmo vínculo (`worker/banco/modulos/pes.mjs`, operação `PES.FICHA.SALVAR`). O valor antigo não vai para a trilha de alterações. A mudança de lotação de hoje não poderá ser reconstruída depois.
 
-É um problema do portal inteiro, e não dos chamados. A proposta é uma correção pequena e independente, a **Frente D** do cronograma: a mudança fecha o vínculo com a data e abre outro, ou guarda o valor anterior na trilha. A escolha técnica fica para o mandato dela, porque permissões e alcance dependem do vínculo. O que já foi trocado não volta.
+É um problema do portal inteiro, e não dos chamados. O responsável decidiu corrigi-lo (D-65). A correção é a **Frente D** do cronograma, em PR próprio: a mudança encerra o vínculo com a data e abre outro, e as permissões continuam lendo só o vínculo ativo. O que já foi trocado não volta.
 
 ## 9. O que este documento substitui na REV-02
 
@@ -160,12 +182,17 @@ Salvar a ficha de um servidor com outro setor ou cargo troca o valor no mesmo v�
 | §13.2, Ciclo e Chamado base | O desfecho fica no ciclo; o chamado base lê o do último |
 | §13.2, Evento | A entrada em `AGUARDANDO_AREA` guarda a área informada |
 | §13.2, módulo `ate` | Mais o registro Avaliação |
+| §13.2, Mensagem e Resposta pronta | A mensagem guarda as respostas prontas inseridas. Resposta pronta usada só se desativa |
+| §13.2, Valores que vão crescer | Mais a origem do chamado e a da avaliação |
+| §10, `#/pedidos/outros` | Aceita o assunto no endereço (seção 3.7) |
 | §13.4 | Mais as operações da seção 7 |
 | §14.6 e tela `CHE-11.1` | Não há relatório próprio. Ficam o painel, para distribuir, e a lista da seção 7. Continua sem ranking e sem comparação entre servidores. O número por servidor existe só para as notas, como na D-63 |
 | §18, etapa 7 | Retirada (D-60). O lembrete de outra área (`SRV-7.2`) e o do parecer (PAR-R10) não eram dela e continuam nas etapas 2 e 2B. O teste `T-07` passa para a etapa 2 |
 | D-09 e PRZ-R17, encerramento por falta de resposta | Continua desligado, agora sem etapa marcada. Só volta com pedido expresso. O desfecho "Sem resposta" fica reservado |
 
-A §15.2 **não muda**. Quando o Hermes tiver mandato, ele consome operações listadas, com identidade própria, sem acesso direto ao banco. O comentário de quem avaliou é dado, nunca instrução.
+A §15.2 **não muda agora**. Quando o Hermes tiver mandato, ele consome operações listadas, com identidade própria, sem acesso direto ao banco. O comentário de quem avaliou é dado, nunca instrução.
+
+Em 29/12/2026, o responsável descreveu o que pretende para o futuro: a primeira conversa será com o Hermes, que tenta resolver a dúvida e, se não conseguir, leva a pessoa à tela do chamado certo. Isso inverte os estágios 2 e 3 da tabela da §15.2, e quem revê a tabela é o mandato dele. Aqui entra só o que mantém o caminho aberto, nas seções 3.5 a 3.7. O portal continua funcionando sozinho, com entrada direta em Pedidos.
 
 ## 10. O que dará para reconstruir
 
@@ -185,9 +212,11 @@ A §15.2 **não muda**. Quando o Hermes tiver mandato, ele consome operações l
 | Quem recebeu o convite para avaliar? | Notificação e mensagem enviada | Etapa 2 |
 | Como a pessoa avaliou? | Avaliação | Etapa 2. Formulários na 4. Externos na 5 e na 6 |
 | Que prazo e que destino valiam na época? | Versões da configuração | Etapa 1A |
-| Onde o servidor estava lotado? | Hoje se perde (seção 8) | Frente D |
+| Por onde o pedido entrou? | Chamado base, na origem | Etapa 2 |
+| Quantas dúvidas foram respondidas com texto pronto? | Mensagem, com o acréscimo 3.5 | Etapa 2 |
+| Onde o servidor estava lotado? | Vínculos encerrados e o ativo (seção 8) | Frente D |
 
-**O que continuará sem resposta.** Quem viu o convite e não respondeu. De qual pessoa o solicitante gostou, quando mais de uma atendeu. O que foi resolvido na hora, no balcão ou por telefone, porque isso não vira chamado, por decisão (D-19).
+**O que continuará sem resposta.** Quanto tempo de trabalho a equipe gastou em cada resposta. Quem viu o convite e não respondeu. De qual pessoa o solicitante gostou, quando mais de uma atendeu. O que foi resolvido na hora, no balcão ou por telefone, porque isso não vira chamado, por decisão (D-19).
 
 ## 11. Como ler esses dados
 
@@ -239,6 +268,9 @@ Dados fictícios. Todos os avisos foram enviados e todas as notas chegaram em ja
 | SA-12 | Externo avalia com a própria conta, com as mesmas recusas | 5 e 6 |
 | SA-13 | Mudar o setor na ficha de um servidor. O setor anterior e as datas continuam consultáveis, e o acesso da pessoa segue correto | Frente D |
 | SA-14 | Cancelar um pedido em espera por outra área e avaliar na tela de confirmação. A nota fica gravada, e os registros dizem quanto tempo o pedido durou, em que situação estava e qual área se aguardava | 2 |
+| SA-15 | Responder com uma resposta pronta, com duas, com uma editada e com um rascunho descartado. A mensagem enviada diz quais foram usadas, e o rascunho descartado não deixa registro. Apagar uma já usada é recusado | 2 |
+| SA-16 | Acrescentar uma origem fictícia no banco de teste, só com uma linha, e abrir um chamado por ela. Nenhuma tabela é reconstruída | 2 |
+| SA-17 | Abrir o endereço de um assunto com a sessão aberta e com a sessão vencida. Nos dois casos, a pessoa chega à tela com o assunto escolhido, e nada é enviado. Código desativado, restrito, só da equipe ou inventado abre a lista comum | 2 |
 
 ## 13. Como foi conferido
 

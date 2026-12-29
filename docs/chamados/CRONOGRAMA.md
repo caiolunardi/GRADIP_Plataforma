@@ -11,7 +11,8 @@
 3. A etapa 7 (rotina e relatórios) sai.
 4. A etapa 4 passa a fazer parte da entrega definitiva.
 5. Entra a Frente D, pequena e independente, para não perder o setor antigo de um servidor.
-6. A entrega definitiva ganha uma conferência final dos registros.
+6. A etapa 2 ganha o registro da resposta pronta usada, uma lista de entradas que pode crescer e um endereço próprio para cada assunto.
+7. A entrega definitiva ganha uma conferência final dos registros.
 
 ## Ordem
 
@@ -43,10 +44,10 @@ flowchart LR
 | Frente A | Limpeza e travas do adaptador de e-mail | Nada | Nada | Integrada (PR #153), não publicada |
 | Frente B | CPF fora do e-mail do BUSP | Nada | Contabilidade no Painel Financeiro | Não autorizada |
 | Frente C | Remetente noreply | Nada | Frente A em produção | Não autorizada |
-| **Frente D** | **Mudança de setor ou cargo na ficha deixa histórico** | É a própria frente. `SA-13` | Nada | Proposta |
+| **Frente D** | **Mudança de setor ou cargo na ficha deixa histórico** | É a própria frente. `SA-13` | Nada | Decidida pelo responsável. PR próprio, em rascunho |
 | 1A | Cargos, configuração e alcance em observação | **Nada. O PR #154 não muda** | Portal estável | Em revisão (PR #154) |
 | 1B | Filas, painel, transferência e recusa no servidor | Setor de origem e de destino na movimentação. `SA-01` | 1A e uma semana de observação | Não autorizada |
-| 2 | Outros assuntos, com prazo | Desfecho em cada ciclo, área aguardada no evento, avaliação, lista da chefia com planilha e página de leitura. `SA-02` a `SA-10`, `SA-14` e `T-07` | 1B, uma semana de uso e Frente A em produção | Não autorizada |
+| 2 | Outros assuntos, com prazo | Desfecho em cada ciclo, área aguardada no evento, avaliação, lista da chefia com planilha e página de leitura. Resposta pronta usada, entradas que podem crescer e endereço de cada assunto. `SA-02` a `SA-10`, `SA-14` a `SA-17` e `T-07` | 1B, uma semana de uso e Frente A em produção | Não autorizada |
 | 2B | Pareceres | Nada | 2 | Não autorizada |
 | 3 | Documentos pelo portal | Nada | 2 | Não autorizada |
 | 4 | Prazo nos formulários | A mesma avaliação nos formulários, com convite único para colação e diploma. `SA-11` | 2 | Não autorizada |
