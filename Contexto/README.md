@@ -2,7 +2,9 @@
 
 Ponto de entrada para qualquer novo chat ou agente que vá continuar o laboratório.
 
-**Retomada dos chamados em 29/12.** Comece por [ATUAL.md](ATUAL.md) e pela [rodada 237](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md). Consulte o [índice](../docs/chamados/README.md) conforme a dúvida. A Frente A está integrada (PR #153). A etapa 1A está no PR #154, em rascunho. Aguarde aceite antes de avançar.
+**Retomada de 29/12/2026 · rodada 238.** [Desenvolvimento do portal](rodadas/2026-12-29-238-portal-1a.md) · [Arquitetura das avaliações](rodadas/2026-12-29-238-avaliacoes-arquitetura.md).
+
+A 1A recebeu parecer técnico APTO em `2917d11`. O PR #154 segue em rascunho, aguardando o responsável. A pesquisa de satisfação está em concepção. Esta branch documental mantém a memória separada da versão validada. Consulte o [estado vigente](ATUAL.md) e o [índice de chamados](../docs/chamados/README.md).
 
 Leia, nesta ordem:
 1. [HANDOFF_2026-11-13.md](HANDOFF_2026-11-13.md) — retomada completa, produto, portais, UX, agentes e próximos passos;

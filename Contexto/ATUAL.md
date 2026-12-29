@@ -1,8 +1,18 @@
 # Estado atual — GRADIP Plataforma
 
+## Rodada 238 · Duas conversas de retomada (29/12/2026)
+
+[Desenvolvimento do portal](rodadas/2026-12-29-238-portal-1a.md) · [Arquitetura das avaliações](rodadas/2026-12-29-238-avaliacoes-arquitetura.md).
+
+**Portal.** A Frente A está integrada na main (`6f1fe83`). O Claude concluiu CHAMADOS-AUD-1A05 para `2917d11` do [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154). CAR-R04 está resolvida tecnicamente. CI verde e VL 1.0 PASS em 7/7, com os mesmos 1.615 casos. O parecer APTO registra dois achados baixos, sem impedimento para o aceite. A descrição ainda exibe a tentativa local anterior. Aguardar aceite e autorização do responsável. PR aberto em rascunho, sem merge, publicação ou observação real.
+
+**Avaliações.** GRADIP-HERMES-ARQ-01 foi entregue para análise independente em conversa separada. Esperar o parecer de arquitetura para discutir a proposta mínima e o que precisa ficar registrado desde o início. O parecer da 1A não decide a arquitetura da pesquisa.
+
+**Ponto de parada.** Somente memória de desenvolvimento nesta rodada. A branch `docs/retomada-238-portal-avaliacoes` parte do candidato sem alterar o PR. As entradas abaixo descrevem o estado de cada rodada na respectiva data. Revalidar as referências remotas ao retomar.
+
 ## Chamados — mestre em substituição, rodada 237 (29/12/2026)
 
-Em **Serviços e destinos**, o mestre mantém os comandos de substituição mesmo quando substitui a chefia. A substituta comum continua sem poder delegar. Correção de tela no [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Conferir a validação do commit final no PR e aguardar revisão e aceite. Nada publicado. [Registro da rodada](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md).
+Em **Serviços e destinos**, o mestre mantém os comandos de substituição mesmo quando substitui a chefia. A substituta comum continua sem poder delegar. Correção de tela no [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Revisão e validação documentadas na rodada 238. Nada publicado. [Registro da rodada](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md).
 
 ## Chamados — a substituição vale como foi confirmada, rodada 236 (29/12/2026)
 

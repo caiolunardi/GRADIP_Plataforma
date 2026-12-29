@@ -512,3 +512,13 @@ Mandato CHAMADOS-COR-1A04, à 1h56 de Brasília. A prioridade é a segurança. O
 3. O pedido da substituição criada com o afastamento pode ganhar os campos necessários para isso. Uma tela antiga, sem eles, é recusada.
 
 Continuam sem autorização: aprovação, merge, publicação, migration remota, chave real, semana de observação, Apps Script, outras frentes e etapa 1B. Ver [rodada 236](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
+
+## Chamados · Retomadas independentes e pesquisa de satisfação (29/12/2026)
+
+O responsável separou a continuidade do [portal](rodadas/2026-12-29-238-portal-1a.md) da [arquitetura de avaliações](rodadas/2026-12-29-238-avaliacoes-arquitetura.md). A revisão de CAR-R04 terminou com recomendação técnica favorável no candidato `2917d11`. O responsável ainda decide o aceite, a integração e o tratamento das duas observações de baixa gravidade.
+
+A direção de produto é uma avaliação simples de 1 a 5 estrelas com opinião livre opcional. Preservar fatos administrativos, autoria, cronologia e vínculos históricos suficientes para investigação qualitativa, quantitativa e temporal. Evitar armazenar novamente dados já disponíveis e interpretações que possam ser calculadas posteriormente. O objetivo é manter o aprendizado institucional após mudanças de equipe e permitir que perguntas novas sejam investigadas com evidências.
+
+A integração futura deve poder alcançar os diversos módulos do portal, junto da memória documental, com custódia pelas unidades e visão consolidada autorizada. A IA conduz consultas sucessivas e reconhece limites. O GRADIP funciona independentemente dela. O mandato GRADIP-HERMES-ARQ-01 autoriza concepção e parecer. Permanecem em discussão o modelo de dados, a elegibilidade, a visibilidade, os prazos e os contratos de consulta. Continuam valendo as seções 14.6 e 15.2 da arquitetura. Nenhuma mudança de acesso ou de política de divulgação foi aprovada.
+
+Preservar as evidências vinculadas a cada versão. Usar GitHub Actions no GRADIP, aproveitar execuções válidas e verificar proporcionalmente as alterações. Segurança tem prioridade sobre a pressa. A combinação de CI e validação em contêiner do candidato continua vigente. Esta atualização documental não autoriza nova implementação nem operação remota do portal.

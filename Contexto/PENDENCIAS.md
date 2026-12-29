@@ -1,6 +1,6 @@
 # Pendências — GRADIP Plataforma
 
-## Chamados — etapa 1A, rodadas 231 a 237 (29/12/2026)
+## Chamados — etapa 1A, rodadas 231 a 238 (29/12/2026)
 
 - [x] Implementar cargos, configuração, inventário e alcance em observação no PR da branch `feat/chamados-1a-cargos-observacao`, com a [matriz de aceite](../docs/chamados/etapa-1a/MATRIZ_DE_ACEITE.md).
 - [x] Corrigir os quatro achados da revisão independente, AUD-1A01-01 a 04, no mesmo PR, na [rodada 232](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
@@ -10,7 +10,11 @@
 - [x] Corrigir AUD-1A04-01, a substituta que recebia a chefia fora do período confirmado, com as variações encontradas, na [rodada 236](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
 - [x] Nas janelas **Mudar** o afastamento e **Mudar** a substituição, mostrar o início gravado no campo travado depois da recusa (visto na rodada 235). Corrigido na rodada 236, também nas janelas da chefia e do parecerista em Cargos.
 - [x] Preservar os comandos do mestre em substituição na tela Serviços e destinos na [rodada 237](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md).
-- [ ] Revisão independente da correção da rodada 237 e aceite do responsável. Conferir CI e validação em contêiner do SHA final na descrição do PR.
+- [x] CHAMADOS-AUD-1A05 e validação do candidato `2917d11`. Parecer APTO, CAR-R04 resolvida tecnicamente, CI e VL 1.0 aprovadas. Ver [rodada 238](rodadas/2026-12-29-238-portal-1a.md).
+- [ ] Aguardar aceite e autorização do responsável. Depois, se a cabeça permanecer a mesma, substituir o BLOCKED antigo e as duas linhas de estado na descrição do PR #154 conforme o trecho recebido. Ainda em rascunho, sem integração.
+- [ ] AUD-1A05-01 · Histórico registra o papel de titular quando a operação sobre a próxima chefia exige o de mestre. Baixa, sem bloqueio.
+- [ ] AUD-1A05-02 · Aba Indicar aponta para a chefia atual ao selecionar datas da próxima chefia de outra pessoa. Baixa, sem bloqueio.
+- [ ] Em [conversa de arquitetura](rodadas/2026-12-29-238-avaliacoes-arquitetura.md), avaliar o retorno de GRADIP-HERMES-ARQ-01 e identificar eventuais decisões necessárias antes da 1B. Aguardando parecer. Sem autorização de implementação.
 - [ ] Publicação com autorização própria: migration 0081, depois o Worker, com a chave desligada. O Apps Script não muda nesta etapa.
 - [ ] Uma semana real em observação, em janela autorizada, pelo [roteiro](../docs/chamados/etapa-1a/OBSERVACAO.md). Não foi iniciada.
 - [ ] Definir o setor da etapa financeira da 2ª via do BUSP e marcar nela "Qualquer pessoa do setor". Definir a chefia em exercício nos outros setores que recebem pedido. Condição da 1B.
@@ -28,7 +32,7 @@
 - [ ] Autorização específica para homologar e ensaiar a volta no Workspace. Ordem protegida de publicação Worker → Apps Script.
 - [ ] AUD-A01-02 acompanha o alerta da etapa 1B. Até lá, consultar o registro de execuções. AUD-A01-03 requer medir espera por pasta e consumo de tentativas na homologação. Sem ajuste preventivo.
 - [ ] Frente B: confirmar consulta da Contabilidade ao Painel Financeiro, retirar CPF e corrigir Reply-To em PR próprio. Frente C depois da A em produção; noreply não é dependência da etapa 2.
-- [ ] 1B somente com a semana de observação da 1A concluída, chefias em exercício, testes de alcance/lotes e uma semana sem pedido perdido. Etapa 2 após 1B + A em produção. Não ativar chaves sem gate.
+- [ ] 1B somente com a semana de observação da 1A concluída, chefias em exercício onde exigidas, testes de alcance/lotes e uma semana sem pedido perdido. Etapa 2 após 1B + A em produção. Não ativar chaves sem gate.
 - [ ] 2B pareceristas cadastrados; 3 documentos; 4 D-56; 5 D-22 e conferência de identidade; 6 cota Workspace e duas semanas sem incidente; 7 D-09; Hermes fora do mandato. [Cronograma](../docs/chamados/rev-02/CHAMADOS-AUD-01_CRONOGRAMA_DEFINITIVO.md).
 - [ ] Não divulgar o link de chamados públicos no site institucional até existir rota homologada/publicada.
 
