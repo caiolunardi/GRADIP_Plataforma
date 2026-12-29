@@ -44,7 +44,7 @@ flowchart LR
 | Frente A | Limpeza e travas do adaptador de e-mail | Nada | Nada | Integrada (PR #153), não publicada |
 | Frente B | CPF fora do e-mail do BUSP | Nada | Contabilidade no Painel Financeiro | Não autorizada |
 | Frente C | Remetente noreply | Nada | Frente A em produção | Não autorizada |
-| **Frente D** | **Mudança de setor ou cargo na ficha deixa histórico** | É a própria frente. `SA-13` | Nada | Decidida pelo responsável. PR próprio, em rascunho |
+| **Frente D** | **Mudança de setor ou cargo na ficha deixa histórico** | É a própria frente. `SA-13` | Nada | Decidida pelo responsável. Em revisão (PR #156) |
 | 1A | Cargos, configuração e alcance em observação | **Nada. O PR #154 não muda** | Portal estável | Em revisão (PR #154) |
 | 1B | Filas, painel, transferência e recusa no servidor | Setor de origem e de destino na movimentação. `SA-01` | 1A e uma semana de observação | Não autorizada |
 | 2 | Outros assuntos, com prazo | Desfecho em cada ciclo, área aguardada no evento, avaliação, lista da chefia com planilha e página de leitura. Resposta pronta usada, entradas que podem crescer e endereço de cada assunto. `SA-02` a `SA-10`, `SA-14` a `SA-17` e `T-07` | 1B, uma semana de uso e Frente A em produção | Não autorizada |

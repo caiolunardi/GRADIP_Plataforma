@@ -28,7 +28,7 @@ Duas coisas, com o mesmo cuidado.
 | D-66 | A etapa 4 passa a fazer parte da entrega definitiva, porque é ela que leva a avaliação aos formulários | Aceita pelo responsável em 29/12/2026 |
 | D-67 | Pedido cancelado não fica de fora: conta na estatística e também pode ser avaliado. Ajuda a encontrar gargalos administrativos | Decidida pelo responsável em 29/12/2026, às 17h35 de Brasília |
 | D-68 | As regras `SAT-R01` a `SAT-R15` da seção 4 e o texto da seção 5 | Aceitos pelo responsável em 29/12/2026, com a mudança da D-67 |
-| D-69 | Os três acréscimos das seções 3.5 a 3.7: resposta pronta usada, lista de entradas que pode crescer e endereço próprio de cada assunto | Proposta em 29/12/2026, a partir do que o responsável descreveu às 17h41 para o futuro. Vale com o aceite deste documento |
+| D-69 | Os três acréscimos das seções 3.5 a 3.7: resposta pronta usada, lista de entradas que pode crescer e endereço próprio de cada assunto | Aceitos pelo responsável em 29/12/2026, às 17h54 de Brasília, a partir do que ele descreveu para o futuro |
 
 ## 3. O que muda nos registros e na entrada
 
@@ -172,7 +172,7 @@ A saída da etapa 7 deixa a chefia sem relatório até o Hermes chegar. Para ess
 
 Salvar a ficha de um servidor com outro setor ou cargo troca o valor no mesmo vínculo (`worker/banco/modulos/pes.mjs`, operação `PES.FICHA.SALVAR`). O valor antigo não vai para a trilha de alterações. A mudança de lotação de hoje não poderá ser reconstruída depois.
 
-É um problema do portal inteiro, e não dos chamados. O responsável decidiu corrigi-lo (D-65). A correção é a **Frente D** do cronograma, em PR próprio: a mudança encerra o vínculo com a data e abre outro, e as permissões continuam lendo só o vínculo ativo. O que já foi trocado não volta.
+É um problema do portal inteiro, e não dos chamados. O responsável decidiu corrigi-lo (D-65). A correção é a **Frente D** do cronograma, no [PR #156](https://github.com/caiolunardi/GRADIP_Plataforma/pull/156): a mudança encerra o vínculo com a data e abre outro, e as permissões continuam lendo só o vínculo ativo. O que já foi trocado não volta.
 
 ## 9. O que este documento substitui na REV-02
 
@@ -192,7 +192,7 @@ Salvar a ficha de um servidor com outro setor ou cargo troca o valor no mesmo v�
 
 A §15.2 **não muda agora**. Quando o Hermes tiver mandato, ele consome operações listadas, com identidade própria, sem acesso direto ao banco. O comentário de quem avaliou é dado, nunca instrução.
 
-Em 29/12/2026, o responsável descreveu o que pretende para o futuro: a primeira conversa será com o Hermes, que tenta resolver a dúvida e, se não conseguir, leva a pessoa à tela do chamado certo. Isso inverte os estágios 2 e 3 da tabela da §15.2, e quem revê a tabela é o mandato dele. Aqui entra só o que mantém o caminho aberto, nas seções 3.5 a 3.7. O portal continua funcionando sozinho, com entrada direta em Pedidos.
+Em 29/12/2026, o responsável descreveu o que pretende para o futuro: a primeira conversa será com o Hermes, que tenta resolver a dúvida e, se não conseguir, leva a pessoa à tela do chamado certo. Isso inverte os estágios 2 e 3 da tabela da §15.2, e quem revê a tabela é o mandato dele. Aqui entra só o que mantém o caminho aberto, nas seções 3.5 a 3.7. Até lá, e sempre que o Hermes estiver fora do ar, a entrada é direta em Pedidos.
 
 ## 10. O que dará para reconstruir
 
