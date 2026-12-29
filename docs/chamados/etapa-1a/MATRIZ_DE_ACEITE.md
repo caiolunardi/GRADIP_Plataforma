@@ -2,7 +2,7 @@
 
 Tudo aqui roda em D1 local descartável, com dados sintéticos e relógio controlado. **Nenhuma linha é observação real.** A semana em observação está pendente e tem [roteiro próprio](OBSERVACAO.md).
 
-Os resultados são das execuções locais de 27 a 29/12/2026, antes de cada commit. As cinco últimas seções trazem as correções da [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md), as decisões da [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md), as correções da [rodada 234](../../../Contexto/rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md), da [rodada 235](../../../Contexto/rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md) e da [rodada 236](../../../Contexto/rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md) e o que foi repetido por causa delas. A CI e a validação em contêiner do SHA final ficam na descrição do PR. Elas repetem estes mesmos casos: não são casos a mais.
+Os resultados são das execuções locais de 27 a 29/12/2026, antes de cada commit. As seis últimas seções trazem as correções da [rodada 232](../../../Contexto/rodadas/2026-12-28-232-chamados-1a-correcoes.md), as decisões da [rodada 233](../../../Contexto/rodadas/2026-12-28-233-chamados-1a-decisoes-do-responsavel.md), as correções da [rodada 234](../../../Contexto/rodadas/2026-12-28-234-chamados-1a-cobertura-e-painel.md), da [rodada 235](../../../Contexto/rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md) e da [rodada 236](../../../Contexto/rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md), o ajuste da [rodada 237](../../../Contexto/rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md) e o que foi repetido por causa dessas mudanças. A CI e a validação em contêiner do SHA final ficam na descrição do PR. Elas repetem estes mesmos casos: não são casos a mais.
 
 **Comando:** `node --no-warnings --test tests/banco/<arquivo>`, salvo indicação. A coluna Caso traz o começo do nome do teste.
 
@@ -74,7 +74,7 @@ Os resultados são das execuções locais de 27 a 29/12/2026, antes de cada comm
 | Volta | Ligar, gravar, desligar e ligar de novo | `ate_chave` e navegador | Passou | Nenhuma linha criada, mudada ou apagada | — |
 | Telas | Jornadas MES-1 a MES-4, CHE-4 a CHE-7 e SUB-1 | `laboratorio/pessoas-reais/cargos.browser.test.mjs` | Passou | Tela e Worker reais locais. Inclui resposta perdida, conflito, teclado, foco, estado vazio e recarga | Chromium só. CHE-4.2, CHE-8 e a fila da substituta são de etapas seguintes |
 | Acessibilidade | axe nas telas novas, claro e escuro, 1366 e 390 px | Mesmo arquivo | Sem violação | Sem rolagem lateral | Não substitui leitor de tela com pessoa |
-| Módulo das telas | Datas, mensagens, rotas e menu | `node --test tests/frontend/chamados-1a.test.mjs` | 33 de 33 | Eram 10. Seis são das correções da rodada 232, dois das decisões da rodada 233, sete das correções da rodada 234, três das correções da rodada 235 e cinco das correções da rodada 236 | — |
+| Módulo das telas | Datas, mensagens, rotas e menu | `node --test tests/frontend/chamados-1a.test.mjs` | 34 de 34 | Eram 10. Seis são das correções da rodada 232, dois das decisões da rodada 233, sete das correções da rodada 234, três das correções da rodada 235, cinco das correções da rodada 236 e um do ajuste da rodada 237 | — |
 
 ## Testes que já existiam e mudaram
 
@@ -270,3 +270,9 @@ Os mesmos casos de banco (`ate_confirmacao`) rodaram numa cópia do código revi
 **Um teste da rodada 234 dependia de sorte.** "De duas trocas simultâneas, só uma vence" (`ate_troca`) às vezes punha na disputa quem já estava na substituição. Se esse pedido chegasse primeiro ao banco, a recusa era `SUBSTITUTA_NAO_MUDOU`, e o teste só esperava `VERSAO_SUPERADA`. Falhou assim uma vez na CI. As duas ordens foram repetidas no `d0381ef` e no corrigido, com o mesmo resultado: uma troca entra e a outra é recusada. Agora a disputa é sempre entre duas pessoas que ainda não estão na substituição, e o resto do teste não mudou.
 
 **Herdado do `d0381ef`, porque não mudou:** painel de observação, migration 0081, regra de exercício do cargo, cálculo do alcance, guarda comum, expansão e volta do banco, e P-02 com conta de chefia. A CI e a validação em contêiner repetem todos eles no SHA final.
+
+## Mestre em substituição (rodada 237)
+
+| Critério | Prova | Resultado local |
+| --- | --- | --- |
+| CAR-R04 | `chamados-1a` e `ate_confirmacao` | O mestre em exercício como substituto mantém os quatro comandos e indica pela aba e pelo afastamento. A substituta comum continua sem os comandos e o servidor recusa a delegação. |

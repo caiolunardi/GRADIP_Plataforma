@@ -1,8 +1,12 @@
 # Estado atual — GRADIP Plataforma
 
+## Chamados — mestre em substituição, rodada 237 (29/12/2026)
+
+Em **Serviços e destinos**, o mestre mantém os comandos de substituição mesmo quando substitui a chefia. A substituta comum continua sem poder delegar. Correção de tela no [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. Conferir a validação do commit final no PR e aguardar revisão e aceite. Nada publicado. [Registro da rodada](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md).
+
 ## Chamados — a substituição vale como foi confirmada, rodada 236 (29/12/2026)
 
-A quarta revisão independente da 1A apontou AUD-1A04-01 no `d0381ef`: se outra pessoa mudasse a cobertura com a janela do afastamento aberta, a substituta podia receber a chefia em dias que ninguém confirmou. Corrigido no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. O pedido leva a nomeação e as datas mostradas, o banco confere na gravação e recusa tudo se mudaram, e a tela pede nova confirmação. Também foi resolvida a pendência do campo de início travado. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** Falta a revisão independente do delta e o aceite do responsável. **Parar aqui.** [Registro da rodada](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
+A quarta revisão independente da 1A apontou AUD-1A04-01 no `d0381ef`: se outra pessoa mudasse a cobertura com a janela do afastamento aberta, a substituta podia receber a chefia em dias que ninguém confirmou. Corrigido no mesmo [PR #154](https://github.com/caiolunardi/GRADIP_Plataforma/pull/154), em rascunho. O pedido leva a nomeação e as datas mostradas, o banco confere na gravação e recusa tudo se mudaram, e a tela pede nova confirmação. Também foi resolvida a pendência do campo de início travado. Sem migration e sem mudança no adaptador. **Nada publicado; chave desligada.** [Registro da rodada](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
 
 ## Chamados — duas nomeações seguidas e troca em curso, rodada 235 (28/12/2026)
 

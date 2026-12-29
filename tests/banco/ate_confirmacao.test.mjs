@@ -216,3 +216,20 @@ test('[controle] nas duas janelas, com o período ainda programado, a data nova 
  const s=await janelaReal(c,'editar-substituicao',c.subPrimeira,'TITULAR');s.preencher({inicio:dia(3)});ok((await s.salvar()).r);assert.equal((await c.linha(c.subPrimeira)).inicio_em,das(3));
  await c.andar(aoMeioDia(4));const b=await janelaReal(c,'editar-afastamento',c.fora,'TITULAR');assert.deepEqual(b.campo('inicio'),{valor:dia(4),travado:true});b.preencher({fim:dia(5)});const x=await b.salvar();ok(x.r);assert.equal(x.dados.inicio,null);assert.equal((await c.afastamento(c.fora)).fim_em,ate(5));
 });
+
+test('CAR-R04: mestre em substituição indica pela aba e pelo afastamento, e a substituta comum não delega',async t=>{
+ const c=await renovada(t,{primeira:['MESTRE',2,3],segunda:null});await c.andar(aoMeioDia(2));
+ const j=await janelaReal(c,'nova-substituicao',null,'MESTRE');
+ assert.equal(j.s.dados.papel,'SUBSTITUTA');assert.equal(j.s.meus.mestre,1);
+ assert.match(j.html(),/data-ate="nova-substituicao"/);
+ j.preencher({pessoa:PESSOA[CARLA],inicio:dia(4),fim:dia(5)});
+ const x=await j.salvar();ok(x.r);assert.equal((await c.linha(x.dados.id)).titular_chefia_id,c.primeira);
+ const a=await novoAfastamento(c,{de:6,fim:7,quem:'MESTRE'});
+ assert.match(a.html(),/name="substituta"/);
+ const y=await a.salvar();ok(y.r);await gravouIgual(c,y,c.segunda,das(6),ate(7));
+ await c.andar(aoMeioDia(4));
+ const k=await janelaReal(c,'novo-afastamento',null,CARLA);
+ k.preencher({pessoa:PESSOA.TITULAR,inicio:dia(8),fim:dia(9)});
+ assert.doesNotMatch(k.html(),/name="substituta"/);
+ assert.equal((await c.substituir(c.segunda,DAVI,das(8),ate(9),CARLA)).r.resposta,'NEGADO');
+});

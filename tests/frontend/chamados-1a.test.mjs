@@ -362,3 +362,15 @@ test('Cargos: setor aberto à equipe não pede chefia, e o parecerista só respo
  const html=renderCargos(s({aba:'pareceristas',janela:{tipo:'novo-parecerista',id:'x',campos:{}}}));assert.match(html,/O parecer vai para a equipe, e só a equipe responde a quem pediu/);assert.doesNotMatch(html,/name="responde"|responder direto/i);
  const obs=renderCargos({...s({aba:'observacao'}),observacao:leitura([{...LINHA_OBS,motivo:'FORA_DO_SETOR'},{...LINHA_OBS,decisao:'PERMITIRIA',motivo:'FILA_DO_SETOR'}])});assert.match(obs,/a pessoa não tem vínculo nele/);assert.match(obs,/aberto para qualquer pessoa do setor/);
 });
+
+test('CAR-R04: mestre em substituição mantém os comandos e o aviso, sem estendê-los à substituta comum',()=>{
+ const s=estado({aba:'substituicao',meus:{mestre:1,cargos:[cargo(SUBSTITUTA)],setores:[]}});
+ s.dados.papel='SUBSTITUTA';
+ s.dados.chefias.push(SUBSTITUTA,{...SUBSTITUTA,id:'s2',inicio:inicioDoDia('2027-03-21'),fim:fimDoDia('2027-03-22'),situacao:'PROGRAMADA',impedimento:'BLOQUEIO_PESSOAL'});
+ const html=renderServicosDestinos(s);
+ assert.match(html,/Você está substituindo a chefia deste setor/);
+ assert.match(html,/A substituição da chefia por Bruno está sem efeito/);
+ for(const acao of ['nova','trocar','editar','encerrar'])assert.ok(html.includes('data-ate="'+acao+'-substituicao"'),acao);
+ s.meus.mestre=0;
+ assert.doesNotMatch(renderServicosDestinos(s),/data-ate="(nova|trocar|editar|encerrar)-substituicao"|A substituição da chefia por Bruno está sem efeito/);
+});

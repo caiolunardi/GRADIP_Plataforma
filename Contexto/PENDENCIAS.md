@@ -1,6 +1,6 @@
 # Pendências — GRADIP Plataforma
 
-## Chamados — etapa 1A, rodadas 231 a 236 (29/12/2026)
+## Chamados — etapa 1A, rodadas 231 a 237 (29/12/2026)
 
 - [x] Implementar cargos, configuração, inventário e alcance em observação no PR da branch `feat/chamados-1a-cargos-observacao`, com a [matriz de aceite](../docs/chamados/etapa-1a/MATRIZ_DE_ACEITE.md).
 - [x] Corrigir os quatro achados da revisão independente, AUD-1A01-01 a 04, no mesmo PR, na [rodada 232](rodadas/2026-12-28-232-chamados-1a-correcoes.md).
@@ -9,12 +9,12 @@
 - [x] Corrigir a cobertura entre nomeações seguidas (variante de AUD-1A02-01) e o instante da troca em curso, na [rodada 235](rodadas/2026-12-28-235-chamados-1a-nomeacoes-e-troca-em-curso.md).
 - [x] Corrigir AUD-1A04-01, a substituta que recebia a chefia fora do período confirmado, com as variações encontradas, na [rodada 236](rodadas/2026-12-29-236-chamados-1a-confirmacao-da-substituicao.md).
 - [x] Nas janelas **Mudar** o afastamento e **Mudar** a substituição, mostrar o início gravado no campo travado depois da recusa (visto na rodada 235). Corrigido na rodada 236, também nas janelas da chefia e do parecerista em Cargos.
-- [ ] Revisão independente do delta da rodada 236 e aceite do responsável. CI e validação em contêiner do SHA final ficam na descrição do PR.
+- [x] Preservar os comandos do mestre em substituição na tela Serviços e destinos na [rodada 237](rodadas/2026-12-29-237-chamados-1a-mestre-em-substituicao.md).
+- [ ] Revisão independente da correção da rodada 237 e aceite do responsável. Conferir CI e validação em contêiner do SHA final na descrição do PR.
 - [ ] Publicação com autorização própria: migration 0081, depois o Worker, com a chave desligada. O Apps Script não muda nesta etapa.
 - [ ] Uma semana real em observação, em janela autorizada, pelo [roteiro](../docs/chamados/etapa-1a/OBSERVACAO.md). Não foi iniciada.
 - [ ] Definir o setor da etapa financeira da 2ª via do BUSP e marcar nela "Qualquer pessoa do setor". Definir a chefia em exercício nos outros setores que recebem pedido. Condição da 1B.
 - [ ] Decidir a permissão da 2ª via do BUSP e do Painel Financeiro dada ao setor: as pessoas veem o menu e recebem `PERFIL_SEM_OPERACAO`. É anterior à 1A e não foi mudada. Enquanto não for corrigida, cada pessoa do apoio financeiro precisa da permissão pessoal. Correção em PR próprio, porque muda acesso em produção.
-- [ ] Em Serviços e destinos, o mestre que também está como substituta num setor é tratado pela tela como substituta: Indicar, Trocar e Mudar somem naquele setor, embora o servidor aceite. É restrição da tela, sem risco de acesso. Visto na rodada 236, fora do mandato.
 - [ ] Rodada de ajustes de tela, depois de fechadas as revisões: cartão do pedido menos esticado, na lista e ao arrastar, e o brilho com relevo da rodada 198 em todo cartão clicável. Pedido do responsável em 28/12. A Central com cartões é da 1B.
 - [ ] Na 1B, repetir G-19 com a transferência real e provar o vínculo duplo e a criação de processo de diploma. No destino "Qualquer pessoa do setor", provar que duas pessoas não concluem o mesmo pedido.
 - [ ] Quando os externos entrarem, desenhar o prazo por quem pede: pessoa externa poderá ter prazo maior.
